@@ -49,7 +49,7 @@ struct ScopedTmpFile
 {
     explicit ScopedTmpFile( const wxString& aExt )
     {
-        wxString tmp = wxStandardPaths::Get().GetTempDir();
+        wxString   tmp = wxStandardPaths::Get().GetTempDir();
         static int counter = 0;
         wxString   name = wxString::Format( wxS( "kicad_render_%d_%d.%s" ), static_cast<int>( wxGetProcessId() ),
                                             ++counter, aExt );
@@ -78,7 +78,7 @@ std::string readHeaderBytes( const wxString& aPath, size_t aBytes )
         return {};
 
     std::string buf( aBytes, '\0' );
-    ssize_t got = f.Read( buf.data(), aBytes );
+    ssize_t     got = f.Read( buf.data(), aBytes );
 
     if( got <= 0 )
         return {};
@@ -105,26 +105,21 @@ DIFF_SCENE makePopulatedScene()
     DIFF_SCENE scene;
     scene.documentBBox = BOX2I( VECTOR2I( 0, 0 ), VECTOR2I( 1000000, 1000000 ) );
 
-    auto add = [&]( std::vector<SCENE_SHAPE>& aBucket, const BOX2I& bb,
-                    const KIGFX::COLOR4D& col )
+    auto add = [&]( std::vector<SCENE_SHAPE>& aBucket, const BOX2I& bb, const KIGFX::COLOR4D& col )
     {
         SCENE_SHAPE s;
-        s.bbox  = bb;
+        s.bbox = bb;
         s.color = col;
         aBucket.push_back( s );
     };
 
-    add( scene.modifiedShapes, BOX2I( VECTOR2I( 100000, 100000 ),
-                                      VECTOR2I( 100000, 100000 ) ),
+    add( scene.modifiedShapes, BOX2I( VECTOR2I( 100000, 100000 ), VECTOR2I( 100000, 100000 ) ),
          KIGFX::COLOR4D( 1.0, 1.0, 0.0, 1.0 ) );
-    add( scene.addedShapes,    BOX2I( VECTOR2I( 200000, 100000 ),
-                                      VECTOR2I( 100000, 100000 ) ),
+    add( scene.addedShapes, BOX2I( VECTOR2I( 200000, 100000 ), VECTOR2I( 100000, 100000 ) ),
          KIGFX::COLOR4D( 0.0, 1.0, 0.0, 1.0 ) );
-    add( scene.removedShapes,  BOX2I( VECTOR2I( 100000, 200000 ),
-                                      VECTOR2I( 100000, 100000 ) ),
+    add( scene.removedShapes, BOX2I( VECTOR2I( 100000, 200000 ), VECTOR2I( 100000, 100000 ) ),
          KIGFX::COLOR4D( 1.0, 0.0, 0.0, 1.0 ) );
-    add( scene.conflictShapes, BOX2I( VECTOR2I( 200000, 200000 ),
-                                      VECTOR2I( 100000, 100000 ) ),
+    add( scene.conflictShapes, BOX2I( VECTOR2I( 200000, 200000 ), VECTOR2I( 100000, 100000 ) ),
          KIGFX::COLOR4D( 1.0, 0.0, 1.0, 1.0 ) );
 
     return scene;
@@ -136,11 +131,11 @@ DIFF_SCENE makePopulatedScene()
 DIFF_SCENE makeSingleSquareScene( KICAD_DIFF::DOC_KIND aKind, int aSideIU )
 {
     DIFF_SCENE scene;
-    scene.docKind      = aKind;
+    scene.docKind = aKind;
     scene.documentBBox = BOX2I( VECTOR2I( 0, 0 ), VECTOR2I( aSideIU, aSideIU ) );
 
     SCENE_SHAPE s;
-    s.bbox  = BOX2I( VECTOR2I( 0, 0 ), VECTOR2I( aSideIU, aSideIU ) );
+    s.bbox = BOX2I( VECTOR2I( 0, 0 ), VECTOR2I( aSideIU, aSideIU ) );
     s.color = KIGFX::COLOR4D( 0.0, 1.0, 0.0, 1.0 );
     scene.addedShapes.push_back( s );
 
@@ -170,10 +165,10 @@ std::string readWholeFile( const wxString& aPath )
 // document bbox shape, whose mm width is iuWidth * iuScale-derived factor.
 double largestSvgRectWidthMM( const std::string& aSvg )
 {
-    std::regex  rectWidth( "<rect[^>]*width=\"([0-9.]+)\"" );
-    double      best = 0.0;
-    auto        begin = std::sregex_iterator( aSvg.begin(), aSvg.end(), rectWidth );
-    auto        end = std::sregex_iterator();
+    std::regex rectWidth( "<rect[^>]*width=\"([0-9.]+)\"" );
+    double     best = 0.0;
+    auto       begin = std::sregex_iterator( aSvg.begin(), aSvg.end(), rectWidth );
+    auto       end = std::sregex_iterator();
 
     for( auto it = begin; it != end; ++it )
         best = std::max( best, std::stod( ( *it )[1].str() ) );
@@ -231,7 +226,7 @@ BOOST_AUTO_TEST_CASE( SvgSchematicSceneUsesSchematicScale )
 // to a minimal placeholder so the CLI exit code (success) matches "no changes".
 BOOST_AUTO_TEST_CASE( PngEmptyScenePlaceholder )
 {
-    ScopedTmpFile out( wxS( "png" ) );
+    ScopedTmpFile          out( wxS( "png" ) );
     PLOTTER_RENDER_OPTIONS opts;
     opts.dpi = 96;
 
@@ -253,17 +248,17 @@ BOOST_AUTO_TEST_CASE( PngEmptyScenePlaceholder )
 // Populated scene produces a PNG larger than the empty-scene placeholder.
 BOOST_AUTO_TEST_CASE( PngPopulatedSceneIsLargerThanPlaceholder )
 {
-    ScopedTmpFile out( wxS( "png" ) );
+    ScopedTmpFile          out( wxS( "png" ) );
     PLOTTER_RENDER_OPTIONS opts;
-    opts.pixelWidth  = 64;
+    opts.pixelWidth = 64;
     opts.pixelHeight = 64;
-    opts.dpi         = 96;
+    opts.dpi = 96;
 
     DIFF_SCENE scene = makePopulatedScene();
     BOOST_REQUIRE( RenderSceneToPng( scene, out.Path(), opts ) );
     BOOST_REQUIRE( wxFileExists( out.Path() ) );
 
-    wxFileName fn( out.Path() );
+    wxFileName  fn( out.Path() );
     wxULongLong size = fn.GetSize();
 
     // Empty-scene placeholder is 67 bytes (see writeEmptyPng in
@@ -279,7 +274,7 @@ BOOST_AUTO_TEST_CASE( PngPopulatedSceneIsLargerThanPlaceholder )
 
 BOOST_AUTO_TEST_CASE( SvgEmptyScenePlaceholder )
 {
-    ScopedTmpFile out( wxS( "svg" ) );
+    ScopedTmpFile          out( wxS( "svg" ) );
     PLOTTER_RENDER_OPTIONS opts;
 
     DIFF_SCENE scene = makeEmptyScene();
@@ -297,9 +292,9 @@ BOOST_AUTO_TEST_CASE( SvgEmptyScenePlaceholder )
 
 BOOST_AUTO_TEST_CASE( SvgPopulatedSceneEmitsSvgRoot )
 {
-    ScopedTmpFile out( wxS( "svg" ) );
+    ScopedTmpFile          out( wxS( "svg" ) );
     PLOTTER_RENDER_OPTIONS opts;
-    opts.pixelWidth  = 64;
+    opts.pixelWidth = 64;
     opts.pixelHeight = 64;
 
     DIFF_SCENE scene = makePopulatedScene();

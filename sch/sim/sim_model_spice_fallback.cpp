@@ -37,7 +37,7 @@ SIM_MODEL_SPICE_FALLBACK::SIM_MODEL_SPICE_FALLBACK( TYPE aType, const std::strin
 
 
 void SIM_MODEL_SPICE_FALLBACK::AssignSymbolPinNumberToModelPin( const std::string& aModelPinName,
-                                                                const wxString& aSymbolPinNumber )
+                                                                const wxString&    aSymbolPinNumber )
 {
     try
     {
@@ -84,5 +84,3 @@ int SIM_MODEL_SPICE_FALLBACK::doFindParam( const std::string& aParamName ) const
 
     return -1;
 }
-
-

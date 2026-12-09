@@ -147,8 +147,7 @@ SCH_ITEM* SCH_EDITOR_CONTROL::FindSymbolAndItem( const wxString* aPath, const wx
     {
         if( *sheetWithSymbolFound != m_frame->GetCurrentSheet() )
         {
-            m_frame->GetToolManager()->RunAction<SCH_SHEET_PATH*>( SCH_ACTIONS::changeSheet,
-                                                                   sheetWithSymbolFound );
+            m_frame->GetToolManager()->RunAction<SCH_SHEET_PATH*>( SCH_ACTIONS::changeSheet, sheetWithSymbolFound );
         }
 
         if( crossProbingSettings.center_on_items )
@@ -231,10 +230,10 @@ void SCH_EDIT_FRAME::ExecuteRemoteCommand( const char* cmdline )
     char line[1024];
 
     strncpy( line, cmdline, sizeof( line ) - 1 );
-    line[ sizeof( line ) - 1 ] = '\0';
+    line[sizeof( line ) - 1] = '\0';
 
     char* idcmd = strtok( line, " \n\r" );
-    char* text  = strtok( nullptr, "\"\n\r" );
+    char* text = strtok( nullptr, "\"\n\r" );
 
     if( idcmd == nullptr )
         return;
@@ -276,7 +275,7 @@ void SCH_EDIT_FRAME::ExecuteRemoteCommand( const char* cmdline )
     /* look for a complement */
     idcmd = strtok( nullptr, " \n\r" );
 
-    if( idcmd == nullptr )    // Highlight symbol only (from CvPcb or Pcbnew)
+    if( idcmd == nullptr ) // Highlight symbol only (from CvPcb or Pcbnew)
     {
         // Highlight symbol part_ref, or clear Highlight, if part_ref is not existing
         editor->FindSymbolAndItem( nullptr, &part_ref, true, HIGHLIGHT_SYMBOL, wxEmptyString );
@@ -354,7 +353,7 @@ void SCH_EDIT_FRAME::SendSelectItemsToPcb( const std::vector<EDA_ITEM*>& aItems,
             if( !isKindSent( CROSS_SELECT_KIND::COMPONENT ) )
                 break;
 
-            SCH_SYMBOL* symbol = static_cast<SCH_SYMBOL*>( item );
+            SCH_SYMBOL*                             symbol = static_cast<SCH_SYMBOL*>( item );
             kiapi::common::commands::SelectionSpec* spec = sync.add_items();
             spec->mutable_footprint()->set_reference( symbol->GetCurrentSheetRef().ToUTF8() );
             break;
@@ -597,7 +596,7 @@ void SCH_EDIT_FRAME::KiwayMailIn( KIWAY_MAIL_EVENT& mail )
         PrepareForNetlist();
 
         NETLIST_EXPORTER_KICAD exporter( &Schematic(), &Kiway() );
-        STRING_FORMATTER formatter;
+        STRING_FORMATTER       formatter;
 
         exporter.Format( &formatter, GNL_ALL | GNL_OPT_KICAD );
 
@@ -652,9 +651,8 @@ void SCH_EDIT_FRAME::KiwayMailIn( KIWAY_MAIL_EVENT& mail )
 
     case MAIL_SCH_LINK_FOOTPRINTS:
     {
-        std::optional<std::map<wxString, wxString>> footprints =
-                IMPORT_PROJ_PROPS::SplitTaggedMap( IMPORT_PROJ_PROPS::FOOTPRINT_ID_MAP_TAG,
-                                                   wxString::FromUTF8( payload ) );
+        std::optional<std::map<wxString, wxString>> footprints = IMPORT_PROJ_PROPS::SplitTaggedMap(
+                IMPORT_PROJ_PROPS::FOOTPRINT_ID_MAP_TAG, wxString::FromUTF8( payload ) );
 
         if( footprints && LinkImportedFootprints( Schematic(), *footprints, WXLOG_REPORTER::GetInstance() ) > 0 )
             OnModify();
@@ -781,13 +779,9 @@ void SCH_EDIT_FRAME::KiwayMailIn( KIWAY_MAIL_EVENT& mail )
         break;
     }
 
-    case MAIL_SCH_UPDATE:
-        m_toolManager->RunAction( ACTIONS::updateSchematicFromPcb );
-        break;
+    case MAIL_SCH_UPDATE: m_toolManager->RunAction( ACTIONS::updateSchematicFromPcb ); break;
 
-    case MAIL_SCH_PROJECT_SETTINGS_CHANGED:
-        ReloadProjectFileSettings();
-        break;
+    case MAIL_SCH_PROJECT_SETTINGS_CHANGED: ReloadProjectFileSettings(); break;
 
     case MAIL_RELOAD_LIB:
     {
@@ -826,6 +820,5 @@ void SCH_EDIT_FRAME::KiwayMailIn( KIWAY_MAIL_EVENT& mail )
     }
 
     default:;
-
     }
 }

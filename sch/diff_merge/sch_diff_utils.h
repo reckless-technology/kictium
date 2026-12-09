@@ -60,7 +60,7 @@ public:
             m_sch->CurrentSheet() = m_saved;
     }
 
-    SHEET_SCOPE( const SHEET_SCOPE& )            = delete;
+    SHEET_SCOPE( const SHEET_SCOPE& ) = delete;
     SHEET_SCOPE& operator=( const SHEET_SCOPE& ) = delete;
 
 private:

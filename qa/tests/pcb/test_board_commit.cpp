@@ -39,10 +39,10 @@ BOOST_AUTO_TEST_SUITE( BoardCommit )
 
 BOOST_AUTO_TEST_CASE( RecursesThroughGroups )
 {
-    BOARD board;
+    BOARD        board;
     TOOL_MANAGER mgr;
     mgr.SetEnvironment( &board, nullptr, nullptr, nullptr, nullptr );
-    KI_TEST::DUMMY_TOOL *dummyTool = new KI_TEST::DUMMY_TOOL();
+    KI_TEST::DUMMY_TOOL* dummyTool = new KI_TEST::DUMMY_TOOL();
     mgr.RegisterTool( dummyTool );
     BOARD_COMMIT commit( dummyTool );
 
@@ -106,7 +106,7 @@ BOOST_AUTO_TEST_CASE( MakeImageCreatesTransientCopy )
 
 BOOST_AUTO_TEST_CASE( ReturnsBoardFromManager )
 {
-    BOARD board;
+    BOARD        board;
     TOOL_MANAGER mgr;
     mgr.SetEnvironment( &board, nullptr, nullptr, nullptr, nullptr );
     KI_TEST::DUMMY_TOOL* dummyTool = new KI_TEST::DUMMY_TOOL();
@@ -306,7 +306,7 @@ BOOST_AUTO_TEST_CASE( RegeneratingAViaStackDoesNotDoubleStageItsHops )
     board.Add( stack );
     stack->Regenerate( &board, nullptr );
 
-    const auto originalItems = stack->GetBoardItems();
+    const auto               originalItems = stack->GetBoardItems();
     std::vector<BOARD_ITEM*> original( originalItems.begin(), originalItems.end() );
     BOOST_REQUIRE_EQUAL( original.size(), 2u );
 
@@ -352,7 +352,7 @@ BOOST_AUTO_TEST_CASE( UpdateOutsideAnEditIsInert )
     board.Add( stack );
     stack->Regenerate( &board, nullptr );
 
-    const auto beforeItems = stack->GetBoardItems();
+    const auto               beforeItems = stack->GetBoardItems();
     std::vector<BOARD_ITEM*> before( beforeItems.begin(), beforeItems.end() );
     BOOST_REQUIRE_EQUAL( before.size(), 2u );
 
@@ -361,7 +361,7 @@ BOOST_AUTO_TEST_CASE( UpdateOutsideAnEditIsInert )
     // No EditStart, so IN_EDIT is not set.
     BOOST_CHECK( !stack->Update( nullptr, &board, &commit ) );
 
-    const auto afterItems = stack->GetBoardItems();
+    const auto               afterItems = stack->GetBoardItems();
     std::vector<BOARD_ITEM*> after( afterItems.begin(), afterItems.end() );
 
     BOOST_REQUIRE_EQUAL( after.size(), before.size() );
@@ -407,7 +407,7 @@ BOOST_AUTO_TEST_CASE( RevertedCommitStagesTheSameItemAgain )
 // gets no undo entry.
 BOOST_AUTO_TEST_CASE( RevertToCheckpointKeepsEarlierItemsStaged )
 {
-    BOARD board;
+    BOARD        board;
     TOOL_MANAGER mgr;
     mgr.SetEnvironment( &board, nullptr, nullptr, nullptr, nullptr );
     KI_TEST::DUMMY_TOOL* dummyTool = new KI_TEST::DUMMY_TOOL();
@@ -439,4 +439,3 @@ BOOST_AUTO_TEST_CASE( RevertToCheckpointKeepsEarlierItemsStaged )
 
 
 BOOST_AUTO_TEST_SUITE_END()
-

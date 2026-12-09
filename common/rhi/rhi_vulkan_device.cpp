@@ -78,26 +78,26 @@ static const char* VkResultToString( VkResult aResult )
 {
     switch( aResult )
     {
-    case VK_SUCCESS:                 return "VK_SUCCESS";
-    case VK_NOT_READY:               return "VK_NOT_READY";
-    case VK_TIMEOUT:                 return "VK_TIMEOUT";
-    case VK_EVENT_SET:               return "VK_EVENT_SET";
-    case VK_EVENT_RESET:             return "VK_EVENT_RESET";
-    case VK_INCOMPLETE:              return "VK_INCOMPLETE";
-    case VK_ERROR_OUT_OF_HOST_MEMORY:return "VK_ERROR_OUT_OF_HOST_MEMORY";
-    case VK_ERROR_OUT_OF_DEVICE_MEMORY:return "VK_ERROR_OUT_OF_DEVICE_MEMORY";
-    case VK_ERROR_INITIALIZATION_FAILED:return "VK_ERROR_INITIALIZATION_FAILED";
-    case VK_ERROR_DEVICE_LOST:       return "VK_ERROR_DEVICE_LOST";
+    case VK_SUCCESS: return "VK_SUCCESS";
+    case VK_NOT_READY: return "VK_NOT_READY";
+    case VK_TIMEOUT: return "VK_TIMEOUT";
+    case VK_EVENT_SET: return "VK_EVENT_SET";
+    case VK_EVENT_RESET: return "VK_EVENT_RESET";
+    case VK_INCOMPLETE: return "VK_INCOMPLETE";
+    case VK_ERROR_OUT_OF_HOST_MEMORY: return "VK_ERROR_OUT_OF_HOST_MEMORY";
+    case VK_ERROR_OUT_OF_DEVICE_MEMORY: return "VK_ERROR_OUT_OF_DEVICE_MEMORY";
+    case VK_ERROR_INITIALIZATION_FAILED: return "VK_ERROR_INITIALIZATION_FAILED";
+    case VK_ERROR_DEVICE_LOST: return "VK_ERROR_DEVICE_LOST";
     case VK_ERROR_MEMORY_MAP_FAILED: return "VK_ERROR_MEMORY_MAP_FAILED";
     case VK_ERROR_LAYER_NOT_PRESENT: return "VK_ERROR_LAYER_NOT_PRESENT";
-    case VK_ERROR_EXTENSION_NOT_PRESENT:return "VK_ERROR_EXTENSION_NOT_PRESENT";
-    case VK_ERROR_FEATURE_NOT_PRESENT:return "VK_ERROR_FEATURE_NOT_PRESENT";
-    case VK_ERROR_INCOMPATIBLE_DRIVER:return "VK_ERROR_INCOMPATIBLE_DRIVER";
-    case VK_ERROR_SURFACE_LOST_KHR:  return "VK_ERROR_SURFACE_LOST_KHR";
-    case VK_ERROR_NATIVE_WINDOW_IN_USE_KHR:return "VK_ERROR_NATIVE_WINDOW_IN_USE_KHR";
-    case VK_SUBOPTIMAL_KHR:          return "VK_SUBOPTIMAL_KHR";
-    case VK_ERROR_OUT_OF_DATE_KHR:   return "VK_ERROR_OUT_OF_DATE_KHR";
-    default:                         return "VK_RESULT_UNKNOWN";
+    case VK_ERROR_EXTENSION_NOT_PRESENT: return "VK_ERROR_EXTENSION_NOT_PRESENT";
+    case VK_ERROR_FEATURE_NOT_PRESENT: return "VK_ERROR_FEATURE_NOT_PRESENT";
+    case VK_ERROR_INCOMPATIBLE_DRIVER: return "VK_ERROR_INCOMPATIBLE_DRIVER";
+    case VK_ERROR_SURFACE_LOST_KHR: return "VK_ERROR_SURFACE_LOST_KHR";
+    case VK_ERROR_NATIVE_WINDOW_IN_USE_KHR: return "VK_ERROR_NATIVE_WINDOW_IN_USE_KHR";
+    case VK_SUBOPTIMAL_KHR: return "VK_SUBOPTIMAL_KHR";
+    case VK_ERROR_OUT_OF_DATE_KHR: return "VK_ERROR_OUT_OF_DATE_KHR";
+    default: return "VK_RESULT_UNKNOWN";
     }
 }
 
@@ -112,8 +112,8 @@ static long long VkElapsedMs( PROF_TIMER& aTimer )
 // The render thread's own connection to the X server, through xcb or Xlib as the surface was made
 struct X11_CONNECTION_OWNER
 {
-    xcb_connection_t* xcb    = nullptr;
-    Display*          xlib   = nullptr;
+    xcb_connection_t* xcb = nullptr;
+    Display*          xlib = nullptr;
     int               screen = 0;
 
     // True when a compositing manager owns this screen's _NET_WM_CM_Sn selection
@@ -163,17 +163,16 @@ struct X11_CONNECTION_OWNER
         if( xlib )
             XCloseDisplay( xlib );
 
-        xcb  = nullptr;
+        xcb = nullptr;
         xlib = nullptr;
     }
 };
 #endif
 
-static VKAPI_ATTR VkBool32 VKAPI_CALL VulkanDebugCallback(
-        VkDebugUtilsMessageSeverityFlagBitsEXT aSeverity,
-        VkDebugUtilsMessageTypeFlagsEXT aType,
-        const VkDebugUtilsMessengerCallbackDataEXT* aCallbackData,
-        void* aUserData );
+static VKAPI_ATTR VkBool32 VKAPI_CALL VulkanDebugCallback( VkDebugUtilsMessageSeverityFlagBitsEXT      aSeverity,
+                                                           VkDebugUtilsMessageTypeFlagsEXT             aType,
+                                                           const VkDebugUtilsMessengerCallbackDataEXT* aCallbackData,
+                                                           void*                                       aUserData );
 
 
 // Dynamically loaded Vulkan function pointers
@@ -269,23 +268,23 @@ struct VulkanFunctions
     PFN_vkGetPhysicalDeviceSurfacePresentModesKHR GetPhysicalDeviceSurfacePresentModesKHR = nullptr;
 
 #ifdef VK_USE_PLATFORM_XLIB_KHR
-    PFN_vkCreateXlibSurfaceKHR                    CreateXlibSurfaceKHR = nullptr;
+    PFN_vkCreateXlibSurfaceKHR CreateXlibSurfaceKHR = nullptr;
 #endif
 
 #ifdef VK_USE_PLATFORM_XCB_KHR
-    PFN_vkCreateXcbSurfaceKHR                     CreateXcbSurfaceKHR = nullptr;
+    PFN_vkCreateXcbSurfaceKHR CreateXcbSurfaceKHR = nullptr;
 #endif
 
 #ifdef VK_USE_PLATFORM_WAYLAND_KHR
-    PFN_vkCreateWaylandSurfaceKHR                 CreateWaylandSurfaceKHR = nullptr;
+    PFN_vkCreateWaylandSurfaceKHR CreateWaylandSurfaceKHR = nullptr;
 #endif
 
 #ifdef VK_USE_PLATFORM_WIN32_KHR
-    PFN_vkCreateWin32SurfaceKHR                   CreateWin32SurfaceKHR = nullptr;
+    PFN_vkCreateWin32SurfaceKHR CreateWin32SurfaceKHR = nullptr;
 #endif
 
-    PFN_vkCreateDebugUtilsMessengerEXT            CreateDebugUtilsMessengerEXT = nullptr;
-    PFN_vkDestroyDebugUtilsMessengerEXT           DestroyDebugUtilsMessengerEXT = nullptr;
+    PFN_vkCreateDebugUtilsMessengerEXT  CreateDebugUtilsMessengerEXT = nullptr;
+    PFN_vkDestroyDebugUtilsMessengerEXT DestroyDebugUtilsMessengerEXT = nullptr;
 };
 
 
@@ -306,10 +305,10 @@ public:
     RHI_VULKAN_DEVICE( bool enableValidation );
     ~RHI_VULKAN_DEVICE() override;
 
-    const char*     GetName() const override;
-    RHI_BACKEND     GetBackend() const override;
-    uint32_t        MaxTextureSize() const override { return m_maxTextureSize; }
-    bool            IsInitialized() const override;
+    const char* GetName() const override;
+    RHI_BACKEND GetBackend() const override;
+    uint32_t    MaxTextureSize() const override { return m_maxTextureSize; }
+    bool        IsInitialized() const override;
 
     bool                        SupportsCompute() const override;
     RHI_COMPUTE_DEVICE_LIMITS   ComputeDeviceLimits() const override;
@@ -318,38 +317,34 @@ public:
     RHI_COMPUTE_PIPELINE_LIMITS ComputePipelineLimits( RHI_ComputePipelineHandle aHandle ) const override;
     RHI_COMPUTE_RESULT          ExecuteCompute( const RHI_COMPUTE_JOB& aJob ) override;
 
-    RHI_BufferHandle  ReserveBufferHandle() override;
-    bool              RealizeBuffer( RHI_BufferHandle handle, const RHI_BUFFER_DESC& desc ) override;
-    void              DestroyBuffer( RHI_BufferHandle handle ) override;
-    void              UpdateBuffer( RHI_BufferHandle handle, const void* data,
-                                    size_t sizeBytes, size_t offset = 0 ) override;
+    RHI_BufferHandle ReserveBufferHandle() override;
+    bool             RealizeBuffer( RHI_BufferHandle handle, const RHI_BUFFER_DESC& desc ) override;
+    void             DestroyBuffer( RHI_BufferHandle handle ) override;
+    void UpdateBuffer( RHI_BufferHandle handle, const void* data, size_t sizeBytes, size_t offset = 0 ) override;
 
     RHI_TextureHandle ReserveTextureHandle() override;
     bool              RealizeTexture( RHI_TextureHandle handle, const RHI_TEXTURE_DESC& desc ) override;
     void              DestroyTexture( RHI_TextureHandle handle ) override;
-    void              UploadTexture( RHI_TextureHandle handle, const void* data,
-                                     size_t sizeBytes ) override;
+    void              UploadTexture( RHI_TextureHandle handle, const void* data, size_t sizeBytes ) override;
 
-    RHI_ShaderHandle  CreateShader( const RHI_SHADER_DESC& desc ) override;
-    void              DestroyShader( RHI_ShaderHandle handle ) override;
+    RHI_ShaderHandle CreateShader( const RHI_SHADER_DESC& desc ) override;
+    void             DestroyShader( RHI_ShaderHandle handle ) override;
 
     RHI_PipelineHandle CreatePipeline( const RHI_PIPELINE_DESC& desc ) override;
     void               DestroyPipeline( RHI_PipelineHandle handle ) override;
 
-    RHI_BindGroupLayoutHandle CreateBindGroupLayout(
-            const RHI_BIND_GROUP_LAYOUT_DESC& desc ) override;
-    void DestroyBindGroupLayout( RHI_BindGroupLayoutHandle handle ) override;
-    RHI_BindGroupHandle CreateBindGroup( const RHI_BIND_GROUP_DESC& desc ) override;
-    void DestroyBindGroup( RHI_BindGroupHandle handle ) override;
-    void BindGroup( uint32_t groupIndex, RHI_BindGroupHandle group ) override;
+    RHI_BindGroupLayoutHandle CreateBindGroupLayout( const RHI_BIND_GROUP_LAYOUT_DESC& desc ) override;
+    void                      DestroyBindGroupLayout( RHI_BindGroupLayoutHandle handle ) override;
+    RHI_BindGroupHandle       CreateBindGroup( const RHI_BIND_GROUP_DESC& desc ) override;
+    void                      DestroyBindGroup( RHI_BindGroupHandle handle ) override;
+    void                      BindGroup( uint32_t groupIndex, RHI_BindGroupHandle group ) override;
 
     RHI_RenderPassHandle  CreateRenderPass( const RHI_RENDER_PASS_DESC& desc ) override;
     void                  DestroyRenderPass( RHI_RenderPassHandle handle ) override;
     RHI_FramebufferHandle CreateFramebuffer( const RHI_FRAMEBUFFER_DESC& desc ) override;
     void                  DestroyFramebuffer( RHI_FramebufferHandle handle ) override;
-    RHI_TextureHandle     GetFramebufferColorTexture(
-                                  RHI_FramebufferHandle handle,
-                                  uint32_t attachmentIndex = 0 ) const override;
+    RHI_TextureHandle     GetFramebufferColorTexture( RHI_FramebufferHandle handle,
+                                                      uint32_t              attachmentIndex = 0 ) const override;
 
     bool BeginRenderPass( const RHI_RENDER_PASS_BEGIN_DESC& desc ) override;
     bool EndRenderPass() override;
@@ -362,8 +357,7 @@ public:
     void BindIndexBuffer( RHI_BufferHandle buffer ) override;
 
     void Draw( uint32_t vertexCount, uint32_t firstVertex = 0 ) override;
-    void DrawInstanced( uint32_t indexCount, uint32_t instanceCount,
-                        uint32_t firstIndex = 0, int32_t vertexOffset = 0,
+    void DrawInstanced( uint32_t indexCount, uint32_t instanceCount, uint32_t firstIndex = 0, int32_t vertexOffset = 0,
                         uint32_t firstInstance = 0 ) override;
     void DrawIndexedInstanced( uint32_t indexCount, uint32_t instanceCount, uint32_t firstIndex = 0,
                                int32_t vertexOffset = 0, uint32_t firstInstance = 0 ) override;
@@ -371,22 +365,20 @@ public:
     RHI_SurfaceHandle   CreateSurface( const RHI_SURFACE_DESC& desc ) override;
     void                DestroySurface( RHI_SurfaceHandle handle ) override;
     RHI_SwapchainHandle CreateSwapchain( const RHI_SWAPCHAIN_DESC& desc ) override;
-    bool                ResizeSwapchain( RHI_SwapchainHandle handle, uint32_t width,
-                                         uint32_t height, float dpiScale ) override;
-    void                DestroySwapchain( RHI_SwapchainHandle handle ) override;
+    bool ResizeSwapchain( RHI_SwapchainHandle handle, uint32_t width, uint32_t height, float dpiScale ) override;
+    void DestroySwapchain( RHI_SwapchainHandle handle ) override;
     bool WaitForPresentSlot( RHI_SwapchainHandle aSwapchain, std::chrono::milliseconds aTimeout,
                              int aAllowed ) override;
     RHI_SURFACE_EXTENT_POLL_RESULT PollSurfaceExtent( RHI_SwapchainHandle aSwapchain ) override;
-    bool PresentWaitsForDisplay( RHI_SwapchainHandle aSwapchain ) const override;
-    bool PresentReplacesQueued( RHI_SwapchainHandle aSwapchain ) const override;
-    RHI_FRAME_OP_RESULT Present( RHI_SwapchainHandle handle, RHI_FramebufferHandle aSrcFBO = {},
-                                 const RHI_SCISSOR_RECT* aSourceRect = nullptr ) override;
+    bool                           PresentWaitsForDisplay( RHI_SwapchainHandle aSwapchain ) const override;
+    bool                           PresentReplacesQueued( RHI_SwapchainHandle aSwapchain ) const override;
+    RHI_FRAME_OP_RESULT            Present( RHI_SwapchainHandle handle, RHI_FramebufferHandle aSrcFBO = {},
+                                            const RHI_SCISSOR_RECT* aSourceRect = nullptr ) override;
 
-    bool ReadbackFramebufferPixels( RHI_FramebufferHandle handle,
-                                    uint32_t attachmentIndex,
-                                    void* buffer, size_t bufferSize ) override;
-    bool CopyFramebufferDepth( RHI_FramebufferHandle aSource, RHI_FramebufferHandle aDestination,
-                               uint32_t aSourceX = 0, uint32_t aSourceY = 0 ) override;
+    bool ReadbackFramebufferPixels( RHI_FramebufferHandle handle, uint32_t attachmentIndex, void* buffer,
+                                    size_t bufferSize ) override;
+    bool CopyFramebufferDepth( RHI_FramebufferHandle aSource, RHI_FramebufferHandle aDestination, uint32_t aSourceX = 0,
+                               uint32_t aSourceY = 0 ) override;
 
     void BeginUploadBatch() override;
     void EndUploadBatch() override;
@@ -405,13 +397,12 @@ private:
     void* LoadInstanceFunction( const char* name );
 
     // A single-subpass render pass drawing into aColor and, when given, aDepth
-    VkRenderPass makeRenderPass( const std::vector<VK_ATTACHMENT>&  aColor,
-                                 const std::optional<VK_ATTACHMENT>& aDepth );
-    void* LoadDeviceFunction( const char* name );
+    VkRenderPass makeRenderPass( const std::vector<VK_ATTACHMENT>& aColor, const std::optional<VK_ATTACHMENT>& aDepth );
+    void*        LoadDeviceFunction( const char* name );
 
-    static VkBufferUsageFlags  TranslateBufferUsage( RHI_BUFFER_TYPE type );
-    static VkFormat            TranslateTextureFormat( RHI_TEXTURE_FORMAT format );
-    static VkFilter            TranslateFilter( RHI_FILTER filter );
+    static VkBufferUsageFlags TranslateBufferUsage( RHI_BUFFER_TYPE type );
+    static VkFormat           TranslateTextureFormat( RHI_TEXTURE_FORMAT format );
+    static VkFilter           TranslateFilter( RHI_FILTER filter );
 
     // Every command buffer of the device pool goes through these steps under the device mutex
     bool     allocateCommandBuffer( VkCommandBuffer& aCmd );
@@ -426,82 +417,82 @@ private:
     bool endUploadCommands( VkCommandBuffer aCmd, const std::unique_lock<std::recursive_mutex>& aLock );
 
     // Returns true once the commands have finished on the GPU
-    bool SubmitOneShot( VkCommandBuffer cmd );
+    bool            SubmitOneShot( VkCommandBuffer cmd );
     VkCommandBuffer EnsureUploadCmdBuf();
-    bool CurrentThreadOwnsUploadBatch() const;
+    bool            CurrentThreadOwnsUploadBatch() const;
 
     struct BufferAllocation
     {
-        VkBuffer        buffer     = VK_NULL_HANDLE;
+        VkBuffer        buffer = VK_NULL_HANDLE;
         VmaAllocation   allocation = VK_NULL_HANDLE;
-        void*           mappedPtr  = nullptr;
-        size_t          size       = 0;
-        bool            mappable   = false;
+        void*           mappedPtr = nullptr;
+        size_t          size = 0;
+        bool            mappable = false;
         RHI_BUFFER_TYPE type = RHI_BUFFER_TYPE::VERTEX;
 
         // Serial of the last submitted pass that reads this buffer, see SyncSubmittedPasses()
-        uint64_t        lastUseSerial = 0;
+        uint64_t lastUseSerial = 0;
     };
 
     struct TextureAllocation
     {
-        VkImage              image         = VK_NULL_HANDLE;
-        VmaAllocation        allocation    = VK_NULL_HANDLE;
-        VkImageView          imageView     = VK_NULL_HANDLE;
-        VkSampler            sampler       = VK_NULL_HANDLE;
-        uint32_t             width         = 0;
-        uint32_t             height        = 0;
-        RHI_TEXTURE_FORMAT   format        = RHI_TEXTURE_FORMAT::RGBA8;
-        bool                 ownedByFBO    = false;
-        VkImageLayout        currentLayout = VK_IMAGE_LAYOUT_UNDEFINED;
+        VkImage            image = VK_NULL_HANDLE;
+        VmaAllocation      allocation = VK_NULL_HANDLE;
+        VkImageView        imageView = VK_NULL_HANDLE;
+        VkSampler          sampler = VK_NULL_HANDLE;
+        uint32_t           width = 0;
+        uint32_t           height = 0;
+        RHI_TEXTURE_FORMAT format = RHI_TEXTURE_FORMAT::RGBA8;
+        bool               ownedByFBO = false;
+        VkImageLayout      currentLayout = VK_IMAGE_LAYOUT_UNDEFINED;
     };
 
-    wxDynamicLibrary           m_vulkanLib;
-    VkInstance                  m_instance  = VK_NULL_HANDLE;
-    VkDebugUtilsMessengerEXT   m_debugMessenger = VK_NULL_HANDLE;
-    VkPhysicalDevice           m_physicalDevice = VK_NULL_HANDLE;
-    VkDevice           m_device    = VK_NULL_HANDLE;
-    VkQueue            m_graphicsQueue = VK_NULL_HANDLE;
-    uint32_t           m_graphicsQueueFamily = UINT32_MAX;
-    VmaAllocator       m_allocator      = VK_NULL_HANDLE;
-    VkCommandPool      m_commandPool    = VK_NULL_HANDLE;
+    wxDynamicLibrary         m_vulkanLib;
+    VkInstance               m_instance = VK_NULL_HANDLE;
+    VkDebugUtilsMessengerEXT m_debugMessenger = VK_NULL_HANDLE;
+    VkPhysicalDevice         m_physicalDevice = VK_NULL_HANDLE;
+    VkDevice                 m_device = VK_NULL_HANDLE;
+    VkQueue                  m_graphicsQueue = VK_NULL_HANDLE;
+    uint32_t                 m_graphicsQueueFamily = UINT32_MAX;
+    VmaAllocator             m_allocator = VK_NULL_HANDLE;
+    VkCommandPool            m_commandPool = VK_NULL_HANDLE;
 
     // Queues and command pools need external synchronization, and the main and render threads share this device.
     // Recursive because EndUploadBatch() holds it while calling SubmitOneShot().
     std::recursive_mutex m_deviceMutex;
 
-    VkPipelineCache    m_pipelineCache  = VK_NULL_HANDLE;
-    double             m_totalPipelineCreateMs = 0.0;
+    VkPipelineCache m_pipelineCache = VK_NULL_HANDLE;
+    double          m_totalPipelineCreateMs = 0.0;
 
     // Every Vulkan device takes 2D images at least this large
-    uint32_t           m_maxTextureSize   = 4096;
+    uint32_t m_maxTextureSize = 4096;
 
     VkPhysicalDeviceLimits m_deviceLimits{};
     bool                   m_computeQueue = false;
     uint32_t               m_computeSubgroupSize = 0;
     bool                   m_storageDescriptors = false;
 
-    VulkanFunctions    m_vk;
-    std::string        m_deviceName;
-    bool               m_initialized      = false;
+    VulkanFunctions m_vk;
+    std::string     m_deviceName;
+    bool            m_initialized = false;
 
     // Tracked by thread id so main-thread uploads take the locked one-shot path while the render
     // thread is inside its own batch
     std::atomic<std::thread::id> m_uploadBatchOwner{ std::thread::id{} };
-    VkCommandBuffer             m_uploadCmdBuf  = VK_NULL_HANDLE;
+    VkCommandBuffer              m_uploadCmdBuf = VK_NULL_HANDLE;
 
     // Kept between uploads because mapping fresh pages for the tens of megabytes a rebuilt scene
     // uploads costs more than the copy
     struct StagingBuffer
     {
-        VkBuffer      buffer     = VK_NULL_HANDLE;
+        VkBuffer      buffer = VK_NULL_HANDLE;
         VmaAllocation allocation = VK_NULL_HANDLE;
-        void*         mapped     = nullptr;
-        size_t        size       = 0;
-        bool          inUse      = false;
+        void*         mapped = nullptr;
+        size_t        size = 0;
+        bool          inUse = false;
     };
 
-    static constexpr size_t STAGING_MIN_BYTES  = 64 * 1024;
+    static constexpr size_t STAGING_MIN_BYTES = 64 * 1024;
     static constexpr size_t STAGING_POOL_BYTES = 256 * 1024 * 1024;
 
     std::vector<StagingBuffer> m_stagingPool;
@@ -517,30 +508,30 @@ private:
     void endStagedUpload( VkCommandBuffer aCmd, std::unique_lock<std::recursive_mutex>& aLock, int aStaging );
     void DestroyStagingPool();
 
-    RHI_HANDLE_POOL<RHI_TAG_BUFFER>                   m_bufferPool;
-    std::unordered_map<uint32_t, BufferAllocation>     m_buffers;
+    RHI_HANDLE_POOL<RHI_TAG_BUFFER>                m_bufferPool;
+    std::unordered_map<uint32_t, BufferAllocation> m_buffers;
 
-    RHI_HANDLE_POOL<RHI_TAG_TEXTURE>                   m_texturePool;
-    std::unordered_map<uint32_t, TextureAllocation>     m_textures;
+    RHI_HANDLE_POOL<RHI_TAG_TEXTURE>                m_texturePool;
+    std::unordered_map<uint32_t, TextureAllocation> m_textures;
 
     struct ShaderAllocation
     {
         VkShaderModule module = VK_NULL_HANDLE;
     };
 
-    RHI_HANDLE_POOL<RHI_TAG_SHADER>                    m_shaderPool;
-    std::unordered_map<uint32_t, ShaderAllocation>      m_shaders;
+    RHI_HANDLE_POOL<RHI_TAG_SHADER>                m_shaderPool;
+    std::unordered_map<uint32_t, ShaderAllocation> m_shaders;
 
     struct PipelineAllocation
     {
-        VkPipeline                         pipeline   = VK_NULL_HANDLE;
-        VkPipelineLayout                   layout     = VK_NULL_HANDLE;
+        VkPipeline                         pipeline = VK_NULL_HANDLE;
+        VkPipelineLayout                   layout = VK_NULL_HANDLE;
         VkRenderPass                       renderPass = VK_NULL_HANDLE;
         std::vector<VkDescriptorSetLayout> dsLayouts;
     };
 
-    RHI_HANDLE_POOL<RHI_TAG_PIPELINE>                   m_pipelinePool;
-    std::unordered_map<uint32_t, PipelineAllocation>     m_pipelines;
+    RHI_HANDLE_POOL<RHI_TAG_PIPELINE>                m_pipelinePool;
+    std::unordered_map<uint32_t, PipelineAllocation> m_pipelines;
 
     struct ComputePipelineAllocation
     {
@@ -553,80 +544,77 @@ private:
 
     struct BindGroupLayoutAllocation
     {
-        VkDescriptorSetLayout     layout    = VK_NULL_HANDLE;
+        VkDescriptorSetLayout      layout = VK_NULL_HANDLE;
         RHI_BIND_GROUP_LAYOUT_DESC desc;
     };
 
-    RHI_HANDLE_POOL<RHI_TAG_BIND_GROUP_LAYOUT>                 m_bindGroupLayoutPool;
-    std::unordered_map<uint32_t, BindGroupLayoutAllocation>     m_bindGroupLayouts;
+    RHI_HANDLE_POOL<RHI_TAG_BIND_GROUP_LAYOUT>              m_bindGroupLayoutPool;
+    std::unordered_map<uint32_t, BindGroupLayoutAllocation> m_bindGroupLayouts;
 
     struct DescriptorPoolEntry
     {
-        VkDescriptorPool pool          = VK_NULL_HANDLE;
+        VkDescriptorPool pool = VK_NULL_HANDLE;
         uint32_t         allocatedSets = 0;
-        uint32_t         maxSets       = 128;
+        uint32_t         maxSets = 128;
     };
 
     std::vector<DescriptorPoolEntry> m_descriptorPools;
 
     VkDescriptorPool AcquireDescriptorPool();
-    void             ReleaseDescriptorSet( VkDescriptorPool pool,
-                                           VkDescriptorSet dset = VK_NULL_HANDLE );
-    void             TransitionTexture( VkCommandBuffer cmd, TextureAllocation& tex,
-                                        VkImageLayout newLayout,
-                                        VkPipelineStageFlags srcStage,
-                                        VkPipelineStageFlags dstStage );
+    void             ReleaseDescriptorSet( VkDescriptorPool pool, VkDescriptorSet dset = VK_NULL_HANDLE );
+    void             TransitionTexture( VkCommandBuffer cmd, TextureAllocation& tex, VkImageLayout newLayout,
+                                        VkPipelineStageFlags srcStage, VkPipelineStageFlags dstStage );
 
     struct BindGroupAllocation
     {
         VkDescriptorSet           descriptorSet = VK_NULL_HANDLE;
-        VkDescriptorPool          pool          = VK_NULL_HANDLE;
+        VkDescriptorPool          pool = VK_NULL_HANDLE;
         RHI_BindGroupLayoutHandle layout;
 
         // Pool indices of the buffers this group binds, marked in use when the group is bound
-        std::vector<uint32_t>     bufferIndices;
+        std::vector<uint32_t> bufferIndices;
     };
 
-    RHI_HANDLE_POOL<RHI_TAG_BIND_GROUP>                m_bindGroupPool;
-    std::unordered_map<uint32_t, BindGroupAllocation>   m_bindGroups;
+    RHI_HANDLE_POOL<RHI_TAG_BIND_GROUP>               m_bindGroupPool;
+    std::unordered_map<uint32_t, BindGroupAllocation> m_bindGroups;
 
     struct RenderPassAllocation
     {
-        VkRenderPass                        renderPass = VK_NULL_HANDLE;
+        VkRenderPass                           renderPass = VK_NULL_HANDLE;
         std::vector<RHI_COLOR_ATTACHMENT_DESC> colorDescs;
-        RHI_DEPTH_STENCIL_ATTACHMENT_DESC   depthStencilDesc;
+        RHI_DEPTH_STENCIL_ATTACHMENT_DESC      depthStencilDesc;
     };
 
-    RHI_HANDLE_POOL<RHI_TAG_RENDER_PASS>                m_renderPassPool;
-    std::unordered_map<uint32_t, RenderPassAllocation>   m_renderPasses;
+    RHI_HANDLE_POOL<RHI_TAG_RENDER_PASS>               m_renderPassPool;
+    std::unordered_map<uint32_t, RenderPassAllocation> m_renderPasses;
 
     struct FramebufferAllocation
     {
-        VkFramebuffer                       framebuffer        = VK_NULL_HANDLE;
-        VkRenderPass                        internalRenderPass = VK_NULL_HANDLE;
-        std::vector<VkImage>                colorImages;
-        std::vector<VmaAllocation>          colorAllocations;
-        std::vector<VkImageView>            colorViews;
-        VkImage                             depthImage         = VK_NULL_HANDLE;
-        VmaAllocation                       depthAllocation    = VK_NULL_HANDLE;
-        VkImageView                         depthView          = VK_NULL_HANDLE;
-        bool                                depthRendered      = false;   // left in attachment layout
-        std::vector<RHI_TEXTURE_FORMAT>     colorFormats;
-        std::vector<RHI_TextureHandle>      colorTextureHandles;
-        uint32_t                            width  = 0;
-        uint32_t                            height = 0;
+        VkFramebuffer                   framebuffer = VK_NULL_HANDLE;
+        VkRenderPass                    internalRenderPass = VK_NULL_HANDLE;
+        std::vector<VkImage>            colorImages;
+        std::vector<VmaAllocation>      colorAllocations;
+        std::vector<VkImageView>        colorViews;
+        VkImage                         depthImage = VK_NULL_HANDLE;
+        VmaAllocation                   depthAllocation = VK_NULL_HANDLE;
+        VkImageView                     depthView = VK_NULL_HANDLE;
+        bool                            depthRendered = false; // left in attachment layout
+        std::vector<RHI_TEXTURE_FORMAT> colorFormats;
+        std::vector<RHI_TextureHandle>  colorTextureHandles;
+        uint32_t                        width = 0;
+        uint32_t                        height = 0;
     };
 
-    RHI_HANDLE_POOL<RHI_TAG_FRAMEBUFFER>                 m_framebufferPool;
-    std::unordered_map<uint32_t, FramebufferAllocation>   m_framebuffers;
+    RHI_HANDLE_POOL<RHI_TAG_FRAMEBUFFER>                m_framebufferPool;
+    std::unordered_map<uint32_t, FramebufferAllocation> m_framebuffers;
 
     // Destroy a framebuffer's Vulkan objects and images, leaving its texture handles alone
     void destroyFramebufferObjects( FramebufferAllocation& aFb );
     void destroyTexture( TextureAllocation& aTexture );
 
     // A single-level 2D image in device memory. Returns false and makes nothing on failure.
-    bool createImage2D( VkFormat aFormat, uint32_t aWidth, uint32_t aHeight, VkImageUsageFlags aUsage,
-                        bool aDedicated, VkImage& aImage, VmaAllocation& aAllocation );
+    bool createImage2D( VkFormat aFormat, uint32_t aWidth, uint32_t aHeight, VkImageUsageFlags aUsage, bool aDedicated,
+                        VkImage& aImage, VmaAllocation& aAllocation );
 
     // A view of all of a 2D image, or VK_NULL_HANDLE
     VkImageView createView( VkImage aImage, VkFormat aFormat, VkImageAspectFlags aAspect );
@@ -645,80 +633,79 @@ private:
 
     // A graphics pipeline with one viewport, no culling and no multisampling, the rest as given
     VkResult buildPipeline( VkShaderModule aVertex, VkShaderModule aFragment,
-                            const VkPipelineVertexInputStateCreateInfo&             aVertexInput,
-                            VkPrimitiveTopology                                     aTopology,
+                            const VkPipelineVertexInputStateCreateInfo& aVertexInput, VkPrimitiveTopology aTopology,
                             const std::vector<VkPipelineColorBlendAttachmentState>& aBlend,
                             const VkPipelineDepthStencilStateCreateInfo&            aDepthStencil,
                             const std::vector<VkDynamicState>& aDynamicStates, VkPipelineLayout aLayout,
                             VkRenderPass aRenderPass, VkPipeline& aPipeline );
-    void destroyPipeline( PipelineAllocation& aPipeline );
+    void     destroyPipeline( PipelineAllocation& aPipeline );
 
     struct SurfaceAllocation
     {
-        VkSurfaceKHR       surface         = VK_NULL_HANDLE;
-        bool               wayland         = false;
+        VkSurfaceKHR surface = VK_NULL_HANDLE;
+        bool         wayland = false;
 #ifdef VK_USE_PLATFORM_XLIB_KHR
         X11_CONNECTION_OWNER x11Owner;
 #endif
     };
 
-    RHI_HANDLE_POOL<RHI_TAG_SURFACE>                     m_surfacePool;
-    std::unordered_map<uint32_t, SurfaceAllocation>       m_surfaces;
+    RHI_HANDLE_POOL<RHI_TAG_SURFACE>                m_surfacePool;
+    std::unordered_map<uint32_t, SurfaceAllocation> m_surfaces;
 
     struct SwapchainAllocation
     {
-        VkSwapchainKHR              swapchain           = VK_NULL_HANDLE;
-        RHI_SurfaceHandle           surface;
-        VkFormat                    format              = VK_FORMAT_R8G8B8A8_UNORM;
-        VkColorSpaceKHR             colorSpace          = VK_COLOR_SPACE_SRGB_NONLINEAR_KHR;
-        VkExtent2D                  extent              = { 0, 0 };
-        VkExtent2D                  requestedExtent     = { 0, 0 };
-        float                       dpiScale            = 1.0f;
-        VkPresentModeKHR            presentMode         = VK_PRESENT_MODE_FIFO_KHR;
-        std::vector<VkImage>        images;
-        std::vector<VkImageView>    imageViews;
-        VkSemaphore                 imageAvailable      = VK_NULL_HANDLE;
-        VkFence                     inFlightFence       = VK_NULL_HANDLE;
+        VkSwapchainKHR           swapchain = VK_NULL_HANDLE;
+        RHI_SurfaceHandle        surface;
+        VkFormat                 format = VK_FORMAT_R8G8B8A8_UNORM;
+        VkColorSpaceKHR          colorSpace = VK_COLOR_SPACE_SRGB_NONLINEAR_KHR;
+        VkExtent2D               extent = { 0, 0 };
+        VkExtent2D               requestedExtent = { 0, 0 };
+        float                    dpiScale = 1.0f;
+        VkPresentModeKHR         presentMode = VK_PRESENT_MODE_FIFO_KHR;
+        std::vector<VkImage>     images;
+        std::vector<VkImageView> imageViews;
+        VkSemaphore              imageAvailable = VK_NULL_HANDLE;
+        VkFence                  inFlightFence = VK_NULL_HANDLE;
 
         // One per image because the fence does not show that a present has stopped waiting on its semaphore
-        std::vector<VkSemaphore>    renderFinished;
-        uint64_t                    lastPresentId       = 0;    // id of the last present, see WaitForPresentSlot
-        uint32_t                    currentImageIndex   = 0;
-        VkCommandBuffer             lastPresentCmd      = VK_NULL_HANDLE;
-        bool                        needsResize         = false;
-        bool                        waitingForSurfaceExtent = false;
+        std::vector<VkSemaphore>              renderFinished;
+        uint64_t                              lastPresentId = 0; // id of the last present, see WaitForPresentSlot
+        uint32_t                              currentImageIndex = 0;
+        VkCommandBuffer                       lastPresentCmd = VK_NULL_HANDLE;
+        bool                                  needsResize = false;
+        bool                                  waitingForSurfaceExtent = false;
         std::chrono::steady_clock::time_point nextSurfaceExtentCheck{};
-        VkExtent2D                  lastLoggedExtent    = { 0, 0 };
-        uint64_t                    presentAttemptCount = 0;
+        VkExtent2D                            lastLoggedExtent = { 0, 0 };
+        uint64_t                              presentAttemptCount = 0;
 
         // Objects of the present blit
-        VkRenderPass                presentRenderPass   = VK_NULL_HANDLE;
-        std::vector<VkFramebuffer>  presentFramebuffers;
-        VkDescriptorPool            presentDescPool     = VK_NULL_HANDLE;
-        VkDescriptorSet             presentDescSet      = VK_NULL_HANDLE;
+        VkRenderPass               presentRenderPass = VK_NULL_HANDLE;
+        std::vector<VkFramebuffer> presentFramebuffers;
+        VkDescriptorPool           presentDescPool = VK_NULL_HANDLE;
+        VkDescriptorSet            presentDescSet = VK_NULL_HANDLE;
     };
 
-    RHI_HANDLE_POOL<RHI_TAG_SWAPCHAIN>                    m_swapchainPool;
-    std::unordered_map<uint32_t, SwapchainAllocation>      m_swapchains;
+    RHI_HANDLE_POOL<RHI_TAG_SWAPCHAIN>                m_swapchainPool;
+    std::unordered_map<uint32_t, SwapchainAllocation> m_swapchains;
 
     void ExecuteDeferredReleases() override;
     void ExecuteDeferredRelease( const RHI_DEFERRED_RELEASE_ENTRY& aEntry );
 
-    bool FindPresentQueueFamily( VkSurfaceKHR vkSurface, uint32_t& outFamily );
+    bool             FindPresentQueueFamily( VkSurfaceKHR vkSurface, uint32_t& outFamily );
     VkPresentModeKHR ChoosePresentMode( const SurfaceAllocation& aSurface );
-    bool CreateSwapchainResources( SwapchainAllocation& swa );
-    void DestroySwapchainResources( SwapchainAllocation& swa, bool aKeepSwapchain = false );
+    bool             CreateSwapchainResources( SwapchainAllocation& swa );
+    void             DestroySwapchainResources( SwapchainAllocation& swa, bool aKeepSwapchain = false );
 
     // Destroy everything a swapchain owns, the sync objects included
     void destroySwapchainObjects( SwapchainAllocation& aSwa );
 
     struct VkSwapchainTry
     {
-        VkSwapchainKHR   swapchain     = VK_NULL_HANDLE;
-        VkResult         result        = VK_ERROR_INITIALIZATION_FAILED;
-        uint32_t         imageCount    = 0;                         // the count first asked for
+        VkSwapchainKHR   swapchain = VK_NULL_HANDLE;
+        VkResult         result = VK_ERROR_INITIALIZATION_FAILED;
+        uint32_t         imageCount = 0; // the count first asked for
         VkPresentModeKHR preferredMode = VK_PRESENT_MODE_FIFO_KHR;
-        VkPresentModeKHR presentMode   = VK_PRESENT_MODE_FIFO_KHR;  // the mode that succeeded
+        VkPresentModeKHR presentMode = VK_PRESENT_MODE_FIFO_KHR; // the mode that succeeded
     };
 
     // Create the VkSwapchainKHR of a window surface, retrying with FIFO and then with the minimum
@@ -731,15 +718,15 @@ private:
     // The present draws the compositor output into the swapchain image instead of using a transfer copy
     // Kept per format until device teardown since another swapchain's submitted frame may still use one
     std::unordered_map<VkFormat, VkPipeline> m_presentBlitPipelines;
-    VkPipelineLayout                         m_presentBlitLayout   = VK_NULL_HANDLE;
+    VkPipelineLayout                         m_presentBlitLayout = VK_NULL_HANDLE;
     VkDescriptorSetLayout                    m_presentBlitDSLayout = VK_NULL_HANDLE;
 
     // Returns VK_NULL_HANDLE when the pipeline cannot be built
     VkPipeline EnsurePresentBlit( VkFormat aSwapchainFormat );
-    void DestroyPresentBlit();
+    void       DestroyPresentBlit();
 
     // Active render pass state
-    VkCommandBuffer       m_currentCmd       = VK_NULL_HANDLE;
+    VkCommandBuffer m_currentCmd = VK_NULL_HANDLE;
 
     // Passes are submitted without waiting, so their command buffers are held here until the queue is
     // next known idle
@@ -748,12 +735,12 @@ private:
     uint64_t                     m_submitSerial = 0;
     uint64_t                     m_syncedSerial = 0;
 
-    void MarkBufferInUse( BufferAllocation& aBuffer ) { aBuffer.lastUseSerial = m_submitSerial + 1; }
-    void OnQueueIdle();
-    void SyncSubmittedPasses();
-    bool                  m_renderPassActive = false;
-    bool                  m_presentWait      = false;   // presents carry ids that can be waited for
-    RHI_PipelineHandle    m_activePipeline;
+    void               MarkBufferInUse( BufferAllocation& aBuffer ) { aBuffer.lastUseSerial = m_submitSerial + 1; }
+    void               OnQueueIdle();
+    void               SyncSubmittedPasses();
+    bool               m_renderPassActive = false;
+    bool               m_presentWait = false; // presents carry ids that can be waited for
+    RHI_PipelineHandle m_activePipeline;
 };
 
 
@@ -822,12 +809,12 @@ bool RHI_VULKAN_DEVICE::InitLoader()
 bool RHI_VULKAN_DEVICE::CreateVkInstance( bool enableValidation )
 {
     VkApplicationInfo appInfo{};
-    appInfo.sType              = VK_STRUCTURE_TYPE_APPLICATION_INFO;
-    appInfo.pApplicationName   = "KiCad";
+    appInfo.sType = VK_STRUCTURE_TYPE_APPLICATION_INFO;
+    appInfo.pApplicationName = "KiCad";
     appInfo.applicationVersion = VK_MAKE_VERSION( 1, 0, 0 );
-    appInfo.pEngineName        = "KiCad RHI";
-    appInfo.engineVersion      = VK_MAKE_VERSION( 1, 0, 0 );
-    appInfo.apiVersion         = VK_API_VERSION_1_1;
+    appInfo.pEngineName = "KiCad RHI";
+    appInfo.engineVersion = VK_MAKE_VERSION( 1, 0, 0 );
+    appInfo.apiVersion = VK_API_VERSION_1_1;
 
     std::vector<const char*> layers;
 
@@ -851,7 +838,7 @@ bool RHI_VULKAN_DEVICE::CreateVkInstance( bool enableValidation )
     if( enableValidation && layers.empty() )
     {
         wxLogTrace( traceRhi, wxS( "VulkanDevice: validation requested but "
-                                    "VK_LAYER_KHRONOS_validation not available" ) );
+                                   "VK_LAYER_KHRONOS_validation not available" ) );
     }
 
     std::vector<const char*> extensions;
@@ -896,7 +883,7 @@ bool RHI_VULKAN_DEVICE::CreateVkInstance( bool enableValidation )
     if( enableValidation && !debugUtilsAvailable )
     {
         wxLogTrace( traceRhi, wxS( "VulkanDevice: validation requested but "
-                                    "VK_EXT_debug_utils not available" ) );
+                                   "VK_EXT_debug_utils not available" ) );
     }
 
     for( const auto& ext : extensions )
@@ -906,24 +893,22 @@ bool RHI_VULKAN_DEVICE::CreateVkInstance( bool enableValidation )
         wxLogTrace( traceRhi, wxS( "VulkanDevice: requesting layer %s" ), layer );
 
     VkInstanceCreateInfo createInfo{};
-    createInfo.sType                   = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO;
-    createInfo.pApplicationInfo        = &appInfo;
-    createInfo.enabledLayerCount       = static_cast<uint32_t>( layers.size() );
-    createInfo.ppEnabledLayerNames     = layers.empty() ? nullptr : layers.data();
-    createInfo.enabledExtensionCount   = static_cast<uint32_t>( extensions.size() );
+    createInfo.sType = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO;
+    createInfo.pApplicationInfo = &appInfo;
+    createInfo.enabledLayerCount = static_cast<uint32_t>( layers.size() );
+    createInfo.ppEnabledLayerNames = layers.empty() ? nullptr : layers.data();
+    createInfo.enabledExtensionCount = static_cast<uint32_t>( extensions.size() );
     createInfo.ppEnabledExtensionNames = extensions.data();
 
     VkResult result = m_vk.CreateInstance( &createInfo, nullptr, &m_instance );
 
     if( result != VK_SUCCESS )
     {
-        wxLogTrace( traceRhi, wxS( "VulkanDevice: vkCreateInstance failed (%d)" ),
-                    static_cast<int>( result ) );
+        wxLogTrace( traceRhi, wxS( "VulkanDevice: vkCreateInstance failed (%d)" ), static_cast<int>( result ) );
         return false;
     }
 
-#define LOAD_INST_FN( fn ) \
-    m_vk.fn = reinterpret_cast<PFN_vk##fn>( LoadInstanceFunction( "vk" #fn ) )
+#define LOAD_INST_FN( fn ) m_vk.fn = reinterpret_cast<PFN_vk##fn>( LoadInstanceFunction( "vk" #fn ) )
 
     LOAD_INST_FN( DestroyInstance );
     LOAD_INST_FN( EnumeratePhysicalDevices );
@@ -965,17 +950,15 @@ bool RHI_VULKAN_DEVICE::CreateVkInstance( bool enableValidation )
         {
             VkDebugUtilsMessengerCreateInfoEXT dbgInfo{};
             dbgInfo.sType = VK_STRUCTURE_TYPE_DEBUG_UTILS_MESSENGER_CREATE_INFO_EXT;
-            dbgInfo.messageSeverity = VK_DEBUG_UTILS_MESSAGE_SEVERITY_VERBOSE_BIT_EXT
-                                      | VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT
-                                      | VK_DEBUG_UTILS_MESSAGE_SEVERITY_WARNING_BIT_EXT
-                                      | VK_DEBUG_UTILS_MESSAGE_SEVERITY_INFO_BIT_EXT;
+            dbgInfo.messageSeverity =
+                    VK_DEBUG_UTILS_MESSAGE_SEVERITY_VERBOSE_BIT_EXT | VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT
+                    | VK_DEBUG_UTILS_MESSAGE_SEVERITY_WARNING_BIT_EXT | VK_DEBUG_UTILS_MESSAGE_SEVERITY_INFO_BIT_EXT;
             dbgInfo.messageType = VK_DEBUG_UTILS_MESSAGE_TYPE_GENERAL_BIT_EXT
-                                   | VK_DEBUG_UTILS_MESSAGE_TYPE_VALIDATION_BIT_EXT
-                                   | VK_DEBUG_UTILS_MESSAGE_TYPE_PERFORMANCE_BIT_EXT;
+                                  | VK_DEBUG_UTILS_MESSAGE_TYPE_VALIDATION_BIT_EXT
+                                  | VK_DEBUG_UTILS_MESSAGE_TYPE_PERFORMANCE_BIT_EXT;
             dbgInfo.pfnUserCallback = VulkanDebugCallback;
 
-            VkResult dbgResult = m_vk.CreateDebugUtilsMessengerEXT(
-                    m_instance, &dbgInfo, nullptr, &m_debugMessenger );
+            VkResult dbgResult = m_vk.CreateDebugUtilsMessengerEXT( m_instance, &dbgInfo, nullptr, &m_debugMessenger );
 
             wxLogTrace( traceRhi, wxS( "VulkanDevice: debug messenger %s" ),
                         dbgResult == VK_SUCCESS ? "created" : "FAILED" );
@@ -1003,7 +986,7 @@ bool RHI_VULKAN_DEVICE::SelectPhysicalDevice()
     m_vk.EnumeratePhysicalDevices( m_instance, &deviceCount, devices.data() );
 
     // Prefer discrete GPU, fall back to integrated, then any
-    VkPhysicalDevice discrete   = VK_NULL_HANDLE;
+    VkPhysicalDevice discrete = VK_NULL_HANDLE;
     VkPhysicalDevice integrated = VK_NULL_HANDLE;
 
     for( VkPhysicalDevice dev : devices )
@@ -1014,8 +997,7 @@ bool RHI_VULKAN_DEVICE::SelectPhysicalDevice()
         uint32_t queueFamilyCount = 0;
         m_vk.GetPhysicalDeviceQueueFamilyProperties( dev, &queueFamilyCount, nullptr );
         std::vector<VkQueueFamilyProperties> queueFamilies( queueFamilyCount );
-        m_vk.GetPhysicalDeviceQueueFamilyProperties( dev, &queueFamilyCount,
-                                                     queueFamilies.data() );
+        m_vk.GetPhysicalDeviceQueueFamilyProperties( dev, &queueFamilyCount, queueFamilies.data() );
 
         bool hasGraphics = false;
 
@@ -1048,8 +1030,8 @@ bool RHI_VULKAN_DEVICE::SelectPhysicalDevice()
     {
         VkPhysicalDeviceProperties props;
         m_vk.GetPhysicalDeviceProperties( m_physicalDevice, &props );
-        wxLogTrace( traceRhi, wxS( "VulkanDevice: selected GPU '%s' (type=%d) from %u device(s)" ),
-                    props.deviceName, static_cast<int>( props.deviceType ), deviceCount );
+        wxLogTrace( traceRhi, wxS( "VulkanDevice: selected GPU '%s' (type=%d) from %u device(s)" ), props.deviceName,
+                    static_cast<int>( props.deviceType ), deviceCount );
     }
 
     return m_physicalDevice != VK_NULL_HANDLE;
@@ -1064,8 +1046,7 @@ bool RHI_VULKAN_DEVICE::CreateLogicalDevice()
     uint32_t queueFamilyCount = 0;
     m_vk.GetPhysicalDeviceQueueFamilyProperties( m_physicalDevice, &queueFamilyCount, nullptr );
     std::vector<VkQueueFamilyProperties> queueFamilies( queueFamilyCount );
-    m_vk.GetPhysicalDeviceQueueFamilyProperties( m_physicalDevice, &queueFamilyCount,
-                                                 queueFamilies.data() );
+    m_vk.GetPhysicalDeviceQueueFamilyProperties( m_physicalDevice, &queueFamilyCount, queueFamilies.data() );
 
     m_graphicsQueueFamily = UINT32_MAX;
 
@@ -1083,11 +1064,11 @@ bool RHI_VULKAN_DEVICE::CreateLogicalDevice()
 
     m_computeQueue = ( queueFamilies[m_graphicsQueueFamily].queueFlags & VK_QUEUE_COMPUTE_BIT ) != 0;
 
-    float queuePriority = 1.0f;
+    float                   queuePriority = 1.0f;
     VkDeviceQueueCreateInfo queueInfo{};
-    queueInfo.sType            = VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO;
+    queueInfo.sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO;
     queueInfo.queueFamilyIndex = m_graphicsQueueFamily;
-    queueInfo.queueCount       = 1;
+    queueInfo.queueCount = 1;
     queueInfo.pQueuePriorities = &queuePriority;
 
     VkPhysicalDeviceFeatures features{};
@@ -1129,9 +1110,9 @@ bool RHI_VULKAN_DEVICE::CreateLogicalDevice()
     VkPhysicalDevicePresentIdFeaturesKHR   presentIdFeatures{};
     VkPhysicalDevicePresentWaitFeaturesKHR presentWaitFeatures{};
 
-    presentIdFeatures.sType   = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PRESENT_ID_FEATURES_KHR;
+    presentIdFeatures.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PRESENT_ID_FEATURES_KHR;
     presentWaitFeatures.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PRESENT_WAIT_FEATURES_KHR;
-    presentIdFeatures.pNext   = &presentWaitFeatures;
+    presentIdFeatures.pNext = &presentWaitFeatures;
 
     if( swapchainSupported && m_vk.GetPhysicalDeviceFeatures2 && has( VK_KHR_PRESENT_ID_EXTENSION_NAME )
         && has( VK_KHR_PRESENT_WAIT_EXTENSION_NAME ) )
@@ -1153,12 +1134,12 @@ bool RHI_VULKAN_DEVICE::CreateLogicalDevice()
     wxLogTrace( traceRhi, wxS( "VulkanDevice: present wait %s" ), m_presentWait ? "on" : "off (fence)" );
 
     VkDeviceCreateInfo deviceInfo{};
-    deviceInfo.sType                   = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO;
-    deviceInfo.pNext                   = m_presentWait ? &presentIdFeatures : nullptr;
-    deviceInfo.queueCreateInfoCount    = 1;
-    deviceInfo.pQueueCreateInfos       = &queueInfo;
-    deviceInfo.pEnabledFeatures        = &features;
-    deviceInfo.enabledExtensionCount   = static_cast<uint32_t>( deviceExtensions.size() );
+    deviceInfo.sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO;
+    deviceInfo.pNext = m_presentWait ? &presentIdFeatures : nullptr;
+    deviceInfo.queueCreateInfoCount = 1;
+    deviceInfo.pQueueCreateInfos = &queueInfo;
+    deviceInfo.pEnabledFeatures = &features;
+    deviceInfo.enabledExtensionCount = static_cast<uint32_t>( deviceExtensions.size() );
     deviceInfo.ppEnabledExtensionNames = deviceExtensions.data();
 
     VkResult result = m_vk.CreateDevice( m_physicalDevice, &deviceInfo, nullptr, &m_device );
@@ -1177,8 +1158,7 @@ bool RHI_VULKAN_DEVICE::CreateLogicalDevice()
 
 void RHI_VULKAN_DEVICE::LoadDeviceFunctions()
 {
-#define LOAD_DEV_FN( fn ) \
-    m_vk.fn = reinterpret_cast<PFN_vk##fn>( LoadDeviceFunction( "vk" #fn ) )
+#define LOAD_DEV_FN( fn ) m_vk.fn = reinterpret_cast<PFN_vk##fn>( LoadDeviceFunction( "vk" #fn ) )
 
     LOAD_DEV_FN( DestroyDevice );
     LOAD_DEV_FN( GetDeviceQueue );
@@ -1283,13 +1263,13 @@ bool RHI_VULKAN_DEVICE::InitVMA()
 {
     VmaVulkanFunctions vmaFuncs{};
     vmaFuncs.vkGetInstanceProcAddr = m_vk.GetInstanceProcAddr;
-    vmaFuncs.vkGetDeviceProcAddr   = m_vk.GetDeviceProcAddr;
+    vmaFuncs.vkGetDeviceProcAddr = m_vk.GetDeviceProcAddr;
 
     VmaAllocatorCreateInfo allocatorInfo{};
     allocatorInfo.vulkanApiVersion = VK_API_VERSION_1_1;
-    allocatorInfo.physicalDevice   = m_physicalDevice;
-    allocatorInfo.device           = m_device;
-    allocatorInfo.instance         = m_instance;
+    allocatorInfo.physicalDevice = m_physicalDevice;
+    allocatorInfo.device = m_device;
+    allocatorInfo.instance = m_instance;
     allocatorInfo.pVulkanFunctions = &vmaFuncs;
 
     return vmaCreateAllocator( &allocatorInfo, &m_allocator ) == VK_SUCCESS;
@@ -1300,14 +1280,11 @@ VkBufferUsageFlags RHI_VULKAN_DEVICE::TranslateBufferUsage( RHI_BUFFER_TYPE type
 {
     switch( type )
     {
-    case RHI_BUFFER_TYPE::VERTEX:   return VK_BUFFER_USAGE_VERTEX_BUFFER_BIT
-                                           | VK_BUFFER_USAGE_TRANSFER_DST_BIT;
-    case RHI_BUFFER_TYPE::INDEX:    return VK_BUFFER_USAGE_INDEX_BUFFER_BIT
-                                           | VK_BUFFER_USAGE_TRANSFER_DST_BIT;
+    case RHI_BUFFER_TYPE::VERTEX: return VK_BUFFER_USAGE_VERTEX_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT;
+    case RHI_BUFFER_TYPE::INDEX: return VK_BUFFER_USAGE_INDEX_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT;
     case RHI_BUFFER_TYPE::STORAGE:
         return VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_SRC_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT;
-    case RHI_BUFFER_TYPE::UNIFORM:  return VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT
-                                           | VK_BUFFER_USAGE_TRANSFER_DST_BIT;
+    case RHI_BUFFER_TYPE::UNIFORM: return VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT;
     }
 
     return VK_BUFFER_USAGE_TRANSFER_DST_BIT;
@@ -1346,9 +1323,9 @@ static VkBlendFactor TranslateBlendFactor( RHI_BLEND_FACTOR factor )
 {
     switch( factor )
     {
-    case RHI_BLEND_FACTOR::ZERO:                return VK_BLEND_FACTOR_ZERO;
-    case RHI_BLEND_FACTOR::ONE:                 return VK_BLEND_FACTOR_ONE;
-    case RHI_BLEND_FACTOR::SRC_ALPHA:           return VK_BLEND_FACTOR_SRC_ALPHA;
+    case RHI_BLEND_FACTOR::ZERO: return VK_BLEND_FACTOR_ZERO;
+    case RHI_BLEND_FACTOR::ONE: return VK_BLEND_FACTOR_ONE;
+    case RHI_BLEND_FACTOR::SRC_ALPHA: return VK_BLEND_FACTOR_SRC_ALPHA;
     case RHI_BLEND_FACTOR::ONE_MINUS_SRC_ALPHA: return VK_BLEND_FACTOR_ONE_MINUS_SRC_ALPHA;
     }
 
@@ -1371,7 +1348,7 @@ static VkCompareOp TranslateCompareOp( RHI_COMPARE_OP op )
 {
     switch( op )
     {
-    case RHI_COMPARE_OP::LESS:       return VK_COMPARE_OP_LESS;
+    case RHI_COMPARE_OP::LESS: return VK_COMPARE_OP_LESS;
     case RHI_COMPARE_OP::LESS_EQUAL: return VK_COMPARE_OP_LESS_OR_EQUAL;
     }
 
@@ -1383,12 +1360,12 @@ static VkFormat TranslateVertexFormat( RHI_VERTEX_FORMAT format )
 {
     switch( format )
     {
-    case RHI_VERTEX_FORMAT::FLOAT32X2:   return VK_FORMAT_R32G32_SFLOAT;
-    case RHI_VERTEX_FORMAT::FLOAT32X4:   return VK_FORMAT_R32G32B32A32_SFLOAT;
-    case RHI_VERTEX_FORMAT::FLOAT16X2:   return VK_FORMAT_R16G16_SFLOAT;
-    case RHI_VERTEX_FORMAT::FLOAT16X4:   return VK_FORMAT_R16G16B16A16_SFLOAT;
+    case RHI_VERTEX_FORMAT::FLOAT32X2: return VK_FORMAT_R32G32_SFLOAT;
+    case RHI_VERTEX_FORMAT::FLOAT32X4: return VK_FORMAT_R32G32B32A32_SFLOAT;
+    case RHI_VERTEX_FORMAT::FLOAT16X2: return VK_FORMAT_R16G16_SFLOAT;
+    case RHI_VERTEX_FORMAT::FLOAT16X4: return VK_FORMAT_R16G16B16A16_SFLOAT;
     case RHI_VERTEX_FORMAT::UINT8X4_NORM: return VK_FORMAT_R8G8B8A8_UNORM;
-    case RHI_VERTEX_FORMAT::UINT16X2:    return VK_FORMAT_R16G16_UINT;
+    case RHI_VERTEX_FORMAT::UINT16X2: return VK_FORMAT_R16G16_UINT;
     }
 
     return VK_FORMAT_R32G32B32A32_SFLOAT;
@@ -1411,7 +1388,7 @@ static VkDynamicState TranslateDynamicState( RHI_DYNAMIC_STATE state )
     switch( state )
     {
     case RHI_DYNAMIC_STATE::VIEWPORT: return VK_DYNAMIC_STATE_VIEWPORT;
-    case RHI_DYNAMIC_STATE::SCISSOR:  return VK_DYNAMIC_STATE_SCISSOR;
+    case RHI_DYNAMIC_STATE::SCISSOR: return VK_DYNAMIC_STATE_SCISSOR;
     }
 
     return VK_DYNAMIC_STATE_VIEWPORT;
@@ -1424,8 +1401,8 @@ bool RHI_VULKAN_DEVICE::InitCommandPool()
         return false;
 
     VkCommandPoolCreateInfo poolInfo{};
-    poolInfo.sType            = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO;
-    poolInfo.flags            = VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT;
+    poolInfo.sType = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO;
+    poolInfo.flags = VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT;
     poolInfo.queueFamilyIndex = m_graphicsQueueFamily;
 
     return m_vk.CreateCommandPool( m_device, &poolInfo, nullptr, &m_commandPool ) == VK_SUCCESS;
@@ -1435,9 +1412,9 @@ bool RHI_VULKAN_DEVICE::InitCommandPool()
 bool RHI_VULKAN_DEVICE::allocateCommandBuffer( VkCommandBuffer& aCmd )
 {
     VkCommandBufferAllocateInfo allocInfo{};
-    allocInfo.sType              = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO;
-    allocInfo.commandPool        = m_commandPool;
-    allocInfo.level              = VK_COMMAND_BUFFER_LEVEL_PRIMARY;
+    allocInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO;
+    allocInfo.commandPool = m_commandPool;
+    allocInfo.level = VK_COMMAND_BUFFER_LEVEL_PRIMARY;
     allocInfo.commandBufferCount = 1;
 
     return m_vk.AllocateCommandBuffers( m_device, &allocInfo, &aCmd ) == VK_SUCCESS;
@@ -1457,9 +1434,9 @@ VkResult RHI_VULKAN_DEVICE::beginOneTimeCommands( VkCommandBuffer aCmd )
 VkResult RHI_VULKAN_DEVICE::submitCommands( VkCommandBuffer aCmd )
 {
     VkSubmitInfo submitInfo{};
-    submitInfo.sType              = VK_STRUCTURE_TYPE_SUBMIT_INFO;
+    submitInfo.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
     submitInfo.commandBufferCount = 1;
-    submitInfo.pCommandBuffers    = &aCmd;
+    submitInfo.pCommandBuffers = &aCmd;
 
     return m_vk.QueueSubmit( m_graphicsQueue, 1, &submitInfo, VK_NULL_HANDLE );
 }
@@ -1578,8 +1555,7 @@ VkCommandBuffer RHI_VULKAN_DEVICE::beginUploadCommands( std::unique_lock<std::re
 }
 
 
-bool RHI_VULKAN_DEVICE::endUploadCommands( VkCommandBuffer aCmd,
-                                           const std::unique_lock<std::recursive_mutex>& aLock )
+bool RHI_VULKAN_DEVICE::endUploadCommands( VkCommandBuffer aCmd, const std::unique_lock<std::recursive_mutex>& aLock )
 {
     if( !aLock.owns_lock() )
         return false;
@@ -1648,7 +1624,7 @@ int RHI_VULKAN_DEVICE::AcquireStaging( size_t aSizeBytes )
 
     VkBufferCreateInfo stagingInfo{};
     stagingInfo.sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO;
-    stagingInfo.size  = size;
+    stagingInfo.size = size;
     stagingInfo.usage = VK_BUFFER_USAGE_TRANSFER_SRC_BIT;
 
     VmaAllocationCreateInfo stagingAllocInfo{};
@@ -1658,15 +1634,15 @@ int RHI_VULKAN_DEVICE::AcquireStaging( size_t aSizeBytes )
     StagingBuffer     staging;
     VmaAllocationInfo mapInfo{};
 
-    if( vmaCreateBuffer( m_allocator, &stagingInfo, &stagingAllocInfo, &staging.buffer,
-                         &staging.allocation, &mapInfo ) != VK_SUCCESS )
+    if( vmaCreateBuffer( m_allocator, &stagingInfo, &stagingAllocInfo, &staging.buffer, &staging.allocation, &mapInfo )
+        != VK_SUCCESS )
     {
         return -1;
     }
 
     staging.mapped = mapInfo.pMappedData;
-    staging.size   = size;
-    staging.inUse  = true;
+    staging.size = size;
+    staging.inUse = true;
 
     // Reuse a dead slot so indices held by an open batch stay valid
     for( size_t i = 0; i < m_stagingPool.size(); ++i )
@@ -1767,16 +1743,14 @@ void RHI_VULKAN_DEVICE::DestroyStagingPool()
 
 bool RHI_VULKAN_DEVICE::CurrentThreadOwnsUploadBatch() const
 {
-    return m_uploadBatchOwner.load( std::memory_order_acquire )
-           == std::this_thread::get_id();
+    return m_uploadBatchOwner.load( std::memory_order_acquire ) == std::this_thread::get_id();
 }
 
 
-static VKAPI_ATTR VkBool32 VKAPI_CALL VulkanDebugCallback(
-        VkDebugUtilsMessageSeverityFlagBitsEXT aSeverity,
-        VkDebugUtilsMessageTypeFlagsEXT aType,
-        const VkDebugUtilsMessengerCallbackDataEXT* aCallbackData,
-        void* )
+static VKAPI_ATTR VkBool32 VKAPI_CALL VulkanDebugCallback( VkDebugUtilsMessageSeverityFlagBitsEXT      aSeverity,
+                                                           VkDebugUtilsMessageTypeFlagsEXT             aType,
+                                                           const VkDebugUtilsMessengerCallbackDataEXT* aCallbackData,
+                                                           void* )
 {
     const char* severityStr = "UNKNOWN";
 
@@ -1796,8 +1770,7 @@ static VKAPI_ATTR VkBool32 VKAPI_CALL VulkanDebugCallback(
     else if( aType & VK_DEBUG_UTILS_MESSAGE_TYPE_PERFORMANCE_BIT_EXT )
         typeStr = "PERFORMANCE";
 
-    wxLogTrace( traceRhi, wxS( "Vulkan %s [%s]: %s" ),
-                severityStr, typeStr, aCallbackData->pMessage );
+    wxLogTrace( traceRhi, wxS( "Vulkan %s [%s]: %s" ), severityStr, typeStr, aCallbackData->pMessage );
 
     return VK_FALSE;
 }
@@ -1805,8 +1778,7 @@ static VKAPI_ATTR VkBool32 VKAPI_CALL VulkanDebugCallback(
 
 RHI_VULKAN_DEVICE::RHI_VULKAN_DEVICE( bool enableValidation )
 {
-    wxLogTrace( traceRhi, wxS( "VulkanDevice: init (validation=%s)" ),
-                enableValidation ? "ON" : "OFF" );
+    wxLogTrace( traceRhi, wxS( "VulkanDevice: init (validation=%s)" ), enableValidation ? "ON" : "OFF" );
 
     if( !InitLoader() )
     {
@@ -1941,21 +1913,20 @@ RHI_VULKAN_DEVICE::~RHI_VULKAN_DEVICE()
 }
 
 
-bool RHI_VULKAN_DEVICE::createImage2D( VkFormat aFormat, uint32_t aWidth, uint32_t aHeight,
-                                       VkImageUsageFlags aUsage, bool aDedicated, VkImage& aImage,
-                                       VmaAllocation& aAllocation )
+bool RHI_VULKAN_DEVICE::createImage2D( VkFormat aFormat, uint32_t aWidth, uint32_t aHeight, VkImageUsageFlags aUsage,
+                                       bool aDedicated, VkImage& aImage, VmaAllocation& aAllocation )
 {
     VkImageCreateInfo imageInfo{};
-    imageInfo.sType         = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO;
-    imageInfo.imageType     = VK_IMAGE_TYPE_2D;
-    imageInfo.format        = aFormat;
-    imageInfo.extent        = { aWidth, aHeight, 1 };
-    imageInfo.mipLevels     = 1;
-    imageInfo.arrayLayers   = 1;
-    imageInfo.samples       = VK_SAMPLE_COUNT_1_BIT;
-    imageInfo.tiling        = VK_IMAGE_TILING_OPTIMAL;
-    imageInfo.usage         = aUsage;
-    imageInfo.sharingMode   = VK_SHARING_MODE_EXCLUSIVE;
+    imageInfo.sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO;
+    imageInfo.imageType = VK_IMAGE_TYPE_2D;
+    imageInfo.format = aFormat;
+    imageInfo.extent = { aWidth, aHeight, 1 };
+    imageInfo.mipLevels = 1;
+    imageInfo.arrayLayers = 1;
+    imageInfo.samples = VK_SAMPLE_COUNT_1_BIT;
+    imageInfo.tiling = VK_IMAGE_TILING_OPTIMAL;
+    imageInfo.usage = aUsage;
+    imageInfo.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
     imageInfo.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
 
     VmaAllocationCreateInfo allocInfo{};
@@ -1971,10 +1942,10 @@ bool RHI_VULKAN_DEVICE::createImage2D( VkFormat aFormat, uint32_t aWidth, uint32
 VkImageView RHI_VULKAN_DEVICE::createView( VkImage aImage, VkFormat aFormat, VkImageAspectFlags aAspect )
 {
     VkImageViewCreateInfo viewInfo{};
-    viewInfo.sType                       = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO;
-    viewInfo.image                       = aImage;
-    viewInfo.viewType                    = VK_IMAGE_VIEW_TYPE_2D;
-    viewInfo.format                      = aFormat;
+    viewInfo.sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO;
+    viewInfo.image = aImage;
+    viewInfo.viewType = VK_IMAGE_VIEW_TYPE_2D;
+    viewInfo.format = aFormat;
     viewInfo.subresourceRange.aspectMask = aAspect;
     viewInfo.subresourceRange.levelCount = 1;
     viewInfo.subresourceRange.layerCount = 1;
@@ -1991,10 +1962,10 @@ VkImageView RHI_VULKAN_DEVICE::createView( VkImage aImage, VkFormat aFormat, VkI
 VkSampler RHI_VULKAN_DEVICE::createSampler( VkFilter aFilter )
 {
     VkSamplerCreateInfo samplerInfo{};
-    samplerInfo.sType        = VK_STRUCTURE_TYPE_SAMPLER_CREATE_INFO;
-    samplerInfo.magFilter    = aFilter;
-    samplerInfo.minFilter    = aFilter;
-    samplerInfo.mipmapMode   = VK_SAMPLER_MIPMAP_MODE_NEAREST;
+    samplerInfo.sType = VK_STRUCTURE_TYPE_SAMPLER_CREATE_INFO;
+    samplerInfo.magFilter = aFilter;
+    samplerInfo.minFilter = aFilter;
+    samplerInfo.mipmapMode = VK_SAMPLER_MIPMAP_MODE_NEAREST;
     samplerInfo.addressModeU = VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE;
     samplerInfo.addressModeV = VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE;
     samplerInfo.addressModeW = VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE;
@@ -2063,10 +2034,10 @@ void RHI_VULKAN_DEVICE::ExecuteDeferredReleases()
         SyncSubmittedPasses();
 
     m_deferredReleaseQueue.ProcessRetired( m_frameCounter,
-            [this]( const RHI_DEFERRED_RELEASE_ENTRY& entry )
-            {
-                ExecuteDeferredRelease( entry );
-            } );
+                                           [this]( const RHI_DEFERRED_RELEASE_ENTRY& entry )
+                                           {
+                                               ExecuteDeferredRelease( entry );
+                                           } );
 }
 
 
@@ -2249,9 +2220,9 @@ bool RHI_VULKAN_DEVICE::RealizeBuffer( RHI_BufferHandle handle, const RHI_BUFFER
     }
 
     VkBufferCreateInfo bufInfo{};
-    bufInfo.sType       = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO;
-    bufInfo.size        = desc.sizeBytes;
-    bufInfo.usage       = TranslateBufferUsage( desc.type );
+    bufInfo.sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO;
+    bufInfo.size = desc.sizeBytes;
+    bufInfo.usage = TranslateBufferUsage( desc.type );
     bufInfo.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
 
     VmaAllocationCreateInfo allocInfo{};
@@ -2259,16 +2230,14 @@ bool RHI_VULKAN_DEVICE::RealizeBuffer( RHI_BufferHandle handle, const RHI_BUFFER
 
     if( desc.mappable )
     {
-        allocInfo.flags = VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT
-                          | VMA_ALLOCATION_CREATE_MAPPED_BIT;
+        allocInfo.flags = VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT | VMA_ALLOCATION_CREATE_MAPPED_BIT;
     }
 
-    VkBuffer          buffer     = VK_NULL_HANDLE;
+    VkBuffer          buffer = VK_NULL_HANDLE;
     VmaAllocation     allocation = VK_NULL_HANDLE;
     VmaAllocationInfo allocationInfo{};
 
-    VkResult result = vmaCreateBuffer( m_allocator, &bufInfo, &allocInfo,
-                                       &buffer, &allocation, &allocationInfo );
+    VkResult result = vmaCreateBuffer( m_allocator, &bufInfo, &allocInfo, &buffer, &allocation, &allocationInfo );
 
     if( result != VK_SUCCESS )
     {
@@ -2279,11 +2248,11 @@ bool RHI_VULKAN_DEVICE::RealizeBuffer( RHI_BufferHandle handle, const RHI_BUFFER
     uint32_t idx = RhiHandleIndex( handle );
 
     BufferAllocation& ba = m_buffers[idx];
-    ba.buffer     = buffer;
+    ba.buffer = buffer;
     ba.allocation = allocation;
-    ba.mappedPtr  = desc.mappable ? allocationInfo.pMappedData : nullptr;
-    ba.size       = desc.sizeBytes;
-    ba.mappable   = desc.mappable;
+    ba.mappedPtr = desc.mappable ? allocationInfo.pMappedData : nullptr;
+    ba.size = desc.sizeBytes;
+    ba.mappable = desc.mappable;
     ba.type = desc.type;
 
     return true;
@@ -2299,14 +2268,13 @@ void RHI_VULKAN_DEVICE::DestroyBuffer( RHI_BufferHandle handle )
 }
 
 
-void RHI_VULKAN_DEVICE::UpdateBuffer( RHI_BufferHandle handle, const void* data,
-                                       size_t sizeBytes, size_t offset )
+void RHI_VULKAN_DEVICE::UpdateBuffer( RHI_BufferHandle handle, const void* data, size_t sizeBytes, size_t offset )
 {
     if( !m_bufferPool.IsValid( handle ) || !data || sizeBytes == 0 )
         return;
 
     uint32_t idx = RhiHandleIndex( handle );
-    auto     it  = m_buffers.find( idx );
+    auto     it = m_buffers.find( idx );
 
     if( it == m_buffers.end() )
         return;
@@ -2344,7 +2312,7 @@ void RHI_VULKAN_DEVICE::UpdateBuffer( RHI_BufferHandle handle, const void* data,
     VkBufferCopy copyRegion{};
     copyRegion.srcOffset = 0;
     copyRegion.dstOffset = offset;
-    copyRegion.size      = sizeBytes;
+    copyRegion.size = sizeBytes;
 
     m_vk.CmdCopyBuffer( cmd, stagingBuffer, it->second.buffer, 1, &copyRegion );
     endStagedUpload( cmd, oneShotLock, stagingIndex );
@@ -2389,7 +2357,7 @@ bool RHI_VULKAN_DEVICE::RealizeTexture( RHI_TextureHandle handle, const RHI_TEXT
         return false;
     }
 
-    ta.width  = desc.width;
+    ta.width = desc.width;
     ta.height = desc.height;
     ta.format = desc.format;
 
@@ -2405,21 +2373,20 @@ void RHI_VULKAN_DEVICE::DestroyTexture( RHI_TextureHandle handle )
 }
 
 
-void RHI_VULKAN_DEVICE::UploadTexture( RHI_TextureHandle handle, const void* data,
-                                        size_t sizeBytes )
+void RHI_VULKAN_DEVICE::UploadTexture( RHI_TextureHandle handle, const void* data, size_t sizeBytes )
 {
     if( !m_texturePool.IsValid( handle ) || !data || sizeBytes == 0 || !m_allocator )
         return;
 
     uint32_t idx = RhiHandleIndex( handle );
-    auto     it  = m_textures.find( idx );
+    auto     it = m_textures.find( idx );
 
     if( it == m_textures.end() )
         return;
 
     TextureAllocation& tex = it->second;
-    uint32_t bpp           = RhiTextureBytesPerPixel( tex.format );
-    size_t   expected      = static_cast<size_t>( tex.width ) * tex.height * bpp;
+    uint32_t           bpp = RhiTextureBytesPerPixel( tex.format );
+    size_t             expected = static_cast<size_t>( tex.width ) * tex.height * bpp;
 
     if( sizeBytes < expected )
         return;
@@ -2439,25 +2406,24 @@ void RHI_VULKAN_DEVICE::UploadTexture( RHI_TextureHandle handle, const void* dat
         return;
     }
 
-    TransitionTexture( cmd, tex, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
-                       VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT );
+    TransitionTexture( cmd, tex, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT,
+                       VK_PIPELINE_STAGE_TRANSFER_BIT );
 
     VkBufferImageCopy region{};
-    region.bufferOffset      = 0;
-    region.bufferRowLength   = 0;
+    region.bufferOffset = 0;
+    region.bufferRowLength = 0;
     region.bufferImageHeight = 0;
-    region.imageSubresource.aspectMask     = VK_IMAGE_ASPECT_COLOR_BIT;
-    region.imageSubresource.mipLevel       = 0;
+    region.imageSubresource.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
+    region.imageSubresource.mipLevel = 0;
     region.imageSubresource.baseArrayLayer = 0;
-    region.imageSubresource.layerCount     = 1;
+    region.imageSubresource.layerCount = 1;
     region.imageOffset = { 0, 0, 0 };
     region.imageExtent = { tex.width, tex.height, 1 };
 
-    m_vk.CmdCopyBufferToImage( cmd, stagingBuffer, tex.image,
-                               VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &region );
+    m_vk.CmdCopyBufferToImage( cmd, stagingBuffer, tex.image, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &region );
 
-    TransitionTexture( cmd, tex, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,
-                       VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT );
+    TransitionTexture( cmd, tex, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL, VK_PIPELINE_STAGE_TRANSFER_BIT,
+                       VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT );
 
     endStagedUpload( cmd, oneShotLock, stagingIndex );
 }
@@ -2475,12 +2441,12 @@ RHI_ShaderHandle RHI_VULKAN_DEVICE::CreateShader( const RHI_SHADER_DESC& desc )
         return {};
 
     VkShaderModuleCreateInfo moduleInfo{};
-    moduleInfo.sType    = VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO;
+    moduleInfo.sType = VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO;
     moduleInfo.codeSize = desc.sizeBytes;
-    moduleInfo.pCode    = reinterpret_cast<const uint32_t*>( desc.bytecode );
+    moduleInfo.pCode = reinterpret_cast<const uint32_t*>( desc.bytecode );
 
     VkShaderModule module = VK_NULL_HANDLE;
-    VkResult result = m_vk.CreateShaderModule( m_device, &moduleInfo, nullptr, &module );
+    VkResult       result = m_vk.CreateShaderModule( m_device, &moduleInfo, nullptr, &module );
 
     if( result != VK_SUCCESS )
     {
@@ -2516,14 +2482,14 @@ static VkAccessFlags LayoutToAccessMask( VkImageLayout layout )
 {
     switch( layout )
     {
-    case VK_IMAGE_LAYOUT_UNDEFINED:                        return 0;
-    case VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL:             return VK_ACCESS_TRANSFER_WRITE_BIT;
-    case VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL:             return VK_ACCESS_TRANSFER_READ_BIT;
-    case VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL:         return VK_ACCESS_SHADER_READ_BIT;
-    case VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL:         return VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT;
+    case VK_IMAGE_LAYOUT_UNDEFINED: return 0;
+    case VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL: return VK_ACCESS_TRANSFER_WRITE_BIT;
+    case VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL: return VK_ACCESS_TRANSFER_READ_BIT;
+    case VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL: return VK_ACCESS_SHADER_READ_BIT;
+    case VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL: return VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT;
     case VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL: return VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT;
-    case VK_IMAGE_LAYOUT_PRESENT_SRC_KHR:                  return 0;
-    default:                                               return 0;
+    case VK_IMAGE_LAYOUT_PRESENT_SRC_KHR: return 0;
+    default: return 0;
     }
 }
 
@@ -2533,15 +2499,15 @@ static VkImageMemoryBarrier imageBarrier( VkImage aImage, VkImageAspectFlags aAs
                                           VkImageLayout aNew, VkAccessFlags aSrcAccess, VkAccessFlags aDstAccess )
 {
     VkImageMemoryBarrier barrier{};
-    barrier.sType               = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER;
-    barrier.srcAccessMask       = aSrcAccess;
-    barrier.dstAccessMask       = aDstAccess;
-    barrier.oldLayout           = aOld;
-    barrier.newLayout           = aNew;
+    barrier.sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER;
+    barrier.srcAccessMask = aSrcAccess;
+    barrier.dstAccessMask = aDstAccess;
+    barrier.oldLayout = aOld;
+    barrier.newLayout = aNew;
     barrier.srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
     barrier.dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
-    barrier.image               = aImage;
-    barrier.subresourceRange    = { aAspect, 0, 1, 0, 1 };
+    barrier.image = aImage;
+    barrier.subresourceRange = { aAspect, 0, 1, 0, 1 };
     return barrier;
 }
 
@@ -2550,7 +2516,7 @@ static VkDescriptorType TranslateBindingType( RHI_BINDING_TYPE type )
 {
     switch( type )
     {
-    case RHI_BINDING_TYPE::UNIFORM_BUFFER:          return VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER;
+    case RHI_BINDING_TYPE::UNIFORM_BUFFER: return VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER;
     case RHI_BINDING_TYPE::STORAGE_BUFFER:
     case RHI_BINDING_TYPE::STORAGE_BUFFER_READONLY: return VK_DESCRIPTOR_TYPE_STORAGE_BUFFER;
     case RHI_BINDING_TYPE::COMBINED_TEXTURE_SAMPLER: return VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
@@ -2585,7 +2551,7 @@ static VK_ATTACHMENT presentAttachment( VkFormat aFormat )
 }
 
 
-VkRenderPass RHI_VULKAN_DEVICE::makeRenderPass( const std::vector<VK_ATTACHMENT>&  aColor,
+VkRenderPass RHI_VULKAN_DEVICE::makeRenderPass( const std::vector<VK_ATTACHMENT>&   aColor,
                                                 const std::optional<VK_ATTACHMENT>& aDepth )
 {
     std::vector<VkAttachmentDescription> attachments;
@@ -2594,14 +2560,14 @@ VkRenderPass RHI_VULKAN_DEVICE::makeRenderPass( const std::vector<VK_ATTACHMENT>
     auto describe = []( const VK_ATTACHMENT& aAttachment )
     {
         VkAttachmentDescription att{};
-        att.format         = aAttachment.format;
-        att.samples        = VK_SAMPLE_COUNT_1_BIT;
-        att.loadOp         = aAttachment.loadOp;
-        att.storeOp        = aAttachment.storeOp;
-        att.stencilLoadOp  = VK_ATTACHMENT_LOAD_OP_DONT_CARE;
+        att.format = aAttachment.format;
+        att.samples = VK_SAMPLE_COUNT_1_BIT;
+        att.loadOp = aAttachment.loadOp;
+        att.storeOp = aAttachment.storeOp;
+        att.stencilLoadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE;
         att.stencilStoreOp = VK_ATTACHMENT_STORE_OP_DONT_CARE;
-        att.initialLayout  = aAttachment.initialLayout;
-        att.finalLayout    = aAttachment.finalLayout;
+        att.initialLayout = aAttachment.initialLayout;
+        att.finalLayout = aAttachment.finalLayout;
         return att;
     };
 
@@ -2620,19 +2586,19 @@ VkRenderPass RHI_VULKAN_DEVICE::makeRenderPass( const std::vector<VK_ATTACHMENT>
         attachments.push_back( describe( *aDepth ) );
 
     VkSubpassDescription subpass{};
-    subpass.pipelineBindPoint    = VK_PIPELINE_BIND_POINT_GRAPHICS;
+    subpass.pipelineBindPoint = VK_PIPELINE_BIND_POINT_GRAPHICS;
     subpass.colorAttachmentCount = static_cast<uint32_t>( colorRefs.size() );
-    subpass.pColorAttachments    = colorRefs.data();
+    subpass.pColorAttachments = colorRefs.data();
 
     if( aDepth )
         subpass.pDepthStencilAttachment = &depthRef;
 
     VkRenderPassCreateInfo rpInfo{};
-    rpInfo.sType           = VK_STRUCTURE_TYPE_RENDER_PASS_CREATE_INFO;
+    rpInfo.sType = VK_STRUCTURE_TYPE_RENDER_PASS_CREATE_INFO;
     rpInfo.attachmentCount = static_cast<uint32_t>( attachments.size() );
-    rpInfo.pAttachments    = attachments.data();
-    rpInfo.subpassCount    = 1;
-    rpInfo.pSubpasses      = &subpass;
+    rpInfo.pAttachments = attachments.data();
+    rpInfo.subpassCount = 1;
+    rpInfo.pSubpasses = &subpass;
 
     VkRenderPass renderPass = VK_NULL_HANDLE;
 
@@ -2669,14 +2635,13 @@ RHI_PipelineHandle RHI_VULKAN_DEVICE::CreatePipeline( const RHI_PIPELINE_DESC& d
     if( useDepthStencil )
     {
         depth = VK_ATTACHMENT{ RhiDefaultDepthFormat(), VK_ATTACHMENT_LOAD_OP_CLEAR, VK_ATTACHMENT_STORE_OP_DONT_CARE,
-                            VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL };
+                               VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL };
     }
 
-    const VkRenderPass renderPass =
-            makeRenderPass( { { TranslateTextureFormat( desc.colorFormat ), VK_ATTACHMENT_LOAD_OP_CLEAR,
-                                VK_ATTACHMENT_STORE_OP_STORE, VK_IMAGE_LAYOUT_UNDEFINED,
-                                VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL } },
-                            depth );
+    const VkRenderPass renderPass = makeRenderPass(
+            { { TranslateTextureFormat( desc.colorFormat ), VK_ATTACHMENT_LOAD_OP_CLEAR, VK_ATTACHMENT_STORE_OP_STORE,
+                VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL } },
+            depth );
 
     if( !renderPass )
         return {};
@@ -2706,15 +2671,15 @@ RHI_PipelineHandle RHI_VULKAN_DEVICE::CreatePipeline( const RHI_PIPELINE_DESC& d
 
     VkPushConstantRange pushRange{};
     pushRange.stageFlags = VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT;
-    pushRange.offset     = 0;
-    pushRange.size       = RHI_MAX_PUSH_CONSTANT_BYTES;
+    pushRange.offset = 0;
+    pushRange.size = RHI_MAX_PUSH_CONSTANT_BYTES;
 
     VkPipelineLayoutCreateInfo layoutInfo{};
-    layoutInfo.sType                  = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO;
-    layoutInfo.setLayoutCount         = static_cast<uint32_t>( dsLayouts.size() );
-    layoutInfo.pSetLayouts            = dsLayouts.empty() ? nullptr : dsLayouts.data();
+    layoutInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO;
+    layoutInfo.setLayoutCount = static_cast<uint32_t>( dsLayouts.size() );
+    layoutInfo.pSetLayouts = dsLayouts.empty() ? nullptr : dsLayouts.data();
     layoutInfo.pushConstantRangeCount = 1;
-    layoutInfo.pPushConstantRanges    = &pushRange;
+    layoutInfo.pPushConstantRanges = &pushRange;
 
     VkPipelineLayout pipelineLayout = VK_NULL_HANDLE;
 
@@ -2733,38 +2698,37 @@ RHI_PipelineHandle RHI_VULKAN_DEVICE::CreatePipeline( const RHI_PIPELINE_DESC& d
         const auto& vb = desc.vertexBuffers[b];
 
         VkVertexInputBindingDescription binding{};
-        binding.binding   = b;
-        binding.stride    = vb.stride;
-        binding.inputRate = ( vb.stepMode == RHI_VERTEX_STEP_MODE::INSTANCE )
-                                    ? VK_VERTEX_INPUT_RATE_INSTANCE
-                                    : VK_VERTEX_INPUT_RATE_VERTEX;
+        binding.binding = b;
+        binding.stride = vb.stride;
+        binding.inputRate = ( vb.stepMode == RHI_VERTEX_STEP_MODE::INSTANCE ) ? VK_VERTEX_INPUT_RATE_INSTANCE
+                                                                              : VK_VERTEX_INPUT_RATE_VERTEX;
         bindings.push_back( binding );
 
         for( const auto& attr : vb.attributes )
         {
             VkVertexInputAttributeDescription a{};
             a.location = attr.location;
-            a.binding  = b;
-            a.format   = TranslateVertexFormat( attr.format );
-            a.offset   = attr.offset;
+            a.binding = b;
+            a.format = TranslateVertexFormat( attr.format );
+            a.offset = attr.offset;
             attributes.push_back( a );
         }
     }
 
     VkPipelineVertexInputStateCreateInfo vertexInput{};
-    vertexInput.sType                           = VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO;
-    vertexInput.vertexBindingDescriptionCount   = static_cast<uint32_t>( bindings.size() );
-    vertexInput.pVertexBindingDescriptions      = bindings.data();
+    vertexInput.sType = VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO;
+    vertexInput.vertexBindingDescriptionCount = static_cast<uint32_t>( bindings.size() );
+    vertexInput.pVertexBindingDescriptions = bindings.data();
     vertexInput.vertexAttributeDescriptionCount = static_cast<uint32_t>( attributes.size() );
-    vertexInput.pVertexAttributeDescriptions    = attributes.data();
+    vertexInput.pVertexAttributeDescriptions = attributes.data();
 
     std::vector<VkPipelineColorBlendAttachmentState> blendAttachments;
 
     if( desc.blendStates.empty() )
     {
         VkPipelineColorBlendAttachmentState defaultBlend{};
-        defaultBlend.colorWriteMask = VK_COLOR_COMPONENT_R_BIT | VK_COLOR_COMPONENT_G_BIT
-                                      | VK_COLOR_COMPONENT_B_BIT | VK_COLOR_COMPONENT_A_BIT;
+        defaultBlend.colorWriteMask = VK_COLOR_COMPONENT_R_BIT | VK_COLOR_COMPONENT_G_BIT | VK_COLOR_COMPONENT_B_BIT
+                                      | VK_COLOR_COMPONENT_A_BIT;
         blendAttachments.push_back( defaultBlend );
     }
     else
@@ -2772,29 +2736,28 @@ RHI_PipelineHandle RHI_VULKAN_DEVICE::CreatePipeline( const RHI_PIPELINE_DESC& d
         for( const auto& bs : desc.blendStates )
         {
             VkPipelineColorBlendAttachmentState vkBlend{};
-            vkBlend.blendEnable         = bs.enabled ? VK_TRUE : VK_FALSE;
+            vkBlend.blendEnable = bs.enabled ? VK_TRUE : VK_FALSE;
             vkBlend.srcColorBlendFactor = TranslateBlendFactor( bs.srcColor );
             vkBlend.dstColorBlendFactor = TranslateBlendFactor( bs.dstColor );
-            vkBlend.colorBlendOp        = TranslateBlendOp( bs.colorOp );
+            vkBlend.colorBlendOp = TranslateBlendOp( bs.colorOp );
             vkBlend.srcAlphaBlendFactor = TranslateBlendFactor( bs.srcAlpha );
             vkBlend.dstAlphaBlendFactor = TranslateBlendFactor( bs.dstAlpha );
-            vkBlend.alphaBlendOp        = TranslateBlendOp( bs.alphaOp );
-            vkBlend.colorWriteMask      = VK_COLOR_COMPONENT_R_BIT | VK_COLOR_COMPONENT_G_BIT
-                                          | VK_COLOR_COMPONENT_B_BIT | VK_COLOR_COMPONENT_A_BIT;
+            vkBlend.alphaBlendOp = TranslateBlendOp( bs.alphaOp );
+            vkBlend.colorWriteMask = VK_COLOR_COMPONENT_R_BIT | VK_COLOR_COMPONENT_G_BIT | VK_COLOR_COMPONENT_B_BIT
+                                     | VK_COLOR_COMPONENT_A_BIT;
             blendAttachments.push_back( vkBlend );
         }
     }
 
     VkPipelineDepthStencilStateCreateInfo depthStencil{};
-    depthStencil.sType                 = VK_STRUCTURE_TYPE_PIPELINE_DEPTH_STENCIL_STATE_CREATE_INFO;
-    depthStencil.depthTestEnable       = desc.depthStencil.depthTestEnable ? VK_TRUE : VK_FALSE;
-    depthStencil.depthWriteEnable      = desc.depthStencil.depthWriteEnable ? VK_TRUE : VK_FALSE;
-    depthStencil.depthCompareOp        = TranslateCompareOp( desc.depthStencil.depthCompareOp );
-    depthStencil.stencilTestEnable     = VK_FALSE;
+    depthStencil.sType = VK_STRUCTURE_TYPE_PIPELINE_DEPTH_STENCIL_STATE_CREATE_INFO;
+    depthStencil.depthTestEnable = desc.depthStencil.depthTestEnable ? VK_TRUE : VK_FALSE;
+    depthStencil.depthWriteEnable = desc.depthStencil.depthWriteEnable ? VK_TRUE : VK_FALSE;
+    depthStencil.depthCompareOp = TranslateCompareOp( desc.depthStencil.depthCompareOp );
+    depthStencil.stencilTestEnable = VK_FALSE;
 
     // Viewport and scissor are always dynamic
-    std::vector<VkDynamicState> dynamicStates = { VK_DYNAMIC_STATE_VIEWPORT,
-                                                   VK_DYNAMIC_STATE_SCISSOR };
+    std::vector<VkDynamicState> dynamicStates = { VK_DYNAMIC_STATE_VIEWPORT, VK_DYNAMIC_STATE_SCISSOR };
 
     for( auto ds : desc.dynamicStates )
     {
@@ -2811,8 +2774,8 @@ RHI_PipelineHandle RHI_VULKAN_DEVICE::CreatePipeline( const RHI_PIPELINE_DESC& d
 
     if( result != VK_SUCCESS )
     {
-        wxLogTrace( traceRhi, wxS( "VulkanDevice: CreateGraphicsPipelines FAILED %s(%d)" ),
-                    VkResultToString( result ), static_cast<int>( result ) );
+        wxLogTrace( traceRhi, wxS( "VulkanDevice: CreateGraphicsPipelines FAILED %s(%d)" ), VkResultToString( result ),
+                    static_cast<int>( result ) );
         m_vk.DestroyPipelineLayout( m_device, pipelineLayout, nullptr );
         m_vk.DestroyRenderPass( m_device, renderPass, nullptr );
         destroyDsLayouts();
@@ -2833,18 +2796,18 @@ RHI_PipelineHandle RHI_VULKAN_DEVICE::CreatePipeline( const RHI_PIPELINE_DESC& d
     uint32_t idx = RhiHandleIndex( handle );
 
     PipelineAllocation& pa = m_pipelines[idx];
-    pa.pipeline   = pipeline;
-    pa.layout     = pipelineLayout;
+    pa.pipeline = pipeline;
+    pa.layout = pipelineLayout;
     pa.renderPass = renderPass;
-    pa.dsLayouts  = std::move( dsLayouts );
+    pa.dsLayouts = std::move( dsLayouts );
 
     const double ms = createTimer.msecs();
     m_totalPipelineCreateMs += ms;
 
     if( ms > 10.0 )
     {
-        wxLogTrace( traceRhi, wxS( "%s: CreatePipeline took %.1fms (total %.1fms)" ),
-                    GetName(), ms, m_totalPipelineCreateMs );
+        wxLogTrace( traceRhi, wxS( "%s: CreatePipeline took %.1fms (total %.1fms)" ), GetName(), ms,
+                    m_totalPipelineCreateMs );
     }
 
     return handle;
@@ -2862,65 +2825,64 @@ VkResult RHI_VULKAN_DEVICE::buildPipeline( VkShaderModule aVertex, VkShaderModul
                                            VkPrimitiveTopology                                     aTopology,
                                            const std::vector<VkPipelineColorBlendAttachmentState>& aBlend,
                                            const VkPipelineDepthStencilStateCreateInfo&            aDepthStencil,
-                                           const std::vector<VkDynamicState>& aDynamicStates,
-                                           VkPipelineLayout aLayout, VkRenderPass aRenderPass,
-                                           VkPipeline& aPipeline )
+                                           const std::vector<VkDynamicState>& aDynamicStates, VkPipelineLayout aLayout,
+                                           VkRenderPass aRenderPass, VkPipeline& aPipeline )
 {
     VkPipelineShaderStageCreateInfo stages[2] = {};
-    stages[0].sType  = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
-    stages[0].stage  = VK_SHADER_STAGE_VERTEX_BIT;
+    stages[0].sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
+    stages[0].stage = VK_SHADER_STAGE_VERTEX_BIT;
     stages[0].module = aVertex;
-    stages[0].pName  = "main";
-    stages[1].sType  = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
-    stages[1].stage  = VK_SHADER_STAGE_FRAGMENT_BIT;
+    stages[0].pName = "main";
+    stages[1].sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
+    stages[1].stage = VK_SHADER_STAGE_FRAGMENT_BIT;
     stages[1].module = aFragment;
-    stages[1].pName  = "main";
+    stages[1].pName = "main";
 
     VkPipelineInputAssemblyStateCreateInfo inputAssembly{};
-    inputAssembly.sType    = VK_STRUCTURE_TYPE_PIPELINE_INPUT_ASSEMBLY_STATE_CREATE_INFO;
+    inputAssembly.sType = VK_STRUCTURE_TYPE_PIPELINE_INPUT_ASSEMBLY_STATE_CREATE_INFO;
     inputAssembly.topology = aTopology;
 
     // Viewport and scissor are dynamic, so only the counts are set here
     VkPipelineViewportStateCreateInfo viewportState{};
-    viewportState.sType         = VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_STATE_CREATE_INFO;
+    viewportState.sType = VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_STATE_CREATE_INFO;
     viewportState.viewportCount = 1;
-    viewportState.scissorCount  = 1;
+    viewportState.scissorCount = 1;
 
     VkPipelineRasterizationStateCreateInfo rasterizer{};
-    rasterizer.sType       = VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_STATE_CREATE_INFO;
+    rasterizer.sType = VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_STATE_CREATE_INFO;
     rasterizer.polygonMode = VK_POLYGON_MODE_FILL;
-    rasterizer.cullMode    = VK_CULL_MODE_NONE;
-    rasterizer.frontFace   = VK_FRONT_FACE_COUNTER_CLOCKWISE;
-    rasterizer.lineWidth   = 1.0f;
+    rasterizer.cullMode = VK_CULL_MODE_NONE;
+    rasterizer.frontFace = VK_FRONT_FACE_COUNTER_CLOCKWISE;
+    rasterizer.lineWidth = 1.0f;
 
     VkPipelineMultisampleStateCreateInfo multisample{};
-    multisample.sType                = VK_STRUCTURE_TYPE_PIPELINE_MULTISAMPLE_STATE_CREATE_INFO;
+    multisample.sType = VK_STRUCTURE_TYPE_PIPELINE_MULTISAMPLE_STATE_CREATE_INFO;
     multisample.rasterizationSamples = VK_SAMPLE_COUNT_1_BIT;
 
     VkPipelineColorBlendStateCreateInfo blendState{};
-    blendState.sType           = VK_STRUCTURE_TYPE_PIPELINE_COLOR_BLEND_STATE_CREATE_INFO;
+    blendState.sType = VK_STRUCTURE_TYPE_PIPELINE_COLOR_BLEND_STATE_CREATE_INFO;
     blendState.attachmentCount = static_cast<uint32_t>( aBlend.size() );
-    blendState.pAttachments    = aBlend.data();
+    blendState.pAttachments = aBlend.data();
 
     VkPipelineDynamicStateCreateInfo dynamicStateInfo{};
-    dynamicStateInfo.sType             = VK_STRUCTURE_TYPE_PIPELINE_DYNAMIC_STATE_CREATE_INFO;
+    dynamicStateInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_DYNAMIC_STATE_CREATE_INFO;
     dynamicStateInfo.dynamicStateCount = static_cast<uint32_t>( aDynamicStates.size() );
-    dynamicStateInfo.pDynamicStates    = aDynamicStates.data();
+    dynamicStateInfo.pDynamicStates = aDynamicStates.data();
 
     VkGraphicsPipelineCreateInfo pipelineInfo{};
-    pipelineInfo.sType               = VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO;
-    pipelineInfo.stageCount          = 2;
-    pipelineInfo.pStages             = stages;
-    pipelineInfo.pVertexInputState   = &aVertexInput;
+    pipelineInfo.sType = VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO;
+    pipelineInfo.stageCount = 2;
+    pipelineInfo.pStages = stages;
+    pipelineInfo.pVertexInputState = &aVertexInput;
     pipelineInfo.pInputAssemblyState = &inputAssembly;
-    pipelineInfo.pViewportState      = &viewportState;
+    pipelineInfo.pViewportState = &viewportState;
     pipelineInfo.pRasterizationState = &rasterizer;
-    pipelineInfo.pMultisampleState   = &multisample;
-    pipelineInfo.pColorBlendState    = &blendState;
-    pipelineInfo.pDepthStencilState  = &aDepthStencil;
-    pipelineInfo.pDynamicState       = &dynamicStateInfo;
-    pipelineInfo.layout              = aLayout;
-    pipelineInfo.renderPass          = aRenderPass;
+    pipelineInfo.pMultisampleState = &multisample;
+    pipelineInfo.pColorBlendState = &blendState;
+    pipelineInfo.pDepthStencilState = &aDepthStencil;
+    pipelineInfo.pDynamicState = &dynamicStateInfo;
+    pipelineInfo.layout = aLayout;
+    pipelineInfo.renderPass = aRenderPass;
 
     return m_vk.CreateGraphicsPipelines( m_device, m_pipelineCache, 1, &pipelineInfo, nullptr, &aPipeline );
 }
@@ -2937,9 +2899,9 @@ VkDescriptorSetLayout RHI_VULKAN_DEVICE::createSetLayout( const RHI_BIND_GROUP_L
     }
 
     VkDescriptorSetLayoutCreateInfo layoutInfo{};
-    layoutInfo.sType        = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO;
+    layoutInfo.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO;
     layoutInfo.bindingCount = static_cast<uint32_t>( bindings.size() );
-    layoutInfo.pBindings    = bindings.data();
+    layoutInfo.pBindings = bindings.data();
 
     VkDescriptorSetLayout layout = VK_NULL_HANDLE;
 
@@ -3199,7 +3161,7 @@ RHI_COMPUTE_RESULT RHI_VULKAN_DEVICE::ExecuteCompute( const RHI_COMPUTE_JOB& aJo
 
     const VkPipelineStageFlags work = VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT | VK_PIPELINE_STAGE_TRANSFER_BIT;
     const VkAccessFlags        workAccess = VK_ACCESS_SHADER_READ_BIT | VK_ACCESS_SHADER_WRITE_BIT
-                                     | VK_ACCESS_TRANSFER_READ_BIT | VK_ACCESS_TRANSFER_WRITE_BIT;
+                                            | VK_ACCESS_TRANSFER_READ_BIT | VK_ACCESS_TRANSFER_WRITE_BIT;
 
     // Waiting on the queue makes the previous job's writes available but not visible to this one
     barrier( VK_PIPELINE_STAGE_ALL_COMMANDS_BIT, VK_ACCESS_MEMORY_WRITE_BIT, work, workAccess );
@@ -3330,8 +3292,7 @@ RHI_COMPUTE_RESULT RHI_VULKAN_DEVICE::ExecuteCompute( const RHI_COMPUTE_JOB& aJo
 }
 
 
-RHI_BindGroupLayoutHandle RHI_VULKAN_DEVICE::CreateBindGroupLayout(
-        const RHI_BIND_GROUP_LAYOUT_DESC& desc )
+RHI_BindGroupLayoutHandle RHI_VULKAN_DEVICE::CreateBindGroupLayout( const RHI_BIND_GROUP_LAYOUT_DESC& desc )
 {
     if( !desc.Validate() )
         return {};
@@ -3355,7 +3316,7 @@ RHI_BindGroupLayoutHandle RHI_VULKAN_DEVICE::CreateBindGroupLayout(
     uint32_t idx = RhiHandleIndex( handle );
 
     m_bindGroupLayouts[idx].layout = vkLayout;
-    m_bindGroupLayouts[idx].desc   = desc;
+    m_bindGroupLayouts[idx].desc = desc;
 
     for( const RHI_BINDING_ENTRY& entry : desc.entries )
     {
@@ -3390,18 +3351,18 @@ VkDescriptorPool RHI_VULKAN_DEVICE::AcquireDescriptorPool()
     const uint32_t setsPerPool = 128;
 
     VkDescriptorPoolSize poolSizes[] = {
-        { VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER,         setsPerPool * 2 },
-        { VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER,  setsPerPool },
-        { VK_DESCRIPTOR_TYPE_STORAGE_BUFFER,          setsPerPool * 16 },
+        { VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER, setsPerPool * 2 },
+        { VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, setsPerPool },
+        { VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, setsPerPool * 16 },
     };
 
     VkDescriptorPoolCreateInfo poolInfo{};
-    poolInfo.sType         = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO;
-    poolInfo.flags         = VK_DESCRIPTOR_POOL_CREATE_FREE_DESCRIPTOR_SET_BIT;
-    poolInfo.maxSets       = setsPerPool;
+    poolInfo.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO;
+    poolInfo.flags = VK_DESCRIPTOR_POOL_CREATE_FREE_DESCRIPTOR_SET_BIT;
+    poolInfo.maxSets = setsPerPool;
     // Storage descriptors are last, so graphics-only devices leave them out of the pool
     poolInfo.poolSizeCount = static_cast<uint32_t>( std::size( poolSizes ) ) - ( m_storageDescriptors ? 0 : 1 );
-    poolInfo.pPoolSizes    = poolSizes;
+    poolInfo.pPoolSizes = poolSizes;
 
     VkDescriptorPool pool = VK_NULL_HANDLE;
 
@@ -3436,17 +3397,15 @@ void RHI_VULKAN_DEVICE::ReleaseDescriptorSet( VkDescriptorPool pool, VkDescripto
 }
 
 
-void RHI_VULKAN_DEVICE::TransitionTexture( VkCommandBuffer cmd, TextureAllocation& tex,
-                                            VkImageLayout newLayout,
-                                            VkPipelineStageFlags srcStage,
-                                            VkPipelineStageFlags dstStage )
+void RHI_VULKAN_DEVICE::TransitionTexture( VkCommandBuffer cmd, TextureAllocation& tex, VkImageLayout newLayout,
+                                           VkPipelineStageFlags srcStage, VkPipelineStageFlags dstStage )
 {
     if( tex.currentLayout == newLayout )
         return;
 
-    const VkImageMemoryBarrier barrier = imageBarrier( tex.image, VK_IMAGE_ASPECT_COLOR_BIT, tex.currentLayout,
-                                                       newLayout, LayoutToAccessMask( tex.currentLayout ),
-                                                       LayoutToAccessMask( newLayout ) );
+    const VkImageMemoryBarrier barrier =
+            imageBarrier( tex.image, VK_IMAGE_ASPECT_COLOR_BIT, tex.currentLayout, newLayout,
+                          LayoutToAccessMask( tex.currentLayout ), LayoutToAccessMask( newLayout ) );
 
     m_vk.CmdPipelineBarrier( cmd, srcStage, dstStage, 0, 0, nullptr, 0, nullptr, 1, &barrier );
     tex.currentLayout = newLayout;
@@ -3471,7 +3430,7 @@ RHI_BindGroupHandle RHI_VULKAN_DEVICE::CreateBindGroup( const RHI_BIND_GROUP_DES
     std::lock_guard<std::recursive_mutex> lock( m_deviceMutex );
 
     uint32_t layoutIdx = RhiHandleIndex( desc.layout );
-    auto     layoutIt  = m_bindGroupLayouts.find( layoutIdx );
+    auto     layoutIt = m_bindGroupLayouts.find( layoutIdx );
 
     if( layoutIt == m_bindGroupLayouts.end() )
     {
@@ -3488,17 +3447,18 @@ RHI_BindGroupHandle RHI_VULKAN_DEVICE::CreateBindGroup( const RHI_BIND_GROUP_DES
         return {};
 
     VkDescriptorSetAllocateInfo allocInfo{};
-    allocInfo.sType              = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO;
-    allocInfo.descriptorPool     = pool;
+    allocInfo.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO;
+    allocInfo.descriptorPool = pool;
     allocInfo.descriptorSetCount = 1;
-    allocInfo.pSetLayouts        = &layoutIt->second.layout;
+    allocInfo.pSetLayouts = &layoutIt->second.layout;
 
     VkDescriptorSet dset = VK_NULL_HANDLE;
 
     if( m_vk.AllocateDescriptorSets( m_device, &allocInfo, &dset ) != VK_SUCCESS )
     {
-        wxLogTrace( traceRhi, wxS( "VulkanDevice: CreateBindGroup descriptor set alloc FAILED "
-                                    "layout=%u" ),
+        wxLogTrace( traceRhi,
+                    wxS( "VulkanDevice: CreateBindGroup descriptor set alloc FAILED "
+                         "layout=%u" ),
                     static_cast<unsigned>( desc.layout.value ) );
         ReleaseDescriptorSet( pool );
         return {};
@@ -3516,19 +3476,20 @@ RHI_BindGroupHandle RHI_VULKAN_DEVICE::CreateBindGroup( const RHI_BIND_GROUP_DES
         const RHI_BINDING_TYPE   bindType = layoutEntry ? layoutEntry->type : RHI_BINDING_TYPE::UNIFORM_BUFFER;
 
         VkWriteDescriptorSet write{};
-        write.sType           = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
-        write.dstSet          = dset;
-        write.dstBinding      = res.binding;
+        write.sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
+        write.dstSet = dset;
+        write.dstBinding = res.binding;
         write.dstArrayElement = 0;
         write.descriptorCount = 1;
-        write.descriptorType  = TranslateBindingType( bindType );
+        write.descriptorType = TranslateBindingType( bindType );
 
         if( bindType != RHI_BINDING_TYPE::COMBINED_TEXTURE_SAMPLER )
         {
             if( !m_bufferPool.IsValid( res.bufferHandle ) )
             {
-                wxLogTrace( traceRhi, wxS( "VulkanDevice: CreateBindGroup missing buffer "
-                                            "layout=%u binding=%u handle=%u" ),
+                wxLogTrace( traceRhi,
+                            wxS( "VulkanDevice: CreateBindGroup missing buffer "
+                                 "layout=%u binding=%u handle=%u" ),
                             static_cast<unsigned>( desc.layout.value ), res.binding,
                             static_cast<unsigned>( res.bufferHandle.value ) );
                 continue;
@@ -3538,8 +3499,9 @@ RHI_BindGroupHandle RHI_VULKAN_DEVICE::CreateBindGroup( const RHI_BIND_GROUP_DES
 
             if( bufIt == m_buffers.end() )
             {
-                wxLogTrace( traceRhi, wxS( "VulkanDevice: CreateBindGroup buffer lookup FAILED "
-                                            "layout=%u binding=%u handle=%u" ),
+                wxLogTrace( traceRhi,
+                            wxS( "VulkanDevice: CreateBindGroup buffer lookup FAILED "
+                                 "layout=%u binding=%u handle=%u" ),
                             static_cast<unsigned>( desc.layout.value ), res.binding,
                             static_cast<unsigned>( res.bufferHandle.value ) );
                 continue;
@@ -3548,7 +3510,7 @@ RHI_BindGroupHandle RHI_VULKAN_DEVICE::CreateBindGroup( const RHI_BIND_GROUP_DES
             VkDescriptorBufferInfo bi{};
             bi.buffer = bufIt->second.buffer;
             bi.offset = res.offset;
-            bi.range  = ( res.size > 0 ) ? res.size : bufIt->second.size;
+            bi.range = ( res.size > 0 ) ? res.size : bufIt->second.size;
             bufferInfos.push_back( bi );
 
             write.pBufferInfo = &bufferInfos.back();
@@ -3557,8 +3519,9 @@ RHI_BindGroupHandle RHI_VULKAN_DEVICE::CreateBindGroup( const RHI_BIND_GROUP_DES
         {
             if( !m_texturePool.IsValid( res.textureHandle ) )
             {
-                wxLogTrace( traceRhi, wxS( "VulkanDevice: CreateBindGroup missing texture "
-                                            "layout=%u binding=%u handle=%u" ),
+                wxLogTrace( traceRhi,
+                            wxS( "VulkanDevice: CreateBindGroup missing texture "
+                                 "layout=%u binding=%u handle=%u" ),
                             static_cast<unsigned>( desc.layout.value ), res.binding,
                             static_cast<unsigned>( res.textureHandle.value ) );
                 continue;
@@ -3568,16 +3531,17 @@ RHI_BindGroupHandle RHI_VULKAN_DEVICE::CreateBindGroup( const RHI_BIND_GROUP_DES
 
             if( texIt == m_textures.end() )
             {
-                wxLogTrace( traceRhi, wxS( "VulkanDevice: CreateBindGroup texture lookup FAILED "
-                                            "layout=%u binding=%u handle=%u" ),
+                wxLogTrace( traceRhi,
+                            wxS( "VulkanDevice: CreateBindGroup texture lookup FAILED "
+                                 "layout=%u binding=%u handle=%u" ),
                             static_cast<unsigned>( desc.layout.value ), res.binding,
                             static_cast<unsigned>( res.textureHandle.value ) );
                 continue;
             }
 
             VkDescriptorImageInfo ii{};
-            ii.sampler     = texIt->second.sampler;
-            ii.imageView   = texIt->second.imageView;
+            ii.sampler = texIt->second.sampler;
+            ii.imageView = texIt->second.imageView;
             ii.imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
             imageInfos.push_back( ii );
 
@@ -3590,8 +3554,9 @@ RHI_BindGroupHandle RHI_VULKAN_DEVICE::CreateBindGroup( const RHI_BIND_GROUP_DES
     // An unwritten descriptor set would fail validation on its first draw
     if( !desc.entries.empty() && writes.empty() )
     {
-        wxLogTrace( traceRhi, wxS( "VulkanDevice: CreateBindGroup produced no descriptor writes "
-                                    "layout=%u entries=%zu" ),
+        wxLogTrace( traceRhi,
+                    wxS( "VulkanDevice: CreateBindGroup produced no descriptor writes "
+                         "layout=%u entries=%zu" ),
                     static_cast<unsigned>( desc.layout.value ), desc.entries.size() );
         ReleaseDescriptorSet( pool, dset );
         return {};
@@ -3599,8 +3564,7 @@ RHI_BindGroupHandle RHI_VULKAN_DEVICE::CreateBindGroup( const RHI_BIND_GROUP_DES
 
     if( !writes.empty() )
     {
-        m_vk.UpdateDescriptorSets( m_device, static_cast<uint32_t>( writes.size() ),
-                                   writes.data(), 0, nullptr );
+        m_vk.UpdateDescriptorSets( m_device, static_cast<uint32_t>( writes.size() ), writes.data(), 0, nullptr );
     }
 
     RHI_BindGroupHandle handle = m_bindGroupPool.Allocate();
@@ -3616,7 +3580,7 @@ RHI_BindGroupHandle RHI_VULKAN_DEVICE::CreateBindGroup( const RHI_BIND_GROUP_DES
 
     BindGroupAllocation& bga = m_bindGroups[idx];
     bga.descriptorSet = dset;
-    bga.pool          = pool;
+    bga.pool = pool;
     bga.layout = desc.layout;
     bga.bufferIndices.clear();
 
@@ -3641,17 +3605,16 @@ void RHI_VULKAN_DEVICE::BindGroup( uint32_t groupIndex, RHI_BindGroupHandle grou
 
     if( !m_renderPassActive || !m_currentCmd || !m_vk.CmdBindDescriptorSets )
     {
-        wxLogTrace( traceRhi, wxS( "VulkanDevice: BindGroup skipped renderPassActive=%d "
-                                    "cmd=%p group=%u handle=%u" ),
-                    m_renderPassActive ? 1 : 0, m_currentCmd, groupIndex,
-                    static_cast<unsigned>( group.value ) );
+        wxLogTrace( traceRhi,
+                    wxS( "VulkanDevice: BindGroup skipped renderPassActive=%d "
+                         "cmd=%p group=%u handle=%u" ),
+                    m_renderPassActive ? 1 : 0, m_currentCmd, groupIndex, static_cast<unsigned>( group.value ) );
         return;
     }
 
     if( groupIndex >= static_cast<uint32_t>( RHI_MAX_BIND_GROUPS ) )
     {
-        wxLogTrace( traceRhi, wxS( "VulkanDevice: BindGroup invalid group index=%u" ),
-                    groupIndex );
+        wxLogTrace( traceRhi, wxS( "VulkanDevice: BindGroup invalid group index=%u" ), groupIndex );
         return;
     }
 
@@ -3673,10 +3636,10 @@ void RHI_VULKAN_DEVICE::BindGroup( uint32_t groupIndex, RHI_BindGroupHandle grou
 
     if( !m_pipelinePool.IsValid( m_activePipeline ) )
     {
-        wxLogTrace( traceRhi, wxS( "VulkanDevice: BindGroup missing active pipeline "
-                                    "group=%u handle=%u active=%u" ),
-                    groupIndex, static_cast<unsigned>( group.value ),
-                    static_cast<unsigned>( m_activePipeline.value ) );
+        wxLogTrace( traceRhi,
+                    wxS( "VulkanDevice: BindGroup missing active pipeline "
+                         "group=%u handle=%u active=%u" ),
+                    groupIndex, static_cast<unsigned>( group.value ), static_cast<unsigned>( m_activePipeline.value ) );
         return;
     }
 
@@ -3697,8 +3660,7 @@ void RHI_VULKAN_DEVICE::BindGroup( uint32_t groupIndex, RHI_BindGroupHandle grou
             MarkBufferInUse( bufIt->second );
     }
 
-    m_vk.CmdBindDescriptorSets( m_currentCmd, VK_PIPELINE_BIND_POINT_GRAPHICS,
-                                pipeIt->second.layout, groupIndex, 1,
+    m_vk.CmdBindDescriptorSets( m_currentCmd, VK_PIPELINE_BIND_POINT_GRAPHICS, pipeIt->second.layout, groupIndex, 1,
                                 &bgIt->second.descriptorSet, 0, nullptr );
 }
 
@@ -3707,8 +3669,8 @@ static VkAttachmentLoadOp TranslateLoadOp( RHI_LOAD_OP op )
 {
     switch( op )
     {
-    case RHI_LOAD_OP::LOAD:      return VK_ATTACHMENT_LOAD_OP_LOAD;
-    case RHI_LOAD_OP::CLEAR:     return VK_ATTACHMENT_LOAD_OP_CLEAR;
+    case RHI_LOAD_OP::LOAD: return VK_ATTACHMENT_LOAD_OP_LOAD;
+    case RHI_LOAD_OP::CLEAR: return VK_ATTACHMENT_LOAD_OP_CLEAR;
     case RHI_LOAD_OP::DONT_CARE: return VK_ATTACHMENT_LOAD_OP_DONT_CARE;
     }
 
@@ -3720,7 +3682,7 @@ static VkAttachmentStoreOp TranslateStoreOp( RHI_STORE_OP op )
 {
     switch( op )
     {
-    case RHI_STORE_OP::STORE:     return VK_ATTACHMENT_STORE_OP_STORE;
+    case RHI_STORE_OP::STORE: return VK_ATTACHMENT_STORE_OP_STORE;
     case RHI_STORE_OP::DONT_CARE: return VK_ATTACHMENT_STORE_OP_DONT_CARE;
     }
 
@@ -3742,23 +3704,22 @@ RHI_RenderPassHandle RHI_VULKAN_DEVICE::CreateRenderPass( const RHI_RENDER_PASS_
 
     for( const auto& ca : desc.colorAttachments )
     {
-        colors.push_back( { TranslateTextureFormat( ca.format ), TranslateLoadOp( ca.loadOp ),
-                            TranslateStoreOp( ca.storeOp ),
-                            ca.loadOp == RHI_LOAD_OP::LOAD ? VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL
-                                                           : VK_IMAGE_LAYOUT_UNDEFINED,
-                            VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL } );
+        colors.push_back(
+                { TranslateTextureFormat( ca.format ), TranslateLoadOp( ca.loadOp ), TranslateStoreOp( ca.storeOp ),
+                  ca.loadOp == RHI_LOAD_OP::LOAD ? VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL : VK_IMAGE_LAYOUT_UNDEFINED,
+                  VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL } );
     }
 
     std::optional<VK_ATTACHMENT> depth;
-    const auto&               ds = desc.depthStencilAttachment;
+    const auto&                  ds = desc.depthStencilAttachment;
 
     if( ds.enabled )
     {
         depth = VK_ATTACHMENT{ RhiDefaultDepthFormat(), TranslateLoadOp( ds.depthLoadOp ),
-                            TranslateStoreOp( ds.depthStoreOp ),
-                            ds.depthLoadOp == RHI_LOAD_OP::LOAD ? VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL
-                                                                : VK_IMAGE_LAYOUT_UNDEFINED,
-                            VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL };
+                               TranslateStoreOp( ds.depthStoreOp ),
+                               ds.depthLoadOp == RHI_LOAD_OP::LOAD ? VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL
+                                                                   : VK_IMAGE_LAYOUT_UNDEFINED,
+                               VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL };
     }
 
     const VkRenderPass renderPass = makeRenderPass( colors, depth );
@@ -3777,8 +3738,8 @@ RHI_RenderPassHandle RHI_VULKAN_DEVICE::CreateRenderPass( const RHI_RENDER_PASS_
     uint32_t idx = RhiHandleIndex( handle );
 
     RenderPassAllocation& rpa = m_renderPasses[idx];
-    rpa.renderPass       = renderPass;
-    rpa.colorDescs       = desc.colorAttachments;
+    rpa.renderPass = renderPass;
+    rpa.colorDescs = desc.colorAttachments;
     rpa.depthStencilDesc = desc.depthStencilAttachment;
 
     return handle;
@@ -3801,8 +3762,8 @@ RHI_FramebufferHandle RHI_VULKAN_DEVICE::CreateFramebuffer( const RHI_FRAMEBUFFE
 
     FramebufferAllocation fb;
     fb.colorFormats = desc.colorFormats;
-    fb.width        = desc.width;
-    fb.height       = desc.height;
+    fb.width = desc.width;
+    fb.height = desc.height;
 
     auto fail = [&]()
     {
@@ -3863,8 +3824,8 @@ RHI_FramebufferHandle RHI_VULKAN_DEVICE::CreateFramebuffer( const RHI_FRAMEBUFFE
     if( desc.hasDepthStencil )
     {
         depth = VK_ATTACHMENT{ RhiDefaultDepthFormat(), VK_ATTACHMENT_LOAD_OP_DONT_CARE,
-                            VK_ATTACHMENT_STORE_OP_DONT_CARE, VK_IMAGE_LAYOUT_UNDEFINED,
-                            VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL };
+                               VK_ATTACHMENT_STORE_OP_DONT_CARE, VK_IMAGE_LAYOUT_UNDEFINED,
+                               VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL };
     }
 
     fb.internalRenderPass = makeRenderPass( colors, depth );
@@ -3878,13 +3839,13 @@ RHI_FramebufferHandle RHI_VULKAN_DEVICE::CreateFramebuffer( const RHI_FRAMEBUFFE
         framebufferAttachments.push_back( fb.depthView );
 
     VkFramebufferCreateInfo fbInfo{};
-    fbInfo.sType           = VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO;
-    fbInfo.renderPass      = fb.internalRenderPass;
+    fbInfo.sType = VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO;
+    fbInfo.renderPass = fb.internalRenderPass;
     fbInfo.attachmentCount = static_cast<uint32_t>( framebufferAttachments.size() );
-    fbInfo.pAttachments    = framebufferAttachments.data();
-    fbInfo.width           = desc.width;
-    fbInfo.height          = desc.height;
-    fbInfo.layers          = 1;
+    fbInfo.pAttachments = framebufferAttachments.data();
+    fbInfo.width = desc.width;
+    fbInfo.height = desc.height;
+    fbInfo.layers = 1;
 
     if( m_vk.CreateFramebuffer( m_device, &fbInfo, nullptr, &fb.framebuffer ) != VK_SUCCESS )
         return fail();
@@ -3916,13 +3877,13 @@ RHI_FramebufferHandle RHI_VULKAN_DEVICE::CreateFramebuffer( const RHI_FRAMEBUFFE
             }
 
             TextureAllocation& texAlloc = m_textures[RhiHandleIndex( texHandle )];
-            texAlloc.image      = fba.colorImages[i];
+            texAlloc.image = fba.colorImages[i];
             texAlloc.allocation = fba.colorAllocations[i];
-            texAlloc.imageView  = fba.colorViews[i];
-            texAlloc.sampler    = sampler;
-            texAlloc.width      = desc.width;
-            texAlloc.height     = desc.height;
-            texAlloc.format     = desc.colorFormats[i];
+            texAlloc.imageView = fba.colorViews[i];
+            texAlloc.sampler = sampler;
+            texAlloc.width = desc.width;
+            texAlloc.height = desc.height;
+            texAlloc.format = desc.colorFormats[i];
             texAlloc.ownedByFBO = true;
         }
 
@@ -3950,10 +3911,8 @@ RHI_FramebufferHandle RHI_VULKAN_DEVICE::CreateFramebuffer( const RHI_FRAMEBUFFE
 
                 if( texIt != m_textures.end() )
                 {
-                    TransitionTexture( initCmd, texIt->second,
-                                       VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,
-                                       VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT,
-                                       VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT );
+                    TransitionTexture( initCmd, texIt->second, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,
+                                       VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT, VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT );
                 }
             }
 
@@ -3984,8 +3943,8 @@ void RHI_VULKAN_DEVICE::DestroyFramebuffer( RHI_FramebufferHandle handle )
 }
 
 
-RHI_TextureHandle RHI_VULKAN_DEVICE::GetFramebufferColorTexture(
-        RHI_FramebufferHandle handle, uint32_t attachmentIndex ) const
+RHI_TextureHandle RHI_VULKAN_DEVICE::GetFramebufferColorTexture( RHI_FramebufferHandle handle,
+                                                                 uint32_t              attachmentIndex ) const
 {
     if( !handle )
         return {};
@@ -4072,12 +4031,12 @@ bool RHI_VULKAN_DEVICE::BeginRenderPass( const RHI_RENDER_PASS_BEGIN_DESC& desc 
     }
 
     VkRenderPassBeginInfo rpBeginInfo{};
-    rpBeginInfo.sType           = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO;
-    rpBeginInfo.renderPass      = rpa.renderPass;
-    rpBeginInfo.framebuffer     = fba.framebuffer;
-    rpBeginInfo.renderArea      = { { 0, 0 }, { fba.width, fba.height } };
+    rpBeginInfo.sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO;
+    rpBeginInfo.renderPass = rpa.renderPass;
+    rpBeginInfo.framebuffer = fba.framebuffer;
+    rpBeginInfo.renderArea = { { 0, 0 }, { fba.width, fba.height } };
     rpBeginInfo.clearValueCount = static_cast<uint32_t>( clearValues.size() );
-    rpBeginInfo.pClearValues    = clearValues.data();
+    rpBeginInfo.pClearValues = clearValues.data();
 
     m_vk.CmdBeginRenderPass( m_currentCmd, &rpBeginInfo, VK_SUBPASS_CONTENTS_INLINE );
 
@@ -4107,7 +4066,7 @@ bool RHI_VULKAN_DEVICE::EndRenderPass()
     m_currentCmd = VK_NULL_HANDLE;
 
     m_renderPassActive = false;
-    m_activePipeline   = {};
+    m_activePipeline = {};
 
     return true;
 }
@@ -4121,10 +4080,10 @@ void RHI_VULKAN_DEVICE::SetViewport( const RHI_VIEWPORT& viewport )
         return;
 
     VkViewport vp{};
-    vp.x        = viewport.x;
-    vp.y        = viewport.y;
-    vp.width    = viewport.width;
-    vp.height   = viewport.height;
+    vp.x = viewport.x;
+    vp.y = viewport.y;
+    vp.width = viewport.width;
+    vp.height = viewport.height;
     vp.minDepth = viewport.minDepth;
     vp.maxDepth = viewport.maxDepth;
 
@@ -4188,8 +4147,7 @@ void RHI_VULKAN_DEVICE::SetPushConstants( const void* data, size_t sizeBytes )
     if( it == m_pipelines.end() )
         return;
 
-    m_vk.CmdPushConstants( m_currentCmd, it->second.layout,
-                           VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT,
+    m_vk.CmdPushConstants( m_currentCmd, it->second.layout, VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT,
                            0, static_cast<uint32_t>( sizeBytes ), data );
 }
 
@@ -4211,7 +4169,7 @@ void RHI_VULKAN_DEVICE::BindVertexBuffer( uint32_t slot, RHI_BufferHandle buffer
 
     MarkBufferInUse( it->second );
 
-    VkBuffer     vkBuf    = it->second.buffer;
+    VkBuffer     vkBuf = it->second.buffer;
     VkDeviceSize vkOffset = 0;
 
     m_vk.CmdBindVertexBuffers( m_currentCmd, slot, 1, &vkBuf, &vkOffset );
@@ -4250,9 +4208,8 @@ void RHI_VULKAN_DEVICE::Draw( uint32_t vertexCount, uint32_t firstVertex )
 }
 
 
-void RHI_VULKAN_DEVICE::DrawInstanced( uint32_t vertexCount, uint32_t instanceCount,
-                                        uint32_t firstVertex, int32_t /*vertexOffset*/,
-                                        uint32_t firstInstance )
+void RHI_VULKAN_DEVICE::DrawInstanced( uint32_t vertexCount, uint32_t instanceCount, uint32_t firstVertex,
+                                       int32_t /*vertexOffset*/, uint32_t firstInstance )
 {
     std::lock_guard<std::recursive_mutex> lock( m_deviceMutex );
 
@@ -4264,7 +4221,7 @@ void RHI_VULKAN_DEVICE::DrawInstanced( uint32_t vertexCount, uint32_t instanceCo
 
 
 void RHI_VULKAN_DEVICE::DrawIndexedInstanced( uint32_t indexCount, uint32_t instanceCount, uint32_t firstIndex,
-                                               int32_t vertexOffset, uint32_t firstInstance )
+                                              int32_t vertexOffset, uint32_t firstInstance )
 {
     std::lock_guard<std::recursive_mutex> lock( m_deviceMutex );
 
@@ -4283,8 +4240,8 @@ bool RHI_VULKAN_DEVICE::FindPresentQueueFamily( VkSurfaceKHR vkSurface, uint32_t
     // Present goes through the graphics queue, the only queue the device creates
     VkBool32 presentSupport = VK_FALSE;
 
-    if( m_vk.GetPhysicalDeviceSurfaceSupportKHR( m_physicalDevice, m_graphicsQueueFamily, vkSurface,
-                                                 &presentSupport ) != VK_SUCCESS
+    if( m_vk.GetPhysicalDeviceSurfaceSupportKHR( m_physicalDevice, m_graphicsQueueFamily, vkSurface, &presentSupport )
+                != VK_SUCCESS
         || !presentSupport )
     {
         return false;
@@ -4303,18 +4260,17 @@ VkPipeline RHI_VULKAN_DEVICE::EnsurePresentBlit( VkFormat aSwapchainFormat )
     if( !m_presentBlitDSLayout )
     {
         VkDescriptorSetLayoutBinding dsBinding{};
-        dsBinding.binding         = 0;
-        dsBinding.descriptorType  = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
+        dsBinding.binding = 0;
+        dsBinding.descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
         dsBinding.descriptorCount = 1;
-        dsBinding.stageFlags      = VK_SHADER_STAGE_FRAGMENT_BIT;
+        dsBinding.stageFlags = VK_SHADER_STAGE_FRAGMENT_BIT;
 
         VkDescriptorSetLayoutCreateInfo dsLayoutInfo{};
-        dsLayoutInfo.sType        = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO;
+        dsLayoutInfo.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO;
         dsLayoutInfo.bindingCount = 1;
-        dsLayoutInfo.pBindings    = &dsBinding;
+        dsLayoutInfo.pBindings = &dsBinding;
 
-        if( m_vk.CreateDescriptorSetLayout( m_device, &dsLayoutInfo, nullptr, &m_presentBlitDSLayout )
-            != VK_SUCCESS )
+        if( m_vk.CreateDescriptorSetLayout( m_device, &dsLayoutInfo, nullptr, &m_presentBlitDSLayout ) != VK_SUCCESS )
         {
             m_presentBlitDSLayout = VK_NULL_HANDLE;
             return VK_NULL_HANDLE;
@@ -4324,9 +4280,9 @@ VkPipeline RHI_VULKAN_DEVICE::EnsurePresentBlit( VkFormat aSwapchainFormat )
     if( !m_presentBlitLayout )
     {
         VkPipelineLayoutCreateInfo layoutInfo{};
-        layoutInfo.sType          = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO;
+        layoutInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO;
         layoutInfo.setLayoutCount = 1;
-        layoutInfo.pSetLayouts    = &m_presentBlitDSLayout;
+        layoutInfo.pSetLayouts = &m_presentBlitDSLayout;
 
         if( m_vk.CreatePipelineLayout( m_device, &layoutInfo, nullptr, &m_presentBlitLayout ) != VK_SUCCESS )
         {
@@ -4336,9 +4292,9 @@ VkPipeline RHI_VULKAN_DEVICE::EnsurePresentBlit( VkFormat aSwapchainFormat )
     }
 
     VkShaderModuleCreateInfo vertModuleInfo{};
-    vertModuleInfo.sType    = VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO;
+    vertModuleInfo.sType = VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO;
     vertModuleInfo.codeSize = k_present_blit_vert.spirvSize;
-    vertModuleInfo.pCode    = reinterpret_cast<const uint32_t*>( k_present_blit_vert.spirv );
+    vertModuleInfo.pCode = reinterpret_cast<const uint32_t*>( k_present_blit_vert.spirv );
 
     VkShaderModule vertModule = VK_NULL_HANDLE;
 
@@ -4346,9 +4302,9 @@ VkPipeline RHI_VULKAN_DEVICE::EnsurePresentBlit( VkFormat aSwapchainFormat )
         return VK_NULL_HANDLE;
 
     VkShaderModuleCreateInfo fragModuleInfo{};
-    fragModuleInfo.sType    = VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO;
+    fragModuleInfo.sType = VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO;
     fragModuleInfo.codeSize = k_present_blit_frag.spirvSize;
-    fragModuleInfo.pCode    = reinterpret_cast<const uint32_t*>( k_present_blit_frag.spirv );
+    fragModuleInfo.pCode = reinterpret_cast<const uint32_t*>( k_present_blit_frag.spirv );
 
     VkShaderModule fragModule = VK_NULL_HANDLE;
 
@@ -4373,17 +4329,17 @@ VkPipeline RHI_VULKAN_DEVICE::EnsurePresentBlit( VkFormat aSwapchainFormat )
     vertexInput.sType = VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO;
 
     VkPipelineColorBlendAttachmentState blendAtt{};
-    blendAtt.colorWriteMask = VK_COLOR_COMPONENT_R_BIT | VK_COLOR_COMPONENT_G_BIT
-                              | VK_COLOR_COMPONENT_B_BIT | VK_COLOR_COMPONENT_A_BIT;
+    blendAtt.colorWriteMask =
+            VK_COLOR_COMPONENT_R_BIT | VK_COLOR_COMPONENT_G_BIT | VK_COLOR_COMPONENT_B_BIT | VK_COLOR_COMPONENT_A_BIT;
 
     VkPipelineDepthStencilStateCreateInfo depthStencil{};
     depthStencil.sType = VK_STRUCTURE_TYPE_PIPELINE_DEPTH_STENCIL_STATE_CREATE_INFO;
 
     VkPipeline     pipeline = VK_NULL_HANDLE;
-    const VkResult result = buildPipeline( vertModule, fragModule, vertexInput, VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST,
-                                           { blendAtt }, depthStencil,
-                                           { VK_DYNAMIC_STATE_VIEWPORT, VK_DYNAMIC_STATE_SCISSOR },
-                                           m_presentBlitLayout, pipelineRenderPass, pipeline );
+    const VkResult result =
+            buildPipeline( vertModule, fragModule, vertexInput, VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST, { blendAtt },
+                           depthStencil, { VK_DYNAMIC_STATE_VIEWPORT, VK_DYNAMIC_STATE_SCISSOR }, m_presentBlitLayout,
+                           pipelineRenderPass, pipeline );
 
     m_vk.DestroyShaderModule( m_device, vertModule, nullptr );
     m_vk.DestroyShaderModule( m_device, fragModule, nullptr );
@@ -4410,7 +4366,7 @@ void RHI_VULKAN_DEVICE::DestroyPresentBlit()
     m_vk.DestroyDescriptorSetLayout( m_device, m_presentBlitDSLayout, nullptr );
 
     m_presentBlitPipelines.clear();
-    m_presentBlitLayout   = VK_NULL_HANDLE;
+    m_presentBlitLayout = VK_NULL_HANDLE;
     m_presentBlitDSLayout = VK_NULL_HANDLE;
 }
 
@@ -4456,9 +4412,9 @@ VkPresentModeKHR RHI_VULKAN_DEVICE::ChoosePresentMode( const SurfaceAllocation& 
 
     switch( chosen )
     {
-    case RHI_PRESENT_MODE::MAILBOX:   return VK_PRESENT_MODE_MAILBOX_KHR;
+    case RHI_PRESENT_MODE::MAILBOX: return VK_PRESENT_MODE_MAILBOX_KHR;
     case RHI_PRESENT_MODE::IMMEDIATE: return VK_PRESENT_MODE_IMMEDIATE_KHR;
-    case RHI_PRESENT_MODE::FIFO:      break;
+    case RHI_PRESENT_MODE::FIFO: break;
     }
 
     return VK_PRESENT_MODE_FIFO_KHR;
@@ -4517,16 +4473,15 @@ bool RHI_VULKAN_DEVICE::CreateSwapchainResources( SwapchainAllocation& swa )
     for( uint32_t i = 0; i < imageCount; i++ )
     {
         VkFramebufferCreateInfo fbInfo{};
-        fbInfo.sType           = VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO;
-        fbInfo.renderPass      = swa.presentRenderPass;
+        fbInfo.sType = VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO;
+        fbInfo.renderPass = swa.presentRenderPass;
         fbInfo.attachmentCount = 1;
-        fbInfo.pAttachments    = &swa.imageViews[i];
-        fbInfo.width           = swa.extent.width;
-        fbInfo.height          = swa.extent.height;
-        fbInfo.layers          = 1;
+        fbInfo.pAttachments = &swa.imageViews[i];
+        fbInfo.width = swa.extent.width;
+        fbInfo.height = swa.extent.height;
+        fbInfo.layers = 1;
 
-        if( m_vk.CreateFramebuffer( m_device, &fbInfo, nullptr,
-                                     &swa.presentFramebuffers[i] ) != VK_SUCCESS )
+        if( m_vk.CreateFramebuffer( m_device, &fbInfo, nullptr, &swa.presentFramebuffers[i] ) != VK_SUCCESS )
         {
             return false;
         }
@@ -4536,29 +4491,27 @@ bool RHI_VULKAN_DEVICE::CreateSwapchainResources( SwapchainAllocation& swa )
     if( m_presentBlitDSLayout )
     {
         VkDescriptorPoolSize presentPoolSize{};
-        presentPoolSize.type            = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
+        presentPoolSize.type = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
         presentPoolSize.descriptorCount = 1;
 
         VkDescriptorPoolCreateInfo presentPoolInfo{};
-        presentPoolInfo.sType         = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO;
-        presentPoolInfo.maxSets       = 1;
+        presentPoolInfo.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO;
+        presentPoolInfo.maxSets = 1;
         presentPoolInfo.poolSizeCount = 1;
-        presentPoolInfo.pPoolSizes    = &presentPoolSize;
+        presentPoolInfo.pPoolSizes = &presentPoolSize;
 
-        if( m_vk.CreateDescriptorPool( m_device, &presentPoolInfo, nullptr,
-                                        &swa.presentDescPool ) != VK_SUCCESS )
+        if( m_vk.CreateDescriptorPool( m_device, &presentPoolInfo, nullptr, &swa.presentDescPool ) != VK_SUCCESS )
         {
             return false;
         }
 
         VkDescriptorSetAllocateInfo dsAlloc{};
-        dsAlloc.sType              = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO;
-        dsAlloc.descriptorPool     = swa.presentDescPool;
+        dsAlloc.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO;
+        dsAlloc.descriptorPool = swa.presentDescPool;
         dsAlloc.descriptorSetCount = 1;
-        dsAlloc.pSetLayouts        = &m_presentBlitDSLayout;
+        dsAlloc.pSetLayouts = &m_presentBlitDSLayout;
 
-        if( m_vk.AllocateDescriptorSets( m_device, &dsAlloc,
-                                          &swa.presentDescSet ) != VK_SUCCESS )
+        if( m_vk.AllocateDescriptorSets( m_device, &dsAlloc, &swa.presentDescSet ) != VK_SUCCESS )
         {
             return false;
         }
@@ -4592,8 +4545,8 @@ void RHI_VULKAN_DEVICE::DestroySwapchainResources( SwapchainAllocation& swa, boo
     swa.presentFramebuffers.clear();
     swa.imageViews.clear();
     swa.presentRenderPass = VK_NULL_HANDLE;
-    swa.presentDescPool   = VK_NULL_HANDLE;
-    swa.presentDescSet    = VK_NULL_HANDLE;
+    swa.presentDescPool = VK_NULL_HANDLE;
+    swa.presentDescSet = VK_NULL_HANDLE;
 
     swa.images.clear();
 
@@ -4610,23 +4563,21 @@ RHI_SurfaceHandle RHI_VULKAN_DEVICE::CreateSurface( const RHI_SURFACE_DESC& desc
     if( !m_initialized || !desc.window.nativeHandle )
         return {};
 
-    VkSurfaceKHR vkSurface      = VK_NULL_HANDLE;
+    VkSurfaceKHR vkSurface = VK_NULL_HANDLE;
     bool         waylandSurface = false;
 #ifdef VK_USE_PLATFORM_XLIB_KHR
     X11_CONNECTION_OWNER ownedX11;
 
     if( vkSurface == VK_NULL_HANDLE && desc.window.nativeDisplay
-        && ( desc.window.displayType == RHI_DISPLAY_TYPE::X11
-             || desc.window.displayType == RHI_DISPLAY_TYPE::UNKNOWN )
+        && ( desc.window.displayType == RHI_DISPLAY_TYPE::X11 || desc.window.displayType == RHI_DISPLAY_TYPE::UNKNOWN )
         && ( m_vk.CreateXcbSurfaceKHR || m_vk.CreateXlibSurfaceKHR ) )
     {
         // GTK owns the UI thread's Display, so the render thread opens its own connection to the
         // widget's display, which need not be $DISPLAY
-        Display*    uiDisplay   = static_cast<Display*>( desc.window.nativeDisplay );
-        const char* displayName = ( desc.window.displayType == RHI_DISPLAY_TYPE::X11 )
-                                          ? XDisplayString( uiDisplay )
-                                          : nullptr;
-        ::Window    window      = reinterpret_cast<::Window>( desc.window.nativeHandle );
+        Display*    uiDisplay = static_cast<Display*>( desc.window.nativeDisplay );
+        const char* displayName =
+                ( desc.window.displayType == RHI_DISPLAY_TYPE::X11 ) ? XDisplayString( uiDisplay ) : nullptr;
+        ::Window window = reinterpret_cast<::Window>( desc.window.nativeHandle );
 
 #ifdef VK_USE_PLATFORM_XCB_KHR
         // Connect through xcb, never XOpenDisplay. Xlib connects under its process-wide lock,
@@ -4638,19 +4589,17 @@ RHI_SurfaceHandle RHI_VULKAN_DEVICE::CreateSurface( const RHI_SURFACE_DESC& desc
             if( connection && !xcb_connection_has_error( connection ) )
             {
                 VkXcbSurfaceCreateInfoKHR xcbInfo{};
-                xcbInfo.sType      = VK_STRUCTURE_TYPE_XCB_SURFACE_CREATE_INFO_KHR;
+                xcbInfo.sType = VK_STRUCTURE_TYPE_XCB_SURFACE_CREATE_INFO_KHR;
                 xcbInfo.connection = connection;
-                xcbInfo.window     = static_cast<xcb_window_t>( window );
+                xcbInfo.window = static_cast<xcb_window_t>( window );
 
-                VkResult xcbResult =
-                        m_vk.CreateXcbSurfaceKHR( m_instance, &xcbInfo, nullptr, &vkSurface );
+                VkResult xcbResult = m_vk.CreateXcbSurfaceKHR( m_instance, &xcbInfo, nullptr, &vkSurface );
 
-                wxLogTrace( traceRhi, wxS( "VulkanDevice: CreateXcbSurface conn=%p "
-                                            "window=0x%x result=%d surface=%p" ),
-                            static_cast<void*>( xcbInfo.connection ),
-                            static_cast<unsigned>( xcbInfo.window ),
-                            static_cast<int>( xcbResult ),
-                            static_cast<void*>( vkSurface ) );
+                wxLogTrace( traceRhi,
+                            wxS( "VulkanDevice: CreateXcbSurface conn=%p "
+                                 "window=0x%x result=%d surface=%p" ),
+                            static_cast<void*>( xcbInfo.connection ), static_cast<unsigned>( xcbInfo.window ),
+                            static_cast<int>( xcbResult ), static_cast<void*>( vkSurface ) );
             }
             else
             {
@@ -4667,26 +4616,24 @@ RHI_SurfaceHandle RHI_VULKAN_DEVICE::CreateSurface( const RHI_SURFACE_DESC& desc
         // Only drivers without VK_KHR_xcb_surface get here, so the Xlib lock hazard remains
         if( vkSurface == VK_NULL_HANDLE && m_vk.CreateXlibSurfaceKHR )
         {
-            Display* ownedDisplay   = XOpenDisplay( displayName );
+            Display* ownedDisplay = XOpenDisplay( displayName );
             Display* surfaceDisplay = ownedDisplay ? ownedDisplay : uiDisplay;
 
             VkXlibSurfaceCreateInfoKHR xlibInfo{};
-            xlibInfo.sType  = VK_STRUCTURE_TYPE_XLIB_SURFACE_CREATE_INFO_KHR;
-            xlibInfo.dpy    = surfaceDisplay;
+            xlibInfo.sType = VK_STRUCTURE_TYPE_XLIB_SURFACE_CREATE_INFO_KHR;
+            xlibInfo.dpy = surfaceDisplay;
             xlibInfo.window = window;
 
-            VkResult xlibResult =
-                    m_vk.CreateXlibSurfaceKHR( m_instance, &xlibInfo, nullptr, &vkSurface );
-            wxLogTrace( traceRhi, wxS( "VulkanDevice: CreateXlibSurface dpy=%p window=0x%lx "
-                                        "result=%d surface=%p" ),
-                        static_cast<void*>( xlibInfo.dpy ),
-                        static_cast<unsigned long>( xlibInfo.window ),
-                        static_cast<int>( xlibResult ),
-                        static_cast<void*>( vkSurface ) );
+            VkResult xlibResult = m_vk.CreateXlibSurfaceKHR( m_instance, &xlibInfo, nullptr, &vkSurface );
+            wxLogTrace( traceRhi,
+                        wxS( "VulkanDevice: CreateXlibSurface dpy=%p window=0x%lx "
+                             "result=%d surface=%p" ),
+                        static_cast<void*>( xlibInfo.dpy ), static_cast<unsigned long>( xlibInfo.window ),
+                        static_cast<int>( xlibResult ), static_cast<void*>( vkSurface ) );
 
             if( vkSurface != VK_NULL_HANDLE && ownedDisplay )
             {
-                ownedX11.xlib   = ownedDisplay;
+                ownedX11.xlib = ownedDisplay;
                 ownedX11.screen = DefaultScreen( ownedDisplay );
             }
             else if( ownedDisplay )
@@ -4702,17 +4649,16 @@ RHI_SurfaceHandle RHI_VULKAN_DEVICE::CreateSurface( const RHI_SURFACE_DESC& desc
         && m_vk.CreateWaylandSurfaceKHR )
     {
         VkWaylandSurfaceCreateInfoKHR waylandInfo{};
-        waylandInfo.sType   = VK_STRUCTURE_TYPE_WAYLAND_SURFACE_CREATE_INFO_KHR;
+        waylandInfo.sType = VK_STRUCTURE_TYPE_WAYLAND_SURFACE_CREATE_INFO_KHR;
         waylandInfo.display = static_cast<struct wl_display*>( desc.window.nativeDisplay );
         waylandInfo.surface = static_cast<struct wl_surface*>( desc.window.nativeHandle );
 
-        VkResult waylandResult =
-                m_vk.CreateWaylandSurfaceKHR( m_instance, &waylandInfo, nullptr, &vkSurface );
+        VkResult waylandResult = m_vk.CreateWaylandSurfaceKHR( m_instance, &waylandInfo, nullptr, &vkSurface );
         waylandSurface = vkSurface != VK_NULL_HANDLE;
-        wxLogTrace( traceRhi, wxS( "VulkanDevice: CreateWaylandSurface display=%p surface=%p "
-                                    "result=%d vkSurface=%p" ),
-                    desc.window.nativeDisplay, desc.window.nativeHandle,
-                    static_cast<int>( waylandResult ),
+        wxLogTrace( traceRhi,
+                    wxS( "VulkanDevice: CreateWaylandSurface display=%p surface=%p "
+                         "result=%d vkSurface=%p" ),
+                    desc.window.nativeDisplay, desc.window.nativeHandle, static_cast<int>( waylandResult ),
                     static_cast<void*>( vkSurface ) );
     }
 #endif
@@ -4724,17 +4670,15 @@ RHI_SurfaceHandle RHI_VULKAN_DEVICE::CreateSurface( const RHI_SURFACE_DESC& desc
         && m_vk.CreateWin32SurfaceKHR )
     {
         VkWin32SurfaceCreateInfoKHR win32Info{};
-        win32Info.sType     = VK_STRUCTURE_TYPE_WIN32_SURFACE_CREATE_INFO_KHR;
+        win32Info.sType = VK_STRUCTURE_TYPE_WIN32_SURFACE_CREATE_INFO_KHR;
         win32Info.hinstance = GetModuleHandle( nullptr );
-        win32Info.hwnd      = static_cast<HWND>( desc.window.nativeHandle );
+        win32Info.hwnd = static_cast<HWND>( desc.window.nativeHandle );
 
-        VkResult win32Result =
-                m_vk.CreateWin32SurfaceKHR( m_instance, &win32Info, nullptr, &vkSurface );
-        wxLogTrace( traceRhi, wxS( "VulkanDevice: CreateWin32Surface hwnd=%p "
-                                    "result=%d vkSurface=%p" ),
-                    desc.window.nativeHandle,
-                    static_cast<int>( win32Result ),
-                    static_cast<void*>( vkSurface ) );
+        VkResult win32Result = m_vk.CreateWin32SurfaceKHR( m_instance, &win32Info, nullptr, &vkSurface );
+        wxLogTrace( traceRhi,
+                    wxS( "VulkanDevice: CreateWin32Surface hwnd=%p "
+                         "result=%d vkSurface=%p" ),
+                    desc.window.nativeHandle, static_cast<int>( win32Result ), static_cast<void*>( vkSurface ) );
     }
 #endif
 
@@ -4754,7 +4698,7 @@ RHI_SurfaceHandle RHI_VULKAN_DEVICE::CreateSurface( const RHI_SURFACE_DESC& desc
     if( !FindPresentQueueFamily( vkSurface, presentFamily ) )
     {
         wxLogTrace( traceRhi, wxS( "VulkanDevice: CreateSurface FAILED - no present queue family "
-                                    "supports this surface" ) );
+                                   "supports this surface" ) );
 
         if( m_vk.DestroySurfaceKHR )
             m_vk.DestroySurfaceKHR( m_instance, vkSurface, nullptr );
@@ -4763,8 +4707,8 @@ RHI_SurfaceHandle RHI_VULKAN_DEVICE::CreateSurface( const RHI_SURFACE_DESC& desc
         return {};
     }
 
-    wxLogTrace( traceRhi, wxS( "VulkanDevice: CreateSurface presentFamily=%u graphicsFamily=%u" ),
-                presentFamily, m_graphicsQueueFamily );
+    wxLogTrace( traceRhi, wxS( "VulkanDevice: CreateSurface presentFamily=%u graphicsFamily=%u" ), presentFamily,
+                m_graphicsQueueFamily );
 
     RHI_SurfaceHandle handle = m_surfacePool.Allocate();
 
@@ -4784,8 +4728,7 @@ RHI_SurfaceHandle RHI_VULKAN_DEVICE::CreateSurface( const RHI_SURFACE_DESC& desc
     sa.x11Owner = ownedX11;
 #endif
 
-    wxLogTrace( traceRhi, wxS( "VulkanDevice: CreateSurface OK (handle=%u)" ),
-                RhiHandleIndex( handle ) );
+    wxLogTrace( traceRhi, wxS( "VulkanDevice: CreateSurface OK (handle=%u)" ), RhiHandleIndex( handle ) );
 
     return handle;
 }
@@ -4826,8 +4769,7 @@ static VkExtent2D swapchainExtent( const VkSurfaceCapabilitiesKHR& aCaps, uint32
 RHI_VULKAN_DEVICE::VkSwapchainTry RHI_VULKAN_DEVICE::createVkSwapchain( const SurfaceAllocation&        aSurface,
                                                                         const VkSurfaceCapabilitiesKHR& aCaps,
                                                                         VkSurfaceFormatKHR aFormat, VkExtent2D aExtent,
-                                                                        VkSwapchainKHR aOld,
-                                                                        bool aResize )
+                                                                        VkSwapchainKHR aOld, bool aResize )
 {
     VkSwapchainTry made;
 
@@ -4838,13 +4780,11 @@ RHI_VULKAN_DEVICE::VkSwapchainTry RHI_VULKAN_DEVICE::createVkSwapchain( const Su
 
     VkPresentModeKHR presentMode = ChoosePresentMode( aSurface );
 
-    VkCompositeAlphaFlagBitsKHR compositeAlpha = VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR;
-    const VkCompositeAlphaFlagBitsKHR alphaPreference[] = {
-        VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR,
-        VK_COMPOSITE_ALPHA_INHERIT_BIT_KHR,
-        VK_COMPOSITE_ALPHA_PRE_MULTIPLIED_BIT_KHR,
-        VK_COMPOSITE_ALPHA_POST_MULTIPLIED_BIT_KHR
-    };
+    VkCompositeAlphaFlagBitsKHR       compositeAlpha = VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR;
+    const VkCompositeAlphaFlagBitsKHR alphaPreference[] = { VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR,
+                                                            VK_COMPOSITE_ALPHA_INHERIT_BIT_KHR,
+                                                            VK_COMPOSITE_ALPHA_PRE_MULTIPLIED_BIT_KHR,
+                                                            VK_COMPOSITE_ALPHA_POST_MULTIPLIED_BIT_KHR };
 
     for( auto alpha : alphaPreference )
     {
@@ -4857,57 +4797,48 @@ RHI_VULKAN_DEVICE::VkSwapchainTry RHI_VULKAN_DEVICE::createVkSwapchain( const Su
 
     if( !aResize )
     {
-        wxLogTrace( traceRhi, wxS( "VulkanDevice: compositeAlpha=0x%x" ),
-                    static_cast<unsigned>( compositeAlpha ) );
+        wxLogTrace( traceRhi, wxS( "VulkanDevice: compositeAlpha=0x%x" ), static_cast<unsigned>( compositeAlpha ) );
     }
 
-    VkSurfaceTransformFlagBitsKHR preTransform =
-            ( aCaps.supportedTransforms & VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR )
-                    ? VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR
-                    : aCaps.currentTransform;
+    VkSurfaceTransformFlagBitsKHR preTransform = ( aCaps.supportedTransforms & VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR )
+                                                         ? VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR
+                                                         : aCaps.currentTransform;
 
-    wxLogTrace( traceRhi, wxS( "VulkanDevice: %spreTransform current=0x%x chosen=0x%x "
-                                "supported=0x%x" ),
-                aResize ? "ResizeSwapchain " : "",
-                static_cast<unsigned>( aCaps.currentTransform ),
-                static_cast<unsigned>( preTransform ),
-                static_cast<unsigned>( aCaps.supportedTransforms ) );
+    wxLogTrace( traceRhi,
+                wxS( "VulkanDevice: %spreTransform current=0x%x chosen=0x%x "
+                     "supported=0x%x" ),
+                aResize ? "ResizeSwapchain " : "", static_cast<unsigned>( aCaps.currentTransform ),
+                static_cast<unsigned>( preTransform ), static_cast<unsigned>( aCaps.supportedTransforms ) );
 
     VkSwapchainCreateInfoKHR swapInfo{};
-    swapInfo.sType            = VK_STRUCTURE_TYPE_SWAPCHAIN_CREATE_INFO_KHR;
-    swapInfo.surface          = aSurface.surface;
-    swapInfo.minImageCount    = imageCount;
-    swapInfo.imageFormat      = aFormat.format;
-    swapInfo.imageColorSpace  = aFormat.colorSpace;
-    swapInfo.imageExtent      = aExtent;
+    swapInfo.sType = VK_STRUCTURE_TYPE_SWAPCHAIN_CREATE_INFO_KHR;
+    swapInfo.surface = aSurface.surface;
+    swapInfo.minImageCount = imageCount;
+    swapInfo.imageFormat = aFormat.format;
+    swapInfo.imageColorSpace = aFormat.colorSpace;
+    swapInfo.imageExtent = aExtent;
     swapInfo.imageArrayLayers = 1;
-    swapInfo.imageUsage       = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT
-                                | VK_IMAGE_USAGE_TRANSFER_DST_BIT;
+    swapInfo.imageUsage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT;
     swapInfo.imageSharingMode = VK_SHARING_MODE_EXCLUSIVE;
-    swapInfo.preTransform     = preTransform;
-    swapInfo.compositeAlpha   = compositeAlpha;
-    swapInfo.presentMode      = presentMode;
-    swapInfo.clipped          = VK_TRUE;
-    swapInfo.oldSwapchain     = aOld;
+    swapInfo.preTransform = preTransform;
+    swapInfo.compositeAlpha = compositeAlpha;
+    swapInfo.presentMode = presentMode;
+    swapInfo.clipped = VK_TRUE;
+    swapInfo.oldSwapchain = aOld;
 
     if( !aResize )
     {
-        wxLogTrace( traceRhi, wxS( "VulkanDevice: swapInfo surface=%p minImages=%u format=%d "
-                                    "colorSpace=%d extent=%ux%u layers=%u usage=0x%x "
-                                    "sharingMode=%d preTransform=0x%x compositeAlpha=0x%x "
-                                    "presentMode=%d clipped=%d oldSwapchain=%p" ),
-                    static_cast<void*>( swapInfo.surface ),
-                    swapInfo.minImageCount,
-                    static_cast<int>( swapInfo.imageFormat ),
-                    static_cast<int>( swapInfo.imageColorSpace ),
-                    swapInfo.imageExtent.width, swapInfo.imageExtent.height,
-                    swapInfo.imageArrayLayers,
-                    swapInfo.imageUsage,
-                    static_cast<int>( swapInfo.imageSharingMode ),
-                    static_cast<unsigned>( swapInfo.preTransform ),
-                    static_cast<unsigned>( swapInfo.compositeAlpha ),
-                    static_cast<int>( swapInfo.presentMode ),
-                    static_cast<int>( swapInfo.clipped ),
+        wxLogTrace( traceRhi,
+                    wxS( "VulkanDevice: swapInfo surface=%p minImages=%u format=%d "
+                         "colorSpace=%d extent=%ux%u layers=%u usage=0x%x "
+                         "sharingMode=%d preTransform=0x%x compositeAlpha=0x%x "
+                         "presentMode=%d clipped=%d oldSwapchain=%p" ),
+                    static_cast<void*>( swapInfo.surface ), swapInfo.minImageCount,
+                    static_cast<int>( swapInfo.imageFormat ), static_cast<int>( swapInfo.imageColorSpace ),
+                    swapInfo.imageExtent.width, swapInfo.imageExtent.height, swapInfo.imageArrayLayers,
+                    swapInfo.imageUsage, static_cast<int>( swapInfo.imageSharingMode ),
+                    static_cast<unsigned>( swapInfo.preTransform ), static_cast<unsigned>( swapInfo.compositeAlpha ),
+                    static_cast<int>( swapInfo.presentMode ), static_cast<int>( swapInfo.clipped ),
                     static_cast<void*>( swapInfo.oldSwapchain ) );
     }
 
@@ -4915,32 +4846,30 @@ RHI_VULKAN_DEVICE::VkSwapchainTry RHI_VULKAN_DEVICE::createVkSwapchain( const Su
 
     auto tryCreate = [&]( VkPresentModeKHR aMode, uint32_t aImageCount, const char* aLabel ) -> bool
     {
-        swapInfo.presentMode   = aMode;
+        swapInfo.presentMode = aMode;
         swapInfo.minImageCount = aImageCount;
 
-        wxLogTrace( traceRhi, wxS( "VulkanDevice: %s attempt=%s "
-                                    "presentMode=%d minImages=%u" ),
+        wxLogTrace( traceRhi,
+                    wxS( "VulkanDevice: %s attempt=%s "
+                         "presentMode=%d minImages=%u" ),
                     who, aLabel, static_cast<int>( aMode ), aImageCount );
 
         made.result = m_vk.CreateSwapchainKHR( m_device, &swapInfo, nullptr, &made.swapchain );
 
-        wxLogTrace( traceRhi, wxS( "VulkanDevice: %s result=%s(%d) "
-                                    "attempt=%s" ),
-                    who, VkResultToString( made.result ), static_cast<int>( made.result ),
-                    aLabel );
+        wxLogTrace( traceRhi,
+                    wxS( "VulkanDevice: %s result=%s(%d) "
+                         "attempt=%s" ),
+                    who, VkResultToString( made.result ), static_cast<int>( made.result ), aLabel );
         return made.result == VK_SUCCESS;
     };
 
-    made.imageCount    = imageCount;
+    made.imageCount = imageCount;
     made.preferredMode = presentMode;
 
     if( tryCreate( presentMode, imageCount, "preferred" )
-        || ( presentMode != VK_PRESENT_MODE_FIFO_KHR
-             && tryCreate( VK_PRESENT_MODE_FIFO_KHR, imageCount, "fifo" ) )
-        || ( imageCount != aCaps.minImageCount
-             && tryCreate( presentMode, aCaps.minImageCount, "min-images" ) )
-        || ( presentMode != VK_PRESENT_MODE_FIFO_KHR
-             && imageCount != aCaps.minImageCount
+        || ( presentMode != VK_PRESENT_MODE_FIFO_KHR && tryCreate( VK_PRESENT_MODE_FIFO_KHR, imageCount, "fifo" ) )
+        || ( imageCount != aCaps.minImageCount && tryCreate( presentMode, aCaps.minImageCount, "min-images" ) )
+        || ( presentMode != VK_PRESENT_MODE_FIFO_KHR && imageCount != aCaps.minImageCount
              && tryCreate( VK_PRESENT_MODE_FIFO_KHR, aCaps.minImageCount, "fifo-min-images" ) ) )
     {
         made.presentMode = swapInfo.presentMode;
@@ -4965,8 +4894,7 @@ RHI_SwapchainHandle RHI_VULKAN_DEVICE::CreateSwapchain( const RHI_SWAPCHAIN_DESC
 
     VkSurfaceKHR vkSurface = surfIt->second.surface;
 
-    if( !m_vk.GetPhysicalDeviceSurfaceCapabilitiesKHR
-        || !m_vk.GetPhysicalDeviceSurfaceFormatsKHR
+    if( !m_vk.GetPhysicalDeviceSurfaceCapabilitiesKHR || !m_vk.GetPhysicalDeviceSurfaceFormatsKHR
         || !m_vk.CreateSwapchainKHR )
     {
         return {};
@@ -4974,34 +4902,29 @@ RHI_SwapchainHandle RHI_VULKAN_DEVICE::CreateSwapchain( const RHI_SWAPCHAIN_DESC
 
     VkSurfaceCapabilitiesKHR surfCaps{};
 
-    if( m_vk.GetPhysicalDeviceSurfaceCapabilitiesKHR( m_physicalDevice, vkSurface,
-                                                       &surfCaps ) != VK_SUCCESS )
+    if( m_vk.GetPhysicalDeviceSurfaceCapabilitiesKHR( m_physicalDevice, vkSurface, &surfCaps ) != VK_SUCCESS )
     {
         wxLogTrace( traceRhi, wxS( "VulkanDevice: GetSurfaceCapabilities failed" ) );
         return {};
     }
 
-    wxLogTrace( traceRhi, wxS( "VulkanDevice: surfCaps extent=%ux%u (min=%ux%u max=%ux%u) "
-                                "requested=%ux%u supportedComposite=0x%x "
-                                "supportedUsage=0x%x minImages=%u maxImages=%u" ),
-                surfCaps.currentExtent.width, surfCaps.currentExtent.height,
-                surfCaps.minImageExtent.width, surfCaps.minImageExtent.height,
-                surfCaps.maxImageExtent.width, surfCaps.maxImageExtent.height,
-                desc.width, desc.height,
-                surfCaps.supportedCompositeAlpha,
-                surfCaps.supportedUsageFlags,
+    wxLogTrace( traceRhi,
+                wxS( "VulkanDevice: surfCaps extent=%ux%u (min=%ux%u max=%ux%u) "
+                     "requested=%ux%u supportedComposite=0x%x "
+                     "supportedUsage=0x%x minImages=%u maxImages=%u" ),
+                surfCaps.currentExtent.width, surfCaps.currentExtent.height, surfCaps.minImageExtent.width,
+                surfCaps.minImageExtent.height, surfCaps.maxImageExtent.width, surfCaps.maxImageExtent.height,
+                desc.width, desc.height, surfCaps.supportedCompositeAlpha, surfCaps.supportedUsageFlags,
                 surfCaps.minImageCount, surfCaps.maxImageCount );
 
     uint32_t formatCount = 0;
-    m_vk.GetPhysicalDeviceSurfaceFormatsKHR( m_physicalDevice, vkSurface,
-                                              &formatCount, nullptr );
+    m_vk.GetPhysicalDeviceSurfaceFormatsKHR( m_physicalDevice, vkSurface, &formatCount, nullptr );
 
     if( formatCount == 0 )
         return {};
 
     std::vector<VkSurfaceFormatKHR> surfFormats( formatCount );
-    m_vk.GetPhysicalDeviceSurfaceFormatsKHR( m_physicalDevice, vkSurface,
-                                              &formatCount, surfFormats.data() );
+    m_vk.GetPhysicalDeviceSurfaceFormatsKHR( m_physicalDevice, vkSurface, &formatCount, surfFormats.data() );
 
     VkSurfaceFormatKHR chosenFormat = surfFormats[0];
 
@@ -5009,9 +4932,8 @@ RHI_SwapchainHandle RHI_VULKAN_DEVICE::CreateSwapchain( const RHI_SWAPCHAIN_DESC
 
     for( uint32_t i = 0; i < formatCount; i++ )
     {
-        wxLogTrace( traceRhi, wxS( "  format[%u]: format=%d colorSpace=%d" ),
-                    i, static_cast<int>( surfFormats[i].format ),
-                    static_cast<int>( surfFormats[i].colorSpace ) );
+        wxLogTrace( traceRhi, wxS( "  format[%u]: format=%d colorSpace=%d" ), i,
+                    static_cast<int>( surfFormats[i].format ), static_cast<int>( surfFormats[i].colorSpace ) );
     }
 
     // R8G8B8A8 matches the compositor FBO, so the present blit needs no conversion
@@ -5026,8 +4948,7 @@ RHI_SwapchainHandle RHI_VULKAN_DEVICE::CreateSwapchain( const RHI_SWAPCHAIN_DESC
 
         for( const auto& fmt : surfFormats )
         {
-            if( fmt.format == preferred
-                && fmt.colorSpace == VK_COLOR_SPACE_SRGB_NONLINEAR_KHR )
+            if( fmt.format == preferred && fmt.colorSpace == VK_COLOR_SPACE_SRGB_NONLINEAR_KHR )
             {
                 chosenFormat = fmt;
                 found = true;
@@ -5040,8 +4961,7 @@ RHI_SwapchainHandle RHI_VULKAN_DEVICE::CreateSwapchain( const RHI_SWAPCHAIN_DESC
     }
 
     wxLogTrace( traceRhi, wxS( "VulkanDevice: chosen format=%d colorSpace=%d" ),
-                static_cast<int>( chosenFormat.format ),
-                static_cast<int>( chosenFormat.colorSpace ) );
+                static_cast<int>( chosenFormat.format ), static_cast<int>( chosenFormat.colorSpace ) );
 
     const VkExtent2D extent = swapchainExtent( surfCaps, desc.width, desc.height );
 
@@ -5052,8 +4972,8 @@ RHI_SwapchainHandle RHI_VULKAN_DEVICE::CreateSwapchain( const RHI_SWAPCHAIN_DESC
         return {};
     }
 
-    const VkSwapchainTry made = createVkSwapchain( surfIt->second, surfCaps, chosenFormat, extent, VK_NULL_HANDLE,
-                                                   false );
+    const VkSwapchainTry made =
+            createVkSwapchain( surfIt->second, surfCaps, chosenFormat, extent, VK_NULL_HANDLE, false );
 
     if( made.result != VK_SUCCESS )
     {
@@ -5064,10 +4984,11 @@ RHI_SwapchainHandle RHI_VULKAN_DEVICE::CreateSwapchain( const RHI_SWAPCHAIN_DESC
 
     VkSwapchainKHR vkSwapchain = made.swapchain;
 
-    wxLogTrace( traceRhi, wxS( "VulkanDevice: swapchain created %ux%u format=%d images=%u "
-                                "present=%d" ),
-                extent.width, extent.height, static_cast<int>( chosenFormat.format ),
-                made.imageCount, static_cast<int>( made.preferredMode ) );
+    wxLogTrace( traceRhi,
+                wxS( "VulkanDevice: swapchain created %ux%u format=%d images=%u "
+                     "present=%d" ),
+                extent.width, extent.height, static_cast<int>( chosenFormat.format ), made.imageCount,
+                static_cast<int>( made.preferredMode ) );
 
     RHI_SwapchainHandle handle = m_swapchainPool.Allocate();
 
@@ -5079,14 +5000,14 @@ RHI_SwapchainHandle RHI_VULKAN_DEVICE::CreateSwapchain( const RHI_SWAPCHAIN_DESC
 
     SwapchainAllocation& swa = m_swapchains[RhiHandleIndex( handle )];
     swa.swapchain = vkSwapchain;
-    swa.surface   = desc.surface;
-    swa.format    = chosenFormat.format;
+    swa.surface = desc.surface;
+    swa.format = chosenFormat.format;
     swa.colorSpace = chosenFormat.colorSpace;
-    swa.extent    = extent;
+    swa.extent = extent;
     swa.requestedExtent = { desc.width, desc.height };
     swa.waitingForSurfaceExtent = surfCaps.currentExtent.width != UINT32_MAX
                                   && ( extent.width != desc.width || extent.height != desc.height );
-    swa.dpiScale  = desc.dpiScale;
+    swa.dpiScale = desc.dpiScale;
 
     // The attempt that succeeded may have fallen back to FIFO
     swa.presentMode = made.presentMode;
@@ -5107,10 +5028,8 @@ RHI_SwapchainHandle RHI_VULKAN_DEVICE::CreateSwapchain( const RHI_SWAPCHAIN_DESC
     fenceInfo.flags = VK_FENCE_CREATE_SIGNALED_BIT;
 
     if( !m_vk.CreateSemaphore || !m_vk.CreateFence
-        || m_vk.CreateSemaphore( m_device, &semInfo, nullptr,
-                                  &swa.imageAvailable ) != VK_SUCCESS
-        || m_vk.CreateFence( m_device, &fenceInfo, nullptr,
-                              &swa.inFlightFence ) != VK_SUCCESS )
+        || m_vk.CreateSemaphore( m_device, &semInfo, nullptr, &swa.imageAvailable ) != VK_SUCCESS
+        || m_vk.CreateFence( m_device, &fenceInfo, nullptr, &swa.inFlightFence ) != VK_SUCCESS )
     {
         destroySwapchainObjects( swa );
         m_swapchains.erase( RhiHandleIndex( handle ) );
@@ -5122,11 +5041,9 @@ RHI_SwapchainHandle RHI_VULKAN_DEVICE::CreateSwapchain( const RHI_SWAPCHAIN_DESC
 }
 
 
-bool RHI_VULKAN_DEVICE::ResizeSwapchain( RHI_SwapchainHandle handle, uint32_t width,
-                                          uint32_t height, float dpiScale )
+bool RHI_VULKAN_DEVICE::ResizeSwapchain( RHI_SwapchainHandle handle, uint32_t width, uint32_t height, float dpiScale )
 {
-    wxLogTrace( traceRhi, wxS( "VulkanDevice: ResizeSwapchain %ux%u dpi=%.1f" ),
-                width, height, dpiScale );
+    wxLogTrace( traceRhi, wxS( "VulkanDevice: ResizeSwapchain %ux%u dpi=%.1f" ), width, height, dpiScale );
 
     if( !m_swapchainPool.IsValid( handle ) || width == 0 || height == 0 )
         return false;
@@ -5150,8 +5067,7 @@ bool RHI_VULKAN_DEVICE::ResizeSwapchain( RHI_SwapchainHandle handle, uint32_t wi
     VkSurfaceKHR vkSurface = surfIt->second.surface;
 
     VkSurfaceCapabilitiesKHR surfCaps{};
-    VkResult capsResult = m_vk.GetPhysicalDeviceSurfaceCapabilitiesKHR(
-            m_physicalDevice, vkSurface, &surfCaps );
+    VkResult capsResult = m_vk.GetPhysicalDeviceSurfaceCapabilitiesKHR( m_physicalDevice, vkSurface, &surfCaps );
 
     if( capsResult != VK_SUCCESS )
     {
@@ -5162,11 +5078,11 @@ bool RHI_VULKAN_DEVICE::ResizeSwapchain( RHI_SwapchainHandle handle, uint32_t wi
 
     const VkExtent2D extent = swapchainExtent( surfCaps, width, height );
 
-    wxLogTrace( traceRhi, wxS( "VulkanDevice: ResizeSwapchain surfExtent=%ux%u "
-                                "requested=%ux%u minExtent=%ux%u maxExtent=%ux%u" ),
-                extent.width, extent.height, width, height,
-                surfCaps.minImageExtent.width, surfCaps.minImageExtent.height,
-                surfCaps.maxImageExtent.width, surfCaps.maxImageExtent.height );
+    wxLogTrace( traceRhi,
+                wxS( "VulkanDevice: ResizeSwapchain surfExtent=%ux%u "
+                     "requested=%ux%u minExtent=%ux%u maxExtent=%ux%u" ),
+                extent.width, extent.height, width, height, surfCaps.minImageExtent.width,
+                surfCaps.minImageExtent.height, surfCaps.maxImageExtent.width, surfCaps.maxImageExtent.height );
 
     if( extent.width == 0 || extent.height == 0 )
     {
@@ -5179,14 +5095,14 @@ bool RHI_VULKAN_DEVICE::ResizeSwapchain( RHI_SwapchainHandle handle, uint32_t wi
 
     VkSwapchainKHR oldSwapchain = swa.swapchain;
 
-    const VkSwapchainTry made = createVkSwapchain( surfIt->second, surfCaps,
-                                                   { swa.format, swa.colorSpace }, extent,
-                                                   oldSwapchain, true );
+    const VkSwapchainTry made =
+            createVkSwapchain( surfIt->second, surfCaps, { swa.format, swa.colorSpace }, extent, oldSwapchain, true );
 
     if( made.result != VK_SUCCESS )
     {
-        wxLogTrace( traceRhi, wxS( "VulkanDevice: ResizeSwapchain CreateSwapchain FAILED (%d) "
-                                    "extent=%ux%u" ),
+        wxLogTrace( traceRhi,
+                    wxS( "VulkanDevice: ResizeSwapchain CreateSwapchain FAILED (%d) "
+                         "extent=%ux%u" ),
                     static_cast<int>( made.result ), extent.width, extent.height );
         return false;
     }
@@ -5196,14 +5112,13 @@ bool RHI_VULKAN_DEVICE::ResizeSwapchain( RHI_SwapchainHandle handle, uint32_t wi
     swa.swapchain = made.swapchain;
     swa.presentMode = made.presentMode;
     swa.lastPresentId = 0;
-    swa.extent    = extent;
-    swa.dpiScale  = dpiScale;
+    swa.extent = extent;
+    swa.dpiScale = dpiScale;
 
     bool resourcesOk = CreateSwapchainResources( swa );
 
     wxLogTrace( traceRhi, wxS( "VulkanDevice: ResizeSwapchain %s extent=%ux%u images=%zu" ),
-                resourcesOk ? "OK" : "RESOURCES_FAILED",
-                extent.width, extent.height, swa.images.size() );
+                resourcesOk ? "OK" : "RESOURCES_FAILED", extent.width, extent.height, swa.images.size() );
 
     // Release what a failed CreateSwapchainResources left behind, keeping the swapchain handle
     if( !resourcesOk )
@@ -5211,8 +5126,8 @@ bool RHI_VULKAN_DEVICE::ResizeSwapchain( RHI_SwapchainHandle handle, uint32_t wi
     else
     {
         swa.needsResize = false;
-        swa.waitingForSurfaceExtent = surfCaps.currentExtent.width != UINT32_MAX
-                                      && ( extent.width != width || extent.height != height );
+        swa.waitingForSurfaceExtent =
+                surfCaps.currentExtent.width != UINT32_MAX && ( extent.width != width || extent.height != height );
     }
 
     if( swa.waitingForSurfaceExtent )
@@ -5233,7 +5148,7 @@ RHI_SURFACE_EXTENT_POLL_RESULT RHI_VULKAN_DEVICE::PollSurfaceExtent( RHI_Swapcha
         return RHI_SURFACE_EXTENT_POLL_RESULT::IDLE;
 
     SwapchainAllocation& swa = it->second;
-    auto now = std::chrono::steady_clock::now();
+    auto                 now = std::chrono::steady_clock::now();
 
     if( now < swa.nextSurfaceExtentCheck )
         return RHI_SURFACE_EXTENT_POLL_RESULT::WAITING;
@@ -5241,14 +5156,14 @@ RHI_SURFACE_EXTENT_POLL_RESULT RHI_VULKAN_DEVICE::PollSurfaceExtent( RHI_Swapcha
     swa.nextSurfaceExtentCheck = now + std::chrono::milliseconds( 50 );
 
     std::lock_guard<std::recursive_mutex> lock( m_deviceMutex );
-    auto surfIt = m_surfaces.find( RhiHandleIndex( swa.surface ) );
+    auto                                  surfIt = m_surfaces.find( RhiHandleIndex( swa.surface ) );
 
     if( surfIt == m_surfaces.end() )
         return RHI_SURFACE_EXTENT_POLL_RESULT::FAILED;
 
     VkSurfaceCapabilitiesKHR caps{};
-    VkResult capsResult = m_vk.GetPhysicalDeviceSurfaceCapabilitiesKHR(
-            m_physicalDevice, surfIt->second.surface, &caps );
+    VkResult                 capsResult =
+            m_vk.GetPhysicalDeviceSurfaceCapabilitiesKHR( m_physicalDevice, surfIt->second.surface, &caps );
 
     if( capsResult != VK_SUCCESS )
         return RHI_SURFACE_EXTENT_POLL_RESULT::FAILED;
@@ -5260,12 +5175,12 @@ RHI_SURFACE_EXTENT_POLL_RESULT RHI_VULKAN_DEVICE::PollSurfaceExtent( RHI_Swapcha
         return RHI_SURFACE_EXTENT_POLL_RESULT::WAITING;
     }
 
-    wxLogTrace( traceRhi, wxS( "VulkanDevice: surface reached requested extent %ux%u; "
-                                "resizing swapchain" ),
+    wxLogTrace( traceRhi,
+                wxS( "VulkanDevice: surface reached requested extent %ux%u; "
+                     "resizing swapchain" ),
                 swa.requestedExtent.width, swa.requestedExtent.height );
 
-    if( !ResizeSwapchain( aSwapchain, swa.requestedExtent.width,
-                          swa.requestedExtent.height, swa.dpiScale ) )
+    if( !ResizeSwapchain( aSwapchain, swa.requestedExtent.width, swa.requestedExtent.height, swa.dpiScale ) )
     {
         return RHI_SURFACE_EXTENT_POLL_RESULT::FAILED;
     }
@@ -5312,7 +5227,7 @@ void RHI_VULKAN_DEVICE::destroySwapchainObjects( SwapchainAllocation& aSwa )
         m_vk.DestroySemaphore( m_device, semaphore, nullptr );
 
     aSwa.imageAvailable = VK_NULL_HANDLE;
-    aSwa.inFlightFence  = VK_NULL_HANDLE;
+    aSwa.inFlightFence = VK_NULL_HANDLE;
     aSwa.renderFinished.clear();
 }
 
@@ -5384,15 +5299,13 @@ RHI_FRAME_OP_RESULT RHI_VULKAN_DEVICE::Present( RHI_SwapchainHandle handle, RHI_
         return RHI_FRAME_OP_RESULT::ERROR;
 
     SwapchainAllocation& swa = it->second;
-    uint64_t attempt = ++swa.presentAttemptCount;
+    uint64_t             attempt = ++swa.presentAttemptCount;
 
-    wxLogTrace( traceRhi, wxS( "VulkanDevice: Present begin attempt=%llu handle=%u "
-                                "extent=%ux%u srcFBO=%s needsResize=%s" ),
-                static_cast<unsigned long long>( attempt ),
-                static_cast<unsigned>( RhiHandleIndex( handle ) ),
-                swa.extent.width, swa.extent.height,
-                aSrcFBO ? "valid" : "null",
-                swa.needsResize ? "yes" : "no" );
+    wxLogTrace( traceRhi,
+                wxS( "VulkanDevice: Present begin attempt=%llu handle=%u "
+                     "extent=%ux%u srcFBO=%s needsResize=%s" ),
+                static_cast<unsigned long long>( attempt ), static_cast<unsigned>( RhiHandleIndex( handle ) ),
+                swa.extent.width, swa.extent.height, aSrcFBO ? "valid" : "null", swa.needsResize ? "yes" : "no" );
 
     VkImage srcImage = VK_NULL_HANDLE;
 
@@ -5404,8 +5317,7 @@ RHI_FRAME_OP_RESULT RHI_VULKAN_DEVICE::Present( RHI_SwapchainHandle handle, RHI_
             srcImage = fbIt->second.colorImages[0];
     }
 
-    if( !m_vk.AcquireNextImageKHR || !m_vk.QueuePresentKHR
-        || !m_vk.WaitForFences || !m_vk.ResetFences )
+    if( !m_vk.AcquireNextImageKHR || !m_vk.QueuePresentKHR || !m_vk.WaitForFences || !m_vk.ResetFences )
     {
         return RHI_FRAME_OP_RESULT::ERROR;
     }
@@ -5420,26 +5332,25 @@ RHI_FRAME_OP_RESULT RHI_VULKAN_DEVICE::Present( RHI_SwapchainHandle handle, RHI_
 
     while( waitResult == VK_TIMEOUT )
     {
-        waitResult = m_vk.WaitForFences( m_device, 1, &swa.inFlightFence, VK_TRUE,
-                                         250000000ULL );
+        waitResult = m_vk.WaitForFences( m_device, 1, &swa.inFlightFence, VK_TRUE, 250000000ULL );
 
         if( waitResult == VK_TIMEOUT && VkElapsedMs( waitLogTimer ) >= 1000 )
         {
-            wxLogTrace( traceRhi, wxS( "VulkanDevice: WaitForFences still waiting "
-                                        "attempt=%llu elapsed=%lldms" ),
-                        static_cast<unsigned long long>( attempt ),
-                        VkElapsedMs( waitTimer ) );
+            wxLogTrace( traceRhi,
+                        wxS( "VulkanDevice: WaitForFences still waiting "
+                             "attempt=%llu elapsed=%lldms" ),
+                        static_cast<unsigned long long>( attempt ), VkElapsedMs( waitTimer ) );
             waitLogTimer.Start();
         }
     }
 
     waitTimer.Stop();
 
-    wxLogTrace( traceRhi, wxS( "VulkanDevice: WaitForFences attempt=%llu result=%s(%d) "
-                                "elapsed=%lldms" ),
-                static_cast<unsigned long long>( attempt ),
-                VkResultToString( waitResult ), static_cast<int>( waitResult ),
-                VkElapsedMs( waitTimer ) );
+    wxLogTrace( traceRhi,
+                wxS( "VulkanDevice: WaitForFences attempt=%llu result=%s(%d) "
+                     "elapsed=%lldms" ),
+                static_cast<unsigned long long>( attempt ), VkResultToString( waitResult ),
+                static_cast<int>( waitResult ), VkElapsedMs( waitTimer ) );
 
     if( waitResult != VK_SUCCESS )
         return RHI_FRAME_OP_RESULT::ERROR;
@@ -5461,19 +5372,19 @@ RHI_FRAME_OP_RESULT RHI_VULKAN_DEVICE::Present( RHI_SwapchainHandle handle, RHI_
 
     if( !allocateCommandBuffer( cmd ) )
     {
-        wxLogTrace( traceRhi, wxS( "VulkanDevice: AllocateCommandBuffers FAILED "
-                                    "attempt=%llu" ),
+        wxLogTrace( traceRhi,
+                    wxS( "VulkanDevice: AllocateCommandBuffers FAILED "
+                         "attempt=%llu" ),
                     static_cast<unsigned long long>( attempt ) );
         return RHI_FRAME_OP_RESULT::ERROR;
     }
 
     if( swa.needsResize )
     {
-        wxLogTrace( traceRhi, wxS( "VulkanDevice: Present deferred resize %ux%u" ),
-                    swa.extent.width, swa.extent.height );
+        wxLogTrace( traceRhi, wxS( "VulkanDevice: Present deferred resize %ux%u" ), swa.extent.width,
+                    swa.extent.height );
 
-        bool resizeOk = ResizeSwapchain( handle, swa.requestedExtent.width,
-                                         swa.requestedExtent.height, swa.dpiScale );
+        bool resizeOk = ResizeSwapchain( handle, swa.requestedExtent.width, swa.requestedExtent.height, swa.dpiScale );
         swa.needsResize = false;
 
         // A failed resize leaves no images to acquire, so the caller must recreate the swapchain
@@ -5484,26 +5395,24 @@ RHI_FRAME_OP_RESULT RHI_VULKAN_DEVICE::Present( RHI_SwapchainHandle handle, RHI_
         }
     }
 
-    uint32_t imageIndex = 0;
+    uint32_t   imageIndex = 0;
     PROF_TIMER acquireTimer;
-    VkResult acquireResult = m_vk.AcquireNextImageKHR( m_device, swa.swapchain, UINT64_MAX,
-                                                       swa.imageAvailable, VK_NULL_HANDLE,
-                                                       &imageIndex );
+    VkResult   acquireResult = m_vk.AcquireNextImageKHR( m_device, swa.swapchain, UINT64_MAX, swa.imageAvailable,
+                                                         VK_NULL_HANDLE, &imageIndex );
     acquireTimer.Stop();
 
-    wxLogTrace( traceRhi, wxS( "VulkanDevice: AcquireNextImage attempt=%llu result=%s(%d) "
-                                "image=%u elapsed=%lldms" ),
-                static_cast<unsigned long long>( attempt ),
-                VkResultToString( acquireResult ), static_cast<int>( acquireResult ),
-                imageIndex, VkElapsedMs( acquireTimer ) );
+    wxLogTrace( traceRhi,
+                wxS( "VulkanDevice: AcquireNextImage attempt=%llu result=%s(%d) "
+                     "image=%u elapsed=%lldms" ),
+                static_cast<unsigned long long>( attempt ), VkResultToString( acquireResult ),
+                static_cast<int>( acquireResult ), imageIndex, VkElapsedMs( acquireTimer ) );
 
     if( acquireResult == VK_ERROR_OUT_OF_DATE_KHR )
     {
         wxLogTrace( traceRhi, wxS( "VulkanDevice: AcquireNextImage out-of-date, "
-                                    "resizing swapchain" ) );
+                                   "resizing swapchain" ) );
 
-        if( !ResizeSwapchain( handle, swa.requestedExtent.width,
-                              swa.requestedExtent.height, swa.dpiScale ) )
+        if( !ResizeSwapchain( handle, swa.requestedExtent.width, swa.requestedExtent.height, swa.dpiScale ) )
         {
             wxLogTrace( traceRhi, wxS( "VulkanDevice: ResizeSwapchain after OUT_OF_DATE FAILED" ) );
             m_vk.FreeCommandBuffers( m_device, m_commandPool, 1, &cmd );
@@ -5511,39 +5420,40 @@ RHI_FRAME_OP_RESULT RHI_VULKAN_DEVICE::Present( RHI_SwapchainHandle handle, RHI_
         }
 
         acquireTimer.Start();
-        acquireResult = m_vk.AcquireNextImageKHR( m_device, swa.swapchain, UINT64_MAX,
-                                                  swa.imageAvailable, VK_NULL_HANDLE,
-                                                  &imageIndex );
+        acquireResult = m_vk.AcquireNextImageKHR( m_device, swa.swapchain, UINT64_MAX, swa.imageAvailable,
+                                                  VK_NULL_HANDLE, &imageIndex );
         acquireTimer.Stop();
 
         if( acquireResult != VK_SUCCESS )
         {
-            wxLogTrace( traceRhi, wxS( "VulkanDevice: AcquireNextImage retry FAILED "
-                                        "attempt=%llu result=%s(%d) image=%u elapsed=%lldms" ),
-                        static_cast<unsigned long long>( attempt ),
-                        VkResultToString( acquireResult ), static_cast<int>( acquireResult ),
-                        imageIndex, VkElapsedMs( acquireTimer ) );
+            wxLogTrace( traceRhi,
+                        wxS( "VulkanDevice: AcquireNextImage retry FAILED "
+                             "attempt=%llu result=%s(%d) image=%u elapsed=%lldms" ),
+                        static_cast<unsigned long long>( attempt ), VkResultToString( acquireResult ),
+                        static_cast<int>( acquireResult ), imageIndex, VkElapsedMs( acquireTimer ) );
             m_vk.FreeCommandBuffers( m_device, m_commandPool, 1, &cmd );
             return RHI_FRAME_OP_RESULT::OUT_OF_DATE;
         }
 
-        wxLogTrace( traceRhi, wxS( "VulkanDevice: AcquireNextImage retry OK "
-                                    "attempt=%llu image=%u elapsed=%lldms" ),
-                    static_cast<unsigned long long>( attempt ),
-                    imageIndex, VkElapsedMs( acquireTimer ) );
+        wxLogTrace( traceRhi,
+                    wxS( "VulkanDevice: AcquireNextImage retry OK "
+                         "attempt=%llu image=%u elapsed=%lldms" ),
+                    static_cast<unsigned long long>( attempt ), imageIndex, VkElapsedMs( acquireTimer ) );
     }
     else if( acquireResult == VK_SUBOPTIMAL_KHR )
     {
-        wxLogTrace( traceRhi, wxS( "VulkanDevice: AcquireNextImage suboptimal "
-                                    "attempt=%llu (continuing)" ),
+        wxLogTrace( traceRhi,
+                    wxS( "VulkanDevice: AcquireNextImage suboptimal "
+                         "attempt=%llu (continuing)" ),
                     static_cast<unsigned long long>( attempt ) );
     }
     else if( acquireResult != VK_SUCCESS )
     {
-        wxLogTrace( traceRhi, wxS( "VulkanDevice: AcquireNextImage FAILED attempt=%llu "
-                                    "result=%s(%d)" ),
-                    static_cast<unsigned long long>( attempt ),
-                    VkResultToString( acquireResult ), static_cast<int>( acquireResult ) );
+        wxLogTrace( traceRhi,
+                    wxS( "VulkanDevice: AcquireNextImage FAILED attempt=%llu "
+                         "result=%s(%d)" ),
+                    static_cast<unsigned long long>( attempt ), VkResultToString( acquireResult ),
+                    static_cast<int>( acquireResult ) );
         m_vk.FreeCommandBuffers( m_device, m_commandPool, 1, &cmd );
 
         if( acquireResult == VK_ERROR_DEVICE_LOST )
@@ -5568,17 +5478,16 @@ RHI_FRAME_OP_RESULT RHI_VULKAN_DEVICE::Present( RHI_SwapchainHandle handle, RHI_
     // zeros on some NVIDIA drivers
     bool presentBlitOk = false;
 
-    if( srcImage && blitPipeline && swa.presentRenderPass
-        && swa.presentDescSet && imageIndex < swa.presentFramebuffers.size() )
+    if( srcImage && blitPipeline && swa.presentRenderPass && swa.presentDescSet
+        && imageIndex < swa.presentFramebuffers.size() )
     {
-        auto fbIt = m_framebuffers.find( RhiHandleIndex( aSrcFBO ) );
+        auto              fbIt = m_framebuffers.find( RhiHandleIndex( aSrcFBO ) );
         RHI_TextureHandle srcTexHandle;
 
         if( fbIt != m_framebuffers.end() && !fbIt->second.colorTextureHandles.empty() )
             srcTexHandle = fbIt->second.colorTextureHandles[0];
 
-        auto texIt = srcTexHandle ? m_textures.find( RhiHandleIndex( srcTexHandle ) )
-                                  : m_textures.end();
+        auto texIt = srcTexHandle ? m_textures.find( RhiHandleIndex( srcTexHandle ) ) : m_textures.end();
 
         if( texIt != m_textures.end() )
         {
@@ -5590,38 +5499,36 @@ RHI_FRAME_OP_RESULT RHI_VULKAN_DEVICE::Present( RHI_SwapchainHandle handle, RHI_
                     VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT | VK_ACCESS_SHADER_WRITE_BIT | VK_ACCESS_TRANSFER_WRITE_BIT,
                     VK_ACCESS_SHADER_READ_BIT );
 
-            m_vk.CmdPipelineBarrier( cmd,
-                                      VK_PIPELINE_STAGE_ALL_COMMANDS_BIT,
-                                      VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT,
-                                      0, 0, nullptr, 0, nullptr, 1, &fboBarrier );
+            m_vk.CmdPipelineBarrier( cmd, VK_PIPELINE_STAGE_ALL_COMMANDS_BIT, VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT, 0,
+                                     0, nullptr, 0, nullptr, 1, &fboBarrier );
 
             // The fence wait above means the previous frame no longer reads this descriptor set
             VkDescriptorImageInfo imgInfo{};
-            imgInfo.sampler     = texIt->second.sampler;
-            imgInfo.imageView   = texIt->second.imageView;
+            imgInfo.sampler = texIt->second.sampler;
+            imgInfo.imageView = texIt->second.imageView;
             imgInfo.imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
 
             VkWriteDescriptorSet write{};
-            write.sType           = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
-            write.dstSet          = swa.presentDescSet;
-            write.dstBinding      = 0;
+            write.sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
+            write.dstSet = swa.presentDescSet;
+            write.dstBinding = 0;
             write.descriptorCount = 1;
-            write.descriptorType  = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
-            write.pImageInfo      = &imgInfo;
+            write.descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
+            write.pImageInfo = &imgInfo;
 
             m_vk.UpdateDescriptorSets( m_device, 1, &write, 0, nullptr );
 
             VkRenderPassBeginInfo rpBegin{};
-            rpBegin.sType             = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO;
-            rpBegin.renderPass        = swa.presentRenderPass;
-            rpBegin.framebuffer       = swa.presentFramebuffers[imageIndex];
+            rpBegin.sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO;
+            rpBegin.renderPass = swa.presentRenderPass;
+            rpBegin.framebuffer = swa.presentFramebuffers[imageIndex];
             rpBegin.renderArea.extent = swa.extent;
 
             m_vk.CmdBeginRenderPass( cmd, &rpBegin, VK_SUBPASS_CONTENTS_INLINE );
 
             VkViewport vp{};
-            vp.width    = static_cast<float>( swa.extent.width );
-            vp.height   = static_cast<float>( swa.extent.height );
+            vp.width = static_cast<float>( swa.extent.width );
+            vp.height = static_cast<float>( swa.extent.height );
             vp.maxDepth = 1.0f;
 
             // The blit draws the whole source across the viewport, so a part of it is shown by
@@ -5631,9 +5538,9 @@ RHI_FRAME_OP_RESULT RHI_VULKAN_DEVICE::Present( RHI_SwapchainHandle handle, RHI_
                 const float scaleX = vp.width / static_cast<float>( aSourceRect->width );
                 const float scaleY = vp.height / static_cast<float>( aSourceRect->height );
 
-                vp.x      = -static_cast<float>( aSourceRect->x ) * scaleX;
-                vp.y      = -static_cast<float>( aSourceRect->y ) * scaleY;
-                vp.width  = static_cast<float>( fbIt->second.width ) * scaleX;
+                vp.x = -static_cast<float>( aSourceRect->x ) * scaleX;
+                vp.y = -static_cast<float>( aSourceRect->y ) * scaleY;
+                vp.width = static_cast<float>( fbIt->second.width ) * scaleX;
                 vp.height = static_cast<float>( fbIt->second.height ) * scaleY;
             }
 
@@ -5645,9 +5552,8 @@ RHI_FRAME_OP_RESULT RHI_VULKAN_DEVICE::Present( RHI_SwapchainHandle handle, RHI_
 
             m_vk.CmdBindPipeline( cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, blitPipeline );
 
-            m_vk.CmdBindDescriptorSets( cmd, VK_PIPELINE_BIND_POINT_GRAPHICS,
-                                         m_presentBlitLayout,
-                                         0, 1, &swa.presentDescSet, 0, nullptr );
+            m_vk.CmdBindDescriptorSets( cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, m_presentBlitLayout, 0, 1,
+                                        &swa.presentDescSet, 0, nullptr );
 
             m_vk.CmdDraw( cmd, 3, 1, 0, 0 );
 
@@ -5660,29 +5566,23 @@ RHI_FRAME_OP_RESULT RHI_VULKAN_DEVICE::Present( RHI_SwapchainHandle handle, RHI_
     // With no source texture or the pipeline not ready, clear to magenta
     if( !presentBlitOk )
     {
-        const VkImageMemoryBarrier toDst = imageBarrier( swa.images[imageIndex], VK_IMAGE_ASPECT_COLOR_BIT,
-                                                         VK_IMAGE_LAYOUT_UNDEFINED,
-                                                         VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 0,
-                                                         VK_ACCESS_TRANSFER_WRITE_BIT );
+        const VkImageMemoryBarrier toDst =
+                imageBarrier( swa.images[imageIndex], VK_IMAGE_ASPECT_COLOR_BIT, VK_IMAGE_LAYOUT_UNDEFINED,
+                              VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 0, VK_ACCESS_TRANSFER_WRITE_BIT );
 
-        m_vk.CmdPipelineBarrier( cmd,
-                                  VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT,
-                                  VK_PIPELINE_STAGE_TRANSFER_BIT,
-                                  0, 0, nullptr, 0, nullptr, 1, &toDst );
+        m_vk.CmdPipelineBarrier( cmd, VK_PIPELINE_STAGE_TOP_OF_PIPE_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT, 0, 0, nullptr,
+                                 0, nullptr, 1, &toDst );
 
         VkClearColorValue magenta = { { 1.0f, 0.0f, 1.0f, 1.0f } };
         m_vk.CmdClearColorImage( cmd, swa.images[imageIndex], VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, &magenta, 1,
                                  &toDst.subresourceRange );
 
-        const VkImageMemoryBarrier toPresent = imageBarrier( swa.images[imageIndex], VK_IMAGE_ASPECT_COLOR_BIT,
-                                                             VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
-                                                             VK_IMAGE_LAYOUT_PRESENT_SRC_KHR,
-                                                             VK_ACCESS_TRANSFER_WRITE_BIT, 0 );
+        const VkImageMemoryBarrier toPresent =
+                imageBarrier( swa.images[imageIndex], VK_IMAGE_ASPECT_COLOR_BIT, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
+                              VK_IMAGE_LAYOUT_PRESENT_SRC_KHR, VK_ACCESS_TRANSFER_WRITE_BIT, 0 );
 
-        m_vk.CmdPipelineBarrier( cmd,
-                                  VK_PIPELINE_STAGE_TRANSFER_BIT,
-                                  VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT,
-                                  0, 0, nullptr, 0, nullptr, 1, &toPresent );
+        m_vk.CmdPipelineBarrier( cmd, VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT, 0, 0,
+                                 nullptr, 0, nullptr, 1, &toPresent );
     }
 
     m_vk.EndCommandBuffer( cmd );
@@ -5691,25 +5591,24 @@ RHI_FRAME_OP_RESULT RHI_VULKAN_DEVICE::Present( RHI_SwapchainHandle handle, RHI_
     VkPipelineStageFlags waitStage = VK_PIPELINE_STAGE_ALL_COMMANDS_BIT;
 
     VkSubmitInfo submitInfo{};
-    submitInfo.sType                = VK_STRUCTURE_TYPE_SUBMIT_INFO;
-    submitInfo.waitSemaphoreCount   = 1;
-    submitInfo.pWaitSemaphores      = &swa.imageAvailable;
-    submitInfo.pWaitDstStageMask    = &waitStage;
-    submitInfo.commandBufferCount   = 1;
-    submitInfo.pCommandBuffers      = &cmd;
+    submitInfo.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
+    submitInfo.waitSemaphoreCount = 1;
+    submitInfo.pWaitSemaphores = &swa.imageAvailable;
+    submitInfo.pWaitDstStageMask = &waitStage;
+    submitInfo.commandBufferCount = 1;
+    submitInfo.pCommandBuffers = &cmd;
     submitInfo.signalSemaphoreCount = 1;
-    submitInfo.pSignalSemaphores    = &renderFinished;
+    submitInfo.pSignalSemaphores = &renderFinished;
 
     PROF_TIMER submitTimer;
-    VkResult submitResult = m_vk.QueueSubmit( m_graphicsQueue, 1, &submitInfo,
-                                              swa.inFlightFence );
+    VkResult   submitResult = m_vk.QueueSubmit( m_graphicsQueue, 1, &submitInfo, swa.inFlightFence );
     submitTimer.Stop();
 
-    wxLogTrace( traceRhi, wxS( "VulkanDevice: QueueSubmit attempt=%llu result=%s(%d) "
-                                "image=%u elapsed=%lldms" ),
-                static_cast<unsigned long long>( attempt ),
-                VkResultToString( submitResult ), static_cast<int>( submitResult ),
-                imageIndex, VkElapsedMs( submitTimer ) );
+    wxLogTrace( traceRhi,
+                wxS( "VulkanDevice: QueueSubmit attempt=%llu result=%s(%d) "
+                     "image=%u elapsed=%lldms" ),
+                static_cast<unsigned long long>( attempt ), VkResultToString( submitResult ),
+                static_cast<int>( submitResult ), imageIndex, VkElapsedMs( submitTimer ) );
 
     if( submitResult != VK_SUCCESS )
     {
@@ -5737,26 +5636,26 @@ RHI_FRAME_OP_RESULT RHI_VULKAN_DEVICE::Present( RHI_SwapchainHandle handle, RHI_
 
 
     VkPresentInfoKHR presentInfo{};
-    presentInfo.sType              = VK_STRUCTURE_TYPE_PRESENT_INFO_KHR;
+    presentInfo.sType = VK_STRUCTURE_TYPE_PRESENT_INFO_KHR;
     presentInfo.waitSemaphoreCount = 1;
-    presentInfo.pWaitSemaphores    = &renderFinished;
-    presentInfo.swapchainCount     = 1;
-    presentInfo.pSwapchains        = &swa.swapchain;
-    presentInfo.pImageIndices      = &imageIndex;
+    presentInfo.pWaitSemaphores = &renderFinished;
+    presentInfo.swapchainCount = 1;
+    presentInfo.pSwapchains = &swa.swapchain;
+    presentInfo.pImageIndices = &imageIndex;
 
     VkPresentIdKHR presentId{};
     const uint64_t thisPresent = swa.lastPresentId + 1;
 
     if( m_presentWait )
     {
-        presentId.sType          = VK_STRUCTURE_TYPE_PRESENT_ID_KHR;
+        presentId.sType = VK_STRUCTURE_TYPE_PRESENT_ID_KHR;
         presentId.swapchainCount = 1;
-        presentId.pPresentIds    = &thisPresent;
-        presentInfo.pNext        = &presentId;
+        presentId.pPresentIds = &thisPresent;
+        presentInfo.pNext = &presentId;
     }
 
     PROF_TIMER presentTimer;
-    VkResult presentResult = m_vk.QueuePresentKHR( m_graphicsQueue, &presentInfo );
+    VkResult   presentResult = m_vk.QueuePresentKHR( m_graphicsQueue, &presentInfo );
     presentTimer.Stop();
 
     if( presentResult == VK_SUCCESS || presentResult == VK_SUBOPTIMAL_KHR )
@@ -5769,11 +5668,11 @@ RHI_FRAME_OP_RESULT RHI_VULKAN_DEVICE::Present( RHI_SwapchainHandle handle, RHI_
     // Past the last queue call, so the main thread need not wait while stats are logged
     presentLock.unlock();
 
-    wxLogTrace( traceRhi, wxS( "VulkanDevice: QueuePresent attempt=%llu result=%s(%d) "
-                                "image=%u elapsed=%lldms" ),
-                static_cast<unsigned long long>( attempt ),
-                VkResultToString( presentResult ), static_cast<int>( presentResult ),
-                imageIndex, VkElapsedMs( presentTimer ) );
+    wxLogTrace( traceRhi,
+                wxS( "VulkanDevice: QueuePresent attempt=%llu result=%s(%d) "
+                     "image=%u elapsed=%lldms" ),
+                static_cast<unsigned long long>( attempt ), VkResultToString( presentResult ),
+                static_cast<int>( presentResult ), imageIndex, VkElapsedMs( presentTimer ) );
 
     if( presentResult == VK_ERROR_OUT_OF_DATE_KHR || presentResult == VK_SUBOPTIMAL_KHR )
     {
@@ -5792,12 +5691,10 @@ RHI_FRAME_OP_RESULT RHI_VULKAN_DEVICE::Present( RHI_SwapchainHandle handle, RHI_
     if( presentResult != VK_SUCCESS )
         return RHI_FRAME_OP_RESULT::ERROR;
 
-    if( swa.extent.width != swa.lastLoggedExtent.width
-        || swa.extent.height != swa.lastLoggedExtent.height )
+    if( swa.extent.width != swa.lastLoggedExtent.width || swa.extent.height != swa.lastLoggedExtent.height )
     {
-        wxLogTrace( traceRhi, wxS( "VulkanDevice: Present OK extent=%ux%u srcFBO=%s" ),
-                    swa.extent.width, swa.extent.height,
-                    aSrcFBO ? "valid" : "null" );
+        wxLogTrace( traceRhi, wxS( "VulkanDevice: Present OK extent=%ux%u srcFBO=%s" ), swa.extent.width,
+                    swa.extent.height, aSrcFBO ? "valid" : "null" );
         swa.lastLoggedExtent = swa.extent;
     }
 
@@ -5805,9 +5702,8 @@ RHI_FRAME_OP_RESULT RHI_VULKAN_DEVICE::Present( RHI_SwapchainHandle handle, RHI_
 }
 
 
-bool RHI_VULKAN_DEVICE::ReadbackFramebufferPixels( RHI_FramebufferHandle handle,
-                                                    uint32_t attachmentIndex,
-                                                    void* buffer, size_t bufferSize )
+bool RHI_VULKAN_DEVICE::ReadbackFramebufferPixels( RHI_FramebufferHandle handle, uint32_t attachmentIndex, void* buffer,
+                                                   size_t bufferSize )
 {
     if( !m_framebufferPool.IsValid( handle ) || !buffer || bufferSize == 0 || !m_allocator )
         return false;
@@ -5822,7 +5718,7 @@ bool RHI_VULKAN_DEVICE::ReadbackFramebufferPixels( RHI_FramebufferHandle handle,
     if( attachmentIndex >= fba.colorImages.size() )
         return false;
 
-    uint32_t bpp      = RhiTextureBytesPerPixel( fba.colorFormats[attachmentIndex] );
+    uint32_t bpp = RhiTextureBytesPerPixel( fba.colorFormats[attachmentIndex] );
     size_t   required = static_cast<size_t>( fba.width ) * fba.height * bpp;
 
     if( bufferSize < required )
@@ -5832,20 +5728,20 @@ bool RHI_VULKAN_DEVICE::ReadbackFramebufferPixels( RHI_FramebufferHandle handle,
 
     VkBufferCreateInfo stagingBufInfo{};
     stagingBufInfo.sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO;
-    stagingBufInfo.size  = required;
+    stagingBufInfo.size = required;
     stagingBufInfo.usage = VK_BUFFER_USAGE_TRANSFER_DST_BIT;
 
     VmaAllocationCreateInfo stagingAllocInfo{};
     stagingAllocInfo.usage = VMA_MEMORY_USAGE_AUTO;
-    stagingAllocInfo.flags = VMA_ALLOCATION_CREATE_HOST_ACCESS_RANDOM_BIT
-                             | VMA_ALLOCATION_CREATE_MAPPED_BIT;
+    stagingAllocInfo.flags = VMA_ALLOCATION_CREATE_HOST_ACCESS_RANDOM_BIT | VMA_ALLOCATION_CREATE_MAPPED_BIT;
 
-    VkBuffer          stagingBuffer     = VK_NULL_HANDLE;
+    VkBuffer          stagingBuffer = VK_NULL_HANDLE;
     VmaAllocation     stagingAllocation = VK_NULL_HANDLE;
     VmaAllocationInfo stagingInfo{};
 
-    if( vmaCreateBuffer( m_allocator, &stagingBufInfo, &stagingAllocInfo,
-                         &stagingBuffer, &stagingAllocation, &stagingInfo ) != VK_SUCCESS )
+    if( vmaCreateBuffer( m_allocator, &stagingBufInfo, &stagingAllocInfo, &stagingBuffer, &stagingAllocation,
+                         &stagingInfo )
+        != VK_SUCCESS )
     {
         return false;
     }
@@ -5870,34 +5766,29 @@ bool RHI_VULKAN_DEVICE::ReadbackFramebufferPixels( RHI_FramebufferHandle handle,
             VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT | VK_ACCESS_SHADER_WRITE_BIT | VK_ACCESS_TRANSFER_WRITE_BIT,
             VK_ACCESS_TRANSFER_READ_BIT );
 
-    m_vk.CmdPipelineBarrier( cmd,
-                             VK_PIPELINE_STAGE_ALL_COMMANDS_BIT,
-                             VK_PIPELINE_STAGE_TRANSFER_BIT,
-                             0, 0, nullptr, 0, nullptr, 1, &barrier );
+    m_vk.CmdPipelineBarrier( cmd, VK_PIPELINE_STAGE_ALL_COMMANDS_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT, 0, 0, nullptr, 0,
+                             nullptr, 1, &barrier );
 
     VkBufferImageCopy region{};
-    region.bufferOffset                    = 0;
-    region.bufferRowLength                 = 0;
-    region.bufferImageHeight               = 0;
-    region.imageSubresource.aspectMask     = VK_IMAGE_ASPECT_COLOR_BIT;
-    region.imageSubresource.mipLevel       = 0;
+    region.bufferOffset = 0;
+    region.bufferRowLength = 0;
+    region.bufferImageHeight = 0;
+    region.imageSubresource.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
+    region.imageSubresource.mipLevel = 0;
     region.imageSubresource.baseArrayLayer = 0;
-    region.imageSubresource.layerCount     = 1;
-    region.imageOffset                     = { 0, 0, 0 };
-    region.imageExtent                     = { fba.width, fba.height, 1 };
+    region.imageSubresource.layerCount = 1;
+    region.imageOffset = { 0, 0, 0 };
+    region.imageExtent = { fba.width, fba.height, 1 };
 
-    m_vk.CmdCopyImageToBuffer( cmd, srcImage, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
-                                stagingBuffer, 1, &region );
+    m_vk.CmdCopyImageToBuffer( cmd, srcImage, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, stagingBuffer, 1, &region );
 
-    barrier.oldLayout     = VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL;
-    barrier.newLayout     = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
+    barrier.oldLayout = VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL;
+    barrier.newLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
     barrier.srcAccessMask = VK_ACCESS_TRANSFER_READ_BIT;
     barrier.dstAccessMask = VK_ACCESS_SHADER_READ_BIT;
 
-    m_vk.CmdPipelineBarrier( cmd,
-                             VK_PIPELINE_STAGE_TRANSFER_BIT,
-                             VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT,
-                             0, 0, nullptr, 0, nullptr, 1, &barrier );
+    m_vk.CmdPipelineBarrier( cmd, VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT, 0, 0, nullptr,
+                             0, nullptr, 1, &barrier );
 
     if( !SubmitOneShot( cmd ) )
     {
@@ -5948,10 +5839,10 @@ bool RHI_VULKAN_DEVICE::CopyFramebufferDepth( RHI_FramebufferHandle aSource, RHI
     }
 
 
-    const VkPipelineStageFlags depthStages = VK_PIPELINE_STAGE_EARLY_FRAGMENT_TESTS_BIT
-                                             | VK_PIPELINE_STAGE_LATE_FRAGMENT_TESTS_BIT;
-    const VkAccessFlags        depthAccess = VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_READ_BIT
-                                             | VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT;
+    const VkPipelineStageFlags depthStages =
+            VK_PIPELINE_STAGE_EARLY_FRAGMENT_TESTS_BIT | VK_PIPELINE_STAGE_LATE_FRAGMENT_TESTS_BIT;
+    const VkAccessFlags depthAccess =
+            VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_READ_BIT | VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT;
 
     auto barrier = [&]( VkImage aImage, VkImageLayout aOld, VkImageLayout aNew, VkAccessFlags aSrcAccess,
                         VkAccessFlags aDstAccess )
@@ -5961,35 +5852,33 @@ bool RHI_VULKAN_DEVICE::CopyFramebufferDepth( RHI_FramebufferHandle aSource, RHI
 
     // The destination's old content is overwritten, so its layout before does not matter
     VkImageMemoryBarrier before[2] = {
-        barrier( src.depthImage, VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL,
-                 VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, depthAccess, VK_ACCESS_TRANSFER_READ_BIT ),
+        barrier( src.depthImage, VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
+                 depthAccess, VK_ACCESS_TRANSFER_READ_BIT ),
         barrier( dst.depthImage, VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, depthAccess,
                  VK_ACCESS_TRANSFER_WRITE_BIT )
     };
 
-    m_vk.CmdPipelineBarrier( cmd, depthStages, VK_PIPELINE_STAGE_TRANSFER_BIT, 0, 0, nullptr, 0, nullptr, 2,
-                             before );
+    m_vk.CmdPipelineBarrier( cmd, depthStages, VK_PIPELINE_STAGE_TRANSFER_BIT, 0, 0, nullptr, 0, nullptr, 2, before );
 
     VkImageCopy region{};
     region.srcSubresource.aspectMask = VK_IMAGE_ASPECT_DEPTH_BIT;
     region.srcSubresource.layerCount = 1;
     region.dstSubresource.aspectMask = VK_IMAGE_ASPECT_DEPTH_BIT;
     region.dstSubresource.layerCount = 1;
-    region.srcOffset                 = { static_cast<int32_t>( aSourceX ), static_cast<int32_t>( aSourceY ), 0 };
-    region.extent                    = { dst.width, dst.height, 1 };
+    region.srcOffset = { static_cast<int32_t>( aSourceX ), static_cast<int32_t>( aSourceY ), 0 };
+    region.extent = { dst.width, dst.height, 1 };
 
     m_vk.CmdCopyImage( cmd, src.depthImage, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, dst.depthImage,
                        VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &region );
 
     VkImageMemoryBarrier after[2] = {
-        barrier( src.depthImage, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
-                 VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL, VK_ACCESS_TRANSFER_READ_BIT, depthAccess ),
-        barrier( dst.depthImage, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
-                 VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL, VK_ACCESS_TRANSFER_WRITE_BIT, depthAccess )
+        barrier( src.depthImage, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL,
+                 VK_ACCESS_TRANSFER_READ_BIT, depthAccess ),
+        barrier( dst.depthImage, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL,
+                 VK_ACCESS_TRANSFER_WRITE_BIT, depthAccess )
     };
 
-    m_vk.CmdPipelineBarrier( cmd, VK_PIPELINE_STAGE_TRANSFER_BIT, depthStages, 0, 0, nullptr, 0, nullptr, 2,
-                             after );
+    m_vk.CmdPipelineBarrier( cmd, VK_PIPELINE_STAGE_TRANSFER_BIT, depthStages, 0, 0, nullptr, 0, nullptr, 2, after );
 
     m_vk.EndCommandBuffer( cmd );
 

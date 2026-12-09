@@ -45,10 +45,8 @@ public:
      * @param aContextMenuTool the tool that will be used to provide an appropriate context menu
      *                         for the design block actions available in that frame
      */
-    PANEL_DESIGN_BLOCK_CHOOSER( EDA_DRAW_FRAME* aFrame, DESIGN_BLOCK_PANE* aParent,
-                                std::vector<LIB_ID>&  aHistoryList,
-                                std::function<void()> aSelectHandler,
-                                TOOL_INTERACTIVE*     aContextMenuTool );
+    PANEL_DESIGN_BLOCK_CHOOSER( EDA_DRAW_FRAME* aFrame, DESIGN_BLOCK_PANE* aParent, std::vector<LIB_ID>& aHistoryList,
+                                std::function<void()> aSelectHandler, TOOL_INTERACTIVE* aContextMenuTool );
 
     ~PANEL_DESIGN_BLOCK_CHOOSER();
 
@@ -69,7 +67,7 @@ public:
      */
     DESIGN_BLOCK_PREVIEW_WIDGET* GetPreviewWidget() const { return m_preview; }
 
-    void     FinishSetup();
+    void FinishSetup();
 
     void SetPreselect( const LIB_ID& aPreselect );
 
@@ -119,7 +117,7 @@ protected:
     void displayErrors( wxTopLevelWindow* aWindow );
 
 protected:
-    static wxString       g_designBlockSearchString;
+    static wxString g_designBlockSearchString;
 
     wxTimer*          m_dbl_click_timer;
     wxTimer*          m_open_libs_timer;
@@ -138,8 +136,8 @@ protected:
     EDA_DRAW_FRAME*       m_frame;
     std::function<void()> m_selectHandler;
 
-    std::vector<LIB_ID>&  m_historyList;
-    LIB_ID                m_preselect;
+    std::vector<LIB_ID>& m_historyList;
+    LIB_ID               m_preselect;
 };
 
 #endif /* PANEL_DESIGN_BLOCK_CHOOSER_H */

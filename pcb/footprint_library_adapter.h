@@ -165,8 +165,7 @@ public:
      * @return SAVE_T - SAVE_OK or SAVE_SKIPPED.  If error saving, then IO_ERROR is thrown.
      * @throw IO_ERROR if there is a problem saving the footprint.
      */
-    SAVE_T SaveFootprint( const wxString& aNickname, const FOOTPRINT* aFootprint,
-                          bool aOverwrite = true );
+    SAVE_T SaveFootprint( const wxString& aNickname, const FOOTPRINT* aFootprint, bool aOverwrite = true );
 
     /**
      * Deletes the @a aFootprintName from the library given by @a aNickname.
@@ -191,8 +190,8 @@ public:
 protected:
     std::map<wxString, LIB_DATA>& globalLibs() override { return GlobalLibraries.Get(); }
     std::map<wxString, LIB_DATA>& globalLibs() const override { return GlobalLibraries.Get(); }
-    std::shared_mutex& globalLibsMutex() override { return GlobalLibraryMutex.Get(); }
-    std::shared_mutex& globalLibsMutex() const override { return GlobalLibraryMutex.Get(); }
+    std::shared_mutex&            globalLibsMutex() override { return GlobalLibraryMutex.Get(); }
+    std::shared_mutex&            globalLibsMutex() const override { return GlobalLibraryMutex.Get(); }
 
     void enumerateLibrary( LIB_DATA* aLib, const wxString& aUri ) override;
 
@@ -216,7 +215,7 @@ private:
     /// Storage for preloaded footprints, indexed by the library's nickname and table scope.
     /// These are cloned during library enumeration so GetFootprints() returns instantly.
     static LEAK_AT_EXIT<std::map<PRELOAD_KEY, std::vector<std::unique_ptr<FOOTPRINT>>>> PreloadedFootprints;
-    static std::shared_mutex PreloadedFootprintsMutex;
+    static std::shared_mutex                                                            PreloadedFootprintsMutex;
 
     /// Filesystem timestamps from when PreloadedFootprints was last populated, guarded by
     /// PreloadedFootprintsMutex.  Static so it shares the lifetime of the cache it describes.

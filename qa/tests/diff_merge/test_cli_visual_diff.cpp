@@ -52,8 +52,8 @@ struct TEMP_DIR
     {
         static int counter = 0;
         m_path = wxFileName::GetTempDir() + wxFILE_SEP_PATH
-                 + wxString::Format( wxS( "kicad_cli_visual_diff_%ld_%d" ),
-                                     static_cast<long>( wxGetProcessId() ), ++counter );
+                 + wxString::Format( wxS( "kicad_cli_visual_diff_%ld_%d" ), static_cast<long>( wxGetProcessId() ),
+                                     ++counter );
 
         BOOST_REQUIRE( wxFileName::Mkdir( m_path, wxS_DIR_DEFAULT, wxPATH_MKDIR_FULL ) );
     }
@@ -64,10 +64,7 @@ struct TEMP_DIR
             wxFileName::Rmdir( m_path, wxPATH_RMDIR_RECURSIVE );
     }
 
-    wxString Path( const wxString& aName ) const
-    {
-        return m_path + wxFILE_SEP_PATH + aName;
-    }
+    wxString Path( const wxString& aName ) const { return m_path + wxFILE_SEP_PATH + aName; }
 
     wxString m_path;
 };
@@ -134,8 +131,7 @@ COMMAND_RESULT runCli( const std::vector<wxString>& aArgs )
 // each run gets a scratch copy rather than touching the source tree.
 void copyFixture( const wxString& aName, const wxString& aDest )
 {
-    wxString src = wxString::FromUTF8( KI_TEST::GetTestDataRootDir() )
-                   + wxS( "diff_merge/visual_diff/" ) + aName;
+    wxString src = wxString::FromUTF8( KI_TEST::GetTestDataRootDir() ) + wxS( "diff_merge/visual_diff/" ) + aName;
 
     BOOST_REQUIRE_MESSAGE( wxCopyFile( src, aDest ), "Could not copy " << src );
 }
@@ -233,8 +229,7 @@ struct CLI_FIXTURES
         BOOST_REQUIRE( wxFileName::Mkdir( fpB, wxS_DIR_DEFAULT, wxPATH_MKDIR_FULL ) );
 
         // fp_a stays empty so the diff reports VisualDiff as added
-        copyFixture( wxS( "fp_b.pretty/VisualDiff.kicad_mod" ),
-                     fpB + wxFILE_SEP_PATH + wxS( "VisualDiff.kicad_mod" ) );
+        copyFixture( wxS( "fp_b.pretty/VisualDiff.kicad_mod" ), fpB + wxFILE_SEP_PATH + wxS( "VisualDiff.kicad_mod" ) );
     }
 
     void writeSymFixtures()
@@ -269,10 +264,10 @@ void expectVisualDifference( TEMP_DIR& aDir, const CLI_CASE& aCase, const wxStri
     const wxString sameOut = aDir.Path( aCase.commandGroup + wxS( "_same." ) + aFormat );
     const wxString diffOut = aDir.Path( aCase.commandGroup + wxS( "_diff." ) + aFormat );
 
-    std::vector<wxString> sameArgs = { aCase.commandGroup, aCase.commandName, aCase.refPath, aCase.refPath,
-                                       wxS( "--format" ), aFormat, wxS( "--output" ), sameOut };
-    std::vector<wxString> diffArgs = { aCase.commandGroup, aCase.commandName, aCase.refPath, aCase.changedPath,
-                                       wxS( "--format" ), aFormat, wxS( "--output" ), diffOut };
+    std::vector<wxString> sameArgs = { aCase.commandGroup, aCase.commandName, aCase.refPath,     aCase.refPath,
+                                       wxS( "--format" ),  aFormat,           wxS( "--output" ), sameOut };
+    std::vector<wxString> diffArgs = { aCase.commandGroup, aCase.commandName, aCase.refPath,     aCase.changedPath,
+                                       wxS( "--format" ),  aFormat,           wxS( "--output" ), diffOut };
 
     expectCleanExit( caseName + wxS( " identical" ), runCli( sameArgs ), 0 );
     expectCleanExit( caseName + wxS( " changed" ), runCli( diffArgs ), 5 );
@@ -343,15 +338,15 @@ BOOST_AUTO_TEST_CASE( RejectsInvalidVisualDiffArguments )
                                          wxS( "bogus" ) } ),
                                1 );
 
-            expectInvalidExit( wxS( "svg requires output" ),
-                               runCli( { c.commandGroup, c.commandName, c.refPath, c.refPath, wxS( "--format" ),
-                                         wxS( "svg" ) } ),
-                               1 );
+            expectInvalidExit(
+                    wxS( "svg requires output" ),
+                    runCli( { c.commandGroup, c.commandName, c.refPath, c.refPath, wxS( "--format" ), wxS( "svg" ) } ),
+                    1 );
 
-            expectInvalidExit( wxS( "png requires output" ),
-                               runCli( { c.commandGroup, c.commandName, c.refPath, c.refPath, wxS( "--format" ),
-                                         wxS( "png" ) } ),
-                               1 );
+            expectInvalidExit(
+                    wxS( "png requires output" ),
+                    runCli( { c.commandGroup, c.commandName, c.refPath, c.refPath, wxS( "--format" ), wxS( "png" ) } ),
+                    1 );
         }
     }
 }

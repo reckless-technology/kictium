@@ -42,7 +42,7 @@ public:
 
     ~PANEL_ZONE_PROPERTIES() override;
 
-    void SetZone( ZONE* new_zone );
+    void  SetZone( ZONE* new_zone );
     ZONE* GetZone() const { return m_zone; }
 
     std::shared_ptr<ZONE_SETTINGS> GetZoneSettings() const { return m_settings; }
@@ -78,19 +78,19 @@ private:
     ZONE*                          m_zone;
     std::shared_ptr<ZONE_SETTINGS> m_settings;
 
-    LAYER_PROPERTIES_GRID_TABLE*   m_layerPropsTable;
+    LAYER_PROPERTIES_GRID_TABLE* m_layerPropsTable;
 
-    UNIT_BINDER    m_outlineHatchPitch;
+    UNIT_BINDER m_outlineHatchPitch;
 
-    UNIT_BINDER    m_cornerRadius;
-    UNIT_BINDER    m_clearance;
-    UNIT_BINDER    m_minWidth;
-    UNIT_BINDER    m_antipadClearance;
-    UNIT_BINDER    m_spokeWidth;
+    UNIT_BINDER m_cornerRadius;
+    UNIT_BINDER m_clearance;
+    UNIT_BINDER m_minWidth;
+    UNIT_BINDER m_antipadClearance;
+    UNIT_BINDER m_spokeWidth;
 
-    UNIT_BINDER    m_gridStyleRotation;
-    UNIT_BINDER    m_gridStyleThickness;
-    UNIT_BINDER    m_gridStyleGap;
-    UNIT_BINDER    m_islandThreshold;
-    bool           m_isTeardrop;
+    UNIT_BINDER m_gridStyleRotation;
+    UNIT_BINDER m_gridStyleThickness;
+    UNIT_BINDER m_gridStyleGap;
+    UNIT_BINDER m_islandThreshold;
+    bool        m_isTeardrop;
 };

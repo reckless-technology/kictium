@@ -40,8 +40,6 @@
 #include <algorithm>
 
 
-
-
 #define COL_LABEL 0
 #define COL_AMOUNT 1
 
@@ -75,7 +73,7 @@ struct DIALOG_BOARD_STATISTICS_SAVED_STATE
             excludeNoPins( false ),
             subtractHoles( false ),
             subtractHolesFromCopper( false ),
-            saveReportInitialized(false)
+            saveReportInitialized( false )
     {
     }
 
@@ -101,9 +99,8 @@ DIALOG_BOARD_STATISTICS::DIALOG_BOARD_STATISTICS( PCB_EDIT_FRAME* aParentFrame )
         m_startLayerColInitialSize( 1 ),
         m_stopLayerColInitialSize( 1 )
 {
-    m_gridDrills->Connect( wxEVT_GRID_COL_SORT,
-                           wxGridEventHandler( DIALOG_BOARD_STATISTICS::drillGridSort ),
-                           nullptr, this );
+    m_gridDrills->Connect( wxEVT_GRID_COL_SORT, wxGridEventHandler( DIALOG_BOARD_STATISTICS::drillGridSort ), nullptr,
+                           this );
 
     m_checkBoxExcludeComponentsNoPins->SetValue( s_savedDialogState.excludeNoPins );
     m_checkBoxSubtractHoles->SetValue( s_savedDialogState.subtractHoles );
@@ -116,21 +113,21 @@ DIALOG_BOARD_STATISTICS::DIALOG_BOARD_STATISTICS( PCB_EDIT_FRAME* aParentFrame )
     m_viasLabel->SetFont( labelFont );
 
     // Make labels for grids
-    m_gridComponents->SetCellValue( ROW_LABEL, COL_FRONT_SIDE,  _( "Front Side" ) );
+    m_gridComponents->SetCellValue( ROW_LABEL, COL_FRONT_SIDE, _( "Front Side" ) );
     m_gridComponents->SetCellValue( ROW_LABEL, COL_BOTTOM_SIDE, _( "Back Side" ) );
-    m_gridComponents->SetCellValue( ROW_LABEL, COL_TOTAL,       _( "Total" ) );
+    m_gridComponents->SetCellValue( ROW_LABEL, COL_TOTAL, _( "Total" ) );
 
     wxFont headingFont = KIUI::GetStatusFont( this );
 
     for( int col = COL_AMOUNT; col < m_gridComponents->GetNumberCols(); col++ )
         m_gridComponents->SetCellFont( ROW_LABEL, col, headingFont );
 
-    m_gridBoard->SetCellValue( ROW_BOARD_DIMS,        COL_LABEL, _( "Dimensions:" ) );
-    m_gridBoard->SetCellValue( ROW_BOARD_AREA,        COL_LABEL, _( "Area:" ) );
+    m_gridBoard->SetCellValue( ROW_BOARD_DIMS, COL_LABEL, _( "Dimensions:" ) );
+    m_gridBoard->SetCellValue( ROW_BOARD_AREA, COL_LABEL, _( "Area:" ) );
     m_gridBoard->SetCellValue( ROW_FRONT_COPPER_AREA, COL_LABEL, _( "Front copper area:" ) );
-    m_gridBoard->SetCellValue( ROW_BACK_COPPER_AREA,  COL_LABEL, _( "Back copper area:" ) );
-    m_gridBoard->SetCellValue( ROW_MIN_CLEARANCE,     COL_LABEL, _( "Min track clearance:" ) );
-    m_gridBoard->SetCellValue( ROW_MIN_TRACK_WIDTH,   COL_LABEL, _( "Min track width:" ) );
+    m_gridBoard->SetCellValue( ROW_BACK_COPPER_AREA, COL_LABEL, _( "Back copper area:" ) );
+    m_gridBoard->SetCellValue( ROW_MIN_CLEARANCE, COL_LABEL, _( "Min track clearance:" ) );
+    m_gridBoard->SetCellValue( ROW_MIN_TRACK_WIDTH, COL_LABEL, _( "Min track width:" ) );
     m_gridBoard->SetCellValue( ROW_MIN_DRILL_DIAMETER, COL_LABEL, _( "Min drill diameter:" ) );
     m_gridBoard->SetCellValue( ROW_BOARD_THICKNESS, COL_LABEL, _( "Board stackup thickness:" ) );
     m_gridBoard->SetCellValue( ROW_FOOTPRINT_COURTYARD_FRONT_AREA, COL_LABEL, _( "Front footprint area:" ) );
@@ -155,8 +152,7 @@ DIALOG_BOARD_STATISTICS::DIALOG_BOARD_STATISTICS( PCB_EDIT_FRAME* aParentFrame )
 
     wxFileName fn = m_frame->GetBoard()->GetFileName();
 
-    if( !s_savedDialogState.saveReportInitialized
-            || s_savedDialogState.m_project != Prj().GetProjectFullName() )
+    if( !s_savedDialogState.saveReportInitialized || s_savedDialogState.m_project != Prj().GetProjectFullName() )
     {
         fn.SetName( fn.GetName() + wxT( "_report" ) );
         fn.SetExt( wxT( "txt" ) );
@@ -208,9 +204,8 @@ bool DIALOG_BOARD_STATISTICS::TransferDataToWindow()
     m_stopLayerColInitialSize = m_gridDrills->GetColSize( DRILL_LINE_ITEM::COL_STOP_LAYER );
 
     // Add space for the vertical scrollbar, so that it won't overlap with the cells.
-    m_gridDrills->SetMinSize( wxSize( m_gridDrills->GetEffectiveMinSize().x
-                                            + wxSystemSettings::GetMetric( wxSYS_VSCROLL_X ),
-                                      60 ) );
+    m_gridDrills->SetMinSize(
+            wxSize( m_gridDrills->GetEffectiveMinSize().x + wxSystemSettings::GetMetric( wxSYS_VSCROLL_X ), 60 ) );
 
     adjustDrillGridColumns();
 
@@ -243,7 +238,7 @@ static wxString formatCount( int aCount )
 
 void DIALOG_BOARD_STATISTICS::updateWidgets()
 {
-    int totalPads  = 0;
+    int totalPads = 0;
     int row = 0;
 
     for( const BOARD_STATISTICS_INFO_ENTRY<PAD_ATTRIB>& line : m_statsData.padEntries )
@@ -281,7 +276,7 @@ void DIALOG_BOARD_STATISTICS::updateWidgets()
 
 
     int totalFront = 0;
-    int totalBack  = 0;
+    int totalBack = 0;
 
     // We don't use row 0, as there labels are
     row = 1;
@@ -375,9 +370,9 @@ void DIALOG_BOARD_STATISTICS::updateDrillGrid()
         switch( line.shape )
         {
         case PAD_DRILL_SHAPE::CIRCLE: shapeStr = _( "Round" ); break;
-        case PAD_DRILL_SHAPE::OBLONG: shapeStr = _( "Slot" );  break;
+        case PAD_DRILL_SHAPE::OBLONG: shapeStr = _( "Slot" ); break;
         case PAD_DRILL_SHAPE::RECTANGLE: shapeStr = _( "Rectangle" ); break;
-        default:                      shapeStr = _( "???" );   break;
+        default: shapeStr = _( "???" ); break;
         }
 
         if( line.startLayer == UNDEFINED_LAYER )
@@ -419,10 +414,9 @@ void DIALOG_BOARD_STATISTICS::adjustDrillGridColumns()
             remainingWidth -= m_gridDrills->GetColSize( i );
     }
 
-    double scalingFactor = std::max( 1.0,
-                                     remainingWidth / ( m_startLayerColInitialSize + m_stopLayerColInitialSize ) );
-    int startLayerColWidth = static_cast<int>( m_startLayerColInitialSize * scalingFactor );
-    int stopLayerColWidth = static_cast<int>( m_stopLayerColInitialSize * scalingFactor );
+    double scalingFactor = std::max( 1.0, remainingWidth / ( m_startLayerColInitialSize + m_stopLayerColInitialSize ) );
+    int    startLayerColWidth = static_cast<int>( m_startLayerColInitialSize * scalingFactor );
+    int    stopLayerColWidth = static_cast<int>( m_stopLayerColInitialSize * scalingFactor );
 
     m_gridDrills->SetColSize( DRILL_LINE_ITEM::COL_START_LAYER, startLayerColWidth );
     m_gridDrills->SetColSize( DRILL_LINE_ITEM::COL_STOP_LAYER, stopLayerColWidth );
@@ -494,8 +488,7 @@ void DIALOG_BOARD_STATISTICS::drillGridSize( wxSizeEvent& aEvent )
 void DIALOG_BOARD_STATISTICS::drillGridSort( wxGridEvent& aEvent )
 {
     DRILL_LINE_ITEM::COL_ID colId = static_cast<DRILL_LINE_ITEM::COL_ID>( aEvent.GetCol() );
-    bool                    ascending = !( m_gridDrills->IsSortingBy( colId )
-                                              && m_gridDrills->IsSortOrderAscending() );
+    bool                    ascending = !( m_gridDrills->IsSortingBy( colId ) && m_gridDrills->IsSortOrderAscending() );
 
     sort( m_statsData.drillEntries.begin(), m_statsData.drillEntries.end(),
           DRILL_LINE_ITEM::COMPARE( colId, ascending ) );

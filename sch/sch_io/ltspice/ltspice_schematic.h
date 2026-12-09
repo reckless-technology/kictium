@@ -42,12 +42,10 @@ struct LTSPICE_FILE
             ElementName( aElementName.Lower() ),
             Offset( aOffset ),
             SourceLine( aSourceLine )
-    { }
-
-    bool operator<( const LTSPICE_FILE& t ) const
     {
-        return ElementName < t.ElementName;
     }
+
+    bool operator<( const LTSPICE_FILE& t ) const { return ElementName < t.ElementName; }
 };
 
 
@@ -74,9 +72,9 @@ public:
      */
     enum class POLARITY
     {
-        PIN_INPUT,  // IN POLARITY
-        OUTPUT, // OUT POLARITY
-        BIDIR   // BI-DIRECTIONAL POLARITY
+        PIN_INPUT, // IN POLARITY
+        OUTPUT,    // OUT POLARITY
+        BIDIR      // BI-DIRECTIONAL POLARITY
     };
 
     /**
@@ -102,11 +100,11 @@ public:
         RIGHT,
         CENTER,
         TOP,
-        VBOTTOM,  // Vertical Bottom Justification
-        VLEFT,    // Vertical Left Justification
-        VRIGHT,   // Vertical Right Justification
-        VCENTER,  // Vertical Center Justification
-        VTOP,      // Vertical Top Justification.
+        VBOTTOM, // Vertical Bottom Justification
+        VLEFT,   // Vertical Left Justification
+        VRIGHT,  // Vertical Right Justification
+        VCENTER, // Vertical Center Justification
+        VTOP,    // Vertical Top Justification.
         INVISIBLE
     };
 
@@ -115,14 +113,14 @@ public:
      */
     enum class ORIENTATION
     {
-        R0,     // 0 degree rotation
-        R90,    // 90 degree rotatioin.
-        R180,   // 180 degree rotation.
-        R270,   // 270 degree rotation.
-        M0,     // 0 degree mirror
-        M90,    // 90 degree mirror
-        M180,   // 180 degree mirror
-        M270    // 270 degree mirror
+        R0,   // 0 degree rotation
+        R90,  // 90 degree rotatioin.
+        R180, // 180 degree rotation.
+        R270, // 270 degree rotation.
+        M0,   // 0 degree mirror
+        M90,  // 90 degree mirror
+        M180, // 180 degree mirror
+        M270  // 270 degree mirror
     };
 
     struct LINE
@@ -280,7 +278,8 @@ public:
                                 REPORTER* aReporter, PROGRESS_REPORTER* aProgressReporter [[maybe_unused]] ) :
             m_reporter( aReporter ),
             m_ltspiceDataDir( aLTspiceDataDir )
-    {}
+    {
+    }
 
     ~LTSPICE_SCHEMATIC() {}
 
@@ -292,8 +291,7 @@ public:
      * @param aLibraryFileName is the name of the library which gets created when the plugin runs.
      * @param aReporter is an optional #REPORTER object to write load status information.
      */
-    void Load( SCHEMATIC* aSchematic, SCH_SHEET* aRootSheet, const wxFileName& aLibraryFileName,
-               REPORTER* aReporter );
+    void Load( SCHEMATIC* aSchematic, SCH_SHEET* aRootSheet, const wxFileName& aLibraryFileName, REPORTER* aReporter );
 
     /**
      * Return "amp.kicad_sch" for "foo/amp" when both keys are one .asc, else "foo_amp.kicad_sch".
@@ -314,8 +312,7 @@ public:
      * @param aMapOfAsyFiles map of string containing content from asy files.
      * @param aBaseDirs
      */
-    void GetAscAndAsyFilePaths( const wxDir& aDir, bool aRecursive,
-                                std::map<wxString, wxString>& aMapOfAscFiles,
+    void GetAscAndAsyFilePaths( const wxDir& aDir, bool aRecursive, std::map<wxString, wxString>& aMapOfAscFiles,
                                 std::map<wxString, wxString>& aMapOfAsyFiles,
                                 const std::vector<wxString>&  aBaseDirs = {} );
 
@@ -341,7 +338,7 @@ public:
      * @param aAsyFileMap
      * @return a map of String having all .asy files
      */
-    std::map<wxString, wxString> ReadAsyFiles( const std::vector<LTSPICE_FILE>& aSourceFiles,
+    std::map<wxString, wxString> ReadAsyFiles( const std::vector<LTSPICE_FILE>&    aSourceFiles,
                                                const std::map<wxString, wxString>& aAsyFileMap );
 
     /**
@@ -390,8 +387,8 @@ private:
      * @param aFileName gives in which file the check is been called.
      * @throw IO_ERROR if the actualSize is not within expected lower range..higher range.
      */
-    static void tokensSizeRangeCheck( size_t aActualSize, int aExpectedMin, int aExpectedMax,
-                                      int aLineNumber, const wxString& aFileName );
+    static void tokensSizeRangeCheck( size_t aActualSize, int aExpectedMin, int aExpectedMax, int aLineNumber,
+                                      const wxString& aFileName );
 
     static void removeCarriageReturn( wxString& elementFromLine );
 

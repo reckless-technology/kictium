@@ -27,7 +27,7 @@
 #define UI_COMMON_H
 
 #include <kicommon.h>
-#include "report_severity.h"      // enum SEVERITY
+#include "report_severity.h" // enum SEVERITY
 #include <wx/defs.h>
 #include <wx/string.h>
 #include <wx/font.h>
@@ -211,9 +211,8 @@ KICOMMON_API void AddBitmapToMenuItem( wxMenuItem* aMenu, const wxBitmapBundle& 
  * @param aType is the type of menu :wxITEM_NORMAL (default), wxITEM_CHECK ...
  * @return a pointer to the new created wxMenuItem.
  */
-KICOMMON_API wxMenuItem* AddMenuItem( wxMenu* aMenu, int aId, const wxString& aText,
-                                      const wxBitmapBundle& aImage,
-                                      wxItemKind            aType = wxITEM_NORMAL );
+KICOMMON_API wxMenuItem* AddMenuItem( wxMenu* aMenu, int aId, const wxString& aText, const wxBitmapBundle& aImage,
+                                      wxItemKind aType = wxITEM_NORMAL );
 
 
 /**
@@ -227,9 +226,8 @@ KICOMMON_API wxMenuItem* AddMenuItem( wxMenu* aMenu, int aId, const wxString& aT
  * @param aType is the type of menu :wxITEM_NORMAL (default), wxITEM_CHECK ...
  * @return a pointer to the new created wxMenuItem.
  */
-KICOMMON_API wxMenuItem* AddMenuItem( wxMenu* aMenu, int aId, const wxString& aText,
-                                      const wxString& aHelpText, const wxBitmapBundle& aImage,
-                                      wxItemKind aType = wxITEM_NORMAL );
+KICOMMON_API wxMenuItem* AddMenuItem( wxMenu* aMenu, int aId, const wxString& aText, const wxString& aHelpText,
+                                      const wxBitmapBundle& aImage, wxItemKind aType = wxITEM_NORMAL );
 
 
 /**
@@ -242,8 +240,8 @@ KICOMMON_API wxMenuItem* AddMenuItem( wxMenu* aMenu, int aId, const wxString& aT
  * @param aImage is the icon to add to the new menu item.
  * @return a pointer to the new created wxMenuItem,
  */
-KICOMMON_API wxMenuItem* AddMenuItem( wxMenu* aMenu, wxMenu* aSubMenu, int aId,
-                                      const wxString& aText, const wxBitmapBundle& aImage );
+KICOMMON_API wxMenuItem* AddMenuItem( wxMenu* aMenu, wxMenu* aSubMenu, int aId, const wxString& aText,
+                                      const wxBitmapBundle& aImage );
 
 
 /**
@@ -258,10 +256,9 @@ KICOMMON_API wxMenuItem* AddMenuItem( wxMenu* aMenu, wxMenu* aSubMenu, int aId,
  * @param aImage is the icon to add to the new menu item.
  * @return a pointer to the new created wxMenuItem.
  */
-KICOMMON_API wxMenuItem* AddMenuItem( wxMenu* aMenu, wxMenu* aSubMenu, int aId,
-                                      const wxString& aText, const wxString& aHelpText,
-                                      const wxBitmapBundle& aImage );
-}
+KICOMMON_API wxMenuItem* AddMenuItem( wxMenu* aMenu, wxMenu* aSubMenu, int aId, const wxString& aText,
+                                      const wxString& aHelpText, const wxBitmapBundle& aImage );
+} // namespace KIUI
 
 KICOMMON_API SEVERITY SeverityFromString( const wxString& aSeverity );
 

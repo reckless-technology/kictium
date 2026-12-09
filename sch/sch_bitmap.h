@@ -56,15 +56,9 @@ public:
     int  GetY() const { return GetPosition().y; }
     void SetY( int aY ) { SetPosition( VECTOR2I( GetX(), aY ) ); }
 
-    static inline bool ClassOf( const EDA_ITEM* aItem )
-    {
-        return aItem && SCH_BITMAP_T == aItem->Type();
-    }
+    static inline bool ClassOf( const EDA_ITEM* aItem ) { return aItem && SCH_BITMAP_T == aItem->Type(); }
 
-    wxString GetClass() const override
-    {
-        return wxT( "SCH_BITMAP" );
-    }
+    wxString GetClass() const override { return wxT( "SCH_BITMAP" ); }
 
     const BOX2I GetBoundingBox() const override;
 
@@ -84,7 +78,8 @@ public:
     void MirrorVertically( int aCenter ) override;
     void Rotate( const VECTOR2I& aCenter, bool aRotateCCW ) override;
 
-    wxString GetItemDescription( UNITS_PROVIDER* aUnitsProvider [[maybe_unused]], bool aFull [[maybe_unused]] ) const override
+    wxString GetItemDescription( UNITS_PROVIDER* aUnitsProvider [[maybe_unused]],
+                                 bool            aFull [[maybe_unused]] ) const override
     {
         return wxString( _( "Image" ) );
     }
@@ -100,8 +95,8 @@ public:
     bool HitTest( const BOX2I& aRect, bool aContained, int aAccuracy = 0 ) const override;
     bool HitTest( const SHAPE_LINE_CHAIN& aPoly, bool aContained ) const override;
 
-    void Plot( PLOTTER* aPlotter, bool aBackground, const SCH_PLOT_OPTS& aPlotOpts,
-               int aUnit, int aBodyStyle, const VECTOR2I& aOffset, bool aDimmed ) override;
+    void Plot( PLOTTER* aPlotter, bool aBackground, const SCH_PLOT_OPTS& aPlotOpts, int aUnit, int aBodyStyle,
+               const VECTOR2I& aOffset, bool aDimmed ) override;
 
     EDA_ITEM* Clone() const override;
 
@@ -109,7 +104,7 @@ public:
 
     bool operator==( const SCH_ITEM& aOther ) const override;
 
-#if defined(DEBUG)
+#if defined( DEBUG )
     void Show( int nestLevel, std::ostream& os ) const override;
 #endif
 

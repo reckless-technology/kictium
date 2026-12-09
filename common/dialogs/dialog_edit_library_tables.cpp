@@ -51,7 +51,7 @@ void DIALOG_EDIT_LIBRARY_TABLES::InstallPanel( wxPanel* aPanel, wxAuiNotebook* a
     m_infoBar = new WX_INFOBAR( this );
     mainSizer->Add( m_infoBar, 0, wxEXPAND, 0 );
 
-    mainSizer->Add( m_contentPanel, 1, wxEXPAND|wxLEFT|wxTOP|wxRIGHT, 5 );
+    mainSizer->Add( m_contentPanel, 1, wxEXPAND | wxLEFT | wxTOP | wxRIGHT, 5 );
     m_contentPanel->SetMinSize( FromDIP( wxSize( 1000, 600 ) ) );
 
     auto sdbSizer = new wxStdDialogButtonSizer();
@@ -61,7 +61,7 @@ void DIALOG_EDIT_LIBRARY_TABLES::InstallPanel( wxPanel* aPanel, wxAuiNotebook* a
     sdbSizer->AddButton( sdbSizerCancel );
     sdbSizer->Realize();
 
-    mainSizer->Add( sdbSizer, 0, wxALL|wxEXPAND, 5 );
+    mainSizer->Add( sdbSizer, 0, wxALL | wxEXPAND, 5 );
 
     SetupStandardButtons();
 
@@ -130,19 +130,20 @@ bool DIALOG_EDIT_LIBRARY_TABLES::CanClose()
         modified |= page->TableModified();
     }
 
-    if( modified && !::HandleUnsavedChanges( this, _( "Save changes to library tables?" ),
-            [&]() -> bool
-            {
-                bool retVal = true;
+    if( modified
+        && !::HandleUnsavedChanges( this, _( "Save changes to library tables?" ),
+                                    [&]() -> bool
+                                    {
+                                        bool retVal = true;
 
-                for( LIB_TABLE_NOTEBOOK_PANEL* page : pages )
-                    retVal &= page->SaveTable();
+                                        for( LIB_TABLE_NOTEBOOK_PANEL* page : pages )
+                                            retVal &= page->SaveTable();
 
-                m_GlobalTableChanged = true;
-                m_ProjectTableChanged = true;
+                                        m_GlobalTableChanged = true;
+                                        m_ProjectTableChanged = true;
 
-                return retVal;
-            } ) )
+                                        return retVal;
+                                    } ) )
     {
         return false;
     };
@@ -171,5 +172,3 @@ void DIALOG_EDIT_LIBRARY_TABLES::onCancelButton( wxCommandEvent& aEvent )
 
     aEvent.Skip();
 }
-
-

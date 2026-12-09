@@ -55,11 +55,9 @@ bool SIM_TAB::IsPlottable( SIM_TYPE aSimType )
     case ST_SP:
     case ST_TRAN:
     case ST_NOISE:
-    case ST_FFT:
-        return true;
+    case ST_FFT: return true;
 
-    default:
-        return false;
+    default: return false;
     }
 }
 
@@ -102,5 +100,3 @@ void SIM_NOPLOT_TAB::OnLanguageChanged()
 {
     m_textInfo->SetLabel( _( "Simulation provided no plots. Please refer to console window for results." ) );
 }
-
-

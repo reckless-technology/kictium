@@ -38,8 +38,9 @@ class PCB_EDITOR_CONDITIONS : public EDITOR_CONDITIONS
 {
 public:
     PCB_EDITOR_CONDITIONS( PCB_BASE_FRAME* aFrame ) :
-        EDITOR_CONDITIONS( aFrame )
-    {}
+            EDITOR_CONDITIONS( aFrame )
+    {
+    }
 
     /**
      * Create a functor that tests if there are items in the board
@@ -128,8 +129,7 @@ protected:
     static bool trackFillDisplayFunc( const SELECTION& aSelection, PCB_BASE_FRAME* aFrame );
 
     /// Helper function used by ZoneDisplayMode()
-    static bool zoneDisplayModeFunc( const SELECTION& aSelection, PCB_BASE_FRAME* aFrame,
-                                     ZONE_DISPLAY_MODE aMode );
+    static bool zoneDisplayModeFunc( const SELECTION& aSelection, PCB_BASE_FRAME* aFrame, ZONE_DISPLAY_MODE aMode );
 
     /// Helper function used by FootprintViewerAutoZoom()
     static bool footprintViewerAutoZoom( const SELECTION& aSelection, PCB_BASE_FRAME* aFrame );

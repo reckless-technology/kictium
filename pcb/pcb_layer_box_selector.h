@@ -40,8 +40,7 @@ public:
     // generated when used in wxFormBuilder files, and so must have the same signature as the
     // wxBitmapComboBox constructor.  In particular, value and style are not used by this class.
     PCB_LAYER_BOX_SELECTOR( wxWindow* parent, wxWindowID id, const wxString& value = wxEmptyString,
-                            const wxPoint& pos = wxDefaultPosition,
-                            const wxSize& size = wxDefaultSize, int n = 0,
+                            const wxPoint& pos = wxDefaultPosition, const wxSize& size = wxDefaultSize, int n = 0,
                             const wxString choices[] = nullptr, int style = 0 );
 
     // SetBoardFrame should be called after creating a PCB_LAYER_BOX_SELECTOR.  It is not passed
@@ -60,10 +59,7 @@ public:
         m_undefinedLayerName = aIndeterminateStateName;
     }
 
-    bool IsIndeterminate()
-    {
-        return m_allowIndeterminateState && GetLayerSelection() == UNDEFINED_LAYER;
-    }
+    bool IsIndeterminate() { return m_allowIndeterminateState && GetLayerSelection() == UNDEFINED_LAYER; }
 
     // Reload the Layers names and bitmaps
     void Resync() override;
@@ -81,13 +77,13 @@ private:
 private:
     PCB_BASE_FRAME* m_boardFrame;
 
-    LSET     m_layerMaskDisable;        // A mask to remove some (not allowed) layers
-                                        // from layer list
-    bool     m_showNotEnabledBrdlayers; // true to list all allowed layers
-                                        // (with not activated layers flagged)
+    LSET m_layerMaskDisable;        // A mask to remove some (not allowed) layers
+                                    // from layer list
+    bool m_showNotEnabledBrdlayers; // true to list all allowed layers
+                                    // (with not activated layers flagged)
     bool     m_allowIndeterminateState;
-    wxString m_undefinedLayerName;      // if not empty add an item with this name which sets
-                                        // the layer to UNDEFINED_LAYER
+    wxString m_undefinedLayerName; // if not empty add an item with this name which sets
+                                   // the layer to UNDEFINED_LAYER
 
     std::unique_ptr<PCB_LAYER_PRESENTATION> m_layerPresentation;
 };

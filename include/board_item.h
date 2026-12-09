@@ -49,9 +49,9 @@ class PCB_GROUP;
 class FOOTPRINT;
 namespace KIGFX
 {
-    class RENDER_SETTINGS;
-    class VIEW;
-};
+class RENDER_SETTINGS;
+class VIEW;
+}; // namespace KIGFX
 
 namespace KIFONT
 {
@@ -134,10 +134,7 @@ public:
     {
     }
 
-    BOARD_ITEM& operator=( BOARD_ITEM&& aOther )
-    {
-        return operator=( static_cast<const BOARD_ITEM&>( aOther ) );
-    }
+    BOARD_ITEM& operator=( BOARD_ITEM&& aOther ) { return operator=( static_cast<const BOARD_ITEM&>( aOther ) ); }
 
     ~BOARD_ITEM() override;
 
@@ -162,10 +159,7 @@ public:
      *
      * @return center point of the item
      */
-    virtual VECTOR2I GetCenter() const
-    {
-        return GetBoundingBox().GetCenter();
-    }
+    virtual VECTOR2I GetCenter() const { return GetBoundingBox().GetCenter(); }
 
     void SetX( int aX )
     {
@@ -184,10 +178,7 @@ public:
      *
      * @return True if the object is of BOARD_CONNECTED_ITEM type, false otherwise.
      */
-    virtual bool IsConnected() const
-    {
-        return false;
-    }
+    virtual bool IsConnected() const { return false; }
 
     /**
      * Return a measure of how likely the other object is to represent the same
@@ -196,7 +187,7 @@ public:
      * This is a pure virtual function.  Derived classes must implement this.
      */
     virtual double Similarity( const BOARD_ITEM& aItem ) const = 0;
-    virtual bool operator==( const BOARD_ITEM& aItem ) const = 0;
+    virtual bool   operator==( const BOARD_ITEM& aItem ) const = 0;
 
     /**
      * @return true if the object is on any copper layer, false otherwise.
@@ -219,15 +210,9 @@ public:
         }
     }
 
-    virtual bool HasHole() const
-    {
-        return false;
-    }
+    virtual bool HasHole() const { return false; }
 
-    virtual bool HasDrilledHole() const
-    {
-        return false;
-    }
+    virtual bool HasDrilledHole() const { return false; }
 
     /**
      * Checks if the given object is tented (its copper shape is covered by solder mask) on a given
@@ -236,10 +221,7 @@ public:
      *               as are B_Cu and B_Mask
      * @return true if the object is tented on the given side
      */
-    virtual bool IsTented( PCB_LAYER_ID aLayer [[maybe_unused]] ) const
-    {
-        return false;
-    }
+    virtual bool IsTented( PCB_LAYER_ID aLayer [[maybe_unused]] ) const { return false; }
 
     /**
      * A value of wxPoint(0,0) which can be passed to the Draw() functions.
@@ -264,8 +246,8 @@ public:
      *               backdrilling, countersinking, etc. to affect the shape used for resolving the
      *               physical_clearance.
      */
-    virtual std::shared_ptr<SHAPE> GetEffectiveShape( PCB_LAYER_ID aLayer = UNDEFINED_LAYER,
-                                                      FLASHING aFlash = FLASHING::DEFAULT,
+    virtual std::shared_ptr<SHAPE> GetEffectiveShape( PCB_LAYER_ID     aLayer = UNDEFINED_LAYER,
+                                                      FLASHING         aFlash = FLASHING::DEFAULT,
                                                       DRC_CONSTRAINT_T aUsage = NULL_CONSTRAINT ) const;
 
     /**
@@ -280,7 +262,10 @@ public:
      *
      * @note This function should not add or remove items to the parent.
      */
-    virtual void RunOnChildren( const std::function<void( BOARD_ITEM* )>& aFunction [[maybe_unused]], RECURSE_MODE aMode [[maybe_unused]] ) const {}
+    virtual void RunOnChildren( const std::function<void( BOARD_ITEM* )>& aFunction [[maybe_unused]],
+                                RECURSE_MODE                              aMode [[maybe_unused]] ) const
+    {
+    }
 
     BOARD_ITEM_CONTAINER* GetParent() const { return (BOARD_ITEM_CONTAINER*) m_parent; }
 
@@ -306,7 +291,7 @@ public:
     virtual void RemapKIIDs( const std::map<KIID, KIID>& aIdMap [[maybe_unused]] ) {}
 
     VECTOR2I GetFPRelativePosition() const;
-    void SetFPRelativePosition( const VECTOR2I& aPos );
+    void     SetFPRelativePosition( const VECTOR2I& aPos );
 
     /**
      * Check if this item has line stoke properties.
@@ -335,7 +320,7 @@ public:
     virtual bool FitsEnabledLayers( const LSET& aEnabledLayers, int aCopperLayerCount ) const;
 
     virtual STROKE_PARAMS GetStroke() const;
-    virtual void SetStroke( const STROKE_PARAMS& aStroke );
+    virtual void          SetStroke( const STROKE_PARAMS& aStroke );
 
     const KIFONT::METRICS& GetFontMetrics() const;
 
@@ -398,10 +383,7 @@ public:
      *
      * @param aLayer The layer number.
      */
-    virtual void SetLayer( PCB_LAYER_ID aLayer )
-    {
-        m_layer = aLayer;
-    }
+    virtual void SetLayer( PCB_LAYER_ID aLayer ) { m_layer = aLayer; }
 
     /**
      * Create a copy of this #BOARD_ITEM.
@@ -444,10 +426,7 @@ public:
      * @param aLayer The layer to test for.
      * @return true if on given layer, else false.
      */
-    virtual bool IsOnLayer( PCB_LAYER_ID aLayer  ) const
-    {
-        return m_layer == aLayer;
-    }
+    virtual bool IsOnLayer( PCB_LAYER_ID aLayer ) const { return m_layer == aLayer; }
 
     virtual bool IsKnockout() const { return m_isKnockout; }
     virtual void SetIsKnockout( bool aKnockout ) { m_isKnockout = aKnockout; }
@@ -459,7 +438,10 @@ public:
 
     int GetMaxError() const;
 
-    virtual void StyleFromSettings( const BOARD_DESIGN_SETTINGS& settings [[maybe_unused]], bool aCheckSide [[maybe_unused]] ) { }
+    virtual void StyleFromSettings( const BOARD_DESIGN_SETTINGS& settings [[maybe_unused]],
+                                    bool                         aCheckSide [[maybe_unused]] )
+    {
+    }
 
     /**
      * Delete this object after removing from its parent if it has one.
@@ -495,9 +477,11 @@ public:
      * @param aParentRotate  current parent rotation. Needed by POLY / BEZIER
      *                       to unrotate before scaling and rotate back.
      */
-    virtual void OnFootprintRescaled( double aRatioX [[maybe_unused]], double aRatioY [[maybe_unused]], double aLinearFactor [[maybe_unused]], const VECTOR2I& aAnchor [[maybe_unused]],
+    virtual void OnFootprintRescaled( double aRatioX [[maybe_unused]], double aRatioY [[maybe_unused]],
+                                      double aLinearFactor [[maybe_unused]], const VECTOR2I& aAnchor [[maybe_unused]],
                                       const EDA_ANGLE& aParentRotate [[maybe_unused]] )
-    {}
+    {
+    }
 
     /**
      * Hook for items inside a footprint to refresh after the FP transform
@@ -545,7 +529,7 @@ public:
      * Return the #BOARD in which this #BOARD_ITEM resides, or NULL if none.
      */
     virtual const BOARD* GetBoard() const;
-    virtual BOARD* GetBoard();
+    virtual BOARD*       GetBoard();
 
     /**
      * For "parent" property.
@@ -578,9 +562,8 @@ public:
      * @param ignoreLineWidth used for edge cut items where the line width is only
      *                        for visualization.
      */
-    virtual void TransformShapeToPolygon( SHAPE_POLY_SET& aBuffer, PCB_LAYER_ID aLayer,
-                                          int aClearance, int aError, ERROR_LOC aErrorLoc,
-                                          bool ignoreLineWidth = false ) const;
+    virtual void TransformShapeToPolygon( SHAPE_POLY_SET& aBuffer, PCB_LAYER_ID aLayer, int aClearance, int aError,
+                                          ERROR_LOC aErrorLoc, bool ignoreLineWidth = false ) const;
 
     /**
      * Convert the item shape to a polyset. Circles and arcs are approximated by segments; hatched
@@ -594,8 +577,8 @@ public:
      * @param aRenderSettings used to plot outlines with not solid segments like dashed lines.
      * So it is not used by all BOARD_ITEMS. If null lines like dashed will be converted as SOLID
      */
-    virtual void TransformShapeToPolySet( SHAPE_POLY_SET& aBuffer, PCB_LAYER_ID aLayer,
-                                          int aClearance, int aError, ERROR_LOC aErrorLoc,
+    virtual void TransformShapeToPolySet( SHAPE_POLY_SET& aBuffer, PCB_LAYER_ID aLayer, int aClearance, int aError,
+                                          ERROR_LOC               aErrorLoc,
                                           KIGFX::RENDER_SETTINGS* aRenderSettings [[maybe_unused]] = nullptr ) const
     {
         TransformShapeToPolygon( aBuffer, aLayer, aClearance, aError, aErrorLoc );
@@ -618,13 +601,13 @@ public:
 
     enum COMPARE_FLAGS : int
     {
-        DRC                  = 0x01,
+        DRC = 0x01,
         INSTANCE_TO_INSTANCE = 0x02
     };
 
     struct ptr_cmp
     {
-        bool operator() ( const BOARD_ITEM* a, const BOARD_ITEM* b ) const;
+        bool operator()( const BOARD_ITEM* a, const BOARD_ITEM* b ) const;
     };
 
 protected:
@@ -637,9 +620,9 @@ protected:
     LSET viewVisibleLayers( const KIGFX::VIEW* aView ) const;
 
 protected:
-    PCB_LAYER_ID    m_layer;
-    bool            m_isKnockout;
-    bool            m_isLocked;
+    PCB_LAYER_ID m_layer;
+    bool         m_isKnockout;
+    bool         m_isLocked;
 
     /**
      * Board index that indexes this item, or nullptr. Set only by the board's BOARD_ITEM_INDEX.
@@ -661,18 +644,17 @@ class DELETED_BOARD_ITEM : public BOARD_ITEM
 {
 public:
     DELETED_BOARD_ITEM() :
-        BOARD_ITEM( nullptr, NOT_USED )
-    {}
+            BOARD_ITEM( nullptr, NOT_USED )
+    {
+    }
 
-    wxString GetItemDescription( UNITS_PROVIDER* aUnitsProvider [[maybe_unused]], bool aFull [[maybe_unused]] ) const override
+    wxString GetItemDescription( UNITS_PROVIDER* aUnitsProvider [[maybe_unused]],
+                                 bool            aFull [[maybe_unused]] ) const override
     {
         return _( "(Deleted Item)" );
     }
 
-    wxString GetClass() const override
-    {
-        return wxT( "DELETED_BOARD_ITEM" );
-    }
+    wxString GetClass() const override { return wxT( "DELETED_BOARD_ITEM" ); }
 
     // pure virtuals:
     void     SetPosition( const VECTOR2I& ) override {}
@@ -688,22 +670,13 @@ public:
         return item;
     }
 
-    double Similarity( const BOARD_ITEM& aItem ) const override
-    {
-        return ( this == &aItem ) ? 1.0 : 0.0;
-    }
+    double Similarity( const BOARD_ITEM& aItem ) const override { return ( this == &aItem ) ? 1.0 : 0.0; }
 
-    bool operator==( const BOARD_ITEM& aBoardItem ) const override
-    {
-        return ( this == &aBoardItem );
-    }
+    bool operator==( const BOARD_ITEM& aBoardItem ) const override { return ( this == &aBoardItem ); }
 
-    bool operator==( const DELETED_BOARD_ITEM& aOther ) const
-    {
-        return ( this == &aOther );
-    }
+    bool operator==( const DELETED_BOARD_ITEM& aOther ) const { return ( this == &aOther ); }
 
-#if defined(DEBUG)
-    void Show( int , std::ostream& ) const override {}
+#if defined( DEBUG )
+    void Show( int, std::ostream& ) const override {}
 #endif
 };

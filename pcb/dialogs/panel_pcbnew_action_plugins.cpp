@@ -57,8 +57,9 @@ class PLUGINS_GRID_TRICKS : public GRID_TRICKS
 {
 public:
     PLUGINS_GRID_TRICKS( WX_GRID* aGrid ) :
-        GRID_TRICKS( aGrid )
-    {}
+            GRID_TRICKS( aGrid )
+    {
+    }
 
 protected:
     void showPopupMenu( wxMenu& menu, wxGridEvent& aEvent ) override;
@@ -77,8 +78,7 @@ void PLUGINS_GRID_TRICKS::showPopupMenu( wxMenu& menu, wxGridEvent& aEvent )
         m_grid->SelectRow( clickedRow );
 
         API_PLUGIN_MANAGER& mgr = Pgm().GetPluginManager();
-        wxString id = m_grid->GetCellValue( clickedRow,
-                                            PANEL_PCBNEW_ACTION_PLUGINS::COLUMN_SETTINGS_IDENTIFIER );
+        wxString id = m_grid->GetCellValue( clickedRow, PANEL_PCBNEW_ACTION_PLUGINS::COLUMN_SETTINGS_IDENTIFIER );
 
         if( std::optional<const PLUGIN_ACTION*> action = mgr.GetAction( id );
             action && ( *action )->plugin.Runtime().type == PLUGIN_RUNTIME_TYPE::PYTHON )
@@ -97,8 +97,8 @@ void PLUGINS_GRID_TRICKS::doPopupSelection( wxCommandEvent& event )
     if( event.GetId() == MYID_RECREATE_ENV )
     {
         API_PLUGIN_MANAGER& mgr = Pgm().GetPluginManager();
-        wxString id = m_grid->GetCellValue( m_grid->GetGridCursorRow(),
-                                            PANEL_PCBNEW_ACTION_PLUGINS::COLUMN_SETTINGS_IDENTIFIER );
+        wxString            id = m_grid->GetCellValue( m_grid->GetGridCursorRow(),
+                                                       PANEL_PCBNEW_ACTION_PLUGINS::COLUMN_SETTINGS_IDENTIFIER );
 
         if( std::optional<const PLUGIN_ACTION*> action = mgr.GetAction( id );
             action && ( *action )->plugin.Runtime().type == PLUGIN_RUNTIME_TYPE::PYTHON )
@@ -136,8 +136,8 @@ PANEL_PCBNEW_ACTION_PLUGINS::PANEL_PCBNEW_ACTION_PLUGINS( wxWindow* aParent ) :
     m_errorDialog = new DIALOG_HTML_REPORTER( aParent );
     m_allowErrorDialog = false;
 
-    wxTheApp->Bind( EDA_EVT_PLUGIN_AVAILABILITY_CHANGED,
-          &PANEL_PCBNEW_ACTION_PLUGINS::onPluginAvailabilityChanged, this );
+    wxTheApp->Bind( EDA_EVT_PLUGIN_AVAILABILITY_CHANGED, &PANEL_PCBNEW_ACTION_PLUGINS::onPluginAvailabilityChanged,
+                    this );
 }
 
 
@@ -147,8 +147,8 @@ PANEL_PCBNEW_ACTION_PLUGINS::~PANEL_PCBNEW_ACTION_PLUGINS()
         m_reloadReporter->SetNullReporter();
 
     delete m_errorDialog;
-    wxTheApp->Unbind( EDA_EVT_PLUGIN_AVAILABILITY_CHANGED,
-            &PANEL_PCBNEW_ACTION_PLUGINS::onPluginAvailabilityChanged, this );
+    wxTheApp->Unbind( EDA_EVT_PLUGIN_AVAILABILITY_CHANGED, &PANEL_PCBNEW_ACTION_PLUGINS::onPluginAvailabilityChanged,
+                      this );
     m_grid->PopEventHandler( true );
 }
 
@@ -245,8 +245,8 @@ bool PANEL_PCBNEW_ACTION_PLUGINS::TransferDataFromWindow()
 
             if( mgr.GetAction( id ) != std::nullopt )
             {
-                settings->m_Plugins.actions.emplace_back( std::make_pair(
-                        id, m_grid->GetCellValue( ii, COLUMN_VISIBLE ) == wxT( "1" ) ) );
+                settings->m_Plugins.actions.emplace_back(
+                        std::make_pair( id, m_grid->GetCellValue( ii, COLUMN_VISIBLE ) == wxT( "1" ) ) );
             }
         }
     }
@@ -264,44 +264,43 @@ bool PANEL_PCBNEW_ACTION_PLUGINS::TransferDataToWindow()
     const std::vector<const PLUGIN_ACTION*>& orderedPlugins = PCB_EDIT_FRAME::GetOrderedPluginActions();
     m_grid->AppendRows( orderedPlugins.size() );
 
-    int size = Pgm().GetCommonSettings()->m_Appearance.toolbar_icon_size;
+    int    size = Pgm().GetCommonSettings()->m_Appearance.toolbar_icon_size;
     wxSize iconSize( size, size );
 
     for( size_t row = 0; row < orderedPlugins.size(); row++ )
     {
-            const PLUGIN_ACTION* action = orderedPlugins[row];
+        const PLUGIN_ACTION* action = orderedPlugins[row];
 
-            const std::vector<wxImage>& images = KIPLATFORM::UI::IsDarkTheme() && !action->icon_dark.empty()
-                                                         ? action->icon_dark
-                                                         : action->icon_light;
+        const std::vector<wxImage>& images =
+                KIPLATFORM::UI::IsDarkTheme() && !action->icon_dark.empty() ? action->icon_dark : action->icon_light;
 
-            wxBitmapBundle icon;
+        wxBitmapBundle icon;
 
-            if( !images.empty() )
-            {
-                wxVector<wxBitmap> bitmaps;
+        if( !images.empty() )
+        {
+            wxVector<wxBitmap> bitmaps;
 
-                for( const wxImage& img : images )
-                    bitmaps.push_back( wxBitmap( img ) );
+            for( const wxImage& img : images )
+                bitmaps.push_back( wxBitmap( img ) );
 
-                icon = BITMAP_STORE::MakeBitmapBundleDef( bitmaps, size );
-            }
+            icon = BITMAP_STORE::MakeBitmapBundleDef( bitmaps, size );
+        }
 
-            m_grid->SetCellRenderer( row, COLUMN_ACTION_NAME, new GRID_CELL_ICON_TEXT_RENDERER(
-                                     icon.IsOk() ? icon : m_genericIcon, iconSize ) );
-            m_grid->SetCellValue( row, COLUMN_ACTION_NAME, action->name );
-            m_grid->SetCellValue( row, COLUMN_SETTINGS_IDENTIFIER, action->identifier );
+        m_grid->SetCellRenderer( row, COLUMN_ACTION_NAME,
+                                 new GRID_CELL_ICON_TEXT_RENDERER( icon.IsOk() ? icon : m_genericIcon, iconSize ) );
+        m_grid->SetCellValue( row, COLUMN_ACTION_NAME, action->name );
+        m_grid->SetCellValue( row, COLUMN_SETTINGS_IDENTIFIER, action->identifier );
 
-            // Toolbar button checkbox
-            m_grid->SetCellRenderer( row, COLUMN_VISIBLE, new wxGridCellBoolRenderer() );
-            m_grid->SetCellAlignment( row, COLUMN_VISIBLE, wxALIGN_CENTER, wxALIGN_CENTER );
+        // Toolbar button checkbox
+        m_grid->SetCellRenderer( row, COLUMN_VISIBLE, new wxGridCellBoolRenderer() );
+        m_grid->SetCellAlignment( row, COLUMN_VISIBLE, wxALIGN_CENTER, wxALIGN_CENTER );
 
-            bool show = PCB_EDIT_FRAME::GetPluginActionButtonVisible( action->identifier, action->show_button );
+        bool show = PCB_EDIT_FRAME::GetPluginActionButtonVisible( action->identifier, action->show_button );
 
-            m_grid->SetCellValue( row, COLUMN_VISIBLE, show ? wxT( "1" ) : wxEmptyString );
+        m_grid->SetCellValue( row, COLUMN_VISIBLE, show ? wxT( "1" ) : wxEmptyString );
 
-            m_grid->SetCellValue( row, COLUMN_PLUGIN_NAME, action->plugin.Name() );
-            m_grid->SetCellValue( row, COLUMN_DESCRIPTION, action->description );
+        m_grid->SetCellValue( row, COLUMN_PLUGIN_NAME, action->plugin.Name() );
+        m_grid->SetCellValue( row, COLUMN_DESCRIPTION, action->description );
     }
 
     const int colMaxWidth = FromDIP( 400 );

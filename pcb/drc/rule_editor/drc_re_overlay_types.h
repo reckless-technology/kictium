@@ -28,11 +28,11 @@
  */
 enum class LABEL_POSITION
 {
-    NONE,       ///< No label
-    LEFT,       ///< Label to the left of the field
-    RIGHT,      ///< Label to the right of the field
-    TOP,        ///< Label above the field
-    BOTTOM      ///< Label below the field
+    NONE,  ///< No label
+    LEFT,  ///< Label to the left of the field
+    RIGHT, ///< Label to the right of the field
+    TOP,   ///< Label above the field
+    BOTTOM ///< Label below the field
 };
 
 
@@ -46,14 +46,14 @@ enum class LABEL_POSITION
  */
 struct DRC_RE_FIELD_POSITION
 {
-    int xStart;     ///< Left edge X coordinate where the field starts
-    int xEnd;       ///< Right edge X coordinate where the field ends
-    int yCenter;    ///< Vertical center Y coordinate of the field
+    int xStart;  ///< Left edge X coordinate where the field starts
+    int xEnd;    ///< Right edge X coordinate where the field ends
+    int yCenter; ///< Vertical center Y coordinate of the field
 
-    wxString       labelText;      ///< Optional label text (empty for no label)
-    LABEL_POSITION labelPosition;  ///< Position of label relative to field
-    wxString       tooltipText;    ///< Optional tooltip shown on the control
-    wxString       prefixText;     ///< Optional text placed on the left
+    wxString       labelText;     ///< Optional label text (empty for no label)
+    LABEL_POSITION labelPosition; ///< Position of label relative to field
+    wxString       tooltipText;   ///< Optional tooltip shown on the control
+    wxString       prefixText;    ///< Optional text placed on the left
 
     DRC_RE_FIELD_POSITION() :
             xStart( 0 ),

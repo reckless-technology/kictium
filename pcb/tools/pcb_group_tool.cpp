@@ -34,7 +34,7 @@
 std::shared_ptr<COMMIT> PCB_GROUP_TOOL::createCommit()
 {
     return std::make_shared<BOARD_COMMIT>( m_toolMgr, m_frame->IsType( FRAME_PCB_EDITOR ),
-                                                      m_frame->IsType( FRAME_FOOTPRINT_EDITOR ) );
+                                           m_frame->IsType( FRAME_FOOTPRINT_EDITOR ) );
 }
 
 
@@ -71,8 +71,8 @@ int PCB_GROUP_TOOL::PickNewMember( const TOOL_EVENT& aEvent )
     PCB_SELECTION_TOOL* selTool = m_toolMgr->GetTool<PCB_SELECTION_TOOL>();
     PCB_PICKER_TOOL*    picker = m_toolMgr->GetTool<PCB_PICKER_TOOL>();
 
-    STATUS_TEXT_POPUP   statusPopup( m_frame );
-    bool                done = false;
+    STATUS_TEXT_POPUP statusPopup( m_frame );
+    bool              done = false;
 
     if( m_propertiesDialog )
         m_propertiesDialog->Show( false );
@@ -91,7 +91,8 @@ int PCB_GROUP_TOOL::PickNewMember( const TOOL_EVENT& aEvent )
                 m_toolMgr->RunAction( ACTIONS::selectionClear );
 
                 const PCB_SELECTION& sel = selTool->RequestSelection(
-                        []( const VECTOR2I& aPt [[maybe_unused]], GENERAL_COLLECTOR& aCollector [[maybe_unused]], PCB_SELECTION_TOOL* sTool [[maybe_unused]] )
+                        []( const VECTOR2I& aPt [[maybe_unused]], GENERAL_COLLECTOR& aCollector [[maybe_unused]],
+                            PCB_SELECTION_TOOL* sTool [[maybe_unused]] )
                         {
                         } );
 
@@ -193,8 +194,8 @@ int PCB_GROUP_TOOL::Group( const TOOL_EVENT& aEvent [[maybe_unused]] )
         return 0;
     }
 
-    BOARD*       board = getModel<BOARD>();
-    PCB_GROUP*   group = nullptr;
+    BOARD*     board = getModel<BOARD>();
+    PCB_GROUP* group = nullptr;
 
     if( isFootprintEditor )
         group = new PCB_GROUP( board->GetFirstFootprint() );

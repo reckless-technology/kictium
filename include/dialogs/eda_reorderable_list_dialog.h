@@ -29,15 +29,13 @@
 class EDA_REORDERABLE_LIST_DIALOG : public EDA_REORDERABLE_LIST_DIALOG_BASE
 {
 public:
-
     /**
      * @param aParent Pointer to the parent window.
      * @param aTitle The title shown on top.
      * @param aAllItems A list of elements.
      * @param aEnabledItems A list of elements that are already in the "enabled" category.
      */
-    EDA_REORDERABLE_LIST_DIALOG( wxWindow* aParent, const wxString& aTitle,
-                                 const std::vector<wxString>& aAllItems,
+    EDA_REORDERABLE_LIST_DIALOG( wxWindow* aParent, const wxString& aTitle, const std::vector<wxString>& aAllItems,
                                  const std::vector<wxString>& aEnabledItems );
 
     const std::vector<wxString>& EnabledList() { return m_enabledItems; }

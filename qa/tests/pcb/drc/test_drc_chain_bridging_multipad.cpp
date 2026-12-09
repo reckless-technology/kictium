@@ -55,8 +55,7 @@ namespace
 static const char* DRU_HEADER = "(version 1)\n";
 
 
-std::string makeChainBudgetRule( const wxString& aName, const wxString& aMinMM,
-                                 const wxString& aMaxMM )
+std::string makeChainBudgetRule( const wxString& aName, const wxString& aMinMM, const wxString& aMaxMM )
 {
     return wxString::Format( "%s(rule \"%s\"\n"
                              "    (condition \"A.NetClass == 'Default'\")\n"
@@ -70,8 +69,7 @@ std::string makeChainBudgetRule( const wxString& aName, const wxString& aMinMM,
 // Load a board from the test data dir, write a temp DRU file, run the matched-length DRC and
 // return the count of DRCE_LENGTH_OUT_OF_RANGE markers raised on the chain "SIG".  Both nets
 // named "/NET_*" are auto-tagged into chain "SIG".
-size_t runChainLengthDrc( const std::string& aBoardFile, const std::string& aRuleText,
-                          const std::string& aTmpSubdir )
+size_t runChainLengthDrc( const std::string& aBoardFile, const std::string& aRuleText, const std::string& aTmpSubdir )
 {
     namespace fs = std::filesystem;
 
@@ -96,7 +94,7 @@ size_t runChainLengthDrc( const std::string& aBoardFile, const std::string& aRul
 
     BOARD_DESIGN_SETTINGS& bds = board->GetDesignSettings();
 
-    auto drcEngine = std::make_shared<DRC_ENGINE>( board.get(), &bds );
+    auto       drcEngine = std::make_shared<DRC_ENGINE>( board.get(), &bds );
     wxFileName ruleFile( druPath.string() );
     drcEngine->InitEngine( ruleFile );
     bds.m_DRCEngine = drcEngine;
@@ -127,7 +125,7 @@ size_t runChainLengthDrc( const std::string& aBoardFile, const std::string& aRul
     return lengthViolations;
 }
 
-}  // namespace
+} // namespace
 
 
 BOOST_AUTO_TEST_SUITE( DRCChainBridgingMultipad )
@@ -141,19 +139,15 @@ BOOST_AUTO_TEST_CASE( ThreePadTwoNetFootprintContributesMaxPairwiseSpan )
     static const char* boardFile = "net_chains/chain_bridging_3pad_2net.kicad_pcb";
 
     // 26 mm budget passes (chain ~25 mm).
-    size_t pass =
-            runChainLengthDrc( boardFile, makeChainBudgetRule( "Pass", "0", "26" ),
-                               "kicad_drc_chain_bridging_3pad_pass" );
-    BOOST_CHECK_MESSAGE( pass == 0, "Expected no length violation under 26 mm budget, got "
-                                            << pass );
+    size_t pass = runChainLengthDrc( boardFile, makeChainBudgetRule( "Pass", "0", "26" ),
+                                     "kicad_drc_chain_bridging_3pad_pass" );
+    BOOST_CHECK_MESSAGE( pass == 0, "Expected no length violation under 26 mm budget, got " << pass );
 
     // 22 mm budget fails: pre-fix would silently drop bridging and report ~20 mm.  Post-fix
     // the 5 mm max pairwise span is included.
-    size_t fail =
-            runChainLengthDrc( boardFile, makeChainBudgetRule( "Fail", "0", "22" ),
-                               "kicad_drc_chain_bridging_3pad_fail" );
-    BOOST_CHECK_MESSAGE( fail == 1, "Expected one length violation under 22 mm budget, got "
-                                            << fail );
+    size_t fail = runChainLengthDrc( boardFile, makeChainBudgetRule( "Fail", "0", "22" ),
+                                     "kicad_drc_chain_bridging_3pad_fail" );
+    BOOST_CHECK_MESSAGE( fail == 1, "Expected one length violation under 22 mm budget, got " << fail );
 }
 
 
@@ -165,19 +159,15 @@ BOOST_AUTO_TEST_CASE( ThreePadThreeNetFootprintContributesMaxPairwiseSpan )
     static const char* boardFile = "net_chains/chain_bridging_3pad_3net.kicad_pcb";
 
     // Single T1 footprint gives 30 mm copper + 5 mm bridging = 35 mm.  Budget 36 mm passes.
-    size_t pass =
-            runChainLengthDrc( boardFile, makeChainBudgetRule( "Pass", "0", "36" ),
-                               "kicad_drc_chain_bridging_3net_pass" );
-    BOOST_CHECK_MESSAGE( pass == 0, "Expected no length violation under 36 mm budget, got "
-                                            << pass );
+    size_t pass = runChainLengthDrc( boardFile, makeChainBudgetRule( "Pass", "0", "36" ),
+                                     "kicad_drc_chain_bridging_3net_pass" );
+    BOOST_CHECK_MESSAGE( pass == 0, "Expected no length violation under 36 mm budget, got " << pass );
 
     // 32 mm budget fails: pre-fix the 3-pad-3-net footprint was silently dropped (reporting
     // 30 mm copper).  Post-fix the 5 mm max pairwise span pushes total to 35 mm.
-    size_t fail =
-            runChainLengthDrc( boardFile, makeChainBudgetRule( "Fail", "0", "32" ),
-                               "kicad_drc_chain_bridging_3net_fail" );
-    BOOST_CHECK_MESSAGE( fail == 1, "Expected one length violation under 32 mm budget, got "
-                                            << fail );
+    size_t fail = runChainLengthDrc( boardFile, makeChainBudgetRule( "Fail", "0", "32" ),
+                                     "kicad_drc_chain_bridging_3net_fail" );
+    BOOST_CHECK_MESSAGE( fail == 1, "Expected one length violation under 32 mm budget, got " << fail );
 }
 
 
@@ -189,18 +179,14 @@ BOOST_AUTO_TEST_CASE( FourPadFootprintContributesMaxPairwiseSpan )
     static const char* boardFile = "net_chains/chain_bridging_4pad.kicad_pcb";
 
     // Chain total: 20 mm copper + 6 mm bridging = 26 mm.  Budget 27 mm passes.
-    size_t pass =
-            runChainLengthDrc( boardFile, makeChainBudgetRule( "Pass", "0", "27" ),
-                               "kicad_drc_chain_bridging_4pad_pass" );
-    BOOST_CHECK_MESSAGE( pass == 0, "Expected no length violation under 27 mm budget, got "
-                                            << pass );
+    size_t pass = runChainLengthDrc( boardFile, makeChainBudgetRule( "Pass", "0", "27" ),
+                                     "kicad_drc_chain_bridging_4pad_pass" );
+    BOOST_CHECK_MESSAGE( pass == 0, "Expected no length violation under 27 mm budget, got " << pass );
 
     // 24 mm budget fails: pre-fix dropped bridging, post-fix adds 6 mm max pairwise span.
-    size_t fail =
-            runChainLengthDrc( boardFile, makeChainBudgetRule( "Fail", "0", "24" ),
-                               "kicad_drc_chain_bridging_4pad_fail" );
-    BOOST_CHECK_MESSAGE( fail == 1, "Expected one length violation under 24 mm budget, got "
-                                            << fail );
+    size_t fail = runChainLengthDrc( boardFile, makeChainBudgetRule( "Fail", "0", "24" ),
+                                     "kicad_drc_chain_bridging_4pad_fail" );
+    BOOST_CHECK_MESSAGE( fail == 1, "Expected one length violation under 24 mm budget, got " << fail );
 }
 
 
@@ -210,11 +196,11 @@ BOOST_AUTO_TEST_CASE( ThreePadSingleNetFootprintContributesZero )
     static const char* boardFile = "net_chains/chain_bridging_3pad_1net.kicad_pcb";
 
     // Pure copper sum is 20 mm with no bridging contribution.  Budget 21 mm passes.
-    size_t pass =
-            runChainLengthDrc( boardFile, makeChainBudgetRule( "Pass", "0", "21" ),
-                               "kicad_drc_chain_bridging_singlenet_pass" );
+    size_t pass = runChainLengthDrc( boardFile, makeChainBudgetRule( "Pass", "0", "21" ),
+                                     "kicad_drc_chain_bridging_singlenet_pass" );
     BOOST_CHECK_MESSAGE( pass == 0, "Single-net 3-pad footprint must not contribute bridging; "
-                                    "got " << pass << " violations under 21 mm budget" );
+                                    "got " << pass
+                                           << " violations under 21 mm budget" );
 }
 
 

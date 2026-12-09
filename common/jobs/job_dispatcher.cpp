@@ -33,8 +33,7 @@ JOB_DISPATCHER::JOB_DISPATCHER( KIWAY* aKiway ) :
 }
 
 
-void JOB_DISPATCHER::Register( const std::string&             aJobTypeName,
-                               std::function<int( JOB* job )> aHandler,
+void JOB_DISPATCHER::Register( const std::string& aJobTypeName, std::function<int( JOB* job )> aHandler,
                                std::function<bool( JOB* aJob, wxWindow* aParent )> aConfigHandler )
 {
     m_jobHandlers.emplace( aJobTypeName, aHandler );

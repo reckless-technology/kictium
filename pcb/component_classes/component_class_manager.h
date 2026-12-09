@@ -82,9 +82,9 @@ public:
 
     /// Synchronises all dynamic component class assignment rules
     /// @returns false if rules fail to parse, true if successful
-    bool SyncDynamicComponentClassAssignments(
-            const std::vector<COMPONENT_CLASS_ASSIGNMENT_DATA>& aAssignments,
-            bool aGenerateSheetClasses, const std::unordered_set<wxString>& aNewSheetPaths );
+    bool SyncDynamicComponentClassAssignments( const std::vector<COMPONENT_CLASS_ASSIGNMENT_DATA>& aAssignments,
+                                               bool                                aGenerateSheetClasses,
+                                               const std::unordered_set<wxString>& aNewSheetPaths );
 
     /// Gets the dynamic component classes which match the given footprint
     const COMPONENT_CLASS* GetDynamicComponentClassesForFootprint( const FOOTPRINT* footprint );
@@ -118,8 +118,7 @@ protected:
     static std::vector<wxString> sortClassNames( const std::unordered_set<wxString>& classNames );
 
     /// Returns a constituent component class, re-using an existing instantiation where possible
-    COMPONENT_CLASS* getOrCreateConstituentClass( const wxString&        aClassName,
-                                                  COMPONENT_CLASS::USAGE aContext );
+    COMPONENT_CLASS* getOrCreateConstituentClass( const wxString& aClassName, COMPONENT_CLASS::USAGE aContext );
 
     /// Returns an effective component class for the given set of constituent class names
     /// Precondition: aClassNames is sorted by sortClassNames

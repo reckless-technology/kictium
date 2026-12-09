@@ -40,7 +40,7 @@ class KICOMMON_API SEARCH_STACK : public wxPathList, public PROJECT::_ELEM
 public:
     PROJECT::ELEM ProjectElementType() override { return PROJECT::ELEM::SEARCH_STACK; }
 
-#if defined(DEBUG)
+#if defined( DEBUG )
     void Show( const wxString& aPrefix ) const;
 #endif
 
@@ -61,8 +61,7 @@ public:
      * @return a short filename (with extension) with only a relative path if
      *         this filename can be found in library paths
      */
-    wxString FilenameWithRelativePathInSearchList( const wxString& aFullFilename,
-                                                   const wxString& aBaseDir );
+    wxString FilenameWithRelativePathInSearchList( const wxString& aFullFilename, const wxString& aBaseDir );
 
     /**
      * Insert or append path(s).
@@ -90,7 +89,7 @@ public:
      */
     static int Split( wxArrayString* aResult, const wxString& aPathString );
 
-#if 1   // this function is so poorly designed it deserves not to exist.
+#if 1 // this function is so poorly designed it deserves not to exist.
     /**
      * A quirky function inherited from old code that seems to serve particular needs in
      * the UI.
@@ -104,7 +103,6 @@ public:
      */
     const wxString LastVisitedPath( const wxString& aSubPathToSearch = wxEmptyString );
 #endif
-
 };
 
-#endif  // SEARCH_STACK_H_
+#endif // SEARCH_STACK_H_

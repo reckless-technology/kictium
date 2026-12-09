@@ -172,7 +172,9 @@ BOOST_AUTO_TEST_CASE( Extract_MultipleReferences )
     {
         return std::any_of( refs.begin(), refs.end(),
                             [&]( const TEXT_VAR_REF_KEY& ref )
-                            { return ref.kind == k && ref.primary == p && ref.secondary == s; } );
+                            {
+                                return ref.kind == k && ref.primary == p && ref.secondary == s;
+                            } );
     };
 
     BOOST_CHECK( hasKey( TEXT_VAR_REF_KEY::KIND::CROSS_REF, wxT( "R12" ), wxT( "" ) ) );
@@ -199,7 +201,9 @@ BOOST_AUTO_TEST_CASE( Extract_MalformedTokenStillCapturesInnerRef )
 
     bool hasBar = std::any_of( refs.begin(), refs.end(),
                                []( const TEXT_VAR_REF_KEY& k )
-                               { return k.primary == wxT( "BAR" ); } );
+                               {
+                                   return k.primary == wxT( "BAR" );
+                               } );
 
     BOOST_CHECK( hasBar );
 }
@@ -213,10 +217,14 @@ BOOST_AUTO_TEST_CASE( Extract_NestedReferences )
 
     bool hasBar = std::any_of( refs.begin(), refs.end(),
                                []( const TEXT_VAR_REF_KEY& k )
-                               { return k.primary == wxT( "BAR" ); } );
+                               {
+                                   return k.primary == wxT( "BAR" );
+                               } );
     bool hasOuter = std::any_of( refs.begin(), refs.end(),
                                  []( const TEXT_VAR_REF_KEY& k )
-                                 { return k.primary.Contains( wxT( "FOO_" ) ); } );
+                                 {
+                                     return k.primary.Contains( wxT( "FOO_" ) );
+                                 } );
 
     BOOST_CHECK( hasBar );
     BOOST_CHECK( hasOuter );
@@ -245,11 +253,14 @@ BOOST_AUTO_TEST_CASE( Extract_NestedDynamicCrossRef )
 
     bool hasRow = std::any_of( refs.begin(), refs.end(),
                                []( const TEXT_VAR_REF_KEY& k )
-                               { return k.primary == wxT( "ROW" ); } );
+                               {
+                                   return k.primary == wxT( "ROW" );
+                               } );
     bool hasOuter = std::any_of( refs.begin(), refs.end(),
                                  []( const TEXT_VAR_REF_KEY& k )
-                                 { return k.kind == TEXT_VAR_REF_KEY::KIND::CROSS_REF
-                                          && k.primary == wxT( "U1" ); } );
+                                 {
+                                     return k.kind == TEXT_VAR_REF_KEY::KIND::CROSS_REF && k.primary == wxT( "U1" );
+                                 } );
 
     BOOST_CHECK( hasRow );
     BOOST_CHECK( hasOuter );
@@ -264,7 +275,9 @@ BOOST_AUTO_TEST_CASE( Extract_MathExpressionInnerVar )
 
     bool hasX = std::any_of( refs.begin(), refs.end(),
                              []( const TEXT_VAR_REF_KEY& k )
-                             { return k.primary == wxT( "X" ); } );
+                             {
+                                 return k.primary == wxT( "X" );
+                             } );
 
     BOOST_CHECK( hasX );
 }
@@ -278,7 +291,7 @@ struct FakeItem
 {
     int id;
 };
-}
+} // namespace
 
 
 BOOST_AUTO_TEST_CASE( Index_RegisterAndLookup )
@@ -287,10 +300,8 @@ BOOST_AUTO_TEST_CASE( Index_RegisterAndLookup )
     FakeItem                  item{ 1 };
     EDA_ITEM*                 itemPtr = reinterpret_cast<EDA_ITEM*>( &item );
 
-    std::vector<TEXT_VAR_REF_KEY> keys = {
-        TEXT_VAR_REF_KEY::FromToken( wxT( "U1:VALUE" ) ),
-        TEXT_VAR_REF_KEY::FromToken( wxT( "SHEETNAME" ) )
-    };
+    std::vector<TEXT_VAR_REF_KEY> keys = { TEXT_VAR_REF_KEY::FromToken( wxT( "U1:VALUE" ) ),
+                                           TEXT_VAR_REF_KEY::FromToken( wxT( "SHEETNAME" ) ) };
 
     index.Register( itemPtr, keys );
 
@@ -299,7 +310,11 @@ BOOST_AUTO_TEST_CASE( Index_RegisterAndLookup )
     BOOST_CHECK_EQUAL( index.DependentCount( keys[1] ), 1u );
 
     std::vector<EDA_ITEM*> found;
-    index.ForEachDependent( keys[0], [&]( EDA_ITEM* i ) { found.push_back( i ); } );
+    index.ForEachDependent( keys[0],
+                            [&]( EDA_ITEM* i )
+                            {
+                                found.push_back( i );
+                            } );
 
     BOOST_REQUIRE_EQUAL( found.size(), 1u );
     BOOST_CHECK_EQUAL( found[0], itemPtr );
@@ -356,7 +371,7 @@ BOOST_AUTO_TEST_CASE( Index_MultipleItemsShareKey )
     EDA_ITEM*                 cPtr = reinterpret_cast<EDA_ITEM*>( &c );
 
     TEXT_VAR_REF_KEY shared = TEXT_VAR_REF_KEY::FromToken( wxT( "R1:VALUE" ) );
-    TEXT_VAR_REF_KEY other  = TEXT_VAR_REF_KEY::FromToken( wxT( "SHEETNAME" ) );
+    TEXT_VAR_REF_KEY other = TEXT_VAR_REF_KEY::FromToken( wxT( "SHEETNAME" ) );
 
     index.Register( aPtr, { shared } );
     index.Register( bPtr, { shared, other } );
@@ -371,7 +386,11 @@ BOOST_AUTO_TEST_CASE( Index_MultipleItemsShareKey )
     BOOST_CHECK_EQUAL( index.DependentCount( shared ), 1u );
 
     std::vector<EDA_ITEM*> remaining;
-    index.ForEachDependent( shared, [&]( EDA_ITEM* i ) { remaining.push_back( i ); } );
+    index.ForEachDependent( shared,
+                            [&]( EDA_ITEM* i )
+                            {
+                                remaining.push_back( i );
+                            } );
     BOOST_REQUIRE_EQUAL( remaining.size(), 1u );
     BOOST_CHECK_EQUAL( remaining[0], bPtr );
 }
@@ -436,7 +455,7 @@ BOOST_AUTO_TEST_CASE( Tracker_InvalidateKeyFansOutToAllDependents )
     EDA_ITEM* unrelatedPtr = reinterpret_cast<EDA_ITEM*>( &unrelated );
 
     TEXT_VAR_REF_KEY shared = TEXT_VAR_REF_KEY::FromToken( wxT( "SHEETNAME" ) );
-    TEXT_VAR_REF_KEY other  = TEXT_VAR_REF_KEY::FromToken( wxT( "OTHER" ) );
+    TEXT_VAR_REF_KEY other = TEXT_VAR_REF_KEY::FromToken( wxT( "OTHER" ) );
 
     tracker.Index().Register( aPtr, { shared } );
     tracker.Index().Register( bPtr, { shared } );
@@ -444,7 +463,10 @@ BOOST_AUTO_TEST_CASE( Tracker_InvalidateKeyFansOutToAllDependents )
 
     std::vector<EDA_ITEM*> hit;
     (void) tracker.AddInvalidateListener(
-            [&]( EDA_ITEM* item, const TEXT_VAR_REF_KEY& ) { hit.push_back( item ); } );
+            [&]( EDA_ITEM* item, const TEXT_VAR_REF_KEY& )
+            {
+                hit.push_back( item );
+            } );
 
     tracker.InvalidateKey( shared );
 
@@ -462,7 +484,7 @@ BOOST_AUTO_TEST_CASE( Tracker_SourceChangeFansOutExtractedKeys )
     FakeItem         source{ 2 };
 
     EDA_ITEM* dependentPtr = reinterpret_cast<EDA_ITEM*>( &dependent );
-    EDA_ITEM* sourcePtr    = reinterpret_cast<EDA_ITEM*>( &source );
+    EDA_ITEM* sourcePtr = reinterpret_cast<EDA_ITEM*>( &source );
 
     TEXT_VAR_REF_KEY crossRef = TEXT_VAR_REF_KEY::FromToken( wxT( "U1:VALUE" ) );
     tracker.Index().Register( dependentPtr, { crossRef } );
@@ -479,7 +501,9 @@ BOOST_AUTO_TEST_CASE( Tracker_SourceChangeFansOutExtractedKeys )
     std::vector<std::pair<EDA_ITEM*, TEXT_VAR_REF_KEY>> invalidations;
     (void) tracker.AddInvalidateListener(
             [&]( EDA_ITEM* item, const TEXT_VAR_REF_KEY& key )
-            { invalidations.emplace_back( item, key ); } );
+            {
+                invalidations.emplace_back( item, key );
+            } );
 
     // HandleItemChanged re-registers (we pass empty keys since source is not
     // itself a dependent) then fans out source keys via the extractor.
@@ -523,7 +547,10 @@ BOOST_AUTO_TEST_CASE( Tracker_InvalidateVariantScopedFiresCrossRefAndLocal )
 
     std::vector<EDA_ITEM*> hit;
     (void) tracker.AddInvalidateListener(
-            [&]( EDA_ITEM* item, const TEXT_VAR_REF_KEY& ) { hit.push_back( item ); } );
+            [&]( EDA_ITEM* item, const TEXT_VAR_REF_KEY& )
+            {
+                hit.push_back( item );
+            } );
 
     // Variant switches change ${REFDES:FIELD} and own-field values but do
     // NOT affect title-block sources.
@@ -550,12 +577,14 @@ BOOST_AUTO_TEST_CASE( Tracker_InvalidateByKindFiltersKeys )
 
     std::vector<EDA_ITEM*> hit;
     (void) tracker.AddInvalidateListener(
-            [&]( EDA_ITEM* item, const TEXT_VAR_REF_KEY& ) { hit.push_back( item ); } );
+            [&]( EDA_ITEM* item, const TEXT_VAR_REF_KEY& )
+            {
+                hit.push_back( item );
+            } );
 
     // A TITLE_BLOCK/SPECIAL-scoped fan-out must invalidate the title dep and
     // leave the cross-ref dep alone — those are driven by per-item commits.
-    tracker.InvalidateByKind( { TEXT_VAR_REF_KEY::KIND::TITLE_BLOCK,
-                                TEXT_VAR_REF_KEY::KIND::SPECIAL } );
+    tracker.InvalidateByKind( { TEXT_VAR_REF_KEY::KIND::TITLE_BLOCK, TEXT_VAR_REF_KEY::KIND::SPECIAL } );
 
     BOOST_REQUIRE_EQUAL( hit.size(), 1u );
     BOOST_CHECK_EQUAL( hit[0], tPtr );
@@ -579,7 +608,7 @@ BOOST_AUTO_TEST_CASE( Index_GetRegisteredKeysEnumeratesAll )
     index.Register( bPtr, { k2, k3 } );
 
     std::vector<TEXT_VAR_REF_KEY> keys = index.GetRegisteredKeys();
-    BOOST_CHECK_EQUAL( keys.size(), 3u );   // k2 is shared, counted once
+    BOOST_CHECK_EQUAL( keys.size(), 3u ); // k2 is shared, counted once
 }
 
 

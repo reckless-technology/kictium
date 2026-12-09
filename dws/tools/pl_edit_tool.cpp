@@ -37,7 +37,7 @@
 #include <string_utils.h>
 #include <view/view.h>
 #include <view/view_controls.h>
-#include <math/util.h>      // for KiROUND
+#include <math/util.h> // for KiROUND
 
 #include "tools/pl_selection_tool.h"
 #include "tools/pl_actions.h"
@@ -68,10 +68,10 @@ bool PL_EDIT_TOOL::Init()
     CONDITIONAL_MENU& ctxMenu = m_menu->GetMenu();
 
     // cancel current tool goes in main context menu at the top if present
-    ctxMenu.AddItem( ACTIONS::cancelInteractive,     SELECTION_CONDITIONS::ShowAlways, 1 );
+    ctxMenu.AddItem( ACTIONS::cancelInteractive, SELECTION_CONDITIONS::ShowAlways, 1 );
 
     ctxMenu.AddSeparator( 200 );
-    ctxMenu.AddItem( ACTIONS::doDelete,              SELECTION_CONDITIONS::NotEmpty, 200 );
+    ctxMenu.AddItem( ACTIONS::doDelete, SELECTION_CONDITIONS::NotEmpty, 200 );
 
     // Finally, add the standard zoom/grid items
     m_frame->AddStandardSubMenus( *m_menu.get() );
@@ -81,13 +81,13 @@ bool PL_EDIT_TOOL::Init()
     //
     CONDITIONAL_MENU& selToolMenu = m_selectionTool->GetToolMenu().GetMenu();
 
-    selToolMenu.AddItem( PL_ACTIONS::move,           SELECTION_CONDITIONS::NotEmpty, 250 );
+    selToolMenu.AddItem( PL_ACTIONS::move, SELECTION_CONDITIONS::NotEmpty, 250 );
 
     selToolMenu.AddSeparator( 250 );
-    selToolMenu.AddItem( ACTIONS::cut,               SELECTION_CONDITIONS::NotEmpty, 250 );
-    selToolMenu.AddItem( ACTIONS::copy,              SELECTION_CONDITIONS::NotEmpty, 250 );
-    selToolMenu.AddItem( ACTIONS::paste,             SELECTION_CONDITIONS::ShowAlways, 250 );
-    selToolMenu.AddItem( ACTIONS::doDelete,          SELECTION_CONDITIONS::NotEmpty, 250 );
+    selToolMenu.AddItem( ACTIONS::cut, SELECTION_CONDITIONS::NotEmpty, 250 );
+    selToolMenu.AddItem( ACTIONS::copy, SELECTION_CONDITIONS::NotEmpty, 250 );
+    selToolMenu.AddItem( ACTIONS::paste, SELECTION_CONDITIONS::ShowAlways, 250 );
+    selToolMenu.AddItem( ACTIONS::doDelete, SELECTION_CONDITIONS::NotEmpty, 250 );
 
     return true;
 }
@@ -153,9 +153,7 @@ int PL_EDIT_TOOL::Main( const TOOL_EVENT& aEvent )
     {
         m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::MOVING );
 
-        if( evt->IsAction( &PL_ACTIONS::move )
-            || evt->IsMotion()
-            || evt->IsDrag( BUT_LEFT )
+        if( evt->IsAction( &PL_ACTIONS::move ) || evt->IsMotion() || evt->IsDrag( BUT_LEFT )
             || evt->IsAction( &ACTIONS::refreshPreview ) )
         {
             //------------------------------------------------------------------------
@@ -422,61 +420,61 @@ int PL_EDIT_TOOL::InteractiveDelete( const TOOL_EVENT& aEvent )
     m_pickerItem = nullptr;
 
     picker->SetClickHandler(
-        [this] ( const VECTOR2D& aPosition [[maybe_unused]] ) -> bool
-        {
-            if( m_pickerItem )
+            [this]( const VECTOR2D& aPosition [[maybe_unused]] ) -> bool
             {
-                PL_SELECTION_TOOL* selectionTool = m_toolMgr->GetTool<PL_SELECTION_TOOL>();
-                selectionTool->UnbrightenItem( m_pickerItem );
-                selectionTool->AddItemToSel( m_pickerItem, true /*quiet mode*/ );
-                m_toolMgr->RunAction( ACTIONS::doDelete );
-                m_pickerItem = nullptr;
-            }
+                if( m_pickerItem )
+                {
+                    PL_SELECTION_TOOL* selectionTool = m_toolMgr->GetTool<PL_SELECTION_TOOL>();
+                    selectionTool->UnbrightenItem( m_pickerItem );
+                    selectionTool->AddItemToSel( m_pickerItem, true /*quiet mode*/ );
+                    m_toolMgr->RunAction( ACTIONS::doDelete );
+                    m_pickerItem = nullptr;
+                }
 
-            return true;
-        } );
+                return true;
+            } );
 
     picker->SetMotionHandler(
-        [this] ( const VECTOR2D& aPos )
-        {
-            int threshold = KiROUND( getView()->ToWorld( HITTEST_THRESHOLD_PIXELS ) );
-            EDA_ITEM* item = nullptr;
-
-            for( DS_DATA_ITEM* dataItem : DS_DATA_MODEL::GetTheInstance().GetItems() )
+            [this]( const VECTOR2D& aPos )
             {
-                for( DS_DRAW_ITEM_BASE* drawItem : dataItem->GetDrawItems() )
+                int       threshold = KiROUND( getView()->ToWorld( HITTEST_THRESHOLD_PIXELS ) );
+                EDA_ITEM* item = nullptr;
+
+                for( DS_DATA_ITEM* dataItem : DS_DATA_MODEL::GetTheInstance().GetItems() )
                 {
-                    if( drawItem->HitTest( aPos, threshold ) )
+                    for( DS_DRAW_ITEM_BASE* drawItem : dataItem->GetDrawItems() )
                     {
-                        item = drawItem;
-                        break;
+                        if( drawItem->HitTest( aPos, threshold ) )
+                        {
+                            item = drawItem;
+                            break;
+                        }
                     }
                 }
-            }
 
-            if( m_pickerItem != item )
-            {
-                PL_SELECTION_TOOL* selectionTool = m_toolMgr->GetTool<PL_SELECTION_TOOL>();
+                if( m_pickerItem != item )
+                {
+                    PL_SELECTION_TOOL* selectionTool = m_toolMgr->GetTool<PL_SELECTION_TOOL>();
 
-                if( m_pickerItem )
-                    selectionTool->UnbrightenItem( m_pickerItem );
+                    if( m_pickerItem )
+                        selectionTool->UnbrightenItem( m_pickerItem );
 
-                m_pickerItem = item;
+                    m_pickerItem = item;
 
-                if( m_pickerItem )
-                    selectionTool->BrightenItem( m_pickerItem );
-            }
-        } );
+                    if( m_pickerItem )
+                        selectionTool->BrightenItem( m_pickerItem );
+                }
+            } );
 
     picker->SetFinalizeHandler(
-        [this] ( const int& aFinalState [[maybe_unused]] )
-        {
-            if( m_pickerItem )
-                m_toolMgr->GetTool<PL_SELECTION_TOOL>()->UnbrightenItem( m_pickerItem );
+            [this]( const int& aFinalState [[maybe_unused]] )
+            {
+                if( m_pickerItem )
+                    m_toolMgr->GetTool<PL_SELECTION_TOOL>()->UnbrightenItem( m_pickerItem );
 
-            // Wake the selection tool after exiting to ensure the cursor gets updated
-            m_toolMgr->PostAction( ACTIONS::selectionActivate );
-        } );
+                // Wake the selection tool after exiting to ensure the cursor gets updated
+                m_toolMgr->PostAction( ACTIONS::selectionActivate );
+            } );
 
     m_toolMgr->RunAction( ACTIONS::pickerTool, &aEvent );
 
@@ -588,17 +586,17 @@ int PL_EDIT_TOOL::Paste( const TOOL_EVENT& aEvent [[maybe_unused]] )
 
 void PL_EDIT_TOOL::setTransitions()
 {
-    Go( &PL_EDIT_TOOL::Main,                      PL_ACTIONS::move.MakeEvent() );
+    Go( &PL_EDIT_TOOL::Main, PL_ACTIONS::move.MakeEvent() );
 
     Go( &PL_EDIT_TOOL::ImportDrawingSheetContent, PL_ACTIONS::appendImportedDrawingSheet.MakeEvent() );
 
-    Go( &PL_EDIT_TOOL::Undo,                      ACTIONS::undo.MakeEvent() );
-    Go( &PL_EDIT_TOOL::Redo,                      ACTIONS::redo.MakeEvent() );
+    Go( &PL_EDIT_TOOL::Undo, ACTIONS::undo.MakeEvent() );
+    Go( &PL_EDIT_TOOL::Redo, ACTIONS::redo.MakeEvent() );
 
-    Go( &PL_EDIT_TOOL::Cut,                       ACTIONS::cut.MakeEvent() );
-    Go( &PL_EDIT_TOOL::Copy,                      ACTIONS::copy.MakeEvent() );
-    Go( &PL_EDIT_TOOL::Paste,                     ACTIONS::paste.MakeEvent() );
-    Go( &PL_EDIT_TOOL::DoDelete,                  ACTIONS::doDelete.MakeEvent() );
+    Go( &PL_EDIT_TOOL::Cut, ACTIONS::cut.MakeEvent() );
+    Go( &PL_EDIT_TOOL::Copy, ACTIONS::copy.MakeEvent() );
+    Go( &PL_EDIT_TOOL::Paste, ACTIONS::paste.MakeEvent() );
+    Go( &PL_EDIT_TOOL::DoDelete, ACTIONS::doDelete.MakeEvent() );
 
-    Go( &PL_EDIT_TOOL::InteractiveDelete,         ACTIONS::deleteTool.MakeEvent() );
+    Go( &PL_EDIT_TOOL::InteractiveDelete, ACTIONS::deleteTool.MakeEvent() );
 }

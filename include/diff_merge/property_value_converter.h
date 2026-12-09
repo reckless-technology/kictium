@@ -49,8 +49,7 @@ namespace KICAD_DIFF
  * type; the differ can use that as a signal to omit the property from its delta
  * rather than producing a bogus comparison.
  */
-KICOMMON_API DIFF_VALUE WxAnyToDiffValue( const wxAny& aValue,
-                                          PROPERTY_BASE* aProperty = nullptr );
+KICOMMON_API DIFF_VALUE WxAnyToDiffValue( const wxAny& aValue, PROPERTY_BASE* aProperty = nullptr );
 
 
 /**

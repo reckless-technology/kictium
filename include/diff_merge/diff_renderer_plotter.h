@@ -39,10 +39,10 @@ namespace KICAD_DIFF
  */
 struct PLOTTER_RENDER_OPTIONS
 {
-    int  dpi        = 300;
-    int  pixelWidth = 0;   // 0 = auto from bbox + dpi
-    int  pixelHeight = 0;
-    bool antialias  = true;
+    int              dpi = 300;
+    int              pixelWidth = 0; // 0 = auto from bbox + dpi
+    int              pixelHeight = 0;
+    bool             antialias = true;
     DIFF_COLOR_THEME theme;
 };
 
@@ -58,17 +58,13 @@ struct PLOTTER_RENDER_OPTIONS
  * the change overlay for a fuller render (matches the GAL renderer's
  * widget behavior); the API stays stable.
  */
-bool RenderSceneToPng( const DIFF_SCENE&             aScene,
-                                    const wxString&               aOutputPath,
-                                    const PLOTTER_RENDER_OPTIONS& aOptions );
+bool RenderSceneToPng( const DIFF_SCENE& aScene, const wxString& aOutputPath, const PLOTTER_RENDER_OPTIONS& aOptions );
 
 
 /**
  * Render a DIFF_SCENE to an SVG file. Returns true on success.
  */
-bool RenderSceneToSvg( const DIFF_SCENE&             aScene,
-                                    const wxString&               aOutputPath,
-                                    const PLOTTER_RENDER_OPTIONS& aOptions );
+bool RenderSceneToSvg( const DIFF_SCENE& aScene, const wxString& aOutputPath, const PLOTTER_RENDER_OPTIONS& aOptions );
 
 
 /**

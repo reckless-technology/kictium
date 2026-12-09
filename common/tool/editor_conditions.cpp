@@ -109,8 +109,7 @@ SELECTION_CONDITION EDITOR_CONDITIONS::CursorSmallCrosshairs()
 
     wxCHECK( drwFrame, SELECTION_CONDITIONS::ShowNever );
 
-    return std::bind( &EDITOR_CONDITIONS::cursorFunc, _1, drwFrame,
-                      KIGFX::CROSS_HAIR_MODE::SMALL_CROSS );
+    return std::bind( &EDITOR_CONDITIONS::cursorFunc, _1, drwFrame, KIGFX::CROSS_HAIR_MODE::SMALL_CROSS );
 }
 
 
@@ -120,8 +119,7 @@ SELECTION_CONDITION EDITOR_CONDITIONS::CursorFullCrosshairs()
 
     wxCHECK( drwFrame, SELECTION_CONDITIONS::ShowNever );
 
-    return std::bind( &EDITOR_CONDITIONS::cursorFunc, _1, drwFrame,
-                      KIGFX::CROSS_HAIR_MODE::FULLSCREEN_CROSS );
+    return std::bind( &EDITOR_CONDITIONS::cursorFunc, _1, drwFrame, KIGFX::CROSS_HAIR_MODE::FULLSCREEN_CROSS );
 }
 
 
@@ -131,8 +129,7 @@ SELECTION_CONDITION EDITOR_CONDITIONS::Cursor45Crosshairs()
 
     wxCHECK( drwFrame, SELECTION_CONDITIONS::ShowNever );
 
-    return std::bind( &EDITOR_CONDITIONS::cursorFunc, _1, drwFrame,
-                      KIGFX::CROSS_HAIR_MODE::FULLSCREEN_DIAGONAL );
+    return std::bind( &EDITOR_CONDITIONS::cursorFunc, _1, drwFrame, KIGFX::CROSS_HAIR_MODE::FULLSCREEN_DIAGONAL );
 }
 
 

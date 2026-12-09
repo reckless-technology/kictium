@@ -28,22 +28,21 @@ void CollectDrillLineItems( BOARD* board, std::vector<DRILL_LINE_ITEM>& out )
 {
     out.clear();
 
-    auto addOrIncrement =
-            [&]( const DRILL_LINE_ITEM& d )
+    auto addOrIncrement = [&]( const DRILL_LINE_ITEM& d )
+    {
+        for( DRILL_LINE_ITEM& e : out )
+        {
+            if( e == d )
             {
-                for( DRILL_LINE_ITEM& e : out )
-                {
-                    if( e == d )
-                    {
-                        e.m_Qty++;
-                        return;
-                    }
-                }
+                e.m_Qty++;
+                return;
+            }
+        }
 
-                DRILL_LINE_ITEM n = d;
-                n.m_Qty = 1;
-                out.push_back( n );
-            };
+        DRILL_LINE_ITEM n = d;
+        n.m_Qty = 1;
+        out.push_back( n );
+    };
 
     if( !board )
         return;
@@ -99,4 +98,3 @@ void CollectDrillLineItems( BOARD* board, std::vector<DRILL_LINE_ITEM>& out )
         addOrIncrement( d );
     }
 }
-

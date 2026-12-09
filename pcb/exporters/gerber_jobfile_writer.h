@@ -32,10 +32,10 @@
 // A helper enum to handle sides of some layers (silk, mask)
 enum ONSIDE
 {
-    SIDE_NONE = 0,      // layers not present
-    SIDE_TOP = 1,       // top layer only
-    SIDE_BOTTOM = 2,    // bottom layer only
-    SIDE_BOTH = SIDE_TOP|SIDE_BOTTOM    // both layers
+    SIDE_NONE = 0,                     // layers not present
+    SIDE_TOP = 1,                      // top layer only
+    SIDE_BOTTOM = 2,                   // bottom layer only
+    SIDE_BOTH = SIDE_TOP | SIDE_BOTTOM // both layers
 };
 
 class BOARD;
@@ -47,8 +47,8 @@ class BOARD;
 class JOBFILE_PARAMS
 {
 public:
-    wxArrayString m_GerberFileList;         // the list of gerber filenames (without path)
-    std::vector<PCB_LAYER_ID> m_LayerId;    // the list of corresponding layer id
+    wxArrayString             m_GerberFileList; // the list of gerber filenames (without path)
+    std::vector<PCB_LAYER_ID> m_LayerId;        // the list of corresponding layer id
 };
 
 
@@ -69,9 +69,7 @@ class GERBER_JOBFILE_WRITER
 public:
     GERBER_JOBFILE_WRITER( BOARD* aPcb, REPORTER* aReporter = nullptr );
 
-    virtual ~GERBER_JOBFILE_WRITER()
-    {
-    }
+    virtual ~GERBER_JOBFILE_WRITER() {}
 
     /**
      * add a gerber file name and type in job file list
@@ -89,7 +87,7 @@ public:
      * @param aFullFilename = the full filename
      * @return true, or false if the file cannot be created
      */
-    bool  CreateJobFile( const wxString& aFullFilename );
+    bool CreateJobFile( const wxString& aFullFilename );
 
     /**
      * Creates an Gerber job file in JSON format
@@ -97,7 +95,7 @@ public:
      * @param aFullFilename = the full filename
      * @return true, or false if the file cannot be created
      */
-    bool  WriteJSONJobFile( const wxString& aFullFilename );
+    bool WriteJSONJobFile( const wxString& aFullFilename );
 
 private:
     /**
@@ -163,11 +161,11 @@ private:
     double mapValue( double aUiValue );
 
 private:
-    BOARD* m_pcb;                  // The board
-    REPORTER* m_reporter;          // a reporter for messages (can be null)
-    JOBFILE_PARAMS m_params;       // the list of various prms and data to write in a job file
-    double m_conversionUnits;      // scaling factor to convert brd units to gerber units (mm)
-    nlohmann::ordered_json m_json; // json document built by this class
+    BOARD*                 m_pcb;             // The board
+    REPORTER*              m_reporter;        // a reporter for messages (can be null)
+    JOBFILE_PARAMS         m_params;          // the list of various prms and data to write in a job file
+    double                 m_conversionUnits; // scaling factor to convert brd units to gerber units (mm)
+    nlohmann::ordered_json m_json;            // json document built by this class
 };
 
-#endif  //  #ifndef GERBER_JOBFILE_WRITER_H
+#endif //  #ifndef GERBER_JOBFILE_WRITER_H

@@ -45,10 +45,11 @@ BOOST_AUTO_TEST_CASE( BasicArithmetic )
 {
     EXPRESSION_EVALUATOR evaluator;
 
-    struct TestCase {
+    struct TestCase
+    {
         std::string expression;
         std::string expected;
-        bool shouldError;
+        bool        shouldError;
     };
 
     const std::vector<TestCase> cases = {
@@ -63,7 +64,7 @@ BOOST_AUTO_TEST_CASE( BasicArithmetic )
         // Order of operations
         { "@{2 + 3 * 4}", "14", false },
         { "@{(2 + 3) * 4}", "20", false },
-        { "@{2^3^2}", "512", false },  // Right associative
+        { "@{2^3^2}", "512", false }, // Right associative
         { "@{-5}", "-5", false },
         { "@{+5}", "5", false },
 
@@ -73,8 +74,8 @@ BOOST_AUTO_TEST_CASE( BasicArithmetic )
         { "@{3.5 * 2}", "7", false },
 
         // Edge cases
-        { "@{1 / 0}", "Text @{1 / 0} more text", true },  // Division by zero
-        { "@{1 % 0}", "Text @{1 % 0} more text", true },  // Modulo by zero
+        { "@{1 / 0}", "Text @{1 / 0} more text", true }, // Division by zero
+        { "@{1 % 0}", "Text @{1 % 0} more text", true }, // Modulo by zero
 
         // Multiple calculations in one string
         { "@{2 + 2} and @{3 * 3}", "4 and 9", false },
@@ -106,13 +107,14 @@ BOOST_AUTO_TEST_CASE( VariableSubstitution )
     // Set up some variables
     evaluator.SetVariable( "x", 10.0 );
     evaluator.SetVariable( "y", 5.0 );
-    evaluator.SetVariable( wxString("name"), wxString("KiCad") );
+    evaluator.SetVariable( wxString( "name" ), wxString( "KiCad" ) );
     evaluator.SetVariable( "version", 8.0 );
 
-    struct TestCase {
+    struct TestCase
+    {
         std::string expression;
         std::string expected;
-        bool shouldError;
+        bool        shouldError;
     };
 
     const std::vector<TestCase> cases = {
@@ -160,13 +162,14 @@ BOOST_AUTO_TEST_CASE( VariableSubstitution )
 BOOST_AUTO_TEST_CASE( StringOperations )
 {
     EXPRESSION_EVALUATOR evaluator;
-    evaluator.SetVariable( wxString("prefix"), wxString("Hello") );
-    evaluator.SetVariable( wxString("suffix"), wxString("World") );
+    evaluator.SetVariable( wxString( "prefix" ), wxString( "Hello" ) );
+    evaluator.SetVariable( wxString( "suffix" ), wxString( "World" ) );
 
-    struct TestCase {
+    struct TestCase
+    {
         std::string expression;
         std::string expected;
-        bool shouldError;
+        bool        shouldError;
     };
 
     const std::vector<TestCase> cases = {
@@ -199,11 +202,12 @@ BOOST_AUTO_TEST_CASE( MathematicalFunctions )
 {
     EXPRESSION_EVALUATOR evaluator;
 
-    struct TestCase {
+    struct TestCase
+    {
         std::string expression;
         std::string expected;
-        bool shouldError;
-        double tolerance;
+        bool        shouldError;
+        double      tolerance;
     };
 
     const std::vector<TestCase> cases = {
@@ -268,12 +272,13 @@ BOOST_AUTO_TEST_CASE( MathematicalFunctions )
 BOOST_AUTO_TEST_CASE( StringFunctions )
 {
     EXPRESSION_EVALUATOR evaluator;
-    evaluator.SetVariable( wxString("text"), wxString("Hello World") );
+    evaluator.SetVariable( wxString( "text" ), wxString( "Hello World" ) );
 
-    struct TestCase {
+    struct TestCase
+    {
         std::string expression;
         std::string expected;
-        bool shouldError;
+        bool        shouldError;
     };
 
     const std::vector<TestCase> cases = {
@@ -313,10 +318,11 @@ BOOST_AUTO_TEST_CASE( FormattingFunctions )
 {
     EXPRESSION_EVALUATOR evaluator;
 
-    struct TestCase {
+    struct TestCase
+    {
         std::string expression;
         std::string expected;
-        bool shouldError;
+        bool        shouldError;
     };
 
     const std::vector<TestCase> cases = {
@@ -350,22 +356,23 @@ BOOST_AUTO_TEST_CASE( DateTimeFunctions )
     // Note: These tests will be time-sensitive. We test the functions exist
     // and return reasonable values rather than exact matches.
 
-    struct TestCase {
+    struct TestCase
+    {
         std::string expression;
-        bool shouldContainNumbers;
-        bool shouldError;
+        bool        shouldContainNumbers;
+        bool        shouldError;
     };
 
     const std::vector<TestCase> cases = {
         // Date functions that return numbers (days since epoch)
         { "@{today()}", true, false },
-        { "@{now()}", true, false },  // Returns timestamp
+        { "@{now()}", true, false }, // Returns timestamp
 
         // Date formatting (these return specific dates so we can test exactly)
-        { "@{dateformat(0)}", false, false },  // Should format epoch date
+        { "@{dateformat(0)}", false, false }, // Should format epoch date
         { "@{dateformat(0, \"ISO\")}", false, false },
         { "@{dateformat(0, \"US\")}", false, false },
-        { "@{weekdayname(0)}", false, false },  // Should return weekday name
+        { "@{weekdayname(0)}", false, false }, // Should return weekday name
     };
 
     for( const auto& testCase : cases )
@@ -385,17 +392,20 @@ BOOST_AUTO_TEST_CASE( DateTimeFunctions )
             {
                 // Result should be a number
                 BOOST_CHECK( std::all_of( result.begin(), result.end(),
-                    []( char c ) { return std::isdigit( c ) || c == '.' || c == '-'; } ) );
+                                          []( char c )
+                                          {
+                                              return std::isdigit( c ) || c == '.' || c == '-';
+                                          } ) );
             }
         }
     }
 
     // Test specific date formatting with known values
     auto result1 = evaluator.Evaluate( "@{dateformat(0, \"ISO\")}" );
-    BOOST_CHECK_EQUAL( result1, "1970-01-01" );  // Unix epoch
+    BOOST_CHECK_EQUAL( result1, "1970-01-01" ); // Unix epoch
 
     auto result2 = evaluator.Evaluate( "@{weekdayname(0)}" );
-    BOOST_CHECK_EQUAL( result2, "Thursday" );  // Unix epoch was a Thursday
+    BOOST_CHECK_EQUAL( result2, "Thursday" ); // Unix epoch was a Thursday
 }
 
 /**
@@ -458,10 +468,11 @@ BOOST_AUTO_TEST_CASE( ConditionalFunctions )
     evaluator.SetVariable( "x", 10.0 );
     evaluator.SetVariable( "y", 5.0 );
 
-    struct TestCase {
+    struct TestCase
+    {
         std::string expression;
         std::string expected;
-        bool shouldError;
+        bool        shouldError;
     };
 
     const std::vector<TestCase> cases = {
@@ -501,7 +512,7 @@ BOOST_AUTO_TEST_CASE( RandomFunctions )
     BOOST_CHECK_LT( randomValue, 1.0 );
 
     // Test that consecutive calls return different values (with high probability)
-    auto result2 = evaluator.Evaluate( "@{random()}" );
+    auto   result2 = evaluator.Evaluate( "@{random()}" );
     double randomValue2 = wxStrtod( result2, nullptr );
 
     // It's theoretically possible these could be equal, but extremely unlikely
@@ -515,9 +526,10 @@ BOOST_AUTO_TEST_CASE( ErrorHandling )
 {
     EXPRESSION_EVALUATOR evaluator;
 
-    struct TestCase {
+    struct TestCase
+    {
         std::string expression;
-        bool shouldError;
+        bool        shouldError;
         std::string description;
     };
 
@@ -551,13 +563,11 @@ BOOST_AUTO_TEST_CASE( ErrorHandling )
 
         if( testCase.shouldError )
         {
-            BOOST_CHECK_MESSAGE( evaluator.HasErrors(),
-                                 "Expected error for: " + testCase.description );
+            BOOST_CHECK_MESSAGE( evaluator.HasErrors(), "Expected error for: " + testCase.description );
         }
         else
         {
-            BOOST_CHECK_MESSAGE( !evaluator.HasErrors(),
-                                 "Unexpected error for: " + testCase.description );
+            BOOST_CHECK_MESSAGE( !evaluator.HasErrors(), "Unexpected error for: " + testCase.description );
         }
     }
 }
@@ -571,16 +581,17 @@ BOOST_AUTO_TEST_CASE( ComplexExpressions )
     evaluator.SetVariable( "pi", 3.14159 );
     evaluator.SetVariable( "radius", 5.0 );
 
-    struct TestCase {
+    struct TestCase
+    {
         std::string expression;
         std::string expected;
-        double tolerance;
+        double      tolerance;
     };
 
     const std::vector<TestCase> cases = {
         // Complex mathematical expressions
-        { "@{2 * ${pi} * ${radius}}", "31.42", 0.01 },  // Circumference
-        { "@{${pi} * pow(${radius}, 2)}", "78.54", 0.01 },  // Area
+        { "@{2 * ${pi} * ${radius}}", "31.42", 0.01 },     // Circumference
+        { "@{${pi} * pow(${radius}, 2)}", "78.54", 0.01 }, // Area
         { "@{sqrt(pow(3, 2) + pow(4, 2))}", "5", 0.001 },  // Pythagorean theorem
 
         // Nested function calls
@@ -594,14 +605,14 @@ BOOST_AUTO_TEST_CASE( ComplexExpressions )
 
     for( const auto& testCase : cases )
     {
-        auto result = evaluator.Evaluate( testCase.expression );
+        auto        result = evaluator.Evaluate( testCase.expression );
         std::string resultStr = result.ToStdString();
         BOOST_CHECK( !evaluator.HasErrors() );
 
         if( testCase.tolerance > 0 )
         {
             // Extract numeric part for comparison
-            std::regex numberRegex( R"([\d.]+)" );
+            std::regex  numberRegex( R"([\d.]+)" );
             std::smatch match;
 
             if( std::regex_search( resultStr, match, numberRegex ) )
@@ -629,7 +640,7 @@ BOOST_AUTO_TEST_CASE( Performance )
     std::string largeExpression = "Result: ";
     for( int i = 0; i < 50; ++i )
     {
-        largeExpression += "@{" + std::to_string(i) + " * 2} ";
+        largeExpression += "@{" + std::to_string( i ) + " * 2} ";
     }
 
     wxString result;

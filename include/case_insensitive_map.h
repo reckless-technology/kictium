@@ -28,10 +28,7 @@ namespace DETAIL
 {
 struct CASE_INSENSITIVE_COMPARER final
 {
-    bool operator()( const wxString& aLhs, const wxString& aRhs ) const noexcept
-    {
-        return aLhs.CmpNoCase( aRhs ) < 0;
-    }
+    bool operator()( const wxString& aLhs, const wxString& aRhs ) const noexcept { return aLhs.CmpNoCase( aRhs ) < 0; }
 };
 } // namespace DETAIL
 

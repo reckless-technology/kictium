@@ -39,13 +39,10 @@ class KICOMMON_API TEXT_CTRL_EVAL : public wxTextCtrl
 {
 public:
     TEXT_CTRL_EVAL( wxWindow* aParent, wxWindowID aId, const wxString& aValue = wxEmptyString,
-                    const wxPoint& aPos = wxDefaultPosition, const wxSize& aSize = wxDefaultSize,
-                    long aStyle = 0, const wxValidator& aValidator = wxDefaultValidator,
-                    const wxString& aName = wxTextCtrlNameStr );
+                    const wxPoint& aPos = wxDefaultPosition, const wxSize& aSize = wxDefaultSize, long aStyle = 0,
+                    const wxValidator& aValidator = wxDefaultValidator, const wxString& aName = wxTextCtrlNameStr );
 
-    virtual ~TEXT_CTRL_EVAL()
-    {
-    }
+    virtual ~TEXT_CTRL_EVAL() {}
 
     void SetCustomEval( std::function<void( TEXT_CTRL_EVAL* aCtrl )> aCustomEval )
     {
@@ -92,4 +89,3 @@ private:
     std::optional<std::function<void( TEXT_CTRL_EVAL* aCtrl )>> m_customEval;
     bool                                                        m_deferToBinder;
 };
-

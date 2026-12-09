@@ -79,7 +79,7 @@ bool KIDIALOG::Show( bool aShow )
     // Has the user asked not to show the dialog again?
     // Note that we don't save a Cancel value unless the Cancel button is being used for some
     // other function (which is actually more common than it being used for Cancel).
-    if( IsCheckBoxChecked() && (!m_cancelMeansCancel || ret != wxID_CANCEL ) )
+    if( IsCheckBoxChecked() && ( !m_cancelMeansCancel || ret != wxID_CANCEL ) )
         g_doNotShowAgainDlgs[m_hash] = ret;
 
     return ret;
@@ -99,7 +99,7 @@ int KIDIALOG::ShowModal()
     // Has the user asked not to show the dialog again?
     // Note that we don't save a Cancel value unless the Cancel button is being used for some
     // other function (which is actually more common than it being used for Cancel).
-    if( IsCheckBoxChecked() && (!m_cancelMeansCancel || ret != wxID_CANCEL ) )
+    if( IsCheckBoxChecked() && ( !m_cancelMeansCancel || ret != wxID_CANCEL ) )
         g_doNotShowAgainDlgs[m_hash] = ret;
 
     return ret;
@@ -113,11 +113,11 @@ wxString KIDIALOG::getCaption( KD_TYPE aType, const wxString& aCaption )
 
     switch( aType )
     {
-    case KD_NONE:       /* fall through */
-    case KD_INFO:       return _( "Message" );
-    case KD_QUESTION:   return _( "Question" );
-    case KD_WARNING:    return _( "Warning" );
-    case KD_ERROR:      return _( "Error" );
+    case KD_NONE: /* fall through */
+    case KD_INFO: return _( "Message" );
+    case KD_QUESTION: return _( "Question" );
+    case KD_WARNING: return _( "Warning" );
+    case KD_ERROR: return _( "Error" );
     }
 
     return wxEmptyString;
@@ -130,13 +130,12 @@ long KIDIALOG::getStyle( KD_TYPE aType )
 
     switch( aType )
     {
-    case KD_NONE:       break;
-    case KD_INFO:       style |= wxICON_INFORMATION; break;
-    case KD_QUESTION:   style |= wxICON_QUESTION;    break;
-    case KD_WARNING:    style |= wxICON_WARNING;     break;
-    case KD_ERROR:      style |= wxICON_ERROR;       break;
+    case KD_NONE: break;
+    case KD_INFO: style |= wxICON_INFORMATION; break;
+    case KD_QUESTION: style |= wxICON_QUESTION; break;
+    case KD_WARNING: style |= wxICON_WARNING; break;
+    case KD_ERROR: style |= wxICON_ERROR; break;
     }
 
     return style;
 }
-

@@ -70,7 +70,7 @@
 
 // Only a single KIWAY is supported in this single_top top level component,
 // which is dedicated to loading only a single DSO.
-KIWAY    Kiway( KFCTL_STANDALONE );
+KIWAY Kiway( KFCTL_STANDALONE );
 
 
 // implement a PGM_BASE and a wxApp side by side:
@@ -111,19 +111,19 @@ static struct PGM_SINGLE_TOP : public PGM_BASE
         }
     }
 
-    void MacOpenFile( const wxString& aFileName )   override
+    void MacOpenFile( const wxString& aFileName ) override
     {
-        wxFileName  filename( aFileName );
+        wxFileName filename( aFileName );
 
         if( filename.FileExists() )
         {
-    #if 0
+#if 0
             // this pulls in EDA_DRAW_FRAME type info, which we don't want in
             // the single_top link image.
             KIWAY_PLAYER* frame = dynamic_cast<KIWAY_PLAYER*>( App().GetTopWindow() );
-    #else
+#else
             KIWAY_PLAYER* frame = (KIWAY_PLAYER*) App().GetTopWindow();
-    #endif
+#endif
             if( frame )
             {
                 if( wxWindow* blocking_win = frame->Kiway().GetBlockingDialog() )
@@ -142,26 +142,27 @@ static struct PGM_SINGLE_TOP : public PGM_BASE
 // as plain text.
 // This helper class is just used to force wxHtmlWinParser initialization
 // see https://groups.google.com/forum/#!topic/wx-users/FF0zv5qGAT0
-class HtmlModule: public wxModule
+class HtmlModule : public wxModule
 {
 public:
-    HtmlModule() { }
-    virtual bool OnInit() override { AddDependency( CLASSINFO( wxHtmlWinParser ) ); return true; };
+    HtmlModule() {}
+    virtual bool OnInit() override
+    {
+        AddDependency( CLASSINFO( wxHtmlWinParser ) );
+        return true;
+    };
     virtual void OnExit() override {};
 
 private:
     wxDECLARE_DYNAMIC_CLASS( HtmlModule );
 };
 
-wxIMPLEMENT_DYNAMIC_CLASS(HtmlModule, wxModule);
+wxIMPLEMENT_DYNAMIC_CLASS( HtmlModule, wxModule );
 
 
 #ifdef NDEBUG
 // Define a custom assertion handler
-void CustomAssertHandler( const wxString& file,
-                          int line,
-                          const wxString& func,
-                          const wxString& cond,
+void CustomAssertHandler( const wxString& file, int line, const wxString& func, const wxString& cond,
                           const wxString& msg )
 {
     Pgm().HandleAssert( file, line, func, cond, msg );
@@ -175,7 +176,8 @@ void CustomAssertHandler( const wxString& file,
  */
 struct APP_SINGLE_TOP : public wxApp
 {
-    APP_SINGLE_TOP() : wxApp()
+    APP_SINGLE_TOP() :
+            wxApp()
     {
         SetPgm( &program );
 
@@ -227,7 +229,7 @@ struct APP_SINGLE_TOP : public wxApp
         return false;
     }
 
-    int  OnExit() override
+    int OnExit() override
     {
         // Drain wxPendingDelete (frames deferred via Destroy()) before tearing down
         // PGM_BASE singletons. On macOS the dock-quit path leaves frames in this
@@ -249,7 +251,7 @@ struct APP_SINGLE_TOP : public wxApp
         {
             ret = wxApp::OnRun();
         }
-        catch(...)
+        catch( ... )
         {
             Pgm().HandleException( std::current_exception() );
         }
@@ -259,15 +261,9 @@ struct APP_SINGLE_TOP : public wxApp
         return ret;
     }
 
-    int FilterEvent( wxEvent& aEvent ) override
-    {
-        return Pgm().FilterAppEvent( aEvent );
-    }
+    int FilterEvent( wxEvent& aEvent ) override { return Pgm().FilterAppEvent( aEvent ); }
 
-    void OnUnhandledException() override
-    {
-        Pgm().HandleException( std::current_exception(), true );
-    }
+    void OnUnhandledException() override { Pgm().HandleException( std::current_exception(), true ); }
 
 #if defined( DEBUG )
     /**
@@ -288,7 +284,7 @@ struct APP_SINGLE_TOP : public wxApp
             Pgm().HandleException( std::current_exception() );
         }
 
-        return false;   // continue on. Return false to abort program
+        return false; // continue on. Return false to abort program
     }
 #endif
 
@@ -301,10 +297,7 @@ struct APP_SINGLE_TOP : public wxApp
      *
      * @see http://wiki.wxwidgets.org/WxMac-specific_topics
      */
-    void MacOpenFile( const wxString& aFileName ) override
-    {
-        Pgm().MacOpenFile( aFileName );
-    }
+    void MacOpenFile( const wxString& aFileName ) override { Pgm().MacOpenFile( aFileName ); }
 
 #endif
 };
@@ -314,7 +307,7 @@ IMPLEMENT_APP( APP_SINGLE_TOP )
 
 bool PGM_SINGLE_TOP::OnPgmInit()
 {
-#if defined(DEBUG)
+#if defined( DEBUG )
     wxString absoluteArgv0 = wxStandardPaths::Get().GetExecutablePath();
 
     if( !wxIsAbsolutePath( absoluteArgv0 ) )
@@ -347,7 +340,7 @@ bool PGM_SINGLE_TOP::OnPgmInit()
         return false;
     }
 
-#if !defined(BUILD_KIWAY_DLL)
+#if !defined( BUILD_KIWAY_DLL )
 
     // Only pcb_calculator uses this code currently, as it is not split to use
     // single_top as a link image separate from a *.kiface.
@@ -356,7 +349,7 @@ bool PGM_SINGLE_TOP::OnPgmInit()
     // Get the getter, it is statically linked into this binary image.
     KIFACE_GETTER_FUNC* ki_getter = &KIFACE_GETTER;
 
-    int  kiface_version;
+    int kiface_version;
 
     // Get the KIFACE.
     KIFACE* kiface = ki_getter( &kiface_version, KIFACE_VERSION, this );
@@ -403,7 +396,7 @@ bool PGM_SINGLE_TOP::OnPgmInit()
     // Load library tables after startup wizard
     GetLibraryManager().LoadGlobalTables();
 
-    App().SetTopWindow( frame );      // wxApp gets a face.
+    App().SetTopWindow( frame ); // wxApp gets a face.
     App().SetAppDisplayName( frame->GetAboutTitle() );
 
     wxString relaunchDisplayName = frame->GetAboutTitle() + " " + GetProductMajorMinorVersion();
@@ -422,11 +415,10 @@ bool PGM_SINGLE_TOP::OnPgmInit()
     std::vector<wxString> fileArgs;
 
 
-    static const wxCmdLineEntryDesc desc[] = {
-        { wxCMD_LINE_PARAM, nullptr, nullptr, "File to load", wxCMD_LINE_VAL_STRING,
-          wxCMD_LINE_PARAM_MULTIPLE | wxCMD_LINE_PARAM_OPTIONAL },
-        { wxCMD_LINE_NONE, nullptr, nullptr, nullptr, wxCMD_LINE_VAL_NONE, 0 }
-    };
+    static const wxCmdLineEntryDesc desc[] = { { wxCMD_LINE_PARAM, nullptr, nullptr, "File to load",
+                                                 wxCMD_LINE_VAL_STRING,
+                                                 wxCMD_LINE_PARAM_MULTIPLE | wxCMD_LINE_PARAM_OPTIONAL },
+                                               { wxCMD_LINE_NONE, nullptr, nullptr, nullptr, wxCMD_LINE_VAL_NONE, 0 } };
 
     wxCmdLineParser parser( App().argc, App().argv );
     parser.SetDesc( desc );
@@ -451,7 +443,7 @@ bool PGM_SINGLE_TOP::OnPgmInit()
         {
             wxFileName argv1( fileArgs[0] );
 
-#if defined(PGM_DATA_FILE_EXT)
+#if defined( PGM_DATA_FILE_EXT )
             // PGM_DATA_FILE_EXT, if present, may be different for each compile,
             // it may come from CMake on the compiler command line, but often does not.
             // This facility is mostly useful for those program footprints

@@ -43,12 +43,11 @@ BOOST_AUTO_TEST_SUITE( ConstraintSolverAuthoring )
 
 BOOST_AUTO_TEST_CASE( BuildParallelFromTwoSegments )
 {
-    BOARD board;
+    BOARD      board;
     PCB_SHAPE* a = addSegment( board, { 0, 0 }, { 10 * MM, 0 } );
     PCB_SHAPE* b = addSegment( board, { 0, 5 * MM }, { 10 * MM, 6 * MM } );
 
-    std::unique_ptr<PCB_CONSTRAINT> c =
-            BuildConstraintFromItems( &board, PCB_CONSTRAINT_TYPE::PARALLEL, { a, b } );
+    std::unique_ptr<PCB_CONSTRAINT> c = BuildConstraintFromItems( &board, PCB_CONSTRAINT_TYPE::PARALLEL, { a, b } );
 
     BOOST_REQUIRE( c );
     BOOST_REQUIRE_EQUAL( c->GetMembers().size(), 2 );
@@ -60,11 +59,10 @@ BOOST_AUTO_TEST_CASE( BuildParallelFromTwoSegments )
 
 BOOST_AUTO_TEST_CASE( BuildFixedLengthMeasuresGeometry )
 {
-    BOARD board;
+    BOARD      board;
     PCB_SHAPE* seg = addSegment( board, { 0, 0 }, { 7 * MM, 0 } );
 
-    std::unique_ptr<PCB_CONSTRAINT> c =
-            BuildConstraintFromItems( &board, PCB_CONSTRAINT_TYPE::FIXED_LENGTH, { seg } );
+    std::unique_ptr<PCB_CONSTRAINT> c = BuildConstraintFromItems( &board, PCB_CONSTRAINT_TYPE::FIXED_LENGTH, { seg } );
 
     BOOST_REQUIRE( c );
     BOOST_REQUIRE( c->HasValue() );
@@ -74,9 +72,9 @@ BOOST_AUTO_TEST_CASE( BuildFixedLengthMeasuresGeometry )
 
 BOOST_AUTO_TEST_CASE( BuildAngularMeasuresAngle )
 {
-    BOARD board;
-    PCB_SHAPE* a = addSegment( board, { 0, 0 }, { 10 * MM, 0 } );        // along +x
-    PCB_SHAPE* b = addSegment( board, { 0, 0 }, { 0, 10 * MM } );        // along +y (90 deg)
+    BOARD      board;
+    PCB_SHAPE* a = addSegment( board, { 0, 0 }, { 10 * MM, 0 } ); // along +x
+    PCB_SHAPE* b = addSegment( board, { 0, 0 }, { 0, 10 * MM } ); // along +y (90 deg)
 
     std::unique_ptr<PCB_CONSTRAINT> c =
             BuildConstraintFromItems( &board, PCB_CONSTRAINT_TYPE::ANGULAR_DIMENSION, { a, b } );
@@ -84,15 +82,15 @@ BOOST_AUTO_TEST_CASE( BuildAngularMeasuresAngle )
     BOOST_REQUIRE( c );
     BOOST_REQUIRE_EQUAL( c->GetMembers().size(), 2 );
     BOOST_REQUIRE( c->HasValue() );
-    BOOST_CHECK_CLOSE( *c->GetValue(), 90.0, 1e-6 );   // degrees
+    BOOST_CHECK_CLOSE( *c->GetValue(), 90.0, 1e-6 ); // degrees
 }
 
 
 BOOST_AUTO_TEST_CASE( BuildAngularIsUndirectedCorner )
 {
-    BOARD board;
-    PCB_SHAPE* a = addSegment( board, { 0, 0 }, { 10 * MM, 0 } );        // ray +x
-    PCB_SHAPE* b = addSegment( board, { 0, 0 }, { 0, -10 * MM } );       // ray -y
+    BOARD      board;
+    PCB_SHAPE* a = addSegment( board, { 0, 0 }, { 10 * MM, 0 } );  // ray +x
+    PCB_SHAPE* b = addSegment( board, { 0, 0 }, { 0, -10 * MM } ); // ray -y
 
     std::unique_ptr<PCB_CONSTRAINT> c =
             BuildConstraintFromItems( &board, PCB_CONSTRAINT_TYPE::ANGULAR_DIMENSION, { a, b } );
@@ -110,8 +108,8 @@ BOOST_AUTO_TEST_CASE( BuildAngularIsUndirectedCorner )
 BOOST_AUTO_TEST_CASE( BuildAngularObtuseCornerInvariant )
 {
     const VECTOR2I vertex{ 0, 0 };
-    const VECTOR2I aFar{ 10 * MM, 0 };          // ray at 0 deg
-    const VECTOR2I bFar{ -5 * MM, 8660254 };    // ray at 120 deg (10 mm at 120)
+    const VECTOR2I aFar{ 10 * MM, 0 };       // ray at 0 deg
+    const VECTOR2I bFar{ -5 * MM, 8660254 }; // ray at 120 deg (10 mm at 120)
 
     for( bool swapA : { false, true } )
     {
@@ -120,16 +118,14 @@ BOOST_AUTO_TEST_CASE( BuildAngularObtuseCornerInvariant )
             for( bool swapOrder : { false, true } )
             {
                 BOARD      board;
-                PCB_SHAPE* a = swapA ? addSegment( board, aFar, vertex )
-                                     : addSegment( board, vertex, aFar );
-                PCB_SHAPE* b = swapB ? addSegment( board, bFar, vertex )
-                                     : addSegment( board, vertex, bFar );
+                PCB_SHAPE* a = swapA ? addSegment( board, aFar, vertex ) : addSegment( board, vertex, aFar );
+                PCB_SHAPE* b = swapB ? addSegment( board, bFar, vertex ) : addSegment( board, vertex, bFar );
 
-                std::vector<BOARD_ITEM*> items = swapOrder ? std::vector<BOARD_ITEM*>{ b, a }
-                                                           : std::vector<BOARD_ITEM*>{ a, b };
+                std::vector<BOARD_ITEM*> items =
+                        swapOrder ? std::vector<BOARD_ITEM*>{ b, a } : std::vector<BOARD_ITEM*>{ a, b };
 
-                std::unique_ptr<PCB_CONSTRAINT> c = BuildConstraintFromItems(
-                        &board, PCB_CONSTRAINT_TYPE::ANGULAR_DIMENSION, items );
+                std::unique_ptr<PCB_CONSTRAINT> c =
+                        BuildConstraintFromItems( &board, PCB_CONSTRAINT_TYPE::ANGULAR_DIMENSION, items );
 
                 BOOST_REQUIRE( c );
                 BOOST_REQUIRE( c->HasValue() );
@@ -147,7 +143,7 @@ BOOST_AUTO_TEST_CASE( BuildAngularDomainEndpoints )
         BOARD      board;
         PCB_SHAPE* a = addSegment( board, { 0, 0 }, { 10 * MM, 0 } );
         PCB_SHAPE* b = addSegment( board, { 0, 0 }, { 20 * MM, 0 } );
-        auto c = BuildConstraintFromItems( &board, PCB_CONSTRAINT_TYPE::ANGULAR_DIMENSION, { a, b } );
+        auto       c = BuildConstraintFromItems( &board, PCB_CONSTRAINT_TYPE::ANGULAR_DIMENSION, { a, b } );
         BOOST_REQUIRE( c && c->HasValue() );
         BOOST_CHECK_SMALL( *c->GetValue(), 1e-3 );
     }
@@ -156,7 +152,7 @@ BOOST_AUTO_TEST_CASE( BuildAngularDomainEndpoints )
         BOARD      board;
         PCB_SHAPE* a = addSegment( board, { 0, 0 }, { -10 * MM, 0 } );
         PCB_SHAPE* b = addSegment( board, { 0, 0 }, { 10 * MM, 0 } );
-        auto c = BuildConstraintFromItems( &board, PCB_CONSTRAINT_TYPE::ANGULAR_DIMENSION, { a, b } );
+        auto       c = BuildConstraintFromItems( &board, PCB_CONSTRAINT_TYPE::ANGULAR_DIMENSION, { a, b } );
         BOOST_REQUIRE( c && c->HasValue() );
         BOOST_CHECK_CLOSE( *c->GetValue(), 180.0, 1e-3 );
     }
@@ -168,8 +164,8 @@ BOOST_AUTO_TEST_CASE( BuildAngularDomainEndpoints )
 BOOST_AUTO_TEST_CASE( BuildAngularDisconnectedLines )
 {
     BOARD      board;
-    PCB_SHAPE* a = addSegment( board, { 0, 0 }, { 10 * MM, 0 } );          // ray +x
-    PCB_SHAPE* b = addSegment( board, { 0, 2 * MM }, { 0, 12 * MM } );     // ray +y, 2 mm gap
+    PCB_SHAPE* a = addSegment( board, { 0, 0 }, { 10 * MM, 0 } );      // ray +x
+    PCB_SHAPE* b = addSegment( board, { 0, 2 * MM }, { 0, 12 * MM } ); // ray +y, 2 mm gap
 
     std::unique_ptr<PCB_CONSTRAINT> c =
             BuildConstraintFromItems( &board, PCB_CONSTRAINT_TYPE::ANGULAR_DIMENSION, { a, b } );
@@ -183,7 +179,7 @@ BOOST_AUTO_TEST_CASE( BuildAngularDisconnectedLines )
 
 BOOST_AUTO_TEST_CASE( WrongSelectionYieldsNoConstraint )
 {
-    BOARD board;
+    BOARD      board;
     PCB_SHAPE* a = addSegment( board, { 0, 0 }, { 10 * MM, 0 } );
 
     // Parallel needs two segments.
@@ -201,17 +197,16 @@ BOOST_AUTO_TEST_CASE( AngularRejectsZeroLengthSegment )
 {
     BOARD      board;
     PCB_SHAPE* a = addSegment( board, { 0, 0 }, { 10 * MM, 0 } );
-    PCB_SHAPE* zero = addSegment( board, { 5 * MM, 5 * MM }, { 5 * MM, 5 * MM } );   // no direction
+    PCB_SHAPE* zero = addSegment( board, { 5 * MM, 5 * MM }, { 5 * MM, 5 * MM } ); // no direction
 
-    BOOST_CHECK( !BuildConstraintFromItems( &board, PCB_CONSTRAINT_TYPE::ANGULAR_DIMENSION,
-                                            { a, zero } ) );
+    BOOST_CHECK( !BuildConstraintFromItems( &board, PCB_CONSTRAINT_TYPE::ANGULAR_DIMENSION, { a, zero } ) );
 }
 
 
 // The nearest-anchor picker snaps a click to the closest shape endpoint/center.
 BOOST_AUTO_TEST_CASE( NearestAnchorSnapsToEndpoint )
 {
-    BOARD board;
+    BOARD      board;
     PCB_SHAPE* seg = addSegment( board, { 0, 0 }, { 10 * MM, 0 } );
 
     // Close to the end (10mm,0): snaps to that segment's END.
@@ -232,19 +227,17 @@ BOOST_AUTO_TEST_CASE( NearestAnchorExcludesPickedHandleNotCoincident )
     PCB_SHAPE* a = addSegment( board, { 0, 0 }, { 10 * MM, 0 } );
     PCB_SHAPE* b = addSegment( board, { 10 * MM, 0 }, { 20 * MM, 0 } );
 
-    const VECTOR2I shared{ 10 * MM, 0 };   // a's END and b's START coincide here
+    const VECTOR2I shared{ 10 * MM, 0 }; // a's END and b's START coincide here
 
     std::optional<CONSTRAINT_MEMBER> first = NearestConstraintAnchor( &board, shared, 1 * MM );
     BOOST_REQUIRE( first.has_value() );
 
     // Exclude first handle still finds coincident endpoint as distinct member on b
-    std::optional<CONSTRAINT_MEMBER> second =
-            NearestConstraintAnchor( &board, shared, 1 * MM, { *first } );
+    std::optional<CONSTRAINT_MEMBER> second = NearestConstraintAnchor( &board, shared, 1 * MM, { *first } );
     BOOST_REQUIRE( second.has_value() );
     BOOST_CHECK( *second != *first );
     BOOST_CHECK( second->m_item != first->m_item );
-    BOOST_CHECK( ConstraintAnchorPosition( &board, *first )
-                 == ConstraintAnchorPosition( &board, *second ) );
+    BOOST_CHECK( ConstraintAnchorPosition( &board, *first ) == ConstraintAnchorPosition( &board, *second ) );
 
     // Two handles are shape a and shape b own endpoints at the shared point
     BOOST_CHECK( ( first->m_item == a->m_Uuid && second->m_item == b->m_Uuid )
@@ -267,8 +260,7 @@ BOOST_AUTO_TEST_CASE( ApplyIsOneUndoStep )
     PCB_SHAPE* a = addSegment( board, { 0, 0 }, { 10 * MM, 0 } );
     PCB_SHAPE* b = addSegment( board, { 0, 5 * MM }, { 10 * MM, 6 * MM } );
 
-    std::unique_ptr<PCB_CONSTRAINT> c =
-            BuildConstraintFromItems( &board, PCB_CONSTRAINT_TYPE::PARALLEL, { a, b } );
+    std::unique_ptr<PCB_CONSTRAINT> c = BuildConstraintFromItems( &board, PCB_CONSTRAINT_TYPE::PARALLEL, { a, b } );
     BOOST_REQUIRE( c );
 
     BOARD_COMMIT commit( tool );
@@ -279,7 +271,7 @@ BOOST_AUTO_TEST_CASE( ApplyIsOneUndoStep )
 
     // Authoring then reverting (here a subsequent removal) returns to no constraints in one step.
     PCB_CONSTRAINT* added = board.Constraints().front();
-    BOARD_COMMIT removeCommit( tool );
+    BOARD_COMMIT    removeCommit( tool );
     removeCommit.Remove( added );
     removeCommit.Push( wxT( "remove constraint" ) );
 
@@ -313,10 +305,9 @@ BOOST_AUTO_TEST_CASE( InitialValueDefaultsToMeasured )
 {
     std::map<PCB_CONSTRAINT_TYPE, double> remembered;
 
-    BOOST_CHECK_CLOSE( InitialConstraintValue( PCB_CONSTRAINT_TYPE::FIXED_LENGTH, 7.0 * MM, remembered ),
-                       7.0 * MM, 1e-6 );
-    BOOST_CHECK_CLOSE( InitialConstraintValue( PCB_CONSTRAINT_TYPE::ARC_ANGLE, 90.0, remembered ), 90.0,
+    BOOST_CHECK_CLOSE( InitialConstraintValue( PCB_CONSTRAINT_TYPE::FIXED_LENGTH, 7.0 * MM, remembered ), 7.0 * MM,
                        1e-6 );
+    BOOST_CHECK_CLOSE( InitialConstraintValue( PCB_CONSTRAINT_TYPE::ARC_ANGLE, 90.0, remembered ), 90.0, 1e-6 );
 }
 
 
@@ -326,8 +317,8 @@ BOOST_AUTO_TEST_CASE( InitialValueRemembersLastUsed )
     std::map<PCB_CONSTRAINT_TYPE, double> remembered;
     remembered[PCB_CONSTRAINT_TYPE::FIXED_LENGTH] = 5.0 * MM;
 
-    BOOST_CHECK_CLOSE( InitialConstraintValue( PCB_CONSTRAINT_TYPE::FIXED_LENGTH, 7.0 * MM, remembered ),
-                       5.0 * MM, 1e-6 );
+    BOOST_CHECK_CLOSE( InitialConstraintValue( PCB_CONSTRAINT_TYPE::FIXED_LENGTH, 7.0 * MM, remembered ), 5.0 * MM,
+                       1e-6 );
 }
 
 
@@ -338,16 +329,14 @@ BOOST_AUTO_TEST_CASE( InitialValueDoesNotMixTypes )
     remembered[PCB_CONSTRAINT_TYPE::FIXED_LENGTH] = 5.0 * MM;
 
     // ARC_ANGLE unremembered opens on measured 90 degrees
-    BOOST_CHECK_CLOSE( InitialConstraintValue( PCB_CONSTRAINT_TYPE::ARC_ANGLE, 90.0, remembered ), 90.0,
-                       1e-6 );
+    BOOST_CHECK_CLOSE( InitialConstraintValue( PCB_CONSTRAINT_TYPE::ARC_ANGLE, 90.0, remembered ), 90.0, 1e-6 );
 
     // Recording an angle leaves the earlier length value untouched.
     remembered[PCB_CONSTRAINT_TYPE::ARC_ANGLE] = 60.0;
 
-    BOOST_CHECK_CLOSE( InitialConstraintValue( PCB_CONSTRAINT_TYPE::FIXED_LENGTH, 7.0 * MM, remembered ),
-                       5.0 * MM, 1e-6 );
-    BOOST_CHECK_CLOSE( InitialConstraintValue( PCB_CONSTRAINT_TYPE::ARC_ANGLE, 90.0, remembered ), 60.0,
+    BOOST_CHECK_CLOSE( InitialConstraintValue( PCB_CONSTRAINT_TYPE::FIXED_LENGTH, 7.0 * MM, remembered ), 5.0 * MM,
                        1e-6 );
+    BOOST_CHECK_CLOSE( InitialConstraintValue( PCB_CONSTRAINT_TYPE::ARC_ANGLE, 90.0, remembered ), 60.0, 1e-6 );
 }
 
 

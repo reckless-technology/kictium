@@ -18,7 +18,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-#include <core/typeinfo.h> 
+#include <core/typeinfo.h>
 
 #include "pns_meander_placer_base.h"
 #include "pns_meander.h"
@@ -27,7 +27,8 @@
 #include "pns_solid.h"
 #include "pns_arc.h"
 
-namespace PNS {
+namespace PNS
+{
 
 const int LENGTH_TARGET_TOLERANCE = 20;
 
@@ -96,7 +97,7 @@ long long int MEANDER_PLACER_BASE::chainNarrowingOffset() const
 void MEANDER_PLACER_BASE::AmplitudeStep( int aSign )
 {
     int a = m_settings.m_maxAmplitude + aSign * m_settings.m_step;
-    a = std::max( a,  m_settings.m_minAmplitude );
+    a = std::max( a, m_settings.m_minAmplitude );
 
     m_settings.m_maxAmplitude = a;
 }
@@ -119,8 +120,8 @@ int MEANDER_PLACER_BASE::Clearance()
     ITEM*           itemToCheck = Traces().CItems().front();
     PNS::CONSTRAINT constraint;
 
-    Router()->GetRuleResolver()->QueryConstraint( PNS::CONSTRAINT_TYPE::CT_CLEARANCE, itemToCheck,
-                                                  nullptr, CurrentLayer(), &constraint );
+    Router()->GetRuleResolver()->QueryConstraint( PNS::CONSTRAINT_TYPE::CT_CLEARANCE, itemToCheck, nullptr,
+                                                  CurrentLayer(), &constraint );
 
     wxCHECK_MSG( constraint.m_Value.HasMin(), m_currentWidth, wxT( "No minimum clearance?" ) );
 
@@ -154,21 +155,18 @@ int findAmplitudeBinarySearch( MEANDER_SHAPE& aCopy, int targetLength, int minAm
     int minError = minLen - targetLength;
     int maxError = maxLen - targetLength;
 
-    if( std::abs( minError ) < LENGTH_TARGET_TOLERANCE
-        || std::abs( maxError ) < LENGTH_TARGET_TOLERANCE )
+    if( std::abs( minError ) < LENGTH_TARGET_TOLERANCE || std::abs( maxError ) < LENGTH_TARGET_TOLERANCE )
     {
         return std::abs( minError ) < std::abs( maxError ) ? minAmp : maxAmp;
     }
     else
     {
-        int left =
-                findAmplitudeBinarySearch( aCopy, targetLength, minAmp, ( minAmp + maxAmp ) / 2 );
+        int left = findAmplitudeBinarySearch( aCopy, targetLength, minAmp, ( minAmp + maxAmp ) / 2 );
 
         if( left )
             return left;
 
-        int right =
-                findAmplitudeBinarySearch( aCopy, targetLength, ( minAmp + maxAmp ) / 2, maxAmp );
+        int right = findAmplitudeBinarySearch( aCopy, targetLength, ( minAmp + maxAmp ) / 2, maxAmp );
 
         if( right )
             return right;
@@ -233,8 +231,7 @@ void MEANDER_PLACER_BASE::tuneLineLength( MEANDERED_LINE& aTuned, long long int 
                     if( endType == MT_SINGLE )
                     {
                         // Check if we need to fit this meander
-                        long long int endMinElongation =
-                                ( m->MinTunableLength() - m->BaselineLength() );
+                        long long int endMinElongation = ( m->MinTunableLength() - m->BaselineLength() );
 
                         if( minElongation + endMinElongation >= aElongation )
                             m->MakeEmpty();
@@ -279,8 +276,7 @@ void MEANDER_PLACER_BASE::tuneLineLength( MEANDERED_LINE& aTuned, long long int 
             long long int initialLen = m->CurrentLength();
             int           minAmpl = m->MinAmplitude();
 
-            int amp = findAmplitudeForLength( m, initialLen - lenReductionHere, minAmpl,
-                                              m->Amplitude() );
+            int amp = findAmplitudeForLength( m, initialLen - lenReductionHere, minAmpl, m->Amplitude() );
 
             if( amp < minAmpl )
                 amp = minAmpl;
@@ -304,7 +300,8 @@ const MEANDER_SETTINGS& MEANDER_PLACER_BASE::MeanderSettings() const
 }
 
 
-long long int MEANDER_PLACER_BASE::lineLength( const ITEM_SET& aLine, const SOLID* aStartPad, const SOLID* aEndPad ) const
+long long int MEANDER_PLACER_BASE::lineLength( const ITEM_SET& aLine, const SOLID* aStartPad,
+                                               const SOLID* aEndPad ) const
 {
     if( aLine.Empty() )
         return 0;
@@ -322,4 +319,4 @@ int64_t MEANDER_PLACER_BASE::lineDelay( const ITEM_SET& aLine, const SOLID* aSta
     ROUTER_IFACE* iface = Router()->GetInterface();
     return iface->CalculateRoutedPathDelay( aLine, aStartPad, aEndPad, m_settings.m_netClass );
 }
-}
+} // namespace PNS

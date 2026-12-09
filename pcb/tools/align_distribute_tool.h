@@ -94,12 +94,11 @@ private:
      *
      * Returns the size of aItemsToAlign()
      */
-    template< typename T >
+    template <typename T>
     size_t GetSelections( std::vector<std::pair<BOARD_ITEM*, BOX2I>>& aItemsToAlign,
-                          std::vector<std::pair<BOARD_ITEM*, BOX2I>>& aLockedItems,
-                          T aCompare );
+                          std::vector<std::pair<BOARD_ITEM*, BOX2I>>& aLockedItems, T aCompare );
 
-    template< typename T >
+    template <typename T>
     int selectTarget( std::vector<std::pair<BOARD_ITEM*, BOX2I>>& aItems,
                       std::vector<std::pair<BOARD_ITEM*, BOX2I>>& aLocked, T aGetValue );
 
@@ -142,9 +141,9 @@ private:
                            BOARD_COMMIT& aCommit ) const;
 
 private:
-    PCB_SELECTION_TOOL*  m_selectionTool;
-    CONDITIONAL_MENU*    m_placementMenu;
-    PCB_BASE_FRAME*      m_frame;
+    PCB_SELECTION_TOOL* m_selectionTool;
+    CONDITIONAL_MENU*   m_placementMenu;
+    PCB_BASE_FRAME*     m_frame;
 };
 
 #endif /* ALIGN_DISTRIBUTE_TOOL_H_ */

@@ -45,18 +45,16 @@ static void runOffMainThread( std::function<RESULT()> aWork, std::function<void(
 {
     auto* done = new std::function<void( RESULT )>( std::move( aDone ) );
 
-    dispatch_async( dispatch_get_global_queue( QOS_CLASS_USER_INITIATED, 0 ),
-                    ^{
-                        RESULT result = aWork();
+    dispatch_async( dispatch_get_global_queue( QOS_CLASS_USER_INITIATED, 0 ), ^{
+      RESULT result = aWork();
 
-                        dispatch_async( dispatch_get_main_queue(),
-                                        ^{
-                                            std::unique_ptr<std::function<void( RESULT )>> completion( done );
+      dispatch_async( dispatch_get_main_queue(), ^{
+        std::unique_ptr<std::function<void( RESULT )>> completion( done );
 
-                                            if( *completion )
-                                                ( *completion )( result );
-                                        } );
-                    } );
+        if( *completion )
+            ( *completion )( result );
+      } );
+    } );
 }
 
 
@@ -65,8 +63,8 @@ using DICTIONARY = wxCFRef<CFMutableDictionaryRef>;
 
 static DICTIONARY newDictionary()
 {
-    return DICTIONARY( CFDictionaryCreateMutable( NULL, 0, &kCFTypeDictionaryKeyCallBacks,
-                                                  &kCFTypeDictionaryValueCallBacks ) );
+    return DICTIONARY(
+            CFDictionaryCreateMutable( NULL, 0, &kCFTypeDictionaryKeyCallBacks, &kCFTypeDictionaryValueCallBacks ) );
 }
 
 
@@ -101,20 +99,20 @@ bool KIPLATFORM::SECRETS::StoreSecret( const wxString& aService, const wxString&
     DICTIONARY query = secretQuery( aService, aKey );
 
     // Try to find the existing item
-    OSStatus status = SecItemCopyMatching(query, NULL);
+    OSStatus status = SecItemCopyMatching( query, NULL );
 
-    if (status == errSecItemNotFound)
+    if( status == errSecItemNotFound )
     {
         // Add the new secret to the keychain
         setSecretData( query, aValue );
-        status = SecItemAdd(query, NULL);
+        status = SecItemAdd( query, NULL );
     }
-    else if (status == errSecSuccess)
+    else if( status == errSecSuccess )
     {
         // Update the existing secret in the keychain
         DICTIONARY updateQuery = newDictionary();
         setSecretData( updateQuery, aValue );
-        status = SecItemUpdate(query, updateQuery);
+        status = SecItemUpdate( query, updateQuery );
     }
 
     return status == errSecSuccess;
@@ -122,7 +120,7 @@ bool KIPLATFORM::SECRETS::StoreSecret( const wxString& aService, const wxString&
 
 
 void KIPLATFORM::SECRETS::StoreSecretAsync( const wxString& aService, const wxString& aKey, const wxString& aSecret,
-                                           std::function<void( bool )> aDone )
+                                            std::function<void( bool )> aDone )
 {
     runOffMainThread<bool>(
             [service = aService, key = aKey, secret = aSecret]()
@@ -133,17 +131,17 @@ void KIPLATFORM::SECRETS::StoreSecretAsync( const wxString& aService, const wxSt
 }
 
 
-static bool getSecret(const wxString& aService, const wxString& aKey, wxString& aValue)
+static bool getSecret( const wxString& aService, const wxString& aKey, wxString& aValue )
 {
     DICTIONARY query = secretQuery( aService, aKey );
-    CFDictionarySetValue(query, kSecReturnData, kCFBooleanTrue); // Return the secret data
+    CFDictionarySetValue( query, kSecReturnData, kCFBooleanTrue ); // Return the secret data
 
     // Retrieve the secret from the keychain
-    CFDataRef secretData = NULL;
-    OSStatus status = SecItemCopyMatching(query, (CFTypeRef*)&secretData);
+    CFDataRef   secretData = NULL;
+    OSStatus    status = SecItemCopyMatching( query, (CFTypeRef*) &secretData );
     wxCFDataRef secret( secretData );
 
-    if (status == errSecSuccess)
+    if( status == errSecSuccess )
         aValue = wxString::FromUTF8( (const char*) CFDataGetBytePtr( secret ), CFDataGetLength( secret ) );
 
     return status == errSecSuccess;
@@ -159,7 +157,7 @@ bool KIPLATFORM::SECRETS::GetSecret( const wxString& aService, const wxString& a
 
 
 void KIPLATFORM::SECRETS::GetSecretAsync( const wxString& aService, const wxString& aKey,
-                                         std::function<void( bool, const wxString& )> aDone )
+                                          std::function<void( bool, const wxString& )> aDone )
 {
     using FOUND = std::pair<bool, wxString>;
 
@@ -201,12 +199,12 @@ bool KIPLATFORM::SECRETS::GetSecretNoPrompt( const wxString& aService, const wxS
 }
 
 
-bool KIPLATFORM::SECRETS::DeleteSecret(const wxString& aService, const wxString& aKey)
+bool KIPLATFORM::SECRETS::DeleteSecret( const wxString& aService, const wxString& aKey )
 {
     std::lock_guard<std::mutex> lock( keychainMutex() );
 
     DICTIONARY query = secretQuery( aService, aKey );
 
-    OSStatus status = SecItemDelete(query);
+    OSStatus status = SecItemDelete( query );
     return status == errSecSuccess || status == errSecItemNotFound;
 }

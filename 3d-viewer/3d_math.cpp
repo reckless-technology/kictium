@@ -72,8 +72,8 @@ SFVEC3F CalcModelRotation( const glm::mat3& aRotation )
 
 SFVEC3F InterpolateModelRotation( const SFVEC3F& aStart, const SFVEC3F& aEnd, float aT )
 {
-    const SFVEC3F zero( 0.0f );
-    const SFVEC3F one( 1.0f );
+    const SFVEC3F   zero( 0.0f );
+    const SFVEC3F   one( 1.0f );
     const glm::quat start( glm::mat3( CalcModelMatrix( zero, aStart, one ) ) );
     const glm::quat end( glm::mat3( CalcModelMatrix( zero, aEnd, one ) ) );
 

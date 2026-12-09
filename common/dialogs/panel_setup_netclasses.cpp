@@ -135,14 +135,13 @@ PANEL_SETUP_NETCLASSES::PANEL_SETUP_NETCLASSES( wxWindow* aParentWindow, EDA_DRA
     {
         // We calculate the column min size only from texts sizes, not using the initial col width
         // as this initial width is sometimes strange depending on the language (wxGrid bug?)
-        int const min_width =  m_netclassGrid->GetVisibleWidth( i, true, true );
+        int const min_width = m_netclassGrid->GetVisibleWidth( i, true, true );
 
-        int const weighted_min_best_width = ( i == GRID_LINESTYLE ) ? min_best_width * 3 / 2
-                                                                    : min_best_width;
+        int const weighted_min_best_width = ( i == GRID_LINESTYLE ) ? min_best_width * 3 / 2 : min_best_width;
 
         // We use a "best size" >= min_best_width
-        m_originalColWidths[ i ] = std::max( min_width, weighted_min_best_width );
-        m_netclassGrid->SetColSize( i, m_originalColWidths[ i ] );
+        m_originalColWidths[i] = std::max( min_width, weighted_min_best_width );
+        m_netclassGrid->SetColSize( i, m_originalColWidths[i] );
 
         if( i >= GRID_FIRST_EESCHEMA )
             m_netclassGrid->SetUnitsProvider( m_schUnitsProvider.get(), i );
@@ -184,15 +183,8 @@ PANEL_SETUP_NETCLASSES::PANEL_SETUP_NETCLASSES( wxWindow* aParentWindow, EDA_DRA
 
     m_colorDefaultHelpText->SetFont( KIUI::GetInfoFont( this ).Italic() );
 
-    m_netclassGrid->SetAutoEvalCols( { GRID_WIREWIDTH,
-                                       GRID_BUSWIDTH,
-                                       GRID_CLEARANCE,
-                                       GRID_TRACKSIZE,
-                                       GRID_VIASIZE,
-                                       GRID_VIADRILL,
-                                       GRID_uVIASIZE,
-                                       GRID_uVIADRILL,
-                                       GRID_DIFF_PAIR_WIDTH,
+    m_netclassGrid->SetAutoEvalCols( { GRID_WIREWIDTH, GRID_BUSWIDTH, GRID_CLEARANCE, GRID_TRACKSIZE, GRID_VIASIZE,
+                                       GRID_VIADRILL, GRID_uVIASIZE, GRID_uVIADRILL, GRID_DIFF_PAIR_WIDTH,
                                        GRID_DIFF_PAIR_GAP } );
 
     // Be sure the column labels are readable
@@ -215,8 +207,7 @@ PANEL_SETUP_NETCLASSES::PANEL_SETUP_NETCLASSES( wxWindow* aParentWindow, EDA_DRA
 
     // wxFormBuilder doesn't include this event...
     m_netclassGrid->Connect( wxEVT_GRID_CELL_CHANGING,
-                             wxGridEventHandler( PANEL_SETUP_NETCLASSES::OnNetclassGridCellChanging ),
-                             nullptr, this );
+                             wxGridEventHandler( PANEL_SETUP_NETCLASSES::OnNetclassGridCellChanging ), nullptr, this );
 
     // Handle tooltips for grid
     m_netclassGrid->GetGridColLabelWindow()->Bind( wxEVT_MOTION, &PANEL_SETUP_NETCLASSES::OnNetclassGridMouseEvent,
@@ -224,8 +215,7 @@ PANEL_SETUP_NETCLASSES::PANEL_SETUP_NETCLASSES( wxWindow* aParentWindow, EDA_DRA
 
     // Allow sorting assignments by column
     m_assignmentGrid->Connect( wxEVT_GRID_LABEL_LEFT_CLICK,
-                               wxGridEventHandler( PANEL_SETUP_NETCLASSES::OnNetclassAssignmentSort ),
-                               nullptr, this );
+                               wxGridEventHandler( PANEL_SETUP_NETCLASSES::OnNetclassAssignmentSort ), nullptr, this );
 
     m_frame->Bind( EDA_EVT_UNITS_CHANGED, &PANEL_SETUP_NETCLASSES::onUnitsChanged, this );
 
@@ -258,12 +248,12 @@ PANEL_SETUP_NETCLASSES::~PANEL_SETUP_NETCLASSES()
     m_assignmentGrid->PopEventHandler( true );
 
     m_netclassGrid->Disconnect( wxEVT_GRID_CELL_CHANGING,
-                                wxGridEventHandler( PANEL_SETUP_NETCLASSES::OnNetclassGridCellChanging ),
-                                nullptr, this );
+                                wxGridEventHandler( PANEL_SETUP_NETCLASSES::OnNetclassGridCellChanging ), nullptr,
+                                this );
 
     m_assignmentGrid->Disconnect( wxEVT_GRID_LABEL_LEFT_CLICK,
-                                  wxGridEventHandler( PANEL_SETUP_NETCLASSES::OnNetclassAssignmentSort ),
-                                  nullptr, this );
+                                  wxGridEventHandler( PANEL_SETUP_NETCLASSES::OnNetclassAssignmentSort ), nullptr,
+                                  this );
 
     m_frame->Unbind( EDA_EVT_UNITS_CHANGED, &PANEL_SETUP_NETCLASSES::onUnitsChanged, this );
 }
@@ -271,55 +261,54 @@ PANEL_SETUP_NETCLASSES::~PANEL_SETUP_NETCLASSES()
 
 void PANEL_SETUP_NETCLASSES::loadNetclasses()
 {
-    auto netclassToGridRow =
-            [&]( int aRow, const NETCLASS* nc )
-            {
-                m_netclassGrid->SetCellValue( aRow, GRID_NAME, nc->GetName() );
-                m_netclassGrid->SetCellValue( aRow, GRID_DELAY_PROFILE, nc->GetTuningProfile() );
+    auto netclassToGridRow = [&]( int aRow, const NETCLASS* nc )
+    {
+        m_netclassGrid->SetCellValue( aRow, GRID_NAME, nc->GetName() );
+        m_netclassGrid->SetCellValue( aRow, GRID_DELAY_PROFILE, nc->GetTuningProfile() );
 
-                m_netclassGrid->SetOptionalUnitValue( aRow, GRID_WIREWIDTH, nc->GetWireWidthOpt() );
-                m_netclassGrid->SetOptionalUnitValue( aRow, GRID_BUSWIDTH, nc->GetBusWidthOpt() );
+        m_netclassGrid->SetOptionalUnitValue( aRow, GRID_WIREWIDTH, nc->GetWireWidthOpt() );
+        m_netclassGrid->SetOptionalUnitValue( aRow, GRID_BUSWIDTH, nc->GetBusWidthOpt() );
 
-                wxString colorAsString = nc->GetSchematicColor().ToCSSString();
-                m_netclassGrid->SetCellValue( aRow, GRID_SCHEMATIC_COLOR, colorAsString );
+        wxString colorAsString = nc->GetSchematicColor().ToCSSString();
+        m_netclassGrid->SetCellValue( aRow, GRID_SCHEMATIC_COLOR, colorAsString );
 
-                if( nc->HasLineStyle() )
-                {
-                    int lineStyleIdx = std::max( 0, nc->GetLineStyle() );
+        if( nc->HasLineStyle() )
+        {
+            int lineStyleIdx = std::max( 0, nc->GetLineStyle() );
 
-                    if( lineStyleIdx >= (int) g_lineStyleNames.size() + 1 )
-                        lineStyleIdx = 0;
+            if( lineStyleIdx >= (int) g_lineStyleNames.size() + 1 )
+                lineStyleIdx = 0;
 
-                    m_netclassGrid->SetCellValue( aRow, GRID_LINESTYLE, g_lineStyleNames[lineStyleIdx + 1] );
-                }
-                else
-                {
-                    // <Not defined> line style in list.
-                    m_netclassGrid->SetCellValue( aRow, GRID_LINESTYLE, g_lineStyleNames[0] );
-                }
+            m_netclassGrid->SetCellValue( aRow, GRID_LINESTYLE, g_lineStyleNames[lineStyleIdx + 1] );
+        }
+        else
+        {
+            // <Not defined> line style in list.
+            m_netclassGrid->SetCellValue( aRow, GRID_LINESTYLE, g_lineStyleNames[0] );
+        }
 
-                m_netclassGrid->SetOptionalUnitValue( aRow, GRID_CLEARANCE, nc->GetClearanceOpt() );
-                m_netclassGrid->SetOptionalUnitValue( aRow, GRID_TRACKSIZE, nc->GetTrackWidthOpt() );
-                m_netclassGrid->SetOptionalUnitValue( aRow, GRID_VIASIZE, nc->GetViaDiameterOpt() );
-                m_netclassGrid->SetOptionalUnitValue( aRow, GRID_VIADRILL, nc->GetViaDrillOpt() );
-                m_netclassGrid->SetOptionalUnitValue( aRow, GRID_uVIASIZE, nc->GetuViaDiameterOpt() );
-                m_netclassGrid->SetOptionalUnitValue( aRow, GRID_uVIADRILL, nc->GetuViaDrillOpt() );
-                m_netclassGrid->SetOptionalUnitValue( aRow, GRID_DIFF_PAIR_WIDTH, nc->GetDiffPairWidthOpt() );
-                m_netclassGrid->SetOptionalUnitValue( aRow, GRID_DIFF_PAIR_GAP, nc->GetDiffPairGapOpt() );
+        m_netclassGrid->SetOptionalUnitValue( aRow, GRID_CLEARANCE, nc->GetClearanceOpt() );
+        m_netclassGrid->SetOptionalUnitValue( aRow, GRID_TRACKSIZE, nc->GetTrackWidthOpt() );
+        m_netclassGrid->SetOptionalUnitValue( aRow, GRID_VIASIZE, nc->GetViaDiameterOpt() );
+        m_netclassGrid->SetOptionalUnitValue( aRow, GRID_VIADRILL, nc->GetViaDrillOpt() );
+        m_netclassGrid->SetOptionalUnitValue( aRow, GRID_uVIASIZE, nc->GetuViaDiameterOpt() );
+        m_netclassGrid->SetOptionalUnitValue( aRow, GRID_uVIADRILL, nc->GetuViaDrillOpt() );
+        m_netclassGrid->SetOptionalUnitValue( aRow, GRID_DIFF_PAIR_WIDTH, nc->GetDiffPairWidthOpt() );
+        m_netclassGrid->SetOptionalUnitValue( aRow, GRID_DIFF_PAIR_GAP, nc->GetDiffPairGapOpt() );
 
-                colorAsString = nc->GetPcbColor().ToCSSString();
-                m_netclassGrid->SetCellValue( aRow, GRID_PCB_COLOR, colorAsString );
+        colorAsString = nc->GetPcbColor().ToCSSString();
+        m_netclassGrid->SetCellValue( aRow, GRID_PCB_COLOR, colorAsString );
 
-                if( nc->IsDefault() )
-                {
-                    m_netclassGrid->SetReadOnly( aRow, GRID_NAME );
-                    m_netclassGrid->SetReadOnly( aRow, GRID_PCB_COLOR );
-                    m_netclassGrid->SetReadOnly( aRow, GRID_SCHEMATIC_COLOR );
-                    m_netclassGrid->SetReadOnly( aRow, GRID_LINESTYLE );
-                }
+        if( nc->IsDefault() )
+        {
+            m_netclassGrid->SetReadOnly( aRow, GRID_NAME );
+            m_netclassGrid->SetReadOnly( aRow, GRID_PCB_COLOR );
+            m_netclassGrid->SetReadOnly( aRow, GRID_SCHEMATIC_COLOR );
+            m_netclassGrid->SetReadOnly( aRow, GRID_LINESTYLE );
+        }
 
-                setNetclassRowNullableEditors( aRow, nc->IsDefault() );
-            };
+        setNetclassRowNullableEditors( aRow, nc->IsDefault() );
+    };
 
     // Get the netclasses sorted by priority
     std::vector<const NETCLASS*> netclasses;
@@ -364,20 +353,19 @@ void PANEL_SETUP_NETCLASSES::loadNetclasses()
 void PANEL_SETUP_NETCLASSES::setNetclassRowNullableEditors( int aRowId, bool aIsDefault )
 {
     // Set nullable editors
-    auto setCellEditor =
-            [this, aRowId, aIsDefault]( int aCol )
-            {
-                GRID_CELL_MARK_AS_NULLABLE* cellEditor;
+    auto setCellEditor = [this, aRowId, aIsDefault]( int aCol )
+    {
+        GRID_CELL_MARK_AS_NULLABLE* cellEditor;
 
-                if( aIsDefault )
-                    cellEditor = new GRID_CELL_MARK_AS_NULLABLE( false );
-                else
-                    cellEditor = new GRID_CELL_MARK_AS_NULLABLE( true );
+        if( aIsDefault )
+            cellEditor = new GRID_CELL_MARK_AS_NULLABLE( false );
+        else
+            cellEditor = new GRID_CELL_MARK_AS_NULLABLE( true );
 
-                wxGridCellAttr* attr = m_netclassGrid->GetOrCreateCellAttr( aRowId, aCol );
-                attr->SetEditor( cellEditor );
-                attr->DecRef();
-            };
+        wxGridCellAttr* attr = m_netclassGrid->GetOrCreateCellAttr( aRowId, aCol );
+        attr->SetEditor( cellEditor );
+        attr->DecRef();
+    };
 
     setCellEditor( GRID_WIREWIDTH );
     setCellEditor( GRID_BUSWIDTH );
@@ -465,31 +453,30 @@ bool PANEL_SETUP_NETCLASSES::TransferDataFromWindow()
     if( !Validate() )
         return false;
 
-    auto gridRowToNetclass =
-            [&]( int aRow, const std::shared_ptr<NETCLASS>& nc )
-            {
-                if( nc->IsDefault() )
-                    nc->SetPriority( std::numeric_limits<int>::max() );
-                else
-                    nc->SetPriority( aRow );
+    auto gridRowToNetclass = [&]( int aRow, const std::shared_ptr<NETCLASS>& nc )
+    {
+        if( nc->IsDefault() )
+            nc->SetPriority( std::numeric_limits<int>::max() );
+        else
+            nc->SetPriority( aRow );
 
-                nc->SetName( m_netclassGrid->GetCellValue( aRow, GRID_NAME ) );
-                nc->SetTuningProfile( m_netclassGrid->GetCellValue( aRow, GRID_DELAY_PROFILE ) );
+        nc->SetName( m_netclassGrid->GetCellValue( aRow, GRID_NAME ) );
+        nc->SetTuningProfile( m_netclassGrid->GetCellValue( aRow, GRID_DELAY_PROFILE ) );
 
-                nc->SetWireWidth( m_netclassGrid->GetOptionalUnitValue( aRow, GRID_WIREWIDTH ) );
-                nc->SetBusWidth( m_netclassGrid->GetOptionalUnitValue( aRow, GRID_BUSWIDTH ) );
+        nc->SetWireWidth( m_netclassGrid->GetOptionalUnitValue( aRow, GRID_WIREWIDTH ) );
+        nc->SetBusWidth( m_netclassGrid->GetOptionalUnitValue( aRow, GRID_BUSWIDTH ) );
 
-                wxString lineStyle = m_netclassGrid->GetCellValue( aRow, GRID_LINESTYLE );
-                int      lineIdx = g_lineStyleNames.Index( lineStyle );
+        wxString lineStyle = m_netclassGrid->GetCellValue( aRow, GRID_LINESTYLE );
+        int      lineIdx = g_lineStyleNames.Index( lineStyle );
 
-                if( lineIdx == 0 )
-                    nc->SetLineStyle( std::optional<int>() );
-                else
-                    nc->SetLineStyle( lineIdx - 1 );
+        if( lineIdx == 0 )
+            nc->SetLineStyle( std::optional<int>() );
+        else
+            nc->SetLineStyle( lineIdx - 1 );
 
-                wxASSERT_MSG( lineIdx >= 0, "Line style name not found." );
+        wxASSERT_MSG( lineIdx >= 0, "Line style name not found." );
 
-                // clang-format off
+        // clang-format off
                 nc->SetClearance( m_netclassGrid->GetOptionalUnitValue( aRow, GRID_CLEARANCE ) );
                 nc->SetTrackWidth( m_netclassGrid->GetOptionalUnitValue( aRow, GRID_TRACKSIZE ) );
                 nc->SetViaDiameter( m_netclassGrid->GetOptionalUnitValue( aRow, GRID_VIASIZE ) );
@@ -498,23 +485,23 @@ bool PANEL_SETUP_NETCLASSES::TransferDataFromWindow()
                 nc->SetuViaDrill( m_netclassGrid->GetOptionalUnitValue( aRow, GRID_uVIADRILL ) );
                 nc->SetDiffPairWidth( m_netclassGrid->GetOptionalUnitValue( aRow, GRID_DIFF_PAIR_WIDTH ) );
                 nc->SetDiffPairGap( m_netclassGrid->GetOptionalUnitValue( aRow, GRID_DIFF_PAIR_GAP ) );
-                // clang-format on
+        // clang-format on
 
-                if( !nc->IsDefault() )
-                {
-                    wxString color = m_netclassGrid->GetCellValue( aRow, GRID_PCB_COLOR );
-                    KIGFX::COLOR4D newPcbColor( color );
+        if( !nc->IsDefault() )
+        {
+            wxString       color = m_netclassGrid->GetCellValue( aRow, GRID_PCB_COLOR );
+            KIGFX::COLOR4D newPcbColor( color );
 
-                    if( newPcbColor != KIGFX::COLOR4D::UNSPECIFIED )
-                        nc->SetPcbColor( newPcbColor );
+            if( newPcbColor != KIGFX::COLOR4D::UNSPECIFIED )
+                nc->SetPcbColor( newPcbColor );
 
-                    color = m_netclassGrid->GetCellValue( aRow, GRID_SCHEMATIC_COLOR );
-                    KIGFX::COLOR4D newSchematicColor( color );
+            color = m_netclassGrid->GetCellValue( aRow, GRID_SCHEMATIC_COLOR );
+            KIGFX::COLOR4D newSchematicColor( color );
 
-                    if( newSchematicColor != KIGFX::COLOR4D::UNSPECIFIED )
-                        nc->SetSchematicColor( newSchematicColor );
-                }
-            };
+            if( newSchematicColor != KIGFX::COLOR4D::UNSPECIFIED )
+                nc->SetSchematicColor( newSchematicColor );
+        }
+    };
 
     m_netSettings->ClearNetclasses();
 
@@ -544,8 +531,7 @@ bool PANEL_SETUP_NETCLASSES::TransferDataFromWindow()
 }
 
 
-bool PANEL_SETUP_NETCLASSES::validateNetclassName( int aRow, const wxString& aName, bool focusFirst,
-                                                   bool aDeferError )
+bool PANEL_SETUP_NETCLASSES::validateNetclassName( int aRow, const wxString& aName, bool focusFirst, bool aDeferError )
 {
     wxString tmp = aName;
 
@@ -553,33 +539,32 @@ bool PANEL_SETUP_NETCLASSES::validateNetclassName( int aRow, const wxString& aNa
     tmp.Trim( false );
 
     // Re-opening the cell editor inside a CELL_CHANGING handler leaves wx 3.3 with a freed active editor
-    auto report =
-            [&]( const wxString& aMsg, int aErrorRow )
-            {
-                if( aDeferError )
-                {
-                    // The row may be deleted or moved before this runs, so only report on the same netclass
-                    wxString rowName = m_netclassGrid->GetCellValue( aErrorRow, GRID_NAME );
+    auto report = [&]( const wxString& aMsg, int aErrorRow )
+    {
+        if( aDeferError )
+        {
+            // The row may be deleted or moved before this runs, so only report on the same netclass
+            wxString rowName = m_netclassGrid->GetCellValue( aErrorRow, GRID_NAME );
 
-                    CallAfter(
-                            [this, aMsg, aErrorRow, rowName]()
-                            {
-                                PAGED_DIALOG* dialog = PAGED_DIALOG::GetDialog( this );
+            CallAfter(
+                    [this, aMsg, aErrorRow, rowName]()
+                    {
+                        PAGED_DIALOG* dialog = PAGED_DIALOG::GetDialog( this );
 
-                                if( !dialog || !dialog->IsShown() || aErrorRow >= m_netclassGrid->GetNumberRows()
-                                    || m_netclassGrid->GetCellValue( aErrorRow, GRID_NAME ) != rowName )
-                                {
-                                    return;
-                                }
+                        if( !dialog || !dialog->IsShown() || aErrorRow >= m_netclassGrid->GetNumberRows()
+                            || m_netclassGrid->GetCellValue( aErrorRow, GRID_NAME ) != rowName )
+                        {
+                            return;
+                        }
 
-                                dialog->SetError( aMsg, this, m_netclassGrid, aErrorRow, GRID_NAME );
-                            } );
-                }
-                else
-                {
-                    PAGED_DIALOG::GetDialog( this )->SetError( aMsg, this, m_netclassGrid, aErrorRow, GRID_NAME );
-                }
-            };
+                        dialog->SetError( aMsg, this, m_netclassGrid, aErrorRow, GRID_NAME );
+                    } );
+        }
+        else
+        {
+            PAGED_DIALOG::GetDialog( this )->SetError( aMsg, this, m_netclassGrid, aErrorRow, GRID_NAME );
+        }
+    };
 
     if( tmp.IsEmpty() )
     {
@@ -682,8 +667,7 @@ void PANEL_SETUP_NETCLASSES::OnNetclassAssignmentSort( wxGridEvent& event )
     }
 
     std::sort( netclassesassignments.begin(), netclassesassignments.end(),
-               [this]( const std::pair<wxString, wxString>& assign1,
-                       const std::pair<wxString, wxString>& assign2 )
+               [this]( const std::pair<wxString, wxString>& assign1, const std::pair<wxString, wxString>& assign2 )
                {
                    const wxString& str1 = ( m_sortCol == 0 ) ? assign1.first : assign1.second;
                    const wxString& str2 = ( m_sortCol == 0 ) ? assign2.first : assign2.second;
@@ -726,19 +710,19 @@ void PANEL_SETUP_NETCLASSES::OnNetclassGridMouseEvent( wxMouseEvent& aEvent )
 
         switch( col )
         {
-        case GRID_CLEARANCE:        tip = _( "Minimum copper clearance" );      break;
-        case GRID_TRACKSIZE:        tip = _( "Optimum track width" );           break;
-        case GRID_VIASIZE:          tip = _( "Via pad diameter" );              break;
-        case GRID_VIADRILL:         tip = _( "Via plated hole diameter" );      break;
-        case GRID_uVIASIZE:         tip = _( "Microvia pad diameter" );         break;
-        case GRID_uVIADRILL:        tip = _( "Microvia plated hole diameter" ); break;
-        case GRID_DIFF_PAIR_WIDTH:  tip = _( "Differential pair track width" ); break;
-        case GRID_DIFF_PAIR_GAP:    tip = _( "Differential pair gap" );         break;
-        case GRID_WIREWIDTH:        tip = _( "Schematic wire thickness" );      break;
-        case GRID_BUSWIDTH:         tip = _( "Bus wire thickness" );            break;
-        case GRID_SCHEMATIC_COLOR:  tip = _( "Schematic wire color" );          break;
-        case GRID_LINESTYLE:        tip = _( "Schematic wire line style" );     break;
-        case GRID_PCB_COLOR:        tip = _( "PCB netclass color" );            break;
+        case GRID_CLEARANCE: tip = _( "Minimum copper clearance" ); break;
+        case GRID_TRACKSIZE: tip = _( "Optimum track width" ); break;
+        case GRID_VIASIZE: tip = _( "Via pad diameter" ); break;
+        case GRID_VIADRILL: tip = _( "Via plated hole diameter" ); break;
+        case GRID_uVIASIZE: tip = _( "Microvia pad diameter" ); break;
+        case GRID_uVIADRILL: tip = _( "Microvia plated hole diameter" ); break;
+        case GRID_DIFF_PAIR_WIDTH: tip = _( "Differential pair track width" ); break;
+        case GRID_DIFF_PAIR_GAP: tip = _( "Differential pair gap" ); break;
+        case GRID_WIREWIDTH: tip = _( "Schematic wire thickness" ); break;
+        case GRID_BUSWIDTH: tip = _( "Bus wire thickness" ); break;
+        case GRID_SCHEMATIC_COLOR: tip = _( "Schematic wire color" ); break;
+        case GRID_LINESTYLE: tip = _( "Schematic wire line style" ); break;
+        case GRID_PCB_COLOR: tip = _( "PCB netclass color" ); break;
         }
 
         m_netclassGrid->GetGridColLabelWindow()->UnsetToolTip();
@@ -819,12 +803,12 @@ void PANEL_SETUP_NETCLASSES::AdjustNetclassGridColumns( int aWidth )
         {
             if( m_netclassGrid->GetColSize( i ) > 0 )
             {
-                m_netclassGrid->SetColSize( i, m_originalColWidths[ i ] );
-                aWidth -= m_originalColWidths[ i ];
+                m_netclassGrid->SetColSize( i, m_originalColWidths[i] );
+                aWidth -= m_originalColWidths[i];
             }
         }
 
-        m_netclassGrid->SetColSize( 0, std::max( aWidth - 2, m_originalColWidths[ 0 ] ) );
+        m_netclassGrid->SetColSize( 0, std::max( aWidth - 2, m_originalColWidths[0] ) );
     }
 }
 
@@ -862,8 +846,7 @@ void PANEL_SETUP_NETCLASSES::OnRemoveAssignmentClick( wxCommandEvent& event [[ma
 
 void PANEL_SETUP_NETCLASSES::OnImportColorsClick( wxCommandEvent& event [[maybe_unused]] )
 {
-    const std::map<wxString, std::shared_ptr<NETCLASS>>& netclasses =
-            m_netSettings->GetNetclasses();
+    const std::map<wxString, std::shared_ptr<NETCLASS>>& netclasses = m_netSettings->GetNetclasses();
 
     for( int row = 0; row < m_netclassGrid->GetNumberRows() - 1; ++row )
     {

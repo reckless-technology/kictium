@@ -37,8 +37,7 @@ public:
     std::string TunerCommand( const SPICE_ITEM& aItem, double aValue ) const override;
 
 private:
-    std::string getParamValueString( const std::string& aParamName,
-                                     const std::string& aDefaultValue ) const;
+    std::string getParamValueString( const std::string& aParamName, const std::string& aDefaultValue ) const;
 };
 
 
@@ -67,41 +66,26 @@ protected:
 private:
     static const std::vector<PARAM::INFO>& makeParamInfos( TYPE aType );
 
-    static std::vector<PARAM::INFO> makeDcParamInfos( const std::string& aPrefix,
-                                                      const std::string& aUnit );
-    static std::vector<PARAM::INFO> makeSinParamInfos( const std::string& aPrefix,
-                                                       const std::string& aUnit );
-    static std::vector<PARAM::INFO> makePulseParamInfos( const std::string& aPrefix,
-                                                         const std::string& aUnit );
-    static std::vector<PARAM::INFO> makeExpParamInfos( const std::string& aPrefix,
-                                                       const std::string& aUnit );
-    static std::vector<PARAM::INFO>            makeAMParamInfos( const std::string& aPrefix,
-                                                        const std::string& aUnit );
-    static std::vector<PARAM::INFO>            makeSFFMParamInfos( const std::string& aPrefix,
-                                                        const std::string& aUnit );
+    static std::vector<PARAM::INFO> makeDcParamInfos( const std::string& aPrefix, const std::string& aUnit );
+    static std::vector<PARAM::INFO> makeSinParamInfos( const std::string& aPrefix, const std::string& aUnit );
+    static std::vector<PARAM::INFO> makePulseParamInfos( const std::string& aPrefix, const std::string& aUnit );
+    static std::vector<PARAM::INFO> makeExpParamInfos( const std::string& aPrefix, const std::string& aUnit );
+    static std::vector<PARAM::INFO> makeAMParamInfos( const std::string& aPrefix, const std::string& aUnit );
+    static std::vector<PARAM::INFO> makeSFFMParamInfos( const std::string& aPrefix, const std::string& aUnit );
     static std::vector<SIM_MODEL::PARAM::INFO> makeVcParamInfos( const std::string& aGainUnit );
     static std::vector<SIM_MODEL::PARAM::INFO> makeCcParamInfos( const std::string& aGainUnit );
-    static std::vector<PARAM::INFO> makePwlParamInfos( const std::string& aPrefix,
-                                                       const std::string& aQuantity,
+    static std::vector<PARAM::INFO> makePwlParamInfos( const std::string& aPrefix, const std::string& aQuantity,
                                                        const std::string& aUnit );
-    static std::vector<PARAM::INFO> makeWhiteNoiseParamInfos( const std::string& aPrefix,
-                                                              const std::string& aUnit );
-    static std::vector<PARAM::INFO> makePinkNoiseParamInfos( const std::string& aPrefix,
-                                                             const std::string& aUnit );
-    static std::vector<PARAM::INFO> makeBurstNoiseParamInfos( const std::string& aPrefix,
-                                                              const std::string& aUnit );
-    static std::vector<PARAM::INFO> makeRandomUniformParamInfos( const std::string& aPrefix,
-                                                                 const std::string& aUnit );
-    static std::vector<PARAM::INFO> makeRandomNormalParamInfos( const std::string& aPrefix,
-                                                                const std::string& aUnit );
-    static std::vector<PARAM::INFO> makeRandomExpParamInfos( const std::string& aPrefix,
-                                                             const std::string& aUnit );
-    static std::vector<PARAM::INFO> makeRandomPoissonParamInfos( const std::string& aPrefix,
-                                                                 const std::string& aUnit );
+    static std::vector<PARAM::INFO> makeWhiteNoiseParamInfos( const std::string& aPrefix, const std::string& aUnit );
+    static std::vector<PARAM::INFO> makePinkNoiseParamInfos( const std::string& aPrefix, const std::string& aUnit );
+    static std::vector<PARAM::INFO> makeBurstNoiseParamInfos( const std::string& aPrefix, const std::string& aUnit );
+    static std::vector<PARAM::INFO> makeRandomUniformParamInfos( const std::string& aPrefix, const std::string& aUnit );
+    static std::vector<PARAM::INFO> makeRandomNormalParamInfos( const std::string& aPrefix, const std::string& aUnit );
+    static std::vector<PARAM::INFO> makeRandomExpParamInfos( const std::string& aPrefix, const std::string& aUnit );
+    static std::vector<PARAM::INFO> makeRandomPoissonParamInfos( const std::string& aPrefix, const std::string& aUnit );
 
     static void appendAcParamInfos( std::vector<PARAM::INFO>& aParamInfos, const std::string& aUnit );
     static void appendSpParamInfos( std::vector<PARAM::INFO>& aParamInfos, const std::string& aUnit );
-
 };
 
 #endif // SIM_MODEL_SOURCE_H

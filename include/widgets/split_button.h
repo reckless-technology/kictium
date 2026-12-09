@@ -30,8 +30,8 @@ class wxMenu;
 class SPLIT_BUTTON : public wxPanel
 {
 public:
-    SPLIT_BUTTON( wxWindow* aParent, wxWindowID aId, const wxString& aLabel,
-            const wxPoint& aPos = wxDefaultPosition, const wxSize& aSize = wxDefaultSize );
+    SPLIT_BUTTON( wxWindow* aParent, wxWindowID aId, const wxString& aLabel, const wxPoint& aPos = wxDefaultPosition,
+                  const wxSize& aSize = wxDefaultSize );
 
     ~SPLIT_BUTTON();
 
@@ -49,19 +49,19 @@ protected:
     void OnLeftButtonUp( wxMouseEvent& aEvent );
     void OnLeftButtonDown( wxMouseEvent& aEvent );
     void OnPaint( wxPaintEvent& WXUNUSED( aEvent ) );
-    void onThemeChanged( wxSysColourChangedEvent &aEvent );
+    void onThemeChanged( wxSysColourChangedEvent& aEvent );
 
 private:
-    int       m_stateButton = 0;
-    int       m_stateMenu   = 0;
-    bool      m_bIsEnable   = true;
-    int       m_arrowButtonWidth;
-    int       m_widthPadding;
-    bool      m_bLButtonDown     = false;
-    wxString  m_label;
-    wxMenu*   m_pMenu = nullptr;
-    wxBitmapBundle  m_bitmap;
-    wxSize    m_unadjustedMinSize;
+    int            m_stateButton = 0;
+    int            m_stateMenu = 0;
+    bool           m_bIsEnable = true;
+    int            m_arrowButtonWidth;
+    int            m_widthPadding;
+    bool           m_bLButtonDown = false;
+    wxString       m_label;
+    wxMenu*        m_pMenu = nullptr;
+    wxBitmapBundle m_bitmap;
+    wxSize         m_unadjustedMinSize;
 };
 
 #endif /*__SPLIT_BUTTON_H__*/

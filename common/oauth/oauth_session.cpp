@@ -30,13 +30,10 @@ wxString OAUTH_SESSION::BuildAuthorizationUrl() const
     wxString url = authorization_endpoint;
 
     url << ( authorization_endpoint.Find( '?' ) == wxNOT_FOUND ? wxS( "?" ) : wxS( "&" ) )
-        << wxS( "response_type=code" )
-        << wxS( "&client_id=" ) << UrlEncode( client_id )
-        << wxS( "&redirect_uri=" ) << UrlEncode( redirect_uri )
-        << wxS( "&scope=" ) << UrlEncode( scope )
-        << wxS( "&state=" ) << UrlEncode( state )
-        << wxS( "&code_challenge_method=S256" )
-        << wxS( "&code_challenge=" ) << UrlEncode( OAUTH_PKCE::CreateCodeChallenge( code_verifier ) );
+        << wxS( "response_type=code" ) << wxS( "&client_id=" ) << UrlEncode( client_id ) << wxS( "&redirect_uri=" )
+        << UrlEncode( redirect_uri ) << wxS( "&scope=" ) << UrlEncode( scope ) << wxS( "&state=" ) << UrlEncode( state )
+        << wxS( "&code_challenge_method=S256" ) << wxS( "&code_challenge=" )
+        << UrlEncode( OAUTH_PKCE::CreateCodeChallenge( code_verifier ) );
 
     return url;
 }

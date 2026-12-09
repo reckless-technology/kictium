@@ -25,7 +25,7 @@
 #include <math/util.h>
 #include <tool/point_editor_behavior.h>
 #include <qa_utils/geometry/geometry.h> // For KI_TEST::IsVecWithinTol
-#include <geometry/shape_arc.h> // For SHAPE_ARC::DefaultAccuracyForPCB()
+#include <geometry/shape_arc.h>         // For SHAPE_ARC::DefaultAccuracyForPCB()
 #include <geometry/shape_line_chain.h>
 #include <geometry/shape_segment.h>
 #include <render_settings.h>
@@ -37,7 +37,8 @@ BOOST_AUTO_TEST_SUITE( EdaShape )
 class EDA_SHAPE_MOCK : public EDA_SHAPE
 {
 public:
-    EDA_SHAPE_MOCK( SHAPE_T aShapeType ) : EDA_SHAPE( aShapeType, 0, FILL_T::NO_FILL ){};
+    EDA_SHAPE_MOCK( SHAPE_T aShapeType ) :
+            EDA_SHAPE( aShapeType, 0, FILL_T::NO_FILL ) {};
 
     void Mirror( const SEG& aAxis ) { mirror( aAxis ); }
 
@@ -93,25 +94,18 @@ struct SET_ANGLE_END_CASE
 };
 
 
-static const std::vector<SET_ANGLE_END_CASE> set_angle_end_cases =
-{
-    {
-        "Issue 13626: clockwise semicircle",
-        {-428880000, 117229160 },
-        {-430060565, 113472820 },
-        180.0,
-        {-431241130, 109716480 },
-        false
-    },
-    {
-        "Issue 13626: anticlockwise arc",
-        { -431241130, 109716480 },
-        { -434923630, 112954230 },
-        -138.46654568595355,
-        { -439827050, 112936200 },
-        true
-    }
-};
+static const std::vector<SET_ANGLE_END_CASE> set_angle_end_cases = { { "Issue 13626: clockwise semicircle",
+                                                                       { -428880000, 117229160 },
+                                                                       { -430060565, 113472820 },
+                                                                       180.0,
+                                                                       { -431241130, 109716480 },
+                                                                       false },
+                                                                     { "Issue 13626: anticlockwise arc",
+                                                                       { -431241130, 109716480 },
+                                                                       { -434923630, 112954230 },
+                                                                       -138.46654568595355,
+                                                                       { -439827050, 112936200 },
+                                                                       true } };
 
 
 BOOST_AUTO_TEST_CASE( SetAngleAndEnd )
@@ -130,9 +124,8 @@ BOOST_AUTO_TEST_CASE( SetAngleAndEnd )
 
         const VECTOR2I newEnd = shape.EndsSwapped() ? shape.GetStart() : shape.GetEnd();
 
-        BOOST_CHECK_PREDICATE(
-                KI_TEST::IsVecWithinTol<VECTOR2I>,
-                (newEnd) ( c.m_ExpectedEndBeforeSwap ) ( SHAPE_ARC::DefaultAccuracyForPCB() ) );
+        BOOST_CHECK_PREDICATE( KI_TEST::IsVecWithinTol<VECTOR2I>,
+                               (newEnd) ( c.m_ExpectedEndBeforeSwap )( SHAPE_ARC::DefaultAccuracyForPCB() ) );
     }
 }
 
@@ -192,29 +185,25 @@ BOOST_AUTO_TEST_CASE( SetArcGeometry )
 
         const VECTOR2I center = shape.getCenter();
 
-        BOOST_CHECK_PREDICATE(
-                KI_TEST::IsVecWithinTol<VECTOR2I>,
-                (center) ( c.m_ExpectedCenter ) ( SHAPE_ARC::DefaultAccuracyForPCB() ) );
+        BOOST_CHECK_PREDICATE( KI_TEST::IsVecWithinTol<VECTOR2I>,
+                               (center) ( c.m_ExpectedCenter )( SHAPE_ARC::DefaultAccuracyForPCB() ) );
 
         const int radius = shape.GetRadius();
 
-        BOOST_CHECK_PREDICATE(
-                KI_TEST::IsWithin<int>,
-                (radius) ( c.m_ExpectedRadius ) ( SHAPE_ARC::DefaultAccuracyForPCB() ) );
+        BOOST_CHECK_PREDICATE( KI_TEST::IsWithin<int>,
+                               (radius) ( c.m_ExpectedRadius )( SHAPE_ARC::DefaultAccuracyForPCB() ) );
 
         BOOST_CHECK_EQUAL( shape.EndsSwapped(), c.m_ExpectedStartEndSwapped );
 
         const VECTOR2I newEnd = shape.EndsSwapped() ? shape.GetStart() : shape.GetEnd();
 
-        BOOST_CHECK_PREDICATE(
-                KI_TEST::IsVecWithinTol<VECTOR2I>,
-                (newEnd) ( c.m_ExpectedEndAfterSwap ) ( SHAPE_ARC::DefaultAccuracyForPCB() ) );
+        BOOST_CHECK_PREDICATE( KI_TEST::IsVecWithinTol<VECTOR2I>,
+                               (newEnd) ( c.m_ExpectedEndAfterSwap )( SHAPE_ARC::DefaultAccuracyForPCB() ) );
 
         const EDA_ANGLE angle = shape.GetArcAngle();
 
-        BOOST_CHECK_PREDICATE(
-                KI_TEST::IsWithinWrapped<double>,
-                ( angle.AsDegrees() )( c.m_ExpectedAngleAfterSwapDeg )( 360.0 )( angle_tol ) );
+        BOOST_CHECK_PREDICATE( KI_TEST::IsWithinWrapped<double>,
+                               ( angle.AsDegrees() )( c.m_ExpectedAngleAfterSwapDeg )( 360.0 )( angle_tol ) );
 
         // Check that the centre is still correct
     }
@@ -259,8 +248,7 @@ BOOST_AUTO_TEST_CASE( ArcEditKeepsSmallSchematicRadius )
     const VECTOR2I center( 0, 0 );
     const VECTOR2I start( radius, 0 );
     const VECTOR2I end( 0, radius );
-    const VECTOR2I mid( KiROUND( radius / std::sqrt( 2.0 ) ),
-                        KiROUND( radius / std::sqrt( 2.0 ) ) );
+    const VECTOR2I mid( KiROUND( radius / std::sqrt( 2.0 ) ), KiROUND( radius / std::sqrt( 2.0 ) ) );
 
     EDA_SHAPE_MOCK arc( SHAPE_T::ARC );
     arc.SetArcGeometry( start, mid, end );
@@ -364,9 +352,7 @@ BOOST_AUTO_TEST_CASE( GetPolyPointsPreservesOrderAcrossOutlines )
     poly.Append( { 5000, 5000 } );
     poly.Append( { 6000, 5000 } );
 
-    const std::vector<VECTOR2I> expected = {
-        { 0, 0 }, { 1000, 0 }, { 1000, 1000 }, { 5000, 5000 }, { 6000, 5000 }
-    };
+    const std::vector<VECTOR2I> expected = { { 0, 0 }, { 1000, 0 }, { 1000, 1000 }, { 5000, 5000 }, { 6000, 5000 } };
 
     const std::vector<VECTOR2I> points = shape.GetPolyPoints();
 
@@ -1006,7 +992,8 @@ BOOST_AUTO_TEST_CASE( BezierPolylineRejectsOverrun )
 class STROKE_TEST_RENDER_SETTINGS : public KIGFX::RENDER_SETTINGS
 {
 public:
-    KIGFX::COLOR4D GetColor( const KIGFX::VIEW_ITEM* aItem [[maybe_unused]], int aLayer [[maybe_unused]] ) const override
+    KIGFX::COLOR4D GetColor( const KIGFX::VIEW_ITEM* aItem [[maybe_unused]],
+                             int                     aLayer [[maybe_unused]] ) const override
     {
         return KIGFX::COLOR4D::BLACK;
     }

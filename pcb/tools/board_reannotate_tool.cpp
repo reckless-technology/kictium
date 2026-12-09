@@ -72,7 +72,7 @@ int BOARD_REANNOTATE_TOOL::ReannotateDuplicatesInSelection()
     return ReannotateDuplicates( selection, std::vector<EDA_ITEM*>() );
 }
 
-int BOARD_REANNOTATE_TOOL::ReannotateDuplicates( const PCB_SELECTION& aSelectionToReannotate,
+int BOARD_REANNOTATE_TOOL::ReannotateDuplicates( const PCB_SELECTION&          aSelectionToReannotate,
                                                  const std::vector<EDA_ITEM*>& aAdditionalFootprints )
 {
     if( aSelectionToReannotate.Empty() )

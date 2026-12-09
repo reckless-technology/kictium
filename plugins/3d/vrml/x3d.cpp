@@ -42,7 +42,7 @@
 SCENEGRAPH* X3DPARSER::Load( const wxString& aFileName )
 {
     wxFFileInputStream stream( aFileName );
-    wxXmlDocument doc;
+    wxXmlDocument      doc;
 
     if( !stream.IsOk() || !doc.Load( stream ) )
         return nullptr;
@@ -55,14 +55,14 @@ SCENEGRAPH* X3DPARSER::Load( const wxString& aFileName )
     if( !getGroupingNodes( doc.GetRoot(), children ) )
         return nullptr;
 
-    X3D_DICT dictionary;    // dictionary for USE/DEF implementation
+    X3D_DICT dictionary; // dictionary for USE/DEF implementation
     X3DNODE* topNode = new X3DTRANSFORM;
-    bool ok = false;
+    bool     ok = false;
 
     for( NODE_LIST::iterator node_it = children.begin(); node_it != children.end(); ++node_it )
     {
         wxXmlNode* node = *node_it;
-        wxString name = node->GetName();
+        wxString   name = node->GetName();
 
         if( name == wxT( "Transform" ) || name == wxT( "Group" ) )
         {

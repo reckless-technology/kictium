@@ -31,14 +31,13 @@ class SCH_SCREEN;
 class SCH_DRAW_PANEL : public EDA_DRAW_PANEL_GAL
 {
 public:
-    SCH_DRAW_PANEL( wxWindow* aParentWindow, wxWindowID aWindowId, const wxPoint& aPosition,
-                    const wxSize& aSize, KIGFX::GAL_DISPLAY_OPTIONS& aOptions,
-                    GAL_TYPE aGalType = GAL_TYPE_MODERN );
+    SCH_DRAW_PANEL( wxWindow* aParentWindow, wxWindowID aWindowId, const wxPoint& aPosition, const wxSize& aSize,
+                    KIGFX::GAL_DISPLAY_OPTIONS& aOptions, GAL_TYPE aGalType = GAL_TYPE_MODERN );
 
     ~SCH_DRAW_PANEL();
 
-    void DisplaySymbol( LIB_SYMBOL *aSymbol );
-    void DisplaySheet( SCH_SCREEN *aScreen );
+    void DisplaySymbol( LIB_SYMBOL* aSymbol );
+    void DisplaySheet( SCH_SCREEN* aScreen );
 
     bool SwitchBackend( GAL_TYPE aGalType ) override;
 
@@ -47,8 +46,8 @@ public:
 protected:
     virtual void onPaint( wxPaintEvent& WXUNUSED( aEvent ) ) override;
 
-    void setDefaultLayerOrder();    ///< Reassign layer order to the initial settings.
-    void setDefaultLayerDeps();     ///< Set rendering targets & dependencies for layers.
+    void setDefaultLayerOrder(); ///< Reassign layer order to the initial settings.
+    void setDefaultLayerDeps();  ///< Set rendering targets & dependencies for layers.
 };
 
 #endif // __SCH_DRAW_PANEL_H

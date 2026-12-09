@@ -28,13 +28,12 @@
 
 #include "label_manager.h"
 
-using KIGFX::GAL;
 using KIGFX::COLOR4D;
+using KIGFX::GAL;
 using KIGFX::VIEW_OVERLAY;
 
-LABEL_MANAGER::LABEL_MANAGER( GAL* aGal ) : m_canvas( aGal )
-{
-};
+LABEL_MANAGER::LABEL_MANAGER( GAL* aGal ) :
+        m_canvas( aGal ) {};
 
 
 LABEL_MANAGER::~LABEL_MANAGER()
@@ -52,10 +51,9 @@ void LABEL_MANAGER::Add( VECTOR2I target, wxString msg, COLOR4D color )
     m_canvas->SetGlyphSize( VECTOR2D( m_textSize, m_textSize ) );
 
     KIFONT::FONT* strokeFont = KIFONT::FONT::GetFont( wxEmptyString );
-    UTF8 text( msg );
-    VECTOR2I textDims = strokeFont->StringBoundaryLimits( text, VECTOR2D( m_textSize, m_textSize ),
-                                                          m_textSize / 8, false, false,
-                                                          KIFONT::METRICS::Default() );
+    UTF8          text( msg );
+    VECTOR2I      textDims = strokeFont->StringBoundaryLimits( text, VECTOR2D( m_textSize, m_textSize ), m_textSize / 8,
+                                                               false, false, KIFONT::METRICS::Default() );
 
     lbl.m_bbox.SetOrigin( lbl.m_target - textDims - VECTOR2I( m_textSize, m_textSize ) );
     lbl.m_bbox.SetSize( textDims );
@@ -169,7 +167,6 @@ void LABEL_MANAGER::recalculate()
     return;
     while( iterLimit > 0 )
     {
-
         bool collisionsFound = false;
 
         for( int i = 0; i < m_labels.size(); i++ )

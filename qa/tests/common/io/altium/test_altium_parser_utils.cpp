@@ -48,7 +48,8 @@ struct SPECIAL_STRINGS_TO_KICAD
     std::map<wxString, wxString> override;
 };
 
-std::ostream & operator<<(std::ostream & strm, SPECIAL_STRINGS_TO_KICAD const & data) {
+std::ostream& operator<<( std::ostream& strm, SPECIAL_STRINGS_TO_KICAD const& data )
+{
     return strm << "[" << data.input << " -> " << data.exp_result << "]";
 }
 
@@ -139,8 +140,7 @@ static const std::vector<SPECIAL_STRINGS_TO_KICAD> sch_special_string_to_kicad_p
  * Test conversation from Altium Schematic Special String to a KiCad String with variables
  */
 BOOST_DATA_TEST_CASE( AltiumSchSpecialStringsToKiCadVariablesProperties,
-                      boost::unit_test::data::make(sch_special_string_to_kicad_property),
-                      data )
+                      boost::unit_test::data::make( sch_special_string_to_kicad_property ), data )
 {
     wxString result = AltiumSchSpecialStringsToKiCadVariables( data.input, data.override );
 
@@ -205,8 +205,7 @@ static const std::vector<SPECIAL_STRINGS_TO_KICAD> pcb_special_string_to_kicad_p
  * Test conversation from Altium Board Special String to a KiCad String with variables
  */
 BOOST_DATA_TEST_CASE( AltiumPcbSpecialStringsToKiCadStringsProperties,
-                      boost::unit_test::data::make(pcb_special_string_to_kicad_property),
-                      data )
+                      boost::unit_test::data::make( pcb_special_string_to_kicad_property ), data )
 {
     wxString result = AltiumPcbSpecialStringsToKiCadStrings( data.input, data.override );
 
@@ -255,9 +254,7 @@ static const std::vector<PIN_DESIGNATOR_CASE> pin_designator_cases = {
 };
 
 
-BOOST_DATA_TEST_CASE( AltiumPinDesignatorToKiCadProperties,
-                      boost::unit_test::data::make( pin_designator_cases ),
-                      data )
+BOOST_DATA_TEST_CASE( AltiumPinDesignatorToKiCadProperties, boost::unit_test::data::make( pin_designator_cases ), data )
 {
     BOOST_CHECK_EQUAL( AltiumPinDesignatorToKiCad( data.input ), data.expected );
 }
@@ -281,8 +278,7 @@ BOOST_AUTO_TEST_CASE( ConvertToKicadUnitFlagsClampedValues )
     BOOST_CHECK( outOfRange );
     BOOST_CHECK_LT( clamped, -2000000000 );
 
-    BOOST_CHECK_EQUAL( ALTIUM_PROPS_UTILS::ConvertToKicadUnit( 1113399634., &outOfRange ),
-                       -clamped );
+    BOOST_CHECK_EQUAL( ALTIUM_PROPS_UTILS::ConvertToKicadUnit( 1113399634., &outOfRange ), -clamped );
     BOOST_CHECK( outOfRange );
 
     // The flag is optional and the clamp still happens without it
@@ -300,8 +296,7 @@ BOOST_AUTO_TEST_CASE( ReadKicadUnitFlagsClampedValues )
 
     bool outOfRange = true;
 
-    BOOST_CHECK_EQUAL( ALTIUM_PROPS_UTILS::ReadKicadUnit( props, wxT( "SANE" ), wxT( "0mil" ),
-                                                          &outOfRange ),
+    BOOST_CHECK_EQUAL( ALTIUM_PROPS_UTILS::ReadKicadUnit( props, wxT( "SANE" ), wxT( "0mil" ), &outOfRange ),
                        25400000 );
     BOOST_CHECK( !outOfRange );
 
@@ -309,14 +304,10 @@ BOOST_AUTO_TEST_CASE( ReadKicadUnitFlagsClampedValues )
     BOOST_CHECK( outOfRange );
 
     // An unparseable or absent property yields zero, which is in range rather than clamped
-    BOOST_CHECK_EQUAL( ALTIUM_PROPS_UTILS::ReadKicadUnit( props, wxT( "JUNK" ), wxT( "0mil" ),
-                                                          &outOfRange ),
-                       0 );
+    BOOST_CHECK_EQUAL( ALTIUM_PROPS_UTILS::ReadKicadUnit( props, wxT( "JUNK" ), wxT( "0mil" ), &outOfRange ), 0 );
     BOOST_CHECK( !outOfRange );
 
-    BOOST_CHECK_EQUAL( ALTIUM_PROPS_UTILS::ReadKicadUnit( props, wxT( "ABSENT" ), wxT( "0mil" ),
-                                                          &outOfRange ),
-                       0 );
+    BOOST_CHECK_EQUAL( ALTIUM_PROPS_UTILS::ReadKicadUnit( props, wxT( "ABSENT" ), wxT( "0mil" ), &outOfRange ), 0 );
     BOOST_CHECK( !outOfRange );
 }
 

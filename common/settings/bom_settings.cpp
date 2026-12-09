@@ -27,10 +27,7 @@
 // Implementations for BOM_FMT_PRESET
 bool BOM_FIELD::operator==( const BOM_FIELD& rhs ) const
 {
-    return this->name == rhs.name
-            && this->label == rhs.label
-            && this->show == rhs.show
-            && this->groupBy == rhs.groupBy;
+    return this->name == rhs.name && this->label == rhs.label && this->show == rhs.show && this->groupBy == rhs.groupBy;
 }
 
 
@@ -48,12 +45,7 @@ bool operator<( const BOM_FIELD& lhs, const BOM_FIELD& rhs )
 
 void to_json( nlohmann::json& j, const BOM_FIELD& f )
 {
-    j = nlohmann::json{
-        { "name", f.name },
-        { "label", f.label },
-        { "show", f.show },
-        { "group_by", f.groupBy }
-    };
+    j = nlohmann::json{ { "name", f.name }, { "label", f.label }, { "show", f.show }, { "group_by", f.groupBy } };
 }
 
 
@@ -113,25 +105,25 @@ void from_json( const nlohmann::json& j, BOM_PRESET& f )
 // Implementations for BOM_PRESET
 bool BOM_PRESET::operator==( const BOM_PRESET& rhs ) const
 {
-    return this->name == rhs.name
-        && this->readOnly == rhs.readOnly
-        && this->fieldsOrdered == rhs.fieldsOrdered
-        && this->sortField == rhs.sortField
-        && this->sortAsc == rhs.sortAsc
-        && this->filterString == rhs.filterString
-        && this->filterScope == rhs.filterScope
-        && this->groupSymbols == rhs.groupSymbols
-        && this->excludeDNP == rhs.excludeDNP
-        && this->includeExcludedFromBOM == rhs.includeExcludedFromBOM;
+    return this->name == rhs.name && this->readOnly == rhs.readOnly && this->fieldsOrdered == rhs.fieldsOrdered
+           && this->sortField == rhs.sortField && this->sortAsc == rhs.sortAsc && this->filterString == rhs.filterString
+           && this->filterScope == rhs.filterScope && this->groupSymbols == rhs.groupSymbols
+           && this->excludeDNP == rhs.excludeDNP && this->includeExcludedFromBOM == rhs.includeExcludedFromBOM;
 }
 
 
 BOM_PRESET BOM_PRESET::DefaultEditing()
 {
-    BOM_PRESET p{
-        _HKI( "Default Editing" ), true, {}, wxS( "Reference" ), true, "", BOM_FILTER_SCOPE::REFERENCE,
-        true, false, true
-    };
+    BOM_PRESET p{ _HKI( "Default Editing" ),
+                  true,
+                  {},
+                  wxS( "Reference" ),
+                  true,
+                  "",
+                  BOM_FILTER_SCOPE::REFERENCE,
+                  true,
+                  false,
+                  true };
 
     p.fieldsOrdered = std::vector<BOM_FIELD>{
         { "Reference", "Reference", true, false },
@@ -152,18 +144,21 @@ BOM_PRESET BOM_PRESET::DefaultEditing()
 
 BOM_PRESET BOM_PRESET::GroupedByValue()
 {
-    BOM_PRESET p{
-        _HKI( "Grouped By Value" ), true, {}, wxS( "Reference" ), true, "", BOM_FILTER_SCOPE::REFERENCE,
-        true, false, false
-    };
+    BOM_PRESET p{ _HKI( "Grouped By Value" ),
+                  true,
+                  {},
+                  wxS( "Reference" ),
+                  true,
+                  "",
+                  BOM_FILTER_SCOPE::REFERENCE,
+                  true,
+                  false,
+                  false };
 
     p.fieldsOrdered = std::vector<BOM_FIELD>{
-        { "Reference", "Reference", true, false },
-        { "Value", "Value", true, true },
-        { "Datasheet", "Datasheet", true, false },
-        { "Footprint", "Footprint", true, false },
-        { "${QUANTITY}", "Qty", true, false },
-        { "${DNP}", "DNP", true, true },
+        { "Reference", "Reference", true, false }, { "Value", "Value", true, true },
+        { "Datasheet", "Datasheet", true, false }, { "Footprint", "Footprint", true, false },
+        { "${QUANTITY}", "Qty", true, false },     { "${DNP}", "DNP", true, true },
     };
 
     return p;
@@ -172,18 +167,21 @@ BOM_PRESET BOM_PRESET::GroupedByValue()
 
 BOM_PRESET BOM_PRESET::GroupedByValueFootprint()
 {
-    BOM_PRESET p{
-        _HKI( "Grouped By Value and Footprint" ), true, {}, wxS( "Reference" ), true, "",
-        BOM_FILTER_SCOPE::REFERENCE, true, false, false
-    };
+    BOM_PRESET p{ _HKI( "Grouped By Value and Footprint" ),
+                  true,
+                  {},
+                  wxS( "Reference" ),
+                  true,
+                  "",
+                  BOM_FILTER_SCOPE::REFERENCE,
+                  true,
+                  false,
+                  false };
 
     p.fieldsOrdered = std::vector<BOM_FIELD>{
-        { "Reference", "Reference", true, false },
-        { "Value", "Value", true, true },
-        { "Datasheet", "Datasheet", true, false },
-        { "Footprint", "Footprint", true, true },
-        { "${QUANTITY}", "Qty", true, false },
-        { "${DNP}", "DNP", true, true },
+        { "Reference", "Reference", true, false }, { "Value", "Value", true, true },
+        { "Datasheet", "Datasheet", true, false }, { "Footprint", "Footprint", true, true },
+        { "${QUANTITY}", "Qty", true, false },     { "${DNP}", "DNP", true, true },
     };
 
     return p;
@@ -193,8 +191,7 @@ BOM_PRESET BOM_PRESET::GroupedByValueFootprint()
 BOM_PRESET BOM_PRESET::Attributes()
 {
     BOM_PRESET p{
-        _HKI( "Attributes" ), true, {}, wxS( "Reference" ), true, "", BOM_FILTER_SCOPE::REFERENCE,
-        true, false, true
+        _HKI( "Attributes" ), true, {}, wxS( "Reference" ), true, "", BOM_FILTER_SCOPE::REFERENCE, true, false, true
     };
 
     p.fieldsOrdered = std::vector<BOM_FIELD>{
@@ -215,9 +212,7 @@ BOM_PRESET BOM_PRESET::Attributes()
 
 std::vector<BOM_PRESET> BOM_PRESET::BuiltInPresets()
 {
-    return { BOM_PRESET::DefaultEditing(),
-             BOM_PRESET::GroupedByValue(),
-             BOM_PRESET::GroupedByValueFootprint(),
+    return { BOM_PRESET::DefaultEditing(), BOM_PRESET::GroupedByValue(), BOM_PRESET::GroupedByValueFootprint(),
              BOM_PRESET::Attributes() };
 }
 
@@ -225,15 +220,10 @@ std::vector<BOM_PRESET> BOM_PRESET::BuiltInPresets()
 //Implementations for BOM_FMT_PRESET
 bool BOM_FMT_PRESET::operator==( const BOM_FMT_PRESET& rhs ) const
 {
-    return this->name == rhs.name
-           && this->readOnly == rhs.readOnly
-           && this->fieldDelimiter == rhs.fieldDelimiter
-           && this->stringDelimiter == rhs.stringDelimiter
-           && this->refDelimiter == rhs.refDelimiter
-           && this->refRangeDelimiter == rhs.refRangeDelimiter
-           && this->keepTabs == rhs.keepTabs
-           && this->keepLineBreaks == rhs.keepLineBreaks
-           && this->includeByteOrderMark == rhs.includeByteOrderMark;
+    return this->name == rhs.name && this->readOnly == rhs.readOnly && this->fieldDelimiter == rhs.fieldDelimiter
+           && this->stringDelimiter == rhs.stringDelimiter && this->refDelimiter == rhs.refDelimiter
+           && this->refRangeDelimiter == rhs.refRangeDelimiter && this->keepTabs == rhs.keepTabs
+           && this->keepLineBreaks == rhs.keepLineBreaks && this->includeByteOrderMark == rhs.includeByteOrderMark;
 }
 
 
@@ -290,9 +280,7 @@ BOM_FMT_PRESET BOM_FMT_PRESET::TSV()
 
 BOM_FMT_PRESET BOM_FMT_PRESET::Semicolons()
 {
-    return {
-        _HKI( "Semicolons" ), true, wxS( ";" ), wxT( "'" ), wxT( "," ), wxT( "" ), false, false, false
-    };
+    return { _HKI( "Semicolons" ), true, wxS( ";" ), wxT( "'" ), wxT( "," ), wxT( "" ), false, false, false };
 }
 
 

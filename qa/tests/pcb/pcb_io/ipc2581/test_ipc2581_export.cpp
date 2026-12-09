@@ -103,7 +103,7 @@ bool IsXmllintAvailable()
 {
     wxArrayString output;
     wxArrayString errors;
-    int result = wxExecute( "xmllint --version", output, errors, wxEXEC_SYNC );
+    int           result = wxExecute( "xmllint --version", output, errors, wxEXEC_SYNC );
     return result == 0;
 }
 
@@ -213,16 +213,9 @@ bool XmlRegionHasCoordinateNear( const std::string& aRegion, char aAxis, double 
  * These are relatively simple boards that exercise various features.
  */
 static const std::vector<std::string> VALIDATION_TEST_BOARDS = {
-    "custom_pads.kicad_pcb",
-    "notched_zones.kicad_pcb",
-    "sliver.kicad_pcb",
-    "tracks_arcs_vias.kicad_pcb",
-    "issue7241.kicad_pcb",
-    "issue10906.kicad_pcb",
-    "issue22798.kicad_pcb",
-    "padstacks_complex.kicad_pcb",
-    "issue12609.kicad_pcb",
-    "issue22794.kicad_pcb",
+    "custom_pads.kicad_pcb", "notched_zones.kicad_pcb", "sliver.kicad_pcb",     "tracks_arcs_vias.kicad_pcb",
+    "issue7241.kicad_pcb",   "issue10906.kicad_pcb",    "issue22798.kicad_pcb", "padstacks_complex.kicad_pcb",
+    "issue12609.kicad_pcb",  "issue22794.kicad_pcb",
 };
 
 } // anonymous namespace
@@ -231,7 +224,7 @@ static const std::vector<std::string> VALIDATION_TEST_BOARDS = {
 struct IPC2581_EXPORT_FIXTURE
 {
     IPC2581_EXPORT_FIXTURE() :
-        m_xmllintAvailable( IsXmllintAvailable() )
+            m_xmllintAvailable( IsXmllintAvailable() )
     {
     }
 
@@ -298,10 +291,8 @@ struct IPC2581_EXPORT_FIXTURE
         return m_kicadPlugin.LoadBoard( fullPath );
     }
 
-    bool ExportAndValidate( BOARD& aBoard, char aVersion, wxString& aErrorMsg,
-                           const std::string& aMode = std::string(),
-                           const std::string& aRefDes = std::string(),
-                           const std::string& aSections = std::string() )
+    bool ExportAndValidate( BOARD& aBoard, char aVersion, wxString& aErrorMsg, const std::string& aMode = std::string(),
+                            const std::string& aRefDes = std::string(), const std::string& aSections = std::string() )
     {
         wxString tempPath = CreateTempFile();
 
@@ -356,10 +347,10 @@ struct IPC2581_EXPORT_FIXTURE
         return aErrorMsg.IsEmpty();
     }
 
-    bool                     m_xmllintAvailable;
-    std::vector<wxString>    m_tempFiles;
-    PCB_IO_IPC2581           m_ipc2581Plugin;
-    PCB_IO_KICAD_SEXPR       m_kicadPlugin;
+    bool                  m_xmllintAvailable;
+    std::vector<wxString> m_tempFiles;
+    PCB_IO_IPC2581        m_ipc2581Plugin;
+    PCB_IO_KICAD_SEXPR    m_kicadPlugin;
 };
 
 
@@ -372,7 +363,7 @@ BOOST_AUTO_TEST_CASE( Ipc2581PadHoleMatchesNcDrill )
     BOOST_REQUIRE( board );
     using HOLE_KEY = std::tuple<int, int, int>;
     std::multiset<HOLE_KEY> expected;
-    int slots = 0;
+    int                     slots = 0;
 
     for( bool nonPlated : { false, true } )
     {
@@ -395,7 +386,7 @@ BOOST_AUTO_TEST_CASE( Ipc2581PadHoleMatchesNcDrill )
     BOOST_REQUIRE_GT( expected.size(), 0 );
     BOOST_REQUIRE_GT( slots, 0 );
 
-    wxString output = CreateTempFile();
+    wxString                    output = CreateTempFile();
     std::map<std::string, UTF8> props = { { "units", "mm" }, { "version", "C" }, { "sigfig", "6" } };
     BOOST_REQUIRE_NO_THROW( m_ipc2581Plugin.SaveBoard( output, *board, &props ) );
     wxXmlDocument document;
@@ -415,8 +406,7 @@ BOOST_AUTO_TEST_CASE( Ipc2581PadHoleMatchesNcDrill )
 
         if( plating == wxS( "PLATED" ) || plating == wxS( "NONPLATED" ) )
         {
-            actual.emplace( toIu( hole->GetAttribute( wxS( "x" ) ) ),
-                            toIu( hole->GetAttribute( wxS( "y" ) ) ),
+            actual.emplace( toIu( hole->GetAttribute( wxS( "x" ) ) ), toIu( hole->GetAttribute( wxS( "y" ) ) ),
                             toIu( hole->GetAttribute( wxS( "diameter" ) ) ) );
         }
     }
@@ -437,7 +427,7 @@ BOOST_AUTO_TEST_CASE( Ipc2581User10FeaturesHaveDeclaredLayer )
         hasUser10Drawing |= drawing->GetLayer() == User_10;
 
     BOOST_REQUIRE( hasUser10Drawing );
-    wxString output = CreateTempFile();
+    wxString                    output = CreateTempFile();
     std::map<std::string, UTF8> props = { { "units", "mm" }, { "version", "C" }, { "sigfig", "6" } };
     BOOST_REQUIRE_NO_THROW( m_ipc2581Plugin.SaveBoard( output, *board, &props ) );
     wxXmlDocument document;
@@ -447,8 +437,8 @@ BOOST_AUTO_TEST_CASE( Ipc2581User10FeaturesHaveDeclaredLayer )
     CollectXmlElements( document.GetRoot(), wxS( "Layer" ), layers );
     CollectXmlElements( document.GetRoot(), wxS( "LayerFeature" ), features );
     std::set<wxString> names;
-    bool user10Declared = false;
-    bool user10HasFeature = false;
+    bool               user10Declared = false;
+    bool               user10HasFeature = false;
 
     for( wxXmlNode* layer : layers )
     {
@@ -490,9 +480,9 @@ BOOST_AUTO_TEST_CASE( Ipc2581LogicalNetUsesPackagePinName )
     std::unique_ptr<BOARD> board = LoadBoard( "ipc2581/netted_unnumbered.kicad_pcb" );
     BOOST_REQUIRE( board );
     FOOTPRINT* footprint = nullptr;
-    PAD* target = nullptr;
-    size_t padIndex = 0;
-    size_t matches = 0;
+    PAD*       target = nullptr;
+    size_t     padIndex = 0;
+    size_t     matches = 0;
 
     for( FOOTPRINT* fp : board->Footprints() )
     {
@@ -517,9 +507,9 @@ BOOST_AUTO_TEST_CASE( Ipc2581LogicalNetUsesPackagePinName )
     wxString netName = target->GetNetname();
     BOOST_REQUIRE( component == wxS( "SMD1" ) );
     BOOST_REQUIRE( netName == wxS( "AVDD" ) );
-    wxString output = CreateTempFile();
+    wxString                    output = CreateTempFile();
     std::map<std::string, UTF8> props = { { "units", "mm" }, { "version", "C" }, { "sigfig", "6" } };
-    IPC2581::SECTION_SET sections = IPC2581::LegacySections();
+    IPC2581::SECTION_SET        sections = IPC2581::LegacySections();
     sections.Set( IPC2581::SECTION::LOGICAL_NET );
     props["sections"] = IPC2581::SectionKeyString( sections ).ToStdString();
     BOOST_REQUIRE_NO_THROW( m_ipc2581Plugin.SaveBoard( output, *board, &props ) );
@@ -579,7 +569,7 @@ BOOST_AUTO_TEST_CASE( Ipc2581ViaProtectionUsesBoardDefaults )
         BOOST_REQUIRE( !via->Padstack().IsTented( F_Cu ).has_value() );
     }
 
-    wxString output = CreateTempFile();
+    wxString                    output = CreateTempFile();
     std::map<std::string, UTF8> props = { { "units", "mm" }, { "version", "C" }, { "sigfig", "6" } };
     BOOST_REQUIRE_NO_THROW( m_ipc2581Plugin.SaveBoard( output, *board, &props ) );
     wxXmlDocument document;
@@ -632,8 +622,8 @@ BOOST_AUTO_TEST_CASE( CompressedExportKeepsXmlAtArchiveRoot )
     BOOST_REQUIRE_MESSAGE( GenerateIpc2581File( job, board.get(), nullptr, &reporter ),
                            reporter.GetMessages().ToStdString() );
 
-    wxFFileInputStream input( output );
-    wxZipInputStream   archive( input );
+    wxFFileInputStream              input( output );
+    wxZipInputStream                archive( input );
     std::unique_ptr<wxArchiveEntry> entry( archive.GetNextEntry() );
     BOOST_REQUIRE( entry );
     BOOST_CHECK( entry->GetName() == wxS( "ipc.xml" ) );
@@ -817,8 +807,7 @@ BOOST_AUTO_TEST_CASE( SurfaceFinishExport )
                          "SurfaceFinish type should be ENIG-N" );
 
     // Verify coating layers are present
-    BOOST_CHECK_MESSAGE( FileContainsPattern( tempPath, wxT( "COATING_TOP" ) ),
-                         "COATING_TOP layer should be present" );
+    BOOST_CHECK_MESSAGE( FileContainsPattern( tempPath, wxT( "COATING_TOP" ) ), "COATING_TOP layer should be present" );
     BOOST_CHECK_MESSAGE( FileContainsPattern( tempPath, wxT( "COATING_BOTTOM" ) ),
                          "COATING_BOTTOM layer should be present" );
     BOOST_CHECK_MESSAGE( FileContainsPattern( tempPath, wxT( "layerFunction=\"COATINGCOND\"" ) ),
@@ -958,7 +947,7 @@ BOOST_AUTO_TEST_CASE( SchemaValidationVersionB )
             }
 
             wxString errorMsg;
-            bool valid = ExportAndValidate( *board, 'B', errorMsg );
+            bool     valid = ExportAndValidate( *board, 'B', errorMsg );
 
             BOOST_CHECK_MESSAGE( valid, "IPC-2581B validation failed for " + boardFile + ": " + errorMsg );
         }
@@ -990,7 +979,7 @@ BOOST_AUTO_TEST_CASE( SchemaValidationVersionC )
             }
 
             wxString errorMsg;
-            bool valid = ExportAndValidate( *board, 'C', errorMsg );
+            bool     valid = ExportAndValidate( *board, 'C', errorMsg );
 
             BOOST_CHECK_MESSAGE( valid, "IPC-2581C validation failed for " + boardFile + ": " + errorMsg );
         }
@@ -1017,8 +1006,7 @@ BOOST_AUTO_TEST_CASE( FunctionModeSchemaValidation )
                                                     "assembly", "test", "stencil" };
 
     // Boards chosen for differing content: inner copper, custom pad shapes, and vias
-    static const std::vector<std::string> boards = { "padstacks_complex.kicad_pcb",
-                                                     "custom_pads.kicad_pcb",
+    static const std::vector<std::string> boards = { "padstacks_complex.kicad_pcb", "custom_pads.kicad_pcb",
                                                      "tracks_arcs_vias.kicad_pcb" };
 
     for( const std::string& boardFile : boards )
@@ -1040,13 +1028,11 @@ BOOST_AUTO_TEST_CASE( FunctionModeSchemaValidation )
 
                 for( const std::string& refdes : { std::string(), std::string( "omit" ) } )
                 {
-                    BOOST_TEST_CONTEXT( "Board: " << boardFile << " Mode: " << mode
-                                        << " Version: " << version
-                                        << " RefDes: " << ( refdes.empty() ? "include" : refdes ) )
+                    BOOST_TEST_CONTEXT( "Board: " << boardFile << " Mode: " << mode << " Version: " << version
+                                                  << " RefDes: " << ( refdes.empty() ? "include" : refdes ) )
                     {
                         wxString errorMsg;
-                        bool     valid = ExportAndValidate( *board, version, errorMsg, mode,
-                                                            refdes );
+                        bool     valid = ExportAndValidate( *board, version, errorMsg, mode, refdes );
 
                         BOOST_CHECK_MESSAGE( valid, "validation failed: " + errorMsg );
                     }
@@ -1083,8 +1069,7 @@ BOOST_AUTO_TEST_CASE( FunctionModeSuppressedReferences )
             BOOST_TEST_CONTEXT( "Sections: " << sections << " Version: " << version )
             {
                 wxString errorMsg;
-                bool     valid = ExportAndValidate( *board, version, errorMsg, "userdef",
-                                                    std::string(), sections );
+                bool     valid = ExportAndValidate( *board, version, errorMsg, "userdef", std::string(), sections );
 
                 // Revision B cannot express components without packages and must say so
                 if( version == 'B' && sections.find( 'C' ) == std::string::npos )
@@ -1123,11 +1108,10 @@ BOOST_AUTO_TEST_CASE( ComplexBoardExport )
                 BOOST_TEST_CONTEXT( "Version " << version )
                 {
                     wxString errorMsg;
-                    bool valid = ExportAndValidate( *board, version, errorMsg );
+                    bool     valid = ExportAndValidate( *board, version, errorMsg );
 
-                    BOOST_CHECK_MESSAGE( valid,
-                        wxString::Format( "Export/validation failed for %s version %c: %s",
-                                          boardFile, version, errorMsg ) );
+                    BOOST_CHECK_MESSAGE( valid, wxString::Format( "Export/validation failed for %s version %c: %s",
+                                                                  boardFile, version, errorMsg ) );
                 }
             }
         }
@@ -1262,8 +1246,7 @@ BOOST_AUTO_TEST_CASE( SmdPadSolderMaskExport_Issue16658 )
     bool hasFMaskLayer = FileContainsPattern( tempPath, wxT( "layerRef=\"F.Mask\"" ) )
                          || FileContainsPattern( tempPath, wxT( "layerRef=\"TSM\"" ) );
 
-    BOOST_CHECK_MESSAGE( hasFMaskLayer,
-                         "IPC-2581 export should contain F.Mask layer features for SMD pads" );
+    BOOST_CHECK_MESSAGE( hasFMaskLayer, "IPC-2581 export should contain F.Mask layer features for SMD pads" );
 
     // Also check for LayerFeature element with mask layer reference
     bool hasLayerFeature = FileContainsPattern( tempPath, wxT( "<LayerFeature" ) );
@@ -1278,7 +1261,7 @@ BOOST_AUTO_TEST_CASE( SmdPadSolderMaskExport_Issue16658 )
 static std::string LayerFeatureRegion( const std::string& aXml, const std::string& aLayerRef )
 {
     const std::string open = "<LayerFeature layerRef=\"" + aLayerRef + "\"";
-    size_t start = aXml.find( open );
+    size_t            start = aXml.find( open );
 
     if( start == std::string::npos )
         return std::string();
@@ -1297,15 +1280,15 @@ BOOST_AUTO_TEST_CASE( TentedThermalViaPadsDoNotOpenMask )
     std::unique_ptr<BOARD> board = LoadBoard( "connect/connect.kicad_pcb" );
     BOOST_REQUIRE( board );
 
-    wxString tempPath = CreateTempFile();
+    wxString                    tempPath = CreateTempFile();
     std::map<std::string, UTF8> props = { { "units", "mm" }, { "version", "C" }, { "sigfig", "6" } };
     m_ipc2581Plugin.SaveBoard( tempPath, *board, &props );
 
     std::ifstream stream( tempPath.ToStdString(), std::ios::binary );
     BOOST_REQUIRE( stream );
-    std::string xml( std::istreambuf_iterator<char>{ stream }, std::istreambuf_iterator<char>{} );
+    std::string       xml( std::istreambuf_iterator<char>{ stream }, std::istreambuf_iterator<char>{} );
     const std::string thermalPin = "<PinRef componentRef=\"U102\" pin=\"65\"";
-    auto countThermalPins = [&]( const std::string& aLayer )
+    auto              countThermalPins = [&]( const std::string& aLayer )
     {
         std::string mask = LayerFeatureRegion( xml, aLayer );
         BOOST_REQUIRE( !mask.empty() );
@@ -1394,8 +1377,7 @@ BOOST_AUTO_TEST_CASE( FlippedComponentRotation )
     std::ifstream xmlFile( tempPath.ToStdString() );
     BOOST_REQUIRE( xmlFile.is_open() );
 
-    std::string xmlContent( ( std::istreambuf_iterator<char>( xmlFile ) ),
-                            std::istreambuf_iterator<char>() );
+    std::string xmlContent( ( std::istreambuf_iterator<char>( xmlFile ) ), std::istreambuf_iterator<char>() );
 
     // Find the C5 component and check its rotation
     size_t c5Pos = xmlContent.find( "refDes=\"C5\"" );
@@ -1403,15 +1385,13 @@ BOOST_AUTO_TEST_CASE( FlippedComponentRotation )
     if( c5Pos == std::string::npos )
         c5Pos = xmlContent.find( "refDes=\"NOREF_" );
 
-    BOOST_REQUIRE_MESSAGE( c5Pos != std::string::npos,
-                           "C5 component should exist in export" );
+    BOOST_REQUIRE_MESSAGE( c5Pos != std::string::npos, "C5 component should exist in export" );
 
     // Look for the Xform within the next 200 chars after refDes="C5"
     std::string c5Region = xmlContent.substr( c5Pos, 200 );
     BOOST_CHECK_MESSAGE( c5Region.find( "rotation=\"90.0\"" ) != std::string::npos
-                         || c5Region.find( "rotation=\"90.00\"" ) != std::string::npos,
-                         "C5 component rotation should be 90, not inverted. Region: "
-                         + c5Region );
+                                 || c5Region.find( "rotation=\"90.00\"" ) != std::string::npos,
+                         "C5 component rotation should be 90, not inverted. Region: " + c5Region );
 }
 
 
@@ -1438,8 +1418,7 @@ BOOST_AUTO_TEST_CASE( ContentBomRef )
 
     if( hasBom )
     {
-        BOOST_CHECK_MESSAGE( hasBomRef,
-                             "Content should have BomRef when Bom section is present" );
+        BOOST_CHECK_MESSAGE( hasBomRef, "Content should have BomRef when Bom section is present" );
     }
 }
 
@@ -1467,11 +1446,11 @@ BOOST_AUTO_TEST_CASE( KnockoutTextMultiContour_Issue23968 )
         BOOST_TEST_CONTEXT( "Version " << version )
         {
             wxString errorMsg;
-            bool valid = ExportAndValidate( *board, version, errorMsg );
+            bool     valid = ExportAndValidate( *board, version, errorMsg );
 
-            BOOST_CHECK_MESSAGE( valid,
-                    wxString::Format( "Knockout text export should be schema-valid "
-                                      "(version %c): %s", version, errorMsg ) );
+            BOOST_CHECK_MESSAGE( valid, wxString::Format( "Knockout text export should be schema-valid "
+                                                          "(version %c): %s",
+                                                          version, errorMsg ) );
         }
 
         m_ipc2581Plugin = PCB_IO_IPC2581();
@@ -1494,7 +1473,7 @@ BOOST_AUTO_TEST_CASE( SecondaryDrillPostMachiningSpecs )
     wxString                    output = CreateTempFile();
     std::map<std::string, UTF8> props = { { "units", "mm" }, { "version", "C" }, { "sigfig", "6" } };
     IPC2581::SECTION_SET        sections{ IPC2581::SECTION::PADSTACKS, IPC2581::SECTION::DRILL_ROUT,
-                                   IPC2581::SECTION::OUTER_COPPER, IPC2581::SECTION::INNER_COPPER };
+                                          IPC2581::SECTION::OUTER_COPPER, IPC2581::SECTION::INNER_COPPER };
     props["sections"] = IPC2581::SectionKeyString( sections ).ToStdString();
     BOOST_REQUIRE_NO_THROW( m_ipc2581Plugin.SaveBoard( output, *board, &props ) );
     wxXmlDocument document;
@@ -1605,9 +1584,9 @@ BOOST_AUTO_TEST_CASE( SlotCavityUsesDrillPosition )
     CollectXmlElements( document.GetRoot(), wxS( "SlotCavity" ), slots );
     BOOST_REQUIRE_GE( slots.size(), 4u );
     VECTOR2I holeCenter = std::static_pointer_cast<SHAPE_SEGMENT>( pad->GetEffectiveHoleShape() )->GetCenter();
-    double expectedX = pcbIUScale.IUTomm( holeCenter.x );
-    double expectedY = -pcbIUScale.IUTomm( holeCenter.y );
-    double nearest = 1e9;
+    double   expectedX = pcbIUScale.IUTomm( holeCenter.x );
+    double   expectedY = -pcbIUScale.IUTomm( holeCenter.y );
+    double   nearest = 1e9;
 
     for( wxXmlNode* slot : slots )
     {
@@ -1731,8 +1710,8 @@ BOOST_AUTO_TEST_CASE( SlotCavityFullBoardSchema )
     {
         wxString                    output = CreateTempFile();
         std::map<std::string, UTF8> props = { { "units", "mm" },
-                                            { "version", version == 'B' ? "B" : "C" },
-                                            { "sigfig", "6" } };
+                                              { "version", version == 'B' ? "B" : "C" },
+                                              { "sigfig", "6" } };
         BOOST_REQUIRE_NO_THROW( m_ipc2581Plugin.SaveBoard( output, *board, &props ) );
 
         if( version == 'B' )
@@ -1800,7 +1779,7 @@ BOOST_AUTO_TEST_CASE( BackdrillSpecEncoding )
     via->SetFrontPostMachiningMode( PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK );
     board.Add( via );
 
-    wxString tempPath = CreateTempFile();
+    wxString                    tempPath = CreateTempFile();
     std::map<std::string, UTF8> props;
     props["units"] = "mm";
     props["version"] = "C";
@@ -1809,15 +1788,12 @@ BOOST_AUTO_TEST_CASE( BackdrillSpecEncoding )
     BOOST_REQUIRE_NO_THROW( m_ipc2581Plugin.SaveBoard( tempPath, board, &props ) );
     BOOST_REQUIRE( wxFileExists( tempPath ) );
 
-    BOOST_CHECK_MESSAGE(
-            FileContainsPattern( tempPath, wxT( "<Backdrill type=\"START_LAYER\"" ) ),
-            "Backdrill spec should declare a START_LAYER child" );
-    BOOST_CHECK_MESSAGE(
-            FileContainsPattern( tempPath, wxT( "<Backdrill type=\"MUST_NOT_CUT_LAYER\"" ) ),
-            "Backdrill spec should declare a MUST_NOT_CUT_LAYER child" );
-    BOOST_CHECK_MESSAGE(
-            FileContainsPattern( tempPath, wxT( "<Backdrill type=\"MAX_STUB_LENGTH\"" ) ),
-            "Backdrill spec should declare a MAX_STUB_LENGTH child" );
+    BOOST_CHECK_MESSAGE( FileContainsPattern( tempPath, wxT( "<Backdrill type=\"START_LAYER\"" ) ),
+                         "Backdrill spec should declare a START_LAYER child" );
+    BOOST_CHECK_MESSAGE( FileContainsPattern( tempPath, wxT( "<Backdrill type=\"MUST_NOT_CUT_LAYER\"" ) ),
+                         "Backdrill spec should declare a MUST_NOT_CUT_LAYER child" );
+    BOOST_CHECK_MESSAGE( FileContainsPattern( tempPath, wxT( "<Backdrill type=\"MAX_STUB_LENGTH\"" ) ),
+                         "Backdrill spec should declare a MAX_STUB_LENGTH child" );
 
     // Schema requires layer references via Property layerOrGroupRef, not as
     // Backdrill attributes.
@@ -1834,9 +1810,8 @@ BOOST_AUTO_TEST_CASE( BackdrillSpecEncoding )
 
     // The must-not-cut layer for a backdrill from F_Cu through In3_Cu in a
     // 6-layer stack must resolve to In4_Cu, not the must-cut layer itself.
-    BOOST_CHECK_MESSAGE(
-            FileContainsPattern( tempPath, wxT( "layerOrGroupRef=\"In4.Cu\"" ) ),
-            "Front backdrill must-not-cut layer should be In4.Cu" );
+    BOOST_CHECK_MESSAGE( FileContainsPattern( tempPath, wxT( "layerOrGroupRef=\"In4.Cu\"" ) ),
+                         "Front backdrill must-not-cut layer should be In4.Cu" );
 
     // The third (primary) backdrill spec slot has been removed; through-drills
     // must not be exported as backdrill specs.
@@ -1879,8 +1854,8 @@ BOOST_AUTO_TEST_CASE( ExposedPadPasteRespected_Issue24318 )
             }
             else if( footprint->GetReference() == wxS( "J301" ) )
             {
-                if( pad->GetNumber() == wxS( "1" ) && pad->IsOnLayer( F_Cu )
-                    && !pad->IsOnLayer( F_Mask ) && !pad->IsOnLayer( F_Paste ) )
+                if( pad->GetNumber() == wxS( "1" ) && pad->IsOnLayer( F_Cu ) && !pad->IsOnLayer( F_Mask )
+                    && !pad->IsOnLayer( F_Paste ) )
                 {
                     copperOnly = true;
                 }
@@ -1895,7 +1870,7 @@ BOOST_AUTO_TEST_CASE( ExposedPadPasteRespected_Issue24318 )
     BOOST_REQUIRE( normalPaste );
     BOOST_REQUIRE( copperOnly );
     BOOST_REQUIRE( maskAperture );
-    wxString tempPath = CreateTempFile();
+    wxString                    tempPath = CreateTempFile();
     std::map<std::string, UTF8> props = { { "units", "mm" }, { "version", "C" }, { "sigfig", "4" } };
     BOOST_REQUIRE_NO_THROW( m_ipc2581Plugin.SaveBoard( tempPath, *board, &props ) );
 
@@ -1936,7 +1911,7 @@ BOOST_AUTO_TEST_CASE( GrRectCornerRadius_Issue24754 )
     rect->SetCornerRadius( pcbIUScale.mmToIU( 0.75 ) );
     board.Add( rect );
 
-    wxString tempPath = CreateTempFile();
+    wxString                    tempPath = CreateTempFile();
     std::map<std::string, UTF8> props;
     props["units"] = "mm";
     props["version"] = "C";
@@ -1954,10 +1929,9 @@ BOOST_AUTO_TEST_CASE( GrRectCornerRadius_Issue24754 )
     std::string rectNode = xml.substr( rectPos, xml.find( '>', rectPos ) - rectPos );
 
     BOOST_CHECK_MESSAGE( rectNode.find( "radius=\"0.750\"" ) != std::string::npos,
-                         "Rounded gr_rect must export its 0.75 mm corner radius. Node: "
-                         + rectNode );
+                         "Rounded gr_rect must export its 0.75 mm corner radius. Node: " + rectNode );
     BOOST_CHECK_MESSAGE( rectNode.find( "upperRight=\"true\"" ) != std::string::npos
-                         && rectNode.find( "lowerLeft=\"true\"" ) != std::string::npos,
+                                 && rectNode.find( "lowerLeft=\"true\"" ) != std::string::npos,
                          "Rounded gr_rect must set its corner flags. Node: " + rectNode );
     BOOST_CHECK_MESSAGE( rectNode.find( "radius=\"0.025\"" ) == std::string::npos,
                          "Corner radius must not collapse to stroke_width/2. Node: " + rectNode );
@@ -1991,7 +1965,7 @@ BOOST_AUTO_TEST_CASE( BackOnlyMaskNoFrontOpening_Issue24753 )
     pad->SetLayerSet( LSET( { F_Cu, B_Cu, B_Mask } ) );
     fp->Add( pad );
 
-    wxString tempPath = CreateTempFile();
+    wxString                    tempPath = CreateTempFile();
     std::map<std::string, UTF8> props;
     props["units"] = "mm";
     props["version"] = "C";
@@ -2041,7 +2015,7 @@ BOOST_AUTO_TEST_CASE( RoundRectMaskRadius_Issue24751 )
     pad->SetLocalSolderMaskMargin( pcbIUScale.mmToIU( -0.05 ) );
     fp->Add( pad );
 
-    wxString tempPath = CreateTempFile();
+    wxString                    tempPath = CreateTempFile();
     std::map<std::string, UTF8> props;
     props["units"] = "mm";
     props["version"] = "C";
@@ -2093,7 +2067,7 @@ BOOST_AUTO_TEST_CASE( MultiLayerFootprintGraphic_Issue24752 )
     poly->SetPolyShape( polySet );
     fp->Add( poly );
 
-    wxString tempPath = CreateTempFile();
+    wxString                    tempPath = CreateTempFile();
     std::map<std::string, UTF8> props;
     props["units"] = "mm";
     props["version"] = "C";
@@ -2143,7 +2117,7 @@ BOOST_AUTO_TEST_CASE( SolderMaskMarginExpandsMaskPrimitive_Issue24749 )
     pad->SetLocalSolderMaskMargin( pcbIUScale.mmToIU( 0.5 ) );
     fp->Add( pad );
 
-    wxString tempPath = CreateTempFile();
+    wxString                    tempPath = CreateTempFile();
     std::map<std::string, UTF8> props;
     props["units"] = "mm";
     props["version"] = "C";
@@ -2155,26 +2129,23 @@ BOOST_AUTO_TEST_CASE( SolderMaskMarginExpandsMaskPrimitive_Issue24749 )
     std::ifstream xmlFile( tempPath.ToStdString() );
     BOOST_REQUIRE( xmlFile.is_open() );
 
-    std::string xml( ( std::istreambuf_iterator<char>( xmlFile ) ),
-                     std::istreambuf_iterator<char>() );
+    std::string xml( ( std::istreambuf_iterator<char>( xmlFile ) ), std::istreambuf_iterator<char>() );
 
     // Resolve the primitive id referenced by the F.Mask padstack entry, then confirm
     // that primitive's circle diameter is the mask-expanded 2.0 mm, not the 1.0 mm copper size.
     const std::string maskRef = "<PadstackPadDef layerRef=\"F.Mask\"";
-    size_t maskDefPos = xml.find( maskRef );
-    BOOST_REQUIRE_MESSAGE( maskDefPos != std::string::npos,
-                           "F.Mask padstack pad definition should be present" );
+    size_t            maskDefPos = xml.find( maskRef );
+    BOOST_REQUIRE_MESSAGE( maskDefPos != std::string::npos, "F.Mask padstack pad definition should be present" );
 
     size_t refPos = xml.find( "StandardPrimitiveRef id=\"", maskDefPos );
     BOOST_REQUIRE( refPos != std::string::npos );
     refPos += std::string( "StandardPrimitiveRef id=\"" ).size();
-    size_t refEnd = xml.find( '"', refPos );
+    size_t      refEnd = xml.find( '"', refPos );
     std::string maskPrimId = xml.substr( refPos, refEnd - refPos );
 
     std::string entry = "<EntryStandard id=\"" + maskPrimId + "\"";
-    size_t entryPos = xml.find( entry );
-    BOOST_REQUIRE_MESSAGE( entryPos != std::string::npos,
-                           "Mask primitive EntryStandard should be defined" );
+    size_t      entryPos = xml.find( entry );
+    BOOST_REQUIRE_MESSAGE( entryPos != std::string::npos, "Mask primitive EntryStandard should be defined" );
 
     size_t diaPos = xml.find( "diameter=\"", entryPos );
     BOOST_REQUIRE( diaPos != std::string::npos );
@@ -2184,7 +2155,8 @@ BOOST_AUTO_TEST_CASE( SolderMaskMarginExpandsMaskPrimitive_Issue24749 )
 
     BOOST_CHECK_MESSAGE( std::abs( diameter - 2.0 ) < 1e-4,
                          "F.Mask primitive diameter should be 2.0 mm (1.0 mm pad + 0.5 mm "
-                         "margin per side), got " << diameter );
+                         "margin per side), got "
+                                 << diameter );
 }
 
 
@@ -2194,12 +2166,9 @@ BOOST_AUTO_TEST_CASE( SolderMaskMarginExpandsMaskPrimitive_Issue24749 )
 BOOST_AUTO_TEST_CASE( SchemaValidation_Issue25149 )
 {
     static const std::vector<std::string> boards = {
-        "ipc2581/dielectric-sublayer.kicad_pcb",
-        "ipc2581/edgecuts-circles-only.kicad_pcb",
-        "ipc2581/filled-silk-circle.kicad_pcb",
-        "ipc2581/filled-tented-via.kicad_pcb",
-        "ipc2581/textbox-border.kicad_pcb",
-        "ipc2581/thirty-copper-layers.kicad_pcb",
+        "ipc2581/dielectric-sublayer.kicad_pcb", "ipc2581/edgecuts-circles-only.kicad_pcb",
+        "ipc2581/filled-silk-circle.kicad_pcb",  "ipc2581/filled-tented-via.kicad_pcb",
+        "ipc2581/textbox-border.kicad_pcb",      "ipc2581/thirty-copper-layers.kicad_pcb",
         "ipc2581/whitespace-text.kicad_pcb",
     };
 
@@ -2228,7 +2197,7 @@ BOOST_AUTO_TEST_CASE( NoClosedOutline_Issue25149 )
     std::unique_ptr<BOARD> board = LoadBoard( "ipc2581/edgecuts-circles-only.kicad_pcb" );
     BOOST_REQUIRE( board );
 
-    wxString tempPath = CreateTempFile();
+    wxString                    tempPath = CreateTempFile();
     std::map<std::string, UTF8> props;
     props["units"] = "mm";
     props["version"] = "C";
@@ -2250,7 +2219,7 @@ BOOST_AUTO_TEST_CASE( ProcessLayerViaPads_Issue25149 )
     std::unique_ptr<BOARD> board = LoadBoard( "ipc2581/filled-tented-via.kicad_pcb" );
     BOOST_REQUIRE( board );
 
-    wxString tempPath = CreateTempFile();
+    wxString                    tempPath = CreateTempFile();
     std::map<std::string, UTF8> props;
     props["units"] = "mm";
     props["version"] = "C";

@@ -25,9 +25,8 @@
 
 
 CLI::PCB_DIFF_COMMAND::PCB_DIFF_COMMAND() :
-        DIFF_COMMAND( _( "Diff two .kicad_pcb files and emit JSON, text, PNG, or SVG" ),
-                      "file1", _( "Reference PCB file" ), "FILE1",
-                      "file2", _( "Comparison PCB file" ), "FILE2",
+        DIFF_COMMAND( _( "Diff two .kicad_pcb files and emit JSON, text, PNG, or SVG" ), "file1",
+                      _( "Reference PCB file" ), "FILE1", "file2", _( "Comparison PCB file" ), "FILE2",
                       KIWAY::FACE_PCB )
 {
 }

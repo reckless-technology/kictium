@@ -22,9 +22,10 @@
 #include <footprint.h>
 
 
-COMPONENT_CLASS_ASSIGNMENT_RULE::COMPONENT_CLASS_ASSIGNMENT_RULE(
-        const wxString& aComponentClass, std::shared_ptr<DRC_RULE_CONDITION>&& aCondition ) :
-        m_componentClass( aComponentClass ), m_condition( std::move( aCondition ) )
+COMPONENT_CLASS_ASSIGNMENT_RULE::COMPONENT_CLASS_ASSIGNMENT_RULE( const wxString&                       aComponentClass,
+                                                                  std::shared_ptr<DRC_RULE_CONDITION>&& aCondition ) :
+        m_componentClass( aComponentClass ),
+        m_condition( std::move( aCondition ) )
 {
 }
 

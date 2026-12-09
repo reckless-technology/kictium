@@ -25,7 +25,8 @@
 #include "plane_3d.h"
 
 
-XY_PLANE::XY_PLANE( const BBOX_3D& aBBox ) : OBJECT_3D( OBJECT_3D_TYPE::XYPLANE )
+XY_PLANE::XY_PLANE( const BBOX_3D& aBBox ) :
+        OBJECT_3D( OBJECT_3D_TYPE::XYPLANE )
 {
     m_centerPoint = aBBox.GetCenter();
     m_centroid = m_centerPoint;
@@ -39,18 +40,16 @@ XY_PLANE::XY_PLANE( const BBOX_3D& aBBox ) : OBJECT_3D( OBJECT_3D_TYPE::XYPLANE 
 }
 
 
-XY_PLANE::XY_PLANE( SFVEC3F aCenterPoint, float aXSize, float aYSize )
-        : OBJECT_3D( OBJECT_3D_TYPE::XYPLANE )
+XY_PLANE::XY_PLANE( SFVEC3F aCenterPoint, float aXSize, float aYSize ) :
+        OBJECT_3D( OBJECT_3D_TYPE::XYPLANE )
 {
     m_centerPoint = aCenterPoint;
     m_xsize = aXSize;
     m_ysize = aYSize;
     m_xsize_inv2 = 1.0f / ( 2.0f * aXSize );
     m_ysize_inv2 = 1.0f / ( 2.0f * aYSize );
-    m_bbox.Set( SFVEC3F( aCenterPoint.x - aXSize / 2.0f, aCenterPoint.y - aYSize / 2.0f,
-                         aCenterPoint.z ),
-                SFVEC3F( aCenterPoint.x + aXSize / 2.0f, aCenterPoint.y + aYSize / 2.0f,
-                         aCenterPoint.z ) );
+    m_bbox.Set( SFVEC3F( aCenterPoint.x - aXSize / 2.0f, aCenterPoint.y - aYSize / 2.0f, aCenterPoint.z ),
+                SFVEC3F( aCenterPoint.x + aXSize / 2.0f, aCenterPoint.y + aYSize / 2.0f, aCenterPoint.z ) );
     m_centroid = aCenterPoint;
 }
 
@@ -64,7 +63,7 @@ bool XY_PLANE::Intersect( const RAY& aRay, HITINFO& aHitInfo ) const
 
     const float vSU = t * aRay.m_Dir.x + aRay.m_Origin.x - m_centerPoint.x;
 
-    if( (vSU < -m_xsize) || (vSU > m_xsize) )
+    if( ( vSU < -m_xsize ) || ( vSU > m_xsize ) )
         return false;
 
     const float vSV = t * aRay.m_Dir.y + aRay.m_Origin.y - m_centerPoint.y;
@@ -79,7 +78,7 @@ bool XY_PLANE::Intersect( const RAY& aRay, HITINFO& aHitInfo ) const
     if( aRay.m_dirIsNeg[2] )
         aHitInfo.m_HitNormal = SFVEC3F( 0.0f, 0.0f, 1.0f );
     else
-        aHitInfo.m_HitNormal = SFVEC3F( 0.0f, 0.0f,-1.0f );
+        aHitInfo.m_HitNormal = SFVEC3F( 0.0f, 0.0f, -1.0f );
 
     m_material->Generate( aHitInfo.m_HitNormal, aRay, aHitInfo );
 
@@ -87,7 +86,7 @@ bool XY_PLANE::Intersect( const RAY& aRay, HITINFO& aHitInfo ) const
 }
 
 
-bool XY_PLANE::IntersectP(const RAY& aRay, float aMaxDistance ) const
+bool XY_PLANE::IntersectP( const RAY& aRay, float aMaxDistance ) const
 {
     const float t = ( m_centerPoint.z - aRay.m_Origin.z ) * aRay.m_InvDir.z;
 

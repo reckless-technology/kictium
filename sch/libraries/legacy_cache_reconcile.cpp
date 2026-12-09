@@ -28,8 +28,7 @@
 #include <widgets/kistatusbar.h>
 
 
-static bool loadLibrary( SYMBOL_LIBRARY_ADAPTER& aAdapter, const wxString& aNickname,
-                         std::vector<KI_ERROR>& aErrors )
+static bool loadLibrary( SYMBOL_LIBRARY_ADAPTER& aAdapter, const wxString& aNickname, std::vector<KI_ERROR>& aErrors )
 {
     // A library the preload already finished is fully loaded content-wise; forcing another
     // LoadOne() through LoadLibraryEntry() would just re-enumerate it on the UI thread

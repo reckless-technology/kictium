@@ -111,9 +111,8 @@ void ODB_NET_LIST::InitNetPoints( std::map<size_t, std::vector<ODB_NET_RECORD>>&
             record.refdes = pad->GetParentFootprint()->GetReference();
             record.hole = pad->HasHole();
             record.drill_radius = record.hole ? point.m_drill / 2 : 0;
-            record.smd = pad->GetAttribute() == PAD_ATTRIB::SMD
-                || pad->GetAttribute() == PAD_ATTRIB::CONN
-                || pad->GetAttribute() == PAD_ATTRIB::NON_COMPONENT;
+            record.smd = pad->GetAttribute() == PAD_ATTRIB::SMD || pad->GetAttribute() == PAD_ATTRIB::CONN
+                         || pad->GetAttribute() == PAD_ATTRIB::NON_COMPONENT;
             record.mechanical = pad->GetAttribute() == PAD_ATTRIB::NPTH;
             record.testpoint = GetFabPadRole( *pad ) == FAB_PAD_ROLE::TESTPOINT;
 
@@ -139,10 +138,11 @@ static std::string_view SideToString( ODB_NET_RECORD::SIDE aSide )
 {
     switch( aSide )
     {
-        case ODB_NET_RECORD::SIDE::TOP:     return "T";
-        case ODB_NET_RECORD::SIDE::DOWN:    return "D";
-        case ODB_NET_RECORD::SIDE::BOTH:    return "B";
-        case ODB_NET_RECORD::SIDE::INNER:   return "I";
+    case ODB_NET_RECORD::SIDE::TOP: return "T";
+    case ODB_NET_RECORD::SIDE::DOWN: return "D";
+    case ODB_NET_RECORD::SIDE::BOTH: return "B";
+    case ODB_NET_RECORD::SIDE::INNER:
+        return "I";
         // No default
     }
 
@@ -150,9 +150,8 @@ static std::string_view SideToString( ODB_NET_RECORD::SIDE aSide )
 }
 
 
-void ODB_NET_LIST::WriteNetPointRecords( std::map<size_t, std::vector<ODB_NET_RECORD>>& aRecords,
-                                         std::ostream&                                  aStream,
-                                         const ODB_FORMAT&                              aFormat )
+void ODB_NET_LIST::WriteNetPointRecords( std::map<size_t, std::vector<ODB_NET_RECORD>>& aRecords, std::ostream& aStream,
+                                         const ODB_FORMAT& aFormat )
 {
     aStream << "H optimize n staggered n" << std::endl;
     aStream << ODB_UNITS << "=" << aFormat.m_unitsStr << std::endl;

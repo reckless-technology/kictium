@@ -29,10 +29,9 @@ INSPECT_RESULT GERBER_COLLECTOR::Inspect( EDA_ITEM* testItem, void* testData [[m
 }
 
 
-void GERBER_COLLECTOR::Collect( EDA_ITEM* aItem, const std::vector<KICAD_T>& aScanTypes,
-                                const VECTOR2I& aRefPos )
+void GERBER_COLLECTOR::Collect( EDA_ITEM* aItem, const std::vector<KICAD_T>& aScanTypes, const VECTOR2I& aRefPos )
 {
-    Empty();        // empty the collection, primary criteria list
+    Empty(); // empty the collection, primary criteria list
 
     SetScanTypes( aScanTypes );
 

@@ -24,10 +24,12 @@
 #include <algorithm>
 #include <core/kicad_algo.h>
 
-namespace KIGFX {
-namespace PREVIEW {
+namespace KIGFX
+{
+namespace PREVIEW
+{
 
-/**
+    /**
  * A geometry manager that works by accepting a sequence of points
  * and advancing though stages of geometric construction with each
  * point "locked in".
@@ -40,13 +42,12 @@ namespace PREVIEW {
  * The exact steps and how the points translate to geometry depends on
  * the subclass.
  */
-class MULTISTEP_GEOM_MANAGER
-{
-public:
-    virtual ~MULTISTEP_GEOM_MANAGER()
-    {}
+    class MULTISTEP_GEOM_MANAGER
+    {
+    public:
+        virtual ~MULTISTEP_GEOM_MANAGER() {}
 
-    /**
+        /**
      * Add a point to the construction manager
      *
      * @param aPt the new point
@@ -54,145 +55,122 @@ public:
      *                next (or previous) step. False to update geometry and not affect
      *                manager state.
      */
-    void AddPoint( const VECTOR2I& aPt, bool aLockIn )
-    {
-        // hold onto the raw point separately to the managed geometry
-        m_lastPoint = aPt;
+        void AddPoint( const VECTOR2I& aPt, bool aLockIn )
+        {
+            // hold onto the raw point separately to the managed geometry
+            m_lastPoint = aPt;
 
-        // update the geometry
-        bool accepted = acceptPoint( aPt );
+            // update the geometry
+            bool accepted = acceptPoint( aPt );
 
-        // advance or regress the manager
-        if( aLockIn && ( accepted || rejectRegresses() ) )
-            performStep( accepted );
+            // advance or regress the manager
+            if( aLockIn && ( accepted || rejectRegresses() ) )
+                performStep( accepted );
 
-        setGeometryChanged();
-    }
+            setGeometryChanged();
+        }
 
-    /**
+        /**
      * Undo the last point, and move the manager back to the previous step.
      */
-    void RemoveLastPoint()
-    {
-        performStep( false );
+        void RemoveLastPoint()
+        {
+            performStep( false );
 
-        // process the last point again, but in the previous step mode it doesn't matter if
-        // accepted or not, as long as the geometry is regenerated if needed.
-        acceptPoint( GetLastPoint() );
-        setGeometryChanged();
-    }
+            // process the last point again, but in the previous step mode it doesn't matter if
+            // accepted or not, as long as the geometry is regenerated if needed.
+            acceptPoint( GetLastPoint() );
+            setGeometryChanged();
+        }
 
-    /**
+        /**
      * @return true if the manager is in the initial state
      */
-    bool IsReset() const
-    {
-        return m_step == 0;
-    }
+        bool IsReset() const { return m_step == 0; }
 
-    /**
+        /**
      * Reset the manager to the initial state.
      *
      * Subclasses that hold construction state beyond the step counter must override this
      * and clear that state too.
      */
-    virtual void Reset()
-    {
-        m_step = 0;
-        m_lastPoint = VECTOR2I();
-        setGeometryChanged();
-    }
+        virtual void Reset()
+        {
+            m_step = 0;
+            m_lastPoint = VECTOR2I();
+            setGeometryChanged();
+        }
 
-    /**
+        /**
      * @return true if the manager reached the final state.
      */
-    bool IsComplete() const
-    {
-        return m_step == getMaxStep();
-    }
+        bool IsComplete() const { return m_step == getMaxStep(); }
 
-    /**
+        /**
      * Get the last point added (locked in or not).
      *
      * This can* be useful when drawing previews, as the point given isn't always what gets
      * locked into the geometry, if that step doesn't have full degrees of freedom.
      */
-    VECTOR2I GetLastPoint() const
-    {
-        return m_lastPoint;
-    }
+        VECTOR2I GetLastPoint() const { return m_lastPoint; }
 
-    /**
+        /**
      * @return true if the geometry has changed, eg such that a client should redraw.
      */
-    bool HasGeometryChanged() const
-    {
-        return m_changed;
-    }
+        bool HasGeometryChanged() const { return m_changed; }
 
-    /**
+        /**
      * Clear the geometry changed flag, call after the client code has updated everything
      * as needed.
      */
-    void ClearGeometryChanged()
-    {
-        m_changed = false;
-    }
+        void ClearGeometryChanged() { m_changed = false; }
 
-protected:
+    protected:
+        /// Mark the geometry as changed for clients to notice
+        void setGeometryChanged() { m_changed = true; }
 
-    /// Mark the geometry as changed for clients to notice
-    void setGeometryChanged()
-    {
-        m_changed = true;
-    }
+        /// Get the current stage of the manager
+        int getStep() const { return m_step; }
 
-    /// Get the current stage of the manager
-    int getStep() const
-    {
-        return m_step;
-    }
+    private:
+        /// Function that accepts a point for a stage, or rejects it
+        /// to return to the previous stage
+        virtual bool acceptPoint( const VECTOR2I& aPt ) = 0;
 
-private:
-
-    /// Function that accepts a point for a stage, or rejects it
-    /// to return to the previous stage
-    virtual bool acceptPoint( const VECTOR2I& aPt ) = 0;
-
-    /**
+        /**
      * @return false if a rejected point should leave the manager on its current stage instead of
      *         returning it to the previous one.
      */
-    virtual bool rejectRegresses() const { return true; }
+        virtual bool rejectRegresses() const { return true; }
 
-    /**
+        /**
      * The highest step this manager has - used to recognize completion
      * and to clamp the step as it advances.
      */
-    virtual int getMaxStep() const = 0;
+        virtual int getMaxStep() const = 0;
 
-    /// Moves the manager forward or backward through the stages
-    void performStep( bool aForward )
-    {
-        m_step += aForward ? 1 : -1;
+        /// Moves the manager forward or backward through the stages
+        void performStep( bool aForward )
+        {
+            m_step += aForward ? 1 : -1;
 
-        // clamp to allowed values
-        m_step = std::clamp( m_step, 0, getMaxStep() );
-    }
+            // clamp to allowed values
+            m_step = std::clamp( m_step, 0, getMaxStep() );
+        }
 
-    /// Has the geometry changed such that a client should redraw?
-    bool m_changed = false;
+        /// Has the geometry changed such that a client should redraw?
+        bool m_changed = false;
 
-    /// The last (raw) point added, which is usually the cursor position
-    VECTOR2I m_lastPoint;
+        /// The last (raw) point added, which is usually the cursor position
+        VECTOR2I m_lastPoint;
 
-    /**
+        /**
      * The current manager step, from 0 to some highest number that depends on the manager.
      */
-    int m_step = 0;
-};
+        int m_step = 0;
+    };
 
-}       // PREVIEW
-}       // KIGFX
+} // namespace PREVIEW
+} // namespace KIGFX
 
-#endif  // PREVIEW_ITEMS_MULTIPOINT_GEOMETRY_MANAGER_H
+#endif // PREVIEW_ITEMS_MULTIPOINT_GEOMETRY_MANAGER_H

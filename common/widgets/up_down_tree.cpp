@@ -73,5 +73,3 @@ void UP_DOWN_TREE::MoveItemDown( const wxTreeItemId& aItem )
     m_sortMap[aItem] = m_sortMap[aItem] + 3;
     SortChildren( GetItemParent( aItem ) );
 }
-
-

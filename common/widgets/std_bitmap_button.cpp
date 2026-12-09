@@ -30,9 +30,8 @@
 #include <kiplatform/ui.h>
 
 
-STD_BITMAP_BUTTON::STD_BITMAP_BUTTON( wxWindow* aParent, wxWindowID aId,
-                                      const wxBitmap& aDummyBitmap [[maybe_unused]], const wxPoint& aPos,
-                                      const wxSize& aSize, int aStyle ) :
+STD_BITMAP_BUTTON::STD_BITMAP_BUTTON( wxWindow* aParent, wxWindowID aId, const wxBitmap& aDummyBitmap [[maybe_unused]],
+                                      const wxPoint& aPos, const wxSize& aSize, int aStyle ) :
         wxPanel( aParent, aId, aPos, aSize, aStyle, wxS( "StdBitmapButton" ) )
 {
     if( aSize == wxDefaultSize )
@@ -52,9 +51,7 @@ STD_BITMAP_BUTTON::STD_BITMAP_BUTTON( wxWindow* aParent, wxWindowID aId,
     Bind( wxEVT_LEAVE_WINDOW, &STD_BITMAP_BUTTON::OnMouseLeave, this );
     Bind( wxEVT_ENTER_WINDOW, &STD_BITMAP_BUTTON::OnMouseEnter, this );
 
-    Bind( wxEVT_SYS_COLOUR_CHANGED,
-          wxSysColourChangedEventHandler( STD_BITMAP_BUTTON::onThemeChanged ),
-          this );
+    Bind( wxEVT_SYS_COLOUR_CHANGED, wxSysColourChangedEventHandler( STD_BITMAP_BUTTON::onThemeChanged ), this );
 }
 
 
@@ -67,12 +64,11 @@ STD_BITMAP_BUTTON::~STD_BITMAP_BUTTON()
     Unbind( wxEVT_LEAVE_WINDOW, &STD_BITMAP_BUTTON::OnMouseLeave, this );
     Unbind( wxEVT_ENTER_WINDOW, &STD_BITMAP_BUTTON::OnMouseEnter, this );
 
-    Unbind( wxEVT_SYS_COLOUR_CHANGED,
-            wxSysColourChangedEventHandler( STD_BITMAP_BUTTON::onThemeChanged ), this );
+    Unbind( wxEVT_SYS_COLOUR_CHANGED, wxSysColourChangedEventHandler( STD_BITMAP_BUTTON::onThemeChanged ), this );
 }
 
 
-void STD_BITMAP_BUTTON::onThemeChanged( wxSysColourChangedEvent &aEvent [[maybe_unused]] )
+void STD_BITMAP_BUTTON::onThemeChanged( wxSysColourChangedEvent& aEvent [[maybe_unused]] )
 {
     Refresh();
 }
@@ -88,7 +84,7 @@ void STD_BITMAP_BUTTON::SetBitmap( const wxBitmapBundle& aBmp )
     SetMinSize( wxSize( size.GetWidth() + 8, size.GetHeight() + 8 ) );
 #else
     wxSize size = m_bitmap.GetPreferredBitmapSizeFor( this );
-    size.IncBy( 8 );    // padding
+    size.IncBy( 8 ); // padding
 
     // Now adjust the min size but don't reduce it
     wxSize minSize = GetMinSize();
@@ -178,43 +174,42 @@ void STD_BITMAP_BUTTON::OnLeftButtonDown( wxMouseEvent& aEvent )
 void STD_BITMAP_BUTTON::OnPaint( wxPaintEvent& WXUNUSED( aEvent ) )
 {
     wxPaintDC dc( this );
-    wxSize    size  = GetSize();
+    wxSize    size = GetSize();
 
 #ifdef __WXMAC__
-    auto drawBackground =
-            [&]( wxRect aRect )
-            {
-                // wxWidgets doesn't have much support for dark mode on OSX; none of the
-                // system colours return the right values, nor does wxRendererNative draw
-                // the borders correctly.  So we add some empirically chosen hacks here.
+    auto drawBackground = [&]( wxRect aRect )
+    {
+        // wxWidgets doesn't have much support for dark mode on OSX; none of the
+        // system colours return the right values, nor does wxRendererNative draw
+        // the borders correctly.  So we add some empirically chosen hacks here.
 
-                // NOTE: KEEP THESE HACKS IN SYNC WITH SPLIT_BUTTON
+        // NOTE: KEEP THESE HACKS IN SYNC WITH SPLIT_BUTTON
 
-                wxColor fg = wxSystemSettings::GetColour( wxSYS_COLOUR_BTNTEXT );
-                wxColor bg = wxSystemSettings::GetColour( wxSYS_COLOUR_BTNFACE );
+        wxColor fg = wxSystemSettings::GetColour( wxSYS_COLOUR_BTNTEXT );
+        wxColor bg = wxSystemSettings::GetColour( wxSYS_COLOUR_BTNFACE );
 
-                if( KIPLATFORM::UI::IsDarkTheme() )
-                {
-                    bg = bg.ChangeLightness( m_bIsEnable ? 130 : 120 );
-                    dc.SetBrush( bg );
-                    dc.SetPen( bg );
-                }
-                else
-                {
-                    bg = bg.ChangeLightness( m_bIsEnable ? 200 : 160 );
-                    dc.SetBrush( bg );
-                    fg = fg.ChangeLightness( 180 );
-                    dc.SetPen( fg );
-                }
+        if( KIPLATFORM::UI::IsDarkTheme() )
+        {
+            bg = bg.ChangeLightness( m_bIsEnable ? 130 : 120 );
+            dc.SetBrush( bg );
+            dc.SetPen( bg );
+        }
+        else
+        {
+            bg = bg.ChangeLightness( m_bIsEnable ? 200 : 160 );
+            dc.SetBrush( bg );
+            fg = fg.ChangeLightness( 180 );
+            dc.SetPen( fg );
+        }
 
-                dc.DrawRoundedRectangle( aRect, aRect.height / 4.0 );
-            };
+        dc.DrawRoundedRectangle( aRect, aRect.height / 4.0 );
+    };
 #endif
 
     wxRect r1;
-    r1.x      = 0;
-    r1.y      = 0;
-    r1.width  = size.GetWidth();
+    r1.x = 0;
+    r1.y = 0;
+    r1.width = size.GetWidth();
     r1.height = size.GetHeight();
 
 #ifdef __WXMAC__

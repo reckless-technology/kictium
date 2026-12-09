@@ -41,7 +41,8 @@ class TEXT_ITEMS_GRID_TABLE : public wxGridTableBase
 public:
     TEXT_ITEMS_GRID_TABLE( bool aForFieldProps ) :
             m_forFieldProps( aForFieldProps )
-    {}
+    {
+    }
 
     int GetNumberRows() override { return m_items.size(); }
     int GetNumberCols() override { return m_forFieldProps ? 3 : 2; }
@@ -281,8 +282,8 @@ bool PANEL_FP_EDITOR_FIELD_DEFAULTS::TransferDataFromWindow()
 
     for( int i : { 0, 1 } )
     {
-        wxString text = table->GetValue( i, 0 );
-        bool visible = table->GetValueAsBool( i, 1 );
+        wxString     text = table->GetValue( i, 0 );
+        bool         visible = table->GetValueAsBool( i, 1 );
         PCB_LAYER_ID layer = static_cast<PCB_LAYER_ID>( table->GetValueAsLong( i, 2 ) );
 
         cfg.m_DefaultFPTextItems.emplace_back( text, visible, layer );
@@ -292,7 +293,7 @@ bool PANEL_FP_EDITOR_FIELD_DEFAULTS::TransferDataFromWindow()
 
     for( int i = 0; i < m_textItemsGrid->GetNumberRows(); ++i )
     {
-        wxString text = table->GetValue( i, 0 );
+        wxString     text = table->GetValue( i, 0 );
         PCB_LAYER_ID layer = static_cast<PCB_LAYER_ID>( table->GetValueAsLong( i, 1 ) );
 
         cfg.m_DefaultFPTextItems.emplace_back( text, true, layer );
@@ -315,7 +316,7 @@ void PANEL_FP_EDITOR_FIELD_DEFAULTS::OnAddTextItem( wxCommandEvent& event [[mayb
                 long defaultBoardLayer = F_SilkS;
 
                 if( newRow > 0 )
-                     defaultBoardLayer = table->GetValueAsLong( newRow - 1, 1 );
+                    defaultBoardLayer = table->GetValueAsLong( newRow - 1, 1 );
 
                 table->SetValueAsLong( newRow, 1, defaultBoardLayer );
 

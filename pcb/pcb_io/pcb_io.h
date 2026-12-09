@@ -45,7 +45,7 @@ namespace PCB_IO_LOAD_PROPERTIES
 // It will NOT keep the stackup from being changed in all cases, as a copper layer increase may require
 // the stackup to grow
 inline constexpr char APPEND_PRESERVE_DESTINATION_STACKUP[] = "append_preserve_destination_stackup";
-}
+} // namespace PCB_IO_LOAD_PROPERTIES
 
 /**
  * A base class that #BOARD loading and saving plugins should derive from.
@@ -81,10 +81,7 @@ public:
     /**
      * Return board file description for the PCB_IO.
      */
-    virtual const IO_BASE::IO_FILE_DESC GetBoardFileDesc() const
-    {
-        return IO_BASE::IO_FILE_DESC( wxEmptyString, {} );
-    }
+    virtual const IO_BASE::IO_FILE_DESC GetBoardFileDesc() const { return IO_BASE::IO_FILE_DESC( wxEmptyString, {} ); }
 
     /**
      * Work-around for lack of dynamic_cast across compile units on Mac
@@ -101,8 +98,8 @@ public:
      *
      * Plugins that do not support project containers return an empty list.
      */
-    virtual std::vector<std::pair<wxString, wxString>>
-    EnumerateProjectBoards( const wxString& aFileName [[maybe_unused]] ) const
+    virtual std::vector<std::pair<wxString, wxString>> EnumerateProjectBoards( const wxString& aFileName
+                                                                               [[maybe_unused]] ) const
     {
         return {};
     }
@@ -127,10 +124,11 @@ public:
     /**
      * Register a KIDIALOG callback for collecting info from the user.
      */
-    virtual void SetQueryUserCallback( std::function<bool( wxString aTitle, int aIcon,
-                                                           wxString aMessage,
-                                                           wxString aAction )> aCallback [[maybe_unused]] )
-    { }
+    virtual void SetQueryUserCallback(
+            std::function<bool( wxString aTitle, int aIcon, wxString aMessage, wxString aAction )> aCallback
+            [[maybe_unused]] )
+    {
+    }
 
     /**
      * Load information from some input file format that this PCB_IO implementation
@@ -229,8 +227,7 @@ public:
      *
      * @throw IO_ERROR if the library cannot be found, or footprint cannot be loaded.
      */
-    virtual void FootprintEnumerate( wxArrayString& aFootprintNames, const wxString& aLibraryPath,
-                                     bool aBestEfforts,
+    virtual void FootprintEnumerate( wxArrayString& aFootprintNames, const wxString& aLibraryPath, bool aBestEfforts,
                                      const std::map<std::string, UTF8>* aProperties = nullptr );
 
     /**
@@ -384,15 +381,15 @@ public:
      */
     virtual void GetLibraryOptions( std::map<std::string, UTF8>* aListToAppendTo ) const override;
 
-    virtual ~PCB_IO()
-    {};
+    virtual ~PCB_IO() {};
 
 protected:
     PCB_IO( const wxString& aName ) :
             IO_BASE( aName ),
             m_board( nullptr ),
             m_props( nullptr )
-    {}
+    {
+    }
 
     /**
      * Parse @a aFileName into @a aBoard.  The caller owns @a aBoard in both cases.

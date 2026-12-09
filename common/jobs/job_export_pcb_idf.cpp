@@ -23,19 +23,17 @@
 #include <wildcards_and_files_ext.h>
 #include <wx/filename.h>
 
-NLOHMANN_JSON_SERIALIZE_ENUM( IDF_SETTINGS::UNITS,
-                              {
-                                  { IDF_SETTINGS::UNITS::MM,   "mm" },
-                                  { IDF_SETTINGS::UNITS::MILS, "mils" },
-                              } )
+NLOHMANN_JSON_SERIALIZE_ENUM( IDF_SETTINGS::UNITS, {
+                                                           { IDF_SETTINGS::UNITS::MM, "mm" },
+                                                           { IDF_SETTINGS::UNITS::MILS, "mils" },
+                                                   } )
 
-NLOHMANN_JSON_SERIALIZE_ENUM( IDF_SETTINGS::COORD_ORIGIN,
-                              {
-                                  { IDF_SETTINGS::COORD_ORIGIN::DRILL,  "drill" },
-                                  { IDF_SETTINGS::COORD_ORIGIN::GRID,   "grid" },
-                                  { IDF_SETTINGS::COORD_ORIGIN::CENTER, "center" },
-                                  { IDF_SETTINGS::COORD_ORIGIN::USER,   "user" },
-                              } )
+NLOHMANN_JSON_SERIALIZE_ENUM( IDF_SETTINGS::COORD_ORIGIN, {
+                                                                  { IDF_SETTINGS::COORD_ORIGIN::DRILL, "drill" },
+                                                                  { IDF_SETTINGS::COORD_ORIGIN::GRID, "grid" },
+                                                                  { IDF_SETTINGS::COORD_ORIGIN::CENTER, "center" },
+                                                                  { IDF_SETTINGS::COORD_ORIGIN::USER, "user" },
+                                                          } )
 
 JOB_EXPORT_PCB_IDF::JOB_EXPORT_PCB_IDF() :
         JOB( "idf", false ),

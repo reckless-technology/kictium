@@ -25,9 +25,9 @@
 
 namespace KIPLATFORM
 {
-    namespace ENV
-    {
-        /**
+namespace ENV
+{
+    /**
          * Resolves the proxy needed to reach the given url from a CFNetwork proxy settings
          * dictionary, in the form returned by CFNetworkCopySystemProxySettings
          *
@@ -37,7 +37,6 @@ namespace KIPLATFORM
          *
          * @return True if a proxy is required and was resolved
          */
-        bool GetProxyConfigForSettings( const wxString& aURL, CFDictionaryRef aSettings,
-                                        PROXY_CONFIG& aCfg );
-    }
-}
+    bool GetProxyConfigForSettings( const wxString& aURL, CFDictionaryRef aSettings, PROXY_CONFIG& aCfg );
+} // namespace ENV
+} // namespace KIPLATFORM

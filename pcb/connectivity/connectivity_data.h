@@ -57,15 +57,15 @@ class PROGRESS_REPORTER;
 
 struct CN_DISJOINT_NET_ENTRY
 {
-    int net;
+    int                   net;
     BOARD_CONNECTED_ITEM *a, *b;
-    VECTOR2I anchorA, anchorB;
+    VECTOR2I              anchorA, anchorB;
 };
 
 
 struct RN_DYNAMIC_LINE
 {
-    int netCode;
+    int      netCode;
     VECTOR2I a, b;
 };
 
@@ -75,8 +75,8 @@ struct RN_DYNAMIC_LINE
  */
 enum class PROPAGATE_MODE
 {
-    SKIP_CONFLICTS,     ///< Clusters with conflicting drivers are not updated (default)
-    RESOLVE_CONFLICTS   ///< Clusters with conflicting drivers are updated to the most popular net
+    SKIP_CONFLICTS,   ///< Clusters with conflicting drivers are not updated (default)
+    RESOLVE_CONFLICTS ///< Clusters with conflicting drivers are updated to the most popular net
 };
 
 
@@ -88,8 +88,7 @@ public:
     ~CONNECTIVITY_DATA();
 
     CONNECTIVITY_DATA( std::shared_ptr<CONNECTIVITY_DATA> aGlobalConnectivity,
-                       const std::vector<BOARD_ITEM*>&    aLocalItems,
-                       bool                               aSkipRatsnestUpdate = false );
+                       const std::vector<BOARD_ITEM*>& aLocalItems, bool aSkipRatsnestUpdate = false );
 
     /**
      * Build the connectivity database for the board aBoard.
@@ -99,8 +98,7 @@ public:
     /**
      * Build the connectivity database for a set of items aItems.
      */
-    void Build( std::shared_ptr<CONNECTIVITY_DATA>& aGlobalConnectivity,
-                const std::vector<BOARD_ITEM*>& aLocalItems );
+    void Build( std::shared_ptr<CONNECTIVITY_DATA>& aGlobalConnectivity, const std::vector<BOARD_ITEM*>& aLocalItems );
 
     /**
      * Add an item to the connectivity data.
@@ -205,14 +203,14 @@ public:
      * @param aMaxError Maximum distance of the found items' anchors to aAnchor in IU
      * @return
      */
-    const std::vector<BOARD_CONNECTED_ITEM*>
-    GetConnectedItemsAtAnchor( const BOARD_CONNECTED_ITEM* aItem, const VECTOR2I& aAnchor,
-                               const std::vector<KICAD_T>& aTypes, const int& aMaxError = 0 ) const;
+    const std::vector<BOARD_CONNECTED_ITEM*> GetConnectedItemsAtAnchor( const BOARD_CONNECTED_ITEM* aItem,
+                                                                        const VECTOR2I&             aAnchor,
+                                                                        const std::vector<KICAD_T>& aTypes,
+                                                                        const int& aMaxError = 0 ) const;
 
     void RunOnUnconnectedEdges( std::function<bool( CN_EDGE& )> aFunc );
 
-    bool TestTrackEndpointDangling( PCB_TRACK* aTrack, bool aIgnoreTracksInPads,
-                                    VECTOR2I* aPos = nullptr ) const;
+    bool TestTrackEndpointDangling( PCB_TRACK* aTrack, bool aIgnoreTracksInPads, VECTOR2I* aPos = nullptr ) const;
 
     /**
      * Erase the temporary, selection-based ratsnest (i.e. the ratsnest lines that pcbnew
@@ -231,8 +229,7 @@ public:
     /**
      * Calculate the temporary (usually selection-based) ratsnest for the set of \a aItems.
      */
-    void ComputeLocalRatsnest( const std::vector<BOARD_ITEM*>& aItems,
-                               const CONNECTIVITY_DATA* aDynamicData,
+    void ComputeLocalRatsnest( const std::vector<BOARD_ITEM*>& aItems, const CONNECTIVITY_DATA* aDynamicData,
                                VECTOR2I aInternalOffset = { 0, 0 } );
 
     const std::vector<RN_DYNAMIC_LINE>& GetLocalRatsnest() const { return m_dynamicRatsnest; }
@@ -245,15 +242,14 @@ public:
 #define IGNORE_NETS 0x0001
 #define EXCLUDE_ZONES 0x0002
     const std::vector<BOARD_CONNECTED_ITEM*> GetConnectedItems( const BOARD_CONNECTED_ITEM* aItem,
-                                                                int aFlags = 0 ) const;
+                                                                int                         aFlags = 0 ) const;
 
     /**
      * Return the list of items that belong to a certain net.
      * @param aNetCode is the net code.
      * @param aTypes allows one to filter by item types.
      */
-    const std::vector<BOARD_CONNECTED_ITEM*>
-    GetNetItems( int aNetCode, const std::vector<KICAD_T>& aTypes ) const;
+    const std::vector<BOARD_CONNECTED_ITEM*> GetNetItems( int aNetCode, const std::vector<KICAD_T>& aTypes ) const;
 
     void BlockRatsnestItems( const std::vector<BOARD_ITEM*>& aItems );
 
@@ -278,13 +274,11 @@ public:
 
     const std::vector<CN_EDGE> GetRatsnestForPad( const PAD* aPad );
 
-    const std::vector<CN_EDGE> GetRatsnestForComponent( FOOTPRINT* aComponent,
-                                                        bool aSkipInternalConnections = false );
+    const std::vector<CN_EDGE> GetRatsnestForComponent( FOOTPRINT* aComponent, bool aSkipInternalConnections = false );
 
     std::shared_ptr<FROM_TO_CACHE> GetFromToCache() { return m_fromToCache; }
 
 private:
-
     /**
      * Update the ratsnest for the board without locking the connectivity mutex.
      * @param aCommit is used to save the undo state of items modified by this call
@@ -297,16 +291,16 @@ private:
 private:
     std::shared_ptr<CN_CONNECTIVITY_ALGO> m_connAlgo;
 
-    std::shared_ptr<FROM_TO_CACHE>  m_fromToCache;
-    std::vector<RN_DYNAMIC_LINE>    m_dynamicRatsnest;
-    std::vector<RN_NET*>            m_nets;
+    std::shared_ptr<FROM_TO_CACHE> m_fromToCache;
+    std::vector<RN_DYNAMIC_LINE>   m_dynamicRatsnest;
+    std::vector<RN_NET*>           m_nets;
 
     /// Used to suppress ratsnest calculations on dynamic ratsnests
-    bool                            m_skipRatsnestUpdate;
+    bool m_skipRatsnestUpdate;
 
-    KISPINLOCK                      m_lock;
+    KISPINLOCK m_lock;
 
-    PROGRESS_REPORTER*              m_progressReporter;
+    PROGRESS_REPORTER* m_progressReporter;
 
     /// @brief Used to get netclass data when drawing ratsnests
     std::weak_ptr<NET_SETTINGS> m_netSettings;

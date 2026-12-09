@@ -23,12 +23,15 @@
 #include "git_backend.h"
 #include "git_init_handler.h"
 
-GIT_CLONE_HANDLER::GIT_CLONE_HANDLER( KIGIT_COMMON* aCommon ) :  KIGIT_REPO_MIXIN( aCommon )
-{}
+GIT_CLONE_HANDLER::GIT_CLONE_HANDLER( KIGIT_COMMON* aCommon ) :
+        KIGIT_REPO_MIXIN( aCommon )
+{
+}
 
 
 GIT_CLONE_HANDLER::~GIT_CLONE_HANDLER()
-{}
+{
+}
 
 
 bool GIT_CLONE_HANDLER::PerformClone()

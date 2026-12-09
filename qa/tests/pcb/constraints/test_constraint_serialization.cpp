@@ -50,7 +50,7 @@ PCB_CONSTRAINT* findConstraint( BOARD& aBoard, PCB_CONSTRAINT_TYPE aType )
 
     return nullptr;
 }
-}
+} // namespace
 
 
 BOOST_AUTO_TEST_SUITE( ConstraintSolverSerialization )
@@ -105,7 +105,7 @@ BOOST_AUTO_TEST_CASE( RoundTrip )
     BOOST_CHECK( dim2->GetMembers()[1].m_anchor == CONSTRAINT_ANCHOR::END );
     BOOST_CHECK( !dim2->IsDriving() );
     BOOST_REQUIRE( dim2->HasValue() );
-    BOOST_CHECK_CLOSE( *dim2->GetValue(), 10.0 * MM, 1e-6 );   // length survives the mm round-trip
+    BOOST_CHECK_CLOSE( *dim2->GetValue(), 10.0 * MM, 1e-6 ); // length survives the mm round-trip
 }
 
 
@@ -140,8 +140,7 @@ BOOST_AUTO_TEST_CASE( VertexIndexRoundTrip )
     buf << in.rdbuf();
     std::string text = buf.str();
 
-    std::regex vertexRe( "\\(member\\s+\"" + std::string( aId.AsString().ToUTF8() )
-                         + "\"\\s+vertex\\s+1\\s*\\)" );
+    std::regex vertexRe( "\\(member\\s+\"" + std::string( aId.AsString().ToUTF8() ) + "\"\\s+vertex\\s+1\\s*\\)" );
     std::regex startWithIndexRe( "\\(member\\s+\"[^\"]+\"\\s+start\\s+[-0-9]" );
 
     BOOST_CHECK( std::regex_search( text, vertexRe ) );
@@ -165,7 +164,7 @@ BOOST_AUTO_TEST_CASE( VertexIndexRoundTrip )
     BOOST_REQUIRE( d2 );
     BOOST_REQUIRE_EQUAL( d2->GetMembers().size(), 1 );
     BOOST_CHECK( d2->GetMembers()[0].m_anchor == CONSTRAINT_ANCHOR::START );
-    BOOST_CHECK_EQUAL( d2->GetMembers()[0].m_index, -1 );   // absent index token maps back to -1
+    BOOST_CHECK_EQUAL( d2->GetMembers()[0].m_index, -1 ); // absent index token maps back to -1
 }
 
 
@@ -190,21 +189,23 @@ BOOST_AUTO_TEST_CASE( VertexIndexValidation )
     std::string text = buf.str();
 
     // Rewrite the known-good "vertex 1" member into each variant under test and parse the result.
-    auto parseVariant =
-            [&]( const std::string& aReplacement ) -> std::unique_ptr<BOARD>
-            {
-                std::string variant = std::regex_replace( text, std::regex( "vertex\\s+1" ), aReplacement );
+    auto parseVariant = [&]( const std::string& aReplacement ) -> std::unique_ptr<BOARD>
+    {
+        std::string variant = std::regex_replace( text, std::regex( "vertex\\s+1" ), aReplacement );
 
-                BOOST_REQUIRE( variant != text );   // guard against the pattern silently not matching
+        BOOST_REQUIRE( variant != text ); // guard against the pattern silently not matching
 
-                auto board = std::make_unique<BOARD>();
+        auto board = std::make_unique<BOARD>();
 
-                STRING_LINE_READER reader( variant, wxT( "constraint_vertex_validation" ) );
-                PCB_IO_KICAD_SEXPR_PARSER parser( &reader, board.get(),
-                                                  []( wxString, int, wxString, wxString ) { return true; } );
-                parser.Parse();
-                return board;
-            };
+        STRING_LINE_READER        reader( variant, wxT( "constraint_vertex_validation" ) );
+        PCB_IO_KICAD_SEXPR_PARSER parser( &reader, board.get(),
+                                          []( wxString, int, wxString, wxString )
+                                          {
+                                              return true;
+                                          } );
+        parser.Parse();
+        return board;
+    };
 
     // A bare vertex anchor still loads, mapping the absent index back to -1.
     std::unique_ptr<BOARD> board2 = parseVariant( "vertex" );
@@ -229,7 +230,7 @@ BOOST_AUTO_TEST_CASE( MissingShapeMemberPreservedAsError )
     auto board1 = std::make_unique<BOARD>();
 
     PCB_SHAPE* a = addSegment( *board1, { 0, 0 }, { 10 * MM, 0 } );
-    KIID       danglingId;   // a reference to an item that is not on the board
+    KIID       danglingId; // a reference to an item that is not on the board
 
     PCB_CONSTRAINT* c = new PCB_CONSTRAINT( board1.get(), PCB_CONSTRAINT_TYPE::COINCIDENT );
     c->AddMember( a->m_Uuid, CONSTRAINT_ANCHOR::END );
@@ -284,7 +285,7 @@ BOOST_AUTO_TEST_CASE( AppendRemapsConstraintMembers )
     // Append the file into a fresh board, which forces uuid remapping.
     auto board2 = std::make_unique<BOARD>();
 
-    FILE_LINE_READER reader( path.string() );
+    FILE_LINE_READER          reader( path.string() );
     PCB_IO_KICAD_SEXPR_PARSER parser(
             &reader, board2.get(),
             []( wxString, int, wxString, wxString )

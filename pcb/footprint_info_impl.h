@@ -82,7 +82,7 @@ public:
      * @param aLibName the library nickname to get footprints for
      * @param aCallback function to call with the footprints vector
      */
-    void WithFootprintsForLibrary( const wxString& aLibName,
+    void WithFootprintsForLibrary( const wxString&                                                  aLibName,
                                    const std::function<void( const std::vector<LIB_TREE_ITEM*>& )>& aCallback );
 
 protected:
@@ -96,10 +96,10 @@ private:
      */
     bool CatchErrors( const std::function<void()>& aFunc );
 
-    SYNC_QUEUE<wxString>     m_queue;
-    long long                m_list_timestamp;
-    PROGRESS_REPORTER*       m_progress_reporter;
-    std::atomic_bool         m_cancelled;
-    std::mutex               m_join;
-    std::mutex               m_loadInProgress;
+    SYNC_QUEUE<wxString> m_queue;
+    long long            m_list_timestamp;
+    PROGRESS_REPORTER*   m_progress_reporter;
+    std::atomic_bool     m_cancelled;
+    std::mutex           m_join;
+    std::mutex           m_loadInProgress;
 };

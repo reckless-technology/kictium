@@ -33,27 +33,24 @@ PCB_DESIGN_BLOCK_CONTROL::~PCB_DESIGN_BLOCK_CONTROL()
 
 bool PCB_DESIGN_BLOCK_CONTROL::Init()
 {
-    m_editFrame     = getEditFrame<PCB_EDIT_FRAME>();
-    m_frame         = m_editFrame;
+    m_editFrame = getEditFrame<PCB_EDIT_FRAME>();
+    m_frame = m_editFrame;
     m_framesToNotify = { FRAME_SCH };
 
-    auto isInLibrary =
-            [this](const SELECTION& aSel )
-            {
-                return this->selIsInLibrary(aSel);
-            };
+    auto isInLibrary = [this]( const SELECTION& aSel )
+    {
+        return this->selIsInLibrary( aSel );
+    };
 
-    auto isDesignBlock =
-            [this](const SELECTION& aSel )
-            {
-                return this->selIsDesignBlock(aSel);
-            };
+    auto isDesignBlock = [this]( const SELECTION& aSel )
+    {
+        return this->selIsDesignBlock( aSel );
+    };
 
-    auto hasSelection =
-            [this](const SELECTION& aSel [[maybe_unused]] )
-            {
-                return !m_editFrame->GetCurrentSelection().Empty();
-            };
+    auto hasSelection = [this]( const SELECTION& aSel [[maybe_unused]] )
+    {
+        return !m_editFrame->GetCurrentSelection().Empty();
+    };
 
     CONDITIONAL_MENU& ctxMenu = m_menu->GetMenu();
     AddContextMenuItems( &ctxMenu );
@@ -61,12 +58,12 @@ bool PCB_DESIGN_BLOCK_CONTROL::Init()
     ctxMenu.AddItem( PCB_ACTIONS::placeDesignBlock, isDesignBlock, 50 );
     ctxMenu.AddSeparator( 50 );
 
-    ctxMenu.AddItem( PCB_ACTIONS::editDesignBlockProperties,  isDesignBlock, 100 );
-    ctxMenu.AddItem( PCB_ACTIONS::saveBoardAsDesignBlock,     isInLibrary, 100 );
+    ctxMenu.AddItem( PCB_ACTIONS::editDesignBlockProperties, isDesignBlock, 100 );
+    ctxMenu.AddItem( PCB_ACTIONS::saveBoardAsDesignBlock, isInLibrary, 100 );
     ctxMenu.AddItem( PCB_ACTIONS::saveSelectionAsDesignBlock, isInLibrary && hasSelection, 100 );
-    ctxMenu.AddItem( PCB_ACTIONS::updateDesignBlockFromBoard,     isDesignBlock, 100 );
+    ctxMenu.AddItem( PCB_ACTIONS::updateDesignBlockFromBoard, isDesignBlock, 100 );
     ctxMenu.AddItem( PCB_ACTIONS::updateDesignBlockFromSelection, isDesignBlock && hasSelection, 100 );
-    ctxMenu.AddItem( PCB_ACTIONS::deleteDesignBlock,          isDesignBlock, 100 );
+    ctxMenu.AddItem( PCB_ACTIONS::deleteDesignBlock, isDesignBlock, 100 );
     ctxMenu.AddSeparator( 100 );
 
     return true;
@@ -152,12 +149,13 @@ void PCB_DESIGN_BLOCK_CONTROL::setTransitions()
 {
     DESIGN_BLOCK_CONTROL::setTransitions();
 
-    Go( &PCB_DESIGN_BLOCK_CONTROL::SaveBoardAsDesignBlock,      PCB_ACTIONS::saveBoardAsDesignBlock.MakeEvent() );
-    Go( &PCB_DESIGN_BLOCK_CONTROL::SaveSelectionAsDesignBlock,  PCB_ACTIONS::saveSelectionAsDesignBlock.MakeEvent() );
-    Go( &PCB_DESIGN_BLOCK_CONTROL::UpdateDesignBlockFromBoard,      PCB_ACTIONS::updateDesignBlockFromBoard.MakeEvent() );
-    Go( &PCB_DESIGN_BLOCK_CONTROL::UpdateDesignBlockFromSelection,  PCB_ACTIONS::updateDesignBlockFromSelection.MakeEvent() );
-    Go( &PCB_DESIGN_BLOCK_CONTROL::DeleteDesignBlock,           PCB_ACTIONS::deleteDesignBlock.MakeEvent() );
-    Go( &PCB_DESIGN_BLOCK_CONTROL::EditDesignBlockProperties,   PCB_ACTIONS::editDesignBlockProperties.MakeEvent() );
+    Go( &PCB_DESIGN_BLOCK_CONTROL::SaveBoardAsDesignBlock, PCB_ACTIONS::saveBoardAsDesignBlock.MakeEvent() );
+    Go( &PCB_DESIGN_BLOCK_CONTROL::SaveSelectionAsDesignBlock, PCB_ACTIONS::saveSelectionAsDesignBlock.MakeEvent() );
+    Go( &PCB_DESIGN_BLOCK_CONTROL::UpdateDesignBlockFromBoard, PCB_ACTIONS::updateDesignBlockFromBoard.MakeEvent() );
+    Go( &PCB_DESIGN_BLOCK_CONTROL::UpdateDesignBlockFromSelection,
+        PCB_ACTIONS::updateDesignBlockFromSelection.MakeEvent() );
+    Go( &PCB_DESIGN_BLOCK_CONTROL::DeleteDesignBlock, PCB_ACTIONS::deleteDesignBlock.MakeEvent() );
+    Go( &PCB_DESIGN_BLOCK_CONTROL::EditDesignBlockProperties, PCB_ACTIONS::editDesignBlockProperties.MakeEvent() );
 }
 
 

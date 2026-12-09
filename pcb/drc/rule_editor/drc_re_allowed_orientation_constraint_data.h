@@ -28,8 +28,7 @@ class DRC_RE_ALLOWED_ORIENTATION_CONSTRAINT_DATA : public DRC_RE_BASE_CONSTRAINT
 public:
     DRC_RE_ALLOWED_ORIENTATION_CONSTRAINT_DATA() = default;
 
-    explicit DRC_RE_ALLOWED_ORIENTATION_CONSTRAINT_DATA(
-            const DRC_RE_BASE_CONSTRAINT_DATA& aBaseData ) :
+    explicit DRC_RE_ALLOWED_ORIENTATION_CONSTRAINT_DATA( const DRC_RE_BASE_CONSTRAINT_DATA& aBaseData ) :
             DRC_RE_BASE_CONSTRAINT_DATA( aBaseData )
     {
     }
@@ -69,7 +68,8 @@ public:
         };
     }
 
-    std::vector<wxString> GetConstraintClauses( const RULE_GENERATION_CONTEXT& aContext [[maybe_unused]] ) const override
+    std::vector<wxString> GetConstraintClauses( const RULE_GENERATION_CONTEXT& aContext
+                                                [[maybe_unused]] ) const override
     {
         wxArrayString terms;
 
@@ -120,10 +120,7 @@ public:
 
     bool GetIsNinetyDegreesAllowed() { return m_allowNinetyDegrees; }
 
-    void SetIsNinetyDegreesAllowed( bool aAllowNinetyDegrees )
-    {
-        m_allowNinetyDegrees = aAllowNinetyDegrees  ;
-    }
+    void SetIsNinetyDegreesAllowed( bool aAllowNinetyDegrees ) { m_allowNinetyDegrees = aAllowNinetyDegrees; }
 
     bool GetIsOneEightyDegreesAllowed() { return m_allowOneEightyDegrees; }
 
@@ -156,8 +153,7 @@ public:
 
     void CopyFrom( const ICopyable& aSource ) override
     {
-        const auto& source =
-                dynamic_cast<const DRC_RE_ALLOWED_ORIENTATION_CONSTRAINT_DATA&>( aSource );
+        const auto& source = dynamic_cast<const DRC_RE_ALLOWED_ORIENTATION_CONSTRAINT_DATA&>( aSource );
 
         DRC_RE_BASE_CONSTRAINT_DATA::CopyFrom( source );
 

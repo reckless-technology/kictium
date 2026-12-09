@@ -41,11 +41,10 @@
 #include <import_proj.h>
 
 
-void KICAD_MANAGER_FRAME::ImportNonKiCadProject( const wxString& aWindowTitle,
-                                                 const wxString& aFilesWildcard,
+void KICAD_MANAGER_FRAME::ImportNonKiCadProject( const wxString& aWindowTitle, const wxString& aFilesWildcard,
                                                  const std::vector<std::string>& aSchFileExtensions,
-                                                 const std::vector<std::string>& aPcbFileExtensions,
-                                                 int aSchFileType, int aPcbFileType )
+                                                 const std::vector<std::string>& aPcbFileExtensions, int aSchFileType,
+                                                 int aPcbFileType )
 {
     wxString msg;
     wxString default_dir = GetMruPath();
@@ -59,14 +58,11 @@ void KICAD_MANAGER_FRAME::ImportNonKiCadProject( const wxString& aWindowTitle,
         return;
 
     wxString inputPath = inputdlg.GetPath();
-    bool     isPadsProject = ( aSchFileType == SCH_IO_MGR::SCH_PADS
-                               && aPcbFileType == PCB_IO_MGR::PADS );
+    bool     isPadsProject = ( aSchFileType == SCH_IO_MGR::SCH_PADS && aPcbFileType == PCB_IO_MGR::PADS );
 
-    if( isPadsProject
-        && PADS_COMMON::DetectPadsFileType( inputPath ) == PADS_COMMON::PADS_FILE_TYPE::UNKNOWN )
+    if( isPadsProject && PADS_COMMON::DetectPadsFileType( inputPath ) == PADS_COMMON::PADS_FILE_TYPE::UNKNOWN )
     {
-        DisplayErrorMessage( this,
-                             _( "The selected file does not appear to be a PADS ASCII schematic or PCB." ) );
+        DisplayErrorMessage( this, _( "The selected file does not appear to be a PADS ASCII schematic or PCB." ) );
         return;
     }
 
@@ -87,8 +83,8 @@ void KICAD_MANAGER_FRAME::ImportNonKiCadProject( const wxString& aWindowTitle,
     {
         // Don't use wxFileDialog here.  On GTK builds, the default path is returned unless a
         // file is actually selected.
-        wxDirDialog prodlg( this, _( "KiCad Project Destination" ),
-                            importProj.m_InputFile.GetPath(), wxDD_DEFAULT_STYLE );
+        wxDirDialog prodlg( this, _( "KiCad Project Destination" ), importProj.m_InputFile.GetPath(),
+                            wxDD_DEFAULT_STYLE );
 
         if( prodlg.ShowModal() == wxID_CANCEL )
             return;
@@ -122,8 +118,7 @@ void KICAD_MANAGER_FRAME::ImportNonKiCadProject( const wxString& aWindowTitle,
                      "create projects in their own clean directory.\n\nDo you "
                      "want to create a new empty directory for the project?" );
 
-            KIDIALOG dlg( this, msg, _( "Confirmation" ),
-                          wxYES_NO | wxCANCEL | wxICON_WARNING );
+            KIDIALOG dlg( this, msg, _( "Confirmation" ), wxYES_NO | wxCANCEL | wxICON_WARNING );
             dlg.DoNotShowCheckbox( __FILE__, __LINE__ );
 
             int result = dlg.ShowModal();
@@ -137,8 +132,7 @@ void KICAD_MANAGER_FRAME::ImportNonKiCadProject( const wxString& aWindowTitle,
                     msg = _( "Error creating new directory. Please try a different path. The "
                              "project cannot be imported." );
 
-                    KICAD_MESSAGE_DIALOG dirErrorDlg( this, msg, _( "Error" ),
-                                                      wxOK_DEFAULT | wxICON_ERROR );
+                    KICAD_MESSAGE_DIALOG dirErrorDlg( this, msg, _( "Error" ), wxOK_DEFAULT | wxICON_ERROR );
                     dirErrorDlg.ShowModal();
                     continue;
                 }
@@ -175,33 +169,30 @@ void KICAD_MANAGER_FRAME::ImportNonKiCadProject( const wxString& aWindowTitle,
 
 void KICAD_MANAGER_FRAME::OnImportAltiumProjectFiles( wxCommandEvent& event [[maybe_unused]] )
 {
-    ImportNonKiCadProject( _( "Import Altium Project Files" ),
-                           FILEEXT::AltiumProjectFilesWildcard(), { "SchDoc" },
-                           { "PcbDoc", "CSPcbDoc", "CMPcbDoc", "SWPcbDoc" },
-                           SCH_IO_MGR::SCH_ALTIUM, PCB_IO_MGR::ALTIUM_DESIGNER );
+    ImportNonKiCadProject( _( "Import Altium Project Files" ), FILEEXT::AltiumProjectFilesWildcard(), { "SchDoc" },
+                           { "PcbDoc", "CSPcbDoc", "CMPcbDoc", "SWPcbDoc" }, SCH_IO_MGR::SCH_ALTIUM,
+                           PCB_IO_MGR::ALTIUM_DESIGNER );
 }
 
 
 void KICAD_MANAGER_FRAME::OnImportCadstarArchiveFiles( wxCommandEvent& event [[maybe_unused]] )
 {
-    ImportNonKiCadProject( _( "Import CADSTAR Archive Project Files" ),
-                           FILEEXT::CadstarArchiveFilesWildcard(), { "csa" }, { "cpa" },
-                           SCH_IO_MGR::SCH_CADSTAR_ARCHIVE, PCB_IO_MGR::CADSTAR_PCB_ARCHIVE );
+    ImportNonKiCadProject( _( "Import CADSTAR Archive Project Files" ), FILEEXT::CadstarArchiveFilesWildcard(),
+                           { "csa" }, { "cpa" }, SCH_IO_MGR::SCH_CADSTAR_ARCHIVE, PCB_IO_MGR::CADSTAR_PCB_ARCHIVE );
 }
 
 
 void KICAD_MANAGER_FRAME::OnImportPcadProjectFiles( wxCommandEvent& event [[maybe_unused]] )
 {
-    ImportNonKiCadProject( _( "Import P-CAD Project Files" ), FILEEXT::PcadFilesWildcard(),
-                           { "sch", "SCH" }, { "pcb", "PCB" }, SCH_IO_MGR::SCH_PCAD,
-                           PCB_IO_MGR::PCAD );
+    ImportNonKiCadProject( _( "Import P-CAD Project Files" ), FILEEXT::PcadFilesWildcard(), { "sch", "SCH" },
+                           { "pcb", "PCB" }, SCH_IO_MGR::SCH_PCAD, PCB_IO_MGR::PCAD );
 }
 
 
 void KICAD_MANAGER_FRAME::OnImportEagleFiles( wxCommandEvent& event [[maybe_unused]] )
 {
-    ImportNonKiCadProject( _( "Import Eagle Project Files" ), FILEEXT::EagleFilesWildcard(), { "sch" },
-                           { "brd" }, SCH_IO_MGR::SCH_EAGLE, PCB_IO_MGR::EAGLE );
+    ImportNonKiCadProject( _( "Import Eagle Project Files" ), FILEEXT::EagleFilesWildcard(), { "sch" }, { "brd" },
+                           SCH_IO_MGR::SCH_EAGLE, PCB_IO_MGR::EAGLE );
 }
 
 
@@ -222,33 +213,29 @@ void KICAD_MANAGER_FRAME::OnImportEasyEdaProFiles( wxCommandEvent& event [[maybe
 
 void KICAD_MANAGER_FRAME::OnImportPadsProjectFiles( wxCommandEvent& event [[maybe_unused]] )
 {
-    ImportNonKiCadProject( _( "Import PADS Project Files" ), FILEEXT::PADSProjectFilesWildcard(),
-                           { "asc", "txt" }, { "asc", "txt" }, SCH_IO_MGR::SCH_PADS,
-                           PCB_IO_MGR::PADS );
+    ImportNonKiCadProject( _( "Import PADS Project Files" ), FILEEXT::PADSProjectFilesWildcard(), { "asc", "txt" },
+                           { "asc", "txt" }, SCH_IO_MGR::SCH_PADS, PCB_IO_MGR::PADS );
 }
 
 
 void KICAD_MANAGER_FRAME::OnImportGedaFiles( wxCommandEvent& event [[maybe_unused]] )
 {
-    ImportNonKiCadProject( _( "Import gEDA / Lepton EDA Project Files" ),
-                           FILEEXT::GedaProjectFilesWildcard(), { "prj", "sch" }, { "pcb" },
-                           SCH_IO_MGR::SCH_GEDA, PCB_IO_MGR::GEDA_PCB );
+    ImportNonKiCadProject( _( "Import gEDA / Lepton EDA Project Files" ), FILEEXT::GedaProjectFilesWildcard(),
+                           { "prj", "sch" }, { "pcb" }, SCH_IO_MGR::SCH_GEDA, PCB_IO_MGR::GEDA_PCB );
 }
 
 
 void KICAD_MANAGER_FRAME::OnImportDipTraceFiles( wxCommandEvent& event [[maybe_unused]] )
 {
-    ImportNonKiCadProject( _( "Import DipTrace Project Files" ),
-                           FILEEXT::DipTraceFilesWildcard(), { "dch" }, { "dip" },
+    ImportNonKiCadProject( _( "Import DipTrace Project Files" ), FILEEXT::DipTraceFilesWildcard(), { "dch" }, { "dip" },
                            SCH_IO_MGR::SCH_DIPTRACE, PCB_IO_MGR::DIPTRACE );
 }
 
 
 void KICAD_MANAGER_FRAME::OnImportEasyPcFiles( wxCommandEvent& event [[maybe_unused]] )
 {
-    ImportNonKiCadProject( _( "Import Easy-PC / DesignSpark PCB Project Files" ),
-                           FILEEXT::EasyPcFilesWildcard(), { "prj", "sch" }, { "pcb" },
-                           SCH_IO_MGR::SCH_EASYPC, PCB_IO_MGR::EASYPC );
+    ImportNonKiCadProject( _( "Import Easy-PC / DesignSpark PCB Project Files" ), FILEEXT::EasyPcFilesWildcard(),
+                           { "prj", "sch" }, { "pcb" }, SCH_IO_MGR::SCH_EASYPC, PCB_IO_MGR::EASYPC );
 }
 
 
@@ -264,7 +251,6 @@ void KICAD_MANAGER_FRAME::OnImportOrcadFiles( wxCommandEvent& event [[maybe_unus
 {
     // OrCAD handler imports .dsn schematic then offers associated Allegro board, so no
     // PCB extension registered here
-    ImportNonKiCadProject( _( "Import OrCAD Project Files" ),
-                           FILEEXT::OrCadSchematicFilesWildcard(), { "dsn" }, {},
+    ImportNonKiCadProject( _( "Import OrCAD Project Files" ), FILEEXT::OrCadSchematicFilesWildcard(), { "dsn" }, {},
                            SCH_IO_MGR::SCH_ORCAD, PCB_IO_MGR::FILE_TYPE_NONE );
 }

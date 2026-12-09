@@ -90,7 +90,7 @@ bool DS_DRAW_ITEM_BASE::HitTest( const BOX2I& aRect, bool aContained, int aAccur
 {
     BOX2I sel = aRect;
 
-    if ( aAccuracy )
+    if( aAccuracy )
         sel.Inflate( aAccuracy );
 
     if( aContained )
@@ -100,25 +100,20 @@ bool DS_DRAW_ITEM_BASE::HitTest( const BOX2I& aRect, bool aContained, int aAccur
 }
 
 
-void DS_DRAW_ITEM_BASE::GetMsgPanelInfo( EDA_DRAW_FRAME* aFrame,
-                                         std::vector<MSG_PANEL_ITEM>& aList )
+void DS_DRAW_ITEM_BASE::GetMsgPanelInfo( EDA_DRAW_FRAME* aFrame, std::vector<MSG_PANEL_ITEM>& aList )
 {
     wxString      msg;
     DS_DATA_ITEM* dataItem = GetPeer();
 
-    if( dataItem == nullptr )   // Is only a pure graphic item used in drawing sheet editor to
-                                // handle the page limits
+    if( dataItem == nullptr ) // Is only a pure graphic item used in drawing sheet editor to
+                              // handle the page limits
         return;
 
     switch( dataItem->GetType() )
     {
-    case DS_DATA_ITEM::DS_SEGMENT:
-        aList.emplace_back( _( "Line" ), wxEmptyString );
-        break;
+    case DS_DATA_ITEM::DS_SEGMENT: aList.emplace_back( _( "Line" ), wxEmptyString ); break;
 
-    case DS_DATA_ITEM::DS_RECT:
-        aList.emplace_back( _( "Rectangle" ), wxEmptyString );
-        break;
+    case DS_DATA_ITEM::DS_RECT: aList.emplace_back( _( "Rectangle" ), wxEmptyString ); break;
 
     case DS_DATA_ITEM::DS_TEXT:
     {
@@ -129,34 +124,27 @@ void DS_DRAW_ITEM_BASE::GetMsgPanelInfo( EDA_DRAW_FRAME* aFrame,
         break;
     }
 
-    case DS_DATA_ITEM::DS_POLYPOLYGON:
-        aList.emplace_back( _( "Imported Shape" ), wxEmptyString );
-        break;
+    case DS_DATA_ITEM::DS_POLYPOLYGON: aList.emplace_back( _( "Imported Shape" ), wxEmptyString ); break;
 
-    case DS_DATA_ITEM::DS_BITMAP:
-        aList.emplace_back( _( "Image" ), wxEmptyString );
-        break;
+    case DS_DATA_ITEM::DS_BITMAP: aList.emplace_back( _( "Image" ), wxEmptyString ); break;
     }
 
     switch( dataItem->GetPage1Option() )
     {
-    case FIRST_PAGE_ONLY:  msg = _( "First Page Only" );  break;
+    case FIRST_PAGE_ONLY: msg = _( "First Page Only" ); break;
     case SUBSEQUENT_PAGES: msg = _( "Subsequent Pages" ); break;
-    default:               msg = _( "All Pages" );        break;
+    default: msg = _( "All Pages" ); break;
     }
 
     aList.emplace_back( _( "First Page Option" ), msg );
 
-    msg = EDA_UNIT_UTILS::UI::MessageTextFromValue( unityScale, EDA_UNITS::UNSCALED,
-                                                    dataItem->m_RepeatCount );
+    msg = EDA_UNIT_UTILS::UI::MessageTextFromValue( unityScale, EDA_UNITS::UNSCALED, dataItem->m_RepeatCount );
     aList.emplace_back( _( "Repeat Count" ), msg );
 
-    msg = EDA_UNIT_UTILS::UI::MessageTextFromValue( unityScale, EDA_UNITS::UNSCALED,
-                                                    dataItem->m_IncrementLabel );
+    msg = EDA_UNIT_UTILS::UI::MessageTextFromValue( unityScale, EDA_UNITS::UNSCALED, dataItem->m_IncrementLabel );
     aList.emplace_back( _( "Repeat Label Increment" ), msg );
 
-    msg.Printf( wxT( "(%s, %s)" ),
-                aFrame->MessageTextFromValue( dataItem->m_IncrementVector.x ),
+    msg.Printf( wxT( "(%s, %s)" ), aFrame->MessageTextFromValue( dataItem->m_IncrementVector.x ),
                 aFrame->MessageTextFromValue( dataItem->m_IncrementVector.y ) );
 
     aList.emplace_back( _( "Repeat Position Increment" ), msg );
@@ -192,22 +180,18 @@ const BOX2I DS_DRAW_ITEM_TEXT::GetApproxBBox()
 
     switch( attrs.m_Halign )
     {
-    case GR_TEXT_H_ALIGN_LEFT:                                                  break;
-    case GR_TEXT_H_ALIGN_CENTER: bbox.Offset( - (int) bbox.GetWidth() / 2, 0 ); break;
-    case GR_TEXT_H_ALIGN_RIGHT:  bbox.Offset( - (int) bbox.GetWidth(),     0 ); break;
-    case GR_TEXT_H_ALIGN_INDETERMINATE:
-        wxFAIL_MSG( wxT( "Indeterminate state legal only in dialogs." ) );
-        break;
+    case GR_TEXT_H_ALIGN_LEFT: break;
+    case GR_TEXT_H_ALIGN_CENTER: bbox.Offset( -(int) bbox.GetWidth() / 2, 0 ); break;
+    case GR_TEXT_H_ALIGN_RIGHT: bbox.Offset( -(int) bbox.GetWidth(), 0 ); break;
+    case GR_TEXT_H_ALIGN_INDETERMINATE: wxFAIL_MSG( wxT( "Indeterminate state legal only in dialogs." ) ); break;
     }
 
     switch( GetAttributes().m_Valign )
     {
-    case GR_TEXT_V_ALIGN_TOP:                                                    break;
-    case GR_TEXT_V_ALIGN_CENTER: bbox.Offset( 0, - (int) bbox.GetHeight() / 2 ); break;
-    case GR_TEXT_V_ALIGN_BOTTOM: bbox.Offset( 0, - (int) bbox.GetHeight()     ); break;
-    case GR_TEXT_V_ALIGN_INDETERMINATE:
-        wxFAIL_MSG( wxT( "Indeterminate state legal only in dialogs." ) );
-        break;
+    case GR_TEXT_V_ALIGN_TOP: break;
+    case GR_TEXT_V_ALIGN_CENTER: bbox.Offset( 0, -(int) bbox.GetHeight() / 2 ); break;
+    case GR_TEXT_V_ALIGN_BOTTOM: bbox.Offset( 0, -(int) bbox.GetHeight() ); break;
+    case GR_TEXT_V_ALIGN_INDETERMINATE: wxFAIL_MSG( wxT( "Indeterminate state legal only in dialogs." ) ); break;
     }
 
     bbox.Inflate( attrs.m_Size.x, attrs.m_Size.y / 2 );
@@ -235,15 +219,13 @@ bool DS_DRAW_ITEM_TEXT::HitTest( const BOX2I& aRect, bool aContains, int aAccura
 
 wxString DS_DRAW_ITEM_TEXT::GetItemDescription( UNITS_PROVIDER* aUnitsProvider [[maybe_unused]], bool aFull ) const
 {
-    return wxString::Format( _( "Text '%s'" ), aFull ? GetShownText( FOR_GUI )
-                                                     : KIUI::EllipsizeMenuText( GetText() ) );
+    return wxString::Format( _( "Text '%s'" ), aFull ? GetShownText( FOR_GUI ) : KIUI::EllipsizeMenuText( GetText() ) );
 }
 
 
 // ============================ POLYGON =================================
 
-void DS_DRAW_ITEM_POLYPOLYGONS::PrintWsItem( const RENDER_SETTINGS* aSettings,
-                                             const VECTOR2I&        aOffset )
+void DS_DRAW_ITEM_POLYPOLYGONS::PrintWsItem( const RENDER_SETTINGS* aSettings, const VECTOR2I& aOffset )
 {
     wxDC*   DC = aSettings->GetPrintDC();
     COLOR4D color = aSettings->GetLayerColor( LAYER_DRAWINGSHEET );
@@ -258,8 +240,7 @@ void DS_DRAW_ITEM_POLYPOLYGONS::PrintWsItem( const RENDER_SETTINGS* aSettings,
 
         for( int ii = 0; ii < outline.PointCount(); ii++ )
         {
-            points_moved.emplace_back( outline.CPoint( ii ).x + aOffset.x,
-                                       outline.CPoint( ii ).y + aOffset.y );
+            points_moved.emplace_back( outline.CPoint( ii ).x + aOffset.x, outline.CPoint( ii ).y + aOffset.y );
         }
 
         GRPoly( DC, (int) points_moved.size(), &points_moved[0], true, penWidth, color, color );
@@ -294,7 +275,7 @@ bool DS_DRAW_ITEM_POLYPOLYGONS::HitTest( const BOX2I& aRect, bool aContained, in
 {
     BOX2I sel = aRect;
 
-    if ( aAccuracy )
+    if( aAccuracy )
         sel.Inflate( aAccuracy );
 
     if( aContained )
@@ -317,7 +298,7 @@ bool DS_DRAW_ITEM_POLYPOLYGONS::HitTest( const BOX2I& aRect, bool aContained, in
                 return true;
 
             // Test if this edge intersects aRect
-            int ii_next = (ii+1) % outline.PointCount();
+            int      ii_next = ( ii + 1 ) % outline.PointCount();
             VECTOR2I next_corner( outline.CPoint( ii_next ).x, outline.CPoint( ii_next ).y );
 
             if( sel.Intersects( corner, next_corner ) )
@@ -329,7 +310,8 @@ bool DS_DRAW_ITEM_POLYPOLYGONS::HitTest( const BOX2I& aRect, bool aContained, in
 }
 
 
-wxString DS_DRAW_ITEM_POLYPOLYGONS::GetItemDescription( UNITS_PROVIDER* aUnitsProvider [[maybe_unused]], bool aFull [[maybe_unused]] ) const
+wxString DS_DRAW_ITEM_POLYPOLYGONS::GetItemDescription( UNITS_PROVIDER* aUnitsProvider [[maybe_unused]],
+                                                        bool            aFull [[maybe_unused]] ) const
 {
     return _( "Imported shape" );
 }
@@ -355,7 +337,7 @@ const BOX2I DS_DRAW_ITEM_RECT::GetBoundingBox() const
 
 bool DS_DRAW_ITEM_RECT::HitTest( const VECTOR2I& aPosition, int aAccuracy ) const
 {
-    int dist = aAccuracy + ( GetPenWidth() / 2 );
+    int      dist = aAccuracy + ( GetPenWidth() / 2 );
     VECTOR2I start = GetStart();
     VECTOR2I end;
     end.x = GetEnd().x;
@@ -394,7 +376,7 @@ bool DS_DRAW_ITEM_RECT::HitTest( const BOX2I& aRect, bool aContained, int aAccur
 {
     BOX2I sel = aRect;
 
-    if ( aAccuracy )
+    if( aAccuracy )
         sel.Inflate( aAccuracy );
 
     if( aContained )
@@ -463,8 +445,7 @@ bool DS_DRAW_ITEM_LINE::HitTest( const VECTOR2I& aPosition, int aAccuracy ) cons
 
 wxString DS_DRAW_ITEM_LINE::GetItemDescription( UNITS_PROVIDER* aUnitsProvider, bool aFull [[maybe_unused]] ) const
 {
-    return wxString::Format( _( "Line, length %s" ),
-                             aUnitsProvider->MessageTextFromValue( GetLength() ) );
+    return wxString::Format( _( "Line, length %s" ), aUnitsProvider->MessageTextFromValue( GetLength() ) );
 }
 
 
@@ -477,8 +458,7 @@ void DS_DRAW_ITEM_BITMAP::PrintWsItem( const RENDER_SETTINGS* aSettings, const V
     if( !bitmap->m_ImageBitmap )
         return;
 
-    bitmap->m_ImageBitmap->DrawBitmap( aSettings->GetPrintDC(), m_pos + aOffset,
-                                       aSettings->GetBackgroundColor() );
+    bitmap->m_ImageBitmap->DrawBitmap( aSettings->GetPrintDC(), m_pos + aOffset, aSettings->GetBackgroundColor() );
 }
 
 
@@ -513,13 +493,15 @@ bool DS_DRAW_ITEM_BITMAP::HitTest( const BOX2I& aRect, bool aContains, int aAccu
 }
 
 
-wxString DS_DRAW_ITEM_BITMAP::GetItemDescription( UNITS_PROVIDER* aUnitsProvider [[maybe_unused]], bool aFull [[maybe_unused]] ) const
+wxString DS_DRAW_ITEM_BITMAP::GetItemDescription( UNITS_PROVIDER* aUnitsProvider [[maybe_unused]],
+                                                  bool            aFull [[maybe_unused]] ) const
 {
     return _( "Image" );
 }
 
 
-wxString DS_DRAW_ITEM_PAGE::GetItemDescription( UNITS_PROVIDER* aUnitsProvider [[maybe_unused]], bool aFull [[maybe_unused]] ) const
+wxString DS_DRAW_ITEM_PAGE::GetItemDescription( UNITS_PROVIDER* aUnitsProvider [[maybe_unused]],
+                                                bool            aFull [[maybe_unused]] ) const
 {
     return _( "Page limits" );
 }
@@ -539,8 +521,7 @@ const BOX2I DS_DRAW_ITEM_PAGE::GetBoundingBox() const
 
 // ====================== DS_DRAW_ITEM_LIST ==============================
 
-void DS_DRAW_ITEM_LIST::BuildDrawItemsList( const PAGE_INFO& aPageInfo,
-                                            const TITLE_BLOCK& aTitleBlock )
+void DS_DRAW_ITEM_LIST::BuildDrawItemsList( const PAGE_INFO& aPageInfo, const TITLE_BLOCK& aTitleBlock )
 {
     DS_DATA_MODEL& model = DS_DATA_MODEL::GetTheInstance();
 
@@ -581,5 +562,3 @@ void DS_DRAW_ITEM_LIST::Print( const RENDER_SETTINGS* aSettings )
     for( DS_DRAW_ITEM_BASE* item : second_items )
         item->PrintWsItem( aSettings );
 }
-
-

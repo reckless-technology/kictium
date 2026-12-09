@@ -29,7 +29,8 @@
 #include <geometry/shape_rect.h>
 #include <geometry/shape_simple.h>
 
-namespace PNS {
+namespace PNS
+{
 
 constexpr int HULL_MARGIN = 10;
 
@@ -42,11 +43,9 @@ class NODE;
 
 const SHAPE_LINE_CHAIN ArcHull( const SHAPE_ARC& aSeg, int aClearance, int aWalkaroundThickness );
 
-const SHAPE_LINE_CHAIN OctagonalHull( const VECTOR2I& aP0, const VECTOR2I& aSize,
-                                      int aClearance, int aChamfer );
+const SHAPE_LINE_CHAIN OctagonalHull( const VECTOR2I& aP0, const VECTOR2I& aSize, int aClearance, int aChamfer );
 
-const SHAPE_LINE_CHAIN SegmentHull( const SHAPE_SEGMENT& aSeg, int aClearance,
-                                    int aWalkaroundThickness );
+const SHAPE_LINE_CHAIN SegmentHull( const SHAPE_SEGMENT& aSeg, int aClearance, int aWalkaroundThickness );
 
 /**
  * Function ConvexHull()
@@ -68,7 +67,7 @@ void HullIntersection( const SHAPE_LINE_CHAIN& hull, const SHAPE_LINE_CHAIN& lin
 
 const SHAPE_LINE_CHAIN BuildHullForPrimitiveShape( const SHAPE* aShape, int aClearance, int aWalkaroundThickness );
 
-void NodeStats( DEBUG_DECORATOR* aDbg, wxString aLabel, NODE *aNode );
+void NodeStats( DEBUG_DECORATOR* aDbg, wxString aLabel, NODE* aNode );
 
 /**
      * Snaps the point \a aP to segment \a aSeg. Splits the segment in two, forming a
@@ -86,6 +85,6 @@ const wxString Format( const MINOPTMAX<int> x );
 
 const SEG LongestCoveringSegment( const SEG& a, const SEG& b );
 
-bool commonParallelProjection( SEG p, SEG n, SEG &pClip, SEG& nClip );
+bool commonParallelProjection( SEG p, SEG n, SEG& pClip, SEG& nClip );
 
-}
+} // namespace PNS

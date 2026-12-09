@@ -33,7 +33,7 @@ template <>
 struct char_traits<wxUniChar> : std::char_traits<char>
 {
     using char_type = wxUniChar;
-    using int_type = uint32_t;      // this is wxwidget's internal data type
+    using int_type = uint32_t; // this is wxwidget's internal data type
 
     // Redefine to_int_type function
     static int_type to_int_type( char_type c ) noexcept { return static_cast<int_type>( c ); }
@@ -50,10 +50,7 @@ namespace nlohmann
 template <>
 struct adl_serializer<wxString>
 {
-    static void from_json( const json& j, wxString& s )
-    {
-        s = wxString::FromUTF8( j.get<std::string>().c_str() );
-    }
+    static void from_json( const json& j, wxString& s ) { s = wxString::FromUTF8( j.get<std::string>().c_str() ); }
 
     static void to_json( json& j, const wxString& s ) { j = s.ToUTF8(); }
 };

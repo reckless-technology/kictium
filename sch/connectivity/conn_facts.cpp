@@ -104,9 +104,12 @@ namespace
 
 LIBRARY_FIELD_FACT ExtractLibraryFieldFact( const SCH_FIELD& aField )
 {
-    LIBRARY_FIELD_FACT result{ aField.GetId(), aField.IsMandatory(), aField.GetName(), aField.GetText(),
-            aField.GetPosition(), aField.IsVisible(), aField.IsNameShown(), aField.IsPrivate(),
-            reinterpret_cast<uintptr_t>( aField.GetFont() ), aField.GetAttributes() };
+    LIBRARY_FIELD_FACT result{
+        aField.GetId(),        aField.IsMandatory(), aField.GetName(),
+        aField.GetText(),      aField.GetPosition(), aField.IsVisible(),
+        aField.IsNameShown(),  aField.IsPrivate(),   reinterpret_cast<uintptr_t>( aField.GetFont() ),
+        aField.GetAttributes()
+    };
 
     // Fonts are process-interned resources; comparison needs identity, never a deferred dereference
     result.style.m_Font = nullptr;
@@ -126,8 +129,7 @@ bool LIBRARY_FIELD_FACT::Matches( const LIBRARY_FIELD_FACT& aOther, int aCompare
         return false;
     }
 
-    if( ( aCompareFlags & FLAGS::FIELD_VISIBILITY )
-        && ( visible != aOther.visible || nameShown != aOther.nameShown ) )
+    if( ( aCompareFlags & FLAGS::FIELD_VISIBILITY ) && ( visible != aOther.visible || nameShown != aOther.nameShown ) )
     {
         return false;
     }
@@ -137,7 +139,7 @@ bool LIBRARY_FIELD_FACT::Matches( const LIBRARY_FIELD_FACT& aOther, int aCompare
 }
 
 std::vector<SIMULATION_MODEL_FACT> ExtractSimulationModelFacts( const SCH_SHEET_PATH& aPath,
-                                                               const wxString& aVariantName )
+                                                                const wxString&       aVariantName )
 {
     wxASSERT( wxThread::IsMain() );
 
@@ -145,7 +147,7 @@ std::vector<SIMULATION_MODEL_FACT> ExtractSimulationModelFacts( const SCH_SHEET_
         throw std::logic_error( "Simulation sources require published connectivity text" );
 
     std::vector<SIMULATION_MODEL_FACT> result;
-    SCH_SCREEN* screen = aPath.LastScreen();
+    SCH_SCREEN*                        screen = aPath.LastScreen();
 
     if( !screen || aPath.GetExcludedFromSim( aVariantName ) )
         return result;
@@ -165,8 +167,7 @@ std::vector<SIMULATION_MODEL_FACT> ExtractSimulationModelFacts( const SCH_SHEET_
     return result;
 }
 
-std::optional<VARIANT_SYMBOL_FACT> ExtractVariantSymbolFact( const SCH_SYMBOL& aSymbol,
-                                                           const SCH_SHEET_PATH& aPath )
+std::optional<VARIANT_SYMBOL_FACT> ExtractVariantSymbolFact( const SCH_SYMBOL& aSymbol, const SCH_SHEET_PATH& aPath )
 {
     wxASSERT( wxIsMainThread() );
     SCH_SYMBOL_INSTANCE instance;
@@ -208,7 +209,7 @@ LIBRARY_SYMBOL_FACT ExtractLibrarySymbolFact( const LIB_SYMBOL& aSymbol )
     {
         const SCH_SHAPE& shape = static_cast<const SCH_SHAPE&>( drawing );
         result.shapes.push_back( { shape.m_Uuid, shape.GetUnit(), shape.GetBodyStyle(), shape.IsPrivate(),
-                                  shape.GetPosition(), shape } );
+                                   shape.GetPosition(), shape } );
     }
 
     if( aSymbol.IsDerived() )
@@ -224,7 +225,7 @@ LIBRARY_SYMBOL_FACT ExtractLibrarySymbolFact( const LIB_SYMBOL& aSymbol )
 
 bool LIBRARY_SYMBOL_FACT::HasDuplicatePins() const
 {
-    const auto& source = inheritedPins ? *inheritedPins : pins;
+    const auto&                              source = inheritedPins ? *inheritedPins : pins;
     std::vector<std::pair<wxString, size_t>> logical;
 
     for( size_t i = 0; i < source.size(); ++i )
@@ -239,11 +240,12 @@ bool LIBRARY_SYMBOL_FACT::HasDuplicatePins() const
             logical.emplace_back( number, i );
     }
 
-    std::sort( logical.begin(), logical.end(), [&]( const auto& a, const auto& b )
-    {
-        return std::tie( a.first, source[a.second].bodyStyle, source[a.second].unit, a.second )
-               < std::tie( b.first, source[b.second].bodyStyle, source[b.second].unit, b.second );
-    } );
+    std::sort( logical.begin(), logical.end(),
+               [&]( const auto& a, const auto& b )
+               {
+                   return std::tie( a.first, source[a.second].bodyStyle, source[a.second].unit, a.second )
+                          < std::tie( b.first, source[b.second].bodyStyle, source[b.second].unit, b.second );
+               } );
 
     const auto clash = [&]( const auto& a, const auto& b )
     {
@@ -270,11 +272,10 @@ bool LIBRARY_SYMBOL_FACT::Matches( const LIBRARY_SYMBOL_FACT& aOther, int aCompa
     if( !attributes.Matches( aOther.attributes, aCompareFlags ) )
         return false;
 
-    auto lessShape =
-            []( const LIBRARY_SHAPE_FACT* a, const LIBRARY_SHAPE_FACT* b )
-            {
-                return a->Compare( *b, ~FLAGS::UUID ) < 0;
-            };
+    auto lessShape = []( const LIBRARY_SHAPE_FACT* a, const LIBRARY_SHAPE_FACT* b )
+    {
+        return a->Compare( *b, ~FLAGS::UUID ) < 0;
+    };
 
     std::set<const LIBRARY_SHAPE_FACT*, decltype( lessShape )> lhsShapes( lessShape );
     std::set<const LIBRARY_SHAPE_FACT*, decltype( lessShape )> rhsShapes( lessShape );
@@ -294,23 +295,22 @@ bool LIBRARY_SYMBOL_FACT::Matches( const LIBRARY_SYMBOL_FACT& aOther, int aCompa
             return false;
     }
 
-    auto findPin =
-            []( const LIBRARY_SYMBOL_FACT& aSource, const PIN_COMPARISON_DATA& aPin )  -> const PIN_COMPARISON_DATA*
+    auto findPin = []( const LIBRARY_SYMBOL_FACT& aSource,
+                       const PIN_COMPARISON_DATA& aPin ) -> const PIN_COMPARISON_DATA*
+    {
+        const auto& candidates = aSource.inheritedPins ? *aSource.inheritedPins : aSource.pins;
+
+        for( const PIN_COMPARISON_DATA& candidate : candidates )
+        {
+            if( candidate.number == aPin.number && ( !aPin.unit || !candidate.unit || aPin.unit == candidate.unit )
+                && ( !aPin.bodyStyle || !candidate.bodyStyle || aPin.bodyStyle == candidate.bodyStyle ) )
             {
-                const auto& candidates = aSource.inheritedPins ? *aSource.inheritedPins : aSource.pins;
+                return &candidate;
+            }
+        }
 
-                for( const PIN_COMPARISON_DATA& candidate : candidates )
-                {
-                    if( candidate.number == aPin.number
-                        && ( !aPin.unit || !candidate.unit || aPin.unit == candidate.unit )
-                        && ( !aPin.bodyStyle || !candidate.bodyStyle || aPin.bodyStyle == candidate.bodyStyle ) )
-                    {
-                        return &candidate;
-                    }
-                }
-
-                return nullptr;
-            };
+        return nullptr;
+    };
 
     for( const PIN_COMPARISON_DATA& pin : pins )
     {
@@ -326,17 +326,17 @@ bool LIBRARY_SYMBOL_FACT::Matches( const LIBRARY_SYMBOL_FACT& aOther, int aCompa
             return false;
     }
 
-    auto findField =
-            []( const LIBRARY_SYMBOL_FACT& aSource, const LIBRARY_FIELD_FACT& aField ) -> const LIBRARY_FIELD_FACT*
-            {
-                for( const LIBRARY_FIELD_FACT& candidate : aSource.fields )
-                {
-                    if( aField.mandatory ? candidate.id == aField.id : candidate.name == aField.name )
-                        return &candidate;
-                }
+    auto findField = []( const LIBRARY_SYMBOL_FACT& aSource,
+                         const LIBRARY_FIELD_FACT&  aField ) -> const LIBRARY_FIELD_FACT*
+    {
+        for( const LIBRARY_FIELD_FACT& candidate : aSource.fields )
+        {
+            if( aField.mandatory ? candidate.id == aField.id : candidate.name == aField.name )
+                return &candidate;
+        }
 
-                return nullptr;
-            };
+        return nullptr;
+    };
 
     for( const LIBRARY_FIELD_FACT& field : fields )
     {
@@ -368,11 +368,10 @@ bool LIBRARY_SYMBOL_FACT::Matches( const LIBRARY_SYMBOL_FACT& aOther, int aCompa
 int LIBRARY_SHAPE_FACT::Compare( const LIBRARY_SHAPE_FACT& aOther, int aCompareFlags ) const
 {
     // Subtraction can overflow at extreme coordinates and flip the order the shape sets rely on
-    const auto sign =
-            []( int aLeft, int aRight )
-            {
-                return ( aLeft > aRight ) - ( aLeft < aRight );
-            };
+    const auto sign = []( int aLeft, int aRight )
+    {
+        return ( aLeft > aRight ) - ( aLeft < aRight );
+    };
 
     if( aCompareFlags & SCH_ITEM::COMPARE_FLAGS::UNIT )
     {
@@ -407,10 +406,9 @@ int LIBRARY_SHAPE_FACT::Compare( const LIBRARY_SHAPE_FACT& aOther, int aCompareF
 bool LIBRARY_SHAPE_FACT::operator==( const LIBRARY_SHAPE_FACT& aOther ) const
 {
     // Cache equality must retain edits smaller than the library comparison tolerance
-    return id == aOther.id && unit == aOther.unit && bodyStyle == aOther.bodyStyle
-           && isPrivate == aOther.isPrivate && position == aOther.position
-           && geometry == aOther.geometry && geometry.GetStart() == aOther.geometry.GetStart()
-           && geometry.GetEnd() == aOther.geometry.GetEnd()
+    return id == aOther.id && unit == aOther.unit && bodyStyle == aOther.bodyStyle && isPrivate == aOther.isPrivate
+           && position == aOther.position && geometry == aOther.geometry
+           && geometry.GetStart() == aOther.geometry.GetStart() && geometry.GetEnd() == aOther.geometry.GetEnd()
            && ( geometry.GetShape() != SHAPE_T::ARC || geometry.GetArcMid() == aOther.geometry.GetArcMid() )
            && geometry.GetBezierPoints() == aOther.geometry.GetBezierPoints()
            && geometry.Compare( &aOther.geometry ) == 0;
@@ -455,8 +453,8 @@ bool SCREEN_FACTS::operator==( const SCREEN_FACTS& aOther ) const
 {
     return ( librarySymbols == aOther.librarySymbols || LibrarySymbols() == aOther.LibrarySymbols() )
            && std::tie( footprints, pinMaps, multiUnits, items, ruleAreas, netclassOwners, invalidFieldNames )
-              == std::tie( aOther.footprints, aOther.pinMaps, aOther.multiUnits, aOther.items,
-                           aOther.ruleAreas, aOther.netclassOwners, aOther.invalidFieldNames );
+                      == std::tie( aOther.footprints, aOther.pinMaps, aOther.multiUnits, aOther.items, aOther.ruleAreas,
+                                   aOther.netclassOwners, aOther.invalidFieldNames );
 }
 
 SCREEN_FACTS ExtractScreenFacts( const SCH_SCREEN& aScreen, std::shared_ptr<const LIBRARY_SYMBOL_FACTS> aLibrarySymbols,
@@ -475,7 +473,11 @@ SCREEN_FACTS ExtractScreenFacts( const SCH_SCREEN& aScreen, std::shared_ptr<cons
     if( aUnchangedNonLines )
     {
         result = *aUnchangedNonLines;
-        std::erase_if( result.items, []( const ITEM_FACT& fact ) { return fact.type == SCH_LINE_T; } );
+        std::erase_if( result.items,
+                       []( const ITEM_FACT& fact )
+                       {
+                           return fact.type == SCH_LINE_T;
+                       } );
         aLibrarySymbols = result.librarySymbols;
     }
 
@@ -486,10 +488,11 @@ SCREEN_FACTS ExtractScreenFacts( const SCH_SCREEN& aScreen, std::shared_ptr<cons
 
     if( libraries )
     {
-        libraries->reserve( std::count_if( items.begin(), items.end(), []( const SCH_ITEM* item )
-        {
-            return item->Type() == SCH_SYMBOL_T;
-        } ) );
+        libraries->reserve( std::count_if( items.begin(), items.end(),
+                                           []( const SCH_ITEM* item )
+                                           {
+                                               return item->Type() == SCH_SYMBOL_T;
+                                           } ) );
     }
 
     const auto checkIdentity = [&]( const KIID& aId )
@@ -533,7 +536,7 @@ SCREEN_FACTS ExtractScreenFacts( const SCH_SCREEN& aScreen, std::shared_ptr<cons
                     if( item->Type() == SCH_SYMBOL_T || item->Type() == SCH_SHEET_T )
                     {
                         const wxString name = field->GetName();
-                        wxString trimmed = name;
+                        wxString       trimmed = name;
 
                         if( trimmed.Trim( false ).Trim( true ) != name )
                         {
@@ -577,14 +580,14 @@ SCREEN_FACTS ExtractScreenFacts( const SCH_SCREEN& aScreen, std::shared_ptr<cons
                 result.multiUnits.push_back( { symbol.m_Uuid, symbol.GetPosition(), ExtractUnitFacts( *library ) } );
             }
 
-            result.footprints.push_back( { symbol.m_Uuid, symbol.GetPosition(),
-                                           library ? library->GetFPFilters() : wxArrayString() } );
+            result.footprints.push_back(
+                    { symbol.m_Uuid, symbol.GetPosition(), library ? library->GetFPFilters() : wxArrayString() } );
 
             if( auto maps = ExtractPinMapFacts( symbol ) )
                 result.pinMaps.push_back( std::move( *maps ) );
 
             std::map<std::tuple<wxString, int, int>, size_t> groups;
-            std::map<wxString, std::vector<size_t>> numbers;
+            std::map<wxString, std::vector<size_t>>          numbers;
             const bool hasJumperGroups = library && !library->JumperPinGroups().IsEmpty();
 
             // Unjumpered duplicates join only when stacked, so ERC can report pins wired to different nets
@@ -593,11 +596,11 @@ SCREEN_FACTS ExtractScreenFacts( const SCH_SCREEN& aScreen, std::shared_ptr<cons
             for( const std::unique_ptr<SCH_PIN>& pin : symbol.GetRawPins() )
             {
                 checkIdentity( pin->m_Uuid );
-                const bool nc = pin->GetType() == ELECTRICAL_PINTYPE::PT_NC;
+                const bool     nc = pin->GetType() == ELECTRICAL_PINTYPE::PT_NC;
                 const VECTOR2I contact = joinApart ? VECTOR2I() : pin->GetPosition();
-                const auto key = std::make_tuple( pin->GetNumber(), contact.x, contact.y );
-                auto       found = nc ? groups.end() : groups.find( key );
-                size_t     index;
+                const auto     key = std::make_tuple( pin->GetNumber(), contact.x, contact.y );
+                auto           found = nc ? groups.end() : groups.find( key );
+                size_t         index;
 
                 if( found == groups.end() )
                 {
@@ -864,13 +867,13 @@ std::vector<TEXT_CHECK_FACT> ExtractDrawingSheetTextChecks( const SCH_SCREEN& aS
             if( !text )
                 continue;
 
-            auto assertions = ExtractTextAssertions( text->GetText() );
+            auto           assertions = ExtractTextAssertions( text->GetText() );
             const wxString shown = assertions.empty() ? text->GetShownText( FOR_ERC_DRC ) : wxString();
 
             if( !assertions.empty() || shown.Contains( wxS( "${" ) ) )
             {
-                result.push_back( { niluuid, niluuid, text->GetPosition(), text->GetPosition(),
-                                                       std::move( assertions ), shown } );
+                result.push_back( { niluuid, niluuid, text->GetPosition(), text->GetPosition(), std::move( assertions ),
+                                    shown } );
             }
         }
     }
@@ -889,8 +892,8 @@ std::vector<TEXT_CHECK_FACT> ExtractTextChecks( const SCH_SCREEN& aScreen, const
 
         if( !assertions.empty() )
         {
-            result.push_back( { assertionItem, item, assertionPosition, assertionPosition,
-                                std::move( assertions ), wxString() } );
+            result.push_back( { assertionItem, item, assertionPosition, assertionPosition, std::move( assertions ),
+                                wxString() } );
             return;
         }
 
@@ -907,10 +910,11 @@ std::vector<TEXT_CHECK_FACT> ExtractTextChecks( const SCH_SCREEN& aScreen, const
     {
         for( const SCH_FIELD& field : owner.GetFields() )
         {
-            append( field.m_Uuid, owner.m_Uuid, field.GetPosition(), field.GetText(), true, [&]
-            {
-                return std::make_pair( field.GetShownText( &aPath, FOR_ERC_DRC ), field.GetPosition() );
-            } );
+            append( field.m_Uuid, owner.m_Uuid, field.GetPosition(), field.GetText(), true,
+                    [&]
+                    {
+                        return std::make_pair( field.GetShownText( &aPath, FOR_ERC_DRC ), field.GetPosition() );
+                    } );
         }
     };
 
@@ -926,20 +930,18 @@ std::vector<TEXT_CHECK_FACT> ExtractTextChecks( const SCH_SCREEN& aScreen, const
                 library->RunOnChildren(
                         [&]( SCH_ITEM* child )
                         {
-                            auto text =
-                                    [&]( const auto& source, auto&& shown )
-                                    {
-                                        append( symbol.m_Uuid, symbol.m_Uuid, source.GetPosition(), source.GetText(),
-                                                true,
-                                                [&]()
-                                                {
-                                                    wxString shownText = shown();
-                                                    const BOX2I bbox = source.GetBoundingBox();
-                                                    const BOX2I box = symbol.GetTransform().TransformCoordinate( bbox );
-                                                    return std::make_pair( std::move( shownText ),
-                                                                           box.Centre() + symbol.GetPosition() );
-                                                } );
-                                    };
+                            auto text = [&]( const auto& source, auto&& shown )
+                            {
+                                append( symbol.m_Uuid, symbol.m_Uuid, source.GetPosition(), source.GetText(), true,
+                                        [&]()
+                                        {
+                                            wxString    shownText = shown();
+                                            const BOX2I bbox = source.GetBoundingBox();
+                                            const BOX2I box = symbol.GetTransform().TransformCoordinate( bbox );
+                                            return std::make_pair( std::move( shownText ),
+                                                                   box.Centre() + symbol.GetPosition() );
+                                        } );
+                            };
 
                             if( child->Type() == SCH_TEXT_T )
                             {
@@ -959,7 +961,8 @@ std::vector<TEXT_CHECK_FACT> ExtractTextChecks( const SCH_SCREEN& aScreen, const
                                           return source.GetShownText( nullptr, &aPath, FOR_ERC_DRC );
                                       } );
                             }
-                        }, RECURSE_MODE::NO_RECURSE );
+                        },
+                        RECURSE_MODE::NO_RECURSE );
             }
         }
         else if( const auto* label = dynamic_cast<SCH_LABEL_BASE*>( item ) )
@@ -1077,12 +1080,12 @@ INSTANCE_FACTS ExtractInstanceFacts( const SCREEN_FACTS& aFacts, const SCH_SCREE
         std::map<wxString, std::set<wxString>> numbersByName;
     };
 
-    INPUT_TEXT_SCOPE             inputText;
-    INSTANCE_FACTS               result;
-    std::map<KIID, int>          units;
-    std::map<KIID, SYMBOL_TEXT>  symbols;
-    std::set<KIID>               inactivePins;
-    const wxString               variant = aScreen.Schematic() ? aScreen.Schematic()->GetCurrentVariant() : wxString();
+    INPUT_TEXT_SCOPE            inputText;
+    INSTANCE_FACTS              result;
+    std::map<KIID, int>         units;
+    std::map<KIID, SYMBOL_TEXT> symbols;
+    std::set<KIID>              inactivePins;
+    const wxString              variant = aScreen.Schematic() ? aScreen.Schematic()->GetCurrentVariant() : wxString();
 
     result.pageOrder = aPath.GetVirtualPageNumber();
 
@@ -1110,7 +1113,7 @@ INSTANCE_FACTS ExtractInstanceFacts( const SCREEN_FACTS& aFacts, const SCH_SCREE
             throw std::runtime_error( "Pin-map symbol disappeared during extraction" );
 
         const wxString footprint = symbol->GetFootprintFieldText( &aPath, RESOLVED );
-        LIB_ID footprintId;
+        LIB_ID         footprintId;
 
         if( footprint.IsEmpty() || footprintId.Parse( footprint, true ) >= 0 )
             continue;
@@ -1124,9 +1127,9 @@ INSTANCE_FACTS ExtractInstanceFacts( const SCREEN_FACTS& aFacts, const SCH_SCREE
                 continue;
 
             const ELECTRICAL_PINTYPE type = pin->GetType();
-            result.pinMapCandidates.push_back( { pin->m_Uuid, pin->GetPosition(), pin->GetNumber(), footprint,
-                                                 type == ELECTRICAL_PINTYPE::PT_NC
-                                                     || type == ELECTRICAL_PINTYPE::PT_NIC } );
+            result.pinMapCandidates.push_back(
+                    { pin->m_Uuid, pin->GetPosition(), pin->GetNumber(), footprint,
+                      type == ELECTRICAL_PINTYPE::PT_NC || type == ELECTRICAL_PINTYPE::PT_NIC } );
         }
     }
 
@@ -1146,9 +1149,9 @@ INSTANCE_FACTS ExtractInstanceFacts( const SCREEN_FACTS& aFacts, const SCH_SCREE
     for( SCH_ITEM* item : aScreen.Items().OfType( SCH_SHEET_T ) )
     {
         const auto* sheet = static_cast<const SCH_SHEET*>( item );
-        result.childSheets.push_back( { sheet->m_Uuid, sheet->GetPosition(),
-                                        sheet->GetField( FIELD_T::SHEET_NAME )->GetShownText( &aPath, RESOLVED,
-                                                                                              variant ) } );
+        result.childSheets.push_back(
+                { sheet->m_Uuid, sheet->GetPosition(),
+                  sheet->GetField( FIELD_T::SHEET_NAME )->GetShownText( &aPath, RESOLVED, variant ) } );
     }
 
     for( const KIID& owner : aFacts.netclassOwners )
@@ -1172,8 +1175,8 @@ INSTANCE_FACTS ExtractInstanceFacts( const SCREEN_FACTS& aFacts, const SCH_SCREE
 
                         if( !name.empty() )
                         {
-                            result.netclassReferences.push_back( { aPath.PathRef(), owner, item->GetPosition(),
-                                                                   std::move( name ) } );
+                            result.netclassReferences.push_back(
+                                    { aPath.PathRef(), owner, item->GetPosition(), std::move( name ) } );
                         }
                     }
 
@@ -1198,7 +1201,7 @@ INSTANCE_FACTS ExtractInstanceFacts( const SCREEN_FACTS& aFacts, const SCH_SCREE
 
                 units.emplace( fact.owner, cached.symbol->GetUnitSelection( &aPath ) );
                 SCH_SYMBOL_INSTANCE instance;
-                const bool hasInstance = cached.symbol->GetInstance( instance, aPath.Path() );
+                const bool          hasInstance = cached.symbol->GetInstance( instance, aPath.Path() );
                 cached.reference.symbolUuid = cached.symbol->m_Uuid.AsString();
 
                 if( hasInstance )
@@ -1242,8 +1245,8 @@ INSTANCE_FACTS ExtractInstanceFacts( const SCREEN_FACTS& aFacts, const SCH_SCREE
                 if( member.globalPower || member.localPower )
                 {
                     text.name = EscapeString( member.globalPowerParent || member.localPowerParent
-                                                                  ? symbol->GetValue( &aPath, FOR_NETNAME, variant )
-                                                                  : pin->GetLibPin()->GetName(),
+                                                      ? symbol->GetValue( &aPath, FOR_NETNAME, variant )
+                                                      : pin->GetLibPin()->GetName(),
                                               CTX_NETNAME );
                     text.ncName = text.name;
                 }
@@ -1356,7 +1359,11 @@ INSTANCE_FACTS ExtractInstanceFacts( const SCREEN_FACTS& aFacts, const SCH_SCREE
         resolved.id = area.id;
         resolved.attachedDirectives = area.attachedDirectives;
         resolved.containedItems = area.containedItems;
-        std::erase_if( resolved.containedItems, [&]( const KIID& id ) { return inactivePins.contains( id ); } );
+        std::erase_if( resolved.containedItems,
+                       [&]( const KIID& id )
+                       {
+                           return inactivePins.contains( id );
+                       } );
 
         for( const auto& [id, box] : ownerBoxes )
         {

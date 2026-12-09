@@ -106,9 +106,7 @@ public:
         try
         {
             entry.m_thread = std::thread(
-                    [state,
-                     work = std::forward<F>( aWork ),
-                     label = aLabel]() mutable
+                    [state, work = std::forward<F>( aWork ), label = aLabel]() mutable
                     {
                         try
                         {
@@ -155,25 +153,25 @@ public:
 private:
     struct SHARED_STATE
     {
-        std::atomic<bool>                m_done{ false };
-        std::mutex                       m_doneMutex;
-        std::condition_variable          m_doneCv;
+        std::atomic<bool>       m_done{ false };
+        std::mutex              m_doneMutex;
+        std::condition_variable m_doneCv;
     };
 
     struct ENTRY
     {
-        std::thread                           m_thread;
-        std::string                           m_label;
-        std::shared_ptr<SHARED_STATE>         m_state;
+        std::thread                   m_thread;
+        std::string                   m_label;
+        std::shared_ptr<SHARED_STATE> m_state;
     };
 
     // Remove finished entries by joining their threads.  Must be called
     // with m_mutex held.
     void reapLocked();
 
-    std::mutex                   m_mutex;
-    std::vector<ENTRY>           m_entries;
-    bool                         m_shuttingDown = false;
+    std::mutex         m_mutex;
+    std::vector<ENTRY> m_entries;
+    bool               m_shuttingDown = false;
 };
 
 #endif // KIGIT_ORPHAN_REGISTRY_H_

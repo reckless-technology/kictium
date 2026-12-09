@@ -15,7 +15,7 @@ void callee( const wxString& aString )
 
 int main( int argc, char** argv )
 {
-    UTF8        bozo = "This is a test of UTF-8: ü‱☺😕😱";
+    UTF8 bozo = "This is a test of UTF-8: ü‱☺😕😱";
 
     callee( bozo );
 
@@ -28,7 +28,7 @@ int main( int argc, char** argv )
         printf( "string is empty\n" );
     }
 
-    if(  s != bozo.wx_str() )
+    if( s != bozo.wx_str() )
     {
         printf( "wxString conversion error\n" );
     }
@@ -46,7 +46,7 @@ int main( int argc, char** argv )
         printf( "%c", *pos++ );
     }
 
-    printf("\n");
+    printf( "\n" );
 
     return 0;
 }

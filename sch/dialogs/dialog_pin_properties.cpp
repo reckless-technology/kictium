@@ -39,9 +39,7 @@
 class ALT_PIN_DATA_MODEL : public WX_GRID_TABLE_BASE, public std::vector<SCH_PIN::ALT>
 {
 public:
-    ALT_PIN_DATA_MODEL( EDA_UNITS aUserUnits [[maybe_unused]] )
-    {
-    }
+    ALT_PIN_DATA_MODEL( EDA_UNITS aUserUnits [[maybe_unused]] ) {}
 
     int GetNumberRows() override { return (int) size(); }
     int GetNumberCols() override { return COL_COUNT; }
@@ -50,36 +48,34 @@ public:
     {
         switch( aCol )
         {
-        case COL_NAME:  return _( "Alternate Pin Name" );
-        case COL_TYPE:  return _( "Electrical Type" );
+        case COL_NAME: return _( "Alternate Pin Name" );
+        case COL_TYPE: return _( "Electrical Type" );
         case COL_SHAPE: return _( "Graphic Style" );
-        default:        wxFAIL; return wxEmptyString;
+        default: wxFAIL; return wxEmptyString;
         }
     }
 
     bool IsEmptyCell( int row [[maybe_unused]], int col [[maybe_unused]] ) override
     {
-        return false;   // don't allow adjacent cell overflow, even if we are actually empty
+        return false; // don't allow adjacent cell overflow, even if we are actually empty
     }
 
     wxString GetValue( int aRow, int aCol ) override
     {
         switch( aCol )
         {
-        case COL_NAME:  return at( aRow ).m_Name;
-        case COL_TYPE:  return PinTypeNames()[static_cast<int>( at( aRow ).m_Type )];
+        case COL_NAME: return at( aRow ).m_Name;
+        case COL_TYPE: return PinTypeNames()[static_cast<int>( at( aRow ).m_Type )];
         case COL_SHAPE: return PinShapeNames()[static_cast<int>( at( aRow ).m_Shape )];
-        default:        wxFAIL; return wxEmptyString;
+        default: wxFAIL; return wxEmptyString;
         }
     }
 
-    void SetValue( int aRow, int aCol, const wxString &aValue ) override
+    void SetValue( int aRow, int aCol, const wxString& aValue ) override
     {
         switch( aCol )
         {
-        case COL_NAME:
-            at( aRow ).m_Name = aValue;
-            break;
+        case COL_NAME: at( aRow ).m_Name = aValue; break;
 
         case COL_TYPE:
             if( PinTypeNames().Index( aValue ) != wxNOT_FOUND )
@@ -93,9 +89,7 @@ public:
 
             break;
 
-        default:
-            wxFAIL;
-            break;
+        default: wxFAIL; break;
         }
     }
 
@@ -103,7 +97,7 @@ public:
     {
         push_back( aAlt );
 
-        if ( GetView() )
+        if( GetView() )
         {
             wxGridTableMessage msg( this, wxGRIDTABLE_NOTIFY_ROWS_APPENDED, 1 );
             GetView()->ProcessTableMessage( msg );
@@ -114,7 +108,7 @@ public:
     {
         erase( begin() + aRow );
 
-        if ( GetView() )
+        if( GetView() )
         {
             wxGridTableMessage msg( this, wxGRIDTABLE_NOTIFY_ROWS_DELETED, aRow, 1 );
             GetView()->ProcessTableMessage( msg );
@@ -145,22 +139,23 @@ DIALOG_PIN_PROPERTIES::DIALOG_PIN_PROPERTIES( SYMBOL_EDIT_FRAME* parent, SCH_PIN
 
     // Move everything in the copied symbol to unit 1; we'll use unit 2 for the dummy pin:
     m_dummyParent->SetUnitCount( 2, false );
-    m_dummyParent->RunOnChildren( [&]( SCH_ITEM* child )
-                                  {
-                                      child->SetUnit( 1 );
-                                  },
-                                  RECURSE_MODE::NO_RECURSE );
+    m_dummyParent->RunOnChildren(
+            [&]( SCH_ITEM* child )
+            {
+                child->SetUnit( 1 );
+            },
+            RECURSE_MODE::NO_RECURSE );
 
     m_dummyPin = new SCH_PIN( *m_pin );
-    m_dummyPin->ClearFlags( IS_NEW );       // Needed to display the dummy pin
+    m_dummyPin->ClearFlags( IS_NEW ); // Needed to display the dummy pin
     m_dummyPin->SetUnit( 2 );
     m_dummyParent->AddDrawItem( m_dummyPin, false );
 
     m_dummyParent->SetShowPinNames( true );
     m_dummyParent->SetShowPinNumbers( true );
 
-    m_previewWidget = new SYMBOL_PREVIEW_WIDGET( m_panelShowPin, &m_frame->Kiway(), false,
-                                                 m_frame->GetCanvas()->GetBackend() );
+    m_previewWidget =
+            new SYMBOL_PREVIEW_WIDGET( m_panelShowPin, &m_frame->Kiway(), false, m_frame->GetCanvas()->GetBackend() );
 
     m_previewWidget->SetLayoutDirection( wxLayout_LeftToRight );
     m_previewWidget->DisplayPart( m_dummyParent, m_dummyPin->GetUnit(), m_dummyPin->GetBodyStyle() );
@@ -176,7 +171,7 @@ DIALOG_PIN_PROPERTIES::DIALOG_PIN_PROPERTIES( SYMBOL_EDIT_FRAME* parent, SCH_PIN
         // Multiple body styles are a superclass of alternate pin assignments, so don't allow free-form
         // alternate assignments as well.  (We won't know how to map the alternates back and forth when
         // the body style is changed.)
-        wxString hintText = wxString::Format( wxT( "  (%s)" ), NO_PIN_FUNCTIONS_WITH_MULTIPLE_BODY_STYLES );
+        wxString      hintText = wxString::Format( wxT( "  (%s)" ), NO_PIN_FUNCTIONS_WITH_MULTIPLE_BODY_STYLES );
         wxStaticText* hint = new wxStaticText( this, wxID_ANY, hintText );
         hint->SetFont( KIUI::GetControlFont( this ).Italic() );
         m_lowerSizer->Add( hint, 0, wxALL, 8 );
@@ -187,40 +182,40 @@ DIALOG_PIN_PROPERTIES::DIALOG_PIN_PROPERTIES( SYMBOL_EDIT_FRAME* parent, SCH_PIN
 
         wxWindow* alternatesWindow = m_alternatesTurndown->GetPane();
 
-	    wxBoxSizer* bAlternatesSizer;
-	    bAlternatesSizer = new wxBoxSizer( wxVERTICAL );
+        wxBoxSizer* bAlternatesSizer;
+        bAlternatesSizer = new wxBoxSizer( wxVERTICAL );
 
-	    m_alternatesGrid = new WX_GRID( alternatesWindow, wxID_ANY, wxDefaultPosition, wxDefaultSize, 0 );
-	    m_alternatesGrid->CreateGrid( 1, 3 );
-	    m_alternatesGrid->SetColSize( 0, 260 );
-	    m_alternatesGrid->SetColSize( 1, 140 );
-	    m_alternatesGrid->SetColSize( 2, 140 );
+        m_alternatesGrid = new WX_GRID( alternatesWindow, wxID_ANY, wxDefaultPosition, wxDefaultSize, 0 );
+        m_alternatesGrid->CreateGrid( 1, 3 );
+        m_alternatesGrid->SetColSize( 0, 260 );
+        m_alternatesGrid->SetColSize( 1, 140 );
+        m_alternatesGrid->SetColSize( 2, 140 );
         m_alternatesGrid->SetColLabelValue( 0, _( "Alternate Pin Name" ) );
-	    m_alternatesGrid->SetColLabelValue( 1, _( "Electrical Type " ) );
-	    m_alternatesGrid->SetColLabelValue( 2, _( "Graphic Style " ) );
+        m_alternatesGrid->SetColLabelValue( 1, _( "Electrical Type " ) );
+        m_alternatesGrid->SetColLabelValue( 2, _( "Graphic Style " ) );
         m_alternatesGrid->SetColLabelSize( 22 );
         m_alternatesGrid->SetColLabelAlignment( wxALIGN_CENTER, wxALIGN_CENTER );
         m_alternatesGrid->SetRowLabelSize( 0 );
-	    m_alternatesGrid->EnableDragColSize( false );
-	    m_alternatesGrid->EnableDragRowSize( false );
+        m_alternatesGrid->EnableDragColSize( false );
+        m_alternatesGrid->EnableDragRowSize( false );
         m_alternatesGrid->SetMinSize( wxSize( -1, 100 ) );
-	    bAlternatesSizer->Add( m_alternatesGrid, 1, wxEXPAND|wxRIGHT, 5 );
+        bAlternatesSizer->Add( m_alternatesGrid, 1, wxEXPAND | wxRIGHT, 5 );
 
-	    wxBoxSizer* bButtonSizer;
-	    bButtonSizer = new wxBoxSizer( wxHORIZONTAL );
+        wxBoxSizer* bButtonSizer;
+        bButtonSizer = new wxBoxSizer( wxHORIZONTAL );
 
-	    m_addAlternate = new STD_BITMAP_BUTTON( alternatesWindow, wxID_ANY, wxNullBitmap );
-	    bButtonSizer->Add( m_addAlternate, 0, wxALIGN_CENTER_VERTICAL|wxRIGHT, 5 );
+        m_addAlternate = new STD_BITMAP_BUTTON( alternatesWindow, wxID_ANY, wxNullBitmap );
+        bButtonSizer->Add( m_addAlternate, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, 5 );
         bButtonSizer->AddSpacer( 20 );
-	    m_deleteAlternate = new STD_BITMAP_BUTTON( alternatesWindow, wxID_ANY, wxNullBitmap );
-	    bButtonSizer->Add( m_deleteAlternate, 0, wxALIGN_CENTER_VERTICAL|wxLEFT, 5 );
+        m_deleteAlternate = new STD_BITMAP_BUTTON( alternatesWindow, wxID_ANY, wxNullBitmap );
+        bButtonSizer->Add( m_deleteAlternate, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, 5 );
 
         m_addAlternate->Bind( wxEVT_COMMAND_BUTTON_CLICKED, &DIALOG_PIN_PROPERTIES::onAddAlternate, this );
         m_deleteAlternate->Bind( wxEVT_COMMAND_BUTTON_CLICKED, &DIALOG_PIN_PROPERTIES::onDeleteAlternate, this );
 
-	    bAlternatesSizer->Add( bButtonSizer, 0, wxTOP | wxBOTTOM, 3 );
+        bAlternatesSizer->Add( bButtonSizer, 0, wxTOP | wxBOTTOM, 3 );
 
-	    alternatesWindow->SetSizer( bAlternatesSizer );
+        alternatesWindow->SetSizer( bAlternatesSizer );
         alternatesWindow->Layout();
         bAlternatesSizer->Fit( alternatesWindow );
 
@@ -252,14 +247,14 @@ DIALOG_PIN_PROPERTIES::DIALOG_PIN_PROPERTIES( SYMBOL_EDIT_FRAME* parent, SCH_PIN
 
         // wxwidgets doesn't call the OnCollapseChange even at init, so we update this value if
         // the alternates pane defaults to open
-        if ( m_pin->GetAlternates().size() > 0 )
+        if( m_pin->GetAlternates().size() > 0 )
             s_alternatesTurndownOpen = true;
 
         m_alternatesDataModel = new ALT_PIN_DATA_MODEL( GetUserUnits() );
 
         // Save original columns widths so we can do proportional sizing.
         for( int i = 0; i < COL_COUNT; ++i )
-            m_originalColWidths[ i ] = m_alternatesGrid->GetColSize( i );
+            m_originalColWidths[i] = m_alternatesGrid->GetColSize( i );
 
         m_alternatesGrid->SetTable( m_alternatesDataModel );
         m_alternatesGrid->PushEventHandler( new GRID_TRICKS( m_alternatesGrid,
@@ -290,28 +285,15 @@ DIALOG_PIN_PROPERTIES::DIALOG_PIN_PROPERTIES( SYMBOL_EDIT_FRAME* parent, SCH_PIN
     const wxArrayString&        orientationNames = PinOrientationNames();
     const std::vector<BITMAPS>& orientationIcons = PinOrientationIcons();
 
-    for ( unsigned ii = 0; ii < orientationNames.GetCount(); ii++ )
+    for( unsigned ii = 0; ii < orientationNames.GetCount(); ii++ )
         m_choiceOrientation->Insert( orientationNames[ii], KiBitmapBundle( orientationIcons[ii] ), ii );
 
     // We can't set the tab order through wxWidgets due to shortcomings in their mnemonics
     // implementation on MSW
-    m_tabOrder = {
-        m_textPinName,
-        m_textPinNumber,
-        m_choiceElectricalType,
-        m_choiceStyle,
-        m_posXCtrl,
-        m_posYCtrl,
-        m_choiceOrientation,
-        m_pinLengthCtrl,
-        m_nameSizeCtrl,
-        m_numberSizeCtrl,
-        m_checkApplyToAllParts,
-      	m_checkApplyToAllBodyStyles,
-      	m_checkShow,
-      	m_sdbSizerButtonsOK,
-        m_sdbSizerButtonsCancel
-    };
+    m_tabOrder = { m_textPinName,  m_textPinNumber,     m_choiceElectricalType, m_choiceStyle,
+                   m_posXCtrl,     m_posYCtrl,          m_choiceOrientation,    m_pinLengthCtrl,
+                   m_nameSizeCtrl, m_numberSizeCtrl,    m_checkApplyToAllParts, m_checkApplyToAllBodyStyles,
+                   m_checkShow,    m_sdbSizerButtonsOK, m_sdbSizerButtonsCancel };
 
     SetupStandardButtons();
 
@@ -425,7 +407,7 @@ bool DIALOG_PIN_PROPERTIES::TransferDataFromWindow()
             return false;
 
         // Check for missing alternate names.
-        for( size_t i = 0;  i < m_alternatesDataModel->size(); ++i )
+        for( size_t i = 0; i < m_alternatesDataModel->size(); ++i )
         {
             if( m_alternatesDataModel->at( i ).m_Name.IsEmpty() )
             {
@@ -447,8 +429,7 @@ bool DIALOG_PIN_PROPERTIES::TransferDataFromWindow()
     const int standard_grid = 50;
 
     // Only show the warning if the position has been changed
-    if( ( m_origPos != newPos )
-        && ( ( m_posX.GetValue() % standard_grid ) || ( m_posY.GetValue() % standard_grid ) ) )
+    if( ( m_origPos != newPos ) && ( ( m_posX.GetValue() % standard_grid ) || ( m_posY.GetValue() % standard_grid ) ) )
     {
         wxString msg = wxString::Format( _( "This pin is not on a %d mils grid which will make it "
                                             "difficult to connect to in the schematic.\n"
@@ -477,7 +458,7 @@ bool DIALOG_PIN_PROPERTIES::TransferDataFromWindow()
         alternates.clear();
 
         for( const SCH_PIN::ALT& alt : *m_alternatesDataModel )
-            alternates[ alt.m_Name ] = alt;
+            alternates[alt.m_Name] = alt;
     }
 
     return true;
@@ -486,7 +467,7 @@ bool DIALOG_PIN_PROPERTIES::TransferDataFromWindow()
 
 void DIALOG_PIN_PROPERTIES::OnPropertiesChange( wxCommandEvent& event )
 {
-    if( !IsShownOnScreen() )   // do nothing at init time
+    if( !IsShownOnScreen() ) // do nothing at init time
         return;
 
     m_dummyPin->SetName( m_textPinName->GetValue() );

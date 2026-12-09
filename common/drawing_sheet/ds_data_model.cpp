@@ -50,7 +50,7 @@
 
 // The layout shape used in the application
 // It is accessible by DS_DATA_MODEL::GetTheInstance()
-static DS_DATA_MODEL wksTheInstance;
+static DS_DATA_MODEL  wksTheInstance;
 static DS_DATA_MODEL* wksAltInstance = nullptr;
 
 DS_DATA_MODEL::DS_DATA_MODEL() :
@@ -63,10 +63,10 @@ DS_DATA_MODEL::DS_DATA_MODEL() :
     m_allowVoidList = false;
     m_fileFormatVersionAtLoad = 0;
     m_generator = wxT( "pl_editor" );
-    m_leftMargin = 10.0;    // the left page margin in mm
-    m_rightMargin = 10.0;   // the right page margin in mm
-    m_topMargin = 10.0;     // the top page margin in mm
-    m_bottomMargin = 10.0;  // the bottom page margin in mm
+    m_leftMargin = 10.0;   // the left page margin in mm
+    m_rightMargin = 10.0;  // the right page margin in mm
+    m_topMargin = 10.0;    // the top page margin in mm
+    m_bottomMargin = 10.0; // the bottom page margin in mm
 }
 
 
@@ -134,4 +134,3 @@ DS_DATA_ITEM* DS_DATA_MODEL::GetItem( unsigned aIdx ) const
     else
         return nullptr;
 }
-

@@ -40,9 +40,7 @@
 class SYMBOL_LIBRARY_MANAGER_TEST_FIXTURE
 {
 public:
-    SYMBOL_LIBRARY_MANAGER_TEST_FIXTURE()
-    {
-    }
+    SYMBOL_LIBRARY_MANAGER_TEST_FIXTURE() {}
 };
 
 
@@ -68,9 +66,8 @@ BOOST_AUTO_TEST_CASE( SymbolBuffer )
     buffer.GetScreen()->SetContentModified();
     BOOST_CHECK( buffer.IsModified() );
 
-    std::unique_ptr<LIB_SYMBOL> originalSymbol =
-            std::make_unique<LIB_SYMBOL>( wxS( "OriginalSymbol" ) );
-    LIB_SYMBOL& originalSymbolRef = *originalSymbol;
+    std::unique_ptr<LIB_SYMBOL> originalSymbol = std::make_unique<LIB_SYMBOL>( wxS( "OriginalSymbol" ) );
+    LIB_SYMBOL&                 originalSymbolRef = *originalSymbol;
 
     buffer.SetOriginal( std::move( originalSymbol ) );
 
@@ -91,7 +88,7 @@ BOOST_AUTO_TEST_CASE( LibBuffer )
     BOOST_CHECK( !libBuffer.IsModified() );
     BOOST_CHECK_EQUAL( libBuffer.GetHash(), 1 );
 
-    auto        parentSymbol1 = std::make_unique<LIB_SYMBOL>( wxS( "Parent1" ) );
+    auto parentSymbol1 = std::make_unique<LIB_SYMBOL>( wxS( "Parent1" ) );
     // A but clunky, but real code would get symbol from the LIB_BUFFER
     // via GetSymbol etc, rather than retaining a reference after construction.
     LIB_SYMBOL& parentSymbol1Ref = *parentSymbol1;
@@ -140,8 +137,7 @@ BOOST_AUTO_TEST_CASE( LibBuffer )
 
     symbolNames.Clear();
 
-    BOOST_CHECK_EQUAL( libBuffer.GetDerivedSymbolNames( parentSymbol1Ref.GetName(), symbolNames ),
-                       1 );
+    BOOST_CHECK_EQUAL( libBuffer.GetDerivedSymbolNames( parentSymbol1Ref.GetName(), symbolNames ), 1 );
     BOOST_CHECK_EQUAL( symbolNames[0], childSymbol1Ref.GetName() );
 
     std::shared_ptr<SYMBOL_BUFFER> buf = libBuffer.GetBuffer( parentSymbol1Ref.GetName() );
@@ -179,8 +175,7 @@ BOOST_AUTO_TEST_CASE( NewSymbolCreation )
     props.includeOnBoard = true;
     props.alternateBodyStyle = false;
 
-    std::unique_ptr<LIB_SYMBOL> standalone =
-            LIB_SYMBOL_LIBRARY_MANAGER::CreateSymbol( props, nullptr );
+    std::unique_ptr<LIB_SYMBOL> standalone = LIB_SYMBOL_LIBRARY_MANAGER::CreateSymbol( props, nullptr );
 
     BOOST_CHECK_EQUAL( standalone->GetReferenceField().GetText(), props.reference );
     BOOST_CHECK_EQUAL( standalone->GetUnitCount(), props.unitCount );
@@ -199,8 +194,7 @@ BOOST_AUTO_TEST_CASE( NewSymbolCreation )
     props.transferUserFields = true;
     props.keepContentUserFields = false;
 
-    std::unique_ptr<LIB_SYMBOL> child =
-            LIB_SYMBOL_LIBRARY_MANAGER::CreateSymbol( props, parent.get() );
+    std::unique_ptr<LIB_SYMBOL> child = LIB_SYMBOL_LIBRARY_MANAGER::CreateSymbol( props, parent.get() );
 
     BOOST_CHECK( child->GetParent().lock().get() == parent.get() );
     BOOST_CHECK( child->GetFootprintField().GetText().IsEmpty() );
@@ -294,8 +288,8 @@ BOOST_AUTO_TEST_CASE( DeletedSymbolsAreRemovedFromFile )
     // Step 2: Verify both symbols exist in the library
     {
         IO_RELEASER<SCH_IO> plugin( SCH_IO_MGR::FindPlugin( SCH_IO_MGR::SCH_KICAD ) );
-        LIB_SYMBOL* parent = plugin->LoadSymbol( libPath, wxS( "Parent" ) );
-        LIB_SYMBOL* derived = plugin->LoadSymbol( libPath, wxS( "Derived" ) );
+        LIB_SYMBOL*         parent = plugin->LoadSymbol( libPath, wxS( "Parent" ) );
+        LIB_SYMBOL*         derived = plugin->LoadSymbol( libPath, wxS( "Derived" ) );
 
         BOOST_REQUIRE( parent != nullptr );
         BOOST_REQUIRE( derived != nullptr );
@@ -307,8 +301,8 @@ BOOST_AUTO_TEST_CASE( DeletedSymbolsAreRemovedFromFile )
 
     {
         IO_RELEASER<SCH_IO> plugin( SCH_IO_MGR::FindPlugin( SCH_IO_MGR::SCH_KICAD ) );
-        LIB_SYMBOL* loadedParent = plugin->LoadSymbol( libPath, wxS( "Parent" ) );
-        LIB_SYMBOL* loadedDerived = plugin->LoadSymbol( libPath, wxS( "Derived" ) );
+        LIB_SYMBOL*         loadedParent = plugin->LoadSymbol( libPath, wxS( "Parent" ) );
+        LIB_SYMBOL*         loadedDerived = plugin->LoadSymbol( libPath, wxS( "Derived" ) );
 
         BOOST_REQUIRE( loadedParent != nullptr );
         BOOST_REQUIRE( loadedDerived != nullptr );
@@ -317,8 +311,7 @@ BOOST_AUTO_TEST_CASE( DeletedSymbolsAreRemovedFromFile )
         loadedDerived->SetParent( loadedParent );
 
         // Create buffers (parent first, then derived)
-        libBuffer.CreateBuffer( std::make_unique<LIB_SYMBOL>( *loadedParent ),
-                                std::make_unique<SCH_SCREEN>() );
+        libBuffer.CreateBuffer( std::make_unique<LIB_SYMBOL>( *loadedParent ), std::make_unique<SCH_SCREEN>() );
 
         std::unique_ptr<LIB_SYMBOL> derivedCopy = std::make_unique<LIB_SYMBOL>( *loadedDerived );
         derivedCopy->SetParent( libBuffer.GetSymbol( wxS( "Parent" ) ) );
@@ -344,7 +337,7 @@ BOOST_AUTO_TEST_CASE( DeletedSymbolsAreRemovedFromFile )
 
     // Step 4: Save the library using the same pattern as SYMBOL_LIBRARY_MANAGER::SaveLibrary
     {
-        IO_RELEASER<SCH_IO> plugin( SCH_IO_MGR::FindPlugin( SCH_IO_MGR::SCH_KICAD ) );
+        IO_RELEASER<SCH_IO>         plugin( SCH_IO_MGR::FindPlugin( SCH_IO_MGR::SCH_KICAD ) );
         std::map<std::string, UTF8> properties;
         properties.emplace( SCH_IO_KICAD_SEXPR::PropBuffering, "" );
 
@@ -376,8 +369,7 @@ BOOST_AUTO_TEST_CASE( DeletedSymbolsAreRemovedFromFile )
 
         BOOST_CHECK( parent != nullptr );
         // This is the actual check for the bug - the derived symbol should be deleted
-        BOOST_CHECK_MESSAGE( derived == nullptr,
-                             "Derived symbol should have been deleted from the library file" );
+        BOOST_CHECK_MESSAGE( derived == nullptr, "Derived symbol should have been deleted from the library file" );
     }
 
     // Cleanup
@@ -431,8 +423,8 @@ BOOST_AUTO_TEST_CASE( SaveLibraryAsToNewFile )
     // Simulate "Save Library As" to a new file that does not exist yet.
     // This mirrors the else-branch in SYMBOL_LIBRARY_MANAGER::SaveLibrary.
     {
-        IO_RELEASER<SCH_IO> srcPlugin( SCH_IO_MGR::FindPlugin( SCH_IO_MGR::SCH_KICAD ) );
-        IO_RELEASER<SCH_IO> dstPlugin( SCH_IO_MGR::FindPlugin( SCH_IO_MGR::SCH_KICAD ) );
+        IO_RELEASER<SCH_IO>         srcPlugin( SCH_IO_MGR::FindPlugin( SCH_IO_MGR::SCH_KICAD ) );
+        IO_RELEASER<SCH_IO>         dstPlugin( SCH_IO_MGR::FindPlugin( SCH_IO_MGR::SCH_KICAD ) );
         std::map<std::string, UTF8> properties;
         properties.emplace( SCH_IO_KICAD_SEXPR::PropBuffering, "" );
 
@@ -444,16 +436,14 @@ BOOST_AUTO_TEST_CASE( SaveLibraryAsToNewFile )
         // Buffer symbols into the destination plugin using the target path (which
         // does not exist yet). This must not throw.
         BOOST_CHECK_NO_THROW(
-                dstPlugin->SaveSymbol( dstPath, std::make_unique<LIB_SYMBOL>( *loadedParent ),
-                                       &properties ) );
+                dstPlugin->SaveSymbol( dstPath, std::make_unique<LIB_SYMBOL>( *loadedParent ), &properties ) );
 
-        auto newDerived = std::make_unique<LIB_SYMBOL>( *loadedDerived );
+        auto        newDerived = std::make_unique<LIB_SYMBOL>( *loadedDerived );
         LIB_SYMBOL* dstParent = dstPlugin->LoadSymbol( dstPath, wxS( "Parent" ), &properties );
         BOOST_REQUIRE( dstParent != nullptr );
         newDerived->SetParent( dstParent );
 
-        BOOST_CHECK_NO_THROW(
-                dstPlugin->SaveSymbol( dstPath, std::move( newDerived ), &properties ) );
+        BOOST_CHECK_NO_THROW( dstPlugin->SaveSymbol( dstPath, std::move( newDerived ), &properties ) );
 
         BOOST_CHECK_NO_THROW( dstPlugin->SaveLibrary( dstPath ) );
     }
@@ -465,10 +455,8 @@ BOOST_AUTO_TEST_CASE( SaveLibraryAsToNewFile )
         LIB_SYMBOL* parent = plugin->LoadSymbol( dstPath, wxS( "Parent" ) );
         LIB_SYMBOL* derived = plugin->LoadSymbol( dstPath, wxS( "Derived" ) );
 
-        BOOST_CHECK_MESSAGE( parent != nullptr,
-                             "Parent symbol should exist in the saved-as library" );
-        BOOST_CHECK_MESSAGE( derived != nullptr,
-                             "Derived symbol should exist in the saved-as library" );
+        BOOST_CHECK_MESSAGE( parent != nullptr, "Parent symbol should exist in the saved-as library" );
+        BOOST_CHECK_MESSAGE( derived != nullptr, "Derived symbol should exist in the saved-as library" );
 
         if( derived )
             BOOST_CHECK( derived->IsDerived() );
@@ -537,8 +525,7 @@ BOOST_AUTO_TEST_CASE( SerializeDerivedSymbolUsesParentName )
 
     STRING_FORMATTER formatter;
 
-    BOOST_REQUIRE_NO_THROW(
-            SCH_IO_KICAD_SEXPR_LIB_CACHE::SaveSymbol( &derived, formatter, wxEmptyString, true ) );
+    BOOST_REQUIRE_NO_THROW( SCH_IO_KICAD_SEXPR_LIB_CACHE::SaveSymbol( &derived, formatter, wxEmptyString, true ) );
 
     const std::string out = formatter.GetString();
 
@@ -573,12 +560,11 @@ BOOST_AUTO_TEST_CASE( SaveCopyAsDerivedSymbolToNewLibrary )
 
     // Save the parent then the child to a brand new library, mirroring SYMBOL_SAVE_AS_HANDLER.
     {
-        IO_RELEASER<SCH_IO> plugin( SCH_IO_MGR::FindPlugin( SCH_IO_MGR::SCH_KICAD ) );
+        IO_RELEASER<SCH_IO>         plugin( SCH_IO_MGR::FindPlugin( SCH_IO_MGR::SCH_KICAD ) );
         std::map<std::string, UTF8> properties;
         properties.emplace( SCH_IO_KICAD_SEXPR::PropBuffering, "" );
 
-        BOOST_CHECK_NO_THROW(
-                plugin->SaveSymbol( dstPath, std::make_unique<LIB_SYMBOL>( *parent ), &properties ) );
+        BOOST_CHECK_NO_THROW( plugin->SaveSymbol( dstPath, std::make_unique<LIB_SYMBOL>( *parent ), &properties ) );
 
         LIB_SYMBOL* dstParent = plugin->LoadSymbol( dstPath, wxS( "BaseSymbol" ), &properties );
         BOOST_REQUIRE( dstParent != nullptr );

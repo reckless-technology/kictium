@@ -37,7 +37,7 @@
 #include <pcb_textbox.h>
 #include <pcb_table.h>
 #include <pcb_track.h>
-#include <pcb_painter.h>        // for PCB_RENDER_SETTINGS
+#include <pcb_painter.h> // for PCB_RENDER_SETTINGS
 #include <zone.h>
 #include <convert_basic_shapes_to_polygon.h>
 #include <trigo.h>
@@ -71,16 +71,16 @@ void addFILLED_CIRCLE_2D( CONTAINER_2D_BASE* aContainer, const SFVEC2F& aCenter,
 }
 
 
-void addRING_2D( CONTAINER_2D_BASE* aContainer, const SFVEC2F& aCenter, float aInnerRadius,
-                 float aOuterRadius, const BOARD_ITEM& aBoardItem )
+void addRING_2D( CONTAINER_2D_BASE* aContainer, const SFVEC2F& aCenter, float aInnerRadius, float aOuterRadius,
+                 const BOARD_ITEM& aBoardItem )
 {
     if( aOuterRadius > aInnerRadius && aInnerRadius > 0.0f )
         aContainer->Add( new RING_2D( aCenter, aInnerRadius, aOuterRadius, aBoardItem ) );
 }
 
 
-void addROUND_SEGMENT_2D( CONTAINER_2D_BASE* aContainer, const SFVEC2F& aStart, const SFVEC2F& aEnd,
-                          float aWidth, const BOARD_ITEM& aBoardItem )
+void addROUND_SEGMENT_2D( CONTAINER_2D_BASE* aContainer, const SFVEC2F& aStart, const SFVEC2F& aEnd, float aWidth,
+                          const BOARD_ITEM& aBoardItem )
 {
     if( Is_segment_a_circle( aStart, aEnd ) )
     {
@@ -120,18 +120,18 @@ void BOARD_ADAPTER::addText( const EDA_TEXT* aText, CONTAINER_2D_BASE* aContaine
     }
     else
     {
-        CALLBACK_GAL callback_gal( empty_opts,
+        CALLBACK_GAL callback_gal(
+                empty_opts,
                 // Stroke callback
                 [&]( const VECTOR2I& aPt1, const VECTOR2I& aPt2 )
                 {
-                    addROUND_SEGMENT_2D( aContainer, TO_SFVEC2F( aPt1 ), TO_SFVEC2F( aPt2 ),
-                                         penWidth_3DU, *aOwner );
+                    addROUND_SEGMENT_2D( aContainer, TO_SFVEC2F( aPt1 ), TO_SFVEC2F( aPt2 ), penWidth_3DU, *aOwner );
                 },
                 // Triangulation callback
                 [&]( const VECTOR2I& aPt1, const VECTOR2I& aPt2, const VECTOR2I& aPt3 )
                 {
-                    aContainer->Add( new TRIANGLE_2D( TO_SFVEC2F( aPt1 ), TO_SFVEC2F( aPt2 ),
-                                                      TO_SFVEC2F( aPt3 ), *aOwner ) );
+                    aContainer->Add(
+                            new TRIANGLE_2D( TO_SFVEC2F( aPt1 ), TO_SFVEC2F( aPt2 ), TO_SFVEC2F( aPt3 ), *aOwner ) );
                 } );
 
         attrs.m_Angle = aText->GetDrawRotation();
@@ -142,8 +142,7 @@ void BOARD_ADAPTER::addText( const EDA_TEXT* aText, CONTAINER_2D_BASE* aContaine
         }
         else
         {
-            font->Draw( &callback_gal, shownText, aText->GetDrawPos(), attrs,
-                        aOwner->GetFontMetrics() );
+            font->Draw( &callback_gal, shownText, aText->GetDrawPos(), attrs, aOwner->GetFontMetrics() );
         }
     }
 }
@@ -175,14 +174,13 @@ void BOARD_ADAPTER::addShape( const PCB_DIMENSION_BASE* aDimension, CONTAINER_2D
         {
             const SEG& seg = static_cast<const SHAPE_SEGMENT*>( shape.get() )->GetSeg();
 
-            addROUND_SEGMENT_2D( aContainer, TO_SFVEC2F( seg.A ), TO_SFVEC2F( seg.B ),
-                                 TO_3DU( linewidth ), *aOwner );
+            addROUND_SEGMENT_2D( aContainer, TO_SFVEC2F( seg.A ), TO_SFVEC2F( seg.B ), TO_3DU( linewidth ), *aOwner );
             break;
         }
 
         case SH_CIRCLE:
         {
-            int radius = static_cast<const SHAPE_CIRCLE*>( shape.get() )->GetRadius();
+            int   radius = static_cast<const SHAPE_CIRCLE*>( shape.get() )->GetRadius();
             float innerR3DU = TO_3DU( radius ) - TO_3DU( aDimension->GetLineThickness() ) / 2.0f;
             float outerR3DU = TO_3DU( radius ) + TO_3DU( aDimension->GetLineThickness() ) / 2.0f;
 
@@ -191,16 +189,14 @@ void BOARD_ADAPTER::addShape( const PCB_DIMENSION_BASE* aDimension, CONTAINER_2D
             break;
         }
 
-        default:
-            break;
+        default: break;
         }
     }
 }
 
 
 void BOARD_ADAPTER::addFootprintShapes( const FOOTPRINT* aFootprint, CONTAINER_2D_BASE* aContainer,
-                                        PCB_LAYER_ID aLayerId,
-                                        const std::bitset<LAYER_3D_END>& aFlags )
+                                        PCB_LAYER_ID aLayerId, const std::bitset<LAYER_3D_END>& aFlags )
 {
     KIGFX::GAL_DISPLAY_OPTIONS empty_opts;
 
@@ -298,8 +294,7 @@ void BOARD_ADAPTER::addFootprintShapes( const FOOTPRINT* aFootprint, CONTAINER_2
             break;
         }
 
-        default:
-            break;
+        default: break;
         }
     }
 }
@@ -356,7 +351,7 @@ void BOARD_ADAPTER::createTrackWithMargin( const PCB_TRACK* aTrack, CONTAINER_2D
 
         // We need a circle to segment count. However, the arc angle can be small, and the
         // radius very big. so we calculate a reasonable value for circlesegcount.
-        if( arcsegcount <= 1 )  // The arc will be approximated by a segment
+        if( arcsegcount <= 1 ) // The arc will be approximated by a segment
         {
             circlesegcount = 1;
         }
@@ -366,26 +361,25 @@ void BOARD_ADAPTER::createTrackWithMargin( const PCB_TRACK* aTrack, CONTAINER_2D
             circlesegcount = std::clamp( circlesegcount, 1, 128 );
         }
 
-        createArcSegments( center, arc->GetStart(), arc_angle, circlesegcount,
-                           arc->GetWidth() + aMargin * 2, aDstContainer, *arc );
+        createArcSegments( center, arc->GetStart(), arc_angle, circlesegcount, arc->GetWidth() + aMargin * 2,
+                           aDstContainer, *arc );
         break;
     }
 
-    case PCB_TRACE_T:    // Track is a usual straight segment
+    case PCB_TRACE_T: // Track is a usual straight segment
     {
         float width3DU = TO_3DU( aTrack->GetWidth() + aMargin * 2 );
         addROUND_SEGMENT_2D( aDstContainer, start3DU, end3DU, width3DU, owner );
         break;
     }
 
-    default:
-        break;
+    default: break;
     }
 }
 
 
-void BOARD_ADAPTER::createPadWithMargin( const PAD* aPad, CONTAINER_2D_BASE* aContainer,
-                                         PCB_LAYER_ID aLayer, const VECTOR2I& aMargin ) const
+void BOARD_ADAPTER::createPadWithMargin( const PAD* aPad, CONTAINER_2D_BASE* aContainer, PCB_LAYER_ID aLayer,
+                                         const VECTOR2I& aMargin ) const
 {
     SHAPE_POLY_SET poly;
     VECTOR2I       clearance = aMargin;
@@ -428,11 +422,8 @@ void BOARD_ADAPTER::createPadWithMargin( const PAD* aPad, CONTAINER_2D_BASE* aCo
             {
                 const SHAPE_SEGMENT* seg = static_cast<const SHAPE_SEGMENT*>( shape );
 
-                addROUND_SEGMENT_2D( aContainer,
-                                     TO_SFVEC2F( seg->GetSeg().A ),
-                                     TO_SFVEC2F( seg->GetSeg().B ),
-                                     TO_3DU( seg->GetWidth() + clearance.x * 2 ),
-                                     *aPad );
+                addROUND_SEGMENT_2D( aContainer, TO_SFVEC2F( seg->GetSeg().A ), TO_SFVEC2F( seg->GetSeg().B ),
+                                     TO_3DU( seg->GetWidth() + clearance.x * 2 ), *aPad );
                 break;
             }
 
@@ -440,10 +431,8 @@ void BOARD_ADAPTER::createPadWithMargin( const PAD* aPad, CONTAINER_2D_BASE* aCo
             {
                 const SHAPE_CIRCLE* circle = static_cast<const SHAPE_CIRCLE*>( shape );
 
-                addFILLED_CIRCLE_2D( aContainer,
-                                     TO_SFVEC2F( circle->GetCenter() ),
-                                     TO_3DU( circle->GetRadius() + clearance.x ),
-                                     *aPad );
+                addFILLED_CIRCLE_2D( aContainer, TO_SFVEC2F( circle->GetCenter() ),
+                                     TO_3DU( circle->GetRadius() + clearance.x ), *aPad );
                 break;
             }
 
@@ -459,13 +448,9 @@ void BOARD_ADAPTER::createPadWithMargin( const PAD* aPad, CONTAINER_2D_BASE* aCo
                 break;
             }
 
-            case SH_SIMPLE:
-                poly.AddOutline( static_cast<const SHAPE_SIMPLE*>( shape )->Vertices() );
-                break;
+            case SH_SIMPLE: poly.AddOutline( static_cast<const SHAPE_SIMPLE*>( shape )->Vertices() ); break;
 
-            case SH_POLY_SET:
-                poly.Append( *static_cast<const SHAPE_POLY_SET*>( shape ) );
-                break;
+            case SH_POLY_SET: poly.Append( *static_cast<const SHAPE_POLY_SET*>( shape ) ); break;
 
             case SH_ARC:
             {
@@ -476,11 +461,8 @@ void BOARD_ADAPTER::createPadWithMargin( const PAD* aPad, CONTAINER_2D_BASE* aCo
                 {
                     SHAPE_SEGMENT seg( l.Segment( i ).A, l.Segment( i ).B, arc->GetWidth() );
 
-                    addROUND_SEGMENT_2D( aContainer,
-                                         TO_SFVEC2F( seg.GetSeg().A ),
-                                         TO_SFVEC2F( seg.GetSeg().B ),
-                                         TO_3DU( arc->GetWidth() + clearance.x * 2 ),
-                                         *aPad );
+                    addROUND_SEGMENT_2D( aContainer, TO_SFVEC2F( seg.GetSeg().A ), TO_SFVEC2F( seg.GetSeg().B ),
+                                         TO_3DU( arc->GetWidth() + clearance.x * 2 ), *aPad );
                 }
 
                 break;
@@ -501,9 +483,7 @@ void BOARD_ADAPTER::createPadWithMargin( const PAD* aPad, CONTAINER_2D_BASE* aCo
                 break;
             }
 
-            default:
-                UNIMPLEMENTED_FOR( SHAPE_TYPE_asString( shape->Type() ) );
-                break;
+            default: UNIMPLEMENTED_FOR( SHAPE_TYPE_asString( shape->Type() ) ); break;
             }
         }
     }
@@ -519,8 +499,7 @@ void BOARD_ADAPTER::createPadWithMargin( const PAD* aPad, CONTAINER_2D_BASE* aCo
 }
 
 
-void BOARD_ADAPTER::createPadHoleShape( const PAD* aPad, CONTAINER_2D_BASE* aDstContainer,
-                                        int aInflateValue )
+void BOARD_ADAPTER::createPadHoleShape( const PAD* aPad, CONTAINER_2D_BASE* aDstContainer, int aInflateValue )
 {
     if( !aPad->HasHole() )
     {
@@ -538,16 +517,12 @@ void BOARD_ADAPTER::createPadHoleShape( const PAD* aPad, CONTAINER_2D_BASE* aDst
 
     std::shared_ptr<SHAPE_SEGMENT> slot = std::static_pointer_cast<SHAPE_SEGMENT>( aPad->GetEffectiveHoleShape() );
 
-    addROUND_SEGMENT_2D( aDstContainer,
-                         TO_SFVEC2F( slot->GetSeg().A ),
-                         TO_SFVEC2F( slot->GetSeg().B ),
-                         TO_3DU( slot->GetWidth() + aInflateValue * 2 ),
-                         *aPad );
+    addROUND_SEGMENT_2D( aDstContainer, TO_SFVEC2F( slot->GetSeg().A ), TO_SFVEC2F( slot->GetSeg().B ),
+                         TO_3DU( slot->GetWidth() + aInflateValue * 2 ), *aPad );
 }
 
 
-void BOARD_ADAPTER::addPads( const FOOTPRINT* aFootprint, CONTAINER_2D_BASE* aContainer,
-                             PCB_LAYER_ID aLayerId )
+void BOARD_ADAPTER::addPads( const FOOTPRINT* aFootprint, CONTAINER_2D_BASE* aContainer, PCB_LAYER_ID aLayerId )
 {
     for( PAD* pad : aFootprint->Pads() )
     {
@@ -578,12 +553,9 @@ void BOARD_ADAPTER::addPads( const FOOTPRINT* aFootprint, CONTAINER_2D_BASE* aCo
             break;
 
         case F_Paste:
-        case B_Paste:
-            margin += pad->GetSolderPasteMargin( aLayerId );
-            break;
+        case B_Paste: margin += pad->GetSolderPasteMargin( aLayerId ); break;
 
-        default:
-            break;
+        default: break;
         }
 
         createPadWithMargin( pad, aContainer, aLayerId, margin );
@@ -593,9 +565,8 @@ void BOARD_ADAPTER::addPads( const FOOTPRINT* aFootprint, CONTAINER_2D_BASE* aCo
 
 // based on TransformArcToPolygon function from
 // common/convert_basic_shapes_to_polygon.cpp
-void BOARD_ADAPTER::createArcSegments( const VECTOR2I& aCentre, const VECTOR2I& aStart,
-                                       const EDA_ANGLE& aArcAngle, int aCircleToSegmentsCount,
-                                       int aWidth, CONTAINER_2D_BASE* aContainer,
+void BOARD_ADAPTER::createArcSegments( const VECTOR2I& aCentre, const VECTOR2I& aStart, const EDA_ANGLE& aArcAngle,
+                                       int aCircleToSegmentsCount, int aWidth, CONTAINER_2D_BASE* aContainer,
                                        const BOARD_ITEM& aOwner )
 {
     // Don't attempt to render degenerate shapes
@@ -604,7 +575,7 @@ void BOARD_ADAPTER::createArcSegments( const VECTOR2I& aCentre, const VECTOR2I& 
 
     VECTOR2I  arc_start, arc_end;
     EDA_ANGLE arcAngle( aArcAngle );
-    EDA_ANGLE delta = ANGLE_360 / aCircleToSegmentsCount;   // rotate angle
+    EDA_ANGLE delta = ANGLE_360 / aCircleToSegmentsCount; // rotate angle
 
     arc_end = arc_start = aStart;
 
@@ -626,22 +597,20 @@ void BOARD_ADAPTER::createArcSegments( const VECTOR2I& aCentre, const VECTOR2I& 
         curr_end = arc_start;
         RotatePoint( curr_end, aCentre, -ii );
 
-        addROUND_SEGMENT_2D( aContainer, TO_SFVEC2F( curr_start ), TO_SFVEC2F( curr_end ),
-                             TO_3DU( aWidth ), aOwner );
+        addROUND_SEGMENT_2D( aContainer, TO_SFVEC2F( curr_start ), TO_SFVEC2F( curr_end ), TO_3DU( aWidth ), aOwner );
 
         curr_start = curr_end;
     }
 
     if( curr_end != arc_end )
     {
-        addROUND_SEGMENT_2D( aContainer, TO_SFVEC2F( curr_end ), TO_SFVEC2F( arc_end ),
-                             TO_3DU( aWidth ), aOwner );
+        addROUND_SEGMENT_2D( aContainer, TO_SFVEC2F( curr_end ), TO_SFVEC2F( arc_end ), TO_3DU( aWidth ), aOwner );
     }
 }
 
 
-void BOARD_ADAPTER::addShape( const PCB_SHAPE* aShape, CONTAINER_2D_BASE* aContainer,
-                              const BOARD_ITEM* aOwner, PCB_LAYER_ID aLayer )
+void BOARD_ADAPTER::addShape( const PCB_SHAPE* aShape, CONTAINER_2D_BASE* aContainer, const BOARD_ITEM* aOwner,
+                              PCB_LAYER_ID aLayer )
 {
     LINE_STYLE lineStyle = aShape->GetStroke().GetLineStyle();
     int        linewidth = aShape->GetWidth();
@@ -649,9 +618,8 @@ void BOARD_ADAPTER::addShape( const PCB_SHAPE* aShape, CONTAINER_2D_BASE* aConta
     bool       isSolidFill = aShape->IsSolidFill();
     bool       isHatchedFill = aShape->IsHatchedFill();
 
-    if( IsSolderMaskLayer( aLayer )
-            && aShape->HasSolderMask()
-            && ( aShape->IsOnLayer( F_Cu ) || aShape->IsOnLayer( B_Cu ) ) )
+    if( IsSolderMaskLayer( aLayer ) && aShape->HasSolderMask()
+        && ( aShape->IsOnLayer( F_Cu ) || aShape->IsOnLayer( B_Cu ) ) )
     {
         margin = aShape->GetSolderMaskExpansion();
         linewidth += margin * 2;
@@ -700,8 +668,8 @@ void BOARD_ADAPTER::addShape( const PCB_SHAPE* aShape, CONTAINER_2D_BASE* aConta
                 // the outline will be drawn later
                 bool ignoreLineWidth = lineStyle > LINE_STYLE::FIRST_TYPE;
 
-                aShape->TransformShapeToPolygon( polyList, UNDEFINED_LAYER, 0, aShape->GetMaxError(),
-                                                 ERROR_INSIDE, ignoreLineWidth );
+                aShape->TransformShapeToPolygon( polyList, UNDEFINED_LAYER, 0, aShape->GetMaxError(), ERROR_INSIDE,
+                                                 ignoreLineWidth );
 
                 polyList.Simplify();
 
@@ -716,10 +684,9 @@ void BOARD_ADAPTER::addShape( const PCB_SHAPE* aShape, CONTAINER_2D_BASE* aConta
             {
                 if( aShape->GetCornerRadius() > 0 )
                 {
-                    ROUNDRECT rr( SHAPE_RECT( aShape->GetPosition(),
-                                              aShape->GetRectangleWidth(),
-                                              aShape->GetRectangleHeight() ),
-                                  aShape->GetCornerRadius() );
+                    ROUNDRECT      rr( SHAPE_RECT( aShape->GetPosition(), aShape->GetRectangleWidth(),
+                                                   aShape->GetRectangleHeight() ),
+                                       aShape->GetCornerRadius() );
                     SHAPE_POLY_SET poly;
                     rr.TransformToPolygon( poly, aShape->GetMaxError() );
                     SHAPE_LINE_CHAIN& r_outline = poly.Outline( 0 );
@@ -728,25 +695,24 @@ void BOARD_ADAPTER::addShape( const PCB_SHAPE* aShape, CONTAINER_2D_BASE* aConta
                     for( int ii = 0; ii < r_outline.PointCount(); ii++ )
                     {
                         addROUND_SEGMENT_2D( aContainer, TO_SFVEC2F( r_outline.CPoint( ii ) ),
-                                             TO_SFVEC2F( r_outline.CPoint( ii+1 ) ),
-                                             linewidth3DU, *aOwner );
+                                             TO_SFVEC2F( r_outline.CPoint( ii + 1 ) ), linewidth3DU, *aOwner );
                     }
 
                     addROUND_SEGMENT_2D( aContainer, TO_SFVEC2F( r_outline.CLastPoint() ),
-                                      TO_SFVEC2F( r_outline.CPoint( 0 ) ), linewidth3DU, *aOwner );
+                                         TO_SFVEC2F( r_outline.CPoint( 0 ) ), linewidth3DU, *aOwner );
                 }
                 else
                 {
                     std::vector<VECTOR2I> pts = aShape->GetRectCorners();
 
-                    addROUND_SEGMENT_2D( aContainer, TO_SFVEC2F( pts[0] ), TO_SFVEC2F( pts[1] ),
-                                         linewidth3DU, *aOwner );
-                    addROUND_SEGMENT_2D( aContainer, TO_SFVEC2F( pts[1] ), TO_SFVEC2F( pts[2] ),
-                                         linewidth3DU, *aOwner );
-                    addROUND_SEGMENT_2D( aContainer, TO_SFVEC2F( pts[2] ), TO_SFVEC2F( pts[3] ),
-                                         linewidth3DU, *aOwner );
-                    addROUND_SEGMENT_2D( aContainer, TO_SFVEC2F( pts[3] ), TO_SFVEC2F( pts[0] ),
-                                         linewidth3DU, *aOwner );
+                    addROUND_SEGMENT_2D( aContainer, TO_SFVEC2F( pts[0] ), TO_SFVEC2F( pts[1] ), linewidth3DU,
+                                         *aOwner );
+                    addROUND_SEGMENT_2D( aContainer, TO_SFVEC2F( pts[1] ), TO_SFVEC2F( pts[2] ), linewidth3DU,
+                                         *aOwner );
+                    addROUND_SEGMENT_2D( aContainer, TO_SFVEC2F( pts[2] ), TO_SFVEC2F( pts[3] ), linewidth3DU,
+                                         *aOwner );
+                    addROUND_SEGMENT_2D( aContainer, TO_SFVEC2F( pts[3] ), TO_SFVEC2F( pts[0] ), linewidth3DU,
+                                         *aOwner );
                 }
             }
             break;
@@ -768,8 +734,7 @@ void BOARD_ADAPTER::addShape( const PCB_SHAPE* aShape, CONTAINER_2D_BASE* aConta
                 VECTOR2I arcStart = aShape->GetStart();
                 RotatePoint( arcStart, aShape->GetCenter(), origStartAngle - startAngle );
 
-                createArcSegments( aShape->GetCenter(), arcStart, arcAngle, segCount, linewidth, aContainer,
-                                   *aOwner );
+                createArcSegments( aShape->GetCenter(), arcStart, arcAngle, segCount, linewidth, aContainer, *aOwner );
             }
 
             break;
@@ -780,11 +745,10 @@ void BOARD_ADAPTER::addShape( const PCB_SHAPE* aShape, CONTAINER_2D_BASE* aConta
             VECTOR2I segStart = aShape->GetStart();
             VECTOR2I segEnd = aShape->GetEnd();
 
-            if( EDA_SHAPE::ShortenSegmentForEndings( segStart, segEnd, aShape->GetStartEnding(),
-                                                     aShape->GetEndEnding(), linewidth ) )
+            if( EDA_SHAPE::ShortenSegmentForEndings( segStart, segEnd, aShape->GetStartEnding(), aShape->GetEndEnding(),
+                                                     linewidth ) )
             {
-                addROUND_SEGMENT_2D( aContainer, TO_SFVEC2F( segStart ), TO_SFVEC2F( segEnd ), linewidth3DU,
-                                     *aOwner );
+                addROUND_SEGMENT_2D( aContainer, TO_SFVEC2F( segStart ), TO_SFVEC2F( segEnd ), linewidth3DU, *aOwner );
             }
 
             break;
@@ -813,8 +777,8 @@ void BOARD_ADAPTER::addShape( const PCB_SHAPE* aShape, CONTAINER_2D_BASE* aConta
                 // the outline will be drawn later
                 bool ignoreLineWidth = lineStyle > LINE_STYLE::FIRST_TYPE;
 
-                aShape->TransformShapeToPolygon( polyList, UNDEFINED_LAYER, 0, aShape->GetMaxError(),
-                                                 ERROR_INSIDE, ignoreLineWidth );
+                aShape->TransformShapeToPolygon( polyList, UNDEFINED_LAYER, 0, aShape->GetMaxError(), ERROR_INSIDE,
+                                                 ignoreLineWidth );
 
                 // Some polygons can be a bit complex (especially when coming from a
                 // picture of a text converted to a polygon
@@ -826,8 +790,8 @@ void BOARD_ADAPTER::addShape( const PCB_SHAPE* aShape, CONTAINER_2D_BASE* aConta
 
                 if( margin != 0 )
                 {
-                    CORNER_STRATEGY cornerStr = margin >= 0 ? CORNER_STRATEGY::ROUND_ALL_CORNERS
-                                                            : CORNER_STRATEGY::ALLOW_ACUTE_CORNERS;
+                    CORNER_STRATEGY cornerStr =
+                            margin >= 0 ? CORNER_STRATEGY::ROUND_ALL_CORNERS : CORNER_STRATEGY::ALLOW_ACUTE_CORNERS;
 
                     polyList.Inflate( margin, cornerStr, aShape->GetMaxError() );
                 }
@@ -880,8 +844,8 @@ void BOARD_ADAPTER::addShape( const PCB_SHAPE* aShape, CONTAINER_2D_BASE* aConta
 
                 if( margin != 0 )
                 {
-                    CORNER_STRATEGY cornerStr = margin > 0 ? CORNER_STRATEGY::ROUND_ALL_CORNERS
-                                                           : CORNER_STRATEGY::ALLOW_ACUTE_CORNERS;
+                    CORNER_STRATEGY cornerStr =
+                            margin > 0 ? CORNER_STRATEGY::ROUND_ALL_CORNERS : CORNER_STRATEGY::ALLOW_ACUTE_CORNERS;
                     polyList.Inflate( margin, cornerStr, aShape->GetMaxError() );
                 }
 
@@ -952,10 +916,11 @@ void BOARD_ADAPTER::addShape( const PCB_SHAPE* aShape, CONTAINER_2D_BASE* aConta
         for( SHAPE* shape : shapes )
         {
             STROKE_PARAMS::Stroke( shape, lineStyle, aShape->GetWidth(), &renderSettings,
-                    [&]( const VECTOR2I& a, const VECTOR2I& b )
-                    {
-                        addROUND_SEGMENT_2D( aContainer, TO_SFVEC2F( a ), TO_SFVEC2F( b ), linewidth3DU, *aOwner );
-                    } );
+                                   [&]( const VECTOR2I& a, const VECTOR2I& b )
+                                   {
+                                       addROUND_SEGMENT_2D( aContainer, TO_SFVEC2F( a ), TO_SFVEC2F( b ), linewidth3DU,
+                                                            *aOwner );
+                                   } );
         }
 
         for( SHAPE* shape : shapes )
@@ -971,54 +936,53 @@ void BOARD_ADAPTER::addShape( const PCB_SHAPE* aShape, CONTAINER_2D_BASE* aConta
 
         VECTOR2I startPt, endPt;
 
-        auto addEnding =
-                [&]( const LINE_ENDING& aEnding, const VECTOR2I& aPoint, const EDA_ANGLE& aTangent )
+        auto addEnding = [&]( const LINE_ENDING& aEnding, const VECTOR2I& aPoint, const EDA_ANGLE& aTangent )
+        {
+            if( aEnding.GetStyle() == LINE_ENDING_STYLE::NONE )
+                return;
+
+            std::vector<VECTOR2I> pts;
+            aEnding.GetShapes( aPoint, aTangent, linewidth, pts );
+
+            if( pts.empty() )
+                return;
+
+            if( aEnding.GetStyle() == LINE_ENDING_STYLE::ARROW_OPEN )
+            {
+                // Open V-shape: draw as thick line segments, not a filled polygon.
+                int   strokeW = aEnding.GetStrokeWidth() > 0 ? aEnding.GetStrokeWidth() : linewidth;
+                float stroke3DU = TO_3DU( strokeW );
+
+                for( size_t ii = 0; ii + 1 < pts.size(); ii++ )
                 {
-                    if( aEnding.GetStyle() == LINE_ENDING_STYLE::NONE )
-                        return;
+                    addROUND_SEGMENT_2D( aContainer, TO_SFVEC2F( pts[ii] ), TO_SFVEC2F( pts[ii + 1] ), stroke3DU,
+                                         *aOwner );
+                }
+            }
+            else
+            {
+                if( aEnding.GetStrokeWidth() > 0 )
+                {
+                    float stroke3DU = TO_3DU( aEnding.GetStrokeWidth() );
 
-                    std::vector<VECTOR2I> pts;
-                    aEnding.GetShapes( aPoint, aTangent, linewidth, pts );
-
-                    if( pts.empty() )
-                        return;
-
-                    if( aEnding.GetStyle() == LINE_ENDING_STYLE::ARROW_OPEN )
+                    for( size_t ii = 0; ii < pts.size(); ii++ )
                     {
-                        // Open V-shape: draw as thick line segments, not a filled polygon.
-                        int   strokeW = aEnding.GetStrokeWidth() > 0 ? aEnding.GetStrokeWidth() : linewidth;
-                        float stroke3DU = TO_3DU( strokeW );
+                        size_t next = ( ii + 1 ) % pts.size();
 
-                        for( size_t ii = 0; ii + 1 < pts.size(); ii++ )
-                        {
-                            addROUND_SEGMENT_2D( aContainer, TO_SFVEC2F( pts[ii] ), TO_SFVEC2F( pts[ii + 1] ),
-                                                 stroke3DU, *aOwner );
-                        }
+                        addROUND_SEGMENT_2D( aContainer, TO_SFVEC2F( pts[ii] ), TO_SFVEC2F( pts[next] ), stroke3DU,
+                                             *aOwner );
                     }
-                    else
-                    {
-                        if( aEnding.GetStrokeWidth() > 0 )
-                        {
-                            float stroke3DU = TO_3DU( aEnding.GetStrokeWidth() );
+                }
 
-                            for( size_t ii = 0; ii < pts.size(); ii++ )
-                            {
-                                size_t next = ( ii + 1 ) % pts.size();
+                SHAPE_POLY_SET polySet;
+                polySet.NewOutline();
 
-                                addROUND_SEGMENT_2D( aContainer, TO_SFVEC2F( pts[ii] ), TO_SFVEC2F( pts[next] ),
-                                                     stroke3DU, *aOwner );
-                            }
-                        }
+                for( const VECTOR2I& pt : pts )
+                    polySet.Append( pt );
 
-                        SHAPE_POLY_SET polySet;
-                        polySet.NewOutline();
-
-                        for( const VECTOR2I& pt : pts )
-                            polySet.Append( pt );
-
-                        ConvertPolygonToTriangles( polySet, *aContainer, m_biuTo3Dunits, *aOwner );
-                    }
-                };
+                ConvertPolygonToTriangles( polySet, *aContainer, m_biuTo3Dunits, *aOwner );
+            }
+        };
 
         if( aShape->GetLineEndingEndpoints( startPt, endPt ) )
         {
@@ -1032,8 +996,7 @@ void BOARD_ADAPTER::addShape( const PCB_SHAPE* aShape, CONTAINER_2D_BASE* aConta
 }
 
 
-void BOARD_ADAPTER::addShape( const PCB_TEXTBOX* aTextBox, CONTAINER_2D_BASE* aContainer,
-                              const BOARD_ITEM* aOwner )
+void BOARD_ADAPTER::addShape( const PCB_TEXTBOX* aTextBox, CONTAINER_2D_BASE* aContainer, const BOARD_ITEM* aOwner )
 {
     addText( aTextBox, aContainer, aOwner );
 
@@ -1046,14 +1009,13 @@ void BOARD_ADAPTER::addShape( const PCB_TEXTBOX* aTextBox, CONTAINER_2D_BASE* aC
 }
 
 
-void BOARD_ADAPTER::addTable( const PCB_TABLE* aTable, CONTAINER_2D_BASE* aContainer,
-                              const BOARD_ITEM* aOwner )
+void BOARD_ADAPTER::addTable( const PCB_TABLE* aTable, CONTAINER_2D_BASE* aContainer, const BOARD_ITEM* aOwner )
 {
     aTable->DrawBorders(
             [&]( const VECTOR2I& ptA, const VECTOR2I& ptB, const STROKE_PARAMS& stroke )
             {
-                addROUND_SEGMENT_2D( aContainer, TO_SFVEC2F( ptA ), TO_SFVEC2F( ptB ),
-                                     TO_3DU( stroke.GetWidth() ), *aOwner );
+                addROUND_SEGMENT_2D( aContainer, TO_SFVEC2F( ptA ), TO_SFVEC2F( ptB ), TO_3DU( stroke.GetWidth() ),
+                                     *aOwner );
             } );
 
     for( PCB_TABLECELL* cell : aTable->GetCells() )
@@ -1064,18 +1026,17 @@ void BOARD_ADAPTER::addTable( const PCB_TABLE* aTable, CONTAINER_2D_BASE* aConta
 }
 
 
-void BOARD_ADAPTER::addSolidAreasShapes( const ZONE* aZone, CONTAINER_2D_BASE* aContainer,
-                                         PCB_LAYER_ID aLayerId )
+void BOARD_ADAPTER::addSolidAreasShapes( const ZONE* aZone, CONTAINER_2D_BASE* aContainer, PCB_LAYER_ID aLayerId )
 {
     // This convert the poly in outline and holes
     ConvertPolygonToTriangles( *aZone->GetFilledPolysList( aLayerId ), *aContainer, m_biuTo3Dunits, *aZone );
 }
 
 
-void BOARD_ADAPTER::buildPadOutlineAsSegments( const PAD* aPad, PCB_LAYER_ID aLayer,
-                                               CONTAINER_2D_BASE* aContainer, int aWidth )
+void BOARD_ADAPTER::buildPadOutlineAsSegments( const PAD* aPad, PCB_LAYER_ID aLayer, CONTAINER_2D_BASE* aContainer,
+                                               int aWidth )
 {
-    if( aPad->GetShape( aLayer ) == PAD_SHAPE::CIRCLE )    // Draw a ring
+    if( aPad->GetShape( aLayer ) == PAD_SHAPE::CIRCLE ) // Draw a ring
     {
         const SFVEC2F center3DU = TO_SFVEC2F( aPad->ShapePos( aLayer ) );
         const int     radius = aPad->GetSize( aLayer ).x / 2;

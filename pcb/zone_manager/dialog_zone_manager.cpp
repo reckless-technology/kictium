@@ -83,7 +83,7 @@ DIALOG_ZONE_MANAGER::DIALOG_ZONE_MANAGER( PCB_BASE_FRAME* aParent ) :
     m_btnRestore->Bind( wxEVT_BUTTON, &DIALOG_ZONE_MANAGER::OnRestoreClick, this );
 
     m_panelZoneProperties = new PANEL_ZONE_PROPERTIES( m_zonePanel, aParent, m_zoneSettingsBag );
-    m_sizerProperties->Add( m_panelZoneProperties, 1,  wxEXPAND, 5 );
+    m_sizerProperties->Add( m_panelZoneProperties, 1, wxEXPAND, 5 );
 
     m_zonePreviewNotebook = new ZONE_PREVIEW_NOTEBOOK( m_zonePanel, aParent );
     m_sizerPreview->Add( m_zonePreviewNotebook, 1, wxBOTTOM | wxLEFT | wxRIGHT | wxEXPAND, 5 );
@@ -152,13 +152,14 @@ DIALOG_ZONE_MANAGER::DIALOG_ZONE_MANAGER( PCB_BASE_FRAME* aParent ) :
     Bind( wxEVT_CHECKBOX, &DIALOG_ZONE_MANAGER::OnCheckBoxClicked, this );
     Bind( wxEVT_IDLE, &DIALOG_ZONE_MANAGER::OnIdle, this );
     Bind( wxEVT_CHAR_HOOK, &DIALOG_ZONE_MANAGER::OnDialogCharHook, this );
-    Bind( wxEVT_BOOKCTRL_PAGE_CHANGED,
-          [this]( wxNotebookEvent& aEvent [[maybe_unused]] )
-          {
-              Layout();
-              SelectZoneOnCanvas( m_panelZoneProperties->GetZone(), m_zonePreviewNotebook->GetCurrentLayer() );
-          },
-          m_zonePreviewNotebook->GetId() );
+    Bind(
+            wxEVT_BOOKCTRL_PAGE_CHANGED,
+            [this]( wxNotebookEvent& aEvent [[maybe_unused]] )
+            {
+                Layout();
+                SelectZoneOnCanvas( m_panelZoneProperties->GetZone(), m_zonePreviewNotebook->GetCurrentLayer() );
+            },
+            m_zonePreviewNotebook->GetId() );
 
     m_canvasSelectReady = true;
 }
@@ -379,7 +380,7 @@ void DIALOG_ZONE_MANAGER::OnOk( wxCommandEvent& aEvt )
 
     m_zoneSettingsBag.UpdateClonedZones();
 
-    for( const auto& [ zone, zoneClone ] : m_zoneSettingsBag.GetZonesCloneMap() )
+    for( const auto& [zone, zoneClone] : m_zoneSettingsBag.GetZonesCloneMap() )
     {
         std::map<PCB_LAYER_ID, std::shared_ptr<SHAPE_POLY_SET>> filled_zone_to_restore;
         ZONE* internal_zone = zone; // Duplicate the zone pointer to allow capture on older MacOS (13)
@@ -396,7 +397,7 @@ void DIALOG_ZONE_MANAGER::OnOk( wxCommandEvent& aEvt )
         *zone = *zoneClone;
 
         // A pour shelved here has no fill to put back
-        for( const auto& [ layer, fill ] : filled_zone_to_restore )
+        for( const auto& [layer, fill] : filled_zone_to_restore )
         {
             if( !zone->IsShelved() )
                 zone->SetFilledPolysList( layer, *fill );
@@ -560,7 +561,7 @@ void DIALOG_ZONE_MANAGER::OnDeleteClick( wxCommandEvent& aEvent [[maybe_unused]]
     bool         nameFilter = m_checkName->IsChecked();
     bool         netFilter = m_checkNet->IsChecked();
 
-    if( m_layerFilter->GetSelection() > 0 )   // 0 is "All Layers" (ie: no filter)
+    if( m_layerFilter->GetSelection() > 0 ) // 0 is "All Layers" (ie: no filter)
     {
         void* data = m_layerFilter->GetClientData( m_layerFilter->GetSelection() );
         layerFilter = static_cast<PCB_LAYER_ID>( reinterpret_cast<intptr_t>( data ) );
@@ -614,8 +615,8 @@ void DIALOG_ZONE_MANAGER::OnAutoAssignClick( wxCommandEvent& aEvent [[maybe_unus
             m_zoneSettingsBag.SetZonePriority( clone.get(), newPri );
         }
 
-        PostProcessZoneViewSelChange( m_modelZonesOverview->ApplyFilter( m_filterCtrl->GetValue(),
-                                                                         m_viewZonesOverview->GetSelection() ) );
+        PostProcessZoneViewSelChange(
+                m_modelZonesOverview->ApplyFilter( m_filterCtrl->GetValue(), m_viewZonesOverview->GetSelection() ) );
     }
 
     for( auto& [zone, priority] : savedPriorities )
@@ -632,24 +633,24 @@ void DIALOG_ZONE_MANAGER::OnFilterCtrlCancel( wxCommandEvent& aEvent )
 
 void DIALOG_ZONE_MANAGER::OnFilterCtrlSearch( wxCommandEvent& aEvent )
 {
-    PostProcessZoneViewSelChange( m_modelZonesOverview->ApplyFilter( aEvent.GetString(),
-                                                                     m_viewZonesOverview->GetSelection() ) );
+    PostProcessZoneViewSelChange(
+            m_modelZonesOverview->ApplyFilter( aEvent.GetString(), m_viewZonesOverview->GetSelection() ) );
     aEvent.Skip();
 }
 
 
 void DIALOG_ZONE_MANAGER::OnFilterCtrlTextChange( wxCommandEvent& aEvent )
 {
-    PostProcessZoneViewSelChange( m_modelZonesOverview->ApplyFilter( aEvent.GetString(),
-                                                                     m_viewZonesOverview->GetSelection() ) );
+    PostProcessZoneViewSelChange(
+            m_modelZonesOverview->ApplyFilter( aEvent.GetString(), m_viewZonesOverview->GetSelection() ) );
     aEvent.Skip();
 }
 
 
 void DIALOG_ZONE_MANAGER::OnFilterCtrlEnter( wxCommandEvent& aEvent )
 {
-    PostProcessZoneViewSelChange( m_modelZonesOverview->ApplyFilter( aEvent.GetString(),
-                                                                     m_viewZonesOverview->GetSelection() ) );
+    PostProcessZoneViewSelChange(
+            m_modelZonesOverview->ApplyFilter( aEvent.GetString(), m_viewZonesOverview->GetSelection() ) );
     aEvent.Skip();
 }
 
@@ -669,8 +670,8 @@ void DIALOG_ZONE_MANAGER::OnLayerFilterChanged( wxCommandEvent& aEvent [[maybe_u
         m_modelZonesOverview->SetLayerFilter( layer );
     }
 
-    PostProcessZoneViewSelChange( m_modelZonesOverview->ApplyFilter( m_filterCtrl->GetValue(),
-                                                                     m_viewZonesOverview->GetSelection() ) );
+    PostProcessZoneViewSelChange(
+            m_modelZonesOverview->ApplyFilter( m_filterCtrl->GetValue(), m_viewZonesOverview->GetSelection() ) );
 }
 
 

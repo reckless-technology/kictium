@@ -34,7 +34,10 @@
 
 struct SIGNALS_REMOVE_TEST_FIXTURE
 {
-    SIGNALS_REMOVE_TEST_FIXTURE() : m_settingsManager() {}
+    SIGNALS_REMOVE_TEST_FIXTURE() :
+            m_settingsManager()
+    {
+    }
 
     SETTINGS_MANAGER           m_settingsManager;
     std::unique_ptr<SCHEMATIC> m_schematic;
@@ -45,11 +48,11 @@ BOOST_FIXTURE_TEST_CASE( RemoveFromSignal_DisablesPropagationAndSplitsGroup, SIG
     LOCALE_IO dummy;
     KI_TEST::LoadSchematic( m_settingsManager, wxString( "net_chains_four_nets" ), m_schematic );
 
-    SCH_SHEET_LIST sheets = m_schematic->BuildSheetListSortedByPageNumbers();
+    SCH_SHEET_LIST    sheets = m_schematic->BuildSheetListSortedByPageNumbers();
     CONNECTION_GRAPH* graph = m_schematic->ConnectionGraph();
     graph->Recalculate( sheets, /*aUnconditional=*/true );
 
-    auto& manager = m_schematic->NetChains();
+    auto&         manager = m_schematic->NetChains();
     SCH_NETCHAIN* four = nullptr;
 
     for( const auto& sig : manager.GetPotentialNetChains() )

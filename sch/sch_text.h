@@ -23,7 +23,7 @@
 
 #include <eda_text.h>
 #include <sch_item.h>
-#include <sch_connection.h>   // for CONNECTION_TYPE
+#include <sch_connection.h> // for CONNECTION_TYPE
 #include <schematic.h>
 #include <common.h>
 
@@ -33,30 +33,21 @@ class HTML_MESSAGE_BOX;
 class SCH_TEXT : public SCH_ITEM, public EDA_TEXT
 {
 public:
-    SCH_TEXT( const VECTOR2I& aPos = { 0, 0 }, const wxString& aText = wxEmptyString,
-              SCH_LAYER_ID aLayer = LAYER_NOTES, KICAD_T aType = SCH_TEXT_T );
+    SCH_TEXT( const VECTOR2I& aPos = { 0, 0 }, const wxString& aText = wxEmptyString, SCH_LAYER_ID aLayer = LAYER_NOTES,
+              KICAD_T aType = SCH_TEXT_T );
 
     SCH_TEXT( const SCH_TEXT& aText );
 
-    ~SCH_TEXT() override { }
+    ~SCH_TEXT() override {}
 
     void Serialize( google::protobuf::Any& aContainer ) const override;
     bool Deserialize( const google::protobuf::Any& aContainer ) override;
 
-    static bool ClassOf( const EDA_ITEM* aItem )
-    {
-        return aItem && SCH_TEXT_T == aItem->Type();
-    }
+    static bool ClassOf( const EDA_ITEM* aItem ) { return aItem && SCH_TEXT_T == aItem->Type(); }
 
-    wxString GetClass() const override
-    {
-        return wxT( "SCH_TEXT" );
-    }
+    wxString GetClass() const override { return wxT( "SCH_TEXT" ); }
 
-    wxString GetFriendlyName() const override
-    {
-        return _( "Text" );
-    }
+    wxString GetFriendlyName() const override { return _( "Text" ); }
 
     KIFONT::FONT* GetDrawFont( const RENDER_SETTINGS* aSettings ) const override;
 
@@ -70,7 +61,7 @@ public:
             return GetText();
     }
 
-    int GetSchTextSize() const { return GetTextWidth(); }
+    int  GetSchTextSize() const { return GetTextWidth(); }
     void SetSchTextSize( int aSize ) { SetTextSize( VECTOR2I( aSize, aSize ) ); }
 
     bool HasHypertext() const override;
@@ -84,7 +75,7 @@ public:
     }
 
     bool GetExcludedFromSim( const SCH_SHEET_PATH* aInstance [[maybe_unused]] = nullptr,
-                             const wxString& aVariantName [[maybe_unused]] = wxEmptyString ) const override
+                             const wxString&       aVariantName [[maybe_unused]] = wxEmptyString ) const override
     {
         return m_excludedFromSim;
     }
@@ -105,10 +96,7 @@ public:
 
     int GetPenWidth() const override;
 
-    void Move( const VECTOR2I& aMoveVector ) override
-    {
-        EDA_TEXT::Offset( aMoveVector );
-    }
+    void Move( const VECTOR2I& aMoveVector ) override { EDA_TEXT::Offset( aMoveVector ); }
 
     void NormalizeJustification( bool inverse );
 
@@ -141,10 +129,7 @@ public:
     BITMAPS GetMenuImage() const override;
 
     VECTOR2I GetPosition() const override { return EDA_TEXT::GetTextPos(); }
-    void     SetPosition( const VECTOR2I& aPosition ) override
-    {
-        EDA_TEXT::SetTextPos( aPosition );
-    }
+    void     SetPosition( const VECTOR2I& aPosition ) override { EDA_TEXT::SetTextPos( aPosition ); }
 
     bool HitTest( const VECTOR2I& aPosition, int aAccuracy = 0 ) const override;
     bool HitTest( const BOX2I& aRect, bool aContained, int aAccuracy = 0 ) const override;
@@ -152,13 +137,10 @@ public:
 
     VECTOR2I GetOffsetToMatchSCH_FIELD( SCH_RENDER_SETTINGS* aRenderSettings ) const;
 
-    void Plot( PLOTTER* aPlotter, bool aBackground, const SCH_PLOT_OPTS& aPlotOpts,
-               int aUnit, int aBodyStyle, const VECTOR2I& aOffset, bool aDimmed ) override;
+    void Plot( PLOTTER* aPlotter, bool aBackground, const SCH_PLOT_OPTS& aPlotOpts, int aUnit, int aBodyStyle,
+               const VECTOR2I& aOffset, bool aDimmed ) override;
 
-    EDA_ITEM* Clone() const override
-    {
-        return new SCH_TEXT( *this );
-    }
+    EDA_ITEM* Clone() const override { return new SCH_TEXT( *this ); }
 
     void GetMsgPanelInfo( EDA_DRAW_FRAME* aFrame, std::vector<MSG_PANEL_ITEM>& aList ) override;
 
@@ -166,7 +148,7 @@ public:
 
     bool operator==( const SCH_ITEM& aItem ) const override;
 
-#if defined(DEBUG)
+#if defined( DEBUG )
     void Show( int nestLevel, std::ostream& os ) const override;
 #endif
 
@@ -190,5 +172,5 @@ protected:
     int compare( const SCH_ITEM& aOther, int aCompareFlags = 0 ) const override;
 
 protected:
-    bool            m_excludedFromSim;
+    bool m_excludedFromSim;
 };

@@ -21,15 +21,15 @@
 #include <pcb_calculator_settings.h>
 #include <pcb_calculator_utils.h>
 #include <widgets/unit_selector.h>
-#include <math/util.h>      // for KiROUND
+#include <math/util.h> // for KiROUND
 #include <string_utils.h>
-#include <i18n_utility.h>   // For _HKI definition in galvanic_corrosion_help.h
+#include <i18n_utility.h> // For _HKI definition in galvanic_corrosion_help.h
 wxString galvanic_corrosion_help =
 #include "galvanic_corrosion_help.h"
 
 
-// Return ITU-R BT.709 luminance text colour contrast (white or black) for a given background.
-static wxColour getContrastingTextColour( const wxColour& aBg )
+        // Return ITU-R BT.709 luminance text colour contrast (white or black) for a given background.
+        static wxColour getContrastingTextColour( const wxColour& aBg )
 {
     int r = aBg.Red();
     int g = aBg.Green();
@@ -41,17 +41,15 @@ static wxColour getContrastingTextColour( const wxColour& aBg )
     return ( luminance < 140.0 ) ? *wxWHITE : *wxBLACK;
 }
 
-CORROSION_TABLE_ENTRY::CORROSION_TABLE_ENTRY( const wxString& aName, const wxString& aSymbol,
-                                              double aPotential )
+CORROSION_TABLE_ENTRY::CORROSION_TABLE_ENTRY( const wxString& aName, const wxString& aSymbol, double aPotential )
 {
     m_name = aName;
     m_symbol = aSymbol;
     m_potential = aPotential;
 }
 
-PANEL_GALVANIC_CORROSION::PANEL_GALVANIC_CORROSION( wxWindow* parent, wxWindowID id,
-                                                    const wxPoint& pos, const wxSize& size,
-                                                    long style, const wxString& name ) :
+PANEL_GALVANIC_CORROSION::PANEL_GALVANIC_CORROSION( wxWindow* parent, wxWindowID id, const wxPoint& pos,
+                                                    const wxSize& size, long style, const wxString& name ) :
         PANEL_GALVANIC_CORROSION_BASE( parent, id, pos, size, style, name )
 {
     m_entries.clear();
@@ -312,7 +310,6 @@ void PANEL_GALVANIC_CORROSION::OnCorFilterChange( wxCommandEvent& aEvent [[maybe
 
 void PANEL_GALVANIC_CORROSION::fillTable()
 {
-
     // Fill the table with data
     int      i = 0;
     wxColour color_ok( 122, 166, 194 );
@@ -322,7 +319,7 @@ void PANEL_GALVANIC_CORROSION::fillTable()
 
     for( const CORROSION_TABLE_ENTRY& entryA : m_entries )
     {
-        int      j = 0;
+        int j = 0;
 
         if( m_symbolicStatus == true )
         {

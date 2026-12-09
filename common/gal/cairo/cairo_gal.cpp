@@ -48,7 +48,8 @@
 using namespace KIGFX;
 
 
-CAIRO_GAL_BASE::CAIRO_GAL_BASE( GAL_DISPLAY_OPTIONS& aDisplayOptions ) : GAL( aDisplayOptions )
+CAIRO_GAL_BASE::CAIRO_GAL_BASE( GAL_DISPLAY_OPTIONS& aDisplayOptions ) :
+        GAL( aDisplayOptions )
 {
     // Initialise grouping
     m_isGrouping = false;
@@ -143,7 +144,7 @@ double CAIRO_GAL_BASE::angle_xform( double aAngle )
 void CAIRO_GAL_BASE::arc_angles_xform_and_normalize( double& aStartAngle, double& aEndAngle )
 {
     // 360 deg arcs have a specific calculation.
-    bool is_360deg_arc = std::abs( aEndAngle - aStartAngle ) >= 2 * M_PI;
+    bool   is_360deg_arc = std::abs( aEndAngle - aStartAngle ) >= 2 * M_PI;
     double startAngle = aStartAngle;
     double endAngle = aEndAngle;
 
@@ -254,8 +255,7 @@ void CAIRO_GAL_BASE::DrawSegmentChain( const SHAPE_LINE_CHAIN& aLineChain, doubl
 }
 
 
-void CAIRO_GAL_BASE::DrawSegment( const VECTOR2D& aStartPoint, const VECTOR2D& aEndPoint,
-                                  double aWidth )
+void CAIRO_GAL_BASE::DrawSegment( const VECTOR2D& aStartPoint, const VECTOR2D& aEndPoint, double aWidth )
 {
     if( m_isFillEnabled )
     {
@@ -266,8 +266,7 @@ void CAIRO_GAL_BASE::DrawSegment( const VECTOR2D& aStartPoint, const VECTOR2D& a
 
         cairo_move_to( m_currentContext, p0.x, p0.y );
         cairo_line_to( m_currentContext, p1.x, p1.y );
-        cairo_set_source_rgba( m_currentContext, m_fillColor.r, m_fillColor.g, m_fillColor.b,
-                               m_fillColor.a );
+        cairo_set_source_rgba( m_currentContext, m_fillColor.r, m_fillColor.g, m_fillColor.b, m_fillColor.a );
         cairo_stroke( m_currentContext );
     }
     else
@@ -288,8 +287,7 @@ void CAIRO_GAL_BASE::DrawSegment( const VECTOR2D& aStartPoint, const VECTOR2D& a
         VECTOR2D pb0 = xform( aEndPoint + VECTOR2D( aWidth * ca, aWidth * sa ) );
         VECTOR2D pb1 = xform( aEndPoint - VECTOR2D( aWidth * ca, aWidth * sa ) );
 
-        cairo_set_source_rgba( m_currentContext, m_strokeColor.r, m_strokeColor.g, m_strokeColor.b,
-                               m_strokeColor.a );
+        cairo_set_source_rgba( m_currentContext, m_strokeColor.r, m_strokeColor.g, m_strokeColor.b, m_strokeColor.a );
 
         cairo_move_to( m_currentContext, pa0.x, pa0.y );
         cairo_line_to( m_currentContext, pb0.x, pb0.y );
@@ -307,13 +305,11 @@ void CAIRO_GAL_BASE::DrawSegment( const VECTOR2D& aStartPoint, const VECTOR2D& a
 
         // Draw the rounded end point of the segment
         double arcStartAngle = lineAngle - M_PI / 2.0;
-        cairo_arc( m_currentContext, center_b.x, center_b.y, radius, arcStartAngle,
-                   arcStartAngle + M_PI );
+        cairo_arc( m_currentContext, center_b.x, center_b.y, radius, arcStartAngle, arcStartAngle + M_PI );
 
         // Draw the rounded start point of the segment
         arcStartAngle = lineAngle + M_PI / 2.0;
-        cairo_arc( m_currentContext, center_a.x, center_a.y, radius, arcStartAngle,
-                   arcStartAngle + M_PI );
+        cairo_arc( m_currentContext, center_a.x, center_a.y, radius, arcStartAngle, arcStartAngle + M_PI );
 
         flushPath();
     }
@@ -344,8 +340,8 @@ void CAIRO_GAL_BASE::DrawCircle( const VECTOR2D& aCenterPoint, double aRadius )
 }
 
 
-void CAIRO_GAL_BASE::DrawArc( const VECTOR2D& aCenterPoint, double aRadius,
-                              const EDA_ANGLE& aStartAngle, const EDA_ANGLE& aAngle )
+void CAIRO_GAL_BASE::DrawArc( const VECTOR2D& aCenterPoint, double aRadius, const EDA_ANGLE& aStartAngle,
+                              const EDA_ANGLE& aAngle )
 {
     syncLineWidth();
 
@@ -388,9 +384,8 @@ void CAIRO_GAL_BASE::DrawArc( const VECTOR2D& aCenterPoint, double aRadius,
 }
 
 
-void CAIRO_GAL_BASE::DrawArcSegment( const VECTOR2D& aCenterPoint, double aRadius,
-                                     const EDA_ANGLE& aStartAngle, const EDA_ANGLE& aAngle,
-                                     double aWidth, double aMaxError [[maybe_unused]] )
+void CAIRO_GAL_BASE::DrawArcSegment( const VECTOR2D& aCenterPoint, double aRadius, const EDA_ANGLE& aStartAngle,
+                                     const EDA_ANGLE& aAngle, double aWidth, double aMaxError [[maybe_unused]] )
 {
     // Note: aMaxError is not used because Cairo can draw true arcs
     if( m_isFillEnabled )
@@ -423,8 +418,7 @@ void CAIRO_GAL_BASE::DrawArcSegment( const VECTOR2D& aCenterPoint, double aRadiu
 
     cairo_save( m_currentContext );
 
-    cairo_set_source_rgba( m_currentContext, m_strokeColor.r, m_strokeColor.g, m_strokeColor.b,
-                           m_strokeColor.a );
+    cairo_set_source_rgba( m_currentContext, m_strokeColor.r, m_strokeColor.g, m_strokeColor.b, m_strokeColor.a );
 
     cairo_translate( m_currentContext, mid.x, mid.y );
 
@@ -435,8 +429,7 @@ void CAIRO_GAL_BASE::DrawArcSegment( const VECTOR2D& aCenterPoint, double aRadiu
     cairo_arc( m_currentContext, 0, 0, r + width, startAngleS, endAngleS );
 
     cairo_new_sub_path( m_currentContext );
-    cairo_arc_negative( m_currentContext, startPointS.x, startPointS.y, width, startAngleS,
-                        startAngleS + M_PI );
+    cairo_arc_negative( m_currentContext, startPointS.x, startPointS.y, width, startAngleS, startAngleS + M_PI );
 
     cairo_new_sub_path( m_currentContext );
     cairo_arc( m_currentContext, endPointS.x, endPointS.y, width, endAngleS, endAngleS + M_PI );
@@ -605,8 +598,8 @@ void CAIRO_GAL_BASE::DrawBitmap( const BITMAP_BASE& aBitmap, double alphaBlend )
     // The pixel buffer of the initial bitmap:
     const wxImage& bm_pix_buffer = *aBitmap.GetImageData();
 
-    uint32_t mask_color = ( bm_pix_buffer.GetMaskRed() << 16 )
-                          + ( bm_pix_buffer.GetMaskGreen() << 8 ) + ( bm_pix_buffer.GetMaskBlue() );
+    uint32_t mask_color = ( bm_pix_buffer.GetMaskRed() << 16 ) + ( bm_pix_buffer.GetMaskGreen() << 8 )
+                          + ( bm_pix_buffer.GetMaskBlue() );
 
     // Copy the source bitmap to the cairo bitmap buffer.
     // In cairo bitmap buffer, a ARGB32 bitmap is an ARGB pixel packed into a uint_32
@@ -629,7 +622,7 @@ void CAIRO_GAL_BASE::DrawBitmap( const BITMAP_BASE& aBitmap, double alphaBlend )
                 g = uint32_t( g ) * a / 0xFF;
                 b = uint32_t( b ) * a / 0xFF;
             }
-            else if( bm_pix_buffer.HasMask() && (uint32_t)( r << 16 | g << 8 | b ) == mask_color )
+            else if( bm_pix_buffer.HasMask() && (uint32_t) ( r << 16 | g << 8 | b ) == mask_color )
             {
                 a = wxALPHA_TRANSPARENT;
             }
@@ -776,9 +769,8 @@ void CAIRO_GAL_BASE::Transform( const MATRIX3x3D& aTransformation )
 {
     cairo_matrix_t cairoTransformation, newXform;
 
-    cairo_matrix_init( &cairoTransformation, aTransformation.m_data[0][0],
-                       aTransformation.m_data[1][0], aTransformation.m_data[0][1],
-                       aTransformation.m_data[1][1], aTransformation.m_data[0][2],
+    cairo_matrix_init( &cairoTransformation, aTransformation.m_data[0][0], aTransformation.m_data[1][0],
+                       aTransformation.m_data[0][1], aTransformation.m_data[1][1], aTransformation.m_data[0][2],
                        aTransformation.m_data[1][2] );
 
     cairo_matrix_multiply( &newXform, &m_currentXform, &cairoTransformation );
@@ -920,22 +912,18 @@ void CAIRO_GAL_BASE::DrawGroup( int aGroupNumber )
     {
         switch( it->m_Command )
         {
-        case CMD_SET_FILL:
-            m_isFillEnabled = it->m_Argument.BoolArg;
-            break;
+        case CMD_SET_FILL: m_isFillEnabled = it->m_Argument.BoolArg; break;
 
-        case CMD_SET_STROKE:
-            m_isStrokeEnabled = it->m_Argument.BoolArg;
-            break;
+        case CMD_SET_STROKE: m_isStrokeEnabled = it->m_Argument.BoolArg; break;
 
         case CMD_SET_FILLCOLOR:
-            m_fillColor = COLOR4D( it->m_Argument.DblArg[0], it->m_Argument.DblArg[1],
-                                   it->m_Argument.DblArg[2], it->m_Argument.DblArg[3] );
+            m_fillColor = COLOR4D( it->m_Argument.DblArg[0], it->m_Argument.DblArg[1], it->m_Argument.DblArg[2],
+                                   it->m_Argument.DblArg[3] );
             break;
 
         case CMD_SET_STROKECOLOR:
-            m_strokeColor = COLOR4D( it->m_Argument.DblArg[0], it->m_Argument.DblArg[1],
-                                     it->m_Argument.DblArg[2], it->m_Argument.DblArg[3] );
+            m_strokeColor = COLOR4D( it->m_Argument.DblArg[0], it->m_Argument.DblArg[1], it->m_Argument.DblArg[2],
+                                     it->m_Argument.DblArg[3] );
             break;
 
         case CMD_SET_LINE_WIDTH:
@@ -944,22 +932,20 @@ void CAIRO_GAL_BASE::DrawGroup( int aGroupNumber )
             double x = 1.0, y = 1.0;
             cairo_device_to_user_distance( m_currentContext, &x, &y );
             double minWidth = std::min( fabs( x ), fabs( y ) );
-            cairo_set_line_width( m_currentContext,
-                                  std::max( it->m_Argument.DblArg[0], minWidth ) );
+            cairo_set_line_width( m_currentContext, std::max( it->m_Argument.DblArg[0], minWidth ) );
             break;
         }
 
 
         case CMD_STROKE_PATH:
-            cairo_set_source_rgba( m_currentContext, m_strokeColor.r, m_strokeColor.g,
-                                   m_strokeColor.b, m_strokeColor.a );
+            cairo_set_source_rgba( m_currentContext, m_strokeColor.r, m_strokeColor.g, m_strokeColor.b,
+                                   m_strokeColor.a );
             cairo_append_path( m_currentContext, it->m_CairoPath );
             cairo_stroke( m_currentContext );
             break;
 
         case CMD_FILL_PATH:
-            cairo_set_source_rgba( m_currentContext, m_fillColor.r, m_fillColor.g, m_fillColor.b,
-                                   m_strokeColor.a );
+            cairo_set_source_rgba( m_currentContext, m_fillColor.r, m_fillColor.g, m_fillColor.b, m_strokeColor.a );
             cairo_append_path( m_currentContext, it->m_CairoPath );
             cairo_fill( m_currentContext );
             break;
@@ -974,29 +960,19 @@ void CAIRO_GAL_BASE::DrawGroup( int aGroupNumber )
             break;
             */
 
-        case CMD_ROTATE:
-            cairo_rotate( m_currentContext, it->m_Argument.DblArg[0] );
-            break;
+        case CMD_ROTATE: cairo_rotate( m_currentContext, it->m_Argument.DblArg[0] ); break;
 
         case CMD_TRANSLATE:
             cairo_translate( m_currentContext, it->m_Argument.DblArg[0], it->m_Argument.DblArg[1] );
             break;
 
-        case CMD_SCALE:
-            cairo_scale( m_currentContext, it->m_Argument.DblArg[0], it->m_Argument.DblArg[1] );
-            break;
+        case CMD_SCALE: cairo_scale( m_currentContext, it->m_Argument.DblArg[0], it->m_Argument.DblArg[1] ); break;
 
-        case CMD_SAVE:
-            cairo_save( m_currentContext );
-            break;
+        case CMD_SAVE: cairo_save( m_currentContext ); break;
 
-        case CMD_RESTORE:
-            cairo_restore( m_currentContext );
-            break;
+        case CMD_RESTORE: cairo_restore( m_currentContext ); break;
 
-        case CMD_CALL_GROUP:
-            DrawGroup( it->m_Argument.IntArg );
-            break;
+        case CMD_CALL_GROUP: DrawGroup( it->m_Argument.IntArg ); break;
         }
     }
 }
@@ -1106,10 +1082,9 @@ void CAIRO_GAL_BASE::resetContext()
     // Compute the world <-> screen transformations
     ComputeWorldScreenMatrix();
 
-    cairo_matrix_init( &m_cairoWorldScreenMatrix, m_worldScreenMatrix.m_data[0][0],
-                       m_worldScreenMatrix.m_data[1][0], m_worldScreenMatrix.m_data[0][1],
-                       m_worldScreenMatrix.m_data[1][1], m_worldScreenMatrix.m_data[0][2],
-                       m_worldScreenMatrix.m_data[1][2] );
+    cairo_matrix_init( &m_cairoWorldScreenMatrix, m_worldScreenMatrix.m_data[0][0], m_worldScreenMatrix.m_data[1][0],
+                       m_worldScreenMatrix.m_data[0][1], m_worldScreenMatrix.m_data[1][1],
+                       m_worldScreenMatrix.m_data[0][2], m_worldScreenMatrix.m_data[1][2] );
 
     // we work in screen-space coordinates and do the transforms outside.
     cairo_identity_matrix( m_context );
@@ -1134,8 +1109,7 @@ void CAIRO_GAL_BASE::drawAxes( const VECTOR2D& aStartPoint, const VECTOR2D& aEnd
     VECTOR2D p1 = roundp( xform( aEndPoint ) );
     VECTOR2D org = roundp( xform( VECTOR2D( 0.0, 0.0 ) ) ); // Axis origin = 0,0 coord
 
-    cairo_set_source_rgba( m_currentContext, m_axesColor.r, m_axesColor.g, m_axesColor.b,
-                           m_axesColor.a );
+    cairo_set_source_rgba( m_currentContext, m_axesColor.r, m_axesColor.g, m_axesColor.b, m_axesColor.a );
     cairo_move_to( m_currentContext, p0.x, org.y );
     cairo_line_to( m_currentContext, p1.x, org.y );
     cairo_move_to( m_currentContext, org.x, p0.y );
@@ -1144,8 +1118,7 @@ void CAIRO_GAL_BASE::drawAxes( const VECTOR2D& aStartPoint, const VECTOR2D& aEnd
 }
 
 
-void CAIRO_GAL_BASE::drawGridLine( const VECTOR2D& aStartPoint, const VECTOR2D& aEndPoint,
-                                   const COLOR4D& aColor )
+void CAIRO_GAL_BASE::drawGridLine( const VECTOR2D& aStartPoint, const VECTOR2D& aEndPoint, const COLOR4D& aColor )
 {
     syncLineWidth();
     VECTOR2D p0 = roundp( xform( aStartPoint ) );
@@ -1178,8 +1151,7 @@ void CAIRO_GAL_BASE::drawGridCross( const VECTOR2D& aPoint, const COLOR4D& aColo
 }
 
 
-void CAIRO_GAL_BASE::drawGridPoint( const VECTOR2D& aPoint, double aWidth, double aHeight,
-                                    const COLOR4D& aColor )
+void CAIRO_GAL_BASE::drawGridPoint( const VECTOR2D& aPoint, double aWidth, double aHeight, const COLOR4D& aColor )
 {
     VECTOR2D p = roundp( xform( aPoint ) );
 
@@ -1187,8 +1159,7 @@ void CAIRO_GAL_BASE::drawGridPoint( const VECTOR2D& aPoint, double aWidth, doubl
     double sh = std::max( 1.0, aHeight );
 
     cairo_set_source_rgba( m_currentContext, aColor.r, aColor.g, aColor.b, aColor.a );
-    cairo_rectangle( m_currentContext, p.x - std::floor( sw / 2 ) - 0.5,
-                     p.y - std::floor( sh / 2 ) - 0.5, sw, sh );
+    cairo_rectangle( m_currentContext, p.x - std::floor( sw / 2 ) - 0.5, p.y - std::floor( sh / 2 ) - 0.5, sw, sh );
 
     cairo_fill( m_currentContext );
 }
@@ -1198,8 +1169,7 @@ void CAIRO_GAL_BASE::flushPath()
 {
     if( m_isFillEnabled )
     {
-        cairo_set_source_rgba( m_currentContext, m_fillColor.r, m_fillColor.g, m_fillColor.b,
-                               m_fillColor.a );
+        cairo_set_source_rgba( m_currentContext, m_fillColor.r, m_fillColor.g, m_fillColor.b, m_fillColor.a );
 
         if( m_isStrokeEnabled )
         {
@@ -1215,8 +1185,7 @@ void CAIRO_GAL_BASE::flushPath()
     if( m_isStrokeEnabled )
     {
         cairo_set_line_width( m_currentContext, m_lineWidthInPixels );
-        cairo_set_source_rgba( m_currentContext, m_strokeColor.r, m_strokeColor.g, m_strokeColor.b,
-                               m_strokeColor.a );
+        cairo_set_source_rgba( m_currentContext, m_strokeColor.r, m_strokeColor.g, m_strokeColor.b, m_strokeColor.a );
         cairo_stroke( m_currentContext );
     }
 }
@@ -1232,15 +1201,14 @@ void CAIRO_GAL_BASE::storePath()
         {
             if( m_isFillEnabled )
             {
-                cairo_set_source_rgba( m_currentContext, m_fillColor.r, m_fillColor.g,
-                                       m_fillColor.b, m_fillColor.a );
+                cairo_set_source_rgba( m_currentContext, m_fillColor.r, m_fillColor.g, m_fillColor.b, m_fillColor.a );
                 cairo_fill_preserve( m_currentContext );
             }
 
             if( m_isStrokeEnabled )
             {
-                cairo_set_source_rgba( m_currentContext, m_strokeColor.r, m_strokeColor.g,
-                                       m_strokeColor.b, m_strokeColor.a );
+                cairo_set_source_rgba( m_currentContext, m_strokeColor.r, m_strokeColor.g, m_strokeColor.b,
+                                       m_strokeColor.a );
                 cairo_stroke_preserve( m_currentContext );
             }
         }
@@ -1279,8 +1247,7 @@ void CAIRO_GAL_BASE::blitCursor( wxMemoryDC& clientDC )
     VECTOR2D      p = ToScreen( m_cursorPosition );
     const COLOR4D cColor = getCursorColor();
 
-    wxColour color( cColor.r * cColor.a * 255, cColor.g * cColor.a * 255, cColor.b * cColor.a * 255,
-                    255 );
+    wxColour color( cColor.r * cColor.a * 255, cColor.g * cColor.a * 255, cColor.b * cColor.a * 255, 255 );
     clientDC.SetPen( wxPen( color ) );
 
     if( m_crossHairMode == CROSS_HAIR_MODE::FULLSCREEN_CROSS )
@@ -1292,10 +1259,8 @@ void CAIRO_GAL_BASE::blitCursor( wxMemoryDC& clientDC )
     {
         // Oversized but that's ok
         int diagonalSize = m_screenSize.x + m_screenSize.y;
-        clientDC.DrawLine( p.x - diagonalSize, p.y - diagonalSize,
-                           p.x + diagonalSize, p.y + diagonalSize );
-        clientDC.DrawLine( p.x - diagonalSize, p.y + diagonalSize,
-                           p.x + diagonalSize, p.y - diagonalSize );
+        clientDC.DrawLine( p.x - diagonalSize, p.y - diagonalSize, p.x + diagonalSize, p.y + diagonalSize );
+        clientDC.DrawLine( p.x - diagonalSize, p.y + diagonalSize, p.x + diagonalSize, p.y - diagonalSize );
     }
     else
     {
@@ -1423,9 +1388,8 @@ unsigned int CAIRO_GAL_BASE::getNewGroupNumber()
 }
 
 
-CAIRO_GAL::CAIRO_GAL( GAL_DISPLAY_OPTIONS& aDisplayOptions, wxWindow* aParent,
-                      wxEvtHandler* aMouseListener, wxEvtHandler* aPaintListener,
-                      const wxString& aName ) :
+CAIRO_GAL::CAIRO_GAL( GAL_DISPLAY_OPTIONS& aDisplayOptions, wxWindow* aParent, wxEvtHandler* aMouseListener,
+                      wxEvtHandler* aPaintListener, const wxString& aName ) :
         CAIRO_GAL_BASE( aDisplayOptions ),
         wxWindow( aParent, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxEXPAND, aName )
 {
@@ -1452,8 +1416,7 @@ CAIRO_GAL::CAIRO_GAL( GAL_DISPLAY_OPTIONS& aDisplayOptions, wxWindow* aParent,
     m_paintListener = aPaintListener;
 
     // Connect the native cursor handler
-    Connect( wxEVT_SET_CURSOR, wxSetCursorEventHandler( CAIRO_GAL::onSetNativeCursor ), nullptr,
-             this );
+    Connect( wxEVT_SET_CURSOR, wxSetCursorEventHandler( CAIRO_GAL::onSetNativeCursor ), nullptr, this );
 
     // Connecting the event handlers
     Connect( wxEVT_PAINT, wxPaintEventHandler( CAIRO_GAL::onPaint ) );
@@ -1589,8 +1552,7 @@ void CAIRO_GAL::EndDrawing()
         {
             rect.Offset( -origin.x, -origin.y );
 
-            visible.Subtract( wxRect( clientDC.LogicalToDeviceX( rect.x ),
-                                      clientDC.LogicalToDeviceY( rect.y ),
+            visible.Subtract( wxRect( clientDC.LogicalToDeviceX( rect.x ), clientDC.LogicalToDeviceY( rect.y ),
                                       clientDC.LogicalToDeviceXRel( rect.width ),
                                       clientDC.LogicalToDeviceYRel( rect.height ) ) );
         }
@@ -1672,9 +1634,9 @@ void CAIRO_GAL::SetTarget( RENDER_TARGET aTarget )
     {
     default:
     case TARGET_CACHED:
-    case TARGET_NONCACHED: m_compositor->SetBuffer( m_mainBuffer );    break;
-    case TARGET_OVERLAY:   m_compositor->SetBuffer( m_overlayBuffer ); break;
-    case TARGET_TEMP:      m_compositor->SetBuffer( m_tempBuffer );    break;
+    case TARGET_NONCACHED: m_compositor->SetBuffer( m_mainBuffer ); break;
+    case TARGET_OVERLAY: m_compositor->SetBuffer( m_overlayBuffer ); break;
+    case TARGET_TEMP: m_compositor->SetBuffer( m_tempBuffer ); break;
     }
 
     m_currentTarget = aTarget;
@@ -1697,9 +1659,9 @@ void CAIRO_GAL::ClearTarget( RENDER_TARGET aTarget )
     // Cached and noncached items are rendered to the same buffer
     default:
     case TARGET_CACHED:
-    case TARGET_NONCACHED: m_compositor->SetBuffer( m_mainBuffer );    break;
-    case TARGET_OVERLAY:   m_compositor->SetBuffer( m_overlayBuffer ); break;
-    case TARGET_TEMP:      m_compositor->SetBuffer( m_tempBuffer );    break;
+    case TARGET_NONCACHED: m_compositor->SetBuffer( m_mainBuffer ); break;
+    case TARGET_OVERLAY: m_compositor->SetBuffer( m_overlayBuffer ); break;
+    case TARGET_TEMP: m_compositor->SetBuffer( m_tempBuffer ); break;
     }
 
     m_compositor->ClearBuffer( COLOR4D::BLACK );
@@ -1714,8 +1676,8 @@ void CAIRO_GAL::initSurface()
     if( m_isInitialized )
         return;
 
-    m_surface = cairo_image_surface_create_for_data( m_bitmapBuffer, GAL_FORMAT, m_wxBufferWidth,
-                                                     m_screenSize.y, m_stride );
+    m_surface = cairo_image_surface_create_for_data( m_bitmapBuffer, GAL_FORMAT, m_wxBufferWidth, m_screenSize.y,
+                                                     m_stride );
 
     m_context = cairo_create( m_surface );
 
@@ -1827,8 +1789,7 @@ bool CAIRO_GAL::updatedGalDisplayOptions( const GAL_DISPLAY_OPTIONS& aOptions )
 {
     bool refresh = false;
 
-    if( m_validCompositor &&
-        aOptions.antialiasing_mode != m_compositor->GetAntialiasingMode() )
+    if( m_validCompositor && aOptions.antialiasing_mode != m_compositor->GetAntialiasingMode() )
     {
         m_compositor->SetAntialiasingMode( m_options.antialiasing_mode );
         m_validCompositor = false;
@@ -1926,13 +1887,13 @@ void CAIRO_GAL_BASE::drawGridSources()
     SetLayerDepth( m_depthRange.y * 0.75 );
 
 
-    for(auto & m_gridSource : std::ranges::reverse_view(m_gridSources))
+    for( auto& m_gridSource : std::ranges::reverse_view( m_gridSources ) )
     {
         if( !m_gridSource.highlighted )
             drawGridSource( m_gridSource );
     }
 
-    for(auto & m_gridSource : std::ranges::reverse_view(m_gridSources))
+    for( auto& m_gridSource : std::ranges::reverse_view( m_gridSources ) )
     {
         if( m_gridSource.highlighted )
             drawGridSource( m_gridSource );
@@ -1959,7 +1920,7 @@ void CAIRO_GAL_BASE::drawGridSource( const GRID_SOURCE& aSrc )
         drawGridCoverageShape( aSrc );
     }
 
-    const float marker = (float)(std::fmax( 1.0f, m_gridLineWidth ) / m_worldScale);
+    const float marker = (float) ( std::fmax( 1.0f, m_gridLineWidth ) / m_worldScale );
     const float doubleMarker = 2.0f * marker;
 
     auto drawCrossAt = [&]( const VECTOR2D& aPos, bool aMajor, double aArmAngle )
@@ -2007,8 +1968,7 @@ void CAIRO_GAL_BASE::drawGridSource( const GRID_SOURCE& aSrc )
             for( double r = dx; r <= rMax + 1e-6; r += dx, ++rIdx )
             {
                 SetLineWidth( lattice.IsMajor( rIdx ) ? doubleMarker : marker );
-                DrawArc( VECTOR2D( 0, 0 ), r, EDA_ANGLE( 0, RADIANS_T ),
-                         EDA_ANGLE( phiMax, RADIANS_T ) );
+                DrawArc( VECTOR2D( 0, 0 ), r, EDA_ANGLE( 0, RADIANS_T ), EDA_ANGLE( phiMax, RADIANS_T ) );
             }
 
             int pIdx = 0;
@@ -2016,8 +1976,7 @@ void CAIRO_GAL_BASE::drawGridSource( const GRID_SOURCE& aSrc )
             for( double phi = 0; phi <= phiMax + 1e-6; phi += dy, ++pIdx )
             {
                 SetLineWidth( lattice.IsMajor( pIdx ) ? doubleMarker : marker );
-                drawGridLine( VECTOR2D( 0, 0 ),
-                              VECTOR2D( rMax * std::cos( phi ), rMax * std::sin( phi ) ), color );
+                drawGridLine( VECTOR2D( 0, 0 ), VECTOR2D( rMax * std::cos( phi ), rMax * std::sin( phi ) ), color );
             }
         }
         else

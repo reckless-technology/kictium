@@ -46,10 +46,10 @@
 
 BOOST_AUTO_TEST_CASE( ERCHierarchyMismatchesUseCapturedConnectivity )
 {
-    LOCALE_IO locale;
-    auto& enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
-    SCOPED_SET_RESET restore( enabled, false );
-    SETTINGS_MANAGER settings;
+    LOCALE_IO                  locale;
+    auto&                      enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
+    SCOPED_SET_RESET           restore( enabled, false );
+    SETTINGS_MANAGER           settings;
     std::unique_ptr<SCHEMATIC> schematic;
     KI_TEST::LoadSchematic( settings, "issue24201/issue24201", schematic );
     SCH_LABEL_BASE* renamed = nullptr;
@@ -80,7 +80,7 @@ BOOST_AUTO_TEST_CASE( ERCHierarchyMismatchesUseCapturedConnectivity )
         {
             for( SCH_ITEM* item : path.LastScreen()->Items().OfType( SCH_MARKER_T ) )
             {
-                auto* marker = static_cast<SCH_MARKER*>( item );
+                auto*      marker = static_cast<SCH_MARKER*>( item );
                 const auto error = std::static_pointer_cast<ERC_ITEM>( marker->GetRCItem() );
                 BOOST_CHECK_EQUAL( error->GetErrorCode(), ERCE_HIERACHICAL_LABEL );
                 BOOST_CHECK( error->MainItemHasSheetPath() );
@@ -122,14 +122,14 @@ BOOST_AUTO_TEST_CASE( ERCHierarchyMismatchesUseCapturedConnectivity )
 
 BOOST_AUTO_TEST_CASE( ERCRootHierarchyLabelsKeepEveryItemAndRespectSeverity )
 {
-    LOCALE_IO locale;
-    auto& enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
-    SCOPED_SET_RESET restore( enabled, true );
-    SETTINGS_MANAGER settings;
+    LOCALE_IO                  locale;
+    auto&                      enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
+    SCOPED_SET_RESET           restore( enabled, true );
+    SETTINGS_MANAGER           settings;
     std::unique_ptr<SCHEMATIC> schematic;
     KI_TEST::LoadSchematic( settings, "issue24201/issue24201", schematic );
     const SCH_SHEET_PATH root = schematic->Hierarchy().front();
-    SCH_LABEL_BASE* source = nullptr;
+    SCH_LABEL_BASE*      source = nullptr;
 
     for( const SCH_SHEET_PATH& path : schematic->Hierarchy() )
     {
@@ -142,7 +142,7 @@ BOOST_AUTO_TEST_CASE( ERCRootHierarchyLabelsKeepEveryItemAndRespectSeverity )
 
     for( int index = 0; index < 2; ++index )
     {
-        auto* label = static_cast<SCH_LABEL_BASE*>( source->Duplicate( false ) );
+        auto*          label = static_cast<SCH_LABEL_BASE*>( source->Duplicate( false ) );
         const VECTOR2I position( 100000000 + index * 1000000, 100000000 );
         label->SetText( "ERC_ROOT_PORT" );
         label->Move( position - label->GetPosition() );
@@ -181,7 +181,8 @@ BOOST_AUTO_TEST_CASE( ERCRootHierarchyLabelsKeepEveryItemAndRespectSeverity )
         for( auto& [code, severity] : schematic->ErcSettings().m_ERCSeverities )
         {
             severity = code == ERCE_HIERACHICAL_LABEL || ( pinEnabled && code == ERCE_PIN_NOT_CONNECTED )
-                    ? RPT_SEVERITY_ERROR : RPT_SEVERITY_IGNORE;
+                               ? RPT_SEVERITY_ERROR
+                               : RPT_SEVERITY_IGNORE;
         }
 
         std::multiset<SIGNATURE> legacy;
@@ -198,8 +199,8 @@ BOOST_AUTO_TEST_CASE( ERCRootHierarchyLabelsKeepEveryItemAndRespectSeverity )
                     schematic->ResolveERCExclusionsPostUpdate();
 
                 std::multiset<SIGNATURE> actual;
-                size_t pinMarkers = 0;
-                std::vector<SCH_ITEM*> markers;
+                size_t                   pinMarkers = 0;
+                std::vector<SCH_ITEM*>   markers;
 
                 for( SCH_ITEM* item : root.LastScreen()->Items().OfType( SCH_MARKER_T ) )
                 {
@@ -240,14 +241,14 @@ BOOST_AUTO_TEST_CASE( ERCRootHierarchyLabelsKeepEveryItemAndRespectSeverity )
 
 BOOST_AUTO_TEST_CASE( ERCHierarchySheetPinDanglingUsesCapturedContacts )
 {
-    LOCALE_IO locale;
-    auto& enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
-    SCOPED_SET_RESET restore( enabled, false );
-    SETTINGS_MANAGER settings;
+    LOCALE_IO                  locale;
+    auto&                      enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
+    SCOPED_SET_RESET           restore( enabled, false );
+    SETTINGS_MANAGER           settings;
     std::unique_ptr<SCHEMATIC> schematic;
     KI_TEST::LoadSchematic( settings, "issue24201/issue24201", schematic );
     const SCH_SHEET_PATH root = schematic->Hierarchy().front();
-    auto sheets = root.LastScreen()->Items().OfType( SCH_SHEET_T );
+    auto                 sheets = root.LastScreen()->Items().OfType( SCH_SHEET_T );
     BOOST_REQUIRE( sheets.begin() != sheets.end() );
     auto* sheet = static_cast<SCH_SHEET*>( *sheets.begin() );
     BOOST_REQUIRE( !sheet->GetPins().empty() );
@@ -288,7 +289,7 @@ BOOST_AUTO_TEST_CASE( ERCHierarchySheetPinDanglingUsesCapturedContacts )
             schematic->ConnectionGraph()->RunERC();
             schematic->ResolveERCExclusionsPostUpdate();
             std::multiset<SIGNATURE> actual;
-            std::vector<SCH_ITEM*> markers;
+            std::vector<SCH_ITEM*>   markers;
 
             for( SCH_ITEM* item : root.LastScreen()->Items().OfType( SCH_MARKER_T ) )
             {
@@ -323,10 +324,10 @@ BOOST_AUTO_TEST_CASE( ERCHierarchySheetPinDanglingUsesCapturedContacts )
 
 BOOST_AUTO_TEST_CASE( ERCSimulationModelsBindAffectedSharedInstances )
 {
-    LOCALE_IO locale;
-    auto& enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
-    SCOPED_SET_RESET restore( enabled, enabled );
-    SETTINGS_MANAGER settings;
+    LOCALE_IO                  locale;
+    auto&                      enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
+    SCOPED_SET_RESET           restore( enabled, enabled );
+    SETTINGS_MANAGER           settings;
     std::unique_ptr<SCHEMATIC> schematic;
     KI_TEST::LoadSchematic( settings, "legacy_hierarchy/legacy_hierarchy", schematic );
     schematic->ErcSettings().SetSeverity( ERCE_SIMULATION_MODEL, RPT_SEVERITY_WARNING );
@@ -364,11 +365,14 @@ BOOST_AUTO_TEST_CASE( ERCSimulationModelsBindAffectedSharedInstances )
 
     BOOST_REQUIRE( symbol );
     const wxString library = wxFileName( wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir() )
-                                        + wxS( "spice_netlists/rectifier/diode.lib" ) ).GetFullPath();
+                                         + wxS( "spice_netlists/rectifier/diode.lib" ) )
+                                     .GetFullPath();
 
-    for( const auto& [name, value] : std::vector<std::pair<wxString, wxString>>{
-            { wxS( "Sim.Device" ), wxS( "D" ) }, { wxS( "Sim.Library" ), library },
-            { wxS( "Sim.Name" ), wxS( "DIODE1" ) }, { wxS( "Sim.Pins" ), wxS( "1=K 2=A" ) } } )
+    for( const auto& [name, value] :
+         std::vector<std::pair<wxString, wxString>>{ { wxS( "Sim.Device" ), wxS( "D" ) },
+                                                     { wxS( "Sim.Library" ), library },
+                                                     { wxS( "Sim.Name" ), wxS( "DIODE1" ) },
+                                                     { wxS( "Sim.Pins" ), wxS( "1=K 2=A" ) } } )
     {
         if( !symbol->GetField( name ) )
             symbol->AddField( SCH_FIELD( symbol, FIELD_T::USER, name ) );
@@ -381,8 +385,8 @@ BOOST_AUTO_TEST_CASE( ERCSimulationModelsBindAffectedSharedInstances )
         enabled = backend;
         std::map<KIID_PATH, int> validCounts;
 
-        for( const wxString& name : { wxString( "DIODE1" ), wxString( "MISSING_NATIVE_MODEL" ),
-                                     wxString( "DIODE${#}" ) } )
+        for( const wxString& name :
+             { wxString( "DIODE1" ), wxString( "MISSING_NATIVE_MODEL" ), wxString( "DIODE${#}" ) } )
         {
             symbol->GetField( wxS( "Sim.Name" ) )->SetText( name );
             refresh();
@@ -390,10 +394,10 @@ BOOST_AUTO_TEST_CASE( ERCSimulationModelsBindAffectedSharedInstances )
             for( const SCH_SHEET_PATH& displayed : paths )
             {
                 schematic->SetCurrentSheet( displayed );
-                ERC_TESTER tester( schematic.get() );
-                const int reported = tester.TestSimModelIssues();
-                std::set<KIID_PATH> affected;
-                size_t count = 0;
+                ERC_TESTER               tester( schematic.get() );
+                const int                reported = tester.TestSimModelIssues();
+                std::set<KIID_PATH>      affected;
+                size_t                   count = 0;
                 std::vector<SCH_MARKER*> markers;
 
                 for( SCH_ITEM* item : paths[0].LastScreen()->Items().OfType( SCH_MARKER_T ) )
@@ -443,10 +447,10 @@ BOOST_AUTO_TEST_CASE( ERCSimulationModelsBindAffectedSharedInstances )
 
 BOOST_AUTO_TEST_CASE( ERCDuplicateSheetsBindSharedParentInstances )
 {
-    LOCALE_IO locale;
-    auto& enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
-    SCOPED_SET_RESET restore( enabled, enabled );
-    SETTINGS_MANAGER settings;
+    LOCALE_IO                  locale;
+    auto&                      enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
+    SCOPED_SET_RESET           restore( enabled, enabled );
+    SETTINGS_MANAGER           settings;
     std::unique_ptr<SCHEMATIC> schematic;
     KI_TEST::LoadSchematic( settings, "issue25112/issue25112", schematic );
     schematic->ErcSettings().SetSeverity( ERCE_DUPLICATE_SHEET_NAME, RPT_SEVERITY_ERROR );
@@ -460,7 +464,7 @@ BOOST_AUTO_TEST_CASE( ERCDuplicateSheetsBindSharedParentInstances )
 
     BOOST_REQUIRE_EQUAL( parents.size(), 2 );
     BOOST_REQUIRE( parents[0].LastScreen() == parents[1].LastScreen() );
-    SCH_SCREEN* screen = parents[0].LastScreen();
+    SCH_SCREEN*             screen = parents[0].LastScreen();
     std::vector<SCH_SHEET*> children;
 
     for( SCH_ITEM* item : screen->Items().OfType( SCH_SHEET_T ) )
@@ -468,10 +472,10 @@ BOOST_AUTO_TEST_CASE( ERCDuplicateSheetsBindSharedParentInstances )
 
     BOOST_REQUIRE_EQUAL( children.size(), 2 );
     const std::set<KIID_PATH> expectedPaths{ parents[0].PathRef(), parents[1].PathRef() };
-    const auto checkReport = [&]( size_t expected )
+    const auto                checkReport = [&]( size_t expected )
     {
         ERC_REPORT report( schematic.get(), EDA_UNITS::MM );
-        wxString text = report.GetTextReport();
+        wxString   text = report.GetTextReport();
         BOOST_CHECK( text.Contains( children[0]->GetName() ) );
         const wxString message = ERC_ITEM::Create( ERCE_DUPLICATE_SHEET_NAME )->GetErrorMessage( true );
         BOOST_CHECK_EQUAL( text.Replace( message, wxEmptyString ), expected );
@@ -502,7 +506,7 @@ BOOST_AUTO_TEST_CASE( ERCDuplicateSheetsBindSharedParentInstances )
             schematic->SetCurrentSheet( displayed );
             ERC_TESTER tester( schematic.get() );
             BOOST_CHECK_EQUAL( tester.TestDuplicateSheetNames( true ), 2 );
-            std::set<KIID_PATH> actualPaths;
+            std::set<KIID_PATH>      actualPaths;
             std::vector<SCH_MARKER*> markers;
 
             for( SCH_ITEM* item : screen->Items().OfType( SCH_MARKER_T ) )
@@ -644,14 +648,15 @@ BOOST_AUTO_TEST_CASE( ERCDuplicateSheetsBindSharedParentInstances )
                 if( legacyString )
                 {
                     wxString data = wxString::Format( wxS( "duplicate_sheet_names|%d|%d|%s|%s" ),
-                            children[0]->GetPosition().x, children[0]->GetPosition().y,
-                            children[0]->m_Uuid.AsString(), children[1]->m_Uuid.AsString() );
+                                                      children[0]->GetPosition().x, children[0]->GetPosition().y,
+                                                      children[0]->m_Uuid.AsString(), children[1]->m_Uuid.AsString() );
 
                     if( format == 3 )
                         data += wxS( "|||" );
 
-                    BOOST_CHECK( ERC_EXCLUSION::FromLegacyStrings( schematic->Hierarchy(), data,
-                                                                   exclusion.GetComment() ) == exclusion );
+                    BOOST_CHECK(
+                            ERC_EXCLUSION::FromLegacyStrings( schematic->Hierarchy(), data, exclusion.GetComment() )
+                            == exclusion );
                     schematic->ErcSettings().m_ErcExclusionsLegacy.emplace( data, exclusion.GetComment() );
                 }
                 else
@@ -694,8 +699,9 @@ BOOST_AUTO_TEST_CASE( ERCDuplicateSheetsBindSharedParentInstances )
                         const bool expected = pathless || error->GetSpecificSheetPath() == target;
                         BOOST_CHECK_EQUAL( marker->IsExcluded(), expected );
                         const wxString comment = mixed && error->GetSpecificSheetPath() == target
-                                ? wxString( "Scoped duplicate-sheet exclusion" )
-                                : expected ? wxString( "Retained duplicate-sheet exclusion" ) : wxString();
+                                                         ? wxString( "Scoped duplicate-sheet exclusion" )
+                                                 : expected ? wxString( "Retained duplicate-sheet exclusion" )
+                                                            : wxString();
                         BOOST_CHECK_EQUAL( marker->GetComment(), comment );
                     }
 

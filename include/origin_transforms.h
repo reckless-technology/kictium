@@ -42,27 +42,28 @@ public:
      * Absolute coordinates require both translation and direction
      * inversion. Relative coordinates require only direction inversion.
      */
-    enum COORD_TYPES_T {
-        NOT_A_COORD,    //< A non-coordinate value, never transformed
-        ABS_X_COORD,    //< An absolute X coordinate
-        ABS_Y_COORD,    //< An absolute Y coordinate
-        REL_X_COORD,    //< A relative X coordinate
-        REL_Y_COORD,    //< A relative Y coordinate
+    enum COORD_TYPES_T
+    {
+        NOT_A_COORD, //< A non-coordinate value, never transformed
+        ABS_X_COORD, //< An absolute X coordinate
+        ABS_Y_COORD, //< An absolute Y coordinate
+        REL_X_COORD, //< A relative X coordinate
+        REL_Y_COORD, //< A relative Y coordinate
     };
 
     ~ORIGIN_TRANSFORMS() = default;
 
-    virtual int ToDisplay( int aValue, COORD_TYPES_T aCoordType ) const;
+    virtual int           ToDisplay( int aValue, COORD_TYPES_T aCoordType ) const;
     virtual long long int ToDisplay( long long int aValue, COORD_TYPES_T aCoordType ) const;
-    virtual double ToDisplay( double aValue, COORD_TYPES_T aCoordType ) const;
-    virtual double ToDisplay( const EDA_ANGLE& aValue, COORD_TYPES_T aCoordType ) const;
+    virtual double        ToDisplay( double aValue, COORD_TYPES_T aCoordType ) const;
+    virtual double        ToDisplay( const EDA_ANGLE& aValue, COORD_TYPES_T aCoordType ) const;
 
-    virtual int FromDisplay( int aValue, COORD_TYPES_T aCoordType ) const;
+    virtual int           FromDisplay( int aValue, COORD_TYPES_T aCoordType ) const;
     virtual long long int FromDisplay( long long int aValue, COORD_TYPES_T aCoordType ) const;
-    virtual double FromDisplay( double aValue, COORD_TYPES_T aCoordType ) const;
-    virtual EDA_ANGLE FromDisplay( const EDA_ANGLE& aValue, COORD_TYPES_T aCoordType ) const;
+    virtual double        FromDisplay( double aValue, COORD_TYPES_T aCoordType ) const;
+    virtual EDA_ANGLE     FromDisplay( const EDA_ANGLE& aValue, COORD_TYPES_T aCoordType ) const;
 
-    template<class T>
+    template <class T>
     T ToDisplayAbs( const T& aValue ) const
     {
         T displayValue;
@@ -72,7 +73,7 @@ public:
         return displayValue;
     }
 
-    template<class T>
+    template <class T>
     T ToDisplayRel( const T& aValue ) const
     {
         T displayValue;
@@ -82,7 +83,7 @@ public:
         return displayValue;
     }
 
-    template<class T>
+    template <class T>
     T FromDisplayAbs( const T& aValue ) const
     {
         T displayValue;
@@ -92,7 +93,7 @@ public:
         return displayValue;
     }
 
-    template<class T>
+    template <class T>
     T FromDisplayRel( const T& aValue ) const
     {
         T displayValue;
@@ -103,31 +104,31 @@ public:
     }
 
 protected:
-    template<class T>
+    template <class T>
     inline static T ToDisplayRel( T aInternalValue, bool aInvertAxis )
     {
         T displayValue = aInternalValue;
 
-       // Invert the direction if needed
+        // Invert the direction if needed
         if( aInvertAxis && ( displayValue != static_cast<T>( 0 ) ) )
             displayValue = -displayValue;
 
         return displayValue;
     }
 
-    template<class T>
+    template <class T>
     inline static T FromDisplayRel( T aDisplayValue, bool aInvertAxis )
     {
         T internalValue = aDisplayValue;
 
-       // Invert the direction if needed
+        // Invert the direction if needed
         if( aInvertAxis && ( internalValue != static_cast<T>( 0 ) ) )
             internalValue = -internalValue;
 
         return internalValue;
     }
 
-    template<class T>
+    template <class T>
     inline static T ToDisplayAbs( T aInternalValue, int aUserOrigin, bool aInvertAxis )
     {
         T displayValue = aInternalValue;
@@ -142,7 +143,7 @@ protected:
         return displayValue;
     }
 
-    template<class T>
+    template <class T>
     inline static T FromDisplayAbs( T aDisplayValue, int aUserOrigin, bool aInvertAxis )
     {
         T internalValue = aDisplayValue;

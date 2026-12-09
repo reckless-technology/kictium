@@ -50,8 +50,8 @@ struct ERC_REGRESSION_TEST_FIXTURE
 
 BOOST_FIXTURE_TEST_CASE( ERCWireEndpointsUsePublishedState, ERC_REGRESSION_TEST_FIXTURE )
 {
-    LOCALE_IO locale;
-    auto& enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
+    LOCALE_IO        locale;
+    auto&            enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
     SCOPED_SET_RESET restore( enabled, enabled );
     using DIAGNOSTIC = std::tuple<KIID, KIID_PATH, int, int, wxString>;
 
@@ -68,16 +68,16 @@ BOOST_FIXTURE_TEST_CASE( ERCWireEndpointsUsePublishedState, ERC_REGRESSION_TEST_
             m_schematic->ErcSettings().m_ERCSeverities[ERCE_UNCONNECTED_WIRE_ENDPOINT] = RPT_SEVERITY_ERROR;
             m_schematic->ConnectionGraph()->RunERC();
             SHEETLIST_ERC_ITEMS_PROVIDER errors( m_schematic.get() );
-            const auto diagnostics = [&]( bool aRecordExclusions = false )
+            const auto                   diagnostics = [&]( bool aRecordExclusions = false )
             {
                 errors.SetSeverities( RPT_SEVERITY_ERROR | RPT_SEVERITY_WARNING | RPT_SEVERITY_EXCLUSION );
-                std::multiset<DIAGNOSTIC> result;
+                std::multiset<DIAGNOSTIC>                        result;
                 std::vector<std::pair<SCH_SCREEN*, SCH_MARKER*>> markers;
 
                 for( int i = 0; i < errors.GetCount(); ++i )
                 {
                     const auto item = std::static_pointer_cast<ERC_ITEM>( errors.GetItem( i ) );
-                    auto* marker = static_cast<SCH_MARKER*>( item->GetParent() );
+                    auto*      marker = static_cast<SCH_MARKER*>( item->GetParent() );
 
                     if( aRecordExclusions )
                         marker->SetExcluded( true, "Retained endpoint" );
@@ -104,7 +104,7 @@ BOOST_FIXTURE_TEST_CASE( ERCWireEndpointsUsePublishedState, ERC_REGRESSION_TEST_
             m_schematic->RebuildConnectivity();
             BOOST_CHECK_EQUAL( m_schematic->ConnectionGraph()->RunERC(), expected.size() );
             std::set<SCH_SCREEN*> screens;
-            size_t markerCount = 0;
+            size_t                markerCount = 0;
 
             for( const SCH_SHEET_PATH& path : m_schematic->Hierarchy() )
             {
@@ -125,8 +125,8 @@ BOOST_FIXTURE_TEST_CASE( ERCWireEndpointsUsePublishedState, ERC_REGRESSION_TEST_
 
 BOOST_FIXTURE_TEST_CASE( ERCFloatingWiresUsePublishedConnectivity, ERC_REGRESSION_TEST_FIXTURE )
 {
-    LOCALE_IO locale;
-    auto& enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
+    LOCALE_IO        locale;
+    auto&            enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
     SCOPED_SET_RESET restore( enabled, enabled );
     using WIRE_GROUP = std::pair<KIID_PATH, std::vector<KIID>>;
 
@@ -150,7 +150,7 @@ BOOST_FIXTURE_TEST_CASE( ERCFloatingWiresUsePublishedConnectivity, ERC_REGRESSIO
             }
 
             SHEETLIST_ERC_ITEMS_PROVIDER errors( m_schematic.get() );
-            const auto diagnostics = [&]( bool aCanonical )
+            const auto                   diagnostics = [&]( bool aCanonical )
             {
                 errors.SetSeverities( RPT_SEVERITY_ERROR | RPT_SEVERITY_WARNING | RPT_SEVERITY_EXCLUSION );
                 std::multiset<WIRE_GROUP>                        result;
@@ -159,7 +159,7 @@ BOOST_FIXTURE_TEST_CASE( ERCFloatingWiresUsePublishedConnectivity, ERC_REGRESSIO
                 for( int i = 0; i < errors.GetCount(); ++i )
                 {
                     const auto item = std::static_pointer_cast<ERC_ITEM>( errors.GetItem( i ) );
-                    auto* marker = static_cast<SCH_MARKER*>( item->GetParent() );
+                    auto*      marker = static_cast<SCH_MARKER*>( item->GetParent() );
                     BOOST_CHECK_EQUAL( item->GetErrorCode(), ERCE_WIRE_DANGLING );
                     auto ids = item->GetIDs();
                     std::erase( ids, niluuid );
@@ -234,9 +234,9 @@ BOOST_FIXTURE_TEST_CASE( ERCUnconnectedWireEndpoints, ERC_REGRESSION_TEST_FIXTUR
 
         ERC_REPORT reportWriter( m_schematic.get(), EDA_UNITS::MM );
 
-        BOOST_CHECK_MESSAGE( errors.GetCount() == test.second,
-                             "Expected " << test.second << " errors in " << test.first.ToStdString()
-                                         << " but got " << errors.GetCount() << "\n"
-                                         << reportWriter.GetTextReport() );
+        BOOST_CHECK_MESSAGE( errors.GetCount() == test.second, "Expected " << test.second << " errors in "
+                                                                           << test.first.ToStdString() << " but got "
+                                                                           << errors.GetCount() << "\n"
+                                                                           << reportWriter.GetTextReport() );
     }
 }

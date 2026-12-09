@@ -43,10 +43,11 @@
 class DRC_TEST_PROVIDER_SILK_CLEARANCE : public DRC_TEST_PROVIDER
 {
 public:
-    DRC_TEST_PROVIDER_SILK_CLEARANCE ():
-        m_board( nullptr ),
-        m_largestClearance( 0 )
-    {}
+    DRC_TEST_PROVIDER_SILK_CLEARANCE() :
+            m_board( nullptr ),
+            m_largestClearance( 0 )
+    {
+    }
 
     virtual ~DRC_TEST_PROVIDER_SILK_CLEARANCE() = default;
 
@@ -55,9 +56,8 @@ public:
     virtual const wxString GetName() const override { return wxT( "silk_clearance" ); };
 
 private:
-
     BOARD* m_board;
-    int m_largestClearance;
+    int    m_largestClearance;
 };
 
 
@@ -74,9 +74,9 @@ bool DRC_TEST_PROVIDER_SILK_CLEARANCE::Run()
     bool checkIndividualMaskItems = m_board->GetDesignSettings().m_SolderMaskMinWidth <= 0;
 
     if( m_drcEngine->IsErrorLimitExceeded( DRCE_SILK_CLEARANCE )
-            && m_drcEngine->IsErrorLimitExceeded( DRCE_SILK_MASK_CLEARANCE) )
+        && m_drcEngine->IsErrorLimitExceeded( DRCE_SILK_MASK_CLEARANCE ) )
     {
-        return true;    // continue with other tests
+        return true; // continue with other tests
     }
 
     DRC_CONSTRAINT worstClearanceConstraint;
@@ -86,7 +86,7 @@ bool DRC_TEST_PROVIDER_SILK_CLEARANCE::Run()
         m_largestClearance = worstClearanceConstraint.m_Value.Min();
 
     if( !reportPhase( _( "Checking silkscreen for overlapping items..." ) ) )
-        return false;   // DRC cancelled
+        return false; // DRC cancelled
 
     DRC_RTREE silkTree;
     DRC_RTREE targetTree;
@@ -95,55 +95,51 @@ bool DRC_TEST_PROVIDER_SILK_CLEARANCE::Run()
     LSET      silkLayers = LSET( { F_SilkS, B_SilkS } );
     LSET      targetLayers = LSET::FrontMask() | LSET::BackMask() | LSET( { Edge_Cuts, Margin } );
 
-    auto countItems =
-            [&]( BOARD_ITEM* item [[maybe_unused]] ) -> bool
-            {
-                ++items;
-                return true;
-            };
+    auto countItems = [&]( BOARD_ITEM* item [[maybe_unused]] ) -> bool
+    {
+        ++items;
+        return true;
+    };
 
     // Rule areas are purely logical (no physical copper, mask, or silk) so they must never
     // participate in silk-clearance collisions.  Their effective shape now follows the
     // outline (so disallow checks can collide against them), which would otherwise cause
     // false silk-to-rule-area violations.
-    auto isRuleArea =
-            [&]( BOARD_ITEM* item ) -> bool
-            {
-                return item->Type() == PCB_ZONE_T && static_cast<ZONE*>( item )->GetIsRuleArea();
-            };
+    auto isRuleArea = [&]( BOARD_ITEM* item ) -> bool
+    {
+        return item->Type() == PCB_ZONE_T && static_cast<ZONE*>( item )->GetIsRuleArea();
+    };
 
-    auto addToSilkTree =
-            [&]( BOARD_ITEM* item ) -> bool
-            {
-                if( !reportProgress( ii++, items, progressDelta ) )
-                    return false;
+    auto addToSilkTree = [&]( BOARD_ITEM* item ) -> bool
+    {
+        if( !reportProgress( ii++, items, progressDelta ) )
+            return false;
 
-                if( isRuleArea( item ) )
-                    return true;
+        if( isRuleArea( item ) )
+            return true;
 
-                for( PCB_LAYER_ID layer : { F_SilkS, B_SilkS } )
-                {
-                    if( item->IsOnLayer( layer ) )
-                        silkTree.Insert( item, layer, SILK_CLEARANCE_CONSTRAINT, 0, ATOMIC_TABLES );
-                }
+        for( PCB_LAYER_ID layer : { F_SilkS, B_SilkS } )
+        {
+            if( item->IsOnLayer( layer ) )
+                silkTree.Insert( item, layer, SILK_CLEARANCE_CONSTRAINT, 0, ATOMIC_TABLES );
+        }
 
-                return true;
-            };
+        return true;
+    };
 
-    auto addToTargetTree =
-            [&]( BOARD_ITEM* item ) -> bool
-            {
-                if( !reportProgress( ii++, items, progressDelta ) )
-                    return false;
+    auto addToTargetTree = [&]( BOARD_ITEM* item ) -> bool
+    {
+        if( !reportProgress( ii++, items, progressDelta ) )
+            return false;
 
-                if( isRuleArea( item ) )
-                    return true;
+        if( isRuleArea( item ) )
+            return true;
 
-                for( PCB_LAYER_ID layer : LSET( item->GetLayerSet() & targetLayers ) )
-                    targetTree.Insert( item, layer, SILK_CLEARANCE_CONSTRAINT, 0, ATOMIC_TABLES );
+        for( PCB_LAYER_ID layer : LSET( item->GetLayerSet() & targetLayers ) )
+            targetTree.Insert( item, layer, SILK_CLEARANCE_CONSTRAINT, 0, ATOMIC_TABLES );
 
-                return true;
-            };
+        return true;
+    };
 
     forEachGeometryItem( s_allBasicItems, silkLayers, countItems );
     forEachGeometryItem( s_allBasicItems, targetLayers, countItems );
@@ -154,8 +150,7 @@ bool DRC_TEST_PROVIDER_SILK_CLEARANCE::Run()
     silkTree.Build();
     targetTree.Build();
 
-    REPORT_AUX( wxString::Format( wxT( "Testing %zu silkscreen features against %zu board items." ),
-                                  silkTree.size(),
+    REPORT_AUX( wxString::Format( wxT( "Testing %zu silkscreen features against %zu board items." ), silkTree.size(),
                                   targetTree.size() ) );
 
     // Cache the board-outline bounding box and per-subshape collision results so that each
@@ -174,29 +169,20 @@ bool DRC_TEST_PROVIDER_SILK_CLEARANCE::Run()
 
     std::unordered_map<const SHAPE*, bool> outlineCollisionCache;
 
-    const std::vector<DRC_RTREE::LAYER_PAIR> layerPairs =
-    {
-        DRC_RTREE::LAYER_PAIR( F_SilkS, F_SilkS ),
-        DRC_RTREE::LAYER_PAIR( F_SilkS, F_Mask ),
-        DRC_RTREE::LAYER_PAIR( F_SilkS, F_Adhes ),
-        DRC_RTREE::LAYER_PAIR( F_SilkS, F_Paste ),
-        DRC_RTREE::LAYER_PAIR( F_SilkS, F_CrtYd ),
-        DRC_RTREE::LAYER_PAIR( F_SilkS, F_Fab ),
-        DRC_RTREE::LAYER_PAIR( F_SilkS, F_Cu ),
-        DRC_RTREE::LAYER_PAIR( F_SilkS, Edge_Cuts ),
-        DRC_RTREE::LAYER_PAIR( F_SilkS, Margin ),
-        DRC_RTREE::LAYER_PAIR( B_SilkS, B_SilkS ),
-        DRC_RTREE::LAYER_PAIR( B_SilkS, B_Mask ),
-        DRC_RTREE::LAYER_PAIR( B_SilkS, B_Adhes ),
-        DRC_RTREE::LAYER_PAIR( B_SilkS, B_Paste ),
-        DRC_RTREE::LAYER_PAIR( B_SilkS, B_CrtYd ),
-        DRC_RTREE::LAYER_PAIR( B_SilkS, B_Fab ),
-        DRC_RTREE::LAYER_PAIR( B_SilkS, B_Cu ),
-        DRC_RTREE::LAYER_PAIR( B_SilkS, Edge_Cuts ),
-        DRC_RTREE::LAYER_PAIR( B_SilkS, Margin )
+    const std::vector<DRC_RTREE::LAYER_PAIR> layerPairs = {
+        DRC_RTREE::LAYER_PAIR( F_SilkS, F_SilkS ),   DRC_RTREE::LAYER_PAIR( F_SilkS, F_Mask ),
+        DRC_RTREE::LAYER_PAIR( F_SilkS, F_Adhes ),   DRC_RTREE::LAYER_PAIR( F_SilkS, F_Paste ),
+        DRC_RTREE::LAYER_PAIR( F_SilkS, F_CrtYd ),   DRC_RTREE::LAYER_PAIR( F_SilkS, F_Fab ),
+        DRC_RTREE::LAYER_PAIR( F_SilkS, F_Cu ),      DRC_RTREE::LAYER_PAIR( F_SilkS, Edge_Cuts ),
+        DRC_RTREE::LAYER_PAIR( F_SilkS, Margin ),    DRC_RTREE::LAYER_PAIR( B_SilkS, B_SilkS ),
+        DRC_RTREE::LAYER_PAIR( B_SilkS, B_Mask ),    DRC_RTREE::LAYER_PAIR( B_SilkS, B_Adhes ),
+        DRC_RTREE::LAYER_PAIR( B_SilkS, B_Paste ),   DRC_RTREE::LAYER_PAIR( B_SilkS, B_CrtYd ),
+        DRC_RTREE::LAYER_PAIR( B_SilkS, B_Fab ),     DRC_RTREE::LAYER_PAIR( B_SilkS, B_Cu ),
+        DRC_RTREE::LAYER_PAIR( B_SilkS, Edge_Cuts ), DRC_RTREE::LAYER_PAIR( B_SilkS, Margin )
     };
 
-    targetTree.QueryCollidingPairs( &silkTree, layerPairs,
+    targetTree.QueryCollidingPairs(
+            &silkTree, layerPairs,
             [&]( const DRC_RTREE::LAYER_PAIR& aLayers, DRC_RTREE::ITEM_WITH_SHAPE* aRefItemShape,
                  DRC_RTREE::ITEM_WITH_SHAPE* aTestItemShape, bool* aCollisionDetected ) -> bool
             {
@@ -208,7 +194,7 @@ bool DRC_TEST_PROVIDER_SILK_CLEARANCE::Run()
                 std::shared_ptr<SHAPE> hole;
 
                 if( m_drcEngine->IsErrorLimitExceeded( DRCE_SILK_CLEARANCE )
-                        && m_drcEngine->IsErrorLimitExceeded( DRCE_SILK_MASK_CLEARANCE ) )
+                    && m_drcEngine->IsErrorLimitExceeded( DRCE_SILK_MASK_CLEARANCE ) )
                 {
                     return false;
                 }
@@ -258,9 +244,9 @@ bool DRC_TEST_PROVIDER_SILK_CLEARANCE::Run()
                 }
 
                 int            errorCode = DRCE_SILK_CLEARANCE;
-                DRC_CONSTRAINT constraint = m_drcEngine->EvalRules( SILK_CLEARANCE_CONSTRAINT,
-                                                                    refItem, testItem, aLayers.second );
-                int            minClearance = -1;
+                DRC_CONSTRAINT constraint =
+                        m_drcEngine->EvalRules( SILK_CLEARANCE_CONSTRAINT, refItem, testItem, aLayers.second );
+                int minClearance = -1;
 
                 if( !constraint.IsNull() && constraint.GetSeverity() != RPT_SEVERITY_IGNORE )
                     minClearance = constraint.GetValue().Min();
@@ -282,7 +268,7 @@ bool DRC_TEST_PROVIDER_SILK_CLEARANCE::Run()
                 // Graphics are often compound shapes so ignore collisions between shapes in a
                 // single footprint or on the board (both parent footprints will be nullptr).
                 if( refItem->Type() == PCB_SHAPE_T && testItem->Type() == PCB_SHAPE_T
-                         && refItem->GetParentFootprint() == testItem->GetParentFootprint() )
+                    && refItem->GetParentFootprint() == testItem->GetParentFootprint() )
                 {
                     return true;
                 }
@@ -304,10 +290,8 @@ bool DRC_TEST_PROVIDER_SILK_CLEARANCE::Run()
 
                     if( minClearance > 0 )
                     {
-                        drcItem->SetErrorDetail( formatMsg( _( "(%s clearance %s; actual %s)" ),
-                                                            constraint.GetName(),
-                                                            minClearance,
-                                                            actual ) );
+                        drcItem->SetErrorDetail( formatMsg( _( "(%s clearance %s; actual %s)" ), constraint.GetName(),
+                                                            minClearance, actual ) );
                         drcItem->SetMeasurement( DRC_MEASUREMENT( minClearance, actual ) );
                     }
 
@@ -331,5 +315,5 @@ bool DRC_TEST_PROVIDER_SILK_CLEARANCE::Run()
 
 namespace detail
 {
-    static DRC_REGISTER_TEST_PROVIDER<DRC_TEST_PROVIDER_SILK_CLEARANCE> dummy;
+static DRC_REGISTER_TEST_PROVIDER<DRC_TEST_PROVIDER_SILK_CLEARANCE> dummy;
 }

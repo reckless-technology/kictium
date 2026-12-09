@@ -496,7 +496,7 @@ struct MODEL_GATE
     std::vector<MODEL_GATE_PIN>       logicalPins;
     std::vector<DEFINITION_REFERENCE> alternateDefinitions;
     std::vector<DEFINITION_REFERENCE> decalGroupMembers;
-    std::vector<MODEL_CONNECTOR_PIN>   connectorPins;
+    std::vector<MODEL_CONNECTOR_PIN>  connectorPins;
     std::vector<SOURCE_PROPERTY>      properties;
 
     bool operator==( const MODEL_GATE& ) const = default;
@@ -548,26 +548,26 @@ struct MODEL_SHEET
 
 struct MODEL_PLACEMENT
 {
-    PLACEMENT_ID                  id;
-    SOURCE_PROVENANCE             source;
-    SHEET_REFERENCE               sheet;
-    PART_TYPE_REFERENCE           partType;
-    std::optional<GATE_REFERENCE> gate;
-    DEFINITION_REFERENCE          definition;
+    PLACEMENT_ID                      id;
+    SOURCE_PROVENANCE                 source;
+    SHEET_REFERENCE                   sheet;
+    PART_TYPE_REFERENCE               partType;
+    std::optional<GATE_REFERENCE>     gate;
+    DEFINITION_REFERENCE              definition;
     std::vector<PLACED_PIN_REFERENCE> pins;
-    uint32_t                      unit = 1;
-    SOURCE_STRING                 reference;
-    SOURCE_POINT                  position;
-    int                           angle = 0;
-    bool                          mirrored = false;
-    uint16_t                      mirrorFlags = 0;
-    uint8_t                       itemVisibilityFlags = 0;
-    bool                          referenceVisible = true;
-    bool                          partTypeVisible = true;
-    bool                          pinNamesVisible = true;
-    bool                          pinNumbersVisible = true;
-    std::vector<MODEL_FIELD>      fields;
-    std::vector<SOURCE_PROPERTY>  properties;
+    uint32_t                          unit = 1;
+    SOURCE_STRING                     reference;
+    SOURCE_POINT                      position;
+    int                               angle = 0;
+    bool                              mirrored = false;
+    uint16_t                          mirrorFlags = 0;
+    uint8_t                           itemVisibilityFlags = 0;
+    bool                              referenceVisible = true;
+    bool                              partTypeVisible = true;
+    bool                              pinNamesVisible = true;
+    bool                              pinNumbersVisible = true;
+    std::vector<MODEL_FIELD>          fields;
+    std::vector<SOURCE_PROPERTY>      properties;
 
     bool operator==( const MODEL_PLACEMENT& ) const = default;
 };

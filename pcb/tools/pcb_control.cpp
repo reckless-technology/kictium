@@ -230,13 +230,14 @@ int PCB_CONTROL::DdImportFootprint( const TOOL_EVENT& aEvent )
 int PCB_CONTROL::IterateFootprint( const TOOL_EVENT& aEvent )
 {
     if( m_frame->IsType( FRAME_FOOTPRINT_VIEWER ) )
-        static_cast<FOOTPRINT_VIEWER_FRAME*>( m_frame )->SelectAndViewFootprint( aEvent.Parameter<FPVIEWER_CONSTANTS>() );
+        static_cast<FOOTPRINT_VIEWER_FRAME*>( m_frame )->SelectAndViewFootprint(
+                aEvent.Parameter<FPVIEWER_CONSTANTS>() );
 
     return 0;
 }
 
 
-template<class T>
+template <class T>
 void Flip( T& aValue )
 {
     aValue = !aValue;
@@ -332,11 +333,11 @@ void PCB_CONTROL::unfilledZoneCheck()
 
         infobar->RemoveAllButtons();
         infobar->AddLink( _( "Don't show again" ),
-                [&]( wxHyperlinkEvent& aEvent [[maybe_unused]] )
-                {
-                    Pgm().GetCommonSettings()->m_DoNotShowAgain.zone_fill_warning = true;
-                    m_frame->GetInfoBar()->Dismiss();
-                } );
+                          [&]( wxHyperlinkEvent& aEvent [[maybe_unused]] )
+                          {
+                              Pgm().GetCommonSettings()->m_DoNotShowAgain.zone_fill_warning = true;
+                              m_frame->GetInfoBar()->Dismiss();
+                          } );
 
         wxString msg;
         msg.Printf( _( "Not all zones are filled. Use Edit > Fill All Zones (%s) if you wish to see all fills." ),
@@ -455,9 +456,9 @@ int PCB_CONTROL::NetColorModeCycle( const TOOL_EVENT& aEvent [[maybe_unused]] )
 
     switch( opts.m_NetColorMode )
     {
-    case NET_COLOR_MODE::ALL:      opts.m_NetColorMode = NET_COLOR_MODE::RATSNEST; break;
-    case NET_COLOR_MODE::RATSNEST: opts.m_NetColorMode = NET_COLOR_MODE::OFF;      break;
-    case NET_COLOR_MODE::OFF:      opts.m_NetColorMode = NET_COLOR_MODE::ALL;      break;
+    case NET_COLOR_MODE::ALL: opts.m_NetColorMode = NET_COLOR_MODE::RATSNEST; break;
+    case NET_COLOR_MODE::RATSNEST: opts.m_NetColorMode = NET_COLOR_MODE::OFF; break;
+    case NET_COLOR_MODE::OFF: opts.m_NetColorMode = NET_COLOR_MODE::ALL; break;
     }
 
     m_frame->SetDisplayOptions( opts );
@@ -516,8 +517,8 @@ int PCB_CONTROL::LayerSwitch( const TOOL_EVENT& aEvent )
 
 int PCB_CONTROL::LayerNext( const TOOL_EVENT& aEvent [[maybe_unused]] )
 {
-    BOARD*       brd        = board();
-    PCB_LAYER_ID layer      = m_frame->GetActiveLayer();
+    BOARD*       brd = board();
+    PCB_LAYER_ID layer = m_frame->GetActiveLayer();
     bool         wraparound = false;
 
     if( !IsCopperLayer( layer ) )
@@ -551,7 +552,7 @@ int PCB_CONTROL::LayerNext( const TOOL_EVENT& aEvent [[maybe_unused]] )
         if( brd->IsLayerVisible( layer ) )
             break;
 
-        if( jj == 0 )   // the end of list is reached. Try from the beginning
+        if( jj == 0 ) // the end of list is reached. Try from the beginning
         {
             if( wraparound )
             {
@@ -575,8 +576,8 @@ int PCB_CONTROL::LayerNext( const TOOL_EVENT& aEvent [[maybe_unused]] )
 
 int PCB_CONTROL::LayerPrev( const TOOL_EVENT& aEvent [[maybe_unused]] )
 {
-    BOARD*       brd        = board();
-    PCB_LAYER_ID layer      = m_frame->GetActiveLayer();
+    BOARD*       brd = board();
+    PCB_LAYER_ID layer = m_frame->GetActiveLayer();
     bool         wraparound = false;
 
     if( !IsCopperLayer( layer ) )
@@ -610,7 +611,7 @@ int PCB_CONTROL::LayerPrev( const TOOL_EVENT& aEvent [[maybe_unused]] )
         if( brd->IsLayerVisible( layer ) )
             break;
 
-        if( ii == 0 )   // the start of list is reached. Try from the last
+        if( ii == 0 ) // the start of list is reached. Try from the last
         {
             if( wraparound )
             {
@@ -1152,7 +1153,7 @@ int PCB_CONTROL::GridPlaceOrigin( const TOOL_EVENT& aEvent )
 
         PCB_PICKER_TOOL* picker = m_toolMgr->GetTool<PCB_PICKER_TOOL>();
 
-        if( !picker )   // Happens in footprint wizard
+        if( !picker ) // Happens in footprint wizard
             return 0;
 
         // Deactivate other tools; particularly important if another PICKER is currently running
@@ -1172,7 +1173,7 @@ int PCB_CONTROL::GridPlaceOrigin( const TOOL_EVENT& aEvent )
                         settings->m_Display.m_DisplayOrigin = PCB_DISPLAY_ORIGIN::PCB_ORIGIN_GRID;
 
                     m_frame->UpdateStatusBar();
-                    return false;   // drill origin is a one-shot; don't continue with tool
+                    return false; // drill origin is a one-shot; don't continue with tool
                 } );
 
         picker->SetFinalizeHandler(
@@ -1723,13 +1724,13 @@ int PCB_CONTROL::Paste( const TOOL_EVENT& aEvent )
 
             pruneItemLayers( pastedItems );
 
-            cancelled = !placeBoardItems( &commit, pastedItems, true, true, mode == PASTE_MODE::UNIQUE_ANNOTATIONS,
-                                          false );
+            cancelled =
+                    !placeBoardItems( &commit, pastedItems, true, true, mode == PASTE_MODE::UNIQUE_ANNOTATIONS, false );
 
             if( !cancelled )
                 recordPastedItems( m_toolMgr, pastedItems );
         }
-        else    // isBoardEditor
+        else // isBoardEditor
         {
             // Fixup footprint component classes
             for( FOOTPRINT* fp : clipBoard->Footprints() )
@@ -1781,9 +1782,7 @@ int PCB_CONTROL::Paste( const TOOL_EVENT& aEvent )
         break;
     }
 
-    default:
-        m_frame->DisplayToolMsg( _( "Invalid clipboard contents" ) );
-        break;
+    default: m_frame->DisplayToolMsg( _( "Invalid clipboard contents" ) ); break;
     }
 
     if( cancelled )
@@ -2283,8 +2282,8 @@ int PCB_CONTROL::PlaceLinkedDesignBlock( const TOOL_EVENT& aEvent )
 
     // Get the associated design block
     DESIGN_BLOCK_PANE*            designBlockPane = editFrame->GetDesignBlockPane();
-    std::unique_ptr<DESIGN_BLOCK> designBlock( designBlockPane->GetDesignBlock( group->GetDesignBlockLibId(),
-                                                                                true, true ) );
+    std::unique_ptr<DESIGN_BLOCK> designBlock(
+            designBlockPane->GetDesignBlock( group->GetDesignBlockLibId(), true, true ) );
 
     if( !designBlock )
         return 1;
@@ -2334,8 +2333,8 @@ int PCB_CONTROL::SaveToLinkedDesignBlock( const TOOL_EVENT& aEvent [[maybe_unuse
 
     // Get the associated design block
     DESIGN_BLOCK_PANE*            designBlockPane = editFrame->GetDesignBlockPane();
-    std::unique_ptr<DESIGN_BLOCK> designBlock( designBlockPane->GetDesignBlock( group->GetDesignBlockLibId(),
-                                                                                true, true ) );
+    std::unique_ptr<DESIGN_BLOCK> designBlock(
+            designBlockPane->GetDesignBlock( group->GetDesignBlockLibId(), true, true ) );
 
     if( !designBlock )
         return 1;
@@ -2399,19 +2398,18 @@ bool PCB_CONTROL::placeBoardItems( BOARD_COMMIT* aCommit, std::vector<BOARD_ITEM
     // members); record old -> new so those references can be remapped once every item has its new id.
     // A grouped shape appears both as a top-level item and as a group child, so reset each item only
     // once -- a second reset would record a new->newer entry and corrupt the old->new mapping.
-    std::map<KIID, KIID>     idMap;
-    std::set<BOARD_ITEM*>    resetItems;
+    std::map<KIID, KIID>  idMap;
+    std::set<BOARD_ITEM*> resetItems;
 
-    auto resetUuidOnce =
-            [&]( BOARD_ITEM* aItem )
-            {
-                if( !resetItems.insert( aItem ).second )
-                    return;
+    auto resetUuidOnce = [&]( BOARD_ITEM* aItem )
+    {
+        if( !resetItems.insert( aItem ).second )
+            return;
 
-                KIID oldUuid = aItem->m_Uuid;
-                aItem->ResetUuid();
-                idMap[oldUuid] = aItem->m_Uuid;
-            };
+        KIID oldUuid = aItem->m_Uuid;
+        aItem->ResetUuid();
+        idMap[oldUuid] = aItem->m_Uuid;
+    };
 
     for( BOARD_ITEM* item : aItems )
     {
@@ -2483,11 +2481,12 @@ bool PCB_CONTROL::placeBoardItems( BOARD_COMMIT* aCommit, std::vector<BOARD_ITEM
         for( BOARD_ITEM* item : aItems )
         {
             item->RemapKIIDs( idMap );
-            item->RunOnChildren( [&]( BOARD_ITEM* aChild )
-                                 {
-                                     aChild->RemapKIIDs( idMap );
-                                 },
-                                 RECURSE_MODE::RECURSE );
+            item->RunOnChildren(
+                    [&]( BOARD_ITEM* aChild )
+                    {
+                        aChild->RemapKIIDs( idMap );
+                    },
+                    RECURSE_MODE::RECURSE );
         }
     }
 
@@ -2568,12 +2567,11 @@ int PCB_CONTROL::AppendBoard( PCB_IO& pi, const wxString& fileName, DESIGN_BLOCK
     for( BOARD_ITEM* item : existingItems )
         item->SetFlags( SKIP_STRUCT );
 
-    auto clearSkipStructOnExistingItems =
-            [&existingItems]()
-            {
-                for( BOARD_ITEM* item : existingItems )
-                    item->ClearFlags( SKIP_STRUCT );
-            };
+    auto clearSkipStructOnExistingItems = [&existingItems]()
+    {
+        for( BOARD_ITEM* item : existingItems )
+            item->ClearFlags( SKIP_STRUCT );
+    };
 
     std::map<wxString, wxString> oldProperties = brd->GetProperties();
     std::map<wxString, wxString> newProperties;
@@ -2582,8 +2580,8 @@ int PCB_CONTROL::AppendBoard( PCB_IO& pi, const wxString& fileName, DESIGN_BLOCK
     TITLE_BLOCK oldTitleBlock = brd->GetTitleBlock();
 
     // Keep also the count of copper layers, to adjust if necessary
-    int  initialCopperLayerCount = brd->GetCopperLayerCount();
-    LSET initialEnabledLayers = brd->GetEnabledLayers();
+    int                              initialCopperLayerCount = brd->GetCopperLayerCount();
+    LSET                             initialEnabledLayers = brd->GetEnabledLayers();
     std::map<PCB_LAYER_ID, wxString> initialLayerNames;
 
     for( PCB_LAYER_ID layer : initialEnabledLayers )
@@ -2726,8 +2724,7 @@ int PCB_CONTROL::AppendBoard( PCB_IO& pi, const wxString& fileName, DESIGN_BLOCK
     {
         WX_INFOBAR* infobar = editFrame->GetInfoBar();
         wxString    msg = wxString::Format( _( "Board changed from %d to %d copper layers, stackup updated." ),
-                                            initialCopperLayerCount,
-                                            brd->GetCopperLayerCount() );
+                                            initialCopperLayerCount, brd->GetCopperLayerCount() );
         infobar->ShowMessageFor( msg, 6000, wxICON_INFORMATION );
     }
 
@@ -2750,8 +2747,7 @@ int PCB_CONTROL::AppendBoard( PCB_IO& pi, const wxString& fileName, DESIGN_BLOCK
 
             for( EDA_ITEM* eda_item : selection )
             {
-                if( eda_item->IsBOARD_ITEM()
-                    && !static_cast<BOARD_ITEM*>( eda_item )->GetParentFootprint() )
+                if( eda_item->IsBOARD_ITEM() && !static_cast<BOARD_ITEM*>( eda_item )->GetParentFootprint() )
                 {
                     groupableCount++;
                 }
@@ -2784,8 +2780,7 @@ int PCB_CONTROL::AppendBoard( PCB_IO& pi, const wxString& fileName, DESIGN_BLOCK
 
                 for( EDA_ITEM* eda_item : selection )
                 {
-                    if( eda_item->IsBOARD_ITEM()
-                        && !static_cast<BOARD_ITEM*>( eda_item )->GetParentFootprint() )
+                    if( eda_item->IsBOARD_ITEM() && !static_cast<BOARD_ITEM*>( eda_item )->GetParentFootprint() )
                     {
                         commit->Modify( eda_item );
                         group->AddItem( eda_item );
@@ -3018,8 +3013,7 @@ int PCB_CONTROL::UpdateMessagePanel( const TOOL_EVENT& aEvent [[maybe_unused]] )
 
                 if( actual_clearance > -1 && actual_clearance < std::numeric_limits<int>::max() )
                 {
-                    msgItems.emplace_back( _( "Actual Clearance" ),
-                                           m_frame->MessageTextFromValue( actual_clearance ) );
+                    msgItems.emplace_back( _( "Actual Clearance" ), m_frame->MessageTextFromValue( actual_clearance ) );
                 }
             }
         }
@@ -3066,8 +3060,7 @@ int PCB_CONTROL::UpdateMessagePanel( const TOOL_EVENT& aEvent [[maybe_unused]] )
 
                     if( actual > -1 && actual < std::numeric_limits<int>::max() )
                     {
-                        msgItems.emplace_back( _( "Actual Hole Clearance" ),
-                                               m_frame->MessageTextFromValue( actual ) );
+                        msgItems.emplace_back( _( "Actual Hole Clearance" ), m_frame->MessageTextFromValue( actual ) );
                     }
                 }
             }
@@ -3125,7 +3118,7 @@ int PCB_CONTROL::UpdateMessagePanel( const TOOL_EVENT& aEvent [[maybe_unused]] )
                 typeCounts[item->Type()]++;
 
             // Check if all items are the same type
-            bool allSameType = ( typeCounts.size() == 1 );
+            bool    allSameType = ( typeCounts.size() == 1 );
             KICAD_T commonType = allSameType ? typeCounts.begin()->first : NOT_USED;
 
             if( allSameType )
@@ -3235,42 +3228,40 @@ int PCB_CONTROL::UpdateMessagePanel( const TOOL_EVENT& aEvent [[maybe_unused]] )
             // Lambda to accumulate track length if item is a track or arc, otherwise mark invalid
             std::function<void( EDA_ITEM* )> accumulateTrackLength;
 
-            accumulateTrackLength =
-                    [&]( EDA_ITEM* aItem )
-                    {
-                        if( aItem->Type() == PCB_TRACE_T || aItem->Type() == PCB_ARC_T )
-                        {
-                            selectedLength += static_cast<PCB_TRACK*>( aItem )->GetLength();
-                        }
-                        else if( aItem->Type() == PCB_VIA_T )
-                        {
-                            // zero 2D length
-                        }
-                        else if( aItem->Type() == PCB_SHAPE_T )
-                        {
-                            PCB_SHAPE* shape = static_cast<PCB_SHAPE*>( aItem );
+            accumulateTrackLength = [&]( EDA_ITEM* aItem )
+            {
+                if( aItem->Type() == PCB_TRACE_T || aItem->Type() == PCB_ARC_T )
+                {
+                    selectedLength += static_cast<PCB_TRACK*>( aItem )->GetLength();
+                }
+                else if( aItem->Type() == PCB_VIA_T )
+                {
+                    // zero 2D length
+                }
+                else if( aItem->Type() == PCB_SHAPE_T )
+                {
+                    PCB_SHAPE* shape = static_cast<PCB_SHAPE*>( aItem );
 
-                            if( shape->GetShape() == SHAPE_T::SEGMENT
-                                    || shape->GetShape() == SHAPE_T::ARC
-                                    || shape->GetShape() == SHAPE_T::BEZIER )
-                            {
-                                selectedLength += shape->GetLength();
-                            }
-                            else
-                            {
-                                lengthValid = false;
-                            }
-                        }
-                        // Use dynamic_cast to include PCB_GENERATORs.
-                        else if( PCB_GROUP* group = dynamic_cast<PCB_GROUP*>( aItem ) )
-                        {
-                            group->RunOnChildren( accumulateTrackLength, RECURSE_MODE::RECURSE );
-                        }
-                        else
-                        {
-                            lengthValid = false;
-                        }
-                    };
+                    if( shape->GetShape() == SHAPE_T::SEGMENT || shape->GetShape() == SHAPE_T::ARC
+                        || shape->GetShape() == SHAPE_T::BEZIER )
+                    {
+                        selectedLength += shape->GetLength();
+                    }
+                    else
+                    {
+                        lengthValid = false;
+                    }
+                }
+                // Use dynamic_cast to include PCB_GENERATORs.
+                else if( PCB_GROUP* group = dynamic_cast<PCB_GROUP*>( aItem ) )
+                {
+                    group->RunOnChildren( accumulateTrackLength, RECURSE_MODE::RECURSE );
+                }
+                else
+                {
+                    lengthValid = false;
+                }
+            };
 
             for( EDA_ITEM* item : selection )
             {
@@ -3280,8 +3271,7 @@ int PCB_CONTROL::UpdateMessagePanel( const TOOL_EVENT& aEvent [[maybe_unused]] )
 
             if( lengthValid )
             {
-                msgItems.emplace_back( _( "Selected 2D Length" ),
-                                       m_frame->MessageTextFromValue( selectedLength ) );
+                msgItems.emplace_back( _( "Selected 2D Length" ), m_frame->MessageTextFromValue( selectedLength ) );
             }
         }
 
@@ -3298,58 +3288,55 @@ int PCB_CONTROL::UpdateMessagePanel( const TOOL_EVENT& aEvent [[maybe_unused]] )
 
             std::function<void( EDA_ITEM* )> accumulateArea;
 
-            accumulateArea =
-                    [&]( EDA_ITEM* aItem )
+            accumulateArea = [&]( EDA_ITEM* aItem )
+            {
+                if( aItem->Type() == PCB_FOOTPRINT_T || aItem->Type() == PCB_MARKER_T )
+                {
+                    areaValid = false;
+                    return;
+                }
+
+                // An image has no physical area to contribute and no polygon
+                // representation, so leave it out without invalidating the total.
+                if( aItem->Type() == PCB_REFERENCE_IMAGE_T )
+                    return;
+
+                if( PCB_GROUP* group = dynamic_cast<PCB_GROUP*>( aItem ) )
+                {
+                    group->RunOnChildren( accumulateArea, RECURSE_MODE::RECURSE );
+                    return;
+                }
+
+                if( BOARD_ITEM* boardItem = dynamic_cast<BOARD_ITEM*>( aItem ) )
+                {
+                    boardItem->RunOnChildren( accumulateArea, RECURSE_MODE::NO_RECURSE );
+
+                    LSET itemLayers = boardItem->GetLayerSet() & enabledLayers;
+
+                    for( PCB_LAYER_ID layer : itemLayers )
                     {
-                        if( aItem->Type() == PCB_FOOTPRINT_T || aItem->Type() == PCB_MARKER_T )
-                        {
-                            areaValid = false;
-                            return;
-                        }
+                        boardItem->TransformShapeToPolySet( layerPolys[layer], layer, 0, ARC_LOW_DEF, ERROR_INSIDE );
 
-                        // An image has no physical area to contribute and no polygon
-                        // representation, so leave it out without invalidating the total.
-                        if( aItem->Type() == PCB_REFERENCE_IMAGE_T )
-                            return;
+                        if( enabledCopper.Contains( layer ) )
+                            hasCopper = true;
+                        else
+                            hasNonCopper = true;
+                    }
 
-                        if( PCB_GROUP* group = dynamic_cast<PCB_GROUP*>( aItem ) )
-                        {
-                            group->RunOnChildren( accumulateArea, RECURSE_MODE::RECURSE );
-                            return;
-                        }
+                    if( aItem->Type() == PCB_PAD_T && static_cast<PAD*>( aItem )->HasHole() )
+                    {
+                        static_cast<PAD*>( aItem )->TransformHoleToPolygon( holes, 0, ARC_LOW_DEF, ERROR_OUTSIDE );
+                    }
+                    else if( aItem->Type() == PCB_VIA_T )
+                    {
+                        PCB_VIA* via = static_cast<PCB_VIA*>( aItem );
+                        VECTOR2I center = via->GetPosition();
+                        int      R = via->GetDrillValue() / 2;
 
-                        if( BOARD_ITEM* boardItem = dynamic_cast<BOARD_ITEM*>( aItem ) )
-                        {
-                            boardItem->RunOnChildren( accumulateArea, RECURSE_MODE::NO_RECURSE );
-
-                            LSET itemLayers = boardItem->GetLayerSet() & enabledLayers;
-
-                            for( PCB_LAYER_ID layer : itemLayers )
-                            {
-                                boardItem->TransformShapeToPolySet( layerPolys[layer], layer, 0,
-                                                                    ARC_LOW_DEF, ERROR_INSIDE );
-
-                                if( enabledCopper.Contains( layer ) )
-                                    hasCopper = true;
-                                else
-                                    hasNonCopper = true;
-                            }
-
-                            if( aItem->Type() == PCB_PAD_T && static_cast<PAD*>( aItem )->HasHole() )
-                            {
-                                static_cast<PAD*>( aItem )->TransformHoleToPolygon( holes, 0, ARC_LOW_DEF,
-                                                                                    ERROR_OUTSIDE );
-                            }
-                            else if( aItem->Type() == PCB_VIA_T )
-                            {
-                                PCB_VIA* via = static_cast<PCB_VIA*>( aItem );
-                                VECTOR2I center = via->GetPosition();
-                                int      R = via->GetDrillValue() / 2;
-
-                                TransformCircleToPolygon( holes, center, R, ARC_LOW_DEF, ERROR_OUTSIDE );
-                            }
-                        }
-                    };
+                        TransformCircleToPolygon( holes, center, R, ARC_LOW_DEF, ERROR_OUTSIDE );
+                    }
+                }
+            };
 
             for( EDA_ITEM* item : selection )
             {
@@ -3380,8 +3367,7 @@ int PCB_CONTROL::UpdateMessagePanel( const TOOL_EVENT& aEvent [[maybe_unused]] )
                 else
                     areaLabel = _( "Selected 2D Total Area" );
 
-                msgItems.emplace_back( areaLabel,
-                                       m_frame->MessageTextFromValue( area, true, EDA_DATA_TYPE::AREA ) );
+                msgItems.emplace_back( areaLabel, m_frame->MessageTextFromValue( area, true, EDA_DATA_TYPE::AREA ) );
             }
         }
     }
@@ -3396,8 +3382,8 @@ int PCB_CONTROL::UpdateMessagePanel( const TOOL_EVENT& aEvent [[maybe_unused]] )
     PCB_BASE_EDIT_FRAME* editFrame = dynamic_cast<PCB_BASE_EDIT_FRAME*>( m_frame );
     if( editFrame )
     {
-        BOARD_ITEM* selectedItem = ( selection.GetSize() == 1 ) ? dynamic_cast<BOARD_ITEM*>( selection.Front() )
-                                                                : nullptr;
+        BOARD_ITEM* selectedItem =
+                ( selection.GetSize() == 1 ) ? dynamic_cast<BOARD_ITEM*>( selection.Front() ) : nullptr;
         editFrame->UpdateVertexEditorSelection( selectedItem );
     }
 
@@ -3452,8 +3438,7 @@ int PCB_CONTROL::PlaceStackup( const TOOL_EVENT& aEvent [[maybe_unused]] )
     // Seeded from the user's units once. After that the table keeps its own
     table->SetUnits( ToGeneratedTableUnits( m_frame->GetUserUnits() ) );
 
-    return placeGeneratedTable( std::move( table ),
-                                _( "No documentation layer is enabled to hold a stackup table." ),
+    return placeGeneratedTable( std::move( table ), _( "No documentation layer is enabled to hold a stackup table." ),
                                 _( "Place Board Stackup Table" ) );
 }
 
@@ -3491,9 +3476,9 @@ PCB_LAYER_ID PCB_CONTROL::pickDocumentationLayer( const std::function<bool( PCB_
     // feature being broken
     if( !board->IsLayerVisible( layer ) )
     {
-        m_frame->ShowInfoBarWarning( wxString::Format(
-                _( "Layer '%s' is hidden; nothing will be shown until you make it visible." ),
-                board->GetLayerName( layer ) ) );
+        m_frame->ShowInfoBarWarning(
+                wxString::Format( _( "Layer '%s' is hidden; nothing will be shown until you make it visible." ),
+                                  board->GetLayerName( layer ) ) );
     }
 
     return layer;
@@ -3512,11 +3497,10 @@ int PCB_CONTROL::placeGeneratedTable( std::unique_ptr<PCB_GENERATED_TABLE> aTabl
 
     // Copper, silk, mask, paste, adhesive, Edge.Cuts, Margin and courtyard are manufacturing
     // inputs a table would corrupt. Unlike a map, a table may share a layer with another
-    const auto available =
-            [board]( PCB_LAYER_ID aLayer )
-            {
-                return DocumentationLayers().Contains( aLayer ) && board->IsLayerEnabled( aLayer );
-            };
+    const auto available = [board]( PCB_LAYER_ID aLayer )
+    {
+        return DocumentationLayers().Contains( aLayer ) && board->IsLayerEnabled( aLayer );
+    };
 
     const PCB_LAYER_ID layer = pickDocumentationLayer( available, aNoLayerMessage );
 
@@ -3573,20 +3557,19 @@ int PCB_CONTROL::PlaceDrillMap( const TOOL_EVENT& aEvent [[maybe_unused]] )
 
     // Two maps on one layer would overdraw each other's marks, so an occupied layer is no
     // more available than one that cannot hold a map at all
-    const auto available =
-            [&]( PCB_LAYER_ID aLayer )
-            {
-                if( !DocumentationLayers().Contains( aLayer ) || !board->IsLayerEnabled( aLayer ) )
-                    return false;
+    const auto available = [&]( PCB_LAYER_ID aLayer )
+    {
+        if( !DocumentationLayers().Contains( aLayer ) || !board->IsLayerEnabled( aLayer ) )
+            return false;
 
-                for( const BOARD_ITEM* item : board->Drawings() )
-                {
-                    if( item->Type() == PCB_DRILL_MAP_T && item->GetLayer() == aLayer )
-                        return false;
-                }
+        for( const BOARD_ITEM* item : board->Drawings() )
+        {
+            if( item->Type() == PCB_DRILL_MAP_T && item->GetLayer() == aLayer )
+                return false;
+        }
 
-                return true;
-            };
+        return true;
+    };
 
     const PCB_LAYER_ID layer =
             pickDocumentationLayer( available, _( "Every documentation layer already has a drill map." ) );
@@ -3613,7 +3596,6 @@ int PCB_CONTROL::PlaceDrillMap( const TOOL_EVENT& aEvent [[maybe_unused]] )
 
 int PCB_CONTROL::ShowDrillGroups( const TOOL_EVENT& aEvent [[maybe_unused]] )
 {
-
     PCB_EDIT_FRAME* frame = dynamic_cast<PCB_EDIT_FRAME*>( m_frame );
 
     if( !frame )
@@ -3703,16 +3685,14 @@ int PCB_CONTROL::CollectAndEmbed3DModels( const TOOL_EVENT& aEvent [[maybe_unuse
                 continue;
 
             wxString fullPath =
-                    resolver ? resolver->ResolvePath( model.m_Filename, workingPath, stack )
-                             : model.m_Filename;
+                    resolver ? resolver->ResolvePath( model.m_Filename, workingPath, stack ) : model.m_Filename;
 
             wxFileName fname( fullPath );
             wxString   ext = fname.GetExt().Upper();
 
             if( fname.Exists() )
             {
-                if( EMBEDDED_FILES::EMBEDDED_FILE* file =
-                            brd->GetEmbeddedFiles()->AddFile( fname, false ) )
+                if( EMBEDDED_FILES::EMBEDDED_FILE* file = brd->GetEmbeddedFiles()->AddFile( fname, false ) )
                 {
                     model.m_Filename = file->GetLink();
                     fpModified = true;
@@ -3736,8 +3716,7 @@ int PCB_CONTROL::CollectAndEmbed3DModels( const TOOL_EVENT& aEvent [[maybe_unuse
 
                         for( const auto& alt : alts )
                         {
-                            wxFileName altFile( fname.GetPath(),
-                                                fname.GetName() + wxT( "." ) + alt );
+                            wxFileName altFile( fname.GetPath(), fname.GetName() + wxT( "." ) + alt );
 
                             if( altFile.IsOk() && altFile.FileExists() )
                             {

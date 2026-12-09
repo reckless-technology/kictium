@@ -31,9 +31,9 @@ public:
     DIALOG_DESTINATION( wxWindow* aParent, JOBSET* aJobsFile, JOBSET_DESTINATION* aDestination );
 
 private:
-    virtual void onOutputPathBrowseClicked(wxCommandEvent& event) override;
-    void onDeselectAllClicked(wxCommandEvent& event);
-    void onIncludeJobsCheck(wxCommandEvent& event);
+    virtual void onOutputPathBrowseClicked( wxCommandEvent& event ) override;
+    void         onDeselectAllClicked( wxCommandEvent& event );
+    void         onIncludeJobsCheck( wxCommandEvent& event );
 
     bool TransferDataFromWindow() override;
     bool TransferDataToWindow() override;
@@ -43,5 +43,3 @@ private:
     JOBSET_DESTINATION*     m_destination;
     std::map<int, wxString> m_onlyMap;
 };
-
-

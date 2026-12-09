@@ -88,8 +88,7 @@ int PL_EDITOR_CONTROL::PageSetup( const TOOL_EVENT& aEvent [[maybe_unused]] )
     m_frame->SaveCopyInUndoList();
 
     DIALOG_PAGES_SETTINGS dlg( m_frame, nullptr, drawSheetIUScale.IU_PER_MILS,
-                               VECTOR2I( MAX_PAGE_SIZE_EESCHEMA_MILS,
-                                         MAX_PAGE_SIZE_EESCHEMA_MILS ) );
+                               VECTOR2I( MAX_PAGE_SIZE_EESCHEMA_MILS, MAX_PAGE_SIZE_EESCHEMA_MILS ) );
     dlg.SetWksFileName( m_frame->GetCurrentFileName() );
     dlg.EnableWksFileNamePicker( false );
 
@@ -180,23 +179,23 @@ int PL_EDITOR_CONTROL::GridResetOrigin( const TOOL_EVENT& aEvent [[maybe_unused]
 
 void PL_EDITOR_CONTROL::setTransitions()
 {
-    Go( &PL_EDITOR_CONTROL::New,                   ACTIONS::doNew.MakeEvent() );
-    Go( &PL_EDITOR_CONTROL::Open,                  ACTIONS::open.MakeEvent() );
-    Go( &PL_EDITOR_CONTROL::Save,                  ACTIONS::save.MakeEvent() );
-    Go( &PL_EDITOR_CONTROL::SaveAs,                ACTIONS::saveAs.MakeEvent() );
-    Go( &PL_EDITOR_CONTROL::Print,                 ACTIONS::print.MakeEvent() );
-    Go( &PL_EDITOR_CONTROL::Plot,                  ACTIONS::plot.MakeEvent() );
+    Go( &PL_EDITOR_CONTROL::New, ACTIONS::doNew.MakeEvent() );
+    Go( &PL_EDITOR_CONTROL::Open, ACTIONS::open.MakeEvent() );
+    Go( &PL_EDITOR_CONTROL::Save, ACTIONS::save.MakeEvent() );
+    Go( &PL_EDITOR_CONTROL::SaveAs, ACTIONS::saveAs.MakeEvent() );
+    Go( &PL_EDITOR_CONTROL::Print, ACTIONS::print.MakeEvent() );
+    Go( &PL_EDITOR_CONTROL::Plot, ACTIONS::plot.MakeEvent() );
 
-    Go( &PL_EDITOR_CONTROL::PageSetup,             PL_ACTIONS::previewSettings.MakeEvent() );
-    Go( &PL_EDITOR_CONTROL::ShowInspector,         PL_ACTIONS::showInspector.MakeEvent() );
+    Go( &PL_EDITOR_CONTROL::PageSetup, PL_ACTIONS::previewSettings.MakeEvent() );
+    Go( &PL_EDITOR_CONTROL::ShowInspector, PL_ACTIONS::showInspector.MakeEvent() );
     Go( &PL_EDITOR_CONTROL::TitleBlockDisplayMode, PL_ACTIONS::layoutEditMode.MakeEvent() );
     Go( &PL_EDITOR_CONTROL::TitleBlockDisplayMode, PL_ACTIONS::layoutNormalMode.MakeEvent() );
 
-    Go( &PL_EDITOR_CONTROL::GridResetOrigin,       ACTIONS::gridResetOrigin.MakeEvent() );
+    Go( &PL_EDITOR_CONTROL::GridResetOrigin, ACTIONS::gridResetOrigin.MakeEvent() );
 
-    Go( &PL_EDITOR_CONTROL::UpdateMessagePanel,    EVENTS::SelectedEvent );
-    Go( &PL_EDITOR_CONTROL::UpdateMessagePanel,    EVENTS::UnselectedEvent );
-    Go( &PL_EDITOR_CONTROL::UpdateMessagePanel,    EVENTS::ClearedEvent );
-    Go( &PL_EDITOR_CONTROL::UpdateMessagePanel,    EVENTS::SelectedItemsModified );
-    Go( &PL_EDITOR_CONTROL::UpdateMessagePanel,    ACTIONS::updateUnits.MakeEvent() );
+    Go( &PL_EDITOR_CONTROL::UpdateMessagePanel, EVENTS::SelectedEvent );
+    Go( &PL_EDITOR_CONTROL::UpdateMessagePanel, EVENTS::UnselectedEvent );
+    Go( &PL_EDITOR_CONTROL::UpdateMessagePanel, EVENTS::ClearedEvent );
+    Go( &PL_EDITOR_CONTROL::UpdateMessagePanel, EVENTS::SelectedItemsModified );
+    Go( &PL_EDITOR_CONTROL::UpdateMessagePanel, ACTIONS::updateUnits.MakeEvent() );
 }

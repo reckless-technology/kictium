@@ -76,20 +76,18 @@ BOOST_AUTO_TEST_CASE( DuplicateCarriesFullyContainedConstraints )
     PCB_SHAPE* seg3 = addSegment( *board, { 0, 20 * MM }, { 10 * MM, 20 * MM } );
 
     // A coincident between the touching endpoints of the two duplicated segments.
-    PCB_CONSTRAINT* coincident = addConstraint(
-            *board, PCB_CONSTRAINT_TYPE::COINCIDENT,
-            { { seg1->m_Uuid, CONSTRAINT_ANCHOR::END }, { seg2->m_Uuid, CONSTRAINT_ANCHOR::START } } );
+    PCB_CONSTRAINT* coincident =
+            addConstraint( *board, PCB_CONSTRAINT_TYPE::COINCIDENT,
+                           { { seg1->m_Uuid, CONSTRAINT_ANCHOR::END }, { seg2->m_Uuid, CONSTRAINT_ANCHOR::START } } );
 
     // An internal constraint on the arc alone.
-    PCB_CONSTRAINT* arcAngle =
-            addConstraint( *board, PCB_CONSTRAINT_TYPE::ARC_ANGLE,
-                           { { arc->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } }, 90.0 );
+    PCB_CONSTRAINT* arcAngle = addConstraint( *board, PCB_CONSTRAINT_TYPE::ARC_ANGLE,
+                                              { { arc->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } }, 90.0 );
     arcAngle->SetDriving( true );
 
     // A constraint reaching outside the duplicated set; it must be dropped.
     addConstraint( *board, PCB_CONSTRAINT_TYPE::PARALLEL,
-                   { { seg1->m_Uuid, CONSTRAINT_ANCHOR::WHOLE },
-                     { seg3->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } } );
+                   { { seg1->m_Uuid, CONSTRAINT_ANCHOR::WHOLE }, { seg3->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } } );
 
     PCB_SHAPE* dupSeg1 = duplicateShape( *board, seg1 );
     PCB_SHAPE* dupSeg2 = duplicateShape( *board, seg2 );
@@ -142,8 +140,7 @@ BOOST_AUTO_TEST_CASE( DuplicateDropsConstraintOutsideScope )
     PCB_SHAPE* seg2 = addSegment( *board, { 0, 5 * MM }, { 10 * MM, 5 * MM } );
 
     addConstraint( *board, PCB_CONSTRAINT_TYPE::PARALLEL,
-                   { { seg1->m_Uuid, CONSTRAINT_ANCHOR::WHOLE },
-                     { seg2->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } } );
+                   { { seg1->m_Uuid, CONSTRAINT_ANCHOR::WHOLE }, { seg2->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } } );
 
     // Duplicate an unrelated segment only; the parallel touches neither duplicated item.
     PCB_SHAPE* other = addSegment( *board, { 0, 30 * MM }, { 10 * MM, 30 * MM } );
@@ -177,23 +174,22 @@ BOOST_AUTO_TEST_CASE( GroupDuplicatePairsMembersForConstraintRemap )
                    { { seg1->m_Uuid, CONSTRAINT_ANCHOR::END }, { seg2->m_Uuid, CONSTRAINT_ANCHOR::START } } );
 
     std::map<KIID, KIID> idMap;
-    PCB_GROUP* dupGroup = group->DeepDuplicate( IGNORE_PARENT_GROUP, nullptr, &idMap );
+    PCB_GROUP*           dupGroup = group->DeepDuplicate( IGNORE_PARENT_GROUP, nullptr, &idMap );
 
     // Resolve each original to its paired duplicate and check geometry matches
     // fails if the two groups are walked in uncorrelated order
-    auto dupeByOrig =
-            [&]( const PCB_SHAPE* aOrig ) -> const PCB_SHAPE*
-            {
-                KIID dupId = idMap.at( aOrig->m_Uuid );
+    auto dupeByOrig = [&]( const PCB_SHAPE* aOrig ) -> const PCB_SHAPE*
+    {
+        KIID dupId = idMap.at( aOrig->m_Uuid );
 
-                for( EDA_ITEM* member : dupGroup->GetItems() )
-                {
-                    if( member->m_Uuid == dupId )
-                        return static_cast<const PCB_SHAPE*>( member );
-                }
+        for( EDA_ITEM* member : dupGroup->GetItems() )
+        {
+            if( member->m_Uuid == dupId )
+                return static_cast<const PCB_SHAPE*>( member );
+        }
 
-                return nullptr;
-            };
+        return nullptr;
+    };
 
     const PCB_SHAPE* dupSeg1 = dupeByOrig( seg1 );
     const PCB_SHAPE* dupSeg2 = dupeByOrig( seg2 );
@@ -232,15 +228,14 @@ BOOST_AUTO_TEST_CASE( FootprintDuplicateRepointsInternalConstraints )
     FOOTPRINT* fp = new FOOTPRINT( board.get() );
     board->Add( fp );
 
-    auto addFpSegment =
-            [&]( const VECTOR2I& aStart, const VECTOR2I& aEnd ) -> PCB_SHAPE*
-            {
-                PCB_SHAPE* seg = new PCB_SHAPE( fp, SHAPE_T::SEGMENT );
-                seg->SetStart( aStart );
-                seg->SetEnd( aEnd );
-                fp->Add( seg );
-                return seg;
-            };
+    auto addFpSegment = [&]( const VECTOR2I& aStart, const VECTOR2I& aEnd ) -> PCB_SHAPE*
+    {
+        PCB_SHAPE* seg = new PCB_SHAPE( fp, SHAPE_T::SEGMENT );
+        seg->SetStart( aStart );
+        seg->SetEnd( aEnd );
+        fp->Add( seg );
+        return seg;
+    };
 
     PCB_SHAPE* a = addFpSegment( { 0, 0 }, { 10 * MM, 0 } );
     PCB_SHAPE* b = addFpSegment( { 0, 5 * MM }, { 10 * MM, 6 * MM } );
@@ -255,8 +250,12 @@ BOOST_AUTO_TEST_CASE( FootprintDuplicateRepointsInternalConstraints )
     BOOST_REQUIRE_EQUAL( dupe->Constraints().size(), 1 );
 
     std::set<KIID> dupeChildIds;
-    dupe->RunOnChildren( [&]( BOARD_ITEM* aChild ) { dupeChildIds.insert( aChild->m_Uuid ); },
-                         RECURSE_MODE::RECURSE );
+    dupe->RunOnChildren(
+            [&]( BOARD_ITEM* aChild )
+            {
+                dupeChildIds.insert( aChild->m_Uuid );
+            },
+            RECURSE_MODE::RECURSE );
 
     const PCB_CONSTRAINT* dupeConstraint = dupe->Constraints().front();
     BOOST_REQUIRE_EQUAL( dupeConstraint->GetMembers().size(), 2 );

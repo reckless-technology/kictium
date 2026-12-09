@@ -50,9 +50,9 @@ struct ACTION_CONDITIONS
 {
     ACTION_CONDITIONS()
     {
-        checkCondition  = SELECTION_CONDITIONS::ShowNever;      // Never check by default
-        enableCondition = SELECTION_CONDITIONS::ShowAlways;     // Always enable by default
-        showCondition   = SELECTION_CONDITIONS::ShowAlways;     // Always show by default
+        checkCondition = SELECTION_CONDITIONS::ShowNever;   // Never check by default
+        enableCondition = SELECTION_CONDITIONS::ShowAlways; // Always enable by default
+        showCondition = SELECTION_CONDITIONS::ShowAlways;   // Always show by default
     }
 
     ACTION_CONDITIONS& Check( const SELECTION_CONDITION& aCondition )
@@ -96,9 +96,9 @@ struct ACTION_CONDITIONS
         return enableCondition;
     }
 
-    SELECTION_CONDITION checkCondition;     ///< Returns true if the UI control should be checked
-    SELECTION_CONDITION enableCondition;    ///< Returns true if the UI control should be enabled
-    SELECTION_CONDITION showCondition;      ///< Returns true if the UI control should be shown
+    SELECTION_CONDITION checkCondition;  ///< Returns true if the UI control should be checked
+    SELECTION_CONDITION enableCondition; ///< Returns true if the UI control should be enabled
+    SELECTION_CONDITION showCondition;   ///< Returns true if the UI control should be shown
 
     /// Optional separate condition for hotkey dispatch (when empty, enableCondition is used)
     std::optional<SELECTION_CONDITION> hotkeyCondition;
@@ -271,23 +271,23 @@ private:
 
 private:
     /// Tool manager needed to run actions
-    TOOL_MANAGER*                           m_toolMgr;
+    TOOL_MANAGER* m_toolMgr;
 
     /// Map for indexing actions by their names
-    std::map<std::string, TOOL_ACTION*>     m_actionNameIndex;
+    std::map<std::string, TOOL_ACTION*> m_actionNameIndex;
 
     /// Map for recording actions that have custom UI IDs
-    std::map<int, TOOL_ACTION*>             m_customUIIdIndex;
+    std::map<int, TOOL_ACTION*> m_customUIIdIndex;
 
     /// Map for indexing actions by their hotkeys
-    std::map<int, std::list<TOOL_ACTION*> > m_actionHotKeys;
+    std::map<int, std::list<TOOL_ACTION*>> m_actionHotKeys;
 
     /// Quick action<->hot key lookup
-    std::map<int, int>                      m_hotkeys;
+    std::map<int, int> m_hotkeys;
 
     /// Map the command ID that wx uses for the action to the UI conditions for the
     /// menu/toolbar items
-    std::map<int, ACTION_CONDITIONS>        m_uiConditions;
+    std::map<int, ACTION_CONDITIONS> m_uiConditions;
 };
 
 #endif /* ACTION_MANAGER_H_ */

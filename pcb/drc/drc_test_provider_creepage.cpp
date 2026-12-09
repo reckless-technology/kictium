@@ -49,7 +49,8 @@ class DRC_TEST_PROVIDER_CREEPAGE : public DRC_TEST_PROVIDER
 public:
     DRC_TEST_PROVIDER_CREEPAGE() :
             DRC_TEST_PROVIDER()
-    {}
+    {
+    }
 
     virtual ~DRC_TEST_PROVIDER_CREEPAGE() = default;
 
@@ -61,19 +62,18 @@ public:
 
 private:
     int testCreepage();
-    int testCreepage( CREEPAGE_GRAPH& aGraph, int aNetCodeA, int aNetCodeB, PCB_LAYER_ID aLayer,
-                      double aMaxCreepage, bool aHasConditional );
+    int testCreepage( CREEPAGE_GRAPH& aGraph, int aNetCodeA, int aNetCodeB, PCB_LAYER_ID aLayer, double aMaxCreepage,
+                      bool aHasConditional );
 
     /// Realtime (V2) batch path, gated by the RealtimeCreepage advanced config flag.
-    int  testCreepageV2( const std::vector<int>& aNetcodes, double aMaxCreepage, bool aHasConditional );
+    int testCreepageV2( const std::vector<int>& aNetcodes, double aMaxCreepage, bool aHasConditional );
 
     /// Constraint from geometry-less net/layer placeholders; exact only when no rule is conditional.
     DRC_CONSTRAINT placeholderConstraint( int aNetCodeA, int aNetCodeB, PCB_LAYER_ID aLayer );
-    void reportCreepageViolation( const CREEPAGE_RESULT& aResult, const DRC_CONSTRAINT& aConstraint,
-                                  PCB_LAYER_ID aLayer );
+    void           reportCreepageViolation( const CREEPAGE_RESULT& aResult, const DRC_CONSTRAINT& aConstraint,
+                                            PCB_LAYER_ID aLayer );
 
-    void CollectBoardEdges( std::vector<BOARD_ITEM*>& aVector,
-                            std::vector<std::unique_ptr<PCB_SHAPE>>& aOwned );
+    void CollectBoardEdges( std::vector<BOARD_ITEM*>& aVector, std::vector<std::unique_ptr<PCB_SHAPE>>& aOwned );
     void CollectNetCodes( std::vector<int>& aVector );
 
     std::set<std::pair<const BOARD_ITEM*, const BOARD_ITEM*>> m_reportedPairs;
@@ -88,7 +88,7 @@ bool DRC_TEST_PROVIDER_CREEPAGE::Run()
     if( !m_drcEngine->HasRulesForConstraintType( CREEPAGE_CONSTRAINT ) )
     {
         REPORT_AUX( wxT( "No creepage constraints found. Tests not run." ) );
-        return true;    // continue with other tests
+        return true; // continue with other tests
     }
 
     if( !m_drcEngine->IsErrorLimitExceeded( DRCE_CREEPAGE ) )
@@ -103,8 +103,7 @@ bool DRC_TEST_PROVIDER_CREEPAGE::Run()
 }
 
 
-DRC_CONSTRAINT DRC_TEST_PROVIDER_CREEPAGE::placeholderConstraint( int aNetCodeA, int aNetCodeB,
-                                                                 PCB_LAYER_ID aLayer )
+DRC_CONSTRAINT DRC_TEST_PROVIDER_CREEPAGE::placeholderConstraint( int aNetCodeA, int aNetCodeB, PCB_LAYER_ID aLayer )
 {
     PCB_TRACK bci1( m_board );
     PCB_TRACK bci2( m_board );
@@ -117,9 +116,8 @@ DRC_CONSTRAINT DRC_TEST_PROVIDER_CREEPAGE::placeholderConstraint( int aNetCodeA,
 }
 
 
-int DRC_TEST_PROVIDER_CREEPAGE::testCreepage( CREEPAGE_GRAPH& aGraph, int aNetCodeA, int aNetCodeB,
-                                              PCB_LAYER_ID aLayer, double aMaxCreepage,
-                                              bool aHasConditional )
+int DRC_TEST_PROVIDER_CREEPAGE::testCreepage( CREEPAGE_GRAPH& aGraph, int aNetCodeA, int aNetCodeB, PCB_LAYER_ID aLayer,
+                                              double aMaxCreepage, bool aHasConditional )
 {
     // Placeholders at the origin never satisfy intersectsArea(), so conditional rules need a
     // worst-case target and a per-path resolve below. Path cost scales with target, hence the split
@@ -145,10 +143,10 @@ int DRC_TEST_PROVIDER_CREEPAGE::testCreepage( CREEPAGE_GRAPH& aGraph, int aNetCo
     NETINFO_ITEM* netA = m_board->FindNet( aNetCodeA );
     NETINFO_ITEM* netB = m_board->FindNet( aNetCodeB );
 
-    if ( !netA || !netB )
+    if( !netA || !netB )
         return 0;
 
-    if ( netA->GetBoundingBox().Distance( netB->GetBoundingBox() ) > target )
+    if( netA->GetBoundingBox().Distance( netB->GetBoundingBox() ) > target )
         return 0;
 
     std::shared_ptr<GRAPH_NODE> NetA = aGraph.AddNetElements( aNetCodeA, aLayer, target );
@@ -161,8 +159,8 @@ int DRC_TEST_PROVIDER_CREEPAGE::testCreepage( CREEPAGE_GRAPH& aGraph, int aNetCo
     std::copy_if( aGraph.m_nodes.begin(), aGraph.m_nodes.end(), std::back_inserter( temp_nodes ),
                   []( std::shared_ptr<GRAPH_NODE> aNode )
                   {
-                      return !!aNode && aNode->m_parent && !aNode->m_parent->IsConductive()
-                             && !aNode->m_connectDirectly && aNode->m_type == GRAPH_NODE::POINT;
+                      return !!aNode && aNode->m_parent && !aNode->m_parent->IsConductive() && !aNode->m_connectDirectly
+                             && aNode->m_type == GRAPH_NODE::POINT;
                   } );
 
     alg::for_all_pairs( temp_nodes.begin(), temp_nodes.end(),
@@ -211,10 +209,8 @@ int DRC_TEST_PROVIDER_CREEPAGE::testCreepage( CREEPAGE_GRAPH& aGraph, int aNetCo
         return 1;
 
     std::shared_ptr<DRC_ITEM> drcItem = DRC_ITEM::Create( DRCE_CREEPAGE );
-    drcItem->SetErrorDetail( formatMsg( _( "(%s creepage %s; actual %s)" ),
-                                        constraint.GetName(),
-                                        creepageValue,
-                                        distance ) );
+    drcItem->SetErrorDetail(
+            formatMsg( _( "(%s creepage %s; actual %s)" ), constraint.GetName(), creepageValue, distance ) );
     drcItem->SetMeasurement( DRC_MEASUREMENT( creepageValue, distance ) );
     drcItem->SetViolatingRule( constraint.GetParentRule() );
 
@@ -265,7 +261,7 @@ void DRC_TEST_PROVIDER_CREEPAGE::CollectNetCodes( std::vector<int>& aVector )
 }
 
 
-void DRC_TEST_PROVIDER_CREEPAGE::CollectBoardEdges( std::vector<BOARD_ITEM*>& aVector,
+void DRC_TEST_PROVIDER_CREEPAGE::CollectBoardEdges( std::vector<BOARD_ITEM*>&                aVector,
                                                     std::vector<std::unique_ptr<PCB_SHAPE>>& aOwned )
 {
     if( !m_board )
@@ -325,7 +321,7 @@ int DRC_TEST_PROVIDER_CREEPAGE::testCreepage()
 
     size_t current = 0;
     size_t total = ( netcodes.size() * ( netcodes.size() - 1 ) ) / 2 * m_board->GetCopperLayerCount();
-    LSET layers = m_board->GetLayerSet();
+    LSET   layers = m_board->GetLayerSet();
 
     alg::for_all_pairs( netcodes.begin(), netcodes.end(),
                         [&]( int aNet1, int aNet2 )
@@ -342,8 +338,8 @@ int DRC_TEST_PROVIDER_CREEPAGE::testCreepage()
                                 if( prevTestChangedGraph )
                                     graph.TruncateToPrefix( beNodeSize, beConnectionsSize );
 
-                                prevTestChangedGraph = testCreepage( graph, aNet1, aNet2, layer,
-                                                                     maxConstraint, hasConditional );
+                                prevTestChangedGraph =
+                                        testCreepage( graph, aNet1, aNet2, layer, maxConstraint, hasConditional );
                             }
                         } );
 
@@ -352,8 +348,7 @@ int DRC_TEST_PROVIDER_CREEPAGE::testCreepage()
 
 
 void DRC_TEST_PROVIDER_CREEPAGE::reportCreepageViolation( const CREEPAGE_RESULT& aResult,
-                                                          const DRC_CONSTRAINT&  aConstraint,
-                                                          PCB_LAYER_ID           aLayer )
+                                                          const DRC_CONSTRAINT& aConstraint, PCB_LAYER_ID aLayer )
 {
     if( !aResult.m_itemA || !aResult.m_itemB )
         return;
@@ -390,49 +385,48 @@ int DRC_TEST_PROVIDER_CREEPAGE::testCreepageV2( const std::vector<int>& aNetcode
     size_t total = ( aNetcodes.size() * ( aNetcodes.size() - 1 ) ) / 2 * m_board->GetCopperLayerCount();
 
     alg::for_all_pairs( aNetcodes.begin(), aNetcodes.end(),
-            [&]( int aNet1, int aNet2 )
-            {
-                if( aNet1 == aNet2 )
-                    return;
+                        [&]( int aNet1, int aNet2 )
+                        {
+                            if( aNet1 == aNet2 )
+                                return;
 
-                for( auto it = layers.copper_layers_begin(); it != layers.copper_layers_end(); ++it )
-                {
-                    PCB_LAYER_ID layer = *it;
+                            for( auto it = layers.copper_layers_begin(); it != layers.copper_layers_end(); ++it )
+                            {
+                                PCB_LAYER_ID layer = *it;
 
-                    reportProgress( current++, total );
+                                reportProgress( current++, total );
 
-                    // Conditional rules solve at worst-case so no path is pruned, then resolve
-                    // from the conductors the engine returns; otherwise the placeholder is exact
-                    DRC_CONSTRAINT netConstraint;
-                    double         target;
+                                // Conditional rules solve at worst-case so no path is pruned, then resolve
+                                // from the conductors the engine returns; otherwise the placeholder is exact
+                                DRC_CONSTRAINT netConstraint;
+                                double         target;
 
-                    if( aHasConditional )
-                    {
-                        target = aMaxCreepage;
-                    }
-                    else
-                    {
-                        netConstraint = placeholderConstraint( aNet1, aNet2, layer );
-                        target = netConstraint.Value().Min();
-                    }
+                                if( aHasConditional )
+                                {
+                                    target = aMaxCreepage;
+                                }
+                                else
+                                {
+                                    netConstraint = placeholderConstraint( aNet1, aNet2, layer );
+                                    target = netConstraint.Value().Min();
+                                }
 
-                    std::optional<CREEPAGE_RESULT> result =
-                            engine.SolveNetPairWholeBoard( aNet1, aNet2, layer, target );
+                                std::optional<CREEPAGE_RESULT> result =
+                                        engine.SolveNetPairWholeBoard( aNet1, aNet2, layer, target );
 
-                    if( !result || !result->m_itemA || !result->m_itemB )
-                        continue;
+                                if( !result || !result->m_itemA || !result->m_itemB )
+                                    continue;
 
-                    DRC_CONSTRAINT constraint =
-                            aHasConditional
-                                    ? m_drcEngine->EvalRules( CREEPAGE_CONSTRAINT, result->m_itemA,
-                                                              result->m_itemB, layer )
-                                    : netConstraint;
-                    double creepageValue = constraint.Value().Min();
+                                DRC_CONSTRAINT constraint =
+                                        aHasConditional ? m_drcEngine->EvalRules( CREEPAGE_CONSTRAINT, result->m_itemA,
+                                                                                  result->m_itemB, layer )
+                                                        : netConstraint;
+                                double creepageValue = constraint.Value().Min();
 
-                    if( creepageValue > 0 && result->m_distance - creepageValue < 0 )
-                        reportCreepageViolation( *result, constraint, layer );
-                }
-            } );
+                                if( creepageValue > 0 && result->m_distance - creepageValue < 0 )
+                                    reportCreepageViolation( *result, constraint, layer );
+                            }
+                        } );
 
     return 1;
 }

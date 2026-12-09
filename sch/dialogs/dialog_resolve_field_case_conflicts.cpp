@@ -45,8 +45,7 @@ DIALOG_RESOLVE_FIELD_CASE_CONFLICTS::DIALOG_RESOLVE_FIELD_CASE_CONFLICTS( wxWind
 
     populateGrid();
 
-    SetupStandardButtons( { { wxID_OK,     _( "Apply and Continue" ) },
-                            { wxID_CANCEL, _( "Cancel" ) } } );
+    SetupStandardButtons( { { wxID_OK, _( "Apply and Continue" ) }, { wxID_CANCEL, _( "Cancel" ) } } );
 
     finishDialogSettings();
 }
@@ -65,11 +64,10 @@ void DIALOG_RESOLVE_FIELD_CASE_CONFLICTS::populateGrid()
     m_grid->ClearRows();
     m_grid->AppendRows( static_cast<int>( m_conflicts.size() ) );
 
-    auto formatValue =
-            []( const wxString& aValue )
-            {
-                return aValue.IsEmpty() ? wxString( _( "(empty)" ) ) : aValue;
-            };
+    auto formatValue = []( const wxString& aValue )
+    {
+        return aValue.IsEmpty() ? wxString( _( "(empty)" ) ) : aValue;
+    };
 
     for( int i = 0; i < (int) m_conflicts.size(); ++i )
     {
@@ -107,8 +105,7 @@ void DIALOG_RESOLVE_FIELD_CASE_CONFLICTS::populateGrid()
 }
 
 
-std::vector<int>
-DIALOG_RESOLVE_FIELD_CASE_CONFLICTS::findSiblingRows( int aRow ) const
+std::vector<int> DIALOG_RESOLVE_FIELD_CASE_CONFLICTS::findSiblingRows( int aRow ) const
 {
     std::vector<int> siblings;
 
@@ -138,7 +135,7 @@ void DIALOG_RESOLVE_FIELD_CASE_CONFLICTS::onActionCellChanged( wxGridEvent& even
         return;
     }
 
-    m_rowAction[row] = -1;  // join values
+    m_rowAction[row] = -1; // join values
 
     for( int ii = 0; ii < (int) m_conflicts[row].variants.size(); ++ii )
     {
@@ -176,7 +173,7 @@ void DIALOG_RESOLVE_FIELD_CASE_CONFLICTS::applyResolutions()
 
     for( size_t row = 0; row < m_conflicts.size(); ++row )
     {
-        FIELD_CASE_CONFLICT& c   = m_conflicts[row];
+        FIELD_CASE_CONFLICT& c = m_conflicts[row];
         SCH_SYMBOL*          sym = c.symbol;
         int                  action = m_rowAction[row];
 
@@ -184,7 +181,7 @@ void DIALOG_RESOLVE_FIELD_CASE_CONFLICTS::applyResolutions()
 
         wxString value;
 
-        if( action < 0 )    // join
+        if( action < 0 ) // join
         {
             for( const auto& [fieldName, fieldValue] : c.variants )
             {
@@ -194,7 +191,7 @@ void DIALOG_RESOLVE_FIELD_CASE_CONFLICTS::applyResolutions()
                 value += fieldValue;
             }
 
-            action = 0;     // apply result to first field
+            action = 0; // apply result to first field
         }
         else
         {

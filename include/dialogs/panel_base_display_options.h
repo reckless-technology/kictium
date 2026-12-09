@@ -34,5 +34,5 @@ private:
     bool TransferDataToWindow() override;
     bool TransferDataFromWindow() override;
 
-    PANEL_GAL_OPTIONS*  m_galOptsPanel;
+    PANEL_GAL_OPTIONS* m_galOptsPanel;
 };

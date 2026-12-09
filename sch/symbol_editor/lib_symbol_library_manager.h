@@ -57,8 +57,7 @@ public:
     /**
      * Updates the #SYMBOL_LIBRARY_MANAGER data to synchronize with Symbol Library Table.
      */
-    void Sync( const wxString& aForceRefresh,
-               std::function<void( int, int, const wxString& )> aProgressCallback );
+    void Sync( const wxString& aForceRefresh, std::function<void( int, int, const wxString& )> aProgressCallback );
 
     static std::unique_ptr<LIB_SYMBOL> CreateSymbol( const NEW_SYMBOL_PROPERTIES& aProps, LIB_SYMBOL* aParent );
 
@@ -80,4 +79,3 @@ private:
 
     wxObjectDataPtr<LIB_TREE_MODEL_ADAPTER> m_adapter;
 };
-

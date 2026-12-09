@@ -61,23 +61,22 @@ BOOST_AUTO_TEST_CASE( VisitWithCollectorListsSkipsConstraint )
     PCB_CONSTRAINT* c = new PCB_CONSTRAINT( &board, PCB_CONSTRAINT_TYPE::PARALLEL );
     board.Add( c );
 
-    auto countConstraintHits =
-            [&]( const std::vector<KICAD_T>& aTypes )
-            {
-                int hits = 0;
+    auto countConstraintHits = [&]( const std::vector<KICAD_T>& aTypes )
+    {
+        int hits = 0;
 
-                board.Visit(
-                        [&]( EDA_ITEM* aItem, void* ) -> INSPECT_RESULT
-                        {
-                            if( aItem == c )
-                                hits++;
+        board.Visit(
+                [&]( EDA_ITEM* aItem, void* ) -> INSPECT_RESULT
+                {
+                    if( aItem == c )
+                        hits++;
 
-                            return INSPECT_RESULT::CONTINUE;
-                        },
-                        nullptr, aTypes );
+                    return INSPECT_RESULT::CONTINUE;
+                },
+                nullptr, aTypes );
 
-                return hits;
-            };
+        return hits;
+    };
 
     // The production collector scan list never visits the constraint...
     BOOST_CHECK_EQUAL( countConstraintHits( GENERAL_COLLECTOR::AllBoardItems ), 0 );

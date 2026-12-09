@@ -26,7 +26,8 @@
 
 #include <wx/string.h>
 
-namespace PCAD2KICAD {
+namespace PCAD2KICAD
+{
 
 PCAD_COPPER_POUR::PCAD_COPPER_POUR( PCAD_CALLBACKS* aCallbacks, BOARD* aBoard, int aPCadLayer ) :
         PCAD_POLYGON( aCallbacks, aBoard, aPCadLayer )
@@ -40,12 +41,11 @@ PCAD_COPPER_POUR::~PCAD_COPPER_POUR()
 }
 
 
-bool PCAD_COPPER_POUR::Parse( XNODE* aNode, const wxString& aDefaultUnits,
-                              const wxString& aActualConversion )
+bool PCAD_COPPER_POUR::Parse( XNODE* aNode, const wxString& aDefaultUnits, const wxString& aActualConversion )
 {
-    XNODE*          lNode;
-    wxString        propValue;
-    int             pourSpacing, thermalWidth;
+    XNODE*   lNode;
+    wxString propValue;
+    int      pourSpacing, thermalWidth;
 
     lNode = FindNode( aNode, wxT( "netNameRef" ) );
 
@@ -60,20 +60,19 @@ bool PCAD_COPPER_POUR::Parse( XNODE* aNode, const wxString& aDefaultUnits,
 
     if( FindNode( aNode, wxT( "width" ) ) )
     {
-        SetWidth( FindNode( aNode, wxT( "width" ) )->GetNodeContent(), aDefaultUnits, &m_Width,
-                  aActualConversion );
+        SetWidth( FindNode( aNode, wxT( "width" ) )->GetNodeContent(), aDefaultUnits, &m_Width, aActualConversion );
     }
 
     if( FindNode( aNode, wxT( "pourSpacing" ) ) )
     {
-        SetWidth( FindNode( aNode, wxT( "pourSpacing" ) )->GetNodeContent(), aDefaultUnits,
-                  &pourSpacing, aActualConversion );
+        SetWidth( FindNode( aNode, wxT( "pourSpacing" ) )->GetNodeContent(), aDefaultUnits, &pourSpacing,
+                  aActualConversion );
     }
 
     if( FindNode( aNode, wxT( "thermalWidth" ) ) )
     {
-        SetWidth( FindNode( aNode, wxT( "thermalWidth" ) )->GetNodeContent(), aDefaultUnits,
-                  &thermalWidth, aActualConversion );
+        SetWidth( FindNode( aNode, wxT( "thermalWidth" ) )->GetNodeContent(), aDefaultUnits, &thermalWidth,
+                  aActualConversion );
     }
 
     if( FindNode( aNode, wxT( "island" ) ) )

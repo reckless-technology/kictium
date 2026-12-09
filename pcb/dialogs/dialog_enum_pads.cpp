@@ -21,8 +21,7 @@
 
 #include "dialog_enum_pads.h"
 
-DIALOG_ENUM_PADS::DIALOG_ENUM_PADS( wxWindow*                          aParent,
-                                    SEQUENTIAL_PAD_ENUMERATION_PARAMS& aParams ) :
+DIALOG_ENUM_PADS::DIALOG_ENUM_PADS( wxWindow* aParent, SEQUENTIAL_PAD_ENUMERATION_PARAMS& aParams ) :
         DIALOG_ENUM_PADS_BASE( aParent ),
         m_params( aParams )
 {

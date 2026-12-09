@@ -26,15 +26,14 @@
 class WX_TREEBOOK : public wxTreebook
 {
 public:
-    WX_TREEBOOK( wxWindow *parent, wxWindowID id, const wxPoint& pos = wxDefaultPosition,
-                 const wxSize& size = wxDefaultSize, long style = wxBK_DEFAULT,
-                 const wxString& name = wxEmptyString );
+    WX_TREEBOOK( wxWindow* parent, wxWindowID id, const wxPoint& pos = wxDefaultPosition,
+                 const wxSize& size = wxDefaultSize, long style = wxBK_DEFAULT, const wxString& name = wxEmptyString );
 
-    bool AddLazyPage( std::function<wxWindow*( wxWindow* aParent )> aLazyCtor,
-                      const wxString& text, bool bSelect = false, int imageId = NO_IMAGE );
+    bool AddLazyPage( std::function<wxWindow*( wxWindow* aParent )> aLazyCtor, const wxString& text,
+                      bool bSelect = false, int imageId = NO_IMAGE );
 
-    bool AddLazySubPage( std::function<wxWindow*( wxWindow* aParent )> aLazyCtor,
-                         const wxString& text, bool bSelect = false, int imageId = NO_IMAGE );
+    bool AddLazySubPage( std::function<wxWindow*( wxWindow* aParent )> aLazyCtor, const wxString& text,
+                         bool bSelect = false, int imageId = NO_IMAGE );
 
     /**
      * Add a lazy page one level below the page at aPos, at the end of its children.

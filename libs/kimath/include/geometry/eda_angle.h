@@ -21,7 +21,7 @@
 
 #include <cassert>
 #include <cmath>
-#include <math/vector2d.h>  // for VECTOR2I
+#include <math/vector2d.h> // for VECTOR2I
 
 
 enum EDA_ANGLE_T
@@ -46,16 +46,11 @@ public:
     {
         switch( aAngleType )
         {
-        case RADIANS_T:
-            m_value = aValue / DEGREES_TO_RADIANS;
-            break;
+        case RADIANS_T: m_value = aValue / DEGREES_TO_RADIANS; break;
 
-        case TENTHS_OF_A_DEGREE_T:
-            m_value = aValue / 10.0;
-            break;
+        case TENTHS_OF_A_DEGREE_T: m_value = aValue / 10.0; break;
 
-        default:
-            m_value = aValue;
+        default: m_value = aValue;
         }
     }
 
@@ -66,7 +61,8 @@ public:
      */
     constexpr explicit EDA_ANGLE( double aAngleInDegrees ) :
             m_value( aAngleInDegrees )
-    {}
+    {
+    }
 
     explicit EDA_ANGLE( const VECTOR2D& aVector )
     {
@@ -110,7 +106,8 @@ public:
 
     EDA_ANGLE() :
             m_value( 0.0 )
-    {}
+    {
+    }
 
     inline double AsDegrees() const { return m_value; }
 
@@ -169,10 +166,7 @@ public:
         return ( equals( thisNormalized.AsDegrees(), aAngle.AsDegrees() ) );
     }
 
-    EDA_ANGLE Invert() const
-    {
-        return EDA_ANGLE( -AsDegrees(), DEGREES_T );
-    }
+    EDA_ANGLE Invert() const { return EDA_ANGLE( -AsDegrees(), DEGREES_T ); }
 
     double Sin() const
     {
@@ -220,10 +214,7 @@ public:
 
     static EDA_ANGLE Arctan( double x ) { return EDA_ANGLE( atan( x ), RADIANS_T ); }
 
-    static EDA_ANGLE Arctan2( double y, double x )
-    {
-        return EDA_ANGLE( atan2( y, x ), RADIANS_T );
-    }
+    static EDA_ANGLE Arctan2( double y, double x ) { return EDA_ANGLE( atan2( y, x ), RADIANS_T ); }
 
     inline EDA_ANGLE Normalize()
     {
@@ -336,7 +327,7 @@ public:
     [[nodiscard]] EDA_ANGLE Round( int digits ) const
     {
         EDA_ANGLE angle( *this );
-        double rounded = KiROUND( angle.AsDegrees() * pow( 10.0, digits ) ) / pow( 10.0, digits );
+        double    rounded = KiROUND( angle.AsDegrees() * pow( 10.0, digits ) ) / pow( 10.0, digits );
         angle = EDA_ANGLE( rounded, DEGREES_T );
         return angle;
     }
@@ -371,8 +362,7 @@ private:
         return std::fmod( aValue, aPeriod ) + std::copysign( aPeriod, aValue );
     }
 
-    double  m_value;           ///< value in degrees
-
+    double m_value; ///< value in degrees
 };
 
 
@@ -462,7 +452,7 @@ inline EDA_ANGLE abs( const EDA_ANGLE& aAngle )
 {
     return EDA_ANGLE( std::abs( aAngle.AsDegrees() ), DEGREES_T );
 }
-}
+} // namespace std
 
 
 static constexpr EDA_ANGLE ANGLE_HORIZONTAL{ 0 };
@@ -514,33 +504,21 @@ public:
     /**
      * Add an EDA_ANGLE to this orientation, wrapping around the [0, 360) range.
      */
-    EDA_ORIENTATION operator+( const EDA_ANGLE& aAngle ) const
-    {
-        return EDA_ORIENTATION( m_angle + aAngle );
-    }
+    EDA_ORIENTATION operator+( const EDA_ANGLE& aAngle ) const { return EDA_ORIENTATION( m_angle + aAngle ); }
 
     /**
      * Subtract an EDA_ANGLE from this orientation, wrapping around the [0, 360) range.
      */
-    EDA_ORIENTATION operator-( const EDA_ANGLE& aAngle ) const
-    {
-        return EDA_ORIENTATION( m_angle - aAngle );
-    }
+    EDA_ORIENTATION operator-( const EDA_ANGLE& aAngle ) const { return EDA_ORIENTATION( m_angle - aAngle ); }
 
-    EDA_ORIENTATION operator-() const
-    {
-        return EDA_ORIENTATION( -m_angle );
-    }
+    EDA_ORIENTATION operator-() const { return EDA_ORIENTATION( -m_angle ); }
 
     /**
      * The difference of two orientations is a signed rotation amount, not an orientation.
      *
      * The sign of the result indicates the direction of the difference of the two orientations.
      */
-    EDA_ANGLE operator-( const EDA_ORIENTATION& aOther ) const
-    {
-        return m_angle - aOther.m_angle;
-    }
+    EDA_ANGLE operator-( const EDA_ORIENTATION& aOther ) const { return m_angle - aOther.m_angle; }
 
     EDA_ORIENTATION& operator+=( const EDA_ANGLE& aAngle )
     {

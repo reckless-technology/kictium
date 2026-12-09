@@ -35,7 +35,7 @@ public:
     PNS_DEBUG_SHAPE* NewChild();
     void             AddChild( PNS_DEBUG_SHAPE* ent );
     bool             IsVisible() const;
-    bool IsSelected() const;
+    bool             IsSelected() const;
     void             IterateTree( std::function<bool( PNS_DEBUG_SHAPE* )> visitor, int depth = 0 );
 
     PNS_DEBUG_SHAPE*                        m_parent;
@@ -49,7 +49,7 @@ public:
     wxString                                m_msg;
     PNS::DEBUG_DECORATOR::SRC_LOCATION_INFO m_srcLoc;
     bool                                    m_visible;
-    bool m_checked;
+    bool                                    m_checked;
     bool                                    m_selected;
     bool                                    m_filterMatch;
     int                                     m_level;
@@ -75,8 +75,7 @@ public:
 
     virtual void SetIteration( int iter ) override { m_iter = iter; }
 
-    virtual void Message( const wxString&          msg,
-                          const SRC_LOCATION_INFO& aSrcLoc = SRC_LOCATION_INFO() ) override;
+    virtual void Message( const wxString& msg, const SRC_LOCATION_INFO& aSrcLoc = SRC_LOCATION_INFO() ) override;
     virtual void NewStage( const wxString& name, int iter,
                            const SRC_LOCATION_INFO& aSrcLoc = SRC_LOCATION_INFO() ) override;
     virtual void BeginGroup( const wxString& name, int aLevel = 0,
@@ -87,15 +86,15 @@ public:
                            const wxString&          aName = wxT( "" ),
                            const SRC_LOCATION_INFO& aSrcLoc = SRC_LOCATION_INFO() ) override;
 
-    virtual void AddItem( const PNS::ITEM* aItem, const KIGFX::COLOR4D& aColor,
-                          int aOverrideWidth = 0, const wxString& aName = wxT( "" ),
+    virtual void AddItem( const PNS::ITEM* aItem, const KIGFX::COLOR4D& aColor, int aOverrideWidth = 0,
+                          const wxString&          aName = wxT( "" ),
                           const SRC_LOCATION_INFO& aSrcLoc = SRC_LOCATION_INFO() ) override;
 
-    virtual void AddShape( const SHAPE* aShape, const KIGFX::COLOR4D& aColor,
-                           int aOverrideWidth = 0, const wxString& aName = wxT( "" ),
+    virtual void AddShape( const SHAPE* aShape, const KIGFX::COLOR4D& aColor, int aOverrideWidth = 0,
+                           const wxString&          aName = wxT( "" ),
                            const SRC_LOCATION_INFO& aSrcLoc = SRC_LOCATION_INFO() ) override;
 
-    virtual void Clear() override{};
+    virtual void Clear() override {};
 
     int GetStageCount() const { return static_cast<int>( m_stages.size() ); }
 
@@ -106,15 +105,15 @@ public:
     void SetCurrentStageStatus( bool stat );
 
 private:
-    void addEntry( PNS_DEBUG_SHAPE* ent );
-    PNS_DEBUG_STAGE*              currentStage();
+    void             addEntry( PNS_DEBUG_SHAPE* ent );
+    PNS_DEBUG_STAGE* currentStage();
 
     bool                          m_grouping;
     PNS_DEBUG_SHAPE*              m_activeEntry;
     int                           m_iter;
     std::vector<PNS_DEBUG_STAGE*> m_stages;
 
-    REPORTER*                     m_reporter;
+    REPORTER* m_reporter;
 };
 
 #endif

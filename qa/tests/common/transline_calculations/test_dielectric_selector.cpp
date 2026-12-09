@@ -54,14 +54,12 @@ BOOST_AUTO_TEST_CASE( DjordjevicSarkarActivation )
     calc.SetParameter( TCP::EPSILONR, 4.4 );
     calc.SetParameter( TCP::TAND, 0.02 );
     calc.SetParameter( TCP::EPSILONR_SPEC_FREQ, 1.0e9 );
-    calc.SetParameter( TCP::DIELECTRIC_MODEL_SEL,
-                       static_cast<double>( DIELECTRIC_MODEL::DJORDJEVIC_SARKAR ) );
+    calc.SetParameter( TCP::DIELECTRIC_MODEL_SEL, static_cast<double>( DIELECTRIC_MODEL::DJORDJEVIC_SARKAR ) );
 
     calc.UpdateDielectricModel();
 
     BOOST_TEST( calc.GetDispersedEpsilonR( 1.0e6 ) == 4.7872, boost::test_tools::tolerance( 0.01 ) );
-    BOOST_TEST( calc.GetDispersedTanDelta( 1.0e6 ) == 0.01838,
-                boost::test_tools::tolerance( 0.0005 ) );
+    BOOST_TEST( calc.GetDispersedTanDelta( 1.0e6 ) == 0.01838, boost::test_tools::tolerance( 0.0005 ) );
 }
 
 
@@ -73,8 +71,7 @@ BOOST_AUTO_TEST_CASE( InvalidSpecFrequencyFallsBack )
     calc.SetParameter( TCP::EPSILONR, 4.4 );
     calc.SetParameter( TCP::TAND, 0.02 );
     calc.SetParameter( TCP::EPSILONR_SPEC_FREQ, 0.0 );
-    calc.SetParameter( TCP::DIELECTRIC_MODEL_SEL,
-                       static_cast<double>( DIELECTRIC_MODEL::DJORDJEVIC_SARKAR ) );
+    calc.SetParameter( TCP::DIELECTRIC_MODEL_SEL, static_cast<double>( DIELECTRIC_MODEL::DJORDJEVIC_SARKAR ) );
 
     calc.UpdateDielectricModel();
 

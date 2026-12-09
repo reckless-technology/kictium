@@ -869,10 +869,10 @@ private:
     bool                         m_isPour = false;
     std::vector<wxString>        m_wideStrings;
     std::vector<int>             m_padRecordIndices;
-    std::string              m_footprintName;
-    int                      m_padIndex = 0;
-    std::map<wxString, int>& m_losses;
-    const LAYER_PLAN&        m_plan;
+    std::string                  m_footprintName;
+    int                          m_padIndex = 0;
+    std::map<wxString, int>&     m_losses;
+    const LAYER_PLAN&            m_plan;
 };
 
 

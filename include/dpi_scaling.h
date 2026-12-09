@@ -34,7 +34,7 @@ public:
     /**
      * Construct a DPI scale provider.
      */
-    DPI_SCALING(){};
+    DPI_SCALING() {};
 
     virtual ~DPI_SCALING() {}
 

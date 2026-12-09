@@ -80,4 +80,4 @@ std::string Dump( SCHEMATIC& aSchematic );
 
 /** @return the rows of CaptureRows() for a facade as canonical JSON. */
 std::string Dump( SCHEMATIC& aSchematic, const FACADE& aFacade );
-}
+} // namespace SCH_CONNECTIVITY

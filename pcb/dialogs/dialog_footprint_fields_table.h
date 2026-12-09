@@ -90,8 +90,7 @@ private:
         OnBoardItemsChanged( aPcb, items );
     }
 
-    void OnBoardCompositeUpdate( BOARD& aPcb, std::vector<BOARD_ITEM*>& aAdded,
-                                 std::vector<BOARD_ITEM*>& aRemoved,
+    void OnBoardCompositeUpdate( BOARD& aPcb, std::vector<BOARD_ITEM*>& aAdded, std::vector<BOARD_ITEM*>& aRemoved,
                                  std::vector<BOARD_ITEM*>& aChanged ) override
     {
         // Be careful here because footprint exchanging will give a footprint
@@ -135,7 +134,7 @@ private:
     FOOTPRINT_REFERENCE_LIST                 m_footprintsList;
     FOOTPRINT_FIELDS_EDITOR_GRID_DATA_MODEL* m_dataModel = nullptr;
 
-    TEMPLATES&                               m_templateFieldNames;
+    TEMPLATES& m_templateFieldNames;
 
     bool m_aborted = false;
 

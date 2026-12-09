@@ -30,37 +30,28 @@ class HTML_MESSAGE_BOX;
 
 namespace kiapi::schematic::types
 {
-    class SchematicTextBox;
+class SchematicTextBox;
 }
 
 class SCH_TEXTBOX : public SCH_SHAPE, public EDA_TEXT
 {
 public:
-    SCH_TEXTBOX( SCH_LAYER_ID aLayer = LAYER_NOTES, int aLineWidth = 0,
-                 FILL_T aFillType = FILL_T::NO_FILL, const wxString& aText = wxEmptyString,
-                 KICAD_T aType = SCH_TEXTBOX_T );
+    SCH_TEXTBOX( SCH_LAYER_ID aLayer = LAYER_NOTES, int aLineWidth = 0, FILL_T aFillType = FILL_T::NO_FILL,
+                 const wxString& aText = wxEmptyString, KICAD_T aType = SCH_TEXTBOX_T );
 
     SCH_TEXTBOX( const SCH_TEXTBOX& aText );
 
-    ~SCH_TEXTBOX() { }
+    ~SCH_TEXTBOX() {}
 
     void Serialize( google::protobuf::Any& aContainer ) const override;
     bool Deserialize( const google::protobuf::Any& aContainer ) override;
 
-    void Serialize( kiapi::schematic::types::SchematicTextBox& aOutput,
-                    const EDA_IU_SCALE& aScale ) const;
-    bool Deserialize( const kiapi::schematic::types::SchematicTextBox& aInput,
-                      const EDA_IU_SCALE& aScale );
+    void Serialize( kiapi::schematic::types::SchematicTextBox& aOutput, const EDA_IU_SCALE& aScale ) const;
+    bool Deserialize( const kiapi::schematic::types::SchematicTextBox& aInput, const EDA_IU_SCALE& aScale );
 
-    static bool ClassOf( const EDA_ITEM* aItem )
-    {
-        return aItem && SCH_TEXTBOX_T == aItem->Type();
-    }
+    static bool ClassOf( const EDA_ITEM* aItem ) { return aItem && SCH_TEXTBOX_T == aItem->Type(); }
 
-    wxString GetClass() const override
-    {
-        return wxT( "SCH_TEXTBOX" );
-    }
+    wxString GetClass() const override { return wxT( "SCH_TEXTBOX" ); }
 
     int GetLegacyTextMargin() const;
 
@@ -71,17 +62,17 @@ public:
      */
     VECTOR2I GetMinSize() const;
 
-    void SetMarginLeft( int aLeft )     { m_marginLeft = aLeft; }
-    void SetMarginTop( int aTop )       { m_marginTop = aTop; }
-    void SetMarginRight( int aRight )   { m_marginRight = aRight; }
+    void SetMarginLeft( int aLeft ) { m_marginLeft = aLeft; }
+    void SetMarginTop( int aTop ) { m_marginTop = aTop; }
+    void SetMarginRight( int aRight ) { m_marginRight = aRight; }
     void SetMarginBottom( int aBottom ) { m_marginBottom = aBottom; }
 
-    int GetMarginLeft() const           { return m_marginLeft; }
-    int GetMarginTop() const            { return m_marginTop; }
-    int GetMarginRight() const          { return m_marginRight; }
-    int GetMarginBottom() const         { return m_marginBottom; }
+    int GetMarginLeft() const { return m_marginLeft; }
+    int GetMarginTop() const { return m_marginTop; }
+    int GetMarginRight() const { return m_marginRight; }
+    int GetMarginBottom() const { return m_marginBottom; }
 
-    int GetSchTextSize() const { return GetTextWidth(); }
+    int  GetSchTextSize() const { return GetTextWidth(); }
     void SetSchTextSize( int aSize ) { SetTextSize( VECTOR2I( aSize, aSize ) ); }
 
     VECTOR2I GetDrawPos() const override;
@@ -112,7 +103,7 @@ public:
     }
 
     bool GetExcludedFromSim( const SCH_SHEET_PATH* aInstance [[maybe_unused]] = nullptr,
-                             const wxString& aVariantName [[maybe_unused]] = wxEmptyString ) const override
+                             const wxString&       aVariantName [[maybe_unused]] = wxEmptyString ) const override
     {
         return m_excludedFromSim;
     }
@@ -152,13 +143,10 @@ public:
 
     BITMAPS GetMenuImage() const override;
 
-    void Plot( PLOTTER* aPlotter, bool aBackground, const SCH_PLOT_OPTS& aPlotOpts,
-               int aUnit, int aBodyStyle, const VECTOR2I& aOffset, bool aDimmed ) override;
+    void Plot( PLOTTER* aPlotter, bool aBackground, const SCH_PLOT_OPTS& aPlotOpts, int aUnit, int aBodyStyle,
+               const VECTOR2I& aOffset, bool aDimmed ) override;
 
-    EDA_ITEM* Clone() const override
-    {
-        return new SCH_TEXTBOX( *this );
-    }
+    EDA_ITEM* Clone() const override { return new SCH_TEXTBOX( *this ); }
 
     void GetMsgPanelInfo( EDA_DRAW_FRAME* aFrame, std::vector<MSG_PANEL_ITEM>& aList ) override;
 

@@ -83,14 +83,14 @@ struct LinearBVHNode
     // 4 bytes
     union
     {
-        int primitivesOffset;   ///< leaf
-        int secondChildOffset;  ///< interior
+        int primitivesOffset;  ///< leaf
+        int secondChildOffset; ///< interior
     };
 
     // 4 bytes
-    uint16_t nPrimitives;  ///< 0 -> interior node
-    uint8_t  axis;         ///< interior node: xyz
-    uint8_t  pad[1];       ///< ensure 32 byte total size
+    uint16_t nPrimitives; ///< 0 -> interior node
+    uint8_t  axis;        ///< interior node: xyz
+    uint8_t  pad[1];      ///< ensure 32 byte total size
 };
 
 
@@ -129,7 +129,7 @@ private:
                               std::vector<const OBJECT_3D*>& orderedPrims );
 
     //!TODO: after implement memory arena, put const back to this functions
-    BVHBuildNode* emitLBVH( BVHBuildNode* &buildNodes, const std::vector<BVHPrimitiveInfo>& primitiveInfo,
+    BVHBuildNode* emitLBVH( BVHBuildNode*& buildNodes, const std::vector<BVHPrimitiveInfo>& primitiveInfo,
                             MortonPrimitive* mortonPrims, int nPrimitives, int* totalNodes,
                             std::vector<const OBJECT_3D*>& orderedPrims, int* orderedPrimsOffset, int bit );
 
@@ -143,10 +143,10 @@ private:
     std::vector<const OBJECT_3D*> m_primitives;
     LinearBVHNode*                m_nodes;
 
-    std::list<void*>              m_nodesToFree;
+    std::list<void*> m_nodesToFree;
 
     // Partition traversal
     unsigned int m_I[RAYPACKET_RAYS_PER_PACKET];
 };
 
-#endif  // _BVH_PBRT_H_
+#endif // _BVH_PBRT_H_

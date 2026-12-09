@@ -57,8 +57,8 @@ public:
      * @return true when a response was obtained (regardless of status code); false when the
      *         request could not be completed at the transport level
      */
-    using RETRIEVER = std::function<bool( const std::string& aUrl, int& aStatusCode,
-                                          std::string& aBody, std::string& aError )>;
+    using RETRIEVER =
+            std::function<bool( const std::string& aUrl, int& aStatusCode, std::string& aBody, std::string& aError )>;
 
     HTTP_LIB_CONNECTION( const HTTP_LIB_SOURCE& aSource, bool aTestConnectionNow );
 

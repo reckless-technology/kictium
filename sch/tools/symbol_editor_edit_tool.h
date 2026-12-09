@@ -58,8 +58,7 @@ public:
      * @param aMousePos is the pointer position in symbol coordinates.
      * @param aCursorMovedByKeyboard
      */
-    static bool ShouldFocusPinNumber( SCH_PIN& aPin, const VECTOR2I& aMousePos,
-                                      bool aCursorMovedByKeyboard );
+    static bool ShouldFocusPinNumber( SCH_PIN& aPin, const VECTOR2I& aMousePos, bool aCursorMovedByKeyboard );
 
     /// Open the symbol properties dialog directly on its Pin Map page (issue #2282).
     int EditSymbolPinMaps( const TOOL_EVENT& aEvent );

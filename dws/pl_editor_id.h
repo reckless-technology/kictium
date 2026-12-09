@@ -38,4 +38,4 @@ enum pl_editor_ids
     ID_PLEDITOR_END_LIST
 };
 
-#endif  /* _PL_EDITOR_IDS_H_ */
+#endif /* _PL_EDITOR_IDS_H_ */

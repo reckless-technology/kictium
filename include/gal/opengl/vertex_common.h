@@ -28,7 +28,7 @@
 #ifndef VERTEX_COMMON_H_
 #define VERTEX_COMMON_H_
 
-#include <kicad_gl/kiglad.h>    // Must be included first
+#include <kicad_gl/kiglad.h> // Must be included first
 
 #include <math/vector2d.h>
 
@@ -56,22 +56,21 @@ enum SHADER_MODE
 ///< Data structure for vertices {X,Y,Z,R,G,B,A,shader&param}
 struct VERTEX
 {
-    GLfloat x, y, z;        // Coordinates
-    GLubyte r, g, b, a;     // Color
-    GLfloat shader[4];      // Shader type & params
+    GLfloat x, y, z;    // Coordinates
+    GLubyte r, g, b, a; // Color
+    GLfloat shader[4];  // Shader type & params
 };
 
-static constexpr size_t VERTEX_SIZE   = sizeof( VERTEX );
+static constexpr size_t VERTEX_SIZE = sizeof( VERTEX );
 static constexpr size_t VERTEX_STRIDE = VERTEX_SIZE / sizeof( GLfloat );
 
-static constexpr size_t COORD_OFFSET  = offsetof( VERTEX, x );
-static constexpr size_t COORD_SIZE    = sizeof( VERTEX::x ) + sizeof( VERTEX::y ) +
-                                        sizeof( VERTEX::z );
-static constexpr size_t COORD_STRIDE  = COORD_SIZE / sizeof( GLfloat );
+static constexpr size_t COORD_OFFSET = offsetof( VERTEX, x );
+static constexpr size_t COORD_SIZE = sizeof( VERTEX::x ) + sizeof( VERTEX::y ) + sizeof( VERTEX::z );
+static constexpr size_t COORD_STRIDE = COORD_SIZE / sizeof( GLfloat );
 
 static constexpr size_t COLOR_OFFSET = offsetof( VERTEX, r );
-static constexpr size_t COLOR_SIZE = sizeof( VERTEX::r ) + sizeof( VERTEX::g ) +
-                                     sizeof( VERTEX::b ) + sizeof( VERTEX::a );
+static constexpr size_t COLOR_SIZE =
+        sizeof( VERTEX::r ) + sizeof( VERTEX::g ) + sizeof( VERTEX::b ) + sizeof( VERTEX::a );
 static constexpr size_t COLOR_STRIDE = COLOR_SIZE / sizeof( GLubyte );
 
 // Shader attributes

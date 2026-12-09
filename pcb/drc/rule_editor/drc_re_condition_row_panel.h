@@ -32,7 +32,7 @@ class wxBitmapButton;
 class wxStyledTextCtrl;
 class wxStyledTextEvent;
 class wxBoxSizer;
-class SCINTILLA_TRICKS; 
+class SCINTILLA_TRICKS;
 
 /**
  * A single condition row in the condition group panel.
@@ -63,13 +63,13 @@ public:
 
     DRC_RE_CONDITION_ROW_PANEL( wxWindow* aParent, BOARD* aBoard, bool aShowObjectSelector );
 
-    void SetObjectTarget( OBJECT_TARGET aTarget );
+    void          SetObjectTarget( OBJECT_TARGET aTarget );
     OBJECT_TARGET GetObjectTarget() const;
 
-    void SetConditionType( CONDITION_TYPE aType );
+    void           SetConditionType( CONDITION_TYPE aType );
     CONDITION_TYPE GetConditionType() const;
 
-    void SetValue( const wxString& aValue );
+    void     SetValue( const wxString& aValue );
     wxString GetValue() const;
 
     /**
@@ -101,7 +101,7 @@ private:
     void onCustomQueryChanged( wxStyledTextEvent& aEvent );
     void updateVisibility();
 
-    bool                              m_showObjectSelector;
+    bool m_showObjectSelector;
 
     wxChoice*                         m_objectChoice;
     wxChoice*                         m_conditionChoice;
@@ -115,6 +115,6 @@ private:
     wxBoxSizer*                       m_contentSizer;
     wxBoxSizer*                       m_rowSizer;
 
-    std::function<void()>             m_deleteCallback;
-    std::function<void()>             m_changeCallback;
+    std::function<void()> m_deleteCallback;
+    std::function<void()> m_changeCallback;
 };

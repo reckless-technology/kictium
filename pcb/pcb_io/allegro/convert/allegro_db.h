@@ -43,10 +43,7 @@ class BRD_DB
 public:
     BRD_DB();
 
-    void AddString( uint32_t aKey, wxString&& aStr )
-    {
-        m_StringTable.emplace( aKey, std::move( aStr ) );
-    }
+    void AddString( uint32_t aKey, wxString&& aStr ) { m_StringTable.emplace( aKey, std::move( aStr ) ); }
 
     size_t GetObjectCount() const { return m_Blocks.size(); }
 
@@ -77,7 +74,7 @@ public:
     const wxString& GetString( uint32_t aKey ) const
     {
         static const wxString empty;
-        auto it = m_StringTable.find( aKey );
+        auto                  it = m_StringTable.find( aKey );
         return it != m_StringTable.end() ? it->second : empty;
     }
 

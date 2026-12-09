@@ -76,18 +76,18 @@ void FOOTPRINT_LIST_IMPL::Clear()
 
 
 void FOOTPRINT_LIST_IMPL::WithFootprintsForLibrary(
-        const wxString& aLibName,
-        const std::function<void( const std::vector<LIB_TREE_ITEM*>& )>& aCallback )
+        const wxString& aLibName, const std::function<void( const std::vector<LIB_TREE_ITEM*>& )>& aCallback )
 {
     std::unique_lock<std::mutex> lock( m_loadInProgress );
 
     std::vector<LIB_TREE_ITEM*> libList;
-    const auto& fullList = GetList();
+    const auto&                 fullList = GetList();
 
-    FOOTPRINT_INFO_IMPL dummy( aLibName, wxEmptyString );
+    FOOTPRINT_INFO_IMPL             dummy( aLibName, wxEmptyString );
     std::unique_ptr<FOOTPRINT_INFO> dummyPtr( &dummy );
 
-    auto libBounds = std::equal_range( fullList.begin(), fullList.end(), dummyPtr,
+    auto libBounds = std::equal_range(
+            fullList.begin(), fullList.end(), dummyPtr,
             []( const std::unique_ptr<FOOTPRINT_INFO>& a, const std::unique_ptr<FOOTPRINT_INFO>& b )
             {
                 if( !a || !b )
@@ -154,10 +154,11 @@ bool FOOTPRINT_LIST_IMPL::ReadFootprintFiles( FOOTPRINT_LIBRARY_ADAPTER* aAdapte
 
     long long int generatedTimestamp = 0;
 
-    if( !CatchErrors( [&]()
-                 {
-                     generatedTimestamp = aAdapter->GenerateTimestamp( aNickname );
-                 } ) )
+    if( !CatchErrors(
+                [&]()
+                {
+                    generatedTimestamp = aAdapter->GenerateTimestamp( aNickname );
+                } ) )
     {
         return false;
     }
@@ -199,7 +200,7 @@ bool FOOTPRINT_LIST_IMPL::ReadFootprintFiles( FOOTPRINT_LIBRARY_ADAPTER* aAdapte
         m_progress_reporter->AdvancePhase();
 
     if( m_cancelled )
-        m_list_timestamp = 0;       // God knows what we got before we were canceled
+        m_list_timestamp = 0; // God knows what we got before we were canceled
     else
         m_list_timestamp = generatedTimestamp;
 
@@ -216,44 +217,43 @@ void FOOTPRINT_LIST_IMPL::loadFootprints()
     size_t                                      num_elements = m_queue.size();
     std::vector<std::future<size_t>>            returns( num_elements );
 
-    auto fp_thread =
-            [ this, &queue_parsed ]() -> size_t
-            {
-                // Each thread pool worker needs its own KIID_NIL_SET_RESET since g_createNilUuids
-                // is thread_local. This prevents generating real UUIDs for temporary footprint data.
-                KIID_NIL_SET_RESET reset_kiid;
+    auto fp_thread = [this, &queue_parsed]() -> size_t
+    {
+        // Each thread pool worker needs its own KIID_NIL_SET_RESET since g_createNilUuids
+        // is thread_local. This prevents generating real UUIDs for temporary footprint data.
+        KIID_NIL_SET_RESET reset_kiid;
 
-                wxString nickname;
+        wxString nickname;
 
-                if( m_cancelled || !m_queue.pop( nickname ) )
-                    return 0;
+        if( m_cancelled || !m_queue.pop( nickname ) )
+            return 0;
 
-                std::vector<wxString> fpnames;
+        std::vector<wxString> fpnames;
 
-                CatchErrors(
-                        [&]()
-                        {
-                            fpnames = m_adapter->GetFootprintNames( nickname );
-                        } );
-
-                for( wxString fpname : fpnames )
+        CatchErrors(
+                [&]()
                 {
-                    CatchErrors(
-                            [&]()
-                            {
-                                auto* fpinfo = new FOOTPRINT_INFO_IMPL( this, nickname, fpname );
-                                queue_parsed.move_push( std::unique_ptr<FOOTPRINT_INFO>( fpinfo ) );
-                            } );
+                    fpnames = m_adapter->GetFootprintNames( nickname );
+                } );
 
-                    if( m_cancelled )
-                        return 0;
-                }
+        for( wxString fpname : fpnames )
+        {
+            CatchErrors(
+                    [&]()
+                    {
+                        auto* fpinfo = new FOOTPRINT_INFO_IMPL( this, nickname, fpname );
+                        queue_parsed.move_push( std::unique_ptr<FOOTPRINT_INFO>( fpinfo ) );
+                    } );
 
-                if( m_progress_reporter )
-                    m_progress_reporter->AdvanceProgress();
+            if( m_cancelled )
+                return 0;
+        }
 
-                return 1;
-            };
+        if( m_progress_reporter )
+            m_progress_reporter->AdvanceProgress();
+
+        return 1;
+    };
 
     for( size_t ii = 0; ii < num_elements; ++ii )
         returns[ii] = tp.submit_task( fp_thread );
@@ -277,8 +277,7 @@ void FOOTPRINT_LIST_IMPL::loadFootprints()
         m_list.push_back( std::move( fpi ) );
 
     std::sort( m_list.begin(), m_list.end(),
-               []( std::unique_ptr<FOOTPRINT_INFO> const& lhs,
-                   std::unique_ptr<FOOTPRINT_INFO> const& rhs ) -> bool
+               []( std::unique_ptr<FOOTPRINT_INFO> const& lhs, std::unique_ptr<FOOTPRINT_INFO> const& rhs ) -> bool
                {
                    if( !lhs || !rhs )
                        return false;
@@ -289,8 +288,8 @@ void FOOTPRINT_LIST_IMPL::loadFootprints()
 
 
 FOOTPRINT_LIST_IMPL::FOOTPRINT_LIST_IMPL() :
-    m_list_timestamp( 0 ),
-    m_progress_reporter( nullptr ),
-    m_cancelled( false )
+        m_list_timestamp( 0 ),
+        m_progress_reporter( nullptr ),
+        m_cancelled( false )
 {
 }

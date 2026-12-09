@@ -50,8 +50,7 @@
 namespace
 {
 
-LIB_SYMBOL* MakeTestLibSymbol( const wxString& aName, const wxString& aPin1Num,
-                               const wxString& aPin2Num )
+LIB_SYMBOL* MakeTestLibSymbol( const wxString& aName, const wxString& aPin1Num, const wxString& aPin2Num )
 {
     LIB_SYMBOL* sym = new LIB_SYMBOL( aName, nullptr );
     sym->SetLibId( LIB_ID( "testlib", aName ) );
@@ -84,7 +83,7 @@ std::set<wxString> PinNumbers( SCH_SYMBOL& aSymbol, const SCH_SHEET_PATH& aPath 
     return nums;
 }
 
-}  // anonymous namespace
+} // anonymous namespace
 
 
 /**
@@ -98,7 +97,7 @@ BOOST_AUTO_TEST_CASE( Issue21401_WrongLibSymbolRevertsPinNumbers )
     std::unique_ptr<LIB_SYMBOL> modifiedLib( MakeTestLibSymbol( "TestPart", "A1", "A2" ) );
 
     SCH_SHEET_PATH path;
-    SCH_SYMBOL symbol( *modifiedLib, modifiedLib->GetLibId(), &path, 0, 0, VECTOR2I( 0, 0 ) );
+    SCH_SYMBOL     symbol( *modifiedLib, modifiedLib->GetLibId(), &path, 0, 0, VECTOR2I( 0, 0 ) );
     symbol.UpdatePins();
 
     BOOST_REQUIRE_EQUAL( symbol.GetPins( &path ).size(), 2 );
@@ -126,11 +125,11 @@ BOOST_AUTO_TEST_CASE( Issue21401_PastePrefersClipboardLibSymbol )
     std::unique_ptr<LIB_SYMBOL> clipLib( MakeTestLibSymbol( "TestPart", "A1", "A2" ) );
 
     SCH_SHEET_PATH path;
-    SCH_SYMBOL symbol( *clipLib, clipLib->GetLibId(), &path, 0, 0, VECTOR2I( 0, 0 ) );
+    SCH_SYMBOL     symbol( *clipLib, clipLib->GetLibId(), &path, 0, 0, VECTOR2I( 0, 0 ) );
     symbol.UpdatePins();
 
-    const LIB_SYMBOL* source = SCH_EDITOR_CONTROL::ChoosePasteLibSymbol(
-            &clipScreen, &destScreen, symbol.GetSchSymbolLibraryName() );
+    const LIB_SYMBOL* source =
+            SCH_EDITOR_CONTROL::ChoosePasteLibSymbol( &clipScreen, &destScreen, symbol.GetSchSymbolLibraryName() );
 
     BOOST_REQUIRE( source );
 
@@ -160,12 +159,10 @@ BOOST_AUTO_TEST_CASE( Issue22162_PastePrefersClipboardPowerType )
     clipScreen.AddLibSymbol( clipPower );
 
     const wxString    lookupName = clipPower->GetLibId().Format().wx_str();
-    const LIB_SYMBOL* source = SCH_EDITOR_CONTROL::ChoosePasteLibSymbol( &clipScreen, &destScreen,
-                                                                         lookupName );
+    const LIB_SYMBOL* source = SCH_EDITOR_CONTROL::ChoosePasteLibSymbol( &clipScreen, &destScreen, lookupName );
 
     BOOST_REQUIRE( source );
-    BOOST_CHECK_MESSAGE( source->IsLocalPower(),
-                         "Paste must keep the clipboard symbol's local power type" );
+    BOOST_CHECK_MESSAGE( source->IsLocalPower(), "Paste must keep the clipboard symbol's local power type" );
 }
 
 
@@ -175,15 +172,14 @@ BOOST_AUTO_TEST_CASE( Issue22162_PastePrefersClipboardPowerType )
  */
 BOOST_AUTO_TEST_CASE( Issue21401_FallsBackToDestinationWhenClipboardEmpty )
 {
-    SCH_SCREEN destScreen;
+    SCH_SCREEN  destScreen;
     LIB_SYMBOL* destLib = MakeTestLibSymbol( "TestPart", "1", "2" );
     destScreen.AddLibSymbol( destLib );
 
-    SCH_SCREEN clipScreen;  // no cached symbol
+    SCH_SCREEN clipScreen; // no cached symbol
 
     const wxString    lookupName = destLib->GetLibId().Format().wx_str();
-    const LIB_SYMBOL* source = SCH_EDITOR_CONTROL::ChoosePasteLibSymbol( &clipScreen, &destScreen,
-                                                                         lookupName );
+    const LIB_SYMBOL* source = SCH_EDITOR_CONTROL::ChoosePasteLibSymbol( &clipScreen, &destScreen, lookupName );
 
     BOOST_CHECK_EQUAL( source, destLib );
 }

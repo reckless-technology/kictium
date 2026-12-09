@@ -113,7 +113,8 @@ bool PCB_TABLECELL::Deserialize( const google::protobuf::Any& aContainer )
 }
 
 
-wxString PCB_TABLECELL::GetItemDescription( UNITS_PROVIDER* aUnitsProvider [[maybe_unused]], bool aFull [[maybe_unused]] ) const
+wxString PCB_TABLECELL::GetItemDescription( UNITS_PROVIDER* aUnitsProvider [[maybe_unused]],
+                                            bool            aFull [[maybe_unused]] ) const
 {
     return wxString::Format( _( "Table cell %s" ), GetAddr() );
 }
@@ -171,38 +172,37 @@ wxString PCB_TABLECELL::GetUnwrappedShownText( RESOLUTION_CONTEXT aContext, int 
     const FOOTPRINT* parentFootprint = GetParentFootprint();
     const BOARD*     board = GetBoard();
 
-    std::function<bool( wxString* )> tableCellResolver =
-            [&]( wxString* token ) -> bool
-            {
-                if( token->IsSameAs( wxT( "ROW" ) ) )
-                {
-                    *token = wxString::Format( wxT( "%d" ), GetRow() + 1 ); // 1-based
-                    return true;
-                }
-                else if( token->IsSameAs( wxT( "COL" ) ) )
-                {
-                    *token = wxString::Format( wxT( "%d" ), GetColumn() + 1 ); // 1-based
-                    return true;
-                }
-                else if( token->IsSameAs( wxT( "ADDR" ) ) )
-                {
-                    *token = GetAddr();
-                    return true;
-                }
-                else if( token->IsSameAs( wxT( "LAYER" ) ) )
-                {
-                    *token = GetLayerName();
-                    return true;
-                }
+    std::function<bool( wxString* )> tableCellResolver = [&]( wxString* token ) -> bool
+    {
+        if( token->IsSameAs( wxT( "ROW" ) ) )
+        {
+            *token = wxString::Format( wxT( "%d" ), GetRow() + 1 ); // 1-based
+            return true;
+        }
+        else if( token->IsSameAs( wxT( "COL" ) ) )
+        {
+            *token = wxString::Format( wxT( "%d" ), GetColumn() + 1 ); // 1-based
+            return true;
+        }
+        else if( token->IsSameAs( wxT( "ADDR" ) ) )
+        {
+            *token = GetAddr();
+            return true;
+        }
+        else if( token->IsSameAs( wxT( "LAYER" ) ) )
+        {
+            *token = GetLayerName();
+            return true;
+        }
 
-                if( parentFootprint && parentFootprint->ResolveTextVar( token, aDepth + 1 ) )
-                    return true;
+        if( parentFootprint && parentFootprint->ResolveTextVar( token, aDepth + 1 ) )
+            return true;
 
-                if( board && board->ResolveTextVar( token, aDepth + 1 ) )
-                    return true;
+        if( board && board->ResolveTextVar( token, aDepth + 1 ) )
+            return true;
 
-                return false;
-            };
+        return false;
+    };
 
     wxString text = EDA_TEXT::GetShownText( aContext, aDepth );
 
@@ -409,22 +409,20 @@ static struct PCB_TABLECELL_DESC
         // A generated table reports the board, so cell contents are not the user's to edit but
         // their formatting is. Scoped here, not on EDA_TEXT's descriptor, which eeschema shares
         propMgr.OverrideWriteability( TYPE_HASH( PCB_TABLECELL ), TYPE_HASH( EDA_TEXT ), _HKI( "Text" ),
-                []( INSPECTABLE* aItem ) -> bool
-                {
-                    return !IsGeneratedTableCell( dynamic_cast<PCB_TABLECELL*>( aItem ) );
-                } );
+                                      []( INSPECTABLE* aItem ) -> bool
+                                      {
+                                          return !IsGeneratedTableCell( dynamic_cast<PCB_TABLECELL*>( aItem ) );
+                                      } );
 
-        const auto isGeneratedCell =
-                []( INSPECTABLE* aItem ) -> bool
-                {
-                    return IsGeneratedTableCell( dynamic_cast<PCB_TABLECELL*>( aItem ) );
-                };
+        const auto isGeneratedCell = []( INSPECTABLE* aItem ) -> bool
+        {
+            return IsGeneratedTableCell( dynamic_cast<PCB_TABLECELL*>( aItem ) );
+        };
 
-        const auto isPlainCell =
-                [=]( INSPECTABLE* aItem ) -> bool
-                {
-                    return !isGeneratedCell( aItem );
-                };
+        const auto isPlainCell = [=]( INSPECTABLE* aItem ) -> bool
+        {
+            return !isGeneratedCell( aItem );
+        };
 
         const std::vector<wxString> fontGroupProps = { _HKI( "Font" ), _HKI( "Width" ), _HKI( "Height" ) };
 
@@ -434,17 +432,17 @@ static struct PCB_TABLECELL_DESC
 
         const wxString fontProps = _HKI( "Font" );
 
-        propMgr.AddProperty( new PROPERTY<PCB_TABLECELL, wxString, EDA_TEXT>( _HKI( "Font Name" ),
-                    &EDA_TEXT::SetFontProp, &EDA_TEXT::GetFontProp ),
-                    fontProps )
+        propMgr.AddProperty( new PROPERTY<PCB_TABLECELL, wxString, EDA_TEXT>(
+                                     _HKI( "Font Name" ), &EDA_TEXT::SetFontProp, &EDA_TEXT::GetFontProp ),
+                             fontProps )
                 .SetAvailableFunc( isGeneratedCell )
                 .SetIsHiddenFromRulesEditor()
                 .SetIsCopyable()
                 .SetChoicesFunc( &PCB_TABLECELL::FontChoices );
 
-        propMgr.AddProperty( new PROPERTY<PCB_TABLECELL, int>( _HKI( "Font Size" ),
-                    &PCB_TABLECELL::SetFontSize, &PCB_TABLECELL::GetFontSize, PROPERTY_DISPLAY::PT_SIZE ),
-                    fontProps )
+        propMgr.AddProperty( new PROPERTY<PCB_TABLECELL, int>( _HKI( "Font Size" ), &PCB_TABLECELL::SetFontSize,
+                                                               &PCB_TABLECELL::GetFontSize, PROPERTY_DISPLAY::PT_SIZE ),
+                             fontProps )
                 .SetAvailableFunc( isGeneratedCell )
                 .SetIsCopyable()
                 .SetIndeterminateFunc(
@@ -456,12 +454,14 @@ static struct PCB_TABLECELL_DESC
 
         const wxString tableProps = _( "Table" );
 
-        propMgr.AddProperty( new PROPERTY<PCB_TABLECELL, int>( _HKI( "Column Width" ),
-                    &PCB_TABLECELL::SetColumnWidth, &PCB_TABLECELL::GetColumnWidth, PROPERTY_DISPLAY::PT_SIZE ),
-                    tableProps );
+        propMgr.AddProperty( new PROPERTY<PCB_TABLECELL, int>( _HKI( "Column Width" ), &PCB_TABLECELL::SetColumnWidth,
+                                                               &PCB_TABLECELL::GetColumnWidth,
+                                                               PROPERTY_DISPLAY::PT_SIZE ),
+                             tableProps );
 
-        propMgr.AddProperty( new PROPERTY<PCB_TABLECELL, int>( _HKI( "Row Height" ),
-                    &PCB_TABLECELL::SetRowHeight, &PCB_TABLECELL::GetRowHeight, PROPERTY_DISPLAY::PT_SIZE ),
-                    tableProps );
+        propMgr.AddProperty( new PROPERTY<PCB_TABLECELL, int>( _HKI( "Row Height" ), &PCB_TABLECELL::SetRowHeight,
+                                                               &PCB_TABLECELL::GetRowHeight,
+                                                               PROPERTY_DISPLAY::PT_SIZE ),
+                             tableProps );
     }
 } _PCB_TABLECELL_DESC;

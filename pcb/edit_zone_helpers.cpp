@@ -98,7 +98,7 @@ bool BOARD::TestZoneIntersection( ZONE* aZone1, ZONE* aZone2 )
     BOX2I b1 = poly1->BBox();
     BOX2I b2 = poly2->BBox();
 
-    if( ! b1.Intersects( b2 ) )
+    if( !b1.Intersects( b2 ) )
         return false;
 
     // Now test for intersecting segments
@@ -134,6 +134,3 @@ bool BOARD::TestZoneIntersection( ZONE* aZone1, ZONE* aZone2 )
 
     return false;
 }
-
-
-

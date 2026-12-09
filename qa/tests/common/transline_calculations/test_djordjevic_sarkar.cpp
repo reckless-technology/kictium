@@ -94,7 +94,7 @@ BOOST_AUTO_TEST_CASE( DCLimit )
     DIELECTRIC_DJORDJEVIC_SARKAR model;
     model.Fit( 4.4, 0.02, 1.0e9 );
 
-    const double epsAtDC  = model.EpsilonRealAt( 0.0 );
+    const double epsAtDC = model.EpsilonRealAt( 0.0 );
     const double expected = model.GetEpsilonInf() + model.GetM() * std::log( 1.0e12 / 1.0e3 );
 
     BOOST_TEST( std::isfinite( epsAtDC ) );

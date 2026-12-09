@@ -121,10 +121,8 @@ BOOST_FIXTURE_TEST_CASE( ERCMarkerCountsExclusion, ERC_MARKER_COUNT_FIXTURE )
     fresh.SetSeverities( allSeverities );
 
     BOOST_CHECK_EQUAL( provider.GetCount( RPT_SEVERITY_ERROR ), fresh.GetCount( RPT_SEVERITY_ERROR ) );
-    BOOST_CHECK_EQUAL( provider.GetCount( RPT_SEVERITY_WARNING ),
-                       fresh.GetCount( RPT_SEVERITY_WARNING ) );
-    BOOST_CHECK_EQUAL( provider.GetCount( RPT_SEVERITY_EXCLUSION ),
-                       fresh.GetCount( RPT_SEVERITY_EXCLUSION ) );
+    BOOST_CHECK_EQUAL( provider.GetCount( RPT_SEVERITY_WARNING ), fresh.GetCount( RPT_SEVERITY_WARNING ) );
+    BOOST_CHECK_EQUAL( provider.GetCount( RPT_SEVERITY_EXCLUSION ), fresh.GetCount( RPT_SEVERITY_EXCLUSION ) );
 
     // Restoring the marker must move it back and keep counts consistent with a recompute.
     provider.SetMarkerExcluded( marker, false );

@@ -38,8 +38,8 @@ public:
     WRL1GROUP( NAMEREGISTER* aDictionary, WRL1NODE* aNode );
     virtual ~WRL1GROUP();
 
-    bool Read( WRLPROC& proc, WRL1BASE* aTopNode ) override;
+    bool    Read( WRLPROC& proc, WRL1BASE* aTopNode ) override;
     SGNODE* TranslateToSG( SGNODE* aParent, WRL1STATUS* sp ) override;
 };
 
-#endif  // VRML1_GROUP_H
+#endif // VRML1_GROUP_H

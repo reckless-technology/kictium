@@ -52,7 +52,7 @@
  *
  * @param aFormat string compatibility: X1, X2, GBRJOB or NC drill syntax.
  */
-enum GBR_NC_STRING_FORMAT       // Options for string format in some attribute strings
+enum GBR_NC_STRING_FORMAT // Options for string format in some attribute strings
 {
     GBR_NC_STRING_FORMAT_X1,
     GBR_NC_STRING_FORMAT_X2,
@@ -175,17 +175,17 @@ public:
         GBR_APERTURE_ATTRIB_END ///< sentinel: max value
     };
 
-    GBR_APERTURE_METADATA() : m_ApertAttribute( GBR_APERTURE_ATTRIB_NONE ), m_CustomAttribute( "" )
-    {}
+    GBR_APERTURE_METADATA() :
+            m_ApertAttribute( GBR_APERTURE_ATTRIB_NONE ),
+            m_CustomAttribute( "" )
+    {
+    }
 
     /**
      * @return the string corresponding to the aperture attribute.
      */
     static std::string GetAttributeName( GBR_APERTURE_ATTRIB aAttribute );
-    std::string GetAttributeName()
-    {
-        return GetAttributeName( m_ApertAttribute );
-    }
+    std::string        GetAttributeName() { return GetAttributeName( m_ApertAttribute ); }
 
     /**
      * @param aAttribute
@@ -196,9 +196,8 @@ public:
      * @return the full command string corresponding to the aperture attribute
      *         like "\%TA.AperFunction,\<function\>\*\%"
      */
-    static std::string FormatAttribute( GBR_APERTURE_ATTRIB aAttribute,
-                                        bool                aUseX1StructuredComment,
-                                        const std::string&  aCustomAttribute );
+    static std::string FormatAttribute( GBR_APERTURE_ATTRIB aAttribute, bool aUseX1StructuredComment,
+                                        const std::string& aCustomAttribute );
 
     std::string FormatAttribute( bool aUseX1StructuredComment )
     {
@@ -218,7 +217,10 @@ public:
 class GBR_METADATA
 {
 public:
-    GBR_METADATA(): m_isCopper( false)  {}
+    GBR_METADATA() :
+            m_isCopper( false )
+    {
+    }
 
     void SetApertureAttrib( GBR_APERTURE_METADATA::GBR_APERTURE_ATTRIB aApertAttribute )
     {
@@ -231,22 +233,13 @@ public:
         m_ApertureMetadata.m_CustomAttribute = aCustomAttribute;
     }
 
-    GBR_APERTURE_METADATA::GBR_APERTURE_ATTRIB GetApertureAttrib()
-    {
-        return m_ApertureMetadata.m_ApertAttribute;
-    }
+    GBR_APERTURE_METADATA::GBR_APERTURE_ATTRIB GetApertureAttrib() { return m_ApertureMetadata.m_ApertAttribute; }
 
     std::string GetCustomAttribute() { return m_ApertureMetadata.m_CustomAttribute; }
 
-    void SetNetAttribType( int aNetAttribType )
-    {
-        m_NetlistMetadata.m_NetAttribType = aNetAttribType;
-    }
+    void SetNetAttribType( int aNetAttribType ) { m_NetlistMetadata.m_NetAttribType = aNetAttribType; }
 
-    int GetNetAttribType() const
-    {
-        return m_NetlistMetadata.m_NetAttribType;
-    }
+    int GetNetAttribType() const { return m_NetlistMetadata.m_NetAttribType; }
 
     void SetNetName( const wxString& aNetname ) { m_NetlistMetadata.m_Netname = aNetname; }
 
@@ -260,10 +253,7 @@ public:
         m_NetlistMetadata.m_PadPinFunction.SetField( aPadPinFunction, aUseUTF8, aEscapeString );
     }
 
-    void SetCmpReference( const wxString& aComponentRef )
-    {
-        m_NetlistMetadata.m_Cmpref = aComponentRef;
-    }
+    void SetCmpReference( const wxString& aComponentRef ) { m_NetlistMetadata.m_Cmpref = aComponentRef; }
 
     /**
      * Allowed attributes are not the same on board copper layers and on other layers.
@@ -316,8 +306,7 @@ std::string FormatStringToGerber( const wxString& aString );
  * @param aQuoteString  true to double quote the returned string.
  * @return a without illegal chars (and converted non ASCII7 chars on request)
  */
-wxString ConvertNotAllowedCharsInGerber( const wxString& aString, bool aAllowUtf8Chars,
-                                         bool aQuoteString );
+wxString ConvertNotAllowedCharsInGerber( const wxString& aString, bool aAllowUtf8Chars, bool aQuoteString );
 
 /**
  * Convert a gerber string into a 16 bit Unicode string.
@@ -343,8 +332,7 @@ wxString FormatStringFromGerber( const wxString& aString );
  *         and true if OK. If the new attribute(s) is the same as current attribute(s),
  *         \a aPrintedText will be empty.
  */
-bool FormatNetAttribute( std::string& aPrintedText, std::string& aLastNetAttributes,
-                         const GBR_NETLIST_METADATA* aData, bool& aClearPreviousAttributes,
-                         bool aUseX1StructuredComment );
+bool FormatNetAttribute( std::string& aPrintedText, std::string& aLastNetAttributes, const GBR_NETLIST_METADATA* aData,
+                         bool& aClearPreviousAttributes, bool aUseX1StructuredComment );
 
-#endif      // GBR_METADATA_H
+#endif // GBR_METADATA_H

@@ -69,7 +69,7 @@ public:
     }
 
     wxString GetValue( int aRow, int aCol ) override;
-    void SetValue( int aRow, int aCol, const wxString& aValue ) override;
+    void     SetValue( int aRow, int aCol, const wxString& aValue ) override;
 
     long GetValueAsLong( int aRow, int aCol ) override;
     void SetValueAsLong( int aRow, int aCol, long aValue ) override;

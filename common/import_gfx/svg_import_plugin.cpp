@@ -32,21 +32,20 @@
 
 static const int SVG_DPI = 96;
 
-static VECTOR2D calculateBezierBoundingBoxExtremity( const float* aCurvePoints,
-        std::function< const float&( const float&, const float& ) > comparator );
-static float calculateBezierSegmentationThreshold( const float* aCurvePoints );
-static void segmentBezierCurve( const VECTOR2D& aStart, const VECTOR2D& aEnd, float aOffset,
-        float aStep, const float* aCurvePoints, float aSegmentationThreshold,
-        std::vector< VECTOR2D >& aGeneratedPoints );
-static void createNewBezierCurveSegments( const VECTOR2D& aStart, const VECTOR2D& aMiddle,
-        const VECTOR2D& aEnd, float aOffset, float aStep, const float* aCurvePoints,
-        float aSegmentationThreshold, std::vector< VECTOR2D >& aGeneratedPoints );
+static VECTOR2D
+calculateBezierBoundingBoxExtremity( const float*                                              aCurvePoints,
+                                     std::function<const float&( const float&, const float& )> comparator );
+static float    calculateBezierSegmentationThreshold( const float* aCurvePoints );
+static void     segmentBezierCurve( const VECTOR2D& aStart, const VECTOR2D& aEnd, float aOffset, float aStep,
+                                    const float* aCurvePoints, float aSegmentationThreshold,
+                                    std::vector<VECTOR2D>& aGeneratedPoints );
+static void     createNewBezierCurveSegments( const VECTOR2D& aStart, const VECTOR2D& aMiddle, const VECTOR2D& aEnd,
+                                              float aOffset, float aStep, const float* aCurvePoints,
+                                              float aSegmentationThreshold, std::vector<VECTOR2D>& aGeneratedPoints );
 static VECTOR2D getBezierPoint( const float* aCurvePoints, float aStep );
 static VECTOR2D getPoint( const float* aPointCoordinates );
-static VECTOR2D getPointInLine( const VECTOR2D& aLineStart, const VECTOR2D& aLineEnd,
-        float aDistance );
-static float distanceFromPointToLine( const VECTOR2D& aPoint, const VECTOR2D& aLineStart,
-        const VECTOR2D& aLineEnd );
+static VECTOR2D getPointInLine( const VECTOR2D& aLineStart, const VECTOR2D& aLineEnd, float aDistance );
+static float    distanceFromPointToLine( const VECTOR2D& aPoint, const VECTOR2D& aLineStart, const VECTOR2D& aLineEnd );
 
 
 bool SVG_IMPORT_PLUGIN::Load( const wxString& aFileName )
@@ -93,11 +92,10 @@ bool SVG_IMPORT_PLUGIN::LoadFromMemory( const wxMemoryBuffer& aMemBuffer )
 
 bool SVG_IMPORT_PLUGIN::Import()
 {
-    auto alpha =
-            []( unsigned int color )
-            {
-                return color >> 24;
-            };
+    auto alpha = []( unsigned int color )
+    {
+        return color >> 24;
+    };
 
     for( NSVGshape* shape = m_parsedImage->shapes; shape != nullptr; shape = shape->next )
     {
@@ -177,9 +175,9 @@ bool SVG_IMPORT_PLUGIN::Import()
 
         switch( shape->fillRule )
         {
-            case NSVG_FILLRULE_NONZERO: rule = GRAPHICS_IMPORTER::PF_NONZERO; break;
-            case NSVG_FILLRULE_EVENODD: rule = GRAPHICS_IMPORTER::PF_EVEN_ODD; break;
-            default: break;
+        case NSVG_FILLRULE_NONZERO: rule = GRAPHICS_IMPORTER::PF_NONZERO; break;
+        case NSVG_FILLRULE_EVENODD: rule = GRAPHICS_IMPORTER::PF_EVEN_ODD; break;
+        default: break;
         }
 
         m_internalImporter.NewShape( rule );
@@ -257,7 +255,7 @@ BOX2D SVG_IMPORT_PLUGIN::GetImageBBox() const
     for( NSVGshape* shape = m_parsedImage->shapes; shape != nullptr; shape = shape->next )
     {
         BOX2D shapeBbox;
-        float( &bounds )[4] = shape->bounds;
+        float ( &bounds )[4] = shape->bounds;
 
         shapeBbox.SetOrigin( bounds[0], bounds[1] );
         shapeBbox.SetEnd( bounds[2], bounds[3] );
@@ -269,8 +267,7 @@ BOX2D SVG_IMPORT_PLUGIN::GetImageBBox() const
 }
 
 
-static void GatherInterpolatedCubicBezierCurve( const float*           aPoints,
-                                                std::vector<VECTOR2D>& aGeneratedPoints )
+static void GatherInterpolatedCubicBezierCurve( const float* aPoints, std::vector<VECTOR2D>& aGeneratedPoints )
 {
     auto start = getBezierPoint( aPoints, 0.0f );
     auto end = getBezierPoint( aPoints, 1.0f );
@@ -303,8 +300,7 @@ static void GatherInterpolatedCubicBezierPath( const float* aPoints, int aNumPoi
 
 
 void SVG_IMPORT_PLUGIN::DrawPath( const float* aPoints, int aNumPoints, bool aClosedPath,
-                                  const IMPORTED_STROKE& aStroke, bool aFilled,
-                                  const COLOR4D& aFillColor )
+                                  const IMPORTED_STROKE& aStroke, bool aFilled, const COLOR4D& aFillColor )
 {
     bool drewPolygon = false;
 
@@ -330,8 +326,7 @@ void SVG_IMPORT_PLUGIN::DrawPath( const float* aPoints, int aNumPoints, bool aCl
 }
 
 
-void SVG_IMPORT_PLUGIN::DrawSplinePath( const float* aCoords, int aNumPoints,
-                                        const IMPORTED_STROKE& aStroke )
+void SVG_IMPORT_PLUGIN::DrawSplinePath( const float* aCoords, int aNumPoints, const IMPORTED_STROKE& aStroke )
 {
     // NanoSVG just gives us the points of the Bezier curves, so we have to
     // decide whether to draw lines or splines based on the points we have.
@@ -358,16 +353,14 @@ void SVG_IMPORT_PLUGIN::DrawSplinePath( const float* aCoords, int aNumPoints,
 }
 
 
-void SVG_IMPORT_PLUGIN::DrawPolygon( const std::vector<VECTOR2D>& aPoints,
-                                     const IMPORTED_STROKE& aStroke, bool aFilled,
+void SVG_IMPORT_PLUGIN::DrawPolygon( const std::vector<VECTOR2D>& aPoints, const IMPORTED_STROKE& aStroke, bool aFilled,
                                      const COLOR4D& aFillColor )
 {
     m_internalImporter.AddPolygon( aPoints, aStroke, aFilled, aFillColor );
 }
 
 
-void SVG_IMPORT_PLUGIN::DrawLineSegments( const std::vector<VECTOR2D>& aPoints,
-                                          const IMPORTED_STROKE&       aStroke )
+void SVG_IMPORT_PLUGIN::DrawLineSegments( const std::vector<VECTOR2D>& aPoints, const IMPORTED_STROKE& aStroke )
 {
     unsigned int numLineStartPoints = aPoints.size() - 1;
 
@@ -402,8 +395,7 @@ static VECTOR2D getBezierPoint( const float* aPoints, float aStep )
 }
 
 
-static VECTOR2D getPointInLine( const VECTOR2D& aLineStart, const VECTOR2D& aLineEnd,
-                                float aDistance )
+static VECTOR2D getPointInLine( const VECTOR2D& aLineStart, const VECTOR2D& aLineEnd, float aDistance )
 {
     return aLineStart + ( aLineEnd - aLineStart ) * aDistance;
 }
@@ -411,10 +403,10 @@ static VECTOR2D getPointInLine( const VECTOR2D& aLineStart, const VECTOR2D& aLin
 
 static float calculateBezierSegmentationThreshold( const float* aCurvePoints )
 {
-    using comparatorFunction = const float&(*)( const float&, const float& );
+    using comparatorFunction = const float& ( * )( const float&, const float& );
 
-    auto minimumComparator = static_cast< comparatorFunction >( &std::min );
-    auto maximumComparator = static_cast< comparatorFunction >( &std::max );
+    auto minimumComparator = static_cast<comparatorFunction>( &std::min );
+    auto maximumComparator = static_cast<comparatorFunction>( &std::max );
 
     VECTOR2D minimum = calculateBezierBoundingBoxExtremity( aCurvePoints, minimumComparator );
     VECTOR2D maximum = calculateBezierBoundingBoxExtremity( aCurvePoints, maximumComparator );
@@ -424,58 +416,55 @@ static float calculateBezierSegmentationThreshold( const float* aCurvePoints )
 }
 
 
-static VECTOR2D calculateBezierBoundingBoxExtremity( const float* aCurvePoints,
-        std::function< const float&( const float&, const float& ) > comparator )
+static VECTOR2D
+calculateBezierBoundingBoxExtremity( const float*                                              aCurvePoints,
+                                     std::function<const float&( const float&, const float& )> comparator )
 {
     float x = aCurvePoints[0];
     float y = aCurvePoints[1];
 
     for( int pointIndex = 1; pointIndex < 3; ++pointIndex )
     {
-        x = comparator( x, aCurvePoints[ 2 * pointIndex ] );
-        y = comparator( y, aCurvePoints[ 2 * pointIndex + 1 ] );
+        x = comparator( x, aCurvePoints[2 * pointIndex] );
+        y = comparator( y, aCurvePoints[2 * pointIndex + 1] );
     }
 
     return VECTOR2D( x, y );
 }
 
 
-static void segmentBezierCurve( const VECTOR2D& aStart, const VECTOR2D& aEnd, float aOffset,
-                                float aStep, const float* aCurvePoints,
-                                float aSegmentationThreshold,
-                                std::vector< VECTOR2D >& aGeneratedPoints )
+static void segmentBezierCurve( const VECTOR2D& aStart, const VECTOR2D& aEnd, float aOffset, float aStep,
+                                const float* aCurvePoints, float aSegmentationThreshold,
+                                std::vector<VECTOR2D>& aGeneratedPoints )
 {
     VECTOR2D middle = getBezierPoint( aCurvePoints, aOffset + aStep );
-    float distanceToPreviousSegment = distanceFromPointToLine( middle, aStart, aEnd );
+    float    distanceToPreviousSegment = distanceFromPointToLine( middle, aStart, aEnd );
 
     if( distanceToPreviousSegment > aSegmentationThreshold )
     {
-        createNewBezierCurveSegments( aStart, middle, aEnd, aOffset, aStep, aCurvePoints,
-                                      aSegmentationThreshold, aGeneratedPoints );
+        createNewBezierCurveSegments( aStart, middle, aEnd, aOffset, aStep, aCurvePoints, aSegmentationThreshold,
+                                      aGeneratedPoints );
     }
 }
 
 
-static void createNewBezierCurveSegments( const VECTOR2D& aStart, const VECTOR2D& aMiddle,
-                                          const VECTOR2D& aEnd, float aOffset, float aStep,
-                                          const float* aCurvePoints, float aSegmentationThreshold,
-                                          std::vector< VECTOR2D >& aGeneratedPoints )
+static void createNewBezierCurveSegments( const VECTOR2D& aStart, const VECTOR2D& aMiddle, const VECTOR2D& aEnd,
+                                          float aOffset, float aStep, const float* aCurvePoints,
+                                          float aSegmentationThreshold, std::vector<VECTOR2D>& aGeneratedPoints )
 {
     float newStep = aStep / 2.f;
     float offsetAfterMiddle = aOffset + aStep;
 
-    segmentBezierCurve( aStart, aMiddle, aOffset, newStep, aCurvePoints, aSegmentationThreshold,
-                        aGeneratedPoints );
+    segmentBezierCurve( aStart, aMiddle, aOffset, newStep, aCurvePoints, aSegmentationThreshold, aGeneratedPoints );
 
     aGeneratedPoints.push_back( aMiddle );
 
-    segmentBezierCurve( aMiddle, aEnd, offsetAfterMiddle, newStep, aCurvePoints,
-                        aSegmentationThreshold, aGeneratedPoints );
+    segmentBezierCurve( aMiddle, aEnd, offsetAfterMiddle, newStep, aCurvePoints, aSegmentationThreshold,
+                        aGeneratedPoints );
 }
 
 
-static float distanceFromPointToLine( const VECTOR2D& aPoint, const VECTOR2D& aLineStart,
-                                      const VECTOR2D& aLineEnd )
+static float distanceFromPointToLine( const VECTOR2D& aPoint, const VECTOR2D& aLineStart, const VECTOR2D& aLineEnd )
 {
     auto lineDirection = aLineEnd - aLineStart;
 

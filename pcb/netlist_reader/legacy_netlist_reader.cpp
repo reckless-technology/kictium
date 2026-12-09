@@ -29,9 +29,9 @@
 
 void LEGACY_NETLIST_READER::LoadNetlist()
 {
-    int        state      = 0;
+    int        state = 0;
     bool       is_comment = false;
-    COMPONENT* component  = nullptr;
+    COMPONENT* component = nullptr;
 
     while( m_lineReader->ReadLine() )
     {
@@ -50,9 +50,7 @@ void LEGACY_NETLIST_READER::LoadNetlist()
         {
             is_comment = true;
 
-            if( m_loadFootprintFilters
-                    && state == 0
-                    && strncasecmp( line, "{ Allowed footprints", 20 ) == 0 )
+            if( m_loadFootprintFilters && state == 0 && strncasecmp( line, "{ Allowed footprints", 20 ) == 0 )
             {
                 loadFootprintFilters();
                 continue;
@@ -96,14 +94,14 @@ COMPONENT* LEGACY_NETLIST_READER::loadComponent( char* aText )
 {
     char*    text;
     wxString msg;
-    wxString footprintName;     // the footprint name read from netlist
-    wxString value;             // the component value read from netlist
-    wxString reference;         // the component schematic reference designator read from netlist
-    wxString name;              // the name of component that was placed in the schematic
+    wxString footprintName; // the footprint name read from netlist
+    wxString value;         // the component value read from netlist
+    wxString reference;     // the component schematic reference designator read from netlist
+    wxString name;          // the name of component that was placed in the schematic
     char     line[4096];
 
-    strncpy( line, aText, sizeof(line)-1 );
-    line[sizeof(line)-1] = '\0';
+    strncpy( line, aText, sizeof( line ) - 1 );
+    line[sizeof( line ) - 1] = '\0';
 
     value = wxT( "~" );
 
@@ -113,8 +111,7 @@ COMPONENT* LEGACY_NETLIST_READER::loadComponent( char* aText )
     if( ( text = strtok( line, " ()\t\n" ) ) == nullptr )
     {
         msg = _( "Cannot parse time stamp in symbol section of netlist." );
-        THROW_PARSE_ERROR( msg, m_lineReader->GetSource(), line, m_lineReader->LineNumber(),
-                           m_lineReader->Length() );
+        THROW_PARSE_ERROR( msg, m_lineReader->GetSource(), line, m_lineReader->LineNumber(), m_lineReader->Length() );
     }
 
     KIID_PATH path( From_UTF8( text ) );
@@ -123,8 +120,7 @@ COMPONENT* LEGACY_NETLIST_READER::loadComponent( char* aText )
     if( ( text = strtok( nullptr, " ()\t\n" ) ) == nullptr )
     {
         msg = _( "Cannot parse footprint name in symbol section of netlist." );
-        THROW_PARSE_ERROR( msg, m_lineReader->GetSource(), aText, m_lineReader->LineNumber(),
-                           m_lineReader->Length() );
+        THROW_PARSE_ERROR( msg, m_lineReader->GetSource(), aText, m_lineReader->LineNumber(), m_lineReader->Length() );
     }
 
     footprintName = From_UTF8( text );
@@ -137,8 +133,7 @@ COMPONENT* LEGACY_NETLIST_READER::loadComponent( char* aText )
     if( ( text = strtok( nullptr, " ()\t\n" ) ) == nullptr )
     {
         msg = _( "Cannot parse reference designator in symbol section of netlist." );
-        THROW_PARSE_ERROR( msg, m_lineReader->GetSource(), aText, m_lineReader->LineNumber(),
-                           m_lineReader->Length() );
+        THROW_PARSE_ERROR( msg, m_lineReader->GetSource(), aText, m_lineReader->LineNumber(), m_lineReader->Length() );
     }
 
     reference = From_UTF8( text );
@@ -147,8 +142,7 @@ COMPONENT* LEGACY_NETLIST_READER::loadComponent( char* aText )
     if( ( text = strtok( nullptr, " ()\t\n" ) ) == nullptr )
     {
         msg = _( "Cannot parse value in symbol section of netlist." );
-        THROW_PARSE_ERROR( msg, m_lineReader->GetSource(), aText, m_lineReader->LineNumber(),
-                           m_lineReader->Length() );
+        THROW_PARSE_ERROR( msg, m_lineReader->GetSource(), aText, m_lineReader->LineNumber(), m_lineReader->Length() );
     }
 
     value = From_UTF8( text );
@@ -179,13 +173,12 @@ void LEGACY_NETLIST_READER::loadNet( char* aText, COMPONENT* aComponent )
     char     line[256];
 
     strncpy( line, aText, sizeof( line ) );
-    line[ sizeof(line) - 1 ] = '\0';
+    line[sizeof( line ) - 1] = '\0';
 
     if( ( p = strtok( line, " ()\t\n" ) ) == nullptr )
     {
         msg = _( "Cannot parse pin name in symbol net section of netlist." );
-        THROW_PARSE_ERROR( msg, m_lineReader->GetSource(), line, m_lineReader->LineNumber(),
-                           m_lineReader->Length() );
+        THROW_PARSE_ERROR( msg, m_lineReader->GetSource(), line, m_lineReader->LineNumber(), m_lineReader->Length() );
     }
 
     wxString pinName = From_UTF8( p );
@@ -193,13 +186,12 @@ void LEGACY_NETLIST_READER::loadNet( char* aText, COMPONENT* aComponent )
     if( ( p = strtok( nullptr, " ()\t\n" ) ) == nullptr )
     {
         msg = _( "Cannot parse net name in symbol net section of netlist." );
-        THROW_PARSE_ERROR( msg, m_lineReader->GetSource(), line, m_lineReader->LineNumber(),
-                           m_lineReader->Length() );
+        THROW_PARSE_ERROR( msg, m_lineReader->GetSource(), line, m_lineReader->LineNumber(), m_lineReader->Length() );
     }
 
     wxString netName = From_UTF8( p );
 
-    if( (char) netName[0] == '?' )       // ? indicates no net connected to pin.
+    if( (char) netName[0] == '?' ) // ? indicates no net connected to pin.
         netName = wxEmptyString;
 
     aComponent->AddNet( pinName, netName, wxEmptyString, wxEmptyString );
@@ -211,11 +203,11 @@ void LEGACY_NETLIST_READER::loadFootprintFilters()
     wxArrayString filters;
     wxString      cmpRef;
     char*         line;
-    COMPONENT*    component = nullptr;     // Suppress compile warning
+    COMPONENT*    component = nullptr; // Suppress compile warning
 
     while( ( line = m_lineReader->ReadLine() ) != nullptr )
     {
-        if( strncasecmp( line, "$endlist", 8 ) == 0 )   // end of list for the current component
+        if( strncasecmp( line, "$endlist", 8 ) == 0 ) // end of list for the current component
         {
             wxCHECK2( component != nullptr, continue );
             component->SetFootprintFilters( filters );
@@ -240,8 +232,7 @@ void LEGACY_NETLIST_READER::loadFootprintFilters()
             if( component == nullptr )
             {
                 wxString msg;
-                msg.Printf( _( "Cannot find symbol %s in footprint filter section of netlist." ),
-                            cmpRef );
+                msg.Printf( _( "Cannot find symbol %s in footprint filter section of netlist." ), cmpRef );
                 THROW_PARSE_ERROR( msg, m_lineReader->GetSource(), line, m_lineReader->LineNumber(),
                                    m_lineReader->Length() );
             }

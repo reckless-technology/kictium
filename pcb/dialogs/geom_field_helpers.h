@@ -37,12 +37,11 @@ struct BOUND_CONTROL
     wxTextCtrl*                  m_Ctrl;
 };
 
-void AddXYPointToSizer( EDA_DRAW_FRAME& aFrame, wxGridBagSizer& aSizer, int row, int col,
-                        const wxString& aName, bool aRelative,
-                        std::vector<BOUND_CONTROL>& aBoundCtrls );
+void AddXYPointToSizer( EDA_DRAW_FRAME& aFrame, wxGridBagSizer& aSizer, int row, int col, const wxString& aName,
+                        bool aRelative, std::vector<BOUND_CONTROL>& aBoundCtrls );
 
-void AddFieldToSizer( EDA_DRAW_FRAME& aFrame, wxGridBagSizer& aSizer, int row, int col,
-                      const wxString& aName, ORIGIN_TRANSFORMS::COORD_TYPES_T aCoordType,
-                      bool aIsAngle, std::vector<BOUND_CONTROL>& aBoundCtrls );
+void AddFieldToSizer( EDA_DRAW_FRAME& aFrame, wxGridBagSizer& aSizer, int row, int col, const wxString& aName,
+                      ORIGIN_TRANSFORMS::COORD_TYPES_T aCoordType, bool aIsAngle,
+                      std::vector<BOUND_CONTROL>& aBoundCtrls );
 
 #endif

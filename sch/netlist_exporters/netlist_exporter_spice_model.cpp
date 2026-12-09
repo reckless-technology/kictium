@@ -26,8 +26,7 @@
 #include <richio.h>
 
 
-void NETLIST_EXPORTER_SPICE_MODEL::WriteHead( OUTPUTFORMATTER& aFormatter,
-                                              unsigned aNetlistOptions [[maybe_unused]] )
+void NETLIST_EXPORTER_SPICE_MODEL::WriteHead( OUTPUTFORMATTER& aFormatter, unsigned aNetlistOptions [[maybe_unused]] )
 {
     aFormatter.Print( 0, "*\n" );
     aFormatter.Print( 0, "\n" );
@@ -39,12 +38,12 @@ void NETLIST_EXPORTER_SPICE_MODEL::WriteHead( OUTPUTFORMATTER& aFormatter,
 
         switch( port.m_dir )
         {
-            case L_INPUT:       portDir = "input";                      break;
-            case L_OUTPUT:      portDir = "output";                     break;
-            case L_BIDI:        portDir = "inout";                      break;
-            case L_TRISTATE:    portDir = "tristate";                   break;
-            case L_UNSPECIFIED: portDir = "passive";                    break;
-            default:            wxFAIL_MSG( "Invalid port direction" ); break;
+        case L_INPUT: portDir = "input"; break;
+        case L_OUTPUT: portDir = "output"; break;
+        case L_BIDI: portDir = "inout"; break;
+        case L_TRISTATE: portDir = "tristate"; break;
+        case L_UNSPECIFIED: portDir = "passive"; break;
+        default: wxFAIL_MSG( "Invalid port direction" ); break;
         }
 
         aFormatter.Print( 0, "+       %s ; %s\n", TO_UTF8( port.m_name ), TO_UTF8( portDir ) );
@@ -54,15 +53,13 @@ void NETLIST_EXPORTER_SPICE_MODEL::WriteHead( OUTPUTFORMATTER& aFormatter,
 }
 
 
-void NETLIST_EXPORTER_SPICE_MODEL::WriteTail( OUTPUTFORMATTER& aFormatter,
-                                              unsigned aNetlistOptions [[maybe_unused]] )
+void NETLIST_EXPORTER_SPICE_MODEL::WriteTail( OUTPUTFORMATTER& aFormatter, unsigned aNetlistOptions [[maybe_unused]] )
 {
     aFormatter.Print( 0, "\n.ends\n" );
 }
 
 
-bool NETLIST_EXPORTER_SPICE_MODEL::ReadSchematicAndLibraries( unsigned aNetlistOptions,
-                                                              REPORTER& aReporter )
+bool NETLIST_EXPORTER_SPICE_MODEL::ReadSchematicAndLibraries( unsigned aNetlistOptions, REPORTER& aReporter )
 {
     CONNECTIVITY_SCOPE connectivity( *this );
 
@@ -72,13 +69,12 @@ bool NETLIST_EXPORTER_SPICE_MODEL::ReadSchematicAndLibraries( unsigned aNetlistO
 }
 
 
-wxString NETLIST_EXPORTER_SPICE_MODEL::GenerateItemPinNetName( const wxString& aNetName,
-                                                               int& aNcCounter ) const
+wxString NETLIST_EXPORTER_SPICE_MODEL::GenerateItemPinNetName( const wxString& aNetName, int& aNcCounter ) const
 {
     wxString netName = aNetName;
 
     if( m_ports.count( netName ) )
-        netName = m_ports.at( netName).m_name;
+        netName = m_ports.at( netName ).m_name;
 
     return NETLIST_EXPORTER_SPICE::GenerateItemPinNetName( netName, aNcCounter );
 }

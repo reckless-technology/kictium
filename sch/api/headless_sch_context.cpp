@@ -29,8 +29,7 @@
 #include <wx/filename.h>
 
 
-HEADLESS_SCH_CONTEXT::HEADLESS_SCH_CONTEXT( SCHEMATIC** aSchematicSlot, PROJECT* aProject,
-                                            KIWAY* aKiway ) :
+HEADLESS_SCH_CONTEXT::HEADLESS_SCH_CONTEXT( SCHEMATIC** aSchematicSlot, PROJECT* aProject, KIWAY* aKiway ) :
         m_schematicSlot( aSchematicSlot ),
         m_project( aProject ),
         m_kiway( aKiway ),
@@ -39,8 +38,7 @@ HEADLESS_SCH_CONTEXT::HEADLESS_SCH_CONTEXT( SCHEMATIC** aSchematicSlot, PROJECT*
     wxCHECK( m_schematicSlot && *m_schematicSlot, /* void */ );
     wxCHECK( m_project, /* void */ );
 
-    m_toolManager->SetEnvironment( *m_schematicSlot, nullptr, nullptr,
-                                   Kiface().KifaceSettings(), nullptr );
+    m_toolManager->SetEnvironment( *m_schematicSlot, nullptr, nullptr, Kiface().KifaceSettings(), nullptr );
 }
 
 

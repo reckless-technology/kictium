@@ -41,15 +41,15 @@
 #include <sim/sim_model.h>
 
 LEGACY_SYMBOL_LIB::LEGACY_SYMBOL_LIB( SCH_LIB_TYPE aType, const wxString& aFileName,
-                        SCH_IO_MGR::SCH_FILE_T aPluginType ) :
-    m_pluginType( aPluginType )
+                                      SCH_IO_MGR::SCH_FILE_T aPluginType ) :
+        m_pluginType( aPluginType )
 {
     type = aType;
     isModified = false;
     timeStamp = 0;
     timeStamp = wxDateTime::Now();
-    versionMajor = 0;       // Will be updated after reading the lib file
-    versionMinor = 0;       // Will be updated after reading the lib file
+    versionMajor = 0; // Will be updated after reading the lib file
+    versionMinor = 0; // Will be updated after reading the lib file
 
     fileName = aFileName;
 
@@ -70,13 +70,12 @@ LEGACY_SYMBOL_LIB::~LEGACY_SYMBOL_LIB()
 void LEGACY_SYMBOL_LIB::Save( bool aSaveDocFile )
 {
     wxCHECK_RET( m_plugin != nullptr,
-                 wxString::Format( wxT( "no plugin defined for library `%s`." ),
-                                   fileName.GetFullPath() ) );
+                 wxString::Format( wxT( "no plugin defined for library `%s`." ), fileName.GetFullPath() ) );
 
     std::map<std::string, UTF8> props;
 
     if( !aSaveDocFile )
-        props[ SCH_IO_KICAD_LEGACY::PropNoDocFile ] = "";
+        props[SCH_IO_KICAD_LEGACY::PropNoDocFile] = "";
 
     m_plugin->SaveLibrary( fileName.GetFullPath(), &props );
     isModified = false;
@@ -112,7 +111,7 @@ bool LEGACY_SYMBOL_LIB::IsCache() const
 
 void LEGACY_SYMBOL_LIB::SetCache()
 {
-    (*m_properties)[ SCH_IO_KICAD_LEGACY::PropNoDocFile ] = "";
+    ( *m_properties )[SCH_IO_KICAD_LEGACY::PropNoDocFile] = "";
 }
 
 
@@ -125,7 +124,7 @@ bool LEGACY_SYMBOL_LIB::IsBuffering() const
 void LEGACY_SYMBOL_LIB::EnableBuffering( bool aEnable )
 {
     if( aEnable )
-        (*m_properties)[ SCH_IO_KICAD_LEGACY::PropBuffering ] = "";
+        ( *m_properties )[SCH_IO_KICAD_LEGACY::PropBuffering] = "";
     else
         m_properties->erase( SCH_IO_KICAD_LEGACY::PropBuffering );
 }
@@ -144,10 +143,10 @@ void LEGACY_SYMBOL_LIB::GetSymbols( std::vector<LIB_SYMBOL*>& aSymbols ) const
     m_plugin->EnumerateSymbolLib( aSymbols, fileName.GetFullPath(), m_properties.get() );
 
     std::sort( aSymbols.begin(), aSymbols.end(),
-            [](LIB_SYMBOL *lhs, LIB_SYMBOL *rhs) -> bool
-            {
-                return lhs->GetName() < rhs->GetName();
-            } );
+               []( LIB_SYMBOL* lhs, LIB_SYMBOL* rhs ) -> bool
+               {
+                   return lhs->GetName() < rhs->GetName();
+               } );
 }
 
 
@@ -180,9 +179,7 @@ void LEGACY_SYMBOL_LIB::AddSymbol( LIB_SYMBOL* aSymbol )
 {
     // add a clone, not the caller's copy, the plugin take ownership of the new symbol.
     std::unique_ptr<LIB_SYMBOL> clonedSymbol = std::make_unique<LIB_SYMBOL>( *aSymbol->SharedPtr().get(), this );
-    m_plugin->SaveSymbol( fileName.GetFullPath(),
-                          std::move( clonedSymbol ),
-                          m_properties.get() );
+    m_plugin->SaveSymbol( fileName.GetFullPath(), std::move( clonedSymbol ), m_properties.get() );
 
     // If we are not buffering, the library file is updated immediately when the plugin
     // SaveSymbol() function is called.
@@ -211,8 +208,8 @@ LIB_SYMBOL* LEGACY_SYMBOL_LIB::RemoveSymbol( LIB_SYMBOL* aEntry )
 
 LEGACY_SYMBOL_LIB* LEGACY_SYMBOL_LIB::LoadSymbolLibrary( const wxString& aFileName )
 {
-    std::unique_ptr<LEGACY_SYMBOL_LIB> lib = std::make_unique<LEGACY_SYMBOL_LIB>( SCH_LIB_TYPE::LT_EESCHEMA,
-                                                                    aFileName );
+    std::unique_ptr<LEGACY_SYMBOL_LIB> lib =
+            std::make_unique<LEGACY_SYMBOL_LIB>( SCH_LIB_TYPE::LT_EESCHEMA, aFileName );
 
     std::vector<LIB_SYMBOL*> parts;
     // This loads the library.
@@ -261,7 +258,7 @@ LEGACY_SYMBOL_LIB* LEGACY_SYMBOL_LIBS::AddLibrary( const wxString& aFileName )
 LEGACY_SYMBOL_LIB* LEGACY_SYMBOL_LIBS::AddLibrary( const wxString& aFileName, LEGACY_SYMBOL_LIBS::iterator& aIterator )
 {
     // Don't reload the library if it is already loaded.
-    wxFileName fn( aFileName );
+    wxFileName         fn( aFileName );
     LEGACY_SYMBOL_LIB* lib = FindLibrary( fn.GetName() );
 
     if( lib )
@@ -285,9 +282,9 @@ LEGACY_SYMBOL_LIB* LEGACY_SYMBOL_LIBS::AddLibrary( const wxString& aFileName, LE
 }
 
 
-bool LEGACY_SYMBOL_LIBS::ReloadLibrary( const wxString &aFileName )
+bool LEGACY_SYMBOL_LIBS::ReloadLibrary( const wxString& aFileName )
 {
-    wxFileName  fn = aFileName;
+    wxFileName         fn = aFileName;
     LEGACY_SYMBOL_LIB* lib = FindLibrary( fn.GetName() );
 
     // Check if the library already exists.
@@ -295,7 +292,7 @@ bool LEGACY_SYMBOL_LIBS::ReloadLibrary( const wxString &aFileName )
         return false;
 
     // Create a clone of the library pointer in case we need to re-add it
-    LEGACY_SYMBOL_LIB *cloneLib = lib;
+    LEGACY_SYMBOL_LIB* cloneLib = lib;
 
     // Try to find the iterator of the library
     for( auto it = begin(); it != end(); ++it )
@@ -330,7 +327,7 @@ bool LEGACY_SYMBOL_LIBS::ReloadLibrary( const wxString &aFileName )
 
 LEGACY_SYMBOL_LIB* LEGACY_SYMBOL_LIBS::FindLibrary( const wxString& aName )
 {
-    for( LEGACY_SYMBOL_LIBS::iterator it = begin();  it!=end();  ++it )
+    for( LEGACY_SYMBOL_LIBS::iterator it = begin(); it != end(); ++it )
     {
         if( it->GetName() == aName )
             return &*it;
@@ -342,7 +339,7 @@ LEGACY_SYMBOL_LIB* LEGACY_SYMBOL_LIBS::FindLibrary( const wxString& aName )
 
 LEGACY_SYMBOL_LIB* LEGACY_SYMBOL_LIBS::GetCacheLibrary()
 {
-    for( LEGACY_SYMBOL_LIBS::iterator it = begin();  it!=end();  ++it )
+    for( LEGACY_SYMBOL_LIBS::iterator it = begin(); it != end(); ++it )
     {
         if( it->IsCache() )
             return &*it;
@@ -354,7 +351,7 @@ LEGACY_SYMBOL_LIB* LEGACY_SYMBOL_LIBS::GetCacheLibrary()
 
 LEGACY_SYMBOL_LIB* LEGACY_SYMBOL_LIBS::FindLibraryByFullFileName( const wxString& aFullFileName )
 {
-    for( LEGACY_SYMBOL_LIBS::iterator it = begin();  it!=end();  ++it )
+    for( LEGACY_SYMBOL_LIBS::iterator it = begin(); it != end(); ++it )
     {
         if( it->GetFullFileName() == aFullFileName )
             return &*it;
@@ -381,7 +378,7 @@ wxArrayString LEGACY_SYMBOL_LIBS::GetLibraryNames( bool aSorted )
     if( aSorted )
         names.Sort();
 
-    for( unsigned int i = 0; i<cacheNames.Count(); i++ )
+    for( unsigned int i = 0; i < cacheNames.Count(); i++ )
         names.Add( cacheNames.Item( i ) );
 
     return names;
@@ -407,9 +404,8 @@ LIB_SYMBOL* LEGACY_SYMBOL_LIBS::FindLibSymbol( const LIB_ID& aLibId, const wxStr
 }
 
 
-void LEGACY_SYMBOL_LIBS::FindLibraryNearEntries( std::vector<LIB_SYMBOL*>& aCandidates,
-                                          const wxString& aEntryName,
-                                          const wxString& aLibraryName )
+void LEGACY_SYMBOL_LIBS::FindLibraryNearEntries( std::vector<LIB_SYMBOL*>& aCandidates, const wxString& aEntryName,
+                                                 const wxString& aLibraryName )
 {
     for( LEGACY_SYMBOL_LIB& lib : *this )
     {
@@ -423,7 +419,7 @@ void LEGACY_SYMBOL_LIBS::FindLibraryNearEntries( std::vector<LIB_SYMBOL*>& aCand
         if( partNames.IsEmpty() )
             continue;
 
-        for( size_t i = 0;  i < partNames.size();  i++ )
+        for( size_t i = 0; i < partNames.size(); i++ )
         {
             if( partNames[i].CmpNoCase( aEntryName ) == 0 )
                 aCandidates.push_back( lib.FindSymbol( partNames[i] ) );
@@ -446,8 +442,7 @@ void LEGACY_SYMBOL_LIBS::GetLibNamesAndPaths( PROJECT* aProject, wxString* aPath
 }
 
 
-void LEGACY_SYMBOL_LIBS::SetLibNamesAndPaths( PROJECT* aProject, const wxString& aPaths,
-                                       const wxArrayString& aNames )
+void LEGACY_SYMBOL_LIBS::SetLibNamesAndPaths( PROJECT* aProject, const wxString& aPaths, const wxArrayString& aNames )
 {
     wxCHECK_RET( aProject, "Null PROJECT in SetLibNamesAndPaths" );
 
@@ -481,34 +476,30 @@ const wxString LEGACY_SYMBOL_LIBS::CacheName( const wxString& aFullProjectFilena
 
 void LEGACY_SYMBOL_LIBS::LoadAllLibraries( PROJECT* aProject, bool aShowProgress )
 {
-    wxString        filename;
-    wxString        libs_not_found;
-    SEARCH_STACK*   lib_search = PROJECT_SCH::SchSearchS( aProject );
+    wxString      filename;
+    wxString      libs_not_found;
+    SEARCH_STACK* lib_search = PROJECT_SCH::SchSearchS( aProject );
 
-#if defined(DEBUG) && 0
+#if defined( DEBUG ) && 0
     lib_search->Show( __func__ );
 #endif
 
-    wxArrayString   lib_names;
+    wxArrayString lib_names;
 
     GetLibNamesAndPaths( aProject, nullptr, &lib_names );
 
     // Post symbol library table, this should be empty.  Only the cache library should get loaded.
     if( !lib_names.empty() )
     {
-        APP_PROGRESS_DIALOG lib_dialog( _( "Loading Symbol Libraries" ),
-                                        wxEmptyString,
-                                        lib_names.GetCount(),
-                                        nullptr,
-                                        false,
-                                        wxPD_APP_MODAL );
+        APP_PROGRESS_DIALOG lib_dialog( _( "Loading Symbol Libraries" ), wxEmptyString, lib_names.GetCount(), nullptr,
+                                        false, wxPD_APP_MODAL );
 
         if( aShowProgress )
         {
             lib_dialog.Show();
         }
 
-        for( unsigned i = 0; i < lib_names.GetCount();  ++i )
+        for( unsigned i = 0; i < lib_names.GetCount(); ++i )
         {
             if( aShowProgress )
             {
@@ -539,7 +530,7 @@ void LEGACY_SYMBOL_LIBS::LoadAllLibraries( PROJECT* aProject, bool aShowProgress
                 }
             }
             else
-            {   // ensure the lib filename has a absolute path.
+            { // ensure the lib filename has a absolute path.
                 // If the lib has no absolute path, and is found in the cwd by fn.FileExists(),
                 // make a full absolute path, to avoid issues with load library functions which
                 // expects an absolute path.
@@ -564,7 +555,7 @@ void LEGACY_SYMBOL_LIBS::LoadAllLibraries( PROJECT* aProject, bool aShowProgress
     }
 
     // add the special cache library.
-    wxString cache_name = CacheName( aProject->GetProjectFullName() );
+    wxString           cache_name = CacheName( aProject->GetProjectFullName() );
     LEGACY_SYMBOL_LIB* cache_lib;
 
     if( !aProject->IsNullProject() && !cache_name.IsEmpty() )
@@ -578,8 +569,7 @@ void LEGACY_SYMBOL_LIBS::LoadAllLibraries( PROJECT* aProject, bool aShowProgress
         }
         catch( const IO_ERROR& ioe )
         {
-            THROW_IO_ERRORF( _( "Error loading symbol library '%s'." ) + wxS( "\n%s" ),
-                             cache_name, ioe.What() );
+            THROW_IO_ERRORF( _( "Error loading symbol library '%s'." ) + wxS( "\n%s" ), cache_name, ioe.What() );
         }
     }
 

@@ -35,19 +35,17 @@ class NULLER
 public:
     NULLER( void*& aPtr ) :
             m_what( aPtr )
-    {}
-
-    ~NULLER()
     {
-        m_what = nullptr;
     }
+
+    ~NULLER() { m_what = nullptr; }
 
     // No copying or it can lead to double-nulling of the pointer.
     NULLER( const NULLER& ) = delete;
     NULLER& operator=( const NULLER& ) = delete;
 
 private:
-    void*&  m_what;
+    void*& m_what;
 };
 
 
@@ -125,4 +123,4 @@ private:
 };
 
 
-#endif  // RAII_H
+#endif // RAII_H

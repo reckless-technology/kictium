@@ -57,15 +57,14 @@ void DumpSchematicToFile( SCHEMATIC& aSchematic, SCH_SHEET& aSheet, const std::s
     io.SaveSchematicFile( aFilename, &aSheet, &aSchematic );
 }
 
-std::unique_ptr<SCHEMATIC> LoadHierarchyFromRoot( const std::string& rootFilename,
-                                                  PROJECT* project )
+std::unique_ptr<SCHEMATIC> LoadHierarchyFromRoot( const std::string& rootFilename, PROJECT* project )
 {
     auto schematic = std::make_unique<SCHEMATIC>( project );
     schematic->Reset();
     SCH_SHEET* defaultSheet = schematic->GetTopLevelSheet( 0 );
 
     SCH_IO_KICAD_SEXPR io;
-    SCH_SHEET* rootSheet = io.LoadSchematicFile( rootFilename, schematic.get() );
+    SCH_SHEET*         rootSheet = io.LoadSchematicFile( rootFilename, schematic.get() );
     schematic->AddTopLevelSheet( rootSheet );
     schematic->RemoveTopLevelSheet( defaultSheet );
     delete defaultSheet;
@@ -80,7 +79,7 @@ std::unique_ptr<SCHEMATIC> ReadSchematicFromStream( std::istream& aStream, PROJE
 {
     std::unique_ptr<SCHEMATIC> schematic( new SCHEMATIC( nullptr ) );
     schematic->SetProject( aProject );
-    SCH_SHEET* rootSheet = new SCH_SHEET( schematic.get() );
+    SCH_SHEET*  rootSheet = new SCH_SHEET( schematic.get() );
     SCH_SCREEN* screen = new SCH_SCREEN( schematic.get() );
     rootSheet->SetScreen( screen );
     screen->SetParent( schematic.get() );

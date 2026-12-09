@@ -41,14 +41,14 @@
 
 BOOST_AUTO_TEST_CASE( ERCDuplicateUnitsDoNotHideMissingUnits )
 {
-    LOCALE_IO locale;
-    auto& enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
-    SCOPED_SET_RESET restore( enabled, enabled );
-    SETTINGS_MANAGER settings;
+    LOCALE_IO                  locale;
+    auto&                      enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
+    SCOPED_SET_RESET           restore( enabled, enabled );
+    SETTINGS_MANAGER           settings;
     std::unique_ptr<SCHEMATIC> schematic;
     KI_TEST::LoadSchematic( settings, "issue1768/issue1768", schematic );
-    const SCH_SHEET_PATH path = schematic->Hierarchy().front();
-    SCH_SCREEN& screen = *path.LastScreen();
+    const SCH_SHEET_PATH     path = schematic->Hierarchy().front();
+    SCH_SCREEN&              screen = *path.LastScreen();
     std::vector<SCH_SYMBOL*> symbols;
 
     for( SCH_ITEM* item : screen.Items().OfType( SCH_SYMBOL_T ) )
@@ -79,7 +79,7 @@ BOOST_AUTO_TEST_CASE( ERCDuplicateUnitsDoNotHideMissingUnits )
             schematic->RebuildConnectivity();
             ERC_TESTER tester( schematic.get() );
             tester.TestMissingUnits();
-            size_t missing = 0;
+            size_t                   missing = 0;
             std::vector<SCH_MARKER*> markers;
 
             for( SCH_ITEM* item : screen.Items().OfType( SCH_MARKER_T ) )
@@ -103,10 +103,10 @@ BOOST_AUTO_TEST_CASE( ERCDuplicateUnitsDoNotHideMissingUnits )
 
 BOOST_AUTO_TEST_CASE( ERCMultiUnitFootprintsBindSharedInstancePaths )
 {
-    LOCALE_IO locale;
-    auto& enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
-    SCOPED_SET_RESET restore( enabled, enabled );
-    SETTINGS_MANAGER settings;
+    LOCALE_IO                  locale;
+    auto&                      enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
+    SCOPED_SET_RESET           restore( enabled, enabled );
+    SETTINGS_MANAGER           settings;
     std::unique_ptr<SCHEMATIC> schematic;
     KI_TEST::LoadSchematic( settings, "issue23840/BusAndVectors", schematic );
     std::vector<SCH_SHEET_PATH> paths;
@@ -120,11 +120,11 @@ BOOST_AUTO_TEST_CASE( ERCMultiUnitFootprintsBindSharedInstancePaths )
     BOOST_REQUIRE_EQUAL( paths.size(), 2 );
     SCH_SCREEN* screen = paths[0].LastScreen();
     BOOST_REQUIRE( screen == paths[1].LastScreen() );
-    SETTINGS_MANAGER sourceSettings;
+    SETTINGS_MANAGER           sourceSettings;
     std::unique_ptr<SCHEMATIC> source;
     KI_TEST::LoadSchematic( sourceSettings, "issue1768/issue1768", source );
-    SCH_SYMBOL* first = nullptr;
-    SCH_SYMBOL* second = nullptr;
+    SCH_SYMBOL*    first = nullptr;
+    SCH_SYMBOL*    second = nullptr;
     SCH_SHEET_PATH root = schematic->Hierarchy().front();
 
     for( SCH_ITEM* item : source->RootScreen()->Items().OfType( SCH_SYMBOL_T ) )
@@ -173,15 +173,15 @@ BOOST_AUTO_TEST_CASE( ERCMultiUnitFootprintsBindSharedInstancePaths )
                 ERC_TESTER tester( schematic.get() );
                 tester.TestMultiunitFootprints();
                 std::vector<SCH_MARKER*> markers;
-                std::set<KIID_PATH> seen;
+                std::set<KIID_PATH>      seen;
 
                 for( SCH_ITEM* item : screen->Items().OfType( SCH_MARKER_T ) )
                 {
-                    auto* marker = static_cast<SCH_MARKER*>( item );
+                    auto*      marker = static_cast<SCH_MARKER*>( item );
                     const auto error = std::static_pointer_cast<ERC_ITEM>( marker->GetRCItem() );
 
-                    if( error->GetErrorCode() != ERCE_DIFFERENT_UNIT_FP
-                        || error->GetMainItemID() != first->m_Uuid || error->GetAuxItemID() != second->m_Uuid )
+                    if( error->GetErrorCode() != ERCE_DIFFERENT_UNIT_FP || error->GetMainItemID() != first->m_Uuid
+                        || error->GetAuxItemID() != second->m_Uuid )
                     {
                         continue;
                     }
@@ -219,11 +219,11 @@ BOOST_AUTO_TEST_CASE( ERCMultiUnitFootprintsBindSharedInstancePaths )
 
         for( SCH_ITEM* item : screen->Items().OfType( SCH_MARKER_T ) )
         {
-            auto* marker = static_cast<SCH_MARKER*>( item );
+            auto*      marker = static_cast<SCH_MARKER*>( item );
             const auto error = marker->GetRCItem();
 
-            if( error->GetErrorCode() == ERCE_DIFFERENT_UNIT_FP
-                && error->GetMainItemID() == first->m_Uuid && error->GetAuxItemID() == second->m_Uuid )
+            if( error->GetErrorCode() == ERCE_DIFFERENT_UNIT_FP && error->GetMainItemID() == first->m_Uuid
+                && error->GetAuxItemID() == second->m_Uuid )
             {
                 result.push_back( marker );
             }
@@ -283,11 +283,11 @@ BOOST_AUTO_TEST_CASE( ERCMultiUnitFootprintsBindSharedInstancePaths )
 
                 for( SCH_ITEM* item : root.LastScreen()->Items().OfType( SCH_MARKER_T ) )
                 {
-                    auto* marker = static_cast<SCH_MARKER*>( item );
+                    auto*      marker = static_cast<SCH_MARKER*>( item );
                     const auto error = marker->GetRCItem();
 
-                    if( error->GetErrorCode() == ERCE_DIFFERENT_UNIT_FP
-                        && error->GetMainItemID() == first->m_Uuid && error->GetAuxItemID() == second->m_Uuid )
+                    if( error->GetErrorCode() == ERCE_DIFFERENT_UNIT_FP && error->GetMainItemID() == first->m_Uuid
+                        && error->GetAuxItemID() == second->m_Uuid )
                     {
                         rootMarkers.push_back( marker );
                     }
@@ -311,8 +311,8 @@ BOOST_AUTO_TEST_CASE( ERCMultiUnitFootprintsBindSharedInstancePaths )
 
                     const bool expected = legacy || error->GetSpecificSheetPath().PathRef() == paths[0].PathRef();
                     BOOST_CHECK_EQUAL( marker->IsExcluded(), expected );
-                    BOOST_CHECK_EQUAL( marker->GetComment(), expected
-                            ? wxString( "Retained multi-unit footprint exclusion" ) : wxString() );
+                    BOOST_CHECK_EQUAL( marker->GetComment(),
+                                       expected ? wxString( "Retained multi-unit footprint exclusion" ) : wxString() );
                     excluded += marker->IsExcluded();
                 }
 
@@ -375,11 +375,11 @@ BOOST_AUTO_TEST_CASE( ERCMultiUnitFootprintsBindSharedInstancePaths )
 
                     for( SCH_ITEM* item : root.LastScreen()->Items().OfType( SCH_MARKER_T ) )
                     {
-                        auto* marker = static_cast<SCH_MARKER*>( item );
+                        auto*      marker = static_cast<SCH_MARKER*>( item );
                         const auto error = std::static_pointer_cast<ERC_ITEM>( marker->GetRCItem() );
 
-                        if( error->GetErrorCode() != ERCE_DIFFERENT_UNIT_FP
-                            || error->GetMainItemID() != first->m_Uuid || error->GetAuxItemID() != second->m_Uuid )
+                        if( error->GetErrorCode() != ERCE_DIFFERENT_UNIT_FP || error->GetMainItemID() != first->m_Uuid
+                            || error->GetAuxItemID() != second->m_Uuid )
                         {
                             continue;
                         }
@@ -390,8 +390,7 @@ BOOST_AUTO_TEST_CASE( ERCMultiUnitFootprintsBindSharedInstancePaths )
 
                         if( variable )
                         {
-                            BOOST_CHECK( first->GetFootprintFieldText( &witness, RESOLVED )
-                                         == "Acceptance:2" );
+                            BOOST_CHECK( first->GetFootprintFieldText( &witness, RESOLVED ) == "Acceptance:2" );
                         }
                         else
                         {
@@ -434,11 +433,11 @@ BOOST_AUTO_TEST_CASE( ERCFootprintLinksBindSharedInstancePaths )
 {
     struct FOOTPRINT_FACE : KIFACE
     {
-        bool OnKifaceStart( PGM_BASE*, int, KIWAY* ) override { return true; }
-        void OnKifaceEnd() override {}
-        void Reset() override {}
+        bool      OnKifaceStart( PGM_BASE*, int, KIWAY* ) override { return true; }
+        void      OnKifaceEnd() override {}
+        void      Reset() override {}
         wxWindow* CreateKiWindow( wxWindow*, int, KIWAY*, int ) override { return nullptr; }
-        void GetActions( std::vector<TOOL_ACTION*>& ) const override {}
+        void      GetActions( std::vector<TOOL_ACTION*>& ) const override {}
 
         static int Check( const wxString& aFootprint, PROJECT* )
         {
@@ -461,10 +460,10 @@ BOOST_AUTO_TEST_CASE( ERCFootprintLinksBindSharedInstancePaths )
         }
     } face;
 
-    LOCALE_IO locale;
-    auto& enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
-    SCOPED_SET_RESET restore( enabled, enabled );
-    SETTINGS_MANAGER settings;
+    LOCALE_IO                  locale;
+    auto&                      enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
+    SCOPED_SET_RESET           restore( enabled, enabled );
+    SETTINGS_MANAGER           settings;
     std::unique_ptr<SCHEMATIC> schematic;
     KI_TEST::LoadSchematic( settings, "legacy_hierarchy/legacy_hierarchy", schematic );
     std::vector<SCH_SHEET_PATH> paths;
@@ -495,12 +494,12 @@ BOOST_AUTO_TEST_CASE( ERCFootprintLinksBindSharedInstancePaths )
 
     BOOST_REQUIRE( symbol );
 
-    for( const wxString& footprint : { wxString( "NoLibrary:2" ), wxString( "NoLibrary:${#}" ),
-                                      wxString( "Disabled:${#}" ), wxString( "Missing:${#}" ),
-                                      wxString( "Present:${#}" ) } )
+    for( const wxString& footprint :
+         { wxString( "NoLibrary:2" ), wxString( "NoLibrary:${#}" ), wxString( "Disabled:${#}" ),
+           wxString( "Missing:${#}" ), wxString( "Present:${#}" ) } )
     {
         symbol->SetFootprintFieldText( footprint );
-        const bool bothInstances = footprint == "NoLibrary:2";
+        const bool   bothInstances = footprint == "NoLibrary:2";
         const size_t expected = bothInstances ? 2 : footprint == "Present:${#}" ? 0 : 1;
 
         for( bool backend : { true, false } )
@@ -511,13 +510,13 @@ BOOST_AUTO_TEST_CASE( ERCFootprintLinksBindSharedInstancePaths )
             for( const SCH_SHEET_PATH& displayed : paths )
             {
                 BOOST_TEST_CONTEXT( "footprint=" << footprint << "; backend=" << backend
-                                    << "; displayed=" << displayed.GetPageNumber() )
+                                                 << "; displayed=" << displayed.GetPageNumber() )
                 {
                     schematic->SetCurrentSheet( displayed );
                     ERC_TESTER tester( schematic.get() );
                     BOOST_CHECK_EQUAL( tester.TestFootprintLinkIssues( &face, &schematic->Project() ), expected );
-                    size_t count = 0;
-                    std::set<KIID_PATH> seen;
+                    size_t                   count = 0;
+                    std::set<KIID_PATH>      seen;
                     std::vector<SCH_MARKER*> markers;
 
                     for( SCH_ITEM* item : screen->Items().OfType( SCH_MARKER_T ) )
@@ -620,7 +619,7 @@ BOOST_AUTO_TEST_CASE( ERCFootprintLinksBindSharedInstancePaths )
             for( bool backend : { true, false } )
             {
                 BOOST_TEST_CONTEXT( "pathless exclusion=" << pathlessExclusion << "; backend=" << backend
-                                        << "; target=" << target.GetPageNumber() )
+                                                          << "; target=" << target.GetPageNumber() )
                 {
                     enabled = backend;
                     exclusions = savedExclusions;
@@ -640,11 +639,11 @@ BOOST_AUTO_TEST_CASE( ERCFootprintLinksBindSharedInstancePaths )
                         if( !error->IsSheetSpecific() )
                             continue;
 
-                        const bool expected = pathlessExclusion
-                                || error->GetSpecificSheetPath().PathRef() == target.PathRef();
+                        const bool expected =
+                                pathlessExclusion || error->GetSpecificSheetPath().PathRef() == target.PathRef();
                         BOOST_CHECK_EQUAL( marker->IsExcluded(), expected );
-                        BOOST_CHECK_EQUAL( marker->GetComment(), expected
-                                ? wxString( "Retained footprint link exclusion" ) : wxString() );
+                        BOOST_CHECK_EQUAL( marker->GetComment(),
+                                           expected ? wxString( "Retained footprint link exclusion" ) : wxString() );
                         excluded += marker->IsExcluded();
                     }
 
@@ -659,8 +658,8 @@ BOOST_AUTO_TEST_CASE( ERCFootprintLinksBindSharedInstancePaths )
 
     symbol->SetFootprintFieldText( "NoLibrary:${#}" );
 
-    for( const auto& [backend, legacyString] : { std::pair{ true, false }, std::pair{ false, false },
-                                               std::pair{ true, true }, std::pair{ false, true } } )
+    for( const auto& [backend, legacyString] :
+         { std::pair{ true, false }, std::pair{ false, false }, std::pair{ true, true }, std::pair{ false, true } } )
     {
         BOOST_TEST_CONTEXT( "deleted exclusion instance; backend=" << backend << "; legacy=" << legacyString )
         {
@@ -672,19 +671,19 @@ BOOST_AUTO_TEST_CASE( ERCFootprintLinksBindSharedInstancePaths )
             tester.TestFootprintLinkIssues( &face, &schematic->Project() );
             BOOST_REQUIRE_EQUAL( targetMarkers().size(), 1 );
             SCH_MARKER* original = targetMarkers().front();
-            const auto error = std::static_pointer_cast<ERC_ITEM>( original->GetRCItem() );
+            const auto  error = std::static_pointer_cast<ERC_ITEM>( original->GetRCItem() );
             BOOST_REQUIRE( error->IsSheetSpecific() );
             BOOST_REQUIRE( error->GetSpecificSheetPath().PathRef() == paths[0].PathRef() );
             original->SetExcluded( true, "Keep the removed instance exclusion" );
             schematic->RecordERCExclusions();
             BOOST_REQUIRE_EQUAL( exclusions.size(), 1 );
             const nlohmann::json saved = *exclusions.begin();
-            const wxString originalComment = original->GetComment();
-            const wxString legacyData = wxString::Format( wxS( "%s|%d|%d|%s|%s|%s|%s|" ),
-                    error->GetSettingsKey(), original->GetPosition().x, original->GetPosition().y,
-                    error->GetMainItemID().AsString(), niluuid.AsString(),
-                    error->GetSpecificSheetPath().PathRef().AsString(),
-                    error->GetMainItemSheetPath().PathRef().AsString() );
+            const wxString       originalComment = original->GetComment();
+            const wxString       legacyData = wxString::Format( wxS( "%s|%d|%d|%s|%s|%s|%s|" ), error->GetSettingsKey(),
+                                                                original->GetPosition().x, original->GetPosition().y,
+                                                                error->GetMainItemID().AsString(), niluuid.AsString(),
+                                                                error->GetSpecificSheetPath().PathRef().AsString(),
+                                                                error->GetMainItemSheetPath().PathRef().AsString() );
             screen->DeleteItem( original );
             exclusions.clear();
 
@@ -776,11 +775,11 @@ BOOST_AUTO_TEST_CASE( ERCFootprintLinksBindSharedInstancePaths )
 
 BOOST_AUTO_TEST_CASE( ERCFootprintFiltersBindSharedInstancePaths )
 {
-    LOCALE_IO locale;
-    auto& enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
+    LOCALE_IO        locale;
+    auto&            enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
     SCOPED_SET_RESET restore( enabled, true );
 
-    SETTINGS_MANAGER settings;
+    SETTINGS_MANAGER           settings;
     std::unique_ptr<SCHEMATIC> schematic;
     KI_TEST::LoadSchematic( settings, "legacy_hierarchy/legacy_hierarchy", schematic );
     std::vector<SCH_SHEET_PATH> paths;
@@ -813,19 +812,19 @@ BOOST_AUTO_TEST_CASE( ERCFootprintFiltersBindSharedInstancePaths )
 
     const wxString firstPage = paths[0].GetPageNumber();
     const wxString secondPage = paths[1].GetPageNumber();
-    wxArrayString pageFilters;
+    wxArrayString  pageFilters;
     pageFilters.Add( wxString( "Acceptance:" ) + firstPage );
     symbol->GetLibSymbolRef()->SetFPFilters( pageFilters );
     auto collectPaths = [&]()
     {
         ERC_TESTER tester( schematic.get() );
         tester.TestFootprintFilters();
-        std::set<KIID_PATH> found;
+        std::set<KIID_PATH>      found;
         std::vector<SCH_MARKER*> markers;
 
         for( SCH_ITEM* item : screen->Items().OfType( SCH_MARKER_T ) )
         {
-            auto* marker = static_cast<SCH_MARKER*>( item );
+            auto*      marker = static_cast<SCH_MARKER*>( item );
             const auto error = std::static_pointer_cast<ERC_ITEM>( marker->GetRCItem() );
 
             if( error->GetErrorCode() == ERCE_FOOTPRINT_FILTERS && error->GetMainItemID() == symbol->m_Uuid )

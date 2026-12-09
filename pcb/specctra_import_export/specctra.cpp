@@ -57,9 +57,10 @@
 #include <macros.h>
 
 
-namespace DSN {
+namespace DSN
+{
 
-#define NESTWIDTH           2   ///< how many spaces per nestLevel
+#define NESTWIDTH 2 ///< how many spaces per nestLevel
 
 //-----<SPECCTRA_DB>-------------------------------------------------
 
@@ -107,7 +108,7 @@ int SPECCTRA_DB::findLayerName( const std::string& aLayerName ) const
 
 void SPECCTRA_DB::readCOMPnPIN( std::string* component_id, std::string* pin_id )
 {
-    T      tok;
+    T tok;
 
     static const char pin_def[] = "<pin_reference>::=<component_id>-<pin_id>";
 
@@ -119,7 +120,7 @@ void SPECCTRA_DB::readCOMPnPIN( std::string* component_id, std::string* pin_id )
     if( CurTok() != T_STRING )
     {
         const char* toktext = CurText();
-        const char* dash    = strchr( toktext, '-' );
+        const char* dash = strchr( toktext, '-' );
 
         if( !dash )
             Expecting( pin_def );
@@ -127,21 +128,21 @@ void SPECCTRA_DB::readCOMPnPIN( std::string* component_id, std::string* pin_id )
         while( toktext != dash )
             *component_id += *toktext++;
 
-        ++toktext;  // skip the dash
+        ++toktext; // skip the dash
 
         while( *toktext )
             *pin_id += *toktext++;
     }
-    else    // quoted string:  "U12"-"14" or "U12"-14,  3 tokens in either case
+    else // quoted string:  "U12"-"14" or "U12"-14,  3 tokens in either case
     {
         *component_id = CurText();
 
         tok = NextTok();
 
-        if( tok!=T_DASH )
+        if( tok != T_DASH )
             Expecting( pin_def );
 
-        NextTok();          // accept anything after the dash.
+        NextTok(); // accept anything after the dash.
         *pin_id = CurText();
     }
 }
@@ -149,27 +150,28 @@ void SPECCTRA_DB::readCOMPnPIN( std::string* component_id, std::string* pin_id )
 
 void SPECCTRA_DB::readTIME( time_t* time_stamp )
 {
-    T     tok;
+    T tok;
 
-    struct tm   mytime;
+    struct tm mytime;
 
-    mytime.tm_hour  = 0;
-    mytime.tm_min   = 0;
-    mytime.tm_sec   = 0;
-    mytime.tm_isdst = 0;   // useless param here.
+    mytime.tm_hour = 0;
+    mytime.tm_min = 0;
+    mytime.tm_sec = 0;
+    mytime.tm_isdst = 0; // useless param here.
 
-    static const char time_toks[] = "<month> <day> <hour> : <minute> : <second> <year> or <month> <day> <hour>:<minute>:<second> <year>";
+    static const char time_toks[] =
+            "<month> <day> <hour> : <minute> : <second> <year> or <month> <day> <hour>:<minute>:<second> <year>";
 
-    static const char* months[] = {  // index 0 = Jan
-        "Jan", "Feb", "Mar", "Apr", "May", "Jun",
-        "Jul", "Aug", "Sep", "Oct", "Nov", "Dec", nullptr
+    static const char* months[] = { // index 0 = Jan
+                                    "Jan", "Feb", "Mar", "Apr", "May", "Jun",  "Jul",
+                                    "Aug", "Sep", "Oct", "Nov", "Dec", nullptr
     };
 
-    NeedSYMBOL();       // month
+    NeedSYMBOL(); // month
 
     const char* ptok = CurText();
 
-    mytime.tm_mon = 0;      // remains if we don't find a month match.
+    mytime.tm_mon = 0; // remains if we don't find a month match.
 
     for( int m = 0; months[m]; ++m )
     {
@@ -180,14 +182,14 @@ void SPECCTRA_DB::readTIME( time_t* time_stamp )
         }
     }
 
-    tok = NextTok();    // day
+    tok = NextTok(); // day
 
     if( tok != T_NUMBER )
         Expecting( time_toks );
 
     mytime.tm_mday = atoi( CurText() );
 
-    tok = NextTok();    // hour or H:M:S
+    tok = NextTok(); // hour or H:M:S
 
     if( tok == T_NUMBER )
     {
@@ -232,7 +234,7 @@ void SPECCTRA_DB::readTIME( time_t* time_stamp )
         mytime.tm_sec = wxAtoi( arr[2] );
     }
 
-    tok = NextTok();    // year
+    tok = NextTok(); // year
 
     if( tok != T_NUMBER )
         Expecting( time_toks );
@@ -284,7 +286,7 @@ void SPECCTRA_DB::LoadSESSION( const wxString& aFilename )
 
 void SPECCTRA_DB::doPCB( PCB* growth )
 {
-    T     tok;
+    T tok;
 
     /*  <design_descriptor >::=
         (pcb <pcb_id >
@@ -312,7 +314,7 @@ void SPECCTRA_DB::doPCB( PCB* growth )
     NeedSYMBOL();
     growth->m_pcbname = CurText();
 
-    while( (tok = NextTok()) != T_RIGHT )
+    while( ( tok = NextTok() ) != T_RIGHT )
     {
         if( tok != T_LEFT )
             Expecting( T_LEFT );
@@ -385,8 +387,7 @@ void SPECCTRA_DB::doPCB( PCB* growth )
             doWIRING( growth->m_wiring );
             break;
 
-        default:
-            Unexpected( CurText() );
+        default: Unexpected( CurText() );
         }
     }
 
@@ -419,7 +420,7 @@ void SPECCTRA_DB::doPARSER( PARSER* growth )
         )
     */
 
-    while( (tok = NextTok()) != T_RIGHT )
+    while( ( tok = NextTok() ) != T_RIGHT )
     {
         if( tok != T_LEFT )
             Expecting( T_LEFT );
@@ -443,11 +444,11 @@ void SPECCTRA_DB::doPARSER( PARSER* growth )
         case T_space_in_quoted_tokens:
             tok = NextTok();
 
-            if( tok!=T_on && tok!=T_off )
+            if( tok != T_on && tok != T_off )
                 Expecting( "on|off" );
 
-            SetSpaceInQuotedTokens( tok==T_on );
-            growth->space_in_quoted_tokens = (tok==T_on);
+            SetSpaceInQuotedTokens( tok == T_on );
+            growth->space_in_quoted_tokens = ( tok == T_on );
             NeedRIGHT();
             break;
 
@@ -473,15 +474,15 @@ void SPECCTRA_DB::doPARSER( PARSER* growth )
             growth->constants.push_back( const2 );
             break;
 
-        case T_write_resolution:   // [(writee_resolution {<character> <positive_integer >})]
-            while( (tok = NextTok()) != T_RIGHT )
+        case T_write_resolution: // [(writee_resolution {<character> <positive_integer >})]
+            while( ( tok = NextTok() ) != T_RIGHT )
             {
-                if( tok!=T_SYMBOL )
+                if( tok != T_SYMBOL )
                     Expecting( T_SYMBOL );
 
                 tok = NextTok();
 
-                if( tok!=T_NUMBER )
+                if( tok != T_NUMBER )
                     Expecting( T_NUMBER );
 
                 // @todo
@@ -489,28 +490,21 @@ void SPECCTRA_DB::doPARSER( PARSER* growth )
 
             break;
 
-        case T_routes_include:  // [(routes_include {[testpoint | guides | image_conductor]})]
-            while( (tok = NextTok()) != T_RIGHT )
+        case T_routes_include: // [(routes_include {[testpoint | guides | image_conductor]})]
+            while( ( tok = NextTok() ) != T_RIGHT )
             {
                 switch( tok )
                 {
-                case T_testpoint:
-                    growth->routes_include_testpoint = true;
-                    break;
-                case T_guide:
-                    growth->routes_include_guides = true;
-                    break;
-                case T_image_conductor:
-                    growth->routes_include_image_conductor = true;
-                    break;
-                default:
-                    Expecting( "testpoint|guides|image_conductor" );
+                case T_testpoint: growth->routes_include_testpoint = true; break;
+                case T_guide: growth->routes_include_guides = true; break;
+                case T_image_conductor: growth->routes_include_image_conductor = true; break;
+                default: Expecting( "testpoint|guides|image_conductor" );
                 }
             }
 
             break;
 
-        case T_wires_include:   // [(wires_include testpoint)]
+        case T_wires_include: // [(wires_include testpoint)]
             tok = NextTok();
 
             if( tok != T_testpoint )
@@ -523,20 +517,20 @@ void SPECCTRA_DB::doPARSER( PARSER* growth )
         case T_case_sensitive:
             tok = NextTok();
 
-            if( tok!=T_on && tok!=T_off )
+            if( tok != T_on && tok != T_off )
                 Expecting( "on|off" );
 
-            growth->case_sensitive = (tok==T_on);
+            growth->case_sensitive = ( tok == T_on );
             NeedRIGHT();
             break;
 
-        case T_via_rotate_first:    // [(via_rotate_first [on | off])]
+        case T_via_rotate_first: // [(via_rotate_first [on | off])]
             tok = NextTok();
 
-            if( tok!=T_on && tok!=T_off )
+            if( tok != T_on && tok != T_off )
                 Expecting( "on|off" );
 
-            growth->via_rotate_first = (tok==T_on);
+            growth->via_rotate_first = ( tok == T_on );
             NeedRIGHT();
             break;
 
@@ -545,8 +539,7 @@ void SPECCTRA_DB::doPARSER( PARSER* growth )
             NeedRIGHT();
             break;
 
-        default:
-            Unexpected( CurText() );
+        default: Unexpected( CurText() );
         }
     }
 }
@@ -583,7 +576,7 @@ void SPECCTRA_DB::doRESOLUTION( UNIT_RES* growth )
 
 void SPECCTRA_DB::doUNIT( UNIT_RES* growth )
 {
-    T       tok = NextTok();
+    T tok = NextTok();
 
     switch( tok )
     {
@@ -591,11 +584,8 @@ void SPECCTRA_DB::doUNIT( UNIT_RES* growth )
     case T_mil:
     case T_cm:
     case T_mm:
-    case T_um:
-        growth->units = tok;
-        break;
-    default:
-        Expecting( "inch|mil|cm|mm|um" );
+    case T_um: growth->units = tok; break;
+    default: Expecting( "inch|mil|cm|mm|um" );
     }
 
     NeedRIGHT();
@@ -613,7 +603,7 @@ void SPECCTRA_DB::doSPECCTRA_LAYER_PAIR( SPECCTRA_LAYER_PAIR* growth )
     if( NextTok() != T_NUMBER )
         Expecting( T_NUMBER );
 
-     growth->layer_weight = parseDouble();
+    growth->layer_weight = parseDouble();
 
     NeedRIGHT();
 }
@@ -622,7 +612,7 @@ void SPECCTRA_DB::doSPECCTRA_LAYER_PAIR( SPECCTRA_LAYER_PAIR* growth )
 void SPECCTRA_DB::doLAYER_NOISE_WEIGHT( LAYER_NOISE_WEIGHT* growth )
 
 {
-    T       tok;
+    T tok;
 
     while( ( tok = NextTok() ) != T_RIGHT )
     {
@@ -641,7 +631,7 @@ void SPECCTRA_DB::doLAYER_NOISE_WEIGHT( LAYER_NOISE_WEIGHT* growth )
 
 void SPECCTRA_DB::doSTRUCTURE( STRUCTURE* growth )
 {
-    T       tok;
+    T tok;
 
     while( ( tok = NextTok() ) != T_RIGHT )
     {
@@ -677,7 +667,7 @@ void SPECCTRA_DB::doSTRUCTURE( STRUCTURE* growth )
             break;
 
         case T_place_boundary:
-L_place:
+        L_place:
             if( growth->m_place_boundary )
                 Unexpected( tok );
 
@@ -777,8 +767,7 @@ L_place:
             doGRID( grid );
             break;
 
-        default:
-            Unexpected( CurText() );
+        default: Unexpected( CurText() );
         }
     }
 }
@@ -794,7 +783,7 @@ void SPECCTRA_DB::doSTRUCTURE_OUT( STRUCTURE_OUT* growth )
         )
     */
 
-    T       tok = NextTok();
+    T tok = NextTok();
 
     while( tok != T_RIGHT )
     {
@@ -820,8 +809,7 @@ void SPECCTRA_DB::doSTRUCTURE_OUT( STRUCTURE_OUT* growth )
             doRULE( growth->m_rules );
             break;
 
-        default:
-            Unexpected( CurText() );
+        default: Unexpected( CurText() );
         }
 
         tok = NextTok();
@@ -831,20 +819,20 @@ void SPECCTRA_DB::doSTRUCTURE_OUT( STRUCTURE_OUT* growth )
 
 void SPECCTRA_DB::doKEEPOUT( KEEPOUT* growth )
 {
-    T       tok = NextTok();
+    T tok = NextTok();
 
-    if( IsSymbol(tok) )
+    if( IsSymbol( tok ) )
     {
         growth->m_name = CurText();
         tok = NextTok();
     }
 
-    if( tok!=T_LEFT )
+    if( tok != T_LEFT )
         Expecting( T_LEFT );
 
     while( tok != T_RIGHT )
     {
-        if( tok!=T_LEFT )
+        if( tok != T_LEFT )
             Expecting( T_LEFT );
 
         tok = NextTok();
@@ -891,9 +879,7 @@ void SPECCTRA_DB::doKEEPOUT( KEEPOUT* growth )
             doCIRCLE( (CIRCLE*) growth->m_shape );
             break;
 
-        case T_polyline_path:
-            tok = T_path;
-            KI_FALLTHROUGH;
+        case T_polyline_path: tok = T_path; KI_FALLTHROUGH;
 
         case T_path:
         case T_polygon:
@@ -923,8 +909,7 @@ void SPECCTRA_DB::doKEEPOUT( KEEPOUT* growth )
             doWINDOW( window );
             break;
 
-        default:
-            Unexpected( CurText() );
+        default: Unexpected( CurText() );
         }
 
         tok = NextTok();
@@ -941,11 +926,11 @@ void SPECCTRA_DB::doCONNECT( CONNECT* growth [[maybe_unused]] )
         )
     */
 
-    T       tok = NextTok();
+    T tok = NextTok();
 
     while( tok != T_RIGHT )
     {
-        if( tok!=T_LEFT )
+        if( tok != T_LEFT )
             Expecting( T_LEFT );
 
         tok = NextTok();
@@ -958,8 +943,7 @@ void SPECCTRA_DB::doCONNECT( CONNECT* growth [[maybe_unused]] )
                 ;
             break;
 
-        default:
-            Unexpected( CurText() );
+        default: Unexpected( CurText() );
         }
 
         tok = NextTok();
@@ -969,11 +953,11 @@ void SPECCTRA_DB::doCONNECT( CONNECT* growth [[maybe_unused]] )
 
 void SPECCTRA_DB::doWINDOW( WINDOW* growth )
 {
-    T       tok = NextTok();
+    T tok = NextTok();
 
     while( tok != T_RIGHT )
     {
-        if( tok!=T_LEFT )
+        if( tok != T_LEFT )
             Expecting( T_LEFT );
 
         tok = NextTok();
@@ -996,9 +980,7 @@ void SPECCTRA_DB::doWINDOW( WINDOW* growth )
             doCIRCLE( (CIRCLE*) growth->shape );
             break;
 
-        case T_polyline_path:
-            tok = T_path;
-            KI_FALLTHROUGH;
+        case T_polyline_path: tok = T_path; KI_FALLTHROUGH;
 
         case T_path:
         case T_polygon:
@@ -1021,8 +1003,7 @@ void SPECCTRA_DB::doWINDOW( WINDOW* growth )
             doQARC( (QARC*) growth->shape );
             break;
 
-        default:
-            Unexpected( CurText() );
+        default: Unexpected( CurText() );
         }
 
         tok = NextTok();
@@ -1032,7 +1013,7 @@ void SPECCTRA_DB::doWINDOW( WINDOW* growth )
 
 void SPECCTRA_DB::doBOUNDARY( BOUNDARY* growth )
 {
-    T       tok = NextTok();
+    T tok = NextTok();
 
     if( tok != T_LEFT )
         Expecting( T_LEFT );
@@ -1053,7 +1034,7 @@ void SPECCTRA_DB::doBOUNDARY( BOUNDARY* growth )
         if( growth->rectangle )
             Unexpected( "path when rect already encountered" );
 
-        for(;;)
+        for( ;; )
         {
             if( tok != T_path )
                 Expecting( T_path );
@@ -1068,7 +1049,7 @@ void SPECCTRA_DB::doBOUNDARY( BOUNDARY* growth )
                 break;
 
             if( tok != T_LEFT )
-                Expecting(T_LEFT);
+                Expecting( T_LEFT );
 
             tok = NextTok();
         }
@@ -1084,7 +1065,7 @@ void SPECCTRA_DB::doPATH( PATH* growth )
 {
     T tok = NextTok();
 
-    if( !IsSymbol( tok ) && tok != T_NUMBER )   // a layer name can be like a number like +12
+    if( !IsSymbol( tok ) && tok != T_NUMBER ) // a layer name can be like a number like +12
         Expecting( "layer_id" );
 
     growth->layer_id = CurText();
@@ -1094,7 +1075,7 @@ void SPECCTRA_DB::doPATH( PATH* growth )
 
     growth->aperture_width = parseDouble();
 
-    POINT   ptTemp;
+    POINT ptTemp;
 
     tok = NextTok();
 
@@ -1121,7 +1102,7 @@ void SPECCTRA_DB::doPATH( PATH* growth )
 
         tok = NextTok();
 
-        if( tok!=T_round && tok!=T_square )
+        if( tok != T_round && tok != T_square )
             Expecting( "round|square" );
 
         growth->aperture_type = tok;
@@ -1162,7 +1143,7 @@ void SPECCTRA_DB::doRECTANGLE( RECTANGLE* growth )
 
 void SPECCTRA_DB::doCIRCLE( CIRCLE* growth )
 {
-    T       tok;
+    T tok;
 
     NeedSYMBOLorNUMBER();
     growth->layer_id = CurText();
@@ -1228,9 +1209,9 @@ void SPECCTRA_DB::doSTRINGPROP( STRINGPROP* growth )
 
 void SPECCTRA_DB::doTOKPROP( TOKPROP* growth )
 {
-    T     tok = NextTok();
+    T tok = NextTok();
 
-    if( tok<0 )
+    if( tok < 0 )
         Unexpected( CurText() );
 
     growth->value = tok;
@@ -1241,7 +1222,7 @@ void SPECCTRA_DB::doTOKPROP( TOKPROP* growth )
 
 void SPECCTRA_DB::doVIA( VIA* growth )
 {
-    T       tok;
+    T tok;
 
     while( ( tok = NextTok() ) != T_RIGHT )
     {
@@ -1250,7 +1231,7 @@ void SPECCTRA_DB::doVIA( VIA* growth )
             if( NextTok() != T_spare )
                 Expecting( T_spare );
 
-            while( (tok = NextTok()) != T_RIGHT )
+            while( ( tok = NextTok() ) != T_RIGHT )
             {
                 if( !IsSymbol( tok ) )
                     Expecting( T_SYMBOL );
@@ -1272,9 +1253,9 @@ void SPECCTRA_DB::doVIA( VIA* growth )
 
 void SPECCTRA_DB::doCONTROL( CONTROL* growth )
 {
-    T       tok;
+    T tok;
 
-    while( (tok = NextTok()) != T_RIGHT )
+    while( ( tok = NextTok() ) != T_RIGHT )
     {
         if( tok != T_LEFT )
             Expecting( T_LEFT );
@@ -1286,10 +1267,10 @@ void SPECCTRA_DB::doCONTROL( CONTROL* growth )
         case T_via_at_smd:
             tok = NextTok();
 
-            if( tok!=T_on && tok!=T_off )
+            if( tok != T_on && tok != T_off )
                 Expecting( "on|off" );
 
-            growth->via_at_smd = (tok==T_on);
+            growth->via_at_smd = ( tok == T_on );
             NeedRIGHT();
             break;
 
@@ -1313,8 +1294,7 @@ void SPECCTRA_DB::doCONTROL( CONTROL* growth )
             doTOKPROP( tokprop );
             break;
 
-        default:
-            Unexpected( CurText() );
+        default: Unexpected( CurText() );
         }
     }
 }
@@ -1322,8 +1302,8 @@ void SPECCTRA_DB::doCONTROL( CONTROL* growth )
 
 void SPECCTRA_DB::doPROPERTIES( PROPERTIES* growth )
 {
-    T           tok;
-    PROPERTY    property;  // construct it once here, append multiple times.
+    T        tok;
+    PROPERTY property; // construct it once here, append multiple times.
 
     while( ( tok = NextTok() ) != T_RIGHT )
     {
@@ -1345,7 +1325,7 @@ void SPECCTRA_DB::doPROPERTIES( PROPERTIES* growth )
 
 void SPECCTRA_DB::doLAYER( LAYER* growth )
 {
-    T       tok = NextTok();
+    T tok = NextTok();
 
     if( !IsSymbol( tok ) )
         Expecting( T_SYMBOL );
@@ -1369,8 +1349,8 @@ void SPECCTRA_DB::doLAYER( LAYER* growth )
 
             growth->layer_type = tok;
 
-            if( NextTok()!=T_RIGHT )
-                Expecting(T_RIGHT);
+            if( NextTok() != T_RIGHT )
+                Expecting( T_RIGHT );
 
             break;
 
@@ -1379,9 +1359,7 @@ void SPECCTRA_DB::doLAYER( LAYER* growth )
             doRULE( growth->rules );
             break;
 
-        case T_property:
-            doPROPERTIES( &growth->properties );
-            break;
+        case T_property: doPROPERTIES( &growth->properties ); break;
 
         case T_direction:
             tok = NextTok();
@@ -1394,9 +1372,7 @@ void SPECCTRA_DB::doLAYER( LAYER* growth )
             case T_positive_diagonal:
             case T_negative_diagonal:
             case T_diagonal:
-            case T_off:
-                growth->direction = tok;
-                break;
+            case T_off: growth->direction = tok; break;
             default:
                 // the spec has an example show an abbreviation of the "horizontal" keyword.  Ouch.
                 if( !strcmp( "hori", CurText() ) )
@@ -1428,16 +1404,13 @@ void SPECCTRA_DB::doLAYER( LAYER* growth )
             case T_high:
             case T_medium:
             case T_low:
-            case T_free:
-                growth->cost = tok;
-                break;
+            case T_free: growth->cost = tok; break;
             case T_NUMBER:
                 // store as negative so we can differentiate between
                 // T     (positive) and T_NUMBER (negative)
                 growth->cost = -atoi( CurText() );
                 break;
-            default:
-                Expecting( "forbidden|high|medium|low|free|<positive_integer>|-1" );
+            default: Expecting( "forbidden|high|medium|low|free|<positive_integer>|-1" );
             }
 
             tok = NextTok();
@@ -1449,12 +1422,12 @@ void SPECCTRA_DB::doLAYER( LAYER* growth )
 
                 tok = NextTok();
 
-                if( tok!=T_length && tok!=T_way )
+                if( tok != T_length && tok != T_way )
                     Expecting( "length|way" );
 
                 growth->cost_type = tok;
 
-                if( NextTok()!=T_RIGHT )
+                if( NextTok() != T_RIGHT )
                     Expecting( T_RIGHT );
 
                 tok = NextTok();
@@ -1476,8 +1449,7 @@ void SPECCTRA_DB::doLAYER( LAYER* growth )
 
             break;
 
-        default:
-            Unexpected( CurText() );
+        default: Unexpected( CurText() );
         }
     }
 }
@@ -1485,17 +1457,17 @@ void SPECCTRA_DB::doLAYER( LAYER* growth )
 
 void SPECCTRA_DB::doRULE( RULE* growth )
 {
-    std::string     builder;
-    int             bracketNesting = 1; // we already saw the opening T_LEFT
-    T               tok = T_NONE;
+    std::string builder;
+    int         bracketNesting = 1; // we already saw the opening T_LEFT
+    T           tok = T_NONE;
 
     while( bracketNesting != 0 && tok != T_EOF )
     {
         tok = NextTok();
 
-        if( tok==T_LEFT)
+        if( tok == T_LEFT )
             ++bracketNesting;
-        else if( tok==T_RIGHT )
+        else if( tok == T_RIGHT )
             --bracketNesting;
 
         if( bracketNesting >= 1 )
@@ -1517,12 +1489,12 @@ void SPECCTRA_DB::doRULE( RULE* growth )
         // the last rule).  Then save the last rule and clear the string builder.
         if( bracketNesting == 1 )
         {
-           growth->m_rules.push_back( builder );
-           builder.clear();
+            growth->m_rules.push_back( builder );
+            builder.clear();
         }
     }
 
-    if( tok==T_EOF )
+    if( tok == T_EOF )
         Unexpected( T_EOF );
 }
 
@@ -1623,7 +1595,7 @@ void SPECCTRA_DB::doPLACE_RULE( PLACE_RULE* growth, bool expect_object_type )
 
 void SPECCTRA_DB::doREGION( REGION* growth )
 {
-    T     tok = NextTok();
+    T tok = NextTok();
 
     if( IsSymbol( tok ) )
     {
@@ -1631,7 +1603,7 @@ void SPECCTRA_DB::doREGION( REGION* growth )
         tok = NextTok();
     }
 
-    for(;;)
+    for( ;; )
     {
         if( tok != T_LEFT )
             Expecting( T_LEFT );
@@ -1680,8 +1652,7 @@ void SPECCTRA_DB::doREGION( REGION* growth )
             doRULE( growth->m_rules );
             break;
 
-        default:
-            Unexpected( CurText() );
+        default: Unexpected( CurText() );
         }
 
         tok = NextTok();
@@ -1699,7 +1670,7 @@ void SPECCTRA_DB::doREGION( REGION* growth )
 
 void SPECCTRA_DB::doCLASS_CLASS( CLASS_CLASS* growth )
 {
-    T       tok = NextTok();
+    T tok = NextTok();
 
     if( tok != T_LEFT )
         Expecting( T_LEFT );
@@ -1738,8 +1709,7 @@ void SPECCTRA_DB::doCLASS_CLASS( CLASS_CLASS* growth )
             doLAYER_RULE( layer_rule );
             break;
 
-        default:
-            Unexpected( tok );
+        default: Unexpected( tok );
         }
     }
 }
@@ -1747,7 +1717,7 @@ void SPECCTRA_DB::doCLASS_CLASS( CLASS_CLASS* growth )
 
 void SPECCTRA_DB::doCLASSES( CLASSES* growth )
 {
-    T       tok = NextTok();
+    T tok = NextTok();
 
     // require at least 2 class_ids
 
@@ -1771,7 +1741,7 @@ void SPECCTRA_DB::doCLASSES( CLASSES* growth )
 
 void SPECCTRA_DB::doGRID( GRID* growth )
 {
-    T       tok = NextTok();
+    T tok = NextTok();
 
     switch( tok )
     {
@@ -1805,7 +1775,7 @@ void SPECCTRA_DB::doGRID( GRID* growth )
                     growth->m_direction = tok;
 
                     if( NextTok() != T_RIGHT )
-                        Expecting(T_RIGHT);
+                        Expecting( T_RIGHT );
                 }
                 else if( tok == T_offset )
                 {
@@ -1840,15 +1810,14 @@ void SPECCTRA_DB::doGRID( GRID* growth )
 
         break;
 
-    default:
-        Unexpected( tok );
+    default: Unexpected( tok );
     }
 }
 
 
 void SPECCTRA_DB::doLAYER_RULE( LAYER_RULE* growth )
 {
-    T       tok;
+    T tok;
 
     NeedSYMBOL();
 
@@ -1873,7 +1842,7 @@ void SPECCTRA_DB::doLAYER_RULE( LAYER_RULE* growth )
 
 void SPECCTRA_DB::doPLACE( PLACE* growth )
 {
-    T       tok = NextTok();
+    T tok = NextTok();
 
     if( !IsSymbol( tok ) )
         Expecting( "component_id" );
@@ -1884,7 +1853,7 @@ void SPECCTRA_DB::doPLACE( PLACE* growth )
 
     if( tok == T_NUMBER )
     {
-        POINT   point;
+        POINT point;
 
         point.x = parseDouble();
 
@@ -1930,10 +1899,10 @@ void SPECCTRA_DB::doPLACE( PLACE* growth )
         case T_status:
             tok = NextTok();
 
-            if( tok==T_added || tok==T_deleted || tok==T_substituted )
+            if( tok == T_added || tok == T_deleted || tok == T_substituted )
                 growth->m_status = tok;
             else
-                Expecting("added|deleted|substituted");
+                Expecting( "added|deleted|substituted" );
 
             break;
 
@@ -1944,7 +1913,7 @@ void SPECCTRA_DB::doPLACE( PLACE* growth )
             tok = NextTok();
 
             if( !IsSymbol( tok ) )
-                Expecting( "logical_part_id");
+                Expecting( "logical_part_id" );
 
             growth->m_logical_part = CurText();
             break;
@@ -1999,8 +1968,7 @@ void SPECCTRA_DB::doPLACE( PLACE* growth )
             NeedRIGHT();
             break;
 
-        default:
-            Unexpected( tok );
+        default: Unexpected( tok );
         }
     }
 }
@@ -2008,7 +1976,7 @@ void SPECCTRA_DB::doPLACE( PLACE* growth )
 
 void SPECCTRA_DB::doCOMPONENT( COMPONENT* growth )
 {
-    T       tok = NextTok();
+    T tok = NextTok();
 
     if( !IsSymbol( tok ) && tok != T_NUMBER )
         Expecting( "image_id" );
@@ -2031,8 +1999,7 @@ void SPECCTRA_DB::doCOMPONENT( COMPONENT* growth )
             doPLACE( place );
             break;
 
-        default:
-            Unexpected( tok );
+        default: Unexpected( tok );
         }
     }
 }
@@ -2040,7 +2007,7 @@ void SPECCTRA_DB::doCOMPONENT( COMPONENT* growth )
 
 void SPECCTRA_DB::doPLACEMENT( PLACEMENT* growth )
 {
-    T       tok;
+    T tok;
 
     while( ( tok = NextTok() ) != T_RIGHT )
     {
@@ -2089,8 +2056,7 @@ void SPECCTRA_DB::doPLACEMENT( PLACEMENT* growth )
             doCOMPONENT( component );
             break;
 
-        default:
-            Unexpected( tok );
+        default: Unexpected( tok );
         }
     }
 }
@@ -2098,7 +2064,7 @@ void SPECCTRA_DB::doPLACEMENT( PLACEMENT* growth )
 
 void SPECCTRA_DB::doPADSTACK( PADSTACK* growth )
 {
-    T       tok = NextTok();
+    T tok = NextTok();
 
     /*  (padstack <m_padstack_id >
         [<unit_descriptor> ]
@@ -2187,7 +2153,7 @@ void SPECCTRA_DB::doPADSTACK( PADSTACK* growth )
 
             break;
 
-        /*
+            /*
         case T_via_site:        not supported
             break;
         */
@@ -2201,8 +2167,7 @@ void SPECCTRA_DB::doPADSTACK( PADSTACK* growth )
             doRULE( growth->m_rules );
             break;
 
-        default:
-            Unexpected( CurText() );
+        default: Unexpected( CurText() );
         }
     }
 }
@@ -2210,7 +2175,7 @@ void SPECCTRA_DB::doPADSTACK( PADSTACK* growth )
 
 void SPECCTRA_DB::doSHAPE( SHAPE* growth )
 {
-    T       tok;
+    T tok;
 
     /*  (shape <shape_descriptor>
          [<reduced_shape_descriptor> ]
@@ -2227,9 +2192,7 @@ void SPECCTRA_DB::doSHAPE( SHAPE* growth )
 
         switch( tok )
         {
-        case T_polyline_path:
-            tok = T_path;
-            KI_FALLTHROUGH;
+        case T_polyline_path: tok = T_path; KI_FALLTHROUGH;
 
         case T_rect:
         case T_circle:
@@ -2237,7 +2200,7 @@ void SPECCTRA_DB::doSHAPE( SHAPE* growth )
         case T_polygon:
         case T_poly: // Allegro Specctra abbreviation of polygon
         case T_qarc:
-L_done_that:
+        L_done_that:
             if( growth->shape )
                 Unexpected( tok );
 
@@ -2261,7 +2224,7 @@ L_done_that:
 
         case T_circle:
             growth->shape = new CIRCLE( growth );
-            doCIRCLE( (CIRCLE*)growth->shape );
+            doCIRCLE( (CIRCLE*) growth->shape );
             break;
 
         case T_path:
@@ -2271,17 +2234,17 @@ L_done_that:
                 tok = T_polygon;
 
             growth->shape = new PATH( growth, tok );
-            doPATH( (PATH*)growth->shape );
+            doPATH( (PATH*) growth->shape );
             break;
 
         case T_qarc:
             growth->shape = new QARC( growth );
-            doQARC( (QARC*)growth->shape );
+            doQARC( (QARC*) growth->shape );
             break;
 
         case T_connect:
             tok = NextTok();
-            if( tok!=T_on && tok!=T_off )
+            if( tok != T_on && tok != T_off )
                 Expecting( "on|off" );
             growth->m_connect = tok;
             NeedRIGHT();
@@ -2294,8 +2257,7 @@ L_done_that:
             doWINDOW( window );
             break;
 
-        default:
-            Unexpected( CurText() );
+        default: Unexpected( CurText() );
         }
     }
 }
@@ -2303,7 +2265,7 @@ L_done_that:
 
 void SPECCTRA_DB::doIMAGE( IMAGE* growth )
 {
-    T       tok = NextTok();
+    T tok = NextTok();
 
     /*  <image_descriptor >::=
         (image <image_id >
@@ -2322,7 +2284,7 @@ void SPECCTRA_DB::doIMAGE( IMAGE* growth )
         )
     */
 
-    if( !IsSymbol( tok ) && tok != T_NUMBER  )
+    if( !IsSymbol( tok ) && tok != T_NUMBER )
         Expecting( "image_id" );
 
     growth->m_image_id = CurText();
@@ -2356,7 +2318,7 @@ void SPECCTRA_DB::doIMAGE( IMAGE* growth )
 
         case T_outline:
             SHAPE* outline;
-            outline = new SHAPE( growth, T_outline );   // use SHAPE for T_outline
+            outline = new SHAPE( growth, T_outline ); // use SHAPE for T_outline
             growth->Append( outline );
             doSHAPE( outline );
             break;
@@ -2396,8 +2358,7 @@ void SPECCTRA_DB::doIMAGE( IMAGE* growth )
             doKEEPOUT( keepout );
             break;
 
-        default:
-            Unexpected( CurText() );
+        default: Unexpected( CurText() );
         }
     }
 }
@@ -2405,7 +2366,7 @@ void SPECCTRA_DB::doIMAGE( IMAGE* growth )
 
 void SPECCTRA_DB::doPIN( PIN* growth )
 {
-    T       tok = NextTok();
+    T tok = NextTok();
 
     /*  (pin <m_padstack_id > [(rotate <rotation> )]
           [<reference_descriptor> | <pin_array_descriptor> ]
@@ -2413,7 +2374,7 @@ void SPECCTRA_DB::doPIN( PIN* growth )
     */
 
     // a m_padstack_id may be a number
-    if( !IsSymbol( tok ) && tok!=T_NUMBER )
+    if( !IsSymbol( tok ) && tok != T_NUMBER )
         Expecting( "m_padstack_id" );
 
     growth->m_padstack_id = CurText();
@@ -2456,7 +2417,7 @@ void SPECCTRA_DB::doPIN( PIN* growth )
 
 void SPECCTRA_DB::doLIBRARY( LIBRARY* growth )
 {
-    T       tok;
+    T tok;
 
     /*  <library_descriptor >::=
         (library
@@ -2497,14 +2458,13 @@ void SPECCTRA_DB::doLIBRARY( LIBRARY* growth )
             break;
 
         case T_image:
-            IMAGE*  image;
+            IMAGE* image;
             image = new IMAGE( growth );
             growth->m_images.push_back( image );
             doIMAGE( image );
             break;
 
-        default:
-            Unexpected( CurText() );
+        default: Unexpected( CurText() );
         }
     }
 }
@@ -2569,29 +2529,21 @@ void SPECCTRA_DB::doNET( NET* growth )
             pin_refs = &growth->m_pins;
             goto L_pins;
 
-        case T_expose:
-            pin_refs = &growth->m_expose;
-            goto L_pins;
+        case T_expose: pin_refs = &growth->m_expose; goto L_pins;
 
-        case T_noexpose:
-            pin_refs = &growth->m_noexpose;
-            goto L_pins;
+        case T_noexpose: pin_refs = &growth->m_noexpose; goto L_pins;
 
-        case T_source:
-            pin_refs = &growth->m_source;
-            goto L_pins;
+        case T_source: pin_refs = &growth->m_source; goto L_pins;
 
-        case T_load:
-            pin_refs = &growth->m_load;
-            goto L_pins;
+        case T_load: pin_refs = &growth->m_load; goto L_pins;
 
         case T_terminator:
             pin_refs = &growth->m_terminator;
             //goto L_pins;
 
-L_pins:
+        L_pins:
             {
-                PIN_REF     empty( growth );
+                PIN_REF empty( growth );
 
                 while( ( tok = NextTok() ) != T_RIGHT )
                 {
@@ -2617,14 +2569,14 @@ L_pins:
         case T_type:
             tok = NextTok();
 
-            if( tok!=T_fix && tok!=T_normal )
+            if( tok != T_fix && tok != T_normal )
                 Expecting( "fix|normal" );
 
             growth->type = tok;
             NeedRIGHT();
             break;
 
-/* @todo
+            /* @todo
         case T_circuit:
             break;
 */
@@ -2651,8 +2603,7 @@ L_pins:
             doFROMTO( fromto );
             break;
 
-        default:
-            Unexpected( CurText() );
+        default: Unexpected( CurText() );
         }
     }
 }
@@ -2660,7 +2611,7 @@ L_pins:
 
 void SPECCTRA_DB::doTOPOLOGY( TOPOLOGY* growth )
 {
-    T       tok;
+    T tok;
 
     /*  <topology_descriptor >::=
         (topology {[<fromto_descriptor> |
@@ -2684,14 +2635,13 @@ void SPECCTRA_DB::doTOPOLOGY( TOPOLOGY* growth )
             break;
 
         case T_comp_order:
-            COMP_ORDER*  comp_order;
+            COMP_ORDER* comp_order;
             comp_order = new COMP_ORDER( growth );
             growth->m_comp_orders.push_back( comp_order );
             doCOMP_ORDER( comp_order );
             break;
 
-        default:
-            Unexpected( CurText() );
+        default: Unexpected( CurText() );
         }
     }
 }
@@ -2699,7 +2649,7 @@ void SPECCTRA_DB::doTOPOLOGY( TOPOLOGY* growth )
 
 void SPECCTRA_DB::doCLASS( CLASS* growth )
 {
-    T       tok;
+    T tok;
 
     /*  <class_descriptor >::=
         (class
@@ -2754,10 +2704,10 @@ void SPECCTRA_DB::doCLASS( CLASS* growth )
             doTOPOLOGY( growth->m_topology );
             break;
 
-        case T_circuit:  // handle all the circuit_descriptor here as strings
+        case T_circuit: // handle all the circuit_descriptor here as strings
         {
-            std::string     builder;
-            int             bracketNesting = 1; // we already saw the opening T_LEFT
+            std::string builder;
+            int         bracketNesting = 1; // we already saw the opening T_LEFT
             tok = T_NONE;
 
             while( bracketNesting != 0 && tok != T_EOF )
@@ -2798,11 +2748,10 @@ void SPECCTRA_DB::doCLASS( CLASS* growth )
                 Unexpected( T_EOF );
 
             break;
-        }                                   // scope bracket
+        } // scope bracket
 
-        default:
-            Unexpected( CurText() );
-        }                                       // switch
+        default: Unexpected( CurText() );
+        } // switch
 
         tok = NextTok();
 
@@ -2812,7 +2761,7 @@ void SPECCTRA_DB::doCLASS( CLASS* growth )
 
 void SPECCTRA_DB::doNETWORK( NETWORK* growth )
 {
-    T       tok;
+    T tok;
 
     /*  <network_descriptor >::=
         (network
@@ -2843,14 +2792,13 @@ void SPECCTRA_DB::doNETWORK( NETWORK* growth )
             break;
 
         case T_class:
-            CLASS*  myclass;
+            CLASS* myclass;
             myclass = new CLASS( growth );
             growth->m_classes.push_back( myclass );
             doCLASS( myclass );
             break;
 
-        default:
-            Unexpected( CurText() );
+        default: Unexpected( CurText() );
         }
     }
 }
@@ -2858,7 +2806,7 @@ void SPECCTRA_DB::doNETWORK( NETWORK* growth )
 
 void SPECCTRA_DB::doCOMP_ORDER( COMP_ORDER* growth )
 {
-    T       tok;
+    T tok;
 
     /*  <component_order_descriptor >::=
         (comp_order {<placement_id> })
@@ -2874,7 +2822,7 @@ void SPECCTRA_DB::doCOMP_ORDER( COMP_ORDER* growth )
 
 void SPECCTRA_DB::doFROMTO( FROMTO* growth )
 {
-    T       tok;
+    T tok;
 
     /*  <fromto_descriptor >::=
         {(fromto
@@ -2895,7 +2843,7 @@ void SPECCTRA_DB::doFROMTO( FROMTO* growth )
 
     char old = SetStringDelimiter( 0 );
 
-    if( !IsSymbol(NextTok() ) )
+    if( !IsSymbol( NextTok() ) )
     {
         SetStringDelimiter( old );
         Expecting( T_SYMBOL );
@@ -2903,7 +2851,7 @@ void SPECCTRA_DB::doFROMTO( FROMTO* growth )
 
     growth->m_fromText = CurText();
 
-    if( !IsSymbol(NextTok() ) )
+    if( !IsSymbol( NextTok() ) )
     {
         SetStringDelimiter( old );
         Expecting( T_SYMBOL );
@@ -2956,10 +2904,9 @@ void SPECCTRA_DB::doFROMTO( FROMTO* growth )
             NeedRIGHT();
             break;
 
-        // circuit descriptor not supported at this time
+            // circuit descriptor not supported at this time
 
-        default:
-            Unexpected( CurText() );
+        default: Unexpected( CurText() );
         }
     }
 }
@@ -2967,7 +2914,7 @@ void SPECCTRA_DB::doFROMTO( FROMTO* growth )
 
 void SPECCTRA_DB::doWIRE( WIRE* growth )
 {
-    T       tok;
+    T tok;
 
     /*  <wire_shape_descriptor >::=
         (wire
@@ -3011,9 +2958,7 @@ void SPECCTRA_DB::doWIRE( WIRE* growth )
             doCIRCLE( (CIRCLE*) growth->m_shape );
             break;
 
-        case T_polyline_path:
-            tok = T_path;
-            KI_FALLTHROUGH;
+        case T_polyline_path: tok = T_path; KI_FALLTHROUGH;
 
         case T_path:
         case T_polygon:
@@ -3096,8 +3041,7 @@ void SPECCTRA_DB::doWIRE( WIRE* growth )
             NeedRIGHT();
             break;
 
-        default:
-            Unexpected( CurText() );
+        default: Unexpected( CurText() );
         }
     }
 }
@@ -3105,8 +3049,8 @@ void SPECCTRA_DB::doWIRE( WIRE* growth )
 
 void SPECCTRA_DB::doWIRE_VIA( WIRE_VIA* growth )
 {
-    T       tok;
-    POINT   point;
+    T     tok;
+    POINT point;
 
     /*  <wire_via_descriptor >::=
         (via
@@ -3209,8 +3153,7 @@ void SPECCTRA_DB::doWIRE_VIA( WIRE_VIA* growth )
             NeedRIGHT();
             break;
 
-        default:
-            Unexpected( CurText() );
+        default: Unexpected( CurText() );
         }
 
         tok = NextTok();
@@ -3220,7 +3163,7 @@ void SPECCTRA_DB::doWIRE_VIA( WIRE_VIA* growth )
 
 void SPECCTRA_DB::doWIRING( WIRING* growth )
 {
-    T       tok;
+    T tok;
 
     /*  <wiring_descriptor >::=
         (wiring
@@ -3270,8 +3213,7 @@ void SPECCTRA_DB::doWIRING( WIRING* growth )
             doWIRE_VIA( wire_via );
             break;
 
-        default:
-            Unexpected( CurText() );
+        default: Unexpected( CurText() );
         }
     }
 }
@@ -3279,7 +3221,7 @@ void SPECCTRA_DB::doWIRING( WIRING* growth )
 
 void SPECCTRA_DB::doANCESTOR( ANCESTOR* growth )
 {
-    T       tok;
+    T tok;
 
     /*  <ancestor_file_descriptor >::=
           (ancestor <file_path_name> (created_time <time_stamp> )
@@ -3309,8 +3251,7 @@ void SPECCTRA_DB::doANCESTOR( ANCESTOR* growth )
             NeedRIGHT();
             break;
 
-        default:
-            Unexpected( CurText() );
+        default: Unexpected( CurText() );
         }
     }
 }
@@ -3318,7 +3259,7 @@ void SPECCTRA_DB::doANCESTOR( ANCESTOR* growth )
 
 void SPECCTRA_DB::doHISTORY( HISTORY* growth )
 {
-    T       tok;
+    T tok;
 
     /*  <history_descriptor >::=
         (history [{<ancestor_file_descriptor> }] <self_descriptor> )
@@ -3361,15 +3302,13 @@ void SPECCTRA_DB::doHISTORY( HISTORY* growth )
                     NeedRIGHT();
                     break;
 
-                default:
-                    Unexpected( CurText() );
+                default: Unexpected( CurText() );
                 }
             }
 
             break;
 
-        default:
-            Unexpected( CurText() );
+        default: Unexpected( CurText() );
         }
     }
 }
@@ -3377,7 +3316,7 @@ void SPECCTRA_DB::doHISTORY( HISTORY* growth )
 
 void SPECCTRA_DB::doSESSION( SESSION* growth )
 {
-    T       tok;
+    T tok;
 
     /*  <session_file_descriptor >::=
         (session <session_id >
@@ -3458,8 +3397,7 @@ void SPECCTRA_DB::doSESSION( SESSION* growth )
             doROUTE( growth->route );
             break;
 
-        default:
-            Unexpected( CurText() );
+        default: Unexpected( CurText() );
         }
     } while( ( tok = NextTok() ) != T_RIGHT );
 }
@@ -3467,9 +3405,9 @@ void SPECCTRA_DB::doSESSION( SESSION* growth )
 
 void SPECCTRA_DB::doWAS_IS( WAS_IS* growth )
 {
-    T           tok;
-    PIN_PAIR    empty( growth );
-    PIN_PAIR*   pin_pair;
+    T         tok;
+    PIN_PAIR  empty( growth );
+    PIN_PAIR* pin_pair;
 
     /*  <was_is_descriptor >::=
         (was_is {(pins <pin_reference> <pin_reference> )})
@@ -3488,19 +3426,18 @@ void SPECCTRA_DB::doWAS_IS( WAS_IS* growth )
         case T_pins:
             // copy the empty one, then fill its copy later thru pin_pair.
             growth->pin_pairs.push_back( empty );
-            pin_pair= &growth->pin_pairs.back();
+            pin_pair = &growth->pin_pairs.back();
 
-            NeedSYMBOL();       // readCOMPnPIN() expects 1st token to have been read
+            NeedSYMBOL(); // readCOMPnPIN() expects 1st token to have been read
             readCOMPnPIN( &pin_pair->was.component_id, &pin_pair->was.pin_id );
 
-            NeedSYMBOL();       // readCOMPnPIN() expects 1st token to have been read
+            NeedSYMBOL(); // readCOMPnPIN() expects 1st token to have been read
             readCOMPnPIN( &pin_pair->is.component_id, &pin_pair->is.pin_id );
 
             NeedRIGHT();
             break;
 
-        default:
-            Unexpected( CurText() );
+        default: Unexpected( CurText() );
         }
     }
 }
@@ -3508,7 +3445,7 @@ void SPECCTRA_DB::doWAS_IS( WAS_IS* growth )
 
 void SPECCTRA_DB::doROUTE( ROUTE* growth )
 {
-    T       tok;
+    T tok;
 
     /*  <route_descriptor >::=
         (routes
@@ -3582,7 +3519,7 @@ void SPECCTRA_DB::doROUTE( ROUTE* growth )
                 if( tok != T_net && !( tok == T_SYMBOL && !strcmp( CurText(), "Net" ) ) )
                     Unexpected( CurText() );
 
-                NET_OUT*    net_out;
+                NET_OUT* net_out;
                 net_out = new NET_OUT( growth );
 
                 growth->net_outs.push_back( net_out );
@@ -3599,8 +3536,7 @@ void SPECCTRA_DB::doROUTE( ROUTE* growth )
             }
             break;
 
-        default:
-            Unexpected( CurText() );
+        default: Unexpected( CurText() );
         }
     }
 }
@@ -3608,7 +3544,7 @@ void SPECCTRA_DB::doROUTE( ROUTE* growth )
 
 void SPECCTRA_DB::doNET_OUT( NET_OUT* growth )
 {
-    T       tok;
+    T tok;
 
     /*  <net_out_descriptor >::=
         (net <net_id >
@@ -3641,7 +3577,7 @@ void SPECCTRA_DB::doNET_OUT( NET_OUT* growth )
         case T_net_number:
             tok = NextTok();
 
-            if( tok!= T_NUMBER )
+            if( tok != T_NUMBER )
                 Expecting( T_NUMBER );
 
             growth->net_number = atoi( CurText() );
@@ -3677,8 +3613,7 @@ void SPECCTRA_DB::doNET_OUT( NET_OUT* growth )
             doSUPPLY_PIN( supply_pin );
             break;
 
-        default:
-            Unexpected( CurText() );
+        default: Unexpected( CurText() );
         }
     }
 }
@@ -3687,7 +3622,7 @@ void SPECCTRA_DB::doNET_OUT( NET_OUT* growth )
 void SPECCTRA_DB::doSUPPLY_PIN( SUPPLY_PIN* growth )
 {
     T       tok;
-    PIN_REF empty(growth);
+    PIN_REF empty( growth );
 
     /*  <supply_pin_descriptor >::=
         (supply_pin {<pin_reference> } [(net <net_id >)])
@@ -3698,11 +3633,11 @@ void SPECCTRA_DB::doSUPPLY_PIN( SUPPLY_PIN* growth )
 
     while( ( tok = NextTok() ) != T_RIGHT )
     {
-        if( IsSymbol(tok) )
+        if( IsSymbol( tok ) )
         {
             growth->pin_refs.push_back( empty );
 
-            PIN_REF*    pin_ref = &growth->pin_refs.back();
+            PIN_REF* pin_ref = &growth->pin_refs.back();
 
             readCOMPnPIN( &pin_ref->component_id, &pin_ref->pin_id );
         }
@@ -3726,7 +3661,7 @@ void SPECCTRA_DB::ExportPCB( const wxString& aFilename, bool aNameChange )
 {
     if( m_pcb )
     {
-        FILE_OUTPUTFORMATTER    formatter( aFilename, wxT( "wt" ), m_quote_char[0] );
+        FILE_OUTPUTFORMATTER formatter( aFilename, wxT( "wt" ), m_quote_char[0] );
 
         if( aNameChange )
             m_pcb->m_pcbname = TO_UTF8( aFilename );
@@ -3751,7 +3686,7 @@ void SPECCTRA_DB::ExportSESSION( const wxString& aFilename )
 
 PCB* SPECCTRA_DB::MakePCB()
 {
-    PCB*    pcb = new PCB();
+    PCB* pcb = new PCB();
 
     pcb->m_parser = new PARSER( pcb );
     pcb->m_resolution = new UNIT_RES( pcb, T_resolution );
@@ -3776,9 +3711,9 @@ PCB* SPECCTRA_DB::MakePCB()
 
 //-----<ELEM>---------------------------------------------------------------
 
-ELEM::ELEM( T     aType, ELEM* aParent ) :
-   type( aType ),
-   parent( aParent )
+ELEM::ELEM( T aType, ELEM* aParent ) :
+        type( aType ),
+        parent( aParent )
 {
 }
 
@@ -3805,7 +3740,7 @@ void ELEM::Format( OUTPUTFORMATTER* out, int nestLevel )
 {
     out->Print( nestLevel, "(%s\n", Name() );
 
-    FormatContents( out, nestLevel+1 );
+    FormatContents( out, nestLevel + 1 );
 
     out->Print( nestLevel, ")\n" );
 }
@@ -3814,13 +3749,13 @@ void ELEM::Format( OUTPUTFORMATTER* out, int nestLevel )
 void ELEM_HOLDER::FormatContents( OUTPUTFORMATTER* out, int nestLevel )
 {
     for( int i = 0; i < Length(); ++i )
-        At(i)->Format( out, nestLevel );
+        At( i )->Format( out, nestLevel );
 }
 
 
 int ELEM_HOLDER::FindElem( T aType, int instanceNum )
 {
-    int repeats=0;
+    int repeats = 0;
 
     for( unsigned i = 0; i < kids.size(); ++i )
     {
@@ -3838,7 +3773,7 @@ int ELEM_HOLDER::FindElem( T aType, int instanceNum )
 
 
 // a reasonably small memory price to pay for improved performance
-STRING_FORMATTER  ELEM::sf;
+STRING_FORMATTER ELEM::sf;
 
 
 UNIT_RES UNIT_RES::Default( nullptr, T_resolution );
@@ -3894,7 +3829,7 @@ int COMPONENT::Compare( COMPONENT* lhs, COMPONENT* rhs )
 */
 
 PARSER::PARSER( ELEM* aParent ) :
-    ELEM( T_parser, aParent )
+        ELEM( T_parser, aParent )
 {
     string_quote = '"';
     space_in_quoted_tokens = false;
@@ -3910,7 +3845,7 @@ PARSER::PARSER( ELEM* aParent ) :
     host_cad = "KiCad's Pcbnew";
     // host_cad keeps "KiCad": routers key on it to recognize a board that comes from KiCad. The version names Kictium.
     wxString msg = GetGeneratorVersion();
-    host_version = TO_UTF8(msg);
+    host_version = TO_UTF8( msg );
 }
 
 
@@ -3928,16 +3863,13 @@ void PARSER::FormatContents( OUTPUTFORMATTER* out, int nestLevel )
 
         const char* q1 = out->GetQuoteChar( s1.c_str() );
         const char* q2 = out->GetQuoteChar( s2.c_str() );
-        out->Print( nestLevel, "(constant %s%s%s %s%s%s)\n",
-                    q1, s1.c_str(), q1, q2, s2.c_str(), q2 );
+        out->Print( nestLevel, "(constant %s%s%s %s%s%s)\n", q1, s1.c_str(), q1, q2, s2.c_str(), q2 );
     }
 
     if( routes_include_testpoint || routes_include_guides || routes_include_image_conductor )
     {
-        out->Print( nestLevel, "(routes_include%s%s%s)\n",
-                    routes_include_testpoint ? " testpoint" : "",
-                    routes_include_guides ? " guides" : "",
-                    routes_include_image_conductor ? " image_conductor" : "" );
+        out->Print( nestLevel, "(routes_include%s%s%s)\n", routes_include_testpoint ? " testpoint" : "",
+                    routes_include_guides ? " guides" : "", routes_include_image_conductor ? " image_conductor" : "" );
     }
 
     if( wires_include_testpoint )
@@ -3953,7 +3885,7 @@ void PARSER::FormatContents( OUTPUTFORMATTER* out, int nestLevel )
 
 void PLACE::Format( OUTPUTFORMATTER* out, int nestLevel )
 {
-    bool        useMultiLine;
+    bool useMultiLine;
 
     const char* quote = out->GetQuoteChar( m_component_id.c_str() );
 
@@ -3962,7 +3894,7 @@ void PLACE::Format( OUTPUTFORMATTER* out, int nestLevel )
         useMultiLine = true;
 
         out->Print( nestLevel, "(%s %s%s%s\n", Name(), quote, m_component_id.c_str(), quote );
-        out->Print( nestLevel+1, "%s", "" );
+        out->Print( nestLevel + 1, "%s", "" );
     }
     else
     {
@@ -3978,7 +3910,7 @@ void PLACE::Format( OUTPUTFORMATTER* out, int nestLevel )
         out->Print( 0, " %s", FormatDouble2Str( m_rotation ).c_str() );
     }
 
-    const char* space = " ";    // one space, as c string.
+    const char* space = " "; // one space, as c string.
 
     if( m_mirror != T_NONE )
     {
@@ -4004,7 +3936,7 @@ void PLACE::Format( OUTPUTFORMATTER* out, int nestLevel )
         out->Print( 0, "\n" );
 
         if( m_place_rules )
-            m_place_rules->Format( out, nestLevel+1 );
+            m_place_rules->Format( out, nestLevel + 1 );
 
         if( m_properties.size() )
         {
@@ -4020,10 +3952,10 @@ void PLACE::Format( OUTPUTFORMATTER* out, int nestLevel )
             out->Print( nestLevel + 1, "(lock_type %s)\n", GetTokenText( m_lock_type ) );
 
         if( m_rules )
-            m_rules->Format( out, nestLevel+1 );
+            m_rules->Format( out, nestLevel + 1 );
 
         if( m_region )
-            m_region->Format( out, nestLevel+1 );
+            m_region->Format( out, nestLevel + 1 );
 
         if( m_part_number.size() )
         {

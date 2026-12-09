@@ -71,7 +71,7 @@ BOOST_AUTO_TEST_CASE( SchTextItemRegistersOnAdded )
 
 BOOST_AUTO_TEST_CASE( SchSymbolFieldsRegisterAsDependents )
 {
-    SCHEMATIC sch( nullptr );
+    SCHEMATIC  sch( nullptr );
     SCH_SYMBOL sym;
 
     // The symbol's own VALUE field has a text-var reference.
@@ -108,7 +108,7 @@ BOOST_AUTO_TEST_CASE( RetextReRegisters )
     SCH_TEXT  text;
     text.SetText( wxT( "${OLD}" ) );
 
-    SCH_SHEET sheet;
+    SCH_SHEET      sheet;
     SCH_SHEET_PIN* pin = new SCH_SHEET_PIN( &sheet );
     sheet.AddPin( pin );
     pin->SetText( wxT( "${OLD}" ) );
@@ -170,8 +170,8 @@ BOOST_AUTO_TEST_CASE( LoadedSchematicIsIndexed )
 {
     LOCALE_IO dummy;
 
-    wxString path = wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir() )
-                    + wxS( "NoConnectOnLineWithGlobalLabel.kicad_sch" );
+    wxString path =
+            wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir() ) + wxS( "NoConnectOnLineWithGlobalLabel.kicad_sch" );
     std::unique_ptr<SCHEMATIC> sch( EESCHEMA_HELPERS::LoadSchematic( path, true, true ) );
     BOOST_REQUIRE( sch );
 
@@ -267,8 +267,8 @@ BOOST_AUTO_TEST_CASE( UnitRefCrossRefInvalidatedBySymbolChange )
 {
     LOCALE_IO dummy;
 
-    wxString path = wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir() )
-                    + wxS( "netlist_exporter_unit_metadata_per_unit.kicad_sch" );
+    wxString                   path = wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir() )
+                                      + wxS( "netlist_exporter_unit_metadata_per_unit.kicad_sch" );
     std::unique_ptr<SCHEMATIC> sch( EESCHEMA_HELPERS::LoadSchematic( path, true, true ) );
     BOOST_REQUIRE( sch );
 

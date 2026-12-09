@@ -95,17 +95,14 @@ class TOOL_INTERACTIVE;
 class EDA_BASE_FRAME;
 
 
-class LIB_TREE_MODEL_ADAPTER: public wxDataViewModel
+class LIB_TREE_MODEL_ADAPTER : public wxDataViewModel
 {
 public:
     /**
      * @return a unicode string to mark a node name like a pinned library name.
      * This is not an ASCII7 char, but a unicode char.
      */
-    static const wxString GetPinningSymbol()
-    {
-        return wxString::FromUTF8( "☆ " );
-    }
+    static const wxString GetPinningSymbol() { return wxString::FromUTF8( "☆ " ); }
 
     /// Upper bound for a persisted column width; larger values are treated as corrupt settings.
     /// Set well above any plausible multi-monitor span so only true corruption is rejected.
@@ -128,9 +125,9 @@ public:
      */
     enum TREE_COLS
     {
-        NAME_COL = 0,   ///< Library or library item name column
-        DESC_COL,       ///< Library or library description column
-        NUM_COLS        ///< The number of default tree columns
+        NAME_COL = 0, ///< Library or library item name column
+        DESC_COL,     ///< Library or library description column
+        NUM_COLS      ///< The number of default tree columns
     };
 
     enum SORT_MODE
@@ -155,7 +152,7 @@ public:
      */
     std::function<bool( LIB_TREE_NODE& aNode )>* GetFilter() const { return m_filter; }
 
-    void SetSortMode( SORT_MODE aMode ) { m_sort_mode = aMode; }
+    void      SetSortMode( SORT_MODE aMode ) { m_sort_mode = aMode; }
     SORT_MODE GetSortMode() const { return m_sort_mode; }
 
     /**
@@ -185,8 +182,7 @@ public:
      * @param aPresorted
      */
     LIB_TREE_NODE_LIBRARY& DoAddLibrary( const wxString& aNodeName, const wxString& aDesc,
-                                         const std::vector<LIB_TREE_ITEM*>& aItemList,
-                                         bool aPinned, bool aPresorted );
+                                         const std::vector<LIB_TREE_ITEM*>& aItemList, bool aPinned, bool aPresorted );
 
     /**
      * Remove one of the system groups from the library.
@@ -198,13 +194,10 @@ public:
     std::vector<wxString> GetShownColumns() const { return m_shownColumns; }
 
     std::vector<wxString> GetOpenLibs() const;
-    void OpenLibs( const std::vector<wxString>& aLibs );
+    void                  OpenLibs( const std::vector<wxString>& aLibs );
 
     /// Registers a function to be called whenever new lazy-loaded library content is available
-    void RegisterLazyLoadHandler( std::function<void()>&& aHandler )
-    {
-        m_lazyLoadHandler = aHandler;
-    }
+    void RegisterLazyLoadHandler( std::function<void()>&& aHandler ) { m_lazyLoadHandler = aHandler; }
 
     /**
      * Sets which columns are shown in the widget.  Invalid column names are discarded.
@@ -278,7 +271,10 @@ public:
 
     LIB_TREE_NODE* GetTreeNodeFor( const wxDataViewItem& aSelection ) const;
 
-    virtual wxString GenerateInfo( const LIB_ID& aLibId [[maybe_unused]], int aUnit [[maybe_unused]] ) { return wxEmptyString; }
+    virtual wxString GenerateInfo( const LIB_ID& aLibId [[maybe_unused]], int aUnit [[maybe_unused]] )
+    {
+        return wxEmptyString;
+    }
 
     virtual bool HasPreview( const wxDataViewItem& aItem [[maybe_unused]] ) { return false; }
     virtual void ShowPreview( wxWindow* aParent [[maybe_unused]], const wxDataViewItem& aItem [[maybe_unused]] ) {}
@@ -294,10 +290,7 @@ public:
     /**
      * Return the number of libraries loaded in the tree.
      */
-    virtual int GetLibrariesCount() const
-    {
-        return (int) m_tree.m_Children.size();
-    }
+    virtual int GetLibrariesCount() const { return (int) m_tree.m_Children.size(); }
 
     /**
      * Returns tree item corresponding to part.
@@ -377,8 +370,7 @@ protected:
     LIB_TREE_MODEL_ADAPTER( EDA_BASE_FRAME* aParent, const wxString& aPinnedKey,
                             APP_SETTINGS_BASE::LIB_TREE& aSettingsStruct );
 
-    LIB_TREE_NODE_LIBRARY& DoAddLibraryNode( const wxString& aNodeName, const wxString& aDesc,
-                                             bool pinned );
+    LIB_TREE_NODE_LIBRARY& DoAddLibraryNode( const wxString& aNodeName, const wxString& aDesc, bool pinned );
 
     virtual void loadColumnConfig();
 
@@ -411,7 +403,8 @@ protected:
     /**
      * Set the value of an item. Does nothing - this model doesn't support editing.
      */
-    bool SetValue( const wxVariant& aVariant [[maybe_unused]], const wxDataViewItem& aItem [[maybe_unused]], unsigned int aCol [[maybe_unused]] ) override
+    bool SetValue( const wxVariant& aVariant [[maybe_unused]], const wxDataViewItem& aItem [[maybe_unused]],
+                   unsigned int aCol [[maybe_unused]] ) override
     {
         return false;
     }
@@ -455,23 +448,22 @@ protected:
     std::map<unsigned, wxString> m_colIdxMap;
     std::vector<wxString>        m_availableColumns;
     std::map<wxString, int>      m_colWidths;
-    std::vector<wxString>        m_shownColumns;   // Stored in display order
+    std::vector<wxString>        m_shownColumns; // Stored in display order
     wxDataViewCtrl*              m_widget;
     std::function<void()>        m_lazyLoadHandler;
     std::map<wxString, int>      m_redrawNudge;
 
 private:
-    SORT_MODE                    m_sort_mode;
-    bool                         m_show_units;
-    LIB_ID                       m_preselect_lib_id;
-    int                          m_preselect_unit;
-    int                          m_freeze;
+    SORT_MODE m_sort_mode;
+    bool      m_show_units;
+    LIB_ID    m_preselect_lib_id;
+    int       m_preselect_unit;
+    int       m_freeze;
 
     std::function<bool( LIB_TREE_NODE& aNode )>* m_filter;
 
-    std::vector<wxDataViewColumn*>               m_columns;
-    std::map<wxString, wxDataViewColumn*>        m_colNameMap;
+    std::vector<wxDataViewColumn*>        m_columns;
+    std::map<wxString, wxDataViewColumn*> m_colNameMap;
 };
 
 #endif // LIB_TREE_MODEL_ADAPTER_H
-

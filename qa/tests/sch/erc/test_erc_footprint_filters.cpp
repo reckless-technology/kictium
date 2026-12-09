@@ -33,8 +33,7 @@
 
 struct ERC_FOOTPRINT_FILTERS_FIXTURE
 {
-    ERC_FOOTPRINT_FILTERS_FIXTURE()
-    { }
+    ERC_FOOTPRINT_FILTERS_FIXTURE() {}
 
     SETTINGS_MANAGER           m_settingsManager;
     std::unique_ptr<SCHEMATIC> m_schematic;
@@ -49,15 +48,14 @@ struct ERC_FOOTPRINT_FILTERS_FIXTURE
 // filters" violation in the ERC settings had no effect: the filter check
 // kept producing markers tagged as link issues, leaving a red error marker
 // on the canvas even though the violations counter showed zero.
-BOOST_FIXTURE_TEST_CASE( ERCFootprintFiltersUsesCorrectErrorCode,
-                         ERC_FOOTPRINT_FILTERS_FIXTURE )
+BOOST_FIXTURE_TEST_CASE( ERCFootprintFiltersUsesCorrectErrorCode, ERC_FOOTPRINT_FILTERS_FIXTURE )
 {
     LOCALE_IO dummy;
 
     KI_TEST::LoadSchematic( m_settingsManager, "issue24037/issue24037", m_schematic );
 
     ERC_SETTINGS& settings = m_schematic->ErcSettings();
-    settings.m_ERCSeverities[ERCE_FOOTPRINT_FILTERS]    = RPT_SEVERITY_WARNING;
+    settings.m_ERCSeverities[ERCE_FOOTPRINT_FILTERS] = RPT_SEVERITY_WARNING;
     settings.m_ERCSeverities[ERCE_FOOTPRINT_LINK_ISSUES] = RPT_SEVERITY_WARNING;
 
     ERC_TESTER tester( m_schematic.get() );

@@ -47,29 +47,37 @@ void ENGINE::Update( const SCH_SHEET_LIST& aPaths, uint64_t aTextEpoch, const BU
         m_records.Update( frame, m_inputs, aAliases );
         const auto& records = m_records.Records();
         const auto  bundles = m_partitioner.Build( RecordNodes( records, KIND::BUNDLE, m_keys ), m_keys );
-        m_bundles.UpdateBatch( bundles, [&]( const auto& missing )
-        {
-            std::vector<BUNDLE_INPUT> inputs;
-            inputs.reserve( missing.size() );
+        m_bundles.UpdateBatch( bundles,
+                               [&]( const auto& missing )
+                               {
+                                   std::vector<BUNDLE_INPUT> inputs;
+                                   inputs.reserve( missing.size() );
 
-            for( const PARTITION* partition : missing )
-                inputs.push_back( PrepareBundle( *partition, records, m_keys ) );
+                                   for( const PARTITION* partition : missing )
+                                       inputs.push_back( PrepareBundle( *partition, records, m_keys ) );
 
-            std::vector<BUNDLE_BINDING> values( missing.size() );
-            ParallelFor( values.size(), [&]( size_t i ) { values[i] = BindBundle( inputs[i], m_keys ); } );
-            return values;
-        } );
+                                   std::vector<BUNDLE_BINDING> values( missing.size() );
+                                   ParallelFor( values.size(),
+                                                [&]( size_t i )
+                                                {
+                                                    values[i] = BindBundle( inputs[i], m_keys );
+                                                } );
+                                   return values;
+                               } );
         m_slots.Update( m_bundles );
         const auto signals = m_partitioner.Build( SignalNodes( records, m_slots.Slots(), m_keys ), m_keys );
-        m_signals.UpdateBatch( signals, [&]( const auto& missing )
-        {
-            std::vector<SIGNAL_RESULT> values( missing.size() );
-            ParallelFor( values.size(), [&]( size_t i )
-            {
-                values[i] = DeriveSignal( *missing[i], records, m_slots.Slots(), m_keys );
-            } );
-            return values;
-        } );
+        m_signals.UpdateBatch( signals,
+                               [&]( const auto& missing )
+                               {
+                                   std::vector<SIGNAL_RESULT> values( missing.size() );
+                                   ParallelFor( values.size(),
+                                                [&]( size_t i )
+                                                {
+                                                    values[i] = DeriveSignal( *missing[i], records, m_slots.Slots(),
+                                                                              m_keys );
+                                                } );
+                                   return values;
+                               } );
         m_published.Update( m_bundles, m_signals, records, frame, m_inputs );
     }
     catch( ... )
@@ -87,7 +95,7 @@ std::vector<CLAIM> ENGINE::DriverCandidates( NODE_ID aComponent ) const
     if( component == m_published.Components().end() )
         return {};
 
-    const auto& content = *component->second.content;
+    const auto&        content = *component->second.content;
     std::vector<CLAIM> result;
 
     for( const RECORD_KEY& record : content.records )
@@ -108,7 +116,11 @@ std::vector<CLAIM> ENGINE::DriverCandidates( NODE_ID aComponent ) const
     }
 
     const CLAIM_LESS less{ m_keys };
-    std::stable_sort( result.begin(), result.end(), [&]( const CLAIM& a, const CLAIM& b ) { return less( b, a ); } );
+    std::stable_sort( result.begin(), result.end(),
+                      [&]( const CLAIM& a, const CLAIM& b )
+                      {
+                          return less( b, a );
+                      } );
     return result;
 }
 

@@ -74,7 +74,7 @@ private:
     wxButton*      m_resetButton;
     wxButton*      m_browseButton;
 
-    EESCHEMA_SETTINGS*     m_settings;
+    EESCHEMA_SETTINGS*       m_settings;
     REMOTE_PROVIDER_SETTINGS m_remoteSettings;
 };
 

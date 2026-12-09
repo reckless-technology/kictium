@@ -210,7 +210,6 @@ MULTICHANNEL_TOOL::MULTICHANNEL_TOOL() :
 
 MULTICHANNEL_TOOL::~MULTICHANNEL_TOOL()
 {
-
 }
 
 
@@ -272,7 +271,11 @@ static const std::pair<FOOTPRINT* const, FOOTPRINT*>& firstPair( const TMATCH::C
 static const std::pair<FOOTPRINT* const, FOOTPRINT*>& anchorPair( const TMATCH::COMPONENT_MATCHES& aMatches,
                                                                   const KIID&                      aAnchor )
 {
-    auto it = std::ranges::find_if( aMatches, [&]( const auto& aPair ) { return aPair.first->m_Uuid == aAnchor; } );
+    auto it = std::ranges::find_if( aMatches,
+                                    [&]( const auto& aPair )
+                                    {
+                                        return aPair.first->m_Uuid == aAnchor;
+                                    } );
     return it != aMatches.end() ? *it : firstPair( aMatches );
 }
 
@@ -287,7 +290,7 @@ static SHAPE_LINE_CHAIN repeatedOutline( const RULE_AREA* aRef, const RULE_AREA*
     if( aAnchor != niluuid && !aMatches.empty() )
     {
         const auto& [refAnchorFp, targetAnchorFp] = anchorPair( aMatches, aAnchor );
-        VECTOR2I    oldpos = refAnchorFp->GetPosition();
+        VECTOR2I oldpos = refAnchorFp->GetPosition();
 
         aRot = targetAnchorFp->GetOrientation() - refAnchorFp->GetOrientation();
         RotatePoint( oldpos, aRot );
@@ -307,30 +310,30 @@ static std::set<ZONE*> linkedAreasIn( const SELECTION& aSelection )
     std::set<ZONE*> zones;
 
     auto asLinked = []( EDA_ITEM* aItem ) -> ZONE*
-                    {
-                        if( aItem->Type() != PCB_ZONE_T )
-                            return nullptr;
+    {
+        if( aItem->Type() != PCB_ZONE_T )
+            return nullptr;
 
-                        ZONE* zone = static_cast<ZONE*>( aItem );
-                        return zone->GetIsRuleArea() && zone->GetLinkSet() != niluuid ? zone : nullptr;
-                    };
+        ZONE* zone = static_cast<ZONE*>( aItem );
+        return zone->GetIsRuleArea() && zone->GetLinkSet() != niluuid ? zone : nullptr;
+    };
 
     // True when the group directly holds a linked area
     auto addFrom = [&]( EDA_GROUP* aGroup )
-                   {
-                       bool found = false;
+    {
+        bool found = false;
 
-                       for( EDA_ITEM* child : aGroup->GetItems() )
-                       {
-                           if( ZONE* zone = asLinked( child ) )
-                           {
-                               zones.insert( zone );
-                               found = true;
-                           }
-                       }
+        for( EDA_ITEM* child : aGroup->GetItems() )
+        {
+            if( ZONE* zone = asLinked( child ) )
+            {
+                zones.insert( zone );
+                found = true;
+            }
+        }
 
-                       return found;
-                   };
+        return found;
+    };
 
     for( EDA_ITEM* item : aSelection )
     {
@@ -371,29 +374,35 @@ ZONE* MULTICHANNEL_TOOL::ChannelZone( const PCB_GROUP* aGroup )
 class MULTICHANNEL_CONTEXT_MENU : public CONDITIONAL_MENU
 {
 public:
-    MULTICHANNEL_CONTEXT_MENU( TOOL_INTERACTIVE* aTool ) : CONDITIONAL_MENU( aTool )
+    MULTICHANNEL_CONTEXT_MENU( TOOL_INTERACTIVE* aTool ) :
+            CONDITIONAL_MENU( aTool )
     {
         SetIcon( BITMAPS::mode_module );
         SetTitle( _( "Multi-Channel" ) );
 
         // A channel is repeated again through its Properties
-        auto offChannel =
-                []( const SELECTION& aSelection )
-                {
-                    for( EDA_ITEM* item : aSelection )
-                    {
-                        if( item->Type() != PCB_GROUP_T )
-                            continue;
+        auto offChannel = []( const SELECTION& aSelection )
+        {
+            for( EDA_ITEM* item : aSelection )
+            {
+                if( item->Type() != PCB_GROUP_T )
+                    continue;
 
-                        if( MULTICHANNEL_TOOL::ChannelZone( static_cast<PCB_GROUP*>( item ) ) )
-                            return false;
-                    }
+                if( MULTICHANNEL_TOOL::ChannelZone( static_cast<PCB_GROUP*>( item ) ) )
+                    return false;
+            }
 
-                    return true;
-                };
+            return true;
+        };
 
-        auto oneLinked = []( const SELECTION& aSelection ) { return linkedAreasIn( aSelection ).size() == 1; };
-        auto anyLinked = []( const SELECTION& aSelection ) { return !linkedAreasIn( aSelection ).empty(); };
+        auto oneLinked = []( const SELECTION& aSelection )
+        {
+            return linkedAreasIn( aSelection ).size() == 1;
+        };
+        auto anyLinked = []( const SELECTION& aSelection )
+        {
+            return !linkedAreasIn( aSelection ).empty();
+        };
 
         AddItem( PCB_ACTIONS::expandToMatchingTopology, SELECTION_CONDITIONS::HasType( PCB_FOOTPRINT_T ) );
         AddItem( PCB_ACTIONS::expandToLargestTopology, SELECTION_CONDITIONS::HasType( PCB_FOOTPRINT_T ) );
@@ -424,9 +433,8 @@ bool MULTICHANNEL_TOOL::Init()
     std::shared_ptr<MULTICHANNEL_CONTEXT_MENU> menu = std::make_shared<MULTICHANNEL_CONTEXT_MENU>( this );
     selToolMenu.RegisterSubMenu( menu );
 
-    selToolMenu.GetMenu().AddMenu( menu.get(),
-                                   SELECTION_CONDITIONS::HasTypes( { PCB_FOOTPRINT_T, PCB_GROUP_T, PCB_ZONE_T } ),
-                                   100 );
+    selToolMenu.GetMenu().AddMenu(
+            menu.get(), SELECTION_CONDITIONS::HasTypes( { PCB_FOOTPRINT_T, PCB_GROUP_T, PCB_ZONE_T } ), 100 );
 
     return true;
 }
@@ -443,8 +451,7 @@ void MULTICHANNEL_TOOL::setTransitions()
 }
 
 
-bool MULTICHANNEL_TOOL::findComponentsInRuleArea( RULE_AREA*            aRuleArea,
-                                                  std::set<FOOTPRINT*>& aComponents )
+bool MULTICHANNEL_TOOL::findComponentsInRuleArea( RULE_AREA* aRuleArea, std::set<FOOTPRINT*>& aComponents )
 {
     if( !aRuleArea || !aRuleArea->m_zone )
         return false;
@@ -468,11 +475,10 @@ bool MULTICHANNEL_TOOL::findComponentsInRuleArea( RULE_AREA*            aRuleAre
     PCBEXPR_UCODE    ucode;
     PCBEXPR_CONTEXT  ctx, preflightCtx;
 
-    auto reportError =
-            [&]( const wxString& aMessage, int aOffset [[maybe_unused]] )
-            {
-                wxLogTrace( traceMultichannelTool, wxT( "ERROR: %s"), aMessage );
-            };
+    auto reportError = [&]( const wxString& aMessage, int aOffset [[maybe_unused]] )
+    {
+        wxLogTrace( traceMultichannelTool, wxT( "ERROR: %s" ), aMessage );
+    };
 
     ctx.SetErrorCallback( reportError );
     preflightCtx.SetErrorCallback( reportError );
@@ -494,9 +500,7 @@ bool MULTICHANNEL_TOOL::findComponentsInRuleArea( RULE_AREA*            aRuleAre
     case PLACEMENT_SOURCE_T::COMPONENT_CLASS:
         ruleText = wxT( "A.hasComponentClass('" ) + sourceName + wxT( "')" );
         break;
-    case PLACEMENT_SOURCE_T::GROUP_PLACEMENT:
-        ruleText = wxT( "A.memberOfGroup('" ) + sourceName + wxT( "')" );
-        break;
+    case PLACEMENT_SOURCE_T::GROUP_PLACEMENT: ruleText = wxT( "A.memberOfGroup('" ) + sourceName + wxT( "')" ); break;
     case PLACEMENT_SOURCE_T::DESIGN_BLOCK:
         // For design blocks, handled above outside the rules system
         break;
@@ -514,9 +518,7 @@ bool MULTICHANNEL_TOOL::findComponentsInRuleArea( RULE_AREA*            aRuleAre
 
         if( val->AsDouble() != 0.0 )
         {
-            wxLogTrace( traceMultichannelTool, wxT( " - %s [sheet %s]" ),
-                        fp->GetReference(),
-                        fp->GetSheetname() );
+            wxLogTrace( traceMultichannelTool, wxT( " - %s [sheet %s]" ), fp->GetReference(), fp->GetSheetname() );
 
             aComponents.insert( fp );
         }
@@ -562,12 +564,11 @@ bool MULTICHANNEL_TOOL::findOtherItemsInRuleArea( RULE_AREA* aRuleArea, std::set
         {
             const BOX2I areaBox = aRuleArea->m_zone->Outline()->BBox();
 
-            auto inside =
-                    [&]( BOARD_ITEM* aItem )
-                    {
-                        return ( aRuleArea->m_zone->GetLayerSet() & aItem->GetLayerSet() ).any()
-                               && areaBox.Contains( aItem->GetBoundingBox() );
-                    };
+            auto inside = [&]( BOARD_ITEM* aItem )
+            {
+                return ( aRuleArea->m_zone->GetLayerSet() & aItem->GetLayerSet() ).any()
+                       && areaBox.Contains( aItem->GetBoundingBox() );
+            };
 
             for( ZONE* zone : board()->Zones() )
             {
@@ -652,11 +653,10 @@ bool MULTICHANNEL_TOOL::findOtherItemsInRuleArea( RULE_AREA* aRuleArea, std::set
     PCBEXPR_UCODE    ucode;
     PCBEXPR_CONTEXT  ctx, preflightCtx;
 
-    auto reportError =
-            [&]( const wxString& aMessage, int aOffset [[maybe_unused]] )
-            {
-                wxLogTrace( traceMultichannelTool, wxT( "ERROR: %s"), aMessage );
-            };
+    auto reportError = [&]( const wxString& aMessage, int aOffset [[maybe_unused]] )
+    {
+        wxLogTrace( traceMultichannelTool, wxT( "ERROR: %s" ), aMessage );
+    };
 
     ctx.SetErrorCallback( reportError );
     preflightCtx.SetErrorCallback( reportError );
@@ -664,21 +664,19 @@ bool MULTICHANNEL_TOOL::findOtherItemsInRuleArea( RULE_AREA* aRuleArea, std::set
 
     // Use the zone's UUID to identify it uniquely. Using the zone name could match other zones
     // with the same name (e.g., a copper fill zone with the same name as a rule area).
-    wxString ruleText = wxString::Format( wxT( "A.enclosedByArea('%s')" ),
-                                          aRuleArea->m_zone->m_Uuid.AsString() );
+    wxString ruleText = wxString::Format( wxT( "A.enclosedByArea('%s')" ), aRuleArea->m_zone->m_Uuid.AsString() );
 
     if( !compiler.Compile( ruleText, &ucode, &preflightCtx ) )
         return false;
 
-    auto testAndAdd =
-            [&]( BOARD_ITEM* aItem )
-            {
-                ctx.SetItems( aItem, aItem );
-                auto val = ucode.Run( &ctx );
+    auto testAndAdd = [&]( BOARD_ITEM* aItem )
+    {
+        ctx.SetItems( aItem, aItem );
+        auto val = ucode.Run( &ctx );
 
-                if( val->AsDouble() != 0.0 )
-                    aItems.insert( aItem );
-            };
+        if( val->AsDouble() != 0.0 )
+            aItems.insert( aItem );
+    };
 
     for( ZONE* zone : board()->Zones() )
     {
@@ -722,8 +720,7 @@ std::set<FOOTPRINT*> MULTICHANNEL_TOOL::queryComponentsInSheet( wxString aSheetN
 }
 
 
-std::set<FOOTPRINT*>
-MULTICHANNEL_TOOL::queryComponentsInComponentClass( const wxString& aComponentClassName ) const
+std::set<FOOTPRINT*> MULTICHANNEL_TOOL::queryComponentsInComponentClass( const wxString& aComponentClassName ) const
 {
     std::set<FOOTPRINT*> rv;
 
@@ -916,9 +913,7 @@ void MULTICHANNEL_TOOL::GeneratePotentialRuleAreas()
         ent.m_components = queryComponentsInSheet( ent.m_sheetPath );
         m_areas.m_areas.push_back( ent );
 
-        wxLogTrace( traceMultichannelTool, wxT("found sheet '%s' @ '%s' s %d\n"),
-                    ent.m_sheetName,
-                    ent.m_sheetPath,
+        wxLogTrace( traceMultichannelTool, wxT( "found sheet '%s' @ '%s' s %d\n" ), ent.m_sheetName, ent.m_sheetPath,
                     (int) m_areas.m_areas.size() );
     }
 
@@ -932,8 +927,7 @@ void MULTICHANNEL_TOOL::GeneratePotentialRuleAreas()
         ent.m_components = queryComponentsInComponentClass( ent.m_componentClass );
         m_areas.m_areas.push_back( ent );
 
-        wxLogTrace( traceMultichannelTool, wxT( "found component class '%s' s %d\n" ),
-                    ent.m_componentClass,
+        wxLogTrace( traceMultichannelTool, wxT( "found component class '%s' s %d\n" ), ent.m_componentClass,
                     static_cast<int>( m_areas.m_areas.size() ) );
     }
 
@@ -947,8 +941,7 @@ void MULTICHANNEL_TOOL::GeneratePotentialRuleAreas()
         ent.m_components = queryComponentsInGroup( ent.m_groupName );
         m_areas.m_areas.push_back( ent );
 
-        wxLogTrace( traceMultichannelTool, wxT( "found group '%s' s %d\n" ),
-                    ent.m_componentClass,
+        wxLogTrace( traceMultichannelTool, wxT( "found group '%s' s %d\n" ), ent.m_componentClass,
                     static_cast<int>( m_areas.m_areas.size() ) );
     }
 }
@@ -1010,22 +1003,21 @@ int MULTICHANNEL_TOOL::repeatLayout( const TOOL_EVENT& aEvent [[maybe_unused]] )
 {
     std::vector<ZONE*> refRAs;
 
-    auto isSelectedItemAnRA =
-            []( EDA_ITEM* aItem ) -> ZONE*
-            {
-                if( !aItem || aItem->Type() != PCB_ZONE_T )
-                    return nullptr;
+    auto isSelectedItemAnRA = []( EDA_ITEM* aItem ) -> ZONE*
+    {
+        if( !aItem || aItem->Type() != PCB_ZONE_T )
+            return nullptr;
 
-                ZONE* zone = static_cast<ZONE*>( aItem );
+        ZONE* zone = static_cast<ZONE*>( aItem );
 
-                if( !zone->GetIsRuleArea() )
-                    return nullptr;
+        if( !zone->GetIsRuleArea() )
+            return nullptr;
 
-                if( !zone->GetPlacementAreaEnabled() )
-                    return nullptr;
+        if( !zone->GetPlacementAreaEnabled() )
+            return nullptr;
 
-                return zone;
-            };
+        return zone;
+    };
 
     for( EDA_ITEM* item : selection() )
     {
@@ -1035,7 +1027,7 @@ int MULTICHANNEL_TOOL::repeatLayout( const TOOL_EVENT& aEvent [[maybe_unused]] )
         }
         else if( item->Type() == PCB_GROUP_T )
         {
-            PCB_GROUP *group = static_cast<PCB_GROUP*>( item );
+            PCB_GROUP* group = static_cast<PCB_GROUP*>( item );
 
             for( EDA_ITEM* grpItem : group->GetItems() )
             {
@@ -1061,14 +1053,11 @@ int MULTICHANNEL_TOOL::repeatLayout( const TOOL_EVENT& aEvent [[maybe_unused]] )
     else if( refRAs.size() != 1 )
     {
         m_toolMgr->RunAction( PCB_ACTIONS::selectItemInteractively,
-                              PCB_PICKER_TOOL::INTERACTIVE_PARAMS {
-                                  this,
-                                  _( "Select a reference Rule Area to copy from..." ),
-                                  [&]( EDA_ITEM* aItem )
-                                  {
-                                      return isSelectedItemAnRA( aItem ) != nullptr;
-                                  }
-                              } );
+                              PCB_PICKER_TOOL::INTERACTIVE_PARAMS{
+                                      this, _( "Select a reference Rule Area to copy from..." ), [&]( EDA_ITEM* aItem )
+                                      {
+                                          return isSelectedItemAnRA( aItem ) != nullptr;
+                                      } } );
 
         return 0;
     }
@@ -1112,19 +1101,28 @@ int MULTICHANNEL_TOOL::repeatLayout( const TOOL_EVENT& aEvent [[maybe_unused]] )
 // block). Rails and buses reach many, so they never tie a channel together
 static bool isChannelNet( const std::vector<FOOTPRINT*>& aOwners, const std::set<FOOTPRINT*>& aChannel )
 {
-    return std::ranges::count_if( aOwners, [&]( FOOTPRINT* aFp ) { return !aChannel.contains( aFp ); } ) <= 1;
+    return std::ranges::count_if( aOwners,
+                                  [&]( FOOTPRINT* aFp )
+                                  {
+                                      return !aChannel.contains( aFp );
+                                  } )
+           <= 1;
 }
 
 
 static std::set<int> channelNets( const std::map<int, std::vector<FOOTPRINT*>>& aNetOwners,
-                                  const std::set<FOOTPRINT*>&                    aChannel )
+                                  const std::set<FOOTPRINT*>&                   aChannel )
 {
     std::set<int> nets;
 
     for( const auto& [net, owners] : aNetOwners )
     {
         if( owners.size() > 1 && isChannelNet( owners, aChannel )
-            && std::ranges::any_of( owners, [&]( FOOTPRINT* aFp ) { return aChannel.contains( aFp ); } ) )
+            && std::ranges::any_of( owners,
+                                    [&]( FOOTPRINT* aFp )
+                                    {
+                                        return aChannel.contains( aFp );
+                                    } ) )
         {
             nets.insert( net );
         }
@@ -1192,11 +1190,10 @@ static std::vector<TMATCH::COMPONENT_MATCHES> matchSheetInstances( BOARD* aBoard
 
     const size_t depth = refPrefix->size();
 
-    auto rest =
-            [&]( const KIID_PATH& aPath )
-            {
-                return PATH( aPath.begin() + depth, aPath.end() );
-            };
+    auto rest = [&]( const KIID_PATH& aPath )
+    {
+        return PATH( aPath.begin() + depth, aPath.end() );
+    };
 
     std::map<PATH, FOOTPRINT*> refByRest;
 
@@ -1321,7 +1318,10 @@ struct FLAT_MATCHER
 
         // One mapped net is enough to bound the choices; bind() checks the rest
         auto mapped = std::ranges::find_if( ref->Pads(),
-                                            [&]( PAD* aPad ) { return m_netMap.contains( aPad->GetNetCode() ); } );
+                                            [&]( PAD* aPad )
+                                            {
+                                                return m_netMap.contains( aPad->GetNetCode() );
+                                            } );
 
         if( mapped != ref->Pads().end() )
         {
@@ -1393,8 +1393,7 @@ static std::map<int, std::vector<FOOTPRINT*>> buildNetOwners( const BOARD* aBoar
 }
 
 
-std::vector<RULE_AREA_COMPAT_DATA> MULTICHANNEL_TOOL::findMatches( const std::set<FOOTPRINT*>& selected,
-                                                                  bool                        aLoose )
+std::vector<RULE_AREA_COMPAT_DATA> MULTICHANNEL_TOOL::findMatches( const std::set<FOOTPRINT*>& selected, bool aLoose )
 {
     std::map<int, std::vector<FOOTPRINT*>> netOwners = buildNetOwners( board() );
 
@@ -1410,21 +1409,24 @@ std::vector<RULE_AREA_COMPAT_DATA> MULTICHANNEL_TOOL::findMatches( const std::se
     std::vector<RULE_AREA_COMPAT_DATA> found;
 
     // Kept when it lacks no selected part, or only leaves under loose matching
-    auto classify =
-            [&]( RULE_AREA_COMPAT_DATA& aCandidate )
-            {
-                for( FOOTPRINT* fp : selected )
-                {
-                    if( !aCandidate.m_discovered.contains( fp ) )
-                        aCandidate.m_unmatched.insert( fp );
-                }
+    auto classify = [&]( RULE_AREA_COMPAT_DATA& aCandidate )
+    {
+        for( FOOTPRINT* fp : selected )
+        {
+            if( !aCandidate.m_discovered.contains( fp ) )
+                aCandidate.m_unmatched.insert( fp );
+        }
 
-                aCandidate.m_doCopy = true;
+        aCandidate.m_doCopy = true;
 
-                return aCandidate.m_unmatched.empty()
-                       || ( aLoose && std::ranges::all_of( aCandidate.m_unmatched,
-                                                           [&]( FOOTPRINT* aFp ) { return leaves.contains( aFp ); } ) );
-            };
+        return aCandidate.m_unmatched.empty()
+               || ( aLoose
+                    && std::ranges::all_of( aCandidate.m_unmatched,
+                                            [&]( FOOTPRINT* aFp )
+                                            {
+                                                return leaves.contains( aFp );
+                                            } ) );
+    };
 
     for( TMATCH::COMPONENT_MATCHES& matches : matchSheetInstances( board(), selected ) )
     {
@@ -1443,7 +1445,8 @@ std::vector<RULE_AREA_COMPAT_DATA> MULTICHANNEL_TOOL::findMatches( const std::se
             fpidCount[fp->GetFPID()]++;
 
         // The rarest part keeps the number of seeds low; a leaf may be the part a channel lacks
-        FOOTPRINT* seed = *std::ranges::min_element( selected,
+        FOOTPRINT* seed = *std::ranges::min_element(
+                selected,
                 [&]( FOOTPRINT* aA, FOOTPRINT* aB )
                 {
                     return std::make_pair( leaves.contains( aA ), fpidCount[aA->GetFPID()] )
@@ -1544,25 +1547,24 @@ void MULTICHANNEL_TOOL::DiscoverRepeatCandidates( bool aLoose )
     // Filled before any pointer to its elements is taken
     m_areas.m_areas.reserve( found.size() + 1 );
 
-    auto addArea =
-            [&]( const SHAPE_LINE_CHAIN& aOutline, const std::set<FOOTPRINT*>& aFootprints,
-                 PLACEMENT_SOURCE_T aSourceType ) -> RULE_AREA&
-            {
-                ZONE*      zone = new ZONE( board() );
-                PCB_GROUP* group = new PCB_GROUP( board() );
+    auto addArea = [&]( const SHAPE_LINE_CHAIN& aOutline, const std::set<FOOTPRINT*>& aFootprints,
+                        PLACEMENT_SOURCE_T aSourceType ) -> RULE_AREA&
+    {
+        ZONE*      zone = new ZONE( board() );
+        PCB_GROUP* group = new PCB_GROUP( board() );
 
-                m_areas.m_scratchItems.emplace_back( zone );
-                m_areas.m_scratchItems.emplace_back( group );
-                makePlacementArea( zone, aOutline );
+        m_areas.m_scratchItems.emplace_back( zone );
+        m_areas.m_scratchItems.emplace_back( group );
+        makePlacementArea( zone, aOutline );
 
-                RULE_AREA& area = m_areas.m_areas.emplace_back();
-                area.m_zone = zone;
-                area.m_group = group;
-                area.m_components = aFootprints;
-                area.m_center = aOutline.Centre();
-                area.m_sourceType = aSourceType;
-                return area;
-            };
+        RULE_AREA& area = m_areas.m_areas.emplace_back();
+        area.m_zone = zone;
+        area.m_group = group;
+        area.m_components = aFootprints;
+        area.m_center = aOutline.Centre();
+        area.m_sourceType = aSourceType;
+        return area;
+    };
 
     // The selection is copied as given, like a design block, rather than by what its area encloses
     addArea( buildRAOutline( m_areas.m_selectedItems, 100000 ), selected, PLACEMENT_SOURCE_T::DESIGN_BLOCK )
@@ -1607,17 +1609,16 @@ std::set<FOOTPRINT*> MULTICHANNEL_TOOL::ExpandToMatchingTopology( const std::set
     // Each trial runs a full discovery, so a large board cannot be searched without limit
     int budget = 400;
 
-    auto hasTwin =
-            [&]( const std::set<FOOTPRINT*>& aSet )
-            {
-                budget--;
+    auto hasTwin = [&]( const std::set<FOOTPRINT*>& aSet )
+    {
+        budget--;
 
-                return std::ranges::any_of( findMatches( aSet, false ),
-                                            []( const RULE_AREA_COMPAT_DATA& aMatch )
-                                            {
-                                                return !aMatch.m_searchLimit;
-                                            } );
-            };
+        return std::ranges::any_of( findMatches( aSet, false ),
+                                    []( const RULE_AREA_COMPAT_DATA& aMatch )
+                                    {
+                                        return !aMatch.m_searchLimit;
+                                    } );
+    };
 
     std::set<FOOTPRINT*> result = aSeed;
 
@@ -1639,7 +1640,11 @@ std::set<FOOTPRINT*> MULTICHANNEL_TOOL::ExpandToMatchingTopology( const std::set
                 sheet.insert( fp );
         }
 
-        bool holdsSeed = std::ranges::all_of( aSeed, [&]( FOOTPRINT* aFp ) { return sheet.contains( aFp ); } );
+        bool holdsSeed = std::ranges::all_of( aSeed,
+                                              [&]( FOOTPRINT* aFp )
+                                              {
+                                                  return sheet.contains( aFp );
+                                              } );
 
         if( sheet.size() > result.size() && holdsSeed && hasTwin( sheet ) )
         {
@@ -1664,8 +1669,12 @@ std::set<FOOTPRINT*> MULTICHANNEL_TOOL::ExpandToMatchingTopology( const std::set
 
         for( const auto& [net, owners] : netOwners )
         {
-            if( owners.size() > maxOwners || !std::ranges::any_of( owners, [&]( FOOTPRINT* aFp )
-                                                                   { return frontier.contains( aFp ); } ) )
+            if( owners.size() > maxOwners
+                || !std::ranges::any_of( owners,
+                                         [&]( FOOTPRINT* aFp )
+                                         {
+                                             return frontier.contains( aFp );
+                                         } ) )
             {
                 continue;
             }
@@ -1796,7 +1805,10 @@ bool MULTICHANNEL_TOOL::updateSelectionCore()
 
     // The anchor must be shared by all channels; the biggest part is the one placed first
     if( !std::ranges::any_of( ref->m_components,
-                              [&]( FOOTPRINT* aFp ) { return aFp->m_Uuid == m_areas.m_options.m_anchor; } ) )
+                              [&]( FOOTPRINT* aFp )
+                              {
+                                  return aFp->m_Uuid == m_areas.m_options.m_anchor;
+                              } ) )
     {
         m_areas.m_options.m_anchor = niluuid;
         int64_t biggest = -1;
@@ -1851,8 +1863,8 @@ bool MULTICHANNEL_TOOL::updateSelectionCore()
         EDA_ANGLE rot;
 
         area->m_zone->RemoveAllContours();
-        area->m_zone->AddPolygon( repeatedOutline( ref, area, m_areas.m_options.m_anchor, compat.m_matchingComponents,
-                                                   disp, rot ) );
+        area->m_zone->AddPolygon(
+                repeatedOutline( ref, area, m_areas.m_options.m_anchor, compat.m_matchingComponents, disp, rot ) );
     }
 
     return resolved;
@@ -1874,13 +1886,15 @@ int MULTICHANNEL_TOOL::applySelectionRepeat()
     if( channels.size() < 2 )
         return 0;
 
-    auto addToBoard =
-            [&]( BOARD_ITEM* aItem )
-            {
-                auto it = std::ranges::find_if( m_areas.m_scratchItems,
-                                                [&]( const auto& aScratch ) { return aScratch.get() == aItem; } );
-                commit.Add( it->release() );
-            };
+    auto addToBoard = [&]( BOARD_ITEM* aItem )
+    {
+        auto it = std::ranges::find_if( m_areas.m_scratchItems,
+                                        [&]( const auto& aScratch )
+                                        {
+                                            return aScratch.get() == aItem;
+                                        } );
+        commit.Add( it->release() );
+    };
 
     std::set<wxString> names;
 
@@ -1896,7 +1910,10 @@ int MULTICHANNEL_TOOL::applySelectionRepeat()
         FOOTPRINT* anchor = area == ref ? refAnchor : targetAnchor;
 
         wxString name = BOARD::MakeUniqueZoneName( wxString::Format( _( "%s channel" ), anchor->GetReference() ),
-                                                   [&]( const wxString& aName ) { return names.contains( aName ); } );
+                                                   [&]( const wxString& aName )
+                                                   {
+                                                       return names.contains( aName );
+                                                   } );
         names.insert( name );
 
         area->m_group->SetName( name );
@@ -2039,43 +2056,45 @@ void MULTICHANNEL_TOOL::UpdateRepeatPreview()
     m_areas.m_options.m_groupItems = false;
     applyRepeat( commit );
 
-    auto previewClone =
-            [&]( BOARD_ITEM* aItem ) -> BOARD_ITEM*
-            {
-                BOARD_ITEM* clone = static_cast<BOARD_ITEM*>( aItem->Clone() );
+    auto previewClone = [&]( BOARD_ITEM* aItem ) -> BOARD_ITEM*
+    {
+        BOARD_ITEM* clone = static_cast<BOARD_ITEM*>( aItem->Clone() );
 
-                // The revert below deletes groups the copy staged, and drawing asks the parent group for its lock
-                clone->SetParentGroup( nullptr );
-                view->AddToPreview( clone, true );
-                return clone;
-            };
+        // The revert below deletes groups the copy staged, and drawing asks the parent group for its lock
+        clone->SetParentGroup( nullptr );
+        view->AddToPreview( clone, true );
+        return clone;
+    };
 
-    auto isContainer =
-            []( const BOARD_ITEM* aItem )
-            {
-                return aItem->Type() == PCB_GROUP_T || aItem->Type() == PCB_GENERATOR_T;
-            };
+    auto isContainer = []( const BOARD_ITEM* aItem )
+    {
+        return aItem->Type() == PCB_GROUP_T || aItem->Type() == PCB_GENERATOR_T;
+    };
 
-    auto show =
-            [&]( BOARD_ITEM* aItem )
-            {
-                // Group and generator clones share members, so those are shown one member at a time
-                if( isContainer( aItem ) )
+    auto show = [&]( BOARD_ITEM* aItem )
+    {
+        // Group and generator clones share members, so those are shown one member at a time
+        if( isContainer( aItem ) )
+        {
+            aItem->RunOnChildren(
+                    [&]( BOARD_ITEM* aChild )
+                    {
+                        if( !isContainer( aChild ) )
+                            previewClone( aChild );
+                    },
+                    RECURSE_MODE::RECURSE );
+            return;
+        }
+
+        BOARD_ITEM* clone = previewClone( aItem );
+        clone->SetBrightened();
+        clone->RunOnChildren(
+                [&]( BOARD_ITEM* aChild )
                 {
-                    aItem->RunOnChildren( [&]( BOARD_ITEM* aChild )
-                                          {
-                                              if( !isContainer( aChild ) )
-                                                  previewClone( aChild );
-                                          },
-                                          RECURSE_MODE::RECURSE );
-                    return;
-                }
-
-                BOARD_ITEM* clone = previewClone( aItem );
-                clone->SetBrightened();
-                clone->RunOnChildren( [&]( BOARD_ITEM* aChild ) { view->AddToPreview( aChild, false ); },
-                                      RECURSE_MODE::RECURSE );
-            };
+                    view->AddToPreview( aChild, false );
+                },
+                RECURSE_MODE::RECURSE );
+    };
 
     for( const auto& [area, compat] : m_areas.m_compatMap )
     {
@@ -2113,14 +2132,12 @@ void MULTICHANNEL_TOOL::UpdateRepeatPreview()
 
         connectivity->RecalculateRatsnest();
 
-        auto movedPad =
-                [&]( const std::shared_ptr<const CN_ANCHOR>& aNode )
-                {
-                    BOARD_CONNECTED_ITEM* parent = aNode->Parent();
+        auto movedPad = [&]( const std::shared_ptr<const CN_ANCHOR>& aNode )
+        {
+            BOARD_CONNECTED_ITEM* parent = aNode->Parent();
 
-                    return parent && parent->Type() == PCB_PAD_T
-                           && m_previewBoxes.contains( parent->GetParentFootprint() );
-                };
+            return parent && parent->Type() == PCB_PAD_T && m_previewBoxes.contains( parent->GetParentFootprint() );
+        };
 
         for( const CN_EDGE& edge : connectivity->GetRatsnestForItems( moved ) )
         {
@@ -2225,23 +2242,22 @@ void MULTICHANNEL_TOOL::HighlightRepeatAreas( const RULE_AREA* aArea )
 
     m_highlight->Clear();
 
-    auto mark =
-            [&]( const RULE_AREA* aMarked, const KIGFX::COLOR4D& aColor )
-            {
-                m_highlight->SetIsStroke( true );
-                m_highlight->SetIsFill( true );
-                m_highlight->SetStrokeColor( aColor.WithAlpha( 0.9 ) );
-                m_highlight->SetFillColor( aColor.WithAlpha( 0.08 ) );
-                m_highlight->SetLineWidth( pcbIUScale.mmToIU( 0.2 ) );
+    auto mark = [&]( const RULE_AREA* aMarked, const KIGFX::COLOR4D& aColor )
+    {
+        m_highlight->SetIsStroke( true );
+        m_highlight->SetIsFill( true );
+        m_highlight->SetStrokeColor( aColor.WithAlpha( 0.9 ) );
+        m_highlight->SetFillColor( aColor.WithAlpha( 0.08 ) );
+        m_highlight->SetLineWidth( pcbIUScale.mmToIU( 0.2 ) );
 
-                for( FOOTPRINT* fp : aMarked->m_components )
-                {
-                    auto  moved = m_previewBoxes.find( fp );
-                    BOX2I box = moved != m_previewBoxes.end() ? moved->second : fp->GetBoundingBox( false );
+        for( FOOTPRINT* fp : aMarked->m_components )
+        {
+            auto  moved = m_previewBoxes.find( fp );
+            BOX2I box = moved != m_previewBoxes.end() ? moved->second : fp->GetBoundingBox( false );
 
-                    m_highlight->Rectangle( box.GetOrigin(), box.GetEnd() );
-                }
-            };
+            m_highlight->Rectangle( box.GetOrigin(), box.GetEnd() );
+        }
+    };
 
     if( m_areas.m_refRA )
         mark( m_areas.m_refRA, KIGFX::COLOR4D( 0.1, 0.8, 0.3, 1.0 ) );
@@ -2304,7 +2320,12 @@ void MULTICHANNEL_TOOL::setPreviewHidden( bool aHide )
             continue;
 
         view->Hide( item, aHide );
-        item->RunOnChildren( [&]( BOARD_ITEM* aChild ) { view->Hide( aChild, aHide ); }, RECURSE_MODE::NO_RECURSE );
+        item->RunOnChildren(
+                [&]( BOARD_ITEM* aChild )
+                {
+                    view->Hide( aChild, aHide );
+                },
+                RECURSE_MODE::NO_RECURSE );
     }
 }
 
@@ -2329,7 +2350,7 @@ void MULTICHANNEL_TOOL::onRepeatDialogClosed( wxCloseEvent& aEvent [[maybe_unuse
 }
 
 
-int MULTICHANNEL_TOOL::CheckRACompatibility( ZONE *aRefZone )
+int MULTICHANNEL_TOOL::CheckRACompatibility( ZONE* aRefZone )
 {
     m_areas.m_refRA = nullptr;
 
@@ -2389,24 +2410,23 @@ bool MULTICHANNEL_TOOL::resolveTopologies( const wxString& aTitle, const std::ve
     // all available cores.  Running the outer loop sequentially avoids thread
     // pool starvation from nested parallelism.
     // The loop waits on those tasks, so it runs outside the pool lest a one-thread pool deadlock
-    auto future = std::async(
-            std::launch::async,
-            [this, &aJobs, &completed, &cancelled, &matchedComponents, &isoParams]()
-            {
-                for( const TOPOLOGY_JOB& job : aJobs )
-                {
-                    if( cancelled.load( std::memory_order_relaxed ) )
-                        break;
+    auto future = std::async( std::launch::async,
+                              [this, &aJobs, &completed, &cancelled, &matchedComponents, &isoParams]()
+                              {
+                                  for( const TOPOLOGY_JOB& job : aJobs )
+                                  {
+                                      if( cancelled.load( std::memory_order_relaxed ) )
+                                          break;
 
-                    matchedComponents.store( 0, std::memory_order_relaxed );
-                    resolveConnectionTopology( job.m_ref, job.m_target, *job.m_compat, isoParams );
+                                      matchedComponents.store( 0, std::memory_order_relaxed );
+                                      resolveConnectionTopology( job.m_ref, job.m_target, *job.m_compat, isoParams );
 
-                    if( cancelled.load( std::memory_order_relaxed ) )
-                        break;
+                                      if( cancelled.load( std::memory_order_relaxed ) )
+                                          break;
 
-                    completed.fetch_add( 1, std::memory_order_relaxed );
-                }
-            } );
+                                      completed.fetch_add( 1, std::memory_order_relaxed );
+                                  }
+                              } );
 
     if( Pgm().IsGUI() )
     {
@@ -2415,8 +2435,8 @@ bool MULTICHANNEL_TOOL::resolveTopologies( const wxString& aTitle, const std::ve
         std::unique_ptr<WINDOW_DISABLER>      dialogDisabler;
         std::unique_ptr<WINDOW_DISABLER>      frameDisabler;
         std::unique_ptr<WX_PROGRESS_REPORTER> reporter;
-        auto startTime = std::chrono::steady_clock::now();
-        double highWaterMark = 0.0;
+        auto                                  startTime = std::chrono::steady_clock::now();
+        double                                highWaterMark = 0.0;
 
         while( future.wait_for( std::chrono::milliseconds( 100 ) ) != std::future_status::ready )
         {
@@ -2444,18 +2464,15 @@ bool MULTICHANNEL_TOOL::resolveTopologies( const wxString& aTitle, const std::ve
                 int matched = matchedComponents.load( std::memory_order_relaxed );
                 int compTotal = totalComponents.load( std::memory_order_relaxed );
 
-                double fraction = ( compTotal > 0 )
-                                          ? static_cast<double>( matched ) / compTotal
-                                          : 0.0;
+                double fraction = ( compTotal > 0 ) ? static_cast<double>( matched ) / compTotal : 0.0;
                 double progress = static_cast<double>( done + fraction ) / total;
 
                 if( progress > highWaterMark )
                     highWaterMark = progress;
 
                 reporter->SetCurrentProgress( highWaterMark );
-                reporter->Report( wxString::Format(
-                        _( "Resolving topology %d of %d (%d/%d components)" ),
-                        std::min( done + 1, total ), total, matched, compTotal ) );
+                reporter->Report( wxString::Format( _( "Resolving topology %d of %d (%d/%d components)" ),
+                                                    std::min( done + 1, total ), total, matched, compTotal ) );
 
                 if( !reporter->KeepRefreshing() )
                     cancelled.store( true, std::memory_order_relaxed );
@@ -2482,9 +2499,9 @@ bool MULTICHANNEL_TOOL::resolveTopologies( const wxString& aTitle, const std::ve
 }
 
 
-int MULTICHANNEL_TOOL::RepeatLayout( const TOOL_EVENT& aEvent [[maybe_unused]], RULE_AREA& aRefArea, RULE_AREA& aTargetArea,
-                                     REPEAT_LAYOUT_OPTIONS& aOptions, BOARD_COMMIT* aExternalCommit,
-                                     wxString* aErrorOut )
+int MULTICHANNEL_TOOL::RepeatLayout( const TOOL_EVENT& aEvent [[maybe_unused]], RULE_AREA& aRefArea,
+                                     RULE_AREA& aTargetArea, REPEAT_LAYOUT_OPTIONS& aOptions,
+                                     BOARD_COMMIT* aExternalCommit, wxString* aErrorOut )
 {
     wxCHECK_MSG( aRefArea.m_zone, -1, wxT( "Reference Rule Area has no zone." ) );
     wxCHECK_MSG( aTargetArea.m_zone, -1, wxT( "Target Rule Area has no zone." ) );
@@ -2670,19 +2687,19 @@ void MULTICHANNEL_TOOL::linkAreas( BOARD_COMMIT& aCommit, ZONE* aRefZone, const 
 
     // New zones are not on the board yet, so the commit has nothing to snapshot
     auto join = [&]( ZONE* aZone, const KIID& aAnchor )
-                {
-                    if( aZone->GetBoard() )
-                        aCommit.Modify( aZone );
+    {
+        if( aZone->GetBoard() )
+            aCommit.Modify( aZone );
 
-                    REPEAT_LAYOUT_OPTIONS own = opts;
-                    own.m_anchor = aAnchor;
+        REPEAT_LAYOUT_OPTIONS own = opts;
+        own.m_anchor = aAnchor;
 
-                    if( aZone->GetLinkSet() != niluuid )
-                        oldSets.insert( aZone->GetLinkSet() );
+        if( aZone->GetLinkSet() != niluuid )
+            oldSets.insert( aZone->GetLinkSet() );
 
-                    aZone->SetLinkSet( linkSet );
-                    aZone->SetRepeatOptions( own );
-                };
+        aZone->SetLinkSet( linkSet );
+        aZone->SetRepeatOptions( own );
+    };
 
     join( aRefZone, opts.m_anchor );
 
@@ -2816,24 +2833,25 @@ bool MULTICHANNEL_TOOL::UpdateLinkedLayouts( ZONE* aSource )
         return false;
 
     // A target sharing parts with another linked area would overwrite that area's layout
-    auto sharesParts =
-            [&]( RULE_AREA* aArea )
-            {
-                return std::ranges::any_of( aArea->m_components,
-                                            [&]( FOOTPRINT* aFp ) { return footprintUse[aFp] > 1; } );
-            };
+    auto sharesParts = [&]( RULE_AREA* aArea )
+    {
+        return std::ranges::any_of( aArea->m_components,
+                                    [&]( FOOTPRINT* aFp )
+                                    {
+                                        return footprintUse[aFp] > 1;
+                                    } );
+    };
 
     // Copper is cleared and copied by area, unless both ends hold exactly their own group's items
-    auto overlapsOtherArea =
-            [&]( RULE_AREA* aArea, const SHAPE_POLY_SET& aOutline )
-            {
-                return std::ranges::any_of( linked,
-                                            [&]( RULE_AREA* aOther )
-                                            {
-                                                return aOther != aArea
-                                                       && outlinesOverlap( aOutline, *aOther->m_zone->Outline() );
-                                            } );
-            };
+    auto overlapsOtherArea = [&]( RULE_AREA* aArea, const SHAPE_POLY_SET& aOutline )
+    {
+        return std::ranges::any_of( linked,
+                                    [&]( RULE_AREA* aOther )
+                                    {
+                                        return aOther != aArea
+                                               && outlinesOverlap( aOutline, *aOther->m_zone->Outline() );
+                                    } );
+    };
 
     const bool refGrouped = linkedChannelGroup( board(), ref ) != nullptr;
 
@@ -2889,8 +2907,8 @@ bool MULTICHANNEL_TOOL::UpdateLinkedLayouts( ZONE* aSource )
         // one the copy gives it must stay clear of every other linked area
         VECTOR2I       disp;
         EDA_ANGLE      rot;
-        SHAPE_POLY_SET repeated( repeatedOutline( ref, target, m_areas.m_options.m_anchor,
-                                                  compat.m_matchingComponents, disp, rot ) );
+        SHAPE_POLY_SET repeated(
+                repeatedOutline( ref, target, m_areas.m_options.m_anchor, compat.m_matchingComponents, disp, rot ) );
 
         bool overlapsAccepted = std::ranges::any_of( acceptedOutlines,
                                                      [&]( const SHAPE_POLY_SET& aOther )
@@ -2901,8 +2919,9 @@ bool MULTICHANNEL_TOOL::UpdateLinkedLayouts( ZONE* aSource )
         bool scoped = refGrouped && linkedChannelGroup( board(), target ) != nullptr;
 
         if( sharesParts( target )
-            || ( !scoped && ( overlapsAccepted || overlapsOtherArea( target, *target->m_zone->Outline() )
-                              || overlapsOtherArea( target, repeated ) ) ) )
+            || ( !scoped
+                 && ( overlapsAccepted || overlapsOtherArea( target, *target->m_zone->Outline() )
+                      || overlapsOtherArea( target, repeated ) ) ) )
         {
             problems.push_back(
                     wxString::Format( _( "'%s' overlaps another linked Rule Area." ), target->m_ruleName ) );
@@ -3074,11 +3093,10 @@ int MULTICHANNEL_TOOL::findRoutingInRuleArea( RULE_AREA* aRuleArea, std::set<BOA
     PCBEXPR_UCODE    ucode;
     PCBEXPR_CONTEXT  ctx, preflightCtx;
 
-    auto reportError =
-            [&]( const wxString& aMessage, int aOffset [[maybe_unused]] )
-            {
-                wxLogTrace( traceMultichannelTool, wxT( "ERROR: %s" ), aMessage );
-            };
+    auto reportError = [&]( const wxString& aMessage, int aOffset [[maybe_unused]] )
+    {
+        wxLogTrace( traceMultichannelTool, wxT( "ERROR: %s" ), aMessage );
+    };
 
     ctx.SetErrorCallback( reportError );
     preflightCtx.SetErrorCallback( reportError );
@@ -3086,40 +3104,38 @@ int MULTICHANNEL_TOOL::findRoutingInRuleArea( RULE_AREA* aRuleArea, std::set<BOA
 
     // Use the zone's UUID to identify it uniquely. Using the zone name could match other zones
     // with the same name (e.g., a copper fill zone with the same name as a rule area).
-    wxString ruleText = wxString::Format( wxT( "A.enclosedByArea('%s')" ),
-                                          aRuleArea->m_zone->m_Uuid.AsString() );
+    wxString ruleText = wxString::Format( wxT( "A.enclosedByArea('%s')" ), aRuleArea->m_zone->m_Uuid.AsString() );
 
     const BOX2I zoneBox = aRuleArea->m_zone->Outline()->BBox();
 
-    auto testAndAdd =
-            [&]( BOARD_CONNECTED_ITEM* aItem )
-            {
-                if( aOutput.contains( aItem ) )
-                    return;
+    auto testAndAdd = [&]( BOARD_CONNECTED_ITEM* aItem )
+    {
+        if( aOutput.contains( aItem ) )
+            return;
 
-                // Tracks inside a generator (meander) are copied with the generator.
-                if( EDA_GROUP* parent = aItem->GetParentGroup() )
-                {
-                    if( parent->AsEdaItem()->Type() == PCB_GENERATOR_T )
-                        return;
-                }
+        // Tracks inside a generator (meander) are copied with the generator.
+        if( EDA_GROUP* parent = aItem->GetParentGroup() )
+        {
+            if( parent->AsEdaItem()->Type() == PCB_GENERATOR_T )
+                return;
+        }
 
-                // Items outside the area's box cannot be enclosed, so skip the costly evaluation
-                if( !( aRuleArea->m_zone->GetLayerSet() & aItem->GetLayerSet() ).any()
-                    || !zoneBox.Intersects( aItem->GetBoundingBox() ) )
-                {
-                    return;
-                }
+        // Items outside the area's box cannot be enclosed, so skip the costly evaluation
+        if( !( aRuleArea->m_zone->GetLayerSet() & aItem->GetLayerSet() ).any()
+            || !zoneBox.Intersects( aItem->GetBoundingBox() ) )
+        {
+            return;
+        }
 
-                ctx.SetItems( aItem, aItem );
-                LIBEVAL::VALUE* val = ucode.Run( &ctx );
+        ctx.SetItems( aItem, aItem );
+        LIBEVAL::VALUE* val = ucode.Run( &ctx );
 
-                if( val->AsDouble() != 0.0 )
-                {
-                    aOutput.insert( aItem );
-                    count++;
-                }
-            };
+        if( val->AsDouble() != 0.0 )
+        {
+            aOutput.insert( aItem );
+            count++;
+        }
+    };
 
     if( compiler.Compile( ruleText, &ucode, &preflightCtx ) )
     {
@@ -3181,8 +3197,7 @@ void MULTICHANNEL_TOOL::copyRuleAreaContents( RULE_AREA* aRefArea, RULE_AREA* aT
     // Group placement targets let RepeatLayout() reuse the existing target group, and m_groupItems
     // flat-groups every copy into one rule-area group. Reconstructing source groups here in either
     // case strands their members and leaves empty phantom clones behind (issue 22316).
-    const bool preserveGroups = aTargetArea->m_sourceType != PLACEMENT_SOURCE_T::GROUP_PLACEMENT
-                                && !aOpts.m_groupItems;
+    const bool preserveGroups = aTargetArea->m_sourceType != PLACEMENT_SOURCE_T::GROUP_PLACEMENT && !aOpts.m_groupItems;
 
     // Defer reconstruction until every copy is made. Cloning a source group the moment one member
     // is copied would duplicate user groups that merely overlap the source area (issue 22316); a
@@ -3190,21 +3205,20 @@ void MULTICHANNEL_TOOL::copyRuleAreaContents( RULE_AREA* aRefArea, RULE_AREA* aT
     std::vector<std::pair<BOARD_ITEM*, BOARD_ITEM*>> groupFixupPairs;
     std::set<BOARD_ITEM*>                            reproducedSourceItems;
 
-    auto fixupParentGroup =
-            [&]( BOARD_ITEM* sourceItem, BOARD_ITEM* destItem )
-            {
-                // The copy inherits the source's parent-group pointer but is not a member of that
-                // group; clear the dangling reference.
-                destItem->SetParentGroup( nullptr );
+    auto fixupParentGroup = [&]( BOARD_ITEM* sourceItem, BOARD_ITEM* destItem )
+    {
+        // The copy inherits the source's parent-group pointer but is not a member of that
+        // group; clear the dangling reference.
+        destItem->SetParentGroup( nullptr );
 
-                if( !preserveGroups )
-                    return;
+        if( !preserveGroups )
+            return;
 
-                if( sourceItem->GetParentGroup() )
-                    groupFixupPairs.emplace_back( sourceItem, destItem );
+        if( sourceItem->GetParentGroup() )
+            groupFixupPairs.emplace_back( sourceItem, destItem );
 
-                reproducedSourceItems.insert( sourceItem );
-            };
+        reproducedSourceItems.insert( sourceItem );
+    };
 
     // Only stage changes for a target Rule Area zone if it actually belongs to the board.
     // In some workflows (e.g. ApplyDesignBlockLayout), the target area is a temporary zone
@@ -3365,56 +3379,54 @@ void MULTICHANNEL_TOOL::copyRuleAreaContents( RULE_AREA* aRefArea, RULE_AREA* aT
         // Every target shares the commit, so copies staged for another target count as copper too
         std::vector<std::pair<BOX2I, BOARD_CONNECTED_ITEM*>> copper;
 
-        auto touchesOtherNet =
-                [&]( BOARD_CONNECTED_ITEM* aCopy )
+        auto touchesOtherNet = [&]( BOARD_CONNECTED_ITEM* aCopy )
+        {
+            if( copper.empty() )
+            {
+                std::set<EDA_ITEM*> removed;
+
+                for( const auto& [staged, change] : aCommit->StagedItems() )
                 {
-                    if( copper.empty() )
+                    BOARD_CONNECTED_ITEM* bci = dynamic_cast<BOARD_CONNECTED_ITEM*>( staged );
+
+                    if( ( change & CHT_TYPE ) == CHT_REMOVE )
+                        removed.insert( staged );
+                    else if( bci && ( change & CHT_TYPE ) == CHT_ADD )
+                        copper.emplace_back( bci->GetBoundingBox(), bci );
+                }
+
+                for( PCB_TRACK* track : board()->Tracks() )
+                {
+                    if( !removed.contains( track ) )
+                        copper.emplace_back( track->GetBoundingBox(), track );
+                }
+
+                for( FOOTPRINT* fp : board()->Footprints() )
+                {
+                    for( PAD* pad : fp->Pads() )
+                        copper.emplace_back( pad->GetBoundingBox(), pad );
+                }
+            }
+
+            const BOX2I box = aCopy->GetBoundingBox();
+
+            for( const auto& [otherBox, other] : copper )
+            {
+                if( other->GetNetCode() == aCopy->GetNetCode() || !box.Intersects( otherBox ) )
+                    continue;
+
+                for( PCB_LAYER_ID layer : aCopy->GetLayerSet().CuStack() )
+                {
+                    if( other->IsOnLayer( layer )
+                        && aCopy->GetEffectiveShape( layer )->Collide( other->GetEffectiveShape( layer ).get() ) )
                     {
-                        std::set<EDA_ITEM*> removed;
-
-                        for( const auto& [staged, change] : aCommit->StagedItems() )
-                        {
-                            BOARD_CONNECTED_ITEM* bci = dynamic_cast<BOARD_CONNECTED_ITEM*>( staged );
-
-                            if( ( change & CHT_TYPE ) == CHT_REMOVE )
-                                removed.insert( staged );
-                            else if( bci && ( change & CHT_TYPE ) == CHT_ADD )
-                                copper.emplace_back( bci->GetBoundingBox(), bci );
-                        }
-
-                        for( PCB_TRACK* track : board()->Tracks() )
-                        {
-                            if( !removed.contains( track ) )
-                                copper.emplace_back( track->GetBoundingBox(), track );
-                        }
-
-                        for( FOOTPRINT* fp : board()->Footprints() )
-                        {
-                            for( PAD* pad : fp->Pads() )
-                                copper.emplace_back( pad->GetBoundingBox(), pad );
-                        }
+                        return true;
                     }
+                }
+            }
 
-                    const BOX2I box = aCopy->GetBoundingBox();
-
-                    for( const auto& [otherBox, other] : copper )
-                    {
-                        if( other->GetNetCode() == aCopy->GetNetCode() || !box.Intersects( otherBox ) )
-                            continue;
-
-                        for( PCB_LAYER_ID layer : aCopy->GetLayerSet().CuStack() )
-                        {
-                            if( other->IsOnLayer( layer )
-                                && aCopy->GetEffectiveShape( layer )->Collide(
-                                        other->GetEffectiveShape( layer ).get() ) )
-                            {
-                                return true;
-                            }
-                        }
-                    }
-
-                    return false;
-                };
+            return false;
+        };
 
         for( BOARD_CONNECTED_ITEM* item : refRouting )
         {
@@ -3458,18 +3470,17 @@ void MULTICHANNEL_TOOL::copyRuleAreaContents( RULE_AREA* aRefArea, RULE_AREA* aT
         std::vector<PCB_GENERATOR*> refGenerators;
         std::vector<PCB_GENERATOR*> targetGenerators;
 
-        auto appendGenerators =
-                [&]( EDA_GROUP* aGroup, std::vector<PCB_GENERATOR*>& aOut )
-                {
-                    std::set<BOARD_ITEM*> members;
-                    collectGroupBoardItems( aGroup, members );
+        auto appendGenerators = [&]( EDA_GROUP* aGroup, std::vector<PCB_GENERATOR*>& aOut )
+        {
+            std::set<BOARD_ITEM*> members;
+            collectGroupBoardItems( aGroup, members );
 
-                    for( BOARD_ITEM* member : members )
-                    {
-                        if( member->Type() == PCB_GENERATOR_T )
-                            aOut.push_back( static_cast<PCB_GENERATOR*>( member ) );
-                    }
-                };
+            for( BOARD_ITEM* member : members )
+            {
+                if( member->Type() == PCB_GENERATOR_T )
+                    aOut.push_back( static_cast<PCB_GENERATOR*>( member ) );
+            }
+        };
 
         if( aRefArea->m_sourceType == PLACEMENT_SOURCE_T::DESIGN_BLOCK )
         {
@@ -3586,8 +3597,7 @@ void MULTICHANNEL_TOOL::copyRuleAreaContents( RULE_AREA* aRefArea, RULE_AREA* aT
         // design-block-to-group flow; regular GROUP_PLACEMENT rule areas have user-authored
         // layer sets that must still be honored.
         const bool skipLayerFilter = aRefArea->m_sourceType == PLACEMENT_SOURCE_T::DESIGN_BLOCK
-                                     && aTargetArea->m_sourceType
-                                                == PLACEMENT_SOURCE_T::GROUP_PLACEMENT;
+                                     && aTargetArea->m_sourceType == PLACEMENT_SOURCE_T::GROUP_PLACEMENT;
 
         for( BOARD_ITEM* item : targetItems )
         {
@@ -3611,8 +3621,7 @@ void MULTICHANNEL_TOOL::copyRuleAreaContents( RULE_AREA* aRefArea, RULE_AREA* aT
                 ZONE* zone = static_cast<ZONE*>( item );
 
                 // Check all zone layers are included in the target rule area.
-                if( skipLayerFilter
-                    || aTargetArea->m_zone->GetLayerSet().ContainsAll( zone->GetLayerSet() ) )
+                if( skipLayerFilter || aTargetArea->m_zone->GetLayerSet().ContainsAll( zone->GetLayerSet() ) )
                 {
                     aCompatData.m_affectedItems.insert( zone );
                     aCommit->Remove( zone );
@@ -3620,8 +3629,7 @@ void MULTICHANNEL_TOOL::copyRuleAreaContents( RULE_AREA* aRefArea, RULE_AREA* aT
             }
             else
             {
-                if( skipLayerFilter
-                    || aTargetArea->m_zone->GetLayerSet().Contains( item->GetLayer() ) )
+                if( skipLayerFilter || aTargetArea->m_zone->GetLayerSet().Contains( item->GetLayer() ) )
                 {
                     aCompatData.m_affectedItems.insert( item );
                     aCommit->Remove( item );
@@ -3645,8 +3653,7 @@ void MULTICHANNEL_TOOL::copyRuleAreaContents( RULE_AREA* aRefArea, RULE_AREA* aT
 
                 if( !skipLayerFilter )
                 {
-                    LSET allowedLayers =
-                            aRefArea->m_zone->GetLayerSet() & aTargetArea->m_zone->GetLayerSet();
+                    LSET allowedLayers = aRefArea->m_zone->GetLayerSet() & aTargetArea->m_zone->GetLayerSet();
 
                     // Check all zone layers are included in both source and target rule areas.
                     if( !allowedLayers.ContainsAll( zone->GetLayerSet() ) )
@@ -3691,21 +3698,18 @@ void MULTICHANNEL_TOOL::copyRuleAreaContents( RULE_AREA* aRefArea, RULE_AREA* aT
         {
             if( !aRefArea->m_zone->GetLayerSet().Contains( refFP->GetLayer() ) )
             {
-                wxLogTrace( traceMultichannelTool, wxT( "discard ref:%s (ref layer)\n" ),
-                            refFP->GetReference() );
+                wxLogTrace( traceMultichannelTool, wxT( "discard ref:%s (ref layer)\n" ), refFP->GetReference() );
                 continue;
             }
             if( !aTargetArea->m_zone->GetLayerSet().Contains( refFP->GetLayer() ) )
             {
-                wxLogTrace( traceMultichannelTool, wxT( "discard ref:%s (target layer)\n" ),
-                            refFP->GetReference() );
+                wxLogTrace( traceMultichannelTool, wxT( "discard ref:%s (target layer)\n" ), refFP->GetReference() );
                 continue;
             }
 
             // For regular Rule Area repeat, ignore source footprints outside the reference area.
             // For Design Block apply, use the exact source item set collected from the block.
-            if( aRefArea->m_sourceType != PLACEMENT_SOURCE_T::DESIGN_BLOCK
-                && !linkedChannelGroup( board(), aRefArea )
+            if( aRefArea->m_sourceType != PLACEMENT_SOURCE_T::DESIGN_BLOCK && !linkedChannelGroup( board(), aRefArea )
                 && !refFP->GetEffectiveShape( refFP->GetLayer() )->Collide( &refPoly, 0 ) )
             {
                 continue;
@@ -3828,29 +3832,27 @@ void MULTICHANNEL_TOOL::copyRuleAreaContents( RULE_AREA* aRefArea, RULE_AREA* aT
         std::map<EDA_GROUP*, EDA_GROUP*> groupMap;
         std::map<EDA_GROUP*, bool>       fullyReproducedCache;
 
-        auto groupFullyReproduced =
-                [&]( EDA_GROUP* aGroup )
+        auto groupFullyReproduced = [&]( EDA_GROUP* aGroup )
+        {
+            if( auto it = fullyReproducedCache.find( aGroup ); it != fullyReproducedCache.end() )
+                return it->second;
+
+            bool reproduced = true;
+
+            for( EDA_ITEM* member : aGroup->GetItems() )
+            {
+                // Nested groups are not reproduced, so a parent containing one can never
+                // be fully reproduced.
+                if( !member->IsBOARD_ITEM() || !reproducedSourceItems.contains( static_cast<BOARD_ITEM*>( member ) ) )
                 {
-                    if( auto it = fullyReproducedCache.find( aGroup ); it != fullyReproducedCache.end() )
-                        return it->second;
+                    reproduced = false;
+                    break;
+                }
+            }
 
-                    bool reproduced = true;
-
-                    for( EDA_ITEM* member : aGroup->GetItems() )
-                    {
-                        // Nested groups are not reproduced, so a parent containing one can never
-                        // be fully reproduced.
-                        if( !member->IsBOARD_ITEM()
-                            || !reproducedSourceItems.contains( static_cast<BOARD_ITEM*>( member ) ) )
-                        {
-                            reproduced = false;
-                            break;
-                        }
-                    }
-
-                    fullyReproducedCache[aGroup] = reproduced;
-                    return reproduced;
-                };
+            fullyReproducedCache[aGroup] = reproduced;
+            return reproduced;
+        };
 
         for( const auto& [sourceItem, destItem] : groupFixupPairs )
         {
@@ -4011,9 +4013,9 @@ static bool matchBySymbolInstancePath( const std::set<FOOTPRINT*>& aRef, const s
 
 
 bool MULTICHANNEL_TOOL::resolveConnectionTopology( RULE_AREA* aRefArea, RULE_AREA* aTargetArea,
-                                                   RULE_AREA_COMPAT_DATA& aMatches,
+                                                   RULE_AREA_COMPAT_DATA&            aMatches,
                                                    const TMATCH::ISOMORPHISM_PARAMS& aParams,
-                                                   const std::unordered_set<int>& aExtraGlobalNets )
+                                                   const std::unordered_set<int>&    aExtraGlobalNets )
 {
     using namespace TMATCH;
 
@@ -4048,8 +4050,8 @@ bool MULTICHANNEL_TOOL::resolveConnectionTopology( RULE_AREA* aRefArea, RULE_ARE
                     _( "This target Rule Area selects the same components as the reference area. "
                        "Repeat layout cannot copy a Rule Area onto itself. Give each placement Rule "
                        "Area a distinct sheet, component class or group." ) );
-            aMatches.m_mismatchReasons.push_back( wxString::Format( _( "Shared components:\n%s" ),
-                                                                    FormatComponentList( shared ) ) );
+            aMatches.m_mismatchReasons.push_back(
+                    wxString::Format( _( "Shared components:\n%s" ), FormatComponentList( shared ) ) );
             return false;
         }
     }
@@ -4080,17 +4082,16 @@ bool MULTICHANNEL_TOOL::resolveConnectionTopology( RULE_AREA* aRefArea, RULE_ARE
 
     // Require two component-disjoint areas so overlapping rule areas can't make a per-channel net
     // look global.
-    auto disjoint =
-            []( const RULE_AREA* aA, const RULE_AREA* aB )
-            {
-                for( FOOTPRINT* fp : aA->m_components )
-                {
-                    if( aB->m_components.count( fp ) )
-                        return false;
-                }
+    auto disjoint = []( const RULE_AREA* aA, const RULE_AREA* aB )
+    {
+        for( FOOTPRINT* fp : aA->m_components )
+        {
+            if( aB->m_components.count( fp ) )
+                return false;
+        }
 
-                return true;
-            };
+        return true;
+    };
 
     std::unordered_set<int> globalNets = aExtraGlobalNets;
 
@@ -4109,29 +4110,23 @@ bool MULTICHANNEL_TOOL::resolveConnectionTopology( RULE_AREA* aRefArea, RULE_ARE
         }
     }
 
-    PROF_TIMER timerBuild;
-    std::unique_ptr<CONNECTION_GRAPH> cgRef( CONNECTION_GRAPH::BuildFromFootprintSet( aRefArea->m_components,
-                                                                                       aTargetArea->m_components,
-                                                                                       globalNets ) );
-    std::unique_ptr<CONNECTION_GRAPH> cgTarget( CONNECTION_GRAPH::BuildFromFootprintSet( aTargetArea->m_components,
-                                                                                         aRefArea->m_components,
-                                                                                         globalNets ) );
+    PROF_TIMER                        timerBuild;
+    std::unique_ptr<CONNECTION_GRAPH> cgRef(
+            CONNECTION_GRAPH::BuildFromFootprintSet( aRefArea->m_components, aTargetArea->m_components, globalNets ) );
+    std::unique_ptr<CONNECTION_GRAPH> cgTarget(
+            CONNECTION_GRAPH::BuildFromFootprintSet( aTargetArea->m_components, aRefArea->m_components, globalNets ) );
     timerBuild.Stop();
 
-    wxLogTrace( traceMultichannelTool, wxT( "Graph construction: %s (%d + %d components)" ),
-                timerBuild.to_string(),
-                (int) aRefArea->m_components.size(),
-                (int) aTargetArea->m_components.size() );
+    wxLogTrace( traceMultichannelTool, wxT( "Graph construction: %s (%d + %d components)" ), timerBuild.to_string(),
+                (int) aRefArea->m_components.size(), (int) aTargetArea->m_components.size() );
 
     std::vector<TMATCH::TOPOLOGY_MISMATCH_REASON> mismatchReasons;
 
     PROF_TIMER timerIso;
-    bool status = cgRef->FindIsomorphism( cgTarget.get(), aMatches.m_matchingComponents,
-                                          mismatchReasons, aParams );
+    bool status = cgRef->FindIsomorphism( cgTarget.get(), aMatches.m_matchingComponents, mismatchReasons, aParams );
     timerIso.Stop();
 
-    wxLogTrace( traceMultichannelTool, wxT( "FindIsomorphism: %s, result=%d" ),
-                timerIso.to_string(), status ? 1 : 0 );
+    wxLogTrace( traceMultichannelTool, wxT( "FindIsomorphism: %s, result=%d" ), timerIso.to_string(), status ? 1 : 0 );
 
     // Net topology can legitimately differ between a design block and its placed instance once the
     // user edits connectivity on the board (a wire tying two block pads onto one net, etc.). Fall
@@ -4166,9 +4161,8 @@ bool MULTICHANNEL_TOOL::resolveConnectionTopology( RULE_AREA* aRefArea, RULE_ARE
             aMatches.m_mismatchReasons.push_back( reason.m_reason );
         else if( !reason.m_reference.IsEmpty() )
         {
-            aMatches.m_mismatchReasons.push_back( wxString::Format( wxT( "%s: %s" ),
-                                                                    reason.m_reference,
-                                                                    reason.m_reason ) );
+            aMatches.m_mismatchReasons.push_back(
+                    wxString::Format( wxT( "%s: %s" ), reason.m_reference, reason.m_reason ) );
         }
         else
             aMatches.m_mismatchReasons.push_back( reason.m_reason );
@@ -4194,8 +4188,7 @@ bool MULTICHANNEL_TOOL::resolveConnectionTopology( RULE_AREA* aRefArea, RULE_ARE
 }
 
 
-bool MULTICHANNEL_TOOL::pruneExistingGroups( COMMIT& aCommit,
-                                             const std::unordered_set<BOARD_ITEM*>& aItemsToRemove )
+bool MULTICHANNEL_TOOL::pruneExistingGroups( COMMIT& aCommit, const std::unordered_set<BOARD_ITEM*>& aItemsToRemove )
 {
     // Note: groups are only collections, not "real" hierarchy.  A group's members are still parented
     // by the board (and therefore nested groups are still in the board's list of groups).
@@ -4246,7 +4239,7 @@ int MULTICHANNEL_TOOL::AutogenerateRuleAreas( const TOOL_EVENT& aEvent [[maybe_u
         }
 
         DIALOG_MULTICHANNEL_GENERATE_RULE_AREAS dialog( frame(), this );
-        int ret = dialog.ShowModal();
+        int                                     ret = dialog.ShowModal();
 
         if( ret != wxID_OK )
             return 0;
@@ -4324,7 +4317,8 @@ int MULTICHANNEL_TOOL::AutogenerateRuleAreas( const TOOL_EVENT& aEvent [[maybe_u
             if( groupItems.empty() )
             {
                 wxLogTrace( traceMultichannelTool,
-                            wxT( "Skipping placement rule area generation for source group '%s': group has no board items." ),
+                            wxT( "Skipping placement rule area generation for source group '%s': group has no board "
+                                 "items." ),
                             ra.m_groupName );
                 continue;
             }
@@ -4378,8 +4372,7 @@ int MULTICHANNEL_TOOL::AutogenerateRuleAreas( const TOOL_EVENT& aEvent [[maybe_u
             raOutline = buildRAOutline( outlineItems, 100000 );
         }
 
-        wxLogTrace( traceMultichannelTool, wxT( "Generated rule area '%s' (%d components)\n" ),
-                    newZone->GetZoneName(),
+        wxLogTrace( traceMultichannelTool, wxT( "Generated rule area '%s' (%d components)\n" ), newZone->GetZoneName(),
                     (int) ra.m_components.size() );
 
         makePlacementArea( newZone.get(), raOutline );

@@ -53,10 +53,9 @@ static wxXmlNode* find_child( wxXmlNode* parent, const wxString& name )
 }
 
 
-BOOST_FIXTURE_TEST_CASE( NetlistExporterXML_NetChainTerminalPinsRoundTrip,
-                         XML_NETCHAIN_TERMINALS_FIXTURE )
+BOOST_FIXTURE_TEST_CASE( NetlistExporterXML_NetChainTerminalPinsRoundTrip, XML_NETCHAIN_TERMINALS_FIXTURE )
 {
-    LOCALE_IO         dummy;
+    LOCALE_IO dummy;
     KI_TEST::LoadSchematic( m_settingsManager, wxT( "net_chains_four_nets" ), m_schematic );
 
     SCH_SHEET_LIST    sheets = m_schematic->BuildSheetListSortedByPageNumbers();
@@ -75,8 +74,7 @@ BOOST_FIXTURE_TEST_CASE( NetlistExporterXML_NetChainTerminalPinsRoundTrip,
     }
 
     BOOST_REQUIRE_MESSAGE( candidate, "fixture must produce a 4-net potential chain" );
-    BOOST_REQUIRE_MESSAGE( !candidate->GetTerminalRefDes( 0 ).IsEmpty()
-                                   && !candidate->GetTerminalRefDes( 1 ).IsEmpty(),
+    BOOST_REQUIRE_MESSAGE( !candidate->GetTerminalRefDes( 0 ).IsEmpty() && !candidate->GetTerminalRefDes( 1 ).IsEmpty(),
                            "potential chain must have terminal refs populated" );
 
     SCH_NETCHAIN* committed = graph->CreateNetChainFromPotential( candidate, wxT( "SIG_TEST" ) );
@@ -95,8 +93,8 @@ BOOST_FIXTURE_TEST_CASE( NetlistExporterXML_NetChainTerminalPinsRoundTrip,
         wxRemoveFile( netFile.GetFullPath() );
 
     WX_STRING_REPORTER                    reporter;
-    std::unique_ptr<NETLIST_EXPORTER_XML> exporter = std::make_unique<NETLIST_EXPORTER_XML>( m_schematic.get(),
-                                                                                             nullptr );
+    std::unique_ptr<NETLIST_EXPORTER_XML> exporter =
+            std::make_unique<NETLIST_EXPORTER_XML>( m_schematic.get(), nullptr );
 
     // Net chains are gated behind the KiCad-internal flag, so the public XML format
     // does not leak them to schema-validating consumers.
@@ -144,8 +142,8 @@ BOOST_FIXTURE_TEST_CASE( NetlistExporterXML_NetChainTerminalPinsRoundTrip,
 
     BOOST_CHECK_EQUAL( emittedTerms.size(), 2u );
 
-    auto matches = []( const std::vector<std::pair<wxString, wxString>>& aTerms,
-                       const wxString& aRef, const wxString& aPin )
+    auto matches =
+            []( const std::vector<std::pair<wxString, wxString>>& aTerms, const wxString& aRef, const wxString& aPin )
     {
         for( const auto& t : aTerms )
         {

@@ -36,8 +36,8 @@
 
 BOOST_AUTO_TEST_CASE( ERCLabelPoliciesUseCapturedConnectivity )
 {
-    LOCALE_IO locale;
-    auto& enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
+    LOCALE_IO        locale;
+    auto&            enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
     SCOPED_SET_RESET restore( enabled, enabled );
     const std::vector<std::tuple<wxString, int, size_t>> fixtures = {
         { "erc_directive_label_not_connected", ERCE_LABEL_NOT_CONNECTED, 1 },
@@ -52,7 +52,7 @@ BOOST_AUTO_TEST_CASE( ERCLabelPoliciesUseCapturedConnectivity )
         BOOST_TEST_CONTEXT( fixture.ToStdString() )
         {
             enabled = false;
-            SETTINGS_MANAGER settings;
+            SETTINGS_MANAGER           settings;
             std::unique_ptr<SCHEMATIC> schematic;
             KI_TEST::LoadSchematic( settings, fixture, schematic );
 
@@ -62,7 +62,7 @@ BOOST_AUTO_TEST_CASE( ERCLabelPoliciesUseCapturedConnectivity )
             using DIAGNOSTICS = std::map<std::pair<KIID_PATH, KIID>, VECTOR2I>;
             const auto collect = [&]()
             {
-                DIAGNOSTICS result;
+                DIAGNOSTICS           result;
                 std::set<SCH_SCREEN*> screens;
 
                 for( const SCH_SHEET_PATH& path : schematic->Hierarchy() )
@@ -76,7 +76,7 @@ BOOST_AUTO_TEST_CASE( ERCLabelPoliciesUseCapturedConnectivity )
                     {
                         auto* marker = static_cast<SCH_MARKER*>( item );
                         markers.push_back( marker );
-                        const auto error = std::static_pointer_cast<ERC_ITEM>( marker->GetRCItem() );
+                        const auto      error = std::static_pointer_cast<ERC_ITEM>( marker->GetRCItem() );
                         const SCH_ITEM* label = schematic->ResolveItem( error->GetMainItemID(), nullptr, true );
                         BOOST_REQUIRE( label );
 

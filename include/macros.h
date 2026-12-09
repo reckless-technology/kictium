@@ -30,16 +30,16 @@
 #include <wx/string.h>
 
 #if defined( __has_attribute )
-    #define KI_HAS_ATTRIBUTE( x ) __has_attribute( x )
+#define KI_HAS_ATTRIBUTE( x ) __has_attribute( x )
 #else
-    #define KI_HAS_ATTRIBUTE( x ) 0
+#define KI_HAS_ATTRIBUTE( x ) 0
 #endif
 
 // Based on the declaration inside the LLVM source code
 #if defined( __cplusplus ) && defined( __has_cpp_attribute )
-    #define KI_HAS_CPP_ATTRIBUTE( x ) __has_cpp_attribute( x )
+#define KI_HAS_CPP_ATTRIBUTE( x ) __has_cpp_attribute( x )
 #else
-    #define KI_HAS_CPP_ATTRIBUTE( x ) 0
+#define KI_HAS_CPP_ATTRIBUTE( x ) 0
 #endif
 
 /**
@@ -59,24 +59,24 @@
  *     }
  */
 #if __cplusplus >= 201703L
-    // C++ 17 includes this macro on all compilers
-    #define KI_FALLTHROUGH [[fallthrough]]
+// C++ 17 includes this macro on all compilers
+#define KI_FALLTHROUGH [[fallthrough]]
 
 #elif KI_HAS_CPP_ATTRIBUTE( clang::fallthrough )
-    // Clang provides this attribute to silence the "-Wimplicit-fallthrough" warning
-    #define KI_FALLTHROUGH [[clang::fallthrough]]
+// Clang provides this attribute to silence the "-Wimplicit-fallthrough" warning
+#define KI_FALLTHROUGH [[clang::fallthrough]]
 
 #elif KI_HAS_CPP_ATTRIBUTE( gnu::fallthrough )
-    // GNU-specific C++ attribute to silencing the warning
-    #define KI_FALLTHROUGH [[gnu::fallthrough]]
+// GNU-specific C++ attribute to silencing the warning
+#define KI_FALLTHROUGH [[gnu::fallthrough]]
 
 #elif defined( __GNUC__ ) && __GNUC__ >= 7
-    // GCC 7+ includes the "-Wimplicit-fallthrough" warning, and this attribute to silence it
-    #define KI_FALLTHROUGH __attribute__ ((fallthrough))
+// GCC 7+ includes the "-Wimplicit-fallthrough" warning, and this attribute to silence it
+#define KI_FALLTHROUGH __attribute__( ( fallthrough ) )
 
 #else
-    // In every other case, don't do anything
-    #define KI_FALLTHROUGH ( ( void ) 0 )
+// In every other case, don't do anything
+#define KI_FALLTHROUGH ( (void) 0 )
 
 #endif
 
@@ -86,10 +86,10 @@
  * @param x cstring STRING (no spaces)
  * @return "STRING"
  */
-#define TO_STR2(x) #x
-#define TO_STR(x) TO_STR2(x)
+#define TO_STR2( x ) #x
+#define TO_STR( x ) TO_STR2( x )
 
-#define UNIMPLEMENTED_FOR( type ) \
-        wxFAIL_MSG( wxString::Format( wxT( "%s: unimplemented for %s" ), __FUNCTION__, type ) )
+#define UNIMPLEMENTED_FOR( type )                                                                                      \
+    wxFAIL_MSG( wxString::Format( wxT( "%s: unimplemented for %s" ), __FUNCTION__, type ) )
 
 #endif // MACROS_H

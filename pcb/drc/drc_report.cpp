@@ -38,10 +38,9 @@
 #include <widgets/report_severity.h>
 
 
-DRC_REPORT::DRC_REPORT( BOARD* aBoard, EDA_UNITS aReportUnits,
-                        std::shared_ptr<RC_ITEMS_PROVIDER> aMarkersProvider,
+DRC_REPORT::DRC_REPORT( BOARD* aBoard, EDA_UNITS aReportUnits, std::shared_ptr<RC_ITEMS_PROVIDER> aMarkersProvider,
                         std::shared_ptr<RC_ITEMS_PROVIDER> aRatsnestProvider,
-                        std::shared_ptr<RC_ITEMS_PROVIDER> aFpWarningsProvider) :
+                        std::shared_ptr<RC_ITEMS_PROVIDER> aFpWarningsProvider ) :
         m_board( aBoard ),
         m_reportUnits( aReportUnits ),
         m_markersProvider( std::move( aMarkersProvider ) ),
@@ -125,7 +124,8 @@ bool DRC_REPORT::WriteTextReport( const wxString& aFullFileName )
 
         if( code > 0 && bds.Ignore( code ) )
         {
-            fprintf( fp, "    - %s\n", TO_UTF8( HYPERLINK_DV_RENDERER::StripMarkup( item.get().GetErrorMessage( false ) ) ) );
+            fprintf( fp, "    - %s\n",
+                     TO_UTF8( HYPERLINK_DV_RENDERER::StripMarkup( item.get().GetErrorMessage( false ) ) ) );
             hasIgnored = true;
         }
     }

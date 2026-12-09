@@ -54,7 +54,7 @@ struct CADSTAR_PART_ENTRY
     std::optional<std::string> m_Description;
     std::string                m_Pcb_component;
     std::optional<std::string> m_Pcb_alternate;
-    std::optional<std::string> m_Value; // *VALUE Note: ? character = the start of a new line
+    std::optional<std::string> m_Value;              // *VALUE Note: ? character = the start of a new line
     std::optional<std::string> m_PartDefinitionName; // *DFN
     std::string                m_ComponentStem = "";
     std::optional<long>        m_MaxPinCount;
@@ -63,7 +63,7 @@ struct CADSTAR_PART_ENTRY
     std::optional<std::string> m_SpiceModel;
 
     std::optional<std::string> m_AcceptancePartName; // The part the acceptance text refers to
-    std::optional<std::string> m_AcceptanceText; // "Part Acceptance" has canonical meaning
+    std::optional<std::string> m_AcceptanceText;     // "Part Acceptance" has canonical meaning
 
     bool m_GateSwappingAllowed = true;
     bool m_PinsVisible = true;
@@ -183,21 +183,18 @@ struct CADSTAR_PART_PIN
             m_Identifier( 0 ),
             m_Position( CADSTAR_PIN_POSITION::TOP_RIGHT ),
             m_Type( CADSTAR_PIN_TYPE::UNCOMMITTED ),
-            m_Loading()
-    {};
+            m_Loading() {};
 
-    CADSTAR_PART_PIN( long aId, CADSTAR_PIN_POSITION aPos, CADSTAR_PIN_TYPE aType,
-                      std::optional<long> aLoading ) :
+    CADSTAR_PART_PIN( long aId, CADSTAR_PIN_POSITION aPos, CADSTAR_PIN_TYPE aType, std::optional<long> aLoading ) :
             m_Identifier( aId ),
             m_Position( aPos ),
             m_Type( aType ),
-            m_Loading( aLoading )
-    {};
+            m_Loading( aLoading ) {};
 
-    long                       m_Identifier;
-    CADSTAR_PIN_POSITION       m_Position;
-    CADSTAR_PIN_TYPE           m_Type;
-    std::optional<long>        m_Loading;
+    long                 m_Identifier;
+    CADSTAR_PIN_POSITION m_Position;
+    CADSTAR_PIN_TYPE     m_Type;
+    std::optional<long>  m_Loading;
 };
 
 
@@ -209,8 +206,7 @@ struct CADSTAR_PART_SYMBOL_ENTRY
                                std::vector<CADSTAR_PART_PIN> aPins ) :
             m_SymbolName( aName ),
             m_SymbolAlternateName( aAlternate ),
-            m_Pins( aPins )
-    {};
+            m_Pins( aPins ) {};
 
     std::string                   m_SymbolName;
     std::optional<std::string>    m_SymbolAlternateName;

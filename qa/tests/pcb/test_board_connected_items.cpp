@@ -32,10 +32,7 @@
 
 struct BOARD_CONNECTED_ITEMS_FIXTURE
 {
-    BOARD_CONNECTED_ITEMS_FIXTURE()
-    {
-        m_board = std::make_unique<BOARD>();
-    }
+    BOARD_CONNECTED_ITEMS_FIXTURE() { m_board = std::make_unique<BOARD>(); }
 
     /// Build a 5x5 mm rectangular zone on F_Cu owned by m_board.  The fill mode
     /// is left at the ZONE constructor default (POLYGONS); tests that need
@@ -221,7 +218,7 @@ BOOST_AUTO_TEST_CASE( MapNets_FootprintShapeSurvivesSourceBoardDeletion )
 
     // Attempt to format the board. Before the fix, GetNetname() on the footprint
     // shape would dereference a dangling pointer and crash.
-    STRING_FORMATTER formatter;
+    STRING_FORMATTER   formatter;
     PCB_IO_KICAD_SEXPR io;
     io.SetOutputFormatter( &formatter );
     BOOST_CHECK_NO_THROW( io.Format( static_cast<const BOARD_ITEM*>( fp ) ) );

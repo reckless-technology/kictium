@@ -62,9 +62,8 @@ BOOST_FIXTURE_TEST_SUITE( CadstarFootprintsImport, CADSTAR_IMPORT_FIXTURE )
  */
 BOOST_AUTO_TEST_CASE( CadstarFootprintImport )
 {
-    std::vector<std::pair<wxString, wxString>> tests = {
-        { "footprint-with-thermal-pad.cpa", "footprint-with-thermal-pad.pretty" }
-    };
+    std::vector<std::pair<wxString, wxString>> tests = { { "footprint-with-thermal-pad.cpa",
+                                                           "footprint-with-thermal-pad.pretty" } };
 
     std::string dataPath = KI_TEST::GetPcbnewTestDataDir() + "plugins/cadstar/lib/";
 
@@ -77,9 +76,9 @@ BOOST_AUTO_TEST_CASE( CadstarFootprintImport )
         wxArrayString kicadFootprintNames;
 
         BOOST_REQUIRE_NO_THROW(
-            cstarPlugin.FootprintEnumerate( cstarFootprintNames, cstarLibraryPath, true, nullptr ) );
+                cstarPlugin.FootprintEnumerate( cstarFootprintNames, cstarLibraryPath, true, nullptr ) );
         BOOST_REQUIRE_NO_THROW(
-            kicadPlugin.FootprintEnumerate( kicadFootprintNames, kicadLibraryPath, true, nullptr ) );
+                kicadPlugin.FootprintEnumerate( kicadFootprintNames, kicadLibraryPath, true, nullptr ) );
 
         BOOST_CHECK_EQUAL( cstarFootprintNames.GetCount(), kicadFootprintNames.GetCount() );
 
@@ -87,9 +86,7 @@ BOOST_AUTO_TEST_CASE( CadstarFootprintImport )
         {
             wxString footprintName = cstarFootprintNames[i];
 
-            BOOST_TEST_CONTEXT( wxString::Format( wxT( "Import '%s' from '%s'" ),
-                                                  footprintName,
-                                                  libName.first ) )
+            BOOST_TEST_CONTEXT( wxString::Format( wxT( "Import '%s' from '%s'" ), footprintName, libName.first ) )
             {
                 std::unique_ptr<FOOTPRINT> eagleFp =
                         cstarPlugin.FootprintLoad( cstarLibraryPath, footprintName, false, nullptr );
@@ -162,19 +159,18 @@ BOOST_AUTO_TEST_CASE( BottomLayersListedBeforeBottomCopper )
     BOOST_REQUIRE_NO_THROW( board = cstarPlugin.LoadBoard( filePath ) );
     BOOST_REQUIRE( board != nullptr );
 
-    auto countOnLayer =
-            [&]( PCB_LAYER_ID aLayer )
-            {
-                int count = 0;
+    auto countOnLayer = [&]( PCB_LAYER_ID aLayer )
+    {
+        int count = 0;
 
-                for( BOARD_ITEM* item : board->Drawings() )
-                {
-                    if( item->GetLayer() == aLayer )
-                        ++count;
-                }
+        for( BOARD_ITEM* item : board->Drawings() )
+        {
+            if( item->GetLayer() == aLayer )
+                ++count;
+        }
 
-                return count;
-            };
+        return count;
+    };
 
     BOOST_CHECK_EQUAL( countOnLayer( F_SilkS ), 1 );
     BOOST_CHECK_EQUAL( countOnLayer( B_SilkS ), 1 );
@@ -194,8 +190,8 @@ BOOST_AUTO_TEST_CASE( UnknownReassignShapeIsSkipped )
     padReassign.AddAttribute( wxT( "attr0" ), wxT( "TOP" ) );
     padReassign.AddChild( new XNODE( wxXML_ELEMENT_NODE, wxT( "FUTURE_SHAPE" ) ) );
 
-    CADSTAR_PCB_ARCHIVE_PARSER::PADREASSIGN          padParser;
-    CADSTAR_PCB_ARCHIVE_PARSER::PARSER_CONTEXT       ctx;
+    CADSTAR_PCB_ARCHIVE_PARSER::PADREASSIGN    padParser;
+    CADSTAR_PCB_ARCHIVE_PARSER::PARSER_CONTEXT ctx;
 
     BOOST_CHECK_NO_THROW( padParser.Parse( &padReassign, &ctx ) );
     BOOST_CHECK( !padParser.HasShape );

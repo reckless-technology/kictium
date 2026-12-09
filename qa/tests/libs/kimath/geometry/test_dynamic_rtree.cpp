@@ -42,7 +42,10 @@ BOOST_AUTO_TEST_CASE( EmptyTree )
     int searchMin[2] = { 0, 0 };
     int searchMax[2] = { 100, 100 };
 
-    auto visitor = []( intptr_t ) { return true; };
+    auto visitor = []( intptr_t )
+    {
+        return true;
+    };
 
     BOOST_CHECK_EQUAL( tree.Search( searchMin, searchMax, visitor ), 0 );
     BOOST_CHECK( tree.begin() == tree.end() );
@@ -61,8 +64,8 @@ BOOST_AUTO_TEST_CASE( SingleInsert )
     BOOST_CHECK( !tree.empty() );
 
     // Search overlapping
-    int sMin[2] = { 0, 0 };
-    int sMax[2] = { 15, 25 };
+    int                   sMin[2] = { 0, 0 };
+    int                   sMax[2] = { 15, 25 };
     std::vector<intptr_t> results;
 
     auto collect = [&results]( intptr_t val )
@@ -96,8 +99,8 @@ BOOST_AUTO_TEST_CASE( BulkInsert1K )
     BOOST_CHECK_EQUAL( tree.size(), 1000 );
 
     // Search for specific item
-    int sMin[2] = { 500 * 10, 500 * 10 };
-    int sMax[2] = { 500 * 10 + 9, 500 * 10 + 9 };
+    int                   sMin[2] = { 500 * 10, 500 * 10 };
+    int                   sMax[2] = { 500 * 10 + 9, 500 * 10 + 9 };
     std::vector<intptr_t> results;
 
     auto collect = [&results]( intptr_t val )
@@ -217,8 +220,8 @@ BOOST_AUTO_TEST_CASE( SearchOverlapDisjointAll )
 
 BOOST_AUTO_TEST_CASE( BulkInsertAndBruteForce )
 {
-    const int N = 5000;
-    std::mt19937 rng( 67890 );
+    const int                          N = 5000;
+    std::mt19937                       rng( 67890 );
     std::uniform_int_distribution<int> coordDist( -500000, 500000 );
     std::uniform_int_distribution<int> sizeDist( 1, 5000 );
 
@@ -229,7 +232,7 @@ BOOST_AUTO_TEST_CASE( BulkInsertAndBruteForce )
         intptr_t id;
     };
 
-    std::vector<ITEM> items( N );
+    std::vector<ITEM>               items( N );
     DYNAMIC_RTREE<intptr_t, int, 2> tree;
 
     for( int i = 0; i < N; ++i )
@@ -265,8 +268,7 @@ BOOST_AUTO_TEST_CASE( BulkInsertAndBruteForce )
 
         for( const ITEM& item : items )
         {
-            if( item.min[0] <= qMax[0] && item.max[0] >= qMin[0]
-                && item.min[1] <= qMax[1] && item.max[1] >= qMin[1] )
+            if( item.min[0] <= qMax[0] && item.max[0] >= qMin[0] && item.min[1] <= qMax[1] && item.max[1] >= qMin[1] )
             {
                 expected.insert( item.id );
             }
@@ -289,7 +291,7 @@ BOOST_AUTO_TEST_CASE( BulkInsertAndBruteForce )
 
 BOOST_AUTO_TEST_CASE( RemoveAndVerify )
 {
-    const int N = 200;
+    const int                       N = 200;
     DYNAMIC_RTREE<intptr_t, int, 2> tree;
 
     struct ITEM
@@ -444,7 +446,7 @@ BOOST_AUTO_TEST_CASE( NearestNeighbors )
     }
 
     // Find 3 nearest to origin
-    int point[2] = { 0, 0 };
+    int                                       point[2] = { 0, 0 };
     std::vector<std::pair<int64_t, intptr_t>> results;
     tree.NearestNeighbors( point, 3, results );
 
@@ -553,8 +555,8 @@ BOOST_AUTO_TEST_CASE( RemoveMovedItem )
 
 BOOST_AUTO_TEST_CASE( StressInterleavedInsertRemoveQuery )
 {
-    const int N = 1000;
-    std::mt19937 rng( 11111 );
+    const int                          N = 1000;
+    std::mt19937                       rng( 11111 );
     std::uniform_int_distribution<int> coordDist( 0, 100000 );
     std::uniform_int_distribution<int> sizeDist( 100, 5000 );
     std::uniform_int_distribution<int> opDist( 0, 9 );
@@ -591,8 +593,8 @@ BOOST_AUTO_TEST_CASE( StressInterleavedInsertRemoveQuery )
         {
             // Remove
             std::uniform_int_distribution<int> idxDist( 0, liveItems.size() - 1 );
-            int idx = idxDist( rng );
-            ITEM& item = liveItems[idx];
+            int                                idx = idxDist( rng );
+            ITEM&                              item = liveItems[idx];
 
             BOOST_CHECK( tree.Remove( item.min, item.max, item.id ) );
 
@@ -608,8 +610,8 @@ BOOST_AUTO_TEST_CASE( StressInterleavedInsertRemoveQuery )
 
             for( const ITEM& item : liveItems )
             {
-                if( item.min[0] <= qMax[0] && item.max[0] >= qMin[0]
-                    && item.min[1] <= qMax[1] && item.max[1] >= qMin[1] )
+                if( item.min[0] <= qMax[0] && item.max[0] >= qMin[0] && item.min[1] <= qMax[1]
+                    && item.max[1] >= qMin[1] )
                 {
                     expected.insert( item.id );
                 }
@@ -634,7 +636,7 @@ BOOST_AUTO_TEST_CASE( StressInterleavedInsertRemoveQuery )
 
 BOOST_AUTO_TEST_CASE( BulkLoadEmpty )
 {
-    DYNAMIC_RTREE<int, int, 2> tree;
+    DYNAMIC_RTREE<int, int, 2>                          tree;
     std::vector<DYNAMIC_RTREE<int, int, 2>::BULK_ENTRY> entries;
     tree.BulkLoad( entries );
 
@@ -645,7 +647,7 @@ BOOST_AUTO_TEST_CASE( BulkLoadEmpty )
 
 BOOST_AUTO_TEST_CASE( BulkLoadSingleItem )
 {
-    DYNAMIC_RTREE<int, int, 2> tree;
+    DYNAMIC_RTREE<int, int, 2>                          tree;
     std::vector<DYNAMIC_RTREE<int, int, 2>::BULK_ENTRY> entries;
     entries.push_back( { { 10, 20 }, { 30, 40 }, 42 } );
     tree.BulkLoad( entries );
@@ -653,7 +655,11 @@ BOOST_AUTO_TEST_CASE( BulkLoadSingleItem )
     BOOST_CHECK_EQUAL( tree.size(), 1u );
 
     std::vector<int> results;
-    auto collect = [&results]( int val ) { results.push_back( val ); return true; };
+    auto             collect = [&results]( int val )
+    {
+        results.push_back( val );
+        return true;
+    };
     int qMin[2] = { 0, 0 };
     int qMax[2] = { 100, 100 };
     tree.Search( qMin, qMax, collect );
@@ -665,8 +671,8 @@ BOOST_AUTO_TEST_CASE( BulkLoadSingleItem )
 
 BOOST_AUTO_TEST_CASE( BulkLoadCorrectnessVsBruteForce )
 {
-    const int N = 5000;
-    std::mt19937 rng( 99999 );
+    const int                          N = 5000;
+    std::mt19937                       rng( 99999 );
     std::uniform_int_distribution<int> coordDist( 0, 100000 );
     std::uniform_int_distribution<int> sizeDist( 100, 5000 );
 
@@ -689,7 +695,7 @@ BOOST_AUTO_TEST_CASE( BulkLoadCorrectnessVsBruteForce )
     }
 
     // Build tree via BulkLoad
-    DYNAMIC_RTREE<int, int, 2> tree;
+    DYNAMIC_RTREE<int, int, 2>                          tree;
     std::vector<DYNAMIC_RTREE<int, int, 2>::BULK_ENTRY> entries;
     entries.reserve( N );
 
@@ -712,15 +718,18 @@ BOOST_AUTO_TEST_CASE( BulkLoadCorrectnessVsBruteForce )
 
         for( const auto& item : items )
         {
-            if( item.min[0] <= qMax[0] && item.max[0] >= qMin[0]
-                && item.min[1] <= qMax[1] && item.max[1] >= qMin[1] )
+            if( item.min[0] <= qMax[0] && item.max[0] >= qMin[0] && item.min[1] <= qMax[1] && item.max[1] >= qMin[1] )
             {
                 expected.insert( item.id );
             }
         }
 
         std::set<int> actual;
-        auto collect = [&actual]( int val ) { actual.insert( val ); return true; };
+        auto          collect = [&actual]( int val )
+        {
+            actual.insert( val );
+            return true;
+        };
         tree.Search( qMin, qMax, collect );
 
         BOOST_CHECK_EQUAL( actual.size(), expected.size() );
@@ -796,9 +805,8 @@ BOOST_AUTO_TEST_CASE( BulkLoad3DCorrectnessVsBruteForce )
 
     for( const ITEM& item : items )
     {
-        entries.push_back( { { item.min[0], item.min[1], item.min[2] },
-                             { item.max[0], item.max[1], item.max[2] },
-                             item.id } );
+        entries.push_back(
+                { { item.min[0], item.min[1], item.min[2] }, { item.max[0], item.max[1], item.max[2] }, item.id } );
     }
 
     tree.BulkLoad( entries );
@@ -837,7 +845,11 @@ BOOST_AUTO_TEST_CASE( BulkLoad3DCorrectnessVsBruteForce )
         }
 
         std::set<int> actual;
-        auto collect = [&actual]( int val ) { actual.insert( val ); return true; };
+        auto          collect = [&actual]( int val )
+        {
+            actual.insert( val );
+            return true;
+        };
         tree.Search( qMin, qMax, collect );
 
         BOOST_CHECK( actual == expected );
@@ -847,13 +859,13 @@ BOOST_AUTO_TEST_CASE( BulkLoad3DCorrectnessVsBruteForce )
 
 BOOST_AUTO_TEST_CASE( BulkLoadThenInsertAndRemove )
 {
-    const int N = 500;
-    std::mt19937 rng( 77777 );
+    const int                          N = 500;
+    std::mt19937                       rng( 77777 );
     std::uniform_int_distribution<int> coordDist( 0, 100000 );
     std::uniform_int_distribution<int> sizeDist( 100, 5000 );
 
     // Build initial tree via BulkLoad
-    DYNAMIC_RTREE<int, int, 2> tree;
+    DYNAMIC_RTREE<int, int, 2>                          tree;
     std::vector<DYNAMIC_RTREE<int, int, 2>::BULK_ENTRY> entries;
 
     struct ITEM
@@ -899,8 +911,8 @@ BOOST_AUTO_TEST_CASE( BulkLoadThenInsertAndRemove )
     for( int i = 0; i < 50; ++i )
     {
         std::uniform_int_distribution<int> idxDist( 0, liveItems.size() - 1 );
-        int idx = idxDist( rng );
-        ITEM& item = liveItems[idx];
+        int                                idx = idxDist( rng );
+        ITEM&                              item = liveItems[idx];
 
         BOOST_CHECK( tree.Remove( item.min, item.max, item.id ) );
         liveItems.erase( liveItems.begin() + idx );
@@ -916,15 +928,18 @@ BOOST_AUTO_TEST_CASE( BulkLoadThenInsertAndRemove )
 
     for( const auto& item : liveItems )
     {
-        if( item.min[0] <= qMax[0] && item.max[0] >= qMin[0]
-            && item.min[1] <= qMax[1] && item.max[1] >= qMin[1] )
+        if( item.min[0] <= qMax[0] && item.max[0] >= qMin[0] && item.min[1] <= qMax[1] && item.max[1] >= qMin[1] )
         {
             expected.insert( item.id );
         }
     }
 
     std::set<int> actual;
-    auto collect = [&actual]( int val ) { actual.insert( val ); return true; };
+    auto          collect = [&actual]( int val )
+    {
+        actual.insert( val );
+        return true;
+    };
     tree.Search( qMin, qMax, collect );
 
     BOOST_CHECK_EQUAL( actual.size(), expected.size() );
@@ -1061,8 +1076,7 @@ BOOST_AUTO_TEST_CASE( CloneMutateRemove )
     };
 
     tree.Search( rmMin, rmMax, collectOrig );
-    BOOST_CHECK( std::find( origResults.begin(), origResults.end(), 0 )
-                 != origResults.end() );
+    BOOST_CHECK( std::find( origResults.begin(), origResults.end(), 0 ) != origResults.end() );
 }
 
 

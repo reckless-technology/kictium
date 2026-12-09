@@ -32,8 +32,8 @@ void TRIANGLE::pre_calc_const()
     const SFVEC3F& A = m_vertex[0];
     const SFVEC3F& B = m_vertex[1];
     const SFVEC3F& C = m_vertex[2];
-    const SFVEC3F c = B - A;
-    const SFVEC3F b = C - A;
+    const SFVEC3F  c = B - A;
+    const SFVEC3F  b = C - A;
 
     m_bbox.Reset();
     m_bbox.Set( A );
@@ -72,11 +72,11 @@ void TRIANGLE::pre_calc_const()
     // first line equation
     float reci = 1.0f / ( b[u] * c[v] - b[v] * c[u] );
 
-    m_bnu =  b[u] * reci;
+    m_bnu = b[u] * reci;
     m_bnv = -b[v] * reci;
 
     // second line equation
-    m_cnu =  c[v] * reci;
+    m_cnu = c[v] * reci;
     m_cnv = -c[u] * reci;
 
     // finalize normal
@@ -88,8 +88,8 @@ void TRIANGLE::pre_calc_const()
 }
 
 
-TRIANGLE::TRIANGLE( const SFVEC3F& aV1, const SFVEC3F& aV2, const SFVEC3F& aV3 )
-        : OBJECT_3D( OBJECT_3D_TYPE::TRIANGLE )
+TRIANGLE::TRIANGLE( const SFVEC3F& aV1, const SFVEC3F& aV2, const SFVEC3F& aV3 ) :
+        OBJECT_3D( OBJECT_3D_TYPE::TRIANGLE )
 {
     m_vertex[0] = aV1;
     m_vertex[1] = aV2;
@@ -103,9 +103,8 @@ TRIANGLE::TRIANGLE( const SFVEC3F& aV1, const SFVEC3F& aV2, const SFVEC3F& aV3 )
 }
 
 
-TRIANGLE::TRIANGLE( const SFVEC3F& aV1, const SFVEC3F& aV2, const SFVEC3F& aV3,
-                    const SFVEC3F& aFaceNormal )
-        : OBJECT_3D( OBJECT_3D_TYPE::TRIANGLE )
+TRIANGLE::TRIANGLE( const SFVEC3F& aV1, const SFVEC3F& aV2, const SFVEC3F& aV3, const SFVEC3F& aFaceNormal ) :
+        OBJECT_3D( OBJECT_3D_TYPE::TRIANGLE )
 {
     m_vertex[0] = aV1;
     m_vertex[1] = aV2;
@@ -123,9 +122,9 @@ TRIANGLE::TRIANGLE( const SFVEC3F& aV1, const SFVEC3F& aV2, const SFVEC3F& aV3,
 }
 
 
-TRIANGLE::TRIANGLE( const SFVEC3F& aV1, const SFVEC3F& aV2, const SFVEC3F& aV3,
-                    const SFVEC3F& aN1, const SFVEC3F& aN2, const SFVEC3F& aN3 )
-        : OBJECT_3D( OBJECT_3D_TYPE::TRIANGLE )
+TRIANGLE::TRIANGLE( const SFVEC3F& aV1, const SFVEC3F& aV2, const SFVEC3F& aV3, const SFVEC3F& aN1, const SFVEC3F& aN2,
+                    const SFVEC3F& aN3 ) :
+        OBJECT_3D( OBJECT_3D_TYPE::TRIANGLE )
 {
     m_vertex[0] = aV1;
     m_vertex[1] = aV2;
@@ -145,8 +144,7 @@ TRIANGLE::TRIANGLE( const SFVEC3F& aV1, const SFVEC3F& aV2, const SFVEC3F& aV3,
 
 void TRIANGLE::SetColor( const SFVEC3F& aColor )
 {
-    m_vertexColorRGBA[0] = ( (unsigned int) ( aColor.r * 255 ) << 24 )
-                           | ( (unsigned int) ( aColor.g * 255 ) << 16 )
+    m_vertexColorRGBA[0] = ( (unsigned int) ( aColor.r * 255 ) << 24 ) | ( (unsigned int) ( aColor.g * 255 ) << 16 )
                            | ( (unsigned int) ( aColor.b * 255 ) << 8 ) | 0xFF;
     m_vertexColorRGBA[1] = m_vertexColorRGBA[0];
     m_vertexColorRGBA[2] = m_vertexColorRGBA[0];
@@ -155,14 +153,11 @@ void TRIANGLE::SetColor( const SFVEC3F& aColor )
 
 void TRIANGLE::SetColor( const SFVEC3F& aVC0, const SFVEC3F& aVC1, const SFVEC3F& aVC2 )
 {
-    m_vertexColorRGBA[0] = ( (unsigned int) ( aVC0.r * 255 ) << 24 )
-                           | ( (unsigned int) ( aVC0.g * 255 ) << 16 )
+    m_vertexColorRGBA[0] = ( (unsigned int) ( aVC0.r * 255 ) << 24 ) | ( (unsigned int) ( aVC0.g * 255 ) << 16 )
                            | ( (unsigned int) ( aVC0.b * 255 ) << 8 ) | 0xFF;
-    m_vertexColorRGBA[1] = ( (unsigned int) ( aVC1.r * 255 ) << 24 )
-                           | ( (unsigned int) ( aVC1.g * 255 ) << 16 )
+    m_vertexColorRGBA[1] = ( (unsigned int) ( aVC1.r * 255 ) << 24 ) | ( (unsigned int) ( aVC1.g * 255 ) << 16 )
                            | ( (unsigned int) ( aVC1.b * 255 ) << 8 ) | 0xFF;
-    m_vertexColorRGBA[2] = ( (unsigned int) ( aVC2.r * 255 ) << 24 )
-                           | ( (unsigned int) ( aVC2.g * 255 ) << 16 )
+    m_vertexColorRGBA[2] = ( (unsigned int) ( aVC2.r * 255 ) << 24 ) | ( (unsigned int) ( aVC2.g * 255 ) << 16 )
                            | ( (unsigned int) ( aVC2.b * 255 ) << 8 ) | 0xFF;
 }
 
@@ -236,8 +231,7 @@ bool TRIANGLE::Intersect( const RAY& aRay, HITINFO& aHitInfo ) const
     aHitInfo.m_HitPoint = aRay.at( t );
 
     // interpolate vertex normals with UVW using Gouraud's shading
-    aHitInfo.m_HitNormal =
-            glm::normalize( ( 1.0f - u - v ) * m_normal[0] + u * m_normal[1] + v * m_normal[2] );
+    aHitInfo.m_HitNormal = glm::normalize( ( 1.0f - u - v ) * m_normal[0] + u * m_normal[1] + v * m_normal[2] );
 
     m_material->Generate( aHitInfo.m_HitNormal, aRay, aHitInfo );
 
@@ -305,15 +299,15 @@ SFVEC3F TRIANGLE::GetDiffuseColor( const HITINFO& aHitInfo ) const
     const unsigned int rgbC2 = m_vertexColorRGBA[1];
     const unsigned int rgbC3 = m_vertexColorRGBA[2];
 
-    const SFVEC3F c1 = SFVEC3F( (float) ( ( rgbC1 >> 24 ) & 0xFF ) / 255.0f,
-                                (float) ( ( rgbC1 >> 16 ) & 0xFF ) / 255.0f,
-                                (float) ( ( rgbC1 >> 8 ) & 0xFF ) / 255.0f );
-    const SFVEC3F c2 = SFVEC3F( (float) ( ( rgbC2 >> 24 ) & 0xFF ) / 255.0f,
-                                (float) ( ( rgbC2 >> 16 ) & 0xFF ) / 255.0f,
-                                (float) ( ( rgbC2 >> 8 ) & 0xFF ) / 255.0f );
-    const SFVEC3F c3 = SFVEC3F( (float) ( ( rgbC3 >> 24 ) & 0xFF ) / 255.0f,
-                                (float) ( ( rgbC3 >> 16 ) & 0xFF ) / 255.0f,
-                                (float) ( ( rgbC3 >> 8 ) & 0xFF ) / 255.0f );
+    const SFVEC3F c1 =
+            SFVEC3F( (float) ( ( rgbC1 >> 24 ) & 0xFF ) / 255.0f, (float) ( ( rgbC1 >> 16 ) & 0xFF ) / 255.0f,
+                     (float) ( ( rgbC1 >> 8 ) & 0xFF ) / 255.0f );
+    const SFVEC3F c2 =
+            SFVEC3F( (float) ( ( rgbC2 >> 24 ) & 0xFF ) / 255.0f, (float) ( ( rgbC2 >> 16 ) & 0xFF ) / 255.0f,
+                     (float) ( ( rgbC2 >> 8 ) & 0xFF ) / 255.0f );
+    const SFVEC3F c3 =
+            SFVEC3F( (float) ( ( rgbC3 >> 24 ) & 0xFF ) / 255.0f, (float) ( ( rgbC3 >> 16 ) & 0xFF ) / 255.0f,
+                     (float) ( ( rgbC3 >> 8 ) & 0xFF ) / 255.0f );
 
     const float u = aHitInfo.m_UV.x;
     const float v = aHitInfo.m_UV.y;

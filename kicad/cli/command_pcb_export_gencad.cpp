@@ -37,9 +37,7 @@ CLI::PCB_EXPORT_GENCAD_COMMAND::PCB_EXPORT_GENCAD_COMMAND() :
             .help( UTF8STDSTR( _( "Flip bottom footprint padstacks" ) ) )
             .flag();
 
-    m_argParser.add_argument( "", ARG_UNIQUE_PINS )
-            .help( UTF8STDSTR( _( "Generate unique pin names" ) ) )
-            .flag();
+    m_argParser.add_argument( "", ARG_UNIQUE_PINS ).help( UTF8STDSTR( _( "Generate unique pin names" ) ) ).flag();
 
     m_argParser.add_argument( "", ARG_UNIQUE_FOOTPRINTS )
             .help( UTF8STDSTR( _( "Generate a new shape for each footprint instance (do not reuse shapes)" ) ) )

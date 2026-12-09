@@ -50,7 +50,7 @@ class PCB_TABLECELL;
 
 namespace KIGFX
 {
-    class GAL;
+class GAL;
 }
 
 
@@ -80,10 +80,7 @@ public:
 
     void OnIdle( wxIdleEvent& aEvent );
 
-    bool IsFootprintEditor()
-    {
-        return m_isFootprintEditor;
-    }
+    bool IsFootprintEditor() { return m_isFootprintEditor; }
 
     /**
      * The main loop.
@@ -112,7 +109,7 @@ public:
     int SelectTable( const TOOL_EVENT& aEvent );
 
     /// Clear current selection event handler.
-    int ClearSelection( const TOOL_EVENT& aEvent );
+    int  ClearSelection( const TOOL_EVENT& aEvent );
     void ClearSelection( bool aQuietMode = false );
 
     /// Select all items on the board
@@ -161,8 +158,7 @@ public:
      * @param aWhere is the point to test, in board coordinates.
      * @param aClientFilter narrows the candidates before the heuristics run.
      */
-    std::vector<BOARD_ITEM*> CollectPoint( const VECTOR2I& aWhere,
-                                           CLIENT_SELECTION_FILTER aClientFilter = nullptr );
+    std::vector<BOARD_ITEM*> CollectPoint( const VECTOR2I& aWhere, CLIENT_SELECTION_FILTER aClientFilter = nullptr );
 
     /**
      * The items a drag over aArea would take, in the order SelectMultiple() would take them.
@@ -175,8 +171,7 @@ public:
     /**
      * Selects multiple PCB items within a specified area.
      */
-    void SelectMultiple( KIGFX::PREVIEW::SELECTION_AREA& aArea, bool aSubtractive = false,
-                         bool aExclusiveOr = false );
+    void SelectMultiple( KIGFX::PREVIEW::SELECTION_AREA& aArea, bool aSubtractive = false, bool aExclusiveOr = false );
 
     /**
      * Take necessary actions to mark an item as found.
@@ -242,10 +237,7 @@ public:
      */
     void RebuildSelection();
 
-    PCB_SELECTION_FILTER_OPTIONS& GetFilter()
-    {
-        return m_filter;
-    }
+    PCB_SELECTION_FILTER_OPTIONS& GetFilter() { return m_filter; }
 
     /// Set up handlers for various events.
     void setTransitions() override;
@@ -347,8 +339,8 @@ public:
      * True if the Render tab's Footprints Front/Back switches leave aItem drawn, mirroring the
      * ViewGetLOD() overrides that implement them (25416).
      */
-    static bool isOnVisibleFootprintSide( const BOARD_ITEM& aItem, bool aFrontVisible,
-                                          bool aBackVisible, bool aIsFootprintEditor );
+    static bool isOnVisibleFootprintSide( const BOARD_ITEM& aItem, bool aFrontVisible, bool aBackVisible,
+                                          bool aIsFootprintEditor );
 
     /**
      * If the most recent FilterCollectorForLockedItems call filtered a locked item, show an
@@ -367,8 +359,7 @@ public:
      * Check the "allow free pads" setting and if disabled, replace any pads in the collector
      * with their parent footprints.
      */
-    void FilterCollectorForFreePads( GENERAL_COLLECTOR& aCollector,
-                                     bool aForcePromotion = false ) const;
+    void FilterCollectorForFreePads( GENERAL_COLLECTOR& aCollector, bool aForcePromotion = false ) const;
 
     /**
      * Promote any table cell selections to the whole table.
@@ -389,8 +380,7 @@ public:
     /**
      * Drop footprints that are not directly selected
      */
-    void FilterCollectorForFootprints( GENERAL_COLLECTOR& aCollector,
-                                       const VECTOR2I& aWhere ) const;
+    void FilterCollectorForFootprints( GENERAL_COLLECTOR& aCollector, const VECTOR2I& aWhere ) const;
 
     /**
      * @return true if the given point is contained in any of selected items' bounding boxes.
@@ -411,35 +401,17 @@ protected:
     void applyItemMask( const EDA_ITEMS* aItems, double aKeepFraction );
 
 
-    KIGFX::PCB_VIEW* view() const
-    {
-        return static_cast<KIGFX::PCB_VIEW*>( getView() );
-    }
+    KIGFX::PCB_VIEW* view() const { return static_cast<KIGFX::PCB_VIEW*>( getView() ); }
 
-    KIGFX::VIEW_CONTROLS* controls() const
-    {
-        return getViewControls();
-    }
+    KIGFX::VIEW_CONTROLS* controls() const { return getViewControls(); }
 
-    PCB_BASE_FRAME* frame() const
-    {
-        return getEditFrame<PCB_BASE_FRAME>();
-    }
+    PCB_BASE_FRAME* frame() const { return getEditFrame<PCB_BASE_FRAME>(); }
 
-    PCB_BASE_EDIT_FRAME* editFrame() const
-    {
-        return getEditFrame<PCB_BASE_EDIT_FRAME>();
-    }
+    PCB_BASE_EDIT_FRAME* editFrame() const { return getEditFrame<PCB_BASE_EDIT_FRAME>(); }
 
-    BOARD* board() const
-    {
-        return getModel<BOARD>();
-    }
+    BOARD* board() const { return getModel<BOARD>(); }
 
-    PCB_DRAW_PANEL_GAL* canvas() const
-    {
-        return static_cast<PCB_DRAW_PANEL_GAL*>( frame()->GetCanvas() );
-    }
+    PCB_DRAW_PANEL_GAL* canvas() const { return static_cast<PCB_DRAW_PANEL_GAL*>( frame()->GetCanvas() ); }
 
     virtual bool ctrlClickHighlights() override;
 
@@ -468,8 +440,7 @@ private:
      * @param aClientFilter a callback to allow tool- or action-specific filtering.
      * @return whether or not the selection is empty.
      */
-    bool selectPoint( const VECTOR2I& aWhere, bool aOnDrag = false,
-                      bool* aSelectionCancelledFlag = nullptr,
+    bool selectPoint( const VECTOR2I& aWhere, bool aOnDrag = false, bool* aSelectionCancelledFlag = nullptr,
                       CLIENT_SELECTION_FILTER aClientFilter = nullptr );
 
     /// What one point collection needs beyond the point, and the one count it reports back.
@@ -510,8 +481,7 @@ private:
      * @param aClientFilter A callback to allow tool- or action-specific filtering.
      * @return whether or not the selection is empty.
      */
-    bool selectCursor( bool aForceSelect = false,
-                       CLIENT_SELECTION_FILTER aClientFilter = nullptr );
+    bool selectCursor( bool aForceSelect = false, CLIENT_SELECTION_FILTER aClientFilter = nullptr );
 
     bool selectTableCells( PCB_TABLE* aTable );
 
@@ -668,8 +638,7 @@ private:
     int filterSelection( const TOOL_EVENT& aEvent );
 
     /// Return true if the given item passes the current SELECTION_FILTER_OPTIONS.
-    bool itemPassesFilter( BOARD_ITEM* aItem, bool aMultiSelect,
-                           PCB_SELECTION_FILTER_OPTIONS* aRejected = nullptr );
+    bool itemPassesFilter( BOARD_ITEM* aItem, bool aMultiSelect, PCB_SELECTION_FILTER_OPTIONS* aRejected = nullptr );
 
     /**
      * Take necessary action mark an item as unselected.
@@ -727,28 +696,28 @@ private:
     void unhighlightInternal( EDA_ITEM* aItem, int aHighlightMode, bool aUsingOverlay );
 
 private:
-    PCB_BASE_FRAME*          m_frame;                ///< Pointer to the parent frame
-    bool                     m_isFootprintEditor;
+    PCB_BASE_FRAME* m_frame; ///< Pointer to the parent frame
+    bool            m_isFootprintEditor;
 
-    PCB_SELECTION            m_selection;            ///< Current state of selection
+    PCB_SELECTION m_selection; ///< Current state of selection
 
-    PCB_SELECTION            m_blockedSelection;     ///< Empty selection returned when locked items block an action,
-                                                     ///<   real selection stays intact
+    PCB_SELECTION m_blockedSelection; ///< Empty selection returned when locked items block an action,
+                                      ///<   real selection stays intact
 
     PCB_SELECTION_FILTER_OPTIONS m_filter;
 
-    PCB_GROUP*               m_enteredGroup;         ///< If non-null, selections are limited to members of this group
-    KIGFX::VIEW_GROUP        m_enteredGroupOverlay;  ///< Overlay for the entered group's frame.
+    PCB_GROUP*        m_enteredGroup;        ///< If non-null, selections are limited to members of this group
+    KIGFX::VIEW_GROUP m_enteredGroupOverlay; ///< Overlay for the entered group's frame.
 
-    SELECTION_MODE           m_selectionMode;        ///< Current selection mode
-    bool                     m_isCommandJustCancelled = false; ///< a Select or DeSelect command ended on a cancel
+    SELECTION_MODE m_selectionMode;                  ///< Current selection mode
+    bool           m_isCommandJustCancelled = false; ///< a Select or DeSelect command ended on a cancel
 
-    bool                     m_lockedItemsFiltered;
+    bool m_lockedItemsFiltered;
 
-    PCB_TABLECELL*           m_previousFirstCell;    ///< Anchor cell for shift+click range selection in a PCB_TABLE.
+    PCB_TABLECELL* m_previousFirstCell; ///< Anchor cell for shift+click range selection in a PCB_TABLE.
 
-    class PRIV;                                      ///< Private state (opaque pointer/compilation firewall)
-    std::unique_ptr<PRIV>    m_priv;
+    class PRIV; ///< Private state (opaque pointer/compilation firewall)
+    std::unique_ptr<PRIV> m_priv;
 
     /// The idle context menu, made from its tree the first time it is shown.
     std::unique_ptr<CONDITIONAL_MENU> m_idleContextMenu;

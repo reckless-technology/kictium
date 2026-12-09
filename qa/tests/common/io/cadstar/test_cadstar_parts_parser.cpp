@@ -60,29 +60,28 @@ struct CHECK_HEADER_CASE
 };
 
 
-static const std::vector<CHECK_HEADER_CASE> check_header_cases =
-{
-    { "1: Normal header",                  "# Format 32\r\n",                             true },
-    { "2: Normal header, extra content",   "# Format 32\r\nExtraUnrelatedContent",        true },
-    { "3: Normal header extra spaces (1)", "# Format    32\r\n",                          true },
-    { "4: Normal header extra spaces (2)", "#   FORMAT 32\r\n",                           true },
-    { "5: Normal header on 2nd line",      "\r\n# Format 32\r\n",                         false },
-    { "6: Normal header prepended",        "+# Format 32\r\n",                            false },
-    { "7: Normal header prepended spaces", "    # Format 32\r\n",                         false },
+static const std::vector<CHECK_HEADER_CASE> check_header_cases = {
+    { "1: Normal header", "# Format 32\r\n", true },
+    { "2: Normal header, extra content", "# Format 32\r\nExtraUnrelatedContent", true },
+    { "3: Normal header extra spaces (1)", "# Format    32\r\n", true },
+    { "4: Normal header extra spaces (2)", "#   FORMAT 32\r\n", true },
+    { "5: Normal header on 2nd line", "\r\n# Format 32\r\n", false },
+    { "6: Normal header prepended", "+# Format 32\r\n", false },
+    { "7: Normal header prepended spaces", "    # Format 32\r\n", false },
 
     // There appear to be some files on the internet that just don't have a header and
     // start straight away with the part definitions.
-    { "8: No header",                      ".PART-NAME :1 ;Part Descr\r\n",               true },
-    { "9: No header, extra content",       ".PART-NAME :1 ;Part Descr\r\nExtra",          true },
-    { "10: No header, on 2nd line",        "\r\n.PART-NAME :1 ;Part Descr\r\n",           true },
-    { "11: No header, on 3rd line",        "\r\n\r\n.PART-NAME :1 ;Part Descr\r\n",       true },
-    { "12: No header, on 4th line",        "\r\n\r\n.PART-NAME :1 ;Part Descr\r\n",       true },
-    { "13: No header, on 4th line",        "\r\n\r\n\r\n\r\n.PART-NAME :1 ;P Descr\r\n",  true },
-    { "14: No header, on 5th line",        "\r\n\r\n\r\n\r\n\r\n.P-NAME :1 ;PDescr\r\n",  true },
-    { "15: No header, on 6th line",        "\r\n\r\n\r\n\r\n\r\n\r\n.P-NAM :1 ;PDes\r\n", false },
-    { "16: No header, space prepend",      "    .PART-NAME :1 ;Part Descr\r\n",           false },
-    { "17: No header, spaces & 2nd line",  "    \r\n.PART-NAME :1 ;Part Descr\r\n",       true },
-    { "18: No header, 2nd line & space",   "    \r\n  .PART-NAME :1 ;Part Descr\r\n",     false },
+    { "8: No header", ".PART-NAME :1 ;Part Descr\r\n", true },
+    { "9: No header, extra content", ".PART-NAME :1 ;Part Descr\r\nExtra", true },
+    { "10: No header, on 2nd line", "\r\n.PART-NAME :1 ;Part Descr\r\n", true },
+    { "11: No header, on 3rd line", "\r\n\r\n.PART-NAME :1 ;Part Descr\r\n", true },
+    { "12: No header, on 4th line", "\r\n\r\n.PART-NAME :1 ;Part Descr\r\n", true },
+    { "13: No header, on 4th line", "\r\n\r\n\r\n\r\n.PART-NAME :1 ;P Descr\r\n", true },
+    { "14: No header, on 5th line", "\r\n\r\n\r\n\r\n\r\n.P-NAME :1 ;PDescr\r\n", true },
+    { "15: No header, on 6th line", "\r\n\r\n\r\n\r\n\r\n\r\n.P-NAM :1 ;PDes\r\n", false },
+    { "16: No header, space prepend", "    .PART-NAME :1 ;Part Descr\r\n", false },
+    { "17: No header, spaces & 2nd line", "    \r\n.PART-NAME :1 ;Part Descr\r\n", true },
+    { "18: No header, 2nd line & space", "    \r\n  .PART-NAME :1 ;Part Descr\r\n", false },
 };
 
 
@@ -119,8 +118,7 @@ BOOST_AUTO_TEST_CASE( ReadFile )
             BOOST_CHECK_EQUAL( partEntry.m_Name, "PartName" + std::to_string( i ) );
             KI_CHECK_OPT_EQUAL( partEntry.m_Number, std::to_string( i * 5 ) );
             KI_CHECK_OPT_EQUAL( partEntry.m_Version, std::to_string( 2 ) );
-            KI_CHECK_OPT_EQUAL( partEntry.m_Description,
-                            "Part " + std::to_string( i ) + " Description" );
+            KI_CHECK_OPT_EQUAL( partEntry.m_Description, "Part " + std::to_string( i ) + " Description" );
 
             BOOST_CHECK_EQUAL( partEntry.m_Pcb_component, "FOOTPRINT" + std::to_string( i ) );
             KI_CHECK_OPT_EQUAL( partEntry.m_Pcb_alternate, "variant" + std::to_string( i * 5 ) );
@@ -137,51 +135,40 @@ BOOST_AUTO_TEST_CASE( ReadFile )
             KI_CHECK_OPT_EQUAL( partEntry.m_AcceptanceText, "Acceptance" + std::to_string( i ) );
 
             // User part attributes (* lines)
-            BOOST_CHECK_EQUAL( partEntry.m_UserAttributes["UserFieldpartNo"],
-                            std::to_string( i * 5 ) );
+            BOOST_CHECK_EQUAL( partEntry.m_UserAttributes["UserFieldpartNo"], std::to_string( i * 5 ) );
             BOOST_CHECK_EQUAL( partEntry.m_UserAttributes["UserFieldpartNoCreated by"],
-                            "Person" + std::to_string( i ) );
+                               "Person" + std::to_string( i ) );
 
             // SCH attributes ($ lines)
             BOOST_CHECK_EQUAL( partEntry.m_SchAttributes["SCH val1"].m_ReadOnly, false );
-            BOOST_CHECK_EQUAL( partEntry.m_SchAttributes["SCH val1"].m_Value,
-                            "val" + std::to_string( i ) );
+            BOOST_CHECK_EQUAL( partEntry.m_SchAttributes["SCH val1"].m_Value, "val" + std::to_string( i ) );
             BOOST_CHECK_EQUAL( partEntry.m_SchAttributes["SCH val2"].m_ReadOnly, true );
-            BOOST_CHECK_EQUAL( partEntry.m_SchAttributes["SCH val2"].m_Value,
-                            "readOnly" + std::to_string( i ) );
+            BOOST_CHECK_EQUAL( partEntry.m_SchAttributes["SCH val2"].m_Value, "readOnly" + std::to_string( i ) );
 
             // PCB attributes (% lines)
             BOOST_CHECK_EQUAL( partEntry.m_PcbAttributes["PCB val1"].m_ReadOnly, false );
-            BOOST_CHECK_EQUAL( partEntry.m_PcbAttributes["PCB val1"].m_Value,
-                            "val" + std::to_string( i ) );
+            BOOST_CHECK_EQUAL( partEntry.m_PcbAttributes["PCB val1"].m_Value, "val" + std::to_string( i ) );
             BOOST_CHECK_EQUAL( partEntry.m_PcbAttributes["PCB val2"].m_ReadOnly, true );
-            BOOST_CHECK_EQUAL( partEntry.m_PcbAttributes["PCB val2"].m_Value,
-                            "readOnly" + std::to_string( i ) );
+            BOOST_CHECK_EQUAL( partEntry.m_PcbAttributes["PCB val2"].m_Value, "readOnly" + std::to_string( i ) );
 
             // Parts attributes (~ lines)
             BOOST_CHECK_EQUAL( partEntry.m_PartAttributes["Part val1"].m_ReadOnly, false );
-            BOOST_CHECK_EQUAL( partEntry.m_PartAttributes["Part val1"].m_Value,
-                            "val" + std::to_string( i ) );
+            BOOST_CHECK_EQUAL( partEntry.m_PartAttributes["Part val1"].m_Value, "val" + std::to_string( i ) );
             BOOST_CHECK_EQUAL( partEntry.m_PartAttributes["Part val2"].m_ReadOnly, true );
-            BOOST_CHECK_EQUAL( partEntry.m_PartAttributes["Part val2"].m_Value,
-                            "readOnly" + std::to_string( i ) );
+            BOOST_CHECK_EQUAL( partEntry.m_PartAttributes["Part val2"].m_Value, "readOnly" + std::to_string( i ) );
 
             // PCB and SCH attributes (@ lines)
-            BOOST_CHECK_EQUAL( partEntry.m_SchAndPcbAttributes["SCH and PCB val1"].m_ReadOnly,
-                            false );
+            BOOST_CHECK_EQUAL( partEntry.m_SchAndPcbAttributes["SCH and PCB val1"].m_ReadOnly, false );
             BOOST_CHECK_EQUAL( partEntry.m_SchAndPcbAttributes["SCH and PCB val1"].m_Value,
-                            "val" + std::to_string( i ) );
-            BOOST_CHECK_EQUAL( partEntry.m_SchAndPcbAttributes["SCH and PCB val2"].m_ReadOnly,
-                            true );
+                               "val" + std::to_string( i ) );
+            BOOST_CHECK_EQUAL( partEntry.m_SchAndPcbAttributes["SCH and PCB val2"].m_ReadOnly, true );
             BOOST_CHECK_EQUAL( partEntry.m_SchAndPcbAttributes["SCH and PCB val2"].m_Value,
-                            "readOnly" + std::to_string( i ) );
+                               "readOnly" + std::to_string( i ) );
 
             // Check symbol name and pins
             BOOST_REQUIRE_EQUAL( partEntry.m_Symbols.size(), 1 );
-            BOOST_CHECK_EQUAL( partEntry.m_Symbols[0].m_SymbolName,
-                            "Symbol" + std::to_string( i ) );
-            KI_CHECK_OPT_EQUAL( partEntry.m_Symbols[0].m_SymbolAlternateName,
-                            std::optional<std::string>() );
+            BOOST_CHECK_EQUAL( partEntry.m_Symbols[0].m_SymbolName, "Symbol" + std::to_string( i ) );
+            KI_CHECK_OPT_EQUAL( partEntry.m_Symbols[0].m_SymbolAlternateName, std::optional<std::string>() );
             BOOST_REQUIRE_EQUAL( partEntry.m_Symbols[0].m_Pins.size(), 2 );
             BOOST_CHECK_EQUAL( partEntry.m_Symbols[0].m_Pins[0].m_Identifier, 1 );
             BOOST_CHECK_EQUAL( partEntry.m_Symbols[0].m_Pins[1].m_Identifier, 2 );
@@ -197,60 +184,59 @@ BOOST_AUTO_TEST_CASE( ReadFile )
 
 BOOST_AUTO_TEST_CASE( ReadContent )
 {
-    std::string test =
-            "# Format 32\r\n"
-            "\r\n"
-            "\r\n"
-            "+N0 'root' &\r\n"
-            "'part1' &\r\n"
-            "'part2'\r\n"
-            "+N1 N0 'subnode1' &\r\n"
-            "'part3' &\r\n"
-            "'part4'\r\n"
-            "\r\n"
-            " \r\n"
-            "\r\n"
-            ".<Part name> (<Part number>):<Part version>;<Description>\r\n"
-            "<PCB Component Refname> (<PCB Alternate Refname>)\r\n"
-            "*VALUE <Value>\r\n"
-            "*PNM 1=A1 2=A2 3=B1 4=B2 5=C1 6=C2\r\n" // <PinId>=<Pinname> <PinId>=<Pinname> etc
-            "*PLB 1=\"VCC\" 2=\"GND\" 3=\"'EN\" 4=\"OUT\" 5=\"OUT\" 6=\"IN\"\r\n" // <id>=<label>
-            "*EQU 4=5, 6=7=8, 9=10=11\r\n" // <PinId>=<PinId>=<PinId> <PinId>=<PinId> etc ...
-            "*SYM Group1\r\n"
-            "*INT 4  5\r\n"
-            "*INT 6 7\r\n"
-            "*SYM Group2\r\n"
-            "*EXT 1 2\r\n"
-            "*EXT 4 7\r\n"
-            "*DFN <Definition name>\r\n"
-            "*NGS\r\n"
-            "*NPV\r\n"
-            "*STM <Component name stem>\r\n"
-            "*MXP 32\r\n" //<Maximum number of connector pins>
-            "*SPI (<Part name>) <Model> <Value>\r\n"
-            "*PAC (<Part name>) <Acceptance Text>\r\n"
-            "*userAttribute userAttributeVal\r\n"
-            "*\"User spaced name\" userSpacedAttributeVal\r\n"
-            "$<SCM Attribute name1>(<Attribute value for name1>)\r\n"
-            "$!<SCM Attribute name2>(\"<Attribute value for name2>\")\r\n"
-            "%<PCB Attribute name1>(\"<Attribute value1>\")\r\n"
-            "%!\"<PCB Attribute name2>\"(<Attribute value2>)\r\n"
-            "~<Parts Attribute name1>(<Attribute value1>)\r\n"
-            "~!<Parts Attribute name2>(<Attribute value2>)\r\n"
-            "@<SCM/PCB Attribute name1>(<Attribute value1>)\r\n"
-            "@!<SCM/PCB Attribute name2>(<Attribute value2>)\r\n"
-            "<SCM Symbol Refname1> (<SCM Alternate Refname>)\r\n"
-            "1.0!TD:2000 2.1!TI 3.2!T\r\n"
-            "<SCM Symbol Refname2>\r\n"
-            "4.2!U:1000 5.1!I 6.3!Q\r\n"
-            "/GND 7.0!G:2000\r\n"
-            "/VCC 8.0!P:2000 9.1 10.0\r\n";
+    std::string test = "# Format 32\r\n"
+                       "\r\n"
+                       "\r\n"
+                       "+N0 'root' &\r\n"
+                       "'part1' &\r\n"
+                       "'part2'\r\n"
+                       "+N1 N0 'subnode1' &\r\n"
+                       "'part3' &\r\n"
+                       "'part4'\r\n"
+                       "\r\n"
+                       " \r\n"
+                       "\r\n"
+                       ".<Part name> (<Part number>):<Part version>;<Description>\r\n"
+                       "<PCB Component Refname> (<PCB Alternate Refname>)\r\n"
+                       "*VALUE <Value>\r\n"
+                       "*PNM 1=A1 2=A2 3=B1 4=B2 5=C1 6=C2\r\n" // <PinId>=<Pinname> <PinId>=<Pinname> etc
+                       "*PLB 1=\"VCC\" 2=\"GND\" 3=\"'EN\" 4=\"OUT\" 5=\"OUT\" 6=\"IN\"\r\n" // <id>=<label>
+                       "*EQU 4=5, 6=7=8, 9=10=11\r\n" // <PinId>=<PinId>=<PinId> <PinId>=<PinId> etc ...
+                       "*SYM Group1\r\n"
+                       "*INT 4  5\r\n"
+                       "*INT 6 7\r\n"
+                       "*SYM Group2\r\n"
+                       "*EXT 1 2\r\n"
+                       "*EXT 4 7\r\n"
+                       "*DFN <Definition name>\r\n"
+                       "*NGS\r\n"
+                       "*NPV\r\n"
+                       "*STM <Component name stem>\r\n"
+                       "*MXP 32\r\n" //<Maximum number of connector pins>
+                       "*SPI (<Part name>) <Model> <Value>\r\n"
+                       "*PAC (<Part name>) <Acceptance Text>\r\n"
+                       "*userAttribute userAttributeVal\r\n"
+                       "*\"User spaced name\" userSpacedAttributeVal\r\n"
+                       "$<SCM Attribute name1>(<Attribute value for name1>)\r\n"
+                       "$!<SCM Attribute name2>(\"<Attribute value for name2>\")\r\n"
+                       "%<PCB Attribute name1>(\"<Attribute value1>\")\r\n"
+                       "%!\"<PCB Attribute name2>\"(<Attribute value2>)\r\n"
+                       "~<Parts Attribute name1>(<Attribute value1>)\r\n"
+                       "~!<Parts Attribute name2>(<Attribute value2>)\r\n"
+                       "@<SCM/PCB Attribute name1>(<Attribute value1>)\r\n"
+                       "@!<SCM/PCB Attribute name2>(<Attribute value2>)\r\n"
+                       "<SCM Symbol Refname1> (<SCM Alternate Refname>)\r\n"
+                       "1.0!TD:2000 2.1!TI 3.2!T\r\n"
+                       "<SCM Symbol Refname2>\r\n"
+                       "4.2!U:1000 5.1!I 6.3!Q\r\n"
+                       "/GND 7.0!G:2000\r\n"
+                       "/VCC 8.0!P:2000 9.1 10.0\r\n";
     //"etc ...\r\n"
     //"/<Signame> <PinIdentifier>.<Position>!<Pintype>:<Loading>\r\n"
     //"/<Signame> <PinIdentifier>.<Position>!<Pintype>:<Loading>\r\n";
 
     CADSTAR_PARTS_LIB_PARSER csParser;
-    CADSTAR_PARTS_LIB_MODEL result = csParser.ReadContent( test );
+    CADSTAR_PARTS_LIB_MODEL  result = csParser.ReadContent( test );
 
     KI_CHECK_OPT_EQUAL( result.m_FormatNumber, 32 );
     BOOST_REQUIRE_EQUAL( result.m_HierarchyNodes.size(), 2 ); // root and subnode
@@ -309,8 +295,7 @@ BOOST_AUTO_TEST_CASE( ReadContent )
 
     BOOST_CHECK_EQUAL( result.m_PartEntries[0].m_InternalSwapGroup[0].m_Name.value(), "Group1" );
 
-    std::vector<std::vector<long>>& intgates =
-            result.m_PartEntries[0].m_InternalSwapGroup[0].m_Gates;
+    std::vector<std::vector<long>>& intgates = result.m_PartEntries[0].m_InternalSwapGroup[0].m_Gates;
 
     BOOST_REQUIRE_EQUAL( intgates[0].size(), 2 );
     BOOST_REQUIRE_EQUAL( intgates[1].size(), 2 );
@@ -325,8 +310,7 @@ BOOST_AUTO_TEST_CASE( ReadContent )
 
     BOOST_CHECK_EQUAL( result.m_PartEntries[0].m_ExternalSwapGroup[0].m_Name.value(), "Group2" );
 
-    std::vector<std::vector<long>>& extgates =
-            result.m_PartEntries[0].m_ExternalSwapGroup[0].m_Gates;
+    std::vector<std::vector<long>>& extgates = result.m_PartEntries[0].m_ExternalSwapGroup[0].m_Gates;
 
     BOOST_REQUIRE_EQUAL( extgates[0].size(), 2 );
     BOOST_REQUIRE_EQUAL( extgates[1].size(), 2 );
@@ -366,11 +350,10 @@ BOOST_AUTO_TEST_CASE( ReadContent )
     BOOST_CHECK_EQUAL( userAtts["userAttribute"], "userAttributeVal" );
     BOOST_CHECK_EQUAL( userAtts["User spaced name"], "userSpacedAttributeVal" );
 
-   // Check SCH attributes ($ lines)
+    // Check SCH attributes ($ lines)
     BOOST_REQUIRE_EQUAL( result.m_PartEntries[0].m_SchAttributes.size(), 2 );
 
-    std::map<std::string, CADSTAR_ATTRIBUTE_VALUE>& schAtts =
-            result.m_PartEntries[0].m_SchAttributes;
+    std::map<std::string, CADSTAR_ATTRIBUTE_VALUE>& schAtts = result.m_PartEntries[0].m_SchAttributes;
 
     BOOST_CHECK_EQUAL( schAtts["<SCM Attribute name1>"].m_ReadOnly, false );
     BOOST_CHECK_EQUAL( schAtts["<SCM Attribute name1>"].m_Value, "<Attribute value for name1>" );
@@ -378,11 +361,10 @@ BOOST_AUTO_TEST_CASE( ReadContent )
     BOOST_CHECK_EQUAL( schAtts["<SCM Attribute name2>"].m_ReadOnly, true );
     BOOST_CHECK_EQUAL( schAtts["<SCM Attribute name2>"].m_Value, "<Attribute value for name2>" );
 
-   // Check PCB attributes (% lines)
+    // Check PCB attributes (% lines)
     BOOST_REQUIRE_EQUAL( result.m_PartEntries[0].m_PcbAttributes.size(), 2 );
 
-    std::map<std::string, CADSTAR_ATTRIBUTE_VALUE>& pcbAtts =
-            result.m_PartEntries[0].m_PcbAttributes;
+    std::map<std::string, CADSTAR_ATTRIBUTE_VALUE>& pcbAtts = result.m_PartEntries[0].m_PcbAttributes;
 
     BOOST_CHECK_EQUAL( pcbAtts["<PCB Attribute name1>"].m_ReadOnly, false );
     BOOST_CHECK_EQUAL( pcbAtts["<PCB Attribute name1>"].m_Value, "<Attribute value1>" );
@@ -390,11 +372,10 @@ BOOST_AUTO_TEST_CASE( ReadContent )
     BOOST_CHECK_EQUAL( pcbAtts["<PCB Attribute name2>"].m_ReadOnly, true );
     BOOST_CHECK_EQUAL( pcbAtts["<PCB Attribute name2>"].m_Value, "<Attribute value2>" );
 
-   // Check Part attributes (~ lines)
+    // Check Part attributes (~ lines)
     BOOST_REQUIRE_EQUAL( result.m_PartEntries[0].m_PartAttributes.size(), 2 );
 
-    std::map<std::string, CADSTAR_ATTRIBUTE_VALUE>& partAtts =
-            result.m_PartEntries[0].m_PartAttributes;
+    std::map<std::string, CADSTAR_ATTRIBUTE_VALUE>& partAtts = result.m_PartEntries[0].m_PartAttributes;
 
     BOOST_CHECK_EQUAL( partAtts["<Parts Attribute name1>"].m_ReadOnly, false );
     BOOST_CHECK_EQUAL( partAtts["<Parts Attribute name1>"].m_Value, "<Attribute value1>" );
@@ -402,11 +383,10 @@ BOOST_AUTO_TEST_CASE( ReadContent )
     BOOST_CHECK_EQUAL( partAtts["<Parts Attribute name2>"].m_ReadOnly, true );
     BOOST_CHECK_EQUAL( partAtts["<Parts Attribute name2>"].m_Value, "<Attribute value2>" );
 
-   // Check Combined Sch/PCB attributes (@ lines)
+    // Check Combined Sch/PCB attributes (@ lines)
     BOOST_REQUIRE_EQUAL( result.m_PartEntries[0].m_SchAndPcbAttributes.size(), 2 );
 
-    std::map<std::string, CADSTAR_ATTRIBUTE_VALUE>schAndPcbAtts =
-            result.m_PartEntries[0].m_SchAndPcbAttributes;
+    std::map<std::string, CADSTAR_ATTRIBUTE_VALUE> schAndPcbAtts = result.m_PartEntries[0].m_SchAndPcbAttributes;
 
     BOOST_CHECK_EQUAL( schAndPcbAtts["<SCM/PCB Attribute name1>"].m_ReadOnly, false );
     BOOST_CHECK_EQUAL( schAndPcbAtts["<SCM/PCB Attribute name1>"].m_Value, "<Attribute value1>" );
@@ -414,35 +394,20 @@ BOOST_AUTO_TEST_CASE( ReadContent )
     BOOST_CHECK_EQUAL( schAndPcbAtts["<SCM/PCB Attribute name2>"].m_ReadOnly, true );
     BOOST_CHECK_EQUAL( schAndPcbAtts["<SCM/PCB Attribute name2>"].m_Value, "<Attribute value2>" );
 
-   // Check symbols
+    // Check symbols
     std::vector<CADSTAR_PART_SYMBOL_ENTRY> symbols = result.m_PartEntries[0].m_Symbols;
 
-    std::vector<CADSTAR_PART_SYMBOL_ENTRY> expectedSymbols =
-    {
-        {
-            "<SCM Symbol Refname1>",
-            "<SCM Alternate Refname>",
-            {
-                { 1, CADSTAR_PIN_POSITION::TOP_RIGHT,   CADSTAR_PIN_TYPE::TRISTATE_DRIVER,
-                    2000 },
-                { 2, CADSTAR_PIN_POSITION::TOP_LEFT,    CADSTAR_PIN_TYPE::TRISTATE_INPUT,
-                    std::nullopt },
-                { 3, CADSTAR_PIN_POSITION::BOTTOM_LEFT, CADSTAR_PIN_TYPE::TRISTATE_BIDIR,
-                    std::nullopt }
-            }
-        },
-        {
-            "<SCM Symbol Refname2>",
-            std::nullopt,
-            {
-                { 4, CADSTAR_PIN_POSITION::BOTTOM_LEFT,  CADSTAR_PIN_TYPE::UNCOMMITTED,
-                    1000 },
-                { 5, CADSTAR_PIN_POSITION::TOP_LEFT,     CADSTAR_PIN_TYPE::PIN_INPUT,
-                    std::nullopt },
-                { 6, CADSTAR_PIN_POSITION::BOTTOM_RIGHT, CADSTAR_PIN_TYPE::OUTPUT_NOT_NORM_OR,
-                    std::nullopt }
-            }
-        }
+    std::vector<CADSTAR_PART_SYMBOL_ENTRY> expectedSymbols = {
+        { "<SCM Symbol Refname1>",
+          "<SCM Alternate Refname>",
+          { { 1, CADSTAR_PIN_POSITION::TOP_RIGHT, CADSTAR_PIN_TYPE::TRISTATE_DRIVER, 2000 },
+            { 2, CADSTAR_PIN_POSITION::TOP_LEFT, CADSTAR_PIN_TYPE::TRISTATE_INPUT, std::nullopt },
+            { 3, CADSTAR_PIN_POSITION::BOTTOM_LEFT, CADSTAR_PIN_TYPE::TRISTATE_BIDIR, std::nullopt } } },
+        { "<SCM Symbol Refname2>",
+          std::nullopt,
+          { { 4, CADSTAR_PIN_POSITION::BOTTOM_LEFT, CADSTAR_PIN_TYPE::UNCOMMITTED, 1000 },
+            { 5, CADSTAR_PIN_POSITION::TOP_LEFT, CADSTAR_PIN_TYPE::PIN_INPUT, std::nullopt },
+            { 6, CADSTAR_PIN_POSITION::BOTTOM_RIGHT, CADSTAR_PIN_TYPE::OUTPUT_NOT_NORM_OR, std::nullopt } } }
     };
 
     BOOST_REQUIRE_EQUAL( result.m_PartEntries[0].m_Symbols.size(), expectedSymbols.size() );
@@ -453,8 +418,7 @@ BOOST_AUTO_TEST_CASE( ReadContent )
     while( itA != symbols.end() || itB != expectedSymbols.end() )
     {
         BOOST_TEST_CONTEXT( "With symbol = " << itB->m_SymbolName
-                                             << " Alternate = "
-                                             << itB->m_SymbolAlternateName.value_or( "[nullopt]" ) )
+                                             << " Alternate = " << itB->m_SymbolAlternateName.value_or( "[nullopt]" ) )
         {
             BOOST_CHECK_EQUAL( itA->m_SymbolName, itB->m_SymbolName );
             KI_CHECK_OPT_EQUAL( itA->m_SymbolAlternateName, itB->m_SymbolAlternateName );
@@ -484,22 +448,12 @@ BOOST_AUTO_TEST_CASE( ReadContent )
     }
 
     // Compare hidden pins
-    std::map<std::string,std::vector<CADSTAR_PART_PIN>> expectedHiddenPins =
-    {
-        {
-            "GND",
-            {
-                { 7, CADSTAR_PIN_POSITION::TOP_RIGHT, CADSTAR_PIN_TYPE::GROUND, 2000 }
-            }
-        },
-        {
-            "VCC",
-            {
-               { 8,  CADSTAR_PIN_POSITION::TOP_RIGHT, CADSTAR_PIN_TYPE::POWER,       2000 },
-               { 9,  CADSTAR_PIN_POSITION::TOP_LEFT,  CADSTAR_PIN_TYPE::UNCOMMITTED, std::nullopt },
-               { 10, CADSTAR_PIN_POSITION::TOP_RIGHT, CADSTAR_PIN_TYPE::UNCOMMITTED, std::nullopt }
-            }
-        }
+    std::map<std::string, std::vector<CADSTAR_PART_PIN>> expectedHiddenPins = {
+        { "GND", { { 7, CADSTAR_PIN_POSITION::TOP_RIGHT, CADSTAR_PIN_TYPE::GROUND, 2000 } } },
+        { "VCC",
+          { { 8, CADSTAR_PIN_POSITION::TOP_RIGHT, CADSTAR_PIN_TYPE::POWER, 2000 },
+            { 9, CADSTAR_PIN_POSITION::TOP_LEFT, CADSTAR_PIN_TYPE::UNCOMMITTED, std::nullopt },
+            { 10, CADSTAR_PIN_POSITION::TOP_RIGHT, CADSTAR_PIN_TYPE::UNCOMMITTED, std::nullopt } } }
     };
 
     BOOST_REQUIRE_EQUAL( result.m_PartEntries[0].m_HiddenPins.size(), expectedHiddenPins.size() );
@@ -507,8 +461,7 @@ BOOST_AUTO_TEST_CASE( ReadContent )
     auto itEntryA = result.m_PartEntries[0].m_HiddenPins.begin();
     auto itEntryB = expectedHiddenPins.begin();
 
-    while( itEntryA != result.m_PartEntries[0].m_HiddenPins.end()
-           || itEntryB != expectedHiddenPins.end() )
+    while( itEntryA != result.m_PartEntries[0].m_HiddenPins.end() || itEntryB != expectedHiddenPins.end() )
     {
         BOOST_TEST_CONTEXT( "Check Hidden pins - Signal = " << itEntryB->first )
         {

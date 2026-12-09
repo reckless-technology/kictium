@@ -32,7 +32,7 @@
 #include "3d_fastmath.h"
 #include "3d_math.h"
 #include <thread_pool.h>
-#include <core/profile.h>        // To use GetRunningMicroSecs or another profiling utility
+#include <core/profile.h> // To use GetRunningMicroSecs or another profiling utility
 
 #include <pad.h>
 #include <pcb_track.h>
@@ -48,12 +48,11 @@
 // https://github.com/g-truc/glm/blob/master/glm/gtc/color_space.inl#L12
 static SFVEC3F convertLinearToSRGB( const SFVEC3F& aRGBcolor )
 {
-    const float gammaCorrection = 1.0f / SRGB_GAMA;
+    const float   gammaCorrection = 1.0f / SRGB_GAMA;
     const SFVEC3F clampedColor = glm::clamp( aRGBcolor, SFVEC3F( 0.0f ), SFVEC3F( 1.0f ) );
 
-    return glm::mix( glm::pow( clampedColor, SFVEC3F(gammaCorrection) ) * 1.055f - 0.055f,
-                     clampedColor * 12.92f,
-                     glm::lessThan( clampedColor, SFVEC3F(0.0031308f) ) );
+    return glm::mix( glm::pow( clampedColor, SFVEC3F( gammaCorrection ) ) * 1.055f - 0.055f, clampedColor * 12.92f,
+                     glm::lessThan( clampedColor, SFVEC3F( 0.0031308f ) ) );
 }
 
 
@@ -69,8 +68,7 @@ SFVEC3F ConvertSRGBToLinear( const SFVEC3F& aSRGBcolor )
 {
     const float gammaCorrection = SRGB_GAMA;
 
-    return glm::mix( glm::pow( ( aSRGBcolor + SFVEC3F( 0.055f ) )
-                               * SFVEC3F( 0.94786729857819905213270142180095f ),
+    return glm::mix( glm::pow( ( aSRGBcolor + SFVEC3F( 0.055f ) ) * SFVEC3F( 0.94786729857819905213270142180095f ),
                                SFVEC3F( gammaCorrection ) ),
                      aSRGBcolor * SFVEC3F( 0.07739938080495356037151702786378f ),
                      glm::lessThanEqual( aSRGBcolor, SFVEC3F( 0.04045f ) ) );
@@ -194,34 +192,26 @@ void RENDER_3D_RAYTRACE_BASE::render( uint8_t* ptrPBO )
             // This way it will draw the full buffer but only shows the updated (
             // already calculated) squares
             unsigned int nPixels = m_realBufferSize.x * m_realBufferSize.y;
-            uint8_t* tmp_ptrPBO = ptrPBO + 3;   // PBO is RGBA
+            uint8_t*     tmp_ptrPBO = ptrPBO + 3; // PBO is RGBA
 
             for( unsigned int i = 0; i < nPixels; ++i )
             {
                 *tmp_ptrPBO = 0;
-                tmp_ptrPBO += 4;                // PBO is RGBA
+                tmp_ptrPBO += 4; // PBO is RGBA
             }
         }
 
-        m_backgroundColorTop =
-                ConvertSRGBAToLinear( premultiplyAlpha( m_boardAdapter.m_BgColorTop ) );
-        m_backgroundColorBottom =
-                ConvertSRGBAToLinear( premultiplyAlpha( m_boardAdapter.m_BgColorBot ) );
+        m_backgroundColorTop = ConvertSRGBAToLinear( premultiplyAlpha( m_boardAdapter.m_BgColorTop ) );
+        m_backgroundColorBottom = ConvertSRGBAToLinear( premultiplyAlpha( m_boardAdapter.m_BgColorBot ) );
     }
 
     switch( m_renderState )
     {
-    case RT_RENDER_STATE_TRACING:
-        renderTracing( ptrPBO );
-        break;
+    case RT_RENDER_STATE_TRACING: renderTracing( ptrPBO ); break;
 
-    case RT_RENDER_STATE_POST_PROCESS_SHADE:
-        postProcessShading( ptrPBO );
-        break;
+    case RT_RENDER_STATE_POST_PROCESS_SHADE: postProcessShading( ptrPBO ); break;
 
-    case RT_RENDER_STATE_POST_PROCESS_BLUR_AND_FINISH:
-        postProcessBlurFinish( ptrPBO );
-        break;
+    case RT_RENDER_STATE_POST_PROCESS_BLUR_AND_FINISH: postProcessBlurFinish( ptrPBO ); break;
 
     default:
         wxASSERT_MSG( false, wxT( "Invalid state on m_renderState" ) );
@@ -299,7 +289,7 @@ void RENDER_3D_RAYTRACE_BASE::renderTracing( uint8_t* ptrPBO )
 
 
 void RENDER_3D_RAYTRACE_BASE::renderFinalColor( uint8_t* ptrPBO, const SFVEC4F& rgbColor,
-                                         bool applyColorSpaceConversion )
+                                                bool applyColorSpaceConversion )
 {
     SFVEC4F color = rgbColor;
 
@@ -333,9 +323,8 @@ static void HITINFO_PACKET_init( HITINFO_PACKET* aHitPacket )
 }
 
 
-void RENDER_3D_RAYTRACE_BASE::renderRayPackets( const SFVEC4F* bgColorY, const RAY* aRayPkt,
-                                                HITINFO_PACKET* aHitPacket, bool is_testShadow,
-                                                SFVEC4F* aOutHitColor )
+void RENDER_3D_RAYTRACE_BASE::renderRayPackets( const SFVEC4F* bgColorY, const RAY* aRayPkt, HITINFO_PACKET* aHitPacket,
+                                                bool is_testShadow, SFVEC4F* aOutHitColor )
 {
     for( unsigned int y = 0, i = 0; y < RAYPACKET_DIM; ++y )
     {
@@ -343,8 +332,7 @@ void RENDER_3D_RAYTRACE_BASE::renderRayPackets( const SFVEC4F* bgColorY, const R
         {
             if( aHitPacket[i].m_hitresult == true )
             {
-                aOutHitColor[i] = shadeHit( bgColorY[y], aRayPkt[i], aHitPacket[i].m_HitInfo,
-                                            false, 0, is_testShadow );
+                aOutHitColor[i] = shadeHit( bgColorY[y], aRayPkt[i], aHitPacket[i].m_HitInfo, false, 0, is_testShadow );
             }
             else
             {
@@ -355,12 +343,11 @@ void RENDER_3D_RAYTRACE_BASE::renderRayPackets( const SFVEC4F* bgColorY, const R
 }
 
 
-void RENDER_3D_RAYTRACE_BASE::renderAntiAliasPackets( const SFVEC4F* aBgColorY,
-                                                      const HITINFO_PACKET* aHitPck_X0Y0,
-                                                      const HITINFO_PACKET* aHitPck_AA_X1Y1,
-                                                      const RAY* aRayPck, SFVEC4F* aOutHitColor )
+void RENDER_3D_RAYTRACE_BASE::renderAntiAliasPackets( const SFVEC4F* aBgColorY, const HITINFO_PACKET* aHitPck_X0Y0,
+                                                      const HITINFO_PACKET* aHitPck_AA_X1Y1, const RAY* aRayPck,
+                                                      SFVEC4F* aOutHitColor )
 {
-    const bool is_testShadow =  m_boardAdapter.m_Cfg->m_Render.raytrace_shadows;
+    const bool is_testShadow = m_boardAdapter.m_Cfg->m_Render.raytrace_shadows;
 
     for( unsigned int y = 0, i = 0; y < RAYPACKET_DIM; ++y )
     {
@@ -378,8 +365,8 @@ void RENDER_3D_RAYTRACE_BASE::renderAntiAliasPackets( const SFVEC4F* aBgColorY,
             const unsigned int idx1y1 = ( x + 1 ) + RAYPACKET_DIM * ( y + 1 );
 
             // Gets the node info from the hit.
-            const unsigned int nodex0y0 = aHitPck_X0Y0[ i ].m_HitInfo.m_acc_node_info;
-            const unsigned int node_AA_x0y0 = aHitPck_AA_X1Y1[ i ].m_HitInfo.m_acc_node_info;
+            const unsigned int nodex0y0 = aHitPck_X0Y0[i].m_HitInfo.m_acc_node_info;
+            const unsigned int node_AA_x0y0 = aHitPck_AA_X1Y1[i].m_HitInfo.m_acc_node_info;
 
             unsigned int nodex1y0 = 0;
 
@@ -393,18 +380,14 @@ void RENDER_3D_RAYTRACE_BASE::renderAntiAliasPackets( const SFVEC4F* aBgColorY,
 
             unsigned int nodex1y1 = 0;
 
-            if( ( x < ( RAYPACKET_DIM - 1 ) )
-                && ( y < ( RAYPACKET_DIM - 1 ) )
-                && idx1y1 < RAYPACKET_RAYS_PER_PACKET )
+            if( ( x < ( RAYPACKET_DIM - 1 ) ) && ( y < ( RAYPACKET_DIM - 1 ) ) && idx1y1 < RAYPACKET_RAYS_PER_PACKET )
             {
                 nodex1y1 = aHitPck_X0Y0[idx1y1].m_HitInfo.m_acc_node_info;
             }
 
             // If all nodes are equal we assume there was no change on the object hits.
-            if(   ( nodex0y0 != nodex1y0 && nodex1y0 != 0 )
-               || ( nodex0y0 != nodex0y1 && nodex0y1 != 0 )
-               || ( nodex0y0 != nodex1y1 && nodex1y1 != 0 )
-               || ( nodex0y0 != node_AA_x0y0 ) )
+            if( ( nodex0y0 != nodex1y0 && nodex1y0 != 0 ) || ( nodex0y0 != nodex0y1 && nodex0y1 != 0 )
+                || ( nodex0y0 != nodex1y1 && nodex1y1 != 0 ) || ( nodex0y0 != node_AA_x0y0 ) )
             {
                 // Try to intersect the different nodes
                 // It tests the possible combination of hitted or not hitted points
@@ -413,32 +396,23 @@ void RENDER_3D_RAYTRACE_BASE::renderAntiAliasPackets( const SFVEC4F* aBgColorY,
                 if( nodex0y0 != 0 )
                     hitted |= m_accelerator->Intersect( rayAA, hitAA, nodex0y0 );
 
-                if( nodex1y0 != 0
-                        && nodex0y0 != nodex1y0 )
+                if( nodex1y0 != 0 && nodex0y0 != nodex1y0 )
                 {
                     hitted |= m_accelerator->Intersect( rayAA, hitAA, nodex1y0 );
                 }
 
-                if( nodex0y1 != 0
-                        && nodex0y0 != nodex0y1
-                        && nodex1y0 != nodex0y1 )
+                if( nodex0y1 != 0 && nodex0y0 != nodex0y1 && nodex1y0 != nodex0y1 )
                 {
                     hitted |= m_accelerator->Intersect( rayAA, hitAA, nodex0y1 );
                 }
 
-                if( nodex1y1 != 0
-                        && nodex0y0 != nodex1y1
-                        && nodex0y1 != nodex1y1
-                        && nodex1y0 != nodex1y1 )
+                if( nodex1y1 != 0 && nodex0y0 != nodex1y1 && nodex0y1 != nodex1y1 && nodex1y0 != nodex1y1 )
                 {
                     hitted |= m_accelerator->Intersect( rayAA, hitAA, nodex1y1 );
                 }
 
-                if( node_AA_x0y0 != 0
-                        && nodex0y0 != node_AA_x0y0
-                        && nodex0y1 != node_AA_x0y0
-                        && nodex1y0 != node_AA_x0y0
-                        && nodex1y1 != node_AA_x0y0 )
+                if( node_AA_x0y0 != 0 && nodex0y0 != node_AA_x0y0 && nodex0y1 != node_AA_x0y0
+                    && nodex1y0 != node_AA_x0y0 && nodex1y1 != node_AA_x0y0 )
                 {
                     hitted |= m_accelerator->Intersect( rayAA, hitAA, node_AA_x0y0 );
                 }
@@ -470,13 +444,12 @@ void RENDER_3D_RAYTRACE_BASE::renderBlockTracing( uint8_t* ptrPBO, signed int iB
 {
     // Initialize ray packets
     const SFVEC2UI& blockPos = m_blockPositions[iBlock];
-    const SFVEC2I blockPosI = SFVEC2I( blockPos.x + m_xoffset, blockPos.y + m_yoffset );
-    const SFVEC2F randDisp = ( m_camera.GetProjection() == PROJECTION_TYPE::ORTHO ) ?
-                             SFVEC2F( 0.0f, 0.0f ) :
-                             SFVEC2F( DISP_FACTOR, DISP_FACTOR );
+    const SFVEC2I   blockPosI = SFVEC2I( blockPos.x + m_xoffset, blockPos.y + m_yoffset );
+    const SFVEC2F   randDisp = ( m_camera.GetProjection() == PROJECTION_TYPE::ORTHO )
+                                       ? SFVEC2F( 0.0f, 0.0f )
+                                       : SFVEC2F( DISP_FACTOR, DISP_FACTOR );
 
-    RAYPACKET blockPacket( m_camera, (SFVEC2F) blockPosI + randDisp,
-                           randDisp /* Displacement random factor */ );
+    RAYPACKET blockPacket( m_camera, (SFVEC2F) blockPosI + randDisp, randDisp /* Displacement random factor */ );
 
 
     HITINFO_PACKET hitPacket_X0Y0[RAYPACKET_RAYS_PER_PACKET];
@@ -484,14 +457,14 @@ void RENDER_3D_RAYTRACE_BASE::renderBlockTracing( uint8_t* ptrPBO, signed int iB
     HITINFO_PACKET_init( hitPacket_X0Y0 );
 
     // Calculate background gradient color
-    SFVEC4F bgColor[RAYPACKET_DIM];// Store a vertical gradient color
+    SFVEC4F bgColor[RAYPACKET_DIM]; // Store a vertical gradient color
 
     for( unsigned int y = 0; y < RAYPACKET_DIM; ++y )
     {
         const float posYfactor = (float) ( blockPosI.y + y ) / (float) m_windowSize.y;
 
-        bgColor[y] = m_backgroundColorTop * SFVEC4F(posYfactor) +
-                     m_backgroundColorBottom * ( SFVEC4F(1.0f) - SFVEC4F(posYfactor) );
+        bgColor[y] = m_backgroundColorTop * SFVEC4F( posYfactor )
+                     + m_backgroundColorBottom * ( SFVEC4F( 1.0f ) - SFVEC4F( posYfactor ) );
     }
 
     // Intersect ray packets (calculate the intersection with rays and objects)
@@ -508,8 +481,7 @@ void RENDER_3D_RAYTRACE_BASE::renderBlockTracing( uint8_t* ptrPBO, signed int iB
 
                 for( unsigned int x = 0; x < RAYPACKET_DIM; ++x )
                 {
-                    m_postShaderSsao.SetPixelData( blockPos.x + x, yBlockPos,
-                                                   SFVEC3F( 0.0f ), outColor,
+                    m_postShaderSsao.SetPixelData( blockPos.x + x, yBlockPos, SFVEC3F( 0.0f ), outColor,
                                                    SFVEC3F( 0.0f ), 0, 1.0f );
                 }
             }
@@ -542,8 +514,8 @@ void RENDER_3D_RAYTRACE_BASE::renderBlockTracing( uint8_t* ptrPBO, signed int iB
     SFVEC4F hitColor_X0Y0[RAYPACKET_RAYS_PER_PACKET];
 
     // Shade original (0, 0) hits ("paint" the intersected objects)
-    renderRayPackets( bgColor, blockPacket.m_ray, hitPacket_X0Y0,
-                      m_boardAdapter.m_Cfg->m_Render.raytrace_shadows, hitColor_X0Y0 );
+    renderRayPackets( bgColor, blockPacket.m_ray, hitPacket_X0Y0, m_boardAdapter.m_Cfg->m_Render.raytrace_shadows,
+                      hitColor_X0Y0 );
 
     if( m_boardAdapter.m_Cfg->m_Render.raytrace_anti_aliasing )
     {
@@ -553,8 +525,7 @@ void RENDER_3D_RAYTRACE_BASE::renderBlockTracing( uint8_t* ptrPBO, signed int iB
         HITINFO_PACKET hitPacket_AA_X1Y1[RAYPACKET_RAYS_PER_PACKET];
         HITINFO_PACKET_init( hitPacket_AA_X1Y1 );
 
-        RAYPACKET blockPacket_AA_X1Y1( m_camera, (SFVEC2F) blockPosI + SFVEC2F( 0.5f, 0.5f ),
-                                       randDisp );
+        RAYPACKET blockPacket_AA_X1Y1( m_camera, (SFVEC2F) blockPosI + SFVEC2F( 0.5f, 0.5f ), randDisp );
 
         if( !m_accelerator->Intersect( blockPacket_AA_X1Y1, hitPacket_AA_X1Y1 ) )
         {
@@ -590,33 +561,29 @@ void RENDER_3D_RAYTRACE_BASE::renderBlockTracing( uint8_t* ptrPBO, signed int iB
         RAY blockRayPck_AA_X0Y1[RAYPACKET_RAYS_PER_PACKET];
         RAY blockRayPck_AA_X1Y1_half[RAYPACKET_RAYS_PER_PACKET];
 
-        RAYPACKET_InitRays_with2DDisplacement(
-                m_camera, (SFVEC2F) blockPosI + SFVEC2F( 0.5f - randDisp.x, randDisp.y ),
-                randDisp, blockRayPck_AA_X1Y0 );
+        RAYPACKET_InitRays_with2DDisplacement( m_camera, (SFVEC2F) blockPosI + SFVEC2F( 0.5f - randDisp.x, randDisp.y ),
+                                               randDisp, blockRayPck_AA_X1Y0 );
 
-        RAYPACKET_InitRays_with2DDisplacement(
-                m_camera, (SFVEC2F) blockPosI + SFVEC2F( randDisp.x, 0.5f - randDisp.y ),
-                randDisp, blockRayPck_AA_X0Y1 );
+        RAYPACKET_InitRays_with2DDisplacement( m_camera, (SFVEC2F) blockPosI + SFVEC2F( randDisp.x, 0.5f - randDisp.y ),
+                                               randDisp, blockRayPck_AA_X0Y1 );
 
-        RAYPACKET_InitRays_with2DDisplacement(
-                m_camera, (SFVEC2F) blockPosI + SFVEC2F( 0.25f - randDisp.x, 0.25f - randDisp.y ),
-                randDisp, blockRayPck_AA_X1Y1_half );
+        RAYPACKET_InitRays_with2DDisplacement( m_camera,
+                                               (SFVEC2F) blockPosI + SFVEC2F( 0.25f - randDisp.x, 0.25f - randDisp.y ),
+                                               randDisp, blockRayPck_AA_X1Y1_half );
 
-        renderAntiAliasPackets( bgColor, hitPacket_X0Y0, hitPacket_AA_X1Y1, blockRayPck_AA_X1Y0,
-                                hitColor_AA_X1Y0 );
+        renderAntiAliasPackets( bgColor, hitPacket_X0Y0, hitPacket_AA_X1Y1, blockRayPck_AA_X1Y0, hitColor_AA_X1Y0 );
 
-        renderAntiAliasPackets( bgColor, hitPacket_X0Y0, hitPacket_AA_X1Y1, blockRayPck_AA_X0Y1,
-                                hitColor_AA_X0Y1 );
+        renderAntiAliasPackets( bgColor, hitPacket_X0Y0, hitPacket_AA_X1Y1, blockRayPck_AA_X0Y1, hitColor_AA_X0Y1 );
 
-        renderAntiAliasPackets( bgColor, hitPacket_X0Y0, hitPacket_AA_X1Y1,
-                                blockRayPck_AA_X1Y1_half, hitColor_AA_X0Y1_half );
+        renderAntiAliasPackets( bgColor, hitPacket_X0Y0, hitPacket_AA_X1Y1, blockRayPck_AA_X1Y1_half,
+                                hitColor_AA_X0Y1_half );
 
         // Average the result
         for( unsigned int i = 0; i < RAYPACKET_RAYS_PER_PACKET; ++i )
         {
-            hitColor_X0Y0[i] = ( hitColor_X0Y0[i] + hitColor_AA_X1Y1[i] + hitColor_AA_X1Y0[i] +
-                                 hitColor_AA_X0Y1[i] + hitColor_AA_X0Y1_half[i] ) *
-                    SFVEC4F( 1.0f / 5.0f );
+            hitColor_X0Y0[i] = ( hitColor_X0Y0[i] + hitColor_AA_X1Y1[i] + hitColor_AA_X1Y0[i] + hitColor_AA_X0Y1[i]
+                                 + hitColor_AA_X0Y1_half[i] )
+                               * SFVEC4F( 1.0f / 5.0f );
         }
     }
 
@@ -640,18 +607,14 @@ void RENDER_3D_RAYTRACE_BASE::renderBlockTracing( uint8_t* ptrPBO, signed int iB
 
                 if( hitPacket_X0Y0[i].m_hitresult == true )
                 {
-                    m_postShaderSsao.SetPixelData( bPos.x, bPos.y,
-                                                   hitPacket_X0Y0[i].m_HitInfo.m_HitNormal,
-                                                   hColor,
-                                                   blockPacket.m_ray[i].at(
-                                                           hitPacket_X0Y0[i].m_HitInfo.m_tHit ),
+                    m_postShaderSsao.SetPixelData( bPos.x, bPos.y, hitPacket_X0Y0[i].m_HitInfo.m_HitNormal, hColor,
+                                                   blockPacket.m_ray[i].at( hitPacket_X0Y0[i].m_HitInfo.m_tHit ),
                                                    hitPacket_X0Y0[i].m_HitInfo.m_tHit,
                                                    hitPacket_X0Y0[i].m_HitInfo.m_ShadowFactor );
                 }
                 else
                 {
-                    m_postShaderSsao.SetPixelData( bPos.x, bPos.y, SFVEC3F( 0.0f ), hColor,
-                                                   SFVEC3F( 0.0f ), 0, 1.0f );
+                    m_postShaderSsao.SetPixelData( bPos.x, bPos.y, SFVEC3F( 0.0f ), hColor, SFVEC3F( 0.0f ), 0, 1.0f );
                 }
 
                 renderFinalColor( ptr, hColor, false );
@@ -696,22 +659,22 @@ void RENDER_3D_RAYTRACE_BASE::postProcessShading( uint8_t* /* ptrPBO */ )
 
         for( size_t ii = 0; ii < parallelThreadCount; ++ii )
         {
-            std::thread t = std::thread( [&]()
-            {
-                for( size_t y = nextBlock.fetch_add( 1 ); y < m_realBufferSize.y;
-                     y = nextBlock.fetch_add( 1 ) )
-                {
-                    SFVEC3F* ptr = &m_shaderBuffer[ y * m_realBufferSize.x ];
-
-                    for( signed int x = 0; x < (int)m_realBufferSize.x; ++x )
+            std::thread t = std::thread(
+                    [&]()
                     {
-                        *ptr = m_postShaderSsao.Shade( SFVEC2I( x, y ) );
-                        ptr++;
-                    }
-                }
+                        for( size_t y = nextBlock.fetch_add( 1 ); y < m_realBufferSize.y; y = nextBlock.fetch_add( 1 ) )
+                        {
+                            SFVEC3F* ptr = &m_shaderBuffer[y * m_realBufferSize.x];
 
-                threadsFinished++;
-            } );
+                            for( signed int x = 0; x < (int) m_realBufferSize.x; ++x )
+                            {
+                                *ptr = m_postShaderSsao.Shade( SFVEC2I( x, y ) );
+                                ptr++;
+                            }
+                        }
+
+                        threadsFinished++;
+                    } );
 
             t.detach();
         }
@@ -744,35 +707,34 @@ void RENDER_3D_RAYTRACE_BASE::postProcessBlurFinish( uint8_t* ptrPBO )
 
         for( size_t ii = 0; ii < parallelThreadCount; ++ii )
         {
-            std::thread t = std::thread( [&]()
-            {
-                for( size_t y = nextBlock.fetch_add( 1 ); y < m_realBufferSize.y;
-                     y = nextBlock.fetch_add( 1 ) )
-                {
-                    uint8_t* ptr = &ptrPBO[ y * m_realBufferSize.x * 4 ];
-
-                    for( signed int x = 0; x < (int)m_realBufferSize.x; ++x )
+            std::thread t = std::thread(
+                    [&]()
                     {
-                        const SFVEC3F bluredShadeColor = m_postShaderSsao.Blur( SFVEC2I( x, y ) );
+                        for( size_t y = nextBlock.fetch_add( 1 ); y < m_realBufferSize.y; y = nextBlock.fetch_add( 1 ) )
+                        {
+                            uint8_t* ptr = &ptrPBO[y * m_realBufferSize.x * 4];
+
+                            for( signed int x = 0; x < (int) m_realBufferSize.x; ++x )
+                            {
+                                const SFVEC3F bluredShadeColor = m_postShaderSsao.Blur( SFVEC2I( x, y ) );
 
 #ifdef USE_SRGB_SPACE
-                        const SFVEC4F originColor = convertLinearToSRGBA(
-                                m_postShaderSsao.GetColorAtNotProtected( SFVEC2I( x, y ) ) );
+                                const SFVEC4F originColor = convertLinearToSRGBA(
+                                        m_postShaderSsao.GetColorAtNotProtected( SFVEC2I( x, y ) ) );
 #else
-                        const SFVEC4F originColor =
-                                m_postShaderSsao.GetColorAtNotProtected( SFVEC2I( x, y ) );
+                                const SFVEC4F originColor = m_postShaderSsao.GetColorAtNotProtected( SFVEC2I( x, y ) );
 #endif
-                        const SFVEC4F shadedColor = m_postShaderSsao.ApplyShadeColor(
-                                SFVEC2I( x, y ), originColor, bluredShadeColor );
+                                const SFVEC4F shadedColor = m_postShaderSsao.ApplyShadeColor(
+                                        SFVEC2I( x, y ), originColor, bluredShadeColor );
 
-                        renderFinalColor( ptr, shadedColor, false );
+                                renderFinalColor( ptr, shadedColor, false );
 
-                        ptr += 4;
-                    }
-                }
+                                ptr += 4;
+                            }
+                        }
 
-                threadsFinished++;
-            } );
+                        threadsFinished++;
+                    } );
 
             t.detach();
         }
@@ -794,597 +756,549 @@ void RENDER_3D_RAYTRACE_BASE::renderPreview( uint8_t* ptrPBO )
     m_isPreview = true;
 
     m_backgroundColorTop = ConvertSRGBAToLinear( premultiplyAlpha( m_boardAdapter.m_BgColorTop ) );
-    m_backgroundColorBottom =
-            ConvertSRGBAToLinear( premultiplyAlpha( m_boardAdapter.m_BgColorBot ) );
+    m_backgroundColorBottom = ConvertSRGBAToLinear( premultiplyAlpha( m_boardAdapter.m_BgColorBot ) );
 
     std::atomic<size_t> nextBlock( 0 );
     std::atomic<size_t> threadsFinished( 0 );
 
-    size_t parallelThreadCount = std::min<size_t>(
-            std::max<size_t>( std::thread::hardware_concurrency(), 2 ),
-            m_blockPositions.size() );
+    size_t parallelThreadCount =
+            std::min<size_t>( std::max<size_t>( std::thread::hardware_concurrency(), 2 ), m_blockPositions.size() );
 
     for( size_t ii = 0; ii < parallelThreadCount; ++ii )
     {
-        std::thread t = std::thread( [&]()
-        {
-            for( size_t iBlock = nextBlock.fetch_add( 1 ); iBlock < m_blockPositionsFast.size();
-                 iBlock = nextBlock.fetch_add( 1 ) )
-            {
-                const SFVEC2UI& windowPosUI = m_blockPositionsFast[ iBlock ];
-                const SFVEC2I windowsPos = SFVEC2I( windowPosUI.x + m_xoffset,
-                                                    windowPosUI.y + m_yoffset );
-
-                RAYPACKET blockPacket( m_camera, windowsPos, 4 );
-
-                HITINFO_PACKET hitPacket[RAYPACKET_RAYS_PER_PACKET];
-
-                // Initialize hitPacket with a "not hit" information
-                for( HITINFO_PACKET& packet : hitPacket )
+        std::thread t = std::thread(
+                [&]()
                 {
-                    packet.m_HitInfo.m_tHit = std::numeric_limits<float>::infinity();
-                    packet.m_HitInfo.m_acc_node_info = 0;
-                    packet.m_hitresult = false;
-                }
-
-                //  Intersect packet block
-                m_accelerator->Intersect( blockPacket, hitPacket );
-
-                // Calculate background gradient color
-                SFVEC4F bgColor[RAYPACKET_DIM];
-
-                SFVEC4F bgTopColor = m_backgroundColorTop;
-                SFVEC4F bgBotColor = m_backgroundColorBottom;
-
-                for( unsigned int y = 0; y < RAYPACKET_DIM; ++y )
-                {
-                    const float posYfactor =
-                            (float) ( windowsPos.y + y * 4.0f ) / (float) m_windowSize.y;
-
-                    bgColor[y] = bgTopColor * SFVEC4F( posYfactor )
-                                 + bgBotColor * ( SFVEC4F( 1.0f ) - SFVEC4F( posYfactor ) );
-                }
-
-                COLOR_RGBA hitColorShading[RAYPACKET_RAYS_PER_PACKET];
-
-                for( unsigned int i = 0; i < RAYPACKET_RAYS_PER_PACKET; ++i )
-                {
-                    const SFVEC4F bhColorY = bgColor[i / RAYPACKET_DIM];
-
-                    if( hitPacket[i].m_hitresult == true )
+                    for( size_t iBlock = nextBlock.fetch_add( 1 ); iBlock < m_blockPositionsFast.size();
+                         iBlock = nextBlock.fetch_add( 1 ) )
                     {
-                        const SFVEC4F hitColor = shadeHit( bhColorY, blockPacket.m_ray[i],
-                                                           hitPacket[i].m_HitInfo, false,
-                                                           0, false );
+                        const SFVEC2UI& windowPosUI = m_blockPositionsFast[iBlock];
+                        const SFVEC2I   windowsPos = SFVEC2I( windowPosUI.x + m_xoffset, windowPosUI.y + m_yoffset );
 
-                        hitColorShading[i] = COLOR_RGBA( hitColor );
-                    }
-                    else
-                        hitColorShading[i] = bhColorY;
-                }
+                        RAYPACKET blockPacket( m_camera, windowsPos, 4 );
 
-                COLOR_RGBA cLRB_old[( RAYPACKET_DIM - 1 )];
+                        HITINFO_PACKET hitPacket[RAYPACKET_RAYS_PER_PACKET];
 
-                for( unsigned int y = 0; y < ( RAYPACKET_DIM - 1 ); ++y )
-                {
-                    const SFVEC4F    bgColorY = bgColor[y];
-                    const COLOR_RGBA bgColorYRGB = COLOR_RGBA( bgColorY );
-
-                    // This stores cRTB from the last block to be reused next time in a cLTB pixel
-                    COLOR_RGBA cRTB_old;
-
-                    //RAY       cRTB_ray;
-                    //HITINFO   cRTB_hitInfo;
-
-                    for( unsigned int x = 0; x < ( RAYPACKET_DIM - 1 ); ++x )
-                    {
-                        //      pxl 0  pxl 1  pxl 2  pxl 3  pxl 4
-                        //        x0                          x1  ...
-                        //     .---------------------------.
-                        // y0  | cLT  | cxxx | cLRT | cxxx | cRT  |
-                        //     | cxxx | cLTC | cxxx | cRTC | cxxx |
-                        //     | cLTB | cxxx | cC   | cxxx | cRTB |
-                        //     | cxxx | cLBC | cxxx | cRBC | cxxx |
-                        //     '---------------------------'
-                        // y1  | cLB  | cxxx | cLRB | cxxx | cRB  |
-
-                        const unsigned int iLT = ( ( x + 0 ) + RAYPACKET_DIM * ( y + 0 ) );
-                        const unsigned int iRT = ( ( x + 1 ) + RAYPACKET_DIM * ( y + 0 ) );
-                        const unsigned int iLB = ( ( x + 0 ) + RAYPACKET_DIM * ( y + 1 ) );
-                        const unsigned int iRB = ( ( x + 1 ) + RAYPACKET_DIM * ( y + 1 ) );
-
-                        // !TODO: skip when there are no hits
-                        const COLOR_RGBA& cLT = hitColorShading[ iLT ];
-                        const COLOR_RGBA& cRT = hitColorShading[ iRT ];
-                        const COLOR_RGBA& cLB = hitColorShading[ iLB ];
-                        const COLOR_RGBA& cRB = hitColorShading[ iRB ];
-
-                        // Trace and shade cC
-                        COLOR_RGBA cC = bgColorYRGB;
-
-                        const SFVEC3F& oriLT = blockPacket.m_ray[ iLT ].m_Origin;
-                        const SFVEC3F& oriRB = blockPacket.m_ray[ iRB ].m_Origin;
-
-                        const SFVEC3F& dirLT = blockPacket.m_ray[ iLT ].m_Dir;
-                        const SFVEC3F& dirRB = blockPacket.m_ray[ iRB ].m_Dir;
-
-                        SFVEC3F oriC;
-                        SFVEC3F dirC;
-
-                        HITINFO centerHitInfo;
-                        centerHitInfo.m_tHit = std::numeric_limits<float>::infinity();
-
-                        bool hittedC = false;
-
-                        if( ( hitPacket[iLT].m_hitresult == true )
-                          || ( hitPacket[iRT].m_hitresult == true )
-                          || ( hitPacket[iLB].m_hitresult == true )
-                          || ( hitPacket[iRB].m_hitresult == true ) )
+                        // Initialize hitPacket with a "not hit" information
+                        for( HITINFO_PACKET& packet : hitPacket )
                         {
-                            oriC = ( oriLT + oriRB ) * 0.5f;
-                            dirC = glm::normalize( ( dirLT + dirRB ) * 0.5f );
-
-                            // Trace the center ray
-                            RAY centerRay;
-                            centerRay.Init( oriC, dirC );
-
-                            const unsigned int nodeLT = hitPacket[ iLT ].m_HitInfo.m_acc_node_info;
-                            const unsigned int nodeRT = hitPacket[ iRT ].m_HitInfo.m_acc_node_info;
-                            const unsigned int nodeLB = hitPacket[ iLB ].m_HitInfo.m_acc_node_info;
-                            const unsigned int nodeRB = hitPacket[ iRB ].m_HitInfo.m_acc_node_info;
-
-                            if( nodeLT != 0 )
-                                hittedC |= m_accelerator->Intersect( centerRay, centerHitInfo,
-                                                                     nodeLT );
-
-                            if( ( nodeRT != 0 ) && ( nodeRT != nodeLT ) )
-                                hittedC |= m_accelerator->Intersect( centerRay, centerHitInfo,
-                                                                     nodeRT );
-
-                            if( ( nodeLB != 0 ) && ( nodeLB != nodeLT ) && ( nodeLB != nodeRT ) )
-                                hittedC |= m_accelerator->Intersect( centerRay, centerHitInfo,
-                                                                     nodeLB );
-
-                            if( ( nodeRB != 0 ) && ( nodeRB != nodeLB ) && ( nodeRB != nodeLT )
-                              && ( nodeRB != nodeRT ) )
-                                hittedC |= m_accelerator->Intersect( centerRay, centerHitInfo,
-                                                                     nodeRB );
-
-                            if( hittedC )
-                            {
-                                cC = COLOR_RGBA( shadeHit( bgColorY, centerRay, centerHitInfo,
-                                                          false, 0, false ) );
-                            }
-                            else
-                            {
-                                centerHitInfo.m_tHit = std::numeric_limits<float>::infinity();
-                                hittedC = m_accelerator->Intersect( centerRay, centerHitInfo );
-
-                                if( hittedC )
-                                    cC = COLOR_RGBA( shadeHit( bgColorY, centerRay, centerHitInfo,
-                                                              false, 0, false ) );
-                            }
+                            packet.m_HitInfo.m_tHit = std::numeric_limits<float>::infinity();
+                            packet.m_HitInfo.m_acc_node_info = 0;
+                            packet.m_hitresult = false;
                         }
 
-                        // Trace and shade cLRT
-                        COLOR_RGBA cLRT = bgColorYRGB;
+                        //  Intersect packet block
+                        m_accelerator->Intersect( blockPacket, hitPacket );
 
-                        const SFVEC3F& oriRT = blockPacket.m_ray[ iRT ].m_Origin;
-                        const SFVEC3F& dirRT = blockPacket.m_ray[ iRT ].m_Dir;
+                        // Calculate background gradient color
+                        SFVEC4F bgColor[RAYPACKET_DIM];
 
-                        if( y == 0 )
+                        SFVEC4F bgTopColor = m_backgroundColorTop;
+                        SFVEC4F bgBotColor = m_backgroundColorBottom;
+
+                        for( unsigned int y = 0; y < RAYPACKET_DIM; ++y )
                         {
-                            // Trace the center ray
-                            RAY rayLRT;
-                            rayLRT.Init( ( oriLT + oriRT ) * 0.5f,
-                                         glm::normalize( ( dirLT + dirRT ) * 0.5f ) );
+                            const float posYfactor = (float) ( windowsPos.y + y * 4.0f ) / (float) m_windowSize.y;
 
-                            HITINFO hitInfoLRT;
-                            hitInfoLRT.m_tHit = std::numeric_limits<float>::infinity();
+                            bgColor[y] = bgTopColor * SFVEC4F( posYfactor )
+                                         + bgBotColor * ( SFVEC4F( 1.0f ) - SFVEC4F( posYfactor ) );
+                        }
 
-                            if( hitPacket[iLT].m_hitresult && hitPacket[iRT].m_hitresult
-                                && ( hitPacket[iLT].m_HitInfo.pHitObject
-                                     == hitPacket[iRT].m_HitInfo.pHitObject ) )
+                        COLOR_RGBA hitColorShading[RAYPACKET_RAYS_PER_PACKET];
+
+                        for( unsigned int i = 0; i < RAYPACKET_RAYS_PER_PACKET; ++i )
+                        {
+                            const SFVEC4F bhColorY = bgColor[i / RAYPACKET_DIM];
+
+                            if( hitPacket[i].m_hitresult == true )
                             {
-                                hitInfoLRT.pHitObject = hitPacket[ iLT ].m_HitInfo.pHitObject;
-                                hitInfoLRT.m_tHit = ( hitPacket[ iLT ].m_HitInfo.m_tHit +
-                                                      hitPacket[ iRT ].m_HitInfo.m_tHit ) * 0.5f;
-                                hitInfoLRT.m_HitNormal =
-                                        glm::normalize( ( hitPacket[iLT].m_HitInfo.m_HitNormal
-                                                          + hitPacket[iRT].m_HitInfo.m_HitNormal )
-                                                        * 0.5f );
+                                const SFVEC4F hitColor = shadeHit( bhColorY, blockPacket.m_ray[i],
+                                                                   hitPacket[i].m_HitInfo, false, 0, false );
 
-                                cLRT = COLOR_RGBA( shadeHit( bgColorY, rayLRT, hitInfoLRT, false,
-                                                             0, false ) );
-                                cLRT = BlendColor( cLRT, BlendColor( cLT, cRT ) );
+                                hitColorShading[i] = COLOR_RGBA( hitColor );
                             }
                             else
-                            {
-                                // If any hits
-                                if( hitPacket[ iLT ].m_hitresult || hitPacket[ iRT ].m_hitresult )
-                                {
-                                    const unsigned int nodeLT =
-                                            hitPacket[ iLT ].m_HitInfo.m_acc_node_info;
-                                    const unsigned int nodeRT =
-                                            hitPacket[ iRT ].m_HitInfo.m_acc_node_info;
+                                hitColorShading[i] = bhColorY;
+                        }
 
-                                    bool hittedLRT = false;
+                        COLOR_RGBA cLRB_old[( RAYPACKET_DIM - 1 )];
+
+                        for( unsigned int y = 0; y < ( RAYPACKET_DIM - 1 ); ++y )
+                        {
+                            const SFVEC4F    bgColorY = bgColor[y];
+                            const COLOR_RGBA bgColorYRGB = COLOR_RGBA( bgColorY );
+
+                            // This stores cRTB from the last block to be reused next time in a cLTB pixel
+                            COLOR_RGBA cRTB_old;
+
+                            //RAY       cRTB_ray;
+                            //HITINFO   cRTB_hitInfo;
+
+                            for( unsigned int x = 0; x < ( RAYPACKET_DIM - 1 ); ++x )
+                            {
+                                //      pxl 0  pxl 1  pxl 2  pxl 3  pxl 4
+                                //        x0                          x1  ...
+                                //     .---------------------------.
+                                // y0  | cLT  | cxxx | cLRT | cxxx | cRT  |
+                                //     | cxxx | cLTC | cxxx | cRTC | cxxx |
+                                //     | cLTB | cxxx | cC   | cxxx | cRTB |
+                                //     | cxxx | cLBC | cxxx | cRBC | cxxx |
+                                //     '---------------------------'
+                                // y1  | cLB  | cxxx | cLRB | cxxx | cRB  |
+
+                                const unsigned int iLT = ( ( x + 0 ) + RAYPACKET_DIM * ( y + 0 ) );
+                                const unsigned int iRT = ( ( x + 1 ) + RAYPACKET_DIM * ( y + 0 ) );
+                                const unsigned int iLB = ( ( x + 0 ) + RAYPACKET_DIM * ( y + 1 ) );
+                                const unsigned int iRB = ( ( x + 1 ) + RAYPACKET_DIM * ( y + 1 ) );
+
+                                // !TODO: skip when there are no hits
+                                const COLOR_RGBA& cLT = hitColorShading[iLT];
+                                const COLOR_RGBA& cRT = hitColorShading[iRT];
+                                const COLOR_RGBA& cLB = hitColorShading[iLB];
+                                const COLOR_RGBA& cRB = hitColorShading[iRB];
+
+                                // Trace and shade cC
+                                COLOR_RGBA cC = bgColorYRGB;
+
+                                const SFVEC3F& oriLT = blockPacket.m_ray[iLT].m_Origin;
+                                const SFVEC3F& oriRB = blockPacket.m_ray[iRB].m_Origin;
+
+                                const SFVEC3F& dirLT = blockPacket.m_ray[iLT].m_Dir;
+                                const SFVEC3F& dirRB = blockPacket.m_ray[iRB].m_Dir;
+
+                                SFVEC3F oriC;
+                                SFVEC3F dirC;
+
+                                HITINFO centerHitInfo;
+                                centerHitInfo.m_tHit = std::numeric_limits<float>::infinity();
+
+                                bool hittedC = false;
+
+                                if( ( hitPacket[iLT].m_hitresult == true ) || ( hitPacket[iRT].m_hitresult == true )
+                                    || ( hitPacket[iLB].m_hitresult == true )
+                                    || ( hitPacket[iRB].m_hitresult == true ) )
+                                {
+                                    oriC = ( oriLT + oriRB ) * 0.5f;
+                                    dirC = glm::normalize( ( dirLT + dirRB ) * 0.5f );
+
+                                    // Trace the center ray
+                                    RAY centerRay;
+                                    centerRay.Init( oriC, dirC );
+
+                                    const unsigned int nodeLT = hitPacket[iLT].m_HitInfo.m_acc_node_info;
+                                    const unsigned int nodeRT = hitPacket[iRT].m_HitInfo.m_acc_node_info;
+                                    const unsigned int nodeLB = hitPacket[iLB].m_HitInfo.m_acc_node_info;
+                                    const unsigned int nodeRB = hitPacket[iRB].m_HitInfo.m_acc_node_info;
 
                                     if( nodeLT != 0 )
-                                        hittedLRT |= m_accelerator->Intersect( rayLRT, hitInfoLRT,
-                                                                               nodeLT );
+                                        hittedC |= m_accelerator->Intersect( centerRay, centerHitInfo, nodeLT );
 
                                     if( ( nodeRT != 0 ) && ( nodeRT != nodeLT ) )
-                                        hittedLRT |= m_accelerator->Intersect( rayLRT, hitInfoLRT,
-                                                                               nodeRT );
+                                        hittedC |= m_accelerator->Intersect( centerRay, centerHitInfo, nodeRT );
 
-                                    if( hittedLRT )
-                                        cLRT = COLOR_RGBA( shadeHit( bgColorY, rayLRT, hitInfoLRT,
-                                                                    false, 0, false ) );
+                                    if( ( nodeLB != 0 ) && ( nodeLB != nodeLT ) && ( nodeLB != nodeRT ) )
+                                        hittedC |= m_accelerator->Intersect( centerRay, centerHitInfo, nodeLB );
+
+                                    if( ( nodeRB != 0 ) && ( nodeRB != nodeLB ) && ( nodeRB != nodeLT )
+                                        && ( nodeRB != nodeRT ) )
+                                        hittedC |= m_accelerator->Intersect( centerRay, centerHitInfo, nodeRB );
+
+                                    if( hittedC )
+                                    {
+                                        cC = COLOR_RGBA(
+                                                shadeHit( bgColorY, centerRay, centerHitInfo, false, 0, false ) );
+                                    }
                                     else
                                     {
-                                        hitInfoLRT.m_tHit = std::numeric_limits<float>::infinity();
+                                        centerHitInfo.m_tHit = std::numeric_limits<float>::infinity();
+                                        hittedC = m_accelerator->Intersect( centerRay, centerHitInfo );
 
-                                        if( m_accelerator->Intersect( rayLRT,hitInfoLRT ) )
-                                            cLRT = COLOR_RGBA( shadeHit( bgColorY, rayLRT,
-                                                                         hitInfoLRT, false,
-                                                                         0, false ) );
+                                        if( hittedC )
+                                            cC = COLOR_RGBA(
+                                                    shadeHit( bgColorY, centerRay, centerHitInfo, false, 0, false ) );
                                     }
                                 }
-                            }
-                        }
-                        else
-                        {
-                            cLRT = cLRB_old[x];
-                        }
 
-                        // Trace and shade cLTB
-                        COLOR_RGBA cLTB = bgColorYRGB;
+                                // Trace and shade cLRT
+                                COLOR_RGBA cLRT = bgColorYRGB;
 
-                        if( x == 0 )
-                        {
-                            const SFVEC3F &oriLB = blockPacket.m_ray[ iLB ].m_Origin;
-                            const SFVEC3F& dirLB = blockPacket.m_ray[ iLB ].m_Dir;
+                                const SFVEC3F& oriRT = blockPacket.m_ray[iRT].m_Origin;
+                                const SFVEC3F& dirRT = blockPacket.m_ray[iRT].m_Dir;
 
-                            // Trace the center ray
-                            RAY rayLTB;
-                            rayLTB.Init( ( oriLT + oriLB ) * 0.5f,
-                                         glm::normalize( ( dirLT + dirLB ) * 0.5f ) );
-
-                            HITINFO hitInfoLTB;
-                            hitInfoLTB.m_tHit = std::numeric_limits<float>::infinity();
-
-                            if( hitPacket[ iLT ].m_hitresult && hitPacket[ iLB ].m_hitresult
-                              && ( hitPacket[ iLT ].m_HitInfo.pHitObject ==
-                                   hitPacket[ iLB ].m_HitInfo.pHitObject ) )
-                            {
-                                hitInfoLTB.pHitObject = hitPacket[ iLT ].m_HitInfo.pHitObject;
-                                hitInfoLTB.m_tHit = ( hitPacket[ iLT ].m_HitInfo.m_tHit +
-                                                      hitPacket[ iLB ].m_HitInfo.m_tHit ) * 0.5f;
-                                hitInfoLTB.m_HitNormal =
-                                        glm::normalize( ( hitPacket[iLT].m_HitInfo.m_HitNormal
-                                                          + hitPacket[iLB].m_HitInfo.m_HitNormal )
-                                                        * 0.5f );
-                                cLTB = COLOR_RGBA(
-                                        shadeHit( bgColorY, rayLTB, hitInfoLTB, false, 0, false ) );
-                                cLTB = BlendColor( cLTB, BlendColor( cLT, cLB) );
-                            }
-                            else
-                            {
-                                // If any hits
-                                if( hitPacket[ iLT ].m_hitresult || hitPacket[ iLB ].m_hitresult )
+                                if( y == 0 )
                                 {
-                                    const unsigned int nodeLT =
-                                            hitPacket[ iLT ].m_HitInfo.m_acc_node_info;
-                                    const unsigned int nodeLB =
-                                            hitPacket[ iLB ].m_HitInfo.m_acc_node_info;
+                                    // Trace the center ray
+                                    RAY rayLRT;
+                                    rayLRT.Init( ( oriLT + oriRT ) * 0.5f, glm::normalize( ( dirLT + dirRT ) * 0.5f ) );
 
-                                    bool hittedLTB = false;
+                                    HITINFO hitInfoLRT;
+                                    hitInfoLRT.m_tHit = std::numeric_limits<float>::infinity();
 
-                                    if( nodeLT != 0 )
-                                        hittedLTB |= m_accelerator->Intersect( rayLTB, hitInfoLTB,
-                                                                               nodeLT );
+                                    if( hitPacket[iLT].m_hitresult && hitPacket[iRT].m_hitresult
+                                        && ( hitPacket[iLT].m_HitInfo.pHitObject
+                                             == hitPacket[iRT].m_HitInfo.pHitObject ) )
+                                    {
+                                        hitInfoLRT.pHitObject = hitPacket[iLT].m_HitInfo.pHitObject;
+                                        hitInfoLRT.m_tHit =
+                                                ( hitPacket[iLT].m_HitInfo.m_tHit + hitPacket[iRT].m_HitInfo.m_tHit )
+                                                * 0.5f;
+                                        hitInfoLRT.m_HitNormal =
+                                                glm::normalize( ( hitPacket[iLT].m_HitInfo.m_HitNormal
+                                                                  + hitPacket[iRT].m_HitInfo.m_HitNormal )
+                                                                * 0.5f );
 
-                                    if( ( nodeLB != 0 ) && ( nodeLB != nodeLT ) )
-                                        hittedLTB |= m_accelerator->Intersect( rayLTB, hitInfoLTB,
-                                                                               nodeLB );
-
-                                    if( hittedLTB )
-                                        cLTB = COLOR_RGBA( shadeHit( bgColorY, rayLTB, hitInfoLTB,
-                                                                     false, 0, false ) );
+                                        cLRT = COLOR_RGBA( shadeHit( bgColorY, rayLRT, hitInfoLRT, false, 0, false ) );
+                                        cLRT = BlendColor( cLRT, BlendColor( cLT, cRT ) );
+                                    }
                                     else
                                     {
-                                        hitInfoLTB.m_tHit = std::numeric_limits<float>::infinity();
+                                        // If any hits
+                                        if( hitPacket[iLT].m_hitresult || hitPacket[iRT].m_hitresult )
+                                        {
+                                            const unsigned int nodeLT = hitPacket[iLT].m_HitInfo.m_acc_node_info;
+                                            const unsigned int nodeRT = hitPacket[iRT].m_HitInfo.m_acc_node_info;
 
-                                        if( m_accelerator->Intersect( rayLTB, hitInfoLTB ) )
-                                            cLTB = COLOR_RGBA( shadeHit( bgColorY, rayLTB,
-                                                                         hitInfoLTB, false,
-                                                                         0, false ) );
+                                            bool hittedLRT = false;
+
+                                            if( nodeLT != 0 )
+                                                hittedLRT |= m_accelerator->Intersect( rayLRT, hitInfoLRT, nodeLT );
+
+                                            if( ( nodeRT != 0 ) && ( nodeRT != nodeLT ) )
+                                                hittedLRT |= m_accelerator->Intersect( rayLRT, hitInfoLRT, nodeRT );
+
+                                            if( hittedLRT )
+                                                cLRT = COLOR_RGBA(
+                                                        shadeHit( bgColorY, rayLRT, hitInfoLRT, false, 0, false ) );
+                                            else
+                                            {
+                                                hitInfoLRT.m_tHit = std::numeric_limits<float>::infinity();
+
+                                                if( m_accelerator->Intersect( rayLRT, hitInfoLRT ) )
+                                                    cLRT = COLOR_RGBA(
+                                                            shadeHit( bgColorY, rayLRT, hitInfoLRT, false, 0, false ) );
+                                            }
+                                        }
                                     }
-                                }
-                            }
-                        }
-                        else
-                        {
-                            cLTB = cRTB_old;
-                        }
-
-                        // Trace and shade cRTB
-                        COLOR_RGBA cRTB = bgColorYRGB;
-
-                        // Trace the center ray
-                        RAY rayRTB;
-                        rayRTB.Init( ( oriRT + oriRB ) * 0.5f,
-                                     glm::normalize( ( dirRT + dirRB ) * 0.5f ) );
-
-                        HITINFO hitInfoRTB;
-                        hitInfoRTB.m_tHit = std::numeric_limits<float>::infinity();
-
-                        if( hitPacket[ iRT ].m_hitresult && hitPacket[ iRB ].m_hitresult
-                          && ( hitPacket[ iRT ].m_HitInfo.pHitObject ==
-                               hitPacket[ iRB ].m_HitInfo.pHitObject ) )
-                        {
-                            hitInfoRTB.pHitObject = hitPacket[ iRT ].m_HitInfo.pHitObject;
-
-                            hitInfoRTB.m_tHit = ( hitPacket[ iRT ].m_HitInfo.m_tHit +
-                                                  hitPacket[ iRB ].m_HitInfo.m_tHit ) * 0.5f;
-
-                            hitInfoRTB.m_HitNormal =
-                                    glm::normalize( ( hitPacket[iRT].m_HitInfo.m_HitNormal
-                                                      + hitPacket[iRB].m_HitInfo.m_HitNormal )
-                                                    * 0.5f );
-
-                            cRTB = COLOR_RGBA( shadeHit( bgColorY, rayRTB, hitInfoRTB, false, 0,
-                                                         false ) );
-                            cRTB = BlendColor( cRTB, BlendColor( cRT, cRB ) );
-                        }
-                        else
-                        {
-                            // If any hits
-                            if( hitPacket[ iRT ].m_hitresult || hitPacket[ iRB ].m_hitresult )
-                            {
-                                const unsigned int nodeRT =
-                                        hitPacket[ iRT ].m_HitInfo.m_acc_node_info;
-                                const unsigned int nodeRB =
-                                        hitPacket[ iRB ].m_HitInfo.m_acc_node_info;
-
-                                bool hittedRTB = false;
-
-                                if( nodeRT != 0 )
-                                    hittedRTB |= m_accelerator->Intersect( rayRTB, hitInfoRTB,
-                                                                           nodeRT );
-
-                                if( ( nodeRB != 0 ) && ( nodeRB != nodeRT ) )
-                                    hittedRTB |= m_accelerator->Intersect( rayRTB, hitInfoRTB,
-                                                                           nodeRB );
-
-                                if( hittedRTB )
-                                {
-                                    cRTB = COLOR_RGBA( shadeHit( bgColorY, rayRTB, hitInfoRTB,
-                                                                 false, 0, false) );
                                 }
                                 else
                                 {
-                                    hitInfoRTB.m_tHit = std::numeric_limits<float>::infinity();
-
-                                    if( m_accelerator->Intersect( rayRTB, hitInfoRTB ) )
-                                        cRTB = COLOR_RGBA( shadeHit( bgColorY, rayRTB, hitInfoRTB,
-                                                                     false, 0, false ) );
+                                    cLRT = cLRB_old[x];
                                 }
-                            }
-                        }
 
-                        cRTB_old = cRTB;
+                                // Trace and shade cLTB
+                                COLOR_RGBA cLTB = bgColorYRGB;
 
-                        // Trace and shade cLRB
-                        COLOR_RGBA cLRB = bgColorYRGB;
-
-                        const SFVEC3F& oriLB = blockPacket.m_ray[ iLB ].m_Origin;
-                        const SFVEC3F& dirLB = blockPacket.m_ray[ iLB ].m_Dir;
-
-                        // Trace the center ray
-                        RAY rayLRB;
-                        rayLRB.Init( ( oriLB + oriRB ) * 0.5f,
-                                     glm::normalize( ( dirLB + dirRB ) * 0.5f ) );
-
-                        HITINFO hitInfoLRB;
-                        hitInfoLRB.m_tHit = std::numeric_limits<float>::infinity();
-
-                        if( hitPacket[iLB].m_hitresult && hitPacket[iRB].m_hitresult
-                            && ( hitPacket[iLB].m_HitInfo.pHitObject ==
-                                 hitPacket[iRB].m_HitInfo.pHitObject ) )
-                        {
-                            hitInfoLRB.pHitObject = hitPacket[ iLB ].m_HitInfo.pHitObject;
-
-                            hitInfoLRB.m_tHit = ( hitPacket[ iLB ].m_HitInfo.m_tHit +
-                                                  hitPacket[ iRB ].m_HitInfo.m_tHit ) * 0.5f;
-
-                            hitInfoLRB.m_HitNormal =
-                                    glm::normalize( ( hitPacket[iLB].m_HitInfo.m_HitNormal
-                                                      + hitPacket[iRB].m_HitInfo.m_HitNormal )
-                                                    * 0.5f );
-
-                            cLRB = COLOR_RGBA( shadeHit( bgColorY, rayLRB, hitInfoLRB, false, 0,
-                                                         false ) );
-                            cLRB = BlendColor( cLRB, BlendColor( cLB, cRB ) );
-                        }
-                        else
-                        {
-                            // If any hits
-                            if( hitPacket[ iLB ].m_hitresult || hitPacket[ iRB ].m_hitresult )
-                            {
-                                const unsigned int nodeLB =
-                                        hitPacket[ iLB ].m_HitInfo.m_acc_node_info;
-                                const unsigned int nodeRB =
-                                        hitPacket[ iRB ].m_HitInfo.m_acc_node_info;
-
-                                bool hittedLRB = false;
-
-                                if( nodeLB != 0 )
-                                    hittedLRB |= m_accelerator->Intersect( rayLRB, hitInfoLRB,
-                                                                           nodeLB );
-
-                                if( ( nodeRB != 0 ) && ( nodeRB != nodeLB ) )
-                                    hittedLRB |= m_accelerator->Intersect( rayLRB, hitInfoLRB,
-                                                                           nodeRB );
-
-                                if( hittedLRB )
+                                if( x == 0 )
                                 {
-                                    cLRB = COLOR_RGBA( shadeHit( bgColorY, rayLRB, hitInfoLRB,
-                                                                 false, 0, false ) );
+                                    const SFVEC3F& oriLB = blockPacket.m_ray[iLB].m_Origin;
+                                    const SFVEC3F& dirLB = blockPacket.m_ray[iLB].m_Dir;
+
+                                    // Trace the center ray
+                                    RAY rayLTB;
+                                    rayLTB.Init( ( oriLT + oriLB ) * 0.5f, glm::normalize( ( dirLT + dirLB ) * 0.5f ) );
+
+                                    HITINFO hitInfoLTB;
+                                    hitInfoLTB.m_tHit = std::numeric_limits<float>::infinity();
+
+                                    if( hitPacket[iLT].m_hitresult && hitPacket[iLB].m_hitresult
+                                        && ( hitPacket[iLT].m_HitInfo.pHitObject
+                                             == hitPacket[iLB].m_HitInfo.pHitObject ) )
+                                    {
+                                        hitInfoLTB.pHitObject = hitPacket[iLT].m_HitInfo.pHitObject;
+                                        hitInfoLTB.m_tHit =
+                                                ( hitPacket[iLT].m_HitInfo.m_tHit + hitPacket[iLB].m_HitInfo.m_tHit )
+                                                * 0.5f;
+                                        hitInfoLTB.m_HitNormal =
+                                                glm::normalize( ( hitPacket[iLT].m_HitInfo.m_HitNormal
+                                                                  + hitPacket[iLB].m_HitInfo.m_HitNormal )
+                                                                * 0.5f );
+                                        cLTB = COLOR_RGBA( shadeHit( bgColorY, rayLTB, hitInfoLTB, false, 0, false ) );
+                                        cLTB = BlendColor( cLTB, BlendColor( cLT, cLB ) );
+                                    }
+                                    else
+                                    {
+                                        // If any hits
+                                        if( hitPacket[iLT].m_hitresult || hitPacket[iLB].m_hitresult )
+                                        {
+                                            const unsigned int nodeLT = hitPacket[iLT].m_HitInfo.m_acc_node_info;
+                                            const unsigned int nodeLB = hitPacket[iLB].m_HitInfo.m_acc_node_info;
+
+                                            bool hittedLTB = false;
+
+                                            if( nodeLT != 0 )
+                                                hittedLTB |= m_accelerator->Intersect( rayLTB, hitInfoLTB, nodeLT );
+
+                                            if( ( nodeLB != 0 ) && ( nodeLB != nodeLT ) )
+                                                hittedLTB |= m_accelerator->Intersect( rayLTB, hitInfoLTB, nodeLB );
+
+                                            if( hittedLTB )
+                                                cLTB = COLOR_RGBA(
+                                                        shadeHit( bgColorY, rayLTB, hitInfoLTB, false, 0, false ) );
+                                            else
+                                            {
+                                                hitInfoLTB.m_tHit = std::numeric_limits<float>::infinity();
+
+                                                if( m_accelerator->Intersect( rayLTB, hitInfoLTB ) )
+                                                    cLTB = COLOR_RGBA(
+                                                            shadeHit( bgColorY, rayLTB, hitInfoLTB, false, 0, false ) );
+                                            }
+                                        }
+                                    }
                                 }
                                 else
                                 {
-                                    hitInfoLRB.m_tHit = std::numeric_limits<float>::infinity();
-
-                                    if( m_accelerator->Intersect( rayLRB, hitInfoLRB ) )
-                                        cLRB = COLOR_RGBA( shadeHit( bgColorY, rayLRB, hitInfoLRB,
-                                                                     false, 0, false ) );
+                                    cLTB = cRTB_old;
                                 }
+
+                                // Trace and shade cRTB
+                                COLOR_RGBA cRTB = bgColorYRGB;
+
+                                // Trace the center ray
+                                RAY rayRTB;
+                                rayRTB.Init( ( oriRT + oriRB ) * 0.5f, glm::normalize( ( dirRT + dirRB ) * 0.5f ) );
+
+                                HITINFO hitInfoRTB;
+                                hitInfoRTB.m_tHit = std::numeric_limits<float>::infinity();
+
+                                if( hitPacket[iRT].m_hitresult && hitPacket[iRB].m_hitresult
+                                    && ( hitPacket[iRT].m_HitInfo.pHitObject == hitPacket[iRB].m_HitInfo.pHitObject ) )
+                                {
+                                    hitInfoRTB.pHitObject = hitPacket[iRT].m_HitInfo.pHitObject;
+
+                                    hitInfoRTB.m_tHit =
+                                            ( hitPacket[iRT].m_HitInfo.m_tHit + hitPacket[iRB].m_HitInfo.m_tHit )
+                                            * 0.5f;
+
+                                    hitInfoRTB.m_HitNormal = glm::normalize( ( hitPacket[iRT].m_HitInfo.m_HitNormal
+                                                                               + hitPacket[iRB].m_HitInfo.m_HitNormal )
+                                                                             * 0.5f );
+
+                                    cRTB = COLOR_RGBA( shadeHit( bgColorY, rayRTB, hitInfoRTB, false, 0, false ) );
+                                    cRTB = BlendColor( cRTB, BlendColor( cRT, cRB ) );
+                                }
+                                else
+                                {
+                                    // If any hits
+                                    if( hitPacket[iRT].m_hitresult || hitPacket[iRB].m_hitresult )
+                                    {
+                                        const unsigned int nodeRT = hitPacket[iRT].m_HitInfo.m_acc_node_info;
+                                        const unsigned int nodeRB = hitPacket[iRB].m_HitInfo.m_acc_node_info;
+
+                                        bool hittedRTB = false;
+
+                                        if( nodeRT != 0 )
+                                            hittedRTB |= m_accelerator->Intersect( rayRTB, hitInfoRTB, nodeRT );
+
+                                        if( ( nodeRB != 0 ) && ( nodeRB != nodeRT ) )
+                                            hittedRTB |= m_accelerator->Intersect( rayRTB, hitInfoRTB, nodeRB );
+
+                                        if( hittedRTB )
+                                        {
+                                            cRTB = COLOR_RGBA(
+                                                    shadeHit( bgColorY, rayRTB, hitInfoRTB, false, 0, false ) );
+                                        }
+                                        else
+                                        {
+                                            hitInfoRTB.m_tHit = std::numeric_limits<float>::infinity();
+
+                                            if( m_accelerator->Intersect( rayRTB, hitInfoRTB ) )
+                                                cRTB = COLOR_RGBA(
+                                                        shadeHit( bgColorY, rayRTB, hitInfoRTB, false, 0, false ) );
+                                        }
+                                    }
+                                }
+
+                                cRTB_old = cRTB;
+
+                                // Trace and shade cLRB
+                                COLOR_RGBA cLRB = bgColorYRGB;
+
+                                const SFVEC3F& oriLB = blockPacket.m_ray[iLB].m_Origin;
+                                const SFVEC3F& dirLB = blockPacket.m_ray[iLB].m_Dir;
+
+                                // Trace the center ray
+                                RAY rayLRB;
+                                rayLRB.Init( ( oriLB + oriRB ) * 0.5f, glm::normalize( ( dirLB + dirRB ) * 0.5f ) );
+
+                                HITINFO hitInfoLRB;
+                                hitInfoLRB.m_tHit = std::numeric_limits<float>::infinity();
+
+                                if( hitPacket[iLB].m_hitresult && hitPacket[iRB].m_hitresult
+                                    && ( hitPacket[iLB].m_HitInfo.pHitObject == hitPacket[iRB].m_HitInfo.pHitObject ) )
+                                {
+                                    hitInfoLRB.pHitObject = hitPacket[iLB].m_HitInfo.pHitObject;
+
+                                    hitInfoLRB.m_tHit =
+                                            ( hitPacket[iLB].m_HitInfo.m_tHit + hitPacket[iRB].m_HitInfo.m_tHit )
+                                            * 0.5f;
+
+                                    hitInfoLRB.m_HitNormal = glm::normalize( ( hitPacket[iLB].m_HitInfo.m_HitNormal
+                                                                               + hitPacket[iRB].m_HitInfo.m_HitNormal )
+                                                                             * 0.5f );
+
+                                    cLRB = COLOR_RGBA( shadeHit( bgColorY, rayLRB, hitInfoLRB, false, 0, false ) );
+                                    cLRB = BlendColor( cLRB, BlendColor( cLB, cRB ) );
+                                }
+                                else
+                                {
+                                    // If any hits
+                                    if( hitPacket[iLB].m_hitresult || hitPacket[iRB].m_hitresult )
+                                    {
+                                        const unsigned int nodeLB = hitPacket[iLB].m_HitInfo.m_acc_node_info;
+                                        const unsigned int nodeRB = hitPacket[iRB].m_HitInfo.m_acc_node_info;
+
+                                        bool hittedLRB = false;
+
+                                        if( nodeLB != 0 )
+                                            hittedLRB |= m_accelerator->Intersect( rayLRB, hitInfoLRB, nodeLB );
+
+                                        if( ( nodeRB != 0 ) && ( nodeRB != nodeLB ) )
+                                            hittedLRB |= m_accelerator->Intersect( rayLRB, hitInfoLRB, nodeRB );
+
+                                        if( hittedLRB )
+                                        {
+                                            cLRB = COLOR_RGBA(
+                                                    shadeHit( bgColorY, rayLRB, hitInfoLRB, false, 0, false ) );
+                                        }
+                                        else
+                                        {
+                                            hitInfoLRB.m_tHit = std::numeric_limits<float>::infinity();
+
+                                            if( m_accelerator->Intersect( rayLRB, hitInfoLRB ) )
+                                                cLRB = COLOR_RGBA(
+                                                        shadeHit( bgColorY, rayLRB, hitInfoLRB, false, 0, false ) );
+                                        }
+                                    }
+                                }
+
+                                cLRB_old[x] = cLRB;
+
+                                // Trace and shade cLTC
+                                COLOR_RGBA cLTC = BlendColor( cLT, cC );
+
+                                if( hitPacket[iLT].m_hitresult || hittedC )
+                                {
+                                    // Trace the center ray
+                                    RAY rayLTC;
+                                    rayLTC.Init( ( oriLT + oriC ) * 0.5f, glm::normalize( ( dirLT + dirC ) * 0.5f ) );
+
+                                    HITINFO hitInfoLTC;
+                                    hitInfoLTC.m_tHit = std::numeric_limits<float>::infinity();
+
+                                    bool hitted = false;
+
+                                    if( hittedC )
+                                        hitted = centerHitInfo.pHitObject->Intersect( rayLTC, hitInfoLTC );
+                                    else if( hitPacket[iLT].m_hitresult )
+                                        hitted = hitPacket[iLT].m_HitInfo.pHitObject->Intersect( rayLTC, hitInfoLTC );
+
+                                    if( hitted )
+                                        cLTC = COLOR_RGBA( shadeHit( bgColorY, rayLTC, hitInfoLTC, false, 0, false ) );
+                                }
+
+                                // Trace and shade cRTC
+                                COLOR_RGBA cRTC = BlendColor( cRT, cC );
+
+                                if( hitPacket[iRT].m_hitresult || hittedC )
+                                {
+                                    // Trace the center ray
+                                    RAY rayRTC;
+                                    rayRTC.Init( ( oriRT + oriC ) * 0.5f, glm::normalize( ( dirRT + dirC ) * 0.5f ) );
+
+                                    HITINFO hitInfoRTC;
+                                    hitInfoRTC.m_tHit = std::numeric_limits<float>::infinity();
+
+                                    bool hitted = false;
+
+                                    if( hittedC )
+                                        hitted = centerHitInfo.pHitObject->Intersect( rayRTC, hitInfoRTC );
+                                    else if( hitPacket[iRT].m_hitresult )
+                                        hitted = hitPacket[iRT].m_HitInfo.pHitObject->Intersect( rayRTC, hitInfoRTC );
+
+                                    if( hitted )
+                                        cRTC = COLOR_RGBA( shadeHit( bgColorY, rayRTC, hitInfoRTC, false, 0, false ) );
+                                }
+
+                                // Trace and shade cLBC
+                                COLOR_RGBA cLBC = BlendColor( cLB, cC );
+
+                                if( hitPacket[iLB].m_hitresult || hittedC )
+                                {
+                                    // Trace the center ray
+                                    RAY rayLBC;
+                                    rayLBC.Init( ( oriLB + oriC ) * 0.5f, glm::normalize( ( dirLB + dirC ) * 0.5f ) );
+
+                                    HITINFO hitInfoLBC;
+                                    hitInfoLBC.m_tHit = std::numeric_limits<float>::infinity();
+
+                                    bool hitted = false;
+
+                                    if( hittedC )
+                                        hitted = centerHitInfo.pHitObject->Intersect( rayLBC, hitInfoLBC );
+                                    else if( hitPacket[iLB].m_hitresult )
+                                        hitted = hitPacket[iLB].m_HitInfo.pHitObject->Intersect( rayLBC, hitInfoLBC );
+
+                                    if( hitted )
+                                        cLBC = COLOR_RGBA( shadeHit( bgColorY, rayLBC, hitInfoLBC, false, 0, false ) );
+                                }
+
+                                // Trace and shade cRBC
+                                COLOR_RGBA cRBC = BlendColor( cRB, cC );
+
+                                if( hitPacket[iRB].m_hitresult || hittedC )
+                                {
+                                    // Trace the center ray
+                                    RAY rayRBC;
+                                    rayRBC.Init( ( oriRB + oriC ) * 0.5f, glm::normalize( ( dirRB + dirC ) * 0.5f ) );
+
+                                    HITINFO hitInfoRBC;
+                                    hitInfoRBC.m_tHit = std::numeric_limits<float>::infinity();
+
+                                    bool hitted = false;
+
+                                    if( hittedC )
+                                        hitted = centerHitInfo.pHitObject->Intersect( rayRBC, hitInfoRBC );
+                                    else if( hitPacket[iRB].m_hitresult )
+                                        hitted = hitPacket[iRB].m_HitInfo.pHitObject->Intersect( rayRBC, hitInfoRBC );
+
+                                    if( hitted )
+                                        cRBC = COLOR_RGBA( shadeHit( bgColorY, rayRBC, hitInfoRBC, false, 0, false ) );
+                                }
+
+                                // Set pixel colors
+                                uint8_t* ptr =
+                                        &ptrPBO[( 4 * x + m_blockPositionsFast[iBlock].x
+                                                  + m_realBufferSize.x * ( m_blockPositionsFast[iBlock].y + 4 * y ) )
+                                                * 4];
+
+                                SetPixelSRGBA( ptr + 0, cLT );
+                                SetPixelSRGBA( ptr + 4, BlendColor( cLT, cLRT, cLTC ) );
+                                SetPixelSRGBA( ptr + 8, cLRT );
+                                SetPixelSRGBA( ptr + 12, BlendColor( cLRT, cRT, cRTC ) );
+
+                                ptr += m_realBufferSize.x * 4;
+                                SetPixelSRGBA( ptr + 0, BlendColor( cLT, cLTB, cLTC ) );
+                                SetPixelSRGBA( ptr + 4, BlendColor( cLTC, BlendColor( cLT, cC ) ) );
+                                SetPixelSRGBA( ptr + 8, BlendColor( cC, BlendColor( cLRT, cLTC, cRTC ) ) );
+                                SetPixelSRGBA( ptr + 12, BlendColor( cRTC, BlendColor( cRT, cC ) ) );
+
+                                ptr += m_realBufferSize.x * 4;
+                                SetPixelSRGBA( ptr + 0, cLTB );
+                                SetPixelSRGBA( ptr + 4, BlendColor( cC, BlendColor( cLTB, cLTC, cLBC ) ) );
+                                SetPixelSRGBA( ptr + 8, cC );
+                                SetPixelSRGBA( ptr + 12, BlendColor( cC, BlendColor( cRTB, cRTC, cRBC ) ) );
+
+                                ptr += m_realBufferSize.x * 4;
+                                SetPixelSRGBA( ptr + 0, BlendColor( cLB, cLTB, cLBC ) );
+                                SetPixelSRGBA( ptr + 4, BlendColor( cLBC, BlendColor( cLB, cC ) ) );
+                                SetPixelSRGBA( ptr + 8, BlendColor( cC, BlendColor( cLRB, cLBC, cRBC ) ) );
+                                SetPixelSRGBA( ptr + 12, BlendColor( cRBC, BlendColor( cRB, cC ) ) );
                             }
                         }
-
-                        cLRB_old[x] = cLRB;
-
-                        // Trace and shade cLTC
-                        COLOR_RGBA cLTC = BlendColor( cLT , cC );
-
-                        if( hitPacket[ iLT ].m_hitresult || hittedC )
-                        {
-                            // Trace the center ray
-                            RAY rayLTC;
-                            rayLTC.Init( ( oriLT + oriC ) * 0.5f,
-                                         glm::normalize( ( dirLT + dirC ) * 0.5f ) );
-
-                            HITINFO hitInfoLTC;
-                            hitInfoLTC.m_tHit = std::numeric_limits<float>::infinity();
-
-                            bool hitted = false;
-
-                            if( hittedC )
-                                hitted = centerHitInfo.pHitObject->Intersect( rayLTC, hitInfoLTC );
-                            else if( hitPacket[ iLT ].m_hitresult )
-                                hitted = hitPacket[ iLT ].m_HitInfo.pHitObject->Intersect(
-                                        rayLTC,
-                                        hitInfoLTC );
-
-                            if( hitted )
-                                cLTC = COLOR_RGBA( shadeHit( bgColorY, rayLTC, hitInfoLTC, false,
-                                                             0, false ) );
-                        }
-
-                        // Trace and shade cRTC
-                        COLOR_RGBA cRTC = BlendColor( cRT , cC );
-
-                        if( hitPacket[ iRT ].m_hitresult || hittedC )
-                        {
-                            // Trace the center ray
-                            RAY rayRTC;
-                            rayRTC.Init( ( oriRT + oriC ) * 0.5f,
-                                         glm::normalize( ( dirRT + dirC ) * 0.5f ) );
-
-                            HITINFO hitInfoRTC;
-                            hitInfoRTC.m_tHit = std::numeric_limits<float>::infinity();
-
-                            bool hitted = false;
-
-                            if( hittedC )
-                                hitted = centerHitInfo.pHitObject->Intersect( rayRTC, hitInfoRTC );
-                            else if( hitPacket[ iRT ].m_hitresult )
-                                hitted = hitPacket[iRT].m_HitInfo.pHitObject->Intersect(
-                                        rayRTC, hitInfoRTC );
-
-                            if( hitted )
-                                cRTC = COLOR_RGBA( shadeHit( bgColorY, rayRTC, hitInfoRTC, false,
-                                                             0, false ) );
-                        }
-
-                        // Trace and shade cLBC
-                        COLOR_RGBA cLBC = BlendColor( cLB , cC );
-
-                        if( hitPacket[ iLB ].m_hitresult || hittedC )
-                        {
-                            // Trace the center ray
-                            RAY rayLBC;
-                            rayLBC.Init( ( oriLB + oriC ) * 0.5f,
-                                         glm::normalize( ( dirLB + dirC ) * 0.5f ) );
-
-                            HITINFO hitInfoLBC;
-                            hitInfoLBC.m_tHit = std::numeric_limits<float>::infinity();
-
-                            bool hitted = false;
-
-                            if( hittedC )
-                                hitted = centerHitInfo.pHitObject->Intersect( rayLBC, hitInfoLBC );
-                            else if( hitPacket[ iLB ].m_hitresult )
-                                hitted = hitPacket[iLB].m_HitInfo.pHitObject->Intersect(
-                                        rayLBC, hitInfoLBC );
-
-                            if( hitted )
-                                cLBC = COLOR_RGBA( shadeHit( bgColorY, rayLBC, hitInfoLBC, false,
-                                                             0, false ) );
-                        }
-
-                        // Trace and shade cRBC
-                        COLOR_RGBA cRBC = BlendColor( cRB , cC );
-
-                        if( hitPacket[ iRB ].m_hitresult || hittedC )
-                        {
-                            // Trace the center ray
-                            RAY rayRBC;
-                            rayRBC.Init( ( oriRB + oriC ) * 0.5f,
-                                         glm::normalize( ( dirRB + dirC ) * 0.5f ) );
-
-                            HITINFO hitInfoRBC;
-                            hitInfoRBC.m_tHit = std::numeric_limits<float>::infinity();
-
-                            bool hitted = false;
-
-                            if( hittedC )
-                                hitted = centerHitInfo.pHitObject->Intersect( rayRBC, hitInfoRBC );
-                            else if( hitPacket[ iRB ].m_hitresult )
-                                hitted = hitPacket[iRB].m_HitInfo.pHitObject->Intersect(
-                                        rayRBC, hitInfoRBC );
-
-                            if( hitted )
-                                cRBC = COLOR_RGBA( shadeHit( bgColorY, rayRBC, hitInfoRBC, false,
-                                                             0, false ) );
-                        }
-
-                        // Set pixel colors
-                        uint8_t* ptr =
-                                &ptrPBO[( 4 * x + m_blockPositionsFast[iBlock].x
-                                          + m_realBufferSize.x
-                                          * ( m_blockPositionsFast[iBlock].y + 4 * y ) ) * 4];
-
-                        SetPixelSRGBA( ptr +  0, cLT );
-                        SetPixelSRGBA( ptr +  4, BlendColor( cLT, cLRT, cLTC ) );
-                        SetPixelSRGBA( ptr +  8, cLRT );
-                        SetPixelSRGBA( ptr + 12, BlendColor( cLRT, cRT, cRTC ) );
-
-                        ptr += m_realBufferSize.x * 4;
-                        SetPixelSRGBA( ptr +  0, BlendColor( cLT , cLTB, cLTC ) );
-                        SetPixelSRGBA( ptr +  4, BlendColor( cLTC, BlendColor( cLT , cC ) ) );
-                        SetPixelSRGBA( ptr +  8, BlendColor( cC, BlendColor( cLRT, cLTC, cRTC ) ) );
-                        SetPixelSRGBA( ptr + 12, BlendColor( cRTC, BlendColor( cRT , cC ) ) );
-
-                        ptr += m_realBufferSize.x * 4;
-                        SetPixelSRGBA( ptr +  0, cLTB );
-                        SetPixelSRGBA( ptr +  4, BlendColor( cC, BlendColor( cLTB, cLTC, cLBC ) ) );
-                        SetPixelSRGBA( ptr +  8, cC );
-                        SetPixelSRGBA( ptr + 12, BlendColor( cC, BlendColor( cRTB, cRTC, cRBC ) ) );
-
-                        ptr += m_realBufferSize.x * 4;
-                        SetPixelSRGBA( ptr +  0, BlendColor( cLB , cLTB, cLBC ) );
-                        SetPixelSRGBA( ptr +  4, BlendColor( cLBC, BlendColor( cLB , cC ) ) );
-                        SetPixelSRGBA( ptr +  8, BlendColor( cC, BlendColor( cLRB, cLBC, cRBC ) ) );
-                        SetPixelSRGBA( ptr + 12, BlendColor( cRBC, BlendColor( cRB , cC ) ) );
                     }
-                }
-            }
 
-            threadsFinished++;
-        } );
+                    threadsFinished++;
+                } );
 
         t.detach();
     }
@@ -1396,15 +1310,14 @@ void RENDER_3D_RAYTRACE_BASE::renderPreview( uint8_t* ptrPBO )
 
 #define USE_EXPERIMENTAL_SOFT_SHADOWS 1
 
-SFVEC4F RENDER_3D_RAYTRACE_BASE::shadeHit( const SFVEC4F& aBgColor, const RAY& aRay,
-                                           HITINFO& aHitInfo, bool aIsInsideObject,
-                                           unsigned int aRecursiveLevel, bool is_testShadow ) const
+SFVEC4F RENDER_3D_RAYTRACE_BASE::shadeHit( const SFVEC4F& aBgColor, const RAY& aRay, HITINFO& aHitInfo,
+                                           bool aIsInsideObject, unsigned int aRecursiveLevel,
+                                           bool is_testShadow ) const
 {
     const MATERIAL* objMaterial = aHitInfo.pHitObject->GetMaterial();
     wxCHECK( objMaterial != nullptr, {} );
 
-    SFVEC4F outColor =
-            SFVEC4F( objMaterial->GetEmissiveColor() + objMaterial->GetAmbientColor(), 1.0f );
+    SFVEC4F outColor = SFVEC4F( objMaterial->GetEmissiveColor() + objMaterial->GetAmbientColor(), 1.0f );
 
     if( aRecursiveLevel > 7 )
         return outColor;
@@ -1413,8 +1326,7 @@ SFVEC4F RENDER_3D_RAYTRACE_BASE::shadeHit( const SFVEC4F& aBgColor, const RAY& a
 
     hitPoint += aHitInfo.m_HitNormal * m_boardAdapter.GetNonCopperLayerThickness() * 0.6f;
 
-    const SFVEC4F diffuseColorObj =
-            SFVEC4F( aHitInfo.pHitObject->GetDiffuseColor( aHitInfo ), 1.0f );
+    const SFVEC4F diffuseColorObj = SFVEC4F( aHitInfo.pHitObject->GetDiffuseColor( aHitInfo ), 1.0f );
 
     float shadow_att_factor_sum = 0.0f;
 
@@ -1450,9 +1362,8 @@ SFVEC4F RENDER_3D_RAYTRACE_BASE::shadeHit( const SFVEC4F& aBgColor, const RAY& a
                     // Test for any hit from the point in the direction of light
                     if( m_accelerator->IntersectP( rayToLight, distToLight ) )
                         shadow_att_factor_light = 0.0f;
-
                 }
-                else  // Experimental softshadow calculation
+                else // Experimental softshadow calculation
                 {
                     const unsigned int shadow_number_of_samples =
                             m_boardAdapter.m_Cfg->m_Render.raytrace_nrsamples_shadows;
@@ -1469,9 +1380,9 @@ SFVEC4F RENDER_3D_RAYTRACE_BASE::shadeHit( const SFVEC4F& aBgColor, const RAY& a
                         else
                         {
                             const SFVEC3F unifVector = UniformRandomHemisphereDirection();
-                            const SFVEC3F disturbed_vector_to_light =
-                                    glm::normalize( vectorToLight + unifVector *
-                                                    m_boardAdapter.m_Cfg->m_Render.raytrace_spread_shadows );
+                            const SFVEC3F disturbed_vector_to_light = glm::normalize(
+                                    vectorToLight
+                                    + unifVector * m_boardAdapter.m_Cfg->m_Render.raytrace_spread_shadows );
 
                             rayToLight.Init( hitPoint, disturbed_vector_to_light );
                         }
@@ -1484,9 +1395,8 @@ SFVEC4F RENDER_3D_RAYTRACE_BASE::shadeHit( const SFVEC4F& aBgColor, const RAY& a
                 shadow_att_factor_sum += shadow_att_factor_light;
             }
 
-            outColor += SFVEC4F( objMaterial->Shade( aRay, aHitInfo, NdotL, diffuseColorObj,
-                                                     vectorToLight, colorOfLight,
-                                                     shadow_att_factor_light ),
+            outColor += SFVEC4F( objMaterial->Shade( aRay, aHitInfo, NdotL, diffuseColorObj, vectorToLight,
+                                                     colorOfLight, shadow_att_factor_light ),
                                  1.0 );
         }
     }
@@ -1494,8 +1404,8 @@ SFVEC4F RENDER_3D_RAYTRACE_BASE::shadeHit( const SFVEC4F& aBgColor, const RAY& a
     // Improvement: this is not taking in account the lightcolor
     if( nr_lights_that_can_cast_shadows > 0 )
     {
-        aHitInfo.m_ShadowFactor = glm::max(
-                shadow_att_factor_sum / (float) ( nr_lights_that_can_cast_shadows * 1.0f ), 0.0f );
+        aHitInfo.m_ShadowFactor =
+                glm::max( shadow_att_factor_sum / (float) ( nr_lights_that_can_cast_shadows * 1.0f ), 0.0f );
     }
     else
     {
@@ -1508,17 +1418,15 @@ SFVEC4F RENDER_3D_RAYTRACE_BASE::shadeHit( const SFVEC4F& aBgColor, const RAY& a
     if( !m_isPreview )
     {
         // Reflections
-        if( ( objMaterial->GetReflection() > 0.0f )
-          && m_boardAdapter.m_Cfg->m_Render.raytrace_reflections
-          && ( aRecursiveLevel < objMaterial->GetReflectionRecursionCount() ) )
+        if( ( objMaterial->GetReflection() > 0.0f ) && m_boardAdapter.m_Cfg->m_Render.raytrace_reflections
+            && ( aRecursiveLevel < objMaterial->GetReflectionRecursionCount() ) )
         {
-            const unsigned int reflection_number_of_samples =
-                    objMaterial->GetReflectionRayCount();
+            const unsigned int reflection_number_of_samples = objMaterial->GetReflectionRayCount();
 
             SFVEC4F sum_color = SFVEC4F( 0.0f );
 
-            const SFVEC3F reflectVector = aRay.m_Dir - 2.0f *
-                    glm::dot( aRay.m_Dir, aHitInfo.m_HitNormal ) * aHitInfo.m_HitNormal;
+            const SFVEC3F reflectVector =
+                    aRay.m_Dir - 2.0f * glm::dot( aRay.m_Dir, aHitInfo.m_HitNormal ) * aHitInfo.m_HitNormal;
 
             for( unsigned int i = 0; i < reflection_number_of_samples; ++i )
             {
@@ -1534,8 +1442,7 @@ SFVEC4F RENDER_3D_RAYTRACE_BASE::shadeHit( const SFVEC4F& aBgColor, const RAY& a
                     const SFVEC3F random_reflectVector =
                             glm::normalize( reflectVector
                                             + UniformRandomHemisphereDirection()
-                                                      * m_boardAdapter.m_Cfg->m_Render
-                                                                .raytrace_spread_reflections );
+                                                      * m_boardAdapter.m_Cfg->m_Render.raytrace_spread_reflections );
 
                     reflectedRay.Init( hitPoint, random_reflectVector );
                 }
@@ -1545,34 +1452,32 @@ SFVEC4F RENDER_3D_RAYTRACE_BASE::shadeHit( const SFVEC4F& aBgColor, const RAY& a
 
                 if( m_accelerator->Intersect( reflectedRay, reflectedHit ) )
                 {
-                    SFVEC4F add = ( diffuseColorObj + SFVEC4F( objMaterial->GetSpecularColor(),
-                                                               1.0f ) ) *
-                                  shadeHit( aBgColor, reflectedRay, reflectedHit, false,
-                                            aRecursiveLevel + 1, is_testShadow ) *
-                                  SFVEC4F( objMaterial->GetReflection() *
-                                           // Falloff factor
-                                           (1.0f / ( 1.0f + 0.75f * reflectedHit.m_tHit *
-                                                     reflectedHit.m_tHit) ) );
+                    SFVEC4F add = ( diffuseColorObj + SFVEC4F( objMaterial->GetSpecularColor(), 1.0f ) )
+                                  * shadeHit( aBgColor, reflectedRay, reflectedHit, false, aRecursiveLevel + 1,
+                                              is_testShadow )
+                                  * SFVEC4F( objMaterial->GetReflection() *
+                                             // Falloff factor
+                                             ( 1.0f / ( 1.0f + 0.75f * reflectedHit.m_tHit * reflectedHit.m_tHit ) ) );
 
                     sum_color += add;
                 }
             }
 
-            outColor += (sum_color / SFVEC4F( (float)reflection_number_of_samples) );
+            outColor += ( sum_color / SFVEC4F( (float) reflection_number_of_samples ) );
         }
 
         // Refraction
         const float objTransparency = aHitInfo.pHitObject->GetModelTransparency();
 
         if( ( objTransparency > 0.0f ) && m_boardAdapter.m_Cfg->m_Render.raytrace_refractions
-          && ( aRecursiveLevel < objMaterial->GetRefractionRecursionCount() ) )
+            && ( aRecursiveLevel < objMaterial->GetRefractionRecursionCount() ) )
         {
             const float airIndex = 1.000293f;
             const float glassIndex = 1.49f;
             const float air_over_glass = airIndex / glassIndex;
             const float glass_over_air = glassIndex / airIndex;
 
-            const float refractionRatio = aIsInsideObject?glass_over_air:air_over_glass;
+            const float refractionRatio = aIsInsideObject ? glass_over_air : air_over_glass;
 
             SFVEC3F refractedVector;
 
@@ -1581,11 +1486,9 @@ SFVEC4F RENDER_3D_RAYTRACE_BASE::shadeHit( const SFVEC4F& aBgColor, const RAY& a
                 // This increase the start point by a "fixed" factor so it will work the
                 // same for all distances
                 const SFVEC3F startPoint =
-                        aRay.at( aHitInfo.m_tHit + m_boardAdapter.GetNonCopperLayerThickness() *
-                                 0.25f );
+                        aRay.at( aHitInfo.m_tHit + m_boardAdapter.GetNonCopperLayerThickness() * 0.25f );
 
-                const unsigned int refractions_number_of_samples =
-                        objMaterial->GetRefractionRayCount();
+                const unsigned int refractions_number_of_samples = objMaterial->GetRefractionRayCount();
 
                 SFVEC4F sum_color = SFVEC4F( 0.0f );
 
@@ -1600,10 +1503,10 @@ SFVEC4F RENDER_3D_RAYTRACE_BASE::shadeHit( const SFVEC4F& aBgColor, const RAY& a
                     else
                     {
                         // apply some randomize to the refracted vector
-                        const SFVEC3F randomizeRefractedVector =
-                                glm::normalize( refractedVector +
-                                                UniformRandomHemisphereDirection() *
-                                                m_boardAdapter.m_Cfg->m_Render.raytrace_spread_refractions );
+                        const SFVEC3F randomizeRefractedVector = glm::normalize(
+                                refractedVector
+                                + UniformRandomHemisphereDirection()
+                                          * m_boardAdapter.m_Cfg->m_Render.raytrace_spread_refractions );
 
                         refractedRay.Init( startPoint, randomizeRefractedVector );
                     }
@@ -1615,13 +1518,11 @@ SFVEC4F RENDER_3D_RAYTRACE_BASE::shadeHit( const SFVEC4F& aBgColor, const RAY& a
 
                     if( m_accelerator->Intersect( refractedRay, refractedHit ) )
                     {
-                        refractedColor = shadeHit( aBgColor, refractedRay, refractedHit,
-                                                   !aIsInsideObject, aRecursiveLevel + 1, false );
+                        refractedColor = shadeHit( aBgColor, refractedRay, refractedHit, !aIsInsideObject,
+                                                   aRecursiveLevel + 1, false );
 
-                        const SFVEC4F absorbance = ( SFVEC4F(1.0f) - diffuseColorObj ) *
-                                                   (1.0f - objTransparency ) *
-                                                   objMaterial->GetAbsorvance() *
-                                                   refractedHit.m_tHit;
+                        const SFVEC4F absorbance = ( SFVEC4F( 1.0f ) - diffuseColorObj ) * ( 1.0f - objTransparency )
+                                                   * objMaterial->GetAbsorvance() * refractedHit.m_tHit;
 
                         const SFVEC4F transparency = 1.0f / ( absorbance + 1.0f );
 
@@ -1633,8 +1534,8 @@ SFVEC4F RENDER_3D_RAYTRACE_BASE::shadeHit( const SFVEC4F& aBgColor, const RAY& a
                     }
                 }
 
-                outColor = outColor * ( 1.0f - objTransparency ) + objTransparency * sum_color
-                         / SFVEC4F( (float) refractions_number_of_samples );
+                outColor = outColor * ( 1.0f - objTransparency )
+                           + objTransparency * sum_color / SFVEC4F( (float) refractions_number_of_samples );
             }
             else
             {
@@ -1656,22 +1557,21 @@ void RENDER_3D_RAYTRACE_BASE::initializeBlockPositions()
 
     unsigned int i = 0;
 
-    while(1)
+    while( 1 )
     {
-        const unsigned int mX = DecodeMorton2X(i);
-        const unsigned int mY = DecodeMorton2Y(i);
+        const unsigned int mX = DecodeMorton2X( i );
+        const unsigned int mY = DecodeMorton2Y( i );
 
         i++;
 
-        const SFVEC2UI blockPos( mX * 4 * RAYPACKET_DIM - mX * 4,
-                                 mY * 4 * RAYPACKET_DIM - mY * 4 );
+        const SFVEC2UI blockPos( mX * 4 * RAYPACKET_DIM - mX * 4, mY * 4 * RAYPACKET_DIM - mY * 4 );
 
-        if( ( blockPos.x >= ( (unsigned int)m_windowSize.x - ( 4 * RAYPACKET_DIM + 4 ) ) ) &&
-            ( blockPos.y >= ( (unsigned int)m_windowSize.y - ( 4 * RAYPACKET_DIM + 4 ) ) ) )
+        if( ( blockPos.x >= ( (unsigned int) m_windowSize.x - ( 4 * RAYPACKET_DIM + 4 ) ) )
+            && ( blockPos.y >= ( (unsigned int) m_windowSize.y - ( 4 * RAYPACKET_DIM + 4 ) ) ) )
             break;
 
-        if( ( blockPos.x < ( (unsigned int)m_windowSize.x - ( 4 * RAYPACKET_DIM + 4 ) ) ) &&
-            ( blockPos.y < ( (unsigned int)m_windowSize.y - ( 4 * RAYPACKET_DIM + 4 ) ) ) )
+        if( ( blockPos.x < ( (unsigned int) m_windowSize.x - ( 4 * RAYPACKET_DIM + 4 ) ) )
+            && ( blockPos.y < ( (unsigned int) m_windowSize.y - ( 4 * RAYPACKET_DIM + 4 ) ) ) )
         {
             m_blockPositionsFast.push_back( blockPos );
 
@@ -1702,32 +1602,30 @@ void RENDER_3D_RAYTRACE_BASE::initializeBlockPositions()
     // Hilbert curve position calculation
     // modified from Matters Computational, Springer 2011
     // GPLv3, Copyright Joerg Arndt
-    constexpr auto hilbert_get_pos =
-            []( size_t aT, size_t& aX, size_t& aY )
-            {
-                static const size_t htab[] = { 0b0010, 0b0100, 0b1100, 0b1001, 0b1111, 0b0101,
-                                               0b0001, 0b1000, 0b0000, 0b1010, 0b1110, 0b0111,
-                                               0b1101, 0b1011, 0b0011, 0b0110 };
-                static const size_t size = sizeof( size_t ) * 8;
-                size_t xv = 0;
-                size_t yv = 0;
-                size_t c01 = 0;
+    constexpr auto hilbert_get_pos = []( size_t aT, size_t& aX, size_t& aY )
+    {
+        static const size_t htab[] = { 0b0010, 0b0100, 0b1100, 0b1001, 0b1111, 0b0101, 0b0001, 0b1000,
+                                       0b0000, 0b1010, 0b1110, 0b0111, 0b1101, 0b1011, 0b0011, 0b0110 };
+        static const size_t size = sizeof( size_t ) * 8;
+        size_t              xv = 0;
+        size_t              yv = 0;
+        size_t              c01 = 0;
 
-                for( size_t i = 0; i < ( size / 2 ); ++i )
-                {
-                    size_t abi = aT >> ( size - 2 );
-                    aT <<= 2;
+        for( size_t i = 0; i < ( size / 2 ); ++i )
+        {
+            size_t abi = aT >> ( size - 2 );
+            aT <<= 2;
 
-                    size_t st = htab[( c01 << 2 ) | abi];
-                    c01 = st & 3;
+            size_t st = htab[( c01 << 2 ) | abi];
+            c01 = st & 3;
 
-                    yv = ( yv << 1 ) | ( ( st >> 2 ) & 1 );
-                    xv = ( xv << 1 ) | ( st >> 3 );
-                }
+            yv = ( yv << 1 ) | ( ( st >> 2 ) & 1 );
+            xv = ( xv << 1 ) | ( st >> 3 );
+        }
 
-                aX = xv;
-                aY = yv;
-            };
+        aX = xv;
+        aY = yv;
+    };
 
     size_t total_blocks = blocks_x * blocks_y;
     size_t pos = 0;

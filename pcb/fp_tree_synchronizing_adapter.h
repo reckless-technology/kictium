@@ -29,7 +29,7 @@ class FOOTPRINT_EDIT_FRAME;
 class FP_TREE_SYNCHRONIZING_ADAPTER : public FP_TREE_MODEL_ADAPTER
 {
 public:
-    static wxObjectDataPtr<LIB_TREE_MODEL_ADAPTER> Create( FOOTPRINT_EDIT_FRAME* aFrame,
+    static wxObjectDataPtr<LIB_TREE_MODEL_ADAPTER> Create( FOOTPRINT_EDIT_FRAME*      aFrame,
                                                            FOOTPRINT_LIBRARY_ADAPTER* aLibs );
 
     bool IsContainer( const wxDataViewItem& aItem ) const override;
@@ -51,14 +51,15 @@ protected:
 
     void updateLibrary( LIB_TREE_NODE_LIBRARY& aLibNode );
 
-    std::vector<std::unique_ptr<LIB_TREE_NODE>>::iterator deleteLibrary( std::vector<std::unique_ptr<LIB_TREE_NODE>>::iterator& aLibNodeIt );
+    std::vector<std::unique_ptr<LIB_TREE_NODE>>::iterator
+    deleteLibrary( std::vector<std::unique_ptr<LIB_TREE_NODE>>::iterator& aLibNodeIt );
 
     void GetValue( wxVariant& aVariant, wxDataViewItem const& aItem, unsigned int aCol ) const override;
     bool GetAttr( wxDataViewItem const& aItem, unsigned int aCol, wxDataViewItemAttr& aAttr ) const override;
 
 protected:
-    FOOTPRINT_EDIT_FRAME*  m_frame;
-    std::set<wxString>     m_libMap;   // Set to indicate libraries currently in tree
+    FOOTPRINT_EDIT_FRAME* m_frame;
+    std::set<wxString>    m_libMap; // Set to indicate libraries currently in tree
 };
 
 #endif /* FP_TREE_SYNCHRONIZING_ADAPTER_H */

@@ -49,10 +49,10 @@ BOOST_AUTO_TEST_CASE( DrillCompareStrictWeakOrderingPlated )
     BOOST_CHECK( !cmpAsc( unplatedItem, unplatedItem ) );
 
     // Strict weak ordering requirement 2: asymmetry - if compare(a, b) then !compare(b, a)
-    bool aLessB = cmpAsc( unplatedItem, platedItem );  // false < true
-    bool bLessA = cmpAsc( platedItem, unplatedItem );  // true < false
+    bool aLessB = cmpAsc( unplatedItem, platedItem ); // false < true
+    bool bLessA = cmpAsc( platedItem, unplatedItem ); // true < false
 
-    BOOST_CHECK( aLessB != bLessA || (!aLessB && !bLessA) );
+    BOOST_CHECK( aLessB != bLessA || ( !aLessB && !bLessA ) );
 
     // Test that sorting works without crashing (this would cause undefined behavior with broken comparator)
     std::vector<DRILL_LINE_ITEM> items;
@@ -106,10 +106,10 @@ BOOST_AUTO_TEST_CASE( DrillCompareStrictWeakOrderingViaPad )
     BOOST_CHECK( !cmpAsc( viaItem, viaItem ) );
 
     // Strict weak ordering requirement 2: asymmetry - if compare(a, b) then !compare(b, a)
-    bool aLessB = cmpAsc( viaItem, padItem );  // false < true
-    bool bLessA = cmpAsc( padItem, viaItem );  // true < false
+    bool aLessB = cmpAsc( viaItem, padItem ); // false < true
+    bool bLessA = cmpAsc( padItem, viaItem ); // true < false
 
-    BOOST_CHECK( aLessB != bLessA || (!aLessB && !bLessA) );
+    BOOST_CHECK( aLessB != bLessA || ( !aLessB && !bLessA ) );
 
     // Test that sorting works without crashing
     std::vector<DRILL_LINE_ITEM> items;
@@ -162,9 +162,8 @@ BOOST_AUTO_TEST_CASE( FormatReportWithDensity )
     UNITS_PROVIDER unitsProvider( pcbIUScale, EDA_UNITS::MM );
 
     wxString report;
-    BOOST_CHECK_NO_THROW(
-            report = FormatBoardStatisticsReport( data, nullptr, unitsProvider,
-                                                  wxT( "TestProject" ), wxT( "TestBoard" ) ) );
+    BOOST_CHECK_NO_THROW( report = FormatBoardStatisticsReport( data, nullptr, unitsProvider, wxT( "TestProject" ),
+                                                                wxT( "TestBoard" ) ) );
 
     BOOST_CHECK( report.Contains( wxT( "42.57 %" ) ) );
     BOOST_CHECK( report.Contains( wxT( "18.93 %" ) ) );
@@ -189,9 +188,8 @@ BOOST_AUTO_TEST_CASE( FormatJsonWithDensity )
     UNITS_PROVIDER unitsProvider( pcbIUScale, EDA_UNITS::MM );
 
     wxString json;
-    BOOST_CHECK_NO_THROW(
-            json = FormatBoardStatisticsJson( data, nullptr, unitsProvider,
-                                              wxT( "TestProject" ), wxT( "TestBoard" ) ) );
+    BOOST_CHECK_NO_THROW( json = FormatBoardStatisticsJson( data, nullptr, unitsProvider, wxT( "TestProject" ),
+                                                            wxT( "TestBoard" ) ) );
 
     BOOST_CHECK( json.Contains( wxT( "42.57" ) ) );
     BOOST_CHECK( json.Contains( wxT( "18.93" ) ) );

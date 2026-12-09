@@ -30,10 +30,7 @@
 class PCB_COMPONENT : public COMPONENT
 {
 public:
-    PCB_COMPONENT( const LIB_ID&            aFPID,
-                   const wxString&          aReference,
-                   const wxString&          aValue,
-                   const KIID_PATH&         aPath,
+    PCB_COMPONENT( const LIB_ID& aFPID, const wxString& aReference, const wxString& aValue, const KIID_PATH& aPath,
                    const std::vector<KIID>& aKiids );
 
     virtual ~PCB_COMPONENT();
@@ -44,8 +41,8 @@ public:
 
 private:
     /// The #FOOTPRINT loaded for #m_fpid.
-    std::unique_ptr<FOOTPRINT>   m_footprint;
+    std::unique_ptr<FOOTPRINT> m_footprint;
 };
 
 
-typedef boost::ptr_vector< PCB_COMPONENT > PCB_COMPONENTS;
+typedef boost::ptr_vector<PCB_COMPONENT> PCB_COMPONENTS;

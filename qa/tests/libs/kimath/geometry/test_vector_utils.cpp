@@ -98,8 +98,7 @@ BOOST_AUTO_TEST_CASE( NearestEndpoint )
     for( const PtCase& pc : cases )
     {
         BOOST_TEST_INFO( "Point: " << pc.Point );
-        BOOST_TEST( KIGEOM::GetNearestEndpoint( seg, pc.Point )
-                    == ( pc.ExpectedStart ? seg.A : seg.B ) );
+        BOOST_TEST( KIGEOM::GetNearestEndpoint( seg, pc.Point ) == ( pc.ExpectedStart ? seg.A : seg.B ) );
     }
 }
 

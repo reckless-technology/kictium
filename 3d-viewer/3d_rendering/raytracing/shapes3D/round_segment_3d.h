@@ -36,23 +36,23 @@ public:
 
     void SetColor( SFVEC3F aObjColor ) { m_diffusecolor = aObjColor; }
 
-    bool Intersect( const RAY& aRay, HITINFO& aHitInfo ) const override;
-    bool IntersectP( const RAY& aRay, float aMaxDistance ) const override;
-    bool Intersects( const BBOX_3D& aBBox ) const override;
+    bool    Intersect( const RAY& aRay, HITINFO& aHitInfo ) const override;
+    bool    IntersectP( const RAY& aRay, float aMaxDistance ) const override;
+    bool    Intersects( const BBOX_3D& aBBox ) const override;
     SFVEC3F GetDiffuseColor( const HITINFO& aHitInfo ) const override;
 
 private:
     RAYSEG2D m_segment;
 
-    SFVEC3F  m_center_left;
-    SFVEC3F  m_center_right;
-    SFVEC3F  m_plane_dir_left;
-    SFVEC3F  m_plane_dir_right;
+    SFVEC3F m_center_left;
+    SFVEC3F m_center_right;
+    SFVEC3F m_plane_dir_left;
+    SFVEC3F m_plane_dir_right;
 
-    float    m_radius;
-    float    m_radius_squared;
-    float    m_inv_radius;
-    float    m_seglen_over_two_squared;
+    float m_radius;
+    float m_radius_squared;
+    float m_inv_radius;
+    float m_seglen_over_two_squared;
 
     SFVEC3F m_diffusecolor;
 };

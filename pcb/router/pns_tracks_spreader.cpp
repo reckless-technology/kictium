@@ -159,23 +159,22 @@ bool TRACKS_SPREADER::Move( const VECTOR2I& aP, ITEM* aEndItem [[maybe_unused]] 
 
     std::unordered_set<ITEM*> processedItems;
 
-    auto spreadClearanceFunc =
-            [&]( const ITEM* aA, const ITEM* aB, CLEARANCE_ASPECT aAspect [[maybe_unused]] ) -> int
-            {
-                const LINKED_ITEM* lnkA = static_cast<const LINKED_ITEM*>( aA );
-                const LINKED_ITEM* lnkB = static_cast<const LINKED_ITEM*>( aB );
+    auto spreadClearanceFunc = [&]( const ITEM* aA, const ITEM* aB, CLEARANCE_ASPECT aAspect [[maybe_unused]] ) -> int
+    {
+        const LINKED_ITEM* lnkA = static_cast<const LINKED_ITEM*>( aA );
+        const LINKED_ITEM* lnkB = static_cast<const LINKED_ITEM*>( aB );
 
-                if( !alg::contains( processedItems, aA ) && !alg::contains( processedItems, aB ) )
-                    return 0;
+        if( !alg::contains( processedItems, aA ) && !alg::contains( processedItems, aB ) )
+            return 0;
 
-                if( aA->Net() == aB->Net() )
-                    return -1;
+        if( aA->Net() == aB->Net() )
+            return -1;
 
-                bool Asp = m_spreadableItems.find( lnkA ) != m_spreadableItems.end();
-                bool Bsp = m_spreadableItems.find( lnkB ) != m_spreadableItems.end();
+        bool Asp = m_spreadableItems.find( lnkA ) != m_spreadableItems.end();
+        bool Bsp = m_spreadableItems.find( lnkB ) != m_spreadableItems.end();
 
-                return Asp || Bsp ? Router()->Settings().GetSpreadTracksDistance() : -1;
-            };
+        return Asp || Bsp ? Router()->Settings().GetSpreadTracksDistance() : -1;
+    };
 
     for( LINKED_ITEM* lnk : clippedHead->Links() )
         processedItems.insert( lnk );
@@ -360,7 +359,8 @@ bool TRACKS_SPREADER::Move( const VECTOR2I& aP, ITEM* aEndItem [[maybe_unused]] 
 }
 
 
-bool TRACKS_SPREADER::FixRoute( const VECTOR2I& aP [[maybe_unused]], ITEM* aEndItem [[maybe_unused]], bool aForceFinish [[maybe_unused]] )
+bool TRACKS_SPREADER::FixRoute( const VECTOR2I& aP [[maybe_unused]], ITEM* aEndItem [[maybe_unused]],
+                                bool aForceFinish [[maybe_unused]] )
 {
     if( !m_currentNode )
         return false;

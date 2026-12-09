@@ -40,8 +40,7 @@
 class DRC_TEST_PROVIDER_TEXT_MIRRORING : public DRC_TEST_PROVIDER
 {
 public:
-    DRC_TEST_PROVIDER_TEXT_MIRRORING()
-    {}
+    DRC_TEST_PROVIDER_TEXT_MIRRORING() {}
 
     virtual ~DRC_TEST_PROVIDER_TEXT_MIRRORING() = default;
 
@@ -54,74 +53,69 @@ public:
 bool DRC_TEST_PROVIDER_TEXT_MIRRORING::Run()
 {
     if( m_drcEngine->IsErrorLimitExceeded( DRCE_MIRRORED_TEXT_ON_FRONT_LAYER )
-            && m_drcEngine->IsErrorLimitExceeded( DRCE_UNMIRRORED_TEXT_ON_BACK_LAYER ) )
+        && m_drcEngine->IsErrorLimitExceeded( DRCE_UNMIRRORED_TEXT_ON_BACK_LAYER ) )
     {
         REPORT_AUX( wxT( "Text mirroring violations ignored. Tests not run." ) );
-        return true;        // continue with other tests
+        return true; // continue with other tests
     }
 
     if( !reportPhase( _( "Checking text mirroring..." ) ) )
-        return false;       // DRC cancelled
+        return false; // DRC cancelled
 
     LSET topLayers( { F_Cu, F_SilkS, F_Mask, F_Fab } );
     LSET bottomLayers( { B_Cu, B_SilkS, B_Mask, B_Fab } );
 
-    auto checkTextMirroring =
-            [&]( BOARD_ITEM* item, EDA_TEXT* text, bool isMirrored, int errorCode )
-            {
-                if( m_drcEngine->IsErrorLimitExceeded( errorCode ) )
-                    return;
+    auto checkTextMirroring = [&]( BOARD_ITEM* item, EDA_TEXT* text, bool isMirrored, int errorCode )
+    {
+        if( m_drcEngine->IsErrorLimitExceeded( errorCode ) )
+            return;
 
-                bool layerMatch = ( isMirrored && topLayers.Contains( item->GetLayer() ) )
-                                  || ( !isMirrored && bottomLayers.Contains( item->GetLayer() ) );
+        bool layerMatch = ( isMirrored && topLayers.Contains( item->GetLayer() ) )
+                          || ( !isMirrored && bottomLayers.Contains( item->GetLayer() ) );
 
-                if( layerMatch && text->IsMirrored() == isMirrored )
-                {
-                    std::shared_ptr<DRC_ITEM> drcItem = DRC_ITEM::Create( errorCode );
-                    drcItem->SetItems( item );
+        if( layerMatch && text->IsMirrored() == isMirrored )
+        {
+            std::shared_ptr<DRC_ITEM> drcItem = DRC_ITEM::Create( errorCode );
+            drcItem->SetItems( item );
 
-                    reportViolation( drcItem, item->GetPosition(), item->GetLayer() );
-                }
-            };
+            reportViolation( drcItem, item->GetPosition(), item->GetLayer() );
+        }
+    };
 
     const int progressDelta = 500;
     int       count = 0;
     int       progressIndex = 0;
 
-    static const std::vector<KICAD_T> itemTypes = {
-            PCB_FIELD_T,
-            PCB_TEXT_T, PCB_TEXTBOX_T, PCB_TABLECELL_T,
-            PCB_DIMENSION_T
-    };
+    static const std::vector<KICAD_T> itemTypes = { PCB_FIELD_T, PCB_TEXT_T, PCB_TEXTBOX_T, PCB_TABLECELL_T,
+                                                    PCB_DIMENSION_T };
 
     forEachGeometryItem( itemTypes, topLayers | bottomLayers,
-            [&]( BOARD_ITEM* item [[maybe_unused]] ) -> bool
-            {
-                ++count;
-                return true;
-            } );
+                         [&]( BOARD_ITEM* item [[maybe_unused]] ) -> bool
+                         {
+                             ++count;
+                             return true;
+                         } );
 
     forEachGeometryItem( itemTypes, topLayers | bottomLayers,
-            [&]( BOARD_ITEM* item ) -> bool
-            {
-                if( !reportProgress( progressIndex++, count, progressDelta ) )
-                    return false;
+                         [&]( BOARD_ITEM* item ) -> bool
+                         {
+                             if( !reportProgress( progressIndex++, count, progressDelta ) )
+                                 return false;
 
-                if( EDA_TEXT* text = dynamic_cast<EDA_TEXT*>( item ) )
-                {
-                    if( !text->IsVisible()
-                            || !m_drcEngine->GetBoard()->IsLayerEnabled( item->GetLayer() )
-                            || !m_drcEngine->GetBoard()->IsLayerVisible( item->GetLayer() ) )
-                    {
-                        return true;
-                    }
+                             if( EDA_TEXT* text = dynamic_cast<EDA_TEXT*>( item ) )
+                             {
+                                 if( !text->IsVisible() || !m_drcEngine->GetBoard()->IsLayerEnabled( item->GetLayer() )
+                                     || !m_drcEngine->GetBoard()->IsLayerVisible( item->GetLayer() ) )
+                                 {
+                                     return true;
+                                 }
 
-                    checkTextMirroring( item, text, true, DRCE_MIRRORED_TEXT_ON_FRONT_LAYER );
-                    checkTextMirroring( item, text, false, DRCE_UNMIRRORED_TEXT_ON_BACK_LAYER );
-                }
+                                 checkTextMirroring( item, text, true, DRCE_MIRRORED_TEXT_ON_FRONT_LAYER );
+                                 checkTextMirroring( item, text, false, DRCE_UNMIRRORED_TEXT_ON_BACK_LAYER );
+                             }
 
-                return true;
-            } );
+                             return true;
+                         } );
 
     return !m_drcEngine->IsCancelled();
 }

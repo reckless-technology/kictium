@@ -357,8 +357,7 @@ STROKE_PARAMS strokeFor( const ORCAD_PRIMITIVE& aPrimitive, int aColor )
 }
 
 
-bool laterRectangleOccludesTextUnderscores( const std::vector<ORCAD_PRIMITIVE>& aPrimitives,
-                                            size_t aTextIndex )
+bool laterRectangleOccludesTextUnderscores( const std::vector<ORCAD_PRIMITIVE>& aPrimitives, size_t aTextIndex )
 {
     const ORCAD_PRIMITIVE& text = aPrimitives[aTextIndex];
 
@@ -381,8 +380,8 @@ bool laterRectangleOccludesTextUnderscores( const std::vector<ORCAD_PRIMITIVE>& 
         int rectangleRight = std::max( rectangle.x1, rectangle.x2 );
         int rectangleTop = std::min( rectangle.y1, rectangle.y2 );
         int rectangleBottom = std::max( rectangle.y1, rectangle.y2 );
-        int halfStroke = KiROUND( static_cast<double>( OrcadLineWidthIu( rectangle.lineWidth ) )
-                                  / ORCAD_IU_PER_DBU / 2.0 );
+        int halfStroke =
+                KiROUND( static_cast<double>( OrcadLineWidthIu( rectangle.lineWidth ) ) / ORCAD_IU_PER_DBU / 2.0 );
 
         if( textLeft >= rectangleLeft && textRight <= rectangleRight && textTop >= rectangleTop
             && textBottom <= rectangleBottom && rectangleBottom - textBottom <= halfStroke )
@@ -418,8 +417,8 @@ ELECTRICAL_PINTYPE pinTypeFor( ORCAD_PORT_TYPE aType )
 bool isBookkeepingProp( const std::string& aName )
 {
     static const char* const skipped[] = {
-        "Part Reference",      "Reference",           "Name",           "Graphic",        "Implementation",
-        "Implementation Type", "Source Library",      "Source Package", "Source Part",    "Power Pins Visible",
+        "Part Reference",      "Reference",      "Name",           "Graphic",     "Implementation",
+        "Implementation Type", "Source Library", "Source Package", "Source Part", "Power Pins Visible",
     };
 
     for( const char* name : skipped )
@@ -785,9 +784,9 @@ void ORCAD_CONVERTER::prepareSymbols()
 
             if( matching )
             {
-                auto sourceProperty = inst.props.find( "Source Library" );
-                std::string sourceLibrary = sourceProperty != inst.props.end() ? sourceProperty->second
-                                                                              : inst.sourceLibrary;
+                auto        sourceProperty = inst.props.find( "Source Library" );
+                std::string sourceLibrary =
+                        sourceProperty != inst.props.end() ? sourceProperty->second : inst.sourceLibrary;
 
                 bool sourceMatchedGraphics =
                         !sourceLibrary.empty() && !matching->sourceLib.empty()
@@ -885,11 +884,12 @@ ORCAD_CONVERTER::LIB_ENTRY ORCAD_CONVERTER::buildPackageEntry( const ORCAD_PACKA
         if( !normal )
             std::swap( normal, convert );
 
-        if( !normal || std::any_of( entry.units.begin(), entry.units.end(),
-                                    [&]( const UNIT_INFO& aUnit )
-                                    {
-                                        return aUnit.letter == letter;
-                                    } ) )
+        if( !normal
+            || std::any_of( entry.units.begin(), entry.units.end(),
+                            [&]( const UNIT_INFO& aUnit )
+                            {
+                                return aUnit.letter == letter;
+                            } ) )
         {
             continue;
         }
@@ -934,8 +934,7 @@ std::vector<LIB_SYMBOL*> ORCAD_CONVERTER::BuildSymbolLibrary()
     // Power symbols and parts without a package become single-unit items
     for( const auto& [cacheName, def] : m_design.symbols )
     {
-        if( packaged.count( &def )
-            || ( def.typeId != ORCAD_ST_LIBRARY_PART && def.typeId != ORCAD_ST_GLOBAL_SYMBOL ) )
+        if( packaged.count( &def ) || ( def.typeId != ORCAD_ST_LIBRARY_PART && def.typeId != ORCAD_ST_GLOBAL_SYMBOL ) )
         {
             continue;
         }
@@ -1069,10 +1068,10 @@ ORCAD_CONVERTER::synthesizeSymbol( const std::string&                           
 
             int                       instOrient = OrcadOrientOf( inst->rotation, inst->mirror );
             const ORCAD_ORIENT_ENTRY& transform = ORCAD_ORIENT_TABLE[instOrient];
-            int localX = transform.a * r.front().x + transform.b * r.front().y;
-            int localY = transform.c * r.front().x + transform.d * r.front().y;
-            int offsetX = inst->pins.front().x - inst->x - localX;
-            int offsetY = inst->pins.front().y - inst->y - localY;
+            int                       localX = transform.a * r.front().x + transform.b * r.front().y;
+            int                       localY = transform.c * r.front().x + transform.d * r.front().y;
+            int                       offsetX = inst->pins.front().x - inst->x - localX;
+            int                       offsetY = inst->pins.front().y - inst->y - localY;
 
             auto tally = [&]( int aSelector, int aOffset )
             {
@@ -1284,7 +1283,7 @@ std::string ORCAD_CONVERTER::unitLetter( const ORCAD_PLACED_INSTANCE& aInst ) co
     const std::string& v = aInst.pkgName;
     auto               sourceProperty = aInst.props.find( "Source Package" );
     std::string base = sourceProperty != aInst.props.end() && !sourceProperty->second.empty() ? sourceProperty->second
-                       : !aInst.sourcePackage.empty()                                         ? aInst.sourcePackage
+                       : !aInst.sourcePackage.empty() ? aInst.sourcePackage
                                                       : v.substr( 0, v.find( '.' ) );
 
     auto [unit, view] = splitCacheName( v, base );
@@ -1321,7 +1320,7 @@ std::pair<const ORCAD_SYMBOL_DEF*, int> ORCAD_CONVERTER::pickVariant( const ORCA
     if( aInst.pins.empty() )
         return { prime, 0 };
 
-    auto sourceProperty = aInst.props.find( "Source Library" );
+    auto        sourceProperty = aInst.props.find( "Source Library" );
     std::string sourceLibrary = sourceProperty != aInst.props.end() ? sourceProperty->second : aInst.sourceLibrary;
 
     if( !sourceLibrary.empty() )
@@ -1553,7 +1552,7 @@ std::map<std::string, std::string> ORCAD_CONVERTER::effectiveProps( const ORCAD_
 
 
 bool ORCAD_CONVERTER::hasImplicitPowerPinName( const ORCAD_PLACED_INSTANCE& aInstance, size_t aPinIndex,
-                                              const std::string& aNetName ) const
+                                               const std::string& aNetName ) const
 {
     const ORCAD_SYMBOL_DEF* definition = pickVariant( aInstance ).first;
 
@@ -1567,14 +1566,14 @@ bool ORCAD_CONVERTER::hasImplicitPowerPinName( const ORCAD_PLACED_INSTANCE& aIns
 
     const ORCAD_SYMBOL_PIN& pin = definition->pins[index];
 
-    return pin.portType == ORCAD_PORT_TYPE::POWER_IN && ( pin.shapeBits & 0x80 ) != 0
-           && pin.hotptX == pin.startX && pin.hotptY == pin.startY && !pin.name.empty()
-           && pin.name.compare( 0, 4, "$PIN" ) != 0 && pin.name == aNetName;
+    return pin.portType == ORCAD_PORT_TYPE::POWER_IN && ( pin.shapeBits & 0x80 ) != 0 && pin.hotptX == pin.startX
+           && pin.hotptY == pin.startY && !pin.name.empty() && pin.name.compare( 0, 4, "$PIN" ) != 0
+           && pin.name == aNetName;
 }
 
 
 std::pair<std::string, int> ORCAD_CONVERTER::libForInstance( const ORCAD_PLACED_INSTANCE& aInst,
-                                                           const PKG_KEY** aSourceUnit )
+                                                             const PKG_KEY**              aSourceUnit )
 {
     auto [sym, vi] = pickVariant( aInst );
 
@@ -1762,12 +1761,12 @@ std::pair<std::string, int> ORCAD_CONVERTER::libForInstance( const ORCAD_PLACED_
         }
     }
 
-    bool blankPackageMap = !pinNumbers.empty()
-                           && std::all_of( pinNumbers.begin(), pinNumbers.end(),
-                                           []( const std::string& aNumber )
-                                           {
+    bool              blankPackageMap = !pinNumbers.empty()
+                                        && std::all_of( pinNumbers.begin(), pinNumbers.end(),
+                                                        []( const std::string& aNumber )
+                                                        {
                                                return aNumber.empty();
-                                           } );
+                                                        } );
     std::vector<bool> pinNumberVisible = nonblankPinNumbers( pinNumbers );
 
     bool dualRowConnector =
@@ -1827,9 +1826,9 @@ std::pair<std::string, int> ORCAD_CONVERTER::libForInstance( const ORCAD_PLACED_
         }
     }
 
-    std::vector<int> pinOffsets( sym->pins.size() );
+    std::vector<int>  pinOffsets( sym->pins.size() );
     std::vector<bool> explicitPinNets( sym->pins.size() );
-    std::vector<int> placedOffsets = placedStackedPinOffsets( aInst );
+    std::vector<int>  placedOffsets = placedStackedPinOffsets( aInst );
 
     for( size_t i = 0; i < aInst.pins.size(); ++i )
     {
@@ -1881,7 +1880,7 @@ std::pair<std::string, int> ORCAD_CONVERTER::libForInstance( const ORCAD_PLACED_
         }
     }
 
-    auto    found = m_pkgToLib.find( key );
+    auto found = m_pkgToLib.find( key );
 
     if( found != m_pkgToLib.end() )
     {
@@ -2090,8 +2089,7 @@ LIB_SYMBOL* ORCAD_CONVERTER::kicadSymbolFor( const std::string& aLibName )
 
                 showPinNames |= OrcadIEquals( display.name, "Name" ) || OrcadIEquals( display.name, "Pin Name" );
 
-                if( position >= static_cast<int>( unit.pinNumberVisible.size() )
-                    || unit.pinNumberVisible[position] )
+                if( position >= static_cast<int>( unit.pinNumberVisible.size() ) || unit.pinNumberVisible[position] )
                 {
                     showPinNumbers |=
                             OrcadIEquals( display.name, "Number" ) || OrcadIEquals( display.name, "Pin Number" );
@@ -2159,15 +2157,14 @@ LIB_SYMBOL* ORCAD_CONVERTER::kicadSymbolFor( const std::string& aLibName )
     symbol->GetDatasheetField().SetVisible( false );
 
     // Items stay common to both body styles unless their unit has a Convert view
-    auto stampBodyStyle =
-            [&]( int aUnit, int aBodyStyle )
-            {
-                for( SCH_ITEM& item : symbol->GetDrawItems() )
-                {
-                    if( item.Type() != SCH_FIELD_T && item.GetUnit() == aUnit && item.GetBodyStyle() == ALL_BODY_STYLES )
-                        item.SetBodyStyle( aBodyStyle );
-                }
-            };
+    auto stampBodyStyle = [&]( int aUnit, int aBodyStyle )
+    {
+        for( SCH_ITEM& item : symbol->GetDrawItems() )
+        {
+            if( item.Type() != SCH_FIELD_T && item.GetUnit() == aUnit && item.GetBodyStyle() == ALL_BODY_STYLES )
+                item.SetBodyStyle( aBodyStyle );
+        }
+    };
 
     for( size_t ui = 0; ui < entry.units.size(); ++ui )
     {
@@ -2208,8 +2205,7 @@ LIB_SYMBOL* ORCAD_CONVERTER::kicadSymbolFor( const std::string& aLibName )
             for( size_t pi = 0; pi < view.pins.size(); ++pi )
             {
                 ORCAD_SYMBOL_PIN sourcePin = view.pins[pi];
-                int              position = view.pins[pi].position >= 0 ? view.pins[pi].position
-                                                                        : static_cast<int>( pi );
+                int position = view.pins[pi].position >= 0 ? view.pins[pi].position : static_cast<int>( pi );
 
                 if( position < static_cast<int>( unit.pinIgnore.size() ) && unit.pinIgnore[position] )
                     continue;
@@ -2229,8 +2225,8 @@ LIB_SYMBOL* ORCAD_CONVERTER::kicadSymbolFor( const std::string& aLibName )
                 emit.nameOverride = entry.isPower ? entry.powerNet : std::string();
                 emit.nameVisible = defaultShowPinNames;
                 emit.showPinNumbers = defaultShowPinNumbers;
-                emit.numberVisible = position >= static_cast<int>( unit.pinNumberVisible.size() )
-                                     || unit.pinNumberVisible[position];
+                emit.numberVisible =
+                        position >= static_cast<int>( unit.pinNumberVisible.size() ) || unit.pinNumberVisible[position];
                 emit.hidden = pinOffset != 0;
                 emit.explicitNet = pi < unit.explicitPinNets.size() && unit.explicitPinNets[pi];
                 addSymbolPin( symbol.get(), sourcePin, bodyBox, std::move( emit ) );
@@ -2246,18 +2242,15 @@ LIB_SYMBOL* ORCAD_CONVERTER::kicadSymbolFor( const std::string& aLibName )
 }
 
 
-static void addOrcadSymbolHatch( LIB_SYMBOL* aSymbol, const SCH_SHAPE& aOutline,
-                                 const ORCAD_PRIMITIVE& aPrimitive, int aUnit, int aColor,
-                                 uint32_t aModifyTimestamp )
+static void addOrcadSymbolHatch( LIB_SYMBOL* aSymbol, const SCH_SHAPE& aOutline, const ORCAD_PRIMITIVE& aPrimitive,
+                                 int aUnit, int aColor, uint32_t aModifyTimestamp )
 {
     if( aPrimitive.fillStyle != 2 )
         return;
 
-    STROKE_PARAMS hatchStroke( OrcadHatchLineWidthIu( aModifyTimestamp ), LINE_STYLE::SOLID,
-                               OrcadColor( aColor ) );
+    STROKE_PARAMS hatchStroke( OrcadHatchLineWidthIu( aModifyTimestamp ), LINE_STYLE::SOLID, OrcadColor( aColor ) );
 
-    for( const SEG& line : OrcadHatchLines( aOutline, aPrimitive.hatchStyle,
-                                           OrcadHatchPitchIu( aModifyTimestamp ) ) )
+    for( const SEG& line : OrcadHatchLines( aOutline, aPrimitive.hatchStyle, OrcadHatchPitchIu( aModifyTimestamp ) ) )
     {
         SCH_SHAPE* hatch = new SCH_SHAPE( SHAPE_T::POLY, LAYER_DEVICE );
         hatch->AddPoint( line.A );
@@ -2299,7 +2292,7 @@ void ORCAD_CONVERTER::addSymbolPrimitive( LIB_SYMBOL* aSymbol, const ORCAD_PRIMI
         shape->SetEnd( VECTOR2I( toX( aPrim.x2 ), toY( aPrim.y2 ) ) );
         shape->SetStroke( strokeFor( aPrim, aColor ) );
         shape->SetFillMode( aPrim.fillStyle == 2 ? FILL_T::NO_FILL
-                                                : OrcadFillType( aPrim.fillStyle, aPrim.hatchStyle ) );
+                                                 : OrcadFillType( aPrim.fillStyle, aPrim.hatchStyle ) );
         shape->SetUnit( aUnit );
         aSymbol->AddDrawItem( shape, false );
         addOrcadSymbolHatch( aSymbol, *shape, aPrim, aUnit, aColor, m_design.library.modifyTimestamp );
@@ -2335,9 +2328,8 @@ void ORCAD_CONVERTER::addSymbolPrimitive( LIB_SYMBOL* aSymbol, const ORCAD_PRIMI
             shape->AddPoint( VECTOR2I( toX( aPrim.points.front().x ), toY( aPrim.points.front().y ) ) );
 
         shape->SetStroke( strokeFor( aPrim, aColor ) );
-        shape->SetFillMode( isPolygon && aPrim.fillStyle != 2
-                                    ? OrcadFillType( aPrim.fillStyle, aPrim.hatchStyle )
-                                    : FILL_T::NO_FILL );
+        shape->SetFillMode( isPolygon && aPrim.fillStyle != 2 ? OrcadFillType( aPrim.fillStyle, aPrim.hatchStyle )
+                                                              : FILL_T::NO_FILL );
         shape->SetUnit( aUnit );
         aSymbol->AddDrawItem( shape, false );
 
@@ -2398,7 +2390,7 @@ void ORCAD_CONVERTER::addSymbolPrimitive( LIB_SYMBOL* aSymbol, const ORCAD_PRIMI
             shape->SetEnd( center + VECTOR2I( dbuIu( rx ), 0 ) );
             shape->SetStroke( strokeFor( aPrim, aColor ) );
             shape->SetFillMode( aPrim.fillStyle == 2 ? FILL_T::NO_FILL
-                                                    : OrcadFillType( aPrim.fillStyle, aPrim.hatchStyle ) );
+                                                     : OrcadFillType( aPrim.fillStyle, aPrim.hatchStyle ) );
             shape->SetUnit( aUnit );
             aSymbol->AddDrawItem( shape, false );
             addOrcadSymbolHatch( aSymbol, *shape, aPrim, aUnit, aColor, m_design.library.modifyTimestamp );
@@ -2416,7 +2408,7 @@ void ORCAD_CONVERTER::addSymbolPrimitive( LIB_SYMBOL* aSymbol, const ORCAD_PRIMI
 
             shape->SetStroke( strokeFor( aPrim, aColor ) );
             shape->SetFillMode( aPrim.fillStyle == 2 ? FILL_T::NO_FILL
-                                                    : OrcadFillType( aPrim.fillStyle, aPrim.hatchStyle ) );
+                                                     : OrcadFillType( aPrim.fillStyle, aPrim.hatchStyle ) );
             shape->SetUnit( aUnit );
             aSymbol->AddDrawItem( shape, false );
             addOrcadSymbolHatch( aSymbol, *shape, aPrim, aUnit, aColor, m_design.library.modifyTimestamp );
@@ -2461,8 +2453,7 @@ void ORCAD_CONVERTER::addSymbolPrimitive( LIB_SYMBOL* aSymbol, const ORCAD_PRIMI
                 BOX2I    inkBox = text->GetEffectiveTextShape( false )->BBox();
                 int      boxWidth = std::abs( aPrim.x2 - aPrim.x1 ) * ORCAD_IU_PER_DBU;
                 int      boxHeight = std::abs( aPrim.y2 - aPrim.y1 ) * ORCAD_IU_PER_DBU;
-                int      inkWidth = std::max( ORCAD_IU_PER_DBU,
-                                              boxWidth - std::abs( font.width ) * ORCAD_IU_PER_DBU );
+                int      inkWidth = std::max( ORCAD_IU_PER_DBU, boxWidth - std::abs( font.width ) * ORCAD_IU_PER_DBU );
                 int      inkHeight = KiROUND( boxHeight * 0.7 );
                 VECTOR2I size = text->GetTextSize();
 
@@ -2568,18 +2559,18 @@ SCH_SYMBOL* ORCAD_CONVERTER::instantiateSymbol( const LIB_SYMBOL& aLibSymbol, co
 void ORCAD_CONVERTER::addSymbolPin( LIB_SYMBOL* aSymbol, const ORCAD_SYMBOL_PIN& aPin, const BOX2I& aBodyBox,
                                     PIN_EMIT aEmit )
 {
-    int dx = aPin.startX - aPin.hotptX;
-    int dy = aPin.startY - aPin.hotptY;
-    int pinLength = KiROUND( std::hypot( (double) dx, (double) dy ) ) * ORCAD_IU_PER_DBU;
+    int  dx = aPin.startX - aPin.hotptX;
+    int  dy = aPin.startY - aPin.hotptY;
+    int  pinLength = KiROUND( std::hypot( (double) dx, (double) dy ) ) * ORCAD_IU_PER_DBU;
     bool hiddenPowerStyle = pinLength == 0 && ( aPin.shapeBits & 0x80 ) != 0;
 
     if( dx == 0 && dy == 0 )
     {
-        VECTOR2I hotPoint( aPin.hotptX * ORCAD_IU_PER_DBU, aPin.hotptY * ORCAD_IU_PER_DBU );
-        std::array<int, 4> distances = {
-            std::abs( hotPoint.x - aBodyBox.GetLeft() ), std::abs( hotPoint.x - aBodyBox.GetRight() ),
-            std::abs( hotPoint.y - aBodyBox.GetTop() ), std::abs( hotPoint.y - aBodyBox.GetBottom() )
-        };
+        VECTOR2I           hotPoint( aPin.hotptX * ORCAD_IU_PER_DBU, aPin.hotptY * ORCAD_IU_PER_DBU );
+        std::array<int, 4> distances = { std::abs( hotPoint.x - aBodyBox.GetLeft() ),
+                                         std::abs( hotPoint.x - aBodyBox.GetRight() ),
+                                         std::abs( hotPoint.y - aBodyBox.GetTop() ),
+                                         std::abs( hotPoint.y - aBodyBox.GetBottom() ) };
 
         switch( std::min_element( distances.begin(), distances.end() ) - distances.begin() )
         {
@@ -2684,8 +2675,8 @@ void ORCAD_CONVERTER::addSymbolPin( LIB_SYMBOL* aSymbol, const ORCAD_SYMBOL_PIN&
             aEmit.numberVisible && ( numberDisplay ? OrcadDisplayPropVisible( *numberDisplay ) : aEmit.showPinNumbers );
 
     int nameFont = nameDisplay && nameDisplay->fontIdx > 0 ? nameDisplay->fontIdx : m_design.library.pinNameFont;
-    int numberFont = numberDisplay && numberDisplay->fontIdx > 0 ? numberDisplay->fontIdx
-                                                                 : m_design.library.pinNumberFont;
+    int numberFont =
+            numberDisplay && numberDisplay->fontIdx > 0 ? numberDisplay->fontIdx : m_design.library.pinNumberFont;
 
     pin->SetName( OrcadPinNameMarkup( name ) );
     pin->SetNumber( aEmit.number );
@@ -2703,11 +2694,11 @@ void ORCAD_CONVERTER::addSymbolPin( LIB_SYMBOL* aSymbol, const ORCAD_SYMBOL_PIN&
 
     if( !aEmit.power && !aEmit.hidden && pinLength > 0 && aPin.portType == ORCAD_PORT_TYPE::INPUT_TYPE )
     {
-        VECTOR2I direction( ( dx > 0 ) - ( dx < 0 ), ( dy > 0 ) - ( dy < 0 ) );
-        VECTOR2I normal( -direction.y, direction.x );
-        VECTOR2I apex( aPin.startX * ORCAD_IU_PER_DBU, aPin.startY * ORCAD_IU_PER_DBU );
-        VECTOR2I base = apex - direction * dbuIu( 4 );
-        VECTOR2I halfWidth = normal * dbuIu( 3 );
+        VECTOR2I   direction( ( dx > 0 ) - ( dx < 0 ), ( dy > 0 ) - ( dy < 0 ) );
+        VECTOR2I   normal( -direction.y, direction.x );
+        VECTOR2I   apex( aPin.startX * ORCAD_IU_PER_DBU, aPin.startY * ORCAD_IU_PER_DBU );
+        VECTOR2I   base = apex - direction * dbuIu( 4 );
+        VECTOR2I   halfWidth = normal * dbuIu( 3 );
         SCH_SHAPE* wedge = new SCH_SHAPE( SHAPE_T::POLY, LAYER_DEVICE );
         wedge->AddPoint( apex );
         wedge->AddPoint( base + halfWidth );
@@ -2741,7 +2732,7 @@ int ORCAD_CONVERTER::toKicadOrientation( int aOrient )
 void ORCAD_CONVERTER::finalizeNativePowerPackages()
 {
     using PART_KEY = std::pair<const void*, wxString>;
-    std::map<PART_KEY, size_t>                            indices;
+    std::map<PART_KEY, size_t>                           indices;
     std::vector<std::vector<const PLACED_PACKAGE_UNIT*>> parts;
 
     for( const PLACED_PACKAGE_UNIT& unit : m_placedPackageUnits )
@@ -2760,16 +2751,16 @@ void ORCAD_CONVERTER::finalizeNativePowerPackages()
             continue;
 
         const PLACED_PACKAGE_UNIT& first = *part.front();
-        const std::string& templateName = m_preparedPkgToLib.at( *first.sourceUnit ).first;
-        std::vector<UNIT_INFO> units = m_preparedLibUnits.at( templateName );
-        std::set<size_t> placedUnits;
-        std::vector<size_t> unitIndices;
-        bool compatible = !first.reference.empty() && !first.reference.EndsWith( wxS( "?" ) );
+        const std::string&         templateName = m_preparedPkgToLib.at( *first.sourceUnit ).first;
+        std::vector<UNIT_INFO>     units = m_preparedLibUnits.at( templateName );
+        std::set<size_t>           placedUnits;
+        std::vector<size_t>        unitIndices;
+        bool                       compatible = !first.reference.empty() && !first.reference.EndsWith( wxS( "?" ) );
 
         for( const PLACED_PACKAGE_UNIT* placed : part )
         {
             const auto& source = m_preparedPkgToLib.at( *placed->sourceUnit );
-            size_t index = static_cast<size_t>( source.second - 1 );
+            size_t      index = static_cast<size_t>( source.second - 1 );
 
             if( source.first != templateName || std::get<0>( *placed->sourceUnit ) != std::get<0>( *first.sourceUnit )
                 || index >= units.size() || !placedUnits.insert( index ).second )
@@ -2790,7 +2781,8 @@ void ORCAD_CONVERTER::finalizeNativePowerPackages()
         if( !compatible )
         {
             warn( wxString::Format( _( "Native power units for '%s' have ambiguous package identity; "
-                                      "their symbol definitions were kept separate." ), first.reference ) );
+                                       "their symbol definitions were kept separate." ),
+                                    first.reference ) );
             continue;
         }
 
@@ -2822,8 +2814,8 @@ void ORCAD_CONVERTER::finalizeNativePowerPackages()
         // placed unit's adjusted drawings when assembling the complete package definition.
         for( size_t i = 0; i < part.size(); ++i )
         {
-            SCH_SYMBOL* symbol = part[i]->symbol;
-            int targetUnit = static_cast<int>( unitIndices[i] + 1 );
+            SCH_SYMBOL*            symbol = part[i]->symbol;
+            int                    targetUnit = static_cast<int>( unitIndices[i] + 1 );
             std::vector<SCH_ITEM*> replaced;
 
             for( SCH_ITEM& item : complete.GetDrawItems() )
@@ -2854,7 +2846,7 @@ void ORCAD_CONVERTER::finalizeNativePowerPackages()
         {
             SCH_SYMBOL* symbol = part[i]->symbol;
             SCH_SCREEN* screen = static_cast<SCH_SCREEN*>( symbol->GetParent() );
-            int unit = static_cast<int>( unitIndices[i] + 1 );
+            int         unit = static_cast<int>( unitIndices[i] + 1 );
             screen->Remove( symbol );
             symbol->SetSchSymbolLibraryName( wxEmptyString );
             symbol->SetUnit( unit );
@@ -2914,30 +2906,29 @@ void ORCAD_CONVERTER::placeInstance( ORCAD_RAW_PAGE& aPage, const ORCAD_PLACED_I
     TRANSFORM                                     inverseTransform = symbol->GetTransform().InverseTransform();
     std::vector<std::pair<SCH_TEXT*, SCH_SHAPE*>> degreeMarks;
 
-    auto circleTouchesStroke =
-            [&]( const SCH_SHAPE& aCircle )
+    auto circleTouchesStroke = [&]( const SCH_SHAPE& aCircle )
+    {
+        int64_t radiusSquared = static_cast<int64_t>( aCircle.GetRadius() ) * aCircle.GetRadius();
+
+        for( const SCH_ITEM& item : symbol->GetLibSymbolRef()->GetDrawItems() )
+        {
+            if( item.Type() != SCH_SHAPE_T )
+                continue;
+
+            const SCH_SHAPE& shape = static_cast<const SCH_SHAPE&>( item );
+
+            if( &shape == &aCircle || shape.GetShape() != SHAPE_T::POLY || shape.GetPolyShape().IsEmpty() )
+                continue;
+
+            for( const VECTOR2I& point : shape.GetPolyShape().Outline( 0 ).CPoints() )
             {
-                int64_t radiusSquared = static_cast<int64_t>( aCircle.GetRadius() ) * aCircle.GetRadius();
+                if( ( point - aCircle.GetPosition() ).SquaredEuclideanNorm() <= radiusSquared )
+                    return true;
+            }
+        }
 
-                for( const SCH_ITEM& item : symbol->GetLibSymbolRef()->GetDrawItems() )
-                {
-                    if( item.Type() != SCH_SHAPE_T )
-                        continue;
-
-                    const SCH_SHAPE& shape = static_cast<const SCH_SHAPE&>( item );
-
-                    if( &shape == &aCircle || shape.GetShape() != SHAPE_T::POLY || shape.GetPolyShape().IsEmpty() )
-                        continue;
-
-                    for( const VECTOR2I& point : shape.GetPolyShape().Outline( 0 ).CPoints() )
-                    {
-                        if( ( point - aCircle.GetPosition() ).SquaredEuclideanNorm() <= radiusSquared )
-                            return true;
-                    }
-                }
-
-                return false;
-            };
+        return false;
+    };
 
     for( SCH_ITEM& item : symbol->GetLibSymbolRef()->GetDrawItems() )
     {
@@ -2979,17 +2970,17 @@ void ORCAD_CONVERTER::placeInstance( ORCAD_RAW_PAGE& aPage, const ORCAD_PLACED_I
         if( text.GetLayer() == LAYER_PINNAM || text.GetLayer() == LAYER_PINNUM )
             continue;
 
-        bool      degreeCue = std::any_of( degreeMarks.begin(), degreeMarks.end(),
-                                           [&]( const auto& aPair )
-                                           {
-                                               return aPair.first == &text;
-                                           } );
+        bool degreeCue = std::any_of( degreeMarks.begin(), degreeMarks.end(),
+                                      [&]( const auto& aPair )
+                                      {
+                                          return aPair.first == &text;
+                                      } );
         bool centeredBox = text.GetVertJustify() == GR_TEXT_V_ALIGN_CENTER && !degreeCue;
 
         if( centeredBox )
         {
             VECTOR2I target = text.GetPosition();
-            BOX2I glyphBox = text.GetEffectiveTextShape( false )->BBox();
+            BOX2I    glyphBox = text.GetEffectiveTextShape( false )->BBox();
             VECTOR2I correction = target - glyphBox.Centre();
 
             if( text.GetHorizJustify() == GR_TEXT_H_ALIGN_LEFT )
@@ -2999,11 +2990,11 @@ void ORCAD_CONVERTER::placeInstance( ORCAD_RAW_PAGE& aPage, const ORCAD_PLACED_I
             continue;
         }
 
-        int       baseline = OrcadTextBaselineOffset( text.GetTextSize().y );
-        bool      sourceVertical = text.GetTextAngle().IsVertical();
-        VECTOR2I  sourceCanvas( text.GetPosition().x, -text.GetPosition().y );
-        VECTOR2I  canvasOffset( offset.x * ORCAD_IU_PER_DBU, offset.y * ORCAD_IU_PER_DBU );
-        VECTOR2I  canvasPosition = sourceCanvas - canvasOffset + VECTOR2I( 0, baseline );
+        int      baseline = OrcadTextBaselineOffset( text.GetTextSize().y );
+        bool     sourceVertical = text.GetTextAngle().IsVertical();
+        VECTOR2I sourceCanvas( text.GetPosition().x, -text.GetPosition().y );
+        VECTOR2I canvasOffset( offset.x * ORCAD_IU_PER_DBU, offset.y * ORCAD_IU_PER_DBU );
+        VECTOR2I canvasPosition = sourceCanvas - canvasOffset + VECTOR2I( 0, baseline );
         VECTOR2I target = inverseTransform.TransformCoordinate( canvasPosition );
         text.SetPosition( target );
         bool symbolQuarterTurn = symbol->GetTransform().y1 != 0;
@@ -3024,8 +3015,7 @@ void ORCAD_CONVERTER::placeInstance( ORCAD_RAW_PAGE& aPage, const ORCAD_PLACED_I
 
     for( SCH_ITEM& item : symbol->GetLibSymbolRef()->GetDrawItems() )
     {
-        if( item.Type() == SCH_TEXT_T
-            && ( item.GetLayer() == LAYER_PINNAM || item.GetLayer() == LAYER_PINNUM ) )
+        if( item.Type() == SCH_TEXT_T && ( item.GetLayer() == LAYER_PINNAM || item.GetLayer() == LAYER_PINNUM ) )
         {
             pinTexts.push_back( &item );
         }
@@ -3119,11 +3109,11 @@ void ORCAD_CONVERTER::placeInstance( ORCAD_RAW_PAGE& aPage, const ORCAD_PLACED_I
 
     if( sourceUnit && m_preparedLibUnits.at( m_preparedPkgToLib.at( *sourceUnit ).first ).size() > 1 )
     {
-        bool nativePower = std::any_of( aInst.pins.begin(), aInst.pins.end(),
-                                        [&]( const ORCAD_PIN_INST& aPin )
-                                        {
+        bool        nativePower = std::any_of( aInst.pins.begin(), aInst.pins.end(),
+                                               [&]( const ORCAD_PIN_INST& aPin )
+                                               {
                                             return m_currentImplicitPowerPins.count( &aPin );
-                                        } );
+                                               } );
         const void* scope = m_scope.occ ? static_cast<const void*>( &m_scope.occ->partRefs ) : aScreen;
         m_placedPackageUnits.push_back( { symbol, scope, reference, sourceUnit, uinfo } );
 
@@ -3143,8 +3133,8 @@ void ORCAD_CONVERTER::placeInstance( ORCAD_RAW_PAGE& aPage, const ORCAD_PLACED_I
     for( size_t index = 0; index < aInst.pins.size(); ++index )
     {
         SOURCE_PIN_IDENTITY identity;
-        size_t pi = symbolPinIndex( def, aInst.pins[index], index );
-        VECTOR2I rawPosition = placedPinElectricalPosition( aInst, index );
+        size_t              pi = symbolPinIndex( def, aInst.pins[index], index );
+        VECTOR2I            rawPosition = placedPinElectricalPosition( aInst, index );
         identity.position = OrcadDbuToIu( rawPosition.x, rawPosition.y );
 
         if( pi < def.pins.size() )
@@ -3596,8 +3586,8 @@ void ORCAD_CONVERTER::placeSymbolFields( SCH_SYMBOL* aSymbol, const ORCAD_PLACED
                                        } );
 
     const wxString resolvedReference = resolveReference( aInst );
-    const bool occurrenceOverridesReference = resolvedReference != FromOrcadString( aInst.reference );
-    wxString displayedText;
+    const bool     occurrenceOverridesReference = resolvedReference != FromOrcadString( aInst.reference );
+    wxString       displayedText;
 
     if( partReference != properties.end() && !occurrenceOverridesReference )
     {
@@ -3992,8 +3982,7 @@ void ORCAD_CONVERTER::applyFont( EDA_TEXT* aText, int aFontIdx, bool aTemplateFo
         if( face.CmpNoCase( wxS( "Elephant" ) ) == 0 )
         {
             face = wxS( "KiCad OrCAD Elephant" );
-            wxFileName fontFile( OleLibWmfFontDirectory()
-                                 + wxS( "/KiCadOrCADElephant-Black.ttf" ) );
+            wxFileName      fontFile( OleLibWmfFontDirectory() + wxS( "/KiCadOrCADElephant-Black.ttf" ) );
             EMBEDDED_FILES* files = m_schematic->GetEmbeddedFiles();
 
             if( files->AddFile( fontFile, false ) )
@@ -4019,8 +4008,8 @@ void ORCAD_CONVERTER::applyMultilineSpacing( SCH_TEXT* aText, int aFontIdx, bool
         return;
 
     KIFONT::FONT* font = aText->GetDrawFont( nullptr );
-    int sourceInterline = schMm( sourceHeight * 25.4 / 96.0 );
-    int kicadInterline = KiROUND( font->GetInterline( aText->GetTextSize().y, aText->GetFontMetrics() ) );
+    int           sourceInterline = schMm( sourceHeight * 25.4 / 96.0 );
+    int           kicadInterline = KiROUND( font->GetInterline( aText->GetTextSize().y, aText->GetFontMetrics() ) );
 
     if( kicadInterline > 0 )
         aText->SetLineSpacing( static_cast<double>( sourceInterline ) / kicadInterline );

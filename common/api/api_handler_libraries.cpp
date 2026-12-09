@@ -71,7 +71,7 @@ LIBRARY_MANAGER_ADAPTER* API_HANDLER_LIBRARIES::adapterForProject( PROJECT& aPro
 
 
 std::vector<wxString> API_HANDLER_LIBRARIES::getItemNames( LIBRARY_MANAGER_ADAPTER& aAdapter,
-                                                           const wxString& aNickname ) const
+                                                           const wxString&          aNickname ) const
 {
     return static_cast<DESIGN_BLOCK_LIBRARY_ADAPTER&>( aAdapter ).GetDesignBlockNames( aNickname );
 }
@@ -87,7 +87,7 @@ API_HANDLER_LIBRARIES::handleGetLibraryItems( const HANDLER_CONTEXT<GetLibraryIt
         return tl::unexpected( e );
     }
 
-    PROJECT& project = Pgm().GetSettingsManager().Prj();
+    PROJECT&                 project = Pgm().GetSettingsManager().Prj();
     LIBRARY_MANAGER_ADAPTER* adapter = adapterForProject( project );
 
     if( !adapter )
@@ -178,7 +178,7 @@ API_HANDLER_LIBRARIES::handleGetLibraryStatuses( const HANDLER_CONTEXT<GetLibrar
         return tl::unexpected( e );
     }
 
-    LIBRARY_MANAGER& manager = Pgm().GetLibraryManager();
+    LIBRARY_MANAGER&      manager = Pgm().GetLibraryManager();
     LibraryStatusResponse response;
 
     std::vector types = { LIBRARY_TABLE_TYPE::SYMBOL, LIBRARY_TABLE_TYPE::FOOTPRINT, LIBRARY_TABLE_TYPE::DESIGN_BLOCK };
@@ -237,17 +237,16 @@ API_HANDLER_LIBRARIES::handleGetLibraryStatuses( const HANDLER_CONTEXT<GetLibrar
 HANDLER_RESULT<LibraryCommandStatus>
 API_HANDLER_LIBRARIES::handleReloadLibrary( const HANDLER_CONTEXT<ReloadLibrary>& aCtx )
 {
-    auto makeStatus =
-            []( LibraryCommandStatus::Code aCode, const wxString& aMessage = wxEmptyString )
-            {
-                LibraryCommandStatus status;
-                status.set_code( aCode );
+    auto makeStatus = []( LibraryCommandStatus::Code aCode, const wxString& aMessage = wxEmptyString )
+    {
+        LibraryCommandStatus status;
+        status.set_code( aCode );
 
-                if( !aMessage.empty() )
-                    status.set_error_message( aMessage.ToUTF8() );
+        if( !aMessage.empty() )
+            status.set_error_message( aMessage.ToUTF8() );
 
-                return status;
-            };
+        return status;
+    };
 
     if( aCtx.Request.type() == LibraryType::LT_UNKNOWN )
     {
@@ -267,8 +266,8 @@ API_HANDLER_LIBRARIES::handleReloadLibrary( const HANDLER_CONTEXT<ReloadLibrary>
 
     const LIBRARY_TABLE_TYPE  tableType = FromProtoEnum<LIBRARY_TABLE_TYPE, LibraryType>( aCtx.Request.type() );
     const LIBRARY_TABLE_SCOPE scope = ( aCtx.Request.scope() == LibraryTableScope::LTS_GLOBAL )
-                                                                                      ? LIBRARY_TABLE_SCOPE::GLOBAL
-                                                                                      : LIBRARY_TABLE_SCOPE::PROJECT;
+                                              ? LIBRARY_TABLE_SCOPE::GLOBAL
+                                              : LIBRARY_TABLE_SCOPE::PROJECT;
 
     LIBRARY_MANAGER& manager = Pgm().GetLibraryManager();
 
@@ -323,17 +322,16 @@ API_HANDLER_LIBRARIES::handleReloadLibrary( const HANDLER_CONTEXT<ReloadLibrary>
 HANDLER_RESULT<LibraryCommandStatus>
 API_HANDLER_LIBRARIES::handleLoadAllLibraries( const HANDLER_CONTEXT<LoadAllLibraries>& aCtx )
 {
-    auto makeStatus =
-            []( LibraryCommandStatus::Code aCode, const wxString& aMessage = wxEmptyString )
-            {
-                LibraryCommandStatus status;
-                status.set_code( aCode );
+    auto makeStatus = []( LibraryCommandStatus::Code aCode, const wxString& aMessage = wxEmptyString )
+    {
+        LibraryCommandStatus status;
+        status.set_code( aCode );
 
-                if( !aMessage.empty() )
-                    status.set_error_message( aMessage.ToUTF8() );
+        if( !aMessage.empty() )
+            status.set_error_message( aMessage.ToUTF8() );
 
-                return status;
-            };
+        return status;
+    };
 
     if( Pgm().IsGUI() )
     {
@@ -347,29 +345,30 @@ API_HANDLER_LIBRARIES::handleLoadAllLibraries( const HANDLER_CONTEXT<LoadAllLibr
 
     if( aCtx.Request.type_size() == 0 )
     {
-        typesToLoad = { { LIBRARY_TABLE_TYPE::SYMBOL,       KIWAY::FACE_SCH },
-                        { LIBRARY_TABLE_TYPE::FOOTPRINT,    KIWAY::FACE_PCB },
+        typesToLoad = { { LIBRARY_TABLE_TYPE::SYMBOL, KIWAY::FACE_SCH },
+                        { LIBRARY_TABLE_TYPE::FOOTPRINT, KIWAY::FACE_PCB },
                         { LIBRARY_TABLE_TYPE::DESIGN_BLOCK, KIWAY::KIWAY_FACE_COUNT } };
     }
     else
     {
         for( int protoRaw : aCtx.Request.type() )
         {
-            LibraryType protoType = static_cast<LibraryType>( protoRaw );
+            LibraryType        protoType = static_cast<LibraryType>( protoRaw );
             LIBRARY_TABLE_TYPE type = FromProtoEnum<LIBRARY_TABLE_TYPE, LibraryType>( protoType );
 
             switch( type )
             {
-            case LIBRARY_TABLE_TYPE::SYMBOL:        typesToLoad.emplace( type, KIWAY::FACE_SCH );         break;
-            case LIBRARY_TABLE_TYPE::FOOTPRINT:     typesToLoad.emplace( type, KIWAY::FACE_PCB );         break;
-            case LIBRARY_TABLE_TYPE::DESIGN_BLOCK:  typesToLoad.emplace( type, KIWAY::KIWAY_FACE_COUNT ); break;
+            case LIBRARY_TABLE_TYPE::SYMBOL: typesToLoad.emplace( type, KIWAY::FACE_SCH ); break;
+            case LIBRARY_TABLE_TYPE::FOOTPRINT: typesToLoad.emplace( type, KIWAY::FACE_PCB ); break;
+            case LIBRARY_TABLE_TYPE::DESIGN_BLOCK: typesToLoad.emplace( type, KIWAY::KIWAY_FACE_COUNT ); break;
 
             default:
             {
                 ApiResponseStatus e;
                 e.set_status( ApiStatusCode::AS_BAD_REQUEST );
-                e.set_error_message( wxString::Format( wxS( "invalid library type %s" ),
-                                                       magic_enum::enum_name( protoType ) ).ToUTF8() );
+                e.set_error_message(
+                        wxString::Format( wxS( "invalid library type %s" ), magic_enum::enum_name( protoType ) )
+                                .ToUTF8() );
                 return tl::unexpected( e );
             }
             }
@@ -450,9 +449,9 @@ API_HANDLER_LIBRARIES::handleGetItemsFromLibrary( const HANDLER_CONTEXT<GetItems
         return tl::unexpected( e );
     }
 
-    wxString projectPath = wxString::FromUTF8( aCtx.Request.document().project().path() );
+    wxString          projectPath = wxString::FromUTF8( aCtx.Request.document().project().path() );
     SETTINGS_MANAGER& mgr = Pgm().GetSettingsManager();
-    PROJECT* project = projectPath.IsEmpty() ? &mgr.Prj() : mgr.GetProjectForPath( projectPath );
+    PROJECT*          project = projectPath.IsEmpty() ? &mgr.Prj() : mgr.GetProjectForPath( projectPath );
 
     if( !project )
     {
@@ -532,4 +531,3 @@ bool API_HANDLER_LIBRARIES::packLibraryItem( const LIB_ID& aId, google::protobuf
     designBlock->Serialize( aOutput );
     return true;
 }
-

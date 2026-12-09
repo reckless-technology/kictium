@@ -31,31 +31,30 @@
 ///////////////////////////////////////////////////////////////////////////////
 class DIALOG_DIELECTRIC_MATERIAL_BASE : public DIALOG_SHIM
 {
-	private:
+private:
+protected:
+    wxStaticText*           m_staticTexMaterial;
+    wxStaticText*           m_staticTextEpsilonR;
+    wxStaticText*           m_staticTextLossTg;
+    wxTextCtrl*             m_tcMaterial;
+    wxTextCtrl*             m_tcEpsilonR;
+    wxTextCtrl*             m_tcLossTg;
+    wxStaticText*           m_staticText;
+    wxListCtrl*             m_lcMaterials;
+    wxStdDialogButtonSizer* m_sdbSizer;
+    wxButton*               m_sdbSizerOK;
+    wxButton*               m_sdbSizerCancel;
 
-	protected:
-		wxStaticText* m_staticTexMaterial;
-		wxStaticText* m_staticTextEpsilonR;
-		wxStaticText* m_staticTextLossTg;
-		wxTextCtrl* m_tcMaterial;
-		wxTextCtrl* m_tcEpsilonR;
-		wxTextCtrl* m_tcLossTg;
-		wxStaticText* m_staticText;
-		wxListCtrl* m_lcMaterials;
-		wxStdDialogButtonSizer* m_sdbSizer;
-		wxButton* m_sdbSizerOK;
-		wxButton* m_sdbSizerCancel;
-
-		// Virtual event handlers, override them in your derived class
-		virtual void onListItemSelected( wxListEvent& event ) { event.Skip(); }
-		virtual void onListKeyDown( wxListEvent& event ) { event.Skip(); }
+    // Virtual event handlers, override them in your derived class
+    virtual void onListItemSelected( wxListEvent& event ) { event.Skip(); }
+    virtual void onListKeyDown( wxListEvent& event ) { event.Skip(); }
 
 
-	public:
+public:
+    DIALOG_DIELECTRIC_MATERIAL_BASE( wxWindow* parent, wxWindowID id = wxID_ANY,
+                                     const wxString& title = _( "Dielectric Material Characteristics" ),
+                                     const wxPoint& pos = wxDefaultPosition, const wxSize& size = wxSize( -1, -1 ),
+                                     long style = wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER );
 
-		DIALOG_DIELECTRIC_MATERIAL_BASE( wxWindow* parent, wxWindowID id = wxID_ANY, const wxString& title = _("Dielectric Material Characteristics"), const wxPoint& pos = wxDefaultPosition, const wxSize& size = wxSize( -1,-1 ), long style = wxDEFAULT_DIALOG_STYLE|wxRESIZE_BORDER );
-
-		~DIALOG_DIELECTRIC_MATERIAL_BASE();
-
+    ~DIALOG_DIELECTRIC_MATERIAL_BASE();
 };
-

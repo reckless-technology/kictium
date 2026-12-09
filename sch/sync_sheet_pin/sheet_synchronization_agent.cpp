@@ -26,8 +26,7 @@
 #include <sch_edit_frame.h>
 #include <sch_sheet_pin.h>
 
-SHEET_SYNCHRONIZATION_AGENT::SHEET_SYNCHRONIZATION_AGENT( DO_MODIFY_ITEM  aDoModify,
-                                                          DO_DELETE_ITEM  aNotifyItemChange,
+SHEET_SYNCHRONIZATION_AGENT::SHEET_SYNCHRONIZATION_AGENT( DO_MODIFY_ITEM aDoModify, DO_DELETE_ITEM aNotifyItemChange,
                                                           DO_PLACE_ITEM   aPlaceItem,
                                                           TOOL_MANAGER*   aToolManager [[maybe_unused]],
                                                           SCH_EDIT_FRAME* a_frame [[maybe_unused]] ) :
@@ -41,27 +40,22 @@ SHEET_SYNCHRONIZATION_AGENT::SHEET_SYNCHRONIZATION_AGENT( DO_MODIFY_ITEM  aDoMod
 SHEET_SYNCHRONIZATION_AGENT::~SHEET_SYNCHRONIZATION_AGENT() = default;
 
 
-void SHEET_SYNCHRONIZATION_AGENT::ModifyItem( SHEET_SYNCHRONIZATION_ITEM&  aItem,
-                                              std::function<void()> const& aDoModify,
-                                              SCH_SHEET_PATH const&        aPath )
+void SHEET_SYNCHRONIZATION_AGENT::ModifyItem( SHEET_SYNCHRONIZATION_ITEM& aItem, std::function<void()> const& aDoModify,
+                                              SCH_SHEET_PATH const& aPath )
 {
     return ModifyItem( aItem.GetItem(), aDoModify, aPath, aItem.GetKind() );
 }
 
 
-void SHEET_SYNCHRONIZATION_AGENT::ModifyItem( SCH_ITEM*                       sch_item,
-                                              std::function<void()> const&    aDoModify,
-                                              const SCH_SHEET_PATH&           aPath,
-                                              SHEET_SYNCHRONIZATION_ITEM_KIND aKind )
+void SHEET_SYNCHRONIZATION_AGENT::ModifyItem( SCH_ITEM* sch_item, std::function<void()> const& aDoModify,
+                                              const SCH_SHEET_PATH& aPath, SHEET_SYNCHRONIZATION_ITEM_KIND aKind )
 {
     if( !aDoModify )
         return;
 
     switch( aKind )
     {
-    case SHEET_SYNCHRONIZATION_ITEM_KIND::HIERLABEL:
-        m_doModify( sch_item, aPath, aDoModify );
-        break;
+    case SHEET_SYNCHRONIZATION_ITEM_KIND::HIERLABEL: m_doModify( sch_item, aPath, aDoModify ); break;
 
     case SHEET_SYNCHRONIZATION_ITEM_KIND::SHEET_PIN:
     {
@@ -71,8 +65,7 @@ void SHEET_SYNCHRONIZATION_AGENT::ModifyItem( SCH_ITEM*                       sc
         break;
     }
 
-    case SHEET_SYNCHRONIZATION_ITEM_KIND::HIERLABEL_AND_SHEET_PIN:
-        break;
+    case SHEET_SYNCHRONIZATION_ITEM_KIND::HIERLABEL_AND_SHEET_PIN: break;
     }
 }
 
@@ -85,9 +78,7 @@ void SHEET_SYNCHRONIZATION_AGENT::RemoveItem( SHEET_SYNCHRONIZATION_ITEM& aItem,
 
     switch( aItem.GetKind() )
     {
-    case SHEET_SYNCHRONIZATION_ITEM_KIND::HIERLABEL:
-        m_doDelete( aItem.GetItem(), aPath );
-        break;
+    case SHEET_SYNCHRONIZATION_ITEM_KIND::HIERLABEL: m_doDelete( aItem.GetItem(), aPath ); break;
 
     case SHEET_SYNCHRONIZATION_ITEM_KIND::SHEET_PIN:
     {
@@ -97,8 +88,7 @@ void SHEET_SYNCHRONIZATION_AGENT::RemoveItem( SHEET_SYNCHRONIZATION_ITEM& aItem,
         break;
     }
 
-    case SHEET_SYNCHRONIZATION_ITEM_KIND::HIERLABEL_AND_SHEET_PIN:
-        break;
+    case SHEET_SYNCHRONIZATION_ITEM_KIND::HIERLABEL_AND_SHEET_PIN: break;
     }
 }
 

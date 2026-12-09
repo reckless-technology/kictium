@@ -93,7 +93,7 @@ public:
     const AREA_CACHE::ENTRY*     Area( const ITEM_KEY& aKey ) const { return m_areas.Find( aKey ); }
     const SCREEN_CACHE::ENTRY*   FindScreen( SCREEN_ID aScreen ) const { return m_screens.Find( aScreen ); }
     const INSTANCE_CACHE::ENTRY* FindInstance( INST_ID aInstance ) const { return m_instances.Find( aInstance ); }
-    const INSTANCE_CACHE& Instances() const { return m_instances; }
+    const INSTANCE_CACHE&        Instances() const { return m_instances; }
 
     SCREEN_ID InstanceScreen( INST_ID aInstance ) const { return m_instanceInputs.at( aInstance ).screen; }
 

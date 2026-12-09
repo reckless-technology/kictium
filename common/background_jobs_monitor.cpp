@@ -38,8 +38,7 @@ class BACKGROUND_JOB_PANEL : public wxPanel
 {
 public:
     BACKGROUND_JOB_PANEL( wxWindow* aParent, std::shared_ptr<BACKGROUND_JOB> aJob ) :
-            wxPanel( aParent, wxID_ANY, wxDefaultPosition, wxSize( -1, 75 ),
-                     wxBORDER_SIMPLE ),
+            wxPanel( aParent, wxID_ANY, wxDefaultPosition, wxSize( -1, 75 ), wxBORDER_SIMPLE ),
             m_job( aJob )
     {
         SetSizeHints( wxDefaultSize, wxDefaultSize );
@@ -51,18 +50,16 @@ public:
 
         m_stName = new wxStaticText( this, wxID_ANY, aJob->m_name );
         m_stName->Wrap( -1 );
-        m_stName->SetFont( wxFont( wxNORMAL_FONT->GetPointSize(), wxFONTFAMILY_DEFAULT,
-                                   wxFONTSTYLE_NORMAL, wxFONTWEIGHT_BOLD, false,
-                                   wxEmptyString ) );
+        m_stName->SetFont( wxFont( wxNORMAL_FONT->GetPointSize(), wxFONTFAMILY_DEFAULT, wxFONTSTYLE_NORMAL,
+                                   wxFONTWEIGHT_BOLD, false, wxEmptyString ) );
         mainSizer->Add( m_stName, 0, wxALL | wxEXPAND, 1 );
 
-        m_stStatus = new wxStaticText( this, wxID_ANY, aJob->GetStatus(), wxDefaultPosition,
-                                       wxDefaultSize, 0 );
+        m_stStatus = new wxStaticText( this, wxID_ANY, aJob->GetStatus(), wxDefaultPosition, wxDefaultSize, 0 );
         m_stStatus->Wrap( -1 );
         mainSizer->Add( m_stStatus, 0, wxALL | wxEXPAND, 1 );
 
-        m_progress = new wxGauge( this, wxID_ANY, aJob->m_maxProgress, wxDefaultPosition,
-                                  wxDefaultSize, wxGA_HORIZONTAL );
+        m_progress =
+                new wxGauge( this, wxID_ANY, aJob->m_maxProgress, wxDefaultPosition, wxDefaultSize, wxGA_HORIZONTAL );
         m_progress->SetValue( 0 );
         mainSizer->Add( m_progress, 0, wxALL | wxEXPAND, 1 );
 
@@ -81,9 +78,9 @@ public:
     }
 
 private:
-    wxGauge* m_progress;
-    wxStaticText* m_stName;
-    wxStaticText* m_stStatus;
+    wxGauge*                        m_progress;
+    wxStaticText*                   m_stName;
+    wxStaticText*                   m_stStatus;
     std::shared_ptr<BACKGROUND_JOB> m_job;
 };
 
@@ -97,8 +94,7 @@ public:
         wxBoxSizer* bSizer1;
         bSizer1 = new wxBoxSizer( wxVERTICAL );
 
-        m_scrolledWindow = new wxScrolledWindow( this, wxID_ANY, wxDefaultPosition,
-                                                 wxSize( -1, -1 ), wxVSCROLL );
+        m_scrolledWindow = new wxScrolledWindow( this, wxID_ANY, wxDefaultPosition, wxSize( -1, -1 ), wxVSCROLL );
         m_scrolledWindow->SetScrollRate( 5, 5 );
         m_contentSizer = new wxBoxSizer( wxVERTICAL );
 
@@ -150,19 +146,18 @@ public:
     }
 
 private:
-    wxScrolledWindow* m_scrolledWindow;
-    wxBoxSizer*       m_contentSizer;
+    wxScrolledWindow*                                                          m_scrolledWindow;
+    wxBoxSizer*                                                                m_contentSizer;
     std::unordered_map<std::shared_ptr<BACKGROUND_JOB>, BACKGROUND_JOB_PANEL*> m_jobPanels;
 };
 
 
-BACKGROUND_JOB_REPORTER::BACKGROUND_JOB_REPORTER( BACKGROUND_JOBS_MONITOR* aMonitor,
+BACKGROUND_JOB_REPORTER::BACKGROUND_JOB_REPORTER( BACKGROUND_JOBS_MONITOR*               aMonitor,
                                                   const std::shared_ptr<BACKGROUND_JOB>& aJob ) :
         PROGRESS_REPORTER_BASE( 1 ),
         m_monitor( aMonitor ),
         m_job( aJob )
 {
-
 }
 
 
@@ -226,7 +221,6 @@ void BACKGROUND_JOB_REPORTER::SetCurrentProgress( double aProgress )
 
 BACKGROUND_JOBS_MONITOR::BACKGROUND_JOBS_MONITOR()
 {
-
 }
 
 

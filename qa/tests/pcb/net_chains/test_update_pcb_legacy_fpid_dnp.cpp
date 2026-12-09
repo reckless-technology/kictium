@@ -77,13 +77,10 @@ BOOST_AUTO_TEST_CASE( LegacySchematicFpidDoesNotMatchDifferentItemName )
 // from a different library is correctly treated as a distinct (non-base) variant.
 BOOST_AUTO_TEST_CASE( QualifiedSchematicFpidComparesExactly )
 {
-    LIB_ID schematicFpid = makeFpid( wxS( "Connector_PinHeader_2.54mm" ),
-                                     wxS( "PinHeader_1x04_P2.54mm_Vertical" ) );
+    LIB_ID schematicFpid = makeFpid( wxS( "Connector_PinHeader_2.54mm" ), wxS( "PinHeader_1x04_P2.54mm_Vertical" ) );
 
-    LIB_ID sameBoardFpid = makeFpid( wxS( "Connector_PinHeader_2.54mm" ),
-                                     wxS( "PinHeader_1x04_P2.54mm_Vertical" ) );
-    LIB_ID otherLibBoardFpid = makeFpid( wxS( "my_footprints" ),
-                                         wxS( "PinHeader_1x04_P2.54mm_Vertical" ) );
+    LIB_ID sameBoardFpid = makeFpid( wxS( "Connector_PinHeader_2.54mm" ), wxS( "PinHeader_1x04_P2.54mm_Vertical" ) );
+    LIB_ID otherLibBoardFpid = makeFpid( wxS( "my_footprints" ), wxS( "PinHeader_1x04_P2.54mm_Vertical" ) );
 
     BOOST_CHECK( BOARD_NETLIST_UPDATER::fpidsEquivalent( sameBoardFpid, schematicFpid ) );
     BOOST_CHECK( !BOARD_NETLIST_UPDATER::fpidsEquivalent( otherLibBoardFpid, schematicFpid ) );

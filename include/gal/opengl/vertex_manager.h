@@ -97,10 +97,7 @@ public:
      * @param aVertex contains vertex coordinates.
      * @return True if successful, false otherwise.
      */
-    inline bool Vertex( const VERTEX& aVertex )
-    {
-        return Vertex( aVertex.x, aVertex.y, aVertex.z );
-    }
+    inline bool Vertex( const VERTEX& aVertex ) { return Vertex( aVertex.x, aVertex.y, aVertex.z ); }
 
     /**
      * Add a vertex with the given coordinates to the currently set item.
@@ -123,10 +120,7 @@ public:
      * @param aZ is the Z coordinate of the new vertex.
      * @return True if successful, false otherwise.
      */
-    bool Vertex( const VECTOR2D& aXY, GLfloat aZ )
-    {
-        return Vertex( aXY.x, aXY.y, aZ );
-    }
+    bool Vertex( const VECTOR2D& aXY, GLfloat aZ ) { return Vertex( aXY.x, aXY.y, aZ ); }
 
     /**
      * Add one or more vertices to the currently set item.
@@ -167,9 +161,9 @@ public:
      */
     inline void Color( GLfloat aRed, GLfloat aGreen, GLfloat aBlue, GLfloat aAlpha )
     {
-        m_color[0] = aRed   * 255.0;
+        m_color[0] = aRed * 255.0;
         m_color[1] = aGreen * 255.0;
-        m_color[2] = aBlue  * 255.0;
+        m_color[2] = aBlue * 255.0;
         m_color[3] = aAlpha * 255.0;
     }
 
@@ -186,8 +180,7 @@ public:
      * @param aParam2 is the optional parameter for a shader.
      * @param aParam3 is the optional parameter for a shader.
      */
-    inline void Shader( GLfloat aShaderType, GLfloat aParam1 = 0.0f, GLfloat aParam2 = 0.0f,
-                        GLfloat aParam3 = 0.0f )
+    inline void Shader( GLfloat aShaderType, GLfloat aParam1 = 0.0f, GLfloat aParam2 = 0.0f, GLfloat aParam3 = 0.0f )
     {
         m_shader[0] = aShaderType;
         m_shader[1] = aParam1;
@@ -318,10 +311,7 @@ public:
      */
     VERTEX* GetVertices( const VERTEX_ITEM& aItem ) const;
 
-    const glm::mat4& GetTransformation() const
-    {
-        return m_transform;
-    }
+    const glm::mat4& GetTransformation() const { return m_transform; }
 
     /**
      * Set a shader program that is going to be used during rendering.
@@ -373,29 +363,29 @@ protected:
     std::shared_ptr<VERTEX_CONTAINER> m_container;
 
     /// GPU manager for data transfers and drawing operations
-    std::shared_ptr<GPU_MANAGER>      m_gpu;
+    std::shared_ptr<GPU_MANAGER> m_gpu;
 
     /// State machine variables
     /// True in case there is no need to transform vertices
-    bool                    m_noTransform;
+    bool m_noTransform;
 
     /// Currently used transform matrix
-    glm::mat4               m_transform;
+    glm::mat4 m_transform;
 
     /// Stack of transformation matrices, used for Push/PopMatrix
-    std::stack<glm::mat4>   m_transformStack;
+    std::stack<glm::mat4> m_transformStack;
 
     /// Currently used color
-    GLubyte                 m_color[COLOR_STRIDE];
+    GLubyte m_color[COLOR_STRIDE];
 
     /// Currently used shader and its parameters
-    GLfloat                 m_shader[SHADER_STRIDE];
+    GLfloat m_shader[SHADER_STRIDE];
 
     /// Currently reserved chunk to store vertices
-    VERTEX*                 m_reserved;
+    VERTEX* m_reserved;
 
     /// Currently available reserved space
-    unsigned int            m_reservedSpace;
+    unsigned int m_reservedSpace;
 };
 
 } // namespace KIGFX

@@ -32,56 +32,56 @@
  */
 enum class EDA_DATA_TYPE
 {
-    DISTANCE     = 0,
-    AREA         = 1,
-    VOLUME       = 2,
-    UNITLESS     = 3,
-    TIME         = 4,
+    DISTANCE = 0,
+    AREA = 1,
+    VOLUME = 2,
+    UNITLESS = 3,
+    TIME = 4,
     LENGTH_DELAY = 5,
-    ANGLE        = 6        // Angles are unscalled, but not unitless
+    ANGLE = 6 // Angles are unscalled, but not unitless
 };
 
 enum class EDA_UNITS
 {
-    INCH              = 0,       // Do not use IN: it conflicts with a Windows header
-    MM                = 1,
-    UNSCALED          = 2,
-    DEGREES           = 3,
-    PERCENT           = 4,
-    MILS              = 5,
-    UM                = 6,
-    CM                = 7,
-    FS                = 8,   // Femtoseconds
-    PS                = 9,   // Picoseconds
-    PS_PER_INCH       = 10,
-    PS_PER_CM         = 11,
-    PS_PER_MM         = 12
+    INCH = 0, // Do not use IN: it conflicts with a Windows header
+    MM = 1,
+    UNSCALED = 2,
+    DEGREES = 3,
+    PERCENT = 4,
+    MILS = 5,
+    UM = 6,
+    CM = 7,
+    FS = 8, // Femtoseconds
+    PS = 9, // Picoseconds
+    PS_PER_INCH = 10,
+    PS_PER_CM = 11,
+    PS_PER_MM = 12
 };
 
 namespace EDA_UNIT_UTILS
 {
-    KICOMMON_API bool IsImperialUnit( EDA_UNITS aUnit );
+KICOMMON_API bool IsImperialUnit( EDA_UNITS aUnit );
 
-    KICOMMON_API bool IsMetricUnit( EDA_UNITS aUnit );
+KICOMMON_API bool IsMetricUnit( EDA_UNITS aUnit );
 
-    /**
+/**
      *  Convert mm to mils.
      */
-    KICOMMON_API int Mm2mils( double aVal );
+KICOMMON_API int Mm2mils( double aVal );
 
-    /**
+/**
      *  Convert mils to mm.
      */
-    KICOMMON_API int Mils2mm( double aVal );
+KICOMMON_API int Mils2mm( double aVal );
 
-    /**
+/**
      * Write any unit info found in the string to \a aUnits.
      *
      * @return true  when unit was found or false when unit could not be determined.
      */
-    KICOMMON_API bool FetchUnitsFromString( const wxString& aTextValue, EDA_UNITS& aUnits );
+KICOMMON_API bool FetchUnitsFromString( const wxString& aTextValue, EDA_UNITS& aUnits );
 
-    /**
+/**
      * Get the units string for a given units type.
      *
      * This version is for appending to a value string.
@@ -90,9 +90,9 @@ namespace EDA_UNIT_UTILS
      * @param aType DISTANCE, AREA, or VOLUME.
      * @return The human readable units string with appropriate separators.
      */
-    KICOMMON_API wxString GetText( EDA_UNITS aUnits, EDA_DATA_TYPE aType = EDA_DATA_TYPE::DISTANCE );
+KICOMMON_API wxString GetText( EDA_UNITS aUnits, EDA_DATA_TYPE aType = EDA_DATA_TYPE::DISTANCE );
 
-    /**
+/**
      * Get the units string for a given units type.
      *
      * This version is for setting a wxStaticText label.
@@ -101,9 +101,9 @@ namespace EDA_UNIT_UTILS
      * @param aType DISTANCE, AREA, or VOLUME
      * @return The human readable units string.
      */
-    KICOMMON_API wxString GetLabel( EDA_UNITS aUnits, EDA_DATA_TYPE aType = EDA_DATA_TYPE::DISTANCE );
+KICOMMON_API wxString GetLabel( EDA_UNITS aUnits, EDA_DATA_TYPE aType = EDA_DATA_TYPE::DISTANCE );
 
-    /**
+/**
      * Convert \a aAngle from board units to a string appropriate for writing to file.
      *
      * This should only be used for writing to files  as it ignores locale.
@@ -113,9 +113,9 @@ namespace EDA_UNIT_UTILS
      * @param aAngle A angle value to convert.
      * @return std::string object containing the converted angle.
      */
-    KICOMMON_API std::string FormatAngle( const EDA_ANGLE& aAngle );
+KICOMMON_API std::string FormatAngle( const EDA_ANGLE& aAngle );
 
-    /**
+/**
      * Converts \a aValue from internal units to a string appropriate for writing to file.
      *
      * This should only be used for writing to files as it ignores locale.
@@ -128,16 +128,16 @@ namespace EDA_UNIT_UTILS
      * @param aDataType The EDA_UNITS data type.
      * @return A std::string object containing the converted value.
      */
-    KICOMMON_API std::string FormatInternalUnits( const EDA_IU_SCALE& aIuScale, int aValue,
-                                                  EDA_DATA_TYPE aDataType = EDA_DATA_TYPE::DISTANCE );
-    KICOMMON_API std::string FormatInternalUnits( const EDA_IU_SCALE& aIuScale, const VECTOR2I& aPoint );
+KICOMMON_API std::string FormatInternalUnits( const EDA_IU_SCALE& aIuScale, int aValue,
+                                              EDA_DATA_TYPE aDataType = EDA_DATA_TYPE::DISTANCE );
+KICOMMON_API std::string FormatInternalUnits( const EDA_IU_SCALE& aIuScale, const VECTOR2I& aPoint );
 
-    /**
+/**
      * Returns the scaling parameter for the given units data type
      *
      * This should only be used when scaling for writing to files as it assumes metric distances are being used
      */
-    KICOMMON_API double GetScaleForInternalUnitType( const EDA_IU_SCALE& aIuScale, EDA_DATA_TYPE aDataType );
+KICOMMON_API double GetScaleForInternalUnitType( const EDA_IU_SCALE& aIuScale, EDA_DATA_TYPE aDataType );
 
 #if 0 // No support for std::from_chars on MacOS yet
     /**
@@ -166,15 +166,15 @@ namespace EDA_UNIT_UTILS
                                           VECTOR2I& aOut );
 #endif
 
-    constexpr inline int Mils2IU( const EDA_IU_SCALE& aIuScale, int mils )
-    {
-        double x = mils * aIuScale.IU_PER_MILS;
-        return int( x < 0 ? x - 0.5 : x + 0.5 );
-    }
+constexpr inline int Mils2IU( const EDA_IU_SCALE& aIuScale, int mils )
+{
+    double x = mils * aIuScale.IU_PER_MILS;
+    return int( x < 0 ? x - 0.5 : x + 0.5 );
+}
 
-    namespace UI
-    {
-        /**
+namespace UI
+{
+    /**
          * Convert \a aValue in internal units to the appropriate user units defined by \a aUnit.
          *
          * @param aIuScale is the internal units scalar for the conversion.
@@ -182,9 +182,9 @@ namespace EDA_UNIT_UTILS
          * @param aValue The value in internal units to convert.
          * @return The converted value, in double.
          */
-        KICOMMON_API double ToUserUnit( const EDA_IU_SCALE& aIuScale, EDA_UNITS aUnit, double aValue );
+    KICOMMON_API double ToUserUnit( const EDA_IU_SCALE& aIuScale, EDA_UNITS aUnit, double aValue );
 
-        /**
+    /**
          * Return the string from \a aValue according to \a aUnits (inch, mm ...) for display.
          *
          * For readability, if the mantissa has 3 or more digits then any trailing 0's are removed.
@@ -199,11 +199,10 @@ namespace EDA_UNIT_UTILS
          * @return A wxString object containing value and optionally the symbol unit
          *         (like 2.000 mm).
          */
-        KICOMMON_API wxString StringFromValue( const EDA_IU_SCALE& aIuScale, EDA_UNITS aUnits, double aValue,
-                                               bool aAddUnitsText = false,
-                                               EDA_DATA_TYPE aType = EDA_DATA_TYPE::DISTANCE );
+    KICOMMON_API wxString StringFromValue( const EDA_IU_SCALE& aIuScale, EDA_UNITS aUnits, double aValue,
+                                           bool aAddUnitsText = false, EDA_DATA_TYPE aType = EDA_DATA_TYPE::DISTANCE );
 
-        /**
+    /**
          * A helper to convert the \a double length \a aValue to a string in inches, millimeters,
          * or unscaled units.
          *
@@ -218,30 +217,30 @@ namespace EDA_UNIT_UTILS
          * @param aType DISTANCE, AREA, or VOLUME.
          * @return The converted string for display in user interface elements.
          */
-        KICOMMON_API wxString MessageTextFromValue( const EDA_IU_SCALE& aIuScale, EDA_UNITS aUnits,
-                                                    double aValue, bool aAddUnitsText = true,
-                                                    EDA_DATA_TYPE aType = EDA_DATA_TYPE::DISTANCE );
+    KICOMMON_API wxString MessageTextFromValue( const EDA_IU_SCALE& aIuScale, EDA_UNITS aUnits, double aValue,
+                                                bool          aAddUnitsText = true,
+                                                EDA_DATA_TYPE aType = EDA_DATA_TYPE::DISTANCE );
 
-        KICOMMON_API wxString MessageTextFromValue( const EDA_IU_SCALE& aIuScale, EDA_UNITS aUnits,
-                                                    int aValue, bool aAddUnitLabel = true,
-                                                    EDA_DATA_TYPE aType = EDA_DATA_TYPE::DISTANCE );
+    KICOMMON_API wxString MessageTextFromValue( const EDA_IU_SCALE& aIuScale, EDA_UNITS aUnits, int aValue,
+                                                bool          aAddUnitLabel = true,
+                                                EDA_DATA_TYPE aType = EDA_DATA_TYPE::DISTANCE );
 
-        KICOMMON_API wxString MessageTextFromValue( const EDA_IU_SCALE& aIuScale, EDA_UNITS aUnits,
-                                                    long long int aValue, bool aAddUnitLabel = true,
-                                                    EDA_DATA_TYPE aType = EDA_DATA_TYPE::DISTANCE );
+    KICOMMON_API wxString MessageTextFromValue( const EDA_IU_SCALE& aIuScale, EDA_UNITS aUnits, long long int aValue,
+                                                bool          aAddUnitLabel = true,
+                                                EDA_DATA_TYPE aType = EDA_DATA_TYPE::DISTANCE );
 
-        KICOMMON_API wxString MessageTextFromValue( EDA_ANGLE aValue, bool aAddUnitLabel = true );
+    KICOMMON_API wxString MessageTextFromValue( EDA_ANGLE aValue, bool aAddUnitLabel = true );
 
 
-        KICOMMON_API wxString MessageTextFromMinOptMax( const EDA_IU_SCALE& aIuScale, EDA_UNITS aUnits,
-                                                        const MINOPTMAX<int>& aValue );
-        /**
+    KICOMMON_API wxString MessageTextFromMinOptMax( const EDA_IU_SCALE& aIuScale, EDA_UNITS aUnits,
+                                                    const MINOPTMAX<int>& aValue );
+    /**
          * Return in internal units the value \a aValue given in a real unit such as "in", "mm", or "deg".
          */
-        KICOMMON_API double FromUserUnit( const EDA_IU_SCALE& aIuScale, EDA_UNITS aUnit, double aValue );
+    KICOMMON_API double FromUserUnit( const EDA_IU_SCALE& aIuScale, EDA_UNITS aUnit, double aValue );
 
 
-        /**
+    /**
          * Convert \a aTextValue to a double.
          *
          * @param aIuScale The internal units scale for the current frame/app.
@@ -250,16 +249,16 @@ namespace EDA_UNIT_UTILS
          * @param aType The EDA_DATA_TYPE to convert.
          * @return A double representing that value in internal units.
          */
-        KICOMMON_API double DoubleValueFromString( const EDA_IU_SCALE& aIuScale, EDA_UNITS aUnits,
-                                                   const wxString& aTextValue,
-                                                   EDA_DATA_TYPE aType = EDA_DATA_TYPE::DISTANCE );
+    KICOMMON_API double DoubleValueFromString( const EDA_IU_SCALE& aIuScale, EDA_UNITS aUnits,
+                                               const wxString& aTextValue,
+                                               EDA_DATA_TYPE   aType = EDA_DATA_TYPE::DISTANCE );
 
-        KICOMMON_API double DoubleValueFromString( const wxString& aTextValue );
+    KICOMMON_API double DoubleValueFromString( const wxString& aTextValue );
 
-        KICOMMON_API bool DoubleValueFromString( const EDA_IU_SCALE& aIuScale, const wxString& aTextValue,
-                                                 double& aDoubleValue );
+    KICOMMON_API bool DoubleValueFromString( const EDA_IU_SCALE& aIuScale, const wxString& aTextValue,
+                                             double& aDoubleValue );
 
-        /**
+    /**
          * Convert \a aTextValue in \a aUnits to internal units used by the application.
          *
          * @param aIuScale The internal units scale for the current frame/app.
@@ -268,12 +267,12 @@ namespace EDA_UNIT_UTILS
          * @param aType The EDA_DATA_TYPE to convert.
          * @return A long long int representing that value in internal units.
          */
-        KICOMMON_API long long int ValueFromString( const EDA_IU_SCALE& aIuScale, EDA_UNITS aUnits,
-                                                    const wxString& aTextValue,
-                                                    EDA_DATA_TYPE aType = EDA_DATA_TYPE::DISTANCE );
+    KICOMMON_API long long int ValueFromString( const EDA_IU_SCALE& aIuScale, EDA_UNITS aUnits,
+                                                const wxString& aTextValue,
+                                                EDA_DATA_TYPE   aType = EDA_DATA_TYPE::DISTANCE );
 
-        KICOMMON_API long long int ValueFromString( const wxString& aTextValue );
-    }
-}
+    KICOMMON_API long long int ValueFromString( const wxString& aTextValue );
+} // namespace UI
+} // namespace EDA_UNIT_UTILS
 
 #endif

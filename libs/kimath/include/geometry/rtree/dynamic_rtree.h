@@ -108,8 +108,7 @@ public:
     /**
      * Insert an item with the given bounding box.
      */
-    void Insert( const ELEMTYPE aMin[NUMDIMS], const ELEMTYPE aMax[NUMDIMS],
-                 const DATATYPE& aData )
+    void Insert( const ELEMTYPE aMin[NUMDIMS], const ELEMTYPE aMax[NUMDIMS], const DATATYPE& aData )
     {
         if( !m_root )
         {
@@ -130,8 +129,7 @@ public:
      *
      * @return true if the item was found and removed, false otherwise
      */
-    bool Remove( const ELEMTYPE aMin[NUMDIMS], const ELEMTYPE aMax[NUMDIMS],
-                 const DATATYPE& aData )
+    bool Remove( const ELEMTYPE aMin[NUMDIMS], const ELEMTYPE aMax[NUMDIMS], const DATATYPE& aData )
     {
         if( !m_root )
             return false;
@@ -179,8 +177,7 @@ public:
      * @return Number of items reported to visitor
      */
     template <class VISITOR>
-    int Search( const ELEMTYPE aMin[NUMDIMS], const ELEMTYPE aMax[NUMDIMS],
-                VISITOR& aVisitor ) const
+    int Search( const ELEMTYPE aMin[NUMDIMS], const ELEMTYPE aMax[NUMDIMS], VISITOR& aVisitor ) const
     {
         int found = 0;
 
@@ -265,7 +262,7 @@ public:
 
         // Derive each curve index once.  A comparator that derives them re-derives both
         // operands on every comparison, which for three axes costs more than the load
-        size_t n = aEntries.size();
+        size_t                                   n = aEntries.size();
         std::vector<std::pair<uint64_t, size_t>> order( n );
 
         for( size_t i = 0; i < n; ++i )
@@ -319,7 +316,7 @@ public:
 
         while( currentLevel.size() > 1 )
         {
-            size_t levelSize = currentLevel.size();
+            size_t             levelSize = currentLevel.size();
             std::vector<NODE*> nextLevel;
             nextLevel.reserve( ( levelSize + MAXNODES - 1 ) / MAXNODES );
 
@@ -331,7 +328,7 @@ public:
 
                 for( int j = 0; j < cnt; ++j )
                 {
-                    NODE* child = currentLevel[i + j];
+                    NODE*    child = currentLevel[i + j];
                     ELEMTYPE childMin[NUMDIMS], childMax[NUMDIMS];
                     child->ComputeEnclosingBounds( childMin, childMax );
                     internal->SetChildBounds( j, childMin, childMax );
@@ -355,10 +352,7 @@ public:
     /**
      * Return approximate memory usage in bytes.
      */
-    size_t MemoryUsage() const
-    {
-        return m_allocator.MemoryUsage();
-    }
+    size_t MemoryUsage() const { return m_allocator.MemoryUsage(); }
 
     /**
      * Iterator for traversing all data items in the tree.
@@ -372,7 +366,10 @@ public:
         using pointer = const DATATYPE*;
         using reference = const DATATYPE&;
 
-        Iterator() : m_atEnd( true ) {}
+        Iterator() :
+                m_atEnd( true )
+        {
+        }
 
         explicit Iterator( NODE* aRoot )
         {
@@ -396,15 +393,9 @@ public:
             return *this;
         }
 
-        bool operator==( const Iterator& aOther ) const
-        {
-            return m_atEnd == aOther.m_atEnd;
-        }
+        bool operator==( const Iterator& aOther ) const { return m_atEnd == aOther.m_atEnd; }
 
-        bool operator!=( const Iterator& aOther ) const
-        {
-            return !( *this == aOther );
-        }
+        bool operator!=( const Iterator& aOther ) const { return !( *this == aOther ); }
 
     private:
         struct STACK_ENTRY
@@ -450,8 +441,8 @@ public:
         }
 
         std::vector<STACK_ENTRY> m_stack;
-        DATATYPE                m_current = {};
-        bool                    m_atEnd = true;
+        DATATYPE                 m_current = {};
+        bool                     m_atEnd = true;
     };
 
     Iterator begin() const { return Iterator( m_root ); }
@@ -470,10 +461,12 @@ public:
         using pointer = const DATATYPE*;
         using reference = const DATATYPE&;
 
-        SearchIterator() : m_atEnd( true ) {}
+        SearchIterator() :
+                m_atEnd( true )
+        {
+        }
 
-        SearchIterator( NODE* aRoot, const ELEMTYPE aMin[NUMDIMS],
-                        const ELEMTYPE aMax[NUMDIMS] )
+        SearchIterator( NODE* aRoot, const ELEMTYPE aMin[NUMDIMS], const ELEMTYPE aMax[NUMDIMS] )
         {
             for( int d = 0; d < NUMDIMS; ++d )
             {
@@ -500,15 +493,9 @@ public:
             return *this;
         }
 
-        bool operator==( const SearchIterator& aOther ) const
-        {
-            return m_atEnd == aOther.m_atEnd;
-        }
+        bool operator==( const SearchIterator& aOther ) const { return m_atEnd == aOther.m_atEnd; }
 
-        bool operator!=( const SearchIterator& aOther ) const
-        {
-            return !( *this == aOther );
-        }
+        bool operator!=( const SearchIterator& aOther ) const { return !( *this == aOther ); }
 
     private:
         struct STACK_ENTRY
@@ -567,10 +554,10 @@ public:
         }
 
         std::vector<STACK_ENTRY> m_stack;
-        ELEMTYPE                m_min[NUMDIMS];
-        ELEMTYPE                m_max[NUMDIMS];
-        DATATYPE                m_current = {};
-        bool                    m_atEnd = true;
+        ELEMTYPE                 m_min[NUMDIMS];
+        ELEMTYPE                 m_max[NUMDIMS];
+        DATATYPE                 m_current = {};
+        bool                     m_atEnd = true;
     };
 
     /**
@@ -580,8 +567,7 @@ public:
     class SearchRange
     {
     public:
-        SearchRange( NODE* aRoot, const ELEMTYPE aMin[NUMDIMS],
-                     const ELEMTYPE aMax[NUMDIMS] ) :
+        SearchRange( NODE* aRoot, const ELEMTYPE aMin[NUMDIMS], const ELEMTYPE aMax[NUMDIMS] ) :
                 m_root( aRoot )
         {
             for( int d = 0; d < NUMDIMS; ++d )
@@ -593,7 +579,7 @@ public:
 
         SearchIterator begin() const { return SearchIterator( m_root, m_min, m_max ); }
         SearchIterator end() const { return SearchIterator(); }
-        bool empty() const { return begin() == end(); }
+        bool           empty() const { return begin() == end(); }
 
     private:
         NODE*    m_root;
@@ -606,8 +592,7 @@ public:
      * More efficient than Search() when callers may break early or
      * only need to check emptiness.
      */
-    SearchRange Overlapping( const ELEMTYPE aMin[NUMDIMS],
-                             const ELEMTYPE aMax[NUMDIMS] ) const
+    SearchRange Overlapping( const ELEMTYPE aMin[NUMDIMS], const ELEMTYPE aMax[NUMDIMS] ) const
     {
         return SearchRange( m_root, aMin, aMax );
     }
@@ -678,15 +663,9 @@ private:
         NODE*    child;
     };
 
-    NODE* allocNode()
-    {
-        return m_allocator.Allocate();
-    }
+    NODE* allocNode() { return m_allocator.Allocate(); }
 
-    void freeNode( NODE* aNode )
-    {
-        m_allocator.Free( aNode );
-    }
+    void freeNode( NODE* aNode ) { m_allocator.Free( aNode ); }
 
     void removeAllNodes( NODE* aNode )
     {
@@ -705,12 +684,12 @@ private:
     /**
      * Core insertion with forced reinsert tracking.
      */
-    void insertImpl( const ELEMTYPE aMin[NUMDIMS], const ELEMTYPE aMax[NUMDIMS],
-                     const DATATYPE& aData, uint32_t& aReinsertedLevels )
+    void insertImpl( const ELEMTYPE aMin[NUMDIMS], const ELEMTYPE aMax[NUMDIMS], const DATATYPE& aData,
+                     uint32_t& aReinsertedLevels )
     {
         // ChooseSubtree to find the leaf
         std::vector<NODE*> path;
-        NODE* leaf = chooseSubtree( m_root, aMin, aMax, path );
+        NODE*              leaf = chooseSubtree( m_root, aMin, aMax, path );
 
         // Insert into leaf
         if( !leaf->IsFull() )
@@ -735,8 +714,8 @@ private:
      * At leaf level (level==1): minimize overlap increase.
      * At higher levels: minimize area increase, tie-break by smallest area.
      */
-    NODE* chooseSubtree( NODE* aNode, const ELEMTYPE aMin[NUMDIMS],
-                         const ELEMTYPE aMax[NUMDIMS], std::vector<NODE*>& aPath )
+    NODE* chooseSubtree( NODE* aNode, const ELEMTYPE aMin[NUMDIMS], const ELEMTYPE aMax[NUMDIMS],
+                         std::vector<NODE*>& aPath )
     {
         aPath.clear();
         NODE* node = aNode;
@@ -748,7 +727,7 @@ private:
             if( node->level == 1 )
             {
                 // At the level just above leaves: minimize overlap increase
-                int    bestIdx = 0;
+                int     bestIdx = 0;
                 int64_t bestOverlapInc = std::numeric_limits<int64_t>::max();
                 int64_t bestAreaInc = std::numeric_limits<int64_t>::max();
                 int64_t bestArea = std::numeric_limits<int64_t>::max();
@@ -761,10 +740,8 @@ private:
                     int64_t areaInc = node->ChildEnlargement( i, aMin, aMax );
                     int64_t area = node->ChildArea( i );
 
-                    if( overlapInc < bestOverlapInc
-                        || ( overlapInc == bestOverlapInc && areaInc < bestAreaInc )
-                        || ( overlapInc == bestOverlapInc && areaInc == bestAreaInc
-                             && area < bestArea ) )
+                    if( overlapInc < bestOverlapInc || ( overlapInc == bestOverlapInc && areaInc < bestAreaInc )
+                        || ( overlapInc == bestOverlapInc && areaInc == bestAreaInc && area < bestArea ) )
                     {
                         bestIdx = i;
                         bestOverlapInc = overlapInc;
@@ -778,7 +755,7 @@ private:
             else
             {
                 // Higher levels: minimize area increase, tie-break by smallest area
-                int    bestIdx = 0;
+                int     bestIdx = 0;
                 int64_t bestAreaInc = std::numeric_limits<int64_t>::max();
                 int64_t bestArea = std::numeric_limits<int64_t>::max();
 
@@ -787,8 +764,7 @@ private:
                     int64_t areaInc = node->ChildEnlargement( i, aMin, aMax );
                     int64_t area = node->ChildArea( i );
 
-                    if( areaInc < bestAreaInc
-                        || ( areaInc == bestAreaInc && area < bestArea ) )
+                    if( areaInc < bestAreaInc || ( areaInc == bestAreaInc && area < bestArea ) )
                     {
                         bestIdx = i;
                         bestAreaInc = areaInc;
@@ -806,9 +782,8 @@ private:
     /**
      * Handle overflow: forced reinsert or split.
      */
-    void overflowTreatment( NODE* aNode, const ELEMTYPE aMin[NUMDIMS],
-                            const ELEMTYPE aMax[NUMDIMS], const DATATYPE& aData,
-                            std::vector<NODE*>& aPath, uint32_t& aReinsertedLevels )
+    void overflowTreatment( NODE* aNode, const ELEMTYPE aMin[NUMDIMS], const ELEMTYPE aMax[NUMDIMS],
+                            const DATATYPE& aData, std::vector<NODE*>& aPath, uint32_t& aReinsertedLevels )
     {
         int level = aNode->level;
 
@@ -839,8 +814,7 @@ private:
      * Temporarily adds the new entry, then removes the REINSERT_COUNT entries farthest
      * from the node center, and reinserts them.
      */
-    void forcedReinsert( NODE* aNode, const ELEMTYPE aMin[NUMDIMS],
-                         const ELEMTYPE aMax[NUMDIMS], const DATATYPE& aData,
+    void forcedReinsert( NODE* aNode, const ELEMTYPE aMin[NUMDIMS], const ELEMTYPE aMax[NUMDIMS], const DATATYPE& aData,
                          std::vector<NODE*>& aPath, uint32_t& aReinsertedLevels )
     {
         // Collect all entries including the new one
@@ -851,11 +825,11 @@ private:
             ELEMTYPE insertMin[NUMDIMS];
             ELEMTYPE insertMax[NUMDIMS];
             DATATYPE data;
-            NODE*    child;  // Only for internal nodes
+            NODE*    child; // Only for internal nodes
             int64_t  distSq;
         };
 
-        int totalEntries = aNode->count + 1;
+        int                totalEntries = aNode->count + 1;
         std::vector<ENTRY> entries( totalEntries );
 
         // Compute node center
@@ -889,8 +863,7 @@ private:
 
             for( int d = 0; d < NUMDIMS; ++d )
             {
-                double entryCenter = ( static_cast<double>( entries[i].min[d] )
-                                       + entries[i].max[d] ) / 2.0;
+                double entryCenter = ( static_cast<double>( entries[i].min[d] ) + entries[i].max[d] ) / 2.0;
                 double diff = entryCenter - center[d];
                 distSq += static_cast<int64_t>( diff * diff );
             }
@@ -968,13 +941,11 @@ private:
         {
             if( aNode->IsLeaf() )
             {
-                insertImpl( entries[i].insertMin, entries[i].insertMax,
-                            entries[i].data, aReinsertedLevels );
+                insertImpl( entries[i].insertMin, entries[i].insertMax, entries[i].data, aReinsertedLevels );
             }
             else
             {
-                reinsertNode( entries[i].child, entries[i].min, entries[i].max,
-                              aNode->level - 1, aReinsertedLevels );
+                reinsertNode( entries[i].child, entries[i].min, entries[i].max, aNode->level - 1, aReinsertedLevels );
             }
         }
     }
@@ -982,13 +953,12 @@ private:
     /**
      * Reinsert an internal node's child at its correct level.
      */
-    void reinsertNode( NODE* aChild, const ELEMTYPE aMin[NUMDIMS],
-                       const ELEMTYPE aMax[NUMDIMS], int aLevel,
+    void reinsertNode( NODE* aChild, const ELEMTYPE aMin[NUMDIMS], const ELEMTYPE aMax[NUMDIMS], int aLevel,
                        uint32_t& aReinsertedLevels )
     {
         // Find a node at the correct level
         std::vector<NODE*> path;
-        NODE* target = chooseSubtreeAtLevel( m_root, aMin, aMax, aLevel + 1, path );
+        NODE*              target = chooseSubtreeAtLevel( m_root, aMin, aMax, aLevel + 1, path );
 
         if( !target->IsFull() )
         {
@@ -1007,9 +977,8 @@ private:
     /**
      * ChooseSubtree targeting a specific level.
      */
-    NODE* chooseSubtreeAtLevel( NODE* aNode, const ELEMTYPE aMin[NUMDIMS],
-                                const ELEMTYPE aMax[NUMDIMS], int aTargetLevel,
-                                std::vector<NODE*>& aPath )
+    NODE* chooseSubtreeAtLevel( NODE* aNode, const ELEMTYPE aMin[NUMDIMS], const ELEMTYPE aMax[NUMDIMS],
+                                int aTargetLevel, std::vector<NODE*>& aPath )
     {
         aPath.clear();
         NODE* node = aNode;
@@ -1018,7 +987,7 @@ private:
         {
             aPath.push_back( node );
 
-            int    bestIdx = 0;
+            int     bestIdx = 0;
             int64_t bestAreaInc = std::numeric_limits<int64_t>::max();
             int64_t bestArea = std::numeric_limits<int64_t>::max();
 
@@ -1027,8 +996,7 @@ private:
                 int64_t areaInc = node->ChildEnlargement( i, aMin, aMax );
                 int64_t area = node->ChildArea( i );
 
-                if( areaInc < bestAreaInc
-                    || ( areaInc == bestAreaInc && area < bestArea ) )
+                if( areaInc < bestAreaInc || ( areaInc == bestAreaInc && area < bestArea ) )
                 {
                     bestIdx = i;
                     bestAreaInc = areaInc;
@@ -1050,12 +1018,11 @@ private:
      *
      * ChooseSplitIndex: along chosen axis, choose distribution minimizing overlap.
      */
-    void splitNode( NODE* aNode, const ELEMTYPE aMin[NUMDIMS],
-                    const ELEMTYPE aMax[NUMDIMS], const DATATYPE& aData,
+    void splitNode( NODE* aNode, const ELEMTYPE aMin[NUMDIMS], const ELEMTYPE aMax[NUMDIMS], const DATATYPE& aData,
                     std::vector<NODE*>& aPath, uint32_t& aReinsertedLevels )
     {
         // Collect all entries including the overflow entry
-        int totalEntries = aNode->count + 1;
+        int                      totalEntries = aNode->count + 1;
         std::vector<SPLIT_ENTRY> entries( totalEntries );
 
         for( int i = 0; i < aNode->count; ++i )
@@ -1087,7 +1054,7 @@ private:
         entries[aNode->count].child = nullptr;
 
         // ChooseSplitAxis: minimize sum of perimeters
-        int    bestAxis = 0;
+        int     bestAxis = 0;
         int64_t bestPerimeterSum = std::numeric_limits<int64_t>::max();
 
         for( int axis = 0; axis < NUMDIMS; ++axis )
@@ -1099,8 +1066,7 @@ private:
                        [axis]( const SPLIT_ENTRY& a, const SPLIT_ENTRY& b )
                        {
                            return a.min[axis] < b.min[axis]
-                                  || ( a.min[axis] == b.min[axis]
-                                       && a.max[axis] < b.max[axis] );
+                                  || ( a.min[axis] == b.min[axis] && a.max[axis] < b.max[axis] );
                        } );
 
             perimeterSum += computeSplitPerimeters( entries, totalEntries );
@@ -1110,8 +1076,7 @@ private:
                        [axis]( const SPLIT_ENTRY& a, const SPLIT_ENTRY& b )
                        {
                            return a.max[axis] < b.max[axis]
-                                  || ( a.max[axis] == b.max[axis]
-                                       && a.min[axis] < b.min[axis] );
+                                  || ( a.max[axis] == b.max[axis] && a.min[axis] < b.min[axis] );
                        } );
 
             perimeterSum += computeSplitPerimeters( entries, totalEntries );
@@ -1129,8 +1094,7 @@ private:
                    [bestAxis]( const SPLIT_ENTRY& a, const SPLIT_ENTRY& b )
                    {
                        return a.min[bestAxis] < b.min[bestAxis]
-                              || ( a.min[bestAxis] == b.min[bestAxis]
-                                   && a.max[bestAxis] < b.max[bestAxis] );
+                              || ( a.min[bestAxis] == b.min[bestAxis] && a.max[bestAxis] < b.max[bestAxis] );
                    } );
 
         int bestSplit = findBestSplitIndex( entries, totalEntries );
@@ -1142,11 +1106,10 @@ private:
                    [bestAxis]( const SPLIT_ENTRY& a, const SPLIT_ENTRY& b )
                    {
                        return a.max[bestAxis] < b.max[bestAxis]
-                              || ( a.max[bestAxis] == b.max[bestAxis]
-                                   && a.min[bestAxis] < b.min[bestAxis] );
+                              || ( a.max[bestAxis] == b.max[bestAxis] && a.min[bestAxis] < b.min[bestAxis] );
                    } );
 
-        int bestSplitMax = findBestSplitIndex( entriesByMax, totalEntries );
+        int     bestSplitMax = findBestSplitIndex( entriesByMax, totalEntries );
         int64_t overlapMin = computeSplitOverlap( entries, bestSplit, totalEntries );
         int64_t overlapMax = computeSplitOverlap( entriesByMax, bestSplitMax, totalEntries );
 
@@ -1188,8 +1151,7 @@ private:
 
             if( aNode->IsLeaf() )
             {
-                sibling->SetInsertBounds( slot, entries[i].insertMin,
-                                          entries[i].insertMax );
+                sibling->SetInsertBounds( slot, entries[i].insertMin, entries[i].insertMax );
                 sibling->data[slot] = entries[i].data;
             }
             else
@@ -1256,12 +1218,10 @@ private:
     /**
      * Split an internal node to insert a new child.
      */
-    void splitNodeInternal( NODE* aNode, const ELEMTYPE aMin[NUMDIMS],
-                            const ELEMTYPE aMax[NUMDIMS], NODE* aChild,
-                            std::vector<NODE*>& aPath,
-                            uint32_t& aReinsertedLevels )
+    void splitNodeInternal( NODE* aNode, const ELEMTYPE aMin[NUMDIMS], const ELEMTYPE aMax[NUMDIMS], NODE* aChild,
+                            std::vector<NODE*>& aPath, uint32_t& aReinsertedLevels )
     {
-        int totalEntries = aNode->count + 1;
+        int                      totalEntries = aNode->count + 1;
         std::vector<SPLIT_ENTRY> entries( totalEntries );
 
         for( int i = 0; i < aNode->count; ++i )
@@ -1279,7 +1239,7 @@ private:
         entries[aNode->count].child = aChild;
 
         // Choose best axis
-        int    bestAxis = 0;
+        int     bestAxis = 0;
         int64_t bestPerimeterSum = std::numeric_limits<int64_t>::max();
 
         for( int axis = 0; axis < NUMDIMS; ++axis )
@@ -1351,7 +1311,7 @@ private:
         else
         {
             NODE* parent = aPath.back();
-            int childSlot = findChildSlot( parent, aNode );
+            int   childSlot = findChildSlot( parent, aNode );
 
             if( childSlot >= 0 )
             {
@@ -1372,8 +1332,7 @@ private:
             else
             {
                 aPath.pop_back();
-                splitNodeInternal( parent, sibMin, sibMax, sibling, aPath,
-                                   aReinsertedLevels );
+                splitNodeInternal( parent, sibMin, sibMax, sibling, aPath, aReinsertedLevels );
             }
         }
     }
@@ -1427,7 +1386,7 @@ private:
     template <class ENTRY_VEC>
     int findBestSplitIndex( const ENTRY_VEC& aEntries, int aTotalEntries ) const
     {
-        int    bestSplit = MINNODES;
+        int     bestSplit = MINNODES;
         int64_t bestOverlap = std::numeric_limits<int64_t>::max();
         int64_t bestAreaSum = std::numeric_limits<int64_t>::max();
 
@@ -1440,8 +1399,8 @@ private:
 
             for( int grp = 0; grp < 2; ++grp )
             {
-                int start = ( grp == 0 ) ? 0 : k;
-                int end = ( grp == 0 ) ? k : aTotalEntries;
+                int     start = ( grp == 0 ) ? 0 : k;
+                int     end = ( grp == 0 ) ? k : aTotalEntries;
                 int64_t area = 1;
 
                 for( int d = 0; d < NUMDIMS; ++d )
@@ -1464,8 +1423,7 @@ private:
                 areaSum += area;
             }
 
-            if( overlap < bestOverlap
-                || ( overlap == bestOverlap && areaSum < bestAreaSum ) )
+            if( overlap < bestOverlap || ( overlap == bestOverlap && areaSum < bestAreaSum ) )
             {
                 bestSplit = k;
                 bestOverlap = overlap;
@@ -1480,8 +1438,7 @@ private:
      * Compute the overlap area between two split groups.
      */
     template <class ENTRY_VEC>
-    int64_t computeSplitOverlap( const ENTRY_VEC& aEntries, int aSplitIdx,
-                                 int aTotalEntries ) const
+    int64_t computeSplitOverlap( const ENTRY_VEC& aEntries, int aSplitIdx, int aTotalEntries ) const
     {
         ELEMTYPE g1Min[NUMDIMS], g1Max[NUMDIMS];
         ELEMTYPE g2Min[NUMDIMS], g2Max[NUMDIMS];
@@ -1538,7 +1495,7 @@ private:
      */
     int64_t computeOverlap( NODE* aNode, int aIdx ) const
     {
-        int64_t total = 0;
+        int64_t  total = 0;
         ELEMTYPE iMin[NUMDIMS], iMax[NUMDIMS];
         aNode->GetChildBounds( aIdx, iMin, iMax );
 
@@ -1557,7 +1514,7 @@ private:
      * Compute total overlap of child i (enlarged to include query box) with other children.
      */
     int64_t computeOverlapEnlarged( NODE* aNode, int aIdx, const ELEMTYPE aMin[NUMDIMS],
-                                     const ELEMTYPE aMax[NUMDIMS] ) const
+                                    const ELEMTYPE aMax[NUMDIMS] ) const
     {
         ELEMTYPE enlargedMin[NUMDIMS], enlargedMax[NUMDIMS];
         aNode->GetChildBounds( aIdx, enlargedMin, enlargedMax );
@@ -1629,16 +1586,14 @@ private:
     /**
      * Remove an item from the tree, collecting underflowing nodes for reinsertion.
      */
-    bool removeImpl( NODE* aNode, const ELEMTYPE aMin[NUMDIMS],
-                     const ELEMTYPE aMax[NUMDIMS], const DATATYPE& aData,
+    bool removeImpl( NODE* aNode, const ELEMTYPE aMin[NUMDIMS], const ELEMTYPE aMax[NUMDIMS], const DATATYPE& aData,
                      std::vector<NODE*>& aReinsertList )
     {
         if( aNode->IsLeaf() )
         {
             for( int i = 0; i < aNode->count; ++i )
             {
-                if( aNode->data[i] == aData
-                    && aNode->ChildOverlaps( i, aMin, aMax ) )
+                if( aNode->data[i] == aData && aNode->ChildOverlaps( i, aMin, aMax ) )
                 {
                     aNode->RemoveChild( i );
                     return true;
@@ -1711,8 +1666,7 @@ private:
                     orphan->GetChildBounds( i, mn, mx );
 
                     uint32_t reinsertedLevels = 0;
-                    reinsertNode( orphan->children[i], mn, mx, orphan->level - 1,
-                                  reinsertedLevels );
+                    reinsertNode( orphan->children[i], mn, mx, orphan->level - 1, reinsertedLevels );
                 }
             }
 
@@ -1743,8 +1697,8 @@ private:
      * Recursive search. Returns true if search should continue, false if visitor stopped early.
      */
     template <class VISITOR>
-    bool searchImpl( NODE* aNode, const ELEMTYPE aMin[NUMDIMS],
-                     const ELEMTYPE aMax[NUMDIMS], VISITOR& aVisitor, int& aFound ) const
+    bool searchImpl( NODE* aNode, const ELEMTYPE aMin[NUMDIMS], const ELEMTYPE aMax[NUMDIMS], VISITOR& aVisitor,
+                     int& aFound ) const
     {
         uint32_t mask = aNode->ChildOverlapMask( aMin, aMax );
 
@@ -1802,9 +1756,9 @@ private:
         return dist;
     }
 
-    NODE*                        m_root = nullptr;
-    size_t                       m_count = 0;
-    SLAB_ALLOCATOR<NODE>         m_allocator;
+    NODE*                m_root = nullptr;
+    size_t               m_count = 0;
+    SLAB_ALLOCATOR<NODE> m_allocator;
 };
 
 } // namespace KIRTREE

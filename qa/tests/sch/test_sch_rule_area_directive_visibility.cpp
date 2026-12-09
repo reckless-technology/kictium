@@ -72,8 +72,7 @@ BOOST_AUTO_TEST_CASE( AnyDesignFlagDisqualifiesDirectiveLabelOnly )
     using FlagSetter = void ( SCH_RULE_AREA::* )( bool, const SCH_SHEET_PATH*, const wxString& );
 
     const FlagSetter setters[] = { &SCH_RULE_AREA::SetDNP, &SCH_RULE_AREA::SetExcludedFromSim,
-                                   &SCH_RULE_AREA::SetExcludedFromBOM,
-                                   &SCH_RULE_AREA::SetExcludedFromBoard };
+                                   &SCH_RULE_AREA::SetExcludedFromBOM, &SCH_RULE_AREA::SetExcludedFromBoard };
 
     for( const FlagSetter setter : setters )
     {

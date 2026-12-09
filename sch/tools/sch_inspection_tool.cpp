@@ -48,7 +48,7 @@
 #include <libraries/symbol_library_adapter.h>
 #include <widgets/wx_html_report_box.h>
 #include <widgets/symbol_diff_widget.h>
-#include <math/util.h>      // for KiROUND
+#include <math/util.h> // for KiROUND
 
 #include <dialogs/dialog_kicad_diff.h>
 #include <diff_merge/sch_diff_canvas_context.h>
@@ -81,8 +81,7 @@ bool SCH_INSPECTION_TOOL::Init()
 
     selToolMenu.AddItem( SCH_ACTIONS::excludeMarker, SCH_CONDITIONS::SingleNonExcludedMarker, 100 );
 
-    selToolMenu.AddItem( ACTIONS::showDatasheet,
-                         SCH_CONDITIONS::SingleSymbol && SCH_CONDITIONS::Idle, 220 );
+    selToolMenu.AddItem( ACTIONS::showDatasheet, SCH_CONDITIONS::SingleSymbol && SCH_CONDITIONS::Idle, 220 );
 
     return true;
 }
@@ -175,12 +174,12 @@ int SCH_INSPECTION_TOOL::CrossProbe( const TOOL_EVENT& aEvent )
 
     wxCHECK( selectionTool, 0 );
 
-    SCH_SELECTION&      selection = selectionTool->GetSelection();
+    SCH_SELECTION& selection = selectionTool->GetSelection();
 
     if( selection.GetSize() == 1 && selection.Front()->Type() == SCH_MARKER_T )
     {
         SCH_EDIT_FRAME* frame = dynamic_cast<SCH_EDIT_FRAME*>( m_frame );
-        DIALOG_ERC* dlg = frame ? frame->GetErcDialog() : nullptr;
+        DIALOG_ERC*     dlg = frame ? frame->GetErcDialog() : nullptr;
 
         if( dlg && dlg->IsShownOnScreen() )
             dlg->SelectMarker( static_cast<SCH_MARKER*>( selection.Front() ) );
@@ -275,8 +274,8 @@ int SCH_INSPECTION_TOOL::ExcludeMarker( const TOOL_EVENT& aEvent [[maybe_unused]
 }
 
 
-extern void CheckLibSymbol( LIB_SYMBOL* aSymbol, std::vector<wxString>& aMessages,
-                            int aGridForPins, UNITS_PROVIDER* aUnitsProvider );
+extern void CheckLibSymbol( LIB_SYMBOL* aSymbol, std::vector<wxString>& aMessages, int aGridForPins,
+                            UNITS_PROVIDER* aUnitsProvider );
 
 int SCH_INSPECTION_TOOL::CheckSymbol( const TOOL_EVENT& aEvent [[maybe_unused]] )
 {
@@ -286,7 +285,7 @@ int SCH_INSPECTION_TOOL::CheckSymbol( const TOOL_EVENT& aEvent [[maybe_unused]] 
         return 0;
 
     std::vector<wxString> messages;
-    const int grid_size = KiROUND( getView()->GetGAL()->GetGridSize().x );
+    const int             grid_size = KiROUND( getView()->GetGAL()->GetGridSize().x );
 
     CheckLibSymbol( symbol, messages, grid_size, m_frame );
 
@@ -362,10 +361,9 @@ void SCH_INSPECTION_TOOL::DiffSymbol( SCH_SYMBOL* symbol )
     WX_HTML_REPORT_BOX* r = dialog->AddHTMLPage( _( "Summary" ) );
 
     r->Report( wxS( "<h7>" ) + _( "Schematic vs library diff for:" ) + wxS( "</h7>" ) );
-    r->Report( wxS( "<ul><li>" ) + EscapeHTML( symbolDesc ) + wxS( "</li>" )
-             + wxS( "<li>" ) + _( "Library: " ) + EscapeHTML( libName ) + wxS( "</li>" )
-             + wxS( "<li>" ) + _( "Library item: " ) + EscapeHTML( symbolName )
-             + wxS( "</li></ul>" ) );
+    r->Report( wxS( "<ul><li>" ) + EscapeHTML( symbolDesc ) + wxS( "</li>" ) + wxS( "<li>" ) + _( "Library: " )
+               + EscapeHTML( libName ) + wxS( "</li>" ) + wxS( "<li>" ) + _( "Library item: " )
+               + EscapeHTML( symbolName ) + wxS( "</li></ul>" ) );
 
     r->Report( "" );
 
@@ -373,14 +371,12 @@ void SCH_INSPECTION_TOOL::DiffSymbol( SCH_SYMBOL* symbol )
 
     if( !libs->HasLibrary( libName, false ) )
     {
-        r->Report( _( "The library is not included in the current configuration." )
-                   + wxS( "&nbsp;&nbsp;&nbsp" )
+        r->Report( _( "The library is not included in the current configuration." ) + wxS( "&nbsp;&nbsp;&nbsp" )
                    + wxS( "<a href='$CONFIG'>" ) + _( "Manage Symbol Libraries" ) + wxS( "</a>" ) );
     }
     else if( !libs->HasLibrary( libName, true ) )
     {
-        r->Report( _( "The library is not enabled in the current configuration." )
-                   + wxS( "&nbsp;&nbsp;&nbsp" )
+        r->Report( _( "The library is not enabled in the current configuration." ) + wxS( "&nbsp;&nbsp;&nbsp" )
                    + wxS( "<a href='$CONFIG'>" ) + _( "Manage Symbol Libraries" ) + wxS( "</a>" ) );
     }
     else
@@ -423,8 +419,8 @@ void SCH_INSPECTION_TOOL::DiffSymbol( SCH_SYMBOL* symbol )
             wxPanel*            panel = dialog->AddBlankPage( _( "Visual" ) );
             SYMBOL_DIFF_WIDGET* diff = constructDiffPanel( panel );
 
-            diff->DisplayDiff( flattenedSchSymbol.release(), flattenedLibSymbol.release(),
-                               symbol->GetUnit(), symbol->GetBodyStyle() );
+            diff->DisplayDiff( flattenedSchSymbol.release(), flattenedLibSymbol.release(), symbol->GetUnit(),
+                               symbol->GetBodyStyle() );
         }
     }
 
@@ -442,7 +438,7 @@ SYMBOL_DIFF_WIDGET* SCH_INSPECTION_TOOL::constructDiffPanel( wxPanel* aParentPan
     EDA_DRAW_PANEL_GAL::GAL_TYPE backend = m_frame->GetCanvas()->GetBackend();
     SYMBOL_DIFF_WIDGET*          diffWidget = new SYMBOL_DIFF_WIDGET( aParentPanel, backend );
 
-   	sizer->Add( diffWidget, 1, wxEXPAND | wxALL, 5 );
+    sizer->Add( diffWidget, 1, wxEXPAND | wxALL, 5 );
     aParentPanel->SetSizer( sizer );
     aParentPanel->Layout();
 
@@ -460,35 +456,34 @@ void buildSchOverrides( const KICAD_DIFF::DOCUMENT_DIFF& aDiff, const KICAD_DIFF
     aCompO.clear();
     aCats.clear();
 
-    std::function<void( const KICAD_DIFF::ITEM_CHANGE& )> visit =
-            [&]( const KICAD_DIFF::ITEM_CHANGE& aChange )
+    std::function<void( const KICAD_DIFF::ITEM_CHANGE& )> visit = [&]( const KICAD_DIFF::ITEM_CHANGE& aChange )
+    {
+        if( !aChange.id.empty() )
+        {
+            const KIID& kiid = aChange.id.back();
+            aCats[kiid] = KICAD_DIFF::CategoryFor( aChange.kind );
+
+            switch( aChange.kind )
             {
-                if( !aChange.id.empty() )
-                {
-                    const KIID& kiid = aChange.id.back();
-                    aCats[kiid] = KICAD_DIFF::CategoryFor( aChange.kind );
+            case KICAD_DIFF::CHANGE_KIND::ADDED: aCompO[kiid] = aTheme.added; break;
+            case KICAD_DIFF::CHANGE_KIND::REMOVED:
+                aRefO[kiid] = aTheme.removed;
+                aCompO[kiid] = aTheme.removed;
+                break;
+            case KICAD_DIFF::CHANGE_KIND::MODIFIED:
+                aRefO[kiid] = aTheme.modified;
+                aCompO[kiid] = aTheme.modified;
+                break;
+            default:
+                aRefO[kiid] = aTheme.conflict;
+                aCompO[kiid] = aTheme.conflict;
+                break;
+            }
+        }
 
-                    switch( aChange.kind )
-                    {
-                    case KICAD_DIFF::CHANGE_KIND::ADDED: aCompO[kiid] = aTheme.added; break;
-                    case KICAD_DIFF::CHANGE_KIND::REMOVED:
-                        aRefO[kiid] = aTheme.removed;
-                        aCompO[kiid] = aTheme.removed;
-                        break;
-                    case KICAD_DIFF::CHANGE_KIND::MODIFIED:
-                        aRefO[kiid] = aTheme.modified;
-                        aCompO[kiid] = aTheme.modified;
-                        break;
-                    default:
-                        aRefO[kiid] = aTheme.conflict;
-                        aCompO[kiid] = aTheme.conflict;
-                        break;
-                    }
-                }
-
-                for( const KICAD_DIFF::ITEM_CHANGE& child : aChange.children )
-                    visit( child );
-            };
+        for( const KICAD_DIFF::ITEM_CHANGE& child : aChange.children )
+            visit( child );
+    };
 
     for( const KICAD_DIFF::ITEM_CHANGE& change : aDiff.changes )
         visit( change );
@@ -593,8 +588,8 @@ int SCH_INSPECTION_TOOL::CompareSchematicWithFile( const TOOL_EVENT& aEvent [[ma
 
     wxCHECK( schEditorFrame, 0 );
 
-    wxFileDialog dlg( schEditorFrame, _( "Choose Schematic to Compare With" ), wxEmptyString,
-                      wxEmptyString, FILEEXT::KiCadSchematicFileWildcard(), wxFD_OPEN | wxFD_FILE_MUST_EXIST );
+    wxFileDialog dlg( schEditorFrame, _( "Choose Schematic to Compare With" ), wxEmptyString, wxEmptyString,
+                      FILEEXT::KiCadSchematicFileWildcard(), wxFD_OPEN | wxFD_FILE_MUST_EXIST );
 
     if( dlg.ShowModal() != wxID_OK )
         return 0;
@@ -726,14 +721,13 @@ int SCH_INSPECTION_TOOL::showSchematicComparison( const wxString& aOtherPath, co
 
     buildSchOverrides( result, theme, refOverrides, compOverrides, kiidCategories );
 
-    KICAD_DIFF::DOCUMENT_GEOMETRY refGeometry = KICAD_DIFF::ExtractSchematicGeometry( *mySch, theme.reference,
-                                                                                      refOverrides );
-    KICAD_DIFF::DOCUMENT_GEOMETRY compGeometry = KICAD_DIFF::ExtractSchematicGeometry( *otherSchematic,
-                                                                                       theme.comparison,
-                                                                                       compOverrides );
+    KICAD_DIFF::DOCUMENT_GEOMETRY refGeometry =
+            KICAD_DIFF::ExtractSchematicGeometry( *mySch, theme.reference, refOverrides );
+    KICAD_DIFF::DOCUMENT_GEOMETRY compGeometry =
+            KICAD_DIFF::ExtractSchematicGeometry( *otherSchematic, theme.comparison, compOverrides );
 
-    DIALOG_KICAD_DIFF::SHEET_SWITCHER initialSwitcher = makeSchSwitcher( mySch, otherSchematic.get(), refOverrides,
-                                                                         compOverrides, kiidCategories, theme );
+    DIALOG_KICAD_DIFF::SHEET_SWITCHER initialSwitcher =
+            makeSchSwitcher( mySch, otherSchematic.get(), refOverrides, compOverrides, kiidCategories, theme );
 
     KIID_PATH   initialSheet = schEditorFrame->GetCurrentSheet().Path();
     SCH_SCREEN* currentSheetScreen = schEditorFrame->GetCurrentSheet().LastScreen();
@@ -798,8 +792,8 @@ int SCH_INSPECTION_TOOL::showSchematicComparison( const wxString& aOtherPath, co
 
                         if( !loaded )
                         {
-                            schEditorFrame->ShowInfoBarError( wxString::Format( _( "Failed to load %s" ),
-                                                                                newCompFn.GetFullPath() ) );
+                            schEditorFrame->ShowInfoBarError(
+                                    wxString::Format( _( "Failed to load %s" ), newCompFn.GetFullPath() ) );
                             return;
                         }
 
@@ -884,13 +878,12 @@ int SCH_INSPECTION_TOOL::CompareSchematicWithHistory( const TOOL_EVENT& aEvent [
 
     wxCHECK( mgr, 0 );
 
-    auto relTo =
-            [&]( const wxString& aFull )
-            {
-                wxFileName fn( aFull );
-                fn.MakeRelativeTo( projectPath );
-                return fn.GetFullPath( wxPATH_UNIX );
-            };
+    auto relTo = [&]( const wxString& aFull )
+    {
+        wxFileName fn( aFull );
+        fn.MakeRelativeTo( projectPath );
+        return fn.GetFullPath( wxPATH_UNIX );
+    };
 
     const wxString rootRel = relTo( mySch->GetFileName() );
     const wxString projRel = relTo( schEditorFrame->Prj().GetProjectFullName() );
@@ -940,43 +933,42 @@ int SCH_INSPECTION_TOOL::CompareSchematicWithHistory( const TOOL_EVENT& aEvent [
         KIID_PATH                         compScope;
     };
 
-    auto buildView =
-            [&]( SCHEMATIC* aComp, const wxString& aPath ) -> SCH_DIFF_VIEW
-            {
-                SCH_DIFF_VIEW          view;
-                KICAD_DIFF::SCH_DIFFER differ( mySch, aComp, aPath );
+    auto buildView = [&]( SCHEMATIC* aComp, const wxString& aPath ) -> SCH_DIFF_VIEW
+    {
+        SCH_DIFF_VIEW          view;
+        KICAD_DIFF::SCH_DIFFER differ( mySch, aComp, aPath );
 
-                KIID_PATH scopeAfter;
+        KIID_PATH scopeAfter;
 
-                if( std::optional<SCH_SHEET_PATH> sp = aComp->Hierarchy().GetSheetPathByKIIDPath( scopeBefore, true ) )
-                {
-                    scopeAfter = sp->Path();
-                }
-                else
-                {
-                    SCH_SHEET_LIST sheets = aComp->BuildSheetListSortedByPageNumbers();
+        if( std::optional<SCH_SHEET_PATH> sp = aComp->Hierarchy().GetSheetPathByKIIDPath( scopeBefore, true ) )
+        {
+            scopeAfter = sp->Path();
+        }
+        else
+        {
+            SCH_SHEET_LIST sheets = aComp->BuildSheetListSortedByPageNumbers();
 
-                    if( !sheets.empty() )
-                        scopeAfter = sheets.front().Path();
-                }
+            if( !sheets.empty() )
+                scopeAfter = sheets.front().Path();
+        }
 
-                if( !scopeBefore.empty() && !scopeAfter.empty() )
-                    differ.SetScope( scopeBefore, scopeAfter );
+        if( !scopeBefore.empty() && !scopeAfter.empty() )
+            differ.SetScope( scopeBefore, scopeAfter );
 
-                view.compScope = scopeAfter;
-                view.result = differ.Diff();
+        view.compScope = scopeAfter;
+        view.result = differ.Diff();
 
-                std::map<KIID, KIGFX::COLOR4D>       refO;
-                std::map<KIID, KIGFX::COLOR4D>       compO;
-                std::map<KIID, KICAD_DIFF::CATEGORY> cats;
-                buildSchOverrides( view.result, theme, refO, compO, cats );
+        std::map<KIID, KIGFX::COLOR4D>       refO;
+        std::map<KIID, KIGFX::COLOR4D>       compO;
+        std::map<KIID, KICAD_DIFF::CATEGORY> cats;
+        buildSchOverrides( view.result, theme, refO, compO, cats );
 
-                view.refGeom = KICAD_DIFF::ExtractSchematicGeometry( *mySch, theme.reference, refO );
-                view.compGeom = KICAD_DIFF::ExtractSchematicGeometry( *aComp, theme.comparison, compO );
-                view.switcher = makeSchSwitcher( mySch, aComp, refO, compO, cats, theme );
+        view.refGeom = KICAD_DIFF::ExtractSchematicGeometry( *mySch, theme.reference, refO );
+        view.compGeom = KICAD_DIFF::ExtractSchematicGeometry( *aComp, theme.comparison, compO );
+        view.switcher = makeSchSwitcher( mySch, aComp, refO, compO, cats, theme );
 
-                return view;
-            };
+        return view;
+    };
 
     // State for the revision currently shown. Swapped on each dropdown change.
     std::unique_ptr<SCHEMATIC> curSch;
@@ -989,120 +981,117 @@ int SCH_INSPECTION_TOOL::CompareSchematicWithHistory( const TOOL_EVENT& aEvent [
     std::vector<DRILL_FRAME>                drillBack;
     std::vector<std::unique_ptr<SCHEMATIC>> drilledSchs;
 
-    auto cleanupCurrent =
-            [&]()
-            {
-                for( std::unique_ptr<SCHEMATIC>& sch : drilledSchs )
-                {
-                    if( sch )
-                        sch->SetProject( nullptr );
-                }
+    auto cleanupCurrent = [&]()
+    {
+        for( std::unique_ptr<SCHEMATIC>& sch : drilledSchs )
+        {
+            if( sch )
+                sch->SetProject( nullptr );
+        }
 
-                drilledSchs.clear();
+        drilledSchs.clear();
 
-                if( curSch )
-                {
-                    curSch->SetProject( nullptr );
-                    curSch.reset();
-                }
+        if( curSch )
+        {
+            curSch->SetProject( nullptr );
+            curSch.reset();
+        }
 
-                // Skip if the project was already evicted from the manager.
-                if( curPrj && mgr->IsProjectLoaded( curPrj ) )
-                    mgr->UnloadProject( curPrj, false );
+        // Skip if the project was already evicted from the manager.
+        if( curPrj && mgr->IsProjectLoaded( curPrj ) )
+            mgr->UnloadProject( curPrj, false );
 
-                curPrj = nullptr;
+        curPrj = nullptr;
 
-                if( !curTempDir.IsEmpty() )
-                {
-                    wxFileName::Rmdir( curTempDir, wxPATH_RMDIR_RECURSIVE );
-                    curTempDir.Clear();
-                }
-            };
+        if( !curTempDir.IsEmpty() )
+        {
+            wxFileName::Rmdir( curTempDir, wxPATH_RMDIR_RECURSIVE );
+            curTempDir.Clear();
+        }
+    };
 
     // Extract the hierarchy at snapshot aIndex and load its root sheet, cleaning
     // up the temp dir on any failure.
-    auto loadRevision =
-            [&]( int aIndex, std::unique_ptr<SCHEMATIC>& aSch, PROJECT*& aPrj, wxString& aTempDir ) -> bool
-            {
-                const wxString hash = snapshots[aIndex].hash;
-                wxFileName     dirFn;
-                dirFn.AssignDir( wxFileName::GetTempDir() );
-                dirFn.AppendDir( wxS( "kicad-history-" ) + hash.Left( 8 ) );
-                const wxString tempDir = dirFn.GetPath();
+    auto loadRevision = [&]( int aIndex, std::unique_ptr<SCHEMATIC>& aSch, PROJECT*& aPrj, wxString& aTempDir ) -> bool
+    {
+        const wxString hash = snapshots[aIndex].hash;
+        wxFileName     dirFn;
+        dirFn.AssignDir( wxFileName::GetTempDir() );
+        dirFn.AppendDir( wxS( "kicad-history-" ) + hash.Left( 8 ) );
+        const wxString tempDir = dirFn.GetPath();
 
-                // Extract just the schematic sheets and project file, skipping the
-                // board, 3D models, gerbers, etc.
-                if( !history.ExtractAllFilesAtCommit( projectPath, hash, tempDir,
-                                                      { wxS( ".kicad_sch" ), wxS( ".kicad_pro" ) } ) )
-                {
-                    wxFileName::Rmdir( tempDir, wxPATH_RMDIR_RECURSIVE );
-                    return false;
-                }
+        // Extract just the schematic sheets and project file, skipping the
+        // board, 3D models, gerbers, etc.
+        if( !history.ExtractAllFilesAtCommit( projectPath, hash, tempDir,
+                                              { wxS( ".kicad_sch" ), wxS( ".kicad_pro" ) } ) )
+        {
+            wxFileName::Rmdir( tempDir, wxPATH_RMDIR_RECURSIVE );
+            return false;
+        }
 
-                const wxString root = tempDir + wxS( "/" ) + rootRel;
-                const wxString proj = tempDir + wxS( "/" ) + projRel;
+        const wxString root = tempDir + wxS( "/" ) + rootRel;
+        const wxString proj = tempDir + wxS( "/" ) + projRel;
 
-                mgr->LoadProject( proj, false );
-                PROJECT* prj = mgr->GetProject( proj );
+        mgr->LoadProject( proj, false );
+        PROJECT* prj = mgr->GetProject( proj );
 
-                if( !prj )
-                {
-                    wxFileName::Rmdir( tempDir, wxPATH_RMDIR_RECURSIVE );
-                    return false;
-                }
+        if( !prj )
+        {
+            wxFileName::Rmdir( tempDir, wxPATH_RMDIR_RECURSIVE );
+            return false;
+        }
 
-                SCHEMATIC* loaded = nullptr;
+        SCHEMATIC* loaded = nullptr;
 
-                try
-                {
-                    loaded = EESCHEMA_HELPERS::LoadSchematic( root, /*aSetActive*/ false,
-                                                              /*aForceDefaultProject*/ false, prj,
-                                                              /*aCalculateConnectivity*/ false );
-                }
-                catch( ... )
-                {
-                    mgr->UnloadProject( prj, false );
-                    wxFileName::Rmdir( tempDir, wxPATH_RMDIR_RECURSIVE );
-                    return false;
-                }
+        try
+        {
+            loaded = EESCHEMA_HELPERS::LoadSchematic( root, /*aSetActive*/ false,
+                                                      /*aForceDefaultProject*/ false, prj,
+                                                      /*aCalculateConnectivity*/ false );
+        }
+        catch( ... )
+        {
+            mgr->UnloadProject( prj, false );
+            wxFileName::Rmdir( tempDir, wxPATH_RMDIR_RECURSIVE );
+            return false;
+        }
 
-                if( !loaded || loaded == mySch )
-                {
-                    mgr->UnloadProject( prj, false );
-                    wxFileName::Rmdir( tempDir, wxPATH_RMDIR_RECURSIVE );
-                    return false;
-                }
+        if( !loaded || loaded == mySch )
+        {
+            mgr->UnloadProject( prj, false );
+            wxFileName::Rmdir( tempDir, wxPATH_RMDIR_RECURSIVE );
+            return false;
+        }
 
-                aSch.reset( loaded );
-                aPrj = prj;
-                aTempDir = tempDir;
-                return true;
-            };
+        aSch.reset( loaded );
+        aPrj = prj;
+        aTempDir = tempDir;
+        return true;
+    };
 
-    auto loadView =
-            [&]( int aIndex, std::unique_ptr<SCHEMATIC>& aSch, PROJECT*& aPrj, wxString& aTempDir,
-                 SCH_DIFF_VIEW& aView ) -> bool
-            {
-                if( !loadRevision( aIndex, aSch, aPrj, aTempDir ) )
-                    return false;
+    auto loadView = [&]( int aIndex, std::unique_ptr<SCHEMATIC>& aSch, PROJECT*& aPrj, wxString& aTempDir,
+                         SCH_DIFF_VIEW& aView ) -> bool
+    {
+        if( !loadRevision( aIndex, aSch, aPrj, aTempDir ) )
+            return false;
 
-                try
-                {
-                    aView = buildView( aSch.get(), aTempDir + wxS( "/" ) + rootRel );
-                }
-                catch( ... )
-                {
-                    aSch->SetProject( nullptr );
-                    aSch.reset();
-                    mgr->UnloadProject( aPrj, false );
-                    aPrj = nullptr;
-                    wxFileName::Rmdir( aTempDir, wxPATH_RMDIR_RECURSIVE );
-                    aTempDir.Clear();
-                    return false;
-                }
+        try
+        {
+            aView = buildView( aSch.get(), aTempDir + wxS( "/" ) + rootRel );
+        }
+        catch( ... )
+        {
+            aSch->SetProject( nullptr );
+            aSch.reset();
+            mgr->UnloadProject( aPrj, false );
+            aPrj = nullptr;
+            wxFileName::Rmdir( aTempDir, wxPATH_RMDIR_RECURSIVE );
+            aTempDir.Clear();
+            return false;
+        }
 
-                return true;
-            };
+        return true;
+    };
 
     SCH_DIFF_VIEW view;
     int           startIndex = 0;
@@ -1141,10 +1130,9 @@ int SCH_INSPECTION_TOOL::CompareSchematicWithHistory( const TOOL_EVENT& aEvent [
     SCH_SCREEN* curScreen = schEditorFrame->GetCurrentSheet().LastScreen();
     wxString    referenceLabel = curScreen ? curScreen->GetFileName() : mySch->GetFileName();
 
-    std::unique_ptr<DIALOG_KICAD_DIFF> dlgDiff = std::make_unique<DIALOG_KICAD_DIFF>( schEditorFrame, referenceLabel,
-                                                                                      labels[startIndex], view.result,
-                                                                                      view.refGeom, view.compGeom,
-                                                                                      view.switcher, scopeBefore );
+    std::unique_ptr<DIALOG_KICAD_DIFF> dlgDiff =
+            std::make_unique<DIALOG_KICAD_DIFF>( schEditorFrame, referenceLabel, labels[startIndex], view.result,
+                                                 view.refGeom, view.compGeom, view.switcher, scopeBefore );
 
     // Double-click a sheet to drill into its sub-schematic, within the current
     // revision's extracted hierarchy.
@@ -1195,8 +1183,8 @@ int SCH_INSPECTION_TOOL::CompareSchematicWithHistory( const TOOL_EVENT& aEvent [
 
                         if( !loaded || loaded == mySch )
                         {
-                            schEditorFrame->ShowInfoBarError( wxString::Format( _( "Failed to load %s" ),
-                                                                                subFn.GetFullPath() ) );
+                            schEditorFrame->ShowInfoBarError(
+                                    wxString::Format( _( "Failed to load %s" ), subFn.GetFullPath() ) );
                             return;
                         }
 
@@ -1247,40 +1235,40 @@ int SCH_INSPECTION_TOOL::CompareSchematicWithHistory( const TOOL_EVENT& aEvent [
                 } );
     }
 
-    dlgDiff->SetRevisionChooser(
-            labels, startIndex,
-            [&]( int aIndex )
-            {
-                if( aIndex == shownIndex )
-                    return;
+    dlgDiff->SetRevisionChooser( labels, startIndex,
+                                 [&]( int aIndex )
+                                 {
+                                     if( aIndex == shownIndex )
+                                         return;
 
-                std::unique_ptr<SCHEMATIC> newSch;
-                PROJECT*                   newPrj = nullptr;
-                wxString                   newTempDir;
-                SCH_DIFF_VIEW              newView;
+                                     std::unique_ptr<SCHEMATIC> newSch;
+                                     PROJECT*                   newPrj = nullptr;
+                                     wxString                   newTempDir;
+                                     SCH_DIFF_VIEW              newView;
 
-                if( !loadView( aIndex, newSch, newPrj, newTempDir, newView ) )
-                {
-                    schEditorFrame->ShowInfoBarError( _( "Could not compare against the selected snapshot." ) );
-                    return;
-                }
+                                     if( !loadView( aIndex, newSch, newPrj, newTempDir, newView ) )
+                                     {
+                                         schEditorFrame->ShowInfoBarError(
+                                                 _( "Could not compare against the selected snapshot." ) );
+                                         return;
+                                     }
 
-                dlgDiff->Reload( referenceLabel, labels[aIndex], newView.result, newView.refGeom,
-                                 newView.compGeom, newView.switcher, scopeBefore );
+                                     dlgDiff->Reload( referenceLabel, labels[aIndex], newView.result, newView.refGeom,
+                                                      newView.compGeom, newView.switcher, scopeBefore );
 
-                cleanupCurrent();
-                view = std::move( newView );
-                curSch = std::move( newSch );
-                curPrj = newPrj;
-                curTempDir = newTempDir;
-                shownIndex = aIndex;
+                                     cleanupCurrent();
+                                     view = std::move( newView );
+                                     curSch = std::move( newSch );
+                                     curPrj = newPrj;
+                                     curTempDir = newTempDir;
+                                     shownIndex = aIndex;
 
-                // Restart drilling from the new revision's root.
-                drillBack.clear();
-                drillCurrent = { schEditorFrame->GetCurrentSheet(), curSch.get(), curTempDir + wxS( "/" ) + rootRel,
-                                 view.compScope };
-                dlgDiff->EnableUp( false );
-            } );
+                                     // Restart drilling from the new revision's root.
+                                     drillBack.clear();
+                                     drillCurrent = { schEditorFrame->GetCurrentSheet(), curSch.get(),
+                                                      curTempDir + wxS( "/" ) + rootRel, view.compScope };
+                                     dlgDiff->EnableUp( false );
+                                 } );
 
     dlgDiff->ShowModal();
 
@@ -1316,7 +1304,7 @@ int SCH_INSPECTION_TOOL::RunSimulation( const TOOL_EVENT& aEvent [[maybe_unused]
 
 int SCH_INSPECTION_TOOL::ShowDatasheet( const TOOL_EVENT& aEvent [[maybe_unused]] )
 {
-    wxString datasheet;
+    wxString                     datasheet;
     std::vector<EMBEDDED_FILES*> filesStack;
 
     if( m_frame->IsType( FRAME_SCH_SYMBOL_EDITOR ) )
@@ -1419,28 +1407,27 @@ int SCH_INSPECTION_TOOL::UpdateMessagePanel( const TOOL_EVENT& aEvent [[maybe_un
 
 void SCH_INSPECTION_TOOL::setTransitions()
 {
-    Go( &SCH_INSPECTION_TOOL::RunERC,                      SCH_ACTIONS::runERC.MakeEvent() );
-    Go( &SCH_INSPECTION_TOOL::PrevMarker,                  SCH_ACTIONS::prevMarker.MakeEvent() );
-    Go( &SCH_INSPECTION_TOOL::NextMarker,                  SCH_ACTIONS::nextMarker.MakeEvent() );
+    Go( &SCH_INSPECTION_TOOL::RunERC, SCH_ACTIONS::runERC.MakeEvent() );
+    Go( &SCH_INSPECTION_TOOL::PrevMarker, SCH_ACTIONS::prevMarker.MakeEvent() );
+    Go( &SCH_INSPECTION_TOOL::NextMarker, SCH_ACTIONS::nextMarker.MakeEvent() );
     // See note 1:
-    Go( &SCH_INSPECTION_TOOL::CrossProbe,                  EVENTS::PointSelectedEvent );
-    Go( &SCH_INSPECTION_TOOL::CrossProbe,                  EVENTS::SelectedEvent );
-    Go( &SCH_INSPECTION_TOOL::ExcludeMarker,               SCH_ACTIONS::excludeMarker.MakeEvent() );
+    Go( &SCH_INSPECTION_TOOL::CrossProbe, EVENTS::PointSelectedEvent );
+    Go( &SCH_INSPECTION_TOOL::CrossProbe, EVENTS::SelectedEvent );
+    Go( &SCH_INSPECTION_TOOL::ExcludeMarker, SCH_ACTIONS::excludeMarker.MakeEvent() );
 
-    Go( &SCH_INSPECTION_TOOL::CheckSymbol,                 SCH_ACTIONS::checkSymbol.MakeEvent() );
-    Go( &SCH_INSPECTION_TOOL::DiffSymbol,                  SCH_ACTIONS::diffSymbol.MakeEvent() );
-    Go( &SCH_INSPECTION_TOOL::CompareSchematicWithFile,    SCH_ACTIONS::compareSchematicWithFile.MakeEvent() );
+    Go( &SCH_INSPECTION_TOOL::CheckSymbol, SCH_ACTIONS::checkSymbol.MakeEvent() );
+    Go( &SCH_INSPECTION_TOOL::DiffSymbol, SCH_ACTIONS::diffSymbol.MakeEvent() );
+    Go( &SCH_INSPECTION_TOOL::CompareSchematicWithFile, SCH_ACTIONS::compareSchematicWithFile.MakeEvent() );
     Go( &SCH_INSPECTION_TOOL::CompareSchematicWithHistory, SCH_ACTIONS::compareSchematicWithHistory.MakeEvent() );
-    Go( &SCH_INSPECTION_TOOL::RunSimulation,               SCH_ACTIONS::showSimulator.MakeEvent() );
-    Go( &SCH_INSPECTION_TOOL::ShowBusSyntaxHelp,           SCH_ACTIONS::showBusSyntaxHelp.MakeEvent() );
+    Go( &SCH_INSPECTION_TOOL::RunSimulation, SCH_ACTIONS::showSimulator.MakeEvent() );
+    Go( &SCH_INSPECTION_TOOL::ShowBusSyntaxHelp, SCH_ACTIONS::showBusSyntaxHelp.MakeEvent() );
 
-    Go( &SCH_INSPECTION_TOOL::ShowDatasheet,               ACTIONS::showDatasheet.MakeEvent() );
+    Go( &SCH_INSPECTION_TOOL::ShowDatasheet, ACTIONS::showDatasheet.MakeEvent() );
 
     // Note 1: tUpdateMessagePanel is called by CrossProbe. So uncomment this line if
     // call to CrossProbe is modifiied
     // Go( &SCH_INSPECTION_TOOL::UpdateMessagePanel,       EVENTS::SelectedEvent );
-    Go( &SCH_INSPECTION_TOOL::UpdateMessagePanel,          EVENTS::UnselectedEvent );
-    Go( &SCH_INSPECTION_TOOL::UpdateMessagePanel,          EVENTS::ClearedEvent );
-    Go( &SCH_INSPECTION_TOOL::UpdateMessagePanel,          EVENTS::SelectedItemsModified );
+    Go( &SCH_INSPECTION_TOOL::UpdateMessagePanel, EVENTS::UnselectedEvent );
+    Go( &SCH_INSPECTION_TOOL::UpdateMessagePanel, EVENTS::ClearedEvent );
+    Go( &SCH_INSPECTION_TOOL::UpdateMessagePanel, EVENTS::SelectedItemsModified );
 }
-

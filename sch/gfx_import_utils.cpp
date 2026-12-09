@@ -27,8 +27,7 @@
 #include <import_gfx/svg_import_plugin.h>
 
 
-std::unordered_map<uint32_t, SHAPE_POLY_SET> ConvertImageToPolygons( wxImage  img,
-                                                                     VECTOR2D pixelScale )
+std::unordered_map<uint32_t, SHAPE_POLY_SET> ConvertImageToPolygons( wxImage img, VECTOR2D pixelScale )
 {
     bool hasAlpha = img.HasAlpha();
 
@@ -102,11 +101,9 @@ std::unordered_map<uint32_t, SHAPE_POLY_SET> ConvertImageToPolygons( wxImage  im
 }
 
 
-void ConvertImageToLibShapes( LIB_SYMBOL* aSymbol, int unit, wxImage img, VECTOR2D pixelScale,
-                              VECTOR2D offset )
+void ConvertImageToLibShapes( LIB_SYMBOL* aSymbol, int unit, wxImage img, VECTOR2D pixelScale, VECTOR2D offset )
 {
-    std::unordered_map<uint32_t, SHAPE_POLY_SET> colorPolys =
-            ConvertImageToPolygons( img, pixelScale );
+    std::unordered_map<uint32_t, SHAPE_POLY_SET> colorPolys = ConvertImageToPolygons( img, pixelScale );
 
     for( auto& [color, polySet] : colorPolys )
     {
@@ -139,15 +136,14 @@ void ConvertImageToLibShapes( LIB_SYMBOL* aSymbol, int unit, wxImage img, VECTOR
 }
 
 
-void ConvertSVGToLibShapes( LIB_SYMBOL* aSymbol, int unit, const wxMemoryBuffer& aImageData,
-                            VECTOR2D pixelScale, VECTOR2D offset )
+void ConvertSVGToLibShapes( LIB_SYMBOL* aSymbol, int unit, const wxMemoryBuffer& aImageData, VECTOR2D pixelScale,
+                            VECTOR2D offset )
 {
     SVG_IMPORT_PLUGIN            svgImportPlugin;
     GRAPHICS_IMPORTER_LIB_SYMBOL libeditImporter( aSymbol, unit );
 
     libeditImporter.SetScale( pixelScale );
-    libeditImporter.SetImportOffsetMM(
-            VECTOR2D( schIUScale.IUTomm( offset.x ), schIUScale.IUTomm( offset.y ) ) );
+    libeditImporter.SetImportOffsetMM( VECTOR2D( schIUScale.IUTomm( offset.x ), schIUScale.IUTomm( offset.y ) ) );
 
     svgImportPlugin.SetImporter( &libeditImporter );
     svgImportPlugin.LoadFromMemory( aImageData );

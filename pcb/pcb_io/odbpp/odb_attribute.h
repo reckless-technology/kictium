@@ -46,7 +46,10 @@ struct AttributeBase
 {
     using ValueType = T;
     static constexpr TYPE type = AttrType;
-    constexpr AttributeBase( T v ) : value( v ) {}
+    constexpr AttributeBase( T v ) :
+            value( v )
+    {
+    }
     T value;
 };
 
@@ -145,35 +148,34 @@ struct IsSymbol : std::false_type
 };
 
 
-#define DEFINE_ATTR( Tag, Attr, AttrType, AttrName, ... )                                          \
-    struct Tag##_t                                                                                 \
-    {                                                                                              \
-    };                                                                                             \
-    constexpr const char Tag##_name[] = AttrName;                                                  \
-    using Tag = Attribute<Tag##_t, Attr, AttrType, __VA_ARGS__>::TYPE;                             \
-    template <>                                                                                    \
-    struct AttributeName<Tag>                                                                      \
-    {                                                                                              \
-        static constexpr const char* name = Tag##_name;                                            \
+#define DEFINE_ATTR( Tag, Attr, AttrType, AttrName, ... )                                                              \
+    struct Tag##_t                                                                                                     \
+    {                                                                                                                  \
+    };                                                                                                                 \
+    constexpr const char Tag##_name[] = AttrName;                                                                      \
+    using Tag = Attribute<Tag##_t, Attr, AttrType, __VA_ARGS__>::TYPE;                                                 \
+    template <>                                                                                                        \
+    struct AttributeName<Tag>                                                                                          \
+    {                                                                                                                  \
+        static constexpr const char* name = Tag##_name;                                                                \
     };
 
-#define DEFINE_ATTR_SIMPLE( Tag, Attr, AttrType, AttrName )                                        \
-    struct Tag##_t                                                                                 \
-    {                                                                                              \
-    };                                                                                             \
-    constexpr const char Tag##_name[] = AttrName;                                                  \
-    using Tag = AttributeSimple<Tag##_t, Attr, AttrType>::TYPE;                                    \
-    template <>                                                                                    \
-    struct AttributeName<Tag>                                                                      \
-    {                                                                                              \
-        static constexpr const char* name = Tag##_name;                                            \
+#define DEFINE_ATTR_SIMPLE( Tag, Attr, AttrType, AttrName )                                                            \
+    struct Tag##_t                                                                                                     \
+    {                                                                                                                  \
+    };                                                                                                                 \
+    constexpr const char Tag##_name[] = AttrName;                                                                      \
+    using Tag = AttributeSimple<Tag##_t, Attr, AttrType>::TYPE;                                                        \
+    template <>                                                                                                        \
+    struct AttributeName<Tag>                                                                                          \
+    {                                                                                                                  \
+        static constexpr const char* name = Tag##_name;                                                                \
     };
 
 
 #define DEFINE_FLOAT_ATTR( NAME, N ) DEFINE_ATTR( NAME, FloatAttribute, TYPE::FLOAT, #NAME, N )
 
-#define DEFINE_BOOLEAN_ATTR( NAME )                                                                \
-    DEFINE_ATTR_SIMPLE( NAME, BooleanAttribute, TYPE::BOOLEAN, #NAME )
+#define DEFINE_BOOLEAN_ATTR( NAME ) DEFINE_ATTR_SIMPLE( NAME, BooleanAttribute, TYPE::BOOLEAN, #NAME )
 
 #define DEFINE_TEXT_ATTR( NAME ) DEFINE_ATTR_SIMPLE( NAME, TextAttribute, TYPE::TEXT, #NAME )
 
@@ -181,42 +183,42 @@ struct IsSymbol : std::false_type
 
 #define DEFINE_INTEGER_ATTR( NAME ) DEFINE_ATTR_SIMPLE( NAME, IntegerAttribute, TYPE::INTEGER, #NAME )
 
-#define DEFINE_OPTION_ATTR( NAME )                                                                 \
-    struct NAME##_t                                                                                \
-    {                                                                                              \
-    };                                                                                             \
-    template <>                                                                                    \
-    struct AttributeSimple<NAME##_t, OPTION_Attribute, TYPE::OPTION>;                              \
-    template <>                                                                                    \
-    struct AttributeName<NAME>                                                                     \
-    {                                                                                              \
-        static constexpr const char* name = #NAME;                                                 \
+#define DEFINE_OPTION_ATTR( NAME )                                                                                     \
+    struct NAME##_t                                                                                                    \
+    {                                                                                                                  \
+    };                                                                                                                 \
+    template <>                                                                                                        \
+    struct AttributeSimple<NAME##_t, OPTION_Attribute, TYPE::OPTION>;                                                  \
+    template <>                                                                                                        \
+    struct AttributeName<NAME>                                                                                         \
+    {                                                                                                                  \
+        static constexpr const char* name = #NAME;                                                                     \
     };
 
 
 // used by which entity
-#define USED_BY_FEATURE_ENTITY( NAME )                                                             \
-    template <>                                                                                    \
-    struct IsFeature<NAME> : std::true_type                                                        \
-    {                                                                                              \
+#define USED_BY_FEATURE_ENTITY( NAME )                                                                                 \
+    template <>                                                                                                        \
+    struct IsFeature<NAME> : std::true_type                                                                            \
+    {                                                                                                                  \
     };
 
-#define USED_BY_NET_ENTITY( NAME )                                                                 \
-    template <>                                                                                    \
-    struct IsNet<NAME> : std::true_type                                                            \
-    {                                                                                              \
+#define USED_BY_NET_ENTITY( NAME )                                                                                     \
+    template <>                                                                                                        \
+    struct IsNet<NAME> : std::true_type                                                                                \
+    {                                                                                                                  \
     };
 
-#define USED_BY_PKG_ENTITY( NAME )                                                                 \
-    template <>                                                                                    \
-    struct IsPkg<NAME> : std::true_type                                                            \
-    {                                                                                              \
+#define USED_BY_PKG_ENTITY( NAME )                                                                                     \
+    template <>                                                                                                        \
+    struct IsPkg<NAME> : std::true_type                                                                                \
+    {                                                                                                                  \
     };
 
-#define USED_BY_CMP_ENTITY( NAME )                                                                 \
-    template <>                                                                                    \
-    struct IsComp<NAME> : std::true_type                                                            \
-    {                                                                                              \
+#define USED_BY_CMP_ENTITY( NAME )                                                                                     \
+    template <>                                                                                                        \
+    struct IsComp<NAME> : std::true_type                                                                               \
+    {                                                                                                                  \
     };
 
 // Attribute definitions
@@ -373,7 +375,7 @@ public:
             return;
 
         std::string name = std::string( "." ) + std::string( ODB_ATTR::AttributeName<Ta>::name );
-        const auto id = GetAttrNameNumber( name );
+        const auto  id = GetAttrNameNumber( name );
 
         if constexpr( std::is_enum_v<Ta> )
             r.m_ODBattributes.emplace( id, std::to_string( static_cast<int>( v ) ) );
@@ -416,8 +418,7 @@ private:
 
     size_t GetAttrTextNumber( const wxString& aName );
     size_t GetTextIndex( std::unordered_map<std::string, size_t>&     aMap,
-                         std::vector<std::pair<size_t, std::string>>& aVec,
-                         const std::string&                           aText );
+                         std::vector<std::pair<size_t, std::string>>& aVec, const std::string& aText );
 
     template <typename T, unsigned int n>
     std::string AttrValue2String( ODB_ATTR::FloatAttribute<T, n> a )

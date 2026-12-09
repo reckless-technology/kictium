@@ -153,15 +153,13 @@ bool SELECTION_CONDITIONS::lessThanFunc( const SELECTION& aSelection, int aNumbe
 }
 
 
-SELECTION_CONDITION operator||( const SELECTION_CONDITION& aConditionA,
-                                const SELECTION_CONDITION& aConditionB )
+SELECTION_CONDITION operator||( const SELECTION_CONDITION& aConditionA, const SELECTION_CONDITION& aConditionB )
 {
     return std::bind( &SELECTION_CONDITIONS::orFunc, aConditionA, aConditionB, _1 );
 }
 
 
-SELECTION_CONDITION operator&&( const SELECTION_CONDITION& aConditionA,
-                                const SELECTION_CONDITION& aConditionB )
+SELECTION_CONDITION operator&&( const SELECTION_CONDITION& aConditionA, const SELECTION_CONDITION& aConditionB )
 {
     return std::bind( &SELECTION_CONDITIONS::andFunc, aConditionA, aConditionB, _1 );
 }
@@ -173,30 +171,25 @@ SELECTION_CONDITION operator!( const SELECTION_CONDITION& aCondition )
 }
 
 
-SELECTION_CONDITION operator||( const SELECTION_CONDITION& aConditionA,
-                                SELECTION_BOOL aConditionB )
+SELECTION_CONDITION operator||( const SELECTION_CONDITION& aConditionA, SELECTION_BOOL aConditionB )
 {
     return std::bind( &SELECTION_CONDITIONS::orBoolFunc, aConditionA, std::ref( aConditionB ), _1 );
 }
 
 
-SELECTION_CONDITION operator||( SELECTION_BOOL aConditionA,
-                                const SELECTION_CONDITION& aConditionB )
+SELECTION_CONDITION operator||( SELECTION_BOOL aConditionA, const SELECTION_CONDITION& aConditionB )
 {
     return aConditionB || aConditionA;
 }
 
 
-SELECTION_CONDITION operator&&( const SELECTION_CONDITION& aConditionA,
-                                SELECTION_BOOL aConditionB )
+SELECTION_CONDITION operator&&( const SELECTION_CONDITION& aConditionA, SELECTION_BOOL aConditionB )
 {
-    return std::bind( &SELECTION_CONDITIONS::andBoolFunc, aConditionA,
-                      std::ref( aConditionB ), _1 );
+    return std::bind( &SELECTION_CONDITIONS::andBoolFunc, aConditionA, std::ref( aConditionB ), _1 );
 }
 
 
-SELECTION_CONDITION operator&&( SELECTION_BOOL aConditionA,
-                                const SELECTION_CONDITION& aConditionB )
+SELECTION_CONDITION operator&&( SELECTION_BOOL aConditionA, const SELECTION_CONDITION& aConditionB )
 {
     return aConditionB && aConditionA;
 }

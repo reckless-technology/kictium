@@ -30,13 +30,11 @@
 class SELECTION;
 
 /// Functor type that checks a specific condition for selected items.
-typedef std::function<bool (const SELECTION&)> SELECTION_CONDITION;
+typedef std::function<bool( const SELECTION& )> SELECTION_CONDITION;
 
-SELECTION_CONDITION operator||( const SELECTION_CONDITION& aConditionA,
-                                const SELECTION_CONDITION& aConditionB );
+SELECTION_CONDITION operator||( const SELECTION_CONDITION& aConditionA, const SELECTION_CONDITION& aConditionB );
 
-SELECTION_CONDITION operator&&( const SELECTION_CONDITION& aConditionA,
-                                const SELECTION_CONDITION& aConditionB );
+SELECTION_CONDITION operator&&( const SELECTION_CONDITION& aConditionA, const SELECTION_CONDITION& aConditionB );
 
 SELECTION_CONDITION operator!( const SELECTION_CONDITION& aCondition );
 
@@ -47,17 +45,13 @@ SELECTION_CONDITION operator!( const SELECTION_CONDITION& aCondition );
 /// It should not be used in user code.
 typedef bool ( &SELECTION_BOOL )( const SELECTION& );
 
-SELECTION_CONDITION operator||( const SELECTION_CONDITION& aConditionA,
-                                SELECTION_BOOL aConditionB );
+SELECTION_CONDITION operator||( const SELECTION_CONDITION& aConditionA, SELECTION_BOOL aConditionB );
 
-SELECTION_CONDITION operator||( SELECTION_BOOL aConditionA,
-                                const SELECTION_CONDITION& aConditionB );
+SELECTION_CONDITION operator||( SELECTION_BOOL aConditionA, const SELECTION_CONDITION& aConditionB );
 
-SELECTION_CONDITION operator&&( const SELECTION_CONDITION& aConditionA,
-                                SELECTION_BOOL aConditionB );
+SELECTION_CONDITION operator&&( const SELECTION_CONDITION& aConditionA, SELECTION_BOOL aConditionB );
 
-SELECTION_CONDITION operator&&( SELECTION_BOOL aConditionA,
-                                const SELECTION_CONDITION& aConditionB );
+SELECTION_CONDITION operator&&( SELECTION_BOOL aConditionA, const SELECTION_CONDITION& aConditionB );
 
 /**
  * Class that groups generic conditions for selected items.
@@ -168,15 +162,15 @@ private:
     static bool lessThanFunc( const SELECTION& aSelection, int aNumber );
 
     /// Helper function used by operator ||.
-    static bool orFunc( const SELECTION_CONDITION& aConditionA,
-                        const SELECTION_CONDITION& aConditionB, const SELECTION& aSelection )
+    static bool orFunc( const SELECTION_CONDITION& aConditionA, const SELECTION_CONDITION& aConditionB,
+                        const SELECTION& aSelection )
     {
         return aConditionA( aSelection ) || aConditionB( aSelection );
     }
 
     /// Helper function used by operator &&.
-    static bool andFunc( const SELECTION_CONDITION& aConditionA,
-                         const SELECTION_CONDITION& aConditionB, const SELECTION& aSelection )
+    static bool andFunc( const SELECTION_CONDITION& aConditionA, const SELECTION_CONDITION& aConditionB,
+                         const SELECTION& aSelection )
     {
         return aConditionA( aSelection ) && aConditionB( aSelection );
     }
@@ -188,15 +182,15 @@ private:
     }
 
     /// Helper function used by operator ||.
-    static bool orBoolFunc( const SELECTION_CONDITION& aConditionA,
-                            SELECTION_BOOL& aConditionB, const SELECTION& aSelection )
+    static bool orBoolFunc( const SELECTION_CONDITION& aConditionA, SELECTION_BOOL& aConditionB,
+                            const SELECTION& aSelection )
     {
         return aConditionA( aSelection ) || aConditionB( aSelection );
     }
 
     /// Helper function used by operator &&.
-    static bool andBoolFunc( const SELECTION_CONDITION& aConditionA,
-                             SELECTION_BOOL& aConditionB, const SELECTION& aSelection )
+    static bool andBoolFunc( const SELECTION_CONDITION& aConditionA, SELECTION_BOOL& aConditionB,
+                             const SELECTION& aSelection )
     {
         return aConditionA( aSelection ) && aConditionB( aSelection );
     }
@@ -209,11 +203,9 @@ private:
 
     friend SELECTION_CONDITION operator!( const SELECTION_CONDITION& aCondition );
 
-    friend SELECTION_CONDITION operator||( const SELECTION_CONDITION& aConditionA,
-                                           SELECTION_BOOL aConditionB );
+    friend SELECTION_CONDITION operator||( const SELECTION_CONDITION& aConditionA, SELECTION_BOOL aConditionB );
 
-    friend SELECTION_CONDITION operator&&( const SELECTION_CONDITION& aConditionA,
-                                           SELECTION_BOOL aConditionB );
+    friend SELECTION_CONDITION operator&&( const SELECTION_CONDITION& aConditionA, SELECTION_BOOL aConditionB );
 };
 
 #endif /* SELECTION_CONDITIONS_H_ */

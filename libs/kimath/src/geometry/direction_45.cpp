@@ -21,8 +21,7 @@
 #include <trigo.h>
 
 
-const SHAPE_LINE_CHAIN DIRECTION_45::BuildInitialTrace( const VECTOR2I& aP0, const VECTOR2I& aP1,
-                                                        bool        aStartDiagonal,
+const SHAPE_LINE_CHAIN DIRECTION_45::BuildInitialTrace( const VECTOR2I& aP0, const VECTOR2I& aP1, bool aStartDiagonal,
                                                         CORNER_MODE aMode ) const
 
 {
@@ -38,7 +37,7 @@ const SHAPE_LINE_CHAIN DIRECTION_45::BuildInitialTrace( const VECTOR2I& aP0, con
     int sw = sign( aP1.x - aP0.x );
     int sh = sign( aP1.y - aP0.y );
 
-    bool is90mode = aMode == CORNER_MODE::ROUNDED_90 || aMode == CORNER_MODE::MITERED_90;
+    bool             is90mode = aMode == CORNER_MODE::ROUNDED_90 || aMode == CORNER_MODE::MITERED_90;
     SHAPE_LINE_CHAIN pl;
 
     // Shortcut where we can generate just one segment and quit.  Avoids more complicated handling
@@ -129,7 +128,7 @@ const SHAPE_LINE_CHAIN DIRECTION_45::BuildInitialTrace( const VECTOR2I& aP0, con
 
         double diag2 = tangentLength >= 0 ? mp1.SquaredEuclideanNorm() : mp0.SquaredEuclideanNorm();
         double diagLength = std::sqrt( ( 2 * diag2 ) - ( 2 * diag2 * std::cos( 3 * M_PI_4 ) ) );
-        int    arcRadius  = KiROUND( diagLength / ( 2.0 * std::cos( 67.5 * M_PI / 180.0 ) ) );
+        int    arcRadius = KiROUND( diagLength / ( 2.0 * std::cos( 67.5 * M_PI / 180.0 ) ) );
 
         // There are four different ways to build an arc, depending on whether or not we are
         // starting diagonally and whether or not we have a negative tangent length (meaning the
@@ -178,7 +177,7 @@ const SHAPE_LINE_CHAIN DIRECTION_45::BuildInitialTrace( const VECTOR2I& aP0, con
             {
                 // Positive tangentLength: arc goes at the end
                 arcEndpoint = aP0 + mp0.Resize( tangentLength );
-                arc.ConstructFromStartEndAngle( arcEndpoint, aP1, - ANGLE_45 * rotationSign );
+                arc.ConstructFromStartEndAngle( arcEndpoint, aP1, -ANGLE_45 * rotationSign );
 
                 pl.Append( aP0 );
 
@@ -273,7 +272,7 @@ const SHAPE_LINE_CHAIN DIRECTION_45::BuildInitialTrace( const VECTOR2I& aP0, con
                 pl.Append( arc );
                 pl.Append( aP1 );
             }
-            else        // Arc followed by a horizontal line
+            else // Arc followed by a horizontal line
             {
                 int x = aP0.x + ( h * sw );
                 arcEnd = VECTOR2I( x, aP1.y );
@@ -294,7 +293,7 @@ const SHAPE_LINE_CHAIN DIRECTION_45::BuildInitialTrace( const VECTOR2I& aP0, con
                 arc.ConstructFromStartEndCenter( arcEnd, aP1, arcCenter, sh != sw );
                 pl.Append( arc );
             }
-            else        // Vertical line followed by the arc
+            else // Vertical line followed by the arc
             {
                 int y = aP1.y - ( w * sh );
                 arcEnd = VECTOR2I( aP0.x, y );

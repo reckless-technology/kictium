@@ -11,15 +11,15 @@
 const VECTOR2D xform2( const MATRIX3x3D& minv, const VECTOR2D& p )
 {
     auto t = minv * p;
-    return VECTOR2D((float)t.x, (float)t.y);
+    return VECTOR2D( (float) t.x, (float) t.y );
 }
 
 void screenSpaceLine( KIGFX::GAL* gal, const VECTOR2D& p0, const VECTOR2D& p1, double w )
 {
     auto minv = gal->GetScreenWorldMatrix();
 
-    auto pa = xform2 ( minv, p0 );
-    auto pb = xform2 ( minv, p1 );
+    auto pa = xform2( minv, p0 );
+    auto pb = xform2( minv, p1 );
 
 #if 0
     //shader->Deactivate();
@@ -39,32 +39,27 @@ void screenSpaceLine( KIGFX::GAL* gal, const VECTOR2D& p0, const VECTOR2D& p1, d
 
     gal->SetLineWidth( w * minv.GetScale().x );
     gal->DrawLine( pa, pb );
-
-
 }
 
 void screenSpaceCircle( KIGFX::GAL* gal, const VECTOR2D& p0, double r, double w )
 {
     auto minv = gal->GetScreenWorldMatrix();
 
-    auto pa = xform2 ( minv, p0 );
+    auto pa = xform2( minv, p0 );
 
     gal->SetLineWidth( w * minv.GetScale().x );
     gal->DrawCircle( pa, r * minv.GetScale().x );
-
 }
 
 
 class MY_DRAWING : public EDA_ITEM
 {
 public:
-    MY_DRAWING() : EDA_ITEM( NOT_USED ) {};
-    virtual ~MY_DRAWING(){};
+    MY_DRAWING() :
+            EDA_ITEM( NOT_USED ) {};
+    virtual ~MY_DRAWING() {};
 
-    wxString GetClass() const override
-    {
-        return wxT( "MyDrawing" );
-    }
+    wxString GetClass() const override { return wxT( "MyDrawing" ); }
 
 #ifdef DEBUG
     virtual void Show( int nestLevel, std::ostream& os ) const override {}
@@ -84,7 +79,7 @@ public:
         gal->SetIsStroke( true );
         gal->SetStrokeColor( COLOR4D::WHITE );
 
-       /* for( int i=0;i < 100; i++ )
+        /* for( int i=0;i < 100; i++ )
         {
             gal->SetLineWidth( 10000 );
             gal->DrawLine( VECTOR2I(0, i * 30000), VECTOR2I(1000000, i * 30000) );
@@ -101,12 +96,12 @@ public:
         }
         */
 
-        int k = 0;
+        int    k = 0;
         double w = 0.0;
         //gal->Rotate( 1.0 / 3.0 * M_PI );
-        for(int step = 10; step < 80; step += 11, k+=100)
+        for( int step = 10; step < 80; step += 11, k += 100 )
         {
-            for (int i = 0; i < 100; i++)
+            for( int i = 0; i < 100; i++ )
             {
                 /*auto p0  = VECTOR2D( k + 100, 100 + i * step );
                 auto p1  = VECTOR2D( k + 100 + step/2, 100 + i * step );
@@ -114,26 +109,26 @@ public:
                 auto p3  = VECTOR2D( k + 100, 100 + i * step + step/2 );
                 auto p4  = VECTOR2D( k + 100, 100 + i * step + step );*/
 
-                auto p0  = VECTOR2D( k + 100, 100 + i * step );
-                auto p1  = VECTOR2D( k + 100 + step/2, 100 + i * step );
-                auto p2  = VECTOR2D( k + 100 + step/2, 100 + i * step + step/2 );
-                auto p3  = VECTOR2D( k + 100, 100 + i * step + step/2 );
+                auto p0 = VECTOR2D( k + 100, 100 + i * step );
+                auto p1 = VECTOR2D( k + 100 + step / 2, 100 + i * step );
+                auto p2 = VECTOR2D( k + 100 + step / 2, 100 + i * step + step / 2 );
+                auto p3 = VECTOR2D( k + 100, 100 + i * step + step / 2 );
                 // auto p4  = VECTOR2D( k + 100, 100 + i * step + step );
 
 
-                screenSpaceLine( gal, p0, p1 , w);
-                screenSpaceLine( gal, p3, p2 , w);
+                screenSpaceLine( gal, p0, p1, w );
+                screenSpaceLine( gal, p3, p2, w );
 
-                p0 += VECTOR2D(50, 0);
-                p1 += VECTOR2D(50, 0);
-                p2 += VECTOR2D(50, 0);
-                p3 += VECTOR2D(50, 0);
+                p0 += VECTOR2D( 50, 0 );
+                p1 += VECTOR2D( 50, 0 );
+                p2 += VECTOR2D( 50, 0 );
+                p3 += VECTOR2D( 50, 0 );
 
-                screenSpaceLine( gal, p0, p3 , w);
-                screenSpaceLine( gal, p1, p2 , w);
+                screenSpaceLine( gal, p0, p3, w );
+                screenSpaceLine( gal, p1, p2, w );
 
 
-              /*  screenSpaceLine( gal, p1, p2 , w);
+                /*  screenSpaceLine( gal, p1, p2 , w);
                 screenSpaceLine( gal, p2, p3 , w);
                 screenSpaceLine( gal, p3, p4 , w);
 
@@ -168,9 +163,9 @@ public:
 
         }*/
 
-        for(int i = 1; i < 16; i+=1)
+        for( int i = 1; i < 16; i += 1 )
         {
-            for(int j = 1; j < 16; j+=1)
+            for( int j = 1; j < 16; j += 1 )
             {
                 gal->SetIsStroke( true );
                 gal->SetIsFill( false );
@@ -182,31 +177,24 @@ public:
         }
     }
 
-    virtual std::vector<int> ViewGetLayers() const override
-    {
-        return { LAYER_GP_OVERLAY };
-    }
+    virtual std::vector<int> ViewGetLayers() const override { return { LAYER_GP_OVERLAY }; }
 };
 
 class MY_PCB_TEST_FRAME : public PCB_TEST_FRAME
 {
 public:
-    MY_PCB_TEST_FRAME( wxFrame* frame, const wxString& title,
-            const wxPoint& pos = wxDefaultPosition, const wxSize& size = wxDefaultSize,
-            long style = wxDEFAULT_FRAME_STYLE )
-            : PCB_TEST_FRAME( frame, title, pos, size, style, PCB_DRAW_PANEL_GAL::GAL_TYPE_OPENGL )
+    MY_PCB_TEST_FRAME( wxFrame* frame, const wxString& title, const wxPoint& pos = wxDefaultPosition,
+                       const wxSize& size = wxDefaultSize, long style = wxDEFAULT_FRAME_STYLE ) :
+            PCB_TEST_FRAME( frame, title, pos, size, style, PCB_DRAW_PANEL_GAL::GAL_TYPE_OPENGL )
     {
         registerTools();
         m_galPanel->GetView()->Add( new MY_DRAWING );
         m_galPanel->GetView()->SetScale( 41.3526000000, VECTOR2D( 837362.6373626292, 1581684.9816849837 ) );
-
     }
 
     void registerTools();
 
-    virtual ~MY_PCB_TEST_FRAME()
-    {
-    }
+    virtual ~MY_PCB_TEST_FRAME() {}
 };
 
 wxFrame* CreateMainFrame( const std::string& aFileName )

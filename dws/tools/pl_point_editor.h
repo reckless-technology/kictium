@@ -26,7 +26,13 @@
 #include <tool/selection.h>
 #include <tool/tool_menu.h>
 
-namespace KIGFX { namespace PREVIEW { class ANGLE_ITEM; } }
+namespace KIGFX
+{
+namespace PREVIEW
+{
+    class ANGLE_ITEM;
+}
+} // namespace KIGFX
 
 class PL_SELECTION_TOOL;
 class PL_EDITOR_FRAME;
@@ -70,10 +76,7 @@ private:
     void setEditedPoint( EDIT_POINT* aPoint );
 
     /// Return true if aPoint is the currently modified point.
-    inline bool isModified( const EDIT_POINT& aPoint ) const
-    {
-        return m_editedPoint == &aPoint;
-    }
+    inline bool isModified( const EDIT_POINT& aPoint ) const { return m_editedPoint == &aPoint; }
 
     inline int getEditedPointIndex() const
     {
@@ -89,15 +92,15 @@ private:
     int modifiedSelection( const TOOL_EVENT& aEvent );
 
 private:
-    PL_EDITOR_FRAME*             m_frame;
-    PL_SELECTION_TOOL*           m_selectionTool;
+    PL_EDITOR_FRAME*   m_frame;
+    PL_SELECTION_TOOL* m_selectionTool;
 
     /// Currently edited point, NULL if there is none.
-    EDIT_POINT*                  m_editedPoint;
+    EDIT_POINT* m_editedPoint;
 
     /// Currently available edit points.
-    std::shared_ptr<EDIT_POINTS> m_editPoints;
+    std::shared_ptr<EDIT_POINTS>                m_editPoints;
     std::unique_ptr<KIGFX::PREVIEW::ANGLE_ITEM> m_angleItem;
 };
 
-#endif  // PL_POINT_EDITOR_H
+#endif // PL_POINT_EDITOR_H

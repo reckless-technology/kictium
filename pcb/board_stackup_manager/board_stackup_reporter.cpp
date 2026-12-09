@@ -81,8 +81,8 @@ wxString BuildStackupReport( BOARD_STACKUP& aStackup, EDA_UNITS aUnits )
     // Build a ascii representation of stackup and copy it in the clipboard
     wxString report;
 
-    wxString txt;
-    LOCALE_IO toggle;   // toggles on the C locale to write floating values, then off.
+    wxString  txt;
+    LOCALE_IO toggle; // toggles on the C locale to write floating values, then off.
 
     for( const BOARD_STACKUP_ITEM* item : aStackup.GetList() )
     {
@@ -96,29 +96,24 @@ wxString BuildStackupReport( BOARD_STACKUP& aStackup, EDA_UNITS aUnits )
 
             if( item->GetSublayersCount() )
             {
-                sublayer_text.Printf( wxT( "\n  sublayer \"1/%d\"" ),
-                                      item->GetSublayersCount() );
+                sublayer_text.Printf( wxT( "\n  sublayer \"1/%d\"" ), item->GetSublayersCount() );
             }
 
-            txt.Printf( wxT( "layer \"%s\" type \"%s\"%s" ),
-                        item->FormatDielectricLayerName(),
-                        item->GetTypeName(),
+            txt.Printf( wxT( "layer \"%s\" type \"%s\"%s" ), item->FormatDielectricLayerName(), item->GetTypeName(),
                         sublayer_text );
         }
         else
         {
-            txt.Printf( wxT( "layer \"%s\" type \"%s\"" ),
-                        item->GetLayerName(),
-                        item->GetTypeName() );
+            txt.Printf( wxT( "layer \"%s\" type \"%s\"" ), item->GetLayerName(), item->GetTypeName() );
         }
 
         report << txt;
 
         for( int idx = 0; idx < item->GetSublayersCount(); idx++ )
         {
-            if( idx )    // not printed for the main (first) layer.
+            if( idx ) // not printed for the main (first) layer.
             {
-                txt.Printf( wxT( "\n  sublayer \"%d/%d\"" ), idx+1, item->GetSublayersCount() );
+                txt.Printf( wxT( "\n  sublayer \"%d/%d\"" ), idx + 1, item->GetSublayersCount() );
                 report << txt;
             }
 
@@ -130,8 +125,8 @@ wxString BuildStackupReport( BOARD_STACKUP& aStackup, EDA_UNITS aUnits )
 
             if( item->IsThicknessEditable() )
             {
-                txt.Printf( wxT( " Thickness %s" ),
-                            EDA_UNIT_UTILS::UI::StringFromValue( pcbIUScale, aUnits, item->GetThickness( idx ), true ) );
+                txt.Printf( wxT( " Thickness %s" ), EDA_UNIT_UTILS::UI::StringFromValue(
+                                                            pcbIUScale, aUnits, item->GetThickness( idx ), true ) );
                 report << txt;
 
                 if( item->GetType() == BS_ITEM_TYPE_DIELECTRIC && item->IsThicknessLocked( idx ) )

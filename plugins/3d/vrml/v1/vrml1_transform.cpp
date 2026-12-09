@@ -27,14 +27,15 @@
 #include "plugins/3dapi/ifsg_all.h"
 
 
-WRL1TRANSFORM::WRL1TRANSFORM( NAMEREGISTER* aDictionary ) : WRL1NODE( aDictionary )
+WRL1TRANSFORM::WRL1TRANSFORM( NAMEREGISTER* aDictionary ) :
+        WRL1NODE( aDictionary )
 {
     m_Type = WRL1NODES::WRL1_TRANSFORM;
 }
 
 
 WRL1TRANSFORM::WRL1TRANSFORM( NAMEREGISTER* aDictionary, WRL1NODE* aParent ) :
-    WRL1NODE( aDictionary )
+        WRL1NODE( aDictionary )
 {
     m_Type = WRL1NODES::WRL1_TRANSFORM;
     m_Parent = aParent;
@@ -90,8 +91,9 @@ bool WRL1TRANSFORM::Read( WRLPROC& proc, WRL1BASE* aTopNode )
 
     if( proc.eof() )
     {
-        wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                          " * [INFO] bad file format; unexpected eof %s." ),
+        wxLogTrace( traceVrmlPlugin,
+                    wxT( "%s:%s:%d\n"
+                         " * [INFO] bad file format; unexpected eof %s." ),
                     __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition() );
 
         return false;
@@ -120,9 +122,10 @@ bool WRL1TRANSFORM::Read( WRLPROC& proc, WRL1BASE* aTopNode )
 
         if( !proc.ReadName( glob ) )
         {
-            wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                              "%s" ),
-                        __FILE__, __FUNCTION__, __LINE__ , proc.GetError() );
+            wxLogTrace( traceVrmlPlugin,
+                        wxT( "%s:%s:%d\n"
+                             "%s" ),
+                        __FILE__, __FUNCTION__, __LINE__, proc.GetError() );
 
             return false;
         }
@@ -138,12 +141,13 @@ bool WRL1TRANSFORM::Read( WRLPROC& proc, WRL1BASE* aTopNode )
         {
             if( !proc.ReadSFVec3f( center ) )
             {
-                wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d"
-                                                  " * [INFO] invalid center %s\n"
-                                                  " * [INFO] file: '%s'\n"
-                                                  "%s" ),
-                            __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(),
-                            proc.GetFileName(), proc.GetError() );
+                wxLogTrace( traceVrmlPlugin,
+                            wxT( "%s:%s:%d"
+                                 " * [INFO] invalid center %s\n"
+                                 " * [INFO] file: '%s'\n"
+                                 "%s" ),
+                            __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(), proc.GetFileName(),
+                            proc.GetError() );
 
                 return false;
             }
@@ -157,12 +161,13 @@ bool WRL1TRANSFORM::Read( WRLPROC& proc, WRL1BASE* aTopNode )
         {
             if( !proc.ReadSFRotation( rotation ) )
             {
-                wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d"
-                                                  " * [INFO] invalid rotation %s\n"
-                                                  " * [INFO] file: '%s'\n"
-                                                  "%s" ),
-                            __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(),
-                            proc.GetFileName(), proc.GetError() );
+                wxLogTrace( traceVrmlPlugin,
+                            wxT( "%s:%s:%d"
+                                 " * [INFO] invalid rotation %s\n"
+                                 " * [INFO] file: '%s'\n"
+                                 "%s" ),
+                            __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(), proc.GetFileName(),
+                            proc.GetError() );
 
                 return false;
             }
@@ -171,12 +176,13 @@ bool WRL1TRANSFORM::Read( WRLPROC& proc, WRL1BASE* aTopNode )
         {
             if( !proc.ReadSFVec3f( scale ) )
             {
-                wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d"
-                                                  " * [INFO] invalid scale %s\n"
-                                                  " * [INFO] file: '%s'\n"
-                                                  "%s" ),
-                            __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(),
-                            proc.GetFileName(), proc.GetError() );
+                wxLogTrace( traceVrmlPlugin,
+                            wxT( "%s:%s:%d"
+                                 " * [INFO] invalid scale %s\n"
+                                 " * [INFO] file: '%s'\n"
+                                 "%s" ),
+                            __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(), proc.GetFileName(),
+                            proc.GetError() );
 
                 return false;
             }
@@ -185,12 +191,13 @@ bool WRL1TRANSFORM::Read( WRLPROC& proc, WRL1BASE* aTopNode )
         {
             if( !proc.ReadSFRotation( scaleOrientation ) )
             {
-                wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d"
-                                                  " * [INFO] invalid scaleOrientation %s\n"
-                                                  " * [INFO] file: '%s'\n"
-                                                  "%s" ),
-                            __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(),
-                            proc.GetFileName(), proc.GetError() );
+                wxLogTrace( traceVrmlPlugin,
+                            wxT( "%s:%s:%d"
+                                 " * [INFO] invalid scaleOrientation %s\n"
+                                 " * [INFO] file: '%s'\n"
+                                 "%s" ),
+                            __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(), proc.GetFileName(),
+                            proc.GetError() );
 
                 return false;
             }
@@ -199,12 +206,13 @@ bool WRL1TRANSFORM::Read( WRLPROC& proc, WRL1BASE* aTopNode )
         {
             if( !proc.ReadSFVec3f( translation ) )
             {
-                wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d"
-                                                  " * [INFO] invalid translation %s\n"
-                                                  " * [INFO] file: '%s'\n"
-                                                  "%s" ),
-                            __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(),
-                            proc.GetFileName(), proc.GetError() );
+                wxLogTrace( traceVrmlPlugin,
+                            wxT( "%s:%s:%d"
+                                 " * [INFO] invalid translation %s\n"
+                                 " * [INFO] file: '%s'\n"
+                                 "%s" ),
+                            __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(), proc.GetFileName(),
+                            proc.GetError() );
 
                 return false;
             }
@@ -216,15 +224,15 @@ bool WRL1TRANSFORM::Read( WRLPROC& proc, WRL1BASE* aTopNode )
         }
         else
         {
-            wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d"
-                                              " * [INFO] invalid Transform %s\n"
-                                              " * [INFO] file: '%s'" ),
-                        __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(),
-                        proc.GetFileName() );
+            wxLogTrace( traceVrmlPlugin,
+                        wxT( "%s:%s:%d"
+                             " * [INFO] invalid Transform %s\n"
+                             " * [INFO] file: '%s'" ),
+                        __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(), proc.GetFileName() );
 
             return false;
         }
-    }   // while( true ) -- reading contents of Transform{}
+    } // while( true ) -- reading contents of Transform{}
 
     return true;
 }

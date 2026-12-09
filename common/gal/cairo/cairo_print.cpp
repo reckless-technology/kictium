@@ -104,8 +104,7 @@ CAIRO_PRINT_CTX::CAIRO_PRINT_CTX( wxDC* aDC )
 #define DEFAULT_DPI 72.0
 
     // our device scale is DEFAULT_DPI / KICAD_PRINTER_DPI
-    cairo_surface_set_device_scale( m_surface, DEFAULT_DPI / KICAD_PRINTER_DPI,
-                                    DEFAULT_DPI / KICAD_PRINTER_DPI );
+    cairo_surface_set_device_scale( m_surface, DEFAULT_DPI / KICAD_PRINTER_DPI, DEFAULT_DPI / KICAD_PRINTER_DPI );
     m_dpi = KICAD_PRINTER_DPI;
 
     cairo_reference( m_ctx );
@@ -205,8 +204,7 @@ CAIRO_PRINT_CTX::~CAIRO_PRINT_CTX()
 }
 
 
-CAIRO_PRINT_GAL::CAIRO_PRINT_GAL( GAL_DISPLAY_OPTIONS&             aDisplayOptions,
-                                  std::unique_ptr<CAIRO_PRINT_CTX> aContext ) :
+CAIRO_PRINT_GAL::CAIRO_PRINT_GAL( GAL_DISPLAY_OPTIONS& aDisplayOptions, std::unique_ptr<CAIRO_PRINT_CTX> aContext ) :
         CAIRO_GAL_BASE( aDisplayOptions )
 {
     m_printCtx = std::move( aContext );
@@ -273,8 +271,7 @@ void CAIRO_PRINT_GAL::SetNativePaperSize( const VECTOR2D& aSize, bool aHasNative
 void CAIRO_PRINT_GAL::SetSheetSize( const VECTOR2D& aSize )
 {
     // Convert aSize (inches) to pixels
-    SetScreenSize( VECTOR2I( std::ceil( aSize.x * m_screenDPI ) * 2,
-                             std::ceil( aSize.y * m_screenDPI ) * 2 ) );
+    SetScreenSize( VECTOR2I( std::ceil( aSize.x * m_screenDPI ) * 2, std::ceil( aSize.y * m_screenDPI ) * 2 ) );
 }
 
 

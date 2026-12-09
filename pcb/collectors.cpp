@@ -19,7 +19,7 @@
  */
 
 #include <collectors.h>
-#include <board_item.h>             // class BOARD_ITEM
+#include <board_item.h> // class BOARD_ITEM
 
 #include <footprint.h>
 #include <netinfo.h>
@@ -32,144 +32,106 @@
 #include <pcb_shape.h>
 #include <pcb_group.h>
 #include <macros.h>
-#include <math/util.h>      // for KiROUND
+#include <math/util.h> // for KiROUND
 
 
 const std::vector<KICAD_T> GENERAL_COLLECTOR::AllBoardItems = {
-    PCB_MARKER_T,           // in m_markers
-    PCB_TEXT_T,             // in m_drawings
-    PCB_REFERENCE_IMAGE_T,  // in m_drawings
-    PCB_TEXTBOX_T,          // in m_drawings
-    PCB_TABLE_T,            // in m_drawings
-    PCB_DRILL_CHART_T,      // in m_drawings
-    PCB_STACKUP_TABLE_T,    // in m_drawings
-    PCB_DRILL_MAP_T,        // in m_drawings
-    PCB_TABLECELL_T,        // in tables
-    PCB_SHAPE_T,            // in m_drawings
-    PCB_DIM_ALIGNED_T,      // in m_drawings
-    PCB_DIM_CENTER_T,       // in m_drawings
-    PCB_DIM_RADIAL_T,       // in m_drawings
-    PCB_DIM_ORTHOGONAL_T,   // in m_drawings
-    PCB_DIM_LEADER_T,       // in m_drawings
-    PCB_TARGET_T,           // in m_drawings
-    PCB_VIA_T,              // in m_tracks
-    PCB_TRACE_T,            // in m_tracks
-    PCB_ARC_T,              // in m_tracks
-    PCB_PAD_T,              // in footprints
-    PCB_FIELD_T,            // in footprints
-    PCB_FOOTPRINT_T,        // in m_footprints
-    PCB_GROUP_T,            // in m_groups
-    PCB_ZONE_T,             // in m_zones
-    PCB_POINT_T,            // in m_points
-    PCB_GENERATOR_T,        // in m_generators
-    PCB_BARCODE_T,          // in m_drawings
-    PCB_GRID_ITEM_T,        // in m_drawings
+    PCB_MARKER_T,          // in m_markers
+    PCB_TEXT_T,            // in m_drawings
+    PCB_REFERENCE_IMAGE_T, // in m_drawings
+    PCB_TEXTBOX_T,         // in m_drawings
+    PCB_TABLE_T,           // in m_drawings
+    PCB_DRILL_CHART_T,     // in m_drawings
+    PCB_STACKUP_TABLE_T,   // in m_drawings
+    PCB_DRILL_MAP_T,       // in m_drawings
+    PCB_TABLECELL_T,       // in tables
+    PCB_SHAPE_T,           // in m_drawings
+    PCB_DIM_ALIGNED_T,     // in m_drawings
+    PCB_DIM_CENTER_T,      // in m_drawings
+    PCB_DIM_RADIAL_T,      // in m_drawings
+    PCB_DIM_ORTHOGONAL_T,  // in m_drawings
+    PCB_DIM_LEADER_T,      // in m_drawings
+    PCB_TARGET_T,          // in m_drawings
+    PCB_VIA_T,             // in m_tracks
+    PCB_TRACE_T,           // in m_tracks
+    PCB_ARC_T,             // in m_tracks
+    PCB_PAD_T,             // in footprints
+    PCB_FIELD_T,           // in footprints
+    PCB_FOOTPRINT_T,       // in m_footprints
+    PCB_GROUP_T,           // in m_groups
+    PCB_ZONE_T,            // in m_zones
+    PCB_POINT_T,           // in m_points
+    PCB_GENERATOR_T,       // in m_generators
+    PCB_BARCODE_T,         // in m_drawings
+    PCB_GRID_ITEM_T,       // in m_drawings
 };
 
 
-const std::vector<KICAD_T> GENERAL_COLLECTOR::BoardLevelItems = {
-    PCB_MARKER_T,
-    PCB_REFERENCE_IMAGE_T,
-    PCB_TEXT_T,
-    PCB_TEXTBOX_T,
-    PCB_TABLE_T,
-    PCB_DRILL_CHART_T,
-    PCB_STACKUP_TABLE_T,
-    PCB_DRILL_MAP_T,
-    PCB_SHAPE_T,
-    PCB_DIM_ALIGNED_T,
-    PCB_DIM_ORTHOGONAL_T,
-    PCB_DIM_CENTER_T,
-    PCB_DIM_RADIAL_T,
-    PCB_DIM_LEADER_T,
-    PCB_TARGET_T,
-    PCB_POINT_T,
-    PCB_VIA_T,
-    PCB_ARC_T,
-    PCB_TRACE_T,
-    PCB_FOOTPRINT_T,
-    PCB_GROUP_T,
-    PCB_ZONE_T,
-    PCB_GENERATOR_T,
-    PCB_BARCODE_T,
-    PCB_GRID_ITEM_T
-};
+const std::vector<KICAD_T> GENERAL_COLLECTOR::BoardLevelItems = { PCB_MARKER_T,
+                                                                  PCB_REFERENCE_IMAGE_T,
+                                                                  PCB_TEXT_T,
+                                                                  PCB_TEXTBOX_T,
+                                                                  PCB_TABLE_T,
+                                                                  PCB_DRILL_CHART_T,
+                                                                  PCB_STACKUP_TABLE_T,
+                                                                  PCB_DRILL_MAP_T,
+                                                                  PCB_SHAPE_T,
+                                                                  PCB_DIM_ALIGNED_T,
+                                                                  PCB_DIM_ORTHOGONAL_T,
+                                                                  PCB_DIM_CENTER_T,
+                                                                  PCB_DIM_RADIAL_T,
+                                                                  PCB_DIM_LEADER_T,
+                                                                  PCB_TARGET_T,
+                                                                  PCB_POINT_T,
+                                                                  PCB_VIA_T,
+                                                                  PCB_ARC_T,
+                                                                  PCB_TRACE_T,
+                                                                  PCB_FOOTPRINT_T,
+                                                                  PCB_GROUP_T,
+                                                                  PCB_ZONE_T,
+                                                                  PCB_GENERATOR_T,
+                                                                  PCB_BARCODE_T,
+                                                                  PCB_GRID_ITEM_T };
 
 
-const std::vector<KICAD_T> GENERAL_COLLECTOR::Footprints = {
-    PCB_FOOTPRINT_T
-};
+const std::vector<KICAD_T> GENERAL_COLLECTOR::Footprints = { PCB_FOOTPRINT_T };
 
 
-const std::vector<KICAD_T> GENERAL_COLLECTOR::PadsOrTracks = {
-    PCB_PAD_T,
-    PCB_VIA_T,
-    PCB_TRACE_T,
-    PCB_ARC_T
-};
+const std::vector<KICAD_T> GENERAL_COLLECTOR::PadsOrTracks = { PCB_PAD_T, PCB_VIA_T, PCB_TRACE_T, PCB_ARC_T };
 
 
 const std::vector<KICAD_T> GENERAL_COLLECTOR::FootprintItems = {
-    PCB_MARKER_T,
-    PCB_FIELD_T,
-    PCB_TEXT_T,
-    PCB_TEXTBOX_T,
-    PCB_TABLE_T,
-    PCB_TABLECELL_T,
-    PCB_SHAPE_T,
-    PCB_DIM_ALIGNED_T,
-    PCB_DIM_ORTHOGONAL_T,
-    PCB_DIM_CENTER_T,
-    PCB_DIM_RADIAL_T,
-    PCB_DIM_LEADER_T,
-    PCB_PAD_T,
-    PCB_ZONE_T,
-    PCB_GROUP_T,
-    PCB_POINT_T,
-    PCB_REFERENCE_IMAGE_T,
-    PCB_BARCODE_T
+    PCB_MARKER_T, PCB_FIELD_T,       PCB_TEXT_T,           PCB_TEXTBOX_T,    PCB_TABLE_T,           PCB_TABLECELL_T,
+    PCB_SHAPE_T,  PCB_DIM_ALIGNED_T, PCB_DIM_ORTHOGONAL_T, PCB_DIM_CENTER_T, PCB_DIM_RADIAL_T,      PCB_DIM_LEADER_T,
+    PCB_PAD_T,    PCB_ZONE_T,        PCB_GROUP_T,          PCB_POINT_T,      PCB_REFERENCE_IMAGE_T, PCB_BARCODE_T
 };
 
 
-const std::vector<KICAD_T> GENERAL_COLLECTOR::Tracks = {
-    PCB_TRACE_T,
-    PCB_ARC_T,
-    PCB_VIA_T
-};
+const std::vector<KICAD_T> GENERAL_COLLECTOR::Tracks = { PCB_TRACE_T, PCB_ARC_T, PCB_VIA_T };
 
 
-const std::vector<KICAD_T> GENERAL_COLLECTOR::Dimensions = {
-    PCB_DIM_ALIGNED_T,
-    PCB_DIM_LEADER_T,
-    PCB_DIM_ORTHOGONAL_T,
-    PCB_DIM_CENTER_T,
-    PCB_DIM_RADIAL_T
-};
+const std::vector<KICAD_T> GENERAL_COLLECTOR::Dimensions = { PCB_DIM_ALIGNED_T, PCB_DIM_LEADER_T, PCB_DIM_ORTHOGONAL_T,
+                                                             PCB_DIM_CENTER_T, PCB_DIM_RADIAL_T };
 
 
-const std::vector<KICAD_T> GENERAL_COLLECTOR::DraggableItems = {
-    PCB_TRACE_T,
-    PCB_VIA_T,
-    PCB_FOOTPRINT_T,
-    PCB_ARC_T
-};
+const std::vector<KICAD_T> GENERAL_COLLECTOR::DraggableItems = { PCB_TRACE_T, PCB_VIA_T, PCB_FOOTPRINT_T, PCB_ARC_T };
 
 
 INSPECT_RESULT GENERAL_COLLECTOR::Inspect( EDA_ITEM* aTestItem, void* aTestData [[maybe_unused]] )
 {
-    BOARD_ITEM*         boardItem   = nullptr;
-    FOOTPRINT*          footprint   = nullptr;
-    PCB_GROUP*          group       = nullptr;
-    PAD*                pad         = nullptr;
+    BOARD_ITEM*         boardItem = nullptr;
+    FOOTPRINT*          footprint = nullptr;
+    PCB_GROUP*          group = nullptr;
+    PAD*                pad = nullptr;
     bool                pad_through = false;
-    PCB_VIA*            via         = nullptr;
-    PCB_MARKER*         marker      = nullptr;
-    PCB_GRID_ITEM*      gridItem    = nullptr;
-    ZONE*               zone        = nullptr;
-    PCB_FIELD*          field       = nullptr;
-    PCB_TEXT*           text        = nullptr;
-    PCB_DIMENSION_BASE* dimension   = nullptr;
-    PCB_SHAPE*          shape       = nullptr;
+    PCB_VIA*            via = nullptr;
+    PCB_MARKER*         marker = nullptr;
+    PCB_GRID_ITEM*      gridItem = nullptr;
+    ZONE*               zone = nullptr;
+    PCB_FIELD*          field = nullptr;
+    PCB_TEXT*           text = nullptr;
+    PCB_DIMENSION_BASE* dimension = nullptr;
+    PCB_SHAPE*          shape = nullptr;
 
     switch( aTestItem->Type() )
     {
@@ -183,9 +145,8 @@ INSPECT_RESULT GENERAL_COLLECTOR::Inspect( EDA_ITEM* aTestItem, void* aTestData 
         pad = static_cast<PAD*>( aTestItem );
         boardItem = pad;
 
-        if( ( pad->GetAttribute() != PAD_ATTRIB::SMD ) &&
-            ( pad->GetAttribute() != PAD_ATTRIB::CONN ) &&
-            ( pad->GetAttribute() != PAD_ATTRIB::NON_COMPONENT ) )  // a hole is present, so multiple layers
+        if( ( pad->GetAttribute() != PAD_ATTRIB::SMD ) && ( pad->GetAttribute() != PAD_ATTRIB::CONN )
+            && ( pad->GetAttribute() != PAD_ATTRIB::NON_COMPONENT ) ) // a hole is present, so multiple layers
         {
             // proceed to the common tests below, but without the parent footprint test,
             // by leaving footprint==NULL, but having pad != null
@@ -194,7 +155,7 @@ INSPECT_RESULT GENERAL_COLLECTOR::Inspect( EDA_ITEM* aTestItem, void* aTestData 
 
         break;
 
-    case PCB_VIA_T:     // vias are on many layers, so layer test is specific
+    case PCB_VIA_T: // vias are on many layers, so layer test is specific
         via = static_cast<PCB_VIA*>( aTestItem );
         boardItem = via;
         break;
@@ -256,12 +217,10 @@ INSPECT_RESULT GENERAL_COLLECTOR::Inspect( EDA_ITEM* aTestItem, void* aTestData 
         boardItem = static_cast<BOARD_ITEM*>( aTestItem );
         break;
 
-    case PCB_POINT_T:
-        boardItem = static_cast<BOARD_ITEM*>( aTestItem );
-        break;
+    case PCB_POINT_T: boardItem = static_cast<BOARD_ITEM*>( aTestItem ); break;
 
     case PCB_GRID_ITEM_T:
-        gridItem  = static_cast<PCB_GRID_ITEM*>( aTestItem );
+        gridItem = static_cast<PCB_GRID_ITEM*>( aTestItem );
         boardItem = gridItem;
         break;
 
@@ -352,12 +311,12 @@ INSPECT_RESULT GENERAL_COLLECTOR::Inspect( EDA_ITEM* aTestItem, void* aTestData 
         if( m_Guide->IgnorePads() )
             return INSPECT_RESULT::CONTINUE;
 
-        if( ! pad_through )
+        if( !pad_through )
         {
-            if( m_Guide->IgnorePadsOnFront() && pad->IsOnLayer(F_Cu ) )
+            if( m_Guide->IgnorePadsOnFront() && pad->IsOnLayer( F_Cu ) )
                 return INSPECT_RESULT::CONTINUE;
 
-            if( m_Guide->IgnorePadsOnBack() && pad->IsOnLayer(B_Cu ) )
+            if( m_Guide->IgnorePadsOnBack() && pad->IsOnLayer( B_Cu ) )
                 return INSPECT_RESULT::CONTINUE;
         }
     }
@@ -395,16 +354,15 @@ INSPECT_RESULT GENERAL_COLLECTOR::Inspect( EDA_ITEM* aTestItem, void* aTestData 
         auto type = via->GetViaType();
 
         if( ( m_Guide->IgnoreThroughVias() && type == VIATYPE::THROUGH )
-                || ( m_Guide->IgnoreBlindBuriedVias() && ( type == VIATYPE::BLIND || type == VIATYPE::BURIED ) )
-                || ( m_Guide->IgnoreMicroVias() && type == VIATYPE::MICROVIA ) )
+            || ( m_Guide->IgnoreBlindBuriedVias() && ( type == VIATYPE::BLIND || type == VIATYPE::BURIED ) )
+            || ( m_Guide->IgnoreMicroVias() && type == VIATYPE::MICROVIA ) )
         {
             return INSPECT_RESULT::CONTINUE;
         }
     }
 
-    if( boardItem
-            && ( boardItem->IsOnLayer( m_Guide->GetPreferredLayer() ) )
-            && ( !boardItem->IsLocked() || !m_Guide->IgnoreLockedItems() ) )
+    if( boardItem && ( boardItem->IsOnLayer( m_Guide->GetPreferredLayer() ) )
+        && ( !boardItem->IsLocked() || !m_Guide->IgnoreLockedItems() ) )
     {
         // Footprints and their subcomponents: reference, value and pads are not sensitive to the
         // layer visibility controls; they all have their own separate visibility controls.
@@ -471,8 +429,7 @@ INSPECT_RESULT GENERAL_COLLECTOR::Inspect( EDA_ITEM* aTestItem, void* aTestData 
         }
     }
 
-    if( m_Guide->IncludeSecondary()
-            && ( !boardItem || !boardItem->IsLocked() || !m_Guide->IgnoreLockedItems() ) )
+    if( m_Guide->IncludeSecondary() && ( !boardItem || !boardItem->IsLocked() || !m_Guide->IgnoreLockedItems() ) )
     {
         // For now, "secondary" means "tolerate any visible layer".  It has no effect on other
         // criteria, since there is a separate "ignore" control for those in the COLLECTORS_GUIDE
@@ -544,11 +501,11 @@ INSPECT_RESULT GENERAL_COLLECTOR::Inspect( EDA_ITEM* aTestItem, void* aTestData 
 }
 
 
-void GENERAL_COLLECTOR::Collect( BOARD_ITEM* aItem, const std::vector<KICAD_T>& aScanTypes,
-                                 const VECTOR2I& aRefPos, const COLLECTORS_GUIDE& aGuide )
+void GENERAL_COLLECTOR::Collect( BOARD_ITEM* aItem, const std::vector<KICAD_T>& aScanTypes, const VECTOR2I& aRefPos,
+                                 const COLLECTORS_GUIDE& aGuide )
 {
-    Empty();        // empty the collection, primary criteria list
-    Empty2nd();     // empty the collection, secondary criteria list
+    Empty();    // empty the collection, primary criteria list
+    Empty2nd(); // empty the collection, secondary criteria list
 
     // remember guide, pass it to Inspect()
     SetGuide( &aGuide );

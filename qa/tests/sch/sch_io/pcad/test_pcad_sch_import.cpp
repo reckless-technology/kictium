@@ -68,22 +68,22 @@ BOOST_AUTO_TEST_CASE( FeatureTestCounts )
     // each entry's slant must be chosen so its far end lands on its bus; the
     // Right entry disambiguates the vertical slant, the Up entry the horizontal
     forEachItemOfType( SCH_BUS_WIRE_ENTRY_T,
-            []( SCH_ITEM* item, const SCH_SHEET_PATH& )
-            {
-                auto* entry = static_cast<SCH_BUS_WIRE_ENTRY*>( item );
+                       []( SCH_ITEM* item, const SCH_SHEET_PATH& )
+                       {
+                           auto* entry = static_cast<SCH_BUS_WIRE_ENTRY*>( item );
 
-                if( entry->GetPosition().x == schIUScale.MilsToIU( 6300 ) )
-                {
-                    BOOST_CHECK_EQUAL( entry->GetEnd().x, schIUScale.MilsToIU( 6400 ) );
-                    BOOST_CHECK_EQUAL( entry->GetEnd().y, schIUScale.MilsToIU( 3900 ) );
-                }
-                else
-                {
-                    BOOST_CHECK_EQUAL( entry->GetPosition().x, schIUScale.MilsToIU( 8600 ) );
-                    BOOST_CHECK_EQUAL( entry->GetEnd().x, schIUScale.MilsToIU( 8500 ) );
-                    BOOST_CHECK_EQUAL( entry->GetEnd().y, schIUScale.MilsToIU( 2000 ) );
-                }
-            } );
+                           if( entry->GetPosition().x == schIUScale.MilsToIU( 6300 ) )
+                           {
+                               BOOST_CHECK_EQUAL( entry->GetEnd().x, schIUScale.MilsToIU( 6400 ) );
+                               BOOST_CHECK_EQUAL( entry->GetEnd().y, schIUScale.MilsToIU( 3900 ) );
+                           }
+                           else
+                           {
+                               BOOST_CHECK_EQUAL( entry->GetPosition().x, schIUScale.MilsToIU( 8600 ) );
+                               BOOST_CHECK_EQUAL( entry->GetEnd().x, schIUScale.MilsToIU( 8500 ) );
+                               BOOST_CHECK_EQUAL( entry->GetEnd().y, schIUScale.MilsToIU( 2000 ) );
+                           }
+                       } );
     BOOST_CHECK_EQUAL( CountItemsOfType( SCH_JUNCTION_T ), 3 );
 
     // displayed net names DATA0 and MM_NET, undisplayed named net SENSE_NET,
@@ -223,12 +223,12 @@ BOOST_AUTO_TEST_CASE( MetricUnits )
     bool found = false;
 
     forEachItemOfType( SCH_JUNCTION_T,
-            [&]( SCH_ITEM* item, const SCH_SHEET_PATH& )
-            {
-                if( item->GetPosition() == VECTOR2I( schIUScale.MilsToIU( 1000 ),
-                                                     schIUScale.MilsToIU( 6000 ) ) )
-                    found = true;
-            } );
+                       [&]( SCH_ITEM* item, const SCH_SHEET_PATH& )
+                       {
+                           if( item->GetPosition()
+                               == VECTOR2I( schIUScale.MilsToIU( 1000 ), schIUScale.MilsToIU( 6000 ) ) )
+                               found = true;
+                       } );
 
     BOOST_CHECK( found );
 }
@@ -244,14 +244,12 @@ BOOST_AUTO_TEST_CASE( EnumerateLibrary )
     BOOST_CHECK_EQUAL( names[0], wxT( "RES_QA" ) );
 
     // LoadSymbol returns a plugin-cache-owned pointer
-    LIB_SYMBOL* sym = m_plugin.LoadSymbol( GetTestDataDir() + "pcad_library_test.lia",
-                                           wxT( "RES_QA" ) );
+    LIB_SYMBOL* sym = m_plugin.LoadSymbol( GetTestDataDir() + "pcad_library_test.lia", wxT( "RES_QA" ) );
 
     BOOST_REQUIRE( sym );
 
     // repeated loads must serve the identical cached object
-    BOOST_CHECK_EQUAL( sym, m_plugin.LoadSymbol( GetTestDataDir() + "pcad_library_test.lia",
-                                                 wxT( "RES_QA" ) ) );
+    BOOST_CHECK_EQUAL( sym, m_plugin.LoadSymbol( GetTestDataDir() + "pcad_library_test.lia", wxT( "RES_QA" ) ) );
     BOOST_CHECK_EQUAL( sym->GetGraphicalPins( ALL_UNITS, ALL_BODY_STYLES ).size(), 2 );
     BOOST_CHECK_EQUAL( sym->GetReferenceField().GetText(), wxT( "R" ) );
     BOOST_CHECK_EQUAL( sym->GetFootprintField().GetText(), wxT( "RES0805" ) );

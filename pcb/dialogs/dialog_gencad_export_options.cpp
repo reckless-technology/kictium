@@ -58,7 +58,7 @@ DIALOG_GENCAD_EXPORT_OPTIONS::DIALOG_GENCAD_EXPORT_OPTIONS( PCB_EDIT_FRAME* aPar
     m_textFile->Wrap( -1 );
     m_fileSizer->Add( m_textFile, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, 5 );
 
-	m_outputFileName = new wxTextCtrl( this, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, 0 );
+    m_outputFileName = new wxTextCtrl( this, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, 0 );
     m_outputFileName->SetToolTip( _( "Enter a filename if you do not want to use default file names" ) );
     m_outputFileName->SetMinSize( wxSize( 350, -1 ) );
     m_fileSizer->Add( m_outputFileName, 1, wxALL | wxEXPAND, 5 );
@@ -95,17 +95,15 @@ DIALOG_GENCAD_EXPORT_OPTIONS::DIALOG_GENCAD_EXPORT_OPTIONS( PCB_EDIT_FRAME* aPar
     Fit();
 
     m_browseButton->SetBitmap( KiBitmapBundle( BITMAPS::small_folder ) );
-	m_browseButton->Connect( wxEVT_COMMAND_BUTTON_CLICKED,
-                             wxCommandEventHandler( DIALOG_GENCAD_EXPORT_OPTIONS::onBrowseClicked ),
-                             nullptr, this );
+    m_browseButton->Connect( wxEVT_COMMAND_BUTTON_CLICKED,
+                             wxCommandEventHandler( DIALOG_GENCAD_EXPORT_OPTIONS::onBrowseClicked ), nullptr, this );
 }
 
 
 DIALOG_GENCAD_EXPORT_OPTIONS::~DIALOG_GENCAD_EXPORT_OPTIONS()
 {
     m_browseButton->Disconnect( wxEVT_COMMAND_BUTTON_CLICKED,
-                                wxCommandEventHandler( DIALOG_GENCAD_EXPORT_OPTIONS::onBrowseClicked ),
-                                nullptr, this );
+                                wxCommandEventHandler( DIALOG_GENCAD_EXPORT_OPTIONS::onBrowseClicked ), nullptr, this );
 }
 
 
@@ -116,8 +114,8 @@ void DIALOG_GENCAD_EXPORT_OPTIONS::onBrowseClicked( wxCommandEvent& aEvent [[may
 
     wxFileName fn( ResolveProjectPath( m_outputFileName->GetValue(), &Prj() ) );
 
-    wxFileDialog dlg( this, _( "Export GenCAD File" ), fn.GetPath(), fileDialogName,
-                      FILEEXT::GencadFileWildcard(), wxFD_SAVE | wxFD_OVERWRITE_PROMPT );
+    wxFileDialog dlg( this, _( "Export GenCAD File" ), fn.GetPath(), fileDialogName, FILEEXT::GencadFileWildcard(),
+                      wxFD_SAVE | wxFD_OVERWRITE_PROMPT );
 
     KIPLATFORM::UI::AllowNetworkFileSystems( &dlg );
 
@@ -209,12 +207,11 @@ bool DIALOG_GENCAD_EXPORT_OPTIONS::TransferDataFromWindow()
 
 void DIALOG_GENCAD_EXPORT_OPTIONS::createOptCheckboxes()
 {
-    std::map<GENCAD_EXPORT_OPT, wxString> opts =
-    {
-        { FLIP_BOTTOM_PADS,    _( "Flip bottom footprint padstacks" ) },
-        { UNIQUE_PIN_NAMES,    _( "Generate unique pin names" ) },
-        { INDIVIDUAL_SHAPES,   _( "Generate a new shape for each footprint instance (do not reuse shapes)" ) },
-        { USE_AUX_ORIGIN,      _( "Use drill/place file origin as origin" ) },
+    std::map<GENCAD_EXPORT_OPT, wxString> opts = {
+        { FLIP_BOTTOM_PADS, _( "Flip bottom footprint padstacks" ) },
+        { UNIQUE_PIN_NAMES, _( "Generate unique pin names" ) },
+        { INDIVIDUAL_SHAPES, _( "Generate a new shape for each footprint instance (do not reuse shapes)" ) },
+        { USE_AUX_ORIGIN, _( "Use drill/place file origin as origin" ) },
         { STORE_ORIGIN_COORDS, _( "Save the origin coordinates in the file" ) }
     };
 

@@ -97,7 +97,7 @@ public:
     void SetRelatedSymbolRoot( const wxString& aRootSymbolName ) { m_relatedSymbolRoot = aRootSymbolName; }
 
     void ApplyData( std::function<void( LIB_SYMBOL* )> symbolChangeHandler,
-                    std::function<void()> postApplyHandler = nullptr );
+                    std::function<void()>              postApplyHandler = nullptr );
 
     bool ValidateReferences( wxString& aSymbolName, wxString& aErrorMessage ) const;
 
@@ -124,7 +124,7 @@ private:
     bool fieldIsItemProperty( const wxString& aFieldName ) const override;
 
     wxString getAttributeValue( const LIB_SYMBOL*, const wxString& aAttributeName );
-    void setAttributeValue( LIB_SYMBOL* aSymbol, const wxString& aAttributeName, const wxString& aValue );
+    void     setAttributeValue( LIB_SYMBOL* aSymbol, const wxString& aAttributeName, const wxString& aValue );
     wxString getAttributeResolvedValue( const wxString& aFieldName, bool aValue ) const override;
 
     bool isPowerSymbolControlledField( const wxString& aFieldName ) const;

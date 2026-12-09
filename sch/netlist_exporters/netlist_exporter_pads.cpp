@@ -30,9 +30,9 @@
 #include "netlist_exporter_pads.h"
 
 bool NETLIST_EXPORTER_PADS::writeNetlist( const wxString& aOutFileName, unsigned /* aNetlistOptions */,
-                                          REPORTER& aReporter )
+                                          REPORTER&       aReporter )
 {
-    int ret = 0;
+    int   ret = 0;
     FILE* f = nullptr;
 
     if( ( f = wxFopen( aOutFileName, wxT( "wt" ) ) ) == nullptr )
@@ -42,8 +42,8 @@ bool NETLIST_EXPORTER_PADS::writeNetlist( const wxString& aOutFileName, unsigned
         return false;
     }
 
-    wxString msg;
-    wxString footprint;
+    wxString    msg;
+    wxString    footprint;
     SCH_SYMBOL* symbol;
 
     try
@@ -66,11 +66,10 @@ bool NETLIST_EXPORTER_PADS::writeNetlist( const wxString& aOutFileName, unsigned
             for( EDA_ITEM* item : sheet.LastScreen()->Items().OfType( SCH_SYMBOL_T ) )
                 sheetItems.push_back( item );
 
-            auto pred =
-                    []( const EDA_ITEM* item1, const EDA_ITEM* item2 )
-                    {
-                        return item1->m_Uuid < item2->m_Uuid;
-                    };
+            auto pred = []( const EDA_ITEM* item1, const EDA_ITEM* item2 )
+            {
+                return item1->m_Uuid < item2->m_Uuid;
+            };
 
             std::sort( sheetItems.begin(), sheetItems.end(), pred );
 
@@ -104,7 +103,7 @@ bool NETLIST_EXPORTER_PADS::writeNetlist( const wxString& aOutFileName, unsigned
         fmt::print( f, "\n" );
 
         if( !writeListOfNets( f ) )
-            ret = -1;   // set error
+            ret = -1; // set error
 
         if( ferror( f ) )
             ret = -1;
@@ -155,7 +154,7 @@ bool NETLIST_EXPORTER_PADS::writeListOfNets( FILE* f )
 
             for( const std::pair<SCH_PIN*, SCH_SHEET_PATH>& pair : sorted_items )
             {
-                SCH_PIN*       pin   = pair.first;
+                SCH_PIN*       pin = pair.first;
                 SCH_SHEET_PATH sheet = pair.second;
 
                 wxString refText = pin->GetParentSymbol()->GetRef( &sheet );
@@ -170,9 +169,9 @@ bool NETLIST_EXPORTER_PADS::writeListOfNets( FILE* f )
 
             // format it such that there are 6 net connections per line
             // which seems to be the standard everyone follows
-            if( netConns .size() > 1 )
+            if( netConns.size() > 1 )
             {
-                fmt::print( f, "*SIGNAL* {}\n", TO_UTF8(sortedNetName) );
+                fmt::print( f, "*SIGNAL* {}\n", TO_UTF8( sortedNetName ) );
                 int cnt = 0;
 
                 for( wxString& netConn : netConns )

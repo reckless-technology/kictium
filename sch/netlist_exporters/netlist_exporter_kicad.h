@@ -35,7 +35,8 @@ class NETLIST_EXPORTER_KICAD : public NETLIST_EXPORTER_XML
 public:
     NETLIST_EXPORTER_KICAD( SCHEMATIC* aSchematic, KIWAY* aKiway ) :
             NETLIST_EXPORTER_XML( aSchematic, aKiway )
-    {}
+    {
+    }
 
     /**
      * Write netlist to \a aOutFileName.
@@ -43,8 +44,7 @@ public:
      * Generate the KiCad netlist format supported by Pcbnew. It is basically the XML netlist
      * just formatted slightly different.
      */
-    bool writeNetlist( const wxString& aOutFileName, unsigned aNetlistOptions,
-                       REPORTER& aReporter ) override;
+    bool writeNetlist( const wxString& aOutFileName, unsigned aNetlistOptions, REPORTER& aReporter ) override;
 
     /**
      * Output this s-expression netlist into @a aOutputFormatter.

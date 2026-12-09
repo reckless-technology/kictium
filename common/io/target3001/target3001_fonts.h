@@ -77,7 +77,7 @@ private:
     bool applyTrueType( EDA_TEXT* aText, const ELEMENT& aElem, int aUnit );
 
     std::map<std::tuple<wxString, bool, bool>, KIFONT::OUTLINE_FONT*> m_fonts;
-    std::map<const KIFONT::OUTLINE_FONT*, double> m_averageWidth;    ///< per unit of text size
+    std::map<const KIFONT::OUTLINE_FONT*, double>                     m_averageWidth; ///< per unit of text size
 };
 
 } // namespace TARGET3001

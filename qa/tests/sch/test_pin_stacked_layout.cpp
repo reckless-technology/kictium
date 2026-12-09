@@ -84,21 +84,12 @@ static VECTOR2I getPinLineEnd( const SCH_PIN* pin, const TRANSFORM& transform )
 
     switch( pin->PinDrawOrient( transform ) )
     {
-    case PIN_ORIENTATION::PIN_UP:
-        end.y += length;
-        break;
-    case PIN_ORIENTATION::PIN_DOWN:
-        end.y -= length;
-        break;
-    case PIN_ORIENTATION::PIN_LEFT:
-        end.x -= length;
-        break;
-    case PIN_ORIENTATION::PIN_RIGHT:
-        end.x += length;
-        break;
+    case PIN_ORIENTATION::PIN_UP: end.y += length; break;
+    case PIN_ORIENTATION::PIN_DOWN: end.y -= length; break;
+    case PIN_ORIENTATION::PIN_LEFT: end.x -= length; break;
+    case PIN_ORIENTATION::PIN_RIGHT: end.x += length; break;
     case PIN_ORIENTATION::INHERIT:
-    default:
-        break;
+    default: break;
     }
 
     return end;
@@ -132,12 +123,12 @@ BOOST_AUTO_TEST_CASE( PinNumbersNoOverlapAllRotations )
         TRANSFORM( 0, 1, -1, 0 )   // 270° CCW (90° CW)
     };
 
-    std::vector<wxString> rotationNames = { wxT("0°"), wxT("90°"), wxT("180°"), wxT("270°") };
+    std::vector<wxString> rotationNames = { wxT( "0°" ), wxT( "90°" ), wxT( "180°" ), wxT( "270°" ) };
 
     for( size_t r = 0; r < rotations.size(); r++ )
     {
         const TRANSFORM& transform = rotations[r];
-        const wxString& rotName = rotationNames[r];
+        const wxString&  rotName = rotationNames[r];
 
         // Set global transform for this test
         TRANSFORM oldTransform = DefaultTransform;
@@ -162,7 +153,7 @@ BOOST_AUTO_TEST_CASE( PinNumbersNoOverlapAllRotations )
 
             BOOST_CHECK_MESSAGE( !numberBox->Intersects( pinStart, pinEnd ),
                                  "Pin number '" << pin->GetNumber() << "' overlaps pin geometry at rotation "
-                                 << rotName );
+                                                << rotName );
 
             // Control: the same box grown over the pin line must be reported as overlapping,
             // otherwise the non-overlap result above says nothing
@@ -171,7 +162,7 @@ BOOST_AUTO_TEST_CASE( PinNumbersNoOverlapAllRotations )
 
             BOOST_CHECK_MESSAGE( grown.Intersects( pinStart, pinEnd ),
                                  "Inflated number box for '" << pin->GetNumber()
-                                 << "' should reach the pin line at rotation " << rotName );
+                                                             << "' should reach the pin line at rotation " << rotName );
         }
 
         // Restore original transform
@@ -208,24 +199,25 @@ BOOST_AUTO_TEST_CASE( PinTextConsistentSidePlacement )
         TRANSFORM( 0, 1, -1, 0 )   // 270° CCW (90° CW)
     };
 
-    std::vector<wxString> rotationNames = { wxT("0°"), wxT("90°"), wxT("180°"), wxT("270°") };
+    std::vector<wxString> rotationNames = { wxT( "0°" ), wxT( "90°" ), wxT( "180°" ), wxT( "270°" ) };
 
     for( size_t r = 0; r < rotations.size(); r++ )
     {
         const TRANSFORM& transform = rotations[r];
-        const wxString& rotName = rotationNames[r];
+        const wxString&  rotName = rotationNames[r];
 
         // Set global transform for this test
         TRANSFORM oldTransform = DefaultTransform;
         DefaultTransform = transform;
 
         // For each rotation, collect pin number and name positions relative to pin center
-        struct PinTextInfo {
+        struct PinTextInfo
+        {
             VECTOR2I pinPos;
             VECTOR2I numberPos;
             VECTOR2I namePos;
             wxString pinNumber;
-            bool isMultiline;
+            bool     isMultiline;
         };
 
         std::vector<PinTextInfo> pinInfos;
@@ -261,11 +253,8 @@ BOOST_AUTO_TEST_CASE( PinTextConsistentSidePlacement )
             pinInfos.push_back( info );
 
             wxLogTrace( "KICAD_PINS", "Rotation %s, Pin %s: pos=(%d,%d) numberPos=(%d,%d) namePos=(%d,%d) multiline=%s",
-                        rotName, info.pinNumber,
-                        info.pinPos.x, info.pinPos.y,
-                        info.numberPos.x, info.numberPos.y,
-                        info.namePos.x, info.namePos.y,
-                        info.isMultiline ? wxT("YES") : wxT("NO") );
+                        rotName, info.pinNumber, info.pinPos.x, info.pinPos.y, info.numberPos.x, info.numberPos.y,
+                        info.namePos.x, info.namePos.y, info.isMultiline ? wxT( "YES" ) : wxT( "NO" ) );
         }
 
         BOOST_REQUIRE_EQUAL( pinInfos.size(), 2 );
@@ -279,20 +268,24 @@ BOOST_AUTO_TEST_CASE( PinTextConsistentSidePlacement )
         {
             for( const PinTextInfo& inf : pinInfos )
             {
-                BOOST_CHECK_MESSAGE( inf.numberPos.x > inf.pinPos.x,
-                    "At rotation " << rotName << ", number for pin " << inf.pinNumber << " not right of vertical pin." );
-                BOOST_CHECK_MESSAGE( inf.namePos.x < inf.pinPos.x,
-                    "At rotation " << rotName << ", name for pin " << inf.pinNumber << " not left of vertical pin." );
+                BOOST_CHECK_MESSAGE( inf.numberPos.x > inf.pinPos.x, "At rotation " << rotName << ", number for pin "
+                                                                                    << inf.pinNumber
+                                                                                    << " not right of vertical pin." );
+                BOOST_CHECK_MESSAGE( inf.namePos.x < inf.pinPos.x, "At rotation " << rotName << ", name for pin "
+                                                                                  << inf.pinNumber
+                                                                                  << " not left of vertical pin." );
             }
         }
         else if( orient == PIN_ORIENTATION::PIN_LEFT || orient == PIN_ORIENTATION::PIN_RIGHT )
         {
             for( const PinTextInfo& inf : pinInfos )
             {
-                BOOST_CHECK_MESSAGE( inf.numberPos.y > inf.pinPos.y,
-                    "At rotation " << rotName << ", number for pin " << inf.pinNumber << " not below horizontal pin." );
-                BOOST_CHECK_MESSAGE( inf.namePos.y < inf.pinPos.y,
-                    "At rotation " << rotName << ", name for pin " << inf.pinNumber << " not above horizontal pin." );
+                BOOST_CHECK_MESSAGE( inf.numberPos.y > inf.pinPos.y, "At rotation " << rotName << ", number for pin "
+                                                                                    << inf.pinNumber
+                                                                                    << " not below horizontal pin." );
+                BOOST_CHECK_MESSAGE( inf.namePos.y < inf.pinPos.y, "At rotation " << rotName << ", name for pin "
+                                                                                  << inf.pinNumber
+                                                                                  << " not above horizontal pin." );
             }
         }
 
@@ -751,9 +744,9 @@ BOOST_AUTO_TEST_CASE( StackedNumberBlockIsSelectable )
     const std::vector<PIN_ORIENTATION> orientations = { PIN_ORIENTATION::PIN_RIGHT, PIN_ORIENTATION::PIN_LEFT,
                                                         PIN_ORIENTATION::PIN_UP, PIN_ORIENTATION::PIN_DOWN };
 
-    const std::vector<TRANSFORM> transforms = { TRANSFORM( 1, 0, 0, 1 ),   // identity
-                                                TRANSFORM( -1, 0, 0, 1 ),  // mirror left-right
-                                                TRANSFORM( 1, 0, 0, -1 ),  // mirror top-bottom
+    const std::vector<TRANSFORM> transforms = { TRANSFORM( 1, 0, 0, 1 ),  // identity
+                                                TRANSFORM( -1, 0, 0, 1 ), // mirror left-right
+                                                TRANSFORM( 1, 0, 0, -1 ), // mirror top-bottom
                                                 TRANSFORM( -1, 0, 0, -1 ) };
 
     for( PIN_ORIENTATION orientation : orientations )
@@ -786,11 +779,11 @@ BOOST_AUTO_TEST_CASE( StackedNumberBlockIsSelectable )
             DefaultTransform = oldTransform;
 
             BOOST_CHECK_MESSAGE( hit, "Orientation " << (int) orientation << " transform (" << transform.x1 << ","
-                                          << transform.y1 << "," << transform.x2 << "," << transform.y2
-                                          << "): number drawn at (" << info->m_TextPosition.x << ","
-                                          << info->m_TextPosition.y << ") is outside the pin box ("
-                                          << bbox.GetLeft() << "," << bbox.GetTop() << ")-(" << bbox.GetRight()
-                                          << "," << bbox.GetBottom() << ")" );
+                                                     << transform.y1 << "," << transform.x2 << "," << transform.y2
+                                                     << "): number drawn at (" << info->m_TextPosition.x << ","
+                                                     << info->m_TextPosition.y << ") is outside the pin box ("
+                                                     << bbox.GetLeft() << "," << bbox.GetTop() << ")-("
+                                                     << bbox.GetRight() << "," << bbox.GetBottom() << ")" );
         }
     }
 }

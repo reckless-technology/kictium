@@ -49,20 +49,17 @@ public:
         m_buffer = new char[m_bufferSize];
     }
 
-    ~STDSTREAM_THREAD()
-    {
-        delete[] m_buffer;
-    }
+    ~STDSTREAM_THREAD() { delete[] m_buffer; }
 
 private:
     ExitCode Entry() override;
     void     DrainInput();
 
     wxMessageQueue<DIALOG_EXPORT_STEP_LOG::STATE_MESSAGE>& m_queue;
-    wxEvtHandler*                  m_handler;
-    wxProcess*                     m_process;
-    char*                          m_buffer;
-    size_t                         m_bufferSize;
+    wxEvtHandler*                                          m_handler;
+    wxProcess*                                             m_process;
+    char*                                                  m_buffer;
+    size_t                                                 m_bufferSize;
 };
 
 
@@ -81,7 +78,7 @@ wxThread::ExitCode STDSTREAM_THREAD::Entry()
         }
 
         DIALOG_EXPORT_STEP_LOG::STATE_MESSAGE m = DIALOG_EXPORT_STEP_LOG::STATE_MESSAGE::SENTINEL;
-        wxMessageQueueError e = m_queue.ReceiveTimeout( 10, m );
+        wxMessageQueueError                   e = m_queue.ReceiveTimeout( 10, m );
 
         // Check if a message was received or we timed out.
         if( e == wxMSGQUEUE_NO_ERROR )
@@ -186,8 +183,7 @@ void DIALOG_EXPORT_STEP_LOG::onProcessTerminate( wxProcessEvent& aEvent )
             m_textCtrlLog->SetForegroundColour( *wxRED );
 
             m_textCtrlLog->AppendText( wxS( "\n*** " ) );
-            m_textCtrlLog->AppendText(
-                    wxString::Format( _( "Process failed with exit code %d" ), exitCode ) );
+            m_textCtrlLog->AppendText( wxString::Format( _( "Process failed with exit code %d" ), exitCode ) );
             m_textCtrlLog->AppendText( wxS( " ***\n" ) );
 
             m_activityGauge->SetValue( 0 );
@@ -240,8 +236,8 @@ void DIALOG_EXPORT_STEP_LOG::onClose( wxCloseEvent& aEvent )
     {
         if( aEvent.CanVeto() )
         {
-            wxMessageDialog dlg( this, _( "Do you want to cancel the export process?" ),
-                                 _( "Cancel Export" ), wxYES_NO );
+            wxMessageDialog dlg( this, _( "Do you want to cancel the export process?" ), _( "Cancel Export" ),
+                                 wxYES_NO );
 
             if( dlg.ShowModal() == wxID_NO )
             {

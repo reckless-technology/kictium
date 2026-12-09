@@ -60,13 +60,15 @@ void draw_page( GtkPrintOperation* operation [[maybe_unused]], GtkPrintContext* 
 
     PopplerPage* page = poppler_document_get_page( print_data->doc, page_nr );
 
-    if( !page ) return;
+    if( !page )
+        return;
 
     auto cleanup_page = std::unique_ptr<PopplerPage, decltype( &g_object_unref )>( page, &g_object_unref );
 
     cairo_t* cr = gtk_print_context_get_cairo_context( context );
 
-    if( !cr ) return;
+    if( !cr )
+        return;
 
     // Get page dimensions
     double page_width, page_height;
@@ -248,7 +250,7 @@ namespace PRINTING
         if( !doc )
             return PRINT_RESULT::FAILED_TO_LOAD;
 
-        auto cleanup_doc = std::unique_ptr<PopplerDocument, decltype(&g_object_unref)>(doc, &g_object_unref);
+        auto cleanup_doc = std::unique_ptr<PopplerDocument, decltype( &g_object_unref )>( doc, &g_object_unref );
 
         // Check if document has pages
         int num_pages = poppler_document_get_n_pages( doc );
@@ -337,8 +339,7 @@ namespace PRINTING
         if( !nativeData || !nativeData->GetPrintConfig() )
             return;
 
-        const gchar* uri = gtk_print_settings_get( nativeData->GetPrintConfig(),
-                                                   GTK_PRINT_SETTINGS_OUTPUT_URI );
+        const gchar* uri = gtk_print_settings_get( nativeData->GetPrintConfig(), GTK_PRINT_SETTINGS_OUTPUT_URI );
 
         if( !uri )
             return;

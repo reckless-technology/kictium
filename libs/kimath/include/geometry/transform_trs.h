@@ -35,15 +35,16 @@ public:
             m_rotate( ANGLE_0 ),
             m_scaleX( 1.0 ),
             m_scaleY( 1.0 )
-    {}
+    {
+    }
 
-    TRANSFORM_TRS( const VECTOR2I& aTranslate, const EDA_ANGLE& aRotate,
-                   double aScaleX, double aScaleY ) :
+    TRANSFORM_TRS( const VECTOR2I& aTranslate, const EDA_ANGLE& aRotate, double aScaleX, double aScaleY ) :
             m_translate( aTranslate ),
             m_rotate( aRotate ),
             m_scaleX( aScaleX ),
             m_scaleY( aScaleY )
-    {}
+    {
+    }
 
     VECTOR2I Apply( const VECTOR2I& aPoint ) const;
     VECTOR2D Apply( const VECTOR2D& aPoint ) const;
@@ -72,7 +73,11 @@ public:
 
     void SetTranslate( const VECTOR2I& aT ) { m_translate = aT; }
     void SetRotate( const EDA_ANGLE& aR ) { m_rotate = aR; }
-    void SetScale( double aSx, double aSy ) { m_scaleX = aSx; m_scaleY = aSy; }
+    void SetScale( double aSx, double aSy )
+    {
+        m_scaleX = aSx;
+        m_scaleY = aSy;
+    }
 
     bool operator==( const TRANSFORM_TRS& aOther ) const;
     bool operator!=( const TRANSFORM_TRS& aOther ) const { return !( *this == aOther ); }

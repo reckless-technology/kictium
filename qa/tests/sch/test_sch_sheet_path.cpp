@@ -42,7 +42,8 @@
 class TEST_SCH_SHEET_PATH_FIXTURE
 {
 public:
-    TEST_SCH_SHEET_PATH_FIXTURE() : m_schematic( nullptr )
+    TEST_SCH_SHEET_PATH_FIXTURE() :
+            m_schematic( nullptr )
     {
         for( unsigned i = 0; i < 4; ++i )
         {
@@ -116,8 +117,7 @@ BOOST_AUTO_TEST_CASE( NonEmpty )
     BOOST_CHECK_EQUAL( m_linear.LastScreen(), nullptr );
 
     // don't know what the uuids will be, but we know the format: /<8-4-4-4-12>/<8-4-4-4-12>/
-    BOOST_CHECK_PREDICATE(
-            KI_TEST::IsUUIDPathWithLevels, ( m_linear.PathAsString().ToStdString() )( 2 ) );
+    BOOST_CHECK_PREDICATE( KI_TEST::IsUUIDPathWithLevels, ( m_linear.PathAsString().ToStdString() )( 2 ) );
 
     // Sheet0 is the root sheet and isn't in the path
     BOOST_CHECK_EQUAL( m_linear.PathHumanReadable(), "/Sheet1/Sheet2/" );
@@ -139,8 +139,7 @@ BOOST_AUTO_TEST_CASE( SheetListGetOrdinalPath )
     // The "complex_hierarchy" test project has a root sheet with two sheets that reference the
     // same file.
     std::unique_ptr<SCHEMATIC> schematic;
-    wxFileName fn( wxString::Format( wxS( "%snetlists/complex_hierarchy" ),
-                                     KI_TEST::GetEeschemaTestDataDir() ),
+    wxFileName fn( wxString::Format( wxS( "%snetlists/complex_hierarchy" ), KI_TEST::GetEeschemaTestDataDir() ),
                    wxS( "complex_hierarchy" ), FILEEXT::KiCadSchematicFileExtension );
 
     schematic.reset( EESCHEMA_HELPERS::LoadSchematic( fn.GetFullPath(), false, false, nullptr ) );
@@ -188,8 +187,8 @@ BOOST_AUTO_TEST_CASE( SheetPathPageProperties )
  */
 BOOST_AUTO_TEST_CASE( PathHumanReadableWithSlashes )
 {
-    SCH_SHEET_PATH pathWithSlash;
-    SCHEMATIC schematicLocal( nullptr );
+    SCH_SHEET_PATH         pathWithSlash;
+    SCHEMATIC              schematicLocal( nullptr );
     std::vector<SCH_SHEET> sheets;
 
     for( unsigned i = 0; i < 3; ++i )
@@ -260,8 +259,8 @@ BOOST_AUTO_TEST_CASE( PathIsSafeOnSharedPaths )
 
     unsigned threadCount = std::max( 4u, std::min( 8u, std::thread::hardware_concurrency() ) );
 
-    std::atomic<unsigned> live( 0 );
-    std::atomic<unsigned> mismatches( 0 );
+    std::atomic<unsigned>    live( 0 );
+    std::atomic<unsigned>    mismatches( 0 );
     std::vector<std::thread> threads;
 
     for( unsigned ii = 0; ii < threadCount; ++ii )

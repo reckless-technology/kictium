@@ -42,8 +42,7 @@ static bool RuleAreasHaveSameProps( const ZONE& a, const ZONE& b )
 
     return a.GetDoNotAllowZoneFills() == b.GetDoNotAllowZoneFills()
            && a.GetDoNotAllowFootprints() == b.GetDoNotAllowFootprints()
-           && a.GetDoNotAllowTracks() == b.GetDoNotAllowTracks()
-           && a.GetDoNotAllowVias() == b.GetDoNotAllowVias()
+           && a.GetDoNotAllowTracks() == b.GetDoNotAllowTracks() && a.GetDoNotAllowVias() == b.GetDoNotAllowVias()
            && a.GetDoNotAllowPads() == b.GetDoNotAllowPads();
 }
 
@@ -284,20 +283,19 @@ static std::optional<ZONE_PRIORITY_EDGE> computeConstraint( const ZONE_OVERLAP_P
     int countA = 0;
     int countB = 0;
 
-    auto countIfInOverlap =
-            [&]( const VECTOR2I& aPos, int aNetCode, PCB_LAYER_ID aLayer )
-            {
-                if( !aPair.sharedLayers.test( aLayer ) )
-                    return;
+    auto countIfInOverlap = [&]( const VECTOR2I& aPos, int aNetCode, PCB_LAYER_ID aLayer )
+    {
+        if( !aPair.sharedLayers.test( aLayer ) )
+            return;
 
-                if( intersection.Contains( aPos ) )
-                {
-                    if( aNetCode == netCodeA )
-                        countA++;
-                    else if( aNetCode == netCodeB )
-                        countB++;
-                }
-            };
+        if( intersection.Contains( aPos ) )
+        {
+            if( aNetCode == netCodeA )
+                countA++;
+            else if( aNetCode == netCodeB )
+                countB++;
+        }
+    };
 
     for( FOOTPRINT* fp : aBoard->Footprints() )
     {
@@ -342,7 +340,7 @@ static std::optional<ZONE_PRIORITY_EDGE> computeConstraint( const ZONE_OVERLAP_P
             return std::nullopt;
 
         ZONE* higher = ( areaA < areaB ) ? aPair.zoneA : aPair.zoneB;
-        ZONE* lower  = ( higher == aPair.zoneA ) ? aPair.zoneB : aPair.zoneA;
+        ZONE* lower = ( higher == aPair.zoneA ) ? aPair.zoneB : aPair.zoneA;
         return ZONE_PRIORITY_EDGE{ higher, lower, 0, true };
     }
 
@@ -363,12 +361,12 @@ static std::optional<ZONE_PRIORITY_EDGE> computeConstraint( const ZONE_OVERLAP_P
             return std::nullopt;
 
         ZONE* higher = ( areaA < areaB ) ? aPair.zoneA : aPair.zoneB;
-        ZONE* lower  = ( higher == aPair.zoneA ) ? aPair.zoneB : aPair.zoneA;
+        ZONE* lower = ( higher == aPair.zoneA ) ? aPair.zoneB : aPair.zoneA;
         return ZONE_PRIORITY_EDGE{ higher, lower, diff, true };
     }
 
     ZONE* higher = ( countA > countB ) ? aPair.zoneA : aPair.zoneB;
-    ZONE* lower  = ( higher == aPair.zoneA ) ? aPair.zoneB : aPair.zoneA;
+    ZONE* lower = ( higher == aPair.zoneA ) ? aPair.zoneB : aPair.zoneA;
     return ZONE_PRIORITY_EDGE{ higher, lower, diff, false };
 }
 
@@ -490,8 +488,8 @@ static ZONE* ufFind( std::unordered_map<ZONE*, ZONE*>& aParent, ZONE* aZone )
 }
 
 
-static void ufUnion( std::unordered_map<ZONE*, ZONE*>& aParent, std::unordered_map<ZONE*, int>& aRank,
-                     ZONE* aA, ZONE* aB )
+static void ufUnion( std::unordered_map<ZONE*, ZONE*>& aParent, std::unordered_map<ZONE*, int>& aRank, ZONE* aA,
+                     ZONE* aB )
 {
     ZONE* rootA = ufFind( aParent, aA );
     ZONE* rootB = ufFind( aParent, aB );

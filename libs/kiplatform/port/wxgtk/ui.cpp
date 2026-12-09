@@ -55,7 +55,7 @@
 #endif
 
 // Set WXTRACE=KICAD_WAYLAND to see logs
-const wxString traceWayland = wxS( "KICAD_WAYLAND" );
+const wxString      traceWayland = wxS( "KICAD_WAYLAND" );
 static const wxChar traceRhi[] = wxT( "KICAD_RHI" );
 
 
@@ -73,7 +73,7 @@ void KIPLATFORM::UI::SetInterfaceFontFamily( const char* aFamily )
         return;
 
     // Leave the desktop's font alone if the family is not installed
-    PangoFontMap* fontMap = pango_cairo_font_map_get_default();
+    PangoFontMap*     fontMap = pango_cairo_font_map_get_default();
     PangoFontFamily** families = nullptr;
     int               familyCount = 0;
     bool              isInstalled = false;
@@ -124,9 +124,7 @@ bool KIPLATFORM::UI::IsDarkTheme()
     wxColour bg = wxSystemSettings::GetColour( wxSYS_COLOUR_WINDOW );
 
     // Weighted W3C formula
-    double brightness = ( bg.Red() / 255.0 ) * 0.299 +
-                        ( bg.Green() / 255.0 ) * 0.587 +
-                        ( bg.Blue() / 255.0 ) * 0.117;
+    double brightness = ( bg.Red() / 255.0 ) * 0.299 + ( bg.Green() / 255.0 ) * 0.587 + ( bg.Blue() / 255.0 ) * 0.117;
 
     return brightness < 0.5;
 }
@@ -142,7 +140,7 @@ void KIPLATFORM::UI::GetInfoBarColours( wxColour& aFgColour, wxColour& aBgColour
 {
     // The GTK3.24 way of getting the colours is to use the style context
     // Earlier GTKs should be able to use the system settings
-#if( GTK_CHECK_VERSION( 3, 24, 0 ) )
+#if ( GTK_CHECK_VERSION( 3, 24, 0 ) )
     GdkRGBA*         rgba;
     GtkWidgetPath*   path = gtk_widget_path_new();
     GtkStyleContext* sc = gtk_style_context_new();
@@ -191,7 +189,6 @@ void KIPLATFORM::UI::GetInfoBarColours( wxColour& aFgColour, wxColour& aBgColour
     aBgColour = wxSystemSettings::GetColour( wxSYS_COLOUR_INFOBK );
     aFgColour = wxSystemSettings::GetColour( wxSYS_COLOUR_INFOTEXT );
 #endif
-
 }
 
 
@@ -314,7 +311,11 @@ public:
 
         // Only the latest focus request counts, so a window that is never activated holds one
         if( aIsFocus )
-            std::erase_if( waiter->m_pending, []( const PENDING& aPending ) { return aPending.isFocus; } );
+            std::erase_if( waiter->m_pending,
+                           []( const PENDING& aPending )
+                           {
+                               return aPending.isFocus;
+                           } );
 
         waiter->m_pending.push_back( { std::move( aFunction ), aIsFocus } );
     }
@@ -360,7 +361,11 @@ private:
 
         // Pending events die with the window
         wxTopLevelWindow* tlw = m_tlw;
-        tlw->CallAfter( [tlw]() { drain( tlw ); } );
+        tlw->CallAfter(
+                [tlw]()
+                {
+                    drain( tlw );
+                } );
     }
 
     void onDestroy( wxWindowDestroyEvent& aEvent )
@@ -417,13 +422,14 @@ void runWhenActive( wxWindow* aWindow, std::function<void()> aFunction, bool aIs
     {
         wxWeakRef<wxWindow> target( aWindow );
 
-        ACTIVATION_WAITER::Add( tlw,
-                                [target, function = std::move( aFunction )]()
-                                {
-                                    if( target && !target->IsBeingDeleted() )
-                                        function();
-                                },
-                                aIsFocus );
+        ACTIVATION_WAITER::Add(
+                tlw,
+                [target, function = std::move( aFunction )]()
+                {
+                    if( target && !target->IsBeingDeleted() )
+                        function();
+                },
+                aIsFocus );
     }
     else
     {
@@ -442,7 +448,13 @@ void KIPLATFORM::UI::RunWhenActive( wxWindow* aWindow, std::function<void()> aFu
 
 void KIPLATFORM::UI::SetFocusWhenActive( wxWindow* aWindow )
 {
-    runWhenActive( aWindow, [aWindow]() { aWindow->SetFocus(); }, true );
+    runWhenActive(
+            aWindow,
+            [aWindow]()
+            {
+                aWindow->SetFocus();
+            },
+            true );
 }
 
 
@@ -553,8 +565,7 @@ static const char* const WM_CLASS_DATA_KEY = "kicad-wm-class";
 // id is read from the widget's object data so its lifetime is not tied to the signal closures.
 static void setWindowClassHint( GtkWidget* aWidget, gpointer )
 {
-    const char* id = static_cast<const char*>( g_object_get_data( G_OBJECT( aWidget ),
-                                                                  WM_CLASS_DATA_KEY ) );
+    const char* id = static_cast<const char*>( g_object_get_data( G_OBJECT( aWidget ), WM_CLASS_DATA_KEY ) );
 
     if( !id || !*id )
         return;
@@ -571,7 +582,7 @@ static void setWindowClassHint( GtkWidget* aWidget, gpointer )
         // the desktop id so the window manager matches us to our installed .desktop launcher.
         if( XClassHint* hints = XAllocClassHint() )
         {
-            hints->res_name  = const_cast<char*>( id );
+            hints->res_name = const_cast<char*>( id );
             hints->res_class = const_cast<char*>( id );
 
             XSetClassHint( GDK_WINDOW_XDISPLAY( window ), GDK_WINDOW_XID( window ), hints );
@@ -600,12 +611,10 @@ void KIPLATFORM::UI::SetWMClass( wxWindow* aWindow, const wxString& aClass )
 
     // Own a single copy of the id on the widget; it is freed when the widget is destroyed.  The
     // signal handlers read it back from here rather than capturing it, so repeated calls stay safe.
-    g_object_set_data_full( G_OBJECT( widget ), WM_CLASS_DATA_KEY, g_strdup( aClass.utf8_str() ),
-                            g_free );
+    g_object_set_data_full( G_OBJECT( widget ), WM_CLASS_DATA_KEY, g_strdup( aClass.utf8_str() ), g_free );
 
     // Guard against stacking duplicate handlers if this is called more than once for a widget.
-    g_signal_handlers_disconnect_by_func( widget, reinterpret_cast<void*>( setWindowClassHint ),
-                                          nullptr );
+    g_signal_handlers_disconnect_by_func( widget, reinterpret_cast<void*>( setWindowClassHint ), nullptr );
 
     g_signal_connect_after( widget, "realize", G_CALLBACK( setWindowClassHint ), nullptr );
     g_signal_connect_after( widget, "map", G_CALLBACK( setWindowClassHint ), nullptr );
@@ -642,10 +651,8 @@ bool KIPLATFORM::UI::IsStockCursorOk( wxStockCursor aCursor )
     case wxCURSOR_BULLSEYE:
     case wxCURSOR_HAND:
     case wxCURSOR_ARROW:
-    case wxCURSOR_BLANK:
-        return true;
-    default:
-        return false;
+    case wxCURSOR_BLANK: return true;
+    default: return false;
     }
 }
 
@@ -661,11 +668,11 @@ bool KIPLATFORM::UI::IsStockCursorOk( wxStockCursor aCursor )
 static void disable_area_apply_attributes_cb( GtkWidget* pItem, gpointer userdata )
 {
     // GTK needs this enormous chain to get the actual type of item that we want
-    GtkMenuItem*   pMenuItem   = GTK_MENU_ITEM( pItem );
-    GtkWidget*     child       = gtk_bin_get_child( GTK_BIN( pMenuItem ) );
-    GtkCellView*   pCellView   = GTK_CELL_VIEW( child );
+    GtkMenuItem*   pMenuItem = GTK_MENU_ITEM( pItem );
+    GtkWidget*     child = gtk_bin_get_child( GTK_BIN( pMenuItem ) );
+    GtkCellView*   pCellView = GTK_CELL_VIEW( child );
     GtkCellLayout* pCellLayout = GTK_CELL_LAYOUT( pCellView );
-    GtkCellArea*   pCellArea   = gtk_cell_layout_get_area( pCellLayout );
+    GtkCellArea*   pCellArea = gtk_cell_layout_get_area( pCellLayout );
 
     g_signal_handlers_block_matched( pCellArea, G_SIGNAL_MATCH_DATA, 0, 0, NULL, NULL, userdata );
 }
@@ -758,8 +765,7 @@ wxSize KIPLATFORM::UI::GetUnobscuredSize( const wxWindow* aWindow )
 
 void KIPLATFORM::UI::SetOverlayScrolling( const wxWindow* aWindow, bool overlay )
 {
-    gtk_scrolled_window_set_overlay_scrolling( GTK_SCROLLED_WINDOW( aWindow->GetHandle() ),
-                                               overlay );
+    gtk_scrolled_window_set_overlay_scrolling( GTK_SCROLLED_WINDOW( aWindow->GetHandle() ), overlay );
 }
 
 
@@ -859,8 +865,8 @@ wxKeyEvent KIPLATFORM::UI::GetNativePopupDismissalEvent()
 
 #if defined( GDK_WINDOWING_WAYLAND ) && defined( KICAD_WAYLAND )
 
-static bool wayland_warp_pointer( GtkWidget* aWidget, GdkDisplay* aDisplay, GdkWindow* aWindow,
-                                  GdkDevice* aPtrDev, int aX, int aY );
+static bool wayland_warp_pointer( GtkWidget* aWidget, GdkDisplay* aDisplay, GdkWindow* aWindow, GdkDevice* aPtrDev,
+                                  int aX, int aY );
 
 // GDK doesn't know if we've moved the cursor using Wayland pointer constraints.
 // So emulate the actual position here
@@ -873,8 +879,8 @@ wxPoint KIPLATFORM::UI::GetMousePosition()
 
     if( wx_pos == s_warped_from )
     {
-        wxLogTrace( traceWayland, wxS( "Faked mouse pos %d %d -> %d %d" ), wx_pos.x, wx_pos.y,
-                    s_warped_to.x, s_warped_to.y );
+        wxLogTrace( traceWayland, wxS( "Faked mouse pos %d %d -> %d %d" ), wx_pos.x, wx_pos.y, s_warped_to.x,
+                    s_warped_to.y );
 
         return s_warped_to;
     }
@@ -917,8 +923,8 @@ bool KIPLATFORM::UI::WarpPointer( wxWindow* aWindow, int aX, int aY )
                 s_warped_from = initialPos;
                 s_warped_to = aWindow->ClientToScreen( wxPoint( aX, aY ) );
 
-                wxLogTrace( traceWayland, wxS( "Set warped from %d %d to %d %d" ), s_warped_from.x,
-                            s_warped_from.y, s_warped_to.x, s_warped_to.y );
+                wxLogTrace( traceWayland, wxS( "Set warped from %d %d to %d %d" ), s_warped_from.x, s_warped_from.y,
+                            s_warped_to.x, s_warped_to.y );
 
                 return true;
             }
@@ -1059,18 +1065,18 @@ static bool                               s_wl_locked_flag = false;
 static void handle_global( void* data [[maybe_unused]], struct wl_registry* registry, uint32_t name,
                            const char* interface, uint32_t version )
 {
-    wxLogTrace( traceWayland, "handle_global received %s name %u version %u", interface,
-                (unsigned int) name, (unsigned int) version );
+    wxLogTrace( traceWayland, "handle_global received %s name %u version %u", interface, (unsigned int) name,
+                (unsigned int) version );
 
     if( strcmp( interface, wl_compositor_interface.name ) == 0 )
     {
-        s_wl_compositor = static_cast<wl_compositor*>(
-                wl_registry_bind( registry, name, &wl_compositor_interface, version ) );
+        s_wl_compositor =
+                static_cast<wl_compositor*>( wl_registry_bind( registry, name, &wl_compositor_interface, version ) );
     }
     else if( strcmp( interface, zwp_pointer_constraints_v1_interface.name ) == 0 )
     {
-        s_wl_pointer_constraints = static_cast<zwp_pointer_constraints_v1*>( wl_registry_bind(
-                registry, name, &zwp_pointer_constraints_v1_interface, version ) );
+        s_wl_pointer_constraints = static_cast<zwp_pointer_constraints_v1*>(
+                wl_registry_bind( registry, name, &zwp_pointer_constraints_v1_interface, version ) );
     }
 }
 
@@ -1096,10 +1102,8 @@ static void unconfined_handler( void*                           data [[maybe_unu
     wxLogTrace( traceWayland, wxS( "Pointer unconfined" ) );
 }
 
-static const struct zwp_confined_pointer_v1_listener confined_pointer_listener = {
-    .confined = confined_handler,
-    .unconfined = unconfined_handler
-};
+static const struct zwp_confined_pointer_v1_listener confined_pointer_listener = { .confined = confined_handler,
+                                                                                   .unconfined = unconfined_handler };
 
 static void locked_handler( void*                         data [[maybe_unused]],
                             struct zwp_locked_pointer_v1* zwp_locked_pointer_v1 [[maybe_unused]] )
@@ -1114,10 +1118,8 @@ static void unlocked_handler( void*                         data [[maybe_unused]
     wxLogTrace( traceWayland, wxS( "Pointer unlocked" ) );
 }
 
-static const struct zwp_locked_pointer_v1_listener locked_pointer_listener = {
-    .locked = locked_handler,
-    .unlocked = unlocked_handler
-};
+static const struct zwp_locked_pointer_v1_listener locked_pointer_listener = { .locked = locked_handler,
+                                                                               .unlocked = unlocked_handler };
 
 
 /**
@@ -1171,8 +1173,7 @@ static void on_frame_clock_after_paint( GdkFrameClock* clock, GtkWidget* widget 
                     s_wl_pointer_constraints, wlsurf, wlptr, s_wl_confinement_region,
                     ZWP_POINTER_CONSTRAINTS_V1_LIFETIME_ONESHOT );
 
-            zwp_confined_pointer_v1_add_listener( s_wl_confined_pointer, &confined_pointer_listener,
-                                                  NULL );
+            zwp_confined_pointer_v1_add_listener( s_wl_confined_pointer, &confined_pointer_listener, NULL );
 
             wl_display_roundtrip( wldisp );
         }
@@ -1180,8 +1181,8 @@ static void on_frame_clock_after_paint( GdkFrameClock* clock, GtkWidget* widget 
 }
 
 
-static bool wayland_warp_pointer( GtkWidget* aWidget, GdkDisplay* aDisplay, GdkWindow* aWindow,
-                                  GdkDevice* aPtrDev, int aX, int aY )
+static bool wayland_warp_pointer( GtkWidget* aWidget, GdkDisplay* aDisplay, GdkWindow* aWindow, GdkDevice* aPtrDev,
+                                  int aX, int aY )
 {
     wl_display* wldisp = gdk_wayland_display_get_wl_display( aDisplay );
     wl_surface* wlsurf = gdk_wayland_window_get_wl_surface( aWindow );
@@ -1208,8 +1209,8 @@ static bool wayland_warp_pointer( GtkWidget* aWidget, GdkDisplay* aDisplay, GdkW
     // wl_surface_commit causes an assert on GNOME, but has to be called on KDE
     // before destroying the locked pointer, so wait until GDK commits the surface.
     GdkFrameClock* frame_clock = gdk_window_get_frame_clock( aWindow );
-    s_after_paint_handler_id = g_signal_connect_after(
-            frame_clock, "after-paint", G_CALLBACK( on_frame_clock_after_paint ), aWidget );
+    s_after_paint_handler_id =
+            g_signal_connect_after( frame_clock, "after-paint", G_CALLBACK( on_frame_clock_after_paint ), aWidget );
 
     // temporary disable confinement to allow pointer warping
     if( s_wl_confinement_region && s_wl_confined_pointer )
@@ -1221,11 +1222,10 @@ static bool wayland_warp_pointer( GtkWidget* aWidget, GdkDisplay* aDisplay, GdkW
 
     s_wl_locked_flag = false;
 
-    s_wl_locked_pointer =
-            zwp_pointer_constraints_v1_lock_pointer( s_wl_pointer_constraints, wlsurf, wlptr, NULL,
-                                                     ZWP_POINTER_CONSTRAINTS_V1_LIFETIME_ONESHOT );
+    s_wl_locked_pointer = zwp_pointer_constraints_v1_lock_pointer( s_wl_pointer_constraints, wlsurf, wlptr, NULL,
+                                                                   ZWP_POINTER_CONSTRAINTS_V1_LIFETIME_ONESHOT );
 
-    zwp_locked_pointer_v1_add_listener(s_wl_locked_pointer, &locked_pointer_listener, NULL);
+    zwp_locked_pointer_v1_add_listener( s_wl_locked_pointer, &locked_pointer_listener, NULL );
 
     gint wx, wy;
     gtk_widget_translate_coordinates( aWidget, gtk_widget_get_toplevel( aWidget ), 0, 0, &wx, &wy );
@@ -1234,7 +1234,7 @@ static bool wayland_warp_pointer( GtkWidget* aWidget, GdkDisplay* aDisplay, GdkW
                                                     wl_fixed_from_int( aY + wy ) );
 
     // Don't call wl_surface_commit, wait for GDK because of an assert on GNOME.
-    wl_display_roundtrip( wldisp ); // To receive "locked" event.
+    wl_display_roundtrip( wldisp );   // To receive "locked" event.
     gtk_widget_queue_draw( aWidget ); // Needed on some GNOME environment to trigger
                                       // the "after-paint" event handler.
 
@@ -1282,8 +1282,7 @@ bool KIPLATFORM::UI::InfiniteDragPrepareWindow( wxWindow* aWindow )
                 s_wl_pointer_constraints, wlsurf, wlptr, s_wl_confinement_region,
                 ZWP_POINTER_CONSTRAINTS_V1_LIFETIME_ONESHOT );
 
-        zwp_confined_pointer_v1_add_listener( s_wl_confined_pointer, &confined_pointer_listener,
-                                              NULL );
+        zwp_confined_pointer_v1_add_listener( s_wl_confined_pointer, &confined_pointer_listener, NULL );
 
         wl_display_roundtrip( wldisp );
     }
@@ -1325,8 +1324,7 @@ bool KIPLATFORM::UI::InfiniteDragPrepareWindow( wxWindow* aWindow )
 };
 
 
-void KIPLATFORM::UI::InfiniteDragReleaseWindow()
-{
+void KIPLATFORM::UI::InfiniteDragReleaseWindow() {
     // Not needed on X11
 };
 
@@ -1340,8 +1338,7 @@ wxPoint KIPLATFORM::UI::GetMousePosition()
 #endif
 
 
-void KIPLATFORM::UI::GetNativeWindowHandles( wxWindow* aWindow, void** aHandle, void** aDisplay,
-                                              int* aDisplayType )
+void KIPLATFORM::UI::GetNativeWindowHandles( wxWindow* aWindow, void** aHandle, void** aDisplay, int* aDisplayType )
 {
     *aHandle = nullptr;
     *aDisplay = nullptr;
@@ -1365,10 +1362,10 @@ void KIPLATFORM::UI::GetNativeWindowHandles( wxWindow* aWindow, void** aHandle, 
 
     if( !gdk_window_ensure_native( gdkWindow ) )
     {
-        wxLogTrace( traceRhi, wxS( "GetNativeWindowHandles: gdk_window_ensure_native failed "
-                                    "widget=%p window=%p" ),
-                    static_cast<void*>( gtkWidget ),
-                    static_cast<void*>( gdkWindow ) );
+        wxLogTrace( traceRhi,
+                    wxS( "GetNativeWindowHandles: gdk_window_ensure_native failed "
+                         "widget=%p window=%p" ),
+                    static_cast<void*>( gtkWidget ), static_cast<void*>( gdkWindow ) );
         return;
     }
 
@@ -1378,26 +1375,26 @@ void KIPLATFORM::UI::GetNativeWindowHandles( wxWindow* aWindow, void** aHandle, 
         // on screen over its replacement.
         if( !gtk_widget_get_visible( gtkWidget ) )
         {
-            wxLogTrace( traceRhi, wxS( "GetNativeWindowHandles: widget hidden, skipping "
-                                        "native window map widget=%p window=%p" ),
-                        static_cast<void*>( gtkWidget ),
-                        static_cast<void*>( gdkWindow ) );
+            wxLogTrace( traceRhi,
+                        wxS( "GetNativeWindowHandles: widget hidden, skipping "
+                             "native window map widget=%p window=%p" ),
+                        static_cast<void*>( gtkWidget ), static_cast<void*>( gdkWindow ) );
             return;
         }
 
-        wxLogTrace( traceRhi, wxS( "GetNativeWindowHandles: mapping native window "
-                                    "widget=%p window=%p mapped=%s viewable=%s" ),
-                    static_cast<void*>( gtkWidget ),
-                    static_cast<void*>( gdkWindow ),
+        wxLogTrace( traceRhi,
+                    wxS( "GetNativeWindowHandles: mapping native window "
+                         "widget=%p window=%p mapped=%s viewable=%s" ),
+                    static_cast<void*>( gtkWidget ), static_cast<void*>( gdkWindow ),
                     gtk_widget_get_mapped( gtkWidget ) ? "yes" : "no",
                     gdk_window_is_viewable( gdkWindow ) ? "yes" : "no" );
 
         gdk_window_show_unraised( gdkWindow );
 
-        wxLogTrace( traceRhi, wxS( "GetNativeWindowHandles: native window map result "
-                                    "window=%p viewable=%s" ),
-                    static_cast<void*>( gdkWindow ),
-                    gdk_window_is_viewable( gdkWindow ) ? "yes" : "no" );
+        wxLogTrace( traceRhi,
+                    wxS( "GetNativeWindowHandles: native window map result "
+                         "window=%p viewable=%s" ),
+                    static_cast<void*>( gdkWindow ), gdk_window_is_viewable( gdkWindow ) ? "yes" : "no" );
     }
 
     GdkDisplay* gdkDisplay = gtk_widget_get_display( gtkWidget );
@@ -1414,12 +1411,11 @@ void KIPLATFORM::UI::GetNativeWindowHandles( wxWindow* aWindow, void** aHandle, 
         if( aDisplayType )
             *aDisplayType = NATIVE_DISPLAY_TYPE::DISPLAY_X11;
 
-        wxLogTrace( traceRhi, wxS( "GetNativeWindowHandles: X11 widget=%p window=%p xid=0x%lx "
-                                    "display=%p" ),
-                    static_cast<void*>( gtkWidget ),
-                    static_cast<void*>( gdkWindow ),
-                    static_cast<unsigned long>( GDK_WINDOW_XID( gdkWindow ) ),
-                    *aDisplay );
+        wxLogTrace( traceRhi,
+                    wxS( "GetNativeWindowHandles: X11 widget=%p window=%p xid=0x%lx "
+                         "display=%p" ),
+                    static_cast<void*>( gtkWidget ), static_cast<void*>( gdkWindow ),
+                    static_cast<unsigned long>( GDK_WINDOW_XID( gdkWindow ) ), *aDisplay );
         return;
     }
 #endif
@@ -1433,12 +1429,10 @@ void KIPLATFORM::UI::GetNativeWindowHandles( wxWindow* aWindow, void** aHandle, 
         if( aDisplayType )
             *aDisplayType = NATIVE_DISPLAY_TYPE::DISPLAY_WAYLAND;
 
-        wxLogTrace( traceRhi, wxS( "GetNativeWindowHandles: Wayland widget=%p window=%p "
-                                    "surface=%p display=%p" ),
-                    static_cast<void*>( gtkWidget ),
-                    static_cast<void*>( gdkWindow ),
-                    *aHandle,
-                    *aDisplay );
+        wxLogTrace( traceRhi,
+                    wxS( "GetNativeWindowHandles: Wayland widget=%p window=%p "
+                         "surface=%p display=%p" ),
+                    static_cast<void*>( gtkWidget ), static_cast<void*>( gdkWindow ), *aHandle, *aDisplay );
         return;
     }
 #endif
@@ -1460,8 +1454,8 @@ void KIPLATFORM::UI::PrepareForExternalRendering( wxWindow* aWindow )
 
     bool realized = gtk_widget_get_realized( gtkWidget );
 
-    wxLogTrace( traceRhi, wxS( "PrepareForExternalRendering: widget=%p realized=%s" ),
-                static_cast<void*>( gtkWidget ), realized ? "yes" : "no" );
+    wxLogTrace( traceRhi, wxS( "PrepareForExternalRendering: widget=%p realized=%s" ), static_cast<void*>( gtkWidget ),
+                realized ? "yes" : "no" );
 
     // Do not realize here. Before layout that creates a 1x1 X11 window and poisons Vulkan's surface
     // capabilities, so GetNativeWindowHandles() realizes it on the first paint instead.
@@ -1475,7 +1469,7 @@ void KIPLATFORM::UI::PrepareForExternalRendering( wxWindow* aWindow )
     gtk_widget_set_app_paintable( gtkWidget, TRUE );
 
     wxLogTrace( traceRhi, wxS( "PrepareForExternalRendering: double-buffering disabled, "
-                                "app-paintable enabled" ) );
+                               "app-paintable enabled" ) );
 
     // Keep areas not yet presented from showing the GTK theme. This needs a realized widget.
     if( realized )
@@ -1490,11 +1484,11 @@ void KIPLATFORM::UI::PrepareForExternalRendering( wxWindow* aWindow )
                 // The X server repaints exposed regions with the BackgroundPixmap before the
                 // client presents, flashing black; None leaves the previous frame in place.
                 Display* xDisplay = GDK_DISPLAY_XDISPLAY( gdk_display_get_default() );
-                Window   xWindow  = GDK_WINDOW_XID( gdkWindow );
+                Window   xWindow = GDK_WINDOW_XID( gdkWindow );
                 XSetWindowBackgroundPixmap( xDisplay, xWindow, None );
 
                 wxLogTrace( traceRhi, wxS( "PrepareForExternalRendering: X11 "
-                                            "BackgroundPixmap set to None" ) );
+                                           "BackgroundPixmap set to None" ) );
             }
             else
 #endif
@@ -1506,14 +1500,13 @@ void KIPLATFORM::UI::PrepareForExternalRendering( wxWindow* aWindow )
                 G_GNUC_END_IGNORE_DEPRECATIONS
 
                 wxLogTrace( traceRhi, wxS( "PrepareForExternalRendering: GDK background "
-                                            "set to black" ) );
+                                           "set to black" ) );
             }
         }
         else
         {
             wxLogTrace( traceRhi, wxS( "PrepareForExternalRendering: no GdkWindow" ) );
         }
-
     }
 
     // Children shown earlier have been painting into the window the GPU now presents to
@@ -1574,8 +1567,8 @@ void KIPLATFORM::UI::RebindOnRealize( wxWindow* aWindow )
     guint realize = g_signal_lookup( "realize", GTK_TYPE_WIDGET );
 
     // wx connects its own handler, keyed on the window, when the widget was unrealized at creation
-    if( g_signal_handler_find( widget, GSignalMatchType( G_SIGNAL_MATCH_ID | G_SIGNAL_MATCH_DATA ), realize, 0,
-                               nullptr, nullptr, aWindow ) )
+    if( g_signal_handler_find( widget, GSignalMatchType( G_SIGNAL_MATCH_ID | G_SIGNAL_MATCH_DATA ), realize, 0, nullptr,
+                               nullptr, aWindow ) )
     {
         return;
     }

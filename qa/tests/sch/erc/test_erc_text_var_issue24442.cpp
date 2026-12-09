@@ -65,8 +65,8 @@ struct ERC_TEXT_VAR_FIXTURE
 // fire, breaking placeholder patterns like "Fill in: ${ERC_ERROR ...}".
 BOOST_FIXTURE_TEST_CASE( ERCTextVarIssue24442, ERC_TEXT_VAR_FIXTURE )
 {
-    LOCALE_IO dummy;
-    auto& enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
+    LOCALE_IO        dummy;
+    auto&            enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
     SCOPED_SET_RESET restore( enabled, enabled );
 
     for( bool useEngine : { false, true } )
@@ -96,9 +96,9 @@ BOOST_FIXTURE_TEST_CASE( ERCTextVarIssue24442, ERC_TEXT_VAR_FIXTURE )
             SHEETLIST_ERC_ITEMS_PROVIDER errors( m_schematic.get() );
             errors.SetSeverities( RPT_SEVERITY_ERROR | RPT_SEVERITY_WARNING );
 
-            int genericErrors = 0;
-            int genericWarnings = 0;
-            int unresolvedVars = 0;
+            int                   genericErrors = 0;
+            int                   genericWarnings = 0;
+            int                   unresolvedVars = 0;
             std::vector<wxString> errorMessages;
             std::vector<wxString> warningMessages;
 
@@ -133,17 +133,16 @@ BOOST_FIXTURE_TEST_CASE( ERCTextVarIssue24442, ERC_TEXT_VAR_FIXTURE )
             // as that's not likely the user's expectation.
             BOOST_CHECK_EQUAL( unresolvedVars, 0 );
 
-            auto containsMsg =
-                    []( const std::vector<wxString>& aList, const wxString& aNeedle )
-                    {
-                        for( const wxString& msg : aList )
-                        {
-                            if( msg.Contains( aNeedle ) )
-                                return true;
-                        }
+            auto containsMsg = []( const std::vector<wxString>& aList, const wxString& aNeedle )
+            {
+                for( const wxString& msg : aList )
+                {
+                    if( msg.Contains( aNeedle ) )
+                        return true;
+                }
 
-                        return false;
-                    };
+                return false;
+            };
 
             BOOST_CHECK( containsMsg( errorMessages, "start_of_text" ) );
             BOOST_CHECK( containsMsg( errorMessages, "placeholder_text" ) );
@@ -157,8 +156,8 @@ BOOST_FIXTURE_TEST_CASE( ERCTextVarIssue24442, ERC_TEXT_VAR_FIXTURE )
 
 BOOST_FIXTURE_TEST_CASE( ERCTextFieldsUseCapturedSharedSources, ERC_TEXT_VAR_FIXTURE )
 {
-    LOCALE_IO locale;
-    auto& enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
+    LOCALE_IO        locale;
+    auto&            enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
     SCOPED_SET_RESET restore( enabled, true );
     KI_TEST::LoadSchematic( m_settingsManager, "legacy_hierarchy/legacy_hierarchy", m_schematic );
     std::vector<SCH_SHEET_PATH> paths;
@@ -186,16 +185,16 @@ BOOST_FIXTURE_TEST_CASE( ERCTextFieldsUseCapturedSharedSources, ERC_TEXT_VAR_FIX
     SCH_FIELD* field = symbol->GetField( name );
     BOOST_REQUIRE( field );
     const VECTOR2I position = symbol->GetPosition();
-    auto collect = [&]()
+    auto           collect = [&]()
     {
         ERC_TESTER tester( m_schematic.get() );
         tester.TestTextVars( nullptr );
         std::map<KIID_PATH, std::tuple<KIID, int, wxString, VECTOR2I>> found;
-        std::vector<SCH_MARKER*> markers;
+        std::vector<SCH_MARKER*>                                       markers;
 
         for( SCH_ITEM* item : screen.Items().OfType( SCH_MARKER_T ) )
         {
-            auto* marker = static_cast<SCH_MARKER*>( item );
+            auto*      marker = static_cast<SCH_MARKER*>( item );
             const auto error = std::static_pointer_cast<ERC_ITEM>( marker->GetRCItem() );
 
             if( error->GetMainItemID() == field->m_Uuid || error->GetMainItemID() == symbol->m_Uuid )
@@ -207,8 +206,9 @@ BOOST_FIXTURE_TEST_CASE( ERCTextFieldsUseCapturedSharedSources, ERC_TEXT_VAR_FIX
                     BOOST_CHECK( error->GetMainItemSheetPath().PathRef() == error->GetSpecificSheetPath().PathRef() );
 
                 BOOST_CHECK( found.emplace( error->GetSpecificSheetPath().PathRef(),
-                        std::make_tuple( error->GetMainItemID(), error->GetErrorCode(),
-                                error->GetErrorMessage( false ), marker->GetPosition() ) ).second );
+                                            std::make_tuple( error->GetMainItemID(), error->GetErrorCode(),
+                                                             error->GetErrorMessage( false ), marker->GetPosition() ) )
+                                     .second );
             }
 
             markers.push_back( marker );
@@ -275,7 +275,7 @@ BOOST_FIXTURE_TEST_CASE( ERCTextFieldsUseCapturedSharedSources, ERC_TEXT_VAR_FIX
 
         for( SCH_ITEM* item : screen.Items().OfType( SCH_MARKER_T ) )
         {
-            auto* marker = static_cast<SCH_MARKER*>( item );
+            auto*       marker = static_cast<SCH_MARKER*>( item );
             const KIID& owner = marker->GetRCItem()->GetMainItemID();
 
             if( owner == field->m_Uuid || owner == symbol->m_Uuid )
@@ -287,7 +287,7 @@ BOOST_FIXTURE_TEST_CASE( ERCTextFieldsUseCapturedSharedSources, ERC_TEXT_VAR_FIX
     auto& exclusions = m_schematic->ErcSettings().m_ErcExclusions;
 
     for( const wxString& raw : { wxString( "${ERC_WARNING Captured}" ), wxString( "${ERC_ERROR Captured}" ),
-                                wxString( "${ConnectivityCaptureMissingVariable}" ) } )
+                                 wxString( "${ConnectivityCaptureMissingVariable}" ) } )
     {
         field->SetText( raw );
 
@@ -296,7 +296,7 @@ BOOST_FIXTURE_TEST_CASE( ERCTextFieldsUseCapturedSharedSources, ERC_TEXT_VAR_FIX
             BOOST_TEST_CONTEXT( "text=" << raw << "; exclusion format=" << format )
             {
                 const bool legacyString = format == 2;
-                auto& legacyExclusions = m_schematic->ErcSettings().m_ErcExclusionsLegacy;
+                auto&      legacyExclusions = m_schematic->ErcSettings().m_ErcExclusionsLegacy;
                 exclusions.clear();
                 legacyExclusions.clear();
                 enabled = true;
@@ -325,12 +325,11 @@ BOOST_FIXTURE_TEST_CASE( ERCTextFieldsUseCapturedSharedSources, ERC_TEXT_VAR_FIX
                     if( legacyString )
                     {
                         BOOST_REQUIRE_GT( proto.marker().items_size(), 0 );
-                        const wxString data = wxString::Format( wxS( "%s|%d|%d|%s|%s|%s|%s|" ),
-                                error->GetSettingsKey(), marker->GetPosition().x, marker->GetPosition().y,
-                                wxString::FromUTF8( proto.marker().items( 0 ).value() ),
-                                proto.marker().has_child()
-                                        ? wxString::FromUTF8( proto.marker().child().text_value() )
-                                        : niluuid.AsString(),
+                        const wxString data = wxString::Format(
+                                wxS( "%s|%d|%d|%s|%s|%s|%s|" ), error->GetSettingsKey(), marker->GetPosition().x,
+                                marker->GetPosition().y, wxString::FromUTF8( proto.marker().items( 0 ).value() ),
+                                proto.marker().has_child() ? wxString::FromUTF8( proto.marker().child().text_value() )
+                                                           : niluuid.AsString(),
                                 error->GetSpecificSheetPath().PathRef().AsString(),
                                 error->GetMainItemSheetPath().PathRef().AsString() );
                         legacyExclusions.emplace( data, exclusion.GetComment() );
@@ -399,7 +398,7 @@ BOOST_FIXTURE_TEST_CASE( ERCTextFieldsUseCapturedSharedSources, ERC_TEXT_VAR_FIX
             const auto before = collect();
             BOOST_REQUIRE_EQUAL( before.size(), 2u );
             SCH_SHEET_PATH parent = paths[0];
-            SCH_SHEET* removed = parent.Last();
+            SCH_SHEET*     removed = parent.Last();
             parent.pop_back();
             BOOST_REQUIRE( parent.LastScreen()->CheckIfOnDrawList( removed ) );
             parent.LastScreen()->Remove( removed );

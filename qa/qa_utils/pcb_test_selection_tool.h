@@ -13,8 +13,7 @@ class PCB_TEST_FRAME_BASE;
 class PCB_TEST_SELECTION_TOOL : public SELECTION_TOOL
 {
 public:
-    
-    typedef std::function<void(PCB_TEST_SELECTION_TOOL*, const TOOL_EVENT&, PCB_SELECTION&)> CUSTOM_HANDLER;
+    typedef std::function<void( PCB_TEST_SELECTION_TOOL*, const TOOL_EVENT&, PCB_SELECTION& )> CUSTOM_HANDLER;
 
     PCB_TEST_SELECTION_TOOL();
     virtual ~PCB_TEST_SELECTION_TOOL();
@@ -31,16 +30,13 @@ public:
 
     void ClearSelection();
 
-    void SetSelectionHook( std::function<void(PCB_TEST_FRAME_BASE*, PCB_SELECTION*)> aHook )
+    void SetSelectionHook( std::function<void( PCB_TEST_FRAME_BASE*, PCB_SELECTION* )> aHook )
     {
         m_selectionHook = aHook;
     }
 
     void SetSelectableItemTypes( const std::vector<KICAD_T> aTypes );
-    void SetCustomEventHandler( CUSTOM_HANDLER aHandler )
-    {
-        m_customEventHandler = aHandler;
-    }
+    void SetCustomEventHandler( CUSTOM_HANDLER aHandler ) { m_customEventHandler = aHandler; }
 
 protected:
     const GENERAL_COLLECTORS_GUIDE getCollectorsGuide() const;
@@ -56,10 +52,7 @@ protected:
 
     BOARD* board() const { return getModel<BOARD>(); }
 
-    PCB_DRAW_PANEL_GAL* canvas() const
-    {
-        return static_cast<PCB_DRAW_PANEL_GAL*>( frame()->GetPanel().get() );
-    }
+    PCB_DRAW_PANEL_GAL* canvas() const { return static_cast<PCB_DRAW_PANEL_GAL*>( frame()->GetPanel().get() ); }
 
     SELECTION& selection() override { return m_selection; }
 
@@ -73,10 +66,10 @@ protected:
 
 
 private:
-    std::function<void(PCB_TEST_FRAME_BASE*,PCB_SELECTION*)> m_selectionHook;
-    PCB_SELECTION m_selection; // Current state of selection
-    std::vector<KICAD_T> m_selectableTypes;
-    CUSTOM_HANDLER m_customEventHandler;
+    std::function<void( PCB_TEST_FRAME_BASE*, PCB_SELECTION* )> m_selectionHook;
+    PCB_SELECTION                                               m_selection; // Current state of selection
+    std::vector<KICAD_T>                                        m_selectableTypes;
+    CUSTOM_HANDLER                                              m_customEventHandler;
 };
 
 

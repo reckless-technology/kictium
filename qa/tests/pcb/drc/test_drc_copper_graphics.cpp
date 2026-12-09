@@ -37,8 +37,7 @@
 
 struct DRC_COPPER_GRAPHICS_TEST_FIXTURE
 {
-    DRC_COPPER_GRAPHICS_TEST_FIXTURE()
-    { }
+    DRC_COPPER_GRAPHICS_TEST_FIXTURE() {}
 
     SETTINGS_MANAGER       m_settingsManager;
     std::unique_ptr<BOARD> m_board;
@@ -81,8 +80,8 @@ static void runLineEndingMatrixDrcTest( SETTINGS_MANAGER& aSettingsManager, std:
 
     UNITS_PROVIDER unitsProvider( pcbIUScale, EDA_UNITS::INCH );
 
-    wxString                  report;
-    BOARD_RC_ITEM_RESOLVER    resolver( *aBoard );
+    wxString               report;
+    BOARD_RC_ITEM_RESOLVER resolver( *aBoard );
 
     for( const DRC_ITEM& item : violations )
         report += item.ShowReport( &unitsProvider, RPT_SEVERITY_ERROR, resolver );
@@ -106,14 +105,14 @@ BOOST_FIXTURE_TEST_CASE( DRCCopperGraphicsTest, DRC_COPPER_GRAPHICS_TEST_FIXTURE
     BOARD_DESIGN_SETTINGS& bds = m_board->GetDesignSettings();
 
     // Disable some DRC tests not useful in this testcase (and time consuming)
-    bds.m_DRCSeverities[ DRCE_LIB_FOOTPRINT_ISSUES ] = SEVERITY::RPT_SEVERITY_IGNORE;
-    bds.m_DRCSeverities[ DRCE_LIB_FOOTPRINT_MISMATCH ] = SEVERITY::RPT_SEVERITY_IGNORE;
-    bds.m_DRCSeverities[ DRCE_COPPER_SLIVER ] = SEVERITY::RPT_SEVERITY_IGNORE;
-    bds.m_DRCSeverities[ DRCE_STARVED_THERMAL ] = SEVERITY::RPT_SEVERITY_IGNORE;
-    bds.m_DRCSeverities[ DRCE_SILK_MASK_CLEARANCE ] = SEVERITY::RPT_SEVERITY_IGNORE;
-    bds.m_DRCSeverities[ DRCE_ISOLATED_COPPER ] = SEVERITY::RPT_SEVERITY_IGNORE;
-    bds.m_DRCSeverities[ DRCE_MIRRORED_TEXT_ON_FRONT_LAYER ] = SEVERITY::RPT_SEVERITY_IGNORE;
-    bds.m_DRCSeverities[ DRCE_UNMIRRORED_TEXT_ON_BACK_LAYER ] = SEVERITY::RPT_SEVERITY_IGNORE;
+    bds.m_DRCSeverities[DRCE_LIB_FOOTPRINT_ISSUES] = SEVERITY::RPT_SEVERITY_IGNORE;
+    bds.m_DRCSeverities[DRCE_LIB_FOOTPRINT_MISMATCH] = SEVERITY::RPT_SEVERITY_IGNORE;
+    bds.m_DRCSeverities[DRCE_COPPER_SLIVER] = SEVERITY::RPT_SEVERITY_IGNORE;
+    bds.m_DRCSeverities[DRCE_STARVED_THERMAL] = SEVERITY::RPT_SEVERITY_IGNORE;
+    bds.m_DRCSeverities[DRCE_SILK_MASK_CLEARANCE] = SEVERITY::RPT_SEVERITY_IGNORE;
+    bds.m_DRCSeverities[DRCE_ISOLATED_COPPER] = SEVERITY::RPT_SEVERITY_IGNORE;
+    bds.m_DRCSeverities[DRCE_MIRRORED_TEXT_ON_FRONT_LAYER] = SEVERITY::RPT_SEVERITY_IGNORE;
+    bds.m_DRCSeverities[DRCE_UNMIRRORED_TEXT_ON_BACK_LAYER] = SEVERITY::RPT_SEVERITY_IGNORE;
 
     bds.m_DRCEngine->SetViolationHandler(
             [&]( const std::shared_ptr<DRC_ITEM>& aItem, const VECTOR2I& aPos, int aLayer [[maybe_unused]],
@@ -127,14 +126,14 @@ BOOST_FIXTURE_TEST_CASE( DRCCopperGraphicsTest, DRC_COPPER_GRAPHICS_TEST_FIXTURE
 
     bds.m_DRCEngine->RunTests( EDA_UNITS::MM, true, false );
 
-    const int expected_err_cnt = 4;  // "What" copper text shorting zone
-                                     // Copper knockout text shorting two zones twice (but not
-                                     // three times as the two vertical zones are the same net)
-                                     // Net-tie rectangle shorting zone
+    const int expected_err_cnt = 4; // "What" copper text shorting zone
+                                    // Copper knockout text shorting two zones twice (but not
+                                    // three times as the two vertical zones are the same net)
+                                    // Net-tie rectangle shorting zone
 
     if( violations.size() == expected_err_cnt )
     {
-        BOOST_CHECK_EQUAL( 1, 1 );  // quiet "did not check any assertions" warning
+        BOOST_CHECK_EQUAL( 1, 1 ); // quiet "did not check any assertions" warning
         BOOST_TEST_MESSAGE( "DRC copper graphics test passed" );
     }
     else
@@ -143,7 +142,7 @@ BOOST_FIXTURE_TEST_CASE( DRCCopperGraphicsTest, DRC_COPPER_GRAPHICS_TEST_FIXTURE
 
         UNITS_PROVIDER unitsProvider( pcbIUScale, EDA_UNITS::INCH );
 
-        wxString report;
+        wxString               report;
         BOARD_RC_ITEM_RESOLVER resolver( *m_board );
 
         for( const DRC_ITEM& item : violations )
@@ -152,10 +151,7 @@ BOOST_FIXTURE_TEST_CASE( DRCCopperGraphicsTest, DRC_COPPER_GRAPHICS_TEST_FIXTURE
         BOOST_ERROR( wxString::Format( "DRC copper graphics: %s\n"
                                        "%d violations found (expected %d)\n"
                                        "%s",
-                                       brd_name,
-                                       (int) violations.size(),
-                                       expected_err_cnt,
-                                       report ) );
+                                       brd_name, (int) violations.size(), expected_err_cnt, report ) );
     }
 }
 

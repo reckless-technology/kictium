@@ -158,11 +158,11 @@ private:
     static wxString inUserUnits( const wxString& aClause, UNITS_PROVIDER* aUnits );
     wxString        sharedWithText( int aIndex ) const;
 
-    PCB_EDIT_FRAME*                                 m_frame;
-    DRC_RULE_DOCUMENT*                              m_document;
-    DRC_RULE_EDITOR_CONSTRAINT_NAME                 m_type;
-    wxString                                        m_title;
-    wxWindow*                                       m_titleWindow;
+    PCB_EDIT_FRAME*                                             m_frame;
+    DRC_RULE_DOCUMENT*                                          m_document;
+    DRC_RULE_EDITOR_CONSTRAINT_NAME                             m_type;
+    wxString                                                    m_title;
+    wxWindow*                                                   m_titleWindow;
     std::vector<std::pair<wxString, std::function<wxString()>>> m_defaults;
 
     PANEL_DRC_RULE_EDITOR*                       m_editor;

@@ -31,8 +31,7 @@ using namespace std;
 using namespace IDF3;
 
 
-bool IDF3::FetchIDFLine( std::istream& aModel, std::string& aLine, bool& isComment,
-                         std::streampos& aFilePos )
+bool IDF3::FetchIDFLine( std::istream& aModel, std::string& aLine, bool& isComment, std::streampos& aFilePos )
 {
     aLine = "";
     aFilePos = aModel.tellg();
@@ -67,8 +66,7 @@ bool IDF3::FetchIDFLine( std::istream& aModel, std::string& aLine, bool& isComme
 }
 
 
-bool IDF3::GetIDFString( const std::string& aLine, std::string& aIDFString, bool& hasQuotes,
-                         int& aIndex )
+bool IDF3::GetIDFString( const std::string& aLine, std::string& aIDFString, bool& hasQuotes, int& aIndex )
 {
     // 1. drop all leading spaces
     // 2. if the first character is '"', read until the next '"',
@@ -114,7 +112,6 @@ bool IDF3::GetIDFString( const std::string& aLine, std::string& aIDFString, bool
 
         while( idx < len && !isspace( aLine[idx] ) )
             ostr << aLine[idx++];
-
     }
 
     aIDFString = hasQuotes ? UnescapeString( ostr.str() ).utf8_string() : ostr.str();
@@ -131,7 +128,7 @@ bool IDF3::GetIDFString( const std::string& aLine, std::string& aIDFString, bool
 bool IDF3::CompareToken( const char* aTokenString, const std::string& aInputString )
 {
     std::string::size_type i, j;
-    std::string bigToken = aInputString;
+    std::string            bigToken = aInputString;
     j = aInputString.length();
 
     for( i = 0; i < j; ++i )
@@ -207,25 +204,15 @@ bool IDF3::WriteLayersText( std::ostream& aBoardFile, IDF3::IDF_LAYER aLayer )
 {
     switch( aLayer )
     {
-    case IDF_LAYER::LYR_TOP:
-        aBoardFile << "TOP";
-        break;
+    case IDF_LAYER::LYR_TOP: aBoardFile << "TOP"; break;
 
-    case IDF_LAYER::LYR_BOTTOM:
-        aBoardFile << "BOTTOM";
-        break;
+    case IDF_LAYER::LYR_BOTTOM: aBoardFile << "BOTTOM"; break;
 
-    case IDF_LAYER::LYR_BOTH:
-        aBoardFile << "BOTH";
-        break;
+    case IDF_LAYER::LYR_BOTH: aBoardFile << "BOTH"; break;
 
-    case IDF_LAYER::LYR_INNER:
-        aBoardFile << "INNER";
-        break;
+    case IDF_LAYER::LYR_INNER: aBoardFile << "INNER"; break;
 
-    case IDF_LAYER::LYR_ALL:
-        aBoardFile << "ALL";
-        break;
+    case IDF_LAYER::LYR_ALL: aBoardFile << "ALL"; break;
 
     default:
         do
@@ -247,20 +234,15 @@ std::string IDF3::GetPlacementString( IDF3::IDF_PLACEMENT aPlacement )
 {
     switch( aPlacement )
     {
-    case IDF_PLACEMENT::PS_UNPLACED:
-        return "UNPLACED";
+    case IDF_PLACEMENT::PS_UNPLACED: return "UNPLACED";
 
-    case IDF_PLACEMENT::PS_PLACED:
-        return "PLACED";
+    case IDF_PLACEMENT::PS_PLACED: return "PLACED";
 
-    case IDF_PLACEMENT::PS_MCAD:
-        return "MCAD";
+    case IDF_PLACEMENT::PS_MCAD: return "MCAD";
 
-    case IDF_PLACEMENT::PS_ECAD:
-        return "ECAD";
+    case IDF_PLACEMENT::PS_ECAD: return "ECAD";
 
-    default:
-        break;
+    default: break;
     }
 
     std::ostringstream ostr;
@@ -274,23 +256,17 @@ std::string IDF3::GetLayerString( IDF3::IDF_LAYER aLayer )
 {
     switch( aLayer )
     {
-    case IDF_LAYER::LYR_TOP:
-        return "TOP";
+    case IDF_LAYER::LYR_TOP: return "TOP";
 
-    case IDF_LAYER::LYR_BOTTOM:
-        return "BOTTOM";
+    case IDF_LAYER::LYR_BOTTOM: return "BOTTOM";
 
-    case IDF_LAYER::LYR_BOTH:
-        return "BOTH";
+    case IDF_LAYER::LYR_BOTH: return "BOTH";
 
-    case IDF_LAYER::LYR_INNER:
-        return "INNER";
+    case IDF_LAYER::LYR_INNER: return "INNER";
 
-    case IDF_LAYER::LYR_ALL:
-        return "ALL";
+    case IDF_LAYER::LYR_ALL: return "ALL";
 
-    default:
-        break;
+    default: break;
     }
 
     std::ostringstream ostr;
@@ -304,17 +280,13 @@ std::string IDF3::GetOwnerString( IDF3::KEY_OWNER aOwner )
 {
     switch( aOwner )
     {
-    case KEY_OWNER::UNOWNED:
-        return "UNOWNED";
+    case KEY_OWNER::UNOWNED: return "UNOWNED";
 
-    case KEY_OWNER::MCAD:
-        return "MCAD";
+    case KEY_OWNER::MCAD: return "MCAD";
 
-    case KEY_OWNER::ECAD:
-        return "ECAD";
+    case KEY_OWNER::ECAD: return "ECAD";
 
-    default:
-        break;
+    default: break;
     }
 
     ostringstream ostr;

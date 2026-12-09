@@ -40,29 +40,29 @@
 
 // THROW_IO_ERROR definitions to ensure consistent wording is used in the error messages
 
-#define THROW_MISSING_NODE_IO_ERROR( nodename, location ) \
+#define THROW_MISSING_NODE_IO_ERROR( nodename, location )                                                              \
     THROW_IO_ERROR( wxString::Format( _( "Missing node '%s' in '%s'" ), nodename, location ) )
 
-#define THROW_UNKNOWN_NODE_IO_ERROR( nodename, location ) \
+#define THROW_UNKNOWN_NODE_IO_ERROR( nodename, location )                                                              \
     THROW_IO_ERROR( wxString::Format( _( "Unknown node '%s' in '%s'" ), nodename, location ) )
 
-#define THROW_MISSING_PARAMETER_IO_ERROR( param, location ) \
+#define THROW_MISSING_PARAMETER_IO_ERROR( param, location )                                                            \
     THROW_IO_ERROR( wxString::Format( _( "Missing Parameter '%s' in '%s'" ), param, location ) )
 
-#define THROW_UNKNOWN_PARAMETER_IO_ERROR( param, location ) \
+#define THROW_UNKNOWN_PARAMETER_IO_ERROR( param, location )                                                            \
     THROW_IO_ERROR( wxString::Format( _( "Unknown Parameter '%s' in '%s'" ), param, location ) )
 
-#define THROW_PARSING_IO_ERROR( param, location ) \
+#define THROW_PARSING_IO_ERROR( param, location )                                                                      \
     THROW_IO_ERROR( wxString::Format( _( "Unable to parse '%s' in '%s'" ), param, location ) )
 
 // Trace variants that log instead of throwing, allowing import to continue when encountering
 // unknown nodes from newer CADSTAR versions. These are developer diagnostics rather than
 // anything the user can act on, so they stay silent unless KICAD_CADSTAR_IO is traced.
 
-#define WARN_UNKNOWN_NODE_IO_ERROR( nodename, location ) \
+#define WARN_UNKNOWN_NODE_IO_ERROR( nodename, location )                                                               \
     wxLogTrace( traceCadstarIo, wxT( "Unknown node '%s' in '%s'" ), nodename, location )
 
-#define WARN_UNKNOWN_PARAMETER_IO_ERROR( param, location ) \
+#define WARN_UNKNOWN_PARAMETER_IO_ERROR( param, location )                                                             \
     wxLogTrace( traceCadstarIo, wxT( "Unknown Parameter '%s' in '%s'" ), param, location )
 
 //=================================
@@ -213,7 +213,9 @@ public:
         /**
          * Callback function to report progress
          */
-        std::function<void()> CheckPointCallback = []() {};
+        std::function<void()> CheckPointCallback = []()
+        {
+        };
     };
 
     /**
@@ -238,10 +240,10 @@ public:
     struct FORMAT : PARSER
     {
         wxString Type;
-        long     SomeInt = UNDEFINED_VALUE;  ///< It is unclear what this parameter is used for
-        long     Version = UNDEFINED_VALUE;  ///< Archive version number (e.g. for PCB: 19=> CADSTAR 17.0 archive,
-                                             ///<   20=> CADSTAR 18.0 archive, 21 => CADSTAR 2018.0/2019.0/2020.0,
-                                             ///<   etc.)
+        long     SomeInt = UNDEFINED_VALUE; ///< It is unclear what this parameter is used for
+        long     Version = UNDEFINED_VALUE; ///< Archive version number (e.g. for PCB: 19=> CADSTAR 17.0 archive,
+                                            ///<   20=> CADSTAR 18.0 archive, 21 => CADSTAR 2018.0/2019.0/2020.0,
+                                            ///<   etc.)
         void Parse( XNODE* aNode, PARSER_CONTEXT* aContext ) override;
     };
 
@@ -280,9 +282,9 @@ public:
 
     struct VARIANT : PARSER ///< Nodename = "VARIANT" or "VMASTER" (master variant
     {
-        VARIANT_ID ID          = wxEmptyString;
-        VARIANT_ID ParentID    = wxEmptyString; ///< if empty, then this one is the master
-        wxString   Name        = wxEmptyString;
+        VARIANT_ID ID = wxEmptyString;
+        VARIANT_ID ParentID = wxEmptyString; ///< if empty, then this one is the master
+        wxString   Name = wxEmptyString;
         wxString   Description = wxEmptyString;
 
         void Parse( XNODE* aNode, PARSER_CONTEXT* aContext ) override;
@@ -339,16 +341,16 @@ public:
 
 
     static const long FONT_NORMAL = 400;
-    static const long FONT_BOLD   = 700;
+    static const long FONT_BOLD = 700;
 
 
     struct FONT : PARSER
     {
-        wxString Name  = wxT( "CADSTAR" );
-        long Modifier1 = FONT_NORMAL;       ///< It seems this is related to weight. 400=Normal, 700=Bold.
-        long Modifier2 = 0;                 ///< It seems this is always 0 regardless of settings
-        bool KerningPairs = false;
-        bool Italic = false;
+        wxString Name = wxT( "CADSTAR" );
+        long     Modifier1 = FONT_NORMAL; ///< It seems this is related to weight. 400=Normal, 700=Bold.
+        long     Modifier2 = 0;           ///< It seems this is always 0 regardless of settings
+        bool     KerningPairs = false;
+        bool     Italic = false;
 
         void Parse( XNODE* aNode, PARSER_CONTEXT* aContext ) override;
     };
@@ -360,11 +362,11 @@ public:
         wxString    Name;
         long        LineWidth = UNDEFINED_VALUE;
         long        Height = UNDEFINED_VALUE;
-        long        Width = UNDEFINED_VALUE;      ///< Defaults to 0 if using system fonts or, if using CADSTAR
-                                                  ///<   font, defaults to equal height (1:1 aspect ratio). Allows
-                                                  ///<   for system fonts to be rendered in a different aspect
-                                                  ///<   ratio.
-        FONT        Font;
+        long        Width = UNDEFINED_VALUE; ///< Defaults to 0 if using system fonts or, if using CADSTAR
+                                             ///<   font, defaults to equal height (1:1 aspect ratio). Allows
+                                             ///<   for system fonts to be rendered in a different aspect
+                                             ///<   ratio.
+        FONT Font;
 
         void Parse( XNODE* aNode, PARSER_CONTEXT* aContext ) override;
     };
@@ -402,7 +404,7 @@ public:
      */
     struct EVALUE : PARSER
     {
-        long Base     = 0;
+        long Base = 0;
         long Exponent = 0;
 
         void   Parse( XNODE* aNode, PARSER_CONTEXT* aContext ) override;
@@ -414,8 +416,14 @@ public:
      */
     struct POINT : VECTOR2I, PARSER
     {
-        POINT() : VECTOR2I( UNDEFINED_VALUE, UNDEFINED_VALUE ) {}
-        POINT( int aX, int aY ) : VECTOR2I( aX, aY ) {}
+        POINT() :
+                VECTOR2I( UNDEFINED_VALUE, UNDEFINED_VALUE )
+        {
+        }
+        POINT( int aX, int aY ) :
+                VECTOR2I( aX, aY )
+        {
+        }
 
         void Parse( XNODE* aNode, PARSER_CONTEXT* aContext ) override;
     };
@@ -455,7 +463,8 @@ public:
                 Type( aType ),
                 End( aEnd ),
                 Center( aCenter )
-        {}
+        {
+        }
 
         VERTEX_TYPE Type;
         POINT       End;
@@ -464,11 +473,11 @@ public:
         static bool IsVertex( XNODE* aNode );
         void        Parse( XNODE* aNode, PARSER_CONTEXT* aContext ) override;
 
-        void AppendToChain( SHAPE_LINE_CHAIN* aChainToAppendTo,
+        void AppendToChain( SHAPE_LINE_CHAIN*                                aChainToAppendTo,
                             const std::function<VECTOR2I( const VECTOR2I& )> aCadstarToKicadPointCallback,
-                            int aAccuracy ) const;
+                            int                                              aAccuracy ) const;
 
-        SHAPE_ARC BuildArc( const VECTOR2I& aPrevPoint,
+        SHAPE_ARC BuildArc( const VECTOR2I&                                  aPrevPoint,
                             const std::function<VECTOR2I( const VECTOR2I& )> aCadstarToKicadPointCallback ) const;
     };
 
@@ -503,10 +512,10 @@ public:
         void        Parse( XNODE* aNode, PARSER_CONTEXT* aContext ) override;
 
         SHAPE_LINE_CHAIN OutlineAsChain( const std::function<VECTOR2I( const VECTOR2I& )> aCadstarToKicadPointCallback,
-                                         int aAccuracy ) const;
+                                         int                                              aAccuracy ) const;
 
         SHAPE_POLY_SET ConvertToPolySet( const std::function<VECTOR2I( const VECTOR2I& )> aCadstarToKicadPointCallback,
-                                         int aAccuracy  ) const;
+                                         int                                              aAccuracy ) const;
     };
 
 
@@ -547,10 +556,10 @@ public:
     {
         GRID_TYPE Type;
         wxString  Name;
-        long      Param1 = UNDEFINED_VALUE;    ///< Either Units or X step, depending on Type (see
-                                               ///<   GRID_TYPE for more details)
-        long      Param2 = UNDEFINED_VALUE;    ///< Either Divisor or Y step, depending on Type (see
-                                               ///<   GRID_TYPE for more details)
+        long      Param1 = UNDEFINED_VALUE; ///< Either Units or X step, depending on Type (see
+                                            ///<   GRID_TYPE for more details)
+        long Param2 = UNDEFINED_VALUE;      ///< Either Divisor or Y step, depending on Type (see
+                                            ///<   GRID_TYPE for more details)
 
         static bool IsGrid( XNODE* aNode );
         void        Parse( XNODE* aNode, PARSER_CONTEXT* aContext ) override;
@@ -585,10 +594,10 @@ public:
                                       ///< character, expressed as a percentage of the text height
                                       ///< (accepted values are 0-100)
         bool AllowBarredText = false; ///< Specifies if barring is allowed in the design
-        long AngularPrecision; ///< Number of decimal points to display for angular dimensions
+        long AngularPrecision;        ///< Number of decimal points to display for angular dimensions
 
         long PinNoOffset; ///< The distance, of a Pin Name/Identifier from its parent terminal.
-        long PinNoAngle; ///< The angle at which the Pin ID is positioned relative to a terminal.
+        long PinNoAngle;  ///< The angle at which the Pin ID is positioned relative to a terminal.
 
         LONGPOINT               DesignOrigin;
         std::pair<POINT, POINT> DesignArea;
@@ -598,7 +607,6 @@ public:
         bool         ParseSubNode( XNODE* aChildNode, PARSER_CONTEXT* aContext );
         virtual void Parse( XNODE* aNode, PARSER_CONTEXT* aContext ) override;
     };
-
 
 
     /**
@@ -695,17 +703,17 @@ public:
 
     enum class ATTRUSAGE
     {
-        BOTH,              ///< From CADSTAR Help: Assigned to both Schematic symbols and PCB components,
-                           ///< and displayed on Schematic and PCB designs.
-        COMPONENT,         ///< From CADSTAR Help: Assigned to PCB components and displayed on PCB designs
-        PART_DEFINITION,   ///< From CADSTAR Help: Assigned to Parts library Definitions and displayed
-                           ///< by the Library searcher
-        PART_LIBRARY,      ///< From CADSTAR Help: Only used by non-Cadstar applications
-        SYMBOL,            ///< From CADSTAR Help: Assigned to Schematic Symbols and displayed on
-                           ///< Schematic Designs
-        UNDEFINED          ///< Note: It seems that some attribute have no "ATTRUSAGE" defined. It appears
-                           ///< that the attributes that fall under this category are the ones associated
-                           ///< with the design itself (i.e. not inherited from the library)
+        BOTH,            ///< From CADSTAR Help: Assigned to both Schematic symbols and PCB components,
+                         ///< and displayed on Schematic and PCB designs.
+        COMPONENT,       ///< From CADSTAR Help: Assigned to PCB components and displayed on PCB designs
+        PART_DEFINITION, ///< From CADSTAR Help: Assigned to Parts library Definitions and displayed
+                         ///< by the Library searcher
+        PART_LIBRARY,    ///< From CADSTAR Help: Only used by non-Cadstar applications
+        SYMBOL,          ///< From CADSTAR Help: Assigned to Schematic Symbols and displayed on
+                         ///< Schematic Designs
+        UNDEFINED        ///< Note: It seems that some attribute have no "ATTRUSAGE" defined. It appears
+                         ///< that the attributes that fall under this category are the ones associated
+                         ///< with the design itself (i.e. not inherited from the library)
     };
 
 
@@ -715,18 +723,18 @@ public:
         LAYER_ID      LayerID;
         POINT         Position;
         long          OrientAngle = 0;
-        bool          Mirror      = false;
-        bool          Fixed       = false;
-        JUSTIFICATION Justification = JUSTIFICATION::LEFT;   ///< Note: Justification has no effect on single
-                                                             ///<   lines of text.
-        ALIGNMENT     Alignment = ALIGNMENT:: NO_ALIGNMENT;  ///< In CADSTAR The default alignment for a TEXT
-                                                             ///<   object (when "(No Alignment()" is selected)
-                                                             ///<   Bottom Left of the *first line*.
-                                                             ///<   Note: this is different from BOTTOM_LEFT,
-                                                             ///<   which is bottom left of the whole text block.
+        bool          Mirror = false;
+        bool          Fixed = false;
+        JUSTIFICATION Justification = JUSTIFICATION::LEFT; ///< Note: Justification has no effect on single
+                                                           ///<   lines of text.
+        ALIGNMENT Alignment = ALIGNMENT::NO_ALIGNMENT;     ///< In CADSTAR The default alignment for a TEXT
+                                                           ///<   object (when "(No Alignment()" is selected)
+                                                           ///<   Bottom Left of the *first line*.
+                                                           ///<   Note: this is different from BOTTOM_LEFT,
+                                                           ///<   which is bottom left of the whole text block.
 
-        void         ParseIdentifiers( XNODE* aNode, PARSER_CONTEXT* aContext );
-        bool         ParseSubNode( XNODE* aChildNode, PARSER_CONTEXT* aContext );
+        void ParseIdentifiers( XNODE* aNode, PARSER_CONTEXT* aContext );
+        bool ParseSubNode( XNODE* aChildNode, PARSER_CONTEXT* aContext );
 
         void Parse( XNODE* aNode, PARSER_CONTEXT* aContext ) override;
     };
@@ -756,19 +764,19 @@ public:
         };
 
         ATTRIBUTE_ID ID;
-        wxString     Name;     ///< Parenthesis aren't permitted in user attributes in CADSTAR. Any
-                               ///<   Attributes in Parenthesis indicate an internal CADSTAR attribute
-                               ///<   Examples: "(PartDescription)" "(PartDefinitionNameStem)",etc.
-                               ///<   TODO: create a list of all CADSTAR internal attribute names.
+        wxString     Name; ///< Parenthesis aren't permitted in user attributes in CADSTAR. Any
+                           ///<   Attributes in Parenthesis indicate an internal CADSTAR attribute
+                           ///<   Examples: "(PartDescription)" "(PartDefinitionNameStem)",etc.
+                           ///<   TODO: create a list of all CADSTAR internal attribute names.
         ATTROWNER AttributeOwner = ATTROWNER::ALL_ITEMS;
         ATTRUSAGE AttributeUsage = ATTRUSAGE::UNDEFINED;
-        bool      NoTransfer     = false; ///< True="All Design Types", False="Current Design Type"
-                                          ///< "All Design Types" Description from CADSTAR Help:
-                                          ///< "The selected attribute name will be available when
-                                          ///< any design is displayed"
-                                          ///< "Current Design Type" From CADSTAR Help: This
-                                          ///< restricts the availability of the selected attribute
-                                          ///< name to the current design.
+        bool      NoTransfer = false; ///< True="All Design Types", False="Current Design Type"
+                                      ///< "All Design Types" Description from CADSTAR Help:
+                                      ///< "The selected attribute name will be available when
+                                      ///< any design is displayed"
+                                      ///< "Current Design Type" From CADSTAR Help: This
+                                      ///< restricts the availability of the selected attribute
+                                      ///< name to the current design.
         std::vector<COLUMNORDER> ColumnOrders;
         std::vector<COLUMNWIDTH> ColumnWidths;
         bool                     ColumnInvisible = false;
@@ -781,7 +789,7 @@ public:
     {
         ATTRIBUTE_ID AttributeID;
         wxString     Value;
-        bool         ReadOnly    = false;
+        bool         ReadOnly = false;
         bool         HasLocation = false; ///< Flag to know if this ATTRIBUTE_VALUE has a location
                                           ///< i.e. is displayed
         ATTRIBUTE_LOCATION AttributeLocation;
@@ -865,7 +873,7 @@ public:
         REUSEBLOCK_ID ID;
         wxString      Name;
         wxString      FileName; ///< Filename of the reuse block (usually a .pcb). Used for reloading
-        bool          Mirror      = false;
+        bool          Mirror = false;
         long          OrientAngle = 0;
 
         void Parse( XNODE* aNode, PARSER_CONTEXT* aContext ) override;
@@ -892,10 +900,10 @@ public:
     {
         GROUP_ID ID;
         wxString Name;
-        bool     Fixed    = false;
-        bool     Transfer = false;         ///< If true, the group is transferred to PCB
-        GROUP_ID GroupID  = wxEmptyString; ///< If not empty, this GROUP
-                                           ///< is part of another GROUP
+        bool     Fixed = false;
+        bool     Transfer = false;        ///< If true, the group is transferred to PCB
+        GROUP_ID GroupID = wxEmptyString; ///< If not empty, this GROUP
+                                          ///< is part of another GROUP
         REUSEBLOCKREF ReuseBlockRef;
 
         void Parse( XNODE* aNode, PARSER_CONTEXT* aContext ) override;
@@ -904,15 +912,15 @@ public:
 
     struct FIGURE : PARSER
     {
-        FIGURE_ID     ID;
-        LINECODE_ID   LineCodeID;
-        LAYER_ID      LayerID;
-        SHAPE         Shape;                      ///< Uses the component's coordinate frame if within a component
-                                                  ///<   definition, otherwise uses the design's coordinate frame.
-        GROUP_ID      GroupID = wxEmptyString;    ///< If not empty, this FIGURE is part of a group
+        FIGURE_ID   ID;
+        LINECODE_ID LineCodeID;
+        LAYER_ID    LayerID;
+        SHAPE       Shape;                     ///< Uses the component's coordinate frame if within a component
+                                               ///<   definition, otherwise uses the design's coordinate frame.
+        GROUP_ID      GroupID = wxEmptyString; ///< If not empty, this FIGURE is part of a group
         REUSEBLOCKREF ReuseBlockRef;
         SWAP_RULE     SwapRule = SWAP_RULE::BOTH; ///< Only applicable to Figures in Components
-        bool          Fixed    = false;
+        bool          Fixed = false;
         std::map<ATTRIBUTE_ID, ATTRIBUTE_VALUE> AttributeValues;
 
         void Parse( XNODE* aNode, PARSER_CONTEXT* aContext ) override;
@@ -926,17 +934,17 @@ public:
         TEXTCODE_ID   TextCodeID;
         LAYER_ID      LayerID;
         POINT         Position;
-        long          OrientAngle   = 0;
-        bool          Mirror        = false;
-        bool          Fixed         = false;
-        SWAP_RULE     SwapRule      = SWAP_RULE::BOTH;
-        JUSTIFICATION Justification = JUSTIFICATION::LEFT;     ///< Note: has no effect on single lines of text
-        ALIGNMENT     Alignment     = ALIGNMENT::NO_ALIGNMENT; ///< In CADSTAR The default alignment for a TEXT object
-                                                               ///<   (when "(No Alignment)" is selected) Bottom Left
-                                                               ///<   of the *first line*.
-                                                               ///<   Note: this is different from BOTTOM_LEFT
-                                                               ///<   (which is bottom left of the whole text block)
-        GROUP_ID      GroupID = wxEmptyString;                 ///< If not empty, this FIGURE is part of a group
+        long          OrientAngle = 0;
+        bool          Mirror = false;
+        bool          Fixed = false;
+        SWAP_RULE     SwapRule = SWAP_RULE::BOTH;
+        JUSTIFICATION Justification = JUSTIFICATION::LEFT; ///< Note: has no effect on single lines of text
+        ALIGNMENT     Alignment = ALIGNMENT::NO_ALIGNMENT; ///< In CADSTAR The default alignment for a TEXT object
+                                                           ///<   (when "(No Alignment)" is selected) Bottom Left
+                                                           ///<   of the *first line*.
+                                                           ///<   Note: this is different from BOTTOM_LEFT
+                                                           ///<   (which is bottom left of the whole text block)
+        GROUP_ID      GroupID = wxEmptyString;             ///< If not empty, this FIGURE is part of a group
         REUSEBLOCKREF ReuseBlockRef;
 
         void Parse( XNODE* aNode, PARSER_CONTEXT* aContext ) override;
@@ -947,31 +955,31 @@ public:
     struct SYMDEF : PARSER
     {
         SYMDEF_ID ID;
-        wxString  ReferenceName;             ///< This is the name which identifies the symbol in the library.
-                                             ///<   Multiple components may exist with the same ReferenceName.
-        wxString  Alternate;                 ///< This is in addition to ReferenceName. It allows defining
-                                             ///<   different versions, views etc. of the same basic symbol.
-        POINT     Origin;                    ///< Origin of the component (this is used as the reference point
-                                             ///<   when placing the component in the design).
-        bool      Stub = false;              ///< When the CADSTAR Archive file is exported without the
-                                             ///<   component library, if components on the board are still
-                                             ///<   exported, the Reference and Alternate names will still be
-                                             ///<   exported but the content is replaced with a "STUB" atom,
-                                             ///<   requiring access to the original library for component
-                                             ///<   definition.
-        long      Version = UNDEFINED_VALUE; ///< Version is a sequential integer number to identify
-                                             ///<   discrepancies between the library and the design.
+        wxString  ReferenceName;        ///< This is the name which identifies the symbol in the library.
+                                        ///<   Multiple components may exist with the same ReferenceName.
+        wxString Alternate;             ///< This is in addition to ReferenceName. It allows defining
+                                        ///<   different versions, views etc. of the same basic symbol.
+        POINT Origin;                   ///< Origin of the component (this is used as the reference point
+                                        ///<   when placing the component in the design).
+        bool Stub = false;              ///< When the CADSTAR Archive file is exported without the
+                                        ///<   component library, if components on the board are still
+                                        ///<   exported, the Reference and Alternate names will still be
+                                        ///<   exported but the content is replaced with a "STUB" atom,
+                                        ///<   requiring access to the original library for component
+                                        ///<   definition.
+        long Version = UNDEFINED_VALUE; ///< Version is a sequential integer number to identify
+                                        ///<   discrepancies between the library and the design.
 
-        std::map<FIGURE_ID, FIGURE>             Figures;
-        std::map<TEXT_ID, TEXT>                 Texts;
-        std::map<ATTRIBUTE_ID, TEXT_LOCATION>   TextLocations;     ///< This contains location of any attributes,
-                                                                   ///<   including designator position.
-        std::map<ATTRIBUTE_ID, ATTRIBUTE_VALUE> AttributeValues;   ///< These attributes might also have a
-                                                                   ///<   location.
+        std::map<FIGURE_ID, FIGURE>           Figures;
+        std::map<TEXT_ID, TEXT>               Texts;
+        std::map<ATTRIBUTE_ID, TEXT_LOCATION> TextLocations;     ///< This contains location of any attributes,
+                                                                 ///<   including designator position.
+        std::map<ATTRIBUTE_ID, ATTRIBUTE_VALUE> AttributeValues; ///< These attributes might also have a
+                                                                 ///<   location.
 
         wxString BuildLibName() const;
-        void ParseIdentifiers( XNODE* aNode, PARSER_CONTEXT* aContext );
-        bool ParseSubNode( XNODE* aChildNode, PARSER_CONTEXT* aContext );
+        void     ParseIdentifiers( XNODE* aNode, PARSER_CONTEXT* aContext );
+        bool     ParseSubNode( XNODE* aChildNode, PARSER_CONTEXT* aContext );
     };
 
 
@@ -983,10 +991,10 @@ public:
         {
             struct GATE : PARSER ///< "GATEDEFINITION" node name
             {
-                GATE_ID  ID;                          ///< Usually "A", "B", "C", etc.
-                wxString Name;                        ///< Symbol name in the symbol library
-                wxString Alternate;                   ///< Symbol alternate name in the symbol library
-                long     PinCount = UNDEFINED_VALUE;  ///< Number of pins (terminals) in the symbol
+                GATE_ID  ID;                         ///< Usually "A", "B", "C", etc.
+                wxString Name;                       ///< Symbol name in the symbol library
+                wxString Alternate;                  ///< Symbol alternate name in the symbol library
+                long     PinCount = UNDEFINED_VALUE; ///< Number of pins (terminals) in the symbol
 
                 void Parse( XNODE* aNode, PARSER_CONTEXT* aContext ) override;
             };
@@ -996,37 +1004,37 @@ public:
             {
                 PART_DEFINITION_PIN_ID ID = UNDEFINED_VALUE;
 
-                wxString    Identifier;       ///< This should match a pad identifier in the component footprint.
-                                              ///<   It is assumed that this could be empty in earlier versions
-                                              ///<   of CADSTAR.
-                                              ///<   subnode="PINIDENTIFIER"
-                wxString    Name;             ///< Can be empty. If empty the pin name displayed will be
-                                              ///<   Identifier.  This seems to be equivalent to "Pin Number" in
-                                              ///<   KiCad.
-                                              ///<   subnode="PINNAME"
-                wxString    Label;            ///< Can be empty.  From CADSTAR Help: "Pin Labels are an optional
-                                              ///<   replacement for the free text sometimes placed in schematic
-                                              ///<   symbols.  Using Pin Labels instead has the advantage of
-                                              ///<   associating each piece of label text with a particular pin.
-                                              ///<   This means that the text remains correctly placed after any
-                                              ///<   Gate and Pin Swaps are Back Annotated to the Schematic
-                                              ///<   design."  This seems to be equivalent to "Pin Name" in KiCad.
-                                              ///<   subnode="PINLABEL"
-                wxString    Signal;           ///< Usually for Power/Ground pins
-                                              ///<   subnode="PINSIGNAL"
-                GATE_ID     TerminalGate;     ///< (subnode="PINTERM", param0)
-                TERMINAL_ID TerminalPin;      ///< (subnode="PINTERM", param1)
+                wxString Identifier;      ///< This should match a pad identifier in the component footprint.
+                                          ///<   It is assumed that this could be empty in earlier versions
+                                          ///<   of CADSTAR.
+                                          ///<   subnode="PINIDENTIFIER"
+                wxString Name;            ///< Can be empty. If empty the pin name displayed will be
+                                          ///<   Identifier.  This seems to be equivalent to "Pin Number" in
+                                          ///<   KiCad.
+                                          ///<   subnode="PINNAME"
+                wxString Label;           ///< Can be empty.  From CADSTAR Help: "Pin Labels are an optional
+                                          ///<   replacement for the free text sometimes placed in schematic
+                                          ///<   symbols.  Using Pin Labels instead has the advantage of
+                                          ///<   associating each piece of label text with a particular pin.
+                                          ///<   This means that the text remains correctly placed after any
+                                          ///<   Gate and Pin Swaps are Back Annotated to the Schematic
+                                          ///<   design."  This seems to be equivalent to "Pin Name" in KiCad.
+                                          ///<   subnode="PINLABEL"
+                wxString Signal;          ///< Usually for Power/Ground pins
+                                          ///<   subnode="PINSIGNAL"
+                GATE_ID     TerminalGate; ///< (subnode="PINTERM", param0)
+                TERMINAL_ID TerminalPin;  ///< (subnode="PINTERM", param1)
 
                 CADSTAR_PIN_TYPE Type = CADSTAR_PIN_TYPE::UNCOMMITTED; ///< subnode="PINTYPE"
 
-                long        Load = UNDEFINED_VALUE;       ///< The electrical current expected on the pin (it
-                                                          ///<   is unclear what the units are, but only accepted
-                                                          ///<   values are integers).
-                                                          ///<   subnode="PINLOAD"
+                long Load = UNDEFINED_VALUE; ///< The electrical current expected on the pin (it
+                                             ///<   is unclear what the units are, but only accepted
+                                             ///<   values are integers).
+                                             ///<   subnode="PINLOAD"
                 CADSTAR_PIN_POSITION Position =
-                    CADSTAR_PIN_POSITION::TOP_RIGHT;      ///< The pin names will use these positions when the
-                                                          ///<   symbol is added to a design.
-                                                          ///<   subnode="PINPOSITION"
+                        CADSTAR_PIN_POSITION::TOP_RIGHT; ///< The pin names will use these positions when the
+                                                         ///<   symbol is added to a design.
+                                                         ///<   subnode="PINPOSITION"
 
                 void Parse( XNODE* aNode, PARSER_CONTEXT* aContext ) override;
             };
@@ -1051,16 +1059,16 @@ public:
 
             struct SWAP_GROUP : PARSER
             {
-                wxString GateName;                ///< Optional. If not empty, should match the Name attribute of
-                                                  ///<   one of the gates defined in the part definition.
+                wxString GateName; ///< Optional. If not empty, should match the Name attribute of
+                                   ///<   one of the gates defined in the part definition.
 
-                bool     External = false;        ///< Determines if this swap group is external (and internal) or
-                                                  ///<   internal only. External Gate swapping allows Gates on
-                                                  ///<   different components with the same Part Definition to
-                                                  ///<   swap with one another.
-                                                  ///<
-                                                  ///<   The external swapping groups must be at the root level
-                                                  ///<   (i.e. they cannot be contained by other swapping groups).
+                bool External = false; ///< Determines if this swap group is external (and internal) or
+                                       ///<   internal only. External Gate swapping allows Gates on
+                                       ///<   different components with the same Part Definition to
+                                       ///<   swap with one another.
+                                       ///<
+                                       ///<   The external swapping groups must be at the root level
+                                       ///<   (i.e. they cannot be contained by other swapping groups).
 
                 std::vector<SWAP_GATE> SwapGates; ///< Each of the elements in this vector can be swapped with
                                                   ///<   each other - i.e. *all* of the pins in each swap gate
@@ -1070,25 +1078,25 @@ public:
                 void Parse( XNODE* aNode, PARSER_CONTEXT* aContext ) override;
             };
 
-            wxString Name;                            ///< This name can be different to the PART name
-            bool     HidePinNames = false;            ///< Specifies whether to display the pin names/identifier
-                                                      ///<   in the schematic symbol or not. E.g. it is useful to
-                                                      ///<   display pin name information for integrated circuits
-                                                      ///<   but less so for resistors and capacitors.
-                                                      ///<   subnode="HIDEPINNAMES"
+            wxString Name;                 ///< This name can be different to the PART name
+            bool     HidePinNames = false; ///< Specifies whether to display the pin names/identifier
+                                           ///<   in the schematic symbol or not. E.g. it is useful to
+                                           ///<   display pin name information for integrated circuits
+                                           ///<   but less so for resistors and capacitors.
+                                           ///<   subnode="HIDEPINNAMES"
 
-            long     MaxPinCount = UNDEFINED_VALUE;   ///< Optional parameter which is used for specifying the
-                                                      ///<   number of electrical pins on the PCB component
-                                                      ///<   symbol to be used in the  part definition (this
-                                                      ///<   should not include mechanical pins for fixing etc.).
-                                                      ///<   This value must be less than or equal to than the
-                                                      ///<   number of pins on the PCB Component symbol.
+            long MaxPinCount = UNDEFINED_VALUE; ///< Optional parameter which is used for specifying the
+                                                ///<   number of electrical pins on the PCB component
+                                                ///<   symbol to be used in the  part definition (this
+                                                ///<   should not include mechanical pins for fixing etc.).
+                                                ///<   This value must be less than or equal to than the
+                                                ///<   number of pins on the PCB Component symbol.
 
             std::map<GATE_ID, GATE>                 GateSymbols;
             std::map<PART_DEFINITION_PIN_ID, PIN>   Pins;
-            std::map<ATTRIBUTE_ID, ATTRIBUTE_VALUE> AttributeValues;  ///< Some attributes are defined within the
-                                                                      ///<   part definition, whilst others are
-                                                                      ///<   defined in the part.
+            std::map<ATTRIBUTE_ID, ATTRIBUTE_VALUE> AttributeValues; ///< Some attributes are defined within the
+                                                                     ///<   part definition, whilst others are
+                                                                     ///<   defined in the part.
             std::vector<PIN_EQUIVALENCE> PinEquivalences;
             std::vector<SWAP_GROUP>      SwapGroups;
 
@@ -1111,11 +1119,11 @@ public:
         wxString                        Name;
         long                            Version;
         DEFINITION                      Definition;
-        std::map<PART_PIN_ID, PART_PIN> PartPins;     ///< It is unclear why there are two "Pin" structures in
-                                                      ///<   CPA files... PART_PIN seems to be a reduced version
-                                                      ///<   of PART::DEFINITION::PIN.  Therefore, PART_PIN is
-                                                      ///<   only included for completeness of the parser, but
-                                                      ///<   won't be used.
+        std::map<PART_PIN_ID, PART_PIN> PartPins; ///< It is unclear why there are two "Pin" structures in
+                                                  ///<   CPA files... PART_PIN seems to be a reduced version
+                                                  ///<   of PART::DEFINITION::PIN.  Therefore, PART_PIN is
+                                                  ///<   only included for completeness of the parser, but
+                                                  ///<   won't be used.
 
         bool HidePinNames = false; ///< This seems to be a duplicate of DEFINITION::HidePinNames
                                    ///< Possibly only used in older file formats?
@@ -1140,10 +1148,10 @@ public:
     {
         struct JUNCTION : PARSER ///< "JPT" nodename.
         {
-            NETELEMENT_ID ID;                        ///< First character is "J"
+            NETELEMENT_ID ID; ///< First character is "J"
             LAYER_ID      LayerID;
             POINT         Location;
-            GROUP_ID      GroupID = wxEmptyString;   ///< If not empty, this JUNCTION is part of a group
+            GROUP_ID      GroupID = wxEmptyString; ///< If not empty, this JUNCTION is part of a group
             REUSEBLOCKREF ReuseBlockRef;
             bool          Fixed = false;
 
@@ -1159,9 +1167,9 @@ public:
             NETELEMENT_ID EndNode;
             ROUTECODE_ID  RouteCodeID;
 
-            bool     Fixed   = false;
-            bool     Hidden  = false;
-            GROUP_ID GroupID = wxEmptyString; ///< If not empty, this connection is part of a group
+            bool          Fixed = false;
+            bool          Hidden = false;
+            GROUP_ID      GroupID = wxEmptyString; ///< If not empty, this connection is part of a group
             REUSEBLOCKREF ReuseBlockRef;
 
             std::map<ATTRIBUTE_ID, ATTRIBUTE_VALUE> AttributeValues; ///< It is possible to add
@@ -1173,24 +1181,24 @@ public:
             virtual ~CONNECTION() {}
         };
 
-        NET_ID            ID;
-        ROUTECODE_ID      RouteCodeID = wxEmptyString;    ///< "NETCODE" subnode
-        long              SignalNum   = UNDEFINED_VALUE;  ///< This is undefined if the net has been given a name.
-                                                          ///<   subnode="SIGNUM"
-        wxString          Name;                           ///< This is undefined (wxEmptyString) if the net is
-                                                          ///<   unnamed.
-                                                          ///<   subnode="SIGNAME"
-        bool              Highlight = false;
+        NET_ID       ID;
+        ROUTECODE_ID RouteCodeID = wxEmptyString; ///< "NETCODE" subnode
+        long         SignalNum = UNDEFINED_VALUE; ///< This is undefined if the net has been given a name.
+                                                  ///<   subnode="SIGNUM"
+        wxString Name;                            ///< This is undefined (wxEmptyString) if the net is
+                                                  ///<   unnamed.
+                                                  ///<   subnode="SIGNAME"
+        bool Highlight = false;
 
         std::map<NETELEMENT_ID, JUNCTION>       Junctions;
         std::map<ATTRIBUTE_ID, ATTRIBUTE_VALUE> AttributeValues;
 
-        NETCLASS_ID       NetClassID = wxEmptyString;     ///< The net might not have a net class, in which case
-                                                          ///<   it will be wxEmptyString
-                                                          ///<   subnode="NETCLASSREF"
-        SPACING_CLASS_ID  SpacingClassID = wxEmptyString; ///< The net might not have a spacing class, in which
-                                                          ///<   case it will be wxEmptyString
-                                                          ///<   subnode="SPACINGCLASS"
+        NETCLASS_ID NetClassID = wxEmptyString;          ///< The net might not have a net class, in which case
+                                                         ///<   it will be wxEmptyString
+                                                         ///<   subnode="NETCLASSREF"
+        SPACING_CLASS_ID SpacingClassID = wxEmptyString; ///< The net might not have a spacing class, in which
+                                                         ///<   case it will be wxEmptyString
+                                                         ///<   subnode="SPACINGCLASS"
 
         void ParseIdentifiers( XNODE* aNode, PARSER_CONTEXT* aContext );
         bool ParseSubNode( XNODE* aChildNode, PARSER_CONTEXT* aContext );
@@ -1201,19 +1209,19 @@ public:
     {
         DOCUMENTATION_SYMBOL_ID ID;
 
-        SYMDEF_ID SymdefID;                      ///< Normally documentation symbols only have TEXT, FIGURE and
-                                                 ///<   TEXT_LOCATION objects which are all drawn on the
-                                                 ///<   "(Undefined)" Layer.  When used in the design, the user
-                                                 ///<   has to specify which layer to draw it on.
-        LAYER_ID  LayerID;                       ///< Move all objects in the Symdef to this layer.
-        POINT     Origin;                        ///< Origin of the component (this is used as the reference point
-                                                 ///<   when placing the component in the design).
+        SYMDEF_ID SymdefID; ///< Normally documentation symbols only have TEXT, FIGURE and
+                            ///<   TEXT_LOCATION objects which are all drawn on the
+                            ///<   "(Undefined)" Layer.  When used in the design, the user
+                            ///<   has to specify which layer to draw it on.
+        LAYER_ID LayerID;   ///< Move all objects in the Symdef to this layer.
+        POINT    Origin;    ///< Origin of the component (this is used as the reference point
+                            ///<   when placing the component in the design).
 
-        GROUP_ID      GroupID = wxEmptyString;   ///< If not empty, this component is part of a group.
+        GROUP_ID      GroupID = wxEmptyString; ///< If not empty, this component is part of a group.
         REUSEBLOCKREF ReuseBlockRef;
         long          OrientAngle = 0;
-        bool          Mirror      = false;
-        bool          Fixed       = false;
+        bool          Mirror = false;
+        bool          Fixed = false;
         READABILITY   Readability = READABILITY::BOTTOM_TO_TOP;
 
         long ScaleRatioNumerator = 1;   ///< Documentation symbols can be arbitrarily scaled when added to a design
@@ -1230,7 +1238,7 @@ public:
         COLOR_ID Color;
         bool     IsVisible = true;
 
-        void     Parse( XNODE* aNode, PARSER_CONTEXT* aContext ) override;
+        void Parse( XNODE* aNode, PARSER_CONTEXT* aContext ) override;
     };
 
 
@@ -1300,8 +1308,7 @@ public:
      * @return returns the value (wxString) of attribute "attrX" in aNode where 'X' is aID
      * @throws IO_ERROR if attribute does not exist
      */
-    static wxString GetXmlAttributeIDString( XNODE* aNode, unsigned int aID,
-                                             bool aIsRequired = true );
+    static wxString GetXmlAttributeIDString( XNODE* aNode, unsigned int aID, bool aIsRequired = true );
 
     /**
      * @param aNode
@@ -1353,7 +1360,7 @@ public:
      */
     static std::vector<POINT> ParseAllChildPoints( XNODE* aNode, PARSER_CONTEXT* aContext,
                                                    bool aTestAllChildNodes = false,
-                                                   int aExpectedNumPoints = UNDEFINED_VALUE );
+                                                   int  aExpectedNumPoints = UNDEFINED_VALUE );
 
     /**
      * If no children are present, it just returns an empty vector (without throwing an exception).
@@ -1387,8 +1394,7 @@ public:
 
     static long GetNumberOfChildNodes( XNODE* aNode );
 
-    static long GetNumberOfStepsForReporting( XNODE*                aRootNode,
-                                              std::vector<wxString> aSubNodeChildrenToCount );
+    static long GetNumberOfStepsForReporting( XNODE* aRootNode, std::vector<wxString> aSubNodeChildrenToCount );
 
 
     static wxString EscapeFieldText( const wxString& aFieldText )

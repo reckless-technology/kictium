@@ -30,7 +30,8 @@
 
 #include <gal/color4d.h>
 
-namespace PNS {
+namespace PNS
+{
 
 class ITEM;
 
@@ -39,15 +40,15 @@ class DEBUG_DECORATOR
 public:
     DEBUG_DECORATOR() :
             m_debugEnabled( false )
-    {}
+    {
+    }
 
     struct SRC_LOCATION_INFO
     {
-        SRC_LOCATION_INFO( const std::string& aFileName = "", const std::string& aFuncName = "",
-                           int aLine = 0 ) :
-            fileName( aFileName ),
-            funcName( aFuncName ),
-            line( aLine )
+        SRC_LOCATION_INFO( const std::string& aFileName = "", const std::string& aFuncName = "", int aLine = 0 ) :
+                fileName( aFileName ),
+                funcName( aFuncName ),
+                line( aLine )
         {
         }
 
@@ -58,48 +59,43 @@ public:
 
     virtual ~DEBUG_DECORATOR() {}
 
-    void SetDebugEnabled( bool aEnabled ) { m_debugEnabled = aEnabled;}
+    void SetDebugEnabled( bool aEnabled ) { m_debugEnabled = aEnabled; }
     bool IsDebugEnabled() const { return m_debugEnabled; }
 
     virtual void SetIteration( int iter [[maybe_unused]] ) {};
 
-    virtual void Message( const wxString& msg [[maybe_unused]],
-                          const SRC_LOCATION_INFO& aSrcLoc [[maybe_unused]] = SRC_LOCATION_INFO() ){};
+    virtual void Message( const wxString&          msg [[maybe_unused]],
+                          const SRC_LOCATION_INFO& aSrcLoc [[maybe_unused]] = SRC_LOCATION_INFO() ) {};
 
     virtual void NewStage( const wxString& name [[maybe_unused]], int iter [[maybe_unused]],
-                           const SRC_LOCATION_INFO& aSrcLoc [[maybe_unused]] = SRC_LOCATION_INFO() ){};
+                           const SRC_LOCATION_INFO& aSrcLoc [[maybe_unused]] = SRC_LOCATION_INFO() ) {};
 
     virtual void BeginGroup( const wxString& name [[maybe_unused]], int aLevel [[maybe_unused]] = 0,
-                             const SRC_LOCATION_INFO& aSrcLoc [[maybe_unused]] = SRC_LOCATION_INFO() ){};
+                             const SRC_LOCATION_INFO& aSrcLoc [[maybe_unused]] = SRC_LOCATION_INFO() ) {};
 
-    virtual void EndGroup( const SRC_LOCATION_INFO& aSrcLoc [[maybe_unused]] = SRC_LOCATION_INFO() ){};
+    virtual void EndGroup( const SRC_LOCATION_INFO& aSrcLoc [[maybe_unused]] = SRC_LOCATION_INFO() ) {};
 
-    virtual void AddPoint( const VECTOR2I& aP [[maybe_unused]], const KIGFX::COLOR4D& aColor [[maybe_unused]], int aSize [[maybe_unused]],
-                           const wxString& aName [[maybe_unused]] = wxT( "" ),
-                           const SRC_LOCATION_INFO& aSrcLoc [[maybe_unused]] = SRC_LOCATION_INFO() ){};
+    virtual void AddPoint( const VECTOR2I& aP [[maybe_unused]], const KIGFX::COLOR4D& aColor [[maybe_unused]],
+                           int aSize [[maybe_unused]], const wxString& aName [[maybe_unused]] = wxT( "" ),
+                           const SRC_LOCATION_INFO& aSrcLoc [[maybe_unused]] = SRC_LOCATION_INFO() ) {};
 
     virtual void AddItem( const ITEM* aItem [[maybe_unused]], const KIGFX::COLOR4D& aColor [[maybe_unused]],
-                         int aOverrideWidth [[maybe_unused]] = 0,
-                         const wxString& aName [[maybe_unused]] = wxT( "" ),
-                         const SRC_LOCATION_INFO& aSrcLoc [[maybe_unused]] = SRC_LOCATION_INFO() ) {};
+                          int aOverrideWidth [[maybe_unused]] = 0, const wxString& aName [[maybe_unused]] = wxT( "" ),
+                          const SRC_LOCATION_INFO& aSrcLoc [[maybe_unused]] = SRC_LOCATION_INFO() ) {};
 
     virtual void AddShape( const SHAPE* aShape [[maybe_unused]], const KIGFX::COLOR4D& aColor [[maybe_unused]],
-                         int aOverrideWidth [[maybe_unused]] = 0,
-                         const wxString& aName [[maybe_unused]] = wxT( "" ),
-                         const SRC_LOCATION_INFO& aSrcLoc [[maybe_unused]] = SRC_LOCATION_INFO() ) {};
+                           int aOverrideWidth [[maybe_unused]] = 0, const wxString& aName [[maybe_unused]] = wxT( "" ),
+                           const SRC_LOCATION_INFO& aSrcLoc [[maybe_unused]] = SRC_LOCATION_INFO() ) {};
 
     virtual void AddShape( const BOX2I& aBox, const KIGFX::COLOR4D& aColor, int aOverrideWidth = 0,
-                           const wxString&          aName = wxT( "" ),
-                           const SRC_LOCATION_INFO& aSrcLoc = SRC_LOCATION_INFO() )
+                           const wxString& aName = wxT( "" ), const SRC_LOCATION_INFO& aSrcLoc = SRC_LOCATION_INFO() )
     {
         SHAPE_RECT r( aBox );
         AddShape( &r, aColor, aOverrideWidth, aName, aSrcLoc );
     }
 
-    void AddShape( const SEG& aSeg, const KIGFX::COLOR4D& aColor,
-                         int aOverrideWidth = 0,
-                         const wxString& aName = wxT( "" ),
-                         const SRC_LOCATION_INFO& aSrcLoc = SRC_LOCATION_INFO() )
+    void AddShape( const SEG& aSeg, const KIGFX::COLOR4D& aColor, int aOverrideWidth = 0,
+                   const wxString& aName = wxT( "" ), const SRC_LOCATION_INFO& aSrcLoc = SRC_LOCATION_INFO() )
     {
         SHAPE_LINE_CHAIN lc;
         lc.Append( aSeg.A );
@@ -110,7 +106,6 @@ public:
     virtual void Clear() {};
 
 private:
-
     bool m_debugEnabled;
 };
 
@@ -123,13 +118,12 @@ private:
 
 #define PNS_SILENCE_DEBUG 0
 
-#define PNS_DBG( dbg, method, ... )                                                                \
-    if( dbg && dbg->IsDebugEnabled() && (!PNS_SILENCE_DEBUG) )                                     \
-        dbg->method( __VA_ARGS__, PNS::DEBUG_DECORATOR::SRC_LOCATION_INFO( __FILE__, __FUNCTION__, \
-                                                                           __LINE__ ) );
+#define PNS_DBG( dbg, method, ... )                                                                                    \
+    if( dbg && dbg->IsDebugEnabled() && ( !PNS_SILENCE_DEBUG ) )                                                       \
+        dbg->method( __VA_ARGS__, PNS::DEBUG_DECORATOR::SRC_LOCATION_INFO( __FILE__, __FUNCTION__, __LINE__ ) );
 
-#define PNS_DBGN( dbg, method )                                                                    \
-    if( dbg && dbg->IsDebugEnabled() && (!PNS_SILENCE_DEBUG) )                                     \
+#define PNS_DBGN( dbg, method )                                                                                        \
+    if( dbg && dbg->IsDebugEnabled() && ( !PNS_SILENCE_DEBUG ) )                                                       \
         dbg->method( PNS::DEBUG_DECORATOR::SRC_LOCATION_INFO( __FILE__, __FUNCTION__, __LINE__ ) );
 
 } // namespace PNS

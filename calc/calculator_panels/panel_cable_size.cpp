@@ -33,13 +33,14 @@
 #define AMP_DENSITY_BY_MM2 3.0
 
 CABLE_SIZE_ENTRY::CABLE_SIZE_ENTRY( const wxString& aName, double aRadius_meter ) :
-        m_Name( aName ), m_Radius( aRadius_meter )
+        m_Name( aName ),
+        m_Radius( aRadius_meter )
 {
 }
 
 
-PANEL_CABLE_SIZE::PANEL_CABLE_SIZE( wxWindow* parent, wxWindowID id, const wxPoint& pos,
-                                    const wxSize& size, long style, const wxString& name ) :
+PANEL_CABLE_SIZE::PANEL_CABLE_SIZE( wxWindow* parent, wxWindowID id, const wxPoint& pos, const wxSize& size, long style,
+                                    const wxString& name ) :
         PANEL_CABLE_SIZE_BASE( parent, id, pos, size, style, name )
 {
     buildCableList();
@@ -70,7 +71,7 @@ PANEL_CABLE_SIZE::PANEL_CABLE_SIZE( wxWindow* parent, wxWindowID id, const wxPoi
     m_imperial = false;
 
     // Initialize variables to a reasonable value (stored in normalized units)
-    m_diameter = 0.001;     // i.e. 1 mm2
+    m_diameter = 0.001; // i.e. 1 mm2
     m_conductorTemperature = 20;
     m_current = 1.0;
     m_length = 1.0;
@@ -145,8 +146,7 @@ void PANEL_CABLE_SIZE::SaveSettings( PCB_CALCULATOR_SETTINGS* aCfg )
     aCfg->m_cableSize.linResUnit = m_linResistanceUnit->GetSelection();
     aCfg->m_cableSize.frequencyUnit = m_frequencyUnit->GetSelection();
     aCfg->m_cableSize.lengthUnit = m_lengthUnit->GetSelection();
-    aCfg->m_cableSize.conductorMaterialResitivity = wxString( "" )
-                                                    << m_conductorMaterialResitivityRef;
+    aCfg->m_cableSize.conductorMaterialResitivity = wxString( "" ) << m_conductorMaterialResitivityRef;
     aCfg->m_cableSize.conductorTemperature = m_conductorTempCtrl->GetValue();
     aCfg->m_cableSize.conductorThermalCoef = m_textCtrlConductorThermCoef->GetValue();
     aCfg->m_cableSize.currentDensityChoice = m_slCurrentDensity->GetValue();
@@ -166,8 +166,7 @@ void PANEL_CABLE_SIZE::LoadSettings( PCB_CALCULATOR_SETTINGS* aCfg )
     int amp_per_mm2_choice = aCfg->m_cableSize.currentDensityChoice;
 
     // Ensure validity of amp_per_mm2_choice
-    if( amp_per_mm2_choice < m_slCurrentDensity->GetMin()
-            || amp_per_mm2_choice > m_slCurrentDensity->GetMax() )
+    if( amp_per_mm2_choice < m_slCurrentDensity->GetMin() || amp_per_mm2_choice > m_slCurrentDensity->GetMax() )
     {
         amp_per_mm2_choice = AMP_DENSITY_BY_MM2;
     }
@@ -209,8 +208,8 @@ void PANEL_CABLE_SIZE::OnCableSizeChange( wxCommandEvent& aEvent [[maybe_unused]
 {
     if( !m_updatingUI )
     {
-        double   value;
-        int      index = m_sizeChoice->GetSelection();
+        double value;
+        int    index = m_sizeChoice->GetSelection();
 
         if( ( index >= 0 ) && ( index < static_cast<int>( m_entries.size() ) ) )
         {
@@ -227,8 +226,7 @@ void PANEL_CABLE_SIZE::OnConductorResistivityChange( wxCommandEvent& aEvent [[ma
     {
         m_updatingConductorMaterialResitivity = true;
 
-        m_conductorMaterialResitivityRef =
-                std::abs( DoubleFromString( m_textCtrlConductorResistivity->GetValue() ) );
+        m_conductorMaterialResitivityRef = std::abs( DoubleFromString( m_textCtrlConductorResistivity->GetValue() ) );
         updateAll( m_diameter / 2 );
         m_updatingConductorMaterialResitivity = false;
     }
@@ -240,8 +238,7 @@ void PANEL_CABLE_SIZE::OnConductorResistivity_Button( wxCommandEvent& event )
     wxArrayString list = StandardCableConductorList();
 
     // Shows a list of current Specific resistance list (rho) and select a value
-    wxString value = wxGetSingleChoice( wxEmptyString,
-                                        _( "Electrical Resistivity in Ohm*m at 20 deg C" ), list )
+    wxString value = wxGetSingleChoice( wxEmptyString, _( "Electrical Resistivity in Ohm*m at 20 deg C" ), list )
                              .BeforeFirst( ' ' );
 
     if( !value.IsEmpty() )
@@ -254,8 +251,7 @@ void PANEL_CABLE_SIZE::OnConductorThermCoefChange( wxCommandEvent& aEvent [[mayb
 {
     if( !m_updatingUI )
     {
-        m_conductorMaterialThermalCoef =
-                std::abs( DoubleFromString( m_textCtrlConductorThermCoef->GetValue() ) );
+        m_conductorMaterialThermalCoef = std::abs( DoubleFromString( m_textCtrlConductorThermCoef->GetValue() ) );
         updateAll( m_diameter / 2 );
     }
 }
@@ -265,8 +261,7 @@ void PANEL_CABLE_SIZE::OnConductorThermCoefChange_Button( wxCommandEvent& event 
     wxArrayString list = StandardCableTempCoefList();
 
     // Shows a list of current Specific resistance list (rho) and select a value
-    wxString value = wxGetSingleChoice( wxEmptyString, _( "Temperature coefficient" ), list )
-                             .BeforeFirst( ' ' );
+    wxString value = wxGetSingleChoice( wxEmptyString, _( "Temperature coefficient" ), list ).BeforeFirst( ' ' );
 
     if( !value.IsEmpty() )
         m_textCtrlConductorThermCoef->ChangeValue( value );
@@ -300,8 +295,7 @@ void PANEL_CABLE_SIZE::OnLinResistanceChange( wxCommandEvent& aEvent [[maybe_unu
 
         if( m_linResistanceCtrl->GetValue().ToDouble( &value ) )
         {
-            updateAll( sqrt( m_conductorMaterialResitivity
-                             / ( value * m_linResistanceUnit->GetUnitScale() ) / M_PI ) );
+            updateAll( sqrt( m_conductorMaterialResitivity / ( value * m_linResistanceUnit->GetUnitScale() ) / M_PI ) );
             m_sizeChoice->SetSelection( -1 );
         }
         m_updatingLinResistance = false;
@@ -335,8 +329,8 @@ void PANEL_CABLE_SIZE::OnFrequencyChange( wxCommandEvent& aEvent [[maybe_unused]
 
         if( m_frequencyCtrl->GetValue().ToDouble( &value ) )
         {
-            updateAll( sqrt( m_conductorMaterialResitivity / value / m_frequencyUnit->GetUnitScale()
-                             / M_PI / VACCUM_PERMEABILITY / RELATIVE_PERMEABILITY ) );
+            updateAll( sqrt( m_conductorMaterialResitivity / value / m_frequencyUnit->GetUnitScale() / M_PI
+                             / VACCUM_PERMEABILITY / RELATIVE_PERMEABILITY ) );
             m_sizeChoice->SetSelection( -1 );
         }
         m_updatingFrequency = false;
@@ -436,8 +430,8 @@ void PANEL_CABLE_SIZE::OnVDropChange( wxCommandEvent& aEvent [[maybe_unused]] )
 
         if( m_vDropCtrl->GetValue().ToDouble( &value ) )
         {
-            updateAll( sqrt( m_conductorMaterialResitivity / value * m_vDropUnit->GetUnitScale()
-                             * m_length * m_current / M_PI ) );
+            updateAll( sqrt( m_conductorMaterialResitivity / value * m_vDropUnit->GetUnitScale() * m_length * m_current
+                             / M_PI ) );
             m_sizeChoice->SetSelection( -1 );
         }
         m_updatingRVdrop = false;
@@ -454,8 +448,8 @@ void PANEL_CABLE_SIZE::OnPowerChange( wxCommandEvent& aEvent [[maybe_unused]] )
 
         if( m_powerCtrl->GetValue().ToDouble( &value ) )
         {
-            updateAll( sqrt( m_conductorMaterialResitivity / value * m_powerUnit->GetUnitScale()
-                             * m_length * m_current * m_current / M_PI ) );
+            updateAll( sqrt( m_conductorMaterialResitivity / value * m_powerUnit->GetUnitScale() * m_length * m_current
+                             * m_current / M_PI ) );
             m_sizeChoice->SetSelection( -1 );
         }
         m_updatingPower = false;
@@ -513,9 +507,8 @@ void PANEL_CABLE_SIZE::printAll()
         //value = wxString( "" ) << m_conductorMaterialResitivity;
         value = wxString( "" ) << m_conductorMaterialResitivityRef;
         m_textCtrlConductorResistivity->SetValue( value );
-        tooltipString = wxString( "Resistivity for " )
-                        << m_conductorTemperature << wxString( " deg C is" )
-                        << m_conductorMaterialResitivity << wxString( " Ohm*m" );
+        tooltipString = wxString( "Resistivity for " ) << m_conductorTemperature << wxString( " deg C is" )
+                                                       << m_conductorMaterialResitivity << wxString( " Ohm*m" );
         m_textCtrlConductorResistivity->SetToolTip( tooltipString );
     }
 
@@ -553,12 +546,11 @@ void PANEL_CABLE_SIZE::updateAll( double aRadius )
     m_diameter = aRadius * 2;
     m_area = M_PI * aRadius * aRadius;
     m_conductorMaterialResitivity =
-            m_conductorMaterialResitivityRef
-            * ( 1 + m_conductorMaterialThermalCoef * ( m_conductorTemperature - 20 ) );
+            m_conductorMaterialResitivityRef * ( 1 + m_conductorMaterialThermalCoef * ( m_conductorTemperature - 20 ) );
     m_linearResistance = m_conductorMaterialResitivity / m_area;
     // max frequency is when skin depth = radius
-    m_maxFrequency = m_conductorMaterialResitivity
-                     / ( M_PI * aRadius * aRadius * VACCUM_PERMEABILITY * RELATIVE_PERMEABILITY );
+    m_maxFrequency =
+            m_conductorMaterialResitivity / ( M_PI * aRadius * aRadius * VACCUM_PERMEABILITY * RELATIVE_PERMEABILITY );
 
     m_ampacity = m_area / m2_by_ampere();
 

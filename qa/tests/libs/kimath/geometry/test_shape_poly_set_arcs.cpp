@@ -38,15 +38,14 @@ BOOST_AUTO_TEST_SUITE( CurvedPolys )
  */
 BOOST_AUTO_TEST_CASE( TestSimplify )
 {
-    KI_TEST::CommonTestData               testData;
+    KI_TEST::CommonTestData testData;
 
-    std::map<std::string, SHAPE_POLY_SET> polysToTest =
-    {
+    std::map<std::string, SHAPE_POLY_SET> polysToTest = {
         { "Case 1: Single polygon", testData.holeyCurvedPolySingle },
         { "Case 2: Wraparound polygon", testData.curvedPolyWrapRound },
         //{ "Case 3: Multi polygon", testData.holeyCurvedPolyMulti } // This test fails right now:
-                                                                     // clipper seems to not handle
-                                                                     // multiple outlines correctly
+        // clipper seems to not handle
+        // multiple outlines correctly
     };
 
     for( std::pair<std::string, SHAPE_POLY_SET> testCase : polysToTest )
@@ -78,7 +77,6 @@ BOOST_AUTO_TEST_CASE( TestSimplify )
                                                         // We accept that the arcs could be reversed after Simplify
                                                         return aA == aB || aA.Reversed() == aB;
                                                     } );
-
                 }
             }
         }
@@ -96,8 +94,8 @@ BOOST_AUTO_TEST_CASE( TestIntersectUnion )
     std::map<std::string, SHAPE_POLY_SET> polysToTest = {
         { "Case 1: Single polygon", testData.holeyCurvedPolySingle },
         //{ "Case 2: Multi polygon", testData.holeyCurvedPolyMulti } // This test fails right now:
-                                                                     // clipper seems to not handle
-                                                                     // multiple outlines correctly
+        // clipper seems to not handle
+        // multiple outlines correctly
     };
 
     for( std::pair<std::string, SHAPE_POLY_SET> testCase : polysToTest )
@@ -145,11 +143,10 @@ BOOST_AUTO_TEST_CASE( TestClearArcs )
 {
     KI_TEST::CommonTestData testData;
 
-    std::map<std::string, SHAPE_POLY_SET> polysToTest = {
-        { "Case 1: Single polygon", testData.holeyCurvedPolySingle },
-        { "Case 2: Intersect polygon", testData.holeyCurvedPolyInter },
-        { "Case 3: Multi polygon", testData.holeyCurvedPolyMulti }
-    };
+    std::map<std::string, SHAPE_POLY_SET> polysToTest = { { "Case 1: Single polygon", testData.holeyCurvedPolySingle },
+                                                          { "Case 2: Intersect polygon",
+                                                            testData.holeyCurvedPolyInter },
+                                                          { "Case 3: Multi polygon", testData.holeyCurvedPolyMulti } };
 
     for( std::pair<std::string, SHAPE_POLY_SET> testCase : polysToTest )
     {

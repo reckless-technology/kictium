@@ -78,9 +78,7 @@ struct FileCleaner
 
 struct DRC_EXCLUSION_BASE_FIXTURE
 {
-    DRC_EXCLUSION_BASE_FIXTURE()
-    {
-    }
+    DRC_EXCLUSION_BASE_FIXTURE() {}
 
     std::string generate_uuid();
     bool        SaveBoardToFile( BOARD* board, const wxString& filename );
@@ -143,8 +141,8 @@ wxString DRC_EXCLUSION_BASE_FIXTURE::stageBoard( const wxString& aBoardNameStem,
         wxString source = KI_TEST::GetPcbnewTestDataDir() + aBoardNameStem + "." + ext;
 
         if( wxFileName::Exists( source ) )
-            BOOST_REQUIRE( wxCopyFile( source, dir.GetPath() + wxFileName::GetPathSeparator() + aBoardNameStem + "."
-                                                       + ext ) );
+            BOOST_REQUIRE(
+                    wxCopyFile( source, dir.GetPath() + wxFileName::GetPathSeparator() + aBoardNameStem + "." + ext ) );
     }
 
     m_stagedDir = dir.GetDirs().Last();
@@ -152,7 +150,7 @@ wxString DRC_EXCLUSION_BASE_FIXTURE::stageBoard( const wxString& aBoardNameStem,
 }
 
 void DRC_EXCLUSION_BASE_FIXTURE::loadBoardAndVerifyInitialExclusions( const wxString& aBoardNameStem,
-                                                            int             aExpectedInitialExclusions )
+                                                                      int             aExpectedInitialExclusions )
 {
     KI_TEST::LoadBoard( m_settingsManager, aBoardNameStem, m_board );
     BOOST_REQUIRE_MESSAGE( m_board,
@@ -191,7 +189,7 @@ void DRC_EXCLUSION_BASE_FIXTURE::createAndVerifyInitialExclusionMarkers()
 }
 
 int DRC_EXCLUSION_BASE_FIXTURE::createAndVerifyAdditionalUnconnectedExclusions( int aAdditionalExclusions,
-                                                                      int aInitialExclusions )
+                                                                                int aInitialExclusions )
 {
     for( int i = 0; i < aAdditionalExclusions; ++i )
     {
@@ -238,8 +236,9 @@ void DRC_EXCLUSION_BASE_FIXTURE::runDrcOnBoard()
 }
 
 void DRC_EXCLUSION_BASE_FIXTURE::saveBoardAndProjectToTempFiles( const wxString& aBoardNameStem, FileCleaner& aCleaner,
-                                                       wxString& aTempBoardFullPath, wxString& aTempProjectFullPath,
-                                                       wxString& aTempBoardStemName, bool aCopyBoardVerbatim )
+                                                                 wxString& aTempBoardFullPath,
+                                                                 wxString& aTempProjectFullPath,
+                                                                 wxString& aTempBoardStemName, bool aCopyBoardVerbatim )
 {
     wxString tempPrefix = m_stagedDir + "/tmp_test_drc_";
     aTempBoardStemName = tempPrefix + aBoardNameStem.ToStdString();
@@ -269,7 +268,8 @@ void DRC_EXCLUSION_BASE_FIXTURE::saveBoardAndProjectToTempFiles( const wxString&
                            "Save project to temporary file: " << aTempProjectFullPath );
 }
 
-void DRC_EXCLUSION_BASE_FIXTURE::reloadBoardAndVerifyExclusions( const wxString& aTempBoardStemName, int aExpectedExclusions )
+void DRC_EXCLUSION_BASE_FIXTURE::reloadBoardAndVerifyExclusions( const wxString& aTempBoardStemName,
+                                                                 int             aExpectedExclusions )
 {
     // clear the current board to ensure a fresh load
     m_board.reset();
@@ -312,8 +312,8 @@ BOOST_FIXTURE_TEST_CASE( DRCUnconnectedExclusionsLoss, DRC_EXCLUSION_SAVE_FIXTUR
     for( const std::pair<wxString, int>& test_params : tests )
     {
         FileCleaner& tempFileCleaner = m_tempFileCleaner;
-        wxString    boardNameStem = test_params.first;
-        int         expectedInitialExclusions = test_params.second;
+        wxString     boardNameStem = test_params.first;
+        int          expectedInitialExclusions = test_params.second;
 
         loadBoardAndVerifyInitialExclusions( stageBoard( boardNameStem, tempFileCleaner ), expectedInitialExclusions );
         createAndVerifyInitialExclusionMarkers();
@@ -345,8 +345,8 @@ BOOST_FIXTURE_TEST_CASE( DRCUnconnectedItemsExclusionsSaveLoad, DRC_EXCLUSION_RE
     for( const std::pair<wxString, int>& test_params : tests )
     {
         FileCleaner& tempFileCleaner = m_tempFileCleaner;
-        wxString    boardNameStem = test_params.first;
-        int         expectedInitialExclusions = test_params.second;
+        wxString     boardNameStem = test_params.first;
+        int          expectedInitialExclusions = test_params.second;
 
         loadBoardAndVerifyInitialExclusions( stageBoard( boardNameStem, tempFileCleaner ), expectedInitialExclusions );
 
@@ -410,18 +410,17 @@ BOOST_FIXTURE_TEST_CASE( DRCExclusionsSurviveProjectRoundTrip, DRC_EXCLUSION_REG
     // board file itself is copied rather than re-saved, so both runs see identical geometry.
 
     FileCleaner& tempFileCleaner = m_tempFileCleaner;
-    wxString    tempBoardPath, tempProjectPath, tempStem;
+    wxString     tempBoardPath, tempProjectPath, tempStem;
 
     KI_TEST::LoadBoard( m_settingsManager, stageBoard( "issue25101", tempFileCleaner ), m_board );
     BOOST_REQUIRE( m_board );
 
     runDrcAndCreateMarkers( m_board.get() );
 
-    auto markerKey =
-        []( const PCB_MARKER* aMarker ) -> std::string
-        {
-            return nlohmann::json( DRC_EXCLUSION::FromMarker( *aMarker ) ).dump();
-        };
+    auto markerKey = []( const PCB_MARKER* aMarker ) -> std::string
+    {
+        return nlohmann::json( DRC_EXCLUSION::FromMarker( *aMarker ) ).dump();
+    };
 
     std::map<std::string, int> keyCounts;
     std::map<std::string, int> expectedKeys;

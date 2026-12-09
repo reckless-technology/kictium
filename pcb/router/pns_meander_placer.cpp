@@ -34,10 +34,11 @@
 
 #include <length_delay_calculation/tuning_profile_parameters_iface.h>
 
-namespace PNS {
+namespace PNS
+{
 
 MEANDER_PLACER::MEANDER_PLACER( ROUTER* aRouter ) :
-    MEANDER_PLACER_BASE( aRouter )
+        MEANDER_PLACER_BASE( aRouter )
 {
     m_currentNode = nullptr;
 
@@ -75,7 +76,7 @@ bool MEANDER_PLACER::Start( const VECTOR2I& aP, ITEM* aStartItem )
     }
 
     m_initialSegment = static_cast<LINKED_ITEM*>( aStartItem );
-    m_currentNode    = nullptr;
+    m_currentNode = nullptr;
     m_currentStart = PNS::HELPERS::GetSnappedStartPoint( m_initialSegment, aP );
 
     m_world = Router()->GetWorld()->Branch();
@@ -122,15 +123,13 @@ bool MEANDER_PLACER::Start( const VECTOR2I& aP, ITEM* aStartItem )
 
 long long int MEANDER_PLACER::origPathLength() const
 {
-    return m_padToDieLength + m_settings.m_signalExtraLength
-            + lineLength( m_tunedPath, m_startPad_n, m_endPad_n );
+    return m_padToDieLength + m_settings.m_signalExtraLength + lineLength( m_tunedPath, m_startPad_n, m_endPad_n );
 }
 
 
 int64_t MEANDER_PLACER::origPathDelay() const
 {
-    return m_padToDieDelay + m_settings.m_signalExtraDelay
-            + lineDelay( m_tunedPath, m_startPad_n, m_endPad_n );
+    return m_padToDieDelay + m_settings.m_signalExtraDelay + lineDelay( m_tunedPath, m_startPad_n, m_endPad_n );
 }
 
 
@@ -146,8 +145,8 @@ void MEANDER_PLACER::calculateTimeDomainTargets()
         // Prefer chain-level target if explicitly set (i.e. not unconstrained and differs from net target)
         bool useSignalTarget = ( m_settings.m_targetSignalLengthDelay.Opt() != MEANDER_SETTINGS::DELAY_UNCONSTRAINED );
 
-        const MINOPTMAX<long long int>& targetDelaySet = useSignalTarget ? m_settings.m_targetSignalLengthDelay
-                                                                         : m_settings.m_targetLengthDelay;
+        const MINOPTMAX<long long int>& targetDelaySet =
+                useSignalTarget ? m_settings.m_targetSignalLengthDelay : m_settings.m_targetLengthDelay;
 
         // Desired overall chain delay values
         int64_t desiredDelayMin = targetDelaySet.Min();
@@ -223,7 +222,7 @@ bool MEANDER_PLACER::Move( const VECTOR2I& aP, ITEM* aEndItem )
     calculateTimeDomainTargets();
 
     return doMove( aP, aEndItem, m_settings.m_targetLength.Opt(), m_settings.m_targetLength.Min(),
-                    m_settings.m_targetLength.Max() );
+                   m_settings.m_targetLength.Max() );
 }
 
 
@@ -320,7 +319,7 @@ bool MEANDER_PLACER::doMove( const VECTOR2I& aP, ITEM* aEndItem [[maybe_unused]]
         {
             if( m->Type() != MT_EMPTY )
             {
-                tuned.Append ( m->CLine( 0 ) );
+                tuned.Append( m->CLine( 0 ) );
                 m_hasMeanders |= m->IsMeander();
             }
         }
@@ -366,7 +365,8 @@ bool MEANDER_PLACER::doMove( const VECTOR2I& aP, ITEM* aEndItem [[maybe_unused]]
 }
 
 
-bool MEANDER_PLACER::FixRoute( const VECTOR2I& aP [[maybe_unused]], ITEM* aEndItem [[maybe_unused]], bool aForceFinish [[maybe_unused]] )
+bool MEANDER_PLACER::FixRoute( const VECTOR2I& aP [[maybe_unused]], ITEM* aEndItem [[maybe_unused]],
+                               bool aForceFinish [[maybe_unused]] )
 {
     if( !m_currentNode )
         return false;
@@ -388,7 +388,7 @@ bool MEANDER_PLACER::AbortPlacement()
 
 bool MEANDER_PLACER::HasPlacedAnything() const
 {
-     return m_currentTrace.SegmentCount() > 0;
+    return m_currentTrace.SegmentCount() > 0;
 }
 
 
@@ -466,4 +466,4 @@ MEANDER_PLACER::TUNING_STATUS MEANDER_PLACER::TuningStatus() const
     return m_lastStatus;
 }
 
-}
+} // namespace PNS

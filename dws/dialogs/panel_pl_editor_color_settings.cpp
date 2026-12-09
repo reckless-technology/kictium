@@ -35,8 +35,8 @@ bool PANEL_PL_EDITOR_COLOR_SETTINGS::TransferDataToWindow()
     PL_EDITOR_SETTINGS* cfg = GetAppSettings<PL_EDITOR_SETTINGS>( "dws" );
     COLOR_SETTINGS*     current = ::GetColorSettings( cfg ? cfg->m_ColorTheme : DEFAULT_THEME );
 
-    int width    = 0;
-    int height   = 0;
+    int width = 0;
+    int height = 0;
     int minwidth = width;
 
     m_themes->Clear();
@@ -81,5 +81,3 @@ void PANEL_PL_EDITOR_COLOR_SETTINGS::ResetPanel()
 {
     m_themes->SetStringSelection( _( "KiCad Default" ) );
 }
-
-

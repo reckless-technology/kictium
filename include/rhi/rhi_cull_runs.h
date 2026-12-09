@@ -56,7 +56,7 @@ struct RHI_RUN_BOUNDS
     float minY = std::numeric_limits<float>::max();
     float maxX = std::numeric_limits<float>::lowest();
     float maxY = std::numeric_limits<float>::lowest();
-    float pixels = RHI_CULL_PIXEL_SLACK;    /**< reach beyond the world bounds, in pixels */
+    float pixels = RHI_CULL_PIXEL_SLACK; /**< reach beyond the world bounds, in pixels */
 
     /**
      * Lowest level of detail among the run's elements, 0 when one is always shown. The run shows nothing
@@ -192,7 +192,7 @@ struct RHI_CULL_VIEW
     float maxX = 0.0f;
     float maxY = 0.0f;
     float worldPerPixel = 0.0f;
-    float viewScale = 0.0f;     /**< the view's scale, which the elements' levels of detail are compared with */
+    float viewScale = 0.0f; /**< the view's scale, which the elements' levels of detail are compared with */
     bool  valid = false;
 
     bool Reaches( const RHI_RUN_BOUNDS& aRun ) const
@@ -276,7 +276,7 @@ struct RHI_CULL_COUNT
 {
     uint64_t runs = 0;
     uint64_t drawn = 0;
-    uint64_t draws = 0;     /**< stretches drawn, each one draw call */
+    uint64_t draws = 0; /**< stretches drawn, each one draw call */
 };
 
 
@@ -365,8 +365,8 @@ inline bool RhiRangeReaches( const LAYER_RANGE& aRange, const RHI_CULL_VIEW& aVi
 
     for( int shape = 0; shape < RHI_SHAPES && !reaches; ++shape )
     {
-        RhiForVisibleStretches( &runs.runs[shape], RhiCullRunLength( shape ), aRange.start[shape],
-                                aRange.count[shape], aView, found );
+        RhiForVisibleStretches( &runs.runs[shape], RhiCullRunLength( shape ), aRange.start[shape], aRange.count[shape],
+                                aView, found );
         RhiForVisibleStretches( &runs.negRuns[shape], RhiCullRunLength( shape ), aRange.negStart[shape],
                                 aRange.negCount[shape], aView, found );
     }

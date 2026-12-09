@@ -30,18 +30,8 @@
 #include "plugins/3dapi/c3dmodel.h"
 
 
-static const std::string node_names[S3D::SGTYPE_END + 1] = {
-    "TXFM",
-    "APP",
-    "COL",
-    "COLIDX",
-    "FACE",
-    "COORD",
-    "COORDIDX",
-    "NORM",
-    "SHAPE",
-    "INVALID"
-};
+static const std::string node_names[S3D::SGTYPE_END + 1] = { "TXFM",  "APP",      "COL",  "COLIDX", "FACE",
+                                                             "COORD", "COORDIDX", "NORM", "SHAPE",  "INVALID" };
 
 
 static std::atomic_uint node_counts[S3D::SGTYPE_END] = { 1, 1, 1, 1, 1, 1, 1, 1, 1 };
@@ -86,12 +76,12 @@ SGNODE::~SGNODE()
     if( m_Association )
         *m_Association = nullptr;
 
-    std::list< SGNODE* >::iterator sBP = m_BackPointers.begin();
-    std::list< SGNODE* >::iterator eBP = m_BackPointers.end();
+    std::list<SGNODE*>::iterator sBP = m_BackPointers.begin();
+    std::list<SGNODE*>::iterator eBP = m_BackPointers.end();
 
     while( sBP != eBP )
     {
-        (*sBP)->unlinkRefNode( this );
+        ( *sBP )->unlinkRefNode( this );
         ++sBP;
     }
 }
@@ -168,8 +158,7 @@ void SGNODE::addNodeRef( SGNODE* aNode )
     if( nullptr == aNode )
         return;
 
-    std::list< SGNODE* >::iterator np =
-        std::find( m_BackPointers.begin(), m_BackPointers.end(), aNode );
+    std::list<SGNODE*>::iterator np = std::find( m_BackPointers.begin(), m_BackPointers.end(), aNode );
 
     if( np != m_BackPointers.end() )
         return;
@@ -183,8 +172,7 @@ void SGNODE::delNodeRef( const SGNODE* aNode )
     if( nullptr == aNode )
         return;
 
-    std::list< SGNODE* >::iterator np =
-        std::find( m_BackPointers.begin(), m_BackPointers.end(), aNode );
+    std::list<SGNODE*>::iterator np = std::find( m_BackPointers.begin(), m_BackPointers.end(), aNode );
 
     if( np != m_BackPointers.end() )
     {
@@ -192,11 +180,10 @@ void SGNODE::delNodeRef( const SGNODE* aNode )
         return;
     }
 
-    wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [BUG] delNodeRef() did not find its target, this "
-                                 "node type %d, referenced node type %d" ),
-                __FILE__, __FUNCTION__, __LINE__,
-                m_SGtype,
-                aNode->GetNodeType() );
+    wxLogTrace( MASK_3D_SG,
+                wxT( "%s:%s:%d * [BUG] delNodeRef() did not find its target, this "
+                     "node type %d, referenced node type %d" ),
+                __FILE__, __FUNCTION__, __LINE__, m_SGtype, aNode->GetNodeType() );
 }
 
 
@@ -210,8 +197,9 @@ void SGNODE::AssociateWrapper( SGNODE** aWrapperRef ) noexcept
     {
         *m_Association = nullptr;
 
-        wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [WARNING] association being broken with "
-                                     "previous wrapper" ),
+        wxLogTrace( MASK_3D_SG,
+                    wxT( "%s:%s:%d * [WARNING] association being broken with "
+                         "previous wrapper" ),
                     __FILE__, __FUNCTION__, __LINE__ );
     }
 
@@ -233,7 +221,7 @@ void SGNODE::DisassociateWrapper( SGNODE** aWrapperRef ) noexcept
 
 void SGNODE::ResetNodeIndex( void ) noexcept
 {
-    for( int i = 0; i < (int)S3D::SGTYPE_END; ++i )
+    for( int i = 0; i < (int) S3D::SGTYPE_END; ++i )
         node_counts[i].store( 1, std::memory_order_relaxed );
 }
 
@@ -244,9 +232,9 @@ bool S3D::GetMatIndex( MATLIST& aList, SGNODE* aNode, int& aIndex )
 
     wxCHECK( aNode && S3D::SGTYPE_APPEARANCE == aNode->GetNodeType(), false );
 
-    SGAPPEARANCE* node = (SGAPPEARANCE*)aNode;
+    SGAPPEARANCE* node = (SGAPPEARANCE*) aNode;
 
-    std::map< SGAPPEARANCE const*, int >::iterator it = aList.matmap.find( node );
+    std::map<SGAPPEARANCE const*, int>::iterator it = aList.matmap.find( node );
 
     if( it != aList.matmap.end() )
     {
@@ -254,7 +242,7 @@ bool S3D::GetMatIndex( MATLIST& aList, SGNODE* aNode, int& aIndex )
         return true;
     }
 
-    int idx = (int)aList.matorder.size();
+    int idx = (int) aList.matorder.size();
     aList.matorder.push_back( node );
     aList.matmap.emplace( node, idx );
     aIndex = idx;
@@ -285,31 +273,31 @@ void S3D::FREE_SMESH( SMESH& aMesh ) noexcept
 {
     if( nullptr != aMesh.m_Positions )
     {
-        delete [] aMesh.m_Positions;
+        delete[] aMesh.m_Positions;
         aMesh.m_Positions = nullptr;
     }
 
     if( nullptr != aMesh.m_Normals )
     {
-        delete [] aMesh.m_Normals;
+        delete[] aMesh.m_Normals;
         aMesh.m_Normals = nullptr;
     }
 
     if( nullptr != aMesh.m_Texcoords )
     {
-        delete [] aMesh.m_Texcoords;
+        delete[] aMesh.m_Texcoords;
         aMesh.m_Texcoords = nullptr;
     }
 
     if( nullptr != aMesh.m_Color )
     {
-        delete [] aMesh.m_Color;
+        delete[] aMesh.m_Color;
         aMesh.m_Color = nullptr;
     }
 
     if( nullptr != aMesh.m_FaceIdx )
     {
-        delete [] aMesh.m_FaceIdx;
+        delete[] aMesh.m_FaceIdx;
         aMesh.m_FaceIdx = nullptr;
     }
 
@@ -323,7 +311,7 @@ void S3D::FREE_S3DMODEL( S3DMODEL& aModel )
 {
     if( nullptr != aModel.m_Materials )
     {
-        delete [] aModel.m_Materials;
+        delete[] aModel.m_Materials;
         aModel.m_Materials = nullptr;
     }
 
@@ -334,7 +322,7 @@ void S3D::FREE_S3DMODEL( S3DMODEL& aModel )
         for( unsigned int i = 0; i < aModel.m_MeshesSize; ++i )
             FREE_SMESH( aModel.m_Meshes[i] );
 
-        delete [] aModel.m_Meshes;
+        delete[] aModel.m_Meshes;
         aModel.m_Meshes = nullptr;
     }
 

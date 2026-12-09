@@ -63,11 +63,9 @@ BOOST_FIXTURE_TEST_SUITE( Issue24220HierarchicalBusNetclass, ISSUE24220_FIXTURE 
 // schematic painter uses) returns the expected ADI class for the bus member nets.
 BOOST_AUTO_TEST_CASE( NetSettingsResolvesBusMemberToAdi )
 {
-    KI_TEST::LoadSchematic( m_settingsManager, wxT( "netlists/issue24220/issue24220" ),
-                            m_schematic );
+    KI_TEST::LoadSchematic( m_settingsManager, wxT( "netlists/issue24220/issue24220" ), m_schematic );
 
-    std::shared_ptr<NET_SETTINGS>& netSettings =
-            m_schematic->Project().GetProjectFile().m_NetSettings;
+    std::shared_ptr<NET_SETTINGS>& netSettings = m_schematic->Project().GetProjectFile().m_NetSettings;
 
     BOOST_REQUIRE( netSettings );
 
@@ -75,12 +73,8 @@ BOOST_AUTO_TEST_CASE( NetSettingsResolvesBusMemberToAdi )
     // GetEffectiveNetClass composites it with the Default netclass to fill in
     // the rest.  The composite's name leads with "ADI" so users still see the
     // matching class in netlist/UI output.
-    BOOST_CHECK( netSettings->GetEffectiveNetClass( wxT( "/AD.1" ) )
-                         ->GetName()
-                         .StartsWith( wxT( "ADI" ) ) );
-    BOOST_CHECK( netSettings->GetEffectiveNetClass( wxT( "/AD.2" ) )
-                         ->GetName()
-                         .StartsWith( wxT( "ADI" ) ) );
+    BOOST_CHECK( netSettings->GetEffectiveNetClass( wxT( "/AD.1" ) )->GetName().StartsWith( wxT( "ADI" ) ) );
+    BOOST_CHECK( netSettings->GetEffectiveNetClass( wxT( "/AD.2" ) )->GetName().StartsWith( wxT( "ADI" ) ) );
 }
 
 
@@ -90,11 +84,9 @@ BOOST_AUTO_TEST_CASE( NetSettingsResolvesBusMemberToAdi )
 // driver SCH_ITEM is null and the lookup was falling back via that path.
 BOOST_AUTO_TEST_CASE( XmlExportClassMatchesNetSettings )
 {
-    KI_TEST::LoadSchematic( m_settingsManager, wxT( "netlists/issue24220/issue24220" ),
-                            m_schematic );
+    KI_TEST::LoadSchematic( m_settingsManager, wxT( "netlists/issue24220/issue24220" ), m_schematic );
 
-    std::shared_ptr<NET_SETTINGS>& netSettings =
-            m_schematic->Project().GetProjectFile().m_NetSettings;
+    std::shared_ptr<NET_SETTINGS>& netSettings = m_schematic->Project().GetProjectFile().m_NetSettings;
 
     BOOST_REQUIRE( netSettings );
 
@@ -106,8 +98,8 @@ BOOST_AUTO_TEST_CASE( XmlExportClassMatchesNetSettings )
         wxRemoveFile( netFile.GetFullPath() );
 
     WX_STRING_REPORTER                    reporter;
-    std::unique_ptr<NETLIST_EXPORTER_XML> exporter = std::make_unique<NETLIST_EXPORTER_XML>( m_schematic.get(),
-                                                                                             nullptr );
+    std::unique_ptr<NETLIST_EXPORTER_XML> exporter =
+            std::make_unique<NETLIST_EXPORTER_XML>( m_schematic.get(), nullptr );
 
     bool success = exporter->WriteNetlist( netFile.GetFullPath(), 0, reporter );
     BOOST_REQUIRE( success );
@@ -139,14 +131,13 @@ BOOST_AUTO_TEST_CASE( XmlExportClassMatchesNetSettings )
         if( net->GetName() != wxT( "net" ) )
             continue;
 
-        wxString netName  = net->GetAttribute( wxT( "name" ), wxEmptyString );
+        wxString netName = net->GetAttribute( wxT( "name" ), wxEmptyString );
         wxString netClass = net->GetAttribute( wxT( "class" ), wxEmptyString );
 
         if( netName != wxT( "/AD.1" ) && netName != wxT( "/AD.2" ) )
             continue;
 
-        std::shared_ptr<NETCLASS> expected =
-                netSettings->GetEffectiveNetClass( netName );
+        std::shared_ptr<NETCLASS> expected = netSettings->GetEffectiveNetClass( netName );
 
         BOOST_REQUIRE( expected );
         BOOST_TEST_INFO( "net=" << netName );

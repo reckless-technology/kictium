@@ -40,10 +40,7 @@ public:
 private:
     struct less
     {
-        bool operator()( const wxString& lhs, const wxString& rhs ) const
-        {
-            return Compare( lhs, rhs ) < 0;
-        }
+        bool operator()( const wxString& lhs, const wxString& rhs ) const { return Compare( lhs, rhs ) < 0; }
     };
 
     typedef std::set<wxString, less> container_type;
@@ -51,8 +48,8 @@ private:
     static wxString getNextSymbol( const wxString& str, wxString::size_type& cursor );
 
 public:
-    typedef container_type::value_type value_type;
-    typedef container_type::iterator iterator;
+    typedef container_type::value_type     value_type;
+    typedef container_type::iterator       iterator;
     typedef container_type::const_iterator const_iterator;
 
     void insert( value_type const& v )
@@ -69,12 +66,12 @@ public:
 
     container_type::size_type size() const { return pins.size(); }
 
-    iterator begin() { return pins.begin(); }
-    iterator end() { return pins.end(); }
+    iterator       begin() { return pins.begin(); }
+    iterator       end() { return pins.end(); }
     const_iterator begin() const { return pins.begin(); }
     const_iterator end() const { return pins.end(); }
 
 private:
-    container_type pins;
+    container_type     pins;
     std::set<wxString> duplicate_pins;
 };

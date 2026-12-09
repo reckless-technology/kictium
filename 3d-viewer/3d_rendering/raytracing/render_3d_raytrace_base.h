@@ -38,10 +38,10 @@ class PAD;
 class PCB_VIA;
 
 /// Vector of materials.
-typedef std::vector< BLINN_PHONG_MATERIAL > MODEL_MATERIALS;
+typedef std::vector<BLINN_PHONG_MATERIAL> MODEL_MATERIALS;
 
 /// Maps a #S3DMODEL pointer with a created BLINN_PHONG_MATERIAL vector.
-typedef std::map< const S3DMODEL* , MODEL_MATERIALS > MAP_MODEL_MATERIALS;
+typedef std::map<const S3DMODEL*, MODEL_MATERIALS> MAP_MODEL_MATERIALS;
 
 typedef enum
 {
@@ -76,36 +76,32 @@ public:
      */
     void InvalidateHitTesting();
 
-    BOARD_ITEM *IntersectBoardItem( const RAY& aRay );
+    BOARD_ITEM* IntersectBoardItem( const RAY& aRay );
 
 protected:
     virtual void initPbo() = 0;
     virtual void deletePbo() = 0;
     void createItemsFromContainer( const BVH_CONTAINER_2D* aContainer2d, PCB_LAYER_ID aLayer_id,
-                                   const MATERIAL* aMaterialLayer, const SFVEC3F& aLayerColor,
-                                   float aLayerZOffset );
+                                   const MATERIAL* aMaterialLayer, const SFVEC3F& aLayerColor, float aLayerZOffset );
 
     void restartRenderState();
     void renderTracing( uint8_t* ptrPBO );
     void postProcessShading( uint8_t* ptrPBO );
     void postProcessBlurFinish( uint8_t* ptrPBO );
-    void renderBlockTracing( uint8_t* ptrPBO , signed int iBlock );
-    void renderFinalColor( uint8_t* ptrPBO, const SFVEC4F& rgbColor,
-                           bool applyColorSpaceConversion );
+    void renderBlockTracing( uint8_t* ptrPBO, signed int iBlock );
+    void renderFinalColor( uint8_t* ptrPBO, const SFVEC4F& rgbColor, bool applyColorSpaceConversion );
 
-    void renderRayPackets( const SFVEC4F* bgColorY, const RAY* aRayPkt, HITINFO_PACKET* aHitPacket,
-                           bool is_testShadow, SFVEC4F* aOutHitColor );
+    void renderRayPackets( const SFVEC4F* bgColorY, const RAY* aRayPkt, HITINFO_PACKET* aHitPacket, bool is_testShadow,
+                           SFVEC4F* aOutHitColor );
 
     void renderAntiAliasPackets( const SFVEC4F* aBgColorY, const HITINFO_PACKET* aHitPck_X0Y0,
-                                 const HITINFO_PACKET* aHitPck_AA_X1Y1, const RAY* aRayPck,
-                                 SFVEC4F* aOutHitColor );
+                                 const HITINFO_PACKET* aHitPck_AA_X1Y1, const RAY* aRayPck, SFVEC4F* aOutHitColor );
 
     // Materials
     void setupMaterials();
 
-    SFVEC4F shadeHit( const SFVEC4F& aBgColor, const RAY& aRay, HITINFO& aHitInfo,
-                      bool aIsInsideObject, unsigned int aRecursiveLevel,
-                      bool is_testShadow ) const;
+    SFVEC4F shadeHit( const SFVEC4F& aBgColor, const RAY& aRay, HITINFO& aHitInfo, bool aIsInsideObject,
+                      unsigned int aRecursiveLevel, bool is_testShadow ) const;
 
     /**
      * Create one or more 3D objects form a 2D object and Z positions.
@@ -113,26 +109,23 @@ protected:
      * It tries to optimize some types of objects that will be faster to trace than the
      * LAYER_ITEM object.
      */
-    void createObject( CONTAINER_3D& aDstContainer, const OBJECT_2D* aObject2D, float aZMin,
-                       float aZMax, const MATERIAL* aMaterial, const SFVEC3F& aObjColor );
+    void createObject( CONTAINER_3D& aDstContainer, const OBJECT_2D* aObject2D, float aZMin, float aZMax,
+                       const MATERIAL* aMaterial, const SFVEC3F& aObjColor );
 
     void addPadsAndVias();
     void insertHole( const PCB_VIA* aVia );
     void insertHole( const PAD* aPad );
-    void addCounterborePlating( const BOARD_ITEM& aSource, const SFVEC2F& aCenter,
-                                float aInnerRadius, float aDepth, float aSurfaceZ,
-                                bool aIsFront );
-    void addCountersinkPlating( const SFVEC2F& aCenter, float aTopInnerRadius,
-                                float aBottomInnerRadius, float aSurfaceZ, float aDepth,
-                                bool aIsFront );
+    void addCounterborePlating( const BOARD_ITEM& aSource, const SFVEC2F& aCenter, float aInnerRadius, float aDepth,
+                                float aSurfaceZ, bool aIsFront );
+    void addCountersinkPlating( const SFVEC2F& aCenter, float aTopInnerRadius, float aBottomInnerRadius,
+                                float aSurfaceZ, float aDepth, bool aIsFront );
     void backfillPostMachine();
     void load3DModels( CONTAINER_3D& aDstContainer, bool aSkipMaterialInformation, std::stop_token aStop = {} );
     void addPlaceholderToRaytracer( CONTAINER_3D& aDstContainer, const FOOTPRINT* aFootprint,
                                     const glm::mat4& aFpMatrix, bool aHasExtrudedBody = false, float aOpacity = 1.0f );
     bool addExtrudedBodyToRaytracer( CONTAINER_3D& aDstContainer, const FOOTPRINT* aFootprint );
-    void addModels( CONTAINER_3D& aDstContainer, const S3DMODEL* a3DModel,
-                    const glm::mat4& aModelMatrix, float aFPOpacity,
-                    bool aSkipMaterialInformation, BOARD_ITEM* aBoardItem );
+    void addModels( CONTAINER_3D& aDstContainer, const S3DMODEL* a3DModel, const glm::mat4& aModelMatrix,
+                    float aFPOpacity, bool aSkipMaterialInformation, BOARD_ITEM* aBoardItem );
 
     MODEL_MATERIALS* getModelMaterial( const S3DMODEL* a3DModel );
 
@@ -192,7 +185,7 @@ protected:
     /// Store the list of created objects special for RT that will be clear in the end.
     CONTAINER_2D m_containerWithObjectsToDelete;
 
-    CONTAINER_2D* m_outlineBoard2dObjects;
+    CONTAINER_2D*     m_outlineBoard2dObjects;
     BVH_CONTAINER_2D* m_antioutlineBoard2dObjects;
 
     std::unique_ptr<ACCELERATOR_3D> m_accelerator;
@@ -207,13 +200,13 @@ protected:
     wxSize m_oldWindowsSize;
 
     /// Encode Morton code positions.
-    std::vector< SFVEC2UI > m_blockPositions;
+    std::vector<SFVEC2UI> m_blockPositions;
 
     /// Flag if a position was already processed (cleared each new render).
-    std::vector< int > m_blockPositionsWasProcessed;
+    std::vector<int> m_blockPositionsWasProcessed;
 
     /// Encode the Morton code positions (on fast preview mode).
-    std::vector< SFVEC2UI > m_blockPositionsFast;
+    std::vector<SFVEC2UI> m_blockPositionsFast;
 
     SFVEC2UI m_realBufferSize;
     SFVEC2UI m_fastPreviewModeSize;

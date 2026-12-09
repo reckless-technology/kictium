@@ -28,11 +28,13 @@
 class LAYER_GRID_TABLE : public wxGridTableBase
 {
     std::vector<std::pair<PCB_LAYER_ID, PCB_LAYER_ID>> m_layers;
-    int m_layerCount;
+    int                                                m_layerCount;
 
 public:
-    LAYER_GRID_TABLE( int layerCount ) : m_layerCount( layerCount )
-    { }
+    LAYER_GRID_TABLE( int layerCount ) :
+            m_layerCount( layerCount )
+    {
+    }
 
     int GetNumberRows() override { return m_layerCount; }
     int GetNumberCols() override { return 2; }
@@ -48,7 +50,9 @@ public:
     }
 
     wxString GetValue( int row [[maybe_unused]], int col [[maybe_unused]] ) override { return "undefined"; }
-    void SetValue( int row [[maybe_unused]], int col [[maybe_unused]], const wxString& value [[maybe_unused]] ) override { }
+    void SetValue( int row [[maybe_unused]], int col [[maybe_unused]], const wxString& value [[maybe_unused]] ) override
+    {
+    }
 
     long GetValueAsLong( int row, int col ) override
     {
@@ -58,7 +62,7 @@ public:
         if( col < 0 || col >= 2 )
             return -1;
 
-        return col == 0 ? m_layers[ row ].first : m_layers[ row ].second;
+        return col == 0 ? m_layers[row].first : m_layers[row].second;
     }
 
     void SetValueAsLong( int row, int col, long value ) override
@@ -67,18 +71,17 @@ public:
             return;
 
         // Ensure there is room in m_layers to store value
-        while( row >= (int)m_layers.size() )
+        while( row >= (int) m_layers.size() )
         {
             m_layers.emplace_back( F_Cu, F_Cu );
         }
 
-        col == 0 ? m_layers[row].first = ToLAYER_ID( value )
-                 : m_layers[row].second = ToLAYER_ID( value );
+        col == 0 ? m_layers[row].first = ToLAYER_ID( value ) : m_layers[row].second = ToLAYER_ID( value );
     }
 };
 
 
-DIALOG_SWAP_LAYERS::DIALOG_SWAP_LAYERS( PCB_BASE_EDIT_FRAME* aParent,
+DIALOG_SWAP_LAYERS::DIALOG_SWAP_LAYERS( PCB_BASE_EDIT_FRAME*                  aParent,
                                         std::map<PCB_LAYER_ID, PCB_LAYER_ID>& aLayerMap ) :
         DIALOG_SWAP_LAYERS_BASE( aParent ),
         m_parent( aParent ),
@@ -105,7 +108,7 @@ DIALOG_SWAP_LAYERS::~DIALOG_SWAP_LAYERS()
 bool DIALOG_SWAP_LAYERS::TransferDataToWindow()
 {
     LSET enabledCopperLayers = LSET::AllCuMask( m_parent->GetBoard()->GetCopperLayerCount() );
-    int row = 0;
+    int  row = 0;
 
     LSEQ enabledCopperLayerUIList = enabledCopperLayers.UIOrder();
 
@@ -136,9 +139,9 @@ bool DIALOG_SWAP_LAYERS::TransferDataFromWindow()
     if( !m_grid->CommitPendingChanges() )
         return false;
 
-    LSET enabledCopperLayers = LSET::AllCuMask( m_parent->GetBoard()->GetCopperLayerCount() );
+    LSET             enabledCopperLayers = LSET::AllCuMask( m_parent->GetBoard()->GetCopperLayerCount() );
     wxGridTableBase* table = m_grid->GetTable();
-    int row = 0;
+    int              row = 0;
 
     LSEQ enabledCopperLayerUIList = enabledCopperLayers.UIOrder();
 
@@ -147,7 +150,7 @@ bool DIALOG_SWAP_LAYERS::TransferDataFromWindow()
         int dest = table->GetValueAsLong( row++, 1 );
 
         if( dest >= 0 && dest < PCB_LAYER_ID_COUNT && enabledCopperLayers.test( dest ) )
-            m_layerMap[ layer ] = ToLAYER_ID( dest );
+            m_layerMap[layer] = ToLAYER_ID( dest );
     }
 
     return true;
@@ -170,5 +173,3 @@ void DIALOG_SWAP_LAYERS::OnSize( wxSizeEvent& event )
 
     event.Skip();
 }
-
-

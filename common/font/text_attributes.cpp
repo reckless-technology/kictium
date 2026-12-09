@@ -22,20 +22,20 @@
 
 
 TEXT_ATTRIBUTES::TEXT_ATTRIBUTES( KIFONT::FONT* aFont ) :
-    m_Font( aFont ),
-    m_Halign( GR_TEXT_H_ALIGN_CENTER ),
-    m_Valign( GR_TEXT_V_ALIGN_CENTER ),
-    m_Angle( ANGLE_0 ),
-    m_LineSpacing( 1.0 ),
-    m_StrokeWidth( 0 ),
-    m_Italic( false ),
-    m_Bold( false ),
-    m_Underlined( false ),
-    m_Hover( false ),
-    m_Color( KIGFX::COLOR4D::UNSPECIFIED ),
-    m_Mirrored( false ),
-    m_Multiline( true ),
-    m_KeepUpright( false )
+        m_Font( aFont ),
+        m_Halign( GR_TEXT_H_ALIGN_CENTER ),
+        m_Valign( GR_TEXT_V_ALIGN_CENTER ),
+        m_Angle( ANGLE_0 ),
+        m_LineSpacing( 1.0 ),
+        m_StrokeWidth( 0 ),
+        m_Italic( false ),
+        m_Bold( false ),
+        m_Underlined( false ),
+        m_Hover( false ),
+        m_Color( KIGFX::COLOR4D::UNSPECIFIED ),
+        m_Mirrored( false ),
+        m_Multiline( true ),
+        m_KeepUpright( false )
 {
 }
 
@@ -106,7 +106,7 @@ std::ostream& operator<<( std::ostream& aStream, const TEXT_ATTRIBUTES& aAttribu
 {
     aStream << "Font: \"";
 
-    if ( aAttributes.m_Font )
+    if( aAttributes.m_Font )
         aStream << *aAttributes.m_Font;
     else
         aStream << "UNDEFINED";

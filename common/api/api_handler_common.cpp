@@ -49,8 +49,7 @@ API_HANDLER_COMMON::API_HANDLER_COMMON() :
         API_HANDLER()
 {
     registerHandler<commands::GetVersion, GetVersionResponse>( &API_HANDLER_COMMON::handleGetVersion );
-    registerHandler<GetKiCadBinaryPath, PathResponse>(
-            &API_HANDLER_COMMON::handleGetKiCadBinaryPath );
+    registerHandler<GetKiCadBinaryPath, PathResponse>( &API_HANDLER_COMMON::handleGetKiCadBinaryPath );
     registerHandler<GetPaths, GetPathsResponse>( &API_HANDLER_COMMON::handleGetPaths );
     registerHandler<GetNetClasses, NetClassesResponse>( &API_HANDLER_COMMON::handleGetNetClasses );
     registerHandler<SetNetClasses, Empty>( &API_HANDLER_COMMON::handleSetNetClasses );
@@ -59,31 +58,20 @@ API_HANDLER_COMMON::API_HANDLER_COMMON() :
     registerHandler<SetNetClassAssignments, Empty>( &API_HANDLER_COMMON::handleSetNetClassAssignments );
     registerHandler<Ping, Empty>( &API_HANDLER_COMMON::handlePing );
     registerHandler<GetTextExtents, types::Box2>( &API_HANDLER_COMMON::handleGetTextExtents );
-    registerHandler<GetTextAsShapes, GetTextAsShapesResponse>(
-            &API_HANDLER_COMMON::handleGetTextAsShapes );
-    registerHandler<ExpandTextVariables, ExpandTextVariablesResponse>(
-            &API_HANDLER_COMMON::handleExpandTextVariables );
-    registerHandler<GetPluginSettingsPath, StringResponse>(
-            &API_HANDLER_COMMON::handleGetPluginSettingsPath );
-    registerHandler<GetTextVariables, project::TextVariables>(
-            &API_HANDLER_COMMON::handleGetTextVariables );
-    registerHandler<SetTextVariables, Empty>(
-            &API_HANDLER_COMMON::handleSetTextVariables );
-    registerHandler<OpenDocument, OpenDocumentResponse>(
-            &API_HANDLER_COMMON::handleOpenDocument );
-    registerHandler<CloseDocument, Empty>(
-            &API_HANDLER_COMMON::handleCloseDocument );
-    registerHandler<CloseAllDocuments, Empty>(
-            &API_HANDLER_COMMON::handleCloseAllDocuments );
-    registerHandler<CreateDocument, OpenDocumentResponse>(
-            &API_HANDLER_COMMON::handleCreateDocument );
-    registerHandler<tasks::GetTaskStatus, tasks::TaskStatusResponse>(
-            &API_HANDLER_COMMON::handleGetTaskStatus, true );
+    registerHandler<GetTextAsShapes, GetTextAsShapesResponse>( &API_HANDLER_COMMON::handleGetTextAsShapes );
+    registerHandler<ExpandTextVariables, ExpandTextVariablesResponse>( &API_HANDLER_COMMON::handleExpandTextVariables );
+    registerHandler<GetPluginSettingsPath, StringResponse>( &API_HANDLER_COMMON::handleGetPluginSettingsPath );
+    registerHandler<GetTextVariables, project::TextVariables>( &API_HANDLER_COMMON::handleGetTextVariables );
+    registerHandler<SetTextVariables, Empty>( &API_HANDLER_COMMON::handleSetTextVariables );
+    registerHandler<OpenDocument, OpenDocumentResponse>( &API_HANDLER_COMMON::handleOpenDocument );
+    registerHandler<CloseDocument, Empty>( &API_HANDLER_COMMON::handleCloseDocument );
+    registerHandler<CloseAllDocuments, Empty>( &API_HANDLER_COMMON::handleCloseAllDocuments );
+    registerHandler<CreateDocument, OpenDocumentResponse>( &API_HANDLER_COMMON::handleCreateDocument );
+    registerHandler<tasks::GetTaskStatus, tasks::TaskStatusResponse>( &API_HANDLER_COMMON::handleGetTaskStatus, true );
 }
 
 
-HANDLER_RESULT<GetVersionResponse> API_HANDLER_COMMON::handleGetVersion(
-        const HANDLER_CONTEXT<commands::GetVersion>& )
+HANDLER_RESULT<GetVersionResponse> API_HANDLER_COMMON::handleGetVersion( const HANDLER_CONTEXT<commands::GetVersion>& )
 {
     GetVersionResponse reply;
 
@@ -98,15 +86,15 @@ HANDLER_RESULT<GetVersionResponse> API_HANDLER_COMMON::handleGetVersion(
 }
 
 
-HANDLER_RESULT<PathResponse> API_HANDLER_COMMON::handleGetKiCadBinaryPath(
-        const HANDLER_CONTEXT<GetKiCadBinaryPath>& aCtx )
+HANDLER_RESULT<PathResponse>
+API_HANDLER_COMMON::handleGetKiCadBinaryPath( const HANDLER_CONTEXT<GetKiCadBinaryPath>& aCtx )
 {
     wxFileName fn( wxEmptyString, wxString::FromUTF8( aCtx.Request.binary_name() ) );
 #ifdef _WIN32
     fn.SetExt( wxT( "exe" ) );
 #endif
 
-    wxString path = FindKicadFile( fn.GetFullName() );
+    wxString     path = FindKicadFile( fn.GetFullName() );
     PathResponse reply;
     reply.set_path( path.ToUTF8() );
     return reply;
@@ -114,7 +102,7 @@ HANDLER_RESULT<PathResponse> API_HANDLER_COMMON::handleGetKiCadBinaryPath(
 
 
 tl::expected<bool, ApiResponseStatus> API_HANDLER_COMMON::validateProject( const ProjectSpecifier& aProject,
-                                                                           bool aAllowEmpty )
+                                                                           bool                    aAllowEmpty )
 {
     if( !aAllowEmpty && ( aProject.name().empty() || aProject.path().empty() ) )
     {
@@ -138,9 +126,8 @@ tl::expected<bool, ApiResponseStatus> API_HANDLER_COMMON::validateProject( const
     {
         ApiResponseStatus e;
         e.set_status( ApiStatusCode::AS_BAD_REQUEST );
-        e.set_error_message( fmt::format( "the requested project {} is not open at path {}",
-                                          aProject.name(),
-                                          aProject.path() ) );
+        e.set_error_message(
+                fmt::format( "the requested project {} is not open at path {}", aProject.name(), aProject.path() ) );
         return tl::unexpected( e );
     }
 
@@ -195,7 +182,7 @@ HANDLER_RESULT<Empty> API_HANDLER_COMMON::handleSetNetClasses( const HANDLER_CON
     for( const kiapi::common::project::NetClass& ncProto : aCtx.Request.net_classes() )
     {
         wxString name = wxString::FromUTF8( ncProto.name() );
-        bool deserialized = false;
+        bool     deserialized = false;
 
         if( any.PackFrom( ncProto ) )
         {
@@ -273,17 +260,16 @@ API_HANDLER_COMMON::handleSetNetClassAssignments( const HANDLER_CONTEXT<SetNetCl
     for( const wxString& name : netSettings->GetNetclasses() | std::views::keys )
         knownNetclasses.insert( name );
 
-    auto checkNetclassName =
-            [&]( const std::string& aName, const char* aKind ) -> std::optional<ApiResponseStatus>
-            {
-                if( knownNetclasses.contains( wxString::FromUTF8( aName ) ) )
-                    return std::nullopt;
+    auto checkNetclassName = [&]( const std::string& aName, const char* aKind ) -> std::optional<ApiResponseStatus>
+    {
+        if( knownNetclasses.contains( wxString::FromUTF8( aName ) ) )
+            return std::nullopt;
 
-                ApiResponseStatus e;
-                e.set_status( ApiStatusCode::AS_BAD_REQUEST );
-                e.set_error_message( fmt::format( "unknown netclass '{}' in {} assignment", aName, aKind ) );
-                return e;
-            };
+        ApiResponseStatus e;
+        e.set_status( ApiStatusCode::AS_BAD_REQUEST );
+        e.set_error_message( fmt::format( "unknown netclass '{}' in {} assignment", aName, aKind ) );
+        return e;
+    };
 
     for( const project::NetClassAssignment& assignment : aCtx.Request.assignments() )
     {
@@ -372,7 +358,7 @@ HANDLER_RESULT<Empty> API_HANDLER_COMMON::handlePing( const HANDLER_CONTEXT<Ping
 
 HANDLER_RESULT<types::Box2> API_HANDLER_COMMON::handleGetTextExtents( const HANDLER_CONTEXT<GetTextExtents>& aCtx )
 {
-    EDA_TEXT text( pcbIUScale );
+    EDA_TEXT              text( pcbIUScale );
     google::protobuf::Any any;
 
     if( !any.PackFrom( aCtx.Request.text() ) || !text.Deserialize( any ) )
@@ -385,7 +371,7 @@ HANDLER_RESULT<types::Box2> API_HANDLER_COMMON::handleGetTextExtents( const HAND
 
     types::Box2 response;
 
-    BOX2I bbox = text.GetTextBox( nullptr );
+    BOX2I     bbox = text.GetTextBox( nullptr );
     EDA_ANGLE angle = text.GetTextAngle();
 
     if( !angle.IsZero() )
@@ -400,14 +386,14 @@ HANDLER_RESULT<types::Box2> API_HANDLER_COMMON::handleGetTextExtents( const HAND
 }
 
 
-HANDLER_RESULT<GetTextAsShapesResponse> API_HANDLER_COMMON::handleGetTextAsShapes(
-        const HANDLER_CONTEXT<GetTextAsShapes>& aCtx )
+HANDLER_RESULT<GetTextAsShapesResponse>
+API_HANDLER_COMMON::handleGetTextAsShapes( const HANDLER_CONTEXT<GetTextAsShapes>& aCtx )
 {
     GetTextAsShapesResponse reply;
 
     for( const TextOrTextBox& textMsg : aCtx.Request.text() )
     {
-        Text dummyText;
+        Text        dummyText;
         const Text* textPtr = &textMsg.text();
 
         if( textMsg.has_textbox() )
@@ -417,7 +403,7 @@ HANDLER_RESULT<GetTextAsShapesResponse> API_HANDLER_COMMON::handleGetTextAsShape
             textPtr = &dummyText;
         }
 
-        EDA_TEXT text( pcbIUScale );
+        EDA_TEXT              text( pcbIUScale );
         google::protobuf::Any any;
 
         if( !any.PackFrom( *textPtr ) || !text.Deserialize( any ) )
@@ -446,7 +432,7 @@ HANDLER_RESULT<GetTextAsShapesResponse> API_HANDLER_COMMON::handleGetTextAsShape
         if( textMsg.has_textbox() && textMsg.textbox().border_enabled() )
         {
             GraphicShape* border = entry->mutable_shapes()->add_shapes();
-            int width = (int) textMsg.textbox().attributes().stroke_width().value_nm();
+            int           width = (int) textMsg.textbox().attributes().stroke_width().value_nm();
             border->mutable_attributes()->mutable_stroke()->mutable_width()->set_value_nm( width );
             VECTOR2I tl = UnpackVector2( textMsg.textbox().top_left() );
             VECTOR2I br = UnpackVector2( textMsg.textbox().bottom_right() );
@@ -479,8 +465,8 @@ HANDLER_RESULT<GetTextAsShapesResponse> API_HANDLER_COMMON::handleGetTextAsShape
 }
 
 
-HANDLER_RESULT<ExpandTextVariablesResponse> API_HANDLER_COMMON::handleExpandTextVariables(
-        const HANDLER_CONTEXT<ExpandTextVariables>& aCtx )
+HANDLER_RESULT<ExpandTextVariablesResponse>
+API_HANDLER_COMMON::handleExpandTextVariables( const HANDLER_CONTEXT<ExpandTextVariables>& aCtx )
 {
     if( !aCtx.Request.has_document() || aCtx.Request.document().type() != DOCTYPE_PROJECT )
     {
@@ -491,7 +477,7 @@ HANDLER_RESULT<ExpandTextVariablesResponse> API_HANDLER_COMMON::handleExpandText
     }
 
     ExpandTextVariablesResponse reply;
-    PROJECT& project = Pgm().GetSettingsManager().Prj();
+    PROJECT&                    project = Pgm().GetSettingsManager().Prj();
 
     for( const std::string& textMsg : aCtx.Request.text() )
     {
@@ -507,8 +493,8 @@ HANDLER_RESULT<ExpandTextVariablesResponse> API_HANDLER_COMMON::handleExpandText
 }
 
 
-HANDLER_RESULT<StringResponse> API_HANDLER_COMMON::handleGetPluginSettingsPath(
-        const HANDLER_CONTEXT<GetPluginSettingsPath>& aCtx )
+HANDLER_RESULT<StringResponse>
+API_HANDLER_COMMON::handleGetPluginSettingsPath( const HANDLER_CONTEXT<GetPluginSettingsPath>& aCtx )
 {
     wxString identifier = wxString::FromUTF8( aCtx.Request.identifier() );
 
@@ -542,8 +528,8 @@ HANDLER_RESULT<StringResponse> API_HANDLER_COMMON::handleGetPluginSettingsPath(
 }
 
 
-HANDLER_RESULT<project::TextVariables> API_HANDLER_COMMON::handleGetTextVariables(
-        const HANDLER_CONTEXT<GetTextVariables>& aCtx )
+HANDLER_RESULT<project::TextVariables>
+API_HANDLER_COMMON::handleGetTextVariables( const HANDLER_CONTEXT<GetTextVariables>& aCtx )
 {
     if( !aCtx.Request.has_document() || aCtx.Request.document().type() != DOCTYPE_PROJECT )
     {
@@ -553,8 +539,7 @@ HANDLER_RESULT<project::TextVariables> API_HANDLER_COMMON::handleGetTextVariable
         return tl::unexpected( e );
     }
 
-    if( tl::expected<bool, ApiResponseStatus> result = validateProject( aCtx.Request.document().project() );
-        !result )
+    if( tl::expected<bool, ApiResponseStatus> result = validateProject( aCtx.Request.document().project() ); !result )
     {
         return tl::unexpected( result.error() );
     }
@@ -572,17 +557,16 @@ HANDLER_RESULT<project::TextVariables> API_HANDLER_COMMON::handleGetTextVariable
     const std::map<wxString, wxString>& vars = project.GetTextVars();
 
     project::TextVariables reply;
-    auto map = reply.mutable_variables();
+    auto                   map = reply.mutable_variables();
 
     for( const auto& [key, value] : vars )
-        ( *map )[ std::string( key.ToUTF8() ) ] = value.ToUTF8();
+        ( *map )[std::string( key.ToUTF8() )] = value.ToUTF8();
 
     return reply;
 }
 
 
-HANDLER_RESULT<Empty> API_HANDLER_COMMON::handleSetTextVariables(
-    const HANDLER_CONTEXT<SetTextVariables>& aCtx )
+HANDLER_RESULT<Empty> API_HANDLER_COMMON::handleSetTextVariables( const HANDLER_CONTEXT<SetTextVariables>& aCtx )
 {
     if( !aCtx.Request.has_document() || aCtx.Request.document().type() != DOCTYPE_PROJECT )
     {
@@ -592,8 +576,7 @@ HANDLER_RESULT<Empty> API_HANDLER_COMMON::handleSetTextVariables(
         return tl::unexpected( e );
     }
 
-    if( tl::expected<bool, ApiResponseStatus> result = validateProject( aCtx.Request.document().project() );
-        !result )
+    if( tl::expected<bool, ApiResponseStatus> result = validateProject( aCtx.Request.document().project() ); !result )
     {
         return tl::unexpected( result.error() );
     }
@@ -629,8 +612,7 @@ HANDLER_RESULT<Empty> API_HANDLER_COMMON::handleSetTextVariables(
 }
 
 
-HANDLER_RESULT<OpenDocumentResponse> API_HANDLER_COMMON::handleOpenDocument(
-        const HANDLER_CONTEXT<OpenDocument>& aCtx )
+HANDLER_RESULT<OpenDocumentResponse> API_HANDLER_COMMON::handleOpenDocument( const HANDLER_CONTEXT<OpenDocument>& aCtx )
 {
     if( !m_openDocumentHandler )
     {
@@ -644,8 +626,7 @@ HANDLER_RESULT<OpenDocumentResponse> API_HANDLER_COMMON::handleOpenDocument(
 }
 
 
-HANDLER_RESULT<Empty> API_HANDLER_COMMON::handleCloseDocument(
-        const HANDLER_CONTEXT<CloseDocument>& aCtx )
+HANDLER_RESULT<Empty> API_HANDLER_COMMON::handleCloseDocument( const HANDLER_CONTEXT<CloseDocument>& aCtx )
 {
     if( !m_closeDocumentHandler )
     {
@@ -712,8 +693,8 @@ HANDLER_RESULT<GetPathsResponse> API_HANDLER_COMMON::handleGetPaths( const HANDL
 }
 
 
-HANDLER_RESULT<tasks::TaskStatusResponse> API_HANDLER_COMMON::handleGetTaskStatus(
-        const HANDLER_CONTEXT<tasks::GetTaskStatus>& aCtx )
+HANDLER_RESULT<tasks::TaskStatusResponse>
+API_HANDLER_COMMON::handleGetTaskStatus( const HANDLER_CONTEXT<tasks::GetTaskStatus>& aCtx )
 {
     if( !aCtx.Request.has_token() || aCtx.Request.token().value().empty() )
     {

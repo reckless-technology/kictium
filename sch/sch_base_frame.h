@@ -56,7 +56,7 @@ class EESCHEMA_SETTINGS;
 class SYMBOL_EDITOR_SETTINGS;
 struct SCH_SELECTION_FILTER_OPTIONS;
 
-#if defined(__linux__) || defined(__FreeBSD__)
+#if defined( __linux__ ) || defined( __FreeBSD__ )
 class SPNAV_2D_PLUGIN;
 #else
 class NL_SCHEMATIC_PLUGIN;
@@ -112,15 +112,14 @@ class SCH_BASE_FRAME : public EDA_DRAW_FRAME, public SCHEMATIC_HOLDER
 {
 public:
     SCH_BASE_FRAME( KIWAY* aKiway, wxWindow* aParent, FRAME_T aWindowType, const wxString& aTitle,
-                    const wxPoint& aPosition, const wxSize& aSize, long aStyle,
-                    const wxString & aFrameName );
+                    const wxPoint& aPosition, const wxSize& aSize, long aStyle, const wxString& aFrameName );
 
     virtual ~SCH_BASE_FRAME();
 
     void createCanvas();
 
     SCH_DRAW_PANEL* GetCanvas() const override;
-    SCH_SCREEN* GetScreen() const override;
+    SCH_SCREEN*     GetScreen() const override;
 
     EESCHEMA_SETTINGS* eeconfig() const;
 
@@ -140,8 +139,8 @@ public:
      */
     virtual bool GetShowAllPins() const { return true; }
 
-    void SetPageSettings( const PAGE_INFO& aPageSettings ) override;
-    const PAGE_INFO& GetPageSettings () const override;
+    void             SetPageSettings( const PAGE_INFO& aPageSettings ) override;
+    const PAGE_INFO& GetPageSettings() const override;
     const VECTOR2I   GetPageSizeIU() const override;
 
     const VECTOR2I& GetGridOrigin() const override
@@ -152,7 +151,7 @@ public:
     void SetGridOrigin( const VECTOR2I& aPoint [[maybe_unused]] ) override {}
 
     const TITLE_BLOCK& GetTitleBlock() const override;
-    void SetTitleBlock( const TITLE_BLOCK& aTitleBlock ) override;
+    void               SetTitleBlock( const TITLE_BLOCK& aTitleBlock ) override;
 
     void UpdateStatusBar() override;
 
@@ -177,11 +176,9 @@ public:
      *
      * @return the selected symbol
      */
-    PICKED_SYMBOL PickSymbolFromLibrary( const SYMBOL_LIBRARY_FILTER* aFilter,
-                                         std::vector<PICKED_SYMBOL>&  aHistoryList,
-                                         std::vector<PICKED_SYMBOL>&  aAlreadyPlaced,
-                                         bool aShowFootprints, const LIB_ID* aHighlight = nullptr,
-                                         bool aAllowFields = true,
+    PICKED_SYMBOL PickSymbolFromLibrary( const SYMBOL_LIBRARY_FILTER* aFilter, std::vector<PICKED_SYMBOL>& aHistoryList,
+                                         std::vector<PICKED_SYMBOL>& aAlreadyPlaced, bool aShowFootprints,
+                                         const LIB_ID* aHighlight = nullptr, bool aAllowFields = true,
                                          SYMBOL_COMPAT_FUNC aCompatFunc = nullptr );
 
     /**
@@ -193,8 +190,7 @@ public:
      * @param aShowErrorMsg set to true to show any error messages.
      * @return The symbol found in the library or NULL if the symbol was not found.
      */
-    LIB_SYMBOL* GetLibSymbol( const LIB_ID& aLibId, bool aUseCacheLib = false,
-                              bool aShowErrorMsg = false );
+    LIB_SYMBOL* GetLibSymbol( const LIB_ID& aLibId, bool aUseCacheLib = false, bool aShowErrorMsg = false );
 
     /**
      * Display a list of loaded libraries and allows the user to select a library.
@@ -228,8 +224,7 @@ public:
     /**
      * Mark an item for refresh.
      */
-    virtual void UpdateItem( EDA_ITEM* aItem, bool isAddOrDelete = false,
-                             bool aUpdateRtree = false );
+    virtual void UpdateItem( EDA_ITEM* aItem, bool isAddOrDelete = false, bool aUpdateRtree = false );
 
     /**
      * Mark selected items for refresh.
@@ -284,10 +279,7 @@ public:
      * For directory-based libraries (.kicad_symdir) this is a hash of
      * modification times from KIPLATFORM::IO::TimestampDir().
      */
-    void SetSymModificationTime( long long aTimestamp )
-    {
-        m_watcherTimestamp = aTimestamp;
-    }
+    void SetSymModificationTime( long long aTimestamp ) { m_watcherTimestamp = aTimestamp; }
 
     SCH_SELECTION_TOOL* GetSelectionTool() override;
 
@@ -333,23 +325,22 @@ protected:
     DIALOG_SCH_FIND*            m_findReplaceDialog;
 
     /// Only used by symbol_editor.  Eeschema should be using the one inside the SCHEMATIC.
-    SCHEMATIC_SETTINGS          m_base_frame_defaults;
+    SCHEMATIC_SETTINGS m_base_frame_defaults;
 
 private:
-
     /// These are file watchers for the symbol library tables.
-    std::unique_ptr<wxFileSystemWatcher>    m_watcher;
-    wxFileName                              m_watcherFileName;
-    wxString                                m_watcherLibName;
-    long long                               m_watcherTimestamp;
-    bool                                    m_watcherIsDir;
-    wxTimer                                 m_watcherDebounceTimer;
-    bool                                    m_inSymChangeTimerEvent;
+    std::unique_ptr<wxFileSystemWatcher> m_watcher;
+    wxFileName                           m_watcherFileName;
+    wxString                             m_watcherLibName;
+    long long                            m_watcherTimestamp;
+    bool                                 m_watcherIsDir;
+    wxTimer                              m_watcherDebounceTimer;
+    bool                                 m_inSymChangeTimerEvent;
 
-#if defined(__linux__) || defined(__FreeBSD__)
-    std::unique_ptr<SPNAV_2D_PLUGIN>        m_spaceMouse;
+#if defined( __linux__ ) || defined( __FreeBSD__ )
+    std::unique_ptr<SPNAV_2D_PLUGIN> m_spaceMouse;
 #else
-    std::unique_ptr<NL_SCHEMATIC_PLUGIN>    m_spaceMouse;
+    std::unique_ptr<NL_SCHEMATIC_PLUGIN> m_spaceMouse;
 #endif
 };
 

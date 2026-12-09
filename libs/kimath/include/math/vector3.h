@@ -117,7 +117,9 @@ public:
 
 template <class T>
 VECTOR3<T>::VECTOR3( T aX, T aY, T aZ ) :
-        x( aX ), y( aY ), z( aZ )
+        x( aX ),
+        y( aY ),
+        z( aZ )
 {
 }
 
@@ -125,7 +127,9 @@ VECTOR3<T>::VECTOR3( T aX, T aY, T aZ ) :
 template <class T>
 template <typename CastingType>
 VECTOR3<T>::VECTOR3( const VECTOR3<CastingType>& aVec ) :
-        x( aVec.x ), y( aVec.y ), z( aVec.z )
+        x( aVec.x ),
+        y( aVec.y ),
+        z( aVec.z )
 {
 }
 
@@ -133,19 +137,16 @@ VECTOR3<T>::VECTOR3( const VECTOR3<CastingType>& aVec ) :
 template <class T>
 VECTOR3<T> VECTOR3<T>::Cross( const VECTOR3<T>& aVector ) const
 {
-    return VECTOR3<T>( ( y * aVector.z ) - ( z * aVector.y ),
-                       ( z * aVector.x ) - ( x * aVector.z ),
-                       ( x * aVector.y ) - ( y * aVector.x )
-                     );
+    return VECTOR3<T>( ( y * aVector.z ) - ( z * aVector.y ), ( z * aVector.x ) - ( x * aVector.z ),
+                       ( x * aVector.y ) - ( y * aVector.x ) );
 }
 
 
 template <class T>
 typename VECTOR3<T>::extended_type VECTOR3<T>::Dot( const VECTOR3<T>& aVector ) const
 {
-    return extended_type{x} * extended_type{aVector.x}
-            + extended_type{y} * extended_type{aVector.y}
-            + extended_type{z} * extended_type{aVector.z};
+    return extended_type{ x } * extended_type{ aVector.x } + extended_type{ y } * extended_type{ aVector.y }
+           + extended_type{ z } * extended_type{ aVector.z };
 }
 
 

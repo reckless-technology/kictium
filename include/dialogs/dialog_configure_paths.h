@@ -32,10 +32,10 @@
 class HTML_WINDOW;
 
 
-class DIALOG_CONFIGURE_PATHS: public DIALOG_CONFIGURE_PATHS_BASE
+class DIALOG_CONFIGURE_PATHS : public DIALOG_CONFIGURE_PATHS_BASE
 {
 public:
-    DIALOG_CONFIGURE_PATHS(  wxWindow* aParent );
+    DIALOG_CONFIGURE_PATHS( wxWindow* aParent );
     ~DIALOG_CONFIGURE_PATHS() override;
 
     bool TransferDataToWindow() override;
@@ -53,16 +53,16 @@ protected:
     void AppendSearchPath( const wxString& aName, const wxString& aPath, const wxString& aDesc );
 
 private:
-    wxString            m_errorMsg;
-    wxGrid*             m_errorGrid;
-    int                 m_errorRow;
-    int                 m_errorCol;
+    wxString m_errorMsg;
+    wxGrid*  m_errorGrid;
+    int      m_errorRow;
+    int      m_errorCol;
 
-    wxString            m_curdir;
-    wxTextValidator     m_aliasValidator;
+    wxString        m_curdir;
+    wxTextValidator m_aliasValidator;
 
-    HTML_WINDOW*        m_helpBox;
-    int                 m_heightBeforeHelp;
+    HTML_WINDOW* m_helpBox;
+    int          m_heightBeforeHelp;
 };
 
-#endif    // _DIALOG_CONFIGURE_PATHS_H_
+#endif // _DIALOG_CONFIGURE_PATHS_H_

@@ -31,7 +31,8 @@
 #include "pns_line.h"
 #include "pns_linked_item.h"
 
-namespace PNS {
+namespace PNS
+{
 
 class NODE;
 
@@ -39,27 +40,28 @@ class SEGMENT : public LINKED_ITEM
 {
 public:
     SEGMENT() :
-        LINKED_ITEM( SEGMENT_T )
-    {}
+            LINKED_ITEM( SEGMENT_T )
+    {
+    }
 
     SEGMENT( const SEG& aSeg, NET_HANDLE aNet ) :
-        LINKED_ITEM( SEGMENT_T ),
-        m_seg( aSeg, 0 )
+            LINKED_ITEM( SEGMENT_T ),
+            m_seg( aSeg, 0 )
     {
         m_net = aNet;
     }
 
     SEGMENT( const SHAPE_SEGMENT& aSeg, NET_HANDLE aNet ) :
-        LINKED_ITEM( SEGMENT_T ),
-        m_seg( aSeg )
+            LINKED_ITEM( SEGMENT_T ),
+            m_seg( aSeg )
     {
         m_net = aNet;
     }
 
 
     SEGMENT( const LINE& aParentLine, const SEG& aSeg ) :
-        LINKED_ITEM( SEGMENT_T ),
-        m_seg( aSeg, aParentLine.Width() )
+            LINKED_ITEM( SEGMENT_T ),
+            m_seg( aSeg, aParentLine.Width() )
     {
         m_parent = nullptr;
         m_sourceItem = aParentLine.GetSourceItem();
@@ -71,56 +73,34 @@ public:
     }
 
     explicit SEGMENT( const LINKED_ITEM& aParent ) :
-        LINKED_ITEM( aParent )
+            LINKED_ITEM( aParent )
     {
         assert( aParent.Kind() == SEGMENT_T );
     }
 
-    static inline bool ClassOf( const ITEM* aItem )
-    {
-        return aItem && SEGMENT_T == aItem->Kind();
-    }
+    static inline bool ClassOf( const ITEM* aItem ) { return aItem && SEGMENT_T == aItem->Kind(); }
 
     SEGMENT* Clone() const override;
 
-    const SHAPE* Shape( int aLayer [[maybe_unused]] ) const override
-    {
-        return static_cast<const SHAPE*>( &m_seg );
-    }
+    const SHAPE* Shape( int aLayer [[maybe_unused]] ) const override { return static_cast<const SHAPE*>( &m_seg ); }
 
-    void SetWidth( int aWidth ) override
-    {
-        m_seg.SetWidth(aWidth);
-    }
+    void SetWidth( int aWidth ) override { m_seg.SetWidth( aWidth ); }
 
-    int Width() const override
-    {
-        return m_seg.GetWidth();
-    }
+    int Width() const override { return m_seg.GetWidth(); }
 
-    const SEG& Seg() const
-    {
-        return m_seg.GetSeg();
-    }
+    const SEG& Seg() const { return m_seg.GetSeg(); }
 
-    const SHAPE_LINE_CHAIN CLine() const
-    {
-        return SHAPE_LINE_CHAIN( { m_seg.GetSeg().A, m_seg.GetSeg().B } );
-    }
+    const SHAPE_LINE_CHAIN CLine() const { return SHAPE_LINE_CHAIN( { m_seg.GetSeg().A, m_seg.GetSeg().B } ); }
 
-    void SetEnds( const VECTOR2I& a, const VECTOR2I& b )
-    {
-        m_seg.SetSeg( SEG ( a, b ) );
-    }
+    void SetEnds( const VECTOR2I& a, const VECTOR2I& b ) { m_seg.SetSeg( SEG( a, b ) ); }
 
     void SwapEnds()
     {
         SEG tmp = m_seg.GetSeg();
-        m_seg.SetSeg( SEG (tmp.B , tmp.A ) );
+        m_seg.SetSeg( SEG( tmp.B, tmp.A ) );
     }
 
-    const SHAPE_LINE_CHAIN Hull( int aClearance, int aWalkaroundThickness,
-                                 int aLayer = -1 ) const override;
+    const SHAPE_LINE_CHAIN Hull( int aClearance, int aWalkaroundThickness, int aLayer = -1 ) const override;
 
     virtual VECTOR2I Anchor( int n ) const override
     {
@@ -130,22 +110,16 @@ public:
             return m_seg.GetSeg().B;
     }
 
-    virtual int AnchorCount() const override
-    {
-        return 2;
-    }
+    virtual int AnchorCount() const override { return 2; }
 
     virtual const std::string Format() const override;
 
-    void SetShape( const SHAPE_SEGMENT& aShape )
-    {
-        m_seg = aShape;
-    }
+    void SetShape( const SHAPE_SEGMENT& aShape ) { m_seg = aShape; }
 
 private:
     SHAPE_SEGMENT m_seg;
 };
 
-}
+} // namespace PNS
 
 #endif

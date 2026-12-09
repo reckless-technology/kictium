@@ -29,8 +29,8 @@ struct GitUserConfig
 {
     wxString authorName;
     wxString authorEmail;
-    bool hasName = false;
-    bool hasEmail = false;
+    bool     hasName = false;
+    bool     hasEmail = false;
 };
 
 struct git_config;

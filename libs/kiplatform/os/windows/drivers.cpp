@@ -28,7 +28,7 @@
 bool KIPLATFORM::DRIVERS::Valid3DConnexionDriverVersion()
 {
     const wxString versionValName = wxT( "Version" );
-    wxRegKey smKey( wxRegKey::HKLM, wxT( "Software\\3Dconnexion\\3DxSoftware" ) );
+    wxRegKey       smKey( wxRegKey::HKLM, wxT( "Software\\3Dconnexion\\3DxSoftware" ) );
 
     if( !smKey.Exists() )
         return false;
@@ -40,6 +40,5 @@ bool KIPLATFORM::DRIVERS::Valid3DConnexionDriverVersion()
     if( !smKey.QueryValue( versionValName, versionStr ) )
         return false;
 
-    return !versionStr.empty()
-           && compareVersionStrings( MIN_WIN_VERSION, versionStr.ToStdString() );
+    return !versionStr.empty() && compareVersionStrings( MIN_WIN_VERSION, versionStr.ToStdString() );
 }

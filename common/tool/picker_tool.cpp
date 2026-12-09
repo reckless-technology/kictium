@@ -28,7 +28,7 @@
 void PICKER_TOOL_BASE::reset()
 {
     m_cursor = KICURSOR::ARROW;
-    m_snap   = true;
+    m_snap = true;
 
     m_picked = std::nullopt;
     m_clickHandler = std::nullopt;
@@ -73,7 +73,7 @@ bool PICKER_TOOL::Init()
 int PICKER_TOOL::Main( const TOOL_EVENT& aEvent )
 {
     KIGFX::VIEW_CONTROLS* controls = getViewControls();
-    int finalize_state = WAIT_CANCEL;
+    int                   finalize_state = WAIT_CANCEL;
 
     wxCHECK_MSG( aEvent.Parameter<const TOOL_EVENT*>(), -1,
                  wxT( "PICKER_TOOL::Main() called without a source event" ) );
@@ -85,11 +85,10 @@ int PICKER_TOOL::Main( const TOOL_EVENT& aEvent )
 
     setControls();
 
-    auto setCursor =
-            [&]()
-            {
-                m_frame->GetCanvas()->SetCurrentCursor( m_cursor );
-            };
+    auto setCursor = [&]()
+    {
+        m_frame->GetCanvas()->SetCurrentCursor( m_cursor );
+    };
 
     // Set initial cursor
     setCursor();
@@ -106,7 +105,7 @@ int PICKER_TOOL::Main( const TOOL_EVENT& aEvent )
             {
                 try
                 {
-                    (*m_cancelHandler)();
+                    ( *m_cancelHandler )();
                 }
                 catch( std::exception& )
                 {
@@ -137,7 +136,7 @@ int PICKER_TOOL::Main( const TOOL_EVENT& aEvent )
             {
                 try
                 {
-                    getNext = (*m_clickHandler)( *m_picked );
+                    getNext = ( *m_clickHandler )( *m_picked );
                 }
                 catch( std::exception& )
                 {
@@ -162,16 +161,14 @@ int PICKER_TOOL::Main( const TOOL_EVENT& aEvent )
             {
                 try
                 {
-                    (*m_motionHandler)( cursorPos );
+                    ( *m_motionHandler )( cursorPos );
                 }
                 catch( std::exception& )
                 {
                 }
             }
         }
-        else if( evt->IsDblClick( BUT_LEFT )
-                || evt->IsAction( &ACTIONS::cursorDblClick )
-                || evt->IsDrag( BUT_LEFT ) )
+        else if( evt->IsDblClick( BUT_LEFT ) || evt->IsAction( &ACTIONS::cursorDblClick ) || evt->IsDrag( BUT_LEFT ) )
         {
             // Not currently used, but we don't want to pass them either
         }
@@ -189,7 +186,7 @@ int PICKER_TOOL::Main( const TOOL_EVENT& aEvent )
     {
         try
         {
-            (*m_finalizeHandler)( finalize_state );
+            ( *m_finalizeHandler )( finalize_state );
         }
         catch( std::exception& )
         {

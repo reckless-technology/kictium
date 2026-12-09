@@ -42,4 +42,4 @@ private:
 };
 
 
-#endif  // PANEL_3D_DISPLAY_OPTIONS_H
+#endif // PANEL_3D_DISPLAY_OPTIONS_H

@@ -32,7 +32,10 @@ BOOST_AUTO_TEST_SUITE( JobsOutputArchive )
 class TEST_PROJECT : public PROJECT
 {
 public:
-    explicit TEST_PROJECT( const wxString& aPath ) : m_path( aPath ) {}
+    explicit TEST_PROJECT( const wxString& aPath ) :
+            m_path( aPath )
+    {
+    }
 
     const wxString GetProjectFullName() const override { return m_path + wxS( "test.kicad_pro" ); }
 
@@ -117,8 +120,8 @@ BOOST_AUTO_TEST_CASE( NestedDestinationPathCreatesParents )
     }
 
     // Destination uses two layers of nesting that do not yet exist.
-    wxString nestedDir = base.path + wxFileName::GetPathSeparator() + wxS( "level1" )
-                         + wxFileName::GetPathSeparator() + wxS( "level2" );
+    wxString nestedDir = base.path + wxFileName::GetPathSeparator() + wxS( "level1" ) + wxFileName::GetPathSeparator()
+                         + wxS( "level2" );
     wxString outPath = nestedDir + wxFileName::GetPathSeparator() + wxS( "archive.zip" );
 
     BOOST_REQUIRE( !wxFileName::DirExists( nestedDir ) );
@@ -126,15 +129,14 @@ BOOST_AUTO_TEST_CASE( NestedDestinationPathCreatesParents )
     JOBS_OUTPUT_ARCHIVE archive;
     archive.SetOutputPath( outPath );
 
-    std::vector<wxString>        noOverwriteList;
-    std::vector<JOB_OUTPUT>      outputs;
-    std::optional<wxString>      resolved;
+    std::vector<wxString>   noOverwriteList;
+    std::vector<JOB_OUTPUT> outputs;
+    std::optional<wxString> resolved;
 
     bool ok = archive.HandleOutputs( srcDir, nullptr, noOverwriteList, outputs, resolved );
 
     BOOST_CHECK_MESSAGE( ok, "Archive job should succeed with a nested destination path." );
-    BOOST_CHECK_MESSAGE( wxFileName::DirExists( nestedDir ),
-                         "Nested parent directory should have been created." );
+    BOOST_CHECK_MESSAGE( wxFileName::DirExists( nestedDir ), "Nested parent directory should have been created." );
     BOOST_REQUIRE( resolved.has_value() );
     BOOST_CHECK( wxFileName::FileExists( resolved.value() ) );
 }
@@ -163,9 +165,9 @@ BOOST_AUTO_TEST_CASE( ExistingDestinationStillWorks )
     JOBS_OUTPUT_ARCHIVE archive;
     archive.SetOutputPath( outPath );
 
-    std::vector<wxString>        noOverwriteList;
-    std::vector<JOB_OUTPUT>      outputs;
-    std::optional<wxString>      resolved;
+    std::vector<wxString>   noOverwriteList;
+    std::vector<JOB_OUTPUT> outputs;
+    std::optional<wxString> resolved;
 
     bool ok = archive.HandleOutputs( srcDir, nullptr, noOverwriteList, outputs, resolved );
 

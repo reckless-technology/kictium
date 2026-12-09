@@ -236,9 +236,9 @@ struct AUTHOR_SOURCES_GUARD
         m_previousPath = previousPath.ptr ? previousPath.ptr : "";
         git_buf_dispose( &previousPath );
 
-        BOOST_REQUIRE_EQUAL( git_libgit2_opts( GIT_OPT_SET_SEARCH_PATH, GIT_CONFIG_LEVEL_GLOBAL,
-                                               aGlobalDir.utf8_str().data() ),
-                             GIT_OK );
+        BOOST_REQUIRE_EQUAL(
+                git_libgit2_opts( GIT_OPT_SET_SEARCH_PATH, GIT_CONFIG_LEVEL_GLOBAL, aGlobalDir.utf8_str().data() ),
+                GIT_OK );
     }
 
     ~AUTHOR_SOURCES_GUARD()
@@ -264,12 +264,11 @@ BOOST_AUTO_TEST_CASE( GitRootDirectoryReturnsWorkdir )
     KIGIT::GitRepositoryPtr repoPtr( repo );
 
     KIGIT_COMMON common( repo );
-    wxString root = common.GetGitRootDirectory();
+    wxString     root = common.GetGitRootDirectory();
 
     BOOST_CHECK( !root.IsEmpty() );
     BOOST_CHECK_MESSAGE( !root.Contains( wxS( "/.git" ) ) && !root.Contains( wxS( "\\.git" ) ),
-                         "GetGitRootDirectory should return the working directory, got: "
-                                 + root.ToStdString() );
+                         "GetGitRootDirectory should return the working directory, got: " + root.ToStdString() );
 
     // Should be the repo path (with trailing separator).
     wxFileName rootFn;
@@ -294,9 +293,7 @@ BOOST_AUTO_TEST_CASE( HasPushAndPullRemoteAcceptsNonOriginName )
 
     // Add a remote with a non-default name.
     git_remote* remote = nullptr;
-    BOOST_REQUIRE_EQUAL( git_remote_create( &remote, repo, "github",
-                                            "git@github.com:example/repo.git" ),
-                         GIT_OK );
+    BOOST_REQUIRE_EQUAL( git_remote_create( &remote, repo, "github", "git@github.com:example/repo.git" ), GIT_OK );
     KIGIT::GitRemotePtr remotePtr( remote );
 
     BOOST_CHECK( common.HasPushAndPullRemote() );
@@ -309,9 +306,7 @@ BOOST_AUTO_TEST_CASE( HasPushAndPullRemoteFindsOrigin )
     KIGIT::GitRepositoryPtr repoPtr( repo );
 
     git_remote* remote = nullptr;
-    BOOST_REQUIRE_EQUAL( git_remote_create( &remote, repo, "origin",
-                                            "git@example.com:repo.git" ),
-                         GIT_OK );
+    BOOST_REQUIRE_EQUAL( git_remote_create( &remote, repo, "origin", "git@example.com:repo.git" ), GIT_OK );
     KIGIT::GitRemotePtr remotePtr( remote );
 
     KIGIT_COMMON common( repo );
@@ -329,12 +324,10 @@ BOOST_AUTO_TEST_CASE( GetDifferentFilesEmptyWithoutUpstream )
     KIGIT_COMMON common( repo );
     auto [local, remote] = common.GetDifferentFiles();
 
-    BOOST_CHECK_MESSAGE( local.empty(),
-                         "Expected no AHEAD files when no upstream is configured, got "
-                                 + std::to_string( local.size() ) );
-    BOOST_CHECK_MESSAGE( remote.empty(),
-                         "Expected no BEHIND files when no upstream is configured, got "
-                                 + std::to_string( remote.size() ) );
+    BOOST_CHECK_MESSAGE( local.empty(), "Expected no AHEAD files when no upstream is configured, got "
+                                                + std::to_string( local.size() ) );
+    BOOST_CHECK_MESSAGE( remote.empty(), "Expected no BEHIND files when no upstream is configured, got "
+                                                 + std::to_string( remote.size() ) );
 }
 
 
@@ -371,8 +364,7 @@ BOOST_AUTO_TEST_CASE( GetDifferentFilesHandlesUnrelatedHistories )
     KIGIT::GitReferencePtr headPtr( head );
 
     git_commit* parentCommit = nullptr;
-    BOOST_REQUIRE_EQUAL(
-            git_commit_lookup( &parentCommit, repo, git_reference_target( head ) ), GIT_OK );
+    BOOST_REQUIRE_EQUAL( git_commit_lookup( &parentCommit, repo, git_reference_target( head ) ), GIT_OK );
     KIGIT::GitCommitPtr parentCommitPtr( parentCommit );
 
     git_signature* sig = nullptr;
@@ -381,21 +373,19 @@ BOOST_AUTO_TEST_CASE( GetDifferentFilesHandlesUnrelatedHistories )
 
     const git_commit* parents[1] = { parentCommit };
     git_oid           secondCommitOid;
-    BOOST_REQUIRE_EQUAL( git_commit_create( &secondCommitOid, repo, "HEAD", sig, sig, nullptr,
-                                            "second", newTree, 1, parents ),
-                         GIT_OK );
+    BOOST_REQUIRE_EQUAL(
+            git_commit_create( &secondCommitOid, repo, "HEAD", sig, sig, nullptr, "second", newTree, 1, parents ),
+            GIT_OK );
 
     // Build a disjoint upstream history with its own root commit and a different file.
     git_treebuilder* tb = nullptr;
     BOOST_REQUIRE_EQUAL( git_treebuilder_new( &tb, repo, nullptr ), GIT_OK );
 
-    git_oid blobOid;
+    git_oid           blobOid;
     const std::string upstreamData = "upstream\n";
-    BOOST_REQUIRE_EQUAL( git_blob_create_from_buffer( &blobOid, repo, upstreamData.data(),
-                                                      upstreamData.size() ),
+    BOOST_REQUIRE_EQUAL( git_blob_create_from_buffer( &blobOid, repo, upstreamData.data(), upstreamData.size() ),
                          GIT_OK );
-    BOOST_REQUIRE_EQUAL( git_treebuilder_insert( nullptr, tb, "remote_only.txt", &blobOid,
-                                                 GIT_FILEMODE_BLOB ),
+    BOOST_REQUIRE_EQUAL( git_treebuilder_insert( nullptr, tb, "remote_only.txt", &blobOid, GIT_FILEMODE_BLOB ),
                          GIT_OK );
 
     git_oid remoteTreeOid;
@@ -407,23 +397,21 @@ BOOST_AUTO_TEST_CASE( GetDifferentFilesHandlesUnrelatedHistories )
     KIGIT::GitTreePtr remoteTreePtr( remoteTree );
 
     git_oid remoteCommitOid;
-    BOOST_REQUIRE_EQUAL( git_commit_create( &remoteCommitOid, repo, nullptr, sig, sig, nullptr,
-                                            "upstream root", remoteTree, 0, nullptr ),
+    BOOST_REQUIRE_EQUAL( git_commit_create( &remoteCommitOid, repo, nullptr, sig, sig, nullptr, "upstream root",
+                                            remoteTree, 0, nullptr ),
                          GIT_OK );
 
     git_reference* remoteRef = nullptr;
-    BOOST_REQUIRE_EQUAL( git_reference_create( &remoteRef, repo, "refs/remotes/origin/main",
-                                               &remoteCommitOid, true, nullptr ),
-                         GIT_OK );
+    BOOST_REQUIRE_EQUAL(
+            git_reference_create( &remoteRef, repo, "refs/remotes/origin/main", &remoteCommitOid, true, nullptr ),
+            GIT_OK );
     KIGIT::GitReferencePtr remoteRefPtr( remoteRef );
 
     git_config* cfg = nullptr;
     BOOST_REQUIRE_EQUAL( git_repository_config( &cfg, repo ), GIT_OK );
     KIGIT::GitConfigPtr cfgPtr( cfg );
-    BOOST_REQUIRE_EQUAL( git_config_set_string( cfg, "branch.main.remote", "origin" ),
-                         GIT_OK );
-    BOOST_REQUIRE_EQUAL( git_config_set_string( cfg, "branch.main.merge", "refs/heads/main" ),
-                         GIT_OK );
+    BOOST_REQUIRE_EQUAL( git_config_set_string( cfg, "branch.main.remote", "origin" ), GIT_OK );
+    BOOST_REQUIRE_EQUAL( git_config_set_string( cfg, "branch.main.merge", "refs/heads/main" ), GIT_OK );
 
     KIGIT_COMMON common( repo );
     auto [local, remote] = common.GetDifferentFiles();
@@ -458,7 +446,7 @@ BOOST_AUTO_TEST_CASE( GetDifferentFilesReportsOnlyTouchedFilesWhenAhead )
     BOOST_REQUIRE_EQUAL( git_index_add_bypath( index, "touched.txt" ), GIT_OK );
     BOOST_REQUIRE_EQUAL( git_index_write( index ), GIT_OK );
 
-    git_oid           treeOid;
+    git_oid treeOid;
     BOOST_REQUIRE_EQUAL( git_index_write_tree( &treeOid, index ), GIT_OK );
 
     git_tree* tree = nullptr;
@@ -470,8 +458,7 @@ BOOST_AUTO_TEST_CASE( GetDifferentFilesReportsOnlyTouchedFilesWhenAhead )
     KIGIT::GitReferencePtr headPtr( head );
 
     git_commit* parent = nullptr;
-    BOOST_REQUIRE_EQUAL( git_commit_lookup( &parent, repo, git_reference_target( head ) ),
-                         GIT_OK );
+    BOOST_REQUIRE_EQUAL( git_commit_lookup( &parent, repo, git_reference_target( head ) ), GIT_OK );
     KIGIT::GitCommitPtr parentPtr( parent );
 
     git_signature* sig = nullptr;
@@ -480,31 +467,25 @@ BOOST_AUTO_TEST_CASE( GetDifferentFilesReportsOnlyTouchedFilesWhenAhead )
 
     const git_commit* parents[1] = { parent };
     git_oid           base_oid;
-    BOOST_REQUIRE_EQUAL( git_commit_create( &base_oid, repo, "HEAD", sig, sig, nullptr,
-                                            "add touched", tree, 1, parents ),
-                         GIT_OK );
+    BOOST_REQUIRE_EQUAL(
+            git_commit_create( &base_oid, repo, "HEAD", sig, sig, nullptr, "add touched", tree, 1, parents ), GIT_OK );
 
     // Mark this commit as the upstream tip and configure a remote so libgit2 accepts the
     // branch.main.remote = origin pointer below.
     git_remote* origin = nullptr;
-    BOOST_REQUIRE_EQUAL( git_remote_create( &origin, repo, "origin",
-                                            "git@example.com:repo.git" ),
-                         GIT_OK );
+    BOOST_REQUIRE_EQUAL( git_remote_create( &origin, repo, "origin", "git@example.com:repo.git" ), GIT_OK );
     KIGIT::GitRemotePtr originPtr( origin );
 
     git_reference* upstream_ref = nullptr;
-    BOOST_REQUIRE_EQUAL( git_reference_create( &upstream_ref, repo, "refs/remotes/origin/main",
-                                               &base_oid, true, nullptr ),
-                         GIT_OK );
+    BOOST_REQUIRE_EQUAL(
+            git_reference_create( &upstream_ref, repo, "refs/remotes/origin/main", &base_oid, true, nullptr ), GIT_OK );
     KIGIT::GitReferencePtr upstreamRefPtr( upstream_ref );
 
     git_config* cfg = nullptr;
     BOOST_REQUIRE_EQUAL( git_repository_config( &cfg, repo ), GIT_OK );
     KIGIT::GitConfigPtr cfgPtr( cfg );
-    BOOST_REQUIRE_EQUAL( git_config_set_string( cfg, "branch.main.remote", "origin" ),
-                         GIT_OK );
-    BOOST_REQUIRE_EQUAL( git_config_set_string( cfg, "branch.main.merge", "refs/heads/main" ),
-                         GIT_OK );
+    BOOST_REQUIRE_EQUAL( git_config_set_string( cfg, "branch.main.remote", "origin" ), GIT_OK );
+    BOOST_REQUIRE_EQUAL( git_config_set_string( cfg, "branch.main.merge", "refs/heads/main" ), GIT_OK );
 
     // Local-only commit modifying just touched.txt.
     {
@@ -529,16 +510,15 @@ BOOST_AUTO_TEST_CASE( GetDifferentFilesReportsOnlyTouchedFilesWhenAhead )
 
     const git_commit* aheadParents[1] = { baseCommit };
     git_oid           aheadOid;
-    BOOST_REQUIRE_EQUAL( git_commit_create( &aheadOid, repo, "HEAD", sig, sig, nullptr,
-                                            "modify touched", newTree, 1, aheadParents ),
-                         GIT_OK );
+    BOOST_REQUIRE_EQUAL(
+            git_commit_create( &aheadOid, repo, "HEAD", sig, sig, nullptr, "modify touched", newTree, 1, aheadParents ),
+            GIT_OK );
 
     KIGIT_COMMON common( repo );
     auto [local, remote] = common.GetDifferentFiles();
 
     BOOST_CHECK( remote.empty() );
-    BOOST_CHECK_MESSAGE( local.find( wxS( "touched.txt" ) ) != local.end(),
-                         "touched.txt should be reported as AHEAD" );
+    BOOST_CHECK_MESSAGE( local.find( wxS( "touched.txt" ) ) != local.end(), "touched.txt should be reported as AHEAD" );
     BOOST_CHECK_MESSAGE( local.find( wxS( "untouched.txt" ) ) == local.end(),
                          "untouched.txt should NOT be reported as AHEAD - this was the "
                          "regression in issue 21576" );
@@ -2986,8 +2966,8 @@ BOOST_AUTO_TEST_CASE( WorktreeRefusalPrioritizesUnsavedDocumentAndLibraryEditors
 
 BOOST_AUTO_TEST_CASE( WorktreeStatusRefusesUnavailableAndFailedReads )
 {
-    KIGIT_COMMON       unavailable( nullptr );
-    auto               unavailableLock = unavailable.LockAction();
+    KIGIT_COMMON unavailable( nullptr );
+    auto         unavailableLock = unavailable.LockAction();
 
     BOOST_CHECK( !GIT_WORKTREE_STATUS{}.RefusalMessage( {} ).IsEmpty() );
 

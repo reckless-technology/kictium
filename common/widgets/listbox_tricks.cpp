@@ -42,10 +42,8 @@ LISTBOX_TRICKS::LISTBOX_TRICKS( wxWindow& aParent, wxListBox& aListBox ) :
         m_parent( aParent ),
         m_listBox( aListBox )
 {
-    m_listBox.Connect( wxEVT_RIGHT_DOWN, wxMouseEventHandler( LISTBOX_TRICKS::OnListBoxRDown ),
-                       nullptr, this );
-    m_listBox.Connect( wxEVT_KEY_DOWN, wxKeyEventHandler( LISTBOX_TRICKS::OnListBoxKeyDown ),
-                       nullptr, this );
+    m_listBox.Connect( wxEVT_RIGHT_DOWN, wxMouseEventHandler( LISTBOX_TRICKS::OnListBoxRDown ), nullptr, this );
+    m_listBox.Connect( wxEVT_KEY_DOWN, wxKeyEventHandler( LISTBOX_TRICKS::OnListBoxKeyDown ), nullptr, this );
 
     Connect( EDA_EVT_LISTBOX_DELETE, wxCommandEventHandler( LISTBOX_TRICKS::OnListBoxDelete ) );
     Connect( EDA_EVT_LISTBOX_COPY, wxCommandEventHandler( LISTBOX_TRICKS::OnListBoxCopy ) );
@@ -57,10 +55,8 @@ LISTBOX_TRICKS::LISTBOX_TRICKS( wxWindow& aParent, wxListBox& aListBox ) :
 
 LISTBOX_TRICKS::~LISTBOX_TRICKS()
 {
-    m_listBox.Disconnect( wxEVT_RIGHT_DOWN, wxMouseEventHandler( LISTBOX_TRICKS::OnListBoxRDown ),
-                          nullptr, this );
-    m_listBox.Disconnect( wxEVT_KEY_DOWN, wxKeyEventHandler( LISTBOX_TRICKS::OnListBoxKeyDown ),
-                          nullptr, this );
+    m_listBox.Disconnect( wxEVT_RIGHT_DOWN, wxMouseEventHandler( LISTBOX_TRICKS::OnListBoxRDown ), nullptr, this );
+    m_listBox.Disconnect( wxEVT_KEY_DOWN, wxKeyEventHandler( LISTBOX_TRICKS::OnListBoxKeyDown ), nullptr, this );
 
     Disconnect( EDA_EVT_LISTBOX_DELETE, wxCommandEventHandler( LISTBOX_TRICKS::OnListBoxDelete ) );
     Disconnect( EDA_EVT_LISTBOX_COPY, wxCommandEventHandler( LISTBOX_TRICKS::OnListBoxCopy ) );
@@ -75,7 +71,7 @@ wxArrayInt LISTBOX_TRICKS::listBoxDeleteSelected()
     wxArrayInt selections;
     m_listBox.GetSelections( selections );
 
-    if( selections.GetCount() == 0 )    // Nothing to remove
+    if( selections.GetCount() == 0 ) // Nothing to remove
         return selections;
 
     std::sort( selections.begin(), selections.end() );
@@ -201,21 +197,21 @@ void LISTBOX_TRICKS::OnListBoxRDown( wxMouseEvent& aEvent [[maybe_unused]] )
 {
     wxMenu menu;
 
-    KIUI::AddMenuItem( &menu, ID_COPY,      _( "Copy" )      + "\tCtrl+C", KiBitmap( BITMAPS::copy ) );
-    KIUI::AddMenuItem( &menu, ID_CUT,       _( "Cut" )       + "\tCtrl+X", KiBitmap( BITMAPS::cut ) );
-    KIUI::AddMenuItem( &menu, ID_PASTE,     _( "Paste" )     + "\tCtrl+V", KiBitmap( BITMAPS::paste ) );
+    KIUI::AddMenuItem( &menu, ID_COPY, _( "Copy" ) + "\tCtrl+C", KiBitmap( BITMAPS::copy ) );
+    KIUI::AddMenuItem( &menu, ID_CUT, _( "Cut" ) + "\tCtrl+X", KiBitmap( BITMAPS::cut ) );
+    KIUI::AddMenuItem( &menu, ID_PASTE, _( "Paste" ) + "\tCtrl+V", KiBitmap( BITMAPS::paste ) );
     KIUI::AddMenuItem( &menu, ID_DUPLICATE, _( "Duplicate" ) + "\tCtrl+D", KiBitmap( BITMAPS::duplicate ) );
-    KIUI::AddMenuItem( &menu, ID_DELETE,    _( "Delete" )    + "\tDel",    KiBitmap( BITMAPS::trash ) );
+    KIUI::AddMenuItem( &menu, ID_DELETE, _( "Delete" ) + "\tDel", KiBitmap( BITMAPS::trash ) );
 
     menu.Bind( wxEVT_COMMAND_MENU_SELECTED,
                [&]( wxCommandEvent& aCmd )
                {
                    switch( aCmd.GetId() )
                    {
-                   case ID_COPY:      listBoxCopy();              break;
-                   case ID_PASTE:     listBoxPaste();             break;
-                   case ID_CUT:       listBoxCut();               break;
-                   case ID_DELETE:    listBoxDeleteSelected();    break;
+                   case ID_COPY: listBoxCopy(); break;
+                   case ID_PASTE: listBoxPaste(); break;
+                   case ID_CUT: listBoxCut(); break;
+                   case ID_DELETE: listBoxDeleteSelected(); break;
                    case ID_DUPLICATE: listBoxDuplicateSelected(); break;
                    default: aCmd.Skip();
                    }
@@ -237,11 +233,11 @@ void LISTBOX_TRICKS::OnListBoxKeyDown( wxKeyEvent& aEvent )
         {
             switch( aEvent.GetKeyCode() )
             {
-            case 'C': listBoxCopy();              break;
-            case 'V': listBoxPaste();             break;
-            case 'X': listBoxCut();               break;
+            case 'C': listBoxCopy(); break;
+            case 'V': listBoxPaste(); break;
+            case 'X': listBoxCut(); break;
             case 'D': listBoxDuplicateSelected(); break;
-            default:  aEvent.Skip();
+            default: aEvent.Skip();
             }
         }
         else

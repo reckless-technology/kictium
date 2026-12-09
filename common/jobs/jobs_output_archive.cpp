@@ -29,8 +29,8 @@
 #include <kiplatform/io.h>
 
 JOBS_OUTPUT_ARCHIVE::JOBS_OUTPUT_ARCHIVE() :
-    JOBS_OUTPUT_HANDLER(),
-    m_format( FORMAT::ZIP )
+        JOBS_OUTPUT_HANDLER(),
+        m_format( FORMAT::ZIP )
 {
 }
 
@@ -44,8 +44,7 @@ bool JOBS_OUTPUT_ARCHIVE::OutputPrecheck()
 }
 
 
-bool JOBS_OUTPUT_ARCHIVE::HandleOutputs( const wxString&                baseTempPath,
-                                         PROJECT*                       aProject,
+bool JOBS_OUTPUT_ARCHIVE::HandleOutputs( const wxString& baseTempPath, PROJECT* aProject,
                                          const std::vector<wxString>&   aPathsWithOverwriteDisallowed [[maybe_unused]],
                                          const std::vector<JOB_OUTPUT>& aOutputsToHandle [[maybe_unused]],
                                          std::optional<wxString>&       aResolvedOutputPath )
@@ -104,7 +103,7 @@ bool JOBS_OUTPUT_ARCHIVE::HandleOutputs( const wxString&                baseTemp
 
 void JOBS_OUTPUT_ARCHIVE::FromJson( const nlohmann::json& j )
 {
-	m_outputPath = j.value( "output_path", "" );
+    m_outputPath = j.value( "output_path", "" );
     m_format = FORMAT::ZIP;
 }
 
@@ -112,7 +111,7 @@ void JOBS_OUTPUT_ARCHIVE::FromJson( const nlohmann::json& j )
 void JOBS_OUTPUT_ARCHIVE::ToJson( nlohmann::json& j ) const
 {
     j["output_path"] = m_outputPath;
-	j["format"] = "zip";
+    j["format"] = "zip";
 }
 
 

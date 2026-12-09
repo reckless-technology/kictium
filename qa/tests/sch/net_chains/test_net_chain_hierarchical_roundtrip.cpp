@@ -36,8 +36,7 @@
 
 // Test backdoor declared in connection_graph.h.  Pushes a fully-formed committed chain
 // into the graph so SaveSchematicFile has something to serialize.
-void boost_test_inject_committed_net_chain( CONNECTION_GRAPH& aGraph,
-                                            std::unique_ptr<SCH_NETCHAIN> aChain );
+void boost_test_inject_committed_net_chain( CONNECTION_GRAPH& aGraph, std::unique_ptr<SCH_NETCHAIN> aChain );
 
 
 struct NETCHAIN_HIER_ROUNDTRIP_FIXTURE
@@ -46,9 +45,8 @@ struct NETCHAIN_HIER_ROUNDTRIP_FIXTURE
             m_settingsManager()
     {
         m_workDir.AssignDir( wxStandardPaths::Get().GetTempDir() );
-        m_workDir.AppendDir(
-                wxString::Format( wxT( "kicad_qa_netchain_hier_%lu" ),
-                                  static_cast<unsigned long>( wxGetProcessId() ) ) );
+        m_workDir.AppendDir( wxString::Format( wxT( "kicad_qa_netchain_hier_%lu" ),
+                                               static_cast<unsigned long>( wxGetProcessId() ) ) );
 
         wxFileName::Mkdir( m_workDir.GetFullPath(), 0755, wxPATH_MKDIR_FULL );
 
@@ -105,13 +103,12 @@ struct NETCHAIN_HIER_ROUNDTRIP_FIXTURE
  * and therefore loadFile for both the root and the sub-sheet), and verifies the three
  * override maps survived the load.
  */
-BOOST_FIXTURE_TEST_CASE( NetChainHierarchicalRoundTripPreservesOverrides,
-                         NETCHAIN_HIER_ROUNDTRIP_FIXTURE )
+BOOST_FIXTURE_TEST_CASE( NetChainHierarchicalRoundTripPreservesOverrides, NETCHAIN_HIER_ROUNDTRIP_FIXTURE )
 {
     LOCALE_IO dummy;
 
-    const wxString chainName = wxT( "TEST_HIER_CHAIN" );
-    const wxString chainNetClass = wxT( "HighSpeed" );
+    const wxString       chainName = wxT( "TEST_HIER_CHAIN" );
+    const wxString       chainNetClass = wxT( "HighSpeed" );
     const KIGFX::COLOR4D chainColor( 0.5, 0.25, 0.75, 1.0 );
 
     m_schematic = std::make_unique<SCHEMATIC>( nullptr );
@@ -121,17 +118,17 @@ BOOST_FIXTURE_TEST_CASE( NetChainHierarchicalRoundTripPreservesOverrides,
     std::vector<SCH_SHEET*> topSheets = m_schematic->GetTopLevelSheets();
     BOOST_REQUIRE( !topSheets.empty() );
 
-    SCH_SHEET*  topSheet  = topSheets[0];
+    SCH_SHEET*  topSheet = topSheets[0];
     SCH_SCREEN* topScreen = topSheet->GetScreen();
     BOOST_REQUIRE( topScreen );
 
     wxString rootFileName = PathInWorkDir( wxT( "hier_roundtrip.kicad_sch" ) );
-    wxString subFileName  = PathInWorkDir( wxT( "hier_roundtrip_sub.kicad_sch" ) );
+    wxString subFileName = PathInWorkDir( wxT( "hier_roundtrip_sub.kicad_sch" ) );
 
     topSheet->SetFileName( wxT( "hier_roundtrip.kicad_sch" ) );
     topScreen->SetFileName( rootFileName );
 
-    SCH_SHEET*  subSheet  = new SCH_SHEET( m_schematic.get() );
+    SCH_SHEET*  subSheet = new SCH_SHEET( m_schematic.get() );
     SCH_SCREEN* subScreen = new SCH_SCREEN( m_schematic.get() );
     subSheet->SetName( wxT( "SubSheet" ) );
     subSheet->SetFileName( wxT( "hier_roundtrip_sub.kicad_sch" ) );
@@ -176,24 +173,21 @@ BOOST_FIXTURE_TEST_CASE( NetChainHierarchicalRoundTripPreservesOverrides,
     reloaded->SetTopLevelSheets( { loadedRoot } );
     reloaded->RefreshHierarchy();
 
-    const auto& classOverrides    = reloaded->ConnectionGraph()->GetNetChainNetClassOverrides();
-    const auto& colorOverrides    = reloaded->ConnectionGraph()->GetNetChainColorOverrides();
+    const auto& classOverrides = reloaded->ConnectionGraph()->GetNetChainNetClassOverrides();
+    const auto& colorOverrides = reloaded->ConnectionGraph()->GetNetChainColorOverrides();
     const auto& terminalOverrides = reloaded->ConnectionGraph()->GetNetChainTerminalRefOverrides();
 
-    BOOST_CHECK_MESSAGE(
-            classOverrides.size() == 1u,
-            "Net-chain netclass overrides were wiped during hierarchical load (size = "
-                    << classOverrides.size() << ")" );
+    BOOST_CHECK_MESSAGE( classOverrides.size() == 1u,
+                         "Net-chain netclass overrides were wiped during hierarchical load (size = "
+                                 << classOverrides.size() << ")" );
 
     BOOST_CHECK_MESSAGE(
             colorOverrides.size() == 1u,
-            "Net-chain color overrides were wiped during hierarchical load (size = "
-                    << colorOverrides.size() << ")" );
+            "Net-chain color overrides were wiped during hierarchical load (size = " << colorOverrides.size() << ")" );
 
-    BOOST_CHECK_MESSAGE(
-            terminalOverrides.size() == 1u,
-            "Net-chain terminal-ref overrides were wiped during hierarchical load (size = "
-                    << terminalOverrides.size() << ")" );
+    BOOST_CHECK_MESSAGE( terminalOverrides.size() == 1u,
+                         "Net-chain terminal-ref overrides were wiped during hierarchical load (size = "
+                                 << terminalOverrides.size() << ")" );
 
     auto classIt = classOverrides.find( chainName );
     BOOST_REQUIRE( classIt != classOverrides.end() );

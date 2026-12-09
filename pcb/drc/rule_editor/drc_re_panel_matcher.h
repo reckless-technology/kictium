@@ -40,10 +40,8 @@ struct DRC_PANEL_CLAIM
     std::set<DRC_CONSTRAINT_T>      optionalConstraints;
     int                             priority;
 
-    DRC_PANEL_CLAIM( DRC_RULE_EDITOR_CONSTRAINT_NAME aPanel,
-                     std::set<DRC_CONSTRAINT_T>      aRequired,
-                     std::set<DRC_CONSTRAINT_T>      aOptional,
-                     int                             aPriority ) :
+    DRC_PANEL_CLAIM( DRC_RULE_EDITOR_CONSTRAINT_NAME aPanel, std::set<DRC_CONSTRAINT_T> aRequired,
+                     std::set<DRC_CONSTRAINT_T> aOptional, int aPriority ) :
             panelType( aPanel ),
             requiredConstraints( std::move( aRequired ) ),
             optionalConstraints( std::move( aOptional ) ),
@@ -61,8 +59,7 @@ struct DRC_PANEL_MATCH
     DRC_RULE_EDITOR_CONSTRAINT_NAME panelType;
     std::set<DRC_CONSTRAINT_T>      claimedConstraints;
 
-    DRC_PANEL_MATCH( DRC_RULE_EDITOR_CONSTRAINT_NAME aPanel,
-                     std::set<DRC_CONSTRAINT_T>      aClaimed ) :
+    DRC_PANEL_MATCH( DRC_RULE_EDITOR_CONSTRAINT_NAME aPanel, std::set<DRC_CONSTRAINT_T> aClaimed ) :
             panelType( aPanel ),
             claimedConstraints( std::move( aClaimed ) )
     {
@@ -107,8 +104,7 @@ public:
      * @param aConstraints The constraint types to check.
      * @return True if the panel can represent all given constraints.
      */
-    bool CanPanelLoad( DRC_RULE_EDITOR_CONSTRAINT_NAME              aPanel,
-                       const std::set<DRC_CONSTRAINT_T>& aConstraints );
+    bool CanPanelLoad( DRC_RULE_EDITOR_CONSTRAINT_NAME aPanel, const std::set<DRC_CONSTRAINT_T>& aConstraints );
 
     /**
      * Get the panel type for a single constraint.
@@ -129,9 +125,8 @@ public:
 private:
     void initClaims();
 
-    bool matchesClaim( const DRC_PANEL_CLAIM&           aClaim,
-                       const std::set<DRC_CONSTRAINT_T>& aConstraints,
-                       std::set<DRC_CONSTRAINT_T>*      aClaimedOut );
+    bool matchesClaim( const DRC_PANEL_CLAIM& aClaim, const std::set<DRC_CONSTRAINT_T>& aConstraints,
+                       std::set<DRC_CONSTRAINT_T>* aClaimedOut );
 
     std::vector<DRC_PANEL_CLAIM> m_claims;
 };

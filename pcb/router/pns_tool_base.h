@@ -56,11 +56,10 @@ public:
 protected:
     bool checkSnap( ITEM* aItem );
 
-    const VECTOR2I snapToItem( ITEM* aSnapToItem, const VECTOR2I& aP);
+    const VECTOR2I snapToItem( ITEM* aSnapToItem, const VECTOR2I& aP );
 
-    virtual ITEM* pickSingleItem( const VECTOR2I& aWhere, NET_HANDLE aNet = nullptr,
-                                  int aLayer = -1, bool aIgnorePads = false,
-                                  const std::vector<ITEM*> aAvoidItems = {},
+    virtual ITEM* pickSingleItem( const VECTOR2I& aWhere, NET_HANDLE aNet = nullptr, int aLayer = -1,
+                                  bool aIgnorePads = false, const std::vector<ITEM*> aAvoidItems = {},
                                   int aPermittedItemMask = ITEM::ANY_T );
 
     virtual void highlightNets( bool aEnabled, std::set<NET_HANDLE> aNetcodes = {} );
@@ -71,24 +70,24 @@ protected:
     virtual void setSelectableItemMask( int aMask );
 
 protected:
-    SIZES_SETTINGS   m_savedSizes;       // Stores sizes settings between router invocations
-    ITEM*            m_startItem;
-    VECTOR2I         m_startSnapPoint;
-    std::set<int>    m_startHighlightNetcodes; // The set of nets highlighted before routing
+    SIZES_SETTINGS m_savedSizes; // Stores sizes settings between router invocations
+    ITEM*          m_startItem;
+    VECTOR2I       m_startSnapPoint;
+    std::set<int>  m_startHighlightNetcodes; // The set of nets highlighted before routing
 
-    ITEM*            m_endItem;
-    VECTOR2I         m_endSnapPoint;
+    ITEM*    m_endItem;
+    VECTOR2I m_endSnapPoint;
 
     PCB_GRID_HELPER* m_gridHelper;
     PNS_KICAD_IFACE* m_iface;
     ROUTER*          m_router;
 
-    bool             m_cancelled;
-    int              m_selectableItemMask;
+    bool m_cancelled;
+    int  m_selectableItemMask;
 
     static const unsigned int COORDS_PADDING; // Padding from coordinates limits for this tool
 };
 
-}
+} // namespace PNS
 
 #endif

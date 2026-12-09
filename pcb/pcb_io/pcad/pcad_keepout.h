@@ -27,7 +27,8 @@ class BOARD;
 class wxString;
 class XNODE;
 
-namespace PCAD2KICAD {
+namespace PCAD2KICAD
+{
 
 class PCAD_KEEPOUT : public PCAD_POLYGON
 {
@@ -35,11 +36,10 @@ public:
     PCAD_KEEPOUT( PCAD_CALLBACKS* aCallbacks, BOARD* aBoard, int aPCadLayer );
     ~PCAD_KEEPOUT();
 
-    virtual bool Parse( XNODE*          aNode,
-                        const wxString& aDefaultMeasurementUnit,
+    virtual bool Parse( XNODE* aNode, const wxString& aDefaultMeasurementUnit,
                         const wxString& aActualConversion ) override;
 };
 
 } // namespace PCAD2KICAD
 
-#endif    // PCAD_KEEPOUT_H
+#endif // PCAD_KEEPOUT_H

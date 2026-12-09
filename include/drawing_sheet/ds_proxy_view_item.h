@@ -45,14 +45,13 @@ namespace KIGFX
 class VIEW;
 class GAL;
 class DS_PAINTER;
-}
+} // namespace KIGFX
 
 class DS_PROXY_VIEW_ITEM : public EDA_ITEM
 {
 public:
-    DS_PROXY_VIEW_ITEM( const EDA_IU_SCALE& aIuScale, const PAGE_INFO* aPageInfo,
-                        const PROJECT* aProject, const TITLE_BLOCK* aTitleBlock,
-                        const std::map<wxString, wxString>* aProperties );
+    DS_PROXY_VIEW_ITEM( const EDA_IU_SCALE& aIuScale, const PAGE_INFO* aPageInfo, const PROJECT* aProject,
+                        const TITLE_BLOCK* aTitleBlock, const std::map<wxString, wxString>* aProperties );
 
     /**
      * Set the file name displayed in the title block.
@@ -106,7 +105,7 @@ public:
      */
     void SetPageBorderColorLayer( int aLayerId ) { m_pageBorderColorLayer = aLayerId; }
 
-    const PAGE_INFO& GetPageInfo() { return *m_pageInfo; }
+    const PAGE_INFO&   GetPageInfo() { return *m_pageInfo; }
     const TITLE_BLOCK& GetTitleBlock() { return *m_titleBlock; }
 
     const BOX2I ViewBBox() const override;
@@ -115,8 +114,8 @@ public:
 
     std::vector<int> ViewGetLayers() const override;
 
-#if defined(DEBUG)
-    void Show( int x, std::ostream& st ) const override { }
+#if defined( DEBUG )
+    void Show( int x, std::ostream& st ) const override {}
 #endif
 
     /**
@@ -124,10 +123,7 @@ public:
      *
      * @return  string "DS_PROXY_VIEW_ITEM"
      */
-    virtual wxString GetClass() const override
-    {
-        return wxT( "DS_PROXY_VIEW_ITEM" );
-    }
+    virtual wxString GetClass() const override { return wxT( "DS_PROXY_VIEW_ITEM" ); }
 
     bool HitTestDrawingSheetItems( KIGFX::VIEW* aView, const VECTOR2I& aPosition );
 
@@ -165,17 +161,17 @@ protected:
 protected:
     const EDA_IU_SCALE& m_iuScale;
 
-    std::string         m_fileName;
-    std::string         m_sheetName;
-    std::string         m_sheetPath;
-    const TITLE_BLOCK*  m_titleBlock;
-    const PAGE_INFO*    m_pageInfo;
-    std::string         m_pageNumber;
-    int                 m_sheetCount;
-    bool                m_isFirstPage;
-    std::string         m_variantName;
-    std::string         m_variantDesc;
-    const PROJECT*      m_project;
+    std::string        m_fileName;
+    std::string        m_sheetName;
+    std::string        m_sheetPath;
+    const TITLE_BLOCK* m_titleBlock;
+    const PAGE_INFO*   m_pageInfo;
+    std::string        m_pageNumber;
+    int                m_sheetCount;
+    bool               m_isFirstPage;
+    std::string        m_variantName;
+    std::string        m_variantDesc;
+    const PROJECT*     m_project;
 
     const std::map<wxString, wxString>* m_properties;
 
@@ -183,10 +179,10 @@ protected:
      * Layer that is used for drawing sheet color (LAYER_DRAWINGSHEET is always used
      * for visibility).
      */
-    int                 m_colorLayer;
+    int m_colorLayer;
 
     /// Layer that is used for page border color
-    int                 m_pageBorderColorLayer;
+    int m_pageBorderColorLayer;
 
     /// Painter kept between draws because building its settings is costly, rebuilt if the GAL changes
     mutable std::unique_ptr<KIGFX::DS_PAINTER> m_painter;
@@ -194,7 +190,7 @@ protected:
 
     /// Tracker this proxy is currently registered with (null if detached).
     /// Used by the destructor to unregister cleanly.
-    TEXT_VAR_TRACKER*   m_attachedTracker = nullptr;
+    TEXT_VAR_TRACKER* m_attachedTracker = nullptr;
 };
 
 #endif /* DS_PROXY_VIEW_ITEM_H */

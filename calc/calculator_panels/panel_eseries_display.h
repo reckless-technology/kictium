@@ -29,8 +29,7 @@ class PCB_CALCULATOR_SETTINGS;
 class PANEL_ESERIES_DISPLAY : public PANEL_ESERIES_DISPLAY_BASE
 {
 public:
-    PANEL_ESERIES_DISPLAY( wxWindow* parent, wxWindowID id = wxID_ANY,
-                           const wxPoint& pos = wxDefaultPosition,
+    PANEL_ESERIES_DISPLAY( wxWindow* parent, wxWindowID id = wxID_ANY, const wxPoint& pos = wxDefaultPosition,
                            const wxSize& size = wxDefaultSize, long style = wxTAB_TRAVERSAL,
                            const wxString& name = wxEmptyString );
     ~PANEL_ESERIES_DISPLAY();

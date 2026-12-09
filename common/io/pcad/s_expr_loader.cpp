@@ -32,9 +32,10 @@
 #include <wx/translation.h>
 #include <wx/xml/xml.h>
 
-namespace PCAD2KICAD {
+namespace PCAD2KICAD
+{
 
-static KEYWORD empty_keywords[1] = {};
+static KEYWORD    empty_keywords[1] = {};
 static const char ACCEL_ASCII_KEYWORD[] = "ACCEL_ASCII";
 
 
@@ -102,8 +103,7 @@ static void escapeStringLineBreaks( std::string& aContent )
         else
         {
             // NUL counts as whitespace to DSNLEXER
-            atBoundary = ( c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '('
-                           || c == ')' || c == '\0' );
+            atBoundary = ( c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '(' || c == ')' || c == '\0' );
         }
 
         if( modified )
@@ -124,8 +124,7 @@ bool FileMatchesFormat( const wxString& aFileName, const std::string& aSection )
 
     char header[sizeof( ACCEL_ASCII_KEYWORD )];
 
-    if( file.Read( header, sizeof( header ) - 1 )
-        != static_cast<size_t>( sizeof( header ) - 1 ) )
+    if( file.Read( header, sizeof( header ) - 1 ) != static_cast<size_t>( sizeof( header ) - 1 ) )
     {
         return false;
     }
@@ -141,8 +140,7 @@ bool FileMatchesFormat( const wxString& aFileName, const std::string& aSection )
     // matching.  A file holds exactly one design section, so seeing the
     // sibling section rejects the file without reading to the end.
     const std::string wanted = "\n(" + aSection;
-    const std::string sibling = ( aSection == "pcbDesign" ) ? "\n(schematicDesign"
-                                                            : "\n(pcbDesign";
+    const std::string sibling = ( aSection == "pcbDesign" ) ? "\n(schematicDesign" : "\n(pcbDesign";
 
     const size_t overlap = std::max( wanted.size(), sibling.size() );
 
@@ -175,10 +173,10 @@ bool FileMatchesFormat( const wxString& aFileName, const std::string& aSection )
 
 void LoadInputFile( const wxString& aFileName, wxXmlDocument* aXmlDoc )
 {
-    int       tok = 0;
-    XNODE*    iNode = nullptr, *cNode = nullptr;
-    wxString  str, propValue, content;
-    wxCSConv  conv( wxT( "windows-1251" ) );
+    int      tok = 0;
+    XNODE *  iNode = nullptr, *cNode = nullptr;
+    wxString str, propValue, content;
+    wxCSConv conv( wxT( "windows-1251" ) );
 
     wxFFile file( aFileName, wxT( "rb" ) );
 
@@ -221,8 +219,7 @@ void LoadInputFile( const wxString& aFileName, wxXmlDocument* aXmlDoc )
 
             // this will happen if there are more right parens than left
             if( !iNode )
-                THROW_IO_ERROR( wxString::Format( _( "Unbalanced parentheses in '%s'." ),
-                                                  aFileName ) );
+                THROW_IO_ERROR( wxString::Format( _( "Unbalanced parentheses in '%s'." ), aFileName ) );
         }
         else if( tok == DSN_LEFT )
         {

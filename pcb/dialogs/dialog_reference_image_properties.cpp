@@ -60,7 +60,7 @@ DIALOG_REFERENCE_IMAGE_PROPERTIES::DIALOG_REFERENCE_IMAGE_PROPERTIES( PCB_BASE_F
 
     // Don't show locked control in the footprint editor
     if( m_frame->GetBoard()->IsFootprintHolder() )
-        m_cbLocked->Show(false);
+        m_cbLocked->Show( false );
 
     m_LayerSelectionCtrl->SetLayersHotkeys( false );
     m_LayerSelectionCtrl->SetBoardFrame( m_frame );
@@ -104,7 +104,7 @@ bool DIALOG_REFERENCE_IMAGE_PROPERTIES::TransferDataToWindow()
     {
         m_cbLocked->SetValue( m_bitmap.IsLocked() );
         m_cbLocked->SetToolTip( _( "Locked items cannot be freely moved and oriented on the canvas and can only be "
-                                "selected when the 'Locked items' checkbox is checked in the selection filter." ) );
+                                   "selected when the 'Locked items' checkbox is checked in the selection filter." ) );
     }
 
     m_imageEditor->TransferDataToWindow();

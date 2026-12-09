@@ -33,9 +33,8 @@
 #include <pgm_base.h>
 #include <settings/settings_manager.h>
 
-PANEL_GRID_SETTINGS::PANEL_GRID_SETTINGS( wxWindow* aParent, UNITS_PROVIDER* aUnitsProvider,
-                                          wxWindow* aEventSource, APP_SETTINGS_BASE* aCfg,
-                                          FRAME_T aFrameType ) :
+PANEL_GRID_SETTINGS::PANEL_GRID_SETTINGS( wxWindow* aParent, UNITS_PROVIDER* aUnitsProvider, wxWindow* aEventSource,
+                                          APP_SETTINGS_BASE* aCfg, FRAME_T aFrameType ) :
         PANEL_GRID_SETTINGS_BASE( aParent ),
         m_unitsProvider( aUnitsProvider ),
         m_cfg( aCfg ),
@@ -63,9 +62,7 @@ PANEL_GRID_SETTINGS::PANEL_GRID_SETTINGS( wxWindow* aParent, UNITS_PROVIDER* aUn
         m_gridOverrideViasChoice->Show( false );
         m_checkGridOverrideVias->Show( false );
 
-        if( m_frameType != FRAME_SCH
-            && m_frameType != FRAME_SCH_SYMBOL_EDITOR
-            && m_frameType != FRAME_SCH_VIEWER
+        if( m_frameType != FRAME_SCH && m_frameType != FRAME_SCH_SYMBOL_EDITOR && m_frameType != FRAME_SCH_VIEWER
             && m_frameType != FRAME_SIMULATOR )
         {
             m_checkGridOverrideConnected->Show( false );
@@ -114,14 +111,14 @@ void PANEL_GRID_SETTINGS::RebuildGridSizes()
 {
     wxString savedCurrentGrid = m_currentGridCtrl->GetStringSelection();
 
-    wxString savedGrid1       = m_grid1Ctrl->GetStringSelection();
-    wxString savedGrid2       = m_grid2Ctrl->GetStringSelection();
+    wxString savedGrid1 = m_grid1Ctrl->GetStringSelection();
+    wxString savedGrid2 = m_grid2Ctrl->GetStringSelection();
 
     wxString savedConnectables = m_gridOverrideConnectedChoice->GetStringSelection();
-    wxString savedWires        = m_gridOverrideWiresChoice->GetStringSelection();
-    wxString savedVias         = m_gridOverrideViasChoice->GetStringSelection();
-    wxString savedText         = m_gridOverrideTextChoice->GetStringSelection();
-    wxString savedGraphics     = m_gridOverrideGraphicsChoice->GetStringSelection();
+    wxString savedWires = m_gridOverrideWiresChoice->GetStringSelection();
+    wxString savedVias = m_gridOverrideViasChoice->GetStringSelection();
+    wxString savedText = m_gridOverrideTextChoice->GetStringSelection();
+    wxString savedGraphics = m_gridOverrideGraphicsChoice->GetStringSelection();
 
     wxArrayString grids;
     wxString      msg;
@@ -193,16 +190,16 @@ bool PANEL_GRID_SETTINGS::TransferDataFromWindow()
     gridCfg.fast_grid_1 = m_grid1Ctrl->GetSelection();
     gridCfg.fast_grid_2 = m_grid2Ctrl->GetSelection();
 
-    gridCfg.override_connected      = m_checkGridOverrideConnected->GetValue();
-    gridCfg.override_connected_idx  = m_gridOverrideConnectedChoice->GetSelection();
-    gridCfg.override_wires          = m_checkGridOverrideWires->GetValue();
-    gridCfg.override_wires_idx      = m_gridOverrideWiresChoice->GetSelection();
-    gridCfg.override_vias           = m_checkGridOverrideVias->GetValue();
-    gridCfg.override_vias_idx       = m_gridOverrideViasChoice->GetSelection();
-    gridCfg.override_text           = m_checkGridOverrideText->GetValue();
-    gridCfg.override_text_idx       = m_gridOverrideTextChoice->GetSelection();
-    gridCfg.override_graphics       = m_checkGridOverrideGraphics->GetValue();
-    gridCfg.override_graphics_idx   = m_gridOverrideGraphicsChoice->GetSelection();
+    gridCfg.override_connected = m_checkGridOverrideConnected->GetValue();
+    gridCfg.override_connected_idx = m_gridOverrideConnectedChoice->GetSelection();
+    gridCfg.override_wires = m_checkGridOverrideWires->GetValue();
+    gridCfg.override_wires_idx = m_gridOverrideWiresChoice->GetSelection();
+    gridCfg.override_vias = m_checkGridOverrideVias->GetValue();
+    gridCfg.override_vias_idx = m_gridOverrideViasChoice->GetSelection();
+    gridCfg.override_text = m_checkGridOverrideText->GetValue();
+    gridCfg.override_text_idx = m_gridOverrideTextChoice->GetSelection();
+    gridCfg.override_graphics = m_checkGridOverrideGraphics->GetValue();
+    gridCfg.override_graphics_idx = m_gridOverrideGraphicsChoice->GetSelection();
 
     return RESETTABLE_PANEL::TransferDataFromWindow();
 }
@@ -213,14 +210,13 @@ bool PANEL_GRID_SETTINGS::TransferDataToWindow()
     GRID_SETTINGS& gridCfg = m_cfg->m_Window.grid;
 
     // lambda that gives us a safe index into grids regardless of config idx
-    auto safeGrid =
-            [this]( int idx ) -> int
-            {
-                if( idx < 0 || idx >= (int) m_grids.size() )
-                    return 0;
+    auto safeGrid = [this]( int idx ) -> int
+    {
+        if( idx < 0 || idx >= (int) m_grids.size() )
+            return 0;
 
-                return idx;
-            };
+        return idx;
+    };
 
     Layout();
 
@@ -251,8 +247,7 @@ bool PANEL_GRID_SETTINGS::TransferDataToWindow()
 void PANEL_GRID_SETTINGS::OnAddGrid( wxCommandEvent& event [[maybe_unused]] )
 {
     GRID                 newGrid = GRID{ wxEmptyString, "", "" };
-    DIALOG_GRID_SETTINGS dlg( wxGetTopLevelParent( this ), m_eventSource, m_unitsProvider,
-                              newGrid );
+    DIALOG_GRID_SETTINGS dlg( wxGetTopLevelParent( this ), m_eventSource, m_unitsProvider, newGrid );
 
     if( dlg.ShowModal() != wxID_OK )
         return;
@@ -265,9 +260,8 @@ void PANEL_GRID_SETTINGS::OnAddGrid( wxCommandEvent& event [[maybe_unused]] )
         {
             wxWindow* topLevelParent = wxGetTopLevelParent( this );
 
-            DisplayError( topLevelParent,
-                          wxString::Format( _( "Grid size '%s' already exists." ),
-                                            g.UserUnitsMessageText( m_unitsProvider ) ) );
+            DisplayError( topLevelParent, wxString::Format( _( "Grid size '%s' already exists." ),
+                                                            g.UserUnitsMessageText( m_unitsProvider ) ) );
             return;
         }
     }
@@ -292,8 +286,7 @@ void PANEL_GRID_SETTINGS::onEditGrid()
         return;
 
     GRID                 editGrid = m_grids[row];
-    DIALOG_GRID_SETTINGS dlg( wxGetTopLevelParent( this ), m_eventSource, m_unitsProvider,
-                              editGrid );
+    DIALOG_GRID_SETTINGS dlg( wxGetTopLevelParent( this ), m_eventSource, m_unitsProvider, editGrid );
 
     if( dlg.ShowModal() != wxID_OK )
         return;
@@ -309,9 +302,8 @@ void PANEL_GRID_SETTINGS::onEditGrid()
         {
             wxWindow* topLevelParent = wxGetTopLevelParent( this );
 
-            DisplayError( topLevelParent,
-                          wxString::Format( _( "Grid size '%s' already exists." ),
-                                            g.UserUnitsMessageText( m_unitsProvider ) ) );
+            DisplayError( topLevelParent, wxString::Format( _( "Grid size '%s' already exists." ),
+                                                            g.UserUnitsMessageText( m_unitsProvider ) ) );
             return;
         }
     }
@@ -377,7 +369,7 @@ void PANEL_GRID_SETTINGS::OnUpdateEditGrid( wxUpdateUIEvent& event )
 
 void PANEL_GRID_SETTINGS::OnUpdateMoveUp( wxUpdateUIEvent& event )
 {
-    int curRow  = m_currentGridCtrl->GetSelection();
+    int curRow = m_currentGridCtrl->GetSelection();
     int numRows = (int) m_grids.size();
 
     // Enable move up when there are multiple grids and it is not the first row
@@ -387,7 +379,7 @@ void PANEL_GRID_SETTINGS::OnUpdateMoveUp( wxUpdateUIEvent& event )
 
 void PANEL_GRID_SETTINGS::OnUpdateMoveDown( wxUpdateUIEvent& event )
 {
-    int curRow  = m_currentGridCtrl->GetSelection();
+    int curRow = m_currentGridCtrl->GetSelection();
     int numRows = (int) m_grids.size();
 
     // Enable move down when there are multiple grids and it is not the last row

@@ -37,17 +37,12 @@
 #include <plotters/plotter.h>
 
 
-const LINE_ENDING_STYLE LINE_ENDING::s_defaultChoiceOrder[] =
-{
-    LINE_ENDING_STYLE::NONE,
-    LINE_ENDING_STYLE::ARROW,
-    LINE_ENDING_STYLE::ARROW_OPEN,
-    LINE_ENDING_STYLE::CIRCLE,
-    LINE_ENDING_STYLE::SQUARE,
+const LINE_ENDING_STYLE LINE_ENDING::s_defaultChoiceOrder[] = {
+    LINE_ENDING_STYLE::NONE,   LINE_ENDING_STYLE::ARROW,  LINE_ENDING_STYLE::ARROW_OPEN,
+    LINE_ENDING_STYLE::CIRCLE, LINE_ENDING_STYLE::SQUARE,
 };
 
-const int LINE_ENDING::s_defaultChoiceCount =
-        static_cast<int>( std::size( LINE_ENDING::s_defaultChoiceOrder ) );
+const int LINE_ENDING::s_defaultChoiceCount = static_cast<int>( std::size( LINE_ENDING::s_defaultChoiceOrder ) );
 
 
 int LINE_ENDING::StyleToChoiceIndex( LINE_ENDING_STYLE aStyle )
@@ -119,8 +114,8 @@ int LINE_ENDING::GetCurveOrientationDepth( int aLineWidth ) const
 }
 
 
-void LINE_ENDING::GetShapes( const VECTOR2I& aPoint, const EDA_ANGLE& aTangent,
-                             int aLineWidth, std::vector<VECTOR2I>& aPolygon ) const
+void LINE_ENDING::GetShapes( const VECTOR2I& aPoint, const EDA_ANGLE& aTangent, int aLineWidth,
+                             std::vector<VECTOR2I>& aPolygon ) const
 {
     if( m_style == LINE_ENDING_STYLE::NONE )
         return;
@@ -138,7 +133,7 @@ void LINE_ENDING::GetShapes( const VECTOR2I& aPoint, const EDA_ANGLE& aTangent,
         int halfWidth = sizeY / 2;
 
         aPolygon.emplace_back( 0, 0 );
-        aPolygon.emplace_back( -sizeX,  halfWidth );
+        aPolygon.emplace_back( -sizeX, halfWidth );
         aPolygon.emplace_back( -sizeX, -halfWidth );
         aPolygon.emplace_back( 0, 0 );
         break;
@@ -150,7 +145,7 @@ void LINE_ENDING::GetShapes( const VECTOR2I& aPoint, const EDA_ANGLE& aTangent,
 
         aPolygon.emplace_back( -sizeX, -halfWidth );
         aPolygon.emplace_back( 0, 0 );
-        aPolygon.emplace_back( -sizeX,  halfWidth );
+        aPolygon.emplace_back( -sizeX, halfWidth );
         break;
     }
 
@@ -176,16 +171,15 @@ void LINE_ENDING::GetShapes( const VECTOR2I& aPoint, const EDA_ANGLE& aTangent,
         int halfX = sizeX / 2;
         int halfY = sizeY / 2;
 
-        aPolygon.emplace_back(  halfX,  halfY );
-        aPolygon.emplace_back(  halfX, -halfY );
+        aPolygon.emplace_back( halfX, halfY );
+        aPolygon.emplace_back( halfX, -halfY );
         aPolygon.emplace_back( -halfX, -halfY );
-        aPolygon.emplace_back( -halfX,  halfY );
-        aPolygon.emplace_back(  halfX,  halfY );
+        aPolygon.emplace_back( -halfX, halfY );
+        aPolygon.emplace_back( halfX, halfY );
         break;
     }
 
-    case LINE_ENDING_STYLE::NONE:
-        return;
+    case LINE_ENDING_STYLE::NONE: return;
     }
 
     for( VECTOR2I& pt : aPolygon )
@@ -196,8 +190,8 @@ void LINE_ENDING::GetShapes( const VECTOR2I& aPoint, const EDA_ANGLE& aTangent,
 }
 
 
-void LINE_ENDING::Draw( KIGFX::GAL& aGal, const VECTOR2I& aPoint, const EDA_ANGLE& aTangent,
-                        double aLineWidth, const KIGFX::COLOR4D& aColor ) const
+void LINE_ENDING::Draw( KIGFX::GAL& aGal, const VECTOR2I& aPoint, const EDA_ANGLE& aTangent, double aLineWidth,
+                        const KIGFX::COLOR4D& aColor ) const
 {
     if( m_style == LINE_ENDING_STYLE::NONE )
         return;
@@ -237,8 +231,8 @@ void LINE_ENDING::Draw( KIGFX::GAL& aGal, const VECTOR2I& aPoint, const EDA_ANGL
 }
 
 
-void LINE_ENDING::Plot( PLOTTER* aPlotter, const VECTOR2I& aPoint, const EDA_ANGLE& aTangent,
-                        int aLineWidth, void* aData ) const
+void LINE_ENDING::Plot( PLOTTER* aPlotter, const VECTOR2I& aPoint, const EDA_ANGLE& aTangent, int aLineWidth,
+                        void* aData ) const
 {
     if( m_style == LINE_ENDING_STYLE::NONE )
         return;
@@ -267,10 +261,8 @@ void LINE_ENDING::Plot( PLOTTER* aPlotter, const VECTOR2I& aPoint, const EDA_ANG
 
 bool LINE_ENDING::operator==( const LINE_ENDING& aOther ) const
 {
-    return m_style == aOther.m_style
-            && m_length == aOther.m_length
-            && m_width == aOther.m_width
-            && m_stroke == aOther.m_stroke;
+    return m_style == aOther.m_style && m_length == aOther.m_length && m_width == aOther.m_width
+           && m_stroke == aOther.m_stroke;
 }
 
 
@@ -278,56 +270,51 @@ wxString LINE_ENDING::StyleToToken( LINE_ENDING_STYLE aStyle )
 {
     switch( aStyle )
     {
-    case LINE_ENDING_STYLE::NONE:       return wxT( "none" );
-    case LINE_ENDING_STYLE::ARROW:      return wxT( "arrow" );
-    case LINE_ENDING_STYLE::CIRCLE:     return wxT( "circle" );
-    case LINE_ENDING_STYLE::SQUARE:     return wxT( "square" );
+    case LINE_ENDING_STYLE::NONE: return wxT( "none" );
+    case LINE_ENDING_STYLE::ARROW: return wxT( "arrow" );
+    case LINE_ENDING_STYLE::CIRCLE: return wxT( "circle" );
+    case LINE_ENDING_STYLE::SQUARE: return wxT( "square" );
     case LINE_ENDING_STYLE::ARROW_OPEN: return wxT( "arrow_open" );
-    default:                            return wxT( "none" );
+    default: return wxT( "none" );
     }
 }
 
 
 LINE_ENDING_STYLE LINE_ENDING::TokenToStyle( const wxString& aToken )
 {
-    if( aToken == wxT( "arrow" ) )       return LINE_ENDING_STYLE::ARROW;
-    if( aToken == wxT( "circle" ) )      return LINE_ENDING_STYLE::CIRCLE;
-    if( aToken == wxT( "square" ) )      return LINE_ENDING_STYLE::SQUARE;
-    if( aToken == wxT( "arrow_open" ) )  return LINE_ENDING_STYLE::ARROW_OPEN;
+    if( aToken == wxT( "arrow" ) )
+        return LINE_ENDING_STYLE::ARROW;
+    if( aToken == wxT( "circle" ) )
+        return LINE_ENDING_STYLE::CIRCLE;
+    if( aToken == wxT( "square" ) )
+        return LINE_ENDING_STYLE::SQUARE;
+    if( aToken == wxT( "arrow_open" ) )
+        return LINE_ENDING_STYLE::ARROW_OPEN;
     return LINE_ENDING_STYLE::NONE;
 }
 
 
-void LINE_ENDING::Format( OUTPUTFORMATTER* aOut, const EDA_IU_SCALE& aIuScale,
-                           const char* aToken ) const
+void LINE_ENDING::Format( OUTPUTFORMATTER* aOut, const EDA_IU_SCALE& aIuScale, const char* aToken ) const
 {
     if( m_style == LINE_ENDING_STYLE::NONE )
         return;
 
-    std::string result = "(" + std::string( aToken ) + " "
-                         + TO_UTF8( StyleToToken( m_style ) );
+    std::string result = "(" + std::string( aToken ) + " " + TO_UTF8( StyleToToken( m_style ) );
 
     if( m_length > 0 )
     {
-        result += " (length "
-                  + EDA_UNIT_UTILS::FormatInternalUnits( aIuScale, m_length )
-                  + ")";
+        result += " (length " + EDA_UNIT_UTILS::FormatInternalUnits( aIuScale, m_length ) + ")";
     }
 
     if( m_width > 0 )
     {
-        result += " (width "
-                  + EDA_UNIT_UTILS::FormatInternalUnits( aIuScale, m_width )
-                  + ")";
+        result += " (width " + EDA_UNIT_UTILS::FormatInternalUnits( aIuScale, m_width ) + ")";
     }
 
     if( m_stroke.GetWidth() > 0 )
     {
-        result += " (stroke (width "
-                  + EDA_UNIT_UTILS::FormatInternalUnits( aIuScale, m_stroke.GetWidth() )
-                  + ") (type "
-                  + TO_UTF8( STROKE_PARAMS::GetLineStyleToken( m_stroke.GetLineStyle() ) )
-                  + "))";
+        result += " (stroke (width " + EDA_UNIT_UTILS::FormatInternalUnits( aIuScale, m_stroke.GetWidth() ) + ") (type "
+                  + TO_UTF8( STROKE_PARAMS::GetLineStyleToken( m_stroke.GetLineStyle() ) ) + "))";
     }
 
     result += ")";

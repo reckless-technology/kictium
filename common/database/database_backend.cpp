@@ -38,13 +38,12 @@ DB_BACKEND_RESULT DATABASE_BACKEND::Create( const DATABASE_SOURCE& aSource, cons
     switch( source.type )
     {
     case DATABASE_SOURCE_TYPE::ODBC:
-        return { std::make_unique<ODBC_BACKEND>( source.dsn, source.username, source.password,
-                                                 source.connection_string, source.timeout ),
+        return { std::make_unique<ODBC_BACKEND>( source.dsn, source.username, source.password, source.connection_string,
+                                                 source.timeout ),
                  DB_FAILURE::UNKNOWN, std::string() };
 
     case DATABASE_SOURCE_TYPE::SQLITE:
-        return { std::make_unique<SQLITE_BACKEND>( source.path, source.timeout ), DB_FAILURE::UNKNOWN,
-                 std::string() };
+        return { std::make_unique<SQLITE_BACKEND>( source.path, source.timeout ), DB_FAILURE::UNKNOWN, std::string() };
 
     case DATABASE_SOURCE_TYPE::ACCESS:
 #ifdef _WIN32
@@ -59,8 +58,7 @@ DB_BACKEND_RESULT DATABASE_BACKEND::Create( const DATABASE_SOURCE& aSource, cons
                  utf8( wxString::Format( _( "source type '%s' is only available on Windows" ), wxS( "access" ) ) ) };
 #endif
 
-    case DATABASE_SOURCE_TYPE::INVALID:
-        break;
+    case DATABASE_SOURCE_TYPE::INVALID: break;
     }
 
     return { nullptr, DB_FAILURE::INVALID_TYPE,

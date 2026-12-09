@@ -33,19 +33,17 @@
 
 #define OSTREAM std::ostream
 
-#define OPEN_OSTREAM( var, name )                                                           \
-    kicad::stream var##_BUF_;                                                               \
-    std::ostream& var = *var##_BUF_.Open( name, std::ios_base::out | std::ios_base::trunc   \
-                                                        | std::ios_base::binary )
+#define OPEN_OSTREAM( var, name )                                                                                      \
+    kicad::stream var##_BUF_;                                                                                          \
+    std::ostream& var = *var##_BUF_.Open( name, std::ios_base::out | std::ios_base::trunc | std::ios_base::binary )
 
-#define OPEN_ISTREAM( var, name )                                                           \
-    kicad::stream var##_BUF_;                                                               \
+#define OPEN_ISTREAM( var, name )                                                                                      \
+    kicad::stream var##_BUF_;                                                                                          \
     std::istream& var = *var##_BUF_.Open( name, std::ios_base::in | std::ios_base::binary )
 
-#define OPEN_IOSTREAM( var, name )                                                          \
-    kicad::stream  var##_BUF_;                                                              \
-    std::iostream& var = *var##_BUF_.Open( name, std::ios_base::out | std::ios_base::in     \
-                                                         | std::ios_base::binary )
+#define OPEN_IOSTREAM( var, name )                                                                                     \
+    kicad::stream  var##_BUF_;                                                                                         \
+    std::iostream& var = *var##_BUF_.Open( name, std::ios_base::out | std::ios_base::in | std::ios_base::binary )
 
 #define CLOSE_STREAM( var ) var##_BUF_.Close()
 
@@ -79,19 +77,18 @@ public:
 
 #define OSTREAM std::ofstream
 
-#define OPEN_OSTREAM( var, name )                                                           \
-    std::ofstream var;                                                                      \
-    var.open( wxString::FromUTF8Unchecked( name ).wc_str(),                                 \
+#define OPEN_OSTREAM( var, name )                                                                                      \
+    std::ofstream var;                                                                                                 \
+    var.open( wxString::FromUTF8Unchecked( name ).wc_str(),                                                            \
               std::ios_base::out | std::ios_base::trunc | std::ios_base::binary )
 
-#define OPEN_ISTREAM( var, name )                                                           \
-    std::ifstream var;                                                                      \
-    var.open( wxString::FromUTF8Unchecked( name ).wc_str(),                                 \
-              std::ios_base::in | std::ios_base::binary )
+#define OPEN_ISTREAM( var, name )                                                                                      \
+    std::ifstream var;                                                                                                 \
+    var.open( wxString::FromUTF8Unchecked( name ).wc_str(), std::ios_base::in | std::ios_base::binary )
 
-#define OPEN_IOSTREAM( var, name )                                                          \
-    std::fstream var;                                                                       \
-    var.open( wxString::FromUTF8Unchecked( name ).wc_str(),                                 \
+#define OPEN_IOSTREAM( var, name )                                                                                     \
+    std::fstream var;                                                                                                  \
+    var.open( wxString::FromUTF8Unchecked( name ).wc_str(),                                                            \
               std::ios_base::out | std::ios_base::in | std::ios_base::binary )
 
 #define CLOSE_STREAM( var ) var.close()
@@ -100,20 +97,20 @@ public:
 
 #define OSTREAM std::ofstream
 
-#define OPEN_OSTREAM( var, name )                                                           \
-    std::ofstream var;                                                                      \
+#define OPEN_OSTREAM( var, name )                                                                                      \
+    std::ofstream var;                                                                                                 \
     var.open( name, std::ios_base::out | std::ios_base::trunc )
 
-#define OPEN_ISTREAM( var, name )                                                           \
-    std::ifstream var;                                                                      \
+#define OPEN_ISTREAM( var, name )                                                                                      \
+    std::ifstream var;                                                                                                 \
     var.open( name, std::ios_base::in )
 
-#define OPEN_IOSTREAM( var, name )                                                          \
-    std::fstream var;                                                                       \
+#define OPEN_IOSTREAM( var, name )                                                                                     \
+    std::fstream var;                                                                                                  \
     var.open( name, std::ios_base::out | std::ios_base::in )
 
 #define CLOSE_STREAM( var ) var.close()
 
 #endif // defined( _WIN32 ) && defined( __GNUC__ )
 
-#endif  // STREAMWRAPPER_H
+#endif // STREAMWRAPPER_H

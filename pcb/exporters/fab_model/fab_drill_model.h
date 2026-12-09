@@ -34,7 +34,7 @@ class BOARD_ITEM;
 
 struct FAB_DRILL_LAYER
 {
-    DRILL_SPAN m_Span;
+    DRILL_SPAN                   m_Span;
     std::vector<DRILL_OPERATION> m_Holes;
     std::vector<DRILL_OPERATION> m_Slots;
 };
@@ -60,8 +60,7 @@ public:
     const std::vector<FAB_DRILL_LAYER>& Layers() const { return m_layers; }
     const FAB_DRILL_FACTS&              Facts() const { return m_facts; }
 
-    const DRILL_OPERATION* Find( const DRILL_SPAN& aSpan, const BOARD_ITEM* aItem,
-                                 bool aIgnorePlating = false ) const;
+    const DRILL_OPERATION* Find( const DRILL_SPAN& aSpan, const BOARD_ITEM* aItem, bool aIgnorePlating = false ) const;
 
 private:
     /// Backdrills keep their start layer so a reverse backdrill on the same item stays separate
@@ -69,8 +68,8 @@ private:
 
     static INDEX_KEY indexKey( const DRILL_SPAN& aSpan );
 
-    std::vector<FAB_DRILL_LAYER> m_layers;
-    FAB_DRILL_FACTS              m_facts;
+    std::vector<FAB_DRILL_LAYER>                                                       m_layers;
+    FAB_DRILL_FACTS                                                                    m_facts;
     std::map<INDEX_KEY, std::unordered_map<const BOARD_ITEM*, const DRILL_OPERATION*>> m_index;
 };
 

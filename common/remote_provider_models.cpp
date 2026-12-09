@@ -101,7 +101,7 @@ std::optional<REMOTE_PROVIDER_PART_MANIFEST> REMOTE_PROVIDER_PART_MANIFEST::From
     }
 
     COLLECTING_JSON_ERROR_HANDLER handler;
-    JSON_SCHEMA_VALIDATOR    validator( aSchemaFile );
+    JSON_SCHEMA_VALIDATOR         validator( aSchemaFile );
     validator.Validate( aJson, handler );
 
     if( handler.HasErrors() )

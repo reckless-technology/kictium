@@ -52,7 +52,7 @@ KICOMMON_API int WriteToGitBuf( git_buf* aBuf, const std::string& aContent );
 /// Decoded ancestor/ours/theirs blob contents for a 3-way merge driver.
 struct MERGE_BLOBS
 {
-    std::string ancestor;   ///< Empty when there is no common ancestor.
+    std::string ancestor; ///< Empty when there is no common ancestor.
     std::string ours;
     std::string theirs;
 };
@@ -85,8 +85,8 @@ KICOMMON_API bool TryTrivialMerge( const MERGE_BLOBS& aBlobs, git_buf* aResult, 
  * git_buf*)` constructor and an `int Merge()` method.
  */
 template <typename DRIVER>
-int ApplyMergeDriver( const git_merge_driver_source* aSrc, const char** aPathOut,
-                      unsigned int* aModeOut, git_buf* aMergedOut )
+int ApplyMergeDriver( const git_merge_driver_source* aSrc, const char** aPathOut, unsigned int* aModeOut,
+                      git_buf* aMergedOut )
 {
     if( !aSrc || !aPathOut || !aModeOut || !aMergedOut )
         return -1;

@@ -33,9 +33,9 @@ class DIALOG_EXPORT_STEP_LOG : public DIALOG_EXPORT_STEP_PROCESS_BASE
 public:
     enum class STATE_MESSAGE : int
     {
-        PROCESS_COMPLETE,   ///< Informs the thread the process terminate event was received from wx
-        REQUEST_EXIT,       ///< Asks the thread to exit and kill the process
-        SENTINEL            ///< Just a dummy entry for end of list
+        PROCESS_COMPLETE, ///< Informs the thread the process terminate event was received from wx
+        REQUEST_EXIT,     ///< Asks the thread to exit and kill the process
+        SENTINEL          ///< Just a dummy entry for end of list
     };
 
     DIALOG_EXPORT_STEP_LOG( wxWindow* aParent, const wxString& aStepCmd );
@@ -62,6 +62,6 @@ private:
     wxMessageQueue<STATE_MESSAGE> m_msgQueue;
     wxString                      m_startMessage;
 
-    std::vector<wxString>         m_tempFiles;
-    bool                          m_tempFilesCleaned = false;
+    std::vector<wxString> m_tempFiles;
+    bool                  m_tempFilesCleaned = false;
 };

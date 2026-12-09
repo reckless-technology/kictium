@@ -30,8 +30,8 @@ class SPICE_GENERATOR_SWITCH : public SPICE_GENERATOR
 public:
     using SPICE_GENERATOR::SPICE_GENERATOR;
 
-    std::string ItemLine( const SPICE_ITEM& aItem ) const override;
-    std::string ItemParams() const override;
+    std::string                                              ItemLine( const SPICE_ITEM& aItem ) const override;
+    std::string                                              ItemParams() const override;
     std::vector<std::reference_wrapper<const SIM_MODEL_PIN>> GetPins() const override;
 };
 
@@ -41,10 +41,7 @@ class SIM_MODEL_SWITCH : public SIM_MODEL
 public:
     SIM_MODEL_SWITCH( TYPE aType );
 
-    std::vector<std::string> GetPinNames() const override
-    {
-        return { "ctrl+", "ctrl-", "no+", "no-" };
-    }
+    std::vector<std::string> GetPinNames() const override { return { "ctrl+", "ctrl-", "no+", "no-" }; }
 
 private:
     bool requiresSpiceModelLine( const SPICE_ITEM& aItem [[maybe_unused]] ) const override { return true; }

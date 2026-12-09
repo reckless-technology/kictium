@@ -48,7 +48,6 @@ namespace KIFONT
 class GAL_API OUTLINE_FONT : public FONT
 {
 public:
-
     enum class EMBEDDING_PERMISSION
     {
         INSTALLABLE,
@@ -62,10 +61,7 @@ public:
 
     bool IsOutline() const override { return true; }
 
-    bool IsBold() const override
-    {
-        return m_face && ( m_fakeBold || ( m_face->style_flags & FT_STYLE_FLAG_BOLD ) );
-    }
+    bool IsBold() const override { return m_face && ( m_fakeBold || ( m_face->style_flags & FT_STYLE_FLAG_BOLD ) ); }
 
     bool IsItalic() const override
     {
@@ -76,15 +72,9 @@ public:
     bool IsFakeItalic() const { return m_fakeItal; }
     bool IsFakeBold() const { return m_fakeBold; }
 
-    void SetFakeBold()
-    {
-        m_fakeBold = true;
-    }
+    void SetFakeBold() { m_fakeBold = true; }
 
-    void SetFakeItal()
-    {
-        m_fakeItal = true;
-    }
+    void SetFakeItal() { m_fakeItal = true; }
 
     const wxString& GetFileName() const { return m_fontFileName; }
 
@@ -100,8 +90,7 @@ public:
      * @param aForDrawingSheet
      */
     static OUTLINE_FONT* LoadFont( const wxString& aFontFileName, bool aBold, bool aItalic,
-                                   const std::vector<wxString>* aEmbeddedFiles,
-                                   bool aForDrawingSheet );
+                                   const std::vector<wxString>* aEmbeddedFiles, bool aForDrawingSheet );
 
     /**
      * Compute the distance (interline) between 2 lines of text (for multiline texts).
@@ -128,9 +117,8 @@ public:
         return -offset * m_outlineFontSizeCompensation;
     }
 
-    VECTOR2I GetTextAsGlyphs( BOX2I* aBoundingBox, std::vector<std::unique_ptr<GLYPH>>* aGlyphs,
-                              const wxString& aText, const VECTOR2I& aSize,
-                              const VECTOR2I& aPosition, const EDA_ANGLE& aAngle, bool aMirror,
+    VECTOR2I GetTextAsGlyphs( BOX2I* aBoundingBox, std::vector<std::unique_ptr<GLYPH>>* aGlyphs, const wxString& aText,
+                              const VECTOR2I& aSize, const VECTOR2I& aPosition, const EDA_ANGLE& aAngle, bool aMirror,
                               const VECTOR2I& aOrigin, TEXT_STYLE_FLAGS aTextStyle ) const override;
 
     void GetLinesAsGlyphs( std::vector<std::unique_ptr<GLYPH>>* aGlyphs, const wxString& aText,
@@ -202,17 +190,14 @@ protected:
 
     BOX2I getBoundingBox( const std::vector<std::unique_ptr<GLYPH>>& aGlyphs ) const;
 
-    VECTOR2I getTextAsGlyphs( BOX2I* aBoundingBox, std::vector<std::unique_ptr<GLYPH>>* aGlyphs,
-                              const wxString& aText, const VECTOR2I& aSize,
-                              const VECTOR2I& aPosition, const EDA_ANGLE& aAngle, bool aMirror,
+    VECTOR2I getTextAsGlyphs( BOX2I* aBoundingBox, std::vector<std::unique_ptr<GLYPH>>* aGlyphs, const wxString& aText,
+                              const VECTOR2I& aSize, const VECTOR2I& aPosition, const EDA_ANGLE& aAngle, bool aMirror,
                               const VECTOR2I& aOrigin, TEXT_STYLE_FLAGS aTextStyle ) const;
 
 private:
-    VECTOR2I getTextAsGlyphsUnlocked( BOX2I* aBoundingBox,
-                                      std::vector<std::unique_ptr<GLYPH>>* aGlyphs,
-                                      const wxString& aText, const VECTOR2I& aSize,
-                                      const VECTOR2I& aPosition, const EDA_ANGLE& aAngle,
-                                      bool aMirror, const VECTOR2I& aOrigin,
+    VECTOR2I getTextAsGlyphsUnlocked( BOX2I* aBoundingBox, std::vector<std::unique_ptr<GLYPH>>* aGlyphs,
+                                      const wxString& aText, const VECTOR2I& aSize, const VECTOR2I& aPosition,
+                                      const EDA_ANGLE& aAngle, bool aMirror, const VECTOR2I& aOrigin,
                                       TEXT_STYLE_FLAGS aTextStyle ) const;
 
 private:
@@ -225,11 +210,11 @@ private:
     static FT_Library m_freeType;
     FT_Face           m_face;
 
-    const int         m_faceSize;
-    bool              m_fakeBold;
-    bool              m_fakeItal;
+    const int m_faceSize;
+    bool      m_fakeBold;
+    bool      m_fakeItal;
 
-    bool              m_forDrawingSheet;
+    bool m_forDrawingSheet;
 
     // cache for glyphs converted to straight segments
     // key is glyph index (FT_GlyphSlot field glyph_index)
@@ -254,21 +239,15 @@ private:
 
     static constexpr double m_underlineOffsetScaler = -0.16;
 
-    int faceSize( int aSize ) const
-    {
-        return aSize * m_charSizeScaler * m_outlineFontSizeCompensation;
-    };
+    int faceSize( int aSize ) const { return aSize * m_charSizeScaler * m_outlineFontSizeCompensation; };
 
     int faceSize() const { return faceSize( m_faceSize ); }
 
     // also for superscripts
-    int subscriptSize( int aSize ) const
-    {
-        return KiROUND( faceSize( aSize ) * m_subscriptSuperscriptSize );
-    }
+    int subscriptSize( int aSize ) const { return KiROUND( faceSize( aSize ) * m_subscriptSuperscriptSize ); }
     int subscriptSize() const { return subscriptSize( m_faceSize ); }
 
-    static constexpr double m_subscriptVerticalOffset   = -0.25;
+    static constexpr double m_subscriptVerticalOffset = -0.25;
     static constexpr double m_superscriptVerticalOffset = 0.45;
 };
 

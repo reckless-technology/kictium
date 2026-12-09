@@ -31,13 +31,12 @@ class FOOTPRINT;
 class REPORTER;
 
 
-
 // Wrapper for WizardMetaInfo protobuf with UTF8-converted strings
 struct WIZARD_META_INFO
 {
-    wxString identifier;
-    wxString name;
-    wxString description;
+    wxString                                          identifier;
+    wxString                                          name;
+    wxString                                          description;
     std::set<kiapi::common::types::WizardContentType> types_generated;
 
     void FromProto( const kiapi::common::types::WizardMetaInfo& aProto );
@@ -58,9 +57,9 @@ public:
      */
     virtual kiapi::common::types::WizardParameter Pack( bool aCompact = true );
 
-    wxString identifier;
-    wxString name;
-    wxString description;
+    wxString                                      identifier;
+    wxString                                      name;
+    wxString                                      description;
     kiapi::common::types::WizardParameterCategory category = kiapi::common::types::WPC_UNKNOWN;
     kiapi::common::types::WizardParameterDataType type = kiapi::common::types::WPDT_UNKNOWN;
 
@@ -72,11 +71,11 @@ public:
 class WIZARD_INT_PARAMETER : public WIZARD_PARAMETER
 {
 public:
-    void Reset() override { value = default_value; }
+    void                                  Reset() override { value = default_value; }
     kiapi::common::types::WizardParameter Pack( bool aCompact = true ) override;
 
-    int value = 0;
-    int default_value = 0;
+    int                value = 0;
+    int                default_value = 0;
     std::optional<int> min;
     std::optional<int> max;
     std::optional<int> multiple;
@@ -87,11 +86,11 @@ public:
 class WIZARD_REAL_PARAMETER : public WIZARD_PARAMETER
 {
 public:
-    void Reset() override { value = default_value; }
+    void                                  Reset() override { value = default_value; }
     kiapi::common::types::WizardParameter Pack( bool aCompact = true ) override;
 
-    double value = 0.0;
-    double default_value = 0.0;
+    double                value = 0.0;
+    double                default_value = 0.0;
     std::optional<double> min;
     std::optional<double> max;
 
@@ -101,7 +100,7 @@ public:
 class WIZARD_BOOL_PARAMETER : public WIZARD_PARAMETER
 {
 public:
-    void Reset() override { value = default_value; }
+    void                                  Reset() override { value = default_value; }
     kiapi::common::types::WizardParameter Pack( bool aCompact = true ) override;
 
     bool value = false;
@@ -113,11 +112,11 @@ public:
 class WIZARD_STRING_PARAMETER : public WIZARD_PARAMETER
 {
 public:
-    void Reset() override { value = default_value; }
+    void                                  Reset() override { value = default_value; }
     kiapi::common::types::WizardParameter Pack( bool aCompact = true ) override;
 
-    wxString value;
-    wxString default_value;
+    wxString                value;
+    wxString                default_value;
     std::optional<wxString> validation_regex;
 
     void FromProto( const kiapi::common::types::WizardStringParameter& aProto );
@@ -126,7 +125,7 @@ public:
 class WIZARD_ENUM_PARAMETER : public WIZARD_PARAMETER
 {
 public:
-    void Reset() override { value = default_value; }
+    void                                  Reset() override { value = default_value; }
     kiapi::common::types::WizardParameter Pack( bool aCompact = true ) override;
 
     int value = 0;
@@ -141,7 +140,7 @@ public:
 // Wrapper for WizardInfo protobuf
 struct WIZARD_INFO
 {
-    WIZARD_META_INFO meta;
+    WIZARD_META_INFO                               meta;
     std::vector<std::unique_ptr<WIZARD_PARAMETER>> parameters;
 
     void FromProto( const kiapi::common::types::WizardInfo& aProto );
@@ -154,11 +153,11 @@ public:
     FOOTPRINT_WIZARD() {}
     ~FOOTPRINT_WIZARD() = default;
 
-    WIZARD_INFO& Info() { return m_info; }
+    WIZARD_INFO&       Info() { return m_info; }
     const WIZARD_INFO& Info() const { return m_info; }
 
     const wxString& Identifier() const { return m_identifier; }
-    void SetIdentifier( const wxString& aId ) { m_identifier = aId; }
+    void            SetIdentifier( const wxString& aId ) { m_identifier = aId; }
 
     void ResetParameters();
 
@@ -214,7 +213,6 @@ public:
     tl::expected<FOOTPRINT*, wxString> Generate( FOOTPRINT_WIZARD* aWizard );
 
 private:
-
     // Loaded wizards, mapped by identifier
     std::map<wxString, std::unique_ptr<FOOTPRINT_WIZARD>> m_wizards;
 };

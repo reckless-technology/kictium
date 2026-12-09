@@ -107,19 +107,16 @@ BOOST_AUTO_TEST_CASE( PinAlternateTypeAfterSchematicLoad )
 
     // Check that the alternate is set
     BOOST_CHECK_MESSAGE( pin8->GetAlt() == wxS( "8.pow" ),
-                         "Pin 8 should have alternate '8.pow' set, but has '"
-                         + pin8->GetAlt() + "'" );
+                         "Pin 8 should have alternate '8.pow' set, but has '" + pin8->GetAlt() + "'" );
 
     // Check that m_libPin is set
-    BOOST_CHECK_MESSAGE( pin8->GetLibPin() != nullptr,
-                         "Pin 8 should have m_libPin set after schematic load" );
+    BOOST_CHECK_MESSAGE( pin8->GetLibPin() != nullptr, "Pin 8 should have m_libPin set after schematic load" );
 
     if( pin8->GetLibPin() )
     {
         // Check that the library pin has alternates
         const auto& alternates = pin8->GetLibPin()->GetAlternates();
-        BOOST_CHECK_MESSAGE( !alternates.empty(),
-                             "Library pin should have alternates populated" );
+        BOOST_CHECK_MESSAGE( !alternates.empty(), "Library pin should have alternates populated" );
         BOOST_CHECK_MESSAGE( alternates.count( wxS( "8.pow" ) ) > 0,
                              "Library pin should have '8.pow' in alternates map" );
 
@@ -136,13 +133,13 @@ BOOST_AUTO_TEST_CASE( PinAlternateTypeAfterSchematicLoad )
     ELECTRICAL_PINTYPE pinType = pin8->GetType();
     BOOST_CHECK_MESSAGE( pinType == ELECTRICAL_PINTYPE::PT_POWER_IN,
                          "Pin 8 GetType() should return PT_POWER_IN (7) for alternate '8.pow', "
-                         "but returned " + std::to_string( static_cast<int>( pinType ) )
-                         + " (" + ElectricalPinTypeGetText( pinType ) + ")" );
+                         "but returned "
+                                 + std::to_string( static_cast<int>( pinType ) ) + " ("
+                                 + ElectricalPinTypeGetText( pinType ) + ")" );
 
     // Verify the shown name is the alternate name
     BOOST_CHECK_MESSAGE( pin8->GetShownName() == wxS( "8.pow" ),
-                         "Pin 8 GetShownName() should return '8.pow', but returned '"
-                         + pin8->GetShownName() + "'" );
+                         "Pin 8 GetShownName() should return '8.pow', but returned '" + pin8->GetShownName() + "'" );
 }
 
 
@@ -172,14 +169,15 @@ BOOST_AUTO_TEST_CASE( ConnectionGraphHandlesPinAlternateType )
 
     // Get the net name for pin 8
     SCH_SHEET_PATH path = m_schematic->Hierarchy()[0];
-    wxString netName = pin8->GetDefaultNetName( path );
+    wxString       netName = pin8->GetDefaultNetName( path );
 
     // With the fix, pin 8 should NOT get an "unconnected-(...)" name because
     // it's a power pin (PT_POWER_IN), not a no-connect pin (PT_NC).
     // It will still get a "Net-(...)" name because it's on a regular connector.
     BOOST_CHECK_MESSAGE( !netName.StartsWith( wxS( "unconnected-(" ) ),
                          "Pin 8 (power_in) should not get an 'unconnected-(...)' name. "
-                         "Got: '" + netName + "'" );
+                         "Got: '" + netName
+                                 + "'" );
 }
 
 

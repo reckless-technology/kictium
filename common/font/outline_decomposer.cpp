@@ -35,8 +35,7 @@ OUTLINE_DECOMPOSER::OUTLINE_DECOMPOSER( FT_Outline& aOutline ) :
 
 static VECTOR2D toVector2D( const FT_Vector* aFreeTypeVector )
 {
-    return VECTOR2D( (double) aFreeTypeVector->x * GLYPH_SIZE_SCALER,
-                     (double) aFreeTypeVector->y * GLYPH_SIZE_SCALER );
+    return VECTOR2D( (double) aFreeTypeVector->x * GLYPH_SIZE_SCALER, (double) aFreeTypeVector->y * GLYPH_SIZE_SCALER );
 }
 
 
@@ -81,16 +80,14 @@ int OUTLINE_DECOMPOSER::lineTo( const FT_Vector* aEndPoint, void* aCallbackData 
 }
 
 
-int OUTLINE_DECOMPOSER::quadraticTo( const FT_Vector* aControlPoint, const FT_Vector* aEndPoint,
-                                     void* aCallbackData )
+int OUTLINE_DECOMPOSER::quadraticTo( const FT_Vector* aControlPoint, const FT_Vector* aEndPoint, void* aCallbackData )
 {
     return cubicTo( aControlPoint, nullptr, aEndPoint, aCallbackData );
 }
 
 
-int OUTLINE_DECOMPOSER::cubicTo( const FT_Vector* aFirstControlPoint,
-                                 const FT_Vector* aSecondControlPoint, const FT_Vector* aEndPoint,
-                                 void* aCallbackData )
+int OUTLINE_DECOMPOSER::cubicTo( const FT_Vector* aFirstControlPoint, const FT_Vector* aSecondControlPoint,
+                                 const FT_Vector* aEndPoint, void* aCallbackData )
 {
     OUTLINE_DECOMPOSER* decomposer = static_cast<OUTLINE_DECOMPOSER*>( aCallbackData );
 
@@ -165,8 +162,8 @@ int OUTLINE_DECOMPOSER::winding( const std::vector<VECTOR2D>& aContour ) const
 
     for( size_t i = 0; i < len - 1; i++ )
     {
-        VECTOR2D p1 = aContour[ i ];
-        VECTOR2D p2 = aContour[ i + 1 ];
+        VECTOR2D p1 = aContour[i];
+        VECTOR2D p2 = aContour[i + 1];
 
         sum += ( ( p2.x - p1.x ) * ( p2.y + p1.y ) );
     }

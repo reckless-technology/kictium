@@ -88,7 +88,7 @@ void SIMULATOR_FRAME::doReCreateMenuBar()
     // wxWidgets handles the OSX Application menu behind the scenes, but that means
     // we always have to start from scratch with a new wxMenuBar.
     wxMenuBar*  oldMenuBar = base_frame->GetMenuBar();
-    WX_MENUBAR* menuBar    = new WX_MENUBAR();
+    WX_MENUBAR* menuBar = new WX_MENUBAR();
 
     //-- File menu -----------------------------------------------------------
     //
@@ -134,11 +134,11 @@ void SIMULATOR_FRAME::doReCreateMenuBar()
     viewMenu->Add( ACTIONS::zoomFitScreen );
 
     viewMenu->AppendSeparator();
-    viewMenu->Add( ACTIONS::toggleGrid,               ACTION_MENU::CHECK );
-    viewMenu->Add( SCH_ACTIONS::toggleLegend,          ACTION_MENU::CHECK );
+    viewMenu->Add( ACTIONS::toggleGrid, ACTION_MENU::CHECK );
+    viewMenu->Add( SCH_ACTIONS::toggleLegend, ACTION_MENU::CHECK );
     viewMenu->Add( SCH_ACTIONS::toggleDottedSecondary, ACTION_MENU::CHECK );
-    viewMenu->Add( SCH_ACTIONS::toggleSmithChart,      ACTION_MENU::CHECK );
-    viewMenu->Add( SCH_ACTIONS::toggleDarkModePlots,   ACTION_MENU::CHECK );
+    viewMenu->Add( SCH_ACTIONS::toggleSmithChart, ACTION_MENU::CHECK );
+    viewMenu->Add( SCH_ACTIONS::toggleDarkModePlots, ACTION_MENU::CHECK );
     viewMenu->Add( SCH_ACTIONS::toggleTrackCursor, ACTION_MENU::CHECK );
 
 

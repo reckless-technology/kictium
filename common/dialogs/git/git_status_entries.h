@@ -237,7 +237,7 @@ struct GIT_FILE_SIDES
     wxString             before; ///< Empty when the file did not exist on that side.
     wxString             after;
     KICAD_DIFF::DOC_KIND kind = KICAD_DIFF::DOC_KIND::UNKNOWN;
-    wxString             error;  ///< Why the sides could not be written, when they could not.
+    wxString             error; ///< Why the sides could not be written, when they could not.
 };
 
 /**

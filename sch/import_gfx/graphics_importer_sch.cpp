@@ -68,8 +68,7 @@ STROKE_PARAMS GRAPHICS_IMPORTER_SCH::MapStrokeParams( const IMPORTED_STROKE& aSt
 }
 
 
-void GRAPHICS_IMPORTER_SCH::AddLine( const VECTOR2D& aStart, const VECTOR2D& aEnd,
-                                     const IMPORTED_STROKE& aStroke )
+void GRAPHICS_IMPORTER_SCH::AddLine( const VECTOR2D& aStart, const VECTOR2D& aEnd, const IMPORTED_STROKE& aStroke )
 {
     VECTOR2I pt0 = MapCoordinate( aStart );
     VECTOR2I pt1 = MapCoordinate( aEnd );
@@ -88,9 +87,8 @@ void GRAPHICS_IMPORTER_SCH::AddLine( const VECTOR2D& aStart, const VECTOR2D& aEn
 }
 
 
-void GRAPHICS_IMPORTER_SCH::AddCircle( const VECTOR2D& aCenter, double aRadius,
-                                       const IMPORTED_STROKE& aStroke, bool aFilled,
-                                       const COLOR4D& aFillColor )
+void GRAPHICS_IMPORTER_SCH::AddCircle( const VECTOR2D& aCenter, double aRadius, const IMPORTED_STROKE& aStroke,
+                                       bool aFilled, const COLOR4D& aFillColor )
 {
     std::unique_ptr<SCH_SHAPE> circle = std::make_unique<SCH_SHAPE>( SHAPE_T::CIRCLE );
     circle->SetFillColor( aFillColor );
@@ -103,8 +101,8 @@ void GRAPHICS_IMPORTER_SCH::AddCircle( const VECTOR2D& aCenter, double aRadius,
 }
 
 
-void GRAPHICS_IMPORTER_SCH::AddArc( const VECTOR2D& aCenter, const VECTOR2D& aStart,
-                                           const EDA_ANGLE& aAngle, const IMPORTED_STROKE& aStroke )
+void GRAPHICS_IMPORTER_SCH::AddArc( const VECTOR2D& aCenter, const VECTOR2D& aStart, const EDA_ANGLE& aAngle,
+                                    const IMPORTED_STROKE& aStroke )
 {
     std::unique_ptr<SCH_SHAPE> arc = std::make_unique<SCH_SHAPE>( SHAPE_T::ARC );
 
@@ -141,9 +139,8 @@ void GRAPHICS_IMPORTER_SCH::AddArc( const VECTOR2D& aCenter, const VECTOR2D& aSt
 }
 
 
-void GRAPHICS_IMPORTER_SCH::AddPolygon( const std::vector<VECTOR2D>& aVertices,
-                                               const IMPORTED_STROKE& aStroke, bool aFilled,
-                                               const COLOR4D& aFillColor )
+void GRAPHICS_IMPORTER_SCH::AddPolygon( const std::vector<VECTOR2D>& aVertices, const IMPORTED_STROKE& aStroke,
+                                        bool aFilled, const COLOR4D& aFillColor )
 {
     std::vector<VECTOR2I> convertedPoints;
     convertedPoints.reserve( aVertices.size() );
@@ -158,8 +155,7 @@ void GRAPHICS_IMPORTER_SCH::AddPolygon( const std::vector<VECTOR2D>& aVertices,
 
     if( aFilled )
     {
-        polygon->SetFillMode( aFillColor != COLOR4D::UNSPECIFIED ? FILL_T::FILLED_WITH_COLOR
-                                                                 : FILL_T::FILLED_SHAPE );
+        polygon->SetFillMode( aFillColor != COLOR4D::UNSPECIFIED ? FILL_T::FILLED_WITH_COLOR : FILL_T::FILLED_SHAPE );
     }
 
     polygon->SetFillColor( aFillColor );
@@ -172,10 +168,9 @@ void GRAPHICS_IMPORTER_SCH::AddPolygon( const std::vector<VECTOR2D>& aVertices,
 }
 
 
-void GRAPHICS_IMPORTER_SCH::AddText( const VECTOR2D& aOrigin, const wxString& aText,
-                                            double aHeight, double aWidth, double aThickness,
-                                            double aOrientation, GR_TEXT_H_ALIGN_T aHJustify,
-                                            GR_TEXT_V_ALIGN_T aVJustify, const COLOR4D& aColor )
+void GRAPHICS_IMPORTER_SCH::AddText( const VECTOR2D& aOrigin, const wxString& aText, double aHeight, double aWidth,
+                                     double aThickness, double aOrientation, GR_TEXT_H_ALIGN_T aHJustify,
+                                     GR_TEXT_V_ALIGN_T aVJustify, const COLOR4D& aColor )
 {
     std::unique_ptr<SCH_TEXT> textItem = std::make_unique<SCH_TEXT>();
     textItem->SetTextColor( aColor );

@@ -33,7 +33,8 @@
 #include "pns_meander.h"
 #include "pns_meander_placer_base.h"
 
-namespace PNS {
+namespace PNS
+{
 
 class ROUTER;
 class SHOVE;
@@ -45,7 +46,6 @@ class OPTIMIZER;
 class MEANDER_PLACER : public MEANDER_PLACER_BASE
 {
 public:
-
     MEANDER_PLACER( ROUTER* aRouter );
     virtual ~MEANDER_PLACER();
 
@@ -84,7 +84,7 @@ public:
     /// @copydoc PLACEMENT_ALGO::CurrentNets()
     const std::vector<NET_HANDLE> CurrentNets() const override
     {
-        return std::vector<NET_HANDLE> (1, m_originLine.Net() );
+        return std::vector<NET_HANDLE>( 1, m_originLine.Net() );
     }
 
     /// @copydoc PLACEMENT_ALGO::CurrentLayer()
@@ -100,11 +100,11 @@ public:
     TUNING_STATUS TuningStatus() const override;
 
     /// @copydoc MEANDER_PLACER_BASE::CheckFit()
-    bool CheckFit ( MEANDER_SHAPE* aShape ) override;
+    bool CheckFit( MEANDER_SHAPE* aShape ) override;
 
 protected:
-    bool doMove( const VECTOR2I& aP, ITEM* aEndItem, long long int aTargetLength,
-                 long long int aTargetMin, long long int aTargetMax );
+    bool doMove( const VECTOR2I& aP, ITEM* aEndItem, long long int aTargetLength, long long int aTargetMin,
+                 long long int aTargetMax );
 
     virtual long long int origPathLength() const;
 
@@ -140,6 +140,6 @@ protected:
     TUNING_STATUS m_lastStatus;
 };
 
-}
+} // namespace PNS
 
-#endif    // __PNS_MEANDER_PLACER_H
+#endif // __PNS_MEANDER_PLACER_H

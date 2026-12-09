@@ -132,8 +132,8 @@ PAGED_DIALOG::PAGED_DIALOG( wxWindow* aParent, const wxString& aTitle, bool aSho
     m_infoBar = new WX_INFOBAR( this );
     mainSizer->Add( m_infoBar, 0, wxEXPAND, 0 );
 
-    WX_PANEL* treebookPanel = new WX_PANEL( this, wxID_ANY, wxDefaultPosition, wxDefaultSize,
-                                            wxBORDER_NONE | wxTAB_TRAVERSAL );
+    WX_PANEL* treebookPanel =
+            new WX_PANEL( this, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxBORDER_NONE | wxTAB_TRAVERSAL );
     treebookPanel->SetBorders( false, false, false, true );
     wxBoxSizer* treebookSizer = new wxBoxSizer( wxVERTICAL );
     treebookPanel->SetSizer( treebookSizer );
@@ -161,7 +161,7 @@ PAGED_DIALOG::PAGED_DIALOG( wxWindow* aParent, const wxString& aTitle, bool aSho
     treeCtrlFlags = ( treeCtrlFlags & ~wxBORDER_MASK ) | wxBORDER_NONE;
     m_treebook->GetTreeCtrl()->SetWindowStyleFlag( treeCtrlFlags );
 
-    treebookSizer->Add( m_treebook, 1, wxEXPAND|wxBOTTOM, 2 );
+    treebookSizer->Add( m_treebook, 1, wxEXPAND | wxBOTTOM, 2 );
     mainSizer->Add( treebookPanel, 1, wxEXPAND, 0 );
 
     m_buttonsSizer = new wxBoxSizer( wxHORIZONTAL );
@@ -169,7 +169,7 @@ PAGED_DIALOG::PAGED_DIALOG( wxWindow* aParent, const wxString& aTitle, bool aSho
     if( aShowReset )
     {
         m_resetButton = new wxButton( this, wxID_ANY, _( "Reset to Defaults" ) );
-        m_buttonsSizer->Add( m_resetButton, 0, wxALIGN_CENTER_VERTICAL|wxRIGHT|wxLEFT, 5 );
+        m_buttonsSizer->Add( m_resetButton, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT | wxLEFT, 5 );
     }
 
     if( aShowOpenFolder )
@@ -179,27 +179,26 @@ PAGED_DIALOG::PAGED_DIALOG( wxWindow* aParent, const wxString& aTitle, bool aSho
 #else
         m_openPrefsDirButton = new wxButton( this, wxID_ANY, _( "Open Preferences Directory" ) );
 #endif
-        m_buttonsSizer->Add( m_openPrefsDirButton, 0,
-                             wxALIGN_CENTER_VERTICAL | wxRIGHT | wxLEFT, 5 );
+        m_buttonsSizer->Add( m_openPrefsDirButton, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT | wxLEFT, 5 );
     }
 
     if( !aAuxiliaryAction.IsEmpty() )
     {
         m_auxiliaryButton = new wxButton( this, wxID_ANY, aAuxiliaryAction );
-        m_buttonsSizer->Add( m_auxiliaryButton, 0, wxALIGN_CENTER_VERTICAL|wxRIGHT|wxLEFT, 5 );
+        m_buttonsSizer->Add( m_auxiliaryButton, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT | wxLEFT, 5 );
     }
 
     m_buttonsSizer->AddStretchSpacer();
 
     wxStdDialogButtonSizer* sdbSizer = new wxStdDialogButtonSizer();
-    wxButton* sdbSizerOK = new wxButton( this, wxID_OK );
+    wxButton*               sdbSizerOK = new wxButton( this, wxID_OK );
     sdbSizer->AddButton( sdbSizerOK );
     wxButton* sdbSizerCancel = new wxButton( this, wxID_CANCEL );
     sdbSizer->AddButton( sdbSizerCancel );
     sdbSizer->Realize();
 
     m_buttonsSizer->Add( sdbSizer, 1, 0, 5 );
-    mainSizer->Add( m_buttonsSizer, 0, wxALL|wxEXPAND, 5 );
+    mainSizer->Add( m_buttonsSizer, 0, wxALL | wxEXPAND, 5 );
 
     SetupStandardButtons();
 
@@ -365,7 +364,7 @@ void PAGED_DIALOG::loadTreeExpansion()
 void PAGED_DIALOG::finishInitialization()
 {
     for( size_t i = 1; i < m_treebook->GetPageCount(); ++i )
-   	    m_macHack.push_back( true );
+        m_macHack.push_back( true );
 
     // For some reason adding page labels to the treeCtrl doesn't invalidate its bestSize
     // cache so we have to do it by hand
@@ -404,8 +403,8 @@ void PAGED_DIALOG::finishInitialization()
 
 void PAGED_DIALOG::SetInitialPage( const wxString& aPage, const wxString& aParentPage )
 {
-    g_lastPage[ m_title ] = aPage;
-    g_lastParentPage[ m_title ] = aParentPage;
+    g_lastPage[m_title] = aPage;
+    g_lastParentPage[m_title] = aParentPage;
 }
 
 
@@ -430,8 +429,8 @@ PAGED_DIALOG::~PAGED_DIALOG()
             lastParentPage = m_treebook->GetPageText( (unsigned) parent );
     }
 
-    g_lastPage[ m_title ] = lastPage;
-    g_lastParentPage[ m_title ] = lastParentPage;
+    g_lastPage[m_title] = lastPage;
+    g_lastParentPage[m_title] = lastParentPage;
 
     if( m_auxiliaryButton )
         m_auxiliaryButton->Unbind( wxEVT_COMMAND_BUTTON_CLICKED, &PAGED_DIALOG::onAuxiliaryAction, this );
@@ -468,9 +467,9 @@ bool PAGED_DIALOG::TransferDataToWindow()
     loadTreeExpansion();
 
     // Search for a page matching the lastParentPageTitle/lastPageTitle hierarchy
-    wxString lastPage = g_lastPage[ m_title ];
-    wxString lastParentPage = g_lastParentPage[ m_title ];
-    int lastPageIndex = wxNOT_FOUND;
+    wxString lastPage = g_lastPage[m_title];
+    wxString lastParentPage = g_lastParentPage[m_title];
+    int      lastPageIndex = wxNOT_FOUND;
 
     for( size_t i = 0; i < m_treebook->GetPageCount(); ++i )
     {
@@ -566,15 +565,14 @@ void PAGED_DIALOG::ReportError( wxWindow* aPanel, const wxString& aMessage, wxWi
 }
 
 
-void PAGED_DIALOG::SetError( const wxString& aMessage, const wxString& aPageName, int aCtrlId,
-                             int aRow, int aCol )
+void PAGED_DIALOG::SetError( const wxString& aMessage, const wxString& aPageName, int aCtrlId, int aRow, int aCol )
 {
     SetError( aMessage, FindWindow( aPageName ), FindWindow( aCtrlId ), aRow, aCol );
 }
 
 
-void PAGED_DIALOG::SetError( const wxString& aMessage, wxWindow* aPage [[maybe_unused]], wxWindow* aCtrl,
-                             int aRow, int aCol )
+void PAGED_DIALOG::SetError( const wxString& aMessage, wxWindow* aPage [[maybe_unused]], wxWindow* aCtrl, int aRow,
+                             int aCol )
 {
     m_infoBar->ShowMessageFor( aMessage, 10000, wxICON_WARNING );
 
@@ -623,8 +621,8 @@ void PAGED_DIALOG::UpdateResetButton( int aPage )
             name.Replace( wxT( "&" ), wxT( "&&" ) );
 
             m_resetButton->SetLabel( wxString::Format( _( "Reset %s to Defaults" ), name ) );
-            m_resetButton->SetToolTip( panel->GetHelpTextAtPoint( wxPoint( -INT_MAX, INT_MAX ),
-                                                                  wxHelpEvent::Origin_Unknown ) );
+            m_resetButton->SetToolTip(
+                    panel->GetHelpTextAtPoint( wxPoint( -INT_MAX, INT_MAX ), wxHelpEvent::Origin_Unknown ) );
             m_resetButton->Enable( true );
         }
         else
@@ -642,10 +640,9 @@ void PAGED_DIALOG::UpdateResetButton( int aPage )
 void PAGED_DIALOG::onCharHook( wxKeyEvent& aEvent )
 {
     if( dynamic_cast<wxTextEntry*>( aEvent.GetEventObject() )
-            || dynamic_cast<wxStyledTextCtrl*>( aEvent.GetEventObject() )
-            || dynamic_cast<wxListView*>( aEvent.GetEventObject() )
-            || dynamic_cast<wxTreeCtrl*>( aEvent.GetEventObject() )
-            || dynamic_cast<wxGrid*>( FindFocus() ) )
+        || dynamic_cast<wxStyledTextCtrl*>( aEvent.GetEventObject() )
+        || dynamic_cast<wxListView*>( aEvent.GetEventObject() ) || dynamic_cast<wxTreeCtrl*>( aEvent.GetEventObject() )
+        || dynamic_cast<wxGrid*>( FindFocus() ) )
     {
         aEvent.Skip();
         return;
@@ -665,7 +662,7 @@ void PAGED_DIALOG::onCharHook( wxKeyEvent& aEvent )
                 m_treebook->SetSelection( page - 1 );
         }
 
-        m_treebook->GetTreeCtrl()->SetFocus();     // Don't allow preview canvas to steal gridFocus
+        m_treebook->GetTreeCtrl()->SetFocus(); // Don't allow preview canvas to steal gridFocus
     }
     else if( aEvent.GetKeyCode() == WXK_DOWN )
     {
@@ -673,7 +670,7 @@ void PAGED_DIALOG::onCharHook( wxKeyEvent& aEvent )
 
         m_treebook->SetSelection( std::min<int>( page + 1, m_treebook->GetPageCount() - 1 ) );
 
-        m_treebook->GetTreeCtrl()->SetFocus();     // Don't allow preview canvas to steal gridFocus
+        m_treebook->GetTreeCtrl()->SetFocus(); // Don't allow preview canvas to steal gridFocus
     }
     else
     {
@@ -1391,7 +1388,7 @@ void PAGED_DIALOG::fitToCurrentPage()
         displayIdx = 0;
 
     wxRect displayArea = wxDisplay( (unsigned int) displayIdx ).GetClientArea();
-    wxSize maxSize( std::max( 0, displayArea.width  - FromDIP( 40 ) ),
+    wxSize maxSize( std::max( 0, displayArea.width - FromDIP( 40 ) ),
                     std::max( 0, displayArea.height - FromDIP( 80 ) ) );
     minSize.DecTo( maxSize );
 
@@ -1420,9 +1417,8 @@ void PAGED_DIALOG::onPageChanged( wxBookCtrlEvent& event )
     // Redirecting to the first child here would undo the collapse.
     wxWindow* currentPage = m_treebook->GetCurrentPage();
 
-    if( currentPage && currentPage->GetChildren().IsEmpty()
-            && page + 1 < m_treebook->GetPageCount()
-            && m_treebook->IsNodeExpanded( page ) )
+    if( currentPage && currentPage->GetChildren().IsEmpty() && page + 1 < m_treebook->GetPageCount()
+        && m_treebook->IsNodeExpanded( page ) )
     {
         m_treebook->ChangeSelection( page + 1 );
     }
@@ -1436,14 +1432,14 @@ void PAGED_DIALOG::onPageChanged( wxBookCtrlEvent& event )
 #ifdef __WXMAC__
     // Work around an OSX wxWidgets issue where the wxGrid children don't get placed correctly
     // until the first resize event
-    if( page < m_macHack.size() && m_macHack[ page ] )
+    if( page < m_macHack.size() && m_macHack[page] )
     {
         wxSize pageSize = m_treebook->GetPage( page )->GetSize();
         pageSize.x += 1;
         pageSize.y += 2;
 
         m_treebook->GetPage( page )->SetSize( pageSize );
-        m_macHack[ page ] = false;
+        m_macHack[page] = false;
     }
 #else
     wxSizeEvent evt( wxDefaultSize );

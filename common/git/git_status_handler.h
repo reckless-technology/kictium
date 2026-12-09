@@ -30,9 +30,9 @@ class LIBGIT_BACKEND;
 
 struct FileStatus
 {
-    wxString filePath;
+    wxString                 filePath;
     KIGIT_COMMON::GIT_STATUS status;
-    unsigned int gitStatus;  // Raw git status flags
+    unsigned int             gitStatus; // Raw git status flags
 
     /// Git reports a directory or a submodule rather than the files inside it
     bool isDirectory = false;
@@ -66,8 +66,7 @@ public:
      * @param aRemoteChanges Set of files with remote changes
      * @param aFileStatus Map to update with ahead/behind status
      */
-    void UpdateRemoteStatus( const std::set<wxString>& aLocalChanges,
-                             const std::set<wxString>& aRemoteChanges,
+    void UpdateRemoteStatus( const std::set<wxString>& aLocalChanges, const std::set<wxString>& aRemoteChanges,
                              std::map<wxString, FileStatus>& aFileStatus );
 
     /**

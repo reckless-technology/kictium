@@ -33,7 +33,6 @@ public:
     {
         NORMAL_WIDTH = 16,
         NORMAL_HEIGHT = 16
-
     };
 
     enum BOOKCTRL_ICON_INDEX
@@ -44,9 +43,8 @@ public:
 
     static const std::map<BOOKCTRL_ICON_INDEX, BITMAPS>& GetBookctrlPageIcon()
     {
-        static std::map<BOOKCTRL_ICON_INDEX, BITMAPS> mapping = {
-            { HAS_UNMATCHED, BITMAPS::erc_green }, { ALL_MATCHED, BITMAPS::ercwarn }
-        };
+        static std::map<BOOKCTRL_ICON_INDEX, BITMAPS> mapping = { { HAS_UNMATCHED, BITMAPS::erc_green },
+                                                                  { ALL_MATCHED, BITMAPS::ercwarn } };
         return mapping;
     }
 };

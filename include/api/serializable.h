@@ -24,11 +24,13 @@
 #include <wx/debug.h>
 #include <kicommon.h>
 
-namespace google {
-    namespace protobuf {
-        class Any;
-    }
+namespace google
+{
+namespace protobuf
+{
+    class Any;
 }
+} // namespace google
 
 /**
  * Interface for objects that can be serialized to Protobuf messages
@@ -43,14 +45,14 @@ public:
      * The Any message's concrete type will be specific to the object in question.
      * @param aContainer will be filled with a message describing this object
      */
-    virtual void Serialize( google::protobuf::Any &aContainer ) const;
+    virtual void Serialize( google::protobuf::Any& aContainer ) const;
 
     /**
      * Deserializes the given protobuf message into this object.
      * @param aContainer is an Any which should have a concrete type matching this object
      * @return true if unpacking and deserialization succeeded
      */
-    virtual bool Deserialize( const google::protobuf::Any &aContainer );
+    virtual bool Deserialize( const google::protobuf::Any& aContainer );
 };
 
 #endif //KICAD_SERIALIZABLE_H

@@ -25,11 +25,9 @@
 
 static void RAYPACKET_GenerateFrustum( FRUSTUM* m_Frustum, RAY* m_ray )
 {
-    m_Frustum->GenerateFrustum(
-                m_ray[                   0 * RAYPACKET_DIM +                   0 ],
-                m_ray[                   0 * RAYPACKET_DIM + (RAYPACKET_DIM - 1) ],
-                m_ray[ (RAYPACKET_DIM - 1) * RAYPACKET_DIM +                   0 ],
-                m_ray[ (RAYPACKET_DIM - 1) * RAYPACKET_DIM + (RAYPACKET_DIM - 1) ] );
+    m_Frustum->GenerateFrustum( m_ray[0 * RAYPACKET_DIM + 0], m_ray[0 * RAYPACKET_DIM + ( RAYPACKET_DIM - 1 )],
+                                m_ray[( RAYPACKET_DIM - 1 ) * RAYPACKET_DIM + 0],
+                                m_ray[( RAYPACKET_DIM - 1 ) * RAYPACKET_DIM + ( RAYPACKET_DIM - 1 )] );
 }
 
 
@@ -44,8 +42,7 @@ RAYPACKET::RAYPACKET( const CAMERA& aCamera, const SFVEC2I& aWindowsPosition )
             SFVEC3F rayOrigin;
             SFVEC3F rayDir;
 
-            aCamera.MakeRay( SFVEC2I( aWindowsPosition.x + x, aWindowsPosition.y + y ),
-                             rayOrigin, rayDir );
+            aCamera.MakeRay( SFVEC2I( aWindowsPosition.x + x, aWindowsPosition.y + y ), rayOrigin, rayDir );
 
             m_ray[i].Init( rayOrigin, rayDir );
 
@@ -70,8 +67,7 @@ RAYPACKET::RAYPACKET( const CAMERA& aCamera, const SFVEC2F& aWindowsPosition )
 RAYPACKET::RAYPACKET( const CAMERA& aCamera, const SFVEC2F& aWindowsPosition,
                       const SFVEC2F& a2DWindowsPosDisplacementFactor )
 {
-    RAYPACKET_InitRays_with2DDisplacement( aCamera, aWindowsPosition,
-                                           a2DWindowsPosDisplacementFactor, m_ray );
+    RAYPACKET_InitRays_with2DDisplacement( aCamera, aWindowsPosition, a2DWindowsPosDisplacementFactor, m_ray );
 
     RAYPACKET_GenerateFrustum( &m_Frustum, m_ray );
 }
@@ -89,8 +85,7 @@ RAYPACKET::RAYPACKET( const CAMERA& aCamera, const SFVEC2I& aWindowsPosition,
             SFVEC3F rayOrigin;
             SFVEC3F rayDir;
 
-            aCamera.MakeRay( SFVEC2I( aWindowsPosition.x + x, aWindowsPosition.y + y ),
-                             rayOrigin, rayDir );
+            aCamera.MakeRay( SFVEC2I( aWindowsPosition.x + x, aWindowsPosition.y + y ), rayOrigin, rayDir );
 
             const SFVEC3F randVector = SFVEC3F( Fast_RandFloat() * aDirectionDisplacementFactor.x,
                                                 Fast_RandFloat() * aDirectionDisplacementFactor.y,
@@ -108,8 +103,7 @@ RAYPACKET::RAYPACKET( const CAMERA& aCamera, const SFVEC2I& aWindowsPosition,
 }
 
 
-RAYPACKET::RAYPACKET( const CAMERA& aCamera, const SFVEC2I& aWindowsPosition,
-                      unsigned int aPixelMultiple )
+RAYPACKET::RAYPACKET( const CAMERA& aCamera, const SFVEC2I& aWindowsPosition, unsigned int aPixelMultiple )
 {
     unsigned int i = 0;
 
@@ -120,9 +114,9 @@ RAYPACKET::RAYPACKET( const CAMERA& aCamera, const SFVEC2I& aWindowsPosition,
             SFVEC3F rayOrigin;
             SFVEC3F rayDir;
 
-            aCamera.MakeRay( SFVEC2I( aWindowsPosition.x + x * aPixelMultiple,
-                                      aWindowsPosition.y + y * aPixelMultiple),
-                             rayOrigin, rayDir );
+            aCamera.MakeRay(
+                    SFVEC2I( aWindowsPosition.x + x * aPixelMultiple, aWindowsPosition.y + y * aPixelMultiple ),
+                    rayOrigin, rayDir );
 
             m_ray[i].Init( rayOrigin, rayDir );
 
@@ -145,9 +139,8 @@ void RAYPACKET_InitRays( const CAMERA& aCamera, const SFVEC2F& aWindowsPosition,
             SFVEC3F rayOrigin;
             SFVEC3F rayDir;
 
-            aCamera.MakeRay( SFVEC2F( aWindowsPosition.x + (float)x,
-                                      aWindowsPosition.y + (float)y ),
-                             rayOrigin, rayDir );
+            aCamera.MakeRay( SFVEC2F( aWindowsPosition.x + (float) x, aWindowsPosition.y + (float) y ), rayOrigin,
+                             rayDir );
 
             aRayPck[i].Init( rayOrigin, rayDir );
         }
@@ -156,8 +149,7 @@ void RAYPACKET_InitRays( const CAMERA& aCamera, const SFVEC2F& aWindowsPosition,
 
 
 void RAYPACKET_InitRays_with2DDisplacement( const CAMERA& aCamera, const SFVEC2F& aWindowsPosition,
-                                            const SFVEC2F& a2DWindowsPosDisplacementFactor,
-                                            RAY* aRayPck )
+                                            const SFVEC2F& a2DWindowsPosDisplacementFactor, RAY* aRayPck )
 {
     for( unsigned int y = 0, i = 0; y < RAYPACKET_DIM; ++y )
     {
@@ -166,11 +158,10 @@ void RAYPACKET_InitRays_with2DDisplacement( const CAMERA& aCamera, const SFVEC2F
             SFVEC3F rayOrigin;
             SFVEC3F rayDir;
 
-            aCamera.MakeRay( SFVEC2F( aWindowsPosition.x +(float)x +
-                                      Fast_RandFloat() * a2DWindowsPosDisplacementFactor.x,
-                                      aWindowsPosition.y + (float)y +
-                                      Fast_RandFloat() * a2DWindowsPosDisplacementFactor.y ),
-                             rayOrigin, rayDir );
+            aCamera.MakeRay(
+                    SFVEC2F( aWindowsPosition.x + (float) x + Fast_RandFloat() * a2DWindowsPosDisplacementFactor.x,
+                             aWindowsPosition.y + (float) y + Fast_RandFloat() * a2DWindowsPosDisplacementFactor.y ),
+                    rayOrigin, rayDir );
 
             aRayPck[i].Init( rayOrigin, rayDir );
         }

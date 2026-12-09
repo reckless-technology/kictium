@@ -51,13 +51,12 @@ public:
 
     friend void swap( SCH_NETCHAIN& aLeft, SCH_NETCHAIN& aRight ) noexcept
     {
-        const auto swapMember =
-                []<typename T>( T& a, T& b ) noexcept
-                {
-                    static_assert( std::is_nothrow_swappable_v<T> );
-                    using std::swap;
-                    swap( a, b );
-                };
+        const auto swapMember = []<typename T>( T& a, T& b ) noexcept
+        {
+            static_assert( std::is_nothrow_swappable_v<T> );
+            using std::swap;
+            swap( a, b );
+        };
 
         swapMember( aLeft.m_name, aRight.m_name );
         swapMember( aLeft.m_nets, aRight.m_nets );
@@ -70,7 +69,7 @@ public:
         swapMember( aLeft.m_color, aRight.m_color );
     }
 
-    void SetName( const wxString& aName ) { m_name = aName; }
+    void            SetName( const wxString& aName ) { m_name = aName; }
     const wxString& GetName() const { return m_name; }
 
     static bool IsValidName( const wxString& aName )
@@ -85,26 +84,14 @@ public:
         return true;
     }
 
-    void AddNet( const wxString& aNet )
-    {
-        m_nets.insert( aNet );
-    }
+    void AddNet( const wxString& aNet ) { m_nets.insert( aNet ); }
 
-    void RemoveNet( const wxString& aNet )
-    {
-        m_nets.erase( aNet );
-    }
+    void RemoveNet( const wxString& aNet ) { m_nets.erase( aNet ); }
 
-    void ReplaceNets( const std::set<wxString>& aNew )
-    {
-        m_nets = aNew;
-    }
+    void ReplaceNets( const std::set<wxString>& aNew ) { m_nets = aNew; }
 
     // Track a symbol that participates in this chain (2-pin passthrough component).
-    void AddSymbol( class SCH_SYMBOL* aSymbol )
-    {
-        m_symbols.insert( aSymbol );
-    }
+    void AddSymbol( class SCH_SYMBOL* aSymbol ) { m_symbols.insert( aSymbol ); }
 
     const std::set<class SCH_SYMBOL*>& GetSymbols() const { return m_symbols; }
 
@@ -115,10 +102,7 @@ public:
 
     // The symbol set holds non-owning raw pointers to schematic items. Callers must invoke
     // this before any pass that may free those items.
-    void ClearSymbols()
-    {
-        m_symbols.clear();
-    }
+    void ClearSymbols() { m_symbols.clear(); }
 
     const std::set<wxString>& GetNets() const { return m_nets; }
 
@@ -150,7 +134,7 @@ public:
      * Empty string means "do not override".  The active netclass is
      * propagated to every member when the PCB is updated from the netlist.
      */
-    void SetNetClass( const wxString& aNetClass ) { m_netClass = aNetClass; }
+    void            SetNetClass( const wxString& aNetClass ) { m_netClass = aNetClass; }
     const wxString& GetNetClass() const { return m_netClass; }
 
     /**
@@ -159,7 +143,7 @@ public:
      * highlight emphasis.  UNSPECIFIED / fully-transparent means "use the
      * default scheme".
      */
-    void SetColor( const KIGFX::COLOR4D& aColor ) { m_color = aColor; }
+    void                  SetColor( const KIGFX::COLOR4D& aColor ) { m_color = aColor; }
     const KIGFX::COLOR4D& GetColor() const { return m_color; }
 
     void SetTerminalRefs( const wxString& aRefDesA, const wxString& aPinNumA, const wxString& aRefDesB,
@@ -184,15 +168,15 @@ public:
     }
 
 private:
-    wxString                          m_name;
-    std::set<wxString>                m_nets;
-    std::set<class SCH_SYMBOL*>       m_symbols;
-    KIID                              m_terminalPins[2];
-    KIID_PATH                         m_terminalPaths[2];
-    wxString                          m_terminalRefDes[2];
-    wxString                          m_terminalPinNum[2];
-    wxString                          m_netClass;
-    KIGFX::COLOR4D                    m_color = KIGFX::COLOR4D::UNSPECIFIED;
+    wxString                    m_name;
+    std::set<wxString>          m_nets;
+    std::set<class SCH_SYMBOL*> m_symbols;
+    KIID                        m_terminalPins[2];
+    KIID_PATH                   m_terminalPaths[2];
+    wxString                    m_terminalRefDes[2];
+    wxString                    m_terminalPinNum[2];
+    wxString                    m_netClass;
+    KIGFX::COLOR4D              m_color = KIGFX::COLOR4D::UNSPECIFIED;
 };
 
 #endif

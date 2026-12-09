@@ -95,7 +95,7 @@ bool TEARDROP_MANAGER::IsRound( BOARD_ITEM* aItem, PCB_LAYER_ID aLayer )
 }
 
 
-bool TEARDROP_MANAGER::IsUniformlyRound(BOARD_ITEM* aItem)
+bool TEARDROP_MANAGER::IsUniformlyRound( BOARD_ITEM* aItem )
 {
     if( aItem->Type() == PCB_VIA_T )
         return true;
@@ -138,20 +138,19 @@ void TEARDROP_MANAGER::ensureCopperIndex() const
 
     m_copperIndexed = true;
 
-    auto indexCopper =
-            [&]( BOARD_ITEM* aItem )
-            {
-                // The filler's priority rules knock a different-net pour back around a teardrop,
-                // but nothing keeps two teardrops out of the same gap.
-                if( aItem->Type() == PCB_GROUP_T )
-                    return;
+    auto indexCopper = [&]( BOARD_ITEM* aItem )
+    {
+        // The filler's priority rules knock a different-net pour back around a teardrop,
+        // but nothing keeps two teardrops out of the same gap.
+        if( aItem->Type() == PCB_GROUP_T )
+            return;
 
-                if( aItem->Type() == PCB_ZONE_T && !static_cast<ZONE*>( aItem )->IsTeardropArea() )
-                    return;
+        if( aItem->Type() == PCB_ZONE_T && !static_cast<ZONE*>( aItem )->IsTeardropArea() )
+            return;
 
-                for( PCB_LAYER_ID layer : aItem->GetLayerSet().CuStack() )
-                    m_copperRTree.Insert( aItem, layer, CLEARANCE_CONSTRAINT );
-            };
+        for( PCB_LAYER_ID layer : aItem->GetLayerSet().CuStack() )
+            m_copperRTree.Insert( aItem, layer, CLEARANCE_CONSTRAINT );
+    };
 
     for( PCB_TRACK* track : m_board->Tracks() )
         indexCopper( track );
@@ -211,8 +210,8 @@ int TEARDROP_MANAGER::pairClearance( PCB_TRACK* aSourceTrack, BOARD_ITEM* aItem,
 }
 
 
-const std::vector<std::set<const BOARD_ITEM*>>&
-TEARDROP_MANAGER::zoneConnections( ZONE* aZone, PCB_LAYER_ID aLayer ) const
+const std::vector<std::set<const BOARD_ITEM*>>& TEARDROP_MANAGER::zoneConnections( ZONE*        aZone,
+                                                                                   PCB_LAYER_ID aLayer ) const
 {
     PTR_LAYER_CACHE_KEY key = { aZone, aLayer };
 
@@ -298,50 +297,47 @@ bool TEARDROP_MANAGER::collidesWithOtherNets( const std::vector<VECTOR2I>& aPoin
         }
     }
 
-    auto touchesTeardropAnchor =
-            [&]( BOARD_ITEM* aItem ) -> bool
+    auto touchesTeardropAnchor = [&]( BOARD_ITEM* aItem ) -> bool
+    {
+        auto it = touchesAnchor.find( aItem );
+
+        if( it == touchesAnchor.end() )
+        {
+            std::shared_ptr<SHAPE> shape = aItem->GetEffectiveShape( layer );
+            bool                   touches = false;
+
+            if( shape )
             {
-                auto it = touchesAnchor.find( aItem );
+                touches = std::any_of( anchorShapes.begin(), anchorShapes.end(),
+                                       [&]( const std::shared_ptr<SHAPE>& aAnchor )
+                                       {
+                                           return aAnchor->Collide( shape.get() );
+                                       } );
+            }
 
-                if( it == touchesAnchor.end() )
-                {
-                    std::shared_ptr<SHAPE> shape = aItem->GetEffectiveShape( layer );
-                    bool                   touches = false;
+            it = touchesAnchor.emplace( aItem, touches ).first;
+        }
 
-                    if( shape )
-                    {
-                        touches = std::any_of( anchorShapes.begin(), anchorShapes.end(),
-                                               [&]( const std::shared_ptr<SHAPE>& aAnchor )
-                                               {
-                                                   return aAnchor->Collide( shape.get() );
-                                               } );
-                    }
+        return it->second;
+    };
 
-                    it = touchesAnchor.emplace( aItem, touches ).first;
-                }
+    auto isSameConductor = [&]( BOARD_ITEM* aItem ) -> bool
+    {
+        int itemNet = copperNetcode( aItem );
 
-                return it->second;
-            };
+        if( netcode > 0 )
+            return itemNet == netcode;
 
-    auto isSameConductor =
-            [&]( BOARD_ITEM* aItem ) -> bool
-            {
-                int itemNet = copperNetcode( aItem );
+        return itemNet <= 0 && touchesTeardropAnchor( aItem );
+    };
 
-                if( netcode > 0 )
-                    return itemNet == netcode;
+    auto collides = [&]( BOARD_ITEM* aItem, const SHAPE* aShape ) -> bool
+    {
+        if( alg::contains( aExempt, aItem ) || isSameConductor( aItem ) )
+            return false;
 
-                return itemNet <= 0 && touchesTeardropAnchor( aItem );
-            };
-
-    auto collides =
-            [&]( BOARD_ITEM* aItem, const SHAPE* aShape ) -> bool
-            {
-                if( alg::contains( aExempt, aItem ) || isSameConductor( aItem ) )
-                    return false;
-
-                return teardrop.Collide( aShape, pairClearance( aSourceTrack, aItem, layer ) );
-            };
+        return teardrop.Collide( aShape, pairClearance( aSourceTrack, aItem, layer ) );
+    };
 
     // The radius has to cover the widest clearance anything can demand, or an obstacle with a
     // generous one of its own is never tested.
@@ -363,22 +359,20 @@ bool TEARDROP_MANAGER::collidesWithOtherNets( const std::vector<VECTOR2I>& aPoin
     const int bmax[2] = { box.GetRight(), box.GetBottom() };
     bool      collision = false;
 
-    auto visit =
-            [&]( ZONE* aCreated ) -> bool
-            {
-                collision = collides( aCreated, aCreated->GetEffectiveShape( layer ).get() );
-                return !collision;
-            };
+    auto visit = [&]( ZONE* aCreated ) -> bool
+    {
+        collision = collides( aCreated, aCreated->GetEffectiveShape( layer ).get() );
+        return !collision;
+    };
 
     it->second.Search( bmin, bmax, visit );
     return collision;
 }
 
 
-bool TEARDROP_MANAGER::computeFittedTeardropPolygon( const TEARDROP_PARAMETERS& aParams,
-                                                     std::vector<VECTOR2I>& aPoints,
-                                                     PCB_TRACK* aTrack, PCB_TRACK* aSourceTrack,
-                                                     BOARD_ITEM* aOther, const VECTOR2I& aOtherPos ) const
+bool TEARDROP_MANAGER::computeFittedTeardropPolygon( const TEARDROP_PARAMETERS& aParams, std::vector<VECTOR2I>& aPoints,
+                                                     PCB_TRACK* aTrack, PCB_TRACK* aSourceTrack, BOARD_ITEM* aOther,
+                                                     const VECTOR2I& aOtherPos ) const
 {
     // A teardrop overlaps its anchor and its track by construction.  aTrack is a stub or a
     // two-segment extension when it differs from aSourceTrack, so both have to be named.
@@ -393,8 +387,7 @@ bool TEARDROP_MANAGER::computeFittedTeardropPolygon( const TEARDROP_PARAMETERS& 
     // Bisect between the requested width and the track width, the narrowest worth keeping.
     PCB_LAYER_ID layer = aTrack->GetLayer();
     int          preferred = KiROUND( GetWidth( aOther, layer ) * aParams.m_BestWidthRatio );
-    int          hi = aParams.m_TdMaxWidth > 0 ? std::min( aParams.m_TdMaxWidth, preferred )
-                                               : preferred;
+    int          hi = aParams.m_TdMaxWidth > 0 ? std::min( aParams.m_TdMaxWidth, preferred ) : preferred;
     int          lo = aTrack->GetWidth();
 
     // Nothing narrower than the track is kept, so a track at or over the bound leaves nothing
@@ -405,22 +398,21 @@ bool TEARDROP_MANAGER::computeFittedTeardropPolygon( const TEARDROP_PARAMETERS& 
     TEARDROP_PARAMETERS   params = aParams;
     std::vector<VECTOR2I> fitted;
 
-    auto tryWidth =
-            [&]( int aWidth ) -> bool
-            {
-                std::vector<VECTOR2I> candidate;
+    auto tryWidth = [&]( int aWidth ) -> bool
+    {
+        std::vector<VECTOR2I> candidate;
 
-                params.m_TdMaxWidth = aWidth;
+        params.m_TdMaxWidth = aWidth;
 
-                if( !computeTeardropPolygon( params, candidate, aTrack, aSourceTrack, aOther, aOtherPos )
-                    || collidesWithOtherNets( candidate, aSourceTrack, exempt ) )
-                {
-                    return false;
-                }
+        if( !computeTeardropPolygon( params, candidate, aTrack, aSourceTrack, aOther, aOtherPos )
+            || collidesWithOtherNets( candidate, aSourceTrack, exempt ) )
+        {
+            return false;
+        }
 
-                fitted = std::move( candidate );
-                return true;
-            };
+        fitted = std::move( candidate );
+        return true;
+    };
 
     // Midpoints alone never probe the bottom of the range, losing a teardrop that only fits
     // close to the track width.
@@ -513,8 +505,9 @@ int TEARDROP_MANAGER::computeChordThroughShape( PCB_TRACK* aTrack, BOARD_ITEM* a
 
     for( size_t ii = 0; ii + 1 < proj.size(); ++ii )
     {
-        VECTOR2I spanMid = extStart + VECTOR2I( KiROUND( dir.x * ( proj[ii] + proj[ii + 1] ) / 2 ),
-                                                KiROUND( dir.y * ( proj[ii] + proj[ii + 1] ) / 2 ) );
+        VECTOR2I spanMid = extStart
+                           + VECTOR2I( KiROUND( dir.x * ( proj[ii] + proj[ii + 1] ) / 2 ),
+                                       KiROUND( dir.y * ( proj[ii] + proj[ii + 1] ) / 2 ) );
 
         if( !shapebuffer.Contains( spanMid ) )
             continue;
@@ -531,10 +524,11 @@ int TEARDROP_MANAGER::computeChordThroughShape( PCB_TRACK* aTrack, BOARD_ITEM* a
 PCB_TRACK* TEARDROP_MANAGER::findTouchingTrack( EDA_ITEM_FLAGS& aMatchType, PCB_TRACK* aTrackRef,
                                                 PCB_TRACK* aSourceTrack, const VECTOR2I& aEndPoint ) const
 {
-    int matches = 0;                    // Count of candidates: only 1 is acceptable
-    PCB_TRACK* candidate = nullptr;     // a reference to the track connected
+    int        matches = 0;         // Count of candidates: only 1 is acceptable
+    PCB_TRACK* candidate = nullptr; // a reference to the track connected
 
-    m_tracksRTree.QueryColliding( aTrackRef, aTrackRef->GetLayer(), aTrackRef->GetLayer(),
+    m_tracksRTree.QueryColliding(
+            aTrackRef, aTrackRef->GetLayer(), aTrackRef->GetLayer(),
             // Filter:
             [&]( BOARD_ITEM* trackItem ) -> bool
             {
@@ -580,7 +574,7 @@ PCB_TRACK* TEARDROP_MANAGER::findTouchingTrack( EDA_ITEM_FLAGS& aMatchType, PCB_
 static VECTOR2D NormalizeVector( const VECTOR2I& aVector )
 {
     VECTOR2D vect( aVector );
-    double norm = vect.EuclideanNorm();
+    double   norm = vect.EuclideanNorm();
     return vect / norm;
 }
 
@@ -594,9 +588,9 @@ static VECTOR2D NormalizeVector( const VECTOR2I& aVector )
  * are projected onto the circle edge to ensure proper tangent calculation.
  */
 void TEARDROP_MANAGER::computeCurvedForRoundShape( const TEARDROP_PARAMETERS& aParams, std::vector<VECTOR2I>& aPoly,
-                                                   PCB_LAYER_ID aLayer, int aTrackHalfWidth,
-                                                   const VECTOR2D& aTrackDir, BOARD_ITEM* aOther,
-                                                   const VECTOR2I& aOtherPos, std::vector<VECTOR2I>& pts ) const
+                                                   PCB_LAYER_ID aLayer, int aTrackHalfWidth, const VECTOR2D& aTrackDir,
+                                                   BOARD_ITEM* aOther, const VECTOR2I& aOtherPos,
+                                                   std::vector<VECTOR2I>& pts ) const
 {
     int maxError = m_board->GetDesignSettings().m_MaxError;
 
@@ -605,13 +599,13 @@ void TEARDROP_MANAGER::computeCurvedForRoundShape( const TEARDROP_PARAMETERS& aP
     // C and E are points on the aViaPad ( pts[2] and  pts[4] )
     // D is the aViaPad centre ( pts[3] )
     double Vpercent = aParams.m_BestWidthRatio;
-    int td_height = KiROUND( GetWidth( aOther, aLayer ) * Vpercent );
+    int    td_height = KiROUND( GetWidth( aOther, aLayer ) * Vpercent );
 
     // First, calculate a aVpercent equivalent to the td_height clamped by aTdMaxHeight
     // We cannot use the initial aVpercent because it gives bad shape with points
     // on aViaPad calculated for a clamped aViaPad size
     if( aParams.m_TdMaxWidth > 0 && aParams.m_TdMaxWidth < td_height )
-         Vpercent *= (double) aParams.m_TdMaxWidth / td_height;
+        Vpercent *= (double) aParams.m_TdMaxWidth / td_height;
 
     int radius = GetWidth( aOther, aLayer ) / 2;
 
@@ -619,13 +613,13 @@ void TEARDROP_MANAGER::computeCurvedForRoundShape( const TEARDROP_PARAMETERS& aP
     wxCHECK2( radius != 0, radius = 1 );
 
     double minVpercent = double( aTrackHalfWidth ) / radius;
-    double weaken = (Vpercent - minVpercent) / ( 1 - minVpercent ) / radius;
+    double weaken = ( Vpercent - minVpercent ) / ( 1 - minVpercent ) / radius;
 
     // For large circles where teardrop width is constrained, the anchor points from the
     // convex hull may not be exactly on the circle. Project them onto the circle edge
     // to ensure proper tangent calculation for smooth curves.
     VECTOR2I vecC = pts[2] - aOtherPos;
-    double distC = vecC.EuclideanNorm();
+    double   distC = vecC.EuclideanNorm();
 
     if( distC > 0 && std::abs( distC - radius ) > maxError )
     {
@@ -635,7 +629,7 @@ void TEARDROP_MANAGER::computeCurvedForRoundShape( const TEARDROP_PARAMETERS& aP
     }
 
     VECTOR2I vecE = pts[4] - aOtherPos;
-    double distE = vecE.EuclideanNorm();
+    double   distE = vecE.EuclideanNorm();
 
     if( distE > 0 && std::abs( distE - radius ) > maxError )
     {
@@ -656,7 +650,7 @@ void TEARDROP_MANAGER::computeCurvedForRoundShape( const TEARDROP_PARAMETERS& aP
     std::vector<VECTOR2I> curve_pts;
     BEZIER_POLY( pts[1], tangentB, tangentC, pts[2] ).GetPoly( curve_pts, maxError );
 
-    for( VECTOR2I& corner: curve_pts )
+    for( VECTOR2I& corner : curve_pts )
         aPoly.push_back( corner );
 
     aPoly.push_back( pts[3] );
@@ -664,7 +658,7 @@ void TEARDROP_MANAGER::computeCurvedForRoundShape( const TEARDROP_PARAMETERS& aP
     curve_pts.clear();
     BEZIER_POLY( pts[4], tangentE, tangentA, pts[0] ).GetPoly( curve_pts, maxError );
 
-    for( VECTOR2I& corner: curve_pts )
+    for( VECTOR2I& corner : curve_pts )
         aPoly.push_back( corner );
 }
 
@@ -680,8 +674,8 @@ void TEARDROP_MANAGER::computeCurvedForRoundShape( const TEARDROP_PARAMETERS& aP
  * @param aDesiredDir the direction we want the control point to go (toward track)
  * @return the computed control point
  */
-static VECTOR2I computeCornerTangentControlPoint( const VECTOR2I& aAnchor, const VECTOR2I& aCornerCenter,
-                                                  double aBias, const VECTOR2I& aDesiredDir )
+static VECTOR2I computeCornerTangentControlPoint( const VECTOR2I& aAnchor, const VECTOR2I& aCornerCenter, double aBias,
+                                                  const VECTOR2I& aDesiredDir )
 {
     VECTOR2I radial = aAnchor - aCornerCenter;
 
@@ -695,10 +689,10 @@ static VECTOR2I computeCornerTangentControlPoint( const VECTOR2I& aAnchor, const
     VECTOR2I tangent2( -radial.y, radial.x );
 
     // Use dot product to determine which tangent direction aligns better with desired direction
-    int64_t dot1 = static_cast<int64_t>( tangent1.x ) * aDesiredDir.x
-                 + static_cast<int64_t>( tangent1.y ) * aDesiredDir.y;
-    int64_t dot2 = static_cast<int64_t>( tangent2.x ) * aDesiredDir.x
-                 + static_cast<int64_t>( tangent2.y ) * aDesiredDir.y;
+    int64_t dot1 =
+            static_cast<int64_t>( tangent1.x ) * aDesiredDir.x + static_cast<int64_t>( tangent1.y ) * aDesiredDir.y;
+    int64_t dot2 =
+            static_cast<int64_t>( tangent2.x ) * aDesiredDir.x + static_cast<int64_t>( tangent2.y ) * aDesiredDir.y;
 
     VECTOR2I tangent = ( dot1 > dot2 ) ? tangent1 : tangent2;
 
@@ -729,7 +723,7 @@ static bool isPointOnOvalEnd( const VECTOR2I& aPoint, const VECTOR2I& aPadPos, c
 
     // Oval geometry: semicircle radius is min dimension / 2
     // The semicircle centers are offset along the major axis
-    int radius = std::min( halfW, halfH );
+    int  radius = std::min( halfW, halfH );
     bool isHorizontal = halfW > halfH;
 
     if( isHorizontal )
@@ -818,8 +812,9 @@ static bool isPointOnRoundedCorner( const VECTOR2I& aPoint, const VECTOR2I& aPad
  * For rounded rectangles, control points are computed to be tangent to corner arcs,
  * preventing the teardrop curve from intersecting the pad's corner radius.
  */
-void TEARDROP_MANAGER::computeCurvedForRectShape( const TEARDROP_PARAMETERS& aParams [[maybe_unused]], std::vector<VECTOR2I>& aPoly,
-                                                  int aTdWidth [[maybe_unused]], int aTrackHalfWidth [[maybe_unused]], std::vector<VECTOR2I>& aPts,
+void TEARDROP_MANAGER::computeCurvedForRectShape( const TEARDROP_PARAMETERS& aParams [[maybe_unused]],
+                                                  std::vector<VECTOR2I>& aPoly, int aTdWidth [[maybe_unused]],
+                                                  int aTrackHalfWidth [[maybe_unused]], std::vector<VECTOR2I>& aPts,
                                                   const VECTOR2I& aIntersection, BOARD_ITEM* aOther,
                                                   const VECTOR2I& aOtherPos, PCB_LAYER_ID aLayer ) const
 {
@@ -831,22 +826,22 @@ void TEARDROP_MANAGER::computeCurvedForRectShape( const TEARDROP_PARAMETERS& aPa
     // D is the aViaPad centre ( pts[3] )
 
     // side1 is( aPts[1], aPts[2] );  from track to via
-    VECTOR2I side1( aPts[2] - aPts[1] );  // vector from track to via
+    VECTOR2I side1( aPts[2] - aPts[1] ); // vector from track to via
     // side2 is ( aPts[4], aPts[0] ); from via to track
-    VECTOR2I side2( aPts[4] - aPts[0] );  // vector from track to via
+    VECTOR2I side2( aPts[4] - aPts[0] ); // vector from track to via
 
     VECTOR2I trackDir( aIntersection - ( aPts[0] + aPts[1] ) / 2 );
 
     // Check if this is a rounded rectangle or oval pad (both have curved regions)
-    bool isRoundRect = false;
-    bool isOval = false;
-    int cornerRadius = 0;
-    VECTOR2I padSize;
+    bool      isRoundRect = false;
+    bool      isOval = false;
+    int       cornerRadius = 0;
+    VECTOR2I  padSize;
     EDA_ANGLE padRotation;
 
     if( aOther && aOther->Type() == PCB_PAD_T )
     {
-        PAD* pad = static_cast<PAD*>( aOther );
+        PAD*      pad = static_cast<PAD*>( aOther );
         PAD_SHAPE shape = pad->GetShape( aLayer );
 
         if( shape == PAD_SHAPE::ROUNDRECT )
@@ -901,7 +896,7 @@ void TEARDROP_MANAGER::computeCurvedForRectShape( const TEARDROP_PARAMETERS& aPa
 
     BEZIER_POLY( aPts[1], ctrl1, ctrl2, aPts[2] ).GetPoly( curve_pts, maxError );
 
-    for( VECTOR2I& corner: curve_pts )
+    for( VECTOR2I& corner : curve_pts )
         aPoly.push_back( corner );
 
     aPoly.push_back( aPts[3] );
@@ -939,14 +934,13 @@ void TEARDROP_MANAGER::computeCurvedForRectShape( const TEARDROP_PARAMETERS& aPa
 
     BEZIER_POLY( aPts[4], ctrl1, ctrl2, aPts[0] ).GetPoly( curve_pts, maxError );
 
-    for( VECTOR2I& corner: curve_pts )
+    for( VECTOR2I& corner : curve_pts )
         aPoly.push_back( corner );
 }
 
 
-bool TEARDROP_MANAGER::computeAnchorPoints( const TEARDROP_PARAMETERS& aParams, PCB_LAYER_ID aLayer,
-                                            BOARD_ITEM* aItem, const VECTOR2I& aPos,
-                                            std::vector<VECTOR2I>& aPts ) const
+bool TEARDROP_MANAGER::computeAnchorPoints( const TEARDROP_PARAMETERS& aParams, PCB_LAYER_ID aLayer, BOARD_ITEM* aItem,
+                                            const VECTOR2I& aPos, std::vector<VECTOR2I>& aPts ) const
 {
     int maxError = m_board->GetDesignSettings().m_MaxError;
 
@@ -976,7 +970,7 @@ bool TEARDROP_MANAGER::computeAnchorPoints( const TEARDROP_PARAMETERS& aParams, 
     {
         TransformCircleToPolygon( c_buffer, aPos, GetWidth( aItem, aLayer ) / 2, maxError, ERROR_INSIDE, 16 );
     }
-    else    // Only PADS can have a not round shape
+    else // Only PADS can have a not round shape
     {
         wxCHECK_MSG( aItem->Type() == PCB_PAD_T, false, wxT( "Expected non-round item to be PAD" ) );
         PAD* pad = static_cast<PAD*>( aItem );
@@ -992,8 +986,8 @@ bool TEARDROP_MANAGER::computeAnchorPoints( const TEARDROP_PARAMETERS& aParams, 
     if( force_clip || ( aParams.m_TdMaxWidth > 0 && aParams.m_TdMaxWidth < preferred_width ) )
     {
         // A max width of 0 means no limit, so a min against it would clip the shape to nothing.
-        int halfsize = ( aParams.m_TdMaxWidth > 0 ? std::min( aParams.m_TdMaxWidth, preferred_width )
-                                                  : preferred_width ) / 2;
+        int halfsize =
+                ( aParams.m_TdMaxWidth > 0 ? std::min( aParams.m_TdMaxWidth, preferred_width ) : preferred_width ) / 2;
 
         // teardrop_axis is the line from anchor point on the track and the end point
         // of the teardrop in the pad/via
@@ -1002,7 +996,7 @@ bool TEARDROP_MANAGER::computeAnchorPoints( const TEARDROP_PARAMETERS& aParams, 
         VECTOR2I teardrop_axis( aPts[3] - ref_on_track );
 
         EDA_ANGLE orient( teardrop_axis );
-        int len = teardrop_axis.EuclideanNorm();
+        int       len = teardrop_axis.EuclideanNorm();
 
         // Build the constraint polygon: a rectangle with
         // length = dist between the point on track and the pad/via pos
@@ -1011,10 +1005,10 @@ bool TEARDROP_MANAGER::computeAnchorPoints( const TEARDROP_PARAMETERS& aParams, 
         clipping_rect.NewOutline();
 
         // Build a horizontal rect: it will be rotated later
-        clipping_rect.Append( 0, - halfsize );
+        clipping_rect.Append( 0, -halfsize );
         clipping_rect.Append( 0, halfsize );
         clipping_rect.Append( len, halfsize );
-        clipping_rect.Append( len, - halfsize );
+        clipping_rect.Append( len, -halfsize );
 
         clipping_rect.Rotate( -orient );
         clipping_rect.Move( ref_on_track );
@@ -1032,14 +1026,14 @@ bool TEARDROP_MANAGER::computeAnchorPoints( const TEARDROP_PARAMETERS& aParams, 
     if( c_buffer.OutlineCount() == 0 )
         return false;
 
-    SHAPE_LINE_CHAIN& padpoly = c_buffer.Outline(0);
+    SHAPE_LINE_CHAIN&     padpoly = c_buffer.Outline( 0 );
     std::vector<VECTOR2I> points = padpoly.CPoints();
 
     std::vector<VECTOR2I> initialPoints;
     initialPoints.push_back( aPts[0] );
     initialPoints.push_back( aPts[1] );
 
-    for( const VECTOR2I& pt: points )
+    for( const VECTOR2I& pt : points )
         initialPoints.emplace_back( pt.x, pt.y );
 
     std::vector<VECTOR2I> hull;
@@ -1049,23 +1043,23 @@ bool TEARDROP_MANAGER::computeAnchorPoints( const TEARDROP_PARAMETERS& aParams, 
     // In some cases, in convex hull, only one point (aPts[0] or aPts[1]) is still in list
     VECTOR2I PointC;
     VECTOR2I PointE;
-    int found_start = -1;      // 2 points (one start and one end) should be found
-    int found_end   = -1;
+    int      found_start = -1; // 2 points (one start and one end) should be found
+    int      found_end = -1;
 
     VECTOR2I start = aPts[0];
-    VECTOR2I pend  = aPts[1];
+    VECTOR2I pend = aPts[1];
 
     for( unsigned ii = 0, jj = 0; jj < hull.size(); ii++, jj++ )
     {
-        unsigned next = ii+ 1;
+        unsigned next = ii + 1;
 
         if( next >= hull.size() )
             next = 0;
 
-        int prev = ii -1;
+        int prev = ii - 1;
 
         if( prev < 0 )
-            prev = hull.size()-1;
+            prev = hull.size() - 1;
 
         if( hull[ii] == start )
         {
@@ -1089,22 +1083,22 @@ bool TEARDROP_MANAGER::computeAnchorPoints( const TEARDROP_PARAMETERS& aParams, 
         }
     }
 
-    if( found_start < 0 )   // PointE was not initialized, because start point does not exit
+    if( found_start < 0 ) // PointE was not initialized, because start point does not exit
     {
-        int ii = found_end-1;
+        int ii = found_end - 1;
 
         if( ii < 0 )
-            ii = hull.size()-1;
+            ii = hull.size() - 1;
 
         PointE = hull[ii];
     }
 
-    if( found_end < 0 )   // PointC was not initialized, because end point does not exit
+    if( found_end < 0 ) // PointC was not initialized, because end point does not exit
     {
-        int ii = found_start-1;
+        int ii = found_start - 1;
 
         if( ii < 0 )
-            ii = hull.size()-1;
+            ii = hull.size() - 1;
 
         PointC = hull[ii];
     }
@@ -1118,29 +1112,27 @@ bool TEARDROP_MANAGER::computeAnchorPoints( const TEARDROP_PARAMETERS& aParams, 
     // that gives the bigger area, because the segments starting at PointC and PointE
     // maximize their distance.
     SHAPE_LINE_CHAIN dummy1( aPts, true );
-    double area1 = dummy1.Area();
+    double           area1 = dummy1.Area();
 
     std::swap( aPts[2], aPts[4] );
     SHAPE_LINE_CHAIN dummy2( aPts, true );
-    double area2 = dummy2.Area();
+    double           area2 = dummy2.Area();
 
-    if( area1 > area2 )     // The first choice (without swapping) is the better.
+    if( area1 > area2 ) // The first choice (without swapping) is the better.
         std::swap( aPts[2], aPts[4] );
 
     return true;
 }
 
 
-bool TEARDROP_MANAGER::findAnchorPointsOnTrack( const TEARDROP_PARAMETERS& aParams,
-                                                VECTOR2I& aStartPoint, VECTOR2I& aEndPoint,
-                                                VECTOR2I& aIntersection, PCB_TRACK*& aTrack,
-                                                PCB_TRACK* aSourceTrack, BOARD_ITEM* aOther,
-                                                const VECTOR2I& aOtherPos,
+bool TEARDROP_MANAGER::findAnchorPointsOnTrack( const TEARDROP_PARAMETERS& aParams, VECTOR2I& aStartPoint,
+                                                VECTOR2I& aEndPoint, VECTOR2I& aIntersection, PCB_TRACK*& aTrack,
+                                                PCB_TRACK* aSourceTrack, BOARD_ITEM* aOther, const VECTOR2I& aOtherPos,
                                                 int* aEffectiveTeardropLen ) const
 {
     bool         found = true;
-    VECTOR2I     start = aTrack->GetStart();    // one reference point on the track, inside teardrop
-    VECTOR2I     end = aTrack->GetEnd();        // the second reference point on the track, outside teardrop
+    VECTOR2I     start = aTrack->GetStart(); // one reference point on the track, inside teardrop
+    VECTOR2I     end = aTrack->GetEnd();     // the second reference point on the track, outside teardrop
     PCB_LAYER_ID layer = aTrack->GetLayer();
     int          radius = GetWidth( aOther, layer ) / 2;
     int          maxError = m_board->GetDesignSettings().m_MaxError;
@@ -1153,7 +1145,7 @@ bool TEARDROP_MANAGER::findAnchorPointsOnTrack( const TEARDROP_PARAMETERS& aPara
 
     // actualTdLen is the distance between start and the teardrop point on the segment from start to end
     int  actualTdLen;
-    bool need_swap = false;     // true if the start and end points of the current track are swapped
+    bool need_swap = false; // true if the start and end points of the current track are swapped
 
     // aTrack is expected to have one end inside the via/pad and the other end outside
     // so ensure the start point is inside the via/pad
@@ -1172,11 +1164,11 @@ bool TEARDROP_MANAGER::findAnchorPointsOnTrack( const TEARDROP_PARAMETERS& aPara
     else
     {
         wxCHECK_MSG( aOther->Type() == PCB_PAD_T, false, wxT( "Expected non-round item to be PAD" ) );
-        static_cast<PAD*>( aOther )->TransformShapeToPolygon( shapebuffer, aTrack->GetLayer(), 0,
-                                                              maxError, ERROR_INSIDE );
+        static_cast<PAD*>( aOther )->TransformShapeToPolygon( shapebuffer, aTrack->GetLayer(), 0, maxError,
+                                                              ERROR_INSIDE );
     }
 
-    SHAPE_LINE_CHAIN& outline = shapebuffer.Outline(0);
+    SHAPE_LINE_CHAIN& outline = shapebuffer.Outline( 0 );
     outline.SetClosed( true );
 
     // Search the intersection point between the pad/via shape and the current track
@@ -1205,12 +1197,12 @@ bool TEARDROP_MANAGER::findAnchorPointsOnTrack( const TEARDROP_PARAMETERS& aPara
         return false;
 
     aIntersection = pts[0].p;
-    start = aIntersection;      // This is currently the reference point of the teardrop length
+    start = aIntersection; // This is currently the reference point of the teardrop length
 
     // actualTdLen for now the distance between start and the teardrop point on the (start end)segment
     // It cannot be bigger than the lenght of this segment
     actualTdLen = std::min( targetLength, SEG( start, end ).Length() );
-    VECTOR2I ref_lenght_point = start;    // the reference point of actualTdLen
+    VECTOR2I ref_lenght_point = start; // the reference point of actualTdLen
 
     // If the first track is too short to allow a teardrop having the requested length
     // explore the connected track(s), and try to find a anchor point at targetLength from initial start
@@ -1248,7 +1240,7 @@ bool TEARDROP_MANAGER::findAnchorPointsOnTrack( const TEARDROP_PARAMETERS& aPara
 
             consumed += actualTdLen;
             // actualTdLen is the new distance from new start point and the teardrop anchor point
-            actualTdLen = std::min( targetLength-consumed, int( connected_track->GetLength() ) );
+            actualTdLen = std::min( targetLength - consumed, int( connected_track->GetLength() ) );
             aTrack = connected_track;
             end = connected_track->GetEnd();
             start = connected_track->GetStart();
@@ -1295,7 +1287,7 @@ bool TEARDROP_MANAGER::findAnchorPointsOnTrack( const TEARDROP_PARAMETERS& aPara
             // Note: the first point is inside or near the pad/via shape
             // The last point is outside and the farest from the ref_lenght_point
             // So we explore segments from the last to the first
-            for( int ii = poly.PointCount()-1; ii >= 0 ; ii-- )
+            for( int ii = poly.PointCount() - 1; ii >= 0; ii-- )
             {
                 int dist_from_start = ( poly.CPoint( ii ) - start ).EuclideanNorm();
 
@@ -1305,20 +1297,20 @@ bool TEARDROP_MANAGER::findAnchorPointsOnTrack( const TEARDROP_PARAMETERS& aPara
                 {
                     start = poly.CPoint( ii );
 
-                    if( ii < poly.PointCount()-1 )
-                        end = poly.CPoint( ii+1 );
+                    if( ii < poly.PointCount() - 1 )
+                        end = poly.CPoint( ii + 1 );
 
                     // actualTdLen is the distance between start (the reference segment start point)
                     // and the point on track of the teardrop.
                     // This is the difference between the initial actualTdLen value and the
                     // distance between start and ref_lenght_point.
-                    actualTdLen -= (start - ref_lenght_point).EuclideanNorm();
+                    actualTdLen -= ( start - ref_lenght_point ).EuclideanNorm();
 
                     // Ensure validity of actualTdLen: >= 0, and <= segment lenght
-                    if( actualTdLen < 0 )   // should not happen, but...
+                    if( actualTdLen < 0 ) // should not happen, but...
                         actualTdLen = 0;
 
-                    actualTdLen = std::min( actualTdLen, (end - start).EuclideanNorm() );
+                    actualTdLen = std::min( actualTdLen, ( end - start ).EuclideanNorm() );
 
                     break;
                 }
@@ -1338,31 +1330,30 @@ bool TEARDROP_MANAGER::findAnchorPointsOnTrack( const TEARDROP_PARAMETERS& aPara
 }
 
 
-bool TEARDROP_MANAGER::computeTeardropPolygon( const TEARDROP_PARAMETERS& aParams,
-                                               std::vector<VECTOR2I>& aCorners, PCB_TRACK* aTrack,
-                                               PCB_TRACK* aSourceTrack, BOARD_ITEM* aOther,
+bool TEARDROP_MANAGER::computeTeardropPolygon( const TEARDROP_PARAMETERS& aParams, std::vector<VECTOR2I>& aCorners,
+                                               PCB_TRACK* aTrack, PCB_TRACK* aSourceTrack, BOARD_ITEM* aOther,
                                                const VECTOR2I& aOtherPos ) const
 {
-    VECTOR2I start, end;    // Start and end points of the track anchor of the teardrop
-                            // the start point is inside the teardrop shape
-                            // the end point is outside.
-    VECTOR2I intersection;  // Where the track centerline intersects the pad/via edge
-    int track_stub_len;     // the dist between the start point and the anchor point
-                            // on the track
+    VECTOR2I start, end;     // Start and end points of the track anchor of the teardrop
+                             // the start point is inside the teardrop shape
+                             // the end point is outside.
+    VECTOR2I intersection;   // Where the track centerline intersects the pad/via edge
+    int      track_stub_len; // the dist between the start point and the anchor point
+                             // on the track
 
     // Note: aTrack can be modified if the initial track is too short.
     // Save the original pointer so we can detect two-segment extension.
     PCB_TRACK* originalTrack = aTrack;
 
-    if( !findAnchorPointsOnTrack( aParams, start, end, intersection, aTrack, aSourceTrack, aOther,
-                                  aOtherPos, &track_stub_len ) )
+    if( !findAnchorPointsOnTrack( aParams, start, end, intersection, aTrack, aSourceTrack, aOther, aOtherPos,
+                                  &track_stub_len ) )
         return false;
 
     // The start and end points must be different to calculate a valid polygon shape
     if( start == end )
         return false;
 
-    VECTOR2D vecT = NormalizeVector(end - start);
+    VECTOR2D vecT = NormalizeVector( end - start );
 
     // When spanning two segments, findAnchorPointsOnTrack replaces aTrack with the
     // connected track. The start point becomes the junction between the two segments,
@@ -1394,10 +1385,12 @@ bool TEARDROP_MANAGER::computeTeardropPolygon( const TEARDROP_PARAMETERS& aParam
         track_halfwidth = std::max( aTrack->GetWidth() / 4, aTrack->GetWidth() / 2 - maxError );
     }
 
-    VECTOR2I pointB = start + VECTOR2I( vecT.x * track_stub_len + vecT.y * track_halfwidth,
-                                        vecT.y * track_stub_len - vecT.x * track_halfwidth );
-    VECTOR2I pointA = start + VECTOR2I( vecT.x * track_stub_len - vecT.y * track_halfwidth,
-                                        vecT.y * track_stub_len + vecT.x * track_halfwidth );
+    VECTOR2I pointB = start
+                      + VECTOR2I( vecT.x * track_stub_len + vecT.y * track_halfwidth,
+                                  vecT.y * track_stub_len - vecT.x * track_halfwidth );
+    VECTOR2I pointA = start
+                      + VECTOR2I( vecT.x * track_stub_len - vecT.y * track_halfwidth,
+                                  vecT.y * track_stub_len + vecT.x * track_halfwidth );
 
     PCB_LAYER_ID layer = aTrack->GetLayer();
 
@@ -1418,18 +1411,18 @@ bool TEARDROP_MANAGER::computeTeardropPolygon( const TEARDROP_PARAMETERS& aParam
     // For off-center track connections (where the track doesn't pass through the pad center),
     // we project the pad center onto the track axis so the teardrop is built symmetrically
     // about the track rather than being skewed toward the pad center.
-    int padRadius = GetWidth( aOther, layer ) / 2;
+    int      padRadius = GetWidth( aOther, layer ) / 2;
     VECTOR2D intToPad = VECTOR2D( aOtherPos - intersection );
-    double projOnTrack = -( intToPad.x * vecVia.x + intToPad.y * vecVia.y );
-    int offset = pcbIUScale.mmToIU( 0.001 );
+    double   projOnTrack = -( intToPad.x * vecVia.x + intToPad.y * vecVia.y );
+    int      offset = pcbIUScale.mmToIU( 0.001 );
 
     // A custom pad's position is only its anchor, so projecting it yields a depth unrelated to the
     // lobe the track enters; padRadius comes from that same anchor and is the consistent bound
-    bool isCustomPad = aOther->Type() == PCB_PAD_T
-                       && static_cast<PAD*>( aOther )->GetShape( layer ) == PAD_SHAPE::CUSTOM;
+    bool isCustomPad =
+            aOther->Type() == PCB_PAD_T && static_cast<PAD*>( aOther )->GetShape( layer ) == PAD_SHAPE::CUSTOM;
 
-    double effectiveDist = isCustomPad ? static_cast<double>( padRadius )
-                                       : std::max( projOnTrack, static_cast<double>( padRadius ) );
+    double effectiveDist =
+            isCustomPad ? static_cast<double>( padRadius ) : std::max( projOnTrack, static_cast<double>( padRadius ) );
 
     // For non-round pads, clamp effectiveDist so pointD stays inside the copper the track enters
     // rather than spiking out the far side on an oblique entry that only grazes a corner
@@ -1447,8 +1440,7 @@ bool TEARDROP_MANAGER::computeTeardropPolygon( const TEARDROP_PARAMETERS& aParam
         // axis the exit sits up to two major half-axes away, and a reach scaled by the minor
         // axis stops short of it, leaving no crossing and wrongly collapsing the teardrop.
         double   reach = effectiveDist + 2.0 * pad->GetBoundingRadius() + offset;
-        VECTOR2I rayEnd = intersection + VECTOR2I( KiROUND( -vecVia.x * reach ),
-                                                   KiROUND( -vecVia.y * reach ) );
+        VECTOR2I rayEnd = intersection + VECTOR2I( KiROUND( -vecVia.x * reach ), KiROUND( -vecVia.y * reach ) );
 
         // A custom pad's copper can be several disjoint outlines and the ray may cross a hole, so
         // gather crossings from every contour rather than outline 0 alone
@@ -1488,8 +1480,8 @@ bool TEARDROP_MANAGER::computeTeardropPolygon( const TEARDROP_PARAMETERS& aParam
 
         for( double d : crossings )
         {
-            VECTOR2I probe = intersection + VECTOR2I( KiROUND( -vecVia.x * ( d + offset ) ),
-                                                      KiROUND( -vecVia.y * ( d + offset ) ) );
+            VECTOR2I probe = intersection
+                             + VECTOR2I( KiROUND( -vecVia.x * ( d + offset ) ), KiROUND( -vecVia.y * ( d + offset ) ) );
 
             if( !padPoly.Contains( probe ) )
             {
@@ -1512,7 +1504,7 @@ bool TEARDROP_MANAGER::computeTeardropPolygon( const TEARDROP_PARAMETERS& aParam
         // Solve for the far intersection of the ray (intersection, -vecVia) with the pad
         // circle and use that as the upper bound.
         double R = static_cast<double>( padRadius );
-        double cx = intToPad.x;  // (aOtherPos - intersection)
+        double cx = intToPad.x; // (aOtherPos - intersection)
         double cy = intToPad.y;
         double distCenterSq = cx * cx + cy * cy;
 
@@ -1531,10 +1523,11 @@ bool TEARDROP_MANAGER::computeTeardropPolygon( const TEARDROP_PARAMETERS& aParam
         }
     }
 
-    VECTOR2I pointD = intersection + VECTOR2I( KiROUND( -vecVia.x * ( effectiveDist + offset ) ),
-                                               KiROUND( -vecVia.y * ( effectiveDist + offset ) ) );
+    VECTOR2I pointD = intersection
+                      + VECTOR2I( KiROUND( -vecVia.x * ( effectiveDist + offset ) ),
+                                  KiROUND( -vecVia.y * ( effectiveDist + offset ) ) );
 
-    VECTOR2I pointC, pointE;     // Point on pad/via outlines
+    VECTOR2I pointC, pointE; // Point on pad/via outlines
 
     // For two-segment teardrops, compute junction edge points where the track
     // changes direction, and use the first segment side of the junction for
@@ -1543,14 +1536,12 @@ bool TEARDROP_MANAGER::computeTeardropPolygon( const TEARDROP_PARAMETERS& aParam
 
     if( twoSegments )
     {
-        junctionB_seg2 = start + VECTOR2I( KiROUND( vecT.y * track_halfwidth ),
-                                           KiROUND( -vecT.x * track_halfwidth ) );
-        junctionA_seg2 = start + VECTOR2I( KiROUND( -vecT.y * track_halfwidth ),
-                                           KiROUND( vecT.x * track_halfwidth ) );
-        junctionB_seg1 = start + VECTOR2I( KiROUND( vecVia.y * track_halfwidth ),
-                                           KiROUND( -vecVia.x * track_halfwidth ) );
-        junctionA_seg1 = start + VECTOR2I( KiROUND( -vecVia.y * track_halfwidth ),
-                                           KiROUND( vecVia.x * track_halfwidth ) );
+        junctionB_seg2 = start + VECTOR2I( KiROUND( vecT.y * track_halfwidth ), KiROUND( -vecT.x * track_halfwidth ) );
+        junctionA_seg2 = start + VECTOR2I( KiROUND( -vecT.y * track_halfwidth ), KiROUND( vecT.x * track_halfwidth ) );
+        junctionB_seg1 =
+                start + VECTOR2I( KiROUND( vecVia.y * track_halfwidth ), KiROUND( -vecVia.x * track_halfwidth ) );
+        junctionA_seg1 =
+                start + VECTOR2I( KiROUND( -vecVia.y * track_halfwidth ), KiROUND( vecVia.x * track_halfwidth ) );
     }
 
     // On the inside of a bend, the seg2 junction point backtracks relative to
@@ -1588,7 +1579,7 @@ bool TEARDROP_MANAGER::computeTeardropPolygon( const TEARDROP_PARAMETERS& aParam
 
         // Perpendicular distance from pad center to the track axis
         VECTOR2D padOffset = VECTOR2D( aOtherPos - intersection );
-        double perpDistToCenter = padOffset.x * perpVia.x + padOffset.y * perpVia.y;
+        double   perpDistToCenter = padOffset.x * perpVia.x + padOffset.y * perpVia.y;
 
         // Only apply the symmetric adjustment when the track is significantly off-center.
         if( std::abs( perpDistToCenter ) > padRadius * 0.1 )
@@ -1613,43 +1604,39 @@ bool TEARDROP_MANAGER::computeTeardropPolygon( const TEARDROP_PARAMETERS& aParam
                 if( symHalfWidth > track_halfwidth )
                 {
                     VECTOR2D center = VECTOR2D( aOtherPos );
-                    double R = static_cast<double>( padRadius );
+                    double   R = static_cast<double>( padRadius );
 
                     // Find C on the circle at perpendicular distance +symHalfWidth from track.
                     // Line: p = (perpFoot + perpVia*symHalfWidth) + t * vecVia
                     // Intersect with circle (center, R) and pick the point closest to
                     // the intersection point (track entry side).
-                    auto findCircleLineIntersection =
-                        [&]( double perpDist ) -> VECTOR2I
-                        {
-                            double projAlongTrack = padOffset.x * vecVia.x
-                                                  + padOffset.y * vecVia.y;
-                            VECTOR2D lineOrigin = VECTOR2D( intersection )
-                                                + vecVia * projAlongTrack
-                                                + perpVia * perpDist;
+                    auto findCircleLineIntersection = [&]( double perpDist ) -> VECTOR2I
+                    {
+                        double   projAlongTrack = padOffset.x * vecVia.x + padOffset.y * vecVia.y;
+                        VECTOR2D lineOrigin = VECTOR2D( intersection ) + vecVia * projAlongTrack + perpVia * perpDist;
 
-                            VECTOR2D oc = lineOrigin - center;
-                            double b_coeff = oc.x * vecVia.x + oc.y * vecVia.y;
-                            double c_coeff = oc.x * oc.x + oc.y * oc.y - R * R;
-                            double disc = b_coeff * b_coeff - c_coeff;
+                        VECTOR2D oc = lineOrigin - center;
+                        double   b_coeff = oc.x * vecVia.x + oc.y * vecVia.y;
+                        double   c_coeff = oc.x * oc.x + oc.y * oc.y - R * R;
+                        double   disc = b_coeff * b_coeff - c_coeff;
 
-                            if( disc < 0 )
-                                return VECTOR2I( KiROUND( lineOrigin.x ), KiROUND( lineOrigin.y ) );
+                        if( disc < 0 )
+                            return VECTOR2I( KiROUND( lineOrigin.x ), KiROUND( lineOrigin.y ) );
 
-                            double sqrtDisc = std::sqrt( disc );
-                            double t1 = -b_coeff - sqrtDisc;
-                            double t2 = -b_coeff + sqrtDisc;
+                        double sqrtDisc = std::sqrt( disc );
+                        double t1 = -b_coeff - sqrtDisc;
+                        double t2 = -b_coeff + sqrtDisc;
 
-                            // Pick the point on the intersection side (closer to the track entry)
-                            VECTOR2D p1 = lineOrigin + vecVia * t1;
-                            VECTOR2D p2 = lineOrigin + vecVia * t2;
-                            VECTOR2D intPt = VECTOR2D( intersection );
+                        // Pick the point on the intersection side (closer to the track entry)
+                        VECTOR2D p1 = lineOrigin + vecVia * t1;
+                        VECTOR2D p2 = lineOrigin + vecVia * t2;
+                        VECTOR2D intPt = VECTOR2D( intersection );
 
-                            if( ( p1 - intPt ).EuclideanNorm() < ( p2 - intPt ).EuclideanNorm() )
-                                return VECTOR2I( KiROUND( p1.x ), KiROUND( p1.y ) );
+                        if( ( p1 - intPt ).EuclideanNorm() < ( p2 - intPt ).EuclideanNorm() )
+                            return VECTOR2I( KiROUND( p1.x ), KiROUND( p1.y ) );
 
-                            return VECTOR2I( KiROUND( p2.x ), KiROUND( p2.y ) );
-                        };
+                        return VECTOR2I( KiROUND( p2.x ), KiROUND( p2.y ) );
+                    };
 
                     // pointA is offset in +perpVia from the track axis, pointB in -perpVia
                     // (see the VECTOR2I pointA/pointB construction above). pts[2] is C,
@@ -1675,11 +1662,11 @@ bool TEARDROP_MANAGER::computeTeardropPolygon( const TEARDROP_PARAMETERS& aParam
             if( !skipJunctionB )
                 aCorners.push_back( junctionB_seg2 );
 
-            aCorners.push_back( pts[1] );  // junctionB_seg1
-            aCorners.push_back( pts[2] );  // C
-            aCorners.push_back( pts[3] );  // D
-            aCorners.push_back( pts[4] );  // E
-            aCorners.push_back( pts[0] );  // junctionA_seg1
+            aCorners.push_back( pts[1] ); // junctionB_seg1
+            aCorners.push_back( pts[2] ); // C
+            aCorners.push_back( pts[3] ); // D
+            aCorners.push_back( pts[4] ); // E
+            aCorners.push_back( pts[0] ); // junctionA_seg1
 
             if( !skipJunctionA )
                 aCorners.push_back( junctionA_seg2 );

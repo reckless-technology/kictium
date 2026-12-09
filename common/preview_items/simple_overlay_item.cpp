@@ -26,11 +26,11 @@
 using namespace KIGFX::PREVIEW;
 
 
-SIMPLE_OVERLAY_ITEM::SIMPLE_OVERLAY_ITEM():
-    EDA_ITEM( NOT_USED ),    // this item is never added to a BOARD so it needs no type.
-    m_fillColor( WHITE ),
-    m_strokeColor( WHITE ),
-    m_lineWidth( 1.0 )
+SIMPLE_OVERLAY_ITEM::SIMPLE_OVERLAY_ITEM() :
+        EDA_ITEM( NOT_USED ), // this item is never added to a BOARD so it needs no type.
+        m_fillColor( WHITE ),
+        m_strokeColor( WHITE ),
+        m_lineWidth( 1.0 )
 {
 }
 

@@ -40,7 +40,8 @@ public:
     KIGIT_TRIVIAL_MERGE_BASE( git_merge_driver_source* aSource, git_buf* aBuf ) :
             m_mergeDriver( aSource ),
             m_result( aBuf )
-    {}
+    {
+    }
 
     int Merge()
     {
@@ -60,8 +61,8 @@ public:
         return GIT_EMERGECONFLICT;
     }
 
-    static int Apply( const git_merge_driver_source* aSrc, const char** aPathOut,
-                      unsigned int* aModeOut, git_buf* aMergedOut )
+    static int Apply( const git_merge_driver_source* aSrc, const char** aPathOut, unsigned int* aModeOut,
+                      git_buf* aMergedOut )
     {
         return KIGIT::ApplyMergeDriver<DERIVED>( aSrc, aPathOut, aModeOut, aMergedOut );
     }

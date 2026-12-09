@@ -119,13 +119,9 @@ void MODEL_ZONES_OVERVIEW::GetValueByRow( wxVariant& aVariant, unsigned aRow, un
 
     switch( aCol )
     {
-    case NAME:
-        aVariant = cur.GetZoneName();
-        break;
+    case NAME: aVariant = cur.GetZoneName(); break;
 
-    case NET:
-        aVariant = cur.GetNet()->GetNetname();
-        break;
+    case NET: aVariant = cur.GetNet()->GetNetname(); break;
 
     case LAYERS:
     {
@@ -149,8 +145,7 @@ void MODEL_ZONES_OVERVIEW::GetValueByRow( wxVariant& aVariant, unsigned aRow, un
 
     case MODIFIED: aVariant = POLYGON_POURS::IsModified( cur ) ? _( "Yes" ) : _( "No" ); break;
 
-    default:
-        break;
+    default: break;
     }
 }
 
@@ -173,7 +168,8 @@ void MODEL_ZONES_OVERVIEW::SetLayerFilter( PCB_LAYER_ID aLayer )
 }
 
 
-bool MODEL_ZONES_OVERVIEW::SetValueByRow( const wxVariant& aVariant [[maybe_unused]], unsigned aRow [[maybe_unused]], unsigned aCol [[maybe_unused]] )
+bool MODEL_ZONES_OVERVIEW::SetValueByRow( const wxVariant& aVariant [[maybe_unused]], unsigned aRow [[maybe_unused]],
+                                          unsigned aCol [[maybe_unused]] )
 {
     return {};
 }
@@ -249,7 +245,7 @@ std::optional<unsigned> MODEL_ZONES_OVERVIEW::MoveZoneIndex( unsigned aIndex, ZO
     case ZONE_INDEX_MOVEMENT::MOVE_TO_BOTTOM:
         if( aIndex + 1 < GetCount() )
         {
-            unsigned cur = aIndex;
+            unsigned       cur = aIndex;
             const unsigned last = GetCount() - 1;
 
             while( cur < last )
@@ -289,7 +285,7 @@ std::optional<unsigned> MODEL_ZONES_OVERVIEW::SwapZonePriority( unsigned aDragIn
 }
 
 
-wxDataViewItem MODEL_ZONES_OVERVIEW::ApplyFilter( wxString const& aFilterText, wxDataViewItem  aSelection )
+wxDataViewItem MODEL_ZONES_OVERVIEW::ApplyFilter( wxString const& aFilterText, wxDataViewItem aSelection )
 {
     if( m_zoneSettingsBag.GetClonedZoneList().empty() )
         return {};

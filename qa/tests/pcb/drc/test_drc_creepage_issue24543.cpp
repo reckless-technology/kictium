@@ -129,8 +129,7 @@ BOOST_FIXTURE_TEST_CASE( CreepageRotatedRectPadIssue24543, DRC_CREEPAGE_ROTATED_
 
     bds.m_DRCEngine->ClearViolationHandler();
 
-    BOOST_TEST_MESSAGE( wxString::Format( "Found %d creepage violations",
-                                          (int) violations.size() ) );
+    BOOST_TEST_MESSAGE( wxString::Format( "Found %d creepage violations", (int) violations.size() ) );
 
     // Locate the C4 pads to drive the geometric assertions.
     PAD* pad1 = nullptr;
@@ -155,13 +154,12 @@ BOOST_FIXTURE_TEST_CASE( CreepageRotatedRectPadIssue24543, DRC_CREEPAGE_ROTATED_
     // The bug is specific to a non-orthogonal rotation, so confirm at least one C4 pad
     // is rotated off-axis. If neither were, GetEffectiveShape() would emit a SHAPE_RECT
     // and the original (axis-aligned) path would already be correct.
-    auto isOrthogonal =
-            []( const PAD* aPad )
-            {
-                double deg = aPad->GetOrientation().Normalize().AsDegrees();
-                double mod = std::fmod( deg, 90.0 );
-                return mod < 0.01 || mod > 89.99;
-            };
+    auto isOrthogonal = []( const PAD* aPad )
+    {
+        double deg = aPad->GetOrientation().Normalize().AsDegrees();
+        double mod = std::fmod( deg, 90.0 );
+        return mod < 0.01 || mod > 89.99;
+    };
 
     BOOST_REQUIRE_MESSAGE( !isOrthogonal( pad1 ) || !isOrthogonal( pad2 ),
                            "Expected at least one C4 pad to be rotated off-axis" );
@@ -185,8 +183,7 @@ BOOST_FIXTURE_TEST_CASE( CreepageRotatedRectPadIssue24543, DRC_CREEPAGE_ROTATED_
         }
     }
 
-    BOOST_REQUIRE_MESSAGE( c4Violation,
-                           "No F.Cu creepage violation reported between C4 pad1 and pad2" );
+    BOOST_REQUIRE_MESSAGE( c4Violation, "No F.Cu creepage violation reported between C4 pad1 and pad2" );
 
     BOOST_REQUIRE_GE( c4Violation->pathShapes.size(), 1u );
 
@@ -215,36 +212,34 @@ BOOST_FIXTURE_TEST_CASE( CreepageRotatedRectPadIssue24543, DRC_CREEPAGE_ROTATED_
     // Distance of a point from the nearest NPTH hole centre. The footprint slot is an oval
     // hole centred between the two pads; a path endpoint that snapped to "the hole" sits
     // near the hole boundary, well inside the pad-to-pad gap and far from any pad copper.
-    auto distToNearestHoleMM =
-            [&]( const VECTOR2I& aPt ) -> double
-            {
-                double best = std::numeric_limits<double>::max();
+    auto distToNearestHoleMM = [&]( const VECTOR2I& aPt ) -> double
+    {
+        double best = std::numeric_limits<double>::max();
 
-                for( const PAD* p : m_board->GetPads() )
-                {
-                    if( p->GetAttribute() != PAD_ATTRIB::NPTH )
-                        continue;
+        for( const PAD* p : m_board->GetPads() )
+        {
+            if( p->GetAttribute() != PAD_ATTRIB::NPTH )
+                continue;
 
-                    std::shared_ptr<SHAPE_SEGMENT> hole =
-                            std::static_pointer_cast<SHAPE_SEGMENT>( p->GetEffectiveHoleShape() );
+            std::shared_ptr<SHAPE_SEGMENT> hole = std::static_pointer_cast<SHAPE_SEGMENT>( p->GetEffectiveHoleShape() );
 
-                    if( !hole )
-                        continue;
+            if( !hole )
+                continue;
 
-                    int      r = hole->GetWidth() / 2;
-                    SEG::ecoord d = hole->GetSeg().SquaredDistance( aPt );
-                    double      edgeDist = std::abs( std::sqrt( (double) d ) - r ) / 1e6;
-                    best = std::min( best, edgeDist );
-                }
+            int         r = hole->GetWidth() / 2;
+            SEG::ecoord d = hole->GetSeg().SquaredDistance( aPt );
+            double      edgeDist = std::abs( std::sqrt( (double) d ) - r ) / 1e6;
+            best = std::min( best, edgeDist );
+        }
 
-                return best;
-            };
+        return best;
+    };
 
     // Examine the two extreme endpoints (closest to each pad). The reported creepage path
     // should anchor on the pad copper edges. Allow a generous tolerance for the rotated-pad
     // outline approximation but flag the failure mode where an endpoint sits at the hole.
-    double closestToPad1 = std::numeric_limits<double>::max();
-    double closestToPad2 = std::numeric_limits<double>::max();
+    double   closestToPad1 = std::numeric_limits<double>::max();
+    double   closestToPad2 = std::numeric_limits<double>::max();
     VECTOR2I anchor1, anchor2;
 
     for( const VECTOR2I& pt : endpoints )
@@ -265,30 +260,28 @@ BOOST_FIXTURE_TEST_CASE( CreepageRotatedRectPadIssue24543, DRC_CREEPAGE_ROTATED_
         }
     }
 
-    BOOST_TEST_MESSAGE( wxString::Format(
-            "Path anchor nearest pad1 at (%.4f,%.4f) mm, dist-to-copper %.4f mm, "
-            "dist-to-hole %.4f mm",
-            anchor1.x / 1e6, anchor1.y / 1e6, closestToPad1,
-            distToNearestHoleMM( anchor1 ) ) );
-    BOOST_TEST_MESSAGE( wxString::Format(
-            "Path anchor nearest pad2 at (%.4f,%.4f) mm, dist-to-copper %.4f mm, "
-            "dist-to-hole %.4f mm",
-            anchor2.x / 1e6, anchor2.y / 1e6, closestToPad2,
-            distToNearestHoleMM( anchor2 ) ) );
+    BOOST_TEST_MESSAGE( wxString::Format( "Path anchor nearest pad1 at (%.4f,%.4f) mm, dist-to-copper %.4f mm, "
+                                          "dist-to-hole %.4f mm",
+                                          anchor1.x / 1e6, anchor1.y / 1e6, closestToPad1,
+                                          distToNearestHoleMM( anchor1 ) ) );
+    BOOST_TEST_MESSAGE( wxString::Format( "Path anchor nearest pad2 at (%.4f,%.4f) mm, dist-to-copper %.4f mm, "
+                                          "dist-to-hole %.4f mm",
+                                          anchor2.x / 1e6, anchor2.y / 1e6, closestToPad2,
+                                          distToNearestHoleMM( anchor2 ) ) );
 
     // Core assertion: the creepage path must terminate on each pad's copper outline.
     // Before the fix the rotated pad contributes no copper anchor, so the path endpoint
     // nearest that pad lands on the NPTH hole boundary instead - tens of mm of copper
     // distance away, but right on the hole.
     BOOST_CHECK_MESSAGE( closestToPad1 < 0.05,
-            wxString::Format( "Creepage path endpoint nearest C4 pad1 is %.4f mm from the pad "
-                              "copper outline; it should anchor on the copper. dist-to-hole=%.4f mm",
-                              closestToPad1, distToNearestHoleMM( anchor1 ) ) );
+                         wxString::Format( "Creepage path endpoint nearest C4 pad1 is %.4f mm from the pad "
+                                           "copper outline; it should anchor on the copper. dist-to-hole=%.4f mm",
+                                           closestToPad1, distToNearestHoleMM( anchor1 ) ) );
 
     BOOST_CHECK_MESSAGE( closestToPad2 < 0.05,
-            wxString::Format( "Creepage path endpoint nearest C4 pad2 is %.4f mm from the pad "
-                              "copper outline; it should anchor on the copper. dist-to-hole=%.4f mm",
-                              closestToPad2, distToNearestHoleMM( anchor2 ) ) );
+                         wxString::Format( "Creepage path endpoint nearest C4 pad2 is %.4f mm from the pad "
+                                           "copper outline; it should anchor on the copper. dist-to-hole=%.4f mm",
+                                           closestToPad2, distToNearestHoleMM( anchor2 ) ) );
 
     // The path must reach the copper of BOTH pads. The #24543 signature is that the rotated
     // pad contributes no copper anchor at all, so its endpoint snaps onto the NPTH hole edge
@@ -296,12 +289,12 @@ BOOST_FIXTURE_TEST_CASE( CreepageRotatedRectPadIssue24543, DRC_CREEPAGE_ROTATED_
     // vertices is legitimate; what is not legitimate is an anchor sitting on the hole instead
     // of the copper. Verify each pad anchor is on copper and not pinned to the hole.
     BOOST_CHECK_MESSAGE( distToNearestHoleMM( anchor1 ) > 0.1 || closestToPad1 < 0.05,
-            wxString::Format( "Creepage path anchor for C4 pad1 is pinned to the NPTH hole edge "
-                              "(%.4f mm) instead of the pad copper (%.4f mm).",
-                              distToNearestHoleMM( anchor1 ), closestToPad1 ) );
+                         wxString::Format( "Creepage path anchor for C4 pad1 is pinned to the NPTH hole edge "
+                                           "(%.4f mm) instead of the pad copper (%.4f mm).",
+                                           distToNearestHoleMM( anchor1 ), closestToPad1 ) );
 
     BOOST_CHECK_MESSAGE( distToNearestHoleMM( anchor2 ) > 0.1 || closestToPad2 < 0.05,
-            wxString::Format( "Creepage path anchor for C4 pad2 is pinned to the NPTH hole edge "
-                              "(%.4f mm) instead of the pad copper (%.4f mm).",
-                              distToNearestHoleMM( anchor2 ), closestToPad2 ) );
+                         wxString::Format( "Creepage path anchor for C4 pad2 is pinned to the NPTH hole edge "
+                                           "(%.4f mm) instead of the pad copper (%.4f mm).",
+                                           distToNearestHoleMM( anchor2 ), closestToPad2 ) );
 }

@@ -36,7 +36,8 @@
 #include <wx/log.h>
 
 
-PCB_IO_DIPTRACE::PCB_IO_DIPTRACE() : PCB_IO( wxS( "DipTrace" ) )
+PCB_IO_DIPTRACE::PCB_IO_DIPTRACE() :
+        PCB_IO( wxS( "DipTrace" ) )
 {
 }
 
@@ -68,9 +69,8 @@ bool PCB_IO_DIPTRACE::CanReadBoard( const wxString& aFileName ) const
     if( header[0] != 0x07 && header[0] != 0x0B )
         return false;
 
-    return ( header[1] == 'D' && header[2] == 'T' && header[3] == 'B'
-             && header[4] == 'O' && header[5] == 'A' && header[6] == 'R'
-             && header[7] == 'D' );
+    return ( header[1] == 'D' && header[2] == 'T' && header[3] == 'B' && header[4] == 'O' && header[5] == 'A'
+             && header[6] == 'R' && header[7] == 'D' );
 }
 
 
@@ -109,7 +109,8 @@ void PCB_IO_DIPTRACE::loadBoard( const wxString& aFileName, BOARD& aBoard, bool 
             else
                 Report( wxString::Format( _( "DipTrace import: could not write design rules to '%s'; "
                                              "imported board is missing DipTrace-specific clearance rules." ),
-                                          drcPath.GetFullPath() ), RPT_SEVERITY_WARNING );
+                                          drcPath.GetFullPath() ),
+                        RPT_SEVERITY_WARNING );
         }
     }
 }

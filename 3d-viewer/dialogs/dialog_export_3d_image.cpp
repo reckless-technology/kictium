@@ -46,7 +46,7 @@ DIALOG_EXPORT_3D_IMAGE::DIALOG_EXPORT_3D_IMAGE( wxWindow* aParent, const wxSize&
         m_sizeUnits( SIZE_UNITS::PIXELS ),
         m_resolutionUnits( RESOLUTION_UNITS::PIXELS_PER_INCH )
 {
-    m_aspectRatio = static_cast<double>(m_width) / static_cast<double>(m_height);
+    m_aspectRatio = static_cast<double>( m_width ) / static_cast<double>( m_height );
 
     // State is persisted through EXPORT_IMAGE_SETTINGS, so opt out of the generic
     // control-state save and restore.
@@ -79,18 +79,18 @@ DIALOG_EXPORT_3D_IMAGE::DIALOG_EXPORT_3D_IMAGE( wxWindow* aParent, const wxSize&
     sizeGrid->SetNonFlexibleGrowMode( wxFLEX_GROWMODE_SPECIFIED );
 
     // Width row
-    sizeGrid->Add( new wxStaticText( this, wxID_ANY, _( "Width:" ) ), {0, 0}, {1, 1}, wxALIGN_CENTER_VERTICAL );
+    sizeGrid->Add( new wxStaticText( this, wxID_ANY, _( "Width:" ) ), { 0, 0 }, { 1, 1 }, wxALIGN_CENTER_VERTICAL );
     m_spinWidth = new wxSpinCtrlDouble( this, wxID_ANY );
     m_spinWidth->SetRange( 1, 50000 );
     m_spinWidth->SetDigits( 0 );
-    sizeGrid->Add( m_spinWidth, {0, 1}, {1, 1}, wxALIGN_CENTER_VERTICAL );
+    sizeGrid->Add( m_spinWidth, { 0, 1 }, { 1, 1 }, wxALIGN_CENTER_VERTICAL );
 
     // Lock button - will span 2 rows
     m_lockButton = new BITMAP_BUTTON( this, wxID_ANY, wxNullBitmap );
     m_lockButton->SetBitmap( KiBitmapBundle( BITMAPS::link ) );
-	m_lockButton->SetToolTip( _( "Lock/unlock aspect ratio" ) );
+    m_lockButton->SetToolTip( _( "Lock/unlock aspect ratio" ) );
     m_lockButton->SetIsCheckButton();
-    sizeGrid->Add( m_lockButton, {0, 2}, {2, 1}, wxALIGN_CENTER | wxALIGN_CENTER_VERTICAL | wxLEFT | wxRIGHT, 10 );
+    sizeGrid->Add( m_lockButton, { 0, 2 }, { 2, 1 }, wxALIGN_CENTER | wxALIGN_CENTER_VERTICAL | wxLEFT | wxRIGHT, 10 );
 
     // Size units choice
     m_choiceSizeUnits = new wxChoice( this, wxID_ANY );
@@ -99,15 +99,15 @@ DIALOG_EXPORT_3D_IMAGE::DIALOG_EXPORT_3D_IMAGE( wxWindow* aParent, const wxSize&
     m_choiceSizeUnits->Append( _( "mm" ) );
     m_choiceSizeUnits->Append( _( "in" ) );
     m_choiceSizeUnits->SetSelection( static_cast<int>( m_sizeUnits ) );
-    m_choiceSizeUnits->SetMinSize( wxSize( 100, -1 ) );     // Try to keep two units choice boxes the same size
-    sizeGrid->Add( m_choiceSizeUnits, {0, 4}, {2, 1}, wxALIGN_CENTER_VERTICAL | wxLEFT, 15 );
+    m_choiceSizeUnits->SetMinSize( wxSize( 100, -1 ) ); // Try to keep two units choice boxes the same size
+    sizeGrid->Add( m_choiceSizeUnits, { 0, 4 }, { 2, 1 }, wxALIGN_CENTER_VERTICAL | wxLEFT, 15 );
 
     // Height row
-    sizeGrid->Add( new wxStaticText( this, wxID_ANY, _( "Height:" ) ), {1, 0}, {1, 1}, wxALIGN_CENTER_VERTICAL );
+    sizeGrid->Add( new wxStaticText( this, wxID_ANY, _( "Height:" ) ), { 1, 0 }, { 1, 1 }, wxALIGN_CENTER_VERTICAL );
     m_spinHeight = new wxSpinCtrlDouble( this, wxID_ANY );
     m_spinHeight->SetRange( 1, 50000 );
     m_spinHeight->SetDigits( 0 );
-    sizeGrid->Add( m_spinHeight, {1, 1}, {1, 1}, wxALIGN_CENTER_VERTICAL );
+    sizeGrid->Add( m_spinHeight, { 1, 1 }, { 1, 1 }, wxALIGN_CENTER_VERTICAL );
 
     mainSizer->Add( sizeGrid, 0, wxEXPAND | wxLEFT | wxRIGHT | wxTOP, 10 );
 
@@ -131,26 +131,28 @@ DIALOG_EXPORT_3D_IMAGE::DIALOG_EXPORT_3D_IMAGE( wxWindow* aParent, const wxSize&
     resGrid->SetNonFlexibleGrowMode( wxFLEX_GROWMODE_SPECIFIED );
 
     // X Resolution row
-    resGrid->Add( new wxStaticText( this, wxID_ANY, _( "X resolution:" ) ), {0, 0}, {1, 1}, wxALIGN_CENTER_VERTICAL );
+    resGrid->Add( new wxStaticText( this, wxID_ANY, _( "X resolution:" ) ), { 0, 0 }, { 1, 1 },
+                  wxALIGN_CENTER_VERTICAL );
     m_spinXResolution = new wxSpinCtrlDouble( this, wxID_ANY );
     m_spinXResolution->SetRange( 1, 10000 );
     m_spinXResolution->SetDigits( 3 );
-    resGrid->Add( m_spinXResolution, {0, 1}, {1, 1}, wxEXPAND );
+    resGrid->Add( m_spinXResolution, { 0, 1 }, { 1, 1 }, wxEXPAND );
 
     // Resolution units choice
     m_choiceResolutionUnits = new wxChoice( this, wxID_ANY );
     m_choiceResolutionUnits->Append( _( "pixels/in" ) );
     m_choiceResolutionUnits->Append( _( "pixels/mm" ) );
-    m_choiceResolutionUnits->SetMinSize( wxSize( 100, -1 ) );     // Try to keep two units choice boxes the same size
+    m_choiceResolutionUnits->SetMinSize( wxSize( 100, -1 ) ); // Try to keep two units choice boxes the same size
     m_choiceResolutionUnits->SetSelection( static_cast<int>( m_resolutionUnits ) );
-    resGrid->Add( m_choiceResolutionUnits, {0, 2}, {2, 1}, wxALIGN_CENTER_VERTICAL | wxLEFT, 15 );
+    resGrid->Add( m_choiceResolutionUnits, { 0, 2 }, { 2, 1 }, wxALIGN_CENTER_VERTICAL | wxLEFT, 15 );
 
     // Y Resolution row
-    resGrid->Add( new wxStaticText( this, wxID_ANY, _( "Y resolution:" ) ), {1, 0}, {1, 1}, wxALIGN_CENTER_VERTICAL );
+    resGrid->Add( new wxStaticText( this, wxID_ANY, _( "Y resolution:" ) ), { 1, 0 }, { 1, 1 },
+                  wxALIGN_CENTER_VERTICAL );
     m_spinYResolution = new wxSpinCtrlDouble( this, wxID_ANY );
     m_spinYResolution->SetRange( 1, 10000 );
     m_spinYResolution->SetDigits( 3 );
-    resGrid->Add( m_spinYResolution, {1, 1}, {1, 1}, wxEXPAND );
+    resGrid->Add( m_spinYResolution, { 1, 1 }, { 1, 1 }, wxEXPAND );
 
     mainSizer->Add( resGrid, 0, wxEXPAND | wxALL, 10 );
     mainSizer->AddSpacer( 5 );
@@ -301,12 +303,12 @@ void DIALOG_EXPORT_3D_IMAGE::OnResolutionUnitChange( wxCommandEvent& aEvent [[ma
 }
 
 
-wxSize DIALOG_EXPORT_3D_IMAGE::GetPixelSize( double aWidth, double aHeight, double aXResolution, double aYResolution, SIZE_UNITS aSizeUnits ) const
+wxSize DIALOG_EXPORT_3D_IMAGE::GetPixelSize( double aWidth, double aHeight, double aXResolution, double aYResolution,
+                                             SIZE_UNITS aSizeUnits ) const
 {
     switch( aSizeUnits )
     {
-    case SIZE_UNITS::PIXELS:
-        return wxSize( static_cast<int>( aWidth ), static_cast<int>( aHeight ) );
+    case SIZE_UNITS::PIXELS: return wxSize( static_cast<int>( aWidth ), static_cast<int>( aHeight ) );
     case SIZE_UNITS::PERCENT:
         return wxSize( static_cast<int>( aWidth * m_originalSize.GetWidth() / 100.0 ),
                        static_cast<int>( aHeight * m_originalSize.GetHeight() / 100.0 ) );
@@ -314,10 +316,8 @@ wxSize DIALOG_EXPORT_3D_IMAGE::GetPixelSize( double aWidth, double aHeight, doub
         return wxSize( static_cast<int>( aWidth * aXResolution / 25.4 ),
                        static_cast<int>( aHeight * aYResolution / 25.4 ) );
     case SIZE_UNITS::INCHES:
-        return wxSize( static_cast<int>( aWidth * aXResolution ),
-                       static_cast<int>( aHeight * aYResolution ) );
-    default:
-        break;
+        return wxSize( static_cast<int>( aWidth * aXResolution ), static_cast<int>( aHeight * aYResolution ) );
+    default: break;
     }
 
     return wxSize( 10, 10 ); // Should not happen
@@ -340,7 +340,8 @@ void DIALOG_EXPORT_3D_IMAGE::UpdatePixelSize()
 
     wxSize pixelSize = GetPixelSize( width, height, xRes, yRes, m_sizeUnits );
 
-    m_pixelSizeLabel->SetLabel( wxString::Format( _( "%d × %d pixels" ), pixelSize.GetWidth(), pixelSize.GetHeight() ) );
+    m_pixelSizeLabel->SetLabel(
+            wxString::Format( _( "%d × %d pixels" ), pixelSize.GetWidth(), pixelSize.GetHeight() ) );
 }
 
 

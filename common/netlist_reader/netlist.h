@@ -45,12 +45,12 @@ class COMPONENT_NET
 public:
     COMPONENT_NET() {}
 
-    COMPONENT_NET( const wxString& aPinName, const wxString& aNetName,
-                   const wxString& aPinFunction, const wxString& aPinType ) :
-        m_pinName( aPinName ),
-        m_netName( aNetName ),
-        m_pinFunction( aPinFunction ),
-        m_pinType( aPinType )
+    COMPONENT_NET( const wxString& aPinName, const wxString& aNetName, const wxString& aPinFunction,
+                   const wxString& aPinType ) :
+            m_pinName( aPinName ),
+            m_netName( aNetName ),
+            m_pinFunction( aPinFunction ),
+            m_pinType( aPinType )
     {
     }
 
@@ -61,10 +61,7 @@ public:
 
     bool IsValid() const { return !m_pinName.IsEmpty(); }
 
-    bool operator <( const COMPONENT_NET& aNet ) const
-    {
-        return m_pinName < aNet.m_pinName;
-    }
+    bool operator<( const COMPONENT_NET& aNet ) const { return m_pinName < aNet.m_pinName; }
 
     int Format( OUTPUTFORMATTER* aOut, int aNestLevel, int aCtl );
 
@@ -76,13 +73,13 @@ private:
 };
 
 
-typedef std::vector< COMPONENT_NET > COMPONENT_NETS;
+typedef std::vector<COMPONENT_NET> COMPONENT_NETS;
 
 
 struct NETLIST_GROUP
 {
-    wxString name;
-    KIID uuid;
+    wxString          name;
+    KIID              uuid;
     LIB_ID            libId;
     std::vector<KIID> members;
 };
@@ -98,23 +95,20 @@ struct NETLIST_GROUP
 class COMPONENT
 {
 public:
-    COMPONENT( const LIB_ID&            aFPID,
-               const wxString&          aReference,
-               const wxString&          aValue,
-               const KIID_PATH&         aPath,
+    COMPONENT( const LIB_ID& aFPID, const wxString& aReference, const wxString& aValue, const KIID_PATH& aPath,
                const std::vector<KIID>& aKiids )
     {
-        m_fpid             = aFPID;
-        m_reference        = aReference;
-        m_value            = aValue;
-        m_pinCount         = 0;
-        m_path             = aPath;
-        m_kiids            = aKiids;
+        m_fpid = aFPID;
+        m_reference = aReference;
+        m_value = aValue;
+        m_pinCount = 0;
+        m_path = aPath;
+        m_kiids = aKiids;
         m_duplicatePadNumbersAreJumpers = false;
-        m_group            = nullptr;
+        m_group = nullptr;
     }
 
-    virtual ~COMPONENT() { };
+    virtual ~COMPONENT() {};
 
     void AddNet( const wxString& aPinName, const wxString& aNetName, const wxString& aPinFunction,
                  const wxString& aPinType )
@@ -132,45 +126,39 @@ public:
 
     void SortPins() { sort( m_nets.begin(), m_nets.end() ); }
 
-    void SetName( const wxString& aName ) { m_name = aName;}
+    void            SetName( const wxString& aName ) { m_name = aName; }
     const wxString& GetName() const { return m_name; }
 
-    void SetLibrary( const wxString& aLibrary ) { m_library = aLibrary; }
+    void            SetLibrary( const wxString& aLibrary ) { m_library = aLibrary; }
     const wxString& GetLibrary() const { return m_library; }
 
-    void SetReference( const wxString& aReference ) { m_reference = aReference; }
+    void            SetReference( const wxString& aReference ) { m_reference = aReference; }
     const wxString& GetReference() const { return m_reference; }
 
-    void SetValue( const wxString& aValue ) { m_value = aValue; }
+    void            SetValue( const wxString& aValue ) { m_value = aValue; }
     const wxString& GetValue() const { return m_value; }
 
-    void SetFields( nlohmann::ordered_map<wxString, wxString> aFields )
-    {
-        m_fields = std::move( aFields );
-    }
+    void SetFields( nlohmann::ordered_map<wxString, wxString> aFields ) { m_fields = std::move( aFields ); }
     const nlohmann::ordered_map<wxString, wxString>& GetFields() const { return m_fields; }
 
-    void SetProperties( std::map<wxString, wxString> aProps )
-    {
-        m_properties = std::move( aProps );
-    }
+    void SetProperties( std::map<wxString, wxString> aProps ) { m_properties = std::move( aProps ); }
     const std::map<wxString, wxString>& GetProperties() const { return m_properties; }
 
-    void SetFPID( const LIB_ID& aFPID ) { m_fpid = aFPID;  }
+    void          SetFPID( const LIB_ID& aFPID ) { m_fpid = aFPID; }
     const LIB_ID& GetFPID() const { return m_fpid; }
 
-    void SetAltFPID( const LIB_ID& aFPID ) { m_altFpid = aFPID; }
+    void          SetAltFPID( const LIB_ID& aFPID ) { m_altFpid = aFPID; }
     const LIB_ID& GetAltFPID() const { return m_altFpid; }
 
     const KIID_PATH& GetPath() const { return m_path; }
 
     const std::vector<KIID>& GetKIIDs() const { return m_kiids; }
 
-    void SetFootprintFilters( const wxArrayString& aFilters ) { m_footprintFilters = aFilters; }
+    void                 SetFootprintFilters( const wxArrayString& aFilters ) { m_footprintFilters = aFilters; }
     const wxArrayString& GetFootprintFilters() const { return m_footprintFilters; }
 
     void SetPinCount( int aPinCount ) { m_pinCount = aPinCount; }
-    int GetPinCount() const { return m_pinCount; }
+    int  GetPinCount() const { return m_pinCount; }
 
     bool IsLibSource( const wxString& aLibrary, const wxString& aName ) const
     {
@@ -179,7 +167,7 @@ public:
 
     void Format( OUTPUTFORMATTER* aOut, int aNestLevel, int aCtl );
 
-    void SetHumanReadablePath( const wxString& aPath ) { m_humanReadablePath = aPath; }
+    void            SetHumanReadablePath( const wxString& aPath ) { m_humanReadablePath = aPath; }
     const wxString& GetHumanReadablePath() const { return m_humanReadablePath; }
 
     void SetComponentClassNames( const std::unordered_set<wxString>& aClassNames )
@@ -196,7 +184,7 @@ public:
     const JUMPER_GROUP_SET& JumperPadGroups() const { return m_jumperPadGroups; }
 
     NETLIST_GROUP* GetGroup() const { return m_group; }
-    void SetGroup( NETLIST_GROUP* aGroup ) { m_group = aGroup; }
+    void           SetGroup( NETLIST_GROUP* aGroup ) { m_group = aGroup; }
 
     // Unit info for multi-unit symbols
     struct UNIT_INFO
@@ -209,35 +197,35 @@ public:
     const std::vector<UNIT_INFO>& GetUnitInfo() const { return m_units; }
 
 protected:
-    std::vector<COMPONENT_NET>   m_nets;  ///< list of nets shared by the component pins
+    std::vector<COMPONENT_NET> m_nets; ///< list of nets shared by the component pins
 
-    wxArrayString                m_footprintFilters;
-    int                          m_pinCount;
-    wxString                     m_reference;
-    wxString                     m_value;
+    wxArrayString m_footprintFilters;
+    int           m_pinCount;
+    wxString      m_reference;
+    wxString      m_value;
 
     // human-readable hierarchical sheet path (e.g. /root/block0/sheet1)
-    wxString                     m_humanReadablePath;
+    wxString m_humanReadablePath;
 
     /// A fully specified path to the component (but not the component: [ sheetUUID, sheetUUID, .. ]
-    KIID_PATH                    m_path;
+    KIID_PATH m_path;
 
     /// A vector of possible KIIDs corresponding to all units in a symbol
-    std::vector<KIID>            m_kiids;
+    std::vector<KIID> m_kiids;
 
     /// The name of the component in #m_library used when it was placed on the schematic.
-    wxString                     m_name;
+    wxString m_name;
 
     /// The name of the component library where #m_name was found.
-    wxString                     m_library;
+    wxString m_library;
 
     /// The #LIB_ID of the footprint assigned to the component.
-    LIB_ID                       m_fpid;
+    LIB_ID m_fpid;
 
     /// The alt LIB_ID of the footprint, when there are 2 different assigned footprints,
     /// One from the netlist, the other from the .cmp file.
     /// this one is a copy of the netlist footprint assignment
-    LIB_ID                       m_altFpid;
+    LIB_ID m_altFpid;
 
     /// Component-specific properties found in the netlist.
     std::map<wxString, wxString> m_properties;
@@ -256,9 +244,9 @@ protected:
     bool m_duplicatePadNumbersAreJumpers;
 
     /// Group membership for this footprint. Nullptr if none.
-    NETLIST_GROUP*               m_group;
+    NETLIST_GROUP* m_group;
 
-    static COMPONENT_NET         m_emptyNet;
+    static COMPONENT_NET m_emptyNet;
 
     // Unit information parsed from the netlist (optional)
     std::vector<UNIT_INFO> m_units;
@@ -273,8 +261,8 @@ class NETLIST
 {
 public:
     NETLIST() :
-        m_findByTimeStamp( false ),
-        m_replaceFootprints( false )
+            m_findByTimeStamp( false ),
+            m_replaceFootprints( false )
     {
     }
 
@@ -305,7 +293,7 @@ public:
      * @param aIndex the index in #m_components to fetch.
      * @return a pointer to the #COMPONENT at \a Index.
      */
-    COMPONENT* GetComponent( unsigned aIndex ) { return &m_components[ aIndex ]; }
+    COMPONENT* GetComponent( unsigned aIndex ) { return &m_components[aIndex]; }
 
     /**
      * Add \a aComponent to the NETLIST.
@@ -380,20 +368,17 @@ public:
 
     void Format( const char* aDocName, OUTPUTFORMATTER* aOut, int aNestLevel, int aCtl = 0 );
 
-#define CTL_FOR_CVPCB    (CTL_OMIT_NETS | CTL_OMIT_FILTERS | CTL_OMIT_EXTRA)
+#define CTL_FOR_CVPCB ( CTL_OMIT_NETS | CTL_OMIT_FILTERS | CTL_OMIT_EXTRA )
 
-    void FormatCvpcbNetlist( OUTPUTFORMATTER* aOut )
-    {
-        Format( "cvpcb_netlist", aOut, 0, CTL_FOR_CVPCB );
-    }
+    void FormatCvpcbNetlist( OUTPUTFORMATTER* aOut ) { Format( "cvpcb_netlist", aOut, 0, CTL_FOR_CVPCB ); }
 
 protected:
-    boost::ptr_vector<COMPONENT>     m_components;          // Components found in the netlist.
-    boost::ptr_vector<NETLIST_GROUP> m_groups;              // Groups found in the netlist.
+    boost::ptr_vector<COMPONENT>     m_components; // Components found in the netlist.
+    boost::ptr_vector<NETLIST_GROUP> m_groups;     // Groups found in the netlist.
 
-    bool       m_findByTimeStamp;     // Associate components by KIID (or refdes if false)
-    bool       m_replaceFootprints;   // Update footprints to match footprints defined in netlist
+    bool m_findByTimeStamp;   // Associate components by KIID (or refdes if false)
+    bool m_replaceFootprints; // Update footprints to match footprints defined in netlist
 };
 
 
-#endif   // NETLIST_H
+#endif // NETLIST_H

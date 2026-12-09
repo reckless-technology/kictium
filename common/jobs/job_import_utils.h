@@ -39,12 +39,9 @@ enum class IMPORT_REPORT_FORMAT
 };
 
 
-NLOHMANN_JSON_SERIALIZE_ENUM( IMPORT_REPORT_FORMAT,
-                              {
-                                  { IMPORT_REPORT_FORMAT::NONE, "none" },
-                                  { IMPORT_REPORT_FORMAT::JSON, "json" },
-                                  { IMPORT_REPORT_FORMAT::TEXT, "text" }
-                              } )
+NLOHMANN_JSON_SERIALIZE_ENUM( IMPORT_REPORT_FORMAT, { { IMPORT_REPORT_FORMAT::NONE, "none" },
+                                                      { IMPORT_REPORT_FORMAT::JSON, "json" },
+                                                      { IMPORT_REPORT_FORMAT::TEXT, "text" } } )
 
 
 /**
@@ -80,7 +77,8 @@ class KICOMMON_API IMPORT_MESSAGE_COLLECTOR : public REPORTER
 public:
     explicit IMPORT_MESSAGE_COLLECTOR( REPORTER& aJobReporter ) :
             m_jobReporter( aJobReporter )
-    { }
+    {
+    }
 
     ~IMPORT_MESSAGE_COLLECTOR() override;
 
@@ -117,8 +115,7 @@ KICOMMON_API bool ParseImportReportFormat( const wxString& aText, IMPORT_REPORT_
  * Build the default output path for an import by swapping the input file's extension for the
  * given KiCad extension, keeping it in the input file's directory.
  */
-KICOMMON_API wxString DefaultImportOutputPath( const wxString& aInputFile,
-                                               const wxString& aKiCadExt );
+KICOMMON_API wxString DefaultImportOutputPath( const wxString& aInputFile, const wxString& aKiCadExt );
 
 
 /**
@@ -129,8 +126,7 @@ KICOMMON_API wxString DefaultImportOutputPath( const wxString& aInputFile,
  * @return false if the file cannot be read or does not parse as an object of string-to-string
  *         pairs, leaving @p aMap untouched and a human-readable reason in @p aError.
  */
-KICOMMON_API bool LoadLayerMapFile( const wxString& aFile, std::map<wxString, wxString>& aMap,
-                                    wxString& aError );
+KICOMMON_API bool LoadLayerMapFile( const wxString& aFile, std::map<wxString, wxString>& aMap, wxString& aError );
 
 
 /**
@@ -139,7 +135,7 @@ KICOMMON_API bool LoadLayerMapFile( const wxString& aFile, std::map<wxString, wx
  *
  * @return false if @p aReportFile could not be written, after reporting why at ERROR severity.
  */
-KICOMMON_API bool WriteImportReport( REPORTER* aReporter, IMPORT_REPORT_FORMAT aFormat,
-                                     const wxString& aReportFile, const IMPORT_REPORT_DATA& aData );
+KICOMMON_API bool WriteImportReport( REPORTER* aReporter, IMPORT_REPORT_FORMAT aFormat, const wxString& aReportFile,
+                                     const IMPORT_REPORT_DATA& aData );
 
 #endif

@@ -35,8 +35,7 @@ namespace
 {
 struct CONNECTIVITY_TEST_FIXTURE
 {
-    CONNECTIVITY_TEST_FIXTURE()
-    { }
+    CONNECTIVITY_TEST_FIXTURE() {}
 
     SETTINGS_MANAGER           m_settingsManager;
     std::unique_ptr<SCHEMATIC> m_schematic;
@@ -49,9 +48,9 @@ BOOST_FIXTURE_TEST_CASE( DestroyingAnotherSchematicPreservesPinCleanup, CONNECTI
     auto* graph = m_schematic->ConnectionGraph();
     graph->Recalculate( m_schematic->Hierarchy(), true );
     SCH_SCREEN* screen = m_schematic->Hierarchy().front().LastScreen();
-    auto symbols = screen->Items().OfType( SCH_SYMBOL_T );
+    auto        symbols = screen->Items().OfType( SCH_SYMBOL_T );
     BOOST_REQUIRE( symbols.begin() != symbols.end() );
-    auto* symbol = static_cast<SCH_SYMBOL*>( *symbols.begin() );
+    auto*                 symbol = static_cast<SCH_SYMBOL*>( *symbols.begin() );
     std::vector<SCH_PIN*> pins = symbol->GetGraphicalPins( ALL_UNITS, ALL_BODY_STYLES );
     BOOST_REQUIRE( !pins.empty() );
     BOOST_REQUIRE( graph->GetSubgraphForItem( pins.front() ) );
@@ -80,7 +79,7 @@ BOOST_FIXTURE_TEST_CASE( PinCleanupHandlesMultipleGraphsAndExpiredOwners, CONNEC
     CONNECTION_GRAPH otherGraph( m_schematic.get() );
     otherGraph.Recalculate( paths, true );
     SCH_SCREEN* screen = paths.front().LastScreen();
-    auto symbols = screen->Items().OfType( SCH_SYMBOL_T );
+    auto        symbols = screen->Items().OfType( SCH_SYMBOL_T );
     BOOST_REQUIRE( symbols.begin() != symbols.end() );
 
     SCH_SYMBOL*                 symbol = static_cast<SCH_SYMBOL*>( *symbols.begin() );
@@ -111,21 +110,22 @@ BOOST_FIXTURE_TEST_CASE( RemoveAddItems, CONNECTIVITY_TEST_FIXTURE )
     LOCALE_IO dummy;
 
     // Check for Errors when using global labels
-    std::vector<wxString> tests = {// "incremental_test",
-        // "issue10430",
-        // "issue10926_1",
-        // "issue11926",
-        // "issue12505",
-        // "issue12814",
-        // "issue13112",
-        // "issue13162",
-        // "issue13212",
-        // "issue13431",
-        // "issue13591",
-        // "issue16223",
-        // "issue6588",
-        "issue7203"};//,
-        //  "issue9367"};
+    std::vector<wxString> tests = { // "incremental_test",
+                                    // "issue10430",
+                                    // "issue10926_1",
+                                    // "issue11926",
+                                    // "issue12505",
+                                    // "issue12814",
+                                    // "issue13112",
+                                    // "issue13162",
+                                    // "issue13212",
+                                    // "issue13431",
+                                    // "issue13591",
+                                    // "issue16223",
+                                    // "issue6588",
+                                    "issue7203"
+    }; //,
+    //  "issue9367"};
 
     for( const wxString& test : tests )
     {
@@ -137,8 +137,8 @@ BOOST_FIXTURE_TEST_CASE( RemoveAddItems, CONNECTIVITY_TEST_FIXTURE )
         {
             for( size_t ii = 0; ii < path.size(); ++ii )
             {
-                const SCH_SHEET* sheet = path.GetSheet( ii );
-                const SCH_SCREEN* screen = sheet->GetScreen();
+                const SCH_SHEET*       sheet = path.GetSheet( ii );
+                const SCH_SCREEN*      screen = sheet->GetScreen();
                 std::vector<SCH_ITEM*> items;
 
                 for( SCH_ITEM* item : screen->Items() )
@@ -150,7 +150,8 @@ BOOST_FIXTURE_TEST_CASE( RemoveAddItems, CONNECTIVITY_TEST_FIXTURE )
 
                     if( item->Type() == SCH_SYMBOL_T )
                     {
-                        for( SCH_PIN* pin : static_cast<SCH_SYMBOL*>( item )->GetGraphicalPins( ALL_UNITS, ALL_BODY_STYLES ) )
+                        for( SCH_PIN* pin :
+                             static_cast<SCH_SYMBOL*>( item )->GetGraphicalPins( ALL_UNITS, ALL_BODY_STYLES ) )
                         {
                             items.push_back( pin );
                         }
@@ -169,9 +170,9 @@ BOOST_FIXTURE_TEST_CASE( RemoveAddItems, CONNECTIVITY_TEST_FIXTURE )
                     int                           subgraph = conn ? conn->SubgraphCode() : -1;
 
                     BOOST_TEST_MESSAGE( test.ToStdString()
-                                        << ": Item " << item->GetFriendlyName().ToStdString()
-                                        << " in net " << netname.ToStdString() << " subgraph " << subgraph
-                                        << " has " << conn_items.size() << " connections" );
+                                        << ": Item " << item->GetFriendlyName().ToStdString() << " in net "
+                                        << netname.ToStdString() << " subgraph " << subgraph << " has "
+                                        << conn_items.size() << " connections" );
 
                     if( !conn )
                         continue;
@@ -187,15 +188,14 @@ BOOST_FIXTURE_TEST_CASE( RemoveAddItems, CONNECTIVITY_TEST_FIXTURE )
                             m_schematic->ConnectionGraph()->ExtractAffectedItems( { item } );
                     all_items.insert( { path, item } );
                     BOOST_TEST_MESSAGE( test.ToStdString()
-                                        << ": Item " << item->GetFriendlyName().ToStdString()
-                                        << " in net " << netname.ToStdString()
-                                        << " has " << all_items.size() << " affected items" );
+                                        << ": Item " << item->GetFriendlyName().ToStdString() << " in net "
+                                        << netname.ToStdString() << " has " << all_items.size() << " affected items" );
 
                     CONNECTION_GRAPH new_graph( m_schematic.get() );
 
                     new_graph.SetLastCodes( m_schematic->ConnectionGraph() );
 
-                    for( auto&[ apath, aitem ] : all_items )
+                    for( auto& [apath, aitem] : all_items )
                     {
                         wxCHECK2( aitem, continue );
                         aitem->SetConnectivityDirty();
@@ -210,12 +210,11 @@ BOOST_FIXTURE_TEST_CASE( RemoveAddItems, CONNECTIVITY_TEST_FIXTURE )
 
                     BOOST_CHECK_MESSAGE( prev_items == curr_items,
                                          test.ToStdString()
-                                         << ": Item " << item->GetFriendlyName().ToStdString()
-                                         << " in net " << netname.ToStdString()
-                                         << " changed from " << prev_items.size() << " to " << curr_items.size()
-                                         << " Location:" << item->GetPosition().x << "," << item->GetPosition().y );
+                                                 << ": Item " << item->GetFriendlyName().ToStdString() << " in net "
+                                                 << netname.ToStdString() << " changed from " << prev_items.size()
+                                                 << " to " << curr_items.size() << " Location:" << item->GetPosition().x
+                                                 << "," << item->GetPosition().y );
                 }
-
             }
         }
     }
@@ -244,22 +243,21 @@ BOOST_FIXTURE_TEST_CASE( SharedSheetUpdatePinsNoDanglingDriver, CONNECTIVITY_TES
 
     // Count how many retained subgraphs still reference an item.  Pointer identity only; the
     // pointer may be freed by the time this runs.
-    auto countRefs =
-            [&]( SCH_ITEM* aItem ) -> int
+    auto countRefs = [&]( SCH_ITEM* aItem ) -> int
+    {
+        int refs = 0;
+
+        for( const auto& [key, subgraphs] : graph->GetNetMap() )
+        {
+            for( CONNECTION_SUBGRAPH* sg : subgraphs )
             {
-                int refs = 0;
+                if( sg->GetItems().count( aItem ) )
+                    refs++;
+            }
+        }
 
-                for( const auto& [key, subgraphs] : graph->GetNetMap() )
-                {
-                    for( CONNECTION_SUBGRAPH* sg : subgraphs )
-                    {
-                        if( sg->GetItems().count( aItem ) )
-                            refs++;
-                    }
-                }
-
-                return refs;
-            };
+        return refs;
+    };
 
     // Find a pin on a shared screen that the initial full rebuild registered once per sheet path
     SCH_SYMBOL* symbol = nullptr;
@@ -320,8 +318,7 @@ BOOST_FIXTURE_TEST_CASE( SharedSheetUpdatePinsNoDanglingDriver, CONNECTIVITY_TES
     for( SCH_ITEM* freedPin : danglingCandidates )
     {
         BOOST_CHECK_MESSAGE( countRefs( freedPin ) == 0,
-                             "Freed pin " << pinNumber.ToStdString()
-                                          << " still referenced by a retained subgraph" );
+                             "Freed pin " << pinNumber.ToStdString() << " still referenced by a retained subgraph" );
     }
 }
 
@@ -340,16 +337,15 @@ BOOST_FIXTURE_TEST_CASE( IncrementalMergeKeepsOtherSheetsOnNet, CONNECTIVITY_TES
     const wxString globalNet = wxT( "+12V" );
     const wxString localNet = wxT( "local_label_on_page7" );
 
-    auto sheetsOnNet =
-            [&]( const wxString& aNetName )
-            {
-                std::set<wxString> paths;
+    auto sheetsOnNet = [&]( const wxString& aNetName )
+    {
+        std::set<wxString> paths;
 
-                for( const CONNECTION_SUBGRAPH* sg : graph->GetAllSubgraphs( aNetName ) )
-                    paths.insert( sg->GetSheet().PathAsString() );
+        for( const CONNECTION_SUBGRAPH* sg : graph->GetAllSubgraphs( aNetName ) )
+            paths.insert( sg->GetSheet().PathAsString() );
 
-                return paths;
-            };
+        return paths;
+    };
 
     const std::set<wxString> before = sheetsOnNet( globalNet );
 
@@ -398,10 +394,9 @@ BOOST_FIXTURE_TEST_CASE( IncrementalMergeKeepsOtherSheetsOnNet, CONNECTIVITY_TES
 
     for( const wxString& path : before )
     {
-        BOOST_CHECK_MESSAGE( after.count( path ),
-                             "Sheet " << path.ToStdString() << " dropped from net "
-                                      << globalNet.ToStdString() << " (" << before.size() << " -> "
-                                      << after.size() << " sheets)" );
+        BOOST_CHECK_MESSAGE( after.count( path ), "Sheet " << path.ToStdString() << " dropped from net "
+                                                           << globalNet.ToStdString() << " (" << before.size() << " -> "
+                                                           << after.size() << " sheets)" );
     }
 
     // Rebuilding only part of the net would also leave the survivors on their old net code, which
@@ -414,6 +409,6 @@ BOOST_FIXTURE_TEST_CASE( IncrementalMergeKeepsOtherSheetsOnNet, CONNECTIVITY_TES
             codes.insert( key.Netcode );
     }
 
-    BOOST_CHECK_MESSAGE( codes.size() == 1, "Net " << globalNet.ToStdString() << " split across "
-                                                   << codes.size() << " net codes" );
+    BOOST_CHECK_MESSAGE( codes.size() == 1,
+                         "Net " << globalNet.ToStdString() << " split across " << codes.size() << " net codes" );
 }

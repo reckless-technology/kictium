@@ -41,19 +41,13 @@ public:
      */
     void WriteLines( const std::vector<std::vector<wxString>>& aRows );
 
-    void SetDelimiter( const wxString& aDelimiter )
-    {
-        m_delimiter = aDelimiter;
-    }
+    void SetDelimiter( const wxString& aDelimiter ) { m_delimiter = aDelimiter; }
 
     /**
      * Set the delimiter escape char. If set to wxEmptyString (default), the
      * delimiter is doubled for escaping.
      */
-    void SetEscape( const wxString& aEscape )
-    {
-        m_escape = aEscape;
-    }
+    void SetEscape( const wxString& aEscape ) { m_escape = aEscape; }
 
 private:
     wxOutputStream& m_stream;

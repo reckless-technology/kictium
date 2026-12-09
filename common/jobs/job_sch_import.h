@@ -59,10 +59,10 @@ public:
         TARGET3001
     };
 
-    wxString             m_inputFile;
-    FORMAT               m_format = FORMAT::AUTO;
-    IMPORT_REPORT_FORMAT m_reportFormat = IMPORT_REPORT_FORMAT::NONE;
-    wxString             m_reportFile;
+    wxString                     m_inputFile;
+    FORMAT                       m_format = FORMAT::AUTO;
+    IMPORT_REPORT_FORMAT         m_reportFormat = IMPORT_REPORT_FORMAT::NONE;
+    wxString                     m_reportFile;
     std::map<wxString, wxString> m_netNameMap;
 
     /// Where to write the imported schematic's KiCad netlist, for the board imported with it to

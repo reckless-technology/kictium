@@ -44,7 +44,6 @@ protected:
     void OnRoundToGridChecked( wxCommandEvent& event ) override;
 
 private:
-
     PCB_BASE_FRAME&             m_parent;
     OUTSET_ROUTINE::PARAMETERS& m_params;
 
@@ -52,4 +51,3 @@ private:
     UNIT_BINDER m_lineWidth;
     UNIT_BINDER m_roundingGrid;
 };
-

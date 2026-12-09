@@ -34,8 +34,8 @@ BOOST_AUTO_TEST_SUITE( UnitBinder )
 // bare units label), guarding the generalized code against DISTANCE regressions.
 BOOST_AUTO_TEST_CASE( RangeBoundDistance )
 {
-    UNIT_BINDER::RANGE_BOUND bound = UNIT_BINDER::ConvertRangeBound(
-            pcbIUScale, EDA_UNITS::MM, 4.0, EDA_UNITS::MM, EDA_DATA_TYPE::DISTANCE );
+    UNIT_BINDER::RANGE_BOUND bound =
+            UNIT_BINDER::ConvertRangeBound( pcbIUScale, EDA_UNITS::MM, 4.0, EDA_UNITS::MM, EDA_DATA_TYPE::DISTANCE );
 
     BOOST_CHECK_CLOSE( bound.internalUnits, 4.0 * PCB_IU_PER_MM, 1e-9 );
     BOOST_CHECK_EQUAL( bound.displayText, wxString::FromUTF8( "4 mm" ) );
@@ -46,8 +46,8 @@ BOOST_AUTO_TEST_CASE( RangeBoundDistance )
 // The pre-fix code single-converted and formatted as DISTANCE, so both checks failed.
 BOOST_AUTO_TEST_CASE( RangeBoundArea )
 {
-    UNIT_BINDER::RANGE_BOUND bound = UNIT_BINDER::ConvertRangeBound(
-            pcbIUScale, EDA_UNITS::MM, 4.0, EDA_UNITS::MM, EDA_DATA_TYPE::AREA );
+    UNIT_BINDER::RANGE_BOUND bound =
+            UNIT_BINDER::ConvertRangeBound( pcbIUScale, EDA_UNITS::MM, 4.0, EDA_UNITS::MM, EDA_DATA_TYPE::AREA );
 
     BOOST_CHECK_CLOSE( bound.internalUnits, 4.0 * PCB_IU_PER_MM * PCB_IU_PER_MM, 1e-9 );
     BOOST_CHECK_EQUAL( bound.displayText, wxString::FromUTF8( "4 mm\xC2\xB2" ) );
@@ -57,11 +57,10 @@ BOOST_AUTO_TEST_CASE( RangeBoundArea )
 // A volume bound scales by the cube of the unit factor and its label carries the ³ exponent.
 BOOST_AUTO_TEST_CASE( RangeBoundVolume )
 {
-    UNIT_BINDER::RANGE_BOUND bound = UNIT_BINDER::ConvertRangeBound(
-            pcbIUScale, EDA_UNITS::MM, 2.0, EDA_UNITS::MM, EDA_DATA_TYPE::VOLUME );
+    UNIT_BINDER::RANGE_BOUND bound =
+            UNIT_BINDER::ConvertRangeBound( pcbIUScale, EDA_UNITS::MM, 2.0, EDA_UNITS::MM, EDA_DATA_TYPE::VOLUME );
 
-    BOOST_CHECK_CLOSE( bound.internalUnits, 2.0 * PCB_IU_PER_MM * PCB_IU_PER_MM * PCB_IU_PER_MM,
-                       1e-9 );
+    BOOST_CHECK_CLOSE( bound.internalUnits, 2.0 * PCB_IU_PER_MM * PCB_IU_PER_MM * PCB_IU_PER_MM, 1e-9 );
     BOOST_CHECK_EQUAL( bound.displayText, wxString::FromUTF8( "2 mm\xC2\xB3" ) );
 }
 
@@ -72,9 +71,8 @@ BOOST_AUTO_TEST_CASE( RangeBoundUnitless )
 {
     UNIT_BINDER::RANGE_BOUND bound{};
 
-    BOOST_CHECK_NO_THROW( bound = UNIT_BINDER::ConvertRangeBound( pcbIUScale, EDA_UNITS::UNSCALED,
-                                                                  5.0, EDA_UNITS::UNSCALED,
-                                                                  EDA_DATA_TYPE::UNITLESS ) );
+    BOOST_CHECK_NO_THROW( bound = UNIT_BINDER::ConvertRangeBound( pcbIUScale, EDA_UNITS::UNSCALED, 5.0,
+                                                                  EDA_UNITS::UNSCALED, EDA_DATA_TYPE::UNITLESS ) );
 
     BOOST_CHECK_CLOSE( bound.internalUnits, 5.0, 1e-9 );
     BOOST_CHECK_EQUAL( bound.displayText, wxString::FromUTF8( "5" ) );

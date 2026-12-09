@@ -37,8 +37,9 @@ public:
      * @param aAdapter is the board adapter to query for information.
      */
     EDA_3D_CONDITIONS( BOARD_ADAPTER* aAdapter ) :
-        m_adapter( aAdapter )
-    {}
+            m_adapter( aAdapter )
+    {
+    }
 
     /**
      * Create a functor that tests the current grid size.
@@ -50,8 +51,7 @@ public:
 
 private:
     /// Helper function used by GridDize().
-    static bool gridSizeFunction( const SELECTION& aSelection, BOARD_ADAPTER* aAdapter,
-                                  GRID3D_TYPE aGridSize );
+    static bool gridSizeFunction( const SELECTION& aSelection, BOARD_ADAPTER* aAdapter, GRID3D_TYPE aGridSize );
 
     /// The board adapter to read the 3D viewer state from.
     BOARD_ADAPTER* m_adapter;

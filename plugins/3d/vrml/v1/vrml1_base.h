@@ -52,10 +52,10 @@ public:
     bool ReadNode( WRLPROC& proc, WRL1NODE* aParent, WRL1NODE** aNode );
 
     virtual std::string GetName( void ) override;
-    virtual bool SetName( const std::string& aName ) override;
+    virtual bool        SetName( const std::string& aName ) override;
 
-    bool Read( WRLPROC& proc, WRL1BASE* aTopNode ) override;
-    bool SetParent( WRL1NODE* aParent, bool doUnlink = true ) override;
+    bool    Read( WRLPROC& proc, WRL1BASE* aTopNode ) override;
+    bool    SetParent( WRL1NODE* aParent, bool doUnlink = true ) override;
     SGNODE* TranslateToSG( SGNODE* aParent, WRL1STATUS* sp ) override;
 
 private:
@@ -74,4 +74,4 @@ private:
     bool readShapeHints( WRLPROC& proc, WRL1NODE* aParent, WRL1NODE** aNode );
 };
 
-#endif  // VRML1_BASE_H
+#endif // VRML1_BASE_H

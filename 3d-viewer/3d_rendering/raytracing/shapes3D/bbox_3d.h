@@ -18,7 +18,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
- /**
+/**
  * @file bbox_3d.h
  * @brief Bounding Box class definition
  */
@@ -26,7 +26,7 @@
 #ifndef _BBOX_3D_H_
 #define _BBOX_3D_H_
 
-#include <plugins/3dapi/xv3d_types.h>   // SFVEC2F
+#include <plugins/3dapi/xv3d_types.h> // SFVEC2F
 #include <glm/mat4x4.hpp>
 
 struct RAY;
@@ -230,8 +230,8 @@ public:
     bool Intersect( const RAY& aRay, float* aOutHitt0, float* aOutHitt1 ) const;
 
 private:
-    SFVEC3F m_min;  ///< (12) point of the lower position of the bounding box
-    SFVEC3F m_max;  ///< (12) point of the higher position of the bounding box
+    SFVEC3F m_min; ///< (12) point of the lower position of the bounding box
+    SFVEC3F m_max; ///< (12) point of the higher position of the bounding box
 };
 
 #endif // _BBOX_3D_H_

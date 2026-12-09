@@ -825,7 +825,8 @@ BOOST_FIXTURE_TEST_CASE( DRCFlagsScaledFootprintWithPads, BOARD_FIXTURE )
     std::vector<int> violations;
 
     bds.m_DRCEngine->SetViolationHandler(
-            [&]( const std::shared_ptr<DRC_ITEM>& aItem, const VECTOR2I& aPos [[maybe_unused]], int aLayer [[maybe_unused]],
+            [&]( const std::shared_ptr<DRC_ITEM>& aItem, const VECTOR2I& aPos [[maybe_unused]],
+                 int                                       aLayer [[maybe_unused]],
                  const std::function<void( PCB_MARKER* )>& aPathGenerator [[maybe_unused]] )
             {
                 violations.push_back( aItem->GetErrorCode() );
@@ -866,7 +867,8 @@ BOOST_FIXTURE_TEST_CASE( DRCSilentForUnscaledFootprintWithPads, BOARD_FIXTURE )
     int scaledFlagged = 0;
 
     bds.m_DRCEngine->SetViolationHandler(
-            [&]( const std::shared_ptr<DRC_ITEM>& aItem, const VECTOR2I& aPos [[maybe_unused]], int aLayer [[maybe_unused]],
+            [&]( const std::shared_ptr<DRC_ITEM>& aItem, const VECTOR2I& aPos [[maybe_unused]],
+                 int                                       aLayer [[maybe_unused]],
                  const std::function<void( PCB_MARKER* )>& aPathGenerator [[maybe_unused]] )
             {
                 if( aItem->GetErrorCode() == DRCE_FOOTPRINT_SCALED_WITH_PADS )
@@ -1155,17 +1157,16 @@ BOOST_AUTO_TEST_CASE( MultiFootprintScaleAroundSelectionCenter )
 
     VECTOR2I center( ( 0 + 1000 ) / 2, ( 0 + 500 ) / 2 );
 
-    auto applyOnSelection =
-            [&]( double sx, double sy )
-            {
-                double relSxA = sx / a.GetScaleX();
-                double relSyA = sy / a.GetScaleY();
-                a.RescaleAroundPoint( center, relSxA, relSyA );
+    auto applyOnSelection = [&]( double sx, double sy )
+    {
+        double relSxA = sx / a.GetScaleX();
+        double relSyA = sy / a.GetScaleY();
+        a.RescaleAroundPoint( center, relSxA, relSyA );
 
-                double relSxB = sx / b.GetScaleX();
-                double relSyB = sy / b.GetScaleY();
-                b.RescaleAroundPoint( center, relSxB, relSyB );
-            };
+        double relSxB = sx / b.GetScaleX();
+        double relSyB = sy / b.GetScaleY();
+        b.RescaleAroundPoint( center, relSxB, relSyB );
+    };
 
     applyOnSelection( 2.0, 2.0 );
 
@@ -1401,8 +1402,7 @@ BOOST_AUTO_TEST_CASE( NativeEllipseRebakesUnderUniformScale )
 
     fp.SetTransformScale( 2.0, 2.0 );
 
-    BOOST_CHECK_EQUAL( static_cast<int>( ellipse->GetShape() ),
-                       static_cast<int>( SHAPE_T::ELLIPSE ) );
+    BOOST_CHECK_EQUAL( static_cast<int>( ellipse->GetShape() ), static_cast<int>( SHAPE_T::ELLIPSE ) );
     BOOST_CHECK_EQUAL( ellipse->GetEllipseCenter().x, 2000000 );
     BOOST_CHECK_EQUAL( ellipse->GetEllipseMajorRadius(), 1000000 );
     BOOST_CHECK_EQUAL( ellipse->GetEllipseMinorRadius(), 500000 );
@@ -1788,12 +1788,14 @@ BOOST_AUTO_TEST_CASE( NativeEllipseSignUnderNonUniformScaleAndParentRotation )
     fp.SetTransformScale( 2.0, 1.0 );
 
     BOOST_CHECK_CLOSE( static_cast<double>( ellipse->GetEllipseMajorRadius() ), 2000000.0, 0.1 );
-    BOOST_CHECK_CLOSE( static_cast<double>( ellipse->GetEllipseMinorRadius() ),  500000.0, 0.1 );
+    BOOST_CHECK_CLOSE( static_cast<double>( ellipse->GetEllipseMinorRadius() ), 500000.0, 0.1 );
 
     // An ellipse rotated 180 deg looks the same, so normalize to (-90, 90].
     double rotDeg = ellipse->GetEllipseRotation().AsDegrees();
-    while( rotDeg > 90.0 )   rotDeg -= 180.0;
-    while( rotDeg <= -90.0 ) rotDeg += 180.0;
+    while( rotDeg > 90.0 )
+        rotDeg -= 180.0;
+    while( rotDeg <= -90.0 )
+        rotDeg += 180.0;
     BOOST_CHECK_CLOSE( rotDeg, -30.0, 0.1 );
 }
 
@@ -1816,19 +1818,21 @@ BOOST_AUTO_TEST_CASE( NativeEllipseContinuousAtUniformLimit )
     fp.SetTransformScale( 2.0, 2.0 );
     const double major_u = ellipse->GetEllipseMajorRadius();
     const double minor_u = ellipse->GetEllipseMinorRadius();
-    const double rot_u   = ellipse->GetEllipseRotation().AsDegrees();
+    const double rot_u = ellipse->GetEllipseRotation().AsDegrees();
 
     fp.SetTransformScale( 2.0, 2.1 );
     const double major_n = ellipse->GetEllipseMajorRadius();
     const double minor_n = ellipse->GetEllipseMinorRadius();
-    const double rot_n   = ellipse->GetEllipseRotation().AsDegrees();
+    const double rot_n = ellipse->GetEllipseRotation().AsDegrees();
 
     BOOST_CHECK_CLOSE( major_n, major_u, 1.0 );
     BOOST_CHECK_CLOSE( minor_n, minor_u, 6.0 );
 
     double diffDeg = rot_n - rot_u;
-    while( diffDeg > 90.0 )   diffDeg -= 180.0;
-    while( diffDeg <= -90.0 ) diffDeg += 180.0;
+    while( diffDeg > 90.0 )
+        diffDeg -= 180.0;
+    while( diffDeg <= -90.0 )
+        diffDeg += 180.0;
     BOOST_CHECK_SMALL( diffDeg, 1.0 );
 }
 
@@ -2567,10 +2571,10 @@ BOOST_AUTO_TEST_CASE( CachedZoneBoundingBoxIsBoardFrameForFPChild )
     zone->CacheBoundingBox();
     BOX2I bbox = zone->GetBoundingBox();
 
-    BOOST_CHECK_MESSAGE( bbox.GetCenter().x > 49000000 && bbox.GetCenter().x < 51000000
-                                 && bbox.GetCenter().y > 29000000 && bbox.GetCenter().y < 31000000,
+    BOOST_CHECK_MESSAGE( bbox.GetCenter().x > 49000000 && bbox.GetCenter().x < 51000000 && bbox.GetCenter().y > 29000000
+                                 && bbox.GetCenter().y < 31000000,
                          "cached bbox centre ( " << bbox.GetCenter().x << ", " << bbox.GetCenter().y
-                                          << " ) expected near board ( 50000000, 30000000 )" );
+                                                 << " ) expected near board ( 50000000, 30000000 )" );
 }
 
 
@@ -3347,20 +3351,19 @@ BOOST_FIXTURE_TEST_CASE( PCBTextInRotatedFootprintSurvivesSaveLoad, BOARD_FIXTUR
     VECTOR2I  posBefore = text->GetTextPos();
     EDA_ANGLE angleBefore = text->GetTextAngle();
 
-    auto findProbe =
-            []( BOARD& aBoard ) -> PCB_TEXT*
+    auto findProbe = []( BOARD& aBoard ) -> PCB_TEXT*
+    {
+        FOOTPRINT* fp = *aBoard.Footprints().begin();
+        for( BOARD_ITEM* item : fp->GraphicalItems() )
+        {
+            if( PCB_TEXT* t = dynamic_cast<PCB_TEXT*>( item ) )
             {
-                FOOTPRINT* fp = *aBoard.Footprints().begin();
-                for( BOARD_ITEM* item : fp->GraphicalItems() )
-                {
-                    if( PCB_TEXT* t = dynamic_cast<PCB_TEXT*>( item ) )
-                    {
-                        if( t->GetText() == wxT( "drift probe" ) )
-                            return t;
-                    }
-                }
-                return nullptr;
-            };
+                if( t->GetText() == wxT( "drift probe" ) )
+                    return t;
+            }
+        }
+        return nullptr;
+    };
 
     BOARD*                      currentBoard = m_board.get();
     std::unique_ptr<BOARD>      reloadedHolder;
@@ -3913,14 +3916,13 @@ BOOST_AUTO_TEST_CASE( BezierFromParserHasCorrectBoardCoords )
 
     const TRANSFORM_TRS& xf = fp->GetTransform();
 
-    auto checkBoard =
-            [&]( const char* name, const VECTOR2I& lib, const VECTOR2I& board )
-            {
-                VECTOR2I expected = xf.Apply( lib );
-                BOOST_CHECK_MESSAGE( std::abs( expected.x - board.x ) <= 1 && std::abs( expected.y - board.y ) <= 1,
-                                     name << " expected ( " << expected.x << ", " << expected.y << " ) actual ( "
-                                         << board.x << ", " << board.y << " )" );
-            };
+    auto checkBoard = [&]( const char* name, const VECTOR2I& lib, const VECTOR2I& board )
+    {
+        VECTOR2I expected = xf.Apply( lib );
+        BOOST_CHECK_MESSAGE( std::abs( expected.x - board.x ) <= 1 && std::abs( expected.y - board.y ) <= 1,
+                             name << " expected ( " << expected.x << ", " << expected.y << " ) actual ( " << board.x
+                                  << ", " << board.y << " )" );
+    };
 
     checkBoard( "start", libStart, bezier->GetStart() );
     checkBoard( "C1", libC1, bezier->GetBezierC1() );
@@ -4310,30 +4312,29 @@ BOOST_AUTO_TEST_CASE( BarcodeFlipPreservesBoardAngleDelta )
 {
     // Single flip should change the visible angle by +180 for TOP_BOTTOM,
     // 0 for LEFT_RIGHT, regardless of FP rotation.
-    auto checkFlip =
-            [&]( double aFpOrientDeg, FLIP_DIRECTION aDir, double aExpectedDelta )
-            {
-                BOARD      board;
-                FOOTPRINT* fp = new FOOTPRINT( &board );
-                fp->SetPosition( VECTOR2I( 10000000, 5000000 ) );
-                fp->SetOrientation( EDA_ANGLE( aFpOrientDeg, DEGREES_T ) );
-                board.Add( fp );
+    auto checkFlip = [&]( double aFpOrientDeg, FLIP_DIRECTION aDir, double aExpectedDelta )
+    {
+        BOARD      board;
+        FOOTPRINT* fp = new FOOTPRINT( &board );
+        fp->SetPosition( VECTOR2I( 10000000, 5000000 ) );
+        fp->SetOrientation( EDA_ANGLE( aFpOrientDeg, DEGREES_T ) );
+        board.Add( fp );
 
-                PCB_BARCODE* bc = new PCB_BARCODE( fp );
-                bc->SetPosition( fp->GetPosition() + VECTOR2I( 2000000, 1000000 ) );
-                bc->SetOrientation( 0.0 );
-                fp->Add( bc, ADD_MODE::APPEND );
+        PCB_BARCODE* bc = new PCB_BARCODE( fp );
+        bc->SetPosition( fp->GetPosition() + VECTOR2I( 2000000, 1000000 ) );
+        bc->SetOrientation( 0.0 );
+        fp->Add( bc, ADD_MODE::APPEND );
 
-                EDA_ANGLE before = bc->GetAngle();
+        EDA_ANGLE before = bc->GetAngle();
 
-                fp->Flip( fp->GetPosition(), aDir );
+        fp->Flip( fp->GetPosition(), aDir );
 
-                EDA_ANGLE after = bc->GetAngle();
-                EDA_ANGLE expected = ( before + EDA_ANGLE( aExpectedDelta, DEGREES_T ) ).Normalize();
-                EDA_ANGLE actual = after.Normalize();
+        EDA_ANGLE after = bc->GetAngle();
+        EDA_ANGLE expected = ( before + EDA_ANGLE( aExpectedDelta, DEGREES_T ) ).Normalize();
+        EDA_ANGLE actual = after.Normalize();
 
-                BOOST_CHECK_CLOSE( actual.AsDegrees(), expected.AsDegrees(), 1e-6 );
-            };
+        BOOST_CHECK_CLOSE( actual.AsDegrees(), expected.AsDegrees(), 1e-6 );
+    };
 
     checkFlip( 0.0, FLIP_DIRECTION::TOP_BOTTOM, 180.0 );
     checkFlip( 30.0, FLIP_DIRECTION::TOP_BOTTOM, 180.0 );
@@ -4840,32 +4841,31 @@ BOOST_AUTO_TEST_CASE( ScalarAttributesStableAcrossSaveLoadUnderScale )
 // Ellipse radii must survive a rebake under non-uniform scale. Uniform is the control.
 BOOST_AUTO_TEST_CASE( EllipseRadiusEditSurvivesRebakeUnderNonUniformScale )
 {
-    auto runCase =
-            []( double aScaleX, double aScaleY )
-            {
-                BOARD      board;
-                FOOTPRINT* fp = new FOOTPRINT( &board );
-                fp->SetPosition( VECTOR2I( 50000000, 50000000 ) );
-                fp->SetTransformScale( aScaleX, aScaleY );
-                board.Add( fp );
+    auto runCase = []( double aScaleX, double aScaleY )
+    {
+        BOARD      board;
+        FOOTPRINT* fp = new FOOTPRINT( &board );
+        fp->SetPosition( VECTOR2I( 50000000, 50000000 ) );
+        fp->SetTransformScale( aScaleX, aScaleY );
+        board.Add( fp );
 
-                PCB_SHAPE* ell = new PCB_SHAPE( fp, SHAPE_T::ELLIPSE );
-                ell->SetLayer( F_SilkS );
-                fp->Add( ell );
+        PCB_SHAPE* ell = new PCB_SHAPE( fp, SHAPE_T::ELLIPSE );
+        ell->SetLayer( F_SilkS );
+        fp->Add( ell );
 
-                ell->SetEllipseCenter( VECTOR2I( 50000000, 50000000 ) );
-                ell->SetEllipseMajorRadius( 4000000 );
-                ell->SetEllipseMinorRadius( 1500000 );
+        ell->SetEllipseCenter( VECTOR2I( 50000000, 50000000 ) );
+        ell->SetEllipseMajorRadius( 4000000 );
+        ell->SetEllipseMinorRadius( 1500000 );
 
-                const int majorBefore = ell->GetEllipseMajorRadius();
-                const int minorBefore = ell->GetEllipseMinorRadius();
+        const int majorBefore = ell->GetEllipseMajorRadius();
+        const int minorBefore = ell->GetEllipseMinorRadius();
 
-                // Any transform refresh rebakes children from the lib mirror.
-                fp->SetPosition( fp->GetPosition() + VECTOR2I( 1000000, 0 ) );
+        // Any transform refresh rebakes children from the lib mirror.
+        fp->SetPosition( fp->GetPosition() + VECTOR2I( 1000000, 0 ) );
 
-                BOOST_CHECK_EQUAL( ell->GetEllipseMajorRadius(), majorBefore );
-                BOOST_CHECK_EQUAL( ell->GetEllipseMinorRadius(), minorBefore );
-            };
+        BOOST_CHECK_EQUAL( ell->GetEllipseMajorRadius(), majorBefore );
+        BOOST_CHECK_EQUAL( ell->GetEllipseMinorRadius(), minorBefore );
+    };
 
     runCase( 2.0, 2.0 ); // control: uniform scale keeps the radii
     runCase( 2.0, 1.0 ); // non-uniform: radii are lost on rebake
@@ -5232,23 +5232,30 @@ BOOST_FIXTURE_TEST_CASE( KeepoutBBoxTracksFootprintTransform, BOARD_FIXTURE )
     {
         BOOST_REQUIRE( !fp->Zones().empty() );
 
-        auto primeAndTransform =
-                [&]( const std::function<void()>& aTransform )
+        auto primeAndTransform = [&]( const std::function<void()>& aTransform )
+        {
+            for( ZONE* zone : fp->Zones() )
+                zone->CacheBoundingBox();
+
+            aTransform();
+
+            for( ZONE* zone : fp->Zones() )
+            {
+                BOOST_CHECK_MESSAGE( zone->GetBoundingBox() == zone->GetBoardOutline().BBox(),
+                                     fp->GetReference() << " keepout bbox is stale after transform" );
+            }
+        };
+
+        primeAndTransform(
+                [&]()
                 {
-                    for( ZONE* zone : fp->Zones() )
-                        zone->CacheBoundingBox();
-
-                    aTransform();
-
-                    for( ZONE* zone : fp->Zones() )
-                    {
-                        BOOST_CHECK_MESSAGE( zone->GetBoundingBox() == zone->GetBoardOutline().BBox(),
-                                             fp->GetReference() << " keepout bbox is stale after transform" );
-                    }
-                };
-
-        primeAndTransform( [&]() { fp->SetOrientation( fp->GetOrientation() + ANGLE_90 ); } );
-        primeAndTransform( [&]() { fp->SetPosition( fp->GetPosition() + VECTOR2I( 1234567, 7654321 ) ); } );
+                    fp->SetOrientation( fp->GetOrientation() + ANGLE_90 );
+                } );
+        primeAndTransform(
+                [&]()
+                {
+                    fp->SetPosition( fp->GetPosition() + VECTOR2I( 1234567, 7654321 ) );
+                } );
     }
 }
 

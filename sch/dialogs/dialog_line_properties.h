@@ -49,7 +49,7 @@ private:
     SCH_EDIT_FRAME*       m_frame;
     std::deque<SCH_LINE*> m_lines;
 
-    UNIT_BINDER           m_width;
+    UNIT_BINDER m_width;
 
     wxStaticText*     m_startShapeLabel;
     wxBitmapComboBox* m_startShapeChoice;

@@ -28,7 +28,7 @@
 
 #include <gal/gal.h>
 #include <plugins/3dapi/xv3d_types.h>
-#include <wx/gdicmn.h>  // for wxSize
+#include <wx/gdicmn.h> // for wxSize
 #include <vector>
 #include <3d_enums.h>
 
@@ -49,29 +49,29 @@ struct CAMERA_FRUSTUM
     SFVEC3F ftr; ///< Far Top Right
     SFVEC3F fbl; ///< Far Bottom Left
     SFVEC3F fbr; ///< Far Bottom Right
-    float nearD, farD, ratio, angle, tang;
-    float nw, nh, fw, fh;
+    float   nearD, farD, ratio, angle, tang;
+    float   nw, nh, fw, fh;
 
     CAMERA_FRUSTUM() :
-        nc( { 0.0, 0.0, 0.0 } ),
-        fc( { 0.0, 0.0, 0.0 } ),
-        ntl( { 0.0, 0.0, 0.0 } ),
-        ntr( { 0.0, 0.0, 0.0 } ),
-        nbl( { 0.0, 0.0, 0.0 } ),
-        nbr( { 0.0, 0.0, 0.0 } ),
-        ftl( { 0.0, 0.0, 0.0 } ),
-        ftr( { 0.0, 0.0, 0.0 } ),
-        fbl( { 0.0, 0.0, 0.0 } ),
-        fbr( { 0.0, 0.0, 0.0 } ),
-        nearD( 0.0 ),
-        farD( 0.0 ),
-        ratio( 1.0 ),
-        angle( 0.0 ),
-        tang( 0.0 ),
-        nw( 0.0 ),
-        nh( 0.0 ),
-        fw( 0.0 ),
-        fh( 0.0 )
+            nc( { 0.0, 0.0, 0.0 } ),
+            fc( { 0.0, 0.0, 0.0 } ),
+            ntl( { 0.0, 0.0, 0.0 } ),
+            ntr( { 0.0, 0.0, 0.0 } ),
+            nbl( { 0.0, 0.0, 0.0 } ),
+            nbr( { 0.0, 0.0, 0.0 } ),
+            ftl( { 0.0, 0.0, 0.0 } ),
+            ftr( { 0.0, 0.0, 0.0 } ),
+            fbl( { 0.0, 0.0, 0.0 } ),
+            fbr( { 0.0, 0.0, 0.0 } ),
+            nearD( 0.0 ),
+            farD( 0.0 ),
+            ratio( 1.0 ),
+            angle( 0.0 ),
+            tang( 0.0 ),
+            nw( 0.0 ),
+            nh( 0.0 ),
+            fw( 0.0 ),
+            fh( 0.0 )
     {
     }
 };
@@ -104,9 +104,7 @@ public:
     explicit CAMERA( float aInitialDistance );
     explicit CAMERA( SFVEC3F aInitPos, SFVEC3F aLookat, PROJECTION_TYPE aProjectionType );
 
-    virtual ~CAMERA()
-    {
-    }
+    virtual ~CAMERA() {}
 
     /**
      *  Get the rotation matrix to be applied in a transformation camera.
@@ -121,13 +119,13 @@ public:
     const glm::mat4& GetProjectionMatrix() const;
     const glm::mat4& GetProjectionMatrixInv() const;
 
-    const SFVEC3F& GetRight()    const { return m_right; }
-    const SFVEC3F& GetUp()       const { return m_up; }
-    const SFVEC3F& GetDir()      const { return m_dir; }
-    const SFVEC3F& GetPos()      const { return m_pos; }
-    const SFVEC2F& GetFocalLen() const { return m_focalLen; }
-    float GetNear() const { return m_frustum.nearD; }
-    float GetFar() const { return m_frustum.farD; }
+    const SFVEC3F&        GetRight() const { return m_right; }
+    const SFVEC3F&        GetUp() const { return m_up; }
+    const SFVEC3F&        GetDir() const { return m_dir; }
+    const SFVEC3F&        GetPos() const { return m_pos; }
+    const SFVEC2F&        GetFocalLen() const { return m_focalLen; }
+    float                 GetNear() const { return m_frustum.nearD; }
+    float                 GetFar() const { return m_frustum.farD; }
     const CAMERA_FRUSTUM& GetFrustum() const { return m_frustum; }
     const SFVEC3F&        GetLookAtPos() const { return m_lookat_pos; }
 
@@ -150,10 +148,7 @@ public:
 
     void SetBoardLookAtPos( const SFVEC3F& aBoardPos );
 
-    void SetLookAtPos_T1( const SFVEC3F& aLookAtPos )
-    {
-        m_lookat_pos_t1 = aLookAtPos;
-    }
+    void SetLookAtPos_T1( const SFVEC3F& aLookAtPos ) { m_lookat_pos_t1 = aLookAtPos; }
 
     const SFVEC3F& GetLookAtPos_T1() const { return m_lookat_pos_t1; }
 
@@ -165,13 +160,13 @@ public:
     /**
      *  Calculate a new mouse drag position
      */
-    virtual void Drag( const wxPoint& aNewMousePosition )  = 0;
+    virtual void Drag( const wxPoint& aNewMousePosition ) = 0;
 
-    virtual void Pan( const wxPoint& aNewMousePosition )  = 0;
+    virtual void Pan( const wxPoint& aNewMousePosition ) = 0;
 
-    virtual void Pan( const SFVEC3F& aDeltaOffsetInc )  = 0;
+    virtual void Pan( const SFVEC3F& aDeltaOffsetInc ) = 0;
 
-    virtual void Pan_T1( const SFVEC3F& aDeltaOffsetInc )  = 0;
+    virtual void Pan_T1( const SFVEC3F& aDeltaOffsetInc ) = 0;
 
     /**
      *  Reset the camera to initial state
@@ -192,9 +187,9 @@ public:
      */
     void SetCurMousePosition( const wxPoint& aPosition );
 
-    void ToggleProjection();
+    void            ToggleProjection();
     PROJECTION_TYPE GetProjection() { return m_projectionType; }
-    void SetProjection( PROJECTION_TYPE aProjection ) { m_projectionType = aProjection; }
+    void            SetProjection( PROJECTION_TYPE aProjection ) { m_projectionType = aProjection; }
 
     /**
      * Update the windows size of the camera.
@@ -263,10 +258,7 @@ public:
      */
     virtual void Interpolate( float t );
 
-    void SetInterpolateMode( CAMERA_INTERPOLATION aInterpolateMode )
-    {
-        m_interpolation_mode = aInterpolateMode;
-    }
+    void SetInterpolateMode( CAMERA_INTERPOLATION aInterpolateMode ) { m_interpolation_mode = aInterpolateMode; }
 
     /**
      *  @return true if some of the parameters in camera was changed, it will reset the flag.
@@ -341,12 +333,12 @@ protected:
      */
     wxPoint m_lastPosition;
 
-    glm::mat4 m_rotationMatrix;
-    glm::mat4 m_rotationMatrixAux;
-    glm::mat4 m_viewMatrix;
-    glm::mat4 m_viewMatrixInverse;
-    glm::mat4 m_projectionMatrix;
-    glm::mat4 m_projectionMatrixInv;
+    glm::mat4       m_rotationMatrix;
+    glm::mat4       m_rotationMatrixAux;
+    glm::mat4       m_viewMatrix;
+    glm::mat4       m_viewMatrixInverse;
+    glm::mat4       m_projectionMatrix;
+    glm::mat4       m_projectionMatrixInv;
     PROJECTION_TYPE m_projectionType;
 
     CAMERA_FRUSTUM m_frustum;
@@ -366,9 +358,9 @@ protected:
     SFVEC3F m_lookat_pos;
     SFVEC3F m_lookat_pos_t0;
     SFVEC3F m_lookat_pos_t1;
-    SFVEC3F m_board_lookat_pos_init;    ///< Default boardlookat position (the board center).
+    SFVEC3F m_board_lookat_pos_init; ///< Default boardlookat position (the board center).
 
-    SFVEC3F m_rotate_aux;               ///< Stores the rotation angle auxiliary.
+    SFVEC3F m_rotate_aux; ///< Stores the rotation angle auxiliary.
     SFVEC3F m_rotate_aux_t0;
     SFVEC3F m_rotate_aux_t1;
 
@@ -377,15 +369,15 @@ protected:
     /**
      * Precalc values array used to calc ray for each pixel (constant for the same window size).
      */
-    std::vector< float > m_scr_nX;
-    std::vector< float > m_scr_nY;
+    std::vector<float> m_scr_nX;
+    std::vector<float> m_scr_nY;
 
     /**
      * Precalc values array used to calc ray for each pixel, for X and Y axis of each new
      * camera position.
      */
-    std::vector< SFVEC3F > m_right_nX;
-    std::vector< SFVEC3F > m_up_nY;
+    std::vector<SFVEC3F> m_right_nX;
+    std::vector<SFVEC3F> m_up_nY;
 
     /**
      * Set to true if any of the parameters in the camera was changed

@@ -50,10 +50,7 @@ public:
     /// @copydoc VERTEX_CONTAINER::Unmap()
     void Unmap() override;
 
-    bool IsMapped() const override
-    {
-        return true;
-    }
+    bool IsMapped() const override { return true; }
 
     /**
      * Return handle to the vertex buffer.
@@ -62,7 +59,7 @@ public:
      */
     unsigned int GetBufferHandle() const override
     {
-        return m_verticesBuffer;    // make common with CACHED_CONTAINER_RAM
+        return m_verticesBuffer; // make common with CACHED_CONTAINER_RAM
     }
 
 protected:
@@ -75,7 +72,7 @@ protected:
     bool defragmentResize( unsigned int aNewSize ) override;
 
     /// Handle to vertices buffer
-    GLuint  m_verticesBuffer;
+    GLuint m_verticesBuffer;
 };
 } // namespace KIGFX
 

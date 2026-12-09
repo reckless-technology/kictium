@@ -34,8 +34,7 @@ class HTML_MESSAGE_BOX : public DIALOG_DISPLAY_HTML_TEXT_BASE
 {
 public:
     HTML_MESSAGE_BOX( wxWindow* aParent, const wxString& aTitle = wxEmptyString,
-                      const wxPoint& aPosition = wxDefaultPosition,
-                      const wxSize& aSize = wxDefaultSize );
+                      const wxPoint& aPosition = wxDefaultPosition, const wxSize& aSize = wxDefaultSize );
 
     ~HTML_MESSAGE_BOX() override;
 
@@ -91,25 +90,25 @@ public:
 protected:
     void reload();
 
-    void onThemeChanged( wxSysColourChangedEvent &aEvent );
+    void         onThemeChanged( wxSysColourChangedEvent& aEvent );
     virtual void OnCharHook( wxKeyEvent& aEvt ) override;
-    void OnSearchText( wxCommandEvent& aEvent );
-    void OnNext( wxCommandEvent& aEvent );
-    void OnPrev( wxCommandEvent& aEvent );
-    void ShowSearchBar();
-    void HideSearchBar();
-    void updateSearch();
+    void         OnSearchText( wxCommandEvent& aEvent );
+    void         OnNext( wxCommandEvent& aEvent );
+    void         OnPrev( wxCommandEvent& aEvent );
+    void         ShowSearchBar();
+    void         HideSearchBar();
+    void         updateSearch();
 
 private:
-    wxString  m_source;
-    wxString  m_originalSource;
-    wxPanel*  m_searchPanel;
-    wxStaticText* m_matchCount;
-    wxTextCtrl* m_searchCtrl;
-    wxButton* m_prevBtn;
-    wxButton* m_nextBtn;
+    wxString            m_source;
+    wxString            m_originalSource;
+    wxPanel*            m_searchPanel;
+    wxStaticText*       m_matchCount;
+    wxTextCtrl*         m_searchCtrl;
+    wxButton*           m_prevBtn;
+    wxButton*           m_nextBtn;
     std::vector<size_t> m_matchPos;
-    int      m_currentMatch;
+    int                 m_currentMatch;
 };
 
 #endif // HTML_MESSAGE_BOX_H

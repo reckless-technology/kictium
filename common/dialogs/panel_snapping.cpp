@@ -59,9 +59,9 @@ wxString MagneticSnapLabel( MAGNETIC_OPTIONS aOption )
 {
     switch( aOption )
     {
-    case MAGNETIC_OPTIONS::NO_EFFECT:                    return _( "Never" );
+    case MAGNETIC_OPTIONS::NO_EFFECT: return _( "Never" );
     case MAGNETIC_OPTIONS::CAPTURE_CURSOR_IN_TRACK_TOOL: return _( "When routing tracks" );
-    case MAGNETIC_OPTIONS::CAPTURE_ALWAYS:               return _( "Always" );
+    case MAGNETIC_OPTIONS::CAPTURE_ALWAYS: return _( "Always" );
     }
 
     return wxEmptyString;
@@ -142,8 +142,8 @@ void PANEL_SNAPPING::load( const VALUES& aValues )
         if( m_routing )
             m_trackSnapChoice->SetSelection( MagneticSnapIndex( m_trackOptions, aValues.magnetics.tracks ) );
 
-        MAGNETIC_OPTIONS graphics = aValues.magnetics.graphics ? MAGNETIC_OPTIONS::CAPTURE_ALWAYS
-                                                               : MAGNETIC_OPTIONS::NO_EFFECT;
+        MAGNETIC_OPTIONS graphics =
+                aValues.magnetics.graphics ? MAGNETIC_OPTIONS::CAPTURE_ALWAYS : MAGNETIC_OPTIONS::NO_EFFECT;
         m_graphicsSnapChoice->SetSelection( MagneticSnapIndex( m_graphicsOptions, graphics ) );
 
         m_snapAllLayers->SetValue( aValues.magnetics.allLayers );
@@ -188,7 +188,7 @@ bool PANEL_SNAPPING::TransferDataFromWindow()
             m_magnetics->tracks = MagneticSnapValue( m_trackOptions, m_trackSnapChoice->GetSelection() );
 
         m_magnetics->graphics = MagneticSnapValue( m_graphicsOptions, m_graphicsSnapChoice->GetSelection() )
-                                        == MAGNETIC_OPTIONS::CAPTURE_ALWAYS;
+                                == MAGNETIC_OPTIONS::CAPTURE_ALWAYS;
         m_magnetics->allLayers = m_snapAllLayers->GetValue();
     }
 

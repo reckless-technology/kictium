@@ -67,7 +67,7 @@ enum id_eeschema_frm
     ID_LIBVIEW_SYM_FILTER,
     ID_LIBVIEW_SYM_LIST,
 
-    ID_END_EESCHEMA_ID_LIST,    // End of IDs specific to Eeschema
+    ID_END_EESCHEMA_ID_LIST, // End of IDs specific to Eeschema
 
     // These ID are used in context menus,
     // and must not clash with any other menu ID inside Kicad
@@ -110,4 +110,4 @@ enum id_eeschema_frm
 };
 
 
-#endif  /* __EESCHEMA_ID_H__ */
+#endif /* __EESCHEMA_ID_H__ */

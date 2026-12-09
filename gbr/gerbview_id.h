@@ -64,4 +64,4 @@ enum gerbview_ids
     ID_GERBER_END_LIST
 };
 
-#endif  /* __GERBVIEW_IDS_H__  */
+#endif /* __GERBVIEW_IDS_H__  */

@@ -48,32 +48,17 @@ public:
     TUNER_SLIDER( SIMULATOR_FRAME_UI* aPanel, wxWindow* aParent, const SCH_SHEET_PATH& aSheetPath,
                   SCH_SYMBOL* aSymbol );
 
-    wxString GetSymbolRef() const
-    {
-        return m_ref;
-    }
+    wxString GetSymbolRef() const { return m_ref; }
 
-    RUN_MODE GetRunMode() const
-    {
-        return m_runMode;
-    }
+    RUN_MODE GetRunMode() const { return m_runMode; }
 
     int GetStepCount() const;
 
-    const SPICE_VALUE& GetMin() const
-    {
-        return m_min;
-    }
+    const SPICE_VALUE& GetMin() const { return m_min; }
 
-    const SPICE_VALUE& GetMax() const
-    {
-        return m_max;
-    }
+    const SPICE_VALUE& GetMax() const { return m_max; }
 
-    const SPICE_VALUE& GetValue() const
-    {
-        return m_value;
-    }
+    const SPICE_VALUE& GetValue() const { return m_value; }
 
     KIID GetSymbol( SCH_SHEET_PATH* aSheetPath ) const
     {
@@ -116,13 +101,13 @@ private:
     void onStepsTextEnter( wxCommandEvent& event ) override;
 
 private:
-    KIID                m_symbol;
-    SCH_SHEET_PATH      m_sheetPath;
-    wxString            m_ref;
+    KIID           m_symbol;
+    SCH_SHEET_PATH m_sheetPath;
+    wxString       m_ref;
 
-    SPICE_VALUE         m_min;
-    SPICE_VALUE         m_max;
-    SPICE_VALUE         m_value;
+    SPICE_VALUE m_min;
+    SPICE_VALUE m_max;
+    SPICE_VALUE m_value;
 
     RUN_MODE            m_runMode;
     SIMULATOR_FRAME_UI* m_frame;

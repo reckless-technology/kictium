@@ -43,25 +43,27 @@ class KICOMMON_API TOOLBAR_ITEM
 {
 public:
     TOOLBAR_ITEM() :
-        m_Type( TOOLBAR_ITEM_TYPE::TOOL ),
-        m_Size( 0 )
-    { }
+            m_Type( TOOLBAR_ITEM_TYPE::TOOL ),
+            m_Size( 0 )
+    {
+    }
 
     TOOLBAR_ITEM( TOOLBAR_ITEM_TYPE aType ) :
-        m_Type( aType ),
-        m_Size( 0 )
-    { }
+            m_Type( aType ),
+            m_Size( 0 )
+    {
+    }
 
     TOOLBAR_ITEM( TOOLBAR_ITEM_TYPE aType, int aSize ) :
-        m_Type( aType ),
-        m_Size( aSize )
+            m_Type( aType ),
+            m_Size( aSize )
     {
         wxASSERT( aType == TOOLBAR_ITEM_TYPE::SPACER );
     }
 
     TOOLBAR_ITEM( TOOLBAR_ITEM_TYPE aType, std::string aName ) :
-        m_Type( aType ),
-        m_Size( 0 )
+            m_Type( aType ),
+            m_Size( 0 )
     {
         if( aType == TOOLBAR_ITEM_TYPE::CONTROL )
             m_ControlName = aName;
@@ -121,8 +123,8 @@ public:
     operator TOOLBAR_CONFIGURATION&() { return m_parent; }
 
     // Forwarding methods to allow continued chaining after WithContextMenu or directly
-    TOOLBAR_ITEM_REF AppendAction( const std::string& aActionName );
-    TOOLBAR_ITEM_REF AppendAction( const TOOL_ACTION& aAction );
+    TOOLBAR_ITEM_REF       AppendAction( const std::string& aActionName );
+    TOOLBAR_ITEM_REF       AppendAction( const TOOL_ACTION& aAction );
     TOOLBAR_CONFIGURATION& AppendSeparator();
     TOOLBAR_CONFIGURATION& AppendSpacer( int aSize );
     TOOLBAR_CONFIGURATION& AppendGroup( const TOOLBAR_GROUP_CONFIG& aGroup );
@@ -138,18 +140,14 @@ class KICOMMON_API TOOLBAR_GROUP_CONFIG
 {
 public:
     TOOLBAR_GROUP_CONFIG( const wxString& aName ) :
-        m_groupName( aName )
+            m_groupName( aName )
     {
     }
 
-    const wxString& GetName() const
-    {
-        return m_groupName;
-    }
+    const wxString& GetName() const { return m_groupName; }
 
     TOOLBAR_GROUP_CONFIG& AddAction( std::string aActionName )
     {
-
         m_groupItems.emplace_back( TOOLBAR_ITEM_TYPE::TOOL, aActionName );
         return *this;
     }
@@ -173,15 +171,11 @@ public:
     TOOLBAR_GROUP_CONFIG& AddContextMenu( TOOLBAR_CONTEXT_MENU_REGISTRY::MENU_FACTORY aFactory )
     {
         // Register the factory globally using the group name
-        TOOLBAR_CONTEXT_MENU_REGISTRY::RegisterGroupMenuFactory( m_groupName.ToStdString(),
-                                                                 std::move( aFactory ) );
+        TOOLBAR_CONTEXT_MENU_REGISTRY::RegisterGroupMenuFactory( m_groupName.ToStdString(), std::move( aFactory ) );
         return *this;
     }
 
-    std::vector<TOOLBAR_ITEM> GetGroupItems() const
-    {
-        return m_groupItems;
-    }
+    std::vector<TOOLBAR_ITEM> GetGroupItems() const { return m_groupItems; }
 
 public:
     // These are public to write the JSON, but are lower-cased to encourage people not to directly
@@ -193,7 +187,6 @@ public:
 class KICOMMON_API TOOLBAR_CONFIGURATION
 {
 public:
-
     TOOLBAR_CONFIGURATION()
     {
         // If this ever has to be reallocated, it risks invalidating any TOOLBAR_ITEM_REFs
@@ -201,8 +194,7 @@ public:
         m_toolbarItems.reserve( 200 );
     }
 
-    virtual ~TOOLBAR_CONFIGURATION()
-    {}
+    virtual ~TOOLBAR_CONFIGURATION() {}
 
     TOOLBAR_ITEM_REF AppendAction( const std::string& aActionName )
     {
@@ -250,15 +242,9 @@ public:
         return *this;
     }
 
-    std::vector<TOOLBAR_ITEM> GetToolbarItems() const
-    {
-        return m_toolbarItems;
-    }
+    std::vector<TOOLBAR_ITEM> GetToolbarItems() const { return m_toolbarItems; }
 
-    void Clear()
-    {
-        m_toolbarItems.clear();
-    }
+    void Clear() { m_toolbarItems.clear(); }
 
 public:
     // These are public to write the JSON, but are lower-cased to encourage people not to directly
@@ -269,10 +255,10 @@ public:
 
 enum class TOOLBAR_LOC
 {
-    LEFT = 0,       ///< Toolbar on the left side of the canvas
-    RIGHT,          ///< Toolbar on the right side of the canvas
-    TOP_MAIN,       ///< Toolbar on the top of the canvas
-    TOP_AUX         ///< Toolbar on the top of the canvas
+    LEFT = 0, ///< Toolbar on the left side of the canvas
+    RIGHT,    ///< Toolbar on the right side of the canvas
+    TOP_MAIN, ///< Toolbar on the top of the canvas
+    TOP_AUX   ///< Toolbar on the top of the canvas
 };
 
 class KICOMMON_API TOOLBAR_SETTINGS : public JSON_SETTINGS

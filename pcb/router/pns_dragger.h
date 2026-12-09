@@ -33,7 +33,8 @@
 #include "pns_layerset.h"
 #include "pns_mouse_trail_tracer.h"
 
-namespace PNS {
+namespace PNS
+{
 
 class ROUTER;
 class SHOVE;
@@ -47,7 +48,7 @@ class OPTIMIZER;
 class DRAGGER : public DRAG_ALGO
 {
 public:
-     DRAGGER( ROUTER* aRouter );
+    DRAGGER( ROUTER* aRouter );
     ~DRAGGER();
 
     /**
@@ -95,20 +96,11 @@ public:
      *
      * Returns the layer of currently routed track.
      */
-    int CurrentLayer() const override
-    {
-        return m_draggedLine.Layer();
-    }
+    int CurrentLayer() const override { return m_draggedLine.Layer(); }
 
-    const LINE& GetOriginalLine()
-    {
-        return m_draggedLine;
-    }
+    const LINE& GetOriginalLine() { return m_draggedLine; }
 
-    const LINE& GetLastDragSolution()
-    {
-        return m_lastDragSolution;
-    }
+    const LINE& GetLastDragSolution() { return m_lastDragSolution; }
 
     /**
      * Return true if \a aItem is a world item that moves with the drag: a link of the original
@@ -135,19 +127,19 @@ public:
     }
 
 private:
-    const ITEM_SET findViaFanoutByHandle ( NODE *aNode, const VIA_HANDLE& handle );
+    const ITEM_SET findViaFanoutByHandle( NODE* aNode, const VIA_HANDLE& handle );
 
-    bool dragMarkObstacles( const VECTOR2I& aP );
-    bool dragShove(const VECTOR2I& aP );
-    bool dragWalkaround(const VECTOR2I& aP );
-    bool startDragSegment( const VECTOR2D& aP, SEGMENT* aSeg );
-    bool startDragArc( const VECTOR2D& aP, ARC* aArc );
-    bool startDragVia( VIA* aVia );
-    bool dragViaMarkObstacles( const VIA_HANDLE& aHandle, NODE* aNode, const VECTOR2I& aP );
-    bool dragViaWalkaround( const VIA_HANDLE& aHandle, NODE* aNode, const VECTOR2I& aP );
-    void optimizeAndUpdateDraggedLine( LINE& aDragged, const LINE& aOrig, const VECTOR2I& aP );
-    bool propagateViaForces( NODE* node, std::set<VIA*>& vias );
-    bool tryWalkaround( NODE* aNode, LINE& aOrig, LINE& aWalk );
+    bool  dragMarkObstacles( const VECTOR2I& aP );
+    bool  dragShove( const VECTOR2I& aP );
+    bool  dragWalkaround( const VECTOR2I& aP );
+    bool  startDragSegment( const VECTOR2D& aP, SEGMENT* aSeg );
+    bool  startDragArc( const VECTOR2D& aP, ARC* aArc );
+    bool  startDragVia( VIA* aVia );
+    bool  dragViaMarkObstacles( const VIA_HANDLE& aHandle, NODE* aNode, const VECTOR2I& aP );
+    bool  dragViaWalkaround( const VIA_HANDLE& aHandle, NODE* aNode, const VECTOR2I& aP );
+    void  optimizeAndUpdateDraggedLine( LINE& aDragged, const LINE& aOrig, const VECTOR2I& aP );
+    bool  propagateViaForces( NODE* node, std::set<VIA*>& vias );
+    bool  tryWalkaround( NODE* aNode, LINE& aOrig, LINE& aWalk );
     VVIA* checkVirtualVia( const VECTOR2D& aP, SEGMENT* aSeg );
 
     /// When the cursor is unreachable (e.g. inside a colliding hull), find the best
@@ -158,8 +150,8 @@ private:
     bool pointHasBadCorner( const SHAPE_LINE_CHAIN& aLine, int aVertexIndex ) const;
 
 
-    VIA_HANDLE             m_initialVia;
-    VIA_HANDLE             m_draggedVia;
+    VIA_HANDLE m_initialVia;
+    VIA_HANDLE m_draggedVia;
 
     NODE*                  m_lastNode;
     NODE*                  m_preDragNode;
@@ -174,14 +166,14 @@ private:
     VECTOR2D               m_lastValidPoint;
 
     /// Contains the list of items that are currently modified by the dragger
-    ITEM_SET               m_draggedItems;
+    ITEM_SET m_draggedItems;
 
     /// If true, moves the connection lines without maintaining 45 degrees corners
-    bool                   m_freeAngleMode;
-    bool                   m_forceMarkObstaclesMode;
-    MOUSE_TRAIL_TRACER     m_mouseTrailTracer;
+    bool               m_freeAngleMode;
+    bool               m_forceMarkObstaclesMode;
+    MOUSE_TRAIL_TRACER m_mouseTrailTracer;
 };
 
-}
+} // namespace PNS
 
 #endif

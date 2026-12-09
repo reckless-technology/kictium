@@ -34,16 +34,15 @@
 
 bool VariantSymbolPinsMatch( const SCH_PIN& aBase, const SCH_PIN& aCandidate )
 {
-    return aBase.GetNumber() == aCandidate.GetNumber()
-           && aBase.GetUnit() == aCandidate.GetUnit()
-           && aBase.GetBodyStyle() == aCandidate.GetBodyStyle()
-           && aBase.GetPosition() == aCandidate.GetPosition();
+    return aBase.GetNumber() == aCandidate.GetNumber() && aBase.GetUnit() == aCandidate.GetUnit()
+           && aBase.GetBodyStyle() == aCandidate.GetBodyStyle() && aBase.GetPosition() == aCandidate.GetPosition();
 }
 
 
-static std::vector<VARIANT_COMPAT_RESULT> validateCompatibility(
-        int aBaseUnits, int aBaseBodyStyles, std::span<const PIN_COMPARISON_DATA> basePins,
-        int aCandidateUnits, int aCandidateBodyStyles, std::span<const PIN_COMPARISON_DATA> candidatePins )
+static std::vector<VARIANT_COMPAT_RESULT> validateCompatibility( int aBaseUnits, int aBaseBodyStyles,
+                                                                 std::span<const PIN_COMPARISON_DATA> basePins,
+                                                                 int aCandidateUnits, int aCandidateBodyStyles,
+                                                                 std::span<const PIN_COMPARISON_DATA> candidatePins )
 {
     std::vector<VARIANT_COMPAT_RESULT> results;
 
@@ -53,9 +52,8 @@ static std::vector<VARIANT_COMPAT_RESULT> validateCompatibility(
     if( candUnits < baseUnits )
     {
         VARIANT_COMPAT_RESULT result;
-        result.error  = VARIANT_COMPAT_ERROR::INSUFFICIENT_UNITS;
-        result.detail = wxString::Format( _( "Candidate has %d unit(s), base requires %d" ),
-                                          candUnits, baseUnits );
+        result.error = VARIANT_COMPAT_ERROR::INSUFFICIENT_UNITS;
+        result.detail = wxString::Format( _( "Candidate has %d unit(s), base requires %d" ), candUnits, baseUnits );
         results.push_back( result );
     }
 
@@ -64,9 +62,9 @@ static std::vector<VARIANT_COMPAT_RESULT> validateCompatibility(
     if( baseBodyStyles > 1 && aCandidateBodyStyles < baseBodyStyles )
     {
         VARIANT_COMPAT_RESULT result;
-        result.error  = VARIANT_COMPAT_ERROR::MISSING_BODY_STYLE;
-        result.detail = wxString::Format( _( "Candidate has %d body style(s), base requires %d" ),
-                                          aCandidateBodyStyles, baseBodyStyles );
+        result.error = VARIANT_COMPAT_ERROR::MISSING_BODY_STYLE;
+        result.detail = wxString::Format( _( "Candidate has %d body style(s), base requires %d" ), aCandidateBodyStyles,
+                                          baseBodyStyles );
         results.push_back( result );
     }
 
@@ -82,8 +80,7 @@ static std::vector<VARIANT_COMPAT_RESULT> validateCompatibility(
     {
         auto sameSlot = [&]( const PIN_COMPARISON_DATA& aCandidatePin )
         {
-            return basePin.number == aCandidatePin.number
-                   && basePin.unit == aCandidatePin.unit
+            return basePin.number == aCandidatePin.number && basePin.unit == aCandidatePin.unit
                    && basePin.bodyStyle == aCandidatePin.bodyStyle;
         };
 
@@ -117,13 +114,12 @@ static std::vector<VARIANT_COMPAT_RESULT> validateCompatibility(
         if( candidateIndex == candidatePins.size() )
         {
             VARIANT_COMPAT_RESULT result;
-            result.error     = VARIANT_COMPAT_ERROR::MISSING_PIN_NUMBER;
+            result.error = VARIANT_COMPAT_ERROR::MISSING_PIN_NUMBER;
             result.pinNumber = basePin.number;
-            result.unit      = basePin.unit;
+            result.unit = basePin.unit;
             result.bodyStyle = basePin.bodyStyle;
-            result.detail    = wxString::Format(
-                    _( "Unit %d, body style %d: pin '%s' not found in candidate" ),
-                    result.unit, result.bodyStyle, result.pinNumber );
+            result.detail = wxString::Format( _( "Unit %d, body style %d: pin '%s' not found in candidate" ),
+                                              result.unit, result.bodyStyle, result.pinNumber );
             results.push_back( result );
             continue;
         }
@@ -134,31 +130,28 @@ static std::vector<VARIANT_COMPAT_RESULT> validateCompatibility(
         if( candidatePin.position != basePin.position )
         {
             VARIANT_COMPAT_RESULT result;
-            result.error     = VARIANT_COMPAT_ERROR::PIN_POSITION_MISMATCH;
+            result.error = VARIANT_COMPAT_ERROR::PIN_POSITION_MISMATCH;
             result.pinNumber = basePin.number;
-            result.unit      = basePin.unit;
+            result.unit = basePin.unit;
             result.bodyStyle = basePin.bodyStyle;
-            result.detail    = wxString::Format(
-                    _( "Unit %d, body style %d: pin '%s' position mismatch "
-                       "(%d,%d) vs (%d,%d)" ),
-                    result.unit, result.bodyStyle, result.pinNumber,
-                    basePin.position.x, basePin.position.y,
-                    candidatePin.position.x, candidatePin.position.y );
+            result.detail = wxString::Format( _( "Unit %d, body style %d: pin '%s' position mismatch "
+                                                 "(%d,%d) vs (%d,%d)" ),
+                                              result.unit, result.bodyStyle, result.pinNumber, basePin.position.x,
+                                              basePin.position.y, candidatePin.position.x, candidatePin.position.y );
             results.push_back( result );
         }
 
         if( type( candidatePin ) != type( basePin ) )
         {
             VARIANT_COMPAT_RESULT result;
-            result.error     = VARIANT_COMPAT_ERROR::PIN_TYPE_MISMATCH;
+            result.error = VARIANT_COMPAT_ERROR::PIN_TYPE_MISMATCH;
             result.pinNumber = basePin.number;
-            result.unit      = basePin.unit;
+            result.unit = basePin.unit;
             result.bodyStyle = basePin.bodyStyle;
-            result.detail    = wxString::Format(
-                    _( "Unit %d, body style %d: pin '%s' type mismatch ('%s' vs '%s')" ),
-                    result.unit, result.bodyStyle, result.pinNumber,
-                    GetCanonicalElectricalTypeName( type( basePin ) ),
-                    GetCanonicalElectricalTypeName( type( candidatePin ) ) );
+            result.detail = wxString::Format( _( "Unit %d, body style %d: pin '%s' type mismatch ('%s' vs '%s')" ),
+                                              result.unit, result.bodyStyle, result.pinNumber,
+                                              GetCanonicalElectricalTypeName( type( basePin ) ),
+                                              GetCanonicalElectricalTypeName( type( candidatePin ) ) );
             results.push_back( result );
         }
     }
@@ -167,15 +160,14 @@ static std::vector<VARIANT_COMPAT_RESULT> validateCompatibility(
     {
         if( !matched[i] )
         {
-            const auto& candidatePin = candidatePins[i];
+            const auto&           candidatePin = candidatePins[i];
             VARIANT_COMPAT_RESULT result;
-            result.error     = VARIANT_COMPAT_ERROR::EXTRA_PIN_NUMBER;
+            result.error = VARIANT_COMPAT_ERROR::EXTRA_PIN_NUMBER;
             result.pinNumber = candidatePin.number;
-            result.unit      = candidatePin.unit;
+            result.unit = candidatePin.unit;
             result.bodyStyle = candidatePin.bodyStyle;
-            result.detail    = wxString::Format(
-                    _( "Unit %d, body style %d: candidate has extra pin '%s'" ),
-                    result.unit, result.bodyStyle, result.pinNumber );
+            result.detail = wxString::Format( _( "Unit %d, body style %d: candidate has extra pin '%s'" ), result.unit,
+                                              result.bodyStyle, result.pinNumber );
             results.push_back( result );
         }
     }
@@ -196,18 +188,18 @@ static std::vector<PIN_COMPARISON_DATA> variantPins( const LIB_SYMBOL& aSymbol )
 
 
 std::vector<VARIANT_COMPAT_RESULT> ValidateVariantSymbolCompatibility( const LIB_SYMBOL& aBase,
-                                                                        const LIB_SYMBOL& aCandidate )
+                                                                       const LIB_SYMBOL& aCandidate )
 {
     return validateCompatibility( aBase.GetUnitCount(), aBase.GetBodyStyleCount(), variantPins( aBase ),
-                                 aCandidate.GetUnitCount(), aCandidate.GetBodyStyleCount(), variantPins( aCandidate ) );
+                                  aCandidate.GetUnitCount(), aCandidate.GetBodyStyleCount(),
+                                  variantPins( aCandidate ) );
 }
 
 
-std::vector<VARIANT_COMPAT_RESULT> ValidateVariantSymbolCompatibility(
-        const SCH_CONNECTIVITY::LIBRARY_SYMBOL_FACT& aBase, const LIB_SYMBOL& aCandidate )
+std::vector<VARIANT_COMPAT_RESULT>
+ValidateVariantSymbolCompatibility( const SCH_CONNECTIVITY::LIBRARY_SYMBOL_FACT& aBase, const LIB_SYMBOL& aCandidate )
 {
     return validateCompatibility( aBase.unitCount, aBase.bodyStyleCount,
-                                  aBase.inheritedPins ? *aBase.inheritedPins : aBase.pins,
-                                  aCandidate.GetUnitCount(), aCandidate.GetBodyStyleCount(),
-                                  variantPins( aCandidate ) );
+                                  aBase.inheritedPins ? *aBase.inheritedPins : aBase.pins, aCandidate.GetUnitCount(),
+                                  aCandidate.GetBodyStyleCount(), variantPins( aCandidate ) );
 }

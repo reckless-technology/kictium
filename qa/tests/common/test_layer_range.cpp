@@ -23,7 +23,7 @@
 #include <layer_range.h>
 #include <vector>
 
-BOOST_AUTO_TEST_SUITE(LayerRangeTests)
+BOOST_AUTO_TEST_SUITE( LayerRangeTests )
 
 BOOST_AUTO_TEST_CASE( ForwardIterationTwoLayers )
 {
@@ -138,13 +138,8 @@ BOOST_AUTO_TEST_CASE( SizeMatchesIteration )
     };
 
     const Case cases[] = {
-        { F_Cu,   B_Cu,   2, 2 },
-        { F_Cu,   B_Cu,   4, 4 },
-        { F_Cu,   In1_Cu, 4, 2 },
-        { In1_Cu, B_Cu,   6, 5 },
-        { In3_Cu, F_Cu,   6, 4 },
-        { B_Cu,   In2_Cu, 4, 2 },
-        { B_Cu,   In2_Cu, 6, 4 },
+        { F_Cu, B_Cu, 2, 2 },   { F_Cu, B_Cu, 4, 4 },   { F_Cu, In1_Cu, 4, 2 }, { In1_Cu, B_Cu, 6, 5 },
+        { In3_Cu, F_Cu, 6, 4 }, { B_Cu, In2_Cu, 4, 2 }, { B_Cu, In2_Cu, 6, 4 },
     };
 
     for( const Case& c : cases )

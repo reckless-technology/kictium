@@ -42,7 +42,10 @@
 
 struct NETCHAIN_MANUAL_FIXTURE
 {
-    NETCHAIN_MANUAL_FIXTURE() : m_settingsManager() {}
+    NETCHAIN_MANUAL_FIXTURE() :
+            m_settingsManager()
+    {
+    }
 
     SETTINGS_MANAGER           m_settingsManager;
     std::unique_ptr<SCHEMATIC> m_schematic;
@@ -124,21 +127,21 @@ BOOST_FIXTURE_TEST_CASE( NetChain_ManualForceCreate_CommitsAndQueryable, NETCHAI
     BOOST_REQUIRE( pinA );
     BOOST_REQUIRE( pinB );
 
-    std::set<SCH_SYMBOL*> symbols { symA, symB };
-    std::set<wxString>    nets    { netA, netB };
+    std::set<SCH_SYMBOL*> symbols{ symA, symB };
+    std::set<wxString>    nets{ netA, netB };
 
     // IsValidName rejects spaces — verify the API enforces this.
-    SCH_NETCHAIN* rejectedSpace = graph->CreateManualNetChain(
-            wxT( "BAD NAME" ), symbols, nets, pinA->m_Uuid, pinB->m_Uuid, refA, pinNumA, refB, pinNumB );
+    SCH_NETCHAIN* rejectedSpace = graph->CreateManualNetChain( wxT( "BAD NAME" ), symbols, nets, pinA->m_Uuid,
+                                                               pinB->m_Uuid, refA, pinNumA, refB, pinNumB );
     BOOST_CHECK( rejectedSpace == nullptr );
 
     // Empty names are rejected.
-    SCH_NETCHAIN* rejectedEmpty = graph->CreateManualNetChain(
-            wxEmptyString, symbols, nets, pinA->m_Uuid, pinB->m_Uuid, refA, pinNumA, refB, pinNumB );
+    SCH_NETCHAIN* rejectedEmpty = graph->CreateManualNetChain( wxEmptyString, symbols, nets, pinA->m_Uuid, pinB->m_Uuid,
+                                                               refA, pinNumA, refB, pinNumB );
     BOOST_CHECK( rejectedEmpty == nullptr );
 
-    SCH_NETCHAIN* committed = graph->CreateManualNetChain(
-            wxT( "MANUAL_CHAIN" ), symbols, nets, pinA->m_Uuid, pinB->m_Uuid, refA, pinNumA, refB, pinNumB );
+    SCH_NETCHAIN* committed = graph->CreateManualNetChain( wxT( "MANUAL_CHAIN" ), symbols, nets, pinA->m_Uuid,
+                                                           pinB->m_Uuid, refA, pinNumA, refB, pinNumB );
 
     BOOST_REQUIRE( committed );
     BOOST_CHECK_EQUAL( committed->GetName(), wxString( wxT( "MANUAL_CHAIN" ) ) );
@@ -173,8 +176,8 @@ BOOST_FIXTURE_TEST_CASE( NetChain_ManualForceCreate_CommitsAndQueryable, NETCHAI
     BOOST_CHECK( graph->GetNetChainForNet( netB ) == committed );
 
     // Duplicate name must be rejected.
-    SCH_NETCHAIN* duplicate = graph->CreateManualNetChain(
-            wxT( "MANUAL_CHAIN" ), symbols, nets, pinA->m_Uuid, pinB->m_Uuid, refA, pinNumA, refB, pinNumB );
+    SCH_NETCHAIN* duplicate = graph->CreateManualNetChain( wxT( "MANUAL_CHAIN" ), symbols, nets, pinA->m_Uuid,
+                                                           pinB->m_Uuid, refA, pinNumA, refB, pinNumB );
     BOOST_CHECK( duplicate == nullptr );
 
     // Member symbols carry the chain marker so the post-Recalculate restore pass
@@ -252,18 +255,17 @@ BOOST_FIXTURE_TEST_CASE( NetChain_ManualForceCreate_RejectsNetCollision, NETCHAI
 
     BOOST_REQUIRE( symA && symB && pinA && pinB );
 
-    std::set<SCH_SYMBOL*> symbols { symA, symB };
-    std::set<wxString>    nets    { netA, netB };
+    std::set<SCH_SYMBOL*> symbols{ symA, symB };
+    std::set<wxString>    nets{ netA, netB };
 
-    SCH_NETCHAIN* first = graph->CreateManualNetChain(
-            wxT( "FIRST" ), symbols, nets, pinA->m_Uuid, pinB->m_Uuid, refA, pinNumA, refB, pinNumB );
+    SCH_NETCHAIN* first = graph->CreateManualNetChain( wxT( "FIRST" ), symbols, nets, pinA->m_Uuid, pinB->m_Uuid, refA,
+                                                       pinNumA, refB, pinNumB );
     BOOST_REQUIRE( first );
 
     // Attempt a second chain with overlapping membership.  Must be rejected.
-    std::set<wxString> overlapNets { netA };
-    SCH_NETCHAIN*      collision = graph->CreateManualNetChain(
-            wxT( "SECOND" ), symbols, overlapNets, pinA->m_Uuid, pinB->m_Uuid, refA, pinNumA, refB,
-            pinNumB );
+    std::set<wxString> overlapNets{ netA };
+    SCH_NETCHAIN*      collision = graph->CreateManualNetChain( wxT( "SECOND" ), symbols, overlapNets, pinA->m_Uuid,
+                                                                pinB->m_Uuid, refA, pinNumA, refB, pinNumB );
 
     BOOST_CHECK( collision == nullptr );
     BOOST_CHECK( graph->GetNetChainByName( wxT( "SECOND" ) ) == nullptr );
@@ -341,12 +343,11 @@ BOOST_FIXTURE_TEST_CASE( NetChain_ManualForceCreate_SurvivesSaveReload, NETCHAIN
 
     BOOST_REQUIRE( symA && symB && pinA && pinB );
 
-    std::set<SCH_SYMBOL*> symbols { symA, symB };
-    std::set<wxString>    nets    { netA, netB };
+    std::set<SCH_SYMBOL*> symbols{ symA, symB };
+    std::set<wxString>    nets{ netA, netB };
 
-    SCH_NETCHAIN* committed = graph->CreateManualNetChain(
-            wxT( "ROUNDTRIP" ), symbols, nets, pinA->m_Uuid, pinB->m_Uuid, refA, pinNumA, refB,
-            pinNumB );
+    SCH_NETCHAIN* committed = graph->CreateManualNetChain( wxT( "ROUNDTRIP" ), symbols, nets, pinA->m_Uuid,
+                                                           pinB->m_Uuid, refA, pinNumA, refB, pinNumB );
     BOOST_REQUIRE( committed );
     committed->SetNetClass( wxT( "rt_class" ) );
 
@@ -363,7 +364,7 @@ BOOST_FIXTURE_TEST_CASE( NetChain_ManualForceCreate_SurvivesSaveReload, NETCHAIN
 
     // Reload from the dumped file.  ReadSchematicFromStream pipes the net-chain
     // override maps into the new connection graph for us.
-    std::ifstream              stream( tmpFile.ToStdString() );
+    std::ifstream stream( tmpFile.ToStdString() );
     BOOST_REQUIRE( stream.good() );
 
     PROJECT*                   prj = &m_schematic->Project();
@@ -389,8 +390,7 @@ BOOST_FIXTURE_TEST_CASE( NetChain_ManualForceCreate_SurvivesSaveReload, NETCHAIN
 // be rekeyed alongside the netclass / colour / terminal-ref maps; without it, a
 // subsequent Recalculate would either lose the manual chain (override missing under
 // the new name) or resurrect a stale ghost under the old name.
-BOOST_FIXTURE_TEST_CASE( NetChain_ManualForceCreate_RenameRekeysMemberNetOverrides,
-                         NETCHAIN_MANUAL_FIXTURE )
+BOOST_FIXTURE_TEST_CASE( NetChain_ManualForceCreate_RenameRekeysMemberNetOverrides, NETCHAIN_MANUAL_FIXTURE )
 {
     LOCALE_IO dummy;
     KI_TEST::LoadSchematic( m_settingsManager, wxString( "net_chains_four_nets" ), m_schematic );
@@ -455,8 +455,8 @@ BOOST_FIXTURE_TEST_CASE( NetChain_ManualForceCreate_RenameRekeysMemberNetOverrid
 
     BOOST_REQUIRE( symA && symB && pinA && pinB );
 
-    std::set<SCH_SYMBOL*> symbols { symA, symB };
-    std::set<wxString>    nets    { netA, netB };
+    std::set<SCH_SYMBOL*> symbols{ symA, symB };
+    std::set<wxString>    nets{ netA, netB };
 
     // Seed the member-net override map under the original name, exactly as the
     // sexpr parser would after reading a (nets ...) field.
@@ -464,9 +464,8 @@ BOOST_FIXTURE_TEST_CASE( NetChain_ManualForceCreate_RenameRekeysMemberNetOverrid
     seed[wxT( "ORIG" )] = nets;
     graph->SetNetChainMemberNetOverrides( seed );
 
-    SCH_NETCHAIN* committed = graph->CreateManualNetChain(
-            wxT( "ORIG" ), symbols, nets, pinA->m_Uuid, pinB->m_Uuid, refA, pinNumA, refB,
-            pinNumB );
+    SCH_NETCHAIN* committed = graph->CreateManualNetChain( wxT( "ORIG" ), symbols, nets, pinA->m_Uuid, pinB->m_Uuid,
+                                                           refA, pinNumA, refB, pinNumB );
     BOOST_REQUIRE( committed );
 
     // Rename through the same API the panel uses on Apply.

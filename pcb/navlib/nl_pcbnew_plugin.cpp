@@ -24,10 +24,10 @@
 #include <kiplatform/drivers.h>
 #include <navlib_safe_init.h>
 
-NL_PCBNEW_PLUGIN::NL_PCBNEW_PLUGIN( PCB_DRAW_PANEL_GAL* aViewport ) : m_impl( nullptr )
+NL_PCBNEW_PLUGIN::NL_PCBNEW_PLUGIN( PCB_DRAW_PANEL_GAL* aViewport ) :
+        m_impl( nullptr )
 {
-    if( ADVANCED_CFG::GetCfg().m_Use3DConnexionDriver
-        && KIPLATFORM::DRIVERS::Valid3DConnexionDriverVersion()
+    if( ADVANCED_CFG::GetCfg().m_Use3DConnexionDriver && KIPLATFORM::DRIVERS::Valid3DConnexionDriverVersion()
         && !NavlibDriverCrashed() )
     {
         m_impl = std::make_unique<NL_PCBNEW_PLUGIN_IMPL>( aViewport );
@@ -36,7 +36,8 @@ NL_PCBNEW_PLUGIN::NL_PCBNEW_PLUGIN( PCB_DRAW_PANEL_GAL* aViewport ) : m_impl( nu
 
 
 NL_PCBNEW_PLUGIN::~NL_PCBNEW_PLUGIN()
-{}
+{
+}
 
 
 void NL_PCBNEW_PLUGIN::SetFocus( bool focus )

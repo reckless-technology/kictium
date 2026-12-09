@@ -17,7 +17,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
- 
+
 
 #ifndef STARTWIZARD_PROVIDER_SETTINGS_H
 #define STARTWIZARD_PROVIDER_SETTINGS_H
@@ -36,7 +36,7 @@ enum class STARTWIZARD_SETTINGS_MODE
 struct STARTWIZARD_PROVIDER_SETTINGS_MODEL
 {
     STARTWIZARD_SETTINGS_MODE mode = STARTWIZARD_SETTINGS_MODE::USE_DEFAULTS;
-    wxString import_path;
+    wxString                  import_path;
 };
 
 class STARTWIZARD_PROVIDER_SETTINGS : public STARTWIZARD_PROVIDER
@@ -61,7 +61,6 @@ public:
 private:
     std::shared_ptr<STARTWIZARD_PROVIDER_SETTINGS_MODEL> m_model;
 };
-
 
 
 #endif //STARTWIZARD_PROVIDER_SETTINGS_H

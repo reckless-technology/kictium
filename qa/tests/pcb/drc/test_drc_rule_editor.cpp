@@ -31,7 +31,7 @@
 #include <drc/rule_editor/drc_re_min_txt_ht_th_constraint_data.h>
 #include <drc/rule_editor/drc_re_allowed_orientation_constraint_data.h>
 #include <drc/rule_editor/drc_rule_editor_enums.h>
-#include <drc/rule_editor/drc_re_numeric_constraint_types.h> 
+#include <drc/rule_editor/drc_re_numeric_constraint_types.h>
 #include <drc/drc_rule.h>
 #include <drc/rule_editor/drc_re_base_constraint_data.h>
 #include <drc/rule_editor/drc_re_numeric_input_constraint_data.h>
@@ -94,7 +94,7 @@ BOOST_AUTO_TEST_CASE( ShowMatchesIgnoresPairTokensInStringLiterals )
     DRC_CONSTRAINT constraint( COURTYARD_CLEARANCE_CONSTRAINT );
     rule->AddConstraint( constraint );
 
-    DRC_ENGINE engine( &board, &board.GetDesignSettings() );
+    DRC_ENGINE               engine( &board, &board.GetDesignSettings() );
     std::vector<BOARD_ITEM*> matches = engine.GetItemsMatchingRule( rule, nullptr );
 
     BOOST_REQUIRE_EQUAL( matches.size(), 1u );
@@ -252,15 +252,14 @@ BOOST_AUTO_TEST_CASE( SaveBoolRules )
 
 BOOST_AUTO_TEST_CASE( ParseRulesCategories )
 {
-    wxString rules =
-        "(version 1)\n"
-        "(rule \"Clearance Rule\"\n"
-        "\t(constraint clearance (min 0.2mm))\n"
-        "\t(condition \"A.NetClass == 'Power'\"))\n"
-        "(rule \"Via Style Rule\"\n"
-        "\t(constraint via_diameter (min 0.5mm))\n"
-        "\t(constraint hole_size (min 0.3mm))\n"
-        "\t(condition \"A.NetClass == 'Power'\"))\n";
+    wxString rules = "(version 1)\n"
+                     "(rule \"Clearance Rule\"\n"
+                     "\t(constraint clearance (min 0.2mm))\n"
+                     "\t(condition \"A.NetClass == 'Power'\"))\n"
+                     "(rule \"Via Style Rule\"\n"
+                     "\t(constraint via_diameter (min 0.5mm))\n"
+                     "\t(constraint hole_size (min 0.3mm))\n"
+                     "\t(condition \"A.NetClass == 'Power'\"))\n";
 
     auto parsedRules = DRC_RULE_EDITOR_UTILS::ParseRules( rules );
 
@@ -292,19 +291,20 @@ BOOST_AUTO_TEST_CASE( FactoryRegistration )
     // Register a custom parser for 'clearance' to override default
     bool parserCalled = false;
     DRC_RULE_EDITOR_UTILS::RegisterRuleConverter(
-        [&]( const std::shared_ptr<DRC_RULE>& aRule ) -> std::shared_ptr<DRC_RE_BASE_CONSTRAINT_DATA>
-        {
-            if( aRule->FindConstraint( CLEARANCE_CONSTRAINT ) )
+            [&]( const std::shared_ptr<DRC_RULE>& aRule ) -> std::shared_ptr<DRC_RE_BASE_CONSTRAINT_DATA>
             {
-                parserCalled = true;
-                auto data = std::make_shared<DRC_RE_CUSTOM_RULE_CONSTRAINT_DATA>( 0, aRule->m_Name );
-                data->SetConstraintCode( "custom_clearance" );
-                return data;
-            }
-            return nullptr;
-        } );
+                if( aRule->FindConstraint( CLEARANCE_CONSTRAINT ) )
+                {
+                    parserCalled = true;
+                    auto data = std::make_shared<DRC_RE_CUSTOM_RULE_CONSTRAINT_DATA>( 0, aRule->m_Name );
+                    data->SetConstraintCode( "custom_clearance" );
+                    return data;
+                }
+                return nullptr;
+            } );
 
-    wxString ruleText = "(version 1) (rule \"Test Rule\" (constraint clearance (min 1.0mm)) (condition \"A.Type == 'Pad'\"))";
+    wxString ruleText =
+            "(version 1) (rule \"Test Rule\" (constraint clearance (min 1.0mm)) (condition \"A.Type == 'Pad'\"))";
     auto parsedRules = DRC_RULE_EDITOR_UTILS::ParseRules( ruleText );
 
     BOOST_CHECK( parserCalled );
@@ -413,25 +413,24 @@ BOOST_AUTO_TEST_CASE( EditedRulesKeepTheirLayers )
     BOOST_REQUIRE( board );
     BOOST_REQUIRE( board->GetLayerName( F_Cu ) == wxS( "top_layer" ) );
 
-    auto layersByRule =
-            []( const wxString& aText )
-            {
-                DRC_RULES_PARSER                       parser( aText, wxS( "issue24211" ) );
-                WX_STRING_REPORTER                     reporter;
-                std::vector<std::shared_ptr<DRC_RULE>> rules;
+    auto layersByRule = []( const wxString& aText )
+    {
+        DRC_RULES_PARSER                       parser( aText, wxS( "issue24211" ) );
+        WX_STRING_REPORTER                     reporter;
+        std::vector<std::shared_ptr<DRC_RULE>> rules;
 
-                parser.Parse( rules, &reporter );
+        parser.Parse( rules, &reporter );
 
-                BOOST_CHECK_MESSAGE( !reporter.HasMessageOfSeverity( RPT_SEVERITY_ERROR ),
-                                     reporter.GetMessages().ToStdString() << aText.ToStdString() );
+        BOOST_CHECK_MESSAGE( !reporter.HasMessageOfSeverity( RPT_SEVERITY_ERROR ), reporter.GetMessages().ToStdString()
+                                                                                           << aText.ToStdString() );
 
-                std::map<wxString, LSET> layers;
+        std::map<wxString, LSET> layers;
 
-                for( const std::shared_ptr<DRC_RULE>& rule : rules )
-                    layers[rule->m_Name] = rule->m_LayerCondition;
+        for( const std::shared_ptr<DRC_RULE>& rule : rules )
+            layers[rule->m_Name] = rule->m_LayerCondition;
 
-                return layers;
-            };
+        return layers;
+    };
 
     wxString original;
     wxFFile  file( path + ".kicad_dru", "r" );
@@ -481,22 +480,24 @@ BOOST_AUTO_TEST_CASE( FactoryOverwrite )
 {
     // Register a parser
     DRC_RULE_EDITOR_UTILS::RegisterRuleConverter(
-        []( const std::shared_ptr<DRC_RULE>& aRule ) -> std::shared_ptr<DRC_RE_BASE_CONSTRAINT_DATA> {
-            if( aRule->m_Name == "Test" )
-                return std::make_shared<DRC_RE_CUSTOM_RULE_CONSTRAINT_DATA>( 0, aRule->m_Name + "_1" );
-            return nullptr;
-        } );
+            []( const std::shared_ptr<DRC_RULE>& aRule ) -> std::shared_ptr<DRC_RE_BASE_CONSTRAINT_DATA>
+            {
+                if( aRule->m_Name == "Test" )
+                    return std::make_shared<DRC_RE_CUSTOM_RULE_CONSTRAINT_DATA>( 0, aRule->m_Name + "_1" );
+                return nullptr;
+            } );
 
     // Overwrite it (prepend)
     DRC_RULE_EDITOR_UTILS::RegisterRuleConverter(
-        []( const std::shared_ptr<DRC_RULE>& aRule ) -> std::shared_ptr<DRC_RE_BASE_CONSTRAINT_DATA> {
-            if( aRule->m_Name == "Test" )
-                return std::make_shared<DRC_RE_CUSTOM_RULE_CONSTRAINT_DATA>( 0, aRule->m_Name + "_2" );
-            return nullptr;
-        } );
+            []( const std::shared_ptr<DRC_RULE>& aRule ) -> std::shared_ptr<DRC_RE_BASE_CONSTRAINT_DATA>
+            {
+                if( aRule->m_Name == "Test" )
+                    return std::make_shared<DRC_RE_CUSTOM_RULE_CONSTRAINT_DATA>( 0, aRule->m_Name + "_2" );
+                return nullptr;
+            } );
 
     wxString ruleText = "(version 1) (rule \"Test\" (constraint clearance (min 1.0mm)))";
-    auto parsedRules = DRC_RULE_EDITOR_UTILS::ParseRules( ruleText );
+    auto     parsedRules = DRC_RULE_EDITOR_UTILS::ParseRules( ruleText );
 
     BOOST_REQUIRE_EQUAL( parsedRules.size(), 1 );
     BOOST_CHECK_EQUAL( parsedRules[0]->GetRuleName(), "Test_2" );
@@ -1021,7 +1022,7 @@ BOOST_AUTO_TEST_CASE( PanelMatcherExactMatchViaStyle )
     holeSize.Value().SetMax( 400000 );
     rule.AddConstraint( holeSize );
 
-    DRC_PANEL_MATCHER matcher;
+    DRC_PANEL_MATCHER            matcher;
     std::vector<DRC_PANEL_MATCH> matches = matcher.MatchRule( rule );
 
     BOOST_REQUIRE_EQUAL( matches.size(), 1 );
@@ -1040,7 +1041,7 @@ BOOST_AUTO_TEST_CASE( PanelMatcherPartialMatchViaDiameter )
     viaDia.Value().SetMin( 500000 );
     rule.AddConstraint( viaDia );
 
-    DRC_PANEL_MATCHER matcher;
+    DRC_PANEL_MATCHER            matcher;
     std::vector<DRC_PANEL_MATCH> matches = matcher.MatchRule( rule );
 
     BOOST_REQUIRE_EQUAL( matches.size(), 1 );
@@ -1066,7 +1067,7 @@ BOOST_AUTO_TEST_CASE( PanelMatcherSplitRule )
     clearance.Value().SetMin( 150000 );
     rule.AddConstraint( clearance );
 
-    DRC_PANEL_MATCHER matcher;
+    DRC_PANEL_MATCHER            matcher;
     std::vector<DRC_PANEL_MATCH> matches = matcher.MatchRule( rule );
 
     BOOST_REQUIRE_EQUAL( matches.size(), 2 );
@@ -1098,7 +1099,7 @@ BOOST_AUTO_TEST_CASE( PanelMatcherPriorityDiffPairOverRoutingWidth )
     diffGap.Value().SetMax( 200000 );
     rule.AddConstraint( diffGap );
 
-    DRC_PANEL_MATCHER matcher;
+    DRC_PANEL_MATCHER            matcher;
     std::vector<DRC_PANEL_MATCH> matches = matcher.MatchRule( rule );
 
     BOOST_REQUIRE_EQUAL( matches.size(), 1 );
@@ -1124,7 +1125,7 @@ BOOST_AUTO_TEST_CASE( PanelMatcherDiffPairWithOptionalUncoupled )
     uncoupled.Value().SetMax( 5000000 );
     rule.AddConstraint( uncoupled );
 
-    DRC_PANEL_MATCHER matcher;
+    DRC_PANEL_MATCHER            matcher;
     std::vector<DRC_PANEL_MATCH> matches = matcher.MatchRule( rule );
 
     BOOST_REQUIRE_EQUAL( matches.size(), 1 );
@@ -1146,7 +1147,7 @@ BOOST_AUTO_TEST_CASE( PanelMatcherTrackWidthOnly )
     trackWidth.Value().SetMax( 300000 );
     rule.AddConstraint( trackWidth );
 
-    DRC_PANEL_MATCHER matcher;
+    DRC_PANEL_MATCHER            matcher;
     std::vector<DRC_PANEL_MATCH> matches = matcher.MatchRule( rule );
 
     BOOST_REQUIRE_EQUAL( matches.size(), 1 );
@@ -1167,7 +1168,7 @@ BOOST_AUTO_TEST_CASE( PanelMatcherTextHeightAndThickness )
     textThickness.Value().SetMin( 150000 );
     rule.AddConstraint( textThickness );
 
-    DRC_PANEL_MATCHER matcher;
+    DRC_PANEL_MATCHER            matcher;
     std::vector<DRC_PANEL_MATCH> matches = matcher.MatchRule( rule );
 
     BOOST_REQUIRE_EQUAL( matches.size(), 1 );
@@ -1186,7 +1187,7 @@ BOOST_AUTO_TEST_CASE( PanelMatcherLengthConstraint )
     length.Value().SetMax( 50000000 );
     rule.AddConstraint( length );
 
-    DRC_PANEL_MATCHER matcher;
+    DRC_PANEL_MATCHER            matcher;
     std::vector<DRC_PANEL_MATCH> matches = matcher.MatchRule( rule );
 
     BOOST_REQUIRE_EQUAL( matches.size(), 1 );
@@ -1209,7 +1210,7 @@ BOOST_AUTO_TEST_CASE( PanelMatcherLengthAndSkewConstraint )
     skew.Value().SetMax( 1000000 );
     rule.AddConstraint( skew );
 
-    DRC_PANEL_MATCHER matcher;
+    DRC_PANEL_MATCHER            matcher;
     std::vector<DRC_PANEL_MATCH> matches = matcher.MatchRule( rule );
 
     BOOST_REQUIRE_EQUAL( matches.size(), 1 );
@@ -1223,7 +1224,7 @@ BOOST_AUTO_TEST_CASE( PanelMatcherEmptyRule )
     // Test: Rule with no constraints → no matches
     DRC_RULE rule( "EmptyRule" );
 
-    DRC_PANEL_MATCHER matcher;
+    DRC_PANEL_MATCHER            matcher;
     std::vector<DRC_PANEL_MATCH> matches = matcher.MatchRule( rule );
 
     BOOST_CHECK_EQUAL( matches.size(), 0 );
@@ -1267,13 +1268,12 @@ BOOST_AUTO_TEST_CASE( PanelMatcherGetPanelForConstraint )
 BOOST_AUTO_TEST_CASE( RuleLoaderViaStyleFromText )
 {
     // Test: Load a via style rule from text and verify values
-    wxString ruleText =
-        "(version 1)\n"
-        "(rule \"Via Test\"\n"
-        "    (constraint via_diameter (min 0.5mm) (opt 0.6mm) (max 0.8mm))\n"
-        "    (constraint hole_size (min 0.2mm) (opt 0.3mm) (max 0.4mm)))";
+    wxString ruleText = "(version 1)\n"
+                        "(rule \"Via Test\"\n"
+                        "    (constraint via_diameter (min 0.5mm) (opt 0.6mm) (max 0.8mm))\n"
+                        "    (constraint hole_size (min 0.2mm) (opt 0.3mm) (max 0.4mm)))";
 
-    DRC_RULE_LOADER loader;
+    DRC_RULE_LOADER                        loader;
     std::vector<DRC_RE_LOADED_PANEL_ENTRY> entries = loader.LoadFromString( ruleText );
 
     BOOST_REQUIRE_EQUAL( entries.size(), 1 );
@@ -1292,12 +1292,11 @@ BOOST_AUTO_TEST_CASE( RuleLoaderViaStyleFromText )
 BOOST_AUTO_TEST_CASE( RuleLoaderRoutingWidthFromText )
 {
     // Test: Load a routing width rule from text
-    wxString ruleText =
-        "(version 1)\n"
-        "(rule \"Track Test\"\n"
-        "    (constraint track_width (min 0.2mm) (opt 0.25mm) (max 0.3mm)))";
+    wxString ruleText = "(version 1)\n"
+                        "(rule \"Track Test\"\n"
+                        "    (constraint track_width (min 0.2mm) (opt 0.25mm) (max 0.3mm)))";
 
-    DRC_RULE_LOADER loader;
+    DRC_RULE_LOADER                        loader;
     std::vector<DRC_RE_LOADED_PANEL_ENTRY> entries = loader.LoadFromString( ruleText );
 
     BOOST_REQUIRE_EQUAL( entries.size(), 1 );
@@ -1314,14 +1313,13 @@ BOOST_AUTO_TEST_CASE( RuleLoaderRoutingWidthFromText )
 BOOST_AUTO_TEST_CASE( RuleLoaderDiffPairFromText )
 {
     // Test: Load a diff pair rule from text
-    wxString ruleText =
-        "(version 1)\n"
-        "(rule \"Diff Pair Test\"\n"
-        "    (constraint track_width (min 0.2mm) (opt 0.25mm) (max 0.3mm))\n"
-        "    (constraint diff_pair_gap (min 0.1mm) (opt 0.15mm) (max 0.2mm))\n"
-        "    (constraint diff_pair_uncoupled (max 5mm)))";
+    wxString ruleText = "(version 1)\n"
+                        "(rule \"Diff Pair Test\"\n"
+                        "    (constraint track_width (min 0.2mm) (opt 0.25mm) (max 0.3mm))\n"
+                        "    (constraint diff_pair_gap (min 0.1mm) (opt 0.15mm) (max 0.2mm))\n"
+                        "    (constraint diff_pair_uncoupled (max 5mm)))";
 
-    DRC_RULE_LOADER loader;
+    DRC_RULE_LOADER                        loader;
     std::vector<DRC_RE_LOADED_PANEL_ENTRY> entries = loader.LoadFromString( ruleText );
 
     BOOST_REQUIRE_EQUAL( entries.size(), 1 );
@@ -1340,14 +1338,13 @@ BOOST_AUTO_TEST_CASE( RuleLoaderDiffPairFromText )
 BOOST_AUTO_TEST_CASE( RuleLoaderSplitRuleFromText )
 {
     // Test: Load a rule that splits into multiple panels
-    wxString ruleText =
-        "(version 1)\n"
-        "(rule \"Split Test\"\n"
-        "    (constraint via_diameter (min 0.5mm))\n"
-        "    (constraint hole_size (min 0.2mm))\n"
-        "    (constraint clearance (min 0.15mm)))";
+    wxString ruleText = "(version 1)\n"
+                        "(rule \"Split Test\"\n"
+                        "    (constraint via_diameter (min 0.5mm))\n"
+                        "    (constraint hole_size (min 0.2mm))\n"
+                        "    (constraint clearance (min 0.15mm)))";
 
-    DRC_RULE_LOADER loader;
+    DRC_RULE_LOADER                        loader;
     std::vector<DRC_RE_LOADED_PANEL_ENTRY> entries = loader.LoadFromString( ruleText );
 
     BOOST_REQUIRE_EQUAL( entries.size(), 2 );
@@ -1370,15 +1367,14 @@ BOOST_AUTO_TEST_CASE( RuleLoaderVmeWrenClearanceUnderFpga )
     // Test: Load the clearance_under_fpga rule from vme-wren demo which should split
     // This rule has: clearance, hole_size, via_diameter
     // Should split into: VIA_STYLE (hole_size + via_diameter) + MINIMUM_CLEARANCE (clearance)
-    wxString ruleText =
-        "(version 1)\n"
-        "(rule \"clearance_under_fpga\"\n"
-        "    (constraint clearance (min 0.1mm))\n"
-        "    (constraint hole_size (min 0.2mm))\n"
-        "    (constraint via_diameter (min 0.4mm))\n"
-        "    (condition \"A.intersectsArea('underFPGA') || A.intersectsArea('underDDR')\"))";
+    wxString ruleText = "(version 1)\n"
+                        "(rule \"clearance_under_fpga\"\n"
+                        "    (constraint clearance (min 0.1mm))\n"
+                        "    (constraint hole_size (min 0.2mm))\n"
+                        "    (constraint via_diameter (min 0.4mm))\n"
+                        "    (condition \"A.intersectsArea('underFPGA') || A.intersectsArea('underDDR')\"))";
 
-    DRC_RULE_LOADER loader;
+    DRC_RULE_LOADER                        loader;
     std::vector<DRC_RE_LOADED_PANEL_ENTRY> entries = loader.LoadFromString( ruleText );
 
     // Should produce 2 entries from the split
@@ -1409,19 +1405,19 @@ BOOST_AUTO_TEST_CASE( RuleLoaderVmeWrenClearanceUnderFpga )
 BOOST_AUTO_TEST_CASE( RuleLoaderTextHeightThicknessFromText )
 {
     // Test: Load text height and thickness rule
-    wxString ruleText =
-        "(version 1)\n"
-        "(rule \"Text Test\"\n"
-        "    (constraint text_height (min 1mm))\n"
-        "    (constraint line_width (min 0.15mm)))";
+    wxString ruleText = "(version 1)\n"
+                        "(rule \"Text Test\"\n"
+                        "    (constraint text_height (min 1mm))\n"
+                        "    (constraint line_width (min 0.15mm)))";
 
-    DRC_RULE_LOADER loader;
+    DRC_RULE_LOADER                        loader;
     std::vector<DRC_RE_LOADED_PANEL_ENTRY> entries = loader.LoadFromString( ruleText );
 
     BOOST_REQUIRE_EQUAL( entries.size(), 1 );
     BOOST_CHECK_EQUAL( entries[0].panelType, MINIMUM_TEXT_HEIGHT_AND_THICKNESS );
 
-    auto textData = std::dynamic_pointer_cast<DRC_RE_MINIMUM_TEXT_HEIGHT_THICKNESS_CONSTRAINT_DATA>( entries[0].constraintData );
+    auto textData = std::dynamic_pointer_cast<DRC_RE_MINIMUM_TEXT_HEIGHT_THICKNESS_CONSTRAINT_DATA>(
+            entries[0].constraintData );
     BOOST_REQUIRE( textData );
 
     BOOST_CHECK_CLOSE( textData->GetMinTextHeight(), 1.0, 0.0001 );
@@ -1431,13 +1427,12 @@ BOOST_AUTO_TEST_CASE( RuleLoaderTextHeightThicknessFromText )
 BOOST_AUTO_TEST_CASE( RuleLoaderTextLineWidthWithMaxFallsBackToCustom )
 {
     // The text panel saves only minimums, so the max must not be dropped on edit
-    wxString ruleText =
-        "(version 1)\n"
-        "(rule \"Text Test\"\n"
-        "    (constraint text_height (min 1mm))\n"
-        "    (constraint line_width (min 0.15mm) (max 0.3mm)))";
+    wxString ruleText = "(version 1)\n"
+                        "(rule \"Text Test\"\n"
+                        "    (constraint text_height (min 1mm))\n"
+                        "    (constraint line_width (min 0.15mm) (max 0.3mm)))";
 
-    DRC_RULE_LOADER loader;
+    DRC_RULE_LOADER                        loader;
     std::vector<DRC_RE_LOADED_PANEL_ENTRY> entries = loader.LoadFromString( ruleText );
 
     BOOST_REQUIRE_EQUAL( entries.size(), 1 );
@@ -1447,12 +1442,11 @@ BOOST_AUTO_TEST_CASE( RuleLoaderTextLineWidthWithMaxFallsBackToCustom )
 BOOST_AUTO_TEST_CASE( RuleLoaderAbsoluteLengthFromText )
 {
     // Test: Load absolute length rule with min/opt/max
-    wxString ruleText =
-        "(version 1)\n"
-        "(rule \"Length Test\"\n"
-        "    (constraint length (min 10mm) (opt 30mm) (max 50mm)))";
+    wxString ruleText = "(version 1)\n"
+                        "(rule \"Length Test\"\n"
+                        "    (constraint length (min 10mm) (opt 30mm) (max 50mm)))";
 
-    DRC_RULE_LOADER loader;
+    DRC_RULE_LOADER                        loader;
     std::vector<DRC_RE_LOADED_PANEL_ENTRY> entries = loader.LoadFromString( ruleText );
 
     BOOST_REQUIRE_EQUAL( entries.size(), 1 );
@@ -1469,13 +1463,12 @@ BOOST_AUTO_TEST_CASE( RuleLoaderAbsoluteLengthFromText )
 BOOST_AUTO_TEST_CASE( RuleLoaderMatchedLengthWithSkew )
 {
     // Rule with length + skew should load as MATCHED_LENGTH_DIFF_PAIR and preserve skew
-    wxString ruleText =
-        "(version 1)\n"
-        "(rule \"DP Length Match\"\n"
-        "    (constraint length (min 10mm) (opt 30mm) (max 50mm))\n"
-        "    (constraint skew (max 1mm)))";
+    wxString ruleText = "(version 1)\n"
+                        "(rule \"DP Length Match\"\n"
+                        "    (constraint length (min 10mm) (opt 30mm) (max 50mm))\n"
+                        "    (constraint skew (max 1mm)))";
 
-    DRC_RULE_LOADER loader;
+    DRC_RULE_LOADER                        loader;
     std::vector<DRC_RE_LOADED_PANEL_ENTRY> entries = loader.LoadFromString( ruleText );
 
     BOOST_REQUIRE_EQUAL( entries.size(), 1 );
@@ -1495,20 +1488,19 @@ BOOST_AUTO_TEST_CASE( RuleLoaderMatchedLengthWithSkew )
 BOOST_AUTO_TEST_CASE( RuleLoaderMatchedLengthRoundTrip )
 {
     // Verify length+skew rule round-trips without losing skew
-    wxString ruleText =
-        "(version 1)\n"
-        "(rule \"DP Match RT\"\n"
-        "    (constraint length (min 10mm) (opt 30mm) (max 50mm))\n"
-        "    (constraint skew (max 2.5mm)))";
+    wxString ruleText = "(version 1)\n"
+                        "(rule \"DP Match RT\"\n"
+                        "    (constraint length (min 10mm) (opt 30mm) (max 50mm))\n"
+                        "    (constraint skew (max 2.5mm)))";
 
-    DRC_RULE_LOADER loader;
+    DRC_RULE_LOADER                        loader;
     std::vector<DRC_RE_LOADED_PANEL_ENTRY> entries = loader.LoadFromString( ruleText );
 
     BOOST_REQUIRE_EQUAL( entries.size(), 1 );
     entries[0].wasEdited = true;
 
     DRC_RULE_SAVER saver;
-    wxString savedText = saver.GenerateRulesText( entries, nullptr );
+    wxString       savedText = saver.GenerateRulesText( entries, nullptr );
 
     BOOST_CHECK( savedText.Contains( "length" ) );
     BOOST_CHECK( savedText.Contains( "skew" ) );
@@ -1601,13 +1593,12 @@ BOOST_AUTO_TEST_CASE( RuleLoaderMatchedLengthWithoutWithinDiffPairs )
 BOOST_AUTO_TEST_CASE( RuleLoaderWithCondition )
 {
     // Test: Load rule with condition
-    wxString ruleText =
-        "(version 1)\n"
-        "(rule \"Conditional Test\"\n"
-        "    (condition \"A.NetClass == 'Power'\")\n"
-        "    (constraint clearance (min 0.3mm)))";
+    wxString ruleText = "(version 1)\n"
+                        "(rule \"Conditional Test\"\n"
+                        "    (condition \"A.NetClass == 'Power'\")\n"
+                        "    (constraint clearance (min 0.3mm)))";
 
-    DRC_RULE_LOADER loader;
+    DRC_RULE_LOADER                        loader;
     std::vector<DRC_RE_LOADED_PANEL_ENTRY> entries = loader.LoadFromString( ruleText );
 
     BOOST_REQUIRE_EQUAL( entries.size(), 1 );
@@ -1628,7 +1619,7 @@ BOOST_AUTO_TEST_CASE( RuleLoaderMultipleRules )
                         "    (constraint via_diameter (min 0.5mm))\n"
                         "    (constraint hole_size (min 0.3mm)))";
 
-    DRC_RULE_LOADER loader;
+    DRC_RULE_LOADER                        loader;
     std::vector<DRC_RE_LOADED_PANEL_ENTRY> entries = loader.LoadFromString( ruleText );
 
     BOOST_REQUIRE_EQUAL( entries.size(), 3 );
@@ -1646,11 +1637,10 @@ BOOST_AUTO_TEST_CASE( RuleLoaderMultipleRules )
 BOOST_AUTO_TEST_CASE( RuleLoaderEmptyRule )
 {
     // Test: Rule with no constraints creates custom rule fallback
-    wxString ruleText =
-        "(version 1)\n"
-        "(rule \"Empty Rule\")";
+    wxString ruleText = "(version 1)\n"
+                        "(rule \"Empty Rule\")";
 
-    DRC_RULE_LOADER loader;
+    DRC_RULE_LOADER                        loader;
     std::vector<DRC_RE_LOADED_PANEL_ENTRY> entries = loader.LoadFromString( ruleText );
 
     BOOST_REQUIRE_EQUAL( entries.size(), 1 );
@@ -1663,7 +1653,7 @@ BOOST_AUTO_TEST_CASE( RuleLoaderInvalidText )
     // Test: Invalid rule text returns empty vector
     wxString ruleText = "not valid rule text at all";
 
-    DRC_RULE_LOADER loader;
+    DRC_RULE_LOADER                        loader;
     std::vector<DRC_RE_LOADED_PANEL_ENTRY> entries = loader.LoadFromString( ruleText );
 
     BOOST_CHECK_EQUAL( entries.size(), 0 );
@@ -1672,16 +1662,15 @@ BOOST_AUTO_TEST_CASE( RuleLoaderInvalidText )
 BOOST_AUTO_TEST_CASE( RuleLoaderNumericConstraints )
 {
     // Test various numeric constraints map to correct panels
-    wxString ruleText =
-        "(version 1)\n"
-        "(rule \"Edge Clearance\"\n"
-        "    (constraint edge_clearance (min 0.5mm)))\n"
-        "(rule \"Hole Clearance\"\n"
-        "    (constraint hole_clearance (min 0.3mm)))\n"
-        "(rule \"Courtyard\"\n"
-        "    (constraint courtyard_clearance (min 0.25mm)))";
+    wxString ruleText = "(version 1)\n"
+                        "(rule \"Edge Clearance\"\n"
+                        "    (constraint edge_clearance (min 0.5mm)))\n"
+                        "(rule \"Hole Clearance\"\n"
+                        "    (constraint hole_clearance (min 0.3mm)))\n"
+                        "(rule \"Courtyard\"\n"
+                        "    (constraint courtyard_clearance (min 0.25mm)))";
 
-    DRC_RULE_LOADER loader;
+    DRC_RULE_LOADER                        loader;
     std::vector<DRC_RE_LOADED_PANEL_ENTRY> entries = loader.LoadFromString( ruleText );
 
     BOOST_REQUIRE_EQUAL( entries.size(), 3 );
@@ -1776,9 +1765,9 @@ BOOST_AUTO_TEST_CASE( RuleSaverBasicGeneration )
     numericData->SetNumericInputValue( 0.2 );
     entry.constraintData = numericData;
 
-    DRC_RULE_SAVER saver;
+    DRC_RULE_SAVER                         saver;
     std::vector<DRC_RE_LOADED_PANEL_ENTRY> entries = { entry };
-    wxString result = saver.GenerateRulesText( entries, nullptr );
+    wxString                               result = saver.GenerateRulesText( entries, nullptr );
 
     BOOST_CHECK( result.Contains( "(version 2)" ) );
     BOOST_CHECK( result.Contains( "TestClearance" ) );
@@ -1800,9 +1789,9 @@ BOOST_AUTO_TEST_CASE( RuleSaverRoundTripPreservation )
     numericData->SetNumericInputValue( 0.5 );
     entry.constraintData = numericData;
 
-    DRC_RULE_SAVER saver;
+    DRC_RULE_SAVER                         saver;
     std::vector<DRC_RE_LOADED_PANEL_ENTRY> entries = { entry };
-    wxString result = saver.GenerateRulesText( entries, nullptr );
+    wxString                               result = saver.GenerateRulesText( entries, nullptr );
 
     BOOST_CHECK( result.Contains( entry.originalRuleText ) );
 }
@@ -1822,9 +1811,9 @@ BOOST_AUTO_TEST_CASE( RuleSaverEditedRuleRegenerated )
     numericData->SetNumericInputValue( 0.3 );
     entry.constraintData = numericData;
 
-    DRC_RULE_SAVER saver;
+    DRC_RULE_SAVER                         saver;
     std::vector<DRC_RE_LOADED_PANEL_ENTRY> entries = { entry };
-    wxString result = saver.GenerateRulesText( entries, nullptr );
+    wxString                               result = saver.GenerateRulesText( entries, nullptr );
 
     // Original text should NOT be preserved since wasEdited is true
     BOOST_CHECK( !result.Contains( "0.5mm" ) );
@@ -1847,9 +1836,9 @@ BOOST_AUTO_TEST_CASE( RuleSaverViaStyleRule )
     entry.constraintData = viaData;
     entry.wasEdited = true;
 
-    DRC_RULE_SAVER saver;
+    DRC_RULE_SAVER                         saver;
     std::vector<DRC_RE_LOADED_PANEL_ENTRY> entries = { entry };
-    wxString result = saver.GenerateRulesText( entries, nullptr );
+    wxString                               result = saver.GenerateRulesText( entries, nullptr );
 
     BOOST_CHECK( result.Contains( "ViaTest" ) );
     BOOST_CHECK( result.Contains( "via_diameter" ) );
@@ -1884,7 +1873,7 @@ BOOST_AUTO_TEST_CASE( RuleSaverMultipleEntries )
     entries.push_back( entry2 );
 
     DRC_RULE_SAVER saver;
-    wxString result = saver.GenerateRulesText( entries, nullptr );
+    wxString       result = saver.GenerateRulesText( entries, nullptr );
 
     // Both rules should appear
     BOOST_CHECK( result.Contains( "RuleA" ) );
@@ -1912,9 +1901,9 @@ BOOST_AUTO_TEST_CASE( RuleSaverWithCondition )
     entry.constraintData = numericData;
     entry.wasEdited = true;
 
-    DRC_RULE_SAVER saver;
+    DRC_RULE_SAVER                         saver;
     std::vector<DRC_RE_LOADED_PANEL_ENTRY> entries = { entry };
-    wxString result = saver.GenerateRulesText( entries, nullptr );
+    wxString                               result = saver.GenerateRulesText( entries, nullptr );
 
     BOOST_CHECK( result.Contains( "ConditionalRule" ) );
     BOOST_CHECK( result.Contains( "condition" ) );
@@ -1924,9 +1913,9 @@ BOOST_AUTO_TEST_CASE( RuleSaverWithCondition )
 BOOST_AUTO_TEST_CASE( RuleSaverEmptyEntries )
 {
     // Test: Empty entries vector
-    DRC_RULE_SAVER saver;
+    DRC_RULE_SAVER                         saver;
     std::vector<DRC_RE_LOADED_PANEL_ENTRY> entries;
-    wxString result = saver.GenerateRulesText( entries, nullptr );
+    wxString                               result = saver.GenerateRulesText( entries, nullptr );
 
     BOOST_CHECK( result.Contains( "(version 2)" ) );
     // Should have version header but nothing else
@@ -1942,9 +1931,9 @@ BOOST_AUTO_TEST_CASE( RuleSaverNullConstraintData )
     entry.constraintData = nullptr;
     entry.wasEdited = true;
 
-    DRC_RULE_SAVER saver;
+    DRC_RULE_SAVER                         saver;
     std::vector<DRC_RE_LOADED_PANEL_ENTRY> entries = { entry };
-    wxString result = saver.GenerateRulesText( entries, nullptr );
+    wxString                               result = saver.GenerateRulesText( entries, nullptr );
 
     // Should have version header but rule text is skipped
     BOOST_CHECK( result.Contains( "(version 2)" ) );
@@ -1954,12 +1943,11 @@ BOOST_AUTO_TEST_CASE( RuleSaverNullConstraintData )
 BOOST_AUTO_TEST_CASE( RuleSaverLoadSaveRoundTrip )
 {
     // Test: Full round-trip: Load → mark edited → Save → Load produces equivalent data
-    wxString originalText =
-        "(version 1)\n"
-        "(rule \"RoundTripTest\"\n"
-        "    (constraint clearance (min 0.25mm)))";
+    wxString originalText = "(version 1)\n"
+                            "(rule \"RoundTripTest\"\n"
+                            "    (constraint clearance (min 0.25mm)))";
 
-    DRC_RULE_LOADER loader;
+    DRC_RULE_LOADER                        loader;
     std::vector<DRC_RE_LOADED_PANEL_ENTRY> entries = loader.LoadFromString( originalText );
 
     BOOST_REQUIRE_EQUAL( entries.size(), 1 );
@@ -1970,7 +1958,7 @@ BOOST_AUTO_TEST_CASE( RuleSaverLoadSaveRoundTrip )
 
     // Save
     DRC_RULE_SAVER saver;
-    wxString savedText = saver.GenerateRulesText( entries, nullptr );
+    wxString       savedText = saver.GenerateRulesText( entries, nullptr );
 
     // Verify saved text is valid by reloading
     std::vector<DRC_RE_LOADED_PANEL_ENTRY> reloadedEntries = loader.LoadFromString( savedText );
@@ -2022,16 +2010,16 @@ BOOST_AUTO_TEST_CASE( RuleSaverPreservesQuotedNameWithSpaces )
     numericData->SetNumericInputValue( 0.085 );
     entry.constraintData = numericData;
 
-    DRC_RULE_SAVER saver;
+    DRC_RULE_SAVER                         saver;
     std::vector<DRC_RE_LOADED_PANEL_ENTRY> entries = { entry };
-    wxString result = saver.GenerateRulesText( entries, nullptr );
+    wxString                               result = saver.GenerateRulesText( entries, nullptr );
 
     // The saver must emit the name in quotes, not mangle it with underscores.
     BOOST_CHECK( result.Contains( wxS( "\"Annular width: LEDs\"" ) ) );
     BOOST_CHECK( !result.Contains( wxS( "Annular_width__LEDs" ) ) );
 
     // Reload the saved text and verify the rule name survives unchanged.
-    DRC_RULE_LOADER loader;
+    DRC_RULE_LOADER                        loader;
     std::vector<DRC_RE_LOADED_PANEL_ENTRY> reloaded = loader.LoadFromString( result );
 
     BOOST_REQUIRE_EQUAL( reloaded.size(), 1 );
@@ -2053,9 +2041,9 @@ BOOST_AUTO_TEST_CASE( RuleSaverPreservesBareSymbolNameUnquoted )
     numericData->SetNumericInputValue( 0.2 );
     entry.constraintData = numericData;
 
-    DRC_RULE_SAVER saver;
+    DRC_RULE_SAVER                         saver;
     std::vector<DRC_RE_LOADED_PANEL_ENTRY> entries = { entry };
-    wxString result = saver.GenerateRulesText( entries, nullptr );
+    wxString                               result = saver.GenerateRulesText( entries, nullptr );
 
     BOOST_CHECK( result.Contains( wxS( "(rule My_Bare_Rule-1.0\n" ) ) );
     BOOST_CHECK( !result.Contains( wxS( "\"My_Bare_Rule-1.0\"" ) ) );
@@ -2077,13 +2065,13 @@ BOOST_AUTO_TEST_CASE( RuleSaverQuotesNameStartingWithDigit )
     numericData->SetNumericInputValue( 0.2 );
     entry.constraintData = numericData;
 
-    DRC_RULE_SAVER saver;
+    DRC_RULE_SAVER                         saver;
     std::vector<DRC_RE_LOADED_PANEL_ENTRY> entries = { entry };
-    wxString result = saver.GenerateRulesText( entries, nullptr );
+    wxString                               result = saver.GenerateRulesText( entries, nullptr );
 
     BOOST_CHECK( result.Contains( wxS( "\"3.3\"" ) ) );
 
-    DRC_RULE_LOADER loader;
+    DRC_RULE_LOADER                        loader;
     std::vector<DRC_RE_LOADED_PANEL_ENTRY> reloaded = loader.LoadFromString( result );
     BOOST_REQUIRE_EQUAL( reloaded.size(), 1 );
     BOOST_CHECK_EQUAL( reloaded[0].ruleName, "3.3" );
@@ -2107,9 +2095,9 @@ BOOST_AUTO_TEST_CASE( RuleSaverDiffPairRule )
     entry.constraintData = dpData;
     entry.wasEdited = true;
 
-    DRC_RULE_SAVER saver;
+    DRC_RULE_SAVER                         saver;
     std::vector<DRC_RE_LOADED_PANEL_ENTRY> entries = { entry };
-    wxString result = saver.GenerateRulesText( entries, nullptr );
+    wxString                               result = saver.GenerateRulesText( entries, nullptr );
 
     BOOST_CHECK( result.Contains( "DiffPairTest" ) );
     BOOST_CHECK( result.Contains( "track_width" ) );
@@ -2124,16 +2112,15 @@ BOOST_AUTO_TEST_CASE( RuleSaverDiffPairRule )
 BOOST_AUTO_TEST_CASE( IntegrationLoadHoleClearanceRules )
 {
     // Test: Load issue6879.kicad_dru which has hole_clearance and hole constraints
-    wxString ruleText =
-        "(version 1)\n"
-        "(rule \"PTH to Track Clearance\"\n"
-        "    (constraint hole_clearance (min 1.0mm))\n"
-        "    (condition \"A.Type == 'Pad' && A.Pad_Type == 'Through-hole' && B.Type =='Track'\"))\n"
-        "(rule \"Max Drill Hole Size Mechanical\"\n"
-        "    (constraint hole (max 2.0mm))\n"
-        "    (condition \"A.Type == 'Pad'\"))";
+    wxString ruleText = "(version 1)\n"
+                        "(rule \"PTH to Track Clearance\"\n"
+                        "    (constraint hole_clearance (min 1.0mm))\n"
+                        "    (condition \"A.Type == 'Pad' && A.Pad_Type == 'Through-hole' && B.Type =='Track'\"))\n"
+                        "(rule \"Max Drill Hole Size Mechanical\"\n"
+                        "    (constraint hole (max 2.0mm))\n"
+                        "    (condition \"A.Type == 'Pad'\"))";
 
-    DRC_RULE_LOADER loader;
+    DRC_RULE_LOADER                        loader;
     std::vector<DRC_RE_LOADED_PANEL_ENTRY> entries = loader.LoadFromString( ruleText );
 
     BOOST_REQUIRE_GE( entries.size(), 2 );
@@ -2151,14 +2138,13 @@ BOOST_AUTO_TEST_CASE( IntegrationLoadHoleClearanceRules )
 BOOST_AUTO_TEST_CASE( IntegrationLoadEdgeClearanceWithSeverity )
 {
     // Test: Load severities.kicad_dru which has severity clause
-    wxString ruleText =
-        "(version 1)\n"
-        "(rule board_edge\n"
-        "    (constraint edge_clearance (min 1mm))\n"
-        "    (condition \"A.memberOf('board_edge')\")\n"
-        "    (severity ignore))";
+    wxString ruleText = "(version 1)\n"
+                        "(rule board_edge\n"
+                        "    (constraint edge_clearance (min 1mm))\n"
+                        "    (condition \"A.memberOf('board_edge')\")\n"
+                        "    (severity ignore))";
 
-    DRC_RULE_LOADER loader;
+    DRC_RULE_LOADER                        loader;
     std::vector<DRC_RE_LOADED_PANEL_ENTRY> entries = loader.LoadFromString( ruleText );
 
     BOOST_REQUIRE_EQUAL( entries.size(), 1 );
@@ -2170,16 +2156,15 @@ BOOST_AUTO_TEST_CASE( IntegrationLoadEdgeClearanceWithSeverity )
 BOOST_AUTO_TEST_CASE( IntegrationLoadConnectionWidthRules )
 {
     // Test: Load connection_width_rules.kicad_dru
-    wxString ruleText =
-        "(version 1)\n"
-        "(rule high_current_netclass\n"
-        "    (constraint connection_width (min 0.16mm))\n"
-        "    (condition \"A.NetClass == 'High_current'\"))\n"
-        "(rule high_current_area\n"
-        "    (constraint connection_width (min 0.16mm))\n"
-        "    (condition \"A.insideArea('high_current')\"))";
+    wxString ruleText = "(version 1)\n"
+                        "(rule high_current_netclass\n"
+                        "    (constraint connection_width (min 0.16mm))\n"
+                        "    (condition \"A.NetClass == 'High_current'\"))\n"
+                        "(rule high_current_area\n"
+                        "    (constraint connection_width (min 0.16mm))\n"
+                        "    (condition \"A.insideArea('high_current')\"))";
 
-    DRC_RULE_LOADER loader;
+    DRC_RULE_LOADER                        loader;
     std::vector<DRC_RE_LOADED_PANEL_ENTRY> entries = loader.LoadFromString( ruleText );
 
     BOOST_REQUIRE_EQUAL( entries.size(), 2 );
@@ -2197,15 +2182,14 @@ BOOST_AUTO_TEST_CASE( IntegrationSaveLoadRoundTripMultipleRules )
 {
     // Test: Load multiple rules, save, reload - verify equivalent data
     // Use rule names without spaces to avoid sanitization differences
-    wxString originalText =
-        "(version 1)\n"
-        "(rule ClearanceRule\n"
-        "    (constraint clearance (min 0.2mm))\n"
-        "    (condition \"A.NetClass == 'Power'\"))\n"
-        "(rule TrackWidthRule\n"
-        "    (constraint track_width (min 0.15mm) (opt 0.2mm) (max 0.3mm)))";
+    wxString originalText = "(version 1)\n"
+                            "(rule ClearanceRule\n"
+                            "    (constraint clearance (min 0.2mm))\n"
+                            "    (condition \"A.NetClass == 'Power'\"))\n"
+                            "(rule TrackWidthRule\n"
+                            "    (constraint track_width (min 0.15mm) (opt 0.2mm) (max 0.3mm)))";
 
-    DRC_RULE_LOADER loader;
+    DRC_RULE_LOADER                        loader;
     std::vector<DRC_RE_LOADED_PANEL_ENTRY> entries = loader.LoadFromString( originalText );
 
     BOOST_REQUIRE_EQUAL( entries.size(), 2 );
@@ -2216,7 +2200,7 @@ BOOST_AUTO_TEST_CASE( IntegrationSaveLoadRoundTripMultipleRules )
 
     // Save
     DRC_RULE_SAVER saver;
-    wxString savedText = saver.GenerateRulesText( entries, nullptr );
+    wxString       savedText = saver.GenerateRulesText( entries, nullptr );
 
     // Reload
     std::vector<DRC_RE_LOADED_PANEL_ENTRY> reloadedEntries = loader.LoadFromString( savedText );
@@ -2235,13 +2219,12 @@ BOOST_AUTO_TEST_CASE( IntegrationSaveLoadRoundTripMultipleRules )
 BOOST_AUTO_TEST_CASE( IntegrationSaveLoadViaStyleRoundTrip )
 {
     // Test: Via style rules round-trip correctly
-    wxString originalText =
-        "(version 1)\n"
-        "(rule \"Via Style\"\n"
-        "    (constraint via_diameter (min 0.5mm) (opt 0.6mm) (max 0.8mm))\n"
-        "    (constraint hole_size (min 0.2mm) (opt 0.3mm) (max 0.4mm)))";
+    wxString originalText = "(version 1)\n"
+                            "(rule \"Via Style\"\n"
+                            "    (constraint via_diameter (min 0.5mm) (opt 0.6mm) (max 0.8mm))\n"
+                            "    (constraint hole_size (min 0.2mm) (opt 0.3mm) (max 0.4mm)))";
 
-    DRC_RULE_LOADER loader;
+    DRC_RULE_LOADER                        loader;
     std::vector<DRC_RE_LOADED_PANEL_ENTRY> entries = loader.LoadFromString( originalText );
 
     BOOST_REQUIRE_EQUAL( entries.size(), 1 );
@@ -2256,7 +2239,7 @@ BOOST_AUTO_TEST_CASE( IntegrationSaveLoadViaStyleRoundTrip )
     // Mark as edited and save
     entries[0].wasEdited = true;
     DRC_RULE_SAVER saver;
-    wxString savedText = saver.GenerateRulesText( entries, nullptr );
+    wxString       savedText = saver.GenerateRulesText( entries, nullptr );
 
     // Reload and verify values preserved
     std::vector<DRC_RE_LOADED_PANEL_ENTRY> reloadedEntries = loader.LoadFromString( savedText );
@@ -2285,7 +2268,7 @@ BOOST_AUTO_TEST_CASE( IntegrationSplitRulePreservesOrder )
                         "(rule \"Rule C\"\n"
                         "    (constraint edge_clearance (min 0.3mm)))";
 
-    DRC_RULE_LOADER loader;
+    DRC_RULE_LOADER                        loader;
     std::vector<DRC_RE_LOADED_PANEL_ENTRY> entries = loader.LoadFromString( ruleText );
 
     // Rule B splits into VIA_STYLE and ROUTING_WIDTH
@@ -2317,14 +2300,14 @@ BOOST_AUTO_TEST_CASE( IntegrationSplitRulePreservesOrder )
             lastAIndex = i;
         else if( entries[i].ruleName == "Rule B" )
         {
-            if( (int)i < firstBIndex )
+            if( (int) i < firstBIndex )
                 firstBIndex = i;
 
             lastBIndex = i;
         }
         else if( entries[i].ruleName == "Rule C" )
         {
-            if( (int)i < firstCIndex )
+            if( (int) i < firstCIndex )
                 firstCIndex = i;
         }
     }
@@ -2425,8 +2408,8 @@ BOOST_AUTO_TEST_CASE( ItemFilterExcludesNetInfoAndGenerator )
     // This is a unit test for the switch statement in GetItemsMatchingCondition
 
     std::vector<KICAD_T> excludedTypes = { PCB_NETINFO_T, PCB_GENERATOR_T, PCB_GROUP_T };
-    std::vector<KICAD_T> includedTypes = { PCB_TRACE_T, PCB_VIA_T, PCB_PAD_T, PCB_FOOTPRINT_T,
-                                            PCB_ZONE_T, PCB_SHAPE_T, PCB_TEXT_T };
+    std::vector<KICAD_T> includedTypes = { PCB_TRACE_T, PCB_VIA_T,   PCB_PAD_T, PCB_FOOTPRINT_T,
+                                           PCB_ZONE_T,  PCB_SHAPE_T, PCB_TEXT_T };
 
     for( KICAD_T type : excludedTypes )
     {
@@ -2435,12 +2418,10 @@ BOOST_AUTO_TEST_CASE( ItemFilterExcludesNetInfoAndGenerator )
         case PCB_NETINFO_T:
         case PCB_GENERATOR_T:
         case PCB_GROUP_T:
-            BOOST_CHECK( true );  // These should be excluded (continue in real code)
+            BOOST_CHECK( true ); // These should be excluded (continue in real code)
             break;
 
-        default:
-            BOOST_FAIL( "Excluded type not handled in filter" );
-            break;
+        default: BOOST_FAIL( "Excluded type not handled in filter" ); break;
         }
     }
 
@@ -2450,12 +2431,10 @@ BOOST_AUTO_TEST_CASE( ItemFilterExcludesNetInfoAndGenerator )
         {
         case PCB_NETINFO_T:
         case PCB_GENERATOR_T:
-        case PCB_GROUP_T:
-            BOOST_FAIL( "Included type incorrectly matched by filter" );
-            break;
+        case PCB_GROUP_T: BOOST_FAIL( "Included type incorrectly matched by filter" ); break;
 
         default:
-            BOOST_CHECK( true );  // These should be included
+            BOOST_CHECK( true ); // These should be included
             break;
         }
     }
@@ -2479,9 +2458,9 @@ BOOST_AUTO_TEST_CASE( RuleSaverSilkToSoldermaskWithCondition )
     data->SetNumericInputValue( 0.15 );
     entry.constraintData = data;
 
-    DRC_RULE_SAVER saver;
+    DRC_RULE_SAVER                         saver;
     std::vector<DRC_RE_LOADED_PANEL_ENTRY> entries = { entry };
-    wxString result = saver.GenerateRulesText( entries, nullptr );
+    wxString                               result = saver.GenerateRulesText( entries, nullptr );
 
     // Should have a single merged condition, not two (condition ...) lines
     BOOST_CHECK( result.Contains( "L == 'F.Mask'" ) );
@@ -2489,7 +2468,7 @@ BOOST_AUTO_TEST_CASE( RuleSaverSilkToSoldermaskWithCondition )
     BOOST_CHECK( !result.Contains( "(layer" ) );
 
     // Count occurrences of "(condition" — must be exactly one
-    int condCount = 0;
+    int    condCount = 0;
     size_t pos = 0;
     while( ( pos = result.find( "(condition", pos ) ) != wxString::npos )
     {
@@ -2515,9 +2494,9 @@ BOOST_AUTO_TEST_CASE( RuleSaverSilkToSoldermaskNoExtraCondition )
     data->SetNumericInputValue( 0.1 );
     entry.constraintData = data;
 
-    DRC_RULE_SAVER saver;
+    DRC_RULE_SAVER                         saver;
     std::vector<DRC_RE_LOADED_PANEL_ENTRY> entries = { entry };
-    wxString result = saver.GenerateRulesText( entries, nullptr );
+    wxString                               result = saver.GenerateRulesText( entries, nullptr );
 
     BOOST_CHECK( result.Contains( "L == 'B.Mask'" ) );
     BOOST_CHECK( result.Contains( "(condition" ) );

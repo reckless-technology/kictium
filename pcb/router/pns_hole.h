@@ -68,7 +68,7 @@ public:
 
     const SHAPE* Shape( int aLayer [[maybe_unused]] ) const override { return m_holeShape; }
 
-    void SetParentPadVia( ITEM* aParent ) { m_parentPadVia = aParent; }
+    void  SetParentPadVia( ITEM* aParent ) { m_parentPadVia = aParent; }
     ITEM* ParentPadVia() const override { return m_parentPadVia; }
 
     BOARD_ITEM* BoardItem() const override

@@ -46,11 +46,7 @@ class SIM_MODEL_RAW_SPICE : public SIM_MODEL
 public:
     friend class SPICE_GENERATOR_RAW_SPICE;
 
-    DEFINE_ENUM_CLASS_WITH_ITERATOR( SPICE_PARAM,
-        TYPE,
-        MODEL,
-        LIB
-    )
+    DEFINE_ENUM_CLASS_WITH_ITERATOR( SPICE_PARAM, TYPE, MODEL, LIB )
 
     SIM_MODEL_RAW_SPICE( const std::string& aSpiceSource = "" );
 
@@ -64,8 +60,7 @@ public:
         return m_spiceCode;
     }
 
-    void AssignSymbolPinNumberToModelPin( const std::string& aModelPinName,
-                                          const wxString& aSymbolPinNumber ) override;
+    void AssignSymbolPinNumberToModelPin( const std::string& aModelPinName, const wxString& aSymbolPinNumber ) override;
 
     std::vector<wxString> GetSpiceIncludes( const SPICE_ITEM& aItem, SCHEMATIC* aSchematic,
                                             REPORTER& aReporter ) const override;

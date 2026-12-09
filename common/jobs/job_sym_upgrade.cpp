@@ -22,9 +22,9 @@
 
 
 JOB_SYM_UPGRADE::JOB_SYM_UPGRADE() :
-    JOB( "symupgrade", false ),
-    m_libraryPath(),
-    m_outputLibraryPath(),
-    m_force( false )
+        JOB( "symupgrade", false ),
+        m_libraryPath(),
+        m_outputLibraryPath(),
+        m_force( false )
 {
 }

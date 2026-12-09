@@ -24,26 +24,32 @@
 
 namespace SEXPR
 {
-    class PARSE_EXCEPTION : public std::exception
+class PARSE_EXCEPTION : public std::exception
+{
+public:
+    PARSE_EXCEPTION( const std::string& aMessage ) :
+            msg( aMessage )
     {
-    public:
-        PARSE_EXCEPTION( const std::string& aMessage ) : msg( aMessage ) {}
-        const char* what() const noexcept override { return msg.c_str(); }
-        virtual ~PARSE_EXCEPTION() noexcept {}
+    }
+    const char* what() const noexcept override { return msg.c_str(); }
+    virtual ~PARSE_EXCEPTION() noexcept {}
 
-    private:
-        std::string msg;
-    };
+private:
+    std::string msg;
+};
 
-    class INVALID_TYPE_EXCEPTION : public std::exception
+class INVALID_TYPE_EXCEPTION : public std::exception
+{
+public:
+    INVALID_TYPE_EXCEPTION( const std::string& aMessage ) :
+            msg( aMessage )
     {
-    public:
-        INVALID_TYPE_EXCEPTION( const std::string& aMessage ) : msg( aMessage ) {}
-        const char* what() const noexcept override { return msg.c_str(); }
-        virtual ~INVALID_TYPE_EXCEPTION() noexcept {}
+    }
+    const char* what() const noexcept override { return msg.c_str(); }
+    virtual ~INVALID_TYPE_EXCEPTION() noexcept {}
 
-    private:
-        std::string msg;
-    };
-}
+private:
+    std::string msg;
+};
+} // namespace SEXPR
 #endif

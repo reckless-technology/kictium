@@ -72,7 +72,7 @@ void FOOTPRINT_EDIT_FRAME::LoadFootprintFromLibrary( LIB_ID aFPID )
             m_centerItemOnIdle = aFPID;
             Bind( wxEVT_IDLE, &FOOTPRINT_EDIT_FRAME::centerItemIdleHandler, this );
 
-            m_treePane->GetLibTree()->RefreshLibTree();        // update highlighting
+            m_treePane->GetLibTree()->RefreshLibTree(); // update highlighting
 
             return;
         }
@@ -135,7 +135,7 @@ void FOOTPRINT_EDIT_FRAME::LoadFootprintFromLibrary( LIB_ID aFPID )
     m_centerItemOnIdle = aFPID;
     Bind( wxEVT_IDLE, &FOOTPRINT_EDIT_FRAME::centerItemIdleHandler, this );
 
-    m_treePane->GetLibTree()->RefreshLibTree();        // update highlighting
+    m_treePane->GetLibTree()->RefreshLibTree(); // update highlighting
 }
 
 
@@ -182,8 +182,7 @@ void FOOTPRINT_EDIT_FRAME::OnTabCharHook( wxKeyEvent& aEvent )
 
     // Ctrl+W arrives as 'W' or the control char depending on platform, so accept both.
     const int  keyCode = aEvent.GetKeyCode();
-    const bool isCtrlW = ctrlOnly && !aEvent.ShiftDown()
-                         && ( keyCode == 'W' || keyCode == ( 'W' - '@' ) );
+    const bool isCtrlW = ctrlOnly && !aEvent.ShiftDown() && ( keyCode == 'W' || keyCode == ( 'W' - '@' ) );
 
     if( isCtrlW && m_tabsPanel && m_tabsPanel->Model().Entries().size() >= 1 )
     {
@@ -232,8 +231,8 @@ void FOOTPRINT_EDIT_FRAME::UpdateLibraryTree( const wxDataViewItem& aTreeItem, F
 
     BASIC_FOOTPRINT_INFO footprintInfo( aFootprint );
 
-    if( aTreeItem.IsOk() )   // Can be not found in tree if the current footprint is imported
-                             // from file therefore not yet in tree.
+    if( aTreeItem.IsOk() ) // Can be not found in tree if the current footprint is imported
+                           // from file therefore not yet in tree.
     {
         static_cast<LIB_TREE_NODE_ITEM*>( aTreeItem.GetID() )->Update( &footprintInfo );
         m_treePane->GetLibTree()->RefreshLibTree();
@@ -266,17 +265,11 @@ void FOOTPRINT_EDIT_FRAME::OnEditItemRequest( BOARD_ITEM* aItem )
 {
     switch( aItem->Type() )
     {
-    case PCB_REFERENCE_IMAGE_T:
-        ShowReferenceImagePropertiesDialog( aItem );
-        break;
+    case PCB_REFERENCE_IMAGE_T: ShowReferenceImagePropertiesDialog( aItem ); break;
 
-    case PCB_BARCODE_T:
-        ShowBarcodePropertiesDialog( static_cast<PCB_BARCODE*>( aItem ) );
-        break;
+    case PCB_BARCODE_T: ShowBarcodePropertiesDialog( static_cast<PCB_BARCODE*>( aItem ) ); break;
 
-    case PCB_PAD_T:
-        ShowPadPropertiesDialog( static_cast<PAD&>( *aItem ) );
-        break;
+    case PCB_PAD_T: ShowPadPropertiesDialog( static_cast<PAD&>( *aItem ) ); break;
 
     case PCB_FOOTPRINT_T:
         editFootprintProperties( static_cast<FOOTPRINT*>( aItem ) );
@@ -284,13 +277,9 @@ void FOOTPRINT_EDIT_FRAME::OnEditItemRequest( BOARD_ITEM* aItem )
         break;
 
     case PCB_FIELD_T:
-    case PCB_TEXT_T:
-        ShowTextPropertiesDialog( static_cast<PCB_TEXT*>( aItem ) );
-        break;
+    case PCB_TEXT_T: ShowTextPropertiesDialog( static_cast<PCB_TEXT*>( aItem ) ); break;
 
-    case PCB_TEXTBOX_T:
-        ShowTextBoxPropertiesDialog( static_cast<PCB_TEXTBOX*>( aItem ) );
-        break;
+    case PCB_TEXTBOX_T: ShowTextBoxPropertiesDialog( static_cast<PCB_TEXTBOX*>( aItem ) ); break;
 
     case PCB_TABLE_T:
     {
@@ -301,9 +290,7 @@ void FOOTPRINT_EDIT_FRAME::OnEditItemRequest( BOARD_ITEM* aItem )
         break;
     }
 
-    case PCB_SHAPE_T :
-        ShowGraphicItemPropertiesDialog( static_cast<PCB_SHAPE*>( aItem ) );
-        break;
+    case PCB_SHAPE_T: ShowGraphicItemPropertiesDialog( static_cast<PCB_SHAPE*>( aItem ) ); break;
 
     case PCB_DIM_ALIGNED_T:
     case PCB_DIM_CENTER_T:
@@ -352,12 +339,10 @@ void FOOTPRINT_EDIT_FRAME::OnEditItemRequest( BOARD_ITEM* aItem )
         m_toolManager->GetTool<FOOTPRINT_EDITOR_CONTROL>()->CrossProbe( static_cast<PCB_MARKER*>( aItem ) );
         break;
 
-    case PCB_POINT_T:
-        break;
+    case PCB_POINT_T: break;
 
     default:
-        wxFAIL_MSG( wxT( "FOOTPRINT_EDIT_FRAME::OnEditItemRequest: unsupported item type " )
-                    + aItem->GetClass() );
+        wxFAIL_MSG( wxT( "FOOTPRINT_EDIT_FRAME::OnEditItemRequest: unsupported item type " ) + aItem->GetClass() );
         break;
     }
 }
@@ -399,8 +384,8 @@ void FOOTPRINT_EDIT_FRAME::SetActiveLayer( PCB_LAYER_ID aLayer )
 
     m_appearancePanel->OnLayerChanged();
 
-    m_toolManager->RunAction( PCB_ACTIONS::layerChanged );  // notify other tools
-    GetCanvas()->SetFocus();                             // allow capture of hotkeys
+    m_toolManager->RunAction( PCB_ACTIONS::layerChanged ); // notify other tools
+    GetCanvas()->SetFocus();                               // allow capture of hotkeys
     GetCanvas()->ChangeHighContrastLayer( aLayer );
     GetCanvas()->Refresh();
 }
@@ -410,7 +395,7 @@ bool FOOTPRINT_EDIT_FRAME::OpenProjectFiles( const std::vector<wxString>& aFileS
 {
     GetCanvas()->GetViewControls()->SetCrossHairCursorPosition( VECTOR2D( 0, 0 ), false );
 
-    if( !ImportFootprint( aFileSet[ 0 ] ) )
+    if( !ImportFootprint( aFileSet[0] ) )
         return false;
 
     if( GetBoard()->GetFirstFootprint() )
@@ -436,7 +421,7 @@ void FOOTPRINT_EDIT_FRAME::KiwayMailIn( KIWAY_MAIL_EVENT& mail )
             wxString   libNickname;
             wxString   msg;
 
-            FOOTPRINT_LIBRARY_ADAPTER* adapter = PROJECT_PCB::FootprintLibAdapter( &Prj() );
+            FOOTPRINT_LIBRARY_ADAPTER*        adapter = PROJECT_PCB::FootprintLibAdapter( &Prj() );
             std::optional<LIBRARY_TABLE_ROW*> optRow = adapter->FindRowByURI( fpFileName.GetPath() );
 
             if( !optRow )
@@ -444,8 +429,7 @@ void FOOTPRINT_EDIT_FRAME::KiwayMailIn( KIWAY_MAIL_EVENT& mail )
                 msg.Printf( _( "The current configuration does not include the footprint library '%s'." ),
                             fpFileName.GetPath() );
                 msg += wxS( "\n" ) + _( "Use Manage Footprint Libraries to edit the configuration." );
-                DisplayErrorMessage( this, _( "Library not found in footprint library table." ),
-                                     msg );
+                DisplayErrorMessage( this, _( "Library not found in footprint library table." ), msg );
                 break;
             }
 
@@ -460,7 +444,7 @@ void FOOTPRINT_EDIT_FRAME::KiwayMailIn( KIWAY_MAIL_EVENT& mail )
                 break;
             }
 
-            LIB_ID  fpId( libNickname, fpFileName.GetName() );
+            LIB_ID fpId( libNickname, fpFileName.GetName() );
 
             if( m_treePane )
             {
@@ -485,20 +469,15 @@ void FOOTPRINT_EDIT_FRAME::KiwayMailIn( KIWAY_MAIL_EVENT& mail )
         break;
     }
 
-    case MAIL_LIB_SAVE_ALL:
-        mail.SetPayload( SaveModifiedLibraryTabs() ? "success" : "failed" );
-        break;
+    case MAIL_LIB_SAVE_ALL: mail.SetPayload( SaveModifiedLibraryTabs() ? "success" : "failed" ); break;
 
-    case MAIL_LIB_HAS_UNSAVED:
-        mail.SetPayload( HasModifiedFootprintTabs( true ) ? "yes" : "no" );
-        break;
+    case MAIL_LIB_HAS_UNSAVED: mail.SetPayload( HasModifiedFootprintTabs( true ) ? "yes" : "no" ); break;
 
     case MAIL_RELOAD_LIB:
         SyncLibraryTree( true );
         RefreshLibraryTree();
         break;
 
-    default:
-        break;
+    default: break;
     }
 }

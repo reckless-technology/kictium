@@ -36,44 +36,40 @@
 // Event table:
 
 BEGIN_EVENT_TABLE( GERBVIEW_FRAME, EDA_DRAW_FRAME )
-    EVT_CLOSE( GERBVIEW_FRAME::OnCloseWindow )
-    EVT_SIZE( GERBVIEW_FRAME::OnSize )
+EVT_CLOSE( GERBVIEW_FRAME::OnCloseWindow )
+EVT_SIZE( GERBVIEW_FRAME::OnSize )
 
-    // Menu Files:
-    EVT_MENU_RANGE( ID_FILE1, ID_FILEMAX, GERBVIEW_FRAME::OnGbrFileHistory )
-    EVT_MENU( ID_FILE_LIST_CLEAR, GERBVIEW_FRAME::OnClearGbrFileHistory )
+// Menu Files:
+EVT_MENU_RANGE( ID_FILE1, ID_FILEMAX, GERBVIEW_FRAME::OnGbrFileHistory )
+EVT_MENU( ID_FILE_LIST_CLEAR, GERBVIEW_FRAME::OnClearGbrFileHistory )
 
-    EVT_MENU_RANGE( ID_GERBVIEW_DRILL_FILE1, ID_GERBVIEW_DRILL_FILEMAX,
-                    GERBVIEW_FRAME::OnDrlFileHistory )
-    EVT_MENU( ID_GERBVIEW_DRILL_FILE_LIST_CLEAR, GERBVIEW_FRAME::OnClearDrlFileHistory )
+EVT_MENU_RANGE( ID_GERBVIEW_DRILL_FILE1, ID_GERBVIEW_DRILL_FILEMAX, GERBVIEW_FRAME::OnDrlFileHistory )
+EVT_MENU( ID_GERBVIEW_DRILL_FILE_LIST_CLEAR, GERBVIEW_FRAME::OnClearDrlFileHistory )
 
-    EVT_MENU_RANGE( ID_GERBVIEW_ZIP_FILE1, ID_GERBVIEW_ZIP_FILEMAX,
-                    GERBVIEW_FRAME::OnZipFileHistory )
-    EVT_MENU( ID_GERBVIEW_ZIP_FILE_LIST_CLEAR, GERBVIEW_FRAME::OnClearZipFileHistory )
+EVT_MENU_RANGE( ID_GERBVIEW_ZIP_FILE1, ID_GERBVIEW_ZIP_FILEMAX, GERBVIEW_FRAME::OnZipFileHistory )
+EVT_MENU( ID_GERBVIEW_ZIP_FILE_LIST_CLEAR, GERBVIEW_FRAME::OnClearZipFileHistory )
 
-    EVT_MENU_RANGE( ID_GERBVIEW_JOB_FILE1, ID_GERBVIEW_JOB_FILEMAX,
-                    GERBVIEW_FRAME::OnJobFileHistory )
-    EVT_MENU( ID_GERBVIEW_JOB_FILE_LIST_CLEAR, GERBVIEW_FRAME::OnClearJobFileHistory )
+EVT_MENU_RANGE( ID_GERBVIEW_JOB_FILE1, ID_GERBVIEW_JOB_FILEMAX, GERBVIEW_FRAME::OnJobFileHistory )
+EVT_MENU( ID_GERBVIEW_JOB_FILE_LIST_CLEAR, GERBVIEW_FRAME::OnClearJobFileHistory )
 
-    EVT_MENU( wxID_EXIT, GERBVIEW_FRAME::OnQuit )
+EVT_MENU( wxID_EXIT, GERBVIEW_FRAME::OnQuit )
 
-    EVT_COMBOBOX( ID_TOOLBARH_GERBVIEW_SELECT_ACTIVE_LAYER, GERBVIEW_FRAME::OnSelectActiveLayer )
+EVT_COMBOBOX( ID_TOOLBARH_GERBVIEW_SELECT_ACTIVE_LAYER, GERBVIEW_FRAME::OnSelectActiveLayer )
 
-    EVT_SELECT_DCODE( ID_TOOLBARH_GERBER_SELECT_ACTIVE_DCODE, GERBVIEW_FRAME::OnSelectActiveDCode )
+EVT_SELECT_DCODE( ID_TOOLBARH_GERBER_SELECT_ACTIVE_DCODE, GERBVIEW_FRAME::OnSelectActiveDCode )
 
-    // Auxiliary horizontal toolbar
-    EVT_CHOICE( ID_GBR_AUX_TOOLBAR_PCB_CMP_CHOICE, GERBVIEW_FRAME::OnSelectHighlightChoice )
-    EVT_CHOICE( ID_GBR_AUX_TOOLBAR_PCB_NET_CHOICE, GERBVIEW_FRAME::OnSelectHighlightChoice )
-    EVT_CHOICE( ID_GBR_AUX_TOOLBAR_PCB_APERATTRIBUTES_CHOICE,
-                GERBVIEW_FRAME::OnSelectHighlightChoice )
-    EVT_CHOICE( ID_ON_ZOOM_SELECT, GERBVIEW_FRAME::OnSelectZoom )
-    EVT_CHOICE( ID_ON_GRID_SELECT, GERBVIEW_FRAME::OnSelectGrid )
+// Auxiliary horizontal toolbar
+EVT_CHOICE( ID_GBR_AUX_TOOLBAR_PCB_CMP_CHOICE, GERBVIEW_FRAME::OnSelectHighlightChoice )
+EVT_CHOICE( ID_GBR_AUX_TOOLBAR_PCB_NET_CHOICE, GERBVIEW_FRAME::OnSelectHighlightChoice )
+EVT_CHOICE( ID_GBR_AUX_TOOLBAR_PCB_APERATTRIBUTES_CHOICE, GERBVIEW_FRAME::OnSelectHighlightChoice )
+EVT_CHOICE( ID_ON_ZOOM_SELECT, GERBVIEW_FRAME::OnSelectZoom )
+EVT_CHOICE( ID_ON_GRID_SELECT, GERBVIEW_FRAME::OnSelectGrid )
 
-    EVT_UPDATE_UI( ID_ON_GRID_SELECT, GERBVIEW_FRAME::OnUpdateSelectGrid )
-    EVT_UPDATE_UI( ID_TOOLBARH_GERBER_SELECT_ACTIVE_DCODE, GERBVIEW_FRAME::OnUpdateSelectDCode )
+EVT_UPDATE_UI( ID_ON_GRID_SELECT, GERBVIEW_FRAME::OnUpdateSelectGrid )
+EVT_UPDATE_UI( ID_TOOLBARH_GERBER_SELECT_ACTIVE_DCODE, GERBVIEW_FRAME::OnUpdateSelectDCode )
 
-    // Drop files event
-    EVT_DROP_FILES( GERBVIEW_FRAME::OnDropFiles )
+// Drop files event
+EVT_DROP_FILES( GERBVIEW_FRAME::OnDropFiles )
 
 END_EVENT_TABLE()
 
@@ -95,7 +91,6 @@ void GERBVIEW_FRAME::OnSelectHighlightChoice( wxCommandEvent& event )
     case ID_GBR_AUX_TOOLBAR_PCB_APERATTRIBUTES_CHOICE:
         settings->m_attributeHighlightString = m_SelAperAttributesBox->GetStringSelection();
         break;
-
     }
 
     GetCanvas()->GetView()->UpdateAllItems( KIGFX::COLOR );
@@ -111,8 +106,7 @@ void GERBVIEW_FRAME::OnSelectActiveDCode( wxCommandEvent& event [[maybe_unused]]
     {
         int d_code = m_DCodeSelector->GetSelectedDCodeId();
 
-        auto settings = static_cast<KIGFX::GERBVIEW_PAINTER*>(
-                            GetCanvas()->GetView()->GetPainter() )->GetSettings();
+        auto settings = static_cast<KIGFX::GERBVIEW_PAINTER*>( GetCanvas()->GetView()->GetPainter() )->GetSettings();
         gerber_image->m_Selected_Tool = d_code;
         settings->m_dcodeHighlightValue = d_code;
 
@@ -130,9 +124,8 @@ void GERBVIEW_FRAME::OnSelectActiveLayer( wxCommandEvent& event )
     syncLayerBox( false );
 
     // Reinit highlighted dcode
-    auto settings = static_cast<KIGFX::GERBVIEW_PAINTER*>
-                        ( GetCanvas()->GetView()->GetPainter() )->GetSettings();
-    int dcodeSelected = m_DCodeSelector->GetSelectedDCodeId();
+    auto settings = static_cast<KIGFX::GERBVIEW_PAINTER*>( GetCanvas()->GetView()->GetPainter() )->GetSettings();
+    int  dcodeSelected = m_DCodeSelector->GetSelectedDCodeId();
     settings->m_dcodeHighlightValue = dcodeSelected;
     GetCanvas()->GetView()->UpdateAllItems( KIGFX::COLOR );
     GetCanvas()->Refresh();

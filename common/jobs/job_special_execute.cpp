@@ -38,8 +38,7 @@ JOB_SPECIAL_EXECUTE::JOB_SPECIAL_EXECUTE() :
 {
     m_params.emplace_back( new JOB_PARAM<wxString>( "command", &m_command, m_command ) );
     m_params.emplace_back( new JOB_PARAM<bool>( "ignore_exit_code", &m_ignoreExitcode, m_ignoreExitcode ) );
-    m_params.emplace_back(
-            new JOB_PARAM<bool>( "record_output", &m_recordOutput, m_recordOutput ) );
+    m_params.emplace_back( new JOB_PARAM<bool>( "record_output", &m_recordOutput, m_recordOutput ) );
 }
 
 wxString JOB_SPECIAL_EXECUTE::GetDefaultDescription() const
@@ -200,5 +199,4 @@ wxString ExpandExecuteCommand( const wxString& aCommand, const PROJECT* aProject
 }
 
 
-REGISTER_JOB( special_execute, _HKI( "Special: Execute Command" ), KIWAY::KIWAY_FACE_COUNT,
-              JOB_SPECIAL_EXECUTE );
+REGISTER_JOB( special_execute, _HKI( "Special: Execute Command" ), KIWAY::KIWAY_FACE_COUNT, JOB_SPECIAL_EXECUTE );

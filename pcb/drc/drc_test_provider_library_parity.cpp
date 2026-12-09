@@ -48,10 +48,7 @@
 class DRC_TEST_PROVIDER_LIBRARY_PARITY : public DRC_TEST_PROVIDER
 {
 public:
-    DRC_TEST_PROVIDER_LIBRARY_PARITY()
-    {
-        m_isRuleDriven = false;
-    }
+    DRC_TEST_PROVIDER_LIBRARY_PARITY() { m_isRuleDriven = false; }
 
     virtual ~DRC_TEST_PROVIDER_LIBRARY_PARITY() = default;
 
@@ -66,50 +63,52 @@ public:
 // In "Report" mode (aReporter != nullptr) all properties are checked and reported on.
 // In "DRC" mode (aReporter == nulltpr) properties are only checked until a difference is found.
 //
-#define TEST( a, b, msg )                                   \
-        do {                                                \
-            if( a != b )                                    \
-            {                                               \
-                diff = true;                                \
-                                                            \
-                if( aReporter && wxString( msg ).length() ) \
-                    aReporter->Report( msg );               \
-            }                                               \
-                                                            \
-            if( diff && !aReporter )                        \
-                return diff;                                \
-        } while (0)
+#define TEST( a, b, msg )                                                                                              \
+    do                                                                                                                 \
+    {                                                                                                                  \
+        if( a != b )                                                                                                   \
+        {                                                                                                              \
+            diff = true;                                                                                               \
+                                                                                                                       \
+            if( aReporter && wxString( msg ).length() )                                                                \
+                aReporter->Report( msg );                                                                              \
+        }                                                                                                              \
+                                                                                                                       \
+        if( diff && !aReporter )                                                                                       \
+            return diff;                                                                                               \
+    } while( 0 )
 
 #define EPSILON 10
-#define TEST_PT( a, b, msg )                                \
-        do {                                                \
-            if( abs( a.x - b.x ) > EPSILON                  \
-                    || abs( a.y - b.y ) > EPSILON )         \
-            {                                               \
-                diff = true;                                \
-                                                            \
-                if( aReporter && wxString( msg ).length() ) \
-                    aReporter->Report( msg );               \
-            }                                               \
-                                                            \
-            if( diff && !aReporter )                        \
-                return diff;                                \
-        } while (0)
+#define TEST_PT( a, b, msg )                                                                                           \
+    do                                                                                                                 \
+    {                                                                                                                  \
+        if( abs( a.x - b.x ) > EPSILON || abs( a.y - b.y ) > EPSILON )                                                 \
+        {                                                                                                              \
+            diff = true;                                                                                               \
+                                                                                                                       \
+            if( aReporter && wxString( msg ).length() )                                                                \
+                aReporter->Report( msg );                                                                              \
+        }                                                                                                              \
+                                                                                                                       \
+        if( diff && !aReporter )                                                                                       \
+            return diff;                                                                                               \
+    } while( 0 )
 
 #define EPSILON_D 0.000010
-#define TEST_D( a, b, msg )                                 \
-        do {                                                \
-            if( abs( a - b ) > EPSILON_D )                  \
-            {                                               \
-                diff = true;                                \
-                                                            \
-                if( aReporter && wxString( msg ).length() ) \
-                    aReporter->Report( msg );               \
-            }                                               \
-                                                            \
-            if( diff && !aReporter )                        \
-                return diff;                                \
-        } while (0)
+#define TEST_D( a, b, msg )                                                                                            \
+    do                                                                                                                 \
+    {                                                                                                                  \
+        if( abs( a - b ) > EPSILON_D )                                                                                 \
+        {                                                                                                              \
+            diff = true;                                                                                               \
+                                                                                                                       \
+            if( aReporter && wxString( msg ).length() )                                                                \
+                aReporter->Report( msg );                                                                              \
+        }                                                                                                              \
+                                                                                                                       \
+        if( diff && !aReporter )                                                                                       \
+            return diff;                                                                                               \
+    } while( 0 )
 
 #define ITEM_DESC( item ) ( item )->GetItemDescription( &g_unitsProvider, true )
 #define PAD_DESC( pad ) wxString::Format( _( "Pad %s" ), ( pad )->GetNumber() )
@@ -129,8 +128,7 @@ LSET getBoardNormalizedLayerSet( const BOARD_ITEM* aLibItem, const BOARD* aBoard
 }
 
 
-static bool boardLayersMatchWithInnerLayerExpansion( const LSET& aItem, const LSET& bLib,
-                                                     bool aAllowCuExpansion )
+static bool boardLayersMatchWithInnerLayerExpansion( const LSET& aItem, const LSET& bLib, bool aAllowCuExpansion )
 {
     if( !aAllowCuExpansion )
     {
@@ -165,8 +163,7 @@ static bool boardLayersMatchWithInnerLayerExpansion( const LSET& aItem, const LS
 }
 
 
-bool primitiveNeedsUpdate( const std::shared_ptr<PCB_SHAPE>& a,
-                           const std::shared_ptr<PCB_SHAPE>& b )
+bool primitiveNeedsUpdate( const std::shared_ptr<PCB_SHAPE>& a, const std::shared_ptr<PCB_SHAPE>& b )
 {
     REPORTER* aReporter = nullptr;
     bool      diff = false;
@@ -241,7 +238,7 @@ bool primitiveNeedsUpdate( const std::shared_ptr<PCB_SHAPE>& a,
         for( int poly = 0; poly < static_cast<int>( a->GetPolyShape().CPolygons().size() ); poly++ )
         {
             const SHAPE_POLY_SET::POLYGON aPolygon = a->GetPolyShape().CPolygon( poly );
-            const SHAPE_POLY_SET::POLYGON  bPolygon = b->GetPolyShape().CPolygon( poly );
+            const SHAPE_POLY_SET::POLYGON bPolygon = b->GetPolyShape().CPolygon( poly );
 
             if( aPolygon.size() == 0 || bPolygon.size() == 0
                 || !aPolygon[0].CompareGeometry( bPolygon[0], true, EPSILON ) )
@@ -254,8 +251,7 @@ bool primitiveNeedsUpdate( const std::shared_ptr<PCB_SHAPE>& a,
         break;
     }
 
-    default:
-        UNIMPLEMENTED_FOR( a->SHAPE_T_asString() );
+    default: UNIMPLEMENTED_FOR( a->SHAPE_T_asString() );
     }
 
     TEST( a->GetStroke(), b->GetStroke(), "" );
@@ -277,23 +273,21 @@ bool padHasOverrides( const PAD* a, const PAD* b, REPORTER& aReporter )
         REPORT_MSG( _( "%s has clearance override." ), PAD_DESC( a ) );
     }
 
-    if( a->GetLocalSolderMaskMargin().has_value()
-            && a->GetLocalSolderMaskMargin() != b->GetLocalSolderMaskMargin() )
+    if( a->GetLocalSolderMaskMargin().has_value() && a->GetLocalSolderMaskMargin() != b->GetLocalSolderMaskMargin() )
     {
         diff = true;
         REPORT_MSG( _( "%s has solder mask expansion override." ), PAD_DESC( a ) );
     }
 
 
-    if( a->GetLocalSolderPasteMargin().has_value()
-            && a->GetLocalSolderPasteMargin() != b->GetLocalSolderPasteMargin() )
+    if( a->GetLocalSolderPasteMargin().has_value() && a->GetLocalSolderPasteMargin() != b->GetLocalSolderPasteMargin() )
     {
         diff = true;
         REPORT_MSG( _( "%s has solder paste clearance override." ), PAD_DESC( a ) );
     }
 
     if( a->GetLocalSolderPasteMarginRatio()
-            && a->GetLocalSolderPasteMarginRatio() != b->GetLocalSolderPasteMarginRatio() )
+        && a->GetLocalSolderPasteMarginRatio() != b->GetLocalSolderPasteMarginRatio() )
     {
         diff = true;
         REPORT_MSG( _( "%s has solder paste clearance override." ), PAD_DESC( a ) );
@@ -308,19 +302,19 @@ bool padHasOverrides( const PAD* a, const PAD* b, REPORTER& aReporter )
             [&]( PCB_LAYER_ID layer )
             {
                 if( a->Padstack().ZoneConnection( layer ).has_value()
-                        && a->Padstack().ZoneConnection( layer ) != b->Padstack().ZoneConnection( layer ) )
+                    && a->Padstack().ZoneConnection( layer ) != b->Padstack().ZoneConnection( layer ) )
                 {
                     zoneConnectionDiffers = true;
                 }
 
                 if( a->Padstack().ThermalGap( layer ).has_value()
-                        && a->Padstack().ThermalGap( layer ) != b->Padstack().ThermalGap( layer ) )
+                    && a->Padstack().ThermalGap( layer ) != b->Padstack().ThermalGap( layer ) )
                 {
                     thermalGapDiffers = true;
                 }
 
                 if( a->Padstack().ThermalSpokeWidth( layer ).has_value()
-                        && a->Padstack().ThermalSpokeWidth( layer ) != b->Padstack().ThermalSpokeWidth( layer ) )
+                    && a->Padstack().ThermalSpokeWidth( layer ) != b->Padstack().ThermalSpokeWidth( layer ) )
                 {
                     thermalSpokeWidthDiffers = true;
                 }
@@ -386,15 +380,13 @@ bool padOrientationDiffers( const PAD* a, const PAD* bLib )
     }
 
     // a slot or a rectangular hole turns with the pad even when the copper does not
-    auto roundDrill =
-            []( const PAD* aPad )
-            {
-                if( aPad->GetDrillShape() == PAD_DRILL_SHAPE::RECTANGLE )
-                    return false;
+    auto roundDrill = []( const PAD* aPad )
+    {
+        if( aPad->GetDrillShape() == PAD_DRILL_SHAPE::RECTANGLE )
+            return false;
 
-                return aPad->GetDrillShape() == PAD_DRILL_SHAPE::CIRCLE
-                       || aPad->GetDrillSize().x == aPad->GetDrillSize().y;
-            };
+        return aPad->GetDrillShape() == PAD_DRILL_SHAPE::CIRCLE || aPad->GetDrillSize().x == aPad->GetDrillSize().y;
+    };
 
     bool circular = roundDrill( a ) && roundDrill( bLib );
     bool halfTurnSymmetric = true;
@@ -407,8 +399,8 @@ bool padOrientationDiffers( const PAD* a, const PAD* bLib )
             return true;
 
         circular &= shape == PAD_SHAPE::CIRCLE;
-        halfTurnSymmetric &= shape == PAD_SHAPE::CIRCLE || shape == PAD_SHAPE::RECTANGLE
-                             || shape == PAD_SHAPE::OVAL || shape == PAD_SHAPE::ROUNDRECT;
+        halfTurnSymmetric &= shape == PAD_SHAPE::CIRCLE || shape == PAD_SHAPE::RECTANGLE || shape == PAD_SHAPE::OVAL
+                             || shape == PAD_SHAPE::ROUNDRECT;
 
         // an off-centre shape or a skewed one moves when the pad turns
         if( a->GetOffset( layer ) != VECTOR2I( 0, 0 ) || bLib->GetOffset( layer ) != VECTOR2I( 0, 0 )
@@ -424,15 +416,14 @@ bool padOrientationDiffers( const PAD* a, const PAD* bLib )
 
 bool padNeedsUpdate( const PAD* a, const PAD* bLib, REPORTER* aReporter )
 {
-    bool      diff = false;
+    bool diff = false;
 
     TEST( a->GetPadToDieLength(), bLib->GetPadToDieLength(),
           wxString::Format( _( "%s pad to die length differs." ), PAD_DESC( a ) ) );
     TEST_PT( a->GetFPRelativePosition(), bLib->GetFPRelativePosition(),
              wxString::Format( _( "%s position differs." ), PAD_DESC( a ) ) );
 
-    TEST( a->GetNumber(), bLib->GetNumber(),
-          wxString::Format( _( "%s has different numbers." ), PAD_DESC( a ) ) );
+    TEST( a->GetNumber(), bLib->GetNumber(), wxString::Format( _( "%s has different numbers." ), PAD_DESC( a ) ) );
 
     // These are assigned from the schematic and not from the library
     // TEST( a->GetPinFunction(), b->GetPinFunction() );
@@ -449,9 +440,9 @@ bool padNeedsUpdate( const PAD* a, const PAD* bLib, REPORTER* aReporter )
         allowExpansion = ( fp->GetStackupMode() == FOOTPRINT_STACKUP::EXPAND_INNER_LAYERS );
 
     if( layerSettingsDiffer
-           || !boardLayersMatchWithInnerLayerExpansion( getBoardNormalizedLayerSet( a, a->GetBoard() ),
-                                                       getBoardNormalizedLayerSet( bLib, a->GetBoard() ),
-                                                       allowExpansion ) )
+        || !boardLayersMatchWithInnerLayerExpansion( getBoardNormalizedLayerSet( a, a->GetBoard() ),
+                                                     getBoardNormalizedLayerSet( bLib, a->GetBoard() ),
+                                                     allowExpansion ) )
     {
         diff = true;
 
@@ -461,8 +452,7 @@ bool padNeedsUpdate( const PAD* a, const PAD* bLib, REPORTER* aReporter )
             return true;
     }
 
-    TEST( a->GetAttribute(), bLib->GetAttribute(),
-          wxString::Format( _( "%s pad type differs." ), PAD_DESC( a ) ) );
+    TEST( a->GetAttribute(), bLib->GetAttribute(), wxString::Format( _( "%s pad type differs." ), PAD_DESC( a ) ) );
     TEST( a->GetProperty(), bLib->GetProperty(),
           wxString::Format( _( "%s fabrication property differs." ), PAD_DESC( a ) ) );
 
@@ -478,62 +468,45 @@ bool padNeedsUpdate( const PAD* a, const PAD* bLib, REPORTER* aReporter )
     }
 
     std::vector<PCB_LAYER_ID> layers = a->Padstack().UniqueLayers();
-    const BOARD* board = a->GetBoard();
-    wxString layerName;
+    const BOARD*              board = a->GetBoard();
+    wxString                  layerName;
 
     for( PCB_LAYER_ID layer : layers )
     {
         layerName = board ? board->GetLayerName( layer ) : LayerName( layer );
 
         TEST( a->GetShape( layer ), bLib->GetShape( layer ),
-              wxString::Format( _( "%s pad shape type differs on layer %s." ),
-                                PAD_DESC( a ),
-                                layerName ) );
+              wxString::Format( _( "%s pad shape type differs on layer %s." ), PAD_DESC( a ), layerName ) );
 
         TEST( a->GetSize( layer ), bLib->GetSize( layer ),
-              wxString::Format( _( "%s size differs on layer %s." ),
-                                PAD_DESC( a ),
-                                layerName ) );
+              wxString::Format( _( "%s size differs on layer %s." ), PAD_DESC( a ), layerName ) );
 
         TEST( a->GetDelta( layer ), bLib->GetDelta( layer ),
-              wxString::Format( _( "%s trapezoid delta differs on layer %s." ),
-                                PAD_DESC( a ),
-                                layerName ) );
+              wxString::Format( _( "%s trapezoid delta differs on layer %s." ), PAD_DESC( a ), layerName ) );
 
-        if( a->GetShape( layer ) == PAD_SHAPE::ROUNDRECT || a->GetShape( layer ) == PAD_SHAPE::CHAMFERED_RECT)
+        if( a->GetShape( layer ) == PAD_SHAPE::ROUNDRECT || a->GetShape( layer ) == PAD_SHAPE::CHAMFERED_RECT )
         {
-            TEST_D( a->GetRoundRectRadiusRatio( layer ),
-                    bLib->GetRoundRectRadiusRatio( layer ),
-                    wxString::Format( _( "%s rounded corners differ on layer %s." ),
-                                      PAD_DESC( a ),
-                                      layerName ) );
+            TEST_D( a->GetRoundRectRadiusRatio( layer ), bLib->GetRoundRectRadiusRatio( layer ),
+                    wxString::Format( _( "%s rounded corners differ on layer %s." ), PAD_DESC( a ), layerName ) );
         }
 
-        if( a->GetShape( layer ) == PAD_SHAPE::CHAMFERED_RECT)
+        if( a->GetShape( layer ) == PAD_SHAPE::CHAMFERED_RECT )
         {
-            TEST_D( a->GetChamferRectRatio( layer ),
-                    bLib->GetChamferRectRatio( layer ),
-                    wxString::Format( _( "%s chamfered corner sizes differ on layer %s." ),
-                                      PAD_DESC( a ),
+            TEST_D( a->GetChamferRectRatio( layer ), bLib->GetChamferRectRatio( layer ),
+                    wxString::Format( _( "%s chamfered corner sizes differ on layer %s." ), PAD_DESC( a ),
                                       layerName ) );
 
-            TEST( a->GetChamferPositions( layer ),
-                  bLib->GetChamferPositions( layer ),
-                  wxString::Format( _( "%s chamfered corners differ on layer %s." ),
-                                    PAD_DESC( a ),
-                                    layerName ) );
+            TEST( a->GetChamferPositions( layer ), bLib->GetChamferPositions( layer ),
+                  wxString::Format( _( "%s chamfered corners differ on layer %s." ), PAD_DESC( a ), layerName ) );
         }
 
         TEST_PT( a->GetOffset( layer ), bLib->GetOffset( layer ),
-                 wxString::Format( _( "%s shape offset from hole differs on layer %s." ),
-                                   PAD_DESC( a ),
-                                   layerName ) );
+                 wxString::Format( _( "%s shape offset from hole differs on layer %s." ), PAD_DESC( a ), layerName ) );
     }
 
     TEST( a->GetDrillShape(), bLib->GetDrillShape(),
           wxString::Format( _( "%s drill shape differs." ), PAD_DESC( a ) ) );
-    TEST( a->GetDrillSize(), bLib->GetDrillSize(),
-          wxString::Format( _( "%s drill size differs." ), PAD_DESC( a ) ) );
+    TEST( a->GetDrillSize(), bLib->GetDrillSize(), wxString::Format( _( "%s drill size differs." ), PAD_DESC( a ) ) );
 
     // Clearance and zone connection overrides are as likely to be set at the board level as in
     // the library.
@@ -548,7 +521,7 @@ bool padNeedsUpdate( const PAD* a, const PAD* bLib, REPORTER* aReporter )
     if( aReporter && padHasOverrides( a, bLib, *aReporter ) )
         diff = true;
 
-    bool primitivesDiffer = false;
+    bool         primitivesDiffer = false;
     PCB_LAYER_ID firstDifferingLayer = UNDEFINED_LAYER;
 
     a->Padstack().ForEachUniqueLayer(
@@ -562,8 +535,7 @@ bool padNeedsUpdate( const PAD* a, const PAD* bLib, REPORTER* aReporter )
                 {
                     for( size_t ii = 0; ii < a->GetPrimitives( aLayer ).size(); ++ii )
                     {
-                        if( primitiveNeedsUpdate( a->GetPrimitives( aLayer )[ii],
-                                                  bLib->GetPrimitives( aLayer )[ii] ) )
+                        if( primitiveNeedsUpdate( a->GetPrimitives( aLayer )[ii], bLib->GetPrimitives( aLayer )[ii] ) )
                         {
                             primitivesDiffer = true;
                             break;
@@ -579,14 +551,12 @@ bool padNeedsUpdate( const PAD* a, const PAD* bLib, REPORTER* aReporter )
     if( primitivesDiffer )
     {
         diff = true;
-        layerName = board ? board->GetLayerName( firstDifferingLayer )
-                          : LayerName( firstDifferingLayer );
+        layerName = board ? board->GetLayerName( firstDifferingLayer ) : LayerName( firstDifferingLayer );
 
         if( aReporter )
         {
-            aReporter->Report( wxString::Format( _( "%s shape primitives differ on layer %s." ),
-                                                 PAD_DESC( a ),
-                                                 layerName ) );
+            aReporter->Report(
+                    wxString::Format( _( "%s shape primitives differ on layer %s." ), PAD_DESC( a ), layerName ) );
         }
         else
         {
@@ -721,8 +691,7 @@ bool shapeNeedsUpdate( const PCB_SHAPE& curr_shape, const PCB_SHAPE& ref_shape )
         break;
     }
 
-    default:
-        UNIMPLEMENTED_FOR( curr_shape.SHAPE_T_asString() );
+    default: UNIMPLEMENTED_FOR( curr_shape.SHAPE_T_asString() );
     }
 
     if( curr_shape.IsOnCopperLayer() )
@@ -744,8 +713,7 @@ bool zoneNeedsUpdate( const ZONE* a, const ZONE* b, REPORTER* aReporter )
           wxString::Format( _( "%s corner smoothing setting differs." ), ITEM_DESC( a ) ) );
     TEST( a->GetCornerRadius(), b->GetCornerRadius(),
           wxString::Format( _( "%s corner smoothing radius differs." ), ITEM_DESC( a ) ) );
-    TEST( a->GetZoneName(), b->GetZoneName(),
-          wxString::Format( _( "%s name differs." ), ITEM_DESC( a ) ) );
+    TEST( a->GetZoneName(), b->GetZoneName(), wxString::Format( _( "%s name differs." ), ITEM_DESC( a ) ) );
     TEST( a->GetAssignedPriority(), b->GetAssignedPriority(),
           wxString::Format( _( "%s priority differs." ), ITEM_DESC( a ) ) );
 
@@ -796,16 +764,14 @@ bool zoneNeedsUpdate( const ZONE* a, const ZONE* b, REPORTER* aReporter )
     TEST( a->GetIslandRemovalMode(), b->GetIslandRemovalMode(),
           wxString::Format( _( "%s remove islands setting differs." ), ITEM_DESC( a ) ) );
     TEST( a->GetMinIslandArea(), b->GetMinIslandArea(),
-              wxString::Format( _( "%s minimum island size setting differs." ), ITEM_DESC( a ) ) );
+          wxString::Format( _( "%s minimum island size setting differs." ), ITEM_DESC( a ) ) );
 
-    TEST( a->GetFillMode(), b->GetFillMode(),
-          wxString::Format( _( "%s fill type differs." ), ITEM_DESC( a ) ) );
+    TEST( a->GetFillMode(), b->GetFillMode(), wxString::Format( _( "%s fill type differs." ), ITEM_DESC( a ) ) );
     TEST( a->GetHatchThickness(), b->GetHatchThickness(),
           wxString::Format( _( "%s hatch width differs." ), ITEM_DESC( a ) ) );
-    TEST( a->GetHatchGap(), b->GetHatchGap(),
-          wxString::Format( _( "%s hatch gap differs." ), ITEM_DESC( a ) ) );
+    TEST( a->GetHatchGap(), b->GetHatchGap(), wxString::Format( _( "%s hatch gap differs." ), ITEM_DESC( a ) ) );
     TEST_D( a->GetHatchOrientation().AsDegrees(), b->GetHatchOrientation().AsDegrees(),
-          wxString::Format( _( "%s hatch orientation differs." ), ITEM_DESC( a ) ) );
+            wxString::Format( _( "%s hatch orientation differs." ), ITEM_DESC( a ) ) );
     TEST( a->GetHatchSmoothingLevel(), b->GetHatchSmoothingLevel(),
           wxString::Format( _( "%s hatch smoothing level differs." ), ITEM_DESC( a ) ) );
     TEST( a->GetHatchSmoothingValue(), b->GetHatchSmoothingValue(),
@@ -863,14 +829,12 @@ bool stackupNeedsUpdate( const FOOTPRINT& a, const FOOTPRINT& b, REPORTER* aRepo
 {
     bool diff = false;
 
-    TEST( a.GetStackupMode(), b.GetStackupMode(),
-          wxString::Format( _( "Footprint stackup mode differs." ) ) );
+    TEST( a.GetStackupMode(), b.GetStackupMode(), wxString::Format( _( "Footprint stackup mode differs." ) ) );
 
     const LSET& aLayers = a.GetLayerSet();
     const LSET& bLayers = b.GetLayerSet();
 
-    TEST( aLayers, bLayers,
-          wxString::Format( _( "Footprint layers differ." ) ) );
+    TEST( aLayers, bLayers, wxString::Format( _( "Footprint layers differ." ) ) );
 
     return diff;
 }
@@ -922,8 +886,7 @@ bool footprintVsBoardStackup( const FOOTPRINT& aFp, const BOARD& aBoard, REPORTE
 }
 
 
-bool FOOTPRINT::FootprintNeedsUpdate( const FOOTPRINT* aLibFP, int aCompareFlags,
-                                      REPORTER* aReporter )
+bool FOOTPRINT::FootprintNeedsUpdate( const FOOTPRINT* aLibFP, int aCompareFlags, REPORTER* aReporter )
 {
     wxCHECK( aLibFP, false );
     bool diff = false;
@@ -960,39 +923,40 @@ bool FOOTPRINT::FootprintNeedsUpdate( const FOOTPRINT* aLibFP, int aCompareFlags
 
 #define TEST_ATTR( a, b, attr, msg ) TEST( ( a & attr ), ( b & attr ), msg )
 
-    TEST_ATTR( GetAttributes(), aLibFP->GetAttributes(), (FP_THROUGH_HOLE | FP_SMD),
-               _( "Footprint types differ." ) );
+    TEST_ATTR( GetAttributes(), aLibFP->GetAttributes(), ( FP_THROUGH_HOLE | FP_SMD ), _( "Footprint types differ." ) );
 
     TEST( AllowSolderMaskBridges(), aLibFP->AllowSolderMaskBridges(),
-          wxString::Format( _( "'%s' settings differ." ),
-                            _( "Allow bridged solder mask apertures between pads" ) ) );
+          wxString::Format( _( "'%s' settings differ." ), _( "Allow bridged solder mask apertures between pads" ) ) );
 
     if( !( aCompareFlags & COMPARE_FLAGS::DRC ) )
     {
         // These tests are skipped for DRC: they are presumed to relate to a given design.
         TEST_ATTR( GetAttributes(), aLibFP->GetAttributes(), FP_BOARD_ONLY,
-                   wxString::Format( _( "'%s' settings differ." ),
-                                     _( "Not in schematic" ) ) );
+                   wxString::Format( _( "'%s' settings differ." ), _( "Not in schematic" ) ) );
 
         TEST_ATTR( GetAttributes(), aLibFP->GetAttributes(), FP_EXCLUDE_FROM_POS_FILES,
-                   wxString::Format( _( "'%s' settings differ." ),
-                                     _( "Exclude from position files" ) ) );
+                   wxString::Format( _( "'%s' settings differ." ), _( "Exclude from position files" ) ) );
 
         TEST_ATTR( GetAttributes(), aLibFP->GetAttributes(), FP_EXCLUDE_FROM_BOM,
-                   wxString::Format( _( "'%s' settings differ." ),
-                                     _( "Exclude from bill of materials" ) ) );
+                   wxString::Format( _( "'%s' settings differ." ), _( "Exclude from bill of materials" ) ) );
 
         TEST_ATTR( GetAttributes(), aLibFP->GetAttributes(), FP_EXCLUDE_FROM_SIM,
-                   wxString::Format( _( "'%s' settings differ." ),
-                                     _( "Exclude from simulation" ) ) );
+                   wxString::Format( _( "'%s' settings differ." ), _( "Exclude from simulation" ) ) );
 
         TEST_ATTR( GetAttributes(), aLibFP->GetAttributes(), FP_DNP,
-                   wxString::Format( _( "'%s' settings differ." ),
-                                     _( "Do not populate" ) ) );
+                   wxString::Format( _( "'%s' settings differ." ), _( "Do not populate" ) ) );
     }
 
-#define REPORT( msg ) { if( aReporter ) aReporter->Report( msg ); }
-#define CHECKPOINT { if( diff && !aReporter ) return diff; }
+#define REPORT( msg )                                                                                                  \
+    {                                                                                                                  \
+        if( aReporter )                                                                                                \
+            aReporter->Report( msg );                                                                                  \
+    }
+#define CHECKPOINT                                                                                                     \
+    {                                                                                                                  \
+        if( diff && !aReporter )                                                                                       \
+            return diff;                                                                                               \
+    }
 
     if( stackupNeedsUpdate( *this, *aLibFP, aReporter ) )
     {
@@ -1018,8 +982,7 @@ bool FOOTPRINT::FootprintNeedsUpdate( const FOOTPRINT* aLibFP, int aCompareFlags
             REPORT( _( "Pad clearance overridden." ) );
         }
 
-        if( GetLocalSolderMaskMargin().has_value()
-                && GetLocalSolderMaskMargin() != aLibFP->GetLocalSolderMaskMargin() )
+        if( GetLocalSolderMaskMargin().has_value() && GetLocalSolderMaskMargin() != aLibFP->GetLocalSolderMaskMargin() )
         {
             diff = true;
             REPORT( _( "Solder mask expansion overridden." ) );
@@ -1027,34 +990,32 @@ bool FOOTPRINT::FootprintNeedsUpdate( const FOOTPRINT* aLibFP, int aCompareFlags
 
 
         if( GetLocalSolderPasteMargin().has_value()
-                && GetLocalSolderPasteMargin() != aLibFP->GetLocalSolderPasteMargin() )
+            && GetLocalSolderPasteMargin() != aLibFP->GetLocalSolderPasteMargin() )
         {
             diff = true;
             REPORT( _( "Solder paste absolute clearance overridden." ) );
         }
 
         if( GetLocalSolderPasteMarginRatio()
-                && GetLocalSolderPasteMarginRatio() != aLibFP->GetLocalSolderPasteMarginRatio() )
+            && GetLocalSolderPasteMarginRatio() != aLibFP->GetLocalSolderPasteMarginRatio() )
         {
             diff = true;
             REPORT( _( "Solder paste relative clearance overridden." ) );
         }
 
         if( GetLocalZoneConnection() != ZONE_CONNECTION::INHERITED
-                && GetLocalZoneConnection() != aLibFP->GetLocalZoneConnection() )
+            && GetLocalZoneConnection() != aLibFP->GetLocalZoneConnection() )
         {
             diff = true;
             REPORT( _( "Zone connection overridden." ) );
         }
     }
 
-    TEST( GetNetTiePadGroups().size(), aLibFP->GetNetTiePadGroups().size(),
-          _( "Net tie pad groups differ." ) );
+    TEST( GetNetTiePadGroups().size(), aLibFP->GetNetTiePadGroups().size(), _( "Net tie pad groups differ." ) );
 
     for( size_t ii = 0; ii < GetNetTiePadGroups().size(); ++ii )
     {
-        TEST( GetNetTiePadGroups()[ii], aLibFP->GetNetTiePadGroups()[ii],
-              _( "Net tie pad groups differ." ) );
+        TEST( GetNetTiePadGroups()[ii], aLibFP->GetNetTiePadGroups()[ii], _( "Net tie pad groups differ." ) );
     }
 
     // Text items are really problematic.  We don't want to test the reference, but after that
@@ -1212,18 +1173,18 @@ bool DRC_TEST_PROVIDER_LIBRARY_PARITY::Run()
     if( !project )
     {
         REPORT_AUX( _( "No project loaded, skipping library parity tests." ) );
-        return true;    // Continue with other tests
+        return true; // Continue with other tests
     }
 
     if( !reportPhase( _( "Loading footprint library table..." ) ) )
-        return false;   // DRC cancelled
+        return false; // DRC cancelled
 
     std::map<LIB_ID, std::shared_ptr<FOOTPRINT>> libFootprintCache;
 
     FOOTPRINT_LIBRARY_ADAPTER* adapter = PROJECT_PCB::FootprintLibAdapter( project );
-    wxString      msg;
-    int           ii = 0;
-    const int     progressDelta = 250;
+    wxString                   msg;
+    int                        ii = 0;
+    const int                  progressDelta = 250;
 
     if( !reportPhase( _( "Checking board footprints against library..." ) ) )
         return false;
@@ -1231,18 +1192,18 @@ bool DRC_TEST_PROVIDER_LIBRARY_PARITY::Run()
     for( FOOTPRINT* footprint : board->Footprints() )
     {
         if( m_drcEngine->IsErrorLimitExceeded( DRCE_LIB_FOOTPRINT_ISSUES )
-                && m_drcEngine->IsErrorLimitExceeded( DRCE_LIB_FOOTPRINT_MISMATCH ) )
+            && m_drcEngine->IsErrorLimitExceeded( DRCE_LIB_FOOTPRINT_MISMATCH ) )
         {
-            return true;    // Continue with other tests
+            return true; // Continue with other tests
         }
 
         if( !reportProgress( ii++, (int) board->Footprints().size(), progressDelta ) )
-            return false;   // DRC cancelled
+            return false; // DRC cancelled
 
-        LIB_ID               fpID = footprint->GetFPID();
-        wxString             libName = fpID.GetLibNickname();
-        wxString             fpName = fpID.GetLibItemName();
-        LIBRARY_TABLE_ROW*   libTableRow = nullptr;
+        LIB_ID             fpID = footprint->GetFPID();
+        wxString           libName = fpID.GetLibNickname();
+        wxString           fpName = fpID.GetLibItemName();
+        LIBRARY_TABLE_ROW* libTableRow = nullptr;
 
         if( libName.IsEmpty() )
         {
@@ -1286,8 +1247,7 @@ bool DRC_TEST_PROVIDER_LIBRARY_PARITY::Run()
             if( !m_drcEngine->IsErrorLimitExceeded( DRCE_LIB_FOOTPRINT_ISSUES ) )
             {
                 std::shared_ptr<DRC_ITEM> drcItem = DRC_ITEM::Create( DRCE_LIB_FOOTPRINT_ISSUES );
-                msg.Printf( _( "The footprint library '%s' was not found at '%s'" ),
-                            UnescapeString( libName ),
+                msg.Printf( _( "The footprint library '%s' was not found at '%s'" ), UnescapeString( libName ),
                             LIBRARY_MANAGER::GetFullURI( libTableRow, true ) );
                 drcItem->SetErrorMessage( msg );
                 drcItem->SetItems( footprint );
@@ -1311,7 +1271,7 @@ bool DRC_TEST_PROVIDER_LIBRARY_PARITY::Run()
                 libFootprint.reset( adapter->LoadFootprint( libName, fpName, true ) );
 
                 if( libFootprint )
-                    libFootprintCache[ fpID ] = libFootprint;
+                    libFootprintCache[fpID] = libFootprint;
             }
             catch( const IO_ERROR& )
             {
@@ -1323,9 +1283,7 @@ bool DRC_TEST_PROVIDER_LIBRARY_PARITY::Run()
             if( !m_drcEngine->IsErrorLimitExceeded( DRCE_LIB_FOOTPRINT_ISSUES ) )
             {
                 std::shared_ptr<DRC_ITEM> drcItem = DRC_ITEM::Create( DRCE_LIB_FOOTPRINT_ISSUES );
-                msg.Printf( _( "Footprint '%s' not found in library '%s'" ),
-                            fpName,
-                            libName );
+                msg.Printf( _( "Footprint '%s' not found in library '%s'" ), fpName, libName );
                 drcItem->SetErrorMessage( msg );
                 drcItem->SetItems( footprint );
                 reportViolation( drcItem, footprint->GetCenter(), UNDEFINED_LAYER );
@@ -1336,9 +1294,7 @@ bool DRC_TEST_PROVIDER_LIBRARY_PARITY::Run()
             if( !m_drcEngine->IsErrorLimitExceeded( DRCE_LIB_FOOTPRINT_MISMATCH ) )
             {
                 std::shared_ptr<DRC_ITEM> drcItem = DRC_ITEM::Create( DRCE_LIB_FOOTPRINT_MISMATCH );
-                msg.Printf( _( "Footprint '%s' does not match copy in library '%s'" ),
-                            fpName,
-                            libName );
+                msg.Printf( _( "Footprint '%s' does not match copy in library '%s'" ), fpName, libName );
                 drcItem->SetErrorMessage( msg );
                 drcItem->SetItems( footprint );
                 reportViolation( drcItem, footprint->GetCenter(), UNDEFINED_LAYER );

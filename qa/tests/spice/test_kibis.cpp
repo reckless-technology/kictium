@@ -96,7 +96,7 @@ BOOST_AUTO_TEST_CASE( Load_v1_1 )
     BOOST_TEST( comp->m_pins.size() == 4 );
 }
 
-BOOST_AUTO_TEST_CASE( Load_v5_1, * boost::unit_test::tolerance( 1e-15 ) )
+BOOST_AUTO_TEST_CASE( Load_v5_1, *boost::unit_test::tolerance( 1e-15 ) )
 {
     WX_STRING_REPORTER reporter;
 
@@ -521,7 +521,7 @@ BOOST_AUTO_TEST_CASE( Load_v5_1, * boost::unit_test::tolerance( 1e-15 ) )
     BOOST_TEST( model->m_fallingWaveforms[0]->m_table.m_entries[2].V.value[2] == 0.6551 );
     BOOST_TEST( model->m_fallingWaveforms[0]->m_table.m_entries[3].t == 937e-12 );
     BOOST_TEST( model->m_fallingWaveforms[0]->m_table.m_entries[3].V.value[0] == 0.6179 );
-    BOOST_TEST( model->m_fallingWaveforms[0]->m_table.m_entries[3].V.value[1] == 0.5969);
+    BOOST_TEST( model->m_fallingWaveforms[0]->m_table.m_entries[3].V.value[1] == 0.5969 );
     BOOST_TEST( model->m_fallingWaveforms[0]->m_table.m_entries[3].V.value[2] == 0.6325 );
 
     BOOST_TEST( model->m_submodels.size() == 1 );
@@ -683,7 +683,7 @@ BOOST_AUTO_TEST_CASE( Load_v4_1_RSeries, *boost::unit_test::tolerance( 1e-15 ) )
     BOOST_REQUIRE( pin1 != nullptr );
 
     std::string seriesModelName;
-    KIBIS_PIN* partner = pin1->SeriesPartner( &seriesModelName );
+    KIBIS_PIN*  partner = pin1->SeriesPartner( &seriesModelName );
     BOOST_REQUIRE( partner != nullptr );
     BOOST_TEST( partner->m_pinNumber == "2" );
     BOOST_TEST( seriesModelName == "series_r" );
@@ -693,7 +693,7 @@ BOOST_AUTO_TEST_CASE( Load_v4_1_RSeries, *boost::unit_test::tolerance( 1e-15 ) )
     BOOST_TEST( swModel->m_seriesOff.m_Rseries.value[0] == 1.0e6 );
     BOOST_TEST( mosfetModel->m_seriesOn.m_seriesMosfet.size() == 1 );
 
-    std::string netlist;
+    std::string     netlist;
     KIBIS_PARAMETER kparams;
     BOOST_REQUIRE( pin1->writeSpiceDevice( netlist, "DEVICE_R", *model, kparams ) );
 
@@ -718,8 +718,7 @@ BOOST_AUTO_TEST_CASE( Load_v4_1_RSeries, *boost::unit_test::tolerance( 1e-15 ) )
     BOOST_TEST( netlist.find( "R_S1 DIE_A ARM_OUT1" ) != std::string::npos );
     BOOST_TEST( netlist.find( "R_S2 DIE_A ARM_OUT2" ) != std::string::npos );
     BOOST_TEST( netlist.find( "R_G1 ARM_OUT1 DIE_B R='0.001 / ((SW_STATE)" ) != std::string::npos );
-    BOOST_TEST( netlist.find( "R_G2 ARM_OUT2 DIE_B R='0.001 / (((1 - SW_STATE))" )
-                != std::string::npos );
+    BOOST_TEST( netlist.find( "R_G2 ARM_OUT2 DIE_B R='0.001 / (((1 - SW_STATE))" ) != std::string::npos );
 
     KIBIS_PIN* pin5 = comp->GetPin( "5" );
     BOOST_REQUIRE( pin5 != nullptr );
@@ -736,8 +735,7 @@ BOOST_AUTO_TEST_CASE( Load_v4_1_RSeries, *boost::unit_test::tolerance( 1e-15 ) )
 namespace
 {
 // Wrap an emitted SUBCKT in a 1V .op rig.  Returns NaN if ngspice fails.
-double RunSeriesOP( const std::string& aSubckt, const std::string& aSubcktName,
-                    const std::string& aExtraParams = "" )
+double RunSeriesOP( const std::string& aSubckt, const std::string& aSubcktName, const std::string& aExtraParams = "" )
 {
     auto sim = SPICE_SIMULATOR::CreateInstance( "ngspice" );
 
@@ -811,12 +809,12 @@ double RunSeriesOP( const std::string& aSubckt, const std::string& aSubcktName,
 
 // End-to-end ngspice .op against the emitted SUBCKT.  Disabled by default;
 // ngspice singleton state from prior suites can segfault subsequent runs.
-#if !defined( __MINGW32__ )   // on mingw use of * boost::unit_test::disabled() creates serious link issues
-BOOST_AUTO_TEST_CASE( Run_v4_1_RSeries_Ngspice, * boost::unit_test::disabled() )
+#if !defined( __MINGW32__ ) // on mingw use of * boost::unit_test::disabled() creates serious link issues
+BOOST_AUTO_TEST_CASE( Run_v4_1_RSeries_Ngspice, *boost::unit_test::disabled() )
 {
     WX_STRING_REPORTER reporter;
-    std::string path = GetLibraryPath( "ibis_v4_1_r_series" );
-    KIBIS top( path, &reporter );
+    std::string        path = GetLibraryPath( "ibis_v4_1_r_series" );
+    KIBIS              top( path, &reporter );
 
     BOOST_REQUIRE( top.m_valid );
 
@@ -829,8 +827,7 @@ BOOST_AUTO_TEST_CASE( Run_v4_1_RSeries_Ngspice, * boost::unit_test::disabled() )
     {
         auto warmup = SPICE_SIMULATOR::CreateInstance( "ngspice" );
 
-        if( warmup && warmup->LoadNetlist( "* warmup\nR1 1 0 1k\nV1 1 0 1\n.op\n.end\n" )
-            && warmup->Run() )
+        if( warmup && warmup->LoadNetlist( "* warmup\nR1 1 0 1k\nV1 1 0 1\n.op\n.end\n" ) && warmup->Run() )
         {
             while( warmup->IsRunning() )
                 wxMilliSleep( 20 );
@@ -840,7 +837,7 @@ BOOST_AUTO_TEST_CASE( Run_v4_1_RSeries_Ngspice, * boost::unit_test::disabled() )
     // Branches parallel per BIRD 41.8; L+Rl path (Rl=0.1Ω) dominates DC.
     // Expect 0 < I < ~2A; exact value covered by static asserts.
     {
-        KIBIS_PIN* pinA = comp->GetPin( "1" );
+        KIBIS_PIN*   pinA = comp->GetPin( "1" );
         KIBIS_MODEL* model = top.GetModel( "series_r" );
         BOOST_REQUIRE( pinA && model );
 
@@ -863,7 +860,7 @@ BOOST_AUTO_TEST_CASE( Run_v4_1_RSeries_Ngspice, * boost::unit_test::disabled() )
 
     // Series_switch: On state 5Ω + 200 mA IV table; Off state 1 MΩ.
     {
-        KIBIS_PIN* pinB = comp->GetPin( "3" );
+        KIBIS_PIN*   pinB = comp->GetPin( "3" );
         KIBIS_MODEL* model = top.GetModel( "series_sw" );
         BOOST_REQUIRE( pinB && model );
 
@@ -891,10 +888,9 @@ BOOST_AUTO_TEST_CASE( Run_v4_1_RSeries_Ngspice, * boost::unit_test::disabled() )
 namespace
 {
 // Load fixture and return the SeriesDevice's SIM_MODEL_IBIS.
-std::unique_ptr<SIM_LIBRARY_IBIS> MakeLoadedSeriesLibrary( const std::string& aIbsPath,
-                                                          SIM_MODEL_IBIS** aOutModel )
+std::unique_ptr<SIM_LIBRARY_IBIS> MakeLoadedSeriesLibrary( const std::string& aIbsPath, SIM_MODEL_IBIS** aOutModel )
 {
-    auto lib = std::make_unique<SIM_LIBRARY_IBIS>();
+    auto               lib = std::make_unique<SIM_LIBRARY_IBIS>();
     WX_STRING_REPORTER reporter;
     lib->ReadFile( aIbsPath, reporter );
 
@@ -921,7 +917,7 @@ std::unique_ptr<SIM_LIBRARY_IBIS> MakeLoadedSeriesLibrary( const std::string& aI
 BOOST_AUTO_TEST_CASE( Dialog_Series_PinMap_v4_1 )
 {
     SIM_MODEL_IBIS* ibisModel = nullptr;
-    auto lib = MakeLoadedSeriesLibrary( GetLibraryPath( "ibis_v4_1_r_series" ), &ibisModel );
+    auto            lib = MakeLoadedSeriesLibrary( GetLibraryPath( "ibis_v4_1_r_series" ), &ibisModel );
 
     BOOST_REQUIRE( lib );
     BOOST_REQUIRE( ibisModel );
@@ -956,7 +952,7 @@ BOOST_AUTO_TEST_CASE( Dialog_Series_PinMap_v4_1 )
 BOOST_AUTO_TEST_CASE( Dialog_Series_Switch_Params_v4_1 )
 {
     SIM_MODEL_IBIS* ibisModel = nullptr;
-    auto lib = MakeLoadedSeriesLibrary( GetLibraryPath( "ibis_v4_1_r_series" ), &ibisModel );
+    auto            lib = MakeLoadedSeriesLibrary( GetLibraryPath( "ibis_v4_1_r_series" ), &ibisModel );
 
     BOOST_REQUIRE( lib );
     BOOST_REQUIRE( ibisModel );
@@ -998,21 +994,21 @@ BOOST_AUTO_TEST_CASE( Dialog_Series_Switch_Params_v4_1 )
 
 // Two-port SUBCKT round-trip through ngspice.  Disabled by default — see
 // Run_v4_1_RSeries_Ngspice.
-#if !defined( __MINGW32__ )   // on mingw use of * boost::unit_test::disabled() creates serious link issues
-BOOST_AUTO_TEST_CASE( Run_Series_Schematic_Ngspice, * boost::unit_test::disabled() )
+#if !defined( __MINGW32__ ) // on mingw use of * boost::unit_test::disabled() creates serious link issues
+BOOST_AUTO_TEST_CASE( Run_Series_Schematic_Ngspice, *boost::unit_test::disabled() )
 {
     WX_STRING_REPORTER reporter;
-    std::string path = GetLibraryPath( "ibis_v4_1_r_series" );
-    KIBIS top( path, &reporter );
+    std::string        path = GetLibraryPath( "ibis_v4_1_r_series" );
+    KIBIS              top( path, &reporter );
     BOOST_REQUIRE( top.m_valid );
 
     KIBIS_COMPONENT* comp = top.GetComponent( "SeriesDevice" );
-    KIBIS_PIN* pinA = comp ? comp->GetPin( "1" ) : nullptr;
-    KIBIS_MODEL* model = top.GetModel( "series_r" );
+    KIBIS_PIN*       pinA = comp ? comp->GetPin( "1" ) : nullptr;
+    KIBIS_MODEL*     model = top.GetModel( "series_r" );
     BOOST_REQUIRE( pinA && model );
 
     KIBIS_PARAMETER kparams;
-    std::string subckt;
+    std::string     subckt;
     BOOST_REQUIRE( pinA->writeSpiceDevice( subckt, "DEV_R", *model, kparams ) );
 
     // Header must be two-port; a stray GND there breaks X-line port mapping.
@@ -1025,7 +1021,7 @@ BOOST_AUTO_TEST_CASE( Run_Series_Schematic_Ngspice, * boost::unit_test::disabled
     std::string deck = "* QA harness for two-port Series subckt\n";
     deck += "V1 SRC 0 1\n";
     deck += "R_sense SRC PIN_A 1\n";
-    deck += "X_dut PIN_A 0 DEV_R\n";   // PIN_B tied to global ground via 0
+    deck += "X_dut PIN_A 0 DEV_R\n"; // PIN_B tied to global ground via 0
     deck += subckt;
     deck += "\n.save all\n.op\n.end\n";
 

@@ -40,22 +40,21 @@ template <class Vec>
 class BOX2
 {
 public:
-    typedef typename Vec::coord_type               coord_type;
-    typedef typename Vec::extended_type            size_type;
-    typedef typename Vec::extended_type            ecoord_type;
-    typedef VECTOR2<size_type>                     SizeVec;
-    typedef std::numeric_limits<coord_type>        coord_limits;
+    typedef typename Vec::coord_type        coord_type;
+    typedef typename Vec::extended_type     size_type;
+    typedef typename Vec::extended_type     ecoord_type;
+    typedef VECTOR2<size_type>              SizeVec;
+    typedef std::numeric_limits<coord_type> coord_limits;
 
     constexpr BOX2() :
-        m_Pos( 0, 0 ),
-        m_Size( 0, 0 ),
-        m_init( false )
-    {};
+            m_Pos( 0, 0 ),
+            m_Size( 0, 0 ),
+            m_init( false ) {};
 
-    constexpr BOX2( const Vec& aPos, const SizeVec& aSize = SizeVec(0, 0) ) :
-        m_Pos( aPos ),
-        m_Size( aSize ),
-        m_init( true )
+    constexpr BOX2( const Vec& aPos, const SizeVec& aSize = SizeVec( 0, 0 ) ) :
+            m_Pos( aPos ),
+            m_Size( aSize ),
+            m_init( true )
     {
         // Range check
         KiCheckedCast<ecoord_type, coord_type>( ecoord_type( m_Pos.x ) + m_Size.x );
@@ -123,10 +122,10 @@ public:
         for( i = aPointList.begin(); i != aPointList.end(); ++i )
         {
             Vec p( *i );
-            vmin.x  = std::min( vmin.x, p.x );
-            vmin.y  = std::min( vmin.y, p.y );
-            vmax.x  = std::max( vmax.x, p.x );
-            vmax.y  = std::max( vmax.y, p.y );
+            vmin.x = std::min( vmin.x, p.x );
+            vmin.y = std::min( vmin.y, p.y );
+            vmax.x = std::max( vmax.x, p.x );
+            vmax.y = std::max( vmax.y, p.y );
         }
 
         SetOrigin( vmin );
@@ -138,10 +137,7 @@ public:
      *
      * @param aMoveVector is a point that is the value to move this rectangle.
      */
-    constexpr void Move( const Vec& aMoveVector )
-    {
-        m_Pos += aMoveVector;
-    }
+    constexpr void Move( const Vec& aMoveVector ) { m_Pos += aMoveVector; }
 
     /**
      * Ensure that the height and width are positive.
@@ -171,22 +167,21 @@ public:
     constexpr bool Contains( const Vec& aPoint ) const
     {
         SizeVec rel_pos = SizeVec( aPoint ) - m_Pos;
-        SizeVec size    = m_Size;
+        SizeVec size = m_Size;
 
         if( size.x < 0 )
         {
-            size.x    = -size.x;
+            size.x = -size.x;
             rel_pos.x += size.x;
         }
 
         if( size.y < 0 )
         {
-            size.y    = -size.y;
+            size.y = -size.y;
             rel_pos.y += size.y;
         }
 
-        return ( rel_pos.x >= 0 ) && ( rel_pos.y >= 0 ) && ( rel_pos.y <= size.y) &&
-               ( rel_pos.x <= size.x);
+        return ( rel_pos.x >= 0 ) && ( rel_pos.y >= 0 ) && ( rel_pos.y <= size.y ) && ( rel_pos.x <= size.x );
     }
 
     /**
@@ -207,12 +202,12 @@ public:
     }
 
     constexpr const SizeVec& GetSize() const { return m_Size; }
-    constexpr coord_type GetX() const { return m_Pos.x; }
-    constexpr coord_type GetY() const { return m_Pos.y; }
+    constexpr coord_type     GetX() const { return m_Pos.x; }
+    constexpr coord_type     GetY() const { return m_Pos.y; }
 
     constexpr const Vec& GetOrigin() const { return m_Pos; }
     constexpr const Vec& GetPosition() const { return m_Pos; }
-    constexpr const Vec GetEnd() const { return Vec( GetRight(), GetBottom() ); }
+    constexpr const Vec  GetEnd() const { return Vec( GetRight(), GetBottom() ); }
 
     constexpr size_type GetWidth() const { return m_Size.x; }
     constexpr size_type GetHeight() const { return m_Size.y; }
@@ -230,7 +225,7 @@ public:
     // Compatibility aliases
     constexpr coord_type GetLeft() const { return GetX(); }
     constexpr coord_type GetTop() const { return GetY(); }
-    constexpr const Vec GetCenter() const { return Centre(); }
+    constexpr const Vec  GetCenter() const { return Centre(); }
 
     /**
      * @return the width or height, whichever is greater, rounded and clamped to the range of int.
@@ -246,10 +241,7 @@ public:
         m_init = true;
     }
 
-    constexpr void SetOrigin( coord_type x, coord_type y )
-    {
-        SetOrigin( Vec( x, y ) );
-    }
+    constexpr void SetOrigin( coord_type x, coord_type y ) { SetOrigin( Vec( x, y ) ); }
 
     constexpr void SetSize( const SizeVec& size )
     {
@@ -257,10 +249,7 @@ public:
         m_init = true;
     }
 
-    constexpr void SetSize( size_type w, size_type h )
-    {
-        SetSize( SizeVec( w, h ) );
-    }
+    constexpr void SetSize( size_type w, size_type h ) { SetSize( SizeVec( w, h ) ); }
 
     constexpr void Offset( coord_type dx, coord_type dy )
     {
@@ -268,10 +257,7 @@ public:
         m_Pos.y += dy;
     }
 
-    constexpr void Offset( const Vec& offset )
-    {
-        Offset( offset.x, offset.y );
-    }
+    constexpr void Offset( const Vec& offset ) { Offset( offset.x, offset.y ); }
 
     constexpr BOX2<Vec> GetWithOffset( const Vec& aMoveVector ) const
     {
@@ -280,35 +266,17 @@ public:
         return ret;
     }
 
-    constexpr void SetX( coord_type val )
-    {
-        SetOrigin( val, m_Pos.y );
-    }
+    constexpr void SetX( coord_type val ) { SetOrigin( val, m_Pos.y ); }
 
-    constexpr void SetY( coord_type val )
-    {
-        SetOrigin( m_Pos.x, val );
-    }
+    constexpr void SetY( coord_type val ) { SetOrigin( m_Pos.x, val ); }
 
-    constexpr void SetWidth( size_type val )
-    {
-        SetSize( val, m_Size.y );
-    }
+    constexpr void SetWidth( size_type val ) { SetSize( val, m_Size.y ); }
 
-    constexpr void SetHeight( size_type val )
-    {
-        SetSize( m_Size.x, val );
-    }
+    constexpr void SetHeight( size_type val ) { SetSize( m_Size.x, val ); }
 
-    constexpr void SetEnd( coord_type x, coord_type y )
-    {
-        SetEnd( Vec( x, y ) );
-    }
+    constexpr void SetEnd( coord_type x, coord_type y ) { SetEnd( Vec( x, y ) ); }
 
-    constexpr void SetEnd( const Vec& pos )
-    {
-        SetSize( SizeVec( pos ) - m_Pos );
-    }
+    constexpr void SetEnd( const Vec& pos ) { SetSize( SizeVec( pos ) - m_Pos ); }
 
     /**
      * @return true if the argument rectangle intersects this rectangle.
@@ -317,26 +285,26 @@ public:
     constexpr bool Intersects( const BOX2<Vec>& aRect ) const
     {
         // this logic taken from wxWidgets' geometry.cpp file:
-        bool        rc;
+        bool rc;
 
-        BOX2<Vec>   me( *this );
-        BOX2<Vec>   rect( aRect );
-        me.Normalize();         // ensure size is >= 0
-        rect.Normalize();       // ensure size is >= 0
+        BOX2<Vec> me( *this );
+        BOX2<Vec> rect( aRect );
+        me.Normalize();   // ensure size is >= 0
+        rect.Normalize(); // ensure size is >= 0
 
         // calculate the left common area coordinate:
         ecoord_type left = std::max( me.m_Pos.x, rect.m_Pos.x );
 
         // calculate the right common area coordinate:
-        ecoord_type right = std::min( ecoord_type( me.m_Pos.x ) + me.m_Size.x,
-                                      ecoord_type( rect.m_Pos.x ) + rect.m_Size.x );
+        ecoord_type right =
+                std::min( ecoord_type( me.m_Pos.x ) + me.m_Size.x, ecoord_type( rect.m_Pos.x ) + rect.m_Size.x );
 
         // calculate the upper common area coordinate:
         ecoord_type top = std::max( me.m_Pos.y, rect.m_Pos.y );
 
         // calculate the lower common area coordinate:
-        ecoord_type bottom = std::min( ecoord_type( me.m_Pos.y ) + me.m_Size.y,
-                                       ecoord_type( rect.m_Pos.y ) + rect.m_Size.y );
+        ecoord_type bottom =
+                std::min( ecoord_type( me.m_Pos.y ) + me.m_Size.y, ecoord_type( rect.m_Pos.y ) + rect.m_Size.y );
 
         // if a common area exists, it must have a positive (null accepted) size
         if( left <= right && top <= bottom )
@@ -354,8 +322,8 @@ public:
     {
         BOX2<Vec> me( *this );
         BOX2<Vec> rect( aRect );
-        me.Normalize();         // ensure size is >= 0
-        rect.Normalize();       // ensure size is >= 0
+        me.Normalize();   // ensure size is >= 0
+        rect.Normalize(); // ensure size is >= 0
 
         Vec topLeft, bottomRight;
 
@@ -429,7 +397,7 @@ public:
         }
 
         // Test for rectangle rotated by multiple of 90 degrees
-        for( EDA_ANGLE jj : { ANGLE_90,  ANGLE_270 } )
+        for( EDA_ANGLE jj : { ANGLE_90, ANGLE_270 } )
         {
             if( std::abs( rotation - jj ) < ROT_EPSILON )
             {
@@ -491,7 +459,7 @@ public:
 
         /* Test C : Any sides of rotated rect intersect this */
         if( Intersects( corners[0], corners[1] ) || Intersects( corners[1], corners[2] )
-                || Intersects( corners[2], corners[3] ) || Intersects( corners[3], corners[0] ) )
+            || Intersects( corners[2], corners[3] ) || Intersects( corners[3], corners[0] ) )
         {
             return true;
         }
@@ -587,10 +555,7 @@ public:
     /**
      * Get a new rectangle that is this one, inflated by \a aDelta.
      */
-    constexpr BOX2<Vec> GetInflated( coord_type aDelta ) const
-    {
-        return GetInflated( aDelta, aDelta );
-    }
+    constexpr BOX2<Vec> GetInflated( coord_type aDelta ) const { return GetInflated( aDelta, aDelta ); }
 
     /**
      * Modify the position and size of the rectangle in order to contain \a aRect.
@@ -603,7 +568,7 @@ public:
         {
             if( aRect.m_init )
             {
-                m_Pos  = aRect.GetPosition();
+                m_Pos = aRect.GetPosition();
                 m_Size = aRect.GetSize();
                 m_init = true;
             }
@@ -611,17 +576,17 @@ public:
             return *this;
         }
 
-        Normalize();        // ensure width and height >= 0
+        Normalize(); // ensure width and height >= 0
         BOX2<Vec> rect = aRect;
-        rect.Normalize();   // ensure width and height >= 0
-        Vec  end = GetEnd();
-        Vec  rect_end = rect.GetEnd();
+        rect.Normalize(); // ensure width and height >= 0
+        Vec end = GetEnd();
+        Vec rect_end = rect.GetEnd();
 
         // Change origin and size in order to contain the given rect
         m_Pos.x = std::min( m_Pos.x, rect.m_Pos.x );
         m_Pos.y = std::min( m_Pos.y, rect.m_Pos.y );
-        end.x   = std::max( end.x, rect_end.x );
-        end.y   = std::max( end.y, rect_end.y );
+        end.x = std::max( end.x, rect_end.x );
+        end.y = std::max( end.y, rect_end.y );
         SetEnd( end );
         return *this;
     }
@@ -635,21 +600,21 @@ public:
     {
         if( !m_init )
         {
-            m_Pos  = aPoint;
+            m_Pos = aPoint;
             m_Size = VECTOR2I( 0, 0 );
             m_init = true;
             return *this;
         }
 
-        Normalize();        // ensure width and height >= 0
+        Normalize(); // ensure width and height >= 0
 
         Vec end = GetEnd();
 
         // Change origin and size in order to contain the given rectangle.
         m_Pos.x = std::min( m_Pos.x, aPoint.x );
         m_Pos.y = std::min( m_Pos.y, aPoint.y );
-        end.x   = std::max( end.x, aPoint.x );
-        end.y   = std::max( end.y, aPoint.y );
+        end.x = std::max( end.x, aPoint.x );
+        end.y = std::max( end.y, aPoint.y );
         SetEnd( end );
         return *this;
     }
@@ -659,14 +624,13 @@ public:
      *
      * @return the bounding box of this, after rotation.
      */
-    const BOX2<Vec> GetBoundingBoxRotated( const VECTOR2I& aRotCenter,
-                                           const EDA_ANGLE& aAngle ) const
+    const BOX2<Vec> GetBoundingBoxRotated( const VECTOR2I& aRotCenter, const EDA_ANGLE& aAngle ) const
     {
         VECTOR2I corners[4];
 
         // Build the corners list
-        corners[0]   = GetOrigin();
-        corners[2]   = GetEnd();
+        corners[0] = GetOrigin();
+        corners[2] = GetEnd();
         corners[1].x = corners[0].x;
         corners[1].y = corners[2].y;
         corners[3].x = corners[2].x;
@@ -684,8 +648,8 @@ public:
         {
             start.x = std::min( start.x, corners[ii].x );
             start.y = std::min( start.y, corners[ii].y );
-            end.x   = std::max( end.x, corners[ii].x );
-            end.y   = std::max( end.y, corners[ii].y );
+            end.x = std::max( end.x, corners[ii].x );
+            end.y = std::max( end.y, corners[ii].y );
         }
 
         BOX2<Vec> bbox;
@@ -700,30 +664,21 @@ public:
      *
      * @return The area of the rectangle.
      */
-    constexpr ecoord_type GetArea() const
-    {
-        return (ecoord_type) GetWidth() * (ecoord_type) GetHeight();
-    }
+    constexpr ecoord_type GetArea() const { return (ecoord_type) GetWidth() * (ecoord_type) GetHeight(); }
 
     /**
      * Return the length of the diagonal of the rectangle.
      *
      * @return The length of the rectangle diagonal.
      */
-    ecoord_type Diagonal() const
-    {
-        return m_Size.EuclideanNorm();
-    }
+    ecoord_type Diagonal() const { return m_Size.EuclideanNorm(); }
 
     /**
      * Return the square of the length of the diagonal of the rectangle.
      *
      * When all you need is a comparison, this is faster than Diagonal().
      */
-    constexpr ecoord_type SquaredDiagonal() const
-    {
-        return m_Size.SquaredEuclideanNorm();
-    }
+    constexpr ecoord_type SquaredDiagonal() const { return m_Size.SquaredEuclideanNorm(); }
 
     constexpr ecoord_type SquaredDistance( const Vec& aP ) const
     {
@@ -844,8 +799,8 @@ public:
 
     constexpr bool operator==( const BOX2<Vec>& aOther ) const
     {
-        auto t1 ( *this );
-        auto t2 ( aOther );
+        auto t1( *this );
+        auto t2( aOther );
         t1.Normalize();
         t2.Normalize();
         return ( t1.m_Pos == t2.m_Pos && t1.m_Size == t2.m_Size );
@@ -853,17 +808,14 @@ public:
 
     constexpr bool operator!=( const BOX2<Vec>& aOther ) const
     {
-        auto t1 ( *this );
-        auto t2 ( aOther );
+        auto t1( *this );
+        auto t2( aOther );
         t1.Normalize();
         t2.Normalize();
         return ( t1.m_Pos != t2.m_Pos || t1.m_Size != t2.m_Size );
     }
 
-    constexpr bool IsValid() const
-    {
-        return m_init;
-    }
+    constexpr bool IsValid() const { return m_init; }
 
 private:
     // Widened so that sentinel deltas cannot wrap, results saturate outward to keep the original region covered
@@ -913,13 +865,13 @@ private:
     Vec     m_Pos;  // Rectangle Origin
     SizeVec m_Size; // Rectangle Size
 
-    bool m_init;    // Is the rectangle initialized
+    bool m_init; // Is the rectangle initialized
 };
 
 /* Default specializations */
-typedef BOX2<VECTOR2I>    BOX2I;
-typedef BOX2<VECTOR2D>    BOX2D;
-typedef BOX2<VECTOR2L>    BOX2L;
+typedef BOX2<VECTOR2I> BOX2I;
+typedef BOX2<VECTOR2D> BOX2D;
+typedef BOX2<VECTOR2L> BOX2L;
 
 typedef std::optional<BOX2I> OPT_BOX2I;
 
@@ -949,8 +901,8 @@ inline constexpr bool IsBOX2Safe( const BOX2<Vec>& aInput )
     constexpr double high = std::numeric_limits<int>::max();
     constexpr double low = -std::numeric_limits<int>::max();
 
-    return ( aInput.GetLeft() >= low && aInput.GetTop() >= low &&
-             aInput.GetRight() <= high && aInput.GetBottom() <= high );
+    return ( aInput.GetLeft() >= low && aInput.GetTop() >= low && aInput.GetRight() <= high
+             && aInput.GetBottom() <= high );
 }
 
 

@@ -58,7 +58,7 @@
 #include <wx/crt.h>
 #include <wx/log.h>
 #include <wx/tokenzr.h>
-#include <core/profile.h>        // To use GetRunningMicroSecs or another profiling utility
+#include <core/profile.h> // To use GetRunningMicroSecs or another profiling utility
 
 #define OCC_VERSION_MIN 0x070500
 
@@ -72,23 +72,21 @@ class KICAD_PRINTER : public Message_Printer
 public:
     KICAD_PRINTER( REPORTER* aReporter ) :
             m_reporter( aReporter )
-    {}
+    {
+    }
 
 protected:
 #if OCC_VERSION_HEX < OCC_VERSION_MIN
-    virtual void Send( const TCollection_ExtendedString& theString,
-                       const Message_Gravity theGravity,
+    virtual void Send( const TCollection_ExtendedString& theString, const Message_Gravity theGravity,
                        const bool theToPutEol ) const override
     {
         Send( TCollection_AsciiString( theString ), theGravity, theToPutEol );
     }
 
-    virtual void Send( const TCollection_AsciiString& theString,
-                       const Message_Gravity theGravity,
+    virtual void Send( const TCollection_AsciiString& theString, const Message_Gravity theGravity,
                        const bool theToPutEol ) const override
 #else
-    virtual void send( const TCollection_AsciiString& theString,
-                       const Message_Gravity theGravity ) const override
+    virtual void send( const TCollection_AsciiString& theString, const Message_Gravity theGravity ) const override
 #endif
     {
         wxString msg( theString.ToCString() );
@@ -108,14 +106,14 @@ private:
     {
         switch( theGravity )
         {
-        case Message_Trace:   return RPT_SEVERITY_DEBUG;
-        case Message_Info:    return RPT_SEVERITY_DEBUG;
+        case Message_Trace: return RPT_SEVERITY_DEBUG;
+        case Message_Info: return RPT_SEVERITY_DEBUG;
         case Message_Warning: return RPT_SEVERITY_WARNING;
-        case Message_Alarm:   return RPT_SEVERITY_WARNING;
-        case Message_Fail:    return RPT_SEVERITY_ERROR;
+        case Message_Alarm: return RPT_SEVERITY_WARNING;
+        case Message_Fail: return RPT_SEVERITY_ERROR;
 
         // There are no other values, but gcc doesn't appear to be able to work that out.
-        default:              return RPT_SEVERITY_UNDEFINED;
+        default: return RPT_SEVERITY_UNDEFINED;
         }
     }
 
@@ -124,8 +122,7 @@ private:
 };
 
 
-EXPORTER_STEP::EXPORTER_STEP( BOARD* aBoard, const EXPORTER_STEP_PARAMS& aParams,
-                              REPORTER* aReporter ) :
+EXPORTER_STEP::EXPORTER_STEP( BOARD* aBoard, const EXPORTER_STEP_PARAMS& aParams, REPORTER* aReporter ) :
         m_params( aParams ),
         m_reporter( aReporter ),
         m_board( aBoard ),
@@ -230,7 +227,7 @@ bool EXPORTER_STEP::buildFootprint3DShapes( FOOTPRINT* aFootprint, const VECTOR2
     // Dump the pad holes into the PCB
     for( PAD* pad : aFootprint->Pads() )
     {
-        bool castellated = pad->GetProperty() == PAD_PROP::CASTELLATED;
+        bool                   castellated = pad->GetProperty() == PAD_PROP::CASTELLATED;
         std::shared_ptr<SHAPE> holeShape = pad->GetEffectiveHoleShape();
 
         SHAPE_POLY_SET holePoly;
@@ -274,17 +271,15 @@ bool EXPORTER_STEP::buildFootprint3DShapes( FOOTPRINT* aFootprint, const VECTOR2
             }
 
             // Handle backdrills - secondary and tertiary drills defined in the padstack
-            const PADSTACK& padstack = pad->Padstack();
+            const PADSTACK&              padstack = pad->Padstack();
             const PADSTACK::DRILL_PROPS& secondaryDrill = padstack.SecondaryDrill();
             const PADSTACK::DRILL_PROPS& tertiaryDrill = padstack.TertiaryDrill();
 
             // Process secondary drill slot (backdrill side is given by its own start layer)
             if( secondaryDrill.size.x > 0 )
             {
-                SHAPE_SEGMENT backdrillShape( pad->GetPosition(), pad->GetPosition(),
-                                              secondaryDrill.size.x );
-                m_pcbModel->AddBackdrill( backdrillShape, secondaryDrill.start,
-                                          secondaryDrill.end, aOrigin );
+                SHAPE_SEGMENT backdrillShape( pad->GetPosition(), pad->GetPosition(), secondaryDrill.size.x );
+                m_pcbModel->AddBackdrill( backdrillShape, secondaryDrill.start, secondaryDrill.end, aOrigin );
 
                 // Add backdrill holes to affected copper layers for 2D polygon subtraction
                 SHAPE_POLY_SET backdrillPoly;
@@ -312,10 +307,8 @@ bool EXPORTER_STEP::buildFootprint3DShapes( FOOTPRINT* aFootprint, const VECTOR2
             // Process tertiary drill slot (backdrill side is given by its own start layer)
             if( tertiaryDrill.size.x > 0 )
             {
-                SHAPE_SEGMENT backdrillShape( pad->GetPosition(), pad->GetPosition(),
-                                              tertiaryDrill.size.x );
-                m_pcbModel->AddBackdrill( backdrillShape, tertiaryDrill.start,
-                                          tertiaryDrill.end, aOrigin );
+                SHAPE_SEGMENT backdrillShape( pad->GetPosition(), pad->GetPosition(), tertiaryDrill.size.x );
+                m_pcbModel->AddBackdrill( backdrillShape, tertiaryDrill.start, tertiaryDrill.end, aOrigin );
 
                 // Add backdrill holes to affected copper layers for 2D polygon subtraction
                 SHAPE_POLY_SET backdrillPoly;
@@ -344,15 +337,20 @@ bool EXPORTER_STEP::buildFootprint3DShapes( FOOTPRINT* aFootprint, const VECTOR2
             const PADSTACK::POST_MACHINING_PROPS& frontPM = padstack.FrontPostMachining();
             const PADSTACK::POST_MACHINING_PROPS& backPM = padstack.BackPostMachining();
 
-            wxLogTrace( traceKiCad2Step, wxT( "PAD post-machining check: frontPM.mode.has_value=%d frontPM.size=%d frontPM.depth=%d frontPM.angle=%d" ),
+            wxLogTrace( traceKiCad2Step,
+                        wxT( "PAD post-machining check: frontPM.mode.has_value=%d frontPM.size=%d frontPM.depth=%d "
+                             "frontPM.angle=%d" ),
                         frontPM.mode.has_value() ? 1 : 0, frontPM.size, frontPM.depth, frontPM.angle );
-            wxLogTrace( traceKiCad2Step, wxT( "PAD post-machining check: backPM.mode.has_value=%d backPM.size=%d backPM.depth=%d backPM.angle=%d" ),
+            wxLogTrace( traceKiCad2Step,
+                        wxT( "PAD post-machining check: backPM.mode.has_value=%d backPM.size=%d backPM.depth=%d "
+                             "backPM.angle=%d" ),
                         backPM.mode.has_value() ? 1 : 0, backPM.size, backPM.depth, backPM.angle );
 
             // For counterbore, depth must be > 0. For countersink, depth can be 0 (calculated from diameter/angle)
-            bool frontPMValid = frontPM.mode.has_value() && frontPM.size > 0 &&
-                                ( ( *frontPM.mode == PAD_DRILL_POST_MACHINING_MODE::COUNTERBORE && frontPM.depth > 0 ) ||
-                                  ( *frontPM.mode == PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK && frontPM.angle > 0 ) );
+            bool frontPMValid =
+                    frontPM.mode.has_value() && frontPM.size > 0
+                    && ( ( *frontPM.mode == PAD_DRILL_POST_MACHINING_MODE::COUNTERBORE && frontPM.depth > 0 )
+                         || ( *frontPM.mode == PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK && frontPM.angle > 0 ) );
 
             if( frontPMValid )
             {
@@ -363,38 +361,37 @@ bool EXPORTER_STEP::buildFootprint3DShapes( FOOTPRINT* aFootprint, const VECTOR2
 
                 if( *frontPM.mode == PAD_DRILL_POST_MACHINING_MODE::COUNTERBORE )
                 {
-                    m_pcbModel->AddCounterbore( pad->GetPosition(), frontPM.size,
-                                                frontPM.depth, true, aOrigin );
+                    m_pcbModel->AddCounterbore( pad->GetPosition(), frontPM.size, frontPM.depth, true, aOrigin );
                 }
                 else if( *frontPM.mode == PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK )
                 {
-                    m_pcbModel->AddCountersink( pad->GetPosition(), frontPM.size,
-                                                frontPM.depth, frontPM.angle, true, aOrigin );
+                    m_pcbModel->AddCountersink( pad->GetPosition(), frontPM.size, frontPM.depth, frontPM.angle, true,
+                                                aOrigin );
                 }
 
                 // Add knockouts to all copper layers the feature crosses
-                auto knockouts = m_pcbModel->GetCopperLayerKnockouts( frontPM.size, frontPM.depth,
-                                                                      pmAngle, true );
+                auto knockouts = m_pcbModel->GetCopperLayerKnockouts( frontPM.size, frontPM.depth, pmAngle, true );
                 for( const auto& [layer, diameter] : knockouts )
                 {
                     SHAPE_POLY_SET pmPoly;
-                    TransformCircleToPolygon( pmPoly, pad->GetPosition(), diameter / 2,
-                                              pad->GetMaxError(), ERROR_INSIDE );
+                    TransformCircleToPolygon( pmPoly, pad->GetPosition(), diameter / 2, pad->GetMaxError(),
+                                              ERROR_INSIDE );
                     m_poly_holes[layer].Append( pmPoly );
                 }
 
                 // Add knockout for silkscreen and soldermask on front side (full diameter)
                 SHAPE_POLY_SET pmPoly;
-                TransformCircleToPolygon( pmPoly, pad->GetPosition(), frontPM.size / 2,
-                                          pad->GetMaxError(), ERROR_INSIDE );
+                TransformCircleToPolygon( pmPoly, pad->GetPosition(), frontPM.size / 2, pad->GetMaxError(),
+                                          ERROR_INSIDE );
                 m_poly_holes[F_SilkS].Append( pmPoly );
                 m_poly_holes[F_Mask].Append( pmPoly );
             }
 
             // For counterbore, depth must be > 0. For countersink, depth can be 0 (calculated from diameter/angle)
-            bool backPMValid = backPM.mode.has_value() && backPM.size > 0 &&
-                               ( ( *backPM.mode == PAD_DRILL_POST_MACHINING_MODE::COUNTERBORE && backPM.depth > 0 ) ||
-                                 ( *backPM.mode == PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK && backPM.angle > 0 ) );
+            bool backPMValid =
+                    backPM.mode.has_value() && backPM.size > 0
+                    && ( ( *backPM.mode == PAD_DRILL_POST_MACHINING_MODE::COUNTERBORE && backPM.depth > 0 )
+                         || ( *backPM.mode == PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK && backPM.angle > 0 ) );
 
             if( backPMValid )
             {
@@ -405,30 +402,28 @@ bool EXPORTER_STEP::buildFootprint3DShapes( FOOTPRINT* aFootprint, const VECTOR2
 
                 if( *backPM.mode == PAD_DRILL_POST_MACHINING_MODE::COUNTERBORE )
                 {
-                    m_pcbModel->AddCounterbore( pad->GetPosition(), backPM.size,
-                                                backPM.depth, false, aOrigin );
+                    m_pcbModel->AddCounterbore( pad->GetPosition(), backPM.size, backPM.depth, false, aOrigin );
                 }
                 else if( *backPM.mode == PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK )
                 {
-                    m_pcbModel->AddCountersink( pad->GetPosition(), backPM.size,
-                                                backPM.depth, backPM.angle, false, aOrigin );
+                    m_pcbModel->AddCountersink( pad->GetPosition(), backPM.size, backPM.depth, backPM.angle, false,
+                                                aOrigin );
                 }
 
                 // Add knockouts to all copper layers the feature crosses
-                auto knockouts = m_pcbModel->GetCopperLayerKnockouts( backPM.size, backPM.depth,
-                                                                      pmAngle, false );
+                auto knockouts = m_pcbModel->GetCopperLayerKnockouts( backPM.size, backPM.depth, pmAngle, false );
                 for( const auto& [layer, diameter] : knockouts )
                 {
                     SHAPE_POLY_SET pmPoly;
-                    TransformCircleToPolygon( pmPoly, pad->GetPosition(), diameter / 2,
-                                              pad->GetMaxError(), ERROR_INSIDE );
+                    TransformCircleToPolygon( pmPoly, pad->GetPosition(), diameter / 2, pad->GetMaxError(),
+                                              ERROR_INSIDE );
                     m_poly_holes[layer].Append( pmPoly );
                 }
 
                 // Add knockout for silkscreen and soldermask on back side (full diameter)
                 SHAPE_POLY_SET pmPoly;
-                TransformCircleToPolygon( pmPoly, pad->GetPosition(), backPM.size / 2,
-                                          pad->GetMaxError(), ERROR_INSIDE );
+                TransformCircleToPolygon( pmPoly, pad->GetPosition(), backPM.size / 2, pad->GetMaxError(),
+                                          ERROR_INSIDE );
                 m_poly_holes[B_SilkS].Append( pmPoly );
                 m_poly_holes[B_Mask].Append( pmPoly );
             }
@@ -439,7 +434,7 @@ bool EXPORTER_STEP::buildFootprint3DShapes( FOOTPRINT* aFootprint, const VECTOR2
 
         if( m_params.m_ExportPads )
         {
-            if( m_pcbModel->AddPadShape( pad, aOrigin, false, castellated ? aClipPolygon : nullptr) )
+            if( m_pcbModel->AddPadShape( pad, aOrigin, false, castellated ? aClipPolygon : nullptr ) )
                 hasdata = true;
 
             if( m_params.m_ExportSoldermask )
@@ -450,7 +445,7 @@ bool EXPORTER_STEP::buildFootprint3DShapes( FOOTPRINT* aFootprint, const VECTOR2
                         continue;
 
                     SHAPE_POLY_SET poly;
-                    PCB_LAYER_ID cuLayer = ( pcblayer == F_Mask ) ? F_Cu : B_Cu;
+                    PCB_LAYER_ID   cuLayer = ( pcblayer == F_Mask ) ? F_Cu : B_Cu;
                     pad->TransformShapeToPolygon( poly, cuLayer, pad->GetSolderMaskExpansion( cuLayer ),
                                                   pad->GetMaxError(), ERROR_INSIDE );
 
@@ -517,13 +512,12 @@ bool EXPORTER_STEP::buildFootprint3DShapes( FOOTPRINT* aFootprint, const VECTOR2
         }
     }
 
-    if( ( !(aFootprint->GetAttributes() & (FP_THROUGH_HOLE|FP_SMD)) ) && !m_params.m_IncludeUnspecified )
+    if( ( !( aFootprint->GetAttributes() & ( FP_THROUGH_HOLE | FP_SMD ) ) ) && !m_params.m_IncludeUnspecified )
     {
         return hasdata;
     }
 
-    if( aFootprint->GetDNPForVariant( m_board ? m_board->GetCurrentVariant() : wxString() )
-            && !m_params.m_IncludeDNP )
+    if( aFootprint->GetDNPForVariant( m_board ? m_board->GetCurrentVariant() : wxString() ) && !m_params.m_IncludeDNP )
     {
         return hasdata;
     }
@@ -534,12 +528,12 @@ bool EXPORTER_STEP::buildFootprint3DShapes( FOOTPRINT* aFootprint, const VECTOR2
     wxString footprintBasePath = wxEmptyString;
 
     double posX = aFootprint->GetPosition().x - aOrigin.x;
-    double posY = (aFootprint->GetPosition().y) - aOrigin.y;
+    double posY = ( aFootprint->GetPosition().y ) - aOrigin.y;
 
     if( m_board->GetProject() )
     {
         std::optional<LIBRARY_TABLE_ROW*> fpRow =
-                            PROJECT_PCB::FootprintLibAdapter( m_board->GetProject() )->GetRow( libraryName );
+                PROJECT_PCB::FootprintLibAdapter( m_board->GetProject() )->GetRow( libraryName );
         if( fpRow )
             footprintBasePath = LIBRARY_MANAGER::GetFullURI( *fpRow, true );
     }
@@ -550,7 +544,7 @@ bool EXPORTER_STEP::buildFootprint3DShapes( FOOTPRINT* aFootprint, const VECTOR2
         return hasdata;
     }
 
-    bool componentFilter = !m_params.m_ComponentFilter.IsEmpty();
+    bool                  componentFilter = !m_params.m_ComponentFilter.IsEmpty();
     std::vector<wxString> componentFilterPatterns;
 
     if( componentFilter )
@@ -587,8 +581,7 @@ bool EXPORTER_STEP::buildFootprint3DShapes( FOOTPRINT* aFootprint, const VECTOR2
         embeddedFilesStack.push_back( aFootprint->GetEmbeddedFiles() );
         embeddedFilesStack.push_back( m_board->GetEmbeddedFiles() );
 
-        wxString mainPath = m_resolver->ResolvePath( fp_model.m_Filename, footprintBasePath,
-                                                     embeddedFilesStack );
+        wxString mainPath = m_resolver->ResolvePath( fp_model.m_Filename, footprintBasePath, embeddedFilesStack );
 
         if( mainPath.empty() || !wxFileName::FileExists( mainPath ) )
         {
@@ -603,8 +596,7 @@ bool EXPORTER_STEP::buildFootprint3DShapes( FOOTPRINT* aFootprint, const VECTOR2
             continue;
         }
 
-        wxString baseName =
-                fp_model.m_Filename.AfterLast( '/' ).AfterLast( '\\' ).BeforeLast( '.' );
+        wxString baseName = fp_model.m_Filename.AfterLast( '/' ).AfterLast( '\\' ).BeforeLast( '.' );
 
         std::vector<wxString> altFilenames;
 
@@ -644,10 +636,9 @@ bool EXPORTER_STEP::buildFootprint3DShapes( FOOTPRINT* aFootprint, const VECTOR2
             modelRot *= M_PI;
             modelRot /= 180.0;
 
-            if( m_pcbModel->AddComponent(
-                        baseName, mainPath, altFilenames, aFootprint->GetReference(), bottomSide,
-                        newpos, aFootprint->GetOrientation().AsRadians(), fp_model.m_Offset,
-                        modelRot, fp_model.m_Scale, m_params.m_SubstModels ) )
+            if( m_pcbModel->AddComponent( baseName, mainPath, altFilenames, aFootprint->GetReference(), bottomSide,
+                                          newpos, aFootprint->GetOrientation().AsRadians(), fp_model.m_Offset, modelRot,
+                                          fp_model.m_Scale, m_params.m_SubstModels ) )
             {
                 hasdata = true;
             }
@@ -656,16 +647,14 @@ bool EXPORTER_STEP::buildFootprint3DShapes( FOOTPRINT* aFootprint, const VECTOR2
         {
             m_reporter->Report( wxString::Format( _( "Could not add 3D model for %s.\n"
                                                      "OpenCASCADE error: %s\n" ),
-                                                  aFootprint->GetReference(),
-                                                  OccFailureMessage( e ) ),
+                                                  aFootprint->GetReference(), OccFailureMessage( e ) ),
                                 RPT_SEVERITY_WARNING );
         }
-
     }
 
     if( aFootprint->HasBody() && aFootprint->GetBody()->GetExtruded()->m_show )
     {
-        const PCB_3D_BODY* bodyItem = aFootprint->GetBody();
+        const PCB_3D_BODY*      bodyItem = aFootprint->GetBody();
         const EXTRUDED_3D_BODY* body = bodyItem->GetExtruded();
         SHAPE_POLY_SET          outline;
 
@@ -739,16 +728,14 @@ bool EXPORTER_STEP::buildTrack3DShape( PCB_TRACK* aTrack, const VECTOR2D& aOrigi
 
     if( m_params.m_ExportSoldermask && aTrack->IsOnLayer( F_Mask ) )
     {
-        aTrack->TransformShapeToPolygon( m_poly_shapes[F_Mask][wxEmptyString], F_Mask,
-                                         aTrack->GetSolderMaskExpansion(), aTrack->GetMaxError(),
-                                         ERROR_INSIDE );
+        aTrack->TransformShapeToPolygon( m_poly_shapes[F_Mask][wxEmptyString], F_Mask, aTrack->GetSolderMaskExpansion(),
+                                         aTrack->GetMaxError(), ERROR_INSIDE );
     }
 
     if( m_params.m_ExportSoldermask && aTrack->IsOnLayer( B_Mask ) )
     {
-        aTrack->TransformShapeToPolygon( m_poly_shapes[B_Mask][wxEmptyString], B_Mask,
-                                         aTrack->GetSolderMaskExpansion(), aTrack->GetMaxError(),
-                                         ERROR_INSIDE );
+        aTrack->TransformShapeToPolygon( m_poly_shapes[B_Mask][wxEmptyString], B_Mask, aTrack->GetSolderMaskExpansion(),
+                                         aTrack->GetMaxError(), ERROR_INSIDE );
     }
 
     if( aTrack->Type() == PCB_VIA_T )
@@ -757,7 +744,7 @@ bool EXPORTER_STEP::buildTrack3DShape( PCB_TRACK* aTrack, const VECTOR2D& aOrigi
 
         std::shared_ptr<SHAPE_SEGMENT> holeShape =
                 std::static_pointer_cast<SHAPE_SEGMENT>( via->GetEffectiveHoleShape() );
-        SHAPE_POLY_SET                 holePoly;
+        SHAPE_POLY_SET holePoly;
         holeShape->TransformToPolygon( holePoly, via->GetMaxError(), ERROR_INSIDE );
 
         // This helps with fusing
@@ -812,17 +799,15 @@ bool EXPORTER_STEP::buildTrack3DShape( PCB_TRACK* aTrack, const VECTOR2D& aOrigi
                              !m_params.m_FillAllVias, m_params.m_CutViasInBody );
 
         // Handle via backdrills - secondary and tertiary drills defined in the padstack
-        const PADSTACK& padstack = via->Padstack();
+        const PADSTACK&              padstack = via->Padstack();
         const PADSTACK::DRILL_PROPS& secondaryDrill = padstack.SecondaryDrill();
         const PADSTACK::DRILL_PROPS& tertiaryDrill = padstack.TertiaryDrill();
 
         // Process secondary drill slot (backdrill side is given by its own start layer)
         if( secondaryDrill.size.x > 0 )
         {
-            SHAPE_SEGMENT backdrillShape( via->GetPosition(), via->GetPosition(),
-                                          secondaryDrill.size.x );
-            m_pcbModel->AddBackdrill( backdrillShape, secondaryDrill.start,
-                                      secondaryDrill.end, aOrigin );
+            SHAPE_SEGMENT backdrillShape( via->GetPosition(), via->GetPosition(), secondaryDrill.size.x );
+            m_pcbModel->AddBackdrill( backdrillShape, secondaryDrill.start, secondaryDrill.end, aOrigin );
 
             // Add backdrill holes to affected copper layers for 2D polygon subtraction
             SHAPE_POLY_SET backdrillPoly;
@@ -850,10 +835,8 @@ bool EXPORTER_STEP::buildTrack3DShape( PCB_TRACK* aTrack, const VECTOR2D& aOrigi
         // Process tertiary drill slot (backdrill side is given by its own start layer)
         if( tertiaryDrill.size.x > 0 )
         {
-            SHAPE_SEGMENT backdrillShape( via->GetPosition(), via->GetPosition(),
-                                          tertiaryDrill.size.x );
-            m_pcbModel->AddBackdrill( backdrillShape, tertiaryDrill.start,
-                                      tertiaryDrill.end, aOrigin );
+            SHAPE_SEGMENT backdrillShape( via->GetPosition(), via->GetPosition(), tertiaryDrill.size.x );
+            m_pcbModel->AddBackdrill( backdrillShape, tertiaryDrill.start, tertiaryDrill.end, aOrigin );
 
             // Add backdrill holes to affected copper layers for 2D polygon subtraction
             SHAPE_POLY_SET backdrillPoly;
@@ -882,15 +865,20 @@ bool EXPORTER_STEP::buildTrack3DShape( PCB_TRACK* aTrack, const VECTOR2D& aOrigi
         const PADSTACK::POST_MACHINING_PROPS& frontPM = padstack.FrontPostMachining();
         const PADSTACK::POST_MACHINING_PROPS& backPM = padstack.BackPostMachining();
 
-        wxLogTrace( traceKiCad2Step, wxT( "VIA post-machining check: frontPM.mode.has_value=%d frontPM.size=%d frontPM.depth=%d frontPM.angle=%d" ),
+        wxLogTrace( traceKiCad2Step,
+                    wxT( "VIA post-machining check: frontPM.mode.has_value=%d frontPM.size=%d frontPM.depth=%d "
+                         "frontPM.angle=%d" ),
                     frontPM.mode.has_value() ? 1 : 0, frontPM.size, frontPM.depth, frontPM.angle );
-        wxLogTrace( traceKiCad2Step, wxT( "VIA post-machining check: backPM.mode.has_value=%d backPM.size=%d backPM.depth=%d backPM.angle=%d" ),
+        wxLogTrace( traceKiCad2Step,
+                    wxT( "VIA post-machining check: backPM.mode.has_value=%d backPM.size=%d backPM.depth=%d "
+                         "backPM.angle=%d" ),
                     backPM.mode.has_value() ? 1 : 0, backPM.size, backPM.depth, backPM.angle );
 
         // For counterbore, depth must be > 0. For countersink, depth can be 0 (calculated from diameter/angle)
-        bool frontPMValid = frontPM.mode.has_value() && frontPM.size > 0 &&
-                            ( ( *frontPM.mode == PAD_DRILL_POST_MACHINING_MODE::COUNTERBORE && frontPM.depth > 0 ) ||
-                              ( *frontPM.mode == PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK && frontPM.angle > 0 ) );
+        bool frontPMValid =
+                frontPM.mode.has_value() && frontPM.size > 0
+                && ( ( *frontPM.mode == PAD_DRILL_POST_MACHINING_MODE::COUNTERBORE && frontPM.depth > 0 )
+                     || ( *frontPM.mode == PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK && frontPM.angle > 0 ) );
 
         if( frontPMValid )
         {
@@ -901,38 +889,34 @@ bool EXPORTER_STEP::buildTrack3DShape( PCB_TRACK* aTrack, const VECTOR2D& aOrigi
 
             if( *frontPM.mode == PAD_DRILL_POST_MACHINING_MODE::COUNTERBORE )
             {
-                m_pcbModel->AddCounterbore( via->GetPosition(), frontPM.size,
-                                            frontPM.depth, true, aOrigin );
+                m_pcbModel->AddCounterbore( via->GetPosition(), frontPM.size, frontPM.depth, true, aOrigin );
             }
             else if( *frontPM.mode == PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK )
             {
-                m_pcbModel->AddCountersink( via->GetPosition(), frontPM.size,
-                                            frontPM.depth, frontPM.angle, true, aOrigin );
+                m_pcbModel->AddCountersink( via->GetPosition(), frontPM.size, frontPM.depth, frontPM.angle, true,
+                                            aOrigin );
             }
 
             // Add knockouts to all copper layers the feature crosses
-            auto knockouts = m_pcbModel->GetCopperLayerKnockouts( frontPM.size, frontPM.depth,
-                                                                  pmAngle, true );
+            auto knockouts = m_pcbModel->GetCopperLayerKnockouts( frontPM.size, frontPM.depth, pmAngle, true );
             for( const auto& [layer, diameter] : knockouts )
             {
                 SHAPE_POLY_SET pmPoly;
-                TransformCircleToPolygon( pmPoly, via->GetPosition(), diameter / 2,
-                                          via->GetMaxError(), ERROR_INSIDE );
+                TransformCircleToPolygon( pmPoly, via->GetPosition(), diameter / 2, via->GetMaxError(), ERROR_INSIDE );
                 m_poly_holes[layer].Append( pmPoly );
             }
 
             // Add knockout for silkscreen and soldermask on front side (full diameter)
             SHAPE_POLY_SET pmPoly;
-            TransformCircleToPolygon( pmPoly, via->GetPosition(), frontPM.size / 2,
-                                      via->GetMaxError(), ERROR_INSIDE );
+            TransformCircleToPolygon( pmPoly, via->GetPosition(), frontPM.size / 2, via->GetMaxError(), ERROR_INSIDE );
             m_poly_holes[F_SilkS].Append( pmPoly );
             m_poly_holes[F_Mask].Append( pmPoly );
         }
 
         // For counterbore, depth must be > 0. For countersink, depth can be 0 (calculated from diameter/angle)
-        bool backPMValid = backPM.mode.has_value() && backPM.size > 0 &&
-                           ( ( *backPM.mode == PAD_DRILL_POST_MACHINING_MODE::COUNTERBORE && backPM.depth > 0 ) ||
-                             ( *backPM.mode == PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK && backPM.angle > 0 ) );
+        bool backPMValid = backPM.mode.has_value() && backPM.size > 0
+                           && ( ( *backPM.mode == PAD_DRILL_POST_MACHINING_MODE::COUNTERBORE && backPM.depth > 0 )
+                                || ( *backPM.mode == PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK && backPM.angle > 0 ) );
 
         if( backPMValid )
         {
@@ -943,30 +927,26 @@ bool EXPORTER_STEP::buildTrack3DShape( PCB_TRACK* aTrack, const VECTOR2D& aOrigi
 
             if( *backPM.mode == PAD_DRILL_POST_MACHINING_MODE::COUNTERBORE )
             {
-                m_pcbModel->AddCounterbore( via->GetPosition(), backPM.size,
-                                            backPM.depth, false, aOrigin );
+                m_pcbModel->AddCounterbore( via->GetPosition(), backPM.size, backPM.depth, false, aOrigin );
             }
             else if( *backPM.mode == PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK )
             {
-                m_pcbModel->AddCountersink( via->GetPosition(), backPM.size,
-                                            backPM.depth, backPM.angle, false, aOrigin );
+                m_pcbModel->AddCountersink( via->GetPosition(), backPM.size, backPM.depth, backPM.angle, false,
+                                            aOrigin );
             }
 
             // Add knockouts to all copper layers the feature crosses
-            auto knockouts = m_pcbModel->GetCopperLayerKnockouts( backPM.size, backPM.depth,
-                                                                  pmAngle, false );
+            auto knockouts = m_pcbModel->GetCopperLayerKnockouts( backPM.size, backPM.depth, pmAngle, false );
             for( const auto& [layer, diameter] : knockouts )
             {
                 SHAPE_POLY_SET pmPoly;
-                TransformCircleToPolygon( pmPoly, via->GetPosition(), diameter / 2,
-                                          via->GetMaxError(), ERROR_INSIDE );
+                TransformCircleToPolygon( pmPoly, via->GetPosition(), diameter / 2, via->GetMaxError(), ERROR_INSIDE );
                 m_poly_holes[layer].Append( pmPoly );
             }
 
             // Add knockout for silkscreen and soldermask on back side (full diameter)
             SHAPE_POLY_SET pmPoly;
-            TransformCircleToPolygon( pmPoly, via->GetPosition(), backPM.size / 2,
-                                      via->GetMaxError(), ERROR_INSIDE );
+            TransformCircleToPolygon( pmPoly, via->GetPosition(), backPM.size / 2, via->GetMaxError(), ERROR_INSIDE );
             m_poly_holes[B_SilkS].Append( pmPoly );
             m_poly_holes[B_Mask].Append( pmPoly );
         }
@@ -982,8 +962,8 @@ bool EXPORTER_STEP::buildTrack3DShape( PCB_TRACK* aTrack, const VECTOR2D& aOrigi
     if( !m_layersToExport.Contains( pcblayer ) )
         return false;
 
-    aTrack->TransformShapeToPolygon( m_poly_shapes[pcblayer][aTrack->GetNetname()], pcblayer, 0,
-                                     aTrack->GetMaxError(), ERROR_INSIDE );
+    aTrack->TransformShapeToPolygon( m_poly_shapes[pcblayer][aTrack->GetNetname()], pcblayer, 0, aTrack->GetMaxError(),
+                                     ERROR_INSIDE );
 
     return true;
 }
@@ -1050,8 +1030,8 @@ bool EXPORTER_STEP::buildGraphic3DShape( BOARD_ITEM* aItem, const VECTOR2D& aOri
 
         LINE_STYLE lineStyle = graphic->GetLineStyle();
         bool       hasEndings = graphic->GetStartEnding().GetStyle() != LINE_ENDING_STYLE::NONE
-                          || graphic->GetEndEnding().GetStyle() != LINE_ENDING_STYLE::NONE;
-        bool endingsAlreadyAdded = false;
+                                || graphic->GetEndEnding().GetStyle() != LINE_ENDING_STYLE::NONE;
+        bool       endingsAlreadyAdded = false;
 
         if( lineStyle == LINE_STYLE::SOLID )
         {
@@ -1079,12 +1059,12 @@ bool EXPORTER_STEP::buildGraphic3DShape( BOARD_ITEM* aItem, const VECTOR2D& aOri
             for( SHAPE* shape : shapes )
             {
                 STROKE_PARAMS::Stroke( shape, lineStyle, graphic->GetWidth(), &renderSettings,
-                        [&]( const VECTOR2I& a, const VECTOR2I& b )
-                        {
-                            SHAPE_SEGMENT seg( a, b, graphic->GetWidth() );
-                            seg.TransformToPolygon( m_poly_shapes[pcblayer][graphic->GetNetname()],
-                                                    maxError, ERROR_INSIDE );
-                        } );
+                                       [&]( const VECTOR2I& a, const VECTOR2I& b )
+                                       {
+                                           SHAPE_SEGMENT seg( a, b, graphic->GetWidth() );
+                                           seg.TransformToPolygon( m_poly_shapes[pcblayer][graphic->GetNetname()],
+                                                                   maxError, ERROR_INSIDE );
+                                       } );
             }
 
             for( SHAPE* shape : shapes )
@@ -1184,8 +1164,7 @@ bool EXPORTER_STEP::buildGraphic3DShape( BOARD_ITEM* aItem, const VECTOR2D& aOri
     {
         PCB_BARCODE* barcode = static_cast<PCB_BARCODE*>( aItem );
 
-        barcode->TransformShapeToPolySet( m_poly_shapes[pcblayer][wxEmptyString], pcblayer, 0, maxError,
-                                          ERROR_INSIDE );
+        barcode->TransformShapeToPolySet( m_poly_shapes[pcblayer][wxEmptyString], pcblayer, 0, maxError, ERROR_INSIDE );
         break;
     }
 
@@ -1196,8 +1175,8 @@ bool EXPORTER_STEP::buildGraphic3DShape( BOARD_ITEM* aItem, const VECTOR2D& aOri
         // border
         if( textbox->IsBorderEnabled() )
         {
-            textbox->PCB_SHAPE::TransformShapeToPolygon( m_poly_shapes[pcblayer][wxEmptyString], pcblayer, 0,
-                                                         maxError, ERROR_INSIDE );
+            textbox->PCB_SHAPE::TransformShapeToPolygon( m_poly_shapes[pcblayer][wxEmptyString], pcblayer, 0, maxError,
+                                                         ERROR_INSIDE );
         }
 
         // text
@@ -1226,8 +1205,7 @@ bool EXPORTER_STEP::buildGraphic3DShape( BOARD_ITEM* aItem, const VECTOR2D& aOri
         break;
     }
 
-    default:
-        UNIMPLEMENTED_FOR( aItem->GetClass() );
+    default: UNIMPLEMENTED_FOR( aItem->GetClass() );
     }
 
     return true;
@@ -1240,45 +1218,25 @@ void EXPORTER_STEP::initOutputVariant()
     // it can have some minor actions for the generator
     switch( m_params.m_Format )
     {
-    case EXPORTER_STEP_PARAMS::FORMAT::STEP:
-        m_pcbModel->SpecializeVariant( OUTPUT_FORMAT::FMT_OUT_STEP );
-        break;
+    case EXPORTER_STEP_PARAMS::FORMAT::STEP: m_pcbModel->SpecializeVariant( OUTPUT_FORMAT::FMT_OUT_STEP ); break;
 
-    case EXPORTER_STEP_PARAMS::FORMAT::STEPZ:
-        m_pcbModel->SpecializeVariant( OUTPUT_FORMAT::FMT_OUT_STEPZ );
-        break;
+    case EXPORTER_STEP_PARAMS::FORMAT::STEPZ: m_pcbModel->SpecializeVariant( OUTPUT_FORMAT::FMT_OUT_STEPZ ); break;
 
-    case EXPORTER_STEP_PARAMS::FORMAT::BREP:
-        m_pcbModel->SpecializeVariant( OUTPUT_FORMAT::FMT_OUT_BREP );
-        break;
+    case EXPORTER_STEP_PARAMS::FORMAT::BREP: m_pcbModel->SpecializeVariant( OUTPUT_FORMAT::FMT_OUT_BREP ); break;
 
-    case EXPORTER_STEP_PARAMS::FORMAT::XAO:
-        m_pcbModel->SpecializeVariant( OUTPUT_FORMAT::FMT_OUT_XAO );
-        break;
+    case EXPORTER_STEP_PARAMS::FORMAT::XAO: m_pcbModel->SpecializeVariant( OUTPUT_FORMAT::FMT_OUT_XAO ); break;
 
-    case EXPORTER_STEP_PARAMS::FORMAT::GLB:
-        m_pcbModel->SpecializeVariant( OUTPUT_FORMAT::FMT_OUT_GLTF );
-        break;
+    case EXPORTER_STEP_PARAMS::FORMAT::GLB: m_pcbModel->SpecializeVariant( OUTPUT_FORMAT::FMT_OUT_GLTF ); break;
 
-    case EXPORTER_STEP_PARAMS::FORMAT::PLY:
-        m_pcbModel->SpecializeVariant( OUTPUT_FORMAT::FMT_OUT_PLY );
-        break;
+    case EXPORTER_STEP_PARAMS::FORMAT::PLY: m_pcbModel->SpecializeVariant( OUTPUT_FORMAT::FMT_OUT_PLY ); break;
 
-    case EXPORTER_STEP_PARAMS::FORMAT::STL:
-        m_pcbModel->SpecializeVariant( OUTPUT_FORMAT::FMT_OUT_STL );
-        break;
+    case EXPORTER_STEP_PARAMS::FORMAT::STL: m_pcbModel->SpecializeVariant( OUTPUT_FORMAT::FMT_OUT_STL ); break;
 
-    case EXPORTER_STEP_PARAMS::FORMAT::U3D:
-        m_pcbModel->SpecializeVariant( OUTPUT_FORMAT::FMT_OUT_U3D );
-        break;
+    case EXPORTER_STEP_PARAMS::FORMAT::U3D: m_pcbModel->SpecializeVariant( OUTPUT_FORMAT::FMT_OUT_U3D ); break;
 
-    case EXPORTER_STEP_PARAMS::FORMAT::PDF:
-        m_pcbModel->SpecializeVariant( OUTPUT_FORMAT::FMT_OUT_PDF );
-        break;
+    case EXPORTER_STEP_PARAMS::FORMAT::PDF: m_pcbModel->SpecializeVariant( OUTPUT_FORMAT::FMT_OUT_PDF ); break;
 
-    default:
-        m_pcbModel->SpecializeVariant( OUTPUT_FORMAT::FMT_OUT_UNKNOWN );
-        break;
+    default: m_pcbModel->SpecializeVariant( OUTPUT_FORMAT::FMT_OUT_UNKNOWN ); break;
     }
 }
 
@@ -1399,9 +1357,9 @@ bool EXPORTER_STEP::buildBoard3DShapes()
 
     m_reporter->Report( wxT( "Create PCB solid model.\n" ), RPT_SEVERITY_DEBUG );
 
-    m_reporter->Report( wxString::Format( wxT( "Board outline: found %d initial points.\n" ),
-                                          pcbOutlines.FullPointCount() ),
-                        RPT_SEVERITY_DEBUG );
+    m_reporter->Report(
+            wxString::Format( wxT( "Board outline: found %d initial points.\n" ), pcbOutlines.FullPointCount() ),
+            RPT_SEVERITY_DEBUG );
 
     if( !m_pcbModel->CreatePCB( pcbOutlines, origin, m_params.m_ExportBoardBody ) )
     {
@@ -1423,7 +1381,8 @@ bool EXPORTER_STEP::Export()
     {
         Handle( Message_Printer ) m_handle;
 
-        SCOPED_PRINTER( const Handle( Message_Printer ) & aHandle ) : m_handle( aHandle )
+        SCOPED_PRINTER( const Handle( Message_Printer ) & aHandle ) :
+                m_handle( aHandle )
         {
             Message::DefaultMessenger()->AddPrinter( m_handle );
         };
@@ -1514,10 +1473,9 @@ bool EXPORTER_STEP::Export()
         }
         else
         {
-            m_reporter->Report( wxString::Format( wxT( "%s file '%s' created.\n" ),
-                                                  m_params.GetFormatName(),
-                                                  m_outputFile ),
-                                RPT_SEVERITY_ACTION );
+            m_reporter->Report(
+                    wxString::Format( wxT( "%s file '%s' created.\n" ), m_params.GetFormatName(), m_outputFile ),
+                    RPT_SEVERITY_ACTION );
         }
     }
     catch( const std::bad_alloc& )
@@ -1534,12 +1492,10 @@ bool EXPORTER_STEP::Export()
     catch( const Standard_Failure& e )
     {
         wxString errorMsg = OccFailureMessage( e );
-        m_reporter->Report( wxString::Format( _( "\nOpenCASCADE error: %s\n" ), errorMsg ),
-                            RPT_SEVERITY_ERROR );
+        m_reporter->Report( wxString::Format( _( "\nOpenCASCADE error: %s\n" ), errorMsg ), RPT_SEVERITY_ERROR );
 
         // Check if this might be memory-related based on common OCC error patterns
-        if( errorMsg.Contains( "alloc" ) || errorMsg.Contains( "memory" ) ||
-            errorMsg.IsEmpty() )
+        if( errorMsg.Contains( "alloc" ) || errorMsg.Contains( "memory" ) || errorMsg.IsEmpty() )
         {
             m_reporter->Report( _( "This error may indicate insufficient memory. Consider disabling "
                                    "'Fuse Shapes', reducing the number of vias/components, or freeing "
@@ -1547,27 +1503,28 @@ bool EXPORTER_STEP::Export()
                                 RPT_SEVERITY_INFO );
         }
 
-        m_reporter->Report( wxString::Format( _( "** Error exporting %s file. Export aborted. **\n" ),
-                                              m_params.GetFormatName() ),
-                            RPT_SEVERITY_ERROR );
+        m_reporter->Report(
+                wxString::Format( _( "** Error exporting %s file. Export aborted. **\n" ), m_params.GetFormatName() ),
+                RPT_SEVERITY_ERROR );
         return false;
     }
-    #ifndef DEBUG
+#ifndef DEBUG
     catch( ... )
     {
-        m_reporter->Report( wxString::Format( _( "\n** Unexpected error while exporting %s file. **\n"
-                                                 "This may be caused by insufficient system memory, especially "
-                                                 "when exporting boards with many vias or components with 'Fuse Shapes' enabled.\n"
-                                                 "Try disabling 'Fuse Shapes', reducing board complexity, "
-                                                 "or freeing up system memory.\n" ),
-                                              m_params.GetFormatName() ),
-                            RPT_SEVERITY_ERROR );
+        m_reporter->Report(
+                wxString::Format( _( "\n** Unexpected error while exporting %s file. **\n"
+                                     "This may be caused by insufficient system memory, especially "
+                                     "when exporting boards with many vias or components with 'Fuse Shapes' enabled.\n"
+                                     "Try disabling 'Fuse Shapes', reducing board complexity, "
+                                     "or freeing up system memory.\n" ),
+                                  m_params.GetFormatName() ),
+                RPT_SEVERITY_ERROR );
         return false;
     }
-    #endif
+#endif
 
     // Display calculation time in seconds
-    double calculation_time = (double)( GetRunningMicroSecs() - stats_startExportTime) / 1e6;
+    double calculation_time = (double) ( GetRunningMicroSecs() - stats_startExportTime ) / 1e6;
     m_reporter->Report( wxString::Format( _( "\n"
                                              "Export time %.3f s\n" ),
                                           calculation_time ),

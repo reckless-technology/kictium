@@ -28,9 +28,11 @@
 #include <wx/string.h>
 #include <wx/translation.h>
 
-namespace PCAD2KICAD {
+namespace PCAD2KICAD
+{
 
-PCAD_VIA::PCAD_VIA( PCAD_CALLBACKS* aCallbacks, BOARD* aBoard ) : PCAD_PAD( aCallbacks, aBoard )
+PCAD_VIA::PCAD_VIA( PCAD_CALLBACKS* aCallbacks, BOARD* aBoard ) :
+        PCAD_PAD( aCallbacks, aBoard )
 {
     m_ObjType = wxT( 'V' );
 }
@@ -41,12 +43,11 @@ PCAD_VIA::~PCAD_VIA()
 }
 
 
-void PCAD_VIA::Parse( XNODE* aNode, const wxString& aDefaultUnits,
-                     const wxString& aActualConversion )
+void PCAD_VIA::Parse( XNODE* aNode, const wxString& aDefaultUnits, const wxString& aActualConversion )
 {
-    XNODE*          lNode, * tNode;
+    XNODE *         lNode, *tNode;
     wxString        propValue;
-    PCAD_VIA_SHAPE*  viaShape;
+    PCAD_VIA_SHAPE* viaShape;
 
     m_Rotation = ANGLE_0;
     lNode = FindNode( aNode, wxT( "viaStyleRef" ) );
@@ -63,8 +64,7 @@ void PCAD_VIA::Parse( XNODE* aNode, const wxString& aDefaultUnits,
 
     if( lNode )
     {
-        SetPosition( lNode->GetNodeContent(), aDefaultUnits, &m_PositionX, &m_PositionY,
-                     aActualConversion );
+        SetPosition( lNode->GetNodeContent(), aDefaultUnits, &m_PositionX, &m_PositionY, aActualConversion );
     }
 
     lNode = FindNode( aNode, wxT( "netNameRef" ) );
@@ -83,12 +83,12 @@ void PCAD_VIA::Parse( XNODE* aNode, const wxString& aDefaultUnits,
     while( lNode && lNode->GetName() != wxT( "www.lura.sk" ) )
         lNode = lNode->GetParent();
 
-    lNode   = FindNode( lNode, wxT( "library" ) );
+    lNode = FindNode( lNode, wxT( "library" ) );
 
-    if ( !lNode )
+    if( !lNode )
         THROW_IO_ERROR( _( "Unable to find library section." ) );
 
-    lNode   = FindNode( lNode, wxT( "viaStyleDef" ) );
+    lNode = FindNode( lNode, wxT( "viaStyleDef" ) );
 
     while( lNode )
     {
@@ -100,13 +100,13 @@ void PCAD_VIA::Parse( XNODE* aNode, const wxString& aDefaultUnits,
         lNode = lNode->GetNext();
     }
 
-    if ( !lNode )
+    if( !lNode )
         THROW_IO_ERRORF( _( "Unable to find viaStyleDef %s." ), m_Name.text );
 
     if( lNode )
     {
-        tNode   = lNode;
-        lNode   = FindNode( tNode, wxT( "holeDiam" ) );
+        tNode = lNode;
+        lNode = FindNode( tNode, wxT( "holeDiam" ) );
 
         if( lNode )
             SetWidth( lNode->GetNodeContent(), aDefaultUnits, &m_Hole, aActualConversion );

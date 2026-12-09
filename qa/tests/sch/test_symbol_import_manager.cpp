@@ -81,7 +81,7 @@ public:
                 if( sym )
                 {
                     wxString parentName = sym->GetParentName();
-                    bool isPower = sym->IsPower();
+                    bool     isPower = sym->IsPower();
 
                     // Don't pass symbol pointer to manager - LoadSymbol returns
                     // a cached pointer, not a copy. Don't delete - cache owns it.
@@ -129,7 +129,7 @@ public:
                 if( sym )
                 {
                     wxString parentName = sym->GetParentName();
-                    bool isPower = sym->IsPower();
+                    bool     isPower = sym->IsPower();
 
                     // Don't pass symbol pointer to manager - LoadSymbol returns
                     // a cached pointer, not a copy. Don't delete - cache owns it.
@@ -403,7 +403,11 @@ BOOST_AUTO_TEST_CASE( SelectAllWithFilter )
     BOOST_REQUIRE( LoadKiCadLibraryHelper( manager ) );
 
     // Select only symbols starting with "40"
-    manager.SelectAll( []( const wxString& name ) { return name.StartsWith( "40" ); } );
+    manager.SelectAll(
+            []( const wxString& name )
+            {
+                return name.StartsWith( "40" );
+            } );
 
     // Should have some but not all symbols selected
     int selectedCount = manager.GetManualSelectionCount() + manager.GetAutoSelectionCount();
@@ -439,7 +443,10 @@ BOOST_AUTO_TEST_CASE( ConflictDetection )
     // Simulate that some symbols exist in destination
     std::set<wxString> existingSymbols = { "4001", "4011", "4538" };
     manager.CheckExistingSymbols(
-            [&existingSymbols]( const wxString& name ) { return existingSymbols.count( name ) > 0; } );
+            [&existingSymbols]( const wxString& name )
+            {
+                return existingSymbols.count( name ) > 0;
+            } );
 
     // Check the flags are set correctly
     const SYMBOL_IMPORT_INFO* info4001 = manager.GetSymbolInfo( "4001" );
@@ -505,12 +512,12 @@ BOOST_AUTO_TEST_CASE( SelectionCounts )
     // Select 14528 which extends 4538
     manager.SetSymbolSelected( "14528", true );
     BOOST_CHECK_EQUAL( manager.GetManualSelectionCount(), 2 );
-    BOOST_CHECK_EQUAL( manager.GetAutoSelectionCount(), 2 );  // 4016 and 4538
+    BOOST_CHECK_EQUAL( manager.GetAutoSelectionCount(), 2 ); // 4016 and 4538
 
     // Select the auto-selected parent manually (should decrease auto count)
     manager.SetSymbolSelected( "4538", true );
     BOOST_CHECK_EQUAL( manager.GetManualSelectionCount(), 3 );
-    BOOST_CHECK_EQUAL( manager.GetAutoSelectionCount(), 1 );  // Only 4016 now
+    BOOST_CHECK_EQUAL( manager.GetAutoSelectionCount(), 1 ); // Only 4016 now
 }
 
 

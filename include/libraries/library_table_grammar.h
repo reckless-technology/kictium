@@ -36,96 +36,122 @@ using eof = tao::pegtl::eof;
 
 namespace KEYWORDS
 {
-    struct LIB : TAO_PEGTL_STRING( "lib" ) {};
-    struct NAME : TAO_PEGTL_STRING( "name" ) {};
-    struct TYPE : TAO_PEGTL_STRING( "type" ) {};
-    struct URI : TAO_PEGTL_STRING( "uri" ) {};
-    struct OPTIONS : TAO_PEGTL_STRING( "options" ) {};
-    struct DESCR : TAO_PEGTL_STRING( "descr" ) {};
-    struct HIDDEN : TAO_PEGTL_STRING( "hidden" ) {};
-    struct DISABLED : TAO_PEGTL_STRING( "disabled" ) {};
+    struct LIB : TAO_PEGTL_STRING( "lib" )
+    {
+    };
+    struct NAME : TAO_PEGTL_STRING( "name" )
+    {
+    };
+    struct TYPE : TAO_PEGTL_STRING( "type" )
+    {
+    };
+    struct URI : TAO_PEGTL_STRING( "uri" )
+    {
+    };
+    struct OPTIONS : TAO_PEGTL_STRING( "options" )
+    {
+    };
+    struct DESCR : TAO_PEGTL_STRING( "descr" )
+    {
+    };
+    struct HIDDEN : TAO_PEGTL_STRING( "hidden" )
+    {
+    };
+    struct DISABLED : TAO_PEGTL_STRING( "disabled" )
+    {
+    };
 
-    struct SYM_LIB_TABLE : TAO_PEGTL_STRING( "sym_lib_table" ) {};
-    struct FP_LIB_TABLE : TAO_PEGTL_STRING( "fp_lib_table" ) {};
-    struct DESIGN_BLOCK_LIB_TABLE : TAO_PEGTL_STRING( "design_block_lib_table" ) {};
-    struct VERSION : TAO_PEGTL_STRING( "version" ) {};
-}
+    struct SYM_LIB_TABLE : TAO_PEGTL_STRING( "sym_lib_table" )
+    {
+    };
+    struct FP_LIB_TABLE : TAO_PEGTL_STRING( "fp_lib_table" )
+    {
+    };
+    struct DESIGN_BLOCK_LIB_TABLE : TAO_PEGTL_STRING( "design_block_lib_table" )
+    {
+    };
+    struct VERSION : TAO_PEGTL_STRING( "version" )
+    {
+    };
+} // namespace KEYWORDS
 
-struct LPAREN : TAO_PEGTL_STRING( "(" ) {};
-struct RPAREN : TAO_PEGTL_STRING( ")" ) {};
+struct LPAREN : TAO_PEGTL_STRING( "(" )
+{
+};
+struct RPAREN : TAO_PEGTL_STRING( ")" )
+{
+};
 
 // An s-expression identifier token
-struct TOKEN : plus< not_one< '(', ')', ' ', '\t', '\n', '\r' > > {};
+struct TOKEN : plus<not_one<'(', ')', ' ', '\t', '\n', '\r'>>
+{
+};
 
-struct ESCAPE : seq< one< '\\' >, any > {};
-struct QUOTED_TEXT : if_must< one< '"' >, until< one< '"' >, sor< ESCAPE, any > > > {};
+struct ESCAPE : seq<one<'\\'>, any>
+{
+};
+struct QUOTED_TEXT : if_must<one<'"'>, until<one<'"'>, sor<ESCAPE, any>>>
+{
+};
 
 // Inner expression
-struct SEXPR_CONTENT : star<
-        sor< QUOTED_TEXT, TOKEN, seq< LPAREN, must< SEXPR_CONTENT, RPAREN > > >
-        > {};
+struct SEXPR_CONTENT : star<sor<QUOTED_TEXT, TOKEN, seq<LPAREN, must<SEXPR_CONTENT, RPAREN>>>>
+{
+};
 
 // Outer (top-level) expression
-struct SEXPR : if_must< LPAREN, SEXPR_CONTENT, RPAREN > {};
+struct SEXPR : if_must<LPAREN, SEXPR_CONTENT, RPAREN>
+{
+};
 
-struct TABLE_TYPE : sor<
-        KEYWORDS::SYM_LIB_TABLE,
-        KEYWORDS::FP_LIB_TABLE,
-        KEYWORDS::DESIGN_BLOCK_LIB_TABLE
-        > {};
+struct TABLE_TYPE : sor<KEYWORDS::SYM_LIB_TABLE, KEYWORDS::FP_LIB_TABLE, KEYWORDS::DESIGN_BLOCK_LIB_TABLE>
+{
+};
 
-struct LIB_PROPERTY_KEY : sor<
-        KEYWORDS::NAME,
-        KEYWORDS::TYPE,
-        KEYWORDS::URI,
-        KEYWORDS::OPTIONS,
-        KEYWORDS::DESCR
-        > {};
+struct LIB_PROPERTY_KEY : sor<KEYWORDS::NAME, KEYWORDS::TYPE, KEYWORDS::URI, KEYWORDS::OPTIONS, KEYWORDS::DESCR>
+{
+};
 
 // Allow both quoted and non-quoted (whitespace-free) strings
-struct PROPERTY_VALUE : sor< QUOTED_TEXT, TOKEN > {};
+struct PROPERTY_VALUE : sor<QUOTED_TEXT, TOKEN>
+{
+};
 
 // (key value) or (key "value")
-struct LIB_PROPERTY : seq<
-        LPAREN,
-        LIB_PROPERTY_KEY,
-        plus< space >,
-        PROPERTY_VALUE,
-        RPAREN
-        > {};
+struct LIB_PROPERTY : seq<LPAREN, LIB_PROPERTY_KEY, plus<space>, PROPERTY_VALUE, RPAREN>
+{
+};
 
 // (version %d)
-struct TABLE_VERSION : seq<
-        LPAREN,
-        KEYWORDS::VERSION,
-        plus< space >,
-        PROPERTY_VALUE,
-        RPAREN
-        > {};
+struct TABLE_VERSION : seq<LPAREN, KEYWORDS::VERSION, plus<space>, PROPERTY_VALUE, RPAREN>
+{
+};
 
-struct HIDDEN_MARKER : seq< LPAREN, KEYWORDS::HIDDEN, RPAREN > {};
-struct DISABLED_MARKER : seq< LPAREN, KEYWORDS::DISABLED, RPAREN > {};
+struct HIDDEN_MARKER : seq<LPAREN, KEYWORDS::HIDDEN, RPAREN>
+{
+};
+struct DISABLED_MARKER : seq<LPAREN, KEYWORDS::DISABLED, RPAREN>
+{
+};
 
-struct LIB_ROW_MEMBER : sor< LIB_PROPERTY, HIDDEN_MARKER, DISABLED_MARKER > {};
+struct LIB_ROW_MEMBER : sor<LIB_PROPERTY, HIDDEN_MARKER, DISABLED_MARKER>
+{
+};
 
 // (lib (name ...)(type ...)...)
-struct LIB_ROW : if_must<
-        pad< LPAREN, space >,
-        KEYWORDS::LIB,
-        plus< space >,
-        plus< pad< LIB_ROW_MEMBER, space > >,
-        pad< RPAREN, space>
-        > {};
+struct LIB_ROW
+        : if_must<pad<LPAREN, space>, KEYWORDS::LIB, plus<space>, plus<pad<LIB_ROW_MEMBER, space>>, pad<RPAREN, space>>
+{
+};
 
-struct LIB_TABLE : if_must<
-        LPAREN,
-        TABLE_TYPE,
-        pad_opt< TABLE_VERSION, space >,
-        star< pad< LIB_ROW, space > >,
-        pad< RPAREN, space >
-        > {};
+struct LIB_TABLE
+        : if_must<LPAREN, TABLE_TYPE, pad_opt<TABLE_VERSION, space>, star<pad<LIB_ROW, space>>, pad<RPAREN, space>>
+{
+};
 
-struct LIB_TABLE_FILE : seq< LIB_TABLE, eof > {};
+struct LIB_TABLE_FILE : seq<LIB_TABLE, eof>
+{
+};
 
 } // namespace LIBRARY_TABLE_GRAMMAR
 

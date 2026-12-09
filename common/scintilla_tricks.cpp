@@ -34,7 +34,7 @@
 #include <grid_tricks.h>
 
 SCINTILLA_TRICKS::SCINTILLA_TRICKS( wxStyledTextCtrl* aScintilla, const wxString& aBraces, bool aSingleLine,
-                                    std::function<void( wxKeyEvent& )> onAcceptFn,
+                                    std::function<void( wxKeyEvent& )>        onAcceptFn,
                                     std::function<void( wxStyledTextEvent& )> onCharAddedFn ) :
         m_te( aScintilla ),
         m_braces( aBraces ),
@@ -84,7 +84,7 @@ SCINTILLA_TRICKS::SCINTILLA_TRICKS( wxStyledTextCtrl* aScintilla, const wxString
 }
 
 
-void SCINTILLA_TRICKS::onThemeChanged( wxSysColourChangedEvent &aEvent )
+void SCINTILLA_TRICKS::onThemeChanged( wxSysColourChangedEvent& aEvent )
 {
     setupStyles();
 
@@ -95,9 +95,9 @@ void SCINTILLA_TRICKS::onThemeChanged( wxSysColourChangedEvent &aEvent )
 void SCINTILLA_TRICKS::setupStyles()
 {
     wxTextCtrl     dummy( m_te->GetParent(), wxID_ANY );
-    KIGFX::COLOR4D foreground    = dummy.GetForegroundColour();
-    KIGFX::COLOR4D background    = dummy.GetBackgroundColour();
-    KIGFX::COLOR4D highlight     = wxSystemSettings::GetColour( wxSYS_COLOUR_HIGHLIGHT );
+    KIGFX::COLOR4D foreground = dummy.GetForegroundColour();
+    KIGFX::COLOR4D background = dummy.GetBackgroundColour();
+    KIGFX::COLOR4D highlight = wxSystemSettings::GetColour( wxSYS_COLOUR_HIGHLIGHT );
     KIGFX::COLOR4D highlightText = wxSystemSettings::GetColour( wxSYS_COLOUR_HIGHLIGHTTEXT );
 
     m_te->StyleSetForeground( wxSTC_STYLE_DEFAULT, foreground.ToColour() );
@@ -209,16 +209,17 @@ void SCINTILLA_TRICKS::onModified( wxStyledTextEvent& aEvent [[maybe_unused]] )
         {
             // Scintilla won't allow us to call SetText() from within this event processor,
             // so we have to delay the processing.
-            CallAfter( [this]()
-                       {
-                           wxString text = m_te->GetText();
-                           int currpos = m_te->GetCurrentPos();
+            CallAfter(
+                    [this]()
+                    {
+                        wxString text = m_te->GetText();
+                        int      currpos = m_te->GetCurrentPos();
 
-                           text.Replace( wxS( "\n" ), wxS( "" ) );
-                           text.Replace( wxS( "\r" ), wxS( "" ) );
-                           m_te->SetText( text );
-                           m_te->GotoPos( currpos-1 );
-                       } );
+                        text.Replace( wxS( "\n" ), wxS( "" ) );
+                        text.Replace( wxS( "\r" ), wxS( "" ) );
+                        m_te->SetText( text );
+                        m_te->GotoPos( currpos - 1 );
+                    } );
         }
     }
 
@@ -246,27 +247,26 @@ void SCINTILLA_TRICKS::onCharHook( wxKeyEvent& aEvent )
         return;
     }
 
-    auto findGridTricks =
-            [&]() -> GRID_TRICKS*
-            {
-                wxWindow* parent = m_te->GetParent();
+    auto findGridTricks = [&]() -> GRID_TRICKS*
+    {
+        wxWindow* parent = m_te->GetParent();
 
-                while( parent && !dynamic_cast<WX_GRID*>( parent ) )
-                    parent = parent->GetParent();
+        while( parent && !dynamic_cast<WX_GRID*>( parent ) )
+            parent = parent->GetParent();
 
-                if( WX_GRID* grid = dynamic_cast<WX_GRID*>( parent ) )
-                {
-                    wxEvtHandler* handler = grid->GetEventHandler();
+        if( WX_GRID* grid = dynamic_cast<WX_GRID*>( parent ) )
+        {
+            wxEvtHandler* handler = grid->GetEventHandler();
 
-                    while( handler && !dynamic_cast<GRID_TRICKS*>( handler ) )
-                        handler = handler->GetNextHandler();
+            while( handler && !dynamic_cast<GRID_TRICKS*>( handler ) )
+                handler = handler->GetNextHandler();
 
-                    if( GRID_TRICKS* gridTricks = dynamic_cast<GRID_TRICKS*>( handler ) )
-                        return gridTricks;
-                }
+            if( GRID_TRICKS* gridTricks = dynamic_cast<GRID_TRICKS*>( handler ) )
+                return gridTricks;
+        }
 
-                return nullptr;
-            };
+        return nullptr;
+    };
 
     wxString c = aEvent.GetUnicodeKey();
 
@@ -391,8 +391,8 @@ void SCINTILLA_TRICKS::onCharHook( wxKeyEvent& aEvent )
     {
         m_te->Undo();
     }
-    else if( ( aEvent.GetModifiers() == wxMOD_SHIFT+wxMOD_CONTROL && aEvent.GetKeyCode() == 'Z' )
-            || ( aEvent.GetModifiers() == wxMOD_CONTROL && aEvent.GetKeyCode() == 'Y' ) )
+    else if( ( aEvent.GetModifiers() == wxMOD_SHIFT + wxMOD_CONTROL && aEvent.GetKeyCode() == 'Z' )
+             || ( aEvent.GetModifiers() == wxMOD_CONTROL && aEvent.GetKeyCode() == 'Y' ) )
     {
         m_te->Redo();
     }
@@ -430,8 +430,7 @@ void SCINTILLA_TRICKS::onCharHook( wxKeyEvent& aEvent )
 
         if( wxTheClipboard->Open() )
         {
-            if( wxTheClipboard->IsSupported( wxDF_TEXT ) ||
-                wxTheClipboard->IsSupported( wxDF_UNICODETEXT ) )
+            if( wxTheClipboard->IsSupported( wxDF_TEXT ) || wxTheClipboard->IsSupported( wxDF_UNICODETEXT ) )
             {
                 wxTextDataObject data;
                 wxString         str;
@@ -586,11 +585,10 @@ int SCINTILLA_TRICKS::firstNonWhitespace( int aLine, int* aWhitespaceCharCount )
 
 void SCINTILLA_TRICKS::onScintillaUpdateUI( wxStyledTextEvent& aEvent [[maybe_unused]] )
 {
-    auto isBrace =
-            [this]( int c ) -> bool
-            {
-                return m_braces.Find( (wxChar) c ) >= 0;
-            };
+    auto isBrace = [this]( int c ) -> bool
+    {
+        return m_braces.Find( (wxChar) c ) >= 0;
+    };
 
     // Has the caret changed position?
     int caretPos = m_te->GetCurrentPos();
@@ -606,7 +604,7 @@ void SCINTILLA_TRICKS::onScintillaUpdateUI( wxStyledTextEvent& aEvent [[maybe_un
         int bracePos2 = -1;
 
         // Is there a brace to the left or right?
-        if( caretPos > 0 && isBrace( m_te->GetCharAt( caretPos-1 ) ) )
+        if( caretPos > 0 && isBrace( m_te->GetCharAt( caretPos - 1 ) ) )
             bracePos1 = ( caretPos - 1 );
         else if( isBrace( m_te->GetCharAt( caretPos ) ) )
             bracePos1 = caretPos;
@@ -637,30 +635,28 @@ void SCINTILLA_TRICKS::onScintillaUpdateUI( wxStyledTextEvent& aEvent [[maybe_un
 }
 
 
-void SCINTILLA_TRICKS::DoTextVarAutocomplete( const std::function<void( const wxString& xRef,
-                                                                        wxArrayString* tokens )>& getTokensFn )
+void SCINTILLA_TRICKS::DoTextVarAutocomplete(
+        const std::function<void( const wxString& xRef, wxArrayString* tokens )>& getTokensFn )
 {
     wxArrayString autocompleteTokens;
     int           text_pos = m_te->GetCurrentPos();
     int           start = m_te->WordStartPosition( text_pos, true );
     wxString      partial;
 
-    auto textVarRef =
-            [&]( int pos )
-            {
-                return pos >= 2 && m_te->GetCharAt( pos-2 ) == '$'
-                                && m_te->GetCharAt( pos-1 ) == '{';
-            };
+    auto textVarRef = [&]( int pos )
+    {
+        return pos >= 2 && m_te->GetCharAt( pos - 2 ) == '$' && m_te->GetCharAt( pos - 1 ) == '{';
+    };
 
     // Check for cross-reference
-    if( start > 1 && m_te->GetCharAt( start-1 ) == ':' )
+    if( start > 1 && m_te->GetCharAt( start - 1 ) == ':' )
     {
-        int refStart = m_te->WordStartPosition( start-1, true );
+        int refStart = m_te->WordStartPosition( start - 1, true );
 
         if( textVarRef( refStart ) )
         {
             partial = m_te->GetRange( start, text_pos );
-            getTokensFn( m_te->GetRange( refStart, start-1 ), &autocompleteTokens );
+            getTokensFn( m_te->GetRange( refStart, start - 1 ), &autocompleteTokens );
         }
     }
     else if( textVarRef( start ) )
@@ -693,10 +689,11 @@ void SCINTILLA_TRICKS::DoAutocomplete( const wxString& aPartial, const wxArraySt
     {
         // NB: tokens MUST be in alphabetical order because the Scintilla engine is going
         // to do a binary search on them
-        matchedTokens.Sort( []( const wxString& first, const wxString& second ) -> int
-                            {
-                                return first.CmpNoCase( second );
-                            });
+        matchedTokens.Sort(
+                []( const wxString& first, const wxString& second ) -> int
+                {
+                    return first.CmpNoCase( second );
+                } );
 
         m_te->AutoCompSetSeparator( '\t' );
         m_te->AutoCompShow( aPartial.size(), wxJoin( matchedTokens, '\t' ) );
@@ -708,4 +705,3 @@ void SCINTILLA_TRICKS::CancelAutocomplete()
 {
     m_te->AutoCompCancel();
 }
-

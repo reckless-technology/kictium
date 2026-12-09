@@ -54,7 +54,6 @@
 class KICOMMON_API PATHS
 {
 public:
-
     /**
      * Gets the user path for python scripts
      */

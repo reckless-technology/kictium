@@ -33,7 +33,8 @@ public:
     PCB_SEARCH_HANDLER( const wxString& aName, PCB_EDIT_FRAME* aFrame ) :
             SEARCH_HANDLER( aName ),
             m_frame( aFrame )
-    {}
+    {
+    }
 
     wxString GetResultCell( int aRow, int aCol ) override;
 
@@ -104,7 +105,7 @@ class NETS_SEARCH_HANDLER : public PCB_SEARCH_HANDLER
 public:
     NETS_SEARCH_HANDLER( PCB_EDIT_FRAME* aFrame );
 
-    int Search( const wxString& aQuery ) override;
+    int  Search( const wxString& aQuery ) override;
     void SelectItems( std::vector<long>& aItemRows ) override;
     void ActivateItem( long aItemRow ) override;
 
@@ -151,10 +152,10 @@ private:
         // compatibility with the rest of PCB_SEARCH_HANDLER, and also to allow
         // some convenience actions to work when there is just a single entry, e.g.
         // activating the item to show its properties.
-        BOARD_ITEM*                              item;
+        BOARD_ITEM* item;
     };
 
-    std::vector<DRILL_ROW>               m_drills;
+    std::vector<DRILL_ROW> m_drills;
 
     // This maps the DRILL_ROW.item to the index in m_drills to allow fast lookup
     std::unordered_map<BOARD_ITEM*, int> m_ptrToDrill;

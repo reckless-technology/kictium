@@ -75,10 +75,7 @@ public:
 
     PCB_DRILL_CHART& operator=( const PCB_DRILL_CHART& ) = delete;
 
-    static inline bool ClassOf( const EDA_ITEM* aItem )
-    {
-        return aItem && PCB_DRILL_CHART_T == aItem->Type();
-    }
+    static inline bool ClassOf( const EDA_ITEM* aItem ) { return aItem && PCB_DRILL_CHART_T == aItem->Type(); }
 
     wxString GetClass() const override { return wxT( "PCB_DRILL_CHART" ); }
 
@@ -86,7 +83,7 @@ public:
 
     const GENERATED_TABLE_SCHEMA& Schema() const override { return DrillChartSchema(); }
 
-    DRILL_CHART_FILTER& Filter() { return m_filter; }
+    DRILL_CHART_FILTER&       Filter() { return m_filter; }
     const DRILL_CHART_FILTER& Filter() const { return m_filter; }
 
     bool GetShowTotals() const { return m_showTotals; }
@@ -142,7 +139,7 @@ public:
      * recomputed, which would let a stale chart silently re-symbolize itself.
      */
     const std::map<int, int>& RowShapes() const { return m_rowShapes; }
-    std::map<int, int>& RowShapes() { return m_rowShapes; }
+    std::map<int, int>&       RowShapes() { return m_rowShapes; }
 
     /**
      * True for a row that reports a drill group, false for the title, heading and totals.
@@ -152,7 +149,7 @@ public:
     /**
      * Table column the symbol is drawn in, or -1 when the chart has no symbol column.
      */
-    int GetSymbolColumn() const { return m_symbolColumn; }
+    int  GetSymbolColumn() const { return m_symbolColumn; }
     void SetSymbolColumn( int aCol ) { m_symbolColumn = aCol; }
 
     wxString GetItemDescription( UNITS_PROVIDER* aUnitsProvider, bool aFull ) const override;

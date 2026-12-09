@@ -117,8 +117,7 @@ void testEnums( bool aPartiallyMapped = false, std::optional<KiCadEnum> aNullMap
             }
 
             // Protobuf "unknown" should always be zero value by convention
-            BOOST_REQUIRE( ( result != static_cast<ProtoEnum>( 0 ) )
-                           || ( aNullMapping && *aNullMapping == value ) );
+            BOOST_REQUIRE( ( result != static_cast<ProtoEnum>( 0 ) ) || ( aNullMapping && *aNullMapping == value ) );
 
             // There should be a 1:1 mapping
             BOOST_REQUIRE( !seenProtos.count( result ) );
@@ -132,7 +131,7 @@ void testEnums( bool aPartiallyMapped = false, std::optional<KiCadEnum> aNullMap
 }
 
 
-template<typename ProtoClass, typename KiCadClass, typename Factory>
+template <typename ProtoClass, typename KiCadClass, typename Factory>
 void testProtoFromKiCadObject( KiCadClass* aInput, Factory&& aCreateOutput )
 {
     BOOST_TEST_CONTEXT( aInput->GetFriendlyName() << ": " << aInput->m_Uuid.AsStdString() )
@@ -148,8 +147,7 @@ void testProtoFromKiCadObject( KiCadClass* aInput, Factory&& aCreateOutput )
         BOOST_REQUIRE_NO_THROW( aInput->Serialize( any ) );
 
         ProtoClass proto;
-        BOOST_REQUIRE_MESSAGE( any.UnpackTo( &proto ),
-                               "Any message did not unpack into the requested type" );
+        BOOST_REQUIRE_MESSAGE( any.UnpackTo( &proto ), "Any message did not unpack into the requested type" );
 
         std::unique_ptr<KiCadClass> output = aCreateOutput();
 
@@ -191,22 +189,26 @@ void testProtoFromKiCadObject( KiCadClass* aInput, Factory&& aCreateOutput )
 }
 
 
-template<typename ProtoClass, typename KiCadClass, typename ParentClass>
+template <typename ProtoClass, typename KiCadClass, typename ParentClass>
 void testProtoFromKiCadObject( KiCadClass* aInput, ParentClass* aParent, bool aStrict = true )
 {
     if( aStrict )
     {
         testProtoFromKiCadObject<ProtoClass>( aInput,
-                [aParent]() { return std::make_unique<KiCadClass>( aParent ); } );
+                                              [aParent]()
+                                              {
+                                                  return std::make_unique<KiCadClass>( aParent );
+                                              } );
     }
     else
     {
         testProtoFromKiCadObject<ProtoClass>( aInput,
-                [aInput]()
-                {
-                    std::unique_ptr<KiCadClass> cloned( static_cast<KiCadClass*>( aInput->Clone() ) );
-                    return std::make_unique<KiCadClass>( *cloned );
-                } );
+                                              [aInput]()
+                                              {
+                                                  std::unique_ptr<KiCadClass> cloned(
+                                                          static_cast<KiCadClass*>( aInput->Clone() ) );
+                                                  return std::make_unique<KiCadClass>( *cloned );
+                                              } );
     }
 }
 

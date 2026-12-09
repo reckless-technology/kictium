@@ -47,7 +47,7 @@ struct JUMPER_PIN_GROUP_FIXTURE
         m_schematic->Reset();
         SCH_SHEET* defaultSheet = m_schematic->GetTopLevelSheet( 0 );
 
-        SCH_SHEET* root = new SCH_SHEET( m_schematic.get() );
+        SCH_SHEET*  root = new SCH_SHEET( m_schematic.get() );
         SCH_SCREEN* screen = new SCH_SCREEN( m_schematic.get() );
         root->SetScreen( screen );
 
@@ -63,7 +63,7 @@ struct JUMPER_PIN_GROUP_FIXTURE
 
 BOOST_FIXTURE_TEST_CASE( JumperPinGroupOutOfBounds, JUMPER_PIN_GROUP_FIXTURE )
 {
-    SCH_SCREEN* screen = m_schematic->RootScreen();
+    SCH_SCREEN*    screen = m_schematic->RootScreen();
     SCH_SHEET_PATH path;
     path.push_back( &m_schematic->Root() );
 
@@ -84,8 +84,7 @@ BOOST_FIXTURE_TEST_CASE( JumperPinGroupOutOfBounds, JUMPER_PIN_GROUP_FIXTURE )
     // Add a jumper pin group that references non-existent pin "3"
     libSym->JumperPinGroups().Add( JUMPER_GROUP::Make( { wxT( "1" ), wxT( "3" ) } ).value() );
 
-    SCH_SYMBOL* sym = new SCH_SYMBOL( *libSym, libSym->GetLibId(), &path, 0, 0,
-                                       VECTOR2I( 15621000, 6223000 ) );
+    SCH_SYMBOL* sym = new SCH_SYMBOL( *libSym, libSym->GetLibId(), &path, 0, 0, VECTOR2I( 15621000, 6223000 ) );
     sym->UpdatePins();
     screen->Append( sym );
 
@@ -99,7 +98,7 @@ BOOST_FIXTURE_TEST_CASE( JumperPinGroupOutOfBounds, JUMPER_PIN_GROUP_FIXTURE )
 
 BOOST_FIXTURE_TEST_CASE( JumperPinGroupAllInvalid, JUMPER_PIN_GROUP_FIXTURE )
 {
-    SCH_SCREEN* screen = m_schematic->RootScreen();
+    SCH_SCREEN*    screen = m_schematic->RootScreen();
     SCH_SHEET_PATH path;
     path.push_back( &m_schematic->Root() );
 
@@ -114,8 +113,7 @@ BOOST_FIXTURE_TEST_CASE( JumperPinGroupAllInvalid, JUMPER_PIN_GROUP_FIXTURE )
     // Add a jumper pin group where ALL pin numbers are invalid
     libSym->JumperPinGroups().Add( JUMPER_GROUP::Make( { wxT( "5" ), wxT( "6" ) } ).value() );
 
-    SCH_SYMBOL* sym = new SCH_SYMBOL( *libSym, libSym->GetLibId(), &path, 0, 0,
-                                       VECTOR2I( 15621000, 6223000 ) );
+    SCH_SYMBOL* sym = new SCH_SYMBOL( *libSym, libSym->GetLibId(), &path, 0, 0, VECTOR2I( 15621000, 6223000 ) );
     sym->UpdatePins();
     screen->Append( sym );
 
@@ -128,7 +126,7 @@ BOOST_FIXTURE_TEST_CASE( JumperPinGroupAllInvalid, JUMPER_PIN_GROUP_FIXTURE )
 
 BOOST_FIXTURE_TEST_CASE( JumperPinGroupValidPins, JUMPER_PIN_GROUP_FIXTURE )
 {
-    SCH_SCREEN* screen = m_schematic->RootScreen();
+    SCH_SCREEN*    screen = m_schematic->RootScreen();
     SCH_SHEET_PATH path;
     path.push_back( &m_schematic->Root() );
 
@@ -155,8 +153,7 @@ BOOST_FIXTURE_TEST_CASE( JumperPinGroupValidPins, JUMPER_PIN_GROUP_FIXTURE )
     // Add a valid jumper pin group
     libSym->JumperPinGroups().Add( JUMPER_GROUP::Make( { wxT( "1" ), wxT( "3" ) } ).value() );
 
-    SCH_SYMBOL* sym = new SCH_SYMBOL( *libSym, libSym->GetLibId(), &path, 0, 0,
-                                       VECTOR2I( 15621000, 6223000 ) );
+    SCH_SYMBOL* sym = new SCH_SYMBOL( *libSym, libSym->GetLibId(), &path, 0, 0, VECTOR2I( 15621000, 6223000 ) );
     sym->UpdatePins();
     screen->Append( sym );
 

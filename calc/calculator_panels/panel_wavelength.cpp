@@ -28,8 +28,8 @@
 
 #define SPEED_LIGHT 299792458
 
-PANEL_WAVELENGTH::PANEL_WAVELENGTH( wxWindow* parent, wxWindowID id, const wxPoint& pos,
-                                    const wxSize& size, long style, const wxString& name ) :
+PANEL_WAVELENGTH::PANEL_WAVELENGTH( wxWindow* parent, wxWindowID id, const wxPoint& pos, const wxSize& size, long style,
+                                    const wxString& name ) :
         PANEL_WAVELENGTH_BASE( parent, id, pos, size, style, name )
 {
     // Set the min size of wxTextCtrls showing long values
@@ -114,8 +114,7 @@ void PANEL_WAVELENGTH::update( double aFrequency )
 
     if( !m_updatingSpeed )
     {
-        value = wxString( "" ) << SPEED_LIGHT / sqrt( m_permittivity * m_permeability )
-                                          / m_speedUnit->GetUnitScale();
+        value = wxString( "" ) << SPEED_LIGHT / sqrt( m_permittivity * m_permeability ) / m_speedUnit->GetUnitScale();
         m_speedCtrl->SetValue( value );
     }
 
@@ -255,8 +254,7 @@ void PANEL_WAVELENGTH::OnButtonPermittivity( wxCommandEvent& event [[maybe_unuse
     int      prevChoice = 0;
     findMatch( list, prevChoiceStr, prevChoice );
 
-    int index = wxGetSingleChoiceIndex( wxEmptyString, _( "Relative Dielectric Constants" ), list,
-                                        prevChoice );
+    int index = wxGetSingleChoiceIndex( wxEmptyString, _( "Relative Dielectric Constants" ), list, prevChoice );
 
     if( index >= 0 && !list.Item( index ).IsEmpty() )
     {

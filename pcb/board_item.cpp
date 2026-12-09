@@ -46,7 +46,7 @@ bool BOARD_ITEM::FitsEnabledLayers( const LSET& aEnabledLayers, int aCopperLayer
 
 bool BOARD_ITEM::IsGroupableType() const
 {
-    switch ( Type() )
+    switch( Type() )
     {
     case PCB_FOOTPRINT_T:
     case PCB_PAD_T:
@@ -73,10 +73,8 @@ bool BOARD_ITEM::IsGroupableType() const
     case PCB_ZONE_T:
     case PCB_BARCODE_T:
     case PCB_POINT_T:
-    case PCB_GRID_ITEM_T:
-        return true;
-    default:
-        return false;
+    case PCB_GRID_ITEM_T: return true;
+    default: return false;
     }
 }
 
@@ -297,10 +295,10 @@ wxString BOARD_ITEM::LayerMaskDescribe() const
     {
         for( int layer = PCBNEW_LAYER_ID_START; layer < PCB_LAYER_ID_COUNT; ++layer )
         {
-            if( testLayers[ layer ] )
+            if( testLayers[layer] )
             {
-                wxString layerInfo = board ? board->GetLayerName( ToLAYER_ID( layer ) )
-                                           : LayerName( ToLAYER_ID( layer ) );
+                wxString layerInfo =
+                        board ? board->GetLayerName( ToLAYER_ID( layer ) ) : LayerName( ToLAYER_ID( layer ) );
 
                 if( testLayers.count() > 1 )
                     layerInfo << wxS( " " ) + _( "and others" );
@@ -401,8 +399,9 @@ void BOARD_ITEM::SetDuplicateGroup( BOARD_ITEM* aDupe, bool addToParentGroup, BO
 }
 
 
-void BOARD_ITEM::TransformShapeToPolygon( SHAPE_POLY_SET& aBuffer [[maybe_unused]], PCB_LAYER_ID aLayer [[maybe_unused]],
-                                          int aClearance [[maybe_unused]], int aError [[maybe_unused]], ERROR_LOC aErrorLoc [[maybe_unused]],
+void BOARD_ITEM::TransformShapeToPolygon( SHAPE_POLY_SET& aBuffer [[maybe_unused]],
+                                          PCB_LAYER_ID aLayer [[maybe_unused]], int aClearance [[maybe_unused]],
+                                          int aError [[maybe_unused]], ERROR_LOC aErrorLoc [[maybe_unused]],
                                           bool ignoreLineWidth [[maybe_unused]] ) const
 {
     wxCHECK_MSG( false, /* void */,
@@ -447,7 +446,7 @@ double BOARD_ITEM::polygonArea( SHAPE_POLY_SET& aPolySet )
 }
 
 
-bool BOARD_ITEM::ptr_cmp::operator() ( const BOARD_ITEM* a, const BOARD_ITEM* b ) const
+bool BOARD_ITEM::ptr_cmp::operator()( const BOARD_ITEM* a, const BOARD_ITEM* b ) const
 {
     if( a->Type() != b->Type() )
         return a->Type() < b->Type();
@@ -455,10 +454,10 @@ bool BOARD_ITEM::ptr_cmp::operator() ( const BOARD_ITEM* a, const BOARD_ITEM* b 
     if( a->GetLayerSet() != b->GetLayerSet() )
         return a->GetLayerSet().Seq() < b->GetLayerSet().Seq();
 
-    if( a->m_Uuid != b->m_Uuid )       // UUIDs *should* always be unique (for valid boards anyway)
+    if( a->m_Uuid != b->m_Uuid ) // UUIDs *should* always be unique (for valid boards anyway)
         return a->m_Uuid < b->m_Uuid;
 
-    return a < b;                      // But just in case; ptrs are guaranteed to be different
+    return a < b; // But just in case; ptrs are guaranteed to be different
 }
 
 
@@ -560,30 +559,29 @@ static struct BOARD_ITEM_DESC
         REGISTER_TYPE( BOARD_ITEM );
         propMgr.InheritsAfter( TYPE_HASH( BOARD_ITEM ), TYPE_HASH( EDA_ITEM ) );
 
-        propMgr.AddProperty( new PROPERTY<BOARD_ITEM, wxString>( _HKI( "Parent" ),
-                     NO_SETTER( BOARD_ITEM, wxString ), &BOARD_ITEM::GetParentAsString ) )
+        propMgr.AddProperty( new PROPERTY<BOARD_ITEM, wxString>( _HKI( "Parent" ), NO_SETTER( BOARD_ITEM, wxString ),
+                                                                 &BOARD_ITEM::GetParentAsString ) )
                 .SetIsHiddenFromLibraryEditors()
                 .SetIsHiddenFromPropertiesManager();
 
-        auto isNotFootprintHolder =
-                []( INSPECTABLE* aItem ) -> bool
-                {
-                    BOARD_ITEM* item = dynamic_cast<BOARD_ITEM*>( aItem );
-                    return item && item->GetBoard() && !item->GetBoard()->IsFootprintHolder();
-                };
+        auto isNotFootprintHolder = []( INSPECTABLE* aItem ) -> bool
+        {
+            BOARD_ITEM* item = dynamic_cast<BOARD_ITEM*>( aItem );
+            return item && item->GetBoard() && !item->GetBoard()->IsFootprintHolder();
+        };
 
-        propMgr.AddProperty( new PROPERTY<BOARD_ITEM, int>( _HKI( "Position X" ),
-                    &BOARD_ITEM::SetX, &BOARD_ITEM::GetX, PROPERTY_DISPLAY::PT_COORD,
-                    ORIGIN_TRANSFORMS::ABS_X_COORD ) );
-        propMgr.AddProperty( new PROPERTY<BOARD_ITEM, int>( _HKI( "Position Y" ),
-                    &BOARD_ITEM::SetY, &BOARD_ITEM::GetY, PROPERTY_DISPLAY::PT_COORD,
-                    ORIGIN_TRANSFORMS::ABS_Y_COORD ) );
-        propMgr.AddProperty( new PROPERTY_ENUM<BOARD_ITEM, PCB_LAYER_ID>( _HKI( "Layer" ),
-                    &BOARD_ITEM::SetLayer, &BOARD_ITEM::GetLayer ) )
+        propMgr.AddProperty( new PROPERTY<BOARD_ITEM, int>( _HKI( "Position X" ), &BOARD_ITEM::SetX, &BOARD_ITEM::GetX,
+                                                            PROPERTY_DISPLAY::PT_COORD,
+                                                            ORIGIN_TRANSFORMS::ABS_X_COORD ) );
+        propMgr.AddProperty( new PROPERTY<BOARD_ITEM, int>( _HKI( "Position Y" ), &BOARD_ITEM::SetY, &BOARD_ITEM::GetY,
+                                                            PROPERTY_DISPLAY::PT_COORD,
+                                                            ORIGIN_TRANSFORMS::ABS_Y_COORD ) );
+        propMgr.AddProperty( new PROPERTY_ENUM<BOARD_ITEM, PCB_LAYER_ID>( _HKI( "Layer" ), &BOARD_ITEM::SetLayer,
+                                                                          &BOARD_ITEM::GetLayer ) )
                 .SetIsCopyable();
-        propMgr.AddProperty( new PROPERTY<BOARD_ITEM, bool>( _HKI( "Locked" ),
-                    &BOARD_ITEM::SetLocked, &BOARD_ITEM::IsLocked ) )
-               .SetAvailableFunc( isNotFootprintHolder );
+        propMgr.AddProperty( new PROPERTY<BOARD_ITEM, bool>( _HKI( "Locked" ), &BOARD_ITEM::SetLocked,
+                                                             &BOARD_ITEM::IsLocked ) )
+                .SetAvailableFunc( isNotFootprintHolder );
     }
 } _BOARD_ITEM_DESC;
 

@@ -27,9 +27,8 @@
 #include <wx/dcclient.h>
 
 
-ITEMS_LISTBOX_BASE::ITEMS_LISTBOX_BASE( CVPCB_MAINFRAME* aParent, wxWindowID aId,
-                                        const wxPoint& aLocation, const wxSize& aSize,
-                                        long aStyle ) :
+ITEMS_LISTBOX_BASE::ITEMS_LISTBOX_BASE( CVPCB_MAINFRAME* aParent, wxWindowID aId, const wxPoint& aLocation,
+                                        const wxSize& aSize, long aStyle ) :
         wxListView( aParent, aId, aLocation, aSize, LISTBOX_STYLE | aStyle ),
         m_isClosing( false ),
         m_columnWidth( 0 )
@@ -41,7 +40,7 @@ ITEMS_LISTBOX_BASE::ITEMS_LISTBOX_BASE( CVPCB_MAINFRAME* aParent, wxWindowID aId
 void ITEMS_LISTBOX_BASE::UpdateWidth( int aLine )
 {
     wxClientDC dc( this );
-    int itemCount = GetItemCount();
+    int        itemCount = GetItemCount();
 
     // Less than zero: recalculate width of all items.
     if( aLine < 0 )
@@ -49,21 +48,21 @@ void ITEMS_LISTBOX_BASE::UpdateWidth( int aLine )
         m_columnWidth = 0;
 
         for( int ii = 0; ii < itemCount; ii++ )
-            UpdateLineWidth( (unsigned)ii, dc );
+            UpdateLineWidth( (unsigned) ii, dc );
     }
     // Zero or above: update from a single line.
     else
     {
         if( aLine < itemCount )
-            UpdateLineWidth( (unsigned)aLine, dc );
+            UpdateLineWidth( (unsigned) aLine, dc );
     }
 }
 
 
 void ITEMS_LISTBOX_BASE::UpdateLineWidth( unsigned aLine, wxClientDC& dc )
 {
-    wxCoord w;
-    int newWidth = 10;  // Value of AUTOSIZE_COL_MARGIN from wxWidgets source.
+    wxCoord  w;
+    int      newWidth = 10; // Value of AUTOSIZE_COL_MARGIN from wxWidgets source.
     wxString str;
 
     dc.SetFont( GetFont() );

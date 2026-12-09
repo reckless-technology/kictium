@@ -79,10 +79,7 @@ public:
     void OnUpdateEventButtons( wxUpdateUIEvent& event );
 
     /// Returns types of packages that were installed/uninstalled
-    const std::unordered_set<PCM_PACKAGE_TYPE>& GetChangedPackageTypes() const
-    {
-        return m_changed_package_types;
-    };
+    const std::unordered_set<PCM_PACKAGE_TYPE>& GetChangedPackageTypes() const { return m_changed_package_types; };
 
     void SetActivePackageType( PCM_PACKAGE_TYPE aType );
 
@@ -144,10 +141,12 @@ private:
         wxString           repository_id;
         PCM_PACKAGE        package;
         wxString           version;
-        PENDING_ACTION( const PCM_PACKAGE_ACTION& aAction, const wxString& aRepositoryId,
-                        const PCM_PACKAGE& aPackage, const wxString& aVersion ) :
+        PENDING_ACTION( const PCM_PACKAGE_ACTION& aAction, const wxString& aRepositoryId, const PCM_PACKAGE& aPackage,
+                        const wxString& aVersion ) :
                 action( aAction ),
-                repository_id( aRepositoryId ), package( aPackage ), version( aVersion )
+                repository_id( aRepositoryId ),
+                package( aPackage ),
+                version( aVersion )
         {
         }
     };

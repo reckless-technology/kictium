@@ -69,7 +69,7 @@ int InvokeDialogCreateBOM( SCH_EDIT_FRAME* aCaller );
  * @param int - NET_PLUGIN_CHANGE means user added or deleted a plugin,
  *              wxID_OK, or wxID_CANCEL.
  */
-#define NET_PLUGIN_CHANGE   1
+#define NET_PLUGIN_CHANGE 1
 int InvokeDialogNetList( SCH_EDIT_FRAME* aCaller );
 
 /**
@@ -80,5 +80,4 @@ int InvokeDialogNetList( SCH_EDIT_FRAME* aCaller );
 bool InvokeDialogEditSymbolsLibId( SCH_EDIT_FRAME* aCaller );
 
 
-
-#endif  // INVOKE_SCH_DIALOG_H_
+#endif // INVOKE_SCH_DIALOG_H_

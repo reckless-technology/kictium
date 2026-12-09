@@ -27,15 +27,15 @@ FAB_PAD_ROLE GetFabPadRole( const PAD& aPad )
 {
     switch( aPad.GetProperty() )
     {
-    case PAD_PROP::BGA:            return FAB_PAD_ROLE::BGA;
-    case PAD_PROP::FIDUCIAL_GLBL:  return FAB_PAD_ROLE::FIDUCIAL_GLOBAL;
+    case PAD_PROP::BGA: return FAB_PAD_ROLE::BGA;
+    case PAD_PROP::FIDUCIAL_GLBL: return FAB_PAD_ROLE::FIDUCIAL_GLOBAL;
     case PAD_PROP::FIDUCIAL_LOCAL: return FAB_PAD_ROLE::FIDUCIAL_LOCAL;
-    case PAD_PROP::TESTPOINT:      return FAB_PAD_ROLE::TESTPOINT;
-    case PAD_PROP::HEATSINK:       return FAB_PAD_ROLE::HEATSINK;
-    case PAD_PROP::CASTELLATED:    return FAB_PAD_ROLE::CASTELLATED;
-    case PAD_PROP::MECHANICAL:     return FAB_PAD_ROLE::MECHANICAL;
-    case PAD_PROP::PRESSFIT:       return FAB_PAD_ROLE::PRESSFIT;
-    case PAD_PROP::NONE:           break;
+    case PAD_PROP::TESTPOINT: return FAB_PAD_ROLE::TESTPOINT;
+    case PAD_PROP::HEATSINK: return FAB_PAD_ROLE::HEATSINK;
+    case PAD_PROP::CASTELLATED: return FAB_PAD_ROLE::CASTELLATED;
+    case PAD_PROP::MECHANICAL: return FAB_PAD_ROLE::MECHANICAL;
+    case PAD_PROP::PRESSFIT: return FAB_PAD_ROLE::PRESSFIT;
+    case PAD_PROP::NONE: break;
     }
 
     if( aPad.GetAttribute() == PAD_ATTRIB::NPTH && aPad.GetNumber().IsEmpty() )

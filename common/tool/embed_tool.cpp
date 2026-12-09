@@ -91,4 +91,3 @@ void EMBED_TOOL::setTransitions()
     Go( &EMBED_TOOL::AddFile, ACTIONS::embeddedFiles.MakeEvent() );
     Go( &EMBED_TOOL::RemoveFile, ACTIONS::removeFile.MakeEvent() );
 }
-

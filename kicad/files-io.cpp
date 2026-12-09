@@ -54,8 +54,8 @@ void KICAD_MANAGER_FRAME::UnarchiveFiles()
 
     fn.SetExt( FILEEXT::ArchiveFileExtension );
 
-    wxFileDialog zipfiledlg( this, _( "Unzip Project" ), fn.GetPath(), fn.GetFullName(),
-                             FILEEXT::ZipFileWildcard(), wxFD_OPEN | wxFD_FILE_MUST_EXIST );
+    wxFileDialog zipfiledlg( this, _( "Unzip Project" ), fn.GetPath(), fn.GetFullName(), FILEEXT::ZipFileWildcard(),
+                             wxFD_OPEN | wxFD_FILE_MUST_EXIST );
 
     KIPLATFORM::UI::AllowNetworkFileSystems( &zipfiledlg );
 
@@ -85,8 +85,7 @@ void KICAD_MANAGER_FRAME::UnarchiveFiles()
     if( PROJECT_ARCHIVER::Unarchive( zipfiledlg.GetPath(), unzipDir, reporter ) )
     {
         wxArrayString projectFiles;
-        wxDir::GetAllFiles( unzipDir, &projectFiles,
-                            wxT( "*." ) + wxString::FromUTF8( FILEEXT::ProjectFileExtension ),
+        wxDir::GetAllFiles( unzipDir, &projectFiles, wxT( "*." ) + wxString::FromUTF8( FILEEXT::ProjectFileExtension ),
                             wxDIR_FILES );
 
         if( projectFiles.size() == 1 )

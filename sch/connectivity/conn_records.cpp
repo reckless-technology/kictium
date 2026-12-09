@@ -40,13 +40,13 @@ void RECORD_STORE::Update( const std::vector<FRAME_INSTANCE>& aFrame, INPUT_STOR
     wxASSERT( wxThread::IsMain() );
     try
     {
-        const bool                             aliasesChanged = m_parses.SetAliases( aAliases );
-        bool                                   claimNamesChanged = false;
+        const bool                              aliasesChanged = m_parses.SetAliases( aAliases );
+        bool                                    claimNamesChanged = false;
         std::vector<const SOURCE_CACHE::ENTRY*> sources;
-        RECORD_INPUT                           input{ false, false, {} };
-        std::set<INST_ID>                      liveInstances;
-        std::set<INST_ID>                      changedInstances;
-        std::set<RECORD_KEY, RECORD_ORDER>     liveRecords;
+        RECORD_INPUT                            input{ false, false, {} };
+        std::set<INST_ID>                       liveInstances;
+        std::set<INST_ID>                       changedInstances;
+        std::set<RECORD_KEY, RECORD_ORDER>      liveRecords;
         struct RECORD_JOB
         {
             RECORD_KEY      key;
@@ -55,7 +55,7 @@ void RECORD_STORE::Update( const std::vector<FRAME_INSTANCE>& aFrame, INPUT_STOR
             INSTANCE_CLAIMS claims;
         };
         std::vector<RECORD_JOB> jobs;
-        const auto eraseSource = [&]( const ITEM_KEY& key )
+        const auto              eraseSource = [&]( const ITEM_KEY& key )
         {
             if( !claimNamesChanged )
             {
@@ -81,28 +81,28 @@ void RECORD_STORE::Update( const std::vector<FRAME_INSTANCE>& aFrame, INPUT_STOR
 
             auto old = m_prepared.find( instance );
 
-            const bool instanceChanged = old == m_prepared.end() || aliasesChanged
-                                         || old->second.sourceVersion != facts->version
-                                         || old->second.textVersion != text->version
-                                         || old->second.scope != frame.scope;
+            const bool instanceChanged =
+                    old == m_prepared.end() || aliasesChanged || old->second.sourceVersion != facts->version
+                    || old->second.textVersion != text->version || old->second.scope != frame.scope;
 
             if( !instanceChanged )
                 continue;
 
             const auto symbolSource = aInputs.VerifiedSymbolSource( frame.screen );
-            const bool reuseClaims = old != m_prepared.end() && symbolSource
-                    && old->second.symbolSource == symbolSource && !aliasesChanged
-                    && old->second.textVersion == text->version && old->second.scope == frame.scope
+            const bool reuseClaims =
+                    old != m_prepared.end() && symbolSource && old->second.symbolSource == symbolSource
+                    && !aliasesChanged && old->second.textVersion == text->version && old->second.scope == frame.scope
                     && facts->value.ruleAreas.empty() && text->value.ruleAreas.empty()
                     && old->second.factCount == facts->value.items.size()
-                    && std::ranges::all_of( facts->value.items, [&]( const ITEM_FACT& fact )
-                    {
-                        if( fact.type != SCH_LINE_T )
-                            return true;
+                    && std::ranges::all_of( facts->value.items,
+                                            [&]( const ITEM_FACT& fact )
+                                            {
+                                                if( fact.type != SCH_LINE_T )
+                                                    return true;
 
-                        const auto* source = m_sources.Find( { fact.id, instance } );
-                        return source && source->value.type == SCH_LINE_T;
-                    } );
+                                                const auto* source = m_sources.Find( { fact.id, instance } );
+                                                return source && source->value.type == SCH_LINE_T;
+                                            } );
 
             // Geometry still changes island membership even when each source's claims are unchanged
             if( reuseClaims )
@@ -112,8 +112,9 @@ void RECORD_STORE::Update( const std::vector<FRAME_INSTANCE>& aFrame, INPUT_STOR
             else
             {
                 auto prepared = PrepareInstanceClaims( facts->value, text->value, frame.scope, m_keys, m_parses );
-                PREPARED_INSTANCE stamp{ facts->version, text->version, frame.scope, symbolSource,
-                                         facts->value.items.size(), {} };
+                PREPARED_INSTANCE stamp{
+                    facts->version, text->version, frame.scope, symbolSource, facts->value.items.size(), {}
+                };
                 stamp.items.reserve( prepared.items.size() );
 
                 for( auto& [id, source] : prepared.items )
@@ -122,8 +123,8 @@ void RECORD_STORE::Update( const std::vector<FRAME_INSTANCE>& aFrame, INPUT_STOR
                     {
                         const auto* previous = m_sources.Find( { id, instance } );
                         const auto* oldClaim = previous && previous->value.claim ? &*previous->value.claim : nullptr;
-                        claimNamesChanged = source.claim ? !oldClaim || source.claim->name != oldClaim->name
-                                                         : oldClaim != nullptr;
+                        claimNamesChanged =
+                                source.claim ? !oldClaim || source.claim->name != oldClaim->name : oldClaim != nullptr;
                     }
 
                     m_sources.Set( { id, instance }, std::move( source ) );
@@ -181,16 +182,17 @@ void RECORD_STORE::Update( const std::vector<FRAME_INSTANCE>& aFrame, INPUT_STOR
                 for( size_t i = 0; i < island.items.size(); ++i )
                     claims.items.emplace( island.items[i], sources[i]->value );
 
-                jobs.push_back( { key, input, { island.items, input.hasWire, input.hasBusLine },
-                                  std::move( claims ) } );
+                jobs.push_back(
+                        { key, input, { island.items, input.hasWire, input.hasBusLine }, std::move( claims ) } );
             }
         }
 
         std::vector<ISLAND_RECORD> results( jobs.size() );
-        ParallelFor( jobs.size(), [&]( size_t i )
-        {
-            results[i] = BuildIslandRecord( jobs[i].geometry, jobs[i].claims, m_keys );
-        } );
+        ParallelFor( jobs.size(),
+                     [&]( size_t i )
+                     {
+                         results[i] = BuildIslandRecord( jobs[i].geometry, jobs[i].claims, m_keys );
+                     } );
 
         for( size_t i = 0; i < jobs.size(); ++i )
         {

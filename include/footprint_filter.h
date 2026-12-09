@@ -96,8 +96,7 @@ public:
     /**
      * Inner iterator class returned by begin() and end().
      */
-    class ITERATOR
-            : public boost::iterator_facade<ITERATOR, FOOTPRINT_INFO, boost::forward_traversal_tag>
+    class ITERATOR : public boost::iterator_facade<ITERATOR, FOOTPRINT_INFO, boost::forward_traversal_tag>
     {
     public:
         ITERATOR();
@@ -108,8 +107,8 @@ public:
         friend class boost::iterator_core_access;
         friend class FOOTPRINT_FILTER;
 
-        void increment();
-        bool equal( const ITERATOR& aOther ) const;
+        void            increment();
+        bool            equal( const ITERATOR& aOther ) const;
         FOOTPRINT_INFO& dereference() const;
 
         size_t            m_pos;
@@ -144,19 +143,19 @@ private:
      */
     enum FP_FILTER_T : int
     {
-        UNFILTERED_FP_LIST               = 0,
+        UNFILTERED_FP_LIST = 0,
         FILTERING_BY_COMPONENT_FP_FILTER = 0x0001,
-        FILTERING_BY_PIN_COUNT           = 0x0002,
-        FILTERING_BY_LIBRARY             = 0x0004,
-        FILTERING_BY_TEXT_PATTERN        = 0x0008
+        FILTERING_BY_PIN_COUNT = 0x0002,
+        FILTERING_BY_LIBRARY = 0x0004,
+        FILTERING_BY_TEXT_PATTERN = 0x0008
     };
 
     FOOTPRINT_LIST* m_list;
 
-    wxString        m_lib_name;
-    wxString        m_filter_pattern;
-    int             m_pin_count;
-    int             m_filter_type;
+    wxString m_lib_name;
+    wxString m_filter_pattern;
+    int      m_pin_count;
+    int      m_filter_type;
 
     std::vector<std::unique_ptr<EDA_COMBINED_MATCHER>> m_pattern_filters;
     std::vector<std::unique_ptr<EDA_PATTERN_MATCH>>    m_footprint_filters;

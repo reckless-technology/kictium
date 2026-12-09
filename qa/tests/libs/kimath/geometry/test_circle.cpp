@@ -25,14 +25,14 @@
 #include <limits>
 
 #include <geometry/circle.h>
-#include <geometry/seg.h>    // for SEG
-#include <geometry/shape.h>  // for MIN_PRECISION_IU
+#include <geometry/seg.h>   // for SEG
+#include <geometry/shape.h> // for MIN_PRECISION_IU
 
 const int MIN_PRECISION_45DEG = KiROUND( (double) SHAPE::MIN_PRECISION_IU * 0.7071 );
 
 bool CompareLength( int aLengthA, int aLengthB )
 {
-   if( aLengthA > ( aLengthB + SHAPE::MIN_PRECISION_IU ) )
+    if( aLengthA > ( aLengthB + SHAPE::MIN_PRECISION_IU ) )
         return false;
     else if( aLengthA < ( aLengthB - SHAPE::MIN_PRECISION_IU ) )
         return false;
@@ -42,7 +42,7 @@ bool CompareLength( int aLengthA, int aLengthB )
 
 bool CompareVector2I( const VECTOR2I& aVecA, const VECTOR2I& aVecB )
 {
-    if( !CompareLength(aVecA.x, aVecB.x) )
+    if( !CompareLength( aVecA.x, aVecB.x ) )
         return false;
     else if( !CompareLength( aVecA.y, aVecB.y ) )
         return false;
@@ -83,9 +83,9 @@ BOOST_AUTO_TEST_CASE( ParameterCtorMod )
  */
 struct CIR_PT_BOOL_CASE : public KI_TEST::NAMED_CASE
 {
-    CIRCLE      m_circle;
-    VECTOR2I    m_point;
-    bool        m_exp_result;
+    CIRCLE   m_circle;
+    VECTOR2I m_point;
+    bool     m_exp_result;
 };
 
 // clang-format off
@@ -181,9 +181,9 @@ BOOST_DATA_TEST_CASE( Contains, boost::unit_test::data::make( contains_cases ), 
  */
 struct CIR_PT_PT_CASE : public KI_TEST::NAMED_CASE
 {
-    CIRCLE      m_circle;
-    VECTOR2I    m_point;
-    VECTOR2I    m_exp_result;
+    CIRCLE   m_circle;
+    VECTOR2I m_point;
+    VECTOR2I m_exp_result;
 };
 
 // clang-format off
@@ -475,16 +475,15 @@ BOOST_DATA_TEST_CASE( IntersectLine, boost::unit_test::data::make( intersect_lin
 }
 
 
-
 /**
  * Struct to hold test cases for two lines, a point and an expected returned circle
  */
 struct CIR_SEG_VECPT_CASE : public KI_TEST::NAMED_CASE
 {
-    SEG         m_segA;
-    SEG         m_segB;
-    VECTOR2I    m_pt;
-    CIRCLE      m_exp_result;
+    SEG      m_segA;
+    SEG      m_segB;
+    VECTOR2I m_pt;
+    CIRCLE   m_exp_result;
 };
 
 // clang-format off
@@ -547,15 +546,13 @@ static const std::vector<CIR_SEG_VECPT_CASE> construct_tan_tan_pt_cases = {
 // clang-format on
 
 
-BOOST_DATA_TEST_CASE( ConstructFromTanTanPt,
-                      boost::unit_test::data::make( construct_tan_tan_pt_cases ), c )
+BOOST_DATA_TEST_CASE( ConstructFromTanTanPt, boost::unit_test::data::make( construct_tan_tan_pt_cases ), c )
 {
     CIRCLE circle;
     circle.ConstructFromTanTanPt( c.m_segA, c.m_segB, c.m_pt );
     BOOST_CHECK_MESSAGE( CompareVector2I( c.m_exp_result.Center, circle.Center ),
                          "\nCenter point mismatch: " << "\n    Got: " << circle.Center
-                                                     << "\n    Expected: "
-                                                     << c.m_exp_result.Center );
+                                                     << "\n    Expected: " << c.m_exp_result.Center );
 
     BOOST_CHECK_MESSAGE( CompareLength( c.m_exp_result.Radius, circle.Radius ),
                          "\nRadius mismatch: " << "\n    Got: " << circle.Radius

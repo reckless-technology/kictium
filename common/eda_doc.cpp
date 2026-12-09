@@ -35,35 +35,26 @@
 
 //  Mime type extensions (PDF files are not considered here)
 static wxMimeTypesManager*  mimeDatabase;
-static const wxFileTypeInfo EDAfallbacks[] =
-{
-    wxFileTypeInfo( wxT( "text/html" ),
-                    wxT( "wxhtml %s" ),
-                    wxT( "wxhtml %s" ),
-                    wxT( "html document (from KiCad)" ),
-                    wxT( "htm" ),
-                    wxT( "html" ),wxNullPtr ),
+static const wxFileTypeInfo EDAfallbacks[] = {
+    wxFileTypeInfo( wxT( "text/html" ), wxT( "wxhtml %s" ), wxT( "wxhtml %s" ), wxT( "html document (from KiCad)" ),
+                    wxT( "htm" ), wxT( "html" ), wxNullPtr ),
 
-    wxFileTypeInfo( wxT( "application/sch" ),
-                    wxT( "eeschema %s" ),
-                    wxT( "eeschema -p %s" ),
-                    wxT( "sch document (from KiCad)" ),
-                    wxT( "sch" ),
-                    wxT( "SCH" ), wxNullPtr ),
+    wxFileTypeInfo( wxT( "application/sch" ), wxT( "eeschema %s" ), wxT( "eeschema -p %s" ),
+                    wxT( "sch document (from KiCad)" ), wxT( "sch" ), wxT( "SCH" ), wxNullPtr ),
 
     // must terminate the table with this!
     wxFileTypeInfo()
 };
 
 
-bool GetAssociatedDocument( wxWindow* aParent, const wxString& aDocName, PROJECT* aProject,
-                            SEARCH_STACK* aPaths, std::vector<EMBEDDED_FILES*> aFilesStack )
+bool GetAssociatedDocument( wxWindow* aParent, const wxString& aDocName, PROJECT* aProject, SEARCH_STACK* aPaths,
+                            std::vector<EMBEDDED_FILES*> aFilesStack )
 {
-    wxString      docname;
-    wxString      fullfilename;
-    wxString      msg;
-    wxString      command;
-    bool          success = false;
+    wxString docname;
+    wxString fullfilename;
+    wxString msg;
+    wxString command;
+    bool     success = false;
 
     // Replace before resolving as we might have a URL in a variable
     docname = ResolveUriByEnvVars( aDocName, aProject );
@@ -144,9 +135,8 @@ bool GetAssociatedDocument( wxWindow* aParent, const wxString& aDocName, PROJECT
 
     if( wxIsWild( fullfilename ) )
     {
-        fullfilename = wxFileSelector( _( "Documentation File" ), wxPathOnly( fullfilename ),
-                                       fullfilename, extension, wxFileSelectorDefaultWildcardStr,
-                                       wxFD_OPEN, aParent );
+        fullfilename = wxFileSelector( _( "Documentation File" ), wxPathOnly( fullfilename ), fullfilename, extension,
+                                       wxFileSelectorDefaultWildcardStr, wxFD_OPEN, aParent );
 
         if( fullfilename.IsEmpty() )
             return false;
@@ -175,10 +165,10 @@ bool GetAssociatedDocument( wxWindow* aParent, const wxString& aDocName, PROJECT
     /* Try to launch some browser (useful under linux) */
     wxFileType* filetype;
 
-    wxString    type;
+    wxString type;
     filetype = wxTheMimeTypesManager->GetFileTypeFromExtension( file_ext );
 
-    if( !filetype )       // 2nd attempt.
+    if( !filetype ) // 2nd attempt.
     {
         mimeDatabase = new wxMimeTypesManager;
         mimeDatabase->AddFallbacks( EDAfallbacks );

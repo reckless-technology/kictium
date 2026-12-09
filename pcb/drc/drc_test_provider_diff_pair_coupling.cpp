@@ -42,14 +42,16 @@
     - DRCE_TOO_MANY_VIAS
 */
 
-namespace test {
+namespace test
+{
 
 class DRC_TEST_PROVIDER_DIFF_PAIR_COUPLING : public DRC_TEST_PROVIDER
 {
 public:
-    DRC_TEST_PROVIDER_DIFF_PAIR_COUPLING () :
-        m_board( nullptr )
-    {}
+    DRC_TEST_PROVIDER_DIFF_PAIR_COUPLING() :
+            m_board( nullptr )
+    {
+    }
 
     virtual ~DRC_TEST_PROVIDER_DIFF_PAIR_COUPLING() = default;
 
@@ -61,10 +63,10 @@ private:
     BOARD* m_board;
 };
 
-};
+}; // namespace test
 
 
-static bool commonParallelProjection( SEG p, SEG n, SEG &pClip, SEG& nClip )
+static bool commonParallelProjection( SEG p, SEG n, SEG& pClip, SEG& nClip )
 {
     SEG n_proj_p( p.LineProject( n.A ), p.LineProject( n.B ) );
 
@@ -86,18 +88,18 @@ static bool commonParallelProjection( SEG p, SEG n, SEG &pClip, SEG& nClip )
     if( t_a >= tproj_b )
         return false;
 
-    int64_t t[4] = { 0, p.TCoef( p.B ), p.TCoef( n_proj_p.A ), p.TCoef( n_proj_p.B ) };
+    int64_t              t[4] = { 0, p.TCoef( p.B ), p.TCoef( n_proj_p.A ), p.TCoef( n_proj_p.B ) };
     std::vector<int64_t> tv( t, t + 4 );
     std::sort( tv.begin(), tv.end() ); // fixme: awful and disgusting way of finding 2 midpoints
 
     int64_t pLenSq = p.SquaredLength();
 
     VECTOR2I dp = p.B - p.A;
-    pClip.A.x = p.A.x + rescale( (int64_t)dp.x, tv[1], pLenSq );
-    pClip.A.y = p.A.y + rescale( (int64_t)dp.y, tv[1], pLenSq );
+    pClip.A.x = p.A.x + rescale( (int64_t) dp.x, tv[1], pLenSq );
+    pClip.A.y = p.A.y + rescale( (int64_t) dp.y, tv[1], pLenSq );
 
-    pClip.B.x = p.A.x + rescale( (int64_t)dp.x, tv[2], pLenSq );
-    pClip.B.y = p.A.y + rescale( (int64_t)dp.y, tv[2], pLenSq );
+    pClip.B.x = p.A.x + rescale( (int64_t) dp.x, tv[2], pLenSq );
+    pClip.B.y = p.A.y + rescale( (int64_t) dp.y, tv[2], pLenSq );
 
     nClip.A = n.LineProject( pClip.A );
     nClip.B = n.LineProject( pClip.B );
@@ -106,20 +108,20 @@ static bool commonParallelProjection( SEG p, SEG n, SEG &pClip, SEG& nClip )
 }
 
 
-static bool commonParallelProjection( const PCB_ARC& p, const PCB_ARC& n, SHAPE_ARC &pClip, SHAPE_ARC& nClip )
+static bool commonParallelProjection( const PCB_ARC& p, const PCB_ARC& n, SHAPE_ARC& pClip, SHAPE_ARC& nClip )
 {
     VECTOR2I p_center = p.GetCenter();
     VECTOR2I n_center = n.GetCenter();
-    double p_radius = p.GetRadius();
-    double n_radius = n.GetRadius();
-    bool p_is_ccw = p.IsCCW();
-    bool n_is_ccw = n.IsCCW();
+    double   p_radius = p.GetRadius();
+    double   n_radius = n.GetRadius();
+    bool     p_is_ccw = p.IsCCW();
+    bool     n_is_ccw = n.IsCCW();
 
     // Quick check to ensure arcs are of similar size and close enough to be considered coupled
-    double radiusDiffRatio = std::abs(p_radius - n_radius) / std::max(p_radius, n_radius);
-    double centerDistance = (p_center - n_center).EuclideanNorm();
+    double radiusDiffRatio = std::abs( p_radius - n_radius ) / std::max( p_radius, n_radius );
+    double centerDistance = ( p_center - n_center ).EuclideanNorm();
 
-    if (radiusDiffRatio > 0.5 || centerDistance > std::max(p_radius, n_radius) * 0.5)
+    if( radiusDiffRatio > 0.5 || centerDistance > std::max( p_radius, n_radius ) * 0.5 )
         return false;
 
     VECTOR2I p_start( p.GetStart() );
@@ -151,11 +153,11 @@ static bool commonParallelProjection( const PCB_ARC& p, const PCB_ARC& n, SHAPE_
     EDA_ANGLE clip_start_angle, clip_end_angle;
 
     // No overlap when n starts after p ends or n ends before p starts
-    if( n_start_angle >= p_end_angle || n_end_angle <= EDA_ANGLE(0) )
+    if( n_start_angle >= p_end_angle || n_end_angle <= EDA_ANGLE( 0 ) )
         return false;
 
     // Calculate the start and end angles of the overlap
-    clip_start_angle = std::max( EDA_ANGLE(0), n_start_angle );
+    clip_start_angle = std::max( EDA_ANGLE( 0 ), n_start_angle );
     clip_end_angle = std::min( p_end_angle, n_end_angle );
 
     // Calculate the total angle of the overlap
@@ -231,13 +233,13 @@ struct DIFF_PAIR_KEY
         }
     }
 
-    int       netP, netN;
-    wxString  gapRuleName;
-    wxString  uncoupledRuleName;
+    int                           netP, netN;
+    wxString                      gapRuleName;
+    wxString                      uncoupledRuleName;
     std::optional<MINOPTMAX<int>> gapConstraint;
-    DRC_RULE* gapRule;
+    DRC_RULE*                     gapRule;
     std::optional<MINOPTMAX<int>> uncoupledConstraint;
-    DRC_RULE* uncoupledRule;
+    DRC_RULE*                     uncoupledRule;
 };
 
 struct DIFF_PAIR_COUPLED_SEGMENTS
@@ -257,24 +259,25 @@ struct DIFF_PAIR_COUPLED_SEGMENTS
     bool         couplingFailMax;
 
     DIFF_PAIR_COUPLED_SEGMENTS() :
-        isArc( false ),
-        parentN( nullptr ),
-        parentP( nullptr ),
-        computedGap( 0 ),
-        layer( UNDEFINED_LAYER ),
-        couplingFailMin( false ),
-        couplingFailMax( false )
-    {}
+            isArc( false ),
+            parentN( nullptr ),
+            parentP( nullptr ),
+            computedGap( 0 ),
+            layer( UNDEFINED_LAYER ),
+            couplingFailMin( false ),
+            couplingFailMax( false )
+    {
+    }
 };
 
 
 struct DIFF_PAIR_ITEMS
 {
-    std::set<BOARD_CONNECTED_ITEM*> itemsP, itemsN;
+    std::set<BOARD_CONNECTED_ITEM*>         itemsP, itemsN;
     std::vector<DIFF_PAIR_COUPLED_SEGMENTS> coupled;
-    int totalCoupled;
-    int totalLengthN;
-    int totalLengthP;
+    int                                     totalCoupled;
+    int                                     totalLengthN;
+    int                                     totalLengthP;
 };
 
 
@@ -300,7 +303,7 @@ static void extractDiffPairCoupledItems( DIFF_PAIR_ITEMS& aDp )
         if( !itemP || itemP->Type() != PCB_TRACE_T || isInTuningPattern( itemP ) )
             continue;
 
-        PCB_TRACK* sp = static_cast<PCB_TRACK*>( itemP );
+        PCB_TRACK*                                             sp = static_cast<PCB_TRACK*>( itemP );
         std::vector<std::optional<DIFF_PAIR_COUPLED_SEGMENTS>> coupled_vec;
 
         for( BOARD_CONNECTED_ITEM* itemN : aDp.itemsN )
@@ -328,58 +331,53 @@ static void extractDiffPairCoupledItems( DIFF_PAIR_ITEMS& aDp )
                     cpair.parentP = sp;
                     cpair.parentN = sn;
                     cpair.layer = sp->GetLayer();
-                    cpair.coupledP.NearestPoints( cpair.coupledN, cpair.nearestP, cpair.nearestN,
-                                                  cpair.computedGap );
-                    cpair.computedGap = std::sqrt( cpair.computedGap );  // NearestPoints returns squared distance
+                    cpair.coupledP.NearestPoints( cpair.coupledN, cpair.nearestP, cpair.nearestN, cpair.computedGap );
+                    cpair.computedGap = std::sqrt( cpair.computedGap ); // NearestPoints returns squared distance
                     cpair.computedGap -= ( sp->GetWidth() + sn->GetWidth() ) / 2;
                     coupled_vec.push_back( cpair );
                 }
-
             }
         }
 
         for( const std::optional<DIFF_PAIR_COUPLED_SEGMENTS>& coupled : coupled_vec )
         {
-            auto excludeSelf =
-                    [&]( BOARD_ITEM* aItem )
+            auto excludeSelf = [&]( BOARD_ITEM* aItem )
+            {
+                if( aItem == coupled->parentN || aItem == coupled->parentP )
+                    return false;
+
+                if( aItem->Type() == PCB_TRACE_T || aItem->Type() == PCB_VIA_T || aItem->Type() == PCB_ARC_T )
+                {
+                    PCB_TRACK* bci = static_cast<PCB_TRACK*>( aItem );
+
+                    // Directly connected items don't count
+                    if( bci->HitTest( coupled->coupledN.A, 0 ) || bci->HitTest( coupled->coupledN.B, 0 )
+                        || bci->HitTest( coupled->coupledP.A, 0 ) || bci->HitTest( coupled->coupledP.B, 0 ) )
                     {
-                        if( aItem == coupled->parentN || aItem == coupled->parentP )
-                            return false;
+                        return false;
+                    }
+                }
+                else if( aItem->Type() == PCB_PAD_T )
+                {
+                    PAD* pad = static_cast<PAD*>( aItem );
 
-                        if( aItem->Type() == PCB_TRACE_T || aItem->Type() == PCB_VIA_T || aItem->Type() == PCB_ARC_T )
-                        {
-                            PCB_TRACK* bci = static_cast<PCB_TRACK*>( aItem );
+                    auto trackExitsPad = [&]( PCB_TRACK* track )
+                    {
+                        bool startIn = pad->HitTest( track->GetStart(), 0 );
+                        bool endIn = pad->HitTest( track->GetEnd(), 0 );
 
-                            // Directly connected items don't count
-                            if( bci->HitTest( coupled->coupledN.A, 0 )
-                                || bci->HitTest( coupled->coupledN.B, 0 )
-                                || bci->HitTest( coupled->coupledP.A, 0 )
-                                || bci->HitTest( coupled->coupledP.B, 0 ) )
-                            {
-                                return false;
-                            }
-                        }
-                        else if( aItem->Type() == PCB_PAD_T )
-                        {
-                            PAD* pad = static_cast<PAD*>( aItem );
-
-                            auto trackExitsPad = [&]( PCB_TRACK* track )
-                            {
-                                bool startIn = pad->HitTest( track->GetStart(), 0 );
-                                bool endIn = pad->HitTest( track->GetEnd(), 0 );
-
-                                return startIn ^ endIn;
-                            };
-
-                            if( trackExitsPad( static_cast<PCB_TRACK*>( coupled->parentP ) )
-                                    || trackExitsPad( static_cast<PCB_TRACK*>( coupled->parentN ) ) )
-                            {
-                                return false;
-                            }
-                        }
-
-                        return true;
+                        return startIn ^ endIn;
                     };
+
+                    if( trackExitsPad( static_cast<PCB_TRACK*>( coupled->parentP ) )
+                        || trackExitsPad( static_cast<PCB_TRACK*>( coupled->parentN ) ) )
+                    {
+                        return false;
+                    }
+                }
+
+                return true;
+            };
 
             SHAPE_SEGMENT checkSeg( coupled->nearestN, coupled->nearestP );
             DRC_RTREE*    tree = coupled->parentP->GetBoard()->m_CopperItemRTreeCache.get();
@@ -397,7 +395,7 @@ static void extractDiffPairCoupledItems( DIFF_PAIR_ITEMS& aDp )
         if( !itemP || itemP->Type() != PCB_ARC_T || isInTuningPattern( itemP ) )
             continue;
 
-        PCB_ARC* sp = static_cast<PCB_ARC*>( itemP );
+        PCB_ARC*                                               sp = static_cast<PCB_ARC*>( itemP );
         std::vector<std::optional<DIFF_PAIR_COUPLED_SEGMENTS>> coupled_vec;
 
         for( BOARD_CONNECTED_ITEM* itemN : aDp.itemsN )
@@ -414,9 +412,8 @@ static void extractDiffPairCoupledItems( DIFF_PAIR_ITEMS& aDp )
             // with everything and their parallel projection is < 1 IU, leading to bad distance calculations
             int64_t sqWidth = static_cast<int64_t>( sp->GetWidth() ) * sp->GetWidth();
 
-            if( sp->GetLength() > 2
-                    && sn->GetLength() > 2
-                    && sp->GetCenter().SquaredDistance( sn->GetCenter() ) < sqWidth )
+            if( sp->GetLength() > 2 && sn->GetLength() > 2
+                && sp->GetCenter().SquaredDistance( sn->GetCenter() ) < sqWidth )
             {
                 DIFF_PAIR_COUPLED_SEGMENTS cpair;
                 cpair.isArc = true;
@@ -429,7 +426,7 @@ static void extractDiffPairCoupledItems( DIFF_PAIR_ITEMS& aDp )
                     cpair.layer = sp->GetLayer();
                     cpair.coupledArcP.NearestPoints( cpair.coupledArcN, cpair.nearestP, cpair.nearestN,
                                                      cpair.computedGap );
-                    cpair.computedGap = std::sqrt( cpair.computedGap );  // NearestPoints returns squared distance
+                    cpair.computedGap = std::sqrt( cpair.computedGap ); // NearestPoints returns squared distance
                     cpair.computedGap -= ( sp->GetWidth() + sn->GetWidth() ) / 2;
                     coupled_vec.push_back( cpair );
                 }
@@ -438,43 +435,42 @@ static void extractDiffPairCoupledItems( DIFF_PAIR_ITEMS& aDp )
 
         for( const std::optional<DIFF_PAIR_COUPLED_SEGMENTS>& coupled : coupled_vec )
         {
-            auto excludeSelf =
-                    [&] ( BOARD_ITEM *aItem )
+            auto excludeSelf = [&]( BOARD_ITEM* aItem )
+            {
+                if( aItem == coupled->parentN || aItem == coupled->parentP )
+                    return false;
+
+                if( aItem->Type() == PCB_TRACE_T || aItem->Type() == PCB_VIA_T || aItem->Type() == PCB_ARC_T )
+                {
+                    BOARD_CONNECTED_ITEM* bci = static_cast<BOARD_CONNECTED_ITEM*>( aItem );
+
+                    if( bci->GetNetCode() == coupled->parentN->GetNetCode()
+                        || bci->GetNetCode() == coupled->parentP->GetNetCode() )
                     {
-                        if( aItem == coupled->parentN || aItem == coupled->parentP )
-                            return false;
+                        return false;
+                    }
+                }
+                else if( aItem->Type() == PCB_PAD_T )
+                {
+                    PAD* pad = static_cast<PAD*>( aItem );
 
-                        if( aItem->Type() == PCB_TRACE_T || aItem->Type() == PCB_VIA_T || aItem->Type() == PCB_ARC_T )
-                        {
-                            BOARD_CONNECTED_ITEM* bci = static_cast<BOARD_CONNECTED_ITEM*>( aItem );
+                    auto arcExitsPad = [&]( PCB_ARC* arc )
+                    {
+                        bool startIn = pad->HitTest( arc->GetStart(), 0 );
+                        bool endIn = pad->HitTest( arc->GetEnd(), 0 );
 
-                            if( bci->GetNetCode() == coupled->parentN->GetNetCode()
-                                    ||  bci->GetNetCode() == coupled->parentP->GetNetCode() )
-                            {
-                                return false;
-                            }
-                        }
-                        else if( aItem->Type() == PCB_PAD_T )
-                        {
-                            PAD* pad = static_cast<PAD*>( aItem );
-
-                            auto arcExitsPad = [&]( PCB_ARC* arc )
-                            {
-                                bool startIn = pad->HitTest( arc->GetStart(), 0 );
-                                bool endIn = pad->HitTest( arc->GetEnd(), 0 );
-
-                                return startIn ^ endIn;
-                            };
-
-                            if( arcExitsPad( static_cast<PCB_ARC*>( coupled->parentP ) )
-                                    || arcExitsPad( static_cast<PCB_ARC*>( coupled->parentN ) ) )
-                            {
-                                return false;
-                            }
-                        }
-
-                        return true;
+                        return startIn ^ endIn;
                     };
+
+                    if( arcExitsPad( static_cast<PCB_ARC*>( coupled->parentP ) )
+                        || arcExitsPad( static_cast<PCB_ARC*>( coupled->parentN ) ) )
+                    {
+                        return false;
+                    }
+                }
+
+                return true;
+            };
 
             SHAPE_SEGMENT checkArcMid( coupled->coupledArcN.GetArcMid(), coupled->coupledArcP.GetArcMid() );
             DRC_RTREE*    tree = coupled->parentP->GetBoard()->m_CopperItemRTreeCache.get();
@@ -498,59 +494,54 @@ bool test::DRC_TEST_PROVIDER_DIFF_PAIR_COUPLING::Run()
 
     std::map<DIFF_PAIR_KEY, DIFF_PAIR_ITEMS> dpRuleMatches;
 
-    auto evaluateDpConstraints =
-            [&]( BOARD_ITEM *item ) -> bool
+    auto evaluateDpConstraints = [&]( BOARD_ITEM* item ) -> bool
+    {
+        DIFF_PAIR_KEY         key;
+        BOARD_CONNECTED_ITEM* citem = static_cast<BOARD_CONNECTED_ITEM*>( item );
+        NETINFO_ITEM*         refNet = citem->GetNet();
+
+        if( refNet && DRC_ENGINE::IsNetADiffPair( m_board, refNet, key.netP, key.netN ) )
+        {
+            // drc_dbg( 10, wxT( "eval dp %p\n" ), item );
+
+            for( DRC_CONSTRAINT_T constraintType : { DIFF_PAIR_GAP_CONSTRAINT, MAX_UNCOUPLED_CONSTRAINT } )
             {
-                DIFF_PAIR_KEY         key;
-                BOARD_CONNECTED_ITEM* citem = static_cast<BOARD_CONNECTED_ITEM*>( item );
-                NETINFO_ITEM*         refNet = citem->GetNet();
+                DRC_CONSTRAINT constraint = m_drcEngine->EvalRules( constraintType, item, nullptr, item->GetLayer() );
 
-                if( refNet && DRC_ENGINE::IsNetADiffPair( m_board, refNet, key.netP, key.netN ) )
+                if( constraint.IsNull() || constraint.GetSeverity() == RPT_SEVERITY_IGNORE )
+                    continue;
+
+                // drc_dbg( 10, wxT( "cns %d item %p\n" ), (int) constraintType, item );
+
+                DRC_RULE* parentRule = constraint.GetParentRule();
+                wxString  ruleName = parentRule ? parentRule->m_Name : constraint.GetName();
+
+                switch( constraintType )
                 {
-                    // drc_dbg( 10, wxT( "eval dp %p\n" ), item );
+                case DIFF_PAIR_GAP_CONSTRAINT:
+                    key.gapConstraint = constraint.GetValue();
+                    key.gapRule = parentRule;
+                    key.gapRuleName = std::move( ruleName );
+                    break;
 
-                    for( DRC_CONSTRAINT_T constraintType : { DIFF_PAIR_GAP_CONSTRAINT,
-                                                             MAX_UNCOUPLED_CONSTRAINT } )
-                    {
-                        DRC_CONSTRAINT constraint = m_drcEngine->EvalRules( constraintType,
-                                                                            item, nullptr,
-                                                                            item->GetLayer() );
+                case MAX_UNCOUPLED_CONSTRAINT:
+                    key.uncoupledConstraint = constraint.GetValue();
+                    key.uncoupledRule = parentRule;
+                    key.uncoupledRuleName = std::move( ruleName );
+                    break;
 
-                        if( constraint.IsNull() || constraint.GetSeverity() == RPT_SEVERITY_IGNORE )
-                            continue;
-
-                        // drc_dbg( 10, wxT( "cns %d item %p\n" ), (int) constraintType, item );
-
-                        DRC_RULE* parentRule = constraint.GetParentRule();
-                        wxString ruleName = parentRule ? parentRule->m_Name : constraint.GetName();
-
-                        switch( constraintType )
-                        {
-                        case DIFF_PAIR_GAP_CONSTRAINT:
-                            key.gapConstraint = constraint.GetValue();
-                            key.gapRule = parentRule;
-                            key.gapRuleName = std::move( ruleName );
-                            break;
-
-                        case MAX_UNCOUPLED_CONSTRAINT:
-                            key.uncoupledConstraint = constraint.GetValue();
-                            key.uncoupledRule = parentRule;
-                            key.uncoupledRuleName = std::move( ruleName );
-                            break;
-
-                        default:
-                            break;
-                        }
-
-                        if( refNet->GetNetCode() == key.netN )
-                            dpRuleMatches[key].itemsN.insert( citem );
-                        else
-                            dpRuleMatches[key].itemsP.insert( citem );
-                    }
+                default: break;
                 }
 
-                return true;
-            };
+                if( refNet->GetNetCode() == key.netN )
+                    dpRuleMatches[key].itemsN.insert( citem );
+                else
+                    dpRuleMatches[key].itemsP.insert( citem );
+            }
+        }
+
+        return true;
+    };
 
     m_board->GetConnectivity()->GetFromToCache()->Rebuild( m_board );
 
@@ -560,10 +551,10 @@ bool test::DRC_TEST_PROVIDER_DIFF_PAIR_COUPLING::Run()
 
     REPORT_AUX( wxT( "DPs evaluated:" ) );
 
-    for( auto& [ key, itemSet ] : dpRuleMatches )
+    for( auto& [key, itemSet] : dpRuleMatches )
     {
-        NETINFO_ITEM *niP = m_board->GetNetInfo().GetNetItem( key.netP );
-        NETINFO_ITEM *niN = m_board->GetNetInfo().GetNetItem( key.netN );
+        NETINFO_ITEM* niP = m_board->GetNetInfo().GetNetItem( key.netP );
+        NETINFO_ITEM* niN = m_board->GetNetInfo().GetNetItem( key.netN );
 
         assert( niP );
         assert( niN );
@@ -571,8 +562,7 @@ bool test::DRC_TEST_PROVIDER_DIFF_PAIR_COUPLING::Run()
         wxString nameP = niP->GetNetname();
         wxString nameN = niN->GetNetname();
 
-        REPORT_AUX( wxString::Format( wxT( "Rule '%s', DP: (+) %s - (-) %s" ),
-                                      key.gapRuleName, nameP, nameN ) );
+        REPORT_AUX( wxString::Format( wxT( "Rule '%s', DP: (+) %s - (-) %s" ), key.gapRuleName, nameP, nameN ) );
 
         extractDiffPairCoupledItems( itemSet );
 
@@ -591,7 +581,7 @@ bool test::DRC_TEST_PROVIDER_DIFF_PAIR_COUPLING::Run()
                 if( isInTuningPattern( track ) )
                     continue;
 
-                if( allItems.insert( item ).second)
+                if( allItems.insert( item ).second )
                     itemSet.totalLengthN += track->GetLength();
             }
         }
@@ -603,7 +593,7 @@ bool test::DRC_TEST_PROVIDER_DIFF_PAIR_COUPLING::Run()
                 if( isInTuningPattern( track ) )
                     continue;
 
-                if( allItems.insert( item ).second)
+                if( allItems.insert( item ).second )
                     itemSet.totalLengthP += track->GetLength();
             }
         }
@@ -617,8 +607,8 @@ bool test::DRC_TEST_PROVIDER_DIFF_PAIR_COUPLING::Run()
 
             if( overlay )
             {
-                overlay->SetIsFill(false);
-                overlay->SetIsStroke(true);
+                overlay->SetIsFill( false );
+                overlay->SetIsStroke( true );
                 overlay->SetStrokeColor( RED );
                 overlay->SetLineWidth( 100000 );
                 overlay->Line( dp.coupledP );
@@ -633,15 +623,13 @@ bool test::DRC_TEST_PROVIDER_DIFF_PAIR_COUPLING::Run()
 
             if( key.gapConstraint )
             {
-                if( key.gapConstraint->HasMin()
-                    && key.gapConstraint->Min() >= 0
+                if( key.gapConstraint->HasMin() && key.gapConstraint->Min() >= 0
                     && ( dp.computedGap < key.gapConstraint->Min() - epsilon ) )
                 {
                     dp.couplingFailMin = true;
                 }
 
-                if( key.gapConstraint->HasMax()
-                    && key.gapConstraint->Max() >= 0
+                if( key.gapConstraint->HasMax() && key.gapConstraint->Max() >= 0
                     && ( dp.computedGap > key.gapConstraint->Max() + epsilon ) )
                 {
                     dp.couplingFailMax = true;
@@ -669,9 +657,7 @@ bool test::DRC_TEST_PROVIDER_DIFF_PAIR_COUPLING::Run()
             {
                 std::shared_ptr<DRC_ITEM> drce = DRC_ITEM::Create( DRCE_DP_UNCOUPLED_LENGTH_TOO_LONG );
                 drce->SetErrorDetail( formatMsg( _( "(%s maximum uncoupled length %s; actual %s)" ),
-                                                 key.uncoupledRuleName,
-                                                 val.Max(),
-                                                 totalUncoupled ) );
+                                                 key.uncoupledRuleName, val.Max(), totalUncoupled ) );
                 drce->SetMeasurement( DRC_MEASUREMENT( val.Max(), totalUncoupled ) );
 
                 BOARD_CONNECTED_ITEM* item = nullptr;
@@ -716,9 +702,8 @@ bool test::DRC_TEST_PROVIDER_DIFF_PAIR_COUPLING::Run()
                 {
                     // We have a candidate violation, now we need to re-query for a constraint
                     // given the actual items, because there may be a location-based rule in play.
-                    DRC_CONSTRAINT constraint = m_drcEngine->EvalRules( DIFF_PAIR_GAP_CONSTRAINT,
-                                                                        dp.parentP, dp.parentN,
-                                                                        dp.parentP->GetLayer() );
+                    DRC_CONSTRAINT constraint = m_drcEngine->EvalRules( DIFF_PAIR_GAP_CONSTRAINT, dp.parentP,
+                                                                        dp.parentN, dp.parentP->GetLayer() );
                     MINOPTMAX<int> val = constraint.GetValue();
 
                     if( !val.HasMin() || val.Min() < 0 || dp.computedGap >= val.Min() )
@@ -734,18 +719,14 @@ bool test::DRC_TEST_PROVIDER_DIFF_PAIR_COUPLING::Run()
 
                     if( dp.couplingFailMin )
                     {
-                        drcItem->SetErrorDetail( formatMsg( _( "(%s minimum gap %s; actual %s)" ),
-                                                            key.gapRuleName,
-                                                            val.Min(),
-                                                            (double) dp.computedGap ) );
+                        drcItem->SetErrorDetail( formatMsg( _( "(%s minimum gap %s; actual %s)" ), key.gapRuleName,
+                                                            val.Min(), (double) dp.computedGap ) );
                         drcItem->SetMeasurement( DRC_MEASUREMENT( val.Min(), (double) dp.computedGap ) );
                     }
                     else if( dp.couplingFailMax )
                     {
-                        drcItem->SetErrorDetail( formatMsg( _( "(%s maximum gap %s; actual %s)" ),
-                                                            key.gapRuleName,
-                                                            val.Max(),
-                                                            (double) dp.computedGap ) );
+                        drcItem->SetErrorDetail( formatMsg( _( "(%s maximum gap %s; actual %s)" ), key.gapRuleName,
+                                                            val.Max(), (double) dp.computedGap ) );
                         drcItem->SetMeasurement( DRC_MEASUREMENT( val.Max(), (double) dp.computedGap ) );
                     }
 
@@ -778,5 +759,5 @@ bool test::DRC_TEST_PROVIDER_DIFF_PAIR_COUPLING::Run()
 
 namespace detail
 {
-    static DRC_REGISTER_TEST_PROVIDER<test::DRC_TEST_PROVIDER_DIFF_PAIR_COUPLING> dummy;
+static DRC_REGISTER_TEST_PROVIDER<test::DRC_TEST_PROVIDER_DIFF_PAIR_COUPLING> dummy;
 }

@@ -54,33 +54,30 @@
 struct TOOL_MANAGER::TOOL_STATE
 {
     TOOL_STATE( TOOL_BASE* aTool ) :
-        theTool( aTool )
+            theTool( aTool )
     {
         clear();
     }
 
     TOOL_STATE( const TOOL_STATE& aState )
     {
-        theTool            = aState.theTool;
-        idle               = aState.idle;
-        shutdown           = aState.shutdown;
-        pendingWait        = aState.pendingWait;
+        theTool = aState.theTool;
+        idle = aState.idle;
+        shutdown = aState.shutdown;
+        pendingWait = aState.pendingWait;
         pendingContextMenu = aState.pendingContextMenu;
-        contextMenu        = aState.contextMenu;
+        contextMenu = aState.contextMenu;
         contextMenuTrigger = aState.contextMenuTrigger;
-        cofunc             = aState.cofunc;
-        initialEvent       = aState.initialEvent;
-        wakeupEvent        = aState.wakeupEvent;
-        waitEvents         = aState.waitEvents;
-        transitions        = aState.transitions;
-        vcSettings         = aState.vcSettings;
+        cofunc = aState.cofunc;
+        initialEvent = aState.initialEvent;
+        wakeupEvent = aState.wakeupEvent;
+        waitEvents = aState.waitEvents;
+        transitions = aState.transitions;
+        vcSettings = aState.vcSettings;
         // do not copy stateStack
     }
 
-    ~TOOL_STATE()
-    {
-        wxASSERT_MSG( stateStack.empty(), wxT( "StateStack not empty!" ) );
-    }
+    ~TOOL_STATE() { wxASSERT_MSG( stateStack.empty(), wxT( "StateStack not empty!" ) ); }
 
     /// The tool itself
     TOOL_BASE* theTool;
@@ -125,33 +122,27 @@ struct TOOL_MANAGER::TOOL_STATE
 
     TOOL_STATE& operator=( const TOOL_STATE& aState )
     {
-        theTool            = aState.theTool;
-        idle               = aState.idle;
-        shutdown           = aState.shutdown;
-        pendingWait        = aState.pendingWait;
+        theTool = aState.theTool;
+        idle = aState.idle;
+        shutdown = aState.shutdown;
+        pendingWait = aState.pendingWait;
         pendingContextMenu = aState.pendingContextMenu;
-        contextMenu        = aState.contextMenu;
+        contextMenu = aState.contextMenu;
         contextMenuTrigger = aState.contextMenuTrigger;
-        cofunc             = aState.cofunc;
-        initialEvent       = aState.initialEvent;
-        wakeupEvent        = aState.wakeupEvent;
-        waitEvents         = aState.waitEvents;
-        transitions        = aState.transitions;
-        vcSettings         = aState.vcSettings;
+        cofunc = aState.cofunc;
+        initialEvent = aState.initialEvent;
+        wakeupEvent = aState.wakeupEvent;
+        waitEvents = aState.waitEvents;
+        transitions = aState.transitions;
+        vcSettings = aState.vcSettings;
 
         // do not copy stateStack
         return *this;
     }
 
-    bool operator==( const TOOL_MANAGER::TOOL_STATE& aRhs ) const
-    {
-        return aRhs.theTool == theTool;
-    }
+    bool operator==( const TOOL_MANAGER::TOOL_STATE& aRhs ) const { return aRhs.theTool == theTool; }
 
-    bool operator!=( const TOOL_MANAGER::TOOL_STATE& aRhs ) const
-    {
-        return aRhs.theTool != theTool;
-    }
+    bool operator!=( const TOOL_MANAGER::TOOL_STATE& aRhs ) const { return aRhs.theTool != theTool; }
 
     /**
      * Store the current state of the tool on stack. Stacks are stored internally and are not
@@ -192,11 +183,11 @@ private:
     /// Resets runtime-only state that must not leak across tool activations.
     void resetRuntimeState()
     {
-        cofunc             = nullptr;
-        shutdown           = false;
-        pendingWait        = false;
+        cofunc = nullptr;
+        shutdown = false;
+        pendingWait = false;
         pendingContextMenu = false;
-        contextMenu        = nullptr;
+        contextMenu = nullptr;
         contextMenuTrigger = CMENU_OFF;
     }
 
@@ -233,9 +224,9 @@ TOOL_MANAGER::~TOOL_MANAGER()
 
     for( it = m_toolState.begin(), it_end = m_toolState.end(); it != it_end; ++it )
     {
-        delete it->second->cofunc;  // delete cofunction
-        delete it->second;          // delete TOOL_STATE
-        delete it->first;           // delete the tool itself
+        delete it->second->cofunc; // delete cofunction
+        delete it->second;         // delete TOOL_STATE
+        delete it->first;          // delete the tool itself
     }
 
     delete m_actionMgr;
@@ -245,14 +236,13 @@ TOOL_MANAGER::~TOOL_MANAGER()
 void TOOL_MANAGER::RegisterTool( TOOL_BASE* aTool )
 {
     wxASSERT_MSG( m_toolNameIndex.find( aTool->GetName() ) == m_toolNameIndex.end(),
-                  wxT( "Adding two tools with the same name may result in unexpected behavior.") );
+                  wxT( "Adding two tools with the same name may result in unexpected behavior." ) );
     wxASSERT_MSG( m_toolIdIndex.find( aTool->GetId() ) == m_toolIdIndex.end(),
-                  wxT( "Adding two tools with the same ID may result in unexpected behavior.") );
+                  wxT( "Adding two tools with the same ID may result in unexpected behavior." ) );
     wxASSERT_MSG( m_toolTypes.find( typeid( *aTool ).name() ) == m_toolTypes.end(),
-                  wxT( "Adding two tools of the same type may result in unexpected behavior.") );
+                  wxT( "Adding two tools of the same type may result in unexpected behavior." ) );
 
-    wxLogTrace( kicadTraceToolStack,
-                wxS( "TOOL_MANAGER::RegisterTool: Registering tool %s with ID %d" ),
+    wxLogTrace( kicadTraceToolStack, wxS( "TOOL_MANAGER::RegisterTool: Registering tool %s with ID %d" ),
                 aTool->GetName(), aTool->GetId() );
 
     m_toolOrder.push_back( aTool );
@@ -275,10 +265,9 @@ bool TOOL_MANAGER::InvokeTool( TOOL_ID aToolId )
     if( tool && tool->GetType() == INTERACTIVE )
         return invokeTool( tool );
 
-    wxLogTrace( kicadTraceToolStack, wxS( "TOOL_MANAGER::InvokeTool - no tool with ID %d" ),
-                                     aToolId );
+    wxLogTrace( kicadTraceToolStack, wxS( "TOOL_MANAGER::InvokeTool - no tool with ID %d" ), aToolId );
 
-    return false;       // there is no tool with the given id
+    return false; // there is no tool with the given id
 }
 
 
@@ -289,15 +278,13 @@ bool TOOL_MANAGER::InvokeTool( const std::string& aToolName )
     if( tool && tool->GetType() == INTERACTIVE )
         return invokeTool( tool );
 
-    wxLogTrace( kicadTraceToolStack, wxS( "TOOL_MANAGER::InvokeTool - no tool with name %s" ),
-                aToolName );
+    wxLogTrace( kicadTraceToolStack, wxS( "TOOL_MANAGER::InvokeTool - no tool with name %s" ), aToolName );
 
-    return false;       // there is no tool with the given name
+    return false; // there is no tool with the given name
 }
 
 
-bool TOOL_MANAGER::doRunAction( const std::string& aActionName, bool aNow, const ki::any& aParam,
-                                COMMIT* aCommit )
+bool TOOL_MANAGER::doRunAction( const std::string& aActionName, bool aNow, const ki::any& aParam, COMMIT* aCommit )
 {
     TOOL_ACTION* action = m_actionMgr->FindAction( aActionName );
 
@@ -305,8 +292,7 @@ bool TOOL_MANAGER::doRunAction( const std::string& aActionName, bool aNow, const
     {
         // Names reaching this overload come from outside KiCad (the IPC API, plugins), so an
         // unknown one is caller error to report, not an internal fault to assert on
-        wxLogTrace( kicadTraceToolStack, wxS( "TOOL_MANAGER::doRunAction - no action named %s" ),
-                    aActionName );
+        wxLogTrace( kicadTraceToolStack, wxS( "TOOL_MANAGER::doRunAction - no action named %s" ), aActionName );
 
         return false;
     }
@@ -328,15 +314,15 @@ VECTOR2D TOOL_MANAGER::GetMousePosition() const
 
 VECTOR2D TOOL_MANAGER::GetCursorPosition() const
 {
-   if( m_viewControls )
-       return m_viewControls->GetCursorPosition();
-   else
-       return ToVECTOR2D( KIPLATFORM::UI::GetMousePosition() );
+    if( m_viewControls )
+        return m_viewControls->GetCursorPosition();
+    else
+        return ToVECTOR2D( KIPLATFORM::UI::GetMousePosition() );
 }
 
 
-bool TOOL_MANAGER::doRunAction( const TOOL_ACTION& aAction, bool aNow, const ki::any& aParam,
-                                COMMIT* aCommit, bool aFromAPI )
+bool TOOL_MANAGER::doRunAction( const TOOL_ACTION& aAction, bool aNow, const ki::any& aParam, COMMIT* aCommit,
+                                bool aFromAPI )
 {
     if( m_shuttingDown )
         return true;
@@ -369,11 +355,11 @@ bool TOOL_MANAGER::doRunAction( const TOOL_ACTION& aAction, bool aNow, const ki:
 
             while( synchronousControl == STS_RUNNING )
             {
-                wxYield();          // Needed to honor mouse (and other) events during editing
-                wxMilliSleep( 1 );  // Needed to avoid 100% use of one cpu core.
-                                    // The sleeping time must be must be small to avoid
-                                    // noticeable lag in mouse and editing events
-                                    // (1 to 5 ms is a good value)
+                wxYield();         // Needed to honor mouse (and other) events during editing
+                wxMilliSleep( 1 ); // Needed to avoid 100% use of one cpu core.
+                                   // The sleeping time must be must be small to avoid
+                                   // noticeable lag in mouse and editing events
+                                   // (1 to 5 ms is a good value)
             }
 
             retVal = synchronousControl != STS_CANCELLED;
@@ -485,8 +471,7 @@ bool TOOL_MANAGER::runTool( TOOL_BASE* aTool )
 
     TOOL_ID id = aTool->GetId();
 
-    wxLogTrace( kicadTraceToolStack, msg,
-                aTool->GetName() );
+    wxLogTrace( kicadTraceToolStack, msg, aTool->GetName() );
 
     if( aTool->GetType() == INTERACTIVE )
         static_cast<TOOL_INTERACTIVE*>( aTool )->resetTransitions();
@@ -543,8 +528,7 @@ void TOOL_MANAGER::ShutdownTool( TOOL_ID aToolId )
     if( tool && tool->GetType() == INTERACTIVE )
         ShutdownTool( tool );
 
-    wxLogTrace( kicadTraceToolStack, wxS( "TOOL_MANAGER::ShutdownTool - no tool with ID %d" ),
-                aToolId );
+    wxLogTrace( kicadTraceToolStack, wxS( "TOOL_MANAGER::ShutdownTool - no tool with ID %d" ), aToolId );
 }
 
 
@@ -555,8 +539,7 @@ void TOOL_MANAGER::ShutdownTool( const std::string& aToolName )
     if( tool && tool->GetType() == INTERACTIVE )
         ShutdownTool( tool );
 
-    wxLogTrace( kicadTraceToolStack, wxS( "TOOL_MANAGER::ShutdownTool - no tool with name %s" ),
-                aToolName );
+    wxLogTrace( kicadTraceToolStack, wxS( "TOOL_MANAGER::ShutdownTool - no tool with name %s" ), aToolName );
 }
 
 
@@ -639,8 +622,7 @@ void TOOL_MANAGER::ResetTools( TOOL_BASE::RESET_REASON aReason )
     {
         TOOL_BASE* tool = state.first;
 
-        wxLogTrace( kicadTraceToolStack, wxS( "TOOL_MANAGER::ResetTools: Resetting tool '%s'" ),
-                                             tool->GetName() );
+        wxLogTrace( kicadTraceToolStack, wxS( "TOOL_MANAGER::ResetTools: Resetting tool '%s'" ), tool->GetName() );
 
         setActiveState( state.second );
         tool->Reset( aReason );
@@ -708,8 +690,7 @@ int TOOL_MANAGER::GetPriority( int aToolId ) const
 }
 
 
-void TOOL_MANAGER::ScheduleNextState( TOOL_BASE* aTool, TOOL_STATE_FUNC& aHandler,
-                                      const TOOL_EVENT_LIST& aConditions )
+void TOOL_MANAGER::ScheduleNextState( TOOL_BASE* aTool, TOOL_STATE_FUNC& aHandler, const TOOL_EVENT_LIST& aConditions )
 {
     TOOL_STATE* st = m_toolState[aTool];
 
@@ -766,8 +747,7 @@ bool TOOL_MANAGER::dispatchInternal( TOOL_EVENT& aEvent )
 
     std::vector<COROUTINE<int, const TOOL_EVENT&>*> reactivated;
 
-    wxLogTrace( kicadTraceToolStack, wxS( "TOOL_MANAGER::dispatchInternal - received event: %s" ),
-                aEvent.Format() );
+    wxLogTrace( kicadTraceToolStack, wxS( "TOOL_MANAGER::dispatchInternal - received event: %s" ), aEvent.Format() );
 
     auto it = m_activeTools.begin();
 
@@ -775,7 +755,7 @@ bool TOOL_MANAGER::dispatchInternal( TOOL_EVENT& aEvent )
     while( it != m_activeTools.end() )
     {
         TOOL_STATE* st = m_toolIdIndex[*it];
-        bool increment = true;
+        bool        increment = true;
 
         // forward context menu events to the tool that created the menu
         if( aEvent.IsChoiceMenu() )
@@ -804,8 +784,8 @@ bool TOOL_MANAGER::dispatchInternal( TOOL_EVENT& aEvent )
             wxLogTrace( kicadTraceToolStack, wxS( "TOOL_MANAGER::dispatchInternal - Waking tool %s for event: %s" ),
                         st->theTool->GetName(), aEvent.Format() );
 
-            bool ownActivation = aEvent.IsActivate() && st->initialEvent.IsActivate()
-                                 && st->initialEvent.Matches( aEvent );
+            bool ownActivation =
+                    aEvent.IsActivate() && st->initialEvent.IsActivate() && st->initialEvent.Matches( aEvent );
             auto resumed = st->cofunc;
 
             setActiveState( st );
@@ -839,7 +819,7 @@ bool TOOL_MANAGER::dispatchInternal( TOOL_EVENT& aEvent )
     for( const auto& state : m_toolState )
     {
         TOOL_STATE* st = state.second;
-        bool finished = false;
+        bool        finished = false;
 
         // no state handler in progress - check if there are any transitions (defined by
         // Go() method that match the event.
@@ -897,7 +877,7 @@ bool TOOL_MANAGER::dispatchInternal( TOOL_EVENT& aEvent )
         }
 
         if( finished )
-            break;      // only the first tool gets the event
+            break; // only the first tool gets the event
     }
 
     wxLogTrace( kicadTraceToolStack, wxS( "TOOL_MANAGER::dispatchInternal - %s handle event: %s" ),
@@ -932,8 +912,7 @@ bool TOOL_MANAGER::DispatchHotKey( const TOOL_EVENT& aEvent )
 
 bool TOOL_MANAGER::dispatchActivation( const TOOL_EVENT& aEvent )
 {
-    wxLogTrace( kicadTraceToolStack, wxS( "TOOL_MANAGER::dispatchActivation - Received event: %s" ),
-                aEvent.Format() );
+    wxLogTrace( kicadTraceToolStack, wxS( "TOOL_MANAGER::dispatchActivation - Received event: %s" ), aEvent.Format() );
 
     if( aEvent.IsActivate() )
     {
@@ -941,8 +920,7 @@ bool TOOL_MANAGER::dispatchActivation( const TOOL_EVENT& aEvent )
 
         if( tool != m_toolNameIndex.end() )
         {
-            wxLogTrace( kicadTraceToolStack,
-                        wxS( "TOOL_MANAGER::dispatchActivation - Running tool %s for event: %s" ),
+            wxLogTrace( kicadTraceToolStack, wxS( "TOOL_MANAGER::dispatchActivation - Running tool %s for event: %s" ),
                         tool->second->theTool->GetName(), aEvent.Format() );
 
             runTool( tool->second->theTool );
@@ -1020,7 +998,7 @@ void TOOL_MANAGER::DispatchContextMenu( const TOOL_EVENT& aEvent )
 
         if( wxWindow* frame = dynamic_cast<wxWindow*>( m_frame ) )
         {
-	    // By providing an explicit position, wx engages its screen clamp mechanism
+            // By providing an explicit position, wx engages its screen clamp mechanism
             frame->PopupMenu( menu.get(), frame->ScreenToClient( KIPLATFORM::UI::GetMousePosition() ) );
         }
 
@@ -1052,8 +1030,7 @@ void TOOL_MANAGER::DispatchContextMenu( const TOOL_EVENT& aEvent )
         m_menuOwner = -1;
 
         // Restore cursor settings
-        for( const std::pair<const TOOL_ID,
-             std::optional<VECTOR2D>>& cursorSetting : m_cursorSettings )
+        for( const std::pair<const TOOL_ID, std::optional<VECTOR2D>>& cursorSetting : m_cursorSettings )
         {
             auto it = m_toolIdIndex.find( cursorSetting.first );
             wxASSERT( it != m_toolIdIndex.end() );
@@ -1129,8 +1106,7 @@ bool TOOL_MANAGER::ProcessEvent( const TOOL_EVENT& aEvent )
 }
 
 
-void TOOL_MANAGER::ScheduleContextMenu( TOOL_BASE* aTool, ACTION_MENU* aMenu,
-                                        CONTEXT_MENU_TRIGGER aTrigger )
+void TOOL_MANAGER::ScheduleContextMenu( TOOL_BASE* aTool, ACTION_MENU* aMenu, CONTEXT_MENU_TRIGGER aTrigger )
 {
     TOOL_STATE* st = m_toolState[aTool];
 
@@ -1156,8 +1132,7 @@ TOOL_ID TOOL_MANAGER::MakeToolId( const std::string& aToolName [[maybe_unused]] 
 }
 
 
-void TOOL_MANAGER::SetEnvironment( EDA_ITEM* aModel, KIGFX::VIEW* aView,
-                                   KIGFX::VIEW_CONTROLS* aViewControls,
+void TOOL_MANAGER::SetEnvironment( EDA_ITEM* aModel, KIGFX::VIEW* aView, KIGFX::VIEW_CONTROLS* aViewControls,
                                    APP_SETTINGS_BASE* aSettings, TOOLS_HOLDER* aFrame )
 {
     m_model = aModel;
@@ -1270,9 +1245,8 @@ bool TOOL_MANAGER::processEvent( const TOOL_EVENT& aEvent )
         if( GetToolHolder() && !GetToolHolder()->GetDoImmediateActions() )
         {
             // An tool-selection-event has no position
-            if( !mod_event.getCommandStr().empty()
-                    && mod_event.getCommandStr() != GetToolHolder()->CurrentToolName()
-                    && !mod_event.ForceImmediate() )
+            if( !mod_event.getCommandStr().empty() && mod_event.getCommandStr() != GetToolHolder()->CurrentToolName()
+                && !mod_event.ForceImmediate() )
             {
                 mod_event.SetHasPosition( false );
             }
@@ -1296,7 +1270,7 @@ bool TOOL_MANAGER::processEvent( const TOOL_EVENT& aEvent )
     }
 
     wxLogTrace( kicadTraceToolStack, wxS( "TOOL_MANAGER::processEvent - %s handle event: %s" ),
-                                     ( handled ? "Did" : "Did not" ), aEvent.Format() );
+                ( handled ? "Did" : "Did not" ), aEvent.Format() );
 
     return handled;
 }

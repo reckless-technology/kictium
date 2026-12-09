@@ -28,10 +28,11 @@ class PCB_CALCULATOR_SETTINGS;
 class CALCULATOR_PANEL : public wxPanel
 {
 public:
-    CALCULATOR_PANEL( wxWindow* aParent, wxWindowID aId, const wxPoint& aPos, const wxSize& aSize,
-                      long aStyle, const wxString& aName )
-        : wxPanel( aParent, aId, aPos, aSize, aStyle, aName )
-    {}
+    CALCULATOR_PANEL( wxWindow* aParent, wxWindowID aId, const wxPoint& aPos, const wxSize& aSize, long aStyle,
+                      const wxString& aName ) :
+            wxPanel( aParent, aId, aPos, aSize, aStyle, aName )
+    {
+    }
 
     virtual ~CALCULATOR_PANEL() {}
 

@@ -116,7 +116,10 @@ public:
     class Iterator
     {
     public:
-        Iterator( const DATATYPE* aPtr ) : m_ptr( aPtr ) {}
+        Iterator( const DATATYPE* aPtr ) :
+                m_ptr( aPtr )
+        {
+        }
 
         const DATATYPE& operator*() const { return *m_ptr; }
         const DATATYPE* operator->() const { return m_ptr; }
@@ -177,10 +180,7 @@ public:
     public:
         Builder() = default;
 
-        void Reserve( size_t aCount )
-        {
-            m_items.reserve( aCount );
-        }
+        void Reserve( size_t aCount ) { m_items.reserve( aCount ); }
 
         void Add( const ELEMTYPE aMin[NUMDIMS], const ELEMTYPE aMax[NUMDIMS], const DATATYPE& aData )
         {
@@ -243,7 +243,7 @@ public:
 
                     if( range > 0.0 )
                     {
-                        double normalized = ( static_cast<double>( center ) - globalMin[d] )  / range;
+                        double normalized = ( static_cast<double>( center ) - globalMin[d] ) / range;
                         coords[d] = static_cast<uint32_t>( normalized * static_cast<double>( UINT32_MAX ) );
                     }
                     else
@@ -398,17 +398,16 @@ public:
 private:
     // Returns true if search should continue, false if visitor terminated early
     template <class VISITOR>
-    bool searchNode( int aLevel, size_t aNodeIdx, const ELEMTYPE aMin[NUMDIMS],
-                     const ELEMTYPE aMax[NUMDIMS], VISITOR& aVisitor, int& aFound ) const
+    bool searchNode( int aLevel, size_t aNodeIdx, const ELEMTYPE aMin[NUMDIMS], const ELEMTYPE aMax[NUMDIMS],
+                     VISITOR& aVisitor, int& aFound ) const
     {
         if constexpr( NUMDIMS == 2 )
         {
             // Test all FANOUT children at once via SIMD overlap mask.
             // Each bounds array is contiguous for FANOUT slots at [nodeIdx * FANOUT].
-            size_t base = aNodeIdx * FANOUT;
-            uint32_t mask = OverlapMask2D<ELEMTYPE, FANOUT>( &m_bounds[0][base], &m_bounds[1][base],
-                                                             &m_bounds[2][base], &m_bounds[3][base],
-                                                             m_counts[aNodeIdx], aMin, aMax );
+            size_t   base = aNodeIdx * FANOUT;
+            uint32_t mask = OverlapMask2D<ELEMTYPE, FANOUT>( &m_bounds[0][base], &m_bounds[1][base], &m_bounds[2][base],
+                                                             &m_bounds[3][base], m_counts[aNodeIdx], aMin, aMax );
 
             if( aLevel == 0 )
             {
@@ -493,8 +492,7 @@ private:
         return true;
     }
 
-    bool childOverlaps( size_t aNodeIdx, int aSlot, const ELEMTYPE aMin[NUMDIMS],
-                        const ELEMTYPE aMax[NUMDIMS] ) const
+    bool childOverlaps( size_t aNodeIdx, int aSlot, const ELEMTYPE aMin[NUMDIMS], const ELEMTYPE aMax[NUMDIMS] ) const
     {
         size_t idx = aNodeIdx * FANOUT + aSlot;
 

@@ -33,11 +33,14 @@ static constexpr int IUNIT_TOL = 1;
 
 static void CHECK_VEC_NEAR( const VECTOR2I& aActual, const VECTOR2I& aExpected, int aTol )
 {
-    BOOST_CHECK_MESSAGE( std::abs( aActual.x - aExpected.x ) <= aTol
-                        && std::abs( aActual.y - aExpected.y ) <= aTol,
-                        "actual ( " << aActual.x << ", " << aActual.y << " ) "
-                        "expected ( " << aExpected.x << ", " << aExpected.y << " ) "
-                        "tol " << aTol );
+    BOOST_CHECK_MESSAGE( std::abs( aActual.x - aExpected.x ) <= aTol && std::abs( aActual.y - aExpected.y ) <= aTol,
+                         "actual ( " << aActual.x << ", " << aActual.y
+                                     << " ) "
+                                        "expected ( "
+                                     << aExpected.x << ", " << aExpected.y
+                                     << " ) "
+                                        "tol "
+                                     << aTol );
 }
 
 
@@ -69,11 +72,16 @@ BOOST_AUTO_TEST_CASE( TranslateOnly )
 BOOST_AUTO_TEST_CASE( RotateOnly )
 {
     // Expected values match trigo.h::RotatePoint conventions.
-    struct CASE { EDA_ANGLE angle; VECTOR2I p; VECTOR2I expected; };
+    struct CASE
+    {
+        EDA_ANGLE angle;
+        VECTOR2I  p;
+        VECTOR2I  expected;
+    };
 
     const std::vector<CASE> cases = {
-        { ANGLE_0,   VECTOR2I( 100, 0 ), VECTOR2I( 100, 0 ) },
-        { ANGLE_90,  VECTOR2I( 100, 0 ), VECTOR2I( 0, -100 ) },
+        { ANGLE_0, VECTOR2I( 100, 0 ), VECTOR2I( 100, 0 ) },
+        { ANGLE_90, VECTOR2I( 100, 0 ), VECTOR2I( 0, -100 ) },
         { ANGLE_180, VECTOR2I( 100, 0 ), VECTOR2I( -100, 0 ) },
         { ANGLE_270, VECTOR2I( 100, 0 ), VECTOR2I( 0, 100 ) },
     };
@@ -140,7 +148,7 @@ BOOST_AUTO_TEST_CASE( InverseApplyRoundTrip )
 
 BOOST_AUTO_TEST_CASE( RescaleAroundFixedPointInvariant )
 {
-    TRANSFORM_TRS t( VECTOR2I( 1000, 500 ), ANGLE_0, 1.0, 1.0 );
+    TRANSFORM_TRS  t( VECTOR2I( 1000, 500 ), ANGLE_0, 1.0, 1.0 );
     const VECTOR2I libPoint( 25, 25 );
     const VECTOR2I fixedPoint = t.Apply( libPoint );
 

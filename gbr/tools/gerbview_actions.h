@@ -63,7 +63,7 @@ public:
     static TOOL_ACTION clearAllLayers;
     static TOOL_ACTION reloadAllLayers;
 
-    static TOOL_ACTION layerChanged;        // notification
+    static TOOL_ACTION layerChanged; // notification
 
     // Files
     static TOOL_ACTION openAutodetected;
@@ -87,4 +87,4 @@ public:
     static TOOL_ACTION loadGerbFiles;
 };
 
-#endif  // __GERBVIEW_ACTIONS_H
+#endif // __GERBVIEW_ACTIONS_H

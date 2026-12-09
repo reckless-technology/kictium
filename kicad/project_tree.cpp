@@ -55,8 +55,7 @@ static wxBitmap blankStatusBitmap( int aSize )
 
 PROJECT_TREE::PROJECT_TREE( PROJECT_TREE_PANE* parent ) :
         wxTreeCtrl( parent, ID_PROJECT_TREE, wxDefaultPosition, wxDefaultSize,
-                    PLATFORM_STYLE | wxTR_HAS_BUTTONS | wxTR_MULTIPLE, wxDefaultValidator,
-                    wxT( "EDATreeCtrl" ) ),
+                    PLATFORM_STYLE | wxTR_HAS_BUTTONS | wxTR_MULTIPLE, wxDefaultValidator, wxT( "EDATreeCtrl" ) ),
         m_statusImageList( nullptr )
 {
     m_projectTreePane = parent;
@@ -116,37 +115,37 @@ void PROJECT_TREE::LoadIcons()
     };
 
     wxVector<wxBitmapBundle> images;
-    images.push_back( getBundle( BITMAPS::project, c_fileDefSize ) );                // TREE_LEGACY_PROJECT
-    images.push_back( getBundle( BITMAPS::project_kicad, c_fileDefSize ) );          // TREE_JSON_PROJECT
-    images.push_back( getBundle( BITMAPS::icon_eeschema_24, c_fileDefSize ) );       // TREE_LEGACY_SCHEMATIC
-    images.push_back( getBundle( BITMAPS::icon_eeschema_24, c_fileDefSize ) );       // TREE_SEXPR_SCHEMATIC
-    images.push_back( getBundle( BITMAPS::icon_pcbnew_24, c_fileDefSize ) );         // TREE_LEGACY_PCB
-    images.push_back( getBundle( BITMAPS::icon_pcbnew_24, c_fileDefSize ) );         // TREE_SEXPR_PCB
-    images.push_back( getBundle( BITMAPS::icon_gerbview_24, c_fileDefSize ) );       // TREE_GERBER
-    images.push_back( getBundle( BITMAPS::file_gerber_job, c_fileDefSize ) );        // TREE_GERBER_JOB_FILE (.gbrjob)
-    images.push_back( getBundle( BITMAPS::file_html, c_fileDefSize ) );              // TREE_HTML
-    images.push_back( getBundle( BITMAPS::file_pdf, c_fileDefSize ) );               // TREE_PDF
-    images.push_back( getBundle( BITMAPS::editor, c_fileDefSize ) );                 // TREE_TXT
-    images.push_back( getBundle( BITMAPS::editor, c_fileDefSize ) );                 // TREE_MD
-    images.push_back( getBundle( BITMAPS::netlist, c_fileDefSize ) );                // TREE_NET
-    images.push_back( getBundle( BITMAPS::file_cir, c_fileDefSize ) );               // TREE_NET_SPICE
-    images.push_back( getBundle( BITMAPS::unknown, c_fileDefSize ) );                // TREE_UNKNOWN
-    images.push_back( getBundle( BITMAPS::directory, c_fileDefSize ) );              // TREE_DIRECTORY
-    images.push_back( getBundle( BITMAPS::icon_cvpcb_24, c_fileDefSize ) );          // TREE_CMP_LINK
-    images.push_back( getBundle( BITMAPS::tools, c_fileDefSize ) );                  // TREE_REPORT
-    images.push_back( getBundle( BITMAPS::file_pos, c_fileDefSize ) );               // TREE_POS
-    images.push_back( getBundle( BITMAPS::file_drl, c_fileDefSize ) );               // TREE_DRILL
-    images.push_back( getBundle( BITMAPS::file_drl, c_fileDefSize ) );               // TREE_DRILL_NC (similar TREE_DRILL)
-    images.push_back( getBundle( BITMAPS::file_drl, c_fileDefSize ) );               // TREE_DRILL_XNC (similar TREE_DRILL)
-    images.push_back( getBundle( BITMAPS::file_svg, c_fileDefSize ) );               // TREE_SVG
-    images.push_back( getBundle( BITMAPS::file_csv, c_fileDefSize ) );               // TREE_CSV
+    images.push_back( getBundle( BITMAPS::project, c_fileDefSize ) );          // TREE_LEGACY_PROJECT
+    images.push_back( getBundle( BITMAPS::project_kicad, c_fileDefSize ) );    // TREE_JSON_PROJECT
+    images.push_back( getBundle( BITMAPS::icon_eeschema_24, c_fileDefSize ) ); // TREE_LEGACY_SCHEMATIC
+    images.push_back( getBundle( BITMAPS::icon_eeschema_24, c_fileDefSize ) ); // TREE_SEXPR_SCHEMATIC
+    images.push_back( getBundle( BITMAPS::icon_pcbnew_24, c_fileDefSize ) );   // TREE_LEGACY_PCB
+    images.push_back( getBundle( BITMAPS::icon_pcbnew_24, c_fileDefSize ) );   // TREE_SEXPR_PCB
+    images.push_back( getBundle( BITMAPS::icon_gerbview_24, c_fileDefSize ) ); // TREE_GERBER
+    images.push_back( getBundle( BITMAPS::file_gerber_job, c_fileDefSize ) );  // TREE_GERBER_JOB_FILE (.gbrjob)
+    images.push_back( getBundle( BITMAPS::file_html, c_fileDefSize ) );        // TREE_HTML
+    images.push_back( getBundle( BITMAPS::file_pdf, c_fileDefSize ) );         // TREE_PDF
+    images.push_back( getBundle( BITMAPS::editor, c_fileDefSize ) );           // TREE_TXT
+    images.push_back( getBundle( BITMAPS::editor, c_fileDefSize ) );           // TREE_MD
+    images.push_back( getBundle( BITMAPS::netlist, c_fileDefSize ) );          // TREE_NET
+    images.push_back( getBundle( BITMAPS::file_cir, c_fileDefSize ) );         // TREE_NET_SPICE
+    images.push_back( getBundle( BITMAPS::unknown, c_fileDefSize ) );          // TREE_UNKNOWN
+    images.push_back( getBundle( BITMAPS::directory, c_fileDefSize ) );        // TREE_DIRECTORY
+    images.push_back( getBundle( BITMAPS::icon_cvpcb_24, c_fileDefSize ) );    // TREE_CMP_LINK
+    images.push_back( getBundle( BITMAPS::tools, c_fileDefSize ) );            // TREE_REPORT
+    images.push_back( getBundle( BITMAPS::file_pos, c_fileDefSize ) );         // TREE_POS
+    images.push_back( getBundle( BITMAPS::file_drl, c_fileDefSize ) );         // TREE_DRILL
+    images.push_back( getBundle( BITMAPS::file_drl, c_fileDefSize ) );         // TREE_DRILL_NC (similar TREE_DRILL)
+    images.push_back( getBundle( BITMAPS::file_drl, c_fileDefSize ) );         // TREE_DRILL_XNC (similar TREE_DRILL)
+    images.push_back( getBundle( BITMAPS::file_svg, c_fileDefSize ) );         // TREE_SVG
+    images.push_back( getBundle( BITMAPS::file_csv, c_fileDefSize ) );         // TREE_CSV
     images.push_back( getBundle( BITMAPS::icon_pagelayout_editor_24, c_fileDefSize ) ); // TREE_PAGE_LAYOUT_DESCR
-    images.push_back( getBundle( BITMAPS::module, c_fileDefSize ) );                 // TREE_FOOTPRINT_FILE
-    images.push_back( getBundle( BITMAPS::library, c_fileDefSize ) );                // TREE_SCHEMATIC_LIBFILE
-    images.push_back( getBundle( BITMAPS::library, c_fileDefSize ) );                // TREE_SEXPR_SYMBOL_LIB_FILE
-    images.push_back( getBundle( BITMAPS::editor, c_fileDefSize ) );                 // DESIGN_RULES
-    images.push_back( getBundle( BITMAPS::zip, c_fileDefSize ) );                    // ZIP_ARCHIVE
-    images.push_back( getBundle( BITMAPS::editor, c_fileDefSize ) );                 // JOBSET_FILE
+    images.push_back( getBundle( BITMAPS::module, c_fileDefSize ) );                    // TREE_FOOTPRINT_FILE
+    images.push_back( getBundle( BITMAPS::library, c_fileDefSize ) );                   // TREE_SCHEMATIC_LIBFILE
+    images.push_back( getBundle( BITMAPS::library, c_fileDefSize ) );                   // TREE_SEXPR_SYMBOL_LIB_FILE
+    images.push_back( getBundle( BITMAPS::editor, c_fileDefSize ) );                    // DESIGN_RULES
+    images.push_back( getBundle( BITMAPS::zip, c_fileDefSize ) );                       // ZIP_ARCHIVE
+    images.push_back( getBundle( BITMAPS::editor, c_fileDefSize ) );                    // JOBSET_FILE
 
     SetImages( images );
 
@@ -185,7 +184,6 @@ void PROJECT_TREE::LoadIcons()
 
     SetStateImageList( m_statusImageList );
 #endif
-
 }
 
 
@@ -211,12 +209,10 @@ int PROJECT_TREE::OnCompareItems( const wxTreeItemId& item1, const wxTreeItemId&
     if( !myitem1 || !myitem2 )
         return 0;
 
-    if( myitem1->GetType() == TREE_FILE_TYPE::DIRECTORY
-            && myitem2->GetType() != TREE_FILE_TYPE::DIRECTORY )
+    if( myitem1->GetType() == TREE_FILE_TYPE::DIRECTORY && myitem2->GetType() != TREE_FILE_TYPE::DIRECTORY )
         return -1;
 
-    if( myitem2->GetType() == TREE_FILE_TYPE::DIRECTORY
-            && myitem1->GetType() != TREE_FILE_TYPE::DIRECTORY )
+    if( myitem2->GetType() == TREE_FILE_TYPE::DIRECTORY && myitem1->GetType() != TREE_FILE_TYPE::DIRECTORY )
         return 1;
 
     if( myitem1->IsRootFile() && !myitem2->IsRootFile() )

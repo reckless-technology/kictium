@@ -32,8 +32,8 @@ const double MAX_ERROR = 0.01;
 
 struct ELLIPSE_TO_BEZIER_CASE
 {
-    std::string name;
-    ELLIPSE<double> input;
+    std::string                 name;
+    ELLIPSE<double>             input;
     std::vector<BEZIER<double>> expected;
 };
 
@@ -108,14 +108,10 @@ BOOST_AUTO_TEST_CASE( EllipseToBezier )
 
             for( size_t i = 0; i < out.size(); i++ )
             {
-                BOOST_CHECK_LE( ( c.expected[i].Start - out[i].Start ).EuclideanNorm(),
-                                MAX_ERROR );
-                BOOST_CHECK_LE( ( c.expected[i].C1 - out[i].C1 ).EuclideanNorm(),
-                                MAX_ERROR );
-                BOOST_CHECK_LE( ( c.expected[i].C2 - out[i].C2 ).EuclideanNorm(),
-                                MAX_ERROR );
-                BOOST_CHECK_LE( ( c.expected[i].End - out[i].End ).EuclideanNorm(),
-                                MAX_ERROR );
+                BOOST_CHECK_LE( ( c.expected[i].Start - out[i].Start ).EuclideanNorm(), MAX_ERROR );
+                BOOST_CHECK_LE( ( c.expected[i].C1 - out[i].C1 ).EuclideanNorm(), MAX_ERROR );
+                BOOST_CHECK_LE( ( c.expected[i].C2 - out[i].C2 ).EuclideanNorm(), MAX_ERROR );
+                BOOST_CHECK_LE( ( c.expected[i].End - out[i].End ).EuclideanNorm(), MAX_ERROR );
             }
         }
     }

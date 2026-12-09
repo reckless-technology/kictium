@@ -74,7 +74,7 @@ public:
         // Inflate a bit for safety, selection shadows, etc.
         bbox.Inflate( aItem->GetPenWidth() );
 
-        const int type    = int( aItem->Type() );
+        const int type = int( aItem->Type() );
         const int mmin[3] = { type, bbox.GetX(), bbox.GetY() };
         const int mmax[3] = { type, bbox.GetRight(), bbox.GetBottom() };
 
@@ -103,7 +103,7 @@ public:
         // Inflate a bit for safety, selection shadows, etc.
         bbox.Inflate( aItem->GetPenWidth() );
 
-        const int type    = int( aItem->Type() );
+        const int type = int( aItem->Type() );
         const int mmin[3] = { type, bbox.GetX(), bbox.GetY() };
         const int mmax[3] = { type, bbox.GetRight(), bbox.GetBottom() };
 
@@ -147,22 +147,21 @@ public:
         // Inflate a bit for safety, selection shadows, etc.
         bbox.Inflate( aItem->GetPenWidth() );
 
-        const int type    = int( aItem->Type() );
+        const int type = int( aItem->Type() );
         const int mmin[3] = { type, bbox.GetX(), bbox.GetY() };
         const int mmax[3] = { type, bbox.GetRight(), bbox.GetBottom() };
-        bool      found   = false;
+        bool      found = false;
 
-        auto search =
-                [&found, &aItem]( const SCH_ITEM* aSearchItem )
-                {
-                    if( aSearchItem == aItem )
-                    {
-                        found = true;
-                        return false;
-                    }
+        auto search = [&found, &aItem]( const SCH_ITEM* aSearchItem )
+        {
+            if( aSearchItem == aItem )
+            {
+                found = true;
+                return false;
+            }
 
-                    return true;
-                };
+            return true;
+        };
 
         m_tree.Search( mmin, mmax, search );
 
@@ -174,15 +173,9 @@ public:
      *
      * @return number of elements in the tree.
      */
-    size_t size() const
-    {
-        return m_members.size();
-    }
+    size_t size() const { return m_members.size(); }
 
-    bool empty() const
-    {
-        return m_members.empty();
-    }
+    bool empty() const { return m_members.empty(); }
 
     /**
      * The #EE_TYPE struct provides a type-specific auto-range iterator to the RTree.  Using
@@ -204,13 +197,21 @@ public:
 
             if( type == SCH_LOCATE_ANY_T )
             {
-                m_min[0] = INT_MIN; m_min[1] = INT_MIN; m_min[2] = INT_MIN;
-                m_max[0] = INT_MAX; m_max[1] = INT_MAX; m_max[2] = INT_MAX;
+                m_min[0] = INT_MIN;
+                m_min[1] = INT_MIN;
+                m_min[2] = INT_MIN;
+                m_max[0] = INT_MAX;
+                m_max[1] = INT_MAX;
+                m_max[2] = INT_MAX;
             }
             else
             {
-                m_min[0] = type; m_min[1] = INT_MIN; m_min[2] = INT_MIN;
-                m_max[0] = type; m_max[1] = INT_MAX; m_max[2] = INT_MAX;
+                m_min[0] = type;
+                m_min[1] = INT_MIN;
+                m_min[2] = INT_MIN;
+                m_max[0] = type;
+                m_max[1] = INT_MAX;
+                m_max[2] = INT_MAX;
             }
 
             m_range = aTree.Overlapping( m_min, m_max );
@@ -222,13 +223,21 @@ public:
 
             if( type == SCH_LOCATE_ANY_T )
             {
-                m_min[0] = INT_MIN; m_min[1] = aRect.GetX();     m_min[2] = aRect.GetY();
-                m_max[0] = INT_MAX; m_max[1] = aRect.GetRight(); m_max[2] = aRect.GetBottom();
+                m_min[0] = INT_MIN;
+                m_min[1] = aRect.GetX();
+                m_min[2] = aRect.GetY();
+                m_max[0] = INT_MAX;
+                m_max[1] = aRect.GetRight();
+                m_max[2] = aRect.GetBottom();
             }
             else
             {
-                m_min[0] = type; m_min[1] = aRect.GetX();     m_min[2] = aRect.GetY();
-                m_max[0] = type; m_max[1] = aRect.GetRight(); m_max[2] = aRect.GetBottom();
+                m_min[0] = type;
+                m_min[1] = aRect.GetX();
+                m_min[2] = aRect.GetY();
+                m_max[0] = type;
+                m_max[1] = aRect.GetRight();
+                m_max[2] = aRect.GetBottom();
             }
 
             m_range = aTree.Overlapping( m_min, m_max );
@@ -240,20 +249,14 @@ public:
         bool empty() { return m_range.empty(); }
 
     private:
-        int m_min[3] = {};
-        int m_max[3] = {};
+        int                            m_min[3] = {};
+        int                            m_max[3] = {};
         typename ee_rtree::SearchRange m_range{ nullptr, m_min, m_max };
     };
 
-    EE_TYPE OfType( KICAD_T aType ) const
-    {
-        return EE_TYPE( m_tree, aType );
-    }
+    EE_TYPE OfType( KICAD_T aType ) const { return EE_TYPE( m_tree, aType ); }
 
-    EE_TYPE Overlapping( const BOX2I& aRect ) const
-    {
-        return EE_TYPE( m_tree, SCH_LOCATE_ANY_T, aRect );
-    }
+    EE_TYPE Overlapping( const BOX2I& aRect ) const { return EE_TYPE( m_tree, SCH_LOCATE_ANY_T, aRect ); }
 
     EE_TYPE Overlapping( const VECTOR2I& aPoint, int aAccuracy = 0 ) const
     {
@@ -269,10 +272,7 @@ public:
         return EE_TYPE( m_tree, aType, rect );
     }
 
-    EE_TYPE Overlapping( KICAD_T aType, const BOX2I& aRect ) const
-    {
-        return EE_TYPE( m_tree, aType, aRect );
-    }
+    EE_TYPE Overlapping( KICAD_T aType, const BOX2I& aRect ) const { return EE_TYPE( m_tree, aType, aRect ); }
 
     /**
      * Return a read/write iterator that points to the first.
@@ -285,22 +285,16 @@ public:
      *
      * @return Complete RTree of the screen's items.
      */
-    typename ee_rtree::Iterator begin() const
-    {
-        return m_tree.begin();
-    }
+    typename ee_rtree::Iterator begin() const { return m_tree.begin(); }
 
     /**
      * Return a read/write iterator that points to one past the last element in the #EE_RTREE.
      */
-    typename ee_rtree::Iterator end() const
-    {
-        return m_tree.end();
-    }
+    typename ee_rtree::Iterator end() const { return m_tree.end(); }
 
 
 private:
-    ee_rtree m_tree;
+    ee_rtree                                 m_tree;
     std::unordered_multiset<const SCH_ITEM*> m_members;
 };
 

@@ -48,7 +48,7 @@
 #include <sch_rtree.h>
 #include <sch_sheet.h>
 #include <sch_label.h>
-#include <sch_sheet_path.h>     // SCH_SYMBOL_INSTANCE
+#include <sch_sheet_path.h> // SCH_SYMBOL_INSTANCE
 
 class BUS_ALIAS;
 class EDA_ITEM;
@@ -85,8 +85,8 @@ struct PICKED_SYMBOL
     int    Unit;
     int    BodyStyle;
 
-    bool   KeepSymbol;
-    bool   PlaceAllUnits;
+    bool KeepSymbol;
+    bool PlaceAllUnits;
 
     std::vector<std::pair<FIELD_T, wxString>> Fields;
 
@@ -119,13 +119,10 @@ public:
      *
      * @return Complete RTree of the screen's items.
      */
-    EE_RTREE& Items() { return m_rtree; }
+    EE_RTREE&       Items() { return m_rtree; }
     const EE_RTREE& Items() const { return m_rtree; }
 
-    bool IsEmpty() const
-    {
-        return m_rtree.empty();
-    }
+    bool IsEmpty() const { return m_rtree.empty(); }
 
     bool HasItems( KICAD_T aItemType ) const;
 
@@ -133,16 +130,13 @@ public:
 
     static bool ClassOf( const EDA_ITEM* aItem );
 
-    virtual wxString GetClass() const override
-    {
-        return wxT( "SCH_SCREEN" );
-    }
+    virtual wxString GetClass() const override { return wxT( "SCH_SCREEN" ); }
 
     void SetFileFormatVersionAtLoad( int aVersion ) { m_fileFormatVersionAtLoad = aVersion; }
-    int GetFileFormatVersionAtLoad()  const { return m_fileFormatVersionAtLoad; }
+    int  GetFileFormatVersionAtLoad() const { return m_fileFormatVersionAtLoad; }
 
-    const PAGE_INFO& GetPageSettings() const                { return m_paper; }
-    void SetPageSettings( const PAGE_INFO& aPageSettings )  { m_paper = aPageSettings; }
+    const PAGE_INFO& GetPageSettings() const { return m_paper; }
+    void             SetPageSettings( const PAGE_INFO& aPageSettings ) { m_paper = aPageSettings; }
 
     /**
      * Set the file name for this screen to \a aFileName.
@@ -154,25 +148,25 @@ public:
      */
     void SetFileName( const wxString& aFileName );
 
-    const wxString& GetFileName() const                     { return m_fileName; }
+    const wxString& GetFileName() const { return m_fileName; }
 
-    void SetFileReadOnly( bool aIsReadOnly )                { m_isReadOnly = aIsReadOnly; }
-    bool IsReadOnly() const                                 { return m_isReadOnly; }
+    void SetFileReadOnly( bool aIsReadOnly ) { m_isReadOnly = aIsReadOnly; }
+    bool IsReadOnly() const { return m_isReadOnly; }
 
-    void SetFileExists( bool aFileExists )                  { m_fileExists = aFileExists; }
-    bool FileExists() const                                 { return m_fileExists; }
+    void SetFileExists( bool aFileExists ) { m_fileExists = aFileExists; }
+    bool FileExists() const { return m_fileExists; }
 
-    const VECTOR2I& GetAuxOrigin() const                    { return m_aux_origin; }
-    void SetAuxOrigin( const VECTOR2I& aPosition )          { m_aux_origin = aPosition; }
+    const VECTOR2I& GetAuxOrigin() const { return m_aux_origin; }
+    void            SetAuxOrigin( const VECTOR2I& aPosition ) { m_aux_origin = aPosition; }
 
-    TITLE_BLOCK& GetTitleBlock()                            { return m_titles; }
-    const TITLE_BLOCK& GetTitleBlock() const                { return m_titles; }
+    TITLE_BLOCK&       GetTitleBlock() { return m_titles; }
+    const TITLE_BLOCK& GetTitleBlock() const { return m_titles; }
 
-    void SetTitleBlock( const TITLE_BLOCK& aTitleBlock )    { m_titles = aTitleBlock; }
+    void SetTitleBlock( const TITLE_BLOCK& aTitleBlock ) { m_titles = aTitleBlock; }
 
     void DecRefCount();
     void IncRefCount();
-    int GetRefCount() const                                 { return m_refCount; }
+    int  GetRefCount() const { return m_refCount; }
 
     /**
      * The only change signal that the connectivity engine reads from this screen. Every change to
@@ -223,10 +217,7 @@ public:
      *
      * @return the sheet paths sharing this screen.
      */
-    std::vector<SCH_SHEET_PATH>& GetClientSheetPaths()
-    {
-        return m_clientSheetPathList;
-    }
+    std::vector<SCH_SHEET_PATH>& GetClientSheetPaths() { return m_clientSheetPathList; }
 
     void Append( SCH_ITEM* aItem, bool aUpdateLibSymbol = true );
 
@@ -260,8 +251,7 @@ public:
      * @param aType The type of item to find.
      * @return The item found that meets the search criteria or NULL if none found.
      */
-    SCH_ITEM* GetItem( const VECTOR2I& aPosition, int aAccuracy = 0,
-                       KICAD_T aType = SCH_LOCATE_ANY_T ) const;
+    SCH_ITEM* GetItem( const VECTOR2I& aPosition, int aAccuracy = 0, KICAD_T aType = SCH_LOCATE_ANY_T ) const;
 
     /**
      * Initialize the #LIB_SYMBOL reference for each #SCH_SYMBOL found in this schematic
@@ -307,8 +297,7 @@ public:
      * @param[in] aPlotOpts The plot options to use.
      * @param[in] aItems The items to plot.
      */
-    void Plot( PLOTTER* aPlotter, const SCH_PLOT_OPTS& aPlotOpts,
-               const std::vector<SCH_ITEM*>& aItems ) const;
+    void Plot( PLOTTER* aPlotter, const SCH_PLOT_OPTS& aPlotOpts, const std::vector<SCH_ITEM*>& aItems ) const;
 
     /**
      * Remove \a aItem from the schematic associated with this screen.
@@ -373,7 +362,7 @@ public:
      * @param aPath is a sheet path to pass to UpdateDanglingState if desired.
      * @param aChangedHandler is an optional callback to make on each changed item.
      */
-    void TestDanglingEnds( const SCH_SHEET_PATH* aPath = nullptr,
+    void TestDanglingEnds( const SCH_SHEET_PATH*             aPath = nullptr,
                            std::function<void( SCH_ITEM* )>* aChangedHandler = nullptr ) const;
 
     /**
@@ -423,8 +412,7 @@ public:
      */
     bool IsExplicitJunctionNeeded( const VECTOR2I& aPosition ) const;
 
-    SPIN_STYLE GetLabelOrientationForPoint( const VECTOR2I&       aPosition,
-                                            SPIN_STYLE            aDefaultOrientation,
+    SPIN_STYLE GetLabelOrientationForPoint( const VECTOR2I& aPosition, SPIN_STYLE aDefaultOrientation,
                                             const SCH_SHEET_PATH* aSheet ) const;
     /**
      * Indicate that a junction dot may be placed at the given location.
@@ -452,8 +440,7 @@ public:
      *                      point of the pin.
      * @return The pin item if found, otherwise NULL.
      */
-    SCH_PIN* GetPin( const VECTOR2I& aPosition, SCH_SYMBOL** aSymbol = nullptr,
-                     bool aEndPointOnly = false ) const;
+    SCH_PIN* GetPin( const VECTOR2I& aPosition, SCH_SYMBOL** aSymbol = nullptr, bool aEndPointOnly = false ) const;
 
     /**
      * Test the screen if \a aPosition is a sheet label object.
@@ -529,8 +516,7 @@ public:
      * @param aIgnoreEndpoints If true, ignore wires/buses with end points matching aPosition
      * @return Buses and wires
      */
-    std::vector<SCH_LINE*> GetBusesAndWires( const VECTOR2I& aPosition,
-                                             bool aIgnoreEndpoints = false ) const;
+    std::vector<SCH_LINE*> GetBusesAndWires( const VECTOR2I& aPosition, bool aIgnoreEndpoints = false ) const;
 
     /**
      * Collect a unique list of all possible connection points in the schematic.
@@ -589,15 +575,9 @@ public:
      */
     void AddBusAlias( std::shared_ptr<BUS_ALIAS> aAlias );
 
-    const std::vector<SCH_SYMBOL_INSTANCE>& GetSymbolInstances() const
-    {
-        return m_symbolInstances;
-    }
+    const std::vector<SCH_SYMBOL_INSTANCE>& GetSymbolInstances() const { return m_symbolInstances; }
 
-    const std::vector<SCH_SHEET_INSTANCE>& GetSheetInstances() const
-    {
-        return m_sheetInstances;
-    }
+    const std::vector<SCH_SHEET_INSTANCE>& GetSheetInstances() const { return m_sheetInstances; }
 
     const KIID& GetUuid() const { return m_uuid; }
 
@@ -629,7 +609,7 @@ public:
      */
     bool InProjectPath() const;
 
-#if defined(DEBUG)
+#if defined( DEBUG )
     void Show( int nestLevel, std::ostream& os ) const override;
 #endif
 
@@ -650,8 +630,7 @@ public:
      * @param aValidSheetPaths is the list of valid #SCH_SHEET_PATH objects for the current
      *                         project.
      */
-    void PruneOrphanedSymbolInstances( const wxString& aProjectName,
-                                       const SCH_SHEET_LIST& aValidSheetPaths );
+    void PruneOrphanedSymbolInstances( const wxString& aProjectName, const SCH_SHEET_LIST& aValidSheetPaths );
 
     /**
      * Remove all invalid sheet instance data in this screen object for the project defined
@@ -665,8 +644,7 @@ public:
      * @param aValidSheetPaths is the list of valid #SCH_SHEET_PATH objects for the current
      *                         project.
      */
-    void PruneOrphanedSheetInstances( const wxString& aProjectName,
-                                      const SCH_SHEET_LIST& aValidSheetPaths );
+    void PruneOrphanedSheetInstances( const wxString& aProjectName, const SCH_SHEET_LIST& aValidSheetPaths );
 
     /**
      * @return a list of names of all of the sheets in this schematic file.
@@ -702,23 +680,21 @@ public:
 
     void DeleteVariant( const wxString& aVariantName, SCH_COMMIT* aCommit = nullptr );
 
-    void RenameVariant( const wxString& aOldName, const wxString& aNewName,
-                        SCH_COMMIT* aCommit = nullptr );
+    void RenameVariant( const wxString& aOldName, const wxString& aNewName, SCH_COMMIT* aCommit = nullptr );
 
-    void CopyVariant( const wxString& aSourceVariant, const wxString& aNewVariant,
-                      SCH_COMMIT* aCommit = nullptr );
+    void CopyVariant( const wxString& aSourceVariant, const wxString& aNewVariant, SCH_COMMIT* aCommit = nullptr );
 
 private:
-    friend SCH_EDIT_FRAME;     // Only to populate m_symbolInstances.
-    friend SCH_IO_KICAD_SEXPR_PARSER;   // Only to load instance information from schematic file.
-    friend SCH_IO_KICAD_SEXPR;   // Only to save the loaded instance information to schematic file.
+    friend SCH_EDIT_FRAME;            // Only to populate m_symbolInstances.
+    friend SCH_IO_KICAD_SEXPR_PARSER; // Only to load instance information from schematic file.
+    friend SCH_IO_KICAD_SEXPR;        // Only to save the loaded instance information to schematic file.
     friend SCH_IO_ALTIUM;
     friend SCH_IO_PADS;
-    friend SCHEMATIC;          // Only to adopt staged content, see SCHEMATIC::AdoptContent().
+    friend SCHEMATIC; // Only to adopt staged content, see SCHEMATIC::AdoptContent().
     friend TEST_SCH_SCREEN_FIXTURE;
 
-    bool doIsJunction( const VECTOR2I& aPosition, bool aBreakCrossings,
-                       bool* aHasExplicitJunctionDot, bool* aHasBusEntry ) const;
+    bool doIsJunction( const VECTOR2I& aPosition, bool aBreakCrossings, bool* aHasExplicitJunctionDot,
+                       bool* aHasBusEntry ) const;
 
     void clearLibSymbols();
 
@@ -753,10 +729,10 @@ private:
     uint64_t                                                   m_connectivitySymbolRevision = 1;
     mutable std::optional<std::unordered_map<KIID, SCH_ITEM*>> m_connectivityItems;
 
-    wxString    m_fileName;                 // File used to load the screen.
-    int         m_fileFormatVersionAtLoad;
-    int         m_refCount;                 // Number of sheets referencing this screen.
-                                            // Delete when it goes to zero.
+    wxString m_fileName; // File used to load the screen.
+    int      m_fileFormatVersionAtLoad;
+    int      m_refCount; // Number of sheets referencing this screen.
+                         // Delete when it goes to zero.
     /**
      * The list of sheet paths sharing this screen.  Used in some annotation calculations to
      * update alternate references.
@@ -767,21 +743,21 @@ private:
     std::vector<SCH_SHEET_PATH> m_clientSheetPathList;
 
 
-    PAGE_INFO   m_paper;                    // The size of the paper to print or plot on.
+    PAGE_INFO   m_paper; // The size of the paper to print or plot on.
     TITLE_BLOCK m_titles;
-    VECTOR2I    m_aux_origin;               // Origin used for drill & place files by Pcbnew.
+    VECTOR2I    m_aux_origin; // Origin used for drill & place files by Pcbnew.
     EE_RTREE    m_rtree;
 
-    int         m_modification_sync;        // Inequality with SYMBOL_LIBS::GetModificationHash()
-                                            // will trigger ResolveAll().
+    int m_modification_sync; // Inequality with SYMBOL_LIBS::GetModificationHash()
+                             // will trigger ResolveAll().
 
-    bool        m_zoomInitialized;          // Set to true once the zoom value is initialized with
-                                            // `InitZoom()`.
+    bool m_zoomInitialized; // Set to true once the zoom value is initialized with
+                            // `InitZoom()`.
 
-    bool        m_isReadOnly;               ///< Read only status of the screen file.
+    bool m_isReadOnly; ///< Read only status of the screen file.
 
     /// Flag to indicate the file associated with this screen has been created.
-    bool        m_fileExists;
+    bool m_fileExists;
 
     /// Library symbols required for this schematic.
     std::map<wxString, LIB_SYMBOL*> m_libSymbols;
@@ -801,7 +777,7 @@ private:
      *          schematic files.
      */
     std::vector<SCH_SYMBOL_INSTANCE> m_symbolInstances;
-    std::vector<SCH_SHEET_INSTANCE> m_sheetInstances;
+    std::vector<SCH_SHEET_INSTANCE>  m_sheetInstances;
 
     /**
      * A unique identifier for each schematic file.
@@ -826,13 +802,16 @@ class SCH_SCREENS
 {
 public:
     SCH_SCREENS( SCH_SHEET* aSheet );
-    SCH_SCREENS( SCH_SHEET& aSheet ) : SCH_SCREENS( &aSheet ) {}
+    SCH_SCREENS( SCH_SHEET& aSheet ) :
+            SCH_SCREENS( &aSheet )
+    {
+    }
     ~SCH_SCREENS();
-    size_t GetCount() const { return m_screens.size(); }
+    size_t      GetCount() const { return m_screens.size(); }
     SCH_SCREEN* GetFirst();
     SCH_SCREEN* GetNext();
     SCH_SCREEN* GetScreen( unsigned int aIndex ) const;
-    SCH_SHEET* GetSheet( unsigned int aIndex ) const;
+    SCH_SHEET*  GetSheet( unsigned int aIndex ) const;
 
     /**
      * Clear the annotation for the symbols inside new sheetpaths
@@ -867,8 +846,7 @@ public:
     /**
      * Delete all markers of a particular type and error code.
      */
-    void DeleteMarkers( enum MARKER_BASE::MARKER_T aMarkerTyp, int aErrorCode,
-                        bool aIncludeExclusions = true );
+    void DeleteMarkers( enum MARKER_BASE::MARKER_T aMarkerTyp, int aErrorCode, bool aIncludeExclusions = true );
 
     /**
      * Delete a specific marker.
@@ -958,11 +936,9 @@ public:
      */
     void FixLegacyPowerSymbolMismatches();
 
-    void PruneOrphanedSymbolInstances( const wxString& aProjectName,
-                                       const SCH_SHEET_LIST& aValidSheetPaths );
+    void PruneOrphanedSymbolInstances( const wxString& aProjectName, const SCH_SHEET_LIST& aValidSheetPaths );
 
-    void PruneOrphanedSheetInstances( const wxString& aProjectName,
-                                      const SCH_SHEET_LIST& aValidSheetPaths );
+    void PruneOrphanedSheetInstances( const wxString& aProjectName, const SCH_SHEET_LIST& aValidSheetPaths );
 
     bool HasSymbolFieldNamesWithWhiteSpace() const;
 
@@ -970,19 +946,17 @@ public:
 
     void DeleteVariant( const wxString& aVariantName, SCH_COMMIT* aCommit = nullptr );
 
-    void RenameVariant( const wxString& aOldName, const wxString& aNewName,
-                        SCH_COMMIT* aCommit = nullptr );
+    void RenameVariant( const wxString& aOldName, const wxString& aNewName, SCH_COMMIT* aCommit = nullptr );
 
-    void CopyVariant( const wxString& aSourceVariant, const wxString& aNewVariant,
-                      SCH_COMMIT* aCommit = nullptr );
+    void CopyVariant( const wxString& aSourceVariant, const wxString& aNewVariant, SCH_COMMIT* aCommit = nullptr );
 
 private:
     void addScreenToList( SCH_SCREEN* aScreen, SCH_SHEET* aSheet );
-    void buildScreenList( SCH_SHEET* aSheet);
+    void buildScreenList( SCH_SHEET* aSheet );
 
-    std::vector< SCH_SCREEN* > m_screens;
-    std::vector< SCH_SHEET* >  m_sheets;
-    unsigned int               m_index;
+    std::vector<SCH_SCREEN*> m_screens;
+    std::vector<SCH_SHEET*>  m_sheets;
+    unsigned int             m_index;
 };
 
 #endif /* SCREEN_H */

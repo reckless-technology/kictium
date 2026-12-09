@@ -53,7 +53,7 @@ public:
                                             const wxString& aComment );
 
     const kiapi::schematic::ErcExclusion& ToProto() const;
-    std::string GetSortKey() const;
+    std::string                           GetSortKey() const;
 
     wxString GetComment() const;
     void     SetComment( const wxString& aComment );
@@ -63,10 +63,7 @@ public:
         return a.GetSortKey() == b.GetSortKey();
     }
 
-    friend bool operator!=( const ERC_EXCLUSION& a, const ERC_EXCLUSION& b )
-    {
-        return !( a == b );
-    }
+    friend bool operator!=( const ERC_EXCLUSION& a, const ERC_EXCLUSION& b ) { return !( a == b ); }
 
 private:
     struct IMPL;
@@ -81,10 +78,7 @@ void from_json( const nlohmann::json& aJson, ERC_EXCLUSION& aEx );
 
 struct ERC_EXCLUSION_COMPARE
 {
-    bool operator()( const ERC_EXCLUSION& a, const ERC_EXCLUSION& b ) const
-    {
-        return a.GetSortKey() < b.GetSortKey();
-    }
+    bool operator()( const ERC_EXCLUSION& a, const ERC_EXCLUSION& b ) const { return a.GetSortKey() < b.GetSortKey(); }
 };
 
 #endif //KICAD_ERC_EXCLUSION_H

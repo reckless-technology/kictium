@@ -48,37 +48,30 @@ struct SLC_CASES
     SHAPE_LINE_CHAIN ThreePoints;
 
     SHAPE_ARC ArcCircle; ///< Full Circle arc
-    SHAPE_ARC Arc0a; ///< First half of a circle
-    SHAPE_ARC Arc0b; ///< Second half of a circle
-    SHAPE_ARC Arc1; ///< start coincident with Arc0a end
-    SHAPE_ARC Arc2; ///< Independent arc
-    SHAPE_ARC Arc3; ///< Arc with angle >180
+    SHAPE_ARC Arc0a;     ///< First half of a circle
+    SHAPE_ARC Arc0b;     ///< Second half of a circle
+    SHAPE_ARC Arc1;      ///< start coincident with Arc0a end
+    SHAPE_ARC Arc2;      ///< Independent arc
+    SHAPE_ARC Arc3;      ///< Arc with angle >180
 
     SLC_CASES()
     {
-        ArcCircle = SHAPE_ARC( VECTOR2I( 183450000, 128360000 ),
-                               VECTOR2I( 183850000, 128360000 ),
+        ArcCircle = SHAPE_ARC( VECTOR2I( 183450000, 128360000 ), VECTOR2I( 183850000, 128360000 ),
                                VECTOR2I( 183450000, 128360000 ), 0 );
 
-        Arc0a =     SHAPE_ARC( VECTOR2I( 183450000, 128360000 ),
-                               VECTOR2I( 183650000, 128560000 ),
-                               VECTOR2I( 183850000, 128360000 ), 0 );
+        Arc0a = SHAPE_ARC( VECTOR2I( 183450000, 128360000 ), VECTOR2I( 183650000, 128560000 ),
+                           VECTOR2I( 183850000, 128360000 ), 0 );
 
-        Arc0b =     SHAPE_ARC( VECTOR2I( 183850000, 128360000 ),
-                               VECTOR2I( 183650000, 128160000 ),
-                               VECTOR2I( 183450000, 128360000 ), 0 );
+        Arc0b = SHAPE_ARC( VECTOR2I( 183850000, 128360000 ), VECTOR2I( 183650000, 128160000 ),
+                           VECTOR2I( 183450000, 128360000 ), 0 );
 
-        Arc1 =      SHAPE_ARC( VECTOR2I( 183850000, 128360000 ),
-                               VECTOR2I( 183638550, 128640305 ),
-                               VECTOR2I( 183500000, 129204974 ), 0 );
+        Arc1 = SHAPE_ARC( VECTOR2I( 183850000, 128360000 ), VECTOR2I( 183638550, 128640305 ),
+                          VECTOR2I( 183500000, 129204974 ), 0 );
 
-        Arc2 =      SHAPE_ARC( VECTOR2I( 283450000, 228360000 ),
-                               VECTOR2I( 283650000, 228560000 ),
-                               VECTOR2I( 283850000, 228360000 ), 0 );
+        Arc2 = SHAPE_ARC( VECTOR2I( 283450000, 228360000 ), VECTOR2I( 283650000, 228560000 ),
+                          VECTOR2I( 283850000, 228360000 ), 0 );
 
-        Arc3 =      SHAPE_ARC( VECTOR2I( 0,         0 ),
-                               VECTOR2I( 24142136,  10000000 ),
-                               VECTOR2I( 0,         20000000 ), 0 );
+        Arc3 = SHAPE_ARC( VECTOR2I( 0, 0 ), VECTOR2I( 24142136, 10000000 ), VECTOR2I( 0, 20000000 ), 0 );
 
         Circle1Arc.Append( ArcCircle, ARC_HIGH_DEF );
         Circle1Arc.SetClosed( true );
@@ -145,22 +138,17 @@ BOOST_AUTO_TEST_CASE( ClipperConstructorCase1 )
     };
 
     std::vector<CLIPPER_Z_VALUE> z_values = {
-        { { -1, -1 }, 0 }, { { -1, -1 }, 0 }, { { -1, -1 }, 0 }, { { -1, -1 }, 0 },
-        { { 0, -1 }, 0 },  { { 0, -1 }, 0 },  { { 0, -1 }, 0 },  { { 0, -1 }, 0 },
-        { { 0, -1 }, 0 },  { { 0, -1 }, 0 },  { { 0, -1 }, 0 },  { { 0, -1 }, 0 },
-        { { 0, -1 }, 0 },  { { 0, -1 }, 0 },  { { 0, -1 }, 0 },  { { 0, -1 }, 0 },
-        { { 0, -1 }, 0 },  { { 0, -1 }, 0 },  { { 0, -1 }, 0 },  { { 0, -1 }, 0 },
-        { { 0, -1 }, 0 },  { { 0, -1 }, 0 },  { { 0, -1 }, 0 },  { { 0, -1 }, 0 },
-        { { 0, -1 }, 0 },  { { 0, -1 }, 0 },  { { 0, -1 }, 0 },  { { 0, -1 }, 0 },
-        { { 0, -1 }, 0 },  { { 0, -1 }, 0 },  { { 0, -1 }, 0 },  { { 0, -1 }, 0 },
-        { { 0, -1 }, 0 },  { { 0, -1 }, 0 },  { { 0, -1 }, 0 },  { { 0, -1 }, 0 },
-        { { 0, -1 }, 0 },  { { 0, -1 }, 0 },  { { 0, -1 }, 0 },  { { 0, -1 }, 0 },
-        { { 0, -1 }, 0 }
+        { { -1, -1 }, 0 }, { { -1, -1 }, 0 }, { { -1, -1 }, 0 }, { { -1, -1 }, 0 }, { { 0, -1 }, 0 }, { { 0, -1 }, 0 },
+        { { 0, -1 }, 0 },  { { 0, -1 }, 0 },  { { 0, -1 }, 0 },  { { 0, -1 }, 0 },  { { 0, -1 }, 0 }, { { 0, -1 }, 0 },
+        { { 0, -1 }, 0 },  { { 0, -1 }, 0 },  { { 0, -1 }, 0 },  { { 0, -1 }, 0 },  { { 0, -1 }, 0 }, { { 0, -1 }, 0 },
+        { { 0, -1 }, 0 },  { { 0, -1 }, 0 },  { { 0, -1 }, 0 },  { { 0, -1 }, 0 },  { { 0, -1 }, 0 }, { { 0, -1 }, 0 },
+        { { 0, -1 }, 0 },  { { 0, -1 }, 0 },  { { 0, -1 }, 0 },  { { 0, -1 }, 0 },  { { 0, -1 }, 0 }, { { 0, -1 }, 0 },
+        { { 0, -1 }, 0 },  { { 0, -1 }, 0 },  { { 0, -1 }, 0 },  { { 0, -1 }, 0 },  { { 0, -1 }, 0 }, { { 0, -1 }, 0 },
+        { { 0, -1 }, 0 },  { { 0, -1 }, 0 },  { { 0, -1 }, 0 },  { { 0, -1 }, 0 },  { { 0, -1 }, 0 }
     };
 
-    std::vector<SHAPE_ARC> arcs = {
-        SHAPE_ARC( { 127171000, 123786000 }, { 126231718, 120077003 }, { 124598846, 123537154 }, 0 )
-    };
+    std::vector<SHAPE_ARC> arcs = { SHAPE_ARC( { 127171000, 123786000 }, { 126231718, 120077003 },
+                                               { 124598846, 123537154 }, 0 ) };
 
     SHAPE_LINE_CHAIN clipper2chain( pathClipper2, z_values, arcs );
 
@@ -186,11 +174,10 @@ BOOST_AUTO_TEST_CASE( ArcToPolyline )
             VECTOR2I( 1500, 0 ),
     } );
 
-    SHAPE_LINE_CHAIN arc_insert1( SHAPE_ARC( VECTOR2I( 0, -100 ), VECTOR2I( 0, -200 ), ANGLE_180 ),
-                                  false, ARC_HIGH_DEF );
+    SHAPE_LINE_CHAIN arc_insert1( SHAPE_ARC( VECTOR2I( 0, -100 ), VECTOR2I( 0, -200 ), ANGLE_180 ), false,
+                                  ARC_HIGH_DEF );
 
-    SHAPE_LINE_CHAIN arc_insert2( SHAPE_ARC( VECTOR2I( 0, 500 ), VECTOR2I( 0, 400 ), ANGLE_180 ),
-                                  false, ARC_HIGH_DEF );
+    SHAPE_LINE_CHAIN arc_insert2( SHAPE_ARC( VECTOR2I( 0, 500 ), VECTOR2I( 0, 400 ), ANGLE_180 ), false, ARC_HIGH_DEF );
 
     BOOST_CHECK_EQUAL( base_chain.CShapes().size(), base_chain.CPoints().size() );
     BOOST_CHECK_EQUAL( arc_insert1.CShapes().size(), arc_insert1.CPoints().size() );
@@ -221,8 +208,7 @@ BOOST_AUTO_TEST_CASE( ArcToPolylineLargeCoords )
             VECTOR2I( 1500000, 0 ),
     } );
 
-    base_chain.Append( SHAPE_ARC( VECTOR2I( 200000, 0 ), VECTOR2I( 300000, 100000 ), ANGLE_180 ),
-                       ARC_HIGH_DEF );
+    base_chain.Append( SHAPE_ARC( VECTOR2I( 200000, 0 ), VECTOR2I( 300000, 100000 ), ANGLE_180 ), ARC_HIGH_DEF );
 
     BOOST_CHECK( GEOM_TEST::IsOutlineValid( base_chain ) );
     BOOST_CHECK_EQUAL( base_chain.PointCount(), 11 );
@@ -235,7 +221,7 @@ BOOST_AUTO_TEST_CASE( ArcToPolylineLargeCoords )
     base_chain.Replace( 5, 6, chain_insert );
     BOOST_CHECK( GEOM_TEST::IsOutlineValid( base_chain ) );
     BOOST_CHECK_EQUAL( base_chain.PointCount(), 13 ); // Adding 3 points, removing 2
-    BOOST_CHECK_EQUAL( base_chain.ArcCount(), 3 ); // Should have three arcs after the split
+    BOOST_CHECK_EQUAL( base_chain.ArcCount(), 3 );    // Should have three arcs after the split
 
     base_chain.Replace( 4, 6, VECTOR2I( 550000, 0 ) );
     BOOST_CHECK( GEOM_TEST::IsOutlineValid( base_chain ) );
@@ -249,8 +235,8 @@ BOOST_AUTO_TEST_CASE( ArcToPolylineLargeCoords )
 
     BOOST_CHECK( GEOM_TEST::IsOutlineValid( base_chain ) );
     BOOST_CHECK_EQUAL( base_chain.CPoints().size(), base_chain.CShapes().size() );
-    BOOST_CHECK_EQUAL( base_chain.PointCount(), 11 ); // We should have the same number of points
-    BOOST_CHECK_EQUAL( base_chain.ArcCount(), 0 ); // All arcs should have been removed
+    BOOST_CHECK_EQUAL( base_chain.PointCount(), 11 );              // We should have the same number of points
+    BOOST_CHECK_EQUAL( base_chain.ArcCount(), 0 );                 // All arcs should have been removed
     BOOST_CHECK_EQUAL( base_chain.Area(), areaPriorToArcRemoval ); // Area should not have changed
 }
 
@@ -260,11 +246,9 @@ BOOST_AUTO_TEST_CASE( SetClosedDuplicatePoint )
     // Test from issue #9843
     SHAPE_LINE_CHAIN chain;
 
-    chain.Append( SHAPE_ARC( { -859598, 2559876 }, { -1632771, 1022403 }, { -3170244, 249230 }, 0 ),
-                  ARC_HIGH_DEF );
+    chain.Append( SHAPE_ARC( { -859598, 2559876 }, { -1632771, 1022403 }, { -3170244, 249230 }, 0 ), ARC_HIGH_DEF );
 
-    chain.Append( SHAPE_ARC( { -3170244, -1657832 }, { -292804, -317564 }, { 1047464, 2559876 }, 0 ),
-                  ARC_HIGH_DEF );
+    chain.Append( SHAPE_ARC( { -3170244, -1657832 }, { -292804, -317564 }, { 1047464, 2559876 }, 0 ), ARC_HIGH_DEF );
 
     chain.Append( VECTOR2I( -859598, 2559876 ) ); // add point that is equal to first arc start
 
@@ -293,32 +277,31 @@ BOOST_AUTO_TEST_CASE( SetClosedDuplicatePoint )
 
 struct CLOSE_TOGGLE_SHAPE_CASE
 {
-    std::string m_ctx_name;
+    std::string      m_ctx_name;
     SHAPE_LINE_CHAIN m_chain;
-    bool m_closed;
-    int m_shape_count;
-    int m_point_count;
-    int m_expected_shape_count;
-    int m_expected_point_count;
+    bool             m_closed;
+    int              m_shape_count;
+    int              m_point_count;
+    int              m_expected_shape_count;
+    int              m_expected_point_count;
 };
 
-static const std::vector<CLOSE_TOGGLE_SHAPE_CASE> close_toggle_shape_cases =
-        {
-            { "Circle1Arc",           SLC_CASES().Circle1Arc,           true,  1, 15, 1, 16 },
-            { "Circle2Arcs",          SLC_CASES().Circle2Arcs,          true,  2, 16, 2, 17 },
-            { "ArcsCoincident",       SLC_CASES().ArcsCoincident,       false, 2, 14, 3, 14 },
-            { "ArcsCoincidentClosed", SLC_CASES().ArcsCoincidentClosed, true,  3, 14, 2, 14 },
-            { "ArcsIndependent",      SLC_CASES().ArcsIndependent,      false, 3, 18, 4, 18 },
-            // SegAndArcCoincident will remove the segment after SetClosed(true) and SetClosed(false)
-            // disable test for now
-            //{ "SegAndArcCoincident",  SLC_CASES().SegAndArcCoincident,  false, 2, 92, 2, 91 },
-            { "DuplicateArcs",        SLC_CASES().DuplicateArcs,        false, 4, 20, 5, 20 },
-            { "ArcAndPoint",          SLC_CASES().ArcAndPoint,          false, 2, 10, 3, 10 },
-            { "ArcsAndSegMixed",      SLC_CASES().ArcsAndSegMixed,      false, 4, 19, 5, 19 },
-            { "OnePoint",             SLC_CASES().OnePoint,             false, 0,  1, 0,  1 }, // no shapes
-            { "TwoPoints",            SLC_CASES().TwoPoints,            false, 1,  2, 2,  2 }, // there and back
-            { "ThreePoints",          SLC_CASES().ThreePoints,          false, 2,  3, 3,  3 },
-        };
+static const std::vector<CLOSE_TOGGLE_SHAPE_CASE> close_toggle_shape_cases = {
+    { "Circle1Arc", SLC_CASES().Circle1Arc, true, 1, 15, 1, 16 },
+    { "Circle2Arcs", SLC_CASES().Circle2Arcs, true, 2, 16, 2, 17 },
+    { "ArcsCoincident", SLC_CASES().ArcsCoincident, false, 2, 14, 3, 14 },
+    { "ArcsCoincidentClosed", SLC_CASES().ArcsCoincidentClosed, true, 3, 14, 2, 14 },
+    { "ArcsIndependent", SLC_CASES().ArcsIndependent, false, 3, 18, 4, 18 },
+    // SegAndArcCoincident will remove the segment after SetClosed(true) and SetClosed(false)
+    // disable test for now
+    //{ "SegAndArcCoincident",  SLC_CASES().SegAndArcCoincident,  false, 2, 92, 2, 91 },
+    { "DuplicateArcs", SLC_CASES().DuplicateArcs, false, 4, 20, 5, 20 },
+    { "ArcAndPoint", SLC_CASES().ArcAndPoint, false, 2, 10, 3, 10 },
+    { "ArcsAndSegMixed", SLC_CASES().ArcsAndSegMixed, false, 4, 19, 5, 19 },
+    { "OnePoint", SLC_CASES().OnePoint, false, 0, 1, 0, 1 },   // no shapes
+    { "TwoPoints", SLC_CASES().TwoPoints, false, 1, 2, 2, 2 }, // there and back
+    { "ThreePoints", SLC_CASES().ThreePoints, false, 2, 3, 3, 3 },
+};
 
 BOOST_AUTO_TEST_CASE( ToggleClosed )
 {
@@ -348,22 +331,18 @@ BOOST_AUTO_TEST_CASE( ToggleClosed )
 
 BOOST_AUTO_TEST_CASE( PointInPolygon )
 {
-    SHAPE_LINE_CHAIN outline1( { { 1316455, 913576 }, { 1316455, 901129 }, { 1321102, 901129 },
-                                 { 1322152, 901191 }, { 1323055, 901365 }, { 1323830, 901639 },
-                                 { 1324543, 902036 }, { 1325121, 902521 }, { 1325581, 903100 },
-                                 { 1325914, 903759 }, { 1326120, 904516 }, { 1326193, 905390 },
-                                 { 1326121, 906253 }, { 1325915, 907005 }, { 1325581, 907667 },
-                                 { 1325121, 908248 }, { 1324543, 908735 }, { 1323830, 909132 },
-                                 { 1323055, 909406 }, { 1322153, 909579 }, { 1321102, 909641 },
-                                 { 1317174, 909641 }, { 1317757, 909027 }, { 1317757, 913576 } } );
-    SHAPE_LINE_CHAIN outline2( { { 1297076, 916244 }, { 1284629, 916244 }, { 1284629, 911597 },
-                                 { 1284691, 910547 }, { 1284865, 909644 }, { 1285139, 908869 },
-                                 { 1285536, 908156 }, { 1286021, 907578 }, { 1286600, 907118 },
-                                 { 1287259, 906785 }, { 1288016, 906579 }, { 1288890, 906506 },
-                                 { 1289753, 906578 }, { 1290505, 906784 }, { 1291167, 907118 },
-                                 { 1291748, 907578 }, { 1292235, 908156 }, { 1292632, 908869 },
-                                 { 1292906, 909644 }, { 1293079, 910546 }, { 1293141, 911597 },
-                                 { 1293141, 915525 }, { 1292527, 914942 }, { 1297076, 914942 } } );
+    SHAPE_LINE_CHAIN outline1( { { 1316455, 913576 }, { 1316455, 901129 }, { 1321102, 901129 }, { 1322152, 901191 },
+                                 { 1323055, 901365 }, { 1323830, 901639 }, { 1324543, 902036 }, { 1325121, 902521 },
+                                 { 1325581, 903100 }, { 1325914, 903759 }, { 1326120, 904516 }, { 1326193, 905390 },
+                                 { 1326121, 906253 }, { 1325915, 907005 }, { 1325581, 907667 }, { 1325121, 908248 },
+                                 { 1324543, 908735 }, { 1323830, 909132 }, { 1323055, 909406 }, { 1322153, 909579 },
+                                 { 1321102, 909641 }, { 1317174, 909641 }, { 1317757, 909027 }, { 1317757, 913576 } } );
+    SHAPE_LINE_CHAIN outline2( { { 1297076, 916244 }, { 1284629, 916244 }, { 1284629, 911597 }, { 1284691, 910547 },
+                                 { 1284865, 909644 }, { 1285139, 908869 }, { 1285536, 908156 }, { 1286021, 907578 },
+                                 { 1286600, 907118 }, { 1287259, 906785 }, { 1288016, 906579 }, { 1288890, 906506 },
+                                 { 1289753, 906578 }, { 1290505, 906784 }, { 1291167, 907118 }, { 1291748, 907578 },
+                                 { 1292235, 908156 }, { 1292632, 908869 }, { 1292906, 909644 }, { 1293079, 910546 },
+                                 { 1293141, 911597 }, { 1293141, 915525 }, { 1292527, 914942 }, { 1297076, 914942 } } );
 
     // Test a point inside the polygon
     VECTOR2I point1( 1317757, 909133 );
@@ -476,82 +455,81 @@ BOOST_AUTO_TEST_CASE( SimplifyComplexChain )
 
 struct REMOVE_SHAPE_CASE
 {
-    std::string m_ctx_name;
+    std::string      m_ctx_name;
     SHAPE_LINE_CHAIN m_chain;
-    int m_shape_count;
-    int m_arc_count;
-    int m_remove_index;
-    int m_expected_shape_count;
-    int m_expected_arc_count;
+    int              m_shape_count;
+    int              m_arc_count;
+    int              m_remove_index;
+    int              m_expected_shape_count;
+    int              m_expected_arc_count;
 };
 
-static const std::vector<REMOVE_SHAPE_CASE> remove_shape_cases =
-        {
-            { "Circle1Arc - 1st arc - index on start", SLC_CASES().Circle1Arc, 1, 1,  0, 0, 0 },
-            { "Circle1Arc - 1st arc - index on mid",   SLC_CASES().Circle1Arc, 1, 1,  8, 0, 0 },
-            { "Circle1Arc - 1st arc - index on end",   SLC_CASES().Circle1Arc, 1, 1, 14, 0, 0 },
-            { "Circle1Arc - 1st arc - index on  -1",   SLC_CASES().Circle1Arc, 1, 1, -1, 0, 0 },
-            { "Circle1Arc - invalid index",            SLC_CASES().Circle1Arc, 1, 1, 15, 1, 1 },
+static const std::vector<REMOVE_SHAPE_CASE> remove_shape_cases = {
+    { "Circle1Arc - 1st arc - index on start", SLC_CASES().Circle1Arc, 1, 1, 0, 0, 0 },
+    { "Circle1Arc - 1st arc - index on mid", SLC_CASES().Circle1Arc, 1, 1, 8, 0, 0 },
+    { "Circle1Arc - 1st arc - index on end", SLC_CASES().Circle1Arc, 1, 1, 14, 0, 0 },
+    { "Circle1Arc - 1st arc - index on  -1", SLC_CASES().Circle1Arc, 1, 1, -1, 0, 0 },
+    { "Circle1Arc - invalid index", SLC_CASES().Circle1Arc, 1, 1, 15, 1, 1 },
 
-            { "Circle2Arcs - 1st arc - index on start", SLC_CASES().Circle2Arcs, 2, 2,  0, 2, 1 },
-            { "Circle2Arcs - 1st arc - index on mid",   SLC_CASES().Circle2Arcs, 2, 2,  3, 2, 1 },
-            { "Circle2Arcs - 1st arc - index on end",   SLC_CASES().Circle2Arcs, 2, 2,  7, 2, 1 },
-            { "Circle2Arcs - 2nd arc - index on start", SLC_CASES().Circle2Arcs, 2, 2,  8, 2, 1 },
-            { "Circle2Arcs - 2nd arc - index on mid",   SLC_CASES().Circle2Arcs, 2, 2, 11, 2, 1 },
-            { "Circle2Arcs - 2nd arc - index on end",   SLC_CASES().Circle2Arcs, 2, 2, 15, 2, 1 },
-            { "Circle2Arcs - 2nd arc - index on  -1",   SLC_CASES().Circle2Arcs, 2, 2, -1, 2, 1 },
-            { "Circle2Arcs - invalid index",            SLC_CASES().Circle2Arcs, 2, 2, 16, 2, 2 },
+    { "Circle2Arcs - 1st arc - index on start", SLC_CASES().Circle2Arcs, 2, 2, 0, 2, 1 },
+    { "Circle2Arcs - 1st arc - index on mid", SLC_CASES().Circle2Arcs, 2, 2, 3, 2, 1 },
+    { "Circle2Arcs - 1st arc - index on end", SLC_CASES().Circle2Arcs, 2, 2, 7, 2, 1 },
+    { "Circle2Arcs - 2nd arc - index on start", SLC_CASES().Circle2Arcs, 2, 2, 8, 2, 1 },
+    { "Circle2Arcs - 2nd arc - index on mid", SLC_CASES().Circle2Arcs, 2, 2, 11, 2, 1 },
+    { "Circle2Arcs - 2nd arc - index on end", SLC_CASES().Circle2Arcs, 2, 2, 15, 2, 1 },
+    { "Circle2Arcs - 2nd arc - index on  -1", SLC_CASES().Circle2Arcs, 2, 2, -1, 2, 1 },
+    { "Circle2Arcs - invalid index", SLC_CASES().Circle2Arcs, 2, 2, 16, 2, 2 },
 
-            { "ArcsCoinc. - 1st arc - idx on start", SLC_CASES().ArcsCoincident, 2, 2,  0, 1, 1 },
-            { "ArcsCoinc. - 1st arc - idx on mid",   SLC_CASES().ArcsCoincident, 2, 2,  3, 1, 1 },
-            { "ArcsCoinc. - 1st arc - idx on end",   SLC_CASES().ArcsCoincident, 2, 2,  7, 1, 1 },
-            { "ArcsCoinc. - 2nd arc - idx on start", SLC_CASES().ArcsCoincident, 2, 2,  8, 1, 1 },
-            { "ArcsCoinc. - 2nd arc - idx on mid",   SLC_CASES().ArcsCoincident, 2, 2, 10, 1, 1 },
-            { "ArcsCoinc. - 2nd arc - idx on end",   SLC_CASES().ArcsCoincident, 2, 2, 13, 1, 1 },
-            { "ArcsCoinc. - 2nd arc - idx on  -1",   SLC_CASES().ArcsCoincident, 2, 2, -1, 1, 1 },
-            { "ArcsCoinc. - invalid idx",            SLC_CASES().ArcsCoincident, 2, 2, 14, 2, 2 },
-            { "ArcsCoinc. - 1st arc - idx on start", SLC_CASES().ArcsCoincident, 2, 2,  0, 1, 1 },
+    { "ArcsCoinc. - 1st arc - idx on start", SLC_CASES().ArcsCoincident, 2, 2, 0, 1, 1 },
+    { "ArcsCoinc. - 1st arc - idx on mid", SLC_CASES().ArcsCoincident, 2, 2, 3, 1, 1 },
+    { "ArcsCoinc. - 1st arc - idx on end", SLC_CASES().ArcsCoincident, 2, 2, 7, 1, 1 },
+    { "ArcsCoinc. - 2nd arc - idx on start", SLC_CASES().ArcsCoincident, 2, 2, 8, 1, 1 },
+    { "ArcsCoinc. - 2nd arc - idx on mid", SLC_CASES().ArcsCoincident, 2, 2, 10, 1, 1 },
+    { "ArcsCoinc. - 2nd arc - idx on end", SLC_CASES().ArcsCoincident, 2, 2, 13, 1, 1 },
+    { "ArcsCoinc. - 2nd arc - idx on  -1", SLC_CASES().ArcsCoincident, 2, 2, -1, 1, 1 },
+    { "ArcsCoinc. - invalid idx", SLC_CASES().ArcsCoincident, 2, 2, 14, 2, 2 },
+    { "ArcsCoinc. - 1st arc - idx on start", SLC_CASES().ArcsCoincident, 2, 2, 0, 1, 1 },
 
-            { "A.Co.Closed - 1st arc - idx on start", SLC_CASES().ArcsCoincidentClosed, 3, 2,  1, 2, 1 },
-            { "A.Co.Closed - 1st arc - idx on mid",   SLC_CASES().ArcsCoincidentClosed, 3, 2,  3, 2, 1 },
-            { "A.Co.Closed - 1st arc - idx on end",   SLC_CASES().ArcsCoincidentClosed, 3, 2,  7, 2, 1 },
-            { "A.Co.Closed - 2nd arc - idx on start", SLC_CASES().ArcsCoincidentClosed, 3, 2,  8, 2, 1 },
-            { "A.Co.Closed - 2nd arc - idx on mid",   SLC_CASES().ArcsCoincidentClosed, 3, 2, 10, 2, 1 },
-            { "A.Co.Closed - 2nd arc - idx on end",   SLC_CASES().ArcsCoincidentClosed, 3, 2, 13, 2, 1 },
-            { "A.Co.Closed - 2nd arc - idx on  -1",   SLC_CASES().ArcsCoincidentClosed, 3, 2, -1, 2, 1 },
-            { "A.Co.Closed - invalid idx",            SLC_CASES().ArcsCoincidentClosed, 3, 2, 14, 3, 2 },
+    { "A.Co.Closed - 1st arc - idx on start", SLC_CASES().ArcsCoincidentClosed, 3, 2, 1, 2, 1 },
+    { "A.Co.Closed - 1st arc - idx on mid", SLC_CASES().ArcsCoincidentClosed, 3, 2, 3, 2, 1 },
+    { "A.Co.Closed - 1st arc - idx on end", SLC_CASES().ArcsCoincidentClosed, 3, 2, 7, 2, 1 },
+    { "A.Co.Closed - 2nd arc - idx on start", SLC_CASES().ArcsCoincidentClosed, 3, 2, 8, 2, 1 },
+    { "A.Co.Closed - 2nd arc - idx on mid", SLC_CASES().ArcsCoincidentClosed, 3, 2, 10, 2, 1 },
+    { "A.Co.Closed - 2nd arc - idx on end", SLC_CASES().ArcsCoincidentClosed, 3, 2, 13, 2, 1 },
+    { "A.Co.Closed - 2nd arc - idx on  -1", SLC_CASES().ArcsCoincidentClosed, 3, 2, -1, 2, 1 },
+    { "A.Co.Closed - invalid idx", SLC_CASES().ArcsCoincidentClosed, 3, 2, 14, 3, 2 },
 
-            { "ArcsIndep. - 1st arc - idx on start", SLC_CASES().ArcsIndependent, 3, 2,  0, 1, 1 },
-            { "ArcsIndep. - 1st arc - idx on mid",   SLC_CASES().ArcsIndependent, 3, 2,  3, 1, 1 },
-            { "ArcsIndep. - 1st arc - idx on end",   SLC_CASES().ArcsIndependent, 3, 2,  8, 1, 1 },
-            { "ArcsIndep. - 2nd arc - idx on start", SLC_CASES().ArcsIndependent, 3, 2,  9, 1, 1 },
-            { "ArcsIndep. - 2nd arc - idx on mid",   SLC_CASES().ArcsIndependent, 3, 2, 12, 1, 1 },
-            { "ArcsIndep. - 2nd arc - idx on end",   SLC_CASES().ArcsIndependent, 3, 2, 17, 1, 1 },
-            { "ArcsIndep. - 2nd arc - idx on  -1",   SLC_CASES().ArcsIndependent, 3, 2, -1, 1, 1 },
-            { "ArcsIndep. - invalid idx",            SLC_CASES().ArcsIndependent, 3, 2, 18, 3, 2 },
+    { "ArcsIndep. - 1st arc - idx on start", SLC_CASES().ArcsIndependent, 3, 2, 0, 1, 1 },
+    { "ArcsIndep. - 1st arc - idx on mid", SLC_CASES().ArcsIndependent, 3, 2, 3, 1, 1 },
+    { "ArcsIndep. - 1st arc - idx on end", SLC_CASES().ArcsIndependent, 3, 2, 8, 1, 1 },
+    { "ArcsIndep. - 2nd arc - idx on start", SLC_CASES().ArcsIndependent, 3, 2, 9, 1, 1 },
+    { "ArcsIndep. - 2nd arc - idx on mid", SLC_CASES().ArcsIndependent, 3, 2, 12, 1, 1 },
+    { "ArcsIndep. - 2nd arc - idx on end", SLC_CASES().ArcsIndependent, 3, 2, 17, 1, 1 },
+    { "ArcsIndep. - 2nd arc - idx on  -1", SLC_CASES().ArcsIndependent, 3, 2, -1, 1, 1 },
+    { "ArcsIndep. - invalid idx", SLC_CASES().ArcsIndependent, 3, 2, 18, 3, 2 },
 
-            { "Dup.Arcs - 1st arc - idx on start", SLC_CASES().DuplicateArcs, 4, 3,  0, 3, 2 },
-            { "Dup.Arcs - 1st arc - idx on mid",   SLC_CASES().DuplicateArcs, 4, 3,  3, 3, 2 },
-            { "Dup.Arcs - 1st arc - idx on end",   SLC_CASES().DuplicateArcs, 4, 3,  7, 3, 2 },
-            { "Dup.Arcs - 2nd arc - idx on start", SLC_CASES().DuplicateArcs, 4, 3,  8, 3, 2 },
-            { "Dup.Arcs - 2nd arc - idx on mid",   SLC_CASES().DuplicateArcs, 4, 3, 10, 3, 2 },
-            { "Dup.Arcs - 2nd arc - idx on end",   SLC_CASES().DuplicateArcs, 4, 3, 13, 3, 2 },
-            { "Dup.Arcs - 3rd arc - idx on start", SLC_CASES().DuplicateArcs, 4, 3, 14, 2, 2 },
-            { "Dup.Arcs - 3rd arc - idx on mid",   SLC_CASES().DuplicateArcs, 4, 3, 17, 2, 2 },
-            { "Dup.Arcs - 3rd arc - idx on end",   SLC_CASES().DuplicateArcs, 4, 3, 19, 2, 2 },
-            { "Dup.Arcs - 3rd arc - idx on  -1",   SLC_CASES().DuplicateArcs, 4, 3, -1, 2, 2 },
-            { "Dup.Arcs - invalid idx",            SLC_CASES().DuplicateArcs, 4, 3, 20, 4, 3 },
+    { "Dup.Arcs - 1st arc - idx on start", SLC_CASES().DuplicateArcs, 4, 3, 0, 3, 2 },
+    { "Dup.Arcs - 1st arc - idx on mid", SLC_CASES().DuplicateArcs, 4, 3, 3, 3, 2 },
+    { "Dup.Arcs - 1st arc - idx on end", SLC_CASES().DuplicateArcs, 4, 3, 7, 3, 2 },
+    { "Dup.Arcs - 2nd arc - idx on start", SLC_CASES().DuplicateArcs, 4, 3, 8, 3, 2 },
+    { "Dup.Arcs - 2nd arc - idx on mid", SLC_CASES().DuplicateArcs, 4, 3, 10, 3, 2 },
+    { "Dup.Arcs - 2nd arc - idx on end", SLC_CASES().DuplicateArcs, 4, 3, 13, 3, 2 },
+    { "Dup.Arcs - 3rd arc - idx on start", SLC_CASES().DuplicateArcs, 4, 3, 14, 2, 2 },
+    { "Dup.Arcs - 3rd arc - idx on mid", SLC_CASES().DuplicateArcs, 4, 3, 17, 2, 2 },
+    { "Dup.Arcs - 3rd arc - idx on end", SLC_CASES().DuplicateArcs, 4, 3, 19, 2, 2 },
+    { "Dup.Arcs - 3rd arc - idx on  -1", SLC_CASES().DuplicateArcs, 4, 3, -1, 2, 2 },
+    { "Dup.Arcs - invalid idx", SLC_CASES().DuplicateArcs, 4, 3, 20, 4, 3 },
 
-            { "Arcs Mixed - 1st arc - idx on start", SLC_CASES().ArcsAndSegMixed, 4, 2,  0, 2, 1 },
-            { "Arcs Mixed - 1st arc - idx on mid",   SLC_CASES().ArcsAndSegMixed, 4, 2,  3, 2, 1 },
-            { "Arcs Mixed - 1st arc - idx on end",   SLC_CASES().ArcsAndSegMixed, 4, 2,  8, 2, 1 },
-            { "Arcs Mixed - Straight segment",       SLC_CASES().ArcsAndSegMixed, 4, 2,  9, 3, 2 },
-            { "Arcs Mixed - 2nd arc - idx on start", SLC_CASES().ArcsAndSegMixed, 4, 2, 10, 2, 1 },
-            { "Arcs Mixed - 2nd arc - idx on mid",   SLC_CASES().ArcsAndSegMixed, 4, 2, 14, 2, 1 },
-            { "Arcs Mixed - 2nd arc - idx on end",   SLC_CASES().ArcsAndSegMixed, 4, 2, 18, 2, 1 },
-            { "Arcs Mixed - 2nd arc - idx on  -1",   SLC_CASES().ArcsAndSegMixed, 4, 2, -1, 2, 1 },
-            { "Arcs Mixed - invalid idx",            SLC_CASES().ArcsAndSegMixed, 4, 2, 19, 4, 2 }
-        };
+    { "Arcs Mixed - 1st arc - idx on start", SLC_CASES().ArcsAndSegMixed, 4, 2, 0, 2, 1 },
+    { "Arcs Mixed - 1st arc - idx on mid", SLC_CASES().ArcsAndSegMixed, 4, 2, 3, 2, 1 },
+    { "Arcs Mixed - 1st arc - idx on end", SLC_CASES().ArcsAndSegMixed, 4, 2, 8, 2, 1 },
+    { "Arcs Mixed - Straight segment", SLC_CASES().ArcsAndSegMixed, 4, 2, 9, 3, 2 },
+    { "Arcs Mixed - 2nd arc - idx on start", SLC_CASES().ArcsAndSegMixed, 4, 2, 10, 2, 1 },
+    { "Arcs Mixed - 2nd arc - idx on mid", SLC_CASES().ArcsAndSegMixed, 4, 2, 14, 2, 1 },
+    { "Arcs Mixed - 2nd arc - idx on end", SLC_CASES().ArcsAndSegMixed, 4, 2, 18, 2, 1 },
+    { "Arcs Mixed - 2nd arc - idx on  -1", SLC_CASES().ArcsAndSegMixed, 4, 2, -1, 2, 1 },
+    { "Arcs Mixed - invalid idx", SLC_CASES().ArcsAndSegMixed, 4, 2, 19, 4, 2 }
+};
 
 
 BOOST_AUTO_TEST_CASE( RemoveShape )
@@ -617,47 +595,47 @@ BOOST_AUTO_TEST_CASE( NextShape )
 {
     BOOST_CHECK_EQUAL( Circle1Arc.NextShape( 0 ), -1 ); //only one arc
 
-    BOOST_CHECK_EQUAL( Circle2Arcs.NextShape( 0 ), 8 ); // next shape "Arc0b"
+    BOOST_CHECK_EQUAL( Circle2Arcs.NextShape( 0 ), 8 );  // next shape "Arc0b"
     BOOST_CHECK_EQUAL( Circle2Arcs.NextShape( 8 ), -1 ); //no more shapes (last point joins with first, part of arc)
 
-    BOOST_CHECK_EQUAL( ArcsCoincident.NextShape( 0 ), 8 ); // next shape "Arc1"
+    BOOST_CHECK_EQUAL( ArcsCoincident.NextShape( 0 ), 8 );  // next shape "Arc1"
     BOOST_CHECK_EQUAL( ArcsCoincident.NextShape( 8 ), -1 ); //no more shapes
 
-    BOOST_CHECK_EQUAL( ArcsCoincidentClosed.NextShape( 0 ), 8 ); // next shape "Arc1"
-    BOOST_CHECK_EQUAL( ArcsCoincidentClosed.NextShape( 8 ), 13 ); //next shape is hidden segment joining last/first
+    BOOST_CHECK_EQUAL( ArcsCoincidentClosed.NextShape( 0 ), 8 );   // next shape "Arc1"
+    BOOST_CHECK_EQUAL( ArcsCoincidentClosed.NextShape( 8 ), 13 );  //next shape is hidden segment joining last/first
     BOOST_CHECK_EQUAL( ArcsCoincidentClosed.NextShape( 13 ), -1 ); //no more shapes
 
-    BOOST_CHECK_EQUAL( ArcsIndependent.NextShape( 0 ), 8 ); // next shape straight seg
-    BOOST_CHECK_EQUAL( ArcsIndependent.NextShape( 8 ), 9 ); //next shape second arc
+    BOOST_CHECK_EQUAL( ArcsIndependent.NextShape( 0 ), 8 );  // next shape straight seg
+    BOOST_CHECK_EQUAL( ArcsIndependent.NextShape( 8 ), 9 );  //next shape second arc
     BOOST_CHECK_EQUAL( ArcsIndependent.NextShape( 9 ), -1 ); //no more shapes
 
-    BOOST_CHECK_EQUAL( DuplicateArcs.NextShape( 0 ), 8 ); // next shape "Arc1"
-    BOOST_CHECK_EQUAL( DuplicateArcs.NextShape( 8 ), 13 ); // next shape hidden segment joining the 2 duplicate arcs
+    BOOST_CHECK_EQUAL( DuplicateArcs.NextShape( 0 ), 8 );   // next shape "Arc1"
+    BOOST_CHECK_EQUAL( DuplicateArcs.NextShape( 8 ), 13 );  // next shape hidden segment joining the 2 duplicate arcs
     BOOST_CHECK_EQUAL( DuplicateArcs.NextShape( 13 ), 14 ); // next shape "Arc1" (duplicate)
     BOOST_CHECK_EQUAL( DuplicateArcs.NextShape( 14 ), -1 ); //no more shapes
 
-    BOOST_CHECK_EQUAL( ArcAndPoint.NextShape( 0 ), 8 ); // next shape straight segment (end of arc->point)
+    BOOST_CHECK_EQUAL( ArcAndPoint.NextShape( 0 ), 8 );  // next shape straight segment (end of arc->point)
     BOOST_CHECK_EQUAL( ArcAndPoint.NextShape( 8 ), -1 ); //no more shapes
 
-    BOOST_CHECK_EQUAL( ArcsAndSegMixed.NextShape( 0 ), 8 ); // next shape straight segment (end of arc->point)
-    BOOST_CHECK_EQUAL( ArcsAndSegMixed.NextShape( 8 ), 9 ); // next shape straight segment (point->begining of arc)
-    BOOST_CHECK_EQUAL( ArcsAndSegMixed.NextShape( 9 ), 10 ); //next shape second arc
-    BOOST_CHECK_EQUAL( ArcsAndSegMixed.NextShape( 10 ), -1 ); //no more shapes
-    BOOST_CHECK_EQUAL( ArcsAndSegMixed.NextShape( 20 ), -1 ); //invalid indices should still work
+    BOOST_CHECK_EQUAL( ArcsAndSegMixed.NextShape( 0 ), 8 );    // next shape straight segment (end of arc->point)
+    BOOST_CHECK_EQUAL( ArcsAndSegMixed.NextShape( 8 ), 9 );    // next shape straight segment (point->begining of arc)
+    BOOST_CHECK_EQUAL( ArcsAndSegMixed.NextShape( 9 ), 10 );   //next shape second arc
+    BOOST_CHECK_EQUAL( ArcsAndSegMixed.NextShape( 10 ), -1 );  //no more shapes
+    BOOST_CHECK_EQUAL( ArcsAndSegMixed.NextShape( 20 ), -1 );  //invalid indices should still work
     BOOST_CHECK_EQUAL( ArcsAndSegMixed.NextShape( -50 ), -1 ); //invalid indices should still work
 
-    BOOST_CHECK_EQUAL( SegAndArcCoincident.NextShape( 0 ), 1 ); // next shape Arc3
+    BOOST_CHECK_EQUAL( SegAndArcCoincident.NextShape( 0 ), 1 );  // next shape Arc3
     BOOST_CHECK_EQUAL( SegAndArcCoincident.NextShape( 1 ), -1 ); //no more shapes
 
     BOOST_CHECK_EQUAL( EmptyChain.NextShape( 0 ), -1 );
-    BOOST_CHECK_EQUAL( EmptyChain.NextShape( 1 ), -1 ); //invalid indices should still work
-    BOOST_CHECK_EQUAL( EmptyChain.NextShape( 2 ), -1 ); //invalid indices should still work
+    BOOST_CHECK_EQUAL( EmptyChain.NextShape( 1 ), -1 );  //invalid indices should still work
+    BOOST_CHECK_EQUAL( EmptyChain.NextShape( 2 ), -1 );  //invalid indices should still work
     BOOST_CHECK_EQUAL( EmptyChain.NextShape( -2 ), -1 ); //invalid indices should still work
 
     BOOST_CHECK_EQUAL( OnePoint.NextShape( 0 ), -1 );
     BOOST_CHECK_EQUAL( OnePoint.NextShape( -1 ), -1 );
     BOOST_CHECK_EQUAL( OnePoint.NextShape( 1 ), -1 );  //invalid indices should still work
-    BOOST_CHECK_EQUAL( OnePoint.NextShape( 2 ), -1 ); //invalid indices should still work
+    BOOST_CHECK_EQUAL( OnePoint.NextShape( 2 ), -1 );  //invalid indices should still work
     BOOST_CHECK_EQUAL( OnePoint.NextShape( -2 ), -1 ); //invalid indices should still work
 
     BOOST_CHECK_EQUAL( TwoPoints.NextShape( 0 ), -1 );
@@ -671,19 +649,18 @@ BOOST_AUTO_TEST_CASE( NextShape )
 }
 
 
-
 BOOST_AUTO_TEST_CASE( AppendArc )
 {
     BOOST_TEST_CONTEXT( "Case 1: Arc mid point nearly collinear" )
     {
-        SHAPE_ARC arc( VECTOR2I( 100000, 0 ), VECTOR2I( 0, 2499 ), VECTOR2I( -100000, 0 ), 0 );
+        SHAPE_ARC        arc( VECTOR2I( 100000, 0 ), VECTOR2I( 0, 2499 ), VECTOR2I( -100000, 0 ), 0 );
         SHAPE_LINE_CHAIN chain;
         chain.Append( arc, ARC_HIGH_DEF );
         BOOST_CHECK( GEOM_TEST::IsOutlineValid( chain ) );
         BOOST_CHECK_EQUAL( chain.ArcCount(), 0 );
         BOOST_CHECK_EQUAL( chain.PointCount(), 2 );
-        BOOST_CHECK_EQUAL( chain.GetPoint( 0 ), VECTOR2I( 100000, 0 ) ); //arc start
-        BOOST_CHECK_EQUAL( chain.GetPoint( 1 ), VECTOR2I( -100000, 0 ) ); //arc end
+        BOOST_CHECK_EQUAL( chain.GetPoint( 0 ), VECTOR2I( 100000, 0 ) );   //arc start
+        BOOST_CHECK_EQUAL( chain.GetPoint( 1 ), VECTOR2I( -100000, 0 ) );  //arc end
         BOOST_CHECK_EQUAL( chain.GetPoint( -1 ), VECTOR2I( -100000, 0 ) ); //arc end
     }
 
@@ -695,7 +672,7 @@ BOOST_AUTO_TEST_CASE( AppendArc )
         BOOST_CHECK( GEOM_TEST::IsOutlineValid( chain ) );
         BOOST_CHECK_EQUAL( chain.ArcCount(), 1 );
         BOOST_CHECK_EQUAL( chain.PointCount(), 10 );
-        BOOST_CHECK_EQUAL( chain.GetPoint( 0 ), VECTOR2I( 100000, 0 ) );   //arc start
+        BOOST_CHECK_EQUAL( chain.GetPoint( 0 ), VECTOR2I( 100000, 0 ) );  //arc start
         BOOST_CHECK_EQUAL( chain.GetPoint( 9 ), VECTOR2I( 100000, 0 ) );  //arc end
         BOOST_CHECK_EQUAL( chain.GetPoint( -1 ), VECTOR2I( 100000, 0 ) ); //arc end
     }
@@ -708,7 +685,7 @@ BOOST_AUTO_TEST_CASE( AppendArc )
         BOOST_CHECK( GEOM_TEST::IsOutlineValid( chain ) );
         BOOST_CHECK_EQUAL( chain.ArcCount(), 0 );
         BOOST_CHECK_EQUAL( chain.PointCount(), 1 );
-        BOOST_CHECK_EQUAL( chain.GetPoint( 0 ), VECTOR2I( 2499, 0 ) );  //arc start
+        BOOST_CHECK_EQUAL( chain.GetPoint( 0 ), VECTOR2I( 2499, 0 ) ); //arc start
     }
 
     BOOST_TEST_CONTEXT( "Case 3: Small Arc (approximate to segment)" )
@@ -731,7 +708,7 @@ BOOST_AUTO_TEST_CASE( AppendArc )
         BOOST_CHECK( GEOM_TEST::IsOutlineValid( chain ) );
         BOOST_CHECK_EQUAL( chain.ArcCount(), 0 );
         BOOST_CHECK_EQUAL( chain.PointCount(), 1 );
-        BOOST_CHECK_EQUAL( chain.GetPoint( 0 ), VECTOR2I( 2499, 0 ) );    //arc start
+        BOOST_CHECK_EQUAL( chain.GetPoint( 0 ), VECTOR2I( 2499, 0 ) ); //arc start
     }
 
     BOOST_TEST_CONTEXT( "Case 5: Arc = infinite radius (all points very close)" )
@@ -748,7 +725,7 @@ BOOST_AUTO_TEST_CASE( AppendArc )
 
     BOOST_TEST_CONTEXT( "Case 6: Arc = large radius (all points very close)" )
     {
-        SHAPE_ARC arc( VECTOR2I( -100000, 0 ), VECTOR2I( 0, 1 ), VECTOR2I( 100000, 0 ), 0 );
+        SHAPE_ARC        arc( VECTOR2I( -100000, 0 ), VECTOR2I( 0, 1 ), VECTOR2I( 100000, 0 ), 0 );
         SHAPE_LINE_CHAIN chain;
         chain.Append( arc, ARC_HIGH_DEF );
         BOOST_CHECK( GEOM_TEST::IsOutlineValid( chain ) );
@@ -885,9 +862,9 @@ BOOST_AUTO_TEST_CASE( Split )
         BOOST_CHECK_EQUAL( chainCopy.Split( splitPoint ), 3 );
         BOOST_CHECK( GEOM_TEST::IsOutlineValid( chainCopy ) );
         BOOST_CHECK_EQUAL( chainCopy.GetPoint( 3 ), splitPoint );
-        BOOST_CHECK_EQUAL( chainCopy.IsSharedPt( 3 ), true ); // must be a shared point
+        BOOST_CHECK_EQUAL( chainCopy.IsSharedPt( 3 ), true );                // must be a shared point
         BOOST_CHECK_EQUAL( chainCopy.PointCount(), chain.PointCount() + 1 ); // new point added
-        BOOST_CHECK_EQUAL( chainCopy.ArcCount(), chain.ArcCount() + 1 ); // new arc should have been created
+        BOOST_CHECK_EQUAL( chainCopy.ArcCount(), chain.ArcCount() + 1 );     // new arc should have been created
     }
 }
 
@@ -925,8 +902,7 @@ BOOST_AUTO_TEST_CASE( Slice )
 
         BOOST_CHECK_EQUAL( sliceResult.ArcCount(), 1 );
         SHAPE_ARC expectedSliceArc0;
-        expectedSliceArc0.ConstructFromStartEndCenter( secondArc.GetP0(), chain.GetPoint( 18 ),
-                                                       secondArc.GetCenter(),
+        expectedSliceArc0.ConstructFromStartEndCenter( secondArc.GetP0(), chain.GetPoint( 18 ), secondArc.GetCenter(),
                                                        secondArc.IsClockwise() );
 
         BOOST_CHECK_EQUAL( sliceResult.Arc( 0 ).GetP0(), expectedSliceArc0.GetP0() ); // equal arc start points
@@ -960,8 +936,7 @@ BOOST_AUTO_TEST_CASE( Slice )
 
         BOOST_CHECK_EQUAL( sliceResult.ArcCount(), 1 );
         SHAPE_ARC expectedSliceArc0;
-        expectedSliceArc0.ConstructFromStartEndCenter( chain.GetPoint( 5 ), firstArc.GetP1(),
-                                                       firstArc.GetCenter(),
+        expectedSliceArc0.ConstructFromStartEndCenter( chain.GetPoint( 5 ), firstArc.GetP1(), firstArc.GetCenter(),
                                                        firstArc.IsClockwise() );
 
         BOOST_CHECK_EQUAL( sliceResult.Arc( 0 ).GetP1(),
@@ -1119,8 +1094,7 @@ BOOST_AUTO_TEST_CASE( Slice )
         BOOST_CHECK_EQUAL( sliceResult.ArcCount(), 1 );
 
         SHAPE_ARC expectedSliceArc0;
-        expectedSliceArc0.ConstructFromStartEndCenter( chain.GetPoint( 16 ), secondArc.GetP1(),
-                                                       secondArc.GetCenter(),
+        expectedSliceArc0.ConstructFromStartEndCenter( chain.GetPoint( 16 ), secondArc.GetP1(), secondArc.GetCenter(),
                                                        secondArc.IsClockwise() );
 
         BOOST_CHECK_EQUAL( sliceResult.Arc( 0 ).GetP1(),
@@ -1155,8 +1129,7 @@ BOOST_AUTO_TEST_CASE( Slice )
         BOOST_CHECK_EQUAL( sliceResult.ArcCount(), 1 );
 
         SHAPE_ARC expectedSliceArc0;
-        expectedSliceArc0.ConstructFromStartEndCenter( chain10.GetPoint( 3 ), firstArc.GetP1(),
-                                                       firstArc.GetCenter(),
+        expectedSliceArc0.ConstructFromStartEndCenter( chain10.GetPoint( 3 ), firstArc.GetP1(), firstArc.GetCenter(),
                                                        firstArc.IsClockwise() );
 
         BOOST_CHECK_EQUAL( sliceResult.Arc( 0 ).GetP1(),
@@ -1228,7 +1201,7 @@ BOOST_AUTO_TEST_CASE( NearestPointPt )
     BOOST_CHECK( GEOM_TEST::IsOutlineValid( chain ) );
 
     VECTOR2I ptOnArcCloseToStart( 297553, 31697 ); //should be index 3 in chain
-    VECTOR2I ptOnArcCloseToEnd( 139709, 82983 ); //should be index 6 in chain
+    VECTOR2I ptOnArcCloseToEnd( 139709, 82983 );   //should be index 6 in chain
 
     BOOST_CHECK_EQUAL( chain.NearestPoint( ptOnArcCloseToStart, true ), ptOnArcCloseToStart );
     BOOST_CHECK_EQUAL( chain.NearestPoint( ptOnArcCloseToStart, false ), arc.GetP0() );
@@ -1243,17 +1216,15 @@ BOOST_AUTO_TEST_CASE( ReplaceChain )
 {
     BOOST_TEST_INFO( "8949 crash" );
 
-    std::vector<VECTOR2I> linePts = {
-        { 206000000, 140110000 }, { 192325020, 140110000 }, { 192325020, 113348216 },
-        { 192251784, 113274980 }, { 175548216, 113274980 }, { 175474980, 113348216 },
-        { 175474980, 136694980 }, { 160774511, 121994511 }, { 160774511, 121693501 },
-        { 160086499, 121005489 }, { 159785489, 121005489 }, { 159594511, 120814511 },
-        { 160086499, 120814511 }, { 160774511, 120126499 }, { 160774511, 119153501 },
-        { 160086499, 118465489 }, { 159113501, 118465489 }, { 158425489, 119153501 },
-        { 158425489, 119645489 }, { 157325020, 118545020 }, { 157325020, 101925020 },
-        { 208674980, 101925020 }, { 208674980, 145474980 }, { 192325020, 145474980 },
-        { 192325020, 140110000 }
-    };
+    std::vector<VECTOR2I> linePts = { { 206000000, 140110000 }, { 192325020, 140110000 }, { 192325020, 113348216 },
+                                      { 192251784, 113274980 }, { 175548216, 113274980 }, { 175474980, 113348216 },
+                                      { 175474980, 136694980 }, { 160774511, 121994511 }, { 160774511, 121693501 },
+                                      { 160086499, 121005489 }, { 159785489, 121005489 }, { 159594511, 120814511 },
+                                      { 160086499, 120814511 }, { 160774511, 120126499 }, { 160774511, 119153501 },
+                                      { 160086499, 118465489 }, { 159113501, 118465489 }, { 158425489, 119153501 },
+                                      { 158425489, 119645489 }, { 157325020, 118545020 }, { 157325020, 101925020 },
+                                      { 208674980, 101925020 }, { 208674980, 145474980 }, { 192325020, 145474980 },
+                                      { 192325020, 140110000 } };
 
     SHAPE_LINE_CHAIN baseChain( linePts, false );
     baseChain.SetWidth( 250000 );
@@ -1417,7 +1388,7 @@ BOOST_AUTO_TEST_CASE( SimplifyWithToleranceIssue22597 )
     chain.Append( VECTOR2I( 151065731, 211748428 ) );
     chain.Append( VECTOR2I( 151263823, 211712126 ) );
     chain.Append( VECTOR2I( 151463216, 211683830 ) );
-    chain.Append( VECTOR2I( 151710655, 211863478 ) );  // Suspicious point
+    chain.Append( VECTOR2I( 151710655, 211863478 ) ); // Suspicious point
     chain.Append( VECTOR2I( 151864611, 211651426 ) );
     chain.Append( VECTOR2I( 152065961, 211647371 ) );
     chain.Append( VECTOR2I( 152267311, 211651426 ) );
@@ -1859,8 +1830,7 @@ BOOST_AUTO_TEST_CASE( SelfIntersecting_ClosedFigureEight )
 BOOST_AUTO_TEST_CASE( SelfIntersecting_VertexOnSegment )
 {
     // Third vertex lies exactly on the first segment
-    SHAPE_LINE_CHAIN chain( { { 0, 0 }, { 20000, 0 }, { 20000, 10000 }, { 10000, 0 },
-                              { 10000, -10000 } } );
+    SHAPE_LINE_CHAIN chain( { { 0, 0 }, { 20000, 0 }, { 20000, 10000 }, { 10000, 0 }, { 10000, -10000 } } );
 
     auto result = chain.SelfIntersecting();
     BOOST_REQUIRE( result.has_value() );
@@ -1889,8 +1859,7 @@ BOOST_AUTO_TEST_CASE( SelfIntersecting_SinglePoint )
 BOOST_AUTO_TEST_CASE( SelfIntersecting_AdjacentSegmentsIgnored )
 {
     // A simple zigzag where adjacent segments share endpoints but don't self-intersect
-    SHAPE_LINE_CHAIN chain( { { 0, 0 }, { 5000, 10000 }, { 10000, 0 }, { 15000, 10000 },
-                              { 20000, 0 } } );
+    SHAPE_LINE_CHAIN chain( { { 0, 0 }, { 5000, 10000 }, { 10000, 0 }, { 15000, 10000 }, { 20000, 0 } } );
 
     BOOST_CHECK( !chain.SelfIntersecting() );
 }
@@ -1919,9 +1888,8 @@ BOOST_AUTO_TEST_CASE( SelfIntersecting_ClosedLastFirstNotFalsePositive )
 BOOST_AUTO_TEST_CASE( SelfIntersecting_SpatiallyDistant )
 {
     // Segments are far apart spatially, exercising the bbox rejection path
-    SHAPE_LINE_CHAIN chain( { { 0, 0 }, { 1000, 0 },
-                              { 1000, 1000000 }, { 2000, 1000000 },
-                              { 2000, 2000000 }, { 3000, 2000000 } } );
+    SHAPE_LINE_CHAIN chain(
+            { { 0, 0 }, { 1000, 0 }, { 1000, 1000000 }, { 2000, 1000000 }, { 2000, 2000000 }, { 3000, 2000000 } } );
 
     BOOST_CHECK( !chain.SelfIntersecting() );
 }

@@ -40,12 +40,11 @@ extern const wxAuiPaneInfo& defaultDesignBlocksPaneInfo( wxWindow* aWindow );
 extern const wxAuiPaneInfo& defaultRemoteSymbolPaneInfo( wxWindow* aWindow );
 
 
-
 enum LINE_MODE
 {
-    LINE_MODE_FREE          = 0,
-    LINE_MODE_90            = 1,
-    LINE_MODE_45            = 2,
+    LINE_MODE_FREE = 0,
+    LINE_MODE_90 = 1,
+    LINE_MODE_45 = 2,
 
     LINE_MODE_COUNT,
 };
@@ -63,56 +62,56 @@ class EESCHEMA_SETTINGS : public APP_SETTINGS_BASE
 public:
     struct APPEARANCE
     {
-        bool footprint_preview;
-        bool print_sheet_reference;
+        bool     footprint_preview;
+        bool     print_sheet_reference;
         wxString default_font;
-        bool show_hidden_pins;
-        bool show_hidden_fields;
-        bool show_remapped_pin_numbers;
-        bool show_directive_labels;
-        bool mark_sim_exclusions;
-        bool show_erc_warnings;
-        bool show_erc_errors;
-        bool show_erc_exclusions;
-        bool show_op_voltages;
-        bool show_op_currents;
-        bool show_pin_alt_icons;
-        bool show_illegal_symbol_lib_dialog;
-        bool show_page_limits;
-        bool show_sexpr_file_convert_warning;
-        bool show_sheet_filename_case_sensitivity_dialog;
+        bool     show_hidden_pins;
+        bool     show_hidden_fields;
+        bool     show_remapped_pin_numbers;
+        bool     show_directive_labels;
+        bool     mark_sim_exclusions;
+        bool     show_erc_warnings;
+        bool     show_erc_errors;
+        bool     show_erc_exclusions;
+        bool     show_op_voltages;
+        bool     show_op_currents;
+        bool     show_pin_alt_icons;
+        bool     show_illegal_symbol_lib_dialog;
+        bool     show_page_limits;
+        bool     show_sexpr_file_convert_warning;
+        bool     show_sheet_filename_case_sensitivity_dialog;
     };
 
     struct AUI_PANELS
     {
-        int  hierarchy_panel_docked_width;  // width of hierarchy tree panel and pane when docked
-        int  hierarchy_panel_docked_height; // height of hierarchy tree panel and pane when docked
-        int  hierarchy_panel_float_width;   // width of hierarchy tree panel when floating
-        int  hierarchy_panel_float_height;  // height of hierarchy tree panel when floating
-        int  search_panel_height;           // height of the search panel
-        int  search_panel_width;            // width of the search panel
-        int  search_panel_dock_direction;   // docking direction of the search panel
-        bool schematic_hierarchy_float;     // show hierarchy tree panel as floating
-        bool show_schematic_hierarchy;      // show hierarchy tree pane
-        bool show_search;                   // show the search panel
-        wxSize net_nav_panel_docked_size;
+        int     hierarchy_panel_docked_width;  // width of hierarchy tree panel and pane when docked
+        int     hierarchy_panel_docked_height; // height of hierarchy tree panel and pane when docked
+        int     hierarchy_panel_float_width;   // width of hierarchy tree panel when floating
+        int     hierarchy_panel_float_height;  // height of hierarchy tree panel when floating
+        int     search_panel_height;           // height of the search panel
+        int     search_panel_width;            // width of the search panel
+        int     search_panel_dock_direction;   // docking direction of the search panel
+        bool    schematic_hierarchy_float;     // show hierarchy tree panel as floating
+        bool    show_schematic_hierarchy;      // show hierarchy tree pane
+        bool    show_search;                   // show the search panel
+        wxSize  net_nav_panel_docked_size;
         wxPoint net_nav_panel_float_pos;
-        wxSize net_nav_panel_float_size;
-        bool float_net_nav_panel;
-        bool show_net_nav_panel;
-        bool net_nav_search_mode_wildcard;  // true = wildcard search, false = regex search
-        int  properties_panel_width;
-        float properties_splitter;
-        bool show_properties;
+        wxSize  net_nav_panel_float_size;
+        bool    float_net_nav_panel;
+        bool    show_net_nav_panel;
+        bool    net_nav_search_mode_wildcard; // true = wildcard search, false = regex search
+        int     properties_panel_width;
+        float   properties_splitter;
+        bool    show_properties;
         bool    show_git_commit_pane;
-        bool design_blocks_show;
-        int  design_blocks_panel_docked_width;
-        int  design_blocks_panel_float_width;
-        int  design_blocks_panel_float_height;
-        bool remote_symbol_show;
-        int  remote_symbol_panel_docked_width;
-        int  remote_symbol_panel_float_width;
-        int  remote_symbol_panel_float_height;
+        bool    design_blocks_show;
+        int     design_blocks_panel_docked_width;
+        int     design_blocks_panel_float_width;
+        int     design_blocks_panel_float_height;
+        bool    remote_symbol_show;
+        int     remote_symbol_panel_docked_width;
+        int     remote_symbol_panel_float_width;
+        int     remote_symbol_panel_float_height;
     };
 
     struct AUTOPLACE_FIELDS
@@ -129,7 +128,8 @@ public:
         BOM_PLUGIN_SETTINGS( const wxString& aName, const wxString& aPath ) :
                 name( aName ),
                 path( aPath )
-        {}
+        {
+        }
 
         wxString name;
         wxString path;
@@ -143,7 +143,8 @@ public:
         NETLIST_PLUGIN_SETTINGS( const wxString& aName, const wxString& aPath ) :
                 name( aName ),
                 path( aPath )
-        {}
+        {
+        }
 
         wxString name;
         wxString path;
@@ -152,32 +153,32 @@ public:
 
     struct DRAWING
     {
-        int                 default_bus_thickness;
-        int                 default_junction_size;
-        int                 default_line_thickness;
-        int                 default_repeat_offset_x;
-        int                 default_repeat_offset_y;
-        int                 default_wire_thickness;
-        int                 default_text_size;
-        int                 pin_symbol_size;
-        double              text_offset_ratio;
-        COLOR4D             default_sheet_border_color;
-        COLOR4D             default_sheet_background_color;
-        POWER_SYMBOLS       new_power_symbols;
-        int                 line_mode;
-        ARC_EDIT_MODE       arc_edit_mode;
-        int                 repeat_label_increment;
-        bool                intersheets_ref_show;
-        bool                intersheets_ref_own_page;
-        bool                intersheets_ref_short;
-        wxString            intersheets_ref_prefix;
-        wxString            intersheets_ref_suffix;
-        bool                auto_start_wires;
-        bool                auto_place_sheet_pins;
+        int           default_bus_thickness;
+        int           default_junction_size;
+        int           default_line_thickness;
+        int           default_repeat_offset_x;
+        int           default_repeat_offset_y;
+        int           default_wire_thickness;
+        int           default_text_size;
+        int           pin_symbol_size;
+        double        text_offset_ratio;
+        COLOR4D       default_sheet_border_color;
+        COLOR4D       default_sheet_background_color;
+        POWER_SYMBOLS new_power_symbols;
+        int           line_mode;
+        ARC_EDIT_MODE arc_edit_mode;
+        int           repeat_label_increment;
+        bool          intersheets_ref_show;
+        bool          intersheets_ref_own_page;
+        bool          intersheets_ref_short;
+        wxString      intersheets_ref_prefix;
+        wxString      intersheets_ref_suffix;
+        bool          auto_start_wires;
+        bool          auto_place_sheet_pins;
 
         // Pulldown index for user default junction dot size (e.g. none = 0, smallest = 1, small = 2, etc)
-        int                 junction_size_choice;
-        int                 hop_over_size_choice;
+        int junction_size_choice;
+        int hop_over_size_choice;
     };
 
     struct INPUT
@@ -193,15 +194,15 @@ public:
 
     struct SELECTION
     {
-        int  selection_thickness;
-        int  highlight_thickness;
-        bool draw_selected_children;
-        bool fill_shapes;
-        bool select_pin_selects_symbol;
-        bool highlight_netclass_colors;
+        int    selection_thickness;
+        int    highlight_thickness;
+        bool   draw_selected_children;
+        bool   fill_shapes;
+        bool   select_pin_selects_symbol;
+        bool   highlight_netclass_colors;
         int    highlight_netclass_colors_thickness;
         double highlight_netclass_colors_alpha;
-        int  drag_net_collision_width;
+        int    drag_net_collision_width;
     };
 
     struct PAGE_SETTINGS
@@ -227,23 +228,23 @@ public:
         bool automatic;
         bool recursive;
         bool regroup_units;
-        int scope;
-        int options;
-        int messages_filter;
+        int  scope;
+        int  options;
+        int  messages_filter;
     };
 
     struct PANEL_BOM
     {
-        wxString selected_plugin;
+        wxString                         selected_plugin;
         std::vector<BOM_PLUGIN_SETTINGS> plugins;
     };
 
     struct PANEL_LIB_VIEW
     {
-        int lib_list_width;
-        int cmp_list_width;
-        bool show_pin_electrical_type;
-        bool show_pin_numbers;
+        int             lib_list_width;
+        int             cmp_list_width;
+        bool            show_pin_electrical_type;
+        bool            show_pin_numbers;
         WINDOW_SETTINGS window;
     };
 
@@ -254,11 +255,11 @@ public:
 
     struct PANEL_SYM_CHOOSER
     {
-        int  sash_pos_h;
-        int  sash_pos_v;
-        int  width;
-        int  height;
-        int  sort_mode;
+        int sash_pos_h;
+        int sash_pos_v;
+        int width;
+        int height;
+        int sort_mode;
     };
 
     struct DIALOG_ERC
@@ -342,39 +343,39 @@ private:
 
     static std::vector<BOM_PLUGIN_SETTINGS> bomSettingsFromJson( const nlohmann::json& aObj );
 
-    nlohmann::json netlistSettingsToJson() const;
+    nlohmann::json                              netlistSettingsToJson() const;
     static std::vector<NETLIST_PLUGIN_SETTINGS> netlistSettingsFromJson( const nlohmann::json& aObj );
 
 public:
-    APPEARANCE                m_Appearance;
-    AUI_PANELS                m_AuiPanels;
-    REMOTE_PROVIDER_SETTINGS  m_RemoteSymbol;
+    APPEARANCE               m_Appearance;
+    AUI_PANELS               m_AuiPanels;
+    REMOTE_PROVIDER_SETTINGS m_RemoteSymbol;
 
-    DRAWING                   m_Drawing;
-    INPUT                     m_Input;
-    AUTOPLACE_FIELDS          m_AutoplaceFields;
-    SELECTION                 m_Selection;
-    SNAP_INFERENCE_SETTINGS   m_SnapInference;
+    DRAWING                 m_Drawing;
+    INPUT                   m_Input;
+    AUTOPLACE_FIELDS        m_AutoplaceFields;
+    SELECTION               m_Selection;
+    SNAP_INFERENCE_SETTINGS m_SnapInference;
 
-    PAGE_SETTINGS             m_PageSettings;
-    PANEL_ANNOTATE            m_AnnotatePanel;
-    PANEL_BOM                 m_BomPanel;
+    PAGE_SETTINGS  m_PageSettings;
+    PANEL_ANNOTATE m_AnnotatePanel;
+    PANEL_BOM      m_BomPanel;
 
-    FIELDS_TABLE_SETTINGS     m_FieldEditorPanel;
-    PANEL_LIB_VIEW            m_LibViewPanel;
-    PANEL_NETLIST             m_NetlistPanel;
-    PANEL_SYM_CHOOSER         m_SymChooserPanel;
+    FIELDS_TABLE_SETTINGS m_FieldEditorPanel;
+    PANEL_LIB_VIEW        m_LibViewPanel;
+    PANEL_NETLIST         m_NetlistPanel;
+    PANEL_SYM_CHOOSER     m_SymChooserPanel;
 
-    FIND_REPLACE_EXTRA        m_FindReplaceExtra;
-    DIALOG_ERC                m_ERCDialog;
-    DIALOG_CHANGE_SYMBOLS     m_ChangeSymbols;
+    FIND_REPLACE_EXTRA    m_FindReplaceExtra;
+    DIALOG_ERC            m_ERCDialog;
+    DIALOG_CHANGE_SYMBOLS m_ChangeSymbols;
 
-    SIMULATOR                 m_Simulator;
+    SIMULATOR m_Simulator;
 
-    bool                      m_RescueNeverShow;
+    bool m_RescueNeverShow;
 
     /// Database columns the user mapped to each library role, most recent first, used to autofill
     std::map<std::string, std::vector<std::string>> m_DatabaseColumnChoices;
 
-    wxString                  m_lastSymbolLibDir;
+    wxString m_lastSymbolLibDir;
 };

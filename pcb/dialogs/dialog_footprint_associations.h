@@ -35,7 +35,7 @@ class DIALOG_FOOTPRINT_ASSOCIATIONS : public DIALOG_FOOTPRINT_ASSOCIATIONS_BASE
 {
 public:
     DIALOG_FOOTPRINT_ASSOCIATIONS( PCB_BASE_FRAME* aFrame, FOOTPRINT* aFootprint );
-    ~DIALOG_FOOTPRINT_ASSOCIATIONS() { }
+    ~DIALOG_FOOTPRINT_ASSOCIATIONS() {}
 
     /// Get data from the PCB board and print it to dialog
     bool TransferDataToWindow() override;

@@ -24,13 +24,11 @@
 
 bool TOOL_EVT_UTILS::IsRotateToolEvt( const TOOL_EVENT& aEvt )
 {
-    return aEvt.IsAction( &PCB_ACTIONS::rotateCw )
-            || aEvt.IsAction( &PCB_ACTIONS::rotateCcw );
+    return aEvt.IsAction( &PCB_ACTIONS::rotateCw ) || aEvt.IsAction( &PCB_ACTIONS::rotateCcw );
 }
 
 
-EDA_ANGLE TOOL_EVT_UTILS::GetEventRotationAngle( const PCB_BASE_EDIT_FRAME& aFrame,
-                                                 const TOOL_EVENT& aEvent )
+EDA_ANGLE TOOL_EVT_UTILS::GetEventRotationAngle( const PCB_BASE_EDIT_FRAME& aFrame, const TOOL_EVENT& aEvent )
 {
     wxASSERT_MSG( IsRotateToolEvt( aEvent ), wxT( "Expected rotation event" ) );
 

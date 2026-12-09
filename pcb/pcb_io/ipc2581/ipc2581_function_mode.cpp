@@ -30,38 +30,38 @@ namespace IPC2581
 namespace
 {
 
-// Each layerFunction value that KiCad writes with its Table 4 schema section
-constexpr std::array<std::pair<const char*, SECTION>, 27> LAYER_FUNCTION_SECTIONS = { {
-        // EDGE_CHAMFER is in section 4.1.1.10 and in section 4.1.1.15
-        // Table 4 makes R necessary for FABRICATION but F is optional
-        { "DRILL",                  SECTION::DRILL_ROUT },
-        { "ROUT",                   SECTION::DRILL_ROUT },
-        { "V_CUT",                  SECTION::DRILL_ROUT },
-        { "EDGE_CHAMFER",           SECTION::DRILL_ROUT },
-        { "SOLDERMASK",             SECTION::SOLDERMASK },
-        { "SOLDERPASTE",            SECTION::SOLDERPASTE },
-        { "SILKSCREEN",             SECTION::SILKSCREEN },
-        { "LEGEND",                 SECTION::SILKSCREEN },
-        { "DOCUMENT",               SECTION::DOCUMENTATION },
-        { "GRAPHIC",                SECTION::DOCUMENTATION },
-        { "BOARD_OUTLINE",          SECTION::DOCUMENTATION },
-        { "REWORK",                 SECTION::DOCUMENTATION },
-        { "FIXTURE",                SECTION::DOCUMENTATION },
-        { "PROBE",                  SECTION::DOCUMENTATION },
-        { "COURTYARD",              SECTION::DOCUMENTATION },
-        { "ASSEMBLY",               SECTION::COMPONENTS },
-        { "COATINGCOND",            SECTION::MISC_FAB },
-        { "COATINGNONCOND",         SECTION::MISC_FAB },
-        { "CONDUCTIVE_ADHESIVE",    SECTION::MISC_FAB },
-        { "GLUE",                   SECTION::MISC_FAB },
-        { "HOLEFILL",               SECTION::MISC_FAB },
-        { "SOLDERBUMP",             SECTION::MISC_FAB },
-        { "THIEVING_KEEP_INOUT",    SECTION::MISC_FAB },
-        { "EDGE_PLATING",           SECTION::MISC_FAB },
-        { "STIFFENER",              SECTION::MISC_FAB },
-        { "CAPACITIVE",             SECTION::MISC_FAB },
-        { "RESISTIVE",              SECTION::MISC_FAB },
-} };
+    // Each layerFunction value that KiCad writes with its Table 4 schema section
+    constexpr std::array<std::pair<const char*, SECTION>, 27> LAYER_FUNCTION_SECTIONS = { {
+            // EDGE_CHAMFER is in section 4.1.1.10 and in section 4.1.1.15
+            // Table 4 makes R necessary for FABRICATION but F is optional
+            { "DRILL", SECTION::DRILL_ROUT },
+            { "ROUT", SECTION::DRILL_ROUT },
+            { "V_CUT", SECTION::DRILL_ROUT },
+            { "EDGE_CHAMFER", SECTION::DRILL_ROUT },
+            { "SOLDERMASK", SECTION::SOLDERMASK },
+            { "SOLDERPASTE", SECTION::SOLDERPASTE },
+            { "SILKSCREEN", SECTION::SILKSCREEN },
+            { "LEGEND", SECTION::SILKSCREEN },
+            { "DOCUMENT", SECTION::DOCUMENTATION },
+            { "GRAPHIC", SECTION::DOCUMENTATION },
+            { "BOARD_OUTLINE", SECTION::DOCUMENTATION },
+            { "REWORK", SECTION::DOCUMENTATION },
+            { "FIXTURE", SECTION::DOCUMENTATION },
+            { "PROBE", SECTION::DOCUMENTATION },
+            { "COURTYARD", SECTION::DOCUMENTATION },
+            { "ASSEMBLY", SECTION::COMPONENTS },
+            { "COATINGCOND", SECTION::MISC_FAB },
+            { "COATINGNONCOND", SECTION::MISC_FAB },
+            { "CONDUCTIVE_ADHESIVE", SECTION::MISC_FAB },
+            { "GLUE", SECTION::MISC_FAB },
+            { "HOLEFILL", SECTION::MISC_FAB },
+            { "SOLDERBUMP", SECTION::MISC_FAB },
+            { "THIEVING_KEEP_INOUT", SECTION::MISC_FAB },
+            { "EDGE_PLATING", SECTION::MISC_FAB },
+            { "STIFFENER", SECTION::MISC_FAB },
+            { "CAPACITIVE", SECTION::MISC_FAB },
+            { "RESISTIVE", SECTION::MISC_FAB },
+    } };
 
 
 } // namespace
@@ -82,33 +82,26 @@ std::optional<SECTION> SectionForBoardLayer( PCB_LAYER_ID aLayer )
     switch( aLayer )
     {
     case F_Adhes:
-    case B_Adhes:
-        return SECTION::MISC_FAB;
+    case B_Adhes: return SECTION::MISC_FAB;
 
     case F_Paste:
-    case B_Paste:
-        return SECTION::SOLDERPASTE;
+    case B_Paste: return SECTION::SOLDERPASTE;
 
     case F_SilkS:
-    case B_SilkS:
-        return SECTION::SILKSCREEN;
+    case B_SilkS: return SECTION::SILKSCREEN;
 
     case F_Mask:
-    case B_Mask:
-        return SECTION::SOLDERMASK;
+    case B_Mask: return SECTION::SOLDERMASK;
 
-    case Edge_Cuts:
-        return SECTION::PROFILE;
+    case Edge_Cuts: return SECTION::PROFILE;
 
     case F_CrtYd:
     case B_CrtYd:
-    case Margin:
-        return SECTION::DOCUMENTATION;
+    case Margin: return SECTION::DOCUMENTATION;
 
     // Section 4.1.1.4 puts layerFunction ASSEMBLY in Component Assembly Data
     case F_Fab:
-    case B_Fab:
-        return SECTION::COMPONENTS;
+    case B_Fab: return SECTION::COMPONENTS;
 
     default:
         if( IsUserLayer( aLayer ) )
@@ -119,8 +112,7 @@ std::optional<SECTION> SectionForBoardLayer( PCB_LAYER_ID aLayer )
 }
 
 
-std::optional<SECTION> SectionForLayerFunction( const wxString& aLayerFunction,
-                                                const wxString& aSide )
+std::optional<SECTION> SectionForLayerFunction( const wxString& aLayerFunction, const wxString& aSide )
 {
     for( const auto& entry : LAYER_FUNCTION_SECTIONS )
     {
@@ -133,15 +125,14 @@ std::optional<SECTION> SectionForLayerFunction( const wxString& aLayerFunction,
 
     // Revision B writes EMBEDDED_COMPONENT and revision C writes COMPONENT_EMBEDDED
     // because why not?
-    if( aLayerFunction.StartsWith( wxT( "COMPONENT" ) )
-        || aLayerFunction == wxT( "EMBEDDED_COMPONENT" ) )
+    if( aLayerFunction.StartsWith( wxT( "COMPONENT" ) ) || aLayerFunction == wxT( "EMBEDDED_COMPONENT" ) )
     {
         return SECTION::COMPONENTS;
     }
 
     // Sections 4.1.1.12 and 4.1.1.13 divide the conductor functions by side
     static const std::array<const char*, 6> conductors = { "CONDUCTOR", "CONDFILM", "CONDFOIL",
-                                                           "PLANE", "SIGNAL", "MIXED" };
+                                                           "PLANE",     "SIGNAL",   "MIXED" };
 
     for( const char* function : conductors )
     {
@@ -150,8 +141,7 @@ std::optional<SECTION> SectionForLayerFunction( const wxString& aLayerFunction,
             if( aSide == wxT( "INTERNAL" ) )
                 return SECTION::INNER_COPPER;
 
-            return aSide.IsEmpty() ? std::nullopt
-                                   : std::optional<SECTION>( SECTION::OUTER_COPPER );
+            return aSide.IsEmpty() ? std::nullopt : std::optional<SECTION>( SECTION::OUTER_COPPER );
         }
     }
 
@@ -170,8 +160,8 @@ RESOLVE_RESULT ResolveSections( REVISION aRevision, MODE aMode, const SECTION_SE
     }
 
     // A requested section stays only if the function mode makes it optional
-    result.m_included = ( ( aRequested & OptionalSections( aMode ) ) | RequiredSections( aMode ) )
-                        & ~UnsupportedSections();
+    result.m_included =
+            ( ( aRequested & OptionalSections( aMode ) ) | RequiredSections( aMode ) ) & ~UnsupportedSections();
 
     if( result.m_included.none() )
     {
@@ -189,17 +179,15 @@ RESOLVE_RESULT ResolveSections( REVISION aRevision, MODE aMode, const SECTION_SE
     // You cannot remove it and it must not dangle
     if( haveComponents && !haveOuterCopper )
     {
-        result.m_conflicts.push_back(
-                { SECTION::COMPONENTS, SECTION::OUTER_COPPER,
-                  _( "Cannot export assembly data without outer copper layers." ) } );
+        result.m_conflicts.push_back( { SECTION::COMPONENTS, SECTION::OUTER_COPPER,
+                                        _( "Cannot export assembly data without outer copper layers." ) } );
     }
 
     // Each physical net point names an outer copper layer
     if( result.m_included.Contains( SECTION::PHYSICAL_NET ) && !haveOuterCopper )
     {
-        result.m_conflicts.push_back(
-                { SECTION::PHYSICAL_NET, SECTION::OUTER_COPPER,
-                  _( "Cannot export physical netlist without outer copper layers." ) } );
+        result.m_conflicts.push_back( { SECTION::PHYSICAL_NET, SECTION::OUTER_COPPER,
+                                        _( "Cannot export physical netlist without outer copper layers." ) } );
     }
 
     if( !havePadstacks )
@@ -230,10 +218,9 @@ RESOLVE_RESULT ResolveSections( REVISION aRevision, MODE aMode, const SECTION_SE
         // Can't remove Component@packageRef in RevB
         if( haveComponents && !havePackages )
         {
-            result.m_conflicts.push_back(
-                    { SECTION::COMPONENTS, SECTION::PACKAGES,
-                      _( "Component assembly data cannot be exported without component "
-                         "packages in IPC-2581B." ) } );
+            result.m_conflicts.push_back( { SECTION::COMPONENTS, SECTION::PACKAGES,
+                                            _( "Component assembly data cannot be exported without component "
+                                               "packages in IPC-2581B." ) } );
         }
 
         // We need component for RefDes and we store this in PinRef

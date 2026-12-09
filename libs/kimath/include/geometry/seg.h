@@ -23,11 +23,11 @@
 #ifndef __SEG_H
 #define __SEG_H
 
-#include <math.h>                       // for sqrt
-#include <stdlib.h>                     // for abs
+#include <math.h>   // for sqrt
+#include <stdlib.h> // for abs
 #include <optional>
-#include <ostream>                      // for operator<<, ostream, basic_os...
-#include <type_traits>                  // for swap
+#include <ostream>     // for operator<<, ostream, basic_os...
+#include <type_traits> // for swap
 
 #include <math/vector2d.h>
 #include <geometry/eda_angle.h>
@@ -48,17 +48,14 @@ public:
     /**
      * Create an empty (0, 0) segment.
      */
-    SEG()
-    {
-        m_index = -1;
-    }
+    SEG() { m_index = -1; }
 
     /**
      * Create a segment between (aX1, aY1) and (aX2, aY2).
      */
     SEG( int aX1, int aY1, int aX2, int aY2 ) :
-        A( VECTOR2I( aX1, aY1 ) ),
-        B( VECTOR2I( aX2, aY2 ) )
+            A( VECTOR2I( aX1, aY1 ) ),
+            B( VECTOR2I( aX2, aY2 ) )
     {
         m_index = -1;
     }
@@ -67,8 +64,8 @@ public:
      * Create a segment between (aA) and (aB).
      */
     SEG( const VECTOR2I& aA, const VECTOR2I& aB ) :
-        A( aA ),
-        B( aB )
+            A( aA ),
+            B( aB )
     {
         m_index = -1;
     }
@@ -81,8 +78,8 @@ public:
      * @param aIndex index of the segment within the parent shape
      */
     SEG( const VECTOR2I& aA, const VECTOR2I& aB, int aIndex ) :
-        A( aA ),
-        B( aB )
+            A( aA ),
+            B( aB )
     {
         m_index = aIndex;
     }
@@ -91,9 +88,9 @@ public:
      * Copy constructor.
      */
     SEG( const SEG& aSeg ) :
-        A( aSeg.A ),
-        B( aSeg.B ),
-        m_index( aSeg.m_index )
+            A( aSeg.A ),
+            B( aSeg.B ),
+            m_index( aSeg.m_index )
     {
     }
 
@@ -106,20 +103,11 @@ public:
         return *this;
     }
 
-    bool operator==( const SEG& aSeg ) const
-    {
-        return (A == aSeg.A && B == aSeg.B) ;
-    }
+    bool operator==( const SEG& aSeg ) const { return ( A == aSeg.A && B == aSeg.B ); }
 
-    bool operator!=( const SEG& aSeg ) const
-    {
-        return (A != aSeg.A || B != aSeg.B);
-    }
+    bool operator!=( const SEG& aSeg ) const { return ( A != aSeg.A || B != aSeg.B ); }
 
-    static SEG::ecoord Square( int a )
-    {
-        return ecoord( a ) * a;
-    }
+    static SEG::ecoord Square( int a ) { return ecoord( a ) * a; }
 
     /**
      * Compute the perpendicular projection point of aP on a line passing through
@@ -174,7 +162,7 @@ public:
      *
      * @return the nearest point
      */
-    const VECTOR2I NearestPoint( const SEG &aSeg ) const;
+    const VECTOR2I NearestPoint( const SEG& aSeg ) const;
 
     /**
      * Compute closest points between this segment and \a aSeg.
@@ -203,8 +191,7 @@ public:
      * @param aLines: treat segments as infinite lines
      * @return intersection point, if exists
      */
-    OPT_VECTOR2I Intersect( const SEG& aSeg, bool aIgnoreEndpoints = false,
-                            bool aLines = false ) const;
+    OPT_VECTOR2I Intersect( const SEG& aSeg, bool aIgnoreEndpoints = false, bool aLines = false ) const;
 
     bool Intersects( const SEG& aSeg ) const;
 
@@ -214,10 +201,7 @@ public:
      * @param aSeg segment defining the line to intersect with
      * @return intersection point, if exists
      */
-    OPT_VECTOR2I IntersectLines( const SEG& aSeg ) const
-    {
-        return Intersect( aSeg, false, true );
-    }
+    OPT_VECTOR2I IntersectLines( const SEG& aSeg ) const { return Intersect( aSeg, false, true ); }
 
     /**
      * Check if this segment intersects a line defined by slope \a aSlope and offset \a aOffset.
@@ -358,15 +342,9 @@ public:
      *
      * @return length
      */
-    int Length() const
-    {
-        return ( A - B ).EuclideanNorm();
-    }
+    int Length() const { return ( A - B ).EuclideanNorm(); }
 
-    ecoord SquaredLength() const
-    {
-        return ( A - B ).SquaredEuclideanNorm();
-    }
+    ecoord SquaredLength() const { return ( A - B ).SquaredEuclideanNorm(); }
 
     ecoord TCoef( const VECTOR2I& aP ) const;
 
@@ -376,28 +354,16 @@ public:
      *
      * @return index value
      */
-    int Index() const
-    {
-        return m_index;
-    }
+    int Index() const { return m_index; }
 
     bool Contains( const VECTOR2I& aP, int aSqDistanceThreshold = 3 ) const;
 
-    void Reverse()
-    {
-        std::swap( A, B );
-    }
+    void Reverse() { std::swap( A, B ); }
 
-    SEG Reversed() const
-    {
-        return SEG( B, A );
-    }
+    SEG Reversed() const { return SEG( B, A ); }
 
     /// Returns the center point of the line
-    VECTOR2I Center() const
-    {
-        return A + ( B - A ) / 2;
-    }
+    VECTOR2I Center() const { return A + ( B - A ) / 2; }
 
     bool operator<( const SEG& aSeg ) const
     {
@@ -408,7 +374,6 @@ public:
     }
 
 private:
-
     bool checkCollinearOverlap( const SEG& aSeg, bool useXAxis, bool aIgnoreEndpoints, VECTOR2I* aPt ) const;
     bool intersects( const SEG& aSeg, bool aIgnoreEndpoints = false, bool aLines = false,
                      VECTOR2I* aPt = nullptr ) const;
@@ -423,7 +388,7 @@ private:
 inline SEG::ecoord SEG::TCoef( const VECTOR2I& aP ) const
 {
     VECTOR2I d = B - A;
-    return d.Dot( aP - A);
+    return d.Dot( aP - A );
 }
 
 inline std::ostream& operator<<( std::ostream& aStream, const SEG& aSeg )

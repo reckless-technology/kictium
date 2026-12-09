@@ -50,7 +50,7 @@ public:
     virtual BOX2D GetBoundingBox() const = 0;
 
 protected:
-    int m_parentShapeIndex = -1;
+    int      m_parentShapeIndex = -1;
     wxString m_sourceLayer;
 };
 
@@ -59,19 +59,15 @@ class IMPORTED_LINE : public IMPORTED_SHAPE
 {
 public:
     IMPORTED_LINE( const VECTOR2D& aStart, const VECTOR2D& aEnd, const IMPORTED_STROKE& aStroke ) :
-            m_start( aStart ), m_end( aEnd ), m_stroke( aStroke )
+            m_start( aStart ),
+            m_end( aEnd ),
+            m_stroke( aStroke )
     {
     }
 
-    void ImportTo( GRAPHICS_IMPORTER& aImporter ) const override
-    {
-        aImporter.AddLine( m_start, m_end, m_stroke );
-    }
+    void ImportTo( GRAPHICS_IMPORTER& aImporter ) const override { aImporter.AddLine( m_start, m_end, m_stroke ); }
 
-    virtual std::unique_ptr<IMPORTED_SHAPE> clone() const override
-    {
-        return std::make_unique<IMPORTED_LINE>( *this );
-    }
+    virtual std::unique_ptr<IMPORTED_SHAPE> clone() const override { return std::make_unique<IMPORTED_LINE>( *this ); }
 
     void Transform( const MATRIX3x3D& aTransform, const VECTOR2D& aTranslation ) override
     {
@@ -97,10 +93,13 @@ private:
 class IMPORTED_CIRCLE : public IMPORTED_SHAPE
 {
 public:
-    IMPORTED_CIRCLE( const VECTOR2D& aCenter, double aRadius, const IMPORTED_STROKE& aStroke,
-                     bool aFilled, const COLOR4D& aFillColor ) :
+    IMPORTED_CIRCLE( const VECTOR2D& aCenter, double aRadius, const IMPORTED_STROKE& aStroke, bool aFilled,
+                     const COLOR4D& aFillColor ) :
             m_center( aCenter ),
-            m_radius( aRadius ), m_stroke( aStroke ), m_filled( aFilled ), m_fillColor( aFillColor )
+            m_radius( aRadius ),
+            m_stroke( aStroke ),
+            m_filled( aFilled ),
+            m_fillColor( aFillColor )
     {
     }
 
@@ -148,7 +147,9 @@ public:
     IMPORTED_ARC( const VECTOR2D& aCenter, const VECTOR2D& aStart, const EDA_ANGLE& aAngle,
                   const IMPORTED_STROKE& aStroke ) :
             m_center( aCenter ),
-            m_start( aStart ), m_angle( aAngle ), m_stroke( aStroke )
+            m_start( aStart ),
+            m_angle( aAngle ),
+            m_stroke( aStroke )
     {
     }
 
@@ -157,10 +158,7 @@ public:
         aImporter.AddArc( m_center, m_start, m_angle, m_stroke );
     }
 
-    virtual std::unique_ptr<IMPORTED_SHAPE> clone() const override
-    {
-        return std::make_unique<IMPORTED_ARC>( *this );
-    }
+    virtual std::unique_ptr<IMPORTED_SHAPE> clone() const override { return std::make_unique<IMPORTED_ARC>( *this ); }
 
     void Transform( const MATRIX3x3D& aTransform, const VECTOR2D& aTranslation ) override
     {
@@ -178,9 +176,8 @@ public:
         for( double angle = 0; angle < m_angle.AsDegrees(); angle += 5 )
         {
             EDA_ANGLE ang = EDA_ANGLE( angle );
-            VECTOR2D start = m_center + m_start;
-            VECTOR2D pt = {start.x * ang.Cos() + start.y * ang.Sin(),
-                           start.x * ang.Sin() - start.y * ang.Cos()};
+            VECTOR2D  start = m_center + m_start;
+            VECTOR2D  pt = { start.x * ang.Cos() + start.y * ang.Sin(), start.x * ang.Sin() - start.y * ang.Cos() };
 
             box.Merge( pt );
         }
@@ -199,8 +196,8 @@ private:
 class IMPORTED_POLYGON : public IMPORTED_SHAPE
 {
 public:
-    IMPORTED_POLYGON( const std::vector<VECTOR2D>& aVertices, const IMPORTED_STROKE& aStroke,
-                      bool aFilled, const COLOR4D& aFillColor ) :
+    IMPORTED_POLYGON( const std::vector<VECTOR2D>& aVertices, const IMPORTED_STROKE& aStroke, bool aFilled,
+                      const COLOR4D& aFillColor ) :
             m_vertices( aVertices ),
             m_stroke( aStroke ),
             m_filled( aFilled ),
@@ -255,26 +252,28 @@ private:
 class IMPORTED_TEXT : public IMPORTED_SHAPE
 {
 public:
-    IMPORTED_TEXT( const VECTOR2D& aOrigin, const wxString& aText, double aHeight, double aWidth,
-                   double aThickness, double aOrientation, GR_TEXT_H_ALIGN_T aHJustify,
-                   GR_TEXT_V_ALIGN_T aVJustify, const COLOR4D& aColor ) :
+    IMPORTED_TEXT( const VECTOR2D& aOrigin, const wxString& aText, double aHeight, double aWidth, double aThickness,
+                   double aOrientation, GR_TEXT_H_ALIGN_T aHJustify, GR_TEXT_V_ALIGN_T aVJustify,
+                   const COLOR4D& aColor ) :
             m_origin( aOrigin ),
-            m_text( aText ), m_height( aHeight ), m_width( aWidth ), m_thickness( aThickness ),
-            m_orientation( aOrientation ), m_hJustify( aHJustify ), m_vJustify( aVJustify ),
+            m_text( aText ),
+            m_height( aHeight ),
+            m_width( aWidth ),
+            m_thickness( aThickness ),
+            m_orientation( aOrientation ),
+            m_hJustify( aHJustify ),
+            m_vJustify( aVJustify ),
             m_color( aColor )
     {
     }
 
     void ImportTo( GRAPHICS_IMPORTER& aImporter ) const override
     {
-        aImporter.AddText( m_origin, m_text, m_height, m_width, m_thickness, m_orientation,
-                           m_hJustify, m_vJustify, m_color );
+        aImporter.AddText( m_origin, m_text, m_height, m_width, m_thickness, m_orientation, m_hJustify, m_vJustify,
+                           m_color );
     }
 
-    virtual std::unique_ptr<IMPORTED_SHAPE> clone() const override
-    {
-        return std::make_unique<IMPORTED_TEXT>( *this );
-    }
+    virtual std::unique_ptr<IMPORTED_SHAPE> clone() const override { return std::make_unique<IMPORTED_TEXT>( *this ); }
 
     void Transform( const MATRIX3x3D& aTransform, const VECTOR2D& aTranslation ) override
     {
@@ -310,11 +309,12 @@ private:
 class IMPORTED_SPLINE : public IMPORTED_SHAPE
 {
 public:
-    IMPORTED_SPLINE( const VECTOR2D& aStart, const VECTOR2D& aBezierControl1,
-                     const VECTOR2D& aBezierControl2, const VECTOR2D& aEnd,
-                     const IMPORTED_STROKE& aStroke ) :
+    IMPORTED_SPLINE( const VECTOR2D& aStart, const VECTOR2D& aBezierControl1, const VECTOR2D& aBezierControl2,
+                     const VECTOR2D& aEnd, const IMPORTED_STROKE& aStroke ) :
             m_start( aStart ),
-            m_bezierControl1( aBezierControl1 ), m_bezierControl2( aBezierControl2 ), m_end( aEnd ),
+            m_bezierControl1( aBezierControl1 ),
+            m_bezierControl2( aBezierControl2 ),
+            m_end( aEnd ),
             m_stroke( aStroke )
     {
     }
@@ -483,26 +483,23 @@ public:
 
     const wxString& GetCurrentSourceLayer() const { return m_currentSourceLayer; }
 
-    void AddLine( const VECTOR2D& aStart, const VECTOR2D& aEnd,
-                  const IMPORTED_STROKE& aStroke ) override;
+    void AddLine( const VECTOR2D& aStart, const VECTOR2D& aEnd, const IMPORTED_STROKE& aStroke ) override;
 
-    void AddCircle( const VECTOR2D& aCenter, double aRadius, const IMPORTED_STROKE& aStroke,
-                    bool aFilled, const COLOR4D& aFillColor = COLOR4D::UNSPECIFIED ) override;
+    void AddCircle( const VECTOR2D& aCenter, double aRadius, const IMPORTED_STROKE& aStroke, bool aFilled,
+                    const COLOR4D& aFillColor = COLOR4D::UNSPECIFIED ) override;
 
     void AddArc( const VECTOR2D& aCenter, const VECTOR2D& aStart, const EDA_ANGLE& aAngle,
                  const IMPORTED_STROKE& aStroke ) override;
 
-    void AddPolygon( const std::vector<VECTOR2D>& aVertices, const IMPORTED_STROKE& aStroke,
-                     bool aFilled, const COLOR4D& aFillColor = COLOR4D::UNSPECIFIED ) override;
+    void AddPolygon( const std::vector<VECTOR2D>& aVertices, const IMPORTED_STROKE& aStroke, bool aFilled,
+                     const COLOR4D& aFillColor = COLOR4D::UNSPECIFIED ) override;
 
-    void AddText( const VECTOR2D& aOrigin, const wxString& aText, double aHeight, double aWidth,
-                  double aThickness, double aOrientation, GR_TEXT_H_ALIGN_T aHJustify,
-                  GR_TEXT_V_ALIGN_T aVJustify,
-                  const COLOR4D&    aColor = COLOR4D::UNSPECIFIED ) override;
+    void AddText( const VECTOR2D& aOrigin, const wxString& aText, double aHeight, double aWidth, double aThickness,
+                  double aOrientation, GR_TEXT_H_ALIGN_T aHJustify, GR_TEXT_V_ALIGN_T aVJustify,
+                  const COLOR4D& aColor = COLOR4D::UNSPECIFIED ) override;
 
-    void AddSpline( const VECTOR2D& aStart, const VECTOR2D& aBezierControl1,
-                    const VECTOR2D& aBezierControl2, const VECTOR2D& aEnd,
-                    const IMPORTED_STROKE& aStroke ) override;
+    void AddSpline( const VECTOR2D& aStart, const VECTOR2D& aBezierControl1, const VECTOR2D& aBezierControl2,
+                    const VECTOR2D& aEnd, const IMPORTED_STROKE& aStroke ) override;
 
     void AddEllipse( const VECTOR2D& aCenter, double aMajorRadius, double aMinorRadius, const EDA_ANGLE& aRotation,
                      const IMPORTED_STROKE& aStroke, bool aFilled,

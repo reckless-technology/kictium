@@ -38,149 +38,140 @@ namespace MODEL_SUBSTITUTION
 namespace
 {
 
-/// Extensions, ordered by user preference, that identify a "current"
-/// (STEP-era) replacement for a VRML model.  No leading dots.
-const std::vector<wxString>& stepExtensions()
-{
-    static const std::vector<wxString> exts = {
-        wxS( "step" ), wxS( "stp" ), wxS( "stpz" ),
-        wxS( "step.gz" ), wxS( "stp.gz" ),
-        wxS( "iges" ), wxS( "igs" )
-    };
-
-    return exts;
-}
-
-
-/// Dotted, lowercase STEP extensions; matches what we test against file
-/// suffixes.  Built once alongside stepExtensions() to keep the two in sync.
-const std::vector<wxString>& dottedStepExtensions()
-{
-    static const std::vector<wxString> dotted = []
+    /// Extensions, ordered by user preference, that identify a "current"
+    /// (STEP-era) replacement for a VRML model.  No leading dots.
+    const std::vector<wxString>& stepExtensions()
     {
-        std::vector<wxString> result;
-        result.reserve( stepExtensions().size() );
+        static const std::vector<wxString> exts = { wxS( "step" ),   wxS( "stp" ),  wxS( "stpz" ), wxS( "step.gz" ),
+                                                    wxS( "stp.gz" ), wxS( "iges" ), wxS( "igs" ) };
 
-        for( const wxString& ext : stepExtensions() )
-            result.push_back( wxS( "." ) + ext );
+        return exts;
+    }
+
+
+    /// Dotted, lowercase STEP extensions; matches what we test against file
+    /// suffixes.  Built once alongside stepExtensions() to keep the two in sync.
+    const std::vector<wxString>& dottedStepExtensions()
+    {
+        static const std::vector<wxString> dotted = []
+        {
+            std::vector<wxString> result;
+            result.reserve( stepExtensions().size() );
+
+            for( const wxString& ext : stepExtensions() )
+                result.push_back( wxS( "." ) + ext );
+
+            return result;
+        }();
+
+        return dotted;
+    }
+
+
+    bool hasStepExtension( const wxString& aPath )
+    {
+        const wxString lower = aPath.Lower();
+
+        for( const wxString& dotted : dottedStepExtensions() )
+        {
+            if( lower.length() > dotted.length() && lower.Right( dotted.length() ) == dotted )
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+
+    /// Strip any recognised 3D extension (WRL or STEP family) from @p aName and
+    /// lowercase; '-' and ' ' normalise to '_' so that "R_0603" and "R-0603"
+    /// collide.
+    wxString normalizeStem( const wxString& aName )
+    {
+        wxString stem = aName;
+
+        static const wxString stripList[] = { wxS( ".step.gz" ), wxS( ".stp.gz" ), wxS( ".wrl" ),
+                                              wxS( ".wrz" ),     wxS( ".step" ),   wxS( ".stp" ),
+                                              wxS( ".stpz" ),    wxS( ".iges" ),   wxS( ".igs" ) };
+
+        for( const wxString& ext : stripList )
+        {
+            if( stem.length() > ext.length() && stem.Right( ext.length() ).Lower() == ext )
+            {
+                stem = stem.Left( stem.length() - ext.length() );
+                break;
+            }
+        }
+
+        stem.MakeLower();
+
+        stem.Replace( wxS( "-" ), wxS( "_" ) );
+        stem.Replace( wxS( " " ), wxS( "_" ) );
+
+        return stem;
+    }
+
+
+    wxString parentDirName( const wxString& aPath )
+    {
+        wxFileName           fn( aPath );
+        const wxArrayString& dirs = fn.GetDirs();
+
+        return dirs.empty() ? wxString() : dirs.Last();
+    }
+
+
+    /// Collect unique, existing, absolute directory paths that should be scanned
+    /// for STEP siblings.  Mirrors the traversal done by the interactive migration
+    /// dialog's catalog builder so the two agree on where to look.
+    std::vector<wxString> gatherScanDirs( const wxString& aProjectPath, const FILENAME_RESOLVER* aResolver )
+    {
+        std::vector<wxString>        result;
+        std::unordered_set<wxString> seen;
+
+        auto addDir = [&]( const wxString& aDir )
+        {
+            if( aDir.IsEmpty() )
+                return;
+
+            wxFileName norm( aDir, wxEmptyString );
+            norm.Normalize( wxPATH_NORM_ABSOLUTE | wxPATH_NORM_DOTS );
+            const wxString key = norm.GetPath().Lower();
+
+            if( !seen.insert( key ).second )
+                return;
+
+            if( wxDir::Exists( norm.GetPath() ) )
+                result.push_back( norm.GetPath() );
+        };
+
+        if( aResolver )
+        {
+            if( const std::list<SEARCH_PATH>* paths = aResolver->GetPaths() )
+            {
+                for( const SEARCH_PATH& sp : *paths )
+                    addDir( sp.m_Pathexp );
+            }
+        }
+
+        if( !aProjectPath.IsEmpty() )
+        {
+            wxFileName prj3D( aProjectPath, wxEmptyString );
+            prj3D.AppendDir( wxS( "3dshapes" ) );
+            addDir( prj3D.GetPath() );
+        }
+
+        if( COMMON_SETTINGS* common = Pgm().GetCommonSettings() )
+        {
+            for( const wxString& dir : common->m_Extra3DSearchDirs )
+                addDir( dir );
+        }
 
         return result;
-    }();
-
-    return dotted;
-}
-
-
-bool hasStepExtension( const wxString& aPath )
-{
-    const wxString lower = aPath.Lower();
-
-    for( const wxString& dotted : dottedStepExtensions() )
-    {
-        if( lower.length() > dotted.length()
-                && lower.Right( dotted.length() ) == dotted )
-        {
-            return true;
-        }
     }
 
-    return false;
-}
-
-
-/// Strip any recognised 3D extension (WRL or STEP family) from @p aName and
-/// lowercase; '-' and ' ' normalise to '_' so that "R_0603" and "R-0603"
-/// collide.
-wxString normalizeStem( const wxString& aName )
-{
-    wxString stem = aName;
-
-    static const wxString stripList[] = {
-        wxS( ".step.gz" ), wxS( ".stp.gz" ),
-        wxS( ".wrl" ),  wxS( ".wrz" ),
-        wxS( ".step" ), wxS( ".stp" ), wxS( ".stpz" ),
-        wxS( ".iges" ), wxS( ".igs" )
-    };
-
-    for( const wxString& ext : stripList )
-    {
-        if( stem.length() > ext.length()
-                && stem.Right( ext.length() ).Lower() == ext )
-        {
-            stem = stem.Left( stem.length() - ext.length() );
-            break;
-        }
-    }
-
-    stem.MakeLower();
-
-    stem.Replace( wxS( "-" ), wxS( "_" ) );
-    stem.Replace( wxS( " " ), wxS( "_" ) );
-
-    return stem;
-}
-
-
-wxString parentDirName( const wxString& aPath )
-{
-    wxFileName fn( aPath );
-    const wxArrayString& dirs = fn.GetDirs();
-
-    return dirs.empty() ? wxString() : dirs.Last();
-}
-
-
-/// Collect unique, existing, absolute directory paths that should be scanned
-/// for STEP siblings.  Mirrors the traversal done by the interactive migration
-/// dialog's catalog builder so the two agree on where to look.
-std::vector<wxString> gatherScanDirs( const wxString& aProjectPath,
-                                      const FILENAME_RESOLVER* aResolver )
-{
-    std::vector<wxString> result;
-    std::unordered_set<wxString> seen;
-
-    auto addDir = [&]( const wxString& aDir )
-    {
-        if( aDir.IsEmpty() )
-            return;
-
-        wxFileName norm( aDir, wxEmptyString );
-        norm.Normalize( wxPATH_NORM_ABSOLUTE | wxPATH_NORM_DOTS );
-        const wxString key = norm.GetPath().Lower();
-
-        if( !seen.insert( key ).second )
-            return;
-
-        if( wxDir::Exists( norm.GetPath() ) )
-            result.push_back( norm.GetPath() );
-    };
-
-    if( aResolver )
-    {
-        if( const std::list<SEARCH_PATH>* paths = aResolver->GetPaths() )
-        {
-            for( const SEARCH_PATH& sp : *paths )
-                addDir( sp.m_Pathexp );
-        }
-    }
-
-    if( !aProjectPath.IsEmpty() )
-    {
-        wxFileName prj3D( aProjectPath, wxEmptyString );
-        prj3D.AppendDir( wxS( "3dshapes" ) );
-        addDir( prj3D.GetPath() );
-    }
-
-    if( COMMON_SETTINGS* common = Pgm().GetCommonSettings() )
-    {
-        for( const wxString& dir : common->m_Extra3DSearchDirs )
-            addDir( dir );
-    }
-
-    return result;
-}
-
-}  // namespace
+} // namespace
 
 
 bool IsWrlExtension( const wxString& aFilename )
@@ -245,4 +236,4 @@ wxString STEP_CATALOG::FindMatchFor( const wxString& aMissingWrl ) const
     return it->second.front();
 }
 
-}  // namespace MODEL_SUBSTITUTION
+} // namespace MODEL_SUBSTITUTION

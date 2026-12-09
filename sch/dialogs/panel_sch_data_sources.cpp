@@ -39,7 +39,10 @@
 PANEL_SCH_DATA_SOURCES::PANEL_SCH_DATA_SOURCES( wxWindow* aParent, EDA_BASE_FRAME* aFrame ) :
         RESETTABLE_PANEL( aParent ),
         m_frame( aFrame ),
-        m_pcm( std::make_shared<PLUGIN_CONTENT_MANAGER>( []( int ) {} ) ),
+        m_pcm( std::make_shared<PLUGIN_CONTENT_MANAGER>(
+                []( int )
+                {
+                } ) ),
         m_description( nullptr ),
         m_status( nullptr ),
         m_sourcesList( nullptr ),
@@ -104,9 +107,8 @@ void PANEL_SCH_DATA_SOURCES::populateInstalledSources()
 
     for( const PCM_INSTALLATION_ENTRY& entry : m_pcm->GetInstalledPackages() )
     {
-        PCM_PACKAGE_TYPE type = entry.package.category && entry.package.category.value() == PC_FAB
-                                ? PT_FAB
-                                : entry.package.type;
+        PCM_PACKAGE_TYPE type =
+                entry.package.category && entry.package.category.value() == PC_FAB ? PT_FAB : entry.package.type;
 
         if( type != PT_DATASOURCE )
             continue;
@@ -129,10 +131,10 @@ void PANEL_SCH_DATA_SOURCES::populateInstalledSources()
     }
 
     std::sort( entries.begin(), entries.end(),
-            []( const wxString& a, const wxString& b )
-            {
-                return a.CmpNoCase( b ) < 0;
-            } );
+               []( const wxString& a, const wxString& b )
+               {
+                   return a.CmpNoCase( b ) < 0;
+               } );
 
     for( const wxString& label : entries )
         m_sourcesList->Append( label );
@@ -143,8 +145,7 @@ void PANEL_SCH_DATA_SOURCES::populateInstalledSources()
 
 void PANEL_SCH_DATA_SOURCES::OnManageDataSources( wxCommandEvent& aEvent [[maybe_unused]] )
 {
-    EDA_BASE_FRAME* parentFrame = m_frame ? m_frame
-                                          : dynamic_cast<EDA_BASE_FRAME*>( wxGetTopLevelParent( this ) );
+    EDA_BASE_FRAME* parentFrame = m_frame ? m_frame : dynamic_cast<EDA_BASE_FRAME*>( wxGetTopLevelParent( this ) );
 
     DIALOG_PCM dialog( parentFrame, m_pcm );
     dialog.SetActivePackageType( PT_DATASOURCE );

@@ -31,14 +31,14 @@ void TITLE_BLOCK::Format( OUTPUTFORMATTER* aFormatter ) const
     bool isempty = true;
     for( unsigned idx = 0; idx < m_tbTexts.GetCount(); idx++ )
     {
-        if( ! m_tbTexts[idx].IsEmpty() )
+        if( !m_tbTexts[idx].IsEmpty() )
         {
             isempty = false;
             break;
         }
     }
 
-    if( !isempty  )
+    if( !isempty )
     {
         aFormatter->Print( "(title_block" );
 
@@ -56,11 +56,9 @@ void TITLE_BLOCK::Format( OUTPUTFORMATTER* aFormatter ) const
 
         for( int ii = 0; ii < 9; ii++ )
         {
-            if( !GetComment(ii).IsEmpty() )
+            if( !GetComment( ii ).IsEmpty() )
             {
-                aFormatter->Print( "(comment %d %s)",
-                                   ii+1,
-                                   aFormatter->Quotew( GetComment(ii) ).c_str() );
+                aFormatter->Print( "(comment %d %s)", ii + 1, aFormatter->Quotew( GetComment( ii ) ).c_str() );
             }
         }
 
@@ -122,7 +120,7 @@ wxString TITLE_BLOCK::GetCurrentTimeLocale()
 
 bool TITLE_BLOCK::TextVarResolver( wxString* aToken, const PROJECT* aProject, RESOLUTION_CONTEXT aContext ) const
 {
-    bool tokenUpdated = false;
+    bool     tokenUpdated = false;
     wxString originalToken = *aToken;
 
     if( aToken->IsSameAs( wxT( "ISSUE_DATE" ) ) )
@@ -174,9 +172,7 @@ bool TITLE_BLOCK::TextVarResolver( wxString* aToken, const PROJECT* aProject, RE
         case '6':
         case '7':
         case '8':
-        case '9':
-            *aToken = GetComment( c - '1' );
-            tokenUpdated = true;
+        case '9': *aToken = GetComment( c - '1' ); tokenUpdated = true;
         }
     }
 
@@ -191,10 +187,8 @@ bool TITLE_BLOCK::TextVarResolver( wxString* aToken, const PROJECT* aProject, RE
         if( *aToken == wxT( "${" ) + originalToken + wxT( "}" ) )
             return false;
 
-       return true;
+        return true;
     }
 
     return false;
 }
-
-

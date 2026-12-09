@@ -35,7 +35,8 @@
 #include <wx/string.h>
 #include <i18n_utility.h>
 
-namespace PCAD2KICAD {
+namespace PCAD2KICAD
+{
 
 
 // Some writers reference layer numbers outside the layerDef table (typically
@@ -98,7 +99,8 @@ void PCAD_PCB::reportUnknownLayer( int aPCadLayer ) const
 }
 
 
-PCAD_PCB::PCAD_PCB( BOARD* aBoard ) : PCAD_FOOTPRINT( this, aBoard )
+PCAD_PCB::PCAD_PCB( BOARD* aBoard ) :
+        PCAD_FOOTPRINT( this, aBoard )
 {
     m_DefaultMeasurementUnit = wxT( "mil" );
 
@@ -106,9 +108,9 @@ PCAD_PCB::PCAD_PCB( BOARD* aBoard ) : PCAD_FOOTPRINT( this, aBoard )
     for( size_t i = 1; i < 12; ++i )
     {
         TLAYER layer;
-        layer.KiCadLayer = User_1;               // default
-        layer.layerType  = LAYER_TYPE_NONSIGNAL; // default
-        layer.netNameRef = wxT( "" ); // default
+        layer.KiCadLayer = User_1;              // default
+        layer.layerType = LAYER_TYPE_NONSIGNAL; // default
+        layer.netNameRef = wxT( "" );           // default
         layer.hasContent = false;
 
         m_LayersMap.insert( std::make_pair( i, layer ) );
@@ -129,9 +131,9 @@ PCAD_PCB::PCAD_PCB( BOARD* aBoard ) : PCAD_FOOTPRINT( this, aBoard )
 
     m_LayersMap[5].KiCadLayer = B_Mask;
 
-    m_LayersMap[6].KiCadLayer  = F_SilkS;
+    m_LayersMap[6].KiCadLayer = F_SilkS;
 
-    m_LayersMap[7].KiCadLayer  = B_SilkS;
+    m_LayersMap[7].KiCadLayer = B_SilkS;
 
     m_LayersMap[8].KiCadLayer = F_Paste;
 
@@ -178,8 +180,8 @@ int PCAD_PCB::GetNetCode( const wxString& aNetName ) const
 
 XNODE* PCAD_PCB::FindCompDefName( XNODE* aNode, const wxString& aName ) const
 {
-    XNODE*      result = nullptr, * lNode;
-    wxString    propValue;
+    XNODE *  result = nullptr, *lNode;
+    wxString propValue;
 
     lNode = FindNode( aNode, wxT( "compDef" ) );
 
@@ -191,8 +193,8 @@ XNODE* PCAD_PCB::FindCompDefName( XNODE* aNode, const wxString& aName ) const
 
             if( propValue == aName )
             {
-                result  = lNode;
-                lNode   = nullptr;
+                result = lNode;
+                lNode = nullptr;
             }
         }
 
@@ -205,22 +207,20 @@ XNODE* PCAD_PCB::FindCompDefName( XNODE* aNode, const wxString& aName ) const
 
 
 void PCAD_PCB::SetTextProperty( XNODE* aNode, TTEXTVALUE* aTextValue, const wxString& aPatGraphRefName [[maybe_unused]],
-                           const wxString& aXmlName, const wxString& aActualConversion )
+                                const wxString& aXmlName, const wxString& aActualConversion )
 {
-    XNODE*      tNode, * t1Node;
-    wxString    n, nnew, pn, propValue, str;
+    XNODE *  tNode, *t1Node;
+    wxString n, nnew, pn, propValue, str;
 
     // aNode is pattern now
-    tNode   = aNode;
-    t1Node  = aNode;
+    tNode = aNode;
+    t1Node = aNode;
     n = aXmlName;
 
     // new file format version
     if( FindNode( tNode, wxT( "patternGraphicsNameRef" ) ) )
     {
-        FindNode( tNode,
-                  wxT( "patternGraphicsNameRef" ) )->GetAttribute( wxT( "Name" ),
-                                                                   &pn );
+        FindNode( tNode, wxT( "patternGraphicsNameRef" ) )->GetAttribute( wxT( "Name" ), &pn );
         pn.Trim( false );
         pn.Trim( true );
         tNode = FindNode( tNode, wxT( "patternGraphicsRef" ) );
@@ -231,19 +231,17 @@ void PCAD_PCB::SetTextProperty( XNODE* aNode, TTEXTVALUE* aTextValue, const wxSt
             {
                 if( FindNode( tNode, wxT( "patternGraphicsNameRef" ) ) )
                 {
-                    FindNode( tNode,
-                              wxT( "patternGraphicsNameRef" ) )->GetAttribute( wxT( "Name" ),
-                                                                               &propValue );
+                    FindNode( tNode, wxT( "patternGraphicsNameRef" ) )->GetAttribute( wxT( "Name" ), &propValue );
 
                     if( propValue == pn )
                     {
-                        t1Node  = tNode; // find correct section with same name.
-                        str     = aTextValue->text;
+                        t1Node = tNode; // find correct section with same name.
+                        str = aTextValue->text;
                         str.Trim( false );
                         str.Trim( true );
-                        nnew    = n; // new file version
-                        n       = n + wxT( ' ' ) + str; // old file version
-                        tNode   = nullptr;
+                        nnew = n;                 // new file version
+                        n = n + wxT( ' ' ) + str; // old file version
+                        tNode = nullptr;
                     }
                 }
             }
@@ -274,14 +272,14 @@ void PCAD_PCB::SetTextProperty( XNODE* aNode, TTEXTVALUE* aTextValue, const wxSt
 
 
 void PCAD_PCB::DoPCBComponents( XNODE* aNode, wxXmlDocument* aXmlDoc, const wxString& aActualConversion,
-                           wxStatusBar* aStatusBar )
+                                wxStatusBar* aStatusBar )
 {
-    XNODE*         lNode, * tNode, * mNode;
+    XNODE *         lNode, *tNode, *mNode;
     PCAD_FOOTPRINT* fp;
     PCAD_PAD*       pad;
     PCAD_VIA*       via;
     PCAD_KEEPOUT*   keepOut;
-    wxString       cn, str, propValue;
+    wxString        cn, str, propValue;
 
     lNode = aNode->GetChildren();
 
@@ -291,10 +289,9 @@ void PCAD_PCB::DoPCBComponents( XNODE* aNode, wxXmlDocument* aXmlDoc, const wxSt
 
         if( lNode->GetName().IsSameAs( wxT( "pattern" ), false ) )
         {
-            FindNode( lNode, wxT( "patternRef" ) )->GetAttribute( wxT( "Name" ),
-                                                                  &cn );
-            cn      = ValidateName( cn );
-            tNode   = FindNode( (XNODE *)aXmlDoc->GetRoot(), wxT( "library" ) );
+            FindNode( lNode, wxT( "patternRef" ) )->GetAttribute( wxT( "Name" ), &cn );
+            cn = ValidateName( cn );
+            tNode = FindNode( (XNODE*) aXmlDoc->GetRoot(), wxT( "library" ) );
 
             if( tNode && cn.Len() > 0 )
             {
@@ -315,24 +312,22 @@ void PCAD_PCB::DoPCBComponents( XNODE* aNode, wxXmlDocument* aXmlDoc, const wxSt
 
             if( fp )
             {
-                fp->m_CompRef = cn;    // default - in new version of file it is updated later....
+                fp->m_CompRef = cn; // default - in new version of file it is updated later....
                 tNode = FindNode( lNode, wxT( "refDesRef" ) );
 
                 if( tNode )
                 {
                     tNode->GetAttribute( wxT( "Name" ), &fp->m_Name.text );
-                    SetTextProperty( lNode, &fp->m_Name, fp->m_PatGraphRefName, wxT( "RefDes" ),
-                                     aActualConversion );
-                    SetTextProperty( lNode, &fp->m_Value, fp->m_PatGraphRefName, wxT( "Value" ),
-                                     aActualConversion );
+                    SetTextProperty( lNode, &fp->m_Name, fp->m_PatGraphRefName, wxT( "RefDes" ), aActualConversion );
+                    SetTextProperty( lNode, &fp->m_Value, fp->m_PatGraphRefName, wxT( "Value" ), aActualConversion );
                 }
 
                 tNode = FindNode( lNode, wxT( "pt" ) );
 
                 if( tNode )
                 {
-                    SetPosition( tNode->GetNodeContent(), m_DefaultMeasurementUnit,
-                                 &fp->m_PositionX, &fp->m_PositionY, aActualConversion );
+                    SetPosition( tNode->GetNodeContent(), m_DefaultMeasurementUnit, &fp->m_PositionX, &fp->m_PositionY,
+                                 aActualConversion );
                 }
 
                 tNode = FindNode( lNode, wxT( "rotation" ) );
@@ -368,18 +363,14 @@ void PCAD_PCB::DoPCBComponents( XNODE* aNode, wxXmlDocument* aXmlDoc, const wxSt
                         {
                             if( FindNode( tNode, wxT( "compValue" ) ) )
                             {
-                                FindNode( tNode,
-                                          wxT( "compValue" ) )->GetAttribute( wxT( "Name" ),
-                                                                              &fp->m_Value.text );
+                                FindNode( tNode, wxT( "compValue" ) )->GetAttribute( wxT( "Name" ), &fp->m_Value.text );
                                 fp->m_Value.text.Trim( false );
                                 fp->m_Value.text.Trim( true );
                             }
 
                             if( FindNode( tNode, wxT( "compRef" ) ) )
                             {
-                                FindNode( tNode,
-                                          wxT( "compRef" ) )->GetAttribute( wxT( "Name" ),
-                                                                            &fp->m_CompRef );
+                                FindNode( tNode, wxT( "compRef" ) )->GetAttribute( wxT( "Name" ), &fp->m_CompRef );
                                 fp->m_CompRef.Trim( false );
                                 fp->m_CompRef.Trim( true );
                             }
@@ -394,8 +385,8 @@ void PCAD_PCB::DoPCBComponents( XNODE* aNode, wxXmlDocument* aXmlDoc, const wxSt
                 }
 
                 // map pins
-                tNode   = FindNode( (XNODE *)aXmlDoc->GetRoot(), wxT( "library" ) );
-                tNode   = FindCompDefName( tNode, fp->m_CompRef );
+                tNode = FindNode( (XNODE*) aXmlDoc->GetRoot(), wxT( "library" ) );
+                tNode = FindCompDefName( tNode, fp->m_CompRef );
 
                 if( tNode )
                 {
@@ -409,8 +400,8 @@ void PCAD_PCB::DoPCBComponents( XNODE* aNode, wxXmlDocument* aXmlDoc, const wxSt
                         {
                             if( mNode->GetName().IsSameAs( wxT( "padNum" ), false ) )
                             {
-                                str     = mNode->GetNodeContent();
-                                mNode   = mNode->GetNext();
+                                str = mNode->GetNodeContent();
+                                mNode = mNode->GetNext();
 
                                 if( !mNode )
                                     break;
@@ -462,12 +453,11 @@ void PCAD_PCB::DoPCBComponents( XNODE* aNode, wxXmlDocument* aXmlDoc, const wxSt
 }
 
 
-void PCAD_PCB::ConnectPinToNet( const wxString& aCompRef, const wxString& aPinRef,
-                           const wxString& aNetName )
+void PCAD_PCB::ConnectPinToNet( const wxString& aCompRef, const wxString& aPinRef, const wxString& aNetName )
 {
     PCAD_FOOTPRINT* footprint;
     PCAD_PAD*       cp;
-    int            i, j;
+    int             i, j;
 
     for( i = 0; i < (int) m_PcbComponents.GetCount(); i++ )
     {
@@ -617,8 +607,7 @@ void PCAD_PCB::MapLayer( XNODE* aNode )
 
     if( FindNode( aNode, wxT( "netNameRef" ) ) )
     {
-        FindNode( aNode, wxT( "netNameRef" ) )->GetAttribute( wxT( "Name" ),
-                                                              &m_LayersMap[(int) num].netNameRef );
+        FindNode( aNode, wxT( "netNameRef" ) )->GetAttribute( wxT( "Name" ), &m_LayersMap[(int) num].netNameRef );
         m_LayersMap[(int) num].netNameRef.Trim( false );
         m_LayersMap[(int) num].netNameRef.Trim( true );
         m_LayersMap[(int) num].netNameRef = ConvertNetName( m_LayersMap[(int) num].netNameRef );
@@ -631,7 +620,7 @@ int PCAD_PCB::FindOutlinePoint( const VERTICES_ARRAY* aOutline, wxRealPoint aPoi
 
     for( i = 0; i < (int) aOutline->GetCount(); i++ )
     {
-        if( *((*aOutline)[i]) == aPoint )
+        if( *( ( *aOutline )[i] ) == aPoint )
             return i;
     }
 
@@ -641,8 +630,8 @@ int PCAD_PCB::FindOutlinePoint( const VERTICES_ARRAY* aOutline, wxRealPoint aPoi
 
 double PCAD_PCB::GetDistance( const wxRealPoint* aPoint1, const wxRealPoint* aPoint2 ) const
 {
-    return sqrt(  ( aPoint1->x - aPoint2->x ) * ( aPoint1->x - aPoint2->x ) +
-                  ( aPoint1->y - aPoint2->y ) * ( aPoint1->y - aPoint2->y ) );
+    return sqrt( ( aPoint1->x - aPoint2->x ) * ( aPoint1->x - aPoint2->x )
+                 + ( aPoint1->y - aPoint2->y ) * ( aPoint1->y - aPoint2->y ) );
 }
 
 void PCAD_PCB::ExtractOutlinePointsFromEnhancedPolygon( const wxString& aActualConversion, XNODE* lNode )
@@ -680,7 +669,7 @@ void PCAD_PCB::GetBoardOutline( wxXmlDocument* aXmlDoc, const wxString& aActualC
     wxRealPoint* xchgPoint;
     double       minDistance, distance;
 
-    iNode = FindNode( (XNODE *)aXmlDoc->GetRoot(), wxT( "pcbDesign" ) );
+    iNode = FindNode( (XNODE*) aXmlDoc->GetRoot(), wxT( "pcbDesign" ) );
 
     if( iNode )
     {
@@ -712,10 +701,10 @@ void PCAD_PCB::GetBoardOutline( wxXmlDocument* aXmlDoc, const wxString& aActualC
 
                             if( pNode )
                             {
-                                SetPosition( pNode->GetNodeContent(), m_DefaultMeasurementUnit,
-                                             &x, &y, aActualConversion );
+                                SetPosition( pNode->GetNodeContent(), m_DefaultMeasurementUnit, &x, &y,
+                                             aActualConversion );
 
-                                if( FindOutlinePoint( &m_BoardOutline, wxRealPoint( x, y) ) == -1 )
+                                if( FindOutlinePoint( &m_BoardOutline, wxRealPoint( x, y ) ) == -1 )
                                     m_BoardOutline.Add( new wxRealPoint( x, y ) );
                             }
 
@@ -724,10 +713,10 @@ void PCAD_PCB::GetBoardOutline( wxXmlDocument* aXmlDoc, const wxString& aActualC
 
                             if( pNode )
                             {
-                                SetPosition( pNode->GetNodeContent(), m_DefaultMeasurementUnit,
-                                             &x, &y, aActualConversion );
+                                SetPosition( pNode->GetNodeContent(), m_DefaultMeasurementUnit, &x, &y,
+                                             aActualConversion );
 
-                                if( FindOutlinePoint( &m_BoardOutline, wxRealPoint( x, y) ) == -1 )
+                                if( FindOutlinePoint( &m_BoardOutline, wxRealPoint( x, y ) ) == -1 )
                                     m_BoardOutline.Add( new wxRealPoint( x, y ) );
                             }
                         }
@@ -741,7 +730,7 @@ void PCAD_PCB::GetBoardOutline( wxXmlDocument* aXmlDoc, const wxString& aActualC
                     {
                         for( i = 0; i < (int) m_BoardOutline.GetCount() - 1; i++ )
                         {
-                            minDistance = GetDistance( m_BoardOutline[i], m_BoardOutline[ i + 1] );
+                            minDistance = GetDistance( m_BoardOutline[i], m_BoardOutline[i + 1] );
                             targetInd = i + 1;
 
                             for( j = i + 2; j < (int) m_BoardOutline.GetCount(); j++ )
@@ -755,8 +744,8 @@ void PCAD_PCB::GetBoardOutline( wxXmlDocument* aXmlDoc, const wxString& aActualC
                                 }
                             }
 
-                            xchgPoint = m_BoardOutline[ i + 1];
-                            m_BoardOutline[ i + 1] = m_BoardOutline[targetInd];
+                            xchgPoint = m_BoardOutline[i + 1];
+                            m_BoardOutline[i + 1] = m_BoardOutline[targetInd];
                             m_BoardOutline[targetInd] = xchgPoint;
                         }
                     }
@@ -796,7 +785,8 @@ void PCAD_PCB::ExtractLayerStackup( wxXmlDocument* aXmlDoc )
                 {
                     aaNode = FindNode( aNode, wxT( "layerStackupName" ) );
 
-                    if( aaNode ) {
+                    if( aaNode )
+                    {
                         aaNode->GetAttribute( wxT( "Name" ), &layerName );
                         layerName = layerName.MakeUpper();
                         m_layersStackup.emplace_back( layerName,
@@ -947,7 +937,7 @@ void PCAD_PCB::ParseBoard( wxStatusBar* aStatusBar, wxXmlDocument* aXmlDoc, cons
     ExtractLayerStackup( aXmlDoc );
 
     // Layers mapping
-    aNode = FindNode( (XNODE *)aXmlDoc->GetRoot(), wxT( "pcbDesign" ) );
+    aNode = FindNode( (XNODE*) aXmlDoc->GetRoot(), wxT( "pcbDesign" ) );
 
     if( aNode )
     {
@@ -967,7 +957,7 @@ void PCAD_PCB::ParseBoard( wxStatusBar* aStatusBar, wxXmlDocument* aXmlDoc, cons
     // NETLIST
     // aStatusBar->SetStatusText( wxT( "Loading NETLIST " ) );
 
-    aNode = FindNode( (XNODE *)aXmlDoc->GetRoot(), wxT( "netlist" ) );
+    aNode = FindNode( (XNODE*) aXmlDoc->GetRoot(), wxT( "netlist" ) );
 
     if( aNode )
     {
@@ -988,7 +978,7 @@ void PCAD_PCB::ParseBoard( wxStatusBar* aStatusBar, wxXmlDocument* aXmlDoc, cons
     // BOARD FILE
     // aStatusBar->SetStatusText( wxT( "Loading BOARD DEFINITION " ) );
 
-    aNode = FindNode( (XNODE *)aXmlDoc->GetRoot(), wxT( "pcbDesign" ) );
+    aNode = FindNode( (XNODE*) aXmlDoc->GetRoot(), wxT( "pcbDesign" ) );
 
     if( aNode )
     {
@@ -1075,7 +1065,7 @@ void PCAD_PCB::ParseBoard( wxStatusBar* aStatusBar, wxXmlDocument* aXmlDoc, cons
         }
 
         // SHEET SIZE CALCULATION
-        m_SizeY = -m_SizeY;    // it is in absolute units
+        m_SizeY = -m_SizeY; // it is in absolute units
         m_SizeX += 10000;
         m_SizeY += 10000;
 
@@ -1091,7 +1081,7 @@ void PCAD_PCB::ParseBoard( wxStatusBar* aStatusBar, wxXmlDocument* aXmlDoc, cons
         // LIBRARY FILE
         // aStatusBar->SetStatusText( wxT( "Processing LIBRARY FILE " ) );
 
-        aNode = FindNode( (XNODE *)aXmlDoc->GetRoot(), wxT( "library" ) );
+        aNode = FindNode( (XNODE*) aXmlDoc->GetRoot(), wxT( "library" ) );
 
         if( aNode )
         {
@@ -1104,8 +1094,7 @@ void PCAD_PCB::ParseBoard( wxStatusBar* aStatusBar, wxXmlDocument* aXmlDoc, cons
                 if( aNode->GetName().IsSameAs( wxT( "compDef" ), false ) )
                 {
                     footprint = new PCAD_FOOTPRINT( this, m_board );
-                    footprint->Parse( aNode, aStatusBar, m_DefaultMeasurementUnit,
-                                      aActualConversion );
+                    footprint->Parse( aNode, aStatusBar, m_DefaultMeasurementUnit, aActualConversion );
                     m_PcbComponents.Add( footprint );
                 }
 
@@ -1118,7 +1107,7 @@ void PCAD_PCB::ParseBoard( wxStatusBar* aStatusBar, wxXmlDocument* aXmlDoc, cons
 
 void PCAD_PCB::AddToBoard( FOOTPRINT* )
 {
-    int i;
+    int       i;
     PCAD_NET* net;
 
     m_board->SetCopperLayerCount( m_layersStackup.size() );

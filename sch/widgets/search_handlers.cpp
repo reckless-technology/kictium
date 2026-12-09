@@ -82,19 +82,19 @@ void SCH_SEARCH_HANDLER::Sort( int aCol, bool aAscending, std::vector<long>* aSe
             selection.push_back( m_hitlist[i].item );
     }
 
-    int col = std::max( 0, aCol );  // Provide a stable order by sorting on first column if no
-                                    // sort column provided.
+    int col = std::max( 0, aCol ); // Provide a stable order by sorting on first column if no
+                                   // sort column provided.
 
     std::sort( m_hitlist.begin(), m_hitlist.end(),
-            [&]( const SCH_SEARCH_HIT& a, const SCH_SEARCH_HIT& b ) -> bool
-            {
-                // N.B. To meet the iterator sort conditions, we cannot simply invert the truth
-                // to get the opposite sort.  i.e. ~(a<b) != (a>b)
-                if( aAscending )
-                    return StrNumCmp( getResultCell( a, col ), getResultCell( b, col ), CMP_T::IGNORE_CASE ) < 0;
-                else
-                    return StrNumCmp( getResultCell( b, col ), getResultCell( a, col ), CMP_T::IGNORE_CASE ) < 0;
-            } );
+               [&]( const SCH_SEARCH_HIT& a, const SCH_SEARCH_HIT& b ) -> bool
+               {
+                   // N.B. To meet the iterator sort conditions, we cannot simply invert the truth
+                   // to get the opposite sort.  i.e. ~(a<b) != (a>b)
+                   if( aAscending )
+                       return StrNumCmp( getResultCell( a, col ), getResultCell( b, col ), CMP_T::IGNORE_CASE ) < 0;
+                   else
+                       return StrNumCmp( getResultCell( b, col ), getResultCell( a, col ), CMP_T::IGNORE_CASE ) < 0;
+               } );
 
     aSelection->clear();
 
@@ -155,8 +155,7 @@ void SCH_SEARCH_HANDLER::SelectItems( std::vector<long>& aItemRows )
         case APP_SETTINGS_BASE::SEARCH_PANE::SELECTION_ZOOM::ZOOM:
             m_frame->GetToolManager()->RunAction( ACTIONS::zoomFitSelection );
             break;
-        case APP_SETTINGS_BASE::SEARCH_PANE::SELECTION_ZOOM::NONE:
-            break;
+        case APP_SETTINGS_BASE::SEARCH_PANE::SELECTION_ZOOM::NONE: break;
         }
 
         m_frame->GetCanvas()->Refresh( false );
@@ -167,18 +166,18 @@ void SCH_SEARCH_HANDLER::SelectItems( std::vector<long>& aItemRows )
 SYMBOL_SEARCH_HANDLER::SYMBOL_SEARCH_HANDLER( SCH_EDIT_FRAME* aFrame ) :
         SCH_SEARCH_HANDLER( _HKI( "Symbols" ), aFrame )
 {
-    m_columns.emplace_back( _HKI( "Reference" ),            2, wxLIST_FORMAT_LEFT );
-    m_columns.emplace_back( _HKI( "Value" ),                6, wxLIST_FORMAT_LEFT );
-    m_columns.emplace_back( _HKI( "Footprint" ),           10, wxLIST_FORMAT_LEFT );
-    m_columns.emplace_back( _HKI( "Page" ),                 1, wxLIST_FORMAT_CENTER );
-    m_columns.emplace_back(  wxT( "X" ),                    3, wxLIST_FORMAT_CENTER );
-    m_columns.emplace_back(  wxT( "Y" ),                    3, wxLIST_FORMAT_CENTER );
-    m_columns.emplace_back( _HKI( "Excl. Sim" ),            2, wxLIST_FORMAT_CENTER );
-    m_columns.emplace_back( _HKI( "Excl. BOM" ),            2, wxLIST_FORMAT_CENTER );
-    m_columns.emplace_back( _HKI( "Excl. Board" ),          2, wxLIST_FORMAT_CENTER );
+    m_columns.emplace_back( _HKI( "Reference" ), 2, wxLIST_FORMAT_LEFT );
+    m_columns.emplace_back( _HKI( "Value" ), 6, wxLIST_FORMAT_LEFT );
+    m_columns.emplace_back( _HKI( "Footprint" ), 10, wxLIST_FORMAT_LEFT );
+    m_columns.emplace_back( _HKI( "Page" ), 1, wxLIST_FORMAT_CENTER );
+    m_columns.emplace_back( wxT( "X" ), 3, wxLIST_FORMAT_CENTER );
+    m_columns.emplace_back( wxT( "Y" ), 3, wxLIST_FORMAT_CENTER );
+    m_columns.emplace_back( _HKI( "Excl. Sim" ), 2, wxLIST_FORMAT_CENTER );
+    m_columns.emplace_back( _HKI( "Excl. BOM" ), 2, wxLIST_FORMAT_CENTER );
+    m_columns.emplace_back( _HKI( "Excl. Board" ), 2, wxLIST_FORMAT_CENTER );
     m_columns.emplace_back( _HKI( "Excl. Pos Files" ), 2, wxLIST_FORMAT_CENTER );
-    m_columns.emplace_back( _HKI( "DNP" ),                  2, wxLIST_FORMAT_CENTER );
-    m_columns.emplace_back( _HKI( "Library Link" ),         8, wxLIST_FORMAT_LEFT );
+    m_columns.emplace_back( _HKI( "DNP" ), 2, wxLIST_FORMAT_CENTER );
+    m_columns.emplace_back( _HKI( "Library Link" ), 8, wxLIST_FORMAT_LEFT );
     m_columns.emplace_back( _HKI( "Library Description" ), 10, wxLIST_FORMAT_LEFT );
 }
 
@@ -198,26 +197,25 @@ int SYMBOL_SEARCH_HANDLER::Search( const wxString& aQuery )
     frp.matchMode = EDA_SEARCH_MATCH_MODE::PERMISSIVE;
     frp.searchCurrentSheetOnly = false;
 
-    auto search =
-            [&frp]( SCH_ITEM* item, SCH_SHEET_PATH* sheet )
-            {
-                if( item && item->Type() == SCH_SYMBOL_T )
-                {
-                    SCH_SYMBOL* sym = static_cast<SCH_SYMBOL*>( item );
+    auto search = [&frp]( SCH_ITEM* item, SCH_SHEET_PATH* sheet )
+    {
+        if( item && item->Type() == SCH_SYMBOL_T )
+        {
+            SCH_SYMBOL* sym = static_cast<SCH_SYMBOL*>( item );
 
-                    // IsPower depends on non-missing lib symbol association
-                    if( !sym->IsMissingLibSymbol() && sym->IsPower() )
-                        return false;
-
-                    for( SCH_FIELD& field : sym->GetFields() )
-                    {
-                        if( frp.findString.IsEmpty() || field.Matches( frp, sheet ) )
-                            return true;
-                    }
-                }
-
+            // IsPower depends on non-missing lib symbol association
+            if( !sym->IsMissingLibSymbol() && sym->IsPower() )
                 return false;
-            };
+
+            for( SCH_FIELD& field : sym->GetFields() )
+            {
+                if( frp.findString.IsEmpty() || field.Matches( frp, sheet ) )
+                    return true;
+            }
+        }
+
+        return false;
+    };
 
     FindAll( search );
 
@@ -227,7 +225,7 @@ int SYMBOL_SEARCH_HANDLER::Search( const wxString& aQuery )
 
 wxString SYMBOL_SEARCH_HANDLER::getResultCell( const SCH_SEARCH_HIT& aHit, int aCol )
 {
-    SCH_SYMBOL*sym = dynamic_cast<SCH_SYMBOL*>( aHit.item );
+    SCH_SYMBOL* sym = dynamic_cast<SCH_SYMBOL*>( aHit.item );
 
     if( !sym )
         return wxEmptyString;
@@ -268,11 +266,11 @@ wxString SYMBOL_SEARCH_HANDLER::getResultCell( const SCH_SEARCH_HIT& aHit, int a
 POWER_SEARCH_HANDLER::POWER_SEARCH_HANDLER( SCH_EDIT_FRAME* aFrame ) :
         SCH_SEARCH_HANDLER( _HKI( "Power" ), aFrame )
 {
-    m_columns.emplace_back( _HKI( "Reference" ),   2,  wxLIST_FORMAT_LEFT );
-    m_columns.emplace_back( _HKI( "Value" ),       6,  wxLIST_FORMAT_LEFT );
-    m_columns.emplace_back( _HKI( "Page" ),        1,  wxLIST_FORMAT_CENTER );
-    m_columns.emplace_back( wxT( "X" ),            3,  wxLIST_FORMAT_CENTER );
-    m_columns.emplace_back( wxT( "Y" ),            3,  wxLIST_FORMAT_CENTER );
+    m_columns.emplace_back( _HKI( "Reference" ), 2, wxLIST_FORMAT_LEFT );
+    m_columns.emplace_back( _HKI( "Value" ), 6, wxLIST_FORMAT_LEFT );
+    m_columns.emplace_back( _HKI( "Page" ), 1, wxLIST_FORMAT_CENTER );
+    m_columns.emplace_back( wxT( "X" ), 3, wxLIST_FORMAT_CENTER );
+    m_columns.emplace_back( wxT( "Y" ), 3, wxLIST_FORMAT_CENTER );
 }
 
 
@@ -291,26 +289,25 @@ int POWER_SEARCH_HANDLER::Search( const wxString& aQuery )
     frp.matchMode = EDA_SEARCH_MATCH_MODE::PERMISSIVE;
     frp.searchCurrentSheetOnly = false;
 
-    auto search =
-            [&frp]( SCH_ITEM* item, SCH_SHEET_PATH* sheet )
-            {
-                if( item && item->Type() == SCH_SYMBOL_T )
-                {
-                    SCH_SYMBOL* sym = static_cast<SCH_SYMBOL*>( item );
+    auto search = [&frp]( SCH_ITEM* item, SCH_SHEET_PATH* sheet )
+    {
+        if( item && item->Type() == SCH_SYMBOL_T )
+        {
+            SCH_SYMBOL* sym = static_cast<SCH_SYMBOL*>( item );
 
-                    // IsPower depends on non-missing lib symbol association
-                    if( sym->IsMissingLibSymbol() || !sym->IsPower() )
-                        return false;
-
-                    for( SCH_FIELD& field : sym->GetFields() )
-                    {
-                        if( frp.findString.IsEmpty() || field.Matches( frp, sheet ) )
-                            return true;
-                    }
-                }
-
+            // IsPower depends on non-missing lib symbol association
+            if( sym->IsMissingLibSymbol() || !sym->IsPower() )
                 return false;
-            };
+
+            for( SCH_FIELD& field : sym->GetFields() )
+            {
+                if( frp.findString.IsEmpty() || field.Matches( frp, sheet ) )
+                    return true;
+            }
+        }
+
+        return false;
+    };
 
     FindAll( search );
 
@@ -346,8 +343,8 @@ TEXT_SEARCH_HANDLER::TEXT_SEARCH_HANDLER( SCH_EDIT_FRAME* aFrame ) :
     m_columns.emplace_back( _HKI( "Type" ), 2, wxLIST_FORMAT_LEFT );
     m_columns.emplace_back( _HKI( "Text" ), 12, wxLIST_FORMAT_LEFT );
     m_columns.emplace_back( _HKI( "Page" ), 1, wxLIST_FORMAT_CENTER );
-    m_columns.emplace_back( wxT( "X" ),     3, wxLIST_FORMAT_CENTER );
-    m_columns.emplace_back( wxT( "Y" ),     3, wxLIST_FORMAT_CENTER );
+    m_columns.emplace_back( wxT( "X" ), 3, wxLIST_FORMAT_CENTER );
+    m_columns.emplace_back( wxT( "Y" ), 3, wxLIST_FORMAT_CENTER );
 }
 
 
@@ -366,17 +363,16 @@ int TEXT_SEARCH_HANDLER::Search( const wxString& aQuery )
     frp.matchMode = EDA_SEARCH_MATCH_MODE::PERMISSIVE;
     frp.searchCurrentSheetOnly = false;
 
-    auto search =
-            [&frp]( SCH_ITEM* item, SCH_SHEET_PATH* sheet )
-            {
-                if( item->Type() == SCH_TEXT_T || item->Type() == SCH_TEXTBOX_T )
-                {
-                    if( frp.findString.IsEmpty() || item->Matches( frp, sheet ) )
-                        return true;
-                }
+    auto search = [&frp]( SCH_ITEM* item, SCH_SHEET_PATH* sheet )
+    {
+        if( item->Type() == SCH_TEXT_T || item->Type() == SCH_TEXTBOX_T )
+        {
+            if( frp.findString.IsEmpty() || item->Matches( frp, sheet ) )
+                return true;
+        }
 
-                return false;
-            };
+        return false;
+    };
 
     FindAll( search );
 
@@ -434,8 +430,8 @@ LABEL_SEARCH_HANDLER::LABEL_SEARCH_HANDLER( SCH_EDIT_FRAME* aFrame ) :
     m_columns.emplace_back( _HKI( "Type" ), 2, wxLIST_FORMAT_LEFT );
     m_columns.emplace_back( _HKI( "Name" ), 6, wxLIST_FORMAT_LEFT );
     m_columns.emplace_back( _HKI( "Page" ), 2, wxLIST_FORMAT_CENTER );
-    m_columns.emplace_back( wxT( "X" ),     3, wxLIST_FORMAT_CENTER );
-    m_columns.emplace_back( wxT( "Y" ),     3 , wxLIST_FORMAT_CENTER);
+    m_columns.emplace_back( wxT( "X" ), 3, wxLIST_FORMAT_CENTER );
+    m_columns.emplace_back( wxT( "Y" ), 3, wxLIST_FORMAT_CENTER );
 }
 
 
@@ -454,21 +450,20 @@ int LABEL_SEARCH_HANDLER::Search( const wxString& aQuery )
     frp.matchMode = EDA_SEARCH_MATCH_MODE::PERMISSIVE;
     frp.searchCurrentSheetOnly = false;
 
-    auto search =
-            [&frp]( SCH_ITEM* item, SCH_SHEET_PATH* sheet )
-            {
-                if( item->IsType( { SCH_LABEL_LOCATE_ANY_T } ) )
-                {
-                    SCH_LABEL_BASE* lbl = dynamic_cast<SCH_LABEL_BASE*>( item );
+    auto search = [&frp]( SCH_ITEM* item, SCH_SHEET_PATH* sheet )
+    {
+        if( item->IsType( { SCH_LABEL_LOCATE_ANY_T } ) )
+        {
+            SCH_LABEL_BASE* lbl = dynamic_cast<SCH_LABEL_BASE*>( item );
 
-                    wxCHECK( lbl, false );
+            wxCHECK( lbl, false );
 
-                    if( frp.findString.IsEmpty() || lbl->Matches( frp, sheet ) )
-                        return true;
-                }
+            if( frp.findString.IsEmpty() || lbl->Matches( frp, sheet ) )
+                return true;
+        }
 
-                return false;
-            };
+        return false;
+    };
 
     FindAll( search );
 
@@ -483,9 +478,9 @@ wxString LABEL_SEARCH_HANDLER::getResultCell( const SCH_SEARCH_HIT& aHit, int aC
     if( !lbl )
         return wxEmptyString;
 
-    if (aCol == 0)
+    if( aCol == 0 )
     {
-        if(lbl->Type() == SCH_LABEL_T)
+        if( lbl->Type() == SCH_LABEL_T )
             return _HKI( "Local" );
         else if( lbl->Type() == SCH_GLOBAL_LABEL_T )
             return _HKI( "Global" );
@@ -512,8 +507,8 @@ GROUP_SEARCH_HANDLER::GROUP_SEARCH_HANDLER( SCH_EDIT_FRAME* aFrame ) :
 {
     m_columns.emplace_back( _HKI( "Name" ), 6, wxLIST_FORMAT_LEFT );
     m_columns.emplace_back( _HKI( "Page" ), 2, wxLIST_FORMAT_CENTER );
-    m_columns.emplace_back( wxT( "X" ),     3, wxLIST_FORMAT_CENTER );
-    m_columns.emplace_back( wxT( "Y" ),     3, wxLIST_FORMAT_CENTER);
+    m_columns.emplace_back( wxT( "X" ), 3, wxLIST_FORMAT_CENTER );
+    m_columns.emplace_back( wxT( "Y" ), 3, wxLIST_FORMAT_CENTER );
 }
 
 
@@ -532,19 +527,18 @@ int GROUP_SEARCH_HANDLER::Search( const wxString& aQuery )
     frp.matchMode = EDA_SEARCH_MATCH_MODE::PERMISSIVE;
     frp.searchCurrentSheetOnly = false;
 
-    auto search =
-            [&frp]( SCH_ITEM* item, SCH_SHEET_PATH* sheet )
-            {
-                if( item->IsType( { SCH_GROUP_T } ) )
-                {
-                    SCH_GROUP* group = static_cast<SCH_GROUP*>( item );
+    auto search = [&frp]( SCH_ITEM* item, SCH_SHEET_PATH* sheet )
+    {
+        if( item->IsType( { SCH_GROUP_T } ) )
+        {
+            SCH_GROUP* group = static_cast<SCH_GROUP*>( item );
 
-                    if( frp.findString.IsEmpty() || group->Matches( frp, sheet ) )
-                        return true;
-                }
+            if( frp.findString.IsEmpty() || group->Matches( frp, sheet ) )
+                return true;
+        }
 
-                return false;
-            };
+        return false;
+    };
 
     FindAll( search );
 

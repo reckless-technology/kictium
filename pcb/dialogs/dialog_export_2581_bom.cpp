@@ -26,8 +26,8 @@
 #include <pcb_field.h>
 
 
-DIALOG_EXPORT_2581_BOM::DIALOG_EXPORT_2581_BOM( wxWindow* aParent, BOARD* aBoard,
-                                                const IPC2581_BOM_FIELDS& aFields, bool aMfgPnOnly ) :
+DIALOG_EXPORT_2581_BOM::DIALOG_EXPORT_2581_BOM( wxWindow* aParent, BOARD* aBoard, const IPC2581_BOM_FIELDS& aFields,
+                                                bool aMfgPnOnly ) :
         DIALOG_EXPORT_2581_BOM_BASE( aParent ),
         m_fields( aFields )
 {

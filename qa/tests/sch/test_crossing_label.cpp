@@ -12,7 +12,6 @@
 
 BOOST_AUTO_TEST_CASE( LabelDrivesCrossingWires )
 {
-
     SETTINGS_MANAGER manager;
     manager.LoadProject( "" );
 
@@ -21,7 +20,7 @@ BOOST_AUTO_TEST_CASE( LabelDrivesCrossingWires )
     SCH_SHEET* defaultSheet = schematic.GetTopLevelSheet( 0 );
 
     SCH_SCREEN* screen = new SCH_SCREEN( nullptr );
-    SCH_SHEET*  sheet  = new SCH_SHEET( nullptr, VECTOR2I( 0, 0 ), VECTOR2I( 1000, 1000 ) );
+    SCH_SHEET*  sheet = new SCH_SHEET( nullptr, VECTOR2I( 0, 0 ), VECTOR2I( 1000, 1000 ) );
     sheet->SetScreen( screen );
     schematic.AddTopLevelSheet( sheet );
     schematic.RemoveTopLevelSheet( defaultSheet );
@@ -44,7 +43,7 @@ BOOST_AUTO_TEST_CASE( LabelDrivesCrossingWires )
 
     std::vector<SCH_ITEM*> items = { h, v, label };
 
-    label->GetOrInitConnection( sheetPath, &graph )->ConfigureFromLabel(wxS("N"));
+    label->GetOrInitConnection( sheetPath, &graph )->ConfigureFromLabel( wxS( "N" ) );
 
     SCH_SHEET_LIST sheets = schematic.BuildSheetListSortedByPageNumbers();
     graph.Recalculate( sheets, true );

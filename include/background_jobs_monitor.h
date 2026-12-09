@@ -44,12 +44,9 @@ class wxWindowDestroyEvent;
 class KICOMMON_API BACKGROUND_JOB_REPORTER : public PROGRESS_REPORTER_BASE
 {
 public:
-    BACKGROUND_JOB_REPORTER( BACKGROUND_JOBS_MONITOR*               aMonitor,
-                             const std::shared_ptr<BACKGROUND_JOB>& aJob );
+    BACKGROUND_JOB_REPORTER( BACKGROUND_JOBS_MONITOR* aMonitor, const std::shared_ptr<BACKGROUND_JOB>& aJob );
 
-    void SetTitle( const wxString& aTitle [[maybe_unused]] ) override
-    {
-    }
+    void SetTitle( const wxString& aTitle [[maybe_unused]] ) override {}
 
     void Report( const wxString& aMessage ) override;
 
@@ -68,8 +65,8 @@ private:
 
     // The job owns its reporter so a strong reference here would leak both
     std::weak_ptr<BACKGROUND_JOB> m_job;
-    wxString m_title;
-    wxString m_report;
+    wxString                      m_title;
+    wxString                      m_report;
 };
 
 
@@ -91,7 +88,7 @@ public:
         m_status = aStatus;
     }
 
-    wxString m_name;
+    wxString                                 m_name;
     std::shared_ptr<BACKGROUND_JOB_REPORTER> m_reporter;
 
     std::atomic<int> m_maxProgress;
@@ -162,7 +159,7 @@ private:
      * to register their activity
      */
     std::vector<std::shared_ptr<BACKGROUND_JOB>> m_jobs;
-    std::vector<BACKGROUND_JOB_LIST*> m_shownDialogs;
+    std::vector<BACKGROUND_JOB_LIST*>            m_shownDialogs;
 
     std::vector<KISTATUSBAR*> m_statusBars;
 

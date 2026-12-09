@@ -41,7 +41,7 @@ BOOST_AUTO_TEST_SUITE( FilenameResolver )
 BOOST_AUTO_TEST_CASE( ResolveAbsoluteAndWorkingPath )
 {
     KI_TEST::SCOPED_TEMP_DIR tempDir( "fnres_test" );
-    fs::path work = tempDir.CreateChildDir( "work" );
+    fs::path                 work = tempDir.CreateChildDir( "work" );
 
     fs::path file = work / "model.txt";
     std::ofstream( file.string() ) << "dummy";
@@ -117,7 +117,7 @@ BOOST_AUTO_TEST_CASE( ShortenPathRoundTrip )
     BOOST_CHECK( shortened.StartsWith( wxS( "${MYLIB}/" ) ) );
 
     // The shortened path must resolve back to the original file
-    wxString resolvedBack = resolver.ResolvePath( shortened, wxEmptyString, {} );
+    wxString   resolvedBack = resolver.ResolvePath( shortened, wxEmptyString, {} );
     wxFileName fn( full );
     fn.Normalize( wxPATH_NORM_ABSOLUTE | wxPATH_NORM_DOTS );
     BOOST_CHECK_EQUAL( resolvedBack, fn.GetFullPath() );
@@ -140,7 +140,7 @@ BOOST_AUTO_TEST_CASE( ResolveBackCompatColonAlias )
     resolver.UpdatePathList( { sp } );
 
     // :MYLIB:model.wrl is the legacy format produced by KiCad before e7d6c84aef
-    wxString resolved = resolver.ResolvePath( wxS( ":MYLIB:model.wrl" ), wxEmptyString, {} );
+    wxString   resolved = resolver.ResolvePath( wxS( ":MYLIB:model.wrl" ), wxEmptyString, {} );
     wxFileName fn( KI_TEST::ToWxPath( file ) );
     fn.Normalize( wxPATH_NORM_ABSOLUTE | wxPATH_NORM_DOTS | wxPATH_NORM_LONG );
     BOOST_CHECK_EQUAL( resolved, fn.GetFullPath() );
@@ -153,7 +153,7 @@ BOOST_AUTO_TEST_SUITE( SearchStack )
 BOOST_AUTO_TEST_CASE( RelativePathResolution )
 {
     KI_TEST::SCOPED_TEMP_DIR tempDir( "ss_root" );
-    fs::path sub = tempDir.CreateChildDir( "sub" );
+    fs::path                 sub = tempDir.CreateChildDir( "sub" );
 
     fs::path file = sub / "f.txt";
     std::ofstream( file.string() ) << "dummy";
@@ -161,16 +161,14 @@ BOOST_AUTO_TEST_CASE( RelativePathResolution )
     SEARCH_STACK stack;
     stack.AddPaths( tempDir.PathStr() );
 
-    wxString rel = stack.FilenameWithRelativePathInSearchList( KI_TEST::ToWxPath( file ),
-                                                               tempDir.PathStr() );
+    wxString rel = stack.FilenameWithRelativePathInSearchList( KI_TEST::ToWxPath( file ), tempDir.PathStr() );
     BOOST_CHECK_EQUAL( rel, KI_TEST::ToWxPath( fs::path( "sub" ) / "f.txt" ) );
 
     KI_TEST::SCOPED_TEMP_DIR outsideDir( "ss_outside" );
     fs::path                 outside = outsideDir.Path() / "outside.txt";
     std::ofstream( outside.string() ) << "dummy";
 
-    wxString full = stack.FilenameWithRelativePathInSearchList( KI_TEST::ToWxPath( outside ),
-                                                                tempDir.PathStr() );
+    wxString full = stack.FilenameWithRelativePathInSearchList( KI_TEST::ToWxPath( outside ), tempDir.PathStr() );
     BOOST_CHECK_EQUAL( full, KI_TEST::ToWxPath( outside ) );
 }
 

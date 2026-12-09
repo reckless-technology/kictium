@@ -53,7 +53,7 @@ wxString PCB_SEARCH_HANDLER::GetResultCell( int aRow, int aCol )
     if( m_frame->IsClosing() )
         return wxEmptyString;
 
-    if( aRow >= static_cast<int>(m_hitlist.size() ) )
+    if( aRow >= static_cast<int>( m_hitlist.size() ) )
         return wxEmptyString;
 
     BOARD_ITEM* item = m_hitlist[aRow];
@@ -75,19 +75,19 @@ void PCB_SEARCH_HANDLER::Sort( int aCol, bool aAscending, std::vector<long>* aSe
             selection.push_back( m_hitlist[i] );
     }
 
-    int col = std::max( 0, aCol );  // Provide a stable order by sorting on first column if no
-                                    // sort column provided.
+    int col = std::max( 0, aCol ); // Provide a stable order by sorting on first column if no
+                                   // sort column provided.
 
     std::sort( m_hitlist.begin(), m_hitlist.end(),
-            [&]( BOARD_ITEM* a, BOARD_ITEM* b ) -> bool
-            {
-                // N.B. To meet the iterator sort conditions, we cannot simply invert the truth
-                // to get the opposite sort.  i.e. ~(a<b) != (a>b)
-                if( aAscending )
-                    return StrNumCmp( getResultCell( a, col ), getResultCell( b, col ), CMP_T::IGNORE_CASE ) < 0;
-                else
-                    return StrNumCmp( getResultCell( b, col ), getResultCell( a, col ), CMP_T::IGNORE_CASE ) < 0;
-            } );
+               [&]( BOARD_ITEM* a, BOARD_ITEM* b ) -> bool
+               {
+                   // N.B. To meet the iterator sort conditions, we cannot simply invert the truth
+                   // to get the opposite sort.  i.e. ~(a<b) != (a>b)
+                   if( aAscending )
+                       return StrNumCmp( getResultCell( a, col ), getResultCell( b, col ), CMP_T::IGNORE_CASE ) < 0;
+                   else
+                       return StrNumCmp( getResultCell( b, col ), getResultCell( a, col ), CMP_T::IGNORE_CASE ) < 0;
+               } );
 
 
     aSelection->clear();
@@ -103,7 +103,7 @@ void PCB_SEARCH_HANDLER::Sort( int aCol, bool aAscending, std::vector<long>* aSe
 void PCB_SEARCH_HANDLER::SelectItems( std::vector<long>& aItemRows )
 {
     APP_SETTINGS_BASE::SEARCH_PANE& settings = m_frame->config()->m_SearchPane;
-    std::vector<EDA_ITEM*> selectedItems;
+    std::vector<EDA_ITEM*>          selectedItems;
 
     for( long row : aItemRows )
     {
@@ -125,8 +125,7 @@ void PCB_SEARCH_HANDLER::SelectItems( std::vector<long>& aItemRows )
         case APP_SETTINGS_BASE::SEARCH_PANE::SELECTION_ZOOM::ZOOM:
             m_frame->GetToolManager()->RunAction( ACTIONS::zoomFitSelection );
             break;
-        case APP_SETTINGS_BASE::SEARCH_PANE::SELECTION_ZOOM::NONE:
-            break;
+        case APP_SETTINGS_BASE::SEARCH_PANE::SELECTION_ZOOM::NONE: break;
         }
     }
 
@@ -137,12 +136,12 @@ void PCB_SEARCH_HANDLER::SelectItems( std::vector<long>& aItemRows )
 FOOTPRINT_SEARCH_HANDLER::FOOTPRINT_SEARCH_HANDLER( PCB_EDIT_FRAME* aFrame ) :
         PCB_SEARCH_HANDLER( _HKI( "Footprints" ), aFrame )
 {
-    m_columns.emplace_back( _HKI( "Reference" ),            2, wxLIST_FORMAT_LEFT );
-    m_columns.emplace_back( _HKI( "Value" ),                6, wxLIST_FORMAT_LEFT );
-    m_columns.emplace_back( _HKI( "Layer" ),                2, wxLIST_FORMAT_CENTER );
-    m_columns.emplace_back(  wxT( "X" ),                    3, wxLIST_FORMAT_CENTER );
-    m_columns.emplace_back(  wxT( "Y" ),                    3, wxLIST_FORMAT_CENTER );
-    m_columns.emplace_back( _HKI( "Library Link" ),         8, wxLIST_FORMAT_LEFT );
+    m_columns.emplace_back( _HKI( "Reference" ), 2, wxLIST_FORMAT_LEFT );
+    m_columns.emplace_back( _HKI( "Value" ), 6, wxLIST_FORMAT_LEFT );
+    m_columns.emplace_back( _HKI( "Layer" ), 2, wxLIST_FORMAT_CENTER );
+    m_columns.emplace_back( wxT( "X" ), 3, wxLIST_FORMAT_CENTER );
+    m_columns.emplace_back( wxT( "Y" ), 3, wxLIST_FORMAT_CENTER );
+    m_columns.emplace_back( _HKI( "Library Link" ), 8, wxLIST_FORMAT_LEFT );
     m_columns.emplace_back( _HKI( "Library Description" ), 10, wxLIST_FORMAT_LEFT );
 }
 
@@ -223,13 +222,13 @@ wxString FOOTPRINT_SEARCH_HANDLER::getResultCell( BOARD_ITEM* aItem, int aCol )
 ZONE_SEARCH_HANDLER::ZONE_SEARCH_HANDLER( PCB_EDIT_FRAME* aFrame ) :
         PCB_SEARCH_HANDLER( _HKI( "Zones" ), aFrame )
 {
-    m_columns.emplace_back( _HKI( "Name" ),     6, wxLIST_FORMAT_LEFT );
-    m_columns.emplace_back( _HKI( "Net" ),      6, wxLIST_FORMAT_LEFT);
-    m_columns.emplace_back( _HKI( "Layer" ),    3, wxLIST_FORMAT_CENTER );
+    m_columns.emplace_back( _HKI( "Name" ), 6, wxLIST_FORMAT_LEFT );
+    m_columns.emplace_back( _HKI( "Net" ), 6, wxLIST_FORMAT_LEFT );
+    m_columns.emplace_back( _HKI( "Layer" ), 3, wxLIST_FORMAT_CENTER );
     m_columns.emplace_back( _HKI( "Priority" ), 2, wxLIST_FORMAT_CENTER );
-    m_columns.emplace_back( wxT( "X" ),         3, wxLIST_FORMAT_CENTER );
-    m_columns.emplace_back( wxT( "Y" ),         3, wxLIST_FORMAT_CENTER );
-    m_columns.emplace_back( _HKI( "Area" ),     3, wxLIST_FORMAT_RIGHT );
+    m_columns.emplace_back( wxT( "X" ), 3, wxLIST_FORMAT_CENTER );
+    m_columns.emplace_back( wxT( "Y" ), 3, wxLIST_FORMAT_CENTER );
+    m_columns.emplace_back( _HKI( "Area" ), 3, wxLIST_FORMAT_RIGHT );
 }
 
 
@@ -280,8 +279,7 @@ wxString ZONE_SEARCH_HANDLER::getResultCell( BOARD_ITEM* aItem, int aCol )
 
         // Make sure we don't show layers from Rule Areas that aren't actually on the board,
         // since they have all copper areas by default.
-        LSET dialogLayers = LSET::AllNonCuMask()
-                            | LSET::AllCuMask( board->GetCopperLayerCount() );
+        LSET dialogLayers = LSET::AllNonCuMask() | LSET::AllCuMask( board->GetCopperLayerCount() );
 
         for( PCB_LAYER_ID layer : dialogLayers.UIOrder() )
         {
@@ -311,11 +309,11 @@ wxString ZONE_SEARCH_HANDLER::getResultCell( BOARD_ITEM* aItem, int aCol )
 TEXT_SEARCH_HANDLER::TEXT_SEARCH_HANDLER( PCB_EDIT_FRAME* aFrame ) :
         PCB_SEARCH_HANDLER( _HKI( "Text" ), aFrame )
 {
-    m_columns.emplace_back( _HKI( "Type" ),  2,  wxLIST_FORMAT_LEFT );
-    m_columns.emplace_back( _HKI( "Text" ),  12, wxLIST_FORMAT_LEFT );
-    m_columns.emplace_back( _HKI( "Layer" ), 3,  wxLIST_FORMAT_CENTER );
-    m_columns.emplace_back( wxT( "X" ),      3,  wxLIST_FORMAT_CENTER );
-    m_columns.emplace_back( wxT( "Y" ),      3,  wxLIST_FORMAT_CENTER );
+    m_columns.emplace_back( _HKI( "Type" ), 2, wxLIST_FORMAT_LEFT );
+    m_columns.emplace_back( _HKI( "Text" ), 12, wxLIST_FORMAT_LEFT );
+    m_columns.emplace_back( _HKI( "Layer" ), 3, wxLIST_FORMAT_CENTER );
+    m_columns.emplace_back( wxT( "X" ), 3, wxLIST_FORMAT_CENTER );
+    m_columns.emplace_back( wxT( "Y" ), 3, wxLIST_FORMAT_CENTER );
 }
 
 
@@ -339,9 +337,7 @@ int TEXT_SEARCH_HANDLER::Search( const wxString& aQuery )
 
     for( BOARD_ITEM* item : board->Drawings() )
     {
-        if( item->Type() == PCB_TEXT_T
-            || BaseType( item->Type() ) == PCB_DIMENSION_T
-            || item->Type() == PCB_TEXTBOX_T
+        if( item->Type() == PCB_TEXT_T || BaseType( item->Type() ) == PCB_DIMENSION_T || item->Type() == PCB_TEXTBOX_T
             || item->Type() == PCB_TABLECELL_T )
         {
             if( frp.findString.IsEmpty() || item->Matches( frp, nullptr ) )
@@ -387,10 +383,10 @@ wxString TEXT_SEARCH_HANDLER::getResultCell( BOARD_ITEM* aItem, int aCol )
 GROUP_SEARCH_HANDLER::GROUP_SEARCH_HANDLER( PCB_EDIT_FRAME* aFrame ) :
         PCB_SEARCH_HANDLER( _HKI( "Groups" ), aFrame )
 {
-    m_columns.emplace_back( _HKI( "Type" ),  2,  wxLIST_FORMAT_LEFT );
-    m_columns.emplace_back( _HKI( "Name" ),  6,  wxLIST_FORMAT_LEFT );
-    m_columns.emplace_back( wxT( "X" ),      3,  wxLIST_FORMAT_CENTER );
-    m_columns.emplace_back( wxT( "Y" ),      3,  wxLIST_FORMAT_CENTER );
+    m_columns.emplace_back( _HKI( "Type" ), 2, wxLIST_FORMAT_LEFT );
+    m_columns.emplace_back( _HKI( "Name" ), 6, wxLIST_FORMAT_LEFT );
+    m_columns.emplace_back( wxT( "X" ), 3, wxLIST_FORMAT_CENTER );
+    m_columns.emplace_back( wxT( "Y" ), 3, wxLIST_FORMAT_CENTER );
 }
 
 
@@ -449,7 +445,7 @@ wxString GROUP_SEARCH_HANDLER::getResultCell( BOARD_ITEM* aItem, int aCol )
 NETS_SEARCH_HANDLER::NETS_SEARCH_HANDLER( PCB_EDIT_FRAME* aFrame ) :
         PCB_SEARCH_HANDLER( _HKI( "Nets" ), aFrame )
 {
-    m_columns.emplace_back( _HKI( "Name" ),  6, wxLIST_FORMAT_LEFT );
+    m_columns.emplace_back( _HKI( "Name" ), 6, wxLIST_FORMAT_LEFT );
     m_columns.emplace_back( _HKI( "Class" ), 6, wxLIST_FORMAT_LEFT );
 }
 
@@ -535,7 +531,7 @@ void NETS_SEARCH_HANDLER::ActivateItem( long aItemRow [[maybe_unused]] )
 RATSNEST_SEARCH_HANDLER::RATSNEST_SEARCH_HANDLER( PCB_EDIT_FRAME* aFrame ) :
         PCB_SEARCH_HANDLER( _HKI( "Ratsnest" ), aFrame )
 {
-    m_columns.emplace_back( _HKI( "Name" ),  6, wxLIST_FORMAT_LEFT );
+    m_columns.emplace_back( _HKI( "Name" ), 6, wxLIST_FORMAT_LEFT );
     m_columns.emplace_back( _HKI( "Class" ), 6, wxLIST_FORMAT_LEFT );
 }
 
@@ -627,14 +623,14 @@ DRILL_SEARCH_HANDLER::DRILL_SEARCH_HANDLER( PCB_EDIT_FRAME* aFrame ) :
         PCB_SEARCH_HANDLER( _HKI( "Drills" ), aFrame ),
         m_frame( aFrame )
 {
-    m_columns.emplace_back( _HKI( "Count" ),       2, wxLIST_FORMAT_RIGHT );
-    m_columns.emplace_back( _HKI( "Shape" ),       3, wxLIST_FORMAT_LEFT );
-    m_columns.emplace_back( _HKI( "X Size" ),      3, wxLIST_FORMAT_CENTER );
-    m_columns.emplace_back( _HKI( "Y Size" ),      3, wxLIST_FORMAT_CENTER );
-    m_columns.emplace_back( _HKI( "Plated" ),      2, wxLIST_FORMAT_CENTER );
-    m_columns.emplace_back( _HKI( "Via/Pad" ),     2, wxLIST_FORMAT_CENTER );
+    m_columns.emplace_back( _HKI( "Count" ), 2, wxLIST_FORMAT_RIGHT );
+    m_columns.emplace_back( _HKI( "Shape" ), 3, wxLIST_FORMAT_LEFT );
+    m_columns.emplace_back( _HKI( "X Size" ), 3, wxLIST_FORMAT_CENTER );
+    m_columns.emplace_back( _HKI( "Y Size" ), 3, wxLIST_FORMAT_CENTER );
+    m_columns.emplace_back( _HKI( "Plated" ), 2, wxLIST_FORMAT_CENTER );
+    m_columns.emplace_back( _HKI( "Via/Pad" ), 2, wxLIST_FORMAT_CENTER );
     m_columns.emplace_back( _HKI( "Start Layer" ), 4, wxLIST_FORMAT_CENTER );
-    m_columns.emplace_back( _HKI( "Stop Layer" ),  4, wxLIST_FORMAT_CENTER );
+    m_columns.emplace_back( _HKI( "Stop Layer" ), 4, wxLIST_FORMAT_CENTER );
 }
 
 
@@ -650,21 +646,24 @@ int DRILL_SEARCH_HANDLER::Search( const wxString& aQuery )
     m_hitlist.clear();
 
     auto addEntryOrIncrement = [&]( const DRILL_LINE_ITEM& d, BOARD_ITEM* rep )
+    {
+        for( DRILL_ROW& g : m_drills )
         {
-            for( DRILL_ROW& g : m_drills )
+            if( g.entry == d )
             {
-                if( g.entry == d )
-                {
-                    g.entry.m_Qty++;
-                    return;
-                }
+                g.entry.m_Qty++;
+                return;
             }
+        }
 
-            DRILL_ROW g = { .entry = d, .item = rep, };
-            g.entry.m_Qty = 1;
-
-            m_drills.push_back( g );
+        DRILL_ROW g = {
+            .entry = d,
+            .item = rep,
         };
+        g.entry.m_Qty = 1;
+
+        m_drills.push_back( g );
+    };
 
     // Collect from pads
     for( FOOTPRINT* fp : board->Footprints() )
@@ -692,9 +691,8 @@ int DRILL_SEARCH_HANDLER::Search( const wxString& aQuery )
                 bottom = pad->GetLayerSet().CuStack().back();
             }
 
-            DRILL_LINE_ITEM d( xs, ys, pad->GetDrillShape(),
-                               pad->GetAttribute() != PAD_ATTRIB::NPTH,
-                               true, top, bottom );
+            DRILL_LINE_ITEM d( xs, ys, pad->GetDrillShape(), pad->GetAttribute() != PAD_ATTRIB::NPTH, true, top,
+                               bottom );
 
             addEntryOrIncrement( d, pad );
         }
@@ -711,8 +709,7 @@ int DRILL_SEARCH_HANDLER::Search( const wxString& aQuery )
         if( dmm <= 0 )
             continue;
 
-        DRILL_LINE_ITEM d( dmm, dmm, PAD_DRILL_SHAPE::CIRCLE, true,
-                           false, via->TopLayer(), via->BottomLayer() );
+        DRILL_LINE_ITEM d( dmm, dmm, PAD_DRILL_SHAPE::CIRCLE, true, false, via->TopLayer(), via->BottomLayer() );
         addEntryOrIncrement( d, via );
     }
 
@@ -769,10 +766,10 @@ void DRILL_SEARCH_HANDLER::Sort( int aCol, bool aAscending, std::vector<long>* a
         auto itA = m_ptrToDrill.find( pa );
         auto itB = m_ptrToDrill.find( pb );
 
-        bool validA = ( itA != m_ptrToDrill.end() && itA->second >= 0
-                        && itA->second < static_cast<int>( m_drills.size() ) );
-        bool validB = ( itB != m_ptrToDrill.end() && itB->second >= 0
-                        && itB->second < static_cast<int>( m_drills.size() ) );
+        bool validA =
+                ( itA != m_ptrToDrill.end() && itA->second >= 0 && itA->second < static_cast<int>( m_drills.size() ) );
+        bool validB =
+                ( itB != m_ptrToDrill.end() && itB->second >= 0 && itB->second < static_cast<int>( m_drills.size() ) );
 
         if( !validA || !validB )
         {
@@ -785,7 +782,7 @@ void DRILL_SEARCH_HANDLER::Sort( int aCol, bool aAscending, std::vector<long>* a
         const auto& a = m_drills[itA->second].entry;
         const auto& b = m_drills[itB->second].entry;
 
-        int col = aCol < 0 ? 0 : aCol;
+        int                      col = aCol < 0 ? 0 : aCol;
         DRILL_LINE_ITEM::COMPARE cmp( static_cast<DRILL_LINE_ITEM::COL_ID>( col ), aAscending );
 
         return cmp( a, b );
@@ -854,8 +851,8 @@ void DRILL_SEARCH_HANDLER::SelectItems( std::vector<long>& aItemRows )
                     bottom = pad->GetLayerSet().CuStack().back();
                 }
 
-                DRILL_LINE_ITEM e( xs, ys, pad->GetDrillShape(), pad->GetAttribute() != PAD_ATTRIB::NPTH, true,
-                                   top, bottom );
+                DRILL_LINE_ITEM e( xs, ys, pad->GetDrillShape(), pad->GetAttribute() != PAD_ATTRIB::NPTH, true, top,
+                                   bottom );
 
                 if( e == *target )
                     selectedItems.push_back( pad );
@@ -868,9 +865,9 @@ void DRILL_SEARCH_HANDLER::SelectItems( std::vector<long>& aItemRows )
             if( t->Type() != PCB_VIA_T )
                 continue;
 
-            PCB_VIA* via = static_cast<PCB_VIA*>( t );
-            DRILL_LINE_ITEM e( via->GetDrillValue(), via->GetDrillValue(), PAD_DRILL_SHAPE::CIRCLE, true,
-                               false, via->TopLayer(), via->BottomLayer() );
+            PCB_VIA*        via = static_cast<PCB_VIA*>( t );
+            DRILL_LINE_ITEM e( via->GetDrillValue(), via->GetDrillValue(), PAD_DRILL_SHAPE::CIRCLE, true, false,
+                               via->TopLayer(), via->BottomLayer() );
 
             if( e == *target )
                 selectedItems.push_back( via );
@@ -892,8 +889,7 @@ void DRILL_SEARCH_HANDLER::SelectItems( std::vector<long>& aItemRows )
         case APP_SETTINGS_BASE::SEARCH_PANE::SELECTION_ZOOM::ZOOM:
             m_frame->GetToolManager()->RunAction( ACTIONS::zoomFitSelection );
             break;
-        case APP_SETTINGS_BASE::SEARCH_PANE::SELECTION_ZOOM::NONE:
-            break;
+        case APP_SETTINGS_BASE::SEARCH_PANE::SELECTION_ZOOM::NONE: break;
         }
     }
 
@@ -910,17 +906,17 @@ wxString DRILL_SEARCH_HANDLER::cellText( const DRILL_LINE_ITEM& e, int col ) con
 
     switch( col )
     {
-    case 0:  return wxString::Format( "%d", e.m_Qty );
+    case 0: return wxString::Format( "%d", e.m_Qty );
     case 1:
         return e.shape == PAD_DRILL_SHAPE::CIRCLE      ? _( "Round" )
                : e.shape == PAD_DRILL_SHAPE::RECTANGLE ? _( "Rectangle" )
                                                        : _( "Slot" );
-    case 2:  return m_frame->MessageTextFromValue( e.xSize );
-    case 3:  return m_frame->MessageTextFromValue( e.ySize );
-    case 4:  return e.isPlated ? _( "PTH" ) : _( "NPTH" );
-    case 5:  return e.isPad ? _( "Pad" ) : _( "Via" );
-    case 6:  return ( e.startLayer == UNDEFINED_LAYER ) ? _( "N/A" ) : board->GetLayerName( e.startLayer );
-    case 7:  return ( e.stopLayer == UNDEFINED_LAYER ) ? _( "N/A" ) : board->GetLayerName( e.stopLayer );
+    case 2: return m_frame->MessageTextFromValue( e.xSize );
+    case 3: return m_frame->MessageTextFromValue( e.ySize );
+    case 4: return e.isPlated ? _( "PTH" ) : _( "NPTH" );
+    case 5: return e.isPad ? _( "Pad" ) : _( "Via" );
+    case 6: return ( e.startLayer == UNDEFINED_LAYER ) ? _( "N/A" ) : board->GetLayerName( e.startLayer );
+    case 7: return ( e.stopLayer == UNDEFINED_LAYER ) ? _( "N/A" ) : board->GetLayerName( e.stopLayer );
     default: return wxEmptyString;
     }
 }

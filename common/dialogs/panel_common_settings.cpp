@@ -106,7 +106,7 @@ PANEL_COMMON_SETTINGS::PANEL_COMMON_SETTINGS( wxWindow* aParent ) :
     m_rbAppThemeAuto->Show( false );
 #endif
 
-   	/*
+    /*
    	 * Automatic canvas scaling works fine on all supported platforms, so manual scaling is disabled
    	 */
     if( ADVANCED_CFG::GetCfg().m_AllowManualCanvasScale )
@@ -114,8 +114,7 @@ PANEL_COMMON_SETTINGS::PANEL_COMMON_SETTINGS( wxWindow* aParent ) :
         static constexpr int    dpi_scaling_precision = 1;
         static constexpr double dpi_scaling_increment = 0.5;
 
-        m_canvasScaleCtrl->SetRange( DPI_SCALING::GetMinScaleFactor(),
-                                     DPI_SCALING::GetMaxScaleFactor() );
+        m_canvasScaleCtrl->SetRange( DPI_SCALING::GetMinScaleFactor(), DPI_SCALING::GetMaxScaleFactor() );
         m_canvasScaleCtrl->SetDigits( dpi_scaling_precision );
         m_canvasScaleCtrl->SetIncrement( dpi_scaling_increment );
         m_canvasScaleCtrl->SetValue( DPI_SCALING::GetDefaultScaleFactor() );
@@ -143,9 +142,8 @@ PANEL_COMMON_SETTINGS::PANEL_COMMON_SETTINGS( wxWindow* aParent ) :
         m_canvasScaleAuto->Show( false );
     }
 
-    m_zoomCorrectionCtrl = new ZOOM_CORRECTION_CTRL( this,
-                                                     Pgm().GetCommonSettings()->m_Appearance.zoom_correction_factor,
-                                                     ADVANCED_CFG::GetCfg().m_ScreenDPI );
+    m_zoomCorrectionCtrl = new ZOOM_CORRECTION_CTRL(
+            this, Pgm().GetCommonSettings()->m_Appearance.zoom_correction_factor, ADVANCED_CFG::GetCfg().m_ScreenDPI );
 
     m_scalingSizer->Add( m_zoomCorrectionCtrl, 1, wxEXPAND );
 
@@ -158,8 +156,8 @@ PANEL_COMMON_SETTINGS::PANEL_COMMON_SETTINGS( wxWindow* aParent ) :
     if( m_canvasScaleCtrl )
     {
         m_canvasScaleCtrl->Connect( wxEVT_COMMAND_TEXT_UPDATED,
-                                    wxCommandEventHandler( PANEL_COMMON_SETTINGS::OnCanvasScaleChange ),
-                                    nullptr, this );
+                                    wxCommandEventHandler( PANEL_COMMON_SETTINGS::OnCanvasScaleChange ), nullptr,
+                                    this );
     }
 
     wxSize minSize = m_highContrastCtrl->GetMinSize();
@@ -174,8 +172,8 @@ PANEL_COMMON_SETTINGS::~PANEL_COMMON_SETTINGS()
     if( m_canvasScaleCtrl )
     {
         m_canvasScaleCtrl->Disconnect( wxEVT_COMMAND_TEXT_UPDATED,
-                                       wxCommandEventHandler( PANEL_COMMON_SETTINGS::OnCanvasScaleChange ),
-                                       nullptr, this );
+                                       wxCommandEventHandler( PANEL_COMMON_SETTINGS::OnCanvasScaleChange ), nullptr,
+                                       this );
     }
 }
 
@@ -283,13 +281,13 @@ bool PANEL_COMMON_SETTINGS::TransferDataFromWindow()
     commonSettings->m_Appearance.hicontrast_dimming_factor = dimmingPercent / 100.0f;
 
     commonSettings->m_Input.focus_follow_sch_pcb = m_focusFollowSchPcb->GetValue();
-    commonSettings->m_Input.hotkey_feedback      = m_hotkeyFeedback->GetValue();
-    commonSettings->m_Input.immediate_actions    = !m_NonImmediateActions->GetValue();
-    commonSettings->m_Input.warp_mouse_on_move   = m_warpMouseOnMove->GetValue();
+    commonSettings->m_Input.hotkey_feedback = m_hotkeyFeedback->GetValue();
+    commonSettings->m_Input.immediate_actions = !m_NonImmediateActions->GetValue();
+    commonSettings->m_Input.warp_mouse_on_move = m_warpMouseOnMove->GetValue();
     commonSettings->m_Input.key_sequence_hint_delay_ms = static_cast<int>( m_keySequenceDelay->GetValue() );
 
-    commonSettings->m_Backup.enabled             = m_cbBackupEnabled->GetValue();
-    commonSettings->m_Backup.limit_total_size    = m_backupLimitTotalSize->GetValue() * 1024ULL * 1024ULL;
+    commonSettings->m_Backup.enabled = m_cbBackupEnabled->GetValue();
+    commonSettings->m_Backup.limit_total_size = m_backupLimitTotalSize->GetValue() * 1024ULL * 1024ULL;
 
     // The radio-box choice order is constructed to match these enum values; if the enum
     // is reordered in common_settings.h the ternaries below silently flip without these.
@@ -298,17 +296,15 @@ bool PANEL_COMMON_SETTINGS::TransferDataFromWindow()
     static_assert( static_cast<int>( BACKUP_LOCATION::PROJECT_DIR ) == 0 );
     static_assert( static_cast<int>( BACKUP_LOCATION::USER_DIR ) == 1 );
 
-    commonSettings->m_Backup.format = ( m_choiceBackupFormat->GetSelection() == 0 )
-                                              ? BACKUP_FORMAT::INCREMENTAL
-                                              : BACKUP_FORMAT::ZIP;
+    commonSettings->m_Backup.format =
+            ( m_choiceBackupFormat->GetSelection() == 0 ) ? BACKUP_FORMAT::INCREMENTAL : BACKUP_FORMAT::ZIP;
 
-    commonSettings->m_Backup.location = ( m_choiceBackupLocation->GetSelection() == 0 )
-                                                ? BACKUP_LOCATION::PROJECT_DIR
-                                                : BACKUP_LOCATION::USER_DIR;
+    commonSettings->m_Backup.location =
+            ( m_choiceBackupLocation->GetSelection() == 0 ) ? BACKUP_LOCATION::PROJECT_DIR : BACKUP_LOCATION::USER_DIR;
 
     commonSettings->m_Session.remember_open_files = m_cbRememberOpenFiles->GetValue();
 
-    Pgm().SetTextEditor( m_textEditorPath->GetValue());
+    Pgm().SetTextEditor( m_textEditorPath->GetValue() );
 
     Pgm().SetPdfBrowserName( m_PDFViewerPath->GetValue() );
     Pgm().ForceSystemPdfBrowser( m_defaultPDFViewer->GetValue() );
@@ -373,9 +369,9 @@ void PANEL_COMMON_SETTINGS::applySettingsToPanel( COMMON_SETTINGS& aSettings )
 
     // A canvas this platform does not offer shows as the first entry
     const std::vector<CANVAS_CHOICE> choices = canvasChoices();
-    const int                        storedType = static_cast<int>(
-            EDA_DRAW_PANEL_GAL::ResolveStoredCanvasType( aSettings.m_Graphics.canvas_type ) );
-    auto                             it = std::ranges::find( choices, storedType, &CANVAS_CHOICE::type );
+    const int                        storedType =
+            static_cast<int>( EDA_DRAW_PANEL_GAL::ResolveStoredCanvasType( aSettings.m_Graphics.canvas_type ) );
+    auto it = std::ranges::find( choices, storedType, &CANVAS_CHOICE::type );
 
     m_canvasType->SetSelection( it == choices.end() ? 0 : static_cast<int>( it - choices.begin() ) );
 
@@ -388,9 +384,9 @@ void PANEL_COMMON_SETTINGS::applySettingsToPanel( COMMON_SETTINGS& aSettings )
 
     switch( aSettings.m_Appearance.icon_theme )
     {
-    case ICON_THEME::LIGHT: m_rbIconThemeLight->SetValue( true );   break;
-    case ICON_THEME::DARK:  m_rbIconThemeDark->SetValue( true );    break;
-    case ICON_THEME::AUTO:  m_rbIconThemeAuto->SetValue( true );    break;
+    case ICON_THEME::LIGHT: m_rbIconThemeLight->SetValue( true ); break;
+    case ICON_THEME::DARK: m_rbIconThemeDark->SetValue( true ); break;
+    case ICON_THEME::AUTO: m_rbIconThemeAuto->SetValue( true ); break;
     case ICON_THEME::RECKLESS: m_rbIconThemeReckless->SetValue( true ); break;
     }
 
@@ -403,9 +399,9 @@ void PANEL_COMMON_SETTINGS::applySettingsToPanel( COMMON_SETTINGS& aSettings )
 
     switch( aSettings.m_Appearance.toolbar_icon_size )
     {
-    case 16: m_rbIconSizeSmall->SetValue( true );   break;
-    case 24: m_rbIconSizeNormal->SetValue( true );  break;
-    case 32: m_rbIconSizeLarge->SetValue( true );   break;
+    case 16: m_rbIconSizeSmall->SetValue( true ); break;
+    case 24: m_rbIconSizeNormal->SetValue( true ); break;
+    case 32: m_rbIconSizeLarge->SetValue( true ); break;
     }
 
     m_checkBoxIconsInMenus->SetValue( aSettings.m_Appearance.use_icons_in_menus );
@@ -431,11 +427,9 @@ void PANEL_COMMON_SETTINGS::applySettingsToPanel( COMMON_SETTINGS& aSettings )
     m_cbBackupEnabled->SetValue( aSettings.m_Backup.enabled );
     m_backupLimitTotalSize->SetValue( aSettings.m_Backup.limit_total_size / ( 1024 * 1024 ) );
 
-    m_choiceBackupFormat->SetSelection(
-            aSettings.m_Backup.format == BACKUP_FORMAT::INCREMENTAL ? 0 : 1 );
+    m_choiceBackupFormat->SetSelection( aSettings.m_Backup.format == BACKUP_FORMAT::INCREMENTAL ? 0 : 1 );
 
-    m_choiceBackupLocation->SetSelection(
-            aSettings.m_Backup.location == BACKUP_LOCATION::PROJECT_DIR ? 0 : 1 );
+    m_choiceBackupLocation->SetSelection( aSettings.m_Backup.location == BACKUP_LOCATION::PROJECT_DIR ? 0 : 1 );
 
     m_showScrollbars->SetValue( aSettings.m_Appearance.show_scrollbars );
 }
@@ -489,7 +483,7 @@ void PANEL_COMMON_SETTINGS::ShowFileManagerWidgets( bool aBool )
 #else
         wxString msg = _( "File explorer command.\nexample:" ) + wxS( " 'nemo -n %F'" );
         m_textCtrlFileManager->SetToolTip( msg );
-        wxString str= " %F";
+        wxString str = " %F";
 #endif
         msg = _( "Explorer command with mandatory '%s' suffix after last entered character." );
         m_staticTextFileManager->SetToolTip( wxString::Format( msg, str ) );
@@ -512,8 +506,8 @@ void PANEL_COMMON_SETTINGS::OnPDFViewerClick( wxCommandEvent& event [[maybe_unus
 
     wxWindow* topLevelParent = wxGetTopLevelParent( this );
 
-    wxFileDialog dlg( topLevelParent, _( "Select Preferred PDF Viewer" ), fn.GetPath(),
-                      fn.GetFullPath(), wildcard, wxFD_OPEN | wxFD_FILE_MUST_EXIST );
+    wxFileDialog dlg( topLevelParent, _( "Select Preferred PDF Viewer" ), fn.GetPath(), fn.GetFullPath(), wildcard,
+                      wxFD_OPEN | wxFD_FILE_MUST_EXIST );
 
     KIPLATFORM::UI::AllowNetworkFileSystems( &dlg );
 

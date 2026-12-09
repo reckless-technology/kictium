@@ -70,12 +70,12 @@ BOOST_AUTO_TEST_CASE( DecalStringSplit_SingleDecal )
     // Simulate what the parser does with a single decal
     std::string decal_string = "RESISTOR_0603";
 
-    std::string primary;
+    std::string              primary;
     std::vector<std::string> alternates;
 
     size_t pos = 0;
     size_t colon_pos = 0;
-    bool first = true;
+    bool   first = true;
 
     while( ( colon_pos = decal_string.find( ':', pos ) ) != std::string::npos )
     {
@@ -110,12 +110,12 @@ BOOST_AUTO_TEST_CASE( DecalStringSplit_TwoDecals )
 {
     std::string decal_string = "DIP8:SOIC8";
 
-    std::string primary;
+    std::string              primary;
     std::vector<std::string> alternates;
 
     size_t pos = 0;
     size_t colon_pos = 0;
-    bool first = true;
+    bool   first = true;
 
     while( ( colon_pos = decal_string.find( ':', pos ) ) != std::string::npos )
     {
@@ -151,12 +151,12 @@ BOOST_AUTO_TEST_CASE( DecalStringSplit_ThreeDecals )
 {
     std::string decal_string = "DIP8:SOIC8:QFN8";
 
-    std::string primary;
+    std::string              primary;
     std::vector<std::string> alternates;
 
     size_t pos = 0;
     size_t colon_pos = 0;
-    bool first = true;
+    bool   first = true;
 
     while( ( colon_pos = decal_string.find( ':', pos ) ) != std::string::npos )
     {
@@ -193,12 +193,12 @@ BOOST_AUTO_TEST_CASE( DecalStringSplit_ManyDecals )
 {
     std::string decal_string = "PKG1:PKG2:PKG3:PKG4:PKG5";
 
-    std::string primary;
+    std::string              primary;
     std::vector<std::string> alternates;
 
     size_t pos = 0;
     size_t colon_pos = 0;
-    bool first = true;
+    bool   first = true;
 
     while( ( colon_pos = decal_string.find( ':', pos ) ) != std::string::npos )
     {
@@ -539,7 +539,7 @@ BOOST_AUTO_TEST_CASE( TestPoint_ViaType )
     tp.type = "VIA";
     tp.x = 7000.0;
     tp.y = 3450.0;
-    tp.side = 0;  // Through
+    tp.side = 0; // Through
     tp.net_name = "+5V";
     tp.symbol_name = "TESTVIATHRU";
 
@@ -558,7 +558,7 @@ BOOST_AUTO_TEST_CASE( TestPoint_PinType )
     tp.type = "PIN";
     tp.x = 1000.0;
     tp.y = 2000.0;
-    tp.side = 1;  // Top
+    tp.side = 1; // Top
     tp.net_name = "GND";
     tp.symbol_name = "U1.3";
 
@@ -604,7 +604,7 @@ BOOST_AUTO_TEST_CASE( Dimension_WithValues )
     dim.name = "DIM001";
     dim.x = 1000.0;
     dim.y = 2000.0;
-    dim.layer = 26;  // Typical doc layer
+    dim.layer = 26; // Typical doc layer
     dim.text = "10.5mm";
     dim.text_height = 50.0;
     dim.text_width = 8.0;

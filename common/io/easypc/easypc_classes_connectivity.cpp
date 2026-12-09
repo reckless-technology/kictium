@@ -44,10 +44,10 @@ LOAD_TASK SOURCE_SYMBOL_INSTANCE::Load( ARCHIVE& aAr )
     const int v = ItemFormat( aAr );
 
     Position = ReadPoint( aAr );
-    Symbol = co_await  aAr.Object();
+    Symbol = co_await aAr.Object();
     Coppers = co_await aAr.Object();
-    Pads = co_await    aAr.Object();
-    Texts = co_await   aAr.Object();
+    Pads = co_await aAr.Object();
+    Texts = co_await aAr.Object();
 
     if( v < 10003 )
     {
@@ -156,11 +156,11 @@ LOAD_TASK SOURCE_PAD_INSTANCE::Load( ARCHIVE& aAr )
     const int v = ItemFormat( aAr );
 
     Node = co_await aAr.Object();
-    Pad = co_await  aAr.Object();
+    Pad = co_await aAr.Object();
 
     if( v < 10003 )
     {
-        PinName = co_await   aAr.Object();
+        PinName = co_await aAr.Object();
         PinNumber = co_await aAr.Object();
 
         if( v < 2103 )
@@ -192,7 +192,7 @@ LOAD_TASK SOURCE_PAD_INSTANCE::Load( ARCHIVE& aAr )
 
 LOAD_TASK SOURCE_COPPER_INSTANCE::Load( ARCHIVE& aAr )
 {
-    co_await          SOURCE_DESIGN_ITEM::Load( aAr );
+    co_await SOURCE_DESIGN_ITEM::Load( aAr );
     Copper = co_await aAr.Object();
 }
 
@@ -203,8 +203,8 @@ LOAD_TASK SOURCE_NET::Load( ARCHIVE& aAr )
 
     Name = aAr.ReadString();
     Connections = co_await aAr.Object();
-    Nodes = co_await       aAr.Object();
-    NetClass = co_await    aAr.Object();
+    Nodes = co_await aAr.Object();
+    NetClass = co_await aAr.Object();
     aAr.InBool();
     GuardSpacing = aAr.I32();
 
@@ -237,7 +237,7 @@ LOAD_TASK SOURCE_NODE::Load( ARCHIVE& aAr )
 {
     co_await SOURCE_DESIGN_ITEM::Load( aAr );
 
-    Item = co_await    aAr.Object();
+    Item = co_await aAr.Object();
     NetName = co_await aAr.Object();
     Position = ReadPoint( aAr );
 }
@@ -261,7 +261,7 @@ LOAD_TASK SOURCE_CONNECT_POINT::Load( ARCHIVE& aAr )
 
     Position = ReadPoint( aAr );
     Style = co_await aAr.Object();
-    Node = co_await  aAr.Object();
+    Node = co_await aAr.Object();
     Angle = aAr.I32();
 
     if( v > 8002 )
@@ -305,7 +305,7 @@ LOAD_TASK SOURCE_TRACK::Load( ARCHIVE& aAr )
 {
     co_await SOURCE_COMMON_SHAPE::Load( aAr );
 
-    co_await         aAr.Object(); // default style
+    co_await aAr.Object(); // default style
     Layer = co_await aAr.Object();
 
     // Both flags gate on the format of the shape's parent, and only when it exists

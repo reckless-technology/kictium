@@ -29,8 +29,7 @@ struct GRID;
 class DIALOG_GRID_SETTINGS : public DIALOG_GRID_SETTINGS_BASE
 {
 public:
-    DIALOG_GRID_SETTINGS( wxWindow* aParent, wxWindow* aEventSource, UNITS_PROVIDER* aProvider,
-                          GRID& aGrid );
+    DIALOG_GRID_SETTINGS( wxWindow* aParent, wxWindow* aEventSource, UNITS_PROVIDER* aProvider, GRID& aGrid );
     ~DIALOG_GRID_SETTINGS() override = default;
 
     bool TransferDataToWindow() override;

@@ -37,20 +37,20 @@ bool FOOTPRINT_CHOOSER_SELECTION_TOOL::Init()
     CONDITIONAL_MENU& menu = viewerTools->GetToolMenu().GetMenu();
 
     menu.AddSeparator( 1 );
-    menu.AddCheckItem( ACTIONS::toggleGrid,           SELECTION_CONDITIONS::ShowAlways, 1 );
-    menu.AddCheckItem( ACTIONS::cursorSmallCrosshairs,    SELECTION_CONDITIONS::ShowAlways, 1 );
-    menu.AddCheckItem( ACTIONS::cursorFullCrosshairs,     SELECTION_CONDITIONS::ShowAlways, 1 );
-    menu.AddCheckItem( ACTIONS::cursor45Crosshairs,       SELECTION_CONDITIONS::ShowAlways, 1 );
+    menu.AddCheckItem( ACTIONS::toggleGrid, SELECTION_CONDITIONS::ShowAlways, 1 );
+    menu.AddCheckItem( ACTIONS::cursorSmallCrosshairs, SELECTION_CONDITIONS::ShowAlways, 1 );
+    menu.AddCheckItem( ACTIONS::cursorFullCrosshairs, SELECTION_CONDITIONS::ShowAlways, 1 );
+    menu.AddCheckItem( ACTIONS::cursor45Crosshairs, SELECTION_CONDITIONS::ShowAlways, 1 );
 
     menu.AddSeparator( 10 );
-    menu.AddCheckItem( ACTIONS::inchesUnits,          SELECTION_CONDITIONS::ShowAlways, 10 );
-    menu.AddCheckItem( ACTIONS::milsUnits,            SELECTION_CONDITIONS::ShowAlways, 10 );
-    menu.AddCheckItem( ACTIONS::millimetersUnits,     SELECTION_CONDITIONS::ShowAlways, 10 );
+    menu.AddCheckItem( ACTIONS::inchesUnits, SELECTION_CONDITIONS::ShowAlways, 10 );
+    menu.AddCheckItem( ACTIONS::milsUnits, SELECTION_CONDITIONS::ShowAlways, 10 );
+    menu.AddCheckItem( ACTIONS::millimetersUnits, SELECTION_CONDITIONS::ShowAlways, 10 );
 
     menu.AddSeparator( 20 );
-    menu.AddCheckItem( PCB_ACTIONS::showPadNumbers,   SELECTION_CONDITIONS::ShowAlways, 20 );
-    menu.AddCheckItem( PCB_ACTIONS::padDisplayMode,   SELECTION_CONDITIONS::ShowAlways, 20 );
-    menu.AddCheckItem( PCB_ACTIONS::textOutlines,     SELECTION_CONDITIONS::ShowAlways, 20 );
+    menu.AddCheckItem( PCB_ACTIONS::showPadNumbers, SELECTION_CONDITIONS::ShowAlways, 20 );
+    menu.AddCheckItem( PCB_ACTIONS::padDisplayMode, SELECTION_CONDITIONS::ShowAlways, 20 );
+    menu.AddCheckItem( PCB_ACTIONS::textOutlines, SELECTION_CONDITIONS::ShowAlways, 20 );
     menu.AddCheckItem( PCB_ACTIONS::graphicsOutlines, SELECTION_CONDITIONS::ShowAlways, 20 );
 
     return true;
@@ -59,7 +59,7 @@ bool FOOTPRINT_CHOOSER_SELECTION_TOOL::Init()
 
 int FOOTPRINT_CHOOSER_SELECTION_TOOL::UpdateMenu( const TOOL_EVENT& aEvent )
 {
-    ACTION_MENU*      actionMenu      = aEvent.Parameter<ACTION_MENU*>();
+    ACTION_MENU*      actionMenu = aEvent.Parameter<ACTION_MENU*>();
     CONDITIONAL_MENU* conditionalMenu = dynamic_cast<CONDITIONAL_MENU*>( actionMenu );
 
     if( conditionalMenu )
@@ -74,5 +74,5 @@ int FOOTPRINT_CHOOSER_SELECTION_TOOL::UpdateMenu( const TOOL_EVENT& aEvent )
 
 void FOOTPRINT_CHOOSER_SELECTION_TOOL::setTransitions()
 {
-    Go( &FOOTPRINT_CHOOSER_SELECTION_TOOL::UpdateMenu,    ACTIONS::updateMenu.MakeEvent() );
+    Go( &FOOTPRINT_CHOOSER_SELECTION_TOOL::UpdateMenu, ACTIONS::updateMenu.MakeEvent() );
 }

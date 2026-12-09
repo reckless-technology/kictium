@@ -27,36 +27,36 @@
 #include "../model_import_internal.h"
 #include <wx_filename.h>
 
-#define GETLINE                                                                                \
-    do                                                                                         \
-    {                                                                                          \
-        try                                                                                    \
-        {                                                                                      \
-            char* cp = m_file->ReadLine();                                                     \
-                                                                                               \
-            if( nullptr == cp )                                                                \
-            {                                                                                  \
-                m_eof = true;                                                                  \
-                m_buf.clear();                                                                 \
-            }                                                                                  \
-            else                                                                               \
-            {                                                                                  \
-                m_buf = cp;                                                                    \
-                m_bufpos = 0;                                                                  \
-            }                                                                                  \
-                                                                                               \
-            m_fileline = m_file->LineNumber();                                                 \
-        }                                                                                      \
+#define GETLINE                                                                                                        \
+    do                                                                                                                 \
+    {                                                                                                                  \
+        try                                                                                                            \
+        {                                                                                                              \
+            char* cp = m_file->ReadLine();                                                                             \
+                                                                                                                       \
+            if( nullptr == cp )                                                                                        \
+            {                                                                                                          \
+                m_eof = true;                                                                                          \
+                m_buf.clear();                                                                                         \
+            }                                                                                                          \
+            else                                                                                                       \
+            {                                                                                                          \
+                m_buf = cp;                                                                                            \
+                m_bufpos = 0;                                                                                          \
+            }                                                                                                          \
+                                                                                                                       \
+            m_fileline = m_file->LineNumber();                                                                         \
+        }                                                                                                              \
         catch( const MODEL_IMPORT_CANCELED& )                                                                          \
         {                                                                                                              \
             throw;                                                                                                     \
         }                                                                                                              \
-        catch( ... )                                                                           \
-        {                                                                                      \
-            m_error = " * [INFO] input line too long";                                         \
-            m_eof = true;                                                                      \
-            m_buf.clear();                                                                     \
-        }                                                                                      \
+        catch( ... )                                                                                                   \
+        {                                                                                                              \
+            m_error = " * [INFO] input line too long";                                                                 \
+            m_eof = true;                                                                                              \
+            m_buf.clear();                                                                                             \
+        }                                                                                                              \
     } while( 0 )
 
 
@@ -90,7 +90,7 @@ WRLPROC::WRLPROC( VRML_LINE_READER* aLineReader )
     if( m_eof )
         return;
 
-    if( m_buf.compare( 0, 16, "#VRML V1.0 ascii"  ) == 0 )
+    if( m_buf.compare( 0, 16, "#VRML V1.0 ascii" ) == 0 )
     {
         m_fileVersion = WRLVERSION::VRML_V1;
         // nothing < 0x20, and no:
@@ -277,8 +277,7 @@ bool WRLPROC::ReadGlob( std::string& aGlob )
             return true;
         }
 
-        if( '{' == m_buf[m_bufpos] || '}' == m_buf[m_bufpos]
-            || '[' == m_buf[m_bufpos] || ']' == m_buf[m_bufpos] )
+        if( '{' == m_buf[m_bufpos] || '}' == m_buf[m_bufpos] || '[' == m_buf[m_bufpos] || ']' == m_buf[m_bufpos] )
             return true;
 
         aGlob.append( 1, m_buf[m_bufpos++] );
@@ -314,10 +313,8 @@ bool WRLPROC::ReadName( std::string& aName )
 
     while( m_bufpos < ssize && m_buf[m_bufpos] > 0x20 )
     {
-        if( '[' == m_buf[m_bufpos] || '{' == m_buf[m_bufpos]
-            || ']' == m_buf[m_bufpos] || '}' == m_buf[m_bufpos]
-            || '.' == m_buf[m_bufpos] || '#' == m_buf[m_bufpos]
-            || ',' == m_buf[m_bufpos] )
+        if( '[' == m_buf[m_bufpos] || '{' == m_buf[m_bufpos] || ']' == m_buf[m_bufpos] || '}' == m_buf[m_bufpos]
+            || '.' == m_buf[m_bufpos] || '#' == m_buf[m_bufpos] || ',' == m_buf[m_bufpos] )
         {
             if( !aName.empty() )
             {
@@ -404,7 +401,7 @@ bool WRLPROC::DiscardNode( void )
     size_t linepos = m_bufpos;
 
     ++m_bufpos;
-    size_t lvl = 1;
+    size_t      lvl = 1;
     std::string tmp;
 
     while( lvl > 0 )
@@ -525,7 +522,7 @@ bool WRLPROC::DiscardList( void )
     size_t linepos = m_bufpos;
 
     ++m_bufpos;
-    size_t lvl = 1;
+    size_t      lvl = 1;
     std::string tmp;
 
     while( lvl > 0 )
@@ -631,8 +628,7 @@ bool WRLPROC::ReadString( std::string& aSFString )
         if( !EatSpace() )
         {
             std::ostringstream ostr;
-            ostr << "invalid VRML file; expecting string at line " << ifline <<
-                    " but found nothing";
+            ostr << "invalid VRML file; expecting string at line " << ifline << " but found nothing";
             m_error = ostr.str();
 
             return false;
@@ -709,7 +705,7 @@ bool WRLPROC::ReadString( std::string& aSFString )
 
             continue;
         }
-        else if( '"' ==  m_buf[m_bufpos] )
+        else if( '"' == m_buf[m_bufpos] )
         {
             if( isesc )
                 aSFString.append( 1, '"' );
@@ -736,8 +732,8 @@ bool WRLPROC::ReadSFBool( bool& aSFBool )
     if( !EatSpace() )
         return false;
 
-    size_t fileline = m_fileline;
-    size_t linepos = m_bufpos;
+    size_t      fileline = m_fileline;
+    size_t      linepos = m_bufpos;
     std::string tmp;
 
     if( !ReadGlob( tmp ) )
@@ -790,8 +786,8 @@ bool WRLPROC::ReadSFColor( WRLVEC3F& aSFColor )
     if( !ReadSFVec3f( aSFColor ) )
         return false;
 
-    if( aSFColor.x < 0.0 || aSFColor.x > 1.0 || aSFColor.y < 0.0 || aSFColor.y > 1.0
-        || aSFColor.z < 0.0 || aSFColor.z > 1.0 )
+    if( aSFColor.x < 0.0 || aSFColor.x > 1.0 || aSFColor.y < 0.0 || aSFColor.y > 1.0 || aSFColor.z < 0.0
+        || aSFColor.z > 1.0 )
     {
         std::ostringstream ostr;
         ostr << __FILE__ << ":" << __FUNCTION__ << ":" << __LINE__ << "\n";
@@ -900,7 +896,7 @@ bool WRLPROC::ReadSFInt( int& aSFInt32 )
         std::ostringstream ostr;
         ostr << __FILE__ << ":" << __FUNCTION__ << ":" << __LINE__ << "\n";
         ostr << " * [INFO] failed on file '" << m_filename << "'\n";
-        ostr << " * [INFO] line " << fileline<< ", char " << linepos << " -- ";
+        ostr << " * [INFO] line " << fileline << ", char " << linepos << " -- ";
         ostr << "line " << m_fileline << ", char " << m_bufpos << "\n";
         ostr << " * [INFO] " << m_error;
         m_error = ostr.str();
@@ -968,7 +964,7 @@ bool WRLPROC::ReadSFRotation( WRLROTATION& aSFRotation )
     }
 
     std::string tmp;
-    float trot[4];
+    float       trot[4];
 
     for( int i = 0; i < 4; ++i )
     {
@@ -1001,7 +997,6 @@ bool WRLPROC::ReadSFRotation( WRLROTATION& aSFRotation )
 
             return false;
         }
-
     }
 
     aSFRotation.x = trot[0];
@@ -1074,7 +1069,6 @@ bool WRLPROC::ReadSFVec2f( WRLVEC2F& aSFVec2f )
 
             return false;
         }
-
     }
 
     aSFVec2f.x = tcol[0];
@@ -1153,7 +1147,6 @@ bool WRLPROC::ReadSFVec3f( WRLVEC3F& aSFVec3f )
 
             return false;
         }
-
     }
 
     aSFVec3f.x = tcol[0];
@@ -1164,7 +1157,7 @@ bool WRLPROC::ReadSFVec3f( WRLVEC3F& aSFVec3f )
 }
 
 
-bool WRLPROC::ReadMFString( std::vector< std::string >& aMFString )
+bool WRLPROC::ReadMFString( std::vector<std::string>& aMFString )
 {
     aMFString.clear();
     size_t fileline = m_fileline;
@@ -1275,7 +1268,6 @@ bool WRLPROC::ReadMFString( std::vector< std::string >& aMFString )
 
         if( ']' == m_buf[m_bufpos] )
             break;
-
     }
 
     ++m_bufpos;
@@ -1283,7 +1275,7 @@ bool WRLPROC::ReadMFString( std::vector< std::string >& aMFString )
 }
 
 
-bool WRLPROC::ReadMFColor( std::vector< WRLVEC3F >& aMFColor )
+bool WRLPROC::ReadMFColor( std::vector<WRLVEC3F>& aMFColor )
 {
     aMFColor.clear();
     size_t fileline = m_fileline;
@@ -1387,7 +1379,6 @@ bool WRLPROC::ReadMFColor( std::vector< WRLVEC3F >& aMFColor )
 
         if( ',' == m_buf[m_bufpos] )
             Pop();
-
     }
 
     ++m_bufpos;
@@ -1395,7 +1386,7 @@ bool WRLPROC::ReadMFColor( std::vector< WRLVEC3F >& aMFColor )
 }
 
 
-bool WRLPROC::ReadMFFloat( std::vector< float >& aMFFloat )
+bool WRLPROC::ReadMFFloat( std::vector<float>& aMFFloat )
 {
     aMFFloat.clear();
     size_t fileline = m_fileline;
@@ -1506,7 +1497,7 @@ bool WRLPROC::ReadMFFloat( std::vector< float >& aMFFloat )
 }
 
 
-bool WRLPROC::ReadMFInt( std::vector< int >& aMFInt32 )
+bool WRLPROC::ReadMFInt( std::vector<int>& aMFInt32 )
 {
     aMFInt32.clear();
     size_t fileline = m_fileline;
@@ -1610,7 +1601,6 @@ bool WRLPROC::ReadMFInt( std::vector< int >& aMFInt32 )
 
         if( ',' == m_buf[m_bufpos] )
             Pop();
-
     }
 
     ++m_bufpos;
@@ -1618,7 +1608,7 @@ bool WRLPROC::ReadMFInt( std::vector< int >& aMFInt32 )
 }
 
 
-bool WRLPROC::ReadMFRotation( std::vector< WRLROTATION >& aMFRotation )
+bool WRLPROC::ReadMFRotation( std::vector<WRLROTATION>& aMFRotation )
 {
     aMFRotation.clear();
     size_t fileline = m_fileline;
@@ -1722,7 +1712,6 @@ bool WRLPROC::ReadMFRotation( std::vector< WRLROTATION >& aMFRotation )
 
         if( ',' == m_buf[m_bufpos] )
             Pop();
-
     }
 
     ++m_bufpos;
@@ -1730,7 +1719,7 @@ bool WRLPROC::ReadMFRotation( std::vector< WRLROTATION >& aMFRotation )
 }
 
 
-bool WRLPROC::ReadMFVec2f( std::vector< WRLVEC2F >& aMFVec2f )
+bool WRLPROC::ReadMFVec2f( std::vector<WRLVEC2F>& aMFVec2f )
 {
     aMFVec2f.clear();
     size_t fileline = m_fileline;
@@ -1841,7 +1830,7 @@ bool WRLPROC::ReadMFVec2f( std::vector< WRLVEC2F >& aMFVec2f )
 }
 
 
-bool WRLPROC::ReadMFVec3f( std::vector< WRLVEC3F >& aMFVec3f )
+bool WRLPROC::ReadMFVec3f( std::vector<WRLVEC3F>& aMFVec3f )
 {
     aMFVec3f.clear();
     size_t fileline = m_fileline;
@@ -1948,7 +1937,6 @@ bool WRLPROC::ReadMFVec3f( std::vector< WRLVEC3F >& aMFVec3f )
 
         if( ',' == m_buf[m_bufpos] )
             Pop();
-
     }
 
     ++m_bufpos;

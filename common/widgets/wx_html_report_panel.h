@@ -36,7 +36,8 @@ public:
     WX_HTML_PANEL_REPORTER( WX_HTML_REPORT_PANEL* aPanel ) :
             REPORTER(),
             m_panel( aPanel )
-    {}
+    {
+    }
 
     virtual ~WX_HTML_PANEL_REPORTER() {}
 
@@ -119,7 +120,7 @@ private:
 
     wxString generateHtml( const REPORT_LINE& aLine );
     wxString generatePlainText( const REPORT_LINE& aLine );
-    void updateBadges();
+    void     updateBadges();
 
     void scrollToBottom();
 
@@ -129,16 +130,16 @@ private:
 
     void onBtnSaveToFile( wxCommandEvent& event ) override;
 
-    void onThemeChanged( wxSysColourChangedEvent &aEvent );
+    void onThemeChanged( wxSysColourChangedEvent& aEvent );
 
 private:
     WX_HTML_PANEL_REPORTER m_reporter;
 
-    REPORT_LINES     m_report;          ///< copy of the report, stored for filtering
-    REPORT_LINES     m_reportTail;      ///< Lines to print at the end, regardless of sorting
-    REPORT_LINES     m_reportHead;      ///< ... and at the beginning, regardless of sorting
+    REPORT_LINES m_report;     ///< copy of the report, stored for filtering
+    REPORT_LINES m_reportTail; ///< Lines to print at the end, regardless of sorting
+    REPORT_LINES m_reportHead; ///< ... and at the beginning, regardless of sorting
 
-    bool             m_lazyUpdate;
+    bool m_lazyUpdate;
 
-    wxString         m_reportFileName;  ///< defaults to the not very useful /bin/report.txt
+    wxString m_reportFileName; ///< defaults to the not very useful /bin/report.txt
 };

@@ -75,36 +75,36 @@ public:
 
     void AddPackager( const CONTRIBUTOR* packager )
     {
-        if( packager   != NULL )
+        if( packager != NULL )
             mPackagers.Add( packager );
     }
 
-    CONTRIBUTORS GetDevelopers()  { return mDevelopers; }
-    CONTRIBUTORS GetDocWriters()  { return mDocWriters; }
-    CONTRIBUTORS GetLibrarians()  { return mLibrarians; }
-    CONTRIBUTORS GetArtists()     { return mArtists; }
+    CONTRIBUTORS GetDevelopers() { return mDevelopers; }
+    CONTRIBUTORS GetDocWriters() { return mDocWriters; }
+    CONTRIBUTORS GetLibrarians() { return mLibrarians; }
+    CONTRIBUTORS GetArtists() { return mArtists; }
     CONTRIBUTORS GetTranslators() { return mTranslators; }
-    CONTRIBUTORS GetPackagers()   { return mPackagers; }
+    CONTRIBUTORS GetPackagers() { return mPackagers; }
 
-    void SetDescription( const wxString& text ) { description = text; }
+    void      SetDescription( const wxString& text ) { description = text; }
     wxString& GetDescription() { return description; }
 
-    void SetLicense( const wxString& text ) { license = text; }
+    void      SetLicense( const wxString& text ) { license = text; }
     wxString& GetLicense() { return license; }
 
-    void SetAppName( const wxString& name ) { appName = name; }
+    void      SetAppName( const wxString& name ) { appName = name; }
     wxString& GetAppName() { return appName; }
 
-    void SetBuildVersion( const wxString& version ) { buildVersion = version; }
+    void      SetBuildVersion( const wxString& version ) { buildVersion = version; }
     wxString& GetBuildVersion() { return buildVersion; }
 
-    void SetBuildDate( const wxString& date ) { buildDate = date; }
+    void      SetBuildDate( const wxString& date ) { buildDate = date; }
     wxString& GetBuildDate() { return buildDate; }
 
-    void SetLibVersion( const wxString& version ) { libVersion = version; }
+    void      SetLibVersion( const wxString& version ) { libVersion = version; }
     wxString& GetLibVersion() { return libVersion; }
 
-    void SetAppIcon( const wxIcon& aIcon ) { m_appIcon = aIcon; }
+    void    SetAppIcon( const wxIcon& aIcon ) { m_appIcon = aIcon; }
     wxIcon& GetAppIcon() { return m_appIcon; }
 
     /// Wrapper to manage memory allocation for bitmaps.
@@ -122,15 +122,15 @@ private:
     CONTRIBUTORS mTranslators;
     CONTRIBUTORS mPackagers;
 
-    wxString     description;
-    wxString     license;
+    wxString description;
+    wxString license;
 
-    wxString     appName;
-    wxString     buildVersion;
-    wxString     buildDate;
-    wxString     libVersion;
+    wxString appName;
+    wxString buildVersion;
+    wxString buildDate;
+    wxString libVersion;
 
-    wxIcon       m_appIcon;
+    wxIcon m_appIcon;
 
     /// Bitmaps to be freed when the dialog is closed.
     std::vector<std::unique_ptr<wxBitmap>> m_bitmaps;
@@ -152,28 +152,26 @@ private:
 class CONTRIBUTOR
 {
 public:
-    CONTRIBUTOR( const wxString& aName, const wxString& aCategory,
-                 const wxString& aUrl = wxEmptyString )
+    CONTRIBUTOR( const wxString& aName, const wxString& aCategory, const wxString& aUrl = wxEmptyString )
     {
         m_checked = false;
         m_name = aName;
-        m_url = aUrl,
-        m_category = aCategory;
+        m_url = aUrl, m_category = aCategory;
     }
 
     virtual ~CONTRIBUTOR() {}
 
-    wxString& GetName()     { return m_name; }
-    wxString& GetUrl()      { return m_url; }
+    wxString& GetName() { return m_name; }
+    wxString& GetUrl() { return m_url; }
     wxString& GetCategory() { return m_category; }
-    void SetChecked( bool status ) { m_checked = status; }
-    bool IsChecked() { return m_checked; }
+    void      SetChecked( bool status ) { m_checked = status; }
+    bool      IsChecked() { return m_checked; }
 
 private:
-    wxString  m_name;
-    wxString  m_url;
-    wxString  m_category;
-    bool      m_checked;
+    wxString m_name;
+    wxString m_url;
+    wxString m_category;
+    bool     m_checked;
 };
 
 #endif // ABOUTAPPINFO_H

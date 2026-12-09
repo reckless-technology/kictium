@@ -97,8 +97,7 @@ private:
      * @param aParts Output vector of (operator, expression) pairs
      * @return true if tokenization succeeded
      */
-    bool tokenizeCondition( const wxString& aExpr,
-                            std::vector<std::pair<BOOL_OPERATOR, wxString>>& aParts );
+    bool tokenizeCondition( const wxString& aExpr, std::vector<std::pair<BOOL_OPERATOR, wxString>>& aParts );
 
     BOARD*                       m_board;
     bool                         m_twoObjectConstraint;
@@ -108,5 +107,5 @@ private:
     STD_BITMAP_BUTTON*           m_addBtn;
     wxStaticText*                m_labelText;
 
-    std::function<void()>        m_changeCallback;
+    std::function<void()> m_changeCallback;
 };

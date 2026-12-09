@@ -31,7 +31,7 @@
 
 class wxGrid;
 
-template<typename T = wxGridCellStringRenderer>
+template <typename T = wxGridCellStringRenderer>
 class STRIPED_CELL_RENDERER : public T
 {
 public:
@@ -44,8 +44,8 @@ public:
     {
     }
 
-    void Draw( wxGrid& grid, wxGridCellAttr& attr, wxDC& dc,
-               const wxRect& rect, int row, int col, bool isSelected ) override
+    void Draw( wxGrid& grid, wxGridCellAttr& attr, wxDC& dc, const wxRect& rect, int row, int col,
+               bool isSelected ) override
     {
         // Draw the foreground content using the base renderer first
         T::Draw( grid, attr, dc, rect, row, col, isSelected );
@@ -55,13 +55,10 @@ public:
             drawStripedBackground( dc, attr, rect, isSelected );
     }
 
-    wxGridCellRenderer* Clone() const override
-    {
-        return new STRIPED_CELL_RENDERER<T>(*this);
-    }
+    wxGridCellRenderer* Clone() const override { return new STRIPED_CELL_RENDERER<T>( *this ); }
 
 private:
-    void drawStripedBackground(wxDC& dc, wxGridCellAttr& attr, const wxRect& rect, bool isSelected) const
+    void drawStripedBackground( wxDC& dc, wxGridCellAttr& attr, const wxRect& rect, bool isSelected ) const
     {
         if( isSelected )
         {
@@ -79,9 +76,9 @@ private:
         dc.DrawRectangle( rect );
 
         // Draw diagonal stripes
-        const int stripeSpacing = 20;           // Distance between diagonal lines
+        const int stripeSpacing = 20; // Distance between diagonal lines
 
-        int bgLuminance = bgColor.GetLuminance();
+        int      bgLuminance = bgColor.GetLuminance();
         wxColour stripeColor = bgLuminance < 128 ? m_stripeOnDarkBackground : m_stripeOnLightBackground;
 
         wxPen stripePen( stripeColor, 1, wxPENSTYLE_SOLID );

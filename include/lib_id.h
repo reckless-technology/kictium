@@ -80,7 +80,7 @@ public:
     /**
      * Return the logical library name portion of a LIB_ID.
      */
-    const UTF8& GetLibNickname() const { return m_libraryName; }
+    const UTF8&    GetLibNickname() const { return m_libraryName; }
     const wxString GetUniStringLibNickname() const { return m_libraryName.wx_str(); }
 
     /**
@@ -123,8 +123,8 @@ public:
      *
      * @return the sub-library name for this LIB_ID, if one exists
      */
-    UTF8 GetSubLibraryName() const { return m_subLibraryName; }
-    void SetSubLibraryName( const UTF8& aName ) { m_subLibraryName = aName; }
+    UTF8           GetSubLibraryName() const { return m_subLibraryName; }
+    void           SetSubLibraryName( const UTF8& aName ) { m_subLibraryName = aName; }
     const wxString GetUniStringSubLibraryName() const { return m_subLibraryName.wx_str(); }
 
     /**
@@ -141,10 +141,7 @@ public:
      * @return the fully formatted text of the LIB_ID in a wxString (UTF16 or UTF32),
      *         suitable to display the LIB_ID in dialogs.
      */
-    wxString GetUniStringLibId() const
-    {
-        return Format().wx_str();
-    }
+    wxString GetUniStringLibId() const { return Format().wx_str(); }
 
     /**
      * @return a string in the proper format as an LIB_ID for a combination of
@@ -165,18 +162,12 @@ public:
      * @return true is the #LIB_ID is valid.
      *
      */
-    bool IsValid() const
-    {
-        return !m_libraryName.empty() && !m_itemName.empty();
-    }
+    bool IsValid() const { return !m_libraryName.empty() && !m_itemName.empty(); }
 
     /**
      * @return true if the #LIB_ID only has the #m_itemName name defined.
      */
-    bool IsLegacy() const
-    {
-        return m_libraryName.empty() && !m_itemName.empty();
-    }
+    bool IsLegacy() const { return m_libraryName.empty() && !m_itemName.empty(); }
 
     /**
      * Clear the contents of the library nickname, library entry name
@@ -186,10 +177,7 @@ public:
     /**
      * @return a boolean true value if the LIB_ID is empty.  Otherwise return false.
      */
-    bool empty() const
-    {
-        return m_libraryName.empty() && m_itemName.empty();
-    }
+    bool empty() const { return m_libraryName.empty() && m_itemName.empty(); }
 
     /**
      * Compare the contents of LIB_ID objects by performing a std::string comparison of the
@@ -200,10 +188,10 @@ public:
      */
     int compare( const LIB_ID& aLibId ) const;
 
-    bool operator < ( const LIB_ID& aLibId ) const { return this->compare( aLibId ) < 0; }
-    bool operator > ( const LIB_ID& aLibId ) const { return this->compare( aLibId ) > 0; }
-    bool operator ==( const LIB_ID& aLibId ) const { return this->compare( aLibId ) == 0; }
-    bool operator !=( const LIB_ID& aLibId ) const { return !(*this == aLibId); }
+    bool operator<( const LIB_ID& aLibId ) const { return this->compare( aLibId ) < 0; }
+    bool operator>( const LIB_ID& aLibId ) const { return this->compare( aLibId ) > 0; }
+    bool operator==( const LIB_ID& aLibId ) const { return this->compare( aLibId ) == 0; }
+    bool operator!=( const LIB_ID& aLibId ) const { return !( *this == aLibId ); }
 
     /**
      * Examine \a aLibItemName for invalid #LIB_ID item name characters.
@@ -264,9 +252,9 @@ protected:
      */
     static bool isLegalLibraryNameChar( unsigned aUniChar );
 
-    UTF8    m_libraryName;    ///< The nickname of the library or empty.
-    UTF8    m_itemName;       ///< The name of the entry in the logical library.
-    UTF8    m_subLibraryName; ///< Optional sub-library name used for grouping within a library
+    UTF8 m_libraryName;    ///< The nickname of the library or empty.
+    UTF8 m_itemName;       ///< The name of the entry in the logical library.
+    UTF8 m_subLibraryName; ///< Optional sub-library name used for grouping within a library
 };
 
 

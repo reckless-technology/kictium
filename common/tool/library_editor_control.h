@@ -57,4 +57,4 @@ private:
     EDA_DRAW_FRAME* m_frame;
 };
 
-#endif  // LIBRARY_EDITOR_CONTROL_H
+#endif // LIBRARY_EDITOR_CONTROL_H

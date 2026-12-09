@@ -24,7 +24,7 @@
 
 #include <bitmaps.h>
 #include <build_version.h>
-#include <common.h>     // for SearchHelpFileFullPath
+#include <common.h> // for SearchHelpFileFullPath
 #include <pgm_base.h>
 #include <tool/actions.h>
 #include <tool/tool_manager.h>
@@ -56,10 +56,9 @@
 
 
 /// Issue template to use for reporting bugs (this should not be translated)
-wxString COMMON_CONTROL::m_bugReportTemplate = wxS(
-        "```\n"
-        "%s\n"
-        "```" );
+wxString COMMON_CONTROL::m_bugReportTemplate = wxS( "```\n"
+                                                    "%s\n"
+                                                    "```" );
 
 
 void COMMON_CONTROL::Reset( RESET_REASON aReason [[maybe_unused]] )
@@ -107,7 +106,7 @@ int COMMON_CONTROL::ShowLibraryTable( const TOOL_EVENT& aEvent )
 {
     if( aEvent.IsAction( &ACTIONS::showSymbolLibTable ) )
     {
-        try     // Sch frame was not available, try to start it
+        try // Sch frame was not available, try to start it
         {
             if( KIFACE* kiface = m_frame->Kiway().KiFACE( KIWAY::FACE_SCH ) )
                 kiface->CreateKiWindow( m_frame, DIALOG_SCH_LIBRARY_TABLE, &m_frame->Kiway() );
@@ -121,7 +120,7 @@ int COMMON_CONTROL::ShowLibraryTable( const TOOL_EVENT& aEvent )
     }
     else if( aEvent.IsAction( &ACTIONS::showFootprintLibTable ) )
     {
-        try     // Pcb frame was not available, try to start it
+        try // Pcb frame was not available, try to start it
         {
             if( KIFACE* kiface = m_frame->Kiway().KiFACE( KIWAY::FACE_PCB ) )
                 kiface->CreateKiWindow( m_frame, DIALOG_PCB_LIBRARY_TABLE, &m_frame->Kiway() );
@@ -135,7 +134,7 @@ int COMMON_CONTROL::ShowLibraryTable( const TOOL_EVENT& aEvent )
     }
     else if( aEvent.IsAction( &ACTIONS::showDesignBlockLibTable ) )
     {
-        try     // Kicad frame was not available, try to start it
+        try // Kicad frame was not available, try to start it
         {
             if( KIFACE* kiface = m_frame->Kiway().KiFACE( KIWAY::FACE_SCH ) )
                 kiface->CreateKiWindow( m_frame, DIALOG_DESIGN_BLOCK_LIBRARY_TABLE, &m_frame->Kiway() );
@@ -204,13 +203,9 @@ int COMMON_CONTROL::Quit( const TOOL_EVENT& aEvent [[maybe_unused]] )
 class TERMINATE_HANDLER : public wxProcess
 {
 public:
-    TERMINATE_HANDLER( const wxString& appName [[maybe_unused]] )
-    { }
+    TERMINATE_HANDLER( const wxString& appName [[maybe_unused]] ) {}
 
-    void OnTerminate( int pid [[maybe_unused]], int status [[maybe_unused]] ) override
-    {
-        delete this;
-    }
+    void OnTerminate( int pid [[maybe_unused]], int status [[maybe_unused]] ) override { delete this; }
 };
 
 
@@ -302,10 +297,7 @@ int COMMON_CONTROL::ShowHelp( const TOOL_EVENT& aEvent )
     if( aEvent.IsAction( &ACTIONS::gettingStarted ) )
     {
         // List of possible names for Getting Started in KiCad
-        const wxChar* names[2] = {
-                wxT( "getting_started_in_kicad" ),
-                wxT( "Getting_Started_in_KiCad" )
-        };
+        const wxChar* names[2] = { wxT( "getting_started_in_kicad" ), wxT( "Getting_Started_in_KiCad" ) };
 
         // Search for "getting_started_in_kicad.html" or "getting_started_in_kicad.pdf"
         // or "Getting_Started_in_KiCad.html" or "Getting_Started_in_KiCad.pdf"
@@ -323,8 +315,7 @@ int COMMON_CONTROL::ShowHelp( const TOOL_EVENT& aEvent )
             msg = wxString::Format( _( "Help file '%s' or\n'%s' could not be found.\n"
                                        "Do you want to access KiCad's online help?" ),
                                     names[0], names[1] );
-            KICAD_MESSAGE_DIALOG dlg( nullptr, msg, _( "File Not Found" ),
-                                      wxYES_NO | wxNO_DEFAULT | wxCANCEL );
+            KICAD_MESSAGE_DIALOG dlg( nullptr, msg, _( "File Not Found" ), wxYES_NO | wxNO_DEFAULT | wxCANCEL );
 
             if( dlg.ShowModal() != wxID_YES )
                 return -1;
@@ -343,8 +334,7 @@ int COMMON_CONTROL::ShowHelp( const TOOL_EVENT& aEvent )
             msg = wxString::Format( _( "Help file '%s' could not be found.\n"
                                        "Do you want to access KiCad's online help?" ),
                                     base_name );
-            KICAD_MESSAGE_DIALOG dlg( nullptr, msg, _( "File Not Found" ),
-                                      wxYES_NO | wxNO_DEFAULT | wxCANCEL );
+            KICAD_MESSAGE_DIALOG dlg( nullptr, msg, _( "File Not Found" ), wxYES_NO | wxNO_DEFAULT | wxCANCEL );
 
             if( dlg.ShowModal() != wxID_YES )
                 return -1;
@@ -447,17 +437,13 @@ int COMMON_CONTROL::ShowPluginFolder( const TOOL_EVENT& aEvent [[maybe_unused]] 
     {
         if( !PATHS::EnsurePathExists( dir ) )
         {
-            DisplayErrorMessage( m_frame,
-                                 wxString::Format( _( "Unable to create plugin directory '%s'." ),
-                                                   dir ) );
+            DisplayErrorMessage( m_frame, wxString::Format( _( "Unable to create plugin directory '%s'." ), dir ) );
             return 0;
         }
     }
 
     if( !LaunchExternal( dir ) )
-        DisplayErrorMessage( m_frame,
-                             wxString::Format( _( "Unable to open plugin directory '%s'." ),
-                                               dir ) );
+        DisplayErrorMessage( m_frame, wxString::Format( _( "Unable to open plugin directory '%s'." ), dir ) );
 
     return 0;
 }
@@ -465,29 +451,27 @@ int COMMON_CONTROL::ShowPluginFolder( const TOOL_EVENT& aEvent [[maybe_unused]] 
 
 void COMMON_CONTROL::setTransitions()
 {
-    Go( &COMMON_CONTROL::Quit,               ACTIONS::quit.MakeEvent() );
+    Go( &COMMON_CONTROL::Quit, ACTIONS::quit.MakeEvent() );
 
-    Go( &COMMON_CONTROL::OpenPreferences,    ACTIONS::openPreferences.MakeEvent() );
-    Go( &COMMON_CONTROL::ConfigurePaths,     ACTIONS::configurePaths.MakeEvent() );
-    Go( &COMMON_CONTROL::ShowLibraryTable,   ACTIONS::showSymbolLibTable.MakeEvent() );
-    Go( &COMMON_CONTROL::ShowLibraryTable,   ACTIONS::showFootprintLibTable.MakeEvent() );
-    Go( &COMMON_CONTROL::ShowLibraryTable,   ACTIONS::showDesignBlockLibTable.MakeEvent() );
-    Go( &COMMON_CONTROL::ShowPlayer,         ACTIONS::showSymbolBrowser.MakeEvent() );
-    Go( &COMMON_CONTROL::ShowPlayer,         ACTIONS::showSymbolEditor.MakeEvent() );
-    Go( &COMMON_CONTROL::ShowPlayer,         ACTIONS::showFootprintBrowser.MakeEvent() );
-    Go( &COMMON_CONTROL::ShowPlayer,         ACTIONS::showFootprintEditor.MakeEvent() );
-    Go( &COMMON_CONTROL::Execute,            ACTIONS::showCalculatorTools.MakeEvent() );
+    Go( &COMMON_CONTROL::OpenPreferences, ACTIONS::openPreferences.MakeEvent() );
+    Go( &COMMON_CONTROL::ConfigurePaths, ACTIONS::configurePaths.MakeEvent() );
+    Go( &COMMON_CONTROL::ShowLibraryTable, ACTIONS::showSymbolLibTable.MakeEvent() );
+    Go( &COMMON_CONTROL::ShowLibraryTable, ACTIONS::showFootprintLibTable.MakeEvent() );
+    Go( &COMMON_CONTROL::ShowLibraryTable, ACTIONS::showDesignBlockLibTable.MakeEvent() );
+    Go( &COMMON_CONTROL::ShowPlayer, ACTIONS::showSymbolBrowser.MakeEvent() );
+    Go( &COMMON_CONTROL::ShowPlayer, ACTIONS::showSymbolEditor.MakeEvent() );
+    Go( &COMMON_CONTROL::ShowPlayer, ACTIONS::showFootprintBrowser.MakeEvent() );
+    Go( &COMMON_CONTROL::ShowPlayer, ACTIONS::showFootprintEditor.MakeEvent() );
+    Go( &COMMON_CONTROL::Execute, ACTIONS::showCalculatorTools.MakeEvent() );
     Go( &COMMON_CONTROL::ShowProjectManager, ACTIONS::showProjectManager.MakeEvent() );
 
-    Go( &COMMON_CONTROL::ShowHelp,           ACTIONS::gettingStarted.MakeEvent() );
-    Go( &COMMON_CONTROL::ShowHelp,           ACTIONS::help.MakeEvent() );
-    Go( &COMMON_CONTROL::ListHotKeys,        ACTIONS::listHotKeys.MakeEvent() );
-    Go( &COMMON_CONTROL::GetInvolved,        ACTIONS::getInvolved.MakeEvent() );
-    Go( &COMMON_CONTROL::Donate,             ACTIONS::donate.MakeEvent() );
-    Go( &COMMON_CONTROL::ReportBug,          ACTIONS::reportBug.MakeEvent() );
-    Go( &COMMON_CONTROL::About,              ACTIONS::about.MakeEvent() );
-    Go( &COMMON_CONTROL::ReloadPlugins,      ACTIONS::pluginsReload.MakeEvent() );
-    Go( &COMMON_CONTROL::ShowPluginFolder,   ACTIONS::pluginsShowFolder.MakeEvent() );
+    Go( &COMMON_CONTROL::ShowHelp, ACTIONS::gettingStarted.MakeEvent() );
+    Go( &COMMON_CONTROL::ShowHelp, ACTIONS::help.MakeEvent() );
+    Go( &COMMON_CONTROL::ListHotKeys, ACTIONS::listHotKeys.MakeEvent() );
+    Go( &COMMON_CONTROL::GetInvolved, ACTIONS::getInvolved.MakeEvent() );
+    Go( &COMMON_CONTROL::Donate, ACTIONS::donate.MakeEvent() );
+    Go( &COMMON_CONTROL::ReportBug, ACTIONS::reportBug.MakeEvent() );
+    Go( &COMMON_CONTROL::About, ACTIONS::about.MakeEvent() );
+    Go( &COMMON_CONTROL::ReloadPlugins, ACTIONS::pluginsReload.MakeEvent() );
+    Go( &COMMON_CONTROL::ShowPluginFolder, ACTIONS::pluginsShowFolder.MakeEvent() );
 }
-
-

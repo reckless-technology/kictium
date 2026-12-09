@@ -44,7 +44,7 @@ class GAL_DISPLAY_OPTIONS;
 class PAINTER;
 class VIEW_ITEM;
 class VIEW_GROUP;
-}
+} // namespace KIGFX
 
 
 namespace KIGFX
@@ -98,8 +98,7 @@ public:
     /// Replace source document context items. The widget holds aOwner until the items are
     /// replaced or the widget is destroyed, so items made only for display can live there.
     /// Without an owner the caller keeps the source documents alive while they are shown.
-    void SetContextItems( const std::vector<KIGFX::VIEW_ITEM*>& aItems,
-                          std::shared_ptr<const void>           aOwner = nullptr );
+    void SetContextItems( const std::vector<KIGFX::VIEW_ITEM*>& aItems, std::shared_ptr<const void> aOwner = nullptr );
 
     /// Tag context items by change category so SetCategoryVisible can hide /
     /// show them in lockstep with the diff-category checkboxes.
@@ -222,13 +221,13 @@ private:
     std::set<KIID_PATH> m_hiddenChanges;
 
     /// While true, rebuildOverlay()/ZoomToFit() are held so a batch renders once.
-    bool                m_holdRebuild = false;
+    bool m_holdRebuild = false;
 
-    bool                m_changeOutlinesShown = true;
+    bool m_changeOutlinesShown = true;
 
-    LSET                m_layerVisible;
+    LSET m_layerVisible;
 
-    bool m_hasNativeContext = false;
+    bool                                              m_hasNativeContext = false;
     std::unique_ptr<KIGFX::VIEW_GROUP>                m_contextGroup;
     std::vector<KIGFX::VIEW_ITEM*>                    m_contextGroupItems;
     std::shared_ptr<const void>                       m_contextOwner;
@@ -237,15 +236,15 @@ private:
 
     /// EDA_DRAW_PANEL_GAL keeps a reference to the options struct, so it
     /// must outlive the panel. Per-instance so siblings can vary if needed.
-    std::unique_ptr<KIGFX::GAL_DISPLAY_OPTIONS>       m_galOptions;
+    std::unique_ptr<KIGFX::GAL_DISPLAY_OPTIONS> m_galOptions;
 
     /// True when a ZoomToFit was requested before the canvas had a real
     /// size — the next onSize will retry the fit and clear this.
-    bool                 m_zoomToFitPending = false;
+    bool m_zoomToFitPending = false;
 
-    bool                 m_leftDragPans = false;
-    bool                 m_leftPanning = false;
-    VECTOR2D             m_leftPanLast;
+    bool     m_leftDragPans = false;
+    bool     m_leftPanning = false;
+    VECTOR2D m_leftPanLast;
 
     std::optional<BOX2I> m_focusBox;
 };

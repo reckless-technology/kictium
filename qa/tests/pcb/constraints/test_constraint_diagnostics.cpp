@@ -45,15 +45,12 @@ BOOST_AUTO_TEST_CASE( PerClusterVerdicts )
 
     // Cluster 1: a segment with both endpoints pinned -> well constrained (zero free DOF).
     PCB_SHAPE* wellSeg = addSegment( board, { 0, 0 }, { 10 * MM, 0 } );
-    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION,
-                   { { wellSeg->m_Uuid, CONSTRAINT_ANCHOR::START } } );
-    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION,
-                   { { wellSeg->m_Uuid, CONSTRAINT_ANCHOR::END } } );
+    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION, { { wellSeg->m_Uuid, CONSTRAINT_ANCHOR::START } } );
+    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION, { { wellSeg->m_Uuid, CONSTRAINT_ANCHOR::END } } );
 
     // Cluster 2: a segment with only a direction constraint -> under constrained.
     PCB_SHAPE* underSeg = addSegment( board, { 0, 20 * MM }, { 10 * MM, 22 * MM } );
-    addConstraint( board, PCB_CONSTRAINT_TYPE::HORIZONTAL,
-                   { { underSeg->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } } );
+    addConstraint( board, PCB_CONSTRAINT_TYPE::HORIZONTAL, { { underSeg->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } } );
 
     // An unconstrained segment.
     PCB_SHAPE* loneSeg = addSegment( board, { 0, 40 * MM }, { 5 * MM, 40 * MM } );
@@ -75,12 +72,9 @@ BOOST_AUTO_TEST_CASE( ConflictingClusterIsOverConstrained )
     BOARD board;
 
     PCB_SHAPE* seg = addSegment( board, { 0, 0 }, { 10 * MM, 0 } );
-    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION,
-                   { { seg->m_Uuid, CONSTRAINT_ANCHOR::START } } );
-    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_LENGTH,
-                   { { seg->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } }, 10.0 * MM );
-    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_LENGTH,
-                   { { seg->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } }, 8.0 * MM );
+    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION, { { seg->m_Uuid, CONSTRAINT_ANCHOR::START } } );
+    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_LENGTH, { { seg->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } }, 10.0 * MM );
+    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_LENGTH, { { seg->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } }, 8.0 * MM );
 
     BOARD_CONSTRAINT_DIAGNOSTICS diag = DiagnoseBoardConstraints( &board );
 
@@ -99,7 +93,7 @@ BOOST_AUTO_TEST_CASE( DanglingMemberIsErrored )
 
     PCB_CONSTRAINT* c = new PCB_CONSTRAINT( &board, PCB_CONSTRAINT_TYPE::COINCIDENT );
     c->AddMember( a->m_Uuid, CONSTRAINT_ANCHOR::END );
-    c->AddMember( KIID(), CONSTRAINT_ANCHOR::START );   // references a non-existent item
+    c->AddMember( KIID(), CONSTRAINT_ANCHOR::START ); // references a non-existent item
     board.Add( c );
 
     KIID constraintId = c->m_Uuid;
@@ -128,8 +122,7 @@ BOOST_AUTO_TEST_CASE( IncompatibleKindConstraintIsErroredAndClusterStillSolves )
     board.Add( bad );
 
     // A valid constraint in the same cluster (shares seg) must still be honoured.
-    addConstraint( board, PCB_CONSTRAINT_TYPE::HORIZONTAL,
-                   { { seg->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } } );
+    addConstraint( board, PCB_CONSTRAINT_TYPE::HORIZONTAL, { { seg->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } } );
 
     BOARD_CONSTRAINT_DIAGNOSTICS diag = DiagnoseBoardConstraints( &board );
 
@@ -150,7 +143,7 @@ BOOST_AUTO_TEST_CASE( CircleEndpointAnchorIsErrored )
     PCB_SHAPE* seg = addSegment( board, { 20 * MM, 0 }, { 30 * MM, 0 } );
 
     PCB_CONSTRAINT* c = new PCB_CONSTRAINT( &board, PCB_CONSTRAINT_TYPE::COINCIDENT );
-    c->AddMember( circle->m_Uuid, CONSTRAINT_ANCHOR::START );   // circles have no START
+    c->AddMember( circle->m_Uuid, CONSTRAINT_ANCHOR::START ); // circles have no START
     c->AddMember( seg->m_Uuid, CONSTRAINT_ANCHOR::START );
     board.Add( c );
 
@@ -218,19 +211,17 @@ BOOST_AUTO_TEST_CASE( ContradictionInMultiShapeClusterIsFlagged )
     PCB_SHAPE* doomed = addSegment( board, { 0, 0 }, { 10 * MM, 2 * MM } );
     PCB_SHAPE* bystander = addSegment( board, { 0, 20 * MM }, { 10 * MM, 20 * MM } );
 
-    PCB_CONSTRAINT* h = addConstraint( board, PCB_CONSTRAINT_TYPE::HORIZONTAL,
-                                       { { doomed->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } } );
-    PCB_CONSTRAINT* v = addConstraint( board, PCB_CONSTRAINT_TYPE::VERTICAL,
-                                       { { doomed->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } } );
+    PCB_CONSTRAINT* h =
+            addConstraint( board, PCB_CONSTRAINT_TYPE::HORIZONTAL, { { doomed->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } } );
+    PCB_CONSTRAINT* v =
+            addConstraint( board, PCB_CONSTRAINT_TYPE::VERTICAL, { { doomed->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } } );
 
     addConstraint( board, PCB_CONSTRAINT_TYPE::EQUAL_LENGTH,
-                   { { doomed->m_Uuid, CONSTRAINT_ANCHOR::WHOLE },
-                     { bystander->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } } );
+                   { { doomed->m_Uuid, CONSTRAINT_ANCHOR::WHOLE }, { bystander->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } } );
 
     BOARD_CONSTRAINT_DIAGNOSTICS diag = DiagnoseBoardConstraints( &board );
 
-    BOOST_CHECK( alg::contains( diag.conflicting, h->m_Uuid )
-                 || alg::contains( diag.conflicting, v->m_Uuid ) );
+    BOOST_CHECK( alg::contains( diag.conflicting, h->m_Uuid ) || alg::contains( diag.conflicting, v->m_Uuid ) );
 
     BOOST_CHECK_EQUAL( doomed->GetStart(), VECTOR2I( 0, 0 ) );
     BOOST_CHECK_EQUAL( doomed->GetEnd(), VECTOR2I( 10 * MM, 2 * MM ) );
@@ -248,15 +239,14 @@ BOOST_AUTO_TEST_CASE( ConvergentCollapseFlagsOnlyIncidentConstraints )
     PCB_SHAPE* doomed = addSegment( board, { 0, 0 }, { 10 * MM, 2 * MM } );
     PCB_SHAPE* bystander = addSegment( board, { 0, 0 }, { 10 * MM, 0 } );
 
-    PCB_CONSTRAINT* h = addConstraint( board, PCB_CONSTRAINT_TYPE::HORIZONTAL,
-                                       { { doomed->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } } );
-    PCB_CONSTRAINT* v = addConstraint( board, PCB_CONSTRAINT_TYPE::VERTICAL,
-                                       { { doomed->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } } );
+    PCB_CONSTRAINT* h =
+            addConstraint( board, PCB_CONSTRAINT_TYPE::HORIZONTAL, { { doomed->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } } );
+    PCB_CONSTRAINT* v =
+            addConstraint( board, PCB_CONSTRAINT_TYPE::VERTICAL, { { doomed->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } } );
 
     // Joins the cluster at a shared endpoint without constraining the doomed segment's length.
     addConstraint( board, PCB_CONSTRAINT_TYPE::COINCIDENT,
-                   { { doomed->m_Uuid, CONSTRAINT_ANCHOR::START },
-                     { bystander->m_Uuid, CONSTRAINT_ANCHOR::START } } );
+                   { { doomed->m_Uuid, CONSTRAINT_ANCHOR::START }, { bystander->m_Uuid, CONSTRAINT_ANCHOR::START } } );
 
     PCB_CONSTRAINT* bystanderOnly = addConstraint( board, PCB_CONSTRAINT_TYPE::HORIZONTAL,
                                                    { { bystander->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } } );
@@ -274,8 +264,7 @@ BOOST_AUTO_TEST_CASE( ConvergentCollapseFlagsOnlyIncidentConstraints )
 
     CONSTRAINT_DIAGNOSIS diag = adapter.Diagnose();
 
-    BOOST_CHECK( alg::contains( diag.conflicting, h->m_Uuid )
-                 || alg::contains( diag.conflicting, v->m_Uuid ) );
+    BOOST_CHECK( alg::contains( diag.conflicting, h->m_Uuid ) || alg::contains( diag.conflicting, v->m_Uuid ) );
 
     BOOST_CHECK( !alg::contains( diag.conflicting, bystanderOnly->m_Uuid ) );
     BOOST_CHECK( !alg::contains( diag.conflicting, reference->m_Uuid ) );
@@ -296,15 +285,12 @@ BOOST_AUTO_TEST_CASE( MovingOneShapeReSolvesOnlyItsCluster )
 
     // Cluster A only a direction constraint under constrained
     PCB_SHAPE* segA = addSegment( board, { 0, 0 }, { 10 * MM, 2 * MM } );
-    addConstraint( board, PCB_CONSTRAINT_TYPE::HORIZONTAL,
-                   { { segA->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } } );
+    addConstraint( board, PCB_CONSTRAINT_TYPE::HORIZONTAL, { { segA->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } } );
 
     // Cluster B both endpoints pinned well constrained disjoint from A
     PCB_SHAPE* segB = addSegment( board, { 0, 40 * MM }, { 10 * MM, 40 * MM } );
-    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION,
-                   { { segB->m_Uuid, CONSTRAINT_ANCHOR::START } } );
-    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION,
-                   { { segB->m_Uuid, CONSTRAINT_ANCHOR::END } } );
+    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION, { { segB->m_Uuid, CONSTRAINT_ANCHOR::START } } );
+    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION, { { segB->m_Uuid, CONSTRAINT_ANCHOR::END } } );
 
     BOARD_CONSTRAINT_DIAGNOSER diagnoser;
 
@@ -336,14 +322,11 @@ BOOST_AUTO_TEST_CASE( AddingConstraintReSolvesOnlyItsCluster )
 
     // Already horizontal pinning both endpoints later stays consistent
     PCB_SHAPE* segA = addSegment( board, { 0, 0 }, { 10 * MM, 0 } );
-    addConstraint( board, PCB_CONSTRAINT_TYPE::HORIZONTAL,
-                   { { segA->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } } );
+    addConstraint( board, PCB_CONSTRAINT_TYPE::HORIZONTAL, { { segA->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } } );
 
     PCB_SHAPE* segB = addSegment( board, { 0, 40 * MM }, { 10 * MM, 40 * MM } );
-    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION,
-                   { { segB->m_Uuid, CONSTRAINT_ANCHOR::START } } );
-    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION,
-                   { { segB->m_Uuid, CONSTRAINT_ANCHOR::END } } );
+    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION, { { segB->m_Uuid, CONSTRAINT_ANCHOR::START } } );
+    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION, { { segB->m_Uuid, CONSTRAINT_ANCHOR::END } } );
 
     BOARD_CONSTRAINT_DIAGNOSER diagnoser;
 
@@ -351,10 +334,8 @@ BOOST_AUTO_TEST_CASE( AddingConstraintReSolvesOnlyItsCluster )
     BOOST_CHECK_EQUAL( diagnoser.SolveCount(), 2 );
 
     // Pin A endpoints too well constrained now only A key changes
-    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION,
-                   { { segA->m_Uuid, CONSTRAINT_ANCHOR::START } } );
-    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION,
-                   { { segA->m_Uuid, CONSTRAINT_ANCHOR::END } } );
+    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION, { { segA->m_Uuid, CONSTRAINT_ANCHOR::START } } );
+    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION, { { segA->m_Uuid, CONSTRAINT_ANCHOR::END } } );
 
     BOARD_CONSTRAINT_DIAGNOSTICS after = diagnoser.Diagnose( &board );
 
@@ -376,10 +357,8 @@ BOOST_AUTO_TEST_CASE( ChangingDrivingValueReSolvesOnlyItsCluster )
     lenA->SetDriving( true );
 
     PCB_SHAPE* segB = addSegment( board, { 0, 40 * MM }, { 10 * MM, 40 * MM } );
-    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION,
-                   { { segB->m_Uuid, CONSTRAINT_ANCHOR::START } } );
-    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION,
-                   { { segB->m_Uuid, CONSTRAINT_ANCHOR::END } } );
+    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION, { { segB->m_Uuid, CONSTRAINT_ANCHOR::START } } );
+    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION, { { segB->m_Uuid, CONSTRAINT_ANCHOR::END } } );
 
     BOARD_CONSTRAINT_DIAGNOSER diagnoser;
 
@@ -400,22 +379,19 @@ BOOST_AUTO_TEST_CASE( DiagnoserMatchesFreeFunction )
 
     // A well-constrained cluster.
     PCB_SHAPE* pinned = addSegment( board, { 0, 0 }, { 10 * MM, 0 } );
-    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION,
-                   { { pinned->m_Uuid, CONSTRAINT_ANCHOR::START } } );
-    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION,
-                   { { pinned->m_Uuid, CONSTRAINT_ANCHOR::END } } );
+    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION, { { pinned->m_Uuid, CONSTRAINT_ANCHOR::START } } );
+    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION, { { pinned->m_Uuid, CONSTRAINT_ANCHOR::END } } );
 
     // An under-constrained cluster.
     PCB_SHAPE* loose = addSegment( board, { 0, 20 * MM }, { 10 * MM, 22 * MM } );
-    addConstraint( board, PCB_CONSTRAINT_TYPE::HORIZONTAL,
-                   { { loose->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } } );
+    addConstraint( board, PCB_CONSTRAINT_TYPE::HORIZONTAL, { { loose->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } } );
 
     // An over-constrained cluster.
     PCB_SHAPE* clash = addSegment( board, { 0, 40 * MM }, { 10 * MM, 40 * MM } );
-    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_LENGTH,
-                   { { clash->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } }, 10.0 * MM );
-    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_LENGTH,
-                   { { clash->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } }, 8.0 * MM );
+    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_LENGTH, { { clash->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } },
+                   10.0 * MM );
+    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_LENGTH, { { clash->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } },
+                   8.0 * MM );
 
     // Dangling member constraint for map scan errored path
     PCB_CONSTRAINT* dangling = new PCB_CONSTRAINT( &board, PCB_CONSTRAINT_TYPE::COINCIDENT );
@@ -441,7 +417,7 @@ BOOST_AUTO_TEST_CASE( DiagnoserMatchesFreeFunction )
     BOOST_CHECK( sorted( incremental.errored ) == sorted( reference.errored ) );
 
     // A re-diagnose with no change re-solves nothing, and still matches.
-    std::size_t before = diagnoser.SolveCount();
+    std::size_t                  before = diagnoser.SolveCount();
     BOARD_CONSTRAINT_DIAGNOSTICS again = diagnoser.Diagnose( &board );
     BOOST_CHECK_EQUAL( diagnoser.SolveCount(), before );
     BOOST_CHECK( again.shapeStates == reference.shapeStates );

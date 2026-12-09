@@ -122,7 +122,8 @@ std::recursive_mutex& LIBRARY_MANAGER_ADAPTER::pluginMutex( const wxString& aNic
 }
 
 
-LIBRARY_MANAGER::LIBRARY_MANAGER( const PROJECT* aProject ) : m_project( aProject )
+LIBRARY_MANAGER::LIBRARY_MANAGER( const PROJECT* aProject ) :
+        m_project( aProject )
 {
 }
 
@@ -148,21 +149,17 @@ const PROJECT& LIBRARY_MANAGER::Project() const
 void LIBRARY_MANAGER::loadTables( const wxString& aTablePath, LIBRARY_TABLE_SCOPE aScope,
                                   std::vector<LIBRARY_TABLE_TYPE> aTablesToLoad )
 {
-    auto getTarget =
-            [&]() -> std::map<LIBRARY_TABLE_TYPE, std::unique_ptr<LIBRARY_TABLE>>&
-            {
-                switch( aScope )
-                {
-                case LIBRARY_TABLE_SCOPE::GLOBAL:
-                    return m_tables;
+    auto getTarget = [&]() -> std::map<LIBRARY_TABLE_TYPE, std::unique_ptr<LIBRARY_TABLE>>&
+    {
+        switch( aScope )
+        {
+        case LIBRARY_TABLE_SCOPE::GLOBAL: return m_tables;
 
-                case LIBRARY_TABLE_SCOPE::PROJECT:
-                    return m_projectTables;
+        case LIBRARY_TABLE_SCOPE::PROJECT: return m_projectTables;
 
-                default:
-                    wxCHECK_MSG( false, m_tables, "Invalid scope passed to loadTables" );
-                }
-            };
+        default: wxCHECK_MSG( false, m_tables, "Invalid scope passed to loadTables" );
+        }
+    };
 
     std::map<LIBRARY_TABLE_TYPE, std::unique_ptr<LIBRARY_TABLE>>& aTarget = getTarget();
 
@@ -187,8 +184,7 @@ void LIBRARY_MANAGER::loadTables( const wxString& aTablePath, LIBRARY_TABLE_SCOP
             {
                 auto actualName = magic_enum::enum_name( table->Type() );
                 auto expectedName = magic_enum::enum_name( type );
-                wxLogWarning( wxS( "Library table '%s' has type %s but expected %s; skipping" ),
-                              fn.GetFullPath(),
+                wxLogWarning( wxS( "Library table '%s' has type %s but expected %s; skipping" ), fn.GetFullPath(),
                               wxString( actualName.data(), actualName.size() ),
                               wxString( expectedName.data(), expectedName.size() ) );
                 continue;
@@ -226,55 +222,54 @@ void LIBRARY_MANAGER::loadTables( const wxString& aTablePath, LIBRARY_TABLE_SCOP
 }
 
 
-void LIBRARY_MANAGER::loadNestedTables( LIBRARY_TABLE&                                       aRootTable,
-                                         std::map<wxString, std::unique_ptr<LIBRARY_TABLE>>& aChildren )
+void LIBRARY_MANAGER::loadNestedTables( LIBRARY_TABLE&                                      aRootTable,
+                                        std::map<wxString, std::unique_ptr<LIBRARY_TABLE>>& aChildren )
 {
     std::unordered_set<wxString> seenTables;
 
-    std::function<void( LIBRARY_TABLE& )> processOneTable =
-            [&]( LIBRARY_TABLE& aTable )
+    std::function<void( LIBRARY_TABLE& )> processOneTable = [&]( LIBRARY_TABLE& aTable )
+    {
+        seenTables.insert( aTable.Path() );
+
+        if( !aTable.IsOk() )
+            return;
+
+        for( LIBRARY_TABLE_ROW& row : aTable.Rows() )
+        {
+            if( row.Type() == LIBRARY_TABLE_ROW::TABLE_TYPE_NAME )
             {
-                seenTables.insert( aTable.Path() );
+                wxFileName file( ExpandEnvVarSubstitutions( row.URI(), &Project() ) );
 
-                if( !aTable.IsOk() )
-                    return;
+                // URI may be relative to parent
+                file.MakeAbsolute( wxFileName( aTable.Path() ).GetPath() );
 
-                for( LIBRARY_TABLE_ROW& row : aTable.Rows() )
+                WX_FILENAME::ResolvePossibleSymlinks( file );
+                wxString src = file.GetFullPath();
+
+                if( seenTables.contains( src ) )
                 {
-                    if( row.Type() == LIBRARY_TABLE_ROW::TABLE_TYPE_NAME )
-                    {
-                        wxFileName file( ExpandEnvVarSubstitutions( row.URI(), &Project() ) );
-
-                        // URI may be relative to parent
-                        file.MakeAbsolute( wxFileName( aTable.Path() ).GetPath() );
-
-                        WX_FILENAME::ResolvePossibleSymlinks( file );
-                        wxString src = file.GetFullPath();
-
-                        if( seenTables.contains( src ) )
-                        {
-                            wxLogTrace( traceLibraries, "Library table %s has already been loaded!", src );
-                            row.SetOk( false );
-                            row.SetErrorDescription( _( "A reference to this library table already exists" ) );
-                            continue;
-                        }
-
-                        auto child = std::make_unique<LIBRARY_TABLE>( file, aRootTable.Scope() );
-
-                        processOneTable( *child );
-
-                        if( !child->IsOk() )
-                        {
-                            row.SetOk( false );
-                            row.SetErrorDescription( child->ErrorDescription() );
-                        }
-
-                        applyLibOverrides( *child );
-
-                        aChildren.insert_or_assign( row.URI(), std::move( child ) );
-                    }
+                    wxLogTrace( traceLibraries, "Library table %s has already been loaded!", src );
+                    row.SetOk( false );
+                    row.SetErrorDescription( _( "A reference to this library table already exists" ) );
+                    continue;
                 }
-            };
+
+                auto child = std::make_unique<LIBRARY_TABLE>( file, aRootTable.Scope() );
+
+                processOneTable( *child );
+
+                if( !child->IsOk() )
+                {
+                    row.SetOk( false );
+                    row.SetErrorDescription( child->ErrorDescription() );
+                }
+
+                applyLibOverrides( *child );
+
+                aChildren.insert_or_assign( row.URI(), std::move( child ) );
+            }
+        }
+    };
 
     processOneTable( aRootTable );
 }
@@ -319,8 +314,8 @@ void LIBRARY_MANAGER::applyLibOverrides( LIBRARY_TABLE& aTable )
 }
 
 
-void LIBRARY_MANAGER::SetLibOverride( const wxString& aTablePath, const wxString& aNickname,
-                                      bool aDisabled, bool aHidden )
+void LIBRARY_MANAGER::SetLibOverride( const wxString& aTablePath, const wxString& aNickname, bool aDisabled,
+                                      bool aHidden )
 {
     SETTINGS_MANAGER& mgr = Pgm().GetSettingsManager();
     KICAD_SETTINGS*   settings = mgr.GetAppSettings<KICAD_SETTINGS>( "kicad" );
@@ -360,10 +355,10 @@ wxString LIBRARY_MANAGER::tableFileName( LIBRARY_TABLE_TYPE aType )
 {
     switch( aType )
     {
-    case LIBRARY_TABLE_TYPE::SYMBOL:        return FILEEXT::SymbolLibraryTableFileName;
-    case LIBRARY_TABLE_TYPE::FOOTPRINT:     return FILEEXT::FootprintLibraryTableFileName;
-    case LIBRARY_TABLE_TYPE::DESIGN_BLOCK:  return FILEEXT::DesignBlockLibraryTableFileName;
-    default:                                wxCHECK( false, wxEmptyString );
+    case LIBRARY_TABLE_TYPE::SYMBOL: return FILEEXT::SymbolLibraryTableFileName;
+    case LIBRARY_TABLE_TYPE::FOOTPRINT: return FILEEXT::FootprintLibraryTableFileName;
+    case LIBRARY_TABLE_TYPE::DESIGN_BLOCK: return FILEEXT::DesignBlockLibraryTableFileName;
+    default: wxCHECK( false, wxEmptyString );
     }
 }
 
@@ -397,8 +392,7 @@ void LIBRARY_MANAGER::createEmptyTable( LIBRARY_TABLE_TYPE aType, LIBRARY_TABLE_
 class PCM_LIB_TRAVERSER final : public wxDirTraverser
 {
 public:
-    explicit PCM_LIB_TRAVERSER( const wxString& aBasePath, LIBRARY_MANAGER& aManager,
-                                const wxString& aPrefix ) :
+    explicit PCM_LIB_TRAVERSER( const wxString& aBasePath, LIBRARY_MANAGER& aManager, const wxString& aPrefix ) :
             m_manager( aManager ),
             m_project( Pgm().GetSettingsManager().Prj() ),
             m_path_prefix( aBasePath ),
@@ -409,8 +403,8 @@ public:
 
         m_symbolTable = m_manager.Table( LIBRARY_TABLE_TYPE::SYMBOL, LIBRARY_TABLE_SCOPE::GLOBAL ).value_or( nullptr );
         m_fpTable = m_manager.Table( LIBRARY_TABLE_TYPE::FOOTPRINT, LIBRARY_TABLE_SCOPE::GLOBAL ).value_or( nullptr );
-        m_designBlockTable = m_manager.Table( LIBRARY_TABLE_TYPE::DESIGN_BLOCK, LIBRARY_TABLE_SCOPE::GLOBAL )
-                                      .value_or( nullptr );
+        m_designBlockTable =
+                m_manager.Table( LIBRARY_TABLE_TYPE::DESIGN_BLOCK, LIBRARY_TABLE_SCOPE::GLOBAL ).value_or( nullptr );
     }
 
     /// Handles symbol library files, minimum nest level 2
@@ -420,9 +414,8 @@ public:
 
         // consider a file to be a lib if it's name ends with .kicad_sym and
         // it is under $KICADn_3RD_PARTY/symbols/<pkgid>/ i.e. has nested level of at least +2
-        if( file.GetExt() == wxT( "kicad_sym" )
-                && file.GetDirCount() >= m_prefix_dir_count + 2
-                && file.GetDirs()[m_prefix_dir_count] == wxT( "symbols" ) )
+        if( file.GetExt() == wxT( "kicad_sym" ) && file.GetDirCount() >= m_prefix_dir_count + 2
+            && file.GetDirs()[m_prefix_dir_count] == wxT( "symbols" ) )
         {
             addRowIfNecessary( m_symbolTable, file, ADD_MODE::AM_FILE, 10 );
         }
@@ -434,18 +427,16 @@ public:
     wxDirTraverseResult OnDir( const wxString& dirPath ) override
     {
         static wxString designBlockExt = wxString::Format( wxS( ".%s" ), FILEEXT::KiCadDesignBlockLibPathExtension );
-        wxFileName dir = wxFileName::DirName( dirPath );
+        wxFileName      dir = wxFileName::DirName( dirPath );
 
         // consider a directory to be a lib if it's name ends with .pretty and
         // it is under $KICADn_3RD_PARTY/footprints/<pkgid>/ i.e. has nested level of at least +3
-        if( dirPath.EndsWith( wxS( ".pretty" ) )
-                && dir.GetDirCount() >= m_prefix_dir_count + 3
-                && dir.GetDirs()[m_prefix_dir_count] == wxT( "footprints" ) )
+        if( dirPath.EndsWith( wxS( ".pretty" ) ) && dir.GetDirCount() >= m_prefix_dir_count + 3
+            && dir.GetDirs()[m_prefix_dir_count] == wxT( "footprints" ) )
         {
             addRowIfNecessary( m_fpTable, dir, ADD_MODE::AM_DIRECTORY, 7 );
         }
-        else if( dirPath.EndsWith( designBlockExt )
-                 && dir.GetDirCount() >= m_prefix_dir_count + 3
+        else if( dirPath.EndsWith( designBlockExt ) && dir.GetDirCount() >= m_prefix_dir_count + 3
                  && dir.GetDirs()[m_prefix_dir_count] == wxT( "design_blocks" ) )
         {
             addRowIfNecessary( m_designBlockTable, dir, ADD_MODE::AM_DIRECTORY, designBlockExt.Len() );
@@ -477,15 +468,14 @@ private:
         AM_DIRECTORY
     };
 
-    void addRowIfNecessary( LIBRARY_TABLE* aTable, const wxFileName& aSource, ADD_MODE aMode,
-                            int aExtensionLength )
+    void addRowIfNecessary( LIBRARY_TABLE* aTable, const wxFileName& aSource, ADD_MODE aMode, int aExtensionLength )
     {
         // No global table file yet (first run): nothing to auto-add.
         if( !aTable )
             return;
 
-        wxString versionedPath = wxString::Format( wxS( "${%s}" ),
-        ENV_VAR::GetVersionedEnvVarName( wxS( "3RD_PARTY" ) ) );
+        wxString versionedPath =
+                wxString::Format( wxS( "${%s}" ), ENV_VAR::GetVersionedEnvVarName( wxS( "3RD_PARTY" ) ) );
 
         wxArrayString parts = aSource.GetDirs();
         parts.RemoveAt( 0, m_prefix_dir_count );
@@ -520,16 +510,16 @@ private:
     }
 
 private:
-    LIBRARY_MANAGER& m_manager;
-    const PROJECT&   m_project;
-    wxString         m_path_prefix;
-    wxString         m_lib_prefix;
-    size_t           m_prefix_dir_count;
+    LIBRARY_MANAGER&         m_manager;
+    const PROJECT&           m_project;
+    wxString                 m_path_prefix;
+    wxString                 m_lib_prefix;
+    size_t                   m_prefix_dir_count;
     std::set<LIBRARY_TABLE*> m_modified;
 
-    LIBRARY_TABLE*   m_symbolTable;
-    LIBRARY_TABLE*   m_fpTable;
-    LIBRARY_TABLE*   m_designBlockTable;
+    LIBRARY_TABLE* m_symbolTable;
+    LIBRARY_TABLE* m_fpTable;
+    LIBRARY_TABLE* m_designBlockTable;
 };
 
 
@@ -606,11 +596,10 @@ bool LIBRARY_MANAGER::GlobalTablesValid()
 std::vector<LIBRARY_TABLE_TYPE> LIBRARY_MANAGER::InvalidGlobalTables()
 {
     std::vector<LIBRARY_TABLE_TYPE> invalidTables;
-    wxString basePath = PATHS::GetUserSettingsPath();
+    wxString                        basePath = PATHS::GetUserSettingsPath();
 
-    for( LIBRARY_TABLE_TYPE tableType : { LIBRARY_TABLE_TYPE::SYMBOL,
-                                          LIBRARY_TABLE_TYPE::FOOTPRINT,
-                                          LIBRARY_TABLE_TYPE::DESIGN_BLOCK } )
+    for( LIBRARY_TABLE_TYPE tableType :
+         { LIBRARY_TABLE_TYPE::SYMBOL, LIBRARY_TABLE_TYPE::FOOTPRINT, LIBRARY_TABLE_TYPE::DESIGN_BLOCK } )
     {
         wxFileName fn( basePath, tableFileName( tableType ) );
 
@@ -711,7 +700,7 @@ void LIBRARY_MANAGER::maintainPcmLibraries()
 
     wxCHECK( settings, /* void */ );
 
-    const ENV_VAR_MAP& vars = Pgm().GetLocalEnvVariables();
+    const ENV_VAR_MAP&      vars = Pgm().GetLocalEnvVariables();
     std::optional<wxString> packagesPath = ENV_VAR::GetVersionedEnvVarValue( vars, wxT( "3RD_PARTY" ) );
 
     if( packagesPath && settings->m_PcmLibAutoAdd )
@@ -738,37 +727,36 @@ void LIBRARY_MANAGER::maintainPcmLibraries()
         }
     }
 
-    auto cleanupRemovedPCMLibraries =
-            [&]( LIBRARY_TABLE_TYPE aType )
-            {
-                LIBRARY_TABLE* table = Table( aType, LIBRARY_TABLE_SCOPE::GLOBAL ).value_or( nullptr );
-                // No global table file yet (first run): nothing to scan for PCM removals.
-                if( !table )
-                    return;
+    auto cleanupRemovedPCMLibraries = [&]( LIBRARY_TABLE_TYPE aType )
+    {
+        LIBRARY_TABLE* table = Table( aType, LIBRARY_TABLE_SCOPE::GLOBAL ).value_or( nullptr );
+        // No global table file yet (first run): nothing to scan for PCM removals.
+        if( !table )
+            return;
 
-                auto toErase = std::ranges::remove_if( table->Rows(),
-                        [&]( const LIBRARY_TABLE_ROW& aRow )
-                        {
-                            if( !IsPcmManagedRow( aRow ) )
-                                return false;
+        auto toErase = std::ranges::remove_if( table->Rows(),
+                                               [&]( const LIBRARY_TABLE_ROW& aRow )
+                                               {
+                                                   if( !IsPcmManagedRow( aRow ) )
+                                                       return false;
 
-                            wxString path = GetFullURI( &aRow, true );
-                            return !wxFileName::Exists( path );
-                        } );
+                                                   wxString path = GetFullURI( &aRow, true );
+                                                   return !wxFileName::Exists( path );
+                                               } );
 
-                bool hadRemovals = !toErase.empty();
-                table->Rows().erase( toErase.begin(), toErase.end() );
+        bool hadRemovals = !toErase.empty();
+        table->Rows().erase( toErase.begin(), toErase.end() );
 
-                if( hadRemovals )
-                {
-                    table->Save().map_error(
-                            []( const LIBRARY_ERROR& aError )
-                            {
-                                wxLogTrace( traceLibraries, wxT( "Warning: save failed after PCM auto-remove: %s" ),
-                                            aError.message );
-                            } );
-                }
-            };
+        if( hadRemovals )
+        {
+            table->Save().map_error(
+                    []( const LIBRARY_ERROR& aError )
+                    {
+                        wxLogTrace( traceLibraries, wxT( "Warning: save failed after PCM auto-remove: %s" ),
+                                    aError.message );
+                    } );
+        }
+    };
 
     if( packagesPath && settings->m_PcmLibAutoRemove )
     {
@@ -850,8 +838,7 @@ void LIBRARY_MANAGER::LeakCachesAtExit()
 }
 
 
-void LIBRARY_MANAGER::RegisterAdapter( LIBRARY_TABLE_TYPE aType,
-                                       std::unique_ptr<LIBRARY_MANAGER_ADAPTER>&& aAdapter )
+void LIBRARY_MANAGER::RegisterAdapter( LIBRARY_TABLE_TYPE aType, std::unique_ptr<LIBRARY_MANAGER_ADAPTER>&& aAdapter )
 {
     std::scoped_lock lock( m_adaptersMutex );
 
@@ -889,14 +876,12 @@ std::optional<LIBRARY_MANAGER_ADAPTER*> LIBRARY_MANAGER::Adapter( LIBRARY_TABLE_
 }
 
 
-std::optional<LIBRARY_TABLE*> LIBRARY_MANAGER::Table( LIBRARY_TABLE_TYPE aType,
-                                                      LIBRARY_TABLE_SCOPE aScope )
+std::optional<LIBRARY_TABLE*> LIBRARY_MANAGER::Table( LIBRARY_TABLE_TYPE aType, LIBRARY_TABLE_SCOPE aScope )
 {
     switch( aScope )
     {
     case LIBRARY_TABLE_SCOPE::BOTH:
-    case LIBRARY_TABLE_SCOPE::UNINITIALIZED:
-        wxCHECK_MSG( false, std::nullopt, "Table() requires a single scope" );
+    case LIBRARY_TABLE_SCOPE::UNINITIALIZED: wxCHECK_MSG( false, std::nullopt, "Table() requires a single scope" );
 
     case LIBRARY_TABLE_SCOPE::GLOBAL:
     {
@@ -904,8 +889,7 @@ std::optional<LIBRARY_TABLE*> LIBRARY_MANAGER::Table( LIBRARY_TABLE_TYPE aType,
 
         if( !m_tables.contains( aType ) )
         {
-            wxLogTrace( traceLibraries, "WARNING: missing global table (%s)",
-                        magic_enum::enum_name( aType ) );
+            wxLogTrace( traceLibraries, "WARNING: missing global table (%s)", magic_enum::enum_name( aType ) );
             return std::nullopt;
         }
 
@@ -950,69 +934,61 @@ std::vector<LIBRARY_TABLE_ROW*> LIBRARY_MANAGER::listRows( LIBRARY_TABLE_TYPE aT
                                                            bool aIncludeInvalid ) const
 {
     std::map<wxString, LIBRARY_TABLE_ROW*> rows;
-    std::vector<wxString> rowOrder;
+    std::vector<wxString>                  rowOrder;
 
     std::list<std::ranges::ref_view<const std::map<LIBRARY_TABLE_TYPE, std::unique_ptr<LIBRARY_TABLE>>>> tables;
 
     switch( aScope )
     {
-    case LIBRARY_TABLE_SCOPE::GLOBAL:
-        tables = { std::views::all( m_tables ) };
-        break;
+    case LIBRARY_TABLE_SCOPE::GLOBAL: tables = { std::views::all( m_tables ) }; break;
 
-    case LIBRARY_TABLE_SCOPE::PROJECT:
-        tables = { std::views::all( m_projectTables ) };
-        break;
+    case LIBRARY_TABLE_SCOPE::PROJECT: tables = { std::views::all( m_projectTables ) }; break;
 
-    case LIBRARY_TABLE_SCOPE::BOTH:
-        tables = { std::views::all( m_tables ), std::views::all( m_projectTables ) };
-        break;
+    case LIBRARY_TABLE_SCOPE::BOTH: tables = { std::views::all( m_tables ), std::views::all( m_projectTables ) }; break;
 
-    case LIBRARY_TABLE_SCOPE::UNINITIALIZED:
-        wxFAIL;
+    case LIBRARY_TABLE_SCOPE::UNINITIALIZED: wxFAIL;
     }
 
-    std::function<void(const std::unique_ptr<LIBRARY_TABLE>&, bool parentHidden)> processTable =
+    std::function<void( const std::unique_ptr<LIBRARY_TABLE>&, bool parentHidden )> processTable =
             [&]( const std::unique_ptr<LIBRARY_TABLE>& aTable, const bool parentHidden )
+    {
+        if( aTable->Type() != aType )
+            return;
+
+        if( aTable->IsOk() || aIncludeInvalid )
+        {
+            for( LIBRARY_TABLE_ROW& row : aTable->Rows() )
             {
-                if( aTable->Type() != aType )
-                    return;
-
-                if( aTable->IsOk() || aIncludeInvalid )
+                if( row.IsOk() || aIncludeInvalid )
                 {
-                    for( LIBRARY_TABLE_ROW& row : aTable->Rows() )
+                    // Hide child row if parent is hidden
+                    if( parentHidden )
+                        row.SetHidden( true );
+
+                    if( row.Type() == LIBRARY_TABLE_ROW::TABLE_TYPE_NAME )
                     {
-                        if( row.IsOk() || aIncludeInvalid )
-                        {
-                            // Hide child row if parent is hidden
-                            if( parentHidden )
-                                row.SetHidden( true );
+                        if( !m_childTables.contains( row.URI() ) )
+                            continue;
 
-                            if( row.Type() == LIBRARY_TABLE_ROW::TABLE_TYPE_NAME )
-                            {
-                                if( !m_childTables.contains( row.URI() ) )
-                                    continue;
+                        // Don't include libraries from disabled nested tables
+                        if( row.Disabled() )
+                            continue;
 
-                                // Don't include libraries from disabled nested tables
-                                if( row.Disabled() )
-                                    continue;
+                        processTable( m_childTables.at( row.URI() ), row.Hidden() );
+                    }
+                    else
+                    {
+                        if( !rows.contains( row.Nickname() ) )
+                            rowOrder.emplace_back( row.Nickname() );
 
-                                processTable( m_childTables.at( row.URI() ), row.Hidden() );
-                            }
-                            else
-                            {
-                                if( !rows.contains( row.Nickname() ) )
-                                    rowOrder.emplace_back( row.Nickname() );
-
-                                rows[ row.Nickname() ] = &row;
-                            }
-                        }
+                        rows[row.Nickname()] = &row;
                     }
                 }
-            };
+            }
+        }
+    };
 
-    for( const std::unique_ptr<LIBRARY_TABLE>& table :
-         std::views::join( tables ) | std::views::values )
+    for( const std::unique_ptr<LIBRARY_TABLE>& table : std::views::join( tables ) | std::views::values )
     {
         processTable( table, false );
     }
@@ -1031,12 +1007,11 @@ size_t LIBRARY_MANAGER::tableShape( LIBRARY_TABLE_TYPE aType, LIBRARY_TABLE_SCOP
     size_t shape = 0;
 
     // Nested tables are left out because only loadTables() changes them, and it replaces their root too
-    auto addTable =
-            [&]( const std::map<LIBRARY_TABLE_TYPE, std::unique_ptr<LIBRARY_TABLE>>& aTables )
-            {
-                if( auto it = aTables.find( aType ); it != aTables.end() )
-                    hash_combine( shape, it->second.get(), it->second->Rows().size() );
-            };
+    auto addTable = [&]( const std::map<LIBRARY_TABLE_TYPE, std::unique_ptr<LIBRARY_TABLE>>& aTables )
+    {
+        if( auto it = aTables.find( aType ); it != aTables.end() )
+            hash_combine( shape, it->second.get(), it->second->Rows().size() );
+    };
 
     if( aScope != LIBRARY_TABLE_SCOPE::PROJECT )
         addTable( m_tables );
@@ -1048,7 +1023,7 @@ size_t LIBRARY_MANAGER::tableShape( LIBRARY_TABLE_TYPE aType, LIBRARY_TABLE_SCOP
 }
 
 
-std::optional<LIBRARY_TABLE_ROW*> LIBRARY_MANAGER::GetRow( LIBRARY_TABLE_TYPE  aType, const wxString& aNickname,
+std::optional<LIBRARY_TABLE_ROW*> LIBRARY_MANAGER::GetRow( LIBRARY_TABLE_TYPE aType, const wxString& aNickname,
                                                            LIBRARY_TABLE_SCOPE aScope )
 {
     std::shared_lock tablesLock( m_tablesMutex );
@@ -1073,9 +1048,8 @@ std::optional<LIBRARY_TABLE_ROW*> LIBRARY_MANAGER::GetRow( LIBRARY_TABLE_TYPE  a
 }
 
 
-std::optional<LIBRARY_TABLE_ROW*> LIBRARY_MANAGER::FindRowByURI( LIBRARY_TABLE_TYPE aType,
-        const wxString& aUri,
-        LIBRARY_TABLE_SCOPE aScope ) const
+std::optional<LIBRARY_TABLE_ROW*> LIBRARY_MANAGER::FindRowByURI( LIBRARY_TABLE_TYPE aType, const wxString& aUri,
+                                                                 LIBRARY_TABLE_SCOPE aScope ) const
 {
     for( LIBRARY_TABLE_ROW* row : Rows( aType, aScope, true ) )
     {
@@ -1095,8 +1069,7 @@ void LIBRARY_MANAGER::ReloadLibraryEntry( LIBRARY_TABLE_TYPE aType, const wxStri
 }
 
 
-std::optional<LIB_STATUS> LIBRARY_MANAGER::LoadLibraryEntry( LIBRARY_TABLE_TYPE aType,
-                                                              const wxString& aNickname )
+std::optional<LIB_STATUS> LIBRARY_MANAGER::LoadLibraryEntry( LIBRARY_TABLE_TYPE aType, const wxString& aNickname )
 {
     if( std::optional<LIBRARY_MANAGER_ADAPTER*> adapter = Adapter( aType ); adapter )
         return ( *adapter )->LoadLibraryEntry( aNickname );
@@ -1105,7 +1078,7 @@ std::optional<LIB_STATUS> LIBRARY_MANAGER::LoadLibraryEntry( LIBRARY_TABLE_TYPE 
 }
 
 
-void LIBRARY_MANAGER::LoadProjectTables( const wxString& aProjectPath,
+void LIBRARY_MANAGER::LoadProjectTables( const wxString&                           aProjectPath,
                                          std::initializer_list<LIBRARY_TABLE_TYPE> aTablesToLoad )
 {
     // Cancel any in-progress loads and clear adapter caches before destroying project
@@ -1198,7 +1171,7 @@ void LIBRARY_MANAGER::ReloadChangedTables( LIBRARY_TABLE_TYPE aType )
 }
 
 
-void LIBRARY_MANAGER::ReloadTables( LIBRARY_TABLE_SCOPE aScope,
+void LIBRARY_MANAGER::ReloadTables( LIBRARY_TABLE_SCOPE                       aScope,
                                     std::initializer_list<LIBRARY_TABLE_TYPE> aTablesToLoad )
 {
     if( aScope == LIBRARY_TABLE_SCOPE::PROJECT )
@@ -1223,8 +1196,7 @@ std::optional<wxString> LIBRARY_MANAGER::GetFullURI( LIBRARY_TABLE_TYPE aType, c
 }
 
 
-wxString LIBRARY_MANAGER::GetFullURI( const LIBRARY_TABLE_ROW* aRow, bool aSubstituted,
-                                    const PROJECT* aProject )
+wxString LIBRARY_MANAGER::GetFullURI( const LIBRARY_TABLE_ROW* aRow, bool aSubstituted, const PROJECT* aProject )
 {
     if( aSubstituted )
         return ExpandEnvVarSubstitutions( aRow->URI(), aProject ? aProject : &Pgm().GetSettingsManager().Prj() );
@@ -1664,8 +1636,7 @@ void LIBRARY_MANAGER_ADAPTER::ProjectTablesChanged( std::initializer_list<LIBRAR
 }
 
 
-void LIBRARY_MANAGER_ADAPTER::ProjectTablesReloaded(
-        std::initializer_list<LIBRARY_TABLE_TYPE> aChangedTables )
+void LIBRARY_MANAGER_ADAPTER::ProjectTablesReloaded( std::initializer_list<LIBRARY_TABLE_TYPE> aChangedTables )
 {
     if( !handles( aChangedTables ) )
         return;
@@ -1676,11 +1647,10 @@ void LIBRARY_MANAGER_ADAPTER::ProjectTablesReloaded(
     // same-named global library from HasLibrary() / fetchIfLoaded() / etc.
     // GetRow() is safe to call here: loadTables() reset m_rowCache before
     // building the new table, and async loads were aborted in phase 1.
-    auto pruned =
-            [this]( const wxString& aNickname )
-            {
-                return !m_manager.GetRow( Type(), aNickname, LIBRARY_TABLE_SCOPE::PROJECT ).has_value();
-            };
+    auto pruned = [this]( const wxString& aNickname )
+    {
+        return !m_manager.GetRow( Type(), aNickname, LIBRARY_TABLE_SCOPE::PROJECT ).has_value();
+    };
 
     stopRefreshThreads( m_libraries, m_librariesMutex,
                         [&]( const wxString& aNickname, const LIB_DATA& )
@@ -1759,7 +1729,6 @@ void LIBRARY_MANAGER_ADAPTER::CheckTableRow( LIBRARY_TABLE_ROW& aRow )
 }
 
 
-
 LIBRARY_TABLE* LIBRARY_MANAGER_ADAPTER::GlobalTable() const
 {
     wxCHECK( m_manager.Table( Type(), LIBRARY_TABLE_SCOPE::GLOBAL ), nullptr );
@@ -1787,14 +1756,14 @@ std::optional<wxString> LIBRARY_MANAGER_ADAPTER::FindLibraryByURI( const wxStrin
 
 std::vector<wxString> LIBRARY_MANAGER_ADAPTER::GetLibraryNames() const
 {
-    std::vector<wxString> ret;
+    std::vector<wxString>           ret;
     std::vector<LIBRARY_TABLE_ROW*> rows = m_manager.Rows( Type() );
 
     wxLogTrace( traceLibraries, "GetLibraryNames: checking %zu rows from table", rows.size() );
 
     for( const LIBRARY_TABLE_ROW* row : rows )
     {
-        wxString nickname = row->Nickname();
+        wxString                       nickname = row->Nickname();
         std::optional<const LIB_DATA*> loaded = fetchIfLoaded( nickname );
 
         if( loaded )
@@ -1823,7 +1792,7 @@ bool LIBRARY_MANAGER_ADAPTER::DeleteLibrary( const wxString& aNickname )
 {
     if( LIBRARY_RESULT<LIB_DATA*> result = loadIfNeeded( aNickname ); result.has_value() )
     {
-        LIB_DATA* data = *result;
+        LIB_DATA*                   data = *result;
         std::map<std::string, UTF8> options = data->row->GetOptionsMap();
 
         // Serialize cache teardown against readers. loadIfNeeded() already dropped the manager lock
@@ -1853,23 +1822,21 @@ std::optional<wxString> LIBRARY_MANAGER_ADAPTER::GetLibraryDescription( const wx
 }
 
 
-std::vector<LIBRARY_TABLE_ROW*> LIBRARY_MANAGER_ADAPTER::Rows( LIBRARY_TABLE_SCOPE aScope,
-                                                               bool aIncludeInvalid ) const
+std::vector<LIBRARY_TABLE_ROW*> LIBRARY_MANAGER_ADAPTER::Rows( LIBRARY_TABLE_SCOPE aScope, bool aIncludeInvalid ) const
 {
     return m_manager.Rows( Type(), aScope, aIncludeInvalid );
 }
 
 
-std::optional<LIBRARY_TABLE_ROW*> LIBRARY_MANAGER_ADAPTER::GetRow( const wxString &aNickname,
+std::optional<LIBRARY_TABLE_ROW*> LIBRARY_MANAGER_ADAPTER::GetRow( const wxString&     aNickname,
                                                                    LIBRARY_TABLE_SCOPE aScope ) const
 {
     return m_manager.GetRow( Type(), aNickname, aScope );
 }
 
 
-std::optional<LIBRARY_TABLE_ROW*> LIBRARY_MANAGER_ADAPTER::FindRowByURI(
-        const wxString& aUri,
-        LIBRARY_TABLE_SCOPE aScope ) const
+std::optional<LIBRARY_TABLE_ROW*> LIBRARY_MANAGER_ADAPTER::FindRowByURI( const wxString&     aUri,
+                                                                         LIBRARY_TABLE_SCOPE aScope ) const
 {
     return m_manager.FindRowByURI( Type(), aUri, aScope );
 }
@@ -1998,15 +1965,14 @@ bool LIBRARY_MANAGER_ADAPTER::RunPreload( PROGRESS_REPORTER& aReporter, std::ato
     uint64_t generation = 0;
 
     // Waits for the load lock, since a dropped try-lock would read as a finished load
-    auto queue =
-            [&]()
-            {
-                std::unique_lock globalTablesLock = m_manager.LockGlobalTables();
-                std::lock_guard  loadLock( m_loadMutex );
+    auto queue = [&]()
+    {
+        std::unique_lock globalTablesLock = m_manager.LockGlobalTables();
+        std::lock_guard  loadLock( m_loadMutex );
 
-                generation = m_manager.GlobalTablesGeneration();
-                asyncLoadLocked();
-            };
+        generation = m_manager.GlobalTablesGeneration();
+        asyncLoadLocked();
+    };
 
     queue();
 
@@ -2116,8 +2082,8 @@ std::vector<std::pair<wxString, LIB_STATUS>> LIBRARY_MANAGER_ADAPTER::GetLibrary
             // error indicator while background loading races schematic auto-open. Genuine
             // failures carry their own LOAD_ERROR entry, and the library still loads on
             // demand, so report it as not-yet-loaded instead.
-            ret.emplace_back( std::make_pair( row->Nickname(),
-                                              LIB_STATUS( { .load_status = LOAD_STATUS::INVALID } ) ) );
+            ret.emplace_back(
+                    std::make_pair( row->Nickname(), LIB_STATUS( { .load_status = LOAD_STATUS::INVALID } ) ) );
         }
     }
 
@@ -2141,7 +2107,7 @@ std::vector<KI_ERROR> LIBRARY_MANAGER_ADAPTER::GetLibraryLoadErrors() const
 #ifdef DEBUG
                             .SetDebugText( status.error->details )
 #endif
-                            );
+            );
         }
     }
 
@@ -2167,42 +2133,40 @@ void LIBRARY_MANAGER_ADAPTER::ReloadLibraryEntry( const wxString& aNickname, LIB
     abortLoad( true );
 
     auto reloadScope =
-            [&]( LIBRARY_TABLE_SCOPE aScopeToReload, std::map<wxString, LIB_DATA>& aTarget,
-                 std::shared_mutex& aMutex )
+            [&]( LIBRARY_TABLE_SCOPE aScopeToReload, std::map<wxString, LIB_DATA>& aTarget, std::shared_mutex& aMutex )
+    {
+        bool                                    wasLoaded = false;
+        std::map<wxString, LIB_DATA>::node_type retired;
+
+        {
+            std::unique_lock lock( aMutex );
+            auto             it = aTarget.find( aNickname );
+
+            if( it != aTarget.end() && it->second.plugin )
             {
-                bool                                    wasLoaded = false;
-                std::map<wxString, LIB_DATA>::node_type retired;
+                wasLoaded = true;
+                retired = aTarget.extract( it );
+            }
+        }
 
-                {
-                    std::unique_lock lock( aMutex );
-                    auto it = aTarget.find( aNickname );
+        // Destroyed unlocked since the plugin's worker thread may be blocked on aMutex
+        retired = {};
 
-                    if( it != aTarget.end() && it->second.plugin )
-                    {
-                        wasLoaded = true;
-                        retired = aTarget.extract( it );
-                    }
-                }
+        if( wasLoaded )
+        {
+            LIBRARY_RESULT<LIB_DATA*> result = loadFromScope( aNickname, aScopeToReload, aTarget, aMutex );
 
-                // Destroyed unlocked since the plugin's worker thread may be blocked on aMutex
-                retired = {};
-
-                if( wasLoaded )
-                {
-                    LIBRARY_RESULT<LIB_DATA*> result = loadFromScope( aNickname, aScopeToReload, aTarget, aMutex );
-
-                    if( result.has_value() && *result )
-                    {
-                        LoadOne( *result );
-                    }
-                    else if( !result.has_value() )
-                    {
-                        wxLogTrace( traceLibraries, "ReloadLibraryEntry: failed to reload %s (%s): %s",
-                                    aNickname, magic_enum::enum_name( aScopeToReload ),
-                                    result.error().message );
-                    }
-                }
-            };
+            if( result.has_value() && *result )
+            {
+                LoadOne( *result );
+            }
+            else if( !result.has_value() )
+            {
+                wxLogTrace( traceLibraries, "ReloadLibraryEntry: failed to reload %s (%s): %s", aNickname,
+                            magic_enum::enum_name( aScopeToReload ), result.error().message );
+            }
+        }
+    };
 
     switch( aScope )
     {
@@ -2247,7 +2211,7 @@ bool LIBRARY_MANAGER_ADAPTER::CreateLibrary( const wxString& aNickname )
 {
     if( LIBRARY_RESULT<LIB_DATA*> result = loadIfNeeded( aNickname ); result.has_value() )
     {
-        LIB_DATA* data = *result;
+        LIB_DATA*                   data = *result;
         std::map<std::string, UTF8> options = data->row->GetOptionsMap();
 
         // Serialize cache replacement against readers; loadIfNeeded() already dropped the manager lock.
@@ -2260,14 +2224,12 @@ bool LIBRARY_MANAGER_ADAPTER::CreateLibrary( const wxString& aNickname )
         }
         catch( const IO_ERROR& ioe )
         {
-            wxLogTrace( traceLibraries, "CreateLibrary: IO_ERROR for %s: %s",
-                        aNickname, ioe.What() );
+            wxLogTrace( traceLibraries, "CreateLibrary: IO_ERROR for %s: %s", aNickname, ioe.What() );
             return false;
         }
         catch( const std::exception& e )
         {
-            wxLogTrace( traceLibraries, "CreateLibrary: std::exception for %s: %s",
-                        aNickname, e.what() );
+            wxLogTrace( traceLibraries, "CreateLibrary: std::exception for %s: %s", aNickname, e.what() );
             return false;
         }
     }
@@ -2365,8 +2327,8 @@ LIBRARY_RESULT<LIB_DATA*> LIBRARY_MANAGER_ADAPTER::loadFromScope( const wxString
         if( auto result = m_manager.GetRow( Type(), aNickname, aScope ) )
         {
             const LIBRARY_TABLE_ROW* row = *result;
-            wxLogTrace( traceLibraries, "Library %s (%s) not yet loaded, will attempt...",
-                        aNickname, magic_enum::enum_name( aScope ) );
+            wxLogTrace( traceLibraries, "Library %s (%s) not yet loaded, will attempt...", aNickname,
+                        magic_enum::enum_name( aScope ) );
 
             if( LIBRARY_RESULT<IO_BASE*> plugin = createPlugin( row ); plugin.has_value() )
             {
@@ -2470,7 +2432,7 @@ std::optional<LIB_STATUS> LIBRARY_MANAGER_ADAPTER::GetLibraryStatus( const wxStr
 void LIBRARY_MANAGER_ADAPTER::AsyncLoad()
 {
     // Waits out a global reload on another thread, which frees the rows this would queue
-    std::unique_lock globalTablesLock = m_manager.LockGlobalTables();
+    std::unique_lock             globalTablesLock = m_manager.LockGlobalTables();
     std::unique_lock<std::mutex> asyncLock( m_loadMutex, std::try_to_lock );
 
     if( !asyncLock )
@@ -2485,8 +2447,7 @@ void LIBRARY_MANAGER_ADAPTER::asyncLoadLocked()
     std::erase_if( m_futures,
                    []( std::future<void>& aFuture )
                    {
-                       return aFuture.valid()
-                              && aFuture.wait_for( 0s ) == std::future_status::ready;
+                       return aFuture.valid() && aFuture.wait_for( 0s ) == std::future_status::ready;
                    } );
 
     if( !m_futures.empty() )
@@ -2509,21 +2470,20 @@ void LIBRARY_MANAGER_ADAPTER::asyncLoadLocked()
 
     thread_pool& tp = GetKiCadThreadPool();
 
-    auto check =
-            [&]( const wxString& aLib, std::map<wxString, LIB_DATA>& aMap, std::shared_mutex& aMutex )
-            {
-                std::shared_lock lock( aMutex );
+    auto check = [&]( const wxString& aLib, std::map<wxString, LIB_DATA>& aMap, std::shared_mutex& aMutex )
+    {
+        std::shared_lock lock( aMutex );
 
-                if( auto it = aMap.find( aLib ); it != aMap.end() )
-                {
-                    LOAD_STATUS status = it->second.status.load_status;
+        if( auto it = aMap.find( aLib ); it != aMap.end() )
+        {
+            LOAD_STATUS status = it->second.status.load_status;
 
-                    if( status == LOAD_STATUS::LOADED || status == LOAD_STATUS::LOADING )
-                        return true;
-                }
+            if( status == LOAD_STATUS::LOADED || status == LOAD_STATUS::LOADING )
+                return true;
+        }
 
-                return false;
-            };
+        return false;
+    };
 
     // Collect work items with pre-resolved URIs. URI expansion accesses PROJECT data
     // (text variables, env vars) that is not thread-safe, so resolve on the calling thread.
@@ -2532,7 +2492,7 @@ void LIBRARY_MANAGER_ADAPTER::asyncLoadLocked()
 
     for( const LIBRARY_TABLE_ROW* row : rows )
     {
-        wxString nickname = row->Nickname();
+        wxString            nickname = row->Nickname();
         LIBRARY_TABLE_SCOPE scope = row->Scope();
 
         // Disabled libraries must never be contacted; skipping here keeps a broken or slow

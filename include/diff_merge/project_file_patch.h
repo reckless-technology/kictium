@@ -53,8 +53,7 @@ namespace KICAD_DIFF
  * private layouts, last-paths, etc.).  The previous full-copy approach
  * silently overwrote those fields with ancestor's values.
  */
-KICOMMON_API std::optional<std::string> DocPropJsonPointer( const wxString& aDocProp,
-                                                            DOC_KIND        aKind );
+KICOMMON_API std::optional<std::string> DocPropJsonPointer( const wxString& aDocProp, DOC_KIND aKind );
 
 KICOMMON_API std::optional<std::string> DocPropJsonPointer( const wxString& aDocProp );
 
@@ -70,14 +69,11 @@ KICOMMON_API std::optional<std::string> DocPropJsonPointer( const wxString& aDoc
  * Pure function (no I/O), so each DOC_PROP mapping is unit-testable in
  * isolation.
  */
-KICOMMON_API bool ApplyProjectFilePatch( nlohmann::json&       aTarget,
-                                         const nlohmann::json& aSource,
-                                         const wxString&       aDocProp,
-                                         DOC_KIND              aKind );
+KICOMMON_API bool ApplyProjectFilePatch( nlohmann::json& aTarget, const nlohmann::json& aSource,
+                                         const wxString& aDocProp, DOC_KIND aKind );
 
-KICOMMON_API bool ApplyProjectFilePatch( nlohmann::json&       aTarget,
-                                         const nlohmann::json& aSource,
-                                         const wxString&       aDocProp );
+KICOMMON_API bool ApplyProjectFilePatch( nlohmann::json& aTarget, const nlohmann::json& aSource,
+                                         const wxString& aDocProp );
 
 
 /**
@@ -95,14 +91,11 @@ KICOMMON_API bool ApplyProjectFilePatch( nlohmann::json&       aTarget,
  * This is the path the merge handler should use in place of a full
  * SaveProjectCopy when the goal is to surgically patch the diffed fields.
  */
-KICOMMON_API bool ApplyProjectFilePatches( const wxString&            aOutputProPath,
-                                           const nlohmann::json&      aSource,
-                                           const std::set<wxString>&  aDocProps,
-                                           DOC_KIND                   aKind );
+KICOMMON_API bool ApplyProjectFilePatches( const wxString& aOutputProPath, const nlohmann::json& aSource,
+                                           const std::set<wxString>& aDocProps, DOC_KIND aKind );
 
-KICOMMON_API bool ApplyProjectFilePatches( const wxString&            aOutputProPath,
-                                           const nlohmann::json&      aSource,
-                                           const std::set<wxString>&  aDocProps );
+KICOMMON_API bool ApplyProjectFilePatches( const wxString& aOutputProPath, const nlohmann::json& aSource,
+                                           const std::set<wxString>& aDocProps );
 
 } // namespace KICAD_DIFF
 

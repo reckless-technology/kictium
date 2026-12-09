@@ -39,7 +39,7 @@ namespace KI_TEST
 {
 
 #ifndef QA_PCBNEW_DATA_LOCATION
-    #define QA_PCBNEW_DATA_LOCATION "???"
+#define QA_PCBNEW_DATA_LOCATION "???"
 #endif
 
 std::string GetPcbnewTestDataDir()
@@ -78,7 +78,7 @@ std::unique_ptr<BOARD_ITEM> ReadBoardItemFromStream( std::istream& aStream )
     STDISTREAM_LINE_READER reader;
     reader.SetStream( aStream );
 
-    PCB_IO_KICAD_SEXPR_PARSER                  parser( &reader, nullptr, nullptr );
+    PCB_IO_KICAD_SEXPR_PARSER   parser( &reader, nullptr, nullptr );
     std::unique_ptr<BOARD_ITEM> board;
 
     try
@@ -94,8 +94,7 @@ std::unique_ptr<BOARD_ITEM> ReadBoardItemFromStream( std::istream& aStream )
 }
 
 
-std::unique_ptr<BOARD> ReadBoardFromFileOrStream( const std::string& aFilename,
-                                                  std::istream&      aFallback )
+std::unique_ptr<BOARD> ReadBoardFromFileOrStream( const std::string& aFilename, std::istream& aFallback )
 {
     std::istream* in_stream = nullptr;
     std::ifstream file_stream;
@@ -149,7 +148,7 @@ std::unique_ptr<BOARD> RequireBoardFromPcbnewQAData( const std::filesystem::path
 
 
 std::unique_ptr<FOOTPRINT> ReadFootprintFromFile( const std::filesystem::path& aFilename,
-                                                  const wxString& aFootprintName )
+                                                  const wxString&              aFootprintName )
 {
     PCB_IO_KICAD_SEXPR io;
     wxString           libPath;

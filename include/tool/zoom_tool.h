@@ -43,7 +43,7 @@ public:
     void setTransitions() override;
 
 private:
-    bool selectRegion();
+    bool            selectRegion();
     EDA_DRAW_FRAME* m_frame;
 };
 

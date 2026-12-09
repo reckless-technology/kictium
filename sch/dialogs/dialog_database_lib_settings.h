@@ -106,8 +106,8 @@ private:
     /// One column mapping on the Libraries page: its combo, its setting and its Data page label
     struct COLUMN_ROLE
     {
-        wxComboBox*           combo;
-        std::string&          ( *value )( DATABASE_LIB_TABLE& );
+        wxComboBox* combo;
+        std::string& ( *value )( DATABASE_LIB_TABLE& );
         bool                  optional;
         wxString              label;
         const char*           autofillId; ///< Key of the remembered column choices for this role
@@ -151,7 +151,7 @@ private:
         bool                                 connected = false;
 
         /// Set by the worker before it opens anything, so a job that never ran can be destroyed anywhere
-        std::atomic<bool>                    started = false;
+        std::atomic<bool> started = false;
 
         /// Lets the connection go on a pool thread, so a stalled close never blocks the UI thread while the app runs
         ~CONNECT_JOB();
@@ -264,7 +264,7 @@ private:
     std::vector<COLUMN_ROLE>               m_roles;
 
     /// Index into m_settings->m_Tables of the library shown on the Libraries page, or -1
-    int  m_currentLibrary;
+    int m_currentLibrary;
 
     /// Set while controls are filled from the settings, so their change events are ignored
     bool m_loading;

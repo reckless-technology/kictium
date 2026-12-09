@@ -49,10 +49,7 @@
 
 struct GlobalConfig
 {
-    GlobalConfig()
-    {
-        boost::unit_test::unit_test_log.set_threshold_level(boost::unit_test::log_test_units);
-    }
+    GlobalConfig() { boost::unit_test::unit_test_log.set_threshold_level( boost::unit_test::log_test_units ); }
 };
 
 BOOST_GLOBAL_FIXTURE( GlobalConfig );
@@ -61,7 +58,7 @@ BOOST_AUTO_TEST_SUITE( ConnectivityExport )
 
 BOOST_AUTO_TEST_CASE( CurrentSheetExportPreservesFullInstancePaths )
 {
-    auto& enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
+    auto&            enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
     SCOPED_SET_RESET restore( enabled, enabled );
 
     class EXPORTER : public NETLIST_EXPORTER_SPICE
@@ -77,15 +74,15 @@ BOOST_AUTO_TEST_CASE( CurrentSheetExportPreservesFullInstancePaths )
     };
 
     enabled = false;
-    SETTINGS_MANAGER settings;
+    SETTINGS_MANAGER           settings;
     std::unique_ptr<SCHEMATIC> schematic;
     KI_TEST::LoadSchematic( settings, "netlists/hierarchy_aliases/hierarchy_aliases", schematic );
     const SCH_SHEET_LIST hierarchy = schematic->Hierarchy();
-    const auto selected = std::find_if( hierarchy.begin(), hierarchy.end(),
-            []( const SCH_SHEET_PATH& path )
-            {
-                return path.PathHumanReadable() == "/First Subsheet/";
-            } );
+    const auto           selected = std::find_if( hierarchy.begin(), hierarchy.end(),
+                                                  []( const SCH_SHEET_PATH& path )
+                                                  {
+                                            return path.PathHumanReadable() == "/First Subsheet/";
+                                                  } );
     BOOST_REQUIRE( selected != hierarchy.end() );
     schematic->SetCurrentSheet( *selected );
     EXPORTER exporter( schematic.get(), nullptr );
@@ -137,7 +134,7 @@ BOOST_AUTO_TEST_CASE( CurrentSheetExportPreservesFullInstancePaths )
 
 BOOST_AUTO_TEST_CASE( SpiceGroundNamesIgnorePowerScope )
 {
-    auto& enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
+    auto&            enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
     SCOPED_SET_RESET restore( enabled, enabled );
 
     for( bool published : { false, true } )
@@ -150,7 +147,7 @@ BOOST_AUTO_TEST_CASE( SpiceGroundNamesIgnorePowerScope )
             {
                 BOOST_TEST_CONTEXT( "published=" << published << ", local=" << local << ", name=" << name )
                 {
-                    SETTINGS_MANAGER settings;
+                    SETTINGS_MANAGER           settings;
                     std::unique_ptr<SCHEMATIC> schematic;
                     KI_TEST::LoadSchematic( settings, "ERC_dynamic_power_symbol_test", schematic );
                     SCH_SYMBOL* power = nullptr;
@@ -164,8 +161,7 @@ BOOST_AUTO_TEST_CASE( SpiceGroundNamesIgnorePowerScope )
                         {
                             auto* symbol = static_cast<SCH_SYMBOL*>( item );
 
-                            if( symbol->IsPower()
-                                && symbol->GetField( FIELD_T::VALUE )->GetText().StartsWith( "REF" ) )
+                            if( symbol->IsPower() && symbol->GetField( FIELD_T::VALUE )->GetText().StartsWith( "REF" ) )
                                 power = symbol;
                         }
                     }
@@ -179,12 +175,15 @@ BOOST_AUTO_TEST_CASE( SpiceGroundNamesIgnorePowerScope )
                         power->GetLibSymbolRef()->SetGlobalPower();
 
                     NETLIST_EXPORTER_SPICE exporter( schematic.get(), nullptr );
-                    WX_STRING_REPORTER reporter;
+                    WX_STRING_REPORTER     reporter;
                     BOOST_REQUIRE_MESSAGE( exporter.ReadSchematicAndLibraries( 0, reporter ), reporter.GetMessages() );
                     const auto nets = exporter.GetNets();
                     BOOST_CHECK( nets.contains( name ) );
-                    BOOST_CHECK( std::none_of( nets.begin(), nets.end(), [&]( const wxString& net )
-                                              { return net.Lower().EndsWith( wxS( "/" ) + name.Lower() ); } ) );
+                    BOOST_CHECK( std::none_of( nets.begin(), nets.end(),
+                                               [&]( const wxString& net )
+                                               {
+                                                   return net.Lower().EndsWith( wxS( "/" ) + name.Lower() );
+                                               } ) );
                 }
             }
         }
@@ -196,26 +195,25 @@ using PUBLISHED_EXPORTERS = boost::mpl::list<NETLIST_EXPORTER_PADS, NETLIST_EXPO
 
 BOOST_AUTO_TEST_CASE_TEMPLATE( UsesPublishedNetsWithoutLegacyGraph, EXPORTER, PUBLISHED_EXPORTERS )
 {
-    auto& enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
+    auto&            enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
     SCOPED_SET_RESET restore( enabled, enabled );
 
     for( const auto& [fixture, expectsSignals] :
-         { std::pair{ "issue7203", false },
-           std::pair{ "netlists/hierarchy_aliases/hierarchy_aliases", true },
+         { std::pair{ "issue7203", false }, std::pair{ "netlists/hierarchy_aliases/hierarchy_aliases", true },
            std::pair{ "netlists/video/video", true } } )
     {
         BOOST_TEST_CONTEXT( fixture )
         {
             enabled = false;
-            SETTINGS_MANAGER settings;
+            SETTINGS_MANAGER           settings;
             std::unique_ptr<SCHEMATIC> schematic;
             KI_TEST::LoadSchematic( settings, fixture, schematic );
             auto exportText = [&]()
             {
                 KI_TEST::SCOPED_TEMP_DIR directory( "connectivity-published-export" );
-                const wxString path = directory.PathStr() + "/netlist.net";
-                WX_STRING_REPORTER reporter;
-                EXPORTER exporter( schematic.get(), nullptr );
+                const wxString           path = directory.PathStr() + "/netlist.net";
+                WX_STRING_REPORTER       reporter;
+                EXPORTER                 exporter( schematic.get(), nullptr );
                 BOOST_REQUIRE_MESSAGE( exporter.WriteNetlist( path, 0, reporter ), reporter.GetMessages() );
                 wxFFile file( path, "r" );
                 BOOST_REQUIRE( file.IsOpened() );
@@ -248,23 +246,22 @@ BOOST_AUTO_TEST_CASE_TEMPLATE( UsesPublishedNetsWithoutLegacyGraph, EXPORTER, PU
 
 BOOST_AUTO_TEST_CASE( AllegroUsesPublishedNetsAndPreservesDeviceFiles )
 {
-    auto& enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
+    auto&            enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
     SCOPED_SET_RESET restore( enabled, enabled );
 
-    for( const char* fixture : { "issue7203", "netlists/hierarchy_aliases/hierarchy_aliases",
-                                "netlists/video/video" } )
+    for( const char* fixture : { "issue7203", "netlists/hierarchy_aliases/hierarchy_aliases", "netlists/video/video" } )
     {
         BOOST_TEST_CONTEXT( fixture )
         {
             enabled = false;
-            SETTINGS_MANAGER settings;
+            SETTINGS_MANAGER           settings;
             std::unique_ptr<SCHEMATIC> schematic;
             KI_TEST::LoadSchematic( settings, fixture, schematic );
             auto exportFiles = [&]()
             {
                 KI_TEST::SCOPED_TEMP_DIR temp( "connectivity-allegro" );
-                const wxString directory = temp.PathStr();
-                WX_STRING_REPORTER reporter;
+                const wxString           directory = temp.PathStr();
+                WX_STRING_REPORTER       reporter;
                 NETLIST_EXPORTER_ALLEGRO exporter( schematic.get(), nullptr );
                 BOOST_REQUIRE_MESSAGE( exporter.WriteNetlist( directory + "/netlist.net", 0, reporter ),
                                        reporter.GetMessages() );
@@ -320,24 +317,27 @@ BOOST_AUTO_TEST_CASE( PcbFormattingAndFileExportRebuildUnnotifiedSourceChanges )
 {
     struct UNNOTIFIED_LABEL : SCH_LABEL
     {
-        explicit UNNOTIFIED_LABEL( const SCH_LABEL& source ) : SCH_LABEL( source ) {}
+        explicit UNNOTIFIED_LABEL( const SCH_LABEL& source ) :
+                SCH_LABEL( source )
+        {
+        }
 
         void cacheShownText() override { EDA_TEXT::cacheShownText(); }
     };
 
-    auto& enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
-    SCOPED_SET_RESET restore( enabled, true );
-    SETTINGS_MANAGER settings;
+    auto&                      enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
+    SCOPED_SET_RESET           restore( enabled, true );
+    SETTINGS_MANAGER           settings;
     std::unique_ptr<SCHEMATIC> schematic;
     KI_TEST::LoadSchematic( settings, "issue7203", schematic );
     SCH_SCREEN& screen = *schematic->Hierarchy().front().LastScreen();
-    auto labels = screen.Items().OfType( SCH_LABEL_T );
+    auto        labels = screen.Items().OfType( SCH_LABEL_T );
     BOOST_REQUIRE( labels.begin() != labels.end() );
     auto* native = static_cast<SCH_LABEL*>( *labels.begin() );
-    auto replacement = std::make_unique<UNNOTIFIED_LABEL>( *native );
+    auto  replacement = std::make_unique<UNNOTIFIED_LABEL>( *native );
     screen.Remove( native, false );
     std::unique_ptr<SCH_LABEL> original( native );
-    auto* label = replacement.get();
+    auto*                      label = replacement.get();
     screen.Append( replacement.release() );
     schematic->Connectivity().Update( *schematic );
     schematic->ConnectionGraph()->Reset();
@@ -345,15 +345,15 @@ BOOST_AUTO_TEST_CASE( PcbFormattingAndFileExportRebuildUnnotifiedSourceChanges )
     label->EDA_TEXT::SetText( "EXPORT_FORMAT_FRESH" );
     BOOST_REQUIRE_EQUAL( screen.ConnectivityRevision(), revision );
     NETLIST_EXPORTER_KICAD exporter( schematic.get(), nullptr );
-    STRING_FORMATTER formatter;
+    STRING_FORMATTER       formatter;
     BOOST_REQUIRE_NO_THROW( exporter.Format( &formatter, GNL_ALL | GNL_OPT_KICAD ) );
     BOOST_CHECK( formatter.GetString().find( "EXPORT_FORMAT_FRESH" ) != std::string::npos );
     const auto nextRevision = screen.ConnectivityRevision();
     label->EDA_TEXT::SetText( "EXPORT_FILE_FRESH" );
     BOOST_REQUIRE_EQUAL( screen.ConnectivityRevision(), nextRevision );
     KI_TEST::SCOPED_TEMP_DIR directory( "connectivity-pcb-export" );
-    const wxString path = directory.PathStr() + "/netlist.net";
-    WX_STRING_REPORTER reporter;
+    const wxString           path = directory.PathStr() + "/netlist.net";
+    WX_STRING_REPORTER       reporter;
     BOOST_REQUIRE_MESSAGE( exporter.WriteNetlist( path, 0, reporter ), reporter.GetMessages() );
     wxFFile file( path, "r" );
     BOOST_REQUIRE( file.IsOpened() );
@@ -365,7 +365,7 @@ BOOST_AUTO_TEST_CASE( PcbFormattingAndFileExportRebuildUnnotifiedSourceChanges )
 
 BOOST_AUTO_TEST_CASE( ExportRefreshesSymbolRuleAreaMembership )
 {
-    auto& enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
+    auto&            enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
     SCOPED_SET_RESET restore( enabled, enabled );
 
     for( bool engine : { false, true } )
@@ -373,10 +373,10 @@ BOOST_AUTO_TEST_CASE( ExportRefreshesSymbolRuleAreaMembership )
         BOOST_TEST_CONTEXT( "engine=" << engine )
         {
             enabled = engine;
-            SETTINGS_MANAGER settings;
+            SETTINGS_MANAGER           settings;
             std::unique_ptr<SCHEMATIC> schematic;
             KI_TEST::LoadSchematic( settings, "netlists/multinetclasses/multinetclasses", schematic );
-            const auto sheet = schematic->Hierarchy().front();
+            const auto  sheet = schematic->Hierarchy().front();
             SCH_SCREEN& screen = *sheet.LastScreen();
             SCH_SYMBOL* symbol = nullptr;
 
@@ -406,11 +406,11 @@ BOOST_AUTO_TEST_CASE( ExportRefreshesSymbolRuleAreaMembership )
             symbol->SetDNP( false, &sheet );
             symbol->SetPosition( VECTOR2I( -100000000, -100000000 ) );
             BOOST_REQUIRE( symbol->ResolveDNP( &sheet ) );
-            const wxString reference = symbol->GetRef( &sheet );
+            const wxString           reference = symbol->GetRef( &sheet );
             KI_TEST::SCOPED_TEMP_DIR directory( "connectivity-export-areas" );
-            const wxString path = directory.PathStr() + "/netlist.xml";
-            NETLIST_EXPORTER_XML exporter( schematic.get(), nullptr );
-            auto exportDnp = [&]()
+            const wxString           path = directory.PathStr() + "/netlist.xml";
+            NETLIST_EXPORTER_XML     exporter( schematic.get(), nullptr );
+            auto                     exportDnp = [&]()
             {
                 WX_STRING_REPORTER reporter;
                 BOOST_REQUIRE_MESSAGE( exporter.WriteNetlist( path, 0, reporter ), reporter.GetMessages() );
@@ -453,13 +453,10 @@ BOOST_AUTO_TEST_CASE( FormattingFailureAllowsExporterReuse )
 {
     struct FAILING_FORMATTER : STRING_FORMATTER
     {
-        void write( const char*, int ) override
-        {
-            THROW_IO_ERROR( wxString( "Netlist output failed" ) );
-        }
+        void write( const char*, int ) override { THROW_IO_ERROR( wxString( "Netlist output failed" ) ); }
     } failing;
 
-    auto& enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
+    auto&            enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
     SCOPED_SET_RESET restore( enabled, enabled );
 
     for( bool engine : { false, true } )
@@ -467,15 +464,15 @@ BOOST_AUTO_TEST_CASE( FormattingFailureAllowsExporterReuse )
         BOOST_TEST_CONTEXT( "engine=" << engine )
         {
             enabled = engine;
-            SETTINGS_MANAGER settings;
+            SETTINGS_MANAGER           settings;
             std::unique_ptr<SCHEMATIC> schematic;
             KI_TEST::LoadSchematic( settings, "issue7203", schematic );
             NETLIST_EXPORTER_KICAD exporter( schematic.get(), nullptr );
             BOOST_CHECK_EXCEPTION( exporter.Format( &failing, GNL_ALL | GNL_OPT_KICAD ), IO_ERROR,
-                                  []( const IO_ERROR& error )
-                                  {
-                                      return error.Problem().Contains( "Netlist output failed" );
-                                  } );
+                                   []( const IO_ERROR& error )
+                                   {
+                                       return error.Problem().Contains( "Netlist output failed" );
+                                   } );
             STRING_FORMATTER output;
             BOOST_REQUIRE_NO_THROW( exporter.Format( &output, GNL_ALL | GNL_OPT_KICAD ) );
             BOOST_CHECK( !output.GetString().empty() );
@@ -485,19 +482,18 @@ BOOST_AUTO_TEST_CASE( FormattingFailureAllowsExporterReuse )
 
 BOOST_AUTO_TEST_CASE( ExportRefreshesCommittedChainAfterNetRename )
 {
-    LOCALE_IO locale;
-    auto& enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
-    SCOPED_SET_RESET restore( enabled, false );
-    SETTINGS_MANAGER settings;
+    LOCALE_IO                  locale;
+    auto&                      enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
+    SCOPED_SET_RESET           restore( enabled, false );
+    SETTINGS_MANAGER           settings;
     std::unique_ptr<SCHEMATIC> schematic;
     KI_TEST::LoadSchematic( settings, "net_chains_four_nets_labeled", schematic );
     auto* graph = schematic->ConnectionGraph();
     BOOST_REQUIRE( !graph->GetPotentialNetChains().empty() );
-    auto* chain = graph->CreateNetChainFromPotential( graph->GetPotentialNetChains().front().get(),
-                                                     "EXPORT_CHAIN" );
+    auto* chain = graph->CreateNetChainFromPotential( graph->GetPotentialNetChains().front().get(), "EXPORT_CHAIN" );
     BOOST_REQUIRE( chain );
     SCH_LABEL* label = nullptr;
-    wxString oldName;
+    wxString   oldName;
 
     for( const SCH_SHEET_PATH& path : schematic->Hierarchy() )
     {
@@ -526,15 +522,15 @@ BOOST_AUTO_TEST_CASE( ExportRefreshesCommittedChainAfterNetRename )
         BOOST_TEST_CONTEXT( "published=" << usePublished )
         {
             enabled = usePublished;
-            NETLIST_EXPORTER_XML exporter( schematic.get(), nullptr );
-            WX_STRING_REPORTER reporter;
+            NETLIST_EXPORTER_XML     exporter( schematic.get(), nullptr );
+            WX_STRING_REPORTER       reporter;
             KI_TEST::SCOPED_TEMP_DIR directory( "connectivity-chain-export" );
-            const wxString file = directory.PathStr() + "/netlist.xml";
+            const wxString           file = directory.PathStr() + "/netlist.xml";
             BOOST_REQUIRE_MESSAGE( exporter.WriteNetlist( file, GNL_OPT_KICAD, reporter ), reporter.GetMessages() );
             wxXmlDocument document;
             BOOST_REQUIRE( document.Load( file ) );
             std::set<wxString> members;
-            auto collect = [&]( auto&& self, wxXmlNode* node ) -> void
+            auto               collect = [&]( auto&& self, wxXmlNode* node ) -> void
             {
                 for( ; node; node = node->GetNext() )
                 {

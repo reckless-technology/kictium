@@ -30,8 +30,10 @@
 #include <settings/common_settings.h>
 
 
-SPNAV_2D_PLUGIN::SPNAV_2D_PLUGIN( EDA_DRAW_PANEL_GAL* aCanvas )
-    : m_timer( this ), m_canvas( aCanvas ), m_focused( true )
+SPNAV_2D_PLUGIN::SPNAV_2D_PLUGIN( EDA_DRAW_PANEL_GAL* aCanvas ) :
+        m_timer( this ),
+        m_canvas( aCanvas ),
+        m_focused( true )
 {
     m_driver = std::make_unique<LIBSPNAV_DRIVER>();
     m_view = aCanvas->GetView();
@@ -69,9 +71,8 @@ void SPNAV_2D_PLUGIN::onPollTimer( wxTimerEvent& )
     if( !m_driver || !m_focused )
         return;
 
-    wxTopLevelWindow* topLevel = m_canvas
-            ? dynamic_cast<wxTopLevelWindow*>( wxGetTopLevelParent( m_canvas ) )
-            : nullptr;
+    wxTopLevelWindow* topLevel =
+            m_canvas ? dynamic_cast<wxTopLevelWindow*>( wxGetTopLevelParent( m_canvas ) ) : nullptr;
 
     // The Linux spnav backend drains a process-global event queue.  Guard polling
     // with the top-level window activation state so a stale focus latch cannot let
@@ -83,16 +84,16 @@ void SPNAV_2D_PLUGIN::onPollTimer( wxTimerEvent& )
 void SPNAV_2D_PLUGIN::OnPan( double x, double y, double z )
 {
     const COMMON_SETTINGS* cfg = Pgm().GetCommonSettings();
-    double panFactor = cfg->m_SpaceMouse.pan_speed / 5.0;
+    double                 panFactor = cfg->m_SpaceMouse.pan_speed / 5.0;
 
     wxLogTrace( "spacenav", "OnPan: x=%f, y=%f, z=%f", x, y, z );
 
     if( !m_view )
         return;
 
-    if( std::fabs( x ) > std::numeric_limits<double>::epsilon() ||
-        std::fabs( y ) > std::numeric_limits<double>::epsilon() ||
-        std::fabs( z ) > std::numeric_limits<double>::epsilon() )
+    if( std::fabs( x ) > std::numeric_limits<double>::epsilon()
+        || std::fabs( y ) > std::numeric_limits<double>::epsilon()
+        || std::fabs( z ) > std::numeric_limits<double>::epsilon() )
     {
         double tx = x * panFactor;
         double tz = z * panFactor;
@@ -119,19 +120,18 @@ void SPNAV_2D_PLUGIN::OnPan( double x, double y, double z )
         if( desired_pixels < 1 )
             desired_pixels = 1;
 
-        double new_scale = current_scale * ( current_pixels / desired_pixels);
+        double new_scale = current_scale * ( current_pixels / desired_pixels );
 
         m_view->SetScale( new_scale, viewPos );
 
-        wxMouseEvent moveEvent(  KIGFX::WX_VIEW_CONTROLS::EVT_REFRESH_MOUSE );
-        VECTOR2D msp = m_canvas->GetViewControls()->GetMousePosition( false );
+        wxMouseEvent moveEvent( KIGFX::WX_VIEW_CONTROLS::EVT_REFRESH_MOUSE );
+        VECTOR2D     msp = m_canvas->GetViewControls()->GetMousePosition( false );
         moveEvent.SetX( msp.x );
         moveEvent.SetY( msp.y );
 
         m_canvas->RequestRefresh();
         wxPostEvent( m_canvas, moveEvent );
     }
-
 }
 
 void SPNAV_2D_PLUGIN::OnRotate( double rx [[maybe_unused]], double ry [[maybe_unused]], double rz [[maybe_unused]] )

@@ -51,10 +51,8 @@ public:
      * @param aTrivia Text outside the rules of the loaded file, reproduced around them.
      * @return True if the file was saved successfully.
      */
-    bool SaveFile( const wxString&                               aPath,
-                   const std::vector<DRC_RE_LOADED_PANEL_ENTRY>& aEntries,
-                   const BOARD*                                  aBoard = nullptr,
-                   const DRC_RE_FILE_TRIVIA&                     aTrivia = {} );
+    bool SaveFile( const wxString& aPath, const std::vector<DRC_RE_LOADED_PANEL_ENTRY>& aEntries,
+                   const BOARD* aBoard = nullptr, const DRC_RE_FILE_TRIVIA& aTrivia = {} );
 
     /**
      * Generate rule text from panel entries.
@@ -64,9 +62,8 @@ public:
      * @param aTrivia Text outside the rules of the loaded file, reproduced around them.
      * @return String containing all rules in DRC file format.
      */
-    wxString GenerateRulesText( const std::vector<DRC_RE_LOADED_PANEL_ENTRY>& aEntries,
-                                const BOARD*                                  aBoard = nullptr,
-                                const DRC_RE_FILE_TRIVIA&                     aTrivia = {} );
+    wxString GenerateRulesText( const std::vector<DRC_RE_LOADED_PANEL_ENTRY>& aEntries, const BOARD* aBoard = nullptr,
+                                const DRC_RE_FILE_TRIVIA& aTrivia = {} );
 
 private:
     /**
@@ -80,8 +77,7 @@ private:
      * @param aBoard Optional board for layer name resolution.
      * @return Rule text in DRC file format.
      */
-    wxString generateRuleText( const DRC_RE_LOADED_PANEL_ENTRY& aEntry,
-                               const BOARD*                     aBoard );
+    wxString generateRuleText( const DRC_RE_LOADED_PANEL_ENTRY& aEntry, const BOARD* aBoard );
 
     /**
      * Generate a layer clause from an LSET.
@@ -109,7 +105,7 @@ private:
      * @return Merged rule text.
      */
     wxString generateMergedRuleText( const std::vector<const DRC_RE_LOADED_PANEL_ENTRY*>& aEntries,
-                                      const BOARD*                                         aBoard );
+                                     const BOARD*                                         aBoard );
 };
 
 

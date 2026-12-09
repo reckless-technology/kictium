@@ -45,12 +45,11 @@
 
 
 /// Factor to convert the maker unit shape to internal units:
-#define SCALING_FACTOR  pcbIUScale.mmToIU( 0.1625 )
-
+#define SCALING_FACTOR pcbIUScale.mmToIU( 0.1625 )
 
 
 PCB_MARKER::PCB_MARKER( std::shared_ptr<DRC_ITEM> aItem, const VECTOR2I& aPosition, int aLayer ) :
-        BOARD_ITEM( nullptr, PCB_MARKER_T, F_Cu ),  // parent set during BOARD::Add()
+        BOARD_ITEM( nullptr, PCB_MARKER_T, F_Cu ), // parent set during BOARD::Add()
         MARKER_BASE( SCALING_FACTOR, std::move( aItem ) ),
         m_pathLength( 0 )
 {
@@ -66,9 +65,7 @@ PCB_MARKER::PCB_MARKER( std::shared_ptr<DRC_ITEM> aItem, const VECTOR2I& aPositi
         {
             switch( m_rcItem->GetErrorCode() )
             {
-            case DRCE_UNCONNECTED_ITEMS:
-                SetMarkerType( MARKER_BASE::MARKER_RATSNEST );
-                break;
+            case DRCE_UNCONNECTED_ITEMS: SetMarkerType( MARKER_BASE::MARKER_RATSNEST ); break;
 
             case DRCE_MISSING_FOOTPRINT:
             case DRCE_DUPLICATE_FOOTPRINT:
@@ -76,13 +73,9 @@ PCB_MARKER::PCB_MARKER( std::shared_ptr<DRC_ITEM> aItem, const VECTOR2I& aPositi
             case DRCE_NET_CONFLICT:
             case DRCE_SCHEMATIC_PARITY:
             case DRCE_SCHEMATIC_FIELDS_PARITY:
-            case DRCE_FOOTPRINT_FILTERS:
-                SetMarkerType( MARKER_BASE::MARKER_PARITY );
-                break;
+            case DRCE_FOOTPRINT_FILTERS: SetMarkerType( MARKER_BASE::MARKER_PARITY ); break;
 
-            default:
-                SetMarkerType( MARKER_BASE::MARKER_DRC );
-                break;
+            default: SetMarkerType( MARKER_BASE::MARKER_DRC ); break;
             }
 
             SetLayer( ToLAYER_ID( aLayer ) );
@@ -127,12 +120,9 @@ void PCB_MARKER::ToProto( kiapi::board::DrcMarker& aMsg, const PCB_MARKER& aMark
     case DRCE_GENERIC_WARNING:
     case DRCE_GENERIC_ERROR:
     case DRCE_UNCONNECTED_ITEMS:
-    case DRCE_STARVED_THERMAL:
-        storeLayer = true;
-        break;
+    case DRCE_STARVED_THERMAL: storeLayer = true; break;
 
-    default:
-        break;
+    default: break;
     }
 
     if( storeLayer )
@@ -184,7 +174,7 @@ PCB_MARKER* PCB_MARKER::FromProto( const kiapi::board::DrcMarker& aMsg )
     PCB_MARKER* marker = new PCB_MARKER( drcItem, pos, layer );
 
     KIID mainId = aMsg.items_size() > 0 ? KIID( aMsg.items( 0 ).value() ) : niluuid;
-    KIID auxId  = aMsg.items_size() > 1 ? KIID( aMsg.items( 1 ).value() ) : niluuid;
+    KIID auxId = aMsg.items_size() > 1 ? KIID( aMsg.items( 1 ).value() ) : niluuid;
     KIID aux2Id = aMsg.items_size() > 2 ? KIID( aMsg.items( 2 ).value() ) : niluuid;
     KIID aux3Id = aMsg.items_size() > 3 ? KIID( aMsg.items( 3 ).value() ) : niluuid;
 
@@ -223,17 +213,16 @@ bool PCB_MARKER::Deserialize( const google::protobuf::Any& aContainer )
 
 PCB_MARKER* PCB_MARKER::FromLegacyString( const wxString& aData )
 {
-    auto getMarkerLayer =
-            []( const wxString& layerName ) -> int
-            {
-                for( int layer = 0; layer < PCB_LAYER_ID_COUNT; ++layer )
-                {
-                    if( LayerName( ToLAYER_ID( layer ) ) == layerName )
-                        return layer;
-                }
+    auto getMarkerLayer = []( const wxString& layerName ) -> int
+    {
+        for( int layer = 0; layer < PCB_LAYER_ID_COUNT; ++layer )
+        {
+            if( LayerName( ToLAYER_ID( layer ) ) == layerName )
+                return layer;
+        }
 
-                return F_Cu;
-            };
+        return F_Cu;
+    };
 
     wxArrayString props = wxSplit( aData, '|' );
 
@@ -242,18 +231,16 @@ PCB_MARKER* PCB_MARKER::FromLegacyString( const wxString& aData )
     if( props.size() < 5 )
         return nullptr;
 
-    int           markerLayer = F_Cu;
-    VECTOR2I      markerPos( (int) strtol( props[1].c_str(), nullptr, 10 ),
-                             (int) strtol( props[2].c_str(), nullptr, 10 ) );
+    int      markerLayer = F_Cu;
+    VECTOR2I markerPos( (int) strtol( props[1].c_str(), nullptr, 10 ), (int) strtol( props[2].c_str(), nullptr, 10 ) );
 
     std::shared_ptr<DRC_ITEM> drcItem = DRC_ITEM::Create( props[0] );
 
     if( !drcItem )
         return nullptr;
 
-    if( drcItem->GetErrorCode() == DRCE_COPPER_SLIVER
-            || drcItem->GetErrorCode() == DRCE_GENERIC_WARNING
-            || drcItem->GetErrorCode() == DRCE_GENERIC_ERROR )
+    if( drcItem->GetErrorCode() == DRCE_COPPER_SLIVER || drcItem->GetErrorCode() == DRCE_GENERIC_WARNING
+        || drcItem->GetErrorCode() == DRCE_GENERIC_ERROR )
     {
         drcItem->SetItems( KIID( props[3] ) );
         markerLayer = getMarkerLayer( props[4] );
@@ -276,9 +263,7 @@ PCB_MARKER* PCB_MARKER::FromLegacyString( const wxString& aData )
         if( props.size() == 6 )
             markerLayer = getMarkerLayer( props[5] );
     }
-    else if( drcItem->GetErrorCode() == DRCE_UNRESOLVED_VARIABLE
-                && props[3].IsEmpty()
-                && props[4].IsEmpty() )
+    else if( drcItem->GetErrorCode() == DRCE_UNRESOLVED_VARIABLE && props[3].IsEmpty() && props[4].IsEmpty() )
     {
         // Note: caller must load our item pointer with the drawing sheet proxy item
         markerLayer = LAYER_DRAWINGSHEET;
@@ -330,10 +315,10 @@ void PCB_MARKER::GetMsgPanelInfo( EDA_DRAW_FRAME* aFrame, std::vector<MSG_PANEL_
 
     switch( GetSeverity() )
     {
-    case RPT_SEVERITY_IGNORE:  aList.emplace_back( _( "Severity" ), _( "Ignore" ) );  break;
+    case RPT_SEVERITY_IGNORE: aList.emplace_back( _( "Severity" ), _( "Ignore" ) ); break;
     case RPT_SEVERITY_WARNING: aList.emplace_back( _( "Severity" ), _( "Warning" ) ); break;
-    case RPT_SEVERITY_ERROR:   aList.emplace_back( _( "Severity" ), _( "Error" ) );   break;
-    default:                                                                          break;
+    case RPT_SEVERITY_ERROR: aList.emplace_back( _( "Severity" ), _( "Error" ) ); break;
+    default: break;
     }
 
     if( GetMarkerType() == MARKER_DRAWING_SHEET )
@@ -373,7 +358,8 @@ void PCB_MARKER::Flip( const VECTOR2I& aCentre [[maybe_unused]], FLIP_DIRECTION 
 }
 
 
-std::shared_ptr<SHAPE> PCB_MARKER::GetEffectiveShape( PCB_LAYER_ID aLayer [[maybe_unused]], FLASHING, DRC_CONSTRAINT_T ) const
+std::shared_ptr<SHAPE> PCB_MARKER::GetEffectiveShape( PCB_LAYER_ID aLayer [[maybe_unused]], FLASHING,
+                                                      DRC_CONSTRAINT_T ) const
 {
     // Markers do not participate in the board geometry space, and therefore have no effective shape.
     return std::make_shared<SHAPE_NULL>();
@@ -388,17 +374,18 @@ double PCB_MARKER::GetCoverageArea( int aTextMargin [[maybe_unused]] ) const
 }
 
 
-void PCB_MARKER::TransformShapeToPolygon( SHAPE_POLY_SET& aBuffer [[maybe_unused]], PCB_LAYER_ID aLayer [[maybe_unused]], int aClearance [[maybe_unused]],
-                                          int aError [[maybe_unused]], ERROR_LOC aErrorLoc [[maybe_unused]], bool ignoreLineWidth [[maybe_unused]] ) const
-{
+void PCB_MARKER::TransformShapeToPolygon( SHAPE_POLY_SET& aBuffer [[maybe_unused]],
+                                          PCB_LAYER_ID aLayer [[maybe_unused]], int aClearance [[maybe_unused]],
+                                          int aError [[maybe_unused]], ERROR_LOC aErrorLoc [[maybe_unused]],
+                                          bool ignoreLineWidth [[maybe_unused]] ) const {
     // Markers do not participate in the board geometry space, and therefore have no shape.
 };
 
 
 wxString PCB_MARKER::GetItemDescription( UNITS_PROVIDER* aUnitsProvider [[maybe_unused]], bool aFull ) const
 {
-    return wxString::Format( _( "Marker (%s)" ), aFull ? m_rcItem->GetErrorMessage( true )
-                                                       : m_rcItem->GetErrorText( true ) );
+    return wxString::Format( _( "Marker (%s)" ),
+                             aFull ? m_rcItem->GetErrorMessage( true ) : m_rcItem->GetErrorText( true ) );
 }
 
 
@@ -439,8 +426,8 @@ std::vector<int> PCB_MARKER::ViewGetLayers() const
     switch( GetSeverity() )
     {
     default:
-    case SEVERITY::RPT_SEVERITY_ERROR:     layers[0] = LAYER_DRC_ERROR;     break;
-    case SEVERITY::RPT_SEVERITY_WARNING:   layers[0] = LAYER_DRC_WARNING;   break;
+    case SEVERITY::RPT_SEVERITY_ERROR: layers[0] = LAYER_DRC_ERROR; break;
+    case SEVERITY::RPT_SEVERITY_WARNING: layers[0] = LAYER_DRC_WARNING; break;
     case SEVERITY::RPT_SEVERITY_EXCLUSION: layers[0] = LAYER_DRC_EXCLUSION; break;
     }
 
@@ -453,8 +440,8 @@ GAL_LAYER_ID PCB_MARKER::GetColorLayer() const
     switch( GetSeverity() )
     {
     default:
-    case SEVERITY::RPT_SEVERITY_ERROR:     return LAYER_DRC_ERROR;
-    case SEVERITY::RPT_SEVERITY_WARNING:   return LAYER_DRC_WARNING;
+    case SEVERITY::RPT_SEVERITY_ERROR: return LAYER_DRC_ERROR;
+    case SEVERITY::RPT_SEVERITY_WARNING: return LAYER_DRC_WARNING;
     case SEVERITY::RPT_SEVERITY_EXCLUSION: return LAYER_DRC_EXCLUSION;
     }
 }
@@ -474,7 +461,7 @@ void PCB_MARKER::SetZoom( double aZoomFactor ) const
 
 std::vector<PCB_SHAPE> PCB_MARKER::GetErrorLegendShapes() const
 {
-    STROKE_PARAMS          hairline( 1.0 );     // Segments of width 1.0 will get drawn as lines by PCB_PAINTER
+    STROKE_PARAMS          hairline( 1.0 ); // Segments of width 1.0 will get drawn as lines by PCB_PAINTER
     std::vector<PCB_SHAPE> pathShapes;
 
     if( m_pathStart == m_pathEnd )

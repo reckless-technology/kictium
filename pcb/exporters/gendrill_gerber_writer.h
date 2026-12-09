@@ -35,14 +35,12 @@ class BOARD;
 /**
  * Used to create Gerber drill files.
  */
-class GERBER_WRITER: public GENDRILL_WRITER_BASE
+class GERBER_WRITER : public GENDRILL_WRITER_BASE
 {
 public:
     GERBER_WRITER( BOARD* aPcb );
 
-    virtual ~GERBER_WRITER()
-    {
-    }
+    virtual ~GERBER_WRITER() {}
 
     /**
      * Initialize internal parameters to match the given format.
@@ -76,8 +74,8 @@ public:
      *
      * @return True if successful, false if any error occurred
      */
-    bool CreateDrillandMapFilesSet( const wxString& aPlotDirectory, bool aGenDrill, bool aGenMap,
-                                    bool aGenTenting, REPORTER* aReporter = nullptr );
+    bool CreateDrillandMapFilesSet( const wxString& aPlotDirectory, bool aGenDrill, bool aGenMap, bool aGenTenting,
+                                    REPORTER* aReporter = nullptr );
 
 private:
     /**
@@ -98,8 +96,7 @@ private:
      * @param aFeature the protection feature this file represents
      * @param aLayerPair is the first and last layer pair for the via drill. Usually is top and bottom.
      */
-    int createProtectionFile( const wxString& aFullFilename, IPC4761_FEATURES aFeature,
-                              DRILL_LAYER_PAIR aLayerPair );
+    int createProtectionFile( const wxString& aFullFilename, IPC4761_FEATURES aFeature, DRILL_LAYER_PAIR aLayerPair );
 
     /**
      * @param aSpan is the layer span.
@@ -110,8 +107,7 @@ private:
      *         layer pair names added, and for separate (PTH and NPTH) files, "-NPH" or "-NPTH"
      *         added.
      */
-    virtual const wxString getDrillFileName( const DRILL_SPAN& aSpan, bool aNPTH,
-                                             bool aMerge_PTH_NPTH ) const override;
+    virtual const wxString getDrillFileName( const DRILL_SPAN& aSpan, bool aNPTH, bool aMerge_PTH_NPTH ) const override;
 
     /**
      * test for an existing via having the given feature IPC4761_FEATURES
@@ -121,8 +117,7 @@ private:
     bool hasViaType( IPC4761_FEATURES aFeature );
 
     wxFileName getBackdrillLayerPairFileName( const DRILL_SPAN& aSpan ) const;
-    bool       writeBackdrillLayerPairFile( const wxString& aPlotDirectory, REPORTER* aReporter,
-                                            const DRILL_SPAN& aSpan );
+    bool writeBackdrillLayerPairFile( const wxString& aPlotDirectory, REPORTER* aReporter, const DRILL_SPAN& aSpan );
 };
 
-#endif  //  #ifndef _GENDRILL_GERBER_WRITER_
+#endif //  #ifndef _GENDRILL_GERBER_WRITER_

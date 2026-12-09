@@ -57,13 +57,11 @@ void checkPixelRGBA( const wxImage& aImage, int aX, int aY, int aR, int aG, int 
 {
     BOOST_REQUIRE( aImage.HasAlpha() );
 
-    BOOST_TEST_INFO( "pixel (" << aX << ", " << aY << "): got rgba("
-                               << static_cast<int>( aImage.GetRed( aX, aY ) ) << ", "
-                               << static_cast<int>( aImage.GetGreen( aX, aY ) ) << ", "
+    BOOST_TEST_INFO( "pixel (" << aX << ", " << aY << "): got rgba(" << static_cast<int>( aImage.GetRed( aX, aY ) )
+                               << ", " << static_cast<int>( aImage.GetGreen( aX, aY ) ) << ", "
                                << static_cast<int>( aImage.GetBlue( aX, aY ) ) << ", "
-                               << static_cast<int>( aImage.GetAlpha( aX, aY ) )
-                               << "), expected rgba(" << aR << ", " << aG << ", " << aB << ", " << aA
-                               << ")" );
+                               << static_cast<int>( aImage.GetAlpha( aX, aY ) ) << "), expected rgba(" << aR << ", "
+                               << aG << ", " << aB << ", " << aA << ")" );
 
     BOOST_CHECK_EQUAL( static_cast<int>( aImage.GetRed( aX, aY ) ), aR );
     BOOST_CHECK_EQUAL( static_cast<int>( aImage.GetGreen( aX, aY ) ), aG );
@@ -116,8 +114,7 @@ BOOST_AUTO_TEST_CASE( SemiTransparentPixelRecoversAlphaAndColour )
     const wxImage onWhite = makeOpaquePixel( 255, 128, 128 );
     const wxImage onBlack = makeOpaquePixel( 128, 0, 0 );
 
-    const tl::expected<wxImage, std::string> result =
-            CreateAlphaImageFromTwoRenders( onWhite, onBlack );
+    const tl::expected<wxImage, std::string> result = CreateAlphaImageFromTwoRenders( onWhite, onBlack );
 
     BOOST_REQUIRE( result.has_value() );
 
@@ -138,31 +135,24 @@ BOOST_AUTO_TEST_CASE( RoundTripReproducesTheRenders )
     };
 
     const std::vector<PIXEL> cases = {
-        { 255, 0,   0,   255 },
-        { 255, 0,   0,   128 },
-        { 0,   255, 0,   64  },
-        { 0,   0,   255, 200 },
-        { 200, 100, 50,  80  },
-        { 255, 255, 255, 30  },
-        { 0,   0,   0,   0   },
+        { 255, 0, 0, 255 },   { 255, 0, 0, 128 },    { 0, 255, 0, 64 }, { 0, 0, 255, 200 },
+        { 200, 100, 50, 80 }, { 255, 255, 255, 30 }, { 0, 0, 0, 0 },
     };
 
-    const auto checkNear =
-            []( int a, int b, const char* channel )
-            {
-                BOOST_TEST_INFO( "channel " << channel << ": got " << a << ", expected " << b );
-                BOOST_CHECK( a >= b - 1 && a <= b + 1 );
-            };
+    const auto checkNear = []( int a, int b, const char* channel )
+    {
+        BOOST_TEST_INFO( "channel " << channel << ": got " << a << ", expected " << b );
+        BOOST_CHECK( a >= b - 1 && a <= b + 1 );
+    };
 
     for( const PIXEL& pix : cases )
     {
         BOOST_TEST_CONTEXT( "rgba(" << pix.r << ", " << pix.g << ", " << pix.b << ", " << pix.a << ")" )
         {
-            const wxImage onWhite = makeOpaquePixel( compositeOver( pix.r, pix.a, 255 ),
-                                                     compositeOver( pix.g, pix.a, 255 ),
-                                                     compositeOver( pix.b, pix.a, 255 ) );
-            const wxImage onBlack = makeOpaquePixel( compositeOver( pix.r, pix.a, 0 ),
-                                                     compositeOver( pix.g, pix.a, 0 ),
+            const wxImage onWhite =
+                    makeOpaquePixel( compositeOver( pix.r, pix.a, 255 ), compositeOver( pix.g, pix.a, 255 ),
+                                     compositeOver( pix.b, pix.a, 255 ) );
+            const wxImage onBlack = makeOpaquePixel( compositeOver( pix.r, pix.a, 0 ), compositeOver( pix.g, pix.a, 0 ),
                                                      compositeOver( pix.b, pix.a, 0 ) );
 
             const tl::expected<wxImage, std::string> result = CreateAlphaImageFromTwoRenders( onWhite, onBlack );

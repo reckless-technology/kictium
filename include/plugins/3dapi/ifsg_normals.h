@@ -49,4 +49,4 @@ public:
     bool AddNormal( const SGVECTOR& aNormal );
 };
 
-#endif  // IFSG_NORMALS_H
+#endif // IFSG_NORMALS_H

@@ -64,8 +64,7 @@ static int fill_bench_main_func( int argc, char** argv )
     {
         PROF_TIMER loadTimer;
         board = PCB_IO_MGR::Load( PCB_IO_MGR::KICAD_SEXP, boardPath, {}, nullptr, nullptr );
-        std::cout << "Load: " << loadTimer.SinceStart<std::chrono::milliseconds>().count() << " ms"
-                  << std::endl;
+        std::cout << "Load: " << loadTimer.SinceStart<std::chrono::milliseconds>().count() << " ms" << std::endl;
     }
 
     if( !board )
@@ -105,8 +104,7 @@ static int fill_bench_main_func( int argc, char** argv )
         bool       ok = filler.Fill( toFill, false, nullptr );
         double     ms = static_cast<double>( fillTimer.SinceStart<std::chrono::milliseconds>().count() );
 
-        std::cout << "Fill #" << i << ": " << ms << " ms" << ( ok ? "" : " (FAILED)" )
-                  << std::endl;
+        std::cout << "Fill #" << i << ": " << ms << " ms" << ( ok ? "" : " (FAILED)" ) << std::endl;
     }
 
     // Order-independent digest, so two configs can be checked for identical output.
@@ -147,6 +145,5 @@ static int fill_bench_main_func( int argc, char** argv )
 }
 
 
-static bool registered = UTILITY_REGISTRY::Register( { "fill_bench",
-                                                       "Benchmark zone filling on a board",
-                                                       fill_bench_main_func } );
+static bool registered =
+        UTILITY_REGISTRY::Register( { "fill_bench", "Benchmark zone filling on a board", fill_bench_main_func } );

@@ -16,11 +16,11 @@
 
 struct RHI_METAL_HOST_VIEW
 {
-    void* view  = nullptr;
+    void* view = nullptr;
     void* layer = nullptr;
 };
 
 KICOMMON_API RHI_METAL_HOST_VIEW RhiMetalAttachHostView( void* aCanvasView );
-KICOMMON_API void RhiMetalDetachHostView( void* aHostView );
+KICOMMON_API void                RhiMetalDetachHostView( void* aHostView );
 
 #endif

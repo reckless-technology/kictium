@@ -32,7 +32,7 @@
 #include <drawing_sheet/ds_data_model.h>
 #include <drawing_sheet/ds_draw_item.h>
 #include <collector.h>
-#include <math/util.h>      // for KiROUND
+#include <math/util.h> // for KiROUND
 
 #include "pl_editor_frame.h"
 
@@ -54,17 +54,17 @@ bool PL_SELECTION_TOOL::Init()
     auto& menu = m_menu->GetMenu();
 
     menu.AddSeparator( 200 );
-    menu.AddItem( PL_ACTIONS::drawLine,      SELECTION_CONDITIONS::Empty, 200 );
+    menu.AddItem( PL_ACTIONS::drawLine, SELECTION_CONDITIONS::Empty, 200 );
     menu.AddItem( PL_ACTIONS::drawRectangle, SELECTION_CONDITIONS::Empty, 200 );
-    menu.AddItem( PL_ACTIONS::placeText,     SELECTION_CONDITIONS::Empty, 200 );
-    menu.AddItem( PL_ACTIONS::placeImage,    SELECTION_CONDITIONS::Empty, 200 );
+    menu.AddItem( PL_ACTIONS::placeText, SELECTION_CONDITIONS::Empty, 200 );
+    menu.AddItem( PL_ACTIONS::placeImage, SELECTION_CONDITIONS::Empty, 200 );
 
     menu.AddSeparator( 1000 );
     m_frame->AddStandardSubMenus( *m_menu.get() );
 
     m_disambiguateTimer.SetOwner( this );
-    Connect( m_disambiguateTimer.GetId(), wxEVT_TIMER,
-             wxTimerEventHandler( PL_SELECTION_TOOL::onDisambiguationExpire ), nullptr, this );
+    Connect( m_disambiguateTimer.GetId(), wxEVT_TIMER, wxTimerEventHandler( PL_SELECTION_TOOL::onDisambiguationExpire ),
+             nullptr, this );
 
     return true;
 }
@@ -88,7 +88,7 @@ int PL_SELECTION_TOOL::Main( const TOOL_EVENT& aEvent [[maybe_unused]] )
         if( evt->IsMouseDown( BUT_LEFT ) )
         {
             // Avoid triggering when running under other tools
-            PL_POINT_EDITOR *pt_tool = m_toolMgr->GetTool<PL_POINT_EDITOR>();
+            PL_POINT_EDITOR* pt_tool = m_toolMgr->GetTool<PL_POINT_EDITOR>();
 
             if( m_frame->ToolStackIsEmpty() && pt_tool && !pt_tool->HasPoint() )
             {
@@ -183,11 +183,8 @@ int PL_SELECTION_TOOL::Main( const TOOL_EVENT& aEvent [[maybe_unused]] )
 
         if( m_frame->ToolStackIsEmpty() )
         {
-            if( !hasModifier()
-                    && !m_selection.Empty()
-                    && m_frame->GetDragAction() == MOUSE_DRAG_ACTION::DRAG_SELECTED
-                    && evt->HasPosition()
-                    && selectionContains( evt->Position() ) )
+            if( !hasModifier() && !m_selection.Empty() && m_frame->GetDragAction() == MOUSE_DRAG_ACTION::DRAG_SELECTED
+                && evt->HasPosition() && selectionContains( evt->Position() ) )
             {
                 m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::MOVING );
             }
@@ -213,8 +210,7 @@ int PL_SELECTION_TOOL::disambiguateCursor( const TOOL_EVENT& aEvent [[maybe_unus
 {
     wxMouseState keyboardState = wxGetMouseState();
 
-    setModifiersState( keyboardState.ShiftDown(), keyboardState.ControlDown(),
-                       keyboardState.AltDown() );
+    setModifiersState( keyboardState.ShiftDown(), keyboardState.ControlDown(), keyboardState.AltDown() );
 
     m_skip_heuristics = true;
     SelectPoint( m_originalCursor, &m_canceledMenu );
@@ -266,7 +262,7 @@ void PL_SELECTION_TOOL::SelectPoint( const VECTOR2I& aWhere, bool* aSelectionCan
         }
     }
 
-    bool anyAdded      = false;
+    bool anyAdded = false;
     bool anySubtracted = false;
 
 
@@ -310,8 +306,8 @@ void PL_SELECTION_TOOL::guessSelectionCandidates( COLLECTOR& collector, const VE
     // Prefer an exact hit to a sloppy one
     for( int i = 0; collector.GetCount() == 2 && i < 2; ++i )
     {
-        EDA_ITEM* item = collector[ i ];
-        EDA_ITEM* other = collector[ ( i + 1 ) % 2 ];
+        EDA_ITEM* item = collector[i];
+        EDA_ITEM* other = collector[( i + 1 ) % 2];
 
         if( item->HitTest( aPos, 0 ) && !other->HitTest( aPos, 0 ) )
             collector.Transfer( other );
@@ -337,8 +333,8 @@ PL_SELECTION& PL_SELECTION_TOOL::RequestSelection()
 
 bool PL_SELECTION_TOOL::selectMultiple()
 {
-    bool cancelled = false;         // Was the tool cancelled while it was running?
-    m_inSelectMultiple = true;      // A selection box is being dragged out
+    bool cancelled = false;    // Was the tool cancelled while it was running?
+    m_inSelectMultiple = true; // A selection box is being dragged out
     KIGFX::VIEW* view = getView();
 
     KIGFX::PREVIEW::SELECTION_AREA area;
@@ -352,8 +348,7 @@ bool PL_SELECTION_TOOL::selectMultiple()
          */
         bool windowSelection = area.GetEnd().x > area.GetOrigin().x;
 
-        m_frame->GetCanvas()->SetCurrentCursor( windowSelection ? KICURSOR::SELECT_WINDOW
-                                                                : KICURSOR::SELECT_LASSO );
+        m_frame->GetCanvas()->SetCurrentCursor( windowSelection ? KICURSOR::SELECT_WINDOW : KICURSOR::SELECT_LASSO );
 
         if( evt->IsCancelInteractive() || evt->IsActivate() )
         {
@@ -372,8 +367,7 @@ bool PL_SELECTION_TOOL::selectMultiple()
             area.SetAdditive( m_drag_additive );
             area.SetSubtractive( m_drag_subtractive );
             area.SetExclusiveOr( false );
-            area.SetMode( windowSelection ? SELECTION_MODE::INSIDE_RECTANGLE
-                                          : SELECTION_MODE::TOUCHING_RECTANGLE );
+            area.SetMode( windowSelection ? SELECTION_MODE::INSIDE_RECTANGLE : SELECTION_MODE::TOUCHING_RECTANGLE );
 
             view->SetVisible( &area, true );
             view->Update( &area );
@@ -422,7 +416,7 @@ bool PL_SELECTION_TOOL::selectMultiple()
             if( anySubtracted )
                 m_toolMgr->ProcessEvent( EVENTS::UnselectedEvent );
 
-            break;  // Stop waiting for events
+            break; // Stop waiting for events
         }
     }
 
@@ -430,7 +424,7 @@ bool PL_SELECTION_TOOL::selectMultiple()
 
     // Stop drawing the selection box
     view->Remove( &area );
-    m_inSelectMultiple = false;         // Multiple selection mode is inactive
+    m_inSelectMultiple = false; // Multiple selection mode is inactive
 
     if( !cancelled )
         m_selection.ClearReferencePoint();
@@ -536,13 +530,13 @@ void PL_SELECTION_TOOL::unhighlight( EDA_ITEM* aItem, int aMode, SELECTION* aGro
 bool PL_SELECTION_TOOL::selectionContains( const VECTOR2I& aPoint ) const
 {
     const unsigned GRIP_MARGIN = 20;
-    VECTOR2I margin = getView()->ToWorld( VECTOR2I( GRIP_MARGIN, GRIP_MARGIN ), false );
+    VECTOR2I       margin = getView()->ToWorld( VECTOR2I( GRIP_MARGIN, GRIP_MARGIN ), false );
 
     // Check if the point is located within any of the currently selected items bounding boxes
     for( EDA_ITEM* item : m_selection )
     {
         BOX2I itemBox = item->ViewBBox();
-        itemBox.Inflate( margin.x, margin.y );    // Give some margin for gripping an item
+        itemBox.Inflate( margin.x, margin.y ); // Give some margin for gripping an item
 
         if( itemBox.Contains( aPoint ) )
             return true;
@@ -554,18 +548,18 @@ bool PL_SELECTION_TOOL::selectionContains( const VECTOR2I& aPoint ) const
 
 void PL_SELECTION_TOOL::setTransitions()
 {
-    Go( &PL_SELECTION_TOOL::UpdateMenu,            ACTIONS::updateMenu.MakeEvent() );
+    Go( &PL_SELECTION_TOOL::UpdateMenu, ACTIONS::updateMenu.MakeEvent() );
 
-    Go( &PL_SELECTION_TOOL::Main,                  ACTIONS::selectionActivate.MakeEvent() );
-    Go( &PL_SELECTION_TOOL::ClearSelection,        ACTIONS::selectionClear.MakeEvent() );
+    Go( &PL_SELECTION_TOOL::Main, ACTIONS::selectionActivate.MakeEvent() );
+    Go( &PL_SELECTION_TOOL::ClearSelection, ACTIONS::selectionClear.MakeEvent() );
     Go( &PL_SELECTION_TOOL::SelectAll, ACTIONS::selectAll.MakeEvent() );
     Go( &PL_SELECTION_TOOL::ClearSelection, ACTIONS::unselectAll.MakeEvent() );
 
-    Go( &PL_SELECTION_TOOL::AddItemToSel,          ACTIONS::selectItem.MakeEvent() );
-    Go( &PL_SELECTION_TOOL::AddItemsToSel,         ACTIONS::selectItems.MakeEvent() );
-    Go( &PL_SELECTION_TOOL::RemoveItemFromSel,     ACTIONS::unselectItem.MakeEvent() );
-    Go( &PL_SELECTION_TOOL::RemoveItemsFromSel,    ACTIONS::unselectItems.MakeEvent() );
-    Go( &PL_SELECTION_TOOL::SelectionMenu,         ACTIONS::selectionMenu.MakeEvent() );
+    Go( &PL_SELECTION_TOOL::AddItemToSel, ACTIONS::selectItem.MakeEvent() );
+    Go( &PL_SELECTION_TOOL::AddItemsToSel, ACTIONS::selectItems.MakeEvent() );
+    Go( &PL_SELECTION_TOOL::RemoveItemFromSel, ACTIONS::unselectItem.MakeEvent() );
+    Go( &PL_SELECTION_TOOL::RemoveItemsFromSel, ACTIONS::unselectItems.MakeEvent() );
+    Go( &PL_SELECTION_TOOL::SelectionMenu, ACTIONS::selectionMenu.MakeEvent() );
 
-    Go( &PL_SELECTION_TOOL::disambiguateCursor,    EVENTS::DisambiguatePoint );
+    Go( &PL_SELECTION_TOOL::disambiguateCursor, EVENTS::DisambiguatePoint );
 }

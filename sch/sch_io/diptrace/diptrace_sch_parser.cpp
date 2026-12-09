@@ -76,16 +76,13 @@ static constexpr int SCHEMATIC_UTF16_STRING_VERSION = V31_CUTOVER;
 /// trigger signed-shift or signed-subtraction overflow (UB). Callers must bounds-check aPos+4.
 static int ReadInt4At( const uint8_t* aData, size_t aPos )
 {
-    uint32_t raw = ( static_cast<uint32_t>( aData[aPos] ) << 24 )
-                   | ( static_cast<uint32_t>( aData[aPos + 1] ) << 16 )
-                   | ( static_cast<uint32_t>( aData[aPos + 2] ) << 8 )
-                   | static_cast<uint32_t>( aData[aPos + 3] );
+    uint32_t raw = ( static_cast<uint32_t>( aData[aPos] ) << 24 ) | ( static_cast<uint32_t>( aData[aPos + 1] ) << 16 )
+                   | ( static_cast<uint32_t>( aData[aPos + 2] ) << 8 ) | static_cast<uint32_t>( aData[aPos + 3] );
     return static_cast<int>( static_cast<int64_t>( raw ) - INT4_BIAS );
 }
 
 
-SCH_PARSER::SCH_PARSER( const wxString& aFileName, SCHEMATIC* aSchematic, SCH_SHEET* aRootSheet,
-                        REPORTER* aReporter ) :
+SCH_PARSER::SCH_PARSER( const wxString& aFileName, SCHEMATIC* aSchematic, SCH_SHEET* aRootSheet, REPORTER* aReporter ) :
         m_reader( aFileName ),
         m_schematic( aSchematic ),
         m_rootSheet( aRootSheet ),
@@ -276,8 +273,8 @@ void SCH_PARSER::Parse()
     }
     catch( const std::exception& e )
     {
-        THROW_IO_ERRORF( _( "DipTrace import: unexpected error at offset 0x%06zX: %s" ),
-                         m_reader.GetOffset(), wxString::FromUTF8( e.what() ) );
+        THROW_IO_ERRORF( _( "DipTrace import: unexpected error at offset 0x%06zX: %s" ), m_reader.GetOffset(),
+                         wxString::FromUTF8( e.what() ) );
     }
 
     createKiCadObjects();
@@ -678,8 +675,8 @@ void SCH_PARSER::parseComponents( size_t aBusSectionOffset )
         }
         catch( const std::exception& e )
         {
-            THROW_IO_ERRORF( _( "DipTrace import: failed to parse component %zu at offset 0x%06zX: %s" ),
-                             ci, compStarts[ci], wxString::FromUTF8( e.what() ) );
+            THROW_IO_ERRORF( _( "DipTrace import: failed to parse component %zu at offset 0x%06zX: %s" ), ci,
+                             compStarts[ci], wxString::FromUTF8( e.what() ) );
         }
     }
 
@@ -1163,8 +1160,9 @@ void SCH_PARSER::parseOneComponent( size_t aCompEnd, bool aUseCompEnd )
             if( aUseCompEnd && !simpleModernTail )
                 break;
 
-            THROW_IO_ERRORF( _( "DipTrace import: failed to parse pin %d in component at 0x%06zX (offset 0x%06zX): %s" ),
-                             pinIdx, comp.fileOffset, m_reader.GetOffset(), wxString::FromUTF8( e.what() ) );
+            THROW_IO_ERRORF(
+                    _( "DipTrace import: failed to parse pin %d in component at 0x%06zX (offset 0x%06zX): %s" ), pinIdx,
+                    comp.fileOffset, m_reader.GetOffset(), wxString::FromUTF8( e.what() ) );
         }
     }
 
@@ -1206,14 +1204,12 @@ void SCH_PARSER::parseOneComponent( size_t aCompEnd, bool aUseCompEnd )
     while( m_reader.GetOffset() + 6 < componentCeiling )
     {
         size_t         markOff = m_reader.GetOffset();
-        const uint8_t* mdata   = m_reader.GetData();
+        const uint8_t* mdata = m_reader.GetData();
 
         if( mdata[markOff] != 0 || mdata[markOff + 1] != 0 || mdata[markOff + 2] != 0 )
             break;
 
-        int markType = ( ( mdata[markOff + 3] << 16 ) | ( mdata[markOff + 4] << 8 )
-                         | mdata[markOff + 5] )
-                       - INT3_BIAS;
+        int markType = ( ( mdata[markOff + 3] << 16 ) | ( mdata[markOff + 4] << 8 ) | mdata[markOff + 5] ) - INT3_BIAS;
 
         if( markType < 1 || markType > 3 )
             break;
@@ -1222,7 +1218,7 @@ void SCH_PARSER::parseOneComponent( size_t aCompEnd, bool aUseCompEnd )
         {
             DCH_COMPONENT_TEXT mark;
             m_reader.ReadBytes( mark.flags, 3 );
-            mark.type     = m_reader.ReadInt3();
+            mark.type = m_reader.ReadInt3();
             mark.fontName = m_reader.ReadString();
 
             if( mark.fontName.IsEmpty() || mark.fontName.size() > 64 )
@@ -1231,7 +1227,7 @@ void SCH_PARSER::parseOneComponent( size_t aCompEnd, bool aUseCompEnd )
                 break;
             }
 
-            mark.text   = m_reader.ReadString();
+            mark.text = m_reader.ReadString();
             mark.fontSize = m_reader.ReadInt4();
             mark.fieldA = m_reader.ReadInt3();
             mark.coordX = m_reader.ReadInt4();
@@ -1323,8 +1319,8 @@ void SCH_PARSER::parseOneComponent( size_t aCompEnd, bool aUseCompEnd )
             size_t         save = m_reader.GetOffset();
             const uint8_t* data = m_reader.GetData();
             size_t         lim = std::min( componentCeiling > 0 ? componentCeiling : m_reader.GetFileSize(),
-                                   m_reader.GetFileSize() );
-            size_t lo = ( save > 24 ) ? save - 24 : 0;
+                                           m_reader.GetFileSize() );
+            size_t         lo = ( save > 24 ) ? save - 24 : 0;
 
             for( size_t probe = lo; probe + 6 < lim && probe <= save + 4; probe++ )
             {
@@ -2213,8 +2209,8 @@ void SCH_PARSER::parseBusSection()
         }
         catch( const std::exception& e )
         {
-            THROW_IO_ERRORF( _( "DipTrace import: failed to parse bus entry %d: %s" ),
-                             i, wxString::FromUTF8( e.what() ) );
+            THROW_IO_ERRORF( _( "DipTrace import: failed to parse bus entry %d: %s" ), i,
+                             wxString::FromUTF8( e.what() ) );
         }
     }
 }
@@ -2416,7 +2412,7 @@ void SCH_PARSER::assignSheetPageNumbers()
         if( sheet->IsVirtualRootSheet() )
             continue;
 
-        wxString pageNumber = wxString::Format( wxT( "%zu" ), i + 1 );
+        wxString       pageNumber = wxString::Format( wxT( "%zu" ), i + 1 );
         SCH_SHEET_PATH path;
         path.push_back( sheet );
         path.SetPageNumber( pageNumber );
@@ -3759,8 +3755,8 @@ void SCH_PARSER::parseWireSection()
 
         if( wireCount < 0 || wireCount > 100000 )
         {
-            THROW_IO_ERRORF( _( "DipTrace import: invalid wire count %d for net '%s' at offset 0x%06zX." ),
-                             wireCount, netName, wireCountOffset );
+            THROW_IO_ERRORF( _( "DipTrace import: invalid wire count %d for net '%s' at offset 0x%06zX." ), wireCount,
+                             netName, wireCountOffset );
         }
 
         bool brokeEarly = false;

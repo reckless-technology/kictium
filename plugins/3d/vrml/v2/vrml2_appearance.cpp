@@ -28,7 +28,8 @@
 #include "plugins/3dapi/ifsg_all.h"
 
 
-WRL2APPEARANCE::WRL2APPEARANCE() : WRL2NODE()
+WRL2APPEARANCE::WRL2APPEARANCE() :
+        WRL2NODE()
 {
     material = nullptr;
     texture = nullptr;
@@ -37,7 +38,8 @@ WRL2APPEARANCE::WRL2APPEARANCE() : WRL2NODE()
 }
 
 
-WRL2APPEARANCE::WRL2APPEARANCE( WRL2NODE* aParent ) : WRL2NODE()
+WRL2APPEARANCE::WRL2APPEARANCE( WRL2NODE* aParent ) :
+        WRL2NODE()
 {
     material = nullptr;
     texture = nullptr;
@@ -67,12 +69,9 @@ bool WRL2APPEARANCE::checkNodeType( WRL2NODES aType )
     case WRL2NODES::WRL2_IMAGETEXTURE:
     case WRL2NODES::WRL2_PIXELTEXTURE:
     case WRL2NODES::WRL2_MOVIETEXTURE:
-    case WRL2NODES::WRL2_TEXTURETRANSFORM:
-        break;
+    case WRL2NODES::WRL2_TEXTURETRANSFORM: break;
 
-    default:
-        return false;
-        break;
+    default: return false; break;
     }
 
     return true;
@@ -128,7 +127,7 @@ bool WRL2APPEARANCE::AddRefNode( WRL2NODE* aNode )
             wxLogTrace( traceVrmlPlugin,
                         wxT( "%s:%s:%d\n"
                              " * [INFO] bad file format; multiple textureTransform nodes." ),
-                             __FILE__, __FUNCTION__, __LINE__ );
+                        __FILE__, __FUNCTION__, __LINE__ );
 
             return false;
         }
@@ -223,8 +222,9 @@ bool WRL2APPEARANCE::Read( WRLPROC& proc, WRL2BASE* aTopNode )
 
     if( proc.eof() )
     {
-        wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                          " * [INFO] bad file format; unexpected eof %s." ),
+        wxLogTrace( traceVrmlPlugin,
+                    wxT( "%s:%s:%d\n"
+                         " * [INFO] bad file format; unexpected eof %s." ),
                     __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition() );
 
         return false;
@@ -253,9 +253,10 @@ bool WRL2APPEARANCE::Read( WRLPROC& proc, WRL2BASE* aTopNode )
 
         if( !proc.ReadName( glob ) )
         {
-            wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                              "%s" ),
-                        __FILE__, __FUNCTION__, __LINE__ , proc.GetError() );
+            wxLogTrace( traceVrmlPlugin,
+                        wxT( "%s:%s:%d\n"
+                             "%s" ),
+                        __FILE__, __FUNCTION__, __LINE__, proc.GetError() );
 
             return false;
         }
@@ -284,7 +285,7 @@ bool WRL2APPEARANCE::Read( WRLPROC& proc, WRL2BASE* aTopNode )
                 wxLogTrace( traceVrmlPlugin,
                             wxT( "%s:%s:%d\n"
                                  " * [INFO] could not read texture information." ),
-                                 __FILE__, __FUNCTION__, __LINE__ );
+                            __FILE__, __FUNCTION__, __LINE__ );
 
                 return false;
             }
@@ -303,15 +304,15 @@ bool WRL2APPEARANCE::Read( WRLPROC& proc, WRL2BASE* aTopNode )
         }
         else
         {
-            wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                              " * [INFO] bad Appearance %s.\n"
-                                              " * [INFO] file: '%s'" ),
-                        __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(),
-                        proc.GetFileName() );
+            wxLogTrace( traceVrmlPlugin,
+                        wxT( "%s:%s:%d\n"
+                             " * [INFO] bad Appearance %s.\n"
+                             " * [INFO] file: '%s'" ),
+                        __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(), proc.GetFileName() );
 
             return false;
         }
-    }   // while( true ) -- reading contents of Appearance{}
+    } // while( true ) -- reading contents of Appearance{}
 
     return true;
 }
@@ -326,7 +327,8 @@ SGNODE* WRL2APPEARANCE::TranslateToSG( SGNODE* aParent )
 
     wxCHECK_MSG( aParent && ( ptype == S3D::SGTYPE_SHAPE ), nullptr,
                  wxString::Format( wxT( " * [BUG] Appearance does not have a Shape parent "
-                                        "(parent ID: %d)." ), ptype ) );
+                                        "(parent ID: %d)." ),
+                                   ptype ) );
 
     wxLogTrace( traceVrmlPlugin,
                 wxT( " * [INFO] Translating Appearance node with %zu children, %zu"
@@ -337,13 +339,11 @@ SGNODE* WRL2APPEARANCE::TranslateToSG( SGNODE* aParent )
     {
         if( nullptr != aParent )
         {
-            if( nullptr == S3D::GetSGNodeParent( m_sgNode )
-                && !S3D::AddSGNodeChild( aParent, m_sgNode ) )
+            if( nullptr == S3D::GetSGNodeParent( m_sgNode ) && !S3D::AddSGNodeChild( aParent, m_sgNode ) )
             {
                 return nullptr;
             }
-            else if( aParent != S3D::GetSGNodeParent( m_sgNode )
-                     && !S3D::AddSGNodeRef( aParent, m_sgNode ) )
+            else if( aParent != S3D::GetSGNodeParent( m_sgNode ) && !S3D::AddSGNodeRef( aParent, m_sgNode ) )
             {
                 return nullptr;
             }
@@ -387,7 +387,6 @@ void WRL2APPEARANCE::unlinkChildNode( const WRL2NODE* aNode )
             texture = nullptr;
         else if( aNode == textureTransform )
             textureTransform = nullptr;
-
     }
 
     WRL2NODE::unlinkChildNode( aNode );

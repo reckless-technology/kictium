@@ -34,12 +34,12 @@
  */
 struct CORPUS_ENTRY
 {
-    wxString board;     ///< Absolute path to the .kicad_pcb.
-    wxString rules;     ///< Absolute path to the .kicad_dru, or empty for none.
-    wxString tier;      ///< Free-form tier tag from the manifest (A/B/C).
-    wxString source;    ///< Provenance string for traceability.
-    wxString notes;     ///< Free-form annotation.
-    bool     quick = false;   ///< Part of the fast iteration set selected by --quick.
+    wxString board;         ///< Absolute path to the .kicad_pcb.
+    wxString rules;         ///< Absolute path to the .kicad_dru, or empty for none.
+    wxString tier;          ///< Free-form tier tag from the manifest (A/B/C).
+    wxString source;        ///< Provenance string for traceability.
+    wxString notes;         ///< Free-form annotation.
+    bool     quick = false; ///< Part of the fast iteration set selected by --quick.
 };
 
 

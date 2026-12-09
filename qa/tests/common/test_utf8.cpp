@@ -41,9 +41,9 @@ BOOST_FIXTURE_TEST_SUITE( Utf8, Utf8Fixture )
  */
 BOOST_AUTO_TEST_CASE( Utf8AndStdString )
 {
-    std::string str { UTF8_INIT };
+    std::string str{ UTF8_INIT };
 
-    UTF8 utf8_inited { UTF8_INIT };
+    UTF8 utf8_inited{ UTF8_INIT };
     UTF8 utf8_copied_from_stdstr = str;
 
     BOOST_CHECK_EQUAL( utf8_inited, utf8_copied_from_stdstr );
@@ -59,7 +59,7 @@ BOOST_AUTO_TEST_CASE( Utf8AndStdString )
  */
 BOOST_AUTO_TEST_CASE( Utf8AndWx )
 {
-    UTF8 utf8_inited { UTF8_INIT };
+    UTF8     utf8_inited{ UTF8_INIT };
     wxString wx_inited = wxString::FromUTF8( UTF8_INIT );
 
     // Check that we can copy convert WxString and compare
@@ -76,14 +76,14 @@ BOOST_AUTO_TEST_CASE( Utf8AndWx )
  */
 BOOST_AUTO_TEST_CASE( UniIterNull )
 {
-    UTF8::uni_iter it;
+    UTF8::uni_iter       it;
     const UTF8::uni_iter null;
 
     // Check nulls are equivalent
     BOOST_CHECK( it == null );
 
     // check null string start == end
-    UTF8 uNull { "" };
+    UTF8 uNull{ "" };
     BOOST_CHECK( uNull.ubegin() == uNull.uend() );
 }
 
@@ -92,9 +92,9 @@ BOOST_AUTO_TEST_CASE( UniIterNull )
  */
 BOOST_AUTO_TEST_CASE( UniIterIncrement )
 {
-    UTF8 u0 { "inp\ua740t" };
+    UTF8 u0{ "inp\ua740t" };
 
-    UTF8::uni_iter it;
+    UTF8::uni_iter       it;
     const UTF8::uni_iter begin = u0.ubegin();
     const UTF8::uni_iter end = u0.uend();
 

@@ -60,70 +60,66 @@ static constexpr size_t KRUSKAL_THRESHOLD = 1024;
  * @return the number of edges emitted.
  */
 template <typename EDGE, typename LESS, typename ENDPOINTS, typename EMIT>
-size_t FilterKruskal( std::span<EDGE> aEdges, KI_UNION_FIND& aForest, LESS aLess,
-                      ENDPOINTS aEndpoints, EMIT aEmit )
+size_t FilterKruskal( std::span<EDGE> aEdges, KI_UNION_FIND& aForest, LESS aLess, ENDPOINTS aEndpoints, EMIT aEmit )
 {
     size_t emitted = 0;
 
     // Sort the range and run plain Kruskal over it
-    auto kruskal =
-            [&]( std::span<EDGE> aRange )
+    auto kruskal = [&]( std::span<EDGE> aRange )
+    {
+        std::sort( aRange.begin(), aRange.end(), aLess );
+
+        for( const EDGE& edge : aRange )
+        {
+            const auto [u, v] = aEndpoints( edge );
+
+            if( aForest.Unite( u, v ) )
             {
-                std::sort( aRange.begin(), aRange.end(), aLess );
-
-                for( const EDGE& edge : aRange )
-                {
-                    const auto [u, v] = aEndpoints( edge );
-
-                    if( aForest.Unite( u, v ) )
-                    {
-                        aEmit( edge );
-                        ++emitted;
-                    }
-                }
-            };
+                aEmit( edge );
+                ++emitted;
+            }
+        }
+    };
 
     // An edge whose endpoints are already joined closes a cycle, so no minimum spanning
     // forest can hold it and nothing needs to sort it
-    auto filter =
-            [&]( std::span<EDGE> aRange ) -> std::span<EDGE>
-            {
-                auto end = std::partition( aRange.begin(), aRange.end(),
-                                           [&]( const EDGE& aEdge )
-                                           {
-                                               const auto [u, v] = aEndpoints( aEdge );
+    auto filter = [&]( std::span<EDGE> aRange ) -> std::span<EDGE>
+    {
+        auto end = std::partition( aRange.begin(), aRange.end(),
+                                   [&]( const EDGE& aEdge )
+                                   {
+                                       const auto [u, v] = aEndpoints( aEdge );
 
-                                               return !aForest.Connected( u, v );
-                                           } );
+                                       return !aForest.Connected( u, v );
+                                   } );
 
-                return aRange.subspan( 0, std::distance( aRange.begin(), end ) );
-            };
+        return aRange.subspan( 0, std::distance( aRange.begin(), end ) );
+    };
 
-    auto recurse =
-            [&]( auto&& aSelf, std::span<EDGE> aRange ) -> void
-            {
-                // Nothing later can be selected once everything is joined
-                if( aRange.empty() || aForest.ComponentCount() == 1 )
-                    return;
+    auto recurse = [&]( auto&& aSelf, std::span<EDGE> aRange ) -> void
+    {
+        // Nothing later can be selected once everything is joined
+        if( aRange.empty() || aForest.ComponentCount() == 1 )
+            return;
 
-                if( aRange.size() <= KRUSKAL_THRESHOLD )
-                {
-                    kruskal( aRange );
-                    return;
-                }
+        if( aRange.size() <= KRUSKAL_THRESHOLD )
+        {
+            kruskal( aRange );
+            return;
+        }
 
-                // nth_element places the median with the lighter edges ahead of it, so both
-                // halves shrink.  It is also deterministic, unlike a random pivot
-                size_t mid = aRange.size() / 2;
-                std::nth_element( aRange.begin(), aRange.begin() + mid, aRange.end(), aLess );
+        // nth_element places the median with the lighter edges ahead of it, so both
+        // halves shrink.  It is also deterministic, unlike a random pivot
+        size_t mid = aRange.size() / 2;
+        std::nth_element( aRange.begin(), aRange.begin() + mid, aRange.end(), aLess );
 
-                aSelf( aSelf, aRange.subspan( 0, mid ) );
+        aSelf( aSelf, aRange.subspan( 0, mid ) );
 
-                if( aForest.ComponentCount() == 1 )
-                    return;
+        if( aForest.ComponentCount() == 1 )
+            return;
 
-                aSelf( aSelf, filter( aRange.subspan( mid ) ) );
-            };
+        aSelf( aSelf, filter( aRange.subspan( mid ) ) );
+    };
 
     recurse( recurse, aEdges );
 

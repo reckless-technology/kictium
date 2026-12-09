@@ -74,9 +74,8 @@ DIALOG_TEMPLATE_SELECTOR::REFRESH_GUARD::~REFRESH_GUARD()
 }
 
 
-TEMPLATE_MRU_WIDGET::TEMPLATE_MRU_WIDGET( wxWindow* aParent, DIALOG_TEMPLATE_SELECTOR* aDialog,
-                                          const wxString& aPath, const wxString& aTitle,
-                                          const wxBitmap& aIcon ) :
+TEMPLATE_MRU_WIDGET::TEMPLATE_MRU_WIDGET( wxWindow* aParent, DIALOG_TEMPLATE_SELECTOR* aDialog, const wxString& aPath,
+                                          const wxString& aTitle, const wxBitmap& aIcon ) :
         wxPanel( aParent, wxID_ANY ),
         m_dialog( aDialog ),
         m_templatePath( aPath )
@@ -238,11 +237,9 @@ void TEMPLATE_WIDGET::SetTemplate( PROJECT_TEMPLATE* aTemplate )
 
     for( const int genSize : c_bitmapSizes )
     {
-        double scale = std::min( (double) genSize / defSize.GetWidth(),
-                                 (double) genSize / defSize.GetHeight() );
+        double scale = std::min( (double) genSize / defSize.GetWidth(), (double) genSize / defSize.GetHeight() );
 
-        wxSize scaledSize( wxRound( defSize.x * scale ),
-                           wxRound( defSize.y * scale ) );
+        wxSize scaledSize( wxRound( defSize.x * scale ), wxRound( defSize.y * scale ) );
 
         wxBitmap scaled = bundle.GetBitmap( scaledSize );
         scaled.SetScaleFactor( 1.0 );
@@ -298,7 +295,7 @@ void TEMPLATE_WIDGET::OnSize( wxSizeEvent& event )
     // wx 3.3.2+ can wrap automatically
 #if !wxCHECK_VERSION( 3, 3, 2 )
     // Calculate available width for description text (widget width minus icon and padding)
-    int wrapWidth = GetClientSize().GetWidth() - 48 - 20;  // 48px icon + 20px padding
+    int wrapWidth = GetClientSize().GetWidth() - 48 - 20; // 48px icon + 20px padding
 
     if( wrapWidth > 100 )
     {
@@ -344,8 +341,7 @@ void TEMPLATE_WIDGET::onRightClick( wxMouseEvent& event )
     DIALOG_TEMPLATE_SELECTOR::REFRESH_GUARD refreshGuard( m_dialog );
 
     wxMenu menu;
-    menu.Append( wxID_EDIT,
-                 m_category == CATEGORY::USER ? _( "Edit Template" ) : _( "Open Template (Read-Only)" ) );
+    menu.Append( wxID_EDIT, m_category == CATEGORY::USER ? _( "Edit Template" ) : _( "Open Template (Read-Only)" ) );
     menu.Append( wxID_OPEN, _( "Open Template Folder" ) );
     menu.Append( wxID_COPY, _( "Duplicate Template" ) );
     menu.AppendSeparator();
@@ -392,7 +388,7 @@ void TEMPLATE_WIDGET::onEditTemplate( wxCommandEvent& event [[maybe_unused]] )
     }
 
     wxString filename;
-    bool found = dir.GetFirst( &filename, "*.kicad_pro", wxDIR_FILES );
+    bool     found = dir.GetFirst( &filename, "*.kicad_pro", wxDIR_FILES );
 
     if( !found )
     {
@@ -428,8 +424,8 @@ void TEMPLATE_WIDGET::onDuplicateTemplate( wxCommandEvent& event [[maybe_unused]
 
     wxFileName templatePath = m_currTemplate->GetHtmlFile();
     templatePath.RemoveLastDir();
-    wxString srcTemplatePath = templatePath.GetPath();
-    wxString srcTemplateName = m_currTemplate->GetPrjDirName();
+    wxString                                srcTemplatePath = templatePath.GetPath();
+    wxString                                srcTemplateName = m_currTemplate->GetPrjDirName();
     DIALOG_TEMPLATE_SELECTOR::REFRESH_GUARD refreshGuard( m_dialog );
 
     wxTextEntryDialog nameDlg( m_dialog, _( "Enter name for the new template:" ), _( "Duplicate Template" ),
@@ -535,19 +531,19 @@ void TEMPLATE_WIDGET::onDuplicateTemplate( wxCommandEvent& event [[maybe_unused]
     dlg->CallAfter(
             [dlg, newTemplatePath]()
             {
-                DisplayInfoMessage( dlg, wxString::Format( _( "Template duplicated successfully to '%s'." ),
-                                                           newTemplatePath ) );
+                DisplayInfoMessage(
+                        dlg, wxString::Format( _( "Template duplicated successfully to '%s'." ), newTemplatePath ) );
                 dlg->RefreshTemplateList();
             } );
 }
 
 
-DIALOG_TEMPLATE_SELECTOR::DIALOG_TEMPLATE_SELECTOR( wxWindow* aParent, const wxPoint& aPos,
-                                                    const wxSize& aSize, const wxString& aUserTemplatesPath,
-                                                    const wxString& aSystemTemplatesPath,
-                                                    const wxString& aDefaultTemplatesPath,
+DIALOG_TEMPLATE_SELECTOR::DIALOG_TEMPLATE_SELECTOR( wxWindow* aParent, const wxPoint& aPos, const wxSize& aSize,
+                                                    const wxString&              aUserTemplatesPath,
+                                                    const wxString&              aSystemTemplatesPath,
+                                                    const wxString&              aDefaultTemplatesPath,
                                                     const std::vector<wxString>& aRecentTemplates,
-                                                    const wxString& aBrowsedTemplatesPath ) :
+                                                    const wxString&              aBrowsedTemplatesPath ) :
         DIALOG_TEMPLATE_SELECTOR_BASE( aParent, wxID_ANY, _( "Project Template Selector" ), aPos, aSize ),
         m_state( DialogState::Initial ),
         m_selectedWidget( nullptr ),
@@ -752,8 +748,7 @@ void DIALOG_TEMPLATE_SELECTOR::BuildMRUList()
 
         wxString displayTitle = title ? *title : templateDir.GetDirs().Last();
 
-        TEMPLATE_MRU_WIDGET* mruWidget = new TEMPLATE_MRU_WIDGET( m_scrolledMRU, this, path, displayTitle,
-                                                                  scaledIcon );
+        TEMPLATE_MRU_WIDGET* mruWidget = new TEMPLATE_MRU_WIDGET( m_scrolledMRU, this, path, displayTitle, scaledIcon );
         m_sizerMRU->Add( mruWidget, 0, wxEXPAND | wxBOTTOM, 2 );
         m_mruWidgets.push_back( mruWidget );
     }
@@ -778,25 +773,55 @@ void DIALOG_TEMPLATE_SELECTOR::BuildTemplateList()
     m_templateWidgets.clear();
     m_templates.clear();
 
-    auto scanDirectory =
-            [this]( const wxString& aPath, TEMPLATE_WIDGET::CATEGORY aCategory )
+    auto scanDirectory = [this]( const wxString& aPath, TEMPLATE_WIDGET::CATEGORY aCategory )
+    {
+        if( aPath.IsEmpty() )
+            return;
+
+        wxDir dir;
+
+        if( !dir.Open( aPath ) )
+            return;
+
+        wxLogTrace( traceTemplateSelector, "Scanning directory: %s (category=%d)", aPath,
+                    static_cast<int>( aCategory ) );
+
+        if( dir.HasSubDirs( "meta" ) )
+        {
+            auto       templ = std::make_unique<PROJECT_TEMPLATE>( aPath );
+            wxFileName htmlFile = templ->GetHtmlFile();
+            wxString   description = ExtractDescription( htmlFile );
+
+            TEMPLATE_WIDGET* widget = new TEMPLATE_WIDGET( m_scrolledTemplates, this );
+            widget->SetTemplate( templ.get() );
+            widget->SetDescription( description );
+            widget->SetCategory( aCategory );
+
+            m_templates.push_back( std::move( templ ) );
+            m_templateWidgets.push_back( widget );
+        }
+        else
+        {
+            wxString subName;
+            bool     cont = dir.GetFirst( &subName, wxEmptyString, wxDIR_DIRS );
+
+            while( cont )
             {
-                if( aPath.IsEmpty() )
-                    return;
+                wxString subFull = aPath + wxFileName::GetPathSeparator() + subName;
 
-                wxDir dir;
+                // Only treat subdirectories that contain a meta directory as templates.
+                // Directories without meta (e.g. regular project directories the user
+                // placed in the template path) are silently skipped.
+                wxFileName metaTest;
+                metaTest.AssignDir( subFull );
+                metaTest.AppendDir( METADIR );
 
-                if( !dir.Open( aPath ) )
-                    return;
-
-                wxLogTrace( traceTemplateSelector, "Scanning directory: %s (category=%d)", aPath,
-                            static_cast<int>( aCategory ) );
-
-                if( dir.HasSubDirs( "meta" ) )
+                if( metaTest.DirExists() )
                 {
-                    auto templ = std::make_unique<PROJECT_TEMPLATE>( aPath );
+                    auto       templ = std::make_unique<PROJECT_TEMPLATE>( subFull );
                     wxFileName htmlFile = templ->GetHtmlFile();
-                    wxString description = ExtractDescription( htmlFile );
+                    wxString   description =
+                            templ->GetError().IsEmpty() ? ExtractDescription( htmlFile ) : templ->GetError();
 
                     TEMPLATE_WIDGET* widget = new TEMPLATE_WIDGET( m_scrolledTemplates, this );
                     widget->SetTemplate( templ.get() );
@@ -806,42 +831,11 @@ void DIALOG_TEMPLATE_SELECTOR::BuildTemplateList()
                     m_templates.push_back( std::move( templ ) );
                     m_templateWidgets.push_back( widget );
                 }
-                else
-                {
-                    wxString subName;
-                    bool cont = dir.GetFirst( &subName, wxEmptyString, wxDIR_DIRS );
 
-                    while( cont )
-                    {
-                        wxString subFull = aPath + wxFileName::GetPathSeparator() + subName;
-
-                        // Only treat subdirectories that contain a meta directory as templates.
-                        // Directories without meta (e.g. regular project directories the user
-                        // placed in the template path) are silently skipped.
-                        wxFileName metaTest;
-                        metaTest.AssignDir( subFull );
-                        metaTest.AppendDir( METADIR );
-
-                        if( metaTest.DirExists() )
-                        {
-                            auto templ = std::make_unique<PROJECT_TEMPLATE>( subFull );
-                            wxFileName htmlFile = templ->GetHtmlFile();
-                            wxString description = templ->GetError().IsEmpty() ? ExtractDescription( htmlFile ) : templ->GetError();
-
-                            TEMPLATE_WIDGET* widget =
-                                    new TEMPLATE_WIDGET( m_scrolledTemplates, this );
-                            widget->SetTemplate( templ.get() );
-                            widget->SetDescription( description );
-                            widget->SetCategory( aCategory );
-
-                            m_templates.push_back( std::move( templ ) );
-                            m_templateWidgets.push_back( widget );
-                        }
-
-                        cont = dir.GetNext( &subName );
-                    }
-                }
-            };
+                cont = dir.GetNext( &subName );
+            }
+        }
+    };
 
     scanDirectory( m_userTemplatesPath, TEMPLATE_WIDGET::CATEGORY::USER );
     scanDirectory( m_systemTemplatesPath, TEMPLATE_WIDGET::CATEGORY::SYSTEM );
@@ -876,8 +870,8 @@ void DIALOG_TEMPLATE_SELECTOR::SortTemplateWidgets()
     std::sort( m_templateWidgets.begin(), m_templateWidgets.end(),
                []( TEMPLATE_WIDGET* a, TEMPLATE_WIDGET* b )
                {
-                   return TemplateListLess( *a->GetTemplate()->GetTitle(), a->IsPinned(),
-                                            *b->GetTemplate()->GetTitle(), b->IsPinned() );
+                   return TemplateListLess( *a->GetTemplate()->GetTitle(), a->IsPinned(), *b->GetTemplate()->GetTitle(),
+                                            b->IsPinned() );
                } );
 
     m_sizerTemplateList->Clear( false );
@@ -922,12 +916,12 @@ void DIALOG_TEMPLATE_SELECTOR::SetTemplatePinned( const wxString& aPath, bool aP
 
 void DIALOG_TEMPLATE_SELECTOR::ApplyFilter()
 {
-    int filterChoice = m_filterChoice->GetSelection();
+    int      filterChoice = m_filterChoice->GetSelection();
     wxString searchText = m_searchCtrl->GetValue().Lower();
 
     for( TEMPLATE_WIDGET* widget : m_templateWidgets )
     {
-        bool matchesFilter = true;
+        bool                      matchesFilter = true;
         TEMPLATE_WIDGET::CATEGORY cat = widget->GetCategory();
 
         // 0 = All, 1 = User, 2 = System, 3 = Browsed / Other
@@ -1086,8 +1080,8 @@ void DIALOG_TEMPLATE_SELECTOR::EnsureWebViewCreated()
 
     // Create the WEBVIEW_PANEL lazily to avoid WebKit JavaScript VM initialization issues
     // when the dialog is opened from a coroutine context.
-    m_webviewPanel = new WEBVIEW_PANEL( m_webviewPlaceholder, wxID_ANY, wxDefaultPosition, wxDefaultSize,
-                                        wxTAB_TRAVERSAL );
+    m_webviewPanel =
+            new WEBVIEW_PANEL( m_webviewPlaceholder, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxTAB_TRAVERSAL );
 
     wxBoxSizer* sizer = new wxBoxSizer( wxVERTICAL );
     sizer->Add( m_webviewPanel, 1, wxEXPAND );
@@ -1150,29 +1144,27 @@ void DIALOG_TEMPLATE_SELECTOR::SetupFileWatcher()
 
     wxLogNull logNo;
 
-    auto watchDir =
-            [this]( const wxString& aPath, const char* aLabel )
-            {
-                if( aPath.IsEmpty() )
-                    return;
+    auto watchDir = [this]( const wxString& aPath, const char* aLabel )
+    {
+        if( aPath.IsEmpty() )
+            return;
 
-                wxFileName dir;
-                dir.AssignDir( aPath );
+        wxFileName dir;
+        dir.AssignDir( aPath );
 
-                // wxMSW frees a watch before SMB completes its pending read, which then corrupts the heap
-                if( KIPLATFORM::ENV::IsNetworkPath( dir.GetPath() ) )
-                {
-                    wxLogTrace( traceTemplateSelector, "Network path, not watching %s templates: %s", aLabel,
-                                aPath );
-                    return;
-                }
+        // wxMSW frees a watch before SMB completes its pending read, which then corrupts the heap
+        if( KIPLATFORM::ENV::IsNetworkPath( dir.GetPath() ) )
+        {
+            wxLogTrace( traceTemplateSelector, "Network path, not watching %s templates: %s", aLabel, aPath );
+            return;
+        }
 
-                if( dir.DirExists() )
-                {
-                    m_watcher->Add( dir );
-                    wxLogTrace( traceTemplateSelector, "Watching %s templates: %s", aLabel, aPath );
-                }
-            };
+        if( dir.DirExists() )
+        {
+            m_watcher->Add( dir );
+            wxLogTrace( traceTemplateSelector, "Watching %s templates: %s", aLabel, aPath );
+        }
+    };
 
     watchDir( m_userTemplatesPath, "user" );
     watchDir( m_systemTemplatesPath, "system" );
@@ -1188,22 +1180,21 @@ bool DIALOG_TEMPLATE_SELECTOR::browsedPathIsDuplicate() const
     if( m_browsedTemplatesPath.IsEmpty() )
         return true;
 
-    auto sameDir =
-            []( const wxString& a, const wxString& b )
-            {
-                if( a.IsEmpty() || b.IsEmpty() )
-                    return false;
+    auto sameDir = []( const wxString& a, const wxString& b )
+    {
+        if( a.IsEmpty() || b.IsEmpty() )
+            return false;
 
-                wxFileName lhs;
-                lhs.AssignDir( a );
-                lhs.Normalize( FN_NORMALIZE_FLAGS | wxPATH_NORM_ENV_VARS );
+        wxFileName lhs;
+        lhs.AssignDir( a );
+        lhs.Normalize( FN_NORMALIZE_FLAGS | wxPATH_NORM_ENV_VARS );
 
-                wxFileName rhs;
-                rhs.AssignDir( b );
-                rhs.Normalize( FN_NORMALIZE_FLAGS | wxPATH_NORM_ENV_VARS );
+        wxFileName rhs;
+        rhs.AssignDir( b );
+        rhs.Normalize( FN_NORMALIZE_FLAGS | wxPATH_NORM_ENV_VARS );
 
-                return lhs.SameAs( rhs );
-            };
+        return lhs.SameAs( rhs );
+    };
 
     return sameDir( m_browsedTemplatesPath, m_userTemplatesPath )
            || sameDir( m_browsedTemplatesPath, m_systemTemplatesPath );
@@ -1305,9 +1296,10 @@ void DIALOG_TEMPLATE_SELECTOR::OnWebViewLoaded( wxWebViewEvent& event )
     `;
     document.head.appendChild( style );
 } )();
-                                                 )" ), GetCommonStyles() );
+                                                 )" ),
+                                            GetCommonStyles() );
 
-#if !defined( __MINGW32__ )     // RunScriptAsync() is not supported on MINGW build
+#if !defined( __MINGW32__ ) // RunScriptAsync() is not supported on MINGW build
         if( m_webviewPanel->GetBackend() != wxWebViewBackendIE )
             m_webviewPanel->RunScriptAsync( script );
 #endif
@@ -1357,8 +1349,7 @@ wxString DIALOG_TEMPLATE_SELECTOR::ExtractDescription( const wxFileName& aHtmlFi
     file.Close();
 
     // Try to extract text from the meta description tag
-    wxRegEx reMetaDesc( wxT( "<meta[^>]*name=[\"']description[\"'][^>]*content=[\"']([^\"']*)[\"']" ),
-                        wxRE_ICASE );
+    wxRegEx reMetaDesc( wxT( "<meta[^>]*name=[\"']description[\"'][^>]*content=[\"']([^\"']*)[\"']" ), wxRE_ICASE );
 
     if( reMetaDesc.Matches( content ) )
         return reMetaDesc.GetMatch( content, 1 );

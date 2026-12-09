@@ -71,8 +71,8 @@
 #include <utility>
 
 BEGIN_EVENT_TABLE( DIALOG_SHIM, wxDialog )
-    EVT_CHAR_HOOK( DIALOG_SHIM::OnCharHook )
-    EVT_ACTIVATE( DIALOG_SHIM::OnActivate )
+EVT_CHAR_HOOK( DIALOG_SHIM::OnCharHook )
+EVT_ACTIVATE( DIALOG_SHIM::OnActivate )
 END_EVENT_TABLE()
 
 
@@ -85,7 +85,7 @@ END_EVENT_TABLE()
 static std::string getDialogKeyFromTitle( const wxString& aTitle )
 {
     std::string title = aTitle.ToStdString();
-    size_t parenPos = title.rfind( '(' );
+    size_t      parenPos = title.rfind( '(' );
 
     if( parenPos != std::string::npos && parenPos > 0 )
     {
@@ -226,120 +226,117 @@ DIALOG_SHIM::~DIALOG_SHIM()
     Unbind( wxEVT_MOVE, &DIALOG_SHIM::OnMove, this );
     Unbind( wxEVT_INIT_DIALOG, &DIALOG_SHIM::onInitDialog, this );
 
-    std::function<void( wxWindowList& )> clearOptOuts =
-            [&]( wxWindowList& children )
-                {
-                    for( wxWindow* child : children )
-                    {
-                        delete PROPERTY_HOLDER::SafeCast( child->GetClientData() );
-                        child->SetClientData( nullptr );
-                        clearOptOuts( child->GetChildren() );
-                    }
-                };
+    std::function<void( wxWindowList& )> clearOptOuts = [&]( wxWindowList& children )
+    {
+        for( wxWindow* child : children )
+        {
+            delete PROPERTY_HOLDER::SafeCast( child->GetClientData() );
+            child->SetClientData( nullptr );
+            clearOptOuts( child->GetChildren() );
+        }
+    };
 
     delete PROPERTY_HOLDER::SafeCast( GetClientData() );
     SetClientData( nullptr );
     clearOptOuts( GetChildren() );
 
-    std::function<void( wxWindowList& )> disconnectFocusHandlers =
-        [&]( wxWindowList& children )
-            {
-                for( wxWindow* child : children )
-                {
-                    if( isCompoundDateTimePicker( child ) )
-                        continue;
+    std::function<void( wxWindowList& )> disconnectFocusHandlers = [&]( wxWindowList& children )
+    {
+        for( wxWindow* child : children )
+        {
+            if( isCompoundDateTimePicker( child ) )
+                continue;
 
-                    if( wxTextCtrl* textCtrl = dynamic_cast<wxTextCtrl*>( child ) )
-                    {
-                        textCtrl->Disconnect( wxEVT_SET_FOCUS, wxFocusEventHandler( DIALOG_SHIM::onChildSetFocus ),
-                                              nullptr, this );
-                    }
-                    else if( wxStyledTextCtrl* scintilla = dynamic_cast<wxStyledTextCtrl*>( child ) )
-                    {
-                        scintilla->Disconnect( wxEVT_SET_FOCUS, wxFocusEventHandler( DIALOG_SHIM::onChildSetFocus ),
-                                               nullptr, this );
-                    }
-                    else
-                    {
-                        disconnectFocusHandlers( child->GetChildren() );
-                    }
-                }
-            };
+            if( wxTextCtrl* textCtrl = dynamic_cast<wxTextCtrl*>( child ) )
+            {
+                textCtrl->Disconnect( wxEVT_SET_FOCUS, wxFocusEventHandler( DIALOG_SHIM::onChildSetFocus ), nullptr,
+                                      this );
+            }
+            else if( wxStyledTextCtrl* scintilla = dynamic_cast<wxStyledTextCtrl*>( child ) )
+            {
+                scintilla->Disconnect( wxEVT_SET_FOCUS, wxFocusEventHandler( DIALOG_SHIM::onChildSetFocus ), nullptr,
+                                       this );
+            }
+            else
+            {
+                disconnectFocusHandlers( child->GetChildren() );
+            }
+        }
+    };
 
     disconnectFocusHandlers( GetChildren() );
 
-    std::function<void( wxWindowList& )> disconnectUndoRedoHandlers =
-            [&]( wxWindowList& children )
+    std::function<void( wxWindowList& )> disconnectUndoRedoHandlers = [&]( wxWindowList& children )
+    {
+        for( wxWindow* child : children )
+        {
+            if( m_currentValues.contains( child ) )
+                child->Unbind( wxEVT_DESTROY, &DIALOG_SHIM::onTrackedControlDestroyed, this );
+
+            if( isCompoundDateTimePicker( child ) )
+                continue;
+
+            if( wxTextCtrl* textCtrl = dynamic_cast<wxTextCtrl*>( child ) )
             {
-                for( wxWindow* child : children )
-                {
-                    if( m_currentValues.contains( child ) )
-                        child->Unbind( wxEVT_DESTROY, &DIALOG_SHIM::onTrackedControlDestroyed, this );
-
-                    if( isCompoundDateTimePicker( child ) )
-                        continue;
-
-                    if( wxTextCtrl* textCtrl = dynamic_cast<wxTextCtrl*>( child ) )
-                    {
-                        textCtrl->Unbind( wxEVT_TEXT, &DIALOG_SHIM::onCommandEvent, this );
-                    }
-                    else if( wxStyledTextCtrl* scintilla = dynamic_cast<wxStyledTextCtrl*>( child ) )
-                    {
-                        scintilla->Unbind( wxEVT_STC_CHANGE, &DIALOG_SHIM::onStyledTextChanged, this );
-                    }
-                    else if( wxComboBox* combo = dynamic_cast<wxComboBox*>( child ) )
-                    {
-                        combo->Unbind( wxEVT_TEXT, &DIALOG_SHIM::onCommandEvent, this );
-                        combo->Unbind( wxEVT_COMBOBOX, &DIALOG_SHIM::onCommandEvent, this );
-                    }
-                    else if( wxChoice* choice = dynamic_cast<wxChoice*>( child ) )
-                    {
-                        choice->Unbind( wxEVT_CHOICE, &DIALOG_SHIM::onCommandEvent, this );
-                    }
-                    else if( wxCheckBox* check = dynamic_cast<wxCheckBox*>( child ) )
-                    {
-                        check->Unbind( wxEVT_CHECKBOX, &DIALOG_SHIM::onCommandEvent, this );
-                    }
-                    else if( wxSpinCtrl* spin = dynamic_cast<wxSpinCtrl*>( child ) )
-                    {
-                        spin->Unbind( wxEVT_SPINCTRL, &DIALOG_SHIM::onSpinEvent, this );
-                        spin->Unbind( wxEVT_TEXT, &DIALOG_SHIM::onCommandEvent, this );
-                    }
-                    else if( wxSpinCtrlDouble* spinD = dynamic_cast<wxSpinCtrlDouble*>( child ) )
-                    {
-                        spinD->Unbind( wxEVT_SPINCTRLDOUBLE, &DIALOG_SHIM::onSpinDoubleEvent, this );
-                        spinD->Unbind( wxEVT_TEXT, &DIALOG_SHIM::onCommandEvent, this );
-                    }
-                    else if( wxRadioButton* radio = dynamic_cast<wxRadioButton*>( child ) )
-                    {
-                        radio->Unbind( wxEVT_RADIOBUTTON, &DIALOG_SHIM::onCommandEvent, this );
-                    }
-                    else if( wxRadioBox* radioBox = dynamic_cast<wxRadioBox*>( child ) )
-                    {
-                        radioBox->Unbind( wxEVT_RADIOBOX, &DIALOG_SHIM::onCommandEvent, this );
-                    }
-                    else if( wxGrid* grid = dynamic_cast<wxGrid*>( child ) )
-                    {
-                        grid->Unbind( wxEVT_GRID_CELL_CHANGED, &DIALOG_SHIM::onGridCellChanged, this );
-                    }
-                    else if( wxPropertyGrid* propGrid = dynamic_cast<wxPropertyGrid*>( child ) )
-                    {
-                        propGrid->Unbind( wxEVT_PG_CHANGED, &DIALOG_SHIM::onPropertyGridChanged, this );
-                    }
-                    else if( wxCheckListBox* checkList = dynamic_cast<wxCheckListBox*>( child ) )
-                    {
-                        checkList->Unbind( wxEVT_CHECKLISTBOX, &DIALOG_SHIM::onCommandEvent, this );
-                    }
-                    else if( wxDataViewListCtrl* dataList = dynamic_cast<wxDataViewListCtrl*>( child ) )
-                    {
-                        dataList->Unbind( wxEVT_DATAVIEW_ITEM_VALUE_CHANGED, &DIALOG_SHIM::onDataViewListChanged, this );
-                    }
-                    else
-                    {
-                        disconnectUndoRedoHandlers( child->GetChildren() );
-                    }
-                }
-            };
+                textCtrl->Unbind( wxEVT_TEXT, &DIALOG_SHIM::onCommandEvent, this );
+            }
+            else if( wxStyledTextCtrl* scintilla = dynamic_cast<wxStyledTextCtrl*>( child ) )
+            {
+                scintilla->Unbind( wxEVT_STC_CHANGE, &DIALOG_SHIM::onStyledTextChanged, this );
+            }
+            else if( wxComboBox* combo = dynamic_cast<wxComboBox*>( child ) )
+            {
+                combo->Unbind( wxEVT_TEXT, &DIALOG_SHIM::onCommandEvent, this );
+                combo->Unbind( wxEVT_COMBOBOX, &DIALOG_SHIM::onCommandEvent, this );
+            }
+            else if( wxChoice* choice = dynamic_cast<wxChoice*>( child ) )
+            {
+                choice->Unbind( wxEVT_CHOICE, &DIALOG_SHIM::onCommandEvent, this );
+            }
+            else if( wxCheckBox* check = dynamic_cast<wxCheckBox*>( child ) )
+            {
+                check->Unbind( wxEVT_CHECKBOX, &DIALOG_SHIM::onCommandEvent, this );
+            }
+            else if( wxSpinCtrl* spin = dynamic_cast<wxSpinCtrl*>( child ) )
+            {
+                spin->Unbind( wxEVT_SPINCTRL, &DIALOG_SHIM::onSpinEvent, this );
+                spin->Unbind( wxEVT_TEXT, &DIALOG_SHIM::onCommandEvent, this );
+            }
+            else if( wxSpinCtrlDouble* spinD = dynamic_cast<wxSpinCtrlDouble*>( child ) )
+            {
+                spinD->Unbind( wxEVT_SPINCTRLDOUBLE, &DIALOG_SHIM::onSpinDoubleEvent, this );
+                spinD->Unbind( wxEVT_TEXT, &DIALOG_SHIM::onCommandEvent, this );
+            }
+            else if( wxRadioButton* radio = dynamic_cast<wxRadioButton*>( child ) )
+            {
+                radio->Unbind( wxEVT_RADIOBUTTON, &DIALOG_SHIM::onCommandEvent, this );
+            }
+            else if( wxRadioBox* radioBox = dynamic_cast<wxRadioBox*>( child ) )
+            {
+                radioBox->Unbind( wxEVT_RADIOBOX, &DIALOG_SHIM::onCommandEvent, this );
+            }
+            else if( wxGrid* grid = dynamic_cast<wxGrid*>( child ) )
+            {
+                grid->Unbind( wxEVT_GRID_CELL_CHANGED, &DIALOG_SHIM::onGridCellChanged, this );
+            }
+            else if( wxPropertyGrid* propGrid = dynamic_cast<wxPropertyGrid*>( child ) )
+            {
+                propGrid->Unbind( wxEVT_PG_CHANGED, &DIALOG_SHIM::onPropertyGridChanged, this );
+            }
+            else if( wxCheckListBox* checkList = dynamic_cast<wxCheckListBox*>( child ) )
+            {
+                checkList->Unbind( wxEVT_CHECKLISTBOX, &DIALOG_SHIM::onCommandEvent, this );
+            }
+            else if( wxDataViewListCtrl* dataList = dynamic_cast<wxDataViewListCtrl*>( child ) )
+            {
+                dataList->Unbind( wxEVT_DATAVIEW_ITEM_VALUE_CHANGED, &DIALOG_SHIM::onDataViewListChanged, this );
+            }
+            else
+            {
+                disconnectUndoRedoHandlers( child->GetChildren() );
+            }
+        }
+    };
 
     disconnectUndoRedoHandlers( GetChildren() );
 
@@ -421,8 +418,7 @@ void DIALOG_SHIM::clampToWorkArea()
     // The minimum size must shrink first, otherwise SetSize() below cannot honour a cap that
     // is smaller than a stale minimum restored from a larger monitor.
     wxSize minSize = GetMinSize();
-    wxSize clampedMin( std::min( minSize.x, clientArea.width ),
-                       std::min( minSize.y, clientArea.height ) );
+    wxSize clampedMin( std::min( minSize.x, clientArea.width ), std::min( minSize.y, clientArea.height ) );
 
     if( clampedMin != minSize )
         SetMinSize( clampedMin );
@@ -559,8 +555,8 @@ bool DIALOG_SHIM::Show( bool show )
 
             if( m_useCalculatedSize || ( GetWindowStyleFlag() & wxRESIZE_BORDER ) == 0 )
             {
-                SetSize( savedDialogRect.GetPosition().x, savedDialogRect.GetPosition().y,
-                         wxDialog::GetSize().x, wxDialog::GetSize().y, 0 );
+                SetSize( savedDialogRect.GetPosition().x, savedDialogRect.GetPosition().y, wxDialog::GetSize().x,
+                         wxDialog::GetSize().y, 0 );
             }
             else
             {
@@ -629,10 +625,9 @@ bool DIALOG_SHIM::Show( bool show )
     }
     else
     {
-
 #ifdef __WXMAC__
-        if ( m_eventLoop )
-            m_eventLoop->Exit( GetReturnCode() );   // Needed for APP-MODAL dlgs on OSX
+        if( m_eventLoop )
+            m_eventLoop->Exit( GetReturnCode() ); // Needed for APP-MODAL dlgs on OSX
 #endif
 
         // Controls settle on the focus loss that hiding sends, but the restorable position needs a mapped window
@@ -715,36 +710,34 @@ bool DIALOG_SHIM::Enable( bool enable )
 
 std::string DIALOG_SHIM::generateKey( const wxWindow* aWin ) const
 {
-    auto getSiblingIndex =
-            []( const wxWindow* parent, const wxWindow* child )
-            {
-                wxString childClass = child->GetClassInfo()->GetClassName();
-                int      index = 0;
+    auto getSiblingIndex = []( const wxWindow* parent, const wxWindow* child )
+    {
+        wxString childClass = child->GetClassInfo()->GetClassName();
+        int      index = 0;
 
-                for( const wxWindow* sibling : parent->GetChildren() )
-                {
-                    if( sibling->GetClassInfo()->GetClassName() != childClass )
-                        continue;
+        for( const wxWindow* sibling : parent->GetChildren() )
+        {
+            if( sibling->GetClassInfo()->GetClassName() != childClass )
+                continue;
 
-                    if( sibling == child )
-                        break;
+            if( sibling == child )
+                break;
 
-                    index++;
-                }
+            index++;
+        }
 
-                return index;
-            };
+        return index;
+    };
 
-    auto makeKey =
-            [&]( const wxWindow* window )
-            {
-                std::string key = wxString( window->GetClassInfo()->GetClassName() ).ToStdString();
+    auto makeKey = [&]( const wxWindow* window )
+    {
+        std::string key = wxString( window->GetClassInfo()->GetClassName() ).ToStdString();
 
-                if( window->GetParent() )
-                    key += "_" + std::to_string( getSiblingIndex( window->GetParent(), window ) );
+        if( window->GetParent() )
+            key += "_" + std::to_string( getSiblingIndex( window->GetParent(), window ) );
 
-                return key;
-            };
+        return key;
+    };
 
     std::string key = makeKey( aWin );
 
@@ -764,136 +757,135 @@ void DIALOG_SHIM::SaveControlState( const std::optional<wxPoint>& aPosition )
 
     std::string dialogKey = GetPersistenceKey();
 
-    std::map<std::string, nlohmann::json>& dlgMap = settings->CsInternals().m_dialogControlValues[ dialogKey ];
+    std::map<std::string, nlohmann::json>& dlgMap = settings->CsInternals().m_dialogControlValues[dialogKey];
 
     // A hidden GTK dialog reports its frame origin, which static gravity would restore off by the decorations
     if( aPosition || IsShown() )
     {
-        wxPoint pos = aPosition ? *aPosition : KIPLATFORM::UI::GetRestorablePosition( this );
-        wxSize  dipSize = ToDIP( GetSize() );
-        wxSize  dipClientSize = ToDIP( GetClientSize() );
+        wxPoint        pos = aPosition ? *aPosition : KIPLATFORM::UI::GetRestorablePosition( this );
+        wxSize         dipSize = ToDIP( GetSize() );
+        wxSize         dipClientSize = ToDIP( GetClientSize() );
         nlohmann::json geom;
-        geom[ "x" ] = pos.x;
-        geom[ "y" ] = pos.y;
-        geom[ "w" ] = dipSize.x;
-        geom[ "h" ] = dipSize.y;
-        geom[ "cw" ] = dipClientSize.x;
-        geom[ "ch" ] = dipClientSize.y;
-        dlgMap[ "__geometry" ] = geom;
+        geom["x"] = pos.x;
+        geom["y"] = pos.y;
+        geom["w"] = dipSize.x;
+        geom["h"] = dipSize.y;
+        geom["cw"] = dipClientSize.x;
+        geom["ch"] = dipClientSize.y;
+        dlgMap["__geometry"] = geom;
     }
 
-    std::function<void( wxWindow* )> saveFn =
-            [&]( wxWindow* win )
+    std::function<void( wxWindow* )> saveFn = [&]( wxWindow* win )
+    {
+        if( PROPERTY_HOLDER* props = PROPERTY_HOLDER::SafeCast( win->GetClientData() ) )
+        {
+            if( !props->GetPropertyOr( "persist", false ) )
+                return;
+        }
+
+        if( isCompoundDateTimePicker( win ) )
+            return;
+
+        std::string key = generateKey( win );
+
+        if( !key.empty() )
+        {
+            UNIT_BINDER* binder = m_unitBinders.contains( win ) ? m_unitBinders[win] : nullptr;
+            wxString     formula = binder ? binder->GetFormula() : wxString();
+
+            if( binder && !binder->UnitsInvariant() )
             {
-                if( PROPERTY_HOLDER* props = PROPERTY_HOLDER::SafeCast( win->GetClientData() ) )
+                // The value survives a change of units while the expression does not, so
+                // the value is always stored and the expression rides along with it.
+                if( formula.IsEmpty() )
                 {
-                    if( !props->GetPropertyOr( "persist", false ) )
-                        return;
+                    dlgMap[key] = binder->GetValue();
                 }
-
-                if( isCompoundDateTimePicker( win ) )
-                    return;
-
-                std::string key = generateKey( win );
-
-                if( !key.empty() )
+                else
                 {
-                    UNIT_BINDER* binder = m_unitBinders.contains( win ) ? m_unitBinders[ win ] : nullptr;
-                    wxString     formula = binder ? binder->GetFormula() : wxString();
-
-                    if( binder && !binder->UnitsInvariant() )
-                    {
-                        // The value survives a change of units while the expression does not, so
-                        // the value is always stored and the expression rides along with it.
-                        if( formula.IsEmpty() )
-                        {
-                            dlgMap[ key ] = binder->GetValue();
-                        }
-                        else
-                        {
-                            nlohmann::json state;
-                            state[ "value" ] = binder->GetValue();
-                            state[ "formula" ] = formula;
-                            dlgMap[ key ] = state;
-                        }
-                    }
-                    else if( !formula.IsEmpty() )
-                    {
-                        dlgMap[ key ] = formula;
-                    }
-                    else if( TEXT_CTRL_EVAL* evalCtrl = binder ? nullptr : dynamic_cast<TEXT_CTRL_EVAL*>( win ) )
-                    {
-                        dlgMap[ key ] = evalCtrl->GetFormula();
-                    }
-                    else if( wxComboBox* combo = dynamic_cast<wxComboBox*>( win ) )
-                    {
-                        dlgMap[ key ] = combo->GetValue();
-                    }
-                    else if( wxOwnerDrawnComboBox* od_combo = dynamic_cast<wxOwnerDrawnComboBox*>( win ) )
-                    {
-                        dlgMap[ key ] = od_combo->GetSelection();
-                    }
-                    else if( wxSpinCtrl* spin = dynamic_cast<wxSpinCtrl*>( win ) )
-                    {
-                        dlgMap[ key ] = spin->GetValue();
-                    }
-                    else if( wxSpinCtrlDouble* spinDouble = dynamic_cast<wxSpinCtrlDouble*>( win ) )
-                    {
-                        dlgMap[ key ] = spinDouble->GetValue();
-                    }
-                    else if( wxTextEntry* textEntry = dynamic_cast<wxTextEntry*>( win ) )
-                    {
-                        dlgMap[ key ] = textEntry->GetValue();
-                    }
-                    else if( wxChoice* choice = dynamic_cast<wxChoice*>( win ) )
-                    {
-                        dlgMap[ key ] = choice->GetSelection();
-                    }
-                    else if( wxCheckBox* check = dynamic_cast<wxCheckBox*>( win ) )
-                    {
-                        dlgMap[ key ] = check->GetValue();
-                    }
-                    else if( wxRadioButton* radio = dynamic_cast<wxRadioButton*>( win ) )
-                    {
-                        dlgMap[ key ] = radio->GetValue();
-                    }
-                    else if( wxRadioBox* radioBox = dynamic_cast<wxRadioBox*>( win ) )
-                    {
-                        dlgMap[ key ] = radioBox->GetSelection();
-                    }
-                    else if( wxSplitterWindow* splitter = dynamic_cast<wxSplitterWindow*>( win ) )
-                    {
-                        // An unsplit sash is meaningless, so keep the one saved while split
-                        if( splitter->IsSplit() )
-                            dlgMap[ key ] = splitter->GetSashPosition();
-                    }
-                    else if( wxScrolledWindow* scrolled = dynamic_cast<wxScrolledWindow*>( win ) )
-                    {
-                        dlgMap[ key ] = scrolled->GetScrollPos( wxVERTICAL );
-                    }
-                    else if( wxNotebook* notebook = dynamic_cast<wxNotebook*>( win ) )
-                    {
-                        int index = notebook->GetSelection();
-
-                        if( index >= 0 && index < (int) notebook->GetPageCount() )
-                            dlgMap[ key ] = notebook->GetPageText( notebook->GetSelection() );
-                    }
-                    else if( wxAuiNotebook* auiNotebook = dynamic_cast<wxAuiNotebook*>( win ) )
-                    {
-                        int index = auiNotebook->GetSelection();
-
-                        if( index >= 0 && index < (int) auiNotebook->GetPageCount() )
-                            dlgMap[ key ] = auiNotebook->GetPageText( auiNotebook->GetSelection() );
-                    }
-                    else if( WX_GRID* grid = dynamic_cast<WX_GRID*>( win ) )
-                    {
-                        dlgMap[ key ] = grid->GetShownColumnsAsString();
-                    }
+                    nlohmann::json state;
+                    state["value"] = binder->GetValue();
+                    state["formula"] = formula;
+                    dlgMap[key] = state;
                 }
+            }
+            else if( !formula.IsEmpty() )
+            {
+                dlgMap[key] = formula;
+            }
+            else if( TEXT_CTRL_EVAL* evalCtrl = binder ? nullptr : dynamic_cast<TEXT_CTRL_EVAL*>( win ) )
+            {
+                dlgMap[key] = evalCtrl->GetFormula();
+            }
+            else if( wxComboBox* combo = dynamic_cast<wxComboBox*>( win ) )
+            {
+                dlgMap[key] = combo->GetValue();
+            }
+            else if( wxOwnerDrawnComboBox* od_combo = dynamic_cast<wxOwnerDrawnComboBox*>( win ) )
+            {
+                dlgMap[key] = od_combo->GetSelection();
+            }
+            else if( wxSpinCtrl* spin = dynamic_cast<wxSpinCtrl*>( win ) )
+            {
+                dlgMap[key] = spin->GetValue();
+            }
+            else if( wxSpinCtrlDouble* spinDouble = dynamic_cast<wxSpinCtrlDouble*>( win ) )
+            {
+                dlgMap[key] = spinDouble->GetValue();
+            }
+            else if( wxTextEntry* textEntry = dynamic_cast<wxTextEntry*>( win ) )
+            {
+                dlgMap[key] = textEntry->GetValue();
+            }
+            else if( wxChoice* choice = dynamic_cast<wxChoice*>( win ) )
+            {
+                dlgMap[key] = choice->GetSelection();
+            }
+            else if( wxCheckBox* check = dynamic_cast<wxCheckBox*>( win ) )
+            {
+                dlgMap[key] = check->GetValue();
+            }
+            else if( wxRadioButton* radio = dynamic_cast<wxRadioButton*>( win ) )
+            {
+                dlgMap[key] = radio->GetValue();
+            }
+            else if( wxRadioBox* radioBox = dynamic_cast<wxRadioBox*>( win ) )
+            {
+                dlgMap[key] = radioBox->GetSelection();
+            }
+            else if( wxSplitterWindow* splitter = dynamic_cast<wxSplitterWindow*>( win ) )
+            {
+                // An unsplit sash is meaningless, so keep the one saved while split
+                if( splitter->IsSplit() )
+                    dlgMap[key] = splitter->GetSashPosition();
+            }
+            else if( wxScrolledWindow* scrolled = dynamic_cast<wxScrolledWindow*>( win ) )
+            {
+                dlgMap[key] = scrolled->GetScrollPos( wxVERTICAL );
+            }
+            else if( wxNotebook* notebook = dynamic_cast<wxNotebook*>( win ) )
+            {
+                int index = notebook->GetSelection();
 
-                for( wxWindow* child : win->GetChildren() )
-                    saveFn( child );
-            };
+                if( index >= 0 && index < (int) notebook->GetPageCount() )
+                    dlgMap[key] = notebook->GetPageText( notebook->GetSelection() );
+            }
+            else if( wxAuiNotebook* auiNotebook = dynamic_cast<wxAuiNotebook*>( win ) )
+            {
+                int index = auiNotebook->GetSelection();
+
+                if( index >= 0 && index < (int) auiNotebook->GetPageCount() )
+                    dlgMap[key] = auiNotebook->GetPageText( auiNotebook->GetSelection() );
+            }
+            else if( WX_GRID* grid = dynamic_cast<WX_GRID*>( win ) )
+            {
+                dlgMap[key] = grid->GetShownColumnsAsString();
+            }
+        }
+
+        for( wxWindow* child : win->GetChildren() )
+            saveFn( child );
+    };
 
     if( PROPERTY_HOLDER* props = PROPERTY_HOLDER::SafeCast( GetClientData() ) )
     {
@@ -921,179 +913,178 @@ void DIALOG_SHIM::LoadControlState()
 
     const std::map<std::string, nlohmann::json>& dlgMap = dlgIt->second;
 
-    std::function<void( wxWindow* )> loadFn =
-            [&]( wxWindow* win )
+    std::function<void( wxWindow* )> loadFn = [&]( wxWindow* win )
+    {
+        if( PROPERTY_HOLDER* props = PROPERTY_HOLDER::SafeCast( win->GetClientData() ) )
+        {
+            if( !props->GetPropertyOr( "persist", false ) )
+                return;
+        }
+
+        if( isCompoundDateTimePicker( win ) )
+            return;
+
+        std::string key = generateKey( win );
+
+        if( !key.empty() )
+        {
+            auto it = dlgMap.find( key );
+
+            if( it != dlgMap.end() )
             {
-                if( PROPERTY_HOLDER* props = PROPERTY_HOLDER::SafeCast( win->GetClientData() ) )
+                const nlohmann::json& j = it->second;
+
+                if( m_unitBinders.contains( win ) )
                 {
-                    if( !props->GetPropertyOr( "persist", false ) )
-                        return;
-                }
+                    UNIT_BINDER* binder = m_unitBinders[win];
 
-                if( isCompoundDateTimePicker( win ) )
-                    return;
-
-                std::string key = generateKey( win );
-
-                if( !key.empty() )
-                {
-                    auto it = dlgMap.find( key );
-
-                    if( it != dlgMap.end() )
+                    if( j.is_number_integer() )
                     {
-                        const nlohmann::json& j = it->second;
+                        binder->ChangeValue( j.get<int>() );
+                    }
+                    else if( j.is_object() && j.contains( "value" ) && j["value"].is_number_integer() )
+                    {
+                        wxString formula;
 
-                        if( m_unitBinders.contains( win ) )
-                        {
-                            UNIT_BINDER* binder = m_unitBinders[ win ];
+                        if( j.contains( "formula" ) && j["formula"].is_string() )
+                            formula = wxString::FromUTF8( j["formula"].get<std::string>().c_str() );
 
-                            if( j.is_number_integer() )
-                            {
-                                binder->ChangeValue( j.get<int>() );
-                            }
-                            else if( j.is_object() && j.contains( "value" ) && j[ "value" ].is_number_integer() )
-                            {
-                                wxString formula;
+                        binder->RestoreValue( j["value"].get<int>(), formula );
+                    }
+                    else if( j.is_string() )
+                    {
+                        wxString text = wxString::FromUTF8( j.get<std::string>().c_str() );
 
-                                if( j.contains( "formula" ) && j[ "formula" ].is_string() )
-                                    formula = wxString::FromUTF8( j[ "formula" ].get<std::string>().c_str() );
-
-                                binder->RestoreValue( j[ "value" ].get<int>(), formula );
-                            }
-                            else if( j.is_string() )
-                            {
-                                wxString text = wxString::FromUTF8( j.get<std::string>().c_str() );
-
-                                if( !binder->RestoreFormula( text ) )
-                                {
-                                    if( wxTextEntry* textEntry = dynamic_cast<wxTextEntry*>( win ) )
-                                        textEntry->ChangeValue( text );
-                                }
-                            }
-                        }
-                        else if( TEXT_CTRL_EVAL* evalCtrl = dynamic_cast<TEXT_CTRL_EVAL*>( win ) )
+                        if( !binder->RestoreFormula( text ) )
                         {
-                            if( j.is_string() )
-                            {
-                                wxString text = wxString::FromUTF8( j.get<std::string>().c_str() );
-
-                                if( !evalCtrl->RestoreFormula( text ) )
-                                    evalCtrl->ChangeValue( text );
-                            }
-                        }
-                        else if( wxComboBox* combo = dynamic_cast<wxComboBox*>( win ) )
-                        {
-                            if( j.is_string() )
-                                combo->SetValue( wxString::FromUTF8( j.get<std::string>().c_str() ) );
-                        }
-                        else if( wxOwnerDrawnComboBox* od_combo = dynamic_cast<wxOwnerDrawnComboBox*>( win ) )
-                        {
-                            if( j.is_number_integer() )
-                            {
-                                int index = j.get<int>();
-
-                                if( index >= 0 && index < (int) od_combo->GetCount() )
-                                    od_combo->SetSelection( index );
-                            }
-                        }
-                        else if( wxSpinCtrl* spin = dynamic_cast<wxSpinCtrl*>( win ) )
-                        {
-                            if( j.is_number_integer() )
-                                spin->SetValue( j.get<int>() );
-                        }
-                        else if( wxSpinCtrlDouble* spinDouble = dynamic_cast<wxSpinCtrlDouble*>( win ) )
-                        {
-                            if( j.is_number() )
-                                spinDouble->SetValue( j.get<double>() );
-                        }
-                        else if( wxTextEntry* textEntry = dynamic_cast<wxTextEntry*>( win ) )
-                        {
-                            if( j.is_string() )
-                                textEntry->ChangeValue( wxString::FromUTF8( j.get<std::string>().c_str() ) );
-                        }
-                        else if( wxChoice* choice = dynamic_cast<wxChoice*>( win ) )
-                        {
-                            if( j.is_number_integer() )
-                            {
-                                int index = j.get<int>();
-
-                                if( index >= 0 && index < (int) choice->GetCount() )
-                                    choice->SetSelection( index );
-                            }
-                        }
-                        else if( wxCheckBox* check = dynamic_cast<wxCheckBox*>( win ) )
-                        {
-                            if( j.is_boolean() )
-                                check->SetValue( j.get<bool>() );
-                        }
-                        else if( wxRadioButton* radio = dynamic_cast<wxRadioButton*>( win ) )
-                        {
-                            if( j.is_boolean() )
-                            {
-                                // Only set active radio buttons.  Let wxWidgets handle unsetting the inactive
-                                // ones.  This prevents all from being unset, which trips up wxWidgets in some
-                                // cases.
-                                if( j.get<bool>() )
-                                    radio->SetValue( true );
-                            }
-                        }
-                        else if( wxRadioBox* radioBox = dynamic_cast<wxRadioBox*>( win ) )
-                        {
-                            if( j.is_number_integer() )
-                            {
-                                int index = j.get<int>();
-
-                                if( index >= 0 && index < (int) radioBox->GetCount() )
-                                    radioBox->SetSelection( index );
-                            }
-                        }
-                        else if( wxSplitterWindow* splitter = dynamic_cast<wxSplitterWindow*>( win ) )
-                        {
-                            if( j.is_number_integer() )
-                                splitter->SetSashPosition( j.get<int>() );
-                        }
-                        else if( wxScrolledWindow* scrolled = dynamic_cast<wxScrolledWindow*>( win ) )
-                        {
-                            if( j.is_number_integer() )
-                                scrolled->SetScrollPos( wxVERTICAL, j.get<int>() );
-                        }
-                        else if( wxNotebook* notebook = dynamic_cast<wxNotebook*>( win ) )
-                        {
-                            if( j.is_string() )
-                            {
-                                wxString pageTitle = wxString::FromUTF8( j.get<std::string>().c_str() );
-
-                                for( int page = 0; page < (int) notebook->GetPageCount(); ++page )
-                                {
-                                    if( notebook->GetPageText( page ) == pageTitle )
-                                        notebook->ChangeSelection( page );
-                                }
-                            }
-                        }
-                        else if( wxAuiNotebook* auiNotebook = dynamic_cast<wxAuiNotebook*>( win ) )
-                        {
-                            if( j.is_string() )
-                            {
-                                wxString pageTitle = wxString::FromUTF8( j.get<std::string>().c_str() );
-
-                                for( int page = 0; page < (int) auiNotebook->GetPageCount(); ++page )
-                                {
-                                    if( auiNotebook->GetPageText( page ) == pageTitle )
-                                        auiNotebook->ChangeSelection( page );
-                                }
-                            }
-                        }
-                        else if( WX_GRID* grid = dynamic_cast<WX_GRID*>( win ) )
-                        {
-                            if( j.is_string() )
-                                grid->ShowHideColumns( wxString::FromUTF8( j.get<std::string>().c_str() ) );
+                            if( wxTextEntry* textEntry = dynamic_cast<wxTextEntry*>( win ) )
+                                textEntry->ChangeValue( text );
                         }
                     }
                 }
+                else if( TEXT_CTRL_EVAL* evalCtrl = dynamic_cast<TEXT_CTRL_EVAL*>( win ) )
+                {
+                    if( j.is_string() )
+                    {
+                        wxString text = wxString::FromUTF8( j.get<std::string>().c_str() );
 
-                for( wxWindow* child : win->GetChildren() )
-                    loadFn( child );
-            };
+                        if( !evalCtrl->RestoreFormula( text ) )
+                            evalCtrl->ChangeValue( text );
+                    }
+                }
+                else if( wxComboBox* combo = dynamic_cast<wxComboBox*>( win ) )
+                {
+                    if( j.is_string() )
+                        combo->SetValue( wxString::FromUTF8( j.get<std::string>().c_str() ) );
+                }
+                else if( wxOwnerDrawnComboBox* od_combo = dynamic_cast<wxOwnerDrawnComboBox*>( win ) )
+                {
+                    if( j.is_number_integer() )
+                    {
+                        int index = j.get<int>();
+
+                        if( index >= 0 && index < (int) od_combo->GetCount() )
+                            od_combo->SetSelection( index );
+                    }
+                }
+                else if( wxSpinCtrl* spin = dynamic_cast<wxSpinCtrl*>( win ) )
+                {
+                    if( j.is_number_integer() )
+                        spin->SetValue( j.get<int>() );
+                }
+                else if( wxSpinCtrlDouble* spinDouble = dynamic_cast<wxSpinCtrlDouble*>( win ) )
+                {
+                    if( j.is_number() )
+                        spinDouble->SetValue( j.get<double>() );
+                }
+                else if( wxTextEntry* textEntry = dynamic_cast<wxTextEntry*>( win ) )
+                {
+                    if( j.is_string() )
+                        textEntry->ChangeValue( wxString::FromUTF8( j.get<std::string>().c_str() ) );
+                }
+                else if( wxChoice* choice = dynamic_cast<wxChoice*>( win ) )
+                {
+                    if( j.is_number_integer() )
+                    {
+                        int index = j.get<int>();
+
+                        if( index >= 0 && index < (int) choice->GetCount() )
+                            choice->SetSelection( index );
+                    }
+                }
+                else if( wxCheckBox* check = dynamic_cast<wxCheckBox*>( win ) )
+                {
+                    if( j.is_boolean() )
+                        check->SetValue( j.get<bool>() );
+                }
+                else if( wxRadioButton* radio = dynamic_cast<wxRadioButton*>( win ) )
+                {
+                    if( j.is_boolean() )
+                    {
+                        // Only set active radio buttons.  Let wxWidgets handle unsetting the inactive
+                        // ones.  This prevents all from being unset, which trips up wxWidgets in some
+                        // cases.
+                        if( j.get<bool>() )
+                            radio->SetValue( true );
+                    }
+                }
+                else if( wxRadioBox* radioBox = dynamic_cast<wxRadioBox*>( win ) )
+                {
+                    if( j.is_number_integer() )
+                    {
+                        int index = j.get<int>();
+
+                        if( index >= 0 && index < (int) radioBox->GetCount() )
+                            radioBox->SetSelection( index );
+                    }
+                }
+                else if( wxSplitterWindow* splitter = dynamic_cast<wxSplitterWindow*>( win ) )
+                {
+                    if( j.is_number_integer() )
+                        splitter->SetSashPosition( j.get<int>() );
+                }
+                else if( wxScrolledWindow* scrolled = dynamic_cast<wxScrolledWindow*>( win ) )
+                {
+                    if( j.is_number_integer() )
+                        scrolled->SetScrollPos( wxVERTICAL, j.get<int>() );
+                }
+                else if( wxNotebook* notebook = dynamic_cast<wxNotebook*>( win ) )
+                {
+                    if( j.is_string() )
+                    {
+                        wxString pageTitle = wxString::FromUTF8( j.get<std::string>().c_str() );
+
+                        for( int page = 0; page < (int) notebook->GetPageCount(); ++page )
+                        {
+                            if( notebook->GetPageText( page ) == pageTitle )
+                                notebook->ChangeSelection( page );
+                        }
+                    }
+                }
+                else if( wxAuiNotebook* auiNotebook = dynamic_cast<wxAuiNotebook*>( win ) )
+                {
+                    if( j.is_string() )
+                    {
+                        wxString pageTitle = wxString::FromUTF8( j.get<std::string>().c_str() );
+
+                        for( int page = 0; page < (int) auiNotebook->GetPageCount(); ++page )
+                        {
+                            if( auiNotebook->GetPageText( page ) == pageTitle )
+                                auiNotebook->ChangeSelection( page );
+                        }
+                    }
+                }
+                else if( WX_GRID* grid = dynamic_cast<WX_GRID*>( win ) )
+                {
+                    if( j.is_string() )
+                        grid->ShowHideColumns( wxString::FromUTF8( j.get<std::string>().c_str() ) );
+                }
+            }
+        }
+
+        for( wxWindow* child : win->GetChildren() )
+            loadFn( child );
+    };
 
     if( PROPERTY_HOLDER* props = PROPERTY_HOLDER::SafeCast( GetClientData() ) )
     {
@@ -1121,36 +1112,35 @@ void DIALOG_SHIM::ReloadSashPositions()
 
     const std::map<std::string, nlohmann::json>& dlgMap = dlgIt->second;
 
-    std::function<void( wxWindow* )> loadFn =
-            [&]( wxWindow* win )
+    std::function<void( wxWindow* )> loadFn = [&]( wxWindow* win )
+    {
+        if( PROPERTY_HOLDER* props = PROPERTY_HOLDER::SafeCast( win->GetClientData() ) )
+        {
+            if( !props->GetPropertyOr( "persist", false ) )
+                return;
+        }
+
+        std::string key = generateKey( win );
+
+        if( !key.empty() )
+        {
+            auto it = dlgMap.find( key );
+
+            if( it != dlgMap.end() )
             {
-                if( PROPERTY_HOLDER* props = PROPERTY_HOLDER::SafeCast( win->GetClientData() ) )
+                const nlohmann::json& j = it->second;
+
+                if( wxSplitterWindow* splitter = dynamic_cast<wxSplitterWindow*>( win ) )
                 {
-                    if( !props->GetPropertyOr( "persist", false ) )
-                        return;
+                    if( j.is_number_integer() )
+                        splitter->SetSashPosition( j.get<int>() );
                 }
+            }
+        }
 
-                std::string key = generateKey( win );
-
-                if( !key.empty() )
-                {
-                    auto it = dlgMap.find( key );
-
-                    if( it != dlgMap.end() )
-                    {
-                        const nlohmann::json& j = it->second;
-
-                        if( wxSplitterWindow* splitter = dynamic_cast<wxSplitterWindow*>( win ) )
-                        {
-                            if( j.is_number_integer() )
-                                splitter->SetSashPosition( j.get<int>() );
-                        }
-                    }
-                }
-
-                for( wxWindow* child : win->GetChildren() )
-                    loadFn( child );
-            };
+        for( wxWindow* child : win->GetChildren() )
+            loadFn( child );
+    };
 
     if( PROPERTY_HOLDER* props = PROPERTY_HOLDER::SafeCast( GetClientData() ) )
     {
@@ -1199,7 +1189,7 @@ void DIALOG_SHIM::ExcludeFromControlUndoRedo( wxWindow* aWindow )
 
 void DIALOG_SHIM::RegisterUnitBinder( UNIT_BINDER* aUnitBinder, wxWindow* aWindow )
 {
-    m_unitBinders[ aWindow ] = aUnitBinder;
+    m_unitBinders[aWindow] = aUnitBinder;
 }
 
 
@@ -1227,9 +1217,8 @@ void DIALOG_SHIM::SelectAllInTextCtrls( wxWindowList& children )
 
         if( wxTextCtrl* textCtrl = dynamic_cast<wxTextCtrl*>( child ) )
         {
-            m_beforeEditValues[ textCtrl ] = textCtrl->GetValue();
-            textCtrl->Connect( wxEVT_SET_FOCUS, wxFocusEventHandler( DIALOG_SHIM::onChildSetFocus ),
-                               nullptr, this );
+            m_beforeEditValues[textCtrl] = textCtrl->GetValue();
+            textCtrl->Connect( wxEVT_SET_FOCUS, wxFocusEventHandler( DIALOG_SHIM::onChildSetFocus ), nullptr, this );
 
             // We don't currently run this on GTK because some window managers don't hide the
             // selection in non-active controls, and other window managers do the selection
@@ -1249,10 +1238,8 @@ void DIALOG_SHIM::SelectAllInTextCtrls( wxWindowList& children )
         }
         else if( wxStyledTextCtrl* scintilla = dynamic_cast<wxStyledTextCtrl*>( child ) )
         {
-            m_beforeEditValues[ scintilla ] = scintilla->GetText();
-            scintilla->Connect( wxEVT_SET_FOCUS,
-                                wxFocusEventHandler( DIALOG_SHIM::onChildSetFocus ),
-                                nullptr, this );
+            m_beforeEditValues[scintilla] = scintilla->GetText();
+            scintilla->Connect( wxEVT_SET_FOCUS, wxFocusEventHandler( DIALOG_SHIM::onChildSetFocus ), nullptr, this );
 
             if( !scintilla->GetSelectedText().IsEmpty() )
             {
@@ -1277,8 +1264,7 @@ void DIALOG_SHIM::SelectAllInTextCtrls( wxWindowList& children )
 
             child->ConvertDialogToPixels( minSize );
 
-            rect.Inflate( std::max( 0, minSize.x - rect.GetWidth() ),
-                          std::max( 0, minSize.y - rect.GetHeight() ) );
+            rect.Inflate( std::max( 0, minSize.x - rect.GetWidth() ), std::max( 0, minSize.y - rect.GetHeight() ) );
 
             child->SetMinSize( rect.GetSize() );
             child->SetSize( rect );
@@ -1305,70 +1291,70 @@ void DIALOG_SHIM::registerUndoRedoHandlers( wxWindowList& children )
         if( wxTextCtrl* textCtrl = dynamic_cast<wxTextCtrl*>( child ) )
         {
             textCtrl->Bind( wxEVT_TEXT, &DIALOG_SHIM::onCommandEvent, this );
-            m_currentValues[ textCtrl ] = textCtrl->GetValue();
+            m_currentValues[textCtrl] = textCtrl->GetValue();
         }
         else if( wxStyledTextCtrl* scintilla = dynamic_cast<wxStyledTextCtrl*>( child ) )
         {
             scintilla->Bind( wxEVT_STC_CHANGE, &DIALOG_SHIM::onStyledTextChanged, this );
-            m_currentValues[ scintilla ] = scintilla->GetText();
+            m_currentValues[scintilla] = scintilla->GetText();
         }
         else if( wxComboBox* combo = dynamic_cast<wxComboBox*>( child ) )
         {
             combo->Bind( wxEVT_TEXT, &DIALOG_SHIM::onCommandEvent, this );
             combo->Bind( wxEVT_COMBOBOX, &DIALOG_SHIM::onCommandEvent, this );
-            m_currentValues[ combo ] = combo->GetValue();
+            m_currentValues[combo] = combo->GetValue();
         }
         else if( wxChoice* choice = dynamic_cast<wxChoice*>( child ) )
         {
             choice->Bind( wxEVT_CHOICE, &DIALOG_SHIM::onCommandEvent, this );
-            m_currentValues[ choice ] = static_cast<long>( choice->GetSelection() );
+            m_currentValues[choice] = static_cast<long>( choice->GetSelection() );
         }
         else if( wxCheckBox* check = dynamic_cast<wxCheckBox*>( child ) )
         {
             check->Bind( wxEVT_CHECKBOX, &DIALOG_SHIM::onCommandEvent, this );
-            m_currentValues[ check ] = check->GetValue();
+            m_currentValues[check] = check->GetValue();
         }
         else if( wxSpinCtrl* spin = dynamic_cast<wxSpinCtrl*>( child ) )
         {
             spin->Bind( wxEVT_SPINCTRL, &DIALOG_SHIM::onSpinEvent, this );
             spin->Bind( wxEVT_TEXT, &DIALOG_SHIM::onCommandEvent, this );
-            m_currentValues[ spin ] = static_cast<long>( spin->GetValue() );
+            m_currentValues[spin] = static_cast<long>( spin->GetValue() );
         }
         else if( wxSpinCtrlDouble* spinD = dynamic_cast<wxSpinCtrlDouble*>( child ) )
         {
             spinD->Bind( wxEVT_SPINCTRLDOUBLE, &DIALOG_SHIM::onSpinDoubleEvent, this );
             spinD->Bind( wxEVT_TEXT, &DIALOG_SHIM::onCommandEvent, this );
-            m_currentValues[ spinD ] = spinD->GetValue();
+            m_currentValues[spinD] = spinD->GetValue();
         }
         else if( wxRadioButton* radio = dynamic_cast<wxRadioButton*>( child ) )
         {
             radio->Bind( wxEVT_RADIOBUTTON, &DIALOG_SHIM::onCommandEvent, this );
-            m_currentValues[ radio ] = radio->GetValue();
+            m_currentValues[radio] = radio->GetValue();
         }
         else if( wxRadioBox* radioBox = dynamic_cast<wxRadioBox*>( child ) )
         {
             radioBox->Bind( wxEVT_RADIOBOX, &DIALOG_SHIM::onCommandEvent, this );
-            m_currentValues[ radioBox ] = static_cast<long>( radioBox->GetSelection() );
+            m_currentValues[radioBox] = static_cast<long>( radioBox->GetSelection() );
         }
         else if( wxGrid* grid = dynamic_cast<wxGrid*>( child ) )
         {
             grid->Bind( wxEVT_GRID_CELL_CHANGED, &DIALOG_SHIM::onGridCellChanged, this );
-            m_currentValues[ grid ] = getControlValue( grid );
+            m_currentValues[grid] = getControlValue( grid );
         }
         else if( wxPropertyGrid* propGrid = dynamic_cast<wxPropertyGrid*>( child ) )
         {
             propGrid->Bind( wxEVT_PG_CHANGED, &DIALOG_SHIM::onPropertyGridChanged, this );
-            m_currentValues[ propGrid ] = getControlValue( propGrid );
+            m_currentValues[propGrid] = getControlValue( propGrid );
         }
         else if( wxCheckListBox* checkList = dynamic_cast<wxCheckListBox*>( child ) )
         {
             checkList->Bind( wxEVT_CHECKLISTBOX, &DIALOG_SHIM::onCommandEvent, this );
-            m_currentValues[ checkList ] = getControlValue( checkList );
+            m_currentValues[checkList] = getControlValue( checkList );
         }
         else if( wxDataViewListCtrl* dataList = dynamic_cast<wxDataViewListCtrl*>( child ) )
         {
             dataList->Bind( wxEVT_DATAVIEW_ITEM_VALUE_CHANGED, &DIALOG_SHIM::onDataViewListChanged, this );
-            m_currentValues[ dataList ] = getControlValue( dataList );
+            m_currentValues[dataList] = getControlValue( dataList );
         }
         else
         {
@@ -1538,8 +1524,8 @@ wxVariant DIALOG_SHIM::getControlValue( wxWindow* aCtrl )
         }
 
         nlohmann::json j = nlohmann::json::array();
-        int rows = grid->GetNumberRows();
-        int cols = grid->GetNumberCols();
+        int            rows = grid->GetNumberRows();
+        int            cols = grid->GetNumberCols();
 
         for( int r = 0; r < rows; ++r )
         {
@@ -1560,7 +1546,7 @@ wxVariant DIALOG_SHIM::getControlValue( wxWindow* aCtrl )
         for( wxPropertyGridIterator it = propGrid->GetIterator(); !it.AtEnd(); ++it )
         {
             wxPGProperty* prop = *it;
-            j[ prop->GetName().ToStdString() ] = prop->GetValueAsString().ToStdString();
+            j[prop->GetName().ToStdString()] = prop->GetValueAsString().ToStdString();
         }
 
         return wxVariant( wxString( j.dump() ) );
@@ -1568,7 +1554,7 @@ wxVariant DIALOG_SHIM::getControlValue( wxWindow* aCtrl )
     else if( wxCheckListBox* checkList = dynamic_cast<wxCheckListBox*>( aCtrl ) )
     {
         nlohmann::json j = nlohmann::json::array();
-        unsigned int count = checkList->GetCount();
+        unsigned int   count = checkList->GetCount();
 
         for( unsigned int i = 0; i < count; ++i )
         {
@@ -1581,8 +1567,8 @@ wxVariant DIALOG_SHIM::getControlValue( wxWindow* aCtrl )
     else if( wxDataViewListCtrl* dataList = dynamic_cast<wxDataViewListCtrl*>( aCtrl ) )
     {
         nlohmann::json j = nlohmann::json::array();
-        unsigned int rows = dataList->GetItemCount();
-        unsigned int cols = dataList->GetColumnCount();
+        unsigned int   rows = dataList->GetItemCount();
+        unsigned int   cols = dataList->GetColumnCount();
 
         for( unsigned int r = 0; r < rows; ++r )
         {
@@ -1645,7 +1631,7 @@ void DIALOG_SHIM::setControlValue( wxWindow* aCtrl, const wxVariant& aValue )
             for( int r = 0; r < rows; ++r )
             {
                 nlohmann::json row = j[r];
-                int cols = std::min( (int) row.size(), grid->GetNumberCols() );
+                int            cols = std::min( (int) row.size(), grid->GetNumberCols() );
 
                 for( int c = 0; c < cols; ++c )
                 {
@@ -1709,7 +1695,7 @@ void DIALOG_SHIM::setControlValue( wxWindow* aCtrl, const wxVariant& aValue )
             for( unsigned int r = 0; r < rows; ++r )
             {
                 nlohmann::json row = j[r];
-                unsigned int cols = std::min( (unsigned int) row.size(), dataList->GetColumnCount() );
+                unsigned int   cols = std::min( (unsigned int) row.size(), dataList->GetColumnCount() );
 
                 for( unsigned int c = 0; c < cols; ++c )
                 {
@@ -1739,7 +1725,7 @@ void DIALOG_SHIM::doUndo()
     UNDO_STEP step = m_undoStack.back();
     m_undoStack.pop_back();
     setControlValue( step.ctrl, step.before );
-    m_currentValues[ step.ctrl ] = step.before;
+    m_currentValues[step.ctrl] = step.before;
     m_redoStack.push_back( step );
     m_handlingUndoRedo = false;
 }
@@ -1761,13 +1747,13 @@ void DIALOG_SHIM::doRedo()
     UNDO_STEP step = m_redoStack.back();
     m_redoStack.pop_back();
     setControlValue( step.ctrl, step.after );
-    m_currentValues[ step.ctrl ] = step.after;
+    m_currentValues[step.ctrl] = step.after;
     m_undoStack.push_back( step );
     m_handlingUndoRedo = false;
 }
 
 
-void DIALOG_SHIM::OnPaint( wxPaintEvent &event )
+void DIALOG_SHIM::OnPaint( wxPaintEvent& event )
 {
     if( m_firstPaintEvent )
     {
@@ -1788,8 +1774,7 @@ void DIALOG_SHIM::OnPaint( wxPaintEvent &event )
 void DIALOG_SHIM::forceInitialFocus()
 {
     // Skip targets that can't take focus (e.g. hidden on a notebook page) so ESC still works
-    if( m_initialFocusTarget && m_initialFocusTarget->IsShownOnScreen()
-            && m_initialFocusTarget->CanAcceptFocus() )
+    if( m_initialFocusTarget && m_initialFocusTarget->IsShownOnScreen() && m_initialFocusTarget->CanAcceptFocus() )
     {
         KIPLATFORM::UI::ForceFocus( m_initialFocusTarget );
     }
@@ -1813,8 +1798,7 @@ void DIALOG_SHIM::OnActivate( wxActivateEvent& aEvent )
                 {
                     DIALOG_SHIM* dlg = self;
 
-                    if( dlg && KIPLATFORM::UI::IsWindowActive( dlg )
-                            && wxWindow::FindFocus() == nullptr )
+                    if( dlg && KIPLATFORM::UI::IsWindowActive( dlg ) && wxWindow::FindFocus() == nullptr )
                     {
                         dlg->forceInitialFocus();
                     }
@@ -2026,9 +2010,9 @@ void DIALOG_SHIM::onChildSetFocus( wxFocusEvent& aEvent )
     if( !m_isClosing )
     {
         if( wxTextCtrl* textCtrl = dynamic_cast<wxTextCtrl*>( aEvent.GetEventObject() ) )
-            m_beforeEditValues[ textCtrl ] = textCtrl->GetValue();
+            m_beforeEditValues[textCtrl] = textCtrl->GetValue();
         else if( wxStyledTextCtrl* scintilla = dynamic_cast<wxStyledTextCtrl*>( aEvent.GetEventObject() ) )
-            m_beforeEditValues[ scintilla ] = scintilla->GetText();
+            m_beforeEditValues[scintilla] = scintilla->GetText();
     }
 
     aEvent.Skip();
@@ -2050,12 +2034,12 @@ void DIALOG_SHIM::OnCharHook( wxKeyEvent& aEvt )
     int hotkey = key | mods;
 
     // Check for standard undo/redo hotkeys
-    if( hotkey == (MD_CTRL + 'Z') )
+    if( hotkey == ( MD_CTRL + 'Z' ) )
     {
         doUndo();
         return;
     }
-    else if( hotkey == (MD_CTRL + MD_SHIFT + 'Z') || hotkey == (MD_CTRL + 'Y') )
+    else if( hotkey == ( MD_CTRL + MD_SHIFT + 'Z' ) || hotkey == ( MD_CTRL + 'Y' ) )
     {
         doRedo();
         return;
@@ -2101,8 +2085,8 @@ void DIALOG_SHIM::OnCharHook( wxKeyEvent& aEvt )
             switch( scintilla->GetEOLMode() )
             {
             case wxSTC_EOL_CRLF: eol = "\r\n"; break;
-            case wxSTC_EOL_CR:   eol = "\r";   break;
-            case wxSTC_EOL_LF:   eol = "\n";   break;
+            case wxSTC_EOL_CR: eol = "\r"; break;
+            case wxSTC_EOL_LF: eol = "\n"; break;
             }
 
             long pos = scintilla->GetCurrentPos();
@@ -2124,20 +2108,18 @@ void DIALOG_SHIM::OnCharHook( wxKeyEvent& aEvt )
         int       currentIdx = -1;
         int       delta = aEvt.ShiftDown() ? -1 : 1;
 
-        auto advance =
-                [&]( int& idx )
-                {
-                    // Wrap-around modulus
-                    int size = (int) m_tabOrder.size();
-                    idx = ( ( idx + delta ) % size + size ) % size;
-                };
+        auto advance = [&]( int& idx )
+        {
+            // Wrap-around modulus
+            int size = (int) m_tabOrder.size();
+            idx = ( ( idx + delta ) % size + size ) % size;
+        };
 
         for( size_t i = 0; i < m_tabOrder.size(); ++i )
         {
             // Check for exact match or if currentWindow is a child of the control
             // (e.g., the text entry inside a wxComboBox)
-            if( m_tabOrder[i] == currentWindow
-                || ( currentWindow && m_tabOrder[i]->IsDescendant( currentWindow ) ) )
+            if( m_tabOrder[i] == currentWindow || ( currentWindow && m_tabOrder[i]->IsDescendant( currentWindow ) ) )
             {
                 currentIdx = (int) i;
                 break;
@@ -2156,17 +2138,17 @@ void DIALOG_SHIM::OnCharHook( wxKeyEvent& aEvt )
                 advance( currentIdx );
 
                 if( currentIdx == startIdx )
-                    break;  // Avoid infinite loop if all controls are hidden
+                    break; // Avoid infinite loop if all controls are hidden
             }
 
             //todo: We don't currently have non-textentry dialog boxes but this will break if
             // we add them.
 #ifdef __APPLE__
-            while( dynamic_cast<wxTextEntry*>( m_tabOrder[ currentIdx ] ) == nullptr )
+            while( dynamic_cast<wxTextEntry*>( m_tabOrder[currentIdx] ) == nullptr )
                 advance( currentIdx );
 #endif
 
-            m_tabOrder[ currentIdx ]->SetFocus();
+            m_tabOrder[currentIdx]->SetFocus();
             return;
         }
     }
@@ -2177,9 +2159,9 @@ void DIALOG_SHIM::OnCharHook( wxKeyEvent& aEvt )
         if( wxTextCtrl* textCtrl = dynamic_cast<wxTextCtrl*>( eventSource ) )
         {
             // First escape after an edit cancels edit
-            if( textCtrl->GetValue() != m_beforeEditValues[ textCtrl ] )
+            if( textCtrl->GetValue() != m_beforeEditValues[textCtrl] )
             {
-                textCtrl->SetValue( m_beforeEditValues[ textCtrl ] );
+                textCtrl->SetValue( m_beforeEditValues[textCtrl] );
                 textCtrl->SelectAll();
                 return;
             }
@@ -2187,9 +2169,9 @@ void DIALOG_SHIM::OnCharHook( wxKeyEvent& aEvt )
         else if( wxStyledTextCtrl* scintilla = dynamic_cast<wxStyledTextCtrl*>( eventSource ) )
         {
             // First escape after an edit cancels edit
-            if( scintilla->GetText() != m_beforeEditValues[ scintilla ] )
+            if( scintilla->GetText() != m_beforeEditValues[scintilla] )
             {
-                scintilla->SetText( m_beforeEditValues[ scintilla ] );
+                scintilla->SetText( m_beforeEditValues[scintilla] );
                 scintilla->SelectAll();
                 return;
             }
@@ -2204,30 +2186,29 @@ static void recursiveDescent( wxSizer* aSizer, std::map<int, wxString>& aLabels 
 {
     wxStdDialogButtonSizer* sdbSizer = dynamic_cast<wxStdDialogButtonSizer*>( aSizer );
 
-    auto setupButton =
-            [&]( wxButton* aButton )
+    auto setupButton = [&]( wxButton* aButton )
+    {
+        if( aLabels.count( aButton->GetId() ) > 0 )
+        {
+            aButton->SetLabel( aLabels[aButton->GetId()] );
+        }
+        else
+        {
+            // wxWidgets has an uneven track record when the language is changed on
+            // the fly so we set them even when they don't appear in the label map
+            switch( aButton->GetId() )
             {
-                if( aLabels.count( aButton->GetId() ) > 0 )
-                {
-                    aButton->SetLabel( aLabels[ aButton->GetId() ] );
-                }
-                else
-                {
-                    // wxWidgets has an uneven track record when the language is changed on
-                    // the fly so we set them even when they don't appear in the label map
-                    switch( aButton->GetId() )
-                    {
-                    case wxID_OK:           aButton->SetLabel( _( "&OK" ) );     break;
-                    case wxID_CANCEL:       aButton->SetLabel( _( "&Cancel" ) ); break;
-                    case wxID_YES:          aButton->SetLabel( _( "&Yes" ) );    break;
-                    case wxID_NO:           aButton->SetLabel( _( "&No" ) );     break;
-                    case wxID_APPLY:        aButton->SetLabel( _( "&Apply" ) );  break;
-                    case wxID_SAVE:         aButton->SetLabel( _( "&Save" ) );   break;
-                    case wxID_HELP:         aButton->SetLabel( _( "&Help" ) );   break;
-                    case wxID_CONTEXT_HELP: aButton->SetLabel( _( "&Help" ) );   break;
-                    }
-                }
-            };
+            case wxID_OK: aButton->SetLabel( _( "&OK" ) ); break;
+            case wxID_CANCEL: aButton->SetLabel( _( "&Cancel" ) ); break;
+            case wxID_YES: aButton->SetLabel( _( "&Yes" ) ); break;
+            case wxID_NO: aButton->SetLabel( _( "&No" ) ); break;
+            case wxID_APPLY: aButton->SetLabel( _( "&Apply" ) ); break;
+            case wxID_SAVE: aButton->SetLabel( _( "&Save" ) ); break;
+            case wxID_HELP: aButton->SetLabel( _( "&Help" ) ); break;
+            case wxID_CONTEXT_HELP: aButton->SetLabel( _( "&Help" ) ); break;
+            }
+        }
+    };
 
     if( sdbSizer )
     {
@@ -2271,5 +2252,5 @@ void DIALOG_SHIM::EndDialogShim( int aReturnCode )
     if( IsQuasiModal() )
         EndQuasiModal( aReturnCode );
     else
-        EndDialog( aReturnCode );       // Call the default handler for modal and mode-less dialogs.
+        EndDialog( aReturnCode ); // Call the default handler for modal and mode-less dialogs.
 }

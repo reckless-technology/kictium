@@ -50,7 +50,7 @@ using HANDLER_RESULT = tl::expected<T, ApiResponseStatus>;
 template <typename RequestMessageType>
 struct HANDLER_CONTEXT
 {
-    std::string ClientName;
+    std::string        ClientName;
     RequestMessageType Request;
 };
 
@@ -70,10 +70,7 @@ public:
     API_RESULT Handle( ApiRequest& aMsg );
 
     /// @return true if this handler can process the given request message type
-    bool CanHandle( const std::string& aTypeName ) const
-    {
-        return m_handlers.find( aTypeName ) != m_handlers.end();
-    }
+    bool CanHandle( const std::string& aTypeName ) const { return m_handlers.find( aTypeName ) != m_handlers.end(); }
 
     /**
      * @return true if the given request message is allowed while an async API task is running.
@@ -101,7 +98,7 @@ public:
     }
 
     /// Set by KICAD_API_SERVER::RegisterHandler; null when the handler is not registered.
-    void setApiServer( KICAD_API_SERVER* aServer ) { m_apiServer = aServer; }
+    void              setApiServer( KICAD_API_SERVER* aServer ) { m_apiServer = aServer; }
     KICAD_API_SERVER* apiServer() const { return m_apiServer; }
 
 protected:
@@ -114,7 +111,7 @@ protected:
     struct HANDLER_ENTRY
     {
         REQUEST_HANDLER Handler;
-        bool           AllowedDuringTask = false;
+        bool            AllowedDuringTask = false;
     };
 
     /**
@@ -133,48 +130,50 @@ protected:
      * @param aAllowedDuringTask marks the command as safe to serve while an async task is running
      */
     template <class RequestType, class ResponseType, class HandlerType>
-    void registerHandler( HANDLER_RESULT<ResponseType> ( HandlerType::*aHandler )(
-            const HANDLER_CONTEXT<RequestType>& ), bool aAllowedDuringTask = false )
+    void
+    registerHandler( HANDLER_RESULT<ResponseType> ( HandlerType::*aHandler )( const HANDLER_CONTEXT<RequestType>& ),
+                     bool aAllowedDuringTask = false )
     {
-        std::string typeName { RequestType().GetTypeName() };
+        std::string typeName{ RequestType().GetTypeName() };
 
         wxASSERT_MSG( !m_handlers.contains( typeName ),
                       wxString::Format( "Duplicate API handler for type %s", typeName ) );
 
         m_handlers[typeName] =
                 HANDLER_ENTRY{ [this, aHandler, typeName]( ApiRequest& aRequest ) -> API_RESULT
-                {
-                    HANDLER_CONTEXT<RequestType> ctx;
-                    ApiResponse envelope;
+                               {
+                                   HANDLER_CONTEXT<RequestType> ctx;
+                                   ApiResponse                  envelope;
 
-                    if( !tryUnpack( aRequest, envelope, ctx.Request ) )
-                        return envelope;
+                                   if( !tryUnpack( aRequest, envelope, ctx.Request ) )
+                                       return envelope;
 
-                    ctx.ClientName = aRequest.header().client_name();
+                                   ctx.ClientName = aRequest.header().client_name();
 
-                    HANDLER_RESULT<ResponseType> response =
-                            std::invoke( aHandler, static_cast<HandlerType*>( this ), ctx );
+                                   HANDLER_RESULT<ResponseType> response =
+                                           std::invoke( aHandler, static_cast<HandlerType*>( this ), ctx );
 
-                    if( response.has_value() )
-                    {
-                        if( !envelope.mutable_message()->PackFrom( *response ) )
-                        {
-                            wxFAIL_MSG( wxString::Format( "Failed to pack '%s'", typeName ) );
+                                   if( response.has_value() )
+                                   {
+                                       if( !envelope.mutable_message()->PackFrom( *response ) )
+                                       {
+                                           wxFAIL_MSG( wxString::Format( "Failed to pack '%s'", typeName ) );
 
-                            ApiResponseStatus status;
-                            status.set_status( ApiStatusCode::AS_INTERNAL_ERROR );
-                            status.set_error_message( "the response could not be serialized" );
-                            return tl::unexpected( status );
-                        }
+                                           ApiResponseStatus status;
+                                           status.set_status( ApiStatusCode::AS_INTERNAL_ERROR );
+                                           status.set_error_message( "the response could not be serialized" );
+                                           return tl::unexpected( status );
+                                       }
 
-                        envelope.mutable_status()->set_status( ApiStatusCode::AS_OK );
-                        return envelope;
-                    }
-                    else
-                    {
-                        return tl::unexpected( response.error() );
-                    }
-                }, aAllowedDuringTask };
+                                       envelope.mutable_status()->set_status( ApiStatusCode::AS_OK );
+                                       return envelope;
+                                   }
+                                   else
+                                   {
+                                       return tl::unexpected( response.error() );
+                                   }
+                               },
+                               aAllowedDuringTask };
     }
 
     /// Maps type name (without the URL prefix) to a handler method
@@ -187,14 +186,12 @@ protected:
     static const wxString m_defaultCommitMessage;
 
 private:
-
-    template<typename MessageType>
+    template <typename MessageType>
     bool tryUnpack( ApiRequest& aRequest, ApiResponse& aReply, MessageType& aDest )
     {
         if( !aRequest.message().UnpackTo( &aDest ) )
         {
-            std::string msg = fmt::format( "could not unpack message of type {} from request",
-                                           aDest.GetTypeName() );
+            std::string msg = fmt::format( "could not unpack message of type {} from request", aDest.GetTypeName() );
             aReply.mutable_status()->set_status( ApiStatusCode::AS_BAD_REQUEST );
             aReply.mutable_status()->set_error_message( msg );
             return false;

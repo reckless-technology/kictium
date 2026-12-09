@@ -277,7 +277,7 @@ enum class DXF_COLOR_T
     GRAYTWO,
     GRAYTHREE,
     GRAYFOUR,
-    NBCOLORS  ///< Number of colors
+    NBCOLORS ///< Number of colors
 };
 
 class DXF_PLOTTER : public PLOTTER
@@ -292,15 +292,9 @@ public:
         SetUnits( DXF_UNITS::INCH );
     }
 
-    PLOT_FORMAT GetPlotterType() const override
-    {
-        return PLOT_FORMAT::DXF;
-    }
+    PLOT_FORMAT GetPlotterType() const override { return PLOT_FORMAT::DXF; }
 
-    static wxString GetDefaultFileExtension()
-    {
-        return wxString( wxT( "dxf" ) );
-    }
+    static wxString GetDefaultFileExtension() { return wxString( wxT( "dxf" ) ); }
 
     /**
      * DXF handles NATIVE text emitting TEXT entities
@@ -395,8 +389,8 @@ public:
      * DXF rectangular pad: always done in sketch mode.
      */
     void FlashPadRect( const VECTOR2I& aPos, const VECTOR2I& aSize, const EDA_ANGLE& aOrient, void* aData ) override;
-    void FlashPadRoundRect( const VECTOR2I& aPadPos, const VECTOR2I& aSize, int aCornerRadius,
-                            const EDA_ANGLE& aOrient, void* aData ) override;
+    void FlashPadRoundRect( const VECTOR2I& aPadPos, const VECTOR2I& aSize, int aCornerRadius, const EDA_ANGLE& aOrient,
+                            void* aData ) override;
     void FlashPadCustom( const VECTOR2I& aPadPos, const VECTOR2I& aSize, const EDA_ANGLE& aOrient,
                          SHAPE_POLY_SET* aPolygons, void* aData ) override;
 
@@ -408,28 +402,14 @@ public:
     void FlashRegularPolygon( const VECTOR2I& aShapePos, int aDiameter, int aCornerCount, const EDA_ANGLE& aOrient,
                               void* aData ) override;
 
-    void Text( const VECTOR2I&        aPos,
-               const COLOR4D&         aColor,
-               const wxString&        aText,
-               const EDA_ANGLE&       aOrient,
-               const VECTOR2I&        aSize,
-               GR_TEXT_H_ALIGN_T      aH_justify,
-               GR_TEXT_V_ALIGN_T      aV_justify,
-               int                    aWidth,
-               bool                   aItalic,
-               bool                   aBold,
-               bool                   aMultilineAllowed,
-               KIFONT::FONT*          aFont,
-               const KIFONT::METRICS& aFontMetrics,
-               void*                  aData = nullptr ) override;
+    void Text( const VECTOR2I& aPos, const COLOR4D& aColor, const wxString& aText, const EDA_ANGLE& aOrient,
+               const VECTOR2I& aSize, GR_TEXT_H_ALIGN_T aH_justify, GR_TEXT_V_ALIGN_T aV_justify, int aWidth,
+               bool aItalic, bool aBold, bool aMultilineAllowed, KIFONT::FONT* aFont,
+               const KIFONT::METRICS& aFontMetrics, void* aData = nullptr ) override;
 
-    void PlotText( const VECTOR2I&        aPos,
-                   const COLOR4D&         aColor,
-                   const wxString&        aText,
-                   const TEXT_ATTRIBUTES& aAttributes,
-                   KIFONT::FONT*          aFont,
-                   const KIFONT::METRICS& aFontMetrics,
-                   void*                  aData = nullptr ) override;
+    void PlotText( const VECTOR2I& aPos, const COLOR4D& aColor, const wxString& aText,
+                   const TEXT_ATTRIBUTES& aAttributes, KIFONT::FONT* aFont, const KIFONT::METRICS& aFontMetrics,
+                   void* aData = nullptr ) override;
 
     /**
      * Set the units to use for plotting the DXF file.
@@ -443,10 +423,7 @@ public:
      *
      * @return The currently configured units
      */
-    DXF_UNITS GetUnits() const
-    {
-        return m_plotUnits;
-    }
+    DXF_UNITS GetUnits() const { return m_plotUnits; }
 
     /**
      * Get the scale factor to apply to convert the device units to be in the
@@ -454,30 +431,21 @@ public:
      *
      * @return Scaling factor to apply for unit conversion
      */
-    double GetUnitScaling() const
-    {
-        return m_unitScalingFactor;
-    }
+    double GetUnitScaling() const { return m_unitScalingFactor; }
 
     /**
      * Get the correct value for the $MEASUREMENT field given the current units
      *
      * @return the $MEASUREMENT directive field value
      */
-    unsigned int GetMeasurementDirective() const
-    {
-        return m_measurementDirective;
-    }
+    unsigned int GetMeasurementDirective() const { return m_measurementDirective; }
 
     /**
      * Get the correct value for the $INSUNITS header variable given the current units.
      *
      * @return the $INSUNITS value (1 = inches, 4 = millimeters)
      */
-    unsigned int GetInsUnits() const
-    {
-        return m_insUnits;
-    }
+    unsigned int GetInsUnits() const { return m_insUnits; }
 
     // Finds the nearest legacy color to the given RGB values (aR, aG, aB).
     int FindNearestLegacyColor( int aR, int aG, int aB );
@@ -531,9 +499,9 @@ protected:
     std::string emitSymbolTableHeader( const char* aTableName, int aCount );
 
 protected:
-    bool         m_textAsLines;
-    COLOR4D      m_currentColor;
-    LINE_STYLE   m_currentLineType;
+    bool       m_textAsLines;
+    COLOR4D    m_currentColor;
+    LINE_STYLE m_currentLineType;
 
     DXF_UNITS    m_plotUnits;
     double       m_unitScalingFactor;
@@ -542,11 +510,11 @@ protected:
 
     // Monotonic handle counter; zero is reserved by the DXF spec.  64-bit so even
     // pathological multi-million-entity exports cannot wrap into the reserved 0 handle.
-    uint64_t     m_handle = 0;
+    uint64_t m_handle = 0;
 
     // BLOCK_RECORD handle for the *Model_Space layout; cached so every entity can
     // reference it as its 330 owner tag.
-    std::string  m_modelSpaceHandle;
+    std::string m_modelSpaceHandle;
 
     // Layout bookkeeping carried from StartPlot to EndPlot so the OBJECTS section can
     // emit one LAYOUT object per BLOCK_RECORD with the matching 330 back-pointer.

@@ -57,7 +57,6 @@ struct KICOMMON_API BITMAP_INFO
 };
 
 
-extern KICOMMON_API void BuildBitmapInfo( std::unordered_map<BITMAPS,
-                             std::vector<BITMAP_INFO>>& aBitmapInfoCache );
+extern KICOMMON_API void BuildBitmapInfo( std::unordered_map<BITMAPS, std::vector<BITMAP_INFO>>& aBitmapInfoCache );
 
 #endif // KICAD_BITMAP_INFO_H

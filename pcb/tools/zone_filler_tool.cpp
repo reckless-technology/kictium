@@ -47,8 +47,8 @@
 #include <tools/generator_tool.h>
 
 ZONE_FILLER_TOOL::ZONE_FILLER_TOOL() :
-    PCB_TOOL_BASE( ZONE_FILLER_TOOL_NAME ),
-    m_fillInProgress( false )
+        PCB_TOOL_BASE( ZONE_FILLER_TOOL_NAME ),
+        m_fillInProgress( false )
 {
 }
 
@@ -185,7 +185,7 @@ bool ZONE_FILLER_TOOL::FillAllZones( wxWindow* aCaller, PROGRESS_REPORTER* aRepo
 
     m_fillInProgress = true;
 
-    PCB_EDIT_FRAME*                       frame = nullptr;
+    PCB_EDIT_FRAME* frame = nullptr;
     if( !aHeadless )
         frame = getEditFrame<PCB_EDIT_FRAME>();
 
@@ -196,7 +196,7 @@ bool ZONE_FILLER_TOOL::FillAllZones( wxWindow* aCaller, PROGRESS_REPORTER* aRepo
 
     teardropMgr.UpdateTeardrops( commit, nullptr, nullptr, true /* forceFullUpdate */ );
 
-    board()->IncrementTimeStamp();    // Clear caches
+    board()->IncrementTimeStamp(); // Clear caches
 
     for( ZONE* zone : board()->Zones() )
         toFill.push_back( zone );
@@ -293,7 +293,7 @@ int ZONE_FILLER_TOOL::ZoneFillDirty( const TOOL_EVENT& aEvent [[maybe_unused]] )
 
     m_dirtyZoneIDs.clear();
 
-    board()->IncrementTimeStamp();    // Clear caches
+    board()->IncrementTimeStamp(); // Clear caches
 
     BOARD_COMMIT                          commit( this );
     std::unique_ptr<WX_PROGRESS_REPORTER> reporter;
@@ -359,14 +359,15 @@ int ZONE_FILLER_TOOL::ZoneFillDirty( const TOOL_EVENT& aEvent [[maybe_unused]] )
     WX_INFOBAR* infobar = frame->GetInfoBar();
 
     // Only hint after a completed fill, and never over another tool's message and links
-    if( filled && !infobar->IsShownOnScreen() && GetRunningMicroSecs() - startTime > 3000000 )   // 3 seconds
+    if( filled && !infobar->IsShownOnScreen() && GetRunningMicroSecs() - startTime > 3000000 ) // 3 seconds
     {
         infobar->RemoveAllButtons();
         infobar->AddLink( _( "Open Preferences" ),
-                [this]( wxHyperlinkEvent& )
-                {
-                    getEditFrame<PCB_EDIT_FRAME>()->ShowPreferences( _( "Editing Options" ), _( "PCB Editor" ) );
-                } );
+                          [this]( wxHyperlinkEvent& )
+                          {
+                              getEditFrame<PCB_EDIT_FRAME>()->ShowPreferences( _( "Editing Options" ),
+                                                                               _( "PCB Editor" ) );
+                          } );
 
         infobar->ShowMessageFor( _( "Automatic refill of zones can be turned off in Preferences if it becomes "
                                     "too slow." ),
@@ -404,7 +405,8 @@ int ZONE_FILLER_TOOL::ZoneFill( const TOOL_EVENT& aEvent )
     else
     {
         const PCB_SELECTION& sel = m_toolMgr->GetTool<PCB_SELECTION_TOOL>()->RequestSelection(
-                []( const VECTOR2I& aPt [[maybe_unused]], GENERAL_COLLECTOR& aCollector [[maybe_unused]], PCB_SELECTION_TOOL* sTool [[maybe_unused]] )
+                []( const VECTOR2I& aPt [[maybe_unused]], GENERAL_COLLECTOR& aCollector [[maybe_unused]],
+                    PCB_SELECTION_TOOL* sTool [[maybe_unused]] )
                 {
                 } );
 
@@ -485,7 +487,8 @@ int ZONE_FILLER_TOOL::ZoneFillAll( const TOOL_EVENT& aEvent [[maybe_unused]] )
 int ZONE_FILLER_TOOL::ZoneUnfill( const TOOL_EVENT& aEvent [[maybe_unused]] )
 {
     const PCB_SELECTION& sel = m_toolMgr->GetTool<PCB_SELECTION_TOOL>()->RequestSelection(
-            []( const VECTOR2I& aPt [[maybe_unused]], GENERAL_COLLECTOR& aCollector [[maybe_unused]], PCB_SELECTION_TOOL* sTool [[maybe_unused]] )
+            []( const VECTOR2I& aPt [[maybe_unused]], GENERAL_COLLECTOR& aCollector [[maybe_unused]],
+                PCB_SELECTION_TOOL* sTool [[maybe_unused]] )
             {
             } );
 
@@ -618,19 +621,19 @@ void ZONE_FILLER_TOOL::refresh()
     // Note: KIGFX::REPAINT isn't enough for things that go from invisible to visible as
     // they won't be found in the view layer's itemset for re-painting.
     canvas()->GetView()->UpdateAllItemsConditionally( KIGFX::ALL,
-            [&]( KIGFX::VIEW_ITEM* aItem ) -> bool
-            {
-                if( PCB_VIA* via = dynamic_cast<PCB_VIA*>( aItem ) )
-                {
-                    return via->GetRemoveUnconnected();
-                }
-                else if( PAD* pad = dynamic_cast<PAD*>( aItem ) )
-                {
-                    return pad->GetRemoveUnconnected();
-                }
+                                                      [&]( KIGFX::VIEW_ITEM* aItem ) -> bool
+                                                      {
+                                                          if( PCB_VIA* via = dynamic_cast<PCB_VIA*>( aItem ) )
+                                                          {
+                                                              return via->GetRemoveUnconnected();
+                                                          }
+                                                          else if( PAD* pad = dynamic_cast<PAD*>( aItem ) )
+                                                          {
+                                                              return pad->GetRemoveUnconnected();
+                                                          }
 
-                return false;
-            } );
+                                                          return false;
+                                                      } );
 
     canvas()->Refresh();
 }
@@ -650,12 +653,12 @@ bool ZONE_FILLER_TOOL::IsZoneFillAction( const TOOL_EVENT* aEvent )
 void ZONE_FILLER_TOOL::setTransitions()
 {
     // Zone actions
-    Go( &ZONE_FILLER_TOOL::ZoneFill,      PCB_ACTIONS::zoneFill.MakeEvent() );
-    Go( &ZONE_FILLER_TOOL::ZoneFillAll,   PCB_ACTIONS::zoneFillAll.MakeEvent() );
+    Go( &ZONE_FILLER_TOOL::ZoneFill, PCB_ACTIONS::zoneFill.MakeEvent() );
+    Go( &ZONE_FILLER_TOOL::ZoneFillAll, PCB_ACTIONS::zoneFillAll.MakeEvent() );
     Go( &ZONE_FILLER_TOOL::ZoneFillModified, PCB_ACTIONS::zoneFillModified.MakeEvent() );
     Go( &ZONE_FILLER_TOOL::ZoneShelve, PCB_ACTIONS::zoneShelve.MakeEvent() );
     Go( &ZONE_FILLER_TOOL::ZoneRestore, PCB_ACTIONS::zoneRestore.MakeEvent() );
     Go( &ZONE_FILLER_TOOL::ZoneFillDirty, PCB_ACTIONS::zoneFillDirty.MakeEvent() );
-    Go( &ZONE_FILLER_TOOL::ZoneUnfill,    PCB_ACTIONS::zoneUnfill.MakeEvent() );
+    Go( &ZONE_FILLER_TOOL::ZoneUnfill, PCB_ACTIONS::zoneUnfill.MakeEvent() );
     Go( &ZONE_FILLER_TOOL::ZoneUnfillAll, PCB_ACTIONS::zoneUnfillAll.MakeEvent() );
 }

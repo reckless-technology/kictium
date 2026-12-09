@@ -58,10 +58,7 @@ public:
      *
      * The callback function must be able to handle nullptr in the case where no item is found.
      */
-    void SetCallback( std::function<void( BOARD_ITEM* )> aCallback )
-    {
-        m_highlightCallback = aCallback;
-    }
+    void SetCallback( std::function<void( BOARD_ITEM* )> aCallback ) { m_highlightCallback = aCallback; }
 
     /**
      * Finds the next item
@@ -96,42 +93,24 @@ private:
     void search( bool direction );
 
     // BOARD_LISTENER implementation
-    void OnBoardItemAdded( BOARD&, BOARD_ITEM* ) override
-    {
-        m_upToDate = false;
-    }
-    void OnBoardItemsAdded( BOARD&, std::vector<BOARD_ITEM*>& ) override
-    {
-        m_upToDate = false;
-    }
-    void OnBoardItemRemoved( BOARD&, BOARD_ITEM* ) override
-    {
-        m_upToDate = false;
-    }
-    void OnBoardItemsRemoved( BOARD&, std::vector<BOARD_ITEM*>& ) override
-    {
-        m_upToDate = false;
-    }
-    void OnBoardItemChanged( BOARD&, BOARD_ITEM* ) override
-    {
-        m_upToDate = false;
-    }
-    void OnBoardItemsChanged( BOARD&, std::vector<BOARD_ITEM*>& ) override
-    {
-        m_upToDate = false;
-    }
-    void OnBoardCompositeUpdate( BOARD&, std::vector<BOARD_ITEM*>&,
-                                 std::vector<BOARD_ITEM*>&, std::vector<BOARD_ITEM*>& ) override
+    void OnBoardItemAdded( BOARD&, BOARD_ITEM* ) override { m_upToDate = false; }
+    void OnBoardItemsAdded( BOARD&, std::vector<BOARD_ITEM*>& ) override { m_upToDate = false; }
+    void OnBoardItemRemoved( BOARD&, BOARD_ITEM* ) override { m_upToDate = false; }
+    void OnBoardItemsRemoved( BOARD&, std::vector<BOARD_ITEM*>& ) override { m_upToDate = false; }
+    void OnBoardItemChanged( BOARD&, BOARD_ITEM* ) override { m_upToDate = false; }
+    void OnBoardItemsChanged( BOARD&, std::vector<BOARD_ITEM*>& ) override { m_upToDate = false; }
+    void OnBoardCompositeUpdate( BOARD&, std::vector<BOARD_ITEM*>&, std::vector<BOARD_ITEM*>&,
+                                 std::vector<BOARD_ITEM*>& ) override
     {
         m_upToDate = false;
     }
 
 private:
-    PCB_EDIT_FRAME*                    m_frame;
-    BOARD*                             m_board;
-    std::deque<BOARD_ITEM*>            m_hitList;
-    std::deque<BOARD_ITEM*>::iterator  m_it;
-    bool                               m_upToDate;
+    PCB_EDIT_FRAME*                   m_frame;
+    BOARD*                            m_board;
+    std::deque<BOARD_ITEM*>           m_hitList;
+    std::deque<BOARD_ITEM*>::iterator m_it;
+    bool                              m_upToDate;
 
     std::function<void( BOARD_ITEM* )> m_highlightCallback;
 };

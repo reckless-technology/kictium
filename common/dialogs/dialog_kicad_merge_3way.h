@@ -79,9 +79,9 @@ public:
 
         /// Per-side bbox of each conflicting item. Empty entries fall back
         /// through ancestor → ours → theirs at lookup time.
-        std::map<KIID_PATH, BOX2I>    ancestorBBoxes;
-        std::map<KIID_PATH, BOX2I>    oursBBoxes;
-        std::map<KIID_PATH, BOX2I>    theirsBBoxes;
+        std::map<KIID_PATH, BOX2I> ancestorBBoxes;
+        std::map<KIID_PATH, BOX2I> oursBBoxes;
+        std::map<KIID_PATH, BOX2I> theirsBBoxes;
 
         /// Draw a side on the canvas with the editor's own painter. The geometry above
         /// flattens every item to its bounding box, so without this a text change shows as an
@@ -118,8 +118,7 @@ public:
     /// Report to aReporter and return false when this process cannot open a dialog.
     static bool CanOpen( REPORTER& aReporter );
 
-    DIALOG_KICAD_MERGE_3WAY( wxWindow* aParent, const KICAD_DIFF::MERGE_PLAN& aPlan,
-                             CONFLICT_CONTEXT aContext = {} );
+    DIALOG_KICAD_MERGE_3WAY( wxWindow* aParent, const KICAD_DIFF::MERGE_PLAN& aPlan, CONFLICT_CONTEXT aContext = {} );
 
     ~DIALOG_KICAD_MERGE_3WAY() override = default;
 
@@ -153,22 +152,22 @@ private:
     /// The item's name from the editor, or aFallback when there is none.
     wxString describe( const KIID_PATH& aId, const wxString& aFallback ) const;
 
-    KICAD_DIFF::MERGE_PLAN          m_plan;
-    CONFLICT_CONTEXT                m_context;
+    KICAD_DIFF::MERGE_PLAN m_plan;
+    CONFLICT_CONTEXT       m_context;
 
     /// True where the engine combined both sides' edits, in the order of m_conflictActionIndex.
     /// Read before any choice is made, so picking a side does not retract the offer.
-    std::vector<bool>               m_hasMergedEdit;
+    std::vector<bool> m_hasMergedEdit;
 
     /// Indices into m_plan.actions matching the order of m_listConflicts.
-    std::vector<std::size_t>        m_conflictActionIndex;
+    std::vector<std::size_t> m_conflictActionIndex;
 
     /// Currently-displayed conflict (index into m_conflictActionIndex), -1 if none.
-    int                             m_currentConflict = -1;
+    int m_currentConflict = -1;
 
     /// GAL-backed conflict viewer injected into the resolution panel.
     /// nullptr when the panel had no sizer to splice into.
-    WIDGET_DIFF_CANVAS*             m_canvas = nullptr;
+    WIDGET_DIFF_CANVAS* m_canvas = nullptr;
 };
 
 #endif // DIALOG_KICAD_MERGE_3WAY_H

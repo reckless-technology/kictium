@@ -40,11 +40,12 @@
 #include "sch_view.h"
 
 
-namespace KIGFX {
+namespace KIGFX
+{
 
 
 SCH_VIEW::SCH_VIEW( SCH_BASE_FRAME* aFrame ) :
-    VIEW()
+        VIEW()
 {
     m_frame = aFrame;
 }
@@ -122,14 +123,13 @@ void SCH_VIEW::SetScale( double aScale, VECTOR2D aAnchor )
 }
 
 
-void SCH_VIEW::DisplaySheet( const SCH_SCREEN *aScreen )
+void SCH_VIEW::DisplaySheet( const SCH_SCREEN* aScreen )
 {
     for( SCH_ITEM* item : aScreen->Items() )
         Add( item );
 
     m_drawingSheet.reset( new DS_PROXY_VIEW_ITEM( schIUScale, &aScreen->GetPageSettings(),
-                                                  &aScreen->Schematic()->Project(),
-                                                  &aScreen->GetTitleBlock(),
+                                                  &aScreen->Schematic()->Project(), &aScreen->GetTitleBlock(),
                                                   aScreen->Schematic()->GetProperties() ) );
     m_drawingSheet->SetColorLayer( LAYER_SCHEMATIC_DRAWINGSHEET );
     m_drawingSheet->SetPageBorderColorLayer( LAYER_SCHEMATIC_PAGE_LIMITS );
@@ -172,8 +172,7 @@ void SCH_VIEW::DisplaySheet( const SCH_SCREEN *aScreen )
 
             TEXT_VAR_TRACKER* tracker = &adapter->Tracker();
 
-            if( m_textVarListenerTracker != tracker
-                && m_textVarListenerHandle != TEXT_VAR_TRACKER::INVALID_LISTENER )
+            if( m_textVarListenerTracker != tracker && m_textVarListenerHandle != TEXT_VAR_TRACKER::INVALID_LISTENER )
             {
                 m_textVarListenerTracker->RemoveInvalidateListener( m_textVarListenerHandle );
                 m_textVarListenerHandle = TEXT_VAR_TRACKER::INVALID_LISTENER;
@@ -280,7 +279,7 @@ void SCH_VIEW::DisplaySymbol( LIB_SYMBOL* aSymbol )
     // Draw the parent items if the symbol is inherited from another symbol.
     if( aSymbol->IsDerived() )
     {
-        if( std::shared_ptr< LIB_SYMBOL > parent = aSymbol->GetRootSymbol() )
+        if( std::shared_ptr<LIB_SYMBOL> parent = aSymbol->GetRootSymbol() )
             drawnSymbol = parent.get();
         else
         {

@@ -60,7 +60,7 @@ enum PIN_TABLE_COL_ORDER
     COL_TYPE,
     COL_SHAPE,
 
-    COL_COUNT       // keep as last
+    COL_COUNT // keep as last
 };
 
 
@@ -145,30 +145,28 @@ public:
     {
         switch( aCol )
         {
-        case COL_NUMBER:    return _( "Number" );
+        case COL_NUMBER: return _( "Number" );
         case COL_BASE_NAME: return _( "Base Name" );
-        case COL_ALT_NAME:  return _( "Alternate Assignment" );
-        case COL_TYPE:      return _( "Electrical Type" );
-        case COL_SHAPE:     return _( "Graphic Style" );
-        default:   wxFAIL;  return wxEmptyString;
+        case COL_ALT_NAME: return _( "Alternate Assignment" );
+        case COL_TYPE: return _( "Electrical Type" );
+        case COL_SHAPE: return _( "Graphic Style" );
+        default: wxFAIL; return wxEmptyString;
         }
     }
 
     bool IsEmptyCell( int row [[maybe_unused]], int col [[maybe_unused]] ) override
     {
-        return false;   // don't allow adjacent cell overflow, even if we are actually empty
+        return false; // don't allow adjacent cell overflow, even if we are actually empty
     }
 
-    bool CanSetValueAs( int aRow [[maybe_unused]], int aCol [[maybe_unused]], const wxString& aTypeName [[maybe_unused]] ) override
+    bool CanSetValueAs( int aRow [[maybe_unused]], int aCol [[maybe_unused]],
+                        const wxString& aTypeName [[maybe_unused]] ) override
     {
         // Don't accept random values; must use the popup to change to a known alternate
         return false;
     }
 
-    wxString GetValue( int aRow, int aCol ) override
-    {
-        return GetValue( at( aRow ), aCol );
-    }
+    wxString GetValue( int aRow, int aCol ) override { return GetValue( at( aRow ), aCol ); }
 
     static wxString GetValue( const SCH_PIN& aPin, int aCol )
     {
@@ -184,11 +182,11 @@ public:
 
         switch( aCol )
         {
-        case COL_NUMBER:    return aPin.GetNumber();
+        case COL_NUMBER: return aPin.GetNumber();
         case COL_BASE_NAME: return aPin.GetBaseName();
-        case COL_TYPE:      return PinTypeNames()[static_cast<int>( aPin.GetType() )];
-        case COL_SHAPE:     return PinShapeNames()[static_cast<int>( aPin.GetShape() )];
-        default:   wxFAIL;  return wxEmptyString;
+        case COL_TYPE: return PinTypeNames()[static_cast<int>( aPin.GetType() )];
+        case COL_SHAPE: return PinShapeNames()[static_cast<int>( aPin.GetShape() )];
+        default: wxFAIL; return wxEmptyString;
         }
     }
 
@@ -197,29 +195,19 @@ public:
         switch( aCol )
         {
         case COL_NUMBER:
-        case COL_BASE_NAME:
-            m_readOnlyAttr->IncRef();
-            return enhanceAttr( m_readOnlyAttr, aRow, aCol, aKind );
+        case COL_BASE_NAME: m_readOnlyAttr->IncRef(); return enhanceAttr( m_readOnlyAttr, aRow, aCol, aKind );
 
-        case COL_ALT_NAME:
-            m_nameAttrs[ aRow ]->IncRef();
-            return enhanceAttr( m_nameAttrs[ aRow ], aRow, aCol, aKind );
+        case COL_ALT_NAME: m_nameAttrs[aRow]->IncRef(); return enhanceAttr( m_nameAttrs[aRow], aRow, aCol, aKind );
 
-        case COL_TYPE:
-            m_typeAttr->IncRef();
-            return enhanceAttr( m_typeAttr, aRow, aCol, aKind );
+        case COL_TYPE: m_typeAttr->IncRef(); return enhanceAttr( m_typeAttr, aRow, aCol, aKind );
 
-        case COL_SHAPE:
-            m_shapeAttr->IncRef();
-            return enhanceAttr( m_shapeAttr, aRow, aCol, aKind );
+        case COL_SHAPE: m_shapeAttr->IncRef(); return enhanceAttr( m_shapeAttr, aRow, aCol, aKind );
 
-        default:
-            wxFAIL;
-            return nullptr;
+        default: wxFAIL; return nullptr;
         }
     }
 
-    void SetValue( int aRow, int aCol, const wxString &aValue ) override
+    void SetValue( int aRow, int aCol, const wxString& aValue ) override
     {
         SCH_PIN& pin = at( aRow );
 
@@ -239,9 +227,7 @@ public:
             // Read-only.
             break;
 
-        default:
-            wxFAIL;
-            break;
+        default: wxFAIL; break;
         }
     }
 
@@ -262,28 +248,22 @@ public:
 
         // N.B. To meet the iterator sort conditions, we cannot simply invert the truth
         // to get the opposite sort.  i.e. ~(a<b) != (a>b)
-        auto cmp = [ ascending ]( const auto a, const auto b )
-                   {
-                       if( ascending )
-                           return a < b;
-                       else
-                           return b < a;
-                   };
+        auto cmp = [ascending]( const auto a, const auto b )
+        {
+            if( ascending )
+                return a < b;
+            else
+                return b < a;
+        };
 
         switch( sortCol )
         {
         case COL_NUMBER:
         case COL_BASE_NAME:
-        case COL_ALT_NAME:
-            res = cmp( PIN_NUMBERS::Compare( lhStr, rhStr ), 0 );
-            break;
+        case COL_ALT_NAME: res = cmp( PIN_NUMBERS::Compare( lhStr, rhStr ), 0 ); break;
         case COL_TYPE:
-        case COL_SHAPE:
-            res = cmp( lhStr.CmpNoCase( rhStr ), 0 );
-            break;
-        default:
-            res = cmp( StrNumCmp( lhStr, rhStr ), 0 );
-            break;
+        case COL_SHAPE: res = cmp( lhStr.CmpNoCase( rhStr ), 0 ); break;
+        default: res = cmp( StrNumCmp( lhStr, rhStr ), 0 ); break;
         }
 
         return res;
@@ -292,7 +272,7 @@ public:
     void SortRows( int aSortCol, bool ascending )
     {
         std::sort( begin(), end(),
-                   [ aSortCol, ascending ]( const SCH_PIN& lhs, const SCH_PIN& rhs ) -> bool
+                   [aSortCol, ascending]( const SCH_PIN& lhs, const SCH_PIN& rhs ) -> bool
                    {
                        return compare( lhs, rhs, aSortCol, ascending );
                    } );
@@ -364,8 +344,8 @@ DIALOG_SYMBOL_PROPERTIES::DIALOG_SYMBOL_PROPERTIES( SCH_EDIT_FRAME* aParent, SCH
 
     // Putting too many columns in wxFormBuilder results in the minimum dialog size getting set too
     // large (even with the m_grid->SetMinSize() call above).
-    m_fieldsGrid->SetColSize( 13, 48 );     // "Color"
-    m_fieldsGrid->SetColSize( 14, 136 );    // "Allow Autoplace"
+    m_fieldsGrid->SetColSize( 13, 48 );  // "Color"
+    m_fieldsGrid->SetColSize( 14, 136 ); // "Allow Autoplace"
     m_fieldsGrid->SetupColumnAutosizer( 1 );
 
     m_fieldsGrid->ShowHideColumns( "0 1 2 3 4 5 6 7" );
@@ -439,9 +419,8 @@ DIALOG_SYMBOL_PROPERTIES::DIALOG_SYMBOL_PROPERTIES( SCH_EDIT_FRAME* aParent, SCH
 
         m_changeSymbolBtn->SetLabel( _( "Set Variant Symbol..." ) );
 
-        SCH_SHEET_PATH&            currentSheet = aParent->GetCurrentSheet();
-        std::optional<SCH_SYMBOL_VARIANT> existingVariant =
-                aSymbol->GetVariant( currentSheet, variantName );
+        SCH_SHEET_PATH&                   currentSheet = aParent->GetCurrentSheet();
+        std::optional<SCH_SYMBOL_VARIANT> existingVariant = aSymbol->GetVariant( currentSheet, variantName );
 
         bool hasVariantSymbol = existingVariant.has_value() && existingVariant->m_SymbolOverride.has_value();
 
@@ -514,8 +493,8 @@ bool DIALOG_SYMBOL_PROPERTIES::TransferDataToWindow()
 
         // change offset to be symbol-relative
         field.Offset( -m_symbol->GetPosition() );
-        field.SetText( schematic.ConvertKIIDsToRefs( m_symbol->GetFieldText( field.GetName(), &sheetPath,
-                                                                             variantName ) ) );
+        field.SetText(
+                schematic.ConvertKIIDsToRefs( m_symbol->GetFieldText( field.GetName(), &sheetPath, variantName ) ) );
 
         defined.insert( field.GetName() );
         m_fields->push_back( field );
@@ -547,7 +526,7 @@ bool DIALOG_SYMBOL_PROPERTIES::TransferDataToWindow()
         for( int ii = 1; ii <= m_symbol->GetUnitCount(); ii++ )
             m_unitChoice->Append( m_symbol->GetUnitDisplayName( ii, false ) );
 
-        if( m_symbol->GetUnit() <= ( int )m_unitChoice->GetCount() )
+        if( m_symbol->GetUnit() <= (int) m_unitChoice->GetCount() )
             m_unitChoice->SetSelection( m_symbol->GetUnit() - 1 );
     }
     else
@@ -595,8 +574,8 @@ bool DIALOG_SYMBOL_PROPERTIES::TransferDataToWindow()
     switch( orientation )
     {
     default:
-    case SYM_ORIENT_0:   m_orientationCtrl->SetSelection( 0 ); break;
-    case SYM_ORIENT_90:  m_orientationCtrl->SetSelection( 1 ); break;
+    case SYM_ORIENT_0: m_orientationCtrl->SetSelection( 0 ); break;
+    case SYM_ORIENT_90: m_orientationCtrl->SetSelection( 1 ); break;
     case SYM_ORIENT_270: m_orientationCtrl->SetSelection( 2 ); break;
     case SYM_ORIENT_180: m_orientationCtrl->SetSelection( 3 ); break;
     }
@@ -605,9 +584,9 @@ bool DIALOG_SYMBOL_PROPERTIES::TransferDataToWindow()
 
     switch( mirror )
     {
-    default:           m_mirrorCtrl->SetSelection( 0 ) ; break;
-    case SYM_MIRROR_X: m_mirrorCtrl->SetSelection( 1 );  break;
-    case SYM_MIRROR_Y: m_mirrorCtrl->SetSelection( 2 );  break;
+    default: m_mirrorCtrl->SetSelection( 0 ); break;
+    case SYM_MIRROR_X: m_mirrorCtrl->SetSelection( 1 ); break;
+    case SYM_MIRROR_Y: m_mirrorCtrl->SetSelection( 2 ); break;
     }
 
     m_cbExcludeFromSim->SetValue( m_symbol->GetExcludedFromSim( &sheetPath, variantName ) );
@@ -619,8 +598,8 @@ bool DIALOG_SYMBOL_PROPERTIES::TransferDataToWindow()
     switch( m_symbol->GetPassthroughMode() )
     {
     case SCH_SYMBOL::PASSTHROUGH_MODE::DEFAULT: m_choicePassthrough->SetSelection( 0 ); break;
-    case SCH_SYMBOL::PASSTHROUGH_MODE::BLOCK:   m_choicePassthrough->SetSelection( 1 ); break;
-    case SCH_SYMBOL::PASSTHROUGH_MODE::FORCE:   m_choicePassthrough->SetSelection( 2 ); break;
+    case SCH_SYMBOL::PASSTHROUGH_MODE::BLOCK: m_choicePassthrough->SetSelection( 1 ); break;
+    case SCH_SYMBOL::PASSTHROUGH_MODE::FORCE: m_choicePassthrough->SetSelection( 2 ); break;
     }
 
     if( libSymbol )
@@ -751,7 +730,7 @@ void DIALOG_SYMBOL_PROPERTIES::OnCancelButtonClick( wxCommandEvent& event [[mayb
 
 bool DIALOG_SYMBOL_PROPERTIES::Validate()
 {
-    LIB_ID   id;
+    LIB_ID id;
 
     if( !m_fieldsGrid->CommitPendingChanges() || !m_fieldsGrid->Validate() )
         return false;
@@ -792,7 +771,7 @@ bool DIALOG_SYMBOL_PROPERTIES::Validate()
 
 bool DIALOG_SYMBOL_PROPERTIES::TransferDataFromWindow()
 {
-    if( !wxDialog::TransferDataFromWindow() )  // Calls our Validate() method.
+    if( !wxDialog::TransferDataFromWindow() ) // Calls our Validate() method.
         return false;
 
     if( m_embeddedFiles && !m_embeddedFiles->CommitPendingChanges() )
@@ -843,15 +822,15 @@ bool DIALOG_SYMBOL_PROPERTIES::TransferDataFromWindow()
 
     switch( m_orientationCtrl->GetSelection() )
     {
-    case 0: m_symbol->SetOrientation( SYM_ORIENT_0 );   break;
-    case 1: m_symbol->SetOrientation( SYM_ORIENT_90 );  break;
+    case 0: m_symbol->SetOrientation( SYM_ORIENT_0 ); break;
+    case 1: m_symbol->SetOrientation( SYM_ORIENT_90 ); break;
     case 2: m_symbol->SetOrientation( SYM_ORIENT_270 ); break;
     case 3: m_symbol->SetOrientation( SYM_ORIENT_180 ); break;
     }
 
     switch( m_mirrorCtrl->GetSelection() )
     {
-    case 0:                                           break;
+    case 0: break;
     case 1: m_symbol->SetOrientation( SYM_MIRROR_X ); break;
     case 2: m_symbol->SetOrientation( SYM_MIRROR_Y ); break;
     }
@@ -868,7 +847,7 @@ bool DIALOG_SYMBOL_PROPERTIES::TransferDataFromWindow()
     for( SCH_FIELD& field : *m_fields )
         field.Offset( m_symbol->GetPosition() );
 
-    int ordinal = 42;   // Arbitrarily larger than any mandatory FIELD_T ids.
+    int ordinal = 42; // Arbitrarily larger than any mandatory FIELD_T ids.
 
     for( SCH_FIELD& field : *m_fields )
     {
@@ -883,7 +862,7 @@ bool DIALOG_SYMBOL_PROPERTIES::TransferDataFromWindow()
             field.SetOrdinal( ordinal++, FIELD_T::USER );
 
         const SCH_FIELD* existingField = m_symbol->GetField( fieldName );
-        SCH_FIELD* tmp;
+        SCH_FIELD*       tmp;
 
         if( !existingField )
         {
@@ -953,8 +932,8 @@ bool DIALOG_SYMBOL_PROPERTIES::TransferDataFromWindow()
     switch( m_choicePassthrough->GetSelection() )
     {
     case 0: m_symbol->SetPassthroughMode( SCH_SYMBOL::PASSTHROUGH_MODE::DEFAULT ); break;
-    case 1: m_symbol->SetPassthroughMode( SCH_SYMBOL::PASSTHROUGH_MODE::BLOCK );   break;
-    case 2: m_symbol->SetPassthroughMode( SCH_SYMBOL::PASSTHROUGH_MODE::FORCE );   break;
+    case 1: m_symbol->SetPassthroughMode( SCH_SYMBOL::PASSTHROUGH_MODE::BLOCK ); break;
+    case 2: m_symbol->SetPassthroughMode( SCH_SYMBOL::PASSTHROUGH_MODE::FORCE ); break;
     default: break;
     }
 
@@ -989,7 +968,7 @@ bool DIALOG_SYMBOL_PROPERTIES::TransferDataFromWindow()
 void DIALOG_SYMBOL_PROPERTIES::OnGridCellChanging( wxGridEvent& event )
 {
     wxGridCellEditor* editor = m_fieldsGrid->GetCellEditor( event.GetRow(), event.GetCol() );
-    wxControl* control = editor->GetControl();
+    wxControl*        control = editor->GetControl();
 
     if( control && control->GetValidator() && !control->GetValidator()->Validate( control ) )
     {
@@ -1118,21 +1097,21 @@ void DIALOG_SYMBOL_PROPERTIES::OnMoveDown( wxCommandEvent& event [[maybe_unused]
 }
 
 
-void DIALOG_SYMBOL_PROPERTIES::OnEditSymbol( wxCommandEvent&  )
+void DIALOG_SYMBOL_PROPERTIES::OnEditSymbol( wxCommandEvent& )
 {
     if( TransferDataFromWindow() )
         EndDialogShim( SYMBOL_PROPS_EDIT_SCHEMATIC_SYMBOL );
 }
 
 
-void DIALOG_SYMBOL_PROPERTIES::OnEditLibrarySymbol( wxCommandEvent&  )
+void DIALOG_SYMBOL_PROPERTIES::OnEditLibrarySymbol( wxCommandEvent& )
 {
     if( TransferDataFromWindow() )
         EndDialogShim( SYMBOL_PROPS_EDIT_LIBRARY_SYMBOL );
 }
 
 
-void DIALOG_SYMBOL_PROPERTIES::OnUpdateSymbol( wxCommandEvent&  )
+void DIALOG_SYMBOL_PROPERTIES::OnUpdateSymbol( wxCommandEvent& )
 {
     if( TransferDataFromWindow() )
         EndDialogShim( SYMBOL_PROPS_WANT_UPDATE_SYMBOL );
@@ -1175,7 +1154,7 @@ void DIALOG_SYMBOL_PROPERTIES::OnPinTableCellEdited( wxGridEvent& aEvent )
 
 void DIALOG_SYMBOL_PROPERTIES::OnPinTableColSort( wxGridEvent& aEvent )
 {
-    int sortCol = aEvent.GetCol();
+    int  sortCol = aEvent.GetCol();
     bool ascending;
 
     // This is bonkers, but wxWidgets doesn't tell us ascending/descending in the
@@ -1252,28 +1231,29 @@ void DIALOG_SYMBOL_PROPERTIES::HandleDelayedFocus( int aRow, int aCol )
 {
     // Focusing the grid before the dialog is activated would present it
     KIPLATFORM::UI::RunWhenActive( this,
-            [this, aRow, aCol]()
-            {
-                // Run the AutoColumnSizer before setting focus (as it will clear any shown cell
-                // edit control if it has to resize that column).
-                m_fieldsGrid->RecomputeGridWidths();
+                                   [this, aRow, aCol]()
+                                   {
+                                       // Run the AutoColumnSizer before setting focus (as it will clear any shown cell
+                                       // edit control if it has to resize that column).
+                                       m_fieldsGrid->RecomputeGridWidths();
 
-                // Handle a delayed focus
+                                       // Handle a delayed focus
 
-                m_fieldsGrid->SetFocus();
-                m_fieldsGrid->MakeCellVisible( aRow, aCol );
-                m_fieldsGrid->SetGridCursor( aRow, aCol );
+                                       m_fieldsGrid->SetFocus();
+                                       m_fieldsGrid->MakeCellVisible( aRow, aCol );
+                                       m_fieldsGrid->SetGridCursor( aRow, aCol );
 
-                CallAfter(
-                        [this]()
-                        {
-                            KIPLATFORM::UI::RunWhenActive( this,
-                                    [this]()
-                                    {
-                                        m_fieldsGrid->EnableCellEditControl( true );
-                                    } );
-                        } );
-            } );
+                                       CallAfter(
+                                               [this]()
+                                               {
+                                                   KIPLATFORM::UI::RunWhenActive(
+                                                           this,
+                                                           [this]()
+                                                           {
+                                                               m_fieldsGrid->EnableCellEditControl( true );
+                                                           } );
+                                               } );
+                                   } );
 }
 
 
@@ -1285,7 +1265,7 @@ void DIALOG_SYMBOL_PROPERTIES::HandleDelayedSelection( int aRow, int aCol )
     if( wxTextEntry* txt = dynamic_cast<wxTextEntry*>( cellEditor->GetControl() ) )
         KIUI::SelectReferenceNumber( txt );
 
-    cellEditor->DecRef();   // we're done; must release
+    cellEditor->DecRef(); // we're done; must release
 }
 
 

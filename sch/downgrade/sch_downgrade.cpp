@@ -1613,10 +1613,8 @@ static int countIncompatibleBusLabels( const SCH_SCREEN* aScreen, bool aPreTen )
     visitScreenItems( aScreen,
                       [&]( EDA_ITEM* item )
                       {
-                          if( item->Type() != SCH_LABEL_T
-                              && item->Type() != SCH_GLOBAL_LABEL_T
-                              && item->Type() != SCH_HIER_LABEL_T
-                              && item->Type() != SCH_SHEET_PIN_T )
+                          if( item->Type() != SCH_LABEL_T && item->Type() != SCH_GLOBAL_LABEL_T
+                              && item->Type() != SCH_HIER_LABEL_T && item->Type() != SCH_SHEET_PIN_T )
                           {
                               return;
                           }
@@ -2613,7 +2611,7 @@ static SHEET_VARIANT_SNAPSHOT snapshotSheet( const SCH_SHEET* aSheet, const SCH_
 // Snapshot every symbol and sheet, failing on what the base attributes cannot hold
 static bool snapshotHierarchy( SCHEMATIC& aSchematic, const SCH_SHEET_LIST& aSheetList, const wxString& aVariantName,
                                std::map<SCH_SYMBOL*, SYMBOL_VARIANT_SNAPSHOT>& aSymbols,
-                               std::map<SCH_SHEET*, SHEET_VARIANT_SNAPSHOT>& aSheets,
+                               std::map<SCH_SHEET*, SHEET_VARIANT_SNAPSHOT>&   aSheets,
                                std::map<SCH_SYMBOL*, SCH_SCREEN*>& aScreens, wxString* aConflict )
 {
     for( const SCH_SHEET_PATH& path : aSheetList )

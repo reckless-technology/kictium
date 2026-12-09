@@ -23,7 +23,8 @@
 #include "pns_debug_decorator.h"
 #include "pns_router.h"
 
-namespace PNS {
+namespace PNS
+{
 
 ROUTING_SETTINGS& ALGO_BASE::Settings() const
 {
@@ -42,4 +43,4 @@ const BOX2I& ALGO_BASE::VisibleViewArea() const
     return m_router->VisibleViewArea();
 }
 
-}
+} // namespace PNS

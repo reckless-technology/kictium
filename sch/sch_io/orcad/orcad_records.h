@@ -295,14 +295,14 @@ struct ORCAD_PRIMITIVE
 /** Pin coordinates use symbol space with Y down. A zero prefix byte marks an empty slot. */
 struct ORCAD_SYMBOL_PIN
 {
-    std::string     name;
-    int             position = -1; ///< slot in the parent symbol pin vector
-    int             startX = 0;
-    int             startY = 0;
-    int             hotptX = 0;
-    int             hotptY = 0;
-    ORCAD_PORT_TYPE portType = ORCAD_PORT_TYPE::PASSIVE;
-    int             shapeBits = 0;
+    std::string                     name;
+    int                             position = -1; ///< slot in the parent symbol pin vector
+    int                             startX = 0;
+    int                             startY = 0;
+    int                             hotptX = 0;
+    int                             hotptY = 0;
+    ORCAD_PORT_TYPE                 portType = ORCAD_PORT_TYPE::PASSIVE;
+    int                             shapeBits = 0;
     std::vector<ORCAD_DISPLAY_PROP> displayProps;
 };
 
@@ -387,17 +387,17 @@ struct ORCAD_BLOCK_PIN
 /** The inline LibraryPart defines the block interface; placed pin records supply absolute positions. */
 struct ORCAD_DRAWN_INSTANCE
 {
-    uint32_t                        dbId = 0;
-    std::string                     name;      ///< intrinsic Name property used for flat-net scoping
-    std::string                     reference;
+    uint32_t                           dbId = 0;
+    std::string                        name; ///< intrinsic Name property used for flat-net scoping
+    std::string                        reference;
     std::map<std::string, std::string> props;
-    int                             x1 = 0; ///< block rectangle top-left, page DBU
-    int                             y1 = 0;
-    int                             w = 0;
-    int                             h = 0;
-    std::vector<ORCAD_BLOCK_PIN>    pins;
-    std::vector<ORCAD_DISPLAY_PROP> displayProps;
-    std::string                     childName; ///< child folder, when embedded
+    int                                x1 = 0; ///< block rectangle top-left, page DBU
+    int                                y1 = 0;
+    int                                w = 0;
+    int                                h = 0;
+    std::vector<ORCAD_BLOCK_PIN>       pins;
+    std::vector<ORCAD_DISPLAY_PROP>    displayProps;
+    std::string                        childName; ///< child folder, when embedded
 };
 
 
@@ -414,8 +414,8 @@ struct ORCAD_BUS_ENTRY
 /** Font indices are one-based; zero selects the default. Heights use negative device units. */
 struct ORCAD_FONT
 {
-    int         height = 0; ///< raw lfHeight (typically negative)
-    int         width = 0;  ///< raw lfWidth; zero lets the font choose its natural aspect ratio
+    int         height = 0;      ///< raw lfHeight (typically negative)
+    int         width = 0;       ///< raw lfWidth; zero lets the font choose its natural aspect ratio
     int         escapement = 0;  ///< baseline direction in tenths of a degree
     int         orientation = 0; ///< glyph direction in tenths of a degree
     uint8_t     pitchAndFamily = 0;
@@ -468,11 +468,11 @@ struct ORCAD_LIBRARY_INFO
     uint32_t                                         createTimestamp = 0;
     uint32_t                                         modifyTimestamp = 0;
     std::vector<ORCAD_FONT>                          fonts;
-    std::vector<int>                                 templateFonts; ///< template font ID -> 1-based LOGFONT index
-    int                                              pinNameFont = 0; ///< Design Template font ID (slot 10)
+    std::vector<int>                                 templateFonts;     ///< template font ID -> 1-based LOGFONT index
+    int                                              pinNameFont = 0;   ///< Design Template font ID (slot 10)
     int                                              pinNumberFont = 0; ///< Design Template font ID (slot 11)
-    std::vector<std::string>                         partFields; ///< the 8 named part fields
-    std::vector<std::string>                         strings;    ///< global string table
+    std::vector<std::string>                         partFields;        ///< the 8 named part fields
+    std::vector<std::string>                         strings;           ///< global string table
     std::vector<std::pair<std::string, std::string>> partAliases;
     std::string                                      schematicName; ///< root schematic folder name
     uint32_t                                         pinToPin = 100;
@@ -494,10 +494,10 @@ struct ORCAD_RAW_PAGE
     ORCAD_RAW_PAGE& operator=( ORCAD_RAW_PAGE&& ) = default;
 
     std::string                                  name;
-    std::string                                  pageSize;  ///< page-size name string, e.g. "B"
+    std::string                                  pageSize;             ///< page-size name string, e.g. "B"
     size_t                                       sourcePageNumber = 0; ///< 1-based within the OrCAD folder
     size_t                                       sourcePageCount = 0;  ///< pages in the OrCAD folder
-    std::map<std::string, std::string>            props;
+    std::map<std::string, std::string>           props;
     ORCAD_PAGE_SETTINGS                          settings;
     std::vector<ORCAD_GRAPHIC_INST>              titleBlocks;
     std::vector<ORCAD_WIRE>                      wires;
@@ -521,12 +521,12 @@ struct ORCAD_OCC_BLOCK; // defined below (a scope owns child block occurrences)
 /** Each scope holds the references and child blocks for one instantiation path. */
 struct ORCAD_OCC_SCOPE
 {
-    std::map<uint32_t, std::string>                        partRefs; ///< type-13 dbId -> occurrence refdes
+    std::map<uint32_t, std::string>                        partRefs;     ///< type-13 dbId -> occurrence refdes
     std::map<uint32_t, std::string>                        partUnitRefs; ///< dbId -> package unit reference
-    std::map<uint32_t, std::map<std::string, std::string>> partProps; ///< dbId -> occurrence properties
-    std::map<uint32_t, std::string>                        netNames; ///< occurrence net id -> effective net name
+    std::map<uint32_t, std::map<std::string, std::string>> partProps;    ///< dbId -> occurrence properties
+    std::map<uint32_t, std::string>                        netNames;     ///< occurrence net id -> effective net name
     std::map<uint32_t, uint32_t>                           partOccurrenceIds; ///< dbId -> part occurrence id
-    std::vector<ORCAD_OCC_BLOCK>                           blocks; ///< hierarchical block occurrences
+    std::vector<ORCAD_OCC_BLOCK>                           blocks;            ///< hierarchical block occurrences
 };
 
 

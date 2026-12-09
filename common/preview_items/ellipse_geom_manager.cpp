@@ -71,7 +71,7 @@ bool ELLIPSE_GEOM_MANAGER::setBboxCorner2( const VECTOR2I& aPt )
 {
     m_bboxC2 = aPt;
 
-    const VECTOR2I first  = m_bboxC1;
+    const VECTOR2I first = m_bboxC1;
     const VECTOR2I second = m_bboxC2;
     const VECTOR2I center = ( first + second ) / 2;
     const int      halfW = std::abs( second.x - first.x ) / 2;
@@ -94,7 +94,7 @@ bool ELLIPSE_GEOM_MANAGER::setBboxCorner2( const VECTOR2I& aPt )
 
     // Keep full ellipse preview during bbox building.
     m_startAngle = ANGLE_0;
-    m_endAngle   = ANGLE_360;
+    m_endAngle = ANGLE_360;
 
     return true;
 }

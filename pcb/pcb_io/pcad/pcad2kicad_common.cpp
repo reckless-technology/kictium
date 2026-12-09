@@ -27,13 +27,14 @@
 
 #include <common.h>
 #include <eda_units.h>
-#include <math/util.h>      // for KiROUND
+#include <math/util.h> // for KiROUND
 #include <trigo.h>
 #include <xnode.h>
 
 #include <wx/regex.h>
 
-namespace PCAD2KICAD {
+namespace PCAD2KICAD
+{
 
 // PCAD stroke font average ratio of width to size
 const double TEXT_WIDTH_TO_SIZE_AVERAGE = 0.5;
@@ -47,7 +48,7 @@ const double TRUETYPE_HEIGHT_TO_SIZE = 0.585;
 const double TRUETYPE_WIDTH_TO_SIZE = 0.585;
 const double TRUETYPE_THICK_PER_HEIGHT = 0.073;
 const double TRUETYPE_BOLD_THICK_MUL = 1.6;
-const long TRUETYPE_BOLD_MIN_WEIGHT = 700;
+const long   TRUETYPE_BOLD_MIN_WEIGHT = 700;
 
 
 wxString GetWord( wxString* aStr )
@@ -59,32 +60,30 @@ wxString GetWord( wxString* aStr )
     if( aStr->Len() == 0 )
         return result;
 
-    if( (*aStr)[0] == wxT( '"' ) )
+    if( ( *aStr )[0] == wxT( '"' ) )
     {
-        result  += (*aStr)[0];
-        *aStr   = aStr->Mid( 1 ); // remove Frot apostrofe
+        result += ( *aStr )[0];
+        *aStr = aStr->Mid( 1 ); // remove Frot apostrofe
 
-        while( aStr->Len() > 0 && (*aStr)[0] != wxT( '"' ) )
+        while( aStr->Len() > 0 && ( *aStr )[0] != wxT( '"' ) )
         {
-            result  += (*aStr)[0];
-            *aStr   = aStr->Mid( 1 );
+            result += ( *aStr )[0];
+            *aStr = aStr->Mid( 1 );
         }
 
-        if( aStr->Len() > 0 && (*aStr)[0] == wxT( '"' ) )
+        if( aStr->Len() > 0 && ( *aStr )[0] == wxT( '"' ) )
         {
-            result  += (*aStr)[0];
-            *aStr   = aStr->Mid( 1 ); // remove ending apostrophe
+            result += ( *aStr )[0];
+            *aStr = aStr->Mid( 1 ); // remove ending apostrophe
         }
     }
     else
     {
         while( aStr->Len() > 0
-               && !( (*aStr)[0] == wxT( ' ' )
-                     || (*aStr)[0] == wxT( '(' )
-                     || (*aStr)[0] == wxT( ')' ) ) )
+               && !( ( *aStr )[0] == wxT( ' ' ) || ( *aStr )[0] == wxT( '(' ) || ( *aStr )[0] == wxT( ')' ) ) )
         {
-            result  += (*aStr)[0];
-            *aStr   = aStr->Mid( 1 );
+            result += ( *aStr )[0];
+            *aStr = aStr->Mid( 1 );
         }
     }
 
@@ -97,10 +96,10 @@ wxString GetWord( wxString* aStr )
 
 XNODE* FindPinMap( XNODE* aNode )
 {
-    XNODE* result, * lNode;
+    XNODE *result, *lNode;
 
-    result  = nullptr;
-    lNode   = FindNode( aNode, wxT( "attachedPattern" ) );
+    result = nullptr;
+    lNode = FindNode( aNode, wxT( "attachedPattern" ) );
 
     if( lNode )
         result = FindNode( lNode, wxT( "padPinMap" ) );
@@ -109,12 +108,11 @@ XNODE* FindPinMap( XNODE* aNode )
 }
 
 
-double StrToDoublePrecisionUnits( const wxString& aStr, char aAxe,
-                                  const wxString& aActualConversion )
+double StrToDoublePrecisionUnits( const wxString& aStr, char aAxe, const wxString& aActualConversion )
 {
-    wxString    ls;
-    double      i;
-    char        u;
+    wxString ls;
+    double   i;
+    char     u;
 
     ls = aStr;
     ls.Trim( true );
@@ -125,19 +123,15 @@ double StrToDoublePrecisionUnits( const wxString& aStr, char aAxe,
         u = ls[ls.Len() - 1];
 
         while( ls.Len() > 0
-               && !( ls[ls.Len() - 1] == wxT( '.' )
-                     || ls[ls.Len() - 1] == wxT( ',' )
-                     || (ls[ls.Len() - 1] >= wxT( '0' ) && ls[ls.Len() - 1] <= wxT( '9' ) ) ) )
+               && !( ls[ls.Len() - 1] == wxT( '.' ) || ls[ls.Len() - 1] == wxT( ',' )
+                     || ( ls[ls.Len() - 1] >= wxT( '0' ) && ls[ls.Len() - 1] <= wxT( '9' ) ) ) )
         {
             ls = ls.Left( ls.Len() - 1 );
         }
 
         while( ls.Len() > 0
-               && !( ls[0] == wxT( '-' )
-                     || ls[0] == wxT( '+' )
-                     || ls[0] == wxT( '.' )
-                     || ls[0] == wxT( ',' )
-                     || (ls[0] >= wxT( '0' ) && ls[0] <= wxT( '9' ) ) ) )
+               && !( ls[0] == wxT( '-' ) || ls[0] == wxT( '+' ) || ls[0] == wxT( '.' ) || ls[0] == wxT( ',' )
+                     || ( ls[0] >= wxT( '0' ) && ls[0] <= wxT( '9' ) ) ) )
         {
             ls = ls.Mid( 1 );
         }
@@ -147,9 +141,8 @@ double StrToDoublePrecisionUnits( const wxString& aStr, char aAxe,
             ls.ToCDouble( &i );
 
 #ifdef PCAD2KICAD_SCALE_SCH_TO_INCH_GRID
-            if( aActualConversion == wxT( "SCH" )
-                || aActualConversion == wxT( "SCHLIB" ) )
-                i = i * (0.0254 / 0.025);
+            if( aActualConversion == wxT( "SCH" ) || aActualConversion == wxT( "SCHLIB" ) )
+                i = i * ( 0.0254 / 0.025 );
 #endif
 
             i = pcbIUScale.mmToIU( i );
@@ -165,8 +158,7 @@ double StrToDoublePrecisionUnits( const wxString& aStr, char aAxe,
         i = 0.0;
     }
 
-    if( ( aActualConversion == wxT( "PCB" ) || aActualConversion == wxT( "SCH" ) )
-        && aAxe == wxT( 'Y' ) )
+    if( ( aActualConversion == wxT( "PCB" ) || aActualConversion == wxT( "SCH" ) ) && aAxe == wxT( 'Y' ) )
         return -i;
     else
         return i; // Y axe is mirrored compared to P-Cad
@@ -187,29 +179,27 @@ wxString GetAndCutWordWithMeasureUnits( wxString* aStr, const wxString& aDefault
     result = wxEmptyString;
 
     // value
-    while( aStr->Len() > 0 && (*aStr)[0] != wxT( ' ' ) )
+    while( aStr->Len() > 0 && ( *aStr )[0] != wxT( ' ' ) )
     {
-        result  += (*aStr)[0];
-        *aStr   = aStr->Mid( 1 );
+        result += ( *aStr )[0];
+        *aStr = aStr->Mid( 1 );
     }
 
     aStr->Trim( false );
 
     // if there is also measurement unit
     while( aStr->Len() > 0
-           && ( ( (*aStr)[0] >= wxT( 'a' ) && (*aStr)[0] <= wxT( 'z' ) )
-                || ( (*aStr)[0] >= wxT( 'A' ) && (*aStr)[0] <= wxT( 'Z' ) ) ) )
+           && ( ( ( *aStr )[0] >= wxT( 'a' ) && ( *aStr )[0] <= wxT( 'z' ) )
+                || ( ( *aStr )[0] >= wxT( 'A' ) && ( *aStr )[0] <= wxT( 'Z' ) ) ) )
     {
-        result  += (*aStr)[0];
-        *aStr   = aStr->Mid( 1 );
+        result += ( *aStr )[0];
+        *aStr = aStr->Mid( 1 );
     }
 
     // and if not, add default....
     if( result.Len() > 0
-        && ( result[result.Len() - 1] == wxT( '.' )
-             || result[result.Len() - 1] == wxT( ',' )
-             || (result[result.Len() - 1] >= wxT( '0' )
-                 && result[result.Len() - 1] <= wxT( '9' ) ) ) )
+        && ( result[result.Len() - 1] == wxT( '.' ) || result[result.Len() - 1] == wxT( ',' )
+             || ( result[result.Len() - 1] >= wxT( '0' ) && result[result.Len() - 1] <= wxT( '9' ) ) ) )
     {
         result += aDefaultMeasurementUnit;
     }
@@ -255,8 +245,8 @@ void SetWidth( const wxString& aStr, const wxString& aDefaultMeasurementUnit, in
 {
     wxString tmp = aStr;
 
-    *aWidth = StrToIntUnits( GetAndCutWordWithMeasureUnits( &tmp, aDefaultMeasurementUnit ),
-                             wxT( ' ' ), aActualConversion );
+    *aWidth = StrToIntUnits( GetAndCutWordWithMeasureUnits( &tmp, aDefaultMeasurementUnit ), wxT( ' ' ),
+                             aActualConversion );
 }
 
 
@@ -265,8 +255,8 @@ void SetHeight( const wxString& aStr, const wxString& aDefaultMeasurementUnit, i
 {
     wxString tmp = aStr;
 
-    *aHeight = StrToIntUnits( GetAndCutWordWithMeasureUnits( &tmp, aDefaultMeasurementUnit ),
-                              wxT( ' ' ), aActualConversion );
+    *aHeight = StrToIntUnits( GetAndCutWordWithMeasureUnits( &tmp, aDefaultMeasurementUnit ), wxT( ' ' ),
+                              aActualConversion );
 }
 
 
@@ -275,24 +265,22 @@ void SetPosition( const wxString& aStr, const wxString& aDefaultMeasurementUnit,
 {
     wxString tmp = aStr;
 
-    *aX = StrToIntUnits( GetAndCutWordWithMeasureUnits( &tmp, aDefaultMeasurementUnit ),
-                         wxT( 'X' ), aActualConversion );
-    *aY = StrToIntUnits( GetAndCutWordWithMeasureUnits( &tmp, aDefaultMeasurementUnit ),
-                         wxT( 'Y' ), aActualConversion );
+    *aX = StrToIntUnits( GetAndCutWordWithMeasureUnits( &tmp, aDefaultMeasurementUnit ), wxT( 'X' ),
+                         aActualConversion );
+    *aY = StrToIntUnits( GetAndCutWordWithMeasureUnits( &tmp, aDefaultMeasurementUnit ), wxT( 'Y' ),
+                         aActualConversion );
 }
 
 
-void SetDoublePrecisionPosition( const wxString& aStr, const wxString& aDefaultMeasurementUnit,
-                                 double* aX, double* aY, const wxString& aActualConversion )
+void SetDoublePrecisionPosition( const wxString& aStr, const wxString& aDefaultMeasurementUnit, double* aX, double* aY,
+                                 const wxString& aActualConversion )
 {
     wxString tmp = aStr;
 
-    *aX = StrToDoublePrecisionUnits(
-            GetAndCutWordWithMeasureUnits( &tmp, aDefaultMeasurementUnit ), wxT( 'X' ),
-            aActualConversion );
-    *aY = StrToDoublePrecisionUnits(
-            GetAndCutWordWithMeasureUnits( &tmp, aDefaultMeasurementUnit ), wxT( 'Y' ),
-            aActualConversion );
+    *aX = StrToDoublePrecisionUnits( GetAndCutWordWithMeasureUnits( &tmp, aDefaultMeasurementUnit ), wxT( 'X' ),
+                                     aActualConversion );
+    *aY = StrToDoublePrecisionUnits( GetAndCutWordWithMeasureUnits( &tmp, aDefaultMeasurementUnit ), wxT( 'Y' ),
+                                     aActualConversion );
 }
 
 
@@ -323,8 +311,8 @@ TTEXT_JUSTIFY GetJustifyIdentificator( const wxString& aJustify )
 }
 
 
-void SetTextParameters( XNODE* aNode, TTEXTVALUE* aTextValue,
-                        const wxString& aDefaultMeasurementUnit, const wxString& aActualConversion )
+void SetTextParameters( XNODE* aNode, TTEXTVALUE* aTextValue, const wxString& aDefaultMeasurementUnit,
+                        const wxString& aActualConversion )
 {
     XNODE*   tNode;
     wxString str;
@@ -409,8 +397,8 @@ void SetFontProperty( XNODE* aNode, TTEXTVALUE* aTextValue, const wxString& aDef
         aNode = FindNode( aNode, wxT( "font" ) );
         fontType = FindNodeGetContent( aNode, wxT( "fontType" ) );
 
-        if( ( aTextValue->isTrueType && !fontType.IsSameAs( wxT( "TrueType" ), false ) ) ||
-            ( !aTextValue->isTrueType && !fontType.IsSameAs( wxT( "Stroke" ), false ) ) )
+        if( ( aTextValue->isTrueType && !fontType.IsSameAs( wxT( "TrueType" ), false ) )
+            || ( !aTextValue->isTrueType && !fontType.IsSameAs( wxT( "Stroke" ), false ) ) )
             aNode = aNode->GetNext();
 
         if( aNode )
@@ -436,8 +424,8 @@ void SetFontProperty( XNODE* aNode, TTEXTVALUE* aTextValue, const wxString& aDef
             lNode = FindNode( aNode, wxT( "fontHeight" ) );
 
             if( lNode )
-                SetHeight( lNode->GetNodeContent(), aDefaultMeasurementUnit,
-                           &aTextValue->textHeight, aActualConversion );
+                SetHeight( lNode->GetNodeContent(), aDefaultMeasurementUnit, &aTextValue->textHeight,
+                           aActualConversion );
 
             if( aTextValue->isTrueType )
             {
@@ -451,8 +439,8 @@ void SetFontProperty( XNODE* aNode, TTEXTVALUE* aTextValue, const wxString& aDef
                 lNode = FindNode( aNode, wxT( "strokeWidth" ) );
 
                 if( lNode )
-                    SetWidth( lNode->GetNodeContent(), aDefaultMeasurementUnit,
-                              &aTextValue->textstrokeWidth, aActualConversion );
+                    SetWidth( lNode->GetNodeContent(), aDefaultMeasurementUnit, &aTextValue->textstrokeWidth,
+                              aActualConversion );
             }
         }
     }
@@ -505,8 +493,7 @@ void SetTextJustify( EDA_TEXT* aText, TTEXT_JUSTIFY aJustify )
 
 int CalculateTextLengthSize( TTEXTVALUE* aText )
 {
-    return KiROUND( (double) aText->text.Len() *
-                    (double) aText->textHeight * TEXT_WIDTH_TO_SIZE_AVERAGE );
+    return KiROUND( (double) aText->text.Len() * (double) aText->textHeight * TEXT_WIDTH_TO_SIZE_AVERAGE );
 }
 
 
@@ -520,15 +507,12 @@ void CorrectTextPosition( TTEXTVALUE* aValue )
 
     if( aValue->justify == LowerLeft || aValue->justify == Left || aValue->justify == UpperLeft )
         posX += cl * cm;
-    else if( aValue->justify == LowerRight || aValue->justify == Right ||
-             aValue->justify == UpperRight )
+    else if( aValue->justify == LowerRight || aValue->justify == Right || aValue->justify == UpperRight )
         posX -= cl * cm;
 
-    if( aValue->justify == LowerLeft || aValue->justify == LowerCenter ||
-        aValue->justify == LowerRight )
+    if( aValue->justify == LowerLeft || aValue->justify == LowerCenter || aValue->justify == LowerRight )
         posY -= ch;
-    else if( aValue->justify == UpperLeft || aValue->justify == UpperCenter ||
-             aValue->justify == UpperRight )
+    else if( aValue->justify == UpperLeft || aValue->justify == UpperCenter || aValue->justify == UpperRight )
         posY += ch;
 
     RotatePoint( &posX, &posY, aValue->textRotation );
@@ -586,16 +570,16 @@ wxString FindNodeGetContent( XNODE* aChild, const wxString& aTag )
 void InitTTextValue( TTEXTVALUE* aTextValue )
 {
     aTextValue->text = wxEmptyString;
-    aTextValue->textPositionX   = 0;
-    aTextValue->textPositionY   = 0;
-    aTextValue->textRotation    = ANGLE_0;
-    aTextValue->textHeight      = 0;
+    aTextValue->textPositionX = 0;
+    aTextValue->textPositionY = 0;
+    aTextValue->textRotation = ANGLE_0;
+    aTextValue->textHeight = 0;
     aTextValue->textstrokeWidth = 0;
-    aTextValue->textIsVisible   = 0;
-    aTextValue->mirror      = 0;
-    aTextValue->textUnit    = 0;
-    aTextValue->correctedPositionX  = 0;
-    aTextValue->correctedPositionY  = 0;
+    aTextValue->textIsVisible = 0;
+    aTextValue->mirror = 0;
+    aTextValue->textUnit = 0;
+    aTextValue->correctedPositionX = 0;
+    aTextValue->correctedPositionY = 0;
     aTextValue->justify = LowerLeft;
     aTextValue->isBold = false;
     aTextValue->isItalic = false;

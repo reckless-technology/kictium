@@ -66,14 +66,14 @@ enum PRMS_ID
 enum EXTRA_PRMS_ID
 {
     EXTRA_PRMS_START = DUMMY_PRM - 1,
-    SIGMA_PRM,            // Conductivity of the metal
-    SKIN_DEPTH_PRM,       // Skin depth
-    LOSS_DIELECTRIC_PRM,  // Loss in dielectric (dB)
-    LOSS_CONDUCTOR_PRM,   // Loss in conductors (dB)
-    CUTOFF_FREQUENCY_PRM, // Cutoff frequency for higher order modes
-    EPSILON_EFF_PRM,      // Effective dielectric constant
-    DIELECTRIC_MODEL_PRM, // 0 = CONSTANT, 1 = DJORDJEVIC_SARKAR (panel-level selection)
-    EPSILONR_SPEC_FREQ_PRM, // Frequency (Hz) at which EpsilonR/TanD are specified
+    SIGMA_PRM,                 // Conductivity of the metal
+    SKIN_DEPTH_PRM,            // Skin depth
+    LOSS_DIELECTRIC_PRM,       // Loss in dielectric (dB)
+    LOSS_CONDUCTOR_PRM,        // Loss in conductors (dB)
+    CUTOFF_FREQUENCY_PRM,      // Cutoff frequency for higher order modes
+    EPSILON_EFF_PRM,           // Effective dielectric constant
+    DIELECTRIC_MODEL_PRM,      // 0 = CONSTANT, 1 = DJORDJEVIC_SARKAR (panel-level selection)
+    EPSILONR_SPEC_FREQ_PRM,    // Frequency (Hz) at which EpsilonR/TanD are specified
     SOLDERMASK_PRESENT_PRM,    // 0 = no mask correction, 1 = apply Wan-Hoorfar 2000 cover.
     SOLDERMASK_THICKNESS_PRM,  // Cured mask thickness in metres.  Typical LPI is 15 - 30 um.
     SOLDERMASK_EPSILONR_PRM,   // Mask relative permittivity.  Typical LPI 3.3 - 3.8.
@@ -93,12 +93,12 @@ public:
     /**
      * Set a named property to the given value, access through the application.
      */
-    void        setProperty( enum PRMS_ID aPrmId, double aValue );
+    void setProperty( enum PRMS_ID aPrmId, double aValue );
 
     /**
      * Return a property value.
      */
-    double      getProperty( enum PRMS_ID aPrmId );
+    double getProperty( enum PRMS_ID aPrmId );
 
     /// Setter for panel-level parameters that are shared across every calculator type.
     void SetExtraParameter( enum EXTRA_PRMS_ID aPrmId, double aValue ) { m_parameters[aPrmId] = aValue; }
@@ -134,7 +134,7 @@ public:
     /**
      * Computation for analysis
      */
-    virtual void calcAnalyze(){};
+    virtual void calcAnalyze() {};
 
     /**
      * Computation for synthesis
@@ -154,13 +154,13 @@ public:
     /**
      * Show results.
      */
-    virtual void   show_results() {}
+    virtual void show_results() {}
 
-    void           analyze();
+    void analyze();
 
-    KIGFX::COLOR4D errCol  = KIGFX::COLOR4D( 1, 0.63, 0.63, 1 );
+    KIGFX::COLOR4D errCol = KIGFX::COLOR4D( 1, 0.63, 0.63, 1 );
     KIGFX::COLOR4D warnCol = KIGFX::COLOR4D( 1, 1, 0.57, 1 );
-    KIGFX::COLOR4D okCol   = KIGFX::COLOR4D( 1, 1, 1, 1 );
+    KIGFX::COLOR4D okCol = KIGFX::COLOR4D( 1, 1, 1, 1 );
 
 protected:
     double m_parameters[EXTRA_PRMS_COUNT];
@@ -182,7 +182,7 @@ protected:
      * @param aP parameter
      * @param aErrorLevel Error level
      */
-    void   setErrorLevel( PRMS_ID, char );
+    void setErrorLevel( PRMS_ID, char );
 
     /**
      * Push the mask-eligible subset of soldermask parameters (PRESENT, THICKNESS, EPSILONR,
@@ -192,8 +192,7 @@ protected:
      * harmless no-ops on those backends; this helper is purely a deduplication aid for the
      * four eligible subclasses (microstrip, c_microstrip, coplanar).
      */
-    void pushSoldermaskParameters( TRANSLINE_CALCULATION_BASE& aCalc,
-                                   bool aIncludeFillsGaps = false ) const;
+    void pushSoldermaskParameters( TRANSLINE_CALCULATION_BASE& aCalc, bool aIncludeFillsGaps = false ) const;
 
     /**
      * Convert a #TRANSLINE_STATUS status to a PCB Calculation status.

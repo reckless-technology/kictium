@@ -32,8 +32,7 @@
 #include <sch_commit.h>
 
 
-DIALOG_WIRE_BUS_PROPERTIES::DIALOG_WIRE_BUS_PROPERTIES( SCH_EDIT_FRAME* aParent,
-                                                        std::deque<SCH_ITEM*>& aItems ) :
+DIALOG_WIRE_BUS_PROPERTIES::DIALOG_WIRE_BUS_PROPERTIES( SCH_EDIT_FRAME* aParent, std::deque<SCH_ITEM*>& aItems ) :
         DIALOG_WIRE_BUS_PROPERTIES_BASE( aParent ),
         m_frame( aParent ),
         m_items( aItems ),
@@ -50,7 +49,7 @@ DIALOG_WIRE_BUS_PROPERTIES::DIALOG_WIRE_BUS_PROPERTIES( SCH_EDIT_FRAME* aParent,
 
     SetInitialFocus( m_lineWidth );
 
-    for( const auto& [ lineStyle, lineStyleDesc ] : lineTypeNames )
+    for( const auto& [lineStyle, lineStyleDesc] : lineTypeNames )
         m_typeCombo->Append( lineStyleDesc.name, KiBitmapBundle( lineStyleDesc.bitmap ) );
 
     m_typeCombo->Append( DEFAULT_WIRE_STYLE_LABEL );
@@ -66,7 +65,7 @@ bool DIALOG_WIRE_BUS_PROPERTIES::TransferDataToWindow()
 {
     STROKE_PARAMS stroke;
     COLOR4D       color;
-    int           dotSize = -1;     // set value to "not found"
+    int           dotSize = -1; // set value to "not found"
 
     for( SCH_ITEM* item : m_items )
     {
@@ -85,10 +84,10 @@ bool DIALOG_WIRE_BUS_PROPERTIES::TransferDataToWindow()
     }
 
     if( std::all_of( m_items.begin(), m_items.end(),
-            [&]( const SCH_ITEM* item )
-            {
-                return !item->HasLineStroke() || item->GetStroke().GetWidth() == stroke.GetWidth();
-            } ) )
+                     [&]( const SCH_ITEM* item )
+                     {
+                         return !item->HasLineStroke() || item->GetStroke().GetWidth() == stroke.GetWidth();
+                     } ) )
     {
         m_wireWidth.SetValue( stroke.GetWidth() );
     }
@@ -98,13 +97,13 @@ bool DIALOG_WIRE_BUS_PROPERTIES::TransferDataToWindow()
     }
 
     if( std::all_of( m_items.begin(), m_items.end(),
-            [&]( const SCH_ITEM* item )
-            {
-                if( item->HasLineStroke() )
-                    return item->GetStroke().GetColor() == color;
-                else
-                    return static_cast<const SCH_JUNCTION*>( item )->GetColor() == color;
-            } ) )
+                     [&]( const SCH_ITEM* item )
+                     {
+                         if( item->HasLineStroke() )
+                             return item->GetStroke().GetColor() == color;
+                         else
+                             return static_cast<const SCH_JUNCTION*>( item )->GetColor() == color;
+                     } ) )
     {
         m_colorSwatch->SetSwatchColor( color, false );
     }
@@ -114,11 +113,10 @@ bool DIALOG_WIRE_BUS_PROPERTIES::TransferDataToWindow()
     }
 
     if( std::all_of( m_items.begin(), m_items.end(),
-            [&]( const SCH_ITEM* item )
-            {
-                return !item->HasLineStroke()
-                        || item->GetStroke().GetLineStyle() == stroke.GetLineStyle();
-            } ) )
+                     [&]( const SCH_ITEM* item )
+                     {
+                         return !item->HasLineStroke() || item->GetStroke().GetLineStyle() == stroke.GetLineStyle();
+                     } ) )
     {
         int style = static_cast<int>( stroke.GetLineStyle() );
 
@@ -136,13 +134,13 @@ bool DIALOG_WIRE_BUS_PROPERTIES::TransferDataToWindow()
     }
 
     if( std::all_of( m_items.begin(), m_items.end(),
-            [&]( const SCH_ITEM* item )
-            {
-                return item->Type() != SCH_JUNCTION_T
-                        || static_cast<const SCH_JUNCTION*>( item )->GetDiameter() == dotSize;
-            } ) )
+                     [&]( const SCH_ITEM* item )
+                     {
+                         return item->Type() != SCH_JUNCTION_T
+                                || static_cast<const SCH_JUNCTION*>( item )->GetDiameter() == dotSize;
+                     } ) )
     {
-        if( dotSize >=0 )
+        if( dotSize >= 0 )
         {
             m_junctionSize.SetValue( dotSize );
         }
@@ -198,7 +196,7 @@ bool DIALOG_WIRE_BUS_PROPERTIES::TransferDataFromWindow()
                 LINE_STYLE lineStyle = LINE_STYLE::DEFAULT;
 
                 size_t lineTypeSelection = m_typeCombo->GetSelection();
-                auto it = lineTypeNames.begin();
+                auto   it = lineTypeNames.begin();
                 std::advance( it, lineTypeSelection );
 
                 if( it != lineTypeNames.end() )
@@ -232,7 +230,6 @@ bool DIALOG_WIRE_BUS_PROPERTIES::TransferDataFromWindow()
         }
     }
 
-    commit.Push( wxString::Format( _( "Edit %s" ), m_items.size() == 1 ? _( "Wire/Bus" )
-                                                                       : _( "Wires/Buses" ) ) );
+    commit.Push( wxString::Format( _( "Edit %s" ), m_items.size() == 1 ? _( "Wire/Bus" ) : _( "Wires/Buses" ) ) );
     return true;
 }

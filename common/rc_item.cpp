@@ -45,8 +45,7 @@ wxString RC_ITEM::GetErrorMessage( bool aTranslate ) const
 
 static wxString showCoord( UNITS_PROVIDER* aUnitsProvider, const VECTOR2I& aPos )
 {
-    return wxString::Format( wxT( "@(%s, %s)" ),
-                             aUnitsProvider->MessageTextFromValue( aPos.x ),
+    return wxString::Format( wxT( "@(%s, %s)" ), aUnitsProvider->MessageTextFromValue( aPos.x ),
                              aUnitsProvider->MessageTextFromValue( aPos.y ) );
 }
 
@@ -57,8 +56,7 @@ void RC_ITEM::AddItem( EDA_ITEM* aItem )
 }
 
 
-void RC_ITEM::SetItems( const EDA_ITEM* aItem, const EDA_ITEM* bItem,
-                        const EDA_ITEM* cItem, const EDA_ITEM* dItem )
+void RC_ITEM::SetItems( const EDA_ITEM* aItem, const EDA_ITEM* bItem, const EDA_ITEM* cItem, const EDA_ITEM* dItem )
 {
     m_ids.clear();
 
@@ -88,12 +86,12 @@ wxString RC_ITEM::getSeverityString( SEVERITY aSeverity )
 
     switch( aSeverity )
     {
-    case RPT_SEVERITY_ERROR:     severity = wxS( "error" );     break;
-    case RPT_SEVERITY_WARNING:   severity = wxS( "warning" );   break;
-    case RPT_SEVERITY_ACTION:    severity = wxS( "action" );    break;
-    case RPT_SEVERITY_INFO:      severity = wxS( "info" );      break;
+    case RPT_SEVERITY_ERROR: severity = wxS( "error" ); break;
+    case RPT_SEVERITY_WARNING: severity = wxS( "warning" ); break;
+    case RPT_SEVERITY_ACTION: severity = wxS( "action" ); break;
+    case RPT_SEVERITY_INFO: severity = wxS( "info" ); break;
     case RPT_SEVERITY_EXCLUSION: severity = wxS( "exclusion" ); break;
-    case RPT_SEVERITY_DEBUG:     severity = wxS( "debug" );     break;
+    case RPT_SEVERITY_DEBUG: severity = wxS( "debug" ); break;
     default:;
     };
 
@@ -174,11 +172,9 @@ void RC_ITEM::GetJsonViolation( RC_JSON::VIOLATION& aViolation, UNITS_PROVIDER* 
         RC_JSON::AFFECTED_ITEM item;
         item.description = getItemDescription( mainItem, 0, aUnitsProvider );
         item.uuid = mainItem->m_Uuid.AsString();
-        item.pos.x = EDA_UNIT_UTILS::UI::ToUserUnit( aUnitsProvider->GetIuScale(),
-                                                     aUnitsProvider->GetUserUnits(),
+        item.pos.x = EDA_UNIT_UTILS::UI::ToUserUnit( aUnitsProvider->GetIuScale(), aUnitsProvider->GetUserUnits(),
                                                      mainItem->GetPosition().x );
-        item.pos.y = EDA_UNIT_UTILS::UI::ToUserUnit( aUnitsProvider->GetIuScale(),
-                                                     aUnitsProvider->GetUserUnits(),
+        item.pos.y = EDA_UNIT_UTILS::UI::ToUserUnit( aUnitsProvider->GetIuScale(), aUnitsProvider->GetUserUnits(),
                                                      mainItem->GetPosition().y );
         aViolation.items.emplace_back( item );
     }
@@ -188,11 +184,9 @@ void RC_ITEM::GetJsonViolation( RC_JSON::VIOLATION& aViolation, UNITS_PROVIDER* 
         RC_JSON::AFFECTED_ITEM item;
         item.description = getItemDescription( auxItem, 1, aUnitsProvider );
         item.uuid = auxItem->m_Uuid.AsString();
-        item.pos.x = EDA_UNIT_UTILS::UI::ToUserUnit( aUnitsProvider->GetIuScale(),
-                                                     aUnitsProvider->GetUserUnits(),
+        item.pos.x = EDA_UNIT_UTILS::UI::ToUserUnit( aUnitsProvider->GetIuScale(), aUnitsProvider->GetUserUnits(),
                                                      auxItem->GetPosition().x );
-        item.pos.y = EDA_UNIT_UTILS::UI::ToUserUnit( aUnitsProvider->GetIuScale(),
-                                                     aUnitsProvider->GetUserUnits(),
+        item.pos.y = EDA_UNIT_UTILS::UI::ToUserUnit( aUnitsProvider->GetIuScale(), aUnitsProvider->GetUserUnits(),
                                                      auxItem->GetPosition().y );
         aViolation.items.emplace_back( item );
     }
@@ -219,7 +213,7 @@ KIID RC_TREE_MODEL::ToUUID( wxDataViewItem aItem )
             break;
 
         case RC_TREE_NODE::MAIN_ITEM: return rc_item->GetMainItemID();
-        case RC_TREE_NODE::AUX_ITEM:  return rc_item->GetAuxItemID();
+        case RC_TREE_NODE::AUX_ITEM: return rc_item->GetAuxItemID();
         case RC_TREE_NODE::AUX_ITEM2: return rc_item->GetAuxItem2ID();
         case RC_TREE_NODE::AUX_ITEM3: return rc_item->GetAuxItem3ID();
         }
@@ -238,8 +232,7 @@ RC_TREE_MODEL::RC_TREE_MODEL( EDA_DRAW_FRAME* aParentFrame, wxDataViewCtrl* aVie
 }
 
 
-RC_TREE_NODE* RC_TREE_MODEL::createNode( RC_TREE_NODE* aParent,
-                                         const std::shared_ptr<RC_ITEM>& aRcItem,
+RC_TREE_NODE* RC_TREE_MODEL::createNode( RC_TREE_NODE* aParent, const std::shared_ptr<RC_ITEM>& aRcItem,
                                          RC_TREE_NODE::NODE_TYPE aType )
 {
     RC_TREE_NODE* node = new RC_TREE_NODE( aParent, aRcItem, aType );
@@ -443,7 +436,7 @@ bool RC_TREE_MODEL::IsContainer( wxDataViewItem const& aItem ) const
 {
     const RC_TREE_NODE* node = ToNode( aItem );
 
-    if( !aItem.IsOk() )    // tree root
+    if( !aItem.IsOk() ) // tree root
         return true;
 
     if( node == nullptr )
@@ -460,10 +453,9 @@ wxDataViewItem RC_TREE_MODEL::GetParent( wxDataViewItem const& aItem ) const
 }
 
 
-unsigned int RC_TREE_MODEL::GetChildren( wxDataViewItem const& aItem,
-                                         wxDataViewItemArray&  aChildren ) const
+unsigned int RC_TREE_MODEL::GetChildren( wxDataViewItem const& aItem, wxDataViewItemArray& aChildren ) const
 {
-    const RC_TREE_NODE* node = ToNode( aItem );
+    const RC_TREE_NODE*               node = ToNode( aItem );
     const std::vector<RC_TREE_NODE*>& children = node ? node->m_Children : m_tree;
 
     if( aItem.IsOk() && !node )
@@ -482,7 +474,7 @@ void RC_TREE_MODEL::GetValue( wxVariant& aVariant, wxDataViewItem const& aItem,
     if( !aItem.IsOk() || m_view->IsFrozen() || m_tree.empty() )
         return;
 
-    const RC_TREE_NODE*            node = ToNode( aItem );
+    const RC_TREE_NODE* node = ToNode( aItem );
 
     if( !node || !node->m_RcItem )
         return;
@@ -527,17 +519,11 @@ void RC_TREE_MODEL::GetValue( wxVariant& aVariant, wxDataViewItem const& aItem,
 
         break;
 
-    case RC_TREE_NODE::AUX_ITEM:
-        item = m_editFrame->ResolveItem( rcItem->GetAuxItemID() );
-        break;
+    case RC_TREE_NODE::AUX_ITEM: item = m_editFrame->ResolveItem( rcItem->GetAuxItemID() ); break;
 
-    case RC_TREE_NODE::AUX_ITEM2:
-        item = m_editFrame->ResolveItem( rcItem->GetAuxItem2ID() );
-        break;
+    case RC_TREE_NODE::AUX_ITEM2: item = m_editFrame->ResolveItem( rcItem->GetAuxItem2ID() ); break;
 
-    case RC_TREE_NODE::AUX_ITEM3:
-        item = m_editFrame->ResolveItem( rcItem->GetAuxItem3ID() );
-        break;
+    case RC_TREE_NODE::AUX_ITEM3: item = m_editFrame->ResolveItem( rcItem->GetAuxItem3ID() ); break;
 
     case RC_TREE_NODE::COMMENT:
         if( marker )
@@ -554,9 +540,8 @@ void RC_TREE_MODEL::GetValue( wxVariant& aVariant, wxDataViewItem const& aItem,
 }
 
 
-bool RC_TREE_MODEL::GetAttr( wxDataViewItem const&   aItem,
-                             unsigned int            aCol [[maybe_unused]],
-                             wxDataViewItemAttr&     aAttr ) const
+bool RC_TREE_MODEL::GetAttr( wxDataViewItem const& aItem, unsigned int aCol [[maybe_unused]],
+                             wxDataViewItemAttr& aAttr ) const
 {
     if( !aItem.IsOk() || m_view->IsFrozen() || m_tree.empty() )
         return false;
@@ -575,8 +560,7 @@ bool RC_TREE_MODEL::GetAttr( wxDataViewItem const&   aItem,
         ret = true;
     }
 
-    if( node->m_RcItem->GetParent()
-            && node->m_RcItem->GetParent()->GetSeverity() == RPT_SEVERITY_EXCLUSION )
+    if( node->m_RcItem->GetParent() && node->m_RcItem->GetParent()->GetSeverity() == RPT_SEVERITY_EXCLUSION )
     {
         wxColour textColour = wxSystemSettings::GetColour( wxSYS_COLOUR_LISTBOXTEXT );
         double   brightness = KIGFX::COLOR4D( textColour ).GetBrightness();
@@ -591,7 +575,7 @@ bool RC_TREE_MODEL::GetAttr( wxDataViewItem const&   aItem,
             aAttr.SetColour( textColour.ChangeLightness( heading ? 170 : 165 ) );
         }
 
-        aAttr.SetItalic( true );   // Strikethrough would be better, if wxWidgets supported it
+        aAttr.SetItalic( true ); // Strikethrough would be better, if wxWidgets supported it
         ret = true;
     }
 
@@ -658,7 +642,7 @@ void RC_TREE_MODEL::DeleteCurrentItem( bool aDeep )
 
 void RC_TREE_MODEL::DeleteItems( bool aCurrentOnly, bool aIncludeExclusions, bool aDeep )
 {
-    RC_TREE_NODE* current_node = m_view ? ToNode( m_view->GetCurrentItem() ) : nullptr;
+    RC_TREE_NODE*                  current_node = m_view ? ToNode( m_view->GetCurrentItem() ) : nullptr;
     const std::shared_ptr<RC_ITEM> current_item = current_node ? current_node->m_RcItem : nullptr;
 
     std::vector<wxDataViewItem> expanded;
@@ -721,7 +705,7 @@ void RC_TREE_MODEL::DeleteItems( bool aCurrentOnly, bool aIncludeExclusions, boo
         if( excluded && !aIncludeExclusions )
             continue;
 
-        if( i < (int) m_tree.size() )   // Careful; tree is truncated for large datasets
+        if( i < (int) m_tree.size() ) // Careful; tree is truncated for large datasets
         {
             wxDataViewItem      markerItem = ToItem( m_tree[i] );
             wxDataViewItemArray childItems;
@@ -760,7 +744,7 @@ void RC_TREE_MODEL::DeleteItems( bool aCurrentOnly, bool aIncludeExclusions, boo
                 m_view->Expand( item );
         }
 
-        wxDataViewItem selItem = ToItem( m_tree[ lastGood ] );
+        wxDataViewItem selItem = ToItem( m_tree[lastGood] );
         m_view->Select( selItem );
 
         // wxEVT_COMMAND_DATAVIEW_SELECTION_CHANGED doesn't get propogated from the Select()

@@ -61,19 +61,17 @@
 
 enum MODELS_TABLE_COLUMNS
 {
-    COL_PROBLEM  = 0,
+    COL_PROBLEM = 0,
     COL_FILENAME = 1,
-    COL_SHOWN    = 2
+    COL_SHOWN = 2
 };
 
 
 wxDEFINE_EVENT( wxCUSTOM_PANEL_SHOWN_EVENT, wxCommandEvent );
 
-PANEL_FP_PROPERTIES_3D_MODEL::PANEL_FP_PROPERTIES_3D_MODEL( PCB_BASE_EDIT_FRAME* aFrame,
-                                                            FOOTPRINT* aFootprint,
-                                                            DIALOG_SHIM* aDialogParent,
-                                                            PANEL_EMBEDDED_FILES* aFilesPanel,
-                                                            wxWindow* aParent ) :
+PANEL_FP_PROPERTIES_3D_MODEL::PANEL_FP_PROPERTIES_3D_MODEL( PCB_BASE_EDIT_FRAME* aFrame, FOOTPRINT* aFootprint,
+                                                            DIALOG_SHIM*          aDialogParent,
+                                                            PANEL_EMBEDDED_FILES* aFilesPanel, wxWindow* aParent ) :
         PANEL_FP_PROPERTIES_3D_MODEL_BASE( aParent ),
         m_parentDialog( aDialogParent ),
         m_frame( aFrame ),
@@ -84,10 +82,11 @@ PANEL_FP_PROPERTIES_3D_MODEL::PANEL_FP_PROPERTIES_3D_MODEL( PCB_BASE_EDIT_FRAME*
     m_splitter1->SetSashPosition( FromDIP( m_splitter1->GetSashPosition() ) );
     m_splitter1->SetMinimumPaneSize( FromDIP( m_splitter1->GetMinimumPaneSize() ) );
 
-    GRID_TRICKS* trick = new GRID_TRICKS( m_modelsGrid, [this]( wxCommandEvent& aEvent )
-                                                        {
-                                                            OnAdd3DRow( aEvent );
-                                                        } );
+    GRID_TRICKS* trick = new GRID_TRICKS( m_modelsGrid,
+                                          [this]( wxCommandEvent& aEvent )
+                                          {
+                                              OnAdd3DRow( aEvent );
+                                          } );
     trick->SetTooltipEnable( COL_PROBLEM );
     m_modelsGrid->PushEventHandler( trick );
     m_modelsGrid->SetupColumnAutosizer( COL_FILENAME );
@@ -97,8 +96,7 @@ PANEL_FP_PROPERTIES_3D_MODEL::PANEL_FP_PROPERTIES_3D_MODEL( PCB_BASE_EDIT_FRAME*
 
     if( cfg && cfg->m_LastFootprint3dDir.IsEmpty() )
     {
-        wxGetEnv( ENV_VAR::GetVersionedEnvVarName( wxS( "3DMODEL_DIR" ) ),
-                  &cfg->m_LastFootprint3dDir );
+        wxGetEnv( ENV_VAR::GetVersionedEnvVarName( wxS( "3DMODEL_DIR" ) ), &cfg->m_LastFootprint3dDir );
     }
 
     // Icon showing warning/error information
@@ -110,31 +108,31 @@ PANEL_FP_PROPERTIES_3D_MODEL::PANEL_FP_PROPERTIES_3D_MODEL( PCB_BASE_EDIT_FRAME*
     attr = new wxGridCellAttr;
 
     attr->SetEditor( new GRID_CELL_RUN_FUNCTION_EDITOR(
-                m_parentDialog,
-                [this]( int aRow, int )
+            m_parentDialog,
+            [this]( int aRow, int )
+            {
+                if( aRow < 0 || aRow >= static_cast<int>( m_shapes3D_list.size() ) )
+                    return;
+
+                FP_3DMODEL model = m_shapes3D_list[aRow];
+
+                if( pick3DModel( m_modelsGrid->GetCellValue( aRow, COL_FILENAME ), model ) )
                 {
-                    if( aRow < 0 || aRow >= static_cast<int>( m_shapes3D_list.size() ) )
-                        return;
-
-                    FP_3DMODEL model = m_shapes3D_list[aRow];
-
-                    if( pick3DModel( m_modelsGrid->GetCellValue( aRow, COL_FILENAME ), model ) )
-                    {
-                        m_modelsGrid->CallAfter(
-                                [this, aRow, model]
-                                {
-                                    m_modelsGrid->DisableCellEditControl();
-                                    set3DModelRow( aRow, model );
-                                } );
-                    }
-                } ) );
+                    m_modelsGrid->CallAfter(
+                            [this, aRow, model]
+                            {
+                                m_modelsGrid->DisableCellEditControl();
+                                set3DModelRow( aRow, model );
+                            } );
+                }
+            } ) );
 
     m_modelsGrid->SetColAttr( COL_FILENAME, attr );
 
     // Show checkbox
     attr = new wxGridCellAttr;
     attr->SetRenderer( new wxGridCellBoolRenderer() );
-    attr->SetReadOnly();    // not really; we delegate interactivity to GRID_TRICKS
+    attr->SetReadOnly(); // not really; we delegate interactivity to GRID_TRICKS
     attr->SetAlignment( wxALIGN_CENTER, wxALIGN_CENTER );
     m_modelsGrid->SetColAttr( COL_SHOWN, attr );
     m_modelsGrid->SetWindowStyleFlag( m_modelsGrid->GetWindowStyle() & ~wxHSCROLL );
@@ -180,7 +178,8 @@ PANEL_FP_PROPERTIES_3D_MODEL::~PANEL_FP_PROPERTIES_3D_MODEL()
     // Unbind OnShowEvent to prevent unnecessary event handling.
     Unbind( wxEVT_SHOW, &PANEL_FP_PROPERTIES_3D_MODEL::onShowEvent, this );
     Unbind( wxEVT_SIZE, &PANEL_FP_PROPERTIES_3D_MODEL::onSize, this );
-    m_splitter1->Unbind( wxEVT_SPLITTER_SASH_POS_CHANGING, &PANEL_FP_PROPERTIES_3D_MODEL::onSashPositionChanging, this );
+    m_splitter1->Unbind( wxEVT_SPLITTER_SASH_POS_CHANGING, &PANEL_FP_PROPERTIES_3D_MODEL::onSashPositionChanging,
+                         this );
     GetParent()->Unbind( wxEVT_NOTEBOOK_PAGE_CHANGED, &PANEL_FP_PROPERTIES_3D_MODEL::onNotebookPageChanged, this );
 
     m_componentHeightCtrl->Unbind( wxEVT_TEXT, &PANEL_FP_PROPERTIES_3D_MODEL::onExtrusionControlChanged, this );
@@ -360,7 +359,7 @@ void PANEL_FP_PROPERTIES_3D_MODEL::ReloadModelsFromFootprint()
     m_shapes3D_list.clear();
     m_modelsGrid->ClearRows();
 
-    wxString origPath, alias, shortPath;
+    wxString           origPath, alias, shortPath;
     FILENAME_RESOLVER* res = PROJECT_PCB::Get3DCacheManager( &m_frame->Prj() )->GetResolver();
 
     for( const FP_3DMODEL& model : m_footprint->Models() )
@@ -462,7 +461,7 @@ void PANEL_FP_PROPERTIES_3D_MODEL::On3DModelCellChanged( wxGridEvent& aEvent )
         }
 
         // Save the filename in the 3D shapes table
-        m_shapes3D_list[ aEvent.GetRow() ].m_Filename = filename;
+        m_shapes3D_list[aEvent.GetRow()].m_Filename = filename;
 
         // Update the validation status
         updateValidateStatus( aEvent.GetRow() );
@@ -471,7 +470,7 @@ void PANEL_FP_PROPERTIES_3D_MODEL::On3DModelCellChanged( wxGridEvent& aEvent )
     {
         wxString showValue = m_modelsGrid->GetCellValue( aEvent.GetRow(), COL_SHOWN );
 
-        m_shapes3D_list[ aEvent.GetRow() ].m_Show = ( showValue == wxT( "1" ) );
+        m_shapes3D_list[aEvent.GetRow()].m_Show = ( showValue == wxT( "1" ) );
     }
 
     m_previewPane->UpdateDummyFootprint();
@@ -479,7 +478,7 @@ void PANEL_FP_PROPERTIES_3D_MODEL::On3DModelCellChanged( wxGridEvent& aEvent )
 }
 
 
-void PANEL_FP_PROPERTIES_3D_MODEL::OnRemove3DModel( wxCommandEvent&  )
+void PANEL_FP_PROPERTIES_3D_MODEL::OnRemove3DModel( wxCommandEvent& )
 {
     if( !m_modelsGrid->CommitPendingChanges() )
         return;
@@ -487,7 +486,7 @@ void PANEL_FP_PROPERTIES_3D_MODEL::OnRemove3DModel( wxCommandEvent&  )
     if( !m_modelsGrid->GetNumberRows() || m_shapes3D_list.empty() )
         return;
 
-    wxArrayInt selectedRows = m_modelsGrid->GetSelectedRows();
+    wxArrayInt            selectedRows = m_modelsGrid->GetSelectedRows();
     wxGridCellCoordsArray selectedCells = m_modelsGrid->GetSelectedCells();
     wxGridCellCoordsArray blockTopLeft = m_modelsGrid->GetSelectionBlockTopLeft();
     wxGridCellCoordsArray blockBottomRight = m_modelsGrid->GetSelectionBlockBottomRight();
@@ -544,7 +543,7 @@ void PANEL_FP_PROPERTIES_3D_MODEL::OnRemove3DModel( wxCommandEvent&  )
     else
         nextSelection = 0;
 
-    select3DModel( nextSelection );       // will clamp index within bounds
+    select3DModel( nextSelection ); // will clamp index within bounds
     m_previewPane->UpdateDummyFootprint();
     m_inSelect = false;
 
@@ -572,7 +571,8 @@ bool PANEL_FP_PROPERTIES_3D_MODEL::pick3DModel( const wxString& aCurrentValue, F
             libraryBasePath = LIBRARY_MANAGER::GetFullURI( *row, true );
         }
 
-        wxString resolved = resolver->ResolvePath( aCurrentValue, libraryBasePath,
+        wxString resolved =
+                resolver->ResolvePath( aCurrentValue, libraryBasePath,
                                        { m_filesPanel->GetLocalFiles(), m_frame->GetBoard()->GetEmbeddedFiles() } );
         wxFileName currentFile( resolved );
 
@@ -649,16 +649,19 @@ bool PANEL_FP_PROPERTIES_3D_MODEL::pick3DModel( const wxString& aCurrentValue, F
 
     long filterIndex = 0;
     project.GetRString( PROJECT::VIEWER_3D_FILTER_INDEX ).ToLong( &filterIndex );
-    options.filterIndex = filterCount > 0
-                                  ? static_cast<int>( std::clamp( filterIndex, 0L,
-                                                                  static_cast<long>( filterCount - 1 ) ) )
-                                  : 0;
+    options.filterIndex =
+            filterCount > 0 ? static_cast<int>( std::clamp( filterIndex, 0L, static_cast<long>( filterCount - 1 ) ) )
+                            : 0;
 
     NATIVE_MODEL_FILE_PICKER_RESULT selected;
 
     struct MODAL_SCOPE
     {
-        explicit MODAL_SCOPE( DIALOG_SHIM* aDialog ) : dialog( aDialog ) { dialog->PrepareForModalSubDialog(); }
+        explicit MODAL_SCOPE( DIALOG_SHIM* aDialog ) :
+                dialog( aDialog )
+        {
+            dialog->PrepareForModalSubDialog();
+        }
         ~MODAL_SCOPE() { dialog->CleanupAfterModalSubDialog(); }
         DIALOG_SHIM* dialog;
     };
@@ -703,8 +706,7 @@ bool PANEL_FP_PROPERTIES_3D_MODEL::pick3DModel( const wxString& aCurrentValue, F
 
 void PANEL_FP_PROPERTIES_3D_MODEL::set3DModelRow( int aRow, const FP_3DMODEL& aModel )
 {
-    wxCHECK_RET( aRow >= 0 && aRow < static_cast<int>( m_shapes3D_list.size() ),
-                 wxS( "invalid 3D model row" ) );
+    wxCHECK_RET( aRow >= 0 && aRow < static_cast<int>( m_shapes3D_list.size() ), wxS( "invalid 3D model row" ) );
 
     m_shapes3D_list[aRow] = aModel;
     wxString displayName = aModel.m_Filename;
@@ -748,7 +750,7 @@ void PANEL_FP_PROPERTIES_3D_MODEL::updateConfiguredPathChoices()
 }
 
 
-void PANEL_FP_PROPERTIES_3D_MODEL::OnAdd3DModel( wxCommandEvent&  )
+void PANEL_FP_PROPERTIES_3D_MODEL::OnAdd3DModel( wxCommandEvent& )
 {
     if( !m_modelsGrid->CommitPendingChanges() )
         return;
@@ -775,7 +777,7 @@ void PANEL_FP_PROPERTIES_3D_MODEL::OnAdd3DModel( wxCommandEvent&  )
 }
 
 
-void PANEL_FP_PROPERTIES_3D_MODEL::OnAdd3DRow( wxCommandEvent&  )
+void PANEL_FP_PROPERTIES_3D_MODEL::OnAdd3DRow( wxCommandEvent& )
 {
     m_modelsGrid->OnAddRow(
             [&]() -> std::pair<int, int>
@@ -801,7 +803,7 @@ void PANEL_FP_PROPERTIES_3D_MODEL::OnAdd3DRow( wxCommandEvent&  )
 
 void PANEL_FP_PROPERTIES_3D_MODEL::updateValidateStatus( int aRow )
 {
-    int icon = 0;
+    int      icon = 0;
     wxString errStr;
     wxString filename = m_modelsGrid->GetCellValue( aRow, COL_FILENAME );
 
@@ -815,35 +817,35 @@ void PANEL_FP_PROPERTIES_3D_MODEL::updateValidateStatus( int aRow )
 
     switch( validateModelExists( filename ) )
     {
-        case MODEL_VALIDATE_ERRORS::MODEL_NO_ERROR:
-            icon   = 0;
-            errStr = "";
-            break;
+    case MODEL_VALIDATE_ERRORS::MODEL_NO_ERROR:
+        icon = 0;
+        errStr = "";
+        break;
 
-        case MODEL_VALIDATE_ERRORS::NO_FILENAME:
-            icon   = wxICON_WARNING;
-            errStr = _( "No filename entered" );
-            break;
+    case MODEL_VALIDATE_ERRORS::NO_FILENAME:
+        icon = wxICON_WARNING;
+        errStr = _( "No filename entered" );
+        break;
 
-        case MODEL_VALIDATE_ERRORS::ILLEGAL_FILENAME:
-            icon   = wxICON_ERROR;
-            errStr = _( "Illegal filename" );
-            break;
+    case MODEL_VALIDATE_ERRORS::ILLEGAL_FILENAME:
+        icon = wxICON_ERROR;
+        errStr = _( "Illegal filename" );
+        break;
 
-        case MODEL_VALIDATE_ERRORS::RESOLVE_FAIL:
-            icon   = wxICON_ERROR;
-            errStr = _( "File not found" );
-            break;
+    case MODEL_VALIDATE_ERRORS::RESOLVE_FAIL:
+        icon = wxICON_ERROR;
+        errStr = _( "File not found" );
+        break;
 
-        case MODEL_VALIDATE_ERRORS::OPEN_FAIL:
-            icon   = wxICON_ERROR;
-            errStr = _( "Unable to open file" );
-            break;
+    case MODEL_VALIDATE_ERRORS::OPEN_FAIL:
+        icon = wxICON_ERROR;
+        errStr = _( "Unable to open file" );
+        break;
 
-        default:
-            icon   = wxICON_ERROR;
-            errStr = _( "Unknown error" );
-            break;
+    default:
+        icon = wxICON_ERROR;
+        errStr = _( "Unknown error" );
+        break;
     }
 
     m_modelsGrid->SetCellValue( aRow, COL_PROBLEM, errStr );
@@ -920,7 +922,11 @@ void PANEL_FP_PROPERTIES_3D_MODEL::onShowEvent( wxShowEvent& aEvent )
     aEvent.Skip();
 
     if( aEvent.IsShown() )
-        CallAfter( [this] { setDefaultSashPosition(); } );
+        CallAfter(
+                [this]
+                {
+                    setDefaultSashPosition();
+                } );
 }
 
 
@@ -978,14 +984,17 @@ void PANEL_FP_PROPERTIES_3D_MODEL::onNotebookPageChanged( wxBookCtrlEvent& aEven
     {
         // Native notebooks do not consistently emit show events when hiding their pages.
         const int selected = aEvent.GetSelection();
-        bool      isSelected = selected >= 0
-                                    && selected < static_cast<int>( notebook->GetPageCount() )
-                                    && notebook->GetPage( selected ) == this;
+        bool      isSelected = selected >= 0 && selected < static_cast<int>( notebook->GetPageCount() )
+                               && notebook->GetPage( selected ) == this;
 
         postCustomPanelShownEventWithPredicate( isSelected );
 
         if( isSelected )
-            CallAfter( [this] { setDefaultSashPosition(); } );
+            CallAfter(
+                    [this]
+                    {
+                        setDefaultSashPosition();
+                    } );
     }
 
     aEvent.Skip();

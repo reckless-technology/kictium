@@ -41,14 +41,11 @@ int CN_ITEM::AnchorCount() const
     switch( m_parent->Type() )
     {
     case PCB_TRACE_T:
-    case PCB_ARC_T:
-        return 2;  // start and end
+    case PCB_ARC_T: return 2; // start and end
 
-    case PCB_SHAPE_T:
-        return m_anchors.size();
+    case PCB_SHAPE_T: return m_anchors.size();
 
-    default:
-        return 1;
+    default: return 1;
     }
 }
 
@@ -60,8 +57,7 @@ const VECTOR2I CN_ITEM::GetAnchor( int n ) const
 
     switch( m_parent->Type() )
     {
-    case PCB_PAD_T:
-        return static_cast<PAD*>( m_parent )->GetPosition();
+    case PCB_PAD_T: return static_cast<PAD*>( m_parent )->GetPosition();
 
     case PCB_TRACE_T:
     case PCB_ARC_T:
@@ -70,15 +66,11 @@ const VECTOR2I CN_ITEM::GetAnchor( int n ) const
         else
             return static_cast<const PCB_TRACK*>( m_parent )->GetEnd();
 
-    case PCB_VIA_T:
-        return static_cast<const PCB_VIA*>( m_parent )->GetStart();
+    case PCB_VIA_T: return static_cast<const PCB_VIA*>( m_parent )->GetStart();
 
-    case PCB_SHAPE_T:
-        return ( n < static_cast<int>( m_anchors.size() ) ) ? m_anchors[n]->Pos() : VECTOR2I();
+    case PCB_SHAPE_T: return ( n < static_cast<int>( m_anchors.size() ) ) ? m_anchors[n]->Pos() : VECTOR2I();
 
-    default:
-        UNIMPLEMENTED_FOR( m_parent->GetClass() );
-        return VECTOR2I();
+    default: UNIMPLEMENTED_FOR( m_parent->GetClass() ); return VECTOR2I();
     }
 }
 
@@ -132,55 +124,58 @@ bool CN_ZONE_LAYER::HasSingleConnection()
 
 void CN_ITEM::RemoveInvalidRefs()
 {
-    std::erase_if( m_connected, []( const CN_ITEM* item ) { return !item->Valid(); } );
+    std::erase_if( m_connected,
+                   []( const CN_ITEM* item )
+                   {
+                       return !item->Valid();
+                   } );
 }
 
 
 CN_ITEM* CN_LIST::Add( PAD* pad )
 {
     if( !pad->IsOnCopperLayer() )
-         return nullptr;
+        return nullptr;
 
     auto item = new CN_ITEM( pad, false, 1 );
 
     std::set<VECTOR2I> uniqueAnchors;
     pad->Padstack().ForEachUniqueLayer(
-        [&]( PCB_LAYER_ID aLayer )
-        {
-            uniqueAnchors.insert( pad->ShapePos( aLayer ) );
-        } );
+            [&]( PCB_LAYER_ID aLayer )
+            {
+                uniqueAnchors.insert( pad->ShapePos( aLayer ) );
+            } );
 
     for( const VECTOR2I& anchor : uniqueAnchors )
         item->AddAnchor( anchor );
 
-     item->SetLayers( F_Cu, B_Cu );
+    item->SetLayers( F_Cu, B_Cu );
 
-     switch( pad->GetAttribute() )
-     {
-     case PAD_ATTRIB::SMD:
-     case PAD_ATTRIB::NPTH:
-     case PAD_ATTRIB::CONN:
-     case PAD_ATTRIB::NON_COMPONENT:
-     {
+    switch( pad->GetAttribute() )
+    {
+    case PAD_ATTRIB::SMD:
+    case PAD_ATTRIB::NPTH:
+    case PAD_ATTRIB::CONN:
+    case PAD_ATTRIB::NON_COMPONENT:
+    {
         LSEQ lmsk = pad->GetLayerSet().CuStack();
 
         if( !lmsk.empty() )
             item->SetLayer( lmsk.front() );
 
-         break;
-     }
+        break;
+    }
 
-     default:
-         break;
-     }
+    default: break;
+    }
 
-     addItemtoTree( item );
-     appendItem( item );
+    addItemtoTree( item );
+    appendItem( item );
 
-     // Re-mark dirty after tree insertion since BBox() clears the dirty flag
-     item->SetDirty( true );
-     SetDirty();
-     return item;
+    // Re-mark dirty after tree insertion since BBox() clears the dirty flag
+    item->SetDirty( true );
+    SetDirty();
+    return item;
 }
 
 
@@ -296,7 +291,7 @@ void CN_LIST::RemoveInvalidItems( std::vector<CN_ITEM*>& aGarbage )
                                     {
                                         if( !item->Valid() )
                                         {
-                                            aGarbage.push_back ( item );
+                                            aGarbage.push_back( item );
                                             return true;
                                         }
 
@@ -334,7 +329,7 @@ bool CN_ANCHOR::Valid() const
 
 bool CN_ANCHOR::Dirty() const
 {
-    return !Valid() ||  m_item->Dirty();
+    return !Valid() || m_item->Dirty();
 }
 
 
@@ -447,7 +442,8 @@ bool CN_CLUSTER::Contains( const BOARD_CONNECTED_ITEM* aItem )
                          [&aItem]( const CN_ITEM* item )
                          {
                              return item->Valid() && item->Parent() == aItem;
-                         } ) != m_items.end();
+                         } )
+           != m_items.end();
 }
 
 
@@ -455,16 +451,10 @@ void CN_CLUSTER::Dump()
 {
     for( CN_ITEM* item : m_items )
     {
-        wxLogTrace( wxT( "CN" ), wxT( " - item : %p bitem : %p type : %d inet %s\n" ),
-                    item,
-                    item->Parent(),
-                    item->Parent()->Type(),
-                    (const char*) item->Parent()->GetNetname().c_str() );
-        wxLogTrace( wxT( "CN" ), wxT( "- item : %p bitem : %p type : %d inet %s\n" ),
-                    item,
-                    item->Parent(),
-                    item->Parent()->Type(),
-                    (const char*) item->Parent()->GetNetname().c_str() );
+        wxLogTrace( wxT( "CN" ), wxT( " - item : %p bitem : %p type : %d inet %s\n" ), item, item->Parent(),
+                    item->Parent()->Type(), (const char*) item->Parent()->GetNetname().c_str() );
+        wxLogTrace( wxT( "CN" ), wxT( "- item : %p bitem : %p type : %d inet %s\n" ), item, item->Parent(),
+                    item->Parent()->Type(), (const char*) item->Parent()->GetNetname().c_str() );
         item->Dump();
     }
 }

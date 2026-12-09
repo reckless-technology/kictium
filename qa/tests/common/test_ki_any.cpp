@@ -56,61 +56,59 @@ using ki::any_cast;
 // Exception hierarchy
 //////////////////////////////////////////
 ///
-static_assert(std::is_base_of<std::bad_cast, ki::bad_any_cast>::value,
-          "ki::bad_any_cast must derive from std::bad_cast");
+static_assert( std::is_base_of<std::bad_cast, ki::bad_any_cast>::value,
+               "ki::bad_any_cast must derive from std::bad_cast" );
 
 //////////////////////////////////////////
 // Type requirements
 //////////////////////////////////////////
 
-static_assert(std::is_assignable<any&, int>::value);
-static_assert(!std::is_assignable<any&, std::unique_ptr<int>>::value);
-static_assert(std::is_constructible<any, int>::value);
-static_assert(!std::is_constructible<any, std::unique_ptr<int>>::value);
-static_assert(!std::is_assignable<any&, const std::unique_ptr<int>&>::value);
-static_assert(!std::is_constructible<any&, const std::unique_ptr<int>&>::value);
-static_assert(!std::is_assignable<any&, std::unique_ptr<int>&>::value);
-static_assert(!std::is_constructible<any&, std::unique_ptr<int>&>::value);
+static_assert( std::is_assignable<any&, int>::value );
+static_assert( !std::is_assignable<any&, std::unique_ptr<int>>::value );
+static_assert( std::is_constructible<any, int>::value );
+static_assert( !std::is_constructible<any, std::unique_ptr<int>>::value );
+static_assert( !std::is_assignable<any&, const std::unique_ptr<int>&>::value );
+static_assert( !std::is_constructible<any&, const std::unique_ptr<int>&>::value );
+static_assert( !std::is_assignable<any&, std::unique_ptr<int>&>::value );
+static_assert( !std::is_constructible<any&, std::unique_ptr<int>&>::value );
 
 struct NoDefaultCtor
 {
     NoDefaultCtor() = delete;
 };
 
-static_assert(!std::is_constructible_v<any,
-          std::in_place_type_t<NoDefaultCtor>>);
+static_assert( !std::is_constructible_v<any, std::in_place_type_t<NoDefaultCtor>> );
 
-static_assert(!std::is_constructible_v<any,
-          std::in_place_type_t<NoDefaultCtor>&>);
+static_assert( !std::is_constructible_v<any, std::in_place_type_t<NoDefaultCtor>&> );
 
-static_assert(!std::is_constructible_v<any,
-          std::in_place_type_t<NoDefaultCtor>&&>);
+static_assert( !std::is_constructible_v<any, std::in_place_type_t<NoDefaultCtor>&&> );
 
-static_assert(!std::is_constructible_v<any,
-          const std::in_place_type_t<NoDefaultCtor>&>);
+static_assert( !std::is_constructible_v<any, const std::in_place_type_t<NoDefaultCtor>&> );
 
-static_assert(!std::is_constructible_v<any,
-          const std::in_place_type_t<NoDefaultCtor>&&>);
+static_assert( !std::is_constructible_v<any, const std::in_place_type_t<NoDefaultCtor>&&> );
 
 static_assert( std::is_copy_constructible_v<std::tuple<any>> );
 
 namespace
 {
-struct A {
-    A(const A&) = default;
-    explicit A(any value);
+struct A
+{
+    A( const A& ) = default;
+    explicit A( any value );
 };
 } // namespace
-static_assert(std::is_copy_constructible_v<A>);
+static_assert( std::is_copy_constructible_v<A> );
 
 BOOST_AUTO_TEST_SUITE( ki_any )
 
-struct combined {
-    std::vector<int> v;
+struct combined
+{
+    std::vector<int>     v;
     std::tuple<int, int> t;
-    template<class... Args>
-    combined(std::initializer_list<int> il, Args&&... args)
-      : v(il), t(std::forward<Args>(args)...)
+    template <class... Args>
+    combined( std::initializer_list<int> il, Args&&... args ) :
+            v( il ),
+            t( std::forward<Args>( args )... )
     {
     }
 };
@@ -118,51 +116,54 @@ struct combined {
 
 BOOST_AUTO_TEST_CASE( AnyCast_1 )
 {
-    using std::string;
     using std::strcmp;
+    using std::string;
 
-    any x(5);                                   // x holds int
-    BOOST_CHECK(any_cast<int>(x) == 5);              // cast to value
-    any_cast<int&>(x) = 10;                     // cast to reference
-    BOOST_CHECK(any_cast<int>(x) == 10);
+    any x( 5 );                             // x holds int
+    BOOST_CHECK( any_cast<int>( x ) == 5 ); // cast to value
+    any_cast<int&>( x ) = 10;               // cast to reference
+    BOOST_CHECK( any_cast<int>( x ) == 10 );
 
-    x = "Meow";                                 // x holds const char*
-    BOOST_CHECK(strcmp(any_cast<const char*>(x), "Meow") == 0);
-    any_cast<const char*&>(x) = "Harry";
-    BOOST_CHECK(strcmp(any_cast<const char*>(x), "Harry") == 0);
+    x = "Meow"; // x holds const char*
+    BOOST_CHECK( strcmp( any_cast<const char*>( x ), "Meow" ) == 0 );
+    any_cast<const char*&>( x ) = "Harry";
+    BOOST_CHECK( strcmp( any_cast<const char*>( x ), "Harry" ) == 0 );
 
-    x = string("Meow");                         // x holds string
-    string s, s2("Jane");
-    s = std::move(any_cast<string&>(x));             // move from any
-    BOOST_CHECK(s == "Meow");
-    any_cast<string&>(x) = std::move(s2);            // move to any
-    BOOST_CHECK(any_cast<const string&>(x) == "Jane");
+    x = string( "Meow" ); // x holds string
+    string s, s2( "Jane" );
+    s = std::move( any_cast<string&>( x ) ); // move from any
+    BOOST_CHECK( s == "Meow" );
+    any_cast<string&>( x ) = std::move( s2 ); // move to any
+    BOOST_CHECK( any_cast<const string&>( x ) == "Jane" );
 
-    string cat("Meow");
-    const any y(cat);                           // const y holds string
-    BOOST_CHECK(any_cast<const string&>(y) == cat);
+    string    cat( "Meow" );
+    const any y( cat ); // const y holds string
+    BOOST_CHECK( any_cast<const string&>( y ) == cat );
 }
 
 
 BOOST_AUTO_TEST_CASE( AnyCast_2 )
 {
     using ki::bad_any_cast;
-    any x(1);
-    auto p = any_cast<double>(&x);
-    BOOST_CHECK(p == nullptr);
+    any  x( 1 );
+    auto p = any_cast<double>( &x );
+    BOOST_CHECK( p == nullptr );
 
     x = 1.0;
-    p = any_cast<double>(&x);
-    BOOST_CHECK(p != nullptr);
+    p = any_cast<double>( &x );
+    BOOST_CHECK( p != nullptr );
 
     x = any();
-    p = any_cast<double>(&x);
-    BOOST_CHECK(p == nullptr);
+    p = any_cast<double>( &x );
+    BOOST_CHECK( p == nullptr );
 
-    try {
-        any_cast<double>(x);
-        BOOST_CHECK(false);
-    } catch (const bad_any_cast&) {
+    try
+    {
+        any_cast<double>( x );
+        BOOST_CHECK( false );
+    }
+    catch( const bad_any_cast& )
+    {
     }
 }
 
@@ -172,19 +173,16 @@ BOOST_AUTO_TEST_CASE( AnyCast_3 )
 {
     struct MoveEnabled
     {
-        MoveEnabled(MoveEnabled&&)
-        {
-            ++move_count;
-        }
+        MoveEnabled( MoveEnabled&& ) { ++move_count; }
         MoveEnabled() = default;
-        MoveEnabled(const MoveEnabled&) = default;
+        MoveEnabled( const MoveEnabled& ) = default;
     };
     MoveEnabled m;
-    any_cast<MoveEnabled>(any(m));
-    BOOST_CHECK(move_count == 1);
+    any_cast<MoveEnabled>( any( m ) );
+    BOOST_CHECK( move_count == 1 );
     any a( m );
     any_cast<MoveEnabled&&>( std::move( a ) );
-    BOOST_CHECK(move_count == 1);
+    BOOST_CHECK( move_count == 1 );
 }
 
 
@@ -193,22 +191,23 @@ BOOST_AUTO_TEST_CASE( AnyCast_4 )
     struct ExplicitCopy
     {
         ExplicitCopy() = default;
-        explicit ExplicitCopy(const ExplicitCopy&) = default;
+        explicit ExplicitCopy( const ExplicitCopy& ) = default;
     };
     any x = ExplicitCopy();
-    any_cast<ExplicitCopy>(x);
-    any_cast<ExplicitCopy>(std::move(x));
+    any_cast<ExplicitCopy>( x );
+    any_cast<ExplicitCopy>( std::move( x ) );
 }
 
 
 BOOST_AUTO_TEST_CASE( AnyCast_5 )
 {
-    struct noncopyable {
-        noncopyable(noncopyable const&) = delete;
+    struct noncopyable
+    {
+        noncopyable( noncopyable const& ) = delete;
     };
 
-    any a;
-    auto p = any_cast<noncopyable>(&a);
+    any  a;
+    auto p = any_cast<noncopyable>( &a );
     BOOST_CHECK( p == nullptr );
 }
 
@@ -218,12 +217,12 @@ BOOST_AUTO_TEST_CASE( AnyCast_6 )
     // The contained value of a std::any is always an object type,
     // but any_cast does not forbid checking for function types.
 
-    any a(1);
-    void (*p1)() = any_cast<void()>(&a);
+    any a( 1 );
+    void ( *p1 )() = any_cast<void()>( &a );
     BOOST_CHECK( p1 == nullptr );
-    int (*p2)(int) = any_cast<int(int)>(&a);
+    int ( *p2 )( int ) = any_cast<int( int )>( &a );
     BOOST_CHECK( p2 == nullptr );
-    int (*p3)() = any_cast<int()>(&std::as_const(a));
+    int ( *p3 )() = any_cast<int()>( &std::as_const( a ) );
     BOOST_CHECK( p3 == nullptr );
 
     BOOST_CHECK_THROW( any_cast<int ( & )()>( a ), ki::bad_any_cast );
@@ -235,51 +234,51 @@ BOOST_AUTO_TEST_CASE( AnyCast_6 )
 BOOST_AUTO_TEST_CASE( AnyCast_7 )
 {
     int arr[3];
-    any a(arr);
+    any a( arr );
 
-    BOOST_CHECK( a.type() == typeid(int*) );	// contained value is decayed
-    int (*p1)[3] = any_cast<int[3]>(&a);
-    BOOST_CHECK( a.type() != typeid(int[3]) ); // so any_cast should return nullptr
+    BOOST_CHECK( a.type() == typeid( int* ) ); // contained value is decayed
+    int ( *p1 )[3] = any_cast<int[3]>( &a );
+    BOOST_CHECK( a.type() != typeid( int[3] ) ); // so any_cast should return nullptr
     BOOST_CHECK( p1 == nullptr );
-    int (*p2)[] = any_cast<int[]>(&a);
-    BOOST_CHECK( a.type() != typeid(int[]) );	// so any_cast should return nullptr
+    int ( *p2 )[] = any_cast<int[]>( &a );
+    BOOST_CHECK( a.type() != typeid( int[] ) ); // so any_cast should return nullptr
     BOOST_CHECK( p2 == nullptr );
-    const int (*p3)[] = any_cast<int[]>(&std::as_const(a));
+    const int ( *p3 )[] = any_cast<int[]>( &std::as_const( a ) );
     BOOST_CHECK( p3 == nullptr );
 }
 
 
 struct LocationAware
 {
-    LocationAware() { }
-    ~LocationAware() { BOOST_CHECK(self == this); }
-    LocationAware(const LocationAware&) { }
-    LocationAware& operator=(const LocationAware&) { return *this; }
-    LocationAware(LocationAware&&) noexcept { }
-    LocationAware& operator=(LocationAware&&) noexcept { return *this; }
+    LocationAware() {}
+    ~LocationAware() { BOOST_CHECK( self == this ); }
+    LocationAware( const LocationAware& ) {}
+    LocationAware& operator=( const LocationAware& ) { return *this; }
+    LocationAware( LocationAware&& ) noexcept {}
+    LocationAware& operator=( LocationAware&& ) noexcept { return *this; }
 
     void* const self = this;
 };
-static_assert(std::is_nothrow_move_constructible<LocationAware>::value, "");
-static_assert(!std::is_trivially_copyable<LocationAware>::value, "");
+static_assert( std::is_nothrow_move_constructible<LocationAware>::value, "" );
+static_assert( !std::is_trivially_copyable<LocationAware>::value, "" );
 
 
 BOOST_AUTO_TEST_CASE( NonTrivialType_1 )
 {
     LocationAware l;
-    any a = l;
+    any           a = l;
 }
 
 
 BOOST_AUTO_TEST_CASE( NonTrivialType_2 )
 {
     LocationAware l;
-    any a = l;
-    any b = a;
+    any           a = l;
+    any           b = a;
     {
-        any tmp = std::move(a);
-        a = std::move(b);
-        b = std::move(tmp);
+        any tmp = std::move( a );
+        a = std::move( b );
+        b = std::move( tmp );
     }
 }
 
@@ -287,52 +286,50 @@ BOOST_AUTO_TEST_CASE( NonTrivialType_2 )
 BOOST_AUTO_TEST_CASE( NonTrivialType_3 )
 {
     LocationAware l;
-    any a = l;
-    any b = a;
-    swap(a, b);
+    any           a = l;
+    any           b = a;
+    swap( a, b );
 }
 
 
 BOOST_AUTO_TEST_CASE( MakeAny )
 {
     const int i = 42;
-    auto o = ki::make_any<int>(i);
-    int& i2 = any_cast<int&>(o);
+    auto      o = ki::make_any<int>( i );
+    int&      i2 = any_cast<int&>( o );
     BOOST_CHECK( i2 == 42 );
     BOOST_CHECK( &i2 != &i );
-    auto o2 = ki::make_any<std::tuple<int, int>>(1, 2);
-    std::tuple<int, int>& t = any_cast<std::tuple<int, int>&>(o2);
-    BOOST_CHECK( std::get<0>(t) == 1 && std::get<1>(t) == 2);
-    auto o3 = ki::make_any<std::vector<int>>({42, 666});
-    std::vector<int>& v = any_cast<std::vector<int>&>(o3);
-    BOOST_CHECK(v[0] == 42 && v[1] == 666);
-    auto o4 = ki::make_any<combined>({42, 666});
-    combined& c = any_cast<combined&>(o4);
-    BOOST_CHECK(c.v[0] == 42 && c.v[1] == 666
-       && std::get<0>(c.t) == 0 && std::get<1>(c.t) == 0 );
-    auto o5 = ki::make_any<combined>({1, 2}, 3, 4);
-    combined& c2 = any_cast<combined&>(o5);
-    BOOST_CHECK(c2.v[0] == 1 && c2.v[1] == 2
-       && std::get<0>(c2.t) == 3 && std::get<1>(c2.t) == 4 );
+    auto                  o2 = ki::make_any<std::tuple<int, int>>( 1, 2 );
+    std::tuple<int, int>& t = any_cast<std::tuple<int, int>&>( o2 );
+    BOOST_CHECK( std::get<0>( t ) == 1 && std::get<1>( t ) == 2 );
+    auto              o3 = ki::make_any<std::vector<int>>( { 42, 666 } );
+    std::vector<int>& v = any_cast<std::vector<int>&>( o3 );
+    BOOST_CHECK( v[0] == 42 && v[1] == 666 );
+    auto      o4 = ki::make_any<combined>( { 42, 666 } );
+    combined& c = any_cast<combined&>( o4 );
+    BOOST_CHECK( c.v[0] == 42 && c.v[1] == 666 && std::get<0>( c.t ) == 0 && std::get<1>( c.t ) == 0 );
+    auto      o5 = ki::make_any<combined>( { 1, 2 }, 3, 4 );
+    combined& c2 = any_cast<combined&>( o5 );
+    BOOST_CHECK( c2.v[0] == 1 && c2.v[1] == 2 && std::get<0>( c2.t ) == 3 && std::get<1>( c2.t ) == 4 );
 }
 
 
 BOOST_AUTO_TEST_CASE( TypeObserver )
 {
     any x;
-    BOOST_CHECK( x.type() == typeid(void) );
+    BOOST_CHECK( x.type() == typeid( void ) );
     x = 1;
-    BOOST_CHECK( x.type() == typeid(int) );
+    BOOST_CHECK( x.type() == typeid( int ) );
     x = any();
-    BOOST_CHECK( x.type() == typeid(void) );
+    BOOST_CHECK( x.type() == typeid( void ) );
 }
 
 
 BOOST_AUTO_TEST_CASE( Swap )
 {
-    any x(1);
+    any x( 1 );
     any y;
-    swap(x, y);
+    swap( x, y );
     BOOST_CHECK( !x.has_value() );
     BOOST_CHECK( y.has_value() );
 }
@@ -340,12 +337,12 @@ BOOST_AUTO_TEST_CASE( Swap )
 
 BOOST_AUTO_TEST_CASE( Modifiers )
 {
-    any x(1);
+    any x( 1 );
     any y;
-    x.swap(y);
+    x.swap( y );
     BOOST_CHECK( !x.has_value() );
     BOOST_CHECK( y.has_value() );
-    x.swap(y);
+    x.swap( y );
     BOOST_CHECK( x.has_value() );
     BOOST_CHECK( !y.has_value() );
 
@@ -357,32 +354,30 @@ BOOST_AUTO_TEST_CASE( Modifiers )
 BOOST_AUTO_TEST_CASE( Construction_InPlace_1 )
 {
     const int i = 42;
-    any o(std::in_place_type<int>, i);
-    int& i2 = any_cast<int&>(o);
+    any       o( std::in_place_type<int>, i );
+    int&      i2 = any_cast<int&>( o );
     BOOST_CHECK( i2 == 42 );
     BOOST_CHECK( &i2 != &i );
-    any o2(std::in_place_type<std::tuple<int, int>>, 1, 2);
-    std::tuple<int, int>& t = any_cast<std::tuple<int, int>&>(o2);
-    BOOST_CHECK( std::get<0>(t) == 1 && std::get<1>(t) == 2);
-    any o3(std::in_place_type<std::vector<int>>, {42, 666});
-    std::vector<int>& v = any_cast<std::vector<int>&>(o3);
-    BOOST_CHECK(v[0] == 42 && v[1] == 666);
-    any o4(std::in_place_type<combined>, {42, 666});
-    combined& c = any_cast<combined&>(o4);
-    BOOST_CHECK(c.v[0] == 42 && c.v[1] == 666
-       && std::get<0>(c.t) == 0 && std::get<1>(c.t) == 0 );
-    any o5(std::in_place_type<combined>, {1, 2}, 3, 4);
-    combined& c2 = any_cast<combined&>(o5);
-    BOOST_CHECK(c2.v[0] == 1 && c2.v[1] == 2
-       && std::get<0>(c2.t) == 3 && std::get<1>(c2.t) == 4 );
-    any o6(std::in_place_type<int&>, i);
-    BOOST_CHECK(o6.type() == o.type());
-    any o7(std::in_place_type<void()>, nullptr);
-    any o8(std::in_place_type<void(*)()>, nullptr);
-    BOOST_CHECK(o7.type() == o8.type());
-    any o9(std::in_place_type<char(&)[42]>, nullptr);
-    any o10(std::in_place_type<char*>, nullptr);
-    BOOST_CHECK(o9.type() == o10.type());
+    any                   o2( std::in_place_type<std::tuple<int, int>>, 1, 2 );
+    std::tuple<int, int>& t = any_cast<std::tuple<int, int>&>( o2 );
+    BOOST_CHECK( std::get<0>( t ) == 1 && std::get<1>( t ) == 2 );
+    any               o3( std::in_place_type<std::vector<int>>, { 42, 666 } );
+    std::vector<int>& v = any_cast<std::vector<int>&>( o3 );
+    BOOST_CHECK( v[0] == 42 && v[1] == 666 );
+    any       o4( std::in_place_type<combined>, { 42, 666 } );
+    combined& c = any_cast<combined&>( o4 );
+    BOOST_CHECK( c.v[0] == 42 && c.v[1] == 666 && std::get<0>( c.t ) == 0 && std::get<1>( c.t ) == 0 );
+    any       o5( std::in_place_type<combined>, { 1, 2 }, 3, 4 );
+    combined& c2 = any_cast<combined&>( o5 );
+    BOOST_CHECK( c2.v[0] == 1 && c2.v[1] == 2 && std::get<0>( c2.t ) == 3 && std::get<1>( c2.t ) == 4 );
+    any o6( std::in_place_type<int&>, i );
+    BOOST_CHECK( o6.type() == o.type() );
+    any o7( std::in_place_type<void()>, nullptr );
+    any o8( std::in_place_type<void ( * )()>, nullptr );
+    BOOST_CHECK( o7.type() == o8.type() );
+    any o9( std::in_place_type<char ( & )[42]>, nullptr );
+    any o10( std::in_place_type<char*>, nullptr );
+    BOOST_CHECK( o9.type() == o10.type() );
 }
 
 bool moved = false;
@@ -391,79 +386,79 @@ bool copied = false;
 struct X
 {
     X() = default;
-    X(const X&) { copied = true; }
-    X(X&&) { moved = true; }
+    X( const X& ) { copied = true; }
+    X( X&& ) { moved = true; }
 };
 
 struct X2
 {
     X2() = default;
-    X2(const X2&) { copied = true; }
-    X2(X2&&) noexcept { moved = true; }
+    X2( const X2& ) { copied = true; }
+    X2( X2&& ) noexcept { moved = true; }
 };
 
 
 BOOST_AUTO_TEST_CASE( Construction_Basic_1 )
 {
     moved = false;
-    X x;
-    any a1(x);
-    BOOST_CHECK(moved == false);
-    any a2(std::move(x));
-    BOOST_CHECK(moved == true);
+    X   x;
+    any a1( x );
+    BOOST_CHECK( moved == false );
+    any a2( std::move( x ) );
+    BOOST_CHECK( moved == true );
 }
 
 
 BOOST_AUTO_TEST_CASE( Construction_Basic_2 )
 {
     moved = false;
-    X x;
-    any a1(x);
-    BOOST_CHECK(moved == false);
+    X   x;
+    any a1( x );
+    BOOST_CHECK( moved == false );
     copied = false;
-    any a2(std::move(a1));
-    BOOST_CHECK(copied == false);
+    any a2( std::move( a1 ) );
+    BOOST_CHECK( copied == false );
 }
 
 
 BOOST_AUTO_TEST_CASE( Construction_Basic_3 )
 {
     moved = false;
-    X2 x;
-    any a1(x);
-    BOOST_CHECK(moved == false);
+    X2  x;
+    any a1( x );
+    BOOST_CHECK( moved == false );
     copied = false;
-    any a2(std::move(a1));
-    BOOST_CHECK(copied == false);
-    BOOST_CHECK(moved == true);
+    any a2( std::move( a1 ) );
+    BOOST_CHECK( copied == false );
+    BOOST_CHECK( moved == true );
 }
 
 
-BOOST_AUTO_TEST_CASE( Construction_Basic_4)
+BOOST_AUTO_TEST_CASE( Construction_Basic_4 )
 {
     any x;
     BOOST_CHECK( !x.has_value() );
 
-    any y(x);
+    any y( x );
     BOOST_CHECK( !x.has_value() );
     BOOST_CHECK( !y.has_value() );
 
-    any z(std::move(y));
+    any z( std::move( y ) );
     BOOST_CHECK( !y.has_value() );
     BOOST_CHECK( !z.has_value() );
 }
 
 
-BOOST_AUTO_TEST_CASE( Construction_Basic_5)
+BOOST_AUTO_TEST_CASE( Construction_Basic_5 )
 {
-    any x(1);
+    any x( 1 );
     BOOST_CHECK( x.has_value() );
 
-    any y(x);
+    any y( x );
     BOOST_CHECK( x.has_value() );
     BOOST_CHECK( y.has_value() );
 
-    any z(std::move(y));
+    any z( std::move( y ) );
     BOOST_CHECK( !y.has_value() );
     BOOST_CHECK( z.has_value() );
 }
@@ -471,21 +466,21 @@ BOOST_AUTO_TEST_CASE( Construction_Basic_5)
 
 BOOST_AUTO_TEST_CASE( Construction_InPlace_2 )
 {
-    auto a = any(std::in_place_type<any>, 5);
-    BOOST_CHECK( any_cast<int>(any_cast<any>(a)) == 5 );
+    auto a = any( std::in_place_type<any>, 5 );
+    BOOST_CHECK( any_cast<int>( any_cast<any>( a ) ) == 5 );
 }
 
 
 BOOST_AUTO_TEST_CASE( Construction_Pair )
 {
-    any p = std::pair<any, any>(1, 1);
-    auto pt = any_cast<std::pair<any, any>>(p);
-    BOOST_CHECK( any_cast<int>(pt.first) == 1 );
-    BOOST_CHECK( any_cast<int>(pt.second) == 1 );
+    any  p = std::pair<any, any>( 1, 1 );
+    auto pt = any_cast<std::pair<any, any>>( p );
+    BOOST_CHECK( any_cast<int>( pt.first ) == 1 );
+    BOOST_CHECK( any_cast<int>( pt.second ) == 1 );
 
-    any t = std::tuple<any>(1);
-    auto tt = any_cast<std::tuple<any>>(t);
-    BOOST_CHECK( any_cast<int>(std::get<0>(tt)) == 1 );
+    any  t = std::tuple<any>( 1 );
+    auto tt = any_cast<std::tuple<any>>( t );
+    BOOST_CHECK( any_cast<int>( std::get<0>( tt ) ) == 1 );
 }
 
 
@@ -495,43 +490,44 @@ BOOST_AUTO_TEST_CASE( Construction_Pair )
 #pragma warning( push )
 #pragma warning( disable : 4324 )
 #endif
-struct alignas(2 * alignof(void*)) X3 { };
+struct alignas( 2 * alignof( void* ) ) X3
+{
+};
 #if defined( _MSC_VER )
 #pragma warning( pop )
 #endif
 
-bool
-stored_internally(void* obj, const ki::any& a)
+bool stored_internally( void* obj, const ki::any& a )
 {
-    std::uintptr_t a_addr = reinterpret_cast<std::uintptr_t>(&a);
-    std::uintptr_t a_end = a_addr + sizeof(a);
-    std::uintptr_t obj_addr = reinterpret_cast<std::uintptr_t>(obj);
-    return (a_addr <= obj_addr) && (obj_addr < a_end);
+    std::uintptr_t a_addr = reinterpret_cast<std::uintptr_t>( &a );
+    std::uintptr_t a_end = a_addr + sizeof( a );
+    std::uintptr_t obj_addr = reinterpret_cast<std::uintptr_t>( obj );
+    return ( a_addr <= obj_addr ) && ( obj_addr < a_end );
 }
 
 
 BOOST_AUTO_TEST_CASE( Construction_Alignment )
 {
     any a = X3{};
-    X3& x = any_cast<X3&>(a);
-    BOOST_CHECK( !stored_internally(&x, a) );
+    X3& x = any_cast<X3&>( a );
+    BOOST_CHECK( !stored_internally( &x, a ) );
 
     a = 'X';
-    char& c = any_cast<char&>(a);
-    BOOST_CHECK( stored_internally(&c, a) );
+    char& c = any_cast<char&>( a );
+    BOOST_CHECK( stored_internally( &c, a ) );
 }
 
 struct wrapper
 {
     wrapper() = default;
 
-    wrapper(const any& t);
+    wrapper( const any& t );
 
-    wrapper(const wrapper& w);
+    wrapper( const wrapper& w );
 
-    auto& operator=(const any& t);
+    auto& operator=( const any& t );
 
-    auto& operator=(const wrapper& w)
+    auto& operator=( const wrapper& w )
     {
         value = w.value;
         return *this;
@@ -585,10 +581,15 @@ BOOST_AUTO_TEST_CASE( Construction_Aggregate_2 )
 
 std::set<const void*> live_objects;
 
-struct A {
-    A() { live_objects.insert(this); }
-    ~A() { live_objects.erase(this); }
-    A(const A& a) { BOOST_CHECK(live_objects.count(&a)); live_objects.insert(this); }
+struct A
+{
+    A() { live_objects.insert( this ); }
+    ~A() { live_objects.erase( this ); }
+    A( const A& a )
+    {
+        BOOST_CHECK( live_objects.count( &a ) );
+        live_objects.insert( this );
+    }
 };
 
 BOOST_AUTO_TEST_CASE( Assign_1 )
@@ -610,16 +611,17 @@ BOOST_AUTO_TEST_CASE( Assign_1 )
 
 BOOST_AUTO_TEST_CASE( Assign_2 )
 {
-    struct X {
+    struct X
+    {
         any a;
     };
 
     X x;
-    std::swap(x, x); // results in "self-move-assignment" of X::a
+    std::swap( x, x ); // results in "self-move-assignment" of X::a
     BOOST_CHECK( !x.a.has_value() );
 
     x.a = A{};
-    std::swap(x, x); // results in "self-move-assignment" of X::a
+    std::swap( x, x ); // results in "self-move-assignment" of X::a
     BOOST_CHECK( x.a.has_value() );
 
     x.a.reset();
@@ -630,11 +632,11 @@ BOOST_AUTO_TEST_CASE( Assign_2 )
 BOOST_AUTO_TEST_CASE( Assign_3 )
 {
     any a;
-    a.swap(a);
+    a.swap( a );
     BOOST_CHECK( !a.has_value() );
 
     a = A{};
-    a.swap(a);
+    a.swap( a );
     BOOST_CHECK( a.has_value() );
 
     a.reset();
@@ -645,46 +647,46 @@ BOOST_AUTO_TEST_CASE( Assign_3 )
 BOOST_AUTO_TEST_CASE( Assign_4 )
 {
     moved = false;
-    X x;
+    X   x;
     any a1;
     a1 = x;
-    BOOST_CHECK(moved == false);
+    BOOST_CHECK( moved == false );
     any a2;
     copied = false;
-    a2 = std::move(x);
-    BOOST_CHECK(moved == true);
-    BOOST_CHECK(copied == false);
+    a2 = std::move( x );
+    BOOST_CHECK( moved == true );
+    BOOST_CHECK( copied == false );
 }
 
 
 BOOST_AUTO_TEST_CASE( Assign_5 )
 {
     moved = false;
-    X x;
+    X   x;
     any a1;
     a1 = x;
-    BOOST_CHECK(moved == false);
+    BOOST_CHECK( moved == false );
     any a2;
     copied = false;
-    a2 = std::move(a1);
-    BOOST_CHECK(moved == false);
-    BOOST_CHECK(copied == false);
+    a2 = std::move( a1 );
+    BOOST_CHECK( moved == false );
+    BOOST_CHECK( copied == false );
 }
 
 
 BOOST_AUTO_TEST_CASE( Assign_6 )
 {
     moved = false;
-    X2 x;
+    X2  x;
     any a1;
     a1 = x;
-    BOOST_CHECK(copied && moved);
+    BOOST_CHECK( copied && moved );
     any a2;
     moved = false;
     copied = false;
-    a2 = std::move(a1);
-    BOOST_CHECK(moved == true);
-    BOOST_CHECK(copied == false);
+    a2 = std::move( a1 );
+    BOOST_CHECK( moved == true );
+    BOOST_CHECK( copied == false );
 }
 
 BOOST_AUTO_TEST_CASE( Assign_7 )
@@ -695,20 +697,20 @@ BOOST_AUTO_TEST_CASE( Assign_7 )
     BOOST_CHECK( !x.has_value() );
     BOOST_CHECK( !y.has_value() );
 
-    y = std::move(x);
+    y = std::move( x );
     BOOST_CHECK( !x.has_value() );
     BOOST_CHECK( !y.has_value() );
 }
 
 BOOST_AUTO_TEST_CASE( Assign_8 )
 {
-    any x(1);
+    any x( 1 );
     any y;
     y = x;
     BOOST_CHECK( x.has_value() );
     BOOST_CHECK( y.has_value() );
 
-    x = std::move(y);
+    x = std::move( y );
     BOOST_CHECK( x.has_value() );
     BOOST_CHECK( !y.has_value() );
 
@@ -722,52 +724,66 @@ bool should_throw = false;
 struct Bad
 {
     Bad() = default;
-    Bad(const Bad&) {if (should_throw) throw 666;}
+    Bad( const Bad& )
+    {
+        if( should_throw )
+            throw 666;
+    }
 };
 
 struct Bad2
 {
     Bad2() = default;
-    Bad2(const Bad2&) {if (should_throw) throw 666;}
-    Bad2(Bad2&&) noexcept {}
+    Bad2( const Bad2& )
+    {
+        if( should_throw )
+            throw 666;
+    }
+    Bad2( Bad2&& ) noexcept {}
 };
 
 int del_count = 0;
 struct Good
 {
     Good() = default;
-    Good(const Good&) = default;
-    Good(Good&&) = default;
-    ~Good() {++del_count;}
+    Good( const Good& ) = default;
+    Good( Good&& ) = default;
+    ~Good() { ++del_count; }
 };
 
 BOOST_AUTO_TEST_CASE( Exceptions )
 {
     any a1 = Good();
     del_count = 0;
-    try {
+    try
+    {
         Bad b;
         any a2 = b;
         should_throw = true;
         a1 = a2;
-    } catch (...) {
-        auto x = any_cast<Good>(a1);
+    }
+    catch( ... )
+    {
+        auto x = any_cast<Good>( a1 );
         BOOST_CHECK( del_count == 0 );
         BOOST_CHECK( a1.has_value() );
-        any_cast<Good>(a1);
+        any_cast<Good>( a1 );
     }
     any a3 = Good();
     del_count = 0;
-    try {
+    try
+    {
         Bad2 b;
-        any a4 = b;
+        any  a4 = b;
         should_throw = true;
         a3 = a4;
-    } catch (...) {
-        auto x = any_cast<Good>(a1);
+    }
+    catch( ... )
+    {
+        auto x = any_cast<Good>( a1 );
         BOOST_CHECK( del_count == 0 );
         BOOST_CHECK( a1.has_value() );
-        any_cast<Good>(a1);
+        any_cast<Good>( a1 );
     }
 }
 
@@ -775,62 +791,58 @@ BOOST_AUTO_TEST_CASE( Exceptions )
 BOOST_AUTO_TEST_CASE( Emplace_1 )
 {
     const int i = 42;
-    any o;
-    o.emplace<int>(i);
-    int& i2 = any_cast<int&>(o);
+    any       o;
+    o.emplace<int>( i );
+    int& i2 = any_cast<int&>( o );
     BOOST_CHECK( i2 == 42 );
     BOOST_CHECK( &i2 != &i );
     any o2;
-    o2.emplace<std::tuple<int, int>>(1, 2);
-    std::tuple<int, int>& t = any_cast<std::tuple<int, int>&>(o2);
-    BOOST_CHECK( std::get<0>(t) == 1 && std::get<1>(t) == 2);
+    o2.emplace<std::tuple<int, int>>( 1, 2 );
+    std::tuple<int, int>& t = any_cast<std::tuple<int, int>&>( o2 );
+    BOOST_CHECK( std::get<0>( t ) == 1 && std::get<1>( t ) == 2 );
     any o3;
-    o3.emplace<std::vector<int>>({42, 666});
-    std::vector<int>& v = any_cast<std::vector<int>&>(o3);
-    BOOST_CHECK(v[0] == 42 && v[1] == 666);
+    o3.emplace<std::vector<int>>( { 42, 666 } );
+    std::vector<int>& v = any_cast<std::vector<int>&>( o3 );
+    BOOST_CHECK( v[0] == 42 && v[1] == 666 );
     any o4;
-    o4.emplace<combined>({42, 666});
-    combined& c = any_cast<combined&>(o4);
-    BOOST_CHECK(c.v[0] == 42 && c.v[1] == 666
-       && std::get<0>(c.t) == 0 && std::get<1>(c.t) == 0 );
+    o4.emplace<combined>( { 42, 666 } );
+    combined& c = any_cast<combined&>( o4 );
+    BOOST_CHECK( c.v[0] == 42 && c.v[1] == 666 && std::get<0>( c.t ) == 0 && std::get<1>( c.t ) == 0 );
     any o5;
-    o5.emplace<combined>({1, 2}, 3, 4);
-    combined& c2 = any_cast<combined&>(o5);
-    BOOST_CHECK(c2.v[0] == 1 && c2.v[1] == 2
-       && std::get<0>(c2.t) == 3 && std::get<1>(c2.t) == 4 );
+    o5.emplace<combined>( { 1, 2 }, 3, 4 );
+    combined& c2 = any_cast<combined&>( o5 );
+    BOOST_CHECK( c2.v[0] == 1 && c2.v[1] == 2 && std::get<0>( c2.t ) == 3 && std::get<1>( c2.t ) == 4 );
     any o6;
-    o6.emplace<const int&>(i);
-    BOOST_CHECK(o6.type() == o.type());
+    o6.emplace<const int&>( i );
+    BOOST_CHECK( o6.type() == o.type() );
     any o7;
-    o7.emplace<void()>(nullptr);
+    o7.emplace<void()>( nullptr );
     any o8;
-    o8.emplace<void(*)()>(nullptr);
-    BOOST_CHECK(o7.type() == o8.type());
+    o8.emplace<void ( * )()>( nullptr );
+    BOOST_CHECK( o7.type() == o8.type() );
     any o9;
-    o9.emplace<char(&)[42]>(nullptr);
+    o9.emplace<char ( & )[42]>( nullptr );
     any o10;
-    o10.emplace<char*>(nullptr);
-    BOOST_CHECK(o9.type() == o10.type());
+    o10.emplace<char*>( nullptr );
+    BOOST_CHECK( o9.type() == o10.type() );
     any o11;
-    BOOST_CHECK(&o11.emplace<int>(42) == &any_cast<int&>(o11));
-    BOOST_CHECK(&o11.emplace<std::vector<int>>({1,2,3}) ==
-       &any_cast<std::vector<int>&>(o11));
+    BOOST_CHECK( &o11.emplace<int>( 42 ) == &any_cast<int&>( o11 ) );
+    BOOST_CHECK( &o11.emplace<std::vector<int>>( { 1, 2, 3 } ) == &any_cast<std::vector<int>&>( o11 ) );
 }
-
 
 
 struct X_e
 {
     X_e() = default;
-    X_e(const X_e&) { copied = true; }
-    X_e(X_e&&) { moved = true; }
+    X_e( const X_e& ) { copied = true; }
+    X_e( X_e&& ) { moved = true; }
 };
 
 struct X2_e
 {
     X2_e() = default;
-    X2_e(const X2_e&) { copied = true; }
-    X2_e(X2_e&&) noexcept { moved = true; }
+    X2_e( const X2_e& ) { copied = true; }
+    X2_e( X2_e&& ) noexcept { moved = true; }
 };
 
 

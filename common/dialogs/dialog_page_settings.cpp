@@ -21,7 +21,7 @@
 #include <pgm_base.h>
 #include <bitmaps.h>
 #include <base_screen.h>
-#include <common.h>     // ExpandEnvVarSubstitutions
+#include <common.h> // ExpandEnvVarSubstitutions
 #include <core/arraydim.h>
 #include <dialogs/dialog_page_settings.h>
 #include <eda_draw_frame.h>
@@ -31,7 +31,7 @@
 #include <gr_basic.h>
 #include <kiface_base.h>
 #include <macros.h>
-#include <math/util.h>      // for KiROUND
+#include <math/util.h> // for KiROUND
 #include <project.h>
 #include <tool/actions.h>
 #include <tool/tool_manager.h>
@@ -200,7 +200,7 @@ bool DIALOG_PAGES_SETTINGS::TransferDataToWindow()
 
 bool DIALOG_PAGES_SETTINGS::TransferDataFromWindow()
 {
-    int idx = std::max( m_paperSizeComboBox->GetSelection(), 0 );
+    int            idx = std::max( m_paperSizeComboBox->GetSelection(), 0 );
     void*          clientData = m_paperSizeComboBox->GetClientData( idx );
     PAGE_SIZE_TYPE pageType = static_cast<PAGE_SIZE_TYPE>( reinterpret_cast<intptr_t>( clientData ) );
 
@@ -235,7 +235,7 @@ void DIALOG_PAGES_SETTINGS::OnPaperSizeChoice( wxCommandEvent& event [[maybe_unu
     if( idx < 0 )
         idx = 0;
 
-    void* clientData = m_paperSizeComboBox->GetClientData( idx );
+    void*          clientData = m_paperSizeComboBox->GetClientData( idx );
     PAGE_SIZE_TYPE pageType = static_cast<PAGE_SIZE_TYPE>( reinterpret_cast<intptr_t>( clientData ) );
 
     if( pageType == PAGE_SIZE_TYPE::User )
@@ -442,13 +442,13 @@ void DIALOG_PAGES_SETTINGS::OnDateApplyClick( wxCommandEvent& event [[maybe_unus
     wxDateTime datetime = m_PickDate->GetValue();
 
     wxString date =
-    // We can choose different formats. Should probably be kept in sync with CURRENT_DATE
-    // formatting in TITLE_BLOCK.
-    //
-    //  datetime.Format( wxLocale::GetInfo( wxLOCALE_SHORT_DATE_FMT ) );
-    //  datetime.Format( wxLocale::GetInfo( wxLOCALE_LONG_DATE_FMT ) );
-    //  datetime.Format( wxT("%Y-%b-%d") );
-        datetime.FormatISODate();
+            // We can choose different formats. Should probably be kept in sync with CURRENT_DATE
+            // formatting in TITLE_BLOCK.
+            //
+            //  datetime.Format( wxLocale::GetInfo( wxLOCALE_SHORT_DATE_FMT ) );
+            //  datetime.Format( wxLocale::GetInfo( wxLOCALE_LONG_DATE_FMT ) );
+            //  datetime.Format( wxT("%Y-%b-%d") );
+            datetime.FormatISODate();
 
     m_TextDate->SetValue( date );
 }
@@ -508,9 +508,9 @@ bool DIALOG_PAGES_SETTINGS::SavePageSettings()
     m_parent->SetPageSettings( m_pageInfo );
 
     m_tb.SetRevision( m_TextRevision->GetValue() );
-    m_tb.SetDate(     m_TextDate->GetValue() );
-    m_tb.SetCompany(  m_TextCompany->GetValue() );
-    m_tb.SetTitle(    m_TextTitle->GetValue() );
+    m_tb.SetDate( m_TextDate->GetValue() );
+    m_tb.SetCompany( m_TextCompany->GetValue() );
+    m_tb.SetTitle( m_TextTitle->GetValue() );
     m_tb.SetComment( 0, m_TextComment1->GetValue() );
     m_tb.SetComment( 1, m_TextComment2->GetValue() );
     m_tb.SetComment( 2, m_TextComment3->GetValue() );
@@ -550,14 +550,12 @@ void DIALOG_PAGES_SETTINGS::UpdateDrawingSheetExample()
 {
     int lyWidth, lyHeight;
 
-    VECTOR2D clamped_layout_size( std::clamp( m_layout_size.x, (double) MIN_PAGE_SIZE_MILS,
-                                              m_maxPageSizeMils.x ),
-                                  std::clamp( m_layout_size.y, (double) MIN_PAGE_SIZE_MILS,
-                                              m_maxPageSizeMils.y ) );
+    VECTOR2D clamped_layout_size( std::clamp( m_layout_size.x, (double) MIN_PAGE_SIZE_MILS, m_maxPageSizeMils.x ),
+                                  std::clamp( m_layout_size.y, (double) MIN_PAGE_SIZE_MILS, m_maxPageSizeMils.y ) );
 
-    double lyRatio = clamped_layout_size.x < clamped_layout_size.y ?
-                        (double) clamped_layout_size.y / clamped_layout_size.x :
-                        (double) clamped_layout_size.x / clamped_layout_size.y;
+    double lyRatio = clamped_layout_size.x < clamped_layout_size.y
+                             ? (double) clamped_layout_size.y / clamped_layout_size.x
+                             : (double) clamped_layout_size.x / clamped_layout_size.y;
 
     if( clamped_layout_size.x < clamped_layout_size.y )
     {
@@ -580,12 +578,12 @@ void DIALOG_PAGES_SETTINGS::UpdateDrawingSheetExample()
 
     if( m_pageBitmap->IsOk() )
     {
-        double scaleW = (double) lyWidth  / clamped_layout_size.x;
+        double scaleW = (double) lyWidth / clamped_layout_size.x;
         double scaleH = (double) lyHeight / clamped_layout_size.y;
         double scale = std::min( scaleW, scaleH );
 
         // Prepare DC.
-        wxSize example_size( lyWidth + 1, lyHeight + 1 );
+        wxSize     example_size( lyWidth + 1, lyHeight + 1 );
         wxMemoryDC memDC;
         memDC.SelectObject( *m_pageBitmap );
         memDC.SetClippingRegion( wxPoint( 0, 0 ), example_size );
@@ -626,8 +624,7 @@ void DIALOG_PAGES_SETTINGS::UpdateDrawingSheetExample()
             renderSettings.LoadColors( colorSettings );
             renderSettings.SetPrintDC( &memDC );
 
-            if( m_parent->IsType( FRAME_SCH )
-                || m_parent->IsType( FRAME_SCH_SYMBOL_EDITOR )
+            if( m_parent->IsType( FRAME_SCH ) || m_parent->IsType( FRAME_SCH_SYMBOL_EDITOR )
                 || m_parent->IsType( FRAME_SCH_VIEWER ) )
             {
                 COLOR4D color = renderSettings.GetLayerColor( LAYER_SCHEMATIC_DRAWINGSHEET );
@@ -636,9 +633,9 @@ void DIALOG_PAGES_SETTINGS::UpdateDrawingSheetExample()
 
             GRFilledRect( &memDC, VECTOR2I( 0, 0 ), m_layout_size, 0, bgColor, bgColor );
 
-            PrintDrawingSheet( &renderSettings, pageDUMMY, emptyString, emptyString, emptyString,
-                               m_tb, nullptr, m_screen->GetPageCount(), m_screen->GetPageNumber(),
-                               1, &Prj(), wxEmptyString, m_screen->GetVirtualPageNumber() == 1 );
+            PrintDrawingSheet( &renderSettings, pageDUMMY, emptyString, emptyString, emptyString, m_tb, nullptr,
+                               m_screen->GetPageCount(), m_screen->GetPageNumber(), 1, &Prj(), wxEmptyString,
+                               m_screen->GetVirtualPageNumber() == 1 );
 
             memDC.SelectObject( wxNullBitmap );
             m_PageLayoutExampleBitmap->SetBitmap( *m_pageBitmap );
@@ -673,7 +670,7 @@ void DIALOG_PAGES_SETTINGS::GetPageLayoutInfoFromDialog()
     }
     else
     {
-        PAGE_INFO       pageInfo;   // SetType() later to lookup size
+        PAGE_INFO pageInfo; // SetType() later to lookup size
 
         pageInfo.SetType( pageType );
 
@@ -683,8 +680,8 @@ void DIALOG_PAGES_SETTINGS::GetPageLayoutInfoFromDialog()
         // swap sizes to match orientation
         bool isPortrait = (bool) m_orientationComboBox->GetSelection();
 
-        if( ( isPortrait  && m_layout_size.x >= m_layout_size.y ) ||
-            ( !isPortrait && m_layout_size.x <  m_layout_size.y ) )
+        if( ( isPortrait && m_layout_size.x >= m_layout_size.y )
+            || ( !isPortrait && m_layout_size.x < m_layout_size.y ) )
         {
             std::swap( m_layout_size.x, m_layout_size.y );
         }
@@ -733,10 +730,8 @@ void DIALOG_PAGES_SETTINGS::OnWksFileSelection( wxCommandEvent& event [[maybe_un
         {
             path = expanded.GetPath();
         }
-        else if( !m_projectPath.IsEmpty()
-                    && inProject.HasName()
-                    && inProject.MakeAbsolute( m_projectPath )
-                    && inProject.FileExists() )
+        else if( !m_projectPath.IsEmpty() && inProject.HasName() && inProject.MakeAbsolute( m_projectPath )
+                 && inProject.FileExists() )
         {
             path = inProject.GetPath();
         }
@@ -801,10 +796,7 @@ void DIALOG_PAGES_SETTINGS::OnWksFileSelection( wxCommandEvent& event [[maybe_un
 
     if( !ws->LoadDrawingSheet( fileName, &msg ) )
     {
-        DisplayErrorMessage( this,
-                             wxString::Format( _( "Error loading drawing sheet '%s'.\n%s" ),
-                                               fileName ),
-                             msg );
+        DisplayErrorMessage( this, wxString::Format( _( "Error loading drawing sheet '%s'.\n%s" ), fileName ), msg );
         return;
     }
 
@@ -814,9 +806,8 @@ void DIALOG_PAGES_SETTINGS::OnWksFileSelection( wxCommandEvent& event [[maybe_un
     if( m_embeddedFiles && currentIsEmbedded && !currentEmbeddedName.IsEmpty()
         && currentEmbeddedName != newEmbeddedName )
     {
-        if( IsOK( this, wxString::Format(
-                            _( "Remove the previously embedded drawing sheet file '%s'?" ),
-                            currentEmbeddedName ) ) )
+        if( IsOK( this, wxString::Format( _( "Remove the previously embedded drawing sheet file '%s'?" ),
+                                          currentEmbeddedName ) ) )
         {
             m_embeddedSheetsToRemove.insert( currentEmbeddedName );
         }

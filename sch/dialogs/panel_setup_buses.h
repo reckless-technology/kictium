@@ -76,15 +76,15 @@ private:
     SCH_EDIT_FRAME* m_frame;
     wxString        m_membersLabelTemplate;
 
-    std::vector< std::shared_ptr<BUS_ALIAS> > m_aliases;
-    int                                       m_lastAlias;
-    wxString                                  m_lastAliasName;
-    bool                                      m_membersGridDirty;
+    std::vector<std::shared_ptr<BUS_ALIAS>> m_aliases;
+    int                                     m_lastAlias;
+    wxString                                m_lastAliasName;
+    bool                                    m_membersGridDirty;
 
-    wxString        m_errorMsg;
-    WX_GRID*        m_errorGrid;
-    int             m_errorRow;
+    wxString m_errorMsg;
+    WX_GRID* m_errorGrid;
+    int      m_errorRow;
 };
 
 
-#endif      // PANEL_SETUP_BUSES_H
+#endif // PANEL_SETUP_BUSES_H

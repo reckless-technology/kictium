@@ -57,7 +57,7 @@ struct CONSTRAINT_ANCHOR_POINT
 {
     CONSTRAINT_ANCHOR anchor;
     VECTOR2I          pos;
-    int               index = -1;   ///< Vertex ordinal; only meaningful for the VERTEX anchor.
+    int               index = -1; ///< Vertex ordinal; only meaningful for the VERTEX anchor.
 };
 
 
@@ -101,8 +101,8 @@ std::vector<BOARD_ITEM*> CollectConstrainableItems( const BOARD* aBoard, PCB_LAY
  * The {shape, anchor} member nearest @p aPos within @p aMaxDist among @p aShapes, or std::nullopt.
  * Shared hit-test kernel for board-wide anchor picking and the selection-scoped endpoint overlay.
  */
-std::optional<CONSTRAINT_MEMBER> NearestAnchorAmong( const std::vector<PCB_SHAPE*>& aShapes,
-                                                     const VECTOR2I& aPos, double aMaxDist );
+std::optional<CONSTRAINT_MEMBER> NearestAnchorAmong( const std::vector<PCB_SHAPE*>& aShapes, const VECTOR2I& aPos,
+                                                     double aMaxDist );
 
 
 /**
@@ -116,8 +116,7 @@ std::optional<CONSTRAINT_MEMBER> NearestAnchorAmong( const std::vector<PCB_SHAPE
  * This is split out from the tool so the selection-to-constraint logic is unit-testable without
  * the interactive tool framework.
  */
-std::unique_ptr<PCB_CONSTRAINT> BuildConstraintFromItems( BOARD_ITEM* aParent,
-                                                          PCB_CONSTRAINT_TYPE aType,
+std::unique_ptr<PCB_CONSTRAINT> BuildConstraintFromItems( BOARD_ITEM* aParent, PCB_CONSTRAINT_TYPE aType,
                                                           const std::vector<BOARD_ITEM*>& aItems );
 
 

@@ -44,12 +44,12 @@
 
 #include <3d_math.h>
 #include <3d_rendering/3d_placeholder_utils.h>
-#include <base_units.h>     // to define pcbIUScale.FromMillimeter(x)
+#include <base_units.h> // to define pcbIUScale.FromMillimeter(x)
 #include <jobs/job_export_pcb_idf.h>
 
 
 // assumed default graphical line thickness: == 0.1mm
-#define LINE_WIDTH (pcbIUScale.mmToIU( 0.1 ))
+#define LINE_WIDTH ( pcbIUScale.mmToIU( 0.1 ) )
 
 
 IDF_EXPORTER::IDF_EXPORTER( BOARD* aBoard, FILENAME_RESOLVER* aResolver, JOB_EXPORT_PCB_IDF* aSettings,
@@ -75,7 +75,7 @@ IDF_EXPORTER::IDF_EXPORTER( BOARD* aBoard, FILENAME_RESOLVER* aResolver, JOB_EXP
 static void idf_append_shape( PCB_SHAPE* aGraphic, double aScale, double aOffX, double aOffY,
                               std::list<IDF_SEGMENT*>& aLines )
 {
-    IDF_POINT sp, ep;                   // start and end points from KiCad item
+    IDF_POINT sp, ep; // start and end points from KiCad item
 
     switch( aGraphic->GetShape() )
     {
@@ -200,8 +200,7 @@ static void idf_append_shape( PCB_SHAPE* aGraphic, double aScale, double aOffX, 
         break;
     }
 
-    default:
-        break;
+    default: break;
     }
 }
 
@@ -212,9 +211,9 @@ static void idf_append_shape( PCB_SHAPE* aGraphic, double aScale, double aOffX, 
  */
 static void idf_export_outline( BOARD* aPcb, IDF3_BOARD& aIDFBoard )
 {
-    double scale = aIDFBoard.GetUserScale();
-    std::list< IDF_SEGMENT* > lines;    // IDF intermediate form of KiCad graphical item
-    IDF_OUTLINE* outline = nullptr;     // graphical items forming an outline or cutout
+    double                  scale = aIDFBoard.GetUserScale();
+    std::list<IDF_SEGMENT*> lines;             // IDF intermediate form of KiCad graphical item
+    IDF_OUTLINE*            outline = nullptr; // graphical items forming an outline or cutout
 
     // Footprint cutouts are emitted separately by idf_export_footprint(); like board cutouts they
     // belong in the board outline section rather than the Other Outline section.
@@ -293,39 +292,39 @@ UseBoundingBox:
     BOX2I bbbox = aPcb->GetBoardEdgesBoundingBox();
 
     // convert to mm and compensate for an assumed LINE_WIDTH line thickness
-    double  x   = ( bbbox.GetOrigin().x + LINE_WIDTH / 2 ) * scale + offX;
-    double  y   = ( bbbox.GetOrigin().y + LINE_WIDTH / 2 ) * scale + offY;
-    double  dx  = ( bbbox.GetSize().x - LINE_WIDTH ) * scale;
-    double  dy  = ( bbbox.GetSize().y - LINE_WIDTH ) * scale;
+    double x = ( bbbox.GetOrigin().x + LINE_WIDTH / 2 ) * scale + offX;
+    double y = ( bbbox.GetOrigin().y + LINE_WIDTH / 2 ) * scale + offY;
+    double dx = ( bbbox.GetSize().x - LINE_WIDTH ) * scale;
+    double dy = ( bbbox.GetSize().y - LINE_WIDTH ) * scale;
 
     double px[4], py[4];
-    px[0]   = x;
-    py[0]   = y;
+    px[0] = x;
+    py[0] = y;
 
-    px[1]   = x;
-    py[1]   = y + dy;
+    px[1] = x;
+    py[1] = y + dy;
 
-    px[2]   = x + dx;
-    py[2]   = y + dy;
+    px[2] = x + dx;
+    py[2] = y + dy;
 
-    px[3]   = x + dx;
-    py[3]   = y;
+    px[3] = x + dx;
+    py[3] = y;
 
     IDF_POINT p1, p2;
 
-    p1.x    = px[3];
-    p1.y    = py[3];
-    p2.x    = px[0];
-    p2.y    = py[0];
+    p1.x = px[3];
+    p1.y = py[3];
+    p2.x = px[0];
+    p2.y = py[0];
 
     outline->push( new IDF_SEGMENT( p1, p2 ) );
 
     for( int i = 1; i < 4; ++i )
     {
-        p1.x    = px[i - 1];
-        p1.y    = py[i - 1];
-        p2.x    = px[i];
-        p2.y    = py[i];
+        p1.x = px[i - 1];
+        p1.y = py[i - 1];
+        p2.x = px[i];
+        p2.y = py[i];
 
         outline->push( new IDF_SEGMENT( p1, p2 ) );
     }
@@ -340,9 +339,9 @@ static std::optional<double> getModelHeight( const S3DMODEL& aModel, const VECTO
     if( !aModel.m_Meshes )
         return std::nullopt;
 
-    const glm::mat4 modelMatrix = CalcModelMatrix( SFVEC3F( 0.0f, 0.0f, 0.0f ),
-                                                   SFVEC3F( aRotation.x, aRotation.y, aRotation.z ),
-                                                   SFVEC3F( aScale.x, aScale.y, aScale.z ) );
+    const glm::mat4 modelMatrix =
+            CalcModelMatrix( SFVEC3F( 0.0f, 0.0f, 0.0f ), SFVEC3F( aRotation.x, aRotation.y, aRotation.z ),
+                             SFVEC3F( aScale.x, aScale.y, aScale.z ) );
     const SFVEC3F zRow( modelMatrix[0].z, modelMatrix[1].z, modelMatrix[2].z );
 
     float ret = 0.0;
@@ -373,7 +372,7 @@ bool IDF_EXPORTER::exportFootprintIdfModels( FOOTPRINT* aFootprint, IDF3_BOARD& 
     if( m_board->GetProject() )
     {
         std::optional<LIBRARY_TABLE_ROW*> fpRow =
-                            PROJECT_PCB::FootprintLibAdapter( m_board->GetProject() )->GetRow( libraryName );
+                PROJECT_PCB::FootprintLibAdapter( m_board->GetProject() )->GetRow( libraryName );
 
         if( fpRow )
             footprintBasePath = LIBRARY_MANAGER::GetFullURI( *fpRow, true );
@@ -383,11 +382,11 @@ bool IDF_EXPORTER::exportFootprintIdfModels( FOOTPRINT* aFootprint, IDF3_BOARD& 
     double dx, dy;
     aIDFBoard.GetUserOffset( dx, dy );
 
-    std::string refdes;
+    std::string     refdes;
     IDF3_COMPONENT* comp = nullptr;
 
-    auto sM = aFootprint->Models().begin();
-    auto eM = aFootprint->Models().end();
+    auto       sM = aFootprint->Models().begin();
+    auto       eM = aFootprint->Models().end();
     wxFileName idfFile;
     wxString   idfExt;
 
@@ -439,7 +438,7 @@ bool IDF_EXPORTER::exportFootprintIdfModels( FOOTPRINT* aFootprint, IDF3_BOARD& 
         }
 
         double rotz = aFootprint->GetOrientation().AsDegrees();
-        double locx = sM->m_Offset.x;  // part offsets are in mm
+        double locx = sM->m_Offset.x; // part offsets are in mm
         double locy = sM->m_Offset.y;
         double locz = sM->m_Offset.z;
         double lrot = sM->m_Rotation.z;
@@ -462,10 +461,12 @@ bool IDF_EXPORTER::exportFootprintIdfModels( FOOTPRINT* aFootprint, IDF3_BOARD& 
             rotz = 180.0 - rotz;
 
             if( rotz >= 360.0 )
-                while( rotz >= 360.0 ) rotz -= 360.0;
+                while( rotz >= 360.0 )
+                    rotz -= 360.0;
 
             if( rotz <= -360.0 )
-                while( rotz <= -360.0 ) rotz += 360.0;
+                while( rotz <= -360.0 )
+                    rotz += 360.0;
         }
 
         if( comp == nullptr )
@@ -479,14 +480,12 @@ bool IDF_EXPORTER::exportFootprintIdfModels( FOOTPRINT* aFootprint, IDF3_BOARD& 
 
             if( top )
             {
-                comp->SetPosition( aFootprint->GetPosition().x * scale + dx,
-                                   -aFootprint->GetPosition().y * scale + dy,
+                comp->SetPosition( aFootprint->GetPosition().x * scale + dx, -aFootprint->GetPosition().y * scale + dy,
                                    rotz, IDF3::IDF_LAYER::LYR_TOP );
             }
             else
             {
-                comp->SetPosition( aFootprint->GetPosition().x * scale + dx,
-                                   -aFootprint->GetPosition().y * scale + dy,
+                comp->SetPosition( aFootprint->GetPosition().x * scale + dx, -aFootprint->GetPosition().y * scale + dy,
                                    rotz, IDF3::IDF_LAYER::LYR_BOTTOM );
             }
 
@@ -496,27 +495,24 @@ bool IDF_EXPORTER::exportFootprintIdfModels( FOOTPRINT* aFootprint, IDF3_BOARD& 
         }
         else
         {
-            double refX, refY, refA;
+            double          refX, refY, refA;
             IDF3::IDF_LAYER side;
 
-            if( ! comp->GetPosition( refX, refY, refA, side ) )
+            if( !comp->GetPosition( refX, refY, refA, side ) )
             {
                 // place the item
                 if( top )
                 {
                     comp->SetPosition( aFootprint->GetPosition().x * scale + dx,
-                                       -aFootprint->GetPosition().y * scale + dy,
-                                       rotz, IDF3::IDF_LAYER::LYR_TOP );
+                                       -aFootprint->GetPosition().y * scale + dy, rotz, IDF3::IDF_LAYER::LYR_TOP );
                 }
                 else
                 {
                     comp->SetPosition( aFootprint->GetPosition().x * scale + dx,
-                                       -aFootprint->GetPosition().y * scale + dy,
-                                       rotz, IDF3::IDF_LAYER::LYR_BOTTOM );
+                                       -aFootprint->GetPosition().y * scale + dy, rotz, IDF3::IDF_LAYER::LYR_BOTTOM );
                 }
 
                 comp->SetPlacement( IDF3::IDF_PLACEMENT::PS_ECAD );
-
             }
             else
             {
@@ -574,9 +570,9 @@ IDF3_COMP_OUTLINE* IDF_EXPORTER::createOutlineFromExtrudedBody( const FOOTPRINT*
     {
         if( m_reporter )
         {
-            m_reporter->Report( wxString::Format( _( "Could not generate extruded body for %s" ),
-                                                  aFootprint->GetReference() ),
-                                RPT_SEVERITY_ERROR );
+            m_reporter->Report(
+                    wxString::Format( _( "Could not generate extruded body for %s" ), aFootprint->GetReference() ),
+                    RPT_SEVERITY_ERROR );
         }
 
         return nullptr;
@@ -595,9 +591,9 @@ IDF3_COMP_OUTLINE* IDF_EXPORTER::createOutlineFromExtrudedBody( const FOOTPRINT*
     {
         if( m_reporter )
         {
-            m_reporter->Report( wxString::Format( _( "Could not generate extruded body for %s" ),
-                                                  aFootprint->GetReference() ),
-                                RPT_SEVERITY_ERROR );
+            m_reporter->Report(
+                    wxString::Format( _( "Could not generate extruded body for %s" ), aFootprint->GetReference() ),
+                    RPT_SEVERITY_ERROR );
         }
 
         return nullptr;
@@ -622,15 +618,14 @@ IDF3_COMP_OUTLINE* IDF_EXPORTER::createOutlineFromExtrudedBody( const FOOTPRINT*
         lines.push_back( new IDF_SEGMENT( sp, ep ) );
     }
 
-    auto cleanup =
-            [&lines]()
-            {
-                while( !lines.empty() )
-                {
-                    delete lines.front();
-                    lines.pop_front();
-                }
-            };
+    auto cleanup = [&lines]()
+    {
+        while( !lines.empty() )
+        {
+            delete lines.front();
+            lines.pop_front();
+        }
+    };
 
     const PCB_FIELD* field = aFootprint->GetField( m_settings->m_partNumberField );
 
@@ -644,9 +639,9 @@ IDF3_COMP_OUTLINE* IDF_EXPORTER::createOutlineFromExtrudedBody( const FOOTPRINT*
     {
         if( m_reporter )
         {
-            m_reporter->Report( wxString::Format( _( "Could not generate extruded body for %s" ),
-                                                  aFootprint->GetReference() ),
-                                RPT_SEVERITY_ERROR );
+            m_reporter->Report(
+                    wxString::Format( _( "Could not generate extruded body for %s" ), aFootprint->GetReference() ),
+                    RPT_SEVERITY_ERROR );
         }
 
         cleanup();
@@ -684,9 +679,9 @@ IDF3_COMP_OUTLINE* IDF_EXPORTER::createOutlineFromExtrudedBody( const FOOTPRINT*
 
             if( m_reporter )
             {
-                m_reporter->Report( wxString::Format( _( "Could not generate extruded body for %s" ),
-                                                      aFootprint->GetReference() ),
-                                    RPT_SEVERITY_ERROR );
+                m_reporter->Report(
+                        wxString::Format( _( "Could not generate extruded body for %s" ), aFootprint->GetReference() ),
+                        RPT_SEVERITY_ERROR );
             }
 
             cleanup();
@@ -704,10 +699,10 @@ IDF3_COMP_OUTLINE* IDF_EXPORTER::createOutlineFromExtrudedBody( const FOOTPRINT*
 
 int IDF_EXPORTER::getMaxModelHeight( FOOTPRINT* aFootprint ) const
 {
-    PROJECT* project = m_board->GetProject();
+    PROJECT*   project = m_board->GetProject();
     S3D_CACHE* cache = project ? PROJECT_PCB::Get3DCacheManager( project ) : nullptr;
-    wxString libraryName = aFootprint->GetFPID().GetLibNickname();
-    wxString footprintBasePath = wxEmptyString;
+    wxString   libraryName = aFootprint->GetFPID().GetLibNickname();
+    wxString   footprintBasePath = wxEmptyString;
 
     if( !cache || !project )
         return 0;
@@ -726,8 +721,8 @@ int IDF_EXPORTER::getMaxModelHeight( FOOTPRINT* aFootprint ) const
         embeddedFilesStack.push_back( aFootprint->GetEmbeddedFiles() );
         embeddedFilesStack.push_back( m_board->GetEmbeddedFiles() );
 
-        wxString modelPath = m_resolver->ResolvePath( fpModel.m_Filename, footprintBasePath,
-                                                    std::move( embeddedFilesStack ) );
+        wxString modelPath =
+                m_resolver->ResolvePath( fpModel.m_Filename, footprintBasePath, std::move( embeddedFilesStack ) );
 
         if( modelPath.empty() )
             continue;
@@ -737,8 +732,9 @@ int IDF_EXPORTER::getMaxModelHeight( FOOTPRINT* aFootprint ) const
         if( !model )
             continue;
 
-        height = std::max( height, pcbIUScale.mmToIU( getModelHeight( *model, fpModel.m_Rotation,
-                                                                      fpModel.m_Scale ).value_or( 0 ) ) );
+        height = std::max(
+                height,
+                pcbIUScale.mmToIU( getModelHeight( *model, fpModel.m_Rotation, fpModel.m_Scale ).value_or( 0 ) ) );
     }
 
     return height;
@@ -770,11 +766,11 @@ void IDF_EXPORTER::exportFootprint( FOOTPRINT* aFootprint, IDF3_BOARD& aIDFBoard
     }
 
     // Export pads
-    double  drill, x, y;
-    double  scale = aIDFBoard.GetUserScale();
+    double            drill, x, y;
+    double            scale = aIDFBoard.GetUserScale();
     IDF3::KEY_PLATING kplate;
-    std::string pintype;
-    std::string tstr;
+    std::string       pintype;
+    std::string       tstr;
 
     double dx, dy;
 
@@ -812,8 +808,8 @@ void IDF_EXPORTER::exportFootprint( FOOTPRINT* aFootprint, IDF3_BOARD& aIDFBoard
     for( PAD* pad : aFootprint->Pads() )
     {
         drill = (double) pad->GetDrillSize().x * scale;
-        x     = pad->GetPosition().x * scale + dx;
-        y     = -pad->GetPosition().y * scale + dy;
+        x = pad->GetPosition().x * scale + dx;
+        y = -pad->GetPosition().y * scale + dy;
 
         // Export the hole on the edge layer
         if( drill > 0.0 )
@@ -912,8 +908,7 @@ void IDF_EXPORTER::exportFootprint( FOOTPRINT* aFootprint, IDF3_BOARD& aIDFBoard
             }
             else
             {
-                IDF_DRILL_DATA *dp = new IDF_DRILL_DATA( drill, x, y, kplate, crefdes,
-                                                         pintype, IDF3::KEY_OWNER::ECAD );
+                IDF_DRILL_DATA* dp = new IDF_DRILL_DATA( drill, x, y, kplate, crefdes, pintype, IDF3::KEY_OWNER::ECAD );
 
                 if( !aIDFBoard.AddDrill( dp ) )
                 {
@@ -931,7 +926,7 @@ void IDF_EXPORTER::exportFootprint( FOOTPRINT* aFootprint, IDF3_BOARD& aIDFBoard
         }
     }
 
-    if( ( !(aFootprint->GetAttributes() & (FP_THROUGH_HOLE|FP_SMD)) ) && !m_settings->m_includeUnspecified )
+    if( ( !( aFootprint->GetAttributes() & ( FP_THROUGH_HOLE | FP_SMD ) ) ) && !m_settings->m_includeUnspecified )
         return;
 
     if( aFootprint->GetDNPForVariant( m_board->GetCurrentVariant() ) && !m_settings->m_includeDNP )
@@ -989,8 +984,7 @@ void IDF_EXPORTER::exportFootprint( FOOTPRINT* aFootprint, IDF3_BOARD& aIDFBoard
             {
                 comp = new IDF3_COMPONENT( &aIDFBoard );
                 comp->SetRefDes( refdes );
-                comp->SetPosition( aFootprint->GetPosition().x * scale + dx,
-                                   -aFootprint->GetPosition().y * scale + dy,
+                comp->SetPosition( aFootprint->GetPosition().x * scale + dx, -aFootprint->GetPosition().y * scale + dy,
                                    rotz, top ? IDF3::IDF_LAYER::LYR_TOP : IDF3::IDF_LAYER::LYR_BOTTOM );
                 comp->SetPlacement( IDF3::IDF_PLACEMENT::PS_ECAD );
                 aIDFBoard.AddComponent( comp );
@@ -1003,8 +997,8 @@ void IDF_EXPORTER::exportFootprint( FOOTPRINT* aFootprint, IDF3_BOARD& aIDFBoard
                 if( !comp->GetPosition( refX, refY, refA, side ) )
                 {
                     comp->SetPosition( aFootprint->GetPosition().x * scale + dx,
-                                       -aFootprint->GetPosition().y * scale + dy,
-                                       rotz, top ? IDF3::IDF_LAYER::LYR_TOP : IDF3::IDF_LAYER::LYR_BOTTOM );
+                                       -aFootprint->GetPosition().y * scale + dy, rotz,
+                                       top ? IDF3::IDF_LAYER::LYR_TOP : IDF3::IDF_LAYER::LYR_BOTTOM );
                     comp->SetPlacement( IDF3::IDF_PLACEMENT::PS_ECAD );
                 }
                 else
@@ -1021,7 +1015,7 @@ void IDF_EXPORTER::exportFootprint( FOOTPRINT* aFootprint, IDF3_BOARD& aIDFBoard
                     // conditions: same side, X,Y coordinates within 10 microns,
                     // angle within 0.01 degree
                     if( ( top && side == IDF3::IDF_LAYER::LYR_BOTTOM ) || ( !top && side == IDF3::IDF_LAYER::LYR_TOP )
-                            || ( refA > 0.0001 ) || ( refX > 0.0001 ) )
+                        || ( refA > 0.0001 ) || ( refX > 0.0001 ) )
                     {
                         comp->GetPosition( refX, refY, refA, side );
 
@@ -1038,8 +1032,8 @@ void IDF_EXPORTER::exportFootprint( FOOTPRINT* aFootprint, IDF3_BOARD& aIDFBoard
                 }
             }
 
-            double unitScale = m_settings->m_units == IDF_SETTINGS::UNITS::MILS ? pcbIUScale.MILS_PER_IU
-                                                                                : pcbIUScale.MM_PER_IU;
+            double unitScale =
+                    m_settings->m_units == IDF_SETTINGS::UNITS::MILS ? pcbIUScale.MILS_PER_IU : pcbIUScale.MM_PER_IU;
 
             IDF3_COMP_OUTLINE_DATA* data = new IDF3_COMP_OUTLINE_DATA( comp, libOutline );
             data->SetOffsets( 0.0, 0.0, standoffHeight * unitScale, 0.0 );
@@ -1047,9 +1041,9 @@ void IDF_EXPORTER::exportFootprint( FOOTPRINT* aFootprint, IDF3_BOARD& aIDFBoard
 
             if( m_reporter )
             {
-                m_reporter->Report( wxString::Format( _( "Exported extruded body for footprint %s" ),
-                                                      aFootprint->GetReference() ),
-                                    RPT_SEVERITY_INFO );
+                m_reporter->Report(
+                        wxString::Format( _( "Exported extruded body for footprint %s" ), aFootprint->GetReference() ),
+                        RPT_SEVERITY_INFO );
             }
         }
     }
@@ -1082,7 +1076,7 @@ VECTOR2D IDF_EXPORTER::getOrigin() const
     case IDF_SETTINGS::COORD_ORIGIN::USER:
     {
         double scale = m_settings->m_units == IDF_SETTINGS::UNITS::MM ? pcbIUScale.MM_PER_IU : pcbIUScale.MILS_PER_IU;
-        origin = m_settings->m_userOrigin *scale;
+        origin = m_settings->m_userOrigin * scale;
         break;
     }
     }
@@ -1102,8 +1096,8 @@ bool IDF_EXPORTER::Export( const wxString& aFullFileName ) const
     // Switch the locale to standard C (needed to print floating point numbers)
     LOCALE_IO toggle;
 
-    bool ok = true;
-    double scale = pcbIUScale.MM_PER_IU;   // we must scale internal units to mm for IDF
+    bool           ok = true;
+    double         scale = pcbIUScale.MM_PER_IU; // we must scale internal units to mm for IDF
     IDF3::IDF_UNIT idfUnit;
 
     if( m_settings->m_units == IDF_SETTINGS::UNITS::MILS )

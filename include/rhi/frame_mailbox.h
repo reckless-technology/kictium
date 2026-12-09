@@ -40,10 +40,7 @@ class FRAME_MAILBOX
 public:
     FRAME_MAILBOX() = default;
 
-    ~FRAME_MAILBOX()
-    {
-        delete m_pending.load( std::memory_order_acquire );
-    }
+    ~FRAME_MAILBOX() { delete m_pending.load( std::memory_order_acquire ); }
 
     FRAME_MAILBOX( const FRAME_MAILBOX& ) = delete;
     FRAME_MAILBOX& operator=( const FRAME_MAILBOX& ) = delete;
@@ -55,8 +52,8 @@ public:
     {
         if( aPacket )
         {
-            aPacket->bufferGeneration = std::min( aPacket->staticDrawDesc.bufferGeneration,
-                                                  aPacket->dynamicDrawDesc.bufferGeneration );
+            aPacket->bufferGeneration =
+                    std::min( aPacket->staticDrawDesc.bufferGeneration, aPacket->dynamicDrawDesc.bufferGeneration );
         }
 
         if( aPacket )
@@ -84,18 +81,12 @@ public:
      * @return the buffer generation of the packet the consumer loaded last. The producer may
      *         free whatever it retired at or before that generation.
      */
-    uint64_t ConsumedBufferGeneration() const
-    {
-        return m_consumedGeneration.load( std::memory_order_acquire );
-    }
+    uint64_t ConsumedBufferGeneration() const { return m_consumedGeneration.load( std::memory_order_acquire ); }
 
     /**
      * @return the input serial of the newest packet submitted.
      */
-    uint64_t PendingInputSerial() const
-    {
-        return m_pendingInputSerial.load( std::memory_order_acquire );
-    }
+    uint64_t PendingInputSerial() const { return m_pendingInputSerial.load( std::memory_order_acquire ); }
 
 private:
     std::atomic<FRAME_PACKET*> m_pending{ nullptr };

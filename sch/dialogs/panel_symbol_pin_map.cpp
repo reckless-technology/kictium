@@ -125,9 +125,9 @@ protected:
     }
 
 private:
-    PANEL_SYMBOL_PIN_MAP*   m_panel;
-    int                     m_menuCol = -1;
-    std::map<int, int>      m_copyFromCols;
+    PANEL_SYMBOL_PIN_MAP* m_panel;
+    int                   m_menuCol = -1;
+    std::map<int, int>    m_copyFromCols;
 };
 
 
@@ -296,8 +296,8 @@ void PANEL_SYMBOL_PIN_MAP::rebuildGrid()
     for( size_t row = 0; row < m_pinNumbers.size(); ++row )
     {
         const int      gridRow = (int) row + 1;
-        const wxString unit = pinUnits[row] > 0 ? wxString::Format( wxT( "%d" ), pinUnits[row] )
-                                                : wxString( wxT( "-" ) );
+        const wxString unit =
+                pinUnits[row] > 0 ? wxString::Format( wxT( "%d" ), pinUnits[row] ) : wxString( wxT( "-" ) );
 
         m_grid->SetCellValue( gridRow, 0, unit );
         m_grid->SetCellValue( gridRow, 1, m_pinNumbers[row] );
@@ -515,17 +515,16 @@ void PANEL_SYMBOL_PIN_MAP::applyColumnFootprint( int aCol, const wxString& aFoot
     if( mapName.IsEmpty() )
         return;
 
-    auto currentFootprint =
-            [&]() -> wxString
-            {
-                for( const ASSOCIATED_FOOTPRINT& assoc : m_associations )
-                {
-                    if( assoc.m_MapName == mapName )
-                        return assoc.m_FootprintLibId.GetUniStringLibId();
-                }
+    auto currentFootprint = [&]() -> wxString
+    {
+        for( const ASSOCIATED_FOOTPRINT& assoc : m_associations )
+        {
+            if( assoc.m_MapName == mapName )
+                return assoc.m_FootprintLibId.GetUniStringLibId();
+        }
 
-                return wxEmptyString;
-            };
+        return wxEmptyString;
+    };
 
     wxString fpid = aFootprintId;
     fpid.Trim().Trim( false );
@@ -555,7 +554,7 @@ void PANEL_SYMBOL_PIN_MAP::applyColumnFootprint( int aCol, const wxString& aFoot
                                           [&]( const ASSOCIATED_FOOTPRINT& assoc )
                                           {
                                               return assoc.m_MapName == mapName
-                                                    && ( !fpid.IsEmpty() || assoc.m_FootprintLibId == fpId );
+                                                     && ( !fpid.IsEmpty() || assoc.m_FootprintLibId == fpId );
                                           } ),
                           m_associations.end() );
 

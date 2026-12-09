@@ -28,11 +28,17 @@
 
 namespace SIM_MODEL_RAW_SPICE_PARSER
 {
-    using namespace SIM_MODEL_SERIALIZER_GRAMMAR;
+using namespace SIM_MODEL_SERIALIZER_GRAMMAR;
 
-    template <typename Rule> struct legacyPinSequenceSelector : std::false_type {};
-    template <> struct legacyPinSequenceSelector<legacyPinNumber> : std::true_type {};
-}
+template <typename Rule>
+struct legacyPinSequenceSelector : std::false_type
+{
+};
+template <>
+struct legacyPinSequenceSelector<legacyPinNumber> : std::true_type
+{
+};
+} // namespace SIM_MODEL_RAW_SPICE_PARSER
 
 
 std::string SPICE_GENERATOR_RAW_SPICE::ModelLine( const SPICE_ITEM& aItem [[maybe_unused]] ) const
@@ -55,14 +61,13 @@ std::string SPICE_GENERATOR_RAW_SPICE::ItemName( const SPICE_ITEM& aItem ) const
 std::string SPICE_GENERATOR_RAW_SPICE::ItemPins( const SPICE_ITEM& aItem ) const
 {
     std::string result;
-    int ncCounter = 0;
+    int         ncCounter = 0;
 
     if( !GetPins().empty() )
     {
         for( const std::reference_wrapper<const SIM_MODEL_PIN>& pin : GetPins() )
         {
-            auto it = std::find( aItem.pinNumbers.begin(), aItem.pinNumbers.end(),
-                                 pin.get().symbolPinNumber );
+            auto it = std::find( aItem.pinNumbers.begin(), aItem.pinNumbers.end(), pin.get().symbolPinNumber );
 
             if( it != aItem.pinNumbers.end() )
             {
@@ -132,23 +137,24 @@ SIM_MODEL_RAW_SPICE::SIM_MODEL_RAW_SPICE( const std::string& aSpiceSource ) :
 
 
 void SIM_MODEL_RAW_SPICE::AssignSymbolPinNumberToModelPin( const std::string& aModelPinName,
-                                                           const wxString& aSymbolPinNumber )
+                                                           const wxString&    aSymbolPinNumber )
 {
     // SPICE doesn't name model inputs so we have to assume they're indexes here.
     int pinIndex = (int) strtol( aModelPinName.c_str(), nullptr, 10 );
 
     if( pinIndex > 0 )
     {
-        while( (int)m_modelPins.size() < pinIndex )
+        while( (int) m_modelPins.size() < pinIndex )
             m_modelPins.push_back( { fmt::format( "{}", m_modelPins.size() + 1 ), wxEmptyString } );
 
-        m_modelPins[ --pinIndex /* convert to 0-based */ ].symbolPinNumber = aSymbolPinNumber;
+        m_modelPins[--pinIndex /* convert to 0-based */].symbolPinNumber = aSymbolPinNumber;
     }
 }
 
 
-std::vector<wxString> SIM_MODEL_RAW_SPICE::GetSpiceIncludes( const SPICE_ITEM& aItem [[maybe_unused]], SCHEMATIC* aSchematic [[maybe_unused]],
-                                                             REPORTER& aReporter [[maybe_unused]] ) const
+std::vector<wxString> SIM_MODEL_RAW_SPICE::GetSpiceIncludes( const SPICE_ITEM& aItem [[maybe_unused]],
+                                                             SCHEMATIC*        aSchematic [[maybe_unused]],
+                                                             REPORTER&         aReporter [[maybe_unused]] ) const
 {
     wxString path = GetParam( static_cast<int>( SPICE_PARAM::LIB ) ).value;
 
@@ -205,8 +211,7 @@ std::vector<SIM_MODEL::PARAM::INFO> SIM_MODEL_RAW_SPICE::makeParamInfos()
             paramInfos.push_back( paramInfo );
             break;
 
-        case SPICE_PARAM::_ENUM_END:
-            break;
+        case SPICE_PARAM::_ENUM_END: break;
         }
     }
 

@@ -31,7 +31,8 @@
 #include "pns_item.h"
 #include "pns_hole.h"
 
-namespace PNS {
+namespace PNS
+{
 
 class SOLID : public ITEM
 {
@@ -39,8 +40,8 @@ public:
     SOLID() :
             ITEM( SOLID_T ),
             m_shape( nullptr ),
-            m_padToDie(0),
-            m_padToDieDelay(0),
+            m_padToDie( 0 ),
+            m_padToDieDelay( 0 ),
             m_hole( nullptr )
     {
         m_movable = false;
@@ -97,18 +98,14 @@ public:
         return *this;
     }
 
-    static inline bool ClassOf( const ITEM* aItem )
-    {
-        return aItem && SOLID_T == aItem->Kind();
-    }
+    static inline bool ClassOf( const ITEM* aItem ) { return aItem && SOLID_T == aItem->Kind(); }
 
     ITEM* Clone() const override;
 
     const SHAPE* Shape( int aLayer [[maybe_unused]] ) const override { return m_shape; }
 
 
-    const SHAPE_LINE_CHAIN Hull( int aClearance = 0, int aWalkaroundThickness = 0,
-                                 int aLayer = -1 ) const override;
+    const SHAPE_LINE_CHAIN Hull( int aClearance = 0, int aWalkaroundThickness = 0, int aLayer = -1 ) const override;
 
     void SetShape( SHAPE* shape )
     {
@@ -117,12 +114,12 @@ public:
     }
 
     const VECTOR2I& Pos() const { return m_pos; }
-    void SetPos( const VECTOR2I& aCenter );
+    void            SetPos( const VECTOR2I& aCenter );
 
-    int GetPadToDie() const { return m_padToDie; }
+    int  GetPadToDie() const { return m_padToDie; }
     void SetPadToDie( const int aLen ) { m_padToDie = aLen; }
 
-    int GetPadToDieDelay() const { return m_padToDieDelay; }
+    int  GetPadToDieDelay() const { return m_padToDieDelay; }
     void SetPadToDieDelay( const int aDelay ) { m_padToDieDelay = aDelay; }
 
     virtual VECTOR2I Anchor( int aN ) const override;
@@ -130,13 +127,13 @@ public:
     virtual int AnchorCount() const override;
 
     const std::vector<VECTOR2I>& AnchorPoints() const { return m_anchorPoints; }
-    void SetAnchorPoints( const std::vector<VECTOR2I>& aPoints ) { m_anchorPoints = aPoints; }
+    void                         SetAnchorPoints( const std::vector<VECTOR2I>& aPoints ) { m_anchorPoints = aPoints; }
 
     VECTOR2I Offset() const { return m_offset; }
-    void SetOffset( const VECTOR2I& aOffset ) { m_offset = aOffset; }
+    void     SetOffset( const VECTOR2I& aOffset ) { m_offset = aOffset; }
 
     EDA_ANGLE GetOrientation() const { return m_orientation; }
-    void SetOrientation( const EDA_ANGLE& aOrientation ) { m_orientation = aOrientation; }
+    void      SetOrientation( const EDA_ANGLE& aOrientation ) { m_orientation = aOrientation; }
 
     virtual void SetHole( HOLE* aHole ) override
     {
@@ -150,20 +147,20 @@ public:
                                        // than copper layer set
     }
 
-    virtual bool HasHole() const override { return m_hole != nullptr; }
-    virtual HOLE *Hole() const override { return m_hole; }
+    virtual bool  HasHole() const override { return m_hole != nullptr; }
+    virtual HOLE* Hole() const override { return m_hole; }
 
 private:
-    VECTOR2I    m_pos;
-    SHAPE*      m_shape;
-    VECTOR2I    m_offset;
-    int         m_padToDie;
-    int         m_padToDieDelay;
-    EDA_ANGLE   m_orientation;
-    HOLE*       m_hole;
+    VECTOR2I              m_pos;
+    SHAPE*                m_shape;
+    VECTOR2I              m_offset;
+    int                   m_padToDie;
+    int                   m_padToDieDelay;
+    EDA_ANGLE             m_orientation;
+    HOLE*                 m_hole;
     std::vector<VECTOR2I> m_anchorPoints;
 };
 
-}
+} // namespace PNS
 
 #endif

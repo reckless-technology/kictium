@@ -37,7 +37,8 @@
 #define ARG_INC_HIDDEN_FIELDS "--include-hidden-fields"
 
 
-CLI::SYM_EXPORT_SVG_COMMAND::SYM_EXPORT_SVG_COMMAND() : COMMAND( "svg" )
+CLI::SYM_EXPORT_SVG_COMMAND::SYM_EXPORT_SVG_COMMAND() :
+        COMMAND( "svg" )
 {
     addCommonArgs( true, true, IO_TYPE::FILE, IO_TYPE::DIRECTORY );
 
@@ -55,17 +56,11 @@ CLI::SYM_EXPORT_SVG_COMMAND::SYM_EXPORT_SVG_COMMAND() : COMMAND( "svg" )
             .help( UTF8STDSTR( _( "Specific symbol to export within the library" ) ) )
             .metavar( "SYMBOL" );
 
-    m_argParser.add_argument( ARG_BLACKANDWHITE )
-            .help( UTF8STDSTR( _( ARG_BLACKANDWHITE_DESC ) ) )
-            .flag();
+    m_argParser.add_argument( ARG_BLACKANDWHITE ).help( UTF8STDSTR( _( ARG_BLACKANDWHITE_DESC ) ) ).flag();
 
-    m_argParser.add_argument( ARG_INC_HIDDEN_PINS )
-            .help( UTF8STDSTR( _( "Include hidden pins" ) ) )
-            .flag();
+    m_argParser.add_argument( ARG_INC_HIDDEN_PINS ).help( UTF8STDSTR( _( "Include hidden pins" ) ) ).flag();
 
-    m_argParser.add_argument( ARG_INC_HIDDEN_FIELDS )
-            .help( UTF8STDSTR( _( "Include hidden fields" ) ) )
-            .flag();
+    m_argParser.add_argument( ARG_INC_HIDDEN_FIELDS ).help( UTF8STDSTR( _( "Include hidden fields" ) ) ).flag();
 }
 
 

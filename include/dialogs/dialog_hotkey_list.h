@@ -34,10 +34,9 @@ class PANEL_HOTKEYS_EDITOR;
 /**
  * A dialog that presents the user with a list of hotkeys and allows editing their bindings.
  */
-class DIALOG_LIST_HOTKEYS: public DIALOG_SHIM
+class DIALOG_LIST_HOTKEYS : public DIALOG_SHIM
 {
 public:
-
     /**
      * Construct a hotkey list dialog on the given frame
      *
@@ -46,7 +45,6 @@ public:
     DIALOG_LIST_HOTKEYS( EDA_BASE_FRAME* aParent );
 
 protected:
-
     /**
      * Called on dialog initialisation - inits the dialog's own widgets
      */

@@ -39,8 +39,7 @@ struct REMOTE_SYMBOL_IMPORT_CONTEXT
 class REMOTE_SYMBOL_IMPORT_JOB
 {
 public:
-    explicit REMOTE_SYMBOL_IMPORT_JOB( SCH_EDIT_FRAME* aFrame,
-                                       REMOTE_SYMBOL_DOWNLOAD_MANAGER* aDownloader = nullptr );
+    explicit REMOTE_SYMBOL_IMPORT_JOB( SCH_EDIT_FRAME* aFrame, REMOTE_SYMBOL_DOWNLOAD_MANAGER* aDownloader = nullptr );
 
     bool Import( const REMOTE_PROVIDER_METADATA& aProvider, const REMOTE_SYMBOL_IMPORT_CONTEXT& aContext,
                  const REMOTE_PROVIDER_PART_MANIFEST& aManifest, bool doPlaceSymbol, wxString& aError );
@@ -49,8 +48,8 @@ private:
     const REMOTE_SYMBOL_DOWNLOAD_MANAGER& downloader() const;
 
 private:
-    SCH_EDIT_FRAME*                                m_frame;
-    REMOTE_SYMBOL_DOWNLOAD_MANAGER*                m_downloader;
+    SCH_EDIT_FRAME*                                 m_frame;
+    REMOTE_SYMBOL_DOWNLOAD_MANAGER*                 m_downloader;
     std::unique_ptr<REMOTE_SYMBOL_DOWNLOAD_MANAGER> m_ownedDownloader;
 };
 

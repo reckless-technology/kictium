@@ -29,30 +29,26 @@ std::vector<std::string> SPICE_GENERATOR_NGSPICE::CurrentNames( const SPICE_ITEM
 {
     switch( m_model.GetTypeInfo().deviceType )
     {
-        case SIM_MODEL::DEVICE_T::NPN:
-        case SIM_MODEL::DEVICE_T::PNP:
-            return { fmt::format( "I({}:c)", ItemName( aItem ) ),
-                     fmt::format( "I({}:b)", ItemName( aItem ) ),
-                     fmt::format( "I({}:e)", ItemName( aItem ) ) };
+    case SIM_MODEL::DEVICE_T::NPN:
+    case SIM_MODEL::DEVICE_T::PNP:
+        return { fmt::format( "I({}:c)", ItemName( aItem ) ), fmt::format( "I({}:b)", ItemName( aItem ) ),
+                 fmt::format( "I({}:e)", ItemName( aItem ) ) };
 
-        case SIM_MODEL::DEVICE_T::NJFET:
-        case SIM_MODEL::DEVICE_T::PJFET:
-        case SIM_MODEL::DEVICE_T::NMES:
-        case SIM_MODEL::DEVICE_T::PMES:
-        case SIM_MODEL::DEVICE_T::NMOS:
-        case SIM_MODEL::DEVICE_T::PMOS:
-            return { fmt::format( "I({}:d)", ItemName( aItem ) ),
-                     fmt::format( "I({}:g)", ItemName( aItem ) ),
-                     fmt::format( "I({}:s)", ItemName( aItem ) ) };
+    case SIM_MODEL::DEVICE_T::NJFET:
+    case SIM_MODEL::DEVICE_T::PJFET:
+    case SIM_MODEL::DEVICE_T::NMES:
+    case SIM_MODEL::DEVICE_T::PMES:
+    case SIM_MODEL::DEVICE_T::NMOS:
+    case SIM_MODEL::DEVICE_T::PMOS:
+        return { fmt::format( "I({}:d)", ItemName( aItem ) ), fmt::format( "I({}:g)", ItemName( aItem ) ),
+                 fmt::format( "I({}:s)", ItemName( aItem ) ) };
 
-        case SIM_MODEL::DEVICE_T::R:
-        case SIM_MODEL::DEVICE_T::C:
-        case SIM_MODEL::DEVICE_T::L:
-        case SIM_MODEL::DEVICE_T::D:
-            return SPICE_GENERATOR::CurrentNames( aItem );
+    case SIM_MODEL::DEVICE_T::R:
+    case SIM_MODEL::DEVICE_T::C:
+    case SIM_MODEL::DEVICE_T::L:
+    case SIM_MODEL::DEVICE_T::D: return SPICE_GENERATOR::CurrentNames( aItem );
 
-        default:
-            return {};
+    default: return {};
     }
 }
 
@@ -66,8 +62,8 @@ SIM_MODEL_NGSPICE::SIM_MODEL_NGSPICE( TYPE aType ) :
     {
         // For now, only the geometry and flags parameters.
         if( paramInfo.category == SIM_MODEL::PARAM::CATEGORY::PRINCIPAL
-                || paramInfo.category == SIM_MODEL::PARAM::CATEGORY::GEOMETRY
-                || paramInfo.category == SIM_MODEL::PARAM::CATEGORY::FLAGS )
+            || paramInfo.category == SIM_MODEL::PARAM::CATEGORY::GEOMETRY
+            || paramInfo.category == SIM_MODEL::PARAM::CATEGORY::FLAGS )
         {
             AddParam( paramInfo );
         }
@@ -104,8 +100,7 @@ int SIM_MODEL_NGSPICE::doFindParam( const std::string& aParamName ) const
 }
 
 
-void SIM_MODEL_NGSPICE::SetParamFromSpiceCode( const std::string& aParamName,
-                                               const std::string& aValue,
+void SIM_MODEL_NGSPICE::SetParamFromSpiceCode( const std::string& aParamName, const std::string& aValue,
                                                SIM_VALUE_GRAMMAR::NOTATION aNotation )
 {
     // "level" and "version" are not really parameters - they're part of the type - so silently
@@ -190,14 +185,10 @@ bool SIM_MODEL_NGSPICE::canSilentlyIgnoreParam( const std::string& aParamName )
 
     if( GetDeviceType() == DEVICE_T::D )
     {
-        if( boost::iequals( aParamName, "perim" )
-            || boost::iequals( aParamName, "isw" )
-            || boost::iequals( aParamName, "ns" )
-            || boost::iequals( aParamName, "rsw" )
-            || boost::iequals( aParamName, "cjsw" )
-            || boost::iequals( aParamName, "vjsw" )
-            || boost::iequals( aParamName, "mjsw" )
-            || boost::iequals( aParamName, "fcs" ) )
+        if( boost::iequals( aParamName, "perim" ) || boost::iequals( aParamName, "isw" )
+            || boost::iequals( aParamName, "ns" ) || boost::iequals( aParamName, "rsw" )
+            || boost::iequals( aParamName, "cjsw" ) || boost::iequals( aParamName, "vjsw" )
+            || boost::iequals( aParamName, "mjsw" ) || boost::iequals( aParamName, "fcs" ) )
         {
             return true;
         }
@@ -213,12 +204,9 @@ bool SIM_MODEL_NGSPICE::canSilentlyIgnoreParam( const std::string& aParamName )
     if( GetType() == TYPE::NPN_GUMMELPOON || GetType() == TYPE::PNP_GUMMELPOON )
     {
         // Ignore unused parameters.
-        if( boost::iequals( aParamName, "bvcbo" )
-            || boost::iequals( aParamName, "nbvcbo" )
-            || boost::iequals( aParamName, "tbvcbo1" )
-            || boost::iequals( aParamName, "tbvcbo2" )
-            || boost::iequals( aParamName, "bvbe" )
-            || boost::iequals( aParamName, "ibvbe" )
+        if( boost::iequals( aParamName, "bvcbo" ) || boost::iequals( aParamName, "nbvcbo" )
+            || boost::iequals( aParamName, "tbvcbo1" ) || boost::iequals( aParamName, "tbvcbo2" )
+            || boost::iequals( aParamName, "bvbe" ) || boost::iequals( aParamName, "ibvbe" )
             || boost::iequals( aParamName, "nbvbe" ) )
         {
             return true;
@@ -228,8 +216,7 @@ bool SIM_MODEL_NGSPICE::canSilentlyIgnoreParam( const std::string& aParamName )
     if( GetType() == TYPE::NMOS_VDMOS || GetType() == TYPE::PMOS_VDMOS )
     {
         // Ignore the purely informative LTspice-specific parameters "Vds", "Ron" and "Qg".
-        if( boost::iequals( aParamName, "vds" )
-            || boost::iequals( aParamName, "ron" )
+        if( boost::iequals( aParamName, "vds" ) || boost::iequals( aParamName, "ron" )
             || boost::iequals( aParamName, "qg" ) )
         {
             return true;
@@ -250,15 +237,15 @@ SIM_MODEL_NGSPICE::MODEL_TYPE SIM_MODEL_NGSPICE::getModelType() const
 {
     switch( GetType() )
     {
-    case TYPE::NONE:                 return MODEL_TYPE::NONE;
-    case TYPE::D:                    return MODEL_TYPE::DIODE;
+    case TYPE::NONE: return MODEL_TYPE::NONE;
+    case TYPE::D: return MODEL_TYPE::DIODE;
 
     case TYPE::NPN_VBIC:
-    case TYPE::PNP_VBIC:             return MODEL_TYPE::VBIC;
+    case TYPE::PNP_VBIC: return MODEL_TYPE::VBIC;
     case TYPE::NPN_GUMMELPOON:
-    case TYPE::PNP_GUMMELPOON:       return MODEL_TYPE::BJT;
+    case TYPE::PNP_GUMMELPOON: return MODEL_TYPE::BJT;
     case TYPE::NPN_HICUM2:
-    case TYPE::PNP_HICUM2:           return MODEL_TYPE::HICUM2;
+    case TYPE::PNP_HICUM2: return MODEL_TYPE::HICUM2;
 
     case TYPE::NJFET_SHICHMANHODGES:
     case TYPE::PJFET_SHICHMANHODGES: return MODEL_TYPE::JFET;
@@ -266,52 +253,50 @@ SIM_MODEL_NGSPICE::MODEL_TYPE SIM_MODEL_NGSPICE::getModelType() const
     case TYPE::PJFET_PARKERSKELLERN: return MODEL_TYPE::JFET2;
 
     case TYPE::NMES_STATZ:
-    case TYPE::PMES_STATZ:           return MODEL_TYPE::MES;
+    case TYPE::PMES_STATZ: return MODEL_TYPE::MES;
     case TYPE::NMES_YTTERDAL:
-    case TYPE::PMES_YTTERDAL:        return MODEL_TYPE::MESA;
+    case TYPE::PMES_YTTERDAL: return MODEL_TYPE::MESA;
     case TYPE::NMES_HFET1:
-    case TYPE::PMES_HFET1:           return MODEL_TYPE::HFET1;
+    case TYPE::PMES_HFET1: return MODEL_TYPE::HFET1;
     case TYPE::NMES_HFET2:
-    case TYPE::PMES_HFET2:           return MODEL_TYPE::HFET2;
+    case TYPE::PMES_HFET2: return MODEL_TYPE::HFET2;
 
     case TYPE::NMOS_VDMOS:
-    case TYPE::PMOS_VDMOS:           return MODEL_TYPE::VDMOS;
+    case TYPE::PMOS_VDMOS: return MODEL_TYPE::VDMOS;
     case TYPE::NMOS_MOS1:
-    case TYPE::PMOS_MOS1:            return MODEL_TYPE::MOS1;
+    case TYPE::PMOS_MOS1: return MODEL_TYPE::MOS1;
     case TYPE::NMOS_MOS2:
-    case TYPE::PMOS_MOS2:            return MODEL_TYPE::MOS2;
+    case TYPE::PMOS_MOS2: return MODEL_TYPE::MOS2;
     case TYPE::NMOS_MOS3:
-    case TYPE::PMOS_MOS3:            return MODEL_TYPE::MOS3;
+    case TYPE::PMOS_MOS3: return MODEL_TYPE::MOS3;
     case TYPE::NMOS_BSIM1:
-    case TYPE::PMOS_BSIM1:           return MODEL_TYPE::BSIM1;
+    case TYPE::PMOS_BSIM1: return MODEL_TYPE::BSIM1;
     case TYPE::NMOS_BSIM2:
-    case TYPE::PMOS_BSIM2:           return MODEL_TYPE::BSIM2;
+    case TYPE::PMOS_BSIM2: return MODEL_TYPE::BSIM2;
     case TYPE::NMOS_MOS6:
-    case TYPE::PMOS_MOS6:            return MODEL_TYPE::MOS6;
+    case TYPE::PMOS_MOS6: return MODEL_TYPE::MOS6;
     case TYPE::NMOS_BSIM3:
-    case TYPE::PMOS_BSIM3:           return MODEL_TYPE::BSIM3;
+    case TYPE::PMOS_BSIM3: return MODEL_TYPE::BSIM3;
     case TYPE::NMOS_MOS9:
-    case TYPE::PMOS_MOS9:            return MODEL_TYPE::MOS9;
+    case TYPE::PMOS_MOS9: return MODEL_TYPE::MOS9;
     case TYPE::NMOS_B4SOI:
-    case TYPE::PMOS_B4SOI:           return MODEL_TYPE::B4SOI;
+    case TYPE::PMOS_B4SOI: return MODEL_TYPE::B4SOI;
     case TYPE::NMOS_BSIM4:
-    case TYPE::PMOS_BSIM4:           return MODEL_TYPE::BSIM4;
+    case TYPE::PMOS_BSIM4: return MODEL_TYPE::BSIM4;
     case TYPE::NMOS_B3SOIFD:
-    case TYPE::PMOS_B3SOIFD:         return MODEL_TYPE::B3SOIFD;
+    case TYPE::PMOS_B3SOIFD: return MODEL_TYPE::B3SOIFD;
     case TYPE::NMOS_B3SOIDD:
-    case TYPE::PMOS_B3SOIDD:         return MODEL_TYPE::B3SOIDD;
+    case TYPE::PMOS_B3SOIDD: return MODEL_TYPE::B3SOIDD;
     case TYPE::NMOS_B3SOIPD:
-    case TYPE::PMOS_B3SOIPD:         return MODEL_TYPE::B3SOIPD;
+    case TYPE::PMOS_B3SOIPD: return MODEL_TYPE::B3SOIPD;
     case TYPE::NMOS_HISIM2:
-    case TYPE::PMOS_HISIM2:          return MODEL_TYPE::HISIM2;
+    case TYPE::PMOS_HISIM2: return MODEL_TYPE::HISIM2;
     case TYPE::NMOS_HISIMHV1:
-    case TYPE::PMOS_HISIMHV1:        return MODEL_TYPE::HISIMHV1;
+    case TYPE::PMOS_HISIMHV1: return MODEL_TYPE::HISIMHV1;
     case TYPE::NMOS_HISIMHV2:
-    case TYPE::PMOS_HISIMHV2:        return MODEL_TYPE::HISIMHV2;
+    case TYPE::PMOS_HISIMHV2: return MODEL_TYPE::HISIMHV2;
 
-    default:
-        wxFAIL_MSG( "Unhandled SIM_MODEL type in SIM_MODEL_NGSPICE" );
-        return MODEL_TYPE::NONE;
+    default: wxFAIL_MSG( "Unhandled SIM_MODEL type in SIM_MODEL_NGSPICE" ); return MODEL_TYPE::NONE;
     }
 }
 

@@ -30,10 +30,9 @@ class PCB_CALCULATOR_SETTINGS;
 class PANEL_RF_ATTENUATORS : public PANEL_RF_ATTENUATORS_BASE
 {
 public:
-    PANEL_RF_ATTENUATORS( wxWindow* parent, wxWindowID id = wxID_ANY,
-                          const wxPoint& pos = wxDefaultPosition,
-                          const wxSize& size = wxDefaultSize,
-                          long style = wxTAB_TRAVERSAL, const wxString& name = wxEmptyString );
+    PANEL_RF_ATTENUATORS( wxWindow* parent, wxWindowID id = wxID_ANY, const wxPoint& pos = wxDefaultPosition,
+                          const wxSize& size = wxDefaultSize, long style = wxTAB_TRAVERSAL,
+                          const wxString& name = wxEmptyString );
     ~PANEL_RF_ATTENUATORS();
 
     wxRadioBox* GetAttenuatorsSelector() { return m_AttenuatorsSelection; }
@@ -43,7 +42,7 @@ public:
     void SaveSettings( PCB_CALCULATOR_SETTINGS* aCfg ) override;
     void ThemeChanged() override;
 
-    void UpdateUI();    // Update bitmaps
+    void UpdateUI(); // Update bitmaps
 
     void OnAttenuatorSelection( wxCommandEvent& event ) override;
     void SetAttenuator( unsigned aIdx );

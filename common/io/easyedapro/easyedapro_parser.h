@@ -69,20 +69,20 @@ struct SCH_ATTR
 
 struct PCB_ATTR
 {
-    wxString                id;
-    int                     layer = 0;
-    wxString                parentId;
-    int                     textOrigin = 0;
-    VECTOR2D                position;
-    wxString                key;
-    wxString                value;
-    bool                    keyVisible = false;
-    bool                    valVisible = false;
-    wxString                fontName;
-    double                  height = 0;
-    double                  strokeWidth = 0;
-    double                  rotation = 0;
-    int                     inverted = 0;
+    wxString id;
+    int      layer = 0;
+    wxString parentId;
+    int      textOrigin = 0;
+    VECTOR2D position;
+    wxString key;
+    wxString value;
+    bool     keyVisible = false;
+    bool     valVisible = false;
+    wxString fontName;
+    double   height = 0;
+    double   strokeWidth = 0;
+    double   rotation = 0;
+    int      inverted = 0;
 };
 
 struct SCH_COMPONENT
@@ -129,9 +129,9 @@ struct SYM_HEAD
 
 struct PRJ_SHEET
 {
-    int         id = 0;
-    wxString    name;
-    wxString    uuid;
+    int      id = 0;
+    wxString name;
+    wxString uuid;
 };
 
 struct PRJ_SCHEMATIC

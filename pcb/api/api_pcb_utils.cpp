@@ -73,15 +73,15 @@ std::unique_ptr<BOARD_ITEM> CreateItemForType( KICAD_T aType, BOARD_ITEM_CONTAIN
 {
     switch( aType )
     {
-    case PCB_TRACE_T:           return std::make_unique<PCB_TRACK>( aContainer );
-    case PCB_ARC_T:             return std::make_unique<PCB_ARC>( aContainer );
-    case PCB_VIA_T:             return std::make_unique<PCB_VIA>( aContainer );
-    case PCB_TEXT_T:            return std::make_unique<PCB_TEXT>( aContainer );
-    case PCB_TEXTBOX_T:         return std::make_unique<PCB_TEXTBOX>( aContainer );
-    case PCB_TABLE_T:           return std::make_unique<PCB_TABLE>( aContainer );
-    case PCB_DRILL_CHART_T:     return std::make_unique<PCB_DRILL_CHART>( aContainer );
-    case PCB_DRILL_MAP_T:       return std::make_unique<PCB_DRILL_MAP>( aContainer );
-    case PCB_STACKUP_TABLE_T:   return std::make_unique<PCB_STACKUP_TABLE>( aContainer );
+    case PCB_TRACE_T: return std::make_unique<PCB_TRACK>( aContainer );
+    case PCB_ARC_T: return std::make_unique<PCB_ARC>( aContainer );
+    case PCB_VIA_T: return std::make_unique<PCB_VIA>( aContainer );
+    case PCB_TEXT_T: return std::make_unique<PCB_TEXT>( aContainer );
+    case PCB_TEXTBOX_T: return std::make_unique<PCB_TEXTBOX>( aContainer );
+    case PCB_TABLE_T: return std::make_unique<PCB_TABLE>( aContainer );
+    case PCB_DRILL_CHART_T: return std::make_unique<PCB_DRILL_CHART>( aContainer );
+    case PCB_DRILL_MAP_T: return std::make_unique<PCB_DRILL_MAP>( aContainer );
+    case PCB_STACKUP_TABLE_T: return std::make_unique<PCB_STACKUP_TABLE>( aContainer );
     case PCB_TABLECELL_T:
     {
         PCB_TABLE* table = dynamic_cast<PCB_TABLE*>( aContainer );
@@ -91,15 +91,15 @@ std::unique_ptr<BOARD_ITEM> CreateItemForType( KICAD_T aType, BOARD_ITEM_CONTAIN
 
         return std::make_unique<PCB_TABLECELL>( aContainer );
     }
-    case PCB_SHAPE_T:           return std::make_unique<PCB_SHAPE>( aContainer );
-    case PCB_POINT_T:           return std::make_unique<PCB_POINT>( aContainer );
-    case PCB_BARCODE_T:         return std::make_unique<PCB_BARCODE>( aContainer );
-    case PCB_ZONE_T:            return std::make_unique<ZONE>( aContainer );
-    case PCB_GROUP_T:           return std::make_unique<PCB_GROUP>( aContainer );
-    case PCB_GENERATOR_T:       return nullptr;  // must be created via CreateGeneratorForType
-    case PCB_CONSTRAINT_T:      return std::make_unique<PCB_CONSTRAINT>( aContainer );
+    case PCB_SHAPE_T: return std::make_unique<PCB_SHAPE>( aContainer );
+    case PCB_POINT_T: return std::make_unique<PCB_POINT>( aContainer );
+    case PCB_BARCODE_T: return std::make_unique<PCB_BARCODE>( aContainer );
+    case PCB_ZONE_T: return std::make_unique<ZONE>( aContainer );
+    case PCB_GROUP_T: return std::make_unique<PCB_GROUP>( aContainer );
+    case PCB_GENERATOR_T: return nullptr; // must be created via CreateGeneratorForType
+    case PCB_CONSTRAINT_T: return std::make_unique<PCB_CONSTRAINT>( aContainer );
     case PCB_REFERENCE_IMAGE_T: return std::make_unique<PCB_REFERENCE_IMAGE>( aContainer );
-    case PCB_GRID_ITEM_T:       return std::make_unique<PCB_GRID_ITEM>( aContainer );
+    case PCB_GRID_ITEM_T: return std::make_unique<PCB_GRID_ITEM>( aContainer );
 
     case PCB_PAD_T:
     {
@@ -141,14 +141,13 @@ std::unique_ptr<BOARD_ITEM> CreateItemForType( KICAD_T aType, BOARD_ITEM_CONTAIN
         return std::make_unique<FOOTPRINT>( board );
     }
 
-    case PCB_DIM_ALIGNED_T:     return std::make_unique<PCB_DIM_ALIGNED>( aContainer );
-    case PCB_DIM_ORTHOGONAL_T:  return std::make_unique<PCB_DIM_ORTHOGONAL>( aContainer );
-    case PCB_DIM_RADIAL_T:      return std::make_unique<PCB_DIM_RADIAL>( aContainer );
-    case PCB_DIM_LEADER_T:      return std::make_unique<PCB_DIM_LEADER>( aContainer );
-    case PCB_DIM_CENTER_T:      return std::make_unique<PCB_DIM_CENTER>( aContainer );
+    case PCB_DIM_ALIGNED_T: return std::make_unique<PCB_DIM_ALIGNED>( aContainer );
+    case PCB_DIM_ORTHOGONAL_T: return std::make_unique<PCB_DIM_ORTHOGONAL>( aContainer );
+    case PCB_DIM_RADIAL_T: return std::make_unique<PCB_DIM_RADIAL>( aContainer );
+    case PCB_DIM_LEADER_T: return std::make_unique<PCB_DIM_LEADER>( aContainer );
+    case PCB_DIM_CENTER_T: return std::make_unique<PCB_DIM_CENTER>( aContainer );
 
-    default:
-        return nullptr;
+    default: return nullptr;
     }
 }
 
@@ -169,8 +168,7 @@ LSET UnpackLayerSet( const google::protobuf::RepeatedField<int>& aProtoLayerSet 
     for( int layer : aProtoLayerSet )
     {
         wxCHECK2( layer >= F_Cu && layer < PCB_LAYER_ID_COUNT, continue );
-        PCB_LAYER_ID boardLayer =
-                FromProtoEnum<PCB_LAYER_ID>( static_cast<types::BoardLayer>( layer ) );
+        PCB_LAYER_ID boardLayer = FromProtoEnum<PCB_LAYER_ID>( static_cast<types::BoardLayer>( layer ) );
 
         if( boardLayer >= 0 && IsValidLayer( boardLayer ) )
             set.set( boardLayer );
@@ -225,7 +223,7 @@ void UnpackTeardropSettings( TEARDROP_PARAMETERS& aOutput, const types::PadTeard
 
 
 void PackZoneLayerOverrides( google::protobuf::RepeatedPtrField<types::ZoneLayerOverrideEntry>* aOutput,
-                             const std::map<PCB_LAYER_ID, ZONE_LAYER_OVERRIDE>& aInput )
+                             const std::map<PCB_LAYER_ID, ZONE_LAYER_OVERRIDE>&                 aInput )
 {
     aOutput->Clear();
 
@@ -235,8 +233,8 @@ void PackZoneLayerOverrides( google::protobuf::RepeatedPtrField<types::ZoneLayer
 
         switch( overrideVal )
         {
-        case ZLO_FORCE_FLASHED:             protoOverride = types::ZLO_FORCE_FLASHED;              break;
-        case ZLO_FORCE_NO_ZONE_CONNECTION:  protoOverride = types::ZLO_FORCE_NO_ZONE_CONNECTION;   break;
+        case ZLO_FORCE_FLASHED: protoOverride = types::ZLO_FORCE_FLASHED; break;
+        case ZLO_FORCE_NO_ZONE_CONNECTION: protoOverride = types::ZLO_FORCE_NO_ZONE_CONNECTION; break;
         default: break;
         }
 
@@ -250,7 +248,7 @@ void PackZoneLayerOverrides( google::protobuf::RepeatedPtrField<types::ZoneLayer
 }
 
 
-void UnpackZoneLayerOverrides( std::map<PCB_LAYER_ID, ZONE_LAYER_OVERRIDE>& aOutput,
+void UnpackZoneLayerOverrides( std::map<PCB_LAYER_ID, ZONE_LAYER_OVERRIDE>&                             aOutput,
                                const google::protobuf::RepeatedPtrField<types::ZoneLayerOverrideEntry>& aInput )
 {
     for( const types::ZoneLayerOverrideEntry& entry : aInput )
@@ -259,8 +257,8 @@ void UnpackZoneLayerOverrides( std::map<PCB_LAYER_ID, ZONE_LAYER_OVERRIDE>& aOut
 
         switch( entry.override() )
         {
-        case types::ZLO_FORCE_FLASHED:             overrideVal = ZLO_FORCE_FLASHED;            break;
-        case types::ZLO_FORCE_NO_ZONE_CONNECTION:  overrideVal = ZLO_FORCE_NO_ZONE_CONNECTION; break;
+        case types::ZLO_FORCE_FLASHED: overrideVal = ZLO_FORCE_FLASHED; break;
+        case types::ZLO_FORCE_NO_ZONE_CONNECTION: overrideVal = ZLO_FORCE_NO_ZONE_CONNECTION; break;
         default: break;
         }
 
@@ -319,9 +317,9 @@ bool UnpackEmbeddedFiles( EMBEDDED_FILES& aOutput, const common::types::Embedded
 }
 
 
-std::vector<BOARD_ITEM*> FindItemsFromSyncSelection(
-        const BOARD* aBoard,
-        const google::protobuf::RepeatedPtrField<kiapi::common::commands::SelectionSpec>& aItems )
+std::vector<BOARD_ITEM*>
+FindItemsFromSyncSelection( const BOARD*                                                                      aBoard,
+                            const google::protobuf::RepeatedPtrField<kiapi::common::commands::SelectionSpec>& aItems )
 {
     using kiapi::common::commands::SelectionSpec;
 
@@ -399,4 +397,4 @@ std::vector<BOARD_ITEM*> FindItemsFromSyncSelection(
     return items;
 }
 
-}   // namespace kiapi::board
+} // namespace kiapi::board

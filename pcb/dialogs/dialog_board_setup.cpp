@@ -194,10 +194,8 @@ DIALOG_BOARD_SETUP::DIALOG_BOARD_SETUP( PCB_EDIT_FRAME* aFrame, wxWindow* aParen
             [this]( wxWindow* aParent ) -> wxWindow*
             {
                 BOARD* board = m_frame->GetBoard();
-                return new PANEL_SETUP_NETCLASSES( aParent, m_frame,
-                                                   m_frame->Prj().GetProjectFile().NetSettings(),
-                                                   board->GetNetClassAssignmentCandidates(),
-                                                   false );
+                return new PANEL_SETUP_NETCLASSES( aParent, m_frame, m_frame->Prj().GetProjectFile().NetSettings(),
+                                                   board->GetNetClassAssignmentCandidates(), false );
             },
             nextTitle() );
 
@@ -207,8 +205,7 @@ DIALOG_BOARD_SETUP::DIALOG_BOARD_SETUP( PCB_EDIT_FRAME* aFrame, wxWindow* aParen
             {
                 // Construct the panel
                 return new PANEL_ASSIGN_COMPONENT_CLASSES(
-                        aParent, m_frame, m_frame->Prj().GetProjectFile().ComponentClassSettings(),
-                        this );
+                        aParent, m_frame, m_frame->Prj().GetProjectFile().ComponentClassSettings(), this );
             },
             nextTitle() );
 
@@ -422,7 +419,7 @@ void DIALOG_BOARD_SETUP::onAuxiliaryAction( wxCommandEvent& aEvent [[maybe_unuse
     // and still clean up this function properly.
     bool okToProceed = true;
 
-    IO_RELEASER<PCB_IO> pi( PCB_IO_MGR::FindPlugin( PCB_IO_MGR::KICAD_SEXP ) );
+    IO_RELEASER<PCB_IO>    pi( PCB_IO_MGR::FindPlugin( PCB_IO_MGR::KICAD_SEXP ) );
     std::unique_ptr<BOARD> otherBoard;
 
     try
@@ -456,7 +453,7 @@ void DIALOG_BOARD_SETUP::onAuxiliaryAction( wxCommandEvent& aEvent [[maybe_unuse
             wxString msg = wxString::Format( _( "Error loading board file:\n%s" ), boardFn.GetFullPath() );
             DisplayErrorMessage( this, msg, ioe.What() );
         }
-        catch(...)
+        catch( ... )
         {
             // That was already our best-efforts
         }
@@ -479,7 +476,11 @@ void DIALOG_BOARD_SETUP::onAuxiliaryAction( wxCommandEvent& aEvent [[maybe_unuse
         {
             BOARD* board;
             bool   skip;
-            ~BOARD_DETACH_GUARD() { if( board && !skip ) board->ClearProject(); }
+            ~BOARD_DETACH_GUARD()
+            {
+                if( board && !skip )
+                    board->ClearProject();
+            }
         } detachGuard{ other, activeProject };
 
         // If layers options are imported, import also the stackup
@@ -502,16 +503,16 @@ void DIALOG_BOARD_SETUP::onAuxiliaryAction( wxCommandEvent& aEvent [[maybe_unuse
         {
             PROJECT_FILE& otherProjectFile = otherPrj->GetProjectFile();
 
-            RESOLVE_PAGE( PANEL_SETUP_NETCLASSES,
-                          m_netclassesPage )->ImportSettingsFrom( otherProjectFile.m_NetSettings );
+            RESOLVE_PAGE( PANEL_SETUP_NETCLASSES, m_netclassesPage )
+                    ->ImportSettingsFrom( otherProjectFile.m_NetSettings );
         }
 
         if( importDlg.m_ComponentClassesOpt->GetValue() )
         {
             PROJECT_FILE& otherProjectFile = otherPrj->GetProjectFile();
 
-            RESOLVE_PAGE( PANEL_ASSIGN_COMPONENT_CLASSES,
-                          m_componentClassesPage )->ImportSettingsFrom( otherProjectFile.m_ComponentClassSettings );
+            RESOLVE_PAGE( PANEL_ASSIGN_COMPONENT_CLASSES, m_componentClassesPage )
+                    ->ImportSettingsFrom( otherProjectFile.m_ComponentClassSettings );
         }
 
         // In this dialog the option is the microvia stacks; the pre-defined sizes are imported in the rules editor
@@ -528,9 +529,8 @@ void DIALOG_BOARD_SETUP::onAuxiliaryAction( wxCommandEvent& aEvent [[maybe_unuse
         {
             PROJECT_FILE& otherProjectFile = otherPrj->GetProjectFile();
 
-            RESOLVE_PAGE( PANEL_SETUP_TUNING_PROFILES,
-                          m_tuningProfilesPage )->ImportSettingsFrom( otherProjectFile.TuningProfileParameters() );
+            RESOLVE_PAGE( PANEL_SETUP_TUNING_PROFILES, m_tuningProfilesPage )
+                    ->ImportSettingsFrom( otherProjectFile.TuningProfileParameters() );
         }
-
     }
 }

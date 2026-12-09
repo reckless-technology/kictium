@@ -66,7 +66,7 @@ BOOST_AUTO_TEST_CASE( AllCopperLayersSurviveSmallerBoard )
     nlohmann::json legacy;
     {
         JOB_EXPORT_PCB_GERBERS job;
-        LSET layers = LSET::AllCuMask() | LSET( { F_Mask, B_Mask, Edge_Cuts } );
+        LSET                   layers = LSET::AllCuMask() | LSET( { F_Mask, B_Mask, Edge_Cuts } );
         job.m_plotLayerSequence = layers.SeqStackupForPlotting();
         job.ToJson( legacy );
         legacy.erase( "all_copper_layers" );

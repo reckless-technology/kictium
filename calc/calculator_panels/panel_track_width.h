@@ -28,9 +28,9 @@ class PCB_CALCULATOR_SETTINGS;
 class PANEL_TRACK_WIDTH : public PANEL_TRACK_WIDTH_BASE
 {
 public:
-    PANEL_TRACK_WIDTH( wxWindow* parent, wxWindowID id = wxID_ANY,
-                       const wxPoint& pos = wxDefaultPosition, const wxSize& size = wxDefaultSize,
-                       long style = wxTAB_TRAVERSAL, const wxString& name = wxEmptyString );
+    PANEL_TRACK_WIDTH( wxWindow* parent, wxWindowID id = wxID_ANY, const wxPoint& pos = wxDefaultPosition,
+                       const wxSize& size = wxDefaultSize, long style = wxTAB_TRAVERSAL,
+                       const wxString& name = wxEmptyString );
     ~PANEL_TRACK_WIDTH();
 
     // Methods from CALCULATOR_PANEL that must be overridden
@@ -66,21 +66,19 @@ public:
     /**
      * Calculate track width required based on given current and temperature rise.
      */
-    double TWCalculateWidth( double aCurrent, double aThickness, double aDeltaT_C,
-                             bool aUseInternalLayer );
+    double TWCalculateWidth( double aCurrent, double aThickness, double aDeltaT_C, bool aUseInternalLayer );
 
     /**
      * Calculate maximum current based on given width and temperature rise.
      */
-    double TWCalculateCurrent( double aWidth, double aThickness, double aDeltaT_C,
-                               bool aUseInternalLayer );
+    double TWCalculateCurrent( double aWidth, double aThickness, double aDeltaT_C, bool aUseInternalLayer );
 
     /**
      * Display the results of a calculation (including resulting values such
      * as the resistance and power loss).
      */
-    void TWDisplayValues( double aCurrent, double aExtWidth, double aIntWidth,
-                          double aExtThickness, double aIntThickness );
+    void TWDisplayValues( double aCurrent, double aExtWidth, double aIntWidth, double aExtThickness,
+                          double aIntThickness );
 
     /**
      * Update the fields to show whether the maximum current, external trace
@@ -89,14 +87,14 @@ public:
     void TWUpdateModeDisplay();
 
 private:
-    enum                         // Which dimension is controlling the track width / current
-    {                            // calculations:
-        TW_MASTER_CURRENT,       //   the maximum current,
-        TW_MASTER_EXT_WIDTH,     //   the external trace width,
-        TW_MASTER_INT_WIDTH      //   or the internal trace width?
+    enum                     // Which dimension is controlling the track width / current
+    {                        // calculations:
+        TW_MASTER_CURRENT,   //   the maximum current,
+        TW_MASTER_EXT_WIDTH, //   the external trace width,
+        TW_MASTER_INT_WIDTH  //   or the internal trace width?
     } m_TWMode;
 
-    bool                          m_TWNested; // Used to stop events caused by setting the answers.
+    bool m_TWNested; // Used to stop events caused by setting the answers.
 };
 
 #endif

@@ -26,10 +26,10 @@
 #include "nl_schematic_plugin_impl.h"
 
 
-NL_SCHEMATIC_PLUGIN::NL_SCHEMATIC_PLUGIN() : m_impl( nullptr )
+NL_SCHEMATIC_PLUGIN::NL_SCHEMATIC_PLUGIN() :
+        m_impl( nullptr )
 {
-    if( ADVANCED_CFG::GetCfg().m_Use3DConnexionDriver
-        && KIPLATFORM::DRIVERS::Valid3DConnexionDriverVersion()
+    if( ADVANCED_CFG::GetCfg().m_Use3DConnexionDriver && KIPLATFORM::DRIVERS::Valid3DConnexionDriverVersion()
         && !NavlibDriverCrashed() )
     {
         m_impl = std::make_unique<NL_SCHEMATIC_PLUGIN_IMPL>();
@@ -38,7 +38,8 @@ NL_SCHEMATIC_PLUGIN::NL_SCHEMATIC_PLUGIN() : m_impl( nullptr )
 
 
 NL_SCHEMATIC_PLUGIN::~NL_SCHEMATIC_PLUGIN()
-{}
+{
+}
 
 
 void NL_SCHEMATIC_PLUGIN::SetFocus( bool focus )

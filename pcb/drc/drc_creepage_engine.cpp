@@ -59,13 +59,12 @@ void CREEPAGE_ENGINE::connectChildren( CREEPAGE_GRAPH& aGraph )
     std::copy_if( aGraph.m_nodes.begin(), aGraph.m_nodes.end(), std::back_inserter( temp_nodes ),
                   []( const std::shared_ptr<GRAPH_NODE>& aNode )
                   {
-                      return !!aNode && aNode->m_parent && !aNode->m_parent->IsConductive()
-                             && !aNode->m_connectDirectly && aNode->m_type == GRAPH_NODE::POINT;
+                      return !!aNode && aNode->m_parent && !aNode->m_parent->IsConductive() && !aNode->m_connectDirectly
+                             && aNode->m_type == GRAPH_NODE::POINT;
                   } );
 
     alg::for_all_pairs( temp_nodes.begin(), temp_nodes.end(),
-                        [&]( const std::shared_ptr<GRAPH_NODE>& aN1,
-                             const std::shared_ptr<GRAPH_NODE>& aN2 )
+                        [&]( const std::shared_ptr<GRAPH_NODE>& aN1, const std::shared_ptr<GRAPH_NODE>& aN2 )
                         {
                             if( aN1 == aN2 || !aN1 || !aN2 )
                                 return;
@@ -77,16 +76,14 @@ void CREEPAGE_ENGINE::connectChildren( CREEPAGE_GRAPH& aGraph )
                                 return;
 
                             aN1->m_parent->ConnectChildren( const_cast<std::shared_ptr<GRAPH_NODE>&>( aN1 ),
-                                                            const_cast<std::shared_ptr<GRAPH_NODE>&>( aN2 ),
-                                                            aGraph );
+                                                            const_cast<std::shared_ptr<GRAPH_NODE>&>( aN2 ), aGraph );
                         } );
 }
 
 
 std::optional<CREEPAGE_RESULT>
-CREEPAGE_ENGINE::extractResult( const std::vector<std::shared_ptr<GRAPH_CONNECTION>>& aPath,
-                                double aDistance, int aNetA, int aNetB, double aConstraint,
-                                int aNearMargin )
+CREEPAGE_ENGINE::extractResult( const std::vector<std::shared_ptr<GRAPH_CONNECTION>>& aPath, double aDistance,
+                                int aNetA, int aNetB, double aConstraint, int aNearMargin )
 {
     if( aPath.empty() || aPath.size() < 4 )
         return std::nullopt;
@@ -124,9 +121,8 @@ CREEPAGE_ENGINE::extractResult( const std::vector<std::shared_ptr<GRAPH_CONNECTI
 }
 
 
-std::optional<CREEPAGE_RESULT> CREEPAGE_ENGINE::SolveNetPairWholeBoard( int aNetA, int aNetB,
-                                                                       PCB_LAYER_ID aLayer,
-                                                                       double aConstraint )
+std::optional<CREEPAGE_RESULT> CREEPAGE_ENGINE::SolveNetPairWholeBoard( int aNetA, int aNetB, PCB_LAYER_ID aLayer,
+                                                                        double aConstraint )
 {
     if( aConstraint <= 0 )
         return std::nullopt;
@@ -155,7 +151,7 @@ std::optional<CREEPAGE_RESULT> CREEPAGE_ENGINE::SolveNetPairWholeBoard( int aNet
     connectChildren( graph );
 
     std::vector<std::shared_ptr<GRAPH_CONNECTION>> shortestPath;
-    double distance = graph.Solve( nodeA, nodeB, shortestPath );
+    double                                         distance = graph.Solve( nodeA, nodeB, shortestPath );
 
     return extractResult( shortestPath, distance, aNetA, aNetB, aConstraint, 0 );
 }
@@ -285,8 +281,7 @@ std::vector<CREEPAGE_RESULT> CREEPAGE_ENGINE::Update( int aNearMargin )
     m_graph->GeneratePaths( m_margin, m_layer, &m_affectedNets );
     connectChildren( *m_graph );
 
-    auto solve = [&]( int aNetA, std::shared_ptr<GRAPH_NODE>& aNodeA, int aNetB,
-                      std::shared_ptr<GRAPH_NODE>& aNodeB )
+    auto solve = [&]( int aNetA, std::shared_ptr<GRAPH_NODE>& aNodeA, int aNetB, std::shared_ptr<GRAPH_NODE>& aNodeB )
     {
         if( !aNodeA || !aNodeB )
             return;
@@ -297,10 +292,9 @@ std::vector<CREEPAGE_RESULT> CREEPAGE_ENGINE::Update( int aNearMargin )
             return;
 
         std::vector<std::shared_ptr<GRAPH_CONNECTION>> path;
-        double distance = m_graph->Solve( aNodeA, aNodeB, path );
+        double                                         distance = m_graph->Solve( aNodeA, aNodeB, path );
 
-        std::optional<CREEPAGE_RESULT> r =
-                extractResult( path, distance, aNetA, aNetB, constraint, aNearMargin );
+        std::optional<CREEPAGE_RESULT> r = extractResult( path, distance, aNetA, aNetB, constraint, aNearMargin );
 
         if( r )
             results.push_back( *r );

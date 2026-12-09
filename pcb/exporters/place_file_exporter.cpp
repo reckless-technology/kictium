@@ -35,22 +35,22 @@
 
 #include <wx/dirdlg.h>
 
-class LIST_MOD      // An helper class used to build a list of useful footprints.
+class LIST_MOD // An helper class used to build a list of useful footprints.
 {
 public:
-    FOOTPRINT*  m_Footprint;      // Link to the actual footprint
-    wxString    m_Reference;      // Its schematic reference
-    wxString    m_Value;          // Its schematic value
-    int         m_Layer;          // its side (B_Cu, or F_Cu)
+    FOOTPRINT* m_Footprint; // Link to the actual footprint
+    wxString   m_Reference; // Its schematic reference
+    wxString   m_Value;     // Its schematic value
+    int        m_Layer;     // its side (B_Cu, or F_Cu)
 };
 
 
 // Defined values to write coordinates using inches or mm:
-static const double conv_unit_inch = 0.001 / pcbIUScale.IU_PER_MILS ;      // units = in
-static const char unit_text_inch[] = "## Unit = inches, Angle = deg.\n";
+static const double conv_unit_inch = 0.001 / pcbIUScale.IU_PER_MILS; // units = in
+static const char   unit_text_inch[] = "## Unit = inches, Angle = deg.\n";
 
-static const double conv_unit_mm = 1.0 / pcbIUScale.IU_PER_MM;             // units = mm
-static const char unit_text_mm[] = "## Unit = mm, Angle = deg.\n";
+static const double conv_unit_mm = 1.0 / pcbIUScale.IU_PER_MM; // units = mm
+static const char   unit_text_mm[] = "## Unit = mm, Angle = deg.\n";
 
 // Sort function use by GenerefootprintsPosition()
 // sort is made by side (layer) top layer first
@@ -72,18 +72,17 @@ enum SELECT_SIDE
     PCB_BOTH_SIDES
 };
 
-PLACE_FILE_EXPORTER::PLACE_FILE_EXPORTER( BOARD* aBoard, bool aUnitsMM, bool aOnlySMD,
-                                          bool aExcludeAllTH, bool aExcludeDNP, bool aExcludeBOM,
-                                          bool aTopSide, bool aBottomSide, bool aFormatCSV,
-                                          bool aUseAuxOrigin, bool aNegateBottomX )
+PLACE_FILE_EXPORTER::PLACE_FILE_EXPORTER( BOARD* aBoard, bool aUnitsMM, bool aOnlySMD, bool aExcludeAllTH,
+                                          bool aExcludeDNP, bool aExcludeBOM, bool aTopSide, bool aBottomSide,
+                                          bool aFormatCSV, bool aUseAuxOrigin, bool aNegateBottomX )
 {
-    m_board         = aBoard;
-    m_unitsMM       = aUnitsMM;
-    m_onlySMD       = aOnlySMD;
-    m_excludeAllTH  = aExcludeAllTH;
-    m_excludeDNP    = aExcludeDNP;
-    m_excludeBOM    = aExcludeBOM;
-    m_fpCount       = 0;
+    m_board = aBoard;
+    m_unitsMM = aUnitsMM;
+    m_onlySMD = aOnlySMD;
+    m_excludeAllTH = aExcludeAllTH;
+    m_excludeDNP = aExcludeDNP;
+    m_excludeBOM = aExcludeBOM;
+    m_fpCount = 0;
     m_negateBottomX = aNegateBottomX;
 
     if( aTopSide && aBottomSide )
@@ -107,8 +106,8 @@ PLACE_FILE_EXPORTER::PLACE_FILE_EXPORTER( BOARD* aBoard, bool aUnitsMM, bool aOn
 std::string PLACE_FILE_EXPORTER::GenPositionData()
 {
     std::string buffer;
-    char line[1024];        // A line to print intermediate data
-    wxString wxLine;        // wxString used for UTF-8 line
+    char        line[1024]; // A line to print intermediate data
+    wxString    wxLine;     // wxString used for UTF-8 line
 
     // Minimal text lengths:
     m_fpCount = 0;
@@ -120,8 +119,8 @@ std::string PLACE_FILE_EXPORTER::GenPositionData()
     m_fpCount = 0;
 
     // Select units:
-    double conv_unit = m_unitsMM ? conv_unit_mm : conv_unit_inch;
-    const char *unit_text = m_unitsMM ? unit_text_mm : unit_text_inch;
+    double      conv_unit = m_unitsMM ? conv_unit_mm : conv_unit_inch;
+    const char* unit_text = m_unitsMM ? unit_text_mm : unit_text_inch;
 
     // Build and sort the list of footprints alphabetically
     std::vector<LIST_MOD> list;
@@ -156,9 +155,9 @@ std::string PLACE_FILE_EXPORTER::GenPositionData()
         LIST_MOD item;
         item.m_Footprint = footprint;
         item.m_Reference = footprint->Reference().GetShownText( RESOLVED );
-        item.m_Value     = UnescapeString( footprint->GetFieldValueForVariant( m_variant,
-                                                               GetDefaultFieldName( FIELD_T::VALUE, UNTRANSLATED ) ) );
-        item.m_Layer     = footprint->GetLayer();
+        item.m_Value = UnescapeString(
+                footprint->GetFieldValueForVariant( m_variant, GetDefaultFieldName( FIELD_T::VALUE, UNTRANSLATED ) ) );
+        item.m_Layer = footprint->GetLayer();
 
         lenRefText = std::max( lenRefText, (int) item.m_Reference.length() );
         lenValText = std::max( lenValText, (int) item.m_Value.length() );
@@ -171,29 +170,29 @@ std::string PLACE_FILE_EXPORTER::GenPositionData()
         sort( list.begin(), list.end(), sortFPlist );
 
     // Switch the locale to standard C (needed to print floating point numbers)
-    LOCALE_IO   toggle;
+    LOCALE_IO toggle;
 
     if( m_formatCSV )
     {
         wxChar csv_sep = ',';
 
         // Set first line:;
-        snprintf( line, sizeof(line), "Ref%cVal%cPackage%cPosX%cPosY%cRot%cSide\n",
-                  csv_sep, csv_sep, csv_sep, csv_sep, csv_sep, csv_sep );
+        snprintf( line, sizeof( line ), "Ref%cVal%cPackage%cPosX%cPosY%cRot%cSide\n", csv_sep, csv_sep, csv_sep,
+                  csv_sep, csv_sep, csv_sep );
 
         buffer += line;
 
         for( int ii = 0; ii < m_fpCount; ii++ )
         {
             VECTOR2I footprint_pos;
-            footprint_pos  = list[ii].m_Footprint->GetPosition();
+            footprint_pos = list[ii].m_Footprint->GetPosition();
             footprint_pos -= m_place_Offset;
 
             int layer = list[ii].m_Footprint->GetLayer();
             wxASSERT( IsExternalCopperLayer( layer ) );
 
             if( layer == B_Cu && m_negateBottomX )
-                footprint_pos.x = - footprint_pos.x;
+                footprint_pos.x = -footprint_pos.x;
 
             wxLine = wxT( "\"" ) + list[ii].m_Reference;
             wxLine << wxT( "\"" ) << csv_sep;
@@ -202,18 +201,15 @@ std::string PLACE_FILE_EXPORTER::GenPositionData()
             wxLine << wxT( "\"" ) << list[ii].m_Footprint->GetFPID().GetLibItemName().wx_str();
             wxLine << wxT( "\"" ) << csv_sep;
 
-            wxLine << wxString::Format( wxT( "%f%c%f%c%f" ),
-                                        footprint_pos.x * conv_unit,
-                                        csv_sep,
+            wxLine << wxString::Format( wxT( "%f%c%f%c%f" ), footprint_pos.x * conv_unit, csv_sep,
                                         // Keep the Y axis oriented from bottom to top,
                                         // ( change y coordinate sign )
-                                        -footprint_pos.y * conv_unit,
-                                        csv_sep,
+                                        -footprint_pos.y * conv_unit, csv_sep,
                                         list[ii].m_Footprint->GetOrientation().AsDegrees() );
             wxLine << csv_sep;
 
-            wxLine << ( (layer == F_Cu ) ? PLACE_FILE_EXPORTER::GetFrontSideName()
-                                         : PLACE_FILE_EXPORTER::GetBackSideName() );
+            wxLine << ( ( layer == F_Cu ) ? PLACE_FILE_EXPORTER::GetFrontSideName()
+                                          : PLACE_FILE_EXPORTER::GetBackSideName() );
             wxLine << '\n';
 
             buffer += TO_UTF8( wxLine );
@@ -222,7 +218,7 @@ std::string PLACE_FILE_EXPORTER::GenPositionData()
     else
     {
         // Write file header
-        snprintf( line, sizeof(line), "### Footprint positions - created on %s ###\n",
+        snprintf( line, sizeof( line ), "### Footprint positions - created on %s ###\n",
                   TO_UTF8( GetISO8601CurrentDateTime() ) );
 
         buffer += line;
@@ -232,7 +228,7 @@ std::string PLACE_FILE_EXPORTER::GenPositionData()
                   TO_UTF8( Title ) );
         buffer += line;
 
-        buffer +=  unit_text;
+        buffer += unit_text;
         buffer += "## Side : ";
 
         if( m_side == PCB_BACK_SIDE )
@@ -246,24 +242,21 @@ std::string PLACE_FILE_EXPORTER::GenPositionData()
 
         buffer += "\n";
 
-        snprintf( line, sizeof(line), "%-*s  %-*s  %-*s  %9.9s  %9.9s  %8.8s  %s\n",
-                  lenRefText, "# Ref",
-                  lenValText, "Val",
-                  lenPkgText, "Package",
-                  "PosX", "PosY", "Rot", "Side" );
+        snprintf( line, sizeof( line ), "%-*s  %-*s  %-*s  %9.9s  %9.9s  %8.8s  %s\n", lenRefText, "# Ref", lenValText,
+                  "Val", lenPkgText, "Package", "PosX", "PosY", "Rot", "Side" );
         buffer += line;
 
         for( int ii = 0; ii < m_fpCount; ii++ )
         {
             VECTOR2I footprint_pos;
-            footprint_pos  = list[ii].m_Footprint->GetPosition();
+            footprint_pos = list[ii].m_Footprint->GetPosition();
             footprint_pos -= m_place_Offset;
 
             int layer = list[ii].m_Footprint->GetLayer();
             wxASSERT( IsExternalCopperLayer( layer ) );
 
             if( layer == B_Cu && m_negateBottomX )
-                footprint_pos.x = - footprint_pos.x;
+                footprint_pos.x = -footprint_pos.x;
 
             wxString ref = list[ii].m_Reference;
             wxString val = list[ii].m_Value;
@@ -271,14 +264,10 @@ std::string PLACE_FILE_EXPORTER::GenPositionData()
             ref.Replace( wxT( " " ), wxT( "_" ) );
             val.Replace( wxT( " " ), wxT( "_" ) );
             pkg.Replace( wxT( " " ), wxT( "_" ) );
-            wxLine.Printf( wxT( "%-*s  %-*s  %-*s  %9.4f  %9.4f  %8.4f  %s\n" ),
-                           lenRefText, std::move( ref ),
-                           lenValText, std::move( val ),
-                           lenPkgText, std::move( pkg ),
-                           footprint_pos.x * conv_unit,
+            wxLine.Printf( wxT( "%-*s  %-*s  %-*s  %9.4f  %9.4f  %8.4f  %s\n" ), lenRefText, std::move( ref ),
+                           lenValText, std::move( val ), lenPkgText, std::move( pkg ), footprint_pos.x * conv_unit,
                            // Keep the coordinates in the first quadrant, (i.e. change y sign)
-                           -footprint_pos.y * conv_unit,
-                           list[ii].m_Footprint->GetOrientation().AsDegrees(),
+                           -footprint_pos.y * conv_unit, list[ii].m_Footprint->GetOrientation().AsDegrees(),
                            ( layer == F_Cu ) ? GetFrontSideName() : GetBackSideName() );
             buffer += TO_UTF8( wxLine );
         }
@@ -298,10 +287,10 @@ std::string PLACE_FILE_EXPORTER::GenReportData()
     m_place_Offset = VECTOR2I( 0, 0 );
 
     // Select units:
-    double conv_unit = m_unitsMM ? conv_unit_mm : conv_unit_inch;
-    const char *unit_text = m_unitsMM ? unit_text_mm : unit_text_inch;
+    double      conv_unit = m_unitsMM ? conv_unit_mm : conv_unit_inch;
+    const char* unit_text = m_unitsMM ? unit_text_mm : unit_text_inch;
 
-    LOCALE_IO   toggle;
+    LOCALE_IO toggle;
 
     // Generate header file comments.)
 
@@ -318,9 +307,7 @@ std::string PLACE_FILE_EXPORTER::GenReportData()
 
     buffer += "\n$BOARD\n";
 
-    buffer += fmt::format( "upper_left_corner {:9.6f} {:9.6f}\n",
-              bbbox.GetX() * conv_unit,
-              bbbox.GetY() * conv_unit );
+    buffer += fmt::format( "upper_left_corner {:9.6f} {:9.6f}\n", bbbox.GetX() * conv_unit, bbbox.GetY() * conv_unit );
 
     buffer += "$EndBOARD\n\n";
 
@@ -333,14 +320,13 @@ std::string PLACE_FILE_EXPORTER::GenReportData()
                []( FOOTPRINT* a, FOOTPRINT* b ) -> bool
                {
                    return StrNumCmp( a->GetReference(), b->GetReference(), CMP_T::IGNORE_CASE ) < 0;
-               });
+               } );
 
     for( FOOTPRINT* footprint : sortedFootprints )
     {
         wxString ref = footprint->Reference().GetShownText( RESOLVED );
         wxString value = UnescapeString(
-                footprint->GetFieldValueForVariant( m_variant,
-                                                    GetDefaultFieldName( FIELD_T::VALUE, UNTRANSLATED ) ) );
+                footprint->GetFieldValueForVariant( m_variant, GetDefaultFieldName( FIELD_T::VALUE, UNTRANSLATED ) ) );
 
         buffer += fmt::format( "$MODULE {}\n", TO_UTF8( ref ) );
 
@@ -350,7 +336,7 @@ std::string PLACE_FILE_EXPORTER::GenReportData()
 
         buffer += "attribut";
 
-        if(( footprint->GetAttributes() & ( FP_THROUGH_HOLE | FP_SMD ) ) == 0 )
+        if( ( footprint->GetAttributes() & ( FP_THROUGH_HOLE | FP_SMD ) ) == 0 )
             buffer += " virtual";
 
         if( footprint->GetAttributes() & FP_SMD )
@@ -364,10 +350,8 @@ std::string PLACE_FILE_EXPORTER::GenReportData()
         VECTOR2I footprint_pos = footprint->GetPosition();
         footprint_pos -= m_place_Offset;
 
-        buffer += fmt::format( "position {:9.6f} {:9.6f}  orientation {:.2f}\n",
-                  footprint_pos.x * conv_unit,
-                  footprint_pos.y * conv_unit,
-                  footprint->GetOrientation().AsDegrees() );
+        buffer += fmt::format( "position {:9.6f} {:9.6f}  orientation {:.2f}\n", footprint_pos.x * conv_unit,
+                               footprint_pos.y * conv_unit, footprint->GetOrientation().AsDegrees() );
 
         if( footprint->GetLayer() == F_Cu )
             buffer += "layer front\n";
@@ -385,7 +369,7 @@ std::string PLACE_FILE_EXPORTER::GenReportData()
                    []( PAD* a, PAD* b ) -> bool
                    {
                        return StrNumCmp( a->GetNumber(), b->GetNumber(), CMP_T::IGNORE_CASE ) < 0;
-                   });
+                   } );
 
         for( PAD* pad : sortedPads )
         {
@@ -402,23 +386,20 @@ std::string PLACE_FILE_EXPORTER::GenReportData()
             // TODO(JE) padstacks
             static const char* layer_name[4] = { "nocopper", "back", "front", "both" };
             buffer += fmt::format( "Shape {} Layer {}\n",
-                      TO_UTF8( pad->ShowLegacyPadShape( PADSTACK::TEMP_ALL_LAYERS ) ),
-                      layer_name[layer] );
+                                   TO_UTF8( pad->ShowLegacyPadShape( PADSTACK::TEMP_ALL_LAYERS ) ), layer_name[layer] );
 
             VECTOR2I padPos = pad->GetFPRelativePosition();
 
-            buffer += fmt::format( "position {:9.6f} {:9.6f} size {:9.6f} {:9.6f} orientation {:.2f}\n",
-                      padPos.x * conv_unit,
-                      padPos.y * conv_unit,
-                      pad->GetSize( PADSTACK::TEMP_ALL_LAYERS ).x * conv_unit,
-                      pad->GetSize( PADSTACK::TEMP_ALL_LAYERS ).y * conv_unit,
-                      pad->GetOrientation().AsDegrees() );
+            buffer += fmt::format(
+                    "position {:9.6f} {:9.6f} size {:9.6f} {:9.6f} orientation {:.2f}\n", padPos.x * conv_unit,
+                    padPos.y * conv_unit, pad->GetSize( PADSTACK::TEMP_ALL_LAYERS ).x * conv_unit,
+                    pad->GetSize( PADSTACK::TEMP_ALL_LAYERS ).y * conv_unit, pad->GetOrientation().AsDegrees() );
 
             buffer += fmt::format( "drill {:9.6f}\n", pad->GetDrillSize().x * conv_unit );
 
             buffer += fmt::format( "shape_offset {:9.6f} {:9.6f}\n",
-                      pad->GetOffset( PADSTACK::TEMP_ALL_LAYERS ).x * conv_unit,
-                      pad->GetOffset( PADSTACK::TEMP_ALL_LAYERS ).y * conv_unit );
+                                   pad->GetOffset( PADSTACK::TEMP_ALL_LAYERS ).x * conv_unit,
+                                   pad->GetOffset( PADSTACK::TEMP_ALL_LAYERS ).y * conv_unit );
 
             buffer += "$EndPAD\n";
         }

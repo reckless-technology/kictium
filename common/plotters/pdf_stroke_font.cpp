@@ -157,7 +157,7 @@ int PDF_STROKE_FONT_SUBSET::EnsureGlyph( wxUniChar aCode )
     data.m_charProcHandle = -1;
 
     const KIFONT::STROKE_GLYPH* glyph = nullptr;
-    BOX2D bbox;
+    BOX2D                       bbox;
 
     if( m_font )
     {
@@ -212,10 +212,8 @@ int PDF_STROKE_FONT_SUBSET::EnsureGlyph( wxUniChar aCode )
 
     std::string strokes = buildGlyphStream( glyph );
     data.m_width = size.x * xEm * kerningFactor;
-    data.m_stream = fmt::format( "{:.3f} 0 {:.3f} {:.3f} {:.3f} {:.3f} d1 {}",
-                                 data.m_width,
-                                 data.m_minX, data.m_minY, data.m_maxX, data.m_maxY,
-                                 strokes );
+    data.m_stream = fmt::format( "{:.3f} 0 {:.3f} {:.3f} {:.3f} {:.3f} d1 {}", data.m_width, data.m_minX, data.m_minY,
+                                 data.m_maxX, data.m_maxY, strokes );
 
     m_widths[code] = data.m_width;
 
@@ -279,9 +277,9 @@ std::string PDF_STROKE_FONT_SUBSET::BuildDifferencesArray() const
         const GLYPH* glyph = glyphForCode( code );
 
         if( glyph )
-        fmt::format_to( std::back_inserter( buffer ), "/{} ", glyph->m_name );
+            fmt::format_to( std::back_inserter( buffer ), "/{} ", glyph->m_name );
         else
-        fmt::format_to( std::back_inserter( buffer ), "/.notdef " );
+            fmt::format_to( std::back_inserter( buffer ), "/.notdef " );
     }
 
     fmt::format_to( std::back_inserter( buffer ), "]" );
@@ -322,7 +320,8 @@ std::string PDF_STROKE_FONT_SUBSET::BuildToUnicodeCMap() const
     fmt::format_to( std::back_inserter( buffer ), "/CIDInit /ProcSet findresource begin\n" );
     fmt::format_to( std::back_inserter( buffer ), "12 dict begin\n" );
     fmt::format_to( std::back_inserter( buffer ), "begincmap\n" );
-    fmt::format_to( std::back_inserter( buffer ), "/CIDSystemInfo << /Registry (KiCad) /Ordering (StrokeFont) /Supplement 0 >> def\n" );
+    fmt::format_to( std::back_inserter( buffer ),
+                    "/CIDSystemInfo << /Registry (KiCad) /Ordering (StrokeFont) /Supplement 0 >> def\n" );
     fmt::format_to( std::back_inserter( buffer ), "/CMapName /{} def\n", m_cmapName );
     fmt::format_to( std::back_inserter( buffer ), "/CMapType 2 def\n" );
     fmt::format_to( std::back_inserter( buffer ), "1 begincodespacerange\n" );
@@ -404,9 +403,8 @@ void PDF_STROKE_FONT_MANAGER::Reset()
 }
 
 
-PDF_STROKE_FONT_MANAGER::STYLE_KEY PDF_STROKE_FONT_MANAGER::styleKey( bool aBold, bool aItalic,
-                                                                      int aStrokeWidth, int aFontWidth,
-                                                                      int aFontHeight )
+PDF_STROKE_FONT_MANAGER::STYLE_KEY PDF_STROKE_FONT_MANAGER::styleKey( bool aBold, bool aItalic, int aStrokeWidth,
+                                                                      int aFontWidth, int aFontHeight )
 {
     int strokeWidth = std::abs( aStrokeWidth );
     int fontWidth = std::abs( aFontWidth );
@@ -432,8 +430,8 @@ void PDF_STROKE_FONT_MANAGER::EncodeString( const wxString& aText, std::vector<P
 
     for( wxUniChar ch : aText )
     {
-        PDF_STROKE_FONT_SUBSET* subset = ensureSubsetForGlyph( ch, aStrokeWidth, aFontWidth, aFontHeight,
-                                                               aBold, aItalic );
+        PDF_STROKE_FONT_SUBSET* subset =
+                ensureSubsetForGlyph( ch, aStrokeWidth, aFontWidth, aFontHeight, aBold, aItalic );
 
         if( !subset )
             continue;
@@ -460,8 +458,8 @@ void PDF_STROKE_FONT_MANAGER::EncodeString( const wxString& aText, std::vector<P
 }
 
 PDF_STROKE_FONT_SUBSET* PDF_STROKE_FONT_MANAGER::ensureSubsetForGlyph( wxUniChar aCode, int aStrokeWidth,
-                                                                       int aFontWidth, int aFontHeight,
-                                                                       bool aBold, bool aItalic )
+                                                                       int aFontWidth, int aFontHeight, bool aBold,
+                                                                       bool aItalic )
 {
     int strokeWidth = std::abs( aStrokeWidth );
     int fontWidth = std::abs( aFontWidth );

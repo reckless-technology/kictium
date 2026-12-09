@@ -86,7 +86,7 @@ class RENDER_SETTINGS;
 
 namespace KIFONT
 {
-    class OUTLINE_FONT;
+class OUTLINE_FONT;
 }
 
 struct ISOLATED_ISLANDS;
@@ -101,13 +101,10 @@ enum ENDPOINT_T : int;
 
 struct PTR_PTR_CACHE_KEY
 {
-    BOARD_ITEM*  A;
-    BOARD_ITEM*  B;
+    BOARD_ITEM* A;
+    BOARD_ITEM* B;
 
-    bool operator==(const PTR_PTR_CACHE_KEY& other) const
-    {
-        return A == other.A && B == other.B;
-    }
+    bool operator==( const PTR_PTR_CACHE_KEY& other ) const { return A == other.A && B == other.B; }
 };
 
 struct PTR_LAYER_CACHE_KEY
@@ -115,10 +112,7 @@ struct PTR_LAYER_CACHE_KEY
     BOARD_ITEM*  A;
     PCB_LAYER_ID Layer;
 
-    bool operator==(const PTR_LAYER_CACHE_KEY& other) const
-    {
-        return A == other.A && Layer == other.Layer;
-    }
+    bool operator==( const PTR_LAYER_CACHE_KEY& other ) const { return A == other.A && Layer == other.Layer; }
 };
 
 struct PTR_PTR_LAYER_CACHE_KEY
@@ -127,7 +121,7 @@ struct PTR_PTR_LAYER_CACHE_KEY
     BOARD_ITEM*  B;
     PCB_LAYER_ID Layer;
 
-    bool operator==(const PTR_PTR_LAYER_CACHE_KEY& other) const
+    bool operator==( const PTR_PTR_LAYER_CACHE_KEY& other ) const
     {
         return A == other.A && B == other.B && Layer == other.Layer;
     }
@@ -138,14 +132,13 @@ struct PTR_PTR_LAYER_CACHE_KEY
 struct ITEM_SELECTOR_LAYER_CACHE_KEY
 {
     const BOARD_ITEM* A;
-    wxString          Selector;     // the selector argument string, compared verbatim
+    wxString          Selector; // the selector argument string, compared verbatim
     PCB_LAYER_ID      Layer;
-    int               Constraint;   // some predicates (intersectsArea) branch on the constraint
+    int               Constraint; // some predicates (intersectsArea) branch on the constraint
 
     bool operator==( const ITEM_SELECTOR_LAYER_CACHE_KEY& other ) const
     {
-        return A == other.A && Selector == other.Selector && Layer == other.Layer
-               && Constraint == other.Constraint;
+        return A == other.A && Selector == other.Selector && Layer == other.Layer && Constraint == other.Constraint;
     }
 };
 
@@ -155,10 +148,7 @@ struct ITEM_FIELD_CACHE_KEY
     const BOARD_ITEM* A;
     std::size_t       FieldHash;
 
-    bool operator==( const ITEM_FIELD_CACHE_KEY& other ) const
-    {
-        return A == other.A && FieldHash == other.FieldHash;
-    }
+    bool operator==( const ITEM_FIELD_CACHE_KEY& other ) const { return A == other.A && FieldHash == other.FieldHash; }
 };
 
 struct LAYERS_CHECKED
@@ -166,12 +156,14 @@ struct LAYERS_CHECKED
     LAYERS_CHECKED() :
             layers(),
             has_error( false )
-    {}
+    {
+    }
 
     LAYERS_CHECKED( PCB_LAYER_ID aLayer ) :
             layers( { aLayer } ),
             has_error( false )
-    {}
+    {
+    }
 
     LSET layers;
     bool has_error;
@@ -180,61 +172,61 @@ struct LAYERS_CHECKED
 
 namespace std
 {
-    template <>
-    struct hash<PTR_PTR_CACHE_KEY>
+template <>
+struct hash<PTR_PTR_CACHE_KEY>
+{
+    std::size_t operator()( const PTR_PTR_CACHE_KEY& k ) const
     {
-        std::size_t operator()( const PTR_PTR_CACHE_KEY& k ) const
-        {
-            std::size_t seed = 0xa82de1c0;
-            hash_combine( seed, k.A, k.B );
-            return seed;
-        }
-    };
+        std::size_t seed = 0xa82de1c0;
+        hash_combine( seed, k.A, k.B );
+        return seed;
+    }
+};
 
-    template <>
-    struct hash<PTR_LAYER_CACHE_KEY>
+template <>
+struct hash<PTR_LAYER_CACHE_KEY>
+{
+    std::size_t operator()( const PTR_LAYER_CACHE_KEY& k ) const
     {
-        std::size_t operator()( const PTR_LAYER_CACHE_KEY& k ) const
-        {
-            std::size_t seed = 0xa82de1c0;
-            hash_combine( seed, k.A, k.Layer );
-            return seed;
-        }
-    };
+        std::size_t seed = 0xa82de1c0;
+        hash_combine( seed, k.A, k.Layer );
+        return seed;
+    }
+};
 
-    template <>
-    struct hash<PTR_PTR_LAYER_CACHE_KEY>
+template <>
+struct hash<PTR_PTR_LAYER_CACHE_KEY>
+{
+    std::size_t operator()( const PTR_PTR_LAYER_CACHE_KEY& k ) const
     {
-        std::size_t operator()( const PTR_PTR_LAYER_CACHE_KEY& k ) const
-        {
-            std::size_t seed = 0xa82de1c0;
-            hash_combine( seed, k.A, k.B, k.Layer );
-            return seed;
-        }
-    };
+        std::size_t seed = 0xa82de1c0;
+        hash_combine( seed, k.A, k.B, k.Layer );
+        return seed;
+    }
+};
 
-    template <>
-    struct hash<ITEM_SELECTOR_LAYER_CACHE_KEY>
+template <>
+struct hash<ITEM_SELECTOR_LAYER_CACHE_KEY>
+{
+    std::size_t operator()( const ITEM_SELECTOR_LAYER_CACHE_KEY& k ) const
     {
-        std::size_t operator()( const ITEM_SELECTOR_LAYER_CACHE_KEY& k ) const
-        {
-            std::size_t seed = 0xa82de1c0;
-            hash_combine( seed, k.A, k.Selector, k.Layer, k.Constraint );
-            return seed;
-        }
-    };
+        std::size_t seed = 0xa82de1c0;
+        hash_combine( seed, k.A, k.Selector, k.Layer, k.Constraint );
+        return seed;
+    }
+};
 
-    template <>
-    struct hash<ITEM_FIELD_CACHE_KEY>
+template <>
+struct hash<ITEM_FIELD_CACHE_KEY>
+{
+    std::size_t operator()( const ITEM_FIELD_CACHE_KEY& k ) const
     {
-        std::size_t operator()( const ITEM_FIELD_CACHE_KEY& k ) const
-        {
-            std::size_t seed = 0xa82de1c0;
-            hash_combine( seed, k.A, k.FieldHash );
-            return seed;
-        }
-    };
-}
+        std::size_t seed = 0xa82de1c0;
+        hash_combine( seed, k.A, k.FieldHash );
+        return seed;
+    }
+};
+} // namespace std
 
 
 /**
@@ -258,16 +250,13 @@ enum LAYER_T
  */
 struct LAYER
 {
-    LAYER()
-    {
-        clear();
-    }
+    LAYER() { clear(); }
 
     void clear()
     {
-        m_type    = LT_SIGNAL;
+        m_type = LT_SIGNAL;
         m_visible = true;
-        m_number  = 0;
+        m_number = 0;
         m_name.clear();
         m_userName.clear();
         m_opposite = m_number;
@@ -284,12 +273,12 @@ struct LAYER
     }
     */
 
-    wxString    m_name;      ///< The canonical name of the layer. @see #LSET::Name
-    wxString    m_userName;  ///< The user defined name of the layer.
-    LAYER_T     m_type;      ///< The type of the layer. @see #LAYER_T
-    bool        m_visible;
-    int         m_number;    ///< The layer ID. @see PCB_LAYER_ID
-    int         m_opposite;  ///< Similar layer on opposite side of the board, if any.
+    wxString m_name;     ///< The canonical name of the layer. @see #LSET::Name
+    wxString m_userName; ///< The user defined name of the layer.
+    LAYER_T  m_type;     ///< The type of the layer. @see #LAYER_T
+    bool     m_visible;
+    int      m_number;   ///< The layer ID. @see PCB_LAYER_ID
+    int      m_opposite; ///< Similar layer on opposite side of the board, if any.
 
     /**
      * Convert a #LAYER_T enum to a string representation of the layer type.
@@ -306,7 +295,7 @@ struct LAYER
      * @return The binary representation of the layer type, or
      *         LAYER_T(-1) if the string is invalid.
      */
-    static LAYER_T     ParseType( const char* aType );
+    static LAYER_T ParseType( const char* aType );
 };
 
 
@@ -323,10 +312,7 @@ protected:
         m_highLightOn = false;
     }
 
-    HIGH_LIGHT_INFO()
-    {
-        Clear();
-    }
+    HIGH_LIGHT_INFO() { Clear(); }
 
 private:
     friend class BOARD;
@@ -372,18 +358,28 @@ struct DRILL_SYMBOL_CACHE
 class BOARD_LISTENER
 {
 public:
-    virtual ~BOARD_LISTENER() { }
-    virtual void OnBoardItemAdded( BOARD& aBoard [[maybe_unused]], BOARD_ITEM* aBoardItem [[maybe_unused]] ) { }
-    virtual void OnBoardItemsAdded( BOARD& aBoard [[maybe_unused]], std::vector<BOARD_ITEM*>& aBoardItems [[maybe_unused]] ) { }
-    virtual void OnBoardItemRemoved( BOARD& aBoard [[maybe_unused]], BOARD_ITEM* aBoardItem [[maybe_unused]] ) { }
-    virtual void OnBoardItemsRemoved( BOARD& aBoard [[maybe_unused]], std::vector<BOARD_ITEM*>& aBoardItems [[maybe_unused]] ) { }
-    virtual void OnBoardNetSettingsChanged( BOARD& aBoard [[maybe_unused]] ) { }
-    virtual void OnBoardItemChanged( BOARD& aBoard [[maybe_unused]], BOARD_ITEM* aBoardItem [[maybe_unused]] ) { }
-    virtual void OnBoardItemsChanged( BOARD& aBoard [[maybe_unused]], std::vector<BOARD_ITEM*>& aBoardItems [[maybe_unused]] ) { }
-    virtual void OnBoardSelectionChanged( BOARD& aBoard [[maybe_unused]] ) { }
-    virtual void OnBoardHighlightNetChanged( BOARD& aBoard [[maybe_unused]] ) { }
-    virtual void OnBoardRatsnestChanged( BOARD& aBoard [[maybe_unused]] ) { }
-    virtual void OnBoardCompositeUpdate( BOARD& aBoard [[maybe_unused]], std::vector<BOARD_ITEM*>& aAddedItems [[maybe_unused]],
+    virtual ~BOARD_LISTENER() {}
+    virtual void OnBoardItemAdded( BOARD& aBoard [[maybe_unused]], BOARD_ITEM* aBoardItem [[maybe_unused]] ) {}
+    virtual void OnBoardItemsAdded( BOARD&                    aBoard [[maybe_unused]],
+                                    std::vector<BOARD_ITEM*>& aBoardItems [[maybe_unused]] )
+    {
+    }
+    virtual void OnBoardItemRemoved( BOARD& aBoard [[maybe_unused]], BOARD_ITEM* aBoardItem [[maybe_unused]] ) {}
+    virtual void OnBoardItemsRemoved( BOARD&                    aBoard [[maybe_unused]],
+                                      std::vector<BOARD_ITEM*>& aBoardItems [[maybe_unused]] )
+    {
+    }
+    virtual void OnBoardNetSettingsChanged( BOARD& aBoard [[maybe_unused]] ) {}
+    virtual void OnBoardItemChanged( BOARD& aBoard [[maybe_unused]], BOARD_ITEM* aBoardItem [[maybe_unused]] ) {}
+    virtual void OnBoardItemsChanged( BOARD&                    aBoard [[maybe_unused]],
+                                      std::vector<BOARD_ITEM*>& aBoardItems [[maybe_unused]] )
+    {
+    }
+    virtual void OnBoardSelectionChanged( BOARD& aBoard [[maybe_unused]] ) {}
+    virtual void OnBoardHighlightNetChanged( BOARD& aBoard [[maybe_unused]] ) {}
+    virtual void OnBoardRatsnestChanged( BOARD& aBoard [[maybe_unused]] ) {}
+    virtual void OnBoardCompositeUpdate( BOARD&                    aBoard [[maybe_unused]],
+                                         std::vector<BOARD_ITEM*>& aAddedItems [[maybe_unused]],
                                          std::vector<BOARD_ITEM*>& aRemovedItems [[maybe_unused]],
                                          std::vector<BOARD_ITEM*>& aChangedItems [[maybe_unused]] )
     {
@@ -400,8 +396,8 @@ typedef std::set<BOARD_ITEM*, CompareByUuid> BOARD_ITEM_SET;
  */
 enum class BOARD_USE
 {
-    NORMAL,     // A normal board
-    FPHOLDER    // A board that holds a single footprint
+    NORMAL,  // A normal board
+    FPHOLDER // A board that holds a single footprint
 };
 
 
@@ -411,10 +407,7 @@ enum class BOARD_USE
 class BOARD : public BOARD_ITEM_CONTAINER, public EMBEDDED_FILES, public PROJECT::_ELEM
 {
 public:
-    static inline bool ClassOf( const EDA_ITEM* aItem )
-    {
-        return aItem && PCB_T == aItem->Type();
-    }
+    static inline bool ClassOf( const EDA_ITEM* aItem ) { return aItem && PCB_T == aItem->Type(); }
 
     /**
      * Set what the board is going to be used for.
@@ -486,10 +479,7 @@ public:
      *
      * @return if the board is just holding a footprint
      */
-    bool IsFootprintHolder() const
-    {
-        return m_boardUse == BOARD_USE::FPHOLDER;
-    }
+    bool IsFootprintHolder() const { return m_boardUse == BOARD_USE::FPHOLDER; }
 
     PCB_LAYER_ID GetLayer() const override
     {
@@ -499,7 +489,7 @@ public:
 
     void SetFileName( const wxString& aFileName ) { m_fileName = aFileName; }
 
-    const wxString &GetFileName() const { return m_fileName; }
+    const wxString& GetFileName() const { return m_fileName; }
 
     /**
      * Return the absolute path to the design rules file for this board.
@@ -576,10 +566,10 @@ public:
 
     // Variant system
     wxString GetCurrentVariant() const { return m_currentVariant; }
-    void SetCurrentVariant( const wxString& aVariant );
+    void     SetCurrentVariant( const wxString& aVariant );
 
     const std::vector<wxString>& GetVariantNames() const { return m_variantNames; }
-    void SetVariantNames( const std::vector<wxString>& aNames ) { m_variantNames = aNames; }
+    void                         SetVariantNames( const std::vector<wxString>& aNames ) { m_variantNames = aNames; }
 
     bool HasVariant( const wxString& aVariantName ) const;
     void AddVariant( const wxString& aVariantName );
@@ -589,7 +579,7 @@ public:
                       const wxString& aNewDescription = wxEmptyString );
 
     wxString GetVariantDescription( const wxString& aVariantName ) const;
-    void SetVariantDescription( const wxString& aVariantName, const wxString& aDescription );
+    void     SetVariantDescription( const wxString& aVariantName, const wxString& aDescription );
 
     /**
      * Return the variant names for UI display.
@@ -630,7 +620,7 @@ public:
     void RunOnChildren( const std::function<void( BOARD_ITEM* )>& aFunction, RECURSE_MODE aMode ) const override;
 
     void SetFileFormatVersionAtLoad( int aVersion ) { m_fileFormatVersionAtLoad = aVersion; }
-    int GetFileFormatVersionAtLoad() const { return m_fileFormatVersionAtLoad; }
+    int  GetFileFormatVersionAtLoad() const { return m_fileFormatVersionAtLoad; }
 
     /**
      * Bumped whenever anything a drill chart or map reports on has moved.
@@ -687,11 +677,10 @@ public:
      */
     BOX2I ExpandBoundingBoxForDrillSymbols( const BOX2I& aBoundingBox ) const;
 
-    void SetGenerator( const wxString& aGenerator ) { m_generator = aGenerator; }
+    void            SetGenerator( const wxString& aGenerator ) { m_generator = aGenerator; }
     const wxString& GetGenerator() const { return m_generator; }
 
-    void Add( BOARD_ITEM* aItem, ADD_MODE aMode = ADD_MODE::INSERT,
-              bool aSkipConnectivity = false ) override;
+    void Add( BOARD_ITEM* aItem, ADD_MODE aMode = ADD_MODE::INSERT, bool aSkipConnectivity = false ) override;
 
     ///< @copydoc BOARD_ITEM_CONTAINER::Remove()
     void Remove( BOARD_ITEM* aBoardItem, REMOVE_MODE aMode = REMOVE_MODE::NORMAL ) override;
@@ -711,10 +700,9 @@ public:
      * granular than that, use BOARD::Remove.
      * @param aTypes is a list of one or more types to remove, or leave default to remove all
      */
-    void RemoveAll( std::initializer_list<KICAD_T> aTypes = { PCB_NETINFO_T, PCB_MARKER_T,
-                                                              PCB_GROUP_T, PCB_ZONE_T,
-                                                              PCB_GENERATOR_T, PCB_FOOTPRINT_T,
-                                                              PCB_TRACE_T, PCB_SHAPE_T } );
+    void RemoveAll( std::initializer_list<KICAD_T> aTypes = { PCB_NETINFO_T, PCB_MARKER_T, PCB_GROUP_T, PCB_ZONE_T,
+                                                              PCB_GENERATOR_T, PCB_FOOTPRINT_T, PCB_TRACE_T,
+                                                              PCB_SHAPE_T } );
 
     bool HasItemsOnLayer( PCB_LAYER_ID aLayer );
 
@@ -755,8 +743,7 @@ public:
 
     void RunOnNestedEmbeddedFiles( const std::function<void( EMBEDDED_FILES* )>& aFunction ) override;
 
-    void CacheTriangulation( PROGRESS_REPORTER* aReporter = nullptr,
-                             const std::vector<ZONE*>& aZones = {} );
+    void CacheTriangulation( PROGRESS_REPORTER* aReporter = nullptr, const std::vector<ZONE*>& aZones = {} );
 
     /**
      * Get the first footprint on the board or nullptr.
@@ -765,10 +752,7 @@ public:
      *
      * @return first footprint or null pointer
      */
-    FOOTPRINT* GetFirstFootprint() const
-    {
-        return m_footprints.empty() ? nullptr : m_footprints.front();
-    }
+    FOOTPRINT* GetFirstFootprint() const { return m_footprints.empty() ? nullptr : m_footprints.front(); }
 
     /**
      * Remove all footprints from the deque and free the memory associated with them.
@@ -878,19 +862,12 @@ public:
     /**
      * Replace @a aExisting with @a aNew, preserving connectivity and metadata.
      */
-    void ExchangeFootprint( FOOTPRINT* aExisting, FOOTPRINT* aNew, BOARD_COMMIT& aCommit,
-                            FLIP_DIRECTION aFlipDirection,
-                            bool aMatchPadPositions,
-                            bool aDeleteExtraTexts = true,
-                            bool aResetTextLayers = true,
-                            bool aResetTextEffects = true,
-                            bool aResetTextPositions = true,
-                            bool aResetTextContent = true,
-                            bool aResetFabricationAttrs = true,
-                            bool aResetClearanceOverrides = true,
-                            bool aReset3DModels = true,
-                            bool aResetTransform = false,
-                            bool* aUpdated = nullptr, bool* aShifted = nullptr );
+    void ExchangeFootprint( FOOTPRINT* aExisting, FOOTPRINT* aNew, BOARD_COMMIT& aCommit, FLIP_DIRECTION aFlipDirection,
+                            bool aMatchPadPositions, bool aDeleteExtraTexts = true, bool aResetTextLayers = true,
+                            bool aResetTextEffects = true, bool aResetTextPositions = true,
+                            bool aResetTextContent = true, bool aResetFabricationAttrs = true,
+                            bool aResetClearanceOverrides = true, bool aReset3DModels = true,
+                            bool aResetTransform = false, bool* aUpdated = nullptr, bool* aShifted = nullptr );
 
     /**
      * Reset all high light data to the init state
@@ -900,10 +877,7 @@ public:
     /**
      * @return the set of net codes that should be highlighted
      */
-    const std::set<int>& GetHighLightNetCodes() const
-    {
-        return m_highLight.m_netCodes;
-    }
+    const std::set<int>& GetHighLightNetCodes() const { return m_highLight.m_netCodes; }
 
     /**
       * Select the netcode to be highlighted.
@@ -930,10 +904,7 @@ public:
     /**
      * Disable net highlight.
      */
-    void HighLightOFF()
-    {
-        HighLightON( false );
-    }
+    void HighLightOFF() { HighLightON( false ); }
 
     /**
      * @return The number of copper layers in the BOARD.
@@ -941,14 +912,14 @@ public:
     int  GetCopperLayerCount() const;
     void SetCopperLayerCount( int aCount );
 
-    int GetUserDefinedLayerCount() const;
+    int  GetUserDefinedLayerCount() const;
     void SetUserDefinedLayerCount( int aCount );
 
     /**
      * @return The copper layer max PCB_LAYER_ID in the BOARD.
      * similar to GetCopperLayerCount(), but returns the max PCB_LAYER_ID
      */
-    PCB_LAYER_ID  GetCopperLayerStackMaxId() const;
+    PCB_LAYER_ID GetCopperLayerStackMaxId() const;
 
     PCB_LAYER_ID FlipLayer( PCB_LAYER_ID aLayer ) const;
 
@@ -960,7 +931,7 @@ public:
      * @return the enabled layers in bit-mapped form.
      */
     const LSET& GetEnabledLayers() const;
-    LSET GetLayerSet() const override { return GetEnabledLayers(); }
+    LSET        GetLayerSet() const override { return GetEnabledLayers(); }
 
     /**
      * A proxy function that calls the correspondent function in m_BoardSettings.
@@ -1081,20 +1052,20 @@ public:
 
     BOARD_STACKUP GetStackupOrDefault() const;
 
-    const PAGE_INFO& GetPageSettings() const                { return m_paper; }
-    void SetPageSettings( const PAGE_INFO& aPageSettings )  { m_paper = aPageSettings; }
+    const PAGE_INFO& GetPageSettings() const { return m_paper; }
+    void             SetPageSettings( const PAGE_INFO& aPageSettings ) { m_paper = aPageSettings; }
 
-    const PCB_PLOT_PARAMS& GetPlotOptions() const           { return m_plotOptions; }
-    void SetPlotOptions( const PCB_PLOT_PARAMS& aOptions )  { m_plotOptions = aOptions; }
+    const PCB_PLOT_PARAMS& GetPlotOptions() const { return m_plotOptions; }
+    void                   SetPlotOptions( const PCB_PLOT_PARAMS& aOptions ) { m_plotOptions = aOptions; }
 
-    TITLE_BLOCK& GetTitleBlock()                            { return m_titles; }
-    const TITLE_BLOCK& GetTitleBlock() const                { return m_titles; }
-    void SetTitleBlock( const TITLE_BLOCK& aTitleBlock )    { m_titles = aTitleBlock; }
+    TITLE_BLOCK&       GetTitleBlock() { return m_titles; }
+    const TITLE_BLOCK& GetTitleBlock() const { return m_titles; }
+    void               SetTitleBlock( const TITLE_BLOCK& aTitleBlock ) { m_titles = aTitleBlock; }
 
     wxString GetItemDescription( UNITS_PROVIDER* aUnitsProvider, bool aFull ) const override;
 
-    EDA_UNITS GetUserUnits()                                { return m_userUnits; }
-    void SetUserUnits( EDA_UNITS aUnits )                   { m_userUnits = aUnits; }
+    EDA_UNITS GetUserUnits() { return m_userUnits; }
+    void      SetUserUnits( EDA_UNITS aUnits ) { m_userUnits = aUnits; }
 
     /**
      * Update any references within aItem (or its descendants) to the user units.  Primarily
@@ -1123,8 +1094,8 @@ public:
      * @return true if success, false if a contour is not valid
      */
     bool GetBoardPolygonOutlines( SHAPE_POLY_SET& aOutlines, bool aInferOutlineIfNecessary,
-                                  OUTLINE_ERROR_HANDLER* aErrorHandler = nullptr,
-                                  bool aAllowUseArcsInPolygons = false, bool aIncludeNPTHAsOutlines = false );
+                                  OUTLINE_ERROR_HANDLER* aErrorHandler = nullptr, bool aAllowUseArcsInPolygons = false,
+                                  bool aIncludeNPTHAsOutlines = false );
 
     /**
      * @return a epsilon value that is the max distance between 2 points to see them
@@ -1133,10 +1104,10 @@ public:
      * Too small value do not allow connecting 2 shapes (i.e. segments) not exactly connected
      * Too large value do not allow safely connecting 2 shapes like very short segments.
      */
-    int GetOutlinesChainingEpsilon() { return( m_outlinesChainingEpsilon ); }
-    void SetOutlinesChainingEpsilon( int aValue) { m_outlinesChainingEpsilon = aValue; }
+    int  GetOutlinesChainingEpsilon() { return ( m_outlinesChainingEpsilon ); }
+    void SetOutlinesChainingEpsilon( int aValue ) { m_outlinesChainingEpsilon = aValue; }
 
-   /**
+    /**
      * Build a set of polygons which are the outlines of copper items (pads, tracks, vias, texts,
      * zones).
      *
@@ -1244,10 +1215,7 @@ public:
      */
     const std::vector<PAD*> GetPads() const;
 
-    void BuildListOfNets()
-    {
-        m_NetInfo.buildListOfNets();
-    }
+    void BuildListOfNets() { m_NetInfo.buildListOfNets(); }
 
     /**
      * Search for a net with the given netcode.
@@ -1296,15 +1264,9 @@ public:
      */
     NETINFO_ITEM* DpCoupledNet( const NETINFO_ITEM* aNet );
 
-    const NETINFO_LIST& GetNetInfo() const
-    {
-        return m_NetInfo;
-    }
+    const NETINFO_LIST& GetNetInfo() const { return m_NetInfo; }
 
-    void RemoveUnusedNets( BOARD_COMMIT* aCommit )
-    {
-        m_NetInfo.RemoveUnusedNets( aCommit );
-    }
+    void RemoveUnusedNets( BOARD_COMMIT* aCommit ) { m_NetInfo.RemoveUnusedNets( aCommit ); }
 
     /// Rename nets without changing net codes or connectivity.  @see NETINFO_LIST::RenameNets.
     bool RenameNets( const std::map<wxString, wxString>& aNewNames, REPORTER& aReporter )
@@ -1315,26 +1277,17 @@ public:
     /**
      * @return iterator to the first element of the NETINFO_ITEMs list.
      */
-    NETINFO_LIST::iterator BeginNets() const
-    {
-        return m_NetInfo.begin();
-    }
+    NETINFO_LIST::iterator BeginNets() const { return m_NetInfo.begin(); }
 
     /**
      * @return iterator to the last element of the NETINFO_ITEMs list.
      */
-    NETINFO_LIST::iterator EndNets() const
-    {
-        return m_NetInfo.end();
-    }
+    NETINFO_LIST::iterator EndNets() const { return m_NetInfo.end(); }
 
     /**
      * @return the number of nets (NETINFO_ITEM).
      */
-    unsigned GetNetCount() const
-    {
-        return m_NetInfo.GetNetCount();
-    }
+    unsigned GetNetCount() const { return m_NetInfo.GetNetCount(); }
 
     /**
      * @return the number of PTH with Press-Fit fabr attribute
@@ -1355,10 +1308,7 @@ public:
      */
     BOX2I ComputeBoundingBox( bool aBoardEdgesOnly = false, bool aPhysicalLayersOnly = false ) const;
 
-    const BOX2I GetBoundingBox() const override
-    {
-        return ComputeBoundingBox( false, false );
-    }
+    const BOX2I GetBoundingBox() const override { return ComputeBoundingBox( false, false ); }
 
     /**
      * Return the board bounding box calculated using exclusively the board edges (graphics
@@ -1369,10 +1319,7 @@ public:
      *
      * @return bounding box calculated using exclusively the board edges.
      */
-    const BOX2I GetBoardEdgesBoundingBox() const
-    {
-        return ComputeBoundingBox( true, true );
-    }
+    const BOX2I GetBoardEdgesBoundingBox() const { return ComputeBoundingBox( true, true ); }
 
     void GetMsgPanelInfo( EDA_DRAW_FRAME* aFrame, std::vector<MSG_PANEL_ITEM>& aList ) override;
 
@@ -1387,8 +1334,7 @@ public:
      * @return SEARCH_QUIT if the Iterator is to stop the scan, else SCAN_CONTINUE, and
      *         determined by the inspector.
      */
-    INSPECT_RESULT Visit( INSPECTOR inspector, void* testData,
-                          const std::vector<KICAD_T>& scanTypes ) override;
+    INSPECT_RESULT Visit( INSPECTOR inspector, void* testData, const std::vector<KICAD_T>& scanTypes ) override;
 
     /**
      * Search for a FOOTPRINT within this board with the given reference designator.
@@ -1429,15 +1375,9 @@ public:
         return it != m_netChainColors.end() ? it->second : KIGFX::COLOR4D::UNSPECIFIED;
     }
 
-    const std::map<wxString, KIGFX::COLOR4D>& GetNetChainColors() const
-    {
-        return m_netChainColors;
-    }
+    const std::map<wxString, KIGFX::COLOR4D>& GetNetChainColors() const { return m_netChainColors; }
 
-    void ClearNetChainColors()
-    {
-        m_netChainColors.clear();
-    }
+    void ClearNetChainColors() { m_netChainColors.clear(); }
 
     /**
      * Return the set of netname candidates for netclass assignment.
@@ -1487,19 +1427,13 @@ public:
     /**
      * Return the Similarity.  Because we compare board to board, we just return 1.0 here
     */
-    double Similarity( const BOARD_ITEM& aOther [[maybe_unused]] ) const override
-    {
-        return 1.0;
-    }
+    double Similarity( const BOARD_ITEM& aOther [[maybe_unused]] ) const override { return 1.0; }
 
     bool operator==( const BOARD_ITEM& aOther ) const override;
 
-    wxString GetClass() const override
-    {
-        return wxT( "BOARD" );
-    }
+    wxString GetClass() const override { return wxT( "BOARD" ); }
 
-#if defined(DEBUG)
+#if defined( DEBUG )
     void Show( int nestLevel, std::ostream& os ) const override { ShowDummy( os ); }
 #endif
 
@@ -1541,10 +1475,7 @@ public:
     /**
      * @return The number of copper pour areas or ZONEs.
      */
-    int GetAreaCount() const
-    {
-        return static_cast<int>( m_zones.size() );
-    }
+    int GetAreaCount() const { return static_cast<int>( m_zones.size() ); }
 
     /* Functions used in test, merge and cut outlines */
 
@@ -1560,8 +1491,8 @@ public:
      * @param aHatch is the hatch option.
      * @return a reference to the new area.
      */
-    ZONE* AddArea( PICKED_ITEMS_LIST* aNewZonesList, int aNetcode, PCB_LAYER_ID aLayer,
-                   VECTOR2I aStartPointPosition, ZONE_BORDER_DISPLAY_STYLE aHatch );
+    ZONE* AddArea( PICKED_ITEMS_LIST* aNewZonesList, int aNetcode, PCB_LAYER_ID aLayer, VECTOR2I aStartPointPosition,
+                   ZONE_BORDER_DISPLAY_STYLE aHatch );
 
     /**
      * Test for intersection of 2 copper areas.
@@ -1580,10 +1511,7 @@ public:
      * @return A pointer to a PAD object if found or NULL if not found.
      */
     PAD* GetPad( const VECTOR2I& aPosition, const LSET& aLayerMask ) const;
-    PAD* GetPad( const VECTOR2I& aPosition ) const
-    {
-        return GetPad( aPosition, LSET().set() );
-    }
+    PAD* GetPad( const VECTOR2I& aPosition ) const { return GetPad( aPosition, LSET().set() ); }
 
     /**
      * Find a pad connected to \a aEndPoint of \a aTrace.
@@ -1653,8 +1581,8 @@ public:
      * @param aVisibleOnly Search only the visible layers if true.
      * @param aIgnoreLocked Ignore locked footprints when true.
      */
-    FOOTPRINT* GetFootprint( const VECTOR2I& aPosition, PCB_LAYER_ID aActiveLayer,
-                             bool aVisibleOnly, bool aIgnoreLocked = false ) const;
+    FOOTPRINT* GetFootprint( const VECTOR2I& aPosition, PCB_LAYER_ID aActiveLayer, bool aVisibleOnly,
+                             bool aIgnoreLocked = false ) const;
 
     /**
      * Returns the maximum clearance value for any object on the board.  This considers
@@ -1714,8 +1642,7 @@ public:
       * Notify the board and its listeners that items on the board have
       * been modified in a composite operations
       */
-    void OnItemsCompositeUpdate( std::vector<BOARD_ITEM*>& aAddedItems,
-                                 std::vector<BOARD_ITEM*>& aRemovedItems,
+    void OnItemsCompositeUpdate( std::vector<BOARD_ITEM*>& aAddedItems, std::vector<BOARD_ITEM*>& aRemovedItems,
                                  std::vector<BOARD_ITEM*>& aChangedItems );
 
     /**
@@ -1746,7 +1673,7 @@ public:
     bool LegacyTeardrops() const { return m_legacyTeardrops; }
     void SetLegacyTeardrops( bool aFlag ) { m_legacyTeardrops = aFlag; }
 
-    EMBEDDED_FILES* GetEmbeddedFiles() override;
+    EMBEDDED_FILES*       GetEmbeddedFiles() override;
     const EMBEDDED_FILES* GetEmbeddedFiles() const;
 
     void SetEmbeddedFilesDelegate( EMBEDDED_FILES* aDelegate ) { m_embeddedFilesDelegate = aDelegate; }
@@ -1830,7 +1757,7 @@ public:
 
     struct cmp_items
     {
-        bool operator() ( const BOARD_ITEM* aFirst, const BOARD_ITEM* aSecond ) const;
+        bool operator()( const BOARD_ITEM* aFirst, const BOARD_ITEM* aSecond ) const;
     };
 
     struct cmp_drawings
@@ -1853,7 +1780,7 @@ public:
     std::shared_ptr<const FOOTPRINT_COURTYARD_INDEX> GetFootprintCourtyardIndex();
 
     // ------------ Run-time caches -------------
-    mutable std::shared_mutex                             m_CachesMutex;
+    mutable std::shared_mutex m_CachesMutex;
     // These predicate caches are written per item-pair from every DRC worker thread, so they
     // carry their own internal sharded locks and are NOT covered by m_CachesMutex.
     SHARDED_CACHE<PTR_PTR_CACHE_KEY, bool>                m_IntersectsCourtyardCache;
@@ -1869,7 +1796,7 @@ public:
     SHARDED_CACHE<ITEM_SELECTOR_LAYER_CACHE_KEY, bool>    m_IntersectsKeepoutResultCache;
     SHARDED_CACHE<ITEM_SELECTOR_LAYER_CACHE_KEY, bool>    m_EnclosedByAreaResultCache;
     SHARDED_CACHE<ITEM_FIELD_CACHE_KEY, wxString>         m_ItemFieldCache;
-    std::unordered_map< wxString, LSET >                  m_LayerExpressionCache;
+    std::unordered_map<wxString, LSET>                    m_LayerExpressionCache;
     std::unordered_map<ZONE*, std::unique_ptr<DRC_RTREE>> m_CopperZoneRTreeCache;
     std::shared_ptr<DRC_COPPER_ITEM_TREE>                 m_CopperItemRTreeCache;
 
@@ -1892,8 +1819,8 @@ public:
      * reads or writes it.  A key is only compared, never dereferenced.
      */
     std::unordered_map<const BOARD_ITEM*, std::vector<DRC_COVERED_HOLE>> m_DRCCoveredHoles;
-    mutable std::unordered_map<const ZONE*, BOX2I>        m_ZoneBBoxCache;
-    mutable std::optional<int>                            m_maxClearanceValue;
+    mutable std::unordered_map<const ZONE*, BOX2I>                       m_ZoneBBoxCache;
+    mutable std::optional<int>                                           m_maxClearanceValue;
 
     // Microvias that land on another microvia, for isStackedVia(). Whole-board relation, so it
     // is built in one pass rather than per via.
@@ -1908,15 +1835,15 @@ public:
     mutable std::unordered_map<const ZONE*, SHAPE_POLY_SET> m_DeflatedZoneOutlineCache;
 
     // Spatial index of footprint courtyards, built lazily by GetFootprintCourtyardIndex().
-    std::shared_ptr<const FOOTPRINT_COURTYARD_INDEX>     m_footprintCourtyardIndex;
+    std::shared_ptr<const FOOTPRINT_COURTYARD_INDEX> m_footprintCourtyardIndex;
 
     // ------------ DRC caches -------------
-    std::vector<ZONE*>                       m_DRCZones;
-    std::vector<ZONE*>                       m_DRCCopperZones;
+    std::vector<ZONE*>                         m_DRCZones;
+    std::vector<ZONE*>                         m_DRCCopperZones;
     std::map<PCB_LAYER_ID, std::vector<ZONE*>> m_DRCCopperZonesByLayer;
-    int                                      m_DRCMaxClearance;
-    int                   m_DRCMaxPhysicalClearance;
-    ZONE*                 m_SolderMaskBridges;  // A container to build bridges on solder mask layers
+    int                                        m_DRCMaxClearance;
+    int                                        m_DRCMaxPhysicalClearance;
+    ZONE* m_SolderMaskBridges; // A container to build bridges on solder mask layers
     std::map<ZONE*, std::map<PCB_LAYER_ID, ISOLATED_ISLANDS>> m_ZoneIsolatedIslandsMap;
 
     /**
@@ -1954,11 +1881,11 @@ private:
 
 private:
     /// the max distance between 2 end point to see them connected when building the board outlines
-    int                 m_outlinesChainingEpsilon;
+    int m_outlinesChainingEpsilon;
 
     /// What is this board being used for
-    BOARD_USE           m_boardUse;
-    std::atomic<int>    m_timeStamp;                // actually a modification counter
+    BOARD_USE        m_boardUse;
+    std::atomic<int> m_timeStamp; // actually a modification counter
 
     /// The DRC_TREES_EDIT nesting depth, and the owners (see DRC_COPPER_ITEM_TREE::OwnerOf()) the edits reported
     int                                   m_drcTreesEditDepth = 0;
@@ -1970,36 +1897,36 @@ private:
     /// Bring the DRC trees up to date with the owners the open edits reported
     void applyDrcTreesEdit();
 
-    wxString            m_fileName;
+    wxString m_fileName;
 
     std::map<wxString, KIGFX::COLOR4D> m_netChainColors;
 
     // These containers only have const accessors and must only be modified by Add()/Remove()
-    MARKERS             m_markers;
-    DRAWINGS            m_drawings;
-    FOOTPRINTS          m_footprints;
-    TRACKS              m_tracks;
-    GROUPS              m_groups;
-    CONSTRAINTS         m_constraints;
-    ZONES               m_zones;
-    GENERATORS          m_generators;
-    PCB_BOARD_OUTLINE*  m_boardOutline;
-    PCB_POINTS          m_points;
+    MARKERS            m_markers;
+    DRAWINGS           m_drawings;
+    FOOTPRINTS         m_footprints;
+    TRACKS             m_tracks;
+    GROUPS             m_groups;
+    CONSTRAINTS        m_constraints;
+    ZONES              m_zones;
+    GENERATORS         m_generators;
+    PCB_BOARD_OUTLINE* m_boardOutline;
+    PCB_POINTS         m_points;
 
     // Identity index for the containers above, including their children.  Mutable because
     // const lookups populate it, and NOT covered by m_CachesMutex: only safe for
     // single-threaded access (UI, serialization).  BOARD_ITEM_INDEX owns the rules.
     mutable BOARD_ITEM_INDEX m_itemIndex;
 
-    std::map<int, LAYER> m_layers;                  // layer data
+    std::map<int, LAYER> m_layers; // layer data
 
-    HIGH_LIGHT_INFO      m_highLight;                // current high light data
-    HIGH_LIGHT_INFO      m_highLightPrevious;        // a previously stored high light data
+    HIGH_LIGHT_INFO m_highLight;         // current high light data
+    HIGH_LIGHT_INFO m_highLightPrevious; // a previously stored high light data
 
-    int                  m_fileFormatVersionAtLoad;  // the version loaded from the file
-    uint64_t             m_drillModelGeneration;
-    uint64_t             m_boardOutlineGeneration;
-    LSET                 m_drillSymbolLayers;
+    int      m_fileFormatVersionAtLoad; // the version loaded from the file
+    uint64_t m_drillModelGeneration;
+    uint64_t m_boardOutlineGeneration;
+    LSET     m_drillSymbolLayers;
 
     /**
      * Offset and symbol reach of every drill map, so a pad or track ViewBBox() does not walk
@@ -2010,23 +1937,23 @@ private:
     mutable std::shared_ptr<const DRILL_SYMBOL_CACHE> m_drillSymbolCache;
     mutable std::mutex                                m_drillSymbolCacheMutex;
 
-    wxString                           m_generator;                // the generator tag from the file
+    wxString                           m_generator; // the generator tag from the file
     std::map<wxString, wxString>       m_properties;
     std::shared_ptr<CONNECTIVITY_DATA> m_connectivity;
 
     // Sentinel whose expiry signals to LOCAL_HISTORY that this board has been destroyed.
-    std::shared_ptr<void>              m_historyLifetime = std::make_shared<char>();
+    std::shared_ptr<void> m_historyLifetime = std::make_shared<char>();
 
-    PAGE_INFO                          m_paper;
-    TITLE_BLOCK                        m_titles;                // text in lower right of screen and plots
-    PCB_PLOT_PARAMS                    m_plotOptions;
-    PROJECT*                           m_project;               // project this board is a part of
-    EDA_UNITS                          m_userUnits;
+    PAGE_INFO       m_paper;
+    TITLE_BLOCK     m_titles; // text in lower right of screen and plots
+    PCB_PLOT_PARAMS m_plotOptions;
+    PROJECT*        m_project; // project this board is a part of
+    EDA_UNITS       m_userUnits;
 
     // Variant system
-    wxString                           m_currentVariant;        // Currently active variant (empty = default)
-    std::vector<wxString>              m_variantNames;          // All variant names in the board
-    std::map<wxString, wxString>       m_variantDescriptions;   // Descriptions for each variant
+    wxString                     m_currentVariant;      // Currently active variant (empty = default)
+    std::vector<wxString>        m_variantNames;        // All variant names in the board
+    std::map<wxString, wxString> m_variantDescriptions; // Descriptions for each variant
 
     /**
      * All of the board design settings are stored as a JSON object inside the project file.  The
@@ -2038,28 +1965,28 @@ private:
      * part of, so that the JSON load/store operations work.  This link is established when
      * boards are loaded from disk.
      */
-    std::shared_ptr<BOARD_DESIGN_SETTINGS>    m_designSettings;
+    std::shared_ptr<BOARD_DESIGN_SETTINGS> m_designSettings;
 
     /**
      * Teardrops in 7.0 were applied as a post-processing step (rather than from pad and via
      * properties).  If this flag is set, then auto-teardrop-generation will be disabled.
      */
-    bool                                      m_legacyTeardrops = false;
+    bool m_legacyTeardrops = false;
 
-    NETINFO_LIST                              m_NetInfo;   // net info list (name, design constraints...
+    NETINFO_LIST m_NetInfo; // net info list (name, design constraints...
 
-    std::vector<BOARD_LISTENER*>              m_listeners;
+    std::vector<BOARD_LISTENER*> m_listeners;
 
-    bool                                      m_embedFonts;
+    bool m_embedFonts;
 
     // Used for dummy boards, such as a footprint holder, where we don't want to make a copy
     // of all the parent's embedded data.
-    EMBEDDED_FILES*                           m_embeddedFilesDelegate;
+    EMBEDDED_FILES* m_embeddedFilesDelegate;
 
     std::unique_ptr<COMPONENT_CLASS_MANAGER>  m_componentClassManager;
     std::unique_ptr<LENGTH_DELAY_CALCULATION> m_lengthDelayCalc;
 
     // Reactive text-variable dependency adapter. Installed as a listener during BOARD construction;
     // destructor order ensures it outlives no listener calls.
-    std::unique_ptr<BOARD_TEXT_VAR_ADAPTER>   m_textVarAdapter;
+    std::unique_ptr<BOARD_TEXT_VAR_ADAPTER> m_textVarAdapter;
 };

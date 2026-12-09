@@ -36,7 +36,8 @@
 class TEST_GRAPHICS_IMPORTER : public GRAPHICS_IMPORTER
 {
 public:
-    TEST_GRAPHICS_IMPORTER() : GRAPHICS_IMPORTER()
+    TEST_GRAPHICS_IMPORTER() :
+            GRAPHICS_IMPORTER()
     {
         m_millimeterToIu = PCB_IU_PER_MM;
     }
@@ -59,29 +60,45 @@ public:
 
     void SetCurrentSourceLayer( const wxString& aSourceLayer ) override { m_currentSourceLayer = aSourceLayer; }
 
-    void AddCircle( const VECTOR2D& aCenter [[maybe_unused]], double aRadius [[maybe_unused]], const IMPORTED_STROKE& aStroke [[maybe_unused]],
-                    bool aFilled [[maybe_unused]], const COLOR4D& aFillColor [[maybe_unused]] ) override {}
-
-    void AddArc( const VECTOR2D& aCenter [[maybe_unused]], const VECTOR2D& aStart [[maybe_unused]], const EDA_ANGLE& aAngle [[maybe_unused]],
-                 const IMPORTED_STROKE& aStroke [[maybe_unused]] ) override {}
-
-    void AddPolygon( const std::vector<VECTOR2D>& aVertices [[maybe_unused]], const IMPORTED_STROKE& aStroke [[maybe_unused]],
-                     bool aFilled [[maybe_unused]], const COLOR4D& aFillColor [[maybe_unused]] ) override {}
-
-    void AddText( const VECTOR2D& aOrigin [[maybe_unused]], const wxString& aText [[maybe_unused]], double aHeight [[maybe_unused]], double aWidth [[maybe_unused]],
-                  double aThickness [[maybe_unused]], double aOrientation [[maybe_unused]], GR_TEXT_H_ALIGN_T aHJustify [[maybe_unused]],
-                  GR_TEXT_V_ALIGN_T aVJustify [[maybe_unused]], const COLOR4D& aColor [[maybe_unused]] ) override {}
-
-    void AddSpline( const VECTOR2D& aStart [[maybe_unused]], const VECTOR2D& aBezierControl1 [[maybe_unused]],
-                    const VECTOR2D& aBezierControl2 [[maybe_unused]], const VECTOR2D& aEnd [[maybe_unused]],
-                    const IMPORTED_STROKE& aStroke [[maybe_unused]] ) override {}
-
-    void AddEllipse( const VECTOR2D& aCenter [[maybe_unused]], double aMajorRadius [[maybe_unused]], double aMinorRadius [[maybe_unused]], const EDA_ANGLE& aRotation [[maybe_unused]],
-                     const IMPORTED_STROKE& aStroke [[maybe_unused]], bool aFilled [[maybe_unused]], const COLOR4D& aFillColor [[maybe_unused]] ) override
+    void AddCircle( const VECTOR2D& aCenter [[maybe_unused]], double aRadius [[maybe_unused]],
+                    const IMPORTED_STROKE& aStroke [[maybe_unused]], bool aFilled [[maybe_unused]],
+                    const COLOR4D& aFillColor [[maybe_unused]] ) override
     {
     }
 
-    void AddEllipseArc( const VECTOR2D& aCenter [[maybe_unused]], double aMajorRadius [[maybe_unused]], double aMinorRadius [[maybe_unused]], const EDA_ANGLE& aRotation [[maybe_unused]],
+    void AddArc( const VECTOR2D& aCenter [[maybe_unused]], const VECTOR2D& aStart [[maybe_unused]],
+                 const EDA_ANGLE& aAngle [[maybe_unused]], const IMPORTED_STROKE& aStroke [[maybe_unused]] ) override
+    {
+    }
+
+    void AddPolygon( const std::vector<VECTOR2D>& aVertices [[maybe_unused]],
+                     const IMPORTED_STROKE& aStroke [[maybe_unused]], bool aFilled [[maybe_unused]],
+                     const COLOR4D& aFillColor [[maybe_unused]] ) override
+    {
+    }
+
+    void AddText( const VECTOR2D& aOrigin [[maybe_unused]], const wxString& aText [[maybe_unused]],
+                  double aHeight [[maybe_unused]], double aWidth [[maybe_unused]], double aThickness [[maybe_unused]],
+                  double aOrientation [[maybe_unused]], GR_TEXT_H_ALIGN_T aHJustify [[maybe_unused]],
+                  GR_TEXT_V_ALIGN_T aVJustify [[maybe_unused]], const COLOR4D& aColor [[maybe_unused]] ) override
+    {
+    }
+
+    void AddSpline( const VECTOR2D& aStart [[maybe_unused]], const VECTOR2D& aBezierControl1 [[maybe_unused]],
+                    const VECTOR2D& aBezierControl2 [[maybe_unused]], const VECTOR2D& aEnd [[maybe_unused]],
+                    const IMPORTED_STROKE& aStroke [[maybe_unused]] ) override
+    {
+    }
+
+    void AddEllipse( const VECTOR2D& aCenter [[maybe_unused]], double aMajorRadius [[maybe_unused]],
+                     double aMinorRadius [[maybe_unused]], const EDA_ANGLE& aRotation [[maybe_unused]],
+                     const IMPORTED_STROKE& aStroke [[maybe_unused]], bool aFilled [[maybe_unused]],
+                     const COLOR4D& aFillColor [[maybe_unused]] ) override
+    {
+    }
+
+    void AddEllipseArc( const VECTOR2D& aCenter [[maybe_unused]], double aMajorRadius [[maybe_unused]],
+                        double aMinorRadius [[maybe_unused]], const EDA_ANGLE& aRotation [[maybe_unused]],
                         const EDA_ANGLE& aStartAngle [[maybe_unused]], const EDA_ANGLE& aEndAngle [[maybe_unused]],
                         const IMPORTED_STROKE& aStroke [[maybe_unused]] ) override
     {
@@ -136,8 +153,7 @@ BOOST_AUTO_TEST_CASE( LargeCoordinatesAutoOffset )
         VECTOR2D importedEnd = importer.m_lines[0].second;
 
         // After offset and scale, coordinates should be manageable
-        double maxCoord = static_cast<double>( std::numeric_limits<int>::max() )
-                          / importer.GetMillimeterToIuFactor();
+        double maxCoord = static_cast<double>( std::numeric_limits<int>::max() ) / importer.GetMillimeterToIuFactor();
 
         BOOST_CHECK_MESSAGE( ( importedStart.x + offset.x ) < maxCoord,
                              "Imported X coord should be within valid range" );
@@ -167,8 +183,7 @@ BOOST_AUTO_TEST_CASE( NormalCoordinatesNoOffset )
 
     // Offset should remain at zero since coordinates are valid
     VECTOR2D offset = importer.GetImportOffsetMM();
-    BOOST_CHECK_MESSAGE( offset == VECTOR2D( 0, 0 ),
-                         "Normal coordinates should not trigger auto-offset" );
+    BOOST_CHECK_MESSAGE( offset == VECTOR2D( 0, 0 ), "Normal coordinates should not trigger auto-offset" );
 }
 
 
@@ -202,83 +217,82 @@ BOOST_AUTO_TEST_CASE( SourceLayersAreReportedAndCanBeSkipped )
 
 BOOST_AUTO_TEST_CASE( DxfSourceLayersArePreserved )
 {
-    const char* dxf =
-        "0\n"
-        "SECTION\n"
-        "2\n"
-        "HEADER\n"
-        "9\n"
-        "$INSUNITS\n"
-        "70\n"
-        "4\n"
-        "0\n"
-        "ENDSEC\n"
-        "0\n"
-        "SECTION\n"
-        "2\n"
-        "TABLES\n"
-        "0\n"
-        "TABLE\n"
-        "2\n"
-        "LAYER\n"
-        "70\n"
-        "2\n"
-        "0\n"
-        "LAYER\n"
-        "2\n"
-        "Outline\n"
-        "70\n"
-        "0\n"
-        "62\n"
-        "7\n"
-        "6\n"
-        "Continuous\n"
-        "0\n"
-        "LAYER\n"
-        "2\n"
-        "Guide\n"
-        "70\n"
-        "0\n"
-        "62\n"
-        "7\n"
-        "6\n"
-        "Continuous\n"
-        "0\n"
-        "ENDTAB\n"
-        "0\n"
-        "ENDSEC\n"
-        "0\n"
-        "SECTION\n"
-        "2\n"
-        "ENTITIES\n"
-        "0\n"
-        "LINE\n"
-        "8\n"
-        "Outline\n"
-        "10\n"
-        "0\n"
-        "20\n"
-        "0\n"
-        "11\n"
-        "10\n"
-        "21\n"
-        "0\n"
-        "0\n"
-        "LINE\n"
-        "8\n"
-        "Guide\n"
-        "10\n"
-        "0\n"
-        "20\n"
-        "1\n"
-        "11\n"
-        "10\n"
-        "21\n"
-        "1\n"
-        "0\n"
-        "ENDSEC\n"
-        "0\n"
-        "EOF\n";
+    const char* dxf = "0\n"
+                      "SECTION\n"
+                      "2\n"
+                      "HEADER\n"
+                      "9\n"
+                      "$INSUNITS\n"
+                      "70\n"
+                      "4\n"
+                      "0\n"
+                      "ENDSEC\n"
+                      "0\n"
+                      "SECTION\n"
+                      "2\n"
+                      "TABLES\n"
+                      "0\n"
+                      "TABLE\n"
+                      "2\n"
+                      "LAYER\n"
+                      "70\n"
+                      "2\n"
+                      "0\n"
+                      "LAYER\n"
+                      "2\n"
+                      "Outline\n"
+                      "70\n"
+                      "0\n"
+                      "62\n"
+                      "7\n"
+                      "6\n"
+                      "Continuous\n"
+                      "0\n"
+                      "LAYER\n"
+                      "2\n"
+                      "Guide\n"
+                      "70\n"
+                      "0\n"
+                      "62\n"
+                      "7\n"
+                      "6\n"
+                      "Continuous\n"
+                      "0\n"
+                      "ENDTAB\n"
+                      "0\n"
+                      "ENDSEC\n"
+                      "0\n"
+                      "SECTION\n"
+                      "2\n"
+                      "ENTITIES\n"
+                      "0\n"
+                      "LINE\n"
+                      "8\n"
+                      "Outline\n"
+                      "10\n"
+                      "0\n"
+                      "20\n"
+                      "0\n"
+                      "11\n"
+                      "10\n"
+                      "21\n"
+                      "0\n"
+                      "0\n"
+                      "LINE\n"
+                      "8\n"
+                      "Guide\n"
+                      "10\n"
+                      "0\n"
+                      "20\n"
+                      "1\n"
+                      "11\n"
+                      "10\n"
+                      "21\n"
+                      "1\n"
+                      "0\n"
+                      "ENDSEC\n"
+                      "0\n"
+                      "EOF\n";
 
     KI_TEST::SCOPED_TEMP_DIR tempDir( "kicad_dxf_layers" );
     const wxString           dxfPath = tempDir.CreateChildFileStr( "layers.dxf" );
@@ -316,15 +330,15 @@ BOOST_AUTO_TEST_CASE( DxfSourceLayersArePreserved )
 
 BOOST_AUTO_TEST_CASE( NativeDxfImportPreservesLocales )
 {
-    DXF_IMPORT_PLUGIN plugin;
+    DXF_IMPORT_PLUGIN      plugin;
     TEST_GRAPHICS_IMPORTER importer;
     plugin.SetUnit( DXF_IMPORT_UNITS::MM );
     plugin.SetImporter( &importer );
 
     const std::string cLocale = std::setlocale( LC_ALL, nullptr );
     const std::string cppLocale = std::locale().name();
-    const wxString path = wxString::FromUTF8( KI_TEST::GetTestDataRootDir() )
-                          + wxS( "/common/import_gfx/issue22127_fusion360_splines.dxf" );
+    const wxString    path = wxString::FromUTF8( KI_TEST::GetTestDataRootDir() )
+                             + wxS( "/common/import_gfx/issue22127_fusion360_splines.dxf" );
 
     BOOST_REQUIRE( plugin.Load( path ) );
     BOOST_REQUIRE( plugin.Import() );

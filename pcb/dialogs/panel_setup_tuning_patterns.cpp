@@ -88,24 +88,24 @@ bool PANEL_SETUP_TUNING_PATTERNS::TransferDataFromWindow()
     m_trackSettings.m_minAmplitude = m_track_minA.GetIntValue();
     m_trackSettings.m_maxAmplitude = m_track_maxA.GetIntValue();
     m_trackSettings.m_spacing = m_track_spacing.GetIntValue();
-    m_trackSettings.m_cornerStyle = m_track_cornerCtrl->GetSelection() ? PNS::MEANDER_STYLE_ROUND
-                                                                       : PNS::MEANDER_STYLE_CHAMFER;
+    m_trackSettings.m_cornerStyle =
+            m_track_cornerCtrl->GetSelection() ? PNS::MEANDER_STYLE_ROUND : PNS::MEANDER_STYLE_CHAMFER;
     m_trackSettings.m_cornerRadiusPercentage = m_track_r.GetIntValue();
     m_trackSettings.m_singleSided = m_track_singleSided->GetValue();
 
     m_dpSettings.m_minAmplitude = m_dp_minA.GetIntValue();
     m_dpSettings.m_maxAmplitude = m_dp_maxA.GetIntValue();
     m_dpSettings.m_spacing = m_dp_spacing.GetIntValue();
-    m_dpSettings.m_cornerStyle = m_dp_cornerCtrl->GetSelection() ? PNS::MEANDER_STYLE_ROUND
-                                                                 : PNS::MEANDER_STYLE_CHAMFER;
+    m_dpSettings.m_cornerStyle =
+            m_dp_cornerCtrl->GetSelection() ? PNS::MEANDER_STYLE_ROUND : PNS::MEANDER_STYLE_CHAMFER;
     m_dpSettings.m_cornerRadiusPercentage = m_dp_r.GetIntValue();
     m_dpSettings.m_singleSided = m_dp_singleSided->GetValue();
 
     m_skewSettings.m_minAmplitude = m_skew_minA.GetIntValue();
     m_skewSettings.m_maxAmplitude = m_skew_maxA.GetIntValue();
     m_skewSettings.m_spacing = m_skew_spacing.GetIntValue();
-    m_skewSettings.m_cornerStyle = m_skew_cornerCtrl->GetSelection() ? PNS::MEANDER_STYLE_ROUND
-                                                                     : PNS::MEANDER_STYLE_CHAMFER;
+    m_skewSettings.m_cornerStyle =
+            m_skew_cornerCtrl->GetSelection() ? PNS::MEANDER_STYLE_ROUND : PNS::MEANDER_STYLE_CHAMFER;
     m_skewSettings.m_cornerRadiusPercentage = m_skew_r.GetIntValue();
     m_skewSettings.m_singleSided = m_skew_singleSided->GetValue();
 

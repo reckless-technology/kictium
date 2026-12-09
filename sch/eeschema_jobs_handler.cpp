@@ -272,8 +272,8 @@ SCHEMATIC* EESCHEMA_JOBS_HANDLER::getSchematic( const wxString& aPath, bool aReq
 
         if( !m_cliSchematic )
         {
-            m_cliSchematic = EESCHEMA_HELPERS::LoadSchematic(
-                    schPath, true, false, &project, true, aRequireRoot ? m_reporter : nullptr );
+            m_cliSchematic = EESCHEMA_HELPERS::LoadSchematic( schPath, true, false, &project, true,
+                                                              aRequireRoot ? m_reporter : nullptr );
             m_cliSchematicRootValidated = aRequireRoot;
         }
 
@@ -288,8 +288,7 @@ SCHEMATIC* EESCHEMA_JOBS_HANDLER::getSchematic( const wxString& aPath, bool aReq
     }
     else if( !aPath.IsEmpty() )
     {
-        sch = EESCHEMA_HELPERS::LoadSchematic(
-                aPath, true, false, nullptr, true, aRequireRoot ? m_reporter : nullptr );
+        sch = EESCHEMA_HELPERS::LoadSchematic( aPath, true, false, nullptr, true, aRequireRoot ? m_reporter : nullptr );
     }
 
     if( !sch )
@@ -614,8 +613,8 @@ int EESCHEMA_JOBS_HANDLER::JobExportNetlist( JOB* aJob )
     if( aNetJob->GetConfiguredOutputPath().IsEmpty() )
         aNetJob->SetConfiguredOutputPath( defaultFn.GetFullName() );
 
-    wxString outPath = JOB::AppendDefaultFileName( aNetJob->GetFullOutputPath( &sch->Project() ),
-                                                   defaultFn.GetFullName() );
+    wxString outPath =
+            JOB::AppendDefaultFileName( aNetJob->GetFullOutputPath( &sch->Project() ), defaultFn.GetFullName() );
 
     if( !PATHS::EnsurePathExists( outPath, true ) )
     {
@@ -687,8 +686,8 @@ int EESCHEMA_JOBS_HANDLER::JobExportBom( JOB* aJob )
 
     // Mandatory fields first
     for( FIELD_T fieldId : MANDATORY_FIELDS )
-        dataModel.AddColumn( GetDefaultFieldName( fieldId, UNTRANSLATED ),
-                             GetDefaultFieldName( fieldId, TRANSLATED ), false );
+        dataModel.AddColumn( GetDefaultFieldName( fieldId, UNTRANSLATED ), GetDefaultFieldName( fieldId, TRANSLATED ),
+                             false );
 
     // Generated/virtual fields (e.g. ${QUANTITY}, ${ITEM_NUMBER}) present only in the fields table
     dataModel.AddColumn( SYMBOL_FIELDS_EDITOR_GRID_DATA_MODEL::QUANTITY_VARIABLE,
@@ -1200,8 +1199,8 @@ int EESCHEMA_JOBS_HANDLER::JobExportPythonBom( JOB* aJob )
     if( aNetJob->GetConfiguredOutputPath().IsEmpty() )
         aNetJob->SetConfiguredOutputPath( defaultFn.GetFullName() );
 
-    wxString outPath = JOB::AppendDefaultFileName( aNetJob->GetFullOutputPath( &sch->Project() ),
-                                                   defaultFn.GetFullName() );
+    wxString outPath =
+            JOB::AppendDefaultFileName( aNetJob->GetFullOutputPath( &sch->Project() ), defaultFn.GetFullName() );
 
     if( !PATHS::EnsurePathExists( outPath, true ) )
     {
@@ -1607,15 +1606,14 @@ int EESCHEMA_JOBS_HANDLER::JobSymUpgrade( JOB* aJob )
     {
         // Symbols from other tools name a footprint without its library; find the library in the
         // footprint library tables that are in force
-        PROJECT&                        project = Pgm().GetSettingsManager().Prj();
-        SCH_IO_MGR::FOOTPRINT_RESOLVER resolver =
-                [&]( const wxString& aFootprintName )
-                {
-                    KIFACE* cvpcb = m_kiway->KiFACE( KIWAY::FACE_CVPCB );
-                    auto    find = GetKifaceService<KIFACE_FIND_FOOTPRINT_LIB_ID_SERVICE>( cvpcb );
+        PROJECT&                       project = Pgm().GetSettingsManager().Prj();
+        SCH_IO_MGR::FOOTPRINT_RESOLVER resolver = [&]( const wxString& aFootprintName )
+        {
+            KIFACE* cvpcb = m_kiway->KiFACE( KIWAY::FACE_CVPCB );
+            auto    find = GetKifaceService<KIFACE_FIND_FOOTPRINT_LIB_ID_SERVICE>( cvpcb );
 
-                    return find ? find( aFootprintName, &project ) : wxString();
-                };
+            return find ? find( aFootprintName, &project ) : wxString();
+        };
 
         if( !SCH_IO_MGR::ConvertLibrary( nullptr, fn.GetAbsolutePath(), upgradeJob->m_outputLibraryPath, m_reporter,
                                          resolver ) )
@@ -1656,8 +1654,8 @@ int EESCHEMA_JOBS_HANDLER::JobSchErc( JOB* aJob )
     if( ercJob->GetConfiguredOutputPath().IsEmpty() )
         ercJob->SetWorkingOutputPath( defaultFn.GetFullName() );
 
-    wxString outPath = JOB::AppendDefaultFileName( ercJob->GetFullOutputPath( &sch->Project() ),
-                                                   defaultFn.GetFullName() );
+    wxString outPath =
+            JOB::AppendDefaultFileName( ercJob->GetFullOutputPath( &sch->Project() ), defaultFn.GetFullName() );
 
     if( !PATHS::EnsurePathExists( outPath, true ) )
     {
@@ -1686,7 +1684,7 @@ int EESCHEMA_JOBS_HANDLER::JobSchErc( JOB* aJob )
     ERC_TESTER ercTester( sch );
 
     std::unique_ptr<DS_PROXY_VIEW_ITEM> drawingSheet( getDrawingSheetProxyView( sch ) );
-    SCH_EDIT_FRAME* editFrame = nullptr;
+    SCH_EDIT_FRAME*                     editFrame = nullptr;
 
     if( Pgm().IsGUI() )
     {
@@ -2331,8 +2329,8 @@ int EESCHEMA_JOBS_HANDLER::JobDowngrade( JOB* aJob )
 
             source.Normalize( wxPATH_NORM_DOTS );
             const wxString sourcePath = source.GetFullPath();
-            const bool     contained = wxFileName::IsCaseSensitive() ? sourcePath.StartsWith( rootPrefix )
-                                                                     : sourcePath.Lower().StartsWith( rootPrefix.Lower() );
+            const bool contained = wxFileName::IsCaseSensitive() ? sourcePath.StartsWith( rootPrefix )
+                                                                 : sourcePath.Lower().StartsWith( rootPrefix.Lower() );
 
             if( !contained )
             {
@@ -2545,7 +2543,7 @@ int EESCHEMA_JOBS_HANDLER::JobDowngrade( JOB* aJob )
                 document["schematic"] = nlohmann::json::object();
 
             nlohmann::json& schematicSettings = document["schematic"];
-            bool            needsProject = !job->m_outputDir.IsEmpty()
+            bool needsProject = !job->m_outputDir.IsEmpty()
                                 || schematicSettings.value( "bus_aliases", nlohmann::json::object() ) != aliases;
 
             if( needsProject )
@@ -2651,8 +2649,7 @@ int EESCHEMA_JOBS_HANDLER::linkImportedFootprints( JOB_SCH_IMPORT& aJob )
 
     if( !schematic )
     {
-        m_reporter->Report( wxString::Format( _( "Could not reopen '%s' to link its footprints\n" ),
-                                              aJob.m_inputFile ),
+        m_reporter->Report( wxString::Format( _( "Could not reopen '%s' to link its footprints\n" ), aJob.m_inputFile ),
                             RPT_SEVERITY_ERROR );
         return CLI::EXIT_CODES::ERR_INVALID_INPUT_FILE;
     }
@@ -2723,18 +2720,18 @@ int EESCHEMA_JOBS_HANDLER::JobImport( JOB* aJob )
     case JOB_SCH_IMPORT::FORMAT::AUTO:
         fileType = SCH_IO_MGR::GuessPluginTypeFromSchPath( job->m_inputFile, KICTL_NONKICAD_ONLY );
         break;
-    case JOB_SCH_IMPORT::FORMAT::ALTIUM:     fileType = SCH_IO_MGR::SCH_ALTIUM;          break;
-    case JOB_SCH_IMPORT::FORMAT::EAGLE:      fileType = SCH_IO_MGR::SCH_EAGLE;           break;
-    case JOB_SCH_IMPORT::FORMAT::CADSTAR:    fileType = SCH_IO_MGR::SCH_CADSTAR_ARCHIVE; break;
-    case JOB_SCH_IMPORT::FORMAT::EASYEDA:    fileType = SCH_IO_MGR::SCH_EASYEDA;         break;
-    case JOB_SCH_IMPORT::FORMAT::EASYEDAPRO: fileType = SCH_IO_MGR::SCH_EASYEDAPRO;      break;
-    case JOB_SCH_IMPORT::FORMAT::LTSPICE:    fileType = SCH_IO_MGR::SCH_LTSPICE;         break;
-    case JOB_SCH_IMPORT::FORMAT::PADS:       fileType = SCH_IO_MGR::SCH_PADS;            break;
-    case JOB_SCH_IMPORT::FORMAT::DIPTRACE:   fileType = SCH_IO_MGR::SCH_DIPTRACE;        break;
-    case JOB_SCH_IMPORT::FORMAT::PCAD:       fileType = SCH_IO_MGR::SCH_PCAD;            break;
-    case JOB_SCH_IMPORT::FORMAT::ORCAD:      fileType = SCH_IO_MGR::SCH_ORCAD;           break;
-    case JOB_SCH_IMPORT::FORMAT::EASYPC:     fileType = SCH_IO_MGR::SCH_EASYPC;          break;
-    case JOB_SCH_IMPORT::FORMAT::TARGET3001: fileType = SCH_IO_MGR::SCH_TARGET3001;      break;
+    case JOB_SCH_IMPORT::FORMAT::ALTIUM: fileType = SCH_IO_MGR::SCH_ALTIUM; break;
+    case JOB_SCH_IMPORT::FORMAT::EAGLE: fileType = SCH_IO_MGR::SCH_EAGLE; break;
+    case JOB_SCH_IMPORT::FORMAT::CADSTAR: fileType = SCH_IO_MGR::SCH_CADSTAR_ARCHIVE; break;
+    case JOB_SCH_IMPORT::FORMAT::EASYEDA: fileType = SCH_IO_MGR::SCH_EASYEDA; break;
+    case JOB_SCH_IMPORT::FORMAT::EASYEDAPRO: fileType = SCH_IO_MGR::SCH_EASYEDAPRO; break;
+    case JOB_SCH_IMPORT::FORMAT::LTSPICE: fileType = SCH_IO_MGR::SCH_LTSPICE; break;
+    case JOB_SCH_IMPORT::FORMAT::PADS: fileType = SCH_IO_MGR::SCH_PADS; break;
+    case JOB_SCH_IMPORT::FORMAT::DIPTRACE: fileType = SCH_IO_MGR::SCH_DIPTRACE; break;
+    case JOB_SCH_IMPORT::FORMAT::PCAD: fileType = SCH_IO_MGR::SCH_PCAD; break;
+    case JOB_SCH_IMPORT::FORMAT::ORCAD: fileType = SCH_IO_MGR::SCH_ORCAD; break;
+    case JOB_SCH_IMPORT::FORMAT::EASYPC: fileType = SCH_IO_MGR::SCH_EASYPC; break;
+    case JOB_SCH_IMPORT::FORMAT::TARGET3001: fileType = SCH_IO_MGR::SCH_TARGET3001; break;
     }
 
     if( fileType == SCH_IO_MGR::SCH_FILE_UNKNOWN )
@@ -2781,8 +2778,7 @@ int EESCHEMA_JOBS_HANDLER::JobImport( JOB* aJob )
 
     if( !projectPtr )
     {
-        m_reporter->Report( _( "Could not establish a project for the import\n" ),
-                            RPT_SEVERITY_ERROR );
+        m_reporter->Report( _( "Could not establish a project for the import\n" ), RPT_SEVERITY_ERROR );
         return CLI::EXIT_CODES::ERR_UNKNOWN;
     }
 
@@ -2807,8 +2803,7 @@ int EESCHEMA_JOBS_HANDLER::JobImport( JOB* aJob )
 
     if( !pi )
     {
-        m_reporter->Report( wxString::Format( _( "No plugin found for file type '%s'\n" ),
-                                              formatName ),
+        m_reporter->Report( wxString::Format( _( "No plugin found for file type '%s'\n" ), formatName ),
                             RPT_SEVERITY_ERROR );
         return CLI::EXIT_CODES::ERR_UNKNOWN;
     }
@@ -2819,8 +2814,8 @@ int EESCHEMA_JOBS_HANDLER::JobImport( JOB* aJob )
     // A project import hands the importer its sheets and library coordination in properties, as the
     // project manager hands them to the editor; the sheets then come from there, not from the input
     const std::map<std::string, UTF8>* properties = job->m_properties.empty() ? nullptr : &job->m_properties;
-    const bool sheetsInProperties = properties && properties->contains( "sch0" );
-    const wxString loadPath = sheetsInProperties ? wxString() : inputFn.GetFullPath();
+    const bool                         sheetsInProperties = properties && properties->contains( "sch0" );
+    const wxString                     loadPath = sheetsInProperties ? wxString() : inputFn.GetFullPath();
 
     // a project's own libraries are registered before the import, which links symbols to them
     if( !job->m_localLibraries.empty() )
@@ -2828,9 +2823,9 @@ int EESCHEMA_JOBS_HANDLER::JobImport( JOB* aJob )
 
     try
     {
-        m_reporter->Report( wxString::Format( _( "Importing '%s' using %s format...\n" ),
-                                              inputFn.GetFullPath(), formatName ),
-                            RPT_SEVERITY_INFO );
+        m_reporter->Report(
+                wxString::Format( _( "Importing '%s' using %s format...\n" ), inputFn.GetFullPath(), formatName ),
+                RPT_SEVERITY_INFO );
 
         loadedSheet = pi->LoadSchematicFile( loadPath, schematic.get(), nullptr, properties );
 
@@ -2842,8 +2837,7 @@ int EESCHEMA_JOBS_HANDLER::JobImport( JOB* aJob )
     }
     catch( const IO_ERROR& ioe )
     {
-        m_reporter->Report( wxString::Format( _( "Error during import: %s\n" ), ioe.What() ),
-                            RPT_SEVERITY_ERROR );
+        m_reporter->Report( wxString::Format( _( "Error during import: %s\n" ), ioe.What() ), RPT_SEVERITY_ERROR );
         return CLI::EXIT_CODES::ERR_INVALID_INPUT_FILE;
     }
 
@@ -2855,10 +2849,9 @@ int EESCHEMA_JOBS_HANDLER::JobImport( JOB* aJob )
         // Some importers build the top-level sheet set themselves; only collapse to the returned
         // sheet otherwise (mirrors SCH_EDIT_FRAME::importFile()).
         std::vector<SCH_SHEET*> topLevelSheets = schematic->GetTopLevelSheets();
-        bool loadedIsTopLevel = std::find( topLevelSheets.begin(), topLevelSheets.end(),
-                                           loadedSheet ) != topLevelSheets.end();
-        bool loadedIsVirtualRoot = loadedSheet == &schematic->Root()
-                                   || loadedSheet->IsVirtualRootSheet();
+        bool                    loadedIsTopLevel =
+                std::find( topLevelSheets.begin(), topLevelSheets.end(), loadedSheet ) != topLevelSheets.end();
+        bool loadedIsVirtualRoot = loadedSheet == &schematic->Root() || loadedSheet->IsVirtualRootSheet();
 
         if( !loadedIsTopLevel && !loadedIsVirtualRoot )
             schematic->SetTopLevelSheets( { loadedSheet } );
@@ -2879,8 +2872,7 @@ int EESCHEMA_JOBS_HANDLER::JobImport( JOB* aJob )
 
         // Recompute connectivity so instance data is valid before saving, as importFile() does.
         std::unique_ptr<TOOL_MANAGER> toolManager = std::make_unique<TOOL_MANAGER>();
-        toolManager->SetEnvironment( schematic.get(), nullptr, nullptr, Kiface().KifaceSettings(),
-                                     nullptr );
+        toolManager->SetEnvironment( schematic.get(), nullptr, nullptr, Kiface().KifaceSettings(), nullptr );
 
         {
             SCH_COMMIT dummyCommit( toolManager.get() );
@@ -2893,14 +2885,14 @@ int EESCHEMA_JOBS_HANDLER::JobImport( JOB* aJob )
         // An importer that brings the source's page template embeds it and names it as the drawing
         // sheet; otherwise the source page frame is kept as schematic graphics, and KiCad's default
         // frame and title block are suppressed.  As the editor's import does.
-        const wxString drawingSheetName = schematic->Settings().m_SchDrawingSheetFileName;
-        const wxString embeddedPrefix = wxS( "kicad-embed://" );
+        const wxString                       drawingSheetName = schematic->Settings().m_SchDrawingSheetFileName;
+        const wxString                       embeddedPrefix = wxS( "kicad-embed://" );
         const EMBEDDED_FILES::EMBEDDED_FILE* embeddedWorksheet = nullptr;
 
         if( drawingSheetName.StartsWith( embeddedPrefix ) )
         {
-            embeddedWorksheet = schematic->GetEmbeddedFiles()->GetEmbeddedFile(
-                    drawingSheetName.Mid( embeddedPrefix.length() ) );
+            embeddedWorksheet =
+                    schematic->GetEmbeddedFiles()->GetEmbeddedFile( drawingSheetName.Mid( embeddedPrefix.length() ) );
         }
 
         if( !embeddedWorksheet || embeddedWorksheet->type != EMBEDDED_FILES::EMBEDDED_FILE::FILE_TYPE::WORKSHEET )
@@ -2923,8 +2915,7 @@ int EESCHEMA_JOBS_HANDLER::JobImport( JOB* aJob )
         // screens are renamed beside it too, and each sheet's file name is then made relative to its
         // moved parent. A save-copy here left them named at the input, so the root linked back there.
         if( !PrepareSaveAsFiles( *schematic, screens, inputFn, outputFn, /*aSaveCopy*/ false,
-                                 /*aCopySubsheets*/ true, /*aIncludeExternSheets*/ true,
-                                 filenameMap, errorMsg ) )
+                                 /*aCopySubsheets*/ true, /*aIncludeExternSheets*/ true, filenameMap, errorMsg ) )
         {
             m_reporter->Report( errorMsg + wxS( "\n" ), RPT_SEVERITY_ERROR );
             return CLI::EXIT_CODES::ERR_UNKNOWN;
@@ -2957,15 +2948,13 @@ int EESCHEMA_JOBS_HANDLER::JobImport( JOB* aJob )
     }
     catch( const IO_ERROR& ioe )
     {
-        m_reporter->Report( wxString::Format( _( "Error saving imported schematic: %s\n" ),
-                                              ioe.What() ),
+        m_reporter->Report( wxString::Format( _( "Error saving imported schematic: %s\n" ), ioe.What() ),
                             RPT_SEVERITY_ERROR );
         return CLI::EXIT_CODES::ERR_UNKNOWN;
     }
     catch( const std::exception& exc )
     {
-        m_reporter->Report( wxString::Format( _( "Error saving imported schematic: %s\n" ),
-                                              exc.what() ),
+        m_reporter->Report( wxString::Format( _( "Error saving imported schematic: %s\n" ), exc.what() ),
                             RPT_SEVERITY_ERROR );
         return CLI::EXIT_CODES::ERR_UNKNOWN;
     }
@@ -2987,9 +2976,9 @@ int EESCHEMA_JOBS_HANDLER::JobImport( JOB* aJob )
         }
     }
 
-    m_reporter->Report( wxString::Format( _( "Successfully saved imported schematic to '%s'\n" ),
-                                          outputFn.GetFullPath() ),
-                        RPT_SEVERITY_INFO );
+    m_reporter->Report(
+            wxString::Format( _( "Successfully saved imported schematic to '%s'\n" ), outputFn.GetFullPath() ),
+            RPT_SEVERITY_INFO );
 
     // Linked by the top-level `import` command's subsequent SaveProject().
     if( Pgm().GetSettingsManager().IsProjectOpenNotDummy() )
@@ -3035,10 +3024,7 @@ int EESCHEMA_JOBS_HANDLER::JobImport( JOB* aJob )
         reportData.m_sourceFile = inputFn.GetFullName();
         reportData.m_sourceFormat = formatName;
         reportData.m_outputFile = outputFn.GetFullName();
-        reportData.m_statistics = {
-            { wxS( "symbols" ), symbolCount },
-            { wxS( "sheets" ), sheetCount }
-        };
+        reportData.m_statistics = { { wxS( "symbols" ), symbolCount }, { wxS( "sheets" ), sheetCount } };
 
         reportData.m_statistics.emplace_back( wxS( "renamed_board_nets" ), job->m_netNameMap.size() );
 
@@ -3185,11 +3171,15 @@ int EESCHEMA_JOBS_HANDLER::JobSchDiff( JOB* aJob )
     // the interactive dialog.
     KICAD_DIFF::DIFF_EMIT_OPTIONS emitOpts =
             KICAD_DIFF::MakeEmitOptions( *diffJob, diffJob->m_inputA, diffJob->m_inputB );
-    emitOpts.docKind            = KICAD_DIFF::DOC_KIND::SCH;
-    emitOpts.referenceGeometry  = [&]( const KIGFX::COLOR4D& aColor )
-                                  { return KICAD_DIFF::ExtractSchematicGeometry( *schA, aColor ); };
+    emitOpts.docKind = KICAD_DIFF::DOC_KIND::SCH;
+    emitOpts.referenceGeometry = [&]( const KIGFX::COLOR4D& aColor )
+    {
+        return KICAD_DIFF::ExtractSchematicGeometry( *schA, aColor );
+    };
     emitOpts.comparisonGeometry = [&]( const KIGFX::COLOR4D& aColor )
-                                  { return KICAD_DIFF::ExtractSchematicGeometry( *schB, aColor ); };
+    {
+        return KICAD_DIFF::ExtractSchematicGeometry( *schB, aColor );
+    };
 
     return KICAD_DIFF::EmitDiffResult( result, emitOpts, diffExitCode, *m_reporter );
 }
@@ -3206,10 +3196,8 @@ int EESCHEMA_JOBS_HANDLER::JobSchDiff( JOB* aJob )
 // Load one side of a symbol-library diff into its owner vector and name map.
 // When aAllowEmpty is set an empty path resolves to a clean (empty) side; the
 // non-interactive job path leaves it unset so a missing path is an input error.
-static int loadSymbolLibrarySide( const wxString& aPath,
-                                  std::vector<std::unique_ptr<LIB_SYMBOL>>& aOwners,
-                                  KICAD_DIFF::SYM_LIB_DIFFER::SYMBOL_MAP& aMap, bool aAllowEmpty,
-                                  REPORTER& aReporter )
+static int loadSymbolLibrarySide( const wxString& aPath, std::vector<std::unique_ptr<LIB_SYMBOL>>& aOwners,
+                                  KICAD_DIFF::SYM_LIB_DIFFER::SYMBOL_MAP& aMap, bool aAllowEmpty, REPORTER& aReporter )
 {
     if( aAllowEmpty && aPath.IsEmpty() )
         return CLI::EXIT_CODES::SUCCESS;
@@ -3223,14 +3211,12 @@ static int loadSymbolLibrarySide( const wxString& aPath,
     }
     catch( const IO_ERROR& ioe )
     {
-        aReporter.Report( wxString::Format( _( "Failed to load %s: %s\n" ), aPath, ioe.What() ),
-                          RPT_SEVERITY_ERROR );
+        aReporter.Report( wxString::Format( _( "Failed to load %s: %s\n" ), aPath, ioe.What() ), RPT_SEVERITY_ERROR );
     }
     catch( const std::exception& e )
     {
-        aReporter.Report(
-                wxString::Format( _( "Failed to load %s: %s\n" ), aPath, wxString::FromUTF8( e.what() ) ),
-                RPT_SEVERITY_ERROR );
+        aReporter.Report( wxString::Format( _( "Failed to load %s: %s\n" ), aPath, wxString::FromUTF8( e.what() ) ),
+                          RPT_SEVERITY_ERROR );
     }
 
     return CLI::EXIT_CODES::ERR_INVALID_INPUT_FILE;
@@ -3239,8 +3225,8 @@ static int loadSymbolLibrarySide( const wxString& aPath,
 
 // Flatten a symbol-library name map into a single DOCUMENT_GEOMETRY tinted with
 // the supplied per-side theme colour.
-static KICAD_DIFF::DOCUMENT_GEOMETRY
-symbolLibraryGeometry( const KICAD_DIFF::SYM_LIB_DIFFER::SYMBOL_MAP& aMap, const KIGFX::COLOR4D& aColor )
+static KICAD_DIFF::DOCUMENT_GEOMETRY symbolLibraryGeometry( const KICAD_DIFF::SYM_LIB_DIFFER::SYMBOL_MAP& aMap,
+                                                            const KIGFX::COLOR4D&                         aColor )
 {
     KICAD_DIFF::DOCUMENT_GEOMETRY geometry;
 
@@ -3288,11 +3274,15 @@ int EESCHEMA_JOBS_HANDLER::JobSymDiff( JOB* aJob )
 
     KICAD_DIFF::DIFF_EMIT_OPTIONS emitOpts =
             KICAD_DIFF::MakeEmitOptions( *diffJob, diffJob->m_inputA, diffJob->m_inputB );
-    emitOpts.docKind            = KICAD_DIFF::DOC_KIND::SYM_LIB;
-    emitOpts.referenceGeometry  = [&]( const KIGFX::COLOR4D& aColor )
-                                  { return symbolLibraryGeometry( mapA, aColor ); };
+    emitOpts.docKind = KICAD_DIFF::DOC_KIND::SYM_LIB;
+    emitOpts.referenceGeometry = [&]( const KIGFX::COLOR4D& aColor )
+    {
+        return symbolLibraryGeometry( mapA, aColor );
+    };
     emitOpts.comparisonGeometry = [&]( const KIGFX::COLOR4D& aColor )
-                                  { return symbolLibraryGeometry( mapB, aColor ); };
+    {
+        return symbolLibraryGeometry( mapB, aColor );
+    };
 
     return KICAD_DIFF::EmitDiffResult( result, emitOpts, diffExitCode, *m_reporter );
 }
@@ -3423,15 +3413,13 @@ EESCHEMA_JOBS_HANDLER::AttachDiffCanvases( KICAD_DIFF::DOC_KIND aKind, const wxS
 }
 
 
-int EESCHEMA_JOBS_HANDLER::OpenDiffDialog( KICAD_DIFF::DOC_KIND aKind, const wxString& aFileA,
-                                           const wxString& aFileB, const wxString& aLabelA,
-                                           const wxString& aLabelB, wxWindow* aParent,
+int EESCHEMA_JOBS_HANDLER::OpenDiffDialog( KICAD_DIFF::DOC_KIND aKind, const wxString& aFileA, const wxString& aFileB,
+                                           const wxString& aLabelA, const wxString& aLabelB, wxWindow* aParent,
                                            REPORTER* aReporter )
 {
     // Restore m_reporter on scope exit so a caller's transient (often
     // stack-local) reporter doesn't outlive this call as a dangling member.
-    SCOPED_SET_RESET<REPORTER*> reporterGuard( m_reporter,
-                                               aReporter ? aReporter : m_reporter );
+    SCOPED_SET_RESET<REPORTER*> reporterGuard( m_reporter, aReporter ? aReporter : m_reporter );
 
     wxWindow*      parent = aParent ? aParent : ( wxTheApp ? wxTheApp->GetTopWindow() : nullptr );
     const wxString labelA = aLabelA.IsEmpty() ? aFileA : aLabelA;
@@ -3527,14 +3515,12 @@ int EESCHEMA_JOBS_HANDLER::OpenDiffDialog( KICAD_DIFF::DOC_KIND aKind, const wxS
         KICAD_DIFF::SYM_LIB_DIFFER::SYMBOL_MAP   mapA;
         KICAD_DIFF::SYM_LIB_DIFFER::SYMBOL_MAP   mapB;
 
-        if( int rc = loadSymbolLibrarySide( aFileA, ownersA, mapA, true, *m_reporter );
-            rc != CLI::EXIT_CODES::SUCCESS )
+        if( int rc = loadSymbolLibrarySide( aFileA, ownersA, mapA, true, *m_reporter ); rc != CLI::EXIT_CODES::SUCCESS )
         {
             return rc;
         }
 
-        if( int rc = loadSymbolLibrarySide( aFileB, ownersB, mapB, true, *m_reporter );
-            rc != CLI::EXIT_CODES::SUCCESS )
+        if( int rc = loadSymbolLibrarySide( aFileB, ownersB, mapB, true, *m_reporter ); rc != CLI::EXIT_CODES::SUCCESS )
         {
             return rc;
         }
@@ -3569,15 +3555,13 @@ int EESCHEMA_JOBS_HANDLER::OpenDiffDialog( KICAD_DIFF::DOC_KIND aKind, const wxS
 #include <jobs/scratch_doc.h>
 
 
-int EESCHEMA_JOBS_HANDLER::RunMerge( KICAD_DIFF::DOC_KIND aKind, const wxString& aAncestor,
-                                     const wxString& aOurs, const wxString& aTheirs,
-                                     const wxString& aOutput, bool aInteractive, bool aSingleFile [[maybe_unused]],
-                                     REPORTER* aReporter )
+int EESCHEMA_JOBS_HANDLER::RunMerge( KICAD_DIFF::DOC_KIND aKind, const wxString& aAncestor, const wxString& aOurs,
+                                     const wxString& aTheirs, const wxString& aOutput, bool aInteractive,
+                                     bool aSingleFile [[maybe_unused]], REPORTER* aReporter )
 {
     // Restore m_reporter on scope exit so a caller's transient (often
     // stack-local) reporter doesn't outlive this call as a dangling member.
-    SCOPED_SET_RESET<REPORTER*> reporterGuard( m_reporter,
-                                               aReporter ? aReporter : m_reporter );
+    SCOPED_SET_RESET<REPORTER*> reporterGuard( m_reporter, aReporter ? aReporter : m_reporter );
 
     if( aKind == KICAD_DIFF::DOC_KIND::SYM_LIB )
         return runSymLibMerge( aAncestor, aOurs, aTheirs, aOutput, aInteractive );
@@ -3586,9 +3570,8 @@ int EESCHEMA_JOBS_HANDLER::RunMerge( KICAD_DIFF::DOC_KIND aKind, const wxString&
 }
 
 
-int EESCHEMA_JOBS_HANDLER::runSchMerge( const wxString& aAncestor, const wxString& aOurs,
-                                        const wxString& aTheirs, const wxString& aOutput,
-                                        bool aInteractive )
+int EESCHEMA_JOBS_HANDLER::runSchMerge( const wxString& aAncestor, const wxString& aOurs, const wxString& aTheirs,
+                                        const wxString& aOutput, bool aInteractive )
 {
     SETTINGS_MANAGER& mgr = Pgm().GetSettingsManager();
 
@@ -3935,8 +3918,8 @@ int EESCHEMA_JOBS_HANDLER::runSchMerge( const wxString& aAncestor, const wxStrin
 #include <wx/ffile.h>
 
 
-int EESCHEMA_JOBS_HANDLER::runSymLibMerge( const wxString& aAncestor, const wxString& aOurs,
-                                           const wxString& aTheirs, const wxString& aOutput, bool aInteractive )
+int EESCHEMA_JOBS_HANDLER::runSymLibMerge( const wxString& aAncestor, const wxString& aOurs, const wxString& aTheirs,
+                                           const wxString& aOutput, bool aInteractive )
 {
     if( aOutput.IsEmpty() )
     {

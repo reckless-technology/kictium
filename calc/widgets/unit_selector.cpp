@@ -26,8 +26,7 @@
 #include "unit_selector.h"
 #include "units_scales.h"
 
-UNIT_SELECTOR_LEN::UNIT_SELECTOR_LEN( wxWindow *parent, wxWindowID id,
-                                      const wxPoint& pos, const wxSize& size,
+UNIT_SELECTOR_LEN::UNIT_SELECTOR_LEN( wxWindow* parent, wxWindowID id, const wxPoint& pos, const wxSize& size,
                                       const wxArrayString& choices, long style ) :
         UNIT_SELECTOR( parent, id, pos, size, choices, style )
 {
@@ -46,21 +45,20 @@ double UNIT_SELECTOR_LEN::GetUnitScale()
 {
     switch( GetCurrentSelection() )
     {
-    case 0: return UNIT_MM;     break;
+    case 0: return UNIT_MM; break;
     case 1: return UNIT_MICRON; break;
-    case 2: return UNIT_CM;     break;
-    case 3: return UNIT_MIL;    break;
-    case 4: return UNIT_INCH;   break;
+    case 2: return UNIT_CM; break;
+    case 3: return UNIT_MIL; break;
+    case 4: return UNIT_INCH; break;
     }
 
     return 1.0;
 }
 
 
-UNIT_SELECTOR_THICKNESS::UNIT_SELECTOR_THICKNESS( wxWindow *parent, wxWindowID id,
-                  const wxPoint& pos, const wxSize& size,
-                  const wxArrayString& choices, long style )
-                : UNIT_SELECTOR( parent, id, pos, size, choices, style )
+UNIT_SELECTOR_THICKNESS::UNIT_SELECTOR_THICKNESS( wxWindow* parent, wxWindowID id, const wxPoint& pos,
+                                                  const wxSize& size, const wxArrayString& choices, long style ) :
+        UNIT_SELECTOR( parent, id, pos, size, choices, style )
 {
     Append( wxT( "mm" ) );
     Append( wxT( "µm" ) );
@@ -80,21 +78,20 @@ double UNIT_SELECTOR_THICKNESS::GetUnitScale()
 {
     switch( GetCurrentSelection() )
     {
-    case 0: return UNIT_MM;     break;
+    case 0: return UNIT_MM; break;
     case 1: return UNIT_MICRON; break;
-    case 2: return UNIT_CM;     break;
-    case 3: return UNIT_MIL;    break;
-    case 4: return UNIT_INCH;   break;
+    case 2: return UNIT_CM; break;
+    case 3: return UNIT_MIL; break;
+    case 4: return UNIT_INCH; break;
     case 5: return UNIT_OZSQFT; break;
     }
     return 1.0;
 }
 
 
-UNIT_SELECTOR_FREQUENCY::UNIT_SELECTOR_FREQUENCY( wxWindow *parent, wxWindowID id,
-        const wxPoint& pos, const wxSize& size,
-        const wxArrayString& choices, long style ):
-    UNIT_SELECTOR( parent, id, pos, size, choices, style )
+UNIT_SELECTOR_FREQUENCY::UNIT_SELECTOR_FREQUENCY( wxWindow* parent, wxWindowID id, const wxPoint& pos,
+                                                  const wxSize& size, const wxArrayString& choices, long style ) :
+        UNIT_SELECTOR( parent, id, pos, size, choices, style )
 {
     Append( _( "GHz" ) );
     Append( _( "MHz" ) );
@@ -120,10 +117,9 @@ double UNIT_SELECTOR_FREQUENCY::GetUnitScale()
 }
 
 
-UNIT_SELECTOR_ANGLE::UNIT_SELECTOR_ANGLE( wxWindow *parent, wxWindowID id,
-        const wxPoint& pos, const wxSize& size,
-        const wxArrayString& choices, long style ) :
-    UNIT_SELECTOR( parent, id, pos, size, choices, style )
+UNIT_SELECTOR_ANGLE::UNIT_SELECTOR_ANGLE( wxWindow* parent, wxWindowID id, const wxPoint& pos, const wxSize& size,
+                                          const wxArrayString& choices, long style ) :
+        UNIT_SELECTOR( parent, id, pos, size, choices, style )
 {
     Append( _( "rad" ) );
     Append( _( "deg" ) );
@@ -145,10 +141,9 @@ double UNIT_SELECTOR_ANGLE::GetUnitScale()
 }
 
 
-UNIT_SELECTOR_RESISTOR::UNIT_SELECTOR_RESISTOR( wxWindow *parent, wxWindowID id,
-                  const wxPoint& pos, const wxSize& size,
-                  const wxArrayString& choices, long style )
-                : UNIT_SELECTOR( parent, id, pos, size, choices, style )
+UNIT_SELECTOR_RESISTOR::UNIT_SELECTOR_RESISTOR( wxWindow* parent, wxWindowID id, const wxPoint& pos, const wxSize& size,
+                                                const wxArrayString& choices, long style ) :
+        UNIT_SELECTOR( parent, id, pos, size, choices, style )
 {
     Append( wxT( "Ω" ) );
     Append( wxT( "kΩ" ) );
@@ -164,17 +159,17 @@ double UNIT_SELECTOR_RESISTOR::GetUnitScale()
 {
     switch( GetCurrentSelection() )
     {
-    case 0: return UNIT_OHM;    break;
-    case 1: return UNIT_KOHM;   break;
+    case 0: return UNIT_OHM; break;
+    case 1: return UNIT_KOHM; break;
     }
     return 1.0;
 }
 
 
-UNIT_SELECTOR_LINEAR_RESISTANCE::UNIT_SELECTOR_LINEAR_RESISTANCE( wxWindow *parent, wxWindowID id,
-                  const wxPoint& pos, const wxSize& size,
-                  const wxArrayString& choices, long style )
-                : UNIT_SELECTOR( parent, id, pos, size, choices, style )
+UNIT_SELECTOR_LINEAR_RESISTANCE::UNIT_SELECTOR_LINEAR_RESISTANCE( wxWindow* parent, wxWindowID id, const wxPoint& pos,
+                                                                  const wxSize& size, const wxArrayString& choices,
+                                                                  long style ) :
+        UNIT_SELECTOR( parent, id, pos, size, choices, style )
 {
     Append( wxT( "Ω/m" ) );
     Append( wxT( "Ω/km" ) );
@@ -201,9 +196,8 @@ double UNIT_SELECTOR_LINEAR_RESISTANCE::GetUnitScale()
 }
 
 
-UNIT_SELECTOR_LEN_CABLE::UNIT_SELECTOR_LEN_CABLE( wxWindow *parent, wxWindowID id,
-                                      const wxPoint& pos, const wxSize& size,
-                                      const wxArrayString& choices, long style ) :
+UNIT_SELECTOR_LEN_CABLE::UNIT_SELECTOR_LEN_CABLE( wxWindow* parent, wxWindowID id, const wxPoint& pos,
+                                                  const wxSize& size, const wxArrayString& choices, long style ) :
         UNIT_SELECTOR( parent, id, pos, size, choices, style )
 {
     Append( _( "cm" ) );
@@ -222,11 +216,11 @@ double UNIT_SELECTOR_LEN_CABLE::GetUnitScale()
 {
     switch( GetCurrentSelection() )
     {
-    case 0: return UNIT_CM;     break;
-    case 1: return UNIT_M;      break;
-    case 2: return UNIT_KM;     break;
-    case 3: return UNIT_INCH;    break;
-    case 4: return UNIT_FEET;   break;
+    case 0: return UNIT_CM; break;
+    case 1: return UNIT_M; break;
+    case 2: return UNIT_KM; break;
+    case 3: return UNIT_INCH; break;
+    case 4: return UNIT_FEET; break;
     }
     return 1.0;
 }
@@ -246,9 +240,8 @@ double UNIT_SELECTOR_VOLTAGE::GetUnitScale()
     return 1.0;
 }
 
-UNIT_SELECTOR_VOLTAGE::UNIT_SELECTOR_VOLTAGE( wxWindow* parent, wxWindowID id, const wxPoint& pos,
-                                              const wxSize& size, const wxArrayString& choices,
-                                              long style ) :
+UNIT_SELECTOR_VOLTAGE::UNIT_SELECTOR_VOLTAGE( wxWindow* parent, wxWindowID id, const wxPoint& pos, const wxSize& size,
+                                              const wxArrayString& choices, long style ) :
         UNIT_SELECTOR( parent, id, pos, size, choices, style )
 {
     Append( _( "mV" ) );
@@ -270,18 +263,16 @@ double UNIT_SELECTOR_POWER::GetUnitScale()
     return 1.0;
 }
 
-UNIT_SELECTOR_POWER::UNIT_SELECTOR_POWER( wxWindow* parent, wxWindowID id, const wxPoint& pos,
-                                          const wxSize& size, const wxArrayString& choices,
-                                          long style ) :
+UNIT_SELECTOR_POWER::UNIT_SELECTOR_POWER( wxWindow* parent, wxWindowID id, const wxPoint& pos, const wxSize& size,
+                                          const wxArrayString& choices, long style ) :
         UNIT_SELECTOR( parent, id, pos, size, choices, style )
 {
     Append( _( "mW" ) );
     Append( _( "W" ) );
 }
 
-UNIT_SELECTOR_SPEED::UNIT_SELECTOR_SPEED( wxWindow* parent, wxWindowID id, const wxPoint& pos,
-                                          const wxSize& size, const wxArrayString& choices,
-                                          long style ) :
+UNIT_SELECTOR_SPEED::UNIT_SELECTOR_SPEED( wxWindow* parent, wxWindowID id, const wxPoint& pos, const wxSize& size,
+                                          const wxArrayString& choices, long style ) :
         UNIT_SELECTOR( parent, id, pos, size, choices, style )
 {
     Append( _( "m/s" ) );
@@ -307,9 +298,8 @@ double UNIT_SELECTOR_SPEED::GetUnitScale()
     return 1.0;
 }
 
-UNIT_SELECTOR_TIME::UNIT_SELECTOR_TIME( wxWindow* parent, wxWindowID id, const wxPoint& pos,
-                                        const wxSize& size, const wxArrayString& choices,
-                                        long style ) :
+UNIT_SELECTOR_TIME::UNIT_SELECTOR_TIME( wxWindow* parent, wxWindowID id, const wxPoint& pos, const wxSize& size,
+                                        const wxArrayString& choices, long style ) :
         UNIT_SELECTOR( parent, id, pos, size, choices, style )
 {
     Append( _( "ns" ) );

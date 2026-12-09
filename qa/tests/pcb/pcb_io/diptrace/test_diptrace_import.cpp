@@ -49,10 +49,7 @@ struct DIPTRACE_PCB_IMPORT_FIXTURE
 
     PCB_IO_DIPTRACE m_plugin;
 
-    std::string GetTestDataDir()
-    {
-        return KI_TEST::GetPcbnewTestDataDir() + "plugins/diptrace/";
-    }
+    std::string GetTestDataDir() { return KI_TEST::GetPcbnewTestDataDir() + "plugins/diptrace/"; }
 };
 
 
@@ -76,14 +73,11 @@ BOOST_AUTO_TEST_CASE( CanReadBoard )
     wxString legacyPath = tempBase + wxS( ".dip" );
 
     {
-        const uint8_t legacyHeader[] = {
-            0x0B, 'D', 'T', 'B', 'O', 'A', 'R', 'D', '2', '.', '2', '1'
-        };
+        const uint8_t legacyHeader[] = { 0x0B, 'D', 'T', 'B', 'O', 'A', 'R', 'D', '2', '.', '2', '1' };
 
         wxFFile file( legacyPath, wxS( "wb" ) );
         BOOST_REQUIRE( file.IsOpened() );
-        BOOST_REQUIRE_EQUAL( file.Write( legacyHeader, sizeof( legacyHeader ) ),
-                             sizeof( legacyHeader ) );
+        BOOST_REQUIRE_EQUAL( file.Write( legacyHeader, sizeof( legacyHeader ) ), sizeof( legacyHeader ) );
     }
 
     BOOST_CHECK( m_plugin.CanReadBoard( legacyPath ) );
@@ -94,7 +88,7 @@ BOOST_AUTO_TEST_CASE( CanReadBoard )
 BOOST_AUTO_TEST_CASE( InvalidComponentHeaderFailsDeterministically )
 {
     const std::string sourcePath = GetTestDataDir() + "z80_board.dip";
-    wxString tempBase = wxFileName::CreateTempFileName( wxS( "kicad_diptrace_bad_pcb_comp_" ) );
+    wxString          tempBase = wxFileName::CreateTempFileName( wxS( "kicad_diptrace_bad_pcb_comp_" ) );
     wxRemoveFile( tempBase );
     wxString tempPath = tempBase + wxS( ".dip" );
 
@@ -102,7 +96,7 @@ BOOST_AUTO_TEST_CASE( InvalidComponentHeaderFailsDeterministically )
 
     {
         static constexpr wxFileOffset FIRST_COMPONENT_FLAGS_OFFSET = 0x491;
-        const uint8_t invalidFlags[] = { 0xFF, 0x00, 0x00, 0x00 };
+        const uint8_t                 invalidFlags[] = { 0xFF, 0x00, 0x00, 0x00 };
 
         wxFFile file( tempPath, wxS( "r+b" ) );
         BOOST_REQUIRE( file.IsOpened() );
@@ -119,7 +113,7 @@ BOOST_AUTO_TEST_CASE( InvalidComponentHeaderFailsDeterministically )
 BOOST_AUTO_TEST_CASE( InvalidRouteChainNodeCountFailsDeterministically )
 {
     const std::string sourcePath = GetTestDataDir() + "z80_board.dip";
-    wxString tempBase = wxFileName::CreateTempFileName( wxS( "kicad_diptrace_bad_route_chain_" ) );
+    wxString          tempBase = wxFileName::CreateTempFileName( wxS( "kicad_diptrace_bad_route_chain_" ) );
     wxRemoveFile( tempBase );
     wxString tempPath = tempBase + wxS( ".dip" );
 
@@ -127,7 +121,7 @@ BOOST_AUTO_TEST_CASE( InvalidRouteChainNodeCountFailsDeterministically )
 
     {
         static constexpr wxFileOffset FIRST_ROUTE_CHAIN_NODE_COUNT_OFFSET = 0x1CEA7;
-        const uint8_t invalidNodeCount[] = { 0x0F, 0x69, 0x51 }; // int3 value 10001
+        const uint8_t                 invalidNodeCount[] = { 0x0F, 0x69, 0x51 }; // int3 value 10001
 
         wxFFile file( tempPath, wxS( "r+b" ) );
         BOOST_REQUIRE( file.IsOpened() );
@@ -144,7 +138,7 @@ BOOST_AUTO_TEST_CASE( InvalidRouteChainNodeCountFailsDeterministically )
 BOOST_AUTO_TEST_CASE( InvalidNetNameLengthFailsDeterministically )
 {
     const std::string sourcePath = GetTestDataDir() + "z80_board.dip";
-    wxString tempBase = wxFileName::CreateTempFileName( wxS( "kicad_diptrace_bad_net_name_" ) );
+    wxString          tempBase = wxFileName::CreateTempFileName( wxS( "kicad_diptrace_bad_net_name_" ) );
     wxRemoveFile( tempBase );
     wxString tempPath = tempBase + wxS( ".dip" );
 
@@ -152,7 +146,7 @@ BOOST_AUTO_TEST_CASE( InvalidNetNameLengthFailsDeterministically )
 
     {
         static constexpr wxFileOffset FIRST_NET_NAME_LENGTH_OFFSET = 0x1CE2D;
-        const uint8_t invalidNameLength[] = { 0x01, 0xF5 }; // UTF-16 char count 501
+        const uint8_t                 invalidNameLength[] = { 0x01, 0xF5 }; // UTF-16 char count 501
 
         wxFFile file( tempPath, wxS( "r+b" ) );
         BOOST_REQUIRE( file.IsOpened() );
@@ -170,7 +164,7 @@ BOOST_AUTO_TEST_CASE( InvalidNetNameLengthFailsDeterministically )
 BOOST_AUTO_TEST_CASE( InvalidZoneMinWidthFailsDeterministically )
 {
     const std::string sourcePath = GetTestDataDir() + "z80_board.dip";
-    wxString tempBase = wxFileName::CreateTempFileName( wxS( "kicad_diptrace_bad_zone_width_" ) );
+    wxString          tempBase = wxFileName::CreateTempFileName( wxS( "kicad_diptrace_bad_zone_width_" ) );
     wxRemoveFile( tempBase );
     wxString tempPath = tempBase + wxS( ".dip" );
 
@@ -178,7 +172,7 @@ BOOST_AUTO_TEST_CASE( InvalidZoneMinWidthFailsDeterministically )
 
     {
         static constexpr wxFileOffset FIRST_ZONE_MIN_WIDTH_OFFSET = 0x382CB;
-        const uint8_t zeroMinWidth[] = { 0x3B, 0x9A, 0xCA, 0x00 }; // int4 value 0
+        const uint8_t                 zeroMinWidth[] = { 0x3B, 0x9A, 0xCA, 0x00 }; // int4 value 0
 
         wxFFile file( tempPath, wxS( "r+b" ) );
         BOOST_REQUIRE( file.IsOpened() );
@@ -226,17 +220,12 @@ BOOST_AUTO_TEST_CASE( LoadKeyboard )
  */
 BOOST_AUTO_TEST_CASE( ObjectsAreFieldLocatedNotScanned )
 {
-    const std::vector<std::string> files = {
-        "keyboard.dip",
-        "156bus_narrow.dip",
-        "logic_probe.dip",
-        "project4.dip",
-        "z80_board.dip"
-    };
+    const std::vector<std::string> files = { "keyboard.dip", "156bus_narrow.dip", "logic_probe.dip", "project4.dip",
+                                             "z80_board.dip" };
 
     for( const std::string& name : files )
     {
-        const std::string path = GetTestDataDir() + name;
+        const std::string      path = GetTestDataDir() + name;
         std::unique_ptr<BOARD> board = std::make_unique<BOARD>();
         board->SetFileName( wxString::FromUTF8( path ) );
 
@@ -247,29 +236,27 @@ BOOST_AUTO_TEST_CASE( ObjectsAreFieldLocatedNotScanned )
         // deterministic field-walk. Pad records are field-located from the component
         // header; mount holes carry no scan in this corpus.
         BOOST_CHECK_MESSAGE( parser.PadLocatorScans() == 0,
-                             name + ": pad located by scan (" + std::to_string( parser.PadLocatorScans() )
-                                  + ")" );
+                             name + ": pad located by scan (" + std::to_string( parser.PadLocatorScans() ) + ")" );
         BOOST_CHECK_MESSAGE( parser.MountHoleLocatorScans() == 0,
-                             name + ": mount hole located by scan ("
-                                  + std::to_string( parser.MountHoleLocatorScans() ) + ")" );
+                             name + ": mount hole located by scan (" + std::to_string( parser.MountHoleLocatorScans() )
+                                     + ")" );
         BOOST_CHECK_MESSAGE( parser.ShapeLocatorScans() == 0,
-                             name + ": shape located by scan ("
-                                  + std::to_string( parser.ShapeLocatorScans() ) + ")" );
+                             name + ": shape located by scan (" + std::to_string( parser.ShapeLocatorScans() ) + ")" );
         BOOST_CHECK_MESSAGE( parser.ComponentLocatorScans() == 0,
-                             name + ": component located by scan ("
-                                  + std::to_string( parser.ComponentLocatorScans() ) + ")" );
-        BOOST_CHECK_MESSAGE( parser.SectionLocatorScans() == 0,
-                             name + ": section located by scan ("
-                                  + std::to_string( parser.SectionLocatorScans() ) + ")" );
+                             name + ": component located by scan (" + std::to_string( parser.ComponentLocatorScans() )
+                                     + ")" );
+        BOOST_CHECK_MESSAGE( parser.SectionLocatorScans() == 0, name + ": section located by scan ("
+                                                                        + std::to_string( parser.SectionLocatorScans() )
+                                                                        + ")" );
 
         BOOST_CHECK_MESSAGE( parser.ScanLocatorUseCount() == 0,
                              name + ": object/section located by byte-pattern scan (total="
-                                  + std::to_string( parser.ScanLocatorUseCount() )
-                                  + " components=" + std::to_string( parser.ComponentLocatorScans() )
-                                  + " pads=" + std::to_string( parser.PadLocatorScans() )
-                                  + " shapes=" + std::to_string( parser.ShapeLocatorScans() )
-                                  + " holes=" + std::to_string( parser.MountHoleLocatorScans() )
-                                  + " sections=" + std::to_string( parser.SectionLocatorScans() ) + ")" );
+                                     + std::to_string( parser.ScanLocatorUseCount() )
+                                     + " components=" + std::to_string( parser.ComponentLocatorScans() )
+                                     + " pads=" + std::to_string( parser.PadLocatorScans() )
+                                     + " shapes=" + std::to_string( parser.ShapeLocatorScans() )
+                                     + " holes=" + std::to_string( parser.MountHoleLocatorScans() )
+                                     + " sections=" + std::to_string( parser.SectionLocatorScans() ) + ")" );
     }
 }
 
@@ -596,12 +583,11 @@ BOOST_AUTO_TEST_CASE( V37TextPositioning )
  */
 BOOST_AUTO_TEST_CASE( FootprintGraphicShapeTypes )
 {
-    std::vector<std::string> files = { "logic_probe.dip",
-                                       "keyboard.dip" };
+    std::vector<std::string> files = { "logic_probe.dip", "keyboard.dip" };
 
     int totalSegments = 0;
-    int totalCircles  = 0;
-    int totalArcs     = 0;
+    int totalCircles = 0;
+    int totalArcs = 0;
 
     for( const std::string& file : files )
     {
@@ -610,8 +596,8 @@ BOOST_AUTO_TEST_CASE( FootprintGraphicShapeTypes )
         BOOST_REQUIRE( board );
 
         int segments = 0;
-        int circles  = 0;
-        int arcs     = 0;
+        int circles = 0;
+        int arcs = 0;
 
         for( const FOOTPRINT* fp : board->Footprints() )
         {
@@ -625,21 +611,20 @@ BOOST_AUTO_TEST_CASE( FootprintGraphicShapeTypes )
                 switch( shape->GetShape() )
                 {
                 case SHAPE_T::SEGMENT: segments++; break;
-                case SHAPE_T::CIRCLE:  circles++;  break;
-                case SHAPE_T::ARC:     arcs++;     break;
-                default:                            break;
+                case SHAPE_T::CIRCLE: circles++; break;
+                case SHAPE_T::ARC: arcs++; break;
+                default: break;
                 }
             }
         }
 
-        BOOST_TEST_MESSAGE( file << ": SEGMENT=" << segments
-                            << " CIRCLE=" << circles << " ARC=" << arcs );
+        BOOST_TEST_MESSAGE( file << ": SEGMENT=" << segments << " CIRCLE=" << circles << " ARC=" << arcs );
 
         BOOST_CHECK_GT( segments + circles + arcs, 0 );
 
         totalSegments += segments;
-        totalCircles  += circles;
-        totalArcs     += arcs;
+        totalCircles += circles;
+        totalArcs += arcs;
     }
 
     // Across both boards, verify we see a healthy mix of shape types and not just segments
@@ -720,16 +705,15 @@ BOOST_AUTO_TEST_CASE( KeyboardPadShapes )
         {
             switch( pad->GetShape( PADSTACK::ALL_LAYERS ) )
             {
-            case PAD_SHAPE::CIRCLE:    circlePads++; break;
-            case PAD_SHAPE::OVAL:      ovalPads++;   break;
-            case PAD_SHAPE::RECTANGLE: rectPads++;   break;
-            default:                                 break;
+            case PAD_SHAPE::CIRCLE: circlePads++; break;
+            case PAD_SHAPE::OVAL: ovalPads++; break;
+            case PAD_SHAPE::RECTANGLE: rectPads++; break;
+            default: break;
             }
         }
     }
 
-    BOOST_TEST_MESSAGE( "keyboard.dip pads: CIRCLE=" << circlePads
-                        << " OVAL=" << ovalPads << " RECT=" << rectPads );
+    BOOST_TEST_MESSAGE( "keyboard.dip pads: CIRCLE=" << circlePads << " OVAL=" << ovalPads << " RECT=" << rectPads );
 
     // Should have at least some circular pads (THT switch pins)
     BOOST_CHECK_GT( circlePads, 0 );
@@ -774,7 +758,7 @@ BOOST_AUTO_TEST_CASE( Z80BoardSettings )
     // Z80 board is a 2-layer board
     BOOST_CHECK_EQUAL( board->GetCopperLayerCount(), 2 );
 
-    BOARD_DESIGN_SETTINGS& bds = board->GetDesignSettings();
+    BOARD_DESIGN_SETTINGS&    bds = board->GetDesignSettings();
     std::shared_ptr<NETCLASS> defNc = bds.m_NetSettings->GetDefaultNetclass();
 
     // Default track width should have been set from design rules
@@ -812,8 +796,8 @@ BOOST_AUTO_TEST_CASE( ReArmPlacementRotationsMatchDipTrace )
     {
         auto it = orient.find( ref );
         BOOST_REQUIRE_MESSAGE( it != orient.end(), "missing footprint " << ref.ToStdString() );
-        BOOST_CHECK_MESSAGE( it->second == deg, ref.ToStdString() << " orientation " << it->second
-                                                                  << " != expected " << deg );
+        BOOST_CHECK_MESSAGE( it->second == deg, ref.ToStdString()
+                                                        << " orientation " << it->second << " != expected " << deg );
     }
 
     // The board is heavily rotated; the old defect left almost every component at 0 degrees.

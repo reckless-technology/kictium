@@ -77,19 +77,19 @@ ZONE::ZONE( BOARD_ITEM_CONTAINER* aParent ) :
         m_area( 0.0 ),
         m_outlinearea( 0.0 )
 {
-    m_Poly = new SHAPE_POLY_SET();    // Outlines
-    SetLocalFlags( 0 );               // flags temporary used in zone calculations
-    m_fillVersion = 5;                // set the "old" way to build filled polygon areas (< 6.0.x)
+    m_Poly = new SHAPE_POLY_SET(); // Outlines
+    SetLocalFlags( 0 );            // flags temporary used in zone calculations
+    m_fillVersion = 5;             // set the "old" way to build filled polygon areas (< 6.0.x)
 
     if( GetParentFootprint() )
-        SetIsRuleArea( true );        // Zones living in footprints have the rule area option
+        SetIsRuleArea( true ); // Zones living in footprints have the rule area option
 
     if( aParent->GetBoard() )
         aParent->GetBoard()->GetDesignSettings().GetDefaultZoneSettings().ExportSetting( *this, false );
     else
         ZONE_SETTINGS().ExportSetting( *this, false );
 
-    m_needRefill = false;   // True only after edits.
+    m_needRefill = false; // True only after edits.
 }
 
 
@@ -165,23 +165,23 @@ void ZONE::InitDataFromSrcInCopyCtor( const ZONE& aZone, PCB_LAYER_ID aLayer )
     // InitDataFromSrcInCopyCtor() is expected to be called only from a copy constructor.
 
     // Copy only useful EDA_ITEM flags:
-    m_flags                   = aZone.m_flags;
-    m_forceVisible            = aZone.m_forceVisible;
+    m_flags = aZone.m_flags;
+    m_forceVisible = aZone.m_forceVisible;
 
     // Replace the outlines for aZone outlines.
     delete m_Poly;
     m_Poly = new SHAPE_POLY_SET( *aZone.m_Poly );
 
-    m_cornerSmoothingType     = aZone.m_cornerSmoothingType;
-    m_cornerRadius            = aZone.m_cornerRadius;
-    m_zoneName                = aZone.m_zoneName;
-    m_priority                = aZone.m_priority;
-    m_isRuleArea              = aZone.m_isRuleArea;
-    m_placementAreaEnabled    = aZone.m_placementAreaEnabled;
+    m_cornerSmoothingType = aZone.m_cornerSmoothingType;
+    m_cornerRadius = aZone.m_cornerRadius;
+    m_zoneName = aZone.m_zoneName;
+    m_priority = aZone.m_priority;
+    m_isRuleArea = aZone.m_isRuleArea;
+    m_placementAreaEnabled = aZone.m_placementAreaEnabled;
     m_placementAreaSourceType = aZone.m_placementAreaSourceType;
-    m_placementAreaSource     = aZone.m_placementAreaSource;
-    m_linkSet                 = aZone.m_linkSet;
-    m_repeatOptions           = aZone.m_repeatOptions;
+    m_placementAreaSource = aZone.m_placementAreaSource;
+    m_linkSet = aZone.m_linkSet;
+    m_repeatOptions = aZone.m_repeatOptions;
 
     m_fillMode = aZone.m_fillMode; // solid vs. hatched
 
@@ -190,34 +190,34 @@ void ZONE::InitDataFromSrcInCopyCtor( const ZONE& aZone, PCB_LAYER_ID aLayer )
     else
         SetLayerSet( { aLayer } );
 
-    m_doNotAllowZoneFills     = aZone.m_doNotAllowZoneFills;
-    m_doNotAllowVias          = aZone.m_doNotAllowVias;
-    m_doNotAllowTracks        = aZone.m_doNotAllowTracks;
-    m_doNotAllowPads          = aZone.m_doNotAllowPads;
-    m_doNotAllowFootprints    = aZone.m_doNotAllowFootprints;
+    m_doNotAllowZoneFills = aZone.m_doNotAllowZoneFills;
+    m_doNotAllowVias = aZone.m_doNotAllowVias;
+    m_doNotAllowTracks = aZone.m_doNotAllowTracks;
+    m_doNotAllowPads = aZone.m_doNotAllowPads;
+    m_doNotAllowFootprints = aZone.m_doNotAllowFootprints;
 
-    m_PadConnection           = aZone.m_PadConnection;
-    m_ZoneClearance           = aZone.m_ZoneClearance;     // clearance value
-    m_ZoneMinThickness        = aZone.m_ZoneMinThickness;
-    m_fillVersion             = aZone.m_fillVersion;
-    m_islandRemovalMode       = aZone.m_islandRemovalMode;
-    m_minIslandArea           = aZone.m_minIslandArea;
+    m_PadConnection = aZone.m_PadConnection;
+    m_ZoneClearance = aZone.m_ZoneClearance; // clearance value
+    m_ZoneMinThickness = aZone.m_ZoneMinThickness;
+    m_fillVersion = aZone.m_fillVersion;
+    m_islandRemovalMode = aZone.m_islandRemovalMode;
+    m_minIslandArea = aZone.m_minIslandArea;
 
     m_isFilled = aZone.m_isFilled;
-    m_needRefill              = aZone.m_needRefill.load();
-    m_teardropType            = aZone.m_teardropType;
+    m_needRefill = aZone.m_needRefill.load();
+    m_teardropType = aZone.m_teardropType;
 
-    m_thermalReliefGap        = aZone.m_thermalReliefGap;
+    m_thermalReliefGap = aZone.m_thermalReliefGap;
     m_thermalReliefSpokeWidth = aZone.m_thermalReliefSpokeWidth;
 
-    m_hatchThickness          = aZone.m_hatchThickness;
-    m_hatchGap                = aZone.m_hatchGap;
-    m_hatchOrientation        = aZone.m_hatchOrientation;
-    m_hatchSmoothingLevel     = aZone.m_hatchSmoothingLevel;
-    m_hatchSmoothingValue     = aZone.m_hatchSmoothingValue;
-    m_hatchBorderAlgorithm    = aZone.m_hatchBorderAlgorithm;
-    m_hatchHoleMinArea        = aZone.m_hatchHoleMinArea;
-    m_thievingSettings        = aZone.m_thievingSettings;
+    m_hatchThickness = aZone.m_hatchThickness;
+    m_hatchGap = aZone.m_hatchGap;
+    m_hatchOrientation = aZone.m_hatchOrientation;
+    m_hatchSmoothingLevel = aZone.m_hatchSmoothingLevel;
+    m_hatchSmoothingValue = aZone.m_hatchSmoothingValue;
+    m_hatchBorderAlgorithm = aZone.m_hatchBorderAlgorithm;
+    m_hatchHoleMinArea = aZone.m_hatchHoleMinArea;
+    m_thievingSettings = aZone.m_thievingSettings;
 
     aZone.GetLayerSet().RunOnLayers(
             [&]( PCB_LAYER_ID layer )
@@ -232,21 +232,21 @@ void ZONE::InitDataFromSrcInCopyCtor( const ZONE& aZone, PCB_LAYER_ID aLayer )
                 else
                     m_FilledPolysList[layer] = std::make_shared<SHAPE_POLY_SET>();
 
-                m_filledPolysHash[layer]  = aZone.m_filledPolysHash.at( layer );
+                m_filledPolysHash[layer] = aZone.m_filledPolysHash.at( layer );
                 m_insulatedIslands[layer] = aZone.m_insulatedIslands.at( layer );
             } );
 
-    m_layerProperties         = aZone.m_layerProperties;
+    m_layerProperties = aZone.m_layerProperties;
 
-    m_borderStyle             = aZone.m_borderStyle;
-    m_borderHatchPitch        = aZone.m_borderHatchPitch;
-    m_borderHatchLines        = aZone.m_borderHatchLines;
+    m_borderStyle = aZone.m_borderStyle;
+    m_borderHatchPitch = aZone.m_borderHatchPitch;
+    m_borderHatchLines = aZone.m_borderHatchLines;
 
     SetLocalFlags( aZone.GetLocalFlags() );
 
-    m_netinfo                 = aZone.m_netinfo;
-    m_area                    = aZone.m_area;
-    m_outlinearea             = aZone.m_outlinearea;
+    m_netinfo = aZone.m_netinfo;
+    m_area = aZone.m_area;
+    m_outlinearea = aZone.m_outlinearea;
 
     // Fresh outline; lock-free bbox cache starts invalid.
     m_bboxCacheTimeStamp.store( -1, std::memory_order_relaxed );
@@ -278,33 +278,32 @@ BOARD_ITEM* ZONE::Duplicate( bool addToParentGroup, BOARD_COMMIT* aCommit ) cons
         // Give the copy its own name so it does not collide with the original (issue 23131)
         if( !newZone->GetZoneName().IsEmpty() )
         {
-            auto inUse =
-                    [&]( const wxString& aName )
+            auto inUse = [&]( const wxString& aName )
+            {
+                for( const ZONE* zone : board->Zones() )
+                {
+                    if( zone != newZone && zone->GetZoneName() == aName )
+                        return true;
+                }
+
+                // Check the commit as well.  The array tool adds many zones at once, which
+                // only end up in the board's Zones() list after the commit has been pushed.
+                if( aCommit )
+                {
+                    for( const auto& [item, change_type] : aCommit->StagedItems() )
                     {
-                        for( const ZONE* zone : board->Zones() )
+                        if( item->Type() == PCB_ZONE_T && ( change_type & CHT_ADD ) > 0 )
                         {
+                            ZONE* zone = static_cast<ZONE*>( item );
+
                             if( zone != newZone && zone->GetZoneName() == aName )
                                 return true;
                         }
+                    }
+                }
 
-                        // Check the commit as well.  The array tool adds many zones at once, which
-                        // only end up in the board's Zones() list after the commit has been pushed.
-                        if( aCommit )
-                        {
-                            for( const auto& [item, change_type] : aCommit->StagedItems() )
-                            {
-                                if( item->Type() == PCB_ZONE_T && ( change_type & CHT_ADD ) > 0 )
-                                {
-                                    ZONE* zone = static_cast<ZONE*>( item );
-
-                                    if( zone != newZone && zone->GetZoneName() == aName )
-                                        return true;
-                                }
-                            }
-                        }
-
-                        return false;
-                    };
+                return false;
+            };
 
             newZone->SetZoneName( BOARD::MakeUniqueZoneName( newZone->GetZoneName(), inUse ) );
         }
@@ -354,8 +353,8 @@ void ZONE::Serialize( google::protobuf::Any& aContainer ) const
 
         ra->set_placement_enabled( m_placementAreaEnabled );
         ra->set_placement_source( m_placementAreaSource.ToUTF8() );
-        ra->set_placement_source_type( ToProtoEnum<PLACEMENT_SOURCE_T,
-                                                   types::PlacementRuleSourceType>( m_placementAreaSourceType ) );
+        ra->set_placement_source_type(
+                ToProtoEnum<PLACEMENT_SOURCE_T, types::PlacementRuleSourceType>( m_placementAreaSourceType ) );
     }
     else
     {
@@ -370,8 +369,7 @@ void ZONE::Serialize( google::protobuf::Any& aContainer ) const
 
         cu->mutable_clearance()->set_value_nm( m_ZoneClearance );
         cu->mutable_min_thickness()->set_value_nm( m_ZoneMinThickness );
-        cu->set_island_mode(
-                ToProtoEnum<ISLAND_REMOVAL_MODE, types::IslandRemovalMode>( m_islandRemovalMode ) );
+        cu->set_island_mode( ToProtoEnum<ISLAND_REMOVAL_MODE, types::IslandRemovalMode>( m_islandRemovalMode ) );
         cu->set_min_island_area( m_minIslandArea );
         cu->set_fill_mode( ToProtoEnum<ZONE_FILL_MODE, types::ZoneFillMode>( m_fillMode ) );
 
@@ -392,16 +390,14 @@ void ZONE::Serialize( google::protobuf::Any& aContainer ) const
         {
         default:
         case 0: hatch->set_border_mode( types::ZHFBM_USE_MIN_ZONE_THICKNESS ); break;
-        case 1: hatch->set_border_mode( types::ZHFBM_USE_HATCH_THICKNESS );    break;
+        case 1: hatch->set_border_mode( types::ZHFBM_USE_HATCH_THICKNESS ); break;
         }
 
         PackNet( cu->mutable_net() );
-        cu->mutable_teardrop()->set_type(
-                ToProtoEnum<TEARDROP_TYPE, types::ZoneTeardropType>( m_teardropType ) );
+        cu->mutable_teardrop()->set_type( ToProtoEnum<TEARDROP_TYPE, types::ZoneTeardropType>( m_teardropType ) );
 
         types::ThievingFillSettings* thieving = cu->mutable_thieving_settings();
-        thieving->set_pattern(
-                ToProtoEnum<THIEVING_PATTERN, types::ThievingPattern>( m_thievingSettings.pattern ) );
+        thieving->set_pattern( ToProtoEnum<THIEVING_PATTERN, types::ThievingPattern>( m_thievingSettings.pattern ) );
         thieving->mutable_element_size()->set_value_nm( m_thievingSettings.element_size );
         thieving->mutable_gap()->set_value_nm( m_thievingSettings.gap );
         thieving->mutable_line_width()->set_value_nm( m_thievingSettings.line_width );
@@ -423,13 +419,11 @@ void ZONE::Serialize( google::protobuf::Any& aContainer ) const
 
         if( properties.hatching_offset.has_value() )
         {
-            PackVector2( *layerProperties->mutable_hatching_offset(),
-                         properties.hatching_offset.value() );
+            PackVector2( *layerProperties->mutable_hatching_offset(), properties.hatching_offset.value() );
         }
     }
 
-    zone.mutable_border()->set_style(
-            ToProtoEnum<ZONE_BORDER_DISPLAY_STYLE, types::ZoneBorderStyle>( m_borderStyle ) );
+    zone.mutable_border()->set_style( ToProtoEnum<ZONE_BORDER_DISPLAY_STYLE, types::ZoneBorderStyle>( m_borderStyle ) );
     zone.mutable_border()->mutable_pitch()->set_value_nm( m_borderHatchPitch );
 
     kiapi::common::PackCustomProperties( zone.mutable_custom_properties(), *this );
@@ -510,7 +504,7 @@ bool ZONE::Deserialize( const google::protobuf::Any& aContainer )
         {
         default:
         case types::ZHFBM_USE_MIN_ZONE_THICKNESS: m_hatchBorderAlgorithm = 0; break;
-        case types::ZHFBM_USE_HATCH_THICKNESS:    m_hatchBorderAlgorithm = 1; break;
+        case types::ZHFBM_USE_HATCH_THICKNESS: m_hatchBorderAlgorithm = 1; break;
         }
 
         UnpackNet( cu.net() );
@@ -519,8 +513,7 @@ bool ZONE::Deserialize( const google::protobuf::Any& aContainer )
         if( cu.has_thieving_settings() )
         {
             const types::ThievingFillSettings& thieving = cu.thieving_settings();
-            m_thievingSettings.pattern =
-                    FromProtoEnum<THIEVING_PATTERN>( thieving.pattern() );
+            m_thievingSettings.pattern = FromProtoEnum<THIEVING_PATTERN>( thieving.pattern() );
 
             auto assignIfPositive = []( int aProtoValue, int& aTarget )
             {
@@ -529,12 +522,11 @@ bool ZONE::Deserialize( const google::protobuf::Any& aContainer )
             };
 
             assignIfPositive( thieving.element_size().value_nm(), m_thievingSettings.element_size );
-            assignIfPositive( thieving.gap().value_nm(),          m_thievingSettings.gap );
-            assignIfPositive( thieving.line_width().value_nm(),   m_thievingSettings.line_width );
+            assignIfPositive( thieving.gap().value_nm(), m_thievingSettings.gap );
+            assignIfPositive( thieving.line_width().value_nm(), m_thievingSettings.line_width );
 
             m_thievingSettings.stagger = thieving.stagger();
-            m_thievingSettings.orientation =
-                    EDA_ANGLE( thieving.orientation().value_degrees(), DEGREES_T );
+            m_thievingSettings.orientation = EDA_ANGLE( thieving.orientation().value_degrees(), DEGREES_T );
         }
 
         for( const auto& properties : zone.layer_properties() )
@@ -560,7 +552,7 @@ bool ZONE::Deserialize( const google::protobuf::Any& aContainer )
 
         for( const types::ZoneFilledPolygons& fillLayer : zone.filled_polygons() )
         {
-            PCB_LAYER_ID layer = FromProtoEnum<PCB_LAYER_ID>( fillLayer.layer() );
+            PCB_LAYER_ID   layer = FromProtoEnum<PCB_LAYER_ID>( fillLayer.layer() );
             SHAPE_POLY_SET shape = kiapi::common::UnpackPolySet( fillLayer.shapes() );
             m_FilledPolysList[layer] = std::make_shared<SHAPE_POLY_SET>( shape );
         }
@@ -741,9 +733,8 @@ void ZONE::SetLayerSet( const LSET& aLayerSet )
 
     // Thieving zones are single-layer; clamp here so direct callers cannot violate
     // the invariant.  UIOrder().front() matches GetFirstLayer().
-    const LSET effectiveSet = ( IsCopperThieving() && aLayerSet.count() > 1 )
-                                      ? LSET( { aLayerSet.UIOrder().front() } )
-                                      : aLayerSet;
+    const LSET effectiveSet =
+            ( IsCopperThieving() && aLayerSet.count() > 1 ) ? LSET( { aLayerSet.UIOrder().front() } ) : aLayerSet;
 
     std::scoped_lock lock( m_layerSetMutex, m_filledPolysListMutex );
 
@@ -760,8 +751,8 @@ void ZONE::SetLayerSet( const LSET& aLayerSet )
         effectiveSet.RunOnLayers(
                 [&]( PCB_LAYER_ID layer )
                 {
-                    m_FilledPolysList[layer]  = std::make_shared<SHAPE_POLY_SET>();
-                    m_filledPolysHash[layer]  = {};
+                    m_FilledPolysList[layer] = std::make_shared<SHAPE_POLY_SET>();
+                    m_filledPolysHash[layer] = {};
                     m_insulatedIslands[layer] = {};
                 } );
 
@@ -880,7 +871,7 @@ const BOX2I ZONE::GetBoundingBox() const
 
         {
             std::unique_lock<std::shared_mutex> writeLock( board->m_CachesMutex );
-            cache[ this ] = bbox;
+            cache[this] = bbox;
         }
 
         return bbox;
@@ -943,7 +934,6 @@ int ZONE::GetThermalReliefGap( PAD* aPad, PCB_LAYER_ID aLayer, wxString* aSource
     }
 
     return aPad->GetLocalThermalGapOverride( aLayer, aSource );
-
 }
 
 
@@ -1053,7 +1043,7 @@ bool ZONE::HitTest( const BOX2I& aRect, bool aContained, int aAccuracy ) const
 
     if( aContained )
     {
-         return arect.Contains( bbox );
+        return arect.Contains( bbox );
     }
     else
     {
@@ -1089,25 +1079,23 @@ bool ZONE::HitTest( const SHAPE_LINE_CHAIN& aPoly, bool aContained ) const
 
     if( aContained )
     {
-        auto outlineIntersectingSelection =
-                [&]()
-                {
-                    for( auto segment = outline.IterateSegments(); segment; segment++ )
-                    {
-                        if( aPoly.Intersects( *segment ) )
-                            return true;
-                    }
+        auto outlineIntersectingSelection = [&]()
+        {
+            for( auto segment = outline.IterateSegments(); segment; segment++ )
+            {
+                if( aPoly.Intersects( *segment ) )
+                    return true;
+            }
 
-                    return false;
-                };
+            return false;
+        };
 
         // In the case of contained selection, all vertices of the zone outline must be inside
         // the selection polygon, so we can check only the first vertex.
-        auto vertexInsideSelection =
-                [&]()
-                {
-                    return aPoly.PointInside( outline.CVertex( 0 ) );
-                };
+        auto vertexInsideSelection = [&]()
+        {
+            return aPoly.PointInside( outline.CVertex( 0 ) );
+        };
 
         return vertexInsideSelection() && !outlineIntersectingSelection();
     }
@@ -1277,19 +1265,18 @@ void ZONE::GetMsgPanelInfo( EDA_DRAW_FRAME* aFrame, std::vector<MSG_PANEL_ITEM>&
     if( !m_zoneName.empty() )
         aList.emplace_back( _( "Name" ), m_zoneName );
 
-    if( !GetIsRuleArea() )      // Show fill mode only for not rule areas
+    if( !GetIsRuleArea() ) // Show fill mode only for not rule areas
     {
         switch( m_fillMode )
         {
-        case ZONE_FILL_MODE::POLYGONS:      msg = _( "Solid" ); break;
+        case ZONE_FILL_MODE::POLYGONS: msg = _( "Solid" ); break;
         case ZONE_FILL_MODE::HATCH_PATTERN: msg = _( "Hatched" ); break;
-        default:                            msg = _( "Unknown" ); break;
+        default: msg = _( "Unknown" ); break;
         }
 
         aList.emplace_back( _( "Fill Mode" ), msg );
 
-        aList.emplace_back( _( "Filled Area" ),
-                            aFrame->MessageTextFromValue( m_area, true, EDA_DATA_TYPE::AREA ) );
+        aList.emplace_back( _( "Filled Area" ), aFrame->MessageTextFromValue( m_area, true, EDA_DATA_TYPE::AREA ) );
 
         wxString source;
         int      clearance = GetOwnClearance( UNDEFINED_LAYER, &source );
@@ -1315,7 +1302,7 @@ void ZONE::GetMsgPanelInfo( EDA_DRAW_FRAME* aFrame, std::vector<MSG_PANEL_ITEM>&
     }
     else if( !m_FilledPolysList.empty() )
     {
-        for( std::pair<const PCB_LAYER_ID, std::shared_ptr<SHAPE_POLY_SET>>& ii: m_FilledPolysList )
+        for( std::pair<const PCB_LAYER_ID, std::shared_ptr<SHAPE_POLY_SET>>& ii : m_FilledPolysList )
             count += ii.second->TotalVertices();
     }
 
@@ -1576,37 +1563,30 @@ wxString ZONE::GetItemDescription( UNITS_PROVIDER* aUnitsProvider [[maybe_unused
     LSEQ     layers = m_layerSet.Seq();
     wxString layerDesc;
 
-    auto layerName =
-            [this]( PCB_LAYER_ID aLayer ) -> wxString
-            {
-                if( const BOARD* board = GetBoard() )
-                    return board->GetLayerName( aLayer );
+    auto layerName = [this]( PCB_LAYER_ID aLayer ) -> wxString
+    {
+        if( const BOARD* board = GetBoard() )
+            return board->GetLayerName( aLayer );
 
-                return BOARD::GetStandardLayerName( aLayer );
-            };
+        return BOARD::GetStandardLayerName( aLayer );
+    };
 
     if( layers.size() == 1 )
     {
         layerDesc.Printf( _( "on %s" ), layerName( layers[0] ) );
     }
-    else if (layers.size() == 2 )
+    else if( layers.size() == 2 )
     {
-        layerDesc.Printf( _( "on %s and %s" ),
-                          layerName( layers[0] ),
-                          layerName( layers[1] ) );
+        layerDesc.Printf( _( "on %s and %s" ), layerName( layers[0] ), layerName( layers[1] ) );
     }
-    else if (layers.size() == 3 )
+    else if( layers.size() == 3 )
     {
-        layerDesc.Printf( _( "on %s, %s and %s" ),
-                          layerName( layers[0] ),
-                          layerName( layers[1] ),
+        layerDesc.Printf( _( "on %s, %s and %s" ), layerName( layers[0] ), layerName( layers[1] ),
                           layerName( layers[2] ) );
     }
     else if( layers.size() > 3 )
     {
-        layerDesc.Printf( _( "on %s, %s and %zu more" ),
-                          layerName( layers[0] ),
-                          layerName( layers[1] ),
+        layerDesc.Printf( _( "on %s, %s and %zu more" ), layerName( layers[0] ), layerName( layers[1] ),
                           layers.size() - 2 );
     }
 
@@ -1618,32 +1598,23 @@ wxString ZONE::GetItemDescription( UNITS_PROVIDER* aUnitsProvider [[maybe_unused
         }
         else
         {
-            return wxString::Format( _( "Rule area '%s' %s" ),
-                                     GetZoneName(),
-                                     layerDesc );
+            return wxString::Format( _( "Rule area '%s' %s" ), GetZoneName(), layerDesc );
         }
     }
     else if( IsTeardropArea() )
     {
-        return wxString::Format( _( "Teardrop %s %s" ),
-                                 GetNetnameMsg(),
-                                 layerDesc );
+        return wxString::Format( _( "Teardrop %s %s" ), GetNetnameMsg(), layerDesc );
     }
     else
     {
         if( GetZoneName().IsEmpty() )
         {
-            return wxString::Format( _( "Zone %s %s, priority %d" ),
-                                     GetNetnameMsg(),
-                                     layerDesc,
+            return wxString::Format( _( "Zone %s %s, priority %d" ), GetNetnameMsg(), layerDesc,
                                      GetAssignedPriority() );
         }
         else
         {
-            return wxString::Format( _( "Zone '%s' %s %s, priority %d" ),
-                                     GetZoneName(),
-                                     GetNetnameMsg(),
-                                     layerDesc,
+            return wxString::Format( _( "Zone '%s' %s %s, priority %d" ), GetZoneName(), GetNetnameMsg(), layerDesc,
                                      GetAssignedPriority() );
         }
     }
@@ -1673,25 +1644,23 @@ void ZONE::HatchBorder()
 {
     UnHatchBorder();
 
-    if( m_borderStyle == ZONE_BORDER_DISPLAY_STYLE::NO_HATCH
-            || m_borderHatchPitch == 0
-            || m_Poly->IsEmpty() )
+    if( m_borderStyle == ZONE_BORDER_DISPLAY_STYLE::NO_HATCH || m_borderHatchPitch == 0 || m_Poly->IsEmpty() )
     {
         return;
     }
 
     // set the "length" of hatch lines (the length on horizontal axis)
-    int  hatch_line_len = m_borderHatchPitch;   // OK for DIAGONAL_EDGE style
+    int hatch_line_len = m_borderHatchPitch; // OK for DIAGONAL_EDGE style
 
     // Calculate spacing between 2 hatch lines
-    int spacing = m_borderHatchPitch;           // OK for DIAGONAL_EDGE style
+    int spacing = m_borderHatchPitch; // OK for DIAGONAL_EDGE style
 
     if( m_borderStyle == ZONE_BORDER_DISPLAY_STYLE::DIAGONAL_FULL )
     {
         // The spacing is twice the spacing for DIAGONAL_EDGE because one
         // full diagonal replaces 2 edge diagonal hatch segments in code
         spacing = m_borderHatchPitch * 2;
-        hatch_line_len = -1;    // Use full diagonal hatch line
+        hatch_line_len = -1; // Use full diagonal hatch line
     }
 
     // To have a better look, give a slope depending on the layer
@@ -1743,7 +1712,7 @@ void ZONE::swapData( BOARD_ITEM* aImage )
 {
     wxASSERT( aImage->Type() == PCB_ZONE_T );
 
-    std::swap( *static_cast<ZONE*>( this ), *static_cast<ZONE*>( aImage) );
+    std::swap( *static_cast<ZONE*>( this ), *static_cast<ZONE*>( aImage ) );
 }
 
 
@@ -1755,7 +1724,7 @@ std::vector<PCB_LAYER_ID> ZONE::GetFilledLayers() const
 
     layers.reserve( m_FilledPolysList.size() );
 
-    for( const auto& [ layer, poly ] : m_FilledPolysList )
+    for( const auto& [layer, poly] : m_FilledPolysList )
         layers.push_back( layer );
 
     return layers;
@@ -1774,7 +1743,7 @@ void ZONE::CacheTriangulation( PCB_LAYER_ID aLayer, const SHAPE_POLY_SET::TASK_S
     {
         std::lock_guard<std::mutex> lock( m_filledPolysListMutex );
 
-        for( auto& [ layer, poly ] : m_FilledPolysList )
+        for( auto& [layer, poly] : m_FilledPolysList )
             poly->CacheTriangulation( false, aSubmitter );
 
         m_Poly->CacheTriangulation();
@@ -1870,7 +1839,7 @@ void ZONE::GetInteractingZones( PCB_LAYER_ID aLayer, std::vector<ZONE*>* aSameNe
 bool ZONE::BuildSmoothedPoly( SHAPE_POLY_SET& aSmoothedPoly, PCB_LAYER_ID aLayer, SHAPE_POLY_SET* aBoardOutline,
                               SHAPE_POLY_SET* aSmoothedPolyWithApron ) const
 {
-    if( GetNumCorners() <= 2 )  // malformed zone. polygon calculations will not like it ...
+    if( GetNumCorners() <= 2 ) // malformed zone. polygon calculations will not like it ...
         return false;
 
     // Processing of arc shapes in zones is not yet supported because Clipper can't do boolean
@@ -1900,26 +1869,22 @@ bool ZONE::BuildSmoothedPoly( SHAPE_POLY_SET& aSmoothedPoly, PCB_LAYER_ID aLayer
     if( board )
         keepExternalFillets = board->GetDesignSettings().m_ZoneKeepExternalFillets;
 
-    auto smooth =
-            [&]( SHAPE_POLY_SET& aPoly )
-            {
-                if( !smooth_requested )
-                    return;
+    auto smooth = [&]( SHAPE_POLY_SET& aPoly )
+    {
+        if( !smooth_requested )
+            return;
 
-                switch( m_cornerSmoothingType )
-                {
-                case ZONE_SETTINGS::CORNER_SMOOTHING::CHAMFER:
-                    aPoly = aPoly.Chamfer( (int) m_cornerRadius );
-                    break;
+        switch( m_cornerSmoothingType )
+        {
+        case ZONE_SETTINGS::CORNER_SMOOTHING::CHAMFER: aPoly = aPoly.Chamfer( (int) m_cornerRadius ); break;
 
-                case ZONE_SETTINGS::CORNER_SMOOTHING::FILLET:
-                    aPoly = aPoly.Fillet( (int) m_cornerRadius, GetMaxError() );
-                    break;
+        case ZONE_SETTINGS::CORNER_SMOOTHING::FILLET:
+            aPoly = aPoly.Fillet( (int) m_cornerRadius, GetMaxError() );
+            break;
 
-                default:
-                    break;
-                }
-            };
+        default: break;
+        }
+    };
 
     SHAPE_POLY_SET* maxExtents = &flattened;
     SHAPE_POLY_SET  withFillets;
@@ -1965,7 +1930,7 @@ bool ZONE::BuildSmoothedPoly( SHAPE_POLY_SET& aSmoothedPoly, PCB_LAYER_ID aLayer
         for( ZONE* diffNetZone : diffNetIntersectingZones )
         {
             if( diffNetZone->HigherPriority( sameNetZone )
-                    && diffNetZone->GetBoundingBox().Intersects( sameNetBoundingBox ) )
+                && diffNetZone->GetBoundingBox().Intersects( sameNetBoundingBox ) )
             {
                 SHAPE_POLY_SET diffNetOutline = diffNetZone->GetBoardOutline();
                 diffNetOutline.ClearArcs();
@@ -2046,7 +2011,8 @@ double ZONE::CalculateOutlineArea()
 
 
 void ZONE::TransformSmoothedOutlineToPolygon( SHAPE_POLY_SET& aBuffer, PCB_LAYER_ID aLayer, int aClearance,
-                                              int aMaxError [[maybe_unused]], ERROR_LOC aErrorLoc, SHAPE_POLY_SET* aBoardOutline ) const
+                                              int aMaxError [[maybe_unused]], ERROR_LOC aErrorLoc,
+                                              SHAPE_POLY_SET* aBoardOutline ) const
 {
     // Creates the zone outline polygon (with holes if any)
     SHAPE_POLY_SET polybuffer;
@@ -2128,8 +2094,8 @@ double ZONE::GetCoverageArea( int aTextMargin [[maybe_unused]] ) const
 }
 
 
-void ZONE::TransformShapeToPolygon( SHAPE_POLY_SET& aBuffer, PCB_LAYER_ID aLayer, int aClearance,
-                                    int aError, ERROR_LOC aErrorLoc, bool aIgnoreLineWidth ) const
+void ZONE::TransformShapeToPolygon( SHAPE_POLY_SET& aBuffer, PCB_LAYER_ID aLayer, int aClearance, int aError,
+                                    ERROR_LOC aErrorLoc, bool aIgnoreLineWidth ) const
 {
     wxASSERT_MSG( !aIgnoreLineWidth, wxT( "IgnoreLineWidth has no meaning for zones." ) );
 
@@ -2189,8 +2155,8 @@ void ZONE::SetLayerSetAndRemoveUnusedFills( const LSET& aLayerSet )
                     // Only keep layers that are present in the new set
                     if( !aLayerSet.Contains( layer ) )
                     {
-                        m_FilledPolysList[layer]  = std::make_shared<SHAPE_POLY_SET>();
-                        m_filledPolysHash[layer]  = {};
+                        m_FilledPolysList[layer] = std::make_shared<SHAPE_POLY_SET>();
+                        m_filledPolysHash[layer] = {};
                         m_insulatedIslands[layer] = {};
                     }
                 } );
@@ -2224,31 +2190,31 @@ bool ZONE::operator==( const ZONE& aOther ) const
     if( GetLayerSet() != other.GetLayerSet() )
         return false;
 
-     if( GetIsRuleArea() )
-     {
-         if( GetDoNotAllowZoneFills() != other.GetDoNotAllowZoneFills() )
-             return false;
+    if( GetIsRuleArea() )
+    {
+        if( GetDoNotAllowZoneFills() != other.GetDoNotAllowZoneFills() )
+            return false;
 
-         if( GetDoNotAllowTracks() != other.GetDoNotAllowTracks() )
-             return false;
+        if( GetDoNotAllowTracks() != other.GetDoNotAllowTracks() )
+            return false;
 
-         if( GetDoNotAllowVias() != other.GetDoNotAllowVias() )
-             return false;
+        if( GetDoNotAllowVias() != other.GetDoNotAllowVias() )
+            return false;
 
-         if( GetDoNotAllowFootprints() != other.GetDoNotAllowFootprints() )
-             return false;
+        if( GetDoNotAllowFootprints() != other.GetDoNotAllowFootprints() )
+            return false;
 
-         if( GetDoNotAllowPads() != other.GetDoNotAllowPads() )
-             return false;
+        if( GetDoNotAllowPads() != other.GetDoNotAllowPads() )
+            return false;
 
-         if( GetPlacementAreaEnabled() != other.GetPlacementAreaEnabled() )
-             return false;
+        if( GetPlacementAreaEnabled() != other.GetPlacementAreaEnabled() )
+            return false;
 
-         if( GetPlacementAreaSourceType() != other.GetPlacementAreaSourceType() )
-             return false;
+        if( GetPlacementAreaSourceType() != other.GetPlacementAreaSourceType() )
+            return false;
 
-         if( GetPlacementAreaSource() != other.GetPlacementAreaSource() )
-             return false;
+        if( GetPlacementAreaSource() != other.GetPlacementAreaSource() )
+            return false;
     }
     else
     {
@@ -2332,7 +2298,7 @@ double ZONE::Similarity( const BOARD_ITEM& aOther ) const
 
     std::vector<VECTOR2I> corners;
     std::vector<VECTOR2I> otherCorners;
-    VECTOR2I lastCorner( 0, 0 );
+    VECTOR2I              lastCorner( 0, 0 );
 
     for( int ii = 0; ii < GetNumCorners(); ii++ )
     {
@@ -2374,11 +2340,11 @@ static struct ZONE_DESC
         if( zoneConnectionEnum.Choices().GetCount() == 0 )
         {
             zoneConnectionEnum.Undefined( ZONE_CONNECTION::INHERITED );
-            zoneConnectionEnum.Map( ZONE_CONNECTION::INHERITED,   _HKI( "Inherited" ) )
-                              .Map( ZONE_CONNECTION::NONE,        _HKI( "None" ) )
-                              .Map( ZONE_CONNECTION::THERMAL,     _HKI( "Thermal reliefs" ) )
-                              .Map( ZONE_CONNECTION::FULL,        _HKI( "Solid" ) )
-                              .Map( ZONE_CONNECTION::THT_THERMAL, _HKI( "Thermal reliefs for PTH" ) );
+            zoneConnectionEnum.Map( ZONE_CONNECTION::INHERITED, _HKI( "Inherited" ) )
+                    .Map( ZONE_CONNECTION::NONE, _HKI( "None" ) )
+                    .Map( ZONE_CONNECTION::THERMAL, _HKI( "Thermal reliefs" ) )
+                    .Map( ZONE_CONNECTION::FULL, _HKI( "Solid" ) )
+                    .Map( ZONE_CONNECTION::THT_THERMAL, _HKI( "Thermal reliefs for PTH" ) );
         }
 
         ENUM_MAP<ZONE_FILL_MODE>& zoneFillModeEnum = ENUM_MAP<ZONE_FILL_MODE>::Instance();
@@ -2386,9 +2352,9 @@ static struct ZONE_DESC
         if( zoneFillModeEnum.Choices().GetCount() == 0 )
         {
             zoneFillModeEnum.Undefined( ZONE_FILL_MODE::POLYGONS );
-            zoneFillModeEnum.Map( ZONE_FILL_MODE::POLYGONS,        _HKI( "Solid fill" ) )
-                            .Map( ZONE_FILL_MODE::HATCH_PATTERN,   _HKI( "Hatch pattern" ) )
-                            .Map( ZONE_FILL_MODE::COPPER_THIEVING, _HKI( "Copper thieving" ) );
+            zoneFillModeEnum.Map( ZONE_FILL_MODE::POLYGONS, _HKI( "Solid fill" ) )
+                    .Map( ZONE_FILL_MODE::HATCH_PATTERN, _HKI( "Hatch pattern" ) )
+                    .Map( ZONE_FILL_MODE::COPPER_THIEVING, _HKI( "Copper thieving" ) );
         }
 
         ENUM_MAP<THIEVING_PATTERN>& thievingPatternEnum = ENUM_MAP<THIEVING_PATTERN>::Instance();
@@ -2396,9 +2362,9 @@ static struct ZONE_DESC
         if( thievingPatternEnum.Choices().GetCount() == 0 )
         {
             thievingPatternEnum.Undefined( THIEVING_PATTERN::DOTS );
-            thievingPatternEnum.Map( THIEVING_PATTERN::DOTS,    _HKI( "Dots" ) )
-                               .Map( THIEVING_PATTERN::SQUARES, _HKI( "Squares" ) )
-                               .Map( THIEVING_PATTERN::HATCH,   _HKI( "Hatch" ) );
+            thievingPatternEnum.Map( THIEVING_PATTERN::DOTS, _HKI( "Dots" ) )
+                    .Map( THIEVING_PATTERN::SQUARES, _HKI( "Squares" ) )
+                    .Map( THIEVING_PATTERN::HATCH, _HKI( "Hatch" ) );
         }
 
         ENUM_MAP<ISLAND_REMOVAL_MODE>& islandRemovalModeEnum = ENUM_MAP<ISLAND_REMOVAL_MODE>::Instance();
@@ -2407,8 +2373,8 @@ static struct ZONE_DESC
         {
             islandRemovalModeEnum.Undefined( ISLAND_REMOVAL_MODE::ALWAYS );
             islandRemovalModeEnum.Map( ISLAND_REMOVAL_MODE::ALWAYS, _HKI( "Always" ) )
-                                 .Map( ISLAND_REMOVAL_MODE::NEVER,  _HKI( "Never" ) )
-                                 .Map( ISLAND_REMOVAL_MODE::AREA,   _HKI( "Below area limit" ) );
+                    .Map( ISLAND_REMOVAL_MODE::NEVER, _HKI( "Never" ) )
+                    .Map( ISLAND_REMOVAL_MODE::AREA, _HKI( "Below area limit" ) );
         }
 
         ENUM_MAP<PLACEMENT_SOURCE_T>& placementSourceEnum = ENUM_MAP<PLACEMENT_SOURCE_T>::Instance();
@@ -2416,10 +2382,10 @@ static struct ZONE_DESC
         if( placementSourceEnum.Choices().GetCount() == 0 )
         {
             placementSourceEnum.Undefined( PLACEMENT_SOURCE_T::SHEETNAME );
-            placementSourceEnum.Map( PLACEMENT_SOURCE_T::SHEETNAME,       _HKI( "Sheet Name" ) )
-                               .Map( PLACEMENT_SOURCE_T::COMPONENT_CLASS, _HKI( "Component Class" ) )
-                               .Map( PLACEMENT_SOURCE_T::GROUP_PLACEMENT, _HKI( "Group" ) )
-                               .Map( PLACEMENT_SOURCE_T::DESIGN_BLOCK,    _HKI( "Design Block" ) );
+            placementSourceEnum.Map( PLACEMENT_SOURCE_T::SHEETNAME, _HKI( "Sheet Name" ) )
+                    .Map( PLACEMENT_SOURCE_T::COMPONENT_CLASS, _HKI( "Component Class" ) )
+                    .Map( PLACEMENT_SOURCE_T::GROUP_PLACEMENT, _HKI( "Group" ) )
+                    .Map( PLACEMENT_SOURCE_T::DESIGN_BLOCK, _HKI( "Design Block" ) );
         }
 
         PROPERTY_MANAGER& propMgr = PROPERTY_MANAGER::Instance();
@@ -2427,163 +2393,154 @@ static struct ZONE_DESC
         propMgr.InheritsAfter( TYPE_HASH( ZONE ), TYPE_HASH( BOARD_CONNECTED_ITEM ) );
 
         propMgr.ReplaceProperty( TYPE_HASH( BOARD_ITEM ), _HKI( "Position X" ),
-                    new PROPERTY<ZONE, int>( _HKI( "Position X" ),
-                                NO_SETTER( ZONE, int ), static_cast<int ( ZONE::* )() const>( &ZONE::GetX ),
-                                PROPERTY_DISPLAY::PT_COORD, ORIGIN_TRANSFORMS::ABS_X_COORD ) )
-                            .SetIsHiddenFromPropertiesManager();
+                                 new PROPERTY<ZONE, int>( _HKI( "Position X" ), NO_SETTER( ZONE, int ),
+                                                          static_cast<int ( ZONE::* )() const>( &ZONE::GetX ),
+                                                          PROPERTY_DISPLAY::PT_COORD, ORIGIN_TRANSFORMS::ABS_X_COORD ) )
+                .SetIsHiddenFromPropertiesManager();
 
         propMgr.ReplaceProperty( TYPE_HASH( BOARD_ITEM ), _HKI( "Position Y" ),
-                    new PROPERTY<ZONE, int>( _HKI( "Position Y" ),
-                                NO_SETTER( ZONE, int ), static_cast<int ( ZONE::* )() const>( &ZONE::GetY ),
-                                PROPERTY_DISPLAY::PT_COORD, ORIGIN_TRANSFORMS::ABS_Y_COORD ) )
-                            .SetIsHiddenFromPropertiesManager();
+                                 new PROPERTY<ZONE, int>( _HKI( "Position Y" ), NO_SETTER( ZONE, int ),
+                                                          static_cast<int ( ZONE::* )() const>( &ZONE::GetY ),
+                                                          PROPERTY_DISPLAY::PT_COORD, ORIGIN_TRANSFORMS::ABS_Y_COORD ) )
+                .SetIsHiddenFromPropertiesManager();
 
-        auto isCopperZone =
-                []( INSPECTABLE* aItem ) -> bool
-                {
-                    if( ZONE* zone = dynamic_cast<ZONE*>( aItem ) )
-                        return !zone->GetIsRuleArea() && IsCopperLayer( zone->GetFirstLayer() );
+        auto isCopperZone = []( INSPECTABLE* aItem ) -> bool
+        {
+            if( ZONE* zone = dynamic_cast<ZONE*>( aItem ) )
+                return !zone->GetIsRuleArea() && IsCopperLayer( zone->GetFirstLayer() );
 
-                    return false;
-                };
+            return false;
+        };
 
         // Hide net-bearing and hatch/island properties for copper-thieving zones.
         // Same predicate gates both kinds of properties.
-        auto isNonThievingCopperZone =
-                []( INSPECTABLE* aItem ) -> bool
-                {
-                    if( ZONE* zone = dynamic_cast<ZONE*>( aItem ) )
-                    {
-                        return !zone->GetIsRuleArea() && IsCopperLayer( zone->GetFirstLayer() )
-                                                      && !zone->IsCopperThieving();
-                    }
+        auto isNonThievingCopperZone = []( INSPECTABLE* aItem ) -> bool
+        {
+            if( ZONE* zone = dynamic_cast<ZONE*>( aItem ) )
+            {
+                return !zone->GetIsRuleArea() && IsCopperLayer( zone->GetFirstLayer() ) && !zone->IsCopperThieving();
+            }
 
-                    return false;
-                };
+            return false;
+        };
 
-        auto isRuleArea =
-                []( INSPECTABLE* aItem ) -> bool
-                {
-                    if( ZONE* zone = dynamic_cast<ZONE*>( aItem ) )
-                        return zone->GetIsRuleArea();
+        auto isRuleArea = []( INSPECTABLE* aItem ) -> bool
+        {
+            if( ZONE* zone = dynamic_cast<ZONE*>( aItem ) )
+                return zone->GetIsRuleArea();
 
-                    return false;
-                };
+            return false;
+        };
 
-        auto isHatchedFill =
-                []( INSPECTABLE* aItem ) -> bool
-                {
-                    if( ZONE* zone = dynamic_cast<ZONE*>( aItem ) )
-                        return zone->GetFillMode() == ZONE_FILL_MODE::HATCH_PATTERN;
+        auto isHatchedFill = []( INSPECTABLE* aItem ) -> bool
+        {
+            if( ZONE* zone = dynamic_cast<ZONE*>( aItem ) )
+                return zone->GetFillMode() == ZONE_FILL_MODE::HATCH_PATTERN;
 
-                    return false;
-                };
+            return false;
+        };
 
-        auto isThievingFill =
-                []( INSPECTABLE* aItem ) -> bool
-                {
-                    if( ZONE* zone = dynamic_cast<ZONE*>( aItem ) )
-                        return zone->IsCopperThieving();
+        auto isThievingFill = []( INSPECTABLE* aItem ) -> bool
+        {
+            if( ZONE* zone = dynamic_cast<ZONE*>( aItem ) )
+                return zone->IsCopperThieving();
 
-                    return false;
-                };
+            return false;
+        };
 
-        auto isThievingHatch =
-                []( INSPECTABLE* aItem ) -> bool
-                {
-                    if( ZONE* zone = dynamic_cast<ZONE*>( aItem ) )
-                        return zone->IsCopperThieving() && zone->GetThievingPattern() == THIEVING_PATTERN::HATCH;
+        auto isThievingHatch = []( INSPECTABLE* aItem ) -> bool
+        {
+            if( ZONE* zone = dynamic_cast<ZONE*>( aItem ) )
+                return zone->IsCopperThieving() && zone->GetThievingPattern() == THIEVING_PATTERN::HATCH;
 
-                    return false;
-                };
+            return false;
+        };
 
-        auto isThievingNonHatch =
-                []( INSPECTABLE* aItem ) -> bool
-                {
-                    if( ZONE* zone = dynamic_cast<ZONE*>( aItem ) )
-                        return zone->IsCopperThieving() && zone->GetThievingPattern() != THIEVING_PATTERN::HATCH;
+        auto isThievingNonHatch = []( INSPECTABLE* aItem ) -> bool
+        {
+            if( ZONE* zone = dynamic_cast<ZONE*>( aItem ) )
+                return zone->IsCopperThieving() && zone->GetThievingPattern() != THIEVING_PATTERN::HATCH;
 
-                    return false;
-                };
+            return false;
+        };
 
-        auto isAreaBasedIslandRemoval =
-                []( INSPECTABLE* aItem ) -> bool
-                {
-                    if( ZONE* zone = dynamic_cast<ZONE*>( aItem ) )
-                        return zone->GetIslandRemovalMode() == ISLAND_REMOVAL_MODE::AREA;
+        auto isAreaBasedIslandRemoval = []( INSPECTABLE* aItem ) -> bool
+        {
+            if( ZONE* zone = dynamic_cast<ZONE*>( aItem ) )
+                return zone->GetIslandRemovalMode() == ISLAND_REMOVAL_MODE::AREA;
 
-                    return false;
-                };
+            return false;
+        };
 
         // Visible for thieving zones only; ordinary zones use a layer set, not a single layer.
-        propMgr.ReplaceProperty( TYPE_HASH( BOARD_CONNECTED_ITEM ), _HKI( "Layer" ),
-                    new PROPERTY_ENUM<ZONE, PCB_LAYER_ID>( _HKI( "Layer" ),
-                                &ZONE::SetLayer, &ZONE::GetLayer ) )
-                            .SetAvailableFunc( isThievingFill );
+        propMgr.ReplaceProperty(
+                       TYPE_HASH( BOARD_CONNECTED_ITEM ), _HKI( "Layer" ),
+                       new PROPERTY_ENUM<ZONE, PCB_LAYER_ID>( _HKI( "Layer" ), &ZONE::SetLayer, &ZONE::GetLayer ) )
+                .SetAvailableFunc( isThievingFill );
 
         propMgr.OverrideAvailability( TYPE_HASH( ZONE ), TYPE_HASH( BOARD_CONNECTED_ITEM ), _HKI( "Net" ),
                                       isNonThievingCopperZone );
         propMgr.OverrideAvailability( TYPE_HASH( ZONE ), TYPE_HASH( BOARD_CONNECTED_ITEM ), _HKI( "Net Class" ),
                                       isNonThievingCopperZone );
 
-        propMgr.AddProperty( new PROPERTY<ZONE, unsigned>( _HKI( "Priority" ),
-                    &ZONE::SetAssignedPriority, &ZONE::GetAssignedPriority ) )
+        propMgr.AddProperty( new PROPERTY<ZONE, unsigned>( _HKI( "Priority" ), &ZONE::SetAssignedPriority,
+                                                           &ZONE::GetAssignedPriority ) )
                 .SetAvailableFunc( isCopperZone );
 
-        propMgr.AddProperty( new PROPERTY<ZONE, wxString>( _HKI( "Name" ),
-                    &ZONE::SetZoneName, &ZONE::GetZoneName ) );
+        propMgr.AddProperty( new PROPERTY<ZONE, wxString>( _HKI( "Name" ), &ZONE::SetZoneName, &ZONE::GetZoneName ) );
 
         const wxString groupKeepout = _HKI( "Keepout" );
 
-        propMgr.AddProperty( new PROPERTY<ZONE, bool>( _HKI( "Keep Out Tracks" ),
-                    &ZONE::SetDoNotAllowTracks, &ZONE::GetDoNotAllowTracks ),
-                    groupKeepout )
+        propMgr.AddProperty( new PROPERTY<ZONE, bool>( _HKI( "Keep Out Tracks" ), &ZONE::SetDoNotAllowTracks,
+                                                       &ZONE::GetDoNotAllowTracks ),
+                             groupKeepout )
                 .SetAvailableFunc( isRuleArea )
                 .SetIsCopyable();
 
-        propMgr.AddProperty( new PROPERTY<ZONE, bool>( _HKI( "Keep Out Vias" ),
-                    &ZONE::SetDoNotAllowVias, &ZONE::GetDoNotAllowVias ),
-                    groupKeepout )
+        propMgr.AddProperty( new PROPERTY<ZONE, bool>( _HKI( "Keep Out Vias" ), &ZONE::SetDoNotAllowVias,
+                                                       &ZONE::GetDoNotAllowVias ),
+                             groupKeepout )
                 .SetAvailableFunc( isRuleArea )
                 .SetIsCopyable();
 
-        propMgr.AddProperty( new PROPERTY<ZONE, bool>( _HKI( "Keep Out Pads" ),
-                    &ZONE::SetDoNotAllowPads, &ZONE::GetDoNotAllowPads ),
-                    groupKeepout )
+        propMgr.AddProperty( new PROPERTY<ZONE, bool>( _HKI( "Keep Out Pads" ), &ZONE::SetDoNotAllowPads,
+                                                       &ZONE::GetDoNotAllowPads ),
+                             groupKeepout )
                 .SetAvailableFunc( isRuleArea )
                 .SetIsCopyable();
 
-        propMgr.AddProperty( new PROPERTY<ZONE, bool>( _HKI( "Keep Out Zone Fills" ),
-                    &ZONE::SetDoNotAllowZoneFills, &ZONE::GetDoNotAllowZoneFills ),
-                    groupKeepout )
+        propMgr.AddProperty( new PROPERTY<ZONE, bool>( _HKI( "Keep Out Zone Fills" ), &ZONE::SetDoNotAllowZoneFills,
+                                                       &ZONE::GetDoNotAllowZoneFills ),
+                             groupKeepout )
                 .SetAvailableFunc( isRuleArea )
                 .SetIsCopyable();
 
-        propMgr.AddProperty( new PROPERTY<ZONE, bool>( _HKI( "Keep Out Footprints" ),
-                    &ZONE::SetDoNotAllowFootprints, &ZONE::GetDoNotAllowFootprints ),
-                    groupKeepout )
+        propMgr.AddProperty( new PROPERTY<ZONE, bool>( _HKI( "Keep Out Footprints" ), &ZONE::SetDoNotAllowFootprints,
+                                                       &ZONE::GetDoNotAllowFootprints ),
+                             groupKeepout )
                 .SetAvailableFunc( isRuleArea )
                 .SetIsCopyable();
 
         const wxString groupPlacement = _HKI( "Placement" );
 
-        propMgr.AddProperty( new PROPERTY<ZONE, bool>( _HKI( "Enable" ),
-                    &ZONE::SetPlacementAreaEnabled, &ZONE::GetPlacementAreaEnabled ),
-                    groupPlacement )
+        propMgr.AddProperty( new PROPERTY<ZONE, bool>( _HKI( "Enable" ), &ZONE::SetPlacementAreaEnabled,
+                                                       &ZONE::GetPlacementAreaEnabled ),
+                             groupPlacement )
                 .SetAvailableFunc( isRuleArea );
 
         propMgr.AddProperty( new PROPERTY_ENUM<ZONE, PLACEMENT_SOURCE_T>( _HKI( "Source Type" ),
-                    &ZONE::SetPlacementAreaSourceType, &ZONE::GetPlacementAreaSourceType ),
-                    groupPlacement )
+                                                                          &ZONE::SetPlacementAreaSourceType,
+                                                                          &ZONE::GetPlacementAreaSourceType ),
+                             groupPlacement )
                 .SetAvailableFunc(
                         [&]( INSPECTABLE* aItem )
                         {
                             return isRuleArea( aItem ) && static_cast<ZONE*>( aItem )->GetPlacementAreaEnabled();
                         } );
 
-        propMgr.AddProperty( new PROPERTY<ZONE, wxString>( _HKI( "Source Name" ),
-                    &ZONE::SetPlacementAreaSource, &ZONE::GetPlacementAreaSource ),
-                    groupPlacement )
+        propMgr.AddProperty( new PROPERTY<ZONE, wxString>( _HKI( "Source Name" ), &ZONE::SetPlacementAreaSource,
+                                                           &ZONE::GetPlacementAreaSource ),
+                             groupPlacement )
                 .SetAvailableFunc(
                         [&]( INSPECTABLE* aItem )
                         {
@@ -2593,81 +2550,79 @@ static struct ZONE_DESC
 
         const wxString groupFill = _HKI( "Fill Style" );
 
-        propMgr.AddProperty( new PROPERTY_ENUM<ZONE, ZONE_FILL_MODE>( _HKI( "Fill Mode" ),
-                    &ZONE::SetFillMode, &ZONE::GetFillMode ),
-                    groupFill )
+        propMgr.AddProperty( new PROPERTY_ENUM<ZONE, ZONE_FILL_MODE>( _HKI( "Fill Mode" ), &ZONE::SetFillMode,
+                                                                      &ZONE::GetFillMode ),
+                             groupFill )
                 .SetAvailableFunc( isCopperZone )
                 .SetIsCopyable();
 
-        propMgr.AddProperty( new PROPERTY<ZONE, EDA_ANGLE>( _HKI( "Hatch Orientation" ),
-                    &ZONE::SetHatchOrientation, &ZONE::GetHatchOrientation, PROPERTY_DISPLAY::PT_DEGREE ),
-                    groupFill )
+        propMgr.AddProperty( new PROPERTY<ZONE, EDA_ANGLE>( _HKI( "Hatch Orientation" ), &ZONE::SetHatchOrientation,
+                                                            &ZONE::GetHatchOrientation, PROPERTY_DISPLAY::PT_DEGREE ),
+                             groupFill )
                 .SetAvailableFunc( isNonThievingCopperZone )
                 .SetWriteableFunc( isHatchedFill )
                 .SetIsCopyable();
 
-        auto atLeastMinWidthValidator =
-                []( const wxAny&& aValue, EDA_ITEM* aZone ) -> VALIDATOR_RESULT
-                {
-                    int   val = aValue.As<int>();
-                    ZONE* zone = dynamic_cast<ZONE*>( aZone );
-                    wxCHECK( zone, std::nullopt );
+        auto atLeastMinWidthValidator = []( const wxAny&& aValue, EDA_ITEM* aZone ) -> VALIDATOR_RESULT
+        {
+            int   val = aValue.As<int>();
+            ZONE* zone = dynamic_cast<ZONE*>( aZone );
+            wxCHECK( zone, std::nullopt );
 
-                    if( val < zone->GetMinThickness() )
-                        return std::make_unique<VALIDATION_ERROR_MSG>( _( "Cannot be less than zone minimum width" ) );
+            if( val < zone->GetMinThickness() )
+                return std::make_unique<VALIDATION_ERROR_MSG>( _( "Cannot be less than zone minimum width" ) );
 
-                    return std::nullopt;
-                };
+            return std::nullopt;
+        };
 
-        propMgr.AddProperty( new PROPERTY<ZONE, int>( _HKI( "Hatch Width" ),
-                    &ZONE::SetHatchThickness, &ZONE::GetHatchThickness, PROPERTY_DISPLAY::PT_SIZE ),
-                    groupFill )
-                .SetAvailableFunc( isNonThievingCopperZone )
-                .SetWriteableFunc( isHatchedFill )
-                .SetValidator( atLeastMinWidthValidator )
-                .SetIsCopyable();
-
-        propMgr.AddProperty( new PROPERTY<ZONE, int>( _HKI( "Hatch Gap" ),
-                    &ZONE::SetHatchGap, &ZONE::GetHatchGap, PROPERTY_DISPLAY::PT_SIZE ),
-                    groupFill )
+        propMgr.AddProperty( new PROPERTY<ZONE, int>( _HKI( "Hatch Width" ), &ZONE::SetHatchThickness,
+                                                      &ZONE::GetHatchThickness, PROPERTY_DISPLAY::PT_SIZE ),
+                             groupFill )
                 .SetAvailableFunc( isNonThievingCopperZone )
                 .SetWriteableFunc( isHatchedFill )
                 .SetValidator( atLeastMinWidthValidator )
                 .SetIsCopyable();
 
-        propMgr.AddProperty( new PROPERTY<ZONE, double>( _HKI( "Hatch Minimum Hole Ratio" ),
-                     &ZONE::SetHatchHoleMinArea, &ZONE::GetHatchHoleMinArea ),
-                     groupFill )
+        propMgr.AddProperty( new PROPERTY<ZONE, int>( _HKI( "Hatch Gap" ), &ZONE::SetHatchGap, &ZONE::GetHatchGap,
+                                                      PROPERTY_DISPLAY::PT_SIZE ),
+                             groupFill )
+                .SetAvailableFunc( isNonThievingCopperZone )
+                .SetWriteableFunc( isHatchedFill )
+                .SetValidator( atLeastMinWidthValidator )
+                .SetIsCopyable();
+
+        propMgr.AddProperty( new PROPERTY<ZONE, double>( _HKI( "Hatch Minimum Hole Ratio" ), &ZONE::SetHatchHoleMinArea,
+                                                         &ZONE::GetHatchHoleMinArea ),
+                             groupFill )
                 .SetAvailableFunc( isNonThievingCopperZone )
                 .SetWriteableFunc( isHatchedFill )
                 .SetValidator( PROPERTY_VALIDATORS::PositiveRatioValidator )
                 .SetIsCopyable();
 
         // TODO: Smoothing effort needs to change to enum (in dialog too)
-        propMgr.AddProperty( new PROPERTY<ZONE, int>( _HKI( "Smoothing Effort" ),
-                    &ZONE::SetHatchSmoothingLevel, &ZONE::GetHatchSmoothingLevel ),
-                    groupFill )
+        propMgr.AddProperty( new PROPERTY<ZONE, int>( _HKI( "Smoothing Effort" ), &ZONE::SetHatchSmoothingLevel,
+                                                      &ZONE::GetHatchSmoothingLevel ),
+                             groupFill )
                 .SetAvailableFunc( isNonThievingCopperZone )
                 .SetWriteableFunc( isHatchedFill )
                 .SetIsCopyable();
 
-        propMgr.AddProperty( new PROPERTY<ZONE, double>( _HKI( "Smoothing Amount" ),
-                    &ZONE::SetHatchSmoothingValue, &ZONE::GetHatchSmoothingValue ),
-                    groupFill )
+        propMgr.AddProperty( new PROPERTY<ZONE, double>( _HKI( "Smoothing Amount" ), &ZONE::SetHatchSmoothingValue,
+                                                         &ZONE::GetHatchSmoothingValue ),
+                             groupFill )
                 .SetAvailableFunc( isNonThievingCopperZone )
                 .SetWriteableFunc( isHatchedFill )
                 .SetIsCopyable();
 
-        propMgr.AddProperty( new PROPERTY_ENUM<ZONE, THIEVING_PATTERN>( _HKI( "Thieving Pattern" ),
-                    &ZONE::SetThievingPattern, &ZONE::GetThievingPattern ),
-                    groupFill )
+        propMgr.AddProperty( new PROPERTY_ENUM<ZONE, THIEVING_PATTERN>(
+                                     _HKI( "Thieving Pattern" ), &ZONE::SetThievingPattern, &ZONE::GetThievingPattern ),
+                             groupFill )
                 .SetAvailableFunc( isThievingFill )
                 .SetIsCopyable();
 
-        propMgr.AddProperty( new PROPERTY<ZONE, int>( _HKI( "Thieving Element Size" ),
-                    &ZONE::SetThievingElementSize, &ZONE::GetThievingElementSize,
-                    PROPERTY_DISPLAY::PT_SIZE ),
-                    groupFill )
+        propMgr.AddProperty( new PROPERTY<ZONE, int>( _HKI( "Thieving Element Size" ), &ZONE::SetThievingElementSize,
+                                                      &ZONE::GetThievingElementSize, PROPERTY_DISPLAY::PT_SIZE ),
+                             groupFill )
                 .SetAvailableFunc( isThievingFill )
                 .SetWriteableFunc( isThievingNonHatch )
                 .SetValidator( PROPERTY_VALIDATORS::PositiveIntValidator )
@@ -2675,44 +2630,44 @@ static struct ZONE_DESC
 
         // Gap is meaningful for all three patterns: edge-to-edge spacing between
         // adjacent stamps for dots/squares, line-to-line edge spacing for hatch.
-        propMgr.AddProperty( new PROPERTY<ZONE, int>( _HKI( "Thieving Gap" ),
-                    &ZONE::SetThievingGap, &ZONE::GetThievingGap, PROPERTY_DISPLAY::PT_SIZE ),
-                    groupFill )
+        propMgr.AddProperty( new PROPERTY<ZONE, int>( _HKI( "Thieving Gap" ), &ZONE::SetThievingGap,
+                                                      &ZONE::GetThievingGap, PROPERTY_DISPLAY::PT_SIZE ),
+                             groupFill )
                 .SetAvailableFunc( isThievingFill )
                 .SetValidator( PROPERTY_VALIDATORS::PositiveIntValidator )
                 .SetIsCopyable();
 
-        propMgr.AddProperty( new PROPERTY<ZONE, int>( _HKI( "Thieving Line Width" ),
-                    &ZONE::SetThievingLineWidth, &ZONE::GetThievingLineWidth,
-                    PROPERTY_DISPLAY::PT_SIZE ),
-                    groupFill )
+        propMgr.AddProperty( new PROPERTY<ZONE, int>( _HKI( "Thieving Line Width" ), &ZONE::SetThievingLineWidth,
+                                                      &ZONE::GetThievingLineWidth, PROPERTY_DISPLAY::PT_SIZE ),
+                             groupFill )
                 .SetAvailableFunc( isThievingFill )
                 .SetWriteableFunc( isThievingHatch )
                 .SetValidator( PROPERTY_VALIDATORS::PositiveIntValidator )
                 .SetIsCopyable();
 
-        propMgr.AddProperty( new PROPERTY<ZONE, bool>( _HKI( "Thieving Stagger" ),
-                    &ZONE::SetThievingStagger, &ZONE::GetThievingStagger ),
-                    groupFill )
+        propMgr.AddProperty( new PROPERTY<ZONE, bool>( _HKI( "Thieving Stagger" ), &ZONE::SetThievingStagger,
+                                                       &ZONE::GetThievingStagger ),
+                             groupFill )
                 .SetAvailableFunc( isThievingFill )
                 .SetIsCopyable();
 
-        propMgr.AddProperty( new PROPERTY<ZONE, EDA_ANGLE>( _HKI( "Thieving Orientation" ),
-                    &ZONE::SetThievingOrientation, &ZONE::GetThievingOrientation,
-                    PROPERTY_DISPLAY::PT_DEGREE ),
-                    groupFill )
+        propMgr.AddProperty(
+                       new PROPERTY<ZONE, EDA_ANGLE>( _HKI( "Thieving Orientation" ), &ZONE::SetThievingOrientation,
+                                                      &ZONE::GetThievingOrientation, PROPERTY_DISPLAY::PT_DEGREE ),
+                       groupFill )
                 .SetAvailableFunc( isThievingFill )
                 .SetIsCopyable();
 
         propMgr.AddProperty( new PROPERTY_ENUM<ZONE, ISLAND_REMOVAL_MODE>( _HKI( "Remove Islands" ),
-                    &ZONE::SetIslandRemovalMode, &ZONE::GetIslandRemovalMode ),
-                    groupFill )
+                                                                           &ZONE::SetIslandRemovalMode,
+                                                                           &ZONE::GetIslandRemovalMode ),
+                             groupFill )
                 .SetAvailableFunc( isNonThievingCopperZone )
                 .SetIsCopyable();
 
-        propMgr.AddProperty( new PROPERTY<ZONE, long long int>( _HKI( "Minimum Island Area" ),
-                    &ZONE::SetMinIslandArea, &ZONE::GetMinIslandArea, PROPERTY_DISPLAY::PT_AREA ),
-                    groupFill )
+        propMgr.AddProperty( new PROPERTY<ZONE, long long int>( _HKI( "Minimum Island Area" ), &ZONE::SetMinIslandArea,
+                                                                &ZONE::GetMinIslandArea, PROPERTY_DISPLAY::PT_AREA ),
+                             groupFill )
                 .SetAvailableFunc( isNonThievingCopperZone )
                 .SetWriteableFunc( isAreaBasedIslandRemoval )
                 .SetIsCopyable();
@@ -2722,15 +2677,16 @@ static struct ZONE_DESC
         constexpr int maxClearance = pcbIUScale.mmToIU( ZONE_CLEARANCE_MAX_VALUE_MM );
         constexpr int minMinWidth = pcbIUScale.mmToIU( ZONE_THICKNESS_MIN_VALUE_MM );
 
-        propMgr.AddProperty( new PROPERTY<ZONE, std::optional<int>>( _HKI( "Clearance" ),
-                    &ZONE::SetLocalClearance, &ZONE::GetLocalClearance, PROPERTY_DISPLAY::PT_SIZE ),
-                    groupElectrical )
+        propMgr.AddProperty( new PROPERTY<ZONE, std::optional<int>>( _HKI( "Clearance" ), &ZONE::SetLocalClearance,
+                                                                     &ZONE::GetLocalClearance,
+                                                                     PROPERTY_DISPLAY::PT_SIZE ),
+                             groupElectrical )
                 .SetAvailableFunc( isCopperZone )
                 .SetValidator( PROPERTY_VALIDATORS::RangeIntValidator<0, maxClearance> );
 
-        propMgr.AddProperty( new PROPERTY<ZONE, int>( _HKI( "Minimum Width" ),
-                    &ZONE::SetMinThickness, &ZONE::GetMinThickness, PROPERTY_DISPLAY::PT_SIZE ),
-                    groupElectrical )
+        propMgr.AddProperty( new PROPERTY<ZONE, int>( _HKI( "Minimum Width" ), &ZONE::SetMinThickness,
+                                                      &ZONE::GetMinThickness, PROPERTY_DISPLAY::PT_SIZE ),
+                             groupElectrical )
                 .SetAvailableFunc( isCopperZone )
                 .SetValidator( PROPERTY_VALIDATORS::RangeIntValidator<minMinWidth, INT_MAX> );
 
@@ -2738,20 +2694,21 @@ static struct ZONE_DESC
         // Thieving zones are netless and explicitly use ZONE_CONNECTION::NONE,
         // so hide these for them while keeping them visible for solid + hatched zones.
 
-        propMgr.AddProperty( new PROPERTY_ENUM<ZONE, ZONE_CONNECTION>( _HKI( "Pad Connections" ),
-                    &ZONE::SetPadConnection, &ZONE::GetPadConnection ),
-                    groupElectrical )
+        propMgr.AddProperty( new PROPERTY_ENUM<ZONE, ZONE_CONNECTION>(
+                                     _HKI( "Pad Connections" ), &ZONE::SetPadConnection, &ZONE::GetPadConnection ),
+                             groupElectrical )
                 .SetAvailableFunc( isNonThievingCopperZone );
 
-        propMgr.AddProperty( new PROPERTY<ZONE, int>( _HKI( "Thermal Relief Gap" ),
-                    &ZONE::SetThermalReliefGap, &ZONE::GetThermalReliefGap, PROPERTY_DISPLAY::PT_SIZE ),
-                    groupElectrical )
+        propMgr.AddProperty( new PROPERTY<ZONE, int>( _HKI( "Thermal Relief Gap" ), &ZONE::SetThermalReliefGap,
+                                                      &ZONE::GetThermalReliefGap, PROPERTY_DISPLAY::PT_SIZE ),
+                             groupElectrical )
                 .SetAvailableFunc( isNonThievingCopperZone )
                 .SetValidator( PROPERTY_VALIDATORS::PositiveIntValidator );
 
         propMgr.AddProperty( new PROPERTY<ZONE, int>( _HKI( "Thermal Relief Spoke Width" ),
-                    &ZONE::SetThermalReliefSpokeWidth, &ZONE::GetThermalReliefSpokeWidth, PROPERTY_DISPLAY::PT_SIZE ),
-                    groupElectrical )
+                                                      &ZONE::SetThermalReliefSpokeWidth,
+                                                      &ZONE::GetThermalReliefSpokeWidth, PROPERTY_DISPLAY::PT_SIZE ),
+                             groupElectrical )
                 .SetAvailableFunc( isNonThievingCopperZone )
                 .SetValidator( atLeastMinWidthValidator );
     }

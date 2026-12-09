@@ -70,7 +70,9 @@ bool BoardHasConstraints( BOARD* aBoard )
     return aBoard->IsFootprintHolder()
            && std::ranges::any_of( aBoard->Footprints(),
                                    []( const FOOTPRINT* aFootprint )
-                                   { return !aFootprint->Constraints().empty(); } );
+                                   {
+                                       return !aFootprint->Constraints().empty();
+                                   } );
 }
 
 
@@ -157,9 +159,9 @@ struct CONSTRAINT_GRAPH
 // constraint that cannot be satisfied -- it has no members, or a member that does not resolve to a
 // constrainable item (a shape or dimension) -- is recorded there (error state), since such a
 // constraint never reaches the solver's per-cluster mapping where the remaining error cases are caught.
-static CONSTRAINT_GRAPH
-buildShapeConstraintMap( BOARD* aBoard, const std::vector<PCB_CONSTRAINT*>& aConstraints,
-                         std::vector<KIID>* aErrored = nullptr, const std::unordered_set<KIID>* aOnBoard = nullptr )
+static CONSTRAINT_GRAPH buildShapeConstraintMap( BOARD* aBoard, const std::vector<PCB_CONSTRAINT*>& aConstraints,
+                                                 std::vector<KIID>*              aErrored = nullptr,
+                                                 const std::unordered_set<KIID>* aOnBoard = nullptr )
 {
     CONSTRAINT_GRAPH                                        graph;
     std::unordered_map<KIID, std::vector<PCB_CONSTRAINT*>>& map = graph.byMember;
@@ -220,10 +222,10 @@ buildShapeConstraintMap( BOARD* aBoard, const std::vector<PCB_CONSTRAINT*>& aCon
 
 // Walk the connected component (shapes + constraints) that contains @p aSeed.  Shapes reached are
 // added to @p aVisited when provided, so a caller iterating seeds can skip an already-walked one.
-static void collectConstraintCluster(
-        const CONSTRAINT_GRAPH& aGraph, const KIID& aSeed,
-        std::unordered_set<KIID>& aClusterShapes, std::vector<PCB_CONSTRAINT*>& aClusterConstraints,
-        std::set<KIID>* aVisited = nullptr )
+static void collectConstraintCluster( const CONSTRAINT_GRAPH& aGraph, const KIID& aSeed,
+                                      std::unordered_set<KIID>&     aClusterShapes,
+                                      std::vector<PCB_CONSTRAINT*>& aClusterConstraints,
+                                      std::set<KIID>*               aVisited = nullptr )
 {
     std::set<KIID>    used;
     std::vector<KIID> frontier{ aSeed };
@@ -292,8 +294,7 @@ static std::vector<PCB_SHAPE*> resolveClusterShapes( BOARD* aBoard, const std::u
 }
 
 
-static std::vector<PCB_DIMENSION_BASE*> resolveClusterDimensions( BOARD* aBoard,
-                                                                  const std::unordered_set<KIID>& aIds,
+static std::vector<PCB_DIMENSION_BASE*> resolveClusterDimensions( BOARD* aBoard, const std::unordered_set<KIID>& aIds,
                                                                   const std::unordered_set<KIID>* aOnBoard = nullptr )
 {
     return resolveClusterItems<PCB_DIMENSION_BASE>( aBoard, aIds, aOnBoard );
@@ -444,7 +445,7 @@ void BOARD_CONSTRAINT_ADAPTER::ApplyReferenceValues( const std::function<void( B
 
         const PCB_SHAPE*      shape = it->second.shape;
         std::optional<double> value;
-        double                tol = 1.0;   // IU for a length/radius; degrees for an angle
+        double                tol = 1.0; // IU for a length/radius; degrees for an angle
 
         // Measure from the shape geometry Apply() just wrote, not the solver param, so a settled
         // solve re-measures the same rounded value and never churns undo.
@@ -492,9 +493,7 @@ void BOARD_CONSTRAINT_ADAPTER::ApplyReferenceValues( const std::function<void( B
 
             break;
 
-        case PCB_CONSTRAINT_TYPE::FIXED_RADIUS:
-            value = shape->GetRadius();
-            break;
+        case PCB_CONSTRAINT_TYPE::FIXED_RADIUS: value = shape->GetRadius(); break;
 
         case PCB_CONSTRAINT_TYPE::ANGULAR_DIMENSION:
         {
@@ -519,8 +518,7 @@ void BOARD_CONSTRAINT_ADAPTER::ApplyReferenceValues( const std::function<void( B
             tol = 1e-3;
             break;
 
-        default:
-            break;
+        default: break;
         }
 
         if( !value )
@@ -550,8 +548,8 @@ BOARD_CONSTRAINT_ADAPTER::ANCHOR_PARAMS BOARD_CONSTRAINT_ADAPTER::anchorParams( 
 
     // Segment bezier and dimension point-pair store endpoints in startX and endX while a circle or
     // closed ellipse parks its centre in startX instead so those kinds must never alias endpoints
-    bool hasEndpoints = vars.kind == SHAPE_KIND::SEGMENT || vars.kind == SHAPE_KIND::BEZIER
-                        || vars.kind == SHAPE_KIND::POINT_PAIR;
+    bool hasEndpoints =
+            vars.kind == SHAPE_KIND::SEGMENT || vars.kind == SHAPE_KIND::BEZIER || vars.kind == SHAPE_KIND::POINT_PAIR;
 
     // Consecutive x and y pair for these kinds
     auto pairAt = []( int aXIndex ) -> ANCHOR_PARAMS
@@ -629,7 +627,7 @@ BOARD_CONSTRAINT_ADAPTER::orthogonalDimensionForMembers( const std::vector<CONST
     auto it = m_shapeVars.find( aMembers[0].m_item );
 
     if( it == m_shapeVars.end() || it->second.kind != SHAPE_KIND::POINT_PAIR || !it->second.dimension
-            || it->second.dimension->Type() != PCB_DIM_ORTHOGONAL_T )
+        || it->second.dimension->Type() != PCB_DIM_ORTHOGONAL_T )
     {
         return nullptr;
     }
@@ -843,7 +841,7 @@ bool BOARD_CONSTRAINT_ADAPTER::Build( const std::vector<PCB_SHAPE*>&          aS
         }
         else
         {
-            continue;   // other shapes are not mapped
+            continue; // other shapes are not mapped
         }
 
         // Freeze a locked or caller-pinned shape's whole span so the solver moves only the rest of
@@ -875,8 +873,7 @@ bool BOARD_CONSTRAINT_ADAPTER::Build( const std::vector<PCB_SHAPE*>&          aS
             pushParam( normalizeY( dimension->GetEnd().y ) );
             break;
 
-        default:
-            break;
+        default: break;
         }
 
         m_shapeVars[dimension->m_Uuid] = vars;
@@ -936,7 +933,7 @@ bool BOARD_CONSTRAINT_ADAPTER::Build( const std::vector<PCB_SHAPE*>&          aS
         auto it = m_shapeVars.find( aMember.m_item );
 
         if( it == m_shapeVars.end() || it->second.kind != SHAPE_KIND::SEGMENT
-                || aMember.m_anchor != CONSTRAINT_ANCHOR::WHOLE )
+            || aMember.m_anchor != CONSTRAINT_ANCHOR::WHOLE )
         {
             return false;
         }
@@ -952,8 +949,7 @@ bool BOARD_CONSTRAINT_ADAPTER::Build( const std::vector<PCB_SHAPE*>&          aS
     {
         auto it = m_shapeVars.find( aMember.m_item );
 
-        if( it == m_shapeVars.end()
-                || ( it->second.kind != SHAPE_KIND::CIRCLE && it->second.kind != SHAPE_KIND::ARC ) )
+        if( it == m_shapeVars.end() || ( it->second.kind != SHAPE_KIND::CIRCLE && it->second.kind != SHAPE_KIND::ARC ) )
         {
             return false;
         }
@@ -1097,7 +1093,7 @@ bool BOARD_CONSTRAINT_ADAPTER::Build( const std::vector<PCB_SHAPE*>&          aS
                 fixedParams.insert( a.y );
                 groundedPositions.insert( a.x );
                 groundedPositions.insert( a.y );
-                mapped = true;   // enforced by omission from the unknowns, not a solver constraint
+                mapped = true; // enforced by omission from the unknowns, not a solver constraint
             }
 
             break;
@@ -1247,16 +1243,15 @@ bool BOARD_CONSTRAINT_ADAPTER::Build( const std::vector<PCB_SHAPE*>&          aS
                         double sign = gap >= 0.0 ? 1.0 : -1.0;
                         int    len = pushConstant( sign * *constraint->GetValue() );
 
-                        m_gcs->addConstraintDifference( &m_params[aAxis], &m_params[bAxis],
-                                                        &m_params[len], tag, constraint->IsDriving() );
+                        m_gcs->addConstraintDifference( &m_params[aAxis], &m_params[bAxis], &m_params[len], tag,
+                                                        constraint->IsDriving() );
                     }
                     else
                     {
                         GCS::Point pa = pointFor( a );
                         GCS::Point pb = pointFor( b );
                         int        len = pushConstant( *constraint->GetValue() );
-                        m_gcs->addConstraintP2PDistance( pa, pb, &m_params[len], tag,
-                                                         constraint->IsDriving() );
+                        m_gcs->addConstraintP2PDistance( pa, pb, &m_params[len], tag, constraint->IsDriving() );
                     }
 
                     recordReferenceValue( constraint );
@@ -1333,8 +1328,8 @@ bool BOARD_CONSTRAINT_ADAPTER::Build( const std::vector<PCB_SHAPE*>&          aS
         {
             GCS::Line l1, l2;
 
-            if( members.size() == 2 && constraint->HasValue() && lineFor( members[0], l1 )
-                    && lineFor( members[1], l2 ) && !isDegenerateLine( l1 ) && !isDegenerateLine( l2 ) )
+            if( members.size() == 2 && constraint->HasValue() && lineFor( members[0], l1 ) && lineFor( members[1], l2 )
+                && !isDegenerateLine( l1 ) && !isDegenerateLine( l2 ) )
             {
                 int angle = pushParam( directedAngleForCorner( l1, l2, *constraint->GetValue() ) );
                 fixedParams.insert( angle );
@@ -1352,18 +1347,18 @@ bool BOARD_CONSTRAINT_ADAPTER::Build( const std::vector<PCB_SHAPE*>&          aS
 
             // A value outside (0, 360) is a degenerate sweep (from a corrupt file or the API); leave
             // it unmapped so it reads as errored rather than merging the endpoints.
-            bool validSweep = constraint->HasValue() && *constraint->GetValue() > 0.0
-                              && *constraint->GetValue() < 360.0;
+            bool validSweep =
+                    constraint->HasValue() && *constraint->GetValue() > 0.0 && *constraint->GetValue() < 360.0;
 
             if( vit != m_shapeVars.end() && vit->second.kind == SHAPE_KIND::ARC && validSweep )
             {
                 const SHAPE_VARS& vars = vit->second;
-                double target = arcSweepTarget( m_params[vars.startAngle], m_params[vars.endAngle],
-                                                *constraint->GetValue() );
-                int    tgt = pushParam( target );
+                double            target =
+                        arcSweepTarget( m_params[vars.startAngle], m_params[vars.endAngle], *constraint->GetValue() );
+                int tgt = pushParam( target );
                 fixedParams.insert( tgt );
-                m_gcs->addConstraintDifference( &m_params[vars.startAngle], &m_params[vars.endAngle],
-                                                &m_params[tgt], tag, constraint->IsDriving() );
+                m_gcs->addConstraintDifference( &m_params[vars.startAngle], &m_params[vars.endAngle], &m_params[tgt],
+                                                tag, constraint->IsDriving() );
                 recordReferenceValue( constraint );
                 mapped = true;
             }
@@ -1412,8 +1407,7 @@ bool BOARD_CONSTRAINT_ADAPTER::Build( const std::vector<PCB_SHAPE*>&          aS
             break;
         }
 
-        default:
-            break;   // UNDEFINED and point-anchored families handled elsewhere
+        default: break; // UNDEFINED and point-anchored families handled elsewhere
         }
 
         // An unmappable constraint (wrong member count/kind for its type) is skipped so it cannot
@@ -1459,8 +1453,7 @@ bool BOARD_CONSTRAINT_ADAPTER::Build( const std::vector<PCB_SHAPE*>&          aS
 
             break;
 
-        default:
-            break;
+        default: break;
         }
 
         tag++;
@@ -1480,7 +1473,7 @@ bool BOARD_CONSTRAINT_ADAPTER::Build( const std::vector<PCB_SHAPE*>&          aS
     for( PCB_CONSTRAINT* constraint : aConstraints )
     {
         if( unmappedConstraints.contains( constraint->m_Uuid ) )
-            continue;   // an unmapped constraint enforces nothing, so it references no param
+            continue; // an unmapped constraint enforces nothing, so it references no param
 
         for( const CONSTRAINT_MEMBER& member : constraint->GetMembers() )
         {
@@ -2018,9 +2011,7 @@ BOARD_CONSTRAINT_ADAPTER::collectRigidState( const std::set<KIID>& aEditedShapes
 
             break;
 
-        case SHAPE_KIND::PAD_CENTER:
-            addPoint( vars.startX );
-            break;
+        case SHAPE_KIND::PAD_CENTER: addPoint( vars.startX ); break;
         }
     }
 
@@ -2355,8 +2346,7 @@ std::optional<VECTOR2I> BOARD_CONSTRAINT_ADAPTER::AnchorPosition( const CONSTRAI
     if( !params.IsValid() )
         return std::nullopt;
 
-    return VECTOR2I( KiROUND( denormalizeX( m_params[params.x] ) ),
-                     KiROUND( denormalizeY( m_params[params.y] ) ) );
+    return VECTOR2I( KiROUND( denormalizeX( m_params[params.x] ) ), KiROUND( denormalizeY( m_params[params.y] ) ) );
 }
 
 
@@ -2443,20 +2433,19 @@ int BOARD_CONSTRAINT_ADAPTER::DropStaleRelations()
 
 bool BOARD_CONSTRAINT_ADAPTER::QuantizedRelationsSatisfied()
 {
-    SNAPSHOT snapshot = Snapshot();
+    SNAPSHOT      snapshot = Snapshot();
     std::set<int> xParams;
     std::set<int> yParams;
     std::set<int> radiusParams;
 
-    const auto addPoint =
-            [&]( int aX )
-            {
-                if( aX >= 0 )
-                {
-                    xParams.insert( aX );
-                    yParams.insert( aX + 1 );
-                }
-            };
+    const auto addPoint = [&]( int aX )
+    {
+        if( aX >= 0 )
+        {
+            xParams.insert( aX );
+            yParams.insert( aX + 1 );
+        }
+    };
 
     for( const auto& [kiid, vars] : m_shapeVars )
     {
@@ -2703,9 +2692,7 @@ void BOARD_CONSTRAINT_ADAPTER::pinUneditedShapes( const std::set<KIID>& aEdited,
 
             break;
 
-        case SHAPE_KIND::PAD_CENTER:
-            softPinPoint( vars.startX, aTag, STAY_PUT_WEIGHT );
-            break;
+        case SHAPE_KIND::PAD_CENTER: softPinPoint( vars.startX, aTag, STAY_PUT_WEIGHT ); break;
         }
     }
 }
@@ -2869,7 +2856,7 @@ std::vector<PCB_SHAPE*> BOARD_CONSTRAINT_ADAPTER::Apply( const std::function<voi
             if( radial )
                 radial->SetTextPos( radial->GetTextPos() + radial->GetKnee() - oldKnee );
 
-            vars.dimension->Update();   // SetStart/SetEnd alone do not re-derive the crossbar and text
+            vars.dimension->Update(); // SetStart/SetEnd alone do not re-derive the crossbar and text
             continue;
         }
 
@@ -2901,8 +2888,7 @@ std::vector<PCB_SHAPE*> BOARD_CONSTRAINT_ADAPTER::Apply( const std::function<voi
             VECTOR2I start = pointAt( vars.arcStartX );
             VECTOR2I end = pointAt( vars.arcEndX );
 
-            if( start == vars.shape->GetStart() && end == vars.shape->GetEnd()
-                    && center == vars.shape->GetCenter() )
+            if( start == vars.shape->GetStart() && end == vars.shape->GetEnd() && center == vars.shape->GetCenter() )
             {
                 continue;
             }
@@ -3024,7 +3010,7 @@ std::vector<PCB_SHAPE*> BOARD_CONSTRAINT_ADAPTER::Apply( const std::function<voi
             // A vertex-count mismatch means an external edit changed the outline CPoint wraps indices
             // so a stale count would silently resurrect dropped vertices skip the write instead
             if( polySet.OutlineCount() != 1 || polySet.HoleCount( 0 ) != 0
-                    || polySet.COutline( 0 ).PointCount() != vars.vertexCount )
+                || polySet.COutline( 0 ).PointCount() != vars.vertexCount )
             {
                 continue;
             }
@@ -3077,7 +3063,7 @@ std::vector<PCB_SHAPE*> BOARD_CONSTRAINT_ADAPTER::Apply( const std::function<voi
             int       curHeight = std::abs( vars.shape->GetEnd().y - vars.shape->GetStart().y );
 
             if( ( newWidth < collapseFloor && curWidth >= collapseFloor )
-                    || ( newHeight < collapseFloor && curHeight >= collapseFloor ) )
+                || ( newHeight < collapseFloor && curHeight >= collapseFloor ) )
             {
                 continue;
             }
@@ -3251,8 +3237,7 @@ void BOARD_CONSTRAINT_SESSION::reset()
 }
 
 
-bool BOARD_CONSTRAINT_SESSION::buildCluster( BOARD* aBoard,
-                                             const std::unordered_set<KIID>& aClusterShapes,
+bool BOARD_CONSTRAINT_SESSION::buildCluster( BOARD* aBoard, const std::unordered_set<KIID>& aClusterShapes,
                                              const std::vector<PCB_CONSTRAINT*>& aConstraints )
 {
     m_board = aBoard;
@@ -3291,16 +3276,14 @@ SNAP_RESULT BOARD_CONSTRAINT_SESSION::startResult( const SNAP_SOURCE_CONTEXT& aC
 }
 
 
-void BOARD_CONSTRAINT_SESSION::accept( SNAP_RESULT& aResult, const SNAP_CANDIDATE& aCandidate,
-                                       double aResidual )
+void BOARD_CONSTRAINT_SESSION::accept( SNAP_RESULT& aResult, const SNAP_CANDIDATE& aCandidate, double aResidual )
 {
     aResult.quantizedResiduals.push_back( aResidual );
     aResult.remainingDof = std::max( 0, aResult.remainingDof - aCandidate.consumedDof );
 }
 
 
-bool BOARD_CONSTRAINT_MOVE_SESSION::Build( BOARD* aBoard,
-                                           const std::vector<PCB_SHAPE*>& aEditedShapes,
+bool BOARD_CONSTRAINT_MOVE_SESSION::Build( BOARD* aBoard, const std::vector<PCB_SHAPE*>& aEditedShapes,
                                            const VECTOR2I& aReference )
 {
     m_reference = aReference;
@@ -3310,8 +3293,8 @@ bool BOARD_CONSTRAINT_MOVE_SESSION::Build( BOARD* aBoard,
     if( !aBoard || aEditedShapes.empty() )
         return false;
 
-    auto shapeToConstraints = buildShapeConstraintMap( aBoard, CollectResolvedConstraints( aBoard ) );
-    std::set<KIID>               visited;
+    auto           shapeToConstraints = buildShapeConstraintMap( aBoard, CollectResolvedConstraints( aBoard ) );
+    std::set<KIID> visited;
     std::unordered_set<KIID>     sessionShapes;
     std::vector<PCB_CONSTRAINT*> sessionConstraints;
 
@@ -3319,16 +3302,14 @@ bool BOARD_CONSTRAINT_MOVE_SESSION::Build( BOARD* aBoard,
     // other must be solved together even when the user grabbed them separately.
     for( PCB_SHAPE* seed : aEditedShapes )
     {
-        if( !seed || visited.contains( seed->m_Uuid )
-            || !shapeToConstraints.contains( seed->m_Uuid ) )
+        if( !seed || visited.contains( seed->m_Uuid ) || !shapeToConstraints.contains( seed->m_Uuid ) )
         {
             continue;
         }
 
         std::unordered_set<KIID>     clusterShapes;
         std::vector<PCB_CONSTRAINT*> clusterConstraints;
-        collectConstraintCluster( shapeToConstraints, seed->m_Uuid, clusterShapes,
-                                  clusterConstraints, &visited );
+        collectConstraintCluster( shapeToConstraints, seed->m_Uuid, clusterShapes, clusterConstraints, &visited );
 
         for( PCB_SHAPE* edited : aEditedShapes )
         {
@@ -3337,8 +3318,7 @@ bool BOARD_CONSTRAINT_MOVE_SESSION::Build( BOARD* aBoard,
         }
 
         sessionShapes.insert( clusterShapes.begin(), clusterShapes.end() );
-        sessionConstraints.insert( sessionConstraints.end(), clusterConstraints.begin(),
-                                   clusterConstraints.end() );
+        sessionConstraints.insert( sessionConstraints.end(), clusterConstraints.begin(), clusterConstraints.end() );
     }
 
     if( m_edited.empty() )
@@ -3359,8 +3339,8 @@ bool BOARD_CONSTRAINT_MOVE_SESSION::feasibleAt( const VECTOR2I& aTarget )
 }
 
 
-SNAP_RESULT BOARD_CONSTRAINT_MOVE_SESSION::ResolveCandidates(
-        const SNAP_SOURCE_CONTEXT& aContext, const std::vector<SNAP_CANDIDATE>& aCandidates )
+SNAP_RESULT BOARD_CONSTRAINT_MOVE_SESSION::ResolveCandidates( const SNAP_SOURCE_CONTEXT&         aContext,
+                                                              const std::vector<SNAP_CANDIDATE>& aCandidates )
 {
     SNAP_RESULT result = startResult( aContext );
 
@@ -3390,8 +3370,8 @@ SNAP_RESULT BOARD_CONSTRAINT_MOVE_SESSION::ResolveCandidates(
 
     VECTOR2I projected;
     bool     solved = rewind()
-                  && m_adapter->SolveRigidSnapRelations( m_edited, m_reference, aCandidates,
-                                                         aContext.sourcePoint, projected );
+                      && m_adapter->SolveRigidSnapRelations( m_edited, m_reference, aCandidates, aContext.sourcePoint,
+                                                             projected );
     rewind();
 
     if( !solved )
@@ -3422,9 +3402,8 @@ SNAP_RESULT BOARD_CONSTRAINT_MOVE_SESSION::ResolveCandidates(
 }
 
 
-bool BOARD_CONSTRAINT_MOVE_SESSION::Solve(
-        const VECTOR2I& aTarget, std::vector<PCB_SHAPE*>* aModified,
-        const std::function<void( BOARD_ITEM* )>& aBeforeModify )
+bool BOARD_CONSTRAINT_MOVE_SESSION::Solve( const VECTOR2I& aTarget, std::vector<PCB_SHAPE*>* aModified,
+                                           const std::function<void( BOARD_ITEM* )>& aBeforeModify )
 {
     // A cluster that travels whole carries any base conflict along unchanged, so the conflict is no
     // reason to refuse the move
@@ -3454,9 +3433,9 @@ bool BOARD_CONSTRAINT_BLOCK_SESSION::Build( BOARD* aBoard, const std::vector<BOA
     if( !aBoard || aBlockItems.empty() )
         return false;
 
-    auto shapeToConstraints = buildShapeConstraintMap( aBoard, CollectResolvedConstraints( aBoard ) );
-    std::set<KIID>           visited;
-    std::unordered_set<KIID> sessionShapes;
+    auto           shapeToConstraints = buildShapeConstraintMap( aBoard, CollectResolvedConstraints( aBoard ) );
+    std::set<KIID> visited;
+    std::unordered_set<KIID>     sessionShapes;
     std::vector<PCB_CONSTRAINT*> sessionConstraints;
 
     // Every cluster the block touches goes into one adapter. Two block shapes can constrain
@@ -3546,8 +3525,8 @@ bool BOARD_CONSTRAINT_DRAG_SESSION::Build( BOARD* aBoard, const CONSTRAINT_MEMBE
 
 bool BOARD_CONSTRAINT_DRAG_SESSION::Matches( const CONSTRAINT_MEMBER& aDragged ) const
 {
-    return m_adapter && m_dragged.m_item == aDragged.m_item
-           && m_dragged.m_anchor == aDragged.m_anchor && m_dragged.m_index == aDragged.m_index;
+    return m_adapter && m_dragged.m_item == aDragged.m_item && m_dragged.m_anchor == aDragged.m_anchor
+           && m_dragged.m_index == aDragged.m_index;
 }
 
 
@@ -3556,7 +3535,7 @@ bool BOARD_CONSTRAINT_DRAG_SESSION::IsExactFeasible( const VECTOR2I& aTarget )
     if( !usable() || !rewind() )
         return false;
 
-    bool solved = m_adapter->Solve( m_dragged, aTarget, false );
+    bool                    solved = m_adapter->Solve( m_dragged, aTarget, false );
     std::optional<VECTOR2I> resolved = solved ? m_adapter->AnchorPosition( m_dragged ) : std::nullopt;
     bool quantizedValid = resolved && *resolved == aTarget && m_adapter->QuantizedRelationsSatisfied();
     rewind();
@@ -3564,8 +3543,8 @@ bool BOARD_CONSTRAINT_DRAG_SESSION::IsExactFeasible( const VECTOR2I& aTarget )
 }
 
 
-SNAP_RESULT BOARD_CONSTRAINT_DRAG_SESSION::ResolveCandidates(
-        const SNAP_SOURCE_CONTEXT& aContext, const std::vector<SNAP_CANDIDATE>& aCandidates )
+SNAP_RESULT BOARD_CONSTRAINT_DRAG_SESSION::ResolveCandidates( const SNAP_SOURCE_CONTEXT&         aContext,
+                                                              const std::vector<SNAP_CANDIDATE>& aCandidates )
 {
     SNAP_RESULT result = startResult( aContext );
 
@@ -3596,103 +3575,92 @@ SNAP_RESULT BOARD_CONSTRAINT_DRAG_SESSION::ResolveCandidates(
 
     result.position = *resolved;
 
-    const auto candidateResidual =
-            [&]( const SNAP_CANDIDATE& aCandidate ) -> std::optional<double>
-            {
-                VECTOR2D point( result.position );
+    const auto candidateResidual = [&]( const SNAP_CANDIDATE& aCandidate ) -> std::optional<double>
+    {
+        VECTOR2D point( result.position );
 
-                switch( aCandidate.relation )
-                {
-                case SNAP_RELATION::COINCIDENCE:
-                case SNAP_RELATION::TANGENT:
-                case SNAP_RELATION::NORMAL:
-                    return ( point - aCandidate.origin ).EuclideanNorm();
+        switch( aCandidate.relation )
+        {
+        case SNAP_RELATION::COINCIDENCE:
+        case SNAP_RELATION::TANGENT:
+        case SNAP_RELATION::NORMAL: return ( point - aCandidate.origin ).EuclideanNorm();
 
-                case SNAP_RELATION::X_COORDINATE:
-                case SNAP_RELATION::GRID_X:
-                    return std::abs( point.x - aCandidate.origin.x );
+        case SNAP_RELATION::X_COORDINATE:
+        case SNAP_RELATION::GRID_X: return std::abs( point.x - aCandidate.origin.x );
 
-                case SNAP_RELATION::Y_COORDINATE:
-                case SNAP_RELATION::GRID_Y:
-                    return std::abs( point.y - aCandidate.origin.y );
+        case SNAP_RELATION::Y_COORDINATE:
+        case SNAP_RELATION::GRID_Y: return std::abs( point.y - aCandidate.origin.y );
 
-                case SNAP_RELATION::BBOX_ALIGNMENT:
-                case SNAP_RELATION::BBOX_EQUAL_GAP:
-                    if( aCandidate.direction.x != 0.0 )
-                        return std::abs( point.x - aCandidate.origin.x );
+        case SNAP_RELATION::BBOX_ALIGNMENT:
+        case SNAP_RELATION::BBOX_EQUAL_GAP:
+            if( aCandidate.direction.x != 0.0 )
+                return std::abs( point.x - aCandidate.origin.x );
 
-                    if( aCandidate.direction.y != 0.0 )
-                        return std::abs( point.y - aCandidate.origin.y );
+            if( aCandidate.direction.y != 0.0 )
+                return std::abs( point.y - aCandidate.origin.y );
 
-                    return std::nullopt;
+            return std::nullopt;
 
-                case SNAP_RELATION::POINT_ON_LINE:
-                case SNAP_RELATION::POINT_ON_RAY:
-                case SNAP_RELATION::POINT_ON_SEGMENT:
-                case SNAP_RELATION::ANGLE:
-                {
-                    double divisor = aCandidate.direction.SquaredEuclideanNorm();
+        case SNAP_RELATION::POINT_ON_LINE:
+        case SNAP_RELATION::POINT_ON_RAY:
+        case SNAP_RELATION::POINT_ON_SEGMENT:
+        case SNAP_RELATION::ANGLE:
+        {
+            double divisor = aCandidate.direction.SquaredEuclideanNorm();
 
-                    if( divisor <= 1e-12 )
-                        return std::nullopt;
-
-                    VECTOR2D offset = point - aCandidate.origin;
-                    double parameter = offset.Dot( aCandidate.direction ) / divisor;
-
-                    if( aCandidate.relation == SNAP_RELATION::POINT_ON_RAY && parameter < 0.0 )
-                        return std::nullopt;
-
-                    if( aCandidate.relation == SNAP_RELATION::POINT_ON_SEGMENT
-                        && ( parameter < 0.0 || parameter > 1.0 ) )
-                    {
-                        return std::nullopt;
-                    }
-
-                    return std::abs( offset.x * aCandidate.direction.y
-                                     - offset.y * aCandidate.direction.x )
-                           / std::sqrt( divisor );
-                }
-
-                case SNAP_RELATION::POINT_ON_CIRCLE:
-                case SNAP_RELATION::POINT_ON_ARC:
-                {
-                    if( !aCandidate.manifold )
-                        return std::nullopt;
-
-                    if( const CIRCLE* circle = std::get_if<CIRCLE>( &*aCandidate.manifold ) )
-                    {
-                        return std::abs( result.position.Distance( circle->Center )
-                                         - circle->Radius );
-                    }
-
-                    if( const SHAPE_ARC* arc = std::get_if<SHAPE_ARC>( &*aCandidate.manifold ) )
-                    {
-                        if( !arc->Collide( result.position, 2 ) )
-                            return std::nullopt;
-
-                        return std::abs( result.position.Distance( arc->GetCenter() )
-                                         - arc->GetRadius() );
-                    }
-
-                    return std::nullopt;
-                }
-                }
-
+            if( divisor <= 1e-12 )
                 return std::nullopt;
-            };
+
+            VECTOR2D offset = point - aCandidate.origin;
+            double   parameter = offset.Dot( aCandidate.direction ) / divisor;
+
+            if( aCandidate.relation == SNAP_RELATION::POINT_ON_RAY && parameter < 0.0 )
+                return std::nullopt;
+
+            if( aCandidate.relation == SNAP_RELATION::POINT_ON_SEGMENT && ( parameter < 0.0 || parameter > 1.0 ) )
+            {
+                return std::nullopt;
+            }
+
+            return std::abs( offset.x * aCandidate.direction.y - offset.y * aCandidate.direction.x )
+                   / std::sqrt( divisor );
+        }
+
+        case SNAP_RELATION::POINT_ON_CIRCLE:
+        case SNAP_RELATION::POINT_ON_ARC:
+        {
+            if( !aCandidate.manifold )
+                return std::nullopt;
+
+            if( const CIRCLE* circle = std::get_if<CIRCLE>( &*aCandidate.manifold ) )
+            {
+                return std::abs( result.position.Distance( circle->Center ) - circle->Radius );
+            }
+
+            if( const SHAPE_ARC* arc = std::get_if<SHAPE_ARC>( &*aCandidate.manifold ) )
+            {
+                if( !arc->Collide( result.position, 2 ) )
+                    return std::nullopt;
+
+                return std::abs( result.position.Distance( arc->GetCenter() ) - arc->GetRadius() );
+            }
+
+            return std::nullopt;
+        }
+        }
+
+        return std::nullopt;
+    };
 
     for( const SNAP_CANDIDATE& candidate : aCandidates )
     {
         std::optional<double> residual = candidateResidual( candidate );
-        bool discrete = candidate.relation == SNAP_RELATION::COINCIDENCE
-                        || candidate.relation == SNAP_RELATION::TANGENT
-                        || candidate.relation == SNAP_RELATION::NORMAL
-                        || candidate.relation == SNAP_RELATION::X_COORDINATE
-                        || candidate.relation == SNAP_RELATION::Y_COORDINATE
-                        || candidate.relation == SNAP_RELATION::GRID_X
-                        || candidate.relation == SNAP_RELATION::GRID_Y
-                        || candidate.relation == SNAP_RELATION::BBOX_ALIGNMENT
-                        || candidate.relation == SNAP_RELATION::BBOX_EQUAL_GAP;
+        bool                  discrete =
+                candidate.relation == SNAP_RELATION::COINCIDENCE || candidate.relation == SNAP_RELATION::TANGENT
+                || candidate.relation == SNAP_RELATION::NORMAL || candidate.relation == SNAP_RELATION::X_COORDINATE
+                || candidate.relation == SNAP_RELATION::Y_COORDINATE || candidate.relation == SNAP_RELATION::GRID_X
+                || candidate.relation == SNAP_RELATION::GRID_Y || candidate.relation == SNAP_RELATION::BBOX_ALIGNMENT
+                || candidate.relation == SNAP_RELATION::BBOX_EQUAL_GAP;
 
         if( !residual || ( discrete ? *residual != 0.0 : *residual > 2.0 ) )
         {
@@ -3712,11 +3680,11 @@ SNAP_RESULT BOARD_CONSTRAINT_DRAG_SESSION::ResolveCandidates(
 }
 
 
-CONSTRAINT_DIAGNOSIS BOARD_CONSTRAINT_DRAG_SESSION::Solve(
-        const VECTOR2I& aCursor, std::vector<PCB_SHAPE*>* aModified,
-        const std::function<void( BOARD_ITEM* )>& aBeforeModify, bool aIncludeDragged,
-        bool aStabilize, const std::set<KIID>& aEdited,
-        const std::optional<std::pair<CONSTRAINT_MEMBER, VECTOR2I>>& aCoDragged )
+CONSTRAINT_DIAGNOSIS
+BOARD_CONSTRAINT_DRAG_SESSION::Solve( const VECTOR2I& aCursor, std::vector<PCB_SHAPE*>* aModified,
+                                      const std::function<void( BOARD_ITEM* )>& aBeforeModify, bool aIncludeDragged,
+                                      bool aStabilize, const std::set<KIID>& aEdited,
+                                      const std::optional<std::pair<CONSTRAINT_MEMBER, VECTOR2I>>& aCoDragged )
 {
     CONSTRAINT_DIAGNOSIS diag;
 
@@ -3797,7 +3765,7 @@ CONSTRAINT_DIAGNOSIS SolveCluster( BOARD* aBoard, const CONSTRAINT_MEMBER& aDrag
     bool solved = adapter.Solve( aDragged, aCursor, aStabilize, aEdited, aCoDragged, aHoldDraggedRigid );
 
     if( !solved )
-        return diag;   // leave geometry untouched on a failed/diverged solve
+        return diag; // leave geometry untouched on a failed/diverged solve
 
     PCB_SHAPE* draggedShape = dynamic_cast<PCB_SHAPE*>( aBoard->ResolveItem( aDragged.m_item, true ) );
 
@@ -3819,7 +3787,9 @@ CONSTRAINT_DIAGNOSIS SolveCluster( BOARD* aBoard, const CONSTRAINT_MEMBER& aDrag
     {
         std::ranges::copy_if( changed, std::back_inserter( *aModified ),
                               [&]( const PCB_SHAPE* aShape )
-                              { return aIncludeDragged || aShape != draggedShape; } );
+                              {
+                                  return aIncludeDragged || aShape != draggedShape;
+                              } );
     }
 
     return diag;
@@ -3988,8 +3958,8 @@ bool ReSolveShapeClustersHoldingEdited( BOARD* aBoard, const std::vector<PCB_SHA
 
         auto adapter = std::make_unique<BOARD_CONSTRAINT_ADAPTER>();
 
-        if( !adapter->Build( shapes, clusterConstraints, &fixed, dimensions, pads )
-            || !adapter->Solve( true ) || !adapter->CurrentRelationsSatisfied() )
+        if( !adapter->Build( shapes, clusterConstraints, &fixed, dimensions, pads ) || !adapter->Solve( true )
+            || !adapter->CurrentRelationsSatisfied() )
         {
             return false;
         }
@@ -4059,8 +4029,7 @@ void ReSolveAfterShapeResize( BOARD* aBoard, PCB_SHAPE* aShape, std::vector<PCB_
 
 // Diagnose one cluster in isolation an unbuildable cluster with no resolvable members or no
 // constraints contributes nothing so its result stays empty
-static CLUSTER_DIAGNOSIS diagnoseSingleCluster( BOARD*                              aBoard,
-                                                const std::unordered_set<KIID>&     aClusterShapes,
+static CLUSTER_DIAGNOSIS diagnoseSingleCluster( BOARD* aBoard, const std::unordered_set<KIID>& aClusterShapes,
                                                 const std::vector<PCB_CONSTRAINT*>& aClusterConstraints,
                                                 const std::unordered_set<KIID>&     aOnBoard )
 {
@@ -4131,12 +4100,9 @@ static void assembleClusterInto( BOARD_CONSTRAINT_DIAGNOSTICS& aResult, const CL
 
     aResult.totalFreeDof += aCluster.freeDof;
 
-    aResult.conflicting.insert( aResult.conflicting.end(), aCluster.conflicting.begin(),
-                                aCluster.conflicting.end() );
-    aResult.redundant.insert( aResult.redundant.end(), aCluster.redundant.begin(),
-                              aCluster.redundant.end() );
-    aResult.errored.insert( aResult.errored.end(), aCluster.erroredUnmapped.begin(),
-                            aCluster.erroredUnmapped.end() );
+    aResult.conflicting.insert( aResult.conflicting.end(), aCluster.conflicting.begin(), aCluster.conflicting.end() );
+    aResult.redundant.insert( aResult.redundant.end(), aCluster.redundant.begin(), aCluster.redundant.end() );
+    aResult.errored.insert( aResult.errored.end(), aCluster.erroredUnmapped.begin(), aCluster.erroredUnmapped.end() );
 }
 
 
@@ -4145,8 +4111,7 @@ static void assembleClusterInto( BOARD_CONSTRAINT_DIAGNOSTICS& aResult, const CL
 static void dedupErrored( BOARD_CONSTRAINT_DIAGNOSTICS& aResult )
 {
     std::sort( aResult.errored.begin(), aResult.errored.end() );
-    aResult.errored.erase( std::unique( aResult.errored.begin(), aResult.errored.end() ),
-                           aResult.errored.end() );
+    aResult.errored.erase( std::unique( aResult.errored.begin(), aResult.errored.end() ), aResult.errored.end() );
 }
 
 
@@ -4176,11 +4141,9 @@ BOARD_CONSTRAINT_DIAGNOSTICS DiagnoseBoardConstraints( BOARD* aBoard )
 
         std::unordered_set<KIID>     clusterShapes;
         std::vector<PCB_CONSTRAINT*> clusterConstraints;
-        collectConstraintCluster( shapeToConstraints, seedShape, clusterShapes, clusterConstraints,
-                                  &visitedShapes );
+        collectConstraintCluster( shapeToConstraints, seedShape, clusterShapes, clusterConstraints, &visitedShapes );
 
-        assembleClusterInto( result,
-                             diagnoseSingleCluster( aBoard, clusterShapes, clusterConstraints, onBoard ) );
+        assembleClusterInto( result, diagnoseSingleCluster( aBoard, clusterShapes, clusterConstraints, onBoard ) );
     }
 
     dedupErrored( result );
@@ -4323,8 +4286,7 @@ static void hashDimension( std::size_t& aSeed, const PCB_DIMENSION_BASE* aDimens
     // horizontal to vertical flip changes the solve without moving the endpoints
     if( aDimension->Type() == PCB_DIM_ORTHOGONAL_T )
     {
-        hashInt( aSeed, static_cast<int>(
-                                static_cast<const PCB_DIM_ORTHOGONAL*>( aDimension )->GetOrientation() ) );
+        hashInt( aSeed, static_cast<int>( static_cast<const PCB_DIM_ORTHOGONAL*>( aDimension )->GetOrientation() ) );
     }
 }
 
@@ -4352,7 +4314,7 @@ static void hashConstraint( std::size_t& aSeed, const PCB_CONSTRAINT* aConstrain
 // change invalidates the cached result err toward hashing more since a missed field leaves it stale
 static std::size_t hashCluster( BOARD* aBoard, const std::unordered_set<KIID>& aClusterShapes,
                                 const std::vector<PCB_CONSTRAINT*>& aClusterConstraints,
-                                const std::unordered_set<KIID>& aOnBoard )
+                                const std::unordered_set<KIID>&     aOnBoard )
 {
     std::size_t seed = 0;
 
@@ -4377,7 +4339,9 @@ static std::size_t hashCluster( BOARD* aBoard, const std::unordered_set<KIID>& a
     std::vector<PCB_CONSTRAINT*> constraints = aClusterConstraints;
     std::sort( constraints.begin(), constraints.end(),
                []( const PCB_CONSTRAINT* aLhs, const PCB_CONSTRAINT* aRhs )
-               { return aLhs->m_Uuid < aRhs->m_Uuid; } );
+               {
+                   return aLhs->m_Uuid < aRhs->m_Uuid;
+               } );
 
     for( const PCB_CONSTRAINT* constraint : constraints )
         hashConstraint( seed, constraint );
@@ -4427,8 +4391,7 @@ BOARD_CONSTRAINT_DIAGNOSTICS BOARD_CONSTRAINT_DIAGNOSER::Diagnose( BOARD* aBoard
 
         std::unordered_set<KIID>     clusterShapes;
         std::vector<PCB_CONSTRAINT*> clusterConstraints;
-        collectConstraintCluster( shapeToConstraints, seedShape, clusterShapes, clusterConstraints,
-                                  &visitedShapes );
+        collectConstraintCluster( shapeToConstraints, seedShape, clusterShapes, clusterConstraints, &visitedShapes );
 
         // Clusters partition the board constraints so the sorted constraint-id set uniquely
         // identifies a cluster and stays put across a geometry or value edit the hash catches those
@@ -4444,8 +4407,7 @@ BOARD_CONSTRAINT_DIAGNOSTICS BOARD_CONSTRAINT_DIAGNOSER::Diagnose( BOARD* aBoard
 
         if( it == m_cache.end() || it->second.hash != hash )
         {
-            CLUSTER_DIAGNOSIS cluster =
-                    diagnoseSingleCluster( aBoard, clusterShapes, clusterConstraints, onBoard );
+            CLUSTER_DIAGNOSIS cluster = diagnoseSingleCluster( aBoard, clusterShapes, clusterConstraints, onBoard );
             m_solveCount++;
             it = m_cache.insert_or_assign( key, CACHE_ENTRY{ hash, std::move( cluster ) } ).first;
         }
@@ -4456,7 +4418,11 @@ BOARD_CONSTRAINT_DIAGNOSTICS BOARD_CONSTRAINT_DIAGNOSER::Diagnose( BOARD* aBoard
 
     // Drop cache entries for clusters no longer present so a stale result can never leak into a
     // later pass that happens to rebuild the same key
-    std::erase_if( m_cache, [&seenKeys]( const auto& entry ) { return !seenKeys.contains( entry.first ); } );
+    std::erase_if( m_cache,
+                   [&seenKeys]( const auto& entry )
+                   {
+                       return !seenKeys.contains( entry.first );
+                   } );
 
     dedupErrored( result );
 

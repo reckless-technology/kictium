@@ -36,8 +36,7 @@ bool SaveClipboard( const std::string& aTextUTF8 )
     if( wxTheClipboard->Open() )
     {
         // Store the UTF8 string as Unicode string in clipboard:
-        bool saved = wxTheClipboard->SetData(
-                new wxTextDataObject( wxString( aTextUTF8.c_str(), wxConvUTF8 ) ) );
+        bool saved = wxTheClipboard->SetData( new wxTextDataObject( wxString( aTextUTF8.c_str(), wxConvUTF8 ) ) );
 
         if( saved )
             wxTheClipboard->Flush(); // Allow data to be available after closing KiCad
@@ -82,7 +81,7 @@ bool SaveClipboard( const std::string& aTextUTF8, const std::vector<CLIPBOARD_MI
             // with all applications (they often become wxDF_PRIVATE internally), but they
             // work for KiCad-to-KiCad transfers.
             // We allocate and set data in a way that ensures the object is fully initialized.
-            wxDataFormat format( entry.m_mimeType );
+            wxDataFormat        format( entry.m_mimeType );
             wxCustomDataObject* custom = new wxCustomDataObject( format );
 
             // Allocate buffer first, then copy data - this ensures proper initialization
@@ -133,8 +132,7 @@ std::string GetClipboardUTF8()
             }
         }
 
-        if( wxTheClipboard->IsSupported( wxDF_TEXT )
-            || wxTheClipboard->IsSupported( wxDF_UNICODETEXT ) )
+        if( wxTheClipboard->IsSupported( wxDF_TEXT ) || wxTheClipboard->IsSupported( wxDF_UNICODETEXT ) )
         {
             wxTextDataObject data;
             wxTheClipboard->GetData( data );
@@ -285,7 +283,7 @@ bool EncodeImageToPng( const wxImage& aImage, wxMemoryBuffer& aOutput )
     wxImage imageCopy( aImage );
 
     // Fast PNG settings optimized for clipboard graphics
-    imageCopy.SetOption( wxIMAGE_OPTION_PNG_COMPRESSION_LEVEL, 1 );   // Z_BEST_SPEED
+    imageCopy.SetOption( wxIMAGE_OPTION_PNG_COMPRESSION_LEVEL, 1 );    // Z_BEST_SPEED
     imageCopy.SetOption( wxIMAGE_OPTION_PNG_COMPRESSION_STRATEGY, 3 ); // Z_RLE
     imageCopy.SetOption( wxIMAGE_OPTION_PNG_FILTER, 0x08 );            // PNG_FILTER_NONE
 

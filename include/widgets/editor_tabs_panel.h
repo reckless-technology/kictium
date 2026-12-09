@@ -205,29 +205,29 @@ private:
     TAB_VISUAL_STATE visualStateForIndex( int aIdx ) const;
 
 private:
-    wxAuiNotebook*         m_tabs = nullptr;
-    EDA_DRAW_PANEL_GAL*    m_sharedCanvas = nullptr;
+    wxAuiNotebook*      m_tabs = nullptr;
+    EDA_DRAW_PANEL_GAL* m_sharedCanvas = nullptr;
 
     /// The canvas's parent before it was borrowed, reparented back on destruction so it is not freed
     /// as a child of this panel.
-    wxWindow*              m_originalCanvasParent = nullptr;
+    wxWindow* m_originalCanvasParent = nullptr;
 
-    wxBoxSizer*            m_sizer = nullptr;
-    EDITOR_TABS_MODEL      m_model;
+    wxBoxSizer*       m_sizer = nullptr;
+    EDITOR_TABS_MODEL m_model;
 
     /// Guards activateTab() against re-entrancy from programmatic SetActivePage().
-    bool                   m_activating = false;
+    bool m_activating = false;
 
     /// When set, closeTabInternal selects the fallback page without firing onActivateTab.
-    bool                   m_suppressActivateOnClose = false;
+    bool m_suppressActivateOnClose = false;
 
     /// Hidden per-tab key windows; index-aligned with the model entries.
     std::vector<wxWindow*> m_pageWindows;
 
     /// Most-recently-used key order for Ctrl+Tab cycling; front is most recent.
-    std::vector<wxString>  m_mru;
+    std::vector<wxString> m_mru;
 
-    int                    m_contextMenuIdx = -1;
+    int m_contextMenuIdx = -1;
 };
 
 #endif // EDITOR_TABS_PANEL_H

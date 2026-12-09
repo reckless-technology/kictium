@@ -150,7 +150,7 @@ BOOST_AUTO_TEST_CASE( LayoutDeOverlapsNearbyAnchors )
 
     PCB_SHAPE* seg = new PCB_SHAPE( &board, SHAPE_T::SEGMENT );
     seg->SetStart( VECTOR2I( 0, 0 ) );
-    seg->SetEnd( VECTOR2I( MM / 10, 0 ) );   // endpoints only 0.1 mm apart
+    seg->SetEnd( VECTOR2I( MM / 10, 0 ) ); // endpoints only 0.1 mm apart
     board.Add( seg );
 
     auto* c1 = new PCB_CONSTRAINT( &board, PCB_CONSTRAINT_TYPE::FIXED_POSITION );
@@ -208,14 +208,14 @@ BOOST_AUTO_TEST_CASE( VisibilityModeAndHoverFilter )
 
     overlay.SetVisibilityMode( OVERLAY_MODE::HOVER );
     overlay.Update( diag );
-    BOOST_CHECK_EQUAL( overlay.Badges().size(), 0 );   // nothing hovered -> hidden
+    BOOST_CHECK_EQUAL( overlay.Badges().size(), 0 ); // nothing hovered -> hidden
 
     overlay.SetHoverShape( seg1->m_Uuid );
     overlay.Update( diag );
     BOOST_REQUIRE_EQUAL( overlay.Badges().size(), 1 );
     BOOST_CHECK( overlay.Badges()[0].constraint == c1->m_Uuid );
 
-    overlay.SetIsolated( c2->m_Uuid );   // panel focus wins over hover
+    overlay.SetIsolated( c2->m_Uuid ); // panel focus wins over hover
     overlay.Update( diag );
     BOOST_REQUIRE_EQUAL( overlay.Badges().size(), 1 );
     BOOST_CHECK( overlay.Badges()[0].constraint == c2->m_Uuid );
@@ -255,7 +255,10 @@ BOOST_AUTO_TEST_CASE( ConstrainedShapeIdsDropsMissingMembers )
     KI_TEST::LoadBoard( settingsManager, wxS( "api_kitchen_sink" ), board );
 
     // The file's footprint constraints name shapes the footprint no longer has
-    auto hasConstraints = []( const FOOTPRINT* aFootprint ) { return !aFootprint->Constraints().empty(); };
+    auto hasConstraints = []( const FOOTPRINT* aFootprint )
+    {
+        return !aFootprint->Constraints().empty();
+    };
     auto fpIt = std::ranges::find_if( board->Footprints(), hasConstraints );
     BOOST_REQUIRE( fpIt != board->Footprints().end() );
 
@@ -265,7 +268,10 @@ BOOST_AUTO_TEST_CASE( ConstrainedShapeIdsDropsMissingMembers )
     BOOST_REQUIRE( !board->ResolveItem( dangling->GetMembers().front().m_item, true ) );
 
     auto shapeIt = std::ranges::find_if( footprint->GraphicalItems(),
-                                         []( BOARD_ITEM* aItem ) { return aItem->Type() == PCB_SHAPE_T; } );
+                                         []( BOARD_ITEM* aItem )
+                                         {
+                                             return aItem->Type() == PCB_SHAPE_T;
+                                         } );
     BOOST_REQUIRE( shapeIt != footprint->GraphicalItems().end() );
 
     // A board resolves only its own constraints so stage both at board scope

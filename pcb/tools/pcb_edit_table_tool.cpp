@@ -68,7 +68,8 @@ const SELECTION& PCB_EDIT_TABLE_TOOL::getTableCellSelection()
     PCB_SELECTION_TOOL* selTool = m_toolMgr->GetTool<PCB_SELECTION_TOOL>();
 
     return selTool->RequestSelection(
-            []( const VECTOR2I& aPt [[maybe_unused]], GENERAL_COLLECTOR& aCollector, PCB_SELECTION_TOOL* sTool [[maybe_unused]] )
+            []( const VECTOR2I& aPt [[maybe_unused]], GENERAL_COLLECTOR& aCollector,
+                PCB_SELECTION_TOOL* sTool [[maybe_unused]] )
             {
                 // Iterate from the back so we don't have to worry about removals.
                 for( int i = aCollector.GetCount() - 1; i >= 0; --i )
@@ -150,10 +151,8 @@ int PCB_EDIT_TABLE_TOOL::ExportTableToCSV( const TOOL_EVENT& aEvent [[maybe_unus
         return 0;
 
     // Show file save dialog
-    wxFileDialog saveDialog( frame(), _( "Export Table to CSV" ),
-                            wxEmptyString, wxEmptyString,
-                            _( "CSV files (*.csv)|*.csv" ),
-                            wxFD_SAVE | wxFD_OVERWRITE_PROMPT );
+    wxFileDialog saveDialog( frame(), _( "Export Table to CSV" ), wxEmptyString, wxEmptyString,
+                             _( "CSV files (*.csv)|*.csv" ), wxFD_SAVE | wxFD_OVERWRITE_PROMPT );
 
     KIPLATFORM::UI::AllowNetworkFileSystems( &saveDialog );
 
@@ -175,8 +174,8 @@ int PCB_EDIT_TABLE_TOOL::ExportTableToCSV( const TOOL_EVENT& aEvent [[maybe_unus
 
     if( !outFile.is_open() )
     {
-        wxMessageBox( wxString::Format( _( "Failed to open file:\n%s" ), filePath ),
-                     _( "Export Error" ), wxOK | wxICON_ERROR, frame() );
+        wxMessageBox( wxString::Format( _( "Failed to open file:\n%s" ), filePath ), _( "Export Error" ),
+                      wxOK | wxICON_ERROR, frame() );
 
         if( clearSelection )
             m_toolMgr->RunAction( ACTIONS::selectionClear );
@@ -191,7 +190,7 @@ int PCB_EDIT_TABLE_TOOL::ExportTableToCSV( const TOOL_EVENT& aEvent [[maybe_unus
         // If field contains comma, quote, or newline, wrap in quotes and escape quotes
         if( escaped.Contains( ',' ) || escaped.Contains( '\"' ) || escaped.Contains( '\n' ) )
         {
-            escaped.Replace( "\"", "\"\"" );  // Escape quotes by doubling them
+            escaped.Replace( "\"", "\"\"" ); // Escape quotes by doubling them
             escaped = "\"" + escaped + "\"";
         }
 

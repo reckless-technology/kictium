@@ -38,16 +38,16 @@
 #include "sch_io_kicad_legacy_helpers.h"
 
 
-#define LIB_VERSION_MAJOR 2  ///< Legacy symbol library major version.
-#define LIB_VERSION_MINOR 4  ///< Legacy symbol library minor version.
+#define LIB_VERSION_MAJOR 2 ///< Legacy symbol library major version.
+#define LIB_VERSION_MINOR 4 ///< Legacy symbol library minor version.
 
 #define LIB_VERSION( major, minor ) ( major * 100 + minor )
 
 /** Legacy symbol library (.lib) file header. */
-#define LIBFILE_IDENT     "EESchema-LIBRARY Version"
+#define LIBFILE_IDENT "EESchema-LIBRARY Version"
 
 /** Legacy symbol library document (.dcm) file header. */
-#define DOCFILE_IDENT     "EESchema-DOCLIB  Version 2.0"
+#define DOCFILE_IDENT "EESchema-DOCLIB  Version 2.0"
 
 /**
  * Library versions 2.4 and lower use the old separate library (.lib) and
@@ -55,15 +55,14 @@
  * and document files into a single library file.  This macro checks if the
  * library version supports the old format.
  */
-#define USE_OLD_DOC_FILE_FORMAT( major, minor )                      \
-    ( LIB_VERSION( major, minor ) <= LIB_VERSION( 2, 4 ) )
+#define USE_OLD_DOC_FILE_FORMAT( major, minor ) ( LIB_VERSION( major, minor ) <= LIB_VERSION( 2, 4 ) )
 
 
 const int fill_tab[3] = { 'N', 'F', 'f' };
 
 
 SCH_IO_KICAD_LEGACY_LIB_CACHE::SCH_IO_KICAD_LEGACY_LIB_CACHE( const wxString& aFullPathAndFileName ) :
-    SCH_IO_LIB_CACHE( aFullPathAndFileName )
+        SCH_IO_LIB_CACHE( aFullPathAndFileName )
 {
     m_versionMajor = -1;
     m_versionMinor = -1;
@@ -139,7 +138,7 @@ void SCH_IO_KICAD_LEGACY_LIB_CACHE::Load()
     {
         line = reader.Line();
 
-        if( *line == '#' || isspace( *line ) )  // Skip comments and blank lines.
+        if( *line == '#' || isspace( *line ) ) // Skip comments and blank lines.
             continue;
 
         // Headers where only supported in older library file formats.
@@ -151,7 +150,7 @@ void SCH_IO_KICAD_LEGACY_LIB_CACHE::Load()
             // Read one DEF/ENDDEF symbol entry from library:
             LIB_SYMBOL* symbol = LoadPart( reader, m_versionMajor, m_versionMinor, &m_symbols );
 
-            m_symbols[ symbol->GetName() ] = symbol;
+            m_symbols[symbol->GetName()] = symbol;
         }
     }
 
@@ -173,7 +172,8 @@ void SCH_IO_KICAD_LEGACY_LIB_CACHE::loadDocs()
     wxString    text;
     wxString    aliasName;
     wxFileName  fn = m_libFileName;
-    LIB_SYMBOL* symbol = nullptr;;
+    LIB_SYMBOL* symbol = nullptr;
+    ;
 
     fn.SetExt( FILEEXT::LegacySymbolDocumentFileExtension );
 
@@ -198,7 +198,7 @@ void SCH_IO_KICAD_LEGACY_LIB_CACHE::loadDocs()
     {
         line = reader.Line();
 
-        if( *line == '#' )    // Comment line.
+        if( *line == '#' ) // Comment line.
             continue;
 
         if( !strCompare( "$CMP", line, &line ) != 0 )
@@ -211,12 +211,10 @@ void SCH_IO_KICAD_LEGACY_LIB_CACHE::loadDocs()
 
         if( it == m_symbols.end() )
         {
-            wxLogTrace( traceSchLegacyPlugin, "Symbol '%s' not found in library:\n\n"
-                          "'%s'\n\nat line %d offset %d",
-                          aliasName,
-                          fn.GetFullPath(),
-                          reader.LineNumber(),
-                          (int) (line - reader.Line() ) );
+            wxLogTrace( traceSchLegacyPlugin,
+                        "Symbol '%s' not found in library:\n\n"
+                        "'%s'\n\nat line %d offset %d",
+                        aliasName, fn.GetFullPath(), reader.LineNumber(), (int) ( line - reader.Line() ) );
         }
         else
         {
@@ -264,8 +262,7 @@ void SCH_IO_KICAD_LEGACY_LIB_CACHE::loadDocs()
                 // Empty line or commment
                 break;
 
-            default:
-                SCH_PARSE_ERROR( "expected token in symbol definition", reader, line );
+            default: SCH_PARSE_ERROR( "expected token in symbol definition", reader, line );
             }
         }
     }
@@ -294,8 +291,8 @@ void SCH_IO_KICAD_LEGACY_LIB_CACHE::loadHeader( FILE_LINE_READER& aReader )
 }
 
 
-LIB_SYMBOL* SCH_IO_KICAD_LEGACY_LIB_CACHE::LoadPart( LINE_READER& aReader, int aMajorVersion,
-                                                     int aMinorVersion, LIB_SYMBOL_MAP* aMap )
+LIB_SYMBOL* SCH_IO_KICAD_LEGACY_LIB_CACHE::LoadPart( LINE_READER& aReader, int aMajorVersion, int aMinorVersion,
+                                                     LIB_SYMBOL_MAP* aMap )
 {
     const char* line = aReader.Line();
 
@@ -305,9 +302,9 @@ LIB_SYMBOL* SCH_IO_KICAD_LEGACY_LIB_CACHE::LoadPart( LINE_READER& aReader, int a
     if( !strCompare( "DEF", line, &line ) )
         SCH_PARSE_ERROR( "invalid symbol definition", aReader, line );
 
-    long num;
-    size_t pos = 4;                               // "DEF" plus the first space.
-    wxString utf8Line = wxString::FromUTF8( line );
+    long              num;
+    size_t            pos = 4; // "DEF" plus the first space.
+    wxString          utf8Line = wxString::FromUTF8( line );
     wxStringTokenizer tokens( utf8Line, " \t\r\n" );
 
     if( tokens.CountTokens() < 8 )
@@ -331,48 +328,45 @@ LIB_SYMBOL* SCH_IO_KICAD_LEGACY_LIB_CACHE::LoadPart( LINE_READER& aReader, int a
     pos += prefix.size() + 1;
 
     tmp = tokens.GetNextToken();
-    pos += tmp.size() + 1;                        // NumOfPins, unused.
+    pos += tmp.size() + 1; // NumOfPins, unused.
 
-    tmp = tokens.GetNextToken();                  // Pin name offset.
+    tmp = tokens.GetNextToken(); // Pin name offset.
 
     if( !tmp.ToLong( &num ) )
     {
-        THROW_PARSE_ERROR( "invalid pin offset", aReader.GetSource(), aReader.Line(),
-                           aReader.LineNumber(), pos );
+        THROW_PARSE_ERROR( "invalid pin offset", aReader.GetSource(), aReader.Line(), aReader.LineNumber(), pos );
     }
 
     pos += tmp.size() + 1;
-    symbol->SetPinNameOffset( schIUScale.MilsToIU( (int)num ) );
+    symbol->SetPinNameOffset( schIUScale.MilsToIU( (int) num ) );
 
-    tmp = tokens.GetNextToken();                  // Show pin numbers.
+    tmp = tokens.GetNextToken(); // Show pin numbers.
 
-    if( !( tmp == "Y" || tmp == "N") )
+    if( !( tmp == "Y" || tmp == "N" ) )
     {
-        THROW_PARSE_ERROR( "expected Y or N", aReader.GetSource(), aReader.Line(),
-                           aReader.LineNumber(), pos );
+        THROW_PARSE_ERROR( "expected Y or N", aReader.GetSource(), aReader.Line(), aReader.LineNumber(), pos );
     }
 
     pos += tmp.size() + 1;
     symbol->SetShowPinNumbers( ( tmp == "N" ) ? false : true );
 
-    tmp = tokens.GetNextToken();                  // Show pin names.
+    tmp = tokens.GetNextToken(); // Show pin names.
 
-    if( !( tmp == "Y" || tmp == "N") )
+    if( !( tmp == "Y" || tmp == "N" ) )
     {
-        THROW_PARSE_ERROR( "expected Y or N", aReader.GetSource(), aReader.Line(),
-                           aReader.LineNumber(), pos );
+        THROW_PARSE_ERROR( "expected Y or N", aReader.GetSource(), aReader.Line(), aReader.LineNumber(), pos );
     }
 
     pos += tmp.size() + 1;
     symbol->SetShowPinNames( ( tmp == "N" ) ? false : true );
 
-    tmp = tokens.GetNextToken();                  // Number of units.
+    tmp = tokens.GetNextToken(); // Number of units.
 
     if( !tmp.ToLong( &num ) )
         THROW_PARSE_ERROR( "invalid unit count", aReader.GetSource(), aReader.Line(), aReader.LineNumber(), pos );
 
     pos += tmp.size() + 1;
-    symbol->SetUnitCount( (int)num, true );
+    symbol->SetUnitCount( (int) num, true );
 
     // Ensure m_unitCount is >= 1.  Could be read as 0 in old libraries.
     if( symbol->GetUnitCount() < 1 )
@@ -413,7 +407,7 @@ LIB_SYMBOL* SCH_IO_KICAD_LEGACY_LIB_CACHE::LoadPart( LINE_READER& aReader, int a
     // In version 2.2 and earlier, this parameter was a '0' which was just a place holder.
     // The was no concept of interchangeable multiple unit symbols.
     if( LIB_VERSION( aMajorVersion, aMinorVersion ) > 0
-     && LIB_VERSION( aMajorVersion, aMinorVersion ) <= LIB_VERSION( 2, 2 ) )
+        && LIB_VERSION( aMajorVersion, aMinorVersion ) <= LIB_VERSION( 2, 2 ) )
     {
         // Nothing needs to be set since the default setting for symbols with multiple
         // units were never interchangeable.  Just parse the 0 an move on.
@@ -429,8 +423,7 @@ LIB_SYMBOL* SCH_IO_KICAD_LEGACY_LIB_CACHE::LoadPart( LINE_READER& aReader, int a
         else if( tmp == "F" || tmp == "0" )
             symbol->LockUnits( false );
         else
-            THROW_PARSE_ERROR( "expected L, F, or 0", aReader.GetSource(), aReader.Line(),
-                               aReader.LineNumber(), pos );
+            THROW_PARSE_ERROR( "expected L, F, or 0", aReader.GetSource(), aReader.Line(), aReader.LineNumber(), pos );
 
         pos += tmp.size() + 1;
     }
@@ -445,8 +438,7 @@ LIB_SYMBOL* SCH_IO_KICAD_LEGACY_LIB_CACHE::LoadPart( LINE_READER& aReader, int a
         else if( tmp == "N" )
             symbol->SetNormal();
         else
-            THROW_PARSE_ERROR( "expected P or N", aReader.GetSource(), aReader.Line(),
-                               aReader.LineNumber(), pos );
+            THROW_PARSE_ERROR( "expected P or N", aReader.GetSource(), aReader.Line(), aReader.LineNumber(), pos );
     }
 
     line = aReader.ReadLine();
@@ -454,19 +446,19 @@ LIB_SYMBOL* SCH_IO_KICAD_LEGACY_LIB_CACHE::LoadPart( LINE_READER& aReader, int a
     // Read lines until "ENDDEF" is found.
     while( line )
     {
-        if( *line == '#' )                                  // Comment
+        if( *line == '#' ) // Comment
             ;
-        else if( strCompare( "Ti", line, &line ) )          // Modification date is ignored.
+        else if( strCompare( "Ti", line, &line ) ) // Modification date is ignored.
             continue;
-        else if( strCompare( "ALIAS", line, &line ) )       // Aliases
+        else if( strCompare( "ALIAS", line, &line ) ) // Aliases
             loadAliases( symbol, aReader, aMap );
-        else if( *line == 'F' )                             // Fields
+        else if( *line == 'F' ) // Fields
             loadField( symbol, aReader );
-        else if( strCompare( "DRAW", line, &line ) )        // Drawing objects.
+        else if( strCompare( "DRAW", line, &line ) ) // Drawing objects.
             loadDrawEntries( symbol, aReader, aMajorVersion, aMinorVersion );
-        else if( strCompare( "$FPLIST", line, &line ) )     // Footprint filter list
+        else if( strCompare( "$FPLIST", line, &line ) ) // Footprint filter list
             loadFootprintFilters( symbol, aReader );
-        else if( strCompare( "ENDDEF", line, &line ) )      // End of symbol description
+        else if( strCompare( "ENDDEF", line, &line ) ) // End of symbol description
         {
             symbol->SetHasDeMorganBodyStyles( symbol->HasLegacyAlternateBodyStyle() );
             return symbol.release();
@@ -479,16 +471,15 @@ LIB_SYMBOL* SCH_IO_KICAD_LEGACY_LIB_CACHE::LoadPart( LINE_READER& aReader, int a
 }
 
 
-void SCH_IO_KICAD_LEGACY_LIB_CACHE::loadAliases( std::unique_ptr<LIB_SYMBOL>& aSymbol,
-                                                 LINE_READER&                 aReader,
-                                                 LIB_SYMBOL_MAP*              aMap )
+void SCH_IO_KICAD_LEGACY_LIB_CACHE::loadAliases( std::unique_ptr<LIB_SYMBOL>& aSymbol, LINE_READER& aReader,
+                                                 LIB_SYMBOL_MAP* aMap )
 {
-    wxString newAliasName;
+    wxString    newAliasName;
     const char* line = aReader.Line();
 
     wxCHECK_RET( strCompare( "ALIAS", line, &line ), "Invalid ALIAS section" );
 
-    wxString utf8Line = wxString::FromUTF8( line );
+    wxString          utf8Line = wxString::FromUTF8( line );
     wxStringTokenizer tokens( utf8Line, " \t\r\n" );
 
     // Parse the ALIAS list.
@@ -518,21 +509,20 @@ void SCH_IO_KICAD_LEGACY_LIB_CACHE::loadAliases( std::unique_ptr<LIB_SYMBOL>& aS
             newSymbol->SetHasDeMorganBodyStyles( newSymbol->HasLegacyAlternateBodyStyle() );
 
             // This will prevent duplicate aliases.
-            (*aMap)[ newSymbol->GetName() ] = newSymbol;
+            ( *aMap )[newSymbol->GetName()] = newSymbol;
         }
     }
 }
 
 
-void SCH_IO_KICAD_LEGACY_LIB_CACHE::loadField( std::unique_ptr<LIB_SYMBOL>& aSymbol,
-                                               LINE_READER&                 aReader )
+void SCH_IO_KICAD_LEGACY_LIB_CACHE::loadField( std::unique_ptr<LIB_SYMBOL>& aSymbol, LINE_READER& aReader )
 {
     const char* line = aReader.Line();
 
     wxCHECK_RET( *line == 'F', "Invalid field line" );
 
-    wxString    text;
-    int         legacy_field_id;
+    wxString text;
+    int      legacy_field_id;
 
     if( sscanf( line + 1, "%d", &legacy_field_id ) != 1 || legacy_field_id < 0 )
         SCH_PARSE_ERROR( "invalid field ID", aReader, line + 1 );
@@ -543,10 +533,10 @@ void SCH_IO_KICAD_LEGACY_LIB_CACHE::loadField( std::unique_ptr<LIB_SYMBOL>& aSym
     // Map fixed legacy IDs
     switch( legacy_field_id )
     {
-        case 0: id = FIELD_T::REFERENCE; break;
-        case 1: id = FIELD_T::VALUE;     break;
-        case 2: id = FIELD_T::FOOTPRINT; break;
-        case 3: id = FIELD_T::DATASHEET; break;
+    case 0: id = FIELD_T::REFERENCE; break;
+    case 1: id = FIELD_T::VALUE; break;
+    case 2: id = FIELD_T::FOOTPRINT; break;
+    case 3: id = FIELD_T::DATASHEET; break;
     }
 
     if( id != FIELD_T::USER )
@@ -604,7 +594,7 @@ void SCH_IO_KICAD_LEGACY_LIB_CACHE::loadField( std::unique_ptr<LIB_SYMBOL>& aSym
 
     if( textVisible == 'V' )
         field->SetVisible( true );
-    else if ( textVisible == 'I' )
+    else if( textVisible == 'I' )
         field->SetVisible( false );
     else
         SCH_PARSE_ERROR( "invalid field text visibility parameter", aReader, line );
@@ -632,15 +622,15 @@ void SCH_IO_KICAD_LEGACY_LIB_CACHE::loadField( std::unique_ptr<LIB_SYMBOL>& aSym
 
         size_t attrSize = attributes.size();
 
-        if( !(attrSize == 3 || attrSize == 1 ) )
+        if( !( attrSize == 3 || attrSize == 1 ) )
             SCH_PARSE_ERROR( "invalid field text attributes size", aReader, line );
 
         switch( (wxChar) attributes[0] )
         {
         case 'C': field->SetVertJustify( GR_TEXT_V_ALIGN_CENTER ); break;
         case 'B': field->SetVertJustify( GR_TEXT_V_ALIGN_BOTTOM ); break;
-        case 'T': field->SetVertJustify( GR_TEXT_V_ALIGN_TOP );    break;
-        default:  SCH_PARSE_ERROR( "invalid field text vertical justification", aReader, line );
+        case 'T': field->SetVertJustify( GR_TEXT_V_ALIGN_TOP ); break;
+        default: SCH_PARSE_ERROR( "invalid field text vertical justification", aReader, line );
         }
 
         if( attrSize == 3 )
@@ -648,14 +638,14 @@ void SCH_IO_KICAD_LEGACY_LIB_CACHE::loadField( std::unique_ptr<LIB_SYMBOL>& aSym
             wxChar attr_1 = attributes[1];
             wxChar attr_2 = attributes[2];
 
-            if( attr_1 == 'I' )        // Italic
+            if( attr_1 == 'I' ) // Italic
                 field->SetItalicFlag( true );
-            else if( attr_1 != 'N' )   // No italics is default, check for error.
+            else if( attr_1 != 'N' ) // No italics is default, check for error.
                 SCH_PARSE_ERROR( "invalid field text italic parameter", aReader, line );
 
-            if ( attr_2 == 'B' )       // Bold
+            if( attr_2 == 'B' ) // Bold
                 field->SetBoldFlag( true );
-            else if( attr_2 != 'N' )   // No bold is default, check for error.
+            else if( attr_2 != 'N' ) // No bold is default, check for error.
                 SCH_PARSE_ERROR( "invalid field text bold parameter", aReader, line );
         }
     }
@@ -693,10 +683,8 @@ void SCH_IO_KICAD_LEGACY_LIB_CACHE::loadField( std::unique_ptr<LIB_SYMBOL>& aSym
 }
 
 
-void SCH_IO_KICAD_LEGACY_LIB_CACHE::loadDrawEntries( std::unique_ptr<LIB_SYMBOL>& aSymbol,
-                                                     LINE_READER&                 aReader,
-                                                     int                          aMajorVersion,
-                                                     int                          aMinorVersion )
+void SCH_IO_KICAD_LEGACY_LIB_CACHE::loadDrawEntries( std::unique_ptr<LIB_SYMBOL>& aSymbol, LINE_READER& aReader,
+                                                     int aMajorVersion, int aMinorVersion )
 {
     const char* line = aReader.Line();
 
@@ -714,42 +702,40 @@ void SCH_IO_KICAD_LEGACY_LIB_CACHE::loadDrawEntries( std::unique_ptr<LIB_SYMBOL>
 
         switch( line[0] )
         {
-        case 'A':    // Arc
+        case 'A': // Arc
             aSymbol->AddDrawItem( loadArc( aReader ), false );
             break;
 
-        case 'C':    // Circle
+        case 'C': // Circle
             aSymbol->AddDrawItem( loadCircle( aReader ), false );
             break;
 
-        case 'T':    // Text
+        case 'T': // Text
             aSymbol->AddDrawItem( loadText( aReader, aMajorVersion, aMinorVersion ), false );
             break;
 
-        case 'S':    // Square
+        case 'S': // Square
             aSymbol->AddDrawItem( loadRect( aReader ), false );
             break;
 
-        case 'X':    // Pin Description
+        case 'X': // Pin Description
             aSymbol->AddDrawItem( loadPin( aSymbol, aReader ), false );
             break;
 
-        case 'P':    // Polyline
+        case 'P': // Polyline
             aSymbol->AddDrawItem( loadPolyLine( aReader ), false );
             break;
 
-        case 'B':    // Bezier Curves
+        case 'B': // Bezier Curves
             aSymbol->AddDrawItem( loadBezier( aReader ), false );
             break;
 
-        case '#':    // Comment
-        case '\n':   // Empty line
+        case '#':  // Comment
+        case '\n': // Empty line
         case '\r':
-        case 0:
-            break;
+        case 0: break;
 
-        default:
-            SCH_PARSE_ERROR( "undefined DRAW entry", aReader, line );
+        default: SCH_PARSE_ERROR( "undefined DRAW entry", aReader, line );
         }
 
         line = aReader.ReadLine();
@@ -759,15 +745,14 @@ void SCH_IO_KICAD_LEGACY_LIB_CACHE::loadDrawEntries( std::unique_ptr<LIB_SYMBOL>
 }
 
 
-FILL_T SCH_IO_KICAD_LEGACY_LIB_CACHE::parseFillMode( LINE_READER& aReader, const char* aLine,
-                                                     const char** aOutput )
+FILL_T SCH_IO_KICAD_LEGACY_LIB_CACHE::parseFillMode( LINE_READER& aReader, const char* aLine, const char** aOutput )
 {
-    switch ( parseChar( aReader, aLine, aOutput ) )
+    switch( parseChar( aReader, aLine, aOutput ) )
     {
     case 'F': return FILL_T::FILLED_SHAPE;
     case 'f': return FILL_T::FILLED_WITH_BG_BODYCOLOR;
     case 'N': return FILL_T::NO_FILL;
-    default:  break;
+    default: break;
     }
 
     SCH_PARSE_ERROR( "invalid fill type, expected f, F, or N", aReader, aLine );
@@ -861,8 +846,7 @@ SCH_SHAPE* SCH_IO_KICAD_LEGACY_LIB_CACHE::loadArc( LINE_READER& aReader )
     arc->SetUnit( parseInt( aReader, line, &line ) );
     arc->SetBodyStyle( parseInt( aReader, line, &line ) );
 
-    STROKE_PARAMS stroke( schIUScale.MilsToIU( parseInt( aReader, line, &line ) ),
-                          LINE_STYLE::SOLID );
+    STROKE_PARAMS stroke( schIUScale.MilsToIU( parseInt( aReader, line, &line ) ), LINE_STYLE::SOLID );
 
     arc->SetStroke( stroke );
 
@@ -943,8 +927,7 @@ SCH_SHAPE* SCH_IO_KICAD_LEGACY_LIB_CACHE::loadCircle( LINE_READER& aReader )
     circle->SetUnit( parseInt( aReader, line, &line ) );
     circle->SetBodyStyle( parseInt( aReader, line, &line ) );
 
-    STROKE_PARAMS stroke( schIUScale.MilsToIU( parseInt( aReader, line, &line ) ),
-                          LINE_STYLE::SOLID );
+    STROKE_PARAMS stroke( schIUScale.MilsToIU( parseInt( aReader, line, &line ) ), LINE_STYLE::SOLID );
 
     circle->SetStroke( stroke );
 
@@ -955,8 +938,7 @@ SCH_SHAPE* SCH_IO_KICAD_LEGACY_LIB_CACHE::loadCircle( LINE_READER& aReader )
 }
 
 
-SCH_ITEM* SCH_IO_KICAD_LEGACY_LIB_CACHE::loadText( LINE_READER& aReader,
-                                                   int aMajorVersion, int aMinorVersion )
+SCH_ITEM* SCH_IO_KICAD_LEGACY_LIB_CACHE::loadText( LINE_READER& aReader, int aMajorVersion, int aMinorVersion )
 {
     const char* line = aReader.Line();
 
@@ -1031,8 +1013,7 @@ SCH_ITEM* SCH_IO_KICAD_LEGACY_LIB_CACHE::loadText( LINE_READER& aReader,
     // Update: apparently even in the latest version this can be different so added a test
     //         for end of line before checking for the text properties.
     if( LIB_VERSION( aMajorVersion, aMinorVersion ) > 0
-             && LIB_VERSION( aMajorVersion, aMinorVersion ) > LIB_VERSION( 2, 0 )
-             && !is_eol( *line ) )
+        && LIB_VERSION( aMajorVersion, aMinorVersion ) > LIB_VERSION( 2, 0 ) && !is_eol( *line ) )
     {
         if( strCompare( "Italic", line, &line ) )
             eda_text->SetItalicFlag( true );
@@ -1047,20 +1028,18 @@ SCH_ITEM* SCH_IO_KICAD_LEGACY_LIB_CACHE::loadText( LINE_READER& aReader,
         {
             switch( parseChar( aReader, line, &line ) )
             {
-            case 'L': eda_text->SetHorizJustify( GR_TEXT_H_ALIGN_LEFT );   break;
+            case 'L': eda_text->SetHorizJustify( GR_TEXT_H_ALIGN_LEFT ); break;
             case 'C': eda_text->SetHorizJustify( GR_TEXT_H_ALIGN_CENTER ); break;
-            case 'R': eda_text->SetHorizJustify( GR_TEXT_H_ALIGN_RIGHT );  break;
-            default: SCH_PARSE_ERROR( "invalid horizontal eda_text justication; expected L, C, or R",
-                                      aReader, line );
+            case 'R': eda_text->SetHorizJustify( GR_TEXT_H_ALIGN_RIGHT ); break;
+            default: SCH_PARSE_ERROR( "invalid horizontal eda_text justication; expected L, C, or R", aReader, line );
             }
 
             switch( parseChar( aReader, line, &line ) )
             {
-            case 'T': eda_text->SetVertJustify( GR_TEXT_V_ALIGN_TOP );    break;
+            case 'T': eda_text->SetVertJustify( GR_TEXT_V_ALIGN_TOP ); break;
             case 'C': eda_text->SetVertJustify( GR_TEXT_V_ALIGN_CENTER ); break;
             case 'B': eda_text->SetVertJustify( GR_TEXT_V_ALIGN_BOTTOM ); break;
-            default: SCH_PARSE_ERROR( "invalid vertical eda_text justication; expected T, C, or B",
-                                      aReader, line );
+            default: SCH_PARSE_ERROR( "invalid vertical eda_text justication; expected T, C, or B", aReader, line );
             }
         }
     }
@@ -1092,8 +1071,7 @@ SCH_SHAPE* SCH_IO_KICAD_LEGACY_LIB_CACHE::loadRect( LINE_READER& aReader )
     rectangle->SetUnit( parseInt( aReader, line, &line ) );
     rectangle->SetBodyStyle( parseInt( aReader, line, &line ) );
 
-    STROKE_PARAMS stroke( schIUScale.MilsToIU( parseInt( aReader, line, &line ) ),
-                          LINE_STYLE::SOLID );
+    STROKE_PARAMS stroke( schIUScale.MilsToIU( parseInt( aReader, line, &line ) ), LINE_STYLE::SOLID );
 
     rectangle->SetStroke( stroke );
 
@@ -1105,8 +1083,7 @@ SCH_SHAPE* SCH_IO_KICAD_LEGACY_LIB_CACHE::loadRect( LINE_READER& aReader )
 }
 
 
-SCH_PIN* SCH_IO_KICAD_LEGACY_LIB_CACHE::loadPin( std::unique_ptr<LIB_SYMBOL>& aSymbol,
-                                                 LINE_READER&                 aReader )
+SCH_PIN* SCH_IO_KICAD_LEGACY_LIB_CACHE::loadPin( std::unique_ptr<LIB_SYMBOL>& aSymbol, LINE_READER& aReader )
 {
     const char* line = aReader.Line();
 
@@ -1115,9 +1092,9 @@ SCH_PIN* SCH_IO_KICAD_LEGACY_LIB_CACHE::loadPin( std::unique_ptr<LIB_SYMBOL>& aS
     wxString name;
     wxString number;
 
-    size_t pos = 2;                               // "X" plus ' ' space character.
-    wxString tmp;
-    wxString utf8Line = wxString::FromUTF8( line );
+    size_t            pos = 2; // "X" plus ' ' space character.
+    wxString          tmp;
+    wxString          utf8Line = wxString::FromUTF8( line );
     wxStringTokenizer tokens( utf8Line, " \t\r\n" );
 
     if( tokens.CountTokens() < 11 )
@@ -1128,18 +1105,17 @@ SCH_PIN* SCH_IO_KICAD_LEGACY_LIB_CACHE::loadPin( std::unique_ptr<LIB_SYMBOL>& aS
     pos += tmp.size() + 1;
 
     tmp = tokens.GetNextToken();
-    number = tmp ;
+    number = tmp;
     pos += tmp.size() + 1;
 
-    long num;
+    long     num;
     VECTOR2I position;
 
     tmp = tokens.GetNextToken();
 
     if( !tmp.ToLong( &num ) )
     {
-        THROW_PARSE_ERROR( "invalid pin X coordinate", aReader.GetSource(), aReader.Line(),
-                           aReader.LineNumber(), pos );
+        THROW_PARSE_ERROR( "invalid pin X coordinate", aReader.GetSource(), aReader.Line(), aReader.LineNumber(), pos );
     }
 
     pos += tmp.size() + 1;
@@ -1149,8 +1125,7 @@ SCH_PIN* SCH_IO_KICAD_LEGACY_LIB_CACHE::loadPin( std::unique_ptr<LIB_SYMBOL>& aS
 
     if( !tmp.ToLong( &num ) )
     {
-        THROW_PARSE_ERROR( "invalid pin Y coordinate", aReader.GetSource(), aReader.Line(),
-                           aReader.LineNumber(), pos );
+        THROW_PARSE_ERROR( "invalid pin Y coordinate", aReader.GetSource(), aReader.Line(), aReader.LineNumber(), pos );
     }
 
     pos += tmp.size() + 1;
@@ -1160,8 +1135,7 @@ SCH_PIN* SCH_IO_KICAD_LEGACY_LIB_CACHE::loadPin( std::unique_ptr<LIB_SYMBOL>& aS
 
     if( !tmp.ToLong( &num ) )
     {
-        THROW_PARSE_ERROR( "invalid pin length", aReader.GetSource(), aReader.Line(),
-                           aReader.LineNumber(), pos );
+        THROW_PARSE_ERROR( "invalid pin length", aReader.GetSource(), aReader.Line(), aReader.LineNumber(), pos );
     }
 
     pos += tmp.size() + 1;
@@ -1172,8 +1146,7 @@ SCH_PIN* SCH_IO_KICAD_LEGACY_LIB_CACHE::loadPin( std::unique_ptr<LIB_SYMBOL>& aS
 
     if( tmp.size() > 1 )
     {
-        THROW_PARSE_ERROR( "invalid pin orientation", aReader.GetSource(), aReader.Line(),
-                           aReader.LineNumber(), pos );
+        THROW_PARSE_ERROR( "invalid pin orientation", aReader.GetSource(), aReader.Line(), aReader.LineNumber(), pos );
     }
 
     pos += tmp.size() + 1;
@@ -1186,15 +1159,15 @@ SCH_PIN* SCH_IO_KICAD_LEGACY_LIB_CACHE::loadPin( std::unique_ptr<LIB_SYMBOL>& aS
     case 'D': orientation = PIN_ORIENTATION::PIN_DOWN; break;
     case 'L': orientation = PIN_ORIENTATION::PIN_LEFT; break;
     case 'R': /* fall-through */
-    default:  orientation = PIN_ORIENTATION::PIN_RIGHT; break;
+    default: orientation = PIN_ORIENTATION::PIN_RIGHT; break;
     }
 
     tmp = tokens.GetNextToken();
 
     if( !tmp.ToLong( &num ) )
     {
-        THROW_PARSE_ERROR( "invalid pin number text size", aReader.GetSource(), aReader.Line(),
-                           aReader.LineNumber(), pos );
+        THROW_PARSE_ERROR( "invalid pin number text size", aReader.GetSource(), aReader.Line(), aReader.LineNumber(),
+                           pos );
     }
 
     pos += tmp.size() + 1;
@@ -1204,8 +1177,8 @@ SCH_PIN* SCH_IO_KICAD_LEGACY_LIB_CACHE::loadPin( std::unique_ptr<LIB_SYMBOL>& aS
 
     if( !tmp.ToLong( &num ) )
     {
-        THROW_PARSE_ERROR( "invalid pin name text size", aReader.GetSource(), aReader.Line(),
-                           aReader.LineNumber(), pos );
+        THROW_PARSE_ERROR( "invalid pin name text size", aReader.GetSource(), aReader.Line(), aReader.LineNumber(),
+                           pos );
     }
 
     pos += tmp.size() + 1;
@@ -1215,8 +1188,7 @@ SCH_PIN* SCH_IO_KICAD_LEGACY_LIB_CACHE::loadPin( std::unique_ptr<LIB_SYMBOL>& aS
 
     if( !tmp.ToLong( &num ) )
     {
-        THROW_PARSE_ERROR( "invalid pin unit", aReader.GetSource(), aReader.Line(),
-                           aReader.LineNumber(), pos );
+        THROW_PARSE_ERROR( "invalid pin unit", aReader.GetSource(), aReader.Line(), aReader.LineNumber(), pos );
     }
 
     pos += tmp.size() + 1;
@@ -1226,8 +1198,7 @@ SCH_PIN* SCH_IO_KICAD_LEGACY_LIB_CACHE::loadPin( std::unique_ptr<LIB_SYMBOL>& aS
 
     if( !tmp.ToLong( &num ) )
     {
-        THROW_PARSE_ERROR( "invalid pin body style", aReader.GetSource(), aReader.Line(),
-                           aReader.LineNumber(), pos );
+        THROW_PARSE_ERROR( "invalid pin body style", aReader.GetSource(), aReader.Line(), aReader.LineNumber(), pos );
     }
 
     pos += tmp.size() + 1;
@@ -1237,57 +1208,46 @@ SCH_PIN* SCH_IO_KICAD_LEGACY_LIB_CACHE::loadPin( std::unique_ptr<LIB_SYMBOL>& aS
 
     if( tmp.size() != 1 )
     {
-        THROW_PARSE_ERROR( "invalid pin type", aReader.GetSource(), aReader.Line(),
-                           aReader.LineNumber(), pos );
+        THROW_PARSE_ERROR( "invalid pin type", aReader.GetSource(), aReader.Line(), aReader.LineNumber(), pos );
     }
 
     pos += tmp.size() + 1;
-    char type = tmp[0];
+    char               type = tmp[0];
     ELECTRICAL_PINTYPE pinType;
 
     switch( type )
     {
-    case 'I': pinType = ELECTRICAL_PINTYPE::PT_INPUT;         break;
-    case 'O': pinType = ELECTRICAL_PINTYPE::PT_OUTPUT;        break;
-    case 'B': pinType = ELECTRICAL_PINTYPE::PT_BIDI;          break;
-    case 'T': pinType = ELECTRICAL_PINTYPE::PT_TRISTATE;      break;
-    case 'P': pinType = ELECTRICAL_PINTYPE::PT_PASSIVE;       break;
-    case 'U': pinType = ELECTRICAL_PINTYPE::PT_UNSPECIFIED;   break;
-    case 'W': pinType = ELECTRICAL_PINTYPE::PT_POWER_IN;      break;
-    case 'w': pinType = ELECTRICAL_PINTYPE::PT_POWER_OUT;     break;
+    case 'I': pinType = ELECTRICAL_PINTYPE::PT_INPUT; break;
+    case 'O': pinType = ELECTRICAL_PINTYPE::PT_OUTPUT; break;
+    case 'B': pinType = ELECTRICAL_PINTYPE::PT_BIDI; break;
+    case 'T': pinType = ELECTRICAL_PINTYPE::PT_TRISTATE; break;
+    case 'P': pinType = ELECTRICAL_PINTYPE::PT_PASSIVE; break;
+    case 'U': pinType = ELECTRICAL_PINTYPE::PT_UNSPECIFIED; break;
+    case 'W': pinType = ELECTRICAL_PINTYPE::PT_POWER_IN; break;
+    case 'w': pinType = ELECTRICAL_PINTYPE::PT_POWER_OUT; break;
     case 'C': pinType = ELECTRICAL_PINTYPE::PT_OPENCOLLECTOR; break;
-    case 'E': pinType = ELECTRICAL_PINTYPE::PT_OPENEMITTER;   break;
-    case 'N': pinType = ELECTRICAL_PINTYPE::PT_NC;            break;
-    default:
-        THROW_PARSE_ERROR( "unknown pin type", aReader.GetSource(), aReader.Line(),
-                           aReader.LineNumber(), pos );
+    case 'E': pinType = ELECTRICAL_PINTYPE::PT_OPENEMITTER; break;
+    case 'N': pinType = ELECTRICAL_PINTYPE::PT_NC; break;
+    default: THROW_PARSE_ERROR( "unknown pin type", aReader.GetSource(), aReader.Line(), aReader.LineNumber(), pos );
     }
 
-    SCH_PIN* pin = new SCH_PIN( aSymbol.get(),
-                                ConvertToNewOverbarNotation( name ),
-                                ConvertToNewOverbarNotation( number ),
-                                orientation,
-                                pinType,
-                                length,
-                                nameTextSize,
-                                numberTextSize,
-                                bodyStyle,
-                                position,
-                                unit );
+    SCH_PIN* pin =
+            new SCH_PIN( aSymbol.get(), ConvertToNewOverbarNotation( name ), ConvertToNewOverbarNotation( number ),
+                         orientation, pinType, length, nameTextSize, numberTextSize, bodyStyle, position, unit );
 
     // Optional
-    if( tokens.HasMoreTokens() )       /* Special Symbol defined */
+    if( tokens.HasMoreTokens() ) /* Special Symbol defined */
     {
         tmp = tokens.GetNextToken();
 
         enum
         {
-            INVERTED        = 1 << 0,
-            CLOCK           = 1 << 1,
-            LOWLEVEL_IN     = 1 << 2,
-            LOWLEVEL_OUT    = 1 << 3,
-            FALLING_EDGE    = 1 << 4,
-            NONLOGIC        = 1 << 5
+            INVERTED = 1 << 0,
+            CLOCK = 1 << 1,
+            LOWLEVEL_IN = 1 << 2,
+            LOWLEVEL_OUT = 1 << 3,
+            FALLING_EDGE = 1 << 4,
+            NONLOGIC = 1 << 5
         };
 
         int flags = 0;
@@ -1298,14 +1258,15 @@ SCH_PIN* SCH_IO_KICAD_LEGACY_LIB_CACHE::loadPin( std::unique_ptr<LIB_SYMBOL>& aS
             {
             case '~': break;
             case 'N': pin->SetVisible( false ); break;
-            case 'I': flags |= INVERTED;        break;
-            case 'C': flags |= CLOCK;           break;
-            case 'L': flags |= LOWLEVEL_IN;     break;
-            case 'V': flags |= LOWLEVEL_OUT;    break;
-            case 'F': flags |= FALLING_EDGE;    break;
-            case 'X': flags |= NONLOGIC;        break;
-            default: THROW_PARSE_ERROR( "invalid pin attribut", aReader.GetSource(),
-                                        aReader.Line(), aReader.LineNumber(), pos );
+            case 'I': flags |= INVERTED; break;
+            case 'C': flags |= CLOCK; break;
+            case 'L': flags |= LOWLEVEL_IN; break;
+            case 'V': flags |= LOWLEVEL_OUT; break;
+            case 'F': flags |= FALLING_EDGE; break;
+            case 'X': flags |= NONLOGIC; break;
+            default:
+                THROW_PARSE_ERROR( "invalid pin attribut", aReader.GetSource(), aReader.Line(), aReader.LineNumber(),
+                                   pos );
             }
 
             pos += 1;
@@ -1313,15 +1274,15 @@ SCH_PIN* SCH_IO_KICAD_LEGACY_LIB_CACHE::loadPin( std::unique_ptr<LIB_SYMBOL>& aS
 
         switch( flags )
         {
-        case 0:                   pin->SetShape( GRAPHIC_PINSHAPE::LINE );               break;
-        case INVERTED:            pin->SetShape( GRAPHIC_PINSHAPE::INVERTED );           break;
-        case CLOCK:               pin->SetShape( GRAPHIC_PINSHAPE::CLOCK );              break;
-        case INVERTED | CLOCK:    pin->SetShape( GRAPHIC_PINSHAPE::INVERTED_CLOCK );     break;
-        case LOWLEVEL_IN:         pin->SetShape( GRAPHIC_PINSHAPE::INPUT_LOW );          break;
-        case LOWLEVEL_IN | CLOCK: pin->SetShape( GRAPHIC_PINSHAPE::CLOCK_LOW );          break;
-        case LOWLEVEL_OUT:        pin->SetShape( GRAPHIC_PINSHAPE::OUTPUT_LOW );         break;
-        case FALLING_EDGE:        pin->SetShape( GRAPHIC_PINSHAPE::FALLING_EDGE_CLOCK ); break;
-        case NONLOGIC:            pin->SetShape( GRAPHIC_PINSHAPE::NONLOGIC );           break;
+        case 0: pin->SetShape( GRAPHIC_PINSHAPE::LINE ); break;
+        case INVERTED: pin->SetShape( GRAPHIC_PINSHAPE::INVERTED ); break;
+        case CLOCK: pin->SetShape( GRAPHIC_PINSHAPE::CLOCK ); break;
+        case INVERTED | CLOCK: pin->SetShape( GRAPHIC_PINSHAPE::INVERTED_CLOCK ); break;
+        case LOWLEVEL_IN: pin->SetShape( GRAPHIC_PINSHAPE::INPUT_LOW ); break;
+        case LOWLEVEL_IN | CLOCK: pin->SetShape( GRAPHIC_PINSHAPE::CLOCK_LOW ); break;
+        case LOWLEVEL_OUT: pin->SetShape( GRAPHIC_PINSHAPE::OUTPUT_LOW ); break;
+        case FALLING_EDGE: pin->SetShape( GRAPHIC_PINSHAPE::FALLING_EDGE_CLOCK ); break;
+        case NONLOGIC: pin->SetShape( GRAPHIC_PINSHAPE::NONLOGIC ); break;
         default: SCH_PARSE_ERROR( "pin attributes do not define a valid pin shape", aReader, line );
         }
     }
@@ -1377,7 +1338,7 @@ SCH_SHAPE* SCH_IO_KICAD_LEGACY_LIB_CACHE::loadBezier( LINE_READER& aReader )
     bezier->SetUnit( parseInt( aReader, line, &line ) );
     bezier->SetBodyStyle( parseInt( aReader, line, &line ) );
 
-    STROKE_PARAMS stroke ( schIUScale.MilsToIU( parseInt( aReader, line, &line ) ), LINE_STYLE::SOLID );
+    STROKE_PARAMS stroke( schIUScale.MilsToIU( parseInt( aReader, line, &line ) ), LINE_STYLE::SOLID );
 
     bezier->SetStroke( stroke );
 
@@ -1408,8 +1369,7 @@ SCH_SHAPE* SCH_IO_KICAD_LEGACY_LIB_CACHE::loadBezier( LINE_READER& aReader )
 }
 
 
-void SCH_IO_KICAD_LEGACY_LIB_CACHE::loadFootprintFilters( std::unique_ptr<LIB_SYMBOL>& aSymbol,
-                                                          LINE_READER&                 aReader )
+void SCH_IO_KICAD_LEGACY_LIB_CACHE::loadFootprintFilters( std::unique_ptr<LIB_SYMBOL>& aSymbol, LINE_READER& aReader )
 {
     const char* line = aReader.Line();
 
@@ -1452,9 +1412,9 @@ void SCH_IO_KICAD_LEGACY_LIB_CACHE::Save( const std::optional<bool>& aOpt )
 
     auto formatter = std::make_unique<FILE_OUTPUTFORMATTER>( fn.GetFullPath() );
     formatter->Print( 0, "%s %d.%d\n", LIBFILE_IDENT, LIB_VERSION_MAJOR, LIB_VERSION_MINOR );
-    formatter->Print( 0, "#encoding utf-8\n");
+    formatter->Print( 0, "#encoding utf-8\n" );
 
-    for( LIB_SYMBOL_MAP::iterator it = m_symbols.begin();  it != m_symbols.end();  it++ )
+    for( LIB_SYMBOL_MAP::iterator it = m_symbols.begin(); it != m_symbols.end(); it++ )
     {
         if( !it->second->IsRoot() )
             continue;
@@ -1474,8 +1434,7 @@ void SCH_IO_KICAD_LEGACY_LIB_CACHE::Save( const std::optional<bool>& aOpt )
 }
 
 
-void SCH_IO_KICAD_LEGACY_LIB_CACHE::SaveSymbol( LIB_SYMBOL* aSymbol, OUTPUTFORMATTER& aFormatter,
-                                                LIB_SYMBOL_MAP* aMap )
+void SCH_IO_KICAD_LEGACY_LIB_CACHE::SaveSymbol( LIB_SYMBOL* aSymbol, OUTPUTFORMATTER& aFormatter, LIB_SYMBOL_MAP* aMap )
 {
     /*
      * NB:
@@ -1500,7 +1459,7 @@ void SCH_IO_KICAD_LEGACY_LIB_CACHE::SaveSymbol( LIB_SYMBOL* aSymbol, OUTPUTFORMA
         }
     }
 
-    SCH_FIELD&  value = aSymbol->GetValueField();
+    SCH_FIELD& value = aSymbol->GetValueField();
 
     // First line: it s a comment (symbol name for readers)
     aFormatter.Print( 0, "#\n# %s\n#\n", TO_UTF8( value.GetText() ) );
@@ -1516,10 +1475,8 @@ void SCH_IO_KICAD_LEGACY_LIB_CACHE::SaveSymbol( LIB_SYMBOL* aSymbol, OUTPUTFORMA
     else
         aFormatter.Print( 0, " ~" );
 
-    aFormatter.Print( 0, " %d %d %c %c %d %c %c\n",
-                      0, schIUScale.IUToMils( aSymbol->GetPinNameOffset() ),
-                      aSymbol->GetShowPinNumbers() ? 'Y' : 'N',
-                      aSymbol->GetShowPinNames() ? 'Y' : 'N',
+    aFormatter.Print( 0, " %d %d %c %c %d %c %c\n", 0, schIUScale.IUToMils( aSymbol->GetPinNameOffset() ),
+                      aSymbol->GetShowPinNumbers() ? 'Y' : 'N', aSymbol->GetShowPinNames() ? 'Y' : 'N',
                       aSymbol->GetUnitCount(), aSymbol->UnitsLocked() ? 'L' : 'F',
                       aSymbol->IsGlobalPower() ? 'P' : 'N' );
 
@@ -1527,11 +1484,11 @@ void SCH_IO_KICAD_LEGACY_LIB_CACHE::SaveSymbol( LIB_SYMBOL* aSymbol, OUTPUTFORMA
 
     if( dateModified != 0 )
     {
-        int sec  = dateModified & 63;
-        int min  = ( dateModified >> 6 ) & 63;
+        int sec = dateModified & 63;
+        int min = ( dateModified >> 6 ) & 63;
         int hour = ( dateModified >> 12 ) & 31;
-        int day  = ( dateModified >> 17 ) & 31;
-        int mon  = ( dateModified >> 22 ) & 15;
+        int day = ( dateModified >> 17 ) & 31;
+        int mon = ( dateModified >> 22 ) & 15;
         int year = ( dateModified >> 26 ) + 1990;
 
         aFormatter.Print( 0, "Ti %d/%d/%d %d:%d:%d\n", year, mon, day, hour, min, sec );
@@ -1582,13 +1539,8 @@ void SCH_IO_KICAD_LEGACY_LIB_CACHE::SaveSymbol( LIB_SYMBOL* aSymbol, OUTPUTFORMA
         {
             switch( item.Type() )
             {
-            case SCH_PIN_T:
-                savePin( static_cast<SCH_PIN*>( &item ), aFormatter );
-
-                break;
-            case SCH_TEXT_T:
-                saveText( static_cast<SCH_TEXT*>( &item ), aFormatter );
-                break;
+            case SCH_PIN_T: savePin( static_cast<SCH_PIN*>( &item ), aFormatter ); break;
+            case SCH_TEXT_T: saveText( static_cast<SCH_TEXT*>( &item ), aFormatter ); break;
 
             case SCH_SHAPE_T:
             {
@@ -1596,19 +1548,18 @@ void SCH_IO_KICAD_LEGACY_LIB_CACHE::SaveSymbol( LIB_SYMBOL* aSymbol, OUTPUTFORMA
 
                 switch( shape.GetShape() )
                 {
-                case SHAPE_T::ARC:       saveArc( &shape, aFormatter );        break;
-                case SHAPE_T::BEZIER:    saveBezier( &shape, aFormatter );     break;
-                case SHAPE_T::CIRCLE:    saveCircle( &shape, aFormatter );     break;
-                case SHAPE_T::POLY:      savePolyLine( &shape, aFormatter );   break;
-                case SHAPE_T::RECTANGLE: saveRectangle( &shape, aFormatter );  break;
-                default:                                                       break;
+                case SHAPE_T::ARC: saveArc( &shape, aFormatter ); break;
+                case SHAPE_T::BEZIER: saveBezier( &shape, aFormatter ); break;
+                case SHAPE_T::CIRCLE: saveCircle( &shape, aFormatter ); break;
+                case SHAPE_T::POLY: savePolyLine( &shape, aFormatter ); break;
+                case SHAPE_T::RECTANGLE: saveRectangle( &shape, aFormatter ); break;
+                default: break;
                 }
 
                 break;
             }
 
-            default:
-                break;
+            default: break;
             }
         }
 
@@ -1629,19 +1580,12 @@ void SCH_IO_KICAD_LEGACY_LIB_CACHE::saveArc( SCH_SHAPE* aArc, OUTPUTFORMATTER& a
     startAngle.Normalize180();
     endAngle.Normalize180();
 
-    aFormatter.Print( 0, "A %d %d %d %d %d %d %d %d %c %d %d %d %d\n",
-                      schIUScale.IUToMils( aArc->GetPosition().x ),
-                      schIUScale.IUToMils( -aArc->GetPosition().y ),
-                      schIUScale.IUToMils( aArc->GetRadius() ),
-                      startAngle.AsTenthsOfADegree(),
-                      endAngle.AsTenthsOfADegree(),
-                      aArc->GetUnit(),
-                      aArc->GetBodyStyle(),
-                      schIUScale.IUToMils( aArc->GetWidth() ),
-                      fill_tab[ static_cast<int>( aArc->GetFillMode() ) - 1 ],
-                      schIUScale.IUToMils( aArc->GetStart().x ),
-                      schIUScale.IUToMils( -aArc->GetStart().y ),
-                      schIUScale.IUToMils( aArc->GetEnd().x ),
+    aFormatter.Print( 0, "A %d %d %d %d %d %d %d %d %c %d %d %d %d\n", schIUScale.IUToMils( aArc->GetPosition().x ),
+                      schIUScale.IUToMils( -aArc->GetPosition().y ), schIUScale.IUToMils( aArc->GetRadius() ),
+                      startAngle.AsTenthsOfADegree(), endAngle.AsTenthsOfADegree(), aArc->GetUnit(),
+                      aArc->GetBodyStyle(), schIUScale.IUToMils( aArc->GetWidth() ),
+                      fill_tab[static_cast<int>( aArc->GetFillMode() ) - 1], schIUScale.IUToMils( aArc->GetStart().x ),
+                      schIUScale.IUToMils( -aArc->GetStart().y ), schIUScale.IUToMils( aArc->GetEnd().x ),
                       schIUScale.IUToMils( -aArc->GetEnd().y ) );
 }
 
@@ -1650,22 +1594,16 @@ void SCH_IO_KICAD_LEGACY_LIB_CACHE::saveBezier( SCH_SHAPE* aBezier, OUTPUTFORMAT
 {
     wxCHECK_RET( aBezier && aBezier->GetShape() == SHAPE_T::BEZIER, "Invalid BEZIER object." );
 
-    aFormatter.Print( 0, "B 4 %d %d %d",
-                      aBezier->GetUnit(),
-                      aBezier->GetBodyStyle(),
+    aFormatter.Print( 0, "B 4 %d %d %d", aBezier->GetUnit(), aBezier->GetBodyStyle(),
                       schIUScale.IUToMils( aBezier->GetWidth() ) );
 
-    aFormatter.Print( 0, " %d %d %d %d %d %d %d %d",
-                      schIUScale.IUToMils( aBezier->GetStart().x ),
-                      schIUScale.IUToMils( -aBezier->GetStart().y ),
-                      schIUScale.IUToMils( aBezier->GetBezierC1().x ),
-                      schIUScale.IUToMils( -aBezier->GetBezierC1().y ),
-                      schIUScale.IUToMils( aBezier->GetBezierC2().x ),
-                      schIUScale.IUToMils( -aBezier->GetBezierC2().y ),
-                      schIUScale.IUToMils( aBezier->GetEnd().x ),
+    aFormatter.Print( 0, " %d %d %d %d %d %d %d %d", schIUScale.IUToMils( aBezier->GetStart().x ),
+                      schIUScale.IUToMils( -aBezier->GetStart().y ), schIUScale.IUToMils( aBezier->GetBezierC1().x ),
+                      schIUScale.IUToMils( -aBezier->GetBezierC1().y ), schIUScale.IUToMils( aBezier->GetBezierC2().x ),
+                      schIUScale.IUToMils( -aBezier->GetBezierC2().y ), schIUScale.IUToMils( aBezier->GetEnd().x ),
                       schIUScale.IUToMils( -aBezier->GetEnd().y ) );
 
-    aFormatter.Print( 0, " %c\n", fill_tab[ static_cast<int>( aBezier->GetFillMode() ) - 1 ] );
+    aFormatter.Print( 0, " %c\n", fill_tab[static_cast<int>( aBezier->GetFillMode() ) - 1] );
 }
 
 
@@ -1673,14 +1611,10 @@ void SCH_IO_KICAD_LEGACY_LIB_CACHE::saveCircle( SCH_SHAPE* aCircle, OUTPUTFORMAT
 {
     wxCHECK_RET( aCircle && aCircle->GetShape() == SHAPE_T::CIRCLE, "Invalid CIRCLE object." );
 
-    aFormatter.Print( 0, "C %d %d %d %d %d %d %c\n",
-                      schIUScale.IUToMils( aCircle->GetPosition().x ),
-                      schIUScale.IUToMils( -aCircle->GetPosition().y ),
-                      schIUScale.IUToMils( aCircle->GetRadius() ),
-                      aCircle->GetUnit(),
-                      aCircle->GetBodyStyle(),
-                      schIUScale.IUToMils( aCircle->GetWidth() ),
-                      fill_tab[ static_cast<int>( aCircle->GetFillMode() ) - 1 ] );
+    aFormatter.Print( 0, "C %d %d %d %d %d %d %c\n", schIUScale.IUToMils( aCircle->GetPosition().x ),
+                      schIUScale.IUToMils( -aCircle->GetPosition().y ), schIUScale.IUToMils( aCircle->GetRadius() ),
+                      aCircle->GetUnit(), aCircle->GetBodyStyle(), schIUScale.IUToMils( aCircle->GetWidth() ),
+                      fill_tab[static_cast<int>( aCircle->GetFillMode() ) - 1] );
 }
 
 
@@ -1706,23 +1640,17 @@ void SCH_IO_KICAD_LEGACY_LIB_CACHE::saveField( const SCH_FIELD* aField, int aLeg
     else if( aField->GetVertJustify() == GR_TEXT_V_ALIGN_TOP )
         vjustify = 'T';
 
-    aFormatter.Print( 0, "F%d %s %d %d %d %c %c %c %c%c%c",
-                      aLegacyFieldIdx,
-                      EscapedUTF8( text ).c_str(),       // wraps in quotes
-                      schIUScale.IUToMils( aField->GetTextPos().x ),
-                      schIUScale.IUToMils( -aField->GetTextPos().y ),
-                      schIUScale.IUToMils( aField->GetTextWidth() ),
-                      aField->GetTextAngle().IsHorizontal() ? 'H' : 'V',
-                      aField->IsVisible() ? 'V' : 'I',
-                      hjustify, vjustify,
-                      aField->IsItalic() ? 'I' : 'N',
+    aFormatter.Print( 0, "F%d %s %d %d %d %c %c %c %c%c%c", aLegacyFieldIdx,
+                      EscapedUTF8( text ).c_str(), // wraps in quotes
+                      schIUScale.IUToMils( aField->GetTextPos().x ), schIUScale.IUToMils( -aField->GetTextPos().y ),
+                      schIUScale.IUToMils( aField->GetTextWidth() ), aField->GetTextAngle().IsHorizontal() ? 'H' : 'V',
+                      aField->IsVisible() ? 'V' : 'I', hjustify, vjustify, aField->IsItalic() ? 'I' : 'N',
                       aField->IsBold() ? 'B' : 'N' );
 
     // Translated names were stored in legacy files, so preserve the stored name instead of
     // replacing it with the untranslated default name.
-    if( !aField->IsMandatory()
-            && !aField->GetName().IsEmpty()
-            && aField->GetName() != GetUserFieldName( aLegacyFieldIdx, UNTRANSLATED ) )
+    if( !aField->IsMandatory() && !aField->GetName().IsEmpty()
+        && aField->GetName() != GetUserFieldName( aLegacyFieldIdx, UNTRANSLATED ) )
     {
         aFormatter.Print( 0, " %s", EscapedUTF8( aField->GetName() ).c_str() );
     }
@@ -1735,22 +1663,22 @@ void SCH_IO_KICAD_LEGACY_LIB_CACHE::savePin( const SCH_PIN* aPin, OUTPUTFORMATTE
 {
     wxCHECK_RET( aPin && aPin->Type() == SCH_PIN_T, "Invalid SCH_PIN object." );
 
-    int      Etype;
+    int Etype;
 
     switch( aPin->GetType() )
     {
     default:
-    case ELECTRICAL_PINTYPE::PT_INPUT:         Etype = 'I'; break;
-    case ELECTRICAL_PINTYPE::PT_OUTPUT:        Etype = 'O'; break;
-    case ELECTRICAL_PINTYPE::PT_BIDI:          Etype = 'B'; break;
-    case ELECTRICAL_PINTYPE::PT_TRISTATE:      Etype = 'T'; break;
-    case ELECTRICAL_PINTYPE::PT_PASSIVE:       Etype = 'P'; break;
-    case ELECTRICAL_PINTYPE::PT_UNSPECIFIED:   Etype = 'U'; break;
-    case ELECTRICAL_PINTYPE::PT_POWER_IN:      Etype = 'W'; break;
-    case ELECTRICAL_PINTYPE::PT_POWER_OUT:     Etype = 'w'; break;
+    case ELECTRICAL_PINTYPE::PT_INPUT: Etype = 'I'; break;
+    case ELECTRICAL_PINTYPE::PT_OUTPUT: Etype = 'O'; break;
+    case ELECTRICAL_PINTYPE::PT_BIDI: Etype = 'B'; break;
+    case ELECTRICAL_PINTYPE::PT_TRISTATE: Etype = 'T'; break;
+    case ELECTRICAL_PINTYPE::PT_PASSIVE: Etype = 'P'; break;
+    case ELECTRICAL_PINTYPE::PT_UNSPECIFIED: Etype = 'U'; break;
+    case ELECTRICAL_PINTYPE::PT_POWER_IN: Etype = 'W'; break;
+    case ELECTRICAL_PINTYPE::PT_POWER_OUT: Etype = 'w'; break;
     case ELECTRICAL_PINTYPE::PT_OPENCOLLECTOR: Etype = 'C'; break;
-    case ELECTRICAL_PINTYPE::PT_OPENEMITTER:   Etype = 'E'; break;
-    case ELECTRICAL_PINTYPE::PT_NC:            Etype = 'N'; break;
+    case ELECTRICAL_PINTYPE::PT_OPENEMITTER: Etype = 'E'; break;
+    case ELECTRICAL_PINTYPE::PT_NC: Etype = 'N'; break;
     }
 
     if( !aPin->GetName().IsEmpty() )
@@ -1758,28 +1686,23 @@ void SCH_IO_KICAD_LEGACY_LIB_CACHE::savePin( const SCH_PIN* aPin, OUTPUTFORMATTE
     else
         aFormatter.Print( 0, "X ~" );
 
-    int pin_orient = 'L';   // Printed as a char in lib file
+    int pin_orient = 'L'; // Printed as a char in lib file
 
     switch( aPin->GetOrientation() )
     {
-        case PIN_ORIENTATION::PIN_RIGHT: pin_orient = 'R'; break;
-        case PIN_ORIENTATION::PIN_LEFT: pin_orient = 'L'; break;
-        case PIN_ORIENTATION::PIN_UP: pin_orient = 'U'; break;
-        case PIN_ORIENTATION::PIN_DOWN: pin_orient = 'D'; break;
-        case PIN_ORIENTATION::INHERIT: pin_orient = 'L'; break;     // Should not happens
+    case PIN_ORIENTATION::PIN_RIGHT: pin_orient = 'R'; break;
+    case PIN_ORIENTATION::PIN_LEFT: pin_orient = 'L'; break;
+    case PIN_ORIENTATION::PIN_UP: pin_orient = 'U'; break;
+    case PIN_ORIENTATION::PIN_DOWN: pin_orient = 'D'; break;
+    case PIN_ORIENTATION::INHERIT: pin_orient = 'L'; break; // Should not happens
     }
 
     aFormatter.Print( 0, " %s %d %d %d %c %d %d %d %d %c",
                       aPin->GetNumber().IsEmpty() ? "~" : TO_UTF8( aPin->GetNumber() ),
-                      schIUScale.IUToMils( aPin->GetPosition().x ),
-                      schIUScale.IUToMils( -aPin->GetPosition().y ),
-                      schIUScale.IUToMils( (int) aPin->GetLength() ),
-                      pin_orient,
-                      schIUScale.IUToMils( aPin->GetNumberTextSize() ),
-                      schIUScale.IUToMils( aPin->GetNameTextSize() ),
-                      aPin->GetUnit(),
-                      aPin->GetBodyStyle(),
-                      Etype );
+                      schIUScale.IUToMils( aPin->GetPosition().x ), schIUScale.IUToMils( -aPin->GetPosition().y ),
+                      schIUScale.IUToMils( (int) aPin->GetLength() ), pin_orient,
+                      schIUScale.IUToMils( aPin->GetNumberTextSize() ), schIUScale.IUToMils( aPin->GetNameTextSize() ),
+                      aPin->GetUnit(), aPin->GetBodyStyle(), Etype );
 
     if( aPin->GetShape() != GRAPHIC_PINSHAPE::LINE || !aPin->IsVisible() )
         aFormatter.Print( 0, " " );
@@ -1789,16 +1712,16 @@ void SCH_IO_KICAD_LEGACY_LIB_CACHE::savePin( const SCH_PIN* aPin, OUTPUTFORMATTE
 
     switch( aPin->GetShape() )
     {
-    case GRAPHIC_PINSHAPE::LINE:                                            break;
-    case GRAPHIC_PINSHAPE::INVERTED:           aFormatter.Print( 0, "I" );  break;
-    case GRAPHIC_PINSHAPE::CLOCK:              aFormatter.Print( 0, "C" );  break;
-    case GRAPHIC_PINSHAPE::INVERTED_CLOCK:     aFormatter.Print( 0, "IC" ); break;
-    case GRAPHIC_PINSHAPE::INPUT_LOW:          aFormatter.Print( 0, "L" );  break;
-    case GRAPHIC_PINSHAPE::CLOCK_LOW:          aFormatter.Print( 0, "CL" ); break;
-    case GRAPHIC_PINSHAPE::OUTPUT_LOW:         aFormatter.Print( 0, "V" );  break;
-    case GRAPHIC_PINSHAPE::FALLING_EDGE_CLOCK: aFormatter.Print( 0, "F" );  break;
-    case GRAPHIC_PINSHAPE::NONLOGIC:           aFormatter.Print( 0, "X" );  break;
-    default:                                   wxFAIL_MSG( "Invalid pin shape" );
+    case GRAPHIC_PINSHAPE::LINE: break;
+    case GRAPHIC_PINSHAPE::INVERTED: aFormatter.Print( 0, "I" ); break;
+    case GRAPHIC_PINSHAPE::CLOCK: aFormatter.Print( 0, "C" ); break;
+    case GRAPHIC_PINSHAPE::INVERTED_CLOCK: aFormatter.Print( 0, "IC" ); break;
+    case GRAPHIC_PINSHAPE::INPUT_LOW: aFormatter.Print( 0, "L" ); break;
+    case GRAPHIC_PINSHAPE::CLOCK_LOW: aFormatter.Print( 0, "CL" ); break;
+    case GRAPHIC_PINSHAPE::OUTPUT_LOW: aFormatter.Print( 0, "V" ); break;
+    case GRAPHIC_PINSHAPE::FALLING_EDGE_CLOCK: aFormatter.Print( 0, "F" ); break;
+    case GRAPHIC_PINSHAPE::NONLOGIC: aFormatter.Print( 0, "X" ); break;
+    default: wxFAIL_MSG( "Invalid pin shape" );
     }
 
     aFormatter.Print( 0, "\n" );
@@ -1807,39 +1730,29 @@ void SCH_IO_KICAD_LEGACY_LIB_CACHE::savePin( const SCH_PIN* aPin, OUTPUTFORMATTE
 }
 
 
-void SCH_IO_KICAD_LEGACY_LIB_CACHE::savePolyLine( SCH_SHAPE* aPolyLine,
-                                                  OUTPUTFORMATTER& aFormatter )
+void SCH_IO_KICAD_LEGACY_LIB_CACHE::savePolyLine( SCH_SHAPE* aPolyLine, OUTPUTFORMATTER& aFormatter )
 {
     wxCHECK_RET( aPolyLine && !aPolyLine->GetPolyShape().IsEmpty(), "Invalid POLY object." );
 
-    aFormatter.Print( 0, "P %d %d %d %d",
-                      (int) aPolyLine->GetPolyShape().Outline( 0 ).GetPointCount(),
-                      aPolyLine->GetUnit(),
-                      aPolyLine->GetBodyStyle(),
-                      schIUScale.IUToMils( aPolyLine->GetWidth() ) );
+    aFormatter.Print( 0, "P %d %d %d %d", (int) aPolyLine->GetPolyShape().Outline( 0 ).GetPointCount(),
+                      aPolyLine->GetUnit(), aPolyLine->GetBodyStyle(), schIUScale.IUToMils( aPolyLine->GetWidth() ) );
 
     for( const VECTOR2I& pt : aPolyLine->GetPolyShape().Outline( 0 ).CPoints() )
         aFormatter.Print( 0, " %d %d", schIUScale.IUToMils( pt.x ), -schIUScale.IUToMils( pt.y ) );
 
-    aFormatter.Print( 0, " %c\n", fill_tab[ static_cast<int>( aPolyLine->GetFillMode() ) - 1 ] );
+    aFormatter.Print( 0, " %c\n", fill_tab[static_cast<int>( aPolyLine->GetFillMode() ) - 1] );
 }
 
 
-void SCH_IO_KICAD_LEGACY_LIB_CACHE::saveRectangle( SCH_SHAPE* aRectangle,
-                                                   OUTPUTFORMATTER& aFormatter )
+void SCH_IO_KICAD_LEGACY_LIB_CACHE::saveRectangle( SCH_SHAPE* aRectangle, OUTPUTFORMATTER& aFormatter )
 {
-    wxCHECK_RET( aRectangle && aRectangle->GetShape() == SHAPE_T::RECTANGLE,
-                 "Invalid RECT object." );
+    wxCHECK_RET( aRectangle && aRectangle->GetShape() == SHAPE_T::RECTANGLE, "Invalid RECT object." );
 
-    aFormatter.Print( 0, "S %d %d %d %d %d %d %d %c\n",
-                      schIUScale.IUToMils( aRectangle->GetPosition().x ),
+    aFormatter.Print( 0, "S %d %d %d %d %d %d %d %c\n", schIUScale.IUToMils( aRectangle->GetPosition().x ),
                       schIUScale.IUToMils( -aRectangle->GetPosition().y ),
-                      schIUScale.IUToMils( aRectangle->GetEnd().x ),
-                      schIUScale.IUToMils( -aRectangle->GetEnd().y ),
-                      aRectangle->GetUnit(),
-                      aRectangle->GetBodyStyle(),
-                      schIUScale.IUToMils( aRectangle->GetWidth() ),
-                      fill_tab[ static_cast<int>( aRectangle->GetFillMode() ) - 1 ] );
+                      schIUScale.IUToMils( aRectangle->GetEnd().x ), schIUScale.IUToMils( -aRectangle->GetEnd().y ),
+                      aRectangle->GetUnit(), aRectangle->GetBodyStyle(), schIUScale.IUToMils( aRectangle->GetWidth() ),
+                      fill_tab[static_cast<int>( aRectangle->GetFillMode() ) - 1] );
 }
 
 
@@ -1856,15 +1769,10 @@ void SCH_IO_KICAD_LEGACY_LIB_CACHE::saveText( const SCH_TEXT* aText, OUTPUTFORMA
         text = wxT( "\"" ) + text + wxT( "\"" );
     }
 
-    aFormatter.Print( 0, "T %d %d %d %d %d %d %d %s",
-                      aText->GetTextAngle().AsTenthsOfADegree(),
-                      schIUScale.IUToMils( aText->GetTextPos().x ),
-                      schIUScale.IUToMils( -aText->GetTextPos().y ),
-                      schIUScale.IUToMils( aText->GetTextWidth() ),
-                      !aText->IsVisible(),
-                      aText->GetUnit(),
-                      aText->GetBodyStyle(),
-                      TO_UTF8( text ) );
+    aFormatter.Print( 0, "T %d %d %d %d %d %d %d %s", aText->GetTextAngle().AsTenthsOfADegree(),
+                      schIUScale.IUToMils( aText->GetTextPos().x ), schIUScale.IUToMils( -aText->GetTextPos().y ),
+                      schIUScale.IUToMils( aText->GetTextWidth() ), !aText->IsVisible(), aText->GetUnit(),
+                      aText->GetBodyStyle(), TO_UTF8( text ) );
 
     aFormatter.Print( 0, " %s %d", aText->IsItalic() ? "Italic" : "Normal", aText->IsBold() );
 
@@ -1901,9 +1809,9 @@ void SCH_IO_KICAD_LEGACY_LIB_CACHE::saveDocFile()
 
     formatter.Print( 0, "%s\n", DOCFILE_IDENT );
 
-    for( LIB_SYMBOL_MAP::iterator it = m_symbols.begin();  it != m_symbols.end();  ++it )
+    for( LIB_SYMBOL_MAP::iterator it = m_symbols.begin(); it != m_symbols.end(); ++it )
     {
-        wxString description =  it->second->GetDescription();
+        wxString description = it->second->GetDescription();
         wxString keyWords = it->second->GetKeyWords();
         wxString docFileName = it->second->GetDatasheetField().GetText();
 
@@ -1935,8 +1843,8 @@ void SCH_IO_KICAD_LEGACY_LIB_CACHE::DeleteSymbol( const wxString& aSymbolName )
 
     if( it == m_symbols.end() )
     {
-        THROW_IO_ERRORF( _( "library %s does not contain a symbol named %s" ),
-                         m_libFileName.GetFullName(), aSymbolName );
+        THROW_IO_ERRORF( _( "library %s does not contain a symbol named %s" ), m_libFileName.GetFullName(),
+                         aSymbolName );
     }
 
     LIB_SYMBOL* symbol = it->second;
@@ -1952,8 +1860,7 @@ void SCH_IO_KICAD_LEGACY_LIB_CACHE::DeleteSymbol( const wxString& aSymbolName )
 
         while( it1 != m_symbols.end() )
         {
-            if( it1->second->IsDerived()
-              && it1->second->GetParent().lock() == rootSymbol->SharedPtr() )
+            if( it1->second->IsDerived() && it1->second->GetParent().lock() == rootSymbol->SharedPtr() )
             {
                 delete it1->second;
                 it1 = m_symbols.erase( it1 );

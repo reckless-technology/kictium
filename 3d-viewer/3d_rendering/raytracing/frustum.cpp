@@ -30,8 +30,7 @@
 
 #endif
 
-void FRUSTUM::GenerateFrustum( const RAY& topLeft, const RAY& topRight, const RAY& bottomLeft,
-                               const RAY& bottomRight )
+void FRUSTUM::GenerateFrustum( const RAY& topLeft, const RAY& topRight, const RAY& bottomLeft, const RAY& bottomRight )
 {
     m_point[0] = topLeft.m_Origin;
     m_point[1] = topRight.m_Origin;
@@ -60,12 +59,12 @@ bool FRUSTUM::Intersect( const BBOX_3D& aBBox ) const
 {
     const SFVEC3F box[8] = { aBBox.Min(),
                              aBBox.Max(),
-                             SFVEC3F(aBBox.Min().x, aBBox.Min().y, aBBox.Max().z),
-                             SFVEC3F(aBBox.Min().x, aBBox.Max().y, aBBox.Min().z),
-                             SFVEC3F(aBBox.Min().x, aBBox.Max().y, aBBox.Max().z),
-                             SFVEC3F(aBBox.Max().x, aBBox.Min().y, aBBox.Min().z),
-                             SFVEC3F(aBBox.Max().x, aBBox.Min().y, aBBox.Max().z),
-                             SFVEC3F(aBBox.Max().x, aBBox.Max().y, aBBox.Min().z) };
+                             SFVEC3F( aBBox.Min().x, aBBox.Min().y, aBBox.Max().z ),
+                             SFVEC3F( aBBox.Min().x, aBBox.Max().y, aBBox.Min().z ),
+                             SFVEC3F( aBBox.Min().x, aBBox.Max().y, aBBox.Max().z ),
+                             SFVEC3F( aBBox.Max().x, aBBox.Min().y, aBBox.Min().z ),
+                             SFVEC3F( aBBox.Max().x, aBBox.Min().y, aBBox.Max().z ),
+                             SFVEC3F( aBBox.Max().x, aBBox.Max().y, aBBox.Min().z ) };
 
     // test each plane of frustum individually; if the point is on the wrong
     // side of the plane, the box is outside the frustum and we can exit
@@ -73,13 +72,13 @@ bool FRUSTUM::Intersect( const BBOX_3D& aBBox ) const
 
     for( unsigned int i = 0; i < 4; ++i )
     {
-        const SFVEC3F& pointPlane  = m_point[i];
+        const SFVEC3F& pointPlane = m_point[i];
         const SFVEC3F& normalPlane = m_normals[i];
 
         for( unsigned int j = 0; j < 8; ++j )
         {
             const SFVEC3F OP = pointPlane - box[j];
-            const float dot = glm::dot( OP, normalPlane );
+            const float   dot = glm::dot( OP, normalPlane );
 
             if( dot < FLT_EPSILON )
             {

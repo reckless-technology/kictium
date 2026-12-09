@@ -37,8 +37,7 @@ public:
         PreferredGreaterThanMax
     };
 
-    VALIDATE_MIN_PREFERRED_MAX_CTRL( wxTextCtrl* aMinCtrl, wxTextCtrl* aPreferredCtrl,
-                                     wxTextCtrl* aMaxCtrl );
+    VALIDATE_MIN_PREFERRED_MAX_CTRL( wxTextCtrl* aMinCtrl, wxTextCtrl* aPreferredCtrl, wxTextCtrl* aMaxCtrl );
 
     virtual wxObject* Clone() const override;
 

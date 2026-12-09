@@ -66,12 +66,10 @@ std::optional<ORCAD_SYMBOL_PIN> OrcadReadSymbolPin( ORCAD_STRUCT_READER& aReader
  * @param aWithPins read the trailing u16 pin-count pin list and u16 property list
  *                  (true for cache symbols, false for nested SthInPages0 bodies).
  */
-ORCAD_SYMBOL_DEF OrcadReadSymbolDef( ORCAD_STRUCT_READER& aReader,
-                                     const ORCAD_PREFIXES& aPrefixes, bool aWithPins );
+ORCAD_SYMBOL_DEF OrcadReadSymbolDef( ORCAD_STRUCT_READER& aReader, const ORCAD_PREFIXES& aPrefixes, bool aWithPins );
 
 
-ORCAD_DRAWN_INSTANCE OrcadReadDrawnInstance( ORCAD_STRUCT_READER& aReader,
-                                             const ORCAD_PREFIXES& aPrefixes );
+ORCAD_DRAWN_INSTANCE OrcadReadDrawnInstance( ORCAD_STRUCT_READER& aReader, const ORCAD_PREFIXES& aPrefixes );
 
 /** Pair placed pin records with the inline definition by pin index. When every placed pin sits on
  * one point, the definition pins are placed through the block orientation instead. */
@@ -105,10 +103,10 @@ void OrcadParsePackageStream( const std::vector<char>& aData, const std::vector<
  * variants (the main cache definition stays the default); a new name is inserted
  * as-is.  Packages are inserted only when the name is not already present.
  */
-void OrcadMergeCacheStreams( std::map<std::string, ORCAD_SYMBOL_DEF>& aSymbols,
-                             std::map<std::string, ORCAD_PACKAGE>& aPackages,
+void OrcadMergeCacheStreams( std::map<std::string, ORCAD_SYMBOL_DEF>&  aSymbols,
+                             std::map<std::string, ORCAD_PACKAGE>&     aPackages,
                              std::map<std::string, ORCAD_SYMBOL_DEF>&& aExtraSymbols,
-                             std::map<std::string, ORCAD_PACKAGE>&& aExtraPackages );
+                             std::map<std::string, ORCAD_PACKAGE>&&    aExtraPackages );
 
 void OrcadMergeSymbolGeneralProperties( std::map<std::string, ORCAD_SYMBOL_DEF>&       aSymbols,
                                         const std::map<std::string, ORCAD_SYMBOL_DEF>& aMetadataSymbols );

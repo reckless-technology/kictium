@@ -44,11 +44,8 @@ class PROBE_TRANSLINE : public TRANSLINE_CALCULATION_BASE
 {
 public:
     PROBE_TRANSLINE() :
-            TRANSLINE_CALCULATION_BASE( { TCP::H,
-                                          TCP::SOLDERMASK_PRESENT,
-                                          TCP::SOLDERMASK_THICKNESS,
-                                          TCP::SOLDERMASK_EPSILONR,
-                                          TCP::SOLDERMASK_TAND } )
+            TRANSLINE_CALCULATION_BASE( { TCP::H, TCP::SOLDERMASK_PRESENT, TCP::SOLDERMASK_THICKNESS,
+                                          TCP::SOLDERMASK_EPSILONR, TCP::SOLDERMASK_TAND } )
     {
     }
 
@@ -67,8 +64,7 @@ public:
         return m_fixedDeltaQ;
     }
 
-    std::pair<double, double> CallPair( double aEpsEffUncoated, double aTanDSub, double aEpsRSub,
-                                        double aWOverH ) const
+    std::pair<double, double> CallPair( double aEpsEffUncoated, double aTanDSub, double aEpsRSub, double aWOverH ) const
     {
         return ApplySoldermaskCorrection( aEpsEffUncoated, aTanDSub, aEpsRSub, aWOverH, 1.0e9 );
     }
@@ -143,8 +139,7 @@ COPLANAR MakeFr4Cpw( bool aBackMetal )
 }
 
 
-void EnableMask( TRANSLINE_CALCULATION_BASE& aCalc, double aThicknessM, double aEpsR = 3.5,
-                 double aTanD = 0.025 )
+void EnableMask( TRANSLINE_CALCULATION_BASE& aCalc, double aThicknessM, double aEpsR = 3.5, double aTanD = 0.025 )
 {
     aCalc.SetParameter( TCP::SOLDERMASK_PRESENT, 1.0 );
     aCalc.SetParameter( TCP::SOLDERMASK_THICKNESS, aThicknessM );
@@ -277,7 +272,7 @@ BOOST_AUTO_TEST_CASE( ThickMaskApproachesBahlStuchlyLimit )
 
     const double epsEffUncoated = 3.3;
     const double epsRSub = 4.4;
-    const auto result = probe.CallPair( epsEffUncoated, 0.02, epsRSub, 1.75 );
+    const auto   result = probe.CallPair( epsEffUncoated, 0.02, epsRSub, 1.75 );
 
     const double qSub = ( epsEffUncoated - 1.0 ) / ( epsRSub - 1.0 );
     const double limit = qSub * epsRSub + ( 1.0 - qSub ) * 3.5;
@@ -449,8 +444,7 @@ BOOST_AUTO_TEST_CASE( TanDeltaBlendAirReplacement )
     const double deltaQ = q2Coated - q2Base;
     const double epsEffCoated = epsEffUncoated + deltaQ * ( 3.5 - 1.0 );
     const double qSub = ( epsEffUncoated - 1.0 ) / ( epsRSub - 1.0 );
-    const double expectedTanD =
-            ( qSub * epsRSub * tanDSub + deltaQ * 3.5 * 0.025 ) / epsEffCoated;
+    const double expectedTanD = ( qSub * epsRSub * tanDSub + deltaQ * 3.5 * 0.025 ) / epsEffCoated;
 
     BOOST_CHECK_CLOSE_FRACTION( result.first, epsEffCoated, 1.0e-9 );
     BOOST_CHECK_CLOSE_FRACTION( result.second, expectedTanD, 1.0e-9 );

@@ -58,8 +58,8 @@ void SELECTION_TOOL::setModifiersState( bool aShiftState, bool aCtrlState, bool 
 
     // ALT key cannot be used on MSW because of a conflict with the system menu
 
-    m_subtractive        = aCtrlState && aShiftState;
-    m_additive           = !aCtrlState && aShiftState;
+    m_subtractive = aCtrlState && aShiftState;
+    m_additive = !aCtrlState && aShiftState;
 
     if( ctrlClickHighlights() )
     {
@@ -77,7 +77,7 @@ void SELECTION_TOOL::setModifiersState( bool aShiftState, bool aCtrlState, bool 
     // Drag is more forgiving and allows either Ctrl+Drag or Shift+Drag to add to the selection
     // Note, however that we cannot provide disambiguation at the same time as the box selection
     m_drag_additive = !aAltState && ( ctrlDragMayInvertDragAction() ? aShiftState : ( aCtrlState || aShiftState ) );
-    m_drag_subtractive   = aCtrlState && aShiftState && !aAltState;
+    m_drag_subtractive = aCtrlState && aShiftState && !aAltState;
 
     // While the ALT key has some conflicts under MSW (and some flavors of Linux WMs), it remains
     // useful for users who only use tap-click rather than holding the button.  We disable it for
@@ -87,7 +87,6 @@ void SELECTION_TOOL::setModifiersState( bool aShiftState, bool aCtrlState, bool 
 #else
     m_skip_heuristics = false;
 #endif
-
 }
 
 
@@ -280,19 +279,18 @@ bool SELECTION_TOOL::doSelectionMenu( COLLECTOR* aCollector )
     highlightGroup.SetLayer( LAYER_SELECT_OVERLAY );
     getView()->Add( &highlightGroup );
 
-    auto clearHighlight =
-            [&]()
-            {
-                if( selectAll )
-                {
-                    for( int i = 0; i < aCollector->GetCount(); ++i )
-                        unhighlight( ( *aCollector )[i], BRIGHTENED, &highlightGroup );
-                }
-                else if( current )
-                {
-                    unhighlight( current, BRIGHTENED, &highlightGroup );
-                }
-            };
+    auto clearHighlight = [&]()
+    {
+        if( selectAll )
+        {
+            for( int i = 0; i < aCollector->GetCount(); ++i )
+                unhighlight( ( *aCollector )[i], BRIGHTENED, &highlightGroup );
+        }
+        else if( current )
+        {
+            unhighlight( current, BRIGHTENED, &highlightGroup );
+        }
+    };
 
     do
     {
@@ -311,27 +309,26 @@ bool SELECTION_TOOL::doSelectionMenu( COLLECTOR* aCollector )
         int         limit = std::min( 100, aCollector->GetCount() );
         ACTION_MENU menu( true );
 
-        auto getItemDescription =
-                [&]( EDA_ITEM* item, int itemIdx )
+        auto getItemDescription = [&]( EDA_ITEM* item, int itemIdx )
+        {
+            wxString desc = item->GetItemDescription( unitsProvider, false );
+
+            if( item->Type() == PCB_FOOTPRINT_T )
+            {
+                for( int i = 0; i < limit; ++i )
                 {
-                    wxString desc = item->GetItemDescription( unitsProvider, false );
+                    if( i == itemIdx )
+                        continue;
 
-                    if( item->Type() == PCB_FOOTPRINT_T )
-                    {
-                        for( int i = 0; i < limit; ++i )
-                        {
-                            if( i == itemIdx )
-                                continue;
+                    EDA_ITEM* other = ( *aCollector )[i];
 
-                            EDA_ITEM* other = ( *aCollector )[i];
+                    if( other->GetItemDescription( unitsProvider, false ) == desc )
+                        return item->DisambiguateItemDescription( unitsProvider, false );
+                }
+            }
 
-                            if( other->GetItemDescription( unitsProvider, false ) == desc )
-                                return item->DisambiguateItemDescription( unitsProvider, false );
-                        }
-                    }
-
-                    return desc;
-                };
+            return desc;
+        };
 
         for( int i = 0; i < limit; ++i )
         {
@@ -341,14 +338,9 @@ bool SELECTION_TOOL::doSelectionMenu( COLLECTOR* aCollector )
             if( i < 9 )
             {
 #ifdef __WXMAC__
-                menuText = wxString::Format( "%s\t%d",
-                                             getItemDescription( item, i ),
-                                             i + 1 );
+                menuText = wxString::Format( "%s\t%d", getItemDescription( item, i ), i + 1 );
 #else
-                menuText = wxString::Format( "&%d  %s\t%d",
-                                             i + 1,
-                                             getItemDescription( item, i ),
-                                             i + 1 );
+                menuText = wxString::Format( "&%d  %s\t%d", i + 1, getItemDescription( item, i ), i + 1 );
 #endif
             }
             else
@@ -422,26 +414,26 @@ bool SELECTION_TOOL::doSelectionMenu( COLLECTOR* aCollector )
                 if( id == limit + 1 )
                 {
                     selectAll = true;
-                    current   = nullptr;
+                    current = nullptr;
                 }
                 // User has selected the "Expand Selection" option
                 else if( id == limit + 2 )
                 {
-                    selectAll       = false;
-                    current         = nullptr;
+                    selectAll = false;
+                    current = nullptr;
                     showMoreChoices = true;
                 }
                 // User has selected an item, so this one will be returned
                 else if( id && ( *id > 0 ) && ( *id <= limit ) )
                 {
                     selectAll = false;
-                    current   = ( *aCollector )[*id - 1];
+                    current = ( *aCollector )[*id - 1];
                 }
                 // User has cancelled the menu (either by <esc> or clicking out of it)
                 else
                 {
                     selectAll = false;
-                    current   = nullptr;
+                    current = nullptr;
                 }
             }
             else if( evt->Action() == TA_CHOICE_MENU_CLOSED )
@@ -461,8 +453,7 @@ bool SELECTION_TOOL::doSelectionMenu( COLLECTOR* aCollector )
             current = nullptr;
             showMoreChoices = false;
         }
-    }
-    while( showMoreChoices );
+    } while( showMoreChoices );
 
     getView()->Remove( &highlightGroup );
 

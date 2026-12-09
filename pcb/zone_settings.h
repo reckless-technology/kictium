@@ -40,9 +40,9 @@ class wxDataViewListCtrl;
 
 enum class ZONE_FILL_MODE
 {
-    POLYGONS = 0,        // fill zone with polygons
-    HATCH_PATTERN = 1,   // fill zone using a grid pattern
-    COPPER_THIEVING = 2  // fill zone with non-functional copper stamps for plating uniformity
+    POLYGONS = 0,       // fill zone with polygons
+    HATCH_PATTERN = 1,  // fill zone using a grid pattern
+    COPPER_THIEVING = 2 // fill zone with non-functional copper stamps for plating uniformity
 };
 
 /// Shape stamped onto the grid for a copper-thieving fill.
@@ -74,18 +74,14 @@ struct THIEVING_SETTINGS
     int              element_size = 0; // diameter (dots) or side length (squares)
     int              gap = 0;          // edge-to-edge spacing between adjacent stamps
                                        // (or between crosshatch lines)
-    int              line_width = 0;   // line width for crosshatch only
-    bool             stagger = false;  // offset alternating rows by half the stride
-    EDA_ORIENTATION  orientation{ ANGLE_0 };
+    int             line_width = 0;    // line width for crosshatch only
+    bool            stagger = false;   // offset alternating rows by half the stride
+    EDA_ORIENTATION orientation{ ANGLE_0 };
 
     bool operator==( const THIEVING_SETTINGS& aOther ) const
     {
-        return pattern == aOther.pattern
-                && element_size == aOther.element_size
-                && gap == aOther.gap
-                && line_width == aOther.line_width
-                && stagger == aOther.stagger
-                && orientation == aOther.orientation;
+        return pattern == aOther.pattern && element_size == aOther.element_size && gap == aOther.gap
+               && line_width == aOther.line_width && stagger == aOther.stagger && orientation == aOther.orientation;
     }
 };
 
@@ -96,7 +92,7 @@ enum class ZONE_BORDER_DISPLAY_STYLE
     NO_HATCH,
     DIAGONAL_FULL,
     DIAGONAL_EDGE,
-    INVISIBLE_BORDER        // Disable outline drawing for very special cases
+    INVISIBLE_BORDER // Disable outline drawing for very special cases
 };
 
 /// Whether or not to remove isolated islands from a zone
@@ -127,7 +123,7 @@ struct REPEAT_LAYOUT_OPTIONS
     bool m_copyOtherItems = true;
     bool m_groupItems = false;
     bool m_includeLockedItems = true;
-    KIID m_anchor = niluuid;       ///< This area's own anchor footprint, or niluuid for the area center
+    KIID m_anchor = niluuid; ///< This area's own anchor footprint, or niluuid for the area center
 
     bool operator==( const REPEAT_LAYOUT_OPTIONS& aOther ) const = default;
 };
@@ -144,73 +140,73 @@ public:
     // the actual zone outline shape can be slightly modified (smoothed):
     enum class CORNER_SMOOTHING
     {
-        NO_SMOOTHING = 0,  // Zone outline is used without change
-        CHAMFER,           // Zone outline is used after chamfering corners
-        FILLET             // Zone outline is used after rounding corners
+        NO_SMOOTHING = 0, // Zone outline is used without change
+        CHAMFER,          // Zone outline is used after chamfering corners
+        FILLET            // Zone outline is used after rounding corners
     };
 
-    unsigned        m_ZonePriority;          // Priority (0 ... N) of the zone
+    unsigned m_ZonePriority; // Priority (0 ... N) of the zone
 
-    ZONE_FILL_MODE  m_FillMode;
-    int             m_ZoneClearance;         // Minimal clearance value
-    int             m_ZoneMinThickness;      // Min thickness value in filled areas
-    int             m_HatchThickness;        // HatchBorder thickness of lines (if 0 -> solid shape)
-    int             m_HatchGap;              // HatchBorder clearance between lines (0 -> solid shape)
-    EDA_ANGLE       m_HatchOrientation;      // HatchBorder orientation of grid lines
-    int             m_HatchSmoothingLevel;   // HatchBorder smoothing type, similar to corner smoothing type
-                                             // 0 = no smoothing, 1 = fillet, >= 2 = arc
-    double          m_HatchSmoothingValue;   // HatchBorder chamfer/fillet size as a ratio of hole size
-    double          m_HatchHoleMinArea;      // min size before holes are dropped (ratio)
-    int             m_HatchBorderAlgorithm;  // 0 = use min zone thickness
+    ZONE_FILL_MODE m_FillMode;
+    int            m_ZoneClearance;       // Minimal clearance value
+    int            m_ZoneMinThickness;    // Min thickness value in filled areas
+    int            m_HatchThickness;      // HatchBorder thickness of lines (if 0 -> solid shape)
+    int            m_HatchGap;            // HatchBorder clearance between lines (0 -> solid shape)
+    EDA_ANGLE      m_HatchOrientation;    // HatchBorder orientation of grid lines
+    int            m_HatchSmoothingLevel; // HatchBorder smoothing type, similar to corner smoothing type
+                                          // 0 = no smoothing, 1 = fillet, >= 2 = arc
+    double m_HatchSmoothingValue;         // HatchBorder chamfer/fillet size as a ratio of hole size
+    double m_HatchHoleMinArea;            // min size before holes are dropped (ratio)
+    int    m_HatchBorderAlgorithm;        // 0 = use min zone thickness
 
-    THIEVING_SETTINGS m_ThievingSettings;    // valid when m_FillMode == COPPER_THIEVING
+    THIEVING_SETTINGS m_ThievingSettings; // valid when m_FillMode == COPPER_THIEVING
 
-    int             m_Netcode;               // Net code selection for the current zone
+    int m_Netcode; // Net code selection for the current zone
 
-    wxString        m_Name;                  // Unique name for the current zone (can be blank)
+    wxString m_Name; // Unique name for the current zone (can be blank)
 
-    LSET            m_Layers;                // Layers that this zone exists on
+    LSET m_Layers; // Layers that this zone exists on
 
     /// Option to show the zone area (outlines only, short hatches or full hatches
     ZONE_BORDER_DISPLAY_STYLE m_ZoneBorderDisplayStyle;
-    int             m_BorderHatchPitch;     // for hatched outlines: dist between 2 hatches
+    int                       m_BorderHatchPitch; // for hatched outlines: dist between 2 hatches
 
-    long            m_ThermalReliefGap;        // thickness of the gap in thermal reliefs
-    long            m_ThermalReliefSpokeWidth; // thickness of the copper bridge in thermal reliefs
+    long m_ThermalReliefGap;        // thickness of the gap in thermal reliefs
+    long m_ThermalReliefSpokeWidth; // thickness of the copper bridge in thermal reliefs
 
-    bool            m_Locked;
+    bool m_Locked;
 
     /**
      * A zone outline can be a teardrop zone with different rules
      * priority, smoothed corners, thermal relief...
      */
-    TEARDROP_TYPE   m_TeardropType;
+    TEARDROP_TYPE m_TeardropType;
 
     std::map<PCB_LAYER_ID, ZONE_LAYER_PROPERTIES> m_LayerProperties;
 
 private:
-    CORNER_SMOOTHING m_cornerSmoothingType;   // Corner smoothing type
-    unsigned int    m_cornerRadius;          // Corner chamfer distance / fillet radius
-    ZONE_CONNECTION m_padConnection;
+    CORNER_SMOOTHING m_cornerSmoothingType; // Corner smoothing type
+    unsigned int     m_cornerRadius;        // Corner chamfer distance / fillet radius
+    ZONE_CONNECTION  m_padConnection;
 
     /**
      * Keepout zones and keepout flags.
      * Note that DRC rules can set keepouts on zones whether they're a keepout or not.
      */
-    bool            m_isRuleArea;
+    bool m_isRuleArea;
 
     /**
      * Placement rule area data
      */
-    bool                m_placementAreaEnabled;
-    PLACEMENT_SOURCE_T  m_placementAreaSourceType;
-    wxString            m_placementAreaSource;
+    bool               m_placementAreaEnabled;
+    PLACEMENT_SOURCE_T m_placementAreaSourceType;
+    wxString           m_placementAreaSource;
 
-    bool                m_keepoutDoNotAllowZoneFills;
-    bool                m_keepoutDoNotAllowVias;
-    bool                m_keepoutDoNotAllowTracks;
-    bool                m_keepoutDoNotAllowPads;
-    bool                m_keepoutDoNotAllowFootprints;
+    bool m_keepoutDoNotAllowZoneFills;
+    bool m_keepoutDoNotAllowVias;
+    bool m_keepoutDoNotAllowTracks;
+    bool m_keepoutDoNotAllowPads;
+    bool m_keepoutDoNotAllowFootprints;
 
     ISLAND_REMOVAL_MODE m_removeIslands;
     long long int       m_minIslandArea;
@@ -254,14 +250,14 @@ public:
      */
     void ExportSetting( ZONE& aTarget, bool aFullExport = true ) const;
 
-    void SetCornerSmoothingType( CORNER_SMOOTHING aType) { m_cornerSmoothingType = aType; }
+    void             SetCornerSmoothingType( CORNER_SMOOTHING aType ) { m_cornerSmoothingType = aType; }
     CORNER_SMOOTHING GetCornerSmoothingType() const { return m_cornerSmoothingType; }
 
-    void SetCornerRadius( int aRadius );
+    void         SetCornerRadius( int aRadius );
     unsigned int GetCornerRadius() const { return m_cornerRadius; }
 
     ZONE_CONNECTION GetPadConnection() const { return m_padConnection; }
-    void SetPadConnection( ZONE_CONNECTION aPadConnection ) { m_padConnection = aPadConnection; }
+    void            SetPadConnection( ZONE_CONNECTION aPadConnection ) { m_padConnection = aPadConnection; }
 
     /**
      * Accessor to determine if any keepout parameters are set
@@ -275,31 +271,31 @@ public:
     /**
      * Accessors to parameters used in Rule Area zones:
      */
-    bool GetPlacementAreaEnabled() const                  { return m_placementAreaEnabled; }
+    bool               GetPlacementAreaEnabled() const { return m_placementAreaEnabled; }
     PLACEMENT_SOURCE_T GetPlacementAreaSourceType() const { return m_placementAreaSourceType; }
-    wxString GetPlacementAreaSource() const               { return m_placementAreaSource; }
-    bool GetIsRuleArea() const           { return m_isRuleArea; }
-    bool GetDoNotAllowZoneFills() const  { return m_keepoutDoNotAllowZoneFills; }
-    bool GetDoNotAllowVias() const       { return m_keepoutDoNotAllowVias; }
-    bool GetDoNotAllowTracks() const     { return m_keepoutDoNotAllowTracks; }
-    bool GetDoNotAllowPads() const       { return m_keepoutDoNotAllowPads; }
-    bool GetDoNotAllowFootprints() const { return m_keepoutDoNotAllowFootprints; }
+    wxString           GetPlacementAreaSource() const { return m_placementAreaSource; }
+    bool               GetIsRuleArea() const { return m_isRuleArea; }
+    bool               GetDoNotAllowZoneFills() const { return m_keepoutDoNotAllowZoneFills; }
+    bool               GetDoNotAllowVias() const { return m_keepoutDoNotAllowVias; }
+    bool               GetDoNotAllowTracks() const { return m_keepoutDoNotAllowTracks; }
+    bool               GetDoNotAllowPads() const { return m_keepoutDoNotAllowPads; }
+    bool               GetDoNotAllowFootprints() const { return m_keepoutDoNotAllowFootprints; }
 
-    void SetPlacementAreaEnabled( bool aEnabled )               { m_placementAreaEnabled = aEnabled; }
+    void SetPlacementAreaEnabled( bool aEnabled ) { m_placementAreaEnabled = aEnabled; }
     void SetPlacementAreaSourceType( PLACEMENT_SOURCE_T aType ) { m_placementAreaSourceType = aType; }
-    void SetPlacementAreaSource( const wxString& aSource )      { m_placementAreaSource = aSource; }
-    void SetIsRuleArea( bool aEnable )           { m_isRuleArea = aEnable; }
-    void SetDoNotAllowZoneFills( bool aEnable )  { m_keepoutDoNotAllowZoneFills = aEnable; }
-    void SetDoNotAllowVias( bool aEnable )       { m_keepoutDoNotAllowVias = aEnable; }
-    void SetDoNotAllowTracks( bool aEnable )     { m_keepoutDoNotAllowTracks = aEnable; }
-    void SetDoNotAllowPads( bool aEnable )       { m_keepoutDoNotAllowPads = aEnable; }
+    void SetPlacementAreaSource( const wxString& aSource ) { m_placementAreaSource = aSource; }
+    void SetIsRuleArea( bool aEnable ) { m_isRuleArea = aEnable; }
+    void SetDoNotAllowZoneFills( bool aEnable ) { m_keepoutDoNotAllowZoneFills = aEnable; }
+    void SetDoNotAllowVias( bool aEnable ) { m_keepoutDoNotAllowVias = aEnable; }
+    void SetDoNotAllowTracks( bool aEnable ) { m_keepoutDoNotAllowTracks = aEnable; }
+    void SetDoNotAllowPads( bool aEnable ) { m_keepoutDoNotAllowPads = aEnable; }
     void SetDoNotAllowFootprints( bool aEnable ) { m_keepoutDoNotAllowFootprints = aEnable; }
 
-    ISLAND_REMOVAL_MODE GetIslandRemovalMode() const         { return m_removeIslands; }
-    void SetIslandRemovalMode( ISLAND_REMOVAL_MODE aRemove ) { m_removeIslands = aRemove; }
+    ISLAND_REMOVAL_MODE GetIslandRemovalMode() const { return m_removeIslands; }
+    void                SetIslandRemovalMode( ISLAND_REMOVAL_MODE aRemove ) { m_removeIslands = aRemove; }
 
-    long long int GetMinIslandArea() const       { return m_minIslandArea; }
-    void SetMinIslandArea( long long int aArea ) { m_minIslandArea = aArea; }
+    long long int GetMinIslandArea() const { return m_minIslandArea; }
+    void          SetMinIslandArea( long long int aArea ) { m_minIslandArea = aArea; }
 };
 
 class LAYER_PROPERTIES_GRID_TABLE;

@@ -29,23 +29,22 @@
 
 
 GRID_CELL_ICON_TEXT_RENDERER::GRID_CELL_ICON_TEXT_RENDERER( const std::vector<BITMAPS>& icons,
-                                                            const wxArrayString& names ) :
-    m_icons( icons ),
-    m_names( names )
+                                                            const wxArrayString&        names ) :
+        m_icons( icons ),
+        m_names( names )
 {
 }
 
 
-GRID_CELL_ICON_TEXT_RENDERER::GRID_CELL_ICON_TEXT_RENDERER( const wxBitmapBundle& aIcon,
-                                                            wxSize aPreferredIconSize ) :
-    m_icon( aIcon ),
-    m_iconSize( aPreferredIconSize )
+GRID_CELL_ICON_TEXT_RENDERER::GRID_CELL_ICON_TEXT_RENDERER( const wxBitmapBundle& aIcon, wxSize aPreferredIconSize ) :
+        m_icon( aIcon ),
+        m_iconSize( aPreferredIconSize )
 {
 }
 
 
-void GRID_CELL_ICON_TEXT_RENDERER::Draw( wxGrid& aGrid, wxGridCellAttr& aAttr, wxDC& aDC,
-                                         const wxRect& aRect, int aRow, int aCol, bool isSelected )
+void GRID_CELL_ICON_TEXT_RENDERER::Draw( wxGrid& aGrid, wxGridCellAttr& aAttr, wxDC& aDC, const wxRect& aRect, int aRow,
+                                         int aCol, bool isSelected )
 {
     wxString value = aGrid.GetCellValue( aRow, aCol );
 
@@ -60,19 +59,16 @@ void GRID_CELL_ICON_TEXT_RENDERER::Draw( wxGrid& aGrid, wxGridCellAttr& aAttr, w
 
     if( m_icon.IsOk() )
     {
-        wxSize size = m_iconSize == wxDefaultSize
-                            ? m_icon.GetPreferredBitmapSizeAtScale( aDC.GetContentScaleFactor() )
-                            : m_iconSize;
+        wxSize size = m_iconSize == wxDefaultSize ? m_icon.GetPreferredBitmapSizeAtScale( aDC.GetContentScaleFactor() )
+                                                  : m_iconSize;
         double scale = KIPLATFORM::UI::GetPixelScaleFactor( &aGrid );
         wxBitmap bitmap = m_icon.GetBitmap( size * scale );
 
         if( bitmap.IsOk() )
             bitmap.SetScaleFactor( scale );
 
-        aDC.DrawBitmap( bitmap,
-                        rect.GetLeft() + leftCut,
-                        rect.GetTop() + ( rect.GetHeight() - bitmap.GetLogicalHeight() ) / 2,
-                        true );
+        aDC.DrawBitmap( bitmap, rect.GetLeft() + leftCut,
+                        rect.GetTop() + ( rect.GetHeight() - bitmap.GetLogicalHeight() ) / 2, true );
 
         leftCut += bitmap.GetLogicalWidth();
     }
@@ -86,22 +82,18 @@ void GRID_CELL_ICON_TEXT_RENDERER::Draw( wxGrid& aGrid, wxGridCellAttr& aAttr, w
         {
             wxBitmapBundle bundle = KiBitmapBundle( m_icons[position] );
 
-            wxBitmap bitmap = bundle.GetBitmap(
-                    bundle.GetPreferredBitmapSizeAtScale( aDC.GetContentScaleFactor() ) );
+            wxBitmap bitmap = bundle.GetBitmap( bundle.GetPreferredBitmapSizeAtScale( aDC.GetContentScaleFactor() ) );
 
-            aDC.DrawBitmap( bitmap,
-                            rect.GetLeft() + leftCut,
-                            rect.GetTop() + ( rect.GetHeight() - bitmap.GetLogicalHeight() ) / 2,
-                            true );
+            aDC.DrawBitmap( bitmap, rect.GetLeft() + leftCut,
+                            rect.GetTop() + ( rect.GetHeight() - bitmap.GetLogicalHeight() ) / 2, true );
 
             leftCut += bitmap.GetLogicalWidth();
         }
-        else    // still need a bitmap to fetch the width
+        else // still need a bitmap to fetch the width
         {
             wxBitmapBundle bundle = KiBitmapBundle( m_icons[0] );
 
-            wxBitmap bitmap = bundle.GetBitmap(
-                    bundle.GetPreferredBitmapSizeAtScale( aDC.GetContentScaleFactor() ) );
+            wxBitmap bitmap = bundle.GetBitmap( bundle.GetPreferredBitmapSizeAtScale( aDC.GetContentScaleFactor() ) );
 
             leftCut += bitmap.GetLogicalWidth();
         }
@@ -118,25 +110,22 @@ void GRID_CELL_ICON_TEXT_RENDERER::Draw( wxGrid& aGrid, wxGridCellAttr& aAttr, w
 }
 
 
-wxSize GRID_CELL_ICON_TEXT_RENDERER::GetBestSize( wxGrid& grid, wxGridCellAttr& attr, wxDC& dc,
-                                                  int row, int col )
+wxSize GRID_CELL_ICON_TEXT_RENDERER::GetBestSize( wxGrid& grid, wxGridCellAttr& attr, wxDC& dc, int row, int col )
 {
     wxBitmap bitmap;
-    wxSize bitmapSize;
+    wxSize   bitmapSize;
 
     if( m_icon.IsOk() )
     {
-        bitmapSize = m_iconSize == wxDefaultSize
-                            ? m_icon.GetPreferredBitmapSizeAtScale( dc.GetContentScaleFactor() )
-                            : m_iconSize;
+        bitmapSize = m_iconSize == wxDefaultSize ? m_icon.GetPreferredBitmapSizeAtScale( dc.GetContentScaleFactor() )
+                                                 : m_iconSize;
     }
     else
     {
         int            bmpIdx = ( row < (int) m_icons.size() && row >= 0 ) ? row : 0;
         wxBitmapBundle bundle = KiBitmapBundle( m_icons[bmpIdx] );
 
-        bitmap = bundle.GetBitmap(
-                bundle.GetPreferredBitmapSizeAtScale( dc.GetContentScaleFactor() ) );
+        bitmap = bundle.GetBitmap( bundle.GetPreferredBitmapSizeAtScale( dc.GetContentScaleFactor() ) );
         bitmapSize = wxSize( bitmap.GetLogicalWidth(), -1 );
     }
 
@@ -151,13 +140,13 @@ wxSize GRID_CELL_ICON_TEXT_RENDERER::GetBestSize( wxGrid& grid, wxGridCellAttr& 
 
 
 GRID_CELL_ICON_RENDERER::GRID_CELL_ICON_RENDERER( const wxBitmapBundle& icon ) :
-    m_icon( icon )
+        m_icon( icon )
 {
 }
 
 
-void GRID_CELL_ICON_RENDERER::Draw( wxGrid& aGrid, wxGridCellAttr& aAttr, wxDC& aDC,
-                                    const wxRect& aRect, int aRow, int aCol, bool isSelected )
+void GRID_CELL_ICON_RENDERER::Draw( wxGrid& aGrid, wxGridCellAttr& aAttr, wxDC& aDC, const wxRect& aRect, int aRow,
+                                    int aCol, bool isSelected )
 {
     wxRect rect = aRect;
     rect.Inflate( -1 );
@@ -171,16 +160,15 @@ void GRID_CELL_ICON_RENDERER::Draw( wxGrid& aGrid, wxGridCellAttr& aAttr, wxDC& 
         wxSize logicSize = aGrid.FromDIP( m_icon.GetDefaultSize() );
         wxSize physSize = aGrid.ToPhys( logicSize );
 
-        aDC.DrawBitmap( m_icon.GetBitmap( physSize ),
-                        rect.GetLeft() + ( rect.GetWidth() - logicSize.GetWidth() ) / 2,
-                        rect.GetTop() + ( rect.GetHeight() - logicSize.GetHeight() ) / 2,
-                        true );
+        aDC.DrawBitmap( m_icon.GetBitmap( physSize ), rect.GetLeft() + ( rect.GetWidth() - logicSize.GetWidth() ) / 2,
+                        rect.GetTop() + ( rect.GetHeight() - logicSize.GetHeight() ) / 2, true );
     }
 }
 
 
-wxSize GRID_CELL_ICON_RENDERER::GetBestSize( wxGrid& grid, wxGridCellAttr& attr [[maybe_unused]], wxDC& dc [[maybe_unused]],
-                                             int row [[maybe_unused]], int col [[maybe_unused]] )
+wxSize GRID_CELL_ICON_RENDERER::GetBestSize( wxGrid& grid, wxGridCellAttr& attr [[maybe_unused]],
+                                             wxDC& dc [[maybe_unused]], int row [[maybe_unused]],
+                                             int col [[maybe_unused]] )
 {
     wxSize size = m_icon.GetDefaultSize();
     size.IncBy( 6, 4 );
@@ -200,7 +188,7 @@ wxGridCellRenderer* GRID_CELL_ICON_RENDERER::Clone() const
 // Note: this renderer is supposed to be used with read only cells
 
 GRID_CELL_STATUS_ICON_RENDERER::GRID_CELL_STATUS_ICON_RENDERER( int aStatus ) :
-    m_status( aStatus )
+        m_status( aStatus )
 {
     if( m_status != 0 )
     {
@@ -215,9 +203,8 @@ GRID_CELL_STATUS_ICON_RENDERER::GRID_CELL_STATUS_ICON_RENDERER( int aStatus ) :
 }
 
 
-void GRID_CELL_STATUS_ICON_RENDERER::Draw( wxGrid& aGrid, wxGridCellAttr& aAttr, wxDC& aDC,
-                                           const wxRect& aRect, int aRow, int aCol,
-                                           bool isSelected )
+void GRID_CELL_STATUS_ICON_RENDERER::Draw( wxGrid& aGrid, wxGridCellAttr& aAttr, wxDC& aDC, const wxRect& aRect,
+                                           int aRow, int aCol, bool isSelected )
 {
     wxRect rect = aRect;
     rect.Inflate( -1 );
@@ -231,16 +218,15 @@ void GRID_CELL_STATUS_ICON_RENDERER::Draw( wxGrid& aGrid, wxGridCellAttr& aAttr,
         wxSize logicSize = aGrid.FromDIP( m_bitmap.GetDefaultSize() );
         wxSize physSize = aGrid.ToPhys( logicSize );
 
-        aDC.DrawBitmap( m_bitmap.GetBitmap( physSize ),
-                        rect.GetLeft() + ( rect.GetWidth() - logicSize.GetWidth() ) / 2,
-                        rect.GetTop() + ( rect.GetHeight() - logicSize.GetHeight() ) / 2,
-                        true );
+        aDC.DrawBitmap( m_bitmap.GetBitmap( physSize ), rect.GetLeft() + ( rect.GetWidth() - logicSize.GetWidth() ) / 2,
+                        rect.GetTop() + ( rect.GetHeight() - logicSize.GetHeight() ) / 2, true );
     }
 }
 
 
-wxSize GRID_CELL_STATUS_ICON_RENDERER::GetBestSize( wxGrid& grid, wxGridCellAttr& attr [[maybe_unused]], wxDC& dc [[maybe_unused]],
-                                                    int row [[maybe_unused]], int col [[maybe_unused]] )
+wxSize GRID_CELL_STATUS_ICON_RENDERER::GetBestSize( wxGrid& grid, wxGridCellAttr& attr [[maybe_unused]],
+                                                    wxDC& dc [[maybe_unused]], int row [[maybe_unused]],
+                                                    int col [[maybe_unused]] )
 {
     wxSize size = m_bitmap.GetDefaultSize();
     size.IncBy( 6, 4 );
@@ -255,10 +241,9 @@ wxGridCellRenderer* GRID_CELL_STATUS_ICON_RENDERER::Clone() const
 }
 
 
-GRID_CELL_ICON_TEXT_POPUP::GRID_CELL_ICON_TEXT_POPUP( const std::vector<BITMAPS>& icons,
-                                                      const wxArrayString& names ) :
-    m_icons( icons ),
-    m_names( names )
+GRID_CELL_ICON_TEXT_POPUP::GRID_CELL_ICON_TEXT_POPUP( const std::vector<BITMAPS>& icons, const wxArrayString& names ) :
+        m_icons( icons ),
+        m_names( names )
 {
 }
 
@@ -269,22 +254,19 @@ wxGridCellEditor* GRID_CELL_ICON_TEXT_POPUP::Clone() const
 }
 
 
-void GRID_CELL_ICON_TEXT_POPUP::Create( wxWindow* aParent, wxWindowID aId,
-                                        wxEvtHandler* aEventHandler )
+void GRID_CELL_ICON_TEXT_POPUP::Create( wxWindow* aParent, wxWindowID aId, wxEvtHandler* aEventHandler )
 {
-    m_control = new wxBitmapComboBox( aParent, aId, wxEmptyString, wxDefaultPosition,
-                                      wxDefaultSize, 0, nullptr,
-                                      wxCB_READONLY | wxTE_PROCESS_ENTER | wxTE_PROCESS_TAB |
-                                      wxBORDER_NONE );
+    m_control = new wxBitmapComboBox( aParent, aId, wxEmptyString, wxDefaultPosition, wxDefaultSize, 0, nullptr,
+                                      wxCB_READONLY | wxTE_PROCESS_ENTER | wxTE_PROCESS_TAB | wxBORDER_NONE );
 
     for( unsigned i = 0; i < m_names.size(); ++i )
     {
         // note that the set of icons might be smaller than the set of labels if
         // the last label is <...>.
-        if( i < m_icons.size() && m_icons[ i ] != BITMAPS::INVALID_BITMAP )
-            Combo()->Append( m_names[ i ], KiBitmapBundle( m_icons[ i ] ) );
+        if( i < m_icons.size() && m_icons[i] != BITMAPS::INVALID_BITMAP )
+            Combo()->Append( m_names[i], KiBitmapBundle( m_icons[i] ) );
         else
-            Combo()->Append( m_names[ i ] );
+            Combo()->Append( m_names[i] );
     }
 
 #if defined( __WXMAC__ )
@@ -302,7 +284,7 @@ void GRID_CELL_ICON_TEXT_POPUP::Create( wxWindow* aParent, wxWindowID aId,
                    } );
 #endif
 
-    wxGridCellEditor::Create(aParent, aId, aEventHandler);
+    wxGridCellEditor::Create( aParent, aId, aEventHandler );
 }
 
 
@@ -323,7 +305,7 @@ void GRID_CELL_ICON_TEXT_POPUP::SetSize( const wxRect& aRect )
 #endif
 
 #if defined( __WXMAC__ )
-    rect.Inflate( 3 );      // no FOCUS_RING, even on Mac
+    rect.Inflate( 3 ); // no FOCUS_RING, even on Mac
 #endif
 
     Combo()->SetSize( rect, wxSIZE_ALLOW_MINUS_ONE );
@@ -358,8 +340,7 @@ void GRID_CELL_ICON_TEXT_POPUP::BeginEdit( int aRow, int aCol, wxGrid* aGrid )
 }
 
 
-bool GRID_CELL_ICON_TEXT_POPUP::EndEdit( int , int , const wxGrid* , const wxString& ,
-                                         wxString *aNewVal )
+bool GRID_CELL_ICON_TEXT_POPUP::EndEdit( int, int, const wxGrid*, const wxString&, wxString* aNewVal )
 {
     const wxString value = Combo()->GetValue();
 
@@ -385,5 +366,3 @@ void GRID_CELL_ICON_TEXT_POPUP::Reset()
 {
     Combo()->SetSelection( Combo()->FindString( m_value ) );
 }
-
-

@@ -74,8 +74,7 @@ private:
         {
             const wxString member = text.Strip( wxString::both );
 
-            if( !member.IsEmpty()
-                && !expandMember( EscapeString( member, CTX_NETNAME ), aPrefix, aPath, aMembers ) )
+            if( !member.IsEmpty() && !expandMember( EscapeString( member, CTX_NETNAME ), aPrefix, aPath, aMembers ) )
                 return false;
         }
 
@@ -83,8 +82,8 @@ private:
         return true;
     }
 
-    bool expand( const wxString& aText, wxString aPrefix, std::vector<wxString> aPath,
-                 BUS_SCHEMA::NODE& aNode, bool aRoot )
+    bool expand( const wxString& aText, wxString aPrefix, std::vector<wxString> aPath, BUS_SCHEMA::NODE& aNode,
+                 bool aRoot )
     {
         const wxString        text = UnescapeString( aText );
         wxString              prefix;
@@ -124,7 +123,7 @@ private:
                 m_schema.shape = BUS_SCHEMA::SHAPE::GROUP;
                 m_schema.prefix = EscapeString( prefix, CTX_NETNAME );
                 const wxString sourcePrefix = text.Left( prefixEnd );
-                const auto matches = [&]( size_t offset )
+                const auto     matches = [&]( size_t offset )
                 {
                     return offset < aText.length() && aText[offset] == '{'
                            && UnescapeString( aText.Left( offset ) ) == sourcePrefix;

@@ -36,7 +36,7 @@ class GERBER_COLLECTOR;
 
 namespace KIGFX
 {
-    class GAL;
+class GAL;
 }
 
 
@@ -136,8 +136,8 @@ private:
      * @param aHighlightMode should be either SELECTED or BRIGHTENED
      * @param aGroup is the group to add the item to in the BRIGHTENED mode.
      */
-    void highlight( EDA_ITEM* aItem [[maybe_unused]], int aHighlightMode [[maybe_unused]], SELECTION* aGroup [[maybe_unused]] = nullptr ) override
-    {
+    void highlight( EDA_ITEM* aItem [[maybe_unused]], int aHighlightMode [[maybe_unused]],
+                    SELECTION* aGroup [[maybe_unused]] = nullptr ) override {
         // Currently not used in GerbView
     };
 
@@ -148,14 +148,14 @@ private:
      * @param aHighlightMode should be either SELECTED or BRIGHTENED
      * @param aGroup is the group to remove the item from.
      */
-    void unhighlight( EDA_ITEM* aItem [[maybe_unused]], int aHighlightMode [[maybe_unused]], SELECTION* aGroup [[maybe_unused]] = nullptr ) override
-    {
+    void unhighlight( EDA_ITEM* aItem [[maybe_unused]], int aHighlightMode [[maybe_unused]],
+                      SELECTION* aGroup [[maybe_unused]] = nullptr ) override {
         // Currently not used in GerbView
     };
 
 private:
-    GERBVIEW_FRAME*    m_frame;        // Pointer to the parent frame.
-    GERBVIEW_SELECTION m_selection;    // Current state of selection.
+    GERBVIEW_FRAME*    m_frame;     // Pointer to the parent frame.
+    GERBVIEW_SELECTION m_selection; // Current state of selection.
 };
 
 #endif

@@ -42,8 +42,8 @@
 #include <kidialog.h>
 #include <io/kicad/kicad_io_utils.h>
 
-CLIPBOARD_IO::CLIPBOARD_IO():
-        PCB_IO_KICAD_SEXPR(CTL_FOR_CLIPBOARD ),
+CLIPBOARD_IO::CLIPBOARD_IO() :
+        PCB_IO_KICAD_SEXPR( CTL_FOR_CLIPBOARD ),
         m_formatter(),
         m_writer( &CLIPBOARD_IO::clipboardWriter ),
         m_reader( &CLIPBOARD_IO::clipboardReader )
@@ -66,7 +66,7 @@ void CLIPBOARD_IO::SetBoard( BOARD* aBoard )
 void CLIPBOARD_IO::clipboardWriter( const wxString& aData )
 {
     wxLogNull         doNotLog; // disable logging of failed clipboard actions
-    auto clipboard = wxTheClipboard;
+    auto              clipboard = wxTheClipboard;
     wxClipboardLocker clipboardLock( clipboard );
 
     if( !clipboardLock || !clipboard->IsOpened() )
@@ -98,7 +98,7 @@ wxString CLIPBOARD_IO::clipboardReader()
 {
     wxLogNull doNotLog; // disable logging of failed clipboard actions
 
-    auto clipboard = wxTheClipboard;
+    auto              clipboard = wxTheClipboard;
     wxClipboardLocker clipboardLock( clipboard );
 
     if( !clipboardLock )
@@ -152,52 +152,50 @@ void CLIPBOARD_IO::SaveSelection( const PCB_SELECTION& aSelected, bool isFootpri
     if( aSelected.HasReferencePoint() )
         refPoint = aSelected.GetReferencePoint();
 
-    auto deleteUnselectedCells =
-            []( PCB_TABLE* aTable )
+    auto deleteUnselectedCells = []( PCB_TABLE* aTable )
+    {
+        int minCol = aTable->GetColCount();
+        int maxCol = -1;
+        int minRow = aTable->GetRowCount();
+        int maxRow = -1;
+
+        for( int row = 0; row < aTable->GetRowCount(); ++row )
+        {
+            for( int col = 0; col < aTable->GetColCount(); ++col )
             {
-                int minCol = aTable->GetColCount();
-                int maxCol = -1;
-                int minRow = aTable->GetRowCount();
-                int maxRow = -1;
+                PCB_TABLECELL* cell = aTable->GetCell( row, col );
 
-                for( int row = 0; row < aTable->GetRowCount(); ++row )
+                if( cell->IsSelected() )
                 {
-                    for( int col = 0; col < aTable->GetColCount(); ++col )
-                    {
-                        PCB_TABLECELL* cell = aTable->GetCell( row, col );
-
-                        if( cell->IsSelected() )
-                        {
-                            minRow = std::min( minRow, row );
-                            maxRow = std::max( maxRow, row );
-                            minCol = std::min( minCol, col );
-                            maxCol = std::max( maxCol, col );
-                        }
-                        else
-                        {
-                            cell->SetFlags( STRUCT_DELETED );
-                        }
-                    }
+                    minRow = std::min( minRow, row );
+                    maxRow = std::max( maxRow, row );
+                    minCol = std::min( minCol, col );
+                    maxCol = std::max( maxCol, col );
                 }
+                else
+                {
+                    cell->SetFlags( STRUCT_DELETED );
+                }
+            }
+        }
 
-                wxCHECK_MSG( maxCol >= minCol && maxRow >= minRow, /*void*/,
-                             wxT( "No selected cells!" ) );
+        wxCHECK_MSG( maxCol >= minCol && maxRow >= minRow, /*void*/, wxT( "No selected cells!" ) );
 
-                // aTable is always a clone in the clipboard case
-                int destRow = 0;
+        // aTable is always a clone in the clipboard case
+        int destRow = 0;
 
-                for( int row = minRow; row <= maxRow; row++ )
-                    aTable->SetRowHeight( destRow++, aTable->GetRowHeight( row ) );
+        for( int row = minRow; row <= maxRow; row++ )
+            aTable->SetRowHeight( destRow++, aTable->GetRowHeight( row ) );
 
-                int destCol = 0;
+        int destCol = 0;
 
-                for( int col = minCol; col <= maxCol; col++ )
-                    aTable->SetColWidth( destCol++, aTable->GetColWidth( col ) );
+        for( int col = minCol; col <= maxCol; col++ )
+            aTable->SetColWidth( destCol++, aTable->GetColWidth( col ) );
 
-                aTable->DeleteMarkedCells();
-                aTable->SetColCount( ( maxCol - minCol ) + 1 );
-                aTable->Normalize();
-            };
+        aTable->DeleteMarkedCells();
+        aTable->SetColCount( ( maxCol - minCol ) + 1 );
+        aTable->Normalize();
+    };
 
     std::set<PCB_TABLE*> promotedTables;
 
@@ -214,7 +212,7 @@ void CLIPBOARD_IO::SaveSelection( const PCB_SELECTION& aSelected, bool isFootpri
         // Useful to copy the selection to the board editor (if any), and provides
         // a dummy lib id.
         // Perhaps not a good Id, but better than a empty id
-        KIID dummy;
+        KIID   dummy;
         LIB_ID id( "clipboard", dummy.AsString() );
         partialFootprint.SetFPID( id );
 
@@ -255,7 +253,7 @@ void CLIPBOARD_IO::SaveSelection( const PCB_SELECTION& aSelected, bool isFootpri
 
             // If it is only a footprint, clear the nets from the pads
             if( PAD* pad = dynamic_cast<PAD*>( copy ) )
-               pad->SetNetCode( 0 );
+                pad->SetNetCode( 0 );
 
             // Don't copy group membership information for the 1st level objects being copied
             // since the group they belong to isn't being copied.
@@ -335,8 +333,7 @@ void CLIPBOARD_IO::SaveSelection( const PCB_SELECTION& aSelected, bool isFootpri
         LOCALE_IO io;
 
         m_formatter.Print( "(kicad_pcb (version %d) (generator \"pcbnew\") (generator_version %s)",
-                           SEXPR_BOARD_FILE_VERSION,
-                           m_formatter.Quotew( GetMajorMinorVersion() ).c_str() );
+                           SEXPR_BOARD_FILE_VERSION, m_formatter.Quotew( GetMajorMinorVersion() ).c_str() );
 
         formatBoardLayers( m_board );
 
@@ -363,11 +360,10 @@ void CLIPBOARD_IO::SaveSelection( const PCB_SELECTION& aSelected, bool isFootpri
                 textItem->SetAttributes( field->GetAttributes() );
                 textItem->SetTextAngle( field->GetDrawRotation() );
 
-                if ( textItem->GetText() == wxT( "${VALUE}" ) )
+                if( textItem->GetText() == wxT( "${VALUE}" ) )
                     textItem->SetText( boardItem->GetParentFootprint()->GetValue() );
-                else if ( textItem->GetText() == wxT( "${REFERENCE}" ) )
+                else if( textItem->GetText() == wxT( "${REFERENCE}" ) )
                     textItem->SetText( boardItem->GetParentFootprint()->GetReference() );
-
             }
             else if( boardItem->Type() == PCB_TEXT_T )
             {
@@ -465,8 +461,7 @@ void CLIPBOARD_IO::SaveSelection( const PCB_SELECTION& aSelected, bool isFootpri
         {
             if( ConstraintFullySelected( constraint, selectedIds ) )
             {
-                std::unique_ptr<PCB_CONSTRAINT> copy(
-                        static_cast<PCB_CONSTRAINT*>( constraint->Clone() ) );
+                std::unique_ptr<PCB_CONSTRAINT> copy( static_cast<PCB_CONSTRAINT*>( constraint->Clone() ) );
                 Format( copy.get() );
             }
         }
@@ -485,13 +480,13 @@ void CLIPBOARD_IO::SaveSelection( const PCB_SELECTION& aSelected, bool isFootpri
 BOARD_ITEM* CLIPBOARD_IO::Parse()
 {
     BOARD_ITEM* item;
-    wxString result = m_reader();
+    wxString    result = m_reader();
 
     try
     {
         item = PCB_IO_KICAD_SEXPR::Parse( result );
     }
-    catch (...)
+    catch( ... )
     {
         item = nullptr;
     }
@@ -511,8 +506,7 @@ void CLIPBOARD_IO::SaveBoard( const wxString& aFileName [[maybe_unused]], BOARD&
     RefreshGeneratedTables( aBoard );
 
     m_formatter.Print( "(kicad_pcb (version %d) (generator \"pcbnew\") (generator_version %s)",
-                  SEXPR_BOARD_FILE_VERSION,
-                  m_formatter.Quotew( GetMajorMinorVersion() ).c_str() );
+                       SEXPR_BOARD_FILE_VERSION, m_formatter.Quotew( GetMajorMinorVersion() ).c_str() );
 
     Format( &aBoard );
 

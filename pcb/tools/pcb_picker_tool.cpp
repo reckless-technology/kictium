@@ -43,17 +43,16 @@ bool PCB_PICKER_TOOL::Init()
 {
     CONDITIONAL_MENU& menu = m_menu->GetMenu();
 
-    auto snapIsSetToAllLayers =
-            [this]( const SELECTION& aSel [[maybe_unused]] )
-            {
-                if( PCB_BASE_FRAME* frame = getEditFrame<PCB_BASE_FRAME>() )
-                {
-                    if( frame->GetMagneticItemsSettings() )
-                        return frame->GetMagneticItemsSettings()->allLayers;
-                }
+    auto snapIsSetToAllLayers = [this]( const SELECTION& aSel [[maybe_unused]] )
+    {
+        if( PCB_BASE_FRAME* frame = getEditFrame<PCB_BASE_FRAME>() )
+        {
+            if( frame->GetMagneticItemsSettings() )
+                return frame->GetMagneticItemsSettings()->allLayers;
+        }
 
-                return false;
-            };
+        return false;
+    };
 
     // "Cancel" goes at the top of the context menu when a tool is active
     menu.AddItem( ACTIONS::cancelInteractive, SELECTION_CONDITIONS::ShowAlways, 1 );
@@ -75,7 +74,7 @@ bool PCB_PICKER_TOOL::Init()
 int PCB_PICKER_TOOL::Main( const TOOL_EVENT& aEvent )
 {
     KIGFX::VIEW_CONTROLS* controls = getViewControls();
-    PCB_BASE_FRAME*       frame    = getEditFrame<PCB_BASE_FRAME>();
+    PCB_BASE_FRAME*       frame = getEditFrame<PCB_BASE_FRAME>();
     PCB_GRID_HELPER       grid( m_toolMgr, frame->GetMagneticItemsSettings() );
     int                   finalize_state = WAIT_CANCEL;
 
@@ -97,12 +96,11 @@ int PCB_PICKER_TOOL::Main( const TOOL_EVENT& aEvent )
     Activate();
     setControls();
 
-    auto setCursor =
-            [&]()
-            {
-                frame->GetCanvas()->SetCurrentCursor( m_cursor );
-                controls->ShowCursor( true );
-            };
+    auto setCursor = [&]()
+    {
+        frame->GetCanvas()->SetCurrentCursor( m_cursor );
+        controls->ShowCursor( true );
+    };
 
     // Set initial cursor
     setCursor();
@@ -111,7 +109,7 @@ int PCB_PICKER_TOOL::Main( const TOOL_EVENT& aEvent )
     while( TOOL_EVENT* evt = Wait() )
     {
         setCursor();
-        cursorPos =  controls->GetMousePosition();
+        cursorPos = controls->GetMousePosition();
 
         if( m_snap )
         {
@@ -136,7 +134,7 @@ int PCB_PICKER_TOOL::Main( const TOOL_EVENT& aEvent )
             {
                 try
                 {
-                    (*m_cancelHandler)();
+                    ( *m_cancelHandler )();
                 }
                 catch( std::exception& )
                 {
@@ -161,7 +159,7 @@ int PCB_PICKER_TOOL::Main( const TOOL_EVENT& aEvent )
             {
                 try
                 {
-                    getNext = (*m_clickHandler)( *m_picked );
+                    getNext = ( *m_clickHandler )( *m_picked );
                 }
                 catch( std::exception& )
                 {
@@ -186,7 +184,7 @@ int PCB_PICKER_TOOL::Main( const TOOL_EVENT& aEvent )
             {
                 try
                 {
-                    (*m_motionHandler)( cursorPos );
+                    ( *m_motionHandler )( cursorPos );
                 }
                 catch( std::exception& )
                 {
@@ -207,7 +205,7 @@ int PCB_PICKER_TOOL::Main( const TOOL_EVENT& aEvent )
 
             try
             {
-                getNext = (*m_areaHandler)();
+                getNext = ( *m_areaHandler )();
             }
             catch( std::exception& )
             {
@@ -223,9 +221,7 @@ int PCB_PICKER_TOOL::Main( const TOOL_EVENT& aEvent )
 
             setControls();
         }
-        else if( evt->IsDblClick( BUT_LEFT )
-                || evt->IsAction( &ACTIONS::cursorDblClick )
-                || evt->IsDrag( BUT_LEFT ) )
+        else if( evt->IsDblClick( BUT_LEFT ) || evt->IsAction( &ACTIONS::cursorDblClick ) || evt->IsDrag( BUT_LEFT ) )
         {
             // Not currently used, but we don't want to pass them either
         }
@@ -250,7 +246,7 @@ int PCB_PICKER_TOOL::Main( const TOOL_EVENT& aEvent )
     {
         try
         {
-            (*m_finalizeHandler)( finalize_state );
+            ( *m_finalizeHandler )( finalize_state );
         }
         catch( std::exception& )
         {
@@ -304,12 +300,11 @@ int PCB_PICKER_TOOL::SelectPointInteractively( const TOOL_EVENT& aEvent )
 
     statusPopup.SetText( wxGetTranslation( params.m_Prompt ) );
 
-    const auto sendPoint =
-            [&]( const std::optional<VECTOR2I>& aPoint )
-            {
-                statusPopup.Hide();
-                params.m_Receiver->UpdatePickedPoint( aPoint );
-            };
+    const auto sendPoint = [&]( const std::optional<VECTOR2I>& aPoint )
+    {
+        statusPopup.Hide();
+        params.m_Receiver->UpdatePickedPoint( aPoint );
+    };
 
     SetSnapping( true );
     SetCursor( KICURSOR::PLACE );
@@ -369,12 +364,11 @@ int PCB_PICKER_TOOL::SelectItemInteractively( const TOOL_EVENT& aEvent )
 
     statusPopup.SetText( wxGetTranslation( params.m_Prompt ) );
 
-    const auto sendItem =
-            [&]( const EDA_ITEM* aItem )
-            {
-                statusPopup.Hide();
-                params.m_Receiver->UpdatePickedItem( aItem );
-            };
+    const auto sendItem = [&]( const EDA_ITEM* aItem )
+    {
+        statusPopup.Hide();
+        params.m_Receiver->UpdatePickedItem( aItem );
+    };
 
     SetCursor( KICURSOR::BULLSEYE );
     SetSnapping( false );
@@ -385,7 +379,8 @@ int PCB_PICKER_TOOL::SelectItemInteractively( const TOOL_EVENT& aEvent )
             {
                 m_toolMgr->RunAction( ACTIONS::selectionClear );
                 const PCB_SELECTION& sel = selectionTool->RequestSelection(
-                        []( const VECTOR2I& aPt [[maybe_unused]], GENERAL_COLLECTOR& aCollector [[maybe_unused]], PCB_SELECTION_TOOL* sTool [[maybe_unused]] )
+                        []( const VECTOR2I& aPt [[maybe_unused]], GENERAL_COLLECTOR& aCollector [[maybe_unused]],
+                            PCB_SELECTION_TOOL* sTool [[maybe_unused]] )
                         {
                         } );
 

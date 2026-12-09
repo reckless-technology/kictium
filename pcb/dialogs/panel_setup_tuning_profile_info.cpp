@@ -948,8 +948,8 @@ bool PANEL_SETUP_TUNING_PROFILE_INFO::ValidateProfile( const size_t aPageIndex )
             m_parentPanel->m_tuningProfiles->SetSelection( aPageIndex );
 
             const wxString msg = _( "Duplicated signal layer configuration in tuning profile" );
-            PAGED_DIALOG::GetDialog( m_parentPanel )->SetError( msg, m_parentPanel, m_trackPropagationGrid, i,
-                                                                TRACK_GRID_SIGNAL_LAYER );
+            PAGED_DIALOG::GetDialog( m_parentPanel )
+                    ->SetError( msg, m_parentPanel, m_trackPropagationGrid, i, TRACK_GRID_SIGNAL_LAYER );
             return false;
         }
 
@@ -1117,7 +1117,7 @@ PANEL_SETUP_TUNING_PROFILE_INFO::getStriplineBoardParameters( const int aRow, co
         signalLayer,          allDielectricInfo.E_r,         topDielectricInfo.Height, bottomDielectricInfo.Height,
         signalLayerThickness, allDielectricInfo.Loss_Tangent
     };
-    CALCULATION_RESULT           result;
+    CALCULATION_RESULT result;
     result.OK = true;
 
     return { boardParameters, result };
@@ -1465,8 +1465,7 @@ PANEL_SETUP_TUNING_PROFILE_INFO::calculateDifferentialStripline( const int aRow,
     // thickness signal layer the midplane is Top + T/2, not Top.  Using Top as A would feed the
     // image-method solver inconsistent virtual plate spacings that do not reduce to the centred
     // result even when Top == Bottom.
-    const double striplineA = boardParameters.TopDielectricLayerThickness
-                              + 0.5 * boardParameters.SignalLayerThickness;
+    const double striplineA = boardParameters.TopDielectricLayerThickness + 0.5 * boardParameters.SignalLayerThickness;
 
     m_coupledStriplineCalc.SetParameter( TRANSLINE_PARAMETERS::H, totalH );
 

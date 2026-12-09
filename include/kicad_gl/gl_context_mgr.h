@@ -35,8 +35,10 @@
 class KICOMMON_API GL_CONTEXT_MANAGER
 {
 public:
-
-    GL_CONTEXT_MANAGER() : m_glCtx( nullptr ) {}
+    GL_CONTEXT_MANAGER() :
+            m_glCtx( nullptr )
+    {
+    }
 
     /**
      * Create a managed OpenGL context.
@@ -95,10 +97,7 @@ public:
      *
      * @return the currently bound GL context.
      */
-    wxGLContext* GetCurrentCtx() const
-    {
-        return m_glCtx;
-    }
+    wxGLContext* GetCurrentCtx() const { return m_glCtx; }
 
     /**
      * Get the currently bound GL canvas.
@@ -115,10 +114,7 @@ public:
      * @return true if \a aContext was created to report GPU resets.  Contexts sharing objects
      *         with it must be created the same way.
      */
-    bool IsLoseOnReset( const wxGLContext* aContext ) const
-    {
-        return m_loseOnResetContexts.count( aContext ) > 0;
-    }
+    bool IsLoseOnReset( const wxGLContext* aContext ) const { return m_loseOnResetContexts.count( aContext ) > 0; }
 
     /**
      * Run the given function first releasing the GL context lock, then restoring it.
@@ -126,22 +122,22 @@ public:
      * @param aFunction is the function to be executed.
      * @param args is the list of arguements.
      */
-    template<typename Func, typename... Args>
+    template <typename Func, typename... Args>
     auto RunWithoutCtxLock( Func&& aFunction, Args&&... args )
     {
         wxGLContext* currentCtx = GetCurrentCtx();
-        wxGLCanvas* currentCanvas = GetCurrentCanvas();
+        wxGLCanvas*  currentCanvas = GetCurrentCanvas();
         UnlockCtx( currentCtx );
 
-        if constexpr (std::is_void_v<decltype(aFunction(std::forward<Args>(args)...))>)
+        if constexpr( std::is_void_v<decltype( aFunction( std::forward<Args>( args )... ) )> )
         {
-            std::forward<Func>(aFunction)(std::forward<Args>(args)...);
+            std::forward<Func>( aFunction )( std::forward<Args>( args )... );
             LockCtx( currentCtx, currentCanvas );
             return;
         }
         else
         {
-            auto result = std::forward<Func>(aFunction)(std::forward<Args>(args)...);
+            auto result = std::forward<Func>( aFunction )( std::forward<Args>( args )... );
             LockCtx( currentCtx, currentCanvas );
             return result;
         }
@@ -162,4 +158,3 @@ private:
 };
 
 #endif /* GL_CONTEXT_MANAGER_H */
-

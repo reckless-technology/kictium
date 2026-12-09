@@ -44,12 +44,23 @@ struct RHI_VERTEX
     uint16_t u = 0;
     uint16_t v = 0;
 
-    void SetPosition( float aX, float aY ) { x = aX; y = aY; }
+    void SetPosition( float aX, float aY )
+    {
+        x = aX;
+        y = aY;
+    }
     void SetColor( uint8_t aR, uint8_t aG, uint8_t aB, uint8_t aA = 255 )
     {
-        r = aR; g = aG; b = aB; a = aA;
+        r = aR;
+        g = aG;
+        b = aB;
+        a = aA;
     }
-    void SetUV( float aU, float aV ) { u = glm::packHalf1x16( aU ); v = glm::packHalf1x16( aV ); }
+    void SetUV( float aU, float aV )
+    {
+        u = glm::packHalf1x16( aU );
+        v = glm::packHalf1x16( aV );
+    }
 };
 
 static_assert( sizeof( RHI_VERTEX ) == 16, "RHI_VERTEX must be exactly 16 bytes" );
@@ -62,13 +73,11 @@ static_assert( alignof( RHI_VERTEX ) <= 4, "RHI_VERTEX must not require more tha
 inline RHI_VERTEX_BUFFER_LAYOUT_DESC RhiStandardVertexLayout()
 {
     RHI_VERTEX_BUFFER_LAYOUT_DESC layout;
-    layout.stride   = sizeof( RHI_VERTEX );
+    layout.stride = sizeof( RHI_VERTEX );
     layout.stepMode = RHI_VERTEX_STEP_MODE::VERTEX;
-    layout.attributes = {
-        { 0, RHI_VERTEX_FORMAT::FLOAT32X2,   0 },
-        { 1, RHI_VERTEX_FORMAT::UINT8X4_NORM, 8 },
-        { 2, RHI_VERTEX_FORMAT::FLOAT16X2,   12 }
-    };
+    layout.attributes = { { 0, RHI_VERTEX_FORMAT::FLOAT32X2, 0 },
+                          { 1, RHI_VERTEX_FORMAT::UINT8X4_NORM, 8 },
+                          { 2, RHI_VERTEX_FORMAT::FLOAT16X2, 12 } };
     return layout;
 }
 

@@ -63,7 +63,7 @@ private:
     wxTipWindow* m_tipWindow = nullptr;
 #endif
 
-    std::unique_ptr<SCINTILLA_TRICKS>                   m_scintillaTricks;
+    std::unique_ptr<SCINTILLA_TRICKS> m_scintillaTricks;
 };
 
 #endif // DRC_RE_CUSTOM_RULE_PANEL_H

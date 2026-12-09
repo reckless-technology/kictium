@@ -43,7 +43,6 @@ using namespace std::placeholders;
 #include <pcb_io/kicad_sexpr/pcb_io_kicad_sexpr.h>
 
 
-
 EDA_ITEM* PCB_SELECTION::GetTopLeftItem( bool aFootprintsOnly ) const
 {
     EDA_ITEM* topLeftItem = nullptr;
@@ -65,9 +64,8 @@ EDA_ITEM* PCB_SELECTION::GetTopLeftItem( bool aFootprintsOnly ) const
             {
                 topLeftItem = item;
             }
-            else if( ( pnt.x < topLeftItem->GetPosition().x ) ||
-                     ( ( topLeftItem->GetPosition().x == pnt.x ) &&
-                     ( pnt.y < topLeftItem->GetPosition().y ) ) )
+            else if( ( pnt.x < topLeftItem->GetPosition().x )
+                     || ( ( topLeftItem->GetPosition().x == pnt.x ) && ( pnt.y < topLeftItem->GetPosition().y ) ) )
             {
                 topLeftItem = item;
             }
@@ -82,22 +80,22 @@ const std::vector<KIGFX::VIEW_ITEM*> PCB_SELECTION::updateDrawList() const
 {
     std::vector<VIEW_ITEM*> items;
 
-    std::function<void ( EDA_ITEM* )> addItem =
-            [&]( EDA_ITEM* item )
-            {
-                items.push_back( item );
+    std::function<void( EDA_ITEM* )> addItem = [&]( EDA_ITEM* item )
+    {
+        items.push_back( item );
 
-                if( item->IsBOARD_ITEM() )
-                {
-                    BOARD_ITEM* boardItem = static_cast<BOARD_ITEM*>( item );
+        if( item->IsBOARD_ITEM() )
+        {
+            BOARD_ITEM* boardItem = static_cast<BOARD_ITEM*>( item );
 
-                    boardItem->RunOnChildren( [&]( BOARD_ITEM* childItem )
-                                              {
-                                                  addItem( childItem );
-                                              },
-                                              RECURSE_MODE::NO_RECURSE );
-                }
-            };
+            boardItem->RunOnChildren(
+                    [&]( BOARD_ITEM* childItem )
+                    {
+                        addItem( childItem );
+                    },
+                    RECURSE_MODE::NO_RECURSE );
+        }
+    };
 
     // m_items is ordered by address, which would make the draw order vary from run to run
     for( EDA_ITEM* item : GetItemsSortedBySelectionOrder() )

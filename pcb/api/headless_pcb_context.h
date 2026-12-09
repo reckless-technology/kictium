@@ -37,8 +37,8 @@ class TOOL_MANAGER;
 class HEADLESS_PCB_CONTEXT : public PCB_CONTEXT
 {
 public:
-    HEADLESS_PCB_CONTEXT( std::unique_ptr<BOARD> aBoard, PROJECT* aProject,
-                            APP_SETTINGS_BASE* aSettings, KIWAY* aKiway = nullptr );
+    HEADLESS_PCB_CONTEXT( std::unique_ptr<BOARD> aBoard, PROJECT* aProject, APP_SETTINGS_BASE* aSettings,
+                          KIWAY* aKiway = nullptr );
 
     ~HEADLESS_PCB_CONTEXT() override;
 
@@ -73,9 +73,9 @@ public:
     bool RevertToSaved() override;
 
 private:
-    std::unique_ptr<BOARD> m_board;
-    PROJECT* m_project;
-    KIWAY* m_kiway;
+    std::unique_ptr<BOARD>        m_board;
+    PROJECT*                      m_project;
+    KIWAY*                        m_kiway;
     std::unique_ptr<TOOL_MANAGER> m_toolManager;
 
     // Board currently doesn't track its own modification state the way SCH_SCREEN does

@@ -78,8 +78,7 @@ static wxFileName getEagleTestSchematic( const wxString& sch_file )
  * project has to come through the global settings manager rather than a bare PROJECT
  * instance.  Writing to a temp dir keeps the generated .kicad_sym out of the source tree.
  */
-static SCH_SHEET* loadEagleSchematic( const wxFileName& aEagleFn,
-                                      const wxString& aProjectStem,
+static SCH_SHEET* loadEagleSchematic( const wxFileName& aEagleFn, const wxString& aProjectStem,
                                       std::unique_ptr<SCHEMATIC>& aSchematic )
 {
     // Stage the project in a private, freshly-emptied directory.  The Eagle importer writes a
@@ -88,8 +87,7 @@ static SCH_SHEET* loadEagleSchematic( const wxFileName& aEagleFn,
     // previous run in the shared temp directory would make the imported symbol names
     // non-deterministic.
     wxString sep = wxFileName::GetPathSeparator();
-    wxString projectDir = wxStandardPaths::Get().GetTempDir() + sep + aProjectStem
-                          + wxT( "-eagle-qa" );
+    wxString projectDir = wxStandardPaths::Get().GetTempDir() + sep + aProjectStem + wxT( "-eagle-qa" );
 
     if( wxDirExists( projectDir ) )
         wxFileName::Rmdir( projectDir, wxPATH_RMDIR_RECURSIVE );
@@ -142,7 +140,7 @@ BOOST_AUTO_TEST_CASE( ImportHierarchy )
     BOOST_REQUIRE( wxFileExists( eagleFn.GetFullPath() ) );
 
     std::unique_ptr<SCHEMATIC> schematic;
-    SCH_SHEET* loadedSheet = loadEagleSchematic( eagleFn, wxS( "eagle_test" ), schematic );
+    SCH_SHEET*                 loadedSheet = loadEagleSchematic( eagleFn, wxS( "eagle_test" ), schematic );
 
     // The returned sheet must be the virtual root (niluuid).
     BOOST_CHECK( loadedSheet->m_Uuid == niluuid );
@@ -257,32 +255,27 @@ BOOST_AUTO_TEST_CASE( LabelsRemainGlobalForFlatNamespace )
     // Named Eagle nets must produce at least one global label each, and none of these
     // names may appear as a local SCH_LABEL — that would reintroduce the "/X" sheet-path
     // prefix that broke board update.
-    const std::vector<wxString> expectedGlobalNets = {
-        wxS( "A1" ), wxS( "A2" ), wxS( "A3" ),
-        wxS( "B1" ), wxS( "B2" ), wxS( "B3" )
-    };
+    const std::vector<wxString> expectedGlobalNets = { wxS( "A1" ), wxS( "A2" ), wxS( "A3" ),
+                                                       wxS( "B1" ), wxS( "B2" ), wxS( "B3" ) };
 
     for( const wxString& netName : expectedGlobalNets )
     {
         BOOST_CHECK_MESSAGE( globalTexts.count( netName ) > 0,
                              "Missing global Eagle net label '" << netName.ToStdString()
-                             << "' — flat namespace requires SCH_GLOBALLABEL." );
+                                                                << "' — flat namespace requires SCH_GLOBALLABEL." );
         BOOST_CHECK_MESSAGE( localTexts.count( netName ) == 0,
-                             "Found local SCH_LABEL '" << netName.ToStdString()
-                             << "' — Eagle net should be global." );
+                             "Found local SCH_LABEL '" << netName.ToStdString() << "' — Eagle net should be global." );
     }
 
     // Bus labels (e.g. "A[1..3]") must stay local: Eagle buses are visual groupings, not
     // electrical signals, so globalizing them would merge same-named buses project-wide.
-    const std::vector<wxString> expectedLocalBuses = {
-        wxS( "A[1..3]" ), wxS( "B[1..3]" )
-    };
+    const std::vector<wxString> expectedLocalBuses = { wxS( "A[1..3]" ), wxS( "B[1..3]" ) };
 
     for( const wxString& busName : expectedLocalBuses )
     {
         BOOST_CHECK_MESSAGE( globalTexts.count( busName ) == 0,
                              "Found global SCH_GLOBALLABEL '" << busName.ToStdString()
-                             << "' — Eagle bus should remain a local SCH_LABEL." );
+                                                              << "' — Eagle bus should remain a local SCH_LABEL." );
     }
 }
 
@@ -348,8 +341,8 @@ BOOST_AUTO_TEST_CASE( PinNameTagStripped )
         for( const SCH_PIN* pin : sym->GetAllLibPins() )
         {
             BOOST_CHECK_MESSAGE( pin->GetName().Find( '@' ) == wxNOT_FOUND,
-                                 libItem.ToStdString() << " pin kept Eagle tag '"
-                                 << pin->GetName().ToStdString() << "'." );
+                                 libItem.ToStdString()
+                                         << " pin kept Eagle tag '" << pin->GetName().ToStdString() << "'." );
         }
     }
 
@@ -407,7 +400,7 @@ BOOST_AUTO_TEST_CASE( DetachedLabelProjectsOntoWire )
             if( static_cast<SCH_LABEL_BASE*>( item )->GetText() == wxS( "DETACHEDLABEL" ) )
             {
                 detached = static_cast<SCH_LABEL_BASE*>( item );
-                screen   = sheetScreen;
+                screen = sheetScreen;
             }
         }
     }
@@ -433,24 +426,22 @@ BOOST_AUTO_TEST_CASE( DetachedLabelProjectsOntoWire )
         if( d < wireDist )
         {
             wireDist = d;
-            wire     = seg;
+            wire = seg;
         }
     }
 
     // The label must be on the wire.
     BOOST_CHECK_MESSAGE( wireDist <= schIUScale.MilsToIU( 1 ),
-                         "Label is " << ( wireDist / schIUScale.IU_PER_MM )
-                                     << " mm from its wire" );
+                         "Label is " << ( wireDist / schIUScale.IU_PER_MM ) << " mm from its wire" );
 
     // The wire is 40 mm long and the label sat 10 mm from the left end.  Perpendicular
     // projection preserves that; the old endpoint/midpoint snap would put it at 0 mm
     // (endpoint) or 20 mm (midpoint) from the left end.
-    const VECTOR2I  leftEnd = wire.A.x <= wire.B.x ? wire.A : wire.B;
-    const double    offsetMM = std::abs( labelPos.x - leftEnd.x ) / (double) schIUScale.IU_PER_MM;
+    const VECTOR2I leftEnd = wire.A.x <= wire.B.x ? wire.A : wire.B;
+    const double   offsetMM = std::abs( labelPos.x - leftEnd.x ) / (double) schIUScale.IU_PER_MM;
 
     BOOST_CHECK_MESSAGE( std::abs( offsetMM - 10.0 ) < 1.0,
-                         "Label projected to " << offsetMM
-                                               << " mm from the wire's left end, expected 10 mm" );
+                         "Label projected to " << offsetMM << " mm from the wire's left end, expected 10 mm" );
 }
 
 
@@ -464,8 +455,8 @@ BOOST_AUTO_TEST_CASE( BinaryNetLabelAndHighVariantImported )
     std::unique_ptr<SCHEMATIC> schematic;
     loadEagleSchematic( eagleFn, wxS( "eagle_brenner_24829" ), schematic );
 
-    int symbolCount = 0;
-    SCH_SYMBOL* c4 = nullptr;
+    int             symbolCount = 0;
+    SCH_SYMBOL*     c4 = nullptr;
     SCH_LABEL_BASE* vssLabel = nullptr;
 
     for( const SCH_SHEET_PATH& sheetPath : schematic->BuildSheetListSortedByPageNumbers() )
@@ -477,8 +468,7 @@ BOOST_AUTO_TEST_CASE( BinaryNetLabelAndHighVariantImported )
 
         for( SCH_ITEM* item : screen->Items() )
         {
-            if( item->Type() == SCH_LABEL_T || item->Type() == SCH_GLOBAL_LABEL_T
-                || item->Type() == SCH_HIER_LABEL_T )
+            if( item->Type() == SCH_LABEL_T || item->Type() == SCH_GLOBAL_LABEL_T || item->Type() == SCH_HIER_LABEL_T )
             {
                 SCH_LABEL_BASE* label = static_cast<SCH_LABEL_BASE*>( item );
 
@@ -579,11 +569,9 @@ BOOST_AUTO_TEST_CASE( LibrarySymbolFieldsKeepTheirText )
         const wxString libValue = libSymbol->GetValueField().GetText();
 
         BOOST_CHECK_MESSAGE( !libRef.Contains( wxS( "${" ) ),
-                             ref.ToStdString() << " library reference prefix is '"
-                             << libRef.ToStdString() << "'" );
+                             ref.ToStdString() << " library reference prefix is '" << libRef.ToStdString() << "'" );
         BOOST_CHECK_MESSAGE( !libValue.Contains( wxS( "${" ) ),
-                             ref.ToStdString() << " library value is '"
-                             << libValue.ToStdString() << "'" );
+                             ref.ToStdString() << " library value is '" << libValue.ToStdString() << "'" );
 
         // A deviceset can declare no prefix, which correctly leaves the field empty
         if( libRef.IsEmpty() )
@@ -595,10 +583,9 @@ BOOST_AUTO_TEST_CASE( LibrarySymbolFieldsKeepTheirText )
         while( !expectedPrefix.IsEmpty() && wxIsdigit( expectedPrefix.Last() ) )
             expectedPrefix.RemoveLast();
 
-        BOOST_CHECK_MESSAGE( libRef == expectedPrefix,
-                             ref.ToStdString() << " library reference prefix is '"
-                             << libRef.ToStdString() << "', expected '"
-                             << expectedPrefix.ToStdString() << "'" );
+        BOOST_CHECK_MESSAGE( libRef == expectedPrefix, ref.ToStdString() << " library reference prefix is '"
+                                                                         << libRef.ToStdString() << "', expected '"
+                                                                         << expectedPrefix.ToStdString() << "'" );
 
         ++prefixCount;
     }
@@ -619,8 +606,9 @@ BOOST_AUTO_TEST_CASE( BinaryLargeFreeTextKeepsPackages )
         return;
     }
 
-    const wxFileName eagleFn( corpus + wxS( "/Other/OLINUXINO/HARDWARE/A20-OLinuXino-MICRO/2. Older hardware "
-                                            "revisions/Hardware revision L1/T2-OLINUXINO-MICRO_Rev_L1.sch" ) );
+    const wxFileName eagleFn( corpus
+                              + wxS( "/Other/OLINUXINO/HARDWARE/A20-OLinuXino-MICRO/2. Older hardware "
+                                     "revisions/Hardware revision L1/T2-OLINUXINO-MICRO_Rev_L1.sch" ) );
 
     if( !eagleFn.FileExists() )
     {
@@ -659,9 +647,10 @@ BOOST_AUTO_TEST_CASE( BinaryBusNamesKeepLongStringsAligned )
         return;
     }
 
-    const wxFileName eagleFn( corpus + wxS( "/Other/OLINUXINO/HARDWARE/A20-OLinuXino-LIME2/2. Older hardware "
-                                            "revisions/A20-OLinuXino-LIME2 hardware revision G2/"
-                                            "A20-OLinuXino-Lime2_Rev_G2.sch" ) );
+    const wxFileName eagleFn( corpus
+                              + wxS( "/Other/OLINUXINO/HARDWARE/A20-OLinuXino-LIME2/2. Older hardware "
+                                     "revisions/A20-OLinuXino-LIME2 hardware revision G2/"
+                                     "A20-OLinuXino-Lime2_Rev_G2.sch" ) );
 
     if( !eagleFn.FileExists() )
     {
@@ -701,9 +690,10 @@ BOOST_AUTO_TEST_CASE( BinaryLongStringsFollowRecordOrder )
         return;
     }
 
-    const wxFileName eagleFn( corpus + wxS( "/Other/OLINUXINO/HARDWARE/A20-OLinuXino-LIME2/2. Older hardware "
-                                            "revisions/A20-OLinuXino-LIME2 hardware revision K2/"
-                                            "A20-OLinuXino-Lime2_Rev_K2.sch" ) );
+    const wxFileName eagleFn( corpus
+                              + wxS( "/Other/OLINUXINO/HARDWARE/A20-OLinuXino-LIME2/2. Older hardware "
+                                     "revisions/A20-OLinuXino-LIME2 hardware revision K2/"
+                                     "A20-OLinuXino-Lime2_Rev_K2.sch" ) );
 
     if( !eagleFn.FileExists() )
     {

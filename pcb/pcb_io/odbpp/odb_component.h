@@ -37,13 +37,16 @@ class FP_3DMODEL;
 namespace ODB
 {
 double ModelHeightAboveBoard( const S3DMODEL& aModel, const FP_3DMODEL& aPlacement );
-bool HasShownModel( const FOOTPRINT* aFp );
-}
+bool   HasShownModel( const FOOTPRINT* aFp );
+} // namespace ODB
 
 class COMPONENTS_MANAGER : public ATTR_MANAGER
 {
 public:
-    explicit COMPONENTS_MANAGER( PCB_IO_ODBPP* aPlugin ) : m_plugin( aPlugin ) {}
+    explicit COMPONENTS_MANAGER( PCB_IO_ODBPP* aPlugin ) :
+            m_plugin( aPlugin )
+    {
+    }
 
     virtual ~COMPONENTS_MANAGER() { m_compList.clear(); }
 
@@ -62,18 +65,21 @@ private:
 class ODB_COMPONENT : public ATTR_RECORD_WRITER
 {
 public:
-    ODB_COMPONENT( size_t aIndex, size_t r ) : m_index( aIndex ), m_pkg_ref( r ) {}
+    ODB_COMPONENT( size_t aIndex, size_t r ) :
+            m_index( aIndex ),
+            m_pkg_ref( r )
+    {
+    }
 
-    const size_t m_index;   ///<! CMP index number on board to be used in SNT(TOP), 0~n-1
-    size_t       m_pkg_ref; ///<! package ref number from PKG in eda/data file, 0~n-1
+    const size_t                  m_index;   ///<! CMP index number on board to be used in SNT(TOP), 0~n-1
+    size_t                        m_pkg_ref; ///<! package ref number from PKG in eda/data file, 0~n-1
     std::pair<wxString, wxString> m_center;
     wxString                      m_rot = wxT( "0" );
     wxString                      m_mirror = wxT( "N" );
 
     wxString m_comp_name; ///<! Unique reference designator (component name)
 
-    wxString
-            m_part_name; ///<! Part identification is a single string of ASCII characters without spaces
+    wxString m_part_name; ///<! Part identification is a single string of ASCII characters without spaces
 
     std::map<wxString, wxString> m_prp; // !< Component Property Record
 
@@ -81,7 +87,8 @@ public:
     {
     public:
         TOEPRINT( const EDA_DATA::PIN& pin ) :
-                m_pin_num( pin.m_index ), m_toeprint_name( pin.m_name )
+                m_pin_num( pin.m_index ),
+                m_toeprint_name( pin.m_name )
         {
         }
 

@@ -43,7 +43,8 @@ typedef COROUTINE<int, int> MyCoroutine;
 class CoroutineExample
 {
 public:
-    CoroutineExample( int aCount ) : m_count( aCount )
+    CoroutineExample( int aCount ) :
+            m_count( aCount )
     {
     }
 

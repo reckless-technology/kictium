@@ -163,8 +163,8 @@ public:
     /**
      * Compute the physical pixel backing size from logical size and DPI scale, at least 1x1.
      */
-    static void ComputeBackingResolution( uint32_t aLogicalW, uint32_t aLogicalH, float aDpiScale,
-                                          uint32_t& aBackingW, uint32_t& aBackingH );
+    static void ComputeBackingResolution( uint32_t aLogicalW, uint32_t aLogicalH, float aDpiScale, uint32_t& aBackingW,
+                                          uint32_t& aBackingH );
 
     /**
      * Stop drawing on a lost device. The GAL's buffers and textures died with it and only a new
@@ -264,15 +264,15 @@ private:
      * Guards the m_device pointer, not the device, against UI thread reads racing its creation or
      * destruction. The device's pools are thread-safe and its maps are render thread only.
      */
-    mutable std::mutex          m_deviceMutex;
+    mutable std::mutex m_deviceMutex;
 
-    std::atomic<RHI_BACKEND>    m_backendType{ RHI_BACKEND::NONE };
-    std::atomic<uint32_t>       m_maxTextureSize{ 0 };
+    std::atomic<RHI_BACKEND> m_backendType{ RHI_BACKEND::NONE };
+    std::atomic<uint32_t>    m_maxTextureSize{ 0 };
 
     SYNC_QUEUE<RHI_CONTROL_COMMAND> m_controlQueue;
     SYNC_QUEUE<RHI_UPLOAD_COMMAND>  m_uploadQueue;
 
-    std::thread             m_thread;
+    std::thread m_thread;
 
     std::mutex              m_workMutex;
     std::condition_variable m_workCV;
@@ -281,7 +281,7 @@ private:
     std::atomic<bool> m_shutdownRequested{ false };
 
     /** Guarded by m_workMutex. Cleared before the shutdown drain so nothing queued later is lost. */
-    bool              m_acceptingWork = false;
+    bool m_acceptingWork = false;
 
     /** Set by producers and cleared by the drain so the loop can sleep without missing uploads. */
     std::atomic<bool> m_uploadsPending{ false };
@@ -295,7 +295,7 @@ private:
     mutable std::mutex                m_presentedMutex;
     std::unordered_set<RHI_WINDOW_ID> m_presentedWindows;
 
-    std::atomic<int>  m_loopPhase{ 0 };     /**< see GetLoopPhase() */
+    std::atomic<int> m_loopPhase{ 0 }; /**< see GetLoopPhase() */
 
     std::unordered_map<RHI_WINDOW_ID, WINDOW_STATE> m_windows;
 
@@ -313,8 +313,8 @@ private:
     std::unique_ptr<RHI_GAL_PIPELINES> m_pipelines;
     std::unique_ptr<RHI_COMPOSITOR>    m_compositor;
     RHI_BufferHandle                   m_unitQuadBuffer;
-    RHI_BufferHandle                   m_quadCornerBuffer;   /**< the unit quad's 4 corners */
-    RHI_BufferHandle                   m_quadIndexBuffer;    /**< its 2 triangles over those corners */
+    RHI_BufferHandle                   m_quadCornerBuffer; /**< the unit quad's 4 corners */
+    RHI_BufferHandle                   m_quadIndexBuffer;  /**< its 2 triangles over those corners */
 
     /** The font atlas the track shaders draw glyphs from, its glyph table and their bind group. */
     RHI_TextureHandle   m_glyphTexture;
@@ -328,13 +328,13 @@ private:
     RHI_BindGroupHandle glyphBindGroup();
     void                destroyGlyphResources();
 
-    RHI_RenderPassHandle               m_geometryRenderPass;
-    RHI_RenderPassHandle               m_geometryLoadRenderPass;
-    RHI_RenderPassHandle               m_geometryDepthLoadRenderPass;   /**< clears colour, keeps depth */
+    RHI_RenderPassHandle m_geometryRenderPass;
+    RHI_RenderPassHandle m_geometryLoadRenderPass;
+    RHI_RenderPassHandle m_geometryDepthLoadRenderPass; /**< clears colour, keeps depth */
 
     /** As m_geometryRenderPass and m_geometryDepthLoadRenderPass, without storing depth nothing reads later. */
-    RHI_RenderPassHandle               m_geometryDepthDiscardRenderPass;
-    RHI_RenderPassHandle               m_geometryDepthLoadDiscardRenderPass;
+    RHI_RenderPassHandle m_geometryDepthDiscardRenderPass;
+    RHI_RenderPassHandle m_geometryDepthLoadDiscardRenderPass;
 };
 
 

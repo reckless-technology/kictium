@@ -31,9 +31,9 @@ enum class TOUCHPAD_MODE;
 
 struct SCROLL_MOD_SET
 {
-    int zoom;
-    int panh;
-    int panv;
+    int  zoom;
+    int  panh;
+    int  panv;
     bool zoomReverse;
     bool panHReverse;
 };

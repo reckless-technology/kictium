@@ -19,7 +19,7 @@
  */
 
 #include <qa_utils/wx_utils/unit_test_utils.h>
-#include <wx/gdicmn.h>      // wxPoint
+#include <wx/gdicmn.h> // wxPoint
 
 #include <inspectable_impl.h>
 #include <properties/property_mgr.h>
@@ -31,22 +31,22 @@ namespace
 class A : public INSPECTABLE
 {
 public:
-    virtual void setA( int a ) = 0;
-    virtual int getA() const = 0;
+    virtual void       setA( int a ) = 0;
+    virtual int        getA() const = 0;
     virtual const int& getA2() const { return m_a; }
 
     virtual void setPoint( const wxPoint& p ) { m_p = p; }
-    void setPoint2( wxPoint& p ) { m_p = p; }
-    void setPoint3( wxPoint p ) { m_p = p; }
-    void setPoint4( wxPoint p ) { m_p = p; }
+    void         setPoint2( wxPoint& p ) { m_p = p; }
+    void         setPoint3( wxPoint p ) { m_p = p; }
+    void         setPoint4( wxPoint p ) { m_p = p; }
 
     const wxPoint& getPoint() const { return m_p; }
-    wxPoint getPoint2() const { return m_p; }
-    wxPoint getPoint3() { return m_p; }
+    wxPoint        getPoint2() const { return m_p; }
+    wxPoint        getPoint3() { return m_p; }
     const wxPoint& getPoint4() const { return m_p; }
 
 protected:
-    int m_a = 0;
+    int     m_a = 0;
     wxPoint m_p;
 };
 } // namespace
@@ -55,10 +55,10 @@ class B : public A
 {
 public:
     void setA( int a ) override { m_a = a; }
-    int getA() const override { return m_a; }
+    int  getA() const override { return m_a; }
 
     void setC( int a ) { m_c = a; }
-    int getC() const { return m_c; }
+    int  getC() const { return m_c; }
 
 private:
     int m_c = 0;
@@ -70,10 +70,10 @@ public:
     bool getBool() const { return m_bool; }
     void setBool( bool a ) { m_bool = a; }
 
-    int getNew() const { return m_m; }
+    int  getNew() const { return m_m; }
     void setNew( int m ) { m_m = m; }
 
-    int m_m     = 0;
+    int  m_m = 0;
     bool m_bool = false;
 };
 
@@ -89,25 +89,30 @@ enum enum_glob : int
 class D : public A, public C
 {
 public:
-    enum enum_class { TESTA = 0, TESTB = 1, TESTC = 4 };
+    enum enum_class
+    {
+        TESTA = 0,
+        TESTB = 1,
+        TESTC = 4
+    };
 
     // note 2x factor
     virtual void setA( int a ) override { m_aa = 2 * a; }
-    virtual int getA() const override { return m_aa; }
+    virtual int  getA() const override { return m_aa; }
 
     enum_glob getGlobEnum() const { return m_enum_glob; }
-    void setGlobEnum( enum_glob val ) { m_enum_glob = val; }
+    void      setGlobEnum( enum_glob val ) { m_enum_glob = val; }
 
     enum_class getClassEnum() const { return m_enum_class; }
-    void setClassEnum( enum_class val ) { m_enum_class = val; }
+    void       setClassEnum( enum_class val ) { m_enum_class = val; }
 
     void setCond( int a ) { m_cond = a; }
-    int getCond() const { return m_cond; }
+    int  getCond() const { return m_cond; }
 
-    enum_glob m_enum_glob;
+    enum_glob  m_enum_glob;
     enum_class m_enum_class;
-    int m_aa   = 0;
-    int m_cond = 0;
+    int        m_aa = 0;
+    int        m_cond = 0;
 };
 
 class E : public D
@@ -178,7 +183,7 @@ static struct CLASS_D_DESC
         propMgr.AddProperty( new PROPERTY<D, wxPoint, A>( "point_alias", &D::setPoint, &D::getPoint ) );
 
         propMgr.ReplaceProperty( TYPE_HASH( C ), "bool",
-                new PROPERTY<D, bool, C>( "replaced_bool", &D::setBool, &D::getBool ) );
+                                 new PROPERTY<D, bool, C>( "replaced_bool", &D::setBool, &D::getBool ) );
 
         // lines below are needed to indicate multiple inheritance
         propMgr.AddTypeCast( new TYPE_CAST<D, A> );
@@ -186,12 +191,12 @@ static struct CLASS_D_DESC
         propMgr.InheritsAfter( TYPE_HASH( D ), TYPE_HASH( A ) );
         propMgr.InheritsAfter( TYPE_HASH( D ), TYPE_HASH( C ) );
 
-        propMgr.AddProperty( new PROPERTY<D, int>( "cond",
-                    &D::setCond, &D::getCond ) )
-                .SetAvailableFunc( [=]( INSPECTABLE* aItem )->bool
-                                   {
-                                       return *aItem->Get<enum_glob>( "enumGlob" ) == enum_glob::TEST1;
-                                   } );
+        propMgr.AddProperty( new PROPERTY<D, int>( "cond", &D::setCond, &D::getCond ) )
+                .SetAvailableFunc(
+                        [=]( INSPECTABLE* aItem ) -> bool
+                        {
+                            return *aItem->Get<enum_glob>( "enumGlob" ) == enum_glob::TEST1;
+                        } );
     }
 } _CLASS_D_DESC;
 
@@ -208,8 +213,7 @@ static struct CLASS_E_DESC
         wxPGChoices newChoices( labels, values );
 
         PROPERTY_MANAGER& propMgr = PROPERTY_MANAGER::Instance();
-        auto prop = new PROPERTY_ENUM<E, enum_glob, D>( "enumGlob",
-                &E::setGlobEnum, &E::getGlobEnum );
+        auto              prop = new PROPERTY_ENUM<E, enum_glob, D>( "enumGlob", &E::setGlobEnum, &E::getGlobEnum );
         prop->SetChoices( newChoices );
         propMgr.ReplaceProperty( TYPE_HASH( D ), "enumGlob", prop );
     }
@@ -221,14 +225,14 @@ ENUM_TO_WXANY( D::enum_class );
 struct PropertiesFixture
 {
     PropertiesFixture() :
-        ptr( nullptr ),
-        propMgr( PROPERTY_MANAGER::Instance() )
+            ptr( nullptr ),
+            propMgr( PROPERTY_MANAGER::Instance() )
     {
     }
 
-    B b;
-    D d;
-    A* ptr;
+    B                 b;
+    D                 d;
+    A*                ptr;
     PROPERTY_MANAGER& propMgr;
 };
 
@@ -307,17 +311,17 @@ BOOST_AUTO_TEST_CASE( EnumGlob )
     BOOST_CHECK_EQUAL( v.GetCount(), values.GetCount() );
     BOOST_CHECK_EQUAL( v.GetCount(), labels.GetCount() );
 
-    for (unsigned int i = 0; i < values.GetCount(); ++i )
+    for( unsigned int i = 0; i < values.GetCount(); ++i )
     {
         BOOST_CHECK_EQUAL( v.GetValue( i ), values[i] );
     }
 
-    for (unsigned int i = 0; i < labels.GetCount(); ++i )
+    for( unsigned int i = 0; i < labels.GetCount(); ++i )
     {
         BOOST_CHECK_EQUAL( v.GetLabel( i ), labels[i] );
     }
 
-    D item ;
+    D        item;
     wxString str;
 
     item.setGlobEnum( static_cast<enum_glob>( -1 ) );
@@ -347,12 +351,12 @@ BOOST_AUTO_TEST_CASE( EnumClass )
     BOOST_CHECK_EQUAL( v.GetCount(), values.GetCount() );
     BOOST_CHECK_EQUAL( v.GetCount(), labels.GetCount() );
 
-    for (unsigned int i = 0; i < values.GetCount(); ++i )
+    for( unsigned int i = 0; i < values.GetCount(); ++i )
     {
         BOOST_CHECK_EQUAL( v.GetValue( i ), values[i] );
     }
 
-    for (unsigned int i = 0; i < labels.GetCount(); ++i )
+    for( unsigned int i = 0; i < labels.GetCount(); ++i )
     {
         BOOST_CHECK_EQUAL( v.GetLabel( i ), labels[i] );
     }
@@ -415,12 +419,12 @@ BOOST_AUTO_TEST_CASE( AlternativeEnum )
     BOOST_CHECK_EQUAL( v.GetCount(), values.GetCount() );
     BOOST_CHECK_EQUAL( v.GetCount(), labels.GetCount() );
 
-    for (unsigned int i = 0; i < values.GetCount(); ++i )
+    for( unsigned int i = 0; i < values.GetCount(); ++i )
     {
         BOOST_CHECK_EQUAL( v.GetValue( i ), values[i] );
     }
 
-    for (unsigned int i = 0; i < labels.GetCount(); ++i )
+    for( unsigned int i = 0; i < labels.GetCount(); ++i )
     {
         BOOST_CHECK_EQUAL( v.GetLabel( i ), labels[i] );
     }

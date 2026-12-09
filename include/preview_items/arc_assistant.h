@@ -31,57 +31,50 @@ namespace KIGFX
 namespace PREVIEW
 {
 
-/**
+    /**
  * Represents an assistant draw when interactively drawing an arc on a canvas.
  */
-class ARC_ASSISTANT : public EDA_ITEM
-{
-public:
-    ARC_ASSISTANT( const ARC_GEOM_MANAGER& aManager,
-                   const EDA_IU_SCALE& aIuScale,
-                   EDA_UNITS aUnits );
-
-    const BOX2I ViewBBox() const override;
-
-    std::vector<int> ViewGetLayers() const override
+    class ARC_ASSISTANT : public EDA_ITEM
     {
-        return { LAYER_SELECT_OVERLAY,  // Assistant graphics
-            LAYER_GP_OVERLAY };     // Drop shadows
-    }
+    public:
+        ARC_ASSISTANT( const ARC_GEOM_MANAGER& aManager, const EDA_IU_SCALE& aIuScale, EDA_UNITS aUnits );
 
-    /**
+        const BOX2I ViewBBox() const override;
+
+        std::vector<int> ViewGetLayers() const override
+        {
+            return { LAYER_SELECT_OVERLAY, // Assistant graphics
+                     LAYER_GP_OVERLAY };   // Drop shadows
+        }
+
+        /**
      * Draw the assistance (with reference to the construction manager
      */
-    void ViewDraw( int aLayer, KIGFX::VIEW* aView ) const override final;
+        void ViewDraw( int aLayer, KIGFX::VIEW* aView ) const override final;
 
 #if defined( DEBUG )
-    void Show( int x, std::ostream& st ) const override
-    {
-    }
+        void Show( int x, std::ostream& st ) const override {}
 #endif
 
-    wxString GetClass() const override
-    {
-        return "ARC_ASSISTANT";
-    }
+        wxString GetClass() const override { return "ARC_ASSISTANT"; }
 
-    void SetUnits( EDA_UNITS aUnits ) { m_units = aUnits; }
+        void SetUnits( EDA_UNITS aUnits ) { m_units = aUnits; }
 
-private:
-    /// Guides for center, start and end construction
-    void drawCenterGuides( int aLayer, KIGFX::VIEW* aView ) const;
+    private:
+        /// Guides for center, start and end construction
+        void drawCenterGuides( int aLayer, KIGFX::VIEW* aView ) const;
 
-    /// Guides for the modes that keep the clicked endpoints
-    void drawEndpointGuides( int aLayer, KIGFX::VIEW* aView ) const;
+        /// Guides for the modes that keep the clicked endpoints
+        void drawEndpointGuides( int aLayer, KIGFX::VIEW* aView ) const;
 
-    const ARC_GEOM_MANAGER& m_constructMan;
-    const EDA_IU_SCALE&     m_iuScale;
-    EDA_UNITS               m_units;
+        const ARC_GEOM_MANAGER& m_constructMan;
+        const EDA_IU_SCALE&     m_iuScale;
+        EDA_UNITS               m_units;
 
-    /// Draw the arc segment (or just the radius lines). May be false if the assistant
-    /// is secondary to an in-progress drawing of a real arc object.
-    bool m_drawArc;
-};
+        /// Draw the arc segment (or just the radius lines). May be false if the assistant
+        /// is secondary to an in-progress drawing of a real arc object.
+        bool m_drawArc;
+    };
 
 } // namespace PREVIEW
 } // namespace KIGFX

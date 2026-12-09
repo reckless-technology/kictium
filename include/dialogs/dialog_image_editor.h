@@ -31,11 +31,11 @@
 class DIALOG_IMAGE_EDITOR : public DIALOG_IMAGE_EDITOR_BASE
 {
 private:
-    BITMAP_BASE*     m_workingImage;        // The copy of BITMAP_BASE to be edited
+    BITMAP_BASE* m_workingImage; // The copy of BITMAP_BASE to be edited
 
 public:
     DIALOG_IMAGE_EDITOR( wxWindow* aParent, BITMAP_BASE* aItem );
-    ~DIALOG_IMAGE_EDITOR(){ delete m_workingImage; }
+    ~DIALOG_IMAGE_EDITOR() { delete m_workingImage; }
 
 
 public:
@@ -53,4 +53,4 @@ private:
 };
 
 
-#endif    // _DIALOG_IMAGE_EDITOR_H_
+#endif // _DIALOG_IMAGE_EDITOR_H_

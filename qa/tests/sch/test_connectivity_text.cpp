@@ -49,24 +49,24 @@ BOOST_AUTO_TEST_SUITE( ConnectivityText )
 
 BOOST_AUTO_TEST_CASE( DerivedPinTokensUsePublishedConnectivity )
 {
-    LOCALE_IO locale;
-    auto& enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
+    LOCALE_IO        locale;
+    auto&            enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
     SCOPED_SET_RESET restore( enabled, true );
-    size_t siblingChecks = 0;
-    size_t ncChecks = 0;
-    size_t knownNetChecks = 0;
+    size_t           siblingChecks = 0;
+    size_t           ncChecks = 0;
+    size_t           knownNetChecks = 0;
 
-    for( const wxString& fixture : { wxString( "netlists/multinetclasses/multinetclasses" ),
-                                    wxString( "netlists/video/video" ),
-                                    wxString( "spice_netlists/multiunit_repeat_opamp/multiunit_repeat_opamp" ) } )
+    for( const wxString& fixture :
+         { wxString( "netlists/multinetclasses/multinetclasses" ), wxString( "netlists/video/video" ),
+           wxString( "spice_netlists/multiunit_repeat_opamp/multiunit_repeat_opamp" ) } )
     {
-        SETTINGS_MANAGER settings;
+        SETTINGS_MANAGER           settings;
         std::unique_ptr<SCHEMATIC> schematic;
         KI_TEST::LoadSchematic( settings, fixture, schematic );
         schematic->ConnectionGraph()->Reset();
         schematic->Connectivity().Recalculate( *schematic, true );
         const auto& netSettings = schematic->Project().GetProjectFile().NetSettings();
-        size_t checked = 0;
+        size_t      checked = 0;
         std::map<wxString, std::vector<std::pair<SCH_SYMBOL*, SCH_SHEET_PATH>>> units;
 
         for( const SCH_SHEET_PATH& path : schematic->Hierarchy() )
@@ -113,15 +113,16 @@ BOOST_AUTO_TEST_CASE( DerivedPinTokensUsePublishedConnectivity )
 
                             for( const auto& [sibling, siblingPath] : units.at( symbol->GetRef( &path ) ) )
                             {
-                                if( sibling->GetUnitSelection( &siblingPath )
-                                            == symbol->GetUnitSelection( &path ) )
+                                if( sibling->GetUnitSelection( &siblingPath ) == symbol->GetUnitSelection( &path ) )
                                     continue;
 
                                 const auto siblingPins = sibling->GetPins( &siblingPath );
 
                                 if( std::any_of( siblingPins.begin(), siblingPins.end(),
-                                                [&]( const SCH_PIN* candidate )
-                                                { return candidate->GetNumber() == pin->GetNumber(); } ) )
+                                                 [&]( const SCH_PIN* candidate )
+                                                 {
+                                                     return candidate->GetNumber() == pin->GetNumber();
+                                                 } ) )
                                     continue;
 
                                 wxString siblingToken = function + "(" + pin->GetNumber() + ")";
@@ -132,8 +133,8 @@ BOOST_AUTO_TEST_CASE( DerivedPinTokensUsePublishedConnectivity )
                         }
                     }
 
-                    if( fixture == "netlists/multinetclasses/multinetclasses"
-                        && symbol->GetRef( &path ) == "R8" && pin->GetNumber() == "1" )
+                    if( fixture == "netlists/multinetclasses/multinetclasses" && symbol->GetRef( &path ) == "R8"
+                        && pin->GetNumber() == "1" )
                     {
                         for( const auto& [source, expected] :
                              { std::pair{ wxString( "NET_NAME(1)" ), wxString( "/NET_2" ) },
@@ -147,7 +148,7 @@ BOOST_AUTO_TEST_CASE( DerivedPinTokensUsePublishedConnectivity )
 
                         BOOST_CHECK_EQUAL( pin->GetEffectiveNetClass( &path )->GetName(), "CLASS_COMPLETE" );
                         std::vector<MSG_PANEL_ITEM> info;
-                        const auto name = AppendConnectionInfo( *pin, info, &path );
+                        const auto                  name = AppendConnectionInfo( *pin, info, &path );
                         BOOST_REQUIRE( name );
                         BOOST_CHECK_EQUAL( *name, "/NET_2" );
                         using ROWS = std::vector<std::pair<wxString, wxString>>;
@@ -214,10 +215,10 @@ BOOST_AUTO_TEST_CASE( DerivedPinTokensUsePublishedConnectivity )
 
 BOOST_AUTO_TEST_CASE( ConnectionPanelPreservesBusAliasDetails )
 {
-    LOCALE_IO locale;
-    auto& enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
-    SCOPED_SET_RESET restore( enabled, false );
-    SETTINGS_MANAGER settings;
+    LOCALE_IO                  locale;
+    auto&                      enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
+    SCOPED_SET_RESET           restore( enabled, false );
+    SETTINGS_MANAGER           settings;
     std::unique_ptr<SCHEMATIC> schematic;
     KI_TEST::LoadSchematic( settings, "netlists/hierarchy_aliases/hierarchy_aliases", schematic );
     using ROWS = std::vector<std::pair<wxString, wxString>>;
@@ -274,20 +275,20 @@ BOOST_AUTO_TEST_CASE( ConnectionPanelPreservesBusAliasDetails )
 
 BOOST_AUTO_TEST_CASE( LabelNetSearchUsesPublishedSignalsAndBusMembers )
 {
-    auto& enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
-    SCOPED_SET_RESET restore( enabled, false );
-    SETTINGS_MANAGER settings;
+    auto&                      enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
+    SCOPED_SET_RESET           restore( enabled, false );
+    SETTINGS_MANAGER           settings;
     std::unique_ptr<SCHEMATIC> schematic;
     KI_TEST::LoadSchematic( settings, "netlists/multinetclasses/multinetclasses", schematic );
     schematic->ConnectionGraph()->Reset();
     enabled = true;
     schematic->Connectivity().Recalculate( *schematic, true );
     SCH_SHEET_PATH path = schematic->Hierarchy().front();
-    size_t checked = 0;
+    size_t         checked = 0;
 
     for( SCH_ITEM* item : path.LastScreen()->Items().OfType( SCH_LABEL_T ) )
     {
-        auto* label = static_cast<SCH_LABEL*>( item );
+        auto*          label = static_cast<SCH_LABEL*>( item );
         const wxString text = label->GetText();
 
         if( text != "NET_2" && text != "BUS{SIGNAL A[0..2]}" )

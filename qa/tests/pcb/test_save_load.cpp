@@ -32,33 +32,23 @@ namespace
 {
 struct SAVE_LOAD_TEST_FIXTURE
 {
-    SAVE_LOAD_TEST_FIXTURE()
-    { }
+    SAVE_LOAD_TEST_FIXTURE() {}
 
     SETTINGS_MANAGER       m_settingsManager;
     std::unique_ptr<BOARD> m_board;
 };
 
 const std::vector<wxString> RegressionSaveLoadTests_tests = {
-    "issue18",
-    "issue832",
-    "issue2568",
-    "issue5313",
-    "issue5854",
-    "issue6260",
-    "issue6945",
-    "issue7267",
-    "padstacks",
-    "padstacks_normal",
-    "padstacks_complex"
-    /* "issue8003", */    // issue8003 is flaky on some platforms
+    "issue18",   "issue832",  "issue2568", "issue5313",        "issue5854",        "issue6260",
+    "issue6945", "issue7267", "padstacks", "padstacks_normal", "padstacks_complex"
+    /* "issue8003", */ // issue8003 is flaky on some platforms
 };
 
 }; // namespace
 
 
 BOOST_DATA_TEST_CASE_F( SAVE_LOAD_TEST_FIXTURE, RegressionSaveLoadTests,
-                         boost::unit_test::data::make( RegressionSaveLoadTests_tests ), relPath )
+                        boost::unit_test::data::make( RegressionSaveLoadTests_tests ), relPath )
 {
     const std::filesystem::path savePath = std::filesystem::temp_directory_path() / "group_saveload_tst.kicad_pcb";
 

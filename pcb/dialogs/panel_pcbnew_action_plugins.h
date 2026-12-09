@@ -32,7 +32,7 @@ class PANEL_PCBNEW_ACTION_PLUGINS : public PANEL_PCBNEW_ACTION_PLUGINS_BASE
     friend class PLUGINS_GRID_TRICKS;
 
 public:
-    PANEL_PCBNEW_ACTION_PLUGINS ( wxWindow* aParent );
+    PANEL_PCBNEW_ACTION_PLUGINS( wxWindow* aParent );
 
     bool TransferDataFromWindow() override;
     bool TransferDataToWindow() override;
@@ -69,7 +69,6 @@ public:
     void OnShowErrorsButtonClick( wxCommandEvent& event ) override;
 
 private:
-
     enum GRID_COLUMNS
     {
         COLUMN_ACTION_NAME,
@@ -79,13 +78,12 @@ private:
         COLUMN_SETTINGS_IDENTIFIER,
     };
 
-    wxBitmapBundle m_genericIcon;
-    DIALOG_HTML_REPORTER* m_errorDialog;
+    wxBitmapBundle                 m_genericIcon;
+    DIALOG_HTML_REPORTER*          m_errorDialog;
     std::shared_ptr<SYNC_REPORTER> m_reloadReporter;
-    bool m_allowErrorDialog;
+    bool                           m_allowErrorDialog;
 
     void SwapRows( int aRowA, int aRowB );
     void SelectRow( int aRow );
     void onPluginAvailabilityChanged( wxCommandEvent& aEvt );
 };
-

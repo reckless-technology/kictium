@@ -39,10 +39,10 @@
 
 #include <cmath>
 
-namespace PNS {
+namespace PNS
+{
 
-const SHAPE_LINE_CHAIN OctagonalHull( const VECTOR2I& aP0, const VECTOR2I& aSize,
-                                      int aClearance, int aChamfer )
+const SHAPE_LINE_CHAIN OctagonalHull( const VECTOR2I& aP0, const VECTOR2I& aSize, int aClearance, int aChamfer )
 {
     SHAPE_LINE_CHAIN s;
 
@@ -80,9 +80,7 @@ const SHAPE_LINE_CHAIN ArcHull( const SHAPE_ARC& aArc, int aClearance, int aWalk
     if( aArc.GetCentralAngle().AsDegrees() > 180.0 && aArc.GetChord().Length() < cl )
     {
         int r = aArc.GetRadius();
-        return OctagonalHull( aArc.GetCenter() - VECTOR2I( r, r ),
-                              VECTOR2I( 2 * r, 2 * r ),
-                              cl,
+        return OctagonalHull( aArc.GetCenter() - VECTOR2I( r, r ), VECTOR2I( 2 * r, 2 * r ), cl,
                               2.0 * ( 1.0 - M_SQRT1_2 ) * ( r + cl ) );
     }
 
@@ -111,8 +109,7 @@ const SHAPE_LINE_CHAIN ArcHull( const SHAPE_ARC& aArc, int aClearance, int aWalk
     for( int i = 1; i < line.SegmentCount(); i++ )
     {
         // calculate a vertex normal (average of segment normals)
-        auto pp =
-                ( line.CSegment( i - 1 ).B - line.CSegment( i - 1 ).A ).Perpendicular().Resize( d );
+        auto pp = ( line.CSegment( i - 1 ).B - line.CSegment( i - 1 ).A ).Perpendicular().Resize( d );
         auto pp2 = ( line.CSegment( i ).B - line.CSegment( i ).A ).Perpendicular().Resize( d );
 
         auto sa_out = line.CSegment( i - 1 ), sa_in = line.CSegment( i - 1 );
@@ -168,36 +165,37 @@ static bool IsSegment45Degree( const SEG& aS )
     if( std::abs( dir.y ) <= 1 )
         return true;
 
-    int delta = std::abs(dir.x) - std::abs(dir.y);
+    int delta = std::abs( dir.x ) - std::abs( dir.y );
 
-    if( delta >= -1 && delta <= 1)
+    if( delta >= -1 && delta <= 1 )
         return true;
 
     return false;
 }
 
 
-template <typename T> int sgn(T val) {
-    return (T(0) < val) - (val < T(0));
+template <typename T>
+int sgn( T val )
+{
+    return ( T( 0 ) < val ) - ( val < T( 0 ) );
 }
 
 
-const SHAPE_LINE_CHAIN SegmentHull ( const SHAPE_SEGMENT& aSeg, int aClearance,
-                                     int aWalkaroundThickness )
+const SHAPE_LINE_CHAIN SegmentHull( const SHAPE_SEGMENT& aSeg, int aClearance, int aWalkaroundThickness )
 {
     const int kinkThreshold = aClearance / 10;
 
-    int cl = aClearance + aWalkaroundThickness / 2;
-    double d = (double)aSeg.GetWidth() / 2.0 + cl;
+    int    cl = aClearance + aWalkaroundThickness / 2;
+    double d = (double) aSeg.GetWidth() / 2.0 + cl;
     double x = 2.0 / ( 1.0 + M_SQRT2 ) * d;
-    int dr = KiROUND( d );
-    int xr2 = KiROUND( x / 2.0 );
+    int    dr = KiROUND( d );
+    int    xr2 = KiROUND( x / 2.0 );
 
     const VECTOR2I a = aSeg.GetSeg().A;
-    VECTOR2I b = aSeg.GetSeg().B;
-    int len = aSeg.GetSeg().Length();
-    int w = b.x - a.x;
-    int h = b.y - a.y;
+    VECTOR2I       b = aSeg.GetSeg().B;
+    int            len = aSeg.GetSeg().Length();
+    int            w = b.x - a.x;
+    int            h = b.y - a.y;
 
     /*
     auto dbg = ROUTER::GetInstance()->GetInterface()->GetDebugDecorator();
@@ -210,9 +208,9 @@ const SHAPE_LINE_CHAIN SegmentHull ( const SHAPE_SEGMENT& aSeg, int aClearance,
 
     if( a != b )
     {
-        if ( !IsSegment45Degree( aSeg.GetSeg() ) )
+        if( !IsSegment45Degree( aSeg.GetSeg() ) )
         {
-            if ( len <= kinkThreshold && len > 0 )
+            if( len <= kinkThreshold && len > 0 )
             {
                 int ll = std::max( std::abs( w ), std::abs( h ) );
 
@@ -223,26 +221,25 @@ const SHAPE_LINE_CHAIN SegmentHull ( const SHAPE_SEGMENT& aSeg, int aClearance,
         {
             if( len <= kinkThreshold )
             {
-                int delta45 = std::abs( std::abs(w) - std::abs(h) );
-                if( std::abs(w) <= 1 ) // almost vertical
+                int delta45 = std::abs( std::abs( w ) - std::abs( h ) );
+                if( std::abs( w ) <= 1 ) // almost vertical
                 {
                     w = 0;
-                    cl ++;
+                    cl++;
                 }
-                else if ( std::abs(h) <= 1 ) // almost horizontal
+                else if( std::abs( h ) <= 1 ) // almost horizontal
                 {
                     h = 0;
-                    cl ++;
+                    cl++;
                 }
-                else if ( delta45 <= 2 ) // almost 45 degree
+                else if( delta45 <= 2 ) // almost 45 degree
                 {
-                    int newW = sgn( w ) * std::max( std::abs(w), std::abs( h ) );
-                    int newH = sgn( h ) * std::max( std::abs(w), std::abs( h ) );
+                    int newW = sgn( w ) * std::max( std::abs( w ), std::abs( h ) );
+                    int newH = sgn( h ) * std::max( std::abs( w ), std::abs( h ) );
                     w = newW;
                     h = newH;
                     cl += 2;
                     //PNS_DBG( dbg, AddShape, &aSeg, CYAN,  10000, wxString::Format( "almostkinky45 45 %d l %d dx %d dy %d", !!IsSegment45Degree( aSeg.GetSeg() ), len, w, h ) );
-
                 }
 
                 b.x = a.x + w;
@@ -256,9 +253,7 @@ const SHAPE_LINE_CHAIN SegmentHull ( const SHAPE_SEGMENT& aSeg, int aClearance,
         int xx2 = KiROUND( 2.0 * ( 1.0 - M_SQRT1_2 ) * d );
 
         auto ohull = OctagonalHull( a - VECTOR2I( aSeg.GetWidth() / 2, aSeg.GetWidth() / 2 ),
-                              VECTOR2I( aSeg.GetWidth(), aSeg.GetWidth() ),
-                              cl,
-                              xx2 );
+                                    VECTOR2I( aSeg.GetWidth(), aSeg.GetWidth() ), cl, xx2 );
 
         return ohull;
     }
@@ -311,34 +306,29 @@ const SHAPE_LINE_CHAIN ConvexHull( const SHAPE_SIMPLE& aConvex, int aClearance )
                        VECTOR2I( box.GetX() + box.GetWidth(), box.GetY() + box.GetHeight() ) );
     SEG rightline = SEG( VECTOR2I( box.GetX() + box.GetWidth(), box.GetY() + box.GetHeight() ),
                          VECTOR2I( box.GetX() + box.GetWidth(), box.GetY() ) );
-    SEG bottomline = SEG( VECTOR2I( box.GetX() + box.GetWidth(), box.GetY() ),
-             box.GetOrigin() );
+    SEG bottomline = SEG( VECTOR2I( box.GetX() + box.GetWidth(), box.GetY() ), box.GetOrigin() );
     SEG leftline = SEG( box.GetOrigin(), VECTOR2I( box.GetX(), box.GetY() + box.GetHeight() ) );
 
     const SHAPE_LINE_CHAIN& vertices = aConvex.Vertices();
 
     // top right diagonal
     VECTOR2I corner = box.GetOrigin() + box.GetSize();
-    SEG toprightline = SEG( corner,
-                            corner + VECTOR2I( box.GetHeight(), -box.GetHeight() ) );
+    SEG      toprightline = SEG( corner, corner + VECTOR2I( box.GetHeight(), -box.GetHeight() ) );
     MoveDiagonal( toprightline, vertices, aClearance );
 
     // bottom right diagonal
     corner = box.GetOrigin() + VECTOR2I( box.GetWidth(), 0 );
-    SEG bottomrightline = SEG( corner + VECTOR2I( box.GetHeight(), box.GetHeight() ),
-                               corner );
+    SEG bottomrightline = SEG( corner + VECTOR2I( box.GetHeight(), box.GetHeight() ), corner );
     MoveDiagonal( bottomrightline, vertices, aClearance );
 
     // bottom left diagonal
     corner = box.GetOrigin();
-    SEG bottomleftline = SEG( corner,
-                              corner + VECTOR2I( -box.GetHeight(), box.GetHeight() ) );
+    SEG bottomleftline = SEG( corner, corner + VECTOR2I( -box.GetHeight(), box.GetHeight() ) );
     MoveDiagonal( bottomleftline, vertices, aClearance );
 
     // top left diagonal
     corner = box.GetOrigin() + VECTOR2I( 0, box.GetHeight() );
-    SEG topleftline = SEG( corner + VECTOR2I( -box.GetHeight(), -box.GetHeight() ),
-                           corner );
+    SEG topleftline = SEG( corner + VECTOR2I( -box.GetHeight(), -box.GetHeight() ), corner );
     MoveDiagonal( topleftline, vertices, aClearance );
 
     SHAPE_LINE_CHAIN octagon;
@@ -365,8 +355,8 @@ SHAPE_RECT ApproximateSegmentAsRect( const SHAPE_SEGMENT& aSeg )
     VECTOR2I p0( aSeg.GetSeg().A - delta );
     VECTOR2I p1( aSeg.GetSeg().B + delta );
 
-    return SHAPE_RECT( std::min( p0.x, p1.x ), std::min( p0.y, p1.y ),
-                       std::abs( p1.x - p0.x ), std::abs( p1.y - p0.y ) );
+    return SHAPE_RECT( std::min( p0.x, p1.x ), std::min( p0.y, p1.y ), std::abs( p1.x - p0.x ),
+                       std::abs( p1.y - p0.y ) );
 }
 
 
@@ -381,8 +371,8 @@ OPT_BOX2I ChangedArea( const ITEM* aItemA, const ITEM* aItemB )
     }
     else if( aItemA->OfKind( ITEM::LINE_T ) && aItemB->OfKind( ITEM::LINE_T ) )
     {
-        const LINE* la = static_cast<const LINE*> ( aItemA );
-        const LINE* lb = static_cast<const LINE*> ( aItemB );
+        const LINE* la = static_cast<const LINE*>( aItemA );
+        const LINE* lb = static_cast<const LINE*>( aItemB );
 
         return la->ChangedArea( lb );
     }
@@ -468,8 +458,9 @@ void HullIntersection( const SHAPE_LINE_CHAIN& hull, const SHAPE_LINE_CHAIN& lin
         }
 
 #ifdef TOM_EXTRA_DEBUG
-        printf("p %d %d hi %d their %d co %d ct %d ipv %d\n", p.p.x, p.p.y, p.index_our, p.index_their, p.is_corner_our?1:0, p.is_corner_their?1:0, ipp.valid ?1:0);
-        printf("d1 %d d2 %d\n", d1_idx, d2_idx );
+        printf( "p %d %d hi %d their %d co %d ct %d ipv %d\n", p.p.x, p.p.y, p.index_our, p.index_their,
+                p.is_corner_our ? 1 : 0, p.is_corner_their ? 1 : 0, ipp.valid ? 1 : 0 );
+        printf( "d1 %d d2 %d\n", d1_idx, d2_idx );
 #endif
         if( ipp.valid )
         {
@@ -479,29 +470,23 @@ void HullIntersection( const SHAPE_LINE_CHAIN& hull, const SHAPE_LINE_CHAIN& lin
 }
 
 
-const SHAPE_LINE_CHAIN BuildHullForPrimitiveShape( const SHAPE* aShape, int aClearance,
-                                                          int aWalkaroundThickness )
+const SHAPE_LINE_CHAIN BuildHullForPrimitiveShape( const SHAPE* aShape, int aClearance, int aWalkaroundThickness )
 {
-    int cl = aClearance + ( aWalkaroundThickness + 1 )/ 2;
+    int cl = aClearance + ( aWalkaroundThickness + 1 ) / 2;
 
     switch( aShape->Type() )
     {
     case SH_RECT:
     {
         const SHAPE_RECT* rect = static_cast<const SHAPE_RECT*>( aShape );
-        return OctagonalHull( rect->GetPosition(),
-                              rect->GetSize(),
-                              cl,
-                              0 );
+        return OctagonalHull( rect->GetPosition(), rect->GetSize(), cl, 0 );
     }
 
     case SH_CIRCLE:
     {
         const SHAPE_CIRCLE* circle = static_cast<const SHAPE_CIRCLE*>( aShape );
-        int r = circle->GetRadius();
-        return OctagonalHull( circle->GetCenter() - VECTOR2I( r, r ),
-                              VECTOR2I( 2 * r, 2 * r ),
-                              cl,
+        int                 r = circle->GetRadius();
+        return OctagonalHull( circle->GetCenter() - VECTOR2I( r, r ), VECTOR2I( 2 * r, 2 * r ), cl,
                               2.0 * ( 1.0 - M_SQRT1_2 ) * ( r + cl ) );
     }
 
@@ -534,8 +519,7 @@ const SHAPE_LINE_CHAIN BuildHullForPrimitiveShape( const SHAPE* aShape, int aCle
 
     default:
     {
-        wxFAIL_MSG( wxString::Format( wxT( "Unsupported hull shape: %d (%s)." ),
-                                      aShape->Type(),
+        wxFAIL_MSG( wxString::Format( wxT( "Unsupported hull shape: %d (%s)." ), aShape->Type(),
                                       SHAPE_TYPE_asString( aShape->Type() ) ) );
         break;
     }
@@ -545,13 +529,14 @@ const SHAPE_LINE_CHAIN BuildHullForPrimitiveShape( const SHAPE* aShape, int aCle
 }
 
 
-void NodeStats( DEBUG_DECORATOR* dbg, wxString label, PNS::NODE *node )
+void NodeStats( DEBUG_DECORATOR* dbg, wxString label, PNS::NODE* node )
 {
     NODE::ITEM_VECTOR added, removed;
     node->GetUpdatedItems( removed, added );
 
-    PNS_DBG( dbg, BeginGroup, wxString::Format( "node:%s this=%p depth=%d added=%d removed=%d",
-                                                label, node, node->Depth(), (int) added.size(), (int) removed.size() ),
+    PNS_DBG( dbg, BeginGroup,
+             wxString::Format( "node:%s this=%p depth=%d added=%d removed=%d", label, node, node->Depth(),
+                               (int) added.size(), (int) removed.size() ),
              0 );
 
     for( ITEM* item : added )
@@ -573,7 +558,7 @@ bool SplitAdjacentSegments( NODE* aNode, ITEM* aSeg, const VECTOR2I& aP )
         return false;
 
     const JOINT* jt = aNode->FindJoint( aP, aSeg );
-    
+
     if( jt && jt->LinkCount() >= 1 )
     {
         return false;
@@ -588,13 +573,13 @@ bool SplitAdjacentSegments( NODE* aNode, ITEM* aSeg, const VECTOR2I& aP )
     SEGMENT* s_old = static_cast<SEGMENT*>( aSeg );
 
     if( s_old->Seg().Distance( aP ) > 100 )
-        return false; 
+        return false;
 
     aNode->Remove( s_old );
 
     if( s_old->Seg().B != aP )
     {
-        std::unique_ptr<SEGMENT> s_new ( Clone( *s_old ) );
+        std::unique_ptr<SEGMENT> s_new( Clone( *s_old ) );
         s_new->SetEnds( s_old->Seg().A, aP );
         s_new->Unmark();
         aNode->Add( std::move( s_new ), true );
@@ -602,7 +587,7 @@ bool SplitAdjacentSegments( NODE* aNode, ITEM* aSeg, const VECTOR2I& aP )
 
     if( s_old->Seg().A != aP )
     {
-        std::unique_ptr<SEGMENT> s_new ( Clone( *s_old ) );
+        std::unique_ptr<SEGMENT> s_new( Clone( *s_old ) );
         s_new->SetEnds( aP, s_old->Seg().B );
         s_new->Unmark();
         aNode->Add( std::move( s_new ), true );
@@ -635,11 +620,11 @@ bool SplitAdjacentArcs( NODE* aNode, ITEM* aArc, const VECTOR2I& aP )
 
     std::unique_ptr<ARC> a_new[2] = { Clone( *a_old ), Clone( *a_old ) };
 
-    a_new[0]->Arc().ConstructFromStartEndCenter( o_arc.GetP0(), aP, o_arc.GetCenter(),
-                                                 o_arc.IsClockwise(), o_arc.GetWidth() );
+    a_new[0]->Arc().ConstructFromStartEndCenter( o_arc.GetP0(), aP, o_arc.GetCenter(), o_arc.IsClockwise(),
+                                                 o_arc.GetWidth() );
 
-    a_new[1]->Arc().ConstructFromStartEndCenter( aP, o_arc.GetP1(), o_arc.GetCenter(),
-                                                 o_arc.IsClockwise(), o_arc.GetWidth() );
+    a_new[1]->Arc().ConstructFromStartEndCenter( aP, o_arc.GetP1(), o_arc.GetCenter(), o_arc.IsClockwise(),
+                                                 o_arc.GetWidth() );
 
     aNode->Remove( a_old );
     aNode->Add( std::move( a_new[0] ), true );
@@ -676,36 +661,31 @@ const wxString Format( const MINOPTMAX<int> x )
 
 const SEG LongestCoveringSegment( const SEG& a, const SEG& b )
 {
-    const SEG::ecoord dists[4] = 
-    {
-        (a.A - b.A).SquaredEuclideanNorm(),
-        (a.A - b.B).SquaredEuclideanNorm(),
-        (a.B - b.A).SquaredEuclideanNorm(),
-        (a.B - b.B).SquaredEuclideanNorm()
-    };
-    
+    const SEG::ecoord dists[4] = { ( a.A - b.A ).SquaredEuclideanNorm(), ( a.A - b.B ).SquaredEuclideanNorm(),
+                                   ( a.B - b.A ).SquaredEuclideanNorm(), ( a.B - b.B ).SquaredEuclideanNorm() };
+
     SEG::ecoord maxDist = std::numeric_limits<SEG::ecoord>::min();
     int         farthest = -1;
 
     for( int i = 0; i < 4; i++ )
     {
-        if ( dists[i] > maxDist )
+        if( dists[i] > maxDist )
         {
             maxDist = dists[i];
             farthest = i;
         }
     }
 
-    switch(farthest)
+    switch( farthest )
     {
-        case 0: return SEG( a.A, b.A );
-        case 1: return SEG( a.A, b.B );
-        case 2: return SEG( a.B, b.A );
-        case 3: return SEG( a.B, b.B );
-        default: wxASSERT_MSG( false, wxT("failed to find farthest points?")); break;
+    case 0: return SEG( a.A, b.A );
+    case 1: return SEG( a.A, b.B );
+    case 2: return SEG( a.B, b.A );
+    case 3: return SEG( a.B, b.B );
+    default: wxASSERT_MSG( false, wxT( "failed to find farthest points?" ) ); break;
     }
     return SEG();
 }
 
 
-}
+} // namespace PNS

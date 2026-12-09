@@ -29,25 +29,25 @@
 #include <gerber_file_image_list.h>
 #include <string_utils.h>
 #include <geometry/shape_arc.h>
-#include <math/util.h>      // for KiROUND
+#include <math/util.h> // for KiROUND
 #include <widgets/msgpanel.h>
 
 #include <wx/msgdlg.h>
 
 GERBER_DRAW_ITEM::GERBER_DRAW_ITEM( GERBER_FILE_IMAGE* aGerberImageFile ) :
-    EDA_ITEM( nullptr, GERBER_DRAW_ITEM_T )
+        EDA_ITEM( nullptr, GERBER_DRAW_ITEM_T )
 {
     m_GerberImageFile = aGerberImageFile;
-    m_ShapeType     = GBR_SEGMENT;
-    m_Flashed       = false;
-    m_DCode         = 0;
-    m_UnitsMetric   = false;
+    m_ShapeType = GBR_SEGMENT;
+    m_Flashed = false;
+    m_DCode = 0;
+    m_UnitsMetric = false;
     m_LayerNegative = false;
-    m_swapAxis      = false;
-    m_mirrorA       = false;
-    m_mirrorB       = false;
-    m_drawScale.x   = m_drawScale.y = 1.0;
-    m_lyrRotation   = 0;
+    m_swapAxis = false;
+    m_mirrorA = false;
+    m_mirrorB = false;
+    m_drawScale.x = m_drawScale.y = 1.0;
+    m_lyrRotation = 0;
 
     if( m_GerberImageFile )
         SetLayerParameters();
@@ -86,16 +86,16 @@ bool GERBER_DRAW_ITEM::GetTextD_CodePrms( int& aSize, VECTOR2I& aPos, EDA_ANGLE&
     // calculate the best size and orientation of the D_Code text
 
     if( m_DCode <= 0 )
-        return false;       // No D_Code for this item
+        return false; // No D_Code for this item
 
     if( m_Flashed || m_ShapeType == GBR_ARC )
         aPos = m_Start;
-    else    // it is a line:
-        aPos = ( m_Start + m_End) / 2;
+    else // it is a line:
+        aPos = ( m_Start + m_End ) / 2;
 
     aPos = GetABPosition( aPos );
 
-    int size;   // the best size for the text
+    int size; // the best size for the text
 
     if( GetDcodeDescr() )
         size = GetDcodeDescr()->GetShapeDim( this );
@@ -109,9 +109,9 @@ bool GERBER_DRAW_ITEM::GetTextD_CodePrms( int& aSize, VECTOR2I& aPos, EDA_ANGLE&
         // A reasonable size for text is min_dim/3 because most of time this text has 3 chars.
         aSize = size / 3;
     }
-    else        // this item is a line
+    else // this item is a line
     {
-        VECTOR2I delta = m_Start - m_End;
+        VECTOR2I  delta = m_Start - m_End;
         EDA_ANGLE angle( delta );
 
         aOrientation = angle.Normalize90();
@@ -140,7 +140,7 @@ VECTOR2I GERBER_DRAW_ITEM::GetABPosition( const VECTOR2I& aXYPosition ) const
     if( m_swapAxis )
         std::swap( abPos.x, abPos.y );
 
-    abPos  += m_layerOffset + m_GerberImageFile->m_ImageOffset;
+    abPos += m_layerOffset + m_GerberImageFile->m_ImageOffset;
     abPos.x = KiROUND( abPos.x * m_drawScale.x );
     abPos.y = KiROUND( abPos.y * m_drawScale.y );
     EDA_ANGLE rotation( m_lyrRotation + m_GerberImageFile->m_ImageRotation, DEGREES_T );
@@ -192,7 +192,7 @@ VECTOR2I GERBER_DRAW_ITEM::GetXYPosition( const VECTOR2I& aABPosition ) const
 
     xyPos.x = KiROUND( xyPos.x / m_drawScale.x );
     xyPos.y = KiROUND( xyPos.y / m_drawScale.y );
-    xyPos  -= m_layerOffset + m_GerberImageFile->m_ImageOffset;
+    xyPos -= m_layerOffset + m_GerberImageFile->m_ImageOffset;
 
     if( m_swapAxis )
         std::swap( xyPos.x, xyPos.y );
@@ -204,13 +204,13 @@ VECTOR2I GERBER_DRAW_ITEM::GetXYPosition( const VECTOR2I& aABPosition ) const
 void GERBER_DRAW_ITEM::SetLayerParameters()
 {
     m_UnitsMetric = m_GerberImageFile->m_GerbMetric;
-    m_swapAxis    = m_GerberImageFile->m_SwapAxis;     // false if A = X, B = Y;
+    m_swapAxis = m_GerberImageFile->m_SwapAxis; // false if A = X, B = Y;
 
     // true if A =Y, B = Y
-    m_mirrorA     = m_GerberImageFile->m_MirrorA;      // true: mirror / axe A
-    m_mirrorB     = m_GerberImageFile->m_MirrorB;      // true: mirror / axe B
-    m_drawScale   = m_GerberImageFile->m_Scale;        // A and B scaling factor
-    m_layerOffset = m_GerberImageFile->m_Offset;       // Offset from OF command
+    m_mirrorA = m_GerberImageFile->m_MirrorA;    // true: mirror / axe A
+    m_mirrorB = m_GerberImageFile->m_MirrorB;    // true: mirror / axe B
+    m_drawScale = m_GerberImageFile->m_Scale;    // A and B scaling factor
+    m_layerOffset = m_GerberImageFile->m_Offset; // Offset from OF command
 
     // Rotation from RO command:
     m_lyrRotation = m_GerberImageFile->m_LocalRotation;
@@ -222,27 +222,27 @@ wxString GERBER_DRAW_ITEM::ShowGBRShape() const
 {
     switch( m_ShapeType )
     {
-    case GBR_SEGMENT:     return _( "Line" );
-    case GBR_ARC:         return _( "Arc" );
-    case GBR_CIRCLE:      return _( "Circle" );
-    case GBR_SPOT_OVAL:   return wxT( "spot_oval" );
+    case GBR_SEGMENT: return _( "Line" );
+    case GBR_ARC: return _( "Arc" );
+    case GBR_CIRCLE: return _( "Circle" );
+    case GBR_SPOT_OVAL: return wxT( "spot_oval" );
     case GBR_SPOT_CIRCLE: return wxT( "spot_circle" );
-    case GBR_SPOT_RECT:   return wxT( "spot_rect" );
-    case GBR_SPOT_POLY:   return wxT( "spot_poly" );
-    case GBR_POLYGON:     return wxT( "polygon" );
+    case GBR_SPOT_RECT: return wxT( "spot_rect" );
+    case GBR_SPOT_POLY: return wxT( "spot_poly" );
+    case GBR_POLYGON: return wxT( "polygon" );
 
     case GBR_SPOT_MACRO:
     {
         wxString name = wxT( "apt_macro" );
-        D_CODE* dcode = GetDcodeDescr();
+        D_CODE*  dcode = GetDcodeDescr();
 
         if( dcode && dcode->GetMacro() )
-            name << wxT(" ") << dcode->GetMacro()->m_AmName;
+            name << wxT( " " ) << dcode->GetMacro()->m_AmName;
 
         return name;
     }
 
-    default:              return wxT( "??" );
+    default: return wxT( "??" );
     }
 }
 
@@ -288,19 +288,17 @@ const BOX2I GERBER_DRAW_ITEM::GetBoundingBox() const
 
     case GBR_ARC:
     {
-        EDA_ANGLE angle( atan2( double( m_End.y - m_ArcCentre.y ),
-                                double( m_End.x - m_ArcCentre.x ) )
-                         - atan2( double( m_Start.y - m_ArcCentre.y ),
-                                  double( m_Start.x - m_ArcCentre.x ) ),
+        EDA_ANGLE angle( atan2( double( m_End.y - m_ArcCentre.y ), double( m_End.x - m_ArcCentre.x ) )
+                                 - atan2( double( m_Start.y - m_ArcCentre.y ), double( m_Start.x - m_ArcCentre.x ) ),
                          RADIANS_T );
 
-        if( m_End == m_Start )  // Arc with the end point = start point is expected to be a circle.
+        if( m_End == m_Start ) // Arc with the end point = start point is expected to be a circle.
             angle = ANGLE_360;
         else
             angle.Normalize();
 
         SHAPE_ARC arc( m_ArcCentre, m_Start, angle );
-        bbox = arc.BBox( m_Size.x / 2 );  // m_Size.x is the line thickness
+        bbox = arc.BBox( m_Size.x / 2 ); // m_Size.x is the line thickness
         break;
     }
 
@@ -321,7 +319,7 @@ const BOX2I GERBER_DRAW_ITEM::GetBoundingBox() const
 
     case GBR_SPOT_OVAL:
         if( code )
-            bbox.Inflate( code->m_Size.x /2, code->m_Size.y / 2 );
+            bbox.Inflate( code->m_Size.x / 2, code->m_Size.y / 2 );
 
         break;
 
@@ -332,8 +330,7 @@ const BOX2I GERBER_DRAW_ITEM::GetBoundingBox() const
             if( code->m_Polygon.OutlineCount() == 0 )
                 code->ConvertShapeToPolygon( this );
 
-            bbox.Inflate( code->m_Polygon.BBox().GetWidth() / 2,
-                          code->m_Polygon.BBox().GetHeight() / 2 );
+            bbox.Inflate( code->m_Polygon.BBox().GetWidth() / 2, code->m_Polygon.BBox().GetHeight() / 2 );
         }
 
         break;
@@ -370,9 +367,7 @@ const BOX2I GERBER_DRAW_ITEM::GetBoundingBox() const
 
         break;
 
-    default:
-        wxASSERT_MSG( false, wxT( "GERBER_DRAW_ITEM shape is unknown!" ) );
-        break;
+    default: wxASSERT_MSG( false, wxT( "GERBER_DRAW_ITEM shape is unknown!" ) ); break;
     }
 
     // calculate the corners coordinates in current Gerber axis orientations
@@ -387,13 +382,15 @@ const BOX2I GERBER_DRAW_ITEM::GetBoundingBox() const
     // .   .
     // .   .
     // 3...2
-    corners[0] = bbox.GetOrigin();  // top left
-    corners[2] = bbox.GetEnd();     // bottom right
-    corners[1] = VECTOR2I( corners[2].x, corners[0].y );    // top right
-    corners[3] = VECTOR2I( corners[0].x, corners[2].y );    // bottom left
+    corners[0] = bbox.GetOrigin();                       // top left
+    corners[2] = bbox.GetEnd();                          // bottom right
+    corners[1] = VECTOR2I( corners[2].x, corners[0].y ); // top right
+    corners[3] = VECTOR2I( corners[0].x, corners[2].y ); // bottom left
 
-    VECTOR2I org = GetABPosition( bbox.GetOrigin() );;
-    VECTOR2I end = GetABPosition( bbox.GetEnd() );;
+    VECTOR2I org = GetABPosition( bbox.GetOrigin() );
+    ;
+    VECTOR2I end = GetABPosition( bbox.GetEnd() );
+    ;
 
     // Now calculate the bounding box of bbox, if the display image is rotated
     // It will be perhaps a bit bigger than a better bounding box calculation, but it is fast
@@ -421,8 +418,8 @@ const BOX2I GERBER_DRAW_ITEM::GetBoundingBox() const
 
 void GERBER_DRAW_ITEM::MoveXY( const VECTOR2I& aMoveVector )
 {
-    m_Start     += aMoveVector;
-    m_End       += aMoveVector;
+    m_Start += aMoveVector;
+    m_End += aMoveVector;
     m_ArcCentre += aMoveVector;
 
     m_ShapeAsPolygon.Move( aMoveVector );
@@ -457,7 +454,7 @@ void GERBER_DRAW_ITEM::Print( wxDC* aDC, const VECTOR2I& aOffset, GBR_DISPLAY_OP
      *   color other than the background color, else use the background color
      *   when drawing so that an erasure happens.
      */
-    bool isDark = !(m_LayerNegative ^ m_GerberImageFile->m_ImageNegative);
+    bool isDark = !( m_LayerNegative ^ m_GerberImageFile->m_ImageNegative );
 
     if( !isDark )
     {
@@ -489,7 +486,7 @@ void GERBER_DRAW_ITEM::Print( wxDC* aDC, const VECTOR2I& aOffset, GBR_DISPLAY_OP
             GRCircle( aDC, GetABPosition( m_Start ), radius - halfPenWidth, 0, color );
             GRCircle( aDC, GetABPosition( m_Start ), radius + halfPenWidth, 0, color );
         }
-        else    // Filled mode
+        else // Filled mode
         {
             GRCircle( aDC, GetABPosition( m_Start ), radius, m_Size.x, color );
         }
@@ -501,13 +498,12 @@ void GERBER_DRAW_ITEM::Print( wxDC* aDC, const VECTOR2I& aOffset, GBR_DISPLAY_OP
         // a round pen only is expected.
         if( !isFilled )
         {
-            GRArc( aDC, GetABPosition( m_Start ), GetABPosition( m_End ),
-                   GetABPosition( m_ArcCentre ), 0, color );
+            GRArc( aDC, GetABPosition( m_Start ), GetABPosition( m_End ), GetABPosition( m_ArcCentre ), 0, color );
         }
         else
         {
-            GRArc( aDC, GetABPosition( m_Start ), GetABPosition( m_End ),
-                   GetABPosition( m_ArcCentre ), m_Size.x, color );
+            GRArc( aDC, GetABPosition( m_Start ), GetABPosition( m_End ), GetABPosition( m_ArcCentre ), m_Size.x,
+                   color );
         }
 
         break;
@@ -540,8 +536,7 @@ void GERBER_DRAW_ITEM::Print( wxDC* aDC, const VECTOR2I& aOffset, GBR_DISPLAY_OP
         }
         else
         {
-            GRFilledSegment( aDC, GetABPosition( m_Start ), GetABPosition( m_End ), m_Size.x,
-                             color );
+            GRFilledSegment( aDC, GetABPosition( m_Start ), GetABPosition( m_End ), m_Size.x, color );
         }
 
         break;
@@ -588,31 +583,31 @@ void GERBER_DRAW_ITEM::ConvertSegmentToPolygon( SHAPE_POLY_SET* aPolygon ) const
     // 2 5
     // 1 6
     VECTOR2I corner;
-    corner.x -= m_Size.x/2;
-    corner.y -= m_Size.y/2;
+    corner.x -= m_Size.x / 2;
+    corner.y -= m_Size.y / 2;
     VECTOR2I close = corner;
-    aPolygon->Append( VECTOR2I( corner ) );  // Lower left corner, start point (1)
+    aPolygon->Append( VECTOR2I( corner ) ); // Lower left corner, start point (1)
     corner.y += m_Size.y;
-    aPolygon->Append( VECTOR2I( corner ) );  // upper left corner, start point (2)
+    aPolygon->Append( VECTOR2I( corner ) ); // upper left corner, start point (2)
 
     if( delta.x || delta.y )
     {
         corner += delta;
-        aPolygon->Append( VECTOR2I( corner ) );  // upper left corner, end point (3)
+        aPolygon->Append( VECTOR2I( corner ) ); // upper left corner, end point (3)
     }
 
     corner.x += m_Size.x;
-    aPolygon->Append( VECTOR2I( corner ) );  // upper right corner, end point (4)
+    aPolygon->Append( VECTOR2I( corner ) ); // upper right corner, end point (4)
     corner.y -= m_Size.y;
-    aPolygon->Append( VECTOR2I( corner ) );  // lower right corner, end point (5)
+    aPolygon->Append( VECTOR2I( corner ) ); // lower right corner, end point (5)
 
     if( delta.x || delta.y )
     {
         corner -= delta;
-        aPolygon->Append( VECTOR2I( corner ) );  // lower left corner, start point (6)
+        aPolygon->Append( VECTOR2I( corner ) ); // lower left corner, start point (6)
     }
 
-    aPolygon->Append( VECTOR2I( close ) );  // close the shape
+    aPolygon->Append( VECTOR2I( close ) ); // close the shape
 
     // Create final polygon:
     if( change )
@@ -628,14 +623,13 @@ void GERBER_DRAW_ITEM::ConvertSegmentToPolygon()
 }
 
 
-void GERBER_DRAW_ITEM::PrintGerberPoly( wxDC* aDC, const COLOR4D& aColor, const VECTOR2I& aOffset,
-                                        bool aFilledShape )
+void GERBER_DRAW_ITEM::PrintGerberPoly( wxDC* aDC, const COLOR4D& aColor, const VECTOR2I& aOffset, bool aFilledShape )
 {
     if( m_ShapeAsPolygon.OutlineCount() == 0 )
         return;
 
     SHAPE_LINE_CHAIN& poly = m_ShapeAsPolygon.Outline( 0 );
-    int pointCount = poly.PointCount() - 1;
+    int               pointCount = poly.PointCount() - 1;
 
     if( pointCount <= 0 )
         return;
@@ -662,7 +656,7 @@ void GERBER_DRAW_ITEM::GetMsgPanelInfo( EDA_DRAW_FRAME* aFrame, std::vector<MSG_
     aList.emplace_back( _( "Type" ), msg );
 
     // Display D_Code value with its attributes for items using a DCode:
-    if( m_ShapeType == GBR_POLYGON )    // Has no DCode, but can have an attribute
+    if( m_ShapeType == GBR_POLYGON ) // Has no DCode, but can have an attribute
     {
         msg = _( "Attribute" );
 
@@ -716,12 +710,11 @@ void GERBER_DRAW_ITEM::GetMsgPanelInfo( EDA_DRAW_FRAME* aFrame, std::vector<MSG_
     aList.emplace_back( _( "Rotation" ), msg );
 
     // Display item polarity (item specific)
-    msg = m_LayerNegative ? _("Clear") : _("Dark");
+    msg = m_LayerNegative ? _( "Clear" ) : _( "Dark" );
     aList.emplace_back( _( "Polarity" ), msg );
 
     // Display mirroring (item specific)
-    msg.Printf( wxT( "A:%s B:%s" ), m_mirrorA ? _( "Yes" ) : _( "No" ),
-                m_mirrorB ? _( "Yes" ) : _( "No" ) );
+    msg.Printf( wxT( "A:%s B:%s" ), m_mirrorA ? _( "Yes" ) : _( "No" ), m_mirrorB ? _( "Yes" ) : _( "No" ) );
     aList.emplace_back( _( "Mirror" ), msg );
 
     // Display AB axis swap (item specific)
@@ -751,16 +744,13 @@ void GERBER_DRAW_ITEM::GetMsgPanelInfo( EDA_DRAW_FRAME* aFrame, std::vector<MSG_
     {
         if( m_netAttributes.m_PadPinFunction.IsEmpty() )
         {
-            cmp_pad_msg.Printf( _( "Cmp: %s  Pad: %s" ),
-                                m_netAttributes.m_Cmpref,
+            cmp_pad_msg.Printf( _( "Cmp: %s  Pad: %s" ), m_netAttributes.m_Cmpref,
                                 m_netAttributes.m_Padname.GetValue() );
         }
         else
         {
-            cmp_pad_msg.Printf( _( "Cmp: %s  Pad: %s  Fct %s" ),
-                                m_netAttributes.m_Cmpref,
-                                m_netAttributes.m_Padname.GetValue(),
-                                m_netAttributes.m_PadPinFunction.GetValue() );
+            cmp_pad_msg.Printf( _( "Cmp: %s  Pad: %s  Fct %s" ), m_netAttributes.m_Cmpref,
+                                m_netAttributes.m_Padname.GetValue(), m_netAttributes.m_PadPinFunction.GetValue() );
         }
     }
 
@@ -783,8 +773,7 @@ BITMAPS GERBER_DRAW_ITEM::GetMenuImage() const
     {
     case GBR_SEGMENT:
     case GBR_ARC:
-    case GBR_CIRCLE:
-        return BITMAPS::add_line;
+    case GBR_CIRCLE: return BITMAPS::add_line;
 
     case GBR_SPOT_OVAL:
     case GBR_SPOT_CIRCLE:
@@ -794,8 +783,7 @@ BITMAPS GERBER_DRAW_ITEM::GetMenuImage() const
         // should be handles by m_Flashed == true
         return BITMAPS::pad;
 
-    case GBR_POLYGON:
-        return BITMAPS::add_graphical_polygon;
+    case GBR_POLYGON: return BITMAPS::add_graphical_polygon;
     }
 
     return BITMAPS::info;
@@ -814,40 +802,37 @@ bool GERBER_DRAW_ITEM::HitTest( const VECTOR2I& aRefPos, int aAccuracy ) const
 
     switch( m_ShapeType )
     {
-    case GBR_POLYGON:
-        poly = m_ShapeAsPolygon;
-        return poly.Contains( VECTOR2I( ref_pos ), 0, aAccuracy );
+    case GBR_POLYGON: poly = m_ShapeAsPolygon; return poly.Contains( VECTOR2I( ref_pos ), 0, aAccuracy );
 
     case GBR_SPOT_POLY:
         poly = GetDcodeDescr()->m_Polygon;
         poly.Move( VECTOR2I( m_Start ) );
         return poly.Contains( VECTOR2I( ref_pos ), 0, aAccuracy );
 
-    case GBR_SPOT_RECT:
-        return GetBoundingBox().Contains( aRefPos );
+    case GBR_SPOT_RECT: return GetBoundingBox().Contains( aRefPos );
 
     case GBR_SPOT_OVAL:
     {
         BOX2I bbox = GetBoundingBox();
 
-        if( ! bbox.Contains( aRefPos ) )
+        if( !bbox.Contains( aRefPos ) )
             return false;
 
         // This is similar to a segment with thickness = min( m_Size.x, m_Size.y )
-        int radius = std::min( m_Size.x, m_Size.y )/2;
+        int      radius = std::min( m_Size.x, m_Size.y ) / 2;
         VECTOR2I start, end;
 
-        if( m_Size.x > m_Size.y )   // Horizontal oval
+        if( m_Size.x > m_Size.y ) // Horizontal oval
         {
             int len = m_Size.y - m_Size.x;
-            start.x = -len/2;
-            end.x = len/2;
+            start.x = -len / 2;
+            end.x = len / 2;
         }
-        else   // Vertical oval
+        else // Vertical oval
         {
             int len = m_Size.x - m_Size.y;
-            start.y = -len/2;
-            end.y = len/2;
+            start.y = -len / 2;
+            end.y = len / 2;
         }
 
         start += bbox.Centre();
@@ -861,13 +846,13 @@ bool GERBER_DRAW_ITEM::HitTest( const VECTOR2I& aRefPos, int aAccuracy ) const
 
     case GBR_ARC:
     {
-        double radius = m_Start.Distance( m_ArcCentre );
+        double   radius = m_Start.Distance( m_ArcCentre );
         VECTOR2D test_radius = VECTOR2D( ref_pos ) - VECTOR2D( m_ArcCentre );
 
         int size = ( ( m_Size.x < MIN_HIT_TEST_RADIUS ) ? MIN_HIT_TEST_RADIUS : m_Size.x );
 
         // Are we close enough to the radius?
-        bool radius_hit = ( std::fabs( test_radius.EuclideanNorm() - radius) < size );
+        bool radius_hit = ( std::fabs( test_radius.EuclideanNorm() - radius ) < size );
 
         if( radius_hit )
         {
@@ -900,13 +885,11 @@ bool GERBER_DRAW_ITEM::HitTest( const VECTOR2I& aRefPos, int aAccuracy ) const
         return false;
     }
 
-    case GBR_SPOT_MACRO:
-        return m_AbsolutePolygon.Contains( VECTOR2I( aRefPos ), -1, aAccuracy );
+    case GBR_SPOT_MACRO: return m_AbsolutePolygon.Contains( VECTOR2I( aRefPos ), -1, aAccuracy );
 
     case GBR_SEGMENT:
     case GBR_CIRCLE:
-    case GBR_SPOT_CIRCLE:
-        break;  // handled below.
+    case GBR_SPOT_CIRCLE: break; // handled below.
     }
 
     // TODO: a better analyze of the shape (perhaps create a D_CODE::HitTest for flashed items)
@@ -922,7 +905,8 @@ bool GERBER_DRAW_ITEM::HitTest( const VECTOR2I& aRefPos, int aAccuracy ) const
 }
 
 
-bool GERBER_DRAW_ITEM::HitTest( const BOX2I& aRefArea, bool aContained [[maybe_unused]], int aAccuracy [[maybe_unused]] ) const
+bool GERBER_DRAW_ITEM::HitTest( const BOX2I& aRefArea, bool aContained [[maybe_unused]],
+                                int aAccuracy [[maybe_unused]] ) const
 {
     VECTOR2I pos = GetABPosition( m_Start );
 
@@ -938,18 +922,14 @@ bool GERBER_DRAW_ITEM::HitTest( const BOX2I& aRefArea, bool aContained [[maybe_u
 }
 
 
-#if defined(DEBUG)
+#if defined( DEBUG )
 
 void GERBER_DRAW_ITEM::Show( int nestLevel, std::ostream& os ) const
 {
-    NestedSpace( nestLevel, os ) << '<' << GetClass().Lower().mb_str() <<
-                                 " shape=\"" << m_ShapeType << '"' <<
-                                 " addr=\"" << std::hex << this << std::dec << '"' <<
-                                 " layer=\"" << GetLayer() << '"' <<
-                                 " size=\"" << m_Size << '"' <<
-                                 " flags=\"" << m_flags << '"' <<
-    "<start" << m_Start << "/>" <<
-    "<end" << m_End << "/>";
+    NestedSpace( nestLevel, os ) << '<' << GetClass().Lower().mb_str() << " shape=\"" << m_ShapeType << '"'
+                                 << " addr=\"" << std::hex << this << std::dec << '"' << " layer=\"" << GetLayer()
+                                 << '"' << " size=\"" << m_Size << '"' << " flags=\"" << m_flags << '"' << "<start"
+                                 << m_Start << "/>" << "<end" << m_End << "/>";
 
     os << "</" << GetClass().Lower().mb_str() << ">\n";
 }
@@ -985,16 +965,11 @@ double GERBER_DRAW_ITEM::ViewGetLOD( int aLayer, const KIGFX::VIEW* aView ) cons
 
         switch( m_ShapeType )
         {
-        case GBR_SPOT_MACRO:
-            size = GetDcodeDescr()->m_Polygon.BBox().GetWidth();
-            break;
+        case GBR_SPOT_MACRO: size = GetDcodeDescr()->m_Polygon.BBox().GetWidth(); break;
 
-        case GBR_ARC:
-            size = m_Start.Distance( m_ArcCentre );
-            break;
+        case GBR_ARC: size = m_Start.Distance( m_ArcCentre ); break;
 
-        default:
-            size = m_Size.x;
+        default: size = m_Size.x;
         }
 
         // the level of details is chosen experimentally, to show
@@ -1007,8 +982,7 @@ double GERBER_DRAW_ITEM::ViewGetLOD( int aLayer, const KIGFX::VIEW* aView ) cons
 }
 
 
-INSPECT_RESULT GERBER_DRAW_ITEM::Visit( INSPECTOR inspector, void* testData,
-                                        const std::vector<KICAD_T>& aScanTypes )
+INSPECT_RESULT GERBER_DRAW_ITEM::Visit( INSPECTOR inspector, void* testData, const std::vector<KICAD_T>& aScanTypes )
 {
     for( KICAD_T scanType : aScanTypes )
     {
@@ -1023,13 +997,10 @@ INSPECT_RESULT GERBER_DRAW_ITEM::Visit( INSPECTOR inspector, void* testData,
 }
 
 
-wxString GERBER_DRAW_ITEM::GetItemDescription( UNITS_PROVIDER* aUnitsProvider [[maybe_unused]], bool aFull [[maybe_unused]] ) const
+wxString GERBER_DRAW_ITEM::GetItemDescription( UNITS_PROVIDER* aUnitsProvider [[maybe_unused]],
+                                               bool            aFull [[maybe_unused]] ) const
 {
     wxString layerName = GERBER_FILE_IMAGE_LIST::GetImagesList().GetDisplayName( GetLayer(), true );
 
-    return wxString::Format( _( "%s (D%d) on layer %d: %s" ),
-                             ShowGBRShape(),
-                             m_DCode,
-                             GetLayer() + 1,
-                             layerName );
+    return wxString::Format( _( "%s (D%d) on layer %d: %s" ), ShowGBRShape(), m_DCode, GetLayer() + 1, layerName );
 }

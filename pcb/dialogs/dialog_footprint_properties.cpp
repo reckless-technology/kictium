@@ -50,7 +50,7 @@
 #include <tools/pcb_selection_tool.h>
 
 
-int DIALOG_FOOTPRINT_PROPERTIES::m_page = 0;     // remember the last open page during session
+int DIALOG_FOOTPRINT_PROPERTIES::m_page = 0; // remember the last open page during session
 
 
 DIALOG_FOOTPRINT_PROPERTIES::DIALOG_FOOTPRINT_PROPERTIES( PCB_EDIT_FRAME* aParent, FOOTPRINT* aFootprint ) :
@@ -71,7 +71,7 @@ DIALOG_FOOTPRINT_PROPERTIES::DIALOG_FOOTPRINT_PROPERTIES( PCB_EDIT_FRAME* aParen
     m_embeddedFiles = new PANEL_EMBEDDED_FILES( m_NoteBook, m_footprint );
     m_3dPanel = new PANEL_FP_PROPERTIES_3D_MODEL( m_frame, m_footprint, this, m_embeddedFiles, m_NoteBook );
 
-    m_NoteBook->AddPage( m_3dPanel, _("3D Models"), false );
+    m_NoteBook->AddPage( m_3dPanel, _( "3D Models" ), false );
     m_NoteBook->AddPage( m_embeddedFiles, _( "Embedded Files" ) );
 
     // Configure display origin transforms
@@ -91,7 +91,7 @@ DIALOG_FOOTPRINT_PROPERTIES::DIALOG_FOOTPRINT_PROPERTIES( PCB_EDIT_FRAME* aParen
     m_initialFocus = false;
 
     // Give an icon
-    wxIcon  icon;
+    wxIcon icon;
     icon.CopyFromBitmap( KiBitmap( BITMAPS::icon_modedit ) );
     SetIcon( icon );
 
@@ -149,34 +149,32 @@ DIALOG_FOOTPRINT_PROPERTIES::DIALOG_FOOTPRINT_PROPERTIES( PCB_EDIT_FRAME* aParen
 
     // We can't set the tab order through wxWidgets due to shortcomings in their mnemonics
     // implementation on MSW
-    m_tabOrder = {
-        m_itemsGrid,
-        m_ModPositionX,
-        m_ModPositionY,
-        m_orientationCtrl,
-        m_BoardSideCtrl,
-        m_heightCtrl,
-        m_cbLocked,
-        m_componentType,
-        m_cbExcludeFromSim,
-        m_boardOnly,
-        m_cbDNP,
-        m_excludeFromBOM,
-        m_excludeFromPosFiles,
-      	m_NetClearanceCtrl,
-        m_SolderMaskMarginCtrl,
-      	m_allowSolderMaskBridges,
-        m_SolderPasteMarginCtrl,
-        m_ZoneConnectionChoice
-    };
+    m_tabOrder = { m_itemsGrid,
+                   m_ModPositionX,
+                   m_ModPositionY,
+                   m_orientationCtrl,
+                   m_BoardSideCtrl,
+                   m_heightCtrl,
+                   m_cbLocked,
+                   m_componentType,
+                   m_cbExcludeFromSim,
+                   m_boardOnly,
+                   m_cbDNP,
+                   m_excludeFromBOM,
+                   m_excludeFromPosFiles,
+                   m_NetClearanceCtrl,
+                   m_SolderMaskMarginCtrl,
+                   m_allowSolderMaskBridges,
+                   m_SolderPasteMarginCtrl,
+                   m_ZoneConnectionChoice };
 
     SetupStandardButtons();
 
     // The 3D model tab was added after the base dtor.  The final dialog size needs to be set
     // accordingly.
-	SetSizer( m_GeneralBoxSizer );
-	Layout();
-	m_GeneralBoxSizer->Fit( this );
+    SetSizer( m_GeneralBoxSizer );
+    Layout();
+    m_GeneralBoxSizer->Fit( this );
 
     finishDialogSettings();
 }
@@ -202,7 +200,7 @@ DIALOG_FOOTPRINT_PROPERTIES::~DIALOG_FOOTPRINT_PROPERTIES()
 }
 
 
-void DIALOG_FOOTPRINT_PROPERTIES::EditFootprint( wxCommandEvent&  )
+void DIALOG_FOOTPRINT_PROPERTIES::EditFootprint( wxCommandEvent& )
 {
     if( TransferDataFromWindow() )
     {
@@ -212,7 +210,7 @@ void DIALOG_FOOTPRINT_PROPERTIES::EditFootprint( wxCommandEvent&  )
 }
 
 
-void DIALOG_FOOTPRINT_PROPERTIES::EditLibraryFootprint( wxCommandEvent&  )
+void DIALOG_FOOTPRINT_PROPERTIES::EditLibraryFootprint( wxCommandEvent& )
 {
     if( TransferDataFromWindow() )
     {
@@ -222,7 +220,7 @@ void DIALOG_FOOTPRINT_PROPERTIES::EditLibraryFootprint( wxCommandEvent&  )
 }
 
 
-void DIALOG_FOOTPRINT_PROPERTIES::UpdateFootprint( wxCommandEvent&  )
+void DIALOG_FOOTPRINT_PROPERTIES::UpdateFootprint( wxCommandEvent& )
 {
     if( TransferDataFromWindow() )
     {
@@ -232,7 +230,7 @@ void DIALOG_FOOTPRINT_PROPERTIES::UpdateFootprint( wxCommandEvent&  )
 }
 
 
-void DIALOG_FOOTPRINT_PROPERTIES::ChangeFootprint( wxCommandEvent&  )
+void DIALOG_FOOTPRINT_PROPERTIES::ChangeFootprint( wxCommandEvent& )
 {
     if( TransferDataFromWindow() )
     {
@@ -283,7 +281,7 @@ bool DIALOG_FOOTPRINT_PROPERTIES::TransferDataToWindow()
     m_posX.SetValue( m_footprint->GetPosition().x );
     m_posY.SetValue( m_footprint->GetPosition().y );
 
-    m_BoardSideCtrl->SetSelection( (m_footprint->GetLayer() == B_Cu) ? 1 : 0 );
+    m_BoardSideCtrl->SetSelection( ( m_footprint->GetLayer() == B_Cu ) ? 1 : 0 );
 
     EDA_ANGLE orientation = m_footprint->GetOrientation();
     m_orientation.SetAngleValue( orientation.Normalize180() );
@@ -332,9 +330,9 @@ bool DIALOG_FOOTPRINT_PROPERTIES::TransferDataToWindow()
     {
     default:
     case ZONE_CONNECTION::INHERITED: m_ZoneConnectionChoice->SetSelection( 0 ); break;
-    case ZONE_CONNECTION::FULL:      m_ZoneConnectionChoice->SetSelection( 1 ); break;
-    case ZONE_CONNECTION::THERMAL:   m_ZoneConnectionChoice->SetSelection( 2 ); break;
-    case ZONE_CONNECTION::NONE:      m_ZoneConnectionChoice->SetSelection( 3 ); break;
+    case ZONE_CONNECTION::FULL: m_ZoneConnectionChoice->SetSelection( 1 ); break;
+    case ZONE_CONNECTION::THERMAL: m_ZoneConnectionChoice->SetSelection( 2 ); break;
+    case ZONE_CONNECTION::NONE: m_ZoneConnectionChoice->SetSelection( 3 ); break;
     }
 
     wxString jumperGroups;
@@ -380,7 +378,7 @@ bool DIALOG_FOOTPRINT_PROPERTIES::TransferDataToWindow()
         // Adjust the column size.
         int col_size = m_itemsGrid->GetVisibleWidth( col );
 
-        if( col == PFC_LAYER )  // This one's a drop-down.  Check all possible values.
+        if( col == PFC_LAYER ) // This one's a drop-down.  Check all possible values.
         {
             BOARD* board = m_footprint->GetBoard();
 
@@ -528,8 +526,7 @@ bool DIALOG_FOOTPRINT_PROPERTIES::TransferDataFromWindow()
     if( !Validate() )
         return false;
 
-    if( !m_itemsGrid->CommitPendingChanges()
-        || !m_3dPanel->CommitPendingChanges()
+    if( !m_itemsGrid->CommitPendingChanges() || !m_3dPanel->CommitPendingChanges()
         || !m_embeddedFiles->CommitPendingChanges() )
     {
         return false;
@@ -592,7 +589,7 @@ bool DIALOG_FOOTPRINT_PROPERTIES::TransferDataFromWindow()
         baseFieldValues[existing->GetName()] = existing->GetText();
 
     std::vector<PCB_FIELD> newFields;
-    int                    ordinal = 42;   // Arbitrarily larger than any mandatory FIELD_T ids.
+    int                    ordinal = 42; // Arbitrarily larger than any mandatory FIELD_T ids.
 
     // The vector holds the fields by value, so it must not reallocate while newField is bound
     newFields.reserve( m_fields->size() );
@@ -680,10 +677,10 @@ bool DIALOG_FOOTPRINT_PROPERTIES::TransferDataFromWindow()
     switch( m_ZoneConnectionChoice->GetSelection() )
     {
     default:
-    case 0:  m_footprint->SetLocalZoneConnection( ZONE_CONNECTION::INHERITED ); break;
-    case 1:  m_footprint->SetLocalZoneConnection( ZONE_CONNECTION::FULL );      break;
-    case 2:  m_footprint->SetLocalZoneConnection( ZONE_CONNECTION::THERMAL );   break;
-    case 3:  m_footprint->SetLocalZoneConnection( ZONE_CONNECTION::NONE );      break;
+    case 0: m_footprint->SetLocalZoneConnection( ZONE_CONNECTION::INHERITED ); break;
+    case 1: m_footprint->SetLocalZoneConnection( ZONE_CONNECTION::FULL ); break;
+    case 2: m_footprint->SetLocalZoneConnection( ZONE_CONNECTION::THERMAL ); break;
+    case 3: m_footprint->SetLocalZoneConnection( ZONE_CONNECTION::NONE ); break;
     }
 
     // Set Footprint Position
@@ -696,9 +693,9 @@ bool DIALOG_FOOTPRINT_PROPERTIES::TransferDataFromWindow()
 
     switch( m_componentType->GetSelection() )
     {
-    case 0:  attributes |= FP_THROUGH_HOLE; break;
-    case 1:  attributes |= FP_SMD;          break;
-    default:                                break;
+    case 0: attributes |= FP_THROUGH_HOLE; break;
+    case 1: attributes |= FP_SMD; break;
+    default: break;
     }
 
     if( m_boardOnly->GetValue() )
@@ -759,7 +756,7 @@ bool DIALOG_FOOTPRINT_PROPERTIES::TransferDataFromWindow()
     // Set component side, that also have effect on the fields positions on board
     bool change_layer = false;
 
-    if( m_BoardSideCtrl->GetSelection() == 0 )     // layer req = COMPONENT
+    if( m_BoardSideCtrl->GetSelection() == 0 ) // layer req = COMPONENT
     {
         if( m_footprint->GetLayer() == B_Cu )
             change_layer = true;
@@ -774,12 +771,12 @@ bool DIALOG_FOOTPRINT_PROPERTIES::TransferDataFromWindow()
 
     // Copy the models from the panel to the footprint
     std::vector<FP_3DMODEL>& panelList = m_3dPanel->GetModelList();
-    std::vector<FP_3DMODEL>* fpList    = &m_footprint->Models();
+    std::vector<FP_3DMODEL>* fpList = &m_footprint->Models();
     fpList->clear();
     fpList->insert( fpList->end(), panelList.begin(), panelList.end() );
 
     // This is a simple edit, we must create an undo entry
-    if( m_footprint->GetEditFlags() == 0 )    // i.e. not edited, or moved
+    if( m_footprint->GetEditFlags() == 0 ) // i.e. not edited, or moved
         commit.Push( _( "Edit Footprint Properties" ) );
 
     m_returnValue = FP_PROPS_OK;
@@ -787,7 +784,7 @@ bool DIALOG_FOOTPRINT_PROPERTIES::TransferDataFromWindow()
 }
 
 
-void DIALOG_FOOTPRINT_PROPERTIES::OnAddField( wxCommandEvent&  )
+void DIALOG_FOOTPRINT_PROPERTIES::OnAddField( wxCommandEvent& )
 {
     m_itemsGrid->OnAddRow(
             [&]() -> std::pair<int, int>
@@ -811,7 +808,7 @@ void DIALOG_FOOTPRINT_PROPERTIES::OnAddField( wxCommandEvent&  )
 }
 
 
-void DIALOG_FOOTPRINT_PROPERTIES::OnDeleteField( wxCommandEvent&  )
+void DIALOG_FOOTPRINT_PROPERTIES::OnDeleteField( wxCommandEvent& )
 {
     m_itemsGrid->OnDeleteRows(
             [&]( int row )
@@ -871,7 +868,7 @@ void DIALOG_FOOTPRINT_PROPERTIES::OnGridCellChanging( wxGridEvent& aEvent )
 }
 
 
-void DIALOG_FOOTPRINT_PROPERTIES::OnUpdateUI( wxUpdateUIEvent&  )
+void DIALOG_FOOTPRINT_PROPERTIES::OnUpdateUI( wxUpdateUIEvent& )
 {
     if( !m_initialized )
         return;

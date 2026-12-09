@@ -34,9 +34,9 @@
  */
 
 /// macro which captures the "call site" values of __FILE_, __FUNCTION__ & __LINE__
-#define THROW_IO_ERROR( msg )   throw IO_ERROR( msg, __FILE__, __FUNCTION__, __LINE__ )
-#define THROW_IO_ERRORF( msg, ... )   throw IO_ERROR( wxString::Format( msg, __VA_ARGS__ ), \
-                                                      __FILE__, __FUNCTION__, __LINE__ )
+#define THROW_IO_ERROR( msg ) throw IO_ERROR( msg, __FILE__, __FUNCTION__, __LINE__ )
+#define THROW_IO_ERRORF( msg, ... )                                                                                    \
+    throw IO_ERROR( wxString::Format( msg, __VA_ARGS__ ), __FILE__, __FUNCTION__, __LINE__ )
 
 /**
  * Hold a translatable error message and may be used when throwing exceptions containing a
@@ -48,22 +48,16 @@ public:
     /**
      * Constructor
      */
-    KI_PARAM_ERROR( const wxString& aMessage )
-    {
-        m_message = aMessage;
-    }
+    KI_PARAM_ERROR( const wxString& aMessage ) { m_message = aMessage; }
 
     KI_PARAM_ERROR() {}
 
-    const wxString What() const
-    {
-        return m_message;
-    }
+    const wxString What() const { return m_message; }
 
-    virtual ~KI_PARAM_ERROR() throw () {}
+    virtual ~KI_PARAM_ERROR() throw() {}
 
 private:
-    wxString    m_message;
+    wxString m_message;
 };
 
 
@@ -85,8 +79,8 @@ public:
      * @param aThrowersFunction is the function name at the throw site.
      * @param aThrowersLineNumber is the source code line number of the throw.
      */
-    IO_ERROR( const wxString& aProblem, const char* aThrowersFile,
-              const char* aThrowersFunction, int aThrowersLineNumber )
+    IO_ERROR( const wxString& aProblem, const char* aThrowersFile, const char* aThrowersFunction,
+              int aThrowersLineNumber )
     {
         init( aProblem, aThrowersFile, aThrowersFunction, aThrowersLineNumber );
     }
@@ -94,14 +88,14 @@ public:
     IO_ERROR() = default;
     ~IO_ERROR() throw() {}
 
-    void init( const wxString& aProblem, const char* aThrowersFile,
-               const char* aThrowersFunction, int aThrowersLineNumber );
+    void init( const wxString& aProblem, const char* aThrowersFile, const char* aThrowersFunction,
+               int aThrowersLineNumber );
 
-    virtual const wxString Problem() const;         ///< what was the problem?
-    virtual const wxString Where() const;           ///< where did the Problem() occur?
+    virtual const wxString Problem() const; ///< what was the problem?
+    virtual const wxString Where() const;   ///< where did the Problem() occur?
 
     virtual const char*    what() const throw() override; ///< std::exception interface, returned as UTF-8
-    virtual const wxString What() const;            ///< A composite of Problem() and Where()
+    virtual const wxString What() const;                  ///< A composite of Problem() and Where()
 
 protected:
     void updateWhat();
@@ -144,8 +138,8 @@ public:
  */
 struct KICOMMON_API PARSE_ERROR : public IO_ERROR
 {
-    int         lineNumber;     ///< at which line number, 1 based index.
-    int         byteIndex;      ///< at which byte offset within the line, 1 based index
+    int lineNumber; ///< at which line number, 1 based index.
+    int byteIndex;  ///< at which byte offset within the line, 1 based index
 
     /// problem line of input [say, from a LINE_READER].
     /// this is brought up in original byte format rather than wxString form, in case
@@ -157,40 +151,38 @@ struct KICOMMON_API PARSE_ERROR : public IO_ERROR
      * Normally called via the macro #THROW_PARSE_ERROR so that __FILE__, __FUNCTION__,
      * and __LINE__ can be captured from the call site.
      */
-    PARSE_ERROR( const wxString& aProblem, const char* aThrowersFile,
-                 const char* aThrowersFunction, int aThrowersLineNumber,
-                 const wxString& aSource, const char* aInputLine,
-                 int aLineNumber, int aByteIndex ) :
-        IO_ERROR()
+    PARSE_ERROR( const wxString& aProblem, const char* aThrowersFile, const char* aThrowersFunction,
+                 int aThrowersLineNumber, const wxString& aSource, const char* aInputLine, int aLineNumber,
+                 int aByteIndex ) :
+            IO_ERROR()
     {
-        init( aProblem, aThrowersFile, aThrowersFunction, aThrowersLineNumber,
-              aSource, aInputLine, aLineNumber, aByteIndex );
+        init( aProblem, aThrowersFile, aThrowersFunction, aThrowersLineNumber, aSource, aInputLine, aLineNumber,
+              aByteIndex );
     }
 
-    void init( const wxString& aProblem, const char* aThrowersFile,
-               const char* aThrowersFunction, int aThrowersLineNumber,
-               const wxString& aSource, const char* aInputLine,
-               int aLineNumber, int aByteIndex );
+    void init( const wxString& aProblem, const char* aThrowersFile, const char* aThrowersFunction,
+               int aThrowersLineNumber, const wxString& aSource, const char* aInputLine, int aLineNumber,
+               int aByteIndex );
 
-    ~PARSE_ERROR() throw () {}
+    ~PARSE_ERROR() throw() {}
 
     const wxString ParseProblem() { return parseProblem; }
 
 protected:
     PARSE_ERROR() :
-        IO_ERROR(),
-        lineNumber( 0 ),
-        byteIndex( 0 )
-    {}
+            IO_ERROR(),
+            lineNumber( 0 ),
+            byteIndex( 0 )
+    {
+    }
 
 protected:
     wxString parseProblem;
 };
 
 
-#define THROW_PARSE_ERROR( aProblem, aSource, aInputLine, aLineNumber, aByteIndex )      \
-    throw PARSE_ERROR( aProblem, __FILE__, __FUNCTION__, __LINE__, aSource, aInputLine,  \
-                       aLineNumber, aByteIndex )
+#define THROW_PARSE_ERROR( aProblem, aSource, aInputLine, aLineNumber, aByteIndex )                                    \
+    throw PARSE_ERROR( aProblem, __FILE__, __FUNCTION__, __LINE__, aSource, aInputLine, aLineNumber, aByteIndex )
 
 
 /**
@@ -203,14 +195,12 @@ struct KICOMMON_API FUTURE_FORMAT_ERROR : public PARSE_ERROR
     wxString requiredVersion;   ///< Date of KiCad file format required to open file
     wxString requiredGenerator; ///< Version of KiCad required to open file
 
-    FUTURE_FORMAT_ERROR( const wxString& aRequiredVersion,
-                         const wxString& aRequiredGenerator = wxEmptyString );
+    FUTURE_FORMAT_ERROR( const wxString& aRequiredVersion, const wxString& aRequiredGenerator = wxEmptyString );
     FUTURE_FORMAT_ERROR( const PARSE_ERROR& aParseError, const wxString& aRequiredVersion,
                          const wxString& aRequiredGenerator = wxEmptyString );
-    ~FUTURE_FORMAT_ERROR() throw () {}
+    ~FUTURE_FORMAT_ERROR() throw() {}
 
-    void init( const wxString& aRequiredVersion,
-               const wxString& aRequiredGenerator = wxEmptyString );
+    void init( const wxString& aRequiredVersion, const wxString& aRequiredGenerator = wxEmptyString );
 };
 
 /** @} */

@@ -24,12 +24,12 @@
 #include <windows.h>
 #include <objbase.h>
 
-class KICAD_3D_PREVIEW_CLASS_FACTORY: public IClassFactory
+class KICAD_3D_PREVIEW_CLASS_FACTORY : public IClassFactory
 {
 public:
     IFACEMETHODIMP QueryInterface( REFIID aRiid, void** aPpv );
-    IFACEMETHODIMP_(ULONG) AddRef();
-    IFACEMETHODIMP_(ULONG) Release();
+    IFACEMETHODIMP_( ULONG ) AddRef();
+    IFACEMETHODIMP_( ULONG ) Release();
 
     IFACEMETHODIMP CreateInstance( IUnknown* aPunkOuter, REFIID aRiid, void** aPpv );
     IFACEMETHODIMP LockServer( BOOL aLock );

@@ -27,7 +27,10 @@ namespace
 class TEST_EDA_ITEM : public EDA_ITEM
 {
 public:
-    TEST_EDA_ITEM() : EDA_ITEM( NOT_USED ) {}
+    TEST_EDA_ITEM() :
+            EDA_ITEM( NOT_USED )
+    {
+    }
 
     wxString GetClass() const override { return wxT( "TEST_EDA_ITEM" ); }
 

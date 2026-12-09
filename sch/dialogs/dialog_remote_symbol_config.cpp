@@ -62,8 +62,8 @@ DIALOG_REMOTE_SYMBOL_CONFIG::DIALOG_REMOTE_SYMBOL_CONFIG( wxWindow* aParent ) :
 {
     wxBoxSizer* topSizer = new wxBoxSizer( wxVERTICAL );
 
-    wxStaticText* intro = new wxStaticText( this, wxID_ANY,
-            _( "Configure remote symbol providers and where downloaded libraries are stored." ) );
+    wxStaticText* intro = new wxStaticText(
+            this, wxID_ANY, _( "Configure remote symbol providers and where downloaded libraries are stored." ) );
     intro->Wrap( FromDIP( 460 ) );
     topSizer->Add( intro, 0, wxALL | wxEXPAND, FromDIP( 10 ) );
 
@@ -88,20 +88,16 @@ DIALOG_REMOTE_SYMBOL_CONFIG::DIALOG_REMOTE_SYMBOL_CONFIG( wxWindow* aParent ) :
 
     wxFlexGridSizer* providerGrid = new wxFlexGridSizer( 2, FromDIP( 6 ), FromDIP( 6 ) );
     providerGrid->AddGrowableCol( 1, 1 );
-    providerGrid->Add( new wxStaticText( this, wxID_ANY, _( "Metadata URL:" ) ),
-                       0, wxALIGN_CENTER_VERTICAL );
+    providerGrid->Add( new wxStaticText( this, wxID_ANY, _( "Metadata URL:" ) ), 0, wxALIGN_CENTER_VERTICAL );
     m_providerUrlCtrl = new wxTextCtrl( this, wxID_ANY );
     providerGrid->Add( m_providerUrlCtrl, 1, wxEXPAND );
-    providerGrid->Add( new wxStaticText( this, wxID_ANY, _( "Display name:" ) ),
-                       0, wxALIGN_CENTER_VERTICAL );
+    providerGrid->Add( new wxStaticText( this, wxID_ANY, _( "Display name:" ) ), 0, wxALIGN_CENTER_VERTICAL );
     m_providerNameCtrl = new wxTextCtrl( this, wxID_ANY );
     providerGrid->Add( m_providerNameCtrl, 1, wxEXPAND );
-    providerGrid->Add( new wxStaticText( this, wxID_ANY, _( "Last account:" ) ),
-                       0, wxALIGN_CENTER_VERTICAL );
+    providerGrid->Add( new wxStaticText( this, wxID_ANY, _( "Last account:" ) ), 0, wxALIGN_CENTER_VERTICAL );
     m_providerAccountLabel = new wxStaticText( this, wxID_ANY, _( "Not signed in" ) );
     providerGrid->Add( m_providerAccountLabel, 1, wxEXPAND );
-    providerGrid->Add( new wxStaticText( this, wxID_ANY, _( "Auth status:" ) ),
-                       0, wxALIGN_CENTER_VERTICAL );
+    providerGrid->Add( new wxStaticText( this, wxID_ANY, _( "Auth status:" ) ), 0, wxALIGN_CENTER_VERTICAL );
     m_providerAuthLabel = new wxStaticText( this, wxID_ANY, _( "Not configured" ) );
     providerGrid->Add( m_providerAuthLabel, 1, wxEXPAND );
     providerSizer->Add( providerGrid, 0, wxLEFT | wxRIGHT | wxBOTTOM | wxEXPAND, FromDIP( 8 ) );
@@ -111,22 +107,20 @@ DIALOG_REMOTE_SYMBOL_CONFIG::DIALOG_REMOTE_SYMBOL_CONFIG( wxWindow* aParent ) :
     wxFlexGridSizer* gridSizer = new wxFlexGridSizer( 2, FromDIP( 6 ), FromDIP( 6 ) );
     gridSizer->AddGrowableCol( 1, 1 );
 
-    gridSizer->Add( new wxStaticText( this, wxID_ANY, _( "Destination directory:" ) ),
-                    0, wxALIGN_CENTER_VERTICAL );
+    gridSizer->Add( new wxStaticText( this, wxID_ANY, _( "Destination directory:" ) ), 0, wxALIGN_CENTER_VERTICAL );
 
     wxBoxSizer* destSizer = new wxBoxSizer( wxHORIZONTAL );
     m_destinationCtrl = new wxTextCtrl( this, wxID_ANY );
     m_destinationCtrl->SetMinSize( FromDIP( wxSize( 320, -1 ) ) );
-    m_destinationCtrl->SetToolTip( _(
-            "Directory where downloaded symbol, footprint, and 3D model data will be written." ) );
+    m_destinationCtrl->SetToolTip(
+            _( "Directory where downloaded symbol, footprint, and 3D model data will be written." ) );
     destSizer->Add( m_destinationCtrl, 1, wxALIGN_CENTER_VERTICAL );
 
     m_browseButton = new wxButton( this, wxID_ANY, _( "Browse..." ) );
     destSizer->Add( m_browseButton, 0, wxLEFT, FromDIP( 4 ) );
     gridSizer->Add( destSizer, 1, wxEXPAND );
 
-    gridSizer->Add( new wxStaticText( this, wxID_ANY, _( "Library prefix:" ) ),
-                    0, wxALIGN_CENTER_VERTICAL );
+    gridSizer->Add( new wxStaticText( this, wxID_ANY, _( "Library prefix:" ) ), 0, wxALIGN_CENTER_VERTICAL );
     m_prefixCtrl = new wxTextCtrl( this, wxID_ANY );
     m_prefixCtrl->SetToolTip( _( "Prefix that will be applied to the generated libraries." ) );
     gridSizer->Add( m_prefixCtrl, 0, wxEXPAND );
@@ -136,19 +130,16 @@ DIALOG_REMOTE_SYMBOL_CONFIG::DIALOG_REMOTE_SYMBOL_CONFIG( wxWindow* aParent ) :
     m_prefixHint->SetFont( KIUI::GetSmallInfoFont( this ).Italic() );
     gridSizer->Add( m_prefixHint, 0, wxEXPAND );
 
-    gridSizer->Add( new wxStaticText( this, wxID_ANY, _( "Add libraries to:" ) ),
-                    0, wxALIGN_CENTER_VERTICAL );
+    gridSizer->Add( new wxStaticText( this, wxID_ANY, _( "Add libraries to:" ) ), 0, wxALIGN_CENTER_VERTICAL );
 
     wxBoxSizer* radioSizer = new wxBoxSizer( wxHORIZONTAL );
-    m_projectRadio = new wxRadioButton( this, wxID_ANY, _( "Project library table" ),
-                                        wxDefaultPosition, wxDefaultSize, wxRB_GROUP );
-    m_projectRadio->SetToolTip(
-            _( "Adds the generated libraries to the project's library tables." ) );
+    m_projectRadio = new wxRadioButton( this, wxID_ANY, _( "Project library table" ), wxDefaultPosition, wxDefaultSize,
+                                        wxRB_GROUP );
+    m_projectRadio->SetToolTip( _( "Adds the generated libraries to the project's library tables." ) );
     radioSizer->Add( m_projectRadio, 0, wxRIGHT | wxALIGN_CENTER_VERTICAL, FromDIP( 12 ) );
 
     m_globalRadio = new wxRadioButton( this, wxID_ANY, _( "Global library table" ) );
-    m_globalRadio->SetToolTip(
-            _( "Adds the generated libraries to the global library tables." ) );
+    m_globalRadio->SetToolTip( _( "Adds the generated libraries to the global library tables." ) );
     radioSizer->Add( m_globalRadio, 0, wxALIGN_CENTER_VERTICAL );
 
     gridSizer->Add( radioSizer, 0, wxEXPAND );
@@ -175,12 +166,9 @@ DIALOG_REMOTE_SYMBOL_CONFIG::DIALOG_REMOTE_SYMBOL_CONFIG( wxWindow* aParent ) :
     m_prefixCtrl->Bind( wxEVT_TEXT, &DIALOG_REMOTE_SYMBOL_CONFIG::onPrefixChanged, this );
     m_providerList->Bind( wxEVT_LISTBOX, &DIALOG_REMOTE_SYMBOL_CONFIG::onProviderSelected, this );
     m_addProviderButton->Bind( wxEVT_BUTTON, &DIALOG_REMOTE_SYMBOL_CONFIG::onAddProvider, this );
-    m_removeProviderButton->Bind( wxEVT_BUTTON, &DIALOG_REMOTE_SYMBOL_CONFIG::onRemoveProvider,
-                                  this );
-    m_refreshProviderButton->Bind( wxEVT_BUTTON,
-                                   &DIALOG_REMOTE_SYMBOL_CONFIG::onRefreshProvider, this );
-    m_signOutProviderButton->Bind( wxEVT_BUTTON,
-                                   &DIALOG_REMOTE_SYMBOL_CONFIG::onSignOutProvider, this );
+    m_removeProviderButton->Bind( wxEVT_BUTTON, &DIALOG_REMOTE_SYMBOL_CONFIG::onRemoveProvider, this );
+    m_refreshProviderButton->Bind( wxEVT_BUTTON, &DIALOG_REMOTE_SYMBOL_CONFIG::onRefreshProvider, this );
+    m_signOutProviderButton->Bind( wxEVT_BUTTON, &DIALOG_REMOTE_SYMBOL_CONFIG::onSignOutProvider, this );
 }
 
 
@@ -205,16 +193,14 @@ bool DIALOG_REMOTE_SYMBOL_CONFIG::TransferDataFromWindow()
 
     if( destination.IsEmpty() )
     {
-        wxMessageBox( _( "Please choose a destination directory." ), GetTitle(),
-                      wxOK | wxICON_WARNING, this );
+        wxMessageBox( _( "Please choose a destination directory." ), GetTitle(), wxOK | wxICON_WARNING, this );
         m_destinationCtrl->SetFocus();
         return false;
     }
 
     if( prefix.IsEmpty() )
     {
-        wxMessageBox( _( "Please enter a library prefix." ), GetTitle(), wxOK | wxICON_WARNING,
-                      this );
+        wxMessageBox( _( "Please enter a library prefix." ), GetTitle(), wxOK | wxICON_WARNING, this );
         m_prefixCtrl->SetFocus();
         return false;
     }
@@ -258,7 +244,7 @@ void DIALOG_REMOTE_SYMBOL_CONFIG::onBrowseDestination( wxCommandEvent& aEvent )
 
     if( !Prj().IsNullProject() )
     {
-        wxString projectRoot = Prj().GetProjectPath();
+        wxString   projectRoot = Prj().GetProjectPath();
         wxFileName selectedDir = wxFileName::DirName( path );
 
         if( selectedDir.MakeRelativeTo( projectRoot ) )
@@ -310,8 +296,7 @@ void DIALOG_REMOTE_SYMBOL_CONFIG::onAddProvider( wxCommandEvent& aEvent )
 
     if( url.IsEmpty() )
     {
-        wxMessageBox( _( "Enter a provider metadata URL first." ), GetTitle(),
-                      wxOK | wxICON_WARNING, this );
+        wxMessageBox( _( "Enter a provider metadata URL first." ), GetTitle(), wxOK | wxICON_WARNING, this );
         m_providerUrlCtrl->SetFocus();
         return;
     }
@@ -368,7 +353,7 @@ void DIALOG_REMOTE_SYMBOL_CONFIG::onRefreshProvider( wxCommandEvent& aEvent )
     if( selection == wxNOT_FOUND )
         return;
 
-    REMOTE_PROVIDER_CLIENT  client;
+    REMOTE_PROVIDER_CLIENT   client;
     REMOTE_PROVIDER_METADATA metadata;
     REMOTE_PROVIDER_ERROR    error;
 
@@ -394,7 +379,7 @@ void DIALOG_REMOTE_SYMBOL_CONFIG::onSignOutProvider( wxCommandEvent& aEvent )
     if( selection == wxNOT_FOUND )
         return;
 
-    SECURE_TOKEN_STORE tokenStore;
+    SECURE_TOKEN_STORE     tokenStore;
     REMOTE_PROVIDER_ENTRY& provider = m_remoteSettings.providers[selection];
     tokenStore.DeleteTokens( provider.provider_id, wxS( "default" ) );
     provider.last_account_label.clear();
@@ -425,11 +410,10 @@ void DIALOG_REMOTE_SYMBOL_CONFIG::reloadProviderList()
 
     for( const REMOTE_PROVIDER_ENTRY& provider : m_remoteSettings.providers )
     {
-        wxString label = provider.display_name_override.IsEmpty()
-                                 ? provider.metadata_url
-                                 : wxString::Format( wxS( "%s  [%s]" ),
-                                                     provider.display_name_override,
-                                                     provider.metadata_url );
+        wxString label =
+                provider.display_name_override.IsEmpty()
+                        ? provider.metadata_url
+                        : wxString::Format( wxS( "%s  [%s]" ), provider.display_name_override, provider.metadata_url );
 
         m_providerList->Append( label );
     }
@@ -467,12 +451,9 @@ void DIALOG_REMOTE_SYMBOL_CONFIG::updateProviderEditor()
     const REMOTE_PROVIDER_ENTRY& provider = m_remoteSettings.providers[selection];
     m_providerUrlCtrl->ChangeValue( provider.metadata_url );
     m_providerNameCtrl->ChangeValue( provider.display_name_override );
-    m_providerAccountLabel->SetLabel( provider.last_account_label.IsEmpty()
-                                              ? _( "Not signed in" )
-                                              : provider.last_account_label );
-    m_providerAuthLabel->SetLabel( provider.last_auth_status.IsEmpty()
-                                           ? _( "Unknown" )
-                                           : provider.last_auth_status );
+    m_providerAccountLabel->SetLabel( provider.last_account_label.IsEmpty() ? _( "Not signed in" )
+                                                                            : provider.last_account_label );
+    m_providerAuthLabel->SetLabel( provider.last_auth_status.IsEmpty() ? _( "Unknown" ) : provider.last_auth_status );
 }
 
 
@@ -493,8 +474,8 @@ void DIALOG_REMOTE_SYMBOL_CONFIG::commitProviderEdits()
         return;
 
     REMOTE_PROVIDER_ENTRY& provider = m_remoteSettings.providers[selection];
-    wxString url = m_providerUrlCtrl->GetValue();
-    wxString name = m_providerNameCtrl->GetValue();
+    wxString               url = m_providerUrlCtrl->GetValue();
+    wxString               name = m_providerNameCtrl->GetValue();
     url.Trim( true ).Trim( false );
     name.Trim( true ).Trim( false );
 
@@ -515,13 +496,12 @@ void DIALOG_REMOTE_SYMBOL_CONFIG::updatePrefixHint()
 
     if( prefix.IsEmpty() )
     {
-        m_prefixHint->SetLabel(
-                _( "Library names will be created with suffixes such as _symbols, _fp, and _3d." ) );
+        m_prefixHint->SetLabel( _( "Library names will be created with suffixes such as _symbols, _fp, and _3d." ) );
     }
     else
     {
-        m_prefixHint->SetLabel( wxString::Format(
-                _( "Will create libraries like %1$s_symbols, %1$s_fp, %1$s_3d, etc." ), prefix ) );
+        m_prefixHint->SetLabel(
+                wxString::Format( _( "Will create libraries like %1$s_symbols, %1$s_fp, %1$s_3d, etc." ), prefix ) );
     }
 
     m_prefixHint->Wrap( FromDIP( 360 ) );

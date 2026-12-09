@@ -54,8 +54,8 @@ double COAX::AlphaC() const
     const double Din = GetParameter( TCP::PHYS_DIAM_IN );
     const double Dout = GetParameter( TCP::PHYS_DIAM_OUT );
 
-    double ac = std::sqrt( GetParameter( TCP::EPSILONR ) ) * ( ( 1.0 / Din ) + ( 1.0 / Dout ) )
-                / std::log( Dout / Din ) * ( Rs / TC::ZF0 );
+    double ac = std::sqrt( GetParameter( TCP::EPSILONR ) ) * ( ( 1.0 / Din ) + ( 1.0 / Dout ) ) / std::log( Dout / Din )
+                * ( Rs / TC::ZF0 );
     return ac * TC::LOG2DB;
 }
 
@@ -250,10 +250,10 @@ void COAX::SetSynthesisResults()
     SetSynthesisResult( TCP::PHYS_LEN, len, len_invalid ? TRANSLINE_STATUS::TS_ERROR : TRANSLINE_STATUS::OK );
     SetSynthesisResult( TCP::PHYS_DIAM_IN, Din,
                         geometry_invalid ? ( m_synthesizeTarget == TCP::PHYS_DIAM_IN ? TRANSLINE_STATUS::TS_ERROR
-                                                                                : TRANSLINE_STATUS::WARNING )
+                                                                                     : TRANSLINE_STATUS::WARNING )
                                          : Din_status );
     SetSynthesisResult( TCP::PHYS_DIAM_OUT, Dout,
                         geometry_invalid ? ( m_synthesizeTarget == TCP::PHYS_DIAM_OUT ? TRANSLINE_STATUS::TS_ERROR
-                                                                                 : TRANSLINE_STATUS::WARNING )
+                                                                                      : TRANSLINE_STATUS::WARNING )
                                          : Dout_status );
 }

@@ -27,14 +27,15 @@
 #include "plugins/3dapi/ifsg_all.h"
 
 
-WRL1SEPARATOR::WRL1SEPARATOR( NAMEREGISTER* aDictionary ) : WRL1NODE( aDictionary )
+WRL1SEPARATOR::WRL1SEPARATOR( NAMEREGISTER* aDictionary ) :
+        WRL1NODE( aDictionary )
 {
     m_Type = WRL1NODES::WRL1_SEPARATOR;
 }
 
 
 WRL1SEPARATOR::WRL1SEPARATOR( NAMEREGISTER* aDictionary, WRL1NODE* aParent ) :
-    WRL1NODE( aDictionary )
+        WRL1NODE( aDictionary )
 {
     m_Type = WRL1NODES::WRL1_SEPARATOR;
     m_Parent = aParent;
@@ -61,8 +62,9 @@ bool WRL1SEPARATOR::Read( WRLPROC& proc, WRL1BASE* aTopNode )
 
     if( proc.eof() )
     {
-        wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                          " * [INFO] bad file format; unexpected eof %s." ),
+        wxLogTrace( traceVrmlPlugin,
+                    wxT( "%s:%s:%d\n"
+                         " * [INFO] bad file format; unexpected eof %s." ),
                     __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition() );
 
         return false;
@@ -90,8 +92,9 @@ bool WRL1SEPARATOR::Read( WRLPROC& proc, WRL1BASE* aTopNode )
 
         if( !aTopNode->ReadNode( proc, this, nullptr ) )
         {
-            wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                              " * [INFO] bad file format; unexpected eof %s." ),
+            wxLogTrace( traceVrmlPlugin,
+                        wxT( "%s:%s:%d\n"
+                             " * [INFO] bad file format; unexpected eof %s." ),
                         __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition() );
 
             return false;
@@ -100,7 +103,7 @@ bool WRL1SEPARATOR::Read( WRLPROC& proc, WRL1BASE* aTopNode )
         if( proc.Peek() == ',' )
             proc.Pop();
 
-    }   // while( true ) -- reading contents of Separator{}
+    } // while( true ) -- reading contents of Separator{}
 
     return true;
 }
@@ -108,7 +111,7 @@ bool WRL1SEPARATOR::Read( WRLPROC& proc, WRL1BASE* aTopNode )
 
 SGNODE* WRL1SEPARATOR::TranslateToSG( SGNODE* aParent, WRL1STATUS* sp )
 {
-    wxCHECK_MSG( m_Parent, nullptr, wxT( "Separator has no parent." )  );
+    wxCHECK_MSG( m_Parent, nullptr, wxT( "Separator has no parent." ) );
 
     wxLogTrace( traceVrmlPlugin,
                 wxT( " * [INFO] Translating Separator with %zu children, %zu references, and "
@@ -124,19 +127,20 @@ SGNODE* WRL1SEPARATOR::TranslateToSG( SGNODE* aParent, WRL1STATUS* sp )
 
     wxCHECK_MSG( aParent && ( ptype == S3D::SGTYPE_TRANSFORM ), nullptr,
                  wxString::Format( wxT( "Separator does not have a Transform parent (parent "
-                                        "ID: %d)." ), ptype ) );
+                                        "ID: %d)." ),
+                                   ptype ) );
 
     IFSG_TRANSFORM txNode( aParent );
-    bool hasContent = false;
+    bool           hasContent = false;
 
-    std::list< WRL1NODE* >::iterator sI = m_Items.begin();
-    std::list< WRL1NODE* >::iterator eI = m_Items.end();
+    std::list<WRL1NODE*>::iterator sI = m_Items.begin();
+    std::list<WRL1NODE*>::iterator eI = m_Items.end();
 
     SGNODE* node = txNode.GetRawPtr();
 
     while( sI != eI )
     {
-        if( nullptr != (*sI)->TranslateToSG( node, &m_current ) )
+        if( nullptr != ( *sI )->TranslateToSG( node, &m_current ) )
             hasContent = true;
 
         ++sI;

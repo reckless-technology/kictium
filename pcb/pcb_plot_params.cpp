@@ -33,7 +33,7 @@
 #include <jobs/job_export_pcb_svg.h>
 
 
-#define PLOT_LINEWIDTH_DEFAULT    ( DEFAULT_TEXT_WIDTH * IU_PER_MM )
+#define PLOT_LINEWIDTH_DEFAULT ( DEFAULT_TEXT_WIDTH * IU_PER_MM )
 
 using namespace PCBPLOTPARAMS_T;
 
@@ -46,67 +46,66 @@ static const char* getTokenName( T aTok )
 
 PCB_PLOT_PARAMS::PCB_PLOT_PARAMS()
 {
-    m_useGerberProtelExtensions  = false;
-    m_gerberDisableApertMacros   = false;
-    m_useGerberX2format          = true;
-    m_includeGerberNetlistInfo   = true;
-    m_createGerberJobFile        = true;
-    m_gerberPrecision            = GBR_DEFAULT_PRECISION;
-    m_dashedLineDashRatio        = 12.0;   // From ISO 128-2
-    m_dashedLineGapRatio         = 3.0;    // From ISO 128-2
+    m_useGerberProtelExtensions = false;
+    m_gerberDisableApertMacros = false;
+    m_useGerberX2format = true;
+    m_includeGerberNetlistInfo = true;
+    m_createGerberJobFile = true;
+    m_gerberPrecision = GBR_DEFAULT_PRECISION;
+    m_dashedLineDashRatio = 12.0; // From ISO 128-2
+    m_dashedLineGapRatio = 3.0;   // From ISO 128-2
 
     // we used 0.1mils for SVG step before, but nm precision is more accurate, so we use nm
-    m_svgPrecision               = SVG_PRECISION_DEFAULT;
-    m_svgFitPageToBoard          = false;
-    m_pngDPI                     = DEFAULT_PNG_DPI;
-    m_pngAntialias               = true;
-    m_plotDrawingSheet           = false;
-    m_DXFPlotMode                = FILLED;
-    m_DXFPolygonMode             = true;
-    m_DXFUnits                   = DXF_UNITS::INCH;
-    m_useAuxOrigin               = false;
-    m_negative                   = false;
-    m_A4Output                   = false;
-    m_plotReference              = true;
-    m_plotValue                  = true;
-    m_plotFPText                 = true;
-    m_sketchPadsOnFabLayers      = false;
-    m_hideDNPFPsOnFabLayers      = false;
-    m_sketchDNPFPsOnFabLayers    = true;
-    m_crossoutDNPFPsOnFabLayers  = true;
-    m_plotPadNumbers             = false;
-    m_subtractMaskFromSilk       = false;
-    m_format                     = PLOT_FORMAT::GERBER;
-    m_mirror                     = false;
-    m_drillMarks                 = DRILL_MARKS::SMALL_DRILL_SHAPE;
-    m_autoScale                  = false;
-    m_scale                      = 1.0;
-    m_scaleSelection             = 1;
-    m_fineScaleAdjustX           = 1.0;
-    m_fineScaleAdjustY           = 1.0;
-    m_widthAdjust                = 0.;
-    m_textMode                   = PLOT_TEXT_MODE::DEFAULT;
+    m_svgPrecision = SVG_PRECISION_DEFAULT;
+    m_svgFitPageToBoard = false;
+    m_pngDPI = DEFAULT_PNG_DPI;
+    m_pngAntialias = true;
+    m_plotDrawingSheet = false;
+    m_DXFPlotMode = FILLED;
+    m_DXFPolygonMode = true;
+    m_DXFUnits = DXF_UNITS::INCH;
+    m_useAuxOrigin = false;
+    m_negative = false;
+    m_A4Output = false;
+    m_plotReference = true;
+    m_plotValue = true;
+    m_plotFPText = true;
+    m_sketchPadsOnFabLayers = false;
+    m_hideDNPFPsOnFabLayers = false;
+    m_sketchDNPFPsOnFabLayers = true;
+    m_crossoutDNPFPsOnFabLayers = true;
+    m_plotPadNumbers = false;
+    m_subtractMaskFromSilk = false;
+    m_format = PLOT_FORMAT::GERBER;
+    m_mirror = false;
+    m_drillMarks = DRILL_MARKS::SMALL_DRILL_SHAPE;
+    m_autoScale = false;
+    m_scale = 1.0;
+    m_scaleSelection = 1;
+    m_fineScaleAdjustX = 1.0;
+    m_fineScaleAdjustY = 1.0;
+    m_widthAdjust = 0.;
+    m_textMode = PLOT_TEXT_MODE::DEFAULT;
     m_outputDirectory.clear();
-    m_layerSelection             = LSET( { F_SilkS, B_SilkS, F_Mask, B_Mask, F_Paste, B_Paste, Edge_Cuts } )
-                                         | LSET::AllCuMask();
+    m_layerSelection = LSET( { F_SilkS, B_SilkS, F_Mask, B_Mask, F_Paste, B_Paste, Edge_Cuts } ) | LSET::AllCuMask();
 
-    m_PDFFrontFPPropertyPopups   = true;
-    m_PDFBackFPPropertyPopups    = true;
-    m_PDFMetadata                = true;
-    m_PDFSingle                  = false;
-    m_backgroundColor            = COLOR4D::UNSPECIFIED;
+    m_PDFFrontFPPropertyPopups = true;
+    m_PDFBackFPPropertyPopups = true;
+    m_PDFMetadata = true;
+    m_PDFSingle = false;
+    m_backgroundColor = COLOR4D::UNSPECIFIED;
 
     // This parameter controls if the NPTH pads will be plotted or not
     // it is a "local" parameter
-    m_skipNPTH_Pads                 = false;
+    m_skipNPTH_Pads = false;
 
     // line width to plot items in outline mode.
-    m_sketchPadLineWidth         = pcbIUScale.mmToIU( 0.1 );
+    m_sketchPadLineWidth = pcbIUScale.mmToIU( 0.1 );
 
-    m_default_colors             = std::make_shared<COLOR_SETTINGS>();
-    m_colors                     = m_default_colors.get();
+    m_default_colors = std::make_shared<COLOR_SETTINGS>();
+    m_colors = m_default_colors.get();
 
-    m_blackAndWhite              = true;
+    m_blackAndWhite = true;
 
     m_DXFExportAsMultiLayeredFile = false;
 }
@@ -119,8 +118,7 @@ void PCB_PLOT_PARAMS::SetGerberPrecision( int aPrecision )
     // or 5, min value for professional boards, when 6 creates problems
     // to board makers.
 
-    m_gerberPrecision = aPrecision == GBR_DEFAULT_PRECISION-1 ? GBR_DEFAULT_PRECISION-1 :
-                                      GBR_DEFAULT_PRECISION;
+    m_gerberPrecision = aPrecision == GBR_DEFAULT_PRECISION - 1 ? GBR_DEFAULT_PRECISION - 1 : GBR_DEFAULT_PRECISION;
 }
 
 
@@ -169,19 +167,15 @@ void PCB_PLOT_PARAMS::Format( OUTPUTFORMATTER* aFormatter ) const
     KICAD_FORMAT::FormatBool( aFormatter, "useauxorigin", m_useAuxOrigin );
 
     // PDF options
-    KICAD_FORMAT::FormatBool( aFormatter, getTokenName( T_pdf_front_fp_property_popups ),
-                              m_PDFFrontFPPropertyPopups );
-    KICAD_FORMAT::FormatBool( aFormatter, getTokenName( T_pdf_back_fp_property_popups ),
-                              m_PDFBackFPPropertyPopups );
+    KICAD_FORMAT::FormatBool( aFormatter, getTokenName( T_pdf_front_fp_property_popups ), m_PDFFrontFPPropertyPopups );
+    KICAD_FORMAT::FormatBool( aFormatter, getTokenName( T_pdf_back_fp_property_popups ), m_PDFBackFPPropertyPopups );
     KICAD_FORMAT::FormatBool( aFormatter, getTokenName( T_pdf_metadata ), m_PDFMetadata );
     KICAD_FORMAT::FormatBool( aFormatter, getTokenName( T_pdf_single_document ), m_PDFSingle );
 
     // DXF options
     KICAD_FORMAT::FormatBool( aFormatter, getTokenName( T_dxfpolygonmode ), m_DXFPolygonMode );
-    KICAD_FORMAT::FormatBool( aFormatter, getTokenName( T_dxfimperialunits ),
-                              m_DXFUnits == DXF_UNITS::INCH );
-    KICAD_FORMAT::FormatBool( aFormatter, getTokenName( T_dxfusepcbnewfont ),
-                              m_textMode != PLOT_TEXT_MODE::NATIVE );
+    KICAD_FORMAT::FormatBool( aFormatter, getTokenName( T_dxfimperialunits ), m_DXFUnits == DXF_UNITS::INCH );
+    KICAD_FORMAT::FormatBool( aFormatter, getTokenName( T_dxfusepcbnewfont ), m_textMode != PLOT_TEXT_MODE::NATIVE );
 
     KICAD_FORMAT::FormatBool( aFormatter, getTokenName( T_psnegative ), m_negative );
     KICAD_FORMAT::FormatBool( aFormatter, getTokenName( T_psa4output ), m_A4Output );
@@ -196,7 +190,7 @@ void PCB_PLOT_PARAMS::Format( OUTPUTFORMATTER* aFormatter ) const
     KICAD_FORMAT::FormatBool( aFormatter, "subtractmaskfromsilk", m_subtractMaskFromSilk );
     aFormatter->Print( "(outputformat %d)", static_cast<int>( m_format ) );
     KICAD_FORMAT::FormatBool( aFormatter, "mirror", m_mirror );
-    aFormatter->Print( "(drillshape %d)", (int)m_drillMarks );
+    aFormatter->Print( "(drillshape %d)", (int) m_drillMarks );
     aFormatter->Print( "(scaleselection %d)", m_scaleSelection );
     aFormatter->Print( "(outputdirectory %s)", aFormatter->Quotew( m_outputDirectory ).c_str() );
     aFormatter->Print( ")" );
@@ -209,7 +203,7 @@ void PCB_PLOT_PARAMS::Parse( PCB_PLOT_PARAMS_PARSER* aParser )
 }
 
 
-bool PCB_PLOT_PARAMS::IsSameAs( const PCB_PLOT_PARAMS &aPcbPlotParams ) const
+bool PCB_PLOT_PARAMS::IsSameAs( const PCB_PLOT_PARAMS& aPcbPlotParams ) const
 {
     if( m_layerSelection != aPcbPlotParams.m_layerSelection )
         return false;
@@ -372,15 +366,15 @@ bool PCB_PLOT_PARAMS::IsSameAs( const PCB_PLOT_PARAMS &aPcbPlotParams ) const
 
 
 PCB_PLOT_PARAMS_PARSER::PCB_PLOT_PARAMS_PARSER( LINE_READER* aReader, int aBoardFileVersion ) :
-    PCB_PLOT_PARAMS_LEXER( aReader ),
-    m_boardFileVersion( aBoardFileVersion )
+        PCB_PLOT_PARAMS_LEXER( aReader ),
+        m_boardFileVersion( aBoardFileVersion )
 {
 }
 
 
 PCB_PLOT_PARAMS_PARSER::PCB_PLOT_PARAMS_PARSER( char* aLine, const wxString& aSource ) :
-    PCB_PLOT_PARAMS_LEXER( aLine, aSource ),
-    m_boardFileVersion( 0 )
+        PCB_PLOT_PARAMS_LEXER( aLine, aSource ),
+        m_boardFileVersion( 0 )
 {
 }
 
@@ -389,7 +383,7 @@ PCB_PLOT_PARAMS_PARSER::PCB_PLOT_PARAMS_PARSER( char* aLine, const wxString& aSo
  * These are the layer IDs from before 5e0abadb23425765e164f49ee2f893e94ddb97fc,
  * and are needed for mapping old PCB files to the new layer numbering.
  */
-enum LEGACY_PCB_LAYER_ID: int
+enum LEGACY_PCB_LAYER_ID : int
 {
     LEGACY_UNDEFINED_LAYER = -1,
     LEGACY_UNSELECTED_LAYER = -2,
@@ -425,7 +419,7 @@ enum LEGACY_PCB_LAYER_ID: int
     LEGACY_In28_Cu,
     LEGACY_In29_Cu,
     LEGACY_In30_Cu,
-    LEGACY_B_Cu,           // 31
+    LEGACY_B_Cu, // 31
 
     LEGACY_B_Adhes,
     LEGACY_F_Adhes,
@@ -437,20 +431,20 @@ enum LEGACY_PCB_LAYER_ID: int
     LEGACY_F_SilkS,
 
     LEGACY_B_Mask,
-    LEGACY_F_Mask,         // 39
+    LEGACY_F_Mask, // 39
 
     LEGACY_Dwgs_User,
     LEGACY_Cmts_User,
     LEGACY_Eco1_User,
     LEGACY_Eco2_User,
     LEGACY_Edge_Cuts,
-    LEGACY_Margin,         // 45
+    LEGACY_Margin, // 45
 
     LEGACY_B_CrtYd,
     LEGACY_F_CrtYd,
 
     LEGACY_B_Fab,
-    LEGACY_F_Fab,          // 49
+    LEGACY_F_Fab, // 49
 
     // User definable layers.
     LEGACY_User_1,
@@ -463,7 +457,7 @@ enum LEGACY_PCB_LAYER_ID: int
     LEGACY_User_8,
     LEGACY_User_9,
 
-    LEGACY_Rescue,         // 59
+    LEGACY_Rescue, // 59
 
     // Four reserved layers (60 - 63) for future expansion within the 64 bit integer limit.
 
@@ -474,66 +468,26 @@ enum LEGACY_PCB_LAYER_ID: int
  * Mapping to translate a legacy layer ID into the new PCB layer IDs.
  */
 static const std::map<LEGACY_PCB_LAYER_ID, PCB_LAYER_ID> s_legacyLayerIdMap{
-    {LEGACY_F_Cu,      F_Cu},
-    {LEGACY_B_Cu,      B_Cu},
-    {LEGACY_In1_Cu,    In1_Cu},
-    {LEGACY_In2_Cu,    In2_Cu},
-    {LEGACY_In3_Cu,    In3_Cu},
-    {LEGACY_In4_Cu,    In4_Cu},
-    {LEGACY_In5_Cu,    In5_Cu},
-    {LEGACY_In6_Cu,    In6_Cu},
-    {LEGACY_In7_Cu,    In7_Cu},
-    {LEGACY_In8_Cu,    In8_Cu},
-    {LEGACY_In9_Cu,    In9_Cu},
-    {LEGACY_In10_Cu,   In10_Cu},
-    {LEGACY_In11_Cu,   In11_Cu},
-    {LEGACY_In12_Cu,   In12_Cu},
-    {LEGACY_In13_Cu,   In13_Cu},
-    {LEGACY_In14_Cu,   In14_Cu},
-    {LEGACY_In15_Cu,   In15_Cu},
-    {LEGACY_In16_Cu,   In16_Cu},
-    {LEGACY_In17_Cu,   In17_Cu},
-    {LEGACY_In18_Cu,   In18_Cu},
-    {LEGACY_In19_Cu,   In19_Cu},
-    {LEGACY_In20_Cu,   In20_Cu},
-    {LEGACY_In21_Cu,   In21_Cu},
-    {LEGACY_In22_Cu,   In22_Cu},
-    {LEGACY_In23_Cu,   In23_Cu},
-    {LEGACY_In24_Cu,   In24_Cu},
-    {LEGACY_In25_Cu,   In25_Cu},
-    {LEGACY_In26_Cu,   In26_Cu},
-    {LEGACY_In27_Cu,   In27_Cu},
-    {LEGACY_In28_Cu,   In28_Cu},
-    {LEGACY_In29_Cu,   In29_Cu},
-    {LEGACY_In30_Cu,   In30_Cu},
-    {LEGACY_F_Mask,    F_Mask},
-    {LEGACY_B_Mask,    B_Mask},
-    {LEGACY_F_SilkS,   F_SilkS},
-    {LEGACY_B_SilkS,   B_SilkS},
-    {LEGACY_F_Adhes,   F_Adhes},
-    {LEGACY_B_Adhes,   B_Adhes},
-    {LEGACY_F_Paste,   F_Paste},
-    {LEGACY_B_Paste,   B_Paste},
-    {LEGACY_Dwgs_User, Dwgs_User},
-    {LEGACY_Cmts_User, Cmts_User},
-    {LEGACY_Eco1_User, Eco1_User},
-    {LEGACY_Eco2_User, Eco2_User},
-    {LEGACY_Edge_Cuts, Edge_Cuts},
-    {LEGACY_Margin,    Margin},
-    {LEGACY_B_CrtYd,   B_CrtYd},
-    {LEGACY_F_CrtYd,   F_CrtYd},
-    {LEGACY_B_Fab,     B_Fab},
-    {LEGACY_F_Fab,     F_Fab},
-    {LEGACY_User_1,    User_1},
-    {LEGACY_User_2,    User_2},
-    {LEGACY_User_3,    User_3},
-    {LEGACY_User_4,    User_4},
-    {LEGACY_User_5,    User_5},
-    {LEGACY_User_6,    User_6},
-    {LEGACY_User_7,    User_7},
-    {LEGACY_User_8,    User_8},
-    {LEGACY_User_9,    User_9},
-    {LEGACY_Rescue,    Rescue},
+    { LEGACY_F_Cu, F_Cu },           { LEGACY_B_Cu, B_Cu },           { LEGACY_In1_Cu, In1_Cu },
+    { LEGACY_In2_Cu, In2_Cu },       { LEGACY_In3_Cu, In3_Cu },       { LEGACY_In4_Cu, In4_Cu },
+    { LEGACY_In5_Cu, In5_Cu },       { LEGACY_In6_Cu, In6_Cu },       { LEGACY_In7_Cu, In7_Cu },
+    { LEGACY_In8_Cu, In8_Cu },       { LEGACY_In9_Cu, In9_Cu },       { LEGACY_In10_Cu, In10_Cu },
+    { LEGACY_In11_Cu, In11_Cu },     { LEGACY_In12_Cu, In12_Cu },     { LEGACY_In13_Cu, In13_Cu },
+    { LEGACY_In14_Cu, In14_Cu },     { LEGACY_In15_Cu, In15_Cu },     { LEGACY_In16_Cu, In16_Cu },
+    { LEGACY_In17_Cu, In17_Cu },     { LEGACY_In18_Cu, In18_Cu },     { LEGACY_In19_Cu, In19_Cu },
+    { LEGACY_In20_Cu, In20_Cu },     { LEGACY_In21_Cu, In21_Cu },     { LEGACY_In22_Cu, In22_Cu },
+    { LEGACY_In23_Cu, In23_Cu },     { LEGACY_In24_Cu, In24_Cu },     { LEGACY_In25_Cu, In25_Cu },
+    { LEGACY_In26_Cu, In26_Cu },     { LEGACY_In27_Cu, In27_Cu },     { LEGACY_In28_Cu, In28_Cu },
+    { LEGACY_In29_Cu, In29_Cu },     { LEGACY_In30_Cu, In30_Cu },     { LEGACY_F_Mask, F_Mask },
+    { LEGACY_B_Mask, B_Mask },       { LEGACY_F_SilkS, F_SilkS },     { LEGACY_B_SilkS, B_SilkS },
+    { LEGACY_F_Adhes, F_Adhes },     { LEGACY_B_Adhes, B_Adhes },     { LEGACY_F_Paste, F_Paste },
+    { LEGACY_B_Paste, B_Paste },     { LEGACY_Dwgs_User, Dwgs_User }, { LEGACY_Cmts_User, Cmts_User },
+    { LEGACY_Eco1_User, Eco1_User }, { LEGACY_Eco2_User, Eco2_User }, { LEGACY_Edge_Cuts, Edge_Cuts },
+    { LEGACY_Margin, Margin },       { LEGACY_B_CrtYd, B_CrtYd },     { LEGACY_F_CrtYd, F_CrtYd },
+    { LEGACY_B_Fab, B_Fab },         { LEGACY_F_Fab, F_Fab },         { LEGACY_User_1, User_1 },
+    { LEGACY_User_2, User_2 },       { LEGACY_User_3, User_3 },       { LEGACY_User_4, User_4 },
+    { LEGACY_User_5, User_5 },       { LEGACY_User_6, User_6 },       { LEGACY_User_7, User_7 },
+    { LEGACY_User_8, User_8 },       { LEGACY_User_9, User_9 },       { LEGACY_Rescue, Rescue },
 };
 
 
@@ -550,11 +504,11 @@ LSET remapLegacyLayerLSET( const BASE_SET& aLegacyLSET )
 
 void PCB_PLOT_PARAMS_PARSER::Parse( PCB_PLOT_PARAMS* aPcbPlotParams )
 {
-    T   token;
+    T token;
 
     while( ( token = NextTok() ) != T_RIGHT )
     {
-        if( token == T_EOF)
+        if( token == T_EOF )
             Unexpected( T_EOF );
 
         if( token == T_LEFT )
@@ -645,58 +599,35 @@ void PCB_PLOT_PARAMS_PARSER::Parse( PCB_PLOT_PARAMS* aPcbPlotParams )
             break;
         }
 
-        case T_disableapertmacros:
-            aPcbPlotParams->m_gerberDisableApertMacros = parseBool();
-            break;
+        case T_disableapertmacros: aPcbPlotParams->m_gerberDisableApertMacros = parseBool(); break;
 
-        case T_usegerberextensions:
-            aPcbPlotParams->m_useGerberProtelExtensions = parseBool();
-            break;
+        case T_usegerberextensions: aPcbPlotParams->m_useGerberProtelExtensions = parseBool(); break;
 
-        case T_usegerberattributes:
-            aPcbPlotParams->m_useGerberX2format = parseBool();
-            break;
+        case T_usegerberattributes: aPcbPlotParams->m_useGerberX2format = parseBool(); break;
 
-        case T_usegerberadvancedattributes:
-            aPcbPlotParams->m_includeGerberNetlistInfo = parseBool();
-            break;
+        case T_usegerberadvancedattributes: aPcbPlotParams->m_includeGerberNetlistInfo = parseBool(); break;
 
-        case T_creategerberjobfile:
-            aPcbPlotParams->m_createGerberJobFile = parseBool();
-            break;
+        case T_creategerberjobfile: aPcbPlotParams->m_createGerberJobFile = parseBool(); break;
 
         case T_gerberprecision:
-            aPcbPlotParams->m_gerberPrecision = parseInt( GBR_DEFAULT_PRECISION - 1,
-                                                          GBR_DEFAULT_PRECISION);
+            aPcbPlotParams->m_gerberPrecision = parseInt( GBR_DEFAULT_PRECISION - 1, GBR_DEFAULT_PRECISION );
             break;
 
-        case T_dashed_line_dash_ratio:
-            aPcbPlotParams->m_dashedLineDashRatio = parseDouble();
-            break;
+        case T_dashed_line_dash_ratio: aPcbPlotParams->m_dashedLineDashRatio = parseDouble(); break;
 
-        case T_dashed_line_gap_ratio:
-            aPcbPlotParams->m_dashedLineGapRatio = parseDouble();
-            break;
+        case T_dashed_line_gap_ratio: aPcbPlotParams->m_dashedLineGapRatio = parseDouble(); break;
 
-        case T_svgprecision:
-            aPcbPlotParams->m_svgPrecision = parseInt( SVG_PRECISION_MIN, SVG_PRECISION_MAX );
-            break;
+        case T_svgprecision: aPcbPlotParams->m_svgPrecision = parseInt( SVG_PRECISION_MIN, SVG_PRECISION_MAX ); break;
 
-        case T_pngdpi:
-            aPcbPlotParams->m_pngDPI = parseInt( MIN_PNG_DPI, MAX_PNG_DPI );
-            break;
+        case T_pngdpi: aPcbPlotParams->m_pngDPI = parseInt( MIN_PNG_DPI, MAX_PNG_DPI ); break;
 
-        case T_pngantialias:
-            aPcbPlotParams->m_pngAntialias = parseBool();
-            break;
+        case T_pngantialias: aPcbPlotParams->m_pngAntialias = parseBool(); break;
 
         case T_svguseinch:
-            parseBool();    // Unused. For compatibility
+            parseBool(); // Unused. For compatibility
             break;
 
-        case T_psa4output:
-            aPcbPlotParams->m_A4Output = parseBool();
-            break;
+        case T_psa4output: aPcbPlotParams->m_A4Output = parseBool(); break;
 
         case T_excludeedgelayer:
             if( !parseBool() )
@@ -704,17 +635,11 @@ void PCB_PLOT_PARAMS_PARSER::Parse( PCB_PLOT_PARAMS* aPcbPlotParams )
 
             break;
 
-        case T_plotframeref:
-            aPcbPlotParams->m_plotDrawingSheet = parseBool();
-            break;
+        case T_plotframeref: aPcbPlotParams->m_plotDrawingSheet = parseBool(); break;
 
-        case T_viasonmask:
-            aPcbPlotParams->m_plotViaOnMaskLayer = parseBool();
-            break;
+        case T_viasonmask: aPcbPlotParams->m_plotViaOnMaskLayer = parseBool(); break;
 
-        case T_useauxorigin:
-            aPcbPlotParams->m_useAuxOrigin = parseBool();
-            break;
+        case T_useauxorigin: aPcbPlotParams->m_useAuxOrigin = parseBool(); break;
 
         case T_mode:
         case T_hpglpennumber:
@@ -724,105 +649,69 @@ void PCB_PLOT_PARAMS_PARSER::Parse( PCB_PLOT_PARAMS* aPcbPlotParams )
             parseInt( std::numeric_limits<int>::min(), std::numeric_limits<int>::max() );
             break;
 
-        case T_pdf_front_fp_property_popups:
-            aPcbPlotParams->m_PDFFrontFPPropertyPopups = parseBool();
-            break;
+        case T_pdf_front_fp_property_popups: aPcbPlotParams->m_PDFFrontFPPropertyPopups = parseBool(); break;
 
-        case T_pdf_back_fp_property_popups:
-            aPcbPlotParams->m_PDFBackFPPropertyPopups = parseBool();
-            break;
+        case T_pdf_back_fp_property_popups: aPcbPlotParams->m_PDFBackFPPropertyPopups = parseBool(); break;
 
-        case T_pdf_metadata:
-            aPcbPlotParams->m_PDFMetadata = parseBool();
-            break;
+        case T_pdf_metadata: aPcbPlotParams->m_PDFMetadata = parseBool(); break;
 
-        case T_pdf_single_document:
-            aPcbPlotParams->m_PDFSingle = parseBool();
-            break;
+        case T_pdf_single_document: aPcbPlotParams->m_PDFSingle = parseBool(); break;
 
-        case T_dxfpolygonmode:
-            aPcbPlotParams->m_DXFPolygonMode = parseBool();
-            break;
+        case T_dxfpolygonmode: aPcbPlotParams->m_DXFPolygonMode = parseBool(); break;
 
-        case T_dxfimperialunits:
-            aPcbPlotParams->m_DXFUnits = parseBool() ? DXF_UNITS::INCH : DXF_UNITS::MM;
-            break;
+        case T_dxfimperialunits: aPcbPlotParams->m_DXFUnits = parseBool() ? DXF_UNITS::INCH : DXF_UNITS::MM; break;
 
         case T_dxfusepcbnewfont:
-            aPcbPlotParams->m_textMode = parseBool() ? PLOT_TEXT_MODE::DEFAULT
-                                                     : PLOT_TEXT_MODE::NATIVE;
+            aPcbPlotParams->m_textMode = parseBool() ? PLOT_TEXT_MODE::DEFAULT : PLOT_TEXT_MODE::NATIVE;
             break;
 
         case T_pscolor:
             NeedSYMBOL(); // This actually was never used...
             break;
 
-        case T_psnegative:
-            aPcbPlotParams->m_negative = parseBool();
-            break;
+        case T_psnegative: aPcbPlotParams->m_negative = parseBool(); break;
 
-        case T_plot_black_and_white:
-            aPcbPlotParams->m_blackAndWhite = parseBool();
-            break;
+        case T_plot_black_and_white: aPcbPlotParams->m_blackAndWhite = parseBool(); break;
 
-        case T_plotinvisibletext:   // legacy token; no longer supported
+        case T_plotinvisibletext: // legacy token; no longer supported
             parseBool();
             break;
 
-        case T_sketchpadsonfab:
-            aPcbPlotParams->m_sketchPadsOnFabLayers= parseBool();
-            break;
+        case T_sketchpadsonfab: aPcbPlotParams->m_sketchPadsOnFabLayers = parseBool(); break;
 
-        case T_plotpadnumbers:
-            aPcbPlotParams->m_plotPadNumbers = parseBool();
-            break;
+        case T_plotpadnumbers: aPcbPlotParams->m_plotPadNumbers = parseBool(); break;
 
-        case T_hidednponfab:
-            aPcbPlotParams->m_hideDNPFPsOnFabLayers = parseBool();
-            break;
+        case T_hidednponfab: aPcbPlotParams->m_hideDNPFPsOnFabLayers = parseBool(); break;
 
-        case T_sketchdnponfab:
-            aPcbPlotParams->m_sketchDNPFPsOnFabLayers = parseBool();
-            break;
+        case T_sketchdnponfab: aPcbPlotParams->m_sketchDNPFPsOnFabLayers = parseBool(); break;
 
-        case T_crossoutdnponfab:
-            aPcbPlotParams->m_crossoutDNPFPsOnFabLayers = parseBool();
-            break;
+        case T_crossoutdnponfab: aPcbPlotParams->m_crossoutDNPFPsOnFabLayers = parseBool(); break;
 
-        case T_subtractmaskfromsilk:
-            aPcbPlotParams->m_subtractMaskFromSilk = parseBool();
-            break;
+        case T_subtractmaskfromsilk: aPcbPlotParams->m_subtractMaskFromSilk = parseBool(); break;
 
         case T_outputformat:
-            aPcbPlotParams->m_format = static_cast<PLOT_FORMAT>(
-                    parseInt( static_cast<int>( PLOT_FORMAT::FIRST_FORMAT ),
-                             static_cast<int>( PLOT_FORMAT::LAST_FORMAT ) ) );
+            aPcbPlotParams->m_format = static_cast<PLOT_FORMAT>( parseInt(
+                    static_cast<int>( PLOT_FORMAT::FIRST_FORMAT ), static_cast<int>( PLOT_FORMAT::LAST_FORMAT ) ) );
             break;
 
-        case T_mirror:
-            aPcbPlotParams->m_mirror = parseBool();
-            break;
+        case T_mirror: aPcbPlotParams->m_mirror = parseBool(); break;
 
-        case T_drillshape:
-            aPcbPlotParams->m_drillMarks = static_cast<DRILL_MARKS> ( parseInt( 0, 2 ) );
-            break;
+        case T_drillshape: aPcbPlotParams->m_drillMarks = static_cast<DRILL_MARKS>( parseInt( 0, 2 ) ); break;
 
-        case T_scaleselection:
-            aPcbPlotParams->m_scaleSelection = parseInt( 0, 4 );
-            break;
+        case T_scaleselection: aPcbPlotParams->m_scaleSelection = parseInt( 0, 4 ); break;
 
         case T_outputdirectory:
-            NeedSYMBOLorNUMBER();   // a dir name can be like a number
+            NeedSYMBOLorNUMBER(); // a dir name can be like a number
             aPcbPlotParams->m_outputDirectory = From_UTF8( CurText() );
             break;
 
         default:
-            skipCurrent();      // skip unknown or outdated plot parameter
-            skip_right = true;  // the closing right token is already read.
+            skipCurrent();     // skip unknown or outdated plot parameter
+            skip_right = true; // the closing right token is already read.
             break;
         }
 
-        if( ! skip_right )
+        if( !skip_right )
             NeedRIGHT();
     }
 }
@@ -835,16 +724,12 @@ bool PCB_PLOT_PARAMS_PARSER::parseBool()
     switch( token )
     {
     case T_false:
-    case T_no:
-        return false;
+    case T_no: return false;
 
     case T_true:
-    case T_yes:
-        return true;
+    case T_yes: return true;
 
-    default:
-        Expecting( "true, false, yes, or no" );
-        return false;
+    default: Expecting( "true, false, yes, or no" ); return false;
     }
 }
 
@@ -881,7 +766,7 @@ double PCB_PLOT_PARAMS_PARSER::parseDouble()
 void PCB_PLOT_PARAMS_PARSER::skipCurrent()
 {
     int curr_level = 0;
-    T token;
+    T   token;
 
     while( ( token = NextTok() ) != T_EOF )
     {

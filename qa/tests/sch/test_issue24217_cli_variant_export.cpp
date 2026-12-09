@@ -38,8 +38,8 @@ BOOST_AUTO_TEST_CASE( Issue24217_VariantSurvivesStaleInstancePath )
 {
     LOCALE_IO dummy;
 
-    wxString schPath = wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir() ) +
-                       wxS( "issue24217/issue24217.kicad_sch" );
+    wxString schPath =
+            wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir() ) + wxS( "issue24217/issue24217.kicad_sch" );
 
     // Load via the CLI helper so the regression covers `kicad-cli sch export bom`.
     SCHEMATIC* sch = EESCHEMA_HELPERS::LoadSchematic( schPath, true, true );

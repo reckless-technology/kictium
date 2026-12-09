@@ -18,7 +18,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#include <macros.h>             // arrayDim definition
+#include <macros.h> // arrayDim definition
 #include <pcb_edit_frame.h>
 #include <board.h>
 #include <board_design_settings.h>
@@ -32,7 +32,7 @@
 #include <wx/clipbrd.h>
 #include <wx/wupdlock.h>
 #include <wx/richmsgdlg.h>
-#include <math/util.h>      // for KiROUND
+#include <math/util.h> // for KiROUND
 
 #include "panel_board_stackup.h"
 #include "panel_board_finish.h"
@@ -48,18 +48,18 @@
 #include <locale_io.h>
 #include <eda_list_dialog.h>
 #include <richio.h>
-#include <string_utils.h>               // for UIDouble2Str()
+#include <string_utils.h> // for UIDouble2Str()
 
 
 // Some wx widget ID to know what widget has fired a event:
-#define ID_INCREMENT 256    // space between 2 ID type. Bigger than the layer count max
+#define ID_INCREMENT 256 // space between 2 ID type. Bigger than the layer count max
 
 // The actual widget IDs are the base id + the row index.
 // they are used in events to know the row index of the control that fired the event
 enum WIDGETS_IDS
 {
-    ID_ITEM_MATERIAL = 10000,       // Be sure it is higher than other IDs
-                                    // used in the board setup dialog
+    ID_ITEM_MATERIAL = 10000, // Be sure it is higher than other IDs
+                              // used in the board setup dialog
     ID_ITEM_THICKNESS = ID_ITEM_MATERIAL + ID_INCREMENT,
     ID_ITEM_THICKNESS_LOCKED = ID_ITEM_THICKNESS + ID_INCREMENT,
     ID_ITEM_COLOR = ID_ITEM_THICKNESS_LOCKED + ID_INCREMENT,
@@ -78,8 +78,8 @@ wxString PANEL_SETUP_BOARD_STACKUP::m_dielecticModelChoices[2] = { _( "Constant"
 
 
 PANEL_SETUP_BOARD_STACKUP::PANEL_SETUP_BOARD_STACKUP( wxWindow* aParentWindow, PCB_EDIT_FRAME* aFrame,
-                                                      PANEL_SETUP_LAYERS* aPanelLayers,
-                                                      PANEL_SETUP_BOARD_FINISH* aPanelFinish ):
+                                                      PANEL_SETUP_LAYERS*       aPanelLayers,
+                                                      PANEL_SETUP_BOARD_FINISH* aPanelFinish ) :
         PANEL_SETUP_BOARD_STACKUP_BASE( aParentWindow ),
         m_delectricMatList( DIELECTRIC_SUBSTRATE_LIST::DL_MATERIAL_DIELECTRIC ),
         m_solderMaskMatList( DIELECTRIC_SUBSTRATE_LIST::DL_MATERIAL_SOLDERMASK ),
@@ -109,7 +109,7 @@ PANEL_SETUP_BOARD_STACKUP::PANEL_SETUP_BOARD_STACKUP( wxWindow* aParentWindow, P
     // Calculates a good size for wxTextCtrl to enter Epsilon R and Loss tan
     // ("0.0000000" + margins)
     m_numericFieldsSize = GetTextExtent( wxT( "X.XXXXXXX" ) );
-    m_numericFieldsSize.y = -1;     // Use default for the vertical size
+    m_numericFieldsSize.y = -1; // Use default for the vertical size
 
     // Calculate a good size for the spec freq units drop-down
     m_unitsFieldsSize = GetTextExtent( wxT( "XXXXXXX" ) );
@@ -118,7 +118,7 @@ PANEL_SETUP_BOARD_STACKUP::PANEL_SETUP_BOARD_STACKUP( wxWindow* aParentWindow, P
     // Calculates a minimal size for wxTextCtrl to enter a dim with units
     // ("000.0000000 mils" + margins)
     m_numericTextCtrlSize = GetTextExtent( wxT( "XXX.XXXXXXX mils" ) );
-    m_numericTextCtrlSize.y = -1;     // Use default for the vertical size
+    m_numericTextCtrlSize.y = -1; // Use default for the vertical size
 
     // Calculates a minimal size for dielectric model drop-down
     m_modelFieldSize = GetTextExtent( wxT( "Djordjevic-SarkarXXXX" ) );
@@ -154,17 +154,16 @@ void PANEL_SETUP_BOARD_STACKUP::onUnitsChanged( wxCommandEvent& event )
     EDA_UNITS    newUnits = m_frame->GetUserUnits();
     EDA_IU_SCALE scale = m_frame->GetIuScale();
 
-    auto convert =
-            [&]( wxTextCtrl* aTextCtrl )
-            {
-                wxString str = aTextCtrl->GetValue();
-                long long int temp = EDA_UNIT_UTILS::UI::ValueFromString( scale, m_lastUnits, str );
-                str = EDA_UNIT_UTILS::UI::StringFromValue( scale, newUnits, temp, true );
+    auto convert = [&]( wxTextCtrl* aTextCtrl )
+    {
+        wxString      str = aTextCtrl->GetValue();
+        long long int temp = EDA_UNIT_UTILS::UI::ValueFromString( scale, m_lastUnits, str );
+        str = EDA_UNIT_UTILS::UI::StringFromValue( scale, newUnits, temp, true );
 
-                // Don't use SetValue(); we don't want a bunch of event propagation as the actual
-                // value hasn't changed, only its presentation.
-                aTextCtrl->ChangeValue( str );
-            };
+        // Don't use SetValue(); we don't want a bunch of event propagation as the actual
+        // value hasn't changed, only its presentation.
+        aTextCtrl->ChangeValue( str );
+    };
 
     for( BOARD_STACKUP_ROW_UI_ITEM& ui_item : m_rowUiItemsList )
     {
@@ -197,7 +196,7 @@ void PANEL_SETUP_BOARD_STACKUP::onCopperLayersSelCount( wxCommandEvent& event [[
 void PANEL_SETUP_BOARD_STACKUP::onAdjustDielectricThickness( wxCommandEvent& event [[maybe_unused]] )
 {
     // The list of items that can be modified:
-    std::vector< BOARD_STACKUP_ROW_UI_ITEM* > items_candidate;
+    std::vector<BOARD_STACKUP_ROW_UI_ITEM*> items_candidate;
 
     // Some dielectric layers can have a locked thickness, so calculate the min
     // acceptable thickness
@@ -211,7 +210,7 @@ void PANEL_SETUP_BOARD_STACKUP::onAdjustDielectricThickness( wxCommandEvent& eve
             continue;
 
         // We are looking for locked thickness items only:
-        wxCheckBox* cb_box = dynamic_cast<wxCheckBox*> ( ui_item.m_ThicknessLockCtrl );
+        wxCheckBox* cb_box = dynamic_cast<wxCheckBox*>( ui_item.m_ThicknessLockCtrl );
 
         if( cb_box && !cb_box->GetValue() )
         {
@@ -247,7 +246,7 @@ void PANEL_SETUP_BOARD_STACKUP::onAdjustDielectricThickness( wxCommandEvent& eve
 
     if( iu_thickness < min_thickness )
     {
-        wxMessageBox( wxString::Format( _("Value too small (min value %s)." ),
+        wxMessageBox( wxString::Format( _( "Value too small (min value %s)." ),
                                         m_frame->StringFromValue( min_thickness, true ) ) );
         return;
     }
@@ -265,16 +264,15 @@ void PANEL_SETUP_BOARD_STACKUP::onAdjustDielectricThickness( wxCommandEvent& eve
 
 void PANEL_SETUP_BOARD_STACKUP::disconnectEvents()
 {
-	// Disconnect Events connected to items in m_controlItemsList
-    for( wxControl* item: m_controlItemsList )
+    // Disconnect Events connected to items in m_controlItemsList
+    for( wxControl* item : m_controlItemsList )
     {
         wxBitmapComboBox* cb = dynamic_cast<wxBitmapComboBox*>( item );
 
         if( cb )
         {
             cb->Disconnect( wxEVT_COMMAND_COMBOBOX_SELECTED,
-                            wxCommandEventHandler( PANEL_SETUP_BOARD_STACKUP::onColorSelected ),
-                            nullptr, this );
+                            wxCommandEventHandler( PANEL_SETUP_BOARD_STACKUP::onColorSelected ), nullptr, this );
         }
 
         wxButton* matButt = dynamic_cast<wxButton*>( item );
@@ -282,8 +280,7 @@ void PANEL_SETUP_BOARD_STACKUP::disconnectEvents()
         if( matButt )
         {
             matButt->Disconnect( wxEVT_COMMAND_BUTTON_CLICKED,
-                                 wxCommandEventHandler( PANEL_SETUP_BOARD_STACKUP::onMaterialChange ),
-                                 nullptr, this );
+                                 wxCommandEventHandler( PANEL_SETUP_BOARD_STACKUP::onMaterialChange ), nullptr, this );
         }
 
         wxTextCtrl* textCtrl = dynamic_cast<wxTextCtrl*>( item );
@@ -291,8 +288,8 @@ void PANEL_SETUP_BOARD_STACKUP::disconnectEvents()
         if( textCtrl )
         {
             textCtrl->Disconnect( wxEVT_COMMAND_TEXT_UPDATED,
-                                  wxCommandEventHandler( PANEL_SETUP_BOARD_STACKUP::onThicknessChange ),
-                                  nullptr, this );
+                                  wxCommandEventHandler( PANEL_SETUP_BOARD_STACKUP::onThicknessChange ), nullptr,
+                                  this );
         }
     }
 }
@@ -305,7 +302,7 @@ void PANEL_SETUP_BOARD_STACKUP::onAddDielectricLayer( wxCommandEvent& event [[ma
 
     // Build Dielectric layers list:
     std::vector<wxArrayString> d_list;
-    std::vector<int>           rows;  // indexes of row values for each selectable item
+    std::vector<int>           rows; // indexes of row values for each selectable item
     int                        row = -1;
 
     for( BOARD_STACKUP_ROW_UI_ITEM& item : m_rowUiItemsList )
@@ -324,8 +321,7 @@ void PANEL_SETUP_BOARD_STACKUP::onAddDielectricLayer( wxCommandEvent& event [[ma
             if( brd_stackup_item->GetSublayersCount() > 1 )
             {
                 d_item.Add( wxString::Format( _( "Layer '%s' (sublayer %d/%d)" ),
-                                              brd_stackup_item->FormatDielectricLayerName(),
-                                              item.m_SubItem+1,
+                                              brd_stackup_item->FormatDielectricLayerName(), item.m_SubItem + 1,
                                               brd_stackup_item->GetSublayersCount() ) );
             }
             else
@@ -338,21 +334,20 @@ void PANEL_SETUP_BOARD_STACKUP::onAddDielectricLayer( wxCommandEvent& event [[ma
         }
     }
 
-    EDA_LIST_DIALOG dlg( PAGED_DIALOG::GetDialog( this ), _( "Add Dielectric Layer" ),
-                         headers, d_list, wxEmptyString,
+    EDA_LIST_DIALOG dlg( PAGED_DIALOG::GetDialog( this ), _( "Add Dielectric Layer" ), headers, d_list, wxEmptyString,
                          false /* do not sort the list: it is **expected** in stackup order */ );
     dlg.SetListLabel( _( "Select layer to add:" ) );
     dlg.HideFilter();
 
     if( dlg.ShowModal() == wxID_OK && dlg.GetSelection() >= 0 )
     {
-        row = rows[ dlg.GetSelection() ];
+        row = rows[dlg.GetSelection()];
 
         BOARD_STACKUP_ITEM* brd_stackup_item = m_rowUiItemsList[row].m_Item;
-        int new_sublayer = m_rowUiItemsList[row].m_SubItem;
+        int                 new_sublayer = m_rowUiItemsList[row].m_SubItem;
 
         // Insert a new item after the selected item
-        brd_stackup_item->AddDielectricPrms( new_sublayer+1 );
+        brd_stackup_item->AddDielectricPrms( new_sublayer + 1 );
 
         rebuildLayerStackPanel();
         computeBoardThickness();
@@ -369,14 +364,13 @@ void PANEL_SETUP_BOARD_STACKUP::onRemoveDielectricLayer( wxCommandEvent& event [
     // A layer can be deleted if there are 2 (or more) dielectric sub-layers
     // between 2 copper layers
     std::vector<wxArrayString> d_list;
-    std::vector<int>           rows;      // indexes of row values for each selectable item
-    int                        row = 0;   // row index in m_rowUiItemsList of items in choice list
+    std::vector<int>           rows;    // indexes of row values for each selectable item
+    int                        row = 0; // row index in m_rowUiItemsList of items in choice list
 
     // Build the list of dielectric layers:
     for( BOARD_STACKUP_ITEM* item : m_stackup.GetList() )
     {
-        if( !item->IsEnabled() || item->GetType() != BS_ITEM_TYPE_DIELECTRIC ||
-            item->GetSublayersCount() <= 1 )
+        if( !item->IsEnabled() || item->GetType() != BS_ITEM_TYPE_DIELECTRIC || item->GetSublayersCount() <= 1 )
         {
             row++;
             continue;
@@ -386,9 +380,7 @@ void PANEL_SETUP_BOARD_STACKUP::onRemoveDielectricLayer( wxCommandEvent& event [
         {
             wxArrayString d_item;
 
-            d_item.Add( wxString::Format( _( "Layer '%s' sublayer %d/%d" ),
-                                          item->FormatDielectricLayerName(),
-                                          ii+1,
+            d_item.Add( wxString::Format( _( "Layer '%s' sublayer %d/%d" ), item->FormatDielectricLayerName(), ii + 1,
                                           item->GetSublayersCount() ) );
 
             d_list.emplace_back( d_item );
@@ -396,17 +388,16 @@ void PANEL_SETUP_BOARD_STACKUP::onRemoveDielectricLayer( wxCommandEvent& event [
         }
     }
 
-    EDA_LIST_DIALOG dlg( PAGED_DIALOG::GetDialog( this ), _( "Remove Dielectric Layer" ),
-                         headers, d_list, wxEmptyString,
-                         false /* do not sort the list: it is **expected** in stackup order */ );
+    EDA_LIST_DIALOG dlg( PAGED_DIALOG::GetDialog( this ), _( "Remove Dielectric Layer" ), headers, d_list,
+                         wxEmptyString, false /* do not sort the list: it is **expected** in stackup order */ );
     dlg.SetListLabel( _( "Select layer to remove:" ) );
     dlg.HideFilter();
 
     if( dlg.ShowModal() == wxID_OK && dlg.GetSelection() >= 0 )
     {
-        row = rows[ dlg.GetSelection() ];
-        BOARD_STACKUP_ITEM* brd_stackup_item = m_rowUiItemsList[ row ].m_Item;
-        int                 sublayer = m_rowUiItemsList[ row ].m_SubItem;
+        row = rows[dlg.GetSelection()];
+        BOARD_STACKUP_ITEM* brd_stackup_item = m_rowUiItemsList[row].m_Item;
+        int                 sublayer = m_rowUiItemsList[row].m_SubItem;
 
         // Remove the selected sub item for the selected dielectric layer
         brd_stackup_item->RemoveDielectricPrms( sublayer );
@@ -424,7 +415,7 @@ void PANEL_SETUP_BOARD_STACKUP::onRemoveDielUI( wxUpdateUIEvent& event )
     for( BOARD_STACKUP_ITEM* item : m_stackup.GetList() )
     {
         if( !item->IsEnabled() || item->GetType() != BS_ITEM_TYPE_DIELECTRIC )
-           continue;
+            continue;
 
         if( item->GetSublayersCount() > 1 )
         {
@@ -489,8 +480,8 @@ void PANEL_SETUP_BOARD_STACKUP::setDefaultLayerWidths( int targetThickness )
     // for dielectric/core layers might need adjustments.
     wxASSERT( copperLayerCount % 2 == 0 );
 
-    int  dielectricLayerCount = copperLayerCount - 1;
-    int  coreLayerCount = copperLayerCount / 2 - 1;
+    int dielectricLayerCount = copperLayerCount - 1;
+    int coreLayerCount = copperLayerCount / 2 - 1;
 
     wxASSERT( dielectricLayerCount > 0 );
 
@@ -519,10 +510,8 @@ void PANEL_SETUP_BOARD_STACKUP::setDefaultLayerWidths( int targetThickness )
         wxCheckBox* cbLock = dynamic_cast<wxCheckBox*>( ui_item.m_ThicknessLockCtrl );
         wxChoice*   layerType = dynamic_cast<wxChoice*>( ui_item.m_LayerTypeCtrl );
 
-        if( ( item->GetType() == BS_ITEM_TYPE_DIELECTRIC && !layerType )
-            || item->GetType() == BS_ITEM_TYPE_SOLDERMASK
-            || item->GetType() == BS_ITEM_TYPE_COPPER
-            || ( cbLock && cbLock->GetValue() ) )
+        if( ( item->GetType() == BS_ITEM_TYPE_DIELECTRIC && !layerType ) || item->GetType() == BS_ITEM_TYPE_SOLDERMASK
+            || item->GetType() == BS_ITEM_TYPE_COPPER || ( cbLock && cbLock->GetValue() ) )
         {
             // secondary dielectric layers, mask and copper layers and locked layers will be
             // counted as fixed width
@@ -534,9 +523,7 @@ void PANEL_SETUP_BOARD_STACKUP::setDefaultLayerWidths( int targetThickness )
     }
 
     // Width that hasn't been allocated by fixed items
-    int remainingWidth = targetThickness
-                            - totalWidthOfFixedItems
-                            - ( prePregDefaultThickness * prePregLayerCount );
+    int remainingWidth = targetThickness - totalWidthOfFixedItems - ( prePregDefaultThickness * prePregLayerCount );
 
     int prePregThickness = prePregDefaultThickness;
     int coreThickness = remainingWidth / coreLayerCount;
@@ -630,7 +617,7 @@ void PANEL_SETUP_BOARD_STACKUP::updateCopperLayerCount()
 
 void PANEL_SETUP_BOARD_STACKUP::synchronizeWithBoard( bool aFullSync )
 {
-    const BOARD_STACKUP&   brd_stackup = m_brdSettings->GetStackupDescriptor();
+    const BOARD_STACKUP& brd_stackup = m_brdSettings->GetStackupDescriptor();
 
     if( aFullSync )
     {
@@ -641,7 +628,7 @@ void PANEL_SETUP_BOARD_STACKUP::synchronizeWithBoard( bool aFullSync )
     for( BOARD_STACKUP_ROW_UI_ITEM& ui_row_item : m_rowUiItemsList )
     {
         BOARD_STACKUP_ITEM* item = ui_row_item.m_Item;
-        int sub_item = ui_row_item.m_SubItem;
+        int                 sub_item = ui_row_item.m_SubItem;
 
         if( item->GetType() == BS_ITEM_TYPE_DIELECTRIC )
         {
@@ -673,7 +660,7 @@ void PANEL_SETUP_BOARD_STACKUP::synchronizeWithBoard( bool aFullSync )
 
             if( item->GetType() == BS_ITEM_TYPE_DIELECTRIC )
             {
-                wxCheckBox* cb_box = dynamic_cast<wxCheckBox*> ( ui_row_item.m_ThicknessLockCtrl );
+                wxCheckBox* cb_box = dynamic_cast<wxCheckBox*>( ui_row_item.m_ThicknessLockCtrl );
 
                 if( cb_box )
                     cb_box->SetValue( item->IsThicknessLocked( sub_item ) );
@@ -683,9 +670,9 @@ void PANEL_SETUP_BOARD_STACKUP::synchronizeWithBoard( bool aFullSync )
         if( item->IsColorEditable() )
         {
             auto bm_combo = dynamic_cast<wxBitmapComboBox*>( ui_row_item.m_ColorCtrl );
-            int  selected = 0;  // The "not specified" item
+            int  selected = 0; // The "not specified" item
 
-            if( item->GetColor( sub_item ).StartsWith( wxT( "#" ) ) )  // User defined color
+            if( item->GetColor( sub_item ).StartsWith( wxT( "#" ) ) ) // User defined color
             {
                 COLOR4D custom_color( item->GetColor( sub_item ) );
 
@@ -693,7 +680,7 @@ void PANEL_SETUP_BOARD_STACKUP::synchronizeWithBoard( bool aFullSync )
 
                 selected = GetColorUserDefinedListIdx( item->GetType() );
 
-                if( bm_combo )      // Update user color shown in the wxBitmapComboBox
+                if( bm_combo ) // Update user color shown in the wxBitmapComboBox
                 {
                     bm_combo->SetString( selected, item->GetColor( sub_item ) );
                     wxBitmap layerbmp( m_colorSwatchesSize.x, m_colorSwatchesSize.y );
@@ -724,7 +711,7 @@ void PANEL_SETUP_BOARD_STACKUP::synchronizeWithBoard( bool aFullSync )
 
         if( item->HasEpsilonRValue() )
         {
-            wxString txt = UIDouble2Str( item->GetEpsilonR( sub_item ) );
+            wxString    txt = UIDouble2Str( item->GetEpsilonR( sub_item ) );
             wxTextCtrl* textCtrl = dynamic_cast<wxTextCtrl*>( ui_row_item.m_EpsilonCtrl );
 
             if( textCtrl )
@@ -733,7 +720,7 @@ void PANEL_SETUP_BOARD_STACKUP::synchronizeWithBoard( bool aFullSync )
 
         if( item->HasLossTangentValue() )
         {
-            wxString txt = UIDouble2Str( item->GetLossTangent( sub_item ) );
+            wxString    txt = UIDouble2Str( item->GetLossTangent( sub_item ) );
             wxTextCtrl* textCtrl = dynamic_cast<wxTextCtrl*>( ui_row_item.m_LossTgCtrl );
 
             if( textCtrl )
@@ -777,12 +764,12 @@ void PANEL_SETUP_BOARD_STACKUP::showOnlyActiveLayers()
     // for that, because it is not necessary up to date
     // (for instance after modifying the layer count from the panel layers in dialog)
     LSET copperMask = m_enabledLayers & ( LSET::ExternalCuMask() | LSET::InternalCuMask() );
-    int copperLayersCount = copperMask.count();
+    int  copperLayersCount = copperMask.count();
     int  pos = 0;
 
-    for( BOARD_STACKUP_ROW_UI_ITEM& ui_row_item: m_rowUiItemsList )
+    for( BOARD_STACKUP_ROW_UI_ITEM& ui_row_item : m_rowUiItemsList )
     {
-        bool show_item;
+        bool                show_item;
         BOARD_STACKUP_ITEM* item = ui_row_item.m_Item;
 
         if( item->GetType() == BS_ITEM_TYPE_DIELECTRIC )
@@ -845,7 +832,7 @@ void PANEL_SETUP_BOARD_STACKUP::lazyBuildRowUI( BOARD_STACKUP_ROW_UI_ITEM& ui_ro
     // Add color swatch icon. The color will be updated later,
     // when all widgets are initialized
     wxStaticBitmap* bitmap = new wxStaticBitmap( m_scGridWin, wxID_ANY, wxNullBitmap );
-    m_fgGridSizer->Insert( aPos++, bitmap, 0, wxRIGHT|wxALIGN_CENTER_VERTICAL|wxALIGN_RIGHT, 4 );
+    m_fgGridSizer->Insert( aPos++, bitmap, 0, wxRIGHT | wxALIGN_CENTER_VERTICAL | wxALIGN_RIGHT, 4 );
     ui_row_item.m_Icon = bitmap;
 
     if( item->GetType() == BS_ITEM_TYPE_DIELECTRIC )
@@ -854,22 +841,21 @@ void PANEL_SETUP_BOARD_STACKUP::lazyBuildRowUI( BOARD_STACKUP_ROW_UI_ITEM& ui_ro
 
         if( item->GetSublayersCount() > 1 )
         {
-            lname <<  wxT( "  (" ) << sublayerIdx +1 << wxT( "/" )
-                                   << item->GetSublayersCount() << wxT( ")" );
+            lname << wxT( "  (" ) << sublayerIdx + 1 << wxT( "/" ) << item->GetSublayersCount() << wxT( ")" );
         }
 
         wxStaticText* st_text = new wxStaticText( m_scGridWin, wxID_ANY, lname );
-        m_fgGridSizer->Insert( aPos++, st_text, 0, wxRIGHT|wxALIGN_CENTER_VERTICAL, 2 );
+        m_fgGridSizer->Insert( aPos++, st_text, 0, wxRIGHT | wxALIGN_CENTER_VERTICAL, 2 );
         ui_row_item.m_LayerName = st_text;
 
         // For a dielectric layer, the layer type choice is not for each sublayer,
         // only for the first (sublayerIdx = 0), and is common to all sublayers
         if( sublayerIdx == 0 )
         {
-            wxChoice* choice = new wxChoice( m_scGridWin, wxID_ANY, wxDefaultPosition, wxDefaultSize,
-                                             m_core_prepreg_choice );
+            wxChoice* choice =
+                    new wxChoice( m_scGridWin, wxID_ANY, wxDefaultPosition, wxDefaultSize, m_core_prepreg_choice );
             choice->SetSelection( item->GetTypeName() == KEY_CORE ? 0 : 1 );
-            m_fgGridSizer->Insert( aPos++, choice, 1, wxEXPAND|wxLEFT|wxRIGHT|wxALIGN_CENTER_VERTICAL, 2 );
+            m_fgGridSizer->Insert( aPos++, choice, 1, wxEXPAND | wxLEFT | wxRIGHT | wxALIGN_CENTER_VERTICAL, 2 );
 
             ui_row_item.m_LayerTypeCtrl = choice;
         }
@@ -881,8 +867,8 @@ void PANEL_SETUP_BOARD_STACKUP::lazyBuildRowUI( BOARD_STACKUP_ROW_UI_ITEM& ui_ro
     else
     {
         item->SetLayerName( m_board->GetLayerName( item->GetBrdLayerId() ) );
-        wxStaticText* st_text =  new wxStaticText( m_scGridWin, wxID_ANY, item->GetLayerName() );
-        m_fgGridSizer->Insert( aPos++, st_text, 0, wxLEFT|wxRIGHT|wxALIGN_CENTER_VERTICAL, 1 );
+        wxStaticText* st_text = new wxStaticText( m_scGridWin, wxID_ANY, item->GetLayerName() );
+        m_fgGridSizer->Insert( aPos++, st_text, 0, wxLEFT | wxRIGHT | wxALIGN_CENTER_VERTICAL, 1 );
         st_text->Show( true );
         ui_row_item.m_LayerName = st_text;
 
@@ -894,7 +880,7 @@ void PANEL_SETUP_BOARD_STACKUP::lazyBuildRowUI( BOARD_STACKUP_ROW_UI_ITEM& ui_ro
             lname = wxGetTranslation( item->GetTypeName() );
 
         st_text = new wxStaticText( m_scGridWin, wxID_ANY, lname );
-        m_fgGridSizer->Insert( aPos++, st_text, 0, wxLEFT|wxRIGHT|wxALIGN_CENTER_VERTICAL, 2 );
+        m_fgGridSizer->Insert( aPos++, st_text, 0, wxLEFT | wxRIGHT | wxALIGN_CENTER_VERTICAL, 2 );
         ui_row_item.m_LayerTypeCtrl = st_text;
     }
 
@@ -903,7 +889,7 @@ void PANEL_SETUP_BOARD_STACKUP::lazyBuildRowUI( BOARD_STACKUP_ROW_UI_ITEM& ui_ro
         wxString matName = item->GetMaterial( sublayerIdx );
 
         wxBoxSizer* bSizerMat = new wxBoxSizer( wxHORIZONTAL );
-       	m_fgGridSizer->Insert( aPos++, bSizerMat, 1, wxRIGHT|wxEXPAND, 4 );
+        m_fgGridSizer->Insert( aPos++, bSizerMat, 1, wxRIGHT | wxEXPAND, 4 );
         wxTextCtrl* textCtrl = new wxTextCtrl( m_scGridWin, wxID_ANY );
 
         if( IsPrmSpecified( matName ) )
@@ -912,20 +898,18 @@ void PANEL_SETUP_BOARD_STACKUP::lazyBuildRowUI( BOARD_STACKUP_ROW_UI_ITEM& ui_ro
             textCtrl->ChangeValue( wxGetTranslation( NotSpecifiedPrm() ) );
 
         textCtrl->SetMinSize( m_numericTextCtrlSize );
-       	bSizerMat->Add( textCtrl, 0, wxALIGN_CENTER_VERTICAL|wxLEFT, 5 );
+        bSizerMat->Add( textCtrl, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, 5 );
 
         wxButton* m_buttonMat = new wxButton( m_scGridWin, ID_ITEM_MATERIAL + row, wxS( "..." ), wxDefaultPosition,
                                               wxDefaultSize, wxBU_EXACTFIT );
         bSizerMat->Add( m_buttonMat, 0, wxALIGN_CENTER_VERTICAL, 2 );
 
         m_buttonMat->Connect( wxEVT_COMMAND_BUTTON_CLICKED,
-                              wxCommandEventHandler( PANEL_SETUP_BOARD_STACKUP::onMaterialChange ),
-                              nullptr, this );
+                              wxCommandEventHandler( PANEL_SETUP_BOARD_STACKUP::onMaterialChange ), nullptr, this );
         m_controlItemsList.push_back( m_buttonMat );
 
         ui_row_item.m_MaterialCtrl = textCtrl;
         ui_row_item.m_MaterialButt = m_buttonMat;
-
     }
     else
     {
@@ -934,14 +918,13 @@ void PANEL_SETUP_BOARD_STACKUP::lazyBuildRowUI( BOARD_STACKUP_ROW_UI_ITEM& ui_ro
 
     if( item->IsThicknessEditable() )
     {
-        wxTextCtrl* textCtrl = new wxTextCtrl( m_scGridWin, ID_ITEM_THICKNESS+row );
+        wxTextCtrl* textCtrl = new wxTextCtrl( m_scGridWin, ID_ITEM_THICKNESS + row );
         textCtrl->SetMinSize( m_numericTextCtrlSize );
         textCtrl->ChangeValue( m_frame->StringFromValue( item->GetThickness( sublayerIdx ), true ) );
-        m_fgGridSizer->Insert( aPos++, textCtrl, 0, wxLEFT|wxRIGHT|wxALIGN_CENTER_VERTICAL, 2 );
+        m_fgGridSizer->Insert( aPos++, textCtrl, 0, wxLEFT | wxRIGHT | wxALIGN_CENTER_VERTICAL, 2 );
         m_controlItemsList.push_back( textCtrl );
         textCtrl->Connect( wxEVT_COMMAND_TEXT_UPDATED,
-                           wxCommandEventHandler( PANEL_SETUP_BOARD_STACKUP::onThicknessChange ),
-                           nullptr, this );
+                           wxCommandEventHandler( PANEL_SETUP_BOARD_STACKUP::onThicknessChange ), nullptr, this );
         ui_row_item.m_ThicknessCtrl = textCtrl;
 
         if( item->GetType() == BS_ITEM_TYPE_DIELECTRIC )
@@ -955,7 +938,7 @@ void PANEL_SETUP_BOARD_STACKUP::lazyBuildRowUI( BOARD_STACKUP_ROW_UI_ITEM& ui_ro
         }
         else
         {
-            ui_row_item.m_ThicknessLockCtrl = addSpacer( aPos++);
+            ui_row_item.m_ThicknessLockCtrl = addSpacer( aPos++ );
         }
     }
     else
@@ -966,7 +949,7 @@ void PANEL_SETUP_BOARD_STACKUP::lazyBuildRowUI( BOARD_STACKUP_ROW_UI_ITEM& ui_ro
 
     if( item->IsColorEditable() )
     {
-        if( item->GetColor( sublayerIdx ).StartsWith( wxT( "#" ) ) )  // User defined color
+        if( item->GetColor( sublayerIdx ).StartsWith( wxT( "#" ) ) ) // User defined color
         {
             ui_row_item.m_UserColor = COLOR4D( item->GetColor( sublayerIdx ) ).ToColour();
         }
@@ -974,9 +957,9 @@ void PANEL_SETUP_BOARD_STACKUP::lazyBuildRowUI( BOARD_STACKUP_ROW_UI_ITEM& ui_ro
             ui_row_item.m_UserColor = GetDefaultUserColor( item->GetType() );
 
         wxBitmapComboBox* bm_combo = createColorBox( item, row );
-        int               selected = 0;     // The "not specified" item
+        int               selected = 0; // The "not specified" item
 
-        m_fgGridSizer->Insert( aPos++, bm_combo, 1, wxLEFT|wxRIGHT|wxALIGN_CENTER_VERTICAL|wxEXPAND, 2 );
+        m_fgGridSizer->Insert( aPos++, bm_combo, 1, wxLEFT | wxRIGHT | wxALIGN_CENTER_VERTICAL | wxEXPAND, 2 );
 
         if( item->GetColor( sublayerIdx ).StartsWith( wxT( "#" ) ) )
         {
@@ -1006,11 +989,11 @@ void PANEL_SETUP_BOARD_STACKUP::lazyBuildRowUI( BOARD_STACKUP_ROW_UI_ITEM& ui_ro
 
     if( item->HasEpsilonRValue() )
     {
-        wxString txt = UIDouble2Str( item->GetEpsilonR( sublayerIdx ) );
-        wxTextCtrl* textCtrl = new wxTextCtrl( m_scGridWin, wxID_ANY, wxEmptyString, wxDefaultPosition,
-                                               m_numericFieldsSize );
+        wxString    txt = UIDouble2Str( item->GetEpsilonR( sublayerIdx ) );
+        wxTextCtrl* textCtrl =
+                new wxTextCtrl( m_scGridWin, wxID_ANY, wxEmptyString, wxDefaultPosition, m_numericFieldsSize );
         textCtrl->ChangeValue( txt );
-        m_fgGridSizer->Insert( aPos++, textCtrl, 0, wxLEFT|wxRIGHT|wxALIGN_CENTER_VERTICAL, 2 );
+        m_fgGridSizer->Insert( aPos++, textCtrl, 0, wxLEFT | wxRIGHT | wxALIGN_CENTER_VERTICAL, 2 );
         ui_row_item.m_EpsilonCtrl = textCtrl;
     }
     else
@@ -1020,11 +1003,12 @@ void PANEL_SETUP_BOARD_STACKUP::lazyBuildRowUI( BOARD_STACKUP_ROW_UI_ITEM& ui_ro
 
     if( item->HasLossTangentValue() )
     {
-        wxString txt = UIDouble2Str( item->GetLossTangent( sublayerIdx ) );;
-        wxTextCtrl* textCtrl = new wxTextCtrl( m_scGridWin, wxID_ANY, wxEmptyString, wxDefaultPosition,
-                                               m_numericFieldsSize );
+        wxString txt = UIDouble2Str( item->GetLossTangent( sublayerIdx ) );
+        ;
+        wxTextCtrl* textCtrl =
+                new wxTextCtrl( m_scGridWin, wxID_ANY, wxEmptyString, wxDefaultPosition, m_numericFieldsSize );
         textCtrl->ChangeValue( txt );
-        m_fgGridSizer->Insert( aPos++, textCtrl, 0, wxLEFT|wxRIGHT|wxALIGN_CENTER_VERTICAL, 2 );
+        m_fgGridSizer->Insert( aPos++, textCtrl, 0, wxLEFT | wxRIGHT | wxALIGN_CENTER_VERTICAL, 2 );
         ui_row_item.m_LossTgCtrl = textCtrl;
     }
     else
@@ -1039,20 +1023,20 @@ void PANEL_SETUP_BOARD_STACKUP::lazyBuildRowUI( BOARD_STACKUP_ROW_UI_ITEM& ui_ro
 
         wxString txt = UIDouble2Str( scaledFreq );
 
-        wxTextCtrl* textCtrl = new wxTextCtrl( m_scGridWin, wxID_ANY, wxEmptyString, wxDefaultPosition,
-                                               m_numericFieldsSize );
+        wxTextCtrl* textCtrl =
+                new wxTextCtrl( m_scGridWin, wxID_ANY, wxEmptyString, wxDefaultPosition, m_numericFieldsSize );
         textCtrl->ChangeValue( txt );
         m_fgGridSizer->Insert( aPos++, textCtrl, 0, wxLEFT | wxRIGHT | wxALIGN_CENTER_VERTICAL, 2 );
         ui_row_item.m_SpecFreqCtrl = textCtrl;
 
-        wxChoice* unitsCtrl = new wxChoice( m_scGridWin, wxID_ANY, wxDefaultPosition, m_unitsFieldsSize, 4,
-                                            m_specFreqChoices );
+        wxChoice* unitsCtrl =
+                new wxChoice( m_scGridWin, wxID_ANY, wxDefaultPosition, m_unitsFieldsSize, 4, m_specFreqChoices );
         m_fgGridSizer->Insert( aPos++, unitsCtrl, 0, wxLEFT | wxRIGHT | wxALIGN_CENTER_VERTICAL, 2 );
         ui_row_item.m_SpecFreqUnitsCtrl = unitsCtrl;
         unitsCtrl->SetSelection( static_cast<int>( units ) );
 
-        wxChoice* modelCtrl = new wxChoice( m_scGridWin, wxID_ANY, wxDefaultPosition, m_modelFieldSize, 2,
-                                            m_dielecticModelChoices );
+        wxChoice* modelCtrl =
+                new wxChoice( m_scGridWin, wxID_ANY, wxDefaultPosition, m_modelFieldSize, 2, m_dielecticModelChoices );
         m_fgGridSizer->Insert( aPos++, modelCtrl, 0, wxLEFT | wxRIGHT | wxALIGN_CENTER_VERTICAL, 2 );
         ui_row_item.m_DielectricModelCtrl = modelCtrl;
         modelCtrl->SetSelection( static_cast<int>( item->GetDielectricModel( sublayerIdx ) ) );
@@ -1079,7 +1063,7 @@ void PANEL_SETUP_BOARD_STACKUP::rebuildLayerStackPanel( bool aRelinkItems )
     m_controlItemsList.clear();
 
     // Delete widgets (handled by the wxPanel parent)
-    for( BOARD_STACKUP_ROW_UI_ITEM& ui_item: m_rowUiItemsList )
+    for( BOARD_STACKUP_ROW_UI_ITEM& ui_item : m_rowUiItemsList )
     {
         // This remove and delete the current ui_item.m_MaterialCtrl sizer
         if( ui_item.m_MaterialCtrl )
@@ -1106,25 +1090,25 @@ void PANEL_SETUP_BOARD_STACKUP::rebuildLayerStackPanel( bool aRelinkItems )
     // In order to recreate a clean grid layer list, we have to delete and
     // recreate the sizer m_fgGridSizer (just deleting items in this size is not enough)
     // therefore we also have to add the "old" title items to the newly recreated m_fgGridSizer:
-	m_scGridWin->SetSizer( nullptr );   // This remove and delete the current m_fgGridSizer
+    m_scGridWin->SetSizer( nullptr ); // This remove and delete the current m_fgGridSizer
 
     m_fgGridSizer = new wxFlexGridSizer( 0, 12, 0, 2 );
     m_fgGridSizer->SetFlexibleDirection( wxHORIZONTAL );
-	m_fgGridSizer->SetNonFlexibleGrowMode( wxFLEX_GROWMODE_SPECIFIED );
-	m_fgGridSizer->SetHGap( 6 );
-	m_scGridWin->SetSizer( m_fgGridSizer );
+    m_fgGridSizer->SetNonFlexibleGrowMode( wxFLEX_GROWMODE_SPECIFIED );
+    m_fgGridSizer->SetHGap( 6 );
+    m_scGridWin->SetSizer( m_fgGridSizer );
 
     // Re-add "old" title items:
     const int sizer_flags = wxALIGN_CENTER_VERTICAL | wxALL | wxALIGN_CENTER_HORIZONTAL;
-	m_fgGridSizer->Add( m_staticTextLayer, 0, sizer_flags, 2 );
-	m_fgGridSizer->Add( m_staticTextType, 0, sizer_flags, 2 );
-	m_fgGridSizer->Add( m_staticTextLayerId, 0, sizer_flags, 5 );
-	m_fgGridSizer->Add( m_staticTextMaterial, 0, sizer_flags, 2 );
-	m_fgGridSizer->Add( m_staticTextThickness, 0, sizer_flags, 2 );
-	m_fgGridSizer->Add( m_bitmapLockThickness, 0, sizer_flags, 1 );
-	m_fgGridSizer->Add( m_staticTextColor, 0, sizer_flags, 2 );
-	m_fgGridSizer->Add( m_staticTextEpsilonR, 0, sizer_flags, 2 );
-	m_fgGridSizer->Add( m_staticTextLossTg, 0, sizer_flags, 2 );
+    m_fgGridSizer->Add( m_staticTextLayer, 0, sizer_flags, 2 );
+    m_fgGridSizer->Add( m_staticTextType, 0, sizer_flags, 2 );
+    m_fgGridSizer->Add( m_staticTextLayerId, 0, sizer_flags, 5 );
+    m_fgGridSizer->Add( m_staticTextMaterial, 0, sizer_flags, 2 );
+    m_fgGridSizer->Add( m_staticTextThickness, 0, sizer_flags, 2 );
+    m_fgGridSizer->Add( m_bitmapLockThickness, 0, sizer_flags, 1 );
+    m_fgGridSizer->Add( m_staticTextColor, 0, sizer_flags, 2 );
+    m_fgGridSizer->Add( m_staticTextEpsilonR, 0, sizer_flags, 2 );
+    m_fgGridSizer->Add( m_staticTextLossTg, 0, sizer_flags, 2 );
     m_fgGridSizer->Add( m_staticTextSpecFreq, 0, sizer_flags, 2 );
     m_fgGridSizer->Add( m_staticTextSpecFreqUnits, 0, sizer_flags, 2 );
     m_fgGridSizer->Add( m_staticTextDielectricModel, 0, sizer_flags, 2 );
@@ -1161,10 +1145,10 @@ void PANEL_SETUP_BOARD_STACKUP::buildLayerStackPanel( bool aCreateInitialStackup
         const BOARD_STACKUP& brd_stackup = m_brdSettings->GetStackupDescriptor();
 
         // Now initialize all stackup items to the board values, when exist
-        for( BOARD_STACKUP_ITEM* item: m_stackup.GetList() )
+        for( BOARD_STACKUP_ITEM* item : m_stackup.GetList() )
         {
             // Search for board settings:
-            for( BOARD_STACKUP_ITEM* board_item: brd_stackup.GetList() )
+            for( BOARD_STACKUP_ITEM* board_item : brd_stackup.GetList() )
             {
                 if( item->GetBrdLayerId() != UNDEFINED_LAYER )
                 {
@@ -1174,7 +1158,7 @@ void PANEL_SETUP_BOARD_STACKUP::buildLayerStackPanel( bool aCreateInitialStackup
                         break;
                     }
                 }
-                else    // dielectric layer: see m_DielectricLayerId for identification
+                else // dielectric layer: see m_DielectricLayerId for identification
                 {
                     // Compare dielectric layer with dielectric layer
                     if( board_item->GetBrdLayerId() != UNDEFINED_LAYER )
@@ -1207,8 +1191,8 @@ void PANEL_SETUP_BOARD_STACKUP::buildLayerStackPanel( bool aCreateInitialStackup
 bool PANEL_SETUP_BOARD_STACKUP::transferDataFromUIToStackup()
 {
     wxString error_msg;
-    bool success = true;
-    double value;
+    bool     success = true;
+    double   value;
 
     for( BOARD_STACKUP_ROW_UI_ITEM& ui_item : m_rowUiItemsList )
     {
@@ -1217,13 +1201,13 @@ bool PANEL_SETUP_BOARD_STACKUP::transferDataFromUIToStackup()
             continue;
 
         BOARD_STACKUP_ITEM* item = ui_item.m_Item;
-        int sub_item = ui_item.m_SubItem;
+        int                 sub_item = ui_item.m_SubItem;
 
         // Add sub layer if there is a new sub layer:
         while( item->GetSublayersCount() <= sub_item )
             item->AddDielectricPrms( item->GetSublayersCount() );
 
-        if( sub_item == 0 )     // Name only main layer
+        if( sub_item == 0 ) // Name only main layer
             item->SetLayerName( ui_item.m_LayerName->GetLabel() );
 
         if( item->HasEpsilonRValue() )
@@ -1282,10 +1266,10 @@ bool PANEL_SETUP_BOARD_STACKUP::transferDataFromUIToStackup()
             {
                 switch( unitsIdx )
                 {
-                case 3:  item->SetSpecFreq( freq * 1e9, sub_item ); break;
-                case 2:  item->SetSpecFreq( freq * 1e6, sub_item ); break;
-                case 1:  item->SetSpecFreq( freq * 1e3, sub_item ); break;
-                default: item->SetSpecFreq( freq );                 break;
+                case 3: item->SetSpecFreq( freq * 1e9, sub_item ); break;
+                case 2: item->SetSpecFreq( freq * 1e6, sub_item ); break;
+                case 1: item->SetSpecFreq( freq * 1e3, sub_item ); break;
+                default: item->SetSpecFreq( freq ); break;
                 }
             };
 
@@ -1459,7 +1443,7 @@ void PANEL_SETUP_BOARD_STACKUP::onColorSelected( wxCommandEvent& event )
     int                 row = item_id - ID_ITEM_COLOR;
     BOARD_STACKUP_ITEM* item = m_rowUiItemsList[row].m_Item;
 
-    if( IsCustomColorIdx( item->GetType(), idx ) )   // user color is the last option in list
+    if( IsCustomColorIdx( item->GetType(), idx ) ) // user color is the last option in list
     {
         DIALOG_COLOR_PICKER dlg( this, m_rowUiItemsList[row].m_UserColor, true, nullptr,
                                  GetDefaultUserColor( m_rowUiItemsList[row].m_Item->GetType() ) );
@@ -1513,8 +1497,7 @@ void PANEL_SETUP_BOARD_STACKUP::onMaterialChange( wxCommandEvent& event )
 
         for( int ii = 0; ii < item->GetSublayersCount(); ii++ )
         {
-            int idx = mat_list->FindSubstrate( item->GetMaterial( ii ),
-                                               item->GetEpsilonR( ii ),
+            int idx = mat_list->FindSubstrate( item->GetMaterial( ii ), item->GetEpsilonR( ii ),
                                                item->GetLossTangent( ii ) );
 
             if( idx < 0 && !item->GetMaterial().IsEmpty() )
@@ -1536,10 +1519,10 @@ void PANEL_SETUP_BOARD_STACKUP::onMaterialChange( wxCommandEvent& event )
 
     switch( item->GetType() )
     {
-    case BS_ITEM_TYPE_DIELECTRIC: item_mat_list = &m_delectricMatList;  break;
+    case BS_ITEM_TYPE_DIELECTRIC: item_mat_list = &m_delectricMatList; break;
     case BS_ITEM_TYPE_SOLDERMASK: item_mat_list = &m_solderMaskMatList; break;
     case BS_ITEM_TYPE_SILKSCREEN: item_mat_list = &m_silkscreenMatList; break;
-    default:                      item_mat_list = nullptr;              break;
+    default: item_mat_list = nullptr; break;
     }
 
     wxCHECK( item_mat_list, /* void */ );
@@ -1551,7 +1534,7 @@ void PANEL_SETUP_BOARD_STACKUP::onMaterialChange( wxCommandEvent& event )
 
     DIELECTRIC_SUBSTRATE substrate = dlg.GetSelectedSubstrate();
 
-    if( substrate.m_Name.IsEmpty() )    // No substrate specified
+    if( substrate.m_Name.IsEmpty() ) // No substrate specified
         return;
 
     // Update Name, Epsilon R and Loss tg
@@ -1563,7 +1546,7 @@ void PANEL_SETUP_BOARD_STACKUP::onMaterialChange( wxCommandEvent& event )
     textCtrl->ChangeValue( item->GetMaterial( sub_item ) );
 
     if( item->GetType() == BS_ITEM_TYPE_DIELECTRIC
-            && !item->GetColor( sub_item ).StartsWith( "#" ) /* User defined color */ )
+        && !item->GetColor( sub_item ).StartsWith( "#" ) /* User defined color */ )
     {
         item->SetColor( DefaultDielectricColorName( substrate.m_Name ), sub_item );
     }
@@ -1601,11 +1584,11 @@ void PANEL_SETUP_BOARD_STACKUP::onMaterialChange( wxCommandEvent& event )
 
 void PANEL_SETUP_BOARD_STACKUP::onThicknessChange( wxCommandEvent& event )
 {
-    int row  = event.GetId() - ID_ITEM_THICKNESS;
+    int      row = event.GetId() - ID_ITEM_THICKNESS;
     wxString value = event.GetString();
 
     BOARD_STACKUP_ITEM* item = GetStackupItem( row );
-    int idx = GetSublayerId( row );
+    int                 idx = GetSublayerId( row );
 
     item->SetThickness( m_frame->ValueFromString( value ), idx );
 
@@ -1632,16 +1615,16 @@ wxColor PANEL_SETUP_BOARD_STACKUP::getColorIconItem( int aRow )
     wxCHECK( st_item, {} );
     wxColor color;
 
-    if( ! st_item )
+    if( !st_item )
         return color;
 
     switch( st_item->GetType() )
     {
-    case BS_ITEM_TYPE_COPPER:      color = copperColor;              break;
-    case BS_ITEM_TYPE_DIELECTRIC:  color = dielectricColor;          break;
-    case BS_ITEM_TYPE_SOLDERMASK:  color = GetSelectedColor( aRow ); break;
-    case BS_ITEM_TYPE_SILKSCREEN:  color = GetSelectedColor( aRow ); break;
-    case BS_ITEM_TYPE_SOLDERPASTE: color = pasteColor;               break;
+    case BS_ITEM_TYPE_COPPER: color = copperColor; break;
+    case BS_ITEM_TYPE_DIELECTRIC: color = dielectricColor; break;
+    case BS_ITEM_TYPE_SOLDERMASK: color = GetSelectedColor( aRow ); break;
+    case BS_ITEM_TYPE_SILKSCREEN: color = GetSelectedColor( aRow ); break;
+    case BS_ITEM_TYPE_SOLDERPASTE: color = pasteColor; break;
 
     default:
     case BS_ITEM_TYPE_UNDEFINED:
@@ -1684,12 +1667,11 @@ void PANEL_SETUP_BOARD_STACKUP::updateIconColor( int aRow )
 
 wxBitmapComboBox* PANEL_SETUP_BOARD_STACKUP::createColorBox( BOARD_STACKUP_ITEM* aStackupItem, int aRow )
 {
-    wxBitmapComboBox* combo = new wxBitmapComboBox( m_scGridWin, ID_ITEM_COLOR + aRow, wxEmptyString,
-                                                    wxDefaultPosition, wxDefaultSize, 0, nullptr, wxCB_READONLY );
+    wxBitmapComboBox* combo = new wxBitmapComboBox( m_scGridWin, ID_ITEM_COLOR + aRow, wxEmptyString, wxDefaultPosition,
+                                                    wxDefaultSize, 0, nullptr, wxCB_READONLY );
 
     // Fills the combo box with choice list + bitmaps
-    BOARD_STACKUP_ITEM_TYPE itemType = aStackupItem ? aStackupItem->GetType()
-                                                    : BS_ITEM_TYPE_SILKSCREEN;
+    BOARD_STACKUP_ITEM_TYPE itemType = aStackupItem ? aStackupItem->GetType() : BS_ITEM_TYPE_SILKSCREEN;
 
     for( size_t ii = 0; ii < GetStandardColors( itemType ).size(); ii++ )
     {
@@ -1697,9 +1679,7 @@ wxBitmapComboBox* PANEL_SETUP_BOARD_STACKUP::createColorBox( BOARD_STACKUP_ITEM*
         COLOR4D  curr_color;
 
         // Defined colors have a name, the user color uses HTML notation ( i.e. #FF000080)
-        if( IsCustomColorIdx( itemType, ii )
-                && aStackupItem
-                && aStackupItem->GetColor().StartsWith( wxT( "#" ) ) )
+        if( IsCustomColorIdx( itemType, ii ) && aStackupItem && aStackupItem->GetColor().StartsWith( wxT( "#" ) ) )
         {
             label = aStackupItem->GetColor();
             curr_color = COLOR4D( label );
@@ -1736,14 +1716,13 @@ wxBitmapComboBox* PANEL_SETUP_BOARD_STACKUP::createColorBox( BOARD_STACKUP_ITEM*
     m_controlItemsList.push_back( combo );
 
     combo->Connect( wxEVT_COMMAND_COMBOBOX_SELECTED,
-                    wxCommandEventHandler( PANEL_SETUP_BOARD_STACKUP::onColorSelected ),
-                    nullptr, this );
+                    wxCommandEventHandler( PANEL_SETUP_BOARD_STACKUP::onColorSelected ), nullptr, this );
 
     combo->Bind( wxEVT_COMBOBOX_DROPDOWN,
-            [combo]( wxCommandEvent& aEvent [[maybe_unused]] )
-            {
-                combo->SetString( combo->GetCount() - 1, _( "Custom..." ) );
-            } );
+                 [combo]( wxCommandEvent& aEvent [[maybe_unused]] )
+                 {
+                     combo->SetString( combo->GetCount() - 1, _( "Custom..." ) );
+                 } );
 
     return combo;
 }
@@ -1751,7 +1730,7 @@ wxBitmapComboBox* PANEL_SETUP_BOARD_STACKUP::createColorBox( BOARD_STACKUP_ITEM*
 
 void drawBitmap( wxBitmap& aBitmap, wxColor aColor )
 {
-    wxNativePixelData data( aBitmap );
+    wxNativePixelData           data( aBitmap );
     wxNativePixelData::Iterator p( data );
 
     for( int yy = 0; yy < data.GetHeight(); yy++ )

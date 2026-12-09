@@ -40,8 +40,8 @@ SYMBOLS_LISTBOX::SYMBOLS_LISTBOX( CVPCB_MAINFRAME* parent, wxWindowID id ) :
 
 
 BEGIN_EVENT_TABLE( SYMBOLS_LISTBOX, ITEMS_LISTBOX_BASE )
-    EVT_CHAR( SYMBOLS_LISTBOX::OnChar )
-    EVT_LIST_ITEM_SELECTED( ID_CVPCB_COMPONENT_LIST, SYMBOLS_LISTBOX::OnSelectComponent )
+EVT_CHAR( SYMBOLS_LISTBOX::OnChar )
+EVT_LIST_ITEM_SELECTED( ID_CVPCB_COMPONENT_LIST, SYMBOLS_LISTBOX::OnSelectComponent )
 END_EVENT_TABLE()
 
 
@@ -119,7 +119,7 @@ void SYMBOLS_LISTBOX::SetSelection( int index, bool State )
     if( index >= GetCount() )
         index = GetCount() - 1;
 
-    if( (index >= 0) && (GetCount() > 0) )
+    if( ( index >= 0 ) && ( GetCount() > 0 ) )
     {
         Select( index, State );
         EnsureVisible( index );
@@ -147,13 +147,10 @@ void SYMBOLS_LISTBOX::OnChar( wxKeyEvent& event )
     case WXK_UP:
     case WXK_DOWN:
     case WXK_PAGEUP:
-    case WXK_PAGEDOWN:
-        event.Skip();
-        return;
+    case WXK_PAGEDOWN: event.Skip(); return;
 
 
-    default:
-        break;
+    default: break;
     }
 
     // Search for an item name starting by the key code:
@@ -164,17 +161,17 @@ void SYMBOLS_LISTBOX::OnChar( wxKeyEvent& event )
         wxString text = m_SymbolList.Item( ii );
 
         // Search for the start char of the footprint name.  Skip the line number.
-        text.Trim( false );      // Remove leading spaces in line
+        text.Trim( false ); // Remove leading spaces in line
         unsigned jj = 0;
 
         for( ; jj < text.Len(); jj++ )
-        {   // skip line number
+        { // skip line number
             if( text[jj] == ' ' )
                 break;
         }
 
         for( ; jj < text.Len(); jj++ )
-        {   // skip blanks
+        { // skip blanks
             if( text[jj] != ' ' )
                 break;
         }
@@ -183,7 +180,7 @@ void SYMBOLS_LISTBOX::OnChar( wxKeyEvent& event )
 
         if( key == start_char )
         {
-            SetSelection( (int) ii, true );   // Ensure visible
+            SetSelection( (int) ii, true ); // Ensure visible
             break;
         }
     }

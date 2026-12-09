@@ -33,23 +33,24 @@ const char NETCLASS::Default[] = "Default";
 // Initial values for netclass initialization
 
 // track to track and track to pads clearance.
-const int DEFAULT_CLEARANCE        = pcbIUScale.mmToIU( 0.2 );
-const int DEFAULT_VIA_DIAMETER     = pcbIUScale.mmToIU( 0.6 );
-const int DEFAULT_VIA_DRILL        = pcbIUScale.mmToIU( 0.3 );
-const int DEFAULT_UVIA_DIAMETER    = pcbIUScale.mmToIU( 0.3 );
-const int DEFAULT_UVIA_DRILL       = pcbIUScale.mmToIU( 0.1 );
-const int DEFAULT_TRACK_WIDTH      = pcbIUScale.mmToIU( 0.2 );
-const int DEFAULT_DIFF_PAIR_WIDTH  = pcbIUScale.mmToIU( 0.2 );
-const int DEFAULT_DIFF_PAIR_GAP    = pcbIUScale.mmToIU( 0.25 );
+const int DEFAULT_CLEARANCE = pcbIUScale.mmToIU( 0.2 );
+const int DEFAULT_VIA_DIAMETER = pcbIUScale.mmToIU( 0.6 );
+const int DEFAULT_VIA_DRILL = pcbIUScale.mmToIU( 0.3 );
+const int DEFAULT_UVIA_DIAMETER = pcbIUScale.mmToIU( 0.3 );
+const int DEFAULT_UVIA_DRILL = pcbIUScale.mmToIU( 0.1 );
+const int DEFAULT_TRACK_WIDTH = pcbIUScale.mmToIU( 0.2 );
+const int DEFAULT_DIFF_PAIR_WIDTH = pcbIUScale.mmToIU( 0.2 );
+const int DEFAULT_DIFF_PAIR_GAP = pcbIUScale.mmToIU( 0.25 );
 const int DEFAULT_DIFF_PAIR_VIAGAP = pcbIUScale.mmToIU( 0.25 );
 
-const int DEFAULT_WIRE_WIDTH       = schIUScale.MilsToIU( 6 );
-const int DEFAULT_BUS_WIDTH        = schIUScale.MilsToIU( 12 );
+const int DEFAULT_WIRE_WIDTH = schIUScale.MilsToIU( 6 );
+const int DEFAULT_BUS_WIDTH = schIUScale.MilsToIU( 12 );
 
-const int DEFAULT_LINE_STYLE       = 0; // solid
+const int DEFAULT_LINE_STYLE = 0; // solid
 
 
-NETCLASS::NETCLASS( const wxString& aName, bool aInitWithDefaults ) : m_isDefault( false )
+NETCLASS::NETCLASS( const wxString& aName, bool aInitWithDefaults ) :
+        m_isDefault( false )
 {
     m_constituents.push_back( this );
 
@@ -139,23 +140,14 @@ bool NETCLASS::EqualsByPersistedFields( const NETCLASS& aOther ) const
     // NET_SETTINGS (common/project/net_settings.cpp, the saveNetclass/readNetClass
     // lambdas).  Any new persisted field added there must be added here too, or two
     // netclasses differing only in the new field will silently compare equal.
-    return m_Name            == aOther.m_Name
-        && m_Priority        == aOther.m_Priority
-        && m_Clearance       == aOther.m_Clearance
-        && m_TrackWidth      == aOther.m_TrackWidth
-        && m_ViaDia          == aOther.m_ViaDia
-        && m_ViaDrill        == aOther.m_ViaDrill
-        && m_uViaDia         == aOther.m_uViaDia
-        && m_uViaDrill       == aOther.m_uViaDrill
-        && m_diffPairWidth   == aOther.m_diffPairWidth
-        && m_diffPairGap     == aOther.m_diffPairGap
-        && m_diffPairViaGap  == aOther.m_diffPairViaGap
-        && m_wireWidth       == aOther.m_wireWidth
-        && m_busWidth        == aOther.m_busWidth
-        && m_schematicColor  == aOther.m_schematicColor
-        && m_lineStyle       == aOther.m_lineStyle
-        && m_pcbColor        == aOther.m_pcbColor
-        && m_tuningProfile   == aOther.m_tuningProfile;
+    return m_Name == aOther.m_Name && m_Priority == aOther.m_Priority && m_Clearance == aOther.m_Clearance
+           && m_TrackWidth == aOther.m_TrackWidth && m_ViaDia == aOther.m_ViaDia && m_ViaDrill == aOther.m_ViaDrill
+           && m_uViaDia == aOther.m_uViaDia && m_uViaDrill == aOther.m_uViaDrill
+           && m_diffPairWidth == aOther.m_diffPairWidth && m_diffPairGap == aOther.m_diffPairGap
+           && m_diffPairViaGap == aOther.m_diffPairViaGap && m_wireWidth == aOther.m_wireWidth
+           && m_busWidth == aOther.m_busWidth && m_schematicColor == aOther.m_schematicColor
+           && m_lineStyle == aOther.m_lineStyle && m_pcbColor == aOther.m_pcbColor
+           && m_tuningProfile == aOther.m_tuningProfile;
 }
 
 
@@ -198,8 +190,7 @@ void NETCLASS::Serialize( kiapi::common::project::NetClass& nc ) const
 
     if( m_ViaDrill )
     {
-        PackVector2( *board->mutable_via_stack()->mutable_drill()->mutable_diameter(),
-                     { *m_ViaDrill, *m_ViaDrill } );
+        PackVector2( *board->mutable_via_stack()->mutable_drill()->mutable_diameter(), { *m_ViaDrill, *m_ViaDrill } );
     }
 
     if( m_pcbColor != COLOR4D::UNSPECIFIED )
@@ -225,11 +216,10 @@ void NETCLASS::Serialize( kiapi::common::project::NetClass& nc ) const
         // schematic->set_line_style( ToProtoEnum<LINE_STYLE, types::StrokeLineStyle>(
         //         static_cast<LINE_STYLE>( *m_lineStyle ) ) );
     }
-
 }
 
 
-void NETCLASS::Serialize( google::protobuf::Any &aContainer ) const
+void NETCLASS::Serialize( google::protobuf::Any& aContainer ) const
 {
     kiapi::common::project::NetClass nc;
     Serialize( nc );
@@ -300,7 +290,7 @@ bool NETCLASS::Deserialize( const kiapi::common::project::NetClass& nc )
 }
 
 
-bool NETCLASS::Deserialize( const google::protobuf::Any &aContainer )
+bool NETCLASS::Deserialize( const google::protobuf::Any& aContainer )
 {
     kiapi::common::project::NetClass nc;
 
@@ -356,22 +346,16 @@ const wxString NETCLASS::GetHumanReadableName() const
 
     if( m_constituents.size() == 2 )
     {
-        name.Printf( _( "%s and %s" ),
-                     m_constituents[0]->GetName(),
-                     m_constituents[1]->GetName() );
+        name.Printf( _( "%s and %s" ), m_constituents[0]->GetName(), m_constituents[1]->GetName() );
     }
     else if( m_constituents.size() == 3 )
     {
-        name.Printf( _( "%s, %s and %s" ),
-                     m_constituents[0]->GetName(),
-                     m_constituents[1]->GetName(),
+        name.Printf( _( "%s, %s and %s" ), m_constituents[0]->GetName(), m_constituents[1]->GetName(),
                      m_constituents[2]->GetName() );
     }
     else if( m_constituents.size() > 3 )
     {
-        name.Printf( _( "%s, %s and %d more" ),
-                     m_constituents[0]->GetName(),
-                     m_constituents[1]->GetName(),
+        name.Printf( _( "%s, %s and %d more" ), m_constituents[0]->GetName(), m_constituents[1]->GetName(),
                      static_cast<int>( m_constituents.size() - 2 ) );
     }
 

@@ -39,7 +39,7 @@ void CALLBACK_GAL::DrawGlyph( const KIFONT::GLYPH& aGlyph, int aNth [[maybe_unus
             {
                 if( m_stroke )
                 {
-                    m_strokeCallback( pointList[ ii - 1 ], pointList[ ii ] );
+                    m_strokeCallback( pointList[ii - 1], pointList[ii] );
                 }
                 else
                 {
@@ -47,8 +47,8 @@ void CALLBACK_GAL::DrawGlyph( const KIFONT::GLYPH& aGlyph, int aNth [[maybe_unus
                     SHAPE_POLY_SET poly;
 
                     // Use ERROR_INSIDE because it avoids Clipper and is therefore much faster.
-                    TransformOvalToPolygon( poly, pointList[ ii - 1 ], pointList[ ii ],
-                                            strokeWidth, strokeWidth / 180, ERROR_INSIDE );
+                    TransformOvalToPolygon( poly, pointList[ii - 1], pointList[ii], strokeWidth, strokeWidth / 180,
+                                            ERROR_INSIDE );
 
                     m_outlineCallback( poly.Outline( 0 ) );
                 }

@@ -31,8 +31,7 @@
 
 struct ISSUE_22694_FIXTURE
 {
-    ISSUE_22694_FIXTURE()
-    { }
+    ISSUE_22694_FIXTURE() {}
 
     SETTINGS_MANAGER           m_settingsManager;
     std::unique_ptr<SCHEMATIC> m_schematic;
@@ -84,13 +83,13 @@ BOOST_FIXTURE_TEST_CASE( Issue22694, ISSUE_22694_FIXTURE )
             {
                 if( item->Type() == SCH_PIN_T )
                 {
-                    SCH_PIN*    pin    = static_cast<SCH_PIN*>( item );
+                    SCH_PIN*    pin = static_cast<SCH_PIN*>( item );
                     SCH_SYMBOL* symbol = dynamic_cast<SCH_SYMBOL*>( pin->GetParentSymbol() );
 
                     if( !symbol )
                         continue;
 
-                    wxString ref    = symbol->GetRef( &subgraph->GetSheet() );
+                    wxString ref = symbol->GetRef( &subgraph->GetSheet() );
                     wxString pinNum = pin->GetNumber();
                     wxString pinKey = ref + wxT( "-" ) + pinNum;
 
@@ -109,9 +108,8 @@ BOOST_FIXTURE_TEST_CASE( Issue22694, ISSUE_22694_FIXTURE )
     // J2-Pin2..Pin6 connect through HL2, which also connects to "Global Label"
     // J3-Pin1 connects to "Global Label" in the untitled sheet
     // So J2-Pin2 and J3-Pin1 should be on the same net
-    BOOST_CHECK_MESSAGE( pinNetCodes["J2-2"] == pinNetCodes["J3-1"],
-                         "J2-Pin2 and J3-Pin1 should be on the same net "
-                         "(connected via HL2 + Global Label)" );
+    BOOST_CHECK_MESSAGE( pinNetCodes["J2-2"] == pinNetCodes["J3-1"], "J2-Pin2 and J3-Pin1 should be on the same net "
+                                                                     "(connected via HL2 + Global Label)" );
 
     // J2-Pin1 (via HL1) should NOT be on the same net as J2-Pin2 (via HL2)
     BOOST_CHECK_MESSAGE( pinNetCodes["J2-1"] != pinNetCodes["J2-2"],
@@ -126,7 +124,8 @@ BOOST_FIXTURE_TEST_CASE( Issue22694, ISSUE_22694_FIXTURE )
         {
             BOOST_CHECK_MESSAGE( pinNetCodes["J2-2"] == pinNetCodes[pinKey],
                                  wxString::Format( "J2-Pin2 and J2-Pin%d should be on "
-                                                   "the same net (both via HL2)", p ) );
+                                                   "the same net (both via HL2)",
+                                                   p ) );
         }
     }
 }

@@ -273,7 +273,7 @@ enum class SCOPE_TOKEN_TYPE
 struct SCOPE_TOKEN
 {
     SCOPE_TOKEN_TYPE m_Type = SCOPE_TOKEN_TYPE::END;
-    wxString   m_Text;
+    wxString         m_Text;
 };
 
 

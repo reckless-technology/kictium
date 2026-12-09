@@ -103,4 +103,4 @@ enum pcbnew_ids
     ID_PCBNEW_END_LIST
 };
 
-#endif  // PCBNEW_ID_H_
+#endif // PCBNEW_ID_H_

@@ -84,12 +84,12 @@ private:
     wxSearchCtrl* m_filterSearch;
 
 protected:
-    EDA_BASE_FRAME*            m_frame;
-    wxSizer*                   m_bottomSizer;
-    std::vector<TOOL_ACTION*>  m_actions;
-    HOTKEY_STORE               m_hotkeyStore;
-    WIDGET_HOTKEY_LIST*        m_hotkeyListCtrl;
+    EDA_BASE_FRAME*           m_frame;
+    wxSizer*                  m_bottomSizer;
+    std::vector<TOOL_ACTION*> m_actions;
+    HOTKEY_STORE              m_hotkeyStore;
+    WIDGET_HOTKEY_LIST*       m_hotkeyListCtrl;
 };
 
 
-#endif  // PANEL_HOTKEYS_EDITOR_H
+#endif // PANEL_HOTKEYS_EDITOR_H

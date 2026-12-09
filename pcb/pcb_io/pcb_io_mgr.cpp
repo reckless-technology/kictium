@@ -57,8 +57,8 @@
 #include <libraries/library_table_parser.h>
 
 
-#define FMT_UNIMPLEMENTED   _( "Plugin '%s' does not implement the '%s' function." )
-#define FMT_NOTFOUND        _( "Plugin type '%s' is not found." )
+#define FMT_UNIMPLEMENTED _( "Plugin '%s' does not implement the '%s' function." )
+#define FMT_NOTFOUND _( "Plugin type '%s' is not found." )
 
 
 // Some day plugins might be in separate DLL/DSOs, simply because of numbers of them
@@ -91,7 +91,7 @@ const wxString PCB_IO_MGR::ShowType( PCB_FILE_T aType )
 
     for( const auto& plugin : plugins )
     {
-        if ( plugin.m_type == aType )
+        if( plugin.m_type == aType )
             return plugin.m_name;
     }
 
@@ -120,11 +120,9 @@ bool PCB_IO_MGR::ImportPopulatesProjectSettings( PCB_FILE_T aFileType )
 {
     switch( aFileType )
     {
-    case ALLEGRO:
-        return true;
+    case ALLEGRO: return true;
 
-    default:
-        return false;
+    default: return false;
     }
 }
 
@@ -143,11 +141,9 @@ bool PCB_IO_MGR::ImportGeneratesProjectLibrary( PCB_FILE_T aFileType )
     case ALTIUM_CIRCUIT_MAKER:
     case ALTIUM_CIRCUIT_STUDIO:
     case ALLEGRO:
-    case TARGET3001:
-        return true;
+    case TARGET3001: return true;
 
-    default:
-        return false;
+    default: return false;
     }
 }
 
@@ -213,7 +209,7 @@ std::unique_ptr<BOARD> PCB_IO_MGR::Load( PCB_FILE_T aFileType, const wxString& a
 {
     IO_RELEASER<PCB_IO> pi( FindPlugin( aFileType ) );
 
-    if( pi )  // test pi->plugin
+    if( pi ) // test pi->plugin
     {
         pi->SetProgressReporter( aProgressReporter );
         return pi->LoadBoard( aFileName, aProperties, aProject );
@@ -230,7 +226,7 @@ void PCB_IO_MGR::Save( PCB_FILE_T aFileType, const wxString& aFileName, BOARD& a
 
     if( pi )
     {
-        pi->SaveBoard( aFileName, aBoard, aProperties );  // virtual
+        pi->SaveBoard( aFileName, aBoard, aProperties ); // virtual
         return;
     }
 
@@ -258,7 +254,7 @@ bool PCB_IO_MGR::ConvertLibrary( const std::map<std::string, UTF8>& aOldFileProp
         return false;
 
     wxArrayString fpNames;
-    wxFileName newFileName( aNewFilePath );
+    wxFileName    newFileName( aNewFilePath );
 
     if( newFileName.HasExt() )
     {
@@ -275,12 +271,12 @@ bool PCB_IO_MGR::ConvertLibrary( const std::map<std::string, UTF8>& aOldFileProp
     {
         bool bestEfforts = false; // throw on first error
         oldFilePI->FootprintEnumerate( fpNames, aOldFilePath, bestEfforts, &aOldFileProps );
-        std::map<std::string, UTF8> props { { "skip_cache_validation", "" } };
+        std::map<std::string, UTF8> props{ { "skip_cache_validation", "" } };
 
-        for ( const wxString& fpName : fpNames )
+        for( const wxString& fpName : fpNames )
         {
-            std::unique_ptr<const FOOTPRINT> fp( oldFilePI->GetEnumeratedFootprint( aOldFilePath, fpName,
-                                                                                    &aOldFileProps ) );
+            std::unique_ptr<const FOOTPRINT> fp(
+                    oldFilePI->GetEnumeratedFootprint( aOldFilePath, fpName, &aOldFileProps ) );
 
             try
             {
@@ -293,8 +289,7 @@ bool PCB_IO_MGR::ConvertLibrary( const std::map<std::string, UTF8>& aOldFileProp
                 // this can be just a illegal filename used for the footprint
                 if( aReporter )
                 {
-                    aReporter->Report( wxString::Format( "Footprint \"%s\" can't be saved. Skipped",
-                                                         fpName ),
+                    aReporter->Report( wxString::Format( "Footprint \"%s\" can't be saved. Skipped", fpName ),
                                        SEVERITY::RPT_SEVERITY_WARNING );
                 }
             }
@@ -304,10 +299,8 @@ bool PCB_IO_MGR::ConvertLibrary( const std::map<std::string, UTF8>& aOldFileProp
     {
         if( aReporter )
         {
-            aReporter->Report( wxString::Format( "Library '%s' Convert err: \"%s\"",
-                                                 aOldFilePath,
-                                                 io_err.What() ),
-                                SEVERITY::RPT_SEVERITY_ERROR );
+            aReporter->Report( wxString::Format( "Library '%s' Convert err: \"%s\"", aOldFilePath, io_err.What() ),
+                               SEVERITY::RPT_SEVERITY_ERROR );
         }
 
         return false;

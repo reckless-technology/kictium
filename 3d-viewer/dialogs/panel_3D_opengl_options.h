@@ -39,4 +39,4 @@ private:
 };
 
 
-#endif  // PANEL_3D_OPENGL_OPTIONS_H
+#endif // PANEL_3D_OPENGL_OPTIONS_H

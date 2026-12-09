@@ -27,10 +27,8 @@
 #include <wx/debug.h>
 
 
-HEADLESS_FOOTPRINT_CONTEXT::HEADLESS_FOOTPRINT_CONTEXT( std::unique_ptr<FOOTPRINT> aFootprint,
-                                                        const LIB_ID& aFPID,
-                                                        PROJECT* aProject,
-                                                        APP_SETTINGS_BASE* aSettings,
+HEADLESS_FOOTPRINT_CONTEXT::HEADLESS_FOOTPRINT_CONTEXT( std::unique_ptr<FOOTPRINT> aFootprint, const LIB_ID& aFPID,
+                                                        PROJECT* aProject, APP_SETTINGS_BASE* aSettings,
                                                         KIWAY* aKiway ) :
         m_board( std::make_unique<BOARD>() ),
         m_fpid( aFPID ),
@@ -95,8 +93,7 @@ bool HEADLESS_FOOTPRINT_CONTEXT::SaveFootprint( FOOTPRINT* aFootprint )
 }
 
 
-bool HEADLESS_FOOTPRINT_CONTEXT::SaveFootprintInLibrary( FOOTPRINT* aFootprint,
-                                                         const wxString& aLibraryName )
+bool HEADLESS_FOOTPRINT_CONTEXT::SaveFootprintInLibrary( FOOTPRINT* aFootprint, const wxString& aLibraryName )
 {
     if( !aFootprint )
         return false;

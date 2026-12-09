@@ -56,7 +56,7 @@ BOOST_AUTO_TEST_CASE( SwapPadsWithoutOffset )
     std::unique_ptr<FOOTPRINT> footprint = std::make_unique<FOOTPRINT>( &board );
 
     const VECTOR2I posA{ pcbIUScale.mmToIU( -1.5 ), 0 };
-    const VECTOR2I posB{ pcbIUScale.mmToIU( 0.0 ),  0 };
+    const VECTOR2I posB{ pcbIUScale.mmToIU( 0.0 ), 0 };
 
     std::unique_ptr<PAD> padA = makeRoundPad( footprint.get(), posA, { 0, 0 } );
     std::unique_ptr<PAD> padB = makeRoundPad( footprint.get(), posB, { 0, 0 } );

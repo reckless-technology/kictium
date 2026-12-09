@@ -26,7 +26,8 @@
 #include "dummy_block_3d.h"
 
 
-DUMMY_BLOCK::DUMMY_BLOCK( const BBOX_3D& aBBox ) : OBJECT_3D( OBJECT_3D_TYPE::DUMMYBLOCK )
+DUMMY_BLOCK::DUMMY_BLOCK( const BBOX_3D& aBBox ) :
+        OBJECT_3D( OBJECT_3D_TYPE::DUMMYBLOCK )
 {
     m_centroid = aBBox.GetCenter();
     m_bbox.Reset();
@@ -62,7 +63,7 @@ bool DUMMY_BLOCK::Intersect( const RAY& aRay, HITINFO& aHitInfo ) const
 }
 
 
-bool DUMMY_BLOCK::IntersectP(const RAY& aRay, float aMaxDistance ) const
+bool DUMMY_BLOCK::IntersectP( const RAY& aRay, float aMaxDistance ) const
 {
     float t;
 

@@ -27,13 +27,11 @@
 #include <sch_commit.h>
 
 
-DIALOG_JUNCTION_PROPS::DIALOG_JUNCTION_PROPS( SCH_EDIT_FRAME* aParent,
-                                              std::deque<SCH_JUNCTION*>& aJunctions ) :
-          DIALOG_JUNCTION_PROPS_BASE( aParent ),
-          m_frame( aParent ),
-          m_junctions( aJunctions ),
-          m_diameter( aParent, m_staticTextDiameter, m_textCtrlDiameter,
-                      m_staticTextDiameterUnits, true )
+DIALOG_JUNCTION_PROPS::DIALOG_JUNCTION_PROPS( SCH_EDIT_FRAME* aParent, std::deque<SCH_JUNCTION*>& aJunctions ) :
+        DIALOG_JUNCTION_PROPS_BASE( aParent ),
+        m_frame( aParent ),
+        m_junctions( aJunctions ),
+        m_diameter( aParent, m_staticTextDiameter, m_textCtrlDiameter, m_staticTextDiameterUnits, true )
 {
     m_colorSwatch->SetDefaultColor( COLOR4D::UNSPECIFIED );
 
@@ -57,10 +55,10 @@ bool DIALOG_JUNCTION_PROPS::TransferDataToWindow()
     auto firstJunction = m_junctions.front();
 
     if( std::all_of( m_junctions.begin() + 1, m_junctions.end(),
-            [&]( const SCH_JUNCTION* r )
-            {
-                return r->GetDiameter() == firstJunction->GetDiameter();
-            } ) )
+                     [&]( const SCH_JUNCTION* r )
+                     {
+                         return r->GetDiameter() == firstJunction->GetDiameter();
+                     } ) )
     {
         m_diameter.SetValue( firstJunction->GetDiameter() );
     }
@@ -70,10 +68,10 @@ bool DIALOG_JUNCTION_PROPS::TransferDataToWindow()
     }
 
     if( std::all_of( m_junctions.begin() + 1, m_junctions.end(),
-            [&]( const SCH_JUNCTION* r )
-            {
-                return r->GetColor() == firstJunction->GetColor();
-            } ) )
+                     [&]( const SCH_JUNCTION* r )
+                     {
+                         return r->GetColor() == firstJunction->GetColor();
+                     } ) )
     {
         m_colorSwatch->SetSwatchColor( firstJunction->GetColor(), false );
     }

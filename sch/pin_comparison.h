@@ -27,30 +27,30 @@
 
 struct PIN_ALTERNATE
 {
-    wxString m_Name;
-    GRAPHIC_PINSHAPE m_Shape;
+    wxString           m_Name;
+    GRAPHIC_PINSHAPE   m_Shape;
     ELECTRICAL_PINTYPE m_Type;
-    bool operator==( const PIN_ALTERNATE& ) const = default;
+    bool               operator==( const PIN_ALTERNATE& ) const = default;
 };
 
 /** Owned library-pin inputs; no parent, layout cache or schematic pointers. */
 struct PIN_COMPARISON_DATA
 {
-    int unit = 0;
-    int bodyStyle = 0;
-    bool isPrivate = false;
-    VECTOR2I position;
-    wxString number;
-    wxString name;
-    std::optional<int> length;
-    PIN_ORIENTATION orientation = PIN_ORIENTATION::PIN_RIGHT;
-    GRAPHIC_PINSHAPE shape = GRAPHIC_PINSHAPE::LINE;
-    ELECTRICAL_PINTYPE type = ELECTRICAL_PINTYPE::PT_UNSPECIFIED;
-    std::optional<bool> hidden;
-    std::optional<int> numberTextSize;
-    std::optional<int> nameTextSize;
+    int                               unit = 0;
+    int                               bodyStyle = 0;
+    bool                              isPrivate = false;
+    VECTOR2I                          position;
+    wxString                          number;
+    wxString                          name;
+    std::optional<int>                length;
+    PIN_ORIENTATION                   orientation = PIN_ORIENTATION::PIN_RIGHT;
+    GRAPHIC_PINSHAPE                  shape = GRAPHIC_PINSHAPE::LINE;
+    ELECTRICAL_PINTYPE                type = ELECTRICAL_PINTYPE::PT_UNSPECIFIED;
+    std::optional<bool>               hidden;
+    std::optional<int>                numberTextSize;
+    std::optional<int>                nameTextSize;
     std::map<wxString, PIN_ALTERNATE> alternates;
 
-    int Compare( const PIN_COMPARISON_DATA& aOther, int aCompareFlags ) const;
+    int  Compare( const PIN_COMPARISON_DATA& aOther, int aCompareFlags ) const;
     bool operator==( const PIN_COMPARISON_DATA& ) const = default;
 };

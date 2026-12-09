@@ -29,8 +29,7 @@
 
 struct DRC_KEEPOUT_TEST_FIXTURE
 {
-    DRC_KEEPOUT_TEST_FIXTURE()
-    {}
+    DRC_KEEPOUT_TEST_FIXTURE() {}
 
     SETTINGS_MANAGER       m_settingsManager;
     std::unique_ptr<BOARD> m_board;
@@ -61,7 +60,8 @@ BOOST_FIXTURE_TEST_CASE( DRCKeepoutDisallowViasAndTracks, DRC_KEEPOUT_TEST_FIXTU
     bds.m_DRCSeverities[DRCE_ALLOWED_ITEMS] = SEVERITY::RPT_SEVERITY_ERROR;
 
     bds.m_DRCEngine->SetViolationHandler(
-            [&]( const std::shared_ptr<DRC_ITEM>& aItem, const VECTOR2I& aPos [[maybe_unused]], int aLayer [[maybe_unused]],
+            [&]( const std::shared_ptr<DRC_ITEM>& aItem, const VECTOR2I& aPos [[maybe_unused]],
+                 int                                       aLayer [[maybe_unused]],
                  const std::function<void( PCB_MARKER* )>& aPathGenerator [[maybe_unused]] )
             {
                 if( aItem->GetErrorCode() == DRCE_ALLOWED_ITEMS )
@@ -89,22 +89,18 @@ BOOST_FIXTURE_TEST_CASE( DRCKeepoutDisallowViasAndTracks, DRC_KEEPOUT_TEST_FIXTU
 
         switch( resolved->Type() )
         {
-        case PCB_VIA_T:   viaViolations++;   break;
+        case PCB_VIA_T: viaViolations++; break;
         case PCB_TRACE_T: trackViolations++; break;
-        default:                             break;
+        default: break;
         }
     }
 
     // Expect exact counts so that duplicate-marker regressions are caught.
-    BOOST_CHECK_MESSAGE( viaViolations == 2,
-                        "Expected exactly 2 via keepout violations, got "
-                                << viaViolations << " (total: " << violations.size() << ")" );
-    BOOST_CHECK_MESSAGE( trackViolations == 1,
-                        "Expected exactly 1 track keepout violation, got "
-                                << trackViolations );
+    BOOST_CHECK_MESSAGE( viaViolations == 2, "Expected exactly 2 via keepout violations, got "
+                                                     << viaViolations << " (total: " << violations.size() << ")" );
+    BOOST_CHECK_MESSAGE( trackViolations == 1, "Expected exactly 1 track keepout violation, got " << trackViolations );
     BOOST_CHECK_MESSAGE( violations.size() == 3,
-                        "Expected exactly 3 DRCE_ALLOWED_ITEMS violations, got "
-                                << violations.size() );
+                         "Expected exactly 3 DRCE_ALLOWED_ITEMS violations, got " << violations.size() );
 
     if( viaViolations != 2 || trackViolations != 1 || violations.size() != 3 )
     {
@@ -142,7 +138,8 @@ BOOST_FIXTURE_TEST_CASE( DRCKeepoutFootprintExcludesItself, DRC_KEEPOUT_TEST_FIX
     bds.m_DRCSeverities[DRCE_ALLOWED_ITEMS] = SEVERITY::RPT_SEVERITY_ERROR;
 
     bds.m_DRCEngine->SetViolationHandler(
-            [&]( const std::shared_ptr<DRC_ITEM>& aItem, const VECTOR2I& aPos [[maybe_unused]], int aLayer [[maybe_unused]],
+            [&]( const std::shared_ptr<DRC_ITEM>& aItem, const VECTOR2I& aPos [[maybe_unused]],
+                 int                                       aLayer [[maybe_unused]],
                  const std::function<void( PCB_MARKER* )>& aPathGenerator [[maybe_unused]] )
             {
                 if( aItem->GetErrorCode() != DRCE_ALLOWED_ITEMS )
@@ -156,9 +153,8 @@ BOOST_FIXTURE_TEST_CASE( DRCKeepoutFootprintExcludesItself, DRC_KEEPOUT_TEST_FIX
 
     bds.m_DRCEngine->RunTests( EDA_UNITS::MM, true, false );
 
-    BOOST_CHECK_MESSAGE( footprintViolations == 0,
-                         "Footprint flagged by its own keepout, got "
-                                 << footprintViolations << " footprint keepout violations" );
+    BOOST_CHECK_MESSAGE( footprintViolations == 0, "Footprint flagged by its own keepout, got "
+                                                           << footprintViolations << " footprint keepout violations" );
 }
 
 
@@ -191,7 +187,8 @@ BOOST_FIXTURE_TEST_CASE( DRCKeepoutNoClearanceInflation, DRC_KEEPOUT_TEST_FIXTUR
     bds.m_DRCSeverities[DRCE_ALLOWED_ITEMS] = SEVERITY::RPT_SEVERITY_ERROR;
 
     bds.m_DRCEngine->SetViolationHandler(
-            [&]( const std::shared_ptr<DRC_ITEM>& aItem, const VECTOR2I& aPos [[maybe_unused]], int aLayer [[maybe_unused]],
+            [&]( const std::shared_ptr<DRC_ITEM>& aItem, const VECTOR2I& aPos [[maybe_unused]],
+                 int                                       aLayer [[maybe_unused]],
                  const std::function<void( PCB_MARKER* )>& aPathGenerator [[maybe_unused]] )
             {
                 if( aItem->GetErrorCode() == DRCE_ALLOWED_ITEMS )
@@ -202,8 +199,8 @@ BOOST_FIXTURE_TEST_CASE( DRCKeepoutNoClearanceInflation, DRC_KEEPOUT_TEST_FIXTUR
 
     if( !violations.empty() )
     {
-        UNITS_PROVIDER            unitsProvider( pcbIUScale, EDA_UNITS::MM );
-        BOARD_RC_ITEM_RESOLVER    resolver( *m_board );
+        UNITS_PROVIDER         unitsProvider( pcbIUScale, EDA_UNITS::MM );
+        BOARD_RC_ITEM_RESOLVER resolver( *m_board );
 
         for( const DRC_ITEM& item : violations )
             BOOST_TEST_MESSAGE( item.ShowReport( &unitsProvider, RPT_SEVERITY_ERROR, resolver ) );

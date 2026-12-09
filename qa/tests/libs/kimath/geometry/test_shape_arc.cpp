@@ -69,25 +69,23 @@ static void CheckArcGeom( const SHAPE_ARC& aArc, const ARC_PROPERTIES& aProps, c
     const int pos_tol = 1;
 
     BOOST_CHECK_PREDICATE( KI_TEST::IsVecWithinTol<VECTOR2I>,
-            ( aProps.m_start_point )( aProps.m_start_point )( pos_tol ) );
+                           ( aProps.m_start_point )( aProps.m_start_point )( pos_tol ) );
+
+    BOOST_CHECK_PREDICATE( KI_TEST::IsVecWithinTol<VECTOR2I>, ( aArc.GetP1() )( aProps.m_end_point )( pos_tol ) );
 
     BOOST_CHECK_PREDICATE( KI_TEST::IsVecWithinTol<VECTOR2I>,
-            ( aArc.GetP1() )( aProps.m_end_point )( pos_tol ) );
-
-    BOOST_CHECK_PREDICATE( KI_TEST::IsVecWithinTol<VECTOR2I>,
-            ( aArc.GetCenter() )( aProps.m_center_point )( aSynErrIU ) );
+                           ( aArc.GetCenter() )( aProps.m_center_point )( aSynErrIU ) );
 
     BOOST_CHECK_PREDICATE( KI_TEST::IsWithinWrapped<double>,
-            ( aArc.GetCentralAngle().AsDegrees() )( aProps.m_center_angle )( 360.0 )( angle_tol_deg ) );
+                           ( aArc.GetCentralAngle().AsDegrees() )( aProps.m_center_angle )( 360.0 )( angle_tol_deg ) );
 
     BOOST_CHECK_PREDICATE( KI_TEST::IsWithinWrapped<double>,
-            ( aArc.GetStartAngle().AsDegrees() )( aProps.m_start_angle )( 360.0 )( angle_tol_deg ) );
+                           ( aArc.GetStartAngle().AsDegrees() )( aProps.m_start_angle )( 360.0 )( angle_tol_deg ) );
 
     BOOST_CHECK_PREDICATE( KI_TEST::IsWithinWrapped<double>,
-            ( aArc.GetEndAngle().AsDegrees() )( aProps.m_end_angle )( 360.0 )( angle_tol_deg ) );
+                           ( aArc.GetEndAngle().AsDegrees() )( aProps.m_end_angle )( 360.0 )( angle_tol_deg ) );
 
-    BOOST_CHECK_PREDICATE( KI_TEST::IsWithin<double>,
-            ( aArc.GetRadius() )( aProps.m_radius )( aSynErrIU ) );
+    BOOST_CHECK_PREDICATE( KI_TEST::IsWithin<double>, ( aArc.GetRadius() )( aProps.m_radius )( aSynErrIU ) );
 
     // Angle normalization contracts
     BOOST_TEST( aArc.GetStartAngle().AsDegrees() >= 0.0 );
@@ -102,17 +100,14 @@ static void CheckArcGeom( const SHAPE_ARC& aArc, const ARC_PROPERTIES& aProps, c
     /// Check the chord agrees
     const SEG chord = aArc.GetChord();
 
-    BOOST_CHECK_PREDICATE( KI_TEST::IsVecWithinTol<VECTOR2I>,
-            ( chord.A )( aProps.m_start_point )( pos_tol ) );
+    BOOST_CHECK_PREDICATE( KI_TEST::IsVecWithinTol<VECTOR2I>, ( chord.A )( aProps.m_start_point )( pos_tol ) );
 
-    BOOST_CHECK_PREDICATE( KI_TEST::IsVecWithinTol<VECTOR2I>,
-            ( chord.B )( aProps.m_end_point )( pos_tol ) );
+    BOOST_CHECK_PREDICATE( KI_TEST::IsVecWithinTol<VECTOR2I>, ( chord.B )( aProps.m_end_point )( pos_tol ) );
 
     /// All arcs are solid
     BOOST_CHECK_EQUAL( aArc.IsSolid(), true );
 
-    BOOST_CHECK_PREDICATE( KI_TEST::IsBoxWithinTol<BOX2I>,
-            ( aArc.BBox() )( aProps.m_bbox )( pos_tol ) );
+    BOOST_CHECK_PREDICATE( KI_TEST::IsBoxWithinTol<BOX2I>, ( aArc.BBox() )( aProps.m_bbox )( pos_tol ) );
 
     /// Collisions will be checked elsewhere.
 }
@@ -152,14 +147,7 @@ BOOST_AUTO_TEST_CASE( NullCtor )
     BOOST_CHECK_EQUAL( arc.GetWidth(), 0 );
 
     static ARC_PROPERTIES null_props{
-        { 0, 0 },
-        { 0, 0 },
-        { 0, 0 },
-        0,
-        0,
-        0,
-        0,
-        {},
+        { 0, 0 }, { 0, 0 }, { 0, 0 }, 0, 0, 0, 0, {},
     };
 
     CheckArc( arc, null_props );
@@ -449,7 +437,6 @@ BOOST_DATA_TEST_CASE( BasicCPAGeom, boost::unit_test::data::make( arc_cases ), c
 }
 
 
-
 /**
  * Info to set up an arc by tangent to two segments and a radius
  */
@@ -475,63 +462,57 @@ struct ARC_TTR_CASE : public KI_TEST::NAMED_CASE
 
 
 static const std::vector<ARC_TTR_CASE> arc_ttr_cases = {
-    {
-            { "90 degree segments intersecting" },
-            {
-                    { 0, 0, 0, 1000 },
-                    { 0, 0, 1000, 0 },
-                    1000,
-            },
-            0,
-            {
-                    { 1000, 1000 },
-                    { 0, 1000 },    //start on first segment
-                    { 1000, 0 },    //end on second segment
-                    90,             //positive angle due to start/end
-                    180,
-                    270,
-                    1000,
-                    { { 0, 0 }, { 1000, 1000 } },
-            }
-    },
-    {
-            { "45 degree segments intersecting" },
-            {
-                    { 0, 0, 0, 1000 },
-                    { 0, 0, 1000, 1000 },
-                    1000,
-            },
-            0,
-            {
-                    { 1000, 2414 },
-                    { 0, 2414 },       //start on first segment
-                    { 1707, 1707 },    //end on second segment
-                    135,               //positive angle due to start/end
-                    180,
-                    315,
-                    1000,
-                    { { 0, 1414 }, { 1707, 1000 } },
-            }
-    },
-    {
-            { "135 degree segments intersecting" },
-            {
-                    { 0, 0, 0, 1000 },
-                    { 0, 0, 1000, -1000 },
-                    1000,
-            },
-            0,
-            {
-                    { 1000, 414 },
-                    { 0, 414 },       //start on first segment ( radius * tan(45 /2) )
-                    { 293, -293 },    //end on second segment (radius * 1-cos(45)) )
-                    45,               //positive angle due to start/end
-                    180,
-                    225,
-                    1000,
-                    { { 0, -293 }, { 293, 707 } },
-            }
-    }
+    { { "90 degree segments intersecting" },
+      {
+              { 0, 0, 0, 1000 },
+              { 0, 0, 1000, 0 },
+              1000,
+      },
+      0,
+      {
+              { 1000, 1000 },
+              { 0, 1000 }, //start on first segment
+              { 1000, 0 }, //end on second segment
+              90,          //positive angle due to start/end
+              180,
+              270,
+              1000,
+              { { 0, 0 }, { 1000, 1000 } },
+      } },
+    { { "45 degree segments intersecting" },
+      {
+              { 0, 0, 0, 1000 },
+              { 0, 0, 1000, 1000 },
+              1000,
+      },
+      0,
+      {
+              { 1000, 2414 },
+              { 0, 2414 },    //start on first segment
+              { 1707, 1707 }, //end on second segment
+              135,            //positive angle due to start/end
+              180,
+              315,
+              1000,
+              { { 0, 1414 }, { 1707, 1000 } },
+      } },
+    { { "135 degree segments intersecting" },
+      {
+              { 0, 0, 0, 1000 },
+              { 0, 0, 1000, -1000 },
+              1000,
+      },
+      0,
+      {
+              { 1000, 414 },
+              { 0, 414 },    //start on first segment ( radius * tan(45 /2) )
+              { 293, -293 }, //end on second segment (radius * 1-cos(45)) )
+              45,            //positive angle due to start/end
+              180,
+              225,
+              1000,
+              { { 0, -293 }, { 293, 707 } },
+      } }
 
 
 };
@@ -541,8 +522,8 @@ BOOST_DATA_TEST_CASE( BasicTTRGeom, boost::unit_test::data::make( arc_ttr_cases 
 {
     for( int testCase = 0; testCase < 8; ++testCase )
     {
-        SEG            seg1  = c.m_geom.m_segment_1;
-        SEG            seg2  = c.m_geom.m_segment_2;
+        SEG            seg1 = c.m_geom.m_segment_1;
+        SEG            seg2 = c.m_geom.m_segment_2;
         ARC_PROPERTIES props = c.m_properties;
 
         if( testCase > 3 )
@@ -552,10 +533,10 @@ BOOST_DATA_TEST_CASE( BasicTTRGeom, boost::unit_test::data::make( arc_ttr_cases 
             seg2 = c.m_geom.m_segment_1;
 
             //The result should swap start and end points and invert the angles:
-            props.m_end_point    = c.m_properties.m_start_point;
-            props.m_start_point  = c.m_properties.m_end_point;
-            props.m_start_angle  = c.m_properties.m_end_angle;
-            props.m_end_angle    = c.m_properties.m_start_angle;
+            props.m_end_point = c.m_properties.m_start_point;
+            props.m_start_point = c.m_properties.m_end_point;
+            props.m_start_angle = c.m_properties.m_end_angle;
+            props.m_end_angle = c.m_properties.m_start_angle;
             props.m_center_angle = -c.m_properties.m_center_angle;
         }
 
@@ -572,12 +553,11 @@ BOOST_DATA_TEST_CASE( BasicTTRGeom, boost::unit_test::data::make( arc_ttr_cases 
         {
             //Swap start and end points for seg2
             VECTOR2I temp = seg2.A;
-            seg2.A        = seg2.B;
-            seg2.B        = temp;
+            seg2.A = seg2.B;
+            seg2.B = temp;
         }
 
-        const auto this_arc = SHAPE_ARC{ seg1, seg2,
-            c.m_geom.m_radius, c.m_width };
+        const auto this_arc = SHAPE_ARC{ seg1, seg2, c.m_geom.m_radius, c.m_width };
 
         // Error of 4 IU permitted for the center and radius calculation
         CheckArc( this_arc, props, SHAPE_ARC::MIN_PRECISION_IU );
@@ -609,7 +589,6 @@ struct ARC_SEC_CASE : public KI_TEST::NAMED_CASE
 };
 
 
-
 static const std::vector<ARC_SEC_CASE> arc_sec_cases = {
     { { "180 deg, clockwise" }, { { 100, 0 }, { 0, 0 }, { 50, 0 } }, true, { 50, -50 } },
     { { "180 deg, anticlockwise" }, { { 100, 0 }, { 0, 0 }, { 50, 0 } }, false, { 50, 50 } },
@@ -636,22 +615,28 @@ BOOST_DATA_TEST_CASE( BasicSECGeom, boost::unit_test::data::make( arc_sec_cases 
 
 struct ARC_CICLE_COLLIDE_CASE : public KI_TEST::NAMED_CASE
 {
-    ARC_START_MID_END   m_geom;
-    int                 m_arc_clearance;
-    VECTOR2I            m_circle_center;
-    int                 m_circle_radius;
-    bool                m_exp_result;
-    int                 m_exp_distance;
+    ARC_START_MID_END m_geom;
+    int               m_arc_clearance;
+    VECTOR2I          m_circle_center;
+    int               m_circle_radius;
+    bool              m_exp_result;
+    int               m_exp_distance;
 };
 
 static const std::vector<ARC_CICLE_COLLIDE_CASE> arc_circle_collide_cases = {
-    { { " Issue 20336, large arc" }, { { 183000000, 65710001}, {150496913, 147587363},{116291153, 66406583}}, 2000000 / 2, {116300000, 133100000}, 300000, true, 53319 }
+    { { " Issue 20336, large arc" },
+      { { 183000000, 65710001 }, { 150496913, 147587363 }, { 116291153, 66406583 } },
+      2000000 / 2,
+      { 116300000, 133100000 },
+      300000,
+      true,
+      53319 }
 };
 
 
 BOOST_DATA_TEST_CASE( CollideCircle, boost::unit_test::data::make( arc_circle_collide_cases ), c )
 {
-    SHAPE_ARC arc( c.m_geom.m_start_point, c.m_geom.m_mid_point, c.m_geom.m_end_point, 0 );
+    SHAPE_ARC    arc( c.m_geom.m_start_point, c.m_geom.m_mid_point, c.m_geom.m_end_point, 0 );
     SHAPE_CIRCLE circle( c.m_circle_center, c.m_circle_radius );
 
     // Test a zero width arc (distance should equal the clearance)
@@ -689,44 +674,54 @@ struct ARC_PT_COLLIDE_CASE : public KI_TEST::NAMED_CASE
 
 static const std::vector<ARC_PT_COLLIDE_CASE> arc_pt_collide_cases = {
     { { " 270deg, 0 cl, 0   deg    " }, { { 0, 0 }, { 100, 0 }, 270.0 }, 0, { 100, 0 }, true, 0 },
-    { { " 270deg, 0 cl, 90  deg    " }, { { 0, 0 }, { 100, 0 },  270.0 }, 0, { 0, 100 }, true, 0 },
-    { { " 270deg, 0 cl, 180 deg    " }, { { 0, 0 }, { 100, 0 },  270.0 }, 0, { -100, 0 }, true, 0 },
-    { { " 270deg, 0 cl, 270 deg    " }, { { 0, 0 }, { 100, 0 },  270.0 }, 0, { 0, -100 }, true, 0 },
-    { { " 270deg, 0 cl, 45  deg    " }, { { 0, 0 }, { 100, 0 },  270.0 }, 0, { 71, 71 }, true, 0 },
-    { { " 270deg, 0 cl, -45 deg    " }, { { 0, 0 }, { 100, 0 },  270.0 }, 0, { 71, -71 }, false, -1 },
+    { { " 270deg, 0 cl, 90  deg    " }, { { 0, 0 }, { 100, 0 }, 270.0 }, 0, { 0, 100 }, true, 0 },
+    { { " 270deg, 0 cl, 180 deg    " }, { { 0, 0 }, { 100, 0 }, 270.0 }, 0, { -100, 0 }, true, 0 },
+    { { " 270deg, 0 cl, 270 deg    " }, { { 0, 0 }, { 100, 0 }, 270.0 }, 0, { 0, -100 }, true, 0 },
+    { { " 270deg, 0 cl, 45  deg    " }, { { 0, 0 }, { 100, 0 }, 270.0 }, 0, { 71, 71 }, true, 0 },
+    { { " 270deg, 0 cl, -45 deg    " }, { { 0, 0 }, { 100, 0 }, 270.0 }, 0, { 71, -71 }, false, -1 },
     { { "-270deg, 0 cl, 0   deg    " }, { { 0, 0 }, { 100, 0 }, -270.0 }, 0, { 100, 0 }, true, 0 },
     { { "-270deg, 0 cl, 90  deg    " }, { { 0, 0 }, { 100, 0 }, -270.0 }, 0, { 0, 100 }, true, 0 },
     { { "-270deg, 0 cl, 180 deg    " }, { { 0, 0 }, { 100, 0 }, -270.0 }, 0, { -100, 0 }, true, 0 },
     { { "-270deg, 0 cl, 270 deg    " }, { { 0, 0 }, { 100, 0 }, -270.0 }, 0, { 0, -100 }, true, 0 },
     { { "-270deg, 0 cl, 45  deg    " }, { { 0, 0 }, { 100, 0 }, -270.0 }, 0, { 71, 71 }, false, -1 },
     { { "-270deg, 0 cl, -45 deg    " }, { { 0, 0 }, { 100, 0 }, -270.0 }, 0, { 71, -71 }, true, 0 },
-    { { " 270deg, 5 cl, 0   deg, 5 pos X" }, { { 0, 0 }, { 100, 0 },  270.0 }, 5, { 105, 0 }, true, 5 },
-    { { " 270deg, 5 cl, 0  deg, 5 pos Y" }, { { 0, 0 }, { 100, 0 },  270.0 }, 5, { 100, -5 }, true, 5 },
-    { { " 270deg, 5 cl, 90  deg, 5 pos" }, { { 0, 0 }, { 100, 0 },  270.0 }, 5, { 0, 105 }, true, 5 },
-    { { " 270deg, 5 cl, 180 deg, 5 pos" }, { { 0, 0 }, { 100, 0 },  270.0 }, 5, { -105, 0 }, true, 5 },
-    { { " 270deg, 5 cl, 270 deg, 5 pos" }, { { 0, 0 }, { 100, 0 },  270.0 }, 5, { 0, -105 }, true, 5 },
-    { { " 270deg, 5 cl, 0   deg, 5 neg" }, { { 0, 0 }, { 100, 0 },  270.0 }, 5, { 105, 0 }, true, 5 },
-    { { " 270deg, 5 cl, 90  deg, 5 neg" }, { { 0, 0 }, { 100, 0 },  270.0 }, 5, { 0, 105 }, true, 5 },
-    { { " 270deg, 5 cl, 180 deg, 5 neg" }, { { 0, 0 }, { 100, 0 },  270.0 }, 5, { -105, 0 }, true, 5 },
-    { { " 270deg, 5 cl, 270 deg, 5 neg" }, { { 0, 0 }, { 100, 0 },  270.0 }, 5, { 0, -105 }, true, 5 },
-    { { " 270deg, 5 cl, 45  deg, 5 pos" }, { { 0, 0 }, { 100, 0 },  270.0 }, 5, { 74, 75 }, true, 5 }, // 74.246, -74.246
-    { { " 270deg, 5 cl, -45 deg, 5 pos" }, { { 0, 0 }, { 100, 0 },  270.0 }, 5, { 74, -75 }, false, -1 }, //74.246, -74.246
-    { { " 270deg, 5 cl, 45  deg, 5 neg" }, { { 0, 0 }, { 100, 0 },  270.0 }, 5, { 67, 67 }, true, 5 }, // 67.17, 67.17
-    { { " 270deg, 5 cl, -45 deg, 5 neg" }, { { 0, 0 }, { 100, 0 },  270.0 }, 5, { 67, -67 }, false, -1 }, // 67.17, -67.17
-    { { " 270deg, 4 cl, 0   deg pos" }, { { 0, 0 }, { 100, 0 },  270.0 }, 4, { 105, 0 }, false, -1 },
-    { { " 270deg, 4 cl, 90  deg pos" }, { { 0, 0 }, { 100, 0 },  270.0 }, 4, { 0, 105 }, false, -1 },
-    { { " 270deg, 4 cl, 180 deg pos" }, { { 0, 0 }, { 100, 0 },  270.0 }, 4, { -105, 0 }, false, -1 },
-    { { " 270deg, 4 cl, 270 deg pos" }, { { 0, 0 }, { 100, 0 },  270.0 }, 4, { 0, -105 }, false, -1 },
-    { { "  90deg, 0 cl,   0 deg    " }, { { 0, 0 }, { 71, -71 },  90.0 }, 0, { 71, -71 }, true, 0 },
-    { { "  90deg, 0 cl,  45 deg    " }, { { 0, 0 }, { 71, -71 },  90.0 }, 0, { 100, 0 }, true, 0 },
-    { { "  90deg, 0 cl,  90 deg    " }, { { 0, 0 }, { 71, -71 },  90.0 }, 0, { 71, 71 }, true, 0 },
-    { { "  90deg, 0 cl, 135 deg    " }, { { 0, 0 }, { 71, -71 },  90.0 }, 0, { 0, -100 }, false, -1 },
-    { { "  90deg, 0 cl, -45 deg    " }, { { 0, 0 }, { 71, -71 },  90.0 }, 0, { 0,  100 }, false, -1 },
-    { { " -90deg, 0 cl,   0 deg    " }, { { 0, 0 }, { 71,  71 }, -90.0 }, 0, { 71, -71 }, true, 0 },
-    { { " -90deg, 0 cl,  45 deg    " }, { { 0, 0 }, { 71,  71 }, -90.0 }, 0, { 100, 0 }, true, 0 },
-    { { " -90deg, 0 cl,  90 deg    " }, { { 0, 0 }, { 71,  71 }, -90.0 }, 0, { 71, 71 }, true, 0 },
-    { { " -90deg, 0 cl, 135 deg    " }, { { 0, 0 }, { 71,  71 }, -90.0 }, 0, { 0, -100 }, false, -1 },
-    { { " -90deg, 0 cl, -45 deg    " }, { { 0, 0 }, { 71,  71 }, -90.0 }, 0, { 0,  100 }, false, -1 },
+    { { " 270deg, 5 cl, 0   deg, 5 pos X" }, { { 0, 0 }, { 100, 0 }, 270.0 }, 5, { 105, 0 }, true, 5 },
+    { { " 270deg, 5 cl, 0  deg, 5 pos Y" }, { { 0, 0 }, { 100, 0 }, 270.0 }, 5, { 100, -5 }, true, 5 },
+    { { " 270deg, 5 cl, 90  deg, 5 pos" }, { { 0, 0 }, { 100, 0 }, 270.0 }, 5, { 0, 105 }, true, 5 },
+    { { " 270deg, 5 cl, 180 deg, 5 pos" }, { { 0, 0 }, { 100, 0 }, 270.0 }, 5, { -105, 0 }, true, 5 },
+    { { " 270deg, 5 cl, 270 deg, 5 pos" }, { { 0, 0 }, { 100, 0 }, 270.0 }, 5, { 0, -105 }, true, 5 },
+    { { " 270deg, 5 cl, 0   deg, 5 neg" }, { { 0, 0 }, { 100, 0 }, 270.0 }, 5, { 105, 0 }, true, 5 },
+    { { " 270deg, 5 cl, 90  deg, 5 neg" }, { { 0, 0 }, { 100, 0 }, 270.0 }, 5, { 0, 105 }, true, 5 },
+    { { " 270deg, 5 cl, 180 deg, 5 neg" }, { { 0, 0 }, { 100, 0 }, 270.0 }, 5, { -105, 0 }, true, 5 },
+    { { " 270deg, 5 cl, 270 deg, 5 neg" }, { { 0, 0 }, { 100, 0 }, 270.0 }, 5, { 0, -105 }, true, 5 },
+    { { " 270deg, 5 cl, 45  deg, 5 pos" }, { { 0, 0 }, { 100, 0 }, 270.0 }, 5, { 74, 75 }, true, 5 }, // 74.246, -74.246
+    { { " 270deg, 5 cl, -45 deg, 5 pos" },
+      { { 0, 0 }, { 100, 0 }, 270.0 },
+      5,
+      { 74, -75 },
+      false,
+      -1 },                                                                                           //74.246, -74.246
+    { { " 270deg, 5 cl, 45  deg, 5 neg" }, { { 0, 0 }, { 100, 0 }, 270.0 }, 5, { 67, 67 }, true, 5 }, // 67.17, 67.17
+    { { " 270deg, 5 cl, -45 deg, 5 neg" },
+      { { 0, 0 }, { 100, 0 }, 270.0 },
+      5,
+      { 67, -67 },
+      false,
+      -1 }, // 67.17, -67.17
+    { { " 270deg, 4 cl, 0   deg pos" }, { { 0, 0 }, { 100, 0 }, 270.0 }, 4, { 105, 0 }, false, -1 },
+    { { " 270deg, 4 cl, 90  deg pos" }, { { 0, 0 }, { 100, 0 }, 270.0 }, 4, { 0, 105 }, false, -1 },
+    { { " 270deg, 4 cl, 180 deg pos" }, { { 0, 0 }, { 100, 0 }, 270.0 }, 4, { -105, 0 }, false, -1 },
+    { { " 270deg, 4 cl, 270 deg pos" }, { { 0, 0 }, { 100, 0 }, 270.0 }, 4, { 0, -105 }, false, -1 },
+    { { "  90deg, 0 cl,   0 deg    " }, { { 0, 0 }, { 71, -71 }, 90.0 }, 0, { 71, -71 }, true, 0 },
+    { { "  90deg, 0 cl,  45 deg    " }, { { 0, 0 }, { 71, -71 }, 90.0 }, 0, { 100, 0 }, true, 0 },
+    { { "  90deg, 0 cl,  90 deg    " }, { { 0, 0 }, { 71, -71 }, 90.0 }, 0, { 71, 71 }, true, 0 },
+    { { "  90deg, 0 cl, 135 deg    " }, { { 0, 0 }, { 71, -71 }, 90.0 }, 0, { 0, -100 }, false, -1 },
+    { { "  90deg, 0 cl, -45 deg    " }, { { 0, 0 }, { 71, -71 }, 90.0 }, 0, { 0, 100 }, false, -1 },
+    { { " -90deg, 0 cl,   0 deg    " }, { { 0, 0 }, { 71, 71 }, -90.0 }, 0, { 71, -71 }, true, 0 },
+    { { " -90deg, 0 cl,  45 deg    " }, { { 0, 0 }, { 71, 71 }, -90.0 }, 0, { 100, 0 }, true, 0 },
+    { { " -90deg, 0 cl,  90 deg    " }, { { 0, 0 }, { 71, 71 }, -90.0 }, 0, { 71, 71 }, true, 0 },
+    { { " -90deg, 0 cl, 135 deg    " }, { { 0, 0 }, { 71, 71 }, -90.0 }, 0, { 0, -100 }, false, -1 },
+    { { " -90deg, 0 cl, -45 deg    " }, { { 0, 0 }, { 71, 71 }, -90.0 }, 0, { 0, 100 }, false, -1 },
     { { "issue 11358 collide" },
       { { 119888000, 60452000 }, { 120904000, 60452000 }, 360.0 },
       0,
@@ -744,15 +739,13 @@ static const std::vector<ARC_PT_COLLIDE_CASE> arc_pt_collide_cases = {
 
 BOOST_DATA_TEST_CASE( CollidePt, boost::unit_test::data::make( arc_pt_collide_cases ), c )
 {
-    SHAPE_ARC arc( c.m_geom.m_center_point, c.m_geom.m_start_point,
-                    EDA_ANGLE( c.m_geom.m_center_angle, DEGREES_T ) );
+    SHAPE_ARC arc( c.m_geom.m_center_point, c.m_geom.m_start_point, EDA_ANGLE( c.m_geom.m_center_angle, DEGREES_T ) );
 
     // Test a zero width arc (distance should equal the clearance)
     BOOST_TEST_CONTEXT( "Test Clearance" )
     {
         int dist = -1;
-        BOOST_CHECK_EQUAL( arc.Collide( c.m_point, c.m_arc_clearance, &dist ),
-                            c.m_exp_result );
+        BOOST_CHECK_EQUAL( arc.Collide( c.m_point, c.m_arc_clearance, &dist ), c.m_exp_result );
         BOOST_CHECK_EQUAL( dist, c.m_exp_distance );
     }
 
@@ -788,28 +781,40 @@ static const std::vector<ARC_SEG_COLLIDE_CASE> arc_seg_collide_cases = {
     { { "270 deg    " }, { { 0, 0 }, { 100, 0 }, 270.0 }, 0, { { 0, -100 }, { 0, -50 } }, true, 0, { 0, -100 } },
     { { "45  deg    " }, { { 0, 0 }, { 100, 0 }, 270.0 }, 0, { { 71, 71 }, { 35, 35 } }, true, 0, { 70, 70 } },
     { { "-45 deg    " }, { { 0, 0 }, { 100, 0 }, 270.0 }, 0, { { 71, -71 }, { 35, -35 } }, false, -1, { 0, 0 } },
-    { { "seg inside arc start" }, { { 0, 0 }, { 71, -71 }, 90.0 },
-                        10, { { 90, 0 }, { -35, 0 } }, true, 10, { 100, 0 } },
-    { { "seg inside arc end" }, { { 0, 0 }, { 71, -71  }, 90.0 },
-                        10, { { -35, 0 }, { 90, 0 } }, true, 10, { 100, 0 } },
-    { { "large diameter arc" }, { { 172367922, 82282076 }, { 162530000, 92120000 }, -45.0 },
-                        433300, { { 162096732, 92331236 }, { 162096732, 78253268 } }, true, 433268, { 162530000, 92120000 } },
-    { { "upside down collide" }, { { 26250000, 16520000 }, { 28360000, 16520000 }, 90.0 },
-                        0, { { 27545249, 18303444 }, { 27545249, 18114500 } }, true, 0, { 27545249, 18185662 } }
+    { { "seg inside arc start" },
+      { { 0, 0 }, { 71, -71 }, 90.0 },
+      10,
+      { { 90, 0 }, { -35, 0 } },
+      true,
+      10,
+      { 100, 0 } },
+    { { "seg inside arc end" }, { { 0, 0 }, { 71, -71 }, 90.0 }, 10, { { -35, 0 }, { 90, 0 } }, true, 10, { 100, 0 } },
+    { { "large diameter arc" },
+      { { 172367922, 82282076 }, { 162530000, 92120000 }, -45.0 },
+      433300,
+      { { 162096732, 92331236 }, { 162096732, 78253268 } },
+      true,
+      433268,
+      { 162530000, 92120000 } },
+    { { "upside down collide" },
+      { { 26250000, 16520000 }, { 28360000, 16520000 }, 90.0 },
+      0,
+      { { 27545249, 18303444 }, { 27545249, 18114500 } },
+      true,
+      0,
+      { 27545249, 18185662 } }
 };
 
 
 BOOST_DATA_TEST_CASE( CollideSeg, boost::unit_test::data::make( arc_seg_collide_cases ), c )
 {
-    SHAPE_ARC arc( c.m_geom.m_center_point, c.m_geom.m_start_point,
-                    EDA_ANGLE( c.m_geom.m_center_angle, DEGREES_T ) );
+    SHAPE_ARC arc( c.m_geom.m_center_point, c.m_geom.m_start_point, EDA_ANGLE( c.m_geom.m_center_angle, DEGREES_T ) );
 
     // Test a zero width arc (distance should equal the clearance)
     BOOST_TEST_CONTEXT( "Test Clearance" )
     {
         int dist = -1;
-        BOOST_CHECK_EQUAL( arc.Collide( c.m_seg, c.m_arc_clearance, &dist ),
-                            c.m_exp_result );
+        BOOST_CHECK_EQUAL( arc.Collide( c.m_seg, c.m_arc_clearance, &dist ), c.m_exp_result );
         BOOST_CHECK_EQUAL( dist, c.m_exp_distance );
     }
 
@@ -829,7 +834,7 @@ BOOST_DATA_TEST_CASE( CollideSeg, boost::unit_test::data::make( arc_seg_collide_
     BOOST_TEST_CONTEXT( "Test Collide Point" )
     {
         VECTOR2I collide_point;
-        int dist = -1;
+        int      dist = -1;
 
         if( c.m_exp_result )
         {
@@ -862,10 +867,10 @@ struct ARC_DATA_MM
 
 struct ARC_ARC_COLLIDE_CASE : public KI_TEST::NAMED_CASE
 {
-    ARC_DATA_MM         m_arc1;
-    ARC_DATA_MM         m_arc2;
-    double              m_clearance;
-    bool                m_exp_result;
+    ARC_DATA_MM m_arc1;
+    ARC_DATA_MM m_arc2;
+    double      m_clearance;
+    bool        m_exp_result;
 };
 
 
@@ -941,8 +946,8 @@ static const std::vector<ARC_ARC_COLLIDE_CASE> arc_arc_collide_cases = {
       0,
       true },
     { { "case 15: Arcs separated by clearance" },
-        { 303.7615, 149.9252, 303.695968, 149.925237, 90.0262, 0.065 },
-        { 303.6345, 149.2637, 303.634523, 148.85619, 89.9957, 0.065 },
+      { 303.7615, 149.9252, 303.695968, 149.925237, 90.0262, 0.065 },
+      { 303.6345, 149.2637, 303.634523, 148.85619, 89.9957, 0.065 },
       0.15,
       false },
 };
@@ -968,8 +973,7 @@ BOOST_DATA_TEST_CASE( CollideArc, boost::unit_test::data::make( arc_arc_collide_
     SHAPE* arc1_slc_sh = &arc1_slc;
     SHAPE* arc2_slc_sh = &arc2_slc;
 
-    bool result_arc_to_arc = arc1_sh->Collide( arc2_sh, pcbIUScale.mmToIU( c.m_clearance ),
-                                                &actual, &location );
+    bool result_arc_to_arc = arc1_sh->Collide( arc2_sh, pcbIUScale.mmToIU( c.m_clearance ), &actual, &location );
 
     // For arc to chain collisions, we need to re-calculate the clearances because the
     // SHAPE_LINE_CHAIN is zero width
@@ -992,8 +996,8 @@ BOOST_DATA_TEST_CASE( CollideArc, boost::unit_test::data::make( arc_arc_collide_
 
 BOOST_AUTO_TEST_CASE( CollideArcToShapeLineChain )
 {
-    SHAPE_ARC arc( VECTOR2I( 206000000, 140110000 ), VECTOR2I( 201574617, 139229737 ),
-                   VECTOR2I( 197822958, 136722959 ), 250000 );
+    SHAPE_ARC arc( VECTOR2I( 206000000, 140110000 ), VECTOR2I( 201574617, 139229737 ), VECTOR2I( 197822958, 136722959 ),
+                   250000 );
 
     SHAPE_LINE_CHAIN lc( { VECTOR2I( 159600000, 142500000 ), VECTOR2I( 159600000, 142600000 ),
                            VECTOR2I( 166400000, 135800000 ), VECTOR2I( 166400000, 111600000 ),
@@ -1001,7 +1005,6 @@ BOOST_AUTO_TEST_CASE( CollideArcToShapeLineChain )
                            VECTOR2I( 192255720, 113265480 ), VECTOR2I( 203682188, 124691948 ),
                            VECTOR2I( 203682188, 140332188 ), VECTOR2I( 206000000, 142650000 ) },
                          false );
-
 
 
     SHAPE* arc_sh = &arc;
@@ -1019,10 +1022,10 @@ BOOST_AUTO_TEST_CASE( CollideArcToClosedChainMatchesSegmentScan )
 {
     struct CASE
     {
-        SHAPE_ARC        m_arc;
-        SHAPE_SIMPLE     m_chain;
-        int              m_clearance;
-        bool             m_collides;
+        SHAPE_ARC    m_arc;
+        SHAPE_SIMPLE m_chain;
+        int          m_clearance;
+        bool         m_collides;
     };
 
     const SHAPE_ARC semicircle( VECTOR2I( -100, 0 ), VECTOR2I( 0, 100 ), VECTOR2I( 100, 0 ), 0 );
@@ -1031,12 +1034,11 @@ BOOST_AUTO_TEST_CASE( CollideArcToClosedChainMatchesSegmentScan )
     BOOST_REQUIRE( major.GetCentralAngle().AsDegrees() > 180.0 );
     BOOST_REQUIRE( major.BBox( 150 ).GetLeft() > -238 );
 
-    auto rect =
-            []( int aX0, int aY0, int aX1, int aY1 )
-            {
-                return SHAPE_SIMPLE( SHAPE_LINE_CHAIN( { VECTOR2I( aX0, aY0 ), VECTOR2I( aX1, aY0 ),
-                                                         VECTOR2I( aX1, aY1 ), VECTOR2I( aX0, aY1 ) }, true ) );
-            };
+    auto rect = []( int aX0, int aY0, int aX1, int aY1 )
+    {
+        return SHAPE_SIMPLE( SHAPE_LINE_CHAIN(
+                { VECTOR2I( aX0, aY0 ), VECTOR2I( aX1, aY0 ), VECTOR2I( aX1, aY1 ), VECTOR2I( aX0, aY1 ) }, true ) );
+    };
 
     // SHAPE_SIMPLE routes through the SHAPE_LINE_CHAIN_BASE overload that carries the box reject
     const CASE cases[] = { { SHAPE_ARC( semicircle, 4 ), rect( -10, 102, 10, 110 ), 0, true },
@@ -1068,8 +1070,7 @@ BOOST_AUTO_TEST_CASE( CollideArcToClosedChainMatchesSegmentScan )
 
         int      actual = 0;
         VECTOR2I location;
-        bool collided = static_cast<const SHAPE&>( c.m_arc ).Collide( &c.m_chain, c.m_clearance,
-                                                                     &actual, &location );
+        bool collided = static_cast<const SHAPE&>( c.m_arc ).Collide( &c.m_chain, c.m_clearance, &actual, &location );
 
         BOOST_CHECK_EQUAL( collided, expected );
 
@@ -1084,16 +1085,15 @@ BOOST_AUTO_TEST_CASE( CollideArcToClosedChainMatchesSegmentScan )
 
 BOOST_AUTO_TEST_CASE( CollideArcToPolygonApproximation )
 {
-    SHAPE_ARC arc( VECTOR2I( 73843527, 74355869 ), VECTOR2I( 71713528, 72965869 ),
-                   EDA_ANGLE( -76.36664803, DEGREES_T ), 1000000 );
+    SHAPE_ARC arc( VECTOR2I( 73843527, 74355869 ), VECTOR2I( 71713528, 72965869 ), EDA_ANGLE( -76.36664803, DEGREES_T ),
+                   1000000 );
 
     // Create a polyset approximation from the arc - error outside (simulating the zone filler)
     SHAPE_POLY_SET arcBuffer;
     int            clearance = ( arc.GetWidth() * 3 ) / 2;
     int            polygonApproximationError = SHAPE_ARC::DefaultAccuracyForPCB();
 
-    TransformArcToPolygon( arcBuffer, arc.GetP0(), arc.GetArcMid(), arc.GetP1(),
-                           arc.GetWidth() + 2 * clearance,
+    TransformArcToPolygon( arcBuffer, arc.GetP0(), arc.GetArcMid(), arc.GetP1(), arc.GetWidth() + 2 * clearance,
                            polygonApproximationError, ERROR_OUTSIDE );
 
     BOOST_REQUIRE_EQUAL( arcBuffer.OutlineCount(), 1 );
@@ -1102,11 +1102,8 @@ BOOST_AUTO_TEST_CASE( CollideArcToPolygonApproximation )
     // Make a reasonably large rectangular outline around the arc shape
     BOX2I arcbbox = arc.BBox( clearance * 4 );
 
-    SHAPE_LINE_CHAIN zoneOutline( { arcbbox.GetPosition(),
-                                    arcbbox.GetPosition() + VECTOR2I( arcbbox.GetWidth(), 0 ),
-                                    arcbbox.GetEnd(),
-                                    arcbbox.GetEnd() - VECTOR2I( arcbbox.GetWidth(), 0 )
-                                  },
+    SHAPE_LINE_CHAIN zoneOutline( { arcbbox.GetPosition(), arcbbox.GetPosition() + VECTOR2I( arcbbox.GetWidth(), 0 ),
+                                    arcbbox.GetEnd(), arcbbox.GetEnd() - VECTOR2I( arcbbox.GetWidth(), 0 ) },
                                   true );
 
     // Create a synthetic "zone fill" polygon
@@ -1140,8 +1137,8 @@ struct ARC_TO_POLYLINE_CASE : public KI_TEST::NAMED_CASE
  * @param  aTolerance  the tolerance for the endpoint-centre distance
  * @return           true if predicate met
  */
-bool ArePolylineEndPointsNearCircle( const SHAPE_LINE_CHAIN& aPolyline, const VECTOR2I& aCentre,
-                                     int aRad, int aTolerance )
+bool ArePolylineEndPointsNearCircle( const SHAPE_LINE_CHAIN& aPolyline, const VECTOR2I& aCentre, int aRad,
+                                     int aTolerance )
 {
     std::vector<VECTOR2I> points;
 
@@ -1163,8 +1160,8 @@ bool ArePolylineEndPointsNearCircle( const SHAPE_LINE_CHAIN& aPolyline, const VE
  * @param  aTolerance the tolerance for the midpoint-centre distance
  * @return            true if predicate met
  */
-bool ArePolylineMidPointsNearCircle( const SHAPE_LINE_CHAIN& aPolyline, const VECTOR2I& aCentre,
-                                     int aRad, int aTolerance )
+bool ArePolylineMidPointsNearCircle( const SHAPE_LINE_CHAIN& aPolyline, const VECTOR2I& aCentre, int aRad,
+                                     int aTolerance )
 {
     std::vector<VECTOR2I> points;
 
@@ -1180,39 +1177,39 @@ bool ArePolylineMidPointsNearCircle( const SHAPE_LINE_CHAIN& aPolyline, const VE
 
 const std::vector<ARC_TO_POLYLINE_CASE> ArcToPolyline_cases{
     {
-        { "Zero rad" },
-        {
-            { 0, 0 },
-            { 0, 0 },
-            180,
-        },
+            { "Zero rad" },
+            {
+                    { 0, 0 },
+                    { 0, 0 },
+                    180,
+            },
     },
     {
-        { "Semicircle" },
-        {
-            { 0, 0 },
-            { -1000000, 0 },
-            180,
-        },
+            { "Semicircle" },
+            {
+                    { 0, 0 },
+                    { -1000000, 0 },
+                    180,
+            },
     },
     {
-        // check that very small circles don't fall apart and that reverse angles
-        // work too
-        { "Extremely small semicircle" },
-        {
-            { 0, 0 },
-            { -1000, 0 },
-            -180,
-        },
+            // check that very small circles don't fall apart and that reverse angles
+            // work too
+            { "Extremely small semicircle" },
+            {
+                    { 0, 0 },
+                    { -1000, 0 },
+                    -180,
+            },
     },
     {
-        // Make sure it doesn't only work for "easy" angles
-        { "Non-round geometry" },
-        {
-            { 0, 0 },
-            { 1234567, 0 },
-            42.22,
-        },
+            // Make sure it doesn't only work for "easy" angles
+            { "Non-round geometry" },
+            {
+                    { 0, 0 },
+                    { 1234567, 0 },
+                    42.22,
+            },
     },
 };
 
@@ -1225,10 +1222,10 @@ BOOST_DATA_TEST_CASE( ArcToPolyline, boost::unit_test::data::make( ArcToPolyline
     // liable to rounding errors.  In PCBNew accuracy defaults to 5000 and we don't recommend
     // anything lower than 1000 (for performance reasons).
     const int accuracy = 100;
-    const int epsilon  = 1;
+    const int epsilon = 1;
 
     const SHAPE_ARC this_arc{ c.m_geom.m_center_point, c.m_geom.m_start_point,
-                                EDA_ANGLE( c.m_geom.m_center_angle, DEGREES_T ), width };
+                              EDA_ANGLE( c.m_geom.m_center_angle, DEGREES_T ), width };
 
     const SHAPE_LINE_CHAIN chain = this_arc.ConvertToPolyline( accuracy );
 
@@ -1244,10 +1241,10 @@ BOOST_DATA_TEST_CASE( ArcToPolyline, boost::unit_test::data::make( ArcToPolyline
 
     // Other points within accuracy + epsilon (for rounding) of where they should be
     BOOST_CHECK_PREDICATE( ArePolylineEndPointsNearCircle,
-            ( chain )( c.m_geom.m_center_point )( radius )( accuracy + epsilon ) );
+                           (chain) ( c.m_geom.m_center_point )(radius) ( accuracy + epsilon ) );
 
     BOOST_CHECK_PREDICATE( ArePolylineMidPointsNearCircle,
-            ( chain )( c.m_geom.m_center_point )( radius )( accuracy + epsilon ) );
+                           (chain) ( c.m_geom.m_center_point )(radius) ( accuracy + epsilon ) );
 }
 
 
@@ -1266,11 +1263,11 @@ BOOST_AUTO_TEST_CASE( TransformShallowArcToPolygon )
     // Create an arc where the mid-point is only slightly off the start-end line.
     // This creates a very large radius arc that previously caused integer overflow.
     const VECTOR2I start( 0, 0 );
-    const VECTOR2I end( 10000000, 0 );       // 10mm chord length
-    const VECTOR2I mid( 5000000, 5 );        // Mid-point only 5nm off the line
+    const VECTOR2I end( 10000000, 0 ); // 10mm chord length
+    const VECTOR2I mid( 5000000, 5 );  // Mid-point only 5nm off the line
 
-    const int width = 250000;                // 0.25mm track width
-    const int aError = 5000;                 // Default error tolerance
+    const int width = 250000; // 0.25mm track width
+    const int aError = 5000;  // Default error tolerance
 
     // This should not crash or produce invalid geometry
     TransformArcToPolygon( buffer, start, mid, end, width, aError, ERROR_INSIDE );
@@ -1304,10 +1301,10 @@ BOOST_AUTO_TEST_CASE( TransformVeryShallowArcToPolygon )
     // Create an arc that is effectively a straight line - mid-point essentially on the line.
     // This should be detected by IsEffectiveLine() and handled as a line segment.
     const VECTOR2I start( 0, 0 );
-    const VECTOR2I end( 50000000, 0 );       // 50mm chord length
-    const VECTOR2I mid( 25000000, 1 );       // Mid-point only 1nm off the line
+    const VECTOR2I end( 50000000, 0 ); // 50mm chord length
+    const VECTOR2I mid( 25000000, 1 ); // Mid-point only 1nm off the line
 
-    const int width = 250000;                // 0.25mm track width
+    const int width = 250000; // 0.25mm track width
     const int aError = 5000;
 
     // This should not crash and should produce valid geometry
@@ -1336,10 +1333,10 @@ BOOST_AUTO_TEST_CASE( TransformIssue22475ArcToPolygon )
     // radius=24.35 mm, distToMid=12960 nm, chord=1.62 mm, angle=-3.8 deg
     // Compute start, mid, end points for such an arc
     const VECTOR2I start( 0, 0 );
-    const VECTOR2I end( 1620000, 0 );          // 1.62mm chord length
-    const VECTOR2I mid( 810000, 12960 );       // Mid-point 12960nm (12.96µm) off the line
+    const VECTOR2I end( 1620000, 0 );    // 1.62mm chord length
+    const VECTOR2I mid( 810000, 12960 ); // Mid-point 12960nm (12.96µm) off the line
 
-    const int width = 200000;                   // 0.2mm track width
+    const int width = 200000; // 0.2mm track width
     const int aError = 5000;
 
     // Before the fix, this should create a polygon with very large extent
@@ -1360,10 +1357,12 @@ BOOST_AUTO_TEST_CASE( TransformIssue22475ArcToPolygon )
     // Without the fix, the height could be enormous due to the large arc radius
 
     // Check that the polygon isn't ridiculously large
-    BOOST_CHECK_MESSAGE( bbox.GetWidth() <= 3000000,
-                         wxString::Format( "Polygon width %lld is too large (expected ~2020000)", (long long)bbox.GetWidth() ) );
-    BOOST_CHECK_MESSAGE( bbox.GetHeight() <= 1000000,
-                         wxString::Format( "Polygon height %lld is too large (expected ~400000)", (long long)bbox.GetHeight() ) );
+    BOOST_CHECK_MESSAGE(
+            bbox.GetWidth() <= 3000000,
+            wxString::Format( "Polygon width %lld is too large (expected ~2020000)", (long long) bbox.GetWidth() ) );
+    BOOST_CHECK_MESSAGE(
+            bbox.GetHeight() <= 1000000,
+            wxString::Format( "Polygon height %lld is too large (expected ~400000)", (long long) bbox.GetHeight() ) );
 }
 
 
@@ -1412,17 +1411,15 @@ BOOST_AUTO_TEST_CASE( CollideNearlyFlatArcDoesNotOverflow )
  */
 BOOST_AUTO_TEST_CASE( DegenerateArcCoincidentPoints )
 {
-    SHAPE_ARC arc( VECTOR2I( 135674000, 84576744 ),
-                   VECTOR2I( 135673999, 84576744 ),
-                   VECTOR2I( 135673998, 84576744 ),
+    SHAPE_ARC arc( VECTOR2I( 135674000, 84576744 ), VECTOR2I( 135673999, 84576744 ), VECTOR2I( 135673998, 84576744 ),
                    100000 );
 
     BOOST_CHECK_LT( arc.GetRadius(), 10.0 );
 
     SHAPE_LINE_CHAIN poly = arc.ConvertToPolyline();
-    BOOST_CHECK_LT( poly.BBox().GetWidth(),  1000 );  // < 1 µm
+    BOOST_CHECK_LT( poly.BBox().GetWidth(), 1000 ); // < 1 µm
     BOOST_CHECK_LT( poly.BBox().GetHeight(), 1000 );
-    BOOST_CHECK_LT( arc.GetLength(),         1000.0 );
+    BOOST_CHECK_LT( arc.GetLength(), 1000.0 );
 }
 
 
@@ -1430,9 +1427,7 @@ BOOST_AUTO_TEST_CASE( DegenerateArcCoincidentPoints )
 // the chord midpoint, which makes start and end antipodal and the raw sweep a clean half turn
 BOOST_AUTO_TEST_CASE( CollinearArcSweepIsNotAFullTurn )
 {
-    const SHAPE_ARC arc( VECTOR2I( 2275000, 3123714 ),
-                         VECTOR2I( 2275000, 3123715 ),
-                         VECTOR2I( 2275000, 3123720 ),
+    const SHAPE_ARC arc( VECTOR2I( 2275000, 3123714 ), VECTOR2I( 2275000, 3123715 ), VECTOR2I( 2275000, 3123720 ),
                          127000 );
 
     BOOST_CHECK_LT( std::abs( arc.GetCentralAngle().AsDegrees() ), 1.0 );
@@ -1449,13 +1444,11 @@ BOOST_AUTO_TEST_CASE( CollinearArcSweepIsNotAFullTurn )
 // The guard must not catch major arcs, which are the only users of the full-turn correction
 BOOST_AUTO_TEST_CASE( CurvedArcsKeepTheirSweep )
 {
-    const SHAPE_ARC quarter( VECTOR2I( 1000000, 0 ), VECTOR2I( 707107, 707107 ),
-                             VECTOR2I( 0, 1000000 ), 127000 );
+    const SHAPE_ARC quarter( VECTOR2I( 1000000, 0 ), VECTOR2I( 707107, 707107 ), VECTOR2I( 0, 1000000 ), 127000 );
 
     BOOST_CHECK_CLOSE( quarter.GetCentralAngle().AsDegrees(), 90.0, 0.01 );
 
-    const SHAPE_ARC major( VECTOR2I( 1000000, 0 ), VECTOR2I( -1000000, 0 ),
-                           VECTOR2I( 0, -1000000 ), 127000 );
+    const SHAPE_ARC major( VECTOR2I( 1000000, 0 ), VECTOR2I( -1000000, 0 ), VECTOR2I( 0, -1000000 ), 127000 );
 
     BOOST_CHECK_CLOSE( major.GetCentralAngle().AsDegrees(), 270.0, 0.01 );
 }
@@ -1465,8 +1458,8 @@ BOOST_AUTO_TEST_CASE( CurvedArcsKeepTheirSweep )
 BOOST_AUTO_TEST_CASE( CalcArcCenterTwoCoincidentStartMid )
 {
     const VECTOR2D start( 0.0, 0.0 );
-    const VECTOR2D mid  ( 0.0, 0.0 );
-    const VECTOR2D end  ( 1000.0, 0.0 );
+    const VECTOR2D mid( 0.0, 0.0 );
+    const VECTOR2D end( 1000.0, 0.0 );
 
     VECTOR2D center = CalcArcCenter( start, mid, end );
 
@@ -1478,8 +1471,8 @@ BOOST_AUTO_TEST_CASE( CalcArcCenterTwoCoincidentStartMid )
 BOOST_AUTO_TEST_CASE( CalcArcCenterTwoCoincidentMidEnd )
 {
     const VECTOR2D start( -1000.0, 0.0 );
-    const VECTOR2D mid  ( 0.0, 0.0 );
-    const VECTOR2D end  ( 0.0, 0.0 );
+    const VECTOR2D mid( 0.0, 0.0 );
+    const VECTOR2D end( 0.0, 0.0 );
 
     VECTOR2D center = CalcArcCenter( start, mid, end );
 
@@ -1492,8 +1485,8 @@ BOOST_AUTO_TEST_CASE( CalcArcCenterTwoCoincidentStartEnd )
 {
     // Coincident start/end with a distinct mid is a 360-degree arc, center is midpoint to mid
     const VECTOR2D start( 0.0, 0.0 );
-    const VECTOR2D mid  ( 1000.0, 0.0 );
-    const VECTOR2D end  ( 0.0, 0.0 );
+    const VECTOR2D mid( 1000.0, 0.0 );
+    const VECTOR2D end( 0.0, 0.0 );
 
     VECTOR2D center = CalcArcCenter( start, mid, end );
 
@@ -1506,8 +1499,8 @@ BOOST_AUTO_TEST_CASE( CalcArcCenterTwoCoincidentStartEnd )
 BOOST_AUTO_TEST_CASE( CalcArcCenterThreeNearCoincident )
 {
     const VECTOR2D start( 100.0, 200.0 );
-    const VECTOR2D mid  ( 101.0, 200.0 );
-    const VECTOR2D end  ( 100.0, 201.0 );
+    const VECTOR2D mid( 101.0, 200.0 );
+    const VECTOR2D end( 100.0, 201.0 );
 
     VECTOR2D center = CalcArcCenter( start, mid, end );
 
@@ -1520,8 +1513,8 @@ BOOST_AUTO_TEST_CASE( CalcArcCenterThreeNearCoincident )
 BOOST_AUTO_TEST_CASE( CalcArcCenterThinArcNotDegenerate )
 {
     const VECTOR2D start( 0.0, 0.0 );
-    const VECTOR2D mid  ( 10.0, 1.0 );
-    const VECTOR2D end  ( 20.0, 0.0 );
+    const VECTOR2D mid( 10.0, 1.0 );
+    const VECTOR2D end( 20.0, 0.0 );
 
     VECTOR2D center = CalcArcCenter( start, mid, end );
 
@@ -1555,10 +1548,10 @@ BOOST_AUTO_TEST_CASE( CalcArcCenterFewUnitArcKeepsItsCircumcircle )
 // A board-scale arc must not regress from the new pairwise coincidence guards
 BOOST_AUTO_TEST_CASE( CalcArcCenterBoardScaleSanity )
 {
-    const double R = 50000000.0;
+    const double   R = 50000000.0;
     const VECTOR2D start( R, 0.0 );
-    const VECTOR2D mid  ( 0.0, R );
-    const VECTOR2D end  ( -R, 0.0 );
+    const VECTOR2D mid( 0.0, R );
+    const VECTOR2D end( -R, 0.0 );
 
     VECTOR2D center = CalcArcCenter( start, mid, end );
 
@@ -1608,9 +1601,9 @@ BOOST_AUTO_TEST_CASE( CalcArcCenterTranslationInvariant )
         VECTOR2I       m = arcPoint( c0, radius, 60.0, o );
         VECTOR2I       e = arcPoint( c0, radius, 100.0, o );
 
-        VECTOR2I                 center = CalcArcCenter( s, m, e );
-        VECTOR2<long double>     exact = exactCircumcenter( s, m, e );
-        VECTOR2D                 dcenter = CalcArcCenter( VECTOR2D( s ), VECTOR2D( m ), VECTOR2D( e ) );
+        VECTOR2I             center = CalcArcCenter( s, m, e );
+        VECTOR2<long double> exact = exactCircumcenter( s, m, e );
+        VECTOR2D             dcenter = CalcArcCenter( VECTOR2D( s ), VECTOR2D( m ), VECTOR2D( e ) );
 
         BOOST_CHECK_LE( std::abs( (long double) center.x - exact.x ), 1.5L );
         BOOST_CHECK_LE( std::abs( (long double) center.y - exact.y ), 1.5L );
@@ -1669,8 +1662,8 @@ BOOST_AUTO_TEST_CASE( CalcArcCenterKeepsExactWhenSnapBreaksRadii )
 // Near a half turn r^2 - chord^2/4 cancels to nothing; the center must sit at the true offset
 BOOST_AUTO_TEST_CASE( CalcArcCenterFromAngleNearHalfTurn )
 {
-    const VECTOR2D start( 0.0, 0.0 );
-    const VECTOR2D end( 1.0e9, 0.0 );
+    const VECTOR2D  start( 0.0, 0.0 );
+    const VECTOR2D  end( 1.0e9, 0.0 );
     const EDA_ANGLE angle( 179.999999, DEGREES_T );
 
     VECTOR2D center = CalcArcCenter( start, end, angle );

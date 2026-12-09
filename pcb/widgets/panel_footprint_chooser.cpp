@@ -49,10 +49,10 @@
 wxDEFINE_EVENT( FP_SELECTION_EVENT, wxCommandEvent );
 
 PANEL_FOOTPRINT_CHOOSER::PANEL_FOOTPRINT_CHOOSER( PCB_BASE_FRAME* aFrame, wxTopLevelWindow* aParent,
-                                                  const wxArrayString& aFootprintHistoryList,
+                                                  const wxArrayString&                  aFootprintHistoryList,
                                                   std::function<bool( LIB_TREE_NODE& )> aFilter,
-                                                  std::function<void()> aAcceptHandler,
-                                                  std::function<void()> aEscapeHandler ) :
+                                                  std::function<void()>                 aAcceptHandler,
+                                                  std::function<void()>                 aEscapeHandler ) :
         wxPanel( aParent, wxID_ANY, wxDefaultPosition, wxDefaultSize ),
         m_hsplitter( nullptr ),
         m_vsplitter( nullptr ),
@@ -91,8 +91,8 @@ PANEL_FOOTPRINT_CHOOSER::PANEL_FOOTPRINT_CHOOSER( PCB_BASE_FRAME* aFrame, wxTopL
         }
     }
 
-    adapter->DoAddLibrary( wxT( "-- " ) + _( "Recently Used" ) + wxT( " --" ), wxEmptyString,
-                           historyInfos, false, true )
+    adapter->DoAddLibrary( wxT( "-- " ) + _( "Recently Used" ) + wxT( " --" ), wxEmptyString, historyInfos, false,
+                           true )
             .m_IsRecentlyUsedGroup = true;
 
     if( historyInfos.size() )
@@ -129,13 +129,12 @@ PANEL_FOOTPRINT_CHOOSER::PANEL_FOOTPRINT_CHOOSER( PCB_BASE_FRAME* aFrame, wxTopL
     m_vsplitter->SetSashGravity( 0.5 );
 
     // Ensure splitted areas are always shown (i.e. 0 size not allowed) when m_detailsPanel is shown
-    m_vsplitter->SetMinimumPaneSize( 80 );  // arbitrary value but reasonable min size
+    m_vsplitter->SetMinimumPaneSize( 80 ); // arbitrary value but reasonable min size
     m_vsplitter->SplitHorizontally( m_hsplitter, m_detailsPanel );
 
     sizer->Add( m_vsplitter, 1, wxEXPAND, 5 );
 
-    m_tree = new LIB_TREE( m_hsplitter, wxT( "footprints" ), m_adapter,
-                           LIB_TREE::FLAGS::ALL_WIDGETS, m_details );
+    m_tree = new LIB_TREE( m_hsplitter, wxT( "footprints" ), m_adapter, LIB_TREE::FLAGS::ALL_WIDGETS, m_details );
 
     m_hsplitter->SetSashGravity( 0.8 );
     m_hsplitter->SetMinimumPaneSize( 20 );
@@ -167,9 +166,8 @@ PANEL_FOOTPRINT_CHOOSER::PANEL_FOOTPRINT_CHOOSER( PCB_BASE_FRAME* aFrame, wxTopL
     m_frame->Bind( wxEVT_MENU_OPEN, &PANEL_FOOTPRINT_CHOOSER::onMenuOpen, this );
     m_frame->Bind( wxEVT_MENU_CLOSE, &PANEL_FOOTPRINT_CHOOSER::onMenuClose, this );
 
-    m_details->Connect( wxEVT_CHAR_HOOK,
-                        wxKeyEventHandler( PANEL_FOOTPRINT_CHOOSER::OnDetailsCharHook ),
-                        nullptr, this );
+    m_details->Connect( wxEVT_CHAR_HOOK, wxKeyEventHandler( PANEL_FOOTPRINT_CHOOSER::OnDetailsCharHook ), nullptr,
+                        this );
 
     Layout();
 
@@ -188,8 +186,8 @@ PANEL_FOOTPRINT_CHOOSER::~PANEL_FOOTPRINT_CHOOSER()
     Unbind( EVT_LIBITEM_SELECTED, &PANEL_FOOTPRINT_CHOOSER::onFootprintSelected, this );
     Unbind( EVT_LIBITEM_CHOSEN, &PANEL_FOOTPRINT_CHOOSER::onFootprintChosen, this );
 
-    m_details->Disconnect( wxEVT_CHAR_HOOK, wxKeyEventHandler( PANEL_FOOTPRINT_CHOOSER::OnDetailsCharHook ),
-                           nullptr, this );
+    m_details->Disconnect( wxEVT_CHAR_HOOK, wxKeyEventHandler( PANEL_FOOTPRINT_CHOOSER::OnDetailsCharHook ), nullptr,
+                           this );
 
     // I am not sure the following two lines are necessary, but they will not hurt anyone
     m_dbl_click_timer->Stop();
@@ -254,12 +252,11 @@ void PANEL_FOOTPRINT_CHOOSER::FinishSetup()
 {
     if( PCBNEW_SETTINGS* settings = GetAppSettings<PCBNEW_SETTINGS>( "pcb" ) )
     {
-        auto horizPixelsFromDU =
-                [&]( int x ) -> int
-                {
-                    wxSize sz( x, 0 );
-                    return GetParent()->ConvertDialogToPixels( sz ).x;
-                };
+        auto horizPixelsFromDU = [&]( int x ) -> int
+        {
+            wxSize sz( x, 0 );
+            return GetParent()->ConvertDialogToPixels( sz ).x;
+        };
 
         PCBNEW_SETTINGS::FOOTPRINT_CHOOSER& cfg = settings->m_FootprintChooser;
 
@@ -400,10 +397,9 @@ void PANEL_FOOTPRINT_CHOOSER::onFootprintChosen( wxCommandEvent& aEvent [[maybe_
 
 void PANEL_FOOTPRINT_CHOOSER::OnDetailsCharHook( wxKeyEvent& e )
 {
-    if( m_details && e.GetKeyCode() == 'C' && e.ControlDown() &&
-        !e.AltDown() && !e.ShiftDown() && !e.MetaDown() )
+    if( m_details && e.GetKeyCode() == 'C' && e.ControlDown() && !e.AltDown() && !e.ShiftDown() && !e.MetaDown() )
     {
-        wxString txt = m_details->SelectionToText();
+        wxString  txt = m_details->SelectionToText();
         wxLogNull doNotLog; // disable logging of failed clipboard actions
 
         if( wxTheClipboard->Open() )

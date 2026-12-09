@@ -90,10 +90,7 @@ public:
         Move( wxPoint( aX, 0 ) );
     }
 
-    void Update()
-    {
-        m_updateRequired = true;
-    }
+    void Update() { m_updateRequired = true; }
 
     virtual void UpdateForNewData() { SetCoordX( m_coords.x ); }
 
@@ -105,10 +102,7 @@ public:
 
     bool OnDoubleClick( const wxPoint& aPoint, mpWindow& aWindow ) override;
 
-    const wxRealPoint& GetCoords() const
-    {
-        return m_coords;
-    }
+    const wxRealPoint& GetCoords() const { return m_coords; }
 
     virtual void SetCoordX( double aValue );
 
@@ -119,14 +113,14 @@ protected:
     wxString getID();
 
 protected:
-    TRACE*       m_trace;
-    bool         m_updateRequired;
-    bool         m_updateRef;
-    wxRealPoint  m_coords;
-    mpWindow*    m_window;
-    int          m_sweepIndex;
-    bool         m_snapToNearest;
-    double       m_snapTargetY;
+    TRACE*      m_trace;
+    bool        m_updateRequired;
+    bool        m_updateRef;
+    wxRealPoint m_coords;
+    mpWindow*   m_window;
+    int         m_sweepIndex;
+    bool        m_snapToNearest;
+    double      m_snapTargetY;
 
     static constexpr int DRAG_MARGIN = 10;
 };
@@ -150,7 +144,7 @@ public:
 
     void SetName( const wxString& aName ) override
     {
-        for( auto& [ idx, cursor ] : m_cursors )
+        for( auto& [idx, cursor] : m_cursors )
         {
             if( cursor )
                 cursor->SetName( aName );
@@ -174,7 +168,7 @@ public:
      */
     void SetData( const std::vector<double>& aX, const std::vector<double>& aY ) override
     {
-        for( auto& [ idx, cursor ] : m_cursors )
+        for( auto& [idx, cursor] : m_cursors )
         {
             if( cursor )
                 cursor->Update();
@@ -195,10 +189,10 @@ public:
      */
     bool GetValueAtX( double aX, double* aY ) const;
 
-    bool HasCursor( int aCursorId ) { return m_cursors[ aCursorId ] != nullptr; }
+    bool HasCursor( int aCursorId ) { return m_cursors[aCursorId] != nullptr; }
 
-    void SetCursor( int aCursorId, CURSOR* aCursor ) { m_cursors[ aCursorId ] = aCursor; }
-    CURSOR* GetCursor( int aCursorId ) { return m_cursors[ aCursorId ]; }
+    void                    SetCursor( int aCursorId, CURSOR* aCursor ) { m_cursors[aCursorId] = aCursor; }
+    CURSOR*                 GetCursor( int aCursorId ) { return m_cursors[aCursorId]; }
     std::map<int, CURSOR*>& GetCursors() { return m_cursors; }
 
     SIM_TRACE_TYPE GetType() const { return m_type; }
@@ -237,7 +231,7 @@ public:
     }
 
 protected:
-    std::map<int, CURSOR*> m_cursors;       // No ownership; the mpWindow owns the CURSORs
+    std::map<int, CURSOR*> m_cursors; // No ownership; the mpWindow owns the CURSORs
     SIM_TRACE_TYPE         m_type;
     wxColour               m_traceColour;
     bool                   m_isMultiRun;
@@ -884,19 +878,19 @@ private:
     bool getYScale( int aSlot, double* aMin, double* aMax ) const;
 
 private:
-    SIM_PLOT_COLORS               m_colors;
-    std::map<wxString, wxColour>  m_sessionTraceColors;
+    SIM_PLOT_COLORS              m_colors;
+    std::map<wxString, wxColour> m_sessionTraceColors;
 
-    wxBoxSizer*                   m_viewsSizer;      // Holds all the stacked SIM_VIEWs
+    wxBoxSizer* m_viewsSizer; // Holds all the stacked SIM_VIEWs
 
     // Stacked plot views (owned via wx parent-child, except when explicitly removed)
-    std::vector<SIM_VIEW*>        m_views;
+    std::vector<SIM_VIEW*> m_views;
 
     // Cached so newly-added views can be initialized with the current preferences
     mpWindow::MouseWheelActionSet m_mouseWheelActions;
 
     // Traces to be plotted; each knows which view (if any) it's currently plotted on
-    std::map<wxString, TRACE*>    m_traces;
+    std::map<wxString, TRACE*> m_traces;
 
     bool m_dotted_cp;
 

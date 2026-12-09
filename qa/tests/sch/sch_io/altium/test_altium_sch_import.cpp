@@ -82,128 +82,92 @@ struct ALTIUM_SCH_IMPORT_FIXTURE
 
     wxString dataFile( const wxString& aName ) const
     {
-        return wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir()
-                                   + "/plugins/altium/issue22943/" )
-               + aName;
+        return wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir() + "/plugins/altium/issue22943/" ) + aName;
     }
 
     wxString issue24861DataFile( const wxString& aName ) const
     {
-        return wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir()
-                                   + "/plugins/altium/issue24861/" )
-               + aName;
+        return wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir() + "/plugins/altium/issue24861/" ) + aName;
     }
 
     wxString issue22908DataFile( const wxString& aName ) const
     {
-        return wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir()
-                                   + "/plugins/altium/issue22908/" )
-               + aName;
+        return wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir() + "/plugins/altium/issue22908/" ) + aName;
     }
 
     wxString ticket1303DataFile( const wxString& aName ) const
     {
-        return wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir()
-                                   + "/plugins/altium/ticket1303/" )
-               + aName;
+        return wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir() + "/plugins/altium/ticket1303/" ) + aName;
     }
 
     wxString issue26127DataFile( const wxString& aName ) const
     {
-        return wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir()
-                                   + "/plugins/altium/issue26127/" )
-               + aName;
+        return wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir() + "/plugins/altium/issue26127/" ) + aName;
     }
 
     wxString issue26126DataFile( const wxString& aName ) const
     {
-        return wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir()
-                                   + "/plugins/altium/issue26126/" )
-               + aName;
+        return wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir() + "/plugins/altium/issue26126/" ) + aName;
     }
 
     wxString issue26009DataFile( const wxString& aName ) const
     {
-        return wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir()
-                                   + "/plugins/altium/issue26009/" )
-               + aName;
+        return wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir() + "/plugins/altium/issue26009/" ) + aName;
     }
 
     wxString textPlacementDataFile( const wxString& aName ) const
     {
-        return wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir()
-                                   + "/plugins/altium/text_placement/" )
-               + aName;
+        return wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir() + "/plugins/altium/text_placement/" ) + aName;
     }
 
     wxString unannotatedDataFile( const wxString& aName ) const
     {
-        return wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir()
-                                   + "/plugins/altium/unannotated/" )
-               + aName;
+        return wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir() + "/plugins/altium/unannotated/" ) + aName;
     }
 
     wxString displayModeDataFile( const wxString& aName ) const
     {
-        return wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir()
-                                   + "/plugins/altium/display_mode/" )
-               + aName;
+        return wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir() + "/plugins/altium/display_mode/" ) + aName;
     }
 
     wxString pinTextDataFile( const wxString& aName ) const
     {
-        return wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir()
-                                   + "/plugins/altium/pin_text/" )
-               + aName;
+        return wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir() + "/plugins/altium/pin_text/" ) + aName;
     }
 
     wxString symbolGraphicsDataFile( const wxString& aName ) const
     {
-        return wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir()
-                                   + "/plugins/altium/symbol_graphics/" )
-               + aName;
+        return wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir() + "/plugins/altium/symbol_graphics/" ) + aName;
     }
 
     wxString issue26130DataFile( const wxString& aName ) const
     {
-        return wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir()
-                                   + "/plugins/altium/issue26130/" )
-               + aName;
+        return wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir() + "/plugins/altium/issue26130/" ) + aName;
     }
 
     wxString issue26128DataFile( const wxString& aName ) const
     {
-        return wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir()
-                                   + "/plugins/altium/issue26128/" )
-               + aName;
+        return wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir() + "/plugins/altium/issue26128/" ) + aName;
     }
 
     wxString netLabelBackslashDataFile( const wxString& aName ) const
     {
-        return wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir()
-                                   + "/plugins/altium/net_label_backslash/" )
-               + aName;
+        return wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir() + "/plugins/altium/net_label_backslash/" ) + aName;
     }
 
     wxString wireStyleDataFile( const wxString& aName ) const
     {
-        return wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir()
-                                   + "/plugins/altium/wire_style/" )
-               + aName;
+        return wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir() + "/plugins/altium/wire_style/" ) + aName;
     }
 
     wxString textFramesDataFile( const wxString& aName ) const
     {
-        return wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir()
-                                   + "/plugins/altium/text_frames/" )
-               + aName;
+        return wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir() + "/plugins/altium/text_frames/" ) + aName;
     }
 
     wxString issue16903DataFile( const wxString& aName ) const
     {
-        return wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir()
-                                   + "/plugins/altium/issue16903/" )
-               + aName;
+        return wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir() + "/plugins/altium/issue16903/" ) + aName;
     }
 
     wxString issue19DataFile( const wxString& aName ) const
@@ -213,8 +177,7 @@ struct ALTIUM_SCH_IMPORT_FIXTURE
 
     wxString eDPAdapterDataFile( const wxString& aName ) const
     {
-        return wxString::FromUTF8( KI_TEST::GetTestDataRootDir()
-                                   + "pcb/plugins/altium/eDP_adapter_dvt1_source/" )
+        return wxString::FromUTF8( KI_TEST::GetTestDataRootDir() + "pcb/plugins/altium/eDP_adapter_dvt1_source/" )
                + aName;
     }
 
@@ -278,26 +241,25 @@ BOOST_AUTO_TEST_CASE( Issue22943_SourceLibrarySymbolLibId )
 BOOST_AUTO_TEST_CASE( SheetsClaimFilesNoOtherSheetSavesTo )
 {
     KI_TEST::SCOPED_TEMP_DIR directory( "altium-sheet-files" );
-    const wxString          projectFile = directory.PathStr() + "/2_cubesat_bus.kicad_pro";
+    const wxString           projectFile = directory.PathStr() + "/2_cubesat_bus.kicad_pro";
     BOOST_REQUIRE( wxCopyFile( KI_TEST::GetEeschemaTestDataDir() + "issue13591.kicad_pro", projectFile ) );
 
-    SETTINGS_MANAGER         settings;
+    SETTINGS_MANAGER settings;
     BOOST_REQUIRE( settings.LoadProject( projectFile ) );
 
     SCHEMATIC schematic( nullptr );
     schematic.SetProject( &settings.Prj() );
     schematic.Reset();
 
-    auto sheetFiles =
-            []( SCH_SHEET* aSheet )
-            {
-                std::set<wxString> files;
+    auto sheetFiles = []( SCH_SHEET* aSheet )
+    {
+        std::set<wxString> files;
 
-                for( SCH_ITEM* item : aSheet->GetScreen()->Items().OfType( SCH_SHEET_T ) )
-                    files.insert( static_cast<SCH_SHEET*>( item )->GetFileName() );
+        for( SCH_ITEM* item : aSheet->GetScreen()->Items().OfType( SCH_SHEET_T ) )
+            files.insert( static_cast<SCH_SHEET*>( item )->GetFileName() );
 
-                return files;
-            };
+        return files;
+    };
 
     SCH_IO_ALTIUM firstImport;
     SCH_SHEET*    root = firstImport.LoadSchematicFile( dataFile( "1_cover.SchDoc" ), &schematic );
@@ -311,8 +273,8 @@ BOOST_AUTO_TEST_CASE( SheetsClaimFilesNoOtherSheetSavesTo )
     appended->SetFileName( dataFile( "1_cover.SchDoc" ) );
 
     SCH_IO_ALTIUM secondImport;
-    BOOST_REQUIRE( secondImport.LoadSchematicFile( dataFile( "1_cover.SchDoc" ), &schematic, appended.get(),
-                                                   &properties ) );
+    BOOST_REQUIRE(
+            secondImport.LoadSchematicFile( dataFile( "1_cover.SchDoc" ), &schematic, appended.get(), &properties ) );
 
     for( const wxString& file : sheetFiles( appended.get() ) )
         BOOST_CHECK_MESSAGE( !hostFiles.contains( file ), file << " is already saved by the host" );
@@ -342,37 +304,35 @@ BOOST_AUTO_TEST_CASE( Issue26129_ForeignLibraryNicknameIsNotTaken )
     LIBRARY_MANAGER& manager = Pgm().GetLibraryManager();
     manager.LoadProjectTables( projectDir.PathStr() );
 
-    auto nicknamesOf =
-            [&]( const std::map<std::string, UTF8>* aProperties )
+    auto nicknamesOf = [&]( const std::map<std::string, UTF8>* aProperties )
+    {
+        SCHEMATIC schematic( &m_settingsManager.Prj() );
+        schematic.Reset();
+
+        SCH_IO_ALTIUM plugin;
+        SCH_SHEET*    rootSheet =
+                plugin.LoadSchematicFile( dataFile( "1_cover.SchDoc" ), &schematic, nullptr, aProperties );
+        std::map<wxString, int> nicknames;
+
+        if( rootSheet && rootSheet->GetScreen() )
+        {
+            for( SCH_ITEM* item : rootSheet->GetScreen()->Items().OfType( SCH_SYMBOL_T ) )
             {
-                SCHEMATIC schematic( &m_settingsManager.Prj() );
-                schematic.Reset();
+                SCH_SYMBOL* sym = static_cast<SCH_SYMBOL*>( item );
 
-                SCH_IO_ALTIUM plugin;
-                SCH_SHEET*    rootSheet = plugin.LoadSchematicFile( dataFile( "1_cover.SchDoc" ),
-                                                                    &schematic, nullptr,
-                                                                    aProperties );
-                std::map<wxString, int> nicknames;
-
-                if( rootSheet && rootSheet->GetScreen() )
+                if( sym->GetLibId().GetUniStringLibItemName() == wxT( "MH M3" ) )
                 {
-                    for( SCH_ITEM* item : rootSheet->GetScreen()->Items().OfType( SCH_SYMBOL_T ) )
-                    {
-                        SCH_SYMBOL* sym = static_cast<SCH_SYMBOL*>( item );
+                    nicknames[sym->GetLibId().GetUniStringLibNickname()]++;
 
-                        if( sym->GetLibId().GetUniStringLibItemName() == wxT( "MH M3" ) )
-                        {
-                            nicknames[sym->GetLibId().GetUniStringLibNickname()]++;
-
-                            // The symbol is still the one the importer drew, not left unlinked
-                            BOOST_CHECK( sym->GetLibSymbolRef() );
-                        }
-                    }
+                    // The symbol is still the one the importer drew, not left unlinked
+                    BOOST_CHECK( sym->GetLibSymbolRef() );
                 }
+            }
+        }
 
-                schematic.Reset();
-                return nicknames;
-            };
+        schematic.Reset();
+        return nicknames;
+    };
 
     // Not registered by the import: the symbols take the project's own nickname instead
     std::map<wxString, int> standalone = nicknamesOf( nullptr );
@@ -412,7 +372,7 @@ BOOST_AUTO_TEST_CASE( Issue24861_RepeatedSchematicChannels )
     BOOST_REQUIRE_EQUAL( topLevelSheets.size(), 1 );
     BOOST_CHECK_EQUAL( topLevelSheets.front()->GetName(), wxT( "Repeated_Schematic" ) );
 
-    std::optional<SCH_SHEET_PATH> topLevelPath;
+    std::optional<SCH_SHEET_PATH>      topLevelPath;
     std::map<wxString, SCH_SHEET_PATH> channelPaths;
 
     for( const SCH_SHEET_PATH& sheetPath : m_schematic.Hierarchy() )
@@ -450,10 +410,8 @@ BOOST_AUTO_TEST_CASE( Issue24861_RepeatedSchematicChannels )
         }
     }
 
-    BOOST_CHECK( ledReferences == std::set<wxString>( { wxT( "LED1_CH1" ), wxT( "LED1_CH2" ),
-                                                        wxT( "LED1_CH3" ) } ) );
-    BOOST_CHECK( resistorReferences == std::set<wxString>( { wxT( "R1_CH1" ), wxT( "R1_CH2" ),
-                                                             wxT( "R1_CH3" ) } ) );
+    BOOST_CHECK( ledReferences == std::set<wxString>( { wxT( "LED1_CH1" ), wxT( "LED1_CH2" ), wxT( "LED1_CH3" ) } ) );
+    BOOST_CHECK( resistorReferences == std::set<wxString>( { wxT( "R1_CH1" ), wxT( "R1_CH2" ), wxT( "R1_CH3" ) } ) );
 
     // The channel names are suffixes, so every channel keeps the base the annotator shares
     BOOST_CHECK( m_schematic.Settings().m_AnnotateReusedSheetSuffixes );
@@ -516,10 +474,10 @@ BOOST_AUTO_TEST_CASE( Issue22908_SpecificNoErcIsNotNoConnect )
 
     // Altium places these in 10 mil units with the Y axis flipped about the page bottom
     static const std::vector<VECTOR2I> crosses = {
-        { 360, 500 }, { 360, 540 }, { 360, 610 }, { 360, 600 }, { 360, 620 }, { 360, 530 }, { 360, 460 },
-        { 360, 450 }, { 170, 550 }, { 170, 540 }, { 170, 520 }, { 170, 510 }, { 170, 610 }, { 170, 590 },
-        { 170, 580 }, { 880, 500 }, { 880, 540 }, { 880, 610 }, { 880, 600 }, { 880, 620 }, { 880, 530 },
-        { 880, 460 }, { 880, 450 }, { 690, 550 }, { 690, 540 }, { 690, 520 }, { 690, 510 }, { 690, 610 },
+        { 360, 500 }, { 360, 540 }, { 360, 610 }, { 360, 600 },  { 360, 620 }, { 360, 530 }, { 360, 460 },
+        { 360, 450 }, { 170, 550 }, { 170, 540 }, { 170, 520 },  { 170, 510 }, { 170, 610 }, { 170, 590 },
+        { 170, 580 }, { 880, 500 }, { 880, 540 }, { 880, 610 },  { 880, 600 }, { 880, 620 }, { 880, 530 },
+        { 880, 460 }, { 880, 450 }, { 690, 550 }, { 690, 540 },  { 690, 520 }, { 690, 510 }, { 690, 610 },
         { 690, 590 }, { 690, 580 }, { 480, 650 }, { 1000, 650 }, { 290, 340 }, { 810, 340 }
     };
 
@@ -556,8 +514,8 @@ BOOST_AUTO_TEST_CASE( Ticket1303_MultiPageBlock )
 {
     SCH_IO_ALTIUM plugin;
 
-    SCH_SHEET* rootSheet = plugin.LoadSchematicFile( ticket1303DataFile( wxT( "overview.SchDoc" ) ),
-                                                     &m_schematic, nullptr, nullptr );
+    SCH_SHEET* rootSheet =
+            plugin.LoadSchematicFile( ticket1303DataFile( wxT( "overview.SchDoc" ) ), &m_schematic, nullptr, nullptr );
     BOOST_REQUIRE( rootSheet );
     BOOST_REQUIRE( rootSheet->GetScreen() );
 
@@ -622,12 +580,10 @@ BOOST_AUTO_TEST_CASE( Ticket1303_MultiPageBlock )
                 foundSigLabel = true;
         }
 
-        BOOST_CHECK_MESSAGE( foundSigLabel,
-                             "Pruned sheet pin must survive as a hierarchical label" );
+        BOOST_CHECK_MESSAGE( foundSigLabel, "Pruned sheet pin must survive as a hierarchical label" );
     }
 
-    BOOST_CHECK_MESSAGE( foundMergedScreen,
-                         "Both pages of the multi-file sheet symbol must load into one screen" );
+    BOOST_CHECK_MESSAGE( foundMergedScreen, "Both pages of the multi-file sheet symbol must load into one screen" );
 }
 
 
@@ -644,8 +600,7 @@ BOOST_AUTO_TEST_CASE( Issue24843_SymbolOrientationMatchesAltium )
     // The source embeds images by absolute Windows paths that cannot resolve here
     plugin.SetReporter( &NULL_REPORTER::GetInstance() );
 
-    SCH_SHEET* rootSheet = plugin.LoadSchematicFile( eDPAdapterDataFile( "power.SchDoc" ),
-                                                     &m_schematic );
+    SCH_SHEET* rootSheet = plugin.LoadSchematicFile( eDPAdapterDataFile( "power.SchDoc" ), &m_schematic );
     BOOST_REQUIRE( rootSheet );
 
     m_schematic.RefreshHierarchy();
@@ -675,9 +630,8 @@ BOOST_AUTO_TEST_CASE( Issue24843_SymbolOrientationMatchesAltium )
     for( const auto& [ref, angle] : expected )
     {
         BOOST_REQUIRE_MESSAGE( actual.count( ref ), "Symbol '" << ref << "' not found on import" );
-        BOOST_CHECK_MESSAGE( actual.at( ref ) == angle,
-                             "Symbol '" << ref << "' imported with orientation " << actual.at( ref )
-                                        << ", expected " << angle );
+        BOOST_CHECK_MESSAGE( actual.at( ref ) == angle, "Symbol '" << ref << "' imported with orientation "
+                                                                   << actual.at( ref ) << ", expected " << angle );
     }
 }
 
@@ -690,8 +644,7 @@ BOOST_AUTO_TEST_CASE( Issue16903_ImportKeepsGeometryOnGrid )
     SCH_IO_ALTIUM plugin;
 
     SCH_SHEET* rootSheet =
-            plugin.LoadSchematicFile( issue16903DataFile( wxT( "hierarchical_schematic_top.SchDoc" ) ),
-                                      &m_schematic );
+            plugin.LoadSchematicFile( issue16903DataFile( wxT( "hierarchical_schematic_top.SchDoc" ) ), &m_schematic );
     BOOST_REQUIRE( rootSheet );
 
     m_schematic.RefreshHierarchy();
@@ -830,9 +783,9 @@ BOOST_AUTO_TEST_CASE( Issue26127_AltiumFonts )
     {
         switch( item->Type() )
         {
-        case SCH_TEXT_T:         texts.emplace_back( static_cast<SCH_TEXT*>( item ), 2 );        break;
-        case SCH_LABEL_T:        texts.emplace_back( static_cast<SCH_LABEL*>( item ), 3 );       break;
-        case SCH_HIER_LABEL_T:   texts.emplace_back( static_cast<SCH_HIERLABEL*>( item ), 3 );   break;
+        case SCH_TEXT_T: texts.emplace_back( static_cast<SCH_TEXT*>( item ), 2 ); break;
+        case SCH_LABEL_T: texts.emplace_back( static_cast<SCH_LABEL*>( item ), 3 ); break;
+        case SCH_HIER_LABEL_T: texts.emplace_back( static_cast<SCH_HIERLABEL*>( item ), 3 ); break;
         case SCH_GLOBAL_LABEL_T: texts.emplace_back( static_cast<SCH_GLOBALLABEL*>( item ), 3 ); break;
 
         case SCH_SYMBOL_T:
@@ -854,8 +807,7 @@ BOOST_AUTO_TEST_CASE( Issue26127_AltiumFonts )
             break;
         }
 
-        default:
-            break;
+        default: break;
         }
     }
 
@@ -900,8 +852,8 @@ BOOST_AUTO_TEST_CASE( Issue26126_FieldJustification )
 {
     SCH_IO_ALTIUM plugin;
 
-    SCH_SHEET* rootSheet = plugin.LoadSchematicFile(
-            issue26126DataFile( wxT( "field_justification.SchDoc" ) ), &m_schematic );
+    SCH_SHEET* rootSheet =
+            plugin.LoadSchematicFile( issue26126DataFile( wxT( "field_justification.SchDoc" ) ), &m_schematic );
     BOOST_REQUIRE( rootSheet );
 
     SCH_SCREEN* screen = rootSheet->GetScreen();
@@ -915,25 +867,22 @@ BOOST_AUTO_TEST_CASE( Issue26126_FieldJustification )
     };
 
     // Altium text orientation (quarter turns) and justification (0 = bottom left ... 8 = top right)
-    auto altiumDisplay =
-            []( int aOrientation, int aJustification ) -> DISPLAYED
-            {
-                static const GR_TEXT_H_ALIGN_T h[] = { GR_TEXT_H_ALIGN_LEFT, GR_TEXT_H_ALIGN_CENTER,
-                                                       GR_TEXT_H_ALIGN_RIGHT };
-                static const GR_TEXT_V_ALIGN_T v[] = { GR_TEXT_V_ALIGN_BOTTOM, GR_TEXT_V_ALIGN_CENTER,
-                                                       GR_TEXT_V_ALIGN_TOP };
+    auto altiumDisplay = []( int aOrientation, int aJustification ) -> DISPLAYED
+    {
+        static const GR_TEXT_H_ALIGN_T h[] = { GR_TEXT_H_ALIGN_LEFT, GR_TEXT_H_ALIGN_CENTER, GR_TEXT_H_ALIGN_RIGHT };
+        static const GR_TEXT_V_ALIGN_T v[] = { GR_TEXT_V_ALIGN_BOTTOM, GR_TEXT_V_ALIGN_CENTER, GR_TEXT_V_ALIGN_TOP };
 
-                DISPLAYED shown{ aOrientation % 2 ? ANGLE_VERTICAL : ANGLE_HORIZONTAL,
-                                 h[aJustification % 3], v[aJustification / 3] };
+        DISPLAYED shown{ aOrientation % 2 ? ANGLE_VERTICAL : ANGLE_HORIZONTAL, h[aJustification % 3],
+                         v[aJustification / 3] };
 
-                if( aOrientation >= 2 )
-                {
-                    shown.hJustify = h[2 - aJustification % 3];
-                    shown.vJustify = v[2 - aJustification / 3];
-                }
+        if( aOrientation >= 2 )
+        {
+            shown.hJustify = h[2 - aJustification % 3];
+            shown.vJustify = v[2 - aJustification / 3];
+        }
 
-                return shown;
-            };
+        return shown;
+    };
 
     m_schematic.RefreshHierarchy();
     // Hierarchy() returns a list by value: copy the path so it outlives the temporary list
@@ -990,8 +939,8 @@ BOOST_AUTO_TEST_CASE( Issue26009_ParameterSetsAsNetClassFlags )
 {
     SCH_IO_ALTIUM plugin;
 
-    SCH_SHEET* rootSheet = plugin.LoadSchematicFile( issue26009DataFile( wxT( "parameter_sets.SchDoc" ) ),
-                                                     &m_schematic );
+    SCH_SHEET* rootSheet =
+            plugin.LoadSchematicFile( issue26009DataFile( wxT( "parameter_sets.SchDoc" ) ), &m_schematic );
     BOOST_REQUIRE( rootSheet );
 
     SCH_SCREEN* screen = rootSheet->GetScreen();
@@ -1002,11 +951,10 @@ BOOST_AUTO_TEST_CASE( Issue26009_ParameterSetsAsNetClassFlags )
     const int pageHeight = screen->GetPageSettings().GetHeightIU( schIUScale.IU_PER_MILS );
     const int flipY = ( pageHeight / gridPitch ) * gridPitch;
 
-    auto altiumPoint =
-            [&]( int aX, int aY )
-            {
-                return VECTOR2I( schIUScale.MilsToIU( aX * 10 ), flipY - schIUScale.MilsToIU( aY * 10 ) );
-            };
+    auto altiumPoint = [&]( int aX, int aY )
+    {
+        return VECTOR2I( schIUScale.MilsToIU( aX * 10 ), flipY - schIUScale.MilsToIU( aY * 10 ) );
+    };
 
     struct EXPECTED
     {
@@ -1017,30 +965,28 @@ BOOST_AUTO_TEST_CASE( Issue26009_ParameterSetsAsNetClassFlags )
 
     // Texts are drawn in the sheet's system font, 10 point Times New Roman, and moved off Altium's
     // anchor so their glyphs land where Altium draws them (see AltiumTextPlacement)
-    auto placed =
-            []( const VECTOR2I& aAnchor, bool aField, int aVertical ) -> VECTOR2I
-            {
-                KIFONT::FONT* font = KIFONT::FONT::GetFont( wxT( "Times New Roman" ), false, false );
+    auto placed = []( const VECTOR2I& aAnchor, bool aField, int aVertical ) -> VECTOR2I
+    {
+        KIFONT::FONT* font = KIFONT::FONT::GetFont( wxT( "Times New Roman" ), false, false );
 
-                if( !font || !font->IsOutline() )
-                    return aAnchor;
+        if( !font || !font->IsOutline() )
+            return aAnchor;
 
-                double ascent = 0.0;
-                double descent = 0.0;
-                static_cast<KIFONT::OUTLINE_FONT*>( font )->GetAscentAndDescent( ascent, descent );
+        double ascent = 0.0;
+        double descent = 0.0;
+        static_cast<KIFONT::OUTLINE_FONT*>( font )->GetAscentAndDescent( ascent, descent );
 
-                const double cell = schIUScale.MilsToIU( 100 );
-                const double em = cell / ( ascent + descent );
-                const double size = em / 1.4;
-                const double faceHeight = 1.4 * ( ascent + descent );
-                const double edge[3] = { -0.17, 0.415, 1.0 };
-                const double beta = aField ? 0.415 + 0.33 * faceHeight * ( aVertical - 1 )
-                                           : edge[aVertical] - 0.4 * ( faceHeight - 1.0 )
-                                                     - schIUScale.mmToIU( 0.25 ) / size;
-                const double up = em * descent - cell * aVertical / 2.0 + beta * size;
+        const double cell = schIUScale.MilsToIU( 100 );
+        const double em = cell / ( ascent + descent );
+        const double size = em / 1.4;
+        const double faceHeight = 1.4 * ( ascent + descent );
+        const double edge[3] = { -0.17, 0.415, 1.0 };
+        const double beta = aField ? 0.415 + 0.33 * faceHeight * ( aVertical - 1 )
+                                   : edge[aVertical] - 0.4 * ( faceHeight - 1.0 ) - schIUScale.mmToIU( 0.25 ) / size;
+        const double up = em * descent - cell * aVertical / 2.0 + beta * size;
 
-                return VECTOR2I( aAnchor.x, KiROUND( aAnchor.y - up ) );
-            };
+        return VECTOR2I( aAnchor.x, KiROUND( aAnchor.y - up ) );
+    };
 
     // The flag on the upper wire points up (Altium orientation 1), its text bottom centre above
     // it; the other points right (0), its text centre left beside it
@@ -1094,8 +1040,8 @@ BOOST_AUTO_TEST_CASE( Issue26009_ParameterSetsAsNetClassFlags )
             infos.emplace( item->GetPosition().x, item->GetPosition().y );
     }
 
-    const VECTOR2I htCenter = altiumPoint( 200, 412 );
-    const VECTOR2I hCenter = altiumPoint( 312, 200 );
+    const VECTOR2I                      htCenter = altiumPoint( 200, 412 );
+    const VECTOR2I                      hCenter = altiumPoint( 312, 200 );
     const std::set<std::pair<int, int>> centers = { { htCenter.x, htCenter.y }, { hCenter.x, hCenter.y } };
 
     BOOST_CHECK( circles == centers );
@@ -1150,8 +1096,7 @@ BOOST_AUTO_TEST_CASE( AltiumTextPlacement )
 {
     SCH_IO_ALTIUM plugin;
 
-    SCH_SHEET* rootSheet = plugin.LoadSchematicFile( textPlacementDataFile( wxT( "placement.SchDoc" ) ),
-                                                     &m_schematic );
+    SCH_SHEET* rootSheet = plugin.LoadSchematicFile( textPlacementDataFile( wxT( "placement.SchDoc" ) ), &m_schematic );
     BOOST_REQUIRE( rootSheet );
 
     SCH_SCREEN* screen = rootSheet->GetScreen();
@@ -1161,54 +1106,51 @@ BOOST_AUTO_TEST_CASE( AltiumTextPlacement )
     const int pageHeight = screen->GetPageSettings().GetHeightIU( schIUScale.IU_PER_MILS );
     const int flipY = ( pageHeight / gridPitch ) * gridPitch;
 
-    auto altiumPoint =
-            [&]( int aX, int aY )
-            {
-                return VECTOR2D( schIUScale.MilsToIU( aX * 10 ), flipY - schIUScale.MilsToIU( aY * 10 ) );
-            };
+    auto altiumPoint = [&]( int aX, int aY )
+    {
+        return VECTOR2D( schIUScale.MilsToIU( aX * 10 ), flipY - schIUScale.MilsToIU( aY * 10 ) );
+    };
 
     // The rule, restated: how far the baseline sits above Altium's anchor and below KiCad's
-    auto expectedAnchor =
-            []( bool aField, const VECTOR2D& aAltiumAnchor, const wxString& aFace, int aPoints, int aVertical,
-                bool aReadsUp ) -> VECTOR2I
+    auto expectedAnchor = []( bool aField, const VECTOR2D& aAltiumAnchor, const wxString& aFace, int aPoints,
+                              int aVertical, bool aReadsUp ) -> VECTOR2I
+    {
+        KIFONT::FONT* font = KIFONT::FONT::GetFont( aFace, false, false );
+        BOOST_REQUIRE( font && font->IsOutline() );
+
+        double ascent = 0.0;
+        double descent = 0.0;
+        static_cast<KIFONT::OUTLINE_FONT*>( font )->GetAscentAndDescent( ascent, descent );
+
+        const double cell = schIUScale.MilsToIU( aPoints * 10 );
+        const double em = cell / ( ascent + descent );
+        const double size = em / 1.4;
+        const double faceHeight = 1.4 * ( ascent + descent );
+        const double baselineUp = em * descent - cell * aVertical / 2.0;
+        const double edge[3] = { -0.17, 0.415, 1.0 };
+        const double beta = aField ? 0.415 + 0.33 * faceHeight * ( aVertical - 1 )
+                                   : edge[aVertical] - 0.4 * ( faceHeight - 1.0 ) - schIUScale.mmToIU( 0.25 ) / size;
+        const double up = baselineUp + beta * size;
+
+        VECTOR2D anchor = aAltiumAnchor;
+
+        if( aReadsUp )
+        {
+            anchor.x -= up;
+
+            if( !aField )
             {
-                KIFONT::FONT* font = KIFONT::FONT::GetFont( aFace, false, false );
-                BOOST_REQUIRE( font && font->IsOutline() );
+                anchor.x -= schIUScale.mmToIU( 0.25 );
+                anchor.y += schIUScale.mmToIU( 0.25 );
+            }
+        }
+        else
+        {
+            anchor.y -= up;
+        }
 
-                double ascent = 0.0;
-                double descent = 0.0;
-                static_cast<KIFONT::OUTLINE_FONT*>( font )->GetAscentAndDescent( ascent, descent );
-
-                const double cell = schIUScale.MilsToIU( aPoints * 10 );
-                const double em = cell / ( ascent + descent );
-                const double size = em / 1.4;
-                const double faceHeight = 1.4 * ( ascent + descent );
-                const double baselineUp = em * descent - cell * aVertical / 2.0;
-                const double edge[3] = { -0.17, 0.415, 1.0 };
-                const double beta = aField ? 0.415 + 0.33 * faceHeight * ( aVertical - 1 )
-                                           : edge[aVertical] - 0.4 * ( faceHeight - 1.0 )
-                                                     - schIUScale.mmToIU( 0.25 ) / size;
-                const double up = baselineUp + beta * size;
-
-                VECTOR2D anchor = aAltiumAnchor;
-
-                if( aReadsUp )
-                {
-                    anchor.x -= up;
-
-                    if( !aField )
-                    {
-                        anchor.x -= schIUScale.mmToIU( 0.25 );
-                        anchor.y += schIUScale.mmToIU( 0.25 );
-                    }
-                }
-                else
-                {
-                    anchor.y -= up;
-                }
-
-                return VECTOR2I( KiROUND( anchor.x ), KiROUND( anchor.y ) );
-            };
+        return VECTOR2I( KiROUND( anchor.x ), KiROUND( anchor.y ) );
+    };
 
     std::map<wxString, SCH_TEXT*> texts;
 
@@ -1308,11 +1250,12 @@ BOOST_AUTO_TEST_CASE( AltiumPinText )
     BOOST_REQUIRE( libSymbol );
     BOOST_CHECK_EQUAL( libSymbol->GetPinNameOffset(), schIUScale.MilsToIU( 70 ) );
 
-    int size = schIUScale.MilsToIU( 120 ) / 2;
+    int           size = schIUScale.MilsToIU( 120 ) / 2;
     KIFONT::FONT* font = KIFONT::FONT::GetFont( wxT( "Arial" ), false, false );
 
     if( font && font->IsOutline() )
-        size = KiROUND( static_cast<KIFONT::OUTLINE_FONT*>( font )->GetTextSizeForAscentPlusDescent( schIUScale.MilsToIU( 120 ) ) );
+        size = KiROUND( static_cast<KIFONT::OUTLINE_FONT*>( font )->GetTextSizeForAscentPlusDescent(
+                schIUScale.MilsToIU( 120 ) ) );
 
     int pins = 0;
 
@@ -1346,8 +1289,8 @@ BOOST_AUTO_TEST_CASE( AltiumAlternateDisplayModeWithNothingDrawn )
 {
     SCH_IO_ALTIUM plugin;
 
-    SCH_SHEET* rootSheet = plugin.LoadSchematicFile( displayModeDataFile( wxT( "display_mode.SchDoc" ) ),
-                                                     &m_schematic );
+    SCH_SHEET* rootSheet =
+            plugin.LoadSchematicFile( displayModeDataFile( wxT( "display_mode.SchDoc" ) ), &m_schematic );
     BOOST_REQUIRE( rootSheet );
 
     std::vector<SCH_SYMBOL*> symbols;
@@ -1382,8 +1325,8 @@ BOOST_AUTO_TEST_CASE( AltiumUnannotatedSymbolNetNamesRepeat )
     auto netNames = [&]( SCHEMATIC& aSchematic )
     {
         SCH_IO_ALTIUM plugin;
-        SCH_SHEET*    rootSheet = plugin.LoadSchematicFile( unannotatedDataFile( wxT( "unannotated.SchDoc" ) ),
-                                                            &aSchematic );
+        SCH_SHEET*    rootSheet =
+                plugin.LoadSchematicFile( unannotatedDataFile( wxT( "unannotated.SchDoc" ) ), &aSchematic );
         BOOST_REQUIRE( rootSheet );
 
         SCH_SHEET_PATH path;
@@ -1437,8 +1380,8 @@ BOOST_AUTO_TEST_CASE( AltiumSymbolGraphicsStyle )
 {
     SCH_IO_ALTIUM plugin;
 
-    SCH_SHEET* rootSheet = plugin.LoadSchematicFile( symbolGraphicsDataFile( wxT( "symbol_graphics.SchDoc" ) ),
-                                                     &m_schematic );
+    SCH_SHEET* rootSheet =
+            plugin.LoadSchematicFile( symbolGraphicsDataFile( wxT( "symbol_graphics.SchDoc" ) ), &m_schematic );
     BOOST_REQUIRE( rootSheet );
 
     std::vector<SCH_SYMBOL*> symbols;
@@ -1495,8 +1438,7 @@ BOOST_AUTO_TEST_CASE( AltiumSymbolGraphicsStyle )
             BOOST_CHECK( shape.GetFillMode() == FILL_T::NO_FILL );
             break;
 
-        default:
-            BOOST_FAIL( "unexpected shape" );
+        default: BOOST_FAIL( "unexpected shape" );
         }
     }
 
@@ -1541,9 +1483,8 @@ BOOST_AUTO_TEST_CASE( AltiumLibraryText )
     const double up = em * descent + ( 0.415 - 0.33 * 1.4 * ( ascent + descent ) ) * size;
 
     BOOST_CHECK_EQUAL( reference.GetTextHeight(), KiROUND( size ) );
-    BOOST_CHECK_EQUAL( reference.GetTextPos(),
-                       VECTOR2I( KiROUND( 11596.8504 * schIUScale.IU_PER_MILS ),
-                                 KiROUND( -5249.6080 * schIUScale.IU_PER_MILS - up ) ) );
+    BOOST_CHECK_EQUAL( reference.GetTextPos(), VECTOR2I( KiROUND( 11596.8504 * schIUScale.IU_PER_MILS ),
+                                                         KiROUND( -5249.6080 * schIUScale.IU_PER_MILS - up ) ) );
 }
 
 
@@ -1557,8 +1498,8 @@ BOOST_AUTO_TEST_CASE( Issue26130_AutomaticJunctions )
 {
     SCH_IO_ALTIUM plugin;
 
-    SCH_SHEET* rootSheet = plugin.LoadSchematicFile( issue26130DataFile( wxT( "auto_junctions.SchDoc" ) ),
-                                                     &m_schematic );
+    SCH_SHEET* rootSheet =
+            plugin.LoadSchematicFile( issue26130DataFile( wxT( "auto_junctions.SchDoc" ) ), &m_schematic );
     BOOST_REQUIRE( rootSheet );
 
     SCH_SCREEN* screen = rootSheet->GetScreen();
@@ -1569,11 +1510,10 @@ BOOST_AUTO_TEST_CASE( Issue26130_AutomaticJunctions )
     const int pageHeight = screen->GetPageSettings().GetHeightIU( schIUScale.IU_PER_MILS );
     const int flipY = ( pageHeight / gridPitch ) * gridPitch;
 
-    auto altiumPoint =
-            [&]( int aX, int aY )
-            {
-                return VECTOR2I( schIUScale.MilsToIU( aX * 10 ), flipY - schIUScale.MilsToIU( aY * 10 ) );
-            };
+    auto altiumPoint = [&]( int aX, int aY )
+    {
+        return VECTOR2I( schIUScale.MilsToIU( aX * 10 ), flipY - schIUScale.MilsToIU( aY * 10 ) );
+    };
 
     const VECTOR2I pinOnWire = altiumPoint( 300, 400 );
     const VECTOR2I wireOnWire = altiumPoint( 300, 300 );
@@ -1609,12 +1549,11 @@ BOOST_AUTO_TEST_CASE( Issue26130_AutomaticJunctions )
     BOOST_REQUIRE( netSubgraph );
     const wxString netName = netSubgraph->GetNetName();
 
-    auto netOf =
-            [&]( SCH_ITEM* aItem ) -> wxString
-            {
-                CONNECTION_SUBGRAPH* subgraph = graph.GetSubgraphForItem( aItem );
-                return subgraph ? subgraph->GetNetName() : wxString();
-            };
+    auto netOf = [&]( SCH_ITEM* aItem ) -> wxString
+    {
+        CONNECTION_SUBGRAPH* subgraph = graph.GetSubgraphForItem( aItem );
+        return subgraph ? subgraph->GetNetName() : wxString();
+    };
 
     // The resistor's pin 2 ends on the vertical wire
     SCH_PIN* pin2 = nullptr;
@@ -1675,10 +1614,10 @@ BOOST_AUTO_TEST_CASE( Issue26131_NetLabelsJoinAcrossSheets )
 
     const std::set<wxString> shared = { wxT( "LCD_XM" ), wxT( "LCD_XP" ), wxT( "LCD_YM" ), wxT( "LCD_YP" ) };
 
-    std::map<wxString, int>                     globalLabels;
-    std::set<std::pair<wxString, std::string>>  globalStyles;
-    std::set<std::pair<wxString, std::string>>  localStyles;
-    int                                         localLabels = 0;
+    std::map<wxString, int>                    globalLabels;
+    std::set<std::pair<wxString, std::string>> globalStyles;
+    std::set<std::pair<wxString, std::string>> localStyles;
+    int                                        localLabels = 0;
 
     auto styleOf = []( const SCH_LABEL_BASE* aLabel )
     {
@@ -1760,8 +1699,8 @@ BOOST_AUTO_TEST_CASE( Issue26128_AltiumSheetSizeAndDate )
 {
     SCH_IO_ALTIUM plugin;
 
-    SCH_SHEET* rootSheet = plugin.LoadSchematicFile( issue26128DataFile( wxT( "sheet_template.SchDoc" ) ),
-                                                     &m_schematic );
+    SCH_SHEET* rootSheet =
+            plugin.LoadSchematicFile( issue26128DataFile( wxT( "sheet_template.SchDoc" ) ), &m_schematic );
     BOOST_REQUIRE( rootSheet );
 
     SCH_SCREEN* screen = rootSheet->GetScreen();
@@ -1799,8 +1738,8 @@ BOOST_AUTO_TEST_CASE( AltiumNetLabelOfOnlyBackslashesIsDropped )
 {
     SCH_IO_ALTIUM plugin;
 
-    SCH_SHEET* rootSheet = plugin.LoadSchematicFile(
-            netLabelBackslashDataFile( wxT( "net_label_backslash.SchDoc" ) ), &m_schematic );
+    SCH_SHEET* rootSheet =
+            plugin.LoadSchematicFile( netLabelBackslashDataFile( wxT( "net_label_backslash.SchDoc" ) ), &m_schematic );
     BOOST_REQUIRE( rootSheet );
 
     SCH_SCREEN* screen = rootSheet->GetScreen();
@@ -1822,8 +1761,7 @@ BOOST_AUTO_TEST_CASE( AltiumWireWidthsAndColours )
 {
     SCH_IO_ALTIUM plugin;
 
-    SCH_SHEET* rootSheet = plugin.LoadSchematicFile( wireStyleDataFile( wxT( "wire_style.SchDoc" ) ),
-                                                     &m_schematic );
+    SCH_SHEET* rootSheet = plugin.LoadSchematicFile( wireStyleDataFile( wxT( "wire_style.SchDoc" ) ), &m_schematic );
     BOOST_REQUIRE( rootSheet );
 
     SCH_SCREEN* screen = rootSheet->GetScreen();
@@ -1871,8 +1809,7 @@ BOOST_AUTO_TEST_CASE( AltiumTextFrames )
 {
     SCH_IO_ALTIUM plugin;
 
-    SCH_SHEET* rootSheet = plugin.LoadSchematicFile( textFramesDataFile( wxT( "text_frames.SchDoc" ) ),
-                                                     &m_schematic );
+    SCH_SHEET* rootSheet = plugin.LoadSchematicFile( textFramesDataFile( wxT( "text_frames.SchDoc" ) ), &m_schematic );
     BOOST_REQUIRE( rootSheet );
 
     std::map<wxString, SCH_TEXTBOX*> boxes;
@@ -1909,8 +1846,8 @@ BOOST_AUTO_TEST_CASE( Issue26128_TemplateAsDrawingSheet )
 {
     SCH_IO_ALTIUM plugin;
 
-    SCH_SHEET* rootSheet = plugin.LoadSchematicFile( issue26128DataFile( wxT( "drawing_sheet.SchDoc" ) ),
-                                                     &m_schematic );
+    SCH_SHEET* rootSheet =
+            plugin.LoadSchematicFile( issue26128DataFile( wxT( "drawing_sheet.SchDoc" ) ), &m_schematic );
     BOOST_REQUIRE( rootSheet );
 
     SCH_SCREEN* screen = rootSheet->GetScreen();
@@ -1951,7 +1888,7 @@ BOOST_AUTO_TEST_CASE( Issue26128_TemplateAsDrawingSheet )
 
     // In page mm from the top left corner; the sheet is 1000 x 800 Altium units, 254 x 203.2 mm
     std::multiset<std::tuple<int, int, int, int, int, int>> shapes;
-    std::map<wxString, std::vector<DS_DATA_ITEM_TEXT*>> textsByName;
+    std::map<wxString, std::vector<DS_DATA_ITEM_TEXT*>>     textsByName;
 
     auto um = []( double aMM )
     {

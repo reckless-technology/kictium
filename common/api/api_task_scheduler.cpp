@@ -60,10 +60,10 @@ API_TASK_SCHEDULER::~API_TASK_SCHEDULER()
 
 
 std::optional<std::string> API_TASK_SCHEDULER::StartTask( const std::shared_ptr<API_TASK>& aTask,
-                                                          const wxString& aDescription )
+                                                          const wxString&                  aDescription )
 {
     std::string token = KIID().AsStdString();
-    auto entry = std::make_shared<TASK_ENTRY>();
+    auto        entry = std::make_shared<TASK_ENTRY>();
     entry->token = token;
     entry->description = aDescription;
     entry->task = aTask;
@@ -77,7 +77,7 @@ std::optional<std::string> API_TASK_SCHEDULER::StartTask( const std::shared_ptr<
                 return std::nullopt;
         }
 
-        m_tasks[ token ] = entry;
+        m_tasks[token] = entry;
     }
 
     wxLogTrace( traceApi, wxString::Format( wxS( "TaskScheduler: started task %s (%s)" ), token, aDescription ) );
@@ -196,17 +196,17 @@ void API_TASK_SCHEDULER::runTask( const std::string& aToken )
         failed = true;
         failureMessage = aError.what();
 
-        wxLogTrace( traceApi, wxString::Format( wxS( "TaskScheduler: task %s failed: %s" ),
-                                                wxString::FromUTF8( entry->token ),
-                                                wxString::FromUTF8( aError.what() ) ) );
+        wxLogTrace( traceApi,
+                    wxString::Format( wxS( "TaskScheduler: task %s failed: %s" ), wxString::FromUTF8( entry->token ),
+                                      wxString::FromUTF8( aError.what() ) ) );
     }
     catch( ... )
     {
         failed = true;
         failureMessage = "task failed with an unknown error";
 
-        wxLogTrace( traceApi, wxString::Format( wxS( "TaskScheduler: task %s failed" ),
-                                                wxString::FromUTF8( entry->token ) ) );
+        wxLogTrace( traceApi,
+                    wxString::Format( wxS( "TaskScheduler: task %s failed" ), wxString::FromUTF8( entry->token ) ) );
     }
 
     {
@@ -224,7 +224,7 @@ void API_TASK_SCHEDULER::runTask( const std::string& aToken )
         while( m_finishedTokens.size() > MAX_FINISHED_TASKS )
         {
             const std::string& oldest = m_finishedTokens.front();
-            auto oldestIt = m_tasks.find( oldest );
+            auto               oldestIt = m_tasks.find( oldest );
 
             if( oldestIt != m_tasks.end() && oldestIt->second->finished )
                 m_tasks.erase( oldestIt );

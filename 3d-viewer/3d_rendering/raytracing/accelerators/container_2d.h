@@ -26,7 +26,7 @@
 
 struct RAYSEG2D;
 
-typedef std::list<OBJECT_2D*> LIST_OBJECT2D;
+typedef std::list<OBJECT_2D*>       LIST_OBJECT2D;
 typedef std::list<const OBJECT_2D*> CONST_LIST_OBJECT2D;
 
 
@@ -47,10 +47,7 @@ public:
         }
     }
 
-    const BBOX_2D& GetBBox() const
-    {
-        return m_bbox;
-    }
+    const BBOX_2D& GetBBox() const { return m_bbox; }
 
     virtual void Clear();
 
@@ -77,7 +74,7 @@ protected:
     LIST_OBJECT2D m_objects;
 
 private:
-    std::mutex    m_lock;
+    std::mutex m_lock;
 };
 
 
@@ -94,11 +91,11 @@ public:
 
 struct BVH_CONTAINER_NODE_2D
 {
-    BBOX_2D                 m_BBox;
-    BVH_CONTAINER_NODE_2D*  m_Children[2];
+    BBOX_2D                m_BBox;
+    BVH_CONTAINER_NODE_2D* m_Children[2];
 
     /// Store the list of objects if that node is a Leaf
-    CONST_LIST_OBJECT2D     m_LeafList;
+    CONST_LIST_OBJECT2D m_LeafList;
 };
 
 
@@ -132,6 +129,4 @@ private:
     bool                              m_isInitialized;
     std::list<BVH_CONTAINER_NODE_2D*> m_elementsToDelete;
     BVH_CONTAINER_NODE_2D*            m_tree;
-
 };
-

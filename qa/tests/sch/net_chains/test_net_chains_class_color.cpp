@@ -35,13 +35,15 @@
 
 
 // Test backdoor declared in connection_graph.h; defined in test_net_chain_save_root_only.cpp.
-void boost_test_inject_committed_net_chain( CONNECTION_GRAPH& aGraph,
-                                            std::unique_ptr<SCH_NETCHAIN> aChain );
+void boost_test_inject_committed_net_chain( CONNECTION_GRAPH& aGraph, std::unique_ptr<SCH_NETCHAIN> aChain );
 
 
 struct SIGNALS_CLASS_COLOR_FIXTURE
 {
-    SIGNALS_CLASS_COLOR_FIXTURE() : m_settingsManager() {}
+    SIGNALS_CLASS_COLOR_FIXTURE() :
+            m_settingsManager()
+    {
+    }
 
     SETTINGS_MANAGER           m_settingsManager;
     std::unique_ptr<SCHEMATIC> m_schematic;
@@ -55,8 +57,7 @@ struct SIGNALS_CLASS_COLOR_FIXTURE
 BOOST_FIXTURE_TEST_CASE( NetChain_ApplyClassAndColorOverrides, SIGNALS_CLASS_COLOR_FIXTURE )
 {
     LOCALE_IO dummy;
-    KI_TEST::LoadSchematic( m_settingsManager, wxString( "net_chains_four_nets" ),
-                            m_schematic );
+    KI_TEST::LoadSchematic( m_settingsManager, wxString( "net_chains_four_nets" ), m_schematic );
 
     CONNECTION_GRAPH* graph = m_schematic->ConnectionGraph();
     BOOST_REQUIRE( graph );
@@ -64,10 +65,10 @@ BOOST_FIXTURE_TEST_CASE( NetChain_ApplyClassAndColorOverrides, SIGNALS_CLASS_COL
     graph->Recalculate( m_schematic->BuildSheetListSortedByPageNumbers(), true );
 
     // Seed override maps as if they had just been parsed from the schematic.
-    std::map<wxString, wxString>      classes;
+    std::map<wxString, wxString>       classes;
     std::map<wxString, KIGFX::COLOR4D> colors;
     classes[wxT( "MY_CHAIN" )] = wxT( "DDR_DATA" );
-    colors[wxT( "MY_CHAIN" )]  = KIGFX::COLOR4D( 1.0, 0.5, 0.25, 1.0 );
+    colors[wxT( "MY_CHAIN" )] = KIGFX::COLOR4D( 1.0, 0.5, 0.25, 1.0 );
 
     graph->SetNetChainNetClassOverrides( classes );
     graph->SetNetChainColorOverrides( colors );
@@ -101,8 +102,7 @@ BOOST_FIXTURE_TEST_CASE( NetChain_ApplyClassAndColorOverrides, SIGNALS_CLASS_COL
 BOOST_FIXTURE_TEST_CASE( NetChain_NoOverrideStaysDefault, SIGNALS_CLASS_COLOR_FIXTURE )
 {
     LOCALE_IO dummy;
-    KI_TEST::LoadSchematic( m_settingsManager, wxString( "net_chains_four_nets" ),
-                            m_schematic );
+    KI_TEST::LoadSchematic( m_settingsManager, wxString( "net_chains_four_nets" ), m_schematic );
 
     CONNECTION_GRAPH* graph = m_schematic->ConnectionGraph();
     BOOST_REQUIRE( graph );
@@ -116,8 +116,7 @@ BOOST_FIXTURE_TEST_CASE( NetChain_NoOverrideStaysDefault, SIGNALS_CLASS_COLOR_FI
     const auto& potentials = graph->GetPotentialNetChains();
     BOOST_REQUIRE( !potentials.empty() );
 
-    SCH_NETCHAIN* committed = graph->CreateNetChainFromPotential( potentials.front().get(),
-                                                                  wxT( "OTHER" ) );
+    SCH_NETCHAIN* committed = graph->CreateNetChainFromPotential( potentials.front().get(), wxT( "OTHER" ) );
     BOOST_REQUIRE( committed );
 
     BOOST_CHECK( committed->GetNetClass().IsEmpty() );
@@ -247,8 +246,7 @@ BOOST_FIXTURE_TEST_CASE( NetChain_NetclassSurvivesRecalculate, SIGNALS_CLASS_COL
     const auto& potentials = graph->GetPotentialNetChains();
     BOOST_REQUIRE( !potentials.empty() );
 
-    SCH_NETCHAIN* committed = graph->CreateNetChainFromPotential( potentials.front().get(),
-                                                                 wxT( "MY_CHAIN" ) );
+    SCH_NETCHAIN* committed = graph->CreateNetChainFromPotential( potentials.front().get(), wxT( "MY_CHAIN" ) );
     BOOST_REQUIRE( committed );
     BOOST_REQUIRE_EQUAL( committed->GetNetClass(), wxString( wxT( "HighSpeed" ) ) );
 
@@ -297,13 +295,11 @@ BOOST_FIXTURE_TEST_CASE( NetChain_DeletedNetclassClearsStaleAssignment, SIGNALS_
     boost_test_inject_committed_net_chain( *graph, std::move( chain ) );
 
     graph->ApplyNetChainNetclasses();
-    BOOST_CHECK_EQUAL( ns->GetEffectiveNetClass( wxT( "/NET_A" ) )->GetName(),
-                       wxString( wxT( "HighSpeed" ) ) );
+    BOOST_CHECK_EQUAL( ns->GetEffectiveNetClass( wxT( "/NET_A" ) )->GetName(), wxString( wxT( "HighSpeed" ) ) );
 
     // The netclass is removed; re-deriving must drop the now-orphaned assignment.
     ns->ClearNetclasses();
     graph->ApplyNetChainNetclasses();
 
-    BOOST_CHECK_EQUAL( ns->GetEffectiveNetClass( wxT( "/NET_A" ) )->GetName(),
-                       wxString( NETCLASS::Default ) );
+    BOOST_CHECK_EQUAL( ns->GetEffectiveNetClass( wxT( "/NET_A" ) )->GetName(), wxString( NETCLASS::Default ) );
 }

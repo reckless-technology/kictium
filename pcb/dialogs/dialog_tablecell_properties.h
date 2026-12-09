@@ -75,28 +75,28 @@ private:
     PCB_TABLE*                  m_table;
     std::vector<PCB_TABLECELL*> m_cells;
 
-    UNIT_BINDER                 m_textHeight;
-    UNIT_BINDER                 m_textWidth;
-    UNIT_BINDER                 m_textThickness;
-    UNIT_BINDER                 m_marginLeft;
-    UNIT_BINDER                 m_marginTop;
-    UNIT_BINDER                 m_marginRight;
-    UNIT_BINDER                 m_marginBottom;
+    UNIT_BINDER m_textHeight;
+    UNIT_BINDER m_textWidth;
+    UNIT_BINDER m_textThickness;
+    UNIT_BINDER m_marginLeft;
+    UNIT_BINDER m_marginTop;
+    UNIT_BINDER m_marginRight;
+    UNIT_BINDER m_marginBottom;
 
-    bool                        m_mixedBoldSetting;
-    bool                        m_mixedItalicSetting;
+    bool m_mixedBoldSetting;
+    bool m_mixedItalicSetting;
 
-    wxStyledTextCtrl*           m_cellText;
-    SCINTILLA_TRICKS*           m_scintillaTricks;
+    wxStyledTextCtrl* m_cellText;
+    SCINTILLA_TRICKS* m_scintillaTricks;
 
     /**
      * Generated cell text, shown so the user can read it but not theirs to change.
      */
-    bool                        m_cellTextIsGenerated;
+    bool m_cellTextIsGenerated;
 
-    HTML_MESSAGE_BOX*           m_helpWindow;
+    HTML_MESSAGE_BOX* m_helpWindow;
 
-    TABLECELL_PROPS_RETVALUE    m_returnValue; // the option that closed the dialog
+    TABLECELL_PROPS_RETVALUE m_returnValue; // the option that closed the dialog
 };
 
 

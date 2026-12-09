@@ -267,7 +267,7 @@ BOOST_AUTO_TEST_CASE( ImageScaleMigratedForV9 )
     KI_TEST::LoadSchematic( settingsManager, wxT( "NoConnectOnPin" ), schematic );
     BOOST_REQUIRE( schematic != nullptr );
 
-    SCH_SHEET*  sheet = schematic->GetTopLevelSheet();
+    SCH_SHEET*     sheet = schematic->GetTopLevelSheet();
     SCH_BITMAP*    otherBitmap = new SCH_BITMAP();
     wxMemoryBuffer buf = KI_TEST::MakePngWithFractionalPixelsPerCm();
     BOOST_REQUIRE( otherBitmap->GetReferenceImage().ReadImageFile( buf ) );
@@ -1183,9 +1183,9 @@ BOOST_AUTO_TEST_CASE( NormalizedClosedPolygonsKeepClosingEdgeInEveryWriterPath )
 {
     for( const auto& target : { kicad9, kicad10 } )
     {
-        KI_TEST::SCOPED_TEMP_DIR     tmp( "kicad_qa_closed_polygon_writer" );
-        SETTINGS_MANAGER             settings;
-        std::unique_ptr<SCHEMATIC>   schematic;
+        KI_TEST::SCOPED_TEMP_DIR   tmp( "kicad_qa_closed_polygon_writer" );
+        SETTINGS_MANAGER           settings;
+        std::unique_ptr<SCHEMATIC> schematic;
         KI_TEST::LoadSchematic( settings, wxT( "NoConnectOnPin" ), schematic );
         SCH_SHAPE polygon( SHAPE_T::POLY );
         polygon.SetPolyPoints(
@@ -1341,9 +1341,9 @@ BOOST_AUTO_TEST_CASE( EmbeddedAttachmentsUseLegacyChecksumsInSchematicCacheAndLi
         {
             BOOST_TEST_CONTEXT( "target=" << target.m_id.ToStdString() << " payload_size=" << payloadSize )
             {
-                KI_TEST::SCOPED_TEMP_DIR     tmp( "kicad_qa_embedded_schematic_writer" );
-                SETTINGS_MANAGER             settings;
-                std::unique_ptr<SCHEMATIC>   schematic;
+                KI_TEST::SCOPED_TEMP_DIR   tmp( "kicad_qa_embedded_schematic_writer" );
+                SETTINGS_MANAGER           settings;
+                std::unique_ptr<SCHEMATIC> schematic;
                 KI_TEST::LoadSchematic( settings, wxT( "NoConnectOnPin" ), schematic );
                 BOOST_REQUIRE( schematic );
 

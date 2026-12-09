@@ -27,7 +27,8 @@
 #include <geometry/direction45.h>
 #include <geometry/shape_line_chain.h>
 
-namespace PNS {
+namespace PNS
+{
 
 class MOUSE_TRAIL_TRACER
 {
@@ -43,7 +44,7 @@ public:
 
     void SetDefaultDirections( DIRECTION_45 aInitDirection, DIRECTION_45 aLastSegDir )
     {
-        m_direction        = aInitDirection;
+        m_direction = aInitDirection;
         m_lastSegDirection = aLastSegDir;
     }
 
@@ -60,8 +61,9 @@ public:
     bool IsManuallyForced() const { return m_manuallyForced; }
 
     VECTOR2I GetTrailLeadVector() const;
+
 private:
-     SHAPE_LINE_CHAIN m_trail;
+    SHAPE_LINE_CHAIN m_trail;
     int              m_tolerance;
     DIRECTION_45     m_direction;
     DIRECTION_45     m_lastSegDirection;

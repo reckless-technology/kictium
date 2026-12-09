@@ -36,7 +36,6 @@ class SYMBOL_LIB_TABLE_GRID_DATA_MODEL;
  */
 class PANEL_SYM_LIB_TABLE : public PANEL_SYM_LIB_TABLE_BASE
 {
-
 public:
     PANEL_SYM_LIB_TABLE( DIALOG_EDIT_LIBRARY_TABLES* aParent, PROJECT* m_project );
     virtual ~PANEL_SYM_LIB_TABLE();
@@ -96,8 +95,8 @@ private:
     bool                        m_suppressNotebookPageEvents;
     wxArrayString               m_pluginChoices;
 
-    wxString                    m_lastProjectLibDir;   //< Transient (unsaved) last browsed folder when adding a
-                                                       // project level library.
+    wxString m_lastProjectLibDir; //< Transient (unsaved) last browsed folder when adding a
+                                  // project level library.
 
     std::vector<std::shared_ptr<LIBRARY_TABLE>> m_nestedTables;
 
@@ -105,4 +104,4 @@ private:
 };
 
 
-void InvokeSchEditSymbolLibTable( KIWAY* aKiway, wxWindow *aParent );
+void InvokeSchEditSymbolLibTable( KIWAY* aKiway, wxWindow* aParent );

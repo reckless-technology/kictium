@@ -37,24 +37,24 @@ namespace FAB
  */
 enum class SECTION
 {
-    PADSTACKS,          ///< K
-    BOM_AVL,            ///< B
-    PACKAGES,           ///< C
-    COMPONENTS,         ///< A
-    STACKUP,            ///< S
-    PROFILE,            ///< U
-    SOLDERMASK,         ///< M
-    SOLDERPASTE,        ///< P
-    SILKSCREEN,         ///< L
-    DRILL_ROUT,         ///< R
-    DOCUMENTATION,      ///< D
-    OUTER_COPPER,       ///< O
-    INNER_COPPER,       ///< I
-    DIELECTRIC,         ///< E
-    MISC_FAB,           ///< F
-    LOGICAL_NET,        ///< G
-    PHYSICAL_NET,       ///< Y
-    DFX,                ///< X
+    PADSTACKS,     ///< K
+    BOM_AVL,       ///< B
+    PACKAGES,      ///< C
+    COMPONENTS,    ///< A
+    STACKUP,       ///< S
+    PROFILE,       ///< U
+    SOLDERMASK,    ///< M
+    SOLDERPASTE,   ///< P
+    SILKSCREEN,    ///< L
+    DRILL_ROUT,    ///< R
+    DOCUMENTATION, ///< D
+    OUTER_COPPER,  ///< O
+    INNER_COPPER,  ///< I
+    DIELECTRIC,    ///< E
+    MISC_FAB,      ///< F
+    LOGICAL_NET,   ///< G
+    PHYSICAL_NET,  ///< Y
+    DFX,           ///< X
 
     COUNT
 };
@@ -79,7 +79,10 @@ public:
     SECTION_SET() = default;
 
     // The inherited bitset operators return BASE and this converts the result back
-    SECTION_SET( const BASE& aBits ) : BASE( aBits ) {}
+    SECTION_SET( const BASE& aBits ) :
+            BASE( aBits )
+    {
+    }
 
     SECTION_SET( std::initializer_list<SECTION> aSections )
     {

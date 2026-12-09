@@ -123,8 +123,7 @@ void SCH_MARKER::ToProto( kiapi::schematic::ErcMarker& aMsg, const SCH_MARKER& a
     SCHEMATIC* schematic = aMarker.Schematic();
 
     if( schematic
-        && ( erc->GetErrorCode() == ERCE_GENERIC_WARNING
-             || erc->GetErrorCode() == ERCE_GENERIC_ERROR
+        && ( erc->GetErrorCode() == ERCE_GENERIC_WARNING || erc->GetErrorCode() == ERCE_GENERIC_ERROR
              || erc->GetErrorCode() == ERCE_UNRESOLVED_VARIABLE ) )
     {
         SCH_ITEM* sch_item = schematic->ResolveItem( erc->GetMainItemID() );
@@ -306,7 +305,7 @@ bool SCH_MARKER::Deserialize( const google::protobuf::Any& aContainer )
 }
 
 
-#if defined(DEBUG)
+#if defined( DEBUG )
 
 void SCH_MARKER::Show( int nestLevel, std::ostream& os ) const
 {
@@ -324,8 +323,7 @@ std::vector<int> SCH_MARKER::ViewGetLayers() const
     // Don't display sheet-specific markers when SCH_SHEET_PATHs do not match
     std::shared_ptr<ERC_ITEM> ercItem = std::static_pointer_cast<ERC_ITEM>( GetRCItem() );
 
-    if( ercItem->IsSheetSpecific()
-        && ( ercItem->GetSpecificSheetPath() != Schematic()->CurrentSheet() ) )
+    if( ercItem->IsSheetSpecific() && ( ercItem->GetSpecificSheetPath() != Schematic()->CurrentSheet() ) )
     {
         return {};
     }
@@ -340,10 +338,10 @@ std::vector<int> SCH_MARKER::ViewGetLayers() const
     {
         switch( Schematic()->ErcSettings().GetSeverity( m_rcItem->GetErrorCode() ) )
         {
-        case SEVERITY::RPT_SEVERITY_IGNORE:  return {};
+        case SEVERITY::RPT_SEVERITY_IGNORE: return {};
         case SEVERITY::RPT_SEVERITY_WARNING: layers[0] = LAYER_ERC_WARN; break;
         default:
-        case SEVERITY::RPT_SEVERITY_ERROR:   layers[0] = LAYER_ERC_ERR;  break;
+        case SEVERITY::RPT_SEVERITY_ERROR: layers[0] = LAYER_ERC_ERR; break;
         }
     }
 
@@ -362,7 +360,7 @@ SCH_LAYER_ID SCH_MARKER::GetColorLayer() const
     switch( Schematic()->ErcSettings().GetSeverity( m_rcItem->GetErrorCode() ) )
     {
     default:
-    case SEVERITY::RPT_SEVERITY_ERROR:   return LAYER_ERC_ERR;
+    case SEVERITY::RPT_SEVERITY_ERROR: return LAYER_ERC_ERR;
     case SEVERITY::RPT_SEVERITY_WARNING: return LAYER_ERC_WARN;
     }
 }
@@ -404,10 +402,10 @@ void SCH_MARKER::GetMsgPanelInfo( EDA_DRAW_FRAME* aFrame, std::vector<MSG_PANEL_
 
     switch( GetSeverity() )
     {
-    case RPT_SEVERITY_IGNORE:  aList.emplace_back( _( "Severity" ), _( "Ignore" ) );  break;
+    case RPT_SEVERITY_IGNORE: aList.emplace_back( _( "Severity" ), _( "Ignore" ) ); break;
     case RPT_SEVERITY_WARNING: aList.emplace_back( _( "Severity" ), _( "Warning" ) ); break;
-    case RPT_SEVERITY_ERROR:   aList.emplace_back( _( "Severity" ), _( "Error" ) );   break;
-    default:                                                                          break;
+    case RPT_SEVERITY_ERROR: aList.emplace_back( _( "Severity" ), _( "Error" ) ); break;
+    default: break;
     }
 
     if( GetMarkerType() == MARKER_DRAWING_SHEET )

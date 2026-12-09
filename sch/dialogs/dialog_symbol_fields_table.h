@@ -109,12 +109,12 @@ private:
     bool     resolveTextVar( wxString* aToken ) const override;
 
 private:
-    SCH_EDIT_FRAME*                    m_parent;
+    SCH_EDIT_FRAME* m_parent;
 
-    SCH_REFERENCE_LIST                 m_symbolsList;
+    SCH_REFERENCE_LIST                    m_symbolsList;
     SYMBOL_FIELDS_EDITOR_GRID_DATA_MODEL* m_dataModel = nullptr;
 
-    TEMPLATES&                         m_templateFieldNames;
+    TEMPLATES& m_templateFieldNames;
 
     bool m_aborted = false;
 

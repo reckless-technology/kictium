@@ -214,9 +214,7 @@ struct CommonTestData
         holeyCurvedPolyInter.AddHole( o2h2 );
     }
 
-    ~CommonTestData()
-    {
-    }
+    ~CommonTestData() {}
 };
 
 } // namespace KI_TEST

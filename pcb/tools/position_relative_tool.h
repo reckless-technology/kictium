@@ -76,10 +76,10 @@ public:
 private:
     wxWeakRef<DIALOG_POSITION_RELATIVE> m_dialog;
 
-    PCB_SELECTION_TOOL*           m_selectionTool;
-    PCB_SELECTION                 m_selection;
-    VECTOR2I                      m_selectionAnchor;
-    bool                          m_inInteractivePosition; // Re-entrancy guard
+    PCB_SELECTION_TOOL* m_selectionTool;
+    PCB_SELECTION       m_selection;
+    VECTOR2I            m_selectionAnchor;
+    bool                m_inInteractivePosition; // Re-entrancy guard
 
     std::unique_ptr<BOARD_COMMIT> m_commit;
 };

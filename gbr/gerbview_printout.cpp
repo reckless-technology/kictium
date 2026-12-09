@@ -30,12 +30,12 @@
 #include <lset.h>
 #include <view/view.h>
 #include <gerbview_painter.h>
-#include <math/util.h>      // for KiROUND
+#include <math/util.h> // for KiROUND
 
 
 GERBVIEW_PRINTOUT::GERBVIEW_PRINTOUT( GBR_LAYOUT* aLayout, const BOARD_PRINTOUT_SETTINGS& aParams,
                                       const KIGFX::VIEW* aView, const wxString& aTitle ) :
-    BOARD_PRINTOUT( aParams, aView, aTitle )
+        BOARD_PRINTOUT( aParams, aView, aTitle )
 {
     m_layout = aLayout;
     m_gerbviewPrint = true;

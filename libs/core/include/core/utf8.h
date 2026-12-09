@@ -27,8 +27,8 @@
 #include <string>
 #include <wx/string.h>
 
-#if defined(DEBUG)
- #define UTF8_VERIFY    // Might someday be a hidden cmake config option
+#if defined( DEBUG )
+#define UTF8_VERIFY // Might someday be a hidden cmake config option
 #endif
 
 
@@ -40,10 +40,10 @@
 bool IsUTF8( const char* aString );
 
 
-#if defined(UTF8_VERIFY)
- #define MAYBE_VERIFY_UTF8(x)       wxASSERT( IsUTF8(x) )
+#if defined( UTF8_VERIFY )
+#define MAYBE_VERIFY_UTF8( x ) wxASSERT( IsUTF8( x ) )
 #else
- #define MAYBE_VERIFY_UTF8(x)       // nothing
+#define MAYBE_VERIFY_UTF8( x ) // nothing
 #endif
 
 
@@ -71,7 +71,7 @@ public:
     /// This is a constructor for which you could end up with
     /// non-UTF8 encoding, but that would be your fault.
     UTF8( const char* txt ) :
-        m_s( txt )
+            m_s( txt )
     {
         MAYBE_VERIFY_UTF8( c_str() );
     }
@@ -81,47 +81,44 @@ public:
     UTF8( const wchar_t* txt );
 
     UTF8( const std::string& o ) :
-        m_s( o )
+            m_s( o )
     {
         MAYBE_VERIFY_UTF8( c_str() );
     }
 
     UTF8( const UTF8& o ) :
-        m_s( o.m_s )
+            m_s( o.m_s )
     {
         MAYBE_VERIFY_UTF8( c_str() );
     }
 
-    UTF8()
-    {
-    }
+    UTF8() {}
 
-    ~UTF8()     // Needed mainly to build python wrapper
+    ~UTF8() // Needed mainly to build python wrapper
     {
     }
 
     // expose some std::string functions publicly, since base class must be private.
-    const char* c_str()                         const   { return m_s.c_str(); }
-    bool empty()                                const   { return m_s.empty(); }
+    const char* c_str() const { return m_s.c_str(); }
+    bool        empty() const { return m_s.empty(); }
 
-    std::string::size_type find( char c )       const   { return m_s.find( c ); }
-    std::string::size_type find( char c, size_t s )     const   { return m_s.find( c, s ); }
+    std::string::size_type find( char c ) const { return m_s.find( c ); }
+    std::string::size_type find( char c, size_t s ) const { return m_s.find( c, s ); }
 
-    void clear()                                        { m_s.clear(); }
-    std::string::size_type length()             const   { return m_s.length(); }
-    std::string::size_type size()               const   { return m_s.size(); }
-    int compare( const std::string& s )         const   { return m_s.compare( s ); }
+    void                   clear() { m_s.clear(); }
+    std::string::size_type length() const { return m_s.length(); }
+    std::string::size_type size() const { return m_s.size(); }
+    int                    compare( const std::string& s ) const { return m_s.compare( s ); }
 
-    bool operator==( const UTF8& rhs )          const   { return m_s == rhs.m_s; }
-    bool operator==( const std::string& rhs )   const   { return m_s == rhs; }
-    bool operator==( const char* s )            const   { return m_s == s; }
+    bool operator==( const UTF8& rhs ) const { return m_s == rhs.m_s; }
+    bool operator==( const std::string& rhs ) const { return m_s == rhs; }
+    bool operator==( const char* s ) const { return m_s == s; }
 
     bool operator!=( const UTF8& rhs ) const { return !( operator==( rhs ) ); }
-    bool operator<( const UTF8& rhs ) const { return m_s < rhs.m_s;  }
-    bool operator>( const UTF8& rhs ) const { return m_s > rhs.m_s;  }
+    bool operator<( const UTF8& rhs ) const { return m_s < rhs.m_s; }
+    bool operator>( const UTF8& rhs ) const { return m_s > rhs.m_s; }
 
-    std::string::size_type find_first_of( const std::string& str,
-                                          std::string::size_type pos = 0 ) const
+    std::string::size_type find_first_of( const std::string& str, std::string::size_type pos = 0 ) const
     {
         return m_s.find_first_of( str, pos );
     }
@@ -187,7 +184,7 @@ public:
     // Move assignment operator
     UTF8& operator=( UTF8&& aOther ) noexcept
     {
-        if (this != &aOther)
+        if( this != &aOther )
             m_s = std::move( aOther.m_s );
 
         MAYBE_VERIFY_UTF8( c_str() );
@@ -196,22 +193,19 @@ public:
 
     // a substring of a UTF8 is not necessarily a UTF8 if a multibyte character
     // was split, so return std::string not UTF8
-    std::string substr( size_t pos = 0, size_t len = npos ) const
-    {
-        return m_s.substr( pos, len );
-    }
+    std::string substr( size_t pos = 0, size_t len = npos ) const { return m_s.substr( pos, len ); }
 
-    operator const std::string& () const    { return m_s; }
+    operator const std::string&() const { return m_s; }
     //operator std::string& ()                { return m_s; }
     //operator std::string () const           { return m_s; }
 
     wxString wx_str() const;
-    operator wxString () const;
+             operator wxString() const;
 
     // "Read only" iterating over bytes is done with these, use the uni_iter to iterate
     // over UTF8 (multi-byte) characters
-    std::string::const_iterator begin()         const   { return m_s.begin(); }
-    std::string::const_iterator end()           const   { return m_s.end(); }
+    std::string::const_iterator begin() const { return m_s.begin(); }
+    std::string::const_iterator end() const { return m_s.end(); }
 
     /**
      * uni_iter
@@ -223,16 +217,13 @@ public:
     class uni_iter
     {
     public:
-        uni_iter()  // Needed only to build python wrapper, not used outside the wrapper
+        uni_iter() // Needed only to build python wrapper, not used outside the wrapper
         {
             it = nullptr;
         }
 
         uni_iter& operator=( const uni_iter& aOther ) = default;
-        uni_iter( const uni_iter& o )
-        {
-            it = o.it;
-        }
+        uni_iter( const uni_iter& o ) { it = o.it; }
 
         /// pre-increment and return uni_iter at new position
         const uni_iter& operator++()
@@ -253,7 +244,7 @@ public:
         /// return unicode at current position
         unsigned operator->() const
         {
-            unsigned    result;
+            unsigned result;
 
             // grab the result, do not advance
             uni_forward( it, &result );
@@ -263,7 +254,7 @@ public:
         /// return unicode at current position
         unsigned operator*() const
         {
-            unsigned    result;
+            unsigned result;
 
             // grab the result, do not advance
             uni_forward( it, &result );
@@ -272,15 +263,15 @@ public:
 
         uni_iter operator-( int aVal ) const { return uni_iter( (char*) it - aVal ); }
 
-        bool operator==( const uni_iter& other ) const  { return it == other.it; }
-        bool operator!=( const uni_iter& other ) const  { return it != other.it; }
+        bool operator==( const uni_iter& other ) const { return it == other.it; }
+        bool operator!=( const uni_iter& other ) const { return it != other.it; }
 
         /// Since the ++ operators advance more than one byte, this is your best
         /// loop termination test, < end(), not == end().
-        bool operator< ( const uni_iter& other ) const  { return it <  other.it; }
-        bool operator<=( const uni_iter& other ) const  { return it <= other.it; }
-        bool operator> ( const uni_iter& other ) const  { return it >  other.it; }
-        bool operator>=( const uni_iter& other ) const  { return it >= other.it; }
+        bool operator<( const uni_iter& other ) const { return it < other.it; }
+        bool operator<=( const uni_iter& other ) const { return it <= other.it; }
+        bool operator>( const uni_iter& other ) const { return it > other.it; }
+        bool operator>=( const uni_iter& other ) const { return it >= other.it; }
 
     private:
         friend class UTF8;
@@ -289,7 +280,7 @@ public:
 
         // private constructor
         uni_iter( const char* start ) :
-            it( (const unsigned char*) start )
+                it( (const unsigned char*) start )
         {
         }
     };
@@ -297,18 +288,12 @@ public:
     /**
      * Returns a @a uni_iter initialized to the start of "this" UTF8 byte sequence.
      */
-    uni_iter ubegin() const
-    {
-        return uni_iter( m_s.data() );
-    }
+    uni_iter ubegin() const { return uni_iter( m_s.data() ); }
 
     /**
      * Return a @a uni_iter initialized to the end of "this" UTF8 byte sequence.
      */
-    uni_iter uend() const
-    {
-        return uni_iter( m_s.data() + m_s.size() );
-    }
+    uni_iter uend() const { return uni_iter( m_s.data() + m_s.size() ); }
 
     /**
      * Advance over a single UTF8 encoded multibyte character, capturing the Unicode character

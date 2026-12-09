@@ -35,13 +35,13 @@ wxString GetDefaultPlotExtension( PLOT_FORMAT aFormat )
 {
     switch( aFormat )
     {
-    case PLOT_FORMAT::DXF:    return DXF_PLOTTER::GetDefaultFileExtension();
-    case PLOT_FORMAT::POST:   return PS_PLOTTER::GetDefaultFileExtension();
-    case PLOT_FORMAT::PDF:    return PDF_PLOTTER::GetDefaultFileExtension();
+    case PLOT_FORMAT::DXF: return DXF_PLOTTER::GetDefaultFileExtension();
+    case PLOT_FORMAT::POST: return PS_PLOTTER::GetDefaultFileExtension();
+    case PLOT_FORMAT::PDF: return PDF_PLOTTER::GetDefaultFileExtension();
     case PLOT_FORMAT::GERBER: return GERBER_PLOTTER::GetDefaultFileExtension();
-    case PLOT_FORMAT::SVG:    return SVG_PLOTTER::GetDefaultFileExtension();
-    case PLOT_FORMAT::PNG:    return PNG_PLOTTER::GetDefaultFileExtension();
-    default:    wxFAIL;       return wxEmptyString;
+    case PLOT_FORMAT::SVG: return SVG_PLOTTER::GetDefaultFileExtension();
+    case PLOT_FORMAT::PNG: return PNG_PLOTTER::GetDefaultFileExtension();
+    default: wxFAIL; return wxEmptyString;
     }
 }
 
@@ -97,8 +97,7 @@ void PlotDrawingSheet( PLOTTER* plotter, const PROJECT* aProject, const TITLE_BL
                 if( bitmap->m_ImageBitmap == nullptr )
                     continue;
 
-                bitmap->m_ImageBitmap->PlotImage( plotter, drawItem->GetPosition(), plotColor,
-                                                  defaultPenWidth );
+                bitmap->m_ImageBitmap->PlotImage( plotter, drawItem->GetPosition(), plotColor, defaultPenWidth );
             }
         }
 
@@ -149,7 +148,7 @@ void PlotDrawingSheet( PLOTTER* plotter, const PROJECT* aProject, const TITLE_BL
                 if( text->IsMultilineAllowed() && shownText.Find( '\n' ) != wxNOT_FOUND )
                 {
                     std::vector<VECTOR2I> positions;
-                    wxArrayString strings_list;
+                    wxArrayString         strings_list;
                     wxStringSplit( shownText, strings_list, '\n' );
                     positions.reserve( strings_list.Count() );
 
@@ -157,19 +156,17 @@ void PlotDrawingSheet( PLOTTER* plotter, const PROJECT* aProject, const TITLE_BL
 
                     for( unsigned ii = 0; ii < strings_list.Count(); ii++ )
                     {
-                        wxString& txt =  strings_list.Item( ii );
-                        plotter->Text( positions[ii], color, txt,
-                                       text->GetTextAngle(), text->GetTextSize(), text->GetHorizJustify(),
-                                       text->GetVertJustify(), penWidth, text->IsItalic(), text->IsBold(),
-                                       false, font, text->GetFontMetrics() );
+                        wxString& txt = strings_list.Item( ii );
+                        plotter->Text( positions[ii], color, txt, text->GetTextAngle(), text->GetTextSize(),
+                                       text->GetHorizJustify(), text->GetVertJustify(), penWidth, text->IsItalic(),
+                                       text->IsBold(), false, font, text->GetFontMetrics() );
                     }
                 }
                 else
                 {
-                    plotter->Text( text->GetTextPos(), color, shownText,
-                                   text->GetTextAngle(), text->GetTextSize(), text->GetHorizJustify(),
-                                   text->GetVertJustify(), penWidth, text->IsItalic(), text->IsBold(),
-                                   text->IsMultilineAllowed(), font, text->GetFontMetrics() );
+                    plotter->Text( text->GetTextPos(), color, shownText, text->GetTextAngle(), text->GetTextSize(),
+                                   text->GetHorizJustify(), text->GetVertJustify(), penWidth, text->IsItalic(),
+                                   text->IsBold(), text->IsMultilineAllowed(), font, text->GetFontMetrics() );
                 }
                 break;
             }
@@ -194,9 +191,7 @@ void PlotDrawingSheet( PLOTTER* plotter, const PROJECT* aProject, const TITLE_BL
                 break;
             }
 
-            default:
-                wxFAIL_MSG( wxT( "PlotDrawingSheet(): Unknown drawing sheet item." ) );
-                break;
+            default: wxFAIL_MSG( wxT( "PlotDrawingSheet(): Unknown drawing sheet item." ) ); break;
             }
         }
     }

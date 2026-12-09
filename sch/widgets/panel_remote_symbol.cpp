@@ -66,8 +66,7 @@
 #include <zstd.h>
 
 
-bool PANEL_REMOTE_SYMBOL::decodeBase64Payload( const std::string& aEncoded,
-                                               std::vector<uint8_t>& aOutput,
+bool PANEL_REMOTE_SYMBOL::decodeBase64Payload( const std::string& aEncoded, std::vector<uint8_t>& aOutput,
                                                wxString& aError ) const
 {
     if( aEncoded.empty() )
@@ -118,16 +117,14 @@ bool PANEL_REMOTE_SYMBOL::decompressIfNeeded( const std::string& aCompression, c
 
     static constexpr unsigned long long FALLBACK_MAX = 64ULL * 1024 * 1024;
 
-    unsigned long long maxBytes = ( m_hasSelectedProviderMetadata
-                                    && m_selectedProviderMetadata.max_download_bytes > 0 )
-                                          ? static_cast<unsigned long long>(
-                                                    m_selectedProviderMetadata.max_download_bytes )
-                                          : FALLBACK_MAX;
+    unsigned long long maxBytes =
+            ( m_hasSelectedProviderMetadata && m_selectedProviderMetadata.max_download_bytes > 0 )
+                    ? static_cast<unsigned long long>( m_selectedProviderMetadata.max_download_bytes )
+                    : FALLBACK_MAX;
 
     if( expectedSize > maxBytes )
     {
-        aError = wxString::Format( _( "Decompressed size %llu exceeds limit %llu." ),
-                                   expectedSize, maxBytes );
+        aError = wxString::Format( _( "Decompressed size %llu exceeds limit %llu." ), expectedSize, maxBytes );
         return false;
     }
 
@@ -253,8 +250,7 @@ wxFileName PANEL_REMOTE_SYMBOL::cookieFilePath( const wxString& aProviderId ) co
 
 void PANEL_REMOTE_SYMBOL::SaveCookies()
 {
-    if( !m_webView
-        || m_selectedProviderIndex == wxNOT_FOUND
+    if( !m_webView || m_selectedProviderIndex == wxNOT_FOUND
         || m_selectedProviderIndex >= static_cast<int>( m_providerEntries.size() ) )
     {
         return;
@@ -270,8 +266,7 @@ void PANEL_REMOTE_SYMBOL::SaveCookies()
 
 void PANEL_REMOTE_SYMBOL::LoadCookies()
 {
-    if( !m_webView
-        || m_selectedProviderIndex == wxNOT_FOUND
+    if( !m_webView || m_selectedProviderIndex == wxNOT_FOUND
         || m_selectedProviderIndex >= static_cast<int>( m_providerEntries.size() ) )
     {
         return;
@@ -292,8 +287,7 @@ void PANEL_REMOTE_SYMBOL::clearCookies( bool aDeleteSavedCookieFile )
     if( wxWebView* browser = m_webView ? m_webView->GetWebView() : nullptr )
         KIPLATFORM::WEBVIEW::DeleteCookies( browser );
 
-    if( aDeleteSavedCookieFile
-        && m_selectedProviderIndex != wxNOT_FOUND
+    if( aDeleteSavedCookieFile && m_selectedProviderIndex != wxNOT_FOUND
         && m_selectedProviderIndex < static_cast<int>( m_providerEntries.size() ) )
     {
         const wxFileName cookieFile = cookieFilePath( m_providerEntries[m_selectedProviderIndex].provider_id );
@@ -440,7 +434,7 @@ void PANEL_REMOTE_SYMBOL::loadProviderPage( const REMOTE_PROVIDER_METADATA& aMet
 
 
 void PANEL_REMOTE_SYMBOL::bootstrapAuthenticatedSession( const REMOTE_PROVIDER_METADATA& aMetadata,
-                                                         const wxString& aAccessToken )
+                                                         const wxString&                 aAccessToken )
 {
     wxString              nonceUrl;
     REMOTE_PROVIDER_ERROR error;
@@ -468,10 +462,9 @@ void PANEL_REMOTE_SYMBOL::showMessage( const wxString& aMessage )
     html << wxS( "<html><head><style>" )
          << wxString::Format( wxS( "body { background-color: #%02x%02x%02x; color: #%02x%02x%02x; "
                                    "font-family: system-ui, sans-serif; padding: 10px; }" ),
-                              bgColour.Red(), bgColour.Green(), bgColour.Blue(),
-                              fgColour.Red(), fgColour.Green(), fgColour.Blue() )
-         << wxS( "</style></head><body><p>" ) << EscapeHTML( aMessage )
-         << wxS( "</p></body></html>" );
+                              bgColour.Red(), bgColour.Green(), bgColour.Blue(), fgColour.Red(), fgColour.Green(),
+                              fgColour.Blue() )
+         << wxS( "</style></head><body><p>" ) << EscapeHTML( aMessage ) << wxS( "</p></body></html>" );
 
     m_webView->SetPage( html );
 }
@@ -485,11 +478,12 @@ void PANEL_REMOTE_SYMBOL::onWebViewLoaded( wxWebViewEvent& aEvent )
 
         if( !url.StartsWith( wxS( "file://" ) ) )
         {
-            CallAfter( [this]()
-            {
-                m_pendingHandshake = false;
-                beginSessionHandshake();
-            } );
+            CallAfter(
+                    [this]()
+                    {
+                        m_pendingHandshake = false;
+                        beginSessionHandshake();
+                    } );
         }
     }
 
@@ -518,14 +512,13 @@ void PANEL_REMOTE_SYMBOL::sendRpcEnvelope( nlohmann::json aEnvelope )
     if( !m_webView )
         return;
 
-    const wxString script = wxString::Format( wxS( "window.kiclient.postMessage('%s');" ),
-                                              sanitizeForScript( aEnvelope.dump() ) );
+    const wxString script =
+            wxString::Format( wxS( "window.kiclient.postMessage('%s');" ), sanitizeForScript( aEnvelope.dump() ) );
     m_webView->RunScriptAsync( script );
 }
 
 
-void PANEL_REMOTE_SYMBOL::sendRpcReply( const wxString& aCommand, int aResponseTo,
-                                        nlohmann::json aParameters )
+void PANEL_REMOTE_SYMBOL::sendRpcReply( const wxString& aCommand, int aResponseTo, nlohmann::json aParameters )
 {
     nlohmann::json envelope = nlohmann::json::object();
     envelope["version"] = REMOTE_SYMBOL_SESSION_VERSION;
@@ -542,8 +535,8 @@ void PANEL_REMOTE_SYMBOL::sendRpcReply( const wxString& aCommand, int aResponseT
 }
 
 
-void PANEL_REMOTE_SYMBOL::sendRpcError( const wxString& aCommand, int aResponseTo,
-                                        const wxString& aErrorCode, const wxString& aErrorMessage )
+void PANEL_REMOTE_SYMBOL::sendRpcError( const wxString& aCommand, int aResponseTo, const wxString& aErrorCode,
+                                        const wxString& aErrorMessage )
 {
     nlohmann::json envelope = nlohmann::json::object();
     envelope["version"] = REMOTE_SYMBOL_SESSION_VERSION;
@@ -637,9 +630,8 @@ wxString PANEL_REMOTE_SYMBOL::loadAccessToken( const REMOTE_PROVIDER_ENTRY& aPro
 }
 
 
-bool PANEL_REMOTE_SYMBOL::startInteractiveLogin( const REMOTE_PROVIDER_ENTRY& aProvider,
-                                                 const REMOTE_PROVIDER_METADATA& aMetadata,
-                                                 wxString& aError )
+bool PANEL_REMOTE_SYMBOL::startInteractiveLogin( const REMOTE_PROVIDER_ENTRY&    aProvider,
+                                                 const REMOTE_PROVIDER_METADATA& aMetadata, wxString& aError )
 {
     aError.clear();
 
@@ -673,8 +665,8 @@ bool PANEL_REMOTE_SYMBOL::startInteractiveLogin( const REMOTE_PROVIDER_ENTRY& aP
     m_pendingOAuthSession.state = OAUTH_PKCE::GenerateState();
     m_pendingOAuthSession.code_verifier = OAUTH_PKCE::GenerateCodeVerifier();
     m_pendingProviderId = aProvider.provider_id;
-    m_oauthLoopbackServer = std::make_unique<OAUTH_LOOPBACK_SERVER>( this, wxS( "/oauth/callback" ),
-                                                                     m_pendingOAuthSession.state );
+    m_oauthLoopbackServer =
+            std::make_unique<OAUTH_LOOPBACK_SERVER>( this, wxS( "/oauth/callback" ), m_pendingOAuthSession.state );
 
     if( !m_oauthLoopbackServer->Start() )
     {
@@ -710,11 +702,11 @@ bool PANEL_REMOTE_SYMBOL::signOutProvider( const REMOTE_PROVIDER_ENTRY& aProvide
         if( m_hasSelectedProviderMetadata
             && m_providerClient.FetchOAuthServerMetadata( m_selectedProviderMetadata, oauthMetadata, error ) )
         {
-            const wxString tokenToRevoke = !tokens->refresh_token.IsEmpty() ? tokens->refresh_token
-                                                                            : tokens->access_token;
+            const wxString tokenToRevoke =
+                    !tokens->refresh_token.IsEmpty() ? tokens->refresh_token : tokens->access_token;
             REMOTE_PROVIDER_ERROR revokeError;
-            m_providerClient.RevokeToken( oauthMetadata, m_selectedProviderMetadata.auth.client_id,
-                                          tokenToRevoke, revokeError );
+            m_providerClient.RevokeToken( oauthMetadata, m_selectedProviderMetadata.auth.client_id, tokenToRevoke,
+                                          revokeError );
         }
     }
 
@@ -780,7 +772,7 @@ void PANEL_REMOTE_SYMBOL::handleRpcMessage( const nlohmann::json& aMessage )
     }
 
     nlohmann::json params = nlohmann::json::object();
-    auto paramsIt = aMessage.find( "parameters" );
+    auto           paramsIt = aMessage.find( "parameters" );
 
     if( paramsIt != aMessage.end() && paramsIt->is_object() )
         params = *paramsIt;
@@ -816,10 +808,10 @@ void PANEL_REMOTE_SYMBOL::handleRpcMessage( const nlohmann::json& aMessage )
     if( command == wxS( "CAPABILITIES" ) )
     {
         nlohmann::json reply = nlohmann::json::object();
-        reply["commands"] = { "NEW_SESSION", "GET_KICAD_VERSION", "LIST_SUPPORTED_VERSIONS",
-                              "CAPABILITIES", "GET_SOURCE_INFO", "REMOTE_LOGIN", "DL_SYMBOL",
-                              "DL_COMPONENT", "DL_FOOTPRINT", "DL_SPICE", "DL_3DMODEL",
-                              "PLACE_COMPONENT" };
+        reply["commands"] = { "NEW_SESSION",  "GET_KICAD_VERSION", "LIST_SUPPORTED_VERSIONS",
+                              "CAPABILITIES", "GET_SOURCE_INFO",   "REMOTE_LOGIN",
+                              "DL_SYMBOL",    "DL_COMPONENT",      "DL_FOOTPRINT",
+                              "DL_SPICE",     "DL_3DMODEL",        "PLACE_COMPONENT" };
         reply["compression"] = { "NONE", "ZSTD" };
         reply["max_message_size"] = 0;
         sendRpcReply( command, messageId, std::move( reply ) );
@@ -832,12 +824,10 @@ void PANEL_REMOTE_SYMBOL::handleRpcMessage( const nlohmann::json& aMessage )
         reply["provider_id"] = m_selectedProviderIndex == wxNOT_FOUND
                                        ? std::string()
                                        : m_providerEntries[m_selectedProviderIndex].provider_id.ToStdString();
-        reply["provider_name"] = m_hasSelectedProviderMetadata
-                                         ? m_selectedProviderMetadata.provider_name.ToStdString()
-                                         : std::string();
-        reply["panel_url"] = m_hasSelectedProviderMetadata
-                                     ? m_selectedProviderMetadata.panel_url.ToStdString()
-                                     : std::string();
+        reply["provider_name"] =
+                m_hasSelectedProviderMetadata ? m_selectedProviderMetadata.provider_name.ToStdString() : std::string();
+        reply["panel_url"] =
+                m_hasSelectedProviderMetadata ? m_selectedProviderMetadata.panel_url.ToStdString() : std::string();
 
         bool authenticated = false;
 
@@ -845,11 +835,11 @@ void PANEL_REMOTE_SYMBOL::handleRpcMessage( const nlohmann::json& aMessage )
             authenticated = !loadAccessToken( m_providerEntries[m_selectedProviderIndex] ).IsEmpty();
 
         reply["authenticated"] = authenticated;
-        reply["auth_type"] = m_hasSelectedProviderMetadata
-                                     ? ( m_selectedProviderMetadata.auth.type == REMOTE_PROVIDER_AUTH_TYPE::OAUTH2
-                                                 ? "oauth2"
-                                                 : "none" )
-                                     : "none";
+        reply["auth_type"] =
+                m_hasSelectedProviderMetadata
+                        ? ( m_selectedProviderMetadata.auth.type == REMOTE_PROVIDER_AUTH_TYPE::OAUTH2 ? "oauth2"
+                                                                                                      : "none" )
+                        : "none";
         reply["supports_direct_downloads"] =
                 m_hasSelectedProviderMetadata && m_selectedProviderMetadata.direct_downloads_v1;
         reply["supports_inline_payloads"] =
@@ -867,8 +857,8 @@ void PANEL_REMOTE_SYMBOL::handleRpcMessage( const nlohmann::json& aMessage )
         }
 
         const REMOTE_PROVIDER_ENTRY& provider = m_providerEntries[m_selectedProviderIndex];
-        const bool signOut = params.value( "sign_out", false );
-        const bool interactive = params.value( "interactive", true );
+        const bool                   signOut = params.value( "sign_out", false );
+        const bool                   interactive = params.value( "interactive", true );
 
         if( signOut )
         {
@@ -939,8 +929,8 @@ void PANEL_REMOTE_SYMBOL::handleRpcMessage( const nlohmann::json& aMessage )
         const bool placeSymbol = command == wxS( "PLACE_COMPONENT" )
                                  || RemoteProviderJsonString( params, "mode" ).IsSameAs( wxS( "PLACE" ), false );
         const bool isComponent = command == wxS( "DL_COMPONENT" ) || command == wxS( "PLACE_COMPONENT" );
-        wxString error;
-        bool ok = false;
+        wxString   error;
+        bool       ok = false;
 
         if( isComponent && params.contains( "assets" ) && params["assets"].is_array() )
         {
@@ -948,7 +938,7 @@ void PANEL_REMOTE_SYMBOL::handleRpcMessage( const nlohmann::json& aMessage )
         }
         else
         {
-            const wxString compression = RemoteProviderJsonString( params, "compression" );
+            const wxString       compression = RemoteProviderJsonString( params, "compression" );
             std::vector<uint8_t> decoded;
 
             if( !decodeBase64Payload( data, decoded, error ) )
@@ -958,8 +948,8 @@ void PANEL_REMOTE_SYMBOL::handleRpcMessage( const nlohmann::json& aMessage )
             }
 
             std::vector<uint8_t> payload;
-            const std::string compressionStr = compression.IsEmpty() ? std::string()
-                                                                     : std::string( compression.ToUTF8().data() );
+            const std::string    compressionStr =
+                    compression.IsEmpty() ? std::string() : std::string( compression.ToUTF8().data() );
 
             if( !decompressIfNeeded( compressionStr, decoded, payload, error ) )
             {
@@ -1001,7 +991,7 @@ bool PANEL_REMOTE_SYMBOL::receiveSymbol( const nlohmann::json& aParams, const st
                                          wxString& aError, const std::vector<LIB_ID>& aFootprintLinks )
 {
     const wxString mode = RemoteProviderJsonString( aParams, "mode" );
-    const bool placeAfterDownload = mode.IsSameAs( wxS( "PLACE" ), false );
+    const bool     placeAfterDownload = mode.IsSameAs( wxS( "PLACE" ), false );
 
     if( !mode.IsEmpty() && !mode.IsSameAs( wxS( "SAVE" ), false ) && !placeAfterDownload )
     {
@@ -1048,9 +1038,8 @@ bool PANEL_REMOTE_SYMBOL::receiveSymbol( const nlohmann::json& aParams, const st
     if( libraryName.IsEmpty() )
         libraryName = wxS( "symbols" );
 
-    const wxString nickname = RemoteLibraryPrefix()
-                                + wxS( "_" )
-                                + SanitizeRemoteFileComponent( libraryName, wxS( "symbols" ), true );
+    const wxString nickname =
+            RemoteLibraryPrefix() + wxS( "_" ) + SanitizeRemoteFileComponent( libraryName, wxS( "symbols" ), true );
 
     wxFileName outFile( symDir );
     outFile.SetFullName( nickname + wxS( ".kicad_sym" ) );
@@ -1120,7 +1109,7 @@ bool PANEL_REMOTE_SYMBOL::receiveComponent( const nlohmann::json& aParams, const
     };
 
     std::vector<PreparedEntry> footprints;
-    std::vector<PreparedEntry> others;     // 3D models, SPICE
+    std::vector<PreparedEntry> others; // 3D models, SPICE
     std::vector<PreparedEntry> symbols;
 
     for( const nlohmann::json& entry : components )
@@ -1257,7 +1246,7 @@ bool PANEL_REMOTE_SYMBOL::receiveFootprint( const nlohmann::json& aParams, const
     fpRoot.Mkdir( wxS_DIR_DEFAULT, wxPATH_MKDIR_FULL );
 
     const wxString rawName = RemoteProviderJsonString( aParams, "name" );
-    wxString libraryName = RemoteProviderJsonString( aParams, "library" );
+    wxString       libraryName = RemoteProviderJsonString( aParams, "library" );
 
     if( libraryName.IsEmpty() )
         libraryName = wxS( "footprints" );
@@ -1267,7 +1256,7 @@ bool PANEL_REMOTE_SYMBOL::receiveFootprint( const nlohmann::json& aParams, const
     // callers always matches the nickname under which the footprint is registered.
     const LIB_ID   resolvedId = BuildRemoteLibId( libraryName, rawName );
     const wxString libNickname = resolvedId.GetUniStringLibNickname();
-    const wxString fpItemName  = resolvedId.GetUniStringLibItemName();
+    const wxString fpItemName = resolvedId.GetUniStringLibItemName();
 
     wxFileName libDir = fpRoot;
     libDir.AppendDir( libNickname + wxS( ".pretty" ) );
@@ -1295,8 +1284,8 @@ bool PANEL_REMOTE_SYMBOL::receiveFootprint( const nlohmann::json& aParams, const
         return false;
     }
 
-    const LIBRARY_TABLE_SCOPE scope = settings->m_RemoteSymbol.add_to_global_table ? LIBRARY_TABLE_SCOPE::GLOBAL
-                                                                                   : LIBRARY_TABLE_SCOPE::PROJECT;
+    const LIBRARY_TABLE_SCOPE scope =
+            settings->m_RemoteSymbol.add_to_global_table ? LIBRARY_TABLE_SCOPE::GLOBAL : LIBRARY_TABLE_SCOPE::PROJECT;
 
     LIBRARY_MANAGER& libMgr = Pgm().GetLibraryManager();
     libMgr.ReloadLibraryEntry( LIBRARY_TABLE_TYPE::FOOTPRINT, libNickname, scope );
@@ -1362,8 +1351,7 @@ bool PANEL_REMOTE_SYMBOL::receiveSPICEModel( const nlohmann::json& aParams, cons
 }
 
 
-bool PANEL_REMOTE_SYMBOL::receiveComponentManifest( const nlohmann::json& aParams, bool aPlaceSymbol,
-                                                    wxString& aError )
+bool PANEL_REMOTE_SYMBOL::receiveComponentManifest( const nlohmann::json& aParams, bool aPlaceSymbol, wxString& aError )
 {
     if( !m_hasSelectedProviderMetadata )
     {
@@ -1440,8 +1428,8 @@ void PANEL_REMOTE_SYMBOL::onOAuthLoopback( wxCommandEvent& aEvent )
     OAUTH_TOKEN_SET       tokens;
     REMOTE_PROVIDER_ERROR error;
 
-    if( !m_providerClient.ExchangeAuthorizationCode( m_pendingOAuthMetadata, m_pendingOAuthSession,
-                                                     aEvent.GetString(), tokens, error ) )
+    if( !m_providerClient.ExchangeAuthorizationCode( m_pendingOAuthMetadata, m_pendingOAuthSession, aEvent.GetString(),
+                                                     tokens, error ) )
     {
         m_pendingProviderId.clear();
         showMessage( error.message.IsEmpty() ? _( "Remote provider sign-in failed." ) : error.message );

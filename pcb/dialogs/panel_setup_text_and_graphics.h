@@ -32,7 +32,7 @@ class PANEL_SETUP_TEXT_AND_GRAPHICS : public PANEL_SETUP_TEXT_AND_GRAPHICS_BASE
 public:
     PANEL_SETUP_TEXT_AND_GRAPHICS( wxWindow* aParentWindow, PCB_EDIT_FRAME* aFrame,
                                    BOARD_DESIGN_SETTINGS* aBrdSettings );
-    ~PANEL_SETUP_TEXT_AND_GRAPHICS( ) override;
+    ~PANEL_SETUP_TEXT_AND_GRAPHICS() override;
 
     bool TransferDataToWindow() override;
     bool TransferDataFromWindow() override;
@@ -43,6 +43,6 @@ private:
     void onUnitsChanged( wxCommandEvent& aEvent );
 
 private:
-    PCB_EDIT_FRAME*         m_Frame;
-    BOARD_DESIGN_SETTINGS*  m_BrdSettings;
+    PCB_EDIT_FRAME*        m_Frame;
+    BOARD_DESIGN_SETTINGS* m_BrdSettings;
 };

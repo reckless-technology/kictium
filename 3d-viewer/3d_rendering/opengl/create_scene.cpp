@@ -29,7 +29,7 @@
 #include <pcb_track.h>
 #include "convert_basic_shapes_to_polygon.h"
 #include <lset.h>
-#include <core/profile.h>        // To use GetRunningMicroSecs or another profiling utility
+#include <core/profile.h> // To use GetRunningMicroSecs or another profiling utility
 #include <geometry/shape_poly_set.h>
 #include <thread_pool.h>
 #include <exporters/fab_model/fab_drill.h>
@@ -39,7 +39,7 @@ void RENDER_3D_OPENGL::addObjectTriangles( const FILLED_CIRCLE_2D*              
                                            std::shared_ptr<TRIANGLE_DISPLAY_LIST> aDstLayer, float aZtop, float aZbot )
 {
     const SFVEC2F& center = aCircle->GetCenter();
-    const float radius = aCircle->GetRadius() * 2.0f; // Double because the render triangle
+    const float    radius = aCircle->GetRadius() * 2.0f; // Double because the render triangle
 
     // This is a small adjustment to the circle texture
     const float texture_factor = ( 8.0f / (float) SIZE_OF_CIRCLE_TEXTURE ) + 1.0f;
@@ -77,11 +77,9 @@ void RENDER_3D_OPENGL::addObjectTriangles( const POLYGON_4PT_2D*                
 }
 
 
-void RENDER_3D_OPENGL::generateRing( const SFVEC2F& aCenter, float aInnerRadius,
-                                     float aOuterRadius, unsigned int aNr_sides_per_circle,
-                                     std::vector< SFVEC2F >& aInnerContourResult,
-                                     std::vector< SFVEC2F >& aOuterContourResult,
-                                     bool aInvertOrder )
+void RENDER_3D_OPENGL::generateRing( const SFVEC2F& aCenter, float aInnerRadius, float aOuterRadius,
+                                     unsigned int aNr_sides_per_circle, std::vector<SFVEC2F>& aInnerContourResult,
+                                     std::vector<SFVEC2F>& aOuterContourResult, bool aInvertOrder )
 {
     aInnerContourResult.clear();
     aInnerContourResult.reserve( aNr_sides_per_circle + 2 );
@@ -93,8 +91,7 @@ void RENDER_3D_OPENGL::generateRing( const SFVEC2F& aCenter, float aInnerRadius,
 
     for( int ii = 0; ii < 3600; ii += delta )
     {
-        float angle = (float)( aInvertOrder ? ( 3600 - ii ) : ii )
-                               * 2.0f * glm::pi<float>() / 3600.0f;
+        float         angle = (float) ( aInvertOrder ? ( 3600 - ii ) : ii ) * 2.0f * glm::pi<float>() / 3600.0f;
         const SFVEC2F rotatedDir = SFVEC2F( cos( angle ), sin( angle ) );
 
         aInnerContourResult.emplace_back( aCenter.x + rotatedDir.x * aInnerRadius,
@@ -115,14 +112,14 @@ void RENDER_3D_OPENGL::addObjectTriangles( const RING_2D* aRing, std::shared_ptr
                                            float aZtop, float aZbot )
 {
     const SFVEC2F& center = aRing->GetCenter();
-    const float inner = aRing->GetInnerRadius();
-    const float outer = aRing->GetOuterRadius();
+    const float    inner = aRing->GetInnerRadius();
+    const float    outer = aRing->GetOuterRadius();
 
-    std::vector< SFVEC2F > innerContour;
-    std::vector< SFVEC2F > outerContour;
+    std::vector<SFVEC2F> innerContour;
+    std::vector<SFVEC2F> outerContour;
 
-    generateRing( center, inner, outer, m_boardAdapter.GetCircleSegmentCount( outer * 2.0f ),
-                  innerContour, outerContour, false );
+    generateRing( center, inner, outer, m_boardAdapter.GetCircleSegmentCount( outer * 2.0f ), innerContour,
+                  outerContour, false );
 
     // This will add the top and bot quads that will form the approximated ring
     for( unsigned int i = 0; i < ( innerContour.size() - 1 ); ++i )
@@ -132,15 +129,11 @@ void RENDER_3D_OPENGL::addObjectTriangles( const RING_2D* aRing, std::shared_ptr
         const SFVEC2F& vo0 = outerContour[i + 0];
         const SFVEC2F& vo1 = outerContour[i + 1];
 
-        aDstLayer->m_layer_top_triangles->AddQuad( SFVEC3F( vi1.x, vi1.y, aZtop ),
-                                                   SFVEC3F( vi0.x, vi0.y, aZtop ),
-                                                   SFVEC3F( vo0.x, vo0.y, aZtop ),
-                                                   SFVEC3F( vo1.x, vo1.y, aZtop ) );
+        aDstLayer->m_layer_top_triangles->AddQuad( SFVEC3F( vi1.x, vi1.y, aZtop ), SFVEC3F( vi0.x, vi0.y, aZtop ),
+                                                   SFVEC3F( vo0.x, vo0.y, aZtop ), SFVEC3F( vo1.x, vo1.y, aZtop ) );
 
-        aDstLayer->m_layer_bot_triangles->AddQuad( SFVEC3F( vi1.x, vi1.y, aZbot ),
-                                                   SFVEC3F( vo1.x, vo1.y, aZbot ),
-                                                   SFVEC3F( vo0.x, vo0.y, aZbot ),
-                                                   SFVEC3F( vi0.x, vi0.y, aZbot ) );
+        aDstLayer->m_layer_bot_triangles->AddQuad( SFVEC3F( vi1.x, vi1.y, aZbot ), SFVEC3F( vo1.x, vo1.y, aZbot ),
+                                                   SFVEC3F( vo0.x, vo0.y, aZbot ), SFVEC3F( vi0.x, vi0.y, aZbot ) );
     }
 }
 
@@ -159,84 +152,64 @@ void RENDER_3D_OPENGL::addObjectTriangles( const TRIANGLE_2D* aTri, std::shared_
 void RENDER_3D_OPENGL::addObjectTriangles( const ROUND_SEGMENT_2D*                aSeg,
                                            std::shared_ptr<TRIANGLE_DISPLAY_LIST> aDstLayer, float aZtop, float aZbot )
 {
-    const SFVEC2F& leftStart   = aSeg->GetLeftStar();
-    const SFVEC2F& leftEnd     = aSeg->GetLeftEnd();
-    const SFVEC2F& leftDir     = aSeg->GetLeftDir();
+    const SFVEC2F& leftStart = aSeg->GetLeftStar();
+    const SFVEC2F& leftEnd = aSeg->GetLeftEnd();
+    const SFVEC2F& leftDir = aSeg->GetLeftDir();
 
-    const SFVEC2F& rightStart  = aSeg->GetRightStar();
-    const SFVEC2F& rightEnd    = aSeg->GetRightEnd();
-    const SFVEC2F& rightDir    = aSeg->GetRightDir();
-    const float    radius      = aSeg->GetRadius();
+    const SFVEC2F& rightStart = aSeg->GetRightStar();
+    const SFVEC2F& rightEnd = aSeg->GetRightEnd();
+    const SFVEC2F& rightDir = aSeg->GetRightDir();
+    const float    radius = aSeg->GetRadius();
 
-    const SFVEC2F& start       = aSeg->GetStart();
-    const SFVEC2F& end         = aSeg->GetEnd();
+    const SFVEC2F& start = aSeg->GetStart();
+    const SFVEC2F& end = aSeg->GetEnd();
 
-    const float texture_factor  = ( 12.0f / (float) SIZE_OF_CIRCLE_TEXTURE ) + 1.0f;
+    const float texture_factor = ( 12.0f / (float) SIZE_OF_CIRCLE_TEXTURE ) + 1.0f;
     const float texture_factorF = ( 6.0f / (float) SIZE_OF_CIRCLE_TEXTURE ) + 1.0f;
 
-    const float radius_of_the_square   = sqrtf( aSeg->GetRadiusSquared() * 2.0f );
+    const float radius_of_the_square = sqrtf( aSeg->GetRadiusSquared() * 2.0f );
     const float radius_triangle_factor = ( radius_of_the_square - radius ) / radius;
 
-    const SFVEC2F factorS = SFVEC2F( -rightDir.y * radius * radius_triangle_factor,
-                                      rightDir.x * radius * radius_triangle_factor );
+    const SFVEC2F factorS =
+            SFVEC2F( -rightDir.y * radius * radius_triangle_factor, rightDir.x * radius * radius_triangle_factor );
 
-    const SFVEC2F factorE = SFVEC2F( -leftDir.y  * radius * radius_triangle_factor,
-                                      leftDir.x  * radius * radius_triangle_factor );
+    const SFVEC2F factorE =
+            SFVEC2F( -leftDir.y * radius * radius_triangle_factor, leftDir.x * radius * radius_triangle_factor );
 
     // Top end segment triangles (semi-circles)
     aDstLayer->m_layer_top_segment_ends->AddTriangle(
-                SFVEC3F( rightEnd.x  + texture_factor * factorS.x,
-                         rightEnd.y  + texture_factor * factorS.y,
-                         aZtop ),
-                SFVEC3F( leftStart.x + texture_factor * factorE.x,
-                         leftStart.y + texture_factor * factorE.y,
-                         aZtop ),
-                SFVEC3F( start.x - texture_factorF * leftDir.x * radius * sqrtf( 2.0f ),
-                         start.y - texture_factorF * leftDir.y * radius * sqrtf( 2.0f ),
-                         aZtop ) );
+            SFVEC3F( rightEnd.x + texture_factor * factorS.x, rightEnd.y + texture_factor * factorS.y, aZtop ),
+            SFVEC3F( leftStart.x + texture_factor * factorE.x, leftStart.y + texture_factor * factorE.y, aZtop ),
+            SFVEC3F( start.x - texture_factorF * leftDir.x * radius * sqrtf( 2.0f ),
+                     start.y - texture_factorF * leftDir.y * radius * sqrtf( 2.0f ), aZtop ) );
 
     aDstLayer->m_layer_top_segment_ends->AddTriangle(
-                SFVEC3F( leftEnd.x    + texture_factor * factorE.x,
-                         leftEnd.y    + texture_factor * factorE.y, aZtop ),
-                SFVEC3F( rightStart.x + texture_factor * factorS.x,
-                         rightStart.y + texture_factor * factorS.y, aZtop ),
-                SFVEC3F( end.x - texture_factorF * rightDir.x * radius * sqrtf( 2.0f ),
-                         end.y - texture_factorF * rightDir.y * radius * sqrtf( 2.0f ),
-                         aZtop ) );
+            SFVEC3F( leftEnd.x + texture_factor * factorE.x, leftEnd.y + texture_factor * factorE.y, aZtop ),
+            SFVEC3F( rightStart.x + texture_factor * factorS.x, rightStart.y + texture_factor * factorS.y, aZtop ),
+            SFVEC3F( end.x - texture_factorF * rightDir.x * radius * sqrtf( 2.0f ),
+                     end.y - texture_factorF * rightDir.y * radius * sqrtf( 2.0f ), aZtop ) );
 
     // Bot end segment triangles (semi-circles)
     aDstLayer->m_layer_bot_segment_ends->AddTriangle(
-                SFVEC3F( leftStart.x + texture_factor * factorE.x,
-                         leftStart.y + texture_factor * factorE.y,
-                         aZbot ),
-                SFVEC3F( rightEnd.x  + texture_factor * factorS.x,
-                         rightEnd.y  + texture_factor * factorS.y,
-                         aZbot ),
-                SFVEC3F( start.x - texture_factorF * leftDir.x * radius * sqrtf( 2.0f ),
-                         start.y - texture_factorF * leftDir.y * radius * sqrtf( 2.0f ),
-                         aZbot ) );
+            SFVEC3F( leftStart.x + texture_factor * factorE.x, leftStart.y + texture_factor * factorE.y, aZbot ),
+            SFVEC3F( rightEnd.x + texture_factor * factorS.x, rightEnd.y + texture_factor * factorS.y, aZbot ),
+            SFVEC3F( start.x - texture_factorF * leftDir.x * radius * sqrtf( 2.0f ),
+                     start.y - texture_factorF * leftDir.y * radius * sqrtf( 2.0f ), aZbot ) );
 
     aDstLayer->m_layer_bot_segment_ends->AddTriangle(
-                SFVEC3F( rightStart.x + texture_factor * factorS.x,
-                         rightStart.y + texture_factor * factorS.y, aZbot ),
-                SFVEC3F( leftEnd.x    + texture_factor * factorE.x,
-                         leftEnd.y    + texture_factor * factorE.y, aZbot ),
-                SFVEC3F( end.x - texture_factorF * rightDir.x * radius * sqrtf( 2.0f ),
-                         end.y - texture_factorF * rightDir.y * radius * sqrtf( 2.0f ),
-                         aZbot ) );
+            SFVEC3F( rightStart.x + texture_factor * factorS.x, rightStart.y + texture_factor * factorS.y, aZbot ),
+            SFVEC3F( leftEnd.x + texture_factor * factorE.x, leftEnd.y + texture_factor * factorE.y, aZbot ),
+            SFVEC3F( end.x - texture_factorF * rightDir.x * radius * sqrtf( 2.0f ),
+                     end.y - texture_factorF * rightDir.y * radius * sqrtf( 2.0f ), aZbot ) );
 
     // Segment top and bot planes
     aDstLayer->m_layer_top_triangles->AddQuad(
-                SFVEC3F( rightEnd.x,   rightEnd.y,   aZtop ),
-                SFVEC3F( rightStart.x, rightStart.y, aZtop ),
-                SFVEC3F( leftEnd.x,    leftEnd.y,    aZtop ),
-                SFVEC3F( leftStart.x,  leftStart.y,  aZtop ) );
+            SFVEC3F( rightEnd.x, rightEnd.y, aZtop ), SFVEC3F( rightStart.x, rightStart.y, aZtop ),
+            SFVEC3F( leftEnd.x, leftEnd.y, aZtop ), SFVEC3F( leftStart.x, leftStart.y, aZtop ) );
 
     aDstLayer->m_layer_bot_triangles->AddQuad(
-                SFVEC3F( rightEnd.x,   rightEnd.y,   aZbot ),
-                SFVEC3F( leftStart.x,  leftStart.y,  aZbot ),
-                SFVEC3F( leftEnd.x,    leftEnd.y,    aZbot ),
-                SFVEC3F( rightStart.x, rightStart.y, aZbot ) );
+            SFVEC3F( rightEnd.x, rightEnd.y, aZbot ), SFVEC3F( leftStart.x, leftStart.y, aZbot ),
+            SFVEC3F( leftEnd.x, leftEnd.y, aZbot ), SFVEC3F( rightStart.x, rightStart.y, aZbot ) );
 }
 
 
@@ -263,9 +236,7 @@ std::shared_ptr<OPENGL_RENDER_LIST_DEFERRED> RENDER_3D_OPENGL::generateHoles( co
             addObjectTriangles( static_cast<const ROUND_SEGMENT_2D*>( object2d ), triangles, aZtop, aZbot );
             break;
 
-        default:
-            wxFAIL_MSG( wxT( "RENDER_3D_OPENGL::generateHoles: Object type not implemented" ) );
-            break;
+        default: wxFAIL_MSG( wxT( "RENDER_3D_OPENGL::generateHoles: Object type not implemented" ) ); break;
         }
     }
 
@@ -331,9 +302,7 @@ RENDER_3D_OPENGL::generateLayerList( const BVH_CONTAINER_2D* aContainer, const S
             addObjectTriangles( static_cast<const ROUND_SEGMENT_2D*>( object2d ), layerTriangles, zTop, zBot );
             break;
 
-        default:
-            wxFAIL_MSG( wxT( "RENDER_3D_OPENGL: Object type is not implemented" ) );
-            break;
+        default: wxFAIL_MSG( wxT( "RENDER_3D_OPENGL: Object type is not implemented" ) ); break;
         }
     }
 
@@ -372,7 +341,7 @@ std::shared_ptr<OPENGL_RENDER_LIST_DEFERRED> RENDER_3D_OPENGL::createBoard( cons
     CONTAINER_2D                                 boardContainer;
 
     ConvertPolygonToTriangles( aBoardPoly, boardContainer, m_boardAdapter.BiuTo3dUnits(),
-                               (const BOARD_ITEM &)*m_boardAdapter.GetBoard() );
+                               (const BOARD_ITEM&) *m_boardAdapter.GetBoard() );
 
     const LIST_OBJECT2D& listBoardObject2d = boardContainer.GetList();
 
@@ -403,8 +372,8 @@ std::shared_ptr<OPENGL_RENDER_LIST_DEFERRED> RENDER_3D_OPENGL::createBoard( cons
 
         if( aBoardPoly.OutlineCount() > 0 )
         {
-            triangles->AddToMiddleContours( aBoardPoly, layer_z_bot, layer_z_top, m_boardAdapter.BiuTo3dUnits(),
-                                            false, aThroughHoles );
+            triangles->AddToMiddleContours( aBoardPoly, layer_z_bot, layer_z_top, m_boardAdapter.BiuTo3dUnits(), false,
+                                            aThroughHoles );
 
             dispLists = std::make_shared<OPENGL_RENDER_LIST_DEFERRED>( triangles, m_circleTexture, 0.0f, 0.0f,
                                                                        aTransparent );
@@ -432,60 +401,59 @@ void RENDER_3D_OPENGL::backfillPostMachine()
     const BOARD_STACKUP& stackup = m_boardAdapter.GetBoard()->GetStackupOrDefault();
     LSEQ                 cuStack = m_boardAdapter.GetBoard()->GetEnabledLayers().CuStack();
 
-    const float          unitScale = (float) m_boardAdapter.BiuTo3dUnits();
-    const float          platingThickness = (float) m_boardAdapter.GetHolePlatingThickness();
+    const float unitScale = (float) m_boardAdapter.BiuTo3dUnits();
+    const float platingThickness = (float) m_boardAdapter.GetHolePlatingThickness();
 
     // We use the same unit z range as the board (0 to 1) and apply scaling when rendering
-    const float boardZTop = 1.0f;  // Top of board body
-    const float boardZBot = 0.0f;  // Bottom of board body
+    const float boardZTop = 1.0f; // Top of board body
+    const float boardZBot = 0.0f; // Bottom of board body
 
     // Helper to convert layer Z position to normalized 0-1 range
-    auto normalizeZ =
-            [&]( float absZ ) -> float
-            {
-                float boardTop = m_boardAdapter.GetLayerTopZPos( F_Cu );
-                float boardBot = m_boardAdapter.GetLayerBottomZPos( B_Cu );
-                float boardThick = boardTop - boardBot;
+    auto normalizeZ = [&]( float absZ ) -> float
+    {
+        float boardTop = m_boardAdapter.GetLayerTopZPos( F_Cu );
+        float boardBot = m_boardAdapter.GetLayerBottomZPos( B_Cu );
+        float boardThick = boardTop - boardBot;
 
-                if( boardThick <= 0 )
-                    return 0.5f;
+        if( boardThick <= 0 )
+            return 0.5f;
 
-                // Map absolute Z to 0-1 range where 0 = B_Cu and 1 = F_Cu
-                return ( absZ - boardBot ) / boardThick;
-            };
+        // Map absolute Z to 0-1 range where 0 = B_Cu and 1 = F_Cu
+        return ( absZ - boardBot ) / boardThick;
+    };
 
     // We'll accumulate all plug geometry into a single triangle list
     std::shared_ptr<TRIANGLE_DISPLAY_LIST> plugTriangles = std::make_shared<TRIANGLE_DISPLAY_LIST>( 1024 );
 
-    auto generatePlug =
-            [&]( const SFVEC2F center, const float holeOuterR, const float plugR, unsigned int nrSegments,
-                const float plugZTop, const float plugZBot, const EDA_ANGLE topAngle, const EDA_ANGLE botAngle )
-            {
-                // If we have an angle on both ends we need two plugs.
-                if( topAngle != ANGLE_0 && botAngle != ANGLE_0 )
-                {
-                    float middle = ( plugZTop + plugZBot ) / 2.0f;
-                    generateInvCone( center, holeOuterR, plugR, normalizeZ( plugZTop ), normalizeZ( middle ),
-                                     nrSegments, plugTriangles, topAngle, true );
-                    generateInvCone( center, holeOuterR, plugR, normalizeZ( middle ), normalizeZ( plugZBot ),
-                                     nrSegments, plugTriangles, botAngle, false );
-                }
-                else if( topAngle != ANGLE_0 )
-                {
-                    generateInvCone( center, holeOuterR, plugR, normalizeZ( plugZTop ), normalizeZ( plugZBot ),
-                                     nrSegments, plugTriangles, topAngle, true );
-                }
-                else if( botAngle != ANGLE_0 )
-                {
-                    generateInvCone( center, holeOuterR, plugR, normalizeZ( plugZTop ), normalizeZ( plugZBot ),
-                                     nrSegments, plugTriangles, botAngle, false );
-                }
-                else
-                {
-                    generateCylinder( center, holeOuterR, plugR, normalizeZ( plugZTop ), normalizeZ( plugZBot ),
-                                      nrSegments, plugTriangles );
-                }
-            };
+    auto generatePlug = [&]( const SFVEC2F center, const float holeOuterR, const float plugR, unsigned int nrSegments,
+                             const float plugZTop, const float plugZBot, const EDA_ANGLE topAngle,
+                             const EDA_ANGLE botAngle )
+    {
+        // If we have an angle on both ends we need two plugs.
+        if( topAngle != ANGLE_0 && botAngle != ANGLE_0 )
+        {
+            float middle = ( plugZTop + plugZBot ) / 2.0f;
+            generateInvCone( center, holeOuterR, plugR, normalizeZ( plugZTop ), normalizeZ( middle ), nrSegments,
+                             plugTriangles, topAngle, true );
+            generateInvCone( center, holeOuterR, plugR, normalizeZ( middle ), normalizeZ( plugZBot ), nrSegments,
+                             plugTriangles, botAngle, false );
+        }
+        else if( topAngle != ANGLE_0 )
+        {
+            generateInvCone( center, holeOuterR, plugR, normalizeZ( plugZTop ), normalizeZ( plugZBot ), nrSegments,
+                             plugTriangles, topAngle, true );
+        }
+        else if( botAngle != ANGLE_0 )
+        {
+            generateInvCone( center, holeOuterR, plugR, normalizeZ( plugZTop ), normalizeZ( plugZBot ), nrSegments,
+                             plugTriangles, botAngle, false );
+        }
+        else
+        {
+            generateCylinder( center, holeOuterR, plugR, normalizeZ( plugZTop ), normalizeZ( plugZBot ), nrSegments,
+                              plugTriangles );
+        }
+    };
 
     // Process vias for backdrill / post-machining plugs
     for( const PCB_TRACK* track : m_boardAdapter.GetBoard()->Tracks() )
@@ -497,7 +465,7 @@ void RENDER_3D_OPENGL::backfillPostMachine()
 
         const float        holeInnerR = (float) via->GetDrillValue() * 0.5f * unitScale;
         const float        holeOuterR = holeInnerR + platingThickness * unitScale;
-        const SFVEC2F      center( (float) via->GetStart().x * unitScale, - (float) via->GetStart().y * unitScale );
+        const SFVEC2F      center( (float) via->GetStart().x * unitScale, -(float) via->GetStart().y * unitScale );
         const unsigned int nrSegments = m_boardAdapter.GetCircleSegmentCount( via->GetDrillValue() );
 
         PCB_LAYER_ID topLayer, bottomLayer;
@@ -509,11 +477,11 @@ void RENDER_3D_OPENGL::backfillPostMachine()
 
         EDA_ANGLE topAngle = ANGLE_0;
         EDA_ANGLE botAngle = ANGLE_0;
-        float     plugR = holeOuterR;   // max backdrill/post-machine radius
+        float     plugR = holeOuterR; // max backdrill/post-machine radius
 
         // Handle backdrills
-        for( const PADSTACK::DRILL_PROPS& backdrill : { via->Padstack().SecondaryDrill(),
-                                                        via->Padstack().TertiaryDrill() } )
+        for( const PADSTACK::DRILL_PROPS& backdrill :
+             { via->Padstack().SecondaryDrill(), via->Padstack().TertiaryDrill() } )
         {
             if( backdrill.start == F_Cu && backdrill.size.x > 0 )
             {
@@ -551,7 +519,7 @@ void RENDER_3D_OPENGL::backfillPostMachine()
 
         // Handle front post-machining
         if( via->GetFrontPostMachiningMode() == PAD_DRILL_POST_MACHINING_MODE::COUNTERBORE
-                || via->GetFrontPostMachiningMode() == PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK )
+            || via->GetFrontPostMachiningMode() == PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK )
         {
             const float postMachiningR = (float) via->GetFrontPostMachiningSize() * 0.5f * unitScale;
             const float postMachiningDepth = (float) via->GetFrontPostMachiningDepth() * unitScale;
@@ -570,7 +538,7 @@ void RENDER_3D_OPENGL::backfillPostMachine()
 
         // Handle back post-machining
         if( via->GetBackPostMachiningMode() == PAD_DRILL_POST_MACHINING_MODE::COUNTERBORE
-                || via->GetBackPostMachiningMode() == PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK )
+            || via->GetBackPostMachiningMode() == PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK )
         {
             const float postMachiningR = (float) via->GetBackPostMachiningSize() * 0.5f * unitScale;
             const float postMachiningDepth = (float) via->GetBackPostMachiningDepth() * unitScale;
@@ -601,8 +569,8 @@ void RENDER_3D_OPENGL::backfillPostMachine()
             if( pad->GetDrillShape() != PAD_DRILL_SHAPE::CIRCLE )
                 continue;
 
-            const SFVEC2F      padCenter(   (float) pad->GetPosition().x * unitScale,
-                                          - (float) pad->GetPosition().y * unitScale );
+            const SFVEC2F      padCenter( (float) pad->GetPosition().x * unitScale,
+                                          -(float) pad->GetPosition().y * unitScale );
             const float        holeInnerR = (float) pad->GetDrillSize().x * 0.5f * unitScale;
             const float        holeOuterR = holeInnerR + platingThickness * unitScale;
             const unsigned int nrSegments = m_boardAdapter.GetCircleSegmentCount( pad->GetDrillSize().x );
@@ -613,11 +581,11 @@ void RENDER_3D_OPENGL::backfillPostMachine()
 
             EDA_ANGLE topAngle = ANGLE_0;
             EDA_ANGLE botAngle = ANGLE_0;
-            float     plugR = holeOuterR;   // max backdrill/post-machine radius
+            float     plugR = holeOuterR; // max backdrill/post-machine radius
 
             // Handle backdrills
-            for( const PADSTACK::DRILL_PROPS& backdrill : { pad->Padstack().SecondaryDrill(),
-                                                            pad->Padstack().TertiaryDrill() } )
+            for( const PADSTACK::DRILL_PROPS& backdrill :
+                 { pad->Padstack().SecondaryDrill(), pad->Padstack().TertiaryDrill() } )
             {
                 if( backdrill.start == F_Cu && backdrill.size.x > 0 )
                 {
@@ -655,7 +623,7 @@ void RENDER_3D_OPENGL::backfillPostMachine()
 
             // Handle front post-machining
             if( pad->GetFrontPostMachiningMode() == PAD_DRILL_POST_MACHINING_MODE::COUNTERBORE
-                    || pad->GetFrontPostMachiningMode() == PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK )
+                || pad->GetFrontPostMachiningMode() == PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK )
             {
                 const float postMachiningR = (float) pad->GetFrontPostMachiningSize() * 0.5f * unitScale;
                 const float postMachiningDepth = (float) pad->GetFrontPostMachiningDepth() * unitScale;
@@ -674,7 +642,7 @@ void RENDER_3D_OPENGL::backfillPostMachine()
 
             // Handle back post-machining
             if( pad->GetBackPostMachiningMode() == PAD_DRILL_POST_MACHINING_MODE::COUNTERBORE
-                    || pad->GetBackPostMachiningMode() == PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK )
+                || pad->GetBackPostMachiningMode() == PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK )
             {
                 const float postMachiningR = (float) pad->GetBackPostMachiningSize() * 0.5f * unitScale;
                 const float postMachiningDepth = (float) pad->GetBackPostMachiningDepth() * unitScale;
@@ -705,9 +673,8 @@ void RENDER_3D_OPENGL::backfillPostMachine()
 
         // Create a render list for the plugs using the same Z range as the board
         // This will be scaled and drawn alongside m_boardWithHoles in renderBoardBody()
-        assignRenderPtr( m_postMachinePlugs, std::make_shared<OPENGL_RENDER_LIST_DEFERRED>( plugTriangles,
-                                                                                            m_circleTexture,
-                                                                                            boardZBot, boardZTop ) );
+        assignRenderPtr( m_postMachinePlugs, std::make_shared<OPENGL_RENDER_LIST_DEFERRED>(
+                                                     plugTriangles, m_circleTexture, boardZBot, boardZTop ) );
     }
 }
 
@@ -806,38 +773,37 @@ void RENDER_3D_OPENGL::renderExtrudedBodies()
                     pinZBot = boardSurfaceZ - standoff3d - zOffset3d;
                 }
 
-                auto buildPinList =
-                        [&]( SHAPE_POLY_SET& aPoly, auto& aDstMap )
-                        {
-                            if( aPoly.OutlineCount() == 0 )
-                                return;
+                auto buildPinList = [&]( SHAPE_POLY_SET& aPoly, auto& aDstMap )
+                {
+                    if( aPoly.OutlineCount() == 0 )
+                        return;
 
-                            ApplyExtrusionTransform( aPoly, body, fpPos );
+                    ApplyExtrusionTransform( aPoly, body, fpPos );
 
-                            CONTAINER_2D pinTriangleContainer;
-                            ConvertPolygonToTriangles( aPoly, pinTriangleContainer, biuTo3d, *fp );
+                    CONTAINER_2D pinTriangleContainer;
+                    ConvertPolygonToTriangles( aPoly, pinTriangleContainer, biuTo3d, *fp );
 
-                            if( pinTriangleContainer.GetList().empty() )
-                                return;
+                    if( pinTriangleContainer.GetList().empty() )
+                        return;
 
-                            auto pinTriangles = std::make_shared<TRIANGLE_DISPLAY_LIST>( pinTriangleContainer.GetList().size() );
+                    auto pinTriangles =
+                            std::make_shared<TRIANGLE_DISPLAY_LIST>( pinTriangleContainer.GetList().size() );
 
-                            for( const OBJECT_2D* obj : pinTriangleContainer.GetList() )
-                            {
-                                const TRIANGLE_2D* tri = static_cast<const TRIANGLE_2D*>( obj );
-                                addTopAndBottomTriangles( pinTriangles, tri->GetP1(), tri->GetP2(), tri->GetP3(),
-                                                          pinZTop, pinZBot );
-                            }
+                    for( const OBJECT_2D* obj : pinTriangleContainer.GetList() )
+                    {
+                        const TRIANGLE_2D* tri = static_cast<const TRIANGLE_2D*>( obj );
+                        addTopAndBottomTriangles( pinTriangles, tri->GetP1(), tri->GetP2(), tri->GetP3(), pinZTop,
+                                                  pinZBot );
+                    }
 
-                            pinTriangles->AddToMiddleContours( aPoly, pinZBot, pinZTop, biuTo3d, false );
+                    pinTriangles->AddToMiddleContours( aPoly, pinZBot, pinZTop, biuTo3d, false );
 
-                            auto pinRenderList = std::make_shared<OPENGL_RENDER_LIST_DEFERRED>( pinTriangles,
-                                                                                                m_circleTexture,
-                                                                                                pinZTop, pinZBot );
+                    auto pinRenderList = std::make_shared<OPENGL_RENDER_LIST_DEFERRED>( pinTriangles, m_circleTexture,
+                                                                                        pinZTop, pinZBot );
 
-                            appendRenderTriangleList( pinTriangles );
-                            assignRenderMap( aDstMap, fp, pinRenderList );
-                        };
+                    appendRenderTriangleList( pinTriangles );
+                    assignRenderMap( aDstMap, fp, pinRenderList );
+                };
 
                 buildPinList( pinPoly, m_extrudedPadLists );
                 buildPinList( pegPoly, m_extrudedPegLists );
@@ -918,10 +884,10 @@ void RENDER_3D_OPENGL::bgWorker( std::stop_token aStop )
 
     m_antiBoardPolys.RemoveAllContours();
     m_antiBoardPolys.NewOutline();
-    m_antiBoardPolys.Append( VECTOR2I( -INT_MAX/2, -INT_MAX/2 ) );
-    m_antiBoardPolys.Append( VECTOR2I(  INT_MAX/2, -INT_MAX/2 ) );
-    m_antiBoardPolys.Append( VECTOR2I(  INT_MAX/2,  INT_MAX/2 ) );
-    m_antiBoardPolys.Append( VECTOR2I( -INT_MAX/2,  INT_MAX/2 ) );
+    m_antiBoardPolys.Append( VECTOR2I( -INT_MAX / 2, -INT_MAX / 2 ) );
+    m_antiBoardPolys.Append( VECTOR2I( INT_MAX / 2, -INT_MAX / 2 ) );
+    m_antiBoardPolys.Append( VECTOR2I( INT_MAX / 2, INT_MAX / 2 ) );
+    m_antiBoardPolys.Append( VECTOR2I( -INT_MAX / 2, INT_MAX / 2 ) );
     m_antiBoardPolys.Outline( 0 ).SetClosed( true );
 
     m_antiBoardPolys.BooleanSubtract( m_boardAdapter.GetBoardPoly() );
@@ -987,8 +953,8 @@ void RENDER_3D_OPENGL::bgWorker( std::stop_token aStop )
     for( OBJECT_2D* obj : m_boardAdapter.GetFrontCountersinkCutouts().GetList() )
         frontODs.emplace_back( obj );
 
-    assignRenderPtr( m_frontOuterThroughHoles, generateHoles( frontODs, outerPolyTHT, 1.0f, 0.0f, false,
-                                                              &m_boardAdapter.GetTH_IDs() ) );
+    assignRenderPtr( m_frontOuterThroughHoles,
+                     generateHoles( frontODs, outerPolyTHT, 1.0f, 0.0f, false, &m_boardAdapter.GetTH_IDs() ) );
 
     LIST_OBJECT2D backODs = m_boardAdapter.GetTH_ODs().GetList();
 
@@ -998,14 +964,14 @@ void RENDER_3D_OPENGL::bgWorker( std::stop_token aStop )
     for( OBJECT_2D* obj : m_boardAdapter.GetBackCountersinkCutouts().GetList() )
         backODs.emplace_back( obj );
 
-    assignRenderPtr( m_backOuterThroughHoles, generateHoles( backODs, outerPolyTHT, 1.0f, 0.0f, false,
-                                                             &m_boardAdapter.GetTH_IDs() ) );
+    assignRenderPtr( m_backOuterThroughHoles,
+                     generateHoles( backODs, outerPolyTHT, 1.0f, 0.0f, false, &m_boardAdapter.GetTH_IDs() ) );
 
     if( m_boardAdapter.m_Cfg->m_Render.clip_silk_on_via_annuli )
     {
-        assignRenderPtr( m_outerThroughHoleRings, generateHoles( m_boardAdapter.GetViaAnnuli().GetList(),
-                                                                 m_boardAdapter.GetViaAnnuliPolys(), 1.0f, 0.0f,
-                                                                 false ) );
+        assignRenderPtr( m_outerThroughHoleRings,
+                         generateHoles( m_boardAdapter.GetViaAnnuli().GetList(), m_boardAdapter.GetViaAnnuliPolys(),
+                                        1.0f, 0.0f, false ) );
     }
 
     const MAP_POLY& innerMapHoles = m_boardAdapter.GetHoleIdPolysMap();
@@ -1020,20 +986,22 @@ void RENDER_3D_OPENGL::bgWorker( std::stop_token aStop )
         float layer_z_bot = 0.0f;
         float layer_z_top = 0.0f;
 
-        for( const auto& [ layer, poly ] : outerMapHoles )
+        for( const auto& [layer, poly] : outerMapHoles )
         {
             getLayerZPos( layer, layer_z_top, layer_z_bot );
 
-            assignRenderMap( m_outerLayerHoles, layer, generateHoles( map_holes.at( layer )->GetList(), *poly,
-                             layer_z_top, layer_z_bot, false ) );
+            assignRenderMap(
+                    m_outerLayerHoles, layer,
+                    generateHoles( map_holes.at( layer )->GetList(), *poly, layer_z_top, layer_z_bot, false ) );
         }
 
-        for( const auto& [ layer, poly ] : innerMapHoles )
+        for( const auto& [layer, poly] : innerMapHoles )
         {
             getLayerZPos( layer, layer_z_top, layer_z_bot );
 
-            assignRenderMap( m_innerLayerHoles, layer, generateHoles( map_holes.at( layer )->GetList(), *poly,
-                             layer_z_top, layer_z_bot, false ) );
+            assignRenderMap(
+                    m_innerLayerHoles, layer,
+                    generateHoles( map_holes.at( layer )->GetList(), *poly, layer_z_top, layer_z_bot, false ) );
         }
     }
 
@@ -1053,7 +1021,7 @@ void RENDER_3D_OPENGL::bgWorker( std::stop_token aStop )
     const MAP_POLY&           map_poly = m_boardAdapter.GetPolyMap();
     wxString                  msg;
 
-    for( const auto& [ layer, container2d ] : m_boardAdapter.GetLayerMap() )
+    for( const auto& [layer, container2d] : m_boardAdapter.GetLayerMap() )
     {
         if( !m_boardAdapter.Is3dLayerEnabled( layer, visibilityFlags ) )
             continue;
@@ -1064,7 +1032,7 @@ void RENDER_3D_OPENGL::bgWorker( std::stop_token aStop )
             m_activityReporter->Report( wxString::Format( _( "Load OpenGL layer %s" ), msg ) );
         }
 
-        SHAPE_POLY_SET polyListSubtracted;
+        SHAPE_POLY_SET  polyListSubtracted;
         SHAPE_POLY_SET* polyList = nullptr;
 
         // Load the vertical (Z axis) component of shapes
@@ -1212,7 +1180,7 @@ void RENDER_3D_OPENGL::bgWorker( std::stop_token aStop )
     if( m_activityReporter )
     {
         // Calculation time in seconds
-        double calculation_time = (double)( GetRunningMicroSecs() - stats_startReloadTime) / 1e6;
+        double calculation_time = (double) ( GetRunningMicroSecs() - stats_startReloadTime ) / 1e6;
 
         m_activityReporter->Report( wxString::Format( _( "Load completed in %.3f s" ), calculation_time ) );
     }
@@ -1309,12 +1277,10 @@ void RENDER_3D_OPENGL::JoinBgWorker()
 void RENDER_3D_OPENGL::addTopAndBottomTriangles( std::shared_ptr<TRIANGLE_DISPLAY_LIST> aDst, const SFVEC2F& v0,
                                                  const SFVEC2F& v1, const SFVEC2F& v2, float top, float bot )
 {
-    aDst->m_layer_bot_triangles->AddTriangle( SFVEC3F( v0.x, v0.y, bot ),
-                                              SFVEC3F( v1.x, v1.y, bot ),
+    aDst->m_layer_bot_triangles->AddTriangle( SFVEC3F( v0.x, v0.y, bot ), SFVEC3F( v1.x, v1.y, bot ),
                                               SFVEC3F( v2.x, v2.y, bot ) );
 
-    aDst->m_layer_top_triangles->AddTriangle( SFVEC3F( v2.x, v2.y, top ),
-                                              SFVEC3F( v1.x, v1.y, top ),
+    aDst->m_layer_top_triangles->AddTriangle( SFVEC3F( v2.x, v2.y, top ), SFVEC3F( v1.x, v1.y, top ),
                                               SFVEC3F( v0.x, v0.y, top ) );
 }
 
@@ -1333,11 +1299,10 @@ void RENDER_3D_OPENGL::generateCylinder( const SFVEC2F& aCenter, float aInnerRad
                                          float aZbot, unsigned int aNr_sides_per_circle,
                                          std::shared_ptr<TRIANGLE_DISPLAY_LIST> aDstLayer )
 {
-    std::vector< SFVEC2F > innerContour;
-    std::vector< SFVEC2F > outerContour;
+    std::vector<SFVEC2F> innerContour;
+    std::vector<SFVEC2F> outerContour;
 
-    generateRing( aCenter, aInnerRadius, aOuterRadius, aNr_sides_per_circle, innerContour,
-                  outerContour, false );
+    generateRing( aCenter, aInnerRadius, aOuterRadius, aNr_sides_per_circle, innerContour, outerContour, false );
 
     for( unsigned int i = 0; i < ( innerContour.size() - 1 ); ++i )
     {
@@ -1346,15 +1311,11 @@ void RENDER_3D_OPENGL::generateCylinder( const SFVEC2F& aCenter, float aInnerRad
         const SFVEC2F& vo0 = outerContour[i + 0];
         const SFVEC2F& vo1 = outerContour[i + 1];
 
-        aDstLayer->m_layer_top_triangles->AddQuad( SFVEC3F( vi1.x, vi1.y, aZtop ),
-                                                   SFVEC3F( vi0.x, vi0.y, aZtop ),
-                                                   SFVEC3F( vo0.x, vo0.y, aZtop ),
-                                                   SFVEC3F( vo1.x, vo1.y, aZtop ) );
+        aDstLayer->m_layer_top_triangles->AddQuad( SFVEC3F( vi1.x, vi1.y, aZtop ), SFVEC3F( vi0.x, vi0.y, aZtop ),
+                                                   SFVEC3F( vo0.x, vo0.y, aZtop ), SFVEC3F( vo1.x, vo1.y, aZtop ) );
 
-        aDstLayer->m_layer_bot_triangles->AddQuad( SFVEC3F( vi1.x, vi1.y, aZbot ),
-                                                   SFVEC3F( vo1.x, vo1.y, aZbot ),
-                                                   SFVEC3F( vo0.x, vo0.y, aZbot ),
-                                                   SFVEC3F( vi0.x, vi0.y, aZbot ) );
+        aDstLayer->m_layer_bot_triangles->AddQuad( SFVEC3F( vi1.x, vi1.y, aZbot ), SFVEC3F( vo1.x, vo1.y, aZbot ),
+                                                   SFVEC3F( vo0.x, vo0.y, aZbot ), SFVEC3F( vi0.x, vi0.y, aZbot ) );
     }
 
     aDstLayer->AddToMiddleContours( outerContour, aZbot, aZtop, true );
@@ -1393,8 +1354,8 @@ void RENDER_3D_OPENGL::generateInvCone( const SFVEC2F& aCenter, float aInnerRadi
     float zInnerTop = aIsFront ? aZbot + innerHeight : aZtop;
     float zInnerBot = aIsFront ? aZbot : aZtop - innerHeight;
 
-    std::vector< SFVEC2F > innerContour;
-    std::vector< SFVEC2F > outerContour;
+    std::vector<SFVEC2F> innerContour;
+    std::vector<SFVEC2F> outerContour;
 
     generateRing( aCenter, aInnerRadius, aOuterRadius, aNr_sides_per_circle, innerContour, outerContour, false );
 
@@ -1410,28 +1371,22 @@ void RENDER_3D_OPENGL::generateInvCone( const SFVEC2F& aCenter, float aInnerRadi
             // Conical top surface: from inner contour at zInnerTop to outer contour at aZtop
             aDstLayer->m_layer_top_triangles->AddQuad( SFVEC3F( vi1.x, vi1.y, zInnerTop ),
                                                        SFVEC3F( vi0.x, vi0.y, zInnerTop ),
-                                                       SFVEC3F( vo0.x, vo0.y, aZtop ),
-                                                       SFVEC3F( vo1.x, vo1.y, aZtop ) );
+                                                       SFVEC3F( vo0.x, vo0.y, aZtop ), SFVEC3F( vo1.x, vo1.y, aZtop ) );
 
             // Flat bottom surface
-            aDstLayer->m_layer_bot_triangles->AddQuad( SFVEC3F( vi1.x, vi1.y, aZbot ),
-                                                       SFVEC3F( vo1.x, vo1.y, aZbot ),
-                                                       SFVEC3F( vo0.x, vo0.y, aZbot ),
-                                                       SFVEC3F( vi0.x, vi0.y, aZbot ) );
+            aDstLayer->m_layer_bot_triangles->AddQuad( SFVEC3F( vi1.x, vi1.y, aZbot ), SFVEC3F( vo1.x, vo1.y, aZbot ),
+                                                       SFVEC3F( vo0.x, vo0.y, aZbot ), SFVEC3F( vi0.x, vi0.y, aZbot ) );
         }
         else
         {
             // Flat top surface
-            aDstLayer->m_layer_bot_triangles->AddQuad( SFVEC3F( vi1.x, vi1.y, aZtop ),
-                                                       SFVEC3F( vo1.x, vo1.y, aZtop ),
-                                                       SFVEC3F( vo0.x, vo0.y, aZtop ),
-                                                       SFVEC3F( vi0.x, vi0.y, aZtop ) );
+            aDstLayer->m_layer_bot_triangles->AddQuad( SFVEC3F( vi1.x, vi1.y, aZtop ), SFVEC3F( vo1.x, vo1.y, aZtop ),
+                                                       SFVEC3F( vo0.x, vo0.y, aZtop ), SFVEC3F( vi0.x, vi0.y, aZtop ) );
 
             // Conical bottom surface: from inner contour at zInnerBot to outer contour at aZbot
             aDstLayer->m_layer_top_triangles->AddQuad( SFVEC3F( vi1.x, vi1.y, zInnerBot ),
                                                        SFVEC3F( vi0.x, vi0.y, zInnerBot ),
-                                                       SFVEC3F( vo0.x, vo0.y, aZbot ),
-                                                       SFVEC3F( vo1.x, vo1.y, aZbot ) );
+                                                       SFVEC3F( vo0.x, vo0.y, aZbot ), SFVEC3F( vo1.x, vo1.y, aZbot ) );
         }
     }
 
@@ -1449,12 +1404,10 @@ void RENDER_3D_OPENGL::generateDisk( const SFVEC2F& aCenter, float aRadius, floa
 
     for( unsigned int i = 0; i < aNr_sides_per_circle; ++i )
     {
-        float a0 = delta * i;
-        float a1 = delta * ( i + 1 );
-        const SFVEC3F p0( aCenter.x + cosf( a0 ) * aRadius,
-                          aCenter.y + sinf( a0 ) * aRadius, aZ );
-        const SFVEC3F p1( aCenter.x + cosf( a1 ) * aRadius,
-                          aCenter.y + sinf( a1 ) * aRadius, aZ );
+        float         a0 = delta * i;
+        float         a1 = delta * ( i + 1 );
+        const SFVEC3F p0( aCenter.x + cosf( a0 ) * aRadius, aCenter.y + sinf( a0 ) * aRadius, aZ );
+        const SFVEC3F p1( aCenter.x + cosf( a1 ) * aRadius, aCenter.y + sinf( a1 ) * aRadius, aZ );
         const SFVEC3F c( aCenter.x, aCenter.y, aZ );
 
         if( aTop )
@@ -1469,17 +1422,15 @@ void RENDER_3D_OPENGL::generateDimple( const SFVEC2F& aCenter, float aRadius, fl
                                        unsigned int                           aNr_sides_per_circle,
                                        std::shared_ptr<TRIANGLE_DISPLAY_LIST> aDstLayer, bool aTop )
 {
-    const float delta = 2.0f * glm::pi<float>() / (float) aNr_sides_per_circle;
+    const float   delta = 2.0f * glm::pi<float>() / (float) aNr_sides_per_circle;
     const SFVEC3F c( aCenter.x, aCenter.y, aTop ? aZ - aDepth : aZ + aDepth );
 
     for( unsigned int i = 0; i < aNr_sides_per_circle; ++i )
     {
-        float a0 = delta * i;
-        float a1 = delta * ( i + 1 );
-        const SFVEC3F p0( aCenter.x + cosf( a0 ) * aRadius,
-                          aCenter.y + sinf( a0 ) * aRadius, aZ );
-        const SFVEC3F p1( aCenter.x + cosf( a1 ) * aRadius,
-                          aCenter.y + sinf( a1 ) * aRadius, aZ );
+        float         a0 = delta * i;
+        float         a1 = delta * ( i + 1 );
+        const SFVEC3F p0( aCenter.x + cosf( a0 ) * aRadius, aCenter.y + sinf( a0 ) * aRadius, aZ );
+        const SFVEC3F p1( aCenter.x + cosf( a1 ) * aRadius, aCenter.y + sinf( a1 ) * aRadius, aZ );
 
         if( aTop )
             aDstLayer->m_layer_top_triangles->AddTriangle( p0, p1, c );
@@ -1490,17 +1441,10 @@ void RENDER_3D_OPENGL::generateDimple( const SFVEC2F& aCenter, float aRadius, fl
 
 
 bool RENDER_3D_OPENGL::appendPostMachiningGeometry( std::shared_ptr<TRIANGLE_DISPLAY_LIST> aDstLayer,
-                                                    const SFVEC2F& aHoleCenter,
-                                                    PAD_DRILL_POST_MACHINING_MODE aMode,
-                                                    int aSizeIU,
-                                                    int aDepthIU,
-                                                    const EDA_ANGLE& aAngle,
-                                                    float aHoleInnerRadius,
-                                                    float aZSurface,
-                                                    bool aIsFront,
-                                                    float aPlatingThickness3d,
-                                                    float aUnitScale,
-                                                    float* aZEnd )
+                                                    const SFVEC2F& aHoleCenter, PAD_DRILL_POST_MACHINING_MODE aMode,
+                                                    int aSizeIU, int aDepthIU, const EDA_ANGLE& aAngle,
+                                                    float aHoleInnerRadius, float aZSurface, bool aIsFront,
+                                                    float aPlatingThickness3d, float aUnitScale, float* aZEnd )
 {
     if( !m_boardAdapter.m_Cfg->m_Render.show_plated_barrels )
         return false;
@@ -1508,8 +1452,7 @@ bool RENDER_3D_OPENGL::appendPostMachiningGeometry( std::shared_ptr<TRIANGLE_DIS
     if( !aDstLayer || aPlatingThickness3d <= 0.0f || aHoleInnerRadius <= 0.0f )
         return false;
 
-    if( aMode != PAD_DRILL_POST_MACHINING_MODE::COUNTERBORE
-            && aMode != PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK )
+    if( aMode != PAD_DRILL_POST_MACHINING_MODE::COUNTERBORE && aMode != PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK )
     {
         return false;
     }
@@ -1536,8 +1479,8 @@ bool RENDER_3D_OPENGL::appendPostMachiningGeometry( std::shared_ptr<TRIANGLE_DIS
 
     if( aMode == PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK )
     {
-        generateInvCone( aHoleCenter, radius, radius + aPlatingThickness3d, zTop, zBot, nrSegments, aDstLayer,
-                         aAngle, aIsFront );
+        generateInvCone( aHoleCenter, radius, radius + aPlatingThickness3d, zTop, zBot, nrSegments, aDstLayer, aAngle,
+                         aIsFront );
     }
     else
     {
@@ -1553,42 +1496,33 @@ bool isSimpleThroughHole( const BOARD_ITEM* aItem )
     if( aItem->Type() == PCB_VIA_T )
     {
         const PCB_VIA* via = static_cast<const PCB_VIA*>( aItem );
-        bool isBackdrilled = via->GetSecondaryDrillSize().has_value()
-                                && via->GetSecondaryDrillStartLayer() != UNDEFINED_LAYER;
-        bool isTertiarydrilled = via->GetTertiaryDrillSize().has_value()
-                                    && via->GetTertiaryDrillStartLayer() != UNDEFINED_LAYER;
+        bool           isBackdrilled =
+                via->GetSecondaryDrillSize().has_value() && via->GetSecondaryDrillStartLayer() != UNDEFINED_LAYER;
+        bool isTertiarydrilled =
+                via->GetTertiaryDrillSize().has_value() && via->GetTertiaryDrillStartLayer() != UNDEFINED_LAYER;
         bool hasFrontPostMachining = via->GetFrontPostMachiningMode() == PAD_DRILL_POST_MACHINING_MODE::COUNTERBORE
-                                  || via->GetFrontPostMachiningMode() == PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK;
+                                     || via->GetFrontPostMachiningMode() == PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK;
         bool hasBackPostMachining = via->GetBackPostMachiningMode() == PAD_DRILL_POST_MACHINING_MODE::COUNTERBORE
-                                 || via->GetBackPostMachiningMode() == PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK;
+                                    || via->GetBackPostMachiningMode() == PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK;
 
-        return via->GetViaType() == VIATYPE::THROUGH
-                && !isBackdrilled
-                && !isTertiarydrilled
-                && !hasFrontPostMachining
-                && !hasBackPostMachining;
+        return via->GetViaType() == VIATYPE::THROUGH && !isBackdrilled && !isTertiarydrilled && !hasFrontPostMachining
+               && !hasBackPostMachining;
     }
     else if( aItem->Type() == PCB_PAD_T )
     {
         const PAD* pad = static_cast<const PAD*>( aItem );
 
-        bool isBackdrilled = pad->GetSecondaryDrillSize().x > 0
-                                && pad->GetSecondaryDrillSize().y > 0
-                                && pad->GetSecondaryDrillStartLayer() != UNDEFINED_LAYER;
-        bool isTertiarydrilled = pad->GetTertiaryDrillSize().x > 0
-                                    && pad->GetTertiaryDrillSize().y > 0
-                                    && pad->GetTertiaryDrillStartLayer() != UNDEFINED_LAYER;
+        bool isBackdrilled = pad->GetSecondaryDrillSize().x > 0 && pad->GetSecondaryDrillSize().y > 0
+                             && pad->GetSecondaryDrillStartLayer() != UNDEFINED_LAYER;
+        bool isTertiarydrilled = pad->GetTertiaryDrillSize().x > 0 && pad->GetTertiaryDrillSize().y > 0
+                                 && pad->GetTertiaryDrillStartLayer() != UNDEFINED_LAYER;
         bool hasFrontPostMachining = pad->GetFrontPostMachiningMode() == PAD_DRILL_POST_MACHINING_MODE::COUNTERBORE
-                                  || pad->GetFrontPostMachiningMode() == PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK;
+                                     || pad->GetFrontPostMachiningMode() == PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK;
         bool hasBackPostMachining = pad->GetBackPostMachiningMode() == PAD_DRILL_POST_MACHINING_MODE::COUNTERBORE
-                                 || pad->GetBackPostMachiningMode() == PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK;
+                                    || pad->GetBackPostMachiningMode() == PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK;
 
-        return pad->HasHole()
-                && pad->GetAttribute() != PAD_ATTRIB::NPTH
-                && !isBackdrilled
-                && !isTertiarydrilled
-                && !hasFrontPostMachining
-                && !hasBackPostMachining;
+        return pad->HasHole() && pad->GetAttribute() != PAD_ATTRIB::NPTH && !isBackdrilled && !isTertiarydrilled
+               && !hasFrontPostMachining && !hasBackPostMachining;
     }
 
     return false;
@@ -1627,7 +1561,7 @@ void RENDER_3D_OPENGL::generateComplexHoles( float aPlatingThickness3d, float aU
             continue;
         }
 
-        SFVEC2F      via_center( (float) via->GetStart().x * aUnitScale, - (float) via->GetStart().y * aUnitScale );
+        SFVEC2F      via_center( (float) via->GetStart().x * aUnitScale, -(float) via->GetStart().y * aUnitScale );
         unsigned int nrSegments = m_boardAdapter.GetCircleSegmentCount( via->GetDrillValue() );
         float        holeInnerR = (float) via->GetDrillValue() * 0.5f * aUnitScale;
 
@@ -1640,8 +1574,8 @@ void RENDER_3D_OPENGL::generateComplexHoles( float aPlatingThickness3d, float aU
         float ztop_plated = ztop;
         float zbot_plated = zbot;
 
-        for( const PADSTACK::DRILL_PROPS& backdrill : { via->Padstack().SecondaryDrill(),
-                                                        via->Padstack().TertiaryDrill() } )
+        for( const PADSTACK::DRILL_PROPS& backdrill :
+             { via->Padstack().SecondaryDrill(), via->Padstack().TertiaryDrill() } )
         {
             if( backdrill.start == F_Cu && backdrill.size.x > 0 )
             {
@@ -1654,9 +1588,8 @@ void RENDER_3D_OPENGL::generateComplexHoles( float aPlatingThickness3d, float aU
                 float zEnd = 0.0f;
 
                 if( appendPostMachiningGeometry( triangles, via_center, PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK,
-                                                 backdrill.size.x, depthIU, EDA_ANGLE( 118.0, DEGREES_T ),
-                                                 holeInnerR, ztop, true, aPlatingThickness3d, aUnitScale,
-                                                 &zEnd ) )
+                                                 backdrill.size.x, depthIU, EDA_ANGLE( 118.0, DEGREES_T ), holeInnerR,
+                                                 ztop, true, aPlatingThickness3d, aUnitScale, &zEnd ) )
                 {
                     ztop_plated = std::min( ztop_plated, zEnd );
                 }
@@ -1672,9 +1605,8 @@ void RENDER_3D_OPENGL::generateComplexHoles( float aPlatingThickness3d, float aU
                 float zEnd = 0.0f;
 
                 if( appendPostMachiningGeometry( triangles, via_center, PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK,
-                                                 backdrill.size.x, depthIU, EDA_ANGLE( 118.0, DEGREES_T ),
-                                                 holeInnerR, zbot, false, aPlatingThickness3d, aUnitScale,
-                                                 &zEnd ) )
+                                                 backdrill.size.x, depthIU, EDA_ANGLE( 118.0, DEGREES_T ), holeInnerR,
+                                                 zbot, false, aPlatingThickness3d, aUnitScale, &zEnd ) )
                 {
                     zbot_plated = std::max( zbot_plated, zEnd );
                 }
@@ -1682,7 +1614,7 @@ void RENDER_3D_OPENGL::generateComplexHoles( float aPlatingThickness3d, float aU
         }
 
         if( via->GetFrontPostMachiningMode() == PAD_DRILL_POST_MACHINING_MODE::COUNTERBORE
-                || via->GetFrontPostMachiningMode() == PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK )
+            || via->GetFrontPostMachiningMode() == PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK )
         {
             float zEnd = 0.0f;
 
@@ -1696,11 +1628,11 @@ void RENDER_3D_OPENGL::generateComplexHoles( float aPlatingThickness3d, float aU
         }
 
         if( via->GetBackPostMachiningMode() == PAD_DRILL_POST_MACHINING_MODE::COUNTERBORE
-                || via->GetBackPostMachiningMode() == PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK )
+            || via->GetBackPostMachiningMode() == PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK )
         {
             float zEnd = 0.0f;
 
-            if( appendPostMachiningGeometry( triangles, via_center,via->GetBackPostMachiningMode(),
+            if( appendPostMachiningGeometry( triangles, via_center, via->GetBackPostMachiningMode(),
                                              via->GetBackPostMachiningSize(), via->GetBackPostMachiningDepth(),
                                              EDA_ANGLE( via->GetBackPostMachiningAngle(), TENTHS_OF_A_DEGREE_T ),
                                              holeInnerR, zbot, false, aPlatingThickness3d, aUnitScale, &zEnd ) )
@@ -1734,15 +1666,14 @@ void RENDER_3D_OPENGL::generateComplexHoles( float aPlatingThickness3d, float aU
                 continue;
             }
 
-            SFVEC2F      padCenter(   (float) pad->GetPosition().x * aUnitScale,
-                                    - (float) pad->GetPosition().y * aUnitScale );
+            SFVEC2F padCenter( (float) pad->GetPosition().x * aUnitScale, -(float) pad->GetPosition().y * aUnitScale );
             unsigned int nrSegments = m_boardAdapter.GetCircleSegmentCount( pad->GetDrillSize().x );
             float        holeInnerR = (float) pad->GetDrillSize().x * 0.5f * aUnitScale;
             float        ztop_plated = ztop;
             float        zbot_plated = zbot;
 
             if( pad->GetFrontPostMachiningMode() == PAD_DRILL_POST_MACHINING_MODE::COUNTERBORE
-                    || pad->GetFrontPostMachiningMode() == PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK )
+                || pad->GetFrontPostMachiningMode() == PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK )
             {
                 float zEnd = 0.0f;
 
@@ -1756,7 +1687,7 @@ void RENDER_3D_OPENGL::generateComplexHoles( float aPlatingThickness3d, float aU
             }
 
             if( pad->GetBackPostMachiningMode() == PAD_DRILL_POST_MACHINING_MODE::COUNTERBORE
-                    || pad->GetBackPostMachiningMode() == PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK )
+                || pad->GetBackPostMachiningMode() == PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK )
             {
                 float zEnd = 0.0f;
 
@@ -1874,8 +1805,8 @@ void RENDER_3D_OPENGL::generateSimplePlatedHoleShells( int aPlatingThickness, fl
         {
             triangles->AddToMiddleContours( tht_outer_holes_poly, layer_z_bot, layer_z_top, aUnitScale, false );
 
-            assignRenderPtr( m_padHoles, std::make_shared<OPENGL_RENDER_LIST_DEFERRED>( triangles, m_circleTexture,
-                                                                                        0.0f, 0.0f ) );
+            assignRenderPtr( m_padHoles,
+                             std::make_shared<OPENGL_RENDER_LIST_DEFERRED>( triangles, m_circleTexture, 0.0f, 0.0f ) );
         }
     }
 }
@@ -1896,11 +1827,10 @@ void RENDER_3D_OPENGL::generateViaCovers( float aPlatingThickness3d, float aUnit
 
         const PCB_VIA* via = static_cast<const PCB_VIA*>( track );
 
-        const float holediameter = via->GetDrillValue() * aUnitScale;
-        const float hole_radius = holediameter / 2.0f + 2.0f * aPlatingThickness3d;
-        const SFVEC2F center( via->GetStart().x * aUnitScale,
-                              -via->GetStart().y * aUnitScale );
-        unsigned int seg = m_boardAdapter.GetCircleSegmentCount( via->GetDrillValue() );
+        const float   holediameter = via->GetDrillValue() * aUnitScale;
+        const float   hole_radius = holediameter / 2.0f + 2.0f * aPlatingThickness3d;
+        const SFVEC2F center( via->GetStart().x * aUnitScale, -via->GetStart().y * aUnitScale );
+        unsigned int  seg = m_boardAdapter.GetCircleSegmentCount( via->GetDrillValue() );
 
         PCB_LAYER_ID top_layer, bottom_layer;
         via->LayerPair( &top_layer, &bottom_layer );
@@ -1908,24 +1838,21 @@ void RENDER_3D_OPENGL::generateViaCovers( float aPlatingThickness3d, float aUnit
         getLayerZPos( top_layer, ztop, dummy );
         getLayerZPos( bottom_layer, dummy, zbot );
 
-        bool frontCovering = via->ResolveFrontCoveringMode() == COVERING_MODE::COVERED
-                             || via->IsTented( F_Mask );
-        bool backCovering = via->ResolveBackCoveringMode() == COVERING_MODE::COVERED
-                            || via->IsTented( B_Mask );
+        bool frontCovering = via->ResolveFrontCoveringMode() == COVERING_MODE::COVERED || via->IsTented( F_Mask );
+        bool backCovering = via->ResolveBackCoveringMode() == COVERING_MODE::COVERED || via->IsTented( B_Mask );
         bool frontPlugged = via->ResolveFrontPluggingMode() == PLUGGING_MODE::PLUGGED;
-        bool backPlugged  = via->ResolveBackPluggingMode() == PLUGGING_MODE::PLUGGED;
-        bool filled = via->ResolveFillingMode() == FILLING_MODE::FILLED
-                      || via->ResolveCappingMode() == CAPPING_MODE::CAPPED;
+        bool backPlugged = via->ResolveBackPluggingMode() == PLUGGING_MODE::PLUGGED;
+        bool filled =
+                via->ResolveFillingMode() == FILLING_MODE::FILLED || via->ResolveCappingMode() == CAPPING_MODE::CAPPED;
 
         bool hasFrontPostMachining = via->GetFrontPostMachiningMode() == PAD_DRILL_POST_MACHINING_MODE::COUNTERBORE
-                                  || via->GetFrontPostMachiningMode() == PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK;
+                                     || via->GetFrontPostMachiningMode() == PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK;
         bool hasBackPostMachining = via->GetBackPostMachiningMode() == PAD_DRILL_POST_MACHINING_MODE::COUNTERBORE
-                                 || via->GetBackPostMachiningMode() == PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK;
+                                    || via->GetBackPostMachiningMode() == PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK;
 
-        bool hasFrontBackdrill = via->GetSecondaryDrillStartLayer() == F_Cu
-                                    || via->GetTertiaryDrillStartLayer() == F_Cu;
-        bool hasBackBackdrill = via->GetSecondaryDrillStartLayer() == B_Cu
-                                    || via->GetTertiaryDrillStartLayer() == B_Cu;
+        bool hasFrontBackdrill =
+                via->GetSecondaryDrillStartLayer() == F_Cu || via->GetTertiaryDrillStartLayer() == F_Cu;
+        bool hasBackBackdrill = via->GetSecondaryDrillStartLayer() == B_Cu || via->GetTertiaryDrillStartLayer() == B_Cu;
 
         const float depth = hole_radius * 0.3f;
 
@@ -1959,9 +1886,9 @@ void RENDER_3D_OPENGL::generateViasAndPads()
     if( !m_boardAdapter.GetBoard() )
         return;
 
-    const int   platingThickness    = m_boardAdapter.GetHolePlatingThickness();
-    const float unitScale           = m_boardAdapter.BiuTo3dUnits();
-    const float platingThickness3d  = platingThickness * unitScale;
+    const int   platingThickness = m_boardAdapter.GetHolePlatingThickness();
+    const float unitScale = m_boardAdapter.BiuTo3dUnits();
+    const float platingThickness3d = platingThickness * unitScale;
 
     generateComplexHoles( platingThickness3d, unitScale );
     generateSimplePlatedHoleShells( platingThickness, unitScale );
@@ -1987,10 +1914,9 @@ void RENDER_3D_OPENGL::load3dModels( std::stop_token aStop )
     // Unclear the exact mechanism, but as a workaround, just build them
     // all the time.  See https://gitlab.com/kicad/code/kicad/-/issues/17198
 #ifndef __WXMAC__
-    if( !m_boardAdapter.m_IsPreviewer
-          && !m_boardAdapter.m_Cfg->m_Render.show_footprints_normal
-          && !m_boardAdapter.m_Cfg->m_Render.show_footprints_insert
-          && !m_boardAdapter.m_Cfg->m_Render.show_footprints_virtual )
+    if( !m_boardAdapter.m_IsPreviewer && !m_boardAdapter.m_Cfg->m_Render.show_footprints_normal
+        && !m_boardAdapter.m_Cfg->m_Render.show_footprints_insert
+        && !m_boardAdapter.m_Cfg->m_Render.show_footprints_virtual )
     {
         return;
     }

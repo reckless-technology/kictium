@@ -41,11 +41,11 @@ static COLOR4D deemphasise( const COLOR4D& aColor, bool aDeEmphasised )
 }
 
 
-DRAW_CONTEXT::DRAW_CONTEXT( KIGFX::VIEW& aView )
-        : m_gal( *aView.GetGAL() ),
-          m_render_settings( *aView.GetPainter()->GetSettings() ),
-          m_currLayer( LAYER_AUX_ITEMS ),
-          m_lineWidth( 1.0f )
+DRAW_CONTEXT::DRAW_CONTEXT( KIGFX::VIEW& aView ) :
+        m_gal( *aView.GetGAL() ),
+        m_render_settings( *aView.GetPainter()->GetSettings() ),
+        m_currLayer( LAYER_AUX_ITEMS ),
+        m_lineWidth( 1.0f )
 {
 }
 
@@ -74,8 +74,8 @@ void DRAW_CONTEXT::DrawCircle( const VECTOR2I& aOrigin, double aRad, bool aDeEmp
 }
 
 
-void DRAW_CONTEXT::DrawCircleDashed( const VECTOR2I& aOrigin, double aRad, double aStepAngle,
-                                     double aFillAngle, bool aDeEmphasised )
+void DRAW_CONTEXT::DrawCircleDashed( const VECTOR2I& aOrigin, double aRad, double aStepAngle, double aFillAngle,
+                                     bool aDeEmphasised )
 {
     const COLOR4D& color = m_render_settings.GetLayerColor( m_currLayer );
 
@@ -86,8 +86,7 @@ void DRAW_CONTEXT::DrawCircleDashed( const VECTOR2I& aOrigin, double aRad, doubl
 
     for( int i = 0; i < 360; i += aStepAngle )
     {
-        m_gal.DrawArc( aOrigin, aRad, EDA_ANGLE( i, DEGREES_T ),
-                       EDA_ANGLE( i + aFillAngle, DEGREES_T ) );
+        m_gal.DrawArc( aOrigin, aRad, EDA_ANGLE( i, DEGREES_T ), EDA_ANGLE( i + aFillAngle, DEGREES_T ) );
     }
 }
 
@@ -121,8 +120,8 @@ void DRAW_CONTEXT::DrawLine( const VECTOR2I& aStart, const VECTOR2I& aEnd, bool 
 }
 
 
-void DRAW_CONTEXT::DrawLineDashed( const VECTOR2I& aStart, const VECTOR2I& aEnd, int aDashStep,
-                                   int aDashFill, bool aDeEmphasised )
+void DRAW_CONTEXT::DrawLineDashed( const VECTOR2I& aStart, const VECTOR2I& aEnd, int aDashStep, int aDashFill,
+                                   bool aDeEmphasised )
 {
     COLOR4D strokeColor = m_render_settings.GetLayerColor( m_currLayer );
 
@@ -143,8 +142,7 @@ void DRAW_CONTEXT::DrawLineDashed( const VECTOR2I& aStart, const VECTOR2I& aEnd,
 }
 
 
-void DRAW_CONTEXT::DrawLineWithAngleHighlight( const VECTOR2I& aStart, const VECTOR2I& aEnd,
-                                               bool aDeEmphasised )
+void DRAW_CONTEXT::DrawLineWithAngleHighlight( const VECTOR2I& aStart, const VECTOR2I& aEnd, bool aDeEmphasised )
 {
     const VECTOR2I vec = aEnd - aStart;
     COLOR4D        strokeColor = m_render_settings.GetLayerColor( m_currLayer );
@@ -161,6 +159,5 @@ void DRAW_CONTEXT::DrawLineWithAngleHighlight( const VECTOR2I& aStart, const VEC
 
 COLOR4D DRAW_CONTEXT::getSpecialAngleColour() const
 {
-    return m_render_settings.IsBackgroundDark() ? COLOR4D( 0.5, 1.0, 0.5, 1.0 ) :
-                                                  COLOR4D( 0.0, 0.7, 0.0, 1.0 );
+    return m_render_settings.IsBackgroundDark() ? COLOR4D( 0.5, 1.0, 0.5, 1.0 ) : COLOR4D( 0.0, 0.7, 0.0, 1.0 );
 }

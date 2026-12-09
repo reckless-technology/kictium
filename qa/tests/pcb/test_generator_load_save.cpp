@@ -40,7 +40,7 @@ struct GENERATOR_LOAD_TEST_CASE
 };
 
 
-struct GENERATOR_LOAD_BOARD_TEST_CASE: public KI_TEST::BOARD_LOAD_TEST_CASE
+struct GENERATOR_LOAD_BOARD_TEST_CASE : public KI_TEST::BOARD_LOAD_TEST_CASE
 {
     // List of images to check
     std::vector<GENERATOR_LOAD_TEST_CASE> m_generatorCases;
@@ -77,8 +77,7 @@ const std::vector<GENERATOR_LOAD_BOARD_TEST_CASE> GeneratorLoading_testCases{
 
 } // namespace
 
-BOOST_DATA_TEST_CASE( GeneratorLoading, boost::unit_test::data::make( GeneratorLoading_testCases ),
-                      testCase )
+BOOST_DATA_TEST_CASE( GeneratorLoading, boost::unit_test::data::make( GeneratorLoading_testCases ), testCase )
 {
     const auto doBoardTest = [&]( const BOARD& aBoard )
     {
@@ -96,5 +95,5 @@ BOOST_DATA_TEST_CASE( GeneratorLoading, boost::unit_test::data::make( GeneratorL
     };
 
     KI_TEST::LoadAndTestBoardFile( testCase.m_BoardFileRelativePath, true, doBoardTest,
-                                    testCase.m_ExpectedBoardVersion );
+                                   testCase.m_ExpectedBoardVersion );
 }

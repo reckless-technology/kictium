@@ -61,15 +61,15 @@ public:
      * Accessors:
      */
     double GetPixelSizeIu() const { return m_pixelSizeIu; }
-    void SetPixelSizeIu( double aPixSize ) { m_pixelSizeIu = aPixSize; }
+    void   SetPixelSizeIu( double aPixSize ) { m_pixelSizeIu = aPixSize; }
 
-    wxImage* GetImageData() { return m_image; }
+    wxImage*       GetImageData() { return m_image; }
     const wxImage* GetImageData() const { return m_image; }
 
     const wxImage* GetOriginalImageData() const { return m_originalImage; }
 
     double GetScale() const { return m_scale; }
-    void SetScale( double aScale ) { m_scale = aScale; }
+    void   SetScale( double aScale ) { m_scale = aScale; }
 
     KIID GetImageID() const { return m_imageId; }
 
@@ -89,10 +89,7 @@ public:
      *
      * @return The scaling factor from pixel size to actual draw size.
      */
-    double GetScalingFactor() const
-    {
-        return m_pixelSizeIu * m_scale;
-    }
+    double GetScalingFactor() const { return m_pixelSizeIu * m_scale; }
 
     /**
      * @return the actual size (in user units, not in pixels) of the image
@@ -113,10 +110,7 @@ public:
     /**
      * @return the bitmap definition in ppi, the default is 300 ppi.
      */
-    int GetPPI() const
-    {
-        return m_ppi;
-    }
+    int GetPPI() const { return m_ppi; }
 
     /**
      * Recompute the PPI the way it was computed before the pixels/cm truncation fix.
@@ -253,8 +247,8 @@ public:
      */
     void ConvertColourToAlpha( const wxColour& aColour );
 
-    bool IsMirroredX() const { return m_isMirroredX; }
-    bool IsMirroredY() const { return m_isMirroredY; }
+    bool      IsMirroredX() const { return m_isMirroredX; }
+    bool      IsMirroredY() const { return m_isMirroredY; }
     EDA_ANGLE Rotation() const { return m_rotation; }
 
     /**
@@ -267,8 +261,8 @@ public:
      * @param aDefaultColor the color used to plot the rectangle when bitmap is not supported.
      * @param aDefaultPensize the pen size used to plot the rectangle when bitmap is not supported.
      */
-    void PlotImage( PLOTTER* aPlotter, const VECTOR2I& aPos,
-                    const KIGFX::COLOR4D& aDefaultColor, int aDefaultPensize ) const;
+    void PlotImage( PLOTTER* aPlotter, const VECTOR2I& aPos, const KIGFX::COLOR4D& aDefaultColor,
+                    int aDefaultPensize ) const;
 
     /**
      * Return the bitmap type (png, jpeg, etc.)
@@ -315,10 +309,10 @@ private:
      */
     static void invertImageInPlace( wxImage& aImage );
 
-    double    m_scale;              ///< The scaling factor of the bitmap
-                                    ///< with #m_pixelSizeIu, controls the actual draw size.
+    double m_scale;                     ///< The scaling factor of the bitmap
+                                        ///< with #m_pixelSizeIu, controls the actual draw size.
     mutable wxMemoryBuffer m_imageData; ///< Cached encoded image data (PNG/JPEG).
-    wxBitmapType   m_imageType;     ///< The image type (png, jpeg, etc.).
+    wxBitmapType           m_imageType; ///< The image type (png, jpeg, etc.).
 
     /// Everything a preview image stands in for, kept so it can be put back exactly.
     struct PREVIEW_SAVE
@@ -333,16 +327,16 @@ private:
 
     std::optional<PREVIEW_SAVE> m_previewSave; ///< Set only while a preview is showing.
 
-    wxImage*  m_image;              ///< The raw, uncompressed image data.
-    wxImage*  m_originalImage;      ///< Raw image data, not transformed by rotate/mirror.
-    mutable wxBitmap* m_bitmap;     ///< The bitmap used to draw/plot image.
-    mutable bool      m_bitmapDirty;///< True when m_bitmap needs rebuilding from m_image.
-    double    m_pixelSizeIu;        ///< The scaling factor of the bitmap to convert the bitmap
-                                    ///< size (in pixels) to internal KiCad units.  This usually
-                                    ///< does not change.
-    int       m_ppi;                ///< The bitmap definition. The default is 300PPI.
+    wxImage*          m_image;         ///< The raw, uncompressed image data.
+    wxImage*          m_originalImage; ///< Raw image data, not transformed by rotate/mirror.
+    mutable wxBitmap* m_bitmap;        ///< The bitmap used to draw/plot image.
+    mutable bool      m_bitmapDirty;   ///< True when m_bitmap needs rebuilding from m_image.
+    double            m_pixelSizeIu;   ///< The scaling factor of the bitmap to convert the bitmap
+                                       ///< size (in pixels) to internal KiCad units.  This usually
+                                       ///< does not change.
+    int       m_ppi;                   ///< The bitmap definition. The default is 300PPI.
     KIID      m_imageId;
-    bool      m_isMirroredX;        // Used for OpenGL rendering only
-    bool      m_isMirroredY;        // Used for OpenGL rendering only
-    EDA_ANGLE m_rotation;           // Used for OpenGL rendering only
+    bool      m_isMirroredX; // Used for OpenGL rendering only
+    bool      m_isMirroredY; // Used for OpenGL rendering only
+    EDA_ANGLE m_rotation;    // Used for OpenGL rendering only
 };

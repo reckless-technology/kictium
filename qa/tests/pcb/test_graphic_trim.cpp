@@ -370,8 +370,7 @@ static PCB_SHAPE makeCircle( const VECTOR2I& aCenter, int aRadius, PCB_LAYER_ID 
 }
 
 
-static PCB_SHAPE makeRectangle( const VECTOR2I& aCorner, const VECTOR2I& aOpposite,
-                                PCB_LAYER_ID aLayer = Dwgs_User )
+static PCB_SHAPE makeRectangle( const VECTOR2I& aCorner, const VECTOR2I& aOpposite, PCB_LAYER_ID aLayer = Dwgs_User )
 {
     PCB_SHAPE rectangle( nullptr, SHAPE_T::RECTANGLE );
     rectangle.SetStart( aCorner );

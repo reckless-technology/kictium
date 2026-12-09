@@ -60,13 +60,13 @@ PROJECT_FILE::PROJECT_FILE( const wxString& aFullPath ) :
 
     m_params.emplace_back( new PARAM_LIST<FILE_INFO_PAIR>( "sheets", &m_sheets, {} ) );
 
-    m_params.emplace_back( new PARAM_LIST<TOP_LEVEL_SHEET_INFO>( "schematic.top_level_sheets",
-            &m_topLevelSheets, {} ) );
+    m_params.emplace_back(
+            new PARAM_LIST<TOP_LEVEL_SHEET_INFO>( "schematic.top_level_sheets", &m_topLevelSheets, {} ) );
 
     m_params.emplace_back( new PARAM_LIST<FILE_INFO_PAIR>( "boards", &m_boards, {} ) );
 
-    m_params.emplace_back( new PARAM_WXSTRING_MAP( "text_variables",
-            &m_TextVars, {}, false, true /* array behavior, even though stored as a map */ ) );
+    m_params.emplace_back( new PARAM_WXSTRING_MAP( "text_variables", &m_TextVars, {}, false,
+                                                   true /* array behavior, even though stored as a map */ ) );
 
     m_params.emplace_back( new PARAM_LAMBDA<nlohmann::json>(
             "schematic.drawing.field_names",
@@ -77,11 +77,8 @@ PROJECT_FILE::PROJECT_FILE( const wxString& aFullPath ) :
                 for( const TEMPLATE_FIELDNAME& field :
                      m_TemplateFieldNames.GetTemplateFieldNames( TEMPLATES::SCOPE::PROJECT ) )
                 {
-                    ret.push_back( nlohmann::json( {
-                                { "name",    field.m_Name },
-                                { "visible", field.m_Visible },
-                                { "url",     field.m_URL }
-                            } ) );
+                    ret.push_back( nlohmann::json(
+                            { { "name", field.m_Name }, { "visible", field.m_Visible }, { "url", field.m_URL } } ) );
                 }
 
                 return ret;
@@ -100,11 +97,10 @@ PROJECT_FILE::PROJECT_FILE( const wxString& aFullPath ) :
 
                     for( const nlohmann::json& entry : aJson )
                     {
-                        if( entry.contains( "name" ) && entry.contains( "url" )
-                                && entry.contains( "visible" ) )
+                        if( entry.contains( "name" ) && entry.contains( "url" ) && entry.contains( "visible" ) )
                         {
                             TEMPLATE_FIELDNAME field( entry["name"].get<wxString>() );
-                            field.m_URL     = entry["url"].get<bool>();
+                            field.m_URL = entry["url"].get<bool>();
                             field.m_Visible = entry["visible"].get<bool>();
                             m_TemplateFieldNames.AddTemplateFieldName( field, TEMPLATES::SCOPE::PROJECT );
                         }
@@ -113,45 +109,37 @@ PROJECT_FILE::PROJECT_FILE( const wxString& aFullPath ) :
             },
             {} ) );
 
-    m_params.emplace_back( new PARAM_LIST<wxString>( "libraries.pinned_symbol_libs",
-            &m_PinnedSymbolLibs, {} ) );
+    m_params.emplace_back( new PARAM_LIST<wxString>( "libraries.pinned_symbol_libs", &m_PinnedSymbolLibs, {} ) );
 
-    m_params.emplace_back( new PARAM_LIST<wxString>( "libraries.pinned_footprint_libs",
-            &m_PinnedFootprintLibs, {} ) );
+    m_params.emplace_back( new PARAM_LIST<wxString>( "libraries.pinned_footprint_libs", &m_PinnedFootprintLibs, {} ) );
 
-    m_params.emplace_back( new PARAM_LIST<wxString>( "libraries.pinned_design_block_libs",
-            &m_PinnedDesignBlockLibs, {} ) );
+    m_params.emplace_back(
+            new PARAM_LIST<wxString>( "libraries.pinned_design_block_libs", &m_PinnedDesignBlockLibs, {} ) );
 
     m_params.emplace_back(
             new PARAM_LIST<wxString>( "pcbnew.find_by_properties.recent_queries", &m_FindByPropertiesQueries, {} ) );
 
-    m_params.emplace_back( new PARAM_PATH_LIST( "cvpcb.equivalence_files",
-            &m_EquivalenceFiles, {} ) );
+    m_params.emplace_back( new PARAM_PATH_LIST( "cvpcb.equivalence_files", &m_EquivalenceFiles, {} ) );
 
-    m_params.emplace_back( new PARAM_PATH( "pcbnew.page_layout_descr_file",
-            &m_BoardDrawingSheetFile, "" ) );
+    m_params.emplace_back( new PARAM_PATH( "pcbnew.page_layout_descr_file", &m_BoardDrawingSheetFile, "" ) );
 
-    m_params.emplace_back( new PARAM_PATH( "pcbnew.last_paths.netlist",
-            &m_PcbLastPath[LAST_PATH_NETLIST], "" ) );
+    m_params.emplace_back( new PARAM_PATH( "pcbnew.last_paths.netlist", &m_PcbLastPath[LAST_PATH_NETLIST], "" ) );
 
-    m_params.emplace_back( new PARAM_PATH( "pcbnew.last_paths.idf",
-            &m_PcbLastPath[LAST_PATH_IDF], "" ) );
+    m_params.emplace_back( new PARAM_PATH( "pcbnew.last_paths.idf", &m_PcbLastPath[LAST_PATH_IDF], "" ) );
 
-    m_params.emplace_back( new PARAM_PATH( "pcbnew.last_paths.vrml",
-            &m_PcbLastPath[LAST_PATH_VRML], "" ) );
+    m_params.emplace_back( new PARAM_PATH( "pcbnew.last_paths.vrml", &m_PcbLastPath[LAST_PATH_VRML], "" ) );
 
-    m_params.emplace_back( new PARAM_PATH( "pcbnew.last_paths.specctra_dsn",
-            &m_PcbLastPath[LAST_PATH_SPECCTRADSN], "" ) );
+    m_params.emplace_back(
+            new PARAM_PATH( "pcbnew.last_paths.specctra_dsn", &m_PcbLastPath[LAST_PATH_SPECCTRADSN], "" ) );
 
-    m_params.emplace_back( new PARAM_PATH( "pcbnew.last_paths.plot",
-            &m_PcbLastPath[LAST_PATH_PLOT], "" ) );
+    m_params.emplace_back( new PARAM_PATH( "pcbnew.last_paths.plot", &m_PcbLastPath[LAST_PATH_PLOT], "" ) );
 
     m_params.emplace_back( new PARAM_PATH( "pcbnew.last_paths.step", &m_PcbLastPath[LAST_PATH_STEP], "" ) );
 
-    m_params.emplace_back( new PARAM<wxString>( "schematic.legacy_lib_dir",
-            &m_LegacyLibDir, "" ) );
+    m_params.emplace_back( new PARAM<wxString>( "schematic.legacy_lib_dir", &m_LegacyLibDir, "" ) );
 
-    m_params.emplace_back( new PARAM_LAMBDA<nlohmann::json>( "schematic.legacy_lib_list",
+    m_params.emplace_back( new PARAM_LAMBDA<nlohmann::json>(
+            "schematic.legacy_lib_list",
             [&]() -> nlohmann::json
             {
                 nlohmann::json ret = nlohmann::json::array();
@@ -170,9 +158,11 @@ PROJECT_FILE::PROJECT_FILE( const wxString& aFullPath ) :
 
                 for( const nlohmann::json& entry : aJson )
                     m_LegacyLibNames.push_back( entry.get<wxString>() );
-            }, {} ) );
+            },
+            {} ) );
 
-    m_params.emplace_back( new PARAM_LAMBDA<nlohmann::json>( "schematic.bus_aliases",
+    m_params.emplace_back( new PARAM_LAMBDA<nlohmann::json>(
+            "schematic.bus_aliases",
             [&]() -> nlohmann::json
             {
                 // A project may be saved before its legacy schematic aliases are imported
@@ -188,7 +178,7 @@ PROJECT_FILE::PROJECT_FILE( const wxString& aFullPath ) :
                     for( const wxString& member : alias.second )
                         members.push_back( member );
 
-                    ret[ alias.first.ToStdString() ] = members;
+                    ret[alias.first.ToStdString()] = members;
                 }
 
                 return ret;
@@ -226,15 +216,15 @@ PROJECT_FILE::PROJECT_FILE( const wxString& aFullPath ) :
                     if( !name.IsEmpty() )
                         m_BusAliases.emplace( name, std::move( members ) );
                 }
-            }, {} ) );
+            },
+            {} ) );
 
     // Let the save drop deleted aliases instead of merging them back in
     m_params.back()->SetClearUnknownKeys();
 
     m_NetSettings = std::make_shared<NET_SETTINGS>( this, "net_settings" );
 
-    m_ComponentClassSettings =
-            std::make_shared<COMPONENT_CLASS_SETTINGS>( this, "component_class_settings" );
+    m_ComponentClassSettings = std::make_shared<COMPONENT_CLASS_SETTINGS>( this, "component_class_settings" );
 
     m_tuningProfileParameters = std::make_shared<TUNING_PROFILES>( this, "tuning_profiles" );
 
@@ -246,33 +236,30 @@ PROJECT_FILE::PROJECT_FILE( const wxString& aFullPath ) :
 
     m_params.emplace_back( new PARAM_LAYER_PAIRS( "board.layer_pairs", m_LayerPairInfos ) );
 
-    m_params.emplace_back( new PARAM<wxString>( "board.ipc2581.internal_id",
-            &m_IP2581Bom.id, wxEmptyString ) );
+    m_params.emplace_back( new PARAM<wxString>( "board.ipc2581.internal_id", &m_IP2581Bom.id, wxEmptyString ) );
 
-    m_params.emplace_back( new PARAM<wxString>( "board.ipc2581.mpn",
-            &m_IP2581Bom.MPN, wxEmptyString ) );
+    m_params.emplace_back( new PARAM<wxString>( "board.ipc2581.mpn", &m_IP2581Bom.MPN, wxEmptyString ) );
 
-    m_params.emplace_back( new PARAM<wxString>( "board.ipc2581.mfg",
-            &m_IP2581Bom.mfg, wxEmptyString ) );
+    m_params.emplace_back( new PARAM<wxString>( "board.ipc2581.mfg", &m_IP2581Bom.mfg, wxEmptyString ) );
 
-    m_params.emplace_back( new PARAM<wxString>( "board.ipc2581.distpn",
-            &m_IP2581Bom.distPN, wxEmptyString ) );
+    m_params.emplace_back( new PARAM<wxString>( "board.ipc2581.distpn", &m_IP2581Bom.distPN, wxEmptyString ) );
 
-    m_params.emplace_back( new PARAM<wxString>( "board.ipc2581.dist",
-            &m_IP2581Bom.dist, wxEmptyString ) );
+    m_params.emplace_back( new PARAM<wxString>( "board.ipc2581.dist", &m_IP2581Bom.dist, wxEmptyString ) );
 
-    m_params.emplace_back( new PARAM<wxString>( "board.ipc2581.bom_rev",
-            &m_IP2581Bom.bomRev, wxEmptyString ) );
+    m_params.emplace_back( new PARAM<wxString>( "board.ipc2581.bom_rev", &m_IP2581Bom.bomRev, wxEmptyString ) );
 
-    m_params.emplace_back( new PARAM<wxString>( "board.ipc2581.sch_revision",
-            &m_IP2581Bom.schRevision, wxEmptyString ) );
+    m_params.emplace_back(
+            new PARAM<wxString>( "board.ipc2581.sch_revision", &m_IP2581Bom.schRevision, wxEmptyString ) );
 
-    m_params.emplace_back( new PARAM<wxString>( "board.ipc2581.mode",
-            &m_IP2581Bom.mode, wxEmptyString ) );
+    m_params.emplace_back( new PARAM<wxString>( "board.ipc2581.mode", &m_IP2581Bom.mode, wxEmptyString ) );
 
     // An empty key alone means the mode picks the sections, so the flag marks an empty choice
-    m_params.emplace_back( new PARAM_LAMBDA<nlohmann::json>( "board.ipc2581.sections",
-            [this]() { return nlohmann::json( m_IP2581Bom.sections.value_or( wxString() ) ); },
+    m_params.emplace_back( new PARAM_LAMBDA<nlohmann::json>(
+            "board.ipc2581.sections",
+            [this]()
+            {
+                return nlohmann::json( m_IP2581Bom.sections.value_or( wxString() ) );
+            },
             [this]( const nlohmann::json& aVal )
             {
                 wxString sections = aVal.is_string() ? aVal.get<wxString>() : wxString();
@@ -280,8 +267,12 @@ PROJECT_FILE::PROJECT_FILE( const wxString& aFullPath ) :
             },
             nlohmann::json( "" ) ) );
 
-    m_params.emplace_back( new PARAM_LAMBDA<nlohmann::json>( "board.ipc2581.custom_sections",
-            [this]() { return nlohmann::json( m_IP2581Bom.sections && m_IP2581Bom.sections->IsEmpty() ); },
+    m_params.emplace_back( new PARAM_LAMBDA<nlohmann::json>(
+            "board.ipc2581.custom_sections",
+            [this]()
+            {
+                return nlohmann::json( m_IP2581Bom.sections && m_IP2581Bom.sections->IsEmpty() );
+            },
             [this]( const nlohmann::json& aVal )
             {
                 if( aVal.is_boolean() && aVal.get<bool>() && !m_IP2581Bom.sections )
@@ -289,38 +280,34 @@ PROJECT_FILE::PROJECT_FILE( const wxString& aFullPath ) :
             },
             nlohmann::json( false ) ) );
 
-    m_params.emplace_back( new PARAM<wxString>( "board.ipc2581.net_names",
-            &m_IP2581Bom.netNames, wxEmptyString ) );
+    m_params.emplace_back( new PARAM<wxString>( "board.ipc2581.net_names", &m_IP2581Bom.netNames, wxEmptyString ) );
 
-    m_params.emplace_back( new PARAM<wxString>( "board.ipc2581.ref_des",
-            &m_IP2581Bom.refDes, wxEmptyString ) );
+    m_params.emplace_back( new PARAM<wxString>( "board.ipc2581.ref_des", &m_IP2581Bom.refDes, wxEmptyString ) );
 
-    m_params.emplace_back( new PARAM_ENUM<IDF_SETTINGS::UNITS>( "board.idf_export.units",
-            &m_IdfExportSettings.units, IDF_SETTINGS::UNITS::MM,
-            IDF_SETTINGS::UNITS::MM, IDF_SETTINGS::UNITS::MILS ) );
+    m_params.emplace_back( new PARAM_ENUM<IDF_SETTINGS::UNITS>( "board.idf_export.units", &m_IdfExportSettings.units,
+                                                                IDF_SETTINGS::UNITS::MM, IDF_SETTINGS::UNITS::MM,
+                                                                IDF_SETTINGS::UNITS::MILS ) );
 
     m_params.emplace_back( new PARAM_ENUM<IDF_SETTINGS::COORD_ORIGIN>(
-            "board.idf_export.origin_mode", &m_IdfExportSettings.originMode,
-            IDF_SETTINGS::COORD_ORIGIN::CENTER, IDF_SETTINGS::COORD_ORIGIN::DRILL,
-            IDF_SETTINGS::COORD_ORIGIN::USER ) );
+            "board.idf_export.origin_mode", &m_IdfExportSettings.originMode, IDF_SETTINGS::COORD_ORIGIN::CENTER,
+            IDF_SETTINGS::COORD_ORIGIN::DRILL, IDF_SETTINGS::COORD_ORIGIN::USER ) );
 
-    m_params.emplace_back( new PARAM<double>( "board.idf_export.user_origin_x",
-            &m_IdfExportSettings.userOriginX, 0.0 ) );
+    m_params.emplace_back(
+            new PARAM<double>( "board.idf_export.user_origin_x", &m_IdfExportSettings.userOriginX, 0.0 ) );
 
-    m_params.emplace_back( new PARAM<double>( "board.idf_export.user_origin_y",
-            &m_IdfExportSettings.userOriginY, 0.0 ) );
+    m_params.emplace_back(
+            new PARAM<double>( "board.idf_export.user_origin_y", &m_IdfExportSettings.userOriginY, 0.0 ) );
 
-    m_params.emplace_back( new PARAM<bool>( "board.idf_export.include_unspecified",
-            &m_IdfExportSettings.includeUnspecified, true ) );
+    m_params.emplace_back(
+            new PARAM<bool>( "board.idf_export.include_unspecified", &m_IdfExportSettings.includeUnspecified, true ) );
 
-    m_params.emplace_back( new PARAM<bool>( "board.idf_export.include_dnp",
-            &m_IdfExportSettings.includeDNP, true ) );
+    m_params.emplace_back( new PARAM<bool>( "board.idf_export.include_dnp", &m_IdfExportSettings.includeDNP, true ) );
 
     m_params.emplace_back( new PARAM<bool>( "board.idf_export.calculate_height_from_models",
-            &m_IdfExportSettings.calculateHeightFromModels, true ) );
+                                            &m_IdfExportSettings.calculateHeightFromModels, true ) );
 
     m_params.emplace_back( new PARAM<wxString>( "board.idf_export.part_number_field",
-            &m_IdfExportSettings.partNumberField, wxS( "Value" ) ) );
+                                                &m_IdfExportSettings.partNumberField, wxS( "Value" ) ) );
 
 
     registerMigration( 1, 2, std::bind( &PROJECT_FILE::migrateSchema1To2, this ) );
@@ -393,27 +380,26 @@ bool PROJECT_FILE::MigrateFromLegacy( wxConfigBase* aCfg )
 
     // First handle migration of data that will be stored locally in this object
 
-    auto loadPinnedLibs =
-            [&]( const std::string& aDest )
-            {
-                int      libIndex = 1;
-                wxString libKey   = wxT( "PinnedItems" );
-                libKey << libIndex;
+    auto loadPinnedLibs = [&]( const std::string& aDest )
+    {
+        int      libIndex = 1;
+        wxString libKey = wxT( "PinnedItems" );
+        libKey << libIndex;
 
-                nlohmann::json libs = nlohmann::json::array();
+        nlohmann::json libs = nlohmann::json::array();
 
-                while( aCfg->Read( libKey, &str ) )
-                {
-                    libs.push_back( str );
+        while( aCfg->Read( libKey, &str ) )
+        {
+            libs.push_back( str );
 
-                    aCfg->DeleteEntry( libKey, true );
+            aCfg->DeleteEntry( libKey, true );
 
-                    libKey = wxT( "PinnedItems" );
-                    libKey << ++libIndex;
-                }
+            libKey = wxT( "PinnedItems" );
+            libKey << ++libIndex;
+        }
 
-                Set( aDest, libs );
-            };
+        Set( aDest, libs );
+    };
 
     aCfg->SetPath( wxT( "/LibeditFrame" ) );
     loadPinnedLibs( "libraries.pinned_symbol_libs" );
@@ -483,7 +469,7 @@ bool PROJECT_FILE::MigrateFromLegacy( wxConfigBase* aCfg )
             wxArrayString tokens = wxSplit( str, ':' );
 
             if( tokens.size() == 2 )
-                vars[ tokens[0].ToStdString() ] = tokens[1];
+                vars[tokens[0].ToStdString()] = tokens[1];
 
             txtKey.clear();
             txtKey << ++txtIdx;
@@ -496,29 +482,29 @@ bool PROJECT_FILE::MigrateFromLegacy( wxConfigBase* aCfg )
 
     aCfg->SetPath( wxT( "/schematic_editor" ) );
 
-    fromLegacyString( aCfg, "PageLayoutDescrFile",     "schematic.page_layout_descr_file" );
-    fromLegacyString( aCfg, "PlotDirectoryName",       "schematic.plot_directory" );
-    fromLegacyString( aCfg, "NetFmtName",              "schematic.net_format_name" );
+    fromLegacyString( aCfg, "PageLayoutDescrFile", "schematic.page_layout_descr_file" );
+    fromLegacyString( aCfg, "PlotDirectoryName", "schematic.plot_directory" );
+    fromLegacyString( aCfg, "NetFmtName", "schematic.net_format_name" );
     fromLegacy<bool>( aCfg, "SpiceAjustPassiveValues", "schematic.spice_adjust_passive_values" );
-    fromLegacy<int>(  aCfg, "SubpartIdSeparator",      "schematic.subpart_id_separator" );
-    fromLegacy<int>(  aCfg, "SubpartFirstId",          "schematic.subpart_first_id" );
+    fromLegacy<int>( aCfg, "SubpartIdSeparator", "schematic.subpart_id_separator" );
+    fromLegacy<int>( aCfg, "SubpartFirstId", "schematic.subpart_first_id" );
 
-    fromLegacy<int>( aCfg, "LineThickness",            "schematic.drawing.default_line_thickness" );
-    fromLegacy<int>( aCfg, "WireThickness",            "schematic.drawing.default_wire_thickness" );
-    fromLegacy<int>( aCfg, "BusThickness",             "schematic.drawing.default_bus_thickness" );
-    fromLegacy<int>( aCfg, "LabSize",                  "schematic.drawing.default_text_size" );
+    fromLegacy<int>( aCfg, "LineThickness", "schematic.drawing.default_line_thickness" );
+    fromLegacy<int>( aCfg, "WireThickness", "schematic.drawing.default_wire_thickness" );
+    fromLegacy<int>( aCfg, "BusThickness", "schematic.drawing.default_bus_thickness" );
+    fromLegacy<int>( aCfg, "LabSize", "schematic.drawing.default_text_size" );
 
-    if( !fromLegacy<int>( aCfg, "PinSymbolSize",       "schematic.drawing.pin_symbol_size" ) )
+    if( !fromLegacy<int>( aCfg, "PinSymbolSize", "schematic.drawing.pin_symbol_size" ) )
     {
         // Use the default symbol size algorithm of Eeschema V5 (based on pin name/number size)
         Set( "schematic.drawing.pin_symbol_size", 0 );
     }
 
-    fromLegacy<int>( aCfg, "JunctionSize",             "schematic.drawing.default_junction_size" );
+    fromLegacy<int>( aCfg, "JunctionSize", "schematic.drawing.default_junction_size" );
 
-    fromLegacyString( aCfg, "FieldNameTemplates",    "schematic.drawing.field_names" );
+    fromLegacyString( aCfg, "FieldNameTemplates", "schematic.drawing.field_names" );
 
-    if( !fromLegacy<double>( aCfg, "TextOffsetRatio",  "schematic.drawing.text_offset_ratio" ) )
+    if( !fromLegacy<double>( aCfg, "TextOffsetRatio", "schematic.drawing.text_offset_ratio" ) )
     {
         // Use the spacing of Eeschema V5
         Set( "schematic.drawing.text_offset_ratio", 0.08 );
@@ -530,13 +516,13 @@ bool PROJECT_FILE::MigrateFromLegacy( wxConfigBase* aCfg )
 
     aCfg->SetPath( wxT( "/pcbnew" ) );
 
-    fromLegacyString( aCfg, "PageLayoutDescrFile",       "pcbnew.page_layout_descr_file" );
-    fromLegacyString( aCfg, "LastNetListRead",           "pcbnew.last_paths.netlist" );
-    fromLegacyString( aCfg, "LastSTEPExportPath",        "pcbnew.last_paths.step" );
-    fromLegacyString( aCfg, "LastIDFExportPath",         "pcbnew.last_paths.idf" );
-    fromLegacyString( aCfg, "LastVRMLExportPath",        "pcbnew.last_paths.vrml" );
+    fromLegacyString( aCfg, "PageLayoutDescrFile", "pcbnew.page_layout_descr_file" );
+    fromLegacyString( aCfg, "LastNetListRead", "pcbnew.last_paths.netlist" );
+    fromLegacyString( aCfg, "LastSTEPExportPath", "pcbnew.last_paths.step" );
+    fromLegacyString( aCfg, "LastIDFExportPath", "pcbnew.last_paths.idf" );
+    fromLegacyString( aCfg, "LastVRMLExportPath", "pcbnew.last_paths.vrml" );
     fromLegacyString( aCfg, "LastSpecctraDSNExportPath", "pcbnew.last_paths.specctra_dsn" );
-    fromLegacyString( aCfg, "LastGenCADExportPath",      "pcbnew.last_paths.gencad" );
+    fromLegacyString( aCfg, "LastGenCADExportPath", "pcbnew.last_paths.gencad" );
 
     std::string bp = "board.design_settings.";
 
@@ -558,24 +544,24 @@ bool PROJECT_FILE::MigrateFromLegacy( wxConfigBase* aCfg )
         Set( bp + "drc_exclusions", exclusions );
     }
 
-    fromLegacy<bool>( aCfg,   "AllowMicroVias",  bp + "rules.allow_microvias" );
-    fromLegacy<bool>( aCfg,   "AllowBlindVias",  bp + "rules.allow_blind_buried_vias" );
-    fromLegacy<double>( aCfg, "MinClearance",    bp + "rules.min_clearance" );
-    fromLegacy<double>( aCfg, "MinTrackWidth",   bp + "rules.min_track_width" );
-    fromLegacy<double>( aCfg, "MinViaAnnulus",   bp + "rules.min_via_annulus" );
-    fromLegacy<double>( aCfg, "MinViaDiameter",  bp + "rules.min_via_diameter" );
+    fromLegacy<bool>( aCfg, "AllowMicroVias", bp + "rules.allow_microvias" );
+    fromLegacy<bool>( aCfg, "AllowBlindVias", bp + "rules.allow_blind_buried_vias" );
+    fromLegacy<double>( aCfg, "MinClearance", bp + "rules.min_clearance" );
+    fromLegacy<double>( aCfg, "MinTrackWidth", bp + "rules.min_track_width" );
+    fromLegacy<double>( aCfg, "MinViaAnnulus", bp + "rules.min_via_annulus" );
+    fromLegacy<double>( aCfg, "MinViaDiameter", bp + "rules.min_via_diameter" );
 
     if( !fromLegacy<double>( aCfg, "MinThroughDrill", bp + "rules.min_through_hole_diameter" ) )
         fromLegacy<double>( aCfg, "MinViaDrill", bp + "rules.min_through_hole_diameter" );
 
-    fromLegacy<double>( aCfg, "MinMicroViaDiameter",  bp + "rules.min_microvia_diameter" );
-    fromLegacy<double>( aCfg, "MinMicroViaDrill",     bp + "rules.min_microvia_drill" );
-    fromLegacy<double>( aCfg, "MinHoleToHole",        bp + "rules.min_hole_to_hole" );
-    fromLegacy<double>( aCfg, "CopperEdgeClearance",  bp + "rules.min_copper_edge_clearance" );
-    fromLegacy<double>( aCfg, "SolderMaskClearance",  bp + "rules.solder_mask_clearance" );
-    fromLegacy<double>( aCfg, "SolderMaskMinWidth",   bp + "rules.solder_mask_min_width" );
+    fromLegacy<double>( aCfg, "MinMicroViaDiameter", bp + "rules.min_microvia_diameter" );
+    fromLegacy<double>( aCfg, "MinMicroViaDrill", bp + "rules.min_microvia_drill" );
+    fromLegacy<double>( aCfg, "MinHoleToHole", bp + "rules.min_hole_to_hole" );
+    fromLegacy<double>( aCfg, "CopperEdgeClearance", bp + "rules.min_copper_edge_clearance" );
+    fromLegacy<double>( aCfg, "SolderMaskClearance", bp + "rules.solder_mask_clearance" );
+    fromLegacy<double>( aCfg, "SolderMaskMinWidth", bp + "rules.solder_mask_min_width" );
     fromLegacy<double>( aCfg, "SolderPasteClearance", bp + "rules.solder_paste_clearance" );
-    fromLegacy<double>( aCfg, "SolderPasteRatio",     bp + "rules.solder_paste_margin_ratio" );
+    fromLegacy<double>( aCfg, "SolderPasteRatio", bp + "rules.solder_paste_margin_ratio" );
 
     if( !fromLegacy<double>( aCfg, "SilkLineWidth", bp + "defaults.silk_line_width" ) )
         fromLegacy<double>( aCfg, "ModuleOutlineThickness", bp + "defaults.silk_line_width" );
@@ -589,8 +575,8 @@ bool PROJECT_FILE::MigrateFromLegacy( wxConfigBase* aCfg )
     if( !fromLegacy<double>( aCfg, "SilkTextSizeThickness", bp + "defaults.silk_text_thickness" ) )
         fromLegacy<double>( aCfg, "ModuleTextSizeThickness", bp + "defaults.silk_text_thickness" );
 
-    fromLegacy<bool>( aCfg, "SilkTextItalic",   bp + "defaults.silk_text_italic" );
-    fromLegacy<bool>( aCfg, "SilkTextUpright",  bp + "defaults.silk_text_upright" );
+    fromLegacy<bool>( aCfg, "SilkTextItalic", bp + "defaults.silk_text_italic" );
+    fromLegacy<bool>( aCfg, "SilkTextUpright", bp + "defaults.silk_text_upright" );
 
     if( !fromLegacy<double>( aCfg, "CopperLineWidth", bp + "defaults.copper_line_width" ) )
         fromLegacy<double>( aCfg, "DrawSegmentWidth", bp + "defaults.copper_line_width" );
@@ -604,32 +590,31 @@ bool PROJECT_FILE::MigrateFromLegacy( wxConfigBase* aCfg )
     if( !fromLegacy<double>( aCfg, "CopperTextThickness", bp + "defaults.copper_text_thickness" ) )
         fromLegacy<double>( aCfg, "PcbTextThickness", bp + "defaults.copper_text_thickness" );
 
-    fromLegacy<bool>( aCfg, "CopperTextItalic",   bp + "defaults.copper_text_italic" );
-    fromLegacy<bool>( aCfg, "CopperTextUpright",  bp + "defaults.copper_text_upright" );
+    fromLegacy<bool>( aCfg, "CopperTextItalic", bp + "defaults.copper_text_italic" );
+    fromLegacy<bool>( aCfg, "CopperTextUpright", bp + "defaults.copper_text_upright" );
 
     if( !fromLegacy<double>( aCfg, "EdgeCutLineWidth", bp + "defaults.board_outline_line_width" ) )
-        fromLegacy<double>( aCfg, "BoardOutlineThickness",
-                            bp + "defaults.board_outline_line_width" );
+        fromLegacy<double>( aCfg, "BoardOutlineThickness", bp + "defaults.board_outline_line_width" );
 
-    fromLegacy<double>( aCfg, "CourtyardLineWidth",   bp + "defaults.courtyard_line_width" );
+    fromLegacy<double>( aCfg, "CourtyardLineWidth", bp + "defaults.courtyard_line_width" );
 
-    fromLegacy<double>( aCfg, "FabLineWidth",         bp + "defaults.fab_line_width" );
-    fromLegacy<double>( aCfg, "FabTextSizeV",         bp + "defaults.fab_text_size_v" );
-    fromLegacy<double>( aCfg, "FabTextSizeH",         bp + "defaults.fab_text_size_h" );
+    fromLegacy<double>( aCfg, "FabLineWidth", bp + "defaults.fab_line_width" );
+    fromLegacy<double>( aCfg, "FabTextSizeV", bp + "defaults.fab_text_size_v" );
+    fromLegacy<double>( aCfg, "FabTextSizeH", bp + "defaults.fab_text_size_h" );
     fromLegacy<double>( aCfg, "FabTextSizeThickness", bp + "defaults.fab_text_thickness" );
-    fromLegacy<bool>(   aCfg, "FabTextItalic",        bp + "defaults.fab_text_italic" );
-    fromLegacy<bool>(   aCfg, "FabTextUpright",       bp + "defaults.fab_text_upright" );
+    fromLegacy<bool>( aCfg, "FabTextItalic", bp + "defaults.fab_text_italic" );
+    fromLegacy<bool>( aCfg, "FabTextUpright", bp + "defaults.fab_text_upright" );
 
     if( !fromLegacy<double>( aCfg, "OthersLineWidth", bp + "defaults.other_line_width" ) )
         fromLegacy<double>( aCfg, "ModuleOutlineThickness", bp + "defaults.other_line_width" );
 
-    fromLegacy<double>( aCfg, "OthersTextSizeV",         bp + "defaults.other_text_size_v" );
-    fromLegacy<double>( aCfg, "OthersTextSizeH",         bp + "defaults.other_text_size_h" );
+    fromLegacy<double>( aCfg, "OthersTextSizeV", bp + "defaults.other_text_size_v" );
+    fromLegacy<double>( aCfg, "OthersTextSizeH", bp + "defaults.other_text_size_h" );
     fromLegacy<double>( aCfg, "OthersTextSizeThickness", bp + "defaults.other_text_thickness" );
-    fromLegacy<bool>(   aCfg, "OthersTextItalic",        bp + "defaults.other_text_italic" );
-    fromLegacy<bool>(   aCfg, "OthersTextUpright",       bp + "defaults.other_text_upright" );
+    fromLegacy<bool>( aCfg, "OthersTextItalic", bp + "defaults.other_text_italic" );
+    fromLegacy<bool>( aCfg, "OthersTextUpright", bp + "defaults.other_text_upright" );
 
-    fromLegacy<int>( aCfg, "DimensionUnits",     bp + "defaults.dimension_units" );
+    fromLegacy<int>( aCfg, "DimensionUnits", bp + "defaults.dimension_units" );
     fromLegacy<int>( aCfg, "DimensionPrecision", bp + "defaults.dimension_precision" );
 
     std::string sev = bp + "rule_severities.";
@@ -642,9 +627,9 @@ bool PROJECT_FILE::MigrateFromLegacy( wxConfigBase* aCfg )
     Set( bp + "zones_allow_external_fillets", true );
 
     {
-        int      idx     = 1;
+        int      idx = 1;
         wxString keyBase = "TrackWidth";
-        wxString key     = keyBase;
+        wxString key = keyBase;
         double   val;
 
         nlohmann::json widths = nlohmann::json::array();
@@ -662,9 +647,9 @@ bool PROJECT_FILE::MigrateFromLegacy( wxConfigBase* aCfg )
     }
 
     {
-        int      idx     = 1;
+        int      idx = 1;
         wxString keyBase = "ViaDiameter";
-        wxString key     = keyBase;
+        wxString key = keyBase;
         double   diameter;
         double   drill;
 
@@ -689,9 +674,9 @@ bool PROJECT_FILE::MigrateFromLegacy( wxConfigBase* aCfg )
     }
 
     {
-        int      idx     = 1;
+        int      idx = 1;
         wxString keyBase = "dPairWidth";
-        wxString key     = keyBase;
+        wxString key = keyBase;
         double   width;
         double   gap;
         double   via_gap;
@@ -717,7 +702,7 @@ bool PROJECT_FILE::MigrateFromLegacy( wxConfigBase* aCfg )
             key << ++idx;
         }
 
-        Set( bp + "diff_pair_dimensions",  pairs );
+        Set( bp + "diff_pair_dimensions", pairs );
     }
 
     group_blacklist.insert( wxT( "/pcbnew" ) );
@@ -728,70 +713,68 @@ bool PROJECT_FILE::MigrateFromLegacy( wxConfigBase* aCfg )
     // Next load sheet names and put all other legacy data in the legacy dict
     aCfg->SetPath( wxT( "/" ) );
 
-    auto loadSheetNames =
-            [&]() -> bool
+    auto loadSheetNames = [&]() -> bool
+    {
+        int            sheet = 1;
+        wxString       entry;
+        nlohmann::json arr = nlohmann::json::array();
+
+        wxLogTrace( traceSettings, wxT( "Migrating sheet names" ) );
+
+        aCfg->SetPath( wxT( "/sheetnames" ) );
+
+        while( aCfg->Read( wxString::Format( "%d", sheet++ ), &entry ) )
+        {
+            wxArrayString tokens = wxSplit( entry, ':' );
+
+            if( tokens.size() == 2 )
             {
-                int            sheet = 1;
-                wxString       entry;
-                nlohmann::json arr   = nlohmann::json::array();
+                wxLogTrace( traceSettings, wxT( "%d: %s = %s" ), sheet, tokens[0], tokens[1] );
+                arr.push_back( nlohmann::json::array( { tokens[0], tokens[1] } ) );
+            }
+        }
 
-                wxLogTrace( traceSettings, wxT( "Migrating sheet names" ) );
+        Set( "sheets", arr );
 
-                aCfg->SetPath( wxT( "/sheetnames" ) );
+        aCfg->SetPath( "/" );
 
-                while( aCfg->Read( wxString::Format( "%d", sheet++ ), &entry ) )
-                {
-                    wxArrayString tokens = wxSplit( entry, ':' );
-
-                    if( tokens.size() == 2 )
-                    {
-                        wxLogTrace( traceSettings, wxT( "%d: %s = %s" ), sheet, tokens[0], tokens[1] );
-                        arr.push_back( nlohmann::json::array( { tokens[0], tokens[1] } ) );
-                    }
-                }
-
-                Set( "sheets", arr );
-
-                aCfg->SetPath( "/" );
-
-                return true;
-            };
+        return true;
+    };
 
     std::vector<wxString> groups;
 
     groups.emplace_back( wxEmptyString );
 
-    auto loadLegacyPairs =
-            [&]( const std::string& aGroup ) -> bool
+    auto loadLegacyPairs = [&]( const std::string& aGroup ) -> bool
+    {
+        wxLogTrace( traceSettings, wxT( "Migrating group %s" ), aGroup );
+        bool     success = true;
+        wxString keyStr;
+        wxString val;
+
+        index = 0;
+
+        while( aCfg->GetNextEntry( keyStr, index ) )
+        {
+            if( !aCfg->Read( keyStr, &val ) )
+                continue;
+
+            std::string key( keyStr.ToUTF8() );
+
+            wxLogTrace( traceSettings, wxT( "    %s = %s" ), key, val );
+
+            try
             {
-                wxLogTrace( traceSettings, wxT( "Migrating group %s" ), aGroup );
-                bool     success = true;
-                wxString keyStr;
-                wxString val;
+                Set( "legacy." + aGroup + "." + key, val );
+            }
+            catch( ... )
+            {
+                success = false;
+            }
+        }
 
-                index = 0;
-
-                while( aCfg->GetNextEntry( keyStr, index ) )
-                {
-                    if( !aCfg->Read( keyStr, &val ) )
-                        continue;
-
-                    std::string key( keyStr.ToUTF8() );
-
-                    wxLogTrace( traceSettings, wxT( "    %s = %s" ), key, val );
-
-                    try
-                    {
-                        Set( "legacy." + aGroup + "." + key, val );
-                    }
-                    catch( ... )
-                    {
-                        success = false;
-                    }
-                }
-
-                return success;
-            };
+        return success;
+    };
 
     for( size_t i = 0; i < groups.size(); i++ )
     {
@@ -829,7 +812,7 @@ bool PROJECT_FILE::MigrateFromLegacy( wxConfigBase* aCfg )
 bool PROJECT_FILE::LoadFromFile( const wxString& aDirectory )
 {
     std::vector<TOP_LEVEL_SHEET_INFO> previousSheets = m_topLevelSheets;
-    bool success = JSON_SETTINGS::LoadFromFile( aDirectory );
+    bool                              success = JSON_SETTINGS::LoadFromFile( aDirectory );
 
     m_topLevelSheetsChanged = false;
 
@@ -842,7 +825,7 @@ bool PROJECT_FILE::LoadFromFile( const wxString& aDirectory )
             wxString projectName = m_project->GetProjectName();
 
             TOP_LEVEL_SHEET_INFO defaultSheet;
-            defaultSheet.uuid = niluuid;  // Use niluuid for the first/default sheet
+            defaultSheet.uuid = niluuid; // Use niluuid for the first/default sheet
             defaultSheet.name = projectName;
             defaultSheet.filename = projectName + ".kicad_sch";
 
@@ -957,29 +940,27 @@ bool PROJECT_FILE::SaveAs( const wxString& aDirectory, const wxString& aFile )
     Set( "meta.filename", aFile + "." + FILEEXT::ProjectFileExtension );
     SetFilename( aFile );
 
-    auto updatePath =
-            [&]( wxString& aPath )
-            {
-                if( aPath.StartsWith( oldProjectName + wxS( "." ) ) )
-                    aPath.Replace( oldProjectName, aFile, false );
-                else if( aPath.StartsWith( oldProjectPath + wxS( "/" ) ) )
-                    aPath.Replace( oldProjectPath, aDirectory, false );
-            };
+    auto updatePath = [&]( wxString& aPath )
+    {
+        if( aPath.StartsWith( oldProjectName + wxS( "." ) ) )
+            aPath.Replace( oldProjectName, aFile, false );
+        else if( aPath.StartsWith( oldProjectPath + wxS( "/" ) ) )
+            aPath.Replace( oldProjectPath, aDirectory, false );
+    };
 
     updatePath( m_BoardDrawingSheetFile );
 
     for( int ii = LAST_PATH_FIRST; ii < (int) LAST_PATH_SIZE; ++ii )
-        updatePath( m_PcbLastPath[ ii ] );
+        updatePath( m_PcbLastPath[ii] );
 
-    auto updatePathByPtr =
-            [&]( const std::string& aPtr )
-            {
-                if( std::optional<wxString> path = Get<wxString>( aPtr ) )
-                {
-                    updatePath( path.value() );
-                    Set( aPtr, path.value() );
-                }
-            };
+    auto updatePathByPtr = [&]( const std::string& aPtr )
+    {
+        if( std::optional<wxString> path = Get<wxString>( aPtr ) )
+        {
+            updatePath( path.value() );
+            Set( aPtr, path.value() );
+        }
+    };
 
     updatePathByPtr( "schematic.page_layout_descr_file" );
     updatePathByPtr( "schematic.plot_directory" );
@@ -1027,7 +1008,7 @@ void to_json( nlohmann::json& aJson, const FILE_INFO_PAIR& aPair )
 void from_json( const nlohmann::json& aJson, FILE_INFO_PAIR& aPair )
 {
     wxCHECK( aJson.is_array() && aJson.size() == 2, /* void */ );
-    aPair.first  = KIID( wxString( aJson[0].get<std::string>().c_str(), wxConvUTF8 ) );
+    aPair.first = KIID( wxString( aJson[0].get<std::string>().c_str(), wxConvUTF8 ) );
     aPair.second = wxString( aJson[1].get<std::string>().c_str(), wxConvUTF8 );
 }
 

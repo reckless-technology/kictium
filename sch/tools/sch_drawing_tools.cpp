@@ -105,24 +105,21 @@ bool SCH_DRAWING_TOOLS::Init()
 {
     SCH_TOOL_BASE::Init();
 
-    auto belowRootSheetCondition =
-            [this]( const SELECTION& aSel [[maybe_unused]] )
-            {
-                return m_frame->GetCurrentSheet().Last() != &m_frame->Schematic().Root();
-            };
+    auto belowRootSheetCondition = [this]( const SELECTION& aSel [[maybe_unused]] )
+    {
+        return m_frame->GetCurrentSheet().Last() != &m_frame->Schematic().Root();
+    };
 
     // some interactive drawing tools can undo the last point
-    auto canUndoPoint =
-            [this]( const SELECTION& aSel [[maybe_unused]] )
-            {
-                return ( m_mode == MODE::RULE_AREA );
-            };
+    auto canUndoPoint = [this]( const SELECTION& aSel [[maybe_unused]] )
+    {
+        return ( m_mode == MODE::RULE_AREA );
+    };
 
-    auto inDrawingRuleArea =
-            [this]( const SELECTION& aSel [[maybe_unused]] )
-            {
-                return m_mode == MODE::RULE_AREA;
-            };
+    auto inDrawingRuleArea = [this]( const SELECTION& aSel [[maybe_unused]] )
+    {
+        return m_mode == MODE::RULE_AREA;
+    };
 
     CONDITIONAL_MENU& ctxMenu = m_menu->GetMenu();
 
@@ -179,7 +176,7 @@ int SCH_DRAWING_TOOLS::PlaceSymbol( const TOOL_EVENT& aEvent )
     {
         historyList = &m_symbolHistoryList;
     }
-    else if (aEvent.IsAction( &SCH_ACTIONS::placePower ) )
+    else if( aEvent.IsAction( &SCH_ACTIONS::placePower ) )
     {
         historyList = &m_powerHistoryList;
         filter.FilterPowerSymbols( true );
@@ -189,59 +186,54 @@ int SCH_DRAWING_TOOLS::PlaceSymbol( const TOOL_EVENT& aEvent )
         wxFAIL_MSG( "PlaceSymbol(): unexpected request" );
     }
 
-    TOOL_EVENT         originalEvent = aEvent;          // This can change out from under us when the event loop runs
+    TOOL_EVENT         originalEvent = aEvent; // This can change out from under us when the event loop runs
     SCOPED_TOOL_PUSHER raii( m_frame, originalEvent );
 
-    auto addSymbol =
-            [this]( SCH_SYMBOL* aSymbol )
-            {
-                m_toolMgr->RunAction( ACTIONS::selectionClear );
-                m_selectionTool->AddItemToSel( aSymbol );
+    auto addSymbol = [this]( SCH_SYMBOL* aSymbol )
+    {
+        m_toolMgr->RunAction( ACTIONS::selectionClear );
+        m_selectionTool->AddItemToSel( aSymbol );
 
-                aSymbol->SetFlags( IS_NEW | IS_MOVING );
+        aSymbol->SetFlags( IS_NEW | IS_MOVING );
 
-                m_view->ClearPreview();
-                m_view->AddToPreview( aSymbol, false );   // Add, but not give ownership
+        m_view->ClearPreview();
+        m_view->AddToPreview( aSymbol, false ); // Add, but not give ownership
 
-                // Set IS_MOVING again, as AddItemToCommitAndScreen() will have cleared it.
-                aSymbol->SetFlags( IS_MOVING );
-                m_toolMgr->PostAction( ACTIONS::refreshPreview );
-            };
+        // Set IS_MOVING again, as AddItemToCommitAndScreen() will have cleared it.
+        aSymbol->SetFlags( IS_MOVING );
+        m_toolMgr->PostAction( ACTIONS::refreshPreview );
+    };
 
-    auto setCursor =
-            [&]()
-            {
-                m_frame->GetCanvas()->SetCurrentCursor( symbol ? KICURSOR::MOVING : KICURSOR::COMPONENT );
-            };
+    auto setCursor = [&]()
+    {
+        m_frame->GetCanvas()->SetCurrentCursor( symbol ? KICURSOR::MOVING : KICURSOR::COMPONENT );
+    };
 
-    auto cleanup =
-            [&]()
-            {
-                m_toolMgr->RunAction( ACTIONS::selectionClear );
-                m_view->ClearPreview();
-                delete symbol;
-                symbol = nullptr;
+    auto cleanup = [&]()
+    {
+        m_toolMgr->RunAction( ACTIONS::selectionClear );
+        m_view->ClearPreview();
+        delete symbol;
+        symbol = nullptr;
 
-                existingRefs.Clear();
-                hierarchy.GetSymbols( existingRefs, SYMBOL_FILTER_ALL );
-                existingRefs.SortByReferenceOnly();
-            };
+        existingRefs.Clear();
+        hierarchy.GetSymbols( existingRefs, SYMBOL_FILTER_ALL );
+        existingRefs.SortByReferenceOnly();
+    };
 
-    auto annotate =
-            [&]()
-            {
-                EESCHEMA_SETTINGS* cfg = m_frame->eeconfig();
+    auto annotate = [&]()
+    {
+        EESCHEMA_SETTINGS* cfg = m_frame->eeconfig();
 
-                // Then we need to annotate all instances by sheet
-                if( !newInstances.empty()
-                        && ( cfg->m_AnnotatePanel.automatic
-                             || SCH_REFERENCE( symbol, newInstances[0] ).AlwaysAnnotate() ) )
-                {
-                    AnnotateNewSymbol( symbol, newInstances, existingRefs, schSettings, &hierarchy );
-                }
+        // Then we need to annotate all instances by sheet
+        if( !newInstances.empty()
+            && ( cfg->m_AnnotatePanel.automatic || SCH_REFERENCE( symbol, newInstances[0] ).AlwaysAnnotate() ) )
+        {
+            AnnotateNewSymbol( symbol, newInstances, existingRefs, schSettings, &hierarchy );
+        }
 
-                m_frame->GetCurrentSheet().UpdateAllScreenReferences();
-            };
+        m_frame->GetCurrentSheet().UpdateAllScreenReferences();
+    };
 
     Activate();
 
@@ -334,16 +326,15 @@ int SCH_DRAWING_TOOLS::PlaceSymbol( const TOOL_EVENT& aEvent )
 
             break;
         }
-        else if( evt->IsClick( BUT_LEFT ) || evt->IsDblClick( BUT_LEFT )
-                || isSyntheticClick
-                || evt->IsAction( &ACTIONS::cursorClick ) || evt->IsAction( &ACTIONS::cursorDblClick ) )
+        else if( evt->IsClick( BUT_LEFT ) || evt->IsDblClick( BUT_LEFT ) || isSyntheticClick
+                 || evt->IsAction( &ACTIONS::cursorClick ) || evt->IsAction( &ACTIONS::cursorDblClick ) )
         {
             if( !symbol )
             {
                 m_toolMgr->RunAction( ACTIONS::selectionClear );
 
                 SYMBOL_LIBRARY_ADAPTER* libs = PROJECT_SCH::SymbolLibAdapter( &m_frame->Prj() );
-                LEGACY_SYMBOL_LIB*       cache = PROJECT_SCH::LegacySchLibs( &m_frame->Prj() )->GetCacheLibrary();
+                LEGACY_SYMBOL_LIB*      cache = PROJECT_SCH::LegacySchLibs( &m_frame->Prj() )->GetCacheLibrary();
 
                 std::set<UTF8>             unique_libid;
                 std::vector<PICKED_SYMBOL> alreadyPlaced;
@@ -372,9 +363,9 @@ int SCH_DRAWING_TOOLS::PlaceSymbol( const TOOL_EVENT& aEvent )
                 }
 
                 // Pick the symbol to be placed
-                bool footprintPreviews = m_frame->eeconfig()->m_Appearance.footprint_preview;
-                PICKED_SYMBOL sel = m_frame->PickSymbolFromLibrary( &filter, *historyList, alreadyPlaced,
-                                                                    footprintPreviews );
+                bool          footprintPreviews = m_frame->eeconfig()->m_Appearance.footprint_preview;
+                PICKED_SYMBOL sel =
+                        m_frame->PickSymbolFromLibrary( &filter, *historyList, alreadyPlaced, footprintPreviews );
 
                 keepSymbol = sel.KeepSymbol;
                 placeAllUnits = sel.PlaceAllUnits;
@@ -395,19 +386,18 @@ int SCH_DRAWING_TOOLS::PlaceSymbol( const TOOL_EVENT& aEvent )
                 else
                 {
                     getViewControls()->PinCursorInsideNonAutoscrollArea( true );
-                    cursorPos = grid.Align( getViewControls()->GetMousePosition(),
-                                            GRID_HELPER_GRIDS::GRID_CONNECTABLE );
+                    cursorPos =
+                            grid.Align( getViewControls()->GetMousePosition(), GRID_HELPER_GRIDS::GRID_CONNECTABLE );
                 }
 
-                EESCHEMA_SETTINGS*    cfg = m_frame->eeconfig();
+                EESCHEMA_SETTINGS* cfg = m_frame->eeconfig();
 
                 // Only convert between power symbol types. Regular (non-power) symbols must
                 // never be promoted to power symbols just because the default is set to
                 // Global or Local. The preference's Default option means "follow the symbol
                 // definition" and any conversion only applies to symbols that are already
                 // power symbols.
-                if( libSymbol->IsPower()
-                    && !libSymbol->IsLocalPower()
+                if( libSymbol->IsPower() && !libSymbol->IsLocalPower()
                     && cfg->m_Drawing.new_power_symbols == POWER_SYMBOLS::LOCAL )
                 {
                     libSymbol->SetLocalPower();
@@ -428,8 +418,7 @@ int SCH_DRAWING_TOOLS::PlaceSymbol( const TOOL_EVENT& aEvent )
                         libSymbol->SetDescription( desc );
                     }
                 }
-                else if( libSymbol->IsPower()
-                         && !libSymbol->IsGlobalPower()
+                else if( libSymbol->IsPower() && !libSymbol->IsGlobalPower()
                          && cfg->m_Drawing.new_power_symbols == POWER_SYMBOLS::GLOBAL )
                 {
                     // We do not currently have local power symbols in the KiCad library, so
@@ -486,7 +475,7 @@ int SCH_DRAWING_TOOLS::PlaceSymbol( const TOOL_EVENT& aEvent )
                 if( keepSymbol || placeAllUnits )
                 {
                     SCH_REFERENCE currentReference( symbol, m_frame->GetCurrentSheet() );
-                    SCHEMATIC& schematic = m_frame->Schematic();
+                    SCHEMATIC&    schematic = m_frame->Schematic();
 
                     if( placeAllUnits )
                     {
@@ -499,26 +488,25 @@ int SCH_DRAWING_TOOLS::PlaceSymbol( const TOOL_EVENT& aEvent )
                         const bool     isUnannotated = !currentRefStr.IsEmpty() && currentRefStr.Last() == '?';
                         const LIB_ID   symLibId = symbol->GetLibId();
 
-                        auto unitOccupied =
-                                [&]( int aUnit ) -> bool
+                        auto unitOccupied = [&]( int aUnit ) -> bool
+                        {
+                            // The next unit copies every instance, so each must be free once composed
+                            if( !isUnannotated )
+                            {
+                                for( const SCH_SHEET_PATH& instance : newInstances )
                                 {
-                                    // The next unit copies every instance, so each must be free once composed
-                                    if( !isUnannotated )
-                                    {
-                                        for( const SCH_SHEET_PATH& instance : newInstances )
-                                        {
-                                            SCH_REFERENCE candidate( symbol, instance );
-                                            candidate.SetUnit( aUnit );
+                                    SCH_REFERENCE candidate( symbol, instance );
+                                    candidate.SetUnit( aUnit );
 
-                                            if( schematic.Contains( candidate ) )
-                                                return true;
-                                        }
+                                    if( schematic.Contains( candidate ) )
+                                        return true;
+                                }
 
-                                        return false;
-                                    }
+                                return false;
+                            }
 
-                                    return IsUnannotatedUnitOccupied( existingRefs, currentRefStr, symLibId, aUnit );
-                                };
+                            return IsUnannotatedUnitOccupied( existingRefs, currentRefStr, symLibId, aUnit );
+                        };
 
                         while( currentReference.GetUnit() <= symbol->GetUnitCount()
                                && unitOccupied( currentReference.GetUnit() ) )
@@ -592,8 +580,7 @@ int SCH_DRAWING_TOOLS::PlaceSymbol( const TOOL_EVENT& aEvent )
                 }
             }
         }
-        else if( evt->IsAction( &ACTIONS::duplicate )
-                 || evt->IsAction( &SCH_ACTIONS::repeatDrawItem )
+        else if( evt->IsAction( &ACTIONS::duplicate ) || evt->IsAction( &SCH_ACTIONS::repeatDrawItem )
                  || evt->IsAction( &ACTIONS::paste ) )
         {
             if( symbol )
@@ -610,16 +597,16 @@ int SCH_DRAWING_TOOLS::PlaceSymbol( const TOOL_EVENT& aEvent )
         {
             symbol->SetPosition( cursorPos );
             m_view->ClearPreview();
-            m_view->AddToPreview( symbol, false );   // Add, but not give ownership
+            m_view->AddToPreview( symbol, false ); // Add, but not give ownership
             m_frame->SetMsgPanel( symbol );
         }
         else if( symbol && evt->IsAction( &ACTIONS::doDelete ) )
         {
             cleanup();
         }
-        else if( symbol && (   evt->IsAction( &ACTIONS::redo )
-                            || evt->IsAction( &SCH_ACTIONS::editWithLibEdit )
-                            || evt->IsAction( &SCH_ACTIONS::changeSymbol ) ) )
+        else if( symbol
+                 && ( evt->IsAction( &ACTIONS::redo ) || evt->IsAction( &SCH_ACTIONS::editWithLibEdit )
+                      || evt->IsAction( &SCH_ACTIONS::changeSymbol ) ) )
         {
             wxBell();
         }
@@ -658,14 +645,14 @@ int SCH_DRAWING_TOOLS::PlaceSymbol( const TOOL_EVENT& aEvent )
 int SCH_DRAWING_TOOLS::PlaceNextSymbolUnit( const TOOL_EVENT& aEvent )
 {
     const SCH_ACTIONS::PLACE_SYMBOL_UNIT_PARAMS& params = aEvent.Parameter<SCH_ACTIONS::PLACE_SYMBOL_UNIT_PARAMS>();
-    SCH_SYMBOL* symbol = params.m_Symbol;
-    int requestedUnit = params.m_Unit;
+    SCH_SYMBOL*                                  symbol = params.m_Symbol;
+    int                                          requestedUnit = params.m_Unit;
 
     // TODO: get from selection
     if( !symbol )
     {
         static const std::vector<KICAD_T> symbolTypes = { SCH_SYMBOL_T };
-        SCH_SELECTION& selection = m_selectionTool->RequestSelection( symbolTypes );
+        SCH_SELECTION&                    selection = m_selectionTool->RequestSelection( symbolTypes );
 
         if( selection.Size() != 1 )
         {
@@ -740,12 +727,11 @@ static std::optional<VECTOR2I> designBlockAnchor( const std::vector<SCH_ITEM*>& 
     std::optional<VECTOR2I> connectionAnchor;
     std::optional<VECTOR2I> positionAnchor;
 
-    auto keepTopLeft =
-            []( std::optional<VECTOR2I>& aBest, const VECTOR2I& aCandidate )
-            {
-                if( !aBest || aCandidate.y < aBest->y || ( aCandidate.y == aBest->y && aCandidate.x < aBest->x ) )
-                    aBest = aCandidate;
-            };
+    auto keepTopLeft = []( std::optional<VECTOR2I>& aBest, const VECTOR2I& aCandidate )
+    {
+        if( !aBest || aCandidate.y < aBest->y || ( aCandidate.y == aBest->y && aCandidate.x < aBest->x ) )
+            aBest = aCandidate;
+    };
 
     for( SCH_ITEM* item : aItems )
     {
@@ -769,11 +755,11 @@ int SCH_DRAWING_TOOLS::ImportSheet( const TOOL_EVENT& aEvent )
 
     REENTRANCY_GUARD guard( &m_inDrawingTool );
 
-    COMMON_SETTINGS*      common_settings = Pgm().GetCommonSettings();
-    EESCHEMA_SETTINGS*    cfg = m_frame->eeconfig();
-    SCHEMATIC_SETTINGS&   schSettings = m_frame->Schematic().Settings();
-    SCH_SCREEN*           screen = m_frame->GetScreen();
-    SCH_SHEET_PATH&       sheetPath = m_frame->GetCurrentSheet();
+    COMMON_SETTINGS*    common_settings = Pgm().GetCommonSettings();
+    EESCHEMA_SETTINGS*  cfg = m_frame->eeconfig();
+    SCHEMATIC_SETTINGS& schSettings = m_frame->Schematic().Settings();
+    SCH_SCREEN*         screen = m_frame->GetScreen();
+    SCH_SHEET_PATH&     sheetPath = m_frame->GetCurrentSheet();
 
     KIGFX::VIEW_CONTROLS* controls = getViewControls();
     EE_GRID_HELPER        grid( m_toolMgr );
@@ -784,10 +770,7 @@ int SCH_DRAWING_TOOLS::ImportSheet( const TOOL_EVENT& aEvent )
     {
         KIGFX::VIEW_CONTROLS* m_controls;
 
-        ~RESET_FORCED_CURSOR_GUARD()
-        {
-            m_controls->ForceCursorPosition( false );
-        }
+        ~RESET_FORCED_CURSOR_GUARD() { m_controls->ForceCursorPosition( false ); }
     };
 
     RESET_FORCED_CURSOR_GUARD forcedCursorGuard{ controls };
@@ -828,176 +811,167 @@ int SCH_DRAWING_TOOLS::ImportSheet( const TOOL_EVENT& aEvent )
             sheetFileName = *importSourceFile;
     }
 
-    auto setCursor =
-            [&]()
+    auto setCursor = [&]()
+    {
+        m_frame->GetCanvas()->SetCurrentCursor( designBlock ? KICURSOR::MOVING : KICURSOR::COMPONENT );
+    };
+
+    auto placeSheetContents = [&]()
+    {
+        SCH_COMMIT          commit( m_toolMgr );
+        SCH_SELECTION_TOOL* selectionTool = m_toolMgr->GetTool<SCH_SELECTION_TOOL>();
+
+        EDA_ITEMS newItems;
+        bool      keepAnnotations = cfg->m_DesignBlockChooserPanel.keep_annotations;
+        bool      placeAsGroup = cfg->m_DesignBlockChooserPanel.place_as_group;
+        bool      screenWasModified = screen->IsContentModified();
+
+        selectionTool->ClearSelection();
+
+        // Remember existing items so we only select and commit imported items.
+        std::unordered_set<EDA_ITEM*> existingItems;
+
+        for( EDA_ITEM* item : screen->Items() )
+            existingItems.insert( item );
+
+        if( !m_frame->LoadSheetFromFile( sheetPath.Last(), &sheetPath, sheetFileName, true, placingDesignBlock ) )
+        {
+            return false;
+        }
+
+        m_frame->SetSheetNumberAndCount();
+
+        m_frame->SyncView();
+        m_frame->OnModify();
+        m_frame->HardRedraw(); // Full reinit of the current screen and the display.
+
+        SCH_GROUP* group = nullptr;
+
+        if( placeAsGroup )
+        {
+            group = new SCH_GROUP( screen );
+
+            wxString baseName;
+
+            if( designBlock )
             {
-                m_frame->GetCanvas()->SetCurrentCursor( designBlock ? KICURSOR::MOVING
-                                                                    : KICURSOR::COMPONENT );
-            };
-
-    auto placeSheetContents =
-            [&]()
+                baseName = designBlock->GetLibId().GetLibItemName().wx_str();
+                group->SetDesignBlockLibId( designBlock->GetLibId() );
+            }
+            else
             {
-                SCH_COMMIT          commit( m_toolMgr );
-                SCH_SELECTION_TOOL* selectionTool = m_toolMgr->GetTool<SCH_SELECTION_TOOL>();
+                baseName = wxFileName( sheetFileName ).GetName();
+            }
 
-                EDA_ITEMS newItems;
-                bool      keepAnnotations = cfg->m_DesignBlockChooserPanel.keep_annotations;
-                bool      placeAsGroup = cfg->m_DesignBlockChooserPanel.place_as_group;
-                bool      screenWasModified = screen->IsContentModified();
+            group->SetName( UniqueGroupName( screen, baseName ) );
+        }
 
-                selectionTool->ClearSelection();
+        bool autoAnnotate = !keepAnnotations && cfg->m_AnnotatePanel.automatic;
 
-                // Remember existing items so we only select and commit imported items.
-                std::unordered_set<EDA_ITEM*> existingItems;
+        // Select all new items
+        for( EDA_ITEM* item : screen->Items() )
+        {
+            if( !existingItems.contains( item ) )
+            {
+                // When auto-annotating, preserve original refs so that
+                // AnnotateSymbols can build correct locked groups for
+                // multi-unit symbols before assigning new references.
+                // Clearing first would leave locked groups empty, causing
+                // units from different same-value arrays to get mixed.
+                if( item->Type() == SCH_SYMBOL_T && !keepAnnotations && !autoAnnotate )
+                    static_cast<SCH_SYMBOL*>( item )->ClearAnnotation( &sheetPath, false );
 
-                for( EDA_ITEM* item : screen->Items() )
-                    existingItems.insert( item );
+                if( item->Type() == SCH_LINE_T )
+                    item->SetFlags( STARTPOINT | ENDPOINT );
 
-                if( !m_frame->LoadSheetFromFile( sheetPath.Last(), &sheetPath, sheetFileName, true,
-                                                 placingDesignBlock ) )
+                if( !item->GetParentGroup() )
                 {
-                    return false;
-                }
-
-                m_frame->SetSheetNumberAndCount();
-
-                m_frame->SyncView();
-                m_frame->OnModify();
-                m_frame->HardRedraw(); // Full reinit of the current screen and the display.
-
-                SCH_GROUP* group = nullptr;
-
-                if( placeAsGroup )
-                {
-                    group = new SCH_GROUP( screen );
-
-                    wxString baseName;
-
-                    if( designBlock )
-                    {
-                        baseName = designBlock->GetLibId().GetLibItemName().wx_str();
-                        group->SetDesignBlockLibId( designBlock->GetLibId() );
-                    }
-                    else
-                    {
-                        baseName = wxFileName( sheetFileName ).GetName();
-                    }
-
-                    group->SetName( UniqueGroupName( screen, baseName ) );
-                }
-
-                bool autoAnnotate = !keepAnnotations && cfg->m_AnnotatePanel.automatic;
-
-                // Select all new items
-                for( EDA_ITEM* item : screen->Items() )
-                {
-                    if( !existingItems.contains( item ) )
-                    {
-                        // When auto-annotating, preserve original refs so that
-                        // AnnotateSymbols can build correct locked groups for
-                        // multi-unit symbols before assigning new references.
-                        // Clearing first would leave locked groups empty, causing
-                        // units from different same-value arrays to get mixed.
-                        if( item->Type() == SCH_SYMBOL_T && !keepAnnotations && !autoAnnotate )
-                            static_cast<SCH_SYMBOL*>( item )->ClearAnnotation( &sheetPath, false );
-
-                        if( item->Type() == SCH_LINE_T )
-                            item->SetFlags( STARTPOINT | ENDPOINT );
-
-                        if( !item->GetParentGroup() )
-                        {
-                            if( placeAsGroup )
-                                group->AddItem( item );
-
-                            newItems.emplace_back( item );
-                        }
-
-                        commit.Added( item, screen );
-                    }
-                }
-
-                if( placeAsGroup )
-                {
-                    commit.Add( group, screen );
-                    selectionTool->AddItemToSel( group );
-                }
-                else
-                {
-                    selectionTool->AddItemsToSel( &newItems, true );
-                }
-
-                cursorPos = grid.Align( controls->GetMousePosition(),
-                                        grid.GetSelectionGrid( selectionTool->GetSelection() ) );
-                controls->ForceCursorPosition( true, cursorPos );
-
-                std::vector<SCH_ITEM*>  blockItems = FlattenGroups( newItems );
-                std::optional<VECTOR2I> anchorPos = designBlockAnchor( blockItems );
-                VECTOR2I                delta = anchorPos ? cursorPos - *anchorPos : VECTOR2I( 0, 0 );
-
-                // Will all be SCH_ITEMs as these were pulled from the screen->Items()
-                for( EDA_ITEM* item : newItems )
-                    static_cast<SCH_ITEM*>( item )->Move( delta );
-
-                if( !keepAnnotations || placingDesignBlock )
-                {
-                    if( autoAnnotate )
-                    {
-                        NULL_REPORTER reporter;
-                        m_frame->AnnotateSymbols( &commit, ANNOTATE_SELECTION,
-                                                  (ANNOTATE_ORDER_T) schSettings.m_AnnotateSortOrder,
-                                                  (ANNOTATE_ALGO_T) schSettings.m_AnnotateMethod,
-                                                  true /* recursive */,
-                                                  schSettings.m_AnnotateStartNum,
-                                                  true /* aResetAnnotation */,
-                                                  false, false, reporter );
-                    }
-
-                    // Annotation will clear selection, so we need to restore it
-                    for( EDA_ITEM* item : newItems )
-                    {
-                        if( item->Type() == SCH_LINE_T )
-                            item->SetFlags( STARTPOINT | ENDPOINT );
-                    }
-
                     if( placeAsGroup )
-                        selectionTool->AddItemToSel( group );
-                    else
-                        selectionTool->AddItemsToSel( &newItems, true );
+                        group->AddItem( item );
+
+                    newItems.emplace_back( item );
                 }
 
-                // IS_NEW is what makes the move tool use the reference point set below, and
-                // IS_MOVING stops the selection tool replacing it on the way there.
-                for( SCH_ITEM* item : blockItems )
-                    item->SetFlags( IS_NEW | IS_MOVING );
+                commit.Added( item, screen );
+            }
+        }
 
-                if( group )
-                    group->SetFlags( IS_NEW | IS_MOVING );
+        if( placeAsGroup )
+        {
+            commit.Add( group, screen );
+            selectionTool->AddItemToSel( group );
+        }
+        else
+        {
+            selectionTool->AddItemsToSel( &newItems, true );
+        }
 
-                selectionTool->GetSelection().SetReferencePoint( cursorPos );
+        cursorPos = grid.Align( controls->GetMousePosition(), grid.GetSelectionGrid( selectionTool->GetSelection() ) );
+        controls->ForceCursorPosition( true, cursorPos );
 
-                // Start moving selection, cancel undoes the insertion
-                bool placed = m_toolMgr->RunSynchronousAction( SCH_ACTIONS::move, &commit );
+        std::vector<SCH_ITEM*>  blockItems = FlattenGroups( newItems );
+        std::optional<VECTOR2I> anchorPos = designBlockAnchor( blockItems );
+        VECTOR2I                delta = anchorPos ? cursorPos - *anchorPos : VECTOR2I( 0, 0 );
 
-                // Update our cursor position to the new location in case we're placing repeated copies
-                cursorPos = grid.Align( controls->GetMousePosition(), GRID_HELPER_GRIDS::GRID_CONNECTABLE );
+        // Will all be SCH_ITEMs as these were pulled from the screen->Items()
+        for( EDA_ITEM* item : newItems )
+            static_cast<SCH_ITEM*>( item )->Move( delta );
 
-                if( placed )
-                {
-                    commit.Push( placingDesignBlock ? _( "Add Design Block" )
-                                                    : _( "Import Schematic Sheet Content" ) );
-                }
-                else
-                {
-                    commit.Revert();
-                    m_frame->SetContentModified( screenWasModified );
-                }
+        if( !keepAnnotations || placingDesignBlock )
+        {
+            if( autoAnnotate )
+            {
+                NULL_REPORTER reporter;
+                m_frame->AnnotateSymbols(
+                        &commit, ANNOTATE_SELECTION, (ANNOTATE_ORDER_T) schSettings.m_AnnotateSortOrder,
+                        (ANNOTATE_ALGO_T) schSettings.m_AnnotateMethod, true /* recursive */,
+                        schSettings.m_AnnotateStartNum, true /* aResetAnnotation */, false, false, reporter );
+            }
 
-                selectionTool->RebuildSelection();
-                m_frame->UpdateHierarchyNavigator();
+            // Annotation will clear selection, so we need to restore it
+            for( EDA_ITEM* item : newItems )
+            {
+                if( item->Type() == SCH_LINE_T )
+                    item->SetFlags( STARTPOINT | ENDPOINT );
+            }
 
-                return placed;
-            };
+            if( placeAsGroup )
+                selectionTool->AddItemToSel( group );
+            else
+                selectionTool->AddItemsToSel( &newItems, true );
+        }
+
+        // IS_NEW is what makes the move tool use the reference point set below, and
+        // IS_MOVING stops the selection tool replacing it on the way there.
+        for( SCH_ITEM* item : blockItems )
+            item->SetFlags( IS_NEW | IS_MOVING );
+
+        if( group )
+            group->SetFlags( IS_NEW | IS_MOVING );
+
+        selectionTool->GetSelection().SetReferencePoint( cursorPos );
+
+        // Start moving selection, cancel undoes the insertion
+        bool placed = m_toolMgr->RunSynchronousAction( SCH_ACTIONS::move, &commit );
+
+        // Update our cursor position to the new location in case we're placing repeated copies
+        cursorPos = grid.Align( controls->GetMousePosition(), GRID_HELPER_GRIDS::GRID_CONNECTABLE );
+
+        if( placed )
+        {
+            commit.Push( placingDesignBlock ? _( "Add Design Block" ) : _( "Import Schematic Sheet Content" ) );
+        }
+        else
+        {
+            commit.Revert();
+            m_frame->SetContentModified( screenWasModified );
+        }
+
+        selectionTool->RebuildSelection();
+        m_frame->UpdateHierarchyNavigator();
+
+        return placed;
+    };
 
     // Whether we are placing the sheet as a sheet, or as its contents, we need to get a filename
     // if we weren't provided one
@@ -1006,7 +980,7 @@ int SCH_DRAWING_TOOLS::ImportSheet( const TOOL_EVENT& aEvent )
         wxString path;
         wxString file;
 
-        if (!placingDesignBlock)
+        if( !placingDesignBlock )
         {
             if( sheetFileName.IsEmpty() )
             {
@@ -1021,8 +995,8 @@ int SCH_DRAWING_TOOLS::ImportSheet( const TOOL_EVENT& aEvent )
 
             // Open file chooser dialog even if we have been provided a file so the user
             // can select the options they want
-            wxFileDialog dlg( m_frame, _( "Choose Schematic" ), path, file,
-                              FILEEXT::KiCadSchematicFileWildcard(), wxFD_OPEN | wxFD_FILE_MUST_EXIST );
+            wxFileDialog dlg( m_frame, _( "Choose Schematic" ), path, file, FILEEXT::KiCadSchematicFileWildcard(),
+                              wxFD_OPEN | wxFD_FILE_MUST_EXIST );
 
             FILEDLG_IMPORT_SHEET_CONTENTS dlgHook( cfg );
             dlg.SetCustomizeHook( dlgHook );
@@ -1046,7 +1020,8 @@ int SCH_DRAWING_TOOLS::ImportSheet( const TOOL_EVENT& aEvent )
     if( !cfg->m_DesignBlockChooserPanel.place_as_sheet )
     {
         while( placeSheetContents() && cfg->m_DesignBlockChooserPanel.repeated_placement )
-        {}
+        {
+        }
 
         m_toolMgr->RunAction( ACTIONS::selectionClear );
         m_view->ClearPreview();
@@ -1091,9 +1066,8 @@ int SCH_DRAWING_TOOLS::ImportSheet( const TOOL_EVENT& aEvent )
             m_frame->GetInfoBar()->Dismiss();
             break;
         }
-        else if( evt->IsClick( BUT_LEFT ) || evt->IsDblClick( BUT_LEFT )
-                || isSyntheticClick
-                || evt->IsAction( &ACTIONS::cursorClick ) || evt->IsAction( &ACTIONS::cursorDblClick ) )
+        else if( evt->IsClick( BUT_LEFT ) || evt->IsDblClick( BUT_LEFT ) || isSyntheticClick
+                 || evt->IsAction( &ACTIONS::cursorClick ) || evt->IsAction( &ACTIONS::cursorDblClick ) )
         {
             if( placingDesignBlock )
             {
@@ -1116,8 +1090,7 @@ int SCH_DRAWING_TOOLS::ImportSheet( const TOOL_EVENT& aEvent )
 
             m_menu->ShowContextMenu( m_selectionTool->GetSelection() );
         }
-        else if( evt->IsAction( &ACTIONS::duplicate )
-                 || evt->IsAction( &SCH_ACTIONS::repeatDrawItem ) )
+        else if( evt->IsAction( &ACTIONS::duplicate ) || evt->IsAction( &SCH_ACTIONS::repeatDrawItem ) )
         {
             wxBell();
         }
@@ -1155,30 +1128,28 @@ int SCH_DRAWING_TOOLS::PlaceImage( const TOOL_EVENT& aEvent )
     {
         image->SetPosition( getViewControls()->GetCursorPosition() );
         m_view->ClearPreview();
-        m_view->AddToPreview( image, false );   // Add, but not give ownership
+        m_view->AddToPreview( image, false ); // Add, but not give ownership
     }
 
-    TOOL_EVENT         originalEvent = aEvent;          // This can change out from under us when the event loop runs
+    TOOL_EVENT         originalEvent = aEvent; // This can change out from under us when the event loop runs
     SCOPED_TOOL_PUSHER raii( m_frame, originalEvent );
 
-    auto setCursor =
-            [&]()
-            {
-                if( image )
-                    m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::MOVING );
-                else
-                    m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::ARROW );
-            };
+    auto setCursor = [&]()
+    {
+        if( image )
+            m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::MOVING );
+        else
+            m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::ARROW );
+    };
 
-    auto cleanup =
-            [&]()
-            {
-                m_toolMgr->RunAction( ACTIONS::selectionClear );
-                m_view->ClearPreview();
-                m_view->RecacheAllItems();
-                delete image;
-                image = nullptr;
-            };
+    auto cleanup = [&]()
+    {
+        m_toolMgr->RunAction( ACTIONS::selectionClear );
+        m_view->ClearPreview();
+        m_view->RecacheAllItems();
+        delete image;
+        image = nullptr;
+    };
 
     Activate();
 
@@ -1252,9 +1223,8 @@ int SCH_DRAWING_TOOLS::PlaceImage( const TOOL_EVENT& aEvent )
 
             break;
         }
-        else if( evt->IsClick( BUT_LEFT ) || evt->IsDblClick( BUT_LEFT )
-                || isSyntheticClick
-                || evt->IsAction( &ACTIONS::cursorClick ) || evt->IsAction( &ACTIONS::cursorDblClick ) )
+        else if( evt->IsClick( BUT_LEFT ) || evt->IsDblClick( BUT_LEFT ) || isSyntheticClick
+                 || evt->IsAction( &ACTIONS::cursorClick ) || evt->IsAction( &ACTIONS::cursorDblClick ) )
         {
             if( !image )
             {
@@ -1309,8 +1279,8 @@ int SCH_DRAWING_TOOLS::PlaceImage( const TOOL_EVENT& aEvent )
                 m_frame->SaveCopyForRepeatItem( image );
 
                 m_view->ClearPreview();
-                m_view->AddToPreview( image, false );   // Add, but not give ownership
-                m_view->RecacheAllItems();              // Bitmaps are cached in Opengl
+                m_view->AddToPreview( image, false ); // Add, but not give ownership
+                m_view->RecacheAllItems();            // Bitmaps are cached in Opengl
 
                 m_selectionTool->AddItemToSel( image );
 
@@ -1340,8 +1310,7 @@ int SCH_DRAWING_TOOLS::PlaceImage( const TOOL_EVENT& aEvent )
 
             m_menu->ShowContextMenu( m_selectionTool->GetSelection() );
         }
-        else if( evt->IsAction( &ACTIONS::duplicate )
-                 || evt->IsAction( &SCH_ACTIONS::repeatDrawItem )
+        else if( evt->IsAction( &ACTIONS::duplicate ) || evt->IsAction( &SCH_ACTIONS::repeatDrawItem )
                  || evt->IsAction( &ACTIONS::paste ) )
         {
             if( image )
@@ -1360,8 +1329,8 @@ int SCH_DRAWING_TOOLS::PlaceImage( const TOOL_EVENT& aEvent )
         {
             image->SetPosition( cursorPos );
             m_view->ClearPreview();
-            m_view->AddToPreview( image, false );   // Add, but not give ownership
-            m_view->RecacheAllItems();              // Bitmaps are cached in Opengl
+            m_view->AddToPreview( image, false ); // Add, but not give ownership
+            m_view->RecacheAllItems();            // Bitmaps are cached in Opengl
             m_frame->SetMsgPanel( image );
         }
         else if( image && evt->IsAction( &ACTIONS::doDelete ) )
@@ -1400,7 +1369,7 @@ int SCH_DRAWING_TOOLS::SingleClickPlace( const TOOL_EVENT& aEvent )
     bool                  loggedInfoBarError = false;
     wxString              description;
     SCH_SCREEN*           screen = m_frame->GetScreen();
-    bool                  allowRepeat = false;  // Set to true to allow new item repetition
+    bool                  allowRepeat = false; // Set to true to allow new item repetition
 
     if( m_inDrawingTool )
         return 0;
@@ -1414,7 +1383,7 @@ int SCH_DRAWING_TOOLS::SingleClickPlace( const TOOL_EVENT& aEvent )
 
         if( wire )
         {
-            SEG seg( wire->GetStartPoint(), wire->GetEndPoint() );
+            SEG      seg( wire->GetStartPoint(), wire->GetEndPoint() );
             VECTOR2I nearest = seg.NearestPoint( getViewControls()->GetCursorPosition() );
             getViewControls()->SetCrossHairCursorPosition( nearest, false );
             getViewControls()->WarpMouseCursor( getViewControls()->GetCursorPosition(), true );
@@ -1443,23 +1412,20 @@ int SCH_DRAWING_TOOLS::SingleClickPlace( const TOOL_EVENT& aEvent )
         allowRepeat = true;
         break;
 
-    default:
-        wxASSERT_MSG( false, "Unknown item type in SCH_DRAWING_TOOLS::SingleClickPlace" );
-        return 0;
+    default: wxASSERT_MSG( false, "Unknown item type in SCH_DRAWING_TOOLS::SingleClickPlace" ); return 0;
     }
 
     m_toolMgr->RunAction( ACTIONS::selectionClear );
 
     cursorPos = aEvent.HasPosition() ? aEvent.Position() : controls->GetMousePosition();
 
-    TOOL_EVENT         originalEvent = aEvent;          // This can change out from under us when the event loop runs
+    TOOL_EVENT         originalEvent = aEvent; // This can change out from under us when the event loop runs
     SCOPED_TOOL_PUSHER raii( m_frame, originalEvent );
 
-    auto setCursor =
-            [&]()
-            {
-                m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::PLACE );
-            };
+    auto setCursor = [&]()
+    {
+        m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::PLACE );
+    };
 
     Activate();
 
@@ -1503,8 +1469,8 @@ int SCH_DRAWING_TOOLS::SingleClickPlace( const TOOL_EVENT& aEvent )
 
             break;
         }
-        else if( evt->IsClick( BUT_LEFT ) || evt->IsDblClick( BUT_LEFT )
-                || evt->IsAction( &ACTIONS::cursorClick ) || evt->IsAction( &ACTIONS::cursorDblClick ) )
+        else if( evt->IsClick( BUT_LEFT ) || evt->IsDblClick( BUT_LEFT ) || evt->IsAction( &ACTIONS::cursorClick )
+                 || evt->IsAction( &ACTIONS::cursorDblClick ) )
         {
             if( SCH_ITEM* existingItem = screen->GetItem( cursorPos, 0, type ) )
             {
@@ -1536,7 +1502,7 @@ int SCH_DRAWING_TOOLS::SingleClickPlace( const TOOL_EVENT& aEvent )
 
                 if( type == SCH_JUNCTION_T )
                 {
-                    SCH_COMMIT commit( m_toolMgr );
+                    SCH_COMMIT              commit( m_toolMgr );
                     SCH_LINE_WIRE_BUS_TOOL* lwbTool = m_toolMgr->GetTool<SCH_LINE_WIRE_BUS_TOOL>();
                     lwbTool->AddJunction( &commit, screen, cursorPos );
 
@@ -1564,9 +1530,8 @@ int SCH_DRAWING_TOOLS::SingleClickPlace( const TOOL_EVENT& aEvent )
                 }
             }
 
-            if( evt->IsDblClick( BUT_LEFT )
-                || evt->IsAction( &ACTIONS::cursorDblClick )
-                || type == SCH_SHEET_PIN_T )  // Finish tool.
+            if( evt->IsDblClick( BUT_LEFT ) || evt->IsAction( &ACTIONS::cursorDblClick )
+                || type == SCH_SHEET_PIN_T ) // Finish tool.
             {
                 break;
             }
@@ -1584,10 +1549,9 @@ int SCH_DRAWING_TOOLS::SingleClickPlace( const TOOL_EVENT& aEvent )
         }
         else if( evt->Category() == TC_COMMAND )
         {
-            if( ( type == SCH_BUS_WIRE_ENTRY_T ) && (   evt->IsAction( &SCH_ACTIONS::rotateCW )
-                                                     || evt->IsAction( &SCH_ACTIONS::rotateCCW )
-                                                     || evt->IsAction( &SCH_ACTIONS::mirrorV )
-                                                     || evt->IsAction( &SCH_ACTIONS::mirrorH ) ) )
+            if( ( type == SCH_BUS_WIRE_ENTRY_T )
+                && ( evt->IsAction( &SCH_ACTIONS::rotateCW ) || evt->IsAction( &SCH_ACTIONS::rotateCCW )
+                     || evt->IsAction( &SCH_ACTIONS::mirrorV ) || evt->IsAction( &SCH_ACTIONS::mirrorH ) ) )
             {
                 SCH_BUS_ENTRY_BASE* busItem = static_cast<SCH_BUS_ENTRY_BASE*>( previewItem );
 
@@ -1783,9 +1747,7 @@ bool SCH_DRAWING_TOOLS::createNewLabel( const VECTOR2I& aPosition, int aType,
 
         break;
 
-    default:
-        wxFAIL_MSG( "SCH_DRAWING_TOOLS::createNewLabel() unknown label type" );
-        return false;
+    default: wxFAIL_MSG( "SCH_DRAWING_TOOLS::createNewLabel() unknown label type" ); return false;
     }
 
     // The normal parent is the current screen for these labels, set by SCH_SCREEN::Append()
@@ -1914,9 +1876,8 @@ SCH_SHEET_PIN* SCH_DRAWING_TOOLS::createNewSheetPin( SCH_SHEET* aSheet, const VE
 }
 
 
-SCH_SHEET_PIN* SCH_DRAWING_TOOLS::createNewSheetPinFromLabel( SCH_SHEET*      aSheet,
-                                                              const VECTOR2I& aPosition,
-                                                              SCH_HIERLABEL*  aLabel )
+SCH_SHEET_PIN* SCH_DRAWING_TOOLS::createNewSheetPinFromLabel( SCH_SHEET* aSheet, const VECTOR2I& aPosition,
+                                                              SCH_HIERLABEL* aLabel )
 {
     auto pin = createNewSheetPin( aSheet, aPosition );
     pin->SetText( aLabel->GetText() );
@@ -1942,12 +1903,12 @@ int SCH_DRAWING_TOOLS::TwoClickPlace( const TOOL_EVENT& aEvent )
 
     REENTRANCY_GUARD guard( &m_inDrawingTool );
 
-    bool isText        = aEvent.IsAction( &SCH_ACTIONS::placeSchematicText );
+    bool isText = aEvent.IsAction( &SCH_ACTIONS::placeSchematicText );
     bool isGlobalLabel = aEvent.IsAction( &SCH_ACTIONS::placeGlobalLabel );
-    bool isHierLabel   = aEvent.IsAction( &SCH_ACTIONS::placeHierLabel );
-    bool isClassLabel  = aEvent.IsAction( &SCH_ACTIONS::placeClassLabel );
-    bool isNetLabel    = aEvent.IsAction( &SCH_ACTIONS::placeLabel );
-    bool isSheetPin    = aEvent.IsAction( &SCH_ACTIONS::placeSheetPin );
+    bool isHierLabel = aEvent.IsAction( &SCH_ACTIONS::placeHierLabel );
+    bool isClassLabel = aEvent.IsAction( &SCH_ACTIONS::placeClassLabel );
+    bool isNetLabel = aEvent.IsAction( &SCH_ACTIONS::placeLabel );
+    bool isSheetPin = aEvent.IsAction( &SCH_ACTIONS::placeSheetPin );
 
     GRID_HELPER_GRIDS snapGrid = isText ? GRID_TEXT : GRID_CONNECTABLE;
 
@@ -1957,69 +1918,66 @@ int SCH_DRAWING_TOOLS::TwoClickPlace( const TOOL_EVENT& aEvent )
 
     m_toolMgr->RunAction( ACTIONS::selectionClear );
 
-    TOOL_EVENT         originalEvent = aEvent;          // This can change out from under us when the event loop runs
+    TOOL_EVENT         originalEvent = aEvent; // This can change out from under us when the event loop runs
     SCOPED_TOOL_PUSHER raii( m_frame, originalEvent );
 
-    auto setCursor =
-            [&]()
-            {
-                if( item )
-                    m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::PLACE );
-                else if( isText )
-                    m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::TEXT );
-                else if( isGlobalLabel )
-                    m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::LABEL_GLOBAL );
-                else if( isNetLabel || isClassLabel )
-                    m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::LABEL_NET );
-                else if( isHierLabel )
-                    m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::LABEL_HIER );
-                else
-                    m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::PENCIL );
-            };
+    auto setCursor = [&]()
+    {
+        if( item )
+            m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::PLACE );
+        else if( isText )
+            m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::TEXT );
+        else if( isGlobalLabel )
+            m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::LABEL_GLOBAL );
+        else if( isNetLabel || isClassLabel )
+            m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::LABEL_NET );
+        else if( isHierLabel )
+            m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::LABEL_HIER );
+        else
+            m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::PENCIL );
+    };
 
-    auto updatePreview =
-            [&]()
-            {
-                m_view->ClearPreview();
-                m_view->AddToPreview( item, false );
-                item->RunOnChildren( [&]( SCH_ITEM* aChild )
-                                     {
-                                         m_view->AddToPreview( aChild, false );
-                                     },
-                                     RECURSE_MODE::NO_RECURSE );
-                m_frame->SetMsgPanel( item );
-            };
+    auto updatePreview = [&]()
+    {
+        m_view->ClearPreview();
+        m_view->AddToPreview( item, false );
+        item->RunOnChildren(
+                [&]( SCH_ITEM* aChild )
+                {
+                    m_view->AddToPreview( aChild, false );
+                },
+                RECURSE_MODE::NO_RECURSE );
+        m_frame->SetMsgPanel( item );
+    };
 
-    auto cleanup =
-            [&]()
-            {
-                m_toolMgr->RunAction( ACTIONS::selectionClear );
-                m_view->ClearPreview();
-                delete item;
-                item = nullptr;
+    auto cleanup = [&]()
+    {
+        m_toolMgr->RunAction( ACTIONS::selectionClear );
+        m_view->ClearPreview();
+        delete item;
+        item = nullptr;
 
-                while( !itemsToPlace.empty() )
-                    itemsToPlace.erase( itemsToPlace.begin() );
-            };
+        while( !itemsToPlace.empty() )
+            itemsToPlace.erase( itemsToPlace.begin() );
+    };
 
-    auto prepItemForPlacement =
-            [&]( SCH_ITEM* aItem [[maybe_unused]], const VECTOR2I& cursorPos )
-            {
-                item->SetPosition( cursorPos );
+    auto prepItemForPlacement = [&]( SCH_ITEM* aItem [[maybe_unused]], const VECTOR2I& cursorPos )
+    {
+        item->SetPosition( cursorPos );
 
-                item->SetFlags( IS_NEW | IS_MOVING );
+        item->SetFlags( IS_NEW | IS_MOVING );
 
-                // Not placed yet, so pass a nullptr screen reference
-                item->AutoplaceFields( nullptr, AUTOPLACE_AUTO );
+        // Not placed yet, so pass a nullptr screen reference
+        item->AutoplaceFields( nullptr, AUTOPLACE_AUTO );
 
-                updatePreview();
-                m_selectionTool->ClearSelection( true );
-                m_selectionTool->AddItemToSel( item );
-                m_toolMgr->PostAction( ACTIONS::refreshPreview );
+        updatePreview();
+        m_selectionTool->ClearSelection( true );
+        m_selectionTool->AddItemToSel( item );
+        m_toolMgr->PostAction( ACTIONS::refreshPreview );
 
-                // update the cursor so it looks correct before another event
-                setCursor();
-            };
+        // update the cursor so it looks correct before another event
+        setCursor();
+    };
 
     Activate();
 
@@ -2034,7 +1992,7 @@ int SCH_DRAWING_TOOLS::TwoClickPlace( const TOOL_EVENT& aEvent )
         m_toolMgr->PrimeTool( aEvent.Position() );
     }
     else if( common_settings->m_Input.immediate_actions && !aEvent.IsReactivate()
-                && ( isText || isGlobalLabel || isHierLabel || isClassLabel || isNetLabel ) )
+             && ( isText || isGlobalLabel || isHierLabel || isClassLabel || isNetLabel ) )
     {
         m_toolMgr->PrimeTool( { 0, 0 } );
         ignorePrimePosition = true;
@@ -2095,9 +2053,8 @@ int SCH_DRAWING_TOOLS::TwoClickPlace( const TOOL_EVENT& aEvent )
 
             break;
         }
-        else if( evt->IsClick( BUT_LEFT ) || evt->IsDblClick( BUT_LEFT )
-                || isSyntheticClick
-                || evt->IsAction( &ACTIONS::cursorClick ) || evt->IsAction( &ACTIONS::cursorDblClick ) )
+        else if( evt->IsClick( BUT_LEFT ) || evt->IsDblClick( BUT_LEFT ) || isSyntheticClick
+                 || evt->IsAction( &ACTIONS::cursorClick ) || evt->IsAction( &ACTIONS::cursorDblClick ) )
         {
         PLACE_NEXT:
             // First click creates...
@@ -2226,7 +2183,7 @@ int SCH_DRAWING_TOOLS::TwoClickPlace( const TOOL_EVENT& aEvent )
 
                 m_toolMgr->PostAction( ACTIONS::refreshPreview );
             }
-            else            // ... and second click places:
+            else // ... and second click places:
             {
                 item->ClearFlags( IS_MOVING );
 
@@ -2322,11 +2279,10 @@ int SCH_DRAWING_TOOLS::TwoClickPlace( const TOOL_EVENT& aEvent )
             if( evt->HasParameter() )
                 m_toolMgr->RunSynchronousAction( ACTIONS::increment, &commit, evt->Parameter<ACTIONS::INCREMENT>() );
             else
-                m_toolMgr->RunSynchronousAction( ACTIONS::increment, &commit, ACTIONS::INCREMENT { 1, 0 } );
+                m_toolMgr->RunSynchronousAction( ACTIONS::increment, &commit, ACTIONS::INCREMENT{ 1, 0 } );
         }
-        else if( evt->IsAction( &ACTIONS::duplicate )
-                || evt->IsAction( &SCH_ACTIONS::repeatDrawItem )
-                || evt->IsAction( &ACTIONS::paste ) )
+        else if( evt->IsAction( &ACTIONS::duplicate ) || evt->IsAction( &SCH_ACTIONS::repeatDrawItem )
+                 || evt->IsAction( &ACTIONS::paste ) )
         {
             if( item )
             {
@@ -2353,21 +2309,17 @@ int SCH_DRAWING_TOOLS::TwoClickPlace( const TOOL_EVENT& aEvent )
         {
             wxBell();
         }
-        else if( item && (   evt->IsAction( &SCH_ACTIONS::toDLabel )
-                          || evt->IsAction( &SCH_ACTIONS::toGLabel )
-                          || evt->IsAction( &SCH_ACTIONS::toHLabel )
-                          || evt->IsAction( &SCH_ACTIONS::toLabel )
-                          || evt->IsAction( &SCH_ACTIONS::toText )
-                          || evt->IsAction( &SCH_ACTIONS::toTextBox ) ) )
+        else if( item
+                 && ( evt->IsAction( &SCH_ACTIONS::toDLabel ) || evt->IsAction( &SCH_ACTIONS::toGLabel )
+                      || evt->IsAction( &SCH_ACTIONS::toHLabel ) || evt->IsAction( &SCH_ACTIONS::toLabel )
+                      || evt->IsAction( &SCH_ACTIONS::toText ) || evt->IsAction( &SCH_ACTIONS::toTextBox ) ) )
         {
             wxBell();
         }
-        else if( item && (   evt->IsAction( &SCH_ACTIONS::properties )
-                          || evt->IsAction( &SCH_ACTIONS::autoplaceFields )
-                          || evt->IsAction( &SCH_ACTIONS::rotateCW )
-                          || evt->IsAction( &SCH_ACTIONS::rotateCCW )
-                          || evt->IsAction( &SCH_ACTIONS::mirrorV )
-                          || evt->IsAction( &SCH_ACTIONS::mirrorH ) ) )
+        else if( item
+                 && ( evt->IsAction( &SCH_ACTIONS::properties ) || evt->IsAction( &SCH_ACTIONS::autoplaceFields )
+                      || evt->IsAction( &SCH_ACTIONS::rotateCW ) || evt->IsAction( &SCH_ACTIONS::rotateCCW )
+                      || evt->IsAction( &SCH_ACTIONS::mirrorV ) || evt->IsAction( &SCH_ACTIONS::mirrorH ) ) )
         {
             m_toolMgr->PostAction( ACTIONS::refreshPreview );
             evt->SetPassEvent();
@@ -2419,24 +2371,22 @@ int SCH_DRAWING_TOOLS::DrawRuleArea( const TOOL_EVENT& aEvent )
 
     m_toolMgr->RunAction( ACTIONS::selectionClear );
 
-    TOOL_EVENT         originalEvent = aEvent;          // This can change out from under us when the event loop runs
+    TOOL_EVENT         originalEvent = aEvent; // This can change out from under us when the event loop runs
     SCOPED_TOOL_PUSHER raii( m_frame, originalEvent );
 
-    auto setCursor =
-            [&]()
-            {
-                m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::PENCIL );
-            };
+    auto setCursor = [&]()
+    {
+        m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::PENCIL );
+    };
 
-    auto cleanup =
-            [&]()
-            {
-                polyGeomMgr.Reset();
-                started = false;
-                getViewControls()->SetAutoPan( false );
-                getViewControls()->CaptureCursor( false );
-                m_toolMgr->RunAction( ACTIONS::selectionClear );
-            };
+    auto cleanup = [&]()
+    {
+        polyGeomMgr.Reset();
+        started = false;
+        getViewControls()->SetAutoPan( false );
+        getViewControls()->CaptureCursor( false );
+        m_toolMgr->RunAction( ACTIONS::selectionClear );
+    };
 
     Activate();
 
@@ -2504,13 +2454,11 @@ int SCH_DRAWING_TOOLS::DrawRuleArea( const TOOL_EVENT& aEvent )
             m_menu->ShowContextMenu( m_selectionTool->GetSelection() );
         }
         // events that lock in nodes
-        else if(   evt->IsClick( BUT_LEFT ) || evt->IsDblClick( BUT_LEFT )
-                || evt->IsAction( &ACTIONS::cursorClick ) || evt->IsAction( &ACTIONS::cursorDblClick )
-                || evt->IsAction( &SCH_ACTIONS::closeOutline ) )
+        else if( evt->IsClick( BUT_LEFT ) || evt->IsDblClick( BUT_LEFT ) || evt->IsAction( &ACTIONS::cursorClick )
+                 || evt->IsAction( &ACTIONS::cursorDblClick ) || evt->IsAction( &SCH_ACTIONS::closeOutline ) )
         {
             // Check if it is double click / closing line (so we have to finish the zone)
-            const bool endPolygon = evt->IsDblClick( BUT_LEFT )
-                                    || evt->IsAction( &ACTIONS::cursorDblClick )
+            const bool endPolygon = evt->IsDblClick( BUT_LEFT ) || evt->IsAction( &ACTIONS::cursorDblClick )
                                     || evt->IsAction( &SCH_ACTIONS::closeOutline )
                                     || polyGeomMgr.NewPointClosesOutline( cursorPos );
 
@@ -2535,9 +2483,9 @@ int SCH_DRAWING_TOOLS::DrawRuleArea( const TOOL_EVENT& aEvent )
                 }
             }
         }
-        else if( started && (   evt->IsAction( &ACTIONS::deleteLastPoint )
-                             || evt->IsAction( &ACTIONS::doDelete )
-                             || evt->IsAction( &ACTIONS::undo ) ) )
+        else if( started
+                 && ( evt->IsAction( &ACTIONS::deleteLastPoint ) || evt->IsAction( &ACTIONS::doDelete )
+                      || evt->IsAction( &ACTIONS::undo ) ) )
         {
             if( std::optional<VECTOR2I> last = polyGeomMgr.DeleteLastCorner() )
             {
@@ -2551,15 +2499,13 @@ int SCH_DRAWING_TOOLS::DrawRuleArea( const TOOL_EVENT& aEvent )
                 cleanup();
             }
         }
-        else if( started && (   evt->IsMotion()
-                             || evt->IsAction( &ACTIONS::refreshPreview )
-                             || evt->IsDrag( BUT_LEFT ) ) )
+        else if( started
+                 && ( evt->IsMotion() || evt->IsAction( &ACTIONS::refreshPreview ) || evt->IsDrag( BUT_LEFT ) ) )
         {
             polyGeomMgr.SetCursorPosition( cursorPos );
         }
-        else if( evt->IsAction( &ACTIONS::duplicate )
-                || evt->IsAction( &SCH_ACTIONS::repeatDrawItem )
-                || evt->IsAction( &ACTIONS::paste ) )
+        else if( evt->IsAction( &ACTIONS::duplicate ) || evt->IsAction( &SCH_ACTIONS::repeatDrawItem )
+                 || evt->IsAction( &ACTIONS::paste ) )
         {
             if( started )
             {
@@ -2605,23 +2551,21 @@ int SCH_DRAWING_TOOLS::DrawTable( const TOOL_EVENT& aEvent )
 
     m_toolMgr->RunAction( ACTIONS::selectionClear );
 
-    TOOL_EVENT         originalEvent = aEvent;          // This can change out from under us when the event loop runs
+    TOOL_EVENT         originalEvent = aEvent; // This can change out from under us when the event loop runs
     SCOPED_TOOL_PUSHER raii( m_frame, originalEvent );
 
-    auto setCursor =
-            [&]()
-            {
-                m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::PENCIL );
-            };
+    auto setCursor = [&]()
+    {
+        m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::PENCIL );
+    };
 
-    auto cleanup =
-            [&] ()
-            {
-                m_toolMgr->RunAction( ACTIONS::selectionClear );
-                m_view->ClearPreview();
-                delete table;
-                table = nullptr;
-            };
+    auto cleanup = [&]()
+    {
+        m_toolMgr->RunAction( ACTIONS::selectionClear );
+        m_view->ClearPreview();
+        delete table;
+        table = nullptr;
+    };
 
     Activate();
 
@@ -2680,8 +2624,7 @@ int SCH_DRAWING_TOOLS::DrawTable( const TOOL_EVENT& aEvent )
 
             break;
         }
-        else if( !table && (   evt->IsClick( BUT_LEFT )
-                            || evt->IsAction( &ACTIONS::cursorClick ) ) )
+        else if( !table && ( evt->IsClick( BUT_LEFT ) || evt->IsAction( &ACTIONS::cursorClick ) ) )
         {
             m_toolMgr->RunAction( ACTIONS::selectionClear );
 
@@ -2689,7 +2632,7 @@ int SCH_DRAWING_TOOLS::DrawTable( const TOOL_EVENT& aEvent )
             table->SetColCount( 1 );
 
             SCH_TABLECELL* tableCell = new SCH_TABLECELL();
-            int defaultTextSize = schematic->Settings().m_DefaultTextSize;
+            int            defaultTextSize = schematic->Settings().m_DefaultTextSize;
 
             tableCell->SetTextSize( VECTOR2I( defaultTextSize, defaultTextSize ) );
             table->AddCell( tableCell );
@@ -2701,10 +2644,10 @@ int SCH_DRAWING_TOOLS::DrawTable( const TOOL_EVENT& aEvent )
             m_view->ClearPreview();
             m_view->AddToPreview( table->Clone() );
         }
-        else if( table && (   evt->IsClick( BUT_LEFT ) || evt->IsDblClick( BUT_LEFT )
-                           || isSyntheticClick
-                           || evt->IsAction( &ACTIONS::cursorClick ) || evt->IsAction( &ACTIONS::cursorDblClick )
-                           || evt->IsAction( &SCH_ACTIONS::finishInteractive ) ) )
+        else if( table
+                 && ( evt->IsClick( BUT_LEFT ) || evt->IsDblClick( BUT_LEFT ) || isSyntheticClick
+                      || evt->IsAction( &ACTIONS::cursorClick ) || evt->IsAction( &ACTIONS::cursorDblClick )
+                      || evt->IsAction( &SCH_ACTIONS::finishInteractive ) ) )
         {
             table->ClearEditFlags();
             table->SetFlags( IS_NEW );
@@ -2738,7 +2681,7 @@ int SCH_DRAWING_TOOLS::DrawTable( const TOOL_EVENT& aEvent )
             VECTOR2I requestedSize( cursorPos - origin );
 
             int colCount = std::max( 1, requestedSize.x / ( fontSize * 15 ) );
-            int rowCount = std::max( 1, requestedSize.y / ( fontSize * 2  ) );
+            int rowCount = std::max( 1, requestedSize.y / ( fontSize * 2 ) );
 
             VECTOR2I cellSize( std::max( gridSize.x * 5, requestedSize.x / colCount ),
                                std::max( gridSize.y * 2, requestedSize.y / rowCount ) );
@@ -2759,7 +2702,7 @@ int SCH_DRAWING_TOOLS::DrawTable( const TOOL_EVENT& aEvent )
                 for( int col = 0; col < colCount; ++col )
                 {
                     SCH_TABLECELL* cell = new SCH_TABLECELL();
-                    int defaultTextSize = schematic->Settings().m_DefaultTextSize;
+                    int            defaultTextSize = schematic->Settings().m_DefaultTextSize;
 
                     cell->SetTextSize( VECTOR2I( defaultTextSize, defaultTextSize ) );
                     cell->SetPosition( origin + VECTOR2I( col * cellSize.x, row * cellSize.y ) );
@@ -2772,8 +2715,7 @@ int SCH_DRAWING_TOOLS::DrawTable( const TOOL_EVENT& aEvent )
             m_view->AddToPreview( table->Clone() );
             m_frame->SetMsgPanel( table );
         }
-        else if( !table && (   evt->IsDblClick( BUT_LEFT )
-                            || evt->IsAction( &ACTIONS::cursorDblClick ) ) )
+        else if( !table && ( evt->IsDblClick( BUT_LEFT ) || evt->IsAction( &ACTIONS::cursorDblClick ) ) )
         {
             m_toolMgr->RunAction( SCH_ACTIONS::properties );
         }
@@ -2785,9 +2727,8 @@ int SCH_DRAWING_TOOLS::DrawTable( const TOOL_EVENT& aEvent )
 
             m_menu->ShowContextMenu( m_selectionTool->GetSelection() );
         }
-        else if( evt->IsAction( &ACTIONS::duplicate )
-                || evt->IsAction( &SCH_ACTIONS::repeatDrawItem )
-                || evt->IsAction( &ACTIONS::paste ) )
+        else if( evt->IsAction( &ACTIONS::duplicate ) || evt->IsAction( &SCH_ACTIONS::repeatDrawItem )
+                 || evt->IsAction( &ACTIONS::paste ) )
         {
             if( table )
             {
@@ -2863,27 +2804,25 @@ int SCH_DRAWING_TOOLS::DrawSheet( const TOOL_EVENT& aEvent )
     KIGFX::VIEW_CONTROLS* controls = getViewControls();
     EE_GRID_HELPER        grid( m_toolMgr );
     VECTOR2I              cursorPos;
-    bool                  startedWithDrag = false;   // Track if initial sheet placement started with a drag
+    bool                  startedWithDrag = false; // Track if initial sheet placement started with a drag
 
     m_toolMgr->RunAction( ACTIONS::selectionClear );
 
-    TOOL_EVENT         originalEvent = aEvent;          // This can change out from under us when the event loop runs
+    TOOL_EVENT         originalEvent = aEvent; // This can change out from under us when the event loop runs
     SCOPED_TOOL_PUSHER raii( m_frame, originalEvent );
 
-    auto setCursor =
-            [&]()
-            {
-                m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::PENCIL );
-            };
+    auto setCursor = [&]()
+    {
+        m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::PENCIL );
+    };
 
-    auto cleanup =
-            [&] ()
-            {
-                m_toolMgr->RunAction( ACTIONS::selectionClear );
-                m_view->ClearPreview();
-                delete sheet;
-                sheet = nullptr;
-            };
+    auto cleanup = [&]()
+    {
+        m_toolMgr->RunAction( ACTIONS::selectionClear );
+        m_view->ClearPreview();
+        delete sheet;
+        sheet = nullptr;
+    };
 
     Activate();
 
@@ -2907,8 +2846,7 @@ int SCH_DRAWING_TOOLS::DrawSheet( const TOOL_EVENT& aEvent )
         controls->ForceCursorPosition( true, cursorPos );
 
         // The tool hotkey is interpreted as a click when drawing
-        bool isSyntheticClick = sheet && evt->IsActivate() && evt->HasPosition()
-                                && evt->Matches( aEvent );
+        bool isSyntheticClick = sheet && evt->IsActivate() && evt->HasPosition() && evt->Matches( aEvent );
 
         if( evt->IsCancelInteractive() || ( sheet && evt->IsAction( &ACTIONS::undo ) ) )
         {
@@ -2949,15 +2887,14 @@ int SCH_DRAWING_TOOLS::DrawSheet( const TOOL_EVENT& aEvent )
 
             break;
         }
-        else if( !sheet && (   evt->IsClick( BUT_LEFT ) || evt->IsDblClick( BUT_LEFT )
-                            || evt->IsAction( &ACTIONS::cursorClick ) || evt->IsAction( &ACTIONS::cursorDblClick )
-                            || evt->IsDrag( BUT_LEFT ) ) )
+        else if( !sheet
+                 && ( evt->IsClick( BUT_LEFT ) || evt->IsDblClick( BUT_LEFT ) || evt->IsAction( &ACTIONS::cursorClick )
+                      || evt->IsAction( &ACTIONS::cursorDblClick ) || evt->IsDrag( BUT_LEFT ) ) )
         {
             SCH_SELECTION& selection = m_selectionTool->GetSelection();
 
-            if( selection.Size() == 1
-                    && selection.Front()->Type() == SCH_SHEET_T
-                    && selection.Front()->GetBoundingBox().Contains( cursorPos ) )
+            if( selection.Size() == 1 && selection.Front()->Type() == SCH_SHEET_T
+                && selection.Front()->GetBoundingBox().Contains( cursorPos ) )
             {
                 if( evt->IsClick( BUT_LEFT ) || evt->IsAction( &ACTIONS::cursorClick ) )
                 {
@@ -2974,8 +2911,8 @@ int SCH_DRAWING_TOOLS::DrawSheet( const TOOL_EVENT& aEvent )
             m_toolMgr->RunAction( ACTIONS::selectionClear );
 
             VECTOR2I sheetPos = evt->IsDrag( BUT_LEFT )
-                                            ? grid.Align( evt->DragOrigin(), GRID_HELPER_GRIDS::GRID_GRAPHICS )
-                                            : cursorPos;
+                                        ? grid.Align( evt->DragOrigin(), GRID_HELPER_GRIDS::GRID_GRAPHICS )
+                                        : cursorPos;
 
             // Remember whether this sheet was initiated with a drag so we can treat mouse-up as
             // the terminating (second) click.
@@ -3033,11 +2970,11 @@ int SCH_DRAWING_TOOLS::DrawSheet( const TOOL_EVENT& aEvent )
             m_view->ClearPreview();
             m_view->AddToPreview( sheet->Clone() );
         }
-        else if( sheet && (   evt->IsClick( BUT_LEFT ) || evt->IsDblClick( BUT_LEFT )
-                           || isSyntheticClick
-                           || evt->IsAction( &ACTIONS::cursorClick ) || evt->IsAction( &ACTIONS::cursorDblClick )
-                           || evt->IsAction( &ACTIONS::finishInteractive )
-                           || ( startedWithDrag && evt->IsMouseUp( BUT_LEFT ) ) ) )
+        else if( sheet
+                 && ( evt->IsClick( BUT_LEFT ) || evt->IsDblClick( BUT_LEFT ) || isSyntheticClick
+                      || evt->IsAction( &ACTIONS::cursorClick ) || evt->IsAction( &ACTIONS::cursorDblClick )
+                      || evt->IsAction( &ACTIONS::finishInteractive )
+                      || ( startedWithDrag && evt->IsMouseUp( BUT_LEFT ) ) ) )
         {
             getViewControls()->SetAutoPan( false );
             getViewControls()->CaptureCursor( false );
@@ -3065,8 +3002,9 @@ int SCH_DRAWING_TOOLS::DrawSheet( const TOOL_EVENT& aEvent )
                 // The cached hierarchy was built before this sheet was added.
                 m_frame->Schematic().RefreshHierarchy();
 
-                if( cfg->m_AnnotatePanel.automatic && !( ( isDrawSheetCopy || isDrawSheetFromDesignBlock )
-                                                         && cfg->m_DesignBlockChooserPanel.keep_annotations ) )
+                if( cfg->m_AnnotatePanel.automatic
+                    && !( ( isDrawSheetCopy || isDrawSheetFromDesignBlock )
+                          && cfg->m_DesignBlockChooserPanel.keep_annotations ) )
                 {
                     // Annotation will remove this from selection, but we add it back later
                     m_selectionTool->AddItemToSel( sheet );
@@ -3115,9 +3053,8 @@ int SCH_DRAWING_TOOLS::DrawSheet( const TOOL_EVENT& aEvent )
 
             sheet = nullptr;
         }
-        else if( evt->IsAction( &ACTIONS::duplicate )
-                || evt->IsAction( &SCH_ACTIONS::repeatDrawItem )
-                || evt->IsAction( &ACTIONS::paste ) )
+        else if( evt->IsAction( &ACTIONS::duplicate ) || evt->IsAction( &SCH_ACTIONS::repeatDrawItem )
+                 || evt->IsAction( &ACTIONS::paste ) )
         {
             if( sheet )
             {
@@ -3129,9 +3066,7 @@ int SCH_DRAWING_TOOLS::DrawSheet( const TOOL_EVENT& aEvent )
             evt->SetPassEvent();
             break;
         }
-        else if( sheet && (   evt->IsAction( &ACTIONS::refreshPreview )
-                           || evt->IsMotion()
-                           || evt->IsDrag( BUT_LEFT ) ) )
+        else if( sheet && ( evt->IsAction( &ACTIONS::refreshPreview ) || evt->IsMotion() || evt->IsDrag( BUT_LEFT ) ) )
         {
             sizeSheet( sheet, cursorPos );
             m_view->ClearPreview();
@@ -3231,7 +3166,7 @@ int SCH_DRAWING_TOOLS::doSyncSheetsPins( std::list<SCH_SHEET_PATH> sheetPaths, S
                     },
                     [&]( SCH_SHEET* aItem, SCH_SHEET_PATH aPath,
                          SHEET_SYNCHRONIZATION_AGENT::SHEET_SYNCHRONIZATION_PLACEMENT aOp,
-                         std::set<EDA_ITEM*> aTemplates )
+                         std::set<EDA_ITEM*>                                          aTemplates )
                     {
                         switch( aOp )
                         {
@@ -3271,15 +3206,16 @@ int SCH_DRAWING_TOOLS::SyncSheetsPins( const TOOL_EVENT& aEvent [[maybe_unused]]
 
     if( !sheet )
     {
-        VECTOR2I cursorPos =  getViewControls()->GetMousePosition();
+        VECTOR2I cursorPos = getViewControls()->GetMousePosition();
 
-        if( EDA_ITEM* i = nullptr; static_cast<void>(m_selectionTool->SelectPoint( cursorPos, { SCH_SHEET_T }, &i ) ) , i != nullptr )
+        if( EDA_ITEM* i = nullptr;
+            static_cast<void>( m_selectionTool->SelectPoint( cursorPos, { SCH_SHEET_T }, &i ) ), i != nullptr )
         {
             sheet = dynamic_cast<SCH_SHEET*>( i );
         }
     }
 
-    if ( sheet )
+    if( sheet )
     {
         SCH_SHEET_PATH current = m_frame->GetCurrentSheet();
         current.push_back( sheet );
@@ -3332,29 +3268,29 @@ int SCH_DRAWING_TOOLS::AutoPlaceAllSheetPins( const TOOL_EVENT& aEvent )
 int SCH_DRAWING_TOOLS::SyncAllSheetsPins( const TOOL_EVENT& aEvent [[maybe_unused]] )
 {
     static const std::function<void( std::list<SCH_SHEET_PATH>&, SCH_SCREEN*, std::set<SCH_SCREEN*>&,
-                                     SCH_SHEET_PATH const& )> getSheetChildren =
-            []( std::list<SCH_SHEET_PATH>& aPaths, SCH_SCREEN* aScene, std::set<SCH_SCREEN*>& aVisited,
-                SCH_SHEET_PATH const& aCurPath )
-            {
-                if( ! aScene || aVisited.find(aScene) != aVisited.end() )
-                    return ;
+                                     SCH_SHEET_PATH const& )>
+            getSheetChildren = []( std::list<SCH_SHEET_PATH>& aPaths, SCH_SCREEN* aScene,
+                                   std::set<SCH_SCREEN*>& aVisited, SCH_SHEET_PATH const& aCurPath )
+    {
+        if( !aScene || aVisited.find( aScene ) != aVisited.end() )
+            return;
 
-                std::vector<SCH_ITEM*> sheetChildren;
-                aScene->GetSheets( &sheetChildren );
-                aVisited.insert( aScene );
+        std::vector<SCH_ITEM*> sheetChildren;
+        aScene->GetSheets( &sheetChildren );
+        aVisited.insert( aScene );
 
-                for( SCH_ITEM* child : sheetChildren )
-                {
-                    SCH_SHEET_PATH cp = aCurPath;
-                    SCH_SHEET* sheet = static_cast<SCH_SHEET*>( child );
-                    cp.push_back( sheet );
-                    aPaths.push_back( cp );
-                    getSheetChildren( aPaths, sheet->GetScreen(), aVisited, cp );
-                }
-            };
+        for( SCH_ITEM* child : sheetChildren )
+        {
+            SCH_SHEET_PATH cp = aCurPath;
+            SCH_SHEET*     sheet = static_cast<SCH_SHEET*>( child );
+            cp.push_back( sheet );
+            aPaths.push_back( cp );
+            getSheetChildren( aPaths, sheet->GetScreen(), aVisited, cp );
+        }
+    };
 
     std::list<SCH_SHEET_PATH> sheetPaths;
-    std::set<SCH_SCREEN*> visited;
+    std::set<SCH_SCREEN*>     visited;
 
     // Build sheet paths for each top-level sheet (don't include virtual root in paths)
     std::vector<SCH_SHEET*> topLevelSheets = m_frame->Schematic().GetTopLevelSheets();

@@ -35,7 +35,7 @@
 #include <schematic_lexer.h>
 #include <sch_file_versions.h>
 #include <pin_map.h>
-#include <default_values.h>    // For some default values
+#include <default_values.h> // For some default values
 #include <map>
 #include <set>
 #include <wx/string.h>
@@ -80,18 +80,16 @@ public:
 class SCH_IO_KICAD_SEXPR_PARSER : public SCHEMATIC_LEXER
 {
 public:
-    SCH_IO_KICAD_SEXPR_PARSER( LINE_READER* aLineReader = nullptr,
-                      PROGRESS_REPORTER* aProgressReporter = nullptr, unsigned aLineCount = 0,
-                      SCH_SHEET* aRootSheet = nullptr, bool aIsAppending = false,
-                      bool aIsSheetLoad = false );
+    SCH_IO_KICAD_SEXPR_PARSER( LINE_READER* aLineReader = nullptr, PROGRESS_REPORTER* aProgressReporter = nullptr,
+                               unsigned aLineCount = 0, SCH_SHEET* aRootSheet = nullptr, bool aIsAppending = false,
+                               bool aIsSheetLoad = false );
 
     void ParseLib( LIB_SYMBOL_MAP& aSymbolLibMap );
 
     /**
      * Parse internal #LINE_READER object into symbols and return all found.
      */
-    LIB_SYMBOL* ParseSymbol( LIB_SYMBOL_MAP& aSymbolLibMap,
-                             int aFileVersion = SEXPR_SYMBOL_LIB_FILE_VERSION );
+    LIB_SYMBOL* ParseSymbol( LIB_SYMBOL_MAP& aSymbolLibMap, int aFileVersion = SEXPR_SYMBOL_LIB_FILE_VERSION );
 
     SCH_ITEM* ParseSymbolDrawItem();
 
@@ -124,16 +122,10 @@ public:
     const std::vector<wxString>& GetParseWarnings() const { return m_parseWarnings; }
 
     // Access parsed per-chain netclass overrides (chain name -> netclass name).
-    const std::map<wxString, wxString>& GetNetChainNetClasses() const
-    {
-        return m_netChainNetClasses;
-    }
+    const std::map<wxString, wxString>& GetNetChainNetClasses() const { return m_netChainNetClasses; }
 
     // Access parsed per-chain colour overrides (chain name -> RGBA).
-    const std::map<wxString, COLOR4D>& GetNetChainColors() const
-    {
-        return m_netChainColors;
-    }
+    const std::map<wxString, COLOR4D>& GetNetChainColors() const { return m_netChainColors; }
 
     struct CHAIN_TERMINAL
     {
@@ -146,10 +138,7 @@ public:
 
     // Access parsed per-chain member-net lists.  Used to reconstruct manually force-created
     // chains on reload, since those have no underlying inferred potential.
-    const std::map<wxString, std::set<wxString>>& GetNetChainMemberNets() const
-    {
-        return m_netChainMemberNets;
-    }
+    const std::map<wxString, std::set<wxString>>& GetNetChainMemberNets() const { return m_netChainMemberNets; }
 
 private:
     // Group membership info refers to other Uuids in the file.
@@ -160,11 +149,11 @@ private:
     {
         virtual ~GROUP_INFO() = default; // Make polymorphic
 
-        wxString          name;
-        KIID              uuid;
-        LIB_ID            libId;
-        std::vector<KIID> memberUuids;
-        bool              locked = false;
+        wxString                     name;
+        KIID                         uuid;
+        LIB_ID                       libId;
+        std::vector<KIID>            memberUuids;
+        bool                         locked = false;
         std::map<wxString, wxString> customProperties;
     };
 
@@ -180,10 +169,7 @@ private:
         return strtol( CurText(), nullptr, 16 );
     }
 
-    inline int parseInt()
-    {
-        return (int)strtol( CurText(), nullptr, 10 );
-    }
+    inline int parseInt() { return (int) strtol( CurText(), nullptr, 10 ); }
 
     inline int parseInt( const char* aExpected )
     {
@@ -195,18 +181,14 @@ private:
 
     int parseInternalUnits( const char* aExpected );
 
-    int parseInternalUnits( TSCHEMATIC_T::T aToken )
-    {
-        return parseInternalUnits( GetTokenText( aToken ) );
-    }
+    int parseInternalUnits( TSCHEMATIC_T::T aToken ) { return parseInternalUnits( GetTokenText( aToken ) ); }
 
     VECTOR2I parseXY( bool aInvertY = false )
     {
         VECTOR2I xy;
 
         xy.x = parseInternalUnits( "X coordinate" );
-        xy.y = aInvertY ? -parseInternalUnits( "Y coordinate" )
-                        :  parseInternalUnits( "Y coordinate" );
+        xy.y = aInvertY ? -parseInternalUnits( "Y coordinate" ) : parseInternalUnits( "Y coordinate" );
 
         return xy;
     }
@@ -264,21 +246,21 @@ private:
     PIN_MAP parseOnePinMap();
 
     PIN_MAP_INSTANCE_OVERRIDE parsePinMapOverride();
-    LIB_ID                     parseSymbolOverride();
+    LIB_ID                    parseSymbolOverride();
 
     SCH_FIELD* parseProperty( std::unique_ptr<LIB_SYMBOL>& aSymbol );
 
     void parseEllipseBody( SCH_SHAPE* aShape, bool aIsArc, bool aIsSchematic, TSCHEMATIC_T::T aFirstTok );
 
-    SCH_SHAPE* parseSymbolArc();
-    SCH_SHAPE* parseSymbolBezier();
-    SCH_SHAPE* parseSymbolCircle();
+    SCH_SHAPE*   parseSymbolArc();
+    SCH_SHAPE*   parseSymbolBezier();
+    SCH_SHAPE*   parseSymbolCircle();
     SCH_SHAPE*   parseSymbolEllipse();
     SCH_SHAPE*   parseSymbolEllipseArc();
-    SCH_PIN* parseSymbolPin();
-    SCH_SHAPE* parseSymbolPolyLine();
-    SCH_SHAPE* parseSymbolRectangle();
-    SCH_ITEM* parseSymbolText();
+    SCH_PIN*     parseSymbolPin();
+    SCH_SHAPE*   parseSymbolPolyLine();
+    SCH_SHAPE*   parseSymbolRectangle();
+    SCH_ITEM*    parseSymbolText();
     SCH_TEXTBOX* parseSymbolTextBox();
 
     void parsePAGE_INFO( PAGE_INFO& aPageInfo );
@@ -289,30 +271,30 @@ private:
     void parseGroup();
     void parseGroupMembers( GROUP_INFO& aGroupInfo );
 
-    SCH_SHEET_PIN* parseSchSheetPin( SCH_SHEET* aSheet );
+    SCH_SHEET_PIN*      parseSchSheetPin( SCH_SHEET* aSheet );
     SCH_FIELD*          parseSchField( SCH_ITEM* aParent, std::set<FIELD_T>* aReadMandatoryFields = nullptr );
-    SCH_SYMBOL* parseSchematicSymbol();
-    SCH_BITMAP* parseImage();
-    SCH_SHEET* parseSheet();
-    SCH_JUNCTION* parseJunction();
-    SCH_NO_CONNECT* parseNoConnect();
+    SCH_SYMBOL*         parseSchematicSymbol();
+    SCH_BITMAP*         parseImage();
+    SCH_SHEET*          parseSheet();
+    SCH_JUNCTION*       parseJunction();
+    SCH_NO_CONNECT*     parseNoConnect();
     SCH_BUS_WIRE_ENTRY* parseBusEntry();
-    SCH_LINE* parseLine();
-    SCH_SHAPE* parseSchPolyLine();
-    SCH_SHAPE* parseSchArc();
-    SCH_SHAPE* parseSchCircle();
+    SCH_LINE*           parseLine();
+    SCH_SHAPE*          parseSchPolyLine();
+    SCH_SHAPE*          parseSchArc();
+    SCH_SHAPE*          parseSchCircle();
     SCH_SHAPE*          parseSchEllipse();
     SCH_SHAPE*          parseSchEllipseArc();
-    SCH_SHAPE* parseSchRectangle();
-    SCH_SHAPE* parseSchBezier();
-    SCH_RULE_AREA* parseSchRuleArea();
-    SCH_TEXT* parseSchText();
-    SCH_TEXTBOX* parseSchTextBox();
-    void parseSchTextBoxContent( SCH_TEXTBOX* aTextBox );
-    SCH_TABLECELL* parseSchTableCell();
-    SCH_TABLE* parseSchTable();
-    void parseBusAlias( SCH_SCREEN* aScreen );
-    void parseSchNetChain();
+    SCH_SHAPE*          parseSchRectangle();
+    SCH_SHAPE*          parseSchBezier();
+    SCH_RULE_AREA*      parseSchRuleArea();
+    SCH_TEXT*           parseSchText();
+    SCH_TEXTBOX*        parseSchTextBox();
+    void                parseSchTextBoxContent( SCH_TEXTBOX* aTextBox );
+    SCH_TABLECELL*      parseSchTableCell();
+    SCH_TABLE*          parseSchTable();
+    void                parseBusAlias( SCH_SCREEN* aScreen );
+    void                parseSchNetChain();
 
     void resolveGroups( SCH_SCREEN* aParent );
 
@@ -328,37 +310,37 @@ private:
     void skipToBlockEnd( int aDepth = 1 );
 
 private:
-    int      m_requiredVersion;   ///< Set to the symbol library file version required.
+    int      m_requiredVersion; ///< Set to the symbol library file version required.
     wxString m_generatorVersion;
-    int      m_unit;              ///< The current unit being parsed.
-    int      m_bodyStyle;         ///< The current body style being parsed.
-    wxString m_symbolName;        ///< The current symbol name.
-    bool     m_appending;         ///< Appending load status.
-    bool     m_sheetLoad;         ///< Loading a sheet into an already open schematic.
+    int      m_unit;       ///< The current unit being parsed.
+    int      m_bodyStyle;  ///< The current body style being parsed.
+    wxString m_symbolName; ///< The current symbol name.
+    bool     m_appending;  ///< Appending load status.
+    bool     m_sheetLoad;  ///< Loading a sheet into an already open schematic.
 
-    std::set<KIID>     m_uuids;
+    std::set<KIID> m_uuids;
 
-    PROGRESS_REPORTER* m_progressReporter;  // optional; may be nullptr
-    const LINE_READER* m_lineReader;        // for progress reporting
+    PROGRESS_REPORTER* m_progressReporter; // optional; may be nullptr
+    const LINE_READER* m_lineReader;       // for progress reporting
     unsigned           m_lastProgressLine;
-    unsigned           m_lineCount;         // for progress reporting
+    unsigned           m_lineCount; // for progress reporting
 
-    KIID               m_rootUuid;          // The UUID of the root schematic.
+    KIID m_rootUuid; // The UUID of the root schematic.
 
     /// The rootsheet for full project loads or null for importing a schematic.
-    SCH_SHEET*         m_rootSheet;
+    SCH_SHEET* m_rootSheet;
 
     /// Max deviation allowed when approximating bezier curves
-    int                m_maxError;
+    int m_maxError;
 
     std::vector<GROUP_INFO> m_groupInfos;
 
-    std::vector<wxString>   m_parseWarnings;    ///< Non-fatal warnings collected during parsing
+    std::vector<wxString> m_parseWarnings; ///< Non-fatal warnings collected during parsing
 
-    std::map<wxString, wxString>              m_netChainNetClasses;
-    std::map<wxString, COLOR4D>               m_netChainColors;
-    std::map<wxString, CHAIN_TERMINALS>       m_netChainTerminalRefs;
-    std::map<wxString, std::set<wxString>>    m_netChainMemberNets;
+    std::map<wxString, wxString>           m_netChainNetClasses;
+    std::map<wxString, COLOR4D>            m_netChainColors;
+    std::map<wxString, CHAIN_TERMINALS>    m_netChainTerminalRefs;
+    std::map<wxString, std::set<wxString>> m_netChainMemberNets;
 };
 
-#endif    // SCH_IO_KICAD_SEXPR_PARSER_H_
+#endif // SCH_IO_KICAD_SEXPR_PARSER_H_

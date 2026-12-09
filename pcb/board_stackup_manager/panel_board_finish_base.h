@@ -31,36 +31,34 @@ class VIA_CROSS_SECTION_PREVIEW;
 ///////////////////////////////////////////////////////////////////////////////
 class PANEL_SETUP_BOARD_FINISH_BASE : public wxPanel
 {
-	private:
+private:
+protected:
+    wxCheckBox*                m_cbEgdesPlated;
+    wxStaticText*              m_staticTextFinish;
+    wxChoice*                  m_choiceFinish;
+    wxStaticText*              m_staticTextEdgeConn;
+    wxChoice*                  m_choiceEdgeConn;
+    wxStaticText*              m_viaProtectionHint;
+    wxStaticLine*              m_staticline1;
+    wxStaticText*              m_fillViasLabel;
+    wxCheckBox*                m_fillVias;
+    wxStaticText*              m_capViasLabel;
+    wxCheckBox*                m_capVias;
+    wxStaticText*              m_plugViasLabel;
+    wxCheckBox*                m_plugViasFront;
+    wxCheckBox*                m_plugViasBack;
+    wxStaticText*              m_tentViasLabel;
+    wxCheckBox*                m_tentViasFront;
+    wxCheckBox*                m_tentViasBack;
+    wxStaticText*              m_coverViasLabel;
+    wxCheckBox*                m_coverViasFront;
+    wxCheckBox*                m_coverViasBack;
+    VIA_CROSS_SECTION_PREVIEW* m_viaPreview;
 
-	protected:
-		wxCheckBox* m_cbEgdesPlated;
-		wxStaticText* m_staticTextFinish;
-		wxChoice* m_choiceFinish;
-		wxStaticText* m_staticTextEdgeConn;
-		wxChoice* m_choiceEdgeConn;
-		wxStaticText* m_viaProtectionHint;
-		wxStaticLine* m_staticline1;
-		wxStaticText* m_fillViasLabel;
-		wxCheckBox* m_fillVias;
-		wxStaticText* m_capViasLabel;
-		wxCheckBox* m_capVias;
-		wxStaticText* m_plugViasLabel;
-		wxCheckBox* m_plugViasFront;
-		wxCheckBox* m_plugViasBack;
-		wxStaticText* m_tentViasLabel;
-		wxCheckBox* m_tentViasFront;
-		wxCheckBox* m_tentViasBack;
-		wxStaticText* m_coverViasLabel;
-		wxCheckBox* m_coverViasFront;
-		wxCheckBox* m_coverViasBack;
-		VIA_CROSS_SECTION_PREVIEW* m_viaPreview;
+public:
+    PANEL_SETUP_BOARD_FINISH_BASE( wxWindow* parent, wxWindowID id = wxID_ANY, const wxPoint& pos = wxDefaultPosition,
+                                   const wxSize& size = wxSize( -1, -1 ), long style = wxTAB_TRAVERSAL,
+                                   const wxString& name = wxEmptyString );
 
-	public:
-
-		PANEL_SETUP_BOARD_FINISH_BASE( wxWindow* parent, wxWindowID id = wxID_ANY, const wxPoint& pos = wxDefaultPosition, const wxSize& size = wxSize( -1,-1 ), long style = wxTAB_TRAVERSAL, const wxString& name = wxEmptyString );
-
-		~PANEL_SETUP_BOARD_FINISH_BASE();
-
+    ~PANEL_SETUP_BOARD_FINISH_BASE();
 };
-

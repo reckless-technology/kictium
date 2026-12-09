@@ -87,11 +87,10 @@ struct SYMBOL_EDITOR_TABS_TEST_FIXTURE
     }
 
     /// Expose the library-tree visibility guard under test
-    static bool libTreeAutoHiddenForSchematicEdit( bool aWasFromSchematic, bool aRestorePending,
-                                                   bool aTreeShownNow )
+    static bool libTreeAutoHiddenForSchematicEdit( bool aWasFromSchematic, bool aRestorePending, bool aTreeShownNow )
     {
-        return SYMBOL_EDIT_FRAME::libTreeAutoHiddenForSchematicEdit( aWasFromSchematic,
-                                                                     aRestorePending, aTreeShownNow );
+        return SYMBOL_EDIT_FRAME::libTreeAutoHiddenForSchematicEdit( aWasFromSchematic, aRestorePending,
+                                                                     aTreeShownNow );
     }
 };
 
@@ -154,12 +153,10 @@ BOOST_AUTO_TEST_CASE( InstanceTabContextIsTransientAndKeyedByUuid )
     BOOST_CHECK_EQUAL( ctx.GetSchematicSymbolUUID().AsString(), sourceUuid.AsString() );
     BOOST_CHECK_EQUAL( ctx.GetDisplayName( true ), reference );
 
-    BOOST_CHECK_EQUAL( ctx.GetTabKey(),
-                       SYMBOL_EDITOR_TAB_CONTEXT::MakeInstanceTabKey( sourceUuid ) );
+    BOOST_CHECK_EQUAL( ctx.GetTabKey(), SYMBOL_EDITOR_TAB_CONTEXT::MakeInstanceTabKey( sourceUuid ) );
 
     // The instance key cannot collide with any library:name key.
-    BOOST_CHECK( ctx.GetTabKey() != SYMBOL_EDITOR_TAB_CONTEXT::MakeTabKey( wxS( "Device" ),
-                                                                          wxS( "R" ) ) );
+    BOOST_CHECK( ctx.GetTabKey() != SYMBOL_EDITOR_TAB_CONTEXT::MakeTabKey( wxS( "Device" ), wxS( "R" ) ) );
     BOOST_CHECK( ctx.GetTabKey().StartsWith( wxString( wxT( "\x01" ) ) ) );
 
     BOOST_CHECK( ctx.GetSymbol() == symbol );

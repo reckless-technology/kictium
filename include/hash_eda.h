@@ -40,16 +40,16 @@ class EDA_ITEM;
  */
 enum HASH_FLAGS
 {
-    HASH_POS                  = 0x01,
-    RELATIVE_TO_PARENT_COORDS = 0x02,    /// Use coordinates relative to the parent object (footprint).
-    RELATIVE_TO_SHAPE_POS     = 0x04,    /// Use coordinates relative to the shape position.
+    HASH_POS = 0x01,
+    RELATIVE_TO_PARENT_COORDS = 0x02, /// Use coordinates relative to the parent object (footprint).
+    RELATIVE_TO_SHAPE_POS = 0x04,     /// Use coordinates relative to the shape position.
 
-    HASH_ROT                  = 0x08,
-    HASH_LAYER                = 0x10,
-    HASH_NET                  = 0x20,
-    HASH_REF                  = 0x40,
-    HASH_VALUE                = 0x80,
-    HASH_ALL                  = 0xff & ~( RELATIVE_TO_PARENT_COORDS | RELATIVE_TO_SHAPE_POS )
+    HASH_ROT = 0x08,
+    HASH_LAYER = 0x10,
+    HASH_NET = 0x20,
+    HASH_REF = 0x40,
+    HASH_VALUE = 0x80,
+    HASH_ALL = 0xff & ~( RELATIVE_TO_PARENT_COORDS | RELATIVE_TO_SHAPE_POS )
 };
 
 /**

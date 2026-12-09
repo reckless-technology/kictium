@@ -22,8 +22,7 @@
 #include "panel_sync_sheet_pins.h"
 #include "sheet_synchronization_model.h"
 
-SHEET_SYNCHRONIZATION_NOTIFIER::SHEET_SYNCHRONIZATION_NOTIFIER(
-        SHEET_SYNCHRONIZATION_MODEL* aOwner ) :
+SHEET_SYNCHRONIZATION_NOTIFIER::SHEET_SYNCHRONIZATION_NOTIFIER( SHEET_SYNCHRONIZATION_MODEL* aOwner ) :
         m_owner( aOwner )
 {
 }

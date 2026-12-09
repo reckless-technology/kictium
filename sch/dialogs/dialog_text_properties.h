@@ -40,9 +40,9 @@ public:
 private:
     void getContextualTextVars( const wxString& aCrossRef, wxArrayString* aTokens );
 
-    void onHAlignButton( wxCommandEvent &aEvent );
-    void onVAlignButton( wxCommandEvent &aEvent );
-    void onTextAngleButton( wxCommandEvent &aEvent );
+    void onHAlignButton( wxCommandEvent& aEvent );
+    void onVAlignButton( wxCommandEvent& aEvent );
+    void onTextAngleButton( wxCommandEvent& aEvent );
     void onBorderChecked( wxCommandEvent& aEvent ) override;
     void onFillChecked( wxCommandEvent& aEvent ) override;
     void onHyperlinkChecked( wxCommandEvent& aEvent ) override;
@@ -64,11 +64,10 @@ private:
     SCINTILLA_TRICKS*     m_scintillaTricks;
     std::vector<wxString> m_pageNumbers;
 
-    HTML_MESSAGE_BOX*     m_helpWindow;
+    HTML_MESSAGE_BOX* m_helpWindow;
 
-    wxString              m_lastLink;
+    wxString m_lastLink;
 };
-
 
 
 #endif // DIALOG_TEXT_PROPERTIES_H

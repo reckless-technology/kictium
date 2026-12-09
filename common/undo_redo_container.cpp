@@ -136,7 +136,7 @@ void PICKED_ITEMS_LIST::ClearItemsList()
 }
 
 
-void PICKED_ITEMS_LIST::ClearListAndDeleteItems( std::function<void(EDA_ITEM*)> aItemDeleter )
+void PICKED_ITEMS_LIST::ClearListAndDeleteItems( std::function<void( EDA_ITEM* )> aItemDeleter )
 {
     while( GetCount() > 0 )
     {
@@ -280,13 +280,13 @@ bool PICKED_ITEMS_LIST::RemovePicker( unsigned aIdx )
 
 void PICKED_ITEMS_LIST::CopyList( const PICKED_ITEMS_LIST& aSource )
 {
-    m_ItemsList = aSource.m_ItemsList;  // Vector's copy
+    m_ItemsList = aSource.m_ItemsList; // Vector's copy
 }
 
 
 void PICKED_ITEMS_LIST::ReversePickersListOrder()
 {
-    std::vector <ITEM_PICKER> tmp;
+    std::vector<ITEM_PICKER> tmp;
 
     while( !m_ItemsList.empty() )
     {

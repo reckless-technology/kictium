@@ -42,15 +42,13 @@ bool KIPLATFORM::UI::IsDarkTheme()
     // NSAppearance name has been updated
 #ifdef NOTYET
     // It appears the wxWidgets event goes out before the NSAppearance name has been updated
-    NSString *appearanceName = [[NSAppearance currentAppearance] name];
+    NSString* appearanceName = [[NSAppearance currentAppearance] name];
     return !![appearanceName containsString:@"Dark"];
 #else
     wxColour bg = wxSystemSettings::GetColour( wxSYS_COLOUR_WINDOW );
 
     // Weighted W3C formula
-    double brightness = ( bg.Red() / 255.0 ) * 0.299 +
-                        ( bg.Green() / 255.0 ) * 0.587 +
-                        ( bg.Blue() / 255.0 ) * 0.117;
+    double brightness = ( bg.Red() / 255.0 ) * 0.299 + ( bg.Green() / 255.0 ) * 0.587 + ( bg.Blue() / 255.0 ) * 0.117;
 
     return brightness < 0.5;
 #endif
@@ -59,7 +57,7 @@ bool KIPLATFORM::UI::IsDarkTheme()
 
 wxColour KIPLATFORM::UI::GetDialogBGColour()
 {
-     wxColor bg = wxSystemSettings::GetColour( wxSYS_COLOUR_BTNFACE );
+    wxColor bg = wxSystemSettings::GetColour( wxSYS_COLOUR_BTNFACE );
 
     if( KIPLATFORM::UI::IsDarkTheme() )
         bg = bg.ChangeLightness( 80 );
@@ -102,8 +100,7 @@ void KIPLATFORM::UI::RegisterPrivateFonts( const wxString& aDirectory )
     {
         wxString name;
 
-        for( bool found = directory.GetFirst( &name, pattern, wxDIR_FILES ); found;
-             found = directory.GetNext( &name ) )
+        for( bool found = directory.GetFirst( &name, pattern, wxDIR_FILES ); found; found = directory.GetNext( &name ) )
         {
             wxFileName file( aDirectory, name );
             NSURL*     url = [NSURL fileURLWithPath:wxCFStringRef( file.GetFullPath() ).AsNSString()];
@@ -162,7 +159,7 @@ wxString KIPLATFORM::UI::GetInterfaceFontFamily()
 void KIPLATFORM::UI::ForceFocus( wxWindow* aWindow )
 {
     // On OSX we need to forcefully give the focus to the window
-    [[aWindow->GetHandle() window] makeFirstResponder: aWindow->GetHandle()];
+    [[aWindow->GetHandle() window] makeFirstResponder:aWindow->GetHandle()];
 }
 
 
@@ -206,7 +203,7 @@ wxPoint KIPLATFORM::UI::GetRestorablePosition( wxWindow* aWindow )
 void KIPLATFORM::UI::ReparentWindow( wxNonOwnedWindow* aWindow, wxTopLevelWindow* aParent )
 {
     NSWindow* parentWindow = aParent->GetWXWindow();
-    NSWindow* theWindow    = aWindow->GetWXWindow();
+    NSWindow* theWindow = aWindow->GetWXWindow();
 
     if( parentWindow && theWindow )
         [parentWindow addChildWindow:theWindow ordered:NSWindowAbove];
@@ -262,10 +259,8 @@ bool KIPLATFORM::UI::IsStockCursorOk( wxStockCursor aCursor )
     case wxCURSOR_SIZING:
     case wxCURSOR_BULLSEYE:
     case wxCURSOR_HAND:
-    case wxCURSOR_ARROW:
-        return true;
-    default:
-        return false;
+    case wxCURSOR_ARROW: return true;
+    default: return false;
     }
 }
 
@@ -431,8 +426,7 @@ void KIPLATFORM::UI::SetWMClass( wxWindow* aWindow [[maybe_unused]], const wxStr
 }
 
 
-void KIPLATFORM::UI::GetNativeWindowHandles( wxWindow* aWindow, void** aHandle, void** aDisplay,
-                                             int* aDisplayType )
+void KIPLATFORM::UI::GetNativeWindowHandles( wxWindow* aWindow, void** aHandle, void** aDisplay, int* aDisplayType )
 {
     *aHandle = nullptr;
     *aDisplay = nullptr;
@@ -474,30 +468,27 @@ void* KIPLATFORM::UI::AddCommandPeriodMonitor( wxWindow* aWindow, std::function<
     NSWindow* window = topLevel->GetWXWindow();
 
     // A local monitor sees the key press before AppKit makes it the cancel: action (see the declaration)
-    id monitor = [NSEvent addLocalMonitorForEventsMatchingMask:NSEventMaskKeyDown
-                                                       handler:^NSEvent*( NSEvent* aEvent )
-                                                       {
-                                                           NSEventModifierFlags modifiers =
-                                                                   [aEvent modifierFlags]
-                                                                   & NSEventModifierFlagDeviceIndependentFlagsMask;
+    id monitor = [NSEvent
+            addLocalMonitorForEventsMatchingMask:NSEventMaskKeyDown
+                                         handler:^NSEvent*( NSEvent* aEvent ) {
+                                           NSEventModifierFlags modifiers =
+                                                   [aEvent modifierFlags]
+                                                   & NSEventModifierFlagDeviceIndependentFlagsMask;
 
-                                                           // Caps Lock, the function-key flag and the keypad's flag
-                                                           // do not make it another key: AppKit takes the keypad's
-                                                           // period with Command as Command-period too
-                                                           modifiers &= ~( NSEventModifierFlagCapsLock
-                                                                           | NSEventModifierFlagFunction
-                                                                           | NSEventModifierFlagNumericPad );
+                                           // Caps Lock, the function-key flag and the keypad's flag
+                                           // do not make it another key: AppKit takes the keypad's
+                                           // period with Command as Command-period too
+                                           modifiers &= ~( NSEventModifierFlagCapsLock | NSEventModifierFlagFunction
+                                                           | NSEventModifierFlagNumericPad );
 
-                                                           if( [aEvent window] == window
-                                                               && modifiers == NSEventModifierFlagCommand
-                                                               && [[aEvent charactersIgnoringModifiers]
-                                                                          isEqualToString:@"."] )
-                                                           {
-                                                               aHandler();
-                                                           }
+                                           if( [aEvent window] == window && modifiers == NSEventModifierFlagCommand &&
+                                               [[aEvent charactersIgnoringModifiers] isEqualToString:@"."] )
+                                           {
+                                               aHandler();
+                                           }
 
-                                                           return aEvent;
-                                                       }];
+                                           return aEvent;
+                                         }];
 
     return (void*) [monitor retain];
 }

@@ -40,7 +40,7 @@
 #include <embedded_files_parser.h>
 #include <lib_id.h>
 #include <sch_pin.h>
-#include <math/util.h>                           // KiROUND
+#include <math/util.h> // KiROUND
 #include <font/font.h>
 #include <font/fontconfig.h>
 #include <pgm_base.h>
@@ -49,7 +49,7 @@
 #include <sch_bus_entry.h>
 #include <sch_symbol.h>
 #include <sch_netchain.h>
-#include <sch_edit_frame.h>          // SYM_ORIENT_XXX
+#include <sch_edit_frame.h> // SYM_ORIENT_XXX
 #include <sch_field.h>
 #include <sch_group.h>
 #include <sch_line.h>
@@ -74,10 +74,9 @@
 using namespace TSCHEMATIC_T;
 
 
-SCH_IO_KICAD_SEXPR_PARSER::SCH_IO_KICAD_SEXPR_PARSER( LINE_READER* aLineReader,
-                                                      PROGRESS_REPORTER* aProgressReporter,
-                                                      unsigned aLineCount, SCH_SHEET* aRootSheet,
-                                                      bool aIsAppending, bool aIsSheetLoad ) :
+SCH_IO_KICAD_SEXPR_PARSER::SCH_IO_KICAD_SEXPR_PARSER( LINE_READER* aLineReader, PROGRESS_REPORTER* aProgressReporter,
+                                                      unsigned aLineCount, SCH_SHEET* aRootSheet, bool aIsAppending,
+                                                      bool aIsSheetLoad ) :
         SCHEMATIC_LEXER( aLineReader ),
         m_requiredVersion( 0 ),
         m_unit( 1 ),
@@ -103,8 +102,7 @@ void SCH_IO_KICAD_SEXPR_PARSER::checkpoint()
 
         if( m_lastProgressLine == 0 || curLine > m_lastProgressLine + progressDelta )
         {
-            m_progressReporter->SetCurrentProgress( ( (double) curLine )
-                                                            / std::max( 1U, m_lineCount ) );
+            m_progressReporter->SetCurrentProgress( ( (double) curLine ) / std::max( 1U, m_lineCount ) );
 
             if( !m_progressReporter->KeepRefreshing() )
                 THROW_IO_CANCELLED();
@@ -212,17 +210,15 @@ void SCH_IO_KICAD_SEXPR_PARSER::ParseLib( LIB_SYMBOL_MAP& aSymbolLibMap )
 
     bool versionChecked = false;
 
-    auto checkVersion =
-            [&]()
-            {
-                if( !versionChecked && m_requiredVersion > SEXPR_SYMBOL_LIB_FILE_VERSION )
-                {
-                    throw FUTURE_FORMAT_ERROR( fmt::format( "{}", m_requiredVersion ),
-                                               m_generatorVersion );
-                }
+    auto checkVersion = [&]()
+    {
+        if( !versionChecked && m_requiredVersion > SEXPR_SYMBOL_LIB_FILE_VERSION )
+        {
+            throw FUTURE_FORMAT_ERROR( fmt::format( "{}", m_requiredVersion ), m_generatorVersion );
+        }
 
-                versionChecked = true;
-            };
+        versionChecked = true;
+    };
 
     for( token = NextTok(); token != T_RIGHT; token = NextTok() )
     {
@@ -280,9 +276,9 @@ void SCH_IO_KICAD_SEXPR_PARSER::ParseLib( LIB_SYMBOL_MAP& aSymbolLibMap )
             catch( const IO_ERROR& e )
             {
                 // Record the error and skip to the end of this symbol block
-                wxString warning = wxString::Format(
-                        _( "Error parsing symbol at line %d: %s\nSkipping symbol and continuing." ),
-                        CurLineNumber(), e.What() );
+                wxString warning =
+                        wxString::Format( _( "Error parsing symbol at line %d: %s\nSkipping symbol and continuing." ),
+                                          CurLineNumber(), e.What() );
                 m_parseWarnings.push_back( warning );
 
                 // Skip to the end of this symbol's S-expression block
@@ -293,8 +289,7 @@ void SCH_IO_KICAD_SEXPR_PARSER::ParseLib( LIB_SYMBOL_MAP& aSymbolLibMap )
             break;
         }
 
-        default:
-            Expecting( "symbol, generator, or generator_version" );
+        default: Expecting( "symbol, generator, or generator_version" );
         }
     }
 }
@@ -314,10 +309,9 @@ LIB_SYMBOL* SCH_IO_KICAD_SEXPR_PARSER::ParseSymbol( LIB_SYMBOL_MAP& aSymbolLibMa
         if( CurTok() == T_symbol )
         {
             m_requiredVersion = aFileVersion;
-            newSymbol         = parseLibSymbol( aSymbolLibMap );
+            newSymbol = parseLibSymbol( aSymbolLibMap );
 
-            const std::vector<wxString>* embeddedFonts =
-                    newSymbol->GetEmbeddedFiles()->UpdateFontFiles();
+            const std::vector<wxString>* embeddedFonts = newSymbol->GetEmbeddedFiles()->UpdateFontFiles();
 
             newSymbol->RunOnChildren(
                     [&]( SCH_ITEM* aChild )
@@ -343,11 +337,11 @@ LIB_SYMBOL* SCH_IO_KICAD_SEXPR_PARSER::parseLibSymbol( LIB_SYMBOL_MAP& aSymbolLi
     wxCHECK_MSG( CurTok() == T_symbol, nullptr,
                  wxT( "Cannot parse " ) + GetTokenString( CurTok() ) + wxT( " as a symbol." ) );
 
-    T token;
-    long tmp;
-    wxString name;
-    wxString error;
-    SCH_ITEM* item;
+    T                           token;
+    long                        tmp;
+    wxString                    name;
+    wxString                    error;
+    SCH_ITEM*                   item;
     std::unique_ptr<LIB_SYMBOL> symbol = std::make_unique<LIB_SYMBOL>( wxEmptyString );
 
     symbol->SetUnitCount( 1, true );
@@ -371,9 +365,7 @@ LIB_SYMBOL* SCH_IO_KICAD_SEXPR_PARSER::parseLibSymbol( LIB_SYMBOL_MAP& aSymbolLi
     {
         if( static_cast<int>( name.size() ) > bad_pos )
         {
-            wxString msg = wxString::Format( _( "Symbol %s contains invalid character '%c'" ),
-                                             name,
-                                             name[bad_pos] );
+            wxString msg = wxString::Format( _( "Symbol %s contains invalid character '%c'" ), name, name[bad_pos] );
 
             THROW_PARSE_ERROR( msg, CurSource(), CurLine(), CurLineNumber(), CurOffset() );
         }
@@ -410,25 +402,15 @@ LIB_SYMBOL* SCH_IO_KICAD_SEXPR_PARSER::parseLibSymbol( LIB_SYMBOL_MAP& aSymbolLi
             NeedRIGHT();
             break;
 
-        case T_body_styles:
-            parseBodyStyles( symbol );
-            break;
+        case T_body_styles: parseBodyStyles( symbol ); break;
 
-        case T_pin_names:
-            parsePinNames( symbol );
-            break;
+        case T_pin_names: parsePinNames( symbol ); break;
 
-        case T_pin_numbers:
-            parsePinNumbers( symbol );
-            break;
+        case T_pin_numbers: parsePinNumbers( symbol ); break;
 
-        case T_associated_footprints:
-            parseAssociatedFootprints( symbol );
-            break;
+        case T_associated_footprints: parseAssociatedFootprints( symbol ); break;
 
-        case T_pin_maps:
-            parsePinMaps( symbol );
-            break;
+        case T_pin_maps: parsePinMaps( symbol ); break;
 
         case T_exclude_from_sim:
             symbol->SetExcludedFromSim( parseBool() );
@@ -487,17 +469,14 @@ LIB_SYMBOL* SCH_IO_KICAD_SEXPR_PARSER::parseLibSymbol( LIB_SYMBOL_MAP& aSymbolLi
                     inGroup = false;
                     break;
 
-                default:
-                    Expecting( "list of pin names" );
+                default: Expecting( "list of pin names" );
                 }
             }
 
             break;
         }
 
-        case T_property:
-            parseProperty( symbol );
-            break;
+        case T_property: parseProperty( symbol ); break;
 
         case T_extends:
         {
@@ -505,8 +484,8 @@ LIB_SYMBOL* SCH_IO_KICAD_SEXPR_PARSER::parseLibSymbol( LIB_SYMBOL_MAP& aSymbolLi
 
             if( !IsSymbol( token ) )
             {
-                THROW_PARSE_ERROR( _( "Invalid parent symbol name" ), CurSource(), CurLine(),
-                                   CurLineNumber(), CurOffset() );
+                THROW_PARSE_ERROR( _( "Invalid parent symbol name" ), CurSource(), CurLine(), CurLineNumber(),
+                                   CurOffset() );
             }
 
             name = FromUTF8();
@@ -527,8 +506,8 @@ LIB_SYMBOL* SCH_IO_KICAD_SEXPR_PARSER::parseLibSymbol( LIB_SYMBOL_MAP& aSymbolLi
 
             if( !IsSymbol( token ) )
             {
-                THROW_PARSE_ERROR( _( "Invalid symbol unit name" ), CurSource(), CurLine(),
-                                   CurLineNumber(), CurOffset() );
+                THROW_PARSE_ERROR( _( "Invalid symbol unit name" ), CurSource(), CurLine(), CurLineNumber(),
+                                   CurOffset() );
             }
 
             name = FromUTF8();
@@ -660,9 +639,7 @@ LIB_SYMBOL* SCH_IO_KICAD_SEXPR_PARSER::parseLibSymbol( LIB_SYMBOL_MAP& aSymbolLi
 
                 int depth = 0;
 
-                for( int tok = embeddedFilesParser.NextTok();
-                     tok != DSN_EOF;
-                     tok = embeddedFilesParser.NextTok() )
+                for( int tok = embeddedFilesParser.NextTok(); tok != DSN_EOF; tok = embeddedFilesParser.NextTok() )
                 {
                     if( tok == DSN_LEFT )
                         depth++;
@@ -714,16 +691,16 @@ SCH_ITEM* SCH_IO_KICAD_SEXPR_PARSER::ParseSymbolDrawItem()
 {
     switch( CurTok() )
     {
-    case T_arc:         return parseSymbolArc();        break;
-    case T_bezier:      return parseSymbolBezier();     break;
-    case T_circle:      return parseSymbolCircle();     break;
-    case T_ellipse:     return parseSymbolEllipse();    break;
+    case T_arc: return parseSymbolArc(); break;
+    case T_bezier: return parseSymbolBezier(); break;
+    case T_circle: return parseSymbolCircle(); break;
+    case T_ellipse: return parseSymbolEllipse(); break;
     case T_ellipse_arc: return parseSymbolEllipseArc(); break;
-    case T_pin:         return parseSymbolPin();        break;
-    case T_polyline:    return parseSymbolPolyLine();   break;
-    case T_rectangle:   return parseSymbolRectangle();  break;
-    case T_text:        return parseSymbolText();       break;
-    case T_text_box:    return parseSymbolTextBox();    break;
+    case T_pin: return parseSymbolPin(); break;
+    case T_polyline: return parseSymbolPolyLine(); break;
+    case T_rectangle: return parseSymbolRectangle(); break;
+    case T_text: return parseSymbolText(); break;
+    case T_text_box: return parseSymbolTextBox(); break;
     default: Expecting( "arc, bezier, circle, ellipse, ellipse_arc, pin, polyline, rectangle, or text" );
     }
 
@@ -837,15 +814,16 @@ void SCH_IO_KICAD_SEXPR_PARSER::parseFill( FILL_PARAMS& aFill )
 
             switch( token )
             {
-            case T_none:          aFill.m_FillType = FILL_T::NO_FILL;                  break;
-            case T_outline:       aFill.m_FillType = FILL_T::FILLED_SHAPE;             break;
-            case T_background:    aFill.m_FillType = FILL_T::FILLED_WITH_BG_BODYCOLOR; break;
-            case T_color:         aFill.m_FillType = FILL_T::FILLED_WITH_COLOR;        break;
-            case T_hatch:         aFill.m_FillType = FILL_T::HATCH;                    break;
-            case T_reverse_hatch: aFill.m_FillType = FILL_T::REVERSE_HATCH;            break;
-            case T_cross_hatch:   aFill.m_FillType = FILL_T::CROSS_HATCH;              break;
-            default:              Expecting( "none, outline, hatch, reverse_hatch, "
-                                             "cross_hatch, color or background" );
+            case T_none: aFill.m_FillType = FILL_T::NO_FILL; break;
+            case T_outline: aFill.m_FillType = FILL_T::FILLED_SHAPE; break;
+            case T_background: aFill.m_FillType = FILL_T::FILLED_WITH_BG_BODYCOLOR; break;
+            case T_color: aFill.m_FillType = FILL_T::FILLED_WITH_COLOR; break;
+            case T_hatch: aFill.m_FillType = FILL_T::HATCH; break;
+            case T_reverse_hatch: aFill.m_FillType = FILL_T::REVERSE_HATCH; break;
+            case T_cross_hatch: aFill.m_FillType = FILL_T::CROSS_HATCH; break;
+            default:
+                Expecting( "none, outline, hatch, reverse_hatch, "
+                           "cross_hatch, color or background" );
             }
 
             NeedRIGHT();
@@ -865,15 +843,13 @@ void SCH_IO_KICAD_SEXPR_PARSER::parseFill( FILL_PARAMS& aFill )
             break;
         }
 
-        default:
-            Expecting( "type or color" );
+        default: Expecting( "type or color" );
         }
     }
 }
 
 
-void SCH_IO_KICAD_SEXPR_PARSER::parseEDA_TEXT( EDA_TEXT* aText, bool aConvertOverbarSyntax,
-                                               bool aEnforceMinTextSize )
+void SCH_IO_KICAD_SEXPR_PARSER::parseEDA_TEXT( EDA_TEXT* aText, bool aConvertOverbarSyntax, bool aEnforceMinTextSize )
 {
     wxCHECK_RET( aText && ( CurTok() == T_effects || CurTok() == T_href ),
                  "Cannot parse " + GetTokenString( CurTok() ) + " as an EDA_TEXT." );
@@ -883,10 +859,10 @@ void SCH_IO_KICAD_SEXPR_PARSER::parseEDA_TEXT( EDA_TEXT* aText, bool aConvertOve
     if( aConvertOverbarSyntax && m_requiredVersion < 20210606 )
         aText->SetText( ConvertToNewOverbarNotation( aText->GetText() ) );
 
-    T        token;
-    bool     bold = false;
-    bool     italic = false;
-    COLOR4D  color = COLOR4D::UNSPECIFIED;
+    T       token;
+    bool    bold = false;
+    bool    italic = false;
+    COLOR4D color = COLOR4D::UNSPECIFIED;
 
     // Various text objects (text boxes, schematic text, etc.) all have their own defaults,
     // but the file format default is {center,center} so we have to set that before parsing.
@@ -953,25 +929,24 @@ void SCH_IO_KICAD_SEXPR_PARSER::parseEDA_TEXT( EDA_TEXT* aText, bool aConvertOve
                     NeedRIGHT();
                     break;
 
-                default:
-                    Expecting( "face, size, thickness, line_spacing, bold, or italic" );
+                default: Expecting( "face, size, thickness, line_spacing, bold, or italic" );
                 }
             }
 
             break;
 
         case T_justify:
-            for( token = NextTok();  token != T_RIGHT;  token = NextTok() )
+            for( token = NextTok(); token != T_RIGHT; token = NextTok() )
             {
                 switch( token )
                 {
-                case T_left:   aText->SetHorizJustify( GR_TEXT_H_ALIGN_LEFT );  break;
-                case T_right:  aText->SetHorizJustify( GR_TEXT_H_ALIGN_RIGHT ); break;
-                case T_top:    aText->SetVertJustify( GR_TEXT_V_ALIGN_TOP );    break;
+                case T_left: aText->SetHorizJustify( GR_TEXT_H_ALIGN_LEFT ); break;
+                case T_right: aText->SetHorizJustify( GR_TEXT_H_ALIGN_RIGHT ); break;
+                case T_top: aText->SetVertJustify( GR_TEXT_V_ALIGN_TOP ); break;
                 case T_bottom: aText->SetVertJustify( GR_TEXT_V_ALIGN_BOTTOM ); break;
                 // Do not set mirror property for schematic text elements
                 case T_mirror: break;
-                default:       Expecting( "left, right, top, bottom, or mirror" );
+                default: Expecting( "left, right, top, bottom, or mirror" );
                 }
             }
 
@@ -984,8 +959,8 @@ void SCH_IO_KICAD_SEXPR_PARSER::parseEDA_TEXT( EDA_TEXT* aText, bool aConvertOve
 
             if( !EDA_TEXT::ValidateHyperlink( hyperlink ) )
             {
-                THROW_PARSE_ERROR( wxString::Format( _( "Invalid hyperlink url '%s'" ), hyperlink ),
-                                   CurSource(), CurLine(), CurLineNumber(), CurOffset() );
+                THROW_PARSE_ERROR( wxString::Format( _( "Invalid hyperlink url '%s'" ), hyperlink ), CurSource(),
+                                   CurLine(), CurLineNumber(), CurOffset() );
             }
             else
             {
@@ -1003,8 +978,7 @@ void SCH_IO_KICAD_SEXPR_PARSER::parseEDA_TEXT( EDA_TEXT* aText, bool aConvertOve
             break;
         }
 
-        default:
-            Expecting( "font, justify, hide or href" );
+        default: Expecting( "font, justify, hide or href" );
         }
     }
 
@@ -1039,8 +1013,7 @@ void SCH_IO_KICAD_SEXPR_PARSER::parseHeader( TSCHEMATIC_T::T aHeaderType, int aF
 
 void SCH_IO_KICAD_SEXPR_PARSER::parseBodyStyles( std::unique_ptr<LIB_SYMBOL>& aSymbol )
 {
-    wxCHECK_RET( CurTok() == T_body_styles,
-                 "Cannot parse " + GetTokenString( CurTok() ) + " as a body_styles token." );
+    wxCHECK_RET( CurTok() == T_body_styles, "Cannot parse " + GetTokenString( CurTok() ) + " as a body_styles token." );
 
     std::vector<wxString> names;
 
@@ -1053,8 +1026,7 @@ void SCH_IO_KICAD_SEXPR_PARSER::parseBodyStyles( std::unique_ptr<LIB_SYMBOL>& aS
         }
         else if( !IsSymbol( token ) )
         {
-            THROW_PARSE_ERROR( _( "Invalid property value" ), CurSource(), CurLine(), CurLineNumber(),
-                               CurOffset() );
+            THROW_PARSE_ERROR( _( "Invalid property value" ), CurSource(), CurLine(), CurLineNumber(), CurOffset() );
         }
 
         names.push_back( FromUTF8() );
@@ -1067,8 +1039,7 @@ void SCH_IO_KICAD_SEXPR_PARSER::parseBodyStyles( std::unique_ptr<LIB_SYMBOL>& aS
 
 void SCH_IO_KICAD_SEXPR_PARSER::parsePinNames( std::unique_ptr<LIB_SYMBOL>& aSymbol )
 {
-    wxCHECK_RET( CurTok() == T_pin_names,
-                 "Cannot parse " + GetTokenString( CurTok() ) + " as a pin_name token." );
+    wxCHECK_RET( CurTok() == T_pin_names, "Cannot parse " + GetTokenString( CurTok() ) + " as a pin_name token." );
 
     /**
      * (pin_names
@@ -1106,8 +1077,7 @@ void SCH_IO_KICAD_SEXPR_PARSER::parsePinNames( std::unique_ptr<LIB_SYMBOL>& aSym
             NeedRIGHT();
             break;
 
-        default:
-            Expecting( "offset or hide" );
+        default: Expecting( "offset or hide" );
         }
     }
 }
@@ -1115,8 +1085,7 @@ void SCH_IO_KICAD_SEXPR_PARSER::parsePinNames( std::unique_ptr<LIB_SYMBOL>& aSym
 
 void SCH_IO_KICAD_SEXPR_PARSER::parsePinNumbers( std::unique_ptr<LIB_SYMBOL>& aSymbol )
 {
-    wxCHECK_RET( CurTok() == T_pin_numbers,
-                 "Cannot parse " + GetTokenString( CurTok() ) + " as a pin_number token." );
+    wxCHECK_RET( CurTok() == T_pin_numbers, "Cannot parse " + GetTokenString( CurTok() ) + " as a pin_number token." );
 
     /**
      * (pin_numbers
@@ -1146,9 +1115,7 @@ void SCH_IO_KICAD_SEXPR_PARSER::parsePinNumbers( std::unique_ptr<LIB_SYMBOL>& aS
             NeedRIGHT();
             break;
 
-        default:
-            Expecting( "hide" );
-            break;
+        default: Expecting( "hide" ); break;
         }
     }
 }
@@ -1205,9 +1172,7 @@ void SCH_IO_KICAD_SEXPR_PARSER::parseAssociatedFootprints( std::unique_ptr<LIB_S
                 NeedRIGHT();
                 break;
 
-            default:
-                Expecting( "map" );
-                break;
+            default: Expecting( "map" ); break;
             }
         }
 
@@ -1321,9 +1286,9 @@ PIN_MAP_INSTANCE_OVERRIDE SCH_IO_KICAD_SEXPR_PARSER::parsePinMapOverride()
             switch( token )
             {
             case T_library_default: override.m_Mode = PIN_MAP_OVERRIDE_MODE::USE_LIBRARY_DEFAULT; break;
-            case T_named_map:       override.m_Mode = PIN_MAP_OVERRIDE_MODE::USE_NAMED_MAP;       break;
-            case T_identity:        override.m_Mode = PIN_MAP_OVERRIDE_MODE::FORCE_IDENTITY;      break;
-            case T_delegate:        override.m_Mode = PIN_MAP_OVERRIDE_MODE::DELEGATE_TO_UNIT_1;  break;
+            case T_named_map: override.m_Mode = PIN_MAP_OVERRIDE_MODE::USE_NAMED_MAP; break;
+            case T_identity: override.m_Mode = PIN_MAP_OVERRIDE_MODE::FORCE_IDENTITY; break;
+            case T_delegate: override.m_Mode = PIN_MAP_OVERRIDE_MODE::DELEGATE_TO_UNIT_1; break;
             default: Expecting( "library_default, named_map, identity, or delegate" );
             }
 
@@ -1385,14 +1350,14 @@ LIB_ID SCH_IO_KICAD_SEXPR_PARSER::parseSymbolOverride()
     {
         if( static_cast<int>( name.size() ) > bad_pos )
         {
-            wxString msg = wxString::Format( _( "Variant symbol override contains invalid character '%c'" ),
-                                             name[bad_pos] );
+            wxString msg =
+                    wxString::Format( _( "Variant symbol override contains invalid character '%c'" ), name[bad_pos] );
 
             THROW_PARSE_ERROR( msg, CurSource(), CurLine(), CurLineNumber(), CurOffset() );
         }
 
-        THROW_PARSE_ERROR( _( "Invalid variant symbol override LIB_ID" ), CurSource(), CurLine(),
-                           CurLineNumber(), CurOffset() );
+        THROW_PARSE_ERROR( _( "Invalid variant symbol override LIB_ID" ), CurSource(), CurLine(), CurLineNumber(),
+                           CurOffset() );
     }
 
     NeedRIGHT();
@@ -1465,7 +1430,7 @@ SCH_FIELD* SCH_IO_KICAD_SEXPR_PARSER::parseProperty( std::unique_ptr<LIB_SYMBOL>
 
         switch( token )
         {
-        case T_id:  // legacy token; ignore
+        case T_id: // legacy token; ignore
             parseInt( "field ID" );
             NeedRIGHT();
             break;
@@ -1481,10 +1446,7 @@ SCH_FIELD* SCH_IO_KICAD_SEXPR_PARSER::parseProperty( std::unique_ptr<LIB_SYMBOL>
             NeedRIGHT();
             break;
 
-        case T_effects:
-            parseEDA_TEXT( static_cast<EDA_TEXT*>( field.get() ),
-                           field->GetId() == FIELD_T::VALUE );
-            break;
+        case T_effects: parseEDA_TEXT( static_cast<EDA_TEXT*>( field.get() ), field->GetId() == FIELD_T::VALUE ); break;
 
         case T_show_name:
         {
@@ -1500,12 +1462,9 @@ SCH_FIELD* SCH_IO_KICAD_SEXPR_PARSER::parseProperty( std::unique_ptr<LIB_SYMBOL>
             break;
         }
 
-        case T_custom_property:
-            parseCustomProperty( field.get() );
-            break;
+        case T_custom_property: parseCustomProperty( field.get() ); break;
 
-        default:
-            Expecting( "id, at, hide, show_name, do_not_autoplace, effects, or custom_property" );
+        default: Expecting( "id, at, hide, show_name, do_not_autoplace, effects, or custom_property" );
         }
     }
 
@@ -1533,7 +1492,7 @@ SCH_FIELD* SCH_IO_KICAD_SEXPR_PARSER::parseProperty( std::unique_ptr<LIB_SYMBOL>
     else if( name == "ki_fp_filters" )
     {
         // Not a SCH_FIELD object yet.
-        wxArrayString filters;
+        wxArrayString     filters;
         wxStringTokenizer tokenizer( value, " \t\r\n", wxTOKEN_STRTOK );
 
         while( tokenizer.HasMoreTokens() )
@@ -1557,7 +1516,7 @@ SCH_FIELD* SCH_IO_KICAD_SEXPR_PARSER::parseProperty( std::unique_ptr<LIB_SYMBOL>
         // At this point, a user field is read.
         existingField = aSymbol->GetField( field->GetUntranslatedName() );
 
-#if 1   // Enable it to modify the name of the field to add if already existing
+#if 1 // Enable it to modify the name of the field to add if already existing
         // Disable it to skip the field having the same name as previous field
         if( existingField )
         {
@@ -1573,7 +1532,7 @@ SCH_FIELD* SCH_IO_KICAD_SEXPR_PARSER::parseProperty( std::unique_ptr<LIB_SYMBOL>
 
                 existingField = aSymbol->GetField( newname );
 
-                if( !existingField )    // the modified name is not found, use it
+                if( !existingField ) // the modified name is not found, use it
                     field->SetName( newname );
             }
         }
@@ -1606,10 +1565,10 @@ SCH_SHAPE* SCH_IO_KICAD_SEXPR_PARSER::parseSymbolArc()
     FILL_PARAMS   fill;
 
     // Parameters for legacy format
-    VECTOR2I      center( 0, 0 );
-    EDA_ANGLE     startAngle = ANGLE_0;
-    EDA_ANGLE     endAngle = ANGLE_90;
-    bool          hasAngles = false;
+    VECTOR2I  center( 0, 0 );
+    EDA_ANGLE startAngle = ANGLE_0;
+    EDA_ANGLE endAngle = ANGLE_90;
+    bool      hasAngles = false;
 
     std::unique_ptr<SCH_SHAPE> arc = std::make_unique<SCH_SHAPE>( SHAPE_T::ARC, LAYER_DEVICE );
 
@@ -1624,7 +1583,7 @@ SCH_SHAPE* SCH_IO_KICAD_SEXPR_PARSER::parseSymbolArc()
         token = NextTok();
     }
 
-    for( ;  token != T_RIGHT;  token = NextTok() )
+    for( ; token != T_RIGHT; token = NextTok() )
     {
         if( token != T_LEFT )
             Expecting( T_LEFT );
@@ -1680,8 +1639,7 @@ SCH_SHAPE* SCH_IO_KICAD_SEXPR_PARSER::parseSymbolArc()
                     break;
                 }
 
-                default:
-                    Expecting( "at, length, or angles" );
+                default: Expecting( "at, length, or angles" );
                 }
             }
 
@@ -1714,12 +1672,9 @@ SCH_SHAPE* SCH_IO_KICAD_SEXPR_PARSER::parseSymbolArc()
             break;
         }
 
-        case T_custom_property:
-            parseCustomProperty( arc.get() );
-            break;
+        case T_custom_property: parseCustomProperty( arc.get() ); break;
 
-        default:
-            Expecting( "start, mid, end, radius, stroke, fill, start_shape, end_shape, or custom_property" );
+        default: Expecting( "start, mid, end, radius, stroke, fill, start_shape, end_shape, or custom_property" );
         }
     }
 
@@ -1781,17 +1736,17 @@ SCH_SHAPE* SCH_IO_KICAD_SEXPR_PARSER::parseSymbolArc()
         }
         else if( arc_angle == ANGLE_180 )
         {
-            // Disabled (since the Y axis was reversed in library editor
-            // and arcs having a 180 deg arc do not create issues
-            // However keep it for info, just in case
-            #if 0
+// Disabled (since the Y axis was reversed in library editor
+// and arcs having a 180 deg arc do not create issues
+// However keep it for info, just in case
+#if 0
             arc->SetStart( startPoint );    // not working with Y axis reversed
             arc->SetEnd( endPoint );        // not working with Y axis reversed
             // Useless now arcs >= 180 deg are well handled
             VECTOR2I new_center = CalcArcCenter( arc->GetStart(), arc->GetEnd(),
                                   EDA_ANGLE( 179.5, DEGREES_T ) );
             arc->SetCenter( new_center );
-           #endif
+#endif
         }
     }
     else
@@ -1838,7 +1793,7 @@ SCH_SHAPE* SCH_IO_KICAD_SEXPR_PARSER::parseSymbolBezier()
         {
             int ii = 0;
 
-            for( token = NextTok();  token != T_RIGHT;  token = NextTok(), ++ii )
+            for( token = NextTok(); token != T_RIGHT; token = NextTok(), ++ii )
             {
                 if( token != T_LEFT )
                     Expecting( T_LEFT );
@@ -1850,17 +1805,17 @@ SCH_SHAPE* SCH_IO_KICAD_SEXPR_PARSER::parseSymbolBezier()
 
                 switch( ii )
                 {
-                case 0:  bezier->SetStart( parseXY( true ) );    break;
-                case 1:  bezier->SetBezierC1( parseXY( true ) ); break;
-                case 2:  bezier->SetBezierC2( parseXY( true ) ); break;
-                case 3:  bezier->SetEnd( parseXY( true ) );      break;
-                default: Unexpected( "control point" );          break;
+                case 0: bezier->SetStart( parseXY( true ) ); break;
+                case 1: bezier->SetBezierC1( parseXY( true ) ); break;
+                case 2: bezier->SetBezierC2( parseXY( true ) ); break;
+                case 3: bezier->SetEnd( parseXY( true ) ); break;
+                default: Unexpected( "control point" ); break;
                 }
 
                 NeedRIGHT();
             }
         }
-            break;
+        break;
 
         case T_stroke:
             parseStroke( stroke );
@@ -1889,12 +1844,9 @@ SCH_SHAPE* SCH_IO_KICAD_SEXPR_PARSER::parseSymbolBezier()
             break;
         }
 
-        case T_custom_property:
-            parseCustomProperty( bezier.get() );
-            break;
+        case T_custom_property: parseCustomProperty( bezier.get() ); break;
 
-        default:
-            Expecting( "pts, stroke, fill, start_shape, end_shape, or custom_property" );
+        default: Expecting( "pts, stroke, fill, start_shape, end_shape, or custom_property" );
         }
     }
 
@@ -1911,7 +1863,7 @@ SCH_SHAPE* SCH_IO_KICAD_SEXPR_PARSER::parseSymbolCircle()
 
     T             token;
     VECTOR2I      center( 0, 0 );
-    int           radius = 1;     // defaulting to 0 could result in troublesome math....
+    int           radius = 1; // defaulting to 0 could result in troublesome math....
     STROKE_PARAMS stroke( schIUScale.MilsToIU( DEFAULT_LINE_WIDTH_MILS ), LINE_STYLE::DEFAULT );
     FILL_PARAMS   fill;
 
@@ -1958,12 +1910,9 @@ SCH_SHAPE* SCH_IO_KICAD_SEXPR_PARSER::parseSymbolCircle()
             circle->SetFillColor( fill.m_Color );
             break;
 
-        case T_custom_property:
-            parseCustomProperty( circle.get() );
-            break;
+        case T_custom_property: parseCustomProperty( circle.get() ); break;
 
-        default:
-            Expecting( "center, radius, stroke, fill, or custom_property" );
+        default: Expecting( "center, radius, stroke, fill, or custom_property" );
         }
     }
 
@@ -2020,53 +1969,51 @@ SCH_SHAPE* SCH_IO_KICAD_SEXPR_PARSER::parseSymbolEllipseArc()
 
 SCH_PIN* SCH_IO_KICAD_SEXPR_PARSER::parseSymbolPin()
 {
-    auto parseType =
-            [&]( T token ) -> ELECTRICAL_PINTYPE
-            {
-                switch( token )
-                {
-                case T_input:          return ELECTRICAL_PINTYPE::PT_INPUT;
-                case T_output:         return ELECTRICAL_PINTYPE::PT_OUTPUT;
-                case T_bidirectional:  return ELECTRICAL_PINTYPE::PT_BIDI;
-                case T_tri_state:      return ELECTRICAL_PINTYPE::PT_TRISTATE;
-                case T_passive:        return ELECTRICAL_PINTYPE::PT_PASSIVE;
-                case T_unspecified:    return ELECTRICAL_PINTYPE::PT_UNSPECIFIED;
-                case T_power_in:       return ELECTRICAL_PINTYPE::PT_POWER_IN;
-                case T_power_out:      return ELECTRICAL_PINTYPE::PT_POWER_OUT;
-                case T_open_collector: return ELECTRICAL_PINTYPE::PT_OPENCOLLECTOR;
-                case T_open_emitter:   return ELECTRICAL_PINTYPE::PT_OPENEMITTER;
-                case T_unconnected:
-                case T_no_connect:     return ELECTRICAL_PINTYPE::PT_NC;
-                case T_free:           return ELECTRICAL_PINTYPE::PT_NIC;
+    auto parseType = [&]( T token ) -> ELECTRICAL_PINTYPE
+    {
+        switch( token )
+        {
+        case T_input: return ELECTRICAL_PINTYPE::PT_INPUT;
+        case T_output: return ELECTRICAL_PINTYPE::PT_OUTPUT;
+        case T_bidirectional: return ELECTRICAL_PINTYPE::PT_BIDI;
+        case T_tri_state: return ELECTRICAL_PINTYPE::PT_TRISTATE;
+        case T_passive: return ELECTRICAL_PINTYPE::PT_PASSIVE;
+        case T_unspecified: return ELECTRICAL_PINTYPE::PT_UNSPECIFIED;
+        case T_power_in: return ELECTRICAL_PINTYPE::PT_POWER_IN;
+        case T_power_out: return ELECTRICAL_PINTYPE::PT_POWER_OUT;
+        case T_open_collector: return ELECTRICAL_PINTYPE::PT_OPENCOLLECTOR;
+        case T_open_emitter: return ELECTRICAL_PINTYPE::PT_OPENEMITTER;
+        case T_unconnected:
+        case T_no_connect: return ELECTRICAL_PINTYPE::PT_NC;
+        case T_free: return ELECTRICAL_PINTYPE::PT_NIC;
 
-                default:
-                    Expecting( "input, output, bidirectional, tri_state, passive, unspecified, power_in, "
-                               "power_out, open_collector, open_emitter, free, or no_connect" );
-                    return ELECTRICAL_PINTYPE::PT_UNSPECIFIED;
-                }
-            };
+        default:
+            Expecting( "input, output, bidirectional, tri_state, passive, unspecified, power_in, "
+                       "power_out, open_collector, open_emitter, free, or no_connect" );
+            return ELECTRICAL_PINTYPE::PT_UNSPECIFIED;
+        }
+    };
 
-    auto parseShape =
-            [&]( T token ) -> GRAPHIC_PINSHAPE
-            {
-                switch( token )
-                {
-                case T_line:            return GRAPHIC_PINSHAPE::LINE;
-                case T_inverted:        return GRAPHIC_PINSHAPE::INVERTED;
-                case T_clock:           return GRAPHIC_PINSHAPE::CLOCK;
-                case T_inverted_clock:  return GRAPHIC_PINSHAPE::INVERTED_CLOCK;
-                case T_input_low:       return GRAPHIC_PINSHAPE::INPUT_LOW;
-                case T_clock_low:       return GRAPHIC_PINSHAPE::CLOCK_LOW;
-                case T_output_low:      return GRAPHIC_PINSHAPE::OUTPUT_LOW;
-                case T_edge_clock_high: return GRAPHIC_PINSHAPE::FALLING_EDGE_CLOCK;
-                case T_non_logic:       return GRAPHIC_PINSHAPE::NONLOGIC;
+    auto parseShape = [&]( T token ) -> GRAPHIC_PINSHAPE
+    {
+        switch( token )
+        {
+        case T_line: return GRAPHIC_PINSHAPE::LINE;
+        case T_inverted: return GRAPHIC_PINSHAPE::INVERTED;
+        case T_clock: return GRAPHIC_PINSHAPE::CLOCK;
+        case T_inverted_clock: return GRAPHIC_PINSHAPE::INVERTED_CLOCK;
+        case T_input_low: return GRAPHIC_PINSHAPE::INPUT_LOW;
+        case T_clock_low: return GRAPHIC_PINSHAPE::CLOCK_LOW;
+        case T_output_low: return GRAPHIC_PINSHAPE::OUTPUT_LOW;
+        case T_edge_clock_high: return GRAPHIC_PINSHAPE::FALLING_EDGE_CLOCK;
+        case T_non_logic: return GRAPHIC_PINSHAPE::NONLOGIC;
 
-                default:
-                    Expecting( "line, inverted, clock, inverted_clock, input_low, clock_low, output_low, "
-                               "edge_clock_high, or non_logic" );
-                    return GRAPHIC_PINSHAPE::LINE;
-                }
-            };
+        default:
+            Expecting( "line, inverted, clock, inverted_clock, input_low, clock_low, output_low, "
+                       "edge_clock_high, or non_logic" );
+            return GRAPHIC_PINSHAPE::LINE;
+        }
+    };
 
     wxCHECK_MSG( CurTok() == T_pin, nullptr,
                  wxT( "Cannot parse " ) + GetTokenString( CurTok() ) + wxT( " as a pin token." ) );
@@ -2106,11 +2053,11 @@ SCH_PIN* SCH_IO_KICAD_SEXPR_PARSER::parseSymbolPin()
 
             switch( parseInt( "pin orientation" ) )
             {
-            case 0:   pin->SetOrientation( PIN_ORIENTATION::PIN_RIGHT ); break;
-            case 90:  pin->SetOrientation( PIN_ORIENTATION::PIN_UP );    break;
-            case 180: pin->SetOrientation( PIN_ORIENTATION::PIN_LEFT );  break;
-            case 270: pin->SetOrientation( PIN_ORIENTATION::PIN_DOWN );  break;
-            default:  Expecting( "0, 90, 180, or 270" );
+            case 0: pin->SetOrientation( PIN_ORIENTATION::PIN_RIGHT ); break;
+            case 90: pin->SetOrientation( PIN_ORIENTATION::PIN_UP ); break;
+            case 180: pin->SetOrientation( PIN_ORIENTATION::PIN_LEFT ); break;
+            case 270: pin->SetOrientation( PIN_ORIENTATION::PIN_DOWN ); break;
+            default: Expecting( "0, 90, 180, or 270" );
             }
 
             NeedRIGHT();
@@ -2208,8 +2155,8 @@ SCH_PIN* SCH_IO_KICAD_SEXPR_PARSER::parseSymbolPin()
 
             if( !IsSymbol( token ) )
             {
-                THROW_PARSE_ERROR( _( "Invalid alternate pin name" ), CurSource(), CurLine(),
-                                   CurLineNumber(), CurOffset() );
+                THROW_PARSE_ERROR( _( "Invalid alternate pin name" ), CurSource(), CurLine(), CurLineNumber(),
+                                   CurOffset() );
             }
 
             alt.m_Name = FromUTF8();
@@ -2220,18 +2167,15 @@ SCH_PIN* SCH_IO_KICAD_SEXPR_PARSER::parseSymbolPin()
             token = NextTok();
             alt.m_Shape = parseShape( token );
 
-            pin->GetAlternates()[ alt.m_Name ] = alt;
+            pin->GetAlternates()[alt.m_Name] = alt;
 
             NeedRIGHT();
             break;
         }
 
-        case T_custom_property:
-            parseCustomProperty( pin.get() );
-            break;
+        case T_custom_property: parseCustomProperty( pin.get() ); break;
 
-        default:
-            Expecting( "at, name, number, hide, length, alternate, or custom_property" );
+        default: Expecting( "at, name, number, hide, length, alternate, or custom_property" );
         }
     }
 
@@ -2244,9 +2188,9 @@ SCH_SHAPE* SCH_IO_KICAD_SEXPR_PARSER::parseSymbolPolyLine()
     wxCHECK_MSG( CurTok() == T_polyline, nullptr,
                  wxT( "Cannot parse " ) + GetTokenString( CurTok() ) + wxT( " as a poly." ) );
 
-    T token;
-    STROKE_PARAMS stroke( schIUScale.MilsToIU( DEFAULT_LINE_WIDTH_MILS ), LINE_STYLE::DEFAULT );
-    FILL_PARAMS fill;
+    T                          token;
+    STROKE_PARAMS              stroke( schIUScale.MilsToIU( DEFAULT_LINE_WIDTH_MILS ), LINE_STYLE::DEFAULT );
+    FILL_PARAMS                fill;
     std::unique_ptr<SCH_SHAPE> poly = std::make_unique<SCH_SHAPE>( SHAPE_T::POLY, LAYER_DEVICE );
 
     poly->SetUnit( m_unit );
@@ -2260,7 +2204,7 @@ SCH_SHAPE* SCH_IO_KICAD_SEXPR_PARSER::parseSymbolPolyLine()
         token = NextTok();
     }
 
-    for( ;  token != T_RIGHT;  token = NextTok() )
+    for( ; token != T_RIGHT; token = NextTok() )
     {
         if( token != T_LEFT )
             Expecting( T_LEFT );
@@ -2337,10 +2281,10 @@ SCH_SHAPE* SCH_IO_KICAD_SEXPR_PARSER::parseSymbolRectangle()
     wxCHECK_MSG( CurTok() == T_rectangle, nullptr,
                  wxT( "Cannot parse " ) + GetTokenString( CurTok() ) + wxT( " as a rectangle." ) );
 
-    T token;
+    T             token;
     STROKE_PARAMS stroke( schIUScale.MilsToIU( DEFAULT_LINE_WIDTH_MILS ), LINE_STYLE::DEFAULT );
-    FILL_PARAMS fill;
-    auto rectangle = std::make_unique<SCH_SHAPE>( SHAPE_T::RECTANGLE, LAYER_DEVICE );
+    FILL_PARAMS   fill;
+    auto          rectangle = std::make_unique<SCH_SHAPE>( SHAPE_T::RECTANGLE, LAYER_DEVICE );
 
     rectangle->SetUnit( m_unit );
     rectangle->SetBodyStyle( m_bodyStyle );
@@ -2388,8 +2332,7 @@ SCH_SHAPE* SCH_IO_KICAD_SEXPR_PARSER::parseSymbolRectangle()
             rectangle->SetFillColor( fill.m_Color );
             break;
 
-        default:
-            Expecting( "start, end, stroke, or fill" );
+        default: Expecting( "start, end, stroke, or fill" );
         }
     }
 
@@ -2402,7 +2345,7 @@ SCH_ITEM* SCH_IO_KICAD_SEXPR_PARSER::parseSymbolText()
     wxCHECK_MSG( CurTok() == T_text, nullptr,
                  wxT( "Cannot parse " ) + GetTokenString( CurTok() ) + wxT( " as a text token." ) );
 
-    T token;
+    T                         token;
     std::unique_ptr<SCH_TEXT> text = std::make_unique<SCH_TEXT>();
 
     text->SetLayer( LAYER_DEVICE );
@@ -2437,16 +2380,11 @@ SCH_ITEM* SCH_IO_KICAD_SEXPR_PARSER::parseSymbolText()
             NeedRIGHT();
             break;
 
-        case T_effects:
-            parseEDA_TEXT( text.get(), true );
-            break;
+        case T_effects: parseEDA_TEXT( text.get(), true ); break;
 
-        case T_custom_property:
-            parseCustomProperty( text.get() );
-            break;
+        case T_custom_property: parseCustomProperty( text.get() ); break;
 
-        default:
-            Expecting( "at, effects, or custom_property" );
+        default: Expecting( "at, effects, or custom_property" );
         }
     }
 
@@ -2503,12 +2441,12 @@ SCH_TEXTBOX* SCH_IO_KICAD_SEXPR_PARSER::parseSymbolTextBox()
 
         switch( token )
         {
-        case T_start:       // Legacy token during 6.99 development; fails to handle angle
+        case T_start: // Legacy token during 6.99 development; fails to handle angle
             pos = parseXY( true );
             NeedRIGHT();
             break;
 
-        case T_end:         // Legacy token during 6.99 development; fails to handle angle
+        case T_end: // Legacy token during 6.99 development; fails to handle angle
             end = parseXY( true );
             foundEnd = true;
             NeedRIGHT();
@@ -2547,16 +2485,11 @@ SCH_TEXTBOX* SCH_IO_KICAD_SEXPR_PARSER::parseSymbolTextBox()
             NeedRIGHT();
             break;
 
-        case T_effects:
-            parseEDA_TEXT( static_cast<EDA_TEXT*>( textBox.get() ), false );
-            break;
+        case T_effects: parseEDA_TEXT( static_cast<EDA_TEXT*>( textBox.get() ), false ); break;
 
-        case T_custom_property:
-            parseCustomProperty( textBox.get() );
-            break;
+        case T_custom_property: parseCustomProperty( textBox.get() ); break;
 
-        default:
-            Expecting( "at, size, stroke, fill, effects, or custom_property" );
+        default: Expecting( "at, size, stroke, fill, effects, or custom_property" );
         }
     }
 
@@ -2718,15 +2651,14 @@ void SCH_IO_KICAD_SEXPR_PARSER::parseTITLE_BLOCK( TITLE_BLOCK& aTitleBlock )
                 break;
 
             default:
-                THROW_PARSE_ERROR( _( "Invalid title block comment number" ), CurSource(),
-                                   CurLine(), CurLineNumber(), CurOffset() );
+                THROW_PARSE_ERROR( _( "Invalid title block comment number" ), CurSource(), CurLine(), CurLineNumber(),
+                                   CurOffset() );
             }
 
             break;
         }
 
-        default:
-            Expecting( "title, date, rev, company, or comment" );
+        default: Expecting( "title, date, rev, company, or comment" );
         }
 
         NeedRIGHT();
@@ -2818,7 +2750,7 @@ SCH_FIELD* SCH_IO_KICAD_SEXPR_PARSER::parseSchField( SCH_ITEM* aParent, std::set
     }
     else if( aParent->Type() == SCH_SHEET_T )
     {
-        fieldId = FIELD_T::SHEET_USER;  // This is the default id for user fields
+        fieldId = FIELD_T::SHEET_USER; // This is the default id for user fields
 
         for( FIELD_T id : SHEET_MANDATORY_FIELDS )
         {
@@ -2866,7 +2798,7 @@ SCH_FIELD* SCH_IO_KICAD_SEXPR_PARSER::parseSchField( SCH_ITEM* aParent, std::set
 
         switch( token )
         {
-        case T_id:  // legacy token; ignore
+        case T_id: // legacy token; ignore
             parseInt( "field ID" );
             NeedRIGHT();
             break;
@@ -2882,9 +2814,7 @@ SCH_FIELD* SCH_IO_KICAD_SEXPR_PARSER::parseSchField( SCH_ITEM* aParent, std::set
             NeedRIGHT();
             break;
 
-        case T_effects:
-            parseEDA_TEXT( static_cast<EDA_TEXT*>( field.get() ), field->GetId() == FIELD_T::VALUE );
-            break;
+        case T_effects: parseEDA_TEXT( static_cast<EDA_TEXT*>( field.get() ), field->GetId() == FIELD_T::VALUE ); break;
 
         case T_show_name:
         {
@@ -2900,12 +2830,9 @@ SCH_FIELD* SCH_IO_KICAD_SEXPR_PARSER::parseSchField( SCH_ITEM* aParent, std::set
             break;
         }
 
-        case T_custom_property:
-            parseCustomProperty( field.get() );
-            break;
+        case T_custom_property: parseCustomProperty( field.get() ); break;
 
-        default:
-            Expecting( "id, at, hide, show_name, do_not_autoplace or effects" );
+        default: Expecting( "id, at, hide, show_name, do_not_autoplace or effects" );
         }
     }
 
@@ -2922,8 +2849,7 @@ SCH_SHEET_PIN* SCH_IO_KICAD_SEXPR_PARSER::parseSchSheetPin( SCH_SHEET* aSheet )
 
     if( !IsSymbol( token ) )
     {
-        THROW_PARSE_ERROR( _( "Invalid sheet pin name" ), CurSource(), CurLine(), CurLineNumber(),
-                           CurOffset() );
+        THROW_PARSE_ERROR( _( "Invalid sheet pin name" ), CurSource(), CurLine(), CurLineNumber(), CurOffset() );
     }
 
     wxString name = FromUTF8();
@@ -2936,13 +2862,12 @@ SCH_SHEET_PIN* SCH_IO_KICAD_SEXPR_PARSER::parseSchSheetPin( SCH_SHEET* aSheet )
 
     switch( token )
     {
-    case T_input:          sheetPin->SetShape( LABEL_FLAG_SHAPE::L_INPUT );        break;
-    case T_output:         sheetPin->SetShape( LABEL_FLAG_SHAPE::L_OUTPUT );       break;
-    case T_bidirectional:  sheetPin->SetShape( LABEL_FLAG_SHAPE::L_BIDI );         break;
-    case T_tri_state:      sheetPin->SetShape( LABEL_FLAG_SHAPE::L_TRISTATE );     break;
-    case T_passive:        sheetPin->SetShape( LABEL_FLAG_SHAPE::L_UNSPECIFIED );  break;
-    default:
-        Expecting( "input, output, bidirectional, tri_state, or passive" );
+    case T_input: sheetPin->SetShape( LABEL_FLAG_SHAPE::L_INPUT ); break;
+    case T_output: sheetPin->SetShape( LABEL_FLAG_SHAPE::L_OUTPUT ); break;
+    case T_bidirectional: sheetPin->SetShape( LABEL_FLAG_SHAPE::L_BIDI ); break;
+    case T_tri_state: sheetPin->SetShape( LABEL_FLAG_SHAPE::L_TRISTATE ); break;
+    case T_passive: sheetPin->SetShape( LABEL_FLAG_SHAPE::L_UNSPECIFIED ); break;
+    default: Expecting( "input, output, bidirectional, tri_state, or passive" );
     }
 
     for( token = NextTok(); token != T_RIGHT; token = NextTok() )
@@ -2975,9 +2900,7 @@ SCH_SHEET_PIN* SCH_IO_KICAD_SEXPR_PARSER::parseSchSheetPin( SCH_SHEET* aSheet )
             break;
         }
 
-        case T_effects:
-            parseEDA_TEXT( static_cast<EDA_TEXT*>( sheetPin.get() ), true );
-            break;
+        case T_effects: parseEDA_TEXT( static_cast<EDA_TEXT*>( sheetPin.get() ), true ); break;
 
         case T_uuid:
             NeedSYMBOL();
@@ -2985,12 +2908,9 @@ SCH_SHEET_PIN* SCH_IO_KICAD_SEXPR_PARSER::parseSchSheetPin( SCH_SHEET* aSheet )
             NeedRIGHT();
             break;
 
-        case T_custom_property:
-            parseCustomProperty( sheetPin.get() );
-            break;
+        case T_custom_property: parseCustomProperty( sheetPin.get() ); break;
 
-        default:
-            Expecting( "at, uuid or effects" );
+        default: Expecting( "at, uuid or effects" );
         }
     }
 
@@ -3023,8 +2943,8 @@ void SCH_IO_KICAD_SEXPR_PARSER::parseSchSheetInstances( SCH_SHEET* aRootSheet, S
 
             instance.m_Path = KIID_PATH( FromUTF8() );
 
-            if( ( !m_appending && aRootSheet->GetScreen() == aScreen ) &&
-                ( aScreen->GetFileFormatVersionAtLoad() < 20221002 ) )
+            if( ( !m_appending && aRootSheet->GetScreen() == aScreen )
+                && ( aScreen->GetFileFormatVersionAtLoad() < 20221002 ) )
                 instance.m_Path.insert( instance.m_Path.begin(), m_rootUuid );
 
             for( token = NextTok(); token != T_RIGHT; token = NextTok() )
@@ -3034,8 +2954,7 @@ void SCH_IO_KICAD_SEXPR_PARSER::parseSchSheetInstances( SCH_SHEET* aRootSheet, S
 
                 token = NextTok();
 
-                std::vector<wxString> whitespaces = { wxT( "\r" ), wxT( "\n" ), wxT( "\t" ),
-                                                      wxT( " " ) };
+                std::vector<wxString> whitespaces = { wxT( "\r" ), wxT( "\n" ), wxT( "\t" ), wxT( " " ) };
 
                 size_t numReplacements = 0;
 
@@ -3057,7 +2976,6 @@ void SCH_IO_KICAD_SEXPR_PARSER::parseSchSheetInstances( SCH_SHEET* aRootSheet, S
                         // Whitespaces are not permitted
                         for( const wxString& ch : whitespaces )
                             numReplacements += instance.m_PageNumber.Replace( ch, wxEmptyString );
-
                     }
 
                     // Set the file as modified so the user can be warned.
@@ -3067,13 +2985,11 @@ void SCH_IO_KICAD_SEXPR_PARSER::parseSchSheetInstances( SCH_SHEET* aRootSheet, S
                     NeedRIGHT();
                     break;
 
-                default:
-                    Expecting( "path or page" );
+                default: Expecting( "path or page" );
                 }
             }
 
-            if( ( aScreen->GetFileFormatVersionAtLoad() >= 20221110 )
-              && ( instance.m_Path.empty() ) )
+            if( ( aScreen->GetFileFormatVersionAtLoad() >= 20221110 ) && ( instance.m_Path.empty() ) )
             {
                 SCH_SHEET_PATH rootSheetPath;
 
@@ -3088,8 +3004,7 @@ void SCH_IO_KICAD_SEXPR_PARSER::parseSchSheetInstances( SCH_SHEET* aRootSheet, S
             break;
         }
 
-        default:
-            Expecting( "path" );
+        default: Expecting( "path" );
         }
     }
 }
@@ -3166,8 +3081,7 @@ void SCH_IO_KICAD_SEXPR_PARSER::parseSchSymbolInstances( SCH_SCREEN* aScreen )
                     NeedRIGHT();
                     break;
 
-                default:
-                    Expecting( "path, unit, value or footprint" );
+                default: Expecting( "path, unit, value or footprint" );
                 }
             }
 
@@ -3175,15 +3089,13 @@ void SCH_IO_KICAD_SEXPR_PARSER::parseSchSymbolInstances( SCH_SCREEN* aScreen )
             break;
         }
 
-        default:
-            Expecting( "path" );
+        default: Expecting( "path" );
         }
     }
 }
 
 
-void SCH_IO_KICAD_SEXPR_PARSER::ParseSchematic( SCH_SHEET* aSheet, bool aIsCopyableOnly,
-                                                int aFileVersion )
+void SCH_IO_KICAD_SEXPR_PARSER::ParseSchematic( SCH_SHEET* aSheet, bool aIsCopyableOnly, int aFileVersion )
 {
     wxCHECK( aSheet != nullptr, /* void */ );
 
@@ -3199,14 +3111,13 @@ void SCH_IO_KICAD_SEXPR_PARSER::ParseSchematic( SCH_SHEET* aSheet, bool aIsCopya
 
     bool fileHasUuid = false;
 
-    auto checkVersion =
-            [&]()
-            {
-                if( m_requiredVersion > SEXPR_SCHEMATIC_FILE_VERSION )
-                {
-                    throw FUTURE_FORMAT_ERROR( fmt::format( "{}", m_requiredVersion ), m_generatorVersion );
-                }
-            };
+    auto checkVersion = [&]()
+    {
+        if( m_requiredVersion > SEXPR_SCHEMATIC_FILE_VERSION )
+        {
+            throw FUTURE_FORMAT_ERROR( fmt::format( "{}", m_requiredVersion ), m_generatorVersion );
+        }
+    };
 
     T token;
 
@@ -3252,9 +3163,7 @@ void SCH_IO_KICAD_SEXPR_PARSER::ParseSchematic( SCH_SHEET* aSheet, bool aIsCopya
 
         switch( token )
         {
-        case T_group:
-            parseGroup();
-            break;
+        case T_group: parseGroup(); break;
 
         case T_generator:
             // (generator "genname"); we don't care about it at the moment.
@@ -3338,7 +3247,7 @@ void SCH_IO_KICAD_SEXPR_PARSER::ParseSchematic( SCH_SHEET* aSheet, bool aIsCopya
         {
             // Dummy map.  No derived symbols are allowed in the library cache.
             LIB_SYMBOL_MAP symbolLibMap;
-            LIB_SYMBOL* symbol;
+            LIB_SYMBOL*    symbol;
 
             for( token = NextTok(); token != T_RIGHT; token = NextTok() )
             {
@@ -3354,21 +3263,16 @@ void SCH_IO_KICAD_SEXPR_PARSER::ParseSchematic( SCH_SHEET* aSheet, bool aIsCopya
                     screen->AddLibSymbol( symbol );
                     break;
 
-                default:
-                    Expecting( "symbol" );
+                default: Expecting( "symbol" );
                 }
             }
 
             break;
         }
 
-        case T_symbol:
-            screen->Append( static_cast<SCH_ITEM*>( parseSchematicSymbol() ) );
-            break;
+        case T_symbol: screen->Append( static_cast<SCH_ITEM*>( parseSchematicSymbol() ) ); break;
 
-        case T_image:
-            screen->Append( static_cast<SCH_ITEM*>( parseImage() ) );
-            break;
+        case T_image: screen->Append( static_cast<SCH_ITEM*>( parseImage() ) ); break;
 
         case T_sheet:
         {
@@ -3384,17 +3288,11 @@ void SCH_IO_KICAD_SEXPR_PARSER::ParseSchematic( SCH_SHEET* aSheet, bool aIsCopya
             break;
         }
 
-        case T_junction:
-            screen->Append( parseJunction() );
-            break;
+        case T_junction: screen->Append( parseJunction() ); break;
 
-        case T_no_connect:
-            screen->Append( parseNoConnect() );
-            break;
+        case T_no_connect: screen->Append( parseNoConnect() ); break;
 
-        case T_bus_entry:
-            screen->Append( parseBusEntry() );
-            break;
+        case T_bus_entry: screen->Append( parseBusEntry() ); break;
 
         case T_polyline:
         {
@@ -3423,10 +3321,10 @@ void SCH_IO_KICAD_SEXPR_PARSER::ParseSchematic( SCH_SHEET* aSheet, bool aIsCopya
             {
                 // For SCH_SHAPE having only 2 points, this is a "old" SCH_LINE entity.
                 // So convert the SCH_SHAPE to a simple SCH_LINE
-                SCH_LINE* line = new SCH_LINE( VECTOR2I(), LAYER_NOTES );
-                SHAPE_LINE_CHAIN& outline = poly->GetPolyShape().Outline(0);
-                line->SetStartPoint( outline.CPoint(0) );
-                line->SetEndPoint( outline.CPoint(1) );
+                SCH_LINE*         line = new SCH_LINE( VECTOR2I(), LAYER_NOTES );
+                SHAPE_LINE_CHAIN& outline = poly->GetPolyShape().Outline( 0 );
+                line->SetStartPoint( outline.CPoint( 0 ) );
+                line->SetEndPoint( outline.CPoint( 1 ) );
                 line->SetStroke( poly->GetStroke() );
                 line->SetLocked( poly->IsLocked() );
                 line->SetStartEnding( poly->GetStartEnding() );
@@ -3438,67 +3336,43 @@ void SCH_IO_KICAD_SEXPR_PARSER::ParseSchematic( SCH_SHEET* aSheet, bool aIsCopya
                 delete poly;
             }
         }
-            break;
+        break;
 
         case T_bus:
-        case T_wire:
-            screen->Append( parseLine() );
-            break;
+        case T_wire: screen->Append( parseLine() ); break;
 
-        case T_arc:
-            screen->Append( parseSchArc() );
-            break;
+        case T_arc: screen->Append( parseSchArc() ); break;
 
-        case T_circle:
-            screen->Append( parseSchCircle() );
-            break;
+        case T_circle: screen->Append( parseSchCircle() ); break;
 
-        case T_rectangle:
-            screen->Append( parseSchRectangle() );
-            break;
+        case T_rectangle: screen->Append( parseSchRectangle() ); break;
 
-        case T_bezier:
-            screen->Append( parseSchBezier() );
-            break;
+        case T_bezier: screen->Append( parseSchBezier() ); break;
 
         case T_ellipse: screen->Append( parseSchEllipse() ); break;
 
         case T_ellipse_arc: screen->Append( parseSchEllipseArc() ); break;
 
-        case T_rule_area:
-            screen->Append( parseSchRuleArea() );
-            break;
+        case T_rule_area: screen->Append( parseSchRuleArea() ); break;
 
-        case T_netclass_flag:       // present only during early development of 7.0
+        case T_netclass_flag: // present only during early development of 7.0
             KI_FALLTHROUGH;
 
         case T_text:
         case T_label:
         case T_global_label:
         case T_hierarchical_label:
-        case T_directive_label:
-            screen->Append( parseSchText() );
-            break;
+        case T_directive_label: screen->Append( parseSchText() ); break;
 
-        case T_net_chain:
-            parseSchNetChain();
-            break;
+        case T_net_chain: parseSchNetChain(); break;
 
-        case T_text_box:
-            screen->Append( parseSchTextBox() );
-            break;
+        case T_text_box: screen->Append( parseSchTextBox() ); break;
 
-        case T_table:
-            screen->Append( parseSchTable() );
-            break;
+        case T_table: screen->Append( parseSchTable() ); break;
 
-        case T_sheet_instances:
-            parseSchSheetInstances( aSheet, screen );
-            break;
+        case T_sheet_instances: parseSchSheetInstances( aSheet, screen ); break;
 
-        case T_symbol_instances:
-            parseSchSymbolInstances( screen );
-            break;
+        case T_symbol_instances: parseSchSymbolInstances( screen ); break;
 
         case T_bus_alias:
             if( aIsCopyableOnly )
@@ -3531,8 +3405,7 @@ void SCH_IO_KICAD_SEXPR_PARSER::ParseSchematic( SCH_SHEET* aSheet, bool aIsCopya
             SCHEMATIC* schematic = screen->Schematic();
 
             if( !schematic )
-                THROW_PARSE_ERROR( _( "No schematic object" ), CurSource(), CurLine(),
-                                   CurLineNumber(), CurOffset() );
+                THROW_PARSE_ERROR( _( "No schematic object" ), CurSource(), CurLine(), CurLineNumber(), CurOffset() );
 
             EMBEDDED_FILES_PARSER embeddedFilesParser( reader );
             embeddedFilesParser.SyncLineReaderWith( *this );
@@ -3547,9 +3420,7 @@ void SCH_IO_KICAD_SEXPR_PARSER::ParseSchematic( SCH_SHEET* aSheet, bool aIsCopya
 
                 int depth = 0;
 
-                for( int tok = embeddedFilesParser.NextTok();
-                     tok != DSN_EOF;
-                     tok = embeddedFilesParser.NextTok() )
+                for( int tok = embeddedFilesParser.NextTok(); tok != DSN_EOF; tok = embeddedFilesParser.NextTok() )
                 {
                     if( tok == DSN_LEFT )
                         depth++;
@@ -3607,11 +3478,11 @@ SCH_SYMBOL* SCH_IO_KICAD_SEXPR_PARSER::parseSchematicSymbol()
     wxCHECK_MSG( CurTok() == T_symbol, nullptr,
                  wxT( "Cannot parse " ) + GetTokenString( CurTok() ) + wxT( " as a symbol." ) );
 
-    T token;
-    wxString libName;
-    SCH_FIELD* field;
+    T                           token;
+    wxString                    libName;
+    SCH_FIELD*                  field;
     std::unique_ptr<SCH_SYMBOL> symbol = std::make_unique<SCH_SYMBOL>();
-    TRANSFORM transform;
+    TRANSFORM                   transform;
     std::set<FIELD_T>           fieldIDsRead;
 
     // We'll reset this if we find a fields_autoplaced token
@@ -3634,8 +3505,8 @@ SCH_SYMBOL* SCH_IO_KICAD_SEXPR_PARSER::parseSchematicSymbol()
 
             if( !IsSymbol( token ) )
             {
-                THROW_PARSE_ERROR( _( "Invalid symbol library name" ), CurSource(), CurLine(),
-                                   CurLineNumber(), CurOffset() );
+                THROW_PARSE_ERROR( _( "Invalid symbol library name" ), CurSource(), CurLine(), CurLineNumber(),
+                                   CurOffset() );
             }
 
             libName = FromUTF8();
@@ -3655,7 +3526,7 @@ SCH_SYMBOL* SCH_IO_KICAD_SEXPR_PARSER::parseSchematicSymbol()
             if( !IsSymbol( token ) && token != T_NUMBER )
                 Expecting( "symbol|number" );
 
-            LIB_ID libId;
+            LIB_ID   libId;
             wxString name = FromUTF8();
             // Some symbol LIB_IDs have the '/' character escaped which can break
             // symbol links.  The '/' character is no longer an illegal LIB_ID character so
@@ -3668,15 +3539,14 @@ SCH_SYMBOL* SCH_IO_KICAD_SEXPR_PARSER::parseSchematicSymbol()
             {
                 if( static_cast<int>( name.size() ) > bad_pos )
                 {
-                    wxString msg = wxString::Format( _( "Symbol %s contains invalid character '%c'" ),
-                                                     name,
-                                                     name[bad_pos] );
+                    wxString msg =
+                            wxString::Format( _( "Symbol %s contains invalid character '%c'" ), name, name[bad_pos] );
 
                     THROW_PARSE_ERROR( msg, CurSource(), CurLine(), CurLineNumber(), CurOffset() );
                 }
 
-                THROW_PARSE_ERROR( _( "Invalid symbol library ID" ), CurSource(), CurLine(),
-                                   CurLineNumber(), CurOffset() );
+                THROW_PARSE_ERROR( _( "Invalid symbol library ID" ), CurSource(), CurLine(), CurLineNumber(),
+                                   CurOffset() );
             }
 
             symbol->SetLibId( libId );
@@ -3689,11 +3559,11 @@ SCH_SYMBOL* SCH_IO_KICAD_SEXPR_PARSER::parseSchematicSymbol()
 
             switch( static_cast<int>( parseDouble( "symbol orientation" ) ) )
             {
-            case 0:    transform = TRANSFORM();                 break;
-            case 90:   transform = TRANSFORM( 0, 1, -1, 0 );    break;
-            case 180:  transform = TRANSFORM( -1, 0, 0, -1 );   break;
-            case 270:  transform = TRANSFORM( 0, -1, 1, 0 );    break;
-            default:   Expecting( "0, 90, 180, or 270" );
+            case 0: transform = TRANSFORM(); break;
+            case 90: transform = TRANSFORM( 0, 1, -1, 0 ); break;
+            case 180: transform = TRANSFORM( -1, 0, 0, -1 ); break;
+            case 270: transform = TRANSFORM( 0, -1, 1, 0 ); break;
+            default: Expecting( "0, 90, 180, or 270" );
             }
 
             symbol->SetTransform( transform );
@@ -3718,7 +3588,7 @@ SCH_SYMBOL* SCH_IO_KICAD_SEXPR_PARSER::parseSchematicSymbol()
             NeedRIGHT();
             break;
 
-        case T_convert:     // Legacy token
+        case T_convert: // Legacy token
         case T_body_style:
             symbol->SetBodyStyle( parseInt( "symbol body style" ) );
             NeedRIGHT();
@@ -3749,9 +3619,7 @@ SCH_SYMBOL* SCH_IO_KICAD_SEXPR_PARSER::parseSchematicSymbol()
             NeedRIGHT();
             break;
 
-        case T_pin_map_override:
-            symbol->SetPinMapOverride( parsePinMapOverride() );
-            break;
+        case T_pin_map_override: symbol->SetPinMapOverride( parsePinMapOverride() ); break;
 
         case T_locked:
             symbol->SetLocked( parseBool() );
@@ -3769,11 +3637,11 @@ SCH_SYMBOL* SCH_IO_KICAD_SEXPR_PARSER::parseSchematicSymbol()
 
             wxString mode = FromUTF8();
 
-            if( mode.IsSameAs( wxT("default"), false ) )
+            if( mode.IsSameAs( wxT( "default" ), false ) )
                 symbol->SetPassthroughMode( SCH_SYMBOL::PASSTHROUGH_MODE::DEFAULT );
-            else if( mode.IsSameAs( wxT("block"), false ) )
+            else if( mode.IsSameAs( wxT( "block" ), false ) )
                 symbol->SetPassthroughMode( SCH_SYMBOL::PASSTHROUGH_MODE::BLOCK );
-            else if( mode.IsSameAs( wxT("force"), false ) )
+            else if( mode.IsSameAs( wxT( "force" ), false ) )
                 symbol->SetPassthroughMode( SCH_SYMBOL::PASSTHROUGH_MODE::FORCE );
             else
                 Expecting( "default, block or force" );
@@ -3840,8 +3708,7 @@ SCH_SYMBOL* SCH_IO_KICAD_SEXPR_PARSER::parseSchematicSymbol()
                     NeedRIGHT();
                     break;
 
-                default:
-                    Expecting( "reference, unit, value or footprint" );
+                default: Expecting( "reference, unit, value or footprint" );
                 }
             }
 
@@ -4002,8 +3869,7 @@ SCH_SYMBOL* SCH_IO_KICAD_SEXPR_PARSER::parseSchematicSymbol()
                                             NeedRIGHT();
                                             break;
 
-                                        default:
-                                            Expecting( "name or value" );
+                                        default: Expecting( "name or value" );
                                         }
                                     }
 
@@ -4026,8 +3892,7 @@ SCH_SYMBOL* SCH_IO_KICAD_SEXPR_PARSER::parseSchematicSymbol()
                             break;
                         }
 
-                        default:
-                            Expecting( "reference, unit, value, footprint, or variant" );
+                        default: Expecting( "reference, unit, value, footprint, or variant" );
                         }
                     }
 
@@ -4100,9 +3965,9 @@ SCH_SYMBOL* SCH_IO_KICAD_SEXPR_PARSER::parseSchematicSymbol()
         case T_pin:
         {
             // Read an alternate pin designation
-            wxString number;
-            KIID     uuid;
-            wxString alt;
+            wxString                     number;
+            KIID                         uuid;
+            wxString                     alt;
             std::map<wxString, wxString> pin_properties;
 
             NeedSYMBOL();
@@ -4145,8 +4010,7 @@ SCH_SYMBOL* SCH_IO_KICAD_SEXPR_PARSER::parseSchematicSymbol()
                     break;
                 }
 
-                default:
-                    Expecting( "alternate or uuid" );
+                default: Expecting( "alternate or uuid" );
                 }
             }
 
@@ -4156,9 +4020,7 @@ SCH_SYMBOL* SCH_IO_KICAD_SEXPR_PARSER::parseSchematicSymbol()
             break;
         }
 
-        case T_custom_property:
-            parseCustomProperty( symbol.get() );
-            break;
+        case T_custom_property: parseCustomProperty( symbol.get() ); break;
 
         default:
             Expecting( "lib_id, lib_name, at, mirror, uuid, exclude_from_sim, on_board, in_bom, dnp, passthrough, "
@@ -4242,7 +4104,7 @@ SCH_BITMAP* SCH_IO_KICAD_SEXPR_PARSER::parseImage()
                 token = NextTok();
             }
 
-            wxMemoryBuffer       buffer = wxBase64Decode( data );
+            wxMemoryBuffer buffer = wxBase64Decode( data );
 
             if( !refImage.ReadImageFile( buffer ) )
                 THROW_IO_ERROR( _( "Failed to read image data." ) );
@@ -4255,9 +4117,7 @@ SCH_BITMAP* SCH_IO_KICAD_SEXPR_PARSER::parseImage()
             NeedRIGHT();
             break;
 
-        case T_custom_property:
-            parseCustomProperty( bitmap.get() );
-            break;
+        case T_custom_property: parseCustomProperty( bitmap.get() ); break;
 
         default: Expecting( "at, rotate, opacity, scale, uuid, data, locked, or custom_property" );
         }
@@ -4292,13 +4152,13 @@ SCH_SHEET* SCH_IO_KICAD_SEXPR_PARSER::parseSheet()
     wxCHECK_MSG( CurTok() == T_sheet, nullptr,
                  wxT( "Cannot parse " ) + GetTokenString( CurTok() ) + wxT( " as a sheet." ) );
 
-    T token;
-    STROKE_PARAMS stroke( schIUScale.MilsToIU( DEFAULT_LINE_WIDTH_MILS ), LINE_STYLE::DEFAULT );
-    FILL_PARAMS fill;
-    SCH_FIELD* field;
-    std::vector<SCH_FIELD> fields;
+    T                          token;
+    STROKE_PARAMS              stroke( schIUScale.MilsToIU( DEFAULT_LINE_WIDTH_MILS ), LINE_STYLE::DEFAULT );
+    FILL_PARAMS                fill;
+    SCH_FIELD*                 field;
+    std::vector<SCH_FIELD>     fields;
     std::unique_ptr<SCH_SHEET> sheet = std::make_unique<SCH_SHEET>();
-    std::set<int> fieldIDsRead;
+    std::set<int>              fieldIDsRead;
 
     // We'll reset this if we find a fields_autoplaced token
     sheet->SetFieldsAutoplaced( AUTOPLACE_NONE );
@@ -4394,9 +4254,7 @@ SCH_SHEET* SCH_IO_KICAD_SEXPR_PARSER::parseSheet()
             delete field;
             break;
 
-        case T_pin:
-            sheet->AddPin( parseSchSheetPin( sheet.get() ) );
-            break;
+        case T_pin: sheet->AddPin( parseSchSheetPin( sheet.get() ) ); break;
 
         case T_instances:
         {
@@ -4456,11 +4314,8 @@ SCH_SHEET* SCH_IO_KICAD_SEXPR_PARSER::parseSheet()
                             else
                             {
                                 // Whitespaces are not permitted
-                                static std::vector<wxString> whitespaces =
-                                        { wxT( "\r" ),
-                                          wxT( "\n" ),
-                                          wxT( "\t" ),
-                                          wxT( " " ) };
+                                static std::vector<wxString> whitespaces = { wxT( "\r" ), wxT( "\n" ), wxT( "\t" ),
+                                                                             wxT( " " ) };
 
                                 for( wxString ch : whitespaces )
                                     instance.m_PageNumber.Replace( ch, wxEmptyString );
@@ -4548,8 +4403,7 @@ SCH_SHEET* SCH_IO_KICAD_SEXPR_PARSER::parseSheet()
                                             NeedRIGHT();
                                             break;
 
-                                        default:
-                                            Expecting( "name or value" );
+                                        default: Expecting( "name or value" );
                                         }
                                     }
 
@@ -4558,7 +4412,8 @@ SCH_SHEET* SCH_IO_KICAD_SEXPR_PARSER::parseSheet()
                                 }
 
                                 default:
-                                    Expecting( "dnp, exclude_from_sim, field, in_bom, in_pos_files, name, or on_board" );
+                                    Expecting(
+                                            "dnp, exclude_from_sim, field, in_bom, in_pos_files, name, or on_board" );
                                 }
 
                                 instance.m_Variants[variant.m_Name] = variant;
@@ -4567,8 +4422,7 @@ SCH_SHEET* SCH_IO_KICAD_SEXPR_PARSER::parseSheet()
                             break;
                         }
 
-                        default:
-                            Expecting( "page or variant" );
+                        default: Expecting( "page or variant" );
                         }
                     }
 
@@ -4580,12 +4434,9 @@ SCH_SHEET* SCH_IO_KICAD_SEXPR_PARSER::parseSheet()
             break;
         }
 
-        case T_custom_property:
-            parseCustomProperty( sheet.get() );
-            break;
+        case T_custom_property: parseCustomProperty( sheet.get() ); break;
 
-        default:
-            Expecting( "at, size, stroke, background, instances, uuid, property, pin, or custom_property" );
+        default: Expecting( "at, size, stroke, background, instances, uuid, property, pin, or custom_property" );
         }
     }
 
@@ -4593,14 +4444,12 @@ SCH_SHEET* SCH_IO_KICAD_SEXPR_PARSER::parseSheet()
 
     if( !FindField( sheet->GetFields(), FIELD_T::SHEET_NAME ) )
     {
-        THROW_PARSE_ERROR( _( "Missing sheet name property" ), CurSource(), CurLine(),
-                           CurLineNumber(), CurOffset() );
+        THROW_PARSE_ERROR( _( "Missing sheet name property" ), CurSource(), CurLine(), CurLineNumber(), CurOffset() );
     }
 
     if( !FindField( sheet->GetFields(), FIELD_T::SHEET_FILENAME ) )
     {
-        THROW_PARSE_ERROR( _( "Missing sheet file property" ), CurSource(), CurLine(),
-                           CurLineNumber(), CurOffset() );
+        THROW_PARSE_ERROR( _( "Missing sheet file property" ), CurSource(), CurLine(), CurLineNumber(), CurOffset() );
     }
 
     return sheet.release();
@@ -4659,12 +4508,9 @@ SCH_JUNCTION* SCH_IO_KICAD_SEXPR_PARSER::parseJunction()
             NeedRIGHT();
             break;
 
-        case T_custom_property:
-            parseCustomProperty( junction.get() );
-            break;
+        case T_custom_property: parseCustomProperty( junction.get() ); break;
 
-        default:
-            Expecting( "at, diameter, color, uuid, locked, or custom_property" );
+        default: Expecting( "at, diameter, color, uuid, locked, or custom_property" );
         }
     }
 
@@ -4705,12 +4551,9 @@ SCH_NO_CONNECT* SCH_IO_KICAD_SEXPR_PARSER::parseNoConnect()
             NeedRIGHT();
             break;
 
-        case T_custom_property:
-            parseCustomProperty( no_connect.get() );
-            break;
+        case T_custom_property: parseCustomProperty( no_connect.get() ); break;
 
-        default:
-            Expecting( "at, uuid, locked, or custom_property" );
+        default: Expecting( "at, uuid, locked, or custom_property" );
         }
     }
 
@@ -4723,8 +4566,8 @@ SCH_BUS_WIRE_ENTRY* SCH_IO_KICAD_SEXPR_PARSER::parseBusEntry()
     wxCHECK_MSG( CurTok() == T_bus_entry, nullptr,
                  wxT( "Cannot parse " ) + GetTokenString( CurTok() ) + wxT( " as a bus entry." ) );
 
-    T token;
-    STROKE_PARAMS stroke( schIUScale.MilsToIU( DEFAULT_LINE_WIDTH_MILS ), LINE_STYLE::DEFAULT );
+    T                                   token;
+    STROKE_PARAMS                       stroke( schIUScale.MilsToIU( DEFAULT_LINE_WIDTH_MILS ), LINE_STYLE::DEFAULT );
     std::unique_ptr<SCH_BUS_WIRE_ENTRY> busEntry = std::make_unique<SCH_BUS_WIRE_ENTRY>();
 
     for( token = NextTok(); token != T_RIGHT; token = NextTok() )
@@ -4768,12 +4611,9 @@ SCH_BUS_WIRE_ENTRY* SCH_IO_KICAD_SEXPR_PARSER::parseBusEntry()
             NeedRIGHT();
             break;
 
-        case T_custom_property:
-            parseCustomProperty( busEntry.get() );
-            break;
+        case T_custom_property: parseCustomProperty( busEntry.get() ); break;
 
-        default:
-            Expecting( "at, size, stroke, uuid, locked, or custom_property" );
+        default: Expecting( "at, size, stroke, uuid, locked, or custom_property" );
         }
     }
 
@@ -4869,12 +4709,9 @@ SCH_SHAPE* SCH_IO_KICAD_SEXPR_PARSER::parseSchPolyLine()
             NeedRIGHT();
             break;
 
-        case T_custom_property:
-            parseCustomProperty( polyline.get() );
-            break;
+        case T_custom_property: parseCustomProperty( polyline.get() ); break;
 
-        default:
-            Expecting( "pts, stroke, fill, start_shape, end_shape, uuid, locked, or custom_property" );
+        default: Expecting( "pts, stroke, fill, start_shape, end_shape, uuid, locked, or custom_property" );
         }
     }
 
@@ -4904,10 +4741,9 @@ SCH_LINE* SCH_IO_KICAD_SEXPR_PARSER::parseLine()
     switch( CurTok() )
     {
     case T_polyline: layer = LAYER_NOTES; break;
-    case T_wire:     layer = LAYER_WIRE;  break;
-    case T_bus:      layer = LAYER_BUS;   break;
-    default:
-        wxCHECK_MSG( false, nullptr, "Cannot parse " + GetTokenString( CurTok() ) + " as a line." );
+    case T_wire: layer = LAYER_WIRE; break;
+    case T_bus: layer = LAYER_BUS; break;
+    default: wxCHECK_MSG( false, nullptr, "Cannot parse " + GetTokenString( CurTok() ) + " as a line." );
     }
 
     std::unique_ptr<SCH_LINE> line = std::make_unique<SCH_LINE>( VECTOR2I(), layer );
@@ -4973,12 +4809,9 @@ SCH_LINE* SCH_IO_KICAD_SEXPR_PARSER::parseLine()
             NeedRIGHT();
             break;
 
-        case T_custom_property:
-            parseCustomProperty( line.get() );
-            break;
+        case T_custom_property: parseCustomProperty( line.get() ); break;
 
-        default:
-            Expecting( "pts, stroke, start_shape, end_shape, uuid, locked, or custom_property" );
+        default: Expecting( "pts, stroke, start_shape, end_shape, uuid, locked, or custom_property" );
         }
     }
 
@@ -4991,12 +4824,12 @@ SCH_SHAPE* SCH_IO_KICAD_SEXPR_PARSER::parseSchArc()
     wxCHECK_MSG( CurTok() == T_arc, nullptr,
                  wxT( "Cannot parse " ) + GetTokenString( CurTok() ) + wxT( " as an arc." ) );
 
-    T             token;
-    VECTOR2I      startPoint;
-    VECTOR2I      midPoint;
-    VECTOR2I      endPoint;
-    STROKE_PARAMS stroke( schIUScale.MilsToIU( DEFAULT_LINE_WIDTH_MILS ), LINE_STYLE::DEFAULT );
-    FILL_PARAMS   fill;
+    T                          token;
+    VECTOR2I                   startPoint;
+    VECTOR2I                   midPoint;
+    VECTOR2I                   endPoint;
+    STROKE_PARAMS              stroke( schIUScale.MilsToIU( DEFAULT_LINE_WIDTH_MILS ), LINE_STYLE::DEFAULT );
+    FILL_PARAMS                fill;
     std::unique_ptr<SCH_SHAPE> arc = std::make_unique<SCH_SHAPE>( SHAPE_T::ARC );
 
     for( token = NextTok(); token != T_RIGHT; token = NextTok() )
@@ -5062,12 +4895,9 @@ SCH_SHAPE* SCH_IO_KICAD_SEXPR_PARSER::parseSchArc()
             NeedRIGHT();
             break;
 
-        case T_custom_property:
-            parseCustomProperty( arc.get() );
-            break;
+        case T_custom_property: parseCustomProperty( arc.get() ); break;
 
-        default:
-            Expecting( "start, mid, end, stroke, fill, start_shape, end_shape, uuid, locked, or custom_property" );
+        default: Expecting( "start, mid, end, stroke, fill, start_shape, end_shape, uuid, locked, or custom_property" );
         }
     }
 
@@ -5082,11 +4912,11 @@ SCH_SHAPE* SCH_IO_KICAD_SEXPR_PARSER::parseSchCircle()
     wxCHECK_MSG( CurTok() == T_circle, nullptr,
                  wxT( "Cannot parse " ) + GetTokenString( CurTok() ) + wxT( " as a circle." ) );
 
-    T             token;
-    VECTOR2I      center;
-    int           radius = 0;
-    STROKE_PARAMS stroke( schIUScale.MilsToIU( DEFAULT_LINE_WIDTH_MILS ), LINE_STYLE::DEFAULT );
-    FILL_PARAMS   fill;
+    T                          token;
+    VECTOR2I                   center;
+    int                        radius = 0;
+    STROKE_PARAMS              stroke( schIUScale.MilsToIU( DEFAULT_LINE_WIDTH_MILS ), LINE_STYLE::DEFAULT );
+    FILL_PARAMS                fill;
     std::unique_ptr<SCH_SHAPE> circle = std::make_unique<SCH_SHAPE>( SHAPE_T::CIRCLE );
 
     for( token = NextTok(); token != T_RIGHT; token = NextTok() )
@@ -5131,12 +4961,9 @@ SCH_SHAPE* SCH_IO_KICAD_SEXPR_PARSER::parseSchCircle()
             NeedRIGHT();
             break;
 
-        case T_custom_property:
-            parseCustomProperty( circle.get() );
-            break;
+        case T_custom_property: parseCustomProperty( circle.get() ); break;
 
-        default:
-            Expecting( "center, radius, stroke, fill, uuid, locked, or custom_property" );
+        default: Expecting( "center, radius, stroke, fill, uuid, locked, or custom_property" );
         }
     }
 
@@ -5152,9 +4979,9 @@ SCH_SHAPE* SCH_IO_KICAD_SEXPR_PARSER::parseSchRectangle()
     wxCHECK_MSG( CurTok() == T_rectangle, nullptr,
                  wxT( "Cannot parse " ) + GetTokenString( CurTok() ) + wxT( " as a rectangle." ) );
 
-    T             token;
-    STROKE_PARAMS stroke( schIUScale.MilsToIU( DEFAULT_LINE_WIDTH_MILS ), LINE_STYLE::DEFAULT );
-    FILL_PARAMS   fill;
+    T                          token;
+    STROKE_PARAMS              stroke( schIUScale.MilsToIU( DEFAULT_LINE_WIDTH_MILS ), LINE_STYLE::DEFAULT );
+    FILL_PARAMS                fill;
     std::unique_ptr<SCH_SHAPE> rectangle = std::make_unique<SCH_SHAPE>( SHAPE_T::RECTANGLE );
 
     for( token = NextTok(); token != T_RIGHT; token = NextTok() )
@@ -5204,12 +5031,9 @@ SCH_SHAPE* SCH_IO_KICAD_SEXPR_PARSER::parseSchRectangle()
             NeedRIGHT();
             break;
 
-        case T_custom_property:
-            parseCustomProperty( rectangle.get() );
-            break;
+        case T_custom_property: parseCustomProperty( rectangle.get() ); break;
 
-        default:
-            Expecting( "start, end, radius, stroke, fill, uuid, locked, or custom_property" );
+        default: Expecting( "start, end, radius, stroke, fill, uuid, locked, or custom_property" );
         }
     }
 
@@ -5222,9 +5046,9 @@ SCH_RULE_AREA* SCH_IO_KICAD_SEXPR_PARSER::parseSchRuleArea()
     wxCHECK_MSG( CurTok() == T_rule_area, nullptr,
                  wxT( "Cannot parse " ) + GetTokenString( CurTok() ) + wxT( " as a rule area." ) );
 
-    T             token;
-    STROKE_PARAMS stroke( schIUScale.MilsToIU( DEFAULT_LINE_WIDTH_MILS ), LINE_STYLE::DEFAULT );
-    FILL_PARAMS   fill;
+    T                              token;
+    STROKE_PARAMS                  stroke( schIUScale.MilsToIU( DEFAULT_LINE_WIDTH_MILS ), LINE_STYLE::DEFAULT );
+    FILL_PARAMS                    fill;
     std::unique_ptr<SCH_RULE_AREA> ruleArea = std::make_unique<SCH_RULE_AREA>();
 
     for( token = NextTok(); token != T_RIGHT; token = NextTok() )
@@ -5239,10 +5063,10 @@ SCH_RULE_AREA* SCH_IO_KICAD_SEXPR_PARSER::parseSchRuleArea()
         case T_polyline:
         {
             std::unique_ptr<SCH_SHAPE> poly( parseSchPolyLine() );
-            SHAPE_POLY_SET& sch_rule_poly = poly->GetPolyShape();
+            SHAPE_POLY_SET&            sch_rule_poly = poly->GetPolyShape();
 
             // The polygon must be closed, it is a schematic closed polyline:
-            sch_rule_poly.Outline(0).SetClosed( true );
+            sch_rule_poly.Outline( 0 ).SetClosed( true );
 
             ruleArea->SetPolyShape( sch_rule_poly );
 
@@ -5280,9 +5104,7 @@ SCH_RULE_AREA* SCH_IO_KICAD_SEXPR_PARSER::parseSchRuleArea()
             NeedRIGHT();
             break;
 
-        case T_custom_property:
-            parseCustomProperty( ruleArea.get() );
-            break;
+        case T_custom_property: parseCustomProperty( ruleArea.get() ); break;
 
         case T_instances:
             for( token = NextTok(); token != T_RIGHT; token = NextTok() )
@@ -5351,8 +5173,7 @@ SCH_RULE_AREA* SCH_IO_KICAD_SEXPR_PARSER::parseSchRuleArea()
                                 NeedRIGHT();
                                 break;
 
-                            default:
-                                Expecting( "name, dnp, exclude_from_sim, or in_bom" );
+                            default: Expecting( "name, dnp, exclude_from_sim, or in_bom" );
                             }
                         }
 
@@ -5380,9 +5201,9 @@ SCH_SHAPE* SCH_IO_KICAD_SEXPR_PARSER::parseSchBezier()
     wxCHECK_MSG( CurTok() == T_bezier, nullptr,
                  wxT( "Cannot parse " ) + GetTokenString( CurTok() ) + wxT( " as a bezier." ) );
 
-    T             token;
-    STROKE_PARAMS stroke( schIUScale.MilsToIU( DEFAULT_LINE_WIDTH_MILS ), LINE_STYLE::DEFAULT );
-    FILL_PARAMS   fill;
+    T                          token;
+    STROKE_PARAMS              stroke( schIUScale.MilsToIU( DEFAULT_LINE_WIDTH_MILS ), LINE_STYLE::DEFAULT );
+    FILL_PARAMS                fill;
     std::unique_ptr<SCH_SHAPE> bezier = std::make_unique<SCH_SHAPE>( SHAPE_T::BEZIER );
 
     for( token = NextTok(); token != T_RIGHT; token = NextTok() )
@@ -5398,7 +5219,7 @@ SCH_SHAPE* SCH_IO_KICAD_SEXPR_PARSER::parseSchBezier()
         {
             int ii = 0;
 
-            for( token = NextTok();  token != T_RIGHT;  token = NextTok(), ++ii )
+            for( token = NextTok(); token != T_RIGHT; token = NextTok(), ++ii )
             {
                 if( token != T_LEFT )
                     Expecting( T_LEFT );
@@ -5410,17 +5231,17 @@ SCH_SHAPE* SCH_IO_KICAD_SEXPR_PARSER::parseSchBezier()
 
                 switch( ii )
                 {
-                case 0: bezier->SetStart( parseXY() );    break;
+                case 0: bezier->SetStart( parseXY() ); break;
                 case 1: bezier->SetBezierC1( parseXY() ); break;
                 case 2: bezier->SetBezierC2( parseXY() ); break;
-                case 3: bezier->SetEnd( parseXY() );      break;
-                default: Unexpected( "control point" );   break;
+                case 3: bezier->SetEnd( parseXY() ); break;
+                default: Unexpected( "control point" ); break;
                 }
 
                 NeedRIGHT();
             }
         }
-            break;
+        break;
 
         case T_stroke:
             parseStroke( stroke );
@@ -5461,12 +5282,9 @@ SCH_SHAPE* SCH_IO_KICAD_SEXPR_PARSER::parseSchBezier()
             NeedRIGHT();
             break;
 
-        case T_custom_property:
-            parseCustomProperty( bezier.get() );
-            break;
+        case T_custom_property: parseCustomProperty( bezier.get() ); break;
 
-        default:
-            Expecting( "pts, stroke, fill, start_shape, end_shape, uuid, locked, or custom_property" );
+        default: Expecting( "pts, stroke, fill, start_shape, end_shape, uuid, locked, or custom_property" );
         }
     }
 
@@ -5563,9 +5381,7 @@ void SCH_IO_KICAD_SEXPR_PARSER::parseEllipseBody( SCH_SHAPE* aShape, bool aIsArc
             NeedRIGHT();
             break;
 
-        case T_custom_property:
-            parseCustomProperty( aShape );
-            break;
+        case T_custom_property: parseCustomProperty( aShape ); break;
 
         default:
             Expecting( "center, major_radius, minor_radius, rotation_angle, start_angle, end_angle, "
@@ -5615,14 +5431,13 @@ SCH_TEXT* SCH_IO_KICAD_SEXPR_PARSER::parseSchText()
 
     switch( CurTok() )
     {
-    case T_text:                text = std::make_unique<SCH_TEXT>();            break;
-    case T_label:               text = std::make_unique<SCH_LABEL>();           break;
-    case T_global_label:        text = std::make_unique<SCH_GLOBALLABEL>();     break;
-    case T_hierarchical_label:  text = std::make_unique<SCH_HIERLABEL>();       break;
-    case T_netclass_flag:       text = std::make_unique<SCH_DIRECTIVE_LABEL>(); break;
-    case T_directive_label:     text = std::make_unique<SCH_DIRECTIVE_LABEL>(); break;
-    default:
-        wxCHECK_MSG( false, nullptr, "Cannot parse " + GetTokenString( CurTok() ) + " as text." );
+    case T_text: text = std::make_unique<SCH_TEXT>(); break;
+    case T_label: text = std::make_unique<SCH_LABEL>(); break;
+    case T_global_label: text = std::make_unique<SCH_GLOBALLABEL>(); break;
+    case T_hierarchical_label: text = std::make_unique<SCH_HIERLABEL>(); break;
+    case T_netclass_flag: text = std::make_unique<SCH_DIRECTIVE_LABEL>(); break;
+    case T_directive_label: text = std::make_unique<SCH_DIRECTIVE_LABEL>(); break;
+    default: wxCHECK_MSG( false, nullptr, "Cannot parse " + GetTokenString( CurTok() ) + " as text." );
     }
 
     // We'll reset this if we find a fields_autoplaced token
@@ -5654,11 +5469,14 @@ SCH_TEXT* SCH_IO_KICAD_SEXPR_PARSER::parseSchText()
             {
                 switch( static_cast<int>( label->GetTextAngle().AsDegrees() ) )
                 {
-                case 0:   label->SetSpinStyle( SPIN_STYLE::RIGHT );         break;
-                case 90:  label->SetSpinStyle( SPIN_STYLE::UP );            break;
-                case 180: label->SetSpinStyle( SPIN_STYLE::LEFT );          break;
-                case 270: label->SetSpinStyle( SPIN_STYLE::BOTTOM );        break;
-                default:  wxFAIL; label->SetSpinStyle( SPIN_STYLE::RIGHT ); break;
+                case 0: label->SetSpinStyle( SPIN_STYLE::RIGHT ); break;
+                case 90: label->SetSpinStyle( SPIN_STYLE::UP ); break;
+                case 180: label->SetSpinStyle( SPIN_STYLE::LEFT ); break;
+                case 270: label->SetSpinStyle( SPIN_STYLE::BOTTOM ); break;
+                default:
+                    wxFAIL;
+                    label->SetSpinStyle( SPIN_STYLE::RIGHT );
+                    break;
                 }
             }
 
@@ -5676,15 +5494,15 @@ SCH_TEXT* SCH_IO_KICAD_SEXPR_PARSER::parseSchText()
 
             switch( token )
             {
-            case T_input:          label->SetShape( LABEL_FLAG_SHAPE::L_INPUT );        break;
-            case T_output:         label->SetShape( LABEL_FLAG_SHAPE::L_OUTPUT );       break;
-            case T_bidirectional:  label->SetShape( LABEL_FLAG_SHAPE::L_BIDI );         break;
-            case T_tri_state:      label->SetShape( LABEL_FLAG_SHAPE::L_TRISTATE );     break;
-            case T_passive:        label->SetShape( LABEL_FLAG_SHAPE::L_UNSPECIFIED );  break;
-            case T_dot:            label->SetShape( LABEL_FLAG_SHAPE::F_DOT );          break;
-            case T_round:          label->SetShape( LABEL_FLAG_SHAPE::F_ROUND );        break;
-            case T_diamond:        label->SetShape( LABEL_FLAG_SHAPE::F_DIAMOND );      break;
-            case T_rectangle:      label->SetShape( LABEL_FLAG_SHAPE::F_RECTANGLE );    break;
+            case T_input: label->SetShape( LABEL_FLAG_SHAPE::L_INPUT ); break;
+            case T_output: label->SetShape( LABEL_FLAG_SHAPE::L_OUTPUT ); break;
+            case T_bidirectional: label->SetShape( LABEL_FLAG_SHAPE::L_BIDI ); break;
+            case T_tri_state: label->SetShape( LABEL_FLAG_SHAPE::L_TRISTATE ); break;
+            case T_passive: label->SetShape( LABEL_FLAG_SHAPE::L_UNSPECIFIED ); break;
+            case T_dot: label->SetShape( LABEL_FLAG_SHAPE::F_DOT ); break;
+            case T_round: label->SetShape( LABEL_FLAG_SHAPE::F_ROUND ); break;
+            case T_diamond: label->SetShape( LABEL_FLAG_SHAPE::F_DIAMOND ); break;
+            case T_rectangle: label->SetShape( LABEL_FLAG_SHAPE::F_RECTANGLE ); break;
             default:
                 Expecting( "input, output, bidirectional, tri_state, passive, dot, round, diamond"
                            "or rectangle" );
@@ -5704,7 +5522,7 @@ SCH_TEXT* SCH_IO_KICAD_SEXPR_PARSER::parseSchText()
             label->SetPinLength( parseInternalUnits( "pin length" ) );
             NeedRIGHT();
         }
-            break;
+        break;
 
         case T_fields_autoplaced:
             if( parseMaybeAbsentBool( true ) )
@@ -5719,7 +5537,7 @@ SCH_TEXT* SCH_IO_KICAD_SEXPR_PARSER::parseSchText()
             text->SetVisible( true );
             break;
 
-        case T_iref:    // legacy format; current is a T_property (aka SCH_FIELD)
+        case T_iref: // legacy format; current is a T_property (aka SCH_FIELD)
             if( text->Type() == SCH_GLOBAL_LABEL_T )
             {
                 SCH_GLOBALLABEL* label = static_cast<SCH_GLOBALLABEL*>( text.get() );
@@ -5765,12 +5583,9 @@ SCH_TEXT* SCH_IO_KICAD_SEXPR_PARSER::parseSchText()
             NeedRIGHT();
             break;
 
-        case T_custom_property:
-            parseCustomProperty( text.get() );
-            break;
+        case T_custom_property: parseCustomProperty( text.get() ); break;
 
-        default:
-            Expecting( "at, shape, iref, uuid, effects, locked, or custom_property" );
+        default: Expecting( "at, shape, iref, uuid, effects, locked, or custom_property" );
         }
     }
 
@@ -5843,12 +5658,12 @@ void SCH_IO_KICAD_SEXPR_PARSER::parseSchTextBoxContent( SCH_TEXTBOX* aTextBox )
             NeedRIGHT();
             break;
 
-        case T_start:       // Legacy token during 6.99 development; fails to handle angle
+        case T_start: // Legacy token during 6.99 development; fails to handle angle
             pos = parseXY();
             NeedRIGHT();
             break;
 
-        case T_end:         // Legacy token during 6.99 development; fails to handle angle
+        case T_end: // Legacy token during 6.99 development; fails to handle angle
             end = parseXY();
             foundEnd = true;
             NeedRIGHT();
@@ -5902,9 +5717,7 @@ void SCH_IO_KICAD_SEXPR_PARSER::parseSchTextBoxContent( SCH_TEXTBOX* aTextBox )
             NeedRIGHT();
             break;
 
-        case T_effects:
-            parseEDA_TEXT( static_cast<EDA_TEXT*>( aTextBox ), false );
-            break;
+        case T_effects: parseEDA_TEXT( static_cast<EDA_TEXT*>( aTextBox ), false ); break;
 
         case T_uuid:
             NeedSYMBOL();
@@ -5917,9 +5730,7 @@ void SCH_IO_KICAD_SEXPR_PARSER::parseSchTextBoxContent( SCH_TEXTBOX* aTextBox )
             NeedRIGHT();
             break;
 
-        case T_custom_property:
-            parseCustomProperty( aTextBox );
-            break;
+        case T_custom_property: parseCustomProperty( aTextBox ); break;
 
         default:
             if( dynamic_cast<SCH_TABLECELL*>( aTextBox ) != nullptr )
@@ -5954,10 +5765,10 @@ SCH_TABLE* SCH_IO_KICAD_SEXPR_PARSER::parseSchTable()
     wxCHECK_MSG( CurTok() == T_table, nullptr,
                  wxT( "Cannot parse " ) + GetTokenString( CurTok() ) + wxT( " as a table." ) );
 
-    T             token;
-    int           defaultLineWidth = schIUScale.MilsToIU( DEFAULT_LINE_WIDTH_MILS );
-    STROKE_PARAMS borderStroke( defaultLineWidth, LINE_STYLE::DEFAULT );
-    STROKE_PARAMS separatorsStroke( defaultLineWidth, LINE_STYLE::DEFAULT );
+    T                          token;
+    int                        defaultLineWidth = schIUScale.MilsToIU( DEFAULT_LINE_WIDTH_MILS );
+    STROKE_PARAMS              borderStroke( defaultLineWidth, LINE_STYLE::DEFAULT );
+    STROKE_PARAMS              separatorsStroke( defaultLineWidth, LINE_STYLE::DEFAULT );
     std::unique_ptr<SCH_TABLE> table = std::make_unique<SCH_TABLE>( defaultLineWidth );
 
     for( token = NextTok(); token != T_RIGHT; token = NextTok() )
@@ -6035,9 +5846,7 @@ SCH_TABLE* SCH_IO_KICAD_SEXPR_PARSER::parseSchTable()
                     table->SetBorderStroke( borderStroke );
                     break;
 
-                default:
-                    Expecting( "external, header or stroke" );
-                    break;
+                default: Expecting( "external, header or stroke" ); break;
                 }
             }
 
@@ -6068,9 +5877,7 @@ SCH_TABLE* SCH_IO_KICAD_SEXPR_PARSER::parseSchTable()
                     table->SetSeparatorsStroke( separatorsStroke );
                     break;
 
-                default:
-                    Expecting( "rows, cols, or stroke" );
-                    break;
+                default: Expecting( "rows, cols, or stroke" ); break;
                 }
             }
 
@@ -6087,9 +5894,7 @@ SCH_TABLE* SCH_IO_KICAD_SEXPR_PARSER::parseSchTable()
             NeedRIGHT();
             break;
 
-        case T_custom_property:
-            parseCustomProperty( table.get() );
-            break;
+        case T_custom_property: parseCustomProperty( table.get() ); break;
 
         default:
             Expecting( "columns, col_widths, row_heights, border, separators, uuid, locked, header, cells, "
@@ -6124,10 +5929,10 @@ void SCH_IO_KICAD_SEXPR_PARSER::parseBusAlias( SCH_SCREEN* aScreen )
                  wxT( "Cannot parse " ) + GetTokenString( CurTok() ) + wxT( " as a bus alias." ) );
     wxCHECK( aScreen, /* void */ );
 
-    T token;
+    T                          token;
     std::shared_ptr<BUS_ALIAS> busAlias = std::make_shared<BUS_ALIAS>();
-    wxString alias;
-    wxString member;
+    wxString                   alias;
+    wxString                   member;
 
     NeedSYMBOL();
 
@@ -6179,9 +5984,9 @@ void SCH_IO_KICAD_SEXPR_PARSER::parseSchNetChain()
     NeedSYMBOL();
     wxString name = FromUTF8();
 
-    wxString netClass;
-    COLOR4D  color = COLOR4D::UNSPECIFIED;
-    wxString fromRefDes, fromPinNum, toRefDes, toPinNum;
+    wxString           netClass;
+    COLOR4D            color = COLOR4D::UNSPECIFIED;
+    wxString           fromRefDes, fromPinNum, toRefDes, toPinNum;
     std::set<wxString> memberNets;
 
     for( T tok = NextTok(); tok != T_RIGHT; tok = NextTok() )
@@ -6283,8 +6088,7 @@ void SCH_IO_KICAD_SEXPR_PARSER::parseGroupMembers( GROUP_INFO& aGroupInfo )
 
 void SCH_IO_KICAD_SEXPR_PARSER::parseGroup()
 {
-    wxCHECK_RET( CurTok() == T_group,
-                 wxT( "Cannot parse " ) + GetTokenString( CurTok() ) + wxT( " as PCB_GROUP." ) );
+    wxCHECK_RET( CurTok() == T_group, wxT( "Cannot parse " ) + GetTokenString( CurTok() ) + wxT( " as PCB_GROUP." ) );
 
     T token;
 
@@ -6358,12 +6162,9 @@ void SCH_IO_KICAD_SEXPR_PARSER::parseGroup()
             NeedRIGHT();
             break;
 
-        case T_custom_property:
-            parseCustomProperty( groupInfo.customProperties );
-            break;
+        case T_custom_property: parseCustomProperty( groupInfo.customProperties ); break;
 
-        default:
-            Expecting( "uuid, lib_id, members, locked" );
+        default: Expecting( "uuid, lib_id, members, locked" );
         }
     }
 }
@@ -6374,22 +6175,21 @@ void SCH_IO_KICAD_SEXPR_PARSER::resolveGroups( SCH_SCREEN* aParent )
     if( !aParent )
         return;
 
-    auto getItem =
-            [&]( const KIID& aId )
+    auto getItem = [&]( const KIID& aId )
+    {
+        SCH_ITEM* aItem = nullptr;
+
+        for( SCH_ITEM* item : aParent->Items() )
+        {
+            if( item->m_Uuid == aId )
             {
-                SCH_ITEM* aItem = nullptr;
+                aItem = item;
+                break;
+            }
+        }
 
-                for( SCH_ITEM* item : aParent->Items() )
-                {
-                    if( item->m_Uuid == aId )
-                    {
-                        aItem = item;
-                        break;
-                    }
-                }
-
-                return aItem;
-            };
+        return aItem;
+    };
 
     // Now that we've parsed the other Uuids in the file we can resolve the uuids referred
     // to in the group declarations we saw.

@@ -34,8 +34,8 @@ ROUND_SEGMENT::ROUND_SEGMENT( const ROUND_SEGMENT_2D& aSeg2D, float aZmin, float
     m_radius_squared = m_radius * m_radius;
     m_inv_radius = 1.0f / m_radius;
 
-    m_plane_dir_left  = SFVEC3F( -m_segment.m_Dir.y,  m_segment.m_Dir.x, 0.0f );
-    m_plane_dir_right = SFVEC3F(  m_segment.m_Dir.y, -m_segment.m_Dir.x, 0.0f );
+    m_plane_dir_left = SFVEC3F( -m_segment.m_Dir.y, m_segment.m_Dir.x, 0.0f );
+    m_plane_dir_right = SFVEC3F( m_segment.m_Dir.y, -m_segment.m_Dir.x, 0.0f );
 
     m_bbox.Reset();
 
@@ -48,7 +48,7 @@ ROUND_SEGMENT::ROUND_SEGMENT( const ROUND_SEGMENT_2D& aSeg2D, float aZmin, float
     m_bbox.ScaleNextUp();
     m_centroid = m_bbox.GetCenter();
 
-    m_center_left  = m_centroid + m_plane_dir_left  * m_radius;
+    m_center_left = m_centroid + m_plane_dir_left * m_radius;
     m_center_right = m_centroid + m_plane_dir_right * m_radius;
 
     m_seglen_over_two_squared = ( m_segment.m_Length / 2.0f ) * ( m_segment.m_Length / 2.0f );
@@ -58,15 +58,14 @@ ROUND_SEGMENT::ROUND_SEGMENT( const ROUND_SEGMENT_2D& aSeg2D, float aZmin, float
 bool ROUND_SEGMENT::Intersect( const RAY& aRay, HITINFO& aHitInfo ) const
 {
     // Top / Bottom plane
-    float zPlanePos = aRay.m_dirIsNeg[2]? m_bbox.Max().z : m_bbox.Min().z;
+    float zPlanePos = aRay.m_dirIsNeg[2] ? m_bbox.Max().z : m_bbox.Min().z;
 
     float tPlane = ( zPlanePos - aRay.m_Origin.z ) * aRay.m_InvDir.z;
 
     if( ( tPlane >= aHitInfo.m_tHit ) || ( tPlane < FLT_EPSILON ) )
-        return false;   // Early exit
+        return false; // Early exit
 
-    SFVEC2F planeHitPoint2d( aRay.m_Origin.x + aRay.m_Dir.x * tPlane,
-                             aRay.m_Origin.y + aRay.m_Dir.y * tPlane );
+    SFVEC2F planeHitPoint2d( aRay.m_Origin.x + aRay.m_Dir.x * tPlane, aRay.m_Origin.y + aRay.m_Dir.y * tPlane );
 
     float dSquared = m_segment.DistanceToPointSquared( planeHitPoint2d );
 
@@ -75,8 +74,8 @@ bool ROUND_SEGMENT::Intersect( const RAY& aRay, HITINFO& aHitInfo ) const
         if( tPlane < aHitInfo.m_tHit )
         {
             aHitInfo.m_tHit = tPlane;
-            aHitInfo.m_HitPoint = SFVEC3F( planeHitPoint2d.x, planeHitPoint2d.y,
-                                           aRay.m_Origin.z + aRay.m_Dir.z * tPlane );
+            aHitInfo.m_HitPoint =
+                    SFVEC3F( planeHitPoint2d.x, planeHitPoint2d.y, aRay.m_Origin.z + aRay.m_Dir.z * tPlane );
             aHitInfo.m_HitNormal = SFVEC3F( 0.0f, 0.0f, aRay.m_dirIsNeg[2] ? 1.0f : -1.0f );
             aHitInfo.pHitObject = this;
 
@@ -93,8 +92,7 @@ bool ROUND_SEGMENT::Intersect( const RAY& aRay, HITINFO& aHitInfo ) const
 
     if( normal_dot_ray < 0.0f ) // If the dot is neg, the it hits the plane
     {
-        const float n_dot_ray_origin = glm::dot( m_plane_dir_right,
-                                                 m_center_right - aRay.m_Origin );
+        const float n_dot_ray_origin = glm::dot( m_plane_dir_right, m_center_right - aRay.m_Origin );
         const float t = n_dot_ray_origin / normal_dot_ray;
 
         if( t > 0.0f )
@@ -102,17 +100,15 @@ bool ROUND_SEGMENT::Intersect( const RAY& aRay, HITINFO& aHitInfo ) const
             const SFVEC3F hitP = aRay.at( t );
 
             const SFVEC3F v = hitP - m_center_right;
-            const float len = glm::dot( v, v );
+            const float   len = glm::dot( v, v );
 
-            if( ( len <= m_seglen_over_two_squared ) && ( hitP.z >= m_bbox.Min().z )
-              && ( hitP.z <= m_bbox.Max().z ) )
+            if( ( len <= m_seglen_over_two_squared ) && ( hitP.z >= m_bbox.Min().z ) && ( hitP.z <= m_bbox.Max().z ) )
             {
                 if( t < aHitInfo.m_tHit )
                 {
                     aHitInfo.m_tHit = t;
                     aHitInfo.m_HitPoint = hitP;
-                    aHitInfo.m_HitNormal = SFVEC3F( m_plane_dir_right.x, m_plane_dir_right.y,
-                                                    0.0f );
+                    aHitInfo.m_HitNormal = SFVEC3F( m_plane_dir_right.x, m_plane_dir_right.y, 0.0f );
                     aHitInfo.pHitObject = this;
 
                     m_material->Generate( aHitInfo.m_HitNormal, aRay, aHitInfo );
@@ -130,8 +126,7 @@ bool ROUND_SEGMENT::Intersect( const RAY& aRay, HITINFO& aHitInfo ) const
 
         if( normal_dot_ray < 0.0f ) // If the dot is neg, the it hits the plane
         {
-            const float n_dot_ray_origin = glm::dot( m_plane_dir_left,
-                                                     m_center_left - aRay.m_Origin );
+            const float n_dot_ray_origin = glm::dot( m_plane_dir_left, m_center_left - aRay.m_Origin );
             const float t = n_dot_ray_origin / normal_dot_ray;
 
             if( t > 0.0f )
@@ -139,17 +134,16 @@ bool ROUND_SEGMENT::Intersect( const RAY& aRay, HITINFO& aHitInfo ) const
                 const SFVEC3F hitP = aRay.at( t );
 
                 const SFVEC3F v = hitP - m_center_left;
-                const float len = glm::dot( v, v );
+                const float   len = glm::dot( v, v );
 
                 if( ( len <= m_seglen_over_two_squared ) && ( hitP.z >= m_bbox.Min().z )
-                  && ( hitP.z <= m_bbox.Max().z ) )
+                    && ( hitP.z <= m_bbox.Max().z ) )
                 {
                     if( t < aHitInfo.m_tHit )
                     {
                         aHitInfo.m_tHit = t;
                         aHitInfo.m_HitPoint = hitP;
-                        aHitInfo.m_HitNormal = SFVEC3F( m_plane_dir_left.x, m_plane_dir_left.y,
-                                                        0.0f );
+                        aHitInfo.m_HitNormal = SFVEC3F( m_plane_dir_left.x, m_plane_dir_left.y, 0.0f );
                         aHitInfo.pHitObject = this;
 
                         m_material->Generate( aHitInfo.m_HitNormal, aRay, aHitInfo );
@@ -170,11 +164,9 @@ bool ROUND_SEGMENT::Intersect( const RAY& aRay, HITINFO& aHitInfo ) const
 
     const double p_dot_p_Start = OCx_Start * OCx_Start + OCy_Start * OCy_Start;
 
-    const double a = (double)aRay.m_Dir.x * (double)aRay.m_Dir.x +
-                     (double)aRay.m_Dir.y * (double)aRay.m_Dir.y;
+    const double a = (double) aRay.m_Dir.x * (double) aRay.m_Dir.x + (double) aRay.m_Dir.y * (double) aRay.m_Dir.y;
 
-    const double b_Start = (double)aRay.m_Dir.x * (double)OCx_Start +
-                           (double)aRay.m_Dir.y * (double)OCy_Start;
+    const double b_Start = (double) aRay.m_Dir.x * (double) OCx_Start + (double) aRay.m_Dir.y * (double) OCy_Start;
 
     const double c_Start = p_dot_p_Start - m_radius_squared;
 
@@ -195,9 +187,8 @@ bool ROUND_SEGMENT::Intersect( const RAY& aRay, HITINFO& aHitInfo ) const
 
                 const SFVEC2F hitPoint2D = SFVEC2F( aHitInfo.m_HitPoint.x, aHitInfo.m_HitPoint.y );
 
-                aHitInfo.m_HitNormal =
-                        SFVEC3F( ( hitPoint2D.x - m_segment.m_Start.x ) * m_inv_radius,
-                                 ( hitPoint2D.y - m_segment.m_Start.y ) * m_inv_radius, 0.0f );
+                aHitInfo.m_HitNormal = SFVEC3F( ( hitPoint2D.x - m_segment.m_Start.x ) * m_inv_radius,
+                                                ( hitPoint2D.y - m_segment.m_Start.y ) * m_inv_radius, 0.0f );
 
                 aHitInfo.pHitObject = this;
 
@@ -215,12 +206,11 @@ bool ROUND_SEGMENT::Intersect( const RAY& aRay, HITINFO& aHitInfo ) const
 
     const double p_dot_p_End = OCx_End * OCx_End + OCy_End * OCy_End;
 
-    const double b_End = (double)aRay.m_Dir.x * (double)OCx_End +
-                         (double)aRay.m_Dir.y * (double)OCy_End;
+    const double b_End = (double) aRay.m_Dir.x * (double) OCx_End + (double) aRay.m_Dir.y * (double) OCy_End;
 
     const double c_End = p_dot_p_End - m_radius_squared;
 
-    const float delta_End = (float)(b_End * b_End - a * c_End);
+    const float delta_End = (float) ( b_End * b_End - a * c_End );
 
     if( delta_End > FLT_EPSILON )
     {
@@ -237,9 +227,8 @@ bool ROUND_SEGMENT::Intersect( const RAY& aRay, HITINFO& aHitInfo ) const
 
                 const SFVEC2F hitPoint2D = SFVEC2F( aHitInfo.m_HitPoint.x, aHitInfo.m_HitPoint.y );
 
-                aHitInfo.m_HitNormal =
-                        SFVEC3F( ( hitPoint2D.x - m_segment.m_End.x ) * m_inv_radius,
-                                 ( hitPoint2D.y - m_segment.m_End.y ) * m_inv_radius, 0.0f );
+                aHitInfo.m_HitNormal = SFVEC3F( ( hitPoint2D.x - m_segment.m_End.x ) * m_inv_radius,
+                                                ( hitPoint2D.y - m_segment.m_End.y ) * m_inv_radius, 0.0f );
                 aHitInfo.pHitObject = this;
 
                 m_material->Generate( aHitInfo.m_HitNormal, aRay, aHitInfo );
@@ -258,15 +247,14 @@ bool ROUND_SEGMENT::Intersect( const RAY& aRay, HITINFO& aHitInfo ) const
 bool ROUND_SEGMENT::IntersectP( const RAY& aRay, float aMaxDistance ) const
 {
     // Top / Bottom plane
-    const float zPlanePos = aRay.m_dirIsNeg[2]? m_bbox.Max().z : m_bbox.Min().z;
+    const float zPlanePos = aRay.m_dirIsNeg[2] ? m_bbox.Max().z : m_bbox.Min().z;
 
     const float tPlane = ( zPlanePos - aRay.m_Origin.z ) * aRay.m_InvDir.z;
 
-    if( ( tPlane >= aMaxDistance) || ( tPlane < FLT_EPSILON ) )
-        return false;   // Early exit
+    if( ( tPlane >= aMaxDistance ) || ( tPlane < FLT_EPSILON ) )
+        return false; // Early exit
 
-    const SFVEC2F planeHitPoint2d( aRay.m_Origin.x + aRay.m_Dir.x * tPlane,
-                                   aRay.m_Origin.y + aRay.m_Dir.y * tPlane );
+    const SFVEC2F planeHitPoint2d( aRay.m_Origin.x + aRay.m_Dir.x * tPlane, aRay.m_Origin.y + aRay.m_Dir.y * tPlane );
 
     const float dSquared = m_segment.DistanceToPointSquared( planeHitPoint2d );
 

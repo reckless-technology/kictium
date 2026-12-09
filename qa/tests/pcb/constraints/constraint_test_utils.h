@@ -34,7 +34,7 @@
 
 namespace KI_TEST
 {
-constexpr int MM = 1000000;   // 1 mm in IU (nanometres)
+constexpr int MM = 1000000; // 1 mm in IU (nanometres)
 
 
 inline PCB_SHAPE* addSegment( BOARD& aBoard, const VECTOR2I& aStart, const VECTOR2I& aEnd )
@@ -47,8 +47,8 @@ inline PCB_SHAPE* addSegment( BOARD& aBoard, const VECTOR2I& aStart, const VECTO
 }
 
 
-inline PCB_SHAPE* addBezier( BOARD& aBoard, const VECTOR2I& aStart, const VECTOR2I& aCtrl1,
-                             const VECTOR2I& aCtrl2, const VECTOR2I& aEnd )
+inline PCB_SHAPE* addBezier( BOARD& aBoard, const VECTOR2I& aStart, const VECTOR2I& aCtrl1, const VECTOR2I& aCtrl2,
+                             const VECTOR2I& aEnd )
 {
     PCB_SHAPE* bezier = new PCB_SHAPE( &aBoard, SHAPE_T::BEZIER );
     bezier->SetStart( aStart );
@@ -90,8 +90,7 @@ inline PCB_SHAPE* addCircle( BOARD& aBoard, const VECTOR2I& aCenter, int aRadius
 }
 
 
-inline PCB_SHAPE* addArc( BOARD& aBoard, const VECTOR2I& aStart, const VECTOR2I& aMid,
-                          const VECTOR2I& aEnd )
+inline PCB_SHAPE* addArc( BOARD& aBoard, const VECTOR2I& aStart, const VECTOR2I& aMid, const VECTOR2I& aEnd )
 {
     PCB_SHAPE* arc = new PCB_SHAPE( &aBoard, SHAPE_T::ARC );
     arc->SetArcGeometry( aStart, aMid, aEnd );
@@ -144,7 +143,7 @@ inline double ellipseEquationAt( const PCB_SHAPE* aEllipse, const VECTOR2I& aPos
 
 inline PCB_CONSTRAINT* addConstraint( BOARD& aBoard, PCB_CONSTRAINT_TYPE aType,
                                       const std::vector<CONSTRAINT_MEMBER>& aMembers,
-                                      std::optional<double> aValue = std::nullopt )
+                                      std::optional<double>                 aValue = std::nullopt )
 {
     PCB_CONSTRAINT* c = new PCB_CONSTRAINT( &aBoard, aType );
 

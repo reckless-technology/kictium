@@ -27,13 +27,15 @@
 #include "vrml2_coords.h"
 
 
-WRL2COORDS::WRL2COORDS() : WRL2NODE()
+WRL2COORDS::WRL2COORDS() :
+        WRL2NODE()
 {
     m_Type = WRL2NODES::WRL2_COORDINATE;
 }
 
 
-WRL2COORDS::WRL2COORDS( WRL2NODE* aParent ) : WRL2NODE()
+WRL2COORDS::WRL2COORDS( WRL2NODE* aParent ) :
+        WRL2NODE()
 {
     m_Type = WRL2NODES::WRL2_COORDINATE;
     m_Parent = aParent;
@@ -80,8 +82,9 @@ bool WRL2COORDS::Read( WRLPROC& proc, WRL2BASE* aTopNode )
 
     if( proc.eof() )
     {
-        wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                          " * [INFO] bad file format; unexpected eof %s." ),
+        wxLogTrace( traceVrmlPlugin,
+                    wxT( "%s:%s:%d\n"
+                         " * [INFO] bad file format; unexpected eof %s." ),
                     __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition() );
 
         return false;
@@ -108,9 +111,10 @@ bool WRL2COORDS::Read( WRLPROC& proc, WRL2BASE* aTopNode )
 
     if( !proc.ReadName( glob ) )
     {
-        wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                          "%s" ),
-                    __FILE__, __FUNCTION__, __LINE__ , proc.GetError() );
+        wxLogTrace( traceVrmlPlugin,
+                    wxT( "%s:%s:%d\n"
+                         "%s" ),
+                    __FILE__, __FUNCTION__, __LINE__, proc.GetError() );
 
         return false;
     }
@@ -120,21 +124,22 @@ bool WRL2COORDS::Read( WRLPROC& proc, WRL2BASE* aTopNode )
     {
         if( !proc.ReadMFVec3f( points ) )
         {
-                wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d"
-                                                  " * [INFO] invalid Coordinate point set %s\n"
-                                                  " * [INFO] file: '%s'\n"
-                                                  "%s" ),
-                            __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(),
-                            proc.GetFileName(), proc.GetError() );
+            wxLogTrace( traceVrmlPlugin,
+                        wxT( "%s:%s:%d"
+                             " * [INFO] invalid Coordinate point set %s\n"
+                             " * [INFO] file: '%s'\n"
+                             "%s" ),
+                        __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(), proc.GetFileName(), proc.GetError() );
 
             return false;
         }
     }
     else
     {
-        wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d"
-                                          " * [INFO] invalid Coordinate %s\n"
-                                          " * [INFO] file: '%s'\n" ),
+        wxLogTrace( traceVrmlPlugin,
+                    wxT( "%s:%s:%d"
+                         " * [INFO] invalid Coordinate %s\n"
+                         " * [INFO] file: '%s'\n" ),
                     __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(), proc.GetFileName() );
 
         return false;
@@ -144,8 +149,8 @@ bool WRL2COORDS::Read( WRLPROC& proc, WRL2BASE* aTopNode )
     // For PCBnew exports with top-level scale, skip conversion as coordinates are already correct.
     if( aTopNode->GetApplyUnitConversion() )
     {
-        std::vector< WRLVEC3F >::iterator sP = points.begin();
-        std::vector< WRLVEC3F >::iterator eP = points.end();
+        std::vector<WRLVEC3F>::iterator sP = points.begin();
+        std::vector<WRLVEC3F>::iterator eP = points.end();
 
         while( sP != eP )
         {
@@ -162,9 +167,10 @@ bool WRL2COORDS::Read( WRLPROC& proc, WRL2BASE* aTopNode )
         return true;
     }
 
-    wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d"
-                                      " * [INFO] invalid Coordinate %s (no closing brace)\n"
-                                      " * [INFO] file: '%s'\n" ),
+    wxLogTrace( traceVrmlPlugin,
+                wxT( "%s:%s:%d"
+                     " * [INFO] invalid Coordinate %s (no closing brace)\n"
+                     " * [INFO] file: '%s'\n" ),
                 __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(), proc.GetFileName() );
 
     return false;

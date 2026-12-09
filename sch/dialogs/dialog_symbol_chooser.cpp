@@ -37,25 +37,24 @@ std::mutex DIALOG_SYMBOL_CHOOSER::g_Mutex;
 DIALOG_SYMBOL_CHOOSER::DIALOG_SYMBOL_CHOOSER( SCH_BASE_FRAME* aParent, const LIB_ID* aPreselect,
                                               const SYMBOL_LIBRARY_FILTER* aFilter,
                                               std::vector<PICKED_SYMBOL>&  aHistoryList,
-                                              std::vector<PICKED_SYMBOL>&  aAlreadyPlaced,
-                                              bool aAllowFieldEdits, bool aShowFootprints,
-                                              bool& aCancelled ) :
+                                              std::vector<PICKED_SYMBOL>& aAlreadyPlaced, bool aAllowFieldEdits,
+                                              bool aShowFootprints, bool& aCancelled ) :
         DIALOG_SHIM( aParent, wxID_ANY, _( "Choose Symbol" ), wxDefaultPosition, wxDefaultSize,
                      wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER )
 {
     wxBoxSizer* sizer = new wxBoxSizer( wxVERTICAL );
-    m_chooserPanel = new PANEL_SYMBOL_CHOOSER( aParent, this, aFilter, aHistoryList, aAlreadyPlaced,
-                                               aAllowFieldEdits, aShowFootprints, aCancelled,
-                                               // Accept handler
-                                               [this]()
-                                               {
-                                                   EndModal( wxID_OK );
-                                               },
-                                               // Escape handler
-                                               [this]()
-                                               {
-                                                   EndModal( wxID_CANCEL );
-                                               } );
+    m_chooserPanel = new PANEL_SYMBOL_CHOOSER(
+            aParent, this, aFilter, aHistoryList, aAlreadyPlaced, aAllowFieldEdits, aShowFootprints, aCancelled,
+            // Accept handler
+            [this]()
+            {
+                EndModal( wxID_OK );
+            },
+            // Escape handler
+            [this]()
+            {
+                EndModal( wxID_CANCEL );
+            } );
 
     sizer->Add( m_chooserPanel, 1, wxEXPAND, 5 );
 
@@ -130,7 +129,6 @@ std::vector<std::pair<FIELD_T, wxString>> DIALOG_SYMBOL_CHOOSER::GetFields() con
 {
     return m_chooserPanel->GetFields();
 }
-
 
 
 void DIALOG_SYMBOL_CHOOSER::onLazyLoadUpdate()

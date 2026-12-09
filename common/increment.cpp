@@ -36,7 +36,7 @@ KICOMMON_API bool IncrementString( wxString& name, int aIncrement )
     wxString digits;
     wxString outputFormat;
     wxString outputNumber;
-    int      ii     = name.Len() - 1;
+    int      ii = name.Len() - 1;
     int      dCount = 0;
 
     while( ii >= 0 && !wxIsdigit( name.GetChar( ii ) ) )
@@ -80,8 +80,7 @@ KICOMMON_API bool IncrementString( wxString& name, int aIncrement )
 }
 
 
-std::optional<wxString> STRING_INCREMENTER::Increment( const wxString& aStr, int aDelta,
-                                                       size_t aRightIndex ) const
+std::optional<wxString> STRING_INCREMENTER::Increment( const wxString& aStr, int aDelta, size_t aRightIndex ) const
 {
     if( aStr.IsEmpty() )
         return std::nullopt;
@@ -212,8 +211,7 @@ bool STRING_INCREMENTER::incrementPart( wxString& aPart, STRING_PART_TYPE aType,
         static const wxString alphabetFull = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
         static const wxString alphaNoIOSQXZ = "ABCDEFGHJKLMNPRTUVWY";
 
-        const wxString& alpha =
-                ( m_SkipIOSQXZ & !containsIOSQXZ( aPart ) ) ? alphaNoIOSQXZ : alphabetFull;
+        const wxString& alpha = ( m_SkipIOSQXZ & !containsIOSQXZ( aPart ) ) ? alphaNoIOSQXZ : alphabetFull;
 
         int index = IndexFromAlphabetic( upper, alpha );
 
@@ -269,8 +267,7 @@ KICOMMON_API int IndexFromAlphabetic( const wxString& aStr, const wxString& aAlp
 }
 
 
-wxString KICOMMON_API AlphabeticFromIndex( size_t aN, const wxString& aAlphabet,
-                                           bool aZeroBasedNonUnitCols )
+wxString KICOMMON_API AlphabeticFromIndex( size_t aN, const wxString& aAlphabet, bool aZeroBasedNonUnitCols )
 {
     wxString  itemNum;
     bool      firstRound = true;

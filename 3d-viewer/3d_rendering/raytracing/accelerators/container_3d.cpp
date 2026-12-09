@@ -52,7 +52,7 @@ CONTAINER_3D_BASE::~CONTAINER_3D_BASE()
 }
 
 
-void CONTAINER_3D_BASE::ConvertTo( std::vector<const OBJECT_3D*> &aOutVector ) const
+void CONTAINER_3D_BASE::ConvertTo( std::vector<const OBJECT_3D*>& aOutVector ) const
 {
     aOutVector.resize( m_objects.size() );
 
@@ -69,9 +69,8 @@ void CONTAINER_3D_BASE::ConvertTo( std::vector<const OBJECT_3D*> &aOutVector ) c
 }
 
 
-bool CONTAINER_3D::Intersect( const RAY &aRay, HITINFO &aHitInfo ) const
+bool CONTAINER_3D::Intersect( const RAY& aRay, HITINFO& aHitInfo ) const
 {
-
     if( !m_bbox.Intersect( aRay ) )
         return false;
 
@@ -79,7 +78,7 @@ bool CONTAINER_3D::Intersect( const RAY &aRay, HITINFO &aHitInfo ) const
 
     for( const OBJECT_3D* object : m_objects )
     {
-        if( object->Intersect( aRay, aHitInfo) )
+        if( object->Intersect( aRay, aHitInfo ) )
             hitted = true;
     }
 
@@ -87,7 +86,7 @@ bool CONTAINER_3D::Intersect( const RAY &aRay, HITINFO &aHitInfo ) const
 }
 
 
-bool CONTAINER_3D::IntersectP( const RAY &aRay, float aMaxDistance ) const
+bool CONTAINER_3D::IntersectP( const RAY& aRay, float aMaxDistance ) const
 {
     for( const OBJECT_3D* object : m_objects )
     {

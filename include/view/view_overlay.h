@@ -39,7 +39,6 @@ class VIEW;
 class GAL_API VIEW_OVERLAY : public VIEW_ITEM
 {
 public:
-
     VIEW_OVERLAY();
     virtual ~VIEW_OVERLAY();
 
@@ -73,8 +72,8 @@ public:
 
     void Clear();
 
-    virtual const BOX2I ViewBBox() const override;
-    virtual void ViewDraw( int aLayer, VIEW *aView ) const override;
+    virtual const BOX2I      ViewBBox() const override;
+    virtual void             ViewDraw( int aLayer, VIEW* aView ) const override;
     virtual std::vector<int> ViewGetLayers() const override;
 
     // Basic shape primitives
@@ -82,8 +81,7 @@ public:
     void Line( const SEG& aSeg );
     void Segment( const VECTOR2D& aStartPoint, const VECTOR2D& aEndPoint, double aWidth );
     void Circle( const VECTOR2D& aCenterPoint, double aRadius );
-    void Arc( const VECTOR2D& aCenterPoint, double aRadius, const EDA_ANGLE& aStartAngle,
-              const EDA_ANGLE& aEndAngle );
+    void Arc( const VECTOR2D& aCenterPoint, double aRadius, const EDA_ANGLE& aStartAngle, const EDA_ANGLE& aEndAngle );
     void Rectangle( const VECTOR2D& aStartPoint, const VECTOR2D& aEndPoint );
     void Cross( const VECTOR2D& aP, int aSize );
 
@@ -116,4 +114,3 @@ private:
 };
 
 } // namespace KIGFX
-

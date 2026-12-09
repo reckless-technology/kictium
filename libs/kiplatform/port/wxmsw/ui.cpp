@@ -45,9 +45,7 @@ bool KIPLATFORM::UI::IsDarkTheme()
     wxColour bg = wxSystemSettings::GetColour( wxSYS_COLOUR_WINDOW );
 
     // Weighted W3C formula
-    double brightness = ( bg.Red() / 255.0 ) * 0.299 +
-        ( bg.Green() / 255.0 ) * 0.587 +
-        ( bg.Blue() / 255.0 ) * 0.117;
+    double brightness = ( bg.Red() / 255.0 ) * 0.299 + ( bg.Green() / 255.0 ) * 0.587 + ( bg.Blue() / 255.0 ) * 0.117;
 
     return brightness < 0.5;
 #endif
@@ -81,9 +79,9 @@ void KIPLATFORM::UI::ForceFocus( wxWindow* aWindow )
 
 bool KIPLATFORM::UI::IsWindowActive( wxWindow* aWindow )
 {
-    if(! aWindow )
+    if( !aWindow )
     {
-	    return false;
+        return false;
     }
 
     return ( aWindow->GetHWND() == GetForegroundWindow() );
@@ -144,10 +142,8 @@ bool KIPLATFORM::UI::IsStockCursorOk( wxStockCursor aCursor )
     {
     case wxCURSOR_BULLSEYE:
     case wxCURSOR_HAND:
-    case wxCURSOR_ARROW:
-        return true;
-    default:
-        return false;
+    case wxCURSOR_ARROW: return true;
+    default: return false;
     }
 }
 
@@ -234,7 +230,7 @@ bool KIPLATFORM::UI::WarpPointer( wxWindow* aWindow, int aX, int aY )
 
 void KIPLATFORM::UI::ImmControl( wxWindow* aWindow, bool aEnable )
 {
-    if ( !aEnable )
+    if( !aEnable )
     {
         ImmAssociateContext( aWindow->GetHWND(), NULL );
     }
@@ -300,8 +296,7 @@ void KIPLATFORM::UI::SetWMClass( wxWindow*, const wxString& )
 }
 
 
-void KIPLATFORM::UI::GetNativeWindowHandles( wxWindow* aWindow, void** aHandle, void** aDisplay,
-                                              int* aDisplayType )
+void KIPLATFORM::UI::GetNativeWindowHandles( wxWindow* aWindow, void** aHandle, void** aDisplay, int* aDisplayType )
 {
     *aHandle = nullptr;
     *aDisplay = nullptr;

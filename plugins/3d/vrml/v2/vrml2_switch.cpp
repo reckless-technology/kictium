@@ -27,14 +27,16 @@
 #include "plugins/3dapi/ifsg_all.h"
 
 
-WRL2SWITCH::WRL2SWITCH() : WRL2NODE()
+WRL2SWITCH::WRL2SWITCH() :
+        WRL2NODE()
 {
     m_Type = WRL2NODES::WRL2_SWITCH;
     whichChoice = -1;
 }
 
 
-WRL2SWITCH::WRL2SWITCH( WRL2NODE* aParent ) : WRL2NODE()
+WRL2SWITCH::WRL2SWITCH( WRL2NODE* aParent ) :
+        WRL2NODE()
 {
     m_Type = WRL2NODES::WRL2_SWITCH;
     m_Parent = aParent;
@@ -78,8 +80,9 @@ bool WRL2SWITCH::Read( WRLPROC& proc, WRL2BASE* aTopNode )
 
     if( proc.eof() )
     {
-        wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                          " * [INFO] bad file format; unexpected eof %s." ),
+        wxLogTrace( traceVrmlPlugin,
+                    wxT( "%s:%s:%d\n"
+                         " * [INFO] bad file format; unexpected eof %s." ),
                     __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition() );
 
         return false;
@@ -108,9 +111,10 @@ bool WRL2SWITCH::Read( WRLPROC& proc, WRL2BASE* aTopNode )
 
         if( !proc.ReadName( glob ) )
         {
-            wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                              "%s" ),
-                        __FILE__, __FUNCTION__, __LINE__ , proc.GetError() );
+            wxLogTrace( traceVrmlPlugin,
+                        wxT( "%s:%s:%d\n"
+                             "%s" ),
+                        __FILE__, __FUNCTION__, __LINE__, proc.GetError() );
 
             return false;
         }
@@ -122,12 +126,13 @@ bool WRL2SWITCH::Read( WRLPROC& proc, WRL2BASE* aTopNode )
         {
             if( !proc.ReadSFInt( whichChoice ) )
             {
-                wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                                  " * [INFO] invalid whichChoice %s\n"
-                                                  " * [INFO] file: '%s'\n"
-                                                  "%s" ),
-                            __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(),
-                            proc.GetFileName(), proc.GetError() );
+                wxLogTrace( traceVrmlPlugin,
+                            wxT( "%s:%s:%d\n"
+                                 " * [INFO] invalid whichChoice %s\n"
+                                 " * [INFO] file: '%s'\n"
+                                 "%s" ),
+                            __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(), proc.GetFileName(),
+                            proc.GetError() );
 
                 return false;
             }
@@ -143,12 +148,11 @@ bool WRL2SWITCH::Read( WRLPROC& proc, WRL2BASE* aTopNode )
                         wxT( "%s:%s:%d\n"
                              " * [INFO] invalid Switch %s.\n"
                              " * [INFO] file: '%s'\n" ),
-                        __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(),
-                        proc.GetFileName() );
+                        __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(), proc.GetFileName() );
 
             return false;
         }
-    }   // while( true ) -- reading contents of Switch{}
+    } // while( true ) -- reading contents of Switch{}
 
     return true;
 }
@@ -186,8 +190,9 @@ bool WRL2SWITCH::readChildren( WRLPROC& proc, WRL2BASE* aTopNode )
 
     if( proc.eof() )
     {
-        wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                          " * [INFO] bad file format; unexpected eof %s." ),
+        wxLogTrace( traceVrmlPlugin,
+                    wxT( "%s:%s:%d\n"
+                         " * [INFO] bad file format; unexpected eof %s." ),
                     __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition() );
 
         return false;
@@ -228,7 +233,6 @@ bool WRL2SWITCH::readChildren( WRLPROC& proc, WRL2BASE* aTopNode )
 
         if( proc.Peek() == ',' )
             proc.Pop();
-
     }
 
     return true;
@@ -253,13 +257,15 @@ SGNODE* WRL2SWITCH::TranslateToSG( SGNODE* aParent )
 
     wxCHECK_MSG( aParent && ( ptype == S3D::SGTYPE_TRANSFORM ), nullptr,
                  wxString::Format( wxT( "Switch does not have a Transform parent (parent "
-                                        "ID: %d)." ), ptype ) );
+                                        "ID: %d)." ),
+                                   ptype ) );
 
-    if( whichChoice < 0 || whichChoice >= (int)choices.size() )
+    if( whichChoice < 0 || whichChoice >= (int) choices.size() )
     {
         wxLogTrace( traceVrmlPlugin,
                     wxT( " * [INFO] Switch translation: no choice (choices = %zu), "
-                         "whichChoice = %d." ), choices.size(), whichChoice );
+                         "whichChoice = %d." ),
+                    choices.size(), whichChoice );
 
         return nullptr;
     }
@@ -271,11 +277,9 @@ SGNODE* WRL2SWITCH::TranslateToSG( SGNODE* aParent )
     case WRL2NODES::WRL2_SHAPE:
     case WRL2NODES::WRL2_SWITCH:
     case WRL2NODES::WRL2_INLINE:
-    case WRL2NODES::WRL2_TRANSFORM:
-        break;
+    case WRL2NODES::WRL2_TRANSFORM: break;
 
-    default:
-        return nullptr;
+    default: return nullptr;
     }
 
     return choices[whichChoice]->TranslateToSG( aParent );

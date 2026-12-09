@@ -56,12 +56,11 @@ bool SYMBOL_EDITOR_DRAWING_TOOLS::Init()
 {
     SCH_TOOL_BASE::Init();
 
-    auto isDrawingCondition =
-            [] ( const SELECTION& aSel )
-            {
-                SCH_ITEM* item = dynamic_cast<SCH_ITEM*>( aSel.Front() );
-                return item && item->IsNew();
-            };
+    auto isDrawingCondition = []( const SELECTION& aSel )
+    {
+        SCH_ITEM* item = dynamic_cast<SCH_ITEM*>( aSel.Front() );
+        return item && item->IsNew();
+    };
 
     m_menu->GetMenu().AddItem( ACTIONS::finishInteractive, isDrawingCondition, 2 );
 
@@ -73,8 +72,7 @@ int SYMBOL_EDITOR_DRAWING_TOOLS::TwoClickPlace( const TOOL_EVENT& aEvent )
 {
     KICAD_T                 type = aEvent.Parameter<KICAD_T>();
     SYMBOL_EDITOR_SETTINGS* cfg = GetAppSettings<SYMBOL_EDITOR_SETTINGS>( "sch_symbol" );
-    SYMBOL_EDITOR_PIN_TOOL* pinTool = type == SCH_PIN_T ? m_toolMgr->GetTool<SYMBOL_EDITOR_PIN_TOOL>()
-                                                        : nullptr;
+    SYMBOL_EDITOR_PIN_TOOL* pinTool = type == SCH_PIN_T ? m_toolMgr->GetTool<SYMBOL_EDITOR_PIN_TOOL>() : nullptr;
 
     if( m_inTwoClickPlace )
         return 0;
@@ -85,34 +83,32 @@ int SYMBOL_EDITOR_DRAWING_TOOLS::TwoClickPlace( const TOOL_EVENT& aEvent )
     EE_GRID_HELPER        grid( m_toolMgr );
     VECTOR2I              cursorPos;
     bool                  ignorePrimePosition = false;
-    SCH_ITEM*             item   = nullptr;
+    SCH_ITEM*             item = nullptr;
     bool                  isText = aEvent.IsAction( &SCH_ACTIONS::placeSymbolText );
     COMMON_SETTINGS*      common_settings = Pgm().GetCommonSettings();
 
     m_toolMgr->RunAction( ACTIONS::selectionClear );
 
-    TOOL_EVENT         originalEvent = aEvent;          // This can change out from under us when the event loop runs
+    TOOL_EVENT         originalEvent = aEvent; // This can change out from under us when the event loop runs
     SCOPED_TOOL_PUSHER raii( m_frame, originalEvent );
 
-    auto setCursor =
-            [&]()
-            {
-                if( item )
-                    m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::PLACE );
-                else if( isText )
-                    m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::TEXT );
-                else
-                    m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::PENCIL );
-            };
+    auto setCursor = [&]()
+    {
+        if( item )
+            m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::PLACE );
+        else if( isText )
+            m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::TEXT );
+        else
+            m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::PENCIL );
+    };
 
-    auto cleanup =
-            [&] ()
-            {
-                m_toolMgr->RunAction( ACTIONS::selectionClear );
-                m_view->ClearPreview();
-                delete item;
-                item = nullptr;
-            };
+    auto cleanup = [&]()
+    {
+        m_toolMgr->RunAction( ACTIONS::selectionClear );
+        m_view->ClearPreview();
+        delete item;
+        item = nullptr;
+    };
 
     Activate();
     // Must be done after Activate() so that it gets set into the correct context
@@ -143,8 +139,7 @@ int SYMBOL_EDITOR_DRAWING_TOOLS::TwoClickPlace( const TOOL_EVENT& aEvent )
         controls->ForceCursorPosition( true, cursorPos );
 
         // The tool hotkey is interpreted as a click when drawing
-        bool isSyntheticClick = item && evt->IsActivate() && evt->HasPosition()
-                                && evt->Matches( aEvent );
+        bool isSyntheticClick = item && evt->IsActivate() && evt->HasPosition() && evt->Matches( aEvent );
 
         if( evt->IsCancelInteractive() )
         {
@@ -185,9 +180,8 @@ int SYMBOL_EDITOR_DRAWING_TOOLS::TwoClickPlace( const TOOL_EVENT& aEvent )
 
             break;
         }
-        else if( evt->IsClick( BUT_LEFT ) || evt->IsDblClick( BUT_LEFT )
-                || isSyntheticClick
-                || evt->IsAction( &ACTIONS::cursorClick ) || evt->IsAction( &ACTIONS::cursorDblClick ) )
+        else if( evt->IsClick( BUT_LEFT ) || evt->IsDblClick( BUT_LEFT ) || isSyntheticClick
+                 || evt->IsAction( &ACTIONS::cursorClick ) || evt->IsAction( &ACTIONS::cursorDblClick ) )
         {
             LIB_SYMBOL* symbol = m_frame->GetCurSymbol();
 
@@ -239,8 +233,7 @@ int SYMBOL_EDITOR_DRAWING_TOOLS::TwoClickPlace( const TOOL_EVENT& aEvent )
                     break;
                 }
 
-                default:
-                    wxFAIL_MSG( "TwoClickPlace(): unknown type" );
+                default: wxFAIL_MSG( "TwoClickPlace(): unknown type" );
                 }
 
                 // If we started with a hotkey which has a position then warp back to that.
@@ -294,8 +287,7 @@ int SYMBOL_EDITOR_DRAWING_TOOLS::TwoClickPlace( const TOOL_EVENT& aEvent )
                     commit.Push( _( "Draw Text" ) );
                     break;
 
-                default:
-                    wxFAIL_MSG( "TwoClickPlace(): unknown type" );
+                default: wxFAIL_MSG( "TwoClickPlace(): unknown type" );
                 }
 
                 item = nullptr;
@@ -316,7 +308,7 @@ int SYMBOL_EDITOR_DRAWING_TOOLS::TwoClickPlace( const TOOL_EVENT& aEvent )
             if( evt->HasParameter() )
                 m_toolMgr->RunSynchronousAction( ACTIONS::increment, &commit, evt->Parameter<ACTIONS::INCREMENT>() );
             else
-                m_toolMgr->RunSynchronousAction( ACTIONS::increment, &commit, ACTIONS::INCREMENT { 1, 0 } );
+                m_toolMgr->RunSynchronousAction( ACTIONS::increment, &commit, ACTIONS::INCREMENT{ 1, 0 } );
         }
         else if( item && ( evt->IsAction( &ACTIONS::refreshPreview ) || evt->IsMotion() ) )
         {
@@ -350,11 +342,10 @@ int SYMBOL_EDITOR_DRAWING_TOOLS::PlaceAnchor( const TOOL_EVENT& aEvent )
     REENTRANCY_GUARD   guard( &m_inPlaceAnchor );
     SCOPED_TOOL_PUSHER raii( m_frame, aEvent );
 
-    auto setCursor =
-            [&]()
-            {
-                m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::BULLSEYE );
-            };
+    auto setCursor = [&]()
+    {
+        m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::BULLSEYE );
+    };
 
     Activate();
     // Must be done after Activate() so that it gets set into the correct context
@@ -371,8 +362,8 @@ int SYMBOL_EDITOR_DRAWING_TOOLS::PlaceAnchor( const TOOL_EVENT& aEvent )
         {
             break;
         }
-        else if( evt->IsClick( BUT_LEFT ) || evt->IsDblClick( BUT_LEFT )
-                || evt->IsAction( &ACTIONS::cursorClick ) || evt->IsAction( &ACTIONS::cursorDblClick ) )
+        else if( evt->IsClick( BUT_LEFT ) || evt->IsDblClick( BUT_LEFT ) || evt->IsAction( &ACTIONS::cursorClick )
+                 || evt->IsAction( &ACTIONS::cursorDblClick ) )
         {
             LIB_SYMBOL* symbol = m_frame->GetCurSymbol();
 
@@ -406,8 +397,8 @@ int SYMBOL_EDITOR_DRAWING_TOOLS::PlaceAnchor( const TOOL_EVENT& aEvent )
 int SYMBOL_EDITOR_DRAWING_TOOLS::RepeatDrawItem( const TOOL_EVENT& aEvent [[maybe_unused]] )
 {
     SYMBOL_EDITOR_PIN_TOOL* pinTool = m_toolMgr->GetTool<SYMBOL_EDITOR_PIN_TOOL>();
-    LIB_SYMBOL*   symbol = m_frame->GetCurSymbol();
-    SCH_PIN*      sourcePin = nullptr;
+    LIB_SYMBOL*             symbol = m_frame->GetCurSymbol();
+    SCH_PIN*                sourcePin = nullptr;
 
     if( !symbol )
         return 0;

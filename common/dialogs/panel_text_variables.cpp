@@ -54,10 +54,11 @@ PANEL_TEXT_VARIABLES::PANEL_TEXT_VARIABLES( wxWindow* aParent, PROJECT* aProject
     m_nameValidator.SetStyle( wxFILTER_EXCLUDE_CHAR_LIST );
     m_nameValidator.SetCharExcludes( wxT( "{}[]()%~<>\"='`;:.,&?/\\|$" ) );
 
-    m_TextVars->PushEventHandler( new GRID_TRICKS( m_TextVars, [this]( wxCommandEvent& aEvent )
-                                                               {
-                                                                   OnAddTextVar( aEvent );
-                                                               } ) );
+    m_TextVars->PushEventHandler( new GRID_TRICKS( m_TextVars,
+                                                   [this]( wxCommandEvent& aEvent )
+                                                   {
+                                                       OnAddTextVar( aEvent );
+                                                   } ) );
     m_TextVars->SetSelectionMode( wxGrid::wxGridSelectionModes::wxGridSelectRows );
 
     // wxFormBuilder doesn't include this event...
@@ -88,8 +89,7 @@ PANEL_TEXT_VARIABLES::~PANEL_TEXT_VARIABLES()
     // Delete the GRID_TRICKS.
     m_TextVars->PopEventHandler( true );
 
-    m_TextVars->Disconnect( wxEVT_GRID_CELL_CHANGING,
-                            wxGridEventHandler( PANEL_TEXT_VARIABLES::OnGridCellChanging ),
+    m_TextVars->Disconnect( wxEVT_GRID_CELL_CHANGING, wxGridEventHandler( PANEL_TEXT_VARIABLES::OnGridCellChanging ),
                             nullptr, this );
 }
 
@@ -133,7 +133,7 @@ void PANEL_TEXT_VARIABLES::AppendTextVar( const wxString& aName, const wxString&
 
     m_TextVars->SetCellValue( i, TV_NAME_COL, aName );
 
-    wxGridCellAttr* nameCellAttr = m_TextVars->GetOrCreateCellAttr( i, TV_NAME_COL );
+    wxGridCellAttr*       nameCellAttr = m_TextVars->GetOrCreateCellAttr( i, TV_NAME_COL );
     wxGridCellTextEditor* nameTextEditor = new GRID_CELL_TEXT_EDITOR();
     nameTextEditor->SetValidator( m_nameValidator );
     nameCellAttr->SetEditor( nameTextEditor );
@@ -167,7 +167,7 @@ bool PANEL_TEXT_VARIABLES::TransferDataFromWindow()
     {
         wxString name = m_TextVars->GetCellValue( row, TV_NAME_COL );
         wxString value = m_TextVars->GetCellValue( row, TV_VALUE_COL );
-        variables[ name ] = value;
+        variables[name] = value;
     }
 
     return true;

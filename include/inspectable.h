@@ -38,9 +38,7 @@ class PROPERTY_BASE;
 class INSPECTABLE
 {
 public:
-    virtual ~INSPECTABLE()
-    {
-    }
+    virtual ~INSPECTABLE() {}
 
     /**
      * Return dynamically-computed properties specific to this object instance
@@ -50,10 +48,7 @@ public:
      * The returned PROPERTY_BASE* pointers are owned by the object and remain
      * valid until the object is destroyed or its property set changes.
      */
-    virtual std::vector<PROPERTY_BASE*> GetDynamicProperties() const
-    {
-        return {};
-    }
+    virtual std::vector<PROPERTY_BASE*> GetDynamicProperties() const { return {}; }
 
     bool Set( PROPERTY_BASE* aProperty, wxAny& aValue, bool aNotify = true );
 

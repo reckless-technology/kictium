@@ -42,27 +42,25 @@ class PCB_DIMENSION_BASE;
 class CADSTAR_PCB_ARCHIVE_LOADER : public CADSTAR_PCB_ARCHIVE_PARSER
 {
 public:
-    explicit CADSTAR_PCB_ARCHIVE_LOADER( wxString              aFilename,
-                                         LAYER_MAPPING_HANDLER aLayerMappingHandler,
-                                         bool                  aLogLayerWarnings,
-                                         PROGRESS_REPORTER*    aProgressReporter,
-                                         REPORTER*             aReporter = nullptr )
-            : CADSTAR_PCB_ARCHIVE_PARSER( aFilename )
+    explicit CADSTAR_PCB_ARCHIVE_LOADER( wxString aFilename, LAYER_MAPPING_HANDLER aLayerMappingHandler,
+                                         bool aLogLayerWarnings, PROGRESS_REPORTER* aProgressReporter,
+                                         REPORTER* aReporter = nullptr ) :
+            CADSTAR_PCB_ARCHIVE_PARSER( aFilename )
     {
-        m_reporter                = aReporter;
-        m_layerMappingHandler     = aLayerMappingHandler;
-        m_logLayerWarnings        = aLogLayerWarnings;
-        m_board                   = nullptr;
-        m_project                 = nullptr;
-        m_designCenter.x          = 0;
-        m_designCenter.y          = 0;
-        m_doneCopperWarning       = false;
+        m_reporter = aReporter;
+        m_layerMappingHandler = aLayerMappingHandler;
+        m_logLayerWarnings = aLogLayerWarnings;
+        m_board = nullptr;
+        m_project = nullptr;
+        m_designCenter.x = 0;
+        m_designCenter.y = 0;
+        m_doneCopperWarning = false;
         m_doneSpacingClassWarning = false;
-        m_doneNetClassWarning     = false;
-        m_doneTearDropWarning     = false;
-        m_numNets                 = 0;
-        m_numCopperLayers         = 0 ;
-        m_progressReporter        = aProgressReporter;
+        m_doneNetClassWarning = false;
+        m_doneTearDropWarning = false;
+        m_numNets = 0;
+        m_numCopperLayers = 0;
+        m_progressReporter = aProgressReporter;
     }
 
 
@@ -126,20 +124,20 @@ private:
     bool                             m_logLayerWarnings;    ///< Used in loadBoardStackup()
     BOARD*                           m_board;
     PROJECT*                         m_project;
-    std::map<LAYER_ID, PCB_LAYER_ID> m_layermap;         ///< Map between Cadstar and KiCad Layers.
-                                                         ///< Populated by loadBoardStackup().
-    std::map<SYMDEF_ID, FOOTPRINT*>  m_libraryMap;       ///< Map between Cadstar and KiCad
-                                                         ///< components in the library. Populated
-                                                         ///< by loadComponentLibrary(). Owns the
-                                                         ///< FOOTPRINT objects.
-    std::map<GROUP_ID, PCB_GROUP*>   m_groupMap;         ///< Map between Cadstar and KiCad
-                                                         ///< groups. Does NOT ownthe PCB_GROUP
-                                                         ///< objects (these should have been
-                                                         ///< loaded to m_board).
-    std::map<COMPONENT_ID, FOOTPRINT*> m_componentMap;   ///< Map between Cadstar and KiCad
-                                                         ///< components on the board. Does NOT own
-                                                         ///< the FOOTPRINT objects (these should
-                                                         ///< have been loaded to m_board).
+    std::map<LAYER_ID, PCB_LAYER_ID> m_layermap;       ///< Map between Cadstar and KiCad Layers.
+                                                       ///< Populated by loadBoardStackup().
+    std::map<SYMDEF_ID, FOOTPRINT*> m_libraryMap;      ///< Map between Cadstar and KiCad
+                                                       ///< components in the library. Populated
+                                                       ///< by loadComponentLibrary(). Owns the
+                                                       ///< FOOTPRINT objects.
+    std::map<GROUP_ID, PCB_GROUP*> m_groupMap;         ///< Map between Cadstar and KiCad
+                                                       ///< groups. Does NOT ownthe PCB_GROUP
+                                                       ///< objects (these should have been
+                                                       ///< loaded to m_board).
+    std::map<COMPONENT_ID, FOOTPRINT*> m_componentMap; ///< Map between Cadstar and KiCad
+                                                       ///< components on the board. Does NOT own
+                                                       ///< the FOOTPRINT objects (these should
+                                                       ///< have been loaded to m_board).
 
     /**
      * Map of pad anchor points (first) to copper pads (second). In the vast majority
@@ -152,29 +150,29 @@ private:
      */
     std::map<SYMDEF_ID, ASSOCIATED_COPPER_PADS> m_librarycopperpads;
 
-    std::map<NET_ID, NETINFO_ITEM*>       m_netMap;      ///< Map between Cadstar and KiCad Nets
+    std::map<NET_ID, NETINFO_ITEM*> m_netMap; ///< Map between Cadstar and KiCad Nets
     std::map<std::tuple<ROUTECODE_ID, NETCLASS_ID, SPACING_CLASS_ID>, std::shared_ptr<NETCLASS>>
-                                 m_netClassMap; ///< Map between Cadstar and KiCad classes
-    std::map<TEMPLATE_ID, ZONE*> m_zonesMap;             ///< Map between Cadstar and KiCad zones
-    std::vector<LAYER_ID> m_powerPlaneLayers;            ///< List of layers that are marked as
-                                                         ///< power plane in CADSTAR. This is used
-                                                         ///< by "loadtemplates"
-    VECTOR2I m_designCenter;                             ///< Used for calculating the required
-                                                         ///< offset to apply to the Cadstar design
-                                                         ///< so that it fits in KiCad canvas
-    std::set<HATCHCODE_ID> m_hatchcodesTested;           ///< Used by checkAndLogHatchCode() to
-                                                         ///< avoid multiple duplicate warnings
-    std::set<PADCODE_ID> m_padcodesTested;               ///< Used by getKiCadPad() to avoid
-                                                         ///< multiple duplicate warnings
-    bool m_doneCopperWarning;                            ///< Used by loadCoppers() to avoid
-                                                         ///< multiple duplicate warnings
-    bool m_doneSpacingClassWarning;                      ///< Used by getKiCadNet() to avoid
-                                                         ///< multiple duplicate warnings
-    bool m_doneNetClassWarning;                          ///< Used by getKiCadNet() to avoid
-                                                         ///< multiple duplicate warnings
+                                 m_netClassMap;      ///< Map between Cadstar and KiCad classes
+    std::map<TEMPLATE_ID, ZONE*> m_zonesMap;         ///< Map between Cadstar and KiCad zones
+    std::vector<LAYER_ID>        m_powerPlaneLayers; ///< List of layers that are marked as
+                                                     ///< power plane in CADSTAR. This is used
+                                                     ///< by "loadtemplates"
+    VECTOR2I m_designCenter;                         ///< Used for calculating the required
+                                                     ///< offset to apply to the Cadstar design
+                                                     ///< so that it fits in KiCad canvas
+    std::set<HATCHCODE_ID> m_hatchcodesTested;       ///< Used by checkAndLogHatchCode() to
+                                                     ///< avoid multiple duplicate warnings
+    std::set<PADCODE_ID> m_padcodesTested;           ///< Used by getKiCadPad() to avoid
+                                                     ///< multiple duplicate warnings
+    bool m_doneCopperWarning;                        ///< Used by loadCoppers() to avoid
+                                                     ///< multiple duplicate warnings
+    bool m_doneSpacingClassWarning;                  ///< Used by getKiCadNet() to avoid
+                                                     ///< multiple duplicate warnings
+    bool m_doneNetClassWarning;                      ///< Used by getKiCadNet() to avoid
+                                                     ///< multiple duplicate warnings
     bool m_doneTearDropWarning;
-    int m_numNets;                                       ///< Number of nets loaded so far
-    int m_numCopperLayers;                               ///< Number of layers in the design
+    int  m_numNets;         ///< Number of nets loaded so far
+    int  m_numCopperLayers; ///< Number of layers in the design
 
 
     // Functions for loading individual elements:
@@ -196,24 +194,20 @@ private:
     void loadTextVariables();
 
     // Helper functions for element loading:
-    void logBoardStackupWarning( const wxString& aCadstarLayerName,
-                                 const PCB_LAYER_ID& aKiCadLayer );
-    void logBoardStackupMessage( const wxString& aCadstarLayerName,
-                                 const PCB_LAYER_ID& aKiCadLayer );
-    void initStackupItem( const LAYER& aCadstarLayer, BOARD_STACKUP_ITEM* aKiCadItem,
-                          int aDielectricSublayer );
+    void logBoardStackupWarning( const wxString& aCadstarLayerName, const PCB_LAYER_ID& aKiCadLayer );
+    void logBoardStackupMessage( const wxString& aCadstarLayerName, const PCB_LAYER_ID& aKiCadLayer );
+    void initStackupItem( const LAYER& aCadstarLayer, BOARD_STACKUP_ITEM* aKiCadItem, int aDielectricSublayer );
     void loadLibraryFigures( const SYMDEF_PCB& aComponent, FOOTPRINT* aFootprint );
     void loadLibraryCoppers( const SYMDEF_PCB& aComponent, FOOTPRINT* aFootprint );
     void loadLibraryAreas( const SYMDEF_PCB& aComponent, FOOTPRINT* aFootprint );
     void loadLibraryPads( const SYMDEF_PCB& aComponent, FOOTPRINT* aFootprint );
     void loadComponentAttributes( const COMPONENT& aComponent, FOOTPRINT* aFootprint );
-    void loadNetTracks( const NET_ID& aCadstarNetID, const NET_PCB::ROUTE& aCadstarRoute,
-                        long aDefaultRouteWidth,
+    void loadNetTracks( const NET_ID& aCadstarNetID, const NET_PCB::ROUTE& aCadstarRoute, long aDefaultRouteWidth,
                         long aStartWidth = std::numeric_limits<long>::max(),
                         long aEndWidth = std::numeric_limits<long>::max() );
 
     /// Load via and return via size
-    int loadNetVia( const NET_ID& aCadstarNetID, const NET_PCB::VIA& aCadstarVia );
+    int  loadNetVia( const NET_ID& aCadstarNetID, const NET_PCB::VIA& aCadstarVia );
     void checkAndLogHatchCode( const HATCHCODE_ID& aCadstarHatchcodeID );
     void applyDimensionSettings( const DIMENSION& aCadstarDim, PCB_DIMENSION_BASE* aKiCadDim );
 
@@ -239,11 +233,9 @@ private:
      */
     void drawCadstarText( const TEXT& aCadstarText, BOARD_ITEM_CONTAINER* aContainer,
                           const GROUP_ID& aCadstarGroupID = wxEmptyString,
-                          const LAYER_ID& aCadstarLayerOverride = wxEmptyString,
-                          const VECTOR2I& aMoveVector = { 0, 0 },
+                          const LAYER_ID& aCadstarLayerOverride = wxEmptyString, const VECTOR2I& aMoveVector = { 0, 0 },
                           double aRotationAngle = 0.0, double aScalingFactor = 1.0,
-                          const VECTOR2I& aTransformCentre = { 0, 0 },
-                          bool aMirrorInvert = false );
+                          const VECTOR2I& aTransformCentre = { 0, 0 }, bool aMirrorInvert = false );
 
     /**
      * @brief
@@ -260,14 +252,11 @@ private:
      * @param aTransformCentre around which all transforms are applied (KiCad coordinates)
      * @param aMirrorInvert if true, mirrors the shapes
      */
-    void drawCadstarShape( const SHAPE& aCadstarShape, const PCB_LAYER_ID& aKiCadLayer,
-                           int aLineThickness, LINE_STYLE aLineStyle, const wxString& aShapeName,
-                           BOARD_ITEM_CONTAINER* aContainer,
-                           const GROUP_ID& aCadstarGroupID = wxEmptyString,
-                           const VECTOR2I& aMoveVector = { 0, 0 },
+    void drawCadstarShape( const SHAPE& aCadstarShape, const PCB_LAYER_ID& aKiCadLayer, int aLineThickness,
+                           LINE_STYLE aLineStyle, const wxString& aShapeName, BOARD_ITEM_CONTAINER* aContainer,
+                           const GROUP_ID& aCadstarGroupID = wxEmptyString, const VECTOR2I& aMoveVector = { 0, 0 },
                            double aRotationAngle = 0.0, double aScalingFactor = 1.0,
-                           const VECTOR2I& aTransformCentre = { 0, 0 },
-                           bool aMirrorInvert = false );
+                           const VECTOR2I& aTransformCentre = { 0, 0 }, bool aMirrorInvert = false );
 
     /**
      * @brief Uses PCB_SHAPEs to draw the cutouts on m_board object
@@ -286,10 +275,8 @@ private:
     void drawCadstarCutoutsAsShapes( const std::vector<CUTOUT>& aCutouts, const PCB_LAYER_ID& aKiCadLayer,
                                      int aLineThickness, BOARD_ITEM_CONTAINER* aContainer,
                                      const GROUP_ID& aCadstarGroupID = wxEmptyString,
-                                     const VECTOR2I& aMoveVector = { 0, 0 },
-                                     double aRotationAngle = 0.0,
-                                     double aScalingFactor = 1.0,
-                                     const VECTOR2I& aTransformCentre = { 0, 0 },
+                                     const VECTOR2I& aMoveVector = { 0, 0 }, double aRotationAngle = 0.0,
+                                     double aScalingFactor = 1.0, const VECTOR2I& aTransformCentre = { 0, 0 },
                                      bool aMirrorInvert = false );
 
     /**
@@ -307,14 +294,11 @@ private:
      * @param aTransformCentre around which all transforms are applied (KiCad coordinates)
      * @param aMirrorInvert if true, mirrors the shape
      */
-    void drawCadstarVerticesAsShapes( const std::vector<VERTEX>& aCadstarVertices,
-                                      const PCB_LAYER_ID& aKiCadLayer,
-                                      int aLineThickness, LINE_STYLE aLineStyle,
-                                      BOARD_ITEM_CONTAINER* aContainer,
+    void drawCadstarVerticesAsShapes( const std::vector<VERTEX>& aCadstarVertices, const PCB_LAYER_ID& aKiCadLayer,
+                                      int aLineThickness, LINE_STYLE aLineStyle, BOARD_ITEM_CONTAINER* aContainer,
                                       const GROUP_ID& aCadstarGroupID = wxEmptyString,
-                                      const VECTOR2I& aMoveVector = { 0, 0 },
-                                      double aRotationAngle = 0.0, double aScalingFactor = 1.0,
-                                      const VECTOR2I& aTransformCentre = { 0, 0 },
+                                      const VECTOR2I& aMoveVector = { 0, 0 }, double aRotationAngle = 0.0,
+                                      double aScalingFactor = 1.0, const VECTOR2I& aTransformCentre = { 0, 0 },
                                       bool aMirrorInvert = false );
 
     /**
@@ -329,14 +313,11 @@ private:
      * @param aMirrorInvert if true, mirrors the shapes
      * @return
      */
-    std::vector<PCB_SHAPE*> getShapesFromVertices( const std::vector<VERTEX>& aCadstarVertices,
-                                                   BOARD_ITEM_CONTAINER* aContainer = nullptr,
-                                                   const GROUP_ID& aCadstarGroupID = wxEmptyString,
-                                                   const VECTOR2I& aMoveVector = { 0, 0 },
-                                                   double aRotationAngle = 0.0,
-                                                   double aScalingFactor = 1.0,
-                                                   const VECTOR2I& aTransformCentre = { 0, 0 },
-                                                   bool aMirrorInvert = false );
+    std::vector<PCB_SHAPE*>
+    getShapesFromVertices( const std::vector<VERTEX>& aCadstarVertices, BOARD_ITEM_CONTAINER* aContainer = nullptr,
+                           const GROUP_ID& aCadstarGroupID = wxEmptyString, const VECTOR2I& aMoveVector = { 0, 0 },
+                           double aRotationAngle = 0.0, double aScalingFactor = 1.0,
+                           const VECTOR2I& aTransformCentre = { 0, 0 }, bool aMirrorInvert = false );
 
     /**
      * @brief Returns a pointer to a PCB_SHAPE object. Caller owns the object.
@@ -352,13 +333,11 @@ private:
      * @param aMirrorInvert if true, mirrors the shapes
      * @return
      */
-    PCB_SHAPE* getShapeFromVertex( const POINT& aCadstarStartPoint,
-                                   const VERTEX& aCadstarVertex,
+    PCB_SHAPE* getShapeFromVertex( const POINT& aCadstarStartPoint, const VERTEX& aCadstarVertex,
                                    BOARD_ITEM_CONTAINER* aContainer = nullptr,
-                                   const GROUP_ID& aCadstarGroupID = wxEmptyString,
-                                   const VECTOR2I& aMoveVector = { 0, 0 },
-                                   double aRotationAngle = 0.0, double aScalingFactor = 1.0,
-                                   const VECTOR2I& aTransformCentre = { 0, 0 },
+                                   const GROUP_ID&       aCadstarGroupID = wxEmptyString,
+                                   const VECTOR2I& aMoveVector = { 0, 0 }, double aRotationAngle = 0.0,
+                                   double aScalingFactor = 1.0, const VECTOR2I& aTransformCentre = { 0, 0 },
                                    bool aMirrorInvert = false );
 
     /**
@@ -385,10 +364,8 @@ private:
      */
     SHAPE_POLY_SET getPolySetFromCadstarShape( const SHAPE& aCadstarShape, int aLineThickness = -1,
                                                BOARD_ITEM_CONTAINER* aContainer = nullptr,
-                                               const VECTOR2I& aMoveVector = { 0, 0 },
-                                               double aRotationAngle = 0.0,
-                                               double aScalingFactor = 1.0,
-                                               const VECTOR2I& aTransformCentre = { 0, 0 },
+                                               const VECTOR2I& aMoveVector = { 0, 0 }, double aRotationAngle = 0.0,
+                                               double aScalingFactor = 1.0, const VECTOR2I& aTransformCentre = { 0, 0 },
                                                bool aMirrorInvert = false );
 
     /**
@@ -411,10 +388,9 @@ private:
      * @return
      */
     std::vector<PCB_TRACK*> makeTracksFromShapes( const std::vector<PCB_SHAPE*>& aShapes,
-                                                  BOARD_ITEM_CONTAINER* aParentContainer,
-                                                  NETINFO_ITEM* aNet = nullptr,
+                                                  BOARD_ITEM_CONTAINER* aParentContainer, NETINFO_ITEM* aNet = nullptr,
                                                   PCB_LAYER_ID aLayerOverride = UNDEFINED_LAYER,
-                                                  int aWidthOverride = -1 );
+                                                  int          aWidthOverride = -1 );
 
     /**
      * @brief Adds a CADSTAR Attribute to a KiCad footprint
@@ -423,9 +399,8 @@ private:
      * @param aFootprint
      * @param aAttributeValue
      */
-    void addAttribute( const ATTRIBUTE_LOCATION& aCadstarAttrLoc,
-                       const ATTRIBUTE_ID& aCadstarAttributeID, FOOTPRINT* aFootprint,
-                       const wxString& aAttributeValue );
+    void addAttribute( const ATTRIBUTE_LOCATION& aCadstarAttrLoc, const ATTRIBUTE_ID& aCadstarAttributeID,
+                       FOOTPRINT* aFootprint, const wxString& aAttributeValue );
 
     /**
      * @brief CADSTAR's Post Processor does an action called "Route Offset" which
@@ -435,8 +410,7 @@ private:
      * @param aRefPoint Reference point to use for determine the angle of the offset
      * @param aOffsetAmount
      */
-    void applyRouteOffset( VECTOR2I* aPointToOffset, const VECTOR2I& aRefPoint,
-                           const long& aOffsetAmount );
+    void applyRouteOffset( VECTOR2I* aPointToOffset, const VECTOR2I& aRefPoint, const long& aOffsetAmount );
 
     /**
      * Apply cadstar textcode parameters to a KiCad text object
@@ -455,13 +429,13 @@ private:
     TEXTCODE   getTextCode( const TEXTCODE_ID& aCadstarTextCodeID );
     VIACODE    getViaCode( const VIACODE_ID& aCadstarViaCodeID );
     wxString   getAttributeName( const ATTRIBUTE_ID& aCadstarAttributeID );
-    wxString   getAttributeValue( const ATTRIBUTE_ID&        aCadstarAttributeID,
+    wxString   getAttributeValue( const ATTRIBUTE_ID&                            aCadstarAttributeID,
                                   const std::map<ATTRIBUTE_ID, ATTRIBUTE_VALUE>& aCadstarAttributeMap );
     LAYER_TYPE getLayerType( const LAYER_ID aCadstarLayerID );
 
     // Helper Functions for obtaining individual elements as KiCad elements:
-    EDA_ANGLE  getHatchCodeAngle( const HATCHCODE_ID& aCadstarHatchcodeID );
-    PAD*       getKiCadPad( const COMPONENT_PAD& aCadstarPad, FOOTPRINT* aParent );
+    EDA_ANGLE getHatchCodeAngle( const HATCHCODE_ID& aCadstarHatchcodeID );
+    PAD*      getKiCadPad( const COMPONENT_PAD& aCadstarPad, FOOTPRINT* aParent );
 
     /**
      * Apply a CADSTAR pad shape to a single layer of a KiCad padstack.
@@ -502,10 +476,7 @@ private:
      * @param aCadstarLength
      * @return
      */
-    int getKiCadOffset( long long aCadstarLength )
-    {
-        return aCadstarLength * KiCadUnitMultiplier;
-    }
+    int getKiCadOffset( long long aCadstarLength ) { return aCadstarLength * KiCadUnitMultiplier; }
 
     /**
      * @brief
@@ -552,10 +523,7 @@ private:
      * @param aCadstarAngle
      * @return
      */
-    double getAngleDegrees( const long long& aCadstarAngle )
-    {
-        return getAngleTenthDegree( aCadstarAngle ) / 10.0;
-    }
+    double getAngleDegrees( const long long& aCadstarAngle ) { return getAngleTenthDegree( aCadstarAngle ) / 10.0; }
 
     /**
      * @brief Searches m_netMap and returns the NETINFO_ITEM pointer if exists. Otherwise
@@ -595,10 +563,7 @@ private:
     LSET getKiCadLayerSet( const LAYER_ID& aCadstarLayerID );
 
 
-    bool isFootprint( BOARD_ITEM_CONTAINER* aContainer )
-    {
-        return aContainer && aContainer->Type() == PCB_FOOTPRINT_T;
-    }
+    bool isFootprint( BOARD_ITEM_CONTAINER* aContainer ) { return aContainer && aContainer->Type() == PCB_FOOTPRINT_T; }
 
 
     void addToGroup( const GROUP_ID& aCadstarGroupID, BOARD_ITEM* aKiCadItem );

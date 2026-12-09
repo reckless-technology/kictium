@@ -67,8 +67,7 @@ namespace KICAD_DIFF
 class PCB_MERGE_APPLIER
 {
 public:
-    PCB_MERGE_APPLIER( const BOARD* aAncestor, const BOARD* aOurs, const BOARD* aTheirs,
-                       MERGE_PLAN aPlan );
+    PCB_MERGE_APPLIER( const BOARD* aAncestor, const BOARD* aOurs, const BOARD* aTheirs, MERGE_PLAN aPlan );
 
     /**
      * Produce the merged board. Returns a unique_ptr; on null indicates a
@@ -81,15 +80,15 @@ public:
      */
     struct REPORT
     {
-        std::size_t itemsTakenOurs    = 0;
-        std::size_t itemsTakenTheirs  = 0;
-        std::size_t itemsMergedProps  = 0;
-        std::size_t itemsDeleted      = 0;
-        std::size_t itemsKept         = 0;
+        std::size_t itemsTakenOurs = 0;
+        std::size_t itemsTakenTheirs = 0;
+        std::size_t itemsMergedProps = 0;
+        std::size_t itemsDeleted = 0;
+        std::size_t itemsKept = 0;
         std::size_t propertiesApplied = 0;
-        std::size_t propertiesFailed  = 0;
+        std::size_t propertiesFailed = 0;
 
-        bool requiresZoneRefill          = false;
+        bool requiresZoneRefill = false;
         bool requiresConnectivityRebuild = false;
 
         /// True iff the applier resolved state that lives in the .kicad_pro
@@ -154,11 +153,9 @@ private:
 
     /// Apply property-level resolutions to a clone of `aOurs` (or `aTheirs`
     /// per PROP_RES). Returns the number of properties successfully applied.
-    std::size_t applyPropertyResolutions( BOARD_ITEM*                             aTarget,
-                                          const std::vector<PROPERTY_RESOLUTION>& aProps,
-                                          const BOARD_ITEM*                       aOurs,
-                                          const BOARD_ITEM*                       aTheirs,
-                                          const BOARD_ITEM*                       aAncestor );
+    std::size_t applyPropertyResolutions( BOARD_ITEM* aTarget, const std::vector<PROPERTY_RESOLUTION>& aProps,
+                                          const BOARD_ITEM* aOurs, const BOARD_ITEM* aTheirs,
+                                          const BOARD_ITEM* aAncestor );
 
 private:
     const BOARD* m_ancestor;

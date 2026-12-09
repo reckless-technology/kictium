@@ -31,8 +31,8 @@ class TEST_SIM_MODEL_SOURCE_PWL_FIXTURE
 public:
     std::string GeneratePwlItemLine( SIM_MODEL::TYPE aType, const std::string& aPwlValue ) const
     {
-        WX_STRING_REPORTER          reporter;
-        std::unique_ptr<SIM_MODEL>  model = SIM_MODEL::Create( aType, {}, reporter );
+        WX_STRING_REPORTER         reporter;
+        std::unique_ptr<SIM_MODEL> model = SIM_MODEL::Create( aType, {}, reporter );
 
         BOOST_REQUIRE( model );
         model->SetParamValue( "pwl", aPwlValue );
@@ -100,8 +100,7 @@ BOOST_AUTO_TEST_CASE( PwlParameterReference )
 
 BOOST_AUTO_TEST_CASE( PwlMixedParamsAndPrefixes )
 {
-    const std::string out = GeneratePwlItemLine( SIM_MODEL::TYPE::V_PWL,
-                                                 "0 0 {t_rise} 1u {t_fall} 0" );
+    const std::string out = GeneratePwlItemLine( SIM_MODEL::TYPE::V_PWL, "0 0 {t_rise} 1u {t_fall} 0" );
     BOOST_TEST_INFO( out );
     BOOST_CHECK( out.find( "{t_rise}" ) != std::string::npos );
     BOOST_CHECK( out.find( "{t_fall}" ) != std::string::npos );
@@ -111,8 +110,7 @@ BOOST_AUTO_TEST_CASE( PwlMixedParamsAndPrefixes )
 
 BOOST_AUTO_TEST_CASE( IpwlPrefixesAndParams )
 {
-    const std::string out = GeneratePwlItemLine( SIM_MODEL::TYPE::I_PWL,
-                                                 "0 0 1u 500m {t_end} 1" );
+    const std::string out = GeneratePwlItemLine( SIM_MODEL::TYPE::I_PWL, "0 0 1u 500m {t_end} 1" );
     BOOST_TEST_INFO( out );
     BOOST_CHECK( out.find( "1u" ) != std::string::npos );
     BOOST_CHECK( out.find( "500m" ) != std::string::npos );
@@ -123,8 +121,7 @@ BOOST_AUTO_TEST_CASE( IpwlPrefixesAndParams )
 BOOST_AUTO_TEST_CASE( PwlBraceExpressionWithSpaces )
 {
     // Brace expressions may contain whitespace; they must not be split by the tokenizer.
-    const std::string out = GeneratePwlItemLine( SIM_MODEL::TYPE::V_PWL,
-                                                 "0 0 {t_start + 1u} 1" );
+    const std::string out = GeneratePwlItemLine( SIM_MODEL::TYPE::V_PWL, "0 0 {t_start + 1u} 1" );
     BOOST_TEST_INFO( out );
     BOOST_CHECK( out.find( "{t_start + 1u}" ) != std::string::npos );
     BOOST_CHECK( out.find( "PWL( )" ) == std::string::npos );
@@ -133,8 +130,7 @@ BOOST_AUTO_TEST_CASE( PwlBraceExpressionWithSpaces )
 
 BOOST_AUTO_TEST_CASE( PwlNestedBraces )
 {
-    const std::string out = GeneratePwlItemLine( SIM_MODEL::TYPE::V_PWL,
-                                                 "0 0 {max( {t_a}, {t_b} )} 1" );
+    const std::string out = GeneratePwlItemLine( SIM_MODEL::TYPE::V_PWL, "0 0 {max( {t_a}, {t_b} )} 1" );
     BOOST_TEST_INFO( out );
     BOOST_CHECK( out.find( "{max( {t_a}, {t_b} )}" ) != std::string::npos );
 }
@@ -144,8 +140,7 @@ BOOST_AUTO_TEST_CASE( PwlBraceMegaPrefix )
 {
     // KiCad's 'M' is mega; ngspice reads 'M' as milli.  A brace expression must rewrite
     // numeric literals so the value matches the same number written outside braces.
-    const std::string out = GeneratePwlItemLine( SIM_MODEL::TYPE::V_PWL,
-                                                 "0 0 {t_start + 1M} 1" );
+    const std::string out = GeneratePwlItemLine( SIM_MODEL::TYPE::V_PWL, "0 0 {t_start + 1M} 1" );
     BOOST_TEST_INFO( out );
     BOOST_CHECK( out.find( "1Meg" ) != std::string::npos );
     BOOST_CHECK( out.find( "1M}" ) == std::string::npos );
@@ -156,8 +151,7 @@ BOOST_AUTO_TEST_CASE( PwlBracePreservesIdentifiersAndOperators )
 {
     // Identifiers, operators, and whitespace inside braces must pass through untouched
     // even when the expression contains numeric literals to rewrite.
-    const std::string out = GeneratePwlItemLine( SIM_MODEL::TYPE::V_PWL,
-                                                 "0 0 {t_start + 1u * scale} 1" );
+    const std::string out = GeneratePwlItemLine( SIM_MODEL::TYPE::V_PWL, "0 0 {t_start + 1u * scale} 1" );
     BOOST_TEST_INFO( out );
     BOOST_CHECK( out.find( "{t_start + 1u * scale}" ) != std::string::npos );
 }
@@ -166,8 +160,7 @@ BOOST_AUTO_TEST_CASE( PwlBracePreservesIdentifiersAndOperators )
 BOOST_AUTO_TEST_CASE( PwlBraceLeavesExistingMegSpelling )
 {
     // A user who already typed ngspice's 'Meg' inside a brace must not see it mangled.
-    const std::string out = GeneratePwlItemLine( SIM_MODEL::TYPE::V_PWL,
-                                                 "0 0 {1Meg + t_start} 1" );
+    const std::string out = GeneratePwlItemLine( SIM_MODEL::TYPE::V_PWL, "0 0 {1Meg + t_start} 1" );
     BOOST_TEST_INFO( out );
     BOOST_CHECK( out.find( "{1Meg + t_start}" ) != std::string::npos );
 }

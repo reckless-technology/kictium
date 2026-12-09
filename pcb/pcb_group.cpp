@@ -51,7 +51,7 @@ PCB_GROUP::PCB_GROUP( BOARD_ITEM* aParent, KICAD_T idtype, PCB_LAYER_ID aLayer )
 {
 }
 
-void PCB_GROUP::Serialize( google::protobuf::Any &aContainer ) const
+void PCB_GROUP::Serialize( google::protobuf::Any& aContainer ) const
 {
     using namespace kiapi::common::types;
     kiapi::board::types::Group group;
@@ -110,7 +110,7 @@ bool PCB_GROUP::DeserializeGroup( const google::protobuf::Any& aContainer, COMMI
 
     for( const kiapi::common::types::KIID& itemId : group.items() )
     {
-        KIID id( itemId.value() );
+        KIID      id( itemId.value() );
         EDA_ITEM* item = board->ResolveItem( id, true );
 
         if( !item && aCommit )
@@ -245,7 +245,7 @@ PCB_GROUP* PCB_GROUP::DeepClone() const
 
 
 PCB_GROUP* PCB_GROUP::DeepDuplicate( bool addToParentGroup, BOARD_COMMIT* aCommit,
-                                    std::map<KIID, KIID>* aKIIDMap ) const
+                                     std::map<KIID, KIID>* aKIIDMap ) const
 {
     PCB_GROUP* newGroup = static_cast<PCB_GROUP*>( Duplicate( addToParentGroup, aCommit ) );
     newGroup->m_items.clear();
@@ -259,8 +259,8 @@ PCB_GROUP* PCB_GROUP::DeepDuplicate( bool addToParentGroup, BOARD_COMMIT* aCommi
         // copy would leave the duplicate referencing the original's members.
         if( member->Type() == PCB_GROUP_T || member->Type() == PCB_GENERATOR_T )
         {
-            newGroup->AddItem( static_cast<PCB_GROUP*>( member )->DeepDuplicate( IGNORE_PARENT_GROUP,
-                                                                                nullptr, aKIIDMap ) );
+            newGroup->AddItem(
+                    static_cast<PCB_GROUP*>( member )->DeepDuplicate( IGNORE_PARENT_GROUP, nullptr, aKIIDMap ) );
         }
         else
         {
@@ -274,8 +274,12 @@ PCB_GROUP* PCB_GROUP::DeepDuplicate( bool addToParentGroup, BOARD_COMMIT* aCommi
                 // Children from ordered vectors so lockstep walk pairs reliably
                 // only unordered group membership above needs clone-time capture
                 std::vector<BOARD_ITEM*> dupeChildren;
-                memberDupe->RunOnChildren( [&]( BOARD_ITEM* aChild ) { dupeChildren.push_back( aChild ); },
-                                           RECURSE_MODE::RECURSE );
+                memberDupe->RunOnChildren(
+                        [&]( BOARD_ITEM* aChild )
+                        {
+                            dupeChildren.push_back( aChild );
+                        },
+                        RECURSE_MODE::RECURSE );
 
                 std::size_t index = 0;
                 orig->RunOnChildren(
@@ -349,7 +353,8 @@ bool PCB_GROUP::HitTest( const VECTOR2I& aPosition [[maybe_unused]], int aAccura
 }
 
 
-bool PCB_GROUP::HitTest( const BOX2I& aRect [[maybe_unused]], bool aContained [[maybe_unused]], int aAccuracy [[maybe_unused]] ) const
+bool PCB_GROUP::HitTest( const BOX2I& aRect [[maybe_unused]], bool aContained [[maybe_unused]],
+                         int aAccuracy [[maybe_unused]] ) const
 {
     // Groups are selected by promoting a selection of one of their children
     return false;
@@ -393,8 +398,7 @@ std::shared_ptr<SHAPE> PCB_GROUP::GetEffectiveShape( PCB_LAYER_ID aLayer, FLASHI
 }
 
 
-INSPECT_RESULT PCB_GROUP::Visit( INSPECTOR aInspector, void* aTestData,
-                                 const std::vector<KICAD_T>& aScanTypes )
+INSPECT_RESULT PCB_GROUP::Visit( INSPECTOR aInspector, void* aTestData, const std::vector<KICAD_T>& aScanTypes )
 {
     for( KICAD_T scanType : aScanTypes )
     {
@@ -507,7 +511,8 @@ void PCB_GROUP::Mirror( const SEG& aAxis )
 }
 
 
-wxString PCB_GROUP::GetItemDescription( UNITS_PROVIDER* aUnitsProvider [[maybe_unused]], bool aFull [[maybe_unused]] ) const
+wxString PCB_GROUP::GetItemDescription( UNITS_PROVIDER* aUnitsProvider [[maybe_unused]],
+                                        bool            aFull [[maybe_unused]] ) const
 {
     if( m_name.empty() )
         return wxString::Format( _( "Unnamed Group, %zu members" ), m_items.size() );
@@ -630,8 +635,8 @@ static struct PCB_GROUP_DESC
 
         const wxString groupTab = _HKI( "Group Properties" );
 
-        propMgr.AddProperty( new PROPERTY<EDA_GROUP, wxString>( _HKI( "Name" ),
-                    &PCB_GROUP::SetName, &PCB_GROUP::GetName ),
-                    groupTab );
+        propMgr.AddProperty(
+                new PROPERTY<EDA_GROUP, wxString>( _HKI( "Name" ), &PCB_GROUP::SetName, &PCB_GROUP::GetName ),
+                groupTab );
     }
 } _PCB_GROUP_DESC;

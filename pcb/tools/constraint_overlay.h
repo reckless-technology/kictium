@@ -74,7 +74,7 @@ public:
     {
         m_badges = aBadges;
         m_selected = aSelected;
-        m_layoutScale = -1.0;   // invalidate the cached layout; the badge set changed
+        m_layoutScale = -1.0; // invalidate the cached layout; the badge set changed
     }
 
     /// Pick preview anchor drawn at constant on screen size like edit handles nullopt draws none
@@ -176,8 +176,7 @@ public:
 
     /// Preview next constraint pick target while authoring a point based constraint
     /// @p aElement is shape or dimension outlined @p aAnchor marks point unless @p aWholeElement niluuid clears
-    bool SetPickPreview( const KIID& aElement, bool aWholeElement,
-                         const std::optional<VECTOR2I>& aAnchor );
+    bool SetPickPreview( const KIID& aElement, bool aWholeElement, const std::optional<VECTOR2I>& aAnchor );
 
     /// Drop any pick preview.
     void ClearPickPreview();
@@ -201,8 +200,7 @@ public:
     /// by BadgeScreenOffset() plus a screen-constant fan-out that de-overlaps badges sharing (or near)
     /// an anchor.  Because it is a pure function of the badge set and @p aWorldPerPx, drawing and
     /// hit-testing call it identically so they can never diverge.
-    static std::vector<VECTOR2D> LayoutBadges( const std::vector<CONSTRAINT_BADGE>& aBadges,
-                                               double aWorldPerPx );
+    static std::vector<VECTOR2D> LayoutBadges( const std::vector<CONSTRAINT_BADGE>& aBadges, double aWorldPerPx );
 
 private:
     /// Redraw the tint and badges from m_lastDiag (no re-solve).
@@ -219,7 +217,7 @@ private:
 
     // Pick preview channel drawn on top of diagnostics tint while authoring a point based constraint
     // m_previewElement is outlined shape a point pick also marks m_previewAnchor
-    KIID                          m_previewElement = niluuid;
-    bool                          m_previewWhole = true;
-    std::optional<VECTOR2I>       m_previewAnchor;
+    KIID                    m_previewElement = niluuid;
+    bool                    m_previewWhole = true;
+    std::optional<VECTOR2I> m_previewAnchor;
 };

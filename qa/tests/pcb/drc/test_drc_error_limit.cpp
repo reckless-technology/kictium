@@ -43,20 +43,20 @@ BOOST_AUTO_TEST_CASE( CapIsExact )
     std::atomic<int> reported( 0 );
 
     engine.SetViolationHandler(
-            [&]( const std::shared_ptr<DRC_ITEM>&, const VECTOR2I&, int,
-                 const std::function<void( PCB_MARKER* )>& )
+            [&]( const std::shared_ptr<DRC_ITEM>&, const VECTOR2I&, int, const std::function<void( PCB_MARKER* )>& )
             {
                 reported.fetch_add( 1 );
             } );
 
     const int code = DRCE_ASSERTION_FAILURE;
 
-    auto emit =
-            [&]()
-            {
-                engine.ReportViolation( DRC_ITEM::Create( code ), VECTOR2I(), 0,
-                                        []( PCB_MARKER* ) {} );
-            };
+    auto emit = [&]()
+    {
+        engine.ReportViolation( DRC_ITEM::Create( code ), VECTOR2I(), 0,
+                                []( PCB_MARKER* )
+                                {
+                                } );
+    };
 
     while( !engine.IsErrorLimitExceeded( code ) )
         emit();
@@ -80,7 +80,9 @@ BOOST_AUTO_TEST_CASE( InitEngineResetsLastErrorCode )
     while( !engine.IsErrorLimitExceeded( DRCE_LAST ) )
     {
         engine.ReportViolation( DRC_ITEM::Create( DRCE_LAST ), VECTOR2I(), 0,
-                                []( PCB_MARKER* ) {} );
+                                []( PCB_MARKER* )
+                                {
+                                } );
     }
 
     BOOST_REQUIRE( engine.IsErrorLimitExceeded( DRCE_LAST ) );

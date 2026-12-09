@@ -36,10 +36,10 @@ const char* PropResToString( PROP_RES aRes )
 {
     switch( aRes )
     {
-    case PROP_RES::OURS:     return "ours";
-    case PROP_RES::THEIRS:   return "theirs";
+    case PROP_RES::OURS: return "ours";
+    case PROP_RES::THEIRS: return "theirs";
     case PROP_RES::ANCESTOR: return "ancestor";
-    case PROP_RES::CUSTOM:   return "custom";
+    case PROP_RES::CUSTOM: return "custom";
     }
 
     return "ours";
@@ -48,10 +48,14 @@ const char* PropResToString( PROP_RES aRes )
 
 PROP_RES PropResFromString( const std::string& aStr )
 {
-    if( aStr == "ours" )     return PROP_RES::OURS;
-    if( aStr == "theirs" )   return PROP_RES::THEIRS;
-    if( aStr == "ancestor" ) return PROP_RES::ANCESTOR;
-    if( aStr == "custom" )   return PROP_RES::CUSTOM;
+    if( aStr == "ours" )
+        return PROP_RES::OURS;
+    if( aStr == "theirs" )
+        return PROP_RES::THEIRS;
+    if( aStr == "ancestor" )
+        return PROP_RES::ANCESTOR;
+    if( aStr == "custom" )
+        return PROP_RES::CUSTOM;
 
     throw std::invalid_argument( "Unknown PROP_RES: " + aStr );
 }
@@ -61,12 +65,12 @@ const char* ItemResToString( ITEM_RES aRes )
 {
     switch( aRes )
     {
-    case ITEM_RES::TAKE_OURS:     return "take_ours";
-    case ITEM_RES::TAKE_THEIRS:   return "take_theirs";
+    case ITEM_RES::TAKE_OURS: return "take_ours";
+    case ITEM_RES::TAKE_THEIRS: return "take_theirs";
     case ITEM_RES::TAKE_ANCESTOR: return "take_ancestor";
-    case ITEM_RES::MERGE_PROPS:   return "merge_props";
+    case ITEM_RES::MERGE_PROPS: return "merge_props";
     case ITEM_RES::DELETE_ITEM: return "delete";
-    case ITEM_RES::KEEP:          return "keep";
+    case ITEM_RES::KEEP: return "keep";
     }
 
     return "keep";
@@ -75,13 +79,18 @@ const char* ItemResToString( ITEM_RES aRes )
 
 ITEM_RES ItemResFromString( const std::string& aStr )
 {
-    if( aStr == "take_ours" )     return ITEM_RES::TAKE_OURS;
-    if( aStr == "take_theirs" )   return ITEM_RES::TAKE_THEIRS;
-    if( aStr == "take_ancestor" ) return ITEM_RES::TAKE_ANCESTOR;
-    if( aStr == "merge_props" )   return ITEM_RES::MERGE_PROPS;
+    if( aStr == "take_ours" )
+        return ITEM_RES::TAKE_OURS;
+    if( aStr == "take_theirs" )
+        return ITEM_RES::TAKE_THEIRS;
+    if( aStr == "take_ancestor" )
+        return ITEM_RES::TAKE_ANCESTOR;
+    if( aStr == "merge_props" )
+        return ITEM_RES::MERGE_PROPS;
     if( aStr == "delete" )
         return ITEM_RES::DELETE_ITEM;
-    if( aStr == "keep" )          return ITEM_RES::KEEP;
+    if( aStr == "keep" )
+        return ITEM_RES::KEEP;
 
     throw std::invalid_argument( "Unknown ITEM_RES: " + aStr );
 }
@@ -90,19 +99,18 @@ ITEM_RES ItemResFromString( const std::string& aStr )
 namespace
 {
 
-void indexChangeTree( const ITEM_CHANGE&                       aChange,
-                      std::map<KIID_PATH, const ITEM_CHANGE*>& aIndex )
-{
-    aIndex[aChange.id] = &aChange;
-
-    for( const ITEM_CHANGE& child : aChange.children )
+    void indexChangeTree( const ITEM_CHANGE& aChange, std::map<KIID_PATH, const ITEM_CHANGE*>& aIndex )
     {
-        // A child without an id, such as a library symbol's field, belongs to its parent's resolution
-        // Indexed, every such child on both sides would collide into one conflict on the document
-        if( !child.id.empty() )
-            indexChangeTree( child, aIndex );
+        aIndex[aChange.id] = &aChange;
+
+        for( const ITEM_CHANGE& child : aChange.children )
+        {
+            // A child without an id, such as a library symbol's field, belongs to its parent's resolution
+            // Indexed, every such child on both sides would collide into one conflict on the document
+            if( !child.id.empty() )
+                indexChangeTree( child, aIndex );
+        }
     }
-}
 
 } // namespace
 
@@ -129,9 +137,8 @@ std::map<wxString, const PROPERTY_DELTA*> IndexPropertiesByName( const ITEM_CHAN
 }
 
 
-PROPERTY_RESOLUTION_OUTCOME ResolvePropertyConflict( const PROPERTY_DELTA* aOurs,
-                                                    const PROPERTY_DELTA* aTheirs,
-                                                    const KICAD_MERGE_ENGINE::OPTIONS& aOptions )
+PROPERTY_RESOLUTION_OUTCOME ResolvePropertyConflict( const PROPERTY_DELTA* aOurs, const PROPERTY_DELTA* aTheirs,
+                                                     const KICAD_MERGE_ENGINE::OPTIONS& aOptions )
 {
     PROPERTY_RESOLUTION_OUTCOME out;
 
@@ -169,7 +176,7 @@ PROPERTY_RESOLUTION_OUTCOME ResolvePropertyConflict( const PROPERTY_DELTA* aOurs
 
     if( aOptions.autoResolveEqualValues && aOurs->after == aTheirs->after )
     {
-        out.kind = PROP_RES::OURS;   // same end value; pick either
+        out.kind = PROP_RES::OURS; // same end value; pick either
         return out;
     }
 
@@ -180,13 +187,13 @@ PROPERTY_RESOLUTION_OUTCOME ResolvePropertyConflict( const PROPERTY_DELTA* aOurs
 
     if( aOptions.preferAutoMerge && baselinesMatch && aOurs->after == aOurs->before )
     {
-        out.kind = PROP_RES::THEIRS;   // ours didn't really change
+        out.kind = PROP_RES::THEIRS; // ours didn't really change
         return out;
     }
 
     if( aOptions.preferAutoMerge && baselinesMatch && aTheirs->after == aTheirs->before )
     {
-        out.kind = PROP_RES::OURS;   // theirs didn't really change
+        out.kind = PROP_RES::OURS; // theirs didn't really change
         return out;
     }
 
@@ -206,8 +213,8 @@ bool PROPERTY_RESOLUTION::operator==( const PROPERTY_RESOLUTION& aOther ) const
 nlohmann::json PROPERTY_RESOLUTION::ToJson() const
 {
     nlohmann::json j;
-    j["name"]  = name;
-    j["kind"]  = PropResToString( kind );
+    j["name"] = name;
+    j["kind"] = PropResToString( kind );
 
     if( kind == PROP_RES::CUSTOM )
         j["custom"] = customValue.ToJson();
@@ -238,7 +245,7 @@ bool ITEM_RESOLUTION::operator==( const ITEM_RESOLUTION& aOther ) const
 nlohmann::json ITEM_RESOLUTION::ToJson() const
 {
     nlohmann::json j;
-    j["id"]   = id.AsString();
+    j["id"] = id.AsString();
     j["kind"] = ItemResToString( kind );
 
     nlohmann::json arr = nlohmann::json::array();
@@ -254,7 +261,7 @@ nlohmann::json ITEM_RESOLUTION::ToJson() const
 ITEM_RESOLUTION ITEM_RESOLUTION::FromJson( const nlohmann::json& aJson )
 {
     ITEM_RESOLUTION r;
-    r.id   = KIID_PATH( aJson.at( "id" ).get<wxString>() );
+    r.id = KIID_PATH( aJson.at( "id" ).get<wxString>() );
     r.kind = ItemResFromString( aJson.at( "kind" ).get<std::string>() );
 
     for( const auto& p : aJson.at( "props" ) )
@@ -280,8 +287,8 @@ nlohmann::json MERGE_PLAN::ToJson() const
     for( const KIID_PATH& u : unresolved )
         unr.push_back( u.AsString() );
 
-    j["unresolved"]                  = std::move( unr );
-    j["requiresZoneRefill"]          = requiresZoneRefill;
+    j["unresolved"] = std::move( unr );
+    j["requiresZoneRefill"] = requiresZoneRefill;
     j["requiresConnectivityRebuild"] = requiresConnectivityRebuild;
     return j;
 }
@@ -297,19 +304,18 @@ MERGE_PLAN MERGE_PLAN::FromJson( const nlohmann::json& aJson )
     for( const auto& u : aJson.at( "unresolved" ) )
         p.unresolved.push_back( KIID_PATH( u.get<wxString>() ) );
 
-    p.requiresZoneRefill          = aJson.value( "requiresZoneRefill", false );
+    p.requiresZoneRefill = aJson.value( "requiresZoneRefill", false );
     p.requiresConnectivityRebuild = aJson.value( "requiresConnectivityRebuild", false );
     return p;
 }
 
 
-MERGE_PLAN KICAD_MERGE_ENGINE::Plan( const DOCUMENT_DIFF& aAncestorOurs,
-                                     const DOCUMENT_DIFF& aAncestorTheirs ) const
+MERGE_PLAN KICAD_MERGE_ENGINE::Plan( const DOCUMENT_DIFF& aAncestorOurs, const DOCUMENT_DIFF& aAncestorTheirs ) const
 {
     MERGE_PLAN plan;
 
-    auto ourIndex     = IndexChangesByKiid( aAncestorOurs );
-    auto theirIndex   = IndexChangesByKiid( aAncestorTheirs );
+    auto ourIndex = IndexChangesByKiid( aAncestorOurs );
+    auto theirIndex = IndexChangesByKiid( aAncestorTheirs );
 
     std::set<KIID_PATH> processed;
 
@@ -328,7 +334,7 @@ MERGE_PLAN KICAD_MERGE_ENGINE::Plan( const DOCUMENT_DIFF& aAncestorOurs,
         auto it = theirIndex.find( id );
 
         if( it == theirIndex.end() )
-            continue;   // only ours touched it — Pass 2 handles those
+            continue; // only ours touched it — Pass 2 handles those
 
         const ITEM_CHANGE* theirChange = it->second;
         processed.insert( id );
@@ -336,34 +342,31 @@ MERGE_PLAN KICAD_MERGE_ENGINE::Plan( const DOCUMENT_DIFF& aAncestorOurs,
         noteSideEffects( *theirChange );
 
         // Both deleted: take the deletion.
-        if( ourChange->kind == CHANGE_KIND::REMOVED
-            && theirChange->kind == CHANGE_KIND::REMOVED )
+        if( ourChange->kind == CHANGE_KIND::REMOVED && theirChange->kind == CHANGE_KIND::REMOVED )
         {
             ITEM_RESOLUTION r;
-            r.id   = id;
+            r.id = id;
             r.kind = ITEM_RES::DELETE_ITEM;
             plan.actions.push_back( std::move( r ) );
             continue;
         }
 
         // One side deleted, the other modified: conflict (data loss risk).
-        if( ourChange->kind == CHANGE_KIND::REMOVED
-            && theirChange->kind == CHANGE_KIND::MODIFIED )
+        if( ourChange->kind == CHANGE_KIND::REMOVED && theirChange->kind == CHANGE_KIND::MODIFIED )
         {
             plan.unresolved.push_back( id );
             ITEM_RESOLUTION r;
-            r.id   = id;
-            r.kind = ITEM_RES::KEEP;   // safe default; user must resolve
+            r.id = id;
+            r.kind = ITEM_RES::KEEP; // safe default; user must resolve
             plan.actions.push_back( std::move( r ) );
             continue;
         }
 
-        if( ourChange->kind == CHANGE_KIND::MODIFIED
-            && theirChange->kind == CHANGE_KIND::REMOVED )
+        if( ourChange->kind == CHANGE_KIND::MODIFIED && theirChange->kind == CHANGE_KIND::REMOVED )
         {
             plan.unresolved.push_back( id );
             ITEM_RESOLUTION r;
-            r.id   = id;
+            r.id = id;
             r.kind = ITEM_RES::KEEP;
             plan.actions.push_back( std::move( r ) );
             continue;
@@ -373,20 +376,18 @@ MERGE_PLAN KICAD_MERGE_ENGINE::Plan( const DOCUMENT_DIFF& aAncestorOurs,
         // as KEEP so a downstream `kind == TAKE_*` check still reflects an
         // explicit user choice; applier's KEEP path falls back to
         // ancestor-or-ours.
-        if( ourChange->kind == CHANGE_KIND::ADDED
-            && theirChange->kind == CHANGE_KIND::ADDED )
+        if( ourChange->kind == CHANGE_KIND::ADDED && theirChange->kind == CHANGE_KIND::ADDED )
         {
             plan.unresolved.push_back( id );
             ITEM_RESOLUTION r;
-            r.id   = id;
+            r.id = id;
             r.kind = ITEM_RES::KEEP;
             plan.actions.push_back( std::move( r ) );
             continue;
         }
 
         // Both modified: property-level merge.
-        if( ourChange->kind == CHANGE_KIND::MODIFIED
-            && theirChange->kind == CHANGE_KIND::MODIFIED )
+        if( ourChange->kind == CHANGE_KIND::MODIFIED && theirChange->kind == CHANGE_KIND::MODIFIED )
         {
             // preferAutoMerge=false: every item touched on both sides
             // conflicts, even if the property edits are orthogonal.
@@ -394,7 +395,7 @@ MERGE_PLAN KICAD_MERGE_ENGINE::Plan( const DOCUMENT_DIFF& aAncestorOurs,
             {
                 plan.unresolved.push_back( id );
                 ITEM_RESOLUTION r;
-                r.id   = id;
+                r.id = id;
                 r.kind = ITEM_RES::KEEP;
                 plan.actions.push_back( std::move( r ) );
                 continue;
@@ -405,38 +406,40 @@ MERGE_PLAN KICAD_MERGE_ENGINE::Plan( const DOCUMENT_DIFF& aAncestorOurs,
             // — something PROPERTY_MANAGER cannot serialize (e.g., raw cache
             // state). Resolving as MERGE_PROPS with zero props would silently
             // lose that change; flag a conflict instead.
-            if( ourChange->properties.empty() && theirChange->properties.empty()
-                && ourChange->children.empty() && theirChange->children.empty() )
+            if( ourChange->properties.empty() && theirChange->properties.empty() && ourChange->children.empty()
+                && theirChange->children.empty() )
             {
                 plan.unresolved.push_back( id );
                 ITEM_RESOLUTION r;
-                r.id   = id;
+                r.id = id;
                 r.kind = ITEM_RES::KEEP;
                 plan.actions.push_back( std::move( r ) );
                 continue;
             }
 
             ITEM_RESOLUTION r;
-            r.id   = id;
+            r.id = id;
             r.kind = ITEM_RES::MERGE_PROPS;
 
-            auto ourProps   = IndexPropertiesByName( *ourChange );
+            auto ourProps = IndexPropertiesByName( *ourChange );
             auto theirProps = IndexPropertiesByName( *theirChange );
 
             // Union of property names touched on either side.
             std::set<wxString> allNames;
 
-            for( const auto& [n, _] : ourProps )   allNames.insert( n );
-            for( const auto& [n, _] : theirProps ) allNames.insert( n );
+            for( const auto& [n, _] : ourProps )
+                allNames.insert( n );
+            for( const auto& [n, _] : theirProps )
+                allNames.insert( n );
 
             bool hasUnresolvedProp = false;
 
             for( const wxString& name : allNames )
             {
-                auto ourIt   = ourProps.find( name );
+                auto ourIt = ourProps.find( name );
                 auto theirIt = theirProps.find( name );
 
-                const PROPERTY_DELTA* ourDelta   = ourIt   != ourProps.end()   ? ourIt->second   : nullptr;
+                const PROPERTY_DELTA* ourDelta = ourIt != ourProps.end() ? ourIt->second : nullptr;
                 const PROPERTY_DELTA* theirDelta = theirIt != theirProps.end() ? theirIt->second : nullptr;
 
                 const auto outcome = ResolvePropertyConflict( ourDelta, theirDelta, m_options );
@@ -460,7 +463,7 @@ MERGE_PLAN KICAD_MERGE_ENGINE::Plan( const DOCUMENT_DIFF& aAncestorOurs,
         // Any remaining combination is conservative-conflict.
         plan.unresolved.push_back( id );
         ITEM_RESOLUTION r;
-        r.id   = id;
+        r.id = id;
         r.kind = ITEM_RES::KEEP;
         plan.actions.push_back( std::move( r ) );
     }
@@ -479,9 +482,7 @@ MERGE_PLAN KICAD_MERGE_ENGINE::Plan( const DOCUMENT_DIFF& aAncestorOurs,
         switch( ourChange->kind )
         {
         case CHANGE_KIND::ADDED:
-        case CHANGE_KIND::MODIFIED:
-            r.kind = ITEM_RES::TAKE_OURS;
-            break;
+        case CHANGE_KIND::MODIFIED: r.kind = ITEM_RES::TAKE_OURS; break;
 
         case CHANGE_KIND::REMOVED: r.kind = ITEM_RES::DELETE_ITEM; break;
 
@@ -508,9 +509,7 @@ MERGE_PLAN KICAD_MERGE_ENGINE::Plan( const DOCUMENT_DIFF& aAncestorOurs,
         switch( theirChange->kind )
         {
         case CHANGE_KIND::ADDED:
-        case CHANGE_KIND::MODIFIED:
-            r.kind = ITEM_RES::TAKE_THEIRS;
-            break;
+        case CHANGE_KIND::MODIFIED: r.kind = ITEM_RES::TAKE_THEIRS; break;
 
         case CHANGE_KIND::REMOVED: r.kind = ITEM_RES::DELETE_ITEM; break;
 

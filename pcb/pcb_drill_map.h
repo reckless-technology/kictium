@@ -55,10 +55,7 @@ public:
      */
     PCB_DRILL_MAP( const PCB_DRILL_MAP& aOther );
 
-    static inline bool ClassOf( const EDA_ITEM* aItem )
-    {
-        return aItem && PCB_DRILL_MAP_T == aItem->Type();
-    }
+    static inline bool ClassOf( const EDA_ITEM* aItem ) { return aItem && PCB_DRILL_MAP_T == aItem->Type(); }
 
     wxString GetClass() const override { return wxT( "PCB_DRILL_MAP" ); }
 
@@ -73,12 +70,12 @@ public:
      * top of it.
      */
     VECTOR2I GetPosition() const override { return m_offset; }
-    void SetPosition( const VECTOR2I& aPos ) override { m_offset = aPos; }
+    void     SetPosition( const VECTOR2I& aPos ) override { m_offset = aPos; }
 
     void Move( const VECTOR2I& aMoveVector ) override { m_offset += aMoveVector; }
 
     const VECTOR2I& GetOffset() const { return m_offset; }
-    void SetOffset( const VECTOR2I& aOffset ) { m_offset = aOffset; }
+    void            SetOffset( const VECTOR2I& aOffset ) { m_offset = aOffset; }
 
     int  GetOffsetX() const { return m_offset.x; }
     void SetOffsetX( int aX ) { m_offset.x = aX; }
@@ -102,7 +99,7 @@ public:
     void SetGuideCross( bool aOn ) { m_guideCross = aOn; }
 
     const DRILL_SPAN& GetSpan() const { return m_span; }
-    void SetSpan( const DRILL_SPAN& aSpan ) { m_span = aSpan; }
+    void              SetSpan( const DRILL_SPAN& aSpan ) { m_span = aSpan; }
 
     bool GetAllSpans() const { return m_allSpans; }
     void SetAllSpans( bool aAll ) { m_allSpans = aAll; }

@@ -42,8 +42,7 @@ EDA_ITEM* PL_SELECTION::GetTopLeftItem( bool onlyModules [[maybe_unused]] ) cons
             topLeftItem = item;
             topLeftItemBB = currentItemBB;
         }
-        else if( topLeftItemBB.GetLeft() == currentItemBB.GetLeft()
-                    && currentItemBB.GetTop() < topLeftItemBB.GetTop() )
+        else if( topLeftItemBB.GetLeft() == currentItemBB.GetLeft() && currentItemBB.GetTop() < topLeftItemBB.GetTop() )
         {
             topLeftItem = item;
             topLeftItemBB = currentItemBB;
@@ -52,4 +51,3 @@ EDA_ITEM* PL_SELECTION::GetTopLeftItem( bool onlyModules [[maybe_unused]] ) cons
 
     return topLeftItem;
 }
-

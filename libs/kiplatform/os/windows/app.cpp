@@ -44,7 +44,7 @@
 #include <io.h>
 
 #if defined( _MSC_VER )
-#include <werapi.h>     // issues on msys2
+#include <werapi.h> // issues on msys2
 #endif
 
 #ifdef _WIN32
@@ -64,7 +64,7 @@ extern "C"
     // apps and even some games in their own config? Obviously kicad isn't on that blacklist :(
     // This malware seems to no longer be distributed as Nahimic and replaced with "Sonar" by SteelSeries.
     // Time will tell if it's the same garbage, I'm not volunteering to install it.
-    __declspec(dllexport) void NoHotPatch()
+    __declspec( dllexport ) void NoHotPatch()
     {
         // this is a intentionally empty function
         return;
@@ -81,8 +81,7 @@ public:
         switch( index )
         {
             // This fixes "Control Light"
-        case wxSYS_COLOUR_3DLIGHT:
-            return wxColour( 0x2B2B2B );
+        case wxSYS_COLOUR_3DLIGHT: return wxColour( 0x2B2B2B );
 
         default: return wxDarkModeSettings::GetColour( index );
         }
@@ -217,8 +216,7 @@ bool KIPLATFORM::APP::Init()
         wxLog::SetLogLevel( wxLOG_Trace );
 #endif
         const int fd = _fileno( stderr );
-        wxLog::SetActiveTarget( fd >= 0 && !_isatty( fd ) ? new wxLogStderr( stderr, wxConvUTF8 )
-                                                       : new wxLogStderr );
+        wxLog::SetActiveTarget( fd >= 0 && !_isatty( fd ) ? new wxLogStderr( stderr, wxConvUTF8 ) : new wxLogStderr );
     }
 
     return true;
@@ -240,7 +238,8 @@ void KIPLATFORM::APP::EnableDarkMode( bool aForce )
         return;
     }
 #endif
-    wxTheApp->MSWEnableDarkMode( aForce ? wxApp::DarkMode_Always : wxApp::DarkMode_Auto, new KICAD_DARK_MODE_SETTINGS() );
+    wxTheApp->MSWEnableDarkMode( aForce ? wxApp::DarkMode_Always : wxApp::DarkMode_Auto,
+                                 new KICAD_DARK_MODE_SETTINGS() );
 #endif
 }
 
@@ -294,8 +293,8 @@ bool KIPLATFORM::APP::AttachConsole( bool aTryAlloc )
 {
     if( ::AttachConsole( ATTACH_PARENT_PROCESS ) || ( aTryAlloc && ::AllocConsole() ) )
     {
-        #if !defined( __MINGW32__ ) // These redirections create problems on mingw:
-                                    // Nothing is printed to the console
+#if !defined( __MINGW32__ ) // These redirections create problems on mingw:
+                            // Nothing is printed to the console
 
         if( ::GetStdHandle( STD_INPUT_HANDLE ) != INVALID_HANDLE_VALUE )
         {
@@ -314,7 +313,7 @@ bool KIPLATFORM::APP::AttachConsole( bool aTryAlloc )
             freopen( "CONOUT$", "w", stderr );
             setvbuf( stderr, NULL, _IONBF, 0 );
         }
-        #endif
+#endif
 
         std::ios::sync_with_stdio( true );
 
@@ -334,8 +333,8 @@ bool KIPLATFORM::APP::AttachConsole( bool aTryAlloc )
 
 bool KIPLATFORM::APP::IsOperatingSystemUnsupported()
 {
-#if defined( PYTHON_VERSION_MAJOR ) && ( ( PYTHON_VERSION_MAJOR == 3 && PYTHON_VERSION_MINOR >= 8 ) \
-             || PYTHON_VERSION_MAJOR > 3 )
+#if defined( PYTHON_VERSION_MAJOR )                                                                                    \
+        && ( ( PYTHON_VERSION_MAJOR == 3 && PYTHON_VERSION_MINOR >= 8 ) || PYTHON_VERSION_MAJOR > 3 )
     // Python 3.8 switched to Windows 8+ API, we do not support Windows 7 and will not
     // attempt to hack around it. A normal user will never get here because the Python DLL
     // is missing dependencies - and because it is not dynamically loaded, KiCad will not even
@@ -415,8 +414,7 @@ void KIPLATFORM::APP::AddDynamicLibrarySearchPath( const wxString& aPath )
 
 bool KIPLATFORM::APP::SetCurrentThreadPriority( bool aRaise )
 {
-    return SetThreadPriority( GetCurrentThread(),
-                              aRaise ? THREAD_PRIORITY_ABOVE_NORMAL : THREAD_PRIORITY_BELOW_NORMAL )
+    return SetThreadPriority( GetCurrentThread(), aRaise ? THREAD_PRIORITY_ABOVE_NORMAL : THREAD_PRIORITY_BELOW_NORMAL )
            != 0;
 }
 

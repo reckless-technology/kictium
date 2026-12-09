@@ -48,9 +48,9 @@ public:
     VALIDATION_STATE GetValidationState() const;
 
 private:
-    bool m_isIntegerOnly;
-    bool m_canBeZero;
-    VALIDATION_STATE m_validationState; 
+    bool             m_isIntegerOnly;
+    bool             m_canBeZero;
+    VALIDATION_STATE m_validationState;
 };
 
 #endif // DRC_RULE_EDITOR_VALIDATOR_NUMERIC_CTRL_H_

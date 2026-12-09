@@ -58,10 +58,7 @@ public:
     {
     }
 
-    VECTOR2D GetGridSize( GRID_HELPER_GRIDS aGrid [[maybe_unused]] ) const override
-    {
-        return m_gridSize;
-    }
+    VECTOR2D GetGridSize( GRID_HELPER_GRIDS aGrid [[maybe_unused]] ) const override { return m_gridSize; }
 
 private:
     VECTOR2D m_gridSize;
@@ -70,12 +67,9 @@ private:
 
 struct ISSUE22864_FIXTURE
 {
-    ISSUE22864_FIXTURE() { }
+    ISSUE22864_FIXTURE() {}
 
-    void LoadSchematic()
-    {
-        KI_TEST::LoadSchematic( m_settingsManager, "issue22864/Test_Move_Grid", m_schematic );
-    }
+    void LoadSchematic() { KI_TEST::LoadSchematic( m_settingsManager, "issue22864/Test_Move_Grid", m_schematic ); }
 
     /**
      * Build a map of positions to connected wires for the callback.
@@ -107,8 +101,8 @@ struct ISSUE22864_FIXTURE
      * @param aTestName Name for error messages
      * @return true if all wire endpoints connect to pins
      */
-    bool RunAlignmentAndVerify( SCH_SCREEN* aScreen, std::vector<EDA_ITEM*>& aSelection,
-                                const VECTOR2D& aGridSize, const std::string& aTestName )
+    bool RunAlignmentAndVerify( SCH_SCREEN* aScreen, std::vector<EDA_ITEM*>& aSelection, const VECTOR2D& aGridSize,
+                                const std::string& aTestName )
     {
         TEST_GRID_HELPER grid( aGridSize );
 
@@ -145,33 +139,33 @@ struct ISSUE22864_FIXTURE
 
         callbacks.m_getConnectedDragItems =
                 [&]( SCH_ITEM* aItem [[maybe_unused]], const VECTOR2I& aPoint, EDA_ITEMS& aList )
+        {
+            auto it = positionToWires.find( aPoint );
+
+            if( it != positionToWires.end() )
+            {
+                for( SCH_LINE* wire : it->second )
                 {
-                    auto it = positionToWires.find( aPoint );
+                    // Skip selected wires - they will be processed in their own
+                    // SCH_LINE_T block. This matches the real getConnectedDragItems
+                    // behavior in sch_move_tool.cpp.
+                    if( wire->HasFlag( SELECTED ) )
+                        continue;
 
-                    if( it != positionToWires.end() )
+                    if( std::find( aList.begin(), aList.end(), wire ) == aList.end() )
                     {
-                        for( SCH_LINE* wire : it->second )
-                        {
-                            // Skip selected wires - they will be processed in their own
-                            // SCH_LINE_T block. This matches the real getConnectedDragItems
-                            // behavior in sch_move_tool.cpp.
-                            if( wire->HasFlag( SELECTED ) )
-                                continue;
+                        wire->SetFlags( STARTPOINT | ENDPOINT );
 
-                            if( std::find( aList.begin(), aList.end(), wire ) == aList.end() )
-                            {
-                                wire->SetFlags( STARTPOINT | ENDPOINT );
+                        if( wire->GetStartPoint() == aPoint )
+                            wire->ClearFlags( ENDPOINT );
+                        else
+                            wire->ClearFlags( STARTPOINT );
 
-                                if( wire->GetStartPoint() == aPoint )
-                                    wire->ClearFlags( ENDPOINT );
-                                else
-                                    wire->ClearFlags( STARTPOINT );
-
-                                aList.push_back( wire );
-                            }
-                        }
+                        aList.push_back( wire );
                     }
-                };
+                }
+            }
+        };
 
         // Run alignment
         AlignSchematicItemsToGrid( aScreen, aSelection, grid, GRID_CONNECTABLE, callbacks );
@@ -210,8 +204,7 @@ struct ISSUE22864_FIXTURE
 
                 for( const VECTOR2I& pinPos : pinPositions )
                 {
-                    BOOST_TEST_MESSAGE( "  Available pin at (" << pinPos.x << ", " << pinPos.y
-                                                               << ")" );
+                    BOOST_TEST_MESSAGE( "  Available pin at (" << pinPos.x << ", " << pinPos.y << ")" );
                 }
 
                 allConnected = false;
@@ -224,8 +217,7 @@ struct ISSUE22864_FIXTURE
 
                 for( const VECTOR2I& pinPos : pinPositions )
                 {
-                    BOOST_TEST_MESSAGE( "  Available pin at (" << pinPos.x << ", " << pinPos.y
-                                                               << ")" );
+                    BOOST_TEST_MESSAGE( "  Available pin at (" << pinPos.x << ", " << pinPos.y << ")" );
                 }
 
                 allConnected = false;
@@ -262,9 +254,8 @@ struct ISSUE22864_FIXTURE
                 originalWireEndpoints[wire] = { wire->GetStartPoint(), wire->GetEndPoint() };
         }
 
-        TEST_GRID_HELPER                             grid( aGridSize );
-        std::map<VECTOR2I, std::vector<SCH_LINE*>> positionToWires =
-                BuildPositionToWiresMap( aScreen );
+        TEST_GRID_HELPER                           grid( aGridSize );
+        std::map<VECTOR2I, std::vector<SCH_LINE*>> positionToWires = BuildPositionToWiresMap( aScreen );
 
         for( SCH_ITEM* it : aScreen->Items() )
         {
@@ -291,30 +282,30 @@ struct ISSUE22864_FIXTURE
 
         callbacks.m_getConnectedDragItems =
                 [&]( SCH_ITEM* aItem [[maybe_unused]], const VECTOR2I& aPoint, EDA_ITEMS& aList )
+        {
+            auto it = positionToWires.find( aPoint );
+
+            if( it != positionToWires.end() )
+            {
+                for( SCH_LINE* wire : it->second )
                 {
-                    auto it = positionToWires.find( aPoint );
+                    if( wire->HasFlag( SELECTED ) )
+                        continue;
 
-                    if( it != positionToWires.end() )
+                    if( std::find( aList.begin(), aList.end(), wire ) == aList.end() )
                     {
-                        for( SCH_LINE* wire : it->second )
-                        {
-                            if( wire->HasFlag( SELECTED ) )
-                                continue;
+                        wire->SetFlags( STARTPOINT | ENDPOINT );
 
-                            if( std::find( aList.begin(), aList.end(), wire ) == aList.end() )
-                            {
-                                wire->SetFlags( STARTPOINT | ENDPOINT );
+                        if( wire->GetStartPoint() == aPoint )
+                            wire->ClearFlags( ENDPOINT );
+                        else
+                            wire->ClearFlags( STARTPOINT );
 
-                                if( wire->GetStartPoint() == aPoint )
-                                    wire->ClearFlags( ENDPOINT );
-                                else
-                                    wire->ClearFlags( STARTPOINT );
-
-                                aList.push_back( wire );
-                            }
-                        }
+                        aList.push_back( wire );
                     }
-                };
+                }
+            }
+        };
 
         // Run alignment
         AlignSchematicItemsToGrid( aScreen, aSelection, grid, GRID_CONNECTABLE, callbacks );
@@ -337,11 +328,10 @@ struct ISSUE22864_FIXTURE
 
             if( wasHorizontal && !isHorizontal )
             {
-                BOOST_TEST_MESSAGE( aTestName << ": Wire became skewed! Original: ("
-                                              << origStart.x << ", " << origStart.y << ") to ("
-                                              << origEnd.x << ", " << origEnd.y << "), Now: ("
-                                              << newStart.x << ", " << newStart.y << ") to ("
-                                              << newEnd.x << ", " << newEnd.y << ")" );
+                BOOST_TEST_MESSAGE( aTestName << ": Wire became skewed! Original: (" << origStart.x << ", "
+                                              << origStart.y << ") to (" << origEnd.x << ", " << origEnd.y
+                                              << "), Now: (" << newStart.x << ", " << newStart.y << ") to (" << newEnd.x
+                                              << ", " << newEnd.y << ")" );
                 noSkew = false;
             }
 
@@ -351,11 +341,10 @@ struct ISSUE22864_FIXTURE
 
             if( wasVertical && !isVertical )
             {
-                BOOST_TEST_MESSAGE( aTestName << ": Wire became skewed! Original: ("
-                                              << origStart.x << ", " << origStart.y << ") to ("
-                                              << origEnd.x << ", " << origEnd.y << "), Now: ("
-                                              << newStart.x << ", " << newStart.y << ") to ("
-                                              << newEnd.x << ", " << newEnd.y << ")" );
+                BOOST_TEST_MESSAGE( aTestName << ": Wire became skewed! Original: (" << origStart.x << ", "
+                                              << origStart.y << ") to (" << origEnd.x << ", " << origEnd.y
+                                              << "), Now: (" << newStart.x << ", " << newStart.y << ") to (" << newEnd.x
+                                              << ", " << newEnd.y << ")" );
                 noSkew = false;
             }
         }
@@ -429,8 +418,7 @@ BOOST_FIXTURE_TEST_CASE( AlignAllItemsStandardGrid, ISSUE22864_FIXTURE )
 
     const VECTOR2D gridSize( schIUScale.mmToIU( 2.54 ), schIUScale.mmToIU( 2.54 ) );
 
-    bool allConnected = RunAlignmentAndVerify( screen, selection, gridSize,
-                                               "AlignAllItemsStandardGrid" );
+    bool allConnected = RunAlignmentAndVerify( screen, selection, gridSize, "AlignAllItemsStandardGrid" );
 
     BOOST_CHECK_MESSAGE( allConnected, "All wire endpoints should connect to pins after "
                                        "aligning all items with 2.54mm grid" );
@@ -455,8 +443,7 @@ BOOST_FIXTURE_TEST_CASE( AlignAllItemsFineGrid, ISSUE22864_FIXTURE )
 
     const VECTOR2D gridSize( schIUScale.mmToIU( 1.27 ), schIUScale.mmToIU( 1.27 ) );
 
-    bool allConnected = RunAlignmentAndVerify( screen, selection, gridSize,
-                                               "AlignAllItemsFineGrid" );
+    bool allConnected = RunAlignmentAndVerify( screen, selection, gridSize, "AlignAllItemsFineGrid" );
 
     BOOST_CHECK_MESSAGE( allConnected, "All wire endpoints should connect to pins after "
                                        "aligning all items with 1.27mm grid" );
@@ -481,8 +468,7 @@ BOOST_FIXTURE_TEST_CASE( AlignAllItemsCoarseGrid, ISSUE22864_FIXTURE )
 
     const VECTOR2D gridSize( schIUScale.mmToIU( 5.08 ), schIUScale.mmToIU( 5.08 ) );
 
-    bool allConnected = RunAlignmentAndVerify( screen, selection, gridSize,
-                                               "AlignAllItemsCoarseGrid" );
+    bool allConnected = RunAlignmentAndVerify( screen, selection, gridSize, "AlignAllItemsCoarseGrid" );
 
     BOOST_CHECK_MESSAGE( allConnected, "All wire endpoints should connect to pins after "
                                        "aligning all items with 5.08mm grid" );
@@ -518,7 +504,7 @@ BOOST_FIXTURE_TEST_CASE( AlignSheet1Only, ISSUE22864_FIXTURE )
     BOOST_REQUIRE( sheet1 != nullptr );
 
     std::vector<EDA_ITEM*> selection{ sheet1 };
-    const VECTOR2D gridSize( schIUScale.mmToIU( 2.54 ), schIUScale.mmToIU( 2.54 ) );
+    const VECTOR2D         gridSize( schIUScale.mmToIU( 2.54 ), schIUScale.mmToIU( 2.54 ) );
 
     bool success = RunAlignmentAndVerifyNoSkew( screen, selection, gridSize, "AlignSheet1Only" );
     BOOST_CHECK_MESSAGE( success, "Wires should remain straight and connected when aligning only sheet1" );
@@ -554,7 +540,7 @@ BOOST_FIXTURE_TEST_CASE( AlignSheet2Only, ISSUE22864_FIXTURE )
     BOOST_REQUIRE( sheet2 != nullptr );
 
     std::vector<EDA_ITEM*> selection{ sheet2 };
-    const VECTOR2D gridSize( schIUScale.mmToIU( 2.54 ), schIUScale.mmToIU( 2.54 ) );
+    const VECTOR2D         gridSize( schIUScale.mmToIU( 2.54 ), schIUScale.mmToIU( 2.54 ) );
 
     bool success = RunAlignmentAndVerifyNoSkew( screen, selection, gridSize, "AlignSheet2Only" );
 
@@ -595,15 +581,13 @@ BOOST_FIXTURE_TEST_CASE( AlignSheet1ThenSheet2, ISSUE22864_FIXTURE )
 
     // First align sheet1
     std::vector<EDA_ITEM*> selection1{ sheet1 };
-    bool success1 = RunAlignmentAndVerifyNoSkew( screen, selection1, gridSize,
-                                                 "AlignSheet1ThenSheet2 (step 1)" );
+    bool success1 = RunAlignmentAndVerifyNoSkew( screen, selection1, gridSize, "AlignSheet1ThenSheet2 (step 1)" );
 
     BOOST_CHECK_MESSAGE( success1, "Wires should remain straight and connected after aligning sheet1" );
 
     // Then align sheet2
     std::vector<EDA_ITEM*> selection2{ sheet2 };
-    bool success2 = RunAlignmentAndVerifyNoSkew( screen, selection2, gridSize,
-                                                 "AlignSheet1ThenSheet2 (step 2)" );
+    bool success2 = RunAlignmentAndVerifyNoSkew( screen, selection2, gridSize, "AlignSheet1ThenSheet2 (step 2)" );
 
     BOOST_CHECK_MESSAGE( success2, "Wires should remain straight and connected after aligning sheet2" );
 }
@@ -642,15 +626,13 @@ BOOST_FIXTURE_TEST_CASE( AlignSheet2ThenSheet1, ISSUE22864_FIXTURE )
 
     // First align sheet2
     std::vector<EDA_ITEM*> selection2{ sheet2 };
-    bool success2 = RunAlignmentAndVerifyNoSkew( screen, selection2, gridSize,
-                                                 "AlignSheet2ThenSheet1 (step 1)" );
+    bool success2 = RunAlignmentAndVerifyNoSkew( screen, selection2, gridSize, "AlignSheet2ThenSheet1 (step 1)" );
 
     BOOST_CHECK_MESSAGE( success2, "Wires should remain straight and connected after aligning sheet2" );
 
     // Then align sheet1
     std::vector<EDA_ITEM*> selection1{ sheet1 };
-    bool success1 = RunAlignmentAndVerifyNoSkew( screen, selection1, gridSize,
-                                                 "AlignSheet2ThenSheet1 (step 2)" );
+    bool success1 = RunAlignmentAndVerifyNoSkew( screen, selection1, gridSize, "AlignSheet2ThenSheet1 (step 2)" );
 
     BOOST_CHECK_MESSAGE( success1, "Wires should remain straight and connected after aligning sheet1" );
 }
@@ -692,8 +674,7 @@ BOOST_FIXTURE_TEST_CASE( AlignMultipleGridSizes, ISSUE22864_FIXTURE )
 
         bool allConnected = RunAlignmentAndVerify( screen, selection, gridSize, testName.str() );
 
-        BOOST_CHECK_MESSAGE( allConnected, "All wire endpoints should connect to pins with "
-                                                   << gridMm << "mm grid" );
+        BOOST_CHECK_MESSAGE( allConnected, "All wire endpoints should connect to pins with " << gridMm << "mm grid" );
     }
 }
 
@@ -714,7 +695,7 @@ BOOST_FIXTURE_TEST_CASE( VerifyPinWireYCoordinateMatch, ISSUE22864_FIXTURE )
     for( SCH_ITEM* item : screen->Items().OfType( SCH_SHEET_T ) )
         selection.push_back( item );
 
-    const VECTOR2D gridSize( schIUScale.mmToIU( 2.54 ), schIUScale.mmToIU( 2.54 ) );
+    const VECTOR2D   gridSize( schIUScale.mmToIU( 2.54 ), schIUScale.mmToIU( 2.54 ) );
     TEST_GRID_HELPER grid( gridSize );
 
     auto positionToWires = BuildPositionToWiresMap( screen );
@@ -731,27 +712,27 @@ BOOST_FIXTURE_TEST_CASE( VerifyPinWireYCoordinateMatch, ISSUE22864_FIXTURE )
 
     callbacks.m_getConnectedDragItems =
             [&]( SCH_ITEM* aItem [[maybe_unused]], const VECTOR2I& aPoint, EDA_ITEMS& aList )
+    {
+        auto it = positionToWires.find( aPoint );
+
+        if( it != positionToWires.end() )
+        {
+            for( SCH_LINE* wire : it->second )
             {
-                auto it = positionToWires.find( aPoint );
-
-                if( it != positionToWires.end() )
+                if( std::find( aList.begin(), aList.end(), wire ) == aList.end() )
                 {
-                    for( SCH_LINE* wire : it->second )
-                    {
-                        if( std::find( aList.begin(), aList.end(), wire ) == aList.end() )
-                        {
-                            wire->SetFlags( STARTPOINT | ENDPOINT );
+                    wire->SetFlags( STARTPOINT | ENDPOINT );
 
-                            if( wire->GetStartPoint() == aPoint )
-                                wire->ClearFlags( ENDPOINT );
-                            else
-                                wire->ClearFlags( STARTPOINT );
+                    if( wire->GetStartPoint() == aPoint )
+                        wire->ClearFlags( ENDPOINT );
+                    else
+                        wire->ClearFlags( STARTPOINT );
 
-                            aList.push_back( wire );
-                        }
-                    }
+                    aList.push_back( wire );
                 }
-            };
+            }
+        }
+    };
 
     AlignSchematicItemsToGrid( screen, selection, grid, GRID_CONNECTABLE, callbacks );
 
@@ -763,7 +744,7 @@ BOOST_FIXTURE_TEST_CASE( VerifyPinWireYCoordinateMatch, ISSUE22864_FIXTURE )
         for( SCH_SHEET_PIN* pin : sheet->GetPins() )
         {
             VECTOR2I pinPos = pin->GetPosition();
-            bool foundWire = false;
+            bool     foundWire = false;
 
             for( SCH_ITEM* wireItem : screen->Items().OfType( SCH_LINE_T ) )
             {
@@ -779,9 +760,8 @@ BOOST_FIXTURE_TEST_CASE( VerifyPinWireYCoordinateMatch, ISSUE22864_FIXTURE )
                 }
             }
 
-            BOOST_CHECK_MESSAGE( foundWire,
-                                 "Pin at (" << pinPos.x << ", " << pinPos.y
-                                            << ") should have a connected wire endpoint" );
+            BOOST_CHECK_MESSAGE( foundWire, "Pin at (" << pinPos.x << ", " << pinPos.y
+                                                       << ") should have a connected wire endpoint" );
         }
     }
 }
@@ -820,16 +800,14 @@ BOOST_FIXTURE_TEST_CASE( AlignSheetsAndWiresTogether, ISSUE22864_FIXTURE )
         }
     }
 
-    BOOST_REQUIRE_GE( selection.size(), 4 );  // At least 2 sheets + 2 wires
+    BOOST_REQUIRE_GE( selection.size(), 4 ); // At least 2 sheets + 2 wires
 
     const VECTOR2D gridSize( schIUScale.mmToIU( 2.54 ), schIUScale.mmToIU( 2.54 ) );
 
-    bool allConnected = RunAlignmentAndVerify( screen, selection, gridSize,
-                                               "AlignSheetsAndWiresTogether" );
+    bool allConnected = RunAlignmentAndVerify( screen, selection, gridSize, "AlignSheetsAndWiresTogether" );
 
-    BOOST_CHECK_MESSAGE( allConnected,
-                         "All wire endpoints should connect to pins after aligning "
-                         "both sheets AND wires together (Select All scenario)" );
+    BOOST_CHECK_MESSAGE( allConnected, "All wire endpoints should connect to pins after aligning "
+                                       "both sheets AND wires together (Select All scenario)" );
 }
 
 
@@ -875,9 +853,8 @@ BOOST_FIXTURE_TEST_CASE( AlignSheetsAndWiresMultipleGrids, ISSUE22864_FIXTURE )
 
         bool allConnected = RunAlignmentAndVerify( screen, selection, gridSize, testName.str() );
 
-        BOOST_CHECK_MESSAGE( allConnected,
-                             "All wire endpoints should connect to pins with "
-                                     << gridMm << "mm grid when sheets AND wires are selected" );
+        BOOST_CHECK_MESSAGE( allConnected, "All wire endpoints should connect to pins with "
+                                                   << gridMm << "mm grid when sheets AND wires are selected" );
     }
 }
 

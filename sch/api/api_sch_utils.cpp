@@ -64,26 +64,26 @@ std::unique_ptr<EDA_ITEM> CreateItemForType( KICAD_T aType, EDA_ITEM* aContainer
 
     switch( aType )
     {
-    case SCH_JUNCTION_T:        return std::make_unique<SCH_JUNCTION>();
-    case SCH_NO_CONNECT_T:      return std::make_unique<SCH_NO_CONNECT>();
-    case SCH_BUS_WIRE_ENTRY_T:  return std::make_unique<SCH_BUS_WIRE_ENTRY>();
-    case SCH_BUS_BUS_ENTRY_T:   return std::make_unique<SCH_BUS_BUS_ENTRY>();
-    case SCH_LINE_T:            return std::make_unique<SCH_LINE>();
-    case SCH_SHAPE_T:           return std::make_unique<SCH_SHAPE>();
-    case SCH_BITMAP_T:          return std::make_unique<SCH_BITMAP>();
-    case SCH_TEXTBOX_T:         return std::make_unique<SCH_TEXTBOX>();
-    case SCH_TEXT_T:            return std::make_unique<SCH_TEXT>();
-    case SCH_TABLE_T:           return std::make_unique<SCH_TABLE>();
-    case SCH_TABLECELL_T:       return std::make_unique<SCH_TABLECELL>();
-    case SCH_LABEL_T:           return std::make_unique<SCH_LABEL>();
-    case SCH_GLOBAL_LABEL_T:    return std::make_unique<SCH_GLOBALLABEL>();
-    case SCH_HIER_LABEL_T:      return std::make_unique<SCH_HIERLABEL>();
+    case SCH_JUNCTION_T: return std::make_unique<SCH_JUNCTION>();
+    case SCH_NO_CONNECT_T: return std::make_unique<SCH_NO_CONNECT>();
+    case SCH_BUS_WIRE_ENTRY_T: return std::make_unique<SCH_BUS_WIRE_ENTRY>();
+    case SCH_BUS_BUS_ENTRY_T: return std::make_unique<SCH_BUS_BUS_ENTRY>();
+    case SCH_LINE_T: return std::make_unique<SCH_LINE>();
+    case SCH_SHAPE_T: return std::make_unique<SCH_SHAPE>();
+    case SCH_BITMAP_T: return std::make_unique<SCH_BITMAP>();
+    case SCH_TEXTBOX_T: return std::make_unique<SCH_TEXTBOX>();
+    case SCH_TEXT_T: return std::make_unique<SCH_TEXT>();
+    case SCH_TABLE_T: return std::make_unique<SCH_TABLE>();
+    case SCH_TABLECELL_T: return std::make_unique<SCH_TABLECELL>();
+    case SCH_LABEL_T: return std::make_unique<SCH_LABEL>();
+    case SCH_GLOBAL_LABEL_T: return std::make_unique<SCH_GLOBALLABEL>();
+    case SCH_HIER_LABEL_T: return std::make_unique<SCH_HIERLABEL>();
     case SCH_DIRECTIVE_LABEL_T: return std::make_unique<SCH_DIRECTIVE_LABEL>();
-    case SCH_RULE_AREA_T:       return std::make_unique<SCH_RULE_AREA>();
-    case SCH_FIELD_T:           return std::make_unique<SCH_FIELD>( parentSchItem );
-    case SCH_GROUP_T:           return std::make_unique<SCH_GROUP>();
-    case SCH_SYMBOL_T:          return std::make_unique<SCH_SYMBOL>();
-    case LIB_SYMBOL_T:          return std::make_unique<LIB_SYMBOL>( wxEmptyString );
+    case SCH_RULE_AREA_T: return std::make_unique<SCH_RULE_AREA>();
+    case SCH_FIELD_T: return std::make_unique<SCH_FIELD>( parentSchItem );
+    case SCH_GROUP_T: return std::make_unique<SCH_GROUP>();
+    case SCH_SYMBOL_T: return std::make_unique<SCH_SYMBOL>();
+    case LIB_SYMBOL_T: return std::make_unique<LIB_SYMBOL>( wxEmptyString );
     case SCH_SHEET_T:
     {
         if( aContainer && aContainer->Type() == SCH_SCREEN_T )
@@ -105,8 +105,7 @@ std::unique_ptr<EDA_ITEM> CreateItemForType( KICAD_T aType, EDA_ITEM* aContainer
 
         return nullptr;
 
-    default:
-        return nullptr;
+    default: return nullptr;
     }
 }
 
@@ -146,13 +145,13 @@ PIN_MAP_INSTANCE_OVERRIDE UnpackPinMapOverride( const kiapi::schematic::types::P
 bool PackSymbol( kiapi::schematic::types::SchematicSymbolInstance* aOutput, const SCH_SYMBOL* aInput,
                  const SCH_SHEET_PATH& aPath, const SCHEMATIC* aSchematic )
 {
-    KIID_PATH path = aPath.Path();
+    KIID_PATH           path = aPath.Path();
     SCH_SYMBOL_INSTANCE instance;
 
     if( !aInput->GetInstance( instance, path ) )
     {
-        wxLogTrace( traceApi, "error: instance data for symbol %s on %s is missing",
-                     aInput->m_Uuid.AsString(), aPath.PathHumanReadable() );
+        wxLogTrace( traceApi, "error: instance data for symbol %s on %s is missing", aInput->m_Uuid.AsString(),
+                    aPath.PathHumanReadable() );
         return false;
     }
 
@@ -208,9 +207,8 @@ bool PackSymbol( kiapi::schematic::types::SchematicSymbolInstance* aOutput, cons
 
         for( const SCH_PIN* libPin : lib->GetGraphicalPins( ALL_UNITS, ALL_BODY_STYLES ) )
         {
-            if( libPin->GetBodyStyle() != ALL_BODY_STYLES
-                    && aInput->GetBodyStyle() != ALL_BODY_STYLES
-                    && aInput->GetBodyStyle() != libPin->GetBodyStyle() )
+            if( libPin->GetBodyStyle() != ALL_BODY_STYLES && aInput->GetBodyStyle() != ALL_BODY_STYLES
+                && aInput->GetBodyStyle() != libPin->GetBodyStyle() )
             {
                 continue;
             }
@@ -445,8 +443,8 @@ bool ValidateSymbolInstance( kiapi::common::commands::ItemStatus* aStatus, const
 
 
 bool ApplySymbolInstance( kiapi::common::commands::ItemStatus* aStatus, SCH_SYMBOL* aSymbol,
-                          const kiapi::schematic::types::SchematicSymbolInstance& aInput,
-                          const SCH_SHEET_PATH& aPath, SCHEMATIC* aSchematic )
+                          const kiapi::schematic::types::SchematicSymbolInstance& aInput, const SCH_SHEET_PATH& aPath,
+                          SCHEMATIC* aSchematic )
 {
     if( !ValidateSymbolInstance( aStatus, aSymbol, aInput, aPath, aSchematic ) )
         return false;
@@ -492,8 +490,7 @@ bool ApplySymbolInstance( kiapi::common::commands::ItemStatus* aStatus, SCH_SYMB
 }
 
 
-bool PackSheet( kiapi::schematic::types::SheetSymbol* aOutput, const SCH_SHEET* aInput,
-                const SCH_SHEET_PATH& aPath )
+bool PackSheet( kiapi::schematic::types::SheetSymbol* aOutput, const SCH_SHEET* aInput, const SCH_SHEET_PATH& aPath )
 {
     google::protobuf::Any any;
     aInput->Serialize( any );
@@ -642,8 +639,8 @@ static void applySheetVariants( SCH_SHEET* aSheet, const kiapi::schematic::types
 
 
 bool ApplySheetInstance( commands::ItemStatus* aStatus, SCH_SHEET* aSheet,
-                         const kiapi::schematic::types::SheetSymbol& aInput,
-                         const SCH_SHEET_PATH& aParentPath, SCHEMATIC* aSchematic )
+                         const kiapi::schematic::types::SheetSymbol& aInput, const SCH_SHEET_PATH& aParentPath,
+                         SCHEMATIC* aSchematic )
 {
     if( !ValidateSheetInstance( aStatus, aSheet, aInput ) )
         return false;
@@ -665,7 +662,7 @@ bool ApplySheetInstance( commands::ItemStatus* aStatus, SCH_SHEET* aSheet,
 }
 
 
-tl::expected<bool, ApiResponseStatus> UnpackSheet( SCH_SHEET* aOutput,
+tl::expected<bool, ApiResponseStatus> UnpackSheet( SCH_SHEET*                                  aOutput,
                                                    const kiapi::schematic::types::SheetSymbol& aInput )
 {
     google::protobuf::Any any;

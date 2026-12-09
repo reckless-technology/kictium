@@ -51,10 +51,10 @@ void TEXTENTRY_TRICKS::OnCharHook( wxTextEntry* aTextEntry, wxKeyEvent& aEvent )
             aTextEntry->Remove( start, end );
             aTextEntry->SetInsertionPoint( start );
         }
-        else if ( start == end && start > 0 )
+        else if( start == end && start > 0 )
         {
-            aTextEntry->Remove( start-1, start );
-            aTextEntry->SetInsertionPoint( start-1 );
+            aTextEntry->Remove( start - 1, start );
+            aTextEntry->SetInsertionPoint( start - 1 );
         }
     }
     else if( aEvent.GetKeyCode() == WXK_DELETE )
@@ -69,7 +69,7 @@ void TEXTENTRY_TRICKS::OnCharHook( wxTextEntry* aTextEntry, wxKeyEvent& aEvent )
         }
         else if( start == end && start < aTextEntry->GetLastPosition() )
         {
-            aTextEntry->Remove( start, start+1 );
+            aTextEntry->Remove( start, start + 1 );
         }
     }
     else
@@ -77,5 +77,3 @@ void TEXTENTRY_TRICKS::OnCharHook( wxTextEntry* aTextEntry, wxKeyEvent& aEvent )
         aEvent.Skip();
     }
 }
-
-

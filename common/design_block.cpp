@@ -68,7 +68,7 @@ void DESIGN_BLOCK::Serialize( kiapi::common::types::DesignBlock& aDesignBlock ) 
 }
 
 
-void DESIGN_BLOCK::Serialize( google::protobuf::Any &aContainer ) const
+void DESIGN_BLOCK::Serialize( google::protobuf::Any& aContainer ) const
 {
     kiapi::common::types::DesignBlock designBlock;
     Serialize( designBlock );

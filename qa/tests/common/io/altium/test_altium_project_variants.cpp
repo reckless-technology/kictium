@@ -47,8 +47,7 @@ BOOST_AUTO_TEST_CASE( ParseVariationBackslashBeforeSeparator )
 {
     // A UniqueId path ending in a backslash sits right before the '|', so wxSplit's default
     // escape eats the separator and Kind is swallowed, leaving the entry read back as fitted
-    ALTIUM_VARIANT_ENTRY entry =
-            ParseVariationString( wxS( "Designator=R1|UniqueId=ROOT\\SHEET\\|Kind=1" ) );
+    ALTIUM_VARIANT_ENTRY entry = ParseVariationString( wxS( "Designator=R1|UniqueId=ROOT\\SHEET\\|Kind=1" ) );
 
     BOOST_CHECK_EQUAL( entry.designator, wxS( "R1" ) );
     BOOST_CHECK_EQUAL( entry.kind, 1 );
@@ -67,8 +66,7 @@ BOOST_AUTO_TEST_CASE( ParseParametersFromRelativePath )
 
     // wxFileConfig anchors a relative name at the home directory, so an unanchored name reaches
     // it as a path that does not exist and every section goes missing without an error
-    std::map<wxString, wxString> parameters =
-            ParseAltiumProjectParameters( projectFile.GetFullName() );
+    std::map<wxString, wxString> parameters = ParseAltiumProjectParameters( projectFile.GetFullName() );
 
     wxSetWorkingDirectory( previousCwd );
 

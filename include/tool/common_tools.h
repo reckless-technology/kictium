@@ -38,7 +38,7 @@ class COMMON_TOOLS : public TOOL_INTERACTIVE
 public:
     COMMON_TOOLS();
 
-    ~COMMON_TOOLS() override { }
+    ~COMMON_TOOLS() override {}
 
     /// @copydoc TOOL_BASE::Reset()
     void Reset( RESET_REASON aReason ) override;
@@ -97,7 +97,7 @@ public:
     int ToggleFullScreen( const TOOL_EVENT& aEvent );
     int ResetLocalCoords( const TOOL_EVENT& aEvent );
 
-    void SetLastUnits( EDA_UNITS aUnit );
+    void      SetLastUnits( EDA_UNITS aUnit );
     EDA_UNITS GetLastMetricUnits() { return m_metricUnit; }
     EDA_UNITS GetLastImperialUnits() { return m_imperialUnit; }
 
@@ -150,8 +150,8 @@ private:
 
     int doCenter( CENTER_TYPE aCenterType );
 
-    std::vector<VECTOR2I> m_grids;  ///< Grids from #APP_SETTINGS_BASE converted to internal units
-                                    ///< and with the user grid appended.
+    std::vector<VECTOR2I> m_grids; ///< Grids from #APP_SETTINGS_BASE converted to internal units
+                                   ///< and with the user grid appended.
 
     // The last used units in each system (used for toggling between metric and imperial)
     EDA_UNITS m_imperialUnit;

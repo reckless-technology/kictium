@@ -29,8 +29,7 @@
 using namespace KIGFX;
 
 
-void LAYER_PRESENTATION::DrawColorSwatch( wxBitmap& aLayerbmp, const COLOR4D& aBackground,
-                                          const COLOR4D& aColor )
+void LAYER_PRESENTATION::DrawColorSwatch( wxBitmap& aLayerbmp, const COLOR4D& aBackground, const COLOR4D& aColor )
 {
     wxMemoryDC bmpDC;
     wxBrush    brush;
@@ -70,7 +69,7 @@ void LAYER_PRESENTATION::DrawColorSwatch( wxBitmap& aLayerbmp, int aLayer ) cons
 // Helper function to create a single bitmap at a specific size using vector graphics
 static wxBitmap createLayerPairBitmapAtSize( const COLOR4D& aTopColor, const COLOR4D& aBottomColor, int aSize )
 {
-    wxBitmap bitmap( aSize, aSize );
+    wxBitmap   bitmap( aSize, aSize );
     wxMemoryDC memDC;
     memDC.SelectObject( bitmap );
 
@@ -128,7 +127,8 @@ static wxBitmap createLayerPairBitmapAtSize( const COLOR4D& aTopColor, const COL
 }
 
 
-wxBitmapBundle LAYER_PRESENTATION::CreateLayerPairIcon( const COLOR4D& aTopColor, const COLOR4D& aBottomColor, int aDefSize )
+wxBitmapBundle LAYER_PRESENTATION::CreateLayerPairIcon( const COLOR4D& aTopColor, const COLOR4D& aBottomColor,
+                                                        int aDefSize )
 {
     wxVector<wxBitmap> bitmaps;
 

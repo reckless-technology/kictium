@@ -32,7 +32,8 @@
 namespace PNS
 {
 
-MULTI_DRAGGER::MULTI_DRAGGER( ROUTER* aRouter ) : DRAG_ALGO( aRouter )
+MULTI_DRAGGER::MULTI_DRAGGER( ROUTER* aRouter ) :
+        DRAG_ALGO( aRouter )
 {
     m_world = nullptr;
     m_lastNode = nullptr;
@@ -46,7 +47,7 @@ MULTI_DRAGGER::~MULTI_DRAGGER()
 
 std::shared_ptr<DIFF_PAIR> MULTI_DRAGGER::tryAssembleDiffPair( ITEM* aStart )
 {
-    auto rr = Router()->GetRuleResolver();
+    auto     rr = Router()->GetRuleResolver();
     TOPOLOGY topo( m_world );
 
     if( rr->DpCoupledNet( aStart->Net() ) )
@@ -54,7 +55,8 @@ std::shared_ptr<DIFF_PAIR> MULTI_DRAGGER::tryAssembleDiffPair( ITEM* aStart )
         DIFF_PAIR dp;
         if( topo.AssembleDiffPair( aStart, dp ) )
         {
-            PNS_DBG( Dbg(), Message, wxString::Format( wxT("LC1 %d/%d"), dp.PLine().LinkCount(), dp.NLine().LinkCount() ) );
+            PNS_DBG( Dbg(), Message,
+                     wxString::Format( wxT( "LC1 %d/%d" ), dp.PLine().LinkCount(), dp.NLine().LinkCount() ) );
 
             return std::make_shared<DIFF_PAIR>( dp );
         }
@@ -72,15 +74,15 @@ bool MULTI_DRAGGER::reconstructOriginalDpCoupling( DIFF_PAIR& aOrigDP, PNS::ITEM
     CONSTRAINT                    gapConstraint;
     std::optional<MINOPTMAX<int>> gapValue;
 
- 
+
     if( aOrigDP.PLine().LinkCount() <= 0 )
         return false;
 
     if( aOrigDP.NLine().LinkCount() <= 0 )
         return false;
 
-    if( resolver->QueryConstraint( PNS::CONSTRAINT_TYPE::CT_DIFF_PAIR_GAP, aOrigDP.PLine().Links()[0], aOrigDP.NLine().Links()[0],
-                                   aOrigDP.Layer(), &gapConstraint ) )
+    if( resolver->QueryConstraint( PNS::CONSTRAINT_TYPE::CT_DIFF_PAIR_GAP, aOrigDP.PLine().Links()[0],
+                                   aOrigDP.NLine().Links()[0], aOrigDP.Layer(), &gapConstraint ) )
     {
         gapValue = gapConstraint.m_Value;
     }
@@ -92,7 +94,7 @@ bool MULTI_DRAGGER::reconstructOriginalDpCoupling( DIFF_PAIR& aOrigDP, PNS::ITEM
     int n = 0;
     int leaderIndex = -1;
 
-    PNS_DBG( Dbg(), Message, wxString::Format( wxT("Coupled pairs: %d"), (int) csv.size() ) );
+    PNS_DBG( Dbg(), Message, wxString::Format( wxT( "Coupled pairs: %d" ), (int) csv.size() ) );
 
 
     for( auto sp : csv )
@@ -104,7 +106,7 @@ bool MULTI_DRAGGER::reconstructOriginalDpCoupling( DIFF_PAIR& aOrigDP, PNS::ITEM
         n++;
     }
 
-    if ( leaderIndex < 0 )
+    if( leaderIndex < 0 )
         return false;
 
     auto nearestCoupledSegmentPair = [&]( const SEG aRefSeg ) -> int
@@ -192,7 +194,8 @@ bool MULTI_DRAGGER::reconstructOriginalDpCoupling( DIFF_PAIR& aOrigDP, PNS::ITEM
 
 
         PNS_DBG( Dbg(), Message,
-                     wxString::Format( wxT( "reconstruct p %d/%d n %d/%d SE %d %d"), p_start, p_end, n_start, n_end, start, end ) );
+                 wxString::Format( wxT( "reconstruct p %d/%d n %d/%d SE %d %d" ), p_start, p_end, n_start, n_end, start,
+                                   end ) );
 
         PNS_DBG( Dbg(), AddShape, &shape_p, GREEN, 10000, "rec-ps" );
 
@@ -247,7 +250,7 @@ bool MULTI_DRAGGER::Start( const VECTOR2I& aP, ITEM_SET& aPrimitives )
 
         // we can possibly have multiple SEGMENTs in aPrimitives that belong to the same line.
         // We reject these.
-        if ( redundant )
+        if( redundant )
             continue;
 
         if( Settings().GetKeepDPCouplingWhenDragging() )
@@ -256,17 +259,16 @@ bool MULTI_DRAGGER::Start( const VECTOR2I& aP, ITEM_SET& aPrimitives )
 
             if( diffPair )
             {
-                DIFF_PAIR  reconstructed;
-                int        leaderIndexN, leaderIndexP;
+                DIFF_PAIR reconstructed;
+                int       leaderIndexN, leaderIndexP;
 
-                bool reconstructOK =
-                        reconstructOriginalDpCoupling( *diffPair.get(), pitem, reconstructed, leaderIndexN, leaderIndexP );
+                bool reconstructOK = reconstructOriginalDpCoupling( *diffPair.get(), pitem, reconstructed, leaderIndexN,
+                                                                    leaderIndexP );
 
                 PNS_DBG( Dbg(), Message,
-                        wxString::Format( wxT( "DP assembled OK, leaders: %d/%d reconstructed=%d lc %d %d" ), leaderIndexP,
-                                        leaderIndexN, reconstructOK ? 1 : 0,
-                                        diffPair->PLine().LinkCount(), diffPair->NLine().LinkCount()) );
-
+                         wxString::Format( wxT( "DP assembled OK, leaders: %d/%d reconstructed=%d lc %d %d" ),
+                                           leaderIndexP, leaderIndexN, reconstructOK ? 1 : 0,
+                                           diffPair->PLine().LinkCount(), diffPair->NLine().LinkCount() ) );
 
 
                 if( reconstructOK )
@@ -315,14 +317,14 @@ bool MULTI_DRAGGER::Start( const VECTOR2I& aP, ITEM_SET& aPrimitives )
         m_mdragLines.push_back( std::move( l ) );
     }
 
-    PNS_DBG( Dbg(), Message, wxString::Format( wxT("draglines :%d"), (int) m_mdragLines.size() ) );
+    PNS_DBG( Dbg(), Message, wxString::Format( wxT( "draglines :%d" ), (int) m_mdragLines.size() ) );
 
     bool anyStrictCornersFound = false;
     bool anyStrictMidSegsFound = false;
 
     for( auto& l : m_mdragLines )
     {
-        const int       thr = l.originalLine.Width() / 2;
+        const int thr = l.originalLine.Width() / 2;
 
         const VECTOR2I& origFirst = l.originalLine.CLine().CPoint( 0 );
         const int       distFirst = ( origFirst - aP ).EuclideanNorm();
@@ -391,7 +393,7 @@ bool MULTI_DRAGGER::Start( const VECTOR2I& aP, ITEM_SET& aPrimitives )
                 l.isMidSeg = true;
                 l.midSeg = origSeg;
             }
-             
+
             if( l.leaderSegIndex < 0 )
                 l.leaderSegIndex = lidx;
 
@@ -409,7 +411,7 @@ bool MULTI_DRAGGER::Start( const VECTOR2I& aP, ITEM_SET& aPrimitives )
             }
         }
 
-         if( l.isStrict )
+        if( l.isStrict )
         {
             anyStrictCornersFound |= l.isCorner;
             anyStrictMidSegsFound |= !l.isCorner;
@@ -418,14 +420,14 @@ bool MULTI_DRAGGER::Start( const VECTOR2I& aP, ITEM_SET& aPrimitives )
 
     if( anyStrictCornersFound )
         m_dragMode = DM_CORNER;
-    else if (anyStrictMidSegsFound )
+    else if( anyStrictMidSegsFound )
         m_dragMode = DM_SEGMENT;
     else
     {
-        int minLeadSegDist = std::numeric_limits<int>::max();
-        int minCornerDist = std::numeric_limits<int>::max();
-        MDRAG_LINE *bestSeg = nullptr;
-        MDRAG_LINE *bestCorner = nullptr;
+        int         minLeadSegDist = std::numeric_limits<int>::max();
+        int         minCornerDist = std::numeric_limits<int>::max();
+        MDRAG_LINE* bestSeg = nullptr;
+        MDRAG_LINE* bestCorner = nullptr;
 
         for( auto& l : m_mdragLines )
         {
@@ -454,17 +456,18 @@ bool MULTI_DRAGGER::Start( const VECTOR2I& aP, ITEM_SET& aPrimitives )
                 bestSeg->isPrimaryLine = true;
             }
         }
-        else if ( bestCorner )
+        else if( bestCorner )
         {
             m_dragMode = DM_CORNER;
             bestCorner->isPrimaryLine = true;
         }
-        else if ( bestSeg )
+        else if( bestSeg )
         {
             m_dragMode = DM_SEGMENT;
             bestSeg->isPrimaryLine = true;
         }
-        else return false; // can it really happen?
+        else
+            return false; // can it really happen?
     }
 
     if( m_dragMode == DM_CORNER )
@@ -472,7 +475,7 @@ bool MULTI_DRAGGER::Start( const VECTOR2I& aP, ITEM_SET& aPrimitives )
         for( auto& l : m_mdragLines )
         {
             // make sure the corner to drag is the last one
-            if ( !l.cornerIsLast )
+            if( !l.cornerIsLast )
             {
                 l.originalLine.Reverse();
                 l.cornerIsLast = true;
@@ -496,7 +499,7 @@ bool MULTI_DRAGGER::Start( const VECTOR2I& aP, ITEM_SET& aPrimitives )
 
     for( auto& l : m_mdragLines )
     {
-        if( (anyStrictCornersFound || anyStrictMidSegsFound) && l.isStrict )
+        if( ( anyStrictCornersFound || anyStrictMidSegsFound ) && l.isStrict )
         {
             l.isPrimaryLine = true;
             break;
@@ -536,26 +539,26 @@ PNS::DRAG_MODE MULTI_DRAGGER::Mode() const
 
 bool clipToOtherLine( NODE* aNode, const LINE& aRef, LINE& aClipped )
 {
-    std::set<OBSTACLE> obstacles;
+    std::set<OBSTACLE>       obstacles;
     COLLISION_SEARCH_CONTEXT ctx( obstacles );
 
     constexpr int clipLengthThreshold = 100;
 
     //DEBUG_DECORATOR* dbg = ROUTER::GetInstance()->GetInterface()->GetDebugDecorator();
 
-    LINE l( aClipped );
+    LINE             l( aClipped );
     SHAPE_LINE_CHAIN tightest;
 
     bool didClip = false;
-    int curL = l.CLine().Length();
-    int step = curL / 2 - 1;
+    int  curL = l.CLine().Length();
+    int  step = curL / 2 - 1;
 
     while( step > clipLengthThreshold )
     {
         SHAPE_LINE_CHAIN sl_tmp( aClipped.CLine() );
-        VECTOR2I pclip = sl_tmp.PointAlong( curL );
-        int idx = sl_tmp.Split( pclip );
-        sl_tmp = sl_tmp.Slice(0, idx);
+        VECTOR2I         pclip = sl_tmp.PointAlong( curL );
+        int              idx = sl_tmp.Split( pclip );
+        sl_tmp = sl_tmp.Slice( 0, idx );
 
         l.SetShape( sl_tmp );
 
@@ -589,12 +592,10 @@ bool clipToOtherLine( NODE* aNode, const LINE& aRef, LINE& aClipped )
 }
 
 
-
-
 const std::vector<NET_HANDLE> MULTI_DRAGGER::CurrentNets() const
 {
     std::set<NET_HANDLE> uniqueNets;
-    for( auto &l : m_mdragLines )
+    for( auto& l : m_mdragLines )
     {
         NET_HANDLE net = l.draggedLine.Net();
         if( net )
@@ -612,11 +613,11 @@ bool MULTI_DRAGGER::FixRoute( bool aForceCommit [[maybe_unused]] )
 
     if( node )
     {
-	// last drag status is OK?
+        // last drag status is OK?
         if( !m_dragStatus && !Settings().AllowDRCViolations() )
             return false;
 
-	// commit the current world state
+        // commit the current world state
         Router()->CommitRouting( node );
         return true;
     }
@@ -638,9 +639,9 @@ bool MULTI_DRAGGER::tryWalkaround( NODE* aNode, LINE& aOrig, LINE& aWalk )
 
     WALKAROUND::RESULT wr = walkaround.Route( aWalk );
 
-    if( wr.status[ WALKAROUND::WP_SHORTEST ] == WALKAROUND::ST_DONE )
+    if( wr.status[WALKAROUND::WP_SHORTEST] == WALKAROUND::ST_DONE )
     {
-        aWalk = wr.lines[ WALKAROUND::WP_SHORTEST ];
+        aWalk = wr.lines[WALKAROUND::WP_SHORTEST];
         return true;
     }
 
@@ -649,16 +650,17 @@ bool MULTI_DRAGGER::tryWalkaround( NODE* aNode, LINE& aOrig, LINE& aWalk )
 
 int MULTI_DRAGGER::findNewLeaderSegment( const MULTI_DRAGGER::MDRAG_LINE& aLine ) const
 {
-    const SEG origLeader = aLine.preDragLine.CSegment( aLine.leaderSegIndex );
+    const SEG          origLeader = aLine.preDragLine.CSegment( aLine.leaderSegIndex );
     const DIRECTION_45 origLeaderDir( origLeader );
 
-    for ( int i = 0; i < aLine.draggedLine.SegmentCount(); i++ )
+    for( int i = 0; i < aLine.draggedLine.SegmentCount(); i++ )
     {
-        const SEG& curSeg = aLine.draggedLine.CSegment(i);
+        const SEG&         curSeg = aLine.draggedLine.CSegment( i );
         const DIRECTION_45 curDir( curSeg );
 
         auto ip = curSeg.IntersectLines( m_guide );
-        PNS_DBG(Dbg(), Message, wxString::Format("s %d ip=%d c=%s o=%s", i, ip?1:0, curDir.Format(), origLeaderDir.Format() ));
+        PNS_DBG( Dbg(), Message,
+                 wxString::Format( "s %d ip=%d c=%s o=%s", i, ip ? 1 : 0, curDir.Format(), origLeaderDir.Format() ) );
         if( ip && curSeg.Contains( *ip ) )
         {
             if( curDir == origLeaderDir || curDir == origLeaderDir.Opposite() )
@@ -671,7 +673,7 @@ int MULTI_DRAGGER::findNewLeaderSegment( const MULTI_DRAGGER::MDRAG_LINE& aLine 
 
 void MULTI_DRAGGER::restoreLeaderSegments( std::vector<MDRAG_LINE>& aCompletedLines )
 {
-     m_leaderSegments.clear();
+    m_leaderSegments.clear();
 
     for( auto& l : aCompletedLines )
     {
@@ -681,8 +683,7 @@ void MULTI_DRAGGER::restoreLeaderSegments( std::vector<MDRAG_LINE>& aCompletedLi
             {
                 if( l.draggedLine.LinkCount() > 0 )
                 {
-                    m_leaderSegments.push_back(
-                        static_cast<PNS::ITEM*>( l.draggedLine.GetLink( -1 ) ) );
+                    m_leaderSegments.push_back( static_cast<PNS::ITEM*>( l.draggedLine.GetLink( -1 ) ) );
                 }
             }
             else
@@ -690,8 +691,7 @@ void MULTI_DRAGGER::restoreLeaderSegments( std::vector<MDRAG_LINE>& aCompletedLi
                 int newLeaderIdx = findNewLeaderSegment( l );
                 if( newLeaderIdx >= 0 && newLeaderIdx < l.draggedLine.LinkCount() )
                 {
-                    m_leaderSegments.push_back(
-                        static_cast<PNS::ITEM*>( l.draggedLine.GetLink( newLeaderIdx ) ) );
+                    m_leaderSegments.push_back( static_cast<PNS::ITEM*>( l.draggedLine.GetLink( newLeaderIdx ) ) );
                 }
             }
         }
@@ -719,35 +719,39 @@ bool MULTI_DRAGGER::multidragWalkaround( std::vector<MDRAG_LINE>& aCompletedLine
 
     for( auto& l : aCompletedLines )
     {
-        PNS_DBG( Dbg(), AddItem, &l.assembledOrigLine, BLUE, 100000, wxString::Format("prewalk-remove lc=%d", l.originalLine.LinkCount() ) );
+        PNS_DBG( Dbg(), AddItem, &l.assembledOrigLine, BLUE, 100000,
+                 wxString::Format( "prewalk-remove lc=%d", l.originalLine.LinkCount() ) );
         preWalkNode->Remove( l.assembledOrigLine );
     }
 
     struct WALK_STATE
     {
-        NODE *node;
-        int totalLength = 0;
+        NODE*             node;
+        int               totalLength = 0;
         std::vector<LINE> postWalkLines;
-    bool fail = false;
+        bool              fail = false;
     };
 
     WALK_STATE walkState[2];
 
     for( int attempt = 0; attempt < 2; attempt++ )
     {
-        WALK_STATE *state = &walkState[ attempt ];
+        WALK_STATE* state = &walkState[attempt];
         state->node = preWalkNode->Branch();
         state->postWalkLines.resize( aCompletedLines.size() );
 
         for( int lidx = 0; lidx < (int) aCompletedLines.size(); lidx++ )
         {
             MDRAG_LINE& l = aCompletedLines[attempt ? aCompletedLines.size() - 1 - lidx : lidx];
-            LINE walk( l.draggedLine );
+            LINE        walk( l.draggedLine );
 
             auto result = tryWalkaround( state->node, l.draggedLine, walk );
 
-            PNS_DBG( Dbg(), AddItem, &l.draggedLine, YELLOW, 100000, wxString::Format("dragged lidx=%d attempt=%d dd=%d isPrimary=%d", lidx, attempt, l.dragDist, l.isPrimaryLine?1:0) );
-            PNS_DBG( Dbg(), AddItem, &walk, BLUE, 100000, wxString::Format("walk    lidx=%d attempt=%d", lidx, attempt) );
+            PNS_DBG( Dbg(), AddItem, &l.draggedLine, YELLOW, 100000,
+                     wxString::Format( "dragged lidx=%d attempt=%d dd=%d isPrimary=%d", lidx, attempt, l.dragDist,
+                                       l.isPrimaryLine ? 1 : 0 ) );
+            PNS_DBG( Dbg(), AddItem, &walk, BLUE, 100000,
+                     wxString::Format( "walk    lidx=%d attempt=%d", lidx, attempt ) );
 
             if( result )
             {
@@ -767,7 +771,7 @@ bool MULTI_DRAGGER::multidragWalkaround( std::vector<MDRAG_LINE>& aCompletedLine
 
     if( !walkState[0].fail && !walkState[1].fail )
     {
-        if ( walkState[0].totalLength < walkState[1].totalLength )
+        if( walkState[0].totalLength < walkState[1].totalLength )
         {
             bestAttempt = 0;
         }
@@ -776,11 +780,11 @@ bool MULTI_DRAGGER::multidragWalkaround( std::vector<MDRAG_LINE>& aCompletedLine
             bestAttempt = 1;
         }
     }
-    else if ( !walkState[0].fail )
+    else if( !walkState[0].fail )
     {
         bestAttempt = 0;
     }
-    else if ( !walkState[1].fail )
+    else if( !walkState[1].fail )
     {
         bestAttempt = 1;
     }
@@ -795,11 +799,11 @@ bool MULTI_DRAGGER::multidragWalkaround( std::vector<MDRAG_LINE>& aCompletedLine
     {
         for( int lidx = 0; lidx < (int) aCompletedLines.size(); lidx++ )
         {
-            aCompletedLines[lidx].draggedLine = walkState[ *bestAttempt ].postWalkLines[ lidx ];
+            aCompletedLines[lidx].draggedLine = walkState[*bestAttempt].postWalkLines[lidx];
             m_draggedItems.Add( aCompletedLines[lidx].draggedLine );
         }
-   
-        m_lastNode = walkState[ *bestAttempt ].node;
+
+        m_lastNode = walkState[*bestAttempt].node;
         delete walkState[1 - *bestAttempt].node;
     }
 
@@ -816,8 +820,7 @@ bool MULTI_DRAGGER::multidragWalkaround( std::vector<MDRAG_LINE>& aCompletedLine
 
 bool MULTI_DRAGGER::multidragMarkObstacles( std::vector<MDRAG_LINE>& aCompletedLines )
 {
-
-// fixme: rewrite using shared_ptr...
+    // fixme: rewrite using shared_ptr...
     if( m_lastNode )
     {
         delete m_lastNode;
@@ -831,19 +834,19 @@ bool MULTI_DRAGGER::multidragMarkObstacles( std::vector<MDRAG_LINE>& aCompletedL
     m_lastNode = m_world->Branch();
 
 
-    for( int l1 = 0; l1 < (int)aCompletedLines.size(); l1++ )
+    for( int l1 = 0; l1 < (int) aCompletedLines.size(); l1++ )
     {
-        for( int l2 = l1 + 1; l2 < (int)aCompletedLines.size(); l2++ )
+        for( int l2 = l1 + 1; l2 < (int) aCompletedLines.size(); l2++ )
         {
             const auto& l1l = aCompletedLines[l1].draggedLine;
-            auto l2l        = aCompletedLines[l2].draggedLine;
+            auto        l2l = aCompletedLines[l2].draggedLine;
 
             if( clipToOtherLine( m_lastNode, l1l, l2l ) )
                 aCompletedLines[l2].draggedLine = l2l;
         }
     }
 
-    for ( auto&l : aCompletedLines )
+    for( auto& l : aCompletedLines )
     {
         m_lastNode->Remove( l.assembledOrigLine );
         m_lastNode->Add( l.draggedLine );
@@ -877,15 +880,12 @@ bool MULTI_DRAGGER::multidragShove( std::vector<MDRAG_LINE>& aCompletedLines )
 
     for( auto& l : m_mdragLines )
     {
-        PNS_DBG( Dbg(), Message, wxString::Format ( wxT("net %-30s: isCorner %d isStrict %d c-Dist %-10d l-dist %-10d leadIndex %-2d CisLast %d dragDist %-10d"),
-            iface->GetNetName( l.draggedLine.Net() ),
-            (int) l.isCorner?1:0,
-            (int) l.isStrict?1:0,
-            (int) l.cornerDistance,
-            (int) l.leaderSegDistance,
-            (int) l.leaderSegIndex,
-            (int) l.cornerIsLast?1:0,
-            (int) l.dragDist ) );
+        PNS_DBG( Dbg(), Message,
+                 wxString::Format( wxT( "net %-30s: isCorner %d isStrict %d c-Dist %-10d l-dist %-10d leadIndex %-2d "
+                                        "CisLast %d dragDist %-10d" ),
+                                   iface->GetNetName( l.draggedLine.Net() ), (int) l.isCorner ? 1 : 0,
+                                   (int) l.isStrict ? 1 : 0, (int) l.cornerDistance, (int) l.leaderSegDistance,
+                                   (int) l.leaderSegIndex, (int) l.cornerIsLast ? 1 : 0, (int) l.dragDist ) );
     }
 
 
@@ -924,7 +924,7 @@ bool MULTI_DRAGGER::multidragShove( std::vector<MDRAG_LINE>& aCompletedLines )
     {
         for( int i = 0; i < (int) aCompletedLines.size(); i++ )
         {
-            MDRAG_LINE&l = aCompletedLines[i];
+            MDRAG_LINE& l = aCompletedLines[i];
 
             if( m_shove->HeadsModified( i ) )
                 l.draggedLine = m_shove->GetModifiedHead( i );
@@ -951,48 +951,47 @@ bool MULTI_DRAGGER::Drag( const VECTOR2I& aP )
     std::optional<LINE> primaryPreDrag, primaryDragged;
     m_draggedItems.Clear();
 
-    SEG lastPreDrag;
+    SEG          lastPreDrag;
     DIRECTION_45 primaryDir;
-    VECTOR2I perp;
+    VECTOR2I     perp;
 
-    DIRECTION_45 primaryLastSegDir;
+    DIRECTION_45            primaryLastSegDir;
     std::vector<MDRAG_LINE> completed;
 
-    auto tryPosture = [&] ( int aVariant ) -> bool
+    auto tryPosture = [&]( int aVariant ) -> bool
     {
         MDRAG_LINE* primaryLine = nullptr;
 
-        for( auto &l : m_mdragLines )
+        for( auto& l : m_mdragLines )
         {
             l.dragOK = false;
             l.preDragLine = l.originalLine;
-            PNS_DBG( Dbg(), AddItem, &l.originalLine, GREEN, 30000, wxString::Format( wxT("original is-prim: %d"), l.isPrimaryLine?1:0) );
-            
+            PNS_DBG( Dbg(), AddItem, &l.originalLine, GREEN, 30000,
+                     wxString::Format( wxT( "original is-prim: %d" ), l.isPrimaryLine ? 1 : 0 ) );
+
             if( l.isPrimaryLine )
             {
-
                 //PNS_DBG( Dbg(), AddItem, &l.originalLine, BLUE, 300000, wxT("mdrag-prim"));
 
-            // create a copy of the primary line (pre-drag and post-drag).
-            // the pre-drag version is necessary for NODE::Remove() to be able to
+                // create a copy of the primary line (pre-drag and post-drag).
+                // the pre-drag version is necessary for NODE::Remove() to be able to
                 // find out the segments before modification by the multidrag algorithm
                 primaryDragged = l.originalLine;
                 primaryDragged->ClearLinks();
                 primaryPreDrag = l.originalLine;
                 primaryLine = &l;
-
             }
         }
 
-        if( aVariant == 1 && (primaryPreDrag->PointCount() > 2) )
+        if( aVariant == 1 && ( primaryPreDrag->PointCount() > 2 ) )
         {
-                primaryPreDrag->Line().Remove( -1 );
-                primaryDragged->Line().Remove( -1 );
+            primaryPreDrag->Line().Remove( -1 );
+            primaryDragged->Line().Remove( -1 );
 
-                for( auto&l : m_mdragLines )
-                {
-                    l.preDragLine.Line().Remove(-1);
-                }
+            for( auto& l : m_mdragLines )
+            {
+                l.preDragLine.Line().Remove( -1 );
+            }
         }
 
         completed.clear();
@@ -1002,9 +1001,9 @@ bool MULTI_DRAGGER::Drag( const VECTOR2I& aP )
         if( m_dragMode == DM_CORNER )
         {
             // first, drag only the primary line
-            PNS_DBG( Dbg(), AddPoint, primaryDragged->CLastPoint(), YELLOW, 600000, wxT("mdrag-sec"));
+            PNS_DBG( Dbg(), AddPoint, primaryDragged->CLastPoint(), YELLOW, 600000, wxT( "mdrag-sec" ) );
 
-	        lastPreDrag =  primaryPreDrag->CSegment( -1 );
+            lastPreDrag = primaryPreDrag->CSegment( -1 );
             primaryDir = DIRECTION_45( lastPreDrag );
 
             primaryDragged->SetSnapThreshhold( snapThreshold );
@@ -1015,7 +1014,7 @@ bool MULTI_DRAGGER::Drag( const VECTOR2I& aP )
             {
                 SEG lastPrimDrag = primaryDragged->CSegment( -1 );
 
-                if ( aVariant == 2 )
+                if( aVariant == 2 )
                     lastPrimDrag = lastPreDrag;
 
                 auto lastSeg = primaryDragged->CSegment( -1 );
@@ -1027,25 +1026,25 @@ bool MULTI_DRAGGER::Drag( const VECTOR2I& aP )
                     }
                 }
 
-                perp = (lastPrimDrag.B - lastPrimDrag.A).Perpendicular();
+                perp = ( lastPrimDrag.B - lastPrimDrag.A ).Perpendicular();
                 primaryLastSegDir = DIRECTION_45( lastPrimDrag );
 
 
-                PNS_DBG( Dbg(), AddItem, &(*primaryDragged), LIGHTGRAY, 100000, "prim" );
-                PNS_DBG( Dbg(), AddShape, SEG(lastPrimDrag.B, lastPrimDrag.B + perp), LIGHTGRAY, 100000, wxString::Format("prim-perp-seg") );
-            } else {
+                PNS_DBG( Dbg(), AddItem, &( *primaryDragged ), LIGHTGRAY, 100000, "prim" );
+                PNS_DBG( Dbg(), AddShape, SEG( lastPrimDrag.B, lastPrimDrag.B + perp ), LIGHTGRAY, 100000,
+                         wxString::Format( "prim-perp-seg" ) );
+            }
+            else
+            {
                 return false;
             }
 
 
-
-//            PNS_DBG( Dbg(), AddShape, &ll, LIGHTBLUE, 200000, "par" );
-
+            //            PNS_DBG( Dbg(), AddShape, &ll, LIGHTBLUE, 200000, "par" );
         }
         else // DM_SEGMENT
         {
-
-            lastPreDrag =  primaryDragged->CSegment( primaryLine->leaderSegIndex );
+            lastPreDrag = primaryDragged->CSegment( primaryLine->leaderSegIndex );
 
             SHAPE_LINE_CHAIN ll2( { lastPreDrag.A, lastPreDrag.B } );
             PNS_DBG( Dbg(), AddShape, &ll2, LIGHTYELLOW, 300000, "primary-lead" );
@@ -1055,7 +1054,7 @@ bool MULTI_DRAGGER::Drag( const VECTOR2I& aP )
             primaryDragged->DragSegment( aP, primaryLine->leaderSegIndex );
             PNS_DBG( Dbg(), AddItem, &primaryDragged.value(), GREEN, 30000, "primary-dragged" );
 
-            perp = (primaryLine->midSeg.B - primaryLine->midSeg.A).Perpendicular();
+            perp = ( primaryLine->midSeg.B - primaryLine->midSeg.A ).Perpendicular();
             m_guide = SEG( aP, aP + perp );
         }
 
@@ -1070,12 +1069,11 @@ bool MULTI_DRAGGER::Drag( const VECTOR2I& aP )
             if( l.isDraggable )
             {
                 l.dragOK = false;
-                PNS_DBG( Dbg(), AddItem, &l.originalLine, GREEN, 100000, wxT("mdrag-noprim"));
+                PNS_DBG( Dbg(), AddItem, &l.originalLine, GREEN, 100000, wxT( "mdrag-noprim" ) );
 
                 // reject nulls
                 if( l.preDragLine.SegmentCount() >= 1 )
                 {
-
                     //PNS_DBG( Dbg(), AddPoint, l.preDragLine.CPoint( l.cornerIndex ), YELLOW, 600000, wxT("mdrag-sec"));
 
                     // check the direction of the last segment of the line against the direction of
@@ -1090,8 +1088,7 @@ bool MULTI_DRAGGER::Drag( const VECTOR2I& aP )
 
                         auto leadAngle = primaryDir.Angle( parallelDir );
 
-                        if( leadAngle == DIRECTION_45::ANG_OBTUSE
-                            || leadAngle == DIRECTION_45::ANG_RIGHT
+                        if( leadAngle == DIRECTION_45::ANG_OBTUSE || leadAngle == DIRECTION_45::ANG_RIGHT
                             || leadAngle == DIRECTION_45::ANG_STRAIGHT )
                         {
                             // compute the distance between the primary line and the last point of
@@ -1105,16 +1102,16 @@ bool MULTI_DRAGGER::Drag( const VECTOR2I& aP )
                             LINE parallelDragged( l.preDragLine );
 
                             PNS_DBG( Dbg(), AddPoint, projected, LIGHTGRAY, 100000, "dragged-c" );
-                            PNS_DBG( Dbg(), AddPoint, parallelDragged.CLastPoint(), LIGHTGRAY, 100000, wxString::Format("orig-c cil %d", l.cornerIsLast?1:0) );
+                            PNS_DBG( Dbg(), AddPoint, parallelDragged.CLastPoint(), LIGHTGRAY, 100000,
+                                     wxString::Format( "orig-c cil %d", l.cornerIsLast ? 1 : 0 ) );
 
                             parallelDragged.ClearLinks();
                             //m_lastNode->Remove( parallelDragged );
                             // drag the non-primary line's end trying to place it at the projected point
-                            parallelDragged.DragCorner( projected, parallelDragged.PointCount() - 1,
-                                                        false, primaryLastSegDir );
+                            parallelDragged.DragCorner( projected, parallelDragged.PointCount() - 1, false,
+                                                        primaryLastSegDir );
 
-                            PNS_DBG( Dbg(), AddPoint, projected, LIGHTYELLOW, 600000,
-                                   wxT( "l-end" ) );
+                            PNS_DBG( Dbg(), AddPoint, projected, LIGHTYELLOW, 600000, wxT( "l-end" ) );
 
                             // DragCorner can collapse a very short secondary line to a single
                             // point; skip it so the later CSegment(-1) check stays valid
@@ -1130,20 +1127,19 @@ bool MULTI_DRAGGER::Drag( const VECTOR2I& aP )
                             }
                         }
                     }
-                    else if ( m_dragMode == DM_SEGMENT )
+                    else if( m_dragMode == DM_SEGMENT )
                     {
-                        SEG sdrag = l.midSeg;
+                        SEG          sdrag = l.midSeg;
                         DIRECTION_45 refDir( lastPreDrag );
                         DIRECTION_45 curDir( sdrag );
-                        auto ang = refDir.Angle( curDir );
+                        auto         ang = refDir.Angle( curDir );
 
                         PNS_DBG( Dbg(), AddShape, lastPreDrag, LIGHTBLUE, 30000, "lpd" );
                         PNS_DBG( Dbg(), AddShape, sdrag, LIGHTRED, 30000, "sdrag" );
 
                         if( ang & ( DIRECTION_45::ANG_HALF_FULL | DIRECTION_45::ANG_STRAIGHT ) )
                         {
-                            int dist = lastPreDrag.LineDistance(
-                                    l.preDragLine.CPoint( l.leaderSegIndex ), true );
+                            int  dist = lastPreDrag.LineDistance( l.preDragLine.CPoint( l.leaderSegIndex ), true );
                             auto projected = aP + perp.Resize( dist );
 
                             SEG      sperp( aP, aP + perp.Resize( 10000000 ) );
@@ -1166,13 +1162,11 @@ bool MULTI_DRAGGER::Drag( const VECTOR2I& aP )
                                 l.draggedLine.SetSnapThreshhold( snapThreshold );
                                 l.draggedLine.DragSegment( projected, l.leaderSegIndex, false );
                                 completed.push_back( l );
-                                PNS_DBG( Dbg(), AddItem, &l.draggedLine, LIGHTBLUE, 100000,
-                                         "dragged" );
+                                PNS_DBG( Dbg(), AddItem, &l.draggedLine, LIGHTBLUE, 100000, "dragged" );
                             }
 
 
-                            PNS_DBG( Dbg(), AddPoint, startProj, LIGHTBLUE, 400000,
-                                     wxT( "startProj" ) );
+                            PNS_DBG( Dbg(), AddPoint, startProj, LIGHTBLUE, 400000, wxT( "startProj" ) );
                             PNS_DBG( Dbg(), AddPoint, projected, LIGHTRED, 400000,
                                      wxString::Format( "pro dd=%d", l.dragDist ) );
                         }
@@ -1180,7 +1174,7 @@ bool MULTI_DRAGGER::Drag( const VECTOR2I& aP )
                 }
             }
 
-            if (l.isPrimaryLine)
+            if( l.isPrimaryLine )
             {
                 l.draggedLine = *primaryDragged;
                 l.dragOK = true;
@@ -1192,7 +1186,7 @@ bool MULTI_DRAGGER::Drag( const VECTOR2I& aP )
             return true;
         else
         {
-            for ( const auto &l: completed )
+            for( const auto& l : completed )
             {
                 if( !l.dragOK && aVariant < 2 )
                     return false;
@@ -1205,7 +1199,7 @@ bool MULTI_DRAGGER::Drag( const VECTOR2I& aP )
                 if( l.draggedLine.SegmentCount() < 1 )
                     return false;
 
-                DIRECTION_45 lastDir ( l.draggedLine.CSegment(-1) );
+                DIRECTION_45 lastDir( l.draggedLine.CSegment( -1 ) );
 
                 if( lastDir != primaryLastSegDir )
                     return false;
@@ -1227,22 +1221,14 @@ bool MULTI_DRAGGER::Drag( const VECTOR2I& aP )
 
     switch( Settings().Mode() )
     {
-        case RM_Walkaround:
-            m_dragStatus = multidragWalkaround ( completed );
-            break;
+    case RM_Walkaround: m_dragStatus = multidragWalkaround( completed ); break;
 
-        case RM_Shove:
-            m_dragStatus = multidragShove ( completed );
-            break;
+    case RM_Shove: m_dragStatus = multidragShove( completed ); break;
 
-        case RM_MarkObstacles:
-            m_dragStatus = multidragMarkObstacles( completed );
-            break;
+    case RM_MarkObstacles: m_dragStatus = multidragMarkObstacles( completed ); break;
 
 
-
-        default:
-        break;
+    default: break;
     }
 
     return m_dragStatus;

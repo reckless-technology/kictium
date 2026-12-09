@@ -45,20 +45,20 @@ auto CreateTestVariableResolver()
     auto variables = std::make_shared<std::unordered_map<std::string, VALUE>>();
 
     // Set up some test variables
-    (*variables)["x"] = 10.0;
-    (*variables)["y"] = 5.0;
-    (*variables)["name"] = std::string("KiCad");
-    (*variables)["pi"] = 3.14159;
+    ( *variables )["x"] = 10.0;
+    ( *variables )["y"] = 5.0;
+    ( *variables )["name"] = std::string( "KiCad" );
+    ( *variables )["pi"] = 3.14159;
 
     return [variables]( const std::string& varName ) -> RESULT<VALUE>
-           {
-               auto it = variables->find( varName );
+    {
+        auto it = variables->find( varName );
 
-               if( it != variables->end() )
-                   return MakeValue( it->second );
+        if( it != variables->end() )
+            return MakeValue( it->second );
 
-               return MakeError<VALUE>( "Variable not found: " + varName );
-           };
+        return MakeError<VALUE>( "Variable not found: " + varName );
+    };
 }
 
 /**
@@ -69,43 +69,43 @@ BOOST_AUTO_TEST_CASE( ValueUtils )
     // Test ToDouble conversion
     {
         VALUE numVal = 42.5;
-        auto result = calc_parser::VALUE_UTILS::ToDouble( numVal );
+        auto  result = calc_parser::VALUE_UTILS::ToDouble( numVal );
         BOOST_CHECK( result.HasValue() );
         BOOST_CHECK_CLOSE( result.GetValue(), 42.5, 0.001 );
     }
 
     {
-        VALUE strVal = std::string("123.45");
-        auto result = calc_parser::VALUE_UTILS::ToDouble( strVal );
+        VALUE strVal = std::string( "123.45" );
+        auto  result = calc_parser::VALUE_UTILS::ToDouble( strVal );
         BOOST_CHECK( result.HasValue() );
         BOOST_CHECK_CLOSE( result.GetValue(), 123.45, 0.001 );
     }
 
     {
-        VALUE invalidStr = std::string("not_a_number");
-        auto result = calc_parser::VALUE_UTILS::ToDouble( invalidStr );
+        VALUE invalidStr = std::string( "not_a_number" );
+        auto  result = calc_parser::VALUE_UTILS::ToDouble( invalidStr );
         BOOST_CHECK( result.HasError() );
     }
 
     // Test ToString conversion
     {
         VALUE numVal = 42.0;
-        auto result = calc_parser::VALUE_UTILS::ToString( numVal );
+        auto  result = calc_parser::VALUE_UTILS::ToString( numVal );
         BOOST_CHECK_EQUAL( result, "42" );
     }
 
     {
-        VALUE strVal = std::string("Hello");
-        auto result = calc_parser::VALUE_UTILS::ToString( strVal );
+        VALUE strVal = std::string( "Hello" );
+        auto  result = calc_parser::VALUE_UTILS::ToString( strVal );
         BOOST_CHECK_EQUAL( result, "Hello" );
     }
 
     // Test IsTruthy
     {
-        BOOST_CHECK( calc_parser::VALUE_UTILS::IsTruthy( VALUE{1.0} ) );
-        BOOST_CHECK( !calc_parser::VALUE_UTILS::IsTruthy( VALUE{0.0} ) );
-        BOOST_CHECK( calc_parser::VALUE_UTILS::IsTruthy( VALUE{std::string("non-empty")} ) );
-        BOOST_CHECK( !calc_parser::VALUE_UTILS::IsTruthy( VALUE{std::string("")} ) );
+        BOOST_CHECK( calc_parser::VALUE_UTILS::IsTruthy( VALUE{ 1.0 } ) );
+        BOOST_CHECK( !calc_parser::VALUE_UTILS::IsTruthy( VALUE{ 0.0 } ) );
+        BOOST_CHECK( calc_parser::VALUE_UTILS::IsTruthy( VALUE{ std::string( "non-empty" ) } ) );
+        BOOST_CHECK( !calc_parser::VALUE_UTILS::IsTruthy( VALUE{ std::string( "" ) } ) );
     }
 
     // Test ArithmeticOp
@@ -152,16 +152,16 @@ BOOST_AUTO_TEST_CASE( ValueUtils )
 
     // Test ConcatStrings
     {
-        VALUE left = std::string("Hello ");
-        VALUE right = std::string("World");
-        auto result = calc_parser::VALUE_UTILS::ConcatStrings( left, right );
+        VALUE left = std::string( "Hello " );
+        VALUE right = std::string( "World" );
+        auto  result = calc_parser::VALUE_UTILS::ConcatStrings( left, right );
         BOOST_CHECK_EQUAL( std::get<std::string>( result ), "Hello World" );
     }
 
     {
         VALUE left = 42.0;
-        VALUE right = std::string(" items");
-        auto result = calc_parser::VALUE_UTILS::ConcatStrings( left, right );
+        VALUE right = std::string( " items" );
+        auto  result = calc_parser::VALUE_UTILS::ConcatStrings( left, right );
         BOOST_CHECK_EQUAL( std::get<std::string>( result ), "42 items" );
     }
 }
@@ -224,7 +224,7 @@ BOOST_AUTO_TEST_CASE( NodeCreation )
  */
 BOOST_AUTO_TEST_CASE( EvaluationVisitor )
 {
-    auto varResolver = CreateTestVariableResolver();
+    auto                      varResolver = CreateTestVariableResolver();
     calc_parser::EVAL_VISITOR evaluator( varResolver );
 
     // Test number evaluation
@@ -296,7 +296,7 @@ BOOST_AUTO_TEST_CASE( EvaluationVisitor )
  */
 BOOST_AUTO_TEST_CASE( FunctionEvaluation )
 {
-    auto varResolver = CreateTestVariableResolver();
+    auto                      varResolver = CreateTestVariableResolver();
     calc_parser::EVAL_VISITOR evaluator( varResolver );
 
     // Test abs function
@@ -388,7 +388,7 @@ BOOST_AUTO_TEST_CASE( FunctionEvaluation )
 
     // Test zero-argument functions
     {
-        std::vector<std::unique_ptr<NODE>> args;  // Empty args
+        std::vector<std::unique_ptr<NODE>> args; // Empty args
 
         auto todayNode = NODE::CreateFunction( "today", std::move( args ) );
         auto result = todayNode->Accept( evaluator );
@@ -397,11 +397,11 @@ BOOST_AUTO_TEST_CASE( FunctionEvaluation )
         BOOST_CHECK( std::holds_alternative<double>( result.GetValue() ) );
         // Should return a reasonable number of days since epoch
         auto days = std::get<double>( result.GetValue() );
-        BOOST_CHECK_GT( days, 18000 );  // Should be after year 2019
+        BOOST_CHECK_GT( days, 18000 ); // Should be after year 2019
     }
 
     {
-        std::vector<std::unique_ptr<NODE>> args;  // Empty args
+        std::vector<std::unique_ptr<NODE>> args; // Empty args
 
         auto randomNode = NODE::CreateFunction( "random", std::move( args ) );
         auto result = randomNode->Accept( evaluator );
@@ -428,11 +428,7 @@ BOOST_AUTO_TEST_CASE( DocumentProcessor )
     doc->AddNode( NODE::CreateText( "Value is " ) );
 
     // Add calculation node
-    auto calcExpr = NODE::CreateBinOp(
-        NODE::CreateNumber( 2.0 ),
-        '+',
-        NODE::CreateNumber( 3.0 )
-    );
+    auto calcExpr = NODE::CreateBinOp( NODE::CreateNumber( 2.0 ), '+', NODE::CreateNumber( 3.0 ) );
     doc->AddNode( NODE::CreateCalc( std::move( calcExpr ) ) );
 
     // Add more text

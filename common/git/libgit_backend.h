@@ -35,11 +35,8 @@ public:
 
     bool Clone( GIT_CLONE_HANDLER* aHandler ) override;
 
-    CommitResult Commit( GIT_COMMIT_HANDLER* aHandler,
-                         const std::vector<wxString>& aFiles,
-                         const wxString& aMessage,
-                         const wxString& aAuthorName,
-                         const wxString& aAuthorEmail ) override;
+    CommitResult Commit( GIT_COMMIT_HANDLER* aHandler, const std::vector<wxString>& aFiles, const wxString& aMessage,
+                         const wxString& aAuthorName, const wxString& aAuthorEmail ) override;
 
     CommitResult Amend( GIT_COMMIT_HANDLER* aHandler, const std::vector<wxString>& aFiles, const wxString& aMessage,
                         const wxString& aAuthorName, const wxString& aAuthorEmail ) override;
@@ -54,9 +51,8 @@ public:
 
     wxString GetCurrentBranchName( GIT_STATUS_HANDLER* aHandler ) override;
 
-    void UpdateRemoteStatus( GIT_STATUS_HANDLER* aHandler,
-                             const std::set<wxString>& aLocalChanges,
-                             const std::set<wxString>& aRemoteChanges,
+    void UpdateRemoteStatus( GIT_STATUS_HANDLER* aHandler, const std::set<wxString>& aLocalChanges,
+                             const std::set<wxString>&       aRemoteChanges,
                              std::map<wxString, FileStatus>& aFileStatus ) override;
 
     wxString GetWorkingDirectory( GIT_STATUS_HANDLER* aHandler ) override;
@@ -64,9 +60,9 @@ public:
     bool GetConfigString( git_repository* aRepo, const wxString& aKey, wxString& aValue ) override;
     bool SetConfigString( git_repository* aRepo, const wxString& aKey, const wxString& aValue ) override;
 
-    bool IsRepository( GIT_INIT_HANDLER* aHandler, const wxString& aPath ) override;
+    bool       IsRepository( GIT_INIT_HANDLER* aHandler, const wxString& aPath ) override;
     InitResult InitializeRepository( GIT_INIT_HANDLER* aHandler, const wxString& aPath ) override;
-    bool SetupRemote( GIT_INIT_HANDLER* aHandler, const RemoteConfig& aConfig ) override;
+    bool       SetupRemote( GIT_INIT_HANDLER* aHandler, const RemoteConfig& aConfig ) override;
 
     BranchResult SwitchToBranch( GIT_BRANCH_HANDLER* aHandler, const wxString& aBranchName ) override;
 
@@ -76,8 +72,8 @@ public:
 
     git_repository* GetRepositoryForFile( const char* aFilename, wxString* aError, wxString* aTrustCommand ) override;
     int             CreateBranch( git_repository* aRepo, const wxString& aBranchName, const wxString& aFrom ) override;
-    bool RemoveVCS( git_repository*& aRepo, const wxString& aProjectPath,
-                    bool aRemoveGitDir, wxString* aErrors ) override;
+    bool            RemoveVCS( git_repository*& aRepo, const wxString& aProjectPath, bool aRemoveGitDir,
+                               wxString* aErrors ) override;
 
     bool DeleteBranch( git_repository* aRepo, const wxString& aBranchName ) override;
 

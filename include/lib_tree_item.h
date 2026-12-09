@@ -36,9 +36,7 @@
 class APIEXPORT LIB_TREE_ITEM
 {
 public:
-    virtual ~LIB_TREE_ITEM()
-    {
-    }
+    virtual ~LIB_TREE_ITEM() {}
 
     virtual LIB_ID GetLIB_ID() const = 0;
 
@@ -50,7 +48,7 @@ public:
      * Retrieves a key/value map of the fields on this item that should be exposed to the library
      * browser/chooser for displaying in columns, searching, etc
      */
-    virtual void GetChooserFields( std::map<wxString , wxString>& aColumnMap [[maybe_unused]] ) {}
+    virtual void GetChooserFields( std::map<wxString, wxString>& aColumnMap [[maybe_unused]] ) {}
 
     virtual std::vector<SEARCH_TERM>& GetSearchTerms() = 0;
 

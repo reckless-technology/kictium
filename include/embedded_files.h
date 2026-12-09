@@ -35,7 +35,7 @@ class OUTPUTFORMATTER;
 
 namespace KIFONT
 {
-    class OUTLINE_FONT;
+class OUTLINE_FONT;
 }
 
 class KICOMMON_API EMBEDDED_FILES
@@ -55,7 +55,8 @@ public:
         EMBEDDED_FILE() :
                 type( FILE_TYPE::OTHER ),
                 is_valid( false )
-        {}
+        {
+        }
 
         bool Validate();
 
@@ -93,15 +94,9 @@ public:
 
     using FILE_ADDED_CALLBACK = std::function<void( EMBEDDED_FILE* )>;
 
-    void SetFileAddedCallback( FILE_ADDED_CALLBACK callback )
-    {
-        m_fileAddedCallback = callback;
-    }
+    void SetFileAddedCallback( FILE_ADDED_CALLBACK callback ) { m_fileAddedCallback = callback; }
 
-    FILE_ADDED_CALLBACK GetFileAddedCallback() const
-    {
-        return m_fileAddedCallback;
-    }
+    FILE_ADDED_CALLBACK GetFileAddedCallback() const { return m_fileAddedCallback; }
 
     /**
      * Load a file from disk and adds it to the collection.
@@ -145,8 +140,7 @@ public:
      * their working copy on both page change and OK; a destructive commit would wipe the target
      * on the second pass.
      */
-    void AssignSharedFrom( const EMBEDDED_FILES& aSource,
-                           const std::set<wxString>& aExcludedNames = {} );
+    void AssignSharedFrom( const EMBEDDED_FILES& aSource, const std::set<wxString>& aExcludedNames = {} );
 
     /**
      * Output formatter for the embedded files.
@@ -164,10 +158,7 @@ public:
      * @param aFile is the file to get the link for.
      * @return the link for the file to be used in a hyperlink.
      */
-    wxString GetEmbeddedFileLink( const EMBEDDED_FILE& aFile ) const
-    {
-        return aFile.GetLink();
-    }
+    wxString GetEmbeddedFileLink( const EMBEDDED_FILE& aFile ) const { return aFile.GetLink(); }
 
     bool HasFile( const wxString& name ) const
     {
@@ -176,18 +167,13 @@ public:
         return m_files.find( fileName.GetFullName() ) != m_files.end();
     }
 
-    bool IsEmpty() const
-    {
-        return m_files.empty();
-    }
+    bool IsEmpty() const { return m_files.empty(); }
 
     /**
      * Provide access to nested embedded files, such as symbols in schematics and footprints in
      * boards.
      */
-    virtual void RunOnNestedEmbeddedFiles( const std::function<void( EMBEDDED_FILES* )>& aFunction [[maybe_unused]] )
-    {
-    }
+    virtual void RunOnNestedEmbeddedFiles( const std::function<void( EMBEDDED_FILES* )>& aFunction [[maybe_unused]] ) {}
 
     /**
      * Helper function to get a list of fonts for fontconfig to add to the library.
@@ -216,7 +202,7 @@ public:
      * The data is then Base64 encoded.  This call is used when adding a new file to the
      * collection from disk.
      */
-    static RETURN_CODE  CompressAndEncode( EMBEDDED_FILE& aFile );
+    static RETURN_CODE CompressAndEncode( EMBEDDED_FILE& aFile );
 
     /**
      * Takes data from the compressedEncodedData buffer and Base64 decodes it.
@@ -227,7 +213,7 @@ public:
      * @param aFile
      * @param aAllowEmptyHash will let this succeed if aFile.data_hash is empty
      */
-    static RETURN_CODE  DecompressAndDecode( EMBEDDED_FILE& aFile, bool aAllowEmptyHash = false );
+    static RETURN_CODE DecompressAndDecode( EMBEDDED_FILE& aFile, bool aAllowEmptyHash = false );
 
     /**
      * Compute the hash of a file on disk without fully embedding it.
@@ -257,10 +243,7 @@ public:
      * after assignment cannot affect the source.  Callers that need a guaranteed-unique mutable
      * copy from a const-ref source must allocate a new EMBEDDED_FILE explicitly.
      */
-    const std::map<wxString, std::shared_ptr<EMBEDDED_FILE>>& EmbeddedFileMap() const
-    {
-        return m_files;
-    }
+    const std::map<wxString, std::shared_ptr<EMBEDDED_FILE>>& EmbeddedFileMap() const { return m_files; }
 
     wxFileName GetTemporaryFileName( const wxString& aName ) const;
 
@@ -277,25 +260,13 @@ public:
 
     virtual void EmbedFonts() {};
 
-    virtual std::set<KIFONT::OUTLINE_FONT*> GetFonts() const
-    {
-        return std::set<KIFONT::OUTLINE_FONT*>();
-    };
+    virtual std::set<KIFONT::OUTLINE_FONT*> GetFonts() const { return std::set<KIFONT::OUTLINE_FONT*>(); };
 
-    void SetAreFontsEmbedded( bool aEmbedFonts )
-    {
-        m_embedFonts = aEmbedFonts;
-    }
+    void SetAreFontsEmbedded( bool aEmbedFonts ) { m_embedFonts = aEmbedFonts; }
 
-    bool GetAreFontsEmbedded() const
-    {
-        return m_embedFonts;
-    }
+    bool GetAreFontsEmbedded() const { return m_embedFonts; }
 
-    static uint32_t Seed()
-    {
-        return 0xABBA2345;
-    }
+    static uint32_t Seed() { return 0xABBA2345; }
 
     EMBEDDED_FILES& operator=( EMBEDDED_FILES&& other ) noexcept;
     EMBEDDED_FILES& operator=( const EMBEDDED_FILES& other );

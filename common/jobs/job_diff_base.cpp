@@ -24,13 +24,12 @@
 #include <jobs/job_diff_base.h>
 
 
-NLOHMANN_JSON_SERIALIZE_ENUM( JOB_DIFF_BASE::OUTPUT_FORMAT,
-                              {
-                                    { JOB_DIFF_BASE::OUTPUT_FORMAT::JSON, "json" },
-                                    { JOB_DIFF_BASE::OUTPUT_FORMAT::TEXT, "text" },
-                                    { JOB_DIFF_BASE::OUTPUT_FORMAT::PNG,  "png" },
-                                    { JOB_DIFF_BASE::OUTPUT_FORMAT::SVG,  "svg" },
-                              } )
+NLOHMANN_JSON_SERIALIZE_ENUM( JOB_DIFF_BASE::OUTPUT_FORMAT, {
+                                                                    { JOB_DIFF_BASE::OUTPUT_FORMAT::JSON, "json" },
+                                                                    { JOB_DIFF_BASE::OUTPUT_FORMAT::TEXT, "text" },
+                                                                    { JOB_DIFF_BASE::OUTPUT_FORMAT::PNG, "png" },
+                                                                    { JOB_DIFF_BASE::OUTPUT_FORMAT::SVG, "svg" },
+                                                            } )
 
 
 JOB_DIFF_BASE::JOB_DIFF_BASE( const std::string& aType ) :
@@ -39,6 +38,5 @@ JOB_DIFF_BASE::JOB_DIFF_BASE( const std::string& aType ) :
     m_params.emplace_back( new JOB_PARAM<wxString>( "input_a", &m_inputA, m_inputA ) );
     m_params.emplace_back( new JOB_PARAM<wxString>( "input_b", &m_inputB, m_inputB ) );
     m_params.emplace_back( new JOB_PARAM<OUTPUT_FORMAT>( "format", &m_format, m_format ) );
-    m_params.emplace_back( new JOB_PARAM<bool>( "exit_code_only",
-                                                &m_exitCodeOnly, m_exitCodeOnly ) );
+    m_params.emplace_back( new JOB_PARAM<bool>( "exit_code_only", &m_exitCodeOnly, m_exitCodeOnly ) );
 }

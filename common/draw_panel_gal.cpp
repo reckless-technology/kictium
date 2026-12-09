@@ -98,11 +98,9 @@ static KIGFX::RHI_LINE_PIPELINE_KIND DetermineLinePipelineKind( const EDA_DRAW_F
     case FRAME_SCH:
     case FRAME_SCH_SYMBOL_EDITOR:
     case FRAME_SCH_VIEWER:
-    case FRAME_SCH_DIFF:
-        return KIGFX::RHI_LINE_PIPELINE_KIND::SCH_WIRES;
+    case FRAME_SCH_DIFF: return KIGFX::RHI_LINE_PIPELINE_KIND::SCH_WIRES;
 
-    default:
-        return KIGFX::RHI_LINE_PIPELINE_KIND::PCB_TRACKS;
+    default: return KIGFX::RHI_LINE_PIPELINE_KIND::PCB_TRACKS;
     }
 }
 
@@ -120,8 +118,7 @@ static RHI_NATIVE_WINDOW_HANDLE GetNativeWindowHandle( wxWindow* aWindow )
 }
 
 
-static void ApplyAntialiasingMode( KIGFX::FRAME_DRAW_DESC& aDesc,
-                                   KIGFX::GAL_ANTIALIASING_MODE aMode )
+static void ApplyAntialiasingMode( KIGFX::FRAME_DRAW_DESC& aDesc, KIGFX::GAL_ANTIALIASING_MODE aMode )
 {
     // Fast relies on the shaders' analytic edge coverage, High Quality supersamples the layer FBOs
     aDesc.supersampleFactor = aMode == KIGFX::GAL_ANTIALIASING_MODE::AA_HIGHQUALITY ? 2u : 1u;
@@ -135,11 +132,10 @@ const RHI_NATIVE_WINDOW_HANDLE& EDA_DRAW_PANEL_GAL::getCachedNativeWindowHandle(
         m_cachedNativeHandle = GetNativeWindowHandle( this );
 
 #ifdef __WXMAC__
-        if( m_cachedNativeHandle.displayType == RHI_DISPLAY_TYPE::COCOA
-            && m_cachedNativeHandle.nativeHandle )
+        if( m_cachedNativeHandle.displayType == RHI_DISPLAY_TYPE::COCOA && m_cachedNativeHandle.nativeHandle )
         {
             RHI_METAL_HOST_VIEW host = RhiMetalAttachHostView( m_cachedNativeHandle.nativeHandle );
-            m_cachedNativeHandle.nativeHandle  = host.view;
+            m_cachedNativeHandle.nativeHandle = host.view;
             m_cachedNativeHandle.nativeDisplay = host.layer;
         }
 #endif
@@ -169,8 +165,8 @@ void EDA_DRAW_PANEL_GAL::presentFrame()
     if( !m_swapchainCtrl )
         return;
 
-    const wxSize cs = backendScreenSize();
-    float dpiScale = static_cast<float>( GetContentScaleFactor() );
+    const wxSize                    cs = backendScreenSize();
+    float                           dpiScale = static_cast<float>( GetContentScaleFactor() );
     const RHI_NATIVE_WINDOW_HANDLE& nativeHandle = getCachedNativeWindowHandle();
 
     // An unrealized window's handle would fail surface creation on the render thread
@@ -179,17 +175,17 @@ void EDA_DRAW_PANEL_GAL::presentFrame()
         // GTK drawing suppression needs the realized widget at its final layout size
         if( m_needsExternalRenderingSetup )
         {
-            wxLogTrace( traceRhi, wxS( "DrawPanel: deferred PrepareForExternalRendering "
-                                        "windowId=%u" ), m_windowId );
+            wxLogTrace( traceRhi,
+                        wxS( "DrawPanel: deferred PrepareForExternalRendering "
+                             "windowId=%u" ),
+                        m_windowId );
             KIPLATFORM::UI::PrepareForExternalRendering( this );
             m_needsExternalRenderingSetup = false;
         }
 
         // Caps a window that presents without vsync at one frame per display refresh
         m_swapchainCtrl->SetRefreshRate( displayRefreshRate() );
-        m_swapchainCtrl->OnPaint( nativeHandle,
-                                  static_cast<uint32_t>( cs.x ),
-                                  static_cast<uint32_t>( cs.y ),
+        m_swapchainCtrl->OnPaint( nativeHandle, static_cast<uint32_t>( cs.x ), static_cast<uint32_t>( cs.y ),
                                   dpiScale );
     }
     else if( IsShown() && !m_refreshTimer.IsRunning() )
@@ -268,40 +264,25 @@ EDA_DRAW_PANEL_GAL::EDA_DRAW_PANEL_GAL( wxWindow* aParentWindow, wxWindowID aWin
     SwitchBackend( aGalType );
     SetBackgroundStyle( wxBG_STYLE_CUSTOM );
 
-    EnableScrolling( false, false ); // otherwise Zoom Auto disables GAL canvas
+    EnableScrolling( false, false );                    // otherwise Zoom Auto disables GAL canvas
     KIPLATFORM::UI::SetOverlayScrolling( this, false ); // Prevent excessive repaint on GTK
-    KIPLATFORM::UI::ImmControl( this, false ); // Ensure our panel can't suck in IME events
+    KIPLATFORM::UI::ImmControl( this, false );          // Ensure our panel can't suck in IME events
 
     Connect( wxEVT_SIZE, wxSizeEventHandler( EDA_DRAW_PANEL_GAL::onSize ), nullptr, this );
     Connect( wxEVT_ENTER_WINDOW, wxMouseEventHandler( EDA_DRAW_PANEL_GAL::onEnter ), nullptr, this );
     Connect( wxEVT_KILL_FOCUS, wxFocusEventHandler( EDA_DRAW_PANEL_GAL::onLostFocus ), nullptr, this );
 
-    const wxEventType events[] = {
-        // Binding both EVT_CHAR and EVT_CHAR_HOOK ensures that all key events,
-        // especially special key like arrow keys, are handled by the GAL event dispatcher,
-        // and not sent to GUI without filtering, because they have a default action (scroll)
-        // that must not be called.
-        wxEVT_LEFT_UP,
-        wxEVT_LEFT_DOWN,
-        wxEVT_LEFT_DCLICK,
-        wxEVT_RIGHT_UP,
-        wxEVT_RIGHT_DOWN,
-        wxEVT_RIGHT_DCLICK,
-        wxEVT_MIDDLE_UP,
-        wxEVT_MIDDLE_DOWN,
-        wxEVT_MIDDLE_DCLICK,
-        wxEVT_AUX1_UP,
-        wxEVT_AUX1_DOWN,
-        wxEVT_AUX1_DCLICK,
-        wxEVT_AUX2_UP,
-        wxEVT_AUX2_DOWN,
-        wxEVT_AUX2_DCLICK,
-        wxEVT_MOTION,
-        wxEVT_MOUSEWHEEL,
-        wxEVT_CHAR,
-        wxEVT_CHAR_HOOK,
-        wxEVT_MAGNIFY,
-        KIGFX::WX_VIEW_CONTROLS::EVT_REFRESH_MOUSE
+    const wxEventType events[] = { // Binding both EVT_CHAR and EVT_CHAR_HOOK ensures that all key events,
+                                   // especially special key like arrow keys, are handled by the GAL event dispatcher,
+                                   // and not sent to GUI without filtering, because they have a default action (scroll)
+                                   // that must not be called.
+                                   wxEVT_LEFT_UP,   wxEVT_LEFT_DOWN,   wxEVT_LEFT_DCLICK,
+                                   wxEVT_RIGHT_UP,  wxEVT_RIGHT_DOWN,  wxEVT_RIGHT_DCLICK,
+                                   wxEVT_MIDDLE_UP, wxEVT_MIDDLE_DOWN, wxEVT_MIDDLE_DCLICK,
+                                   wxEVT_AUX1_UP,   wxEVT_AUX1_DOWN,   wxEVT_AUX1_DCLICK,
+                                   wxEVT_AUX2_UP,   wxEVT_AUX2_DOWN,   wxEVT_AUX2_DCLICK,
+                                   wxEVT_MOTION,    wxEVT_MOUSEWHEEL,  wxEVT_CHAR,
+                                   wxEVT_CHAR_HOOK, wxEVT_MAGNIFY,     KIGFX::WX_VIEW_CONTROLS::EVT_REFRESH_MOUSE
     };
 
     for( wxEventType eventType : events )
@@ -309,8 +290,8 @@ EDA_DRAW_PANEL_GAL::EDA_DRAW_PANEL_GAL( wxWindow* aParentWindow, wxWindowID aWin
 
     // Set up timer to detect when drawing starts
     m_refreshTimer.SetOwner( this );
-    Connect( m_refreshTimer.GetId(), wxEVT_TIMER, wxTimerEventHandler( EDA_DRAW_PANEL_GAL::onRefreshTimer ),
-             nullptr, this );
+    Connect( m_refreshTimer.GetId(), wxEVT_TIMER, wxTimerEventHandler( EDA_DRAW_PANEL_GAL::onRefreshTimer ), nullptr,
+             this );
 
     Connect( wxEVT_SHOW, wxShowEventHandler( EDA_DRAW_PANEL_GAL::onShowEvent ), nullptr, this );
 
@@ -320,8 +301,8 @@ EDA_DRAW_PANEL_GAL::EDA_DRAW_PANEL_GAL( wxWindow* aParentWindow, wxWindowID aWin
 
 EDA_DRAW_PANEL_GAL::~EDA_DRAW_PANEL_GAL()
 {
-    wxLogTrace( traceRhi, wxS( "DrawPanel: destructor windowId=%u backend=%d" ),
-                m_windowId, static_cast<int>( m_backend ) );
+    wxLogTrace( traceRhi, wxS( "DrawPanel: destructor windowId=%u backend=%d" ), m_windowId,
+                static_cast<int>( m_backend ) );
 
     EDA_CURSOR_BROADCASTER::Instance().Unregister( this );
     m_touchpadGestureHandler.reset();
@@ -516,8 +497,7 @@ bool EDA_DRAW_PANEL_GAL::recoverFromGalError( const std::exception& aError )
     }
     catch( ... )
     {
-        showMessageLater( _( "Graphics error during recovery" ), _( "Unknown exception during backend switch" ),
-                          true );
+        showMessageLater( _( "Graphics error during recovery" ), _( "Unknown exception during backend switch" ), true );
     }
 
     return false;
@@ -615,12 +595,12 @@ void EDA_DRAW_PANEL_GAL::submitCachedScene()
     galModern->PopulateCursorUBO( packet->drawDesc );
 
     // Unchanged epochs tell the render thread to keep both geometry FBOs
-    packet->staticDrawDesc  = m_lastFullStaticDesc;
+    packet->staticDrawDesc = m_lastFullStaticDesc;
     packet->dynamicDrawDesc = m_lastFullDynamicDesc;
-    packet->staticChanged   = true;
-    packet->dynamicChanged  = true;
-    packet->staticEpoch     = m_staticEpoch;
-    packet->dynamicEpoch    = m_dynamicEpoch;
+    packet->staticChanged = true;
+    packet->dynamicChanged = true;
+    packet->staticEpoch = m_staticEpoch;
+    packet->dynamicEpoch = m_dynamicEpoch;
 
     packet->inputSerial = s_inputSerial.load( std::memory_order_relaxed );
     m_frameMailbox->Submit( std::move( packet ) );
@@ -691,8 +671,8 @@ bool EDA_DRAW_PANEL_GAL::DoRePaint( bool aAllowSkip )
 
     if( !m_gal->IsInitialized() || !m_gal->IsVisible() || m_gal->IsContextLocked() )
     {
-        wxLogTrace( traceRhi, wxS( "DrawPanel: DoRePaint SKIP (init=%d vis=%d locked=%d)" ),
-                    m_gal->IsInitialized(), m_gal->IsVisible(), m_gal->IsContextLocked() );
+        wxLogTrace( traceRhi, wxS( "DrawPanel: DoRePaint SKIP (init=%d vis=%d locked=%d)" ), m_gal->IsInitialized(),
+                    m_gal->IsVisible(), m_gal->IsContextLocked() );
         return false;
     }
 
@@ -717,7 +697,7 @@ bool EDA_DRAW_PANEL_GAL::DoRePaint( bool aAllowSkip )
         m_viewControls->UpdateScrollbars();
 
 #ifdef KICAD_GAL_PROFILE
-    latencyProbeZoomToRender.Checkpoint("do-repaint-start");
+    latencyProbeZoomToRender.Checkpoint( "do-repaint-start" );
 #endif
 
     SCOPED_SET_RESET<bool> drawing( m_drawing, true );
@@ -726,21 +706,19 @@ bool EDA_DRAW_PANEL_GAL::DoRePaint( bool aAllowSkip )
 
     wxCHECK( m_painter, false );
 
-    KIGFX::RENDER_SETTINGS* settings =
-            static_cast<KIGFX::RENDER_SETTINGS*>( m_painter->GetSettings() );
+    KIGFX::RENDER_SETTINGS* settings = static_cast<KIGFX::RENDER_SETTINGS*>( m_painter->GetSettings() );
 
-    PROF_TIMER cntUpd("view-upd-items", false);
-    PROF_TIMER cntTotal("view-total", false);
-    PROF_TIMER cntCtx("view-context-create", false);
-    PROF_TIMER cntCtxDestroy("view-context-destroy", false);
-    PROF_TIMER cntRedraw("view-redraw-rects", false);
+    PROF_TIMER cntUpd( "view-upd-items", false );
+    PROF_TIMER cntTotal( "view-total", false );
+    PROF_TIMER cntCtx( "view-context-create", false );
+    PROF_TIMER cntCtxDestroy( "view-context-destroy", false );
+    PROF_TIMER cntRedraw( "view-redraw-rects", false );
 
     bool isDirty = false;
 
     if( m_backend == GAL_TYPE_MODERN && m_frameMailbox )
     {
-        static_cast<KIGFX::GAL_MODERN*>( m_gal )->ReleaseRetiredBuffers(
-                m_frameMailbox->ConsumedBufferGeneration() );
+        static_cast<KIGFX::GAL_MODERN*>( m_gal )->ReleaseRetiredBuffers( m_frameMailbox->ConsumedBufferGeneration() );
     }
 
     cntTotal.Start();
@@ -750,9 +728,9 @@ bool EDA_DRAW_PANEL_GAL::DoRePaint( bool aAllowSkip )
         beforeRedraw();
 
         VECTOR2D cursorPos = m_viewControls->GetCursorPosition();
-        bool viewDirty = m_view->IsDirty();
+        bool     viewDirty = m_view->IsDirty();
         bool     cursorMoved = cursorPos != m_lastCursorPosition || m_cursorVisibilityDirty;
-        bool hasPendingItemUpdates = m_view->HasPendingItemUpdates();
+        bool     hasPendingItemUpdates = m_view->HasPendingItemUpdates();
 
         // Skip all update work when nothing has changed since the previous frame.
         // Never skip when responding to a native paint event or explicit ForceRefresh
@@ -782,8 +760,7 @@ bool EDA_DRAW_PANEL_GAL::DoRePaint( bool aAllowSkip )
                 // Handle GL errors (e.g. glMapBuffer failure) that surface during UpdateItems().
                 // These can occur on macOS under memory pressure when embedding large 3D models.
                 // Log and continue so the outer handler can decide whether to switch backends.
-                wxLogTrace( traceDrawPanel, wxS( "Runtime error during UpdateItems: %s" ),
-                            err.what() );
+                wxLogTrace( traceDrawPanel, wxS( "Runtime error during UpdateItems: %s" ), err.what() );
                 throw;
             }
 
@@ -804,22 +781,17 @@ bool EDA_DRAW_PANEL_GAL::DoRePaint( bool aAllowSkip )
         m_cursorVisibilityDirty = false;
 
         // A cursor move alone reuses the cached scene and skips the view traversal and upload
-        const bool useOverlayFastPath = m_backend == GAL_TYPE_MODERN
-                             && m_hasLastFullDrawDesc
-                             && !viewDirty
-                             && cursorMoved;
+        const bool useOverlayFastPath =
+                m_backend == GAL_TYPE_MODERN && m_hasLastFullDrawDesc && !viewDirty && cursorMoved;
 
         // A zoom can carry groups across their level of detail
         if( m_backend == GAL_TYPE_MODERN )
             m_view->SyncRetainedScene();
 
         // Grid items are thinned and sized for the zoom they were made at, so they need a full redraw
-        const bool useCameraFastPath = m_backend == GAL_TYPE_MODERN
-                            && m_hasLastFullDrawDesc
-                            && viewDirty
-                            && m_view->IsCameraDirtyOnly()
-                            && !m_gal->HasStaticRebuildPending()
-                            && m_gal->GetGridSources().empty();
+        const bool useCameraFastPath = m_backend == GAL_TYPE_MODERN && m_hasLastFullDrawDesc && viewDirty
+                                       && m_view->IsCameraDirtyOnly() && !m_gal->HasStaticRebuildPending()
+                                       && m_gal->GetGridSources().empty();
 
         if( useOverlayFastPath && m_frameMailbox && m_swapchainCtrl )
         {
@@ -847,7 +819,7 @@ bool EDA_DRAW_PANEL_GAL::DoRePaint( bool aAllowSkip )
             if( galModern->SyncScene() )
             {
                 KIGFX::FRAME_DRAW_DESC patched = galModern->GetStaticDrawDesc();
-                patched.linePipelineKind  = m_lastFullStaticDesc.linePipelineKind;
+                patched.linePipelineKind = m_lastFullStaticDesc.linePipelineKind;
                 patched.supersampleFactor = m_lastFullStaticDesc.supersampleFactor;
                 m_lastFullStaticDesc = patched;
                 m_staticEpoch++;
@@ -862,28 +834,28 @@ bool EDA_DRAW_PANEL_GAL::DoRePaint( bool aAllowSkip )
             galModern->PopulateCameraUBOs( packet->drawDesc );
             galModern->PopulateCursorUBO( packet->drawDesc );
 
-            packet->staticDrawDesc  = m_lastFullStaticDesc;
+            packet->staticDrawDesc = m_lastFullStaticDesc;
             packet->dynamicDrawDesc = m_lastFullDynamicDesc;
 
             // The render thread decides reuse from each target desc's own flag and camera, not
             // drawDesc's, so stale ones would revert the canvas to the old zoom
-            packet->staticDrawDesc.reuseStaticFBO   = false;
+            packet->staticDrawDesc.reuseStaticFBO = false;
             packet->dynamicDrawDesc.reuseDynamicFBO = false;
             galModern->PopulateCameraUBOs( packet->staticDrawDesc );
             galModern->PopulateCameraUBOs( packet->dynamicDrawDesc );
 
-            packet->staticChanged   = true;
-            packet->dynamicChanged  = true;
-            packet->staticEpoch     = m_staticEpoch;
-            packet->dynamicEpoch    = m_dynamicEpoch;
+            packet->staticChanged = true;
+            packet->dynamicChanged = true;
+            packet->staticEpoch = m_staticEpoch;
+            packet->dynamicEpoch = m_dynamicEpoch;
 
             // A following cursor-only frame reuses these descs, which must not keep the old view
-            m_lastFullStaticDesc.frameUBO    = packet->staticDrawDesc.frameUBO;
-            m_lastFullStaticDesc.gridUBO     = packet->staticDrawDesc.gridUBO;
-            m_lastFullStaticDesc.cursorUBO   = packet->staticDrawDesc.cursorUBO;
-            m_lastFullDynamicDesc.frameUBO   = packet->dynamicDrawDesc.frameUBO;
-            m_lastFullDynamicDesc.gridUBO    = packet->dynamicDrawDesc.gridUBO;
-            m_lastFullDynamicDesc.cursorUBO  = packet->dynamicDrawDesc.cursorUBO;
+            m_lastFullStaticDesc.frameUBO = packet->staticDrawDesc.frameUBO;
+            m_lastFullStaticDesc.gridUBO = packet->staticDrawDesc.gridUBO;
+            m_lastFullStaticDesc.cursorUBO = packet->staticDrawDesc.cursorUBO;
+            m_lastFullDynamicDesc.frameUBO = packet->dynamicDrawDesc.frameUBO;
+            m_lastFullDynamicDesc.gridUBO = packet->dynamicDrawDesc.gridUBO;
+            m_lastFullDynamicDesc.cursorUBO = packet->dynamicDrawDesc.cursorUBO;
 
             m_view->MarkClean();
 
@@ -921,8 +893,7 @@ bool EDA_DRAW_PANEL_GAL::DoRePaint( bool aAllowSkip )
                 return false;
             }
 
-            if( m_view->IsTargetDirty( KIGFX::TARGET_OVERLAY )
-                && !m_gal->HasTarget( KIGFX::TARGET_OVERLAY ) )
+            if( m_view->IsTargetDirty( KIGFX::TARGET_OVERLAY ) && !m_gal->HasTarget( KIGFX::TARGET_OVERLAY ) )
             {
                 m_view->MarkDirty();
             }
@@ -952,8 +923,7 @@ bool EDA_DRAW_PANEL_GAL::DoRePaint( bool aAllowSkip )
                 m_view->ClearTargets();
 
                 // Grid has to be redrawn only when the NONCACHED target is redrawn
-                if( viewMoved || m_view->IsTargetDirty( KIGFX::TARGET_NONCACHED )
-                        || m_gal->RefillsNonCachedTargets() )
+                if( viewMoved || m_view->IsTargetDirty( KIGFX::TARGET_NONCACHED ) || m_gal->RefillsNonCachedTargets() )
                 {
                     prepareGridSources();
                     m_gal->DrawGrid();
@@ -967,9 +937,9 @@ bool EDA_DRAW_PANEL_GAL::DoRePaint( bool aAllowSkip )
 
             m_gal->DrawCursor( cursorPos );
 
-	    #ifdef KICAD_GAL_PROFILE
-	    latencyProbeZoomToRender.Checkpoint("do-repaint-pre-ctx-destroy");
-	    #endif
+#ifdef KICAD_GAL_PROFILE
+            latencyProbeZoomToRender.Checkpoint( "do-repaint-pre-ctx-destroy" );
+#endif
 
 
             cntCtxDestroy.Start();
@@ -979,7 +949,7 @@ bool EDA_DRAW_PANEL_GAL::DoRePaint( bool aAllowSkip )
         cntCtxDestroy.Stop();
 
 #ifdef KICAD_GAL_PROFILE
-        latencyProbeZoomToRender.Checkpoint("do-repaint-ctx-done");
+        latencyProbeZoomToRender.Checkpoint( "do-repaint-ctx-done" );
 #endif
 
         // A clean view leaves GetDrawDesc() empty, which would blank the static FBO
@@ -1002,24 +972,24 @@ bool EDA_DRAW_PANEL_GAL::DoRePaint( bool aAllowSkip )
                 // Lets the first frame show the cursor without waiting for a move
                 galModern->PopulateCursorUBO( packet->drawDesc );
 
-                packet->staticDrawDesc  = galModern->GetStaticDrawDesc();
+                packet->staticDrawDesc = galModern->GetStaticDrawDesc();
                 packet->dynamicDrawDesc = galModern->GetDynamicDrawDesc();
-                packet->staticDrawDesc.linePipelineKind  = m_linePipelineKind;
+                packet->staticDrawDesc.linePipelineKind = m_linePipelineKind;
                 packet->dynamicDrawDesc.linePipelineKind = m_linePipelineKind;
-                packet->staticDrawDesc.supersampleFactor  = packet->drawDesc.supersampleFactor;
+                packet->staticDrawDesc.supersampleFactor = packet->drawDesc.supersampleFactor;
                 packet->dynamicDrawDesc.supersampleFactor = packet->drawDesc.supersampleFactor;
 
-                packet->staticChanged  = galModern->TakeStaticChanged();
+                packet->staticChanged = galModern->TakeStaticChanged();
                 packet->dynamicChanged = true;
 
                 if( packet->staticChanged )
                     m_staticEpoch++;
 
                 m_dynamicEpoch++;
-                packet->staticEpoch  = m_staticEpoch;
+                packet->staticEpoch = m_staticEpoch;
                 packet->dynamicEpoch = m_dynamicEpoch;
 
-                m_lastFullStaticDesc  = packet->staticDrawDesc;
+                m_lastFullStaticDesc = packet->staticDrawDesc;
                 m_lastFullDynamicDesc = packet->dynamicDrawDesc;
                 m_hasLastFullDrawDesc = true;
 
@@ -1052,13 +1022,8 @@ bool EDA_DRAW_PANEL_GAL::DoRePaint( bool aAllowSkip )
     if( isDirty )
     {
 #ifdef KICAD_GAL_PROFILE
-        wxLogTrace( traceGalProfile, "View timing: %s %s %s %s %s",
-            cntTotal.to_string(),
-            cntUpd.to_string(),
-            cntRedraw.to_string(),
-            cntCtx.to_string(),
-            cntCtxDestroy.to_string()
-        );
+        wxLogTrace( traceGalProfile, "View timing: %s %s %s %s %s", cntTotal.to_string(), cntUpd.to_string(),
+                    cntRedraw.to_string(), cntCtx.to_string(), cntCtxDestroy.to_string() );
 #endif
     }
 
@@ -1067,8 +1032,8 @@ bool EDA_DRAW_PANEL_GAL::DoRePaint( bool aAllowSkip )
 #ifdef KICAD_GAL_PROFILE
     wxLogTrace( traceGalProfile, "%s", latencyProbeZoomToRender.to_string() );
     latencyProbeRepaintToMotion.Reset();
-    latencyProbeRepaintToMotion.Checkpoint("repaint-done");
-#endif    
+    latencyProbeRepaintToMotion.Checkpoint( "repaint-done" );
+#endif
 
     return true;
 }
@@ -1106,8 +1071,7 @@ void EDA_DRAW_PANEL_GAL::ZoomToFit( const BOX2I& aBox, std::optional<double> aMa
         bBox = GetDefaultViewBBox();
 
     VECTOR2D vsize = bBox.GetSize();
-    double scale = 1.0 / std::max( fabs( vsize.x / screenSize.x ),
-                                   fabs( vsize.y / screenSize.y ) );
+    double   scale = 1.0 / std::max( fabs( vsize.x / screenSize.x ), fabs( vsize.y / screenSize.y ) );
 
     // if the scale isn't finite (most likely due to an empty canvas)
     // simply just make sure we are centered and quit out of trying to zoom to fit
@@ -1194,15 +1158,13 @@ void EDA_DRAW_PANEL_GAL::ResizeGal( bool aForce )
 
     if( m_backend == GAL_TYPE_MODERN )
     {
-        static_cast<KIGFX::GAL_MODERN*>( m_gal )->SetDpiScale(
-                static_cast<float>( GetContentScaleFactor() ) );
+        static_cast<KIGFX::GAL_MODERN*>( m_gal )->SetDpiScale( static_cast<float>( GetContentScaleFactor() ) );
     }
 
     if( m_swapchainCtrl )
     {
         float dpiScale = static_cast<float>( GetContentScaleFactor() );
-        m_swapchainCtrl->OnResize( static_cast<uint32_t>( clientSize.x ),
-                                   static_cast<uint32_t>( clientSize.y ),
+        m_swapchainCtrl->OnResize( static_cast<uint32_t>( clientSize.x ), static_cast<uint32_t>( clientSize.y ),
                                    dpiScale );
     }
 
@@ -1317,10 +1279,10 @@ void EDA_DRAW_PANEL_GAL::Refresh( bool aEraseBackground [[maybe_unused]], const 
 
 void EDA_DRAW_PANEL_GAL::ForceRefresh()
 {
-    wxLogTrace( traceRhi, wxS( "DrawPanel: ForceRefresh windowId=%u drawEnabled=%d "
-                                "IsShown=%d IsShownOnScreen=%d galInit=%d" ),
-                m_windowId, m_drawingEnabled, IsShown(), IsShownOnScreen(),
-                m_gal ? m_gal->IsInitialized() : -1 );
+    wxLogTrace( traceRhi,
+                wxS( "DrawPanel: ForceRefresh windowId=%u drawEnabled=%d "
+                     "IsShown=%d IsShownOnScreen=%d galInit=%d" ),
+                m_windowId, m_drawingEnabled, IsShown(), IsShownOnScreen(), m_gal ? m_gal->IsInitialized() : -1 );
 
     if( !m_drawingEnabled )
     {
@@ -1526,9 +1488,7 @@ bool EDA_DRAW_PANEL_GAL::SwitchBackend( GAL_TYPE aGalType )
             break;
         }
 
-        case GAL_TYPE_CAIRO:
-            new_gal = new KIGFX::CAIRO_GAL( m_options, this, this, this );
-            break;
+        case GAL_TYPE_CAIRO: new_gal = new KIGFX::CAIRO_GAL( m_options, this, this, this ); break;
 
         case GAL_TYPE_MODERN:
         {
@@ -1547,14 +1507,14 @@ bool EDA_DRAW_PANEL_GAL::SwitchBackend( GAL_TYPE aGalType )
                 // A repaint sees the loss and rebuilds the canvas. The listener is removed before the panel
                 // is destroyed, and wx drops anything still queued for it.
                 m_renderThread->AddDeviceLostListener( this,
-                        [this]()
-                        {
-                            CallAfter(
-                                    [this]()
-                                    {
-                                        Refresh();
-                                    } );
-                        } );
+                                                       [this]()
+                                                       {
+                                                           CallAfter(
+                                                                   [this]()
+                                                                   {
+                                                                       Refresh();
+                                                                   } );
+                                                       } );
 
                 // The render thread owns the device, so the UI thread reaches it only through the proxy
                 m_deviceProxy = std::make_unique<KIGFX::RHI_DEVICE_PROXY>( *m_renderThread );
@@ -1590,9 +1550,7 @@ bool EDA_DRAW_PANEL_GAL::SwitchBackend( GAL_TYPE aGalType )
             break;
         }
 
-        default:
-            wxASSERT( false );
-            KI_FALLTHROUGH;
+        default: wxASSERT( false ); KI_FALLTHROUGH;
 
         case GAL_TYPE_NONE:
             // KIGFX::GAL is a stub that prevents code relying on GAL canvas
@@ -1731,8 +1689,8 @@ void EDA_DRAW_PANEL_GAL::UpdateTouchpadGestureHandler()
         return;
 
     // The modern canvas has no child window, so this panel receives the native pointer input
-    wxWindow* inputWindow = m_backend == GAL_TYPE_MODERN ? static_cast<wxWindow*>( this )
-                                                         : dynamic_cast<wxWindow*>( m_gal );
+    wxWindow* inputWindow =
+            m_backend == GAL_TYPE_MODERN ? static_cast<wxWindow*>( this ) : dynamic_cast<wxWindow*>( m_gal );
 
     if( inputWindow )
     {
@@ -1743,9 +1701,9 @@ void EDA_DRAW_PANEL_GAL::UpdateTouchpadGestureHandler()
                     if( !m_viewControls )
                         return;
 
-                    m_viewControls->ApplyPanAndZoomGesture(
-                            VECTOR2D( aGesture.panX, aGesture.panY ), aGesture.zoomFactor,
-                            VECTOR2D( aGesture.zoomAnchor.x, aGesture.zoomAnchor.y ) );
+                    m_viewControls->ApplyPanAndZoomGesture( VECTOR2D( aGesture.panX, aGesture.panY ),
+                                                            aGesture.zoomFactor,
+                                                            VECTOR2D( aGesture.zoomAnchor.x, aGesture.zoomAnchor.y ) );
                 } );
     }
 }
@@ -1804,8 +1762,7 @@ void EDA_DRAW_PANEL_GAL::OnEvent( wxEvent& aEvent )
 
 void EDA_DRAW_PANEL_GAL::onEnter( wxMouseEvent& aEvent )
 {
-    bool shouldSetFocus = m_stealsFocus
-                          && !KIUI::IsInputControlFocused()                // Don't steal from input controls
+    bool shouldSetFocus = m_stealsFocus && !KIUI::IsInputControlFocused()  // Don't steal from input controls
                           && !KIUI::IsModalDialogFocused()                 // Don't steal from dialogs
                           && KIPLATFORM::UI::IsWindowActive( m_edaFrame ); // Don't steal from other windows
 
@@ -1837,8 +1794,9 @@ void EDA_DRAW_PANEL_GAL::onIdle( wxIdleEvent& aEvent )
 {
     if( m_needIdleRefresh )
     {
-        wxLogTrace( traceRhi, wxS( "DrawPanel: onIdle refresh windowId=%u IsShown=%d "
-                                    "IsShownOnScreen=%d" ),
+        wxLogTrace( traceRhi,
+                    wxS( "DrawPanel: onIdle refresh windowId=%u IsShown=%d "
+                         "IsShownOnScreen=%d" ),
                     m_windowId, IsShown(), IsShownOnScreen() );
 
         m_needIdleRefresh = false;
@@ -1870,10 +1828,10 @@ void EDA_DRAW_PANEL_GAL::onRefreshTimer( wxTimerEvent& aEvent [[maybe_unused]] )
 
 void EDA_DRAW_PANEL_GAL::onShowEvent( wxShowEvent& aEvent )
 {
-    wxLogTrace( traceRhi, wxS( "DrawPanel: onShowEvent windowId=%u show=%d IsShown=%d "
-                                "IsShownOnScreen=%d galInit=%d" ),
-                m_windowId, aEvent.IsShown(), IsShown(), IsShownOnScreen(),
-                m_gal ? m_gal->IsInitialized() : -1 );
+    wxLogTrace( traceRhi,
+                wxS( "DrawPanel: onShowEvent windowId=%u show=%d IsShown=%d "
+                     "IsShownOnScreen=%d galInit=%d" ),
+                m_windowId, aEvent.IsShown(), IsShown(), IsShownOnScreen(), m_gal ? m_gal->IsInitialized() : -1 );
 
     // A hidden canvas gets no leave event.  Only an enter event sets the state again.
     if( !IsShownOnScreen() )
@@ -1883,7 +1841,6 @@ void EDA_DRAW_PANEL_GAL::onShowEvent( wxShowEvent& aEvent )
     {
         OnShow();
     }
-
 }
 
 

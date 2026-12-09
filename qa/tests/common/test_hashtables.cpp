@@ -37,8 +37,7 @@ BOOST_AUTO_TEST_CASE( KnownVectors )
     {
         const std::size_t seed = 0x12345678u;
         const std::size_t value = 0xdeadbeefu;
-        const std::size_t expected =
-                seed ^ ( value + 0x9e3779b9 + ( seed << 6 ) + ( seed >> 2 ) );
+        const std::size_t expected = seed ^ ( value + 0x9e3779b9 + ( seed << 6 ) + ( seed >> 2 ) );
         BOOST_CHECK_EQUAL( KiHashCombine( seed, value ), expected );
     }
 }
@@ -56,8 +55,7 @@ BOOST_AUTO_TEST_CASE( OrderSensitive )
     const std::size_t a = 7u;
     const std::size_t b = 13u;
 
-    BOOST_CHECK( KiHashCombine( KiHashCombine( 0u, a ), b )
-                 != KiHashCombine( KiHashCombine( 0u, b ), a ) );
+    BOOST_CHECK( KiHashCombine( KiHashCombine( 0u, a ), b ) != KiHashCombine( KiHashCombine( 0u, b ), a ) );
 }
 
 

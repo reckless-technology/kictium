@@ -45,18 +45,15 @@ struct KICOMMON_API OAUTH_AUTHORIZATION_RESPONSE
 class KICOMMON_API OAUTH_LOOPBACK_SERVER : public wxEvtHandler
 {
 public:
-    OAUTH_LOOPBACK_SERVER( wxEvtHandler* aOwner, const wxString& aCallbackPath,
-                           const wxString& aExpectedState );
+    OAUTH_LOOPBACK_SERVER( wxEvtHandler* aOwner, const wxString& aCallbackPath, const wxString& aExpectedState );
     ~OAUTH_LOOPBACK_SERVER() override;
 
-    bool Start();
+    bool           Start();
     unsigned short GetPort() const { return m_port; }
-    wxString GetRedirectUri() const;
+    wxString       GetRedirectUri() const;
 
-    static bool ParseAuthorizationResponse( const wxString& aRequestLine,
-                                            const wxString& aExpectedPath,
-                                            const wxString& aExpectedState,
-                                            OAUTH_AUTHORIZATION_RESPONSE& aResponse,
+    static bool ParseAuthorizationResponse( const wxString& aRequestLine, const wxString& aExpectedPath,
+                                            const wxString& aExpectedState, OAUTH_AUTHORIZATION_RESPONSE& aResponse,
                                             wxString& aError );
 
 private:
@@ -67,12 +64,12 @@ private:
     void Finish( bool aSuccess );
     void Shutdown();
 
-    wxEvtHandler*                             m_owner;
-    wxString                                  m_callbackPath;
-    wxString                                  m_expectedState;
-    std::unique_ptr<wxSocketServer>           m_server;
-    wxTimer                                   m_timeout;
-    unsigned short                            m_port;
-    bool                                      m_done;
+    wxEvtHandler*                               m_owner;
+    wxString                                    m_callbackPath;
+    wxString                                    m_expectedState;
+    std::unique_ptr<wxSocketServer>             m_server;
+    wxTimer                                     m_timeout;
+    unsigned short                              m_port;
+    bool                                        m_done;
     std::optional<OAUTH_AUTHORIZATION_RESPONSE> m_response;
 };

@@ -35,7 +35,8 @@
 #include "pns_node.h"
 #include "range.h"
 
-namespace PNS {
+namespace PNS
+{
 
 class LINE;
 class NODE;
@@ -47,7 +48,6 @@ class ROUTER;
 class SHOVE : public ALGO_BASE
 {
 public:
-
     enum SHOVE_STATUS
     {
         SH_OK = 0,
@@ -79,23 +79,21 @@ public:
     ~SHOVE();
 
     void ClearHeads();
-    void AddHeads( const LINE& aHead,  int aPolicy = SHP_DEFAULT );
+    void AddHeads( const LINE& aHead, int aPolicy = SHP_DEFAULT );
     void AddHeads( VIA_HANDLE aHead, VECTOR2I aNewPos, int aPolicy = SHP_DEFAULT );
 
     SHOVE_STATUS Run();
 
-    SHOVE_STATUS ShoveDraggingVia( const VIA_HANDLE aOldVia, const VECTOR2I& aWhere,
-                                   VIA_HANDLE& aNewVia );
-    bool ShoveObstacleLine( const LINE& aCurLine, const LINE& aObstacleLine,
-                                    LINE& aResultLine );
+    SHOVE_STATUS ShoveDraggingVia( const VIA_HANDLE aOldVia, const VECTOR2I& aWhere, VIA_HANDLE& aNewVia );
+    bool         ShoveObstacleLine( const LINE& aCurLine, const LINE& aObstacleLine, LINE& aResultLine );
 
     void SetCollisionFilter( COLLISION_FILTER_FUNC aFunc );
     void SetClearanceOverride( CLEARANCE_OVERRIDE_FUNC aFunc );
 
     NODE* CurrentNode();
 
-    bool HeadsModified( int aIndex = -1 ) const;
-    const PNS::LINE GetModifiedHead( int aIndex ) const;
+    bool             HeadsModified( int aIndex = -1 ) const;
+    const PNS::LINE  GetModifiedHead( int aIndex ) const;
     const VIA_HANDLE GetModifiedHeadVia( int aIndex ) const;
 
     bool AddLockedSpringbackNode( NODE* aNode );
@@ -103,48 +101,45 @@ public:
     bool RewindSpringbackTo( NODE* aNode );
     bool RewindToLastLockedNode();
     void DisablePostShoveOptimizations( int aMask );
-    void SetSpringbackDoNotTouchNode( const NODE *aNode );
+    void SetSpringbackDoNotTouchNode( const NODE* aNode );
     void SetClearanceOvevride( CLEARANCE_OVERRIDE_FUNC aFunc );
 
 private:
     typedef std::vector<SHAPE_LINE_CHAIN> HULL_SET;
-    typedef std::optional<LINE> OPT_LINE;
-    typedef std::pair<LINE, LINE> LINE_PAIR;
-    typedef std::vector<LINE_PAIR> LINE_PAIR_VEC;
+    typedef std::optional<LINE>           OPT_LINE;
+    typedef std::pair<LINE, LINE>         LINE_PAIR;
+    typedef std::vector<LINE_PAIR>        LINE_PAIR_VEC;
 
     struct ROOT_LINE_ENTRY
     {
         ROOT_LINE_ENTRY( std::unique_ptr<LINE> aLine = {}, int aPolicy = SHP_DEFAULT ) :
-            rootLine( std::move( aLine ) ),
-            policy( aPolicy )
-        {}
+                rootLine( std::move( aLine ) ),
+                policy( aPolicy )
+        {
+        }
 
         std::unique_ptr<LINE> rootLine;
-        VIA* oldVia = nullptr;
-        VIA* newVia = nullptr;
-        std::optional<LINE> newLine;
-        int policy = SHP_DEFAULT;
-        bool isHead = false;
+        VIA*                  oldVia = nullptr;
+        VIA*                  newVia = nullptr;
+        std::optional<LINE>   newLine;
+        int                   policy = SHP_DEFAULT;
+        bool                  isHead = false;
     };
 
     struct HEAD_LINE_ENTRY
     {
         HEAD_LINE_ENTRY( const LINE& aOrig, int aPolicy = SHP_DEFAULT ) :
-            origHead( aOrig ),
-            policy( aPolicy )
+                origHead( aOrig ),
+                policy( aPolicy )
         {
             origHead->ClearLinks();
         };
 
         HEAD_LINE_ENTRY( VIA_HANDLE aVia, int aPolicy = SHP_DEFAULT ) :
-            theVia( aVia ),
-            policy( aPolicy )
-        {};
+                theVia( aVia ),
+                policy( aPolicy ) {};
 
-        HEAD_LINE_ENTRY( const HEAD_LINE_ENTRY& aOther )
-        {
-            *this = aOther;
-        }
+        HEAD_LINE_ENTRY( const HEAD_LINE_ENTRY& aOther ) { *this = aOther; }
 
         // Copy operator
         HEAD_LINE_ENTRY& operator=( const HEAD_LINE_ENTRY& aOther ) noexcept
@@ -163,7 +158,7 @@ private:
         // Move assignment operator
         HEAD_LINE_ENTRY& operator=( HEAD_LINE_ENTRY&& aOther ) noexcept
         {
-            if (this != &aOther)
+            if( this != &aOther )
             {
                 geometryModified = aOther.geometryModified;
                 prevVia = aOther.prevVia;
@@ -178,39 +173,39 @@ private:
             return *this;
         }
 
-        bool geometryModified = false;
+        bool                      geometryModified = false;
         std::optional<VIA_HANDLE> prevVia;
         std::optional<VIA_HANDLE> theVia;
-        VIA* draggedVia = nullptr;
-        VECTOR2I viaNewPos;
-        std::optional<LINE> origHead;
-        std::optional<LINE> newHead;
-        int policy;
+        VIA*                      draggedVia = nullptr;
+        VECTOR2I                  viaNewPos;
+        std::optional<LINE>       origHead;
+        std::optional<LINE>       newHead;
+        int                       policy;
     };
 
     struct SPRINGBACK_TAG
     {
         SPRINGBACK_TAG() :
-            m_length( 0 ),
-            m_node( nullptr ),
-            m_seq( 0 ),
-            m_locked( false )
-        {}
+                m_length( 0 ),
+                m_node( nullptr ),
+                m_seq( 0 ),
+                m_locked( false )
+        {
+        }
 
-        int64_t m_length;
+        int64_t                 m_length;
         std::vector<VIA_HANDLE> m_draggedVias;
-        VECTOR2I m_p;
-        NODE* m_node;
-        OPT_BOX2I m_affectedArea;
-        int m_seq;
-        bool m_locked;
+        VECTOR2I                m_p;
+        NODE*                   m_node;
+        OPT_BOX2I               m_affectedArea;
+        int                     m_seq;
+        bool                    m_locked;
     };
 
     bool pruneLineFromOptimizerQueue( const LINE& aLine );
 
-    bool shoveLineToHullSet( const LINE& aCurLine, const LINE& aObstacleLine, LINE& aResultLine,
-                             const HULL_SET& aHulls, bool aPermitAdjustingStart = false,
-                             bool aPermitAdjustingEnd = false );
+    bool shoveLineToHullSet( const LINE& aCurLine, const LINE& aObstacleLine, LINE& aResultLine, const HULL_SET& aHulls,
+                             bool aPermitAdjustingStart = false, bool aPermitAdjustingEnd = false );
 
     NODE* reduceSpringback( const ITEM_SET& aHeadSet );
 
@@ -218,10 +213,8 @@ private:
 
     bool pushSpringback( NODE* aNode, const OPT_BOX2I& aAffectedArea );
 
-    bool shoveLineFromLoneVia( const LINE& aCurLine, const LINE& aObstacleLine,
-                                       LINE& aResultLine );
-    bool checkShoveDirection( const LINE& aCurLine, const LINE& aObstacleLine,
-                              const LINE& aShovedLine ) const;
+    bool shoveLineFromLoneVia( const LINE& aCurLine, const LINE& aObstacleLine, LINE& aResultLine );
+    bool checkShoveDirection( const LINE& aCurLine, const LINE& aObstacleLine, const LINE& aShovedLine ) const;
 
     SHOVE_STATUS onCollidingArc( LINE& aCurrent, ARC* aObstacleArc );
     SHOVE_STATUS onCollidingLine( LINE& aCurrent, LINE& aObstacle, int aNextRank );
@@ -243,30 +236,28 @@ private:
 
     LINE assembleLine( const LINKED_ITEM* aSeg, int* aIndex = nullptr, bool aPreCleanup = false );
 
-    void replaceItems( ITEM* aOld, std::unique_ptr< ITEM > aNew );
-    ROOT_LINE_ENTRY* replaceLine( LINE& aOld, LINE& aNew,
-                    bool aIncludeInChangedArea = true,
-                    bool aAllowRedundantSegments = true,
-                      NODE *aNode = nullptr );
+    void             replaceItems( ITEM* aOld, std::unique_ptr<ITEM> aNew );
+    ROOT_LINE_ENTRY* replaceLine( LINE& aOld, LINE& aNew, bool aIncludeInChangedArea = true,
+                                  bool aAllowRedundantSegments = true, NODE* aNode = nullptr );
 
-    ROOT_LINE_ENTRY* allocRootLine( std::unique_ptr<LINE> aLine,
-                                    int aPolicy = SHP_DEFAULT );
+    ROOT_LINE_ENTRY* allocRootLine( std::unique_ptr<LINE> aLine, int aPolicy = SHP_DEFAULT );
     ROOT_LINE_ENTRY* findRootLine( const LINE& aLine ) const;
-    ROOT_LINE_ENTRY* findRootLine( const LINKED_ITEM *aItem ) const;
+    ROOT_LINE_ENTRY* findRootLine( const LINKED_ITEM* aItem ) const;
     ROOT_LINE_ENTRY* touchRootLine( const LINE& aLine );
-    ROOT_LINE_ENTRY* touchRootLine( const LINKED_ITEM *aItem );
-    void pruneRootLines( NODE *aRemovedNode );
+    ROOT_LINE_ENTRY* touchRootLine( const LINKED_ITEM* aItem );
+    void             pruneRootLines( NODE* aRemovedNode );
 
 
     SHOVE_STATUS shoveIteration( int aIter );
     SHOVE_STATUS shoveMainLoop();
 
-    int getClearance( const ITEM* aA, const ITEM* aB, CLEARANCE_ASPECT aAspect = CLEARANCE_ASPECT::ASP_SHOVE_FORWARD ) const;
-    bool fixupViaCollisions( const LINE* aCurrent, OBSTACLE& obs );
-    void sanityCheck( LINE* aOld, LINE* aNew );
-    void reconstructHeads( bool aShoveFailed );
-    void removeHeads();
-    bool preShoveCleanup( LINE* aOld, LINE* aNew );
+    int            getClearance( const ITEM* aA, const ITEM* aB,
+                                 CLEARANCE_ASPECT aAspect = CLEARANCE_ASPECT::ASP_SHOVE_FORWARD ) const;
+    bool           fixupViaCollisions( const LINE* aCurrent, OBSTACLE& obs );
+    void           sanityCheck( LINE* aOld, LINE* aNew );
+    void           reconstructHeads( bool aShoveFailed );
+    void           removeHeads();
+    bool           preShoveCleanup( LINE* aOld, LINE* aNew );
     const wxString formatPolicy( int aPolicy );
 
     std::vector<SPRINGBACK_TAG> m_nodeStack;
@@ -274,27 +265,27 @@ private:
     std::vector<LINE>           m_optimizerQueue;
     std::deque<HEAD_LINE_ENTRY> m_headLines;
     COLLISION_FILTER_FUNC       m_collisionFilter;
-    
+
     // UID entries may alias the same history entry, so ownership lives outside the index.
-    std::vector<std::unique_ptr<ROOT_LINE_ENTRY>> m_rootLineHistoryEntries;
+    std::vector<std::unique_ptr<ROOT_LINE_ENTRY>>              m_rootLineHistoryEntries;
     std::unordered_map<LINKED_ITEM::UNIQ_ID, ROOT_LINE_ENTRY*> m_rootLineHistory;
 
-    NODE*                       m_root;
-    NODE*                       m_currentNode;
-    const NODE*                 m_springbackDoNotTouchNode;
-    int                         m_restrictSpringbackTagId;
-    VIA*                        m_draggedVia;
-    int                         m_iter;
-    bool m_headsModified;
-    CLEARANCE_OVERRIDE_FUNC     m_overrideClearance;
-    bool m_multiLineMode;
+    NODE*                   m_root;
+    NODE*                   m_currentNode;
+    const NODE*             m_springbackDoNotTouchNode;
+    int                     m_restrictSpringbackTagId;
+    VIA*                    m_draggedVia;
+    int                     m_iter;
+    bool                    m_headsModified;
+    CLEARANCE_OVERRIDE_FUNC m_overrideClearance;
+    bool                    m_multiLineMode;
 
     int m_optFlagDisableMask;
 
-    int m_defaultPolicy;
-    OPT_BOX2I                   m_affectedArea;
+    int       m_defaultPolicy;
+    OPT_BOX2I m_affectedArea;
 };
 
-}
+} // namespace PNS
 
 #endif // __PNS_SHOVE_H

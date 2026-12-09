@@ -65,7 +65,7 @@ BOOST_AUTO_TEST_SUITE( SecureTokenStoreTests )
 
 BOOST_AUTO_TEST_CASE( StoresLoadsAndDeletesTokens )
 {
-    auto backend = std::make_unique<MEMORY_SECRET_BACKEND>();
+    auto               backend = std::make_unique<MEMORY_SECRET_BACKEND>();
     SECURE_TOKEN_STORE store( std::move( backend ) );
 
     OAUTH_TOKEN_SET tokens;
@@ -78,8 +78,7 @@ BOOST_AUTO_TEST_CASE( StoresLoadsAndDeletesTokens )
 
     BOOST_REQUIRE( store.StoreTokens( wxS( "provider-acme" ), wxS( "user@example.test" ), tokens ) );
 
-    std::optional<OAUTH_TOKEN_SET> loaded =
-            store.LoadTokens( wxS( "provider-acme" ), wxS( "user@example.test" ) );
+    std::optional<OAUTH_TOKEN_SET> loaded = store.LoadTokens( wxS( "provider-acme" ), wxS( "user@example.test" ) );
 
     BOOST_REQUIRE( loaded.has_value() );
     BOOST_CHECK_EQUAL( loaded->access_token, wxString( "access-token" ) );
@@ -93,7 +92,7 @@ BOOST_AUTO_TEST_CASE( StoresLoadsAndDeletesTokens )
 BOOST_AUTO_TEST_CASE( TokenStoreDoesNotSerializeIntoProviderSettings )
 {
     REMOTE_PROVIDER_SETTINGS settings;
-    REMOTE_PROVIDER_ENTRY provider;
+    REMOTE_PROVIDER_ENTRY    provider;
     provider.provider_id = wxS( "provider-acme" );
     provider.metadata_url = wxS( "https://provider.example.test/.well-known/kicad-remote-provider" );
     provider.last_account_label = wxS( "Acme User" );

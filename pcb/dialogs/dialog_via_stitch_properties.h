@@ -94,19 +94,19 @@ private:
     void prepareCanvas();
 
 private:
-    PCB_BASE_EDIT_FRAME*            m_frame;
+    PCB_BASE_EDIT_FRAME* m_frame;
 
     /// The live generator being edited.  Only written back on OK.
-    PCB_VIA_STITCH*                 m_stitch;
+    PCB_VIA_STITCH* m_stitch;
 
     /// Off-board clone of m_stitch used to drive the preview without touching the board.
     std::unique_ptr<PCB_VIA_STITCH> m_workingCopy;
 
-    std::unique_ptr<UNIT_BINDER>    m_pitchBinder;
-    std::unique_ptr<UNIT_BINDER>    m_posXBinder;
-    std::unique_ptr<UNIT_BINDER>    m_posYBinder;
+    std::unique_ptr<UNIT_BINDER> m_pitchBinder;
+    std::unique_ptr<UNIT_BINDER> m_posXBinder;
+    std::unique_ptr<UNIT_BINDER> m_posYBinder;
 
-    KIGFX::ORIGIN_VIEWITEM*         m_axisOrigin = nullptr;
+    KIGFX::ORIGIN_VIEWITEM* m_axisOrigin = nullptr;
 
     /// Vias currently in the preview canvas, used for both Guard and Stitch mode previews
     std::vector<std::unique_ptr<PCB_VIA>> m_previewVias;
@@ -114,9 +114,9 @@ private:
     /// Tracks currently in the preview canvas, only used for Guard mode preview
     std::vector<std::unique_ptr<PCB_TRACK>> m_previewTracks;
 
-    bool                            m_canvasInitialized = false;
+    bool m_canvasInitialized = false;
 
     /// Side length of the tile drawn by the last redrawPreview(), in IU; 0 if nothing is
     /// currently drawn.  Kept so a resize can re-fit without rebuilding the vias.
-    int                             m_previewExtent = 0;
+    int m_previewExtent = 0;
 };

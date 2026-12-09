@@ -43,8 +43,8 @@ public:
     virtual ~FOOTPRINT_CHOICE();
 
 protected:
-    virtual void DoSetPopupControl( wxComboPopup* aPopup ) override;
-    virtual void OnDrawItem( wxDC& aDC, const wxRect& aRect, int aItem, int aFlags ) const override;
+    virtual void    DoSetPopupControl( wxComboPopup* aPopup ) override;
+    virtual void    OnDrawItem( wxDC& aDC, const wxRect& aRect, int aItem, int aFlags ) const override;
     virtual wxCoord OnMeasureItem( size_t aItem ) const override;
     virtual wxCoord OnMeasureItemWidth( size_t aItem ) const override;
 

@@ -29,91 +29,102 @@
 #include <wx/regex.h>
 
 
-#define CALL_INSTANCE( ValueType, Notation, func, ... )                  \
-    switch( ValueType )                                                  \
-    {                                                                    \
-    case SIM_VALUE::TYPE_INT:                                            \
-        switch( Notation )                                               \
-        {                                                                \
-        case NOTATION::SI:                                               \
-            func<SIM_VALUE::TYPE_INT, NOTATION::SI>( __VA_ARGS__ );      \
-            break;                                                       \
-                                                                         \
-        case NOTATION::SPICE:                                            \
-            func<SIM_VALUE::TYPE_INT, NOTATION::SPICE>( __VA_ARGS__ );   \
-            break;                                                       \
-        }                                                                \
-        break;                                                           \
-                                                                         \
-    case SIM_VALUE::TYPE_FLOAT:                                          \
-        switch( Notation )                                               \
-        {                                                                \
-        case NOTATION::SI:                                               \
-            func<SIM_VALUE::TYPE_FLOAT, NOTATION::SI>( __VA_ARGS__ );    \
-            break;                                                       \
-                                                                         \
-        case NOTATION::SPICE:                                            \
-            func<SIM_VALUE::TYPE_FLOAT, NOTATION::SPICE>( __VA_ARGS__ ); \
-            break;                                                       \
-        }                                                                \
-        break;                                                           \
-                                                                         \
-    case SIM_VALUE::TYPE_BOOL:                                           \
-    case SIM_VALUE::TYPE_COMPLEX:                                        \
-    case SIM_VALUE::TYPE_STRING:                                         \
-    case SIM_VALUE::TYPE_BOOL_VECTOR:                                    \
-    case SIM_VALUE::TYPE_INT_VECTOR:                                     \
-    case SIM_VALUE::TYPE_FLOAT_VECTOR:                                   \
-    case SIM_VALUE::TYPE_COMPLEX_VECTOR:                                 \
-        wxFAIL_MSG( "Unhandled SIM_VALUE type" );                        \
-        break;                                                           \
+#define CALL_INSTANCE( ValueType, Notation, func, ... )                                                                \
+    switch( ValueType )                                                                                                \
+    {                                                                                                                  \
+    case SIM_VALUE::TYPE_INT:                                                                                          \
+        switch( Notation )                                                                                             \
+        {                                                                                                              \
+        case NOTATION::SI: func<SIM_VALUE::TYPE_INT, NOTATION::SI>( __VA_ARGS__ ); break;                              \
+                                                                                                                       \
+        case NOTATION::SPICE: func<SIM_VALUE::TYPE_INT, NOTATION::SPICE>( __VA_ARGS__ ); break;                        \
+        }                                                                                                              \
+        break;                                                                                                         \
+                                                                                                                       \
+    case SIM_VALUE::TYPE_FLOAT:                                                                                        \
+        switch( Notation )                                                                                             \
+        {                                                                                                              \
+        case NOTATION::SI: func<SIM_VALUE::TYPE_FLOAT, NOTATION::SI>( __VA_ARGS__ ); break;                            \
+                                                                                                                       \
+        case NOTATION::SPICE: func<SIM_VALUE::TYPE_FLOAT, NOTATION::SPICE>( __VA_ARGS__ ); break;                      \
+        }                                                                                                              \
+        break;                                                                                                         \
+                                                                                                                       \
+    case SIM_VALUE::TYPE_BOOL:                                                                                         \
+    case SIM_VALUE::TYPE_COMPLEX:                                                                                      \
+    case SIM_VALUE::TYPE_STRING:                                                                                       \
+    case SIM_VALUE::TYPE_BOOL_VECTOR:                                                                                  \
+    case SIM_VALUE::TYPE_INT_VECTOR:                                                                                   \
+    case SIM_VALUE::TYPE_FLOAT_VECTOR:                                                                                 \
+    case SIM_VALUE::TYPE_COMPLEX_VECTOR: wxFAIL_MSG( "Unhandled SIM_VALUE type" ); break;                              \
     }
 
 
 namespace SIM_VALUE_PARSER
 {
-    using namespace SIM_VALUE_GRAMMAR;
+using namespace SIM_VALUE_GRAMMAR;
 
-    template <typename Rule>
-    struct numberSelector : std::false_type {};
+template <typename Rule>
+struct numberSelector : std::false_type
+{
+};
 
-    // TODO: Reorder. NOTATION should be before TYPE.
+// TODO: Reorder. NOTATION should be before TYPE.
 
-    template <> struct numberSelector<SIM_VALUE_GRAMMAR::significand<SIM_VALUE::TYPE_INT>>
-        : std::true_type {};
-    template <> struct numberSelector<SIM_VALUE_GRAMMAR::significand<SIM_VALUE::TYPE_FLOAT>>
-        : std::true_type {};
-    template <> struct numberSelector<intPart> : std::true_type {};
-    template <> struct numberSelector<fracPart> : std::true_type {};
-    template <> struct numberSelector<exponent> : std::true_type {};
-    template <> struct numberSelector<unitPrefix<SIM_VALUE::TYPE_INT, NOTATION::SI>>
-        : std::true_type {};
-    template <> struct numberSelector<unitPrefix<SIM_VALUE::TYPE_INT, NOTATION::SPICE>>
-        : std::true_type {};
-    template <> struct numberSelector<unitPrefix<SIM_VALUE::TYPE_FLOAT, NOTATION::SI>>
-        : std::true_type {};
-    template <> struct numberSelector<unitPrefix<SIM_VALUE::TYPE_FLOAT, NOTATION::SPICE>>
-        : std::true_type {};
+template <>
+struct numberSelector<SIM_VALUE_GRAMMAR::significand<SIM_VALUE::TYPE_INT>> : std::true_type
+{
+};
+template <>
+struct numberSelector<SIM_VALUE_GRAMMAR::significand<SIM_VALUE::TYPE_FLOAT>> : std::true_type
+{
+};
+template <>
+struct numberSelector<intPart> : std::true_type
+{
+};
+template <>
+struct numberSelector<fracPart> : std::true_type
+{
+};
+template <>
+struct numberSelector<exponent> : std::true_type
+{
+};
+template <>
+struct numberSelector<unitPrefix<SIM_VALUE::TYPE_INT, NOTATION::SI>> : std::true_type
+{
+};
+template <>
+struct numberSelector<unitPrefix<SIM_VALUE::TYPE_INT, NOTATION::SPICE>> : std::true_type
+{
+};
+template <>
+struct numberSelector<unitPrefix<SIM_VALUE::TYPE_FLOAT, NOTATION::SI>> : std::true_type
+{
+};
+template <>
+struct numberSelector<unitPrefix<SIM_VALUE::TYPE_FLOAT, NOTATION::SPICE>> : std::true_type
+{
+};
 
-    struct PARSE_RESULT
-    {
-        bool                   isOk = true;
-        bool                   isEmpty = true;
-        std::string            significand;
-        std::optional<int64_t> intPart;
-        std::optional<int64_t> fracPart;
-        std::optional<int>     exponent;
-        std::optional<int>     unitPrefixExponent;
-    };
+struct PARSE_RESULT
+{
+    bool                   isOk = true;
+    bool                   isEmpty = true;
+    std::string            significand;
+    std::optional<int64_t> intPart;
+    std::optional<int64_t> fracPart;
+    std::optional<int>     exponent;
+    std::optional<int>     unitPrefixExponent;
+};
 
-    PARSE_RESULT Parse( const std::string& aString,
-                        NOTATION aNotation = NOTATION::SI,
-                        SIM_VALUE::TYPE aValueType = SIM_VALUE::TYPE_FLOAT );
+PARSE_RESULT Parse( const std::string& aString, NOTATION aNotation = NOTATION::SI,
+                    SIM_VALUE::TYPE aValueType = SIM_VALUE::TYPE_FLOAT );
 
-    int UnitPrefixToExponent( std::string aPrefix, NOTATION aNotation = NOTATION::SI );
-    std::string ExponentToUnitPrefix( double aExponent, int& aExponentReduction,
-                                      NOTATION aNotation = NOTATION::SI );
-    }
+int         UnitPrefixToExponent( std::string aPrefix, NOTATION aNotation = NOTATION::SI );
+std::string ExponentToUnitPrefix( double aExponent, int& aExponentReduction, NOTATION aNotation = NOTATION::SI );
+} // namespace SIM_VALUE_PARSER
 
 
 template <SIM_VALUE::TYPE ValueType, SIM_VALUE_PARSER::NOTATION Notation>
@@ -123,8 +134,7 @@ static inline void doIsValid( tao::pegtl::string_input<>& aIn )
 }
 
 
-bool SIM_VALUE_GRAMMAR::IsValid( const std::string& aString, SIM_VALUE::TYPE aValueType,
-                                 NOTATION aNotation )
+bool SIM_VALUE_GRAMMAR::IsValid( const std::string& aString, SIM_VALUE::TYPE aValueType, NOTATION aNotation )
 {
     tao::pegtl::string_input<> in( aString, "from_content" );
 
@@ -142,17 +152,15 @@ bool SIM_VALUE_GRAMMAR::IsValid( const std::string& aString, SIM_VALUE::TYPE aVa
 
 
 template <SIM_VALUE::TYPE ValueType, SIM_VALUE_PARSER::NOTATION Notation>
-static inline std::unique_ptr<tao::pegtl::parse_tree::node> doParse(
-        tao::pegtl::string_input<>& aIn )
+static inline std::unique_ptr<tao::pegtl::parse_tree::node> doParse( tao::pegtl::string_input<>& aIn )
 {
     return tao::pegtl::parse_tree::parse<SIM_VALUE_PARSER::numberGrammar<ValueType, Notation>,
-                                         SIM_VALUE_PARSER::numberSelector>
-        ( aIn );
+                                         SIM_VALUE_PARSER::numberSelector>( aIn );
 }
 
 
 template <SIM_VALUE::TYPE ValueType, SIM_VALUE_PARSER::NOTATION Notation>
-static inline void handleNodeForParse( tao::pegtl::parse_tree::node& aNode,
+static inline void handleNodeForParse( tao::pegtl::parse_tree::node&   aNode,
                                        SIM_VALUE_PARSER::PARSE_RESULT& aParseResult )
 {
     if( aNode.is_type<SIM_VALUE_PARSER::significand<ValueType>>() )
@@ -182,8 +190,7 @@ static inline void handleNodeForParse( tao::pegtl::parse_tree::node& aNode,
     }
     else if( aNode.is_type<SIM_VALUE_PARSER::unitPrefix<ValueType, Notation>>() )
     {
-        aParseResult.unitPrefixExponent = SIM_VALUE_PARSER::UnitPrefixToExponent( aNode.string(),
-                                                                                  Notation );
+        aParseResult.unitPrefixExponent = SIM_VALUE_PARSER::UnitPrefixToExponent( aNode.string(), Notation );
         aParseResult.isEmpty = false;
     }
     else
@@ -191,15 +198,14 @@ static inline void handleNodeForParse( tao::pegtl::parse_tree::node& aNode,
 }
 
 
-SIM_VALUE_PARSER::PARSE_RESULT SIM_VALUE_PARSER::Parse( const std::string& aString,
-                                                        NOTATION aNotation,
+SIM_VALUE_PARSER::PARSE_RESULT SIM_VALUE_PARSER::Parse( const std::string& aString, NOTATION aNotation,
                                                         SIM_VALUE::TYPE aValueType )
 {
     LOCALE_IO toggle;
 
-    tao::pegtl::string_input<> in( aString, "from_content" );
+    tao::pegtl::string_input<>                    in( aString, "from_content" );
     std::unique_ptr<tao::pegtl::parse_tree::node> root;
-    PARSE_RESULT result;
+    PARSE_RESULT                                  result;
 
     try
     {
@@ -258,8 +264,7 @@ int SIM_VALUE_PARSER::UnitPrefixToExponent( std::string aPrefix, NOTATION aNotat
         break;
 
     case NOTATION::SPICE:
-        std::transform( aPrefix.begin(), aPrefix.end(), aPrefix.begin(),
-                        ::tolower );
+        std::transform( aPrefix.begin(), aPrefix.end(), aPrefix.begin(), ::tolower );
 
         if( aPrefix == "f" )
             return -15;
@@ -290,8 +295,7 @@ int SIM_VALUE_PARSER::UnitPrefixToExponent( std::string aPrefix, NOTATION aNotat
 }
 
 
-std::string SIM_VALUE_PARSER::ExponentToUnitPrefix( double aExponent, int& aExponentReduction,
-                                                      NOTATION aNotation )
+std::string SIM_VALUE_PARSER::ExponentToUnitPrefix( double aExponent, int& aExponentReduction, NOTATION aNotation )
 {
     if( aNotation == NOTATION::SI && aExponent >= -18 && aExponent <= -15 )
     {
@@ -364,14 +368,12 @@ std::string SIM_VALUE_PARSER::ExponentToUnitPrefix( double aExponent, int& aExpo
 }
 
 
-std::string SIM_VALUE::ConvertNotation( const std::string& aString, NOTATION aFromNotation,
-                                        NOTATION aToNotation )
+std::string SIM_VALUE::ConvertNotation( const std::string& aString, NOTATION aFromNotation, NOTATION aToNotation )
 {
     wxString buf( aString );
     buf.Replace( ',', '.' );
 
-    SIM_VALUE_PARSER::PARSE_RESULT parseResult = SIM_VALUE_PARSER::Parse( buf.ToStdString(),
-                                                                          aFromNotation );
+    SIM_VALUE_PARSER::PARSE_RESULT parseResult = SIM_VALUE_PARSER::Parse( buf.ToStdString(), aFromNotation );
 
     if( parseResult.isOk && !parseResult.isEmpty && !parseResult.significand.empty() )
     {
@@ -379,19 +381,16 @@ std::string SIM_VALUE::ConvertNotation( const std::string& aString, NOTATION aFr
         exponent += parseResult.unitPrefixExponent ? *parseResult.unitPrefixExponent : 0;
 
         int         expReduction = 0;
-        std::string prefix = SIM_VALUE_PARSER::ExponentToUnitPrefix( exponent, expReduction,
-                                                                        aToNotation );
-        double significand{};
+        std::string prefix = SIM_VALUE_PARSER::ExponentToUnitPrefix( exponent, expReduction, aToNotation );
+        double      significand{};
 
-        fast_float::from_chars(
-                parseResult.significand.data(),
-                parseResult.significand.data() + parseResult.significand.size(),
-                significand,
-                fast_float::chars_format::skip_white_space | fast_float::chars_format::allow_leading_plus );
+        fast_float::from_chars( parseResult.significand.data(),
+                                parseResult.significand.data() + parseResult.significand.size(), significand,
+                                fast_float::chars_format::skip_white_space
+                                        | fast_float::chars_format::allow_leading_plus );
 
         exponent -= expReduction;
-        return fmt::format( "{:g}{}", significand * std::pow( 10, exponent ),
-                            prefix );
+        return fmt::format( "{:g}{}", significand * std::pow( 10, exponent ), prefix );
     }
 
     return aString;
@@ -403,9 +402,8 @@ std::string SIM_VALUE::Normalize( double aValue )
     double exponent = std::log10( std::abs( aValue ) );
     int    expReduction = 0;
 
-    std::string prefix = SIM_VALUE_PARSER::ExponentToUnitPrefix( exponent, expReduction,
-                                                                 NOTATION::SI );
-    double reducedValue = aValue / std::pow( 10, expReduction );
+    std::string prefix = SIM_VALUE_PARSER::ExponentToUnitPrefix( exponent, expReduction, NOTATION::SI );
+    double      reducedValue = aValue / std::pow( 10, expReduction );
 
     return fmt::format( "{:g}{}", reducedValue, prefix );
 }
@@ -415,17 +413,16 @@ std::string SIM_VALUE::ToSpice( const std::string& aString )
 {
     // Notation conversion is very slow.  Avoid if possible.
 
-    auto plainNumber =
-            []( const std::string& aStringVal )
-            {
-                for( char c : aStringVal )
-                {
-                    if( c != '.' && ( c < '0' || c > '9' )  )
-                        return false;
-                }
+    auto plainNumber = []( const std::string& aStringVal )
+    {
+        for( char c : aStringVal )
+        {
+            if( c != '.' && ( c < '0' || c > '9' ) )
+                return false;
+        }
 
-                return true;
-            };
+        return true;
+    };
 
     if( plainNumber( aString ) )
         return aString;
@@ -440,15 +437,15 @@ double SIM_VALUE::ToDouble( const std::string& aString, double aDefault )
 
     if( parseResult.isOk && !parseResult.isEmpty && !parseResult.significand.empty() )
     {
-        int       exponent = parseResult.exponent ? *parseResult.exponent : 0;
+        int exponent = parseResult.exponent ? *parseResult.exponent : 0;
 
         exponent += parseResult.unitPrefixExponent ? *parseResult.unitPrefixExponent : 0;
         double significand{};
 
         fast_float::from_chars( parseResult.significand.data(),
-                                parseResult.significand.data() + parseResult.significand.size(),
-                                significand,
-                                fast_float::chars_format::skip_white_space | fast_float::chars_format::allow_leading_plus );
+                                parseResult.significand.data() + parseResult.significand.size(), significand,
+                                fast_float::chars_format::skip_white_space
+                                        | fast_float::chars_format::allow_leading_plus );
 
         return significand * std::pow( 10, exponent );
     }
@@ -461,9 +458,7 @@ int SIM_VALUE::ToInt( const std::string& aString, int aDefault )
 {
     SIM_VALUE_PARSER::PARSE_RESULT parseResult = SIM_VALUE_PARSER::Parse( aString, NOTATION::SI );
 
-    if( parseResult.isOk
-        && !parseResult.isEmpty
-        && parseResult.intPart
+    if( parseResult.isOk && !parseResult.isEmpty && parseResult.intPart
         && ( !parseResult.fracPart || *parseResult.fracPart == 0 ) )
     {
         int exponent = parseResult.exponent ? *parseResult.exponent : 0;

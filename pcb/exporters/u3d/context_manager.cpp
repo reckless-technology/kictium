@@ -36,8 +36,7 @@ CONTEXT_MANAGER::CONTEXT_MANAGER() :
 
 void CONTEXT_MANAGER::AddSymbol( uint32_t aContext, uint32_t aSymbol )
 {
-    if( aContext < CONSTANTS::StaticFull && aContext != CONSTANTS::Context8
-        && aSymbol < m_maximumSymbolInHistogram )
+    if( aContext < CONSTANTS::StaticFull && aContext != CONSTANTS::Context8 && aSymbol < m_maximumSymbolInHistogram )
     {
         std::vector<uint32_t>& cumulativeCountRef = m_cumulativeCount[aContext];
         std::vector<uint32_t>& symbolCountRef = m_symbolCount[aContext];
@@ -57,10 +56,8 @@ void CONTEXT_MANAGER::AddSymbol( uint32_t aContext, uint32_t aSymbol )
             }
             else
             {
-                std::copy( cumulativeCountRef.begin(), cumulativeCountRef.end(),
-                            newCumulativeCount.begin() );
-                std::copy( symbolCountRef.begin(), symbolCountRef.end(),
-                            newSymbolCount.begin() );
+                std::copy( cumulativeCountRef.begin(), cumulativeCountRef.end(), newCumulativeCount.begin() );
+                std::copy( symbolCountRef.begin(), symbolCountRef.end(), newSymbolCount.begin() );
                 cumulativeCountRef = newCumulativeCount;
                 symbolCountRef = newSymbolCount;
             }
@@ -68,9 +65,9 @@ void CONTEXT_MANAGER::AddSymbol( uint32_t aContext, uint32_t aSymbol )
 
         if( cumulativeCountRef[0] >= m_elephant )
         {
-            size_t len = cumulativeCountRef.size();
-            uint32_t    tempAccum = 0;
-            for( int i = (int32_t)len - 1; i >= 0; i-- )
+            size_t   len = cumulativeCountRef.size();
+            uint32_t tempAccum = 0;
+            for( int i = (int32_t) len - 1; i >= 0; i-- )
             {
                 symbolCountRef[i] >>= 1;
                 tempAccum += symbolCountRef[i];

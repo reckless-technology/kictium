@@ -58,10 +58,8 @@ const wxString CHAIN_2 = wxS( "CHAIN_2" );
 const wxString CHAIN_1_NETCLASS = wxS( "CHAIN_NC_1" );
 const wxString CHAIN_2_NETCLASS = wxS( "CHAIN_NC_2" );
 
-const std::vector<wxString> CHAIN_1_NETS = { wxS( "Net-(R1-Pad1)" ), wxS( "Net-(R1-Pad2)" ),
-                                             wxS( "Net-(R2-Pad2)" ) };
-const std::vector<wxString> CHAIN_2_NETS = { wxS( "Net-(R3-Pad1)" ), wxS( "Net-(R3-Pad2)" ),
-                                             wxS( "Net-(R4-Pad2)" ) };
+const std::vector<wxString> CHAIN_1_NETS = { wxS( "Net-(R1-Pad1)" ), wxS( "Net-(R1-Pad2)" ), wxS( "Net-(R2-Pad2)" ) };
+const std::vector<wxString> CHAIN_2_NETS = { wxS( "Net-(R3-Pad1)" ), wxS( "Net-(R3-Pad2)" ), wxS( "Net-(R4-Pad2)" ) };
 
 // Assigned by a schematic directive label rather than a chain, so it round-tripped even before
 // the fix.  Serves as the positive control.
@@ -86,10 +84,7 @@ struct FIXTURE
         BOOST_REQUIRE( wxCopyFile( srcDir + wxS( "issue25065.kicad_pro" ), m_projectPath ) );
     }
 
-    ~FIXTURE()
-    {
-        closeBoard();
-    }
+    ~FIXTURE() { closeBoard(); }
 
     /// Load the project and board from the temp copies, as opening the board editor would.
     void OpenBoard()
@@ -149,8 +144,8 @@ struct FIXTURE
         m_manager.UnloadProject( &m_manager.Prj(), false );
     }
 
-    SETTINGS_MANAGER       m_manager;
-    std::unique_ptr<BOARD> m_board;
+    SETTINGS_MANAGER         m_manager;
+    std::unique_ptr<BOARD>   m_board;
     KI_TEST::SCOPED_TEMP_DIR m_dir;
     wxString                 m_boardPath;
     wxString                 m_projectPath;
@@ -190,9 +185,8 @@ BOOST_FIXTURE_TEST_CASE( ChainNetclassSurvivesReload, FIXTURE )
 
     for( const wxString& net : CHAIN_1_NETS )
     {
-        BOOST_REQUIRE_MESSAGE( ResolvesTo( net, CHAIN_1_NETCLASS ),
-                               net << " resolved to " << ResolvedNetclass( net )
-                                   << " straight after the netlist update" );
+        BOOST_REQUIRE_MESSAGE( ResolvesTo( net, CHAIN_1_NETCLASS ), net << " resolved to " << ResolvedNetclass( net )
+                                                                        << " straight after the netlist update" );
     }
 
     SaveAndReopenBoard();
@@ -210,8 +204,7 @@ BOOST_FIXTURE_TEST_CASE( ChainNetclassSurvivesReload, FIXTURE )
     }
 
     BOOST_CHECK_MESSAGE( ResolvesTo( LABEL_NET, LABEL_NETCLASS ),
-                         LABEL_NET << " resolved to " << ResolvedNetclass( LABEL_NET )
-                                   << " after reload" );
+                         LABEL_NET << " resolved to " << ResolvedNetclass( LABEL_NET ) << " after reload" );
 
     // Nets outside any chain must not pick one up.
     BOOST_CHECK( !ResolvesTo( wxS( "Net-(R6-Pad2)" ), CHAIN_1_NETCLASS ) );
@@ -239,8 +232,7 @@ BOOST_FIXTURE_TEST_CASE( RemovedChainNetclassIsDropped, FIXTURE )
 
     BOOST_CHECK( NetSettings().GetNetChainNetClass( CHAIN_1 ).IsEmpty() );
     BOOST_CHECK_MESSAGE( !ResolvesTo( CHAIN_1_NETS[0], CHAIN_1_NETCLASS ),
-                         CHAIN_1_NETS[0] << " still resolved to "
-                                         << ResolvedNetclass( CHAIN_1_NETS[0] ) );
+                         CHAIN_1_NETS[0] << " still resolved to " << ResolvedNetclass( CHAIN_1_NETS[0] ) );
     BOOST_CHECK( ResolvesTo( CHAIN_2_NETS[0], CHAIN_2_NETCLASS ) );
 
     // The board file still lists CHAIN_1's membership, so a stale project-side override would

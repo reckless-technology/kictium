@@ -47,8 +47,7 @@ std::optional<int> GetBoardItemWidth( const BOARD_ITEM& aItem )
         return track.GetWidth();
     }
 
-    default:
-        break;
+    default: break;
     }
 
     return std::nullopt;

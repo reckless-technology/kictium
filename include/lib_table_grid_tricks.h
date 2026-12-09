@@ -41,7 +41,7 @@ public:
     explicit LIB_TABLE_GRID_TRICKS( WX_GRID* aGrid );
     LIB_TABLE_GRID_TRICKS( WX_GRID* aGrid, std::function<void( wxCommandEvent& )> aAddHandler );
 
-    virtual ~LIB_TABLE_GRID_TRICKS(){};
+    virtual ~LIB_TABLE_GRID_TRICKS() {};
 
     void showPopupMenu( wxMenu& menu, wxGridEvent& aEvent ) override;
     void doPopupSelection( wxCommandEvent& event ) override;
@@ -70,6 +70,6 @@ protected:
      */
     void paste_text( const wxString& cb_text ) override;
 
-    virtual bool supportsVisibilityColumn() = 0;
+    virtual bool     supportsVisibilityColumn() = 0;
     virtual wxString getTablePreamble() = 0;
 };

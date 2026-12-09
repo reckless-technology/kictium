@@ -53,18 +53,16 @@
 }
 
 
-- (void)preparePreviewOfFileAtURL:(NSURL*)aUrl completionHandler:(void ( ^ )( NSError* ))aHandler
+- (void)preparePreviewOfFileAtURL:(NSURL*)aUrl completionHandler:(void ( ^)( NSError* ))aHandler
 {
     // Quick Look expects exactly one completion per request.  Submitting supersedes whatever was
     // running, which drops that request's completion, so finish it here before starting the next.
-    [self finishPendingWithError:[NSError errorWithDomain:NSCocoaErrorDomain
-                                                     code:NSUserCancelledError
-                                                 userInfo:nil]];
+    [self finishPendingWithError:[NSError errorWithDomain:NSCocoaErrorDomain code:NSUserCancelledError userInfo:nil]];
     m_pendingHandler = [aHandler copy];
 
     [m_previewView displayPresentation:KIQL_PRESENTATION()];
 
-    const bool scoped = [aUrl startAccessingSecurityScopedResource];
+    const bool  scoped = [aUrl startAccessingSecurityScopedResource];
     std::string path( aUrl.fileSystemRepresentation );
 
     // Submitting supersedes whatever the previous file left running, so no separate cancel is
@@ -83,21 +81,21 @@
                     [aUrl stopAccessingSecurityScopedResource];
 
                 dispatch_async( dispatch_get_main_queue(), ^{
-                    if( aGeneration != self->m_generation )
-                        return;
+                  if( aGeneration != self->m_generation )
+                      return;
 
-                    if( presentation )
-                    {
-                        [self->m_previewView displayPresentation:presentation];
-                        [self finishPendingWithError:nil];
-                    }
-                    else
-                    {
-                        [self->m_previewView displayPresentation:KIQL_PRESENTATION()];
-                        [self finishPendingWithError:[NSError errorWithDomain:NSCocoaErrorDomain
-                                                                         code:NSFileReadCorruptFileError
-                                                                     userInfo:nil]];
-                    }
+                  if( presentation )
+                  {
+                      [self->m_previewView displayPresentation:presentation];
+                      [self finishPendingWithError:nil];
+                  }
+                  else
+                  {
+                      [self->m_previewView displayPresentation:KIQL_PRESENTATION()];
+                      [self finishPendingWithError:[NSError errorWithDomain:NSCocoaErrorDomain
+                                                                       code:NSFileReadCorruptFileError
+                                                                   userInfo:nil]];
+                  }
                 } );
             } );
 }
@@ -116,9 +114,7 @@
 - (void)dealloc
 {
     // A controller torn down mid-import must not leave Quick Look waiting.
-    [self finishPendingWithError:[NSError errorWithDomain:NSCocoaErrorDomain
-                                                     code:NSUserCancelledError
-                                                 userInfo:nil]];
+    [self finishPendingWithError:[NSError errorWithDomain:NSCocoaErrorDomain code:NSUserCancelledError userInfo:nil]];
 }
 
 @end

@@ -33,14 +33,15 @@
 #include "plugins/3dapi/ifsg_all.h"
 
 
-WRL1GROUP::WRL1GROUP( NAMEREGISTER* aDictionary ) : WRL1NODE( aDictionary )
+WRL1GROUP::WRL1GROUP( NAMEREGISTER* aDictionary ) :
+        WRL1NODE( aDictionary )
 {
     m_Type = WRL1NODES::WRL1_GROUP;
 }
 
 
 WRL1GROUP::WRL1GROUP( NAMEREGISTER* aDictionary, WRL1NODE* aParent ) :
-    WRL1NODE( aDictionary )
+        WRL1NODE( aDictionary )
 {
     m_Type = WRL1NODES::WRL1_GROUP;
     m_Parent = aParent;
@@ -63,8 +64,9 @@ bool WRL1GROUP::Read( WRLPROC& proc, WRL1BASE* aTopNode )
 {
     if( nullptr == aTopNode )
     {
-        wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                          " * [BUG] aTopNode is NULL" ),
+        wxLogTrace( traceVrmlPlugin,
+                    wxT( "%s:%s:%d\n"
+                         " * [BUG] aTopNode is NULL" ),
                     __FILE__, __FUNCTION__, __LINE__ );
 
         return false;
@@ -115,7 +117,7 @@ bool WRL1GROUP::Read( WRLPROC& proc, WRL1BASE* aTopNode )
         if( proc.Peek() == ',' )
             proc.Pop();
 
-    }   // while( true ) -- reading contents of Group{}
+    } // while( true ) -- reading contents of Group{}
 
     return true;
 }
@@ -150,21 +152,19 @@ SGNODE* WRL1GROUP::TranslateToSG( SGNODE* aParent, WRL1STATUS* sp )
     S3D::SGTYPES ptype = S3D::GetSGNodeType( aParent );
 
     wxCHECK_MSG( nullptr == aParent && ptype == S3D::SGTYPE_TRANSFORM, nullptr,
-                 wxString::Format(
-                         wxT(" * [BUG] Group does not have a Transform parent (parent ID: %d" ),
-                         ptype ) );
+                 wxString::Format( wxT( " * [BUG] Group does not have a Transform parent (parent ID: %d" ), ptype ) );
 
     IFSG_TRANSFORM txNode( aParent );
-    bool hasContent = false;
+    bool           hasContent = false;
 
-    std::list< WRL1NODE* >::iterator sI = m_Items.begin();
-    std::list< WRL1NODE* >::iterator eI = m_Items.end();
+    std::list<WRL1NODE*>::iterator sI = m_Items.begin();
+    std::list<WRL1NODE*>::iterator eI = m_Items.end();
 
     SGNODE* node = txNode.GetRawPtr();
 
     while( sI != eI )
     {
-        if( nullptr != (*sI)->TranslateToSG( node, sp ) )
+        if( nullptr != ( *sI )->TranslateToSG( node, sp ) )
             hasContent = true;
 
         ++sI;

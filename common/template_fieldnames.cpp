@@ -56,32 +56,32 @@ wxString GetDefaultFieldName( FIELD_T aFieldId, TRANSLATION aTranslation )
     {
         switch( aFieldId )
         {
-        case FIELD_T::REFERENCE:       return s_UntranslatedReference;   // The symbol reference, R1, C1, etc.
-        case FIELD_T::VALUE:           return s_UntranslatedValue;       // The symbol value
-        case FIELD_T::FOOTPRINT:       return s_UntranslatedFootprint;   // The footprint for use with Pcbnew
-        case FIELD_T::DATASHEET:       return s_UntranslatedDatasheet;   // Link to a datasheet for symbol
-        case FIELD_T::DESCRIPTION:     return s_UntranslatedDescription; // The symbol description
-        case FIELD_T::SHEET_NAME:      return s_UntranslatedSheetName;
-        case FIELD_T::SHEET_FILENAME:  return s_UntranslatedSheetFile;
+        case FIELD_T::REFERENCE: return s_UntranslatedReference;     // The symbol reference, R1, C1, etc.
+        case FIELD_T::VALUE: return s_UntranslatedValue;             // The symbol value
+        case FIELD_T::FOOTPRINT: return s_UntranslatedFootprint;     // The footprint for use with Pcbnew
+        case FIELD_T::DATASHEET: return s_UntranslatedDatasheet;     // Link to a datasheet for symbol
+        case FIELD_T::DESCRIPTION: return s_UntranslatedDescription; // The symbol description
+        case FIELD_T::SHEET_NAME: return s_UntranslatedSheetName;
+        case FIELD_T::SHEET_FILENAME: return s_UntranslatedSheetFile;
         case FIELD_T::SHEET_REF_SUFFIX: return s_UntranslatedSheetRefSuffix;
         case FIELD_T::INTERSHEET_REFS: return s_UntranslatedIntersheetRefs;
-        default:                       return GetUserFieldName( 42, aTranslation );
+        default: return GetUserFieldName( 42, aTranslation );
         }
     }
     else
     {
         switch( aFieldId )
         {
-        case FIELD_T::REFERENCE:       return _( REFERENCE_UNTRANSLATED );   // The symbol reference, R1, C1, etc.
-        case FIELD_T::VALUE:           return _( VALUE_UNTRANSLATED );       // The symbol value
-        case FIELD_T::FOOTPRINT:       return _( FOOTPRINT_UNTRANSLATED );   // The footprint for use with Pcbnew
-        case FIELD_T::DATASHEET:       return _( DATASHEET_UNTRANSLATED );   // Link to a datasheet for symbol
-        case FIELD_T::DESCRIPTION:     return _( DESCRIPTION_UNTRANSLATED ); // The symbol description
-        case FIELD_T::SHEET_NAME:      return _( SHEET_NAME_UNTRANSLATED );
-        case FIELD_T::SHEET_FILENAME:  return _( SHEET_FILE_UNTRANSLATED );
+        case FIELD_T::REFERENCE: return _( REFERENCE_UNTRANSLATED );     // The symbol reference, R1, C1, etc.
+        case FIELD_T::VALUE: return _( VALUE_UNTRANSLATED );             // The symbol value
+        case FIELD_T::FOOTPRINT: return _( FOOTPRINT_UNTRANSLATED );     // The footprint for use with Pcbnew
+        case FIELD_T::DATASHEET: return _( DATASHEET_UNTRANSLATED );     // Link to a datasheet for symbol
+        case FIELD_T::DESCRIPTION: return _( DESCRIPTION_UNTRANSLATED ); // The symbol description
+        case FIELD_T::SHEET_NAME: return _( SHEET_NAME_UNTRANSLATED );
+        case FIELD_T::SHEET_FILENAME: return _( SHEET_FILE_UNTRANSLATED );
         case FIELD_T::SHEET_REF_SUFFIX: return _( SHEET_REF_SUFFIX_UNTRANSLATED );
         case FIELD_T::INTERSHEET_REFS: return _( INTERSHEET_REFS_UNTRANSLATED );
-        default:                       return GetUserFieldName( 42, aTranslation );
+        default: return GetUserFieldName( 42, aTranslation );
         }
     }
 }
@@ -127,7 +127,7 @@ bool FieldNamesAreDuplicates( const wxString& aLhs, const wxString& aRhs )
 
 void TEMPLATE_FIELDNAME::Format( OUTPUTFORMATTER* out ) const
 {
-    out->Print( "(field (name %s)",  out->Quotew( m_Name ).c_str() );
+    out->Print( "(field (name %s)", out->Quotew( m_Name ).c_str() );
 
     if( m_Visible )
         out->Print( " visible" );
@@ -141,9 +141,9 @@ void TEMPLATE_FIELDNAME::Format( OUTPUTFORMATTER* out ) const
 
 void TEMPLATE_FIELDNAME::Parse( TEMPLATE_FIELDNAMES_LEXER* in )
 {
-    T    tok;
+    T tok;
 
-    in->NeedLEFT();     // begin (name ...)
+    in->NeedLEFT(); // begin (name ...)
 
     if( ( tok = in->NextTok() ) != T_name )
         in->Expecting( T_name );
@@ -152,9 +152,9 @@ void TEMPLATE_FIELDNAME::Parse( TEMPLATE_FIELDNAMES_LEXER* in )
 
     m_Name = From_UTF8( in->CurText() );
 
-    in->NeedRIGHT();    // end (name ...)
+    in->NeedRIGHT(); // end (name ...)
 
-    while( (tok = in->NextTok() ) != T_RIGHT && tok != T_EOF )
+    while( ( tok = in->NextTok() ) != T_RIGHT && tok != T_EOF )
     {
         // "visible" has no '(' prefix, "value" does, so T_LEFT is optional.
         if( tok == T_LEFT )
@@ -168,17 +168,11 @@ void TEMPLATE_FIELDNAME::Parse( TEMPLATE_FIELDNAMES_LEXER* in )
             in->NeedRIGHT();
             break;
 
-        case T_visible:
-            m_Visible = true;
-            break;
+        case T_visible: m_Visible = true; break;
 
-        case T_url:
-            m_URL = true;
-            break;
+        case T_url: m_URL = true; break;
 
-        default:
-            in->Expecting( "value|url|visible" );
-            break;
+        default: in->Expecting( "value|url|visible" ); break;
         }
     }
 }
@@ -204,7 +198,7 @@ void TEMPLATES::Format( OUTPUTFORMATTER* out, SCOPE aScope ) const
 
 void TEMPLATES::parse( TEMPLATE_FIELDNAMES_LEXER* in, SCOPE aScope )
 {
-    T  tok;
+    T tok;
 
     while( ( tok = in->NextTok() ) != T_RIGHT && tok != T_EOF )
     {
@@ -213,7 +207,7 @@ void TEMPLATES::parse( TEMPLATE_FIELDNAMES_LEXER* in, SCOPE aScope )
 
         switch( tok )
         {
-        case T_templatefields:  // a token indicating class TEMPLATES.
+        case T_templatefields: // a token indicating class TEMPLATES.
 
             // Be flexible regarding the starting point of the TEMPLATE_FIELDNAMES_LEXER
             // stream.  Caller may not have read the first two tokens out of the
@@ -221,22 +215,20 @@ void TEMPLATES::parse( TEMPLATE_FIELDNAMES_LEXER* in, SCOPE aScope )
             break;
 
         case T_field:
-            {
-                // instantiate on stack, so if exception is thrown,
-                // destructor runs
-                TEMPLATE_FIELDNAME  field;
+        {
+            // instantiate on stack, so if exception is thrown,
+            // destructor runs
+            TEMPLATE_FIELDNAME field;
 
-                field.Parse( in );
+            field.Parse( in );
 
-                // add the field
-                if( !field.m_Name.IsEmpty() )
-                    AddTemplateFieldName( field, aScope );
-            }
-            break;
+            // add the field
+            if( !field.m_Name.IsEmpty() )
+                AddTemplateFieldName( field, aScope );
+        }
+        break;
 
-        default:
-            in->Unexpected( in->CurText() );
-            break;
+        default: in->Unexpected( in->CurText() ); break;
         }
     }
 }

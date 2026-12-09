@@ -55,13 +55,13 @@ public:
     void     SetDataSize( uint32_t aSize );
 
     const std::vector<uint32_t>& GetData() const { return m_data; }
-    void                  SetData( const std::vector<uint32_t>& aValue ) { m_data = aValue; }
+    void                         SetData( const std::vector<uint32_t>& aValue ) { m_data = aValue; }
 
     uint32_t GetMetaDataSize() const { return m_metaDataSize; }
     void     SetMetaDataSize( uint32_t aSize );
 
     const std::vector<uint32_t>& GetMetaData() const { return m_metaData; }
-    void                  SetMetaData( const std::vector<uint32_t>& aValue );
+    void                         SetMetaData( const std::vector<uint32_t>& aValue );
 
     uint32_t GetBlockType() const { return m_blockType; }
     void     SetBlockType( uint32_t aType ) { m_blockType = aType; }

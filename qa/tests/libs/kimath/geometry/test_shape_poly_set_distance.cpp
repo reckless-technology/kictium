@@ -70,12 +70,11 @@ static std::vector<SPS_DISTANCE_TO_SEG_CASE> GetSPSSegDistCases()
     const SHAPE_POLY_SET squares_10mm_0_0_and_20_0 = KT::BuildPolyset( {
             KT::BuildSquareChain( Millimeter2iu( 10 ) ),
             KT::BuildSquareChain( Millimeter2iu( 10 ), //
-                    { Millimeter2iu( 20 ), Millimeter2iu( 0 ) } ),
+                                  { Millimeter2iu( 20 ), Millimeter2iu( 0 ) } ),
     } );
 
     // Hollow square: 10mm hole in 20mm square, at origin
-    const SHAPE_POLY_SET hollow_square_20_10_at_0_0 =
-            KT::BuildHollowSquare( Millimeter2iu( 20 ), Millimeter2iu( 10 ) );
+    const SHAPE_POLY_SET hollow_square_20_10_at_0_0 = KT::BuildHollowSquare( Millimeter2iu( 20 ), Millimeter2iu( 10 ) );
 
     cases.push_back( {
             "Square poly -> 1D segment",
@@ -94,28 +93,32 @@ static std::vector<SPS_DISTANCE_TO_SEG_CASE> GetSPSSegDistCases()
     } );
 
     cases.push_back( {
-            "Two Squares poly -> 2D segment (nearest second square)", squares_10mm_0_0_and_20_0,
+            "Two Squares poly -> 2D segment (nearest second square)",
+            squares_10mm_0_0_and_20_0,
             KT::BuildHSeg( { Millimeter2iu( 15 ), Millimeter2iu( 15 ) }, Millimeter2iu( 10 ) ),
             Millimeter2iu( 2 ), // thick segment
             Millimeter2iu( 9 ), // from line to second square
     } );
 
     cases.push_back( {
-            "Square poly -> one intersect", square_10mm_0_0,
+            "Square poly -> one intersect",
+            square_10mm_0_0,
             KT::BuildHSeg( { Millimeter2iu( -5 ), Millimeter2iu( 0 ) }, Millimeter2iu( 10 ) ),
             Millimeter2iu( 0 ), // 1-d segment
             Millimeter2iu( 0 ), // intersect
     } );
 
     cases.push_back( {
-            "Square poly -> multiple intersection", square_10mm_0_0,
+            "Square poly -> multiple intersection",
+            square_10mm_0_0,
             KT::BuildHSeg( { Millimeter2iu( -5 ), Millimeter2iu( 0 ) }, Millimeter2iu( 20 ) ),
             Millimeter2iu( 0 ), // 1-d segment
             Millimeter2iu( 0 ), // intersect
     } );
 
     cases.push_back( {
-            "Square poly -> 1D seg touching", square_10mm_0_0,
+            "Square poly -> 1D seg touching",
+            square_10mm_0_0,
             // touch left side at (-5, 0)
             KT::BuildHSeg( { Millimeter2iu( -10 ), Millimeter2iu( 0 ) }, Millimeter2iu( 5 ) ),
             Millimeter2iu( 0 ), // 2D segment
@@ -123,7 +126,8 @@ static std::vector<SPS_DISTANCE_TO_SEG_CASE> GetSPSSegDistCases()
     } );
 
     cases.push_back( {
-            "Square poly -> 2D seg (end cap is nearest)", square_10mm_0_0,
+            "Square poly -> 2D seg (end cap is nearest)",
+            square_10mm_0_0,
             KT::BuildHSeg( { Millimeter2iu( -20 ), Millimeter2iu( 0 ) }, Millimeter2iu( 10 ) ),
             Millimeter2iu( 2 ), // 2D segment, 1mm cap radius
             Millimeter2iu( 4 ), // 4mm short, 5mm to wire end, -1mm radius
@@ -146,7 +150,7 @@ BOOST_AUTO_TEST_CASE( SegDistance )
             int dist = sqrt( polyset.SquaredDistanceToSeg( c.m_seg ) ) - ( c.m_seg_width / 2 );
 
             // right answer?
-            BOOST_CHECK_PREDICATE( KI_TEST::IsWithin<int>, ( dist )( c.m_exp_dist )( 1 ) );
+            BOOST_CHECK_PREDICATE( KI_TEST::IsWithin<int>, (dist) ( c.m_exp_dist )( 1 ) );
         }
     }
 }

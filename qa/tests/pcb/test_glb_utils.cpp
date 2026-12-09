@@ -58,8 +58,7 @@ static GLB_VALIDATION ValidateGlbFile( const wxString& aPath )
     if( !inFile )
         return result;
 
-    std::vector<uint8_t> data( ( std::istreambuf_iterator<char>( inFile ) ),
-                               std::istreambuf_iterator<char>() );
+    std::vector<uint8_t> data( ( std::istreambuf_iterator<char>( inFile ) ), std::istreambuf_iterator<char>() );
     inFile.close();
 
     if( data.size() < 20 )
@@ -154,7 +153,7 @@ static wxString WriteTempGlb( const nlohmann::json& aGltf, const wxString& aPref
     uint32_t jsonLen = static_cast<uint32_t>( json.size() );
     uint32_t version = 2;
     uint32_t binLen = 0;
-    uint32_t binType = 0x004E4942;  // "BIN\0" in little-endian
+    uint32_t binType = 0x004E4942; // "BIN\0" in little-endian
     uint32_t total = 12 + 8 + jsonLen + 8 + binLen;
 
     std::vector<uint8_t> data;
@@ -175,7 +174,7 @@ static wxString WriteTempGlb( const nlohmann::json& aGltf, const wxString& aPref
     append32( binLen );
     append32( binType );
 
-    wxString path( wxFileName::CreateTempFileName( aPrefix ) );
+    wxString      path( wxFileName::CreateTempFileName( aPrefix ) );
     std::ofstream out( path.ToStdString(), std::ios::binary | std::ios::trunc );
     out.write( reinterpret_cast<const char*>( data.data() ), data.size() );
     out.close();
@@ -223,8 +222,7 @@ BOOST_AUTO_TEST_CASE( FixGlbCorrectsBadFile )
 
     // Copy to a unique temp file to avoid modifying the test data
     std::filesystem::path tempFile( wxFileName::CreateTempFileName( wxS( "test_issue21706_fix" ) ).ToStdString() );
-    std::filesystem::copy_file( badPath.ToStdString(), tempFile,
-                                std::filesystem::copy_options::overwrite_existing );
+    std::filesystem::copy_file( badPath.ToStdString(), tempFile, std::filesystem::copy_options::overwrite_existing );
 
     wxString tempPath( tempFile.string() );
 
@@ -254,8 +252,7 @@ BOOST_AUTO_TEST_CASE( FixGlbDoesNotModifyGoodFile )
     BOOST_REQUIRE( wxFileExists( goodPath ) );
 
     std::filesystem::path tempFile( wxFileName::CreateTempFileName( wxS( "test_issue21706_good" ) ).ToStdString() );
-    std::filesystem::copy_file( goodPath.ToStdString(), tempFile,
-                                std::filesystem::copy_options::overwrite_existing );
+    std::filesystem::copy_file( goodPath.ToStdString(), tempFile, std::filesystem::copy_options::overwrite_existing );
 
     wxString tempPath( tempFile.string() );
 
@@ -283,12 +280,11 @@ BOOST_AUTO_TEST_CASE( FixGlbClonesSharedAccessor )
     // Two LINES primitives reference the same odd-count indices accessor. The fix must shorten
     // one independently of the other instead of corrupting the shared accessor in place.
     nlohmann::json gltf;
-    gltf["accessors"] = nlohmann::json::array(
-            { { { "count", 5 }, { "componentType", 5123 }, { "type", "SCALAR" } } } );
-    gltf["meshes"] = nlohmann::json::array(
-            { { { "primitives",
-                  { { { "mode", GLTF_LINES_MODE }, { "indices", 0 } },
-                    { { "mode", GLTF_LINES_MODE }, { "indices", 0 } } } } } } );
+    gltf["accessors"] =
+            nlohmann::json::array( { { { "count", 5 }, { "componentType", 5123 }, { "type", "SCALAR" } } } );
+    gltf["meshes"] = nlohmann::json::array( { { { "primitives",
+                                                  { { { "mode", GLTF_LINES_MODE }, { "indices", 0 } },
+                                                    { { "mode", GLTF_LINES_MODE }, { "indices", 0 } } } } } } );
 
     wxString path = WriteTempGlb( gltf, wxS( "test_glb_shared" ) );
 
@@ -309,13 +305,12 @@ BOOST_AUTO_TEST_CASE( FixGlbDropsSingleIndexLine )
     // it must be dropped. A sibling triangles primitive keeps the mesh non-empty as the spec
     // requires.
     nlohmann::json gltf;
-    gltf["accessors"] = nlohmann::json::array(
-            { { { "count", 1 }, { "componentType", 5123 }, { "type", "SCALAR" } },
-              { { "count", 3 }, { "componentType", 5123 }, { "type", "SCALAR" } } } );
-    gltf["meshes"] = nlohmann::json::array(
-            { { { "primitives",
-                  { { { "mode", GLTF_LINES_MODE }, { "indices", 0 } },
-                    { { "mode", GLTF_TRIANGLES_MODE }, { "indices", 1 } } } } } } );
+    gltf["accessors"] =
+            nlohmann::json::array( { { { "count", 1 }, { "componentType", 5123 }, { "type", "SCALAR" } },
+                                     { { "count", 3 }, { "componentType", 5123 }, { "type", "SCALAR" } } } );
+    gltf["meshes"] = nlohmann::json::array( { { { "primitives",
+                                                  { { { "mode", GLTF_LINES_MODE }, { "indices", 0 } },
+                                                    { { "mode", GLTF_TRIANGLES_MODE }, { "indices", 1 } } } } } } );
 
     wxString path = WriteTempGlb( gltf, wxS( "test_glb_single" ) );
 
@@ -336,11 +331,10 @@ BOOST_AUTO_TEST_CASE( FixGlbBailsOnLoneSingleIndexLine )
     // Dropping the only primitive would leave an empty, spec-invalid mesh. The fix must refuse
     // and report failure rather than emit such a file.
     nlohmann::json gltf;
-    gltf["accessors"] = nlohmann::json::array(
-            { { { "count", 1 }, { "componentType", 5123 }, { "type", "SCALAR" } } } );
-    gltf["meshes"] = nlohmann::json::array(
-            { { { "primitives",
-                  { { { "mode", GLTF_LINES_MODE }, { "indices", 0 } } } } } } );
+    gltf["accessors"] =
+            nlohmann::json::array( { { { "count", 1 }, { "componentType", 5123 }, { "type", "SCALAR" } } } );
+    gltf["meshes"] =
+            nlohmann::json::array( { { { "primitives", { { { "mode", GLTF_LINES_MODE }, { "indices", 0 } } } } } } );
 
     wxString path = WriteTempGlb( gltf, wxS( "test_glb_lone" ) );
 
@@ -355,11 +349,10 @@ BOOST_AUTO_TEST_CASE( FixGlbRejectsTruncatedFile )
     // A declared length exceeding the actual file marks a truncated GLB; the fix must refuse it
     // instead of reading past the buffer or rewriting garbage.
     nlohmann::json gltf;
-    gltf["accessors"] = nlohmann::json::array(
-            { { { "count", 3 }, { "componentType", 5123 }, { "type", "SCALAR" } } } );
-    gltf["meshes"] = nlohmann::json::array(
-            { { { "primitives",
-                  { { { "mode", GLTF_LINES_MODE }, { "indices", 0 } } } } } } );
+    gltf["accessors"] =
+            nlohmann::json::array( { { { "count", 3 }, { "componentType", 5123 }, { "type", "SCALAR" } } } );
+    gltf["meshes"] =
+            nlohmann::json::array( { { { "primitives", { { { "mode", GLTF_LINES_MODE }, { "indices", 0 } } } } } } );
 
     wxString path = WriteTempGlb( gltf, wxS( "test_glb_trunc" ) );
 

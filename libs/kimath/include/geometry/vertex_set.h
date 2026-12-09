@@ -53,8 +53,7 @@ class VERTEX_SET;
 
 class VERTEX
 {
-    public:
-
+public:
     VERTEX( int aIndex, double aX, double aY, VERTEX_SET* aParent, void* aUserData = nullptr ) :
             i( aIndex ),
             x( aX ),
@@ -67,10 +66,7 @@ class VERTEX
     VERTEX& operator=( const VERTEX& ) = delete;
     VERTEX& operator=( VERTEX&& ) = delete;
 
-    bool operator==( const VERTEX& rhs ) const
-    {
-        return this->x == rhs.x && this->y == rhs.y;
-    }
+    bool operator==( const VERTEX& rhs ) const { return this->x == rhs.x && this->y == rhs.y; }
     bool operator!=( const VERTEX& rhs ) const { return !( *this == rhs ); }
 
     void* GetUserData() const { return m_userData; }
@@ -94,7 +90,6 @@ class VERTEX
         nextZ = nullptr;
         prevZ = nullptr;
     }
-
 
 
     /**
@@ -153,19 +148,20 @@ class VERTEX
         for( VERTEX* p = next; p && p != this; p = p->next )
             queue.push_back( p );
 
-        std::sort( queue.begin(), queue.end(), []( const VERTEX* a, const VERTEX* b )
-        {
-            if( a->z != b->z )
-                return a->z < b->z;
+        std::sort( queue.begin(), queue.end(),
+                   []( const VERTEX* a, const VERTEX* b )
+                   {
+                       if( a->z != b->z )
+                           return a->z < b->z;
 
-            if( a->x != b->x )
-                return a->x < b->x;
+                       if( a->x != b->x )
+                           return a->x < b->x;
 
-            if( a->y != b->y )
-                return a->y < b->y;
+                       if( a->y != b->y )
+                           return a->y < b->y;
 
-            return a->i < b->i;
-        } );
+                       return a->i < b->i;
+                   } );
 
         VERTEX* prev_elem = nullptr;
 
@@ -190,9 +186,9 @@ class VERTEX
      */
     bool inTriangle( const VERTEX& a, const VERTEX& b, const VERTEX& c )
     {
-        return     ( c.x - x ) * ( a.y - y ) - ( a.x - x ) * ( c.y - y ) >= 0
-                && ( a.x - x ) * ( b.y - y ) - ( b.x - x ) * ( a.y - y ) >= 0
-                && ( b.x - x ) * ( c.y - y ) - ( c.x - x ) * ( b.y - y ) >= 0;
+        return ( c.x - x ) * ( a.y - y ) - ( a.x - x ) * ( c.y - y ) >= 0
+               && ( a.x - x ) * ( b.y - y ) - ( b.x - x ) * ( a.y - y ) >= 0
+               && ( b.x - x ) * ( c.y - y ) - ( c.x - x ) * ( b.y - y ) >= 0;
     }
 
     /**
@@ -202,7 +198,7 @@ class VERTEX
     double area( const VERTEX* aEnd = nullptr ) const
     {
         const VERTEX* p = this;
-        double a = 0.0;
+        double        a = 0.0;
 
         do
         {
@@ -263,7 +259,7 @@ class VERTEX_SET
 public:
     VERTEX_SET( int aSimplificationLevel )
     {
-        m_simplificationLevel = aSimplificationLevel * ( VECTOR2I::extended_type ) aSimplificationLevel;
+        m_simplificationLevel = aSimplificationLevel * (VECTOR2I::extended_type) aSimplificationLevel;
     }
     ~VERTEX_SET() {}
 
@@ -289,7 +285,6 @@ public:
     VERTEX* createList( const SHAPE_LINE_CHAIN& points, VERTEX* aTail = nullptr, void* aUserData = nullptr );
 
 protected:
-
     /**
      * Get the next vertex in the outline, avoiding steiner points
      * and points that overlap with splits
@@ -315,7 +310,7 @@ protected:
      *
      * @return true if the segment from a->b is inside a's polygon next to vertex a.
     */
-    bool    locallyInside( const VERTEX* a, const VERTEX* b ) const;
+    bool locallyInside( const VERTEX* a, const VERTEX* b ) const;
 
     /**
      * Check if the middle of the segment from a to b is inside the polygon
@@ -331,7 +326,7 @@ protected:
      * @param aB the second vertex
      * @return true if the vertices are at the same point
     */
-    bool    same_point( const VERTEX* aA, const VERTEX* aB ) const;
+    bool same_point( const VERTEX* aA, const VERTEX* aB ) const;
 
     /**
      * Note that while the inputs are doubles, these are scaled
@@ -343,7 +338,7 @@ protected:
     /**
      * @return the area of the triangle defined by the three vertices
     */
-    double  area( const VERTEX* p, const VERTEX* q, const VERTEX* r ) const;
+    double area( const VERTEX* p, const VERTEX* q, const VERTEX* r ) const;
 
     /**
      * Index the reflex vertices of the ring containing \a aStart in z-order.
@@ -368,7 +363,6 @@ protected:
     std::vector<REFLEX_ENTRY> m_reflexIndex;
     bool                      m_reflexIndexValid = false;
 };
-
 
 
 #endif // VERTEX_SET_H

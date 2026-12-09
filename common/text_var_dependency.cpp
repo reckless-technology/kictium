@@ -32,14 +32,12 @@ namespace
 // kicommon and title_block.cpp does too, but the field names are stable ABI.
 bool isTitleBlockField( const wxString& aName )
 {
-    return aName == wxT( "ISSUE_DATE" ) || aName == wxT( "REVISION" )
-        || aName == wxT( "TITLE" ) || aName == wxT( "COMPANY" )
-        || aName == wxT( "COMMENT1" ) || aName == wxT( "COMMENT2" )
-        || aName == wxT( "COMMENT3" ) || aName == wxT( "COMMENT4" )
-        || aName == wxT( "COMMENT5" ) || aName == wxT( "COMMENT6" )
-        || aName == wxT( "COMMENT7" ) || aName == wxT( "COMMENT8" )
-        || aName == wxT( "COMMENT9" ) || aName == wxT( "PROJECTNAME" )
-        || aName == wxT( "PAPER" ) || aName == wxT( "KICAD_VERSION" );
+    return aName == wxT( "ISSUE_DATE" ) || aName == wxT( "REVISION" ) || aName == wxT( "TITLE" )
+           || aName == wxT( "COMPANY" ) || aName == wxT( "COMMENT1" ) || aName == wxT( "COMMENT2" )
+           || aName == wxT( "COMMENT3" ) || aName == wxT( "COMMENT4" ) || aName == wxT( "COMMENT5" )
+           || aName == wxT( "COMMENT6" ) || aName == wxT( "COMMENT7" ) || aName == wxT( "COMMENT8" )
+           || aName == wxT( "COMMENT9" ) || aName == wxT( "PROJECTNAME" ) || aName == wxT( "PAPER" )
+           || aName == wxT( "KICAD_VERSION" );
 }
 
 
@@ -48,22 +46,19 @@ bool isTitleBlockField( const wxString& aName )
 // routing rules.
 bool isSpecial( const wxString& aName )
 {
-    return aName == wxT( "SHEETNAME" ) || aName == wxT( "SHEETPATH" )
-        || aName == wxT( "FILENAME" ) || aName == wxT( "FILEPATH" )
-        || aName == wxT( "#" ) || aName == wxT( "##" )
-        || aName == wxT( "CURRENT_DATE" ) || aName == wxT( "LAYER" )
-        || aName == wxT( "KICAD_VERSION" );
+    return aName == wxT( "SHEETNAME" ) || aName == wxT( "SHEETPATH" ) || aName == wxT( "FILENAME" )
+           || aName == wxT( "FILEPATH" ) || aName == wxT( "#" ) || aName == wxT( "##" )
+           || aName == wxT( "CURRENT_DATE" ) || aName == wxT( "LAYER" ) || aName == wxT( "KICAD_VERSION" );
 }
-}
+} // namespace
 
 
 TEXT_VAR_REF_KEY TEXT_VAR_REF_KEY::FromToken( const wxString& aToken )
 {
     TEXT_VAR_REF_KEY key;
 
-    const int colonPos = aToken.Find( ':' );
-    const bool hasColon = colonPos != wxNOT_FOUND && colonPos > 0
-                          && colonPos < static_cast<int>( aToken.length() ) - 1;
+    const int  colonPos = aToken.Find( ':' );
+    const bool hasColon = colonPos != wxNOT_FOUND && colonPos > 0 && colonPos < static_cast<int>( aToken.length() ) - 1;
 
     if( hasColon )
     {
@@ -215,8 +210,8 @@ void TEXT_VAR_DEPENDENCY_INDEX::Unregister( EDA_ITEM* aItem )
 }
 
 
-void TEXT_VAR_DEPENDENCY_INDEX::ForEachDependent( const TEXT_VAR_REF_KEY&                    aKey,
-                                                  const std::function<void( EDA_ITEM* )>&    aFn ) const
+void TEXT_VAR_DEPENDENCY_INDEX::ForEachDependent( const TEXT_VAR_REF_KEY&                 aKey,
+                                                  const std::function<void( EDA_ITEM* )>& aFn ) const
 {
     // Snapshot under the shared lock, then release before invoking the callback.
     // Callers in Phase 3b listener adapters will re-enter Register/Unregister
@@ -296,7 +291,7 @@ void TEXT_VAR_TRACKER::SetSourceKeyExtractor( SourceKeyExtractor aExtractor )
 
 TEXT_VAR_TRACKER::ListenerHandle TEXT_VAR_TRACKER::AddInvalidateListener( InvalidateCallback aCallback )
 {
-    std::unique_lock lock( m_listenersMutex );
+    std::unique_lock     lock( m_listenersMutex );
     const ListenerHandle handle = m_nextListenerHandle++;
     m_invalidateListeners.emplace( handle, std::move( aCallback ) );
     return handle;
@@ -377,18 +372,15 @@ void TEXT_VAR_TRACKER::InvalidateByKind( std::initializer_list<TEXT_VAR_REF_KEY:
 
 void TEXT_VAR_TRACKER::InvalidateProjectScoped()
 {
-    InvalidateByKind( { TEXT_VAR_REF_KEY::KIND::TITLE_BLOCK,
-                        TEXT_VAR_REF_KEY::KIND::SPECIAL,
-                        TEXT_VAR_REF_KEY::KIND::PROJECT_VAR,
-                        TEXT_VAR_REF_KEY::KIND::ENV_VAR,
+    InvalidateByKind( { TEXT_VAR_REF_KEY::KIND::TITLE_BLOCK, TEXT_VAR_REF_KEY::KIND::SPECIAL,
+                        TEXT_VAR_REF_KEY::KIND::PROJECT_VAR, TEXT_VAR_REF_KEY::KIND::ENV_VAR,
                         TEXT_VAR_REF_KEY::KIND::LOCAL } );
 }
 
 
 void TEXT_VAR_TRACKER::InvalidateVariantScoped()
 {
-    InvalidateByKind( { TEXT_VAR_REF_KEY::KIND::CROSS_REF,
-                        TEXT_VAR_REF_KEY::KIND::LOCAL } );
+    InvalidateByKind( { TEXT_VAR_REF_KEY::KIND::CROSS_REF, TEXT_VAR_REF_KEY::KIND::LOCAL } );
 }
 
 

@@ -50,7 +50,7 @@ public:
     };
 
     SCH_DRAWING_TOOLS();
-    ~SCH_DRAWING_TOOLS() override { }
+    ~SCH_DRAWING_TOOLS() override {}
 
     /// @copydoc TOOL_INTERACTIVE::Init()
     bool Init() override;
@@ -76,16 +76,14 @@ private:
 
     SCH_TEXT* createNewText( const VECTOR2I& aPosition );
 
-    bool createNewLabel( const VECTOR2I& aPosition, int aType,
-                        std::list<std::unique_ptr<SCH_LABEL_BASE>>& aLabelList );
+    bool createNewLabel( const VECTOR2I& aPosition, int aType, std::list<std::unique_ptr<SCH_LABEL_BASE>>& aLabelList );
 
     /// Remember the text of a label that was just placed, for the next label of its kind (a profile may repeat it).
     void rememberPlacedLabel( const SCH_ITEM* aItem );
 
     SCH_SHEET_PIN* createNewSheetPin( SCH_SHEET* aSheet, const VECTOR2I& aPosition );
 
-    SCH_SHEET_PIN* createNewSheetPinFromLabel( SCH_SHEET* aSheet, const VECTOR2I& aPosition,
-                                               SCH_HIERLABEL* aLabel );
+    SCH_SHEET_PIN* createNewSheetPinFromLabel( SCH_SHEET* aSheet, const VECTOR2I& aPosition, SCH_HIERLABEL* aLabel );
 
     void sizeSheet( SCH_SHEET* aSheet, const VECTOR2I& aPos );
 
@@ -101,22 +99,22 @@ private:
     std::vector<PICKED_SYMBOL> m_powerHistoryList;
     std::vector<LIB_ID>        m_designBlockHistoryList;
 
-    LABEL_FLAG_SHAPE           m_lastSheetPinType;
-    LABEL_FLAG_SHAPE           m_lastGlobalLabelShape;
-    LABEL_FLAG_SHAPE           m_lastNetClassFlagShape;
-    SPIN_STYLE                 m_lastTextOrientation;
-    bool                       m_lastTextBold;
-    bool                       m_lastTextItalic;
-    EDA_ANGLE                  m_lastTextAngle;
-    GR_TEXT_H_ALIGN_T          m_lastTextHJustify;
-    GR_TEXT_V_ALIGN_T          m_lastTextVJustify;
-    wxString                   m_mruPath;
+    LABEL_FLAG_SHAPE  m_lastSheetPinType;
+    LABEL_FLAG_SHAPE  m_lastGlobalLabelShape;
+    LABEL_FLAG_SHAPE  m_lastNetClassFlagShape;
+    SPIN_STYLE        m_lastTextOrientation;
+    bool              m_lastTextBold;
+    bool              m_lastTextItalic;
+    EDA_ANGLE         m_lastTextAngle;
+    GR_TEXT_H_ALIGN_T m_lastTextHJustify;
+    GR_TEXT_V_ALIGN_T m_lastTextVJustify;
+    wxString          m_mruPath;
 
     /// The text of the last label placed in this session, by label layer (LAYER_LOCLABEL, LAYER_GLOBLABEL or
     /// LAYER_HIERLABEL): what the Altium-style profile repeats, incremented, for the next one.
-    std::map<int, wxString>    m_lastPlacedLabelText;
-    bool                       m_lastAutoLabelRotateOnPlacement;
-    MODE                       m_mode;
+    std::map<int, wxString> m_lastPlacedLabelText;
+    bool                    m_lastAutoLabelRotateOnPlacement;
+    MODE                    m_mode;
 
     bool                                    m_inDrawingTool; // Re-entrancy guard
     std::unique_ptr<STATUS_TEXT_POPUP>      m_statusPopup;

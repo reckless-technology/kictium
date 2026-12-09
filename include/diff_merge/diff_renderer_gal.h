@@ -44,8 +44,7 @@ namespace KICAD_DIFF
  * Default-visible category filter — every CATEGORY shows. Use as the default
  * argument to RenderSceneToOverlay.
  */
-inline constexpr std::array<bool, CATEGORY_COUNT> ALL_CATEGORIES_VISIBLE{ {
-        true, true, true, true } };
+inline constexpr std::array<bool, CATEGORY_COUNT> ALL_CATEGORIES_VISIBLE{ { true, true, true, true } };
 
 
 /**

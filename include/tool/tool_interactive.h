@@ -25,7 +25,7 @@
 
 #include <string>
 #include <tool/tool_menu.h>
-#include <tool/tool_event.h>    // Needed for CONTEXT_MENU_TRIGGER
+#include <tool/tool_event.h> // Needed for CONTEXT_MENU_TRIGGER
 #include <tool/tool_base.h>
 
 class ACTION_MENU;
@@ -39,10 +39,7 @@ struct REENTRANCY_GUARD
         *m_flag = true;
     }
 
-    ~REENTRANCY_GUARD()
-    {
-        *m_flag = false;
-    }
+    ~REENTRANCY_GUARD() { *m_flag = false; }
 
 private:
     bool* m_flag;
@@ -93,7 +90,7 @@ public:
      * No conditions means any event.
      */
     template <class T>
-    void Go( int (T::* aStateFunc)( const TOOL_EVENT& ),
+    void Go( int ( T::*aStateFunc )( const TOOL_EVENT& ),
              const TOOL_EVENT_LIST& aConditions = TOOL_EVENT( TC_ANY, TA_ANY ) );
 
     /**
@@ -140,8 +137,7 @@ private:
 
 // hide TOOL_MANAGER implementation
 template <class T>
-void TOOL_INTERACTIVE::Go( int (T::* aStateFunc)( const TOOL_EVENT& ),
-                           const TOOL_EVENT_LIST& aConditions )
+void TOOL_INTERACTIVE::Go( int ( T::*aStateFunc )( const TOOL_EVENT& ), const TOOL_EVENT_LIST& aConditions )
 {
     TOOL_STATE_FUNC sptr = std::bind( aStateFunc, static_cast<T*>( this ), std::placeholders::_1 );
 

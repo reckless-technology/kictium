@@ -260,13 +260,9 @@ ISLAND_RECORD BuildIslandRecord( const RECORD_GEOMETRY& aIsland, const INSTANCE_
         switch( claim.priority )
         {
         case PRIORITY::GLOBAL:
-        case PRIORITY::GLOBAL_POWER_PIN:
-            result.edges.push_back( { SCOPE::GLOBAL, 0, claim.name } );
-            [[fallthrough]];
+        case PRIORITY::GLOBAL_POWER_PIN: result.edges.push_back( { SCOPE::GLOBAL, 0, claim.name } ); [[fallthrough]];
         case PRIORITY::LOCAL_LABEL:
-        case PRIORITY::LOCAL_POWER_PIN:
-            result.edges.push_back( { SCOPE::SHEET, aInputs.instance, claim.name } );
-            break;
+        case PRIORITY::LOCAL_POWER_PIN: result.edges.push_back( { SCOPE::SHEET, aInputs.instance, claim.name } ); break;
         case PRIORITY::HIER_LABEL:
             result.edges.push_back( { SCOPE::SHEET, aInputs.instance, claim.name } );
             [[fallthrough]];

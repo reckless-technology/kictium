@@ -51,10 +51,10 @@ bool IsA( const I& aObject )
  * @param aObject object to be casted.
  * @return down-casted object or NULL if type doesn't match Casted.
  */
-template<class Casted, class From>
+template <class Casted, class From>
 Casted dyn_cast( From aObject )
 {
-    if( std::remove_pointer<Casted>::type::ClassOf ( aObject ) )
+    if( std::remove_pointer<Casted>::type::ClassOf( aObject ) )
         return static_cast<Casted>( aObject );
 
     return nullptr;
@@ -234,20 +234,19 @@ enum KICAD_T
     // (IPC clients with stale protobuf-generated headers depend on stable values).
     PCB_SHAPE_LOCATE_ELLIPSE_T,
     PCB_SHAPE_LOCATE_ELLIPSE_ARC_T,
-    PCB_CONSTRAINT_T,                   ///< a geometric constraint between board items
-    PCB_GRID_ITEM_T,                    ///< a subgrid placed on a board
-    PCB_DRILL_CHART_T,     ///< class PCB_DRILL_CHART, a live drill chart derived from PCB_TABLE
-    PCB_DRILL_MAP_T,       ///< class PCB_DRILL_MAP, drill symbols drawn at the holes
-    PCB_3D_BODY_T,         ///< class PCB_3D_BODY, a 3D body (extruded or model) on a footprint
-    PCB_STACKUP_TABLE_T,   ///< class PCB_STACKUP_TABLE, a live stackup table derived from PCB_TABLE
+    PCB_CONSTRAINT_T,    ///< a geometric constraint between board items
+    PCB_GRID_ITEM_T,     ///< a subgrid placed on a board
+    PCB_DRILL_CHART_T,   ///< class PCB_DRILL_CHART, a live drill chart derived from PCB_TABLE
+    PCB_DRILL_MAP_T,     ///< class PCB_DRILL_MAP, drill symbols drawn at the holes
+    PCB_3D_BODY_T,       ///< class PCB_3D_BODY, a 3D body (extruded or model) on a footprint
+    PCB_STACKUP_TABLE_T, ///< class PCB_STACKUP_TABLE, a live stackup table derived from PCB_TABLE
 
     // End value
     MAX_STRUCT_TYPE_ID
 };
 
-static_assert( S3D_CACHE_T == 104,
-               "KICAD_T ordinals are exposed via IPC; new values must be appended at the end "
-               "of the enum, not inserted into existing blocks." );
+static_assert( S3D_CACHE_T == 104, "KICAD_T ordinals are exposed via IPC; new values must be appended at the end "
+                                   "of the enum, not inserted into existing blocks." );
 
 /**
  * Return the underlying type of the given type.
@@ -265,32 +264,26 @@ constexpr KICAD_T BaseType( const KICAD_T aType )
     case SCH_FIELD_LOCATE_REFERENCE_T:
     case SCH_FIELD_LOCATE_VALUE_T:
     case SCH_FIELD_LOCATE_FOOTPRINT_T:
-    case SCH_FIELD_LOCATE_DATASHEET_T:
-        return SCH_FIELD_T;
+    case SCH_FIELD_LOCATE_DATASHEET_T: return SCH_FIELD_T;
 
     case SCH_ITEM_LOCATE_WIRE_T:
     case SCH_ITEM_LOCATE_BUS_T:
-    case SCH_ITEM_LOCATE_GRAPHIC_LINE_T:
-        return SCH_LINE_T;
+    case SCH_ITEM_LOCATE_GRAPHIC_LINE_T: return SCH_LINE_T;
 
     case SCH_LABEL_LOCATE_ANY_T:
     case SCH_LABEL_LOCATE_WIRE_T:
-    case SCH_LABEL_LOCATE_BUS_T:
-        return SCH_LABEL_T;
+    case SCH_LABEL_LOCATE_BUS_T: return SCH_LABEL_T;
 
-    case SCH_SYMBOL_LOCATE_POWER_T:
-        return SCH_SYMBOL_T;
+    case SCH_SYMBOL_LOCATE_POWER_T: return SCH_SYMBOL_T;
 
     case PCB_FIELD_LOCATE_REFERENCE_T:
     case PCB_FIELD_LOCATE_VALUE_T:
     case PCB_FIELD_LOCATE_FOOTPRINT_T:
-    case PCB_FIELD_LOCATE_DATASHEET_T:
-        return PCB_FIELD_T;
+    case PCB_FIELD_LOCATE_DATASHEET_T: return PCB_FIELD_T;
 
     case PCB_LOCATE_HOLE_T:
     case PCB_LOCATE_PTH_T:
-    case PCB_LOCATE_NPTH_T:
-        return PCB_LOCATE_HOLE_T;
+    case PCB_LOCATE_NPTH_T: return PCB_LOCATE_HOLE_T;
 
     case PCB_SHAPE_LOCATE_SEGMENT_T:
     case PCB_SHAPE_LOCATE_RECT_T:
@@ -305,15 +298,12 @@ constexpr KICAD_T BaseType( const KICAD_T aType )
     case PCB_DIM_CENTER_T:
     case PCB_DIM_RADIAL_T:
     case PCB_DIM_ORTHOGONAL_T:
-    case PCB_DIM_LEADER_T:
-        return PCB_DIMENSION_T;
+    case PCB_DIM_LEADER_T: return PCB_DIMENSION_T;
 
     case PCB_DRILL_CHART_T:
-    case PCB_STACKUP_TABLE_T:
-        return PCB_TABLE_T;
+    case PCB_STACKUP_TABLE_T: return PCB_TABLE_T;
 
-    default:
-        return aType;
+    default: return aType;
     }
 }
 
@@ -376,8 +366,7 @@ constexpr bool IsInstantiableType( const KICAD_T aType )
     case PCB_SHAPE_LOCATE_POLY_T:
     case PCB_SHAPE_LOCATE_BEZIER_T:
     case PCB_SHAPE_LOCATE_ELLIPSE_T:
-    case PCB_SHAPE_LOCATE_ELLIPSE_ARC_T:
-        return false;
+    case PCB_SHAPE_LOCATE_ELLIPSE_ARC_T: return false;
 
     case PCB_DIMENSION_T:
         // base class is not instantiable
@@ -389,15 +378,12 @@ constexpr bool IsInstantiableType( const KICAD_T aType )
         return false;
 
     case SCH_SCREEN_T:
-    case PCB_ITEM_LIST_T:
-        return false;
+    case PCB_ITEM_LIST_T: return false;
 
-    default:
-        break;
+    default: break;
     }
 
     return true;
-
 }
 
 constexpr bool IsEeschemaType( const KICAD_T aType )
@@ -447,11 +433,9 @@ constexpr bool IsEeschemaType( const KICAD_T aType )
     case SCH_SCREEN_T:
     case SCHEMATIC_T:
 
-    case LIB_SYMBOL_T:
-        return true;
+    case LIB_SYMBOL_T: return true;
 
-    default:
-        return false;
+    default: return false;
     }
 }
 
@@ -516,11 +500,9 @@ constexpr bool IsPcbnewType( const KICAD_T aType )
     case PCB_SHAPE_LOCATE_ELLIPSE_T:
     case PCB_SHAPE_LOCATE_ELLIPSE_ARC_T:
     case PCB_BOARD_OUTLINE_T:
-    case PCB_CONSTRAINT_T:
-        return true;
+    case PCB_CONSTRAINT_T: return true;
 
-    default:
-        return false;
+    default: return false;
     }
 }
 
@@ -550,11 +532,9 @@ constexpr bool IsSingleLayerType( const KICAD_T aType )
     case PCB_DIM_ORTHOGONAL_T:
     case PCB_TARGET_T:
     case PCB_POINT_T:
-    case PCB_GENERATOR_T:
-        return true;
+    case PCB_GENERATOR_T: return true;
 
-    default:
-        return false;
+    default: return false;
     }
 }
 
@@ -564,11 +544,9 @@ constexpr bool IsGerbviewType( const KICAD_T aType )
     {
     case GERBER_LAYOUT_T:
     case GERBER_DRAW_ITEM_T:
-    case GERBER_IMAGE_T:
-        return true;
+    case GERBER_IMAGE_T: return true;
 
-    default:
-        return false;
+    default: return false;
     }
 }
 
@@ -584,11 +562,9 @@ constexpr bool IsPageLayoutEditorType( const KICAD_T aType )
     case WSG_PAGE_T:
 
     case WS_PROXY_UNDO_ITEM_T:
-    case WS_PROXY_UNDO_ITEM_PLUS_T:
-        return true;
+    case WS_PROXY_UNDO_ITEM_PLUS_T: return true;
 
-    default:
-        return false;
+    default: return false;
     }
 }
 
@@ -603,20 +579,14 @@ constexpr bool IsMiscType( const KICAD_T aType )
     case DESIGN_BLOCK_LIB_TABLE_T:
     case SYMBOL_LIBS_T:
     case SEARCH_STACK_T:
-    case S3D_CACHE_T:
-        return true;
+    case S3D_CACHE_T: return true;
 
-    default:
-        return false;
+    default: return false;
     }
 }
 
 constexpr bool IsTypeCorrect( KICAD_T aType )
 {
-    return IsNullType( aType )
-        || IsEeschemaType( aType )
-        || IsPcbnewType( aType )
-        || IsGerbviewType( aType )
-        || IsPageLayoutEditorType( aType )
-        || IsMiscType( aType );
+    return IsNullType( aType ) || IsEeschemaType( aType ) || IsPcbnewType( aType ) || IsGerbviewType( aType )
+           || IsPageLayoutEditorType( aType ) || IsMiscType( aType );
 }

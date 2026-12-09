@@ -206,8 +206,7 @@ void BIT_STREAM_WRITER::GetBitCount( int32_t& rCount )
 void BIT_STREAM_WRITER::WriteDataBlock( std::shared_ptr<DATA_BLOCK> b )
 {
     int dataSize = static_cast<int>( std::ceil( static_cast<double>( b->GetDataSize() ) / 4.0 ) );
-    int metaDataSize =
-            static_cast<int>( std::ceil( static_cast<double>( b->GetMetaDataSize() ) / 4.0 ) );
+    int metaDataSize = static_cast<int>( std::ceil( static_cast<double>( b->GetMetaDataSize() ) / 4.0 ) );
 
     WriteU32( b->GetBlockType() );
     WriteU32( b->GetDataSize() );
@@ -232,7 +231,7 @@ std::shared_ptr<DATA_BLOCK> BIT_STREAM_WRITER::GetDataBlock()
         WriteU32( 0 );
     }
     AlignToByte();
-    uint32_t                      numBytes = ( m_dataPosition << 2 ) + ( m_dataBitOffset >> 3 );
+    uint32_t                    numBytes = ( m_dataPosition << 2 ) + ( m_dataBitOffset >> 3 );
     std::shared_ptr<DATA_BLOCK> ret = std::make_shared<DATA_BLOCK>();
     putLocal();
     ret->SetDataSize( numBytes );

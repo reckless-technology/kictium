@@ -39,17 +39,17 @@ public:
     WRL2SWITCH( WRL2NODE* aNode );
     virtual ~WRL2SWITCH();
 
-    bool Read( WRLPROC& proc, WRL2BASE* aTopNode ) override;
-    bool AddRefNode( WRL2NODE* aNode ) override;
+    bool    Read( WRLPROC& proc, WRL2BASE* aTopNode ) override;
+    bool    AddRefNode( WRL2NODE* aNode ) override;
     SGNODE* TranslateToSG( SGNODE* aParent ) override;
 
     bool isDangling( void ) override;
 
 private:
-    int whichChoice;
-    std::vector< WRL2NODE* > choices;
+    int                    whichChoice;
+    std::vector<WRL2NODE*> choices;
 
     bool readChildren( WRLPROC& proc, WRL2BASE* aTopNode );
 };
 
-#endif  // VRML2_SWITCH_H
+#endif // VRML2_SWITCH_H

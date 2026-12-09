@@ -48,12 +48,12 @@ struct BIN_MOD
      */
     void InitSettings( APP_SETTINGS_BASE* aPtr ) { m_config = aPtr; }
 
-    const char*         m_name;             ///< name of this binary module, static C string.
+    const char* m_name; ///< name of this binary module, static C string.
 
-    APP_SETTINGS_BASE*  m_config; ///< maybe from $HOME/.${m_name}
-    wxString            m_help_file;
+    APP_SETTINGS_BASE* m_config; ///< maybe from $HOME/.${m_name}
+    wxString           m_help_file;
 
-    SEARCH_STACK        m_search;
+    SEARCH_STACK m_search;
 };
 
 #endif // BIN_MOD_H_

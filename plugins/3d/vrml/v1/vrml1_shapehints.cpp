@@ -29,7 +29,8 @@
 #include "plugins/3dapi/ifsg_all.h"
 
 
-WRL1SHAPEHINTS::WRL1SHAPEHINTS( NAMEREGISTER* aDictionary ) : WRL1NODE( aDictionary )
+WRL1SHAPEHINTS::WRL1SHAPEHINTS( NAMEREGISTER* aDictionary ) :
+        WRL1NODE( aDictionary )
 {
     m_order = WRL1_ORDER::ORD_UNKNOWN;
     m_Type = WRL1NODES::WRL1_SHAPEHINTS;
@@ -38,7 +39,7 @@ WRL1SHAPEHINTS::WRL1SHAPEHINTS( NAMEREGISTER* aDictionary ) : WRL1NODE( aDiction
 
 
 WRL1SHAPEHINTS::WRL1SHAPEHINTS( NAMEREGISTER* aDictionary, WRL1NODE* aParent ) :
-    WRL1NODE( aDictionary )
+        WRL1NODE( aDictionary )
 {
     m_order = WRL1_ORDER::ORD_UNKNOWN;
     m_Type = WRL1NODES::WRL1_SHAPEHINTS;
@@ -78,8 +79,9 @@ bool WRL1SHAPEHINTS::Read( WRLPROC& proc, WRL1BASE* aTopNode )
 
     if( proc.eof() )
     {
-        wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                          " * [INFO] bad file format; unexpected eof %s." ),
+        wxLogTrace( traceVrmlPlugin,
+                    wxT( "%s:%s:%d\n"
+                         " * [INFO] bad file format; unexpected eof %s." ),
                     __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition() );
 
         return false;
@@ -91,8 +93,7 @@ bool WRL1SHAPEHINTS::Read( WRLPROC& proc, WRL1BASE* aTopNode )
                     wxT( "%s:%s:%d\n"
                          " * [INFO] bad file format; expecting '{' but got '%s' %s.\n"
                          "%s" ),
-                    __FILE__, __FUNCTION__, __LINE__, tok, proc.GetFilePosition(),
-                    proc.GetError() );
+                    __FILE__, __FUNCTION__, __LINE__, tok, proc.GetFilePosition(), proc.GetError() );
 
         return false;
     }
@@ -110,9 +111,10 @@ bool WRL1SHAPEHINTS::Read( WRLPROC& proc, WRL1BASE* aTopNode )
 
         if( !proc.ReadName( glob ) )
         {
-            wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                              "%s" ),
-                        __FILE__, __FUNCTION__, __LINE__ , proc.GetError() );
+            wxLogTrace( traceVrmlPlugin,
+                        wxT( "%s:%s:%d\n"
+                             "%s" ),
+                        __FILE__, __FUNCTION__, __LINE__, proc.GetError() );
 
             return false;
         }
@@ -127,9 +129,10 @@ bool WRL1SHAPEHINTS::Read( WRLPROC& proc, WRL1BASE* aTopNode )
         {
             if( !proc.ReadName( glob ) )
             {
-                wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                                  "%s" ),
-                            __FILE__, __FUNCTION__, __LINE__ , proc.GetError() );
+                wxLogTrace( traceVrmlPlugin,
+                            wxT( "%s:%s:%d\n"
+                                 "%s" ),
+                            __FILE__, __FUNCTION__, __LINE__, proc.GetError() );
 
                 return false;
             }
@@ -152,8 +155,7 @@ bool WRL1SHAPEHINTS::Read( WRLPROC& proc, WRL1BASE* aTopNode )
                             wxT( "%s:%s:%d\n"
                                  " * [INFO] bad ShapeHints %s (invalid value '%s')\n"
                                  " * [INFO] file: '%s'" ),
-                            __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(), glob,
-                            proc.GetFileName() );
+                            __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(), glob, proc.GetFileName() );
 
                 return false;
             }
@@ -162,9 +164,10 @@ bool WRL1SHAPEHINTS::Read( WRLPROC& proc, WRL1BASE* aTopNode )
         {
             if( !proc.ReadName( glob ) )
             {
-                wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                                  "%s" ),
-                            __FILE__, __FUNCTION__, __LINE__ , proc.GetError() );
+                wxLogTrace( traceVrmlPlugin,
+                            wxT( "%s:%s:%d\n"
+                                 "%s" ),
+                            __FILE__, __FUNCTION__, __LINE__, proc.GetError() );
 
                 return false;
             }
@@ -177,9 +180,10 @@ bool WRL1SHAPEHINTS::Read( WRLPROC& proc, WRL1BASE* aTopNode )
         {
             if( !proc.ReadName( glob ) )
             {
-                wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                                  "%s" ),
-                            __FILE__, __FUNCTION__, __LINE__ , proc.GetError() );
+                wxLogTrace( traceVrmlPlugin,
+                            wxT( "%s:%s:%d\n"
+                                 "%s" ),
+                            __FILE__, __FUNCTION__, __LINE__, proc.GetError() );
 
                 return false;
             }
@@ -194,9 +198,10 @@ bool WRL1SHAPEHINTS::Read( WRLPROC& proc, WRL1BASE* aTopNode )
 
             if( !proc.ReadSFFloat( tmp ) )
             {
-                wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                                  "%s" ),
-                            __FILE__, __FUNCTION__, __LINE__ , proc.GetError() );
+                wxLogTrace( traceVrmlPlugin,
+                            wxT( "%s:%s:%d\n"
+                                 "%s" ),
+                            __FILE__, __FUNCTION__, __LINE__, proc.GetError() );
 
                 return false;
             }
@@ -210,16 +215,15 @@ bool WRL1SHAPEHINTS::Read( WRLPROC& proc, WRL1BASE* aTopNode )
         }
         else
         {
-                wxLogTrace( traceVrmlPlugin,
-                            wxT( "%s:%s:%d\n"
-                                 " * [INFO] bad ShapeHints %s (unexpected keyword '%s')\n"
-                                 " * [INFO] file: '%s'" ),
-                            __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(), glob,
-                            proc.GetFileName() );
+            wxLogTrace( traceVrmlPlugin,
+                        wxT( "%s:%s:%d\n"
+                             " * [INFO] bad ShapeHints %s (unexpected keyword '%s')\n"
+                             " * [INFO] file: '%s'" ),
+                        __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(), glob, proc.GetFileName() );
 
             return false;
         }
-    }   // while( true ) -- reading contents of ShapeHints{}
+    } // while( true ) -- reading contents of ShapeHints{}
 
     return true;
 }
@@ -232,7 +236,7 @@ SGNODE* WRL1SHAPEHINTS::TranslateToSG( SGNODE* aParent [[maybe_unused]], WRL1STA
     wxCHECK_MSG( sp, nullptr, wxT( "Invalid base data." ) );
 
     sp->order = m_order;
-    sp->creaseLimit = cosf(m_crease);
+    sp->creaseLimit = cosf( m_crease );
 
     if( sp->creaseLimit < 0.0 )
         sp->creaseLimit = 0.0;

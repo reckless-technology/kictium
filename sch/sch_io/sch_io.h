@@ -59,7 +59,6 @@ class SYMBOL_LIBRARY_ADAPTER;
 class SCH_IO : public IO_BASE
 {
 public:
-
     //-----<PUBLIC SCH_IO API>-------------------------------------------------
 
     /**
@@ -84,8 +83,7 @@ public:
      */
     virtual int GetModifyHash() const = 0;
 
-    virtual void SaveLibrary( const wxString& aFileName,
-                              const std::map<std::string, UTF8>* aProperties = nullptr );
+    virtual void SaveLibrary( const wxString& aFileName, const std::map<std::string, UTF8>* aProperties = nullptr );
 
     /**
      * Load information from some input file format that this #SCH_IO implementation
@@ -115,7 +113,7 @@ public:
      *                 possible.
      */
     virtual SCH_SHEET* LoadSchematicFile( const wxString& aFileName, SCHEMATIC* aSchematic,
-                                          SCH_SHEET* aAppendToMe = nullptr,
+                                          SCH_SHEET*                         aAppendToMe = nullptr,
                                           const std::map<std::string, UTF8>* aProperties = nullptr );
 
     /**
@@ -152,8 +150,7 @@ public:
      *
      * @throw IO_ERROR if there is a problem saving or exporting.
      */
-    virtual void SaveSchematicFile( const wxString& aFileName, SCH_SHEET* aSheet,
-                                    SCHEMATIC*             aSchematic,
+    virtual void SaveSchematicFile( const wxString& aFileName, SCH_SHEET* aSheet, SCHEMATIC* aSchematic,
                                     const std::map<std::string, UTF8>* aProperties = nullptr );
 
     /**
@@ -194,8 +191,7 @@ public:
      *
      * @throw IO_ERROR if the library cannot be found, the part library cannot be loaded.
      */
-    virtual void EnumerateSymbolLib( std::vector<LIB_SYMBOL*>& aSymbolList,
-                                     const wxString& aLibraryPath,
+    virtual void EnumerateSymbolLib( std::vector<LIB_SYMBOL*>& aSymbolList, const wxString& aLibraryPath,
                                      const std::map<std::string, UTF8>* aProperties = nullptr );
 
     /**
@@ -216,8 +212,7 @@ public:
      *
      * @throw IO_ERROR if the library cannot be found or is not well-formed.
      */
-    virtual void CheckLibrary( const wxString& aLibraryPath,
-                               const std::map<std::string, UTF8>* aProperties = nullptr );
+    virtual void CheckLibrary( const wxString& aLibraryPath, const std::map<std::string, UTF8>* aProperties = nullptr );
 
     /**
      * Load a #LIB_SYMBOL object having \a aPartName from the \a aLibraryPath containing
@@ -368,10 +363,7 @@ public:
      *
      * @param aNames will be filled with the custom field names that should be shown by default
      */
-    virtual void GetDefaultSymbolFields( std::vector<wxString>& aNames )
-    {
-        return GetAvailableSymbolFields( aNames );
-    }
+    virtual void GetDefaultSymbolFields( std::vector<wxString>& aNames ) { return GetAvailableSymbolFields( aNames ); }
 
     /**
      * Return an error string to the caller.
@@ -399,12 +391,13 @@ public:
         passed into a SCH_IO via the PROPERTIES variable for any of the public
         API functions which take one.
     */
-    virtual ~SCH_IO() { }
+    virtual ~SCH_IO() {}
 
 protected:
-
-    SCH_IO( const wxString& aName ) : IO_BASE( aName )
-    {}
+    SCH_IO( const wxString& aName ) :
+            IO_BASE( aName )
+    {
+    }
 };
 
 

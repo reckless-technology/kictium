@@ -45,10 +45,11 @@ class FIELDS_GRID_TRICKS : public GRID_TRICKS
 public:
     FIELDS_GRID_TRICKS( WX_GRID* aGrid, DIALOG_SHIM* aDialog, std::vector<EMBEDDED_FILES*> aFilesStack,
                         std::function<void( wxCommandEvent& )> aAddHandler ) :
-        GRID_TRICKS( aGrid, std::move( aAddHandler ) ),
-        m_dlg( aDialog ),
-        m_filesStack( aFilesStack )
-    {}
+            GRID_TRICKS( aGrid, std::move( aAddHandler ) ),
+            m_dlg( aDialog ),
+            m_filesStack( aFilesStack )
+    {
+    }
 
 protected:
     int getFieldRow( FIELD_T aFieldId );
@@ -91,14 +92,14 @@ enum FIELDS_DATA_COL_ORDER
 class FIELDS_GRID_TABLE : public WX_GRID_TABLE_BASE, public std::vector<SCH_FIELD>
 {
 public:
-    FIELDS_GRID_TABLE( DIALOG_SHIM* aDialog, SCH_BASE_FRAME* aFrame, WX_GRID* aGrid,
-                       LIB_SYMBOL* aSymbol, std::vector<EMBEDDED_FILES*>& aFilesStack );
-    FIELDS_GRID_TABLE( DIALOG_SHIM* aDialog, SCH_EDIT_FRAME* aFrame, WX_GRID* aGrid,
-                       SCH_SYMBOL* aSymbol, LIB_SYMBOL* aPart, std::vector<EMBEDDED_FILES*>& aFilesStack );
-    FIELDS_GRID_TABLE( DIALOG_SHIM* aDialog, SCH_EDIT_FRAME* aFrame, WX_GRID* aGrid,
-                       SCH_SHEET* aSheet, std::vector<EMBEDDED_FILES*>& aFilesStack );
-    FIELDS_GRID_TABLE( DIALOG_SHIM* aDialog, SCH_EDIT_FRAME* aFrame, WX_GRID* aGrid,
-                       SCH_LABEL_BASE* aLabel, std::vector<EMBEDDED_FILES*>& aFilesStack );
+    FIELDS_GRID_TABLE( DIALOG_SHIM* aDialog, SCH_BASE_FRAME* aFrame, WX_GRID* aGrid, LIB_SYMBOL* aSymbol,
+                       std::vector<EMBEDDED_FILES*>& aFilesStack );
+    FIELDS_GRID_TABLE( DIALOG_SHIM* aDialog, SCH_EDIT_FRAME* aFrame, WX_GRID* aGrid, SCH_SYMBOL* aSymbol,
+                       LIB_SYMBOL* aPart, std::vector<EMBEDDED_FILES*>& aFilesStack );
+    FIELDS_GRID_TABLE( DIALOG_SHIM* aDialog, SCH_EDIT_FRAME* aFrame, WX_GRID* aGrid, SCH_SHEET* aSheet,
+                       std::vector<EMBEDDED_FILES*>& aFilesStack );
+    FIELDS_GRID_TABLE( DIALOG_SHIM* aDialog, SCH_EDIT_FRAME* aFrame, WX_GRID* aGrid, SCH_LABEL_BASE* aLabel,
+                       std::vector<EMBEDDED_FILES*>& aFilesStack );
     ~FIELDS_GRID_TABLE() override;
 
     int GetNumberRows() override { return getVisibleRowCount(); }
@@ -110,24 +111,24 @@ public:
 
     bool IsEmptyCell( int row [[maybe_unused]], int col [[maybe_unused]] ) override
     {
-        return false;   // don't allow adjacent cell overflow, even if we are actually empty
+        return false; // don't allow adjacent cell overflow, even if we are actually empty
     }
 
-    bool CanGetValueAs( int aRow, int aCol, const wxString& aTypeName ) override;
-    bool CanSetValueAs( int aRow, int aCol, const wxString& aTypeName ) override;
+    bool            CanGetValueAs( int aRow, int aCol, const wxString& aTypeName ) override;
+    bool            CanSetValueAs( int aRow, int aCol, const wxString& aTypeName ) override;
     wxGridCellAttr* GetAttr( int aRow, int aCol, wxGridCellAttr::wxAttrKind aKind ) override;
 
     wxString GetValue( int aRow, int aCol ) override;
-    bool GetValueAsBool( int aRow, int aCol ) override;
+    bool     GetValueAsBool( int aRow, int aCol ) override;
 
     void SetValue( int aRow, int aCol, const wxString& aValue ) override;
     void SetValueAsBool( int aRow, int aCol, bool aValue ) override;
 
     wxString StringFromBool( bool aValue ) const;
-    bool BoolFromString( const wxString& aValue ) const;
+    bool     BoolFromString( const wxString& aValue ) const;
 
     SCH_FIELD* GetField( FIELD_T aFieldId );
-    int GetFieldRow( FIELD_T aFieldId );
+    int        GetFieldRow( FIELD_T aFieldId );
 
     /**
      * Append a row for an ancestor field the symbol does not define.
@@ -169,8 +170,8 @@ protected:
 
     bool privateFieldsAreHidden() const;
     int  getFieldIndex( int aRow ) const;
-    int getColumnCount() const;
-    int getVisibleRowCount() const;
+    int  getColumnCount() const;
+    int  getVisibleRowCount() const;
 
     SCH_FIELD& getField( int aRow );
 
@@ -183,28 +184,28 @@ private:
     wxString                      m_symbolNetlist;
     wxString                      m_curdir;
 
-    FIELD_VALIDATOR   m_fieldNameValidator;
-    FIELD_VALIDATOR   m_referenceValidator;
-    FIELD_VALIDATOR   m_valueValidator;
-    FIELD_VALIDATOR   m_urlValidator;
-    FIELD_VALIDATOR   m_nonUrlValidator;
-    FIELD_VALIDATOR   m_filepathValidator;
+    FIELD_VALIDATOR m_fieldNameValidator;
+    FIELD_VALIDATOR m_referenceValidator;
+    FIELD_VALIDATOR m_valueValidator;
+    FIELD_VALIDATOR m_urlValidator;
+    FIELD_VALIDATOR m_nonUrlValidator;
+    FIELD_VALIDATOR m_filepathValidator;
 
-    wxGridCellAttr*   m_readOnlyAttr;
-    wxGridCellAttr*   m_fieldNameAttr;
-    wxGridCellAttr*   m_referenceAttr;
-    wxGridCellAttr*   m_valueAttr;
-    wxGridCellAttr*   m_footprintAttr;
-    wxGridCellAttr*   m_urlAttr;
-    wxGridCellAttr*   m_nonUrlAttr;
-    wxGridCellAttr*   m_filepathAttr;
-    wxGridCellAttr*   m_boolAttr;
-    wxGridCellAttr*   m_vAlignAttr;
-    wxGridCellAttr*   m_hAlignAttr;
-    wxGridCellAttr*   m_orientationAttr;
-    wxGridCellAttr*   m_netclassAttr;
-    wxGridCellAttr*   m_fontAttr;
-    wxGridCellAttr*   m_colorAttr;
+    wxGridCellAttr* m_readOnlyAttr;
+    wxGridCellAttr* m_fieldNameAttr;
+    wxGridCellAttr* m_referenceAttr;
+    wxGridCellAttr* m_valueAttr;
+    wxGridCellAttr* m_footprintAttr;
+    wxGridCellAttr* m_urlAttr;
+    wxGridCellAttr* m_nonUrlAttr;
+    wxGridCellAttr* m_filepathAttr;
+    wxGridCellAttr* m_boolAttr;
+    wxGridCellAttr* m_vAlignAttr;
+    wxGridCellAttr* m_hAlignAttr;
+    wxGridCellAttr* m_orientationAttr;
+    wxGridCellAttr* m_netclassAttr;
+    wxGridCellAttr* m_fontAttr;
+    wxGridCellAttr* m_colorAttr;
 
     struct INHERITANCE
     {
@@ -216,9 +217,9 @@ private:
 
     std::vector<INHERITANCE> m_inheritance;
 
-    std::unique_ptr<NUMERIC_EVALUATOR>        m_eval;
-    std::map< std::pair<int, int>, wxString > m_evalOriginal;
+    std::unique_ptr<NUMERIC_EVALUATOR>      m_eval;
+    std::map<std::pair<int, int>, wxString> m_evalOriginal;
 };
 
 
-#endif  // FIELDS_GRID_TABLE_H
+#endif // FIELDS_GRID_TABLE_H

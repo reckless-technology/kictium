@@ -77,7 +77,7 @@ BOOST_AUTO_TEST_CASE( DuplicateRegistration )
     store.Init( { &action1, &action2 }, false );
 
     HOTKEY* conflict = nullptr;
-    bool has = store.CheckKeyConflicts( &action1, action2.GetHotKey(), &conflict );
+    bool    has = store.CheckKeyConflicts( &action1, action2.GetHotKey(), &conflict );
     BOOST_CHECK( has );
     BOOST_CHECK( conflict != nullptr );
 
@@ -87,11 +87,10 @@ BOOST_AUTO_TEST_CASE( DuplicateRegistration )
 
 BOOST_AUTO_TEST_CASE( KeycodeSerialization )
 {
-    int code = MD_CTRL + 'M';
+    int      code = MD_CTRL + 'M';
     wxString name = KeyNameFromKeyCode( code );
-    int round = KeyCodeFromKeyName( name );
+    int      round = KeyCodeFromKeyName( name );
     BOOST_CHECK_EQUAL( code, round );
 }
 
 BOOST_AUTO_TEST_SUITE_END()
-

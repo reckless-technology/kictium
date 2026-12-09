@@ -54,7 +54,7 @@ struct SEGMENT_WITH_NORMALS
 };
 
 
-typedef std::vector< POLYSEGMENT > SEGMENTS;
+typedef std::vector<POLYSEGMENT> SEGMENTS;
 
 
 /**
@@ -62,7 +62,7 @@ typedef std::vector< POLYSEGMENT > SEGMENTS;
  *
  * It will be a subset of an original polygon. The normals will be passed already interpolated.
  */
-typedef std::vector< SEGMENT_WITH_NORMALS > SEGMENTS_WIDTH_NORMALS;
+typedef std::vector<SEGMENT_WITH_NORMALS> SEGMENTS_WIDTH_NORMALS;
 
 
 /**
@@ -89,14 +89,14 @@ struct OUTERS_AND_HOLES
 class POLYGON_2D : public OBJECT_2D
 {
 public:
-    POLYGON_2D( const SEGMENTS_WIDTH_NORMALS& aOpenSegmentList,
-                const OUTERS_AND_HOLES& aOuterAndHoles, const BOARD_ITEM& aBoardItem );
+    POLYGON_2D( const SEGMENTS_WIDTH_NORMALS& aOpenSegmentList, const OUTERS_AND_HOLES& aOuterAndHoles,
+                const BOARD_ITEM& aBoardItem );
 
-    bool Overlaps( const BBOX_2D& aBBox ) const override;
-    bool Intersects( const BBOX_2D& aBBox ) const override;
-    bool Intersect( const RAYSEG2D& aSegRay, float* aOutT, SFVEC2F* aNormalOut ) const override;
+    bool                Overlaps( const BBOX_2D& aBBox ) const override;
+    bool                Intersects( const BBOX_2D& aBBox ) const override;
+    bool                Intersect( const RAYSEG2D& aSegRay, float* aOutT, SFVEC2F* aNormalOut ) const override;
     INTERSECTION_RESULT IsBBoxInside( const BBOX_2D& aBBox ) const override;
-    bool IsPointInside( const SFVEC2F& aPoint ) const override;
+    bool                IsPointInside( const SFVEC2F& aPoint ) const override;
 
 private:
     /**
@@ -126,11 +126,11 @@ public:
 
     DUMMY_BLOCK_2D( const BBOX_2D& aBBox, const BOARD_ITEM& aBoardItem );
 
-     bool Overlaps( const BBOX_2D& aBBox ) const override;
-     bool Intersects( const BBOX_2D& aBBox ) const override;
-     bool Intersect( const RAYSEG2D& aSegRay, float* aOutT, SFVEC2F* aNormalOut ) const override;
-     INTERSECTION_RESULT IsBBoxInside( const BBOX_2D& aBBox ) const override;
-     bool IsPointInside( const SFVEC2F& aPoint ) const override;
+    bool                Overlaps( const BBOX_2D& aBBox ) const override;
+    bool                Intersects( const BBOX_2D& aBBox ) const override;
+    bool                Intersect( const RAYSEG2D& aSegRay, float* aOutT, SFVEC2F* aNormalOut ) const override;
+    INTERSECTION_RESULT IsBBoxInside( const BBOX_2D& aBBox ) const override;
+    bool                IsPointInside( const SFVEC2F& aPoint ) const override;
 };
 
 
@@ -147,8 +147,7 @@ public:
  * @param aPolyIndex
  */
 void ConvertPolygonToBlocks( const SHAPE_POLY_SET& aMainPath, CONTAINER_2D_BASE& aDstContainer,
-                            float aBiuTo3dUnitsScale, float aDivFactor,
-                            const BOARD_ITEM& aBoardItem, int aPolyIndex );
+                             float aBiuTo3dUnitsScale, float aDivFactor, const BOARD_ITEM& aBoardItem, int aPolyIndex );
 
 
 #endif // _CPOLYGON2D_H_

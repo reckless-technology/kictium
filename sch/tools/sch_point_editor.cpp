@@ -44,12 +44,8 @@
 #include <sch_no_connect.h>
 
 
-static const std::vector<KICAD_T> pointEditorTypes = { SCH_SHAPE_T,
-                                                       SCH_RULE_AREA_T,
-                                                       SCH_TEXTBOX_T,
-                                                       SCH_TABLECELL_T,
-                                                       SCH_SHEET_T,
-                                                       SCH_ITEM_LOCATE_GRAPHIC_LINE_T,
+static const std::vector<KICAD_T> pointEditorTypes = { SCH_SHAPE_T,     SCH_RULE_AREA_T, SCH_TEXTBOX_T,
+                                                       SCH_TABLECELL_T, SCH_SHEET_T,     SCH_ITEM_LOCATE_GRAPHIC_LINE_T,
                                                        SCH_BITMAP_T };
 
 
@@ -142,12 +138,14 @@ enum RECTANGLE_LINES
 
 enum TABLECELL_POINTS
 {
-    COL_WIDTH, ROW_HEIGHT
+    COL_WIDTH,
+    ROW_HEIGHT
 };
 
 enum LINE_POINTS
 {
-    LINE_START, LINE_END
+    LINE_START,
+    LINE_END
 };
 
 
@@ -380,9 +378,9 @@ public:
      * @param botLeft is the RECT_BOTLEFT to constraint
      * @param botRight is the RECT_BOTRIGHT to constraint
      */
-    static void PinEditedCorner( const EDIT_POINT& aEditedPoint, const EDIT_POINTS& aPoints,
-                                 int minWidth, int minHeight, VECTOR2I& topLeft, VECTOR2I& topRight,
-                                 VECTOR2I& botLeft, VECTOR2I& botRight )
+    static void PinEditedCorner( const EDIT_POINT& aEditedPoint, const EDIT_POINTS& aPoints, int minWidth,
+                                 int minHeight, VECTOR2I& topLeft, VECTOR2I& topRight, VECTOR2I& botLeft,
+                                 VECTOR2I& botRight )
     {
         if( isModified( aEditedPoint, aPoints.Point( RECT_TOPLEFT ) ) )
         {
@@ -442,8 +440,8 @@ public:
         }
     }
 
-    static void UpdateItem( SCH_SHAPE& aRect, const EDIT_POINT& aEditedPoint,
-                            EDIT_POINTS& aPoints, const VECTOR2I& aMinSize = { 0, 0 } )
+    static void UpdateItem( SCH_SHAPE& aRect, const EDIT_POINT& aEditedPoint, EDIT_POINTS& aPoints,
+                            const VECTOR2I& aMinSize = { 0, 0 } )
     {
         VECTOR2I topLeft = aPoints.Point( RECT_TOPLEFT ).GetPosition();
         VECTOR2I topRight = aPoints.Point( RECT_TOPRIGHT ).GetPosition();
@@ -453,8 +451,7 @@ public:
         int minWidth = std::max( schIUScale.MilsToIU( 1 ), aMinSize.x );
         int minHeight = std::max( schIUScale.MilsToIU( 1 ), aMinSize.y );
 
-        PinEditedCorner( aEditedPoint, aPoints, minWidth, minHeight,
-                         topLeft, topRight, botLeft, botRight );
+        PinEditedCorner( aEditedPoint, aPoints, minWidth, minHeight, topLeft, topRight, botLeft, botRight );
 
         if( isModified( aEditedPoint, aPoints.Point( RECT_TOPLEFT ) )
             || isModified( aEditedPoint, aPoints.Point( RECT_TOPRIGHT ) )
@@ -511,8 +508,8 @@ public:
         VECTOR2I botLeft = aPoints.Point( RECT_BOTLEFT ).GetPosition();
         VECTOR2I botRight = aPoints.Point( RECT_BOTRIGHT ).GetPosition();
 
-        PinEditedCorner( aEditedPoint, aPoints, schIUScale.MilsToIU( 1 ), schIUScale.MilsToIU( 1 ),
-                         topLeft, topRight, botLeft, botRight );
+        PinEditedCorner( aEditedPoint, aPoints, schIUScale.MilsToIU( 1 ), schIUScale.MilsToIU( 1 ), topLeft, topRight,
+                         botLeft, botRight );
 
         const BOX2I           oldBox = BOX2I::ByCorners( m_rect.GetStart(), m_rect.GetEnd() );
         std::vector<SEG>      oldSegs;
@@ -604,28 +601,27 @@ private:
         /*
         * Get a list of pins on a line segment
         */
-        const auto getPinsOnSeg =
-                []( LIB_SYMBOL& aSymbol, int aUnit, const SEG& aSeg,
-                    bool aIncludeEnds ) -> std::vector<SCH_PIN*>
+        const auto getPinsOnSeg = []( LIB_SYMBOL& aSymbol, int aUnit, const SEG& aSeg,
+                                      bool aIncludeEnds ) -> std::vector<SCH_PIN*>
+        {
+            std::vector<SCH_PIN*> pins;
+
+            for( SCH_PIN* pin : aSymbol.GetGraphicalPins( aUnit, 0 ) )
+            {
+                // Figure out if the pin "connects" to the line
+                const VECTOR2I pinRootPos = pin->GetPinRoot();
+
+                if( aSeg.Contains( pinRootPos ) )
                 {
-                    std::vector<SCH_PIN*> pins;
-
-                    for( SCH_PIN* pin : aSymbol.GetGraphicalPins( aUnit, 0 ) )
+                    if( aIncludeEnds || ( pinRootPos != aSeg.A && pinRootPos != aSeg.B ) )
                     {
-                        // Figure out if the pin "connects" to the line
-                        const VECTOR2I pinRootPos = pin->GetPinRoot();
-
-                        if( aSeg.Contains( pinRootPos ) )
-                        {
-                            if( aIncludeEnds || ( pinRootPos != aSeg.A && pinRootPos != aSeg.B ) )
-                            {
-                                pins.push_back( pin );
-                            }
-                        }
+                        pins.push_back( pin );
                     }
+                }
+            }
 
-                    return pins;
-                };
+            return pins;
+        };
 
         LIB_SYMBOL* const symbol = editor.GetCurSymbol();
 
@@ -774,8 +770,7 @@ public:
 
         RECTANGLE_POINT_EDIT_BEHAVIOR::PinEditedCorner(
                 aEditedPoint, aPoints, m_sheet.GetMinWidth( editedTopRight || editedBotRight ),
-                m_sheet.GetMinHeight( editedBotLeft || editedBotRight ), topLeft, topRight, botLeft,
-                botRight );
+                m_sheet.GetMinHeight( editedBotLeft || editedBotRight ), topLeft, topRight, botLeft, botRight );
 
         if( isModified( aEditedPoint, aPoints.Point( RECT_TOPLEFT ) )
             || isModified( aEditedPoint, aPoints.Point( RECT_TOPRIGHT ) )
@@ -855,9 +850,9 @@ public:
     }
 
 private:
-    SCH_SHEET&                                m_sheet;
-    SCH_SCREEN&                               m_screen;
-    std::map<SCH_SHEET_PIN*, SCH_NO_CONNECT*> m_noConnects;
+    SCH_SHEET&                                              m_sheet;
+    SCH_SCREEN&                                             m_screen;
+    std::map<SCH_SHEET_PIN*, SCH_NO_CONNECT*>               m_noConnects;
     std::vector<std::tuple<SCH_SHEET_PIN*, SCH_LINE*, int>> m_connectedWires;
 };
 
@@ -912,8 +907,7 @@ void SCH_POINT_EDITOR::makePointsAndBehavior( EDA_ITEM* aItem )
         }
         case SHAPE_T::ELLIPSE:
         case SHAPE_T::ELLIPSE_ARC: m_editBehavior = std::make_unique<EDA_ELLIPSE_POINT_EDIT_BEHAVIOR>( *shape ); break;
-        default:
-            UNIMPLEMENTED_FOR( shape->SHAPE_T_asString() );
+        default: UNIMPLEMENTED_FOR( shape->SHAPE_T_asString() );
         }
 
         break;
@@ -1140,8 +1134,7 @@ int SCH_POINT_EDITOR::Main( const TOOL_EVENT& aEvent )
         if( grid )
         {
             grid->SetSnap( !evt->Modifier( MD_SHIFT ) );
-            grid->SetUseGrid( getView()->GetGAL()->GetGridSnapping()
-                              && !evt->DisableGridSnapping() );
+            grid->SetUseGrid( getView()->GetGAL()->GetGridSnapping() && !evt->DisableGridSnapping() );
         }
         else
         {
@@ -1181,8 +1174,8 @@ int SCH_POINT_EDITOR::Main( const TOOL_EVENT& aEvent )
             VECTOR2I       rawPosition = controls->GetMousePosition();
             EDIT_RELATION* relation = m_editedPoint->GetRelation();
             bool           angleRelation = relation
-                                 && ( relation->Kind() == EDIT_RELATION_KIND::ANGLE_STEP_45
-                                      || relation->Kind() == EDIT_RELATION_KIND::ANGLE_STEP_90 );
+                                           && ( relation->Kind() == EDIT_RELATION_KIND::ANGLE_STEP_45
+                                                || relation->Kind() == EDIT_RELATION_KIND::ANGLE_STEP_90 );
 
             if( angleRelation && relation->Reference() )
             {
@@ -1199,8 +1192,7 @@ int SCH_POINT_EDITOR::Main( const TOOL_EVENT& aEvent )
 
             // Table cells are rectangles but don't have corner handles, our generalized logic
             // below would crash, so we skip them here
-            if( SCH_SHAPE* shape = dynamic_cast<SCH_SHAPE*>( item );
-                shape && item->Type() != SCH_TABLECELL_T )
+            if( SCH_SHAPE* shape = dynamic_cast<SCH_SHAPE*>( item ); shape && item->Type() != SCH_TABLECELL_T )
             {
                 int editedIndex = getEditedPointIndex();
 
@@ -1345,7 +1337,7 @@ int SCH_POINT_EDITOR::Main( const TOOL_EVENT& aEvent )
         }
         else if( evt->IsCancelInteractive() || evt->IsActivate() )
         {
-            if( inDrag )      // Restore the last change
+            if( inDrag ) // Restore the last change
             {
                 // Currently we are manually managing the lifetime of the grid
                 // helpers because there is a bug in the tool stack that adds
@@ -1678,11 +1670,11 @@ int SCH_POINT_EDITOR::modifiedSelection( const TOOL_EVENT& aEvent [[maybe_unused
 
 void SCH_POINT_EDITOR::setTransitions()
 {
-    Go( &SCH_POINT_EDITOR::Main,              EVENTS::PointSelectedEvent );
-    Go( &SCH_POINT_EDITOR::Main,              EVENTS::SelectedEvent );
-    Go( &SCH_POINT_EDITOR::Main,              ACTIONS::activatePointEditor.MakeEvent() );
-    Go( &SCH_POINT_EDITOR::addCorner,         SCH_ACTIONS::pointEditorAddCorner.MakeEvent() );
-    Go( &SCH_POINT_EDITOR::removeCorner,      SCH_ACTIONS::pointEditorRemoveCorner.MakeEvent() );
+    Go( &SCH_POINT_EDITOR::Main, EVENTS::PointSelectedEvent );
+    Go( &SCH_POINT_EDITOR::Main, EVENTS::SelectedEvent );
+    Go( &SCH_POINT_EDITOR::Main, ACTIONS::activatePointEditor.MakeEvent() );
+    Go( &SCH_POINT_EDITOR::addCorner, SCH_ACTIONS::pointEditorAddCorner.MakeEvent() );
+    Go( &SCH_POINT_EDITOR::removeCorner, SCH_ACTIONS::pointEditorRemoveCorner.MakeEvent() );
     Go( &SCH_POINT_EDITOR::changeArcEditMode, ACTIONS::pointEditorArcKeepCenter.MakeEvent() );
     Go( &SCH_POINT_EDITOR::changeArcEditMode, ACTIONS::pointEditorArcKeepEndpoint.MakeEvent() );
     Go( &SCH_POINT_EDITOR::changeArcEditMode, ACTIONS::pointEditorArcKeepRadius.MakeEvent() );

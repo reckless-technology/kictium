@@ -36,14 +36,13 @@ class COLOR4D;
 class COMPOSITOR
 {
 public:
-    COMPOSITOR()
-        : m_width( 0 ), m_height( 0 )
+    COMPOSITOR() :
+            m_width( 0 ),
+            m_height( 0 )
     {
     }
 
-    virtual ~COMPOSITOR()
-    {
-    }
+    virtual ~COMPOSITOR() {}
 
     /**
      * Perform primary initialization, necessary to use the object.
@@ -105,8 +104,8 @@ public:
     virtual void Present() = 0;
 
 protected:
-    unsigned int m_width;           ///< Width of the buffer (in pixels)
-    unsigned int m_height;          ///< Height of the buffer (in pixels)
+    unsigned int m_width;  ///< Width of the buffer (in pixels)
+    unsigned int m_height; ///< Height of the buffer (in pixels)
 };
 
 } // namespace KIGFX

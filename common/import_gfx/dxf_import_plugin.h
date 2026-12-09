@@ -46,9 +46,12 @@ struct SPLINE_CTRL_POINT
     double m_y;
     double m_weight;
 
-    SPLINE_CTRL_POINT( double a_x, double a_y, double a_weight )
-                    : m_x( a_x ), m_y( a_y ), m_weight( a_weight )
-    {}
+    SPLINE_CTRL_POINT( double a_x, double a_y, double a_weight ) :
+            m_x( a_x ),
+            m_y( a_y ),
+            m_weight( a_weight )
+    {
+    }
 };
 
 /**
@@ -80,32 +83,32 @@ public:
         m_SplineFitPointList.clear();
     }
 
-    int m_EntityType;           // the DXF type of entity
-    int m_EntityParseStatus;    // Inside a entity: status of parsing:
-                                // 0 = no entity
-                                // 1 = first item of entity
-                                // 2 = entity in progress
-    int m_EntityFlag;           // a info flag to parse entities
-                                //
-    wxString m_LayerName;       // the source DXF layer for the current entity
+    int m_EntityType;        // the DXF type of entity
+    int m_EntityParseStatus; // Inside a entity: status of parsing:
+                             // 0 = no entity
+                             // 1 = first item of entity
+                             // 2 = entity in progress
+    int m_EntityFlag;        // a info flag to parse entities
+                             //
+    wxString m_LayerName;    // the source DXF layer for the current entity
 
-    VECTOR2D m_LastCoordinate;  // the last vertex coordinate read (unit = mm)
-    VECTOR2D m_PolylineStart;   // The first point of the polyline entity, when reading a
-                                // polyline (unit = mm)
-    double m_BulgeVertex;       // the last vertex bulge value read
+    VECTOR2D m_LastCoordinate; // the last vertex coordinate read (unit = mm)
+    VECTOR2D m_PolylineStart;  // The first point of the polyline entity, when reading a
+                               // polyline (unit = mm)
+    double m_BulgeVertex;      // the last vertex bulge value read
 
     // for spline parsing: parameters
     unsigned int m_SplineDegree;
     unsigned int m_SplineKnotsCount;
     unsigned int m_SplineControlCount;
     unsigned int m_SplineFitCount;
-    double m_SplineTangentStartX;   // tangent dir X for the start point
-    double m_SplineTangentStartY;   // tangent dir Y for the start point
-    double m_SplineTangentEndX;     // tangent dir X for the end point
-    double m_SplineTangentEndY;     // tangent dir Y for the end point
+    double       m_SplineTangentStartX; // tangent dir X for the start point
+    double       m_SplineTangentStartY; // tangent dir Y for the start point
+    double       m_SplineTangentEndX;   // tangent dir X for the end point
+    double       m_SplineTangentEndY;   // tangent dir Y for the end point
 
     // for spline parsing: buffers to store control points, fit points and knot
-    std::vector<double> m_SplineKnotsList;          // knots list, code 40
+    std::vector<double> m_SplineKnotsList; // knots list, code 40
     // control points list coordinates, code 10, 20 & 30 (only X and Y cood and Weight)
     std::vector<SPLINE_CTRL_POINT> m_SplineControlPointList;
     // fit points list, code 11, 21 & 31 (only X and Y cood)
@@ -128,7 +131,7 @@ public:
 
     DXF_IMPORT_LAYER( const wxString& aName, int aLineWeight )
     {
-        m_layerName  = aName;
+        m_layerName = aName;
         m_lineWeight = aLineWeight;
     }
 };
@@ -140,7 +143,7 @@ class DXF_IMPORT_BLOCK
 {
 public:
     wxString m_name;
-    double m_baseX, m_baseY;
+    double   m_baseX, m_baseY;
 
     GRAPHICS_IMPORTER_BUFFER m_buffer;
 
@@ -159,13 +162,12 @@ class DXF_IMPORT_STYLE
 {
 public:
     wxString m_name;
-    double m_textHeight;
-    double m_widthFactor;
-    bool m_bold;
-    bool m_italic;
+    double   m_textHeight;
+    double   m_widthFactor;
+    bool     m_bold;
+    bool     m_italic;
 
-    DXF_IMPORT_STYLE( const wxString& aName, double aTextHeight, double aWidthFactor, bool aBold,
-                      bool aItalic )
+    DXF_IMPORT_STYLE( const wxString& aName, double aTextHeight, double aWidthFactor, bool aBold, bool aItalic )
     {
         m_name = aName;
         m_textHeight = aTextHeight;
@@ -220,8 +222,7 @@ DXF_IMPORT_UNITS DxfImportUnitFromChoice( int aSelection );
  * This class import DXF ASCII files and convert basic entities to board entities.
  * It depends on the dxflib library.
  */
-#define ON_UNSUPPORTED( error_msg ) reportMessage( wxString::Format( _( "%s is not supported." ), \
-                                                                     error_msg ) )
+#define ON_UNSUPPORTED( error_msg ) reportMessage( wxString::Format( _( "%s is not supported." ), error_msg ) )
 
 class DXF_IMPORT_PLUGIN : public GRAPHICS_IMPORT_PLUGIN, public DL_CreationAdapter
 {
@@ -229,10 +230,7 @@ public:
     DXF_IMPORT_PLUGIN();
     ~DXF_IMPORT_PLUGIN();
 
-    const wxString GetName() const override
-    {
-        return "AutoCAD DXF";
-    }
+    const wxString GetName() const override { return "AutoCAD DXF"; }
 
     const std::vector<std::string> GetFileExtensions() const override
     {
@@ -245,7 +243,7 @@ public:
 
     double GetImageWidth() const override;
     double GetImageHeight() const override;
-    BOX2D GetImageBBox() const override;
+    BOX2D  GetImageBBox() const override;
 
     std::vector<wxString> GetSourceLayers() const { return m_internalImporter.GetSourceLayers(); }
 
@@ -259,10 +257,7 @@ public:
      * @param aImportAsFootprintGraphic use true to import in a footprint or false to import on
      *                                  a board.
      */
-    void ImportAsFootprintGraphic( bool aImportAsFootprintGraphic )
-    {
-        m_importAsFPShapes = aImportAsFootprintGraphic;
-    }
+    void ImportAsFootprintGraphic( bool aImportAsFootprintGraphic ) { m_importAsFPShapes = aImportAsFootprintGraphic; }
 
     /**
      * Set the default units when importing DXFs.
@@ -271,10 +266,7 @@ public:
      *
      * @param aUnit is the default unit of the DXF to assume.
      */
-    void SetUnit( DXF_IMPORT_UNITS aUnit )
-    {
-        m_currentUnit = aUnit;
-    }
+    void SetUnit( DXF_IMPORT_UNITS aUnit ) { m_currentUnit = aUnit; }
 
     /**
      * Set the default line width when importing dxf items like lines to Pcbnew.
@@ -284,10 +276,7 @@ public:
      *
      * @param aWidth is the line width in mm.
      */
-    void SetDefaultLineWidthMM( double aWidth )
-    {
-        m_defaultThickness = aWidth;
-    }
+    void SetDefaultLineWidthMM( double aWidth ) { m_defaultThickness = aWidth; }
 
     void SetLineWidthMM( double aWidth ) override { SetDefaultLineWidthMM( aWidth ); }
 
@@ -323,22 +312,18 @@ public:
     /**
      * @return the list of messages in one string. Each message ends by '\n'
      */
-    const wxString& GetMessages() const override
-    {
-        return m_messages;
-    }
+    const wxString& GetMessages() const override { return m_messages; }
 
     // report message to keep trace of not supported dxf entities:
     void ReportMsg( const wxString& aMessage ) override;
 
 private:
-
     // coordinate conversions from dxf file to mm
-    double mapX( double aDxfCoordX );
-    double mapY( double aDxfCoordY );
-    double mapDim( double aDxfValue );
-    double lineWeightToWidth( int lw, DXF_IMPORT_LAYER* aLayer );
-    double getCurrentUnitScale();
+    double   mapX( double aDxfCoordX );
+    double   mapY( double aDxfCoordY );
+    double   mapDim( double aDxfValue );
+    double   lineWeightToWidth( int lw, DXF_IMPORT_LAYER* aLayer );
+    double   getCurrentUnitScale();
     wxString getDxfLayerName( const std::string& aLayerName ) const;
 
     MATRIX3x3D getArbitraryAxis( DL_Extrusion* aData );
@@ -381,8 +366,7 @@ private:
 
     // Functions to aid in the creation of a Polyline.
     void insertLine( const VECTOR2D& aSegStart, const VECTOR2D& aSegEnd, double aWidth );
-    void insertArc( const VECTOR2D& aSegStart, const VECTOR2D& aSegEnd,
-                    double aBulge, double aWidth );
+    void insertArc( const VECTOR2D& aSegStart, const VECTOR2D& aSegEnd, double aBulge, double aWidth );
 
     // Add a dxf spline (stored in m_curr_entity) to the board, after conversion to segments.
     void insertSpline( double aWidth );
@@ -394,8 +378,7 @@ private:
     /**
      * Called for every string variable in the DXF file (e.g. "$ACADVER").
      */
-    virtual void setVariableString( const std::string& key, const std::string& value,
-                                    int code ) override;
+    virtual void setVariableString( const std::string& key, const std::string& value, int code ) override;
 
     /**
      * Called for every int variable in the DXF file (e.g. "$ACADMAINTVER").
@@ -405,7 +388,10 @@ private:
     /**
      * Called for every double variable in the DXF file (e.g. "$DIMEXO").
      */
-    virtual void setVariableDouble( const std::string& key [[maybe_unused]], double value [[maybe_unused]], int code [[maybe_unused]] ) override {}
+    virtual void setVariableDouble( const std::string& key [[maybe_unused]], double value [[maybe_unused]],
+                                    int code [[maybe_unused]] ) override
+    {
+    }
 
     virtual void addLayer( const DL_LayerData& aData ) override;
     virtual void addLine( const DL_LineData& aData ) override;
@@ -425,12 +411,12 @@ private:
 
     virtual void addCircle( const DL_CircleData& aData ) override;
     virtual void addArc( const DL_ArcData& aData ) override;
-    void addEllipse( const DL_EllipseData& aData ) override;
+    void         addEllipse( const DL_EllipseData& aData ) override;
     //virtual void addLWPolyline( const DRW_LWPolyline& aData ) override;
     virtual void addText( const DL_TextData& aData ) override;
     virtual void addPolyline( const DL_PolylineData& aData ) override;
 
-            /* Inserts blocks where specified by insert data */
+    /* Inserts blocks where specified by insert data */
     virtual void addInsert( const DL_InsertData& aData ) override;
 
     /**
@@ -518,48 +504,36 @@ private:
     {
         ReportMsg( _( "DXF dimensions not currently supported." ) );
     }
-    virtual void addLeaderVertex( const DL_LeaderVertexData& ) override { }
+    virtual void addLeaderVertex( const DL_LeaderVertexData& ) override {}
 
-    virtual void addHatch( const DL_HatchData& ) override
-    {
-        ReportMsg( _( "DXF hatches not currently supported." ) );
-    }
+    virtual void addHatch( const DL_HatchData& ) override { ReportMsg( _( "DXF hatches not currently supported." ) ); }
 
-    virtual void addHatchLoop( const DL_HatchLoopData& ) override { }
-    virtual void addHatchEdge( const DL_HatchEdgeData& ) override { }
+    virtual void addHatchLoop( const DL_HatchLoopData& ) override {}
+    virtual void addHatchEdge( const DL_HatchEdgeData& ) override {}
 
-    virtual void addTrace( const DL_TraceData& ) override
-    {
-        ReportMsg( _( "DXF traces not currently supported." ) );
-    }
+    virtual void addTrace( const DL_TraceData& ) override { ReportMsg( _( "DXF traces not currently supported." ) ); }
 
     virtual void add3dFace( const DL_3dFaceData& ) override
     {
         ReportMsg( _( "DXF 3dfaces not currently supported." ) );
     }
 
-    virtual void addSolid( const DL_SolidData& ) override
-    {
-        ReportMsg( _( "DXF solids not currently supported." ) );
-    }
+    virtual void addSolid( const DL_SolidData& ) override { ReportMsg( _( "DXF solids not currently supported." ) ); }
 
-    virtual void addImage( const DL_ImageData& ) override
-    {
-        ReportMsg( _( "DXF images not currently supported." ) );
-    }
+    virtual void addImage( const DL_ImageData& ) override { ReportMsg( _( "DXF images not currently supported." ) ); }
     virtual void linkImage( const DL_ImageDefData& ) override {}
 
     // Eat these silently
-    virtual void addAttribute( const DL_AttributeData& ) override { }
-    virtual void addXRecord( const std::string& ) override { }
-    virtual void addXRecordString( int, const std::string& ) override { }
-    virtual void addXRecordReal( int, double ) override { }
-    virtual void addXRecordInt( int, int ) override { }
-    virtual void addXRecordBool( int, bool ) override { }
-    virtual void addXDataApp( const std::string& ) override { }
-    virtual void addXDataString( int, const std::string& ) override { }
-    virtual void addXDataReal( int, double ) override { }
-    virtual void addXDataInt( int, int ) override { }
+    virtual void addAttribute( const DL_AttributeData& ) override {}
+    virtual void addXRecord( const std::string& ) override {}
+    virtual void addXRecordString( int, const std::string& ) override {}
+    virtual void addXRecordReal( int, double ) override {}
+    virtual void addXRecordInt( int, int ) override {}
+    virtual void addXRecordBool( int, bool ) override {}
+    virtual void addXDataApp( const std::string& ) override {}
+    virtual void addXDataString( int, const std::string& ) override {}
+    virtual void addXDataReal( int, double ) override {}
+    virtual void addXDataInt( int, int ) override {}
 
     /**
      * Convert a native Unicode string into a DXF encoded string.
@@ -580,22 +554,22 @@ private:
     void writeMtext();
 
 private:
-    double      m_xOffset;           // X coord offset for conversion (in mm)
-    double      m_yOffset;           // Y coord offset for conversion (in mm)
-    double      m_defaultThickness;  // default line thickness for conversion (in mm)
-    int         m_brdLayer;          // The board layer to place imported DXF items
-    int         m_version;           // the dxf version, not used here
-    std::string m_codePage;          // The code page, not used here
-    bool        m_importAsFPShapes;  // Use footprint items instead of board items when true.
-                                     // true when the items are imported in the footprint editor
-    wxString    m_messages;          // messages generated during dxf file parsing.
-                                     // Each message ends by '\n'
-    DXF2BRD_ENTITY_DATA m_curr_entity;  // the current entity parameters when parsing a DXF entity
+    double      m_xOffset;             // X coord offset for conversion (in mm)
+    double      m_yOffset;             // Y coord offset for conversion (in mm)
+    double      m_defaultThickness;    // default line thickness for conversion (in mm)
+    int         m_brdLayer;            // The board layer to place imported DXF items
+    int         m_version;             // the dxf version, not used here
+    std::string m_codePage;            // The code page, not used here
+    bool        m_importAsFPShapes;    // Use footprint items instead of board items when true.
+                                       // true when the items are imported in the footprint editor
+    wxString m_messages;               // messages generated during dxf file parsing.
+                                       // Each message ends by '\n'
+    DXF2BRD_ENTITY_DATA m_curr_entity; // the current entity parameters when parsing a DXF entity
 
-    std::string m_mtextContent;      // Contents of MText.
+    std::string m_mtextContent; // Contents of MText.
 
-    double      m_minX, m_maxX;      // handles image size in mm
-    double      m_minY, m_maxY;      // handles image size in mm
+    double m_minX, m_maxX; // handles image size in mm
+    double m_minY, m_maxY; // handles image size in mm
 
     DXF_IMPORT_UNITS m_currentUnit;               // current unit during import
     int              m_importCoordinatePrecision; // current precision for linear units (points)
@@ -605,9 +579,9 @@ private:
 
     // List of layers as we import, used just to grab props for objects.
     std::vector<std::unique_ptr<DXF_IMPORT_LAYER>> m_layers;
-    std::vector<std::unique_ptr<DXF_IMPORT_BLOCK>> m_blocks;    // List of blocks as we import
-    std::vector<std::unique_ptr<DXF_IMPORT_STYLE>> m_styles;    // List of blocks as we import
-    DXF_IMPORT_BLOCK* m_currentBlock;
+    std::vector<std::unique_ptr<DXF_IMPORT_BLOCK>> m_blocks; // List of blocks as we import
+    std::vector<std::unique_ptr<DXF_IMPORT_STYLE>> m_styles; // List of blocks as we import
+    DXF_IMPORT_BLOCK*                              m_currentBlock;
 };
 
-#endif  // DXF2BRD_ITEMS_H
+#endif // DXF2BRD_ITEMS_H

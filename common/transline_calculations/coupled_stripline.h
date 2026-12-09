@@ -43,12 +43,32 @@ class COUPLED_STRIPLINE : public TRANSLINE_CALCULATION_BASE
 
 public:
     COUPLED_STRIPLINE() :
-            TRANSLINE_CALCULATION_BASE( { TCP::SKIN_DEPTH, TCP::Z0_E, TCP::Z0_O, TCP::Z_DIFF, TCP::Z_COMM,
-                                          TCP::COUPLING_K, TCP::PHYS_WIDTH, TCP::FREQUENCY, TCP::PHYS_LEN, TCP::H,
-                                          TCP::PHYS_S, TCP::T, TCP::EPSILONR, TCP::MUR, TCP::MURC, TCP::SIGMA,
-                                          TCP::TAND, TCP::ROUGH, TCP::ANG_L, TCP::STRIPLINE_A, TCP::ATTEN_COND_EVEN,
-                                          TCP::ATTEN_COND_ODD, TCP::ATTEN_DILECTRIC_EVEN, TCP::ATTEN_DILECTRIC_ODD,
-                                          TCP::DIELECTRIC_MODEL_SEL, TCP::EPSILONR_SPEC_FREQ } )
+            TRANSLINE_CALCULATION_BASE( { TCP::SKIN_DEPTH,
+                                          TCP::Z0_E,
+                                          TCP::Z0_O,
+                                          TCP::Z_DIFF,
+                                          TCP::Z_COMM,
+                                          TCP::COUPLING_K,
+                                          TCP::PHYS_WIDTH,
+                                          TCP::FREQUENCY,
+                                          TCP::PHYS_LEN,
+                                          TCP::H,
+                                          TCP::PHYS_S,
+                                          TCP::T,
+                                          TCP::EPSILONR,
+                                          TCP::MUR,
+                                          TCP::MURC,
+                                          TCP::SIGMA,
+                                          TCP::TAND,
+                                          TCP::ROUGH,
+                                          TCP::ANG_L,
+                                          TCP::STRIPLINE_A,
+                                          TCP::ATTEN_COND_EVEN,
+                                          TCP::ATTEN_COND_ODD,
+                                          TCP::ATTEN_DILECTRIC_EVEN,
+                                          TCP::ATTEN_DILECTRIC_ODD,
+                                          TCP::DIELECTRIC_MODEL_SEL,
+                                          TCP::EPSILONR_SPEC_FREQ } )
     {
     }
 

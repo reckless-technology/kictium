@@ -624,8 +624,7 @@ void BINARY_PARSER::parsePadStacks()
 
                 if( successorMetadata )
                 {
-                    metadataIndex = endCursor ? ( geometryIndex + 1 ) % layerSection->count
-                                              : geometryIndex + 1;
+                    metadataIndex = endCursor ? ( geometryIndex + 1 ) % layerSection->count : geometryIndex + 1;
 
                     if( metadataIndex >= layerSection->count
                         && !m_cursor.InBounds( layerTableStart + metadataIndex * layerRecordSize, layerRecordSize ) )

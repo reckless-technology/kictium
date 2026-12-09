@@ -40,15 +40,14 @@
 // However, currently non ASCII7 chars are nor correctly handled when printing messages
 // So we disable translations
 #if 0
-#include <wx/intl.h>    // for _() macro and wxGetTranslation()
+#include <wx/intl.h> // for _() macro and wxGetTranslation()
 #else
 #undef _
 #define _( x ) x
 #endif
 
 
-std::vector<std::pair<int, double>>
-SimplifyBitSequence( const std::vector<std::pair<int, double>>& bits )
+std::vector<std::pair<int, double>> SimplifyBitSequence( const std::vector<std::pair<int, double>>& bits )
 {
     std::vector<std::pair<int, double>> result;
     int                                 prevbit = -1;
@@ -159,9 +158,8 @@ bool KIBIS_FILE::Init( const IbisParser& aParser )
 }
 
 
-KIBIS_PIN::KIBIS_PIN( KIBIS& aTopLevel, const IbisComponentPin& aPin,
-                      const IbisComponentPackage& aPackage, IbisParser& aParser,
-                      KIBIS_COMPONENT* aParent, std::vector<KIBIS_MODEL>& aModels ) :
+KIBIS_PIN::KIBIS_PIN( KIBIS& aTopLevel, const IbisComponentPin& aPin, const IbisComponentPackage& aPackage,
+                      IbisParser& aParser, KIBIS_COMPONENT* aParent, std::vector<KIBIS_MODEL>& aModels ) :
         KIBIS_BASE( &aTopLevel ),
         m_Rpin( aTopLevel.m_Reporter ),
         m_Lpin( aTopLevel.m_Reporter ),
@@ -355,8 +353,7 @@ KIBIS_MODEL::KIBIS_MODEL( KIBIS& aTopLevel, const IbisModel& aSource, IbisParser
             const IbisSubmodel& submodelSource = it->second;
 
             // For now, we only support static mode dynamic clamp submodels.
-            if( submodelSource.m_type != IBIS_SUBMODEL_TYPE::DYNAMIC_CLAMP
-                || !submodelSource.m_VtriggerR.isNA()
+            if( submodelSource.m_type != IBIS_SUBMODEL_TYPE::DYNAMIC_CLAMP || !submodelSource.m_VtriggerR.isNA()
                 || !submodelSource.m_VtriggerF.isNA() )
             {
                 break;
@@ -370,8 +367,7 @@ KIBIS_MODEL::KIBIS_MODEL( KIBIS& aTopLevel, const IbisModel& aSource, IbisParser
 }
 
 
-KIBIS_COMPONENT::KIBIS_COMPONENT( KIBIS& aTopLevel, const IbisComponent& aSource,
-                                  IbisParser& aParser ) :
+KIBIS_COMPONENT::KIBIS_COMPONENT( KIBIS& aTopLevel, const IbisComponent& aSource, IbisParser& aParser ) :
         KIBIS_BASE( &aTopLevel )
 {
     bool status = true;
@@ -384,16 +380,14 @@ KIBIS_COMPONENT::KIBIS_COMPONENT( KIBIS& aTopLevel, const IbisComponent& aSource
         if( iPin.m_dummy )
             continue;
 
-        KIBIS_PIN kPin( aTopLevel, iPin, aSource.m_package, aParser, nullptr,
-                        m_topLevel->m_models );
+        KIBIS_PIN kPin( aTopLevel, iPin, aSource.m_package, aParser, nullptr, m_topLevel->m_models );
         status &= kPin.m_valid;
         m_pins.push_back( kPin );
     }
 
     for( const IbisComponentSeriesPinMapping& iPair : aSource.m_seriesPinMappings )
     {
-        m_seriesPinMappings.push_back( { iPair.m_pin1, iPair.m_pin2, iPair.m_modelName,
-                                         iPair.m_functionTableGroup } );
+        m_seriesPinMappings.push_back( { iPair.m_pin1, iPair.m_pin2, iPair.m_modelName, iPair.m_functionTableGroup } );
     }
 
     m_valid = status;
@@ -455,8 +449,7 @@ std::vector<std::pair<IbisWaveform*, IbisWaveform*>> KIBIS_MODEL::waveformPairs(
 
             if( wf1->m_R_fixture == wf2->m_R_fixture && wf1->m_L_fixture == wf2->m_L_fixture
                 && wf1->m_C_fixture == wf2->m_C_fixture && wf1->m_V_fixture == wf2->m_V_fixture
-                && wf1->m_V_fixture_min == wf2->m_V_fixture_min
-                && wf1->m_V_fixture_max == wf2->m_V_fixture_max )
+                && wf1->m_V_fixture_min == wf2->m_V_fixture_min && wf1->m_V_fixture_max == wf2->m_V_fixture_max )
             {
                 pairs.emplace_back( wf1, wf2 );
             }
@@ -569,9 +562,8 @@ std::string KIBIS_MODEL::SpiceDie( const KIBIS_PARAMETER& aParam, int aIndex, bo
 }
 
 
-std::string KIBIS_MODEL::SpiceSeriesDie( const KIBIS_PARAMETER& aParam, int aIndex,
-                                         const std::string& aPort1, const std::string& aPort2,
-                                         const IbisSeriesData& aData,
+std::string KIBIS_MODEL::SpiceSeriesDie( const KIBIS_PARAMETER& aParam, int aIndex, const std::string& aPort1,
+                                         const std::string& aPort2, const IbisSeriesData& aData,
                                          const std::string& aGate ) const
 {
     std::string result;
@@ -580,7 +572,7 @@ std::string KIBIS_MODEL::SpiceSeriesDie( const KIBIS_PARAMETER& aParam, int aInd
 
     // Gated arms terminate at ARM_OUT; a parametric resistor bridges it to
     // aPort2 with ~mΩ when aGate ~= 1 and ~TΩ when ~= 0.
-    const bool gated = !aGate.empty();
+    const bool  gated = !aGate.empty();
     std::string p2 = gated ? ( "ARM_OUT" + idx ) : aPort2;
 
     if( !aData.m_Rseries.isNA() )
@@ -606,7 +598,7 @@ std::string KIBIS_MODEL::SpiceSeriesDie( const KIBIS_PARAMETER& aParam, int aInd
     if( !aData.m_Cseries.isNA() )
     {
         std::string node1 = aPort1;
-        int subnode = 0;
+        int         subnode = 0;
 
         if( !aData.m_RcSeries.isNA() )
         {
@@ -651,7 +643,7 @@ std::string KIBIS_MODEL::SpiceSeriesDie( const KIBIS_PARAMETER& aParam, int aInd
 
     // BIRD 41.8 §5: ids = Ids(Vgs, Vds_fixed) × vds / Vds_fixed.
     // Vgs = m_voltageRange[supply] − min(V(P1), V(P2)).
-    int mIdx = 0;
+    int          mIdx = 0;
     const double vcc = m_voltageRange.value[corner];
 
     for( const IbisMosfetEntry& mosfet : aData.m_seriesMosfet )
@@ -660,8 +652,7 @@ std::string KIBIS_MODEL::SpiceSeriesDie( const KIBIS_PARAMETER& aParam, int aInd
             continue;
 
         std::string suffix = idx + "_" + std::to_string( mIdx++ );
-        std::string tableExpr = "pwl(" + doubleToString( vcc ) + "-min(v(" + aPort1 + "),v("
-                                + aPort2 + "))";
+        std::string tableExpr = "pwl(" + doubleToString( vcc ) + "-min(v(" + aPort1 + "),v(" + aPort2 + "))";
 
         for( const IVtableEntry& e : mosfet.m_table.m_entries )
         {
@@ -674,8 +665,7 @@ std::string KIBIS_MODEL::SpiceSeriesDie( const KIBIS_PARAMETER& aParam, int aInd
         tableExpr += ")";
 
         result += "B_M" + suffix + " " + aPort1 + " " + p2 + " i = ";
-        result += "(" + tableExpr + ") * (v(" + aPort1 + "," + p2 + ") / "
-                  + doubleToString( mosfet.m_Vds ) + ")";
+        result += "(" + tableExpr + ") * (v(" + aPort1 + "," + p2 + ") / " + doubleToString( mosfet.m_Vds ) + ")";
         result += "\n";
     }
 
@@ -761,10 +751,10 @@ std::string KIBIS_MODEL::generateSquareWave( const std::string& aNode1, const st
     IbisWaveform risingWF = TrimWaveform( *( aPair.first ) );
     IbisWaveform fallingWF = TrimWaveform( *( aPair.second ) );
 
-    double deltaR = risingWF.m_table.m_entries.back().V.value[supply]
-                    - risingWF.m_table.m_entries.at( 0 ).V.value[supply];
-    double deltaF = fallingWF.m_table.m_entries.back().V.value[supply]
-                    - fallingWF.m_table.m_entries.at( 0 ).V.value[supply];
+    double deltaR =
+            risingWF.m_table.m_entries.back().V.value[supply] - risingWF.m_table.m_entries.at( 0 ).V.value[supply];
+    double deltaF =
+            fallingWF.m_table.m_entries.back().V.value[supply] - fallingWF.m_table.m_entries.at( 0 ).V.value[supply];
 
     // Ideally, delta should be equal to zero.
     // It can be different from zero if the falling waveform does not start were the rising one ended.
@@ -780,7 +770,7 @@ std::string KIBIS_MODEL::generateSquareWave( const std::string& aNode1, const st
         double        timing = bit.second;
 
 
-        if ( bit.first != prevBit )
+        if( bit.first != prevBit )
         {
             if( bit.first == 1 )
                 WF = &risingWF;
@@ -831,7 +821,7 @@ std::string KIBIS_MODEL::generateSquareWave( const std::string& aNode1, const st
     simul += aNode2;
     simul += " v=(";
 
-    for( int ii: stimuliIndex )
+    for( int ii : stimuliIndex )
     {
         simul += " v( stimuli";
         simul += std::to_string( ii );
@@ -853,7 +843,7 @@ std::string KIBIS_MODEL::generateSquareWave( const std::string& aNode1, const st
 std::string KIBIS_PIN::addDie( KIBIS_MODEL& aModel, const KIBIS_PARAMETER& aParam, int aIndex )
 {
     const IBIS_CORNER supply = aParam.m_supply;
-    std::string simul;
+    std::string       simul;
 
     std::string GC_GND = "GC_GND";
     std::string PC_PWR = "PC_PWR";
@@ -987,12 +977,11 @@ void KIBIS_PIN::getKuKdFromFile( const std::string& aSimul )
 }
 
 
-std::string KIBIS_PIN::KuKdDriver( KIBIS_MODEL&                                   aModel,
-                                   const std::pair<IbisWaveform*, IbisWaveform*>& aPair,
+std::string KIBIS_PIN::KuKdDriver( KIBIS_MODEL& aModel, const std::pair<IbisWaveform*, IbisWaveform*>& aPair,
                                    const KIBIS_PARAMETER& aParam, int aIndex )
 {
-    IBIS_CORNER    supply = aParam.m_supply;
-    IBIS_CORNER    ccomp = aParam.m_Ccomp;
+    IBIS_CORNER     supply = aParam.m_supply;
+    IBIS_CORNER     ccomp = aParam.m_Ccomp;
     KIBIS_WAVEFORM* wave = aParam.m_waveform;
 
     std::string simul = "";
@@ -1007,8 +996,7 @@ std::string KIBIS_PIN::KuKdDriver( KIBIS_MODEL&                                 
 
     simul += "Vdummy 2 PIN 0\n";
 
-    if( ( aPair.first->m_R_dut != 0 ) || ( aPair.first->m_L_dut != 0 )
-        || ( aPair.first->m_C_dut != 0 ) )
+    if( ( aPair.first->m_R_dut != 0 ) || ( aPair.first->m_L_dut != 0 ) || ( aPair.first->m_C_dut != 0 ) )
     {
         Report( _( "Kibis does not support DUT values yet. "
                    "https://ibis.org/summits/nov16a/chen.pdf" ),
@@ -1052,8 +1040,7 @@ std::string KIBIS_PIN::KuKdDriver( KIBIS_MODEL&                                 
     }
     case KIBIS_WAVEFORM_TYPE::NONE:
     case KIBIS_WAVEFORM_TYPE::HIGH_Z:
-    default:
-        break;
+    default: break;
     }
 
     simul += addDie( aModel, aParam, 0 );
@@ -1063,9 +1050,8 @@ std::string KIBIS_PIN::KuKdDriver( KIBIS_MODEL&                                 
 }
 
 
-void KIBIS_PIN::getKuKdOneWaveform( KIBIS_MODEL&                                   aModel,
-                                    const std::pair<IbisWaveform*, IbisWaveform*>& aPair,
-                                    const KIBIS_PARAMETER&                         aParam )
+void KIBIS_PIN::getKuKdOneWaveform( KIBIS_MODEL& aModel, const std::pair<IbisWaveform*, IbisWaveform*>& aPair,
+                                    const KIBIS_PARAMETER& aParam )
 {
     IBIS_CORNER           supply = aParam.m_supply;
     const KIBIS_WAVEFORM* wave = aParam.m_waveform;
@@ -1115,8 +1101,7 @@ void KIBIS_PIN::getKuKdOneWaveform( KIBIS_MODEL&                                
 
         if( aModel.HasPullup() && aModel.HasPulldown() )
         {
-            Report( _( "Model has only one waveform pair, reduced accuracy" ),
-                    RPT_SEVERITY_WARNING );
+            Report( _( "Model has only one waveform pair, reduced accuracy" ), RPT_SEVERITY_WARNING );
             simul += "Bku KU 0 v=( (i(VmeasIout)-i(VmeasPC)-i(VmeasGC)-i(VmeasPD) "
                      ")/(i(VmeasPU)-i(VmeasPD)))\n";
             simul += "Bkd KD 0 v=(1-v(KU))\n";
@@ -1152,8 +1137,7 @@ void KIBIS_PIN::getKuKdOneWaveform( KIBIS_MODEL&                                
         case KIBIS_WAVEFORM_TYPE::HIGH_Z:
         case KIBIS_WAVEFORM_TYPE::STUCK_LOW:
         case KIBIS_WAVEFORM_TYPE::STUCK_HIGH:
-        default:
-            simul += ".tran 0.5 1 \n"; //
+        default: simul += ".tran 0.5 1 \n"; //
         }
 
         //simul += ".dc Vpin -5 5 0.1\n";
@@ -1235,8 +1219,7 @@ void KIBIS_PIN::getKuKdNoWaveform( KIBIS_MODEL& aModel, const KIBIS_PARAMETER& a
 }
 
 
-void KIBIS_PIN::getKuKdTwoWaveforms( KIBIS_MODEL&                                   aModel,
-                                     const std::pair<IbisWaveform*, IbisWaveform*>& aPair1,
+void KIBIS_PIN::getKuKdTwoWaveforms( KIBIS_MODEL& aModel, const std::pair<IbisWaveform*, IbisWaveform*>& aPair1,
                                      const std::pair<IbisWaveform*, IbisWaveform*>& aPair2,
                                      const KIBIS_PARAMETER&                         aParam )
 {
@@ -1309,16 +1292,14 @@ void KIBIS_PIN::getKuKdTwoWaveforms( KIBIS_MODEL&                               
 
         if( aModel.HasPullup() && aModel.HasPulldown() )
         {
-            simul +=
-                    "Bku KU 0 v=(  ( i(VmeasPD1) * ( i(VmeasIout0) + i(VmeasPC0) + i(VmeasGC0) ) - "
-                    "i(VmeasPD0) * ( i(VmeasIout1) + i(VmeasPC1) + i(VmeasGC1) )  )/ ( i(VmeasPU1) "
-                    "* "
-                    "i(VmeasPD0) - i(VmeasPU0) * i(VmeasPD1)  ) )\n";
-            simul +=
-                    "Bkd KD 0 v=(  ( i(VmeasPU1) * ( i(VmeasIout0) + i(VmeasPC0) + i(VmeasGC0) ) - "
-                    "i(VmeasPU0) * ( i(VmeasIout1) + i(VmeasPC1) + i(VmeasGC1) )  )/ ( i(VmeasPD1) "
-                    "* "
-                    "i(VmeasPU0) - i(VmeasPD0) * i(VmeasPU1)  ) )\n";
+            simul += "Bku KU 0 v=(  ( i(VmeasPD1) * ( i(VmeasIout0) + i(VmeasPC0) + i(VmeasGC0) ) - "
+                     "i(VmeasPD0) * ( i(VmeasIout1) + i(VmeasPC1) + i(VmeasGC1) )  )/ ( i(VmeasPU1) "
+                     "* "
+                     "i(VmeasPD0) - i(VmeasPU0) * i(VmeasPD1)  ) )\n";
+            simul += "Bkd KD 0 v=(  ( i(VmeasPU1) * ( i(VmeasIout0) + i(VmeasPC0) + i(VmeasGC0) ) - "
+                     "i(VmeasPU0) * ( i(VmeasIout1) + i(VmeasPC1) + i(VmeasGC1) )  )/ ( i(VmeasPD1) "
+                     "* "
+                     "i(VmeasPU0) - i(VmeasPD0) * i(VmeasPU1)  ) )\n";
             //simul += "Bkd KD 0 v=(1-v(KU))\n";
         }
 
@@ -1358,8 +1339,7 @@ void KIBIS_PIN::getKuKdTwoWaveforms( KIBIS_MODEL&                               
         case KIBIS_WAVEFORM_TYPE::HIGH_Z:
         case KIBIS_WAVEFORM_TYPE::STUCK_LOW:
         case KIBIS_WAVEFORM_TYPE::STUCK_HIGH:
-        default:
-            simul += ".tran 0.5 1 \n"; //
+        default: simul += ".tran 0.5 1 \n"; //
         }
 
         //simul += ".dc Vpin -5 5 0.1\n";
@@ -1432,8 +1412,7 @@ bool KIBIS_PIN::writeSpiceDriver( std::string& aDest, const std::string& aName, 
         {
             if( accuracy > KIBIS_ACCURACY::LEVEL_0 )
             {
-                Report( _( "Model has no waveform pair, using [Ramp] instead, poor accuracy" ),
-                        RPT_SEVERITY_INFO );
+                Report( _( "Model has no waveform pair, using [Ramp] instead, poor accuracy" ), RPT_SEVERITY_INFO );
             }
 
             getKuKdNoWaveform( aModel, aParam );
@@ -1446,8 +1425,7 @@ bool KIBIS_PIN::writeSpiceDriver( std::string& aDest, const std::string& aName, 
         {
             if( wfPairs.size() > 2 )
             {
-                Report( _( "Model has more than 2 waveform pairs, using the first two." ),
-                        RPT_SEVERITY_WARNING );
+                Report( _( "Model has more than 2 waveform pairs, using the first two." ), RPT_SEVERITY_WARNING );
             }
 
             getKuKdTwoWaveforms( aModel, wfPairs.at( 0 ), wfPairs.at( 1 ), aParam );
@@ -1486,11 +1464,9 @@ bool KIBIS_PIN::writeSpiceDriver( std::string& aDest, const std::string& aName, 
         break;
     }
     default:
-        if( aModel.m_type == IBIS_MODEL_TYPE::SERIES
-            || aModel.m_type == IBIS_MODEL_TYPE::SERIES_SWITCH )
+        if( aModel.m_type == IBIS_MODEL_TYPE::SERIES || aModel.m_type == IBIS_MODEL_TYPE::SERIES_SWITCH )
         {
-            Report( _( "Series and Series_switch models are passive devices, not drivers." ),
-                    RPT_SEVERITY_ERROR );
+            Report( _( "Series and Series_switch models are passive devices, not drivers." ), RPT_SEVERITY_ERROR );
         }
         else
         {
@@ -1551,8 +1527,7 @@ bool KIBIS_PIN::writeSpiceDevice( std::string& aDest, const std::string& aName, 
 
         if( !partner )
         {
-            Report( _( "Series model has no [Series Pin Mapping] partner pin." ),
-                    RPT_SEVERITY_ERROR );
+            Report( _( "Series model has no [Series Pin Mapping] partner pin." ), RPT_SEVERITY_ERROR );
             status = false;
             break;
         }
@@ -1567,8 +1542,8 @@ bool KIBIS_PIN::writeSpiceDevice( std::string& aDest, const std::string& aName, 
         if( aModel.m_type == IBIS_MODEL_TYPE::SERIES_SWITCH )
             result += ".param SW_STATE=1\n";
 
-        auto emitPinParasitics = [&]( const std::string& aSuffix, const KIBIS_PIN& aPin,
-                                      const std::string& aPin_ext, const std::string& aDie )
+        auto emitPinParasitics = [&]( const std::string& aSuffix, const KIBIS_PIN& aPin, const std::string& aPin_ext,
+                                      const std::string& aDie )
         {
             std::string n1 = "n_pin" + aSuffix;
             result += "RPIN" + aSuffix + " " + n1 + " " + aPin_ext + " ";
@@ -1591,10 +1566,8 @@ bool KIBIS_PIN::writeSpiceDevice( std::string& aDest, const std::string& aName, 
         }
         else
         {
-            result += aModel.SpiceSeriesDie( aParam, 1, "DIE_A", "DIE_B", aModel.m_seriesOn,
-                                             "SW_STATE" );
-            result += aModel.SpiceSeriesDie( aParam, 2, "DIE_A", "DIE_B", aModel.m_seriesOff,
-                                             "(1 - SW_STATE)" );
+            result += aModel.SpiceSeriesDie( aParam, 1, "DIE_A", "DIE_B", aModel.m_seriesOn, "SW_STATE" );
+            result += aModel.SpiceSeriesDie( aParam, 2, "DIE_A", "DIE_B", aModel.m_seriesOff, "(1 - SW_STATE)" );
         }
 
         result += "\n.ENDS DEVICE\n\n";
@@ -1602,19 +1575,17 @@ bool KIBIS_PIN::writeSpiceDevice( std::string& aDest, const std::string& aName, 
         aDest = std::move( result );
         break;
     }
-    default:
-        Report( _( "Invalid model type for a device" ), RPT_SEVERITY_ERROR );
-        status = false;
+    default: Report( _( "Invalid model type for a device" ), RPT_SEVERITY_ERROR ); status = false;
     }
 
     return status;
 }
 
 
-bool KIBIS_PIN::writeSpiceDiffDriver( std::string& aDest, const std::string& aName,
-                                      KIBIS_MODEL& aModel, const KIBIS_PARAMETER& aParam )
+bool KIBIS_PIN::writeSpiceDiffDriver( std::string& aDest, const std::string& aName, KIBIS_MODEL& aModel,
+                                      const KIBIS_PARAMETER& aParam )
 {
-    bool status = true;
+    bool            status = true;
     KIBIS_WAVEFORM* wave = aParam.m_waveform;
 
     if( !wave )
@@ -1648,8 +1619,8 @@ bool KIBIS_PIN::writeSpiceDiffDriver( std::string& aDest, const std::string& aNa
 }
 
 
-bool KIBIS_PIN::writeSpiceDiffDevice( std::string& aDest, const std::string& aName,
-                                      KIBIS_MODEL& aModel, const KIBIS_PARAMETER& aParam )
+bool KIBIS_PIN::writeSpiceDiffDevice( std::string& aDest, const std::string& aName, KIBIS_MODEL& aModel,
+                                      const KIBIS_PARAMETER& aParam )
 {
     bool status = true;
 
@@ -1761,17 +1732,17 @@ std::vector<std::pair<int, double>> KIBIS_WAVEFORM_RECTANGULAR::GenerateBitSeque
 std::vector<std::pair<int, double>> KIBIS_WAVEFORM_PRBS::GenerateBitSequence() const
 {
     std::vector<std::pair<int, double>> bitSequence;
-    uint8_t polynomial = 0b1100000;
+    uint8_t                             polynomial = 0b1100000;
     //1100000 = x^7+x^6+1
     //10100 = x^5+x^3+1
     //110 = x^3+x^2+1
     uint8_t seed = 0x12; // Any non zero state
     uint8_t lfsr = seed;
 
-    if ( m_bitrate == 0 )
+    if( m_bitrate == 0 )
         return bitSequence;
 
-    double period = 1/m_bitrate;
+    double period = 1 / m_bitrate;
     double t = 0;
 
     wxASSERT( m_bits > 0 );
@@ -1784,18 +1755,17 @@ std::vector<std::pair<int, double>> KIBIS_WAVEFORM_PRBS::GenerateBitSequence() c
         bitSequence.emplace_back( ( static_cast<uint8_t>( inverted ) ^ lsb ? 1 : 0 ), t );
         lfsr = lfsr >> 1;
 
-        if ( lsb )
+        if( lsb )
             lfsr ^= polynomial;
 
         t += period;
 
-    } while ( ++bits < m_bits );
+    } while( ++bits < m_bits );
 
     return bitSequence;
 }
 
-bool KIBIS_WAVEFORM_RECTANGULAR::Check( const IbisWaveform* aRisingWf,
-                                        const IbisWaveform* aFallingWf ) const
+bool KIBIS_WAVEFORM_RECTANGULAR::Check( const IbisWaveform* aRisingWf, const IbisWaveform* aFallingWf ) const
 {
     bool status = true;
 
@@ -1841,8 +1811,7 @@ bool KIBIS_WAVEFORM_RECTANGULAR::Check( const IbisWaveform* aRisingWf,
 }
 
 
-bool KIBIS_WAVEFORM_RECTANGULAR::Check( const dvdtTypMinMax& aRisingRp,
-                                        const dvdtTypMinMax& aFallingRp ) const
+bool KIBIS_WAVEFORM_RECTANGULAR::Check( const dvdtTypMinMax& aRisingRp, const dvdtTypMinMax& aFallingRp ) const
 {
     bool status = true;
 
@@ -1884,8 +1853,7 @@ bool KIBIS_WAVEFORM_RECTANGULAR::Check( const dvdtTypMinMax& aRisingRp,
 }
 
 
-bool KIBIS_WAVEFORM_PRBS::Check( const dvdtTypMinMax& aRisingRp,
-                                 const dvdtTypMinMax& aFallingRp ) const
+bool KIBIS_WAVEFORM_PRBS::Check( const dvdtTypMinMax& aRisingRp, const dvdtTypMinMax& aFallingRp ) const
 {
     bool status = true;
 
@@ -1902,12 +1870,12 @@ bool KIBIS_WAVEFORM_PRBS::Check( const dvdtTypMinMax& aRisingRp,
     }
 
     if( m_bitrate
-        && ( ( 1 / m_bitrate ) < ( aRisingRp.value[IBIS_CORNER::TYP].m_dt / 0.6
-                                   + aFallingRp.value[IBIS_CORNER::TYP].m_dt / 0.6 ) )
-        && ( ( 1 / m_bitrate ) < ( aRisingRp.value[IBIS_CORNER::TYP].m_dt / 0.6
-                                   + aFallingRp.value[IBIS_CORNER::TYP].m_dt / 0.6 ) )
-        && ( ( 1 / m_bitrate ) < ( aRisingRp.value[IBIS_CORNER::TYP].m_dt / 0.6
-                                   + aFallingRp.value[IBIS_CORNER::TYP].m_dt / 0.6 ) ) )
+        && ( ( 1 / m_bitrate )
+             < ( aRisingRp.value[IBIS_CORNER::TYP].m_dt / 0.6 + aFallingRp.value[IBIS_CORNER::TYP].m_dt / 0.6 ) )
+        && ( ( 1 / m_bitrate )
+             < ( aRisingRp.value[IBIS_CORNER::TYP].m_dt / 0.6 + aFallingRp.value[IBIS_CORNER::TYP].m_dt / 0.6 ) )
+        && ( ( 1 / m_bitrate )
+             < ( aRisingRp.value[IBIS_CORNER::TYP].m_dt / 0.6 + aFallingRp.value[IBIS_CORNER::TYP].m_dt / 0.6 ) ) )
     {
         status = false;
         Report( _( "Bitrate is too high for rising / falling edges" ), RPT_SEVERITY_ERROR );
@@ -1916,8 +1884,7 @@ bool KIBIS_WAVEFORM_PRBS::Check( const dvdtTypMinMax& aRisingRp,
     return status;
 }
 
-bool KIBIS_WAVEFORM_PRBS::Check( const IbisWaveform* aRisingWf,
-                                 const IbisWaveform* aFallingWf ) const
+bool KIBIS_WAVEFORM_PRBS::Check( const IbisWaveform* aRisingWf, const IbisWaveform* aFallingWf ) const
 {
     bool status = true;
 
@@ -1934,8 +1901,7 @@ bool KIBIS_WAVEFORM_PRBS::Check( const IbisWaveform* aRisingWf,
     }
 
     if( m_bitrate && aRisingWf && aFallingWf
-        && ( ( 1 / m_bitrate ) < ( aRisingWf->m_table.m_entries.back().t
-                                   + aFallingWf->m_table.m_entries.back().t ) ) )
+        && ( ( 1 / m_bitrate ) < ( aRisingWf->m_table.m_entries.back().t + aFallingWf->m_table.m_entries.back().t ) ) )
     {
         status = false;
         Report( _( "Bitrate could be too high for rising / falling edges" ), RPT_SEVERITY_WARNING );

@@ -63,10 +63,7 @@ public:
         return SHAPE::Collide( aShape, aClearance, aActual, aLocation );
     }
 
-    const std::vector<SHAPE*>& Shapes() const
-    {
-        return m_shapes;
-    }
+    const std::vector<SHAPE*>& Shapes() const { return m_shapes; }
 
     const BOX2I BBox( int aClearance = 0 ) const override;
 
@@ -116,34 +113,19 @@ public:
         m_dirty = true;
     }
 
-    bool Empty() const
-    {
-        return m_shapes.empty();
-    }
+    bool Empty() const { return m_shapes.empty(); }
 
-    int Size() const
-    {
-        return (int) m_shapes.size();
-    }
+    int Size() const { return (int) m_shapes.size(); }
 
     void Rotate( const EDA_ANGLE& aAngle, const VECTOR2I& aCenter = { 0, 0 } ) override;
 
     bool IsSolid() const override;
 
-    SHAPE* UniqueSubshape() const
-    {
-        return m_shapes.size() != 1 ? nullptr : m_shapes[0];
-    }
+    SHAPE* UniqueSubshape() const { return m_shapes.size() != 1 ? nullptr : m_shapes[0]; }
 
-    virtual bool HasIndexableSubshapes() const override
-    {
-        return true;
-    }
+    virtual bool HasIndexableSubshapes() const override { return true; }
 
-    virtual size_t GetIndexableSubshapeCount() const override
-    {
-        return m_shapes.size();
-    }
+    virtual size_t GetIndexableSubshapeCount() const override { return m_shapes.size(); }
 
     virtual void GetIndexableSubshapes( std::vector<const SHAPE*>& aSubshapes ) const override
     {
@@ -152,8 +134,7 @@ public:
         std::copy( m_shapes.begin(), m_shapes.end(), std::back_inserter( aSubshapes ) );
     }
 
-    void TransformToPolygon( SHAPE_POLY_SET& aBuffer, int aError,
-                             ERROR_LOC aErrorLoc ) const override;
+    void TransformToPolygon( SHAPE_POLY_SET& aBuffer, int aError, ERROR_LOC aErrorLoc ) const override;
 
 private:
     BOX2I               m_cachedBBox;

@@ -31,7 +31,7 @@ BOOST_AUTO_TEST_SUITE( SchDiffCanvasContext )
 BOOST_AUTO_TEST_CASE( ForcedPainterColorIgnoresSchematicLayerColors )
 {
     const KIGFX::COLOR4D changeColor( 0.38, 0.38, 0.38, 0.42 );
-    SCH_RENDER_SETTINGS settings;
+    SCH_RENDER_SETTINGS  settings;
     ConfigureSchDiffContextRenderSettings( settings, changeColor );
 
     // Unchanged schematic renders a single neutral grey, so real per-layer colors

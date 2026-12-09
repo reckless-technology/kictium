@@ -54,7 +54,7 @@ PANEL_COLOR_SETTINGS::PANEL_COLOR_SETTINGS( wxWindow* aParent ) :
     m_btnOpenFolder->SetLabel( _( "Reveal Themes in Finder" ) );
 
     // Simple border is too dark on OSX
-    m_colorsListWindow->SetWindowStyle( wxBORDER_SUNKEN|wxVSCROLL );
+    m_colorsListWindow->SetWindowStyle( wxBORDER_SUNKEN | wxVSCROLL );
 #endif
 
     m_cbTheme->SetMinSize( FromDIP( m_cbTheme->GetMinSize() ) );
@@ -78,7 +78,7 @@ void PANEL_COLOR_SETTINGS::ResetPanel()
 
     for( const std::pair<const int, COLOR_SWATCH*>& pair : m_swatches )
     {
-        int           layer  = pair.first;
+        int           layer = pair.first;
         COLOR_SWATCH* button = pair.second;
 
         COLOR4D defaultColor = m_currentSettings->GetDefaultColor( layer );
@@ -131,7 +131,7 @@ void PANEL_COLOR_SETTINGS::OnThemeChanged( wxCommandEvent& event [[maybe_unused]
         return;
     }
 
-    if( idx == (int)m_cbTheme->GetCount() - 1 )
+    if( idx == (int) m_cbTheme->GetCount() - 1 )
     {
         // New Theme...
 
@@ -139,14 +139,13 @@ void PANEL_COLOR_SETTINGS::OnThemeChanged( wxCommandEvent& event [[maybe_unused]
             return;
 
         FOOTPRINT_NAME_VALIDATOR themeNameValidator;
-        wxTextEntryDialog dlg( wxGetTopLevelParent( this ), _( "New theme name:" ),
-                               _( "Add Color Theme" ) );
+        wxTextEntryDialog        dlg( wxGetTopLevelParent( this ), _( "New theme name:" ), _( "Add Color Theme" ) );
         dlg.SetTextValidator( themeNameValidator );
 
         if( dlg.ShowModal() != wxID_OK )
             return;
 
-        wxString themeName = dlg.GetValue();
+        wxString   themeName = dlg.GetValue();
         wxFileName fn( themeName + wxT( ".json" ) );
         fn.SetPath( SETTINGS_MANAGER::GetColorSettingsPath() );
 
@@ -235,8 +234,8 @@ void PANEL_COLOR_SETTINGS::updateSwatches()
 
 void PANEL_COLOR_SETTINGS::createThemeList( const wxString& aCurrent )
 {
-    int width    = 0;
-    int height   = 0;
+    int width = 0;
+    int height = 0;
 
     m_cbTheme->GetTextExtent( _( "New Theme..." ), &width, &height );
     int minwidth = width;
@@ -277,13 +276,13 @@ void PANEL_COLOR_SETTINGS::createSwatch( int aLayer, const wxString& aName )
 
     COLOR_SETTINGS* selected = themeAt( m_cbTheme->GetSelection() );
 
-    int             id = FIRST_BUTTON_ID + aLayer;
-    COLOR4D         defaultColor    = selected->GetDefaultColor( aLayer );
-    COLOR4D         color           = m_currentSettings->GetColor( aLayer );
-    COLOR4D         backgroundColor = m_currentSettings->GetColor( m_backgroundLayer );
+    int     id = FIRST_BUTTON_ID + aLayer;
+    COLOR4D defaultColor = selected->GetDefaultColor( aLayer );
+    COLOR4D color = m_currentSettings->GetColor( aLayer );
+    COLOR4D backgroundColor = m_currentSettings->GetColor( m_backgroundLayer );
 
-    COLOR_SWATCH* swatch = new COLOR_SWATCH( m_colorsListWindow, color, id, backgroundColor,
-                                             defaultColor, SWATCH_MEDIUM );
+    COLOR_SWATCH* swatch =
+            new COLOR_SWATCH( m_colorsListWindow, color, id, backgroundColor, defaultColor, SWATCH_MEDIUM );
     swatch->SetForegroundColour( wxSystemSettings::GetColour( wxSYS_COLOUR_WINDOW ) );
 
     // Display the swatches in the left column and the layer name in the right column
@@ -292,7 +291,7 @@ void PANEL_COLOR_SETTINGS::createSwatch( int aLayer, const wxString& aName )
     m_colorsGridSizer->Add( swatch, 0, wxALIGN_CENTER_VERTICAL | wxALL, 3 );
     m_colorsGridSizer->Add( label, 0, wxALIGN_CENTER_VERTICAL | wxALIGN_LEFT | wxLEFT, 5 );
 
-    m_labels[aLayer]   = label;
+    m_labels[aLayer] = label;
     m_swatches[aLayer] = swatch;
 
     swatch->Bind( wxEVT_RIGHT_DOWN,
@@ -315,8 +314,8 @@ void PANEL_COLOR_SETTINGS::ShowColorContextMenu( wxMouseEvent& aEvent [[maybe_un
 
         wxCHECK_RET( selected, wxT( "Invalid color theme selected" ) );
 
-        COLOR4D current  = m_currentSettings->GetColor( aLayer );
-        COLOR4D saved    = selected->GetColor( aLayer );
+        COLOR4D current = m_currentSettings->GetColor( aLayer );
+        COLOR4D saved = selected->GetColor( aLayer );
         bool    readOnly = m_currentSettings->IsReadOnly();
 
         wxMenu menu;
@@ -330,26 +329,19 @@ void PANEL_COLOR_SETTINGS::ShowColorContextMenu( wxMouseEvent& aEvent [[maybe_un
             KIUI::AddMenuItem( &menu, ID_REVERT, _( "Revert to saved color" ), KiBitmap( BITMAPS::undo ) );
 
         menu.Bind( wxEVT_COMMAND_MENU_SELECTED,
-                [&]( wxCommandEvent& aCmd )
-                {
-                    switch( aCmd.GetId() )
-                    {
-                    case ID_COPY:
-                        m_copied = current;
-                        break;
+                   [&]( wxCommandEvent& aCmd )
+                   {
+                       switch( aCmd.GetId() )
+                       {
+                       case ID_COPY: m_copied = current; break;
 
-                    case ID_PASTE:
-                        updateColor( aLayer, m_copied );
-                        break;
+                       case ID_PASTE: updateColor( aLayer, m_copied ); break;
 
-                    case ID_REVERT:
-                        updateColor( aLayer, saved );
-                        break;
+                       case ID_REVERT: updateColor( aLayer, saved ); break;
 
-                    default:
-                        aCmd.Skip();
-                    }
-                } );
+                       default: aCmd.Skip();
+                       }
+                   } );
 
         PopupMenu( &menu );
     }
@@ -410,7 +402,7 @@ bool PANEL_COLOR_SETTINGS::saveCurrentTheme( bool aValidate )
 }
 
 
-wxString PANEL_COLOR_SETTINGS::GetSettingsDropdownName(COLOR_SETTINGS* aSettings)
+wxString PANEL_COLOR_SETTINGS::GetSettingsDropdownName( COLOR_SETTINGS* aSettings )
 {
     wxString name = aSettings->GetName();
 

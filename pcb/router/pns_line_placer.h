@@ -36,7 +36,8 @@
 #include "pns_via.h"
 #include "pns_walkaround.h"
 
-namespace PNS {
+namespace PNS
+{
 
 class ROUTER;
 class SHOVE;
@@ -48,7 +49,7 @@ class NODE;
 class FIXED_TAIL
 {
 public:
-    FIXED_TAIL( int aLineCount = 1);
+    FIXED_TAIL( int aLineCount = 1 );
     ~FIXED_TAIL();
 
     struct FIX_POINT
@@ -62,13 +63,11 @@ public:
     struct STAGE
     {
         STAGE() :
-            commit( nullptr )
-        {}
-
-        STAGE( const STAGE& aOther )
+                commit( nullptr )
         {
-            *this = aOther;
         }
+
+        STAGE( const STAGE& aOther ) { *this = aOther; }
 
         // Copy operator
         STAGE& operator=( const STAGE& aOther )
@@ -81,7 +80,7 @@ public:
         // Move assignment operator
         STAGE& operator=( STAGE&& aOther ) noexcept
         {
-            if (this != &aOther)
+            if( this != &aOther )
             {
                 commit = aOther.commit;
                 pts = std::move( aOther.pts );
@@ -95,10 +94,9 @@ public:
     };
 
     void Clear();
-    void AddStage( const VECTOR2I& aStart, int aLayer, bool placingVias, DIRECTION_45 direction,
-                   NODE* aNode );
+    void AddStage( const VECTOR2I& aStart, int aLayer, bool placingVias, DIRECTION_45 direction, NODE* aNode );
     bool PopStage( STAGE& aStage );
-    int StageCount() const;
+    int  StageCount() const;
 
 private:
     std::vector<STAGE> m_stages;
@@ -180,35 +178,23 @@ public:
     /**
      * Return the current start of the line being placed.
      */
-    const VECTOR2I& CurrentStart() const override
-    {
-        return m_currentStart;
-    }
+    const VECTOR2I& CurrentStart() const override { return m_currentStart; }
 
     /**
      * Return the current end of the line being placed. It may not be equal to the cursor
      * position due to collisions.
      */
-    const VECTOR2I& CurrentEnd() const override
-    {
-        return m_currentEnd;
-    }
+    const VECTOR2I& CurrentEnd() const override { return m_currentEnd; }
 
     /**
      * Return the net of currently routed track.
      */
-    const std::vector<NET_HANDLE> CurrentNets() const override
-    {
-        return std::vector<NET_HANDLE>( 1, m_currentNet );
-    }
+    const std::vector<NET_HANDLE> CurrentNets() const override { return std::vector<NET_HANDLE>( 1, m_currentNet ); }
 
     /**
      * Return the layer of currently routed track.
      */
-    int CurrentLayer() const override
-    {
-        return m_currentLayer;
-    }
+    int CurrentLayer() const override { return m_currentLayer; }
 
     /**
      * Return the most recent world state.
@@ -335,7 +321,7 @@ private:
     bool cursorDistMinimum( const SHAPE_LINE_CHAIN& aL, const VECTOR2I& aCursor, double lengthThreshold,
                             SHAPE_LINE_CHAIN& aOut );
     bool clipAndCheckCollisions( const VECTOR2I& aP, const SHAPE_LINE_CHAIN& aL, SHAPE_LINE_CHAIN& aOut,
-                                 int &thresholdDist );
+                                 int& thresholdDist );
 
     void updatePStart( const LINE& tail );
 
@@ -352,52 +338,52 @@ private:
     bool buildInitialLine( const VECTOR2I& aP, LINE& aHead, PNS::PNS_MODE aMode, bool aForceNoVia = false );
 
 
-    DIRECTION_45   m_direction;         ///< current routing direction
-    DIRECTION_45   m_initial_direction; ///< routing direction for new traces
+    DIRECTION_45 m_direction;         ///< current routing direction
+    DIRECTION_45 m_initial_direction; ///< routing direction for new traces
 
-    LINE           m_head;          ///< the volatile part of the track from the previously
-                                    ///< analyzed point to the current routing destination
+    LINE m_head; ///< the volatile part of the track from the previously
+                 ///< analyzed point to the current routing destination
 
-    LINE           m_tail;          ///< routing "tail": part of the track that has been already
-                                    ///< fixed due to collisions with obstacles
+    LINE m_tail; ///< routing "tail": part of the track that has been already
+                 ///< fixed due to collisions with obstacles
 
-    NODE*          m_world;         ///< pointer to world to search colliding items
-    VECTOR2I       m_p_start;       ///< current routing start (end of tail, beginning of head)
-    VECTOR2I       m_fixStart;       ///< start point of the last 'fix'
+    NODE*    m_world;    ///< pointer to world to search colliding items
+    VECTOR2I m_p_start;  ///< current routing start (end of tail, beginning of head)
+    VECTOR2I m_fixStart; ///< start point of the last 'fix'
 
-    std::optional<VECTOR2I>       m_last_p_end;
+    std::optional<VECTOR2I> m_last_p_end;
 
     std::unique_ptr<SHOVE> m_shove; ///< The shove engine
 
-    NODE*          m_currentNode;   ///< Current world state
-    NODE*          m_lastNode;      ///< Postprocessed world state (including marked collisions &
-                                    ///< removed loops)
+    NODE* m_currentNode; ///< Current world state
+    NODE* m_lastNode;    ///< Postprocessed world state (including marked collisions &
+                         ///< removed loops)
 
     SIZES_SETTINGS m_sizes;
 
-    bool           m_placingVia;
+    bool m_placingVia;
 
-    NET_HANDLE     m_currentNet;
-    int            m_currentLayer;
+    NET_HANDLE m_currentNet;
+    int        m_currentLayer;
 
-    VECTOR2I       m_currentEnd;
-    VECTOR2I       m_currentStart;
-    LINE           m_currentTrace;
+    VECTOR2I m_currentEnd;
+    VECTOR2I m_currentStart;
+    LINE     m_currentTrace;
 
-    ITEM*          m_startItem;
-    ITEM*          m_routeStartItem;
-    VECTOR2I       m_routeStart;
-    ITEM*          m_endItem;
+    ITEM*    m_startItem;
+    ITEM*    m_routeStartItem;
+    VECTOR2I m_routeStart;
+    ITEM*    m_endItem;
 
-    bool           m_idle;
-    bool           m_chainedPlacement;
-    bool           m_orthoMode;
-    bool           m_placementCorrect;
+    bool m_idle;
+    bool m_chainedPlacement;
+    bool m_orthoMode;
+    bool m_placementCorrect;
 
-    FIXED_TAIL     m_fixedTail;
+    FIXED_TAIL         m_fixedTail;
     MOUSE_TRAIL_TRACER m_mouseTrailTracer;
 };
 
-}
+} // namespace PNS
 
-#endif    // __PNS_LINE_PLACER_H
+#endif // __PNS_LINE_PLACER_H

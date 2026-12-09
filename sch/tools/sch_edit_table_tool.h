@@ -35,20 +35,20 @@ class SCH_EDIT_TABLE_TOOL : public SCH_TOOL_BASE<SCH_EDIT_FRAME>,
 {
 public:
     SCH_EDIT_TABLE_TOOL();
-    ~SCH_EDIT_TABLE_TOOL() override { }
+    ~SCH_EDIT_TABLE_TOOL() override {}
 
     /// @copydoc TOOL_INTERACTIVE::Init()
     bool Init() override;
 
-    int AddRowAbove( const TOOL_EVENT& aEvent )     { return doAddRowAbove( aEvent ); }
-    int AddRowBelow( const TOOL_EVENT& aEvent )     { return doAddRowBelow( aEvent ); }
+    int AddRowAbove( const TOOL_EVENT& aEvent ) { return doAddRowAbove( aEvent ); }
+    int AddRowBelow( const TOOL_EVENT& aEvent ) { return doAddRowBelow( aEvent ); }
     int AddColumnBefore( const TOOL_EVENT& aEvent ) { return doAddColumnBefore( aEvent ); }
-    int AddColumnAfter( const TOOL_EVENT& aEvent )  { return doAddColumnAfter( aEvent ); }
-    int DeleteRows( const TOOL_EVENT& aEvent )      { return doDeleteRows( aEvent ); }
-    int DeleteColumns( const TOOL_EVENT& aEvent )   { return doDeleteColumns( aEvent ); }
+    int AddColumnAfter( const TOOL_EVENT& aEvent ) { return doAddColumnAfter( aEvent ); }
+    int DeleteRows( const TOOL_EVENT& aEvent ) { return doDeleteRows( aEvent ); }
+    int DeleteColumns( const TOOL_EVENT& aEvent ) { return doDeleteColumns( aEvent ); }
 
-    int MergeCells( const TOOL_EVENT& aEvent )      { return doMergeCells( aEvent ); }
-    int UnmergeCells( const TOOL_EVENT& aEvent )    { return doUnmergeCells( aEvent ); }
+    int MergeCells( const TOOL_EVENT& aEvent ) { return doMergeCells( aEvent ); }
+    int UnmergeCells( const TOOL_EVENT& aEvent ) { return doUnmergeCells( aEvent ); }
 
     int EditTable( const TOOL_EVENT& aEvent );
     int ExportTableToCSV( const TOOL_EVENT& aEvent );
@@ -59,7 +59,7 @@ private:
 
 private:
     TOOL_MANAGER* getToolMgr() override { return m_toolMgr; }
-    BASE_SCREEN* getScreen() override { return m_frame->GetScreen(); }
+    BASE_SCREEN*  getScreen() override { return m_frame->GetScreen(); }
 
     const SELECTION& getTableCellSelection() override;
     void             clearSelection() override { m_toolMgr->RunAction( ACTIONS::selectionClear ); };

@@ -43,25 +43,24 @@ public:
      */
     MAIL_T Command()
     {
-        return (MAIL_T) GetId();    // re-purposed control id.
+        return (MAIL_T) GetId(); // re-purposed control id.
     }
 
     /**
      * Return the payload, which can be any text but it typically self identifying s-expression.
      */
-    std::string&  GetPayload() { return m_payload; }
-    void SetPayload( const std::string& aPayload ) { m_payload = aPayload; }
+    std::string& GetPayload() { return m_payload; }
+    void         SetPayload( const std::string& aPayload ) { m_payload = aPayload; }
 
     KIWAY_MAIL_EVENT* Clone() const override { return new KIWAY_MAIL_EVENT( *this ); }
 
-    KIWAY_MAIL_EVENT( FRAME_T aDestination, MAIL_T aCommand, std::string& aPayload,
-                   wxWindow* aSource = nullptr );
+    KIWAY_MAIL_EVENT( FRAME_T aDestination, MAIL_T aCommand, std::string& aPayload, wxWindow* aSource = nullptr );
 
     KIWAY_MAIL_EVENT( const KIWAY_MAIL_EVENT& anOther );
 
 private:
-    FRAME_T         m_destination;    ///< could have been a bitmap indicating multiple recipients.
-    std::string&    m_payload;        ///< very often s-expression text, but not always.
+    FRAME_T      m_destination; ///< could have been a bitmap indicating multiple recipients.
+    std::string& m_payload;     ///< very often s-expression text, but not always.
 };
 
 
@@ -71,9 +70,8 @@ typedef void ( wxEvtHandler::*kiwayMailFunction )( KIWAY_MAIL_EVENT& );
 #define kiwayMailHandler( func ) wxEVENT_HANDLER_CAST( kiwayMailFunction, func )
 
 /// Event table definition for the KIWAY_ROUTED_EVENT event class
-#define EVT_KIWAY_EXPRESS( func ) \
-    wx__DECLARE_EVT0( EDA_KIWAY_MAIL_RECEIVED, kiwayMailHandler( func ) )
+#define EVT_KIWAY_EXPRESS( func ) wx__DECLARE_EVT0( EDA_KIWAY_MAIL_RECEIVED, kiwayMailHandler( func ) )
 
 wxDECLARE_EXPORTED_EVENT( KICOMMON_API, EDA_KIWAY_MAIL_RECEIVED, KIWAY_MAIL_EVENT );
 
-#endif  // KIWAY_EXPRESS_H_
+#endif // KIWAY_EXPRESS_H_

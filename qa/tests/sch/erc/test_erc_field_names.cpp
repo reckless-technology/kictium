@@ -38,8 +38,8 @@
 
 BOOST_AUTO_TEST_CASE( ERCFieldNamesRetainSymbolAndSheetSnapshots )
 {
-    LOCALE_IO locale;
-    auto& enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
+    LOCALE_IO        locale;
+    auto&            enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
     SCOPED_SET_RESET restore( enabled, enabled );
 
     for( bool backend : { false, true } )
@@ -47,7 +47,7 @@ BOOST_AUTO_TEST_CASE( ERCFieldNamesRetainSymbolAndSheetSnapshots )
         BOOST_TEST_CONTEXT( "new engine=" << backend )
         {
             enabled = backend;
-            SETTINGS_MANAGER settings;
+            SETTINGS_MANAGER           settings;
             std::unique_ptr<SCHEMATIC> schematic;
             KI_TEST::LoadSchematic( settings, "legacy_hierarchy/legacy_hierarchy", schematic );
             std::vector<SCH_SHEET_PATH> paths;
@@ -80,8 +80,8 @@ BOOST_AUTO_TEST_CASE( ERCFieldNamesRetainSymbolAndSheetSnapshots )
             BOOST_REQUIRE( symbolField );
             BOOST_REQUIRE( sheetField );
             const std::array<SCH_FIELD*, 2> fields{ symbolField, sheetField };
-            const std::array<KIID, 2> owners{ symbol->m_Uuid, sheet->m_Uuid };
-            std::array<VECTOR2I, 2> positions;
+            const std::array<KIID, 2>       owners{ symbol->m_Uuid, sheet->m_Uuid };
+            std::array<VECTOR2I, 2>         positions;
 
             for( size_t i = 0; i < fields.size(); ++i )
             {
@@ -95,14 +95,14 @@ BOOST_AUTO_TEST_CASE( ERCFieldNamesRetainSymbolAndSheetSnapshots )
             const auto check = [&]( bool present )
             {
                 BOOST_CHECK_EQUAL( tester.TestFieldNameWhitespace(), present ? 3 : 0 );
-                std::array<std::set<KIID_PATH>, 2> seen;
+                std::array<std::set<KIID_PATH>, 2>               seen;
                 std::vector<std::pair<SCH_SCREEN*, SCH_MARKER*>> markers;
 
                 for( SCH_SCREEN* current : { schematic->RootScreen(), screen } )
                 {
                     for( SCH_ITEM* item : current->Items().OfType( SCH_MARKER_T ) )
                     {
-                        auto* marker = static_cast<SCH_MARKER*>( item );
+                        auto*      marker = static_cast<SCH_MARKER*>( item );
                         const auto error = std::static_pointer_cast<ERC_ITEM>( marker->GetRCItem() );
                         markers.emplace_back( current, marker );
 
@@ -126,10 +126,11 @@ BOOST_AUTO_TEST_CASE( ERCFieldNamesRetainSymbolAndSheetSnapshots )
                     }
                 }
 
-                const std::set<KIID_PATH> symbolPaths = present
-                        ? std::set<KIID_PATH>{ paths[0].PathRef(), paths[1].PathRef() } : std::set<KIID_PATH>{};
-                const std::set<KIID_PATH> sheetPaths = present
-                        ? std::set<KIID_PATH>{ schematic->Hierarchy().front().PathRef() } : std::set<KIID_PATH>{};
+                const std::set<KIID_PATH> symbolPaths =
+                        present ? std::set<KIID_PATH>{ paths[0].PathRef(), paths[1].PathRef() } : std::set<KIID_PATH>{};
+                const std::set<KIID_PATH> sheetPaths =
+                        present ? std::set<KIID_PATH>{ schematic->Hierarchy().front().PathRef() }
+                                : std::set<KIID_PATH>{};
                 BOOST_CHECK( seen[0] == symbolPaths );
                 BOOST_CHECK( seen[1] == sheetPaths );
 

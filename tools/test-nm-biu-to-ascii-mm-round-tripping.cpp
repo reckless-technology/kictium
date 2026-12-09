@@ -25,21 +25,21 @@ static inline int KiROUND( double v )
 }
 
 
-typedef int             BIU;
+typedef int BIU;
 
-#define BIU_PER_MM      1e6
+#define BIU_PER_MM 1e6
 
 
 //double  scale = BIU_PER_MM;
 //double  scale = UM_PER_BIU;
-double scale = 1.0/BIU_PER_MM;
+double scale = 1.0 / BIU_PER_MM;
 
 
 std::string biuFmt( BIU aValue )
 {
-    double  engUnits = aValue * scale;
-    char    temp[48];
-    int     len;
+    double engUnits = aValue * scale;
+    char   temp[48];
+    int    len;
 
     if( engUnits != 0.0 && fabsl( engUnits ) <= 0.0001 )
     {
@@ -55,7 +55,8 @@ std::string biuFmt( BIU aValue )
         len = snprintf( temp, sizeof( temp ), "%.10g", engUnits );
     }
 
-    return std::string( temp, len );;
+    return std::string( temp, len );
+    ;
 }
 
 
@@ -63,7 +64,7 @@ int parseBIU( const char* s )
 {
     double d = strtod( s, NULL );
     return KiROUND( double( d * BIU_PER_MM ) );
-//    return int( d * BIU_PER_MM );
+    //    return int( d * BIU_PER_MM );
 }
 
 
@@ -83,7 +84,7 @@ int main( int argc, char** argv )
 
         printf( "%s: s:%s\n", __func__, s.c_str() );
 
-        exit(0);
+        exit( 0 );
     }
 
     // printf( "sizeof(long double): %zd\n", sizeof( long double ) );
@@ -91,8 +92,8 @@ int main( int argc, char** argv )
     // Empirically prove that we can round trip all 4 billion 32 bit integers representative
     // of nanometers out to textual floating point millimeters, and back without error using
     // the above two functions.
-//    for( int i = INT_MIN;  int64_t( i ) <= int64_t( INT_MAX );  ++i )
-    for( int64_t j = INT_MIN;  j  <= int64_t( INT_MAX );  ++j )
+    //    for( int i = INT_MIN;  int64_t( i ) <= int64_t( INT_MAX );  ++i )
+    for( int64_t j = INT_MIN; j <= int64_t( INT_MAX ); ++j )
     {
         int i = int( j );
 
@@ -117,4 +118,3 @@ int main( int argc, char** argv )
 
     return 0;
 }
-

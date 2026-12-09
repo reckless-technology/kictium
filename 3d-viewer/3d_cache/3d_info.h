@@ -39,10 +39,10 @@ struct S3D_INFO
     S3D_INFO();
     S3D_INFO( const FP_3DMODEL& aModel );
 
-    SGPOINT m_Scale;        ///< scaling factors for the 3D footprint shape
-    SGPOINT m_Rotation;     ///< an X,Y,Z rotation (unit = degrees) for the 3D shape
-    SGPOINT m_Offset;       ///< an offset (unit = inch) for the 3D shape
-    wxString m_Filename;    ///< The 3D shape filename in 3D library
+    SGPOINT  m_Scale;    ///< scaling factors for the 3D footprint shape
+    SGPOINT  m_Rotation; ///< an X,Y,Z rotation (unit = degrees) for the 3D shape
+    SGPOINT  m_Offset;   ///< an offset (unit = inch) for the 3D shape
+    wxString m_Filename; ///< The 3D shape filename in 3D library
 };
 
 #endif // INFO_3D_H

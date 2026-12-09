@@ -226,8 +226,8 @@ wxString PATHS::GetStockDataPath( bool aRespectRunFromBuildDir )
         if( path.IsEmpty() )
             path = getWindowsKiCadRoot();
 #else
-        wxASSERT_MSG( !path.IsEmpty(), wxString::Format( wxT( "Could not find build root directory above %s" ),
-                                                         GetExecutablePath() ) );
+        wxASSERT_MSG( !path.IsEmpty(),
+                      wxString::Format( wxT( "Could not find build root directory above %s" ), GetExecutablePath() ) );
 #endif
     }
     else if( GetLocationOverride( wxT( "KICAD_STOCK_DATA_HOME" ), &path ) && !path.IsEmpty() )
@@ -281,7 +281,7 @@ wxString PATHS::GetStockEDALibraryPath()
 wxString PATHS::GetStockSymbolsPath()
 {
     wxFileName fn;
-    
+
     fn.AssignDir( GetStockEDALibraryPath() );
     fn.AppendDir( "symbols" );
 
@@ -292,7 +292,7 @@ wxString PATHS::GetStockSymbolsPath()
 wxString PATHS::GetStockFootprintsPath()
 {
     wxFileName fn;
-    
+
     fn.AssignDir( GetStockEDALibraryPath() );
     fn.AppendDir( "footprints" );
 
@@ -303,7 +303,7 @@ wxString PATHS::GetStockFootprintsPath()
 wxString PATHS::GetStockDesignBlocksPath()
 {
     wxFileName fn;
-    
+
     fn.AssignDir( GetStockEDALibraryPath() );
     fn.AppendDir( "blocks" );
 
@@ -314,7 +314,7 @@ wxString PATHS::GetStockDesignBlocksPath()
 wxString PATHS::GetStock3dmodelsPath()
 {
     wxFileName fn;
-    
+
     fn.AssignDir( GetStockEDALibraryPath() );
     fn.AppendDir( "3dmodels" );
 
@@ -325,7 +325,7 @@ wxString PATHS::GetStock3dmodelsPath()
 wxString PATHS::GetStockScriptingPath()
 {
     wxFileName fn;
-    
+
     fn.AssignDir( GetStockDataPath() );
     fn.AppendDir( "scripting" );
 
@@ -336,7 +336,7 @@ wxString PATHS::GetStockScriptingPath()
 wxString PATHS::GetStockTemplatesPath()
 {
     wxFileName fn;
-    
+
     fn.AssignDir( GetStockEDALibraryPath() );
     fn.AppendDir( "template" );
 
@@ -347,7 +347,7 @@ wxString PATHS::GetStockTemplatesPath()
 wxString PATHS::GetLocaleDataPath()
 {
     wxFileName fn;
-    
+
     fn.AssignDir( GetStockDataPath() );
     fn.AppendDir( "internat" );
 
@@ -500,7 +500,7 @@ wxString PATHS::GetLogsPath()
 
 bool PATHS::EnsurePathExists( const wxString& aPath, bool aPathToFile )
 {
-    wxString   pathString = aPath;
+    wxString pathString = aPath;
     if( !aPathToFile )
     {
         // ensures the path is treated fully as directory
@@ -603,7 +603,7 @@ wxString PATHS::GetWindowsFontConfigDir()
 
 wxString PATHS::getWindowsKiCadRoot()
 {
-    wxFileName root( GetExecutablePath() +  wxT( "/../" ) );
+    wxFileName root( GetExecutablePath() + wxT( "/../" ) );
     root.MakeAbsolute();
 
     return root.GetPathWithSep();

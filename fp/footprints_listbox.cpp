@@ -61,7 +61,7 @@ wxString FOOTPRINTS_LISTBOX::GetSelectedFootprint()
     wxString footprintName;
     int      ii = GetFirstSelected();
 
-    if( ii >= 0 && ii < (int)m_footprintList.size() )
+    if( ii >= 0 && ii < (int) m_footprintList.size() )
     {
         wxString msg = m_footprintList[ii];
         msg.Trim( true );
@@ -75,7 +75,7 @@ wxString FOOTPRINTS_LISTBOX::GetSelectedFootprint()
 
 wxString FOOTPRINTS_LISTBOX::OnGetItemText( long item, long column [[maybe_unused]] ) const
 {
-    if( item < 0 || item >= (long)m_footprintList.GetCount() )
+    if( item < 0 || item >= (long) m_footprintList.GetCount() )
         return wxEmptyString;
 
     return m_footprintList.Item( item );
@@ -87,7 +87,7 @@ void FOOTPRINTS_LISTBOX::SetSelection( int aIndex, bool aState )
     if( aIndex >= GetCount() )
         aIndex = GetCount() - 1;
 
-    if( aIndex >= 0 && GetCount() > 0)
+    if( aIndex >= 0 && GetCount() > 0 )
     {
         Select( aIndex, aState );
         EnsureVisible( aIndex );
@@ -113,14 +113,12 @@ void FOOTPRINTS_LISTBOX::SetSelectedFootprint( const LIB_ID& aFPID )
 }
 
 
-void FOOTPRINTS_LISTBOX::SetFootprints( FOOTPRINT_LIST& aList, const wxString& aLibName,
-                                        COMPONENT* aComponent,
-                                        const wxString &aFootPrintFilterPattern,
-                                        int aFilterType )
+void FOOTPRINTS_LISTBOX::SetFootprints( FOOTPRINT_LIST& aList, const wxString& aLibName, COMPONENT* aComponent,
+                                        const wxString& aFootPrintFilterPattern, int aFilterType )
 {
-    wxArrayString   newList;
-    wxString        msg;
-    wxString        oldSelection;
+    wxArrayString newList;
+    wxString      msg;
+    wxString      oldSelection;
 
     FOOTPRINT_FILTER filter( aList );
 
@@ -130,8 +128,7 @@ void FOOTPRINTS_LISTBOX::SetFootprints( FOOTPRINT_LIST& aList, const wxString& a
     if( aFilterType & FILTERING_BY_PIN_COUNT && aComponent )
     {
         int pc = aComponent->GetPinCount();
-        wxLogTrace( "CVPCB_PINCOUNT",
-                    wxT( "FOOTPRINTS_LISTBOX::SetFootprints: ref='%s' pinCount filter=%d" ),
+        wxLogTrace( "CVPCB_PINCOUNT", wxT( "FOOTPRINTS_LISTBOX::SetFootprints: ref='%s' pinCount filter=%d" ),
                     aComponent->GetReference(), pc );
         filter.FilterByPinCount( pc );
     }
@@ -142,15 +139,12 @@ void FOOTPRINTS_LISTBOX::SetFootprints( FOOTPRINT_LIST& aList, const wxString& a
     if( !aFootPrintFilterPattern.IsEmpty() )
         filter.FilterByTextPattern( aFootPrintFilterPattern );
 
-    if( GetSelection() >= 0 && GetSelection() < (int)m_footprintList.GetCount() )
-        oldSelection = m_footprintList[ GetSelection() ];
+    if( GetSelection() >= 0 && GetSelection() < (int) m_footprintList.GetCount() )
+        oldSelection = m_footprintList[GetSelection()];
 
     for( const FOOTPRINT_INFO& i : filter )
     {
-        msg.Printf( wxS( "%3d %s:%s" ),
-                    int( newList.GetCount() + 1 ),
-                    i.GetLibNickname(),
-                    i.GetFootprintName() );
+        msg.Printf( wxS( "%3d %s:%s" ), int( newList.GetCount() + 1 ), i.GetLibNickname(), i.GetFootprintName() );
         newList.Add( msg );
     }
 
@@ -182,9 +176,9 @@ void FOOTPRINTS_LISTBOX::SetFootprints( FOOTPRINT_LIST& aList, const wxString& a
 
 
 BEGIN_EVENT_TABLE( FOOTPRINTS_LISTBOX, ITEMS_LISTBOX_BASE )
-    EVT_CHAR( FOOTPRINTS_LISTBOX::OnChar )
-    EVT_LIST_ITEM_SELECTED( ID_CVPCB_FOOTPRINT_LIST, FOOTPRINTS_LISTBOX::OnLeftClick )
-    EVT_LIST_ITEM_ACTIVATED( ID_CVPCB_FOOTPRINT_LIST, FOOTPRINTS_LISTBOX::OnLeftDClick )
+EVT_CHAR( FOOTPRINTS_LISTBOX::OnChar )
+EVT_LIST_ITEM_SELECTED( ID_CVPCB_FOOTPRINT_LIST, FOOTPRINTS_LISTBOX::OnLeftClick )
+EVT_LIST_ITEM_ACTIVATED( ID_CVPCB_FOOTPRINT_LIST, FOOTPRINTS_LISTBOX::OnLeftDClick )
 END_EVENT_TABLE()
 
 
@@ -222,12 +216,9 @@ void FOOTPRINTS_LISTBOX::OnChar( wxKeyEvent& event )
     case WXK_UP:
     case WXK_DOWN:
     case WXK_PAGEUP:
-    case WXK_PAGEDOWN:
-        event.Skip();
-        return;
+    case WXK_PAGEDOWN: event.Skip(); return;
 
-    default:
-        break;
+    default: break;
     }
 
     // Search for an item name starting by the key code:
@@ -238,7 +229,7 @@ void FOOTPRINTS_LISTBOX::OnChar( wxKeyEvent& event )
         wxString text = m_footprintList.Item( ii );
 
         // Search for the start char of the footprint name. Skip the line number.
-        text.Trim( false );      // Remove leading spaces in line
+        text.Trim( false ); // Remove leading spaces in line
         unsigned jj = 0;
 
         for( ; jj < text.Len(); jj++ )
@@ -259,7 +250,7 @@ void FOOTPRINTS_LISTBOX::OnChar( wxKeyEvent& event )
 
         if( key == start_char )
         {
-            SetSelection( ii, true );   // Ensure visible
+            SetSelection( ii, true ); // Ensure visible
             break;
         }
     }

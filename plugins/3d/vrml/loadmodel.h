@@ -31,7 +31,7 @@ KICAD_3D_IMPORT_API SCENEGRAPH* LoadVRMLModel( const char*                      
                                                const S3D::MODEL_IMPORT_OPTIONS* aOptions = nullptr );
 SCENEGRAPH*                     LoadVRMLModel( const char* aFileName, const S3D::MODEL_IMPORT_OPTIONS* aOptions,
                                                MODEL_IMPORT_STATUS* aStatus );
-SCENEGRAPH* LoadVRML( const wxString& aFileName, const S3D::MODEL_IMPORT_OPTIONS& aOptions,
-                      MODEL_IMPORT_STATUS* aStatus );
+SCENEGRAPH*                     LoadVRML( const wxString& aFileName, const S3D::MODEL_IMPORT_OPTIONS& aOptions,
+                                          MODEL_IMPORT_STATUS* aStatus );
 
 #endif

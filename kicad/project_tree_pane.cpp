@@ -204,8 +204,7 @@ IGNORE_SELECTION gitIgnoreSelection( KIGIT_COMMON& aCommon, const wxString& aPro
 
 // list of files extensions listed in the tree project window
 // Add extensions in a compatible regex format to see others files types
-static const wxChar* s_allowedExtensionsToList[] =
-{
+static const wxChar* s_allowedExtensionsToList[] = {
     wxT( "^.*\\.pro$" ),
     wxT( "^.*\\.kicad_pro$" ),
     wxT( "^.*\\.pdf$" ),
@@ -233,18 +232,18 @@ static const wxChar* s_allowedExtensionsToList[] =
     wxT( "^.*\\.odt$" ),
     wxT( "^.*\\.htm$" ),
     wxT( "^.*\\.html$" ),
-    wxT( "^.*\\.rpt$" ),           // Report files
-    wxT( "^.*\\.csv$" ),           // Report files in comma separated format
-    wxT( "^.*\\.pos$" ),           // Footprint position files
-    wxT( "^.*\\.cmp$" ),           // CvPcb cmp/footprint link files
-    wxT( "^.*\\.drl$" ),           // Excellon drill files
-    wxT( "^.*\\.nc$" ),            // Excellon NC drill files (alternate file ext)
-    wxT( "^.*\\.xnc$" ),           // Excellon NC drill files (alternate file ext)
-    wxT( "^.*\\.svg$" ),           // SVG print/plot files
-    wxT( "^.*\\.ps$" ),            // PostScript plot files
-    wxT( "^.*\\.zip$" ),           // Zip archive files
-    wxT( "^.*\\.kicad_jobset" ),   // KiCad jobs file
-    nullptr                        // end of list
+    wxT( "^.*\\.rpt$" ),         // Report files
+    wxT( "^.*\\.csv$" ),         // Report files in comma separated format
+    wxT( "^.*\\.pos$" ),         // Footprint position files
+    wxT( "^.*\\.cmp$" ),         // CvPcb cmp/footprint link files
+    wxT( "^.*\\.drl$" ),         // Excellon drill files
+    wxT( "^.*\\.nc$" ),          // Excellon NC drill files (alternate file ext)
+    wxT( "^.*\\.xnc$" ),         // Excellon NC drill files (alternate file ext)
+    wxT( "^.*\\.svg$" ),         // SVG print/plot files
+    wxT( "^.*\\.ps$" ),          // PostScript plot files
+    wxT( "^.*\\.zip$" ),         // Zip archive files
+    wxT( "^.*\\.kicad_jobset" ), // KiCad jobs file
+    nullptr                      // end of list
 };
 
 
@@ -285,29 +284,29 @@ enum project_tree_ids
 
 
 BEGIN_EVENT_TABLE( PROJECT_TREE_PANE, wxSashLayoutWindow )
-    EVT_TREE_ITEM_ACTIVATED( ID_PROJECT_TREE, PROJECT_TREE_PANE::onSelect )
-    EVT_TREE_ITEM_EXPANDED( ID_PROJECT_TREE, PROJECT_TREE_PANE::onExpand )
-    EVT_TREE_ITEM_RIGHT_CLICK( ID_PROJECT_TREE, PROJECT_TREE_PANE::onRight )
-    EVT_MENU( ID_PROJECT_TXTEDIT, PROJECT_TREE_PANE::onOpenSelectedFileWithTextEditor )
-    EVT_MENU( ID_PROJECT_SWITCH_TO_OTHER, PROJECT_TREE_PANE::onSwitchToSelectedProject )
-    EVT_MENU( ID_PROJECT_NEWDIR, PROJECT_TREE_PANE::onCreateNewDirectory )
-    EVT_MENU( ID_PROJECT_OPEN_DIR, PROJECT_TREE_PANE::onOpenDirectory )
-    EVT_MENU( ID_PROJECT_DELETE, PROJECT_TREE_PANE::onDeleteFile )
-    EVT_MENU( ID_PROJECT_RENAME, PROJECT_TREE_PANE::onRenameFile )
+EVT_TREE_ITEM_ACTIVATED( ID_PROJECT_TREE, PROJECT_TREE_PANE::onSelect )
+EVT_TREE_ITEM_EXPANDED( ID_PROJECT_TREE, PROJECT_TREE_PANE::onExpand )
+EVT_TREE_ITEM_RIGHT_CLICK( ID_PROJECT_TREE, PROJECT_TREE_PANE::onRight )
+EVT_MENU( ID_PROJECT_TXTEDIT, PROJECT_TREE_PANE::onOpenSelectedFileWithTextEditor )
+EVT_MENU( ID_PROJECT_SWITCH_TO_OTHER, PROJECT_TREE_PANE::onSwitchToSelectedProject )
+EVT_MENU( ID_PROJECT_NEWDIR, PROJECT_TREE_PANE::onCreateNewDirectory )
+EVT_MENU( ID_PROJECT_OPEN_DIR, PROJECT_TREE_PANE::onOpenDirectory )
+EVT_MENU( ID_PROJECT_DELETE, PROJECT_TREE_PANE::onDeleteFile )
+EVT_MENU( ID_PROJECT_RENAME, PROJECT_TREE_PANE::onRenameFile )
 
-    EVT_MENU( ID_GIT_INITIALIZE_PROJECT, PROJECT_TREE_PANE::onGitInitializeProject )
-    EVT_MENU( ID_GIT_REMOTE_SETTINGS, PROJECT_TREE_PANE::onGitRemoteSettings )
-    EVT_MENU( ID_GIT_HISTORY, PROJECT_TREE_PANE::onGitHistory )
-    EVT_MENU( ID_GIT_SWITCH_BRANCH, PROJECT_TREE_PANE::onGitSwitchBranch )
-    EVT_MENU_RANGE( ID_GIT_SWITCH_QUICK1, ID_GIT_SWITCH_QUICK5, PROJECT_TREE_PANE::onGitSwitchBranch )
-    EVT_MENU_RANGE( ID_GIT_IGNORE_PATH, ID_GIT_KEEP_EXTENSION, PROJECT_TREE_PANE::onGitIgnore )
-    EVT_MENU( ID_GIT_EDIT_IGNORE_FILE, PROJECT_TREE_PANE::onGitEditIgnoreFile )
-    EVT_MENU( ID_GIT_REMOVE_VCS, PROJECT_TREE_PANE::onGitRemoveVCS )
+EVT_MENU( ID_GIT_INITIALIZE_PROJECT, PROJECT_TREE_PANE::onGitInitializeProject )
+EVT_MENU( ID_GIT_REMOTE_SETTINGS, PROJECT_TREE_PANE::onGitRemoteSettings )
+EVT_MENU( ID_GIT_HISTORY, PROJECT_TREE_PANE::onGitHistory )
+EVT_MENU( ID_GIT_SWITCH_BRANCH, PROJECT_TREE_PANE::onGitSwitchBranch )
+EVT_MENU_RANGE( ID_GIT_SWITCH_QUICK1, ID_GIT_SWITCH_QUICK5, PROJECT_TREE_PANE::onGitSwitchBranch )
+EVT_MENU_RANGE( ID_GIT_IGNORE_PATH, ID_GIT_KEEP_EXTENSION, PROJECT_TREE_PANE::onGitIgnore )
+EVT_MENU( ID_GIT_EDIT_IGNORE_FILE, PROJECT_TREE_PANE::onGitEditIgnoreFile )
+EVT_MENU( ID_GIT_REMOVE_VCS, PROJECT_TREE_PANE::onGitRemoveVCS )
 
-    EVT_MENU( ID_JOBS_RUN, PROJECT_TREE_PANE::onRunSelectedJobsFile )
+EVT_MENU( ID_JOBS_RUN, PROJECT_TREE_PANE::onRunSelectedJobsFile )
 
-    EVT_IDLE( PROJECT_TREE_PANE::onIdle )
-    EVT_PAINT( PROJECT_TREE_PANE::onPaint )
+EVT_IDLE( PROJECT_TREE_PANE::onIdle )
+EVT_PAINT( PROJECT_TREE_PANE::onPaint )
 END_EVENT_TABLE()
 
 
@@ -325,11 +324,9 @@ PROJECT_TREE_PANE::PROJECT_TREE_PANE( KICAD_MANAGER_FRAME* parent ) :
     m_watcher = nullptr;
     m_gitIconsInitialized = false;
 
-    Bind( wxEVT_FSWATCHER,
-             wxFileSystemWatcherEventHandler( PROJECT_TREE_PANE::onFileSystemEvent ), this );
+    Bind( wxEVT_FSWATCHER, wxFileSystemWatcherEventHandler( PROJECT_TREE_PANE::onFileSystemEvent ), this );
 
-    Bind( wxEVT_SYS_COLOUR_CHANGED,
-          wxSysColourChangedEventHandler( PROJECT_TREE_PANE::onThemeChanged ), this );
+    Bind( wxEVT_SYS_COLOUR_CHANGED, wxSysColourChangedEventHandler( PROJECT_TREE_PANE::onThemeChanged ), this );
 
     m_gitSyncTimer.SetOwner( this );
     m_gitStatusTimer.SetOwner( this );
@@ -352,10 +349,8 @@ PROJECT_TREE_PANE::~PROJECT_TREE_PANE()
 {
     m_branchQuery->Cancel();
 
-    Unbind( wxEVT_FSWATCHER,
-            wxFileSystemWatcherEventHandler( PROJECT_TREE_PANE::onFileSystemEvent ), this );
-    Unbind( wxEVT_SYS_COLOUR_CHANGED,
-            wxSysColourChangedEventHandler( PROJECT_TREE_PANE::onThemeChanged ), this );
+    Unbind( wxEVT_FSWATCHER, wxFileSystemWatcherEventHandler( PROJECT_TREE_PANE::onFileSystemEvent ), this );
+    Unbind( wxEVT_SYS_COLOUR_CHANGED, wxSysColourChangedEventHandler( PROJECT_TREE_PANE::onThemeChanged ), this );
 
     m_gitSyncTimer.Stop();
     m_gitStatusTimer.Stop();
@@ -461,40 +456,40 @@ wxString PROJECT_TREE_PANE::GetFileExt( TREE_FILE_TYPE type )
 {
     switch( type )
     {
-    case TREE_FILE_TYPE::LEGACY_PROJECT:        return FILEEXT::LegacyProjectFileExtension;
-    case TREE_FILE_TYPE::JSON_PROJECT:          return FILEEXT::ProjectFileExtension;
-    case TREE_FILE_TYPE::LEGACY_SCHEMATIC:      return FILEEXT::LegacySchematicFileExtension;
-    case TREE_FILE_TYPE::SEXPR_SCHEMATIC:       return FILEEXT::KiCadSchematicFileExtension;
-    case TREE_FILE_TYPE::LEGACY_PCB:            return FILEEXT::LegacyPcbFileExtension;
-    case TREE_FILE_TYPE::SEXPR_PCB:             return FILEEXT::KiCadPcbFileExtension;
-    case TREE_FILE_TYPE::GERBER:                return FILEEXT::GerberFileExtensionsRegex;
-    case TREE_FILE_TYPE::GERBER_JOB_FILE:       return FILEEXT::GerberJobFileExtension;
-    case TREE_FILE_TYPE::HTML:                  return FILEEXT::HtmlFileExtension;
-    case TREE_FILE_TYPE::PDF:                   return FILEEXT::PdfFileExtension;
-    case TREE_FILE_TYPE::TXT:                   return FILEEXT::TextFileExtension;
-    case TREE_FILE_TYPE::MD:                    return FILEEXT::MarkdownFileExtension;
-    case TREE_FILE_TYPE::NET:                   return FILEEXT::NetlistFileExtension;
-    case TREE_FILE_TYPE::NET_SPICE:             return FILEEXT::SpiceFileExtension;
-    case TREE_FILE_TYPE::CMP_LINK:              return FILEEXT::FootprintAssignmentFileExtension;
-    case TREE_FILE_TYPE::REPORT:                return FILEEXT::ReportFileExtension;
-    case TREE_FILE_TYPE::FP_PLACE:              return FILEEXT::FootprintPlaceFileExtension;
-    case TREE_FILE_TYPE::DRILL:                 return FILEEXT::DrillFileExtension;
-    case TREE_FILE_TYPE::DRILL_NC:              return "nc";
-    case TREE_FILE_TYPE::DRILL_XNC:             return "xnc";
-    case TREE_FILE_TYPE::SVG:                   return FILEEXT::SVGFileExtension;
-    case TREE_FILE_TYPE::CSV:                   return FILEEXT::CsvFileExtension;
-    case TREE_FILE_TYPE::DRAWING_SHEET:         return FILEEXT::DrawingSheetFileExtension;
-    case TREE_FILE_TYPE::FOOTPRINT_FILE:        return FILEEXT::KiCadFootprintFileExtension;
-    case TREE_FILE_TYPE::SCHEMATIC_LIBFILE:     return FILEEXT::LegacySymbolLibFileExtension;
+    case TREE_FILE_TYPE::LEGACY_PROJECT: return FILEEXT::LegacyProjectFileExtension;
+    case TREE_FILE_TYPE::JSON_PROJECT: return FILEEXT::ProjectFileExtension;
+    case TREE_FILE_TYPE::LEGACY_SCHEMATIC: return FILEEXT::LegacySchematicFileExtension;
+    case TREE_FILE_TYPE::SEXPR_SCHEMATIC: return FILEEXT::KiCadSchematicFileExtension;
+    case TREE_FILE_TYPE::LEGACY_PCB: return FILEEXT::LegacyPcbFileExtension;
+    case TREE_FILE_TYPE::SEXPR_PCB: return FILEEXT::KiCadPcbFileExtension;
+    case TREE_FILE_TYPE::GERBER: return FILEEXT::GerberFileExtensionsRegex;
+    case TREE_FILE_TYPE::GERBER_JOB_FILE: return FILEEXT::GerberJobFileExtension;
+    case TREE_FILE_TYPE::HTML: return FILEEXT::HtmlFileExtension;
+    case TREE_FILE_TYPE::PDF: return FILEEXT::PdfFileExtension;
+    case TREE_FILE_TYPE::TXT: return FILEEXT::TextFileExtension;
+    case TREE_FILE_TYPE::MD: return FILEEXT::MarkdownFileExtension;
+    case TREE_FILE_TYPE::NET: return FILEEXT::NetlistFileExtension;
+    case TREE_FILE_TYPE::NET_SPICE: return FILEEXT::SpiceFileExtension;
+    case TREE_FILE_TYPE::CMP_LINK: return FILEEXT::FootprintAssignmentFileExtension;
+    case TREE_FILE_TYPE::REPORT: return FILEEXT::ReportFileExtension;
+    case TREE_FILE_TYPE::FP_PLACE: return FILEEXT::FootprintPlaceFileExtension;
+    case TREE_FILE_TYPE::DRILL: return FILEEXT::DrillFileExtension;
+    case TREE_FILE_TYPE::DRILL_NC: return "nc";
+    case TREE_FILE_TYPE::DRILL_XNC: return "xnc";
+    case TREE_FILE_TYPE::SVG: return FILEEXT::SVGFileExtension;
+    case TREE_FILE_TYPE::CSV: return FILEEXT::CsvFileExtension;
+    case TREE_FILE_TYPE::DRAWING_SHEET: return FILEEXT::DrawingSheetFileExtension;
+    case TREE_FILE_TYPE::FOOTPRINT_FILE: return FILEEXT::KiCadFootprintFileExtension;
+    case TREE_FILE_TYPE::SCHEMATIC_LIBFILE: return FILEEXT::LegacySymbolLibFileExtension;
     case TREE_FILE_TYPE::SEXPR_SYMBOL_LIB_FILE: return FILEEXT::KiCadSymbolLibFileExtension;
-    case TREE_FILE_TYPE::DESIGN_RULES:          return FILEEXT::DesignRulesFileExtension;
-    case TREE_FILE_TYPE::ZIP_ARCHIVE:           return FILEEXT::ArchiveFileExtension;
-    case TREE_FILE_TYPE::JOBSET_FILE:           return FILEEXT::KiCadJobSetFileExtension;
+    case TREE_FILE_TYPE::DESIGN_RULES: return FILEEXT::DesignRulesFileExtension;
+    case TREE_FILE_TYPE::ZIP_ARCHIVE: return FILEEXT::ArchiveFileExtension;
+    case TREE_FILE_TYPE::JOBSET_FILE: return FILEEXT::KiCadJobSetFileExtension;
 
     case TREE_FILE_TYPE::ROOT:
     case TREE_FILE_TYPE::UNKNOWN:
     case TREE_FILE_TYPE::MAX:
-    case TREE_FILE_TYPE::DIRECTORY:             break;
+    case TREE_FILE_TYPE::DIRECTORY: break;
     }
 
     return wxEmptyString;
@@ -507,12 +502,11 @@ std::vector<wxString> getProjects( const wxDir& dir )
     wxString              dir_filename;
     bool                  haveFile = dir.GetFirst( &dir_filename );
 
-    while( haveFile  )
+    while( haveFile )
     {
         wxFileName file( dir_filename );
 
-        if( file.GetExt() == FILEEXT::LegacyProjectFileExtension
-            || file.GetExt() == FILEEXT::ProjectFileExtension )
+        if( file.GetExt() == FILEEXT::LegacyProjectFileExtension || file.GetExt() == FILEEXT::ProjectFileExtension )
             projects.push_back( file.GetName() );
 
         haveFile = dir.GetNext( &dir_filename );
@@ -522,13 +516,8 @@ std::vector<wxString> getProjects( const wxDir& dir )
 }
 
 
-
-
-
-wxTreeItemId PROJECT_TREE_PANE::addItemToProjectTree( const wxString& aName,
-                                                      const wxTreeItemId& aParent,
-                                                      std::vector<wxString>* aProjectNames,
-                                                      bool aRecurse )
+wxTreeItemId PROJECT_TREE_PANE::addItemToProjectTree( const wxString& aName, const wxTreeItemId& aParent,
+                                                      std::vector<wxString>* aProjectNames, bool aRecurse )
 {
     TREE_FILE_TYPE type = TREE_FILE_TYPE::UNKNOWN;
     wxFileName     fn( aName );
@@ -565,8 +554,8 @@ wxTreeItemId PROJECT_TREE_PANE::addItemToProjectTree( const wxString& aName,
         if( !addFile )
             return wxTreeItemId();
 
-        for( int i = static_cast<int>( TREE_FILE_TYPE::LEGACY_PROJECT );
-                i < static_cast<int>( TREE_FILE_TYPE::MAX ); i++ )
+        for( int i = static_cast<int>( TREE_FILE_TYPE::LEGACY_PROJECT ); i < static_cast<int>( TREE_FILE_TYPE::MAX );
+             i++ )
         {
             wxString ext = GetFileExt( (TREE_FILE_TYPE) i );
 
@@ -574,7 +563,7 @@ wxTreeItemId PROJECT_TREE_PANE::addItemToProjectTree( const wxString& aName,
                 continue;
 
             if( reg.Compile( wxString::FromAscii( "^.*\\." ) + ext + wxString::FromAscii( "$" ), wxRE_ICASE )
-                    && reg.Matches( aName ) )
+                && reg.Matches( aName ) )
             {
                 type = (TREE_FILE_TYPE) i;
                 break;
@@ -588,14 +577,14 @@ wxTreeItemId PROJECT_TREE_PANE::addItemToProjectTree( const wxString& aName,
     bool       showAllSchematics = gitRepo() != nullptr;
 
     // Ignore legacy projects with the same name as the current project
-    if( ( type == TREE_FILE_TYPE::LEGACY_PROJECT )
-            && ( currfile.GetName().CmpNoCase( project.GetName() ) == 0 ) )
+    if( ( type == TREE_FILE_TYPE::LEGACY_PROJECT ) && ( currfile.GetName().CmpNoCase( project.GetName() ) == 0 ) )
     {
         return wxTreeItemId();
     }
 
-    if( !showAllSchematics && ( currfile.GetExt() == GetFileExt( TREE_FILE_TYPE::LEGACY_SCHEMATIC )
-                                || currfile.GetExt() == GetFileExt( TREE_FILE_TYPE::SEXPR_SCHEMATIC ) ) )
+    if( !showAllSchematics
+        && ( currfile.GetExt() == GetFileExt( TREE_FILE_TYPE::LEGACY_SCHEMATIC )
+             || currfile.GetExt() == GetFileExt( TREE_FILE_TYPE::SEXPR_SCHEMATIC ) ) )
     {
         if( aProjectNames )
         {
@@ -626,16 +615,14 @@ wxTreeItemId PROJECT_TREE_PANE::addItemToProjectTree( const wxString& aName,
         PROJECT_TREE_ITEM* itemData = GetItemIdData( kid );
 
         if( itemData && itemData->GetFileName() == aName )
-            return itemData->GetId();    // well, we would have added it, but it is already here!
+            return itemData->GetId(); // well, we would have added it, but it is already here!
 
         kid = m_TreeProject->GetNextChild( aParent, cookie );
     }
 
     // Only show current files if both legacy and current files are present
-    if( type == TREE_FILE_TYPE::LEGACY_PROJECT
-            || type == TREE_FILE_TYPE::JSON_PROJECT
-            || type == TREE_FILE_TYPE::LEGACY_SCHEMATIC
-            || type == TREE_FILE_TYPE::SEXPR_SCHEMATIC )
+    if( type == TREE_FILE_TYPE::LEGACY_PROJECT || type == TREE_FILE_TYPE::JSON_PROJECT
+        || type == TREE_FILE_TYPE::LEGACY_SCHEMATIC || type == TREE_FILE_TYPE::SEXPR_SCHEMATIC )
     {
         kid = m_TreeProject->GetFirstChild( aParent, cookie );
 
@@ -675,8 +662,7 @@ wxTreeItemId PROJECT_TREE_PANE::addItemToProjectTree( const wxString& aName,
 
                         break;
 
-                    default:
-                        break;
+                    default: break;
                     }
                 }
             }
@@ -709,7 +695,7 @@ wxTreeItemId PROJECT_TREE_PANE::addItemToProjectTree( const wxString& aName,
     {
         wxDir dir( aName );
 
-        if( dir.IsOpened() )    // protected dirs will not open properly.
+        if( dir.IsOpened() ) // protected dirs will not open properly.
         {
             std::vector<wxString> projects = getProjects( dir );
             wxString              dir_filename;
@@ -721,7 +707,7 @@ wxTreeItemId PROJECT_TREE_PANE::addItemToProjectTree( const wxString& aName,
             subdir_populated = aRecurse;
 #endif
 
-            while( haveFile  )
+            while( haveFile )
             {
                 // Add name in tree, but do not recurse
                 wxString path = aName + wxFileName::GetPathSeparator() + dir_filename;
@@ -763,7 +749,7 @@ void PROJECT_TREE_PANE::ReCreateTreePrj()
     else
         m_TreeProject->DeleteAllItems();
 
-    if( !pro_dir )  // This is empty from PROJECT_TREE_PANE constructor
+    if( !pro_dir ) // This is empty from PROJECT_TREE_PANE constructor
         return;
 
     // Releasing here would cancel a push or pull running from an editor panel on every tree
@@ -777,7 +763,7 @@ void PROJECT_TREE_PANE::ReCreateTreePrj()
     }
 
     wxFileName fn = pro_dir;
-    bool prjReset = false;
+    bool       prjReset = false;
 
     if( !fn.IsOk() )
     {
@@ -813,8 +799,7 @@ void PROJECT_TREE_PANE::ReCreateTreePrj()
     m_TreeProject->SetItemBold( m_root, true );
 
     // The main project file is now a JSON file
-    PROJECT_TREE_ITEM* data = new PROJECT_TREE_ITEM( TREE_FILE_TYPE::JSON_PROJECT, fn.GetFullPath(),
-                                                     m_TreeProject );
+    PROJECT_TREE_ITEM* data = new PROJECT_TREE_ITEM( TREE_FILE_TYPE::JSON_PROJECT, fn.GetFullPath(), m_TreeProject );
 
     m_TreeProject->SetItemData( m_root, data );
 
@@ -824,7 +809,7 @@ void PROJECT_TREE_PANE::ReCreateTreePrj()
         pro_dir = wxPathOnly( m_Parent->GetProjectFileName() );
         wxDir dir( pro_dir );
 
-        if( dir.IsOpened() )    // protected dirs will not open, see "man opendir()"
+        if( dir.IsOpened() ) // protected dirs will not open, see "man opendir()"
         {
             std::vector<wxString> projects = getProjects( dir );
             wxString              filename;
@@ -856,7 +841,7 @@ void PROJECT_TREE_PANE::ReCreateTreePrj()
     m_TreeProject->SortChildren( m_root );
 
     CallAfter(
-            [this] ()
+            [this]()
             {
                 wxLogTrace( traceGit, "PROJECT_TREE_PANE::ReCreateTreePrj: starting timers" );
                 m_gitSyncTimer.Start( 100, wxTIMER_ONE_SHOT );
@@ -904,7 +889,7 @@ void PROJECT_TREE_PANE::showContextMenu()
     bool vcs_can_remove = vcs_has_repo || gitIntegrationDisabled;
     bool vcs_can_switch = vcs_enabled && vcs_has_repo;
     bool vcs_can_show_history = vcs_enabled && vcs_has_repo;
-    bool vcs_menu        = Pgm().GetCommonSettings()->m_Git.enableGit;
+    bool vcs_menu = Pgm().GetCommonSettings()->m_Git.enableGit;
 
     // Check if the libgit2 library is available via backend
     bool libgit_init = GetGitBackend() && GetGitBackend()->IsLibraryAvailable();
@@ -972,8 +957,7 @@ void PROJECT_TREE_PANE::showContextMenu()
             KI_FALLTHROUGH;
 
         case TREE_FILE_TYPE::SEXPR_SCHEMATIC:
-        case TREE_FILE_TYPE::SEXPR_PCB:
-            KI_FALLTHROUGH;
+        case TREE_FILE_TYPE::SEXPR_PCB: KI_FALLTHROUGH;
 
         default:
             can_switch_to_project = false;
@@ -998,8 +982,8 @@ void PROJECT_TREE_PANE::showContextMenu()
 
     if( can_create_new_directory )
     {
-        KIUI::AddMenuItem( &popup_menu, ID_PROJECT_NEWDIR, _( "New Directory..." ),
-                           _( "Create a New Directory" ), KiBitmapBundle( BITMAPS::directory ) );
+        KIUI::AddMenuItem( &popup_menu, ID_PROJECT_NEWDIR, _( "New Directory..." ), _( "Create a New Directory" ),
+                           KiBitmapBundle( BITMAPS::directory ) );
     }
 
     if( can_open_this_directory )
@@ -1042,8 +1026,7 @@ void PROJECT_TREE_PANE::showContextMenu()
 
     if( run_jobs && selection.size() == 1 )
     {
-        KIUI::AddMenuItem( &popup_menu, ID_JOBS_RUN, _( "Run Jobs" ), help_text,
-                           KiBitmapBundle( BITMAPS::exchange ) );
+        KIUI::AddMenuItem( &popup_menu, ID_JOBS_RUN, _( "Run Jobs" ), help_text, KiBitmapBundle( BITMAPS::exchange ) );
     }
 
     if( can_rename )
@@ -1059,8 +1042,7 @@ void PROJECT_TREE_PANE::showContextMenu()
             help_text = _( "Rename files" );
         }
 
-        KIUI::AddMenuItem( &popup_menu, ID_PROJECT_RENAME, text, help_text,
-                           KiBitmapBundle( BITMAPS::right ) );
+        KIUI::AddMenuItem( &popup_menu, ID_PROJECT_RENAME, text, help_text, KiBitmapBundle( BITMAPS::right ) );
     }
 
     if( can_delete )
@@ -1070,18 +1052,13 @@ void PROJECT_TREE_PANE::showContextMenu()
         else
             help_text = _( "Delete the files and their contents" );
 
-        if( can_switch_to_project
-                || can_create_new_directory
-                || can_open_this_directory
-                || can_edit
-                || can_rename )
+        if( can_switch_to_project || can_create_new_directory || can_open_this_directory || can_edit || can_rename )
         {
             popup_menu.AppendSeparator();
         }
 
 #ifdef __WINDOWS__
-        KIUI::AddMenuItem( &popup_menu, ID_PROJECT_DELETE, _( "Delete" ), help_text,
-                           KiBitmapBundle( BITMAPS::trash ) );
+        KIUI::AddMenuItem( &popup_menu, ID_PROJECT_DELETE, _( "Delete" ), help_text, KiBitmapBundle( BITMAPS::trash ) );
 #else
         KIUI::AddMenuItem( &popup_menu, ID_PROJECT_DELETE, _( "Move to Trash" ), help_text,
                            KiBitmapBundle( BITMAPS::trash ) );
@@ -1242,9 +1219,8 @@ void PROJECT_TREE_PANE::onRenameFile( wxCommandEvent& event [[maybe_unused]] )
     if( tree_data.size() != 1 )
         return;
 
-    wxString buffer = m_TreeProject->GetItemText( curr_item );
-    wxString msg = wxString::Format( _( "Change filename: '%s'" ),
-                                     tree_data[0]->GetFileName() );
+    wxString          buffer = m_TreeProject->GetItemText( curr_item );
+    wxString          msg = wxString::Format( _( "Change filename: '%s'" ), tree_data[0]->GetFileName() );
     wxTextEntryDialog dlg( wxGetTopLevelParent( this ), msg, _( "Change filename" ), buffer );
 
     if( dlg.ShowModal() != wxID_OK )
@@ -1299,7 +1275,7 @@ void PROJECT_TREE_PANE::onIdle( wxIdleEvent& aEvent [[maybe_unused]] )
                 // Activate launches a window which may run the event loop on top of us and cause
                 // onIdle to get called again, so be sure to null out m_selectedItem first.
                 PROJECT_TREE_ITEM* item = m_selectedItem;
-                m_selectedItem          = nullptr;
+                m_selectedItem = nullptr;
 
                 item->Activate( this );
                 break;
@@ -1311,7 +1287,7 @@ void PROJECT_TREE_PANE::onIdle( wxIdleEvent& aEvent [[maybe_unused]] )
 
 void PROJECT_TREE_PANE::onExpand( wxTreeEvent& Event )
 {
-    wxTreeItemId       itemId    = Event.GetItem();
+    wxTreeItemId       itemId = Event.GetItem();
     PROJECT_TREE_ITEM* tree_data = GetItemIdData( itemId );
 
     if( !tree_data )
@@ -1321,8 +1297,8 @@ void PROJECT_TREE_PANE::onExpand( wxTreeEvent& Event )
         return;
 
     // explore list of non populated subdirs, and populate them
-    wxTreeItemIdValue   cookie;
-    wxTreeItemId        kid = m_TreeProject->GetFirstChild( itemId, cookie );
+    wxTreeItemIdValue cookie;
+    wxTreeItemId      kid = m_TreeProject->GetFirstChild( itemId, cookie );
 
 #ifndef __WINDOWS__
     bool subdir_populated = false;
@@ -1338,8 +1314,8 @@ void PROJECT_TREE_PANE::onExpand( wxTreeEvent& Event )
         if( itemData->IsPopulated() )
             continue;
 
-        wxString    fileName = itemData->GetFileName();
-        wxDir       dir( fileName );
+        wxString fileName = itemData->GetFileName();
+        wxDir    dir( fileName );
 
         if( dir.IsOpened() )
         {
@@ -1356,7 +1332,7 @@ void PROJECT_TREE_PANE::onExpand( wxTreeEvent& Event )
                 haveFile = dir.GetNext( &dir_filename );
             }
 
-            itemData->SetPopulated( true );       // set state to populated
+            itemData->SetPopulated( true ); // set state to populated
 
 #ifndef __WINDOWS__
             subdir_populated = true;
@@ -1422,11 +1398,11 @@ wxTreeItemId PROJECT_TREE_PANE::findSubdirTreeItem( const wxString& aSubDir )
 
     while( true )
     {
-        if( ! child.IsOk() )
+        if( !child.IsOk() )
         {
-            if( subdirs_id.empty() )    // all items were explored
+            if( subdirs_id.empty() ) // all items were explored
             {
-                root_id = child;          // Not found: return an invalid wxTreeItemId
+                root_id = child; // Not found: return an invalid wxTreeItemId
                 break;
             }
             else
@@ -1444,7 +1420,7 @@ wxTreeItemId PROJECT_TREE_PANE::findSubdirTreeItem( const wxString& aSubDir )
 
         if( itemData && ( itemData->GetType() == TREE_FILE_TYPE::DIRECTORY ) )
         {
-            if( itemData->GetFileName() == aSubDir )    // Found!
+            if( itemData->GetFileName() == aSubDir ) // Found!
             {
                 root_id = child;
                 break;
@@ -1470,10 +1446,8 @@ void PROJECT_TREE_PANE::onFileSystemEvent( wxFileSystemWatcherEvent& event )
 
     // Ignore events that are not file creation, deletion, renaming or modification because
     // they are not relevant to the project tree.
-    if( !( event.GetChangeType() & ( wxFSW_EVENT_CREATE |
-                                     wxFSW_EVENT_DELETE |
-                                     wxFSW_EVENT_RENAME |
-                                     wxFSW_EVENT_MODIFY ) ) )
+    if( !( event.GetChangeType()
+           & ( wxFSW_EVENT_CREATE | wxFSW_EVENT_DELETE | wxFSW_EVENT_RENAME | wxFSW_EVENT_MODIFY ) ) )
     {
         return;
     }
@@ -1499,14 +1473,15 @@ void PROJECT_TREE_PANE::onFileSystemEvent( wxFileSystemWatcherEvent& event )
     if( !root_id.IsOk() )
         return;
 
-    CallAfter( [this] ()
-    {
-        wxLogTrace( traceGit, wxS( "File system event detected, updating tree cache" ) );
-        m_gitStatusTimer.Start( 1500, wxTIMER_ONE_SHOT );
-    } );
+    CallAfter(
+            [this]()
+            {
+                wxLogTrace( traceGit, wxS( "File system event detected, updating tree cache" ) );
+                m_gitStatusTimer.Start( 1500, wxTIMER_ONE_SHOT );
+            } );
 
-    wxTreeItemIdValue  cookie;  // dummy variable needed by GetFirstChild()
-    wxTreeItemId kid = m_TreeProject->GetFirstChild( root_id, cookie );
+    wxTreeItemIdValue cookie; // dummy variable needed by GetFirstChild()
+    wxTreeItemId      kid = m_TreeProject->GetFirstChild( root_id, cookie );
 
     switch( event.GetChangeType() )
     {
@@ -1523,7 +1498,7 @@ void PROJECT_TREE_PANE::onFileSystemEvent( wxFileSystemWatcherEvent& event )
             m_isRenaming = false;
         }
     }
-        break;
+    break;
 
     case wxFSW_EVENT_DELETE:
         while( kid.IsOk() )
@@ -1539,11 +1514,11 @@ void PROJECT_TREE_PANE::onFileSystemEvent( wxFileSystemWatcherEvent& event )
         }
         break;
 
-    case wxFSW_EVENT_RENAME :
+    case wxFSW_EVENT_RENAME:
     {
         const wxFileName& newpath = event.GetNewPath();
-        wxString newdir = newpath.GetPath();
-        wxString newfn = newpath.GetFullPath();
+        wxString          newdir = newpath.GetPath();
+        wxString          newfn = newpath.GetFullPath();
 
         while( kid.IsOk() )
         {
@@ -1579,10 +1554,9 @@ void PROJECT_TREE_PANE::onFileSystemEvent( wxFileSystemWatcherEvent& event )
 
         m_isRenaming = false;
     }
-        break;
+    break;
 
-    default:
-        return;
+    default: return;
     }
 
     // Sort filenames by alphabetic order
@@ -1648,7 +1622,7 @@ void PROJECT_TREE_PANE::FileWatcherReset()
             bool* m_err;
         };
 
-        bool watcherHasError = false;
+        bool              watcherHasError = false;
         WatcherLogHandler tmpLog( &watcherHasError );
 
         {
@@ -1676,20 +1650,18 @@ void PROJECT_TREE_PANE::FileWatcherReset()
     // under unix, the file watcher needs more work to be efficient
     // moreover, under wxWidgets 2.9.4, AddTree does not work properly.
     {
-        wxLogNull logNo;    // avoid log messages
+        wxLogNull logNo; // avoid log messages
 #ifdef __WINDOWS__
-        if( ! m_watcher->AddTree( fn ) )
+        if( !m_watcher->AddTree( fn ) )
         {
-            wxLogTrace( tracePathsAndFiles, "%s: failed to add '%s'\n", __func__,
-                        TO_UTF8( fn.GetFullPath() ) );
+            wxLogTrace( tracePathsAndFiles, "%s: failed to add '%s'\n", __func__, TO_UTF8( fn.GetFullPath() ) );
             return;
         }
     }
 #else
         if( !m_watcher->Add( fn ) )
         {
-            wxLogTrace( tracePathsAndFiles, "%s: failed to add '%s'\n", __func__,
-                        TO_UTF8( fn.GetFullPath() ) );
+            wxLogTrace( tracePathsAndFiles, "%s: failed to add '%s'\n", __func__, TO_UTF8( fn.GetFullPath() ) );
             return;
         }
     }
@@ -1698,19 +1670,19 @@ void PROJECT_TREE_PANE::FileWatcherReset()
         return;
 
     // Add subdirs
-    wxTreeItemIdValue  cookie;
-    wxTreeItemId       root_id = m_root;
+    wxTreeItemIdValue cookie;
+    wxTreeItemId      root_id = m_root;
 
-    std::stack < wxTreeItemId > subdirs_id;
+    std::stack<wxTreeItemId> subdirs_id;
 
     wxTreeItemId kid = m_TreeProject->GetFirstChild( root_id, cookie );
-    int total_watch_count = 0;
+    int          total_watch_count = 0;
 
     while( total_watch_count < ADVANCED_CFG::GetCfg().m_MaxFilesystemWatchers )
     {
         if( !kid.IsOk() )
         {
-            if( subdirs_id.empty() )    // all items were explored
+            if( subdirs_id.empty() ) // all items were explored
             {
                 break;
             }
@@ -1741,7 +1713,7 @@ void PROJECT_TREE_PANE::FileWatcherReset()
 
             wxLogTrace( tracePathsAndFiles, "%s: add '%s'\n", __func__, TO_UTF8( path ) );
 
-            if( wxFileName::IsDirReadable( path ) )   // linux whines about watching protected dir
+            if( wxFileName::IsDirReadable( path ) ) // linux whines about watching protected dir
             {
                 {
                     // Silence OS errors that come from the watcher
@@ -1764,7 +1736,7 @@ void PROJECT_TREE_PANE::FileWatcherReset()
         wxLogTrace( tracePathsAndFiles, "%s: too many directories to watch\n", __func__ );
 #endif
 
-#if defined(DEBUG) && 1
+#if defined( DEBUG ) && 1
     wxArrayString paths;
     m_watcher->GetWatchedPaths( &paths );
     wxLogTrace( tracePathsAndFiles, "%s: watched paths:", __func__ );
@@ -1772,7 +1744,7 @@ void PROJECT_TREE_PANE::FileWatcherReset()
     for( unsigned ii = 0; ii < paths.GetCount(); ii++ )
         wxLogTrace( tracePathsAndFiles, " %s\n", TO_UTF8( paths[ii] ) );
 #endif
-    }
+}
 
 
 void PROJECT_TREE_PANE::EmptyTreePrj()
@@ -1812,16 +1784,14 @@ void PROJECT_TREE_PANE::WaitForGitOperations()
         }
 
         constexpr auto kCheckInterval = std::chrono::seconds( 30 );
-        bool           userAbandoned  = false;
+        bool           userAbandoned = false;
 
         while( !lock.owns_lock() && !userAbandoned )
         {
             auto intervalEnd = std::chrono::steady_clock::now() + kCheckInterval;
 
             {
-                wxProgressDialog progress( _( "Please wait" ),
-                                           _( "Closing project..." ),
-                                           100, this,
+                wxProgressDialog progress( _( "Please wait" ), _( "Closing project..." ), 100, this,
                                            wxPD_APP_MODAL | wxPD_SMOOTH );
 
                 while( !( lock = common->TryLockActionLocal() ).owns_lock()
@@ -1839,8 +1809,7 @@ void PROJECT_TREE_PANE::WaitForGitOperations()
             wxMessageDialog ask( this,
                                  _( "A Git operation is still running.\n"
                                     "Keep waiting, or abandon?" ),
-                                 _( "Git Operation Delayed" ),
-                                 wxYES_NO | wxICON_QUESTION );
+                                 _( "Git Operation Delayed" ), wxYES_NO | wxICON_QUESTION );
             ask.SetYesNoLabels( _( "Keep Waiting" ), _( "Abandon" ) );
 
             if( ask.ShowModal() == wxID_NO )
@@ -1915,7 +1884,7 @@ git_repository* PROJECT_TREE_PANE::gitRepo() const
 }
 
 
-void PROJECT_TREE_PANE::onThemeChanged( wxSysColourChangedEvent &aEvent )
+void PROJECT_TREE_PANE::onThemeChanged( wxSysColourChangedEvent& aEvent )
 {
     m_TreeProject->LoadIcons();
     m_TreeProject->Refresh();
@@ -1987,8 +1956,7 @@ void PROJECT_TREE_PANE::onGitInitializeProject( wxCommandEvent& aEvent [[maybe_u
 
     if( initHandler.IsRepository( dir ) )
     {
-        DisplayInfoMessage( topLevelParent,
-                            _( "The selected directory is already a Git project." ) );
+        DisplayInfoMessage( topLevelParent, _( "The selected directory is already a Git project." ) );
         return;
     }
 
@@ -2662,8 +2630,8 @@ void PROJECT_TREE_PANE::updateGitStatusIconMap( std::shared_ptr<KIGIT_COMMON> aG
 
     // Set up pathspec for project files. The name is passed in from the UI thread
     // because Prj() must not be read here, the project can be unloaded concurrently.
-    wxFileName         rootFilename( aProjectFullName );
-    wxString           repoWorkDir = statusHandler.GetWorkingDirectory();
+    wxFileName rootFilename( aProjectFullName );
+    wxString   repoWorkDir = statusHandler.GetWorkingDirectory();
 
     wxFileName relative = rootFilename;
     relative.MakeRelativeTo( repoWorkDir );
@@ -2779,7 +2747,7 @@ void PROJECT_TREE_PANE::onGitSyncTimer( wxTimerEvent& aEvent [[maybe_unused]] )
                                         return;
                                     }
 
-                                    GIT_PULL_HANDLER handler( common.get() );
+                                    GIT_PULL_HANDLER             handler( common.get() );
                                     bool                         fetched = handler.PerformFetch();
                                     std::optional<KIGIT_FAILURE> kind = handler.GetFailureKind();
                                     wxString                     summary = handler.PopError().summary;

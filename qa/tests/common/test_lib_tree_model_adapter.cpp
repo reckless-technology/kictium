@@ -60,15 +60,16 @@ public:
 class TEST_LIB_TREE_ITEM : public LIB_TREE_ITEM
 {
 public:
-    TEST_LIB_TREE_ITEM( const wxString& aLibNickname, const wxString& aName,
-                        const wxString& aKeywords, const wxString& aDesc ) :
+    TEST_LIB_TREE_ITEM( const wxString& aLibNickname, const wxString& aName, const wxString& aKeywords,
+                        const wxString& aDesc ) :
             m_libNickname( aLibNickname ),
             m_name( aName ),
             m_keywords( aKeywords ),
             m_desc( aDesc )
-    {}
+    {
+    }
 
-    LIB_ID GetLIB_ID() const override { return LIB_ID( m_libNickname, m_name ); }
+    LIB_ID   GetLIB_ID() const override { return LIB_ID( m_libNickname, m_name ); }
     wxString GetName() const override { return m_name; }
     wxString GetLibNickname() const override { return m_libNickname; }
     wxString GetDesc() override { return m_desc; }
@@ -111,8 +112,8 @@ BOOST_AUTO_TEST_SUITE( LibTreeModelAdapter )
 BOOST_AUTO_TEST_CASE( CorruptPersistedColumnWidthIgnoredOnLoad )
 {
     APP_SETTINGS_BASE::LIB_TREE settings;
-    settings.column_widths[ wxT( "Item" ) ] = 427218649;
-    settings.column_widths[ wxT( "Description" ) ] = 450;
+    settings.column_widths[wxT( "Item" )] = 427218649;
+    settings.column_widths[wxT( "Description" )] = 450;
 
     TEST_LIB_TREE_MODEL_ADAPTER* adapter = new TEST_LIB_TREE_MODEL_ADAPTER( settings );
 
@@ -153,8 +154,8 @@ BOOST_AUTO_TEST_CASE( SingleLetterSearchMatchesDeviceNameOverKeywordCollision )
     device.AddItem( &d );
 
     LIB_TREE_NODE_LIBRARY& potLib = root.AddLib( wxT( "Potentiometer_Digital" ), wxT( "Digital potentiometers" ) );
-    TEST_LIB_TREE_ITEM digiPot( wxT( "Potentiometer_Digital" ), wxT( "AD5293" ), wxT( "R POT" ),
-                               wxT( "Digital potentiometer 1024 pos (SPI), TSSOP-14" ) );
+    TEST_LIB_TREE_ITEM     digiPot( wxT( "Potentiometer_Digital" ), wxT( "AD5293" ), wxT( "R POT" ),
+                                    wxT( "Digital potentiometer 1024 pos (SPI), TSSOP-14" ) );
     potLib.AddItem( &digiPot );
 
     LIB_TREE_NODE_LIBRARY& usbLib = root.AddLib( wxT( "Interface_USB" ), wxT( "USB interface ICs" ) );
@@ -164,14 +165,14 @@ BOOST_AUTO_TEST_CASE( SingleLetterSearchMatchesDeviceNameOverKeywordCollision )
     // coupled" are appended from other real shipped keyword fields (see e.g. buck/boost
     // converter and MCU symbols) to model a busier real-world part clearing Device:C's score.
     TEST_LIB_TREE_ITEM usbPd( wxT( "Interface_USB" ), wxT( "AP33771" ),
-                             wxT( "USB Type C PD Sink Converter Controller CMOS Clock capacitor "
-                                  "charger coupled" ),
-                             wxT( "USB Type-C PD Sink Controller, QFN-24" ) );
+                              wxT( "USB Type C PD Sink Converter Controller CMOS Clock capacitor "
+                                   "charger coupled" ),
+                              wxT( "USB Type-C PD Sink Controller, QFN-24" ) );
     usbLib.AddItem( &usbPd );
 
     LIB_TREE_NODE_LIBRARY& logicLib = root.AddLib( wxT( "74xGxx" ), wxT( "Little logic" ) );
-    TEST_LIB_TREE_ITEM dFlipFlop( wxT( "74xGxx" ), wxT( "74AUC1G74" ), wxT( "Single D Flip-Flop D CMOS" ),
-                                  wxT( "Single D Flip-Flop, Low-Voltage CMOS" ) );
+    TEST_LIB_TREE_ITEM     dFlipFlop( wxT( "74xGxx" ), wxT( "74AUC1G74" ), wxT( "Single D Flip-Flop D CMOS" ),
+                                      wxT( "Single D Flip-Flop, Low-Voltage CMOS" ) );
     logicLib.AddItem( &dFlipFlop );
 
     // Mirrors LIB_TREE_MODEL_ADAPTER::AssignIntrinsicRanks(): rebuild search terms for the
@@ -181,8 +182,8 @@ BOOST_AUTO_TEST_CASE( SingleLetterSearchMatchesDeviceNameOverKeywordCollision )
     for( std::unique_ptr<LIB_TREE_NODE>& lib : root.m_Children )
         lib->AssignIntrinsicRanks( {} );
 
-    for( const wxString& letter : { wxString( wxT( "r" ) ), wxString( wxT( "l" ) ),
-                                    wxString( wxT( "c" ) ), wxString( wxT( "d" ) ) } )
+    for( const wxString& letter :
+         { wxString( wxT( "r" ) ), wxString( wxT( "l" ) ), wxString( wxT( "c" ) ), wxString( wxT( "d" ) ) } )
     {
         std::vector<std::unique_ptr<EDA_COMBINED_MATCHER>> matchers;
         matchers.emplace_back( std::make_unique<EDA_COMBINED_MATCHER>( letter, CTX_LIBITEM ) );

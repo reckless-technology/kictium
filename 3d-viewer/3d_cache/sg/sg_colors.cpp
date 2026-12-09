@@ -26,7 +26,8 @@
 #include "3d_cache/sg/sg_helpers.h"
 
 
-SGCOLORS::SGCOLORS( SGNODE* aParent ) : SGNODE( aParent )
+SGCOLORS::SGCOLORS( SGNODE* aParent ) :
+        SGNODE( aParent )
 {
     m_SGtype = S3D::SGTYPE_COLORS;
 
@@ -34,9 +35,8 @@ SGCOLORS::SGCOLORS( SGNODE* aParent ) : SGNODE( aParent )
     {
         m_Parent = nullptr;
 
-        wxLogTrace( MASK_3D_SG,
-                    wxT( "%s:%s:%d * [BUG] inappropriate parent to SGCOLORS (type %s)" ),
-                    __FILE__, __FUNCTION__, __LINE__, aParent->GetNodeType() );
+        wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [BUG] inappropriate parent to SGCOLORS (type %s)" ), __FILE__,
+                    __FUNCTION__, __LINE__, aParent->GetNodeType() );
     }
     else if( nullptr != aParent && S3D::SGTYPE_FACESET == aParent->GetNodeType() )
     {
@@ -81,7 +81,7 @@ bool SGCOLORS::SetParent( SGNODE* aParent, bool notify )
 }
 
 
-SGNODE* SGCOLORS::FindNode(const char* aNodeName, const SGNODE *aCaller [[maybe_unused]]) noexcept
+SGNODE* SGCOLORS::FindNode( const char* aNodeName, const SGNODE* aCaller [[maybe_unused]] ) noexcept
 {
     if( nullptr == aNodeName || 0 == aNodeName[0] )
         return nullptr;
@@ -198,15 +198,15 @@ bool SGCOLORS::WriteVRML( std::ostream& aFile, bool aReuseFlag )
     }
 
     std::string tmp;
-    size_t n = colors.size();
-    bool nline = false;
+    size_t      n = colors.size();
+    bool        nline = false;
 
     for( size_t i = 0; i < n; )
     {
         S3D::FormatColor( tmp, colors[i] );
-        float r,g,b;
-        colors[i].GetColor(r, g, b);
-        aFile << tmp ;
+        float r, g, b;
+        colors[i].GetColor( r, g, b );
+        aFile << tmp;
         ++i;
 
         if( i < n )
@@ -222,7 +222,6 @@ bool SGCOLORS::WriteVRML( std::ostream& aFile, bool aReuseFlag )
             {
                 nline = true;
             }
-
         }
     }
 
@@ -256,15 +255,14 @@ bool SGCOLORS::WriteCache( std::ostream& aFile, SGNODE* parentNode )
 
     if( !aFile.good() )
     {
-        wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [INFO] bad stream" ),
-                    __FILE__, __FUNCTION__, __LINE__ );
+        wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [INFO] bad stream" ), __FILE__, __FUNCTION__, __LINE__ );
 
         return false;
     }
 
     aFile << "[" << GetName() << "]";
     size_t ncolors = colors.size();
-    aFile.write( (char*)&ncolors, sizeof(size_t) );
+    aFile.write( (char*) &ncolors, sizeof( size_t ) );
 
     for( size_t i = 0; i < ncolors; ++i )
         S3D::WriteColor( aFile, colors[i] );

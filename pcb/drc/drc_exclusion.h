@@ -50,20 +50,17 @@ public:
     static DRC_EXCLUSION FromLegacyStrings( const wxString& aMarkerData, const wxString& aComment );
 
     const kiapi::board::DrcExclusion& ToProto() const;
-    std::string GetSortKey() const;
+    std::string                       GetSortKey() const;
 
     wxString GetComment() const;
-    void SetComment( const wxString& aComment );
+    void     SetComment( const wxString& aComment );
 
     friend bool operator==( const DRC_EXCLUSION& a, const DRC_EXCLUSION& b )
     {
         return a.GetSortKey() == b.GetSortKey();
     }
 
-    friend bool operator!=( const DRC_EXCLUSION& a, const DRC_EXCLUSION& b )
-    {
-        return !( a == b );
-    }
+    friend bool operator!=( const DRC_EXCLUSION& a, const DRC_EXCLUSION& b ) { return !( a == b ); }
 
 private:
     struct IMPL;
@@ -78,10 +75,7 @@ void from_json( const nlohmann::json& aJson, DRC_EXCLUSION& aEx );
 
 struct DRC_EXCLUSION_COMPARE
 {
-    bool operator()( const DRC_EXCLUSION& a, const DRC_EXCLUSION& b ) const
-    {
-        return a.GetSortKey() < b.GetSortKey();
-    }
+    bool operator()( const DRC_EXCLUSION& a, const DRC_EXCLUSION& b ) const { return a.GetSortKey() < b.GetSortKey(); }
 };
 
 #endif //KICAD_DRC_EXCLUSION_H

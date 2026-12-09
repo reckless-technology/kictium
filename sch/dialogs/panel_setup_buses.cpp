@@ -76,13 +76,10 @@ PANEL_SETUP_BUSES::PANEL_SETUP_BUSES( wxWindow* aWindow, SCH_EDIT_FRAME* aFrame 
 
     // wxFormBuilder doesn't include this event...
     m_aliasesGrid->Connect( wxEVT_GRID_CELL_CHANGING,
-                            wxGridEventHandler( PANEL_SETUP_BUSES::OnAliasesGridCellChanging ),
+                            wxGridEventHandler( PANEL_SETUP_BUSES::OnAliasesGridCellChanging ), nullptr, this );
+    m_membersGrid->Connect( wxEVT_GRID_CELL_CHANGING, wxGridEventHandler( PANEL_SETUP_BUSES::OnMemberGridCellChanging ),
                             nullptr, this );
-    m_membersGrid->Connect( wxEVT_GRID_CELL_CHANGING,
-                            wxGridEventHandler( PANEL_SETUP_BUSES::OnMemberGridCellChanging ),
-                            nullptr, this );
-    m_membersGrid->Connect( wxEVT_GRID_CELL_CHANGED,
-                            wxGridEventHandler( PANEL_SETUP_BUSES::OnMemberGridCellChanged ),
+    m_membersGrid->Connect( wxEVT_GRID_CELL_CHANGED, wxGridEventHandler( PANEL_SETUP_BUSES::OnMemberGridCellChanged ),
                             nullptr, this );
 
     Layout();
@@ -96,14 +93,11 @@ PANEL_SETUP_BUSES::~PANEL_SETUP_BUSES()
     m_membersGrid->PopEventHandler( true );
 
     m_aliasesGrid->Disconnect( wxEVT_GRID_CELL_CHANGING,
-                               wxGridEventHandler( PANEL_SETUP_BUSES::OnAliasesGridCellChanging ),
-                               nullptr, this );
+                               wxGridEventHandler( PANEL_SETUP_BUSES::OnAliasesGridCellChanging ), nullptr, this );
     m_membersGrid->Disconnect( wxEVT_GRID_CELL_CHANGING,
-                               wxGridEventHandler( PANEL_SETUP_BUSES::OnMemberGridCellChanging ),
-                               nullptr, this );
+                               wxGridEventHandler( PANEL_SETUP_BUSES::OnMemberGridCellChanging ), nullptr, this );
     m_membersGrid->Disconnect( wxEVT_GRID_CELL_CHANGED,
-                               wxGridEventHandler( PANEL_SETUP_BUSES::OnMemberGridCellChanged ),
-                               nullptr, this );
+                               wxGridEventHandler( PANEL_SETUP_BUSES::OnMemberGridCellChanged ), nullptr, this );
 }
 
 
@@ -113,15 +107,14 @@ void PANEL_SETUP_BUSES::loadAliases()
 
     const auto& projectAliases = m_frame->Prj().GetProjectFile().m_BusAliases;
 
-    std::vector<std::pair<wxString, std::vector<wxString>>> aliasList( projectAliases.begin(),
-                                                                      projectAliases.end() );
+    std::vector<std::pair<wxString, std::vector<wxString>>> aliasList( projectAliases.begin(), projectAliases.end() );
 
     std::sort( aliasList.begin(), aliasList.end(),
-            []( const std::pair<wxString, std::vector<wxString>>& a,
-                const std::pair<wxString, std::vector<wxString>>& b )
-            {
-                return a.first.CmpNoCase( b.first ) < 0;
-            } );
+               []( const std::pair<wxString, std::vector<wxString>>& a,
+                   const std::pair<wxString, std::vector<wxString>>& b )
+               {
+                   return a.first.CmpNoCase( b.first ) < 0;
+               } );
 
     for( const auto& alias : aliasList )
     {
@@ -224,13 +217,13 @@ void PANEL_SETUP_BUSES::OnDeleteAlias( wxCommandEvent& aEvent [[maybe_unused]] )
             [&]( int row )
             {
                 // Clear the members grid first so we don't try to write it back to a deleted alias
-               m_membersGrid->ClearRows();
-               m_lastAlias = -1;
-               m_lastAliasName = wxEmptyString;
+                m_membersGrid->ClearRows();
+                m_lastAlias = -1;
+                m_lastAliasName = wxEmptyString;
 
-               m_aliases.erase( m_aliases.begin() + row );
+                m_aliases.erase( m_aliases.begin() + row );
 
-               m_aliasesGrid->DeleteRows( row, 1 );
+                m_aliasesGrid->DeleteRows( row, 1 );
             } );
 }
 
@@ -255,8 +248,7 @@ void PANEL_SETUP_BUSES::OnAddMember( wxCommandEvent& aEvent [[maybe_unused]] )
 
                 if( wxTheClipboard->Open() )
                 {
-                    if( wxTheClipboard->IsSupported( wxDF_TEXT )
-                        || wxTheClipboard->IsSupported( wxDF_UNICODETEXT ) )
+                    if( wxTheClipboard->IsSupported( wxDF_TEXT ) || wxTheClipboard->IsSupported( wxDF_UNICODETEXT ) )
                     {
                         clipboardHasText = true;
                     }
@@ -280,7 +272,7 @@ void PANEL_SETUP_BUSES::OnRemoveMember( wxCommandEvent& aEvent [[maybe_unused]] 
                 m_membersGrid->DeleteRows( row, 1 );
 
                 // Update the member list of the current bus alias from the members grid
-                const std::shared_ptr<BUS_ALIAS>& alias = m_aliases[ m_lastAlias ];
+                const std::shared_ptr<BUS_ALIAS>& alias = m_aliases[m_lastAlias];
                 alias->ClearMembers();
 
                 for( int ii = 0; ii < m_membersGrid->GetNumberRows(); ++ii )
@@ -313,7 +305,7 @@ void PANEL_SETUP_BUSES::OnAliasesGridCellChanging( wxGridEvent& event )
             }
         }
 
-        m_aliases[ row ]->SetName( name );
+        m_aliases[row]->SetName( name );
     }
 }
 
@@ -341,8 +333,7 @@ void PANEL_SETUP_BUSES::OnMemberGridCellChanging( wxGridEvent& event )
 
 void PANEL_SETUP_BUSES::OnMemberGridCellChanged( wxGridEvent& event )
 {
-    if( event.GetRow() >= 0 && m_lastAlias >= 0
-            && m_lastAlias < (int) m_aliases.size() )
+    if( event.GetRow() >= 0 && m_lastAlias >= 0 && m_lastAlias < (int) m_aliases.size() )
     {
         updateAliasMembers( m_lastAlias );
     }
@@ -357,7 +348,7 @@ void PANEL_SETUP_BUSES::doReloadMembersGrid()
 
     if( m_lastAlias >= 0 && m_lastAlias < m_aliasesGrid->GetNumberRows() )
     {
-        const std::shared_ptr<BUS_ALIAS>& alias = m_aliases[ m_lastAlias ];
+        const std::shared_ptr<BUS_ALIAS>& alias = m_aliases[m_lastAlias];
         wxString                          source;
         wxString                          membersLabel;
 
@@ -387,17 +378,15 @@ void PANEL_SETUP_BUSES::reloadMembersGridOnIdle( wxIdleEvent& aEvent [[maybe_unu
 }
 
 
-
 void PANEL_SETUP_BUSES::OnSizeGrid( wxSizeEvent& event )
 {
-    auto setColSize =
-            []( WX_GRID* grid )
-            {
-                int colSize = std::max( grid->GetClientSize().x, grid->GetVisibleWidth( 0 ) );
+    auto setColSize = []( WX_GRID* grid )
+    {
+        int colSize = std::max( grid->GetClientSize().x, grid->GetVisibleWidth( 0 ) );
 
-                if( grid->GetColSize( 0 ) != colSize )
-                    grid->SetColSize( 0, colSize );
-            };
+        if( grid->GetColSize( 0 ) != colSize )
+            grid->SetColSize( 0, colSize );
+    };
 
     setColSize( m_aliasesGrid );
     setColSize( m_membersGrid );
@@ -470,7 +459,7 @@ void PANEL_SETUP_BUSES::OnUpdateUI( wxUpdateUIEvent& event [[maybe_unused]] )
             showMembersPage( 0 );
             m_membersBook->GetPage( 0 )->Layout();
 
-            const std::shared_ptr<BUS_ALIAS>& alias = m_aliases[ row ];
+            const std::shared_ptr<BUS_ALIAS>& alias = m_aliases[row];
             alias->SetName( aliasName );
 
             m_membersGridDirty = true;
@@ -497,11 +486,11 @@ void PANEL_SETUP_BUSES::ImportSettingsFrom( const std::map<wxString, std::vector
     std::vector<std::pair<wxString, std::vector<wxString>>> aliasList( aAliases.begin(), aAliases.end() );
 
     std::sort( aliasList.begin(), aliasList.end(),
-            []( const std::pair<wxString, std::vector<wxString>>& a,
-                const std::pair<wxString, std::vector<wxString>>& b )
-            {
-                return a.first.CmpNoCase( b.first ) < 0;
-            } );
+               []( const std::pair<wxString, std::vector<wxString>>& a,
+                   const std::pair<wxString, std::vector<wxString>>& b )
+               {
+                   return a.first.CmpNoCase( b.first ) < 0;
+               } );
 
     for( const auto& alias : aliasList )
     {
@@ -532,7 +521,7 @@ void PANEL_SETUP_BUSES::ImportSettingsFrom( const std::map<wxString, std::vector
 void PANEL_SETUP_BUSES::updateAliasMembers( int aAliasIndex )
 {
     if( !m_aliases.empty() && m_membersGrid->GetNumberRows() > 0 && aAliasIndex >= 0
-        && aAliasIndex < (int)m_aliases.size() )
+        && aAliasIndex < (int) m_aliases.size() )
     {
         const std::shared_ptr<BUS_ALIAS>& alias = m_aliases[aAliasIndex];
 

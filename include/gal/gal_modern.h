@@ -67,9 +67,9 @@ public:
     void Flush() override;
     void ClearScreen() override;
 
-    void           SetTarget( RENDER_TARGET aTarget ) override;
-    RENDER_TARGET  GetTarget() const override;
-    void           ClearTarget( RENDER_TARGET aTarget ) override;
+    void          SetTarget( RENDER_TARGET aTarget ) override;
+    RENDER_TARGET GetTarget() const override;
+    void          ClearTarget( RENDER_TARGET aTarget ) override;
 
     void StartDiffLayer() override;
     void EndDiffLayer() override;
@@ -101,15 +101,15 @@ public:
     void DrawGrid() override;
     void DrawCursor( const VECTOR2D& aCursorPosition ) override;
 
-    int  BeginGroup() override;
-    void EndGroup() override;
+    int                     BeginGroup() override;
+    void                    EndGroup() override;
     std::array<uint64_t, 2> GroupContentFingerprint( int aGroupNumber ) const override;
-    void DrawGroup( int aGroupNumber ) override;
-    void ChangeGroupColor( int aGroupNumber, const COLOR4D& aNewColor ) override;
-    void ChangeGroupDepth( int aGroupNumber, int aDepth ) override;
-    void ChangeGroupUndimmed( int aGroupNumber, bool aUndimmed ) override;
-    void DeleteGroup( int aGroupNumber ) override;
-    void ClearCache() override;
+    void                    DrawGroup( int aGroupNumber ) override;
+    void                    ChangeGroupColor( int aGroupNumber, const COLOR4D& aNewColor ) override;
+    void                    ChangeGroupDepth( int aGroupNumber, int aDepth ) override;
+    void                    ChangeGroupUndimmed( int aGroupNumber, bool aUndimmed ) override;
+    void                    DeleteGroup( int aGroupNumber ) override;
+    void                    ClearCache() override;
 
     void SetSceneLayerState( int aLayer, int aOrder, bool aVisible, bool aHasNegatives ) override;
     void SetSceneLayerDim( int aLayer, const COLOR4D& aToward, double aKeep ) override;
@@ -137,7 +137,7 @@ public:
 
     void SetLayerDepth( double aLayerDepth ) override;
 
-    int  GetSwapInterval() const override;
+    int GetSwapInterval() const override;
 
     /** Render thread used for fence-based synchronization */
     void SetRenderThread( RENDER_THREAD* aThread ) { m_renderThread = aThread; }
@@ -154,10 +154,7 @@ public:
      */
     void SetCentringPad( int aPad ) { m_centringPad = aPad; }
 
-    VECTOR2I GetLayoutPixelSize() const override
-    {
-        return m_screenSize + VECTOR2I( m_centringPad, m_centringPad );
-    }
+    VECTOR2I GetLayoutPixelSize() const override { return m_screenSize + VECTOR2I( m_centringPad, m_centringPad ); }
 
     /**
      * Return the render thread every RHI canvas in the process shares, starting it on first use and replacing
@@ -187,7 +184,7 @@ public:
 
             for( auto& bq : bs.bitmapQuads )
             {
-                bq.texture      = {};
+                bq.texture = {};
                 bq.vertexBuffer = {};
             }
         };
@@ -205,11 +202,11 @@ public:
         {
             for( SCENE_ARENA<RHI_INSTANCE>& arena : layer.instances )
             {
-                arena.buffer   = {};
+                arena.buffer = {};
                 arena.capacity = 0;
             }
 
-            layer.polygons.buffer   = {};
+            layer.polygons.buffer = {};
             layer.polygons.capacity = 0;
         }
 
@@ -219,21 +216,17 @@ public:
     }
 
     void DrawLine( const VECTOR2D& aStartPoint, const VECTOR2D& aEndPoint ) override;
-    void DrawSegment( const VECTOR2D& aStartPoint, const VECTOR2D& aEndPoint,
-                      double aWidth ) override;
-    void DrawTrack( const VECTOR2D& aStart, const VECTOR2D& aEnd,
-                    double aWidth, const COLOR4D& aColor ) override;
-    void DrawPad( const VECTOR2D& aCenter, double aHalfWidth, double aHalfHeight,
-                  double aCornerRadius, float aShapeType, double aRotation,
-                  const COLOR4D& aColor ) override;
+    void DrawSegment( const VECTOR2D& aStartPoint, const VECTOR2D& aEndPoint, double aWidth ) override;
+    void DrawTrack( const VECTOR2D& aStart, const VECTOR2D& aEnd, double aWidth, const COLOR4D& aColor ) override;
+    void DrawPad( const VECTOR2D& aCenter, double aHalfWidth, double aHalfHeight, double aCornerRadius,
+                  float aShapeType, double aRotation, const COLOR4D& aColor ) override;
     void DrawSegmentChain( const std::vector<VECTOR2D>& aPointList, double aWidth ) override;
     void DrawSegmentChain( const SHAPE_LINE_CHAIN& aLineChain, double aWidth ) override;
 
-    void DrawArc( const VECTOR2D& aCenterPoint, double aRadius,
-                  const EDA_ANGLE& aStartAngle, const EDA_ANGLE& aAngle ) override;
-    void DrawArcSegment( const VECTOR2D& aCenterPoint, double aRadius,
-                         const EDA_ANGLE& aStartAngle, const EDA_ANGLE& aAngle,
-                         double aWidth, double aMaxError ) override;
+    void DrawArc( const VECTOR2D& aCenterPoint, double aRadius, const EDA_ANGLE& aStartAngle,
+                  const EDA_ANGLE& aAngle ) override;
+    void DrawArcSegment( const VECTOR2D& aCenterPoint, double aRadius, const EDA_ANGLE& aStartAngle,
+                         const EDA_ANGLE& aAngle, double aWidth, double aMaxError ) override;
 
     void DrawCircle( const VECTOR2D& aCenterPoint, double aRadius ) override;
     void DrawEllipse( const VECTOR2D& aCenterPoint, double aMajorRadius, double aMinorRadius,
@@ -241,17 +234,15 @@ public:
     void DrawEllipseArc( const VECTOR2D& aCenterPoint, double aMajorRadius, double aMinorRadius,
                          const EDA_ANGLE& aRotation, const EDA_ANGLE& aStartAngle,
                          const EDA_ANGLE& aEndAngle ) override;
-    void DrawHoleWall( const VECTOR2D& aCenterPoint, double aHoleRadius,
-                       double aWallWidth ) override;
+    void DrawHoleWall( const VECTOR2D& aCenterPoint, double aHoleRadius, double aWallWidth ) override;
     void DrawRectangle( const VECTOR2D& aStartPoint, const VECTOR2D& aEndPoint ) override;
     void DrawPolygon( const std::deque<VECTOR2D>& aPointList ) override;
     void DrawPolygon( const VECTOR2D aPointList[], int aListSize ) override;
     void DrawPolygon( const SHAPE_POLY_SET& aPolySet, bool aStrokeTriangulation = false ) override;
     void DrawPolygon( const SHAPE_LINE_CHAIN& aPolySet ) override;
 
-    void DrawCurve( const VECTOR2D& aStartPoint, const VECTOR2D& aControlPointA,
-                    const VECTOR2D& aControlPointB, const VECTOR2D& aEndPoint,
-                    double aFilterValue = 0.0 ) override;
+    void DrawCurve( const VECTOR2D& aStartPoint, const VECTOR2D& aControlPointA, const VECTOR2D& aControlPointB,
+                    const VECTOR2D& aEndPoint, double aFilterValue = 0.0 ) override;
 
     void DrawBitmap( const BITMAP_BASE& aBitmap, double alphaBlend = 1.0 ) override;
 
@@ -265,12 +256,12 @@ public:
 
     struct BITMAP_QUAD
     {
-        RHI_VERTEX        vertices[6];
-        float             alpha = 1.0f;
-        RHI_TextureHandle texture;
-        RHI_BufferHandle  vertexBuffer;
-        bool              ownsResources = true; /**< false for group copies, which own nothing */
-        bool              ownsTexture   = true; /**< false when the shared cache owns the texture */
+        RHI_VERTEX              vertices[6];
+        float                   alpha = 1.0f;
+        RHI_TextureHandle       texture;
+        RHI_BufferHandle        vertexBuffer;
+        bool                    ownsResources = true; /**< false for group copies, which own nothing */
+        bool                    ownsTexture = true;   /**< false when the shared cache owns the texture */
         std::array<uint64_t, 2> contentHash{};
     };
 
@@ -289,34 +280,34 @@ public:
 
     struct GAL_GROUP
     {
-        SHAPE_INSTANCES          instances;
-        std::vector<RHI_VERTEX>  polygonVertices;
-        std::vector<BITMAP_QUAD> bitmapQuads;
+        SHAPE_INSTANCES                 instances;
+        std::vector<RHI_VERTEX>         polygonVertices;
+        std::vector<BITMAP_QUAD>        bitmapQuads;
         mutable std::array<uint64_t, 2> contentFingerprint{};
         mutable bool                    contentFingerprintValid = false;
 
         /** Recorded as a knockout, so it erases instead of drawing */
-        bool     negative   = false;
+        bool negative = false;
 
         /** Keeps its colour when its layer is dimmed, see ChangeGroupUndimmed */
-        bool     undimmed   = false;
+        bool undimmed = false;
 
         /** When the group was placed in the scene, which orders a layer's polarity runs */
-        uint64_t placeSeq   = 0;
+        uint64_t placeSeq = 0;
 
         /** Layer depth the group was cached at. The scene stores each element's offset from it. */
-        float    baseDepth  = 0.0f;
+        float baseDepth = 0.0f;
 
         /** Placement in the retained scene, set by SetGroupPlacement */
-        int      sceneLayer = -1;
-        double   lodScale   = 0.0;
-        bool     shown      = false;
+        int                  sceneLayer = -1;
+        double               lodScale = 0.0;
+        bool                 shown = false;
         RETAINED_GROUP_ORDER order;
         /** Entry in m_lodGroups while a zoom can show or hide the group */
         std::optional<std::multimap<double, int>::iterator> lodEntry;
 
         /** Slot held in each arena of sceneLayer while resident */
-        bool     resident      = false;
+        bool     resident = false;
         uint32_t residentIndex = 0;
         uint32_t slotStart[ARENA_COUNT] = {};
         uint32_t slotCount[ARENA_COUNT] = {};
@@ -374,25 +365,25 @@ private:
     RENDER_THREAD*    m_renderThread = nullptr;
 
     bool          m_rhiInitialized = false;
-    bool          m_isDrawing      = false;
-    bool          m_isUpdating     = false;
-    RENDER_TARGET m_currentTarget  = TARGET_CACHED;
+    bool          m_isDrawing = false;
+    bool          m_isUpdating = false;
+    RENDER_TARGET m_currentTarget = TARGET_CACHED;
 
-    int   m_screenWidth  = 0;
+    int   m_screenWidth = 0;
     int   m_screenHeight = 0;
-    float m_dpiScale     = 1.0f;   /**< see SetDpiScale() */
-    int   m_centringPad  = 0;      /**< see SetCentringPad() */
+    float m_dpiScale = 1.0f; /**< see SetDpiScale() */
+    int   m_centringPad = 0; /**< see SetCentringPad() */
 
-    bool m_negativeMode      = false;
-    bool m_screenSpaceMode   = false;
-    uint16_t m_strokePixelPad = 0;      /**< see SetStrokePixelPad(), in sixteenths of a pixel */
-    float    m_strokeLengthPad = 0.0f;  /**< see SetStrokeLengthPad(), 0 when off */
-    double   m_strokeLod = 0.0;         /**< see SetStrokeLevelOfDetail(), 0 when off */
-    double m_bitmapTextHeight = 0.0;    /**< glyph height while bitmap text is stroked, else 0 */
-    bool   m_bitmapGlyphs = false;      /**< see SetBitmapGlyphs() */
-    bool m_diffLayerActive = false;
-    bool m_drawGrid        = false;
-    bool m_drawCursor      = false;
+    bool     m_negativeMode = false;
+    bool     m_screenSpaceMode = false;
+    uint16_t m_strokePixelPad = 0;     /**< see SetStrokePixelPad(), in sixteenths of a pixel */
+    float    m_strokeLengthPad = 0.0f; /**< see SetStrokeLengthPad(), 0 when off */
+    double   m_strokeLod = 0.0;        /**< see SetStrokeLevelOfDetail(), 0 when off */
+    double   m_bitmapTextHeight = 0.0; /**< glyph height while bitmap text is stroked, else 0 */
+    bool     m_bitmapGlyphs = false;   /**< see SetBitmapGlyphs() */
+    bool     m_diffLayerActive = false;
+    bool     m_drawGrid = false;
+    bool     m_drawCursor = false;
 
     /** The GPU applies world to screen, so most geometry skips the matrix math on the hot path */
     bool m_transformIsIdentity = true;
@@ -401,9 +392,8 @@ private:
     void recomputeTransformIdentity()
     {
         const auto& m = m_currentTransform.m_data;
-        m_transformIsIdentity = m[0][0] == 1.0 && m[0][1] == 0.0 && m[0][2] == 0.0
-                                && m[1][0] == 0.0 && m[1][1] == 1.0 && m[1][2] == 0.0
-                                && m[2][0] == 0.0 && m[2][1] == 0.0 && m[2][2] == 1.0;
+        m_transformIsIdentity = m[0][0] == 1.0 && m[0][1] == 0.0 && m[0][2] == 0.0 && m[1][0] == 0.0 && m[1][1] == 1.0
+                                && m[1][2] == 0.0 && m[2][0] == 0.0 && m[2][1] == 0.0 && m[2][2] == 1.0;
     }
 
     VECTOR2D xform( const VECTOR2D& aPt ) const
@@ -413,14 +403,13 @@ private:
 
     double xformScale() const
     {
-        return m_transformIsIdentity ? 1.0
-                                     : std::sqrt( std::abs( m_currentTransform.Determinant() ) );
+        return m_transformIsIdentity ? 1.0 : std::sqrt( std::abs( m_currentTransform.Determinant() ) );
     }
 
     double xformAngle() const
     {
-        return m_transformIsIdentity ? 0.0 : std::atan2( m_currentTransform.m_data[1][0],
-                                                         m_currentTransform.m_data[0][0] );
+        return m_transformIsIdentity ? 0.0
+                                     : std::atan2( m_currentTransform.m_data[1][0], m_currentTransform.m_data[0][0] );
     }
 
     /** An instance in \p aColor at the layer depth, with the current polarity and padding */
@@ -438,16 +427,14 @@ private:
     /** Emit bitmap text glyph by glyph. False for text the font quads do not cover. */
     bool drawBitmapGlyphs( const wxString& aText, const VECTOR2I& aPosition, const EDA_ANGLE& aAngle );
 
-    void addCapsuleInstance( const VECTOR2D& aStart, const VECTOR2D& aEnd,
-                             double aWidth, const COLOR4D& aColor );
+    void addCapsuleInstance( const VECTOR2D& aStart, const VECTOR2D& aEnd, double aWidth, const COLOR4D& aColor );
 
     /** @return the appended instance. */
-    RHI_INSTANCE& addArcInstance( const VECTOR2D& aCenter, double aRadius, double aStartAngle,
-                                  double aSweepAngle, double aWidth, const COLOR4D& aColor );
+    RHI_INSTANCE& addArcInstance( const VECTOR2D& aCenter, double aRadius, double aStartAngle, double aSweepAngle,
+                                  double aWidth, const COLOR4D& aColor );
 
-    RHI_INSTANCE& addPadInstance( const VECTOR2D& aCenter, double aHalfWidth, double aHalfHeight,
-                                  double aCornerRadius, float aShapeType, double aRotation,
-                                  const COLOR4D& aColor );
+    RHI_INSTANCE& addPadInstance( const VECTOR2D& aCenter, double aHalfWidth, double aHalfHeight, double aCornerRadius,
+                                  float aShapeType, double aRotation, const COLOR4D& aColor );
 
     /** Fill and stroke an ellipse per the current settings, filling an arc as a sector */
     void drawEllipseShape( const SHAPE_ELLIPSE& aEllipse );
@@ -470,8 +457,7 @@ private:
      * Grow \p aBuffer to hold \p aNeeded elements. On allocation failure return false and leave the buffer
      * intact, so the caller can take the GPU out-of-memory fallback instead of dropping geometry.
      */
-    bool ensureBuffer( RHI_BufferHandle& aBuffer, size_t& aCapacity,
-                       size_t aNeeded, size_t aStride );
+    bool ensureBuffer( RHI_BufferHandle& aBuffer, size_t& aCapacity, size_t aNeeded, size_t aStride );
 
     static constexpr int BUFFER_RING_SIZE = 2;
 
@@ -479,8 +465,8 @@ private:
     struct POLARITY_MARK
     {
         bool             negative;
-        int              range;     /**< index of the layer range that was open */
-        RHI_SHAPE_COUNTS at;        /**< elements of each shape drawn before it */
+        int              range; /**< index of the layer range that was open */
+        RHI_SHAPE_COUNTS at;    /**< elements of each shape drawn before it */
     };
 
     struct GEOMETRY_BUFFER_SET
@@ -490,8 +476,8 @@ private:
         std::vector<BITMAP_QUAD> bitmapQuads;
 
         std::vector<POLARITY_MARK> polarityMarks;
-        std::vector<POLARITY_RUN>  polarityRuns;            /**< built from the marks by Flush() */
-        bool                       drawsNegative = false;   /**< polarity of the last element drawn */
+        std::vector<POLARITY_RUN>  polarityRuns;          /**< built from the marks by Flush() */
+        bool                       drawsNegative = false; /**< polarity of the last element drawn */
 
         RHI_SHAPE_COUNTS Sizes() const
         {
@@ -506,7 +492,11 @@ private:
 
         bool Empty() const
         {
-            return std::ranges::all_of( Sizes(), []( uint32_t aSize ) { return aSize == 0; } )
+            return std::ranges::all_of( Sizes(),
+                                        []( uint32_t aSize )
+                                        {
+                                            return aSize == 0;
+                                        } )
                    && bitmapQuads.empty();
         }
 
@@ -545,8 +535,8 @@ private:
     int                 m_currentOverlaySet = 0;
 
     bool m_persistentTargets = false;
-    bool m_nonCachedRefilled = false;   /**< non-cached pool was emptied for the frame being drawn */
-    bool m_overlayRefilled   = false;
+    bool m_nonCachedRefilled = false; /**< non-cached pool was emptied for the frame being drawn */
+    bool m_overlayRefilled = false;
 
     /** Rotate a dynamic target's ring, empty the new slot and open a range at the current depth */
     void refillDynamicTarget( RENDER_TARGET aTarget );
@@ -574,8 +564,8 @@ private:
     GEOMETRY_BUFFER_SET      m_gridPool;
     std::vector<LAYER_RANGE> m_gridLayerRanges;
     bool                     m_gridPoolRefilled = false;
-    bool                     m_drawingGridSources = false;   /**< emissions go to m_gridPool */
-    std::array<uint64_t, 2>  m_gridPoolHash{};                /**< hash of what the GPU buffers hold */
+    bool                     m_drawingGridSources = false; /**< emissions go to m_gridPool */
+    std::array<uint64_t, 2>  m_gridPoolHash{};             /**< hash of what the GPU buffers hold */
 
     /** Draw the grid sources into m_gridPool, each over its own area as the Cairo canvas paints them */
     void drawGridSources();
@@ -616,7 +606,7 @@ private:
     struct PATCH_SPAN
     {
         uint32_t begin = UINT32_MAX;
-        uint32_t end   = 0;
+        uint32_t end = 0;
 
         void add( uint32_t aStart, uint32_t aCount )
         {
@@ -624,11 +614,15 @@ private:
                 return;
 
             begin = std::min( begin, aStart );
-            end   = std::max( end, aStart + aCount );
+            end = std::max( end, aStart + aCount );
         }
 
         bool empty() const { return end <= begin; }
-        void clear() { begin = UINT32_MAX; end = 0; }
+        void clear()
+        {
+            begin = UINT32_MAX;
+            end = 0;
+        }
     };
 
     /** Queue an upload of a span of @p aElements to the same place in @p aBuffer */
@@ -666,10 +660,10 @@ private:
     template <typename T>
     struct SCENE_ARENA
     {
-        std::vector<T>   elements;      /**< CPU mirror of the GPU buffer, dead slots included */
+        std::vector<T>   elements; /**< CPU mirror of the GPU buffer, dead slots included */
         RHI_BufferHandle buffer;
-        size_t           capacity = 0;  /**< elements the GPU buffer can hold */
-        uint32_t         dead     = 0;  /**< elements sitting in freed slots */
+        size_t           capacity = 0; /**< elements the GPU buffer can hold */
+        uint32_t         dead = 0;     /**< elements sitting in freed slots */
 
         /**
          * Freed slot starts by slot length, reused last-in first-out so a group re-cached with the same
@@ -677,25 +671,25 @@ private:
          */
         std::unordered_map<uint32_t, std::vector<uint32_t>> freeSlots;
 
-        std::vector<PATCH_SPAN> dirty;  /**< spans to upload at the next Flush */
+        std::vector<PATCH_SPAN> dirty; /**< spans to upload at the next Flush */
         bool                    uploadAll = false;
     };
 
     struct SCENE_LAYER
     {
-        float depth        = 0.0f;
+        float depth = 0.0f;
         bool  hasNegatives = false;
-        bool  inOrder      = false;     /**< declared, so it has a place in the draw order */
-        bool  visible      = true;      /**< hidden layers keep their groups but are not uploaded */
+        bool  inOrder = false; /**< declared, so it has a place in the draw order */
+        bool  visible = true;  /**< hidden layers keep their groups but are not uploaded */
 
         RHI_LAYER_DIM dim;
-        bool          overlayAlpha = false;   /**< see SetSceneLayerOverlayAlpha */
+        bool          overlayAlpha = false; /**< see SetSceneLayerOverlayAlpha */
 
         SCENE_ARENA<RHI_INSTANCE> instances[ARENA_INSTANCE_COUNT];
         SCENE_ARENA<RHI_VERTEX>   polygons;
 
-        std::vector<int> residents;         /**< groups holding a slot here */
-        std::vector<int> bitmapResidents;   /**< the residents that carry bitmap quads */
+        std::vector<int> residents;       /**< groups holding a slot here */
+        std::vector<int> bitmapResidents; /**< the residents that carry bitmap quads */
         std::optional<std::unordered_multimap<size_t, int>> retainedPrefixIndex;
 
         /**
@@ -703,9 +697,9 @@ private:
          * with that alpha and stores opaque elements, as the full rebuild does.
          */
         uint32_t alphaCount[256] = {};
-        int      bakedAlpha      = -1;      /**< hoisted alpha, or -1 when elements keep their own */
-        bool     alphaStale      = false;
-        bool     translucent     = false;   /**< some element is drawn with less than full alpha */
+        int      bakedAlpha = -1; /**< hoisted alpha, or -1 when elements keep their own */
+        bool     alphaStale = false;
+        bool     translucent = false; /**< some element is drawn with less than full alpha */
 
         /**
          * The layer's content in the order and polarity it was placed in. Kept only where that order
@@ -713,7 +707,7 @@ private:
          */
         std::vector<POLARITY_RUN> runs;
         bool                      runsStale = false;
-        uint32_t                  knockoutGroups = 0;   /**< residents recorded as knockouts */
+        uint32_t                  knockoutGroups = 0; /**< residents recorded as knockouts */
 
         /** Bounds of the arenas as last uploaded, for culling off-screen runs */
         std::shared_ptr<const RHI_RUN_TABLE> cullRuns;
@@ -743,18 +737,18 @@ private:
     uint64_t m_placeSeq = 0;
     bool     m_sceneDrawOrdered = false;
 
-    std::unordered_map<int, SCENE_LAYER> m_sceneLayers;      /**< by VIEW layer id */
-    std::vector<int>                     m_sceneOrder;       /**< layer ids in draw order */
-    std::multimap<double, int>           m_lodGroups;        /**< groups with a scale threshold, by it */
+    std::unordered_map<int, SCENE_LAYER> m_sceneLayers; /**< by VIEW layer id */
+    std::vector<int>                     m_sceneOrder;  /**< layer ids in draw order */
+    std::multimap<double, int>           m_lodGroups;   /**< groups with a scale threshold, by it */
     SCENE_LAYER*                         m_openSceneLayer = nullptr;
     int                                  m_openSceneLayerId = -1;
-    double                               m_sceneScale     = 1.0;
-    bool                                 m_sceneChanged   = false;
+    double                               m_sceneScale = 1.0;
+    bool                                 m_sceneChanged = false;
     bool                                 m_sceneOrderStale = false;
 
     /** Put the declared layers back in decreasing depth order after one was added or moved */
     void sortSceneOrder();
-    bool                                 m_negativesLayer = false;
+    bool m_negativesLayer = false;
 
     template <typename T>
     uint32_t allocSceneSlot( SCENE_ARENA<T>& aArena, uint32_t aCount );
@@ -776,8 +770,8 @@ private:
     void trackGroupLod( int aGroupId, GAL_GROUP& aGroup, bool aTrack );
 
     /** Copy a resident group's elements into its slots, applying the layer's hoisted alpha */
-    void writeGroupToScene( const GAL_GROUP& aGroup, SCENE_LAYER& aLayer );
-    bool retainedTieOrderChanged( int aGroupId, GAL_GROUP& aGroup, SCENE_LAYER& aLayer );
+    void                           writeGroupToScene( const GAL_GROUP& aGroup, SCENE_LAYER& aLayer );
+    bool                           retainedTieOrderChanged( int aGroupId, GAL_GROUP& aGroup, SCENE_LAYER& aLayer );
     static std::array<uint64_t, 2> computeGroupFingerprint( const GAL_GROUP& aGroup );
 
     void countGroupAlpha( const GAL_GROUP& aGroup, SCENE_LAYER& aLayer, int aDelta );
@@ -793,10 +787,10 @@ private:
 
     void appendSceneRanges( FRAME_DRAW_DESC& aDesc ) const;
 
-    GEOMETRY_BUFFER_SET&       buf()       { return m_bufferSets[m_currentBufferSet]; }
+    GEOMETRY_BUFFER_SET&       buf() { return m_bufferSets[m_currentBufferSet]; }
     const GEOMETRY_BUFFER_SET& buf() const { return m_bufferSets[m_currentBufferSet]; }
 
-    GEOMETRY_BUFFER_SET&       obuf()       { return m_overlaySets[m_currentOverlaySet]; }
+    GEOMETRY_BUFFER_SET&       obuf() { return m_overlaySets[m_currentOverlaySet]; }
     const GEOMETRY_BUFFER_SET& obuf() const { return m_overlaySets[m_currentOverlaySet]; }
 
     /** TARGET_CACHED draws to the static pool and every other target to its dynamic ring slot */
@@ -835,10 +829,10 @@ private:
      */
     struct BITMAP_CACHE_ENTRY
     {
-        RHI_TextureHandle texture;
-        size_t            bytes   = 0; /**< texture memory, which can be less than the image takes */
-        uint64_t          lastUse = 0; /**< use counter for LRU eviction */
-        uint32_t          groupRefs = 0; /**< quads of cached groups drawing this texture */
+        RHI_TextureHandle       texture;
+        size_t                  bytes = 0;     /**< texture memory, which can be less than the image takes */
+        uint64_t                lastUse = 0;   /**< use counter for LRU eviction */
+        uint32_t                groupRefs = 0; /**< quads of cached groups drawing this texture */
         std::array<uint64_t, 2> contentHash{};
     };
 
@@ -863,12 +857,12 @@ private:
     /** Note the polarity of what is about to be drawn, so that a pool remembers where it changed */
     void notePolarity( bool aNegative );
 
-    bool m_groupNegative = false;   /**< the group being recorded has drawn a knockout */
+    bool m_groupNegative = false; /**< the group being recorded has drawn a knockout */
 
     static constexpr size_t BITMAP_CACHE_MAX_ENTRIES = 64;
 
     std::unordered_map<KIID, BITMAP_CACHE_ENTRY> m_bitmapTextureCache;
-    uint64_t m_bitmapUseCounter    = 0; /**< bumped on every cache touch */
+    uint64_t                                     m_bitmapUseCounter = 0; /**< bumped on every cache touch */
     uint64_t m_bitmapFrameStartSeq = 0; /**< use counter at frame start, entries used since are pinned */
 
     /**
@@ -878,9 +872,9 @@ private:
     void evictBitmapCacheEntries();
 
     std::unordered_map<int, GAL_GROUP> m_groups;
-    int   m_groupCounter   = 0;
-    int   m_currentGroupId = -1;
-    int   m_groupDepth     = 0;
+    int                                m_groupCounter = 0;
+    int                                m_currentGroupId = -1;
+    int                                m_groupDepth = 0;
 
     /**
      * BeginGroup() swaps these with the current pool's vectors and EndGroup() swaps them back. Swapping

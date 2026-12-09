@@ -61,7 +61,7 @@
 #include <eda_3d_viewer_settings.h>
 #include <board_design_settings.h>
 
-#if defined(__linux__) || defined(__FreeBSD__)
+#if defined( __linux__ ) || defined( __FreeBSD__ )
 #include <3d_spacenav/spnav_viewer_plugin.h>
 #else
 #include <3d_navlib/nl_footprint_properties_plugin.h>
@@ -171,15 +171,11 @@ PANEL_PREVIEW_3D_MODEL::PANEL_PREVIEW_3D_MODEL( wxWindow* aParent, PCB_BASE_FRAM
     // (the min and max values supported by a wxSpinButton)
     // It avoids blocking the up or down arrows when reaching this limit after
     // a few clicks.
-    wxSpinButton* spinButtonList[] =
-    {
-        m_spinXscale, m_spinYscale, m_spinZscale,
-        m_spinXrot, m_spinYrot, m_spinZrot,
-        m_spinXoffset,m_spinYoffset, m_spinZoffset
-    };
+    wxSpinButton* spinButtonList[] = { m_spinXscale, m_spinYscale,  m_spinZscale,  m_spinXrot,   m_spinYrot,
+                                       m_spinZrot,   m_spinXoffset, m_spinYoffset, m_spinZoffset };
 
     for( wxSpinButton* button : spinButtonList )
-        button->SetRange(INT_MIN, INT_MAX );
+        button->SetRange( INT_MIN, INT_MAX );
 
     for( TEXT_CTRL_EVAL* rotCtrl : { xrot, yrot, zrot } )
     {
@@ -217,13 +213,13 @@ PANEL_PREVIEW_3D_MODEL::PANEL_PREVIEW_3D_MODEL( wxWindow* aParent, PCB_BASE_FRAM
     m_dummyBoard->Add( m_dummyFootprint );
 
     // Create the 3D canvas
-    m_previewPane = new EDA_3D_CANVAS( this, OGL_ATT_LIST::GetAttributesList( ANTIALIASING_MODE::AA_8X ),
-                                       m_boardAdapter, m_currentCamera,
-                                       PROJECT_PCB::Get3DCacheManager( &aFrame->Prj() ) );
+    m_previewPane =
+            new EDA_3D_CANVAS( this, OGL_ATT_LIST::GetAttributesList( ANTIALIASING_MODE::AA_8X ), m_boardAdapter,
+                               m_currentCamera, PROJECT_PCB::Get3DCacheManager( &aFrame->Prj() ) );
 
     try
     {
-#if defined(__linux__) || defined(__FreeBSD__)
+#if defined( __linux__ ) || defined( __FreeBSD__ )
         m_spaceMouse = std::make_unique<SPNAV_VIEWER_PLUGIN>( m_previewPane );
 #else
         m_spaceMouse = std::make_unique<NL_FOOTPRINT_PROPERTIES_PLUGIN>( m_previewPane );
@@ -273,8 +269,8 @@ PANEL_PREVIEW_3D_MODEL::PANEL_PREVIEW_3D_MODEL( wxWindow* aParent, PCB_BASE_FRAM
     for( wxEventType eventType : { wxEVT_MENU_OPEN, wxEVT_MENU_CLOSE, wxEVT_MENU_HIGHLIGHT } )
         Connect( eventType, wxMenuEventHandler( PANEL_PREVIEW_3D_MODEL::OnMenuEvent ), nullptr, this );
 
-    aFrame->Connect( EDA_EVT_UNITS_CHANGED, wxCommandEventHandler( PANEL_PREVIEW_3D_MODEL::onUnitsChanged ),
-                     nullptr, this );
+    aFrame->Connect( EDA_EVT_UNITS_CHANGED, wxCommandEventHandler( PANEL_PREVIEW_3D_MODEL::onUnitsChanged ), nullptr,
+                     this );
 
     Bind( wxCUSTOM_PANEL_SHOWN_EVENT, &PANEL_PREVIEW_3D_MODEL::onPanelShownEvent, this );
     Bind( wxEVT_CHAR_HOOK, &PANEL_PREVIEW_3D_MODEL::onAlignKey, this );
@@ -358,8 +354,7 @@ void PANEL_PREVIEW_3D_MODEL::loadSettings()
 
 wxString PANEL_PREVIEW_3D_MODEL::formatScaleValue( double aValue )
 {
-    return wxString::Format( wxT( "%.4f" ),
-                             aValue );
+    return wxString::Format( wxT( "%.4f" ), aValue );
 }
 
 
@@ -369,9 +364,7 @@ wxString PANEL_PREVIEW_3D_MODEL::formatRotationValue( double aValue )
     if( aValue == -0.0 )
         aValue = 0.0;
 
-    return wxString::Format( wxT( "%.2f%s" ),
-                             aValue,
-                             EDA_UNIT_UTILS::GetText( EDA_UNITS::DEGREES ) );
+    return wxString::Format( wxT( "%.2f%s" ), aValue, EDA_UNIT_UTILS::GetText( EDA_UNITS::DEGREES ) );
 }
 
 
@@ -383,16 +376,13 @@ wxString PANEL_PREVIEW_3D_MODEL::formatOffsetValue( double aValue )
     else if( m_userUnits == EDA_UNITS::MILS )
         aValue /= 25.4 / 1e3;
 
-    return wxString::Format( wxT( "%.6f%s" ),
-                             aValue,
-                             EDA_UNIT_UTILS::GetText( m_userUnits ) );
+    return wxString::Format( wxT( "%.6f%s" ), aValue, EDA_UNIT_UTILS::GetText( m_userUnits ) );
 }
 
 
 bool PANEL_PREVIEW_3D_MODEL::canAlign() const
 {
-    if( m_extrudedBody || !m_parentModelList || m_selected < 0
-        || m_selected >= (int) m_parentModelList->size() )
+    if( m_extrudedBody || !m_parentModelList || m_selected < 0 || m_selected >= (int) m_parentModelList->size() )
     {
         return false;
     }
@@ -403,9 +393,8 @@ bool PANEL_PREVIEW_3D_MODEL::canAlign() const
     return model.m_Show
            && compareFileExtensions( extension, { FILEEXT::StepFileExtension, FILEEXT::StepFileAbrvExtension,
                                                   FILEEXT::StepZFileAbrvExtension } )
-           && std::isfinite( model.m_Scale.x ) && model.m_Scale.x != 0.0
-           && std::isfinite( model.m_Scale.y ) && model.m_Scale.y != 0.0
-           && std::isfinite( model.m_Scale.z ) && model.m_Scale.z != 0.0;
+           && std::isfinite( model.m_Scale.x ) && model.m_Scale.x != 0.0 && std::isfinite( model.m_Scale.y )
+           && model.m_Scale.y != 0.0 && std::isfinite( model.m_Scale.z ) && model.m_Scale.z != 0.0;
 }
 
 
@@ -436,10 +425,9 @@ const S3DMODEL* PANEL_PREVIEW_3D_MODEL::alignmentModel()
     }
 
     syncLocalEmbeddedFiles();
-    return m_boardAdapter.Get3dCacheManager()->GetModel( m_parentModelList->at( m_selected ).m_Filename,
-                                                         basePath,
-                                                         { m_dummyFootprint->GetEmbeddedFiles(),
-                                                           m_dummyBoard->GetEmbeddedFiles() } );
+    return m_boardAdapter.Get3dCacheManager()->GetModel(
+            m_parentModelList->at( m_selected ).m_Filename, basePath,
+            { m_dummyFootprint->GetEmbeddedFiles(), m_dummyBoard->GetEmbeddedFiles() } );
 }
 
 
@@ -591,8 +579,16 @@ void PANEL_PREVIEW_3D_MODEL::onAlign( wxCommandEvent& aEvent [[maybe_unused]] )
     m_alignState = ALIGN_STATE::PICK_MODEL;
     m_alignButton->SetLabel( _( "Cancel alignment" ) );
     Layout();
-    m_previewPane->SetPickHandler( [this]( const RAY& aRay ) { return pickAlignment( aRay ); } );
-    m_previewPane->SetHoverHandler( [this]( const std::optional<RAY>& aRay ) { hoverAlignment( aRay ); } );
+    m_previewPane->SetPickHandler(
+            [this]( const RAY& aRay )
+            {
+                return pickAlignment( aRay );
+            } );
+    m_previewPane->SetHoverHandler(
+            [this]( const std::optional<RAY>& aRay )
+            {
+                hoverAlignment( aRay );
+            } );
     m_alignmentInfoBar->ShowMessage( _( "Click the model face that sits on the board. Press Esc to cancel." ),
                                      wxICON_INFORMATION );
     refreshAlignmentView();
@@ -639,40 +635,39 @@ bool PANEL_PREVIEW_3D_MODEL::pickAlignment( const RAY& aRay )
 
     PAD* clicked = m_previewPane->PickFootprintPad( aRay, *m_dummyFootprint );
 
-    if( !clicked || ( clicked->GetAttribute() != PAD_ATTRIB::SMD
-                     && clicked->GetAttribute() != PAD_ATTRIB::PTH ) )
+    if( !clicked || ( clicked->GetAttribute() != PAD_ATTRIB::SMD && clicked->GetAttribute() != PAD_ATTRIB::PTH ) )
     {
         return true;
     }
 
     std::vector<MODEL_ALIGN::PAD> pads;
-    size_t clickedIndex = 0;
-    const VECTOR2I origin = m_dummyFootprint->GetPosition();
+    size_t                        clickedIndex = 0;
+    const VECTOR2I                origin = m_dummyFootprint->GetPosition();
 
     for( const PAD* pad : m_dummyFootprint->Pads() )
     {
         if( pad == clicked )
             clickedIndex = pads.size();
 
-        const VECTOR2I pos = pad->GetPosition() - origin;
-        const VECTOR2I size = pad->GetSize( F_Cu );
-        const VECTOR2I drill = pad->GetDrillSize();
+        const VECTOR2I   pos = pad->GetPosition() - origin;
+        const VECTOR2I   size = pad->GetSize( F_Cu );
+        const VECTOR2I   drill = pad->GetDrillSize();
         MODEL_ALIGN::PAD item;
         item.number = pad->GetNumber().utf8_string();
         item.position = glm::dvec2( pos.x, -pos.y ) / pcbIUScale.IU_PER_MM;
         item.size = glm::dvec2( size.x, size.y ) / pcbIUScale.IU_PER_MM;
         item.drill = glm::dvec2( drill.x, drill.y ) / pcbIUScale.IU_PER_MM;
         item.rotation = pad->GetOrientationDegrees();
-        item.attribute = pad->GetAttribute() == PAD_ATTRIB::SMD ? MODEL_ALIGN::PAD_ATTRIBUTE::SMD
+        item.attribute = pad->GetAttribute() == PAD_ATTRIB::SMD   ? MODEL_ALIGN::PAD_ATTRIBUTE::SMD
                          : pad->GetAttribute() == PAD_ATTRIB::PTH ? MODEL_ALIGN::PAD_ATTRIBUTE::THROUGH_HOLE
-                                                                : MODEL_ALIGN::PAD_ATTRIBUTE::OTHER;
+                                                                  : MODEL_ALIGN::PAD_ATTRIBUTE::OTHER;
         pads.push_back( std::move( item ) );
     }
 
     const VECTOR3D& rotation = m_parentModelList->at( m_selected ).m_Rotation;
-    m_alignSolutions = MODEL_ALIGN::SolveAlignment( m_alignRegions, m_alignSeed,
-                                                    MODEL_ALIGN::BuildPadGroup( pads, clickedIndex ),
-                                                    pads, glm::dvec3( -rotation.x, -rotation.y, -rotation.z ) );
+    m_alignSolutions =
+            MODEL_ALIGN::SolveAlignment( m_alignRegions, m_alignSeed, MODEL_ALIGN::BuildPadGroup( pads, clickedIndex ),
+                                         pads, glm::dvec3( -rotation.x, -rotation.y, -rotation.z ) );
 
     if( m_alignSolutions.empty() )
     {
@@ -728,8 +723,7 @@ void PANEL_PREVIEW_3D_MODEL::applyAlignment()
     if( m_alignSolutions.size() > 1 )
     {
         m_alignmentInfoBar->ShowMessage( wxString::Format( _( "Solution %d of %d, press Align to cycle." ),
-                                                          (int) m_alignSolution + 1,
-                                                          (int) m_alignSolutions.size() ),
+                                                           (int) m_alignSolution + 1, (int) m_alignSolutions.size() ),
                                          wxICON_INFORMATION );
     }
     else
@@ -747,8 +741,8 @@ glm::mat4 PANEL_PREVIEW_3D_MODEL::alignmentModelMatrix() const
 
     // The region vertices already carry the model scale.
     return m_boardAdapter.GetFootprintMatrix( *m_dummyFootprint )
-           * CalcModelMatrix( SFVEC3F( offset.x, offset.y, offset.z ),
-                              SFVEC3F( rotation.x, rotation.y, rotation.z ), SFVEC3F( 1.0f ) );
+           * CalcModelMatrix( SFVEC3F( offset.x, offset.y, offset.z ), SFVEC3F( rotation.x, rotation.y, rotation.z ),
+                              SFVEC3F( 1.0f ) );
 }
 
 
@@ -774,9 +768,9 @@ std::vector<SFVEC3F> PANEL_PREVIEW_3D_MODEL::alignmentRegionTriangles( size_t aR
 
 std::vector<SFVEC3F> PANEL_PREVIEW_3D_MODEL::alignmentPadTriangles( const PAD& aPad ) const
 {
-    const PCB_LAYER_ID layer = m_dummyFootprint->IsFlipped() ? B_Cu : F_Cu;
-    const float        units = m_boardAdapter.BiuTo3dUnits();
-    const float        z = m_boardAdapter.GetFootprintZPos( m_dummyFootprint->IsFlipped() );
+    const PCB_LAYER_ID   layer = m_dummyFootprint->IsFlipped() ? B_Cu : F_Cu;
+    const float          units = m_boardAdapter.BiuTo3dUnits();
+    const float          z = m_boardAdapter.GetFootprintZPos( m_dummyFootprint->IsFlipped() );
     SHAPE_POLY_SET       outline = *aPad.GetEffectivePolygon( layer, ERROR_INSIDE );
     std::vector<SFVEC3F> triangles;
 
@@ -851,9 +845,8 @@ std::optional<size_t> PANEL_PREVIEW_3D_MODEL::alignmentRegionAt( const RAY& aRay
     if( !m_alignGeometry || !canAlign() )
         return std::nullopt;
 
-    std::optional<EDA_3D_CANVAS::MODEL_HIT> hit = m_previewPane->PickModel( aRay, *m_alignGeometry,
-                                                                            m_parentModelList->at( m_selected ),
-                                                                            *m_dummyFootprint );
+    std::optional<EDA_3D_CANVAS::MODEL_HIT> hit =
+            m_previewPane->PickModel( aRay, *m_alignGeometry, m_parentModelList->at( m_selected ), *m_dummyFootprint );
 
     if( !hit )
         return std::nullopt;
@@ -901,8 +894,7 @@ void PANEL_PREVIEW_3D_MODEL::startAlignmentAnimation( const VECTOR3D& aRotation,
     m_alignAnimRotation = aRotation;
     m_alignAnimOffset = aOffset;
 
-    if( !m_previewPane->GetAnimationEnabled()
-        || ( aRotation == model.m_Rotation && aOffset == model.m_Offset ) )
+    if( !m_previewPane->GetAnimationEnabled() || ( aRotation == model.m_Rotation && aOffset == model.m_Offset ) )
     {
         m_alignFaceTriangles.clear();
         updateAlignmentOverlays();
@@ -1054,7 +1046,7 @@ void PANEL_PREVIEW_3D_MODEL::SetExtrusionTransformMode( PCB_3D_BODY* aBody )
 }
 
 
-void PANEL_PREVIEW_3D_MODEL::updateOrientation( wxCommandEvent &event [[maybe_unused]] )
+void PANEL_PREVIEW_3D_MODEL::updateOrientation( wxCommandEvent& event [[maybe_unused]] )
 {
     if( m_extrudedBody )
     {
@@ -1087,7 +1079,7 @@ void PANEL_PREVIEW_3D_MODEL::updateOrientation( wxCommandEvent &event [[maybe_un
     else if( m_parentModelList && m_selected >= 0 && m_selected < (int) m_parentModelList->size() )
     {
         // Write settings back to the parent
-        FP_3DMODEL* modelInfo = &m_parentModelList->at( (unsigned) m_selected );
+        FP_3DMODEL*    modelInfo = &m_parentModelList->at( (unsigned) m_selected );
         const VECTOR3D previousScale = modelInfo->m_Scale;
         const VECTOR3D previousRotation = modelInfo->m_Rotation;
         const VECTOR3D previousOffset = modelInfo->m_Offset;
@@ -1191,7 +1183,7 @@ void PANEL_PREVIEW_3D_MODEL::doIncrementScale( wxSpinEvent& event, double aSign 
 
     wxCHECK( spinCtrl, /* void */ );
 
-    wxTextCtrl * textCtrl = xscale;
+    wxTextCtrl* textCtrl = xscale;
 
     if( spinCtrl == m_spinYscale )
         textCtrl = yscale;
@@ -1200,13 +1192,13 @@ void PANEL_PREVIEW_3D_MODEL::doIncrementScale( wxSpinEvent& event, double aSign 
 
     double step = SCALE_INCREMENT;
 
-    if( wxGetMouseState().ShiftDown( ) )
+    if( wxGetMouseState().ShiftDown() )
         step = SCALE_INCREMENT_FINE;
 
     double value = EDA_UNIT_UTILS::UI::DoubleValueFromString( unityScale, EDA_UNITS::UNSCALED, textCtrl->GetValue() );
 
     value += ( step * aSign );
-    value = std::max( 1/MAX_SCALE, value );
+    value = std::max( 1 / MAX_SCALE, value );
     value = std::min( value, MAX_SCALE );
 
     textCtrl->SetValue( formatScaleValue( value ) );
@@ -1228,7 +1220,7 @@ void PANEL_PREVIEW_3D_MODEL::doIncrementRotation( wxSpinEvent& aEvent, double aS
 
     double step = ROTATION_INCREMENT;
 
-    if( wxGetMouseState().ShiftDown( ) )
+    if( wxGetMouseState().ShiftDown() )
         step = ROTATION_INCREMENT_FINE;
 
     double value = rotationFromString( textCtrl->GetValue() );
@@ -1245,7 +1237,7 @@ void PANEL_PREVIEW_3D_MODEL::doIncrementOffset( wxSpinEvent& event, double aSign
 
     wxCHECK( spinCtrl, /* void */ );
 
-    wxTextCtrl * textCtrl = xoff;
+    wxTextCtrl* textCtrl = xoff;
 
     if( spinCtrl == m_spinYoffset )
         textCtrl = yoff;
@@ -1254,15 +1246,16 @@ void PANEL_PREVIEW_3D_MODEL::doIncrementOffset( wxSpinEvent& event, double aSign
 
     double step_mm = OFFSET_INCREMENT_MM;
 
-    if( wxGetMouseState().ShiftDown( ) )
+    if( wxGetMouseState().ShiftDown() )
         step_mm = OFFSET_INCREMENT_MM_FINE;
 
     if( m_userUnits == EDA_UNITS::MILS || m_userUnits == EDA_UNITS::INCH )
     {
-        step_mm = 25.4*OFFSET_INCREMENT_MIL/1000;
+        step_mm = 25.4 * OFFSET_INCREMENT_MIL / 1000;
 
-        if( wxGetMouseState().ShiftDown( ) )
-            step_mm = 25.4*OFFSET_INCREMENT_MIL_FINE/1000;;
+        if( wxGetMouseState().ShiftDown() )
+            step_mm = 25.4 * OFFSET_INCREMENT_MIL_FINE / 1000;
+        ;
     }
 
     double value_mm = EDA_UNIT_UTILS::UI::DoubleValueFromString( pcbIUScale, m_userUnits, textCtrl->GetValue() )
@@ -1284,7 +1277,7 @@ void PANEL_PREVIEW_3D_MODEL::onMouseWheelScale( wxMouseEvent& event )
 
     double step = SCALE_INCREMENT;
 
-    if( event.ShiftDown( ) )
+    if( event.ShiftDown() )
         step = SCALE_INCREMENT_FINE;
 
     if( event.GetWheelRotation() >= 0 )
@@ -1293,7 +1286,7 @@ void PANEL_PREVIEW_3D_MODEL::onMouseWheelScale( wxMouseEvent& event )
     double value = EDA_UNIT_UTILS::UI::DoubleValueFromString( unityScale, EDA_UNITS::UNSCALED, textCtrl->GetValue() );
 
     value += step;
-    value = std::max( 1/MAX_SCALE, value );
+    value = std::max( 1 / MAX_SCALE, value );
     value = std::min( value, MAX_SCALE );
 
     textCtrl->SetValue( formatScaleValue( value ) );
@@ -1308,7 +1301,7 @@ void PANEL_PREVIEW_3D_MODEL::onMouseWheelRot( wxMouseEvent& event )
 
     double step = ROTATION_INCREMENT;
 
-    if( event.ShiftDown( ) )
+    if( event.ShiftDown() )
         step = ROTATION_INCREMENT_FINE;
 
     if( event.GetWheelRotation() >= 0 )
@@ -1330,15 +1323,15 @@ void PANEL_PREVIEW_3D_MODEL::onMouseWheelOffset( wxMouseEvent& event )
 
     double step_mm = OFFSET_INCREMENT_MM;
 
-    if( event.ShiftDown( ) )
+    if( event.ShiftDown() )
         step_mm = OFFSET_INCREMENT_MM_FINE;
 
     if( m_userUnits == EDA_UNITS::MILS || m_userUnits == EDA_UNITS::INCH )
     {
-        step_mm = 25.4*OFFSET_INCREMENT_MIL/1000.0;
+        step_mm = 25.4 * OFFSET_INCREMENT_MIL / 1000.0;
 
-        if( event.ShiftDown( ) )
-            step_mm = 25.4*OFFSET_INCREMENT_MIL_FINE/1000.0;
+        if( event.ShiftDown() )
+            step_mm = 25.4 * OFFSET_INCREMENT_MIL_FINE / 1000.0;
     }
 
     if( event.GetWheelRotation() >= 0 )

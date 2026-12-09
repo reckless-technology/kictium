@@ -43,7 +43,6 @@ using KIGFX::COLOR4D;
 class APPEARANCE_CONTROLS_3D : public APPEARANCE_CONTROLS_3D_BASE
 {
 public:
-
     /**
      * Container for an appearance setting (can control a layer class, object type, etc.)
      */
@@ -98,10 +97,7 @@ public:
                 return wxEmptyString;
         }
 
-        wxString GetLabel() const
-        {
-            return wxGetTranslation( m_label );
-        }
+        wxString GetLabel() const { return wxGetTranslation( m_label ); }
 
     private:
         wxString m_label;
@@ -119,8 +115,8 @@ public:
     APPEARANCE_CONTROLS_3D& operator=( const APPEARANCE_CONTROLS_3D& ) = delete;
 
     wxSize GetBestSize() const;
-    void OnDarkModeToggle();
-    void OnLayerVisibilityChanged( int aLayer, bool isVisible );
+    void   OnDarkModeToggle();
+    void   OnLayerVisibilityChanged( int aLayer, bool isVisible );
 
     void CommonSettingsChanged();
 
@@ -181,25 +177,25 @@ private:
 private:
     static const APPEARANCE_SETTING_3D s_layerSettings[];
 
-    EDA_3D_VIEWER_FRAME*           m_frame;
-    wxWindow*                      m_focusOwner;
+    EDA_3D_VIEWER_FRAME* m_frame;
+    wxWindow*            m_focusOwner;
 
     std::vector<std::unique_ptr<APPEARANCE_SETTING_3D>> m_layerSettings;
     std::map<int, APPEARANCE_SETTING_3D*>               m_layerSettingsMap;
 
-    wxArrayString                  m_presetMRU;
+    wxArrayString m_presetMRU;
 
     std::map<wxString, VIEWPORT3D> m_viewports;
     VIEWPORT3D*                    m_lastSelectedViewport;
     wxArrayString                  m_viewportMRU;
 
-    wxBoxSizer*                    m_layersOuterSizer;
-    wxBoxSizer*                    m_envOuterSizer;
-    int                            m_pointSize;
-    wxColour                       m_layerPanelColour;
-    GRID_BITMAP_TOGGLE_RENDERER*   m_toggleGridRenderer;
-    wxCheckBox*                    m_cbUseBoardStackupColors;
-    wxCheckBox*                    m_cbUseBoardEditorCopperColors;
+    wxBoxSizer*                  m_layersOuterSizer;
+    wxBoxSizer*                  m_envOuterSizer;
+    int                          m_pointSize;
+    wxColour                     m_layerPanelColour;
+    GRID_BITMAP_TOGGLE_RENDERER* m_toggleGridRenderer;
+    wxCheckBox*                  m_cbUseBoardStackupColors;
+    wxCheckBox*                  m_cbUseBoardEditorCopperColors;
     /// A timer used to rate-limit redraws when UI controls change.
     wxTimer m_redrawTriggerTimer;
 };

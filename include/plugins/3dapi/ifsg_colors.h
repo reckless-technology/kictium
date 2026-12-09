@@ -51,4 +51,4 @@ public:
     bool AddColor( const SGCOLOR& aColor );
 };
 
-#endif  // IFSG_COLORS_H
+#endif // IFSG_COLORS_H

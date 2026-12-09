@@ -128,9 +128,8 @@ bool CollectBackannotatePcbNets( const SCH_SYMBOL& aSymbol, const SCH_SHEET_PATH
 }
 
 
-BACKANNOTATE_UNIT_SWAP_PLAN PlanBackannotateUnitSwaps(
-        const std::vector<BACKANNOTATE_UNIT_SWAP_CANDIDATE>& aCandidates,
-        const std::map<wxString, wxString>& aPcbPinMap )
+BACKANNOTATE_UNIT_SWAP_PLAN PlanBackannotateUnitSwaps( const std::vector<BACKANNOTATE_UNIT_SWAP_CANDIDATE>& aCandidates,
+                                                       const std::map<wxString, wxString>&                  aPcbPinMap )
 {
     BACKANNOTATE_UNIT_SWAP_PLAN plan;
 
@@ -163,7 +162,7 @@ BACKANNOTATE_UNIT_SWAP_PLAN PlanBackannotateUnitSwaps(
                 continue;
 
             const BACKANNOTATE_UNIT_SWAP_CANDIDATE& potentialMatch = aCandidates[matchIdx];
-            std::vector<wxString> schNets =
+            std::vector<wxString>                   schNets =
                     netsInUnitOrder( potentialMatch.m_unitPinNumbers, potentialMatch.m_schNetsByPin );
 
             if( pcbNets == schNets )
@@ -227,8 +226,7 @@ BACKANNOTATE_UNIT_SWAP_PLAN PlanBackannotateUnitSwaps(
             size_t firstIdx = cycle[i - 1];
             size_t secondIdx = cycle[i];
 
-            plan.m_steps.push_back( { firstIdx, secondIdx,
-                                      aCandidates[firstIdx].m_currentUnit,
+            plan.m_steps.push_back( { firstIdx, secondIdx, aCandidates[firstIdx].m_currentUnit,
                                       aCandidates[secondIdx].m_currentUnit } );
             plan.m_swappedCandidateIndices.insert( firstIdx );
             plan.m_swappedCandidateIndices.insert( secondIdx );
@@ -256,7 +254,8 @@ BACK_ANNOTATE::BACK_ANNOTATE( SCH_EDIT_FRAME* aFrame, REPORTER& aReporter, bool 
         m_dryRun( aDryRun ),
         m_frame( aFrame ),
         m_changesCount( 0 )
-{ }
+{
+}
 
 
 static wxString documentName( const SCH_SHEET_PATH& aSheet )
@@ -306,8 +305,8 @@ bool BACK_ANNOTATE::BackAnnotateSymbols( const std::string& aNetlist )
 {
     m_changesCount = 0;
 
-    if( !m_matchByReference && !m_processValues && !m_processFootprints && !m_processReferences
-        && !m_processNetNames && !m_processAttributes && !m_processOtherFields )
+    if( !m_matchByReference && !m_processValues && !m_processFootprints && !m_processReferences && !m_processNetNames
+        && !m_processAttributes && !m_processOtherFields )
     {
         m_reporter.ReportTail( _( "Select at least one property to back annotate." ), RPT_SEVERITY_ERROR );
         return false;
@@ -365,9 +364,9 @@ void BACK_ANNOTATE::PushNewLinksToPCB()
 void BACK_ANNOTATE::getPcbModulesFromString( const std::string& aPayload )
 {
     auto getStr = []( const PTREE& pt ) -> wxString
-                  {
-                      return UTF8( pt.front().first );
-                  };
+    {
+        return UTF8( pt.front().first );
+    };
 
     DSNLEXER lexer( aPayload, From_UTF8( __func__ ) );
     PTREE    doc;
@@ -384,7 +383,7 @@ void BACK_ANNOTATE::getPcbModulesFromString( const std::string& aPayload )
 
     for( const std::pair<const std::string, PTREE>& item : tree )
     {
-        wxString path, value, footprint;
+        wxString                     path, value, footprint;
         bool                         dnp = false, exBOM = false, exSim = false, exPosFiles = false;
         std::map<wxString, wxString> pinNetMap, fieldsMap;
         wxASSERT( item.first == "ref" );
@@ -405,7 +404,7 @@ void BACK_ANNOTATE::getPcbModulesFromString( const std::string& aPayload )
             }
 
             footprint = getStr( item.second.get_child( "fpid" ) );
-            value     = getStr( item.second.get_child( "value" ) );
+            value = getStr( item.second.get_child( "value" ) );
 
             // Get child PTREE of fields
             boost::optional<const PTREE&> fields = item.second.get_child_optional( "fields" );
@@ -461,7 +460,7 @@ void BACK_ANNOTATE::getPcbModulesFromString( const std::string& aPayload )
                     wxASSERT( pin_net.first == "pin_net" );
                     wxString pinNumber = UTF8( pin_net.second.front().first );
                     wxString netName = UTF8( pin_net.second.back().first );
-                    pinNetMap[ pinNumber ] = netName;
+                    pinNetMap[pinNumber] = netName;
                 }
             }
         }
@@ -477,15 +476,14 @@ void BACK_ANNOTATE::getPcbModulesFromString( const std::string& aPayload )
         {
             // Module with this path already exists - generate error
             msg.Printf( _( "Footprints '%s' and '%s' linked to same symbol." ),
-                        DescribeRef( nearestItem->second->m_ref ),
-                        DescribeRef( ref ) );
+                        DescribeRef( nearestItem->second->m_ref ), DescribeRef( ref ) );
             m_reporter.ReportHead( msg, RPT_SEVERITY_ERROR );
         }
         else
         {
             // Add footprint to the map
-            std::shared_ptr<PCB_FP_DATA> data = std::make_shared<PCB_FP_DATA>(
-                    ref, footprint, value, dnp, exBOM, exSim, exPosFiles, pinNetMap, fieldsMap );
+            std::shared_ptr<PCB_FP_DATA> data = std::make_shared<PCB_FP_DATA>( ref, footprint, value, dnp, exBOM, exSim,
+                                                                               exPosFiles, pinNetMap, fieldsMap );
             m_pcbFootprints.insert( nearestItem, std::make_pair( path, data ) );
         }
     }
@@ -514,7 +512,7 @@ void BACK_ANNOTATE::getChangeList()
 
                 for( size_t i = 0; i < refList.GetCount(); ++i )
                 {
-                    refList[ i ].GetSymbol()->ClearFlags(SKIP_STRUCT );
+                    refList[i].GetSymbol()->ClearFlags( SKIP_STRUCT );
                     m_changelist.emplace_back( CHANGELIST_ITEM( refList[i], pcbData ) );
                 }
 
@@ -532,7 +530,7 @@ void BACK_ANNOTATE::getChangeList()
 
         if( refIndex >= 0 )
         {
-            m_refs[ refIndex ].GetSymbol()->ClearFlags( SKIP_STRUCT );
+            m_refs[refIndex].GetSymbol()->ClearFlags( SKIP_STRUCT );
             m_changelist.emplace_back( CHANGELIST_ITEM( m_refs[refIndex], pcbData ) );
         }
         else
@@ -582,8 +580,9 @@ void BACK_ANNOTATE::checkForUnusedSymbols()
         ++i;
     }
 
-    if( m_matchByReference && !m_frame->ReadyToNetlist( _( "Re-linking footprints requires a fully "
-                                                           "annotated schematic." ) ) )
+    if( m_matchByReference
+        && !m_frame->ReadyToNetlist( _( "Re-linking footprints requires a fully "
+                                        "annotated schematic." ) ) )
     {
         m_reporter.ReportTail( _( "Footprint re-linking canceled by user." ), RPT_SEVERITY_ERROR );
     }
@@ -591,20 +590,17 @@ void BACK_ANNOTATE::checkForUnusedSymbols()
 
 
 std::vector<BACKANNOTATE_REF>
-ResolveBackannotatedRefs( const std::vector<std::pair<const SCH_REFERENCE*, wxString>>& aRequests,
-                          bool aShareBases )
+ResolveBackannotatedRefs( const std::vector<std::pair<const SCH_REFERENCE*, wxString>>& aRequests, bool aShareBases )
 {
     std::vector<BACKANNOTATE_REF>         result( aRequests.size() );
     std::map<const SCH_SYMBOL*, wxString> firstBase;
     std::set<const SCH_SYMBOL*>           refusedSymbols;
     std::set<wxString>                    refusedBoardRefs;
 
-    auto shares =
-            [&]( const SCH_SYMBOL* aSymbol )
-            {
-                return aShareBases
-                       && !( aSymbol->Schematic() && aSymbol->Schematic()->CopiesSelectDifferentUnits( aSymbol ) );
-            };
+    auto shares = [&]( const SCH_SYMBOL* aSymbol )
+    {
+        return aShareBases && !( aSymbol->Schematic() && aSymbol->Schematic()->CopiesSelectDifferentUnits( aSymbol ) );
+    };
 
     for( size_t ii = 0; ii < aRequests.size(); ++ii )
     {
@@ -646,7 +642,7 @@ ResolveBackannotatedRefs( const std::vector<std::pair<const SCH_REFERENCE*, wxSt
             const wxString&   boardRef = aRequests[ii].second;
 
             if( result[ii].m_error.IsEmpty() && !refusedSymbols.contains( symbol )
-                    && !refusedBoardRefs.contains( boardRef ) )
+                && !refusedBoardRefs.contains( boardRef ) )
             {
                 continue;
             }
@@ -660,8 +656,7 @@ ResolveBackannotatedRefs( const std::vector<std::pair<const SCH_REFERENCE*, wxSt
             {
                 result[ii].m_error = wxString::Format( _( "Cannot change %s to '%s', because the change "
                                                           "cannot reach all of its units and sheets." ),
-                                                       DescribeRef( aRequests[ii].first->GetComposedRef() ),
-                                                       boardRef );
+                                                       DescribeRef( aRequests[ii].first->GetComposedRef() ), boardRef );
                 result[ii].m_base.clear();
             }
         }
@@ -687,7 +682,7 @@ void BACK_ANNOTATE::applyChangelist()
     if( m_processNetNames && m_preferUnitSwaps )
     {
         const wxString variantName = m_frame->Schematic().GetCurrentVariant();
-        REPORTER& debugReporter = NULL_REPORTER::GetInstance(); // Change to m_reporter for debugging
+        REPORTER&      debugReporter = NULL_REPORTER::GetInstance(); // Change to m_reporter for debugging
 
         // Group changelist items by shared PCB footprint data pointer
         std::map<std::shared_ptr<PCB_FP_DATA>, std::vector<CHANGELIST_ITEM*>> changesPerFp;
@@ -739,36 +734,35 @@ void BACK_ANNOTATE::applyChangelist()
 
             std::map<LIB_SYMBOL*, std::vector<LIB_SYMBOL::UNIT_PIN_INFO>> unitPinsByLibSymbol;
 
-            auto getUnitPins =
-                [&]( SCH_SYMBOL* symbol, int unitNumber ) -> std::vector<wxString>
-                {
-                    if( unitNumber <= 0 )
-                        return {};
+            auto getUnitPins = [&]( SCH_SYMBOL* symbol, int unitNumber ) -> std::vector<wxString>
+            {
+                if( unitNumber <= 0 )
+                    return {};
 
-                    if( !symbol )
-                        return {};
+                if( !symbol )
+                    return {};
 
-                    LIB_SYMBOL* libSymbol = symbol->GetLibSymbolRef().get();
+                LIB_SYMBOL* libSymbol = symbol->GetLibSymbolRef().get();
 
-                    if( !libSymbol )
-                        return {};
+                if( !libSymbol )
+                    return {};
 
-                    auto found = unitPinsByLibSymbol.find( libSymbol );
+                auto found = unitPinsByLibSymbol.find( libSymbol );
 
-                    if( found == unitPinsByLibSymbol.end() )
-                        found = unitPinsByLibSymbol.emplace( libSymbol, libSymbol->GetUnitPinInfo() ).first;
+                if( found == unitPinsByLibSymbol.end() )
+                    found = unitPinsByLibSymbol.emplace( libSymbol, libSymbol->GetUnitPinInfo() ).first;
 
-                    const std::vector<LIB_SYMBOL::UNIT_PIN_INFO>& unitInfos = found->second;
+                const std::vector<LIB_SYMBOL::UNIT_PIN_INFO>& unitInfos = found->second;
 
-                    if( unitNumber > static_cast<int>( unitInfos.size() ) )
-                        return {};
+                if( unitNumber > static_cast<int>( unitInfos.size() ) )
+                    return {};
 
-                    return unitInfos[unitNumber - 1].m_pinNumbers;
-                };
+                return unitInfos[unitNumber - 1].m_pinNumbers;
+            };
 
             for( CHANGELIST_ITEM* changedItem : changedFpItems )
             {
-                SCH_REFERENCE& ref    = changedItem->first;
+                SCH_REFERENCE& ref = changedItem->first;
                 SCH_SYMBOL*    symbol = ref.GetSymbol();
                 SCH_SCREEN*    screen = ref.GetSheetPath().LastScreen();
 
@@ -820,22 +814,20 @@ void BACK_ANNOTATE::applyChangelist()
                 symbolUnits.push_back( symbolUnit );
             }
 
-            auto vectorToString =
-                    []( const std::vector<wxString>& values ) -> wxString
-                    {
-                        return fmt::format( L"{}", fmt::join( values, L", " ) );
-                    };
+            auto vectorToString = []( const std::vector<wxString>& values ) -> wxString
+            {
+                return fmt::format( L"{}", fmt::join( values, L", " ) );
+            };
 
-            auto mapToString =
-                    [vectorToString]( const std::map<wxString, wxString>& pinMap ) -> wxString
-                    {
-                        std::vector<wxString> entries;
+            auto mapToString = [vectorToString]( const std::map<wxString, wxString>& pinMap ) -> wxString
+            {
+                std::vector<wxString> entries;
 
-                        for( const std::pair<const wxString, wxString>& pin : pinMap )
-                            entries.push_back( pin.first + '=' + pin.second );
+                for( const std::pair<const wxString, wxString>& pin : pinMap )
+                    entries.push_back( pin.first + '=' + pin.second );
 
-                        return vectorToString( entries );
-                    };
+                return vectorToString( entries );
+            };
 
             msg.Printf( wxT( "DEBUG(unit-swap): footprint %s processed (%zu units, dryRun=%d)." ), fp->m_ref,
                         symbolUnits.size(), m_dryRun ? 1 : 0 );
@@ -946,16 +938,13 @@ void BACK_ANNOTATE::applyChangelist()
                 if( unitBString.IsEmpty() )
                     unitBString.Printf( wxT( "%d" ), bUnit );
 
-                msg.Printf( _( "Swap %s unit %s with unit %s." ),
-                            DescribeRef( baseRef ),
-                            unitAString,
-                            unitBString );
+                msg.Printf( _( "Swap %s unit %s with unit %s." ), DescribeRef( baseRef ), unitAString, unitBString );
                 m_reporter.ReportHead( msg, RPT_SEVERITY_ACTION );
                 ++m_changesCount;
             }
 
-            msg.Printf( wxT( "DEBUG(unit-swap): applied %zu swap steps for footprint %s." ),
-                        plan.m_steps.size(), fp->m_ref );
+            msg.Printf( wxT( "DEBUG(unit-swap): applied %zu swap steps for footprint %s." ), plan.m_steps.size(),
+                        fp->m_ref );
             debugReporter.ReportHead( msg, RPT_SEVERITY_INFO );
 
             // Remove label updates for swapped symbols by marking their SKIP_STRUCT flag
@@ -990,24 +979,23 @@ void BACK_ANNOTATE::applyChangelist()
     for( size_t itemIdx = 0; itemIdx < m_changelist.size(); ++itemIdx )
     {
         CHANGELIST_ITEM& item = m_changelist[itemIdx];
-        SCH_REFERENCE& ref = item.first;
-        PCB_FP_DATA&   fpData = *item.second;
-        SCH_SYMBOL*    symbol = ref.GetSymbol();
-        SCH_SCREEN*    screen = ref.GetSheetPath().LastScreen();
-        wxString       oldFootprint = ref.GetFootprint();
-        wxString       oldValue = ref.GetValue();
-        bool           oldDNP = ref.GetSymbol()->GetDNP();
-        bool           oldExBOM = ref.GetSymbol()->GetExcludedFromBOM();
-        bool           oldExSim = ref.GetSymbol()->GetExcludedFromSim();
-        bool           oldExPosFiles = ref.GetSymbol()->GetExcludedFromPosFiles();
+        SCH_REFERENCE&   ref = item.first;
+        PCB_FP_DATA&     fpData = *item.second;
+        SCH_SYMBOL*      symbol = ref.GetSymbol();
+        SCH_SCREEN*      screen = ref.GetSheetPath().LastScreen();
+        wxString         oldFootprint = ref.GetFootprint();
+        wxString         oldValue = ref.GetValue();
+        bool             oldDNP = ref.GetSymbol()->GetDNP();
+        bool             oldExBOM = ref.GetSymbol()->GetExcludedFromBOM();
+        bool             oldExSim = ref.GetSymbol()->GetExcludedFromSim();
+        bool             oldExPosFiles = ref.GetSymbol()->GetExcludedFromPosFiles();
         // Skip prevents us from re-applying label/field changes to units we just swapped
         bool skip = ( ref.GetSymbol()->GetFlags() & SKIP_STRUCT ) > 0 || unitSwapItems.count( &item ) > 0;
 
-        auto boolString =
-                []( bool b ) -> wxString
-                {
-                    return b ? _( "true" ) : _( "false" );
-                };
+        auto boolString = []( bool b ) -> wxString
+        {
+            return b ? _( "true" ) : _( "false" );
+        };
 
         if( !m_dryRun )
             commit.Modify( symbol, screen, RECURSE_MODE::NO_RECURSE );
@@ -1029,8 +1017,7 @@ void BACK_ANNOTATE::applyChangelist()
             else
             {
                 ++m_changesCount;
-                msg.Printf( _( "Change %s reference designator to '%s'." ),
-                            DescribeRef( ref.GetComposedRef() ),
+                msg.Printf( _( "Change %s reference designator to '%s'." ), DescribeRef( ref.GetComposedRef() ),
                             fpData.m_ref );
 
                 if( !m_dryRun && shareBases )
@@ -1050,10 +1037,8 @@ void BACK_ANNOTATE::applyChangelist()
                                 { wxS( "NewFootprint" ), fpData.m_footprint } } ) )
         {
             ++m_changesCount;
-            msg.Printf( _( "Change %s footprint assignment from '%s' to '%s'." ),
-                        DescribeRef( ref.GetRef() ),
-                        EscapeHTML( oldFootprint ),
-                        EscapeHTML( fpData.m_footprint ) );
+            msg.Printf( _( "Change %s footprint assignment from '%s' to '%s'." ), DescribeRef( ref.GetRef() ),
+                        EscapeHTML( oldFootprint ), EscapeHTML( fpData.m_footprint ) );
 
             if( !m_dryRun )
                 symbol->SetFootprintFieldText( fpData.m_footprint );
@@ -1068,9 +1053,7 @@ void BACK_ANNOTATE::applyChangelist()
                                 { wxS( "NewValue" ), fpData.m_value } } ) )
         {
             ++m_changesCount;
-            msg.Printf( _( "Change %s value from '%s' to '%s'." ),
-                        DescribeRef( ref.GetRef() ),
-                        EscapeHTML( oldValue ),
+            msg.Printf( _( "Change %s value from '%s' to '%s'." ), DescribeRef( ref.GetRef() ), EscapeHTML( oldValue ),
                         EscapeHTML( fpData.m_value ) );
 
             if( !m_dryRun )
@@ -1087,10 +1070,8 @@ void BACK_ANNOTATE::applyChangelist()
                                 { wxS( "NewValue" ), fpData.m_DNP ? wxS( "True" ) : wxS( "False" ) } } ) )
         {
             ++m_changesCount;
-            msg.Printf( _( "Change %s 'Do not populate' from '%s' to '%s'." ),
-                        DescribeRef( ref.GetRef() ),
-                        boolString( oldDNP ),
-                        boolString( fpData.m_DNP ) );
+            msg.Printf( _( "Change %s 'Do not populate' from '%s' to '%s'." ), DescribeRef( ref.GetRef() ),
+                        boolString( oldDNP ), boolString( fpData.m_DNP ) );
 
             if( !m_dryRun )
                 symbol->SetDNP( fpData.m_DNP );
@@ -1107,9 +1088,7 @@ void BACK_ANNOTATE::applyChangelist()
         {
             ++m_changesCount;
             msg.Printf( _( "Change %s 'Exclude from bill of materials' from '%s' to '%s'." ),
-                        DescribeRef( ref.GetRef() ),
-                        boolString( oldExBOM ),
-                        boolString( fpData.m_excludeFromBOM ) );
+                        DescribeRef( ref.GetRef() ), boolString( oldExBOM ), boolString( fpData.m_excludeFromBOM ) );
 
             if( !m_dryRun )
                 symbol->SetExcludedFromBOM( fpData.m_excludeFromBOM );
@@ -1125,10 +1104,8 @@ void BACK_ANNOTATE::applyChangelist()
                                 { wxS( "NewValue" ), fpData.m_excludeFromSim ? wxS( "True" ) : wxS( "False" ) } } ) )
         {
             ++m_changesCount;
-            msg.Printf( _( "Change %s 'Exclude from simulation' from '%s' to '%s'." ),
-                        DescribeRef( ref.GetRef() ),
-                        boolString( oldExSim ),
-                        boolString( fpData.m_excludeFromSim ) );
+            msg.Printf( _( "Change %s 'Exclude from simulation' from '%s' to '%s'." ), DescribeRef( ref.GetRef() ),
+                        boolString( oldExSim ), boolString( fpData.m_excludeFromSim ) );
 
             if( !m_dryRun )
                 symbol->SetExcludedFromSim( fpData.m_excludeFromSim );
@@ -1174,9 +1151,7 @@ void BACK_ANNOTATE::applyChangelist()
 
                 if( !pin )
                 {
-                    msg.Printf( _( "Cannot find %s pin '%s'." ),
-                                DescribeRef( ref.GetRef() ),
-                                EscapeHTML( pinNumber ) );
+                    msg.Printf( _( "Cannot find %s pin '%s'." ), DescribeRef( ref.GetRef() ), EscapeHTML( pinNumber ) );
                     m_reporter.ReportHead( msg, RPT_SEVERITY_ERROR );
 
                     continue;
@@ -1218,10 +1193,8 @@ void BACK_ANNOTATE::applyChangelist()
                                         { wxS( "NewValue" ), fpFieldValue } } ) )
                 {
                     m_changesCount++;
-                    msg.Printf( _( "Change %s field '%s' value to '%s'." ),
-                                DescribeRef( ref.GetRef() ),
-                                EscapeHTML( symField->GetUntranslatedName() ),
-                                EscapeHTML( fpFieldValue ) );
+                    msg.Printf( _( "Change %s field '%s' value to '%s'." ), DescribeRef( ref.GetRef() ),
+                                EscapeHTML( symField->GetUntranslatedName() ), EscapeHTML( fpFieldValue ) );
 
                     if( !m_dryRun )
                         symField->SetText( fpFieldValue );
@@ -1238,10 +1211,8 @@ void BACK_ANNOTATE::applyChangelist()
                                         { wxS( "NewValue" ), fpFieldValue } } ) )
                 {
                     m_changesCount++;
-                    msg.Printf( _( "Add %s field '%s' with value '%s'." ),
-                                DescribeRef( ref.GetRef() ),
-                                EscapeHTML( fpFieldName ),
-                                EscapeHTML( fpFieldValue ) );
+                    msg.Printf( _( "Add %s field '%s' with value '%s'." ), DescribeRef( ref.GetRef() ),
+                                EscapeHTML( fpFieldName ), EscapeHTML( fpFieldValue ) );
 
                     if( !m_dryRun )
                     {
@@ -1273,8 +1244,7 @@ void BACK_ANNOTATE::applyChangelist()
                                         { wxS( "Field" ), field.GetUntranslatedName() } } ) )
                 {
                     m_changesCount++;
-                    msg.Printf( _( "Delete %s field '%s.'" ),
-                                DescribeRef( ref.GetRef() ),
+                    msg.Printf( _( "Delete %s field '%s.'" ), DescribeRef( ref.GetRef() ),
                                 EscapeHTML( field.GetName() ) );
 
                     fieldsToDelete.push_back( field.GetName() );
@@ -1317,10 +1287,10 @@ static SPIN_STYLE orientLabel( SCH_PIN* aPin )
     switch( aPin->GetLibPin()->GetOrientation() )
     {
     default:
-    case PIN_ORIENTATION::PIN_RIGHT: spin = SPIN_STYLE::LEFT;   break;
-    case PIN_ORIENTATION::PIN_UP:    spin = SPIN_STYLE::BOTTOM; break;
-    case PIN_ORIENTATION::PIN_DOWN:  spin = SPIN_STYLE::UP;     break;
-    case PIN_ORIENTATION::PIN_LEFT:  spin = SPIN_STYLE::RIGHT;  break;
+    case PIN_ORIENTATION::PIN_RIGHT: spin = SPIN_STYLE::LEFT; break;
+    case PIN_ORIENTATION::PIN_UP: spin = SPIN_STYLE::BOTTOM; break;
+    case PIN_ORIENTATION::PIN_DOWN: spin = SPIN_STYLE::UP; break;
+    case PIN_ORIENTATION::PIN_LEFT: spin = SPIN_STYLE::RIGHT; break;
     }
 
     // Reorient based on the actual symbol orientation now
@@ -1330,24 +1300,20 @@ static SPIN_STYLE orientLabel( SCH_PIN* aPin )
         int n_rots;
         int mirror_x;
         int mirror_y;
-    }
-    orientations[] =
-    {
-        { SYM_ORIENT_0,                  0, 0, 0 },
-        { SYM_ORIENT_90,                 1, 0, 0 },
-        { SYM_ORIENT_180,                2, 0, 0 },
-        { SYM_ORIENT_270,                3, 0, 0 },
-        { SYM_MIRROR_X + SYM_ORIENT_0,   0, 1, 0 },
-        { SYM_MIRROR_X + SYM_ORIENT_90,  1, 1, 0 },
-        { SYM_MIRROR_Y,                  0, 0, 1 },
-        { SYM_MIRROR_X + SYM_ORIENT_270, 3, 1, 0 },
-        { SYM_MIRROR_Y + SYM_ORIENT_0,   0, 0, 1 },
-        { SYM_MIRROR_Y + SYM_ORIENT_90,  1, 0, 1 },
-        { SYM_MIRROR_Y + SYM_ORIENT_180, 2, 0, 1 },
-        { SYM_MIRROR_Y + SYM_ORIENT_270, 3, 0, 1 }
-    };
+    } orientations[] = { { SYM_ORIENT_0, 0, 0, 0 },
+                         { SYM_ORIENT_90, 1, 0, 0 },
+                         { SYM_ORIENT_180, 2, 0, 0 },
+                         { SYM_ORIENT_270, 3, 0, 0 },
+                         { SYM_MIRROR_X + SYM_ORIENT_0, 0, 1, 0 },
+                         { SYM_MIRROR_X + SYM_ORIENT_90, 1, 1, 0 },
+                         { SYM_MIRROR_Y, 0, 0, 1 },
+                         { SYM_MIRROR_X + SYM_ORIENT_270, 3, 1, 0 },
+                         { SYM_MIRROR_Y + SYM_ORIENT_0, 0, 0, 1 },
+                         { SYM_MIRROR_Y + SYM_ORIENT_90, 1, 0, 1 },
+                         { SYM_MIRROR_Y + SYM_ORIENT_180, 2, 0, 1 },
+                         { SYM_MIRROR_Y + SYM_ORIENT_270, 3, 0, 1 } };
 
-    ORIENT o = orientations[ 0 ];
+    ORIENT o = orientations[0];
 
     const SCH_SYMBOL* parentSymbol = static_cast<const SCH_SYMBOL*>( aPin->GetParentSymbol() );
 
@@ -1448,8 +1414,7 @@ std::set<wxString> BACK_ANNOTATE::applyPinSwaps( SCH_SYMBOL* aSymbol, const SCH_
         if( !pin || pin->IsPower() || !pin->IsConnectable() )
             continue;
 
-        wxString currentNet =
-                pin->GetConnectionName( &aReference.GetSheetPath(), false, true ).value_or( wxString() );
+        wxString currentNet = pin->GetConnectionName( &aReference.GetSheetPath(), false, true ).value_or( wxString() );
 
         if( desiredNet.IsEmpty() || currentNet.IsEmpty() )
             continue;
@@ -1472,7 +1437,7 @@ std::set<wxString> BACK_ANNOTATE::applyPinSwaps( SCH_SYMBOL* aSymbol, const SCH_
     bool                  swappedLibPins = false;
     wxString              msg;
 
-    bool allowPinSwaps = false;
+    bool     allowPinSwaps = false;
     wxString currentProjectName = m_frame->Prj().GetProjectName();
 
     if( m_frame->eeconfig() )
@@ -1480,8 +1445,8 @@ std::set<wxString> BACK_ANNOTATE::applyPinSwaps( SCH_SYMBOL* aSymbol, const SCH_
 
     std::set<wxString> sharedSheetPaths;
     std::set<wxString> sharedProjectNames;
-    bool               sharedSheetSymbol = SymbolHasSheetInstances( *aSymbol, currentProjectName,
-                                                                    &sharedSheetPaths, &sharedProjectNames );
+    bool               sharedSheetSymbol =
+            SymbolHasSheetInstances( *aSymbol, currentProjectName, &sharedSheetPaths, &sharedProjectNames );
 
     std::set<wxString> friendlySheetNames;
 
@@ -1555,9 +1520,9 @@ std::set<wxString> BACK_ANNOTATE::applyPinSwaps( SCH_SYMBOL* aSymbol, const SCH_
 
                 if( projects.IsEmpty() )
                 {
-                    msg.Printf( _( "Would swap %s pins %s and %s to match PCB, but the symbol is shared across other projects." ),
-                                DescribeRef( aReference.GetRef() ),
-                                EscapeHTML( change.pin->GetShownNumber() ),
+                    msg.Printf( _( "Would swap %s pins %s and %s to match PCB, but the symbol is shared across other "
+                                   "projects." ),
+                                DescribeRef( aReference.GetRef() ), EscapeHTML( change.pin->GetShownNumber() ),
                                 EscapeHTML( partner.pin->GetShownNumber() ) );
                 }
                 else
@@ -1574,23 +1539,20 @@ std::set<wxString> BACK_ANNOTATE::applyPinSwaps( SCH_SYMBOL* aSymbol, const SCH_
 
                 msg.Printf( _( "Would swap %s pins %s and %s to match PCB, but the symbol is used by multiple sheet "
                                "instances (%s)." ),
-                            DescribeRef( aReference.GetRef() ),
-                            EscapeHTML( change.pin->GetShownNumber() ),
+                            DescribeRef( aReference.GetRef() ), EscapeHTML( change.pin->GetShownNumber() ),
                             EscapeHTML( partner.pin->GetShownNumber() ), sheets );
             }
             else if( sharedSheetSymbol )
             {
                 msg.Printf( _( "Would swap %s pins %s and %s to match PCB, but the symbol is shared." ),
-                            DescribeRef( aReference.GetRef() ),
-                            EscapeHTML( change.pin->GetShownNumber() ),
+                            DescribeRef( aReference.GetRef() ), EscapeHTML( change.pin->GetShownNumber() ),
                             EscapeHTML( partner.pin->GetShownNumber() ) );
             }
             else
             {
                 msg.Printf( _( "Would swap %s pins %s and %s to match PCB, but unconstrained pin swaps are disabled in "
                                "the schematic preferences." ),
-                            DescribeRef( aReference.GetRef() ),
-                            EscapeHTML( change.pin->GetShownNumber() ),
+                            DescribeRef( aReference.GetRef() ), EscapeHTML( change.pin->GetShownNumber() ),
                             EscapeHTML( partner.pin->GetShownNumber() ) );
             }
             m_reporter.ReportHead( msg, RPT_SEVERITY_INFO );
@@ -1623,10 +1585,8 @@ std::set<wxString> BACK_ANNOTATE::applyPinSwaps( SCH_SYMBOL* aSymbol, const SCH_
 
         ++m_changesCount;
 
-        msg.Printf( _( "Swap %s pins %s and %s to match PCB." ),
-                    DescribeRef( aReference.GetRef() ),
-                    EscapeHTML( change.pin->GetShownNumber() ),
-                    EscapeHTML( partner.pin->GetShownNumber() ) );
+        msg.Printf( _( "Swap %s pins %s and %s to match PCB." ), DescribeRef( aReference.GetRef() ),
+                    EscapeHTML( change.pin->GetShownNumber() ), EscapeHTML( partner.pin->GetShownNumber() ) );
         m_reporter.ReportHead( msg, RPT_SEVERITY_ACTION );
     }
 
@@ -1664,8 +1624,8 @@ std::set<wxString> BACK_ANNOTATE::applyPinSwaps( SCH_SYMBOL* aSymbol, const SCH_
 
 
 void BACK_ANNOTATE::processNetNameChange( SCH_COMMIT* aCommit, const wxString& aRef, SCH_PIN* aPin,
-                                          const SCH_SHEET_PATH& aSheet,
-                                          const wxString& aOldName, const wxString& aNewName )
+                                          const SCH_SHEET_PATH& aSheet, const wxString& aOldName,
+                                          const wxString& aNewName )
 {
     wxString msg;
 
@@ -1719,11 +1679,8 @@ void BACK_ANNOTATE::processNetNameChange( SCH_COMMIT* aCommit, const wxString& a
     case SCH_SHEET_PIN_T:
         ++m_changesCount;
 
-        msg.Printf( _( "Change %s pin %s net label from '%s' to '%s'." ),
-                    DescribeRef( aRef ),
-                    EscapeHTML( aPin->GetShownNumber() ),
-                    EscapeHTML( aOldName ),
-                    EscapeHTML( aNewName ) );
+        msg.Printf( _( "Change %s pin %s net label from '%s' to '%s'." ), DescribeRef( aRef ),
+                    EscapeHTML( aPin->GetShownNumber() ), EscapeHTML( aOldName ), EscapeHTML( aNewName ) );
 
         if( !m_dryRun )
         {
@@ -1738,8 +1695,7 @@ void BACK_ANNOTATE::processNetNameChange( SCH_COMMIT* aCommit, const wxString& a
         if( static_cast<SCH_PIN*>( driver )->IsPower() )
         {
             msg.Printf( _( "Net %s cannot be changed to %s because it is driven by a power pin." ),
-                        EscapeHTML( aOldName ),
-                        EscapeHTML( aNewName ) );
+                        EscapeHTML( aOldName ), EscapeHTML( aNewName ) );
 
             m_reporter.ReportHead( msg, RPT_SEVERITY_ERROR );
             break;
@@ -1808,15 +1764,13 @@ void BACK_ANNOTATE::processNetNameChange( SCH_COMMIT* aCommit, const wxString& a
         }
 
         ++m_changesCount;
-        msg.Printf( _( "Add label '%s' to %s pin %s net." ),
-                    EscapeHTML( aNewName ),
-                    DescribeRef( aRef ),
+        msg.Printf( _( "Add label '%s' to %s pin %s net." ), EscapeHTML( aNewName ), DescribeRef( aRef ),
                     EscapeHTML( aPin->GetShownNumber() ) );
 
         if( !m_dryRun )
         {
             SCHEMATIC_SETTINGS& settings = m_frame->Schematic().Settings();
-            SCH_LABEL* label = new SCH_LABEL( driver->GetPosition(), aNewName );
+            SCH_LABEL*          label = new SCH_LABEL( driver->GetPosition(), aNewName );
             label->SetParent( &m_frame->Schematic() );
             label->SetTextSize( VECTOR2I( settings.m_DefaultTextSize, settings.m_DefaultTextSize ) );
             label->SetSpinStyle( orientLabel( static_cast<SCH_PIN*>( driver ) ) );
@@ -1829,7 +1783,6 @@ void BACK_ANNOTATE::processNetNameChange( SCH_COMMIT* aCommit, const wxString& a
         m_reporter.ReportHead( msg, RPT_SEVERITY_ACTION );
         break;
 
-    default:
-        break;
+    default: break;
     }
 }

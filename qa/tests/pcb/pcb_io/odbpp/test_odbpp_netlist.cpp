@@ -54,7 +54,7 @@ namespace
 
 wxString ReadFile( const wxFileName& aPath )
 {
-    wxFFile stream( aPath.GetFullPath(), wxT( "rb" ) );
+    wxFFile  stream( aPath.GetFullPath(), wxT( "rb" ) );
     wxString contents;
     BOOST_REQUIRE( stream.ReadAll( &contents ) );
     stream.Close();
@@ -111,7 +111,7 @@ BOOST_AUTO_TEST_CASE( ODBNetlistCoordinatesMatchFeatures )
     odbRoot.AppendDir( wxT( "odb_out" ) );
     BOOST_REQUIRE( odbRoot.Mkdir( wxS_DIR_DEFAULT, wxPATH_MKDIR_FULL ) );
 
-    PCB_IO_ODBPP odbExporter;
+    PCB_IO_ODBPP                odbExporter;
     std::map<std::string, UTF8> props;
     props["units"] = "mm";
     props["sigfig"] = "6";
@@ -145,8 +145,7 @@ BOOST_AUTO_TEST_CASE( ODBNetlistCoordinatesMatchFeatures )
     // The netlist net-point should have the same coordinates.
 
     // Verify the toeprint has the pad position (component file uses ODB::AddXY)
-    BOOST_CHECK_MESSAGE( compContent.Contains( wxT( "100" ) ),
-                         "Component file should contain the pad X coordinate" );
+    BOOST_CHECK_MESSAGE( compContent.Contains( wxT( "100" ) ), "Component file should contain the pad X coordinate" );
 
     // The critical check: the netlist should NOT be offset by the aux origin.
     // With the bug, x would be (100 - 50) = 50 and y would be (30 - 80) = -50 in mm.

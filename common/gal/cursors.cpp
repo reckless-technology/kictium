@@ -108,216 +108,73 @@
 
 
 static const std::map<KICURSOR, std::vector<CURSOR_STORE::CURSOR_DEF>> cursors_defs = {
-    {
-        KICURSOR::VOLTAGE_PROBE,
-        {
-            { voltage_probe_xpm, { 1, 31 } },
-            { voltage_probe64_xpm, { 1, 62 } }
-        }
-    },
-    {
-        KICURSOR::CURRENT_PROBE,
-        {
-            { current_probe_xpm, { 4, 27 } },
-            { current_probe64_xpm, { 8, 54 } }
-        }
-    },
-    {
-        KICURSOR::TUNE,
-        {
-            { cursor_tune_xpm, { 1, 30 } },
-            { cursor_tune64_xpm, { 2, 60 } }
-        }
-    },
-    {
-        KICURSOR::PENCIL,
-        {
-            { cursor_pencil_xpm, { 4, 27 } },
-            { cursor_pencil64_xpm, { 8, 54 } }
-        }
-    },
-    {
-        KICURSOR::MOVING,
-        {
-            {
+    { KICURSOR::VOLTAGE_PROBE, { { voltage_probe_xpm, { 1, 31 } }, { voltage_probe64_xpm, { 1, 62 } } } },
+    { KICURSOR::CURRENT_PROBE, { { current_probe_xpm, { 4, 27 } }, { current_probe64_xpm, { 8, 54 } } } },
+    { KICURSOR::TUNE, { { cursor_tune_xpm, { 1, 30 } }, { cursor_tune64_xpm, { 2, 60 } } } },
+    { KICURSOR::PENCIL, { { cursor_pencil_xpm, { 4, 27 } }, { cursor_pencil64_xpm, { 8, 54 } } } },
+    { KICURSOR::MOVING,
+      { {
 #ifdef __WINDOWS__
                 cursor_select_m_xpm,
 #else
                 cursor_select_m_black_xpm,
 #endif
-                { 1, 1 }
-            },
-            {
+                { 1, 1 } },
+        {
 #ifdef __WINDOWS__
                 cursor_select_m64_xpm,
 #else
                 cursor_select_m_black64_xpm,
 #endif
-                { 2, 2 }
-            }
-        }
-    },
-    {
-        KICURSOR::WARNING,
-        {
-            {
+                { 2, 2 } } } },
+    { KICURSOR::WARNING,
+      { {
 #ifdef __WINDOWS__
                 cursor_warning_xpm,
 #else
                 cursor_warning_black_xpm,
 #endif
-                { 1, 1 }
-            },
-            {
+                { 1, 1 } },
+        {
 #ifdef __WINDOWS__
                 cursor_warning64_xpm,
 #else
                 cursor_warning_black64_xpm,
 #endif
-                { 2, 2 }
-            }
-        }
-    },
-    {
-        KICURSOR::REMOVE,
-        {
-            { cursor_eraser_xpm, { 4, 4 } },
-            { cursor_eraser64_xpm, { 8, 8 } }
-        }
-    },
-    {
-        KICURSOR::TEXT,
-        {
-            { cursor_text_xpm, { 7, 7 } },
-            { cursor_text64_xpm, { 14, 14 } }
-        }
-    },
-    {
-        KICURSOR::MEASURE,
-        {
-            { cursor_measure_xpm, { 4, 4 } },
-            { cursor_measure64_xpm, { 8, 8 } }
-        }
-    },
-    {
-        KICURSOR::ADD,
-        {
-            { cursor_add_xpm, { 7, 7 } },
-            { cursor_add64_xpm, { 14, 14 } }
-        }
-    },
-    {
-        KICURSOR::SUBTRACT,
-        {
-            { cursor_subtract_xpm, { 7, 7 } },
-            { cursor_subtract64_xpm, { 14, 14 } }
-        }
-    },
-    {
-        KICURSOR::XOR,
-        {
-            { cursor_xor_xpm, { 7, 7 } },
-            { cursor_xor64_xpm, { 14, 14 } }
-        }
-    },
-    {
-        KICURSOR::ZOOM_IN,
-        {
-            { cursor_zoom_in_xpm, { 6, 6 } },
-            { cursor_zoom_in64_xpm, { 12, 12 } }
-        }
-    },
-    {
-        KICURSOR::ZOOM_OUT,
-        {
-            { cursor_zoom_out_xpm, { 6, 6 } },
-            { cursor_zoom_out64_xpm, { 12, 12 } }
-        }
-    },
-    {
-        KICURSOR::LABEL_NET,
-        {
-            { cursor_label_net_xpm, { 7, 7 } },
-            { cursor_label_net64_xpm, { 14, 14 } }
-        }
-    },
-    {
-        KICURSOR::LABEL_GLOBAL,
-        {
-            { cursor_label_global_xpm, { 7, 7 } },
-            { cursor_label_global64_xpm, { 14, 14 } }
-        }
-    },
-    {
-        KICURSOR::COMPONENT,
-        {
-            { cursor_component_xpm, { 7, 7 } },
-            { cursor_component64_xpm, { 14, 14 } }
-        }
-    },
-    {
-        KICURSOR::SELECT_LASSO,
-        {
-            { cursor_select_lasso_xpm, { 7, 7 } },
-            { cursor_select_lasso64_xpm, { 14, 14 } }
-        }
-    },
-    {
-        KICURSOR::SELECT_WINDOW,
-        {
-            { cursor_select_window_xpm, { 7, 10 } },
-            { cursor_select_window64_xpm, { 14, 20 } }
-        }
-    },
-    {
-        KICURSOR::LINE_BUS,
-        {
-            { cursor_line_bus_xpm, { 5, 26 } },
-            { cursor_line_bus64_xpm, { 10, 52 } }
-        }
-    },
-    {
-        KICURSOR::LINE_WIRE,
-        {
-            { cursor_line_wire_xpm, { 5, 26 } },
-            { cursor_line_wire64_xpm, { 10, 52 } }
-        }
-    },
-    {
-        KICURSOR::LINE_GRAPHIC,
-        {
-            { cursor_line_graphic_xpm, { 5, 26 } },
-            { cursor_line_graphic64_xpm, { 10, 52 } }
-        }
-    },
-    {
-        KICURSOR::LABEL_HIER,
-        {
-            { cursor_label_hier_xpm, { 7, 7 } },
-            { cursor_label_hier64_xpm, { 14, 14 } }
-        }
-    },
-    {
-        KICURSOR::PLACE,
-        {
-            {
+                { 2, 2 } } } },
+    { KICURSOR::REMOVE, { { cursor_eraser_xpm, { 4, 4 } }, { cursor_eraser64_xpm, { 8, 8 } } } },
+    { KICURSOR::TEXT, { { cursor_text_xpm, { 7, 7 } }, { cursor_text64_xpm, { 14, 14 } } } },
+    { KICURSOR::MEASURE, { { cursor_measure_xpm, { 4, 4 } }, { cursor_measure64_xpm, { 8, 8 } } } },
+    { KICURSOR::ADD, { { cursor_add_xpm, { 7, 7 } }, { cursor_add64_xpm, { 14, 14 } } } },
+    { KICURSOR::SUBTRACT, { { cursor_subtract_xpm, { 7, 7 } }, { cursor_subtract64_xpm, { 14, 14 } } } },
+    { KICURSOR::XOR, { { cursor_xor_xpm, { 7, 7 } }, { cursor_xor64_xpm, { 14, 14 } } } },
+    { KICURSOR::ZOOM_IN, { { cursor_zoom_in_xpm, { 6, 6 } }, { cursor_zoom_in64_xpm, { 12, 12 } } } },
+    { KICURSOR::ZOOM_OUT, { { cursor_zoom_out_xpm, { 6, 6 } }, { cursor_zoom_out64_xpm, { 12, 12 } } } },
+    { KICURSOR::LABEL_NET, { { cursor_label_net_xpm, { 7, 7 } }, { cursor_label_net64_xpm, { 14, 14 } } } },
+    { KICURSOR::LABEL_GLOBAL, { { cursor_label_global_xpm, { 7, 7 } }, { cursor_label_global64_xpm, { 14, 14 } } } },
+    { KICURSOR::COMPONENT, { { cursor_component_xpm, { 7, 7 } }, { cursor_component64_xpm, { 14, 14 } } } },
+    { KICURSOR::SELECT_LASSO, { { cursor_select_lasso_xpm, { 7, 7 } }, { cursor_select_lasso64_xpm, { 14, 14 } } } },
+    { KICURSOR::SELECT_WINDOW,
+      { { cursor_select_window_xpm, { 7, 10 } }, { cursor_select_window64_xpm, { 14, 20 } } } },
+    { KICURSOR::LINE_BUS, { { cursor_line_bus_xpm, { 5, 26 } }, { cursor_line_bus64_xpm, { 10, 52 } } } },
+    { KICURSOR::LINE_WIRE, { { cursor_line_wire_xpm, { 5, 26 } }, { cursor_line_wire64_xpm, { 10, 52 } } } },
+    { KICURSOR::LINE_GRAPHIC, { { cursor_line_graphic_xpm, { 5, 26 } }, { cursor_line_graphic64_xpm, { 10, 52 } } } },
+    { KICURSOR::LABEL_HIER, { { cursor_label_hier_xpm, { 7, 7 } }, { cursor_label_hier64_xpm, { 14, 14 } } } },
+    { KICURSOR::PLACE,
+      { {
 #ifdef __WINDOWS__
                 cursor_place_xpm,
 #else
                 cursor_place_black_xpm,
 #endif
-                { 1, 1 }
-            },
-            {
+                { 1, 1 } },
+        {
 #ifdef __WINDOWS__
                 cursor_place64_xpm,
 #else
                 cursor_place_black64_xpm,
 #endif
-                { 2, 2 }
-            }
-        }
-    }
+                { 2, 2 } } } }
 };
 
 
@@ -373,8 +230,7 @@ const wxCursorBundle& CURSOR_STORE::storeGetBundle( KICURSOR aIdKey ) const
     if( find_iter != m_bundleMap.end() )
         return find_iter->second;
 
-    wxASSERT_MSG( false, wxString::Format( "Could not find cursor bundle with ID %d",
-                                           static_cast<int>( aIdKey ) ) );
+    wxASSERT_MSG( false, wxString::Format( "Could not find cursor bundle with ID %d", static_cast<int>( aIdKey ) ) );
 
     static const wxCursorBundle invalid;
 
@@ -435,21 +291,11 @@ wxStockCursor CURSOR_STORE::GetStockCursor( KICURSOR aCursorType )
     wxStockCursor stockCursor;
     switch( aCursorType )
     {
-    case KICURSOR::MOVING:
-        stockCursor = wxCURSOR_SIZING;
-        break;
-    case KICURSOR::BULLSEYE:
-        stockCursor = wxCURSOR_BULLSEYE;
-        break;
-    case KICURSOR::HAND:
-        stockCursor = wxCURSOR_HAND;
-        break;
-    case KICURSOR::ARROW:
-        stockCursor = wxCURSOR_ARROW;
-        break;
-    default:
-        stockCursor = wxCURSOR_MAX;
-        break;
+    case KICURSOR::MOVING: stockCursor = wxCURSOR_SIZING; break;
+    case KICURSOR::BULLSEYE: stockCursor = wxCURSOR_BULLSEYE; break;
+    case KICURSOR::HAND: stockCursor = wxCURSOR_HAND; break;
+    case KICURSOR::ARROW: stockCursor = wxCURSOR_ARROW; break;
+    default: stockCursor = wxCURSOR_MAX; break;
     }
 
     if( !KIPLATFORM::UI::IsStockCursorOk( stockCursor ) )

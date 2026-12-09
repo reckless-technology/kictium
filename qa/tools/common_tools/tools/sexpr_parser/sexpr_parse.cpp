@@ -39,7 +39,8 @@
 class QA_SEXPR_PARSER
 {
 public:
-    QA_SEXPR_PARSER( bool aVerbose ) : m_verbose( aVerbose )
+    QA_SEXPR_PARSER( bool aVerbose ) :
+            m_verbose( aVerbose )
     {
     }
 

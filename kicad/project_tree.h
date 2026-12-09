@@ -35,8 +35,8 @@ class PROJECT_TREE : public wxTreeCtrl
     DECLARE_DYNAMIC_CLASS( PROJECT_TREE )
 
 private:
-    PROJECT_TREE_PANE*            m_projectTreePane;
-    wxImageList*                  m_statusImageList;
+    PROJECT_TREE_PANE* m_projectTreePane;
+    wxImageList*       m_statusImageList;
 
 public:
     PROJECT_TREE_PANE* GetProjectTreePane() const { return m_projectTreePane; }
@@ -53,4 +53,4 @@ private:
     int OnCompareItems( const wxTreeItemId& item1, const wxTreeItemId& item2 ) override;
 };
 
-#endif  // PROJECT_TREE_H
+#endif // PROJECT_TREE_H

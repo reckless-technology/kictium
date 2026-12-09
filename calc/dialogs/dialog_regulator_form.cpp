@@ -138,7 +138,7 @@ REGULATOR_DATA* DIALOG_REGULATOR_FORM::BuildRegulatorFromData()
     double iadjtyp = DoubleFromString( m_iadjTypVal->GetValue() );
     double iadjmax = DoubleFromString( m_iadjMaxVal->GetValue() );
 
-    int    type = m_choiceRegType->GetSelection();
+    int type = m_choiceRegType->GetSelection();
 
     if( type != 1 )
     {
@@ -146,7 +146,7 @@ REGULATOR_DATA* DIALOG_REGULATOR_FORM::BuildRegulatorFromData()
         iadjmax = 0.0;
     }
 
-    REGULATOR_DATA* item = new REGULATOR_DATA( m_textCtrlName->GetValue(), vrefmin, vreftyp,
-                                               vrefmax, type, iadjtyp, iadjmax );
+    REGULATOR_DATA* item =
+            new REGULATOR_DATA( m_textCtrlName->GetValue(), vrefmin, vreftyp, vrefmax, type, iadjtyp, iadjmax );
     return item;
 }

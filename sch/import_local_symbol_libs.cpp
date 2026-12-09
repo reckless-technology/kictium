@@ -56,7 +56,7 @@ std::vector<wxString> RegisterLocalSymbolLibraries( PROJECT& aProject, const wxS
         if( file.empty() )
             continue;
 
-        wxFileName             fn( file );
+        wxFileName fn( file );
 
         // a project can list a library that was never shipped
         if( !fn.FileExists() && !wxDirExists( fn.GetFullPath() ) )
@@ -83,8 +83,7 @@ std::vector<wxString> RegisterLocalSymbolLibraries( PROJECT& aProject, const wxS
 
         if( isProjectLocal && type != SCH_IO_MGR::SCH_KICAD && fn.FileExists()
             && ( kicadFn.FileExists()
-                 || SCH_IO_MGR::ConvertLibrary( nullptr, fn.GetFullPath(), kicadFn.GetFullPath(),
-                                                &aReporter ) ) )
+                 || SCH_IO_MGR::ConvertLibrary( nullptr, fn.GetFullPath(), kicadFn.GetFullPath(), &aReporter ) ) )
         {
             type = SCH_IO_MGR::SCH_KICAD;
             libTableUri = wxS( "${KIPRJMOD}/" ) + kicadFn.GetFullName();
@@ -132,8 +131,7 @@ std::vector<wxString> RegisterLocalSymbolLibraries( PROJECT& aProject, const wxS
     table->Save().map_error(
             [&]( const LIBRARY_ERROR& aError )
             {
-                aReporter.Report( _( "Error saving project library table:\n\n" ) + aError.message,
-                                  RPT_SEVERITY_ERROR );
+                aReporter.Report( _( "Error saving project library table:\n\n" ) + aError.message, RPT_SEVERITY_ERROR );
                 success = false;
             } );
 

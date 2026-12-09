@@ -225,10 +225,8 @@ IFACEMETHODIMP KICAD_3D_PREVIEW_HANDLER::SetRect( const RECT* aPrc )
 
         if( m_hwndPreview )
         {
-            SetWindowPos( m_hwndPreview, NULL, m_rcParent.left, m_rcParent.top,
-                          ( m_rcParent.right - m_rcParent.left ),
-                          ( m_rcParent.bottom - m_rcParent.top ),
-                          SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE );
+            SetWindowPos( m_hwndPreview, NULL, m_rcParent.left, m_rcParent.top, ( m_rcParent.right - m_rcParent.left ),
+                          ( m_rcParent.bottom - m_rcParent.top ), SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE );
         }
 
         hr = S_OK;
@@ -525,20 +523,20 @@ HRESULT KICAD_3D_PREVIEW_HANDLER::LoadAndDisplay3DContent()
 
     // The queue joins its worker in Shutdown(), which the destructor runs before any member of
     // this object dies, so the completion's captured `this` stays valid.
-    m_importQueue.Submit( std::move( inputFilePath ), S3D::PreviewImportOptions(),
-                          [this, previewWindow]( std::uint64_t aGeneration, S3D::MODEL_IMPORT_RESULT aResult )
-                          {
-                              std::lock_guard<std::mutex> lock( m_resultMutex );
-                              m_result.emplace( std::move( aResult ) );
-                              m_resultGeneration = aGeneration;
+    m_importQueue.Submit(
+            std::move( inputFilePath ), S3D::PreviewImportOptions(),
+            [this, previewWindow]( std::uint64_t aGeneration, S3D::MODEL_IMPORT_RESULT aResult )
+            {
+                std::lock_guard<std::mutex> lock( m_resultMutex );
+                m_result.emplace( std::move( aResult ) );
+                m_resultGeneration = aGeneration;
 
-                              if( !PostMessageW( previewWindow, WM_KICAD_IMPORT_COMPLETE,
-                                                 static_cast<WPARAM>( aGeneration ), 0 ) )
-                              {
-                                  m_result.reset();
-                                  m_resultGeneration = 0;
-                              }
-                          } );
+                if( !PostMessageW( previewWindow, WM_KICAD_IMPORT_COMPLETE, static_cast<WPARAM>( aGeneration ), 0 ) )
+                {
+                    m_result.reset();
+                    m_resultGeneration = 0;
+                }
+            } );
 
     return S_OK;
 }
@@ -553,8 +551,7 @@ void KICAD_3D_PREVIEW_HANDLER::FinishImport( uint64_t aGeneration )
         {
             std::lock_guard<std::mutex> lock( m_resultMutex );
 
-            if( !m_result || m_resultGeneration != aGeneration
-                || aGeneration != m_importQueue.CurrentGeneration() )
+            if( !m_result || m_resultGeneration != aGeneration || aGeneration != m_importQueue.CurrentGeneration() )
             {
                 return;
             }
@@ -632,8 +629,8 @@ LRESULT WINAPI KICAD_3D_PREVIEW_HANDLER::PreviewWindowProc( HWND aHwnd, UINT aMs
     case WM_RBUTTONDOWN:
     {
         const NCollection_Vec2<int> aPos( LOWORD( aParamL ), HIWORD( aParamL ) );
-        const Aspect_VKeyFlags aFlags = WNT_Window::MouseKeyFlagsFromEvent( aParamW );
-        Aspect_VKeyMouse       aButton = Aspect_VKeyMouse_NONE;
+        const Aspect_VKeyFlags      aFlags = WNT_Window::MouseKeyFlagsFromEvent( aParamW );
+        Aspect_VKeyMouse            aButton = Aspect_VKeyMouse_NONE;
         switch( aMsg )
         {
         case WM_LBUTTONUP:

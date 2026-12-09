@@ -56,7 +56,6 @@ class SCH_IO_DATABASE : public SCH_IO
     friend class SCH_IO_DATABASE_CYCLE_DETECTION_FIXTURE;
 
 public:
-
     SCH_IO_DATABASE();
     virtual ~SCH_IO_DATABASE();
 
@@ -68,15 +67,13 @@ public:
 
     int GetModifyHash() const override { return m_modifyHash; }
 
-    void EnumerateSymbolLib( wxArrayString&    aSymbolNameList,
-                             const wxString&   aLibraryPath,
+    void EnumerateSymbolLib( wxArrayString& aSymbolNameList, const wxString& aLibraryPath,
                              const std::map<std::string, UTF8>* aProperties = nullptr ) override;
 
-    void EnumerateSymbolLib( std::vector<LIB_SYMBOL*>& aSymbolList,
-                             const wxString&           aLibraryPath,
-                             const std::map<std::string, UTF8>*         aProperties = nullptr ) override;
+    void EnumerateSymbolLib( std::vector<LIB_SYMBOL*>& aSymbolList, const wxString& aLibraryPath,
+                             const std::map<std::string, UTF8>* aProperties = nullptr ) override;
 
-    void CheckLibrary( const wxString& aLibraryPath,
+    void CheckLibrary( const wxString&                    aLibraryPath,
                        const std::map<std::string, UTF8>* aProperties = nullptr ) override;
 
     LIB_SYMBOL* LoadSymbol( const wxString& aLibraryPath, const wxString& aAliasName,
@@ -93,10 +90,7 @@ public:
     // Database libraries can never be written using the symbol editing API
     bool IsLibraryWritable( const wxString& aLibraryPath [[maybe_unused]] ) override { return false; }
 
-    void SetLibraryManagerAdapter( SYMBOL_LIBRARY_ADAPTER* aAdapter ) override
-    {
-        m_adapter = aAdapter;
-    }
+    void SetLibraryManagerAdapter( SYMBOL_LIBRARY_ADAPTER* aAdapter ) override { m_adapter = aAdapter; }
 
     bool UsesOtherLibraries() const override { return true; }
 
@@ -177,9 +171,9 @@ private:
 
     size_t computeSignature( const TABLE_RESULT_LIST& aTableResults ) const;
 
-    bool  materializeCache( const TABLE_RESULT_LIST& aTableResults,
-                            std::map<wxString, std::unique_ptr<LIB_SYMBOL>>& aSymbolCache,
-                            std::map<wxString, std::pair<std::string, std::string>>& aSanitizedNameMap );
+    bool materializeCache( const TABLE_RESULT_LIST&                                 aTableResults,
+                           std::map<wxString, std::unique_ptr<LIB_SYMBOL>>&         aSymbolCache,
+                           std::map<wxString, std::pair<std::string, std::string>>& aSanitizedNameMap );
 
     void ensureSettings( const wxString& aSettingsPath );
 
@@ -212,8 +206,7 @@ private:
     /// Wraps a backend in a connection, or reports why there is none
     static CONNECTION_RESULT connectionFor( DB_BACKEND_RESULT&& aBackend, bool aConnectNow );
 
-    std::unique_ptr<LIB_SYMBOL> loadSymbolFromRow( const wxString& aSymbolName,
-                                                   const DATABASE_LIB_TABLE& aTable,
+    std::unique_ptr<LIB_SYMBOL> loadSymbolFromRow( const wxString& aSymbolName, const DATABASE_LIB_TABLE& aTable,
                                                    const DATABASE_CONNECTION::ROW& aRow );
 
     static std::optional<bool> boolFromAny( const std::any& aVal );
@@ -241,7 +234,7 @@ private:
 
     std::set<wxString> m_defaultShownFields;
 
-    std::map<wxString, std::unique_ptr<LIB_SYMBOL>> m_nameToSymbolcache;
+    std::map<wxString, std::unique_ptr<LIB_SYMBOL>>         m_nameToSymbolcache;
     std::map<wxString, std::pair<std::string, std::string>> m_sanitizedNameMap;
 
     long long m_cacheTimestamp;

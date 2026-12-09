@@ -31,10 +31,10 @@
 #include <widgets/bitmap_button.h>
 
 
-#define ID_TOGGLE_ZOOM_TO_SELECTION    14000
-#define ID_TOGGLE_PAN_TO_SELECTION     14001
+#define ID_TOGGLE_ZOOM_TO_SELECTION 14000
+#define ID_TOGGLE_PAN_TO_SELECTION 14001
 #define ID_TOGGLE_SEARCH_HIDDEN_FIELDS 14002
-#define ID_TOGGLE_SEARCH_METADATA      14003
+#define ID_TOGGLE_SEARCH_METADATA 14003
 
 
 class SEARCH_PANE_MENU : public ACTION_MENU
@@ -51,10 +51,10 @@ public:
              ID_TOGGLE_PAN_TO_SELECTION, BITMAPS::zoom_center_on_screen, true );
 
         AppendSeparator();
-        Add( _( "Search Hidden Fields" ), wxEmptyString,
-             ID_TOGGLE_SEARCH_HIDDEN_FIELDS, BITMAPS::invisible_text, true );
-        Add( _( "Search Metadata" ), _( "Search library links, descriptions and keywords" ),
-             ID_TOGGLE_SEARCH_METADATA, BITMAPS::library, true );
+        Add( _( "Search Hidden Fields" ), wxEmptyString, ID_TOGGLE_SEARCH_HIDDEN_FIELDS, BITMAPS::invisible_text,
+             true );
+        Add( _( "Search Metadata" ), _( "Search library links, descriptions and keywords" ), ID_TOGGLE_SEARCH_METADATA,
+             BITMAPS::library, true );
 
         updateZoomPanCheckboxes();
     }
@@ -127,10 +127,10 @@ SEARCH_PANE::SEARCH_PANE( EDA_DRAW_FRAME* aFrame ) :
 
     m_menuButton->SetBitmap( KiBitmapBundle( BITMAPS::config ) );
     m_menuButton->Bind( wxEVT_LEFT_DOWN,
-            [&]( wxMouseEvent& event [[maybe_unused]] )
-            {
-                PopupMenu( m_menu );
-            } );
+                        [&]( wxMouseEvent& event [[maybe_unused]] )
+                        {
+                            PopupMenu( m_menu );
+                        } );
 
     m_frame->Bind( wxEVT_AUI_PANE_CLOSE, &SEARCH_PANE::OnClosed, this );
     Bind( wxEVT_CHAR_HOOK, &SEARCH_PANE::OnCharHook, this );
@@ -155,7 +155,7 @@ void SEARCH_PANE::OnLanguageChange( wxCommandEvent& aEvent )
 
     for( size_t i = 0; i < m_notebook->GetPageCount(); ++i )
     {
-        wxWindow* page = m_notebook->GetPage( i );
+        wxWindow*        page = m_notebook->GetPage( i );
         SEARCH_PANE_TAB* tab = dynamic_cast<SEARCH_PANE_TAB*>( page );
 
         wxCHECK( tab, /* void */ );

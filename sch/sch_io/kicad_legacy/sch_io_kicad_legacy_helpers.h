@@ -23,9 +23,8 @@
 #include <cstdint>
 
 
-#define SCH_PARSE_ERROR( text, reader, pos )                         \
-    THROW_PARSE_ERROR( text, reader.GetSource(), reader.Line(),      \
-                       reader.LineNumber(), pos - reader.Line() )
+#define SCH_PARSE_ERROR( text, reader, pos )                                                                           \
+    THROW_PARSE_ERROR( text, reader.GetSource(), reader.Line(), reader.LineNumber(), pos - reader.Line() )
 
 
 class LINE_READER;
@@ -88,8 +87,7 @@ extern uint32_t parseHex( LINE_READER& aReader, const char* aLine, const char** 
  * @throw IO_ERROR on an unexpected end of line.
  * @throw PARSE_ERROR if the parsed token is not a valid integer.
  */
-extern double parseDouble( LINE_READER& aReader, const char* aLine,
-                           const char** aOutput = nullptr );
+extern double parseDouble( LINE_READER& aReader, const char* aLine, const char** aOutput = nullptr );
 
 /**
  * Parse a single ASCII character and updates the pointer at \a aOutput if it is not NULL.
@@ -102,8 +100,7 @@ extern double parseDouble( LINE_READER& aReader, const char* aLine,
  * @throw IO_ERROR on an unexpected end of line.
  * @throw PARSE_ERROR if the parsed token is not a single character token.
  */
-extern char parseChar( LINE_READER& aReader, const char* aCurrentToken,
-                       const char** aNextToken = nullptr );
+extern char parseChar( LINE_READER& aReader, const char* aCurrentToken, const char** aNextToken = nullptr );
 
 /**
  * Parse an unquoted utf8 string and updates the pointer at \a aOutput if it is not NULL.
@@ -141,5 +138,4 @@ extern void parseQuotedString( wxString& aString, LINE_READER& aReader, const ch
                                const char** aNextToken = nullptr, bool aCanBeEmpty = false );
 
 
-
-#endif    // SCH_IO_KICAD_LEGACY_HELPERS_H_
+#endif // SCH_IO_KICAD_LEGACY_HELPERS_H_

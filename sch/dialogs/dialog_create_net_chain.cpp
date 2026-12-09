@@ -78,11 +78,11 @@ DIALOG_CREATE_NET_CHAIN::DIALOG_CREATE_NET_CHAIN( SCH_EDIT_FRAME* aParent, const
     m_sdbSizerCancel->SetLabel( _( "Close" ) );
 
     m_chainsGrid->Bind( wxEVT_GRID_CELL_CHANGED,
-            [this]( wxGridEvent& evt )
-            {
-                if( evt.GetCol() == 0 )
-                    m_nameInput->SetValue( m_chainsGrid->GetCellValue( evt.GetRow(), 0 ) );
-            } );
+                        [this]( wxGridEvent& evt )
+                        {
+                            if( evt.GetCol() == 0 )
+                                m_nameInput->SetValue( m_chainsGrid->GetCellValue( evt.GetRow(), 0 ) );
+                        } );
 
     loadPotentials();
     rebuildGrid();
@@ -98,8 +98,7 @@ DIALOG_CREATE_NET_CHAIN::~DIALOG_CREATE_NET_CHAIN()
     // Clear highlighting on whichever sheet we last touched.  The user may have navigated
     // away via row selection, and we don't want stale brightening to outlive the dialog.
     if( m_frame )
-        highlightChainNets( {}, !m_lastHighlightedSheet.empty() ? m_lastHighlightedSheet
-                                                               : m_frame->GetCurrentSheet() );
+        highlightChainNets( {}, !m_lastHighlightedSheet.empty() ? m_lastHighlightedSheet : m_frame->GetCurrentSheet() );
 }
 
 
@@ -165,8 +164,8 @@ bool DIALOG_CREATE_NET_CHAIN::validateAndCreate()
 
     if( !SCH_NETCHAIN::IsValidName( name ) )
     {
-        wxMessageBox( _( "Chain name cannot contain spaces, quotes, or parentheses." ),
-                      _( "Create Net Chain" ), wxOK | wxICON_ERROR, this );
+        wxMessageBox( _( "Chain name cannot contain spaces, quotes, or parentheses." ), _( "Create Net Chain" ),
+                      wxOK | wxICON_ERROR, this );
         return false;
     }
 
@@ -196,7 +195,7 @@ bool DIALOG_CREATE_NET_CHAIN::validateAndCreate()
         std::set<SCH_SYMBOL*> symbols;
 
         SCH_ITEM* fromItem = m_frame->Schematic().ResolveItem( prow.forceFromUuid, nullptr, true );
-        SCH_ITEM* toItem   = m_frame->Schematic().ResolveItem( prow.forceToUuid, nullptr, true );
+        SCH_ITEM* toItem = m_frame->Schematic().ResolveItem( prow.forceToUuid, nullptr, true );
 
         if( fromItem && fromItem->Type() == SCH_SYMBOL_T )
             symbols.insert( static_cast<SCH_SYMBOL*>( fromItem ) );
@@ -204,16 +203,14 @@ bool DIALOG_CREATE_NET_CHAIN::validateAndCreate()
         if( toItem && toItem->Type() == SCH_SYMBOL_T )
             symbols.insert( static_cast<SCH_SYMBOL*>( toItem ) );
 
-        SCH_NETCHAIN* committed = chains.CreateManualNetChain( name, symbols, prow.memberNets,
-                                                               prow.forceFromPinUuid,
-                                                               prow.forceToPinUuid,
-                                                               prow.forceFromRef, prow.forceFromPinNum,
-                                                               prow.forceToRef, prow.forceToPinNum );
+        SCH_NETCHAIN* committed = chains.CreateManualNetChain(
+                name, symbols, prow.memberNets, prow.forceFromPinUuid, prow.forceToPinUuid, prow.forceFromRef,
+                prow.forceFromPinNum, prow.forceToRef, prow.forceToPinNum );
 
         if( !committed )
         {
-            wxMessageBox( _( "Failed to create the manual net chain." ), _( "Create Net Chain" ),
-                          wxOK | wxICON_ERROR, this );
+            wxMessageBox( _( "Failed to create the manual net chain." ), _( "Create Net Chain" ), wxOK | wxICON_ERROR,
+                          this );
             return false;
         }
     }
@@ -254,8 +251,7 @@ void DIALOG_CREATE_NET_CHAIN::OnChainSelected( wxGridEvent& aEvent )
     }
     else
     {
-        highlightChainNets( {}, !m_lastHighlightedSheet.empty() ? m_lastHighlightedSheet
-                                                               : m_frame->GetCurrentSheet() );
+        highlightChainNets( {}, !m_lastHighlightedSheet.empty() ? m_lastHighlightedSheet : m_frame->GetCurrentSheet() );
     }
 
     aEvent.Skip();
@@ -297,15 +293,13 @@ void DIALOG_CREATE_NET_CHAIN::OnFindPathClicked( wxCommandEvent& aEvent [[maybe_
 
     if( fromRef.IsEmpty() || toRef.IsEmpty() )
     {
-        wxMessageBox( _( "Please select both a From and To component." ), _( "Find Path" ),
-                      wxOK | wxICON_ERROR, this );
+        wxMessageBox( _( "Please select both a From and To component." ), _( "Find Path" ), wxOK | wxICON_ERROR, this );
         return;
     }
 
     if( fromRef == toRef )
     {
-        wxMessageBox( _( "From and To must be different components." ), _( "Find Path" ),
-                      wxOK | wxICON_ERROR, this );
+        wxMessageBox( _( "From and To must be different components." ), _( "Find Path" ), wxOK | wxICON_ERROR, this );
         return;
     }
 
@@ -334,8 +328,7 @@ void DIALOG_CREATE_NET_CHAIN::OnFindPathClicked( wxCommandEvent& aEvent [[maybe_
 
     if( !fromSym || !toSym )
     {
-        wxMessageBox( wxString::Format( _( "Could not find component '%s' or '%s'." ),
-                                        fromRef, toRef ),
+        wxMessageBox( wxString::Format( _( "Could not find component '%s' or '%s'." ), fromRef, toRef ),
                       _( "Find Path" ), wxOK | wxICON_ERROR, this );
         return;
     }
@@ -380,13 +373,12 @@ void DIALOG_CREATE_NET_CHAIN::OnFindPathClicked( wxCommandEvent& aEvent [[maybe_
     if( foundChains.empty() )
     {
         // No potential chain found — offer force-create
-        int answer = wxMessageBox(
-                wxString::Format( _( "No net chain path found between %s and %s through "
-                                     "passthrough components.\n\n"
-                                     "Would you like to force-create a manual chain link "
-                                     "between these components?" ),
-                                  fromRef, toRef ),
-                _( "Find Path" ), wxYES_NO | wxICON_QUESTION, this );
+        int answer = wxMessageBox( wxString::Format( _( "No net chain path found between %s and %s through "
+                                                        "passthrough components.\n\n"
+                                                        "Would you like to force-create a manual chain link "
+                                                        "between these components?" ),
+                                                     fromRef, toRef ),
+                                   _( "Find Path" ), wxYES_NO | wxICON_QUESTION, this );
 
         if( answer == wxYES )
         {
@@ -454,8 +446,7 @@ void DIALOG_CREATE_NET_CHAIN::OnFindPathClicked( wxCommandEvent& aEvent [[maybe_
 
             autoSelectFirstRow();
             m_headerLabel->SetLabel( wxString::Format(
-                    _( "Showing manual chain between %s and %s. Use Refresh to restore all." ),
-                    fromRef, toRef ) );
+                    _( "Showing manual chain between %s and %s. Use Refresh to restore all." ), fromRef, toRef ) );
         }
 
         return;
@@ -529,9 +520,9 @@ void DIALOG_CREATE_NET_CHAIN::OnFindPathClicked( wxCommandEvent& aEvent [[maybe_
 
     autoSelectFirstRow();
 
-    m_headerLabel->SetLabel( wxString::Format(
-            _( "Showing %zu path(s) between %s and %s. Use Refresh to restore all." ),
-            uncommitted.size(), fromRef, toRef ) );
+    m_headerLabel->SetLabel(
+            wxString::Format( _( "Showing %zu path(s) between %s and %s. Use Refresh to restore all." ),
+                              uncommitted.size(), fromRef, toRef ) );
 }
 
 
@@ -659,8 +650,7 @@ void DIALOG_CREATE_NET_CHAIN::rebuildGrid()
         int gridRow = static_cast<int>( gi );
         int dataIdx = m_filteredIndices[gi];
 
-        if( gridRow < m_chainsGrid->GetNumberRows()
-                && dataIdx >= 0 && dataIdx < static_cast<int>( m_rows.size() ) )
+        if( gridRow < m_chainsGrid->GetNumberRows() && dataIdx >= 0 && dataIdx < static_cast<int>( m_rows.size() ) )
         {
             wxString edited = m_chainsGrid->GetCellValue( gridRow, 0 );
 
@@ -815,10 +805,9 @@ int DIALOG_CREATE_NET_CHAIN::selectedRow() const
 }
 
 
-BOX2I DIALOG_CREATE_NET_CHAIN::highlightChainNets( const std::set<wxString>& aNets,
-                                                  const SCH_SHEET_PATH& aPath )
+BOX2I DIALOG_CREATE_NET_CHAIN::highlightChainNets( const std::set<wxString>& aNets, const SCH_SHEET_PATH& aPath )
 {
-    BOX2I highlightedBBox;
+    BOX2I       highlightedBBox;
     SCH_SCREEN* screen = aPath.LastScreen();
 
     if( !m_frame || !screen )
@@ -826,7 +815,7 @@ BOX2I DIALOG_CREATE_NET_CHAIN::highlightChainNets( const std::set<wxString>& aNe
 
     // Only the current sheet's view can be live-updated; brightening flags on items belonging
     // to other screens still apply visually next time that sheet is shown.
-    bool onCurrentSheet = screen == m_frame->GetCurrentSheet().LastScreen();
+    bool                   onCurrentSheet = screen == m_frame->GetCurrentSheet().LastScreen();
     KIGFX::VIEW*           view = onCurrentSheet ? m_frame->GetCanvas()->GetView() : nullptr;
     std::vector<EDA_ITEM*> itemsToRedraw;
 

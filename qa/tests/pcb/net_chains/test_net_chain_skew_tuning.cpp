@@ -39,12 +39,15 @@ BOOST_AUTO_TEST_CASE( ExtraSignalLengthExcludedSet )
     BOARD board;
 
     // Create three nets in one signal: DP_P, DP_N (diff pair), and AUX (extra)
-    NETINFO_ITEM* nP = new NETINFO_ITEM( &board, wxS("/CLK_P"), 1 ); board.Add( nP );
-    NETINFO_ITEM* nN = new NETINFO_ITEM( &board, wxS("/CLK_N"), 2 ); board.Add( nN );
-    NETINFO_ITEM* nA = new NETINFO_ITEM( &board, wxS("AUX"), 3 ); board.Add( nA );
+    NETINFO_ITEM* nP = new NETINFO_ITEM( &board, wxS( "/CLK_P" ), 1 );
+    board.Add( nP );
+    NETINFO_ITEM* nN = new NETINFO_ITEM( &board, wxS( "/CLK_N" ), 2 );
+    board.Add( nN );
+    NETINFO_ITEM* nA = new NETINFO_ITEM( &board, wxS( "AUX" ), 3 );
+    board.Add( nA );
 
     for( NETINFO_ITEM* n : { nP, nN, nA } )
-        n->SetNetChain( wxS("SIG_CLK") );
+        n->SetNetChain( wxS( "SIG_CLK" ) );
 
     // Add one track per net of varying lengths
     auto addTrack = [&]( int netCode, int x1, int x2 )
@@ -57,15 +60,16 @@ BOOST_AUTO_TEST_CASE( ExtraSignalLengthExcludedSet )
         board.Add( t );
     };
 
-    addTrack( 1, 0, 1000000 );    // 1 mm
-    addTrack( 2, 0, 1200000 );    // 1.2 mm
-    addTrack( 3, 0, 800000 );     // 0.8 mm (extra net)
+    addTrack( 1, 0, 1000000 ); // 1 mm
+    addTrack( 2, 0, 1200000 ); // 1.2 mm
+    addTrack( 3, 0, 800000 );  // 0.8 mm (extra net)
 
     // Use interface method
     PNS_KICAD_IFACE_BASE ifaceBase; // base exposes GetSignalAggregate for testing without full tool setup
     ifaceBase.SetBoard( &board );
-    long long extraLen = 0; long long extraDelay = 0;
-    bool agg = ifaceBase.GetSignalAggregate( nP, nN, extraLen, extraDelay );
+    long long extraLen = 0;
+    long long extraDelay = 0;
+    bool      agg = ifaceBase.GetSignalAggregate( nP, nN, extraLen, extraDelay );
     BOOST_CHECK( agg );
     BOOST_CHECK_EQUAL( extraLen, 800000 );
 }
@@ -99,14 +103,14 @@ BOOST_AUTO_TEST_CASE( SkewMeanderTargetHonorsChainBudget )
     // Synthetic snapshot of state captured at MEANDER_SKEW_PLACER::Start() for a diff pair in a
     // chain that includes one extra net.
     const long long coupled_origPath = 12'000'000; // 12 mm coupled net PNS path
-    const long long active_origPath  = 11'500'000; // 11.5 mm active net PNS path (baseline)
-    const long long chainExtras      =  5'000'000; // 5 mm of routed length on sibling nets (excl P & N)
-    const long long unmeasuredStub   =    300'000; // 0.3 mm stub outside PNS path on active net
+    const long long active_origPath = 11'500'000;  // 11.5 mm active net PNS path (baseline)
+    const long long chainExtras = 5'000'000;       // 5 mm of routed length on sibling nets (excl P & N)
+    const long long unmeasuredStub = 300'000;      // 0.3 mm stub outside PNS path on active net
 
-    const long long m_coupledLength    = coupled_origPath + chainExtras;
-    const long long m_baselineLength   = active_origPath;
+    const long long m_coupledLength = coupled_origPath + chainExtras;
+    const long long m_baselineLength = active_origPath;
     const long long m_chainExtrasLength = chainExtras; // matches Start()'s exclude-both aggregate
-    const long long activeBoardLen     = active_origPath + unmeasuredStub;
+    const long long activeBoardLen = active_origPath + unmeasuredStub;
 
     // Reproduce MEANDER_PLACER_BASE::chainNarrowingOffset() arithmetic.
     const long long unmeasured = std::max( 0LL, activeBoardLen - m_baselineLength );
@@ -157,9 +161,12 @@ BOOST_AUTO_TEST_CASE( SignalAggregateExcludesBothDiffPairLegs )
 {
     BOARD board;
 
-    NETINFO_ITEM* nP = new NETINFO_ITEM( &board, wxS( "/D_P" ), 1 ); board.Add( nP );
-    NETINFO_ITEM* nN = new NETINFO_ITEM( &board, wxS( "/D_N" ), 2 ); board.Add( nN );
-    NETINFO_ITEM* nA = new NETINFO_ITEM( &board, wxS( "/AUX" ), 3 ); board.Add( nA );
+    NETINFO_ITEM* nP = new NETINFO_ITEM( &board, wxS( "/D_P" ), 1 );
+    board.Add( nP );
+    NETINFO_ITEM* nN = new NETINFO_ITEM( &board, wxS( "/D_N" ), 2 );
+    board.Add( nN );
+    NETINFO_ITEM* nA = new NETINFO_ITEM( &board, wxS( "/AUX" ), 3 );
+    board.Add( nA );
 
     for( NETINFO_ITEM* n : { nP, nN, nA } )
         n->SetNetChain( wxS( "SIG_D" ) );

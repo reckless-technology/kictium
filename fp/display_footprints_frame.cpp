@@ -49,8 +49,8 @@
 #include <string_utils.h>
 #include <tools/cvpcb_actions.h>
 #include <tools/pcb_actions.h>
-#include <tools/pcb_editor_conditions.h>  // Shared conditions with other Pcbnew frames
-#include <tools/pcb_viewer_tools.h>       // shared tools with other Pcbnew frames
+#include <tools/pcb_editor_conditions.h> // Shared conditions with other Pcbnew frames
+#include <tools/pcb_viewer_tools.h>      // shared tools with other Pcbnew frames
 #include <tools/cvpcb_fpviewer_selection_tool.h>
 #include <toolbars_display_footprints.h>
 #include <wx/choice.h>
@@ -59,20 +59,19 @@
 #include <project_pcb.h>
 
 BEGIN_EVENT_TABLE( DISPLAY_FOOTPRINTS_FRAME, PCB_BASE_FRAME )
-    EVT_CLOSE( DISPLAY_FOOTPRINTS_FRAME::OnCloseWindow )
-    EVT_CHOICE( ID_ON_ZOOM_SELECT, DISPLAY_FOOTPRINTS_FRAME::OnSelectZoom )
-    EVT_CHOICE( ID_ON_GRID_SELECT, DISPLAY_FOOTPRINTS_FRAME::OnSelectGrid )
+EVT_CLOSE( DISPLAY_FOOTPRINTS_FRAME::OnCloseWindow )
+EVT_CHOICE( ID_ON_ZOOM_SELECT, DISPLAY_FOOTPRINTS_FRAME::OnSelectZoom )
+EVT_CHOICE( ID_ON_GRID_SELECT, DISPLAY_FOOTPRINTS_FRAME::OnSelectGrid )
 END_EVENT_TABLE()
 
 
 DISPLAY_FOOTPRINTS_FRAME::DISPLAY_FOOTPRINTS_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
-        PCB_BASE_FRAME( aKiway, aParent, FRAME_CVPCB_DISPLAY, _( "Footprint Viewer" ),
-                        wxDefaultPosition, wxDefaultSize,
+        PCB_BASE_FRAME( aKiway, aParent, FRAME_CVPCB_DISPLAY, _( "Footprint Viewer" ), wxDefaultPosition, wxDefaultSize,
                         KICAD_DEFAULT_DRAWFRAME_STYLE, FOOTPRINTVIEWER_FRAME_NAME ),
         m_currentComp( nullptr )
 {
     // Give an icon
-    wxIcon  icon;
+    wxIcon icon;
     icon.CopyFromBitmap( KiBitmap( BITMAPS::icon_cvpcb ) );
     SetIcon( icon );
 
@@ -86,8 +85,8 @@ DISPLAY_FOOTPRINTS_FRAME::DISPLAY_FOOTPRINTS_FRAME( KIWAY* aKiway, wxWindow* aPa
     // Create GAL canvas before loading settings
     m_canvasType = loadCanvasTypeSetting();
 
-    PCB_DRAW_PANEL_GAL* gal_drawPanel = new PCB_DRAW_PANEL_GAL( this, -1, wxPoint( 0, 0 ), m_frameSize,
-                                                                GetGalDisplayOptions(), m_canvasType );
+    PCB_DRAW_PANEL_GAL* gal_drawPanel =
+            new PCB_DRAW_PANEL_GAL( this, -1, wxPoint( 0, 0 ), m_frameSize, GetGalDisplayOptions(), m_canvasType );
     SetCanvas( gal_drawPanel );
 
     // Don't show the default board solder mask expansion.  Only the footprint or pad expansion
@@ -98,8 +97,8 @@ DISPLAY_FOOTPRINTS_FRAME::DISPLAY_FOOTPRINTS_FRAME( KIWAY* aKiway, wxWindow* aPa
 
     // Create the manager and dispatcher & route draw panel events to the dispatcher
     m_toolManager = new TOOL_MANAGER;
-    m_toolManager->SetEnvironment( GetBoard(), gal_drawPanel->GetView(),
-                                   gal_drawPanel->GetViewControls(), config(), this );
+    m_toolManager->SetEnvironment( GetBoard(), gal_drawPanel->GetView(), gal_drawPanel->GetViewControls(), config(),
+                                   this );
     m_actions = new CVPCB_ACTIONS();
     m_toolDispatcher = new TOOL_DISPATCHER( m_toolManager );
     gal_drawPanel->SetEventDispatcher( m_toolDispatcher );
@@ -125,14 +124,10 @@ DISPLAY_FOOTPRINTS_FRAME::DISPLAY_FOOTPRINTS_FRAME( KIWAY* aKiway, wxWindow* aPa
     m_auimgr.SetManagedWindow( this );
 
     CreateInfoBar();
-    m_auimgr.AddPane( m_tbTopMain, EDA_PANE().HToolbar().Name( wxS( "TopMainToolbar" ) )
-                      .Top().Layer( 6 ) );
-    m_auimgr.AddPane( m_tbLeft, EDA_PANE().VToolbar().Name( wxS( "LeftToolbar" ) )
-                      .Left().Layer( 3 ) );
-    m_auimgr.AddPane( GetCanvas(), EDA_PANE().Canvas().Name( wxS( "DrawFrame" ) )
-                      .Center() );
-    m_auimgr.AddPane( m_messagePanel, EDA_PANE().Messages().Name( wxS( "MsgPanel" ) )
-                      .Bottom().Layer( 6 ) );
+    m_auimgr.AddPane( m_tbTopMain, EDA_PANE().HToolbar().Name( wxS( "TopMainToolbar" ) ).Top().Layer( 6 ) );
+    m_auimgr.AddPane( m_tbLeft, EDA_PANE().VToolbar().Name( wxS( "LeftToolbar" ) ).Left().Layer( 3 ) );
+    m_auimgr.AddPane( GetCanvas(), EDA_PANE().Canvas().Name( wxS( "DrawFrame" ) ).Center() );
+    m_auimgr.AddPane( m_messagePanel, EDA_PANE().Messages().Name( wxS( "MsgPanel" ) ).Bottom().Layer( 6 ) );
 
     RestoreAuiLayout();
     FinishAUIInitialization();
@@ -158,11 +153,12 @@ DISPLAY_FOOTPRINTS_FRAME::DISPLAY_FOOTPRINTS_FRAME( KIWAY* aKiway, wxWindow* aPa
 
     // Register a call to update the toolbar sizes. It can't be done immediately because
     // it seems to require some sizes calculated that aren't yet (at least on GTK).
-    CallAfter( [this]()
-               {
-                   // Ensure the controls on the toolbars all are correctly sized
-                    UpdateToolbarControlSizes();
-               } );
+    CallAfter(
+            [this]()
+            {
+                // Ensure the controls on the toolbars all are correctly sized
+                UpdateToolbarControlSizes();
+            } );
 }
 
 
@@ -179,7 +175,7 @@ DISPLAY_FOOTPRINTS_FRAME::~DISPLAY_FOOTPRINTS_FRAME()
     GetCanvas()->SetEvtHandlerEnabled( false );
 
     delete GetScreen();
-    SetScreen( nullptr );      // Be sure there is no double deletion
+    SetScreen( nullptr ); // Be sure there is no double deletion
     setFPWatcher( nullptr );
 }
 
@@ -193,18 +189,18 @@ void DISPLAY_FOOTPRINTS_FRAME::setupUIConditions()
 
     wxCHECK2( mgr, return );
 
-#define CHECK( x )  ACTION_CONDITIONS().Check( x )
-    mgr->SetConditions( ACTIONS::zoomTool,             CHECK( cond.CurrentTool( ACTIONS::zoomTool ) ) );
-    mgr->SetConditions( ACTIONS::selectionTool,        CHECK( cond.CurrentTool( ACTIONS::selectionTool ) ) );
-    mgr->SetConditions( ACTIONS::measureTool,          CHECK( cond.CurrentTool( ACTIONS::measureTool ) ) );
+#define CHECK( x ) ACTION_CONDITIONS().Check( x )
+    mgr->SetConditions( ACTIONS::zoomTool, CHECK( cond.CurrentTool( ACTIONS::zoomTool ) ) );
+    mgr->SetConditions( ACTIONS::selectionTool, CHECK( cond.CurrentTool( ACTIONS::selectionTool ) ) );
+    mgr->SetConditions( ACTIONS::measureTool, CHECK( cond.CurrentTool( ACTIONS::measureTool ) ) );
 
-    mgr->SetConditions( ACTIONS::toggleGrid,           CHECK( cond.GridVisible() ) );
+    mgr->SetConditions( ACTIONS::toggleGrid, CHECK( cond.GridVisible() ) );
 
-    mgr->SetConditions( PCB_ACTIONS::showPadNumbers,   CHECK( cond.PadNumbersDisplay() ) );
-    mgr->SetConditions( PCB_ACTIONS::padDisplayMode,   CHECK( !cond.PadFillDisplay() ) );
-    mgr->SetConditions( PCB_ACTIONS::textOutlines,     CHECK( !cond.TextFillDisplay() ) );
+    mgr->SetConditions( PCB_ACTIONS::showPadNumbers, CHECK( cond.PadNumbersDisplay() ) );
+    mgr->SetConditions( PCB_ACTIONS::padDisplayMode, CHECK( !cond.PadFillDisplay() ) );
+    mgr->SetConditions( PCB_ACTIONS::textOutlines, CHECK( !cond.TextFillDisplay() ) );
     mgr->SetConditions( PCB_ACTIONS::graphicsOutlines, CHECK( !cond.GraphicsFillDisplay() ) );
-    mgr->SetConditions( PCB_ACTIONS::fpAutoZoom,       CHECK( cond.FootprintViewerAutoZoom() ) );
+    mgr->SetConditions( PCB_ACTIONS::fpAutoZoom, CHECK( cond.FootprintViewerAutoZoom() ) );
 #undef CHECK
 }
 
@@ -240,7 +236,7 @@ WINDOW_SETTINGS* DISPLAY_FOOTPRINTS_FRAME::GetWindowSettings( APP_SETTINGS_BASE*
         return &cfg->m_FootprintViewer;
 
     wxFAIL_MSG( wxT( "DISPLAY_FOOTPRINTS_FRAME not running with CVPCB_SETTINGS" ) );
-    return &aCfg->m_Window;     // non-null fail-safe
+    return &aCfg->m_Window; // non-null fail-safe
 }
 
 
@@ -281,15 +277,14 @@ FOOTPRINT* DISPLAY_FOOTPRINTS_FRAME::GetFootprint( const wxString& aFootprintNam
     }
 
     wxString libNickname = From_UTF8( fpid.GetLibNickname().c_str() );
-    wxString fpName      = From_UTF8( fpid.GetLibItemName().c_str() );
+    wxString fpName = From_UTF8( fpid.GetLibItemName().c_str() );
 
     FOOTPRINT_LIBRARY_ADAPTER* adapter = PROJECT_PCB::FootprintLibAdapter( &Prj() );
 
     // See if the library requested is in the library table
     if( !adapter->HasLibrary( libNickname ) )
     {
-        aReporter.Report( wxString::Format( _( "Library '%s' is not in the footprint library table." ),
-                                            libNickname ),
+        aReporter.Report( wxString::Format( _( "Library '%s' is not in the footprint library table." ), libNickname ),
                           RPT_SEVERITY_ERROR );
         return nullptr;
     }
@@ -297,8 +292,7 @@ FOOTPRINT* DISPLAY_FOOTPRINTS_FRAME::GetFootprint( const wxString& aFootprintNam
     // See if the footprint requested is in the library
     if( !adapter->FootprintExists( libNickname, fpName ) )
     {
-        aReporter.Report( wxString::Format( _( "Footprint '%s' not found." ), aFootprintName ),
-                          RPT_SEVERITY_ERROR );
+        aReporter.Report( wxString::Format( _( "Footprint '%s' not found." ), aFootprintName ), RPT_SEVERITY_ERROR );
         return nullptr;
     }
 
@@ -308,8 +302,7 @@ FOOTPRINT* DISPLAY_FOOTPRINTS_FRAME::GetFootprint( const wxString& aFootprintNam
     }
     catch( const IO_ERROR& ioe )
     {
-        aReporter.Report( wxString::Format( _( "Error loading footprint: %s" ), ioe.What() ),
-                          RPT_SEVERITY_ERROR );
+        aReporter.Report( wxString::Format( _( "Error loading footprint: %s" ), ioe.What() ), RPT_SEVERITY_ERROR );
         return nullptr;
     }
 
@@ -321,8 +314,7 @@ FOOTPRINT* DISPLAY_FOOTPRINTS_FRAME::GetFootprint( const wxString& aFootprintNam
         return footprint;
     }
 
-    aReporter.Report( wxString::Format( _( "Footprint '%s' not found." ), aFootprintName ),
-                      RPT_SEVERITY_ERROR );
+    aReporter.Report( wxString::Format( _( "Footprint '%s' not found." ), aFootprintName ), RPT_SEVERITY_ERROR );
     return nullptr;
 }
 
@@ -353,7 +345,7 @@ void DISPLAY_FOOTPRINTS_FRAME::ReloadFootprint( FOOTPRINT* aFootprint )
 
 void DISPLAY_FOOTPRINTS_FRAME::InitDisplay()
 {
-    CVPCB_MAINFRAME*      parentframe = (CVPCB_MAINFRAME *) GetParent();
+    CVPCB_MAINFRAME*      parentframe = (CVPCB_MAINFRAME*) GetParent();
     COMPONENT*            comp = parentframe->GetSelectedComponent();
     FOOTPRINT*            footprint = nullptr;
     const FOOTPRINT_INFO* fpInfo = nullptr;

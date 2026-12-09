@@ -71,7 +71,8 @@ BOOST_AUTO_TEST_CASE( QueryWizards )
 
     std::vector<const PLUGIN_ACTION*> actions = manager.GetActionsForScope( PLUGIN_ACTION_SCOPE::FOOTPRINT_WIZARD );
 
-    BOOST_TEST_WARN( !actions.empty(), "No available wizards to test with (maybe Python or kicad-python unavailable?); skipping tests" );
+    BOOST_TEST_WARN( !actions.empty(),
+                     "No available wizards to test with (maybe Python or kicad-python unavailable?); skipping tests" );
 
     if( actions.empty() )
         return;

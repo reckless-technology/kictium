@@ -29,8 +29,7 @@
 #include "../../../3d_fastmath.h"
 
 
-TRIANGLE_2D::TRIANGLE_2D( const SFVEC2F& aV1, const SFVEC2F& aV2, const SFVEC2F& aV3,
-                          const BOARD_ITEM& aBoardItem ) :
+TRIANGLE_2D::TRIANGLE_2D( const SFVEC2F& aV1, const SFVEC2F& aV2, const SFVEC2F& aV3, const BOARD_ITEM& aBoardItem ) :
         OBJECT_2D( OBJECT_2D_TYPE::TRIANGLE, aBoardItem )
 {
     p1 = aV1;
@@ -38,8 +37,7 @@ TRIANGLE_2D::TRIANGLE_2D( const SFVEC2F& aV1, const SFVEC2F& aV2, const SFVEC2F&
     p3 = aV3;
 
     // Pre-Calc values
-    m_inv_denominator = 1.0f / ( ( p2.y - p3.y ) * ( p1.x - p3.x ) +
-                                 ( p3.x - p2.x ) * ( p1.y - p3.y ) );
+    m_inv_denominator = 1.0f / ( ( p2.y - p3.y ) * ( p1.x - p3.x ) + ( p3.x - p2.x ) * ( p1.y - p3.y ) );
     m_p2y_minus_p3y = ( p2.y - p3.y );
     m_p3x_minus_p2x = ( p3.x - p2.x );
     m_p3y_minus_p1y = ( p3.y - p1.y );
@@ -73,7 +71,8 @@ bool TRIANGLE_2D::Overlaps( const BBOX_2D& aBBox [[maybe_unused]] ) const
 }
 
 
-bool TRIANGLE_2D::Intersect( const RAYSEG2D& aSegRay [[maybe_unused]], float* aOutT [[maybe_unused]], SFVEC2F* aNormalOut [[maybe_unused]] ) const
+bool TRIANGLE_2D::Intersect( const RAYSEG2D& aSegRay [[maybe_unused]], float* aOutT [[maybe_unused]],
+                             SFVEC2F* aNormalOut [[maybe_unused]] ) const
 {
     return false;
 }
@@ -96,14 +95,12 @@ bool TRIANGLE_2D::IsPointInside( const SFVEC2F& aPoint ) const
     SFVEC2F point_minus_p3 = aPoint - p3;
 
     // barycentric coordinate system
-    const float a = ( m_p2y_minus_p3y * point_minus_p3.x +
-                      m_p3x_minus_p2x * point_minus_p3.y ) * m_inv_denominator;
+    const float a = ( m_p2y_minus_p3y * point_minus_p3.x + m_p3x_minus_p2x * point_minus_p3.y ) * m_inv_denominator;
 
     if( 0.0f > a || a > 1.0f )
         return false;
 
-    const float b = ( m_p3y_minus_p1y * point_minus_p3.x +
-                      m_p1x_minus_p3x * point_minus_p3.y ) * m_inv_denominator;
+    const float b = ( m_p3y_minus_p1y * point_minus_p3.x + m_p1x_minus_p3x * point_minus_p3.y ) * m_inv_denominator;
 
     if( 0.0f > b || b > 1.0f )
         return false;
@@ -122,7 +119,7 @@ void ConvertPolygonToTriangles( const SHAPE_POLY_SET& aPolyList, CONTAINER_2D_BA
     VECTOR2I c;
 
     const_cast<SHAPE_POLY_SET&>( aPolyList ).CacheTriangulation();
-    const double conver_d = (double)aBiuTo3dUnitsScale;
+    const double conver_d = (double) aBiuTo3dUnitsScale;
 
     for( unsigned int j = 0; j < aPolyList.TriangulatedPolyCount(); j++ )
     {
@@ -134,8 +131,7 @@ void ConvertPolygonToTriangles( const SHAPE_POLY_SET& aPolyList, CONTAINER_2D_BA
 
             aDstContainer.Add( new TRIANGLE_2D( SFVEC2F( a.x * conver_d, -a.y * conver_d ),
                                                 SFVEC2F( b.x * conver_d, -b.y * conver_d ),
-                                                SFVEC2F( c.x * conver_d, -c.y * conver_d ),
-                                                aBoardItem ) );
+                                                SFVEC2F( c.x * conver_d, -c.y * conver_d ), aBoardItem ) );
         }
     }
 }

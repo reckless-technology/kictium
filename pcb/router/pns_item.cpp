@@ -34,7 +34,8 @@
 
 typedef VECTOR2I::extended_type ecoord;
 
-namespace PNS {
+namespace PNS
+{
 
 // prune self-collisions, i.e. a via/pad annular ring with its own hole
 static bool shouldWeConsiderHoleCollisions( const ITEM* aItem, const ITEM* aHead )
@@ -65,8 +66,7 @@ static bool shouldWeConsiderHoleCollisions( const ITEM* aItem, const ITEM* aHead
         // identical and belonging to the same net as non-colliding.
 
         if( parentViaI && parentViaH && parentViaI->Pos() == parentViaH->Pos()
-            && parentViaI->PadstackMatches( *parentViaH )
-            && parentViaI->Net() == parentViaH->Net()
+            && parentViaI->PadstackMatches( *parentViaH ) && parentViaI->Net() == parentViaH->Net()
             && parentViaI->Drill() == parentViaH->Drill() )
             return false;
 
@@ -103,25 +103,24 @@ std::set<int> ITEM::RelevantShapeLayers( const ITEM* aOther ) const
 }
 
 
-bool ITEM::collideSimple( const ITEM* aHead, const NODE* aNode, int aLayer,
-                          COLLISION_SEARCH_CONTEXT* aCtx ) const
+bool ITEM::collideSimple( const ITEM* aHead, const NODE* aNode, int aLayer, COLLISION_SEARCH_CONTEXT* aCtx ) const
 {
     // Note: if 'this' is a pad or a via then its hole is a separate PNS::ITEM in the node's
     // index and we don't need to deal with holeI here.  The same is *not* true of the routing
     // "head", so we do need to handle holeH.
-    int          lineWidthI = 0;
+    int lineWidthI = 0;
 
     //const SHAPE* shapeH = aHead->Shape();
-    const HOLE*  holeH = aHead->Hole();
-    const HOLE*  holeI = Hole();
+    const HOLE* holeH = aHead->Hole();
+    const HOLE* holeI = Hole();
 
-    int          lineWidthH = 0;
-    bool         collisionsFound = false;
+    int  lineWidthH = 0;
+    bool collisionsFound = false;
 
-    if( this == aHead )  // we cannot be self-colliding
+    if( this == aHead ) // we cannot be self-colliding
         return false;
 
-    if ( !shouldWeConsiderHoleCollisions( this, aHead ) )
+    if( !shouldWeConsiderHoleCollisions( this, aHead ) )
         return false;
 
     // Physical rules are net-blind, so when a user-defined physical_hole_clearance rule
@@ -201,7 +200,7 @@ bool ITEM::collideSimple( const ITEM* aHead, const NODE* aNode, int aLayer,
              || aNode->GetRuleResolver()->IsKeepout( aHead, this, &enforce ) )
     {
         if( enforce )
-            clearance = 0;    // keepouts are exact boundary; no clearance
+            clearance = 0; // keepouts are exact boundary; no clearance
         else
             clearance = -1;
     }
@@ -216,7 +215,7 @@ bool ITEM::collideSimple( const ITEM* aHead, const NODE* aNode, int aLayer,
     else
     {
         const COLLISION_SEARCH_OPTIONS defaultOptions;
-        if ( aCtx )
+        if( aCtx )
         {
             clearance = aNode->GetClearance( this, aHead, aCtx->options.m_useClearanceEpsilon, aCtx->options );
         }
@@ -231,8 +230,8 @@ bool ITEM::collideSimple( const ITEM* aHead, const NODE* aNode, int aLayer,
         // Note: we can't do castellation or net-tie processing in GetClearance() because they
         // depend on *where* the collision is.
 
-        bool checkCastellation = ( m_parent && m_parent->GetLayer() == Edge_Cuts )
-                                   || aNode->GetRuleResolver()->IsNonPlatedSlot( this );
+        bool checkCastellation =
+                ( m_parent && m_parent->GetLayer() == Edge_Cuts ) || aNode->GetRuleResolver()->IsNonPlatedSlot( this );
 
         bool checkNetTie = aNode->GetRuleResolver()->IsInNetTie( this );
 
@@ -311,8 +310,7 @@ bool ITEM::collideSimple( const ITEM* aHead, const NODE* aNode, int aLayer,
 }
 
 
-bool ITEM::Collide( const ITEM* aOther, const NODE* aNode, int aLayer,
-                    COLLISION_SEARCH_CONTEXT *aCtx ) const
+bool ITEM::Collide( const ITEM* aOther, const NODE* aNode, int aLayer, COLLISION_SEARCH_CONTEXT* aCtx ) const
 {
     if( collideSimple( aOther, aNode, aLayer, aCtx ) )
         return true;
@@ -325,16 +323,16 @@ std::string ITEM::KindStr() const
 {
     switch( m_kind )
     {
-    case ARC_T:       return "arc";
-    case LINE_T:      return "line";
-    case SEGMENT_T:   return "segment";
-    case VIA_T:       return "via";
-    case JOINT_T:     return "joint";
-    case SOLID_T:     return "solid";
+    case ARC_T: return "arc";
+    case LINE_T: return "line";
+    case SEGMENT_T: return "segment";
+    case VIA_T: return "via";
+    case JOINT_T: return "joint";
+    case SOLID_T: return "solid";
     case DIFF_PAIR_T: return "diff-pair";
-    case HOLE_T:      return "hole";
+    case HOLE_T: return "hole";
 
-    default:          return "unknown";
+    default: return "unknown";
     }
 }
 

@@ -68,20 +68,11 @@ private:
         NUM_CTRLS,
     };
 
-    int getInt( size_t aIndex ) const
-    {
-        return static_cast<int>( m_boundFields[aIndex].m_Binder->GetValue() );
-    }
+    int getInt( size_t aIndex ) const { return static_cast<int>( m_boundFields[aIndex].m_Binder->GetValue() ); }
 
-    void changeValue( size_t aIndex, int aValue )
-    {
-        m_boundFields[aIndex].m_Binder->ChangeValue( aValue );
-    }
+    void changeValue( size_t aIndex, int aValue ) { m_boundFields[aIndex].m_Binder->ChangeValue( aValue ); }
 
-    EDA_ANGLE getAngle( size_t aIndex ) const
-    {
-        return m_boundFields[aIndex].m_Binder->GetAngleValue();
-    }
+    EDA_ANGLE getAngle( size_t aIndex ) const { return m_boundFields[aIndex].m_Binder->GetAngleValue(); }
 
     void changeAngle( size_t aIndex, const EDA_ANGLE& aValue )
     {
@@ -165,16 +156,34 @@ DIALOG_GRID_ITEM_PROPERTIES::DIALOG_GRID_ITEM_PROPERTIES( PCB_BASE_EDIT_FRAME* a
     AddXYPointToSizer( *aParent, *m_gbsRectangleByCenterSize, 0, 3, _( "Size" ), true, m_boundFields );
 
     AddXYPointToSizer( *aParent, *m_gbsPolarCenterRadius, 0, 0, _( "Center" ), false, m_boundFields );
-    AddFieldToSizer( *aParent, *m_gbsPolarCenterRadius, 1, 3, _( "Radius" ), ORIGIN_TRANSFORMS::NOT_A_COORD, false, m_boundFields );
-    AddFieldToSizer( *aParent, *m_gbsPolarCenterRadius, 2, 3, _( "Angular extent" ), ORIGIN_TRANSFORMS::NOT_A_COORD, true, m_boundFields );
+    AddFieldToSizer( *aParent, *m_gbsPolarCenterRadius, 1, 3, _( "Radius" ), ORIGIN_TRANSFORMS::NOT_A_COORD, false,
+                     m_boundFields );
+    AddFieldToSizer( *aParent, *m_gbsPolarCenterRadius, 2, 3, _( "Angular extent" ), ORIGIN_TRANSFORMS::NOT_A_COORD,
+                     true, m_boundFields );
 
-    bindFields( START_X, END_Y, [this]() { onCornersChange(); } );
-    bindFields( CORNER_X, CORNER_H, [this]() { onCornerSizeChange(); } );
-    bindFields( CENTER_X, CENTER_H, [this]() { onCenterSizeChange(); } );
-    bindFields( POLAR_CENTER_X, POLAR_PHI, [this]() { onPolarChange(); } );
+    bindFields( START_X, END_Y,
+                [this]()
+                {
+                    onCornersChange();
+                } );
+    bindFields( CORNER_X, CORNER_H,
+                [this]()
+                {
+                    onCornerSizeChange();
+                } );
+    bindFields( CENTER_X, CENTER_H,
+                [this]()
+                {
+                    onCenterSizeChange();
+                } );
+    bindFields( POLAR_CENTER_X, POLAR_PHI,
+                [this]()
+                {
+                    onPolarChange();
+                } );
 
-    for( wxWindow* page : { m_rectangleByCorners, m_rectangleByCornerSize, m_rectangleByCenterSize,
-                            m_polarCenterRadius } )
+    for( wxWindow* page :
+         { m_rectangleByCorners, m_rectangleByCornerSize, m_rectangleByCenterSize, m_polarCenterRadius } )
         page->Layout();
 
     m_gridTypeCtrl->Bind( wxEVT_CHOICE, &DIALOG_GRID_ITEM_PROPERTIES::onGridType, this );

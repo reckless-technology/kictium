@@ -66,7 +66,7 @@ protected:
     void OnDataViewCtrlSelectionChanged( wxDataViewEvent& event ) override;
     void SelectZoneTableItem( wxDataViewItem const& aItem );
     void OnViewZonesOverviewOnLeftUp( wxMouseEvent& aEvent ) override;
-	void onDialogResize( wxSizeEvent& event ) override;
+    void onDialogResize( wxSizeEvent& event ) override;
     void OnOk( wxCommandEvent& aEvt ) override;
 
 #if wxUSE_DRAG_AND_DROP

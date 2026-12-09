@@ -115,7 +115,9 @@ class UNPACKED_SYMBOL_LIBRARY_DIR_TRAVERSER : public wxDirTraverser
 {
 public:
     UNPACKED_SYMBOL_LIBRARY_DIR_TRAVERSER( std::vector<wxString>& aFiles ) :
-        m_files( aFiles) { }
+            m_files( aFiles )
+    {
+    }
 
     virtual wxDirTraverseResult OnFile( const wxString& aFilename ) override
     {
@@ -128,10 +130,7 @@ public:
         return wxDIR_CONTINUE;
     }
 
-    virtual wxDirTraverseResult OnDir( const wxString& WXUNUSED( aDirname ) ) override
-    {
-        return wxDIR_CONTINUE;
-    }
+    virtual wxDirTraverseResult OnDir( const wxString& WXUNUSED( aDirname ) ) override { return wxDIR_CONTINUE; }
 
 private:
     std::vector<wxString>& m_files;
@@ -139,30 +138,29 @@ private:
 
 
 BEGIN_EVENT_TABLE( SYMBOL_EDIT_FRAME, SCH_BASE_FRAME )
-    EVT_COMBOBOX( ID_LIBEDIT_SELECT_UNIT_NUMBER, SYMBOL_EDIT_FRAME::OnSelectUnit )
-    EVT_COMBOBOX( ID_LIBEDIT_SELECT_BODY_STYLE, SYMBOL_EDIT_FRAME::OnSelectBodyStyle )
+EVT_COMBOBOX( ID_LIBEDIT_SELECT_UNIT_NUMBER, SYMBOL_EDIT_FRAME::OnSelectUnit )
+EVT_COMBOBOX( ID_LIBEDIT_SELECT_BODY_STYLE, SYMBOL_EDIT_FRAME::OnSelectBodyStyle )
 
-    // menubar commands
-    EVT_MENU( wxID_EXIT, SYMBOL_EDIT_FRAME::OnExitKiCad )
-    EVT_MENU( wxID_CLOSE, SYMBOL_EDIT_FRAME::CloseWindow )
+// menubar commands
+EVT_MENU( wxID_EXIT, SYMBOL_EDIT_FRAME::OnExitKiCad )
+EVT_MENU( wxID_CLOSE, SYMBOL_EDIT_FRAME::CloseWindow )
 
-    // Update user interface elements.
-    EVT_UPDATE_UI( ID_LIBEDIT_SELECT_UNIT_NUMBER, SYMBOL_EDIT_FRAME::OnUpdateUnitNumber )
-    EVT_UPDATE_UI( ID_LIBEDIT_SELECT_BODY_STYLE, SYMBOL_EDIT_FRAME::OnUpdateBodyStyle )
+// Update user interface elements.
+EVT_UPDATE_UI( ID_LIBEDIT_SELECT_UNIT_NUMBER, SYMBOL_EDIT_FRAME::OnUpdateUnitNumber )
+EVT_UPDATE_UI( ID_LIBEDIT_SELECT_BODY_STYLE, SYMBOL_EDIT_FRAME::OnUpdateBodyStyle )
 
-    EVT_CHOICE( ID_ON_ZOOM_SELECT, SYMBOL_EDIT_FRAME::OnSelectZoom )
-    EVT_CHOICE( ID_ON_GRID_SELECT, SYMBOL_EDIT_FRAME::OnSelectGrid )
+EVT_CHOICE( ID_ON_ZOOM_SELECT, SYMBOL_EDIT_FRAME::OnSelectZoom )
+EVT_CHOICE( ID_ON_GRID_SELECT, SYMBOL_EDIT_FRAME::OnSelectGrid )
 
-    // Drop files event
-    EVT_DROP_FILES( SYMBOL_EDIT_FRAME::OnDropFiles )
+// Drop files event
+EVT_DROP_FILES( SYMBOL_EDIT_FRAME::OnDropFiles )
 
 END_EVENT_TABLE()
 
 
 SYMBOL_EDIT_FRAME::SYMBOL_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
-        SCH_BASE_FRAME( aKiway, aParent, FRAME_SCH_SYMBOL_EDITOR, _( "Symbol Editor" ),
-                        wxDefaultPosition, wxDefaultSize, KICAD_DEFAULT_DRAWFRAME_STYLE,
-                        LIB_EDIT_FRAME_NAME ),
+        SCH_BASE_FRAME( aKiway, aParent, FRAME_SCH_SYMBOL_EDITOR, _( "Symbol Editor" ), wxDefaultPosition,
+                        wxDefaultSize, KICAD_DEFAULT_DRAWFRAME_STYLE, LIB_EDIT_FRAME_NAME ),
         m_unitSelectBox( nullptr ),
         m_bodyStyleSelectBox( nullptr ),
         m_drawSpecificUnit( false ),
@@ -178,7 +176,7 @@ SYMBOL_EDIT_FRAME::SYMBOL_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
     m_syncLibrariesInProgress = false;
     m_aboutTitle = _HKI( "{product} Symbol Editor" );
 
-    wxIcon icon;
+    wxIcon       icon;
     wxIconBundle icon_bundle;
 
     icon.CopyFromBitmap( KiBitmap( BITMAPS::icon_libedit, 48 ) );
@@ -223,8 +221,7 @@ SYMBOL_EDIT_FRAME::SYMBOL_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
 
     ReCreateMenuBar();
 
-    wxTheApp->Bind( EDA_EVT_PLUGIN_AVAILABILITY_CHANGED,
-                    &SYMBOL_EDIT_FRAME::onPluginAvailabilityChanged, this );
+    wxTheApp->Bind( EDA_EVT_PLUGIN_AVAILABILITY_CHANGED, &SYMBOL_EDIT_FRAME::onPluginAvailabilityChanged, this );
 
     m_toolbarSettings = GetToolbarSettings<SYMBOL_EDIT_TOOLBAR_SETTINGS>( "symbol_editor-toolbars" );
     configureToolbars();
@@ -243,61 +240,58 @@ SYMBOL_EDIT_FRAME::SYMBOL_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
     CreateInfoBar();
 
     // Rows; layers 4 - 6
-    m_auimgr.AddPane( m_tbTopMain, EDA_PANE().HToolbar().Name( "TopMainToolbar" )
-                      .Top().Layer( 6 ) );
+    m_auimgr.AddPane( m_tbTopMain, EDA_PANE().HToolbar().Name( "TopMainToolbar" ).Top().Layer( 6 ) );
 
-    m_auimgr.AddPane( m_messagePanel, EDA_PANE().Messages().Name( "MsgPanel" )
-                      .Bottom().Layer( 6 ) );
+    m_auimgr.AddPane( m_messagePanel, EDA_PANE().Messages().Name( "MsgPanel" ).Bottom().Layer( 6 ) );
 
-    m_auimgr.AddPane( m_tbLeft, EDA_PANE().VToolbar().Name( "LeftToolbar" )
-                      .Left().Layer( 2 ) );
+    m_auimgr.AddPane( m_tbLeft, EDA_PANE().VToolbar().Name( "LeftToolbar" ).Left().Layer( 2 ) );
 
-    m_auimgr.AddPane( m_tbRight, EDA_PANE().VToolbar().Name( "RightToolbar" )
-                      .Right().Layer( 2 ) );
+    m_auimgr.AddPane( m_tbRight, EDA_PANE().VToolbar().Name( "RightToolbar" ).Right().Layer( 2 ) );
 
     m_tabsPanel = new EDITOR_TABS_PANEL( this, GetCanvas() );
 
-    m_tabsPanel->onActivateTab =
-            [this]( int aIdx )
-            {
-                if( SYMBOL_EDITOR_TAB_CONTEXT* ctx = symbolTabContextForIndex( aIdx ) )
-                    activateSymbolTab( ctx );
-            };
+    m_tabsPanel->onActivateTab = [this]( int aIdx )
+    {
+        if( SYMBOL_EDITOR_TAB_CONTEXT* ctx = symbolTabContextForIndex( aIdx ) )
+            activateSymbolTab( ctx );
+    };
 
-    m_tabsPanel->onCloseTabRequested =
-            [this]( int aIdx ) -> bool
-            {
-                return promptAndCloseSymbolTab( aIdx );
-            };
+    m_tabsPanel->onCloseTabRequested = [this]( int aIdx ) -> bool
+    {
+        return promptAndCloseSymbolTab( aIdx );
+    };
 
-    m_tabsPanel->onQueryVisualState =
-            [this]( int aIdx ) -> TAB_VISUAL_STATE
-            {
-                // The panel model owns preview. Read modified from the live context.
-                const std::vector<EDITOR_TABS_MODEL::ENTRY>& entries = m_tabsPanel->Model().Entries();
+    m_tabsPanel->onQueryVisualState = [this]( int aIdx ) -> TAB_VISUAL_STATE
+    {
+        // The panel model owns preview. Read modified from the live context.
+        const std::vector<EDITOR_TABS_MODEL::ENTRY>& entries = m_tabsPanel->Model().Entries();
 
-                if( aIdx < 0 || aIdx >= static_cast<int>( entries.size() ) )
-                    return TAB_VISUAL_STATE{};
+        if( aIdx < 0 || aIdx >= static_cast<int>( entries.size() ) )
+            return TAB_VISUAL_STATE{};
 
-                bool modified = entries[aIdx].modified;
+        bool modified = entries[aIdx].modified;
 
-                if( SYMBOL_EDITOR_TAB_CONTEXT* ctx = symbolTabContextForIndex( aIdx ) )
-                    modified = ctx->IsModified();
+        if( SYMBOL_EDITOR_TAB_CONTEXT* ctx = symbolTabContextForIndex( aIdx ) )
+            modified = ctx->IsModified();
 
-                return ResolveTabVisualState( entries[aIdx].preview, modified );
-            };
+        return ResolveTabVisualState( entries[aIdx].preview, modified );
+    };
 
-    m_auimgr.AddPane( m_tabsPanel, wxAuiPaneInfo().Name( "DrawFrame" )
-                      .CentrePane() );
+    m_auimgr.AddPane( m_tabsPanel, wxAuiPaneInfo().Name( "DrawFrame" ).CentrePane() );
 
     // Columns; layers 1 - 3
-    m_auimgr.AddPane( m_treePane, EDA_PANE().Palette().Name( "LibraryTree" )
-                      .Left().Layer( 3 )
-                      .TopDockable( false ).BottomDockable( false )
-                      .Caption( _( "Libraries" ) )
-                      // Don't use -1 for don't-change-height on a growable panel; it has side-effects.
-                      .MinSize( FromDIP( 250 ), FromDIP( 80 ) )
-                      .BestSize( FromDIP( 250 ), -1 ) );
+    m_auimgr.AddPane( m_treePane,
+                      EDA_PANE()
+                              .Palette()
+                              .Name( "LibraryTree" )
+                              .Left()
+                              .Layer( 3 )
+                              .TopDockable( false )
+                              .BottomDockable( false )
+                              .Caption( _( "Libraries" ) )
+                              // Don't use -1 for don't-change-height on a growable panel; it has side-effects.
+                              .MinSize( FromDIP( 250 ), FromDIP( 80 ) )
+                              .BestSize( FromDIP( 250 ), -1 ) );
 
     m_auimgr.AddPane( m_propertiesPanel, defaultPropertiesPaneInfo( this ) );
     m_auimgr.AddPane( m_selectionFilterPanel, defaultSchSelectionFilterPaneInfo( this ) );
@@ -309,8 +303,8 @@ SYMBOL_EDIT_FRAME::SYMBOL_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
 
     // Protect against broken saved Perspective() due to bugs in previous version
     // This is currently a workaround.
-    m_auimgr.GetPane( "TopMainToolbar" ).Top().Layer( 6 ).Position(0).Show( true );
-    m_auimgr.GetPane( "LeftToolbar" ).Position(0).Show( true );
+    m_auimgr.GetPane( "TopMainToolbar" ).Top().Layer( 6 ).Position( 0 ).Show( true );
+    m_auimgr.GetPane( "LeftToolbar" ).Position( 0 ).Show( true );
     m_auimgr.GetPane( "RightToolbar" ).Show( true );
 
     // Show or hide m_propertiesPanel depending on current settings:
@@ -348,8 +342,8 @@ SYMBOL_EDIT_FRAME::SYMBOL_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
     // A 600mm x 600mm with a origin at the area center looks like a large working area
     double max_size_x = schIUScale.mmToIU( 600 );
     double max_size_y = schIUScale.mmToIU( 600 );
-    BOX2D bbox;
-    bbox.SetOrigin( -max_size_x /2, -max_size_y/2 );
+    BOX2D  bbox;
+    bbox.SetOrigin( -max_size_x / 2, -max_size_y / 2 );
     bbox.SetSize( max_size_x, max_size_y );
     GetCanvas()->GetView()->SetBoundary( bbox );
 
@@ -384,8 +378,7 @@ SYMBOL_EDIT_FRAME::SYMBOL_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
     {
         m_apiHandlerCommon = std::make_unique<API_HANDLER_COMMON>();
         Pgm().GetApiServer().RegisterHandler( m_apiHandlerCommon.get() );
-        m_apiLibrariesHandler = std::make_unique<API_HANDLER_LIBRARIES>(
-                LIBRARY_TABLE_TYPE::DESIGN_BLOCK );
+        m_apiLibrariesHandler = std::make_unique<API_HANDLER_LIBRARIES>( LIBRARY_TABLE_TYPE::DESIGN_BLOCK );
         Pgm().GetApiServer().RegisterHandler( m_apiLibrariesHandler.get() );
     }
 
@@ -493,7 +486,7 @@ void SYMBOL_EDIT_FRAME::SaveSettings( APP_SETTINGS_BASE* aCfg [[maybe_unused]] )
         filterPane.Show( filterShown );
     }
 
-    m_settings->m_ShowPinElectricalType  = GetRenderSettings()->m_ShowPinsElectricalType;
+    m_settings->m_ShowPinElectricalType = GetRenderSettings()->m_ShowPinsElectricalType;
     m_settings->m_ShowHiddenPins = GetRenderSettings()->m_ShowHiddenPins;
     m_settings->m_ShowHiddenFields = GetRenderSettings()->m_ShowHiddenFields;
     m_settings->m_ShowPinAltIcons = GetRenderSettings()->m_ShowPinAltIcons;
@@ -579,80 +572,70 @@ void SYMBOL_EDIT_FRAME::setupUIConditions()
     wxCHECK2( mgr, return );
 
 #define ENABLE( x ) ACTION_CONDITIONS().Enable( x )
-#define CHECK( x )  ACTION_CONDITIONS().Check( x )
+#define CHECK( x ) ACTION_CONDITIONS().Check( x )
 
-    auto haveSymbolCond =
-            [this]( const SELECTION& )
-            {
-                return m_symbol;
-            };
+    auto haveSymbolCond = [this]( const SELECTION& )
+    {
+        return m_symbol;
+    };
 
-    auto isGraphicallyEditableCond =
-            [this]( const SELECTION& )
-            {
-                return IsSymbolGraphicallyEditable();
-            };
+    auto isGraphicallyEditableCond = [this]( const SELECTION& )
+    {
+        return IsSymbolGraphicallyEditable();
+    };
 
-    auto isEditableInAliasCond =
-            [this]( const SELECTION& )
-            {
-                // Less restrictive than isGraphicallyEditableCond
-                // Symbols fields (root symbols and aliases) from the new s-expression libraries
-                // or in the schematic are editable.
-                return IsSymbolEditable();
-            };
+    auto isEditableInAliasCond = [this]( const SELECTION& )
+    {
+        // Less restrictive than isGraphicallyEditableCond
+        // Symbols fields (root symbols and aliases) from the new s-expression libraries
+        // or in the schematic are editable.
+        return IsSymbolEditable();
+    };
 
-    auto canUpdateFieldsCond =
-            [this]( const SELECTION& )
-            {
-                return IsSymbolEditable() && m_symbol && m_symbol->CanUpdateFieldsFromParent();
-            };
+    auto canUpdateFieldsCond = [this]( const SELECTION& )
+    {
+        return IsSymbolEditable() && m_symbol && m_symbol->CanUpdateFieldsFromParent();
+    };
 
-    auto revertableCondition =
-            [this]( const SELECTION& sel [[maybe_unused]] )
-            {
-                if( !m_libMgr )
-                    return false;
+    auto revertableCondition = [this]( const SELECTION& sel [[maybe_unused]] )
+    {
+        if( !m_libMgr )
+            return false;
 
-                const LIB_ID target = GetTargetLibId();
+        const LIB_ID target = GetTargetLibId();
 
-                // A library row reverts the whole library
-                if( target.GetLibItemName().empty() )
-                    return m_libMgr->IsLibraryModified( target.GetLibNickname() );
+        // A library row reverts the whole library
+        if( target.GetLibItemName().empty() )
+            return m_libMgr->IsLibraryModified( target.GetLibNickname() );
 
-                return m_libMgr->IsSymbolModified( target.GetLibItemName(), target.GetLibNickname() );
-            };
+        return m_libMgr->IsSymbolModified( target.GetLibItemName(), target.GetLibNickname() );
+    };
 
-    auto libSelectedCondition =
-            [this]( const SELECTION& sel [[maybe_unused]] )
-            {
-                return !GetTargetLibId().GetLibNickname().empty();
-            };
+    auto libSelectedCondition = [this]( const SELECTION& sel [[maybe_unused]] )
+    {
+        return !GetTargetLibId().GetLibNickname().empty();
+    };
 
-    auto canEditProperties =
-            [this]( const SELECTION& sel [[maybe_unused]] )
-            {
-                return m_symbol && ( !IsSymbolFromLegacyLibrary() || IsSymbolFromSchematic() );
-            };
+    auto canEditProperties = [this]( const SELECTION& sel [[maybe_unused]] )
+    {
+        return m_symbol && ( !IsSymbolFromLegacyLibrary() || IsSymbolFromSchematic() );
+    };
 
-    auto symbolSelectedInTreeCondition =
-            [this]( const SELECTION& sel [[maybe_unused]] )
-            {
-                LIB_ID targetLibId = GetTargetLibId();
-                return !targetLibId.GetLibNickname().empty() && !targetLibId.GetLibItemName().empty();
-            };
+    auto symbolSelectedInTreeCondition = [this]( const SELECTION& sel [[maybe_unused]] )
+    {
+        LIB_ID targetLibId = GetTargetLibId();
+        return !targetLibId.GetLibNickname().empty() && !targetLibId.GetLibItemName().empty();
+    };
 
-    auto saveSymbolAsCondition =
-            [this]( const SELECTION& aSel [[maybe_unused]] )
-            {
-                return getTargetSymbol() != nullptr;
-            };
+    auto saveSymbolAsCondition = [this]( const SELECTION& aSel [[maybe_unused]] )
+    {
+        return getTargetSymbol() != nullptr;
+    };
 
-    const auto isSymbolFromSchematicCond =
-            [this]( const SELECTION& )
-            {
-                return IsSymbolFromSchematic();
-            };
+    const auto isSymbolFromSchematicCond = [this]( const SELECTION& )
+    {
+        return IsSymbolFromSchematic();
+    };
 
     // clang-format off
     mgr->SetConditions( ACTIONS::saveAll,                       ENABLE( SELECTION_CONDITIONS::ShowAlways ) );
@@ -697,102 +680,94 @@ void SYMBOL_EDIT_FRAME::setupUIConditions()
     mgr->SetConditions( ACTIONS::selectionTool,       CHECK( cond.CurrentTool( ACTIONS::selectionTool ) ) );
     // clang-format on
 
-    auto pinTypeCond =
-            [this]( const SELECTION& )
-            {
-                return libeditconfig()->m_ShowPinElectricalType;
-            };
+    auto pinTypeCond = [this]( const SELECTION& )
+    {
+        return libeditconfig()->m_ShowPinElectricalType;
+    };
 
-    auto hiddenPinCond =
-            [this]( const SELECTION& )
-            {
-                return libeditconfig()->m_ShowHiddenPins;
-            };
+    auto hiddenPinCond = [this]( const SELECTION& )
+    {
+        return libeditconfig()->m_ShowHiddenPins;
+    };
 
-    auto hiddenFieldCond =
-            [this]( const SELECTION& )
-            {
-                return libeditconfig()->m_ShowHiddenFields;
-            };
+    auto hiddenFieldCond = [this]( const SELECTION& )
+    {
+        return libeditconfig()->m_ShowHiddenFields;
+    };
 
-    auto showPinAltIconsCond =
-            [this]( const SELECTION& )
-            {
-                return libeditconfig()->m_ShowPinAltIcons;
-            };
+    auto showPinAltIconsCond = [this]( const SELECTION& )
+    {
+        return libeditconfig()->m_ShowPinAltIcons;
+    };
 
-    auto showLibraryTreeCond =
-            [this]( const SELECTION& )
-            {
-                return IsLibraryTreeShown();
-            };
+    auto showLibraryTreeCond = [this]( const SELECTION& )
+    {
+        return IsLibraryTreeShown();
+    };
 
-    auto propertiesCond =
-            [this] ( const SELECTION& )
-            {
-                return m_auimgr.GetPane( PropertiesPaneName() ).IsShown();
-            };
+    auto propertiesCond = [this]( const SELECTION& )
+    {
+        return m_auimgr.GetPane( PropertiesPaneName() ).IsShown();
+    };
 
     mgr->SetConditions( SCH_ACTIONS::showElectricalTypes, CHECK( pinTypeCond ) );
-    mgr->SetConditions( ACTIONS::toggleBoundingBoxes,     CHECK( cond.BoundingBoxes() ) );
-    mgr->SetConditions( ACTIONS::showLibraryTree,         CHECK( showLibraryTreeCond ) );
-    mgr->SetConditions( ACTIONS::showProperties,          CHECK( propertiesCond ) );
-    mgr->SetConditions( SCH_ACTIONS::showHiddenPins,      CHECK( hiddenPinCond ) );
-    mgr->SetConditions( SCH_ACTIONS::showHiddenFields,    CHECK( hiddenFieldCond ) );
-    mgr->SetConditions( SCH_ACTIONS::togglePinAltIcons,   CHECK( showPinAltIconsCond ) );
+    mgr->SetConditions( ACTIONS::toggleBoundingBoxes, CHECK( cond.BoundingBoxes() ) );
+    mgr->SetConditions( ACTIONS::showLibraryTree, CHECK( showLibraryTreeCond ) );
+    mgr->SetConditions( ACTIONS::showProperties, CHECK( propertiesCond ) );
+    mgr->SetConditions( SCH_ACTIONS::showHiddenPins, CHECK( hiddenPinCond ) );
+    mgr->SetConditions( SCH_ACTIONS::showHiddenFields, CHECK( hiddenFieldCond ) );
+    mgr->SetConditions( SCH_ACTIONS::togglePinAltIcons, CHECK( showPinAltIconsCond ) );
 
-    auto multiUnitModeCond =
-            [this]( const SELECTION& )
-            {
-                return m_symbol && m_symbol->IsMultiUnit() && !m_symbol->UnitsLocked();
-            };
+    auto multiUnitModeCond = [this]( const SELECTION& )
+    {
+        return m_symbol && m_symbol->IsMultiUnit() && !m_symbol->UnitsLocked();
+    };
 
-    auto multiBodyStyleModeCond =
-            [this]( const SELECTION& )
-            {
-                return m_symbol && m_symbol->IsMultiBodyStyle();
-            };
+    auto multiBodyStyleModeCond = [this]( const SELECTION& )
+    {
+        return m_symbol && m_symbol->IsMultiBodyStyle();
+    };
 
-    auto syncedPinsModeCond =
-            [this]( const SELECTION& )
-            {
-                return SynchronizePins();
-            };
+    auto syncedPinsModeCond = [this]( const SELECTION& )
+    {
+        return SynchronizePins();
+    };
 
-    auto haveDatasheetCond =
-            [this]( const SELECTION& )
-            {
-                return m_symbol && !m_symbol->GetDatasheetField().GetText().IsEmpty();
-            };
+    auto haveDatasheetCond = [this]( const SELECTION& )
+    {
+        return m_symbol && !m_symbol->GetDatasheetField().GetText().IsEmpty();
+    };
 
-    mgr->SetConditions( ACTIONS::showDatasheet,            ENABLE( haveDatasheetCond ) );
-    mgr->SetConditions( SCH_ACTIONS::symbolProperties,     ENABLE( symbolSelectedInTreeCondition || ( canEditProperties && haveSymbolCond ) ) );
-    mgr->SetConditions( SCH_ACTIONS::runERC,               ENABLE( haveSymbolCond ) );
-    mgr->SetConditions( SCH_ACTIONS::pinTable,             ENABLE( isGraphicallyEditableCond && haveSymbolCond ) );
-    mgr->SetConditions( SCH_ACTIONS::editSymbolPinMaps,    ENABLE( isGraphicallyEditableCond && haveSymbolCond ) );
-    mgr->SetConditions( SCH_ACTIONS::updateSymbolFields,   ENABLE( canUpdateFieldsCond ) );
-    mgr->SetConditions( SCH_ACTIONS::cycleBodyStyle,       ENABLE( multiBodyStyleModeCond ) );
+    mgr->SetConditions( ACTIONS::showDatasheet, ENABLE( haveDatasheetCond ) );
+    mgr->SetConditions( SCH_ACTIONS::symbolProperties,
+                        ENABLE( symbolSelectedInTreeCondition || ( canEditProperties && haveSymbolCond ) ) );
+    mgr->SetConditions( SCH_ACTIONS::runERC, ENABLE( haveSymbolCond ) );
+    mgr->SetConditions( SCH_ACTIONS::pinTable, ENABLE( isGraphicallyEditableCond && haveSymbolCond ) );
+    mgr->SetConditions( SCH_ACTIONS::editSymbolPinMaps, ENABLE( isGraphicallyEditableCond && haveSymbolCond ) );
+    mgr->SetConditions( SCH_ACTIONS::updateSymbolFields, ENABLE( canUpdateFieldsCond ) );
+    mgr->SetConditions( SCH_ACTIONS::cycleBodyStyle, ENABLE( multiBodyStyleModeCond ) );
 
-    mgr->SetConditions( SCH_ACTIONS::toggleSyncedPinsMode, ACTION_CONDITIONS().Enable( multiUnitModeCond ).Check( syncedPinsModeCond ) );
+    mgr->SetConditions( SCH_ACTIONS::toggleSyncedPinsMode,
+                        ACTION_CONDITIONS().Enable( multiUnitModeCond ).Check( syncedPinsModeCond ) );
 
 // Only enable a tool if the symbol is edtable
 #define EDIT_TOOL( tool ) ACTION_CONDITIONS().Enable( isGraphicallyEditableCond ).Check( cond.CurrentTool( tool ) )
 
-    mgr->SetConditions( ACTIONS::deleteTool,             EDIT_TOOL( ACTIONS::deleteTool ) );
-    mgr->SetConditions( SCH_ACTIONS::placeSymbolPin,     EDIT_TOOL( SCH_ACTIONS::placeSymbolPin ) );
-    mgr->SetConditions( SCH_ACTIONS::placeSymbolText,    EDIT_TOOL( SCH_ACTIONS::placeSymbolText ) );
-    mgr->SetConditions( SCH_ACTIONS::drawSymbolTextBox,  EDIT_TOOL( SCH_ACTIONS::drawSymbolTextBox ) );
-    mgr->SetConditions( SCH_ACTIONS::drawRectangle,      EDIT_TOOL( SCH_ACTIONS::drawRectangle ) );
-    mgr->SetConditions( SCH_ACTIONS::drawCircle,         EDIT_TOOL( SCH_ACTIONS::drawCircle ) );
-    mgr->SetConditions( SCH_ACTIONS::drawEllipse,        EDIT_TOOL( SCH_ACTIONS::drawEllipse ) );
-    mgr->SetConditions( SCH_ACTIONS::drawEllipseArc,     EDIT_TOOL( SCH_ACTIONS::drawEllipseArc ) );
-    mgr->SetConditions( SCH_ACTIONS::drawArc,            EDIT_TOOL( SCH_ACTIONS::drawArc ) );
+    mgr->SetConditions( ACTIONS::deleteTool, EDIT_TOOL( ACTIONS::deleteTool ) );
+    mgr->SetConditions( SCH_ACTIONS::placeSymbolPin, EDIT_TOOL( SCH_ACTIONS::placeSymbolPin ) );
+    mgr->SetConditions( SCH_ACTIONS::placeSymbolText, EDIT_TOOL( SCH_ACTIONS::placeSymbolText ) );
+    mgr->SetConditions( SCH_ACTIONS::drawSymbolTextBox, EDIT_TOOL( SCH_ACTIONS::drawSymbolTextBox ) );
+    mgr->SetConditions( SCH_ACTIONS::drawRectangle, EDIT_TOOL( SCH_ACTIONS::drawRectangle ) );
+    mgr->SetConditions( SCH_ACTIONS::drawCircle, EDIT_TOOL( SCH_ACTIONS::drawCircle ) );
+    mgr->SetConditions( SCH_ACTIONS::drawEllipse, EDIT_TOOL( SCH_ACTIONS::drawEllipse ) );
+    mgr->SetConditions( SCH_ACTIONS::drawEllipseArc, EDIT_TOOL( SCH_ACTIONS::drawEllipseArc ) );
+    mgr->SetConditions( SCH_ACTIONS::drawArc, EDIT_TOOL( SCH_ACTIONS::drawArc ) );
     setArcModeConditions( SCH_ACTIONS::drawArc, isGraphicallyEditableCond );
-    mgr->SetConditions( SCH_ACTIONS::drawBezier,         EDIT_TOOL( SCH_ACTIONS::drawBezier ) );
-    mgr->SetConditions( SCH_ACTIONS::drawSymbolLines,    EDIT_TOOL( SCH_ACTIONS::drawSymbolLines ) );
-    mgr->SetConditions( SCH_ACTIONS::drawSymbolPolygon,  EDIT_TOOL( SCH_ACTIONS::drawSymbolPolygon ) );
-    mgr->SetConditions( SCH_ACTIONS::placeSymbolAnchor,  EDIT_TOOL( SCH_ACTIONS::placeSymbolAnchor ) );
-    mgr->SetConditions( SCH_ACTIONS::importGraphics,     EDIT_TOOL( SCH_ACTIONS::importGraphics ) );
+    mgr->SetConditions( SCH_ACTIONS::drawBezier, EDIT_TOOL( SCH_ACTIONS::drawBezier ) );
+    mgr->SetConditions( SCH_ACTIONS::drawSymbolLines, EDIT_TOOL( SCH_ACTIONS::drawSymbolLines ) );
+    mgr->SetConditions( SCH_ACTIONS::drawSymbolPolygon, EDIT_TOOL( SCH_ACTIONS::drawSymbolPolygon ) );
+    mgr->SetConditions( SCH_ACTIONS::placeSymbolAnchor, EDIT_TOOL( SCH_ACTIONS::placeSymbolAnchor ) );
+    mgr->SetConditions( SCH_ACTIONS::importGraphics, EDIT_TOOL( SCH_ACTIONS::importGraphics ) );
 
 #undef CHECK
 #undef ENABLE
@@ -821,11 +796,11 @@ bool SYMBOL_EDIT_FRAME::CanCloseSymbolFromSchematic( bool doClose )
                                        SCH_EDIT_FRAME* schframe = (SCH_EDIT_FRAME*) Kiway().Player( FRAME_SCH, false );
                                        LIB_SYMBOL*     symbol = GetCurSymbol();
 
-                                       if( schframe && symbol )  // Should be always the case
+                                       if( schframe && symbol ) // Should be always the case
                                            return schframe->SaveSymbolToSchematic( *symbol, m_schematicSymbolUUID );
 
                                        return false;
-                                    } ) )
+                                   } ) )
         {
             return false;
         }
@@ -862,8 +837,8 @@ bool SYMBOL_EDIT_FRAME::canCloseWindow( wxCloseEvent& aEvent )
     // A dirty unsaved tab has no library buffer for saveAllLibraries to prompt about, so ask here
     if( m_activeTab && m_activeTab->IsUnsaved() && GetScreen()->IsContentModified() )
     {
-        wxString msg = wxString::Format( _( "Save changes to '%s' before closing?" ),
-                                         m_activeTab->GetDisplayName( true ) );
+        wxString msg =
+                wxString::Format( _( "Save changes to '%s' before closing?" ), m_activeTab->GetDisplayName( true ) );
 
         KIDIALOG dlg( this, msg, _( "Confirmation" ), wxYES_NO | wxCANCEL | wxICON_WARNING );
         dlg.SetYesNoCancelLabels( _( "Save" ), _( "Discard Changes" ), _( "Cancel" ) );
@@ -879,12 +854,9 @@ bool SYMBOL_EDIT_FRAME::canCloseWindow( wxCloseEvent& aEvent )
 
             break;
 
-        case wxID_NO:
-            break;
+        case wxID_NO: break;
 
-        default:
-            aEvent.Veto();
-            return false;
+        default: aEvent.Veto(); return false;
         }
     }
 
@@ -913,8 +885,7 @@ void SYMBOL_EDIT_FRAME::doCloseWindow()
         }
     }
 
-    wxTheApp->Unbind( EDA_EVT_PLUGIN_AVAILABILITY_CHANGED,
-                      &SYMBOL_EDIT_FRAME::onPluginAvailabilityChanged, this );
+    wxTheApp->Unbind( EDA_EVT_PLUGIN_AVAILABILITY_CHANGED, &SYMBOL_EDIT_FRAME::onPluginAvailabilityChanged, this );
 
     if( GetLibTree() )
         GetLibTree()->ShutdownPreviews();
@@ -1122,10 +1093,10 @@ void SYMBOL_EDIT_FRAME::updateInfoBar()
                                                       m_reference ) );
 
                     infobar.AddLink( wxString::Format( _( "Open symbol from library %s" ), UnescapeString( libName ) ),
-                            [this]( wxHyperlinkEvent& aEvent [[maybe_unused]] )
-                            {
-                                GetToolManager()->RunAction( SCH_ACTIONS::editLibSymbolWithLibEdit );
-                            } );
+                                     [this]( wxHyperlinkEvent& aEvent [[maybe_unused]] )
+                                     {
+                                         GetToolManager()->RunAction( SCH_ACTIONS::editLibSymbolWithLibEdit );
+                                     } );
                 }
                 else if( IsSymbolFromLegacyLibrary() )
                 {
@@ -1133,10 +1104,10 @@ void SYMBOL_EDIT_FRAME::updateInfoBar()
                                        "Libraries to migrate to current format." ) );
 
                     infobar.AddLink( _( "Manage symbol libraries" ),
-                            [this]( wxHyperlinkEvent& aEvent [[maybe_unused]] )
-                            {
-                                InvokeSchEditSymbolLibTable( &Kiway(), this );
-                            } );
+                                     [this]( wxHyperlinkEvent& aEvent [[maybe_unused]] )
+                                     {
+                                         InvokeSchEditSymbolLibTable( &Kiway(), this );
+                                     } );
                 }
                 else if( IsSymbolAlias() )
                 {
@@ -1152,48 +1123,49 @@ void SYMBOL_EDIT_FRAME::updateInfoBar()
                         wxString rootSymbolName = rootSymbol->GetName();
 
                         infobar.AddLink( wxString::Format( _( "Open %s" ), UnescapeString( rootSymbolName ) ),
-                                [this, libName, rootSymbolName, unit, bodyStyle]( wxHyperlinkEvent& aEvent [[maybe_unused]] )
-                                {
-                                    LoadSymbolFromLib( libName, rootSymbolName, unit, bodyStyle );
-                                } );
+                                         [this, libName, rootSymbolName, unit,
+                                          bodyStyle]( wxHyperlinkEvent& aEvent [[maybe_unused]] )
+                                         {
+                                             LoadSymbolFromLib( libName, rootSymbolName, unit, bodyStyle );
+                                         } );
                     }
                 }
 
-                if( m_symbol
-                        && !IsSymbolFromSchematic()
-                        && m_libMgr->IsLibraryReadOnly( m_symbol->GetLibId().GetFullLibraryName() ) )
+                if( m_symbol && !IsSymbolFromSchematic()
+                    && m_libMgr->IsLibraryReadOnly( m_symbol->GetLibId().GetFullLibraryName() ) )
                 {
                     msgs.push_back( _( "Library is read-only.  Changes cannot be saved to this library." ) );
 
                     infobar.AddLink( _( "Create an editable copy" ),
-                            [this, libName]( wxHyperlinkEvent& aEvent [[maybe_unused]] )
-                            {
-                                wxString msg = wxString::Format( _( "Create an editable copy of the symbol or "
-                                                                    "the entire library (%s)?" ),
-                                                                 UnescapeString( libName ) );
+                                     [this, libName]( wxHyperlinkEvent& aEvent [[maybe_unused]] )
+                                     {
+                                         wxString msg = wxString::Format( _( "Create an editable copy of the symbol or "
+                                                                             "the entire library (%s)?" ),
+                                                                          UnescapeString( libName ) );
 
-                                KIDIALOG errorDlg( this, msg, _( "Select type of item to save" ),
-                                                   wxYES_NO | wxCANCEL | wxICON_QUESTION );
-                                // These buttons are in a weird order(?)
-                                errorDlg.SetYesNoCancelLabels( _( "Copy symbol" ), _( "Cancel" ), _( "Copy library" ) );
+                                         KIDIALOG errorDlg( this, msg, _( "Select type of item to save" ),
+                                                            wxYES_NO | wxCANCEL | wxICON_QUESTION );
+                                         // These buttons are in a weird order(?)
+                                         errorDlg.SetYesNoCancelLabels( _( "Copy symbol" ), _( "Cancel" ),
+                                                                        _( "Copy library" ) );
 
-                                int choice = errorDlg.ShowModal();
+                                         int choice = errorDlg.ShowModal();
 
-                                switch( choice )
-                                {
-                                case wxID_YES:    SaveSymbolCopyAs( true ); break;
-                                case wxID_CANCEL: SaveLibraryAs();          break;
-                                default:          return;
-                                }
+                                         switch( choice )
+                                         {
+                                         case wxID_YES: SaveSymbolCopyAs( true ); break;
+                                         case wxID_CANCEL: SaveLibraryAs(); break;
+                                         default: return;
+                                         }
 
-                                // Get rid of the save-will-update-schematic-only (or any other dismissable warning)
-                                WX_INFOBAR* local_infobar = GetInfoBar();
+                                         // Get rid of the save-will-update-schematic-only (or any other dismissable warning)
+                                         WX_INFOBAR* local_infobar = GetInfoBar();
 
-                                if( local_infobar->IsShownOnScreen() && local_infobar->HasCloseButton() )
-                                    local_infobar->Dismiss();
+                                         if( local_infobar->IsShownOnScreen() && local_infobar->HasCloseButton() )
+                                             local_infobar->Dismiss();
 
-                                GetCanvas()->ForceRefresh();
-                            } );
+                                         GetCanvas()->ForceRefresh();
+                                     } );
                 }
 
                 if( msgs.empty() )
@@ -1343,16 +1315,15 @@ wxString SYMBOL_EDIT_FRAME::AddLibraryFile( bool aCreateNew )
     bool                     useGlobalTable = true;
     FILEDLG_HOOK_NEW_LIBRARY tableChooser( useGlobalTable );
 
-    if( !LibraryFileBrowser( aCreateNew ? _( "New Symbol Library" ) : _( "Add Symbol Library" ),
-                             !aCreateNew, fn, FILEEXT::KiCadSymbolLibFileWildcard(),
-                             FILEEXT::KiCadSymbolLibFileExtension, false,
+    if( !LibraryFileBrowser( aCreateNew ? _( "New Symbol Library" ) : _( "Add Symbol Library" ), !aCreateNew, fn,
+                             FILEEXT::KiCadSymbolLibFileWildcard(), FILEEXT::KiCadSymbolLibFileExtension, false,
                              Pgm().GetSettingsManager().IsProjectOpenNotDummy() ? &tableChooser : nullptr ) )
     {
         return wxEmptyString;
     }
 
-    LIBRARY_TABLE_SCOPE scope = tableChooser.GetUseGlobalTable() ? LIBRARY_TABLE_SCOPE::GLOBAL
-                                                                 : LIBRARY_TABLE_SCOPE::PROJECT;
+    LIBRARY_TABLE_SCOPE scope =
+            tableChooser.GetUseGlobalTable() ? LIBRARY_TABLE_SCOPE::GLOBAL : LIBRARY_TABLE_SCOPE::PROJECT;
 
     LIBRARY_MANAGER&              manager = Pgm().GetLibraryManager();
     std::optional<LIBRARY_TABLE*> optTable = manager.Table( LIBRARY_TABLE_TYPE::SYMBOL, scope );
@@ -1546,8 +1517,8 @@ wxString SYMBOL_EDIT_FRAME::getTargetLib() const
 void SYMBOL_EDIT_FRAME::SyncLibraries( bool aShowProgress, bool aPreloadCancelled, const wxString& aForceRefresh )
 {
     wxLogTrace( wxT( "KICAD_TABS_DBG" ),
-                wxT( "SYMBOL_EDIT_FRAME::SyncLibraries enter (progress=%d, forceRefresh='%s')" ),
-                aShowProgress, aForceRefresh );
+                wxT( "SYMBOL_EDIT_FRAME::SyncLibraries enter (progress=%d, forceRefresh='%s')" ), aShowProgress,
+                aForceRefresh );
 
     // Prevent re-entrant calls.  The progress dialog yields the event loop during Sync(),
     // which can dispatch queued UI events (e.g. menu clicks queued while the app was busy
@@ -1560,11 +1531,10 @@ void SYMBOL_EDIT_FRAME::SyncLibraries( bool aShowProgress, bool aPreloadCancelle
 
     m_syncLibrariesInProgress = true;
 
-    auto resetGuard =
-            [this]( bool* )
-            {
-                m_syncLibrariesInProgress = false;
-            };
+    auto resetGuard = [this]( bool* )
+    {
+        m_syncLibrariesInProgress = false;
+    };
 
     std::unique_ptr<bool, decltype( resetGuard )> guard( &m_syncLibrariesInProgress, resetGuard );
 
@@ -1588,28 +1558,33 @@ void SYMBOL_EDIT_FRAME::SyncLibraries( bool aShowProgress, bool aPreloadCancelle
         APP_PROGRESS_DIALOG progressDlg( _( "Loading Symbol Libraries" ), wxEmptyString,
                                          m_libMgr->GetAdapter()->GetLibrariesCount(), this );
 
-        THROTTLE  progressThrottle( std::chrono::milliseconds( 350 ) );
-        int       pendingProgress = 0;
-        bool      callbackFired = false;
-        wxString  pendingLibName;
+        THROTTLE progressThrottle( std::chrono::milliseconds( 350 ) );
+        int      pendingProgress = 0;
+        bool     callbackFired = false;
+        wxString pendingLibName;
 
         m_libMgr->Sync( aForceRefresh,
-                [&]( int progress, int max [[maybe_unused]], const wxString& libName )
-                {
-                    pendingProgress = progress;
-                    pendingLibName = libName;
-                    callbackFired = true;
+                        [&]( int progress, int max [[maybe_unused]], const wxString& libName )
+                        {
+                            pendingProgress = progress;
+                            pendingLibName = libName;
+                            callbackFired = true;
 
-                    if( progressThrottle.Ready() )
-                        progressDlg.Update( progress, wxString::Format( _( "Loading library '%s'..." ), libName ) );
-                } );
+                            if( progressThrottle.Ready() )
+                                progressDlg.Update( progress,
+                                                    wxString::Format( _( "Loading library '%s'..." ), libName ) );
+                        } );
 
         if( callbackFired )
             progressDlg.Update( pendingProgress, wxString::Format( _( "Loading library '%s'..." ), pendingLibName ) );
     }
     else if( !aPreloadCancelled )
     {
-        m_libMgr->Sync( aForceRefresh, [&]( int progress [[maybe_unused]], int max [[maybe_unused]], const wxString& libName [[maybe_unused]] ) {} );
+        m_libMgr->Sync(
+                aForceRefresh,
+                [&]( int progress [[maybe_unused]], int max [[maybe_unused]], const wxString& libName [[maybe_unused]] )
+                {
+                } );
     }
 
     if( m_treePane )
@@ -1666,8 +1641,8 @@ void SYMBOL_EDIT_FRAME::FocusOnLibId( const LIB_ID& aLibID )
 
 void SYMBOL_EDIT_FRAME::UpdateLibraryTree( const wxDataViewItem& aTreeItem, LIB_SYMBOL* aSymbol )
 {
-    if( aTreeItem.IsOk() )   // Can be not found in tree if the current footprint is imported
-                             // from file therefore not yet in tree.
+    if( aTreeItem.IsOk() ) // Can be not found in tree if the current footprint is imported
+                           // from file therefore not yet in tree.
     {
         static_cast<LIB_TREE_NODE_ITEM*>( aTreeItem.GetID() )->Update( aSymbol );
         GetLibTree()->RefreshLibTree();
@@ -1706,8 +1681,8 @@ bool SYMBOL_EDIT_FRAME::backupLibrary( const wxFileName& aOriginalFile, wxString
         backupFileName.SetName( backupFileName.GetDirs().Last() + wxString( "_backup" ) );
         backupFileName.SetExt( "zip" );
 
-        std::vector<wxString> libFiles;
-        wxDir libDir( aOriginalFile.GetPath() );
+        std::vector<wxString>                 libFiles;
+        wxDir                                 libDir( aOriginalFile.GetPath() );
         UNPACKED_SYMBOL_LIBRARY_DIR_TRAVERSER libTraverser( libFiles );
 
         if( backupFileName.FileExists() )
@@ -1744,7 +1719,7 @@ bool SYMBOL_EDIT_FRAME::backupLibrary( const wxFileName& aOriginalFile, wxString
 
         for( const wxString& fileName : libFiles )
         {
-            wxFileName fn( fileName );
+            wxFileName   fn( fileName );
             wxFileSystem fsFile;
 
             fn.MakeRelativeTo( aOriginalFile.GetPath() );
@@ -1853,7 +1828,7 @@ void SYMBOL_EDIT_FRAME::ShowChangedLanguage()
     // For some obscure reason, the AUI manager hides the first modified pane.
     // So force show panes
     wxAuiPaneInfo& tree_pane_info = m_auimgr.GetPane( m_treePane );
-    bool tree_shown = tree_pane_info.IsShown();
+    bool           tree_shown = tree_pane_info.IsShown();
     tree_pane_info.Caption( _( "Libraries" ) );
     tree_pane_info.Show( tree_shown );
     m_auimgr.Update();
@@ -1937,7 +1912,7 @@ const BOX2I SYMBOL_EDIT_FRAME::GetDocumentExtents( bool aIncludeAllVisible [[may
         int width = schIUScale.mmToIU( 50 );
         int height = schIUScale.mmToIU( 30 );
 
-        return BOX2I( VECTOR2I( -width/2, -height/2 ), VECTOR2I( width, height ) );
+        return BOX2I( VECTOR2I( -width / 2, -height / 2 ), VECTOR2I( width, height ) );
     }
     else
     {
@@ -2023,13 +1998,12 @@ void SYMBOL_EDIT_FRAME::KiwayMailIn( KIWAY_MAIL_EVENT& mail )
             wxString libNickname;
             wxString msg;
 
-            SYMBOL_LIBRARY_ADAPTER* adapter = PROJECT_SCH::SymbolLibAdapter( &Prj() );
+            SYMBOL_LIBRARY_ADAPTER*                 adapter = PROJECT_SCH::SymbolLibAdapter( &Prj() );
             std::optional<const LIBRARY_TABLE_ROW*> libTableRow = adapter->FindRowByURI( uri );
 
             if( !libTableRow )
             {
-                msg.Printf( _( "The current configuration does not include the symbol library '%s'." ),
-                            uri );
+                msg.Printf( _( "The current configuration does not include the symbol library '%s'." ), uri );
                 msg += wxS( "\n" ) + _( "Use Manage Symbol Libraries to edit the configuration." );
                 DisplayErrorMessage( this, _( "Library not found in symbol library table." ), msg );
                 break;
@@ -2059,7 +2033,7 @@ void SYMBOL_EDIT_FRAME::KiwayMailIn( KIWAY_MAIL_EVENT& mail )
 
     case MAIL_SCH_EDIT_LIBID:
     {
-        LIB_ID libId;
+        LIB_ID    libId;
         const int badPos = libId.Parse( wxString::FromUTF8( payload ) );
 
         if( badPos == -1 && libId.IsValid() )
@@ -2071,9 +2045,7 @@ void SYMBOL_EDIT_FRAME::KiwayMailIn( KIWAY_MAIL_EVENT& mail )
         break;
     }
 
-    case MAIL_LIB_SAVE_ALL:
-        mail.SetPayload( saveAllLibraries( false ) ? "success" : "failed" );
-        break;
+    case MAIL_LIB_SAVE_ALL: mail.SetPayload( saveAllLibraries( false ) ? "success" : "failed" ); break;
 
     case MAIL_LIB_HAS_UNSAVED:
     {
@@ -2099,11 +2071,8 @@ void SYMBOL_EDIT_FRAME::KiwayMailIn( KIWAY_MAIL_EVENT& mail )
             currentSymbolLibNickname = current->GetLibId().GetLibNickname().wx_str();
 
             // The open symbol is a copy, so an unedited one is refreshed when nothing holds on to it
-            refresh = !IsContentModified()
-                        && !IsSymbolFromSchematic()
-                        && IsEnabled()
-                        && !Kiway().HasBlockingDialog()
-                        && ToolStackIsEmpty();
+            refresh = !IsContentModified() && !IsSymbolFromSchematic() && IsEnabled() && !Kiway().HasBlockingDialog()
+                      && ToolStackIsEmpty();
 
             if( refresh )
                 flattenedCopyOfCurrent = current->Flatten();
@@ -2136,7 +2105,7 @@ void SYMBOL_EDIT_FRAME::KiwayMailIn( KIWAY_MAIL_EVENT& mail )
 
         if( refresh && alg::contains( dropped, currentSymbolLibNickname ) )
         {
-            LIB_SYMBOL*    refreshed = nullptr;
+            LIB_SYMBOL* refreshed = nullptr;
 
             if( m_libMgr->SymbolExists( currentSymbolName, currentSymbolLibNickname ) )
                 refreshed = m_libMgr->GetBufferedSymbol( currentSymbolName, currentSymbolLibNickname );
@@ -2166,7 +2135,7 @@ void SYMBOL_EDIT_FRAME::KiwayMailIn( KIWAY_MAIL_EVENT& mail )
     case MAIL_REFRESH_SYMBOL:
     {
         SYMBOL_LIBRARY_ADAPTER* adapter = PROJECT_SCH::SymbolLibAdapter( &Prj() );
-        LIB_SYMBOL* symbol = GetCurSymbol();
+        LIB_SYMBOL*             symbol = GetCurSymbol();
 
         wxLogTrace( traceLibWatch, "Received refresh symbol request for %s", payload );
 
@@ -2194,7 +2163,7 @@ void SYMBOL_EDIT_FRAME::KiwayMailIn( KIWAY_MAIL_EVENT& mail )
             break;
         }
 
-        wxString libName = symbol->GetLibId().GetLibNickname();
+        wxString                                libName = symbol->GetLibId().GetLibNickname();
         std::optional<const LIBRARY_TABLE_ROW*> row = adapter->GetRow( libName );
 
         if( !row )
@@ -2226,8 +2195,7 @@ void SYMBOL_EDIT_FRAME::KiwayMailIn( KIWAY_MAIL_EVENT& mail )
         break;
     }
 
-    default:
-        break;
+    default: break;
     }
 }
 
@@ -2315,7 +2283,7 @@ void SYMBOL_EDIT_FRAME::ClearUndoORRedoList( UNDO_REDO_LIST whichList, int aItem
             }
 
             curr_cmd->ClearItemsList();
-            delete curr_cmd;    // Delete command
+            delete curr_cmd; // Delete command
         }
     }
 }
@@ -2327,8 +2295,8 @@ SELECTION& SYMBOL_EDIT_FRAME::GetCurrentSelection()
 }
 
 
-bool SYMBOL_EDIT_FRAME::libTreeAutoHiddenForSchematicEdit( bool aWasFromSchematic,
-                                                           bool aRestorePending, bool aTreeShownNow )
+bool SYMBOL_EDIT_FRAME::libTreeAutoHiddenForSchematicEdit( bool aWasFromSchematic, bool aRestorePending,
+                                                           bool aTreeShownNow )
 {
     // Auto-hiding a visible tree schedules its restore. A chained schematic edit finds the tree
     // already auto-hidden, so keep the pending restore rather than dropping it. An explicit user
@@ -2366,25 +2334,24 @@ void SYMBOL_EDIT_FRAME::LoadSymbolFromSchematic( SCH_SYMBOL* aSymbol )
         {
         case SYM_MIRROR_X: pos.y = -pos.y; break;
         case SYM_MIRROR_Y: pos.x = -pos.x; break;
-        default:                           break;
+        default: break;
         }
 
         switch( orientation )
         {
         case SYM_ORIENT_90:
             std::swap( pos.x, pos.y );
-            pos.x = - pos.x;
+            pos.x = -pos.x;
             break;
         case SYM_ORIENT_270:
             std::swap( pos.x, pos.y );
-            pos.y = - pos.y;
+            pos.y = -pos.y;
             break;
         case SYM_ORIENT_180:
-            pos.x = - pos.x;
-            pos.y = - pos.y;
+            pos.x = -pos.x;
+            pos.y = -pos.y;
             break;
-        default:
-            break;
+        default: break;
         }
 
         libField.SetPosition( pos );
@@ -2409,9 +2376,8 @@ void SYMBOL_EDIT_FRAME::LoadSymbolFromSchematic( SCH_SYMBOL* aSymbol )
 
     setSymWatcher( nullptr );
 
-    SYMBOL_EDITOR_TAB_CONTEXT* ctx = findOrCreateSymbolInstanceTab( symbol.release(), tmpScreen,
-                                                                    aSymbol->m_Uuid, reference, unit,
-                                                                    bodyStyle );
+    SYMBOL_EDITOR_TAB_CONTEXT* ctx =
+            findOrCreateSymbolInstanceTab( symbol.release(), tmpScreen, aSymbol->m_Uuid, reference, unit, bodyStyle );
     wxCHECK( ctx, /* void */ );
 
     ReCreateMenuBar();
@@ -2446,9 +2412,9 @@ void SYMBOL_EDIT_FRAME::LoadSymbolFromSchematic( SCH_SYMBOL* aSymbol )
 
 bool SYMBOL_EDIT_FRAME::addLibTableEntry( const wxString& aLibFile, LIBRARY_TABLE_SCOPE aScope )
 {
-    wxFileName fn = aLibFile;
-    wxFileName libTableFileName( Prj().GetProjectPath(), FILEEXT::SymbolLibraryTableFileName );
-    wxString libNickname = fn.GetName();
+    wxFileName              fn = aLibFile;
+    wxFileName              libTableFileName( Prj().GetProjectPath(), FILEEXT::SymbolLibraryTableFileName );
+    wxString                libNickname = fn.GetName();
     SYMBOL_LIBRARY_ADAPTER* adapter = PROJECT_SCH::SymbolLibAdapter( &Prj() );
     LIBRARY_MANAGER&        manager = Pgm().GetLibraryManager();
     const ENV_VAR_MAP&      envVars = Pgm().GetLocalEnvVariables();
@@ -2456,7 +2422,7 @@ bool SYMBOL_EDIT_FRAME::addLibTableEntry( const wxString& aLibFile, LIBRARY_TABL
     if( adapter->HasLibrary( libNickname ) )
     {
         wxString tmp;
-        int suffix = 1;
+        int      suffix = 1;
 
         while( adapter->HasLibrary( libNickname ) )
         {
@@ -2614,8 +2580,8 @@ void SYMBOL_EDIT_FRAME::updateSelectionFilterVisbility()
 
     // Don't give the selection filter its own visibility controls; instead show it if
     // anything else is visible
-    bool showFilter = ( treePane.IsShown() && treePane.IsDocked() )
-                      || ( propertiesPane.IsShown() && propertiesPane.IsDocked() );
+    bool showFilter =
+            ( treePane.IsShown() && treePane.IsDocked() ) || ( propertiesPane.IsShown() && propertiesPane.IsDocked() );
 
     selectionFilterPane.Show( showFilter );
 }

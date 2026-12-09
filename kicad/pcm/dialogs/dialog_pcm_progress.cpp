@@ -106,11 +106,11 @@ void DIALOG_PCM_PROGRESS::SetFinished()
 bool DIALOG_PCM_PROGRESS::updateUI()
 {
     bool   finished = m_finished.load();
-    int    phase    = m_phase.load();
-    int    phases   = m_numPhases.load();
-    long   cp       = m_currentProgress.load();
-    long   total    = m_currentProgressTotal.load();
-    double current  = ( total > 0 ) ? ( double( cp ) / double( total ) ) : 0;
+    int    phase = m_phase.load();
+    int    phases = m_numPhases.load();
+    long   cp = m_currentProgress.load();
+    long   total = m_currentProgressTotal.load();
+    double current = ( total > 0 ) ? ( double( cp ) / double( total ) ) : 0;
 
     if( phases > 0 )
         current = ( phase + current ) / phases;
@@ -128,8 +128,7 @@ bool DIALOG_PCM_PROGRESS::updateUI()
     }
     else
     {
-        m_downloadText->SetLabel( wxString::Format( _( "Downloaded %lld/%lld kB" ),
-                                                    toKb( m_downloaded.load() ),
+        m_downloadText->SetLabel( wxString::Format( _( "Downloaded %lld/%lld kB" ), toKb( m_downloaded.load() ),
                                                     toKb( m_downloadTotal.load() ) ) );
 
         current = m_downloaded.load() / (double) m_downloadTotal.load();
@@ -157,5 +156,3 @@ bool DIALOG_PCM_PROGRESS::updateUI()
 
     return true;
 }
-
-

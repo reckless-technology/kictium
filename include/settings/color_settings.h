@@ -51,8 +51,7 @@ using KIGFX::COLOR4D;
 class KICOMMON_API COLOR_SETTINGS : public JSON_SETTINGS
 {
 public:
-    explicit COLOR_SETTINGS( const wxString& aFilename = wxT( "user" ),
-                             bool aAbsolutePath = false );
+    explicit COLOR_SETTINGS( const wxString& aFilename = wxT( "user" ), bool aAbsolutePath = false );
 
     virtual ~COLOR_SETTINGS() {}
 
@@ -62,7 +61,7 @@ public:
      */
     COLOR_SETTINGS( const COLOR_SETTINGS& aOther );
 
-    COLOR_SETTINGS& operator=( const COLOR_SETTINGS &aOther );
+    COLOR_SETTINGS& operator=( const COLOR_SETTINGS& aOther );
 
     bool MigrateFromLegacy( wxConfigBase* aCfg ) override;
 
@@ -73,7 +72,7 @@ public:
     void SetColor( int aLayer, const COLOR4D& aColor );
 
     const wxString& GetName() const { return m_displayName; }
-    void SetName( const wxString& aName ) { m_displayName = aName; }
+    void            SetName( const wxString& aName ) { m_displayName = aName; }
 
     bool GetOverrideSchItemColors() const { return m_overrideSchItemColors; }
     void SetOverrideSchItemColors( bool aFlag ) { m_overrideSchItemColors = aFlag; }
@@ -135,9 +134,12 @@ class COLOR_MAP_PARAM : public PARAM_BASE
 public:
     COLOR_MAP_PARAM( const std::string& aJsonPath, int aMapKey, COLOR4D aDefault,
                      std::unordered_map<int, COLOR4D>* aMap, bool aReadOnly = false ) :
-            PARAM_BASE( aJsonPath, aReadOnly ), m_key( aMapKey ), m_default( aDefault ),
+            PARAM_BASE( aJsonPath, aReadOnly ),
+            m_key( aMapKey ),
+            m_default( aDefault ),
             m_map( aMap )
-    {}
+    {
+    }
 
     void Load( const JSON_SETTINGS& aSettings, bool aResetIfMissing = true ) const override
     {
@@ -145,30 +147,18 @@ public:
             return;
 
         if( std::optional<COLOR4D> optval = aSettings.Get<COLOR4D>( m_path ) )
-            ( *m_map )[ m_key ] = *optval;
+            ( *m_map )[m_key] = *optval;
         else if( aResetIfMissing )
-            ( *m_map )[ m_key ] = m_default;
+            ( *m_map )[m_key] = m_default;
     }
 
-    void Store( JSON_SETTINGS* aSettings ) const override
-    {
-        aSettings->Set<COLOR4D>( m_path, ( *m_map )[ m_key ] );
-    }
+    void Store( JSON_SETTINGS* aSettings ) const override { aSettings->Set<COLOR4D>( m_path, ( *m_map )[m_key] ); }
 
-    int GetKey() const
-    {
-        return m_key;
-    }
+    int GetKey() const { return m_key; }
 
-    COLOR4D GetDefault() const
-    {
-        return m_default;
-    }
+    COLOR4D GetDefault() const { return m_default; }
 
-    void SetDefault() override
-    {
-        ( *m_map )[ m_key ] = m_default;
-    }
+    void SetDefault() override { ( *m_map )[m_key] = m_default; }
 
     bool MatchesFile( const JSON_SETTINGS& aSettings ) const override
     {

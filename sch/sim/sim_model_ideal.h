@@ -43,7 +43,7 @@ public:
     SIM_MODEL_IDEAL( TYPE aType );
 
     const PARAM* GetTunerParam() const override { return &GetParam( 0 ); }
-    bool HasPrimaryValue() const override { return true; }
+    bool         HasPrimaryValue() const override { return true; }
 
     std::vector<std::string> GetPinNames() const override { return { "+", "-" }; }
 

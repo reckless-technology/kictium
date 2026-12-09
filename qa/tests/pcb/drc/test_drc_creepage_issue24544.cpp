@@ -131,8 +131,7 @@ BOOST_FIXTURE_TEST_CASE( CreepageRoundedSlotIssue24544, DRC_CREEPAGE_ROUNDED_SLO
 
     bds.m_DRCEngine->ClearViolationHandler();
 
-    BOOST_TEST_MESSAGE( wxString::Format( "Found %d creepage violations",
-                                          (int) violations.size() ) );
+    BOOST_TEST_MESSAGE( wxString::Format( "Found %d creepage violations", (int) violations.size() ) );
 
     // Recover the rounded-rectangle slot geometry from Edge.Cuts. The repro draws the slot
     // as a gr_rect with a positive corner radius. We use the geometry directly (rather than a
@@ -166,9 +165,8 @@ BOOST_FIXTURE_TEST_CASE( CreepageRoundedSlotIssue24544, DRC_CREEPAGE_ROUNDED_SLO
     const int y2 = std::max( slotStart.y, slotEnd.y );
     const int r = slotRadius;
 
-    BOOST_TEST_MESSAGE( wxString::Format(
-            "Rounded slot box (%.4f,%.4f)-(%.4f,%.4f) mm, corner radius %.4f mm",
-            x1 / 1e6, y1 / 1e6, x2 / 1e6, y2 / 1e6, r / 1e6 ) );
+    BOOST_TEST_MESSAGE( wxString::Format( "Rounded slot box (%.4f,%.4f)-(%.4f,%.4f) mm, corner radius %.4f mm",
+                                          x1 / 1e6, y1 / 1e6, x2 / 1e6, y2 / 1e6, r / 1e6 ) );
 
     // Build the exact rounded-rectangle slot outline as a polygon so we can test whether a
     // creepage path segment ever crosses into the slot interior. A correct path that respects
@@ -176,7 +174,7 @@ BOOST_FIXTURE_TEST_CASE( CreepageRoundedSlotIssue24544, DRC_CREEPAGE_ROUNDED_SLO
     SHAPE_POLY_SET slotPoly;
     slotPoly.NewOutline();
 
-    const int ERR = 1000;   // arc approximation error, 1 um
+    const int ERR = 1000; // arc approximation error, 1 um
 
     // Top edge (left arc end -> right arc end), then right arc, bottom edge, left arc.
     slotPoly.Append( x1 + r, y1 );
@@ -184,9 +182,8 @@ BOOST_FIXTURE_TEST_CASE( CreepageRoundedSlotIssue24544, DRC_CREEPAGE_ROUNDED_SLO
 
     auto appendArc = [&]( const VECTOR2I& aCenter, const EDA_ANGLE& aStart, const EDA_ANGLE& aEnd )
     {
-        VECTOR2I  startPt( aCenter.x + KiROUND( r * aStart.Cos() ),
-                           aCenter.y + KiROUND( r * aStart.Sin() ) );
-        SHAPE_ARC realArc( aCenter, startPt, aEnd - aStart, 0 );
+        VECTOR2I         startPt( aCenter.x + KiROUND( r * aStart.Cos() ), aCenter.y + KiROUND( r * aStart.Sin() ) );
+        SHAPE_ARC        realArc( aCenter, startPt, aEnd - aStart, 0 );
         SHAPE_LINE_CHAIN chain = realArc.ConvertToPolyline( ERR );
 
         for( int i = 0; i < chain.PointCount(); ++i )
@@ -206,8 +203,7 @@ BOOST_FIXTURE_TEST_CASE( CreepageRoundedSlotIssue24544, DRC_CREEPAGE_ROUNDED_SLO
     appendArc( { x1 + r, y2 - r }, EDA_ANGLE( 90.0, DEGREES_T ), EDA_ANGLE( 180.0, DEGREES_T ) );
 
     if( ( y2 - y1 ) > 2 * r )
-        appendArc( { x1 + r, y1 + r }, EDA_ANGLE( 180.0, DEGREES_T ),
-                   EDA_ANGLE( 270.0, DEGREES_T ) );
+        appendArc( { x1 + r, y1 + r }, EDA_ANGLE( 180.0, DEGREES_T ), EDA_ANGLE( 270.0, DEGREES_T ) );
 
     slotPoly.Outline( 0 ).SetClosed( true );
 
@@ -235,13 +231,12 @@ BOOST_FIXTURE_TEST_CASE( CreepageRoundedSlotIssue24544, DRC_CREEPAGE_ROUNDED_SLO
     // The #24543 root cause only triggers when a pad is rotated off-axis (so GetEffectiveShape()
     // emits a SHAPE_SIMPLE rather than an axis-aligned SHAPE_RECT). Confirm the precondition so a
     // future data drift to orthogonal pads cannot silently neuter this regression.
-    auto isOrthogonal =
-            []( const PAD* aPad )
-            {
-                double deg = aPad->GetOrientation().Normalize().AsDegrees();
-                double mod = std::fmod( deg, 90.0 );
-                return mod < 0.01 || mod > 89.99;
-            };
+    auto isOrthogonal = []( const PAD* aPad )
+    {
+        double deg = aPad->GetOrientation().Normalize().AsDegrees();
+        double mod = std::fmod( deg, 90.0 );
+        return mod < 0.01 || mod > 89.99;
+    };
 
     BOOST_REQUIRE_MESSAGE( !isOrthogonal( pad1 ) || !isOrthogonal( pad2 ),
                            "Expected at least one C4 pad to be rotated off-axis" );
@@ -265,8 +260,7 @@ BOOST_FIXTURE_TEST_CASE( CreepageRoundedSlotIssue24544, DRC_CREEPAGE_ROUNDED_SLO
         }
     }
 
-    BOOST_REQUIRE_MESSAGE( slotViolation,
-                           "No creepage violation reported between C4 pad1 and pad2" );
+    BOOST_REQUIRE_MESSAGE( slotViolation, "No creepage violation reported between C4 pad1 and pad2" );
 
     // Densify the path into a point list. ARC path shapes are expanded along their true arc so
     // that a path correctly hugging the slot's rounded end is NOT misread as cutting the chord.
@@ -280,11 +274,10 @@ BOOST_FIXTURE_TEST_CASE( CreepageRoundedSlotIssue24544, DRC_CREEPAGE_ROUNDED_SLO
 
     for( const PCB_SHAPE& s : slotViolation->pathShapes )
     {
-        BOOST_TEST_MESSAGE( wxString::Format(
-                "  path shape type=%d start(%.4f,%.4f) end(%.4f,%.4f) mid(%.4f,%.4f)",
-                (int) s.GetShape(), s.GetStart().x / 1e6, s.GetStart().y / 1e6,
-                s.GetEnd().x / 1e6, s.GetEnd().y / 1e6,
-                s.GetArcMid().x / 1e6, s.GetArcMid().y / 1e6 ) );
+        BOOST_TEST_MESSAGE( wxString::Format( "  path shape type=%d start(%.4f,%.4f) end(%.4f,%.4f) mid(%.4f,%.4f)",
+                                              (int) s.GetShape(), s.GetStart().x / 1e6, s.GetStart().y / 1e6,
+                                              s.GetEnd().x / 1e6, s.GetEnd().y / 1e6, s.GetArcMid().x / 1e6,
+                                              s.GetArcMid().y / 1e6 ) );
 
         if( s.GetShape() == SHAPE_T::ARC )
         {
@@ -320,8 +313,7 @@ BOOST_FIXTURE_TEST_CASE( CreepageRoundedSlotIssue24544, DRC_CREEPAGE_ROUNDED_SLO
 
             if( slotPoly.Contains( pt ) )
             {
-                double depth = std::sqrt( (double) slotPoly.COutline( 0 ).SquaredDistance( pt ) )
-                               / 1e6;
+                double depth = std::sqrt( (double) slotPoly.COutline( 0 ).SquaredDistance( pt ) ) / 1e6;
 
                 if( depth > maxInsideMM )
                 {
@@ -332,36 +324,33 @@ BOOST_FIXTURE_TEST_CASE( CreepageRoundedSlotIssue24544, DRC_CREEPAGE_ROUNDED_SLO
         }
     }
 
-    BOOST_TEST_MESSAGE( wxString::Format(
-            "Path has %d shapes; deepest excursion into the slot interior is %.4f mm at "
-            "(%.4f,%.4f)",
-            (int) slotViolation->pathShapes.size(), maxInsideMM, worstInside.x / 1e6,
-            worstInside.y / 1e6 ) );
+    BOOST_TEST_MESSAGE( wxString::Format( "Path has %d shapes; deepest excursion into the slot interior is %.4f mm at "
+                                          "(%.4f,%.4f)",
+                                          (int) slotViolation->pathShapes.size(), maxInsideMM, worstInside.x / 1e6,
+                                          worstInside.y / 1e6 ) );
 
     BOOST_CHECK_MESSAGE( maxInsideMM < 0.02,
-            wxString::Format( "Creepage path passes through the slot interior by %.4f mm at "
-                              "(%.4f,%.4f); it must route around the slot.",
-                              maxInsideMM, worstInside.x / 1e6, worstInside.y / 1e6 ) );
+                         wxString::Format( "Creepage path passes through the slot interior by %.4f mm at "
+                                           "(%.4f,%.4f); it must route around the slot.",
+                                           maxInsideMM, worstInside.x / 1e6, worstInside.y / 1e6 ) );
 
     // (2) The path must actually follow the CURVED part of a rounded end, not merely the straight
     // side between the two corners. The four rounded corners occupy the quadrants where x is within
     // r of a short end AND y is within r of a long side; only there does the boundary curve. A
     // point that is flush against the outline inside one of those quadrants proves the path hugged
     // an arc. A path that cuts a chord across the corner never touches the rounded boundary there.
-    auto onRoundedCorner =
-            [&]( const VECTOR2I& aPt ) -> bool
-            {
-                bool inEndBand = ( aPt.x < x1 + r ) || ( aPt.x > x2 - r );
-                bool inSideBand = ( aPt.y < y1 + r ) || ( aPt.y > y2 - r );
+    auto onRoundedCorner = [&]( const VECTOR2I& aPt ) -> bool
+    {
+        bool inEndBand = ( aPt.x < x1 + r ) || ( aPt.x > x2 - r );
+        bool inSideBand = ( aPt.y < y1 + r ) || ( aPt.y > y2 - r );
 
-                if( !inEndBand || !inSideBand )
-                    return false;
+        if( !inEndBand || !inSideBand )
+            return false;
 
-                double distToOutline =
-                        std::sqrt( (double) slotPoly.COutline( 0 ).SquaredDistance( aPt ) ) / 1e6;
+        double distToOutline = std::sqrt( (double) slotPoly.COutline( 0 ).SquaredDistance( aPt ) ) / 1e6;
 
-                return distToOutline < 0.02;
-            };
+        return distToOutline < 0.02;
+    };
 
     bool wrapsRoundedCorner = false;
 
@@ -375,6 +364,6 @@ BOOST_FIXTURE_TEST_CASE( CreepageRoundedSlotIssue24544, DRC_CREEPAGE_ROUNDED_SLO
     }
 
     BOOST_CHECK_MESSAGE( wrapsRoundedCorner,
-            "Creepage path does not run flush against a rounded corner of the slot; it is not "
-            "respecting the slot's curved boundary." );
+                         "Creepage path does not run flush against a rounded corner of the slot; it is not "
+                         "respecting the slot's curved boundary." );
 }

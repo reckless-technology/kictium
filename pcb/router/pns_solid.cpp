@@ -33,7 +33,8 @@
 #include "pns_solid.h"
 #include "pns_utils.h"
 
-namespace PNS {
+namespace PNS
+{
 
 
 const SHAPE_LINE_CHAIN SOLID::Hull( int aClearance, int aWalkaroundThickness, int aLayer [[maybe_unused]] ) const
@@ -45,10 +46,9 @@ const SHAPE_LINE_CHAIN SOLID::Hull( int aClearance, int aWalkaroundThickness, in
     {
         SHAPE_COMPOUND* cmpnd = static_cast<SHAPE_COMPOUND*>( m_shape );
 
-        if ( cmpnd->Shapes().size() == 1 )
+        if( cmpnd->Shapes().size() == 1 )
         {
-            return BuildHullForPrimitiveShape( cmpnd->Shapes()[0], aClearance,
-                                               aWalkaroundThickness );
+            return BuildHullForPrimitiveShape( cmpnd->Shapes()[0], aClearance, aWalkaroundThickness );
         }
         else
         {
@@ -56,8 +56,7 @@ const SHAPE_LINE_CHAIN SOLID::Hull( int aClearance, int aWalkaroundThickness, in
 
             for( SHAPE* shape : cmpnd->Shapes() )
             {
-                hullSet.AddOutline( BuildHullForPrimitiveShape( shape, aClearance,
-                                                                aWalkaroundThickness ) );
+                hullSet.AddOutline( BuildHullForPrimitiveShape( shape, aClearance, aWalkaroundThickness ) );
             }
 
             hullSet.Simplify();
@@ -97,10 +96,10 @@ VECTOR2I SOLID::Anchor( int aN ) const
     return m_anchorPoints.empty() ? m_pos : m_anchorPoints[aN];
 }
 
- int SOLID::AnchorCount() const
+int SOLID::AnchorCount() const
 {
     return m_anchorPoints.empty() ? 1 : m_anchorPoints.size();
 }
 
 
-}
+} // namespace PNS

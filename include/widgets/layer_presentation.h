@@ -44,8 +44,7 @@ public:
     virtual wxString getLayerName( int aLayer ) const = 0;
 
     // Fill the layer bitmap aLayerbmp with the layer color
-    static void DrawColorSwatch( wxBitmap& aLayerbmp, const COLOR4D& aBackground,
-                                 const COLOR4D& aColor );
+    static void DrawColorSwatch( wxBitmap& aLayerbmp, const COLOR4D& aBackground, const COLOR4D& aColor );
 
     /**
      * Fill the layer bitmap aLayerbmp with the layer color

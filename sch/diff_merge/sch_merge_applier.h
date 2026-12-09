@@ -56,8 +56,7 @@ namespace KICAD_DIFF
 class SCH_MERGE_APPLIER
 {
 public:
-    SCH_MERGE_APPLIER( SCHEMATIC* aAncestor, const SCHEMATIC* aOurs,
-                       const SCHEMATIC* aTheirs, MERGE_PLAN aPlan );
+    SCH_MERGE_APPLIER( SCHEMATIC* aAncestor, const SCHEMATIC* aOurs, const SCHEMATIC* aTheirs, MERGE_PLAN aPlan );
 
     /**
      * Apply the plan to the ancestor. Returns true on success.
@@ -66,13 +65,13 @@ public:
 
     struct REPORT
     {
-        std::size_t itemsTakenOurs    = 0;
-        std::size_t itemsTakenTheirs  = 0;
-        std::size_t itemsMergedProps  = 0;
-        std::size_t itemsDeleted      = 0;
-        std::size_t itemsKept         = 0;
+        std::size_t itemsTakenOurs = 0;
+        std::size_t itemsTakenTheirs = 0;
+        std::size_t itemsMergedProps = 0;
+        std::size_t itemsDeleted = 0;
+        std::size_t itemsKept = 0;
         std::size_t propertiesApplied = 0;
-        std::size_t propertiesFailed  = 0;
+        std::size_t propertiesFailed = 0;
 
         /// Number of actions skipped because they targeted a SCH_SHEET. Sheet
         /// re-parenting requires deep clone of the sheet+screen pair and the
@@ -109,15 +108,11 @@ private:
     };
 
     /// Walk a schematic into a KIID_PATH-keyed table of (item, sheet_path).
-    std::map<KIID_PATH, PathedItem>
-    indexSchematic( const SCHEMATIC* aSchematic,
-                    std::vector<std::unique_ptr<SCH_SHEET_PATH>>& aStorage ) const;
+    std::map<KIID_PATH, PathedItem> indexSchematic( const SCHEMATIC*                              aSchematic,
+                                                    std::vector<std::unique_ptr<SCH_SHEET_PATH>>& aStorage ) const;
 
-    std::size_t applyPropertyResolutions( SCH_ITEM*                               aTarget,
-                                          const std::vector<PROPERTY_RESOLUTION>& aProps,
-                                          const SCH_ITEM*                         aOurs,
-                                          const SCH_ITEM*                         aTheirs,
-                                          const SCH_ITEM*                         aAncestor );
+    std::size_t applyPropertyResolutions( SCH_ITEM* aTarget, const std::vector<PROPERTY_RESOLUTION>& aProps,
+                                          const SCH_ITEM* aOurs, const SCH_ITEM* aTheirs, const SCH_ITEM* aAncestor );
 
 private:
     SCHEMATIC*       m_ancestor;

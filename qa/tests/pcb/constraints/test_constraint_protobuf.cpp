@@ -99,11 +99,9 @@ BOOST_AUTO_TEST_CASE( RoundTripEveryType )
         original.Serialize( container );
 
         PCB_CONSTRAINT restored( nullptr );
-        BOOST_REQUIRE_MESSAGE( restored.Deserialize( container ),
-                               "type " << t << " failed to deserialize" );
+        BOOST_REQUIRE_MESSAGE( restored.Deserialize( container ), "type " << t << " failed to deserialize" );
         BOOST_CHECK_MESSAGE( restored.GetConstraintType() == type,
-                             "type " << t << " came back as "
-                                     << static_cast<int>( restored.GetConstraintType() ) );
+                             "type " << t << " came back as " << static_cast<int>( restored.GetConstraintType() ) );
     }
 }
 

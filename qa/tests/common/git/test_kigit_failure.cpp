@@ -26,8 +26,8 @@ BOOST_AUTO_TEST_SUITE( KigitFailure )
 
 BOOST_AUTO_TEST_CASE( LocalNetworkHostRanges )
 {
-    for( const wxString host : { "192.168.1.26", "10.0.0.1", "172.16.0.9", "172.31.255.1", "169.254.7.7", "fd12:3456::1",
-                                 "fc00::2", "fe80::1%en0", "febf::1", "nas.local", "NAS.Local" } )
+    for( const wxString host : { "192.168.1.26", "10.0.0.1", "172.16.0.9", "172.31.255.1", "169.254.7.7",
+                                 "fd12:3456::1", "fc00::2", "fe80::1%en0", "febf::1", "nas.local", "NAS.Local" } )
     {
         BOOST_CHECK_MESSAGE( KIGIT::IsLocalNetworkHost( host ), host << " is on the local network" );
     }

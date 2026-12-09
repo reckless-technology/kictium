@@ -39,12 +39,12 @@ const char* FileChangeStatusToString( FILE_CHANGE_STATUS aStatus )
 {
     switch( aStatus )
     {
-    case FILE_CHANGE_STATUS::UNCHANGED:  return "unchanged";
-    case FILE_CHANGE_STATUS::ADDED:      return "added";
-    case FILE_CHANGE_STATUS::REMOVED:    return "removed";
-    case FILE_CHANGE_STATUS::MODIFIED:   return "modified";
-    case FILE_CHANGE_STATUS::RENAMED:    return "renamed";
-    case FILE_CHANGE_STATUS::COPIED:     return "copied";
+    case FILE_CHANGE_STATUS::UNCHANGED: return "unchanged";
+    case FILE_CHANGE_STATUS::ADDED: return "added";
+    case FILE_CHANGE_STATUS::REMOVED: return "removed";
+    case FILE_CHANGE_STATUS::MODIFIED: return "modified";
+    case FILE_CHANGE_STATUS::RENAMED: return "renamed";
+    case FILE_CHANGE_STATUS::COPIED: return "copied";
     case FILE_CHANGE_STATUS::TYPECHANGE: return "typechange";
     }
 
@@ -55,27 +55,25 @@ const char* FileChangeStatusToString( FILE_CHANGE_STATUS aStatus )
 namespace
 {
 
-FILE_CHANGE_STATUS deltaStatusToEnum( git_delta_t aDelta )
-{
-    switch( aDelta )
+    FILE_CHANGE_STATUS deltaStatusToEnum( git_delta_t aDelta )
     {
-    case GIT_DELTA_UNMODIFIED: return FILE_CHANGE_STATUS::UNCHANGED;
-    case GIT_DELTA_ADDED:      return FILE_CHANGE_STATUS::ADDED;
-    case GIT_DELTA_DELETED:    return FILE_CHANGE_STATUS::REMOVED;
-    case GIT_DELTA_MODIFIED:   return FILE_CHANGE_STATUS::MODIFIED;
-    case GIT_DELTA_RENAMED:    return FILE_CHANGE_STATUS::RENAMED;
-    case GIT_DELTA_COPIED:     return FILE_CHANGE_STATUS::COPIED;
-    case GIT_DELTA_TYPECHANGE: return FILE_CHANGE_STATUS::TYPECHANGE;
-    default:                   return FILE_CHANGE_STATUS::MODIFIED;
+        switch( aDelta )
+        {
+        case GIT_DELTA_UNMODIFIED: return FILE_CHANGE_STATUS::UNCHANGED;
+        case GIT_DELTA_ADDED: return FILE_CHANGE_STATUS::ADDED;
+        case GIT_DELTA_DELETED: return FILE_CHANGE_STATUS::REMOVED;
+        case GIT_DELTA_MODIFIED: return FILE_CHANGE_STATUS::MODIFIED;
+        case GIT_DELTA_RENAMED: return FILE_CHANGE_STATUS::RENAMED;
+        case GIT_DELTA_COPIED: return FILE_CHANGE_STATUS::COPIED;
+        case GIT_DELTA_TYPECHANGE: return FILE_CHANGE_STATUS::TYPECHANGE;
+        default: return FILE_CHANGE_STATUS::MODIFIED;
+        }
     }
-}
 
 } // namespace
 
 
-std::vector<CHANGED_FILE> CompareRefs( git_repository* aRepo,
-                                       const wxString& aBaseRef,
-                                       const wxString& aHeadRef )
+std::vector<CHANGED_FILE> CompareRefs( git_repository* aRepo, const wxString& aBaseRef, const wxString& aHeadRef )
 {
     std::vector<CHANGED_FILE> result;
 
@@ -106,8 +104,7 @@ std::vector<CHANGED_FILE> CompareRefs( git_repository* aRepo,
 
     if( git_diff_tree_to_tree( &diff, aRepo, baseTree.get(), headTree.get(), &opts ) != 0 )
     {
-        wxLogTrace( traceGit, "git_diff_tree_to_tree failed: %s",
-                    KIGIT_COMMON::GetLastGitError() );
+        wxLogTrace( traceGit, "git_diff_tree_to_tree failed: %s", KIGIT_COMMON::GetLastGitError() );
         return result;
     }
 
@@ -122,19 +119,18 @@ std::vector<CHANGED_FILE> CompareRefs( git_repository* aRepo,
     result.reserve( git_diff_num_deltas( diff ) );
 
     CollectDiffDeltas( diff,
-            [&result]( const git_diff_delta& aDelta )
-            {
-                CHANGED_FILE entry;
-                entry.status = deltaStatusToEnum( aDelta.status );
-                entry.path   = wxString::FromUTF8( aDelta.new_file.path
-                                                           ? aDelta.new_file.path
-                                                           : aDelta.old_file.path );
+                       [&result]( const git_diff_delta& aDelta )
+                       {
+                           CHANGED_FILE entry;
+                           entry.status = deltaStatusToEnum( aDelta.status );
+                           entry.path = wxString::FromUTF8( aDelta.new_file.path ? aDelta.new_file.path
+                                                                                 : aDelta.old_file.path );
 
-                if( aDelta.status == GIT_DELTA_RENAMED || aDelta.status == GIT_DELTA_COPIED )
-                    entry.oldPath = wxString::FromUTF8( aDelta.old_file.path );
+                           if( aDelta.status == GIT_DELTA_RENAMED || aDelta.status == GIT_DELTA_COPIED )
+                               entry.oldPath = wxString::FromUTF8( aDelta.old_file.path );
 
-                result.push_back( std::move( entry ) );
-            } );
+                           result.push_back( std::move( entry ) );
+                       } );
 
     return result;
 }

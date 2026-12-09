@@ -34,11 +34,10 @@ public:
 
     GRID_BUTTON_RENDERER* Clone() const override;
 
-    void Draw( wxGrid& aGrid, wxGridCellAttr& aAttr, wxDC& aDc, const wxRect& aRect,
-               int aRow, int aCol, bool aIsSelected ) override;
+    void Draw( wxGrid& aGrid, wxGridCellAttr& aAttr, wxDC& aDc, const wxRect& aRect, int aRow, int aCol,
+               bool aIsSelected ) override;
 
-    wxSize GetBestSize( wxGrid& aGrid, wxGridCellAttr& aAttr, wxDC& aDc,
-                        int aRow, int aCol ) override;
+    wxSize GetBestSize( wxGrid& aGrid, wxGridCellAttr& aAttr, wxDC& aDc, int aRow, int aCol ) override;
 
 private:
     wxButton m_button;
@@ -54,11 +53,10 @@ public:
 
     GRID_BITMAP_BUTTON_RENDERER* Clone() const override;
 
-    void Draw( wxGrid& aGrid, wxGridCellAttr& aAttr, wxDC& aDc, const wxRect& aRect,
-               int aRow, int aCol, bool aIsSelected ) override;
+    void Draw( wxGrid& aGrid, wxGridCellAttr& aAttr, wxDC& aDc, const wxRect& aRect, int aRow, int aCol,
+               bool aIsSelected ) override;
 
-    wxSize GetBestSize( wxGrid& aGrid, wxGridCellAttr& aAttr, wxDC& aDc,
-                        int aRow, int aCol ) override;
+    wxSize GetBestSize( wxGrid& aGrid, wxGridCellAttr& aAttr, wxDC& aDc, int aRow, int aCol ) override;
 
 private:
     wxBitmapBundle m_bitmap;

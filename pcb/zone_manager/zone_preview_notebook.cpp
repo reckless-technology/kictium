@@ -41,7 +41,6 @@ enum LAYER_ICON_SIZE
 {
     WIDTH = 16,
     HEIGHT = 16,
-
 };
 
 
@@ -67,7 +66,7 @@ public:
         GetSizer()->Fit( this );
     }
 
-    PCB_LAYER_ID GetLayer() const { return m_layer; }
+    PCB_LAYER_ID         GetLayer() const { return m_layer; }
     ZONE_PREVIEW_CANVAS* GetCanvas() const { return m_canvas; }
 
 private:
@@ -92,12 +91,9 @@ ZONE_PREVIEW_NOTEBOOK::ZONE_PREVIEW_NOTEBOOK( wxWindow* aParent, PCB_BASE_FRAME*
     for( int i = 0; i < PCB_LAYER_ID::PCB_LAYER_ID_COUNT; i++ )
     {
         const KIGFX::COLOR4D color = aPcbFrame->GetColorSettings()->GetColor( i );
-        wxBitmap swatch = COLOR_SWATCH::MakeBitmap( color != COLOR4D::UNSPECIFIED ? color : COLOR4D::WHITE,
-                                                    COLOR4D::UNSPECIFIED,
-                                                    swatchSize,
-                                                    { 5, 6 },
-                                                    COLOR4D::WHITE,
-                                                    { 1, 2, 2, 1 } );
+        wxBitmap             swatch =
+                COLOR_SWATCH::MakeBitmap( color != COLOR4D::UNSPECIFIED ? color : COLOR4D::WHITE, COLOR4D::UNSPECIFIED,
+                                          swatchSize, { 5, 6 }, COLOR4D::WHITE, { 1, 2, 2, 1 } );
 
         imageList->Add( swatch, *wxWHITE );
     }
@@ -115,8 +111,7 @@ void ZONE_PREVIEW_NOTEBOOK::OnZoneSelectionChanged( ZONE* aZone )
 
     if( GetSelection() >= 0 && GetSelection() < (int) GetPageCount() )
     {
-        ZONE_PREVIEW_NOTEBOOK_PAGE* curPage =
-                static_cast<ZONE_PREVIEW_NOTEBOOK_PAGE*>( GetCurrentPage() );
+        ZONE_PREVIEW_NOTEBOOK_PAGE* curPage = static_cast<ZONE_PREVIEW_NOTEBOOK_PAGE*>( GetCurrentPage() );
         preferredLayer = curPage->GetLayer();
 
         KIGFX::VIEW* view = curPage->GetCanvas()->GetView();
@@ -145,8 +140,7 @@ void ZONE_PREVIEW_NOTEBOOK::OnZoneSelectionChanged( ZONE* aZone )
         ZONE_PREVIEW_NOTEBOOK_PAGE* page = new ZONE_PREVIEW_NOTEBOOK_PAGE( this, layer );
 
         AddPage( page, layerName, false, layer );
-        page->CreateCanvas( board, aZone, m_pcbFrame->GetGalDisplayOptions(),
-                            m_pcbFrame->GetCanvas()->GetBackend() );
+        page->CreateCanvas( board, aZone, m_pcbFrame->GetGalDisplayOptions(), m_pcbFrame->GetCanvas()->GetBackend() );
         page->Layout();
 
         if( m_hasSavedZoom )

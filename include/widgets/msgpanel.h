@@ -36,7 +36,7 @@
 
 using KIGFX::COLOR4D;
 
-#define MSG_PANEL_DEFAULT_PAD      6  ///< The default number of spaces between each text string.
+#define MSG_PANEL_DEFAULT_PAD 6 ///< The default number of spaces between each text string.
 
 
 class EDA_MSG_PANEL;
@@ -49,8 +49,7 @@ class KIID;
 class MSG_PANEL_ITEM
 {
 public:
-    MSG_PANEL_ITEM( const wxString& aUpperText, const wxString& aLowerText,
-                    int aPadding = MSG_PANEL_DEFAULT_PAD ) :
+    MSG_PANEL_ITEM( const wxString& aUpperText, const wxString& aLowerText, int aPadding = MSG_PANEL_DEFAULT_PAD ) :
             m_UpperText( aUpperText ),
             m_LowerText( aLowerText ),
             m_Padding( aPadding )
@@ -69,24 +68,24 @@ public:
         m_LowerY = 0;
     }
 
-    void SetUpperText( const wxString& aUpperText ) { m_UpperText = aUpperText; }
+    void            SetUpperText( const wxString& aUpperText ) { m_UpperText = aUpperText; }
     const wxString& GetUpperText() const { return m_UpperText; }
 
-    void SetLowerText( const wxString& aLowerText )  { m_LowerText = aLowerText; }
+    void            SetLowerText( const wxString& aLowerText ) { m_LowerText = aLowerText; }
     const wxString& GetLowerText() const { return m_LowerText; }
 
-    void SetPadding( int aPadding )  { m_Padding = aPadding; }
-    int GetPadding() const { return m_Padding; }
+    void SetPadding( int aPadding ) { m_Padding = aPadding; }
+    int  GetPadding() const { return m_Padding; }
 
 private:
     friend class EDA_MSG_PANEL;
 
-    int         m_X;
-    int         m_UpperY;
-    int         m_LowerY;
-    wxString    m_UpperText;
-    wxString    m_LowerText;
-    int         m_Padding;
+    int      m_X;
+    int      m_UpperY;
+    int      m_LowerY;
+    wxString m_UpperText;
+    wxString m_LowerText;
+    int      m_Padding;
 };
 
 
@@ -96,9 +95,8 @@ private:
 class EDA_MSG_PANEL : public wxPanel
 {
 public:
-    EDA_MSG_PANEL( wxWindow* aParent, int aId,
-                   const wxPoint& aPosition, const wxSize& aSize,
-                   long style=wxTAB_TRAVERSAL, const wxString& name=wxPanelNameStr );
+    EDA_MSG_PANEL( wxWindow* aParent, int aId, const wxPoint& aPosition, const wxSize& aSize,
+                   long style = wxTAB_TRAVERSAL, const wxString& name = wxPanelNameStr );
     ~EDA_MSG_PANEL();
 
     void OnPaint( wxPaintEvent& aEvent );
@@ -109,7 +107,7 @@ public:
     wxSize DoGetBestSize() const override;
     wxSize DoGetBestClientSize() const override;
 
-   /**
+    /**
     * Append a message to the message panel.
     *
     * This method automatically adjusts for the width of the text string.
@@ -123,7 +121,7 @@ public:
     */
     void AppendMessage( const wxString& aUpperText, const wxString& aLowerText, int aPadding = 6 );
 
-   /**
+    /**
     * Append \a aMessageItem to the message panel.
     *
     * @param aMessageItem is a reference to an #MSG_PANEL_ITEM containing the message to
@@ -131,8 +129,7 @@ public:
     */
     void AppendMessage( const MSG_PANEL_ITEM& aMessageItem )
     {
-        AppendMessage( aMessageItem.GetUpperText(), aMessageItem.GetLowerText(),
-                       aMessageItem.GetPadding() );
+        AppendMessage( aMessageItem.GetUpperText(), aMessageItem.GetLowerText(), aMessageItem.GetPadding() );
     }
 
     DECLARE_EVENT_TABLE()
@@ -150,7 +147,7 @@ protected:
 
 protected:
     std::vector<MSG_PANEL_ITEM> m_Items;
-    int                         m_last_x;      ///< the last used x coordinate
+    int                         m_last_x; ///< the last used x coordinate
     wxSize                      m_fontSize;
 };
 

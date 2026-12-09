@@ -60,24 +60,24 @@ enum class ALTIUM_UNIT
 {
     UNKNOWN = 0,
 
-    INCH    = 1,
-    MILS    = 2,
-    MM      = 3,
-    CM      = 4
+    INCH = 1,
+    MILS = 2,
+    MM = 3,
+    CM = 4
 };
 
 enum class ALTIUM_CLASS_KIND
 {
     UNKNOWN = -1,
 
-    NET_CLASS              = 0,
+    NET_CLASS = 0,
     SOURCE_SCHEMATIC_CLASS = 1,
-    FROM_TO                = 2,
-    PAD_CLASS              = 3,
-    LAYER_CLASS            = 4,
-    UNKNOWN_CLASS          = 5,
-    DIFF_PAIR_CLASS        = 6,
-    POLYGON_CLASS          = 7
+    FROM_TO = 2,
+    PAD_CLASS = 3,
+    LAYER_CLASS = 4,
+    UNKNOWN_CLASS = 5,
+    DIFF_PAIR_CLASS = 6,
+    POLYGON_CLASS = 7
 };
 
 enum class ALTIUM_DIMENSION_KIND
@@ -100,38 +100,38 @@ enum class ALTIUM_REGION_KIND
 {
     UNKNOWN = -1,
 
-    COPPER            = 0, // KIND=0
-    POLYGON_CUTOUT    = 1, // KIND=1
-    DASHED_OUTLINE    = 2, // KIND=2
-    UNKNOWN_3         = 3, // KIND=3
+    COPPER = 0,            // KIND=0
+    POLYGON_CUTOUT = 1,    // KIND=1
+    DASHED_OUTLINE = 2,    // KIND=2
+    UNKNOWN_3 = 3,         // KIND=3
     CAVITY_DEFINITION = 4, // KIND=4
-    BOARD_CUTOUT      = 5, // KIND=0 AND ISBOARDCUTOUT=TRUE
+    BOARD_CUTOUT = 5,      // KIND=0 AND ISBOARDCUTOUT=TRUE
 };
 
 enum class ALTIUM_RULE_KIND
 {
     UNKNOWN = 0,
 
-    CLEARANCE               = 1,
-    DIFF_PAIR_ROUTINGS      = 2,
-    HEIGHT                  = 3,
-    HOLE_SIZE               = 4,
-    HOLE_TO_HOLE_CLEARANCE  = 5,
-    WIDTH                   = 6,
-    PASTE_MASK_EXPANSION    = 7,
-    SOLDER_MASK_EXPANSION   = 8,
-    PLANE_CLEARANCE         = 9,
-    POLYGON_CONNECT         = 10,
-    ROUTING_VIAS            = 11,
+    CLEARANCE = 1,
+    DIFF_PAIR_ROUTINGS = 2,
+    HEIGHT = 3,
+    HOLE_SIZE = 4,
+    HOLE_TO_HOLE_CLEARANCE = 5,
+    WIDTH = 6,
+    PASTE_MASK_EXPANSION = 7,
+    SOLDER_MASK_EXPANSION = 8,
+    PLANE_CLEARANCE = 9,
+    POLYGON_CONNECT = 10,
+    ROUTING_VIAS = 11,
     BOARD_OUTLINE_CLEARANCE = 12
 };
 
 enum class ALTIUM_CONNECT_STYLE
 {
     UNKNOWN = 0,
-    DIRECT  = 1,
-    RELIEF  = 2,
-    NONE    = 3
+    DIRECT = 1,
+    RELIEF = 2,
+    NONE = 3
 };
 
 enum class ALTIUM_RECORD
@@ -150,17 +150,17 @@ enum class ALTIUM_RECORD
 
 enum class ALTIUM_PAD_SHAPE
 {
-    UNKNOWN   = 0,
-    CIRCLE    = 1,
-    RECT      = 2,
+    UNKNOWN = 0,
+    CIRCLE = 1,
+    RECT = 2,
     OCTAGONAL = 3
 };
 
 enum class ALTIUM_PAD_SHAPE_ALT
 {
-    UNKNOWN   = 0,
-    CIRCLE    = 1,
-    RECT      = 2, // TODO: valid?
+    UNKNOWN = 0,
+    CIRCLE = 1,
+    RECT = 2,      // TODO: valid?
     OCTAGONAL = 3, // TODO: valid?
     ROUNDRECT = 9
 };
@@ -168,16 +168,16 @@ enum class ALTIUM_PAD_SHAPE_ALT
 enum class ALTIUM_PAD_HOLE_SHAPE
 {
     UNKNOWN = -1,
-    ROUND   = 0,
-    SQUARE  = 1,
-    SLOT    = 2
+    ROUND = 0,
+    SQUARE = 1,
+    SLOT = 2
 };
 
 enum class ALTIUM_PAD_MODE
 {
-    SIMPLE            = 0,
+    SIMPLE = 0,
     TOP_MIDDLE_BOTTOM = 1,
-    FULL_STACK        = 2
+    FULL_STACK = 2
 };
 
 enum class ALTIUM_MODE
@@ -192,70 +192,70 @@ enum class ALTIUM_POLYGON_HATCHSTYLE
 {
     UNKNOWN = 0,
 
-    SOLID      = 1,
-    DEGREE_45  = 2,
-    DEGREE_90  = 3,
+    SOLID = 1,
+    DEGREE_45 = 2,
+    DEGREE_90 = 3,
     HORIZONTAL = 4,
-    VERTICAL   = 5,
-    NONE       = 6
+    VERTICAL = 5,
+    NONE = 6
 };
 
 enum class ALTIUM_TEXT_POSITION
 {
-    MANUAL        = 0, // only relevant for NAMEAUTOPOSITION and COMMENTAUTOPOSITION
-    LEFT_TOP      = 1,
-    LEFT_CENTER   = 2,
-    LEFT_BOTTOM   = 3,
-    CENTER_TOP    = 4,
+    MANUAL = 0, // only relevant for NAMEAUTOPOSITION and COMMENTAUTOPOSITION
+    LEFT_TOP = 1,
+    LEFT_CENTER = 2,
+    LEFT_BOTTOM = 3,
+    CENTER_TOP = 4,
     CENTER_CENTER = 5,
     CENTER_BOTTOM = 6,
-    RIGHT_TOP     = 7,
-    RIGHT_CENTER  = 8,
-    RIGHT_BOTTOM  = 9
+    RIGHT_TOP = 7,
+    RIGHT_CENTER = 8,
+    RIGHT_BOTTOM = 9
 };
 
 enum class ALTIUM_TEXT_TYPE
 {
     UNKNOWN = -1,
 
-    STROKE   = 0,
+    STROKE = 0,
     TRUETYPE = 1,
-    BARCODE  = 2
+    BARCODE = 2
 };
 
 enum class ALTIUM_BARCODE_TYPE
 {
-    CODE39  = 0,
+    CODE39 = 0,
     CODE128 = 1
 };
 
 struct ALTIUM_VERTICE
 {
-    const bool    isRound;
-    const int32_t radius;
-    const double  startangle;
-    const double  endangle;
+    const bool     isRound;
+    const int32_t  radius;
+    const double   startangle;
+    const double   endangle;
     const VECTOR2I position;
     const VECTOR2I center;
 
-    explicit ALTIUM_VERTICE( const VECTOR2I& aPosition )
-            : isRound( false ),
-              radius( 0 ),
-              startangle( 0. ),
-              endangle( 0. ),
-              position( aPosition ),
-              center( VECTOR2I( 0, 0 ) )
+    explicit ALTIUM_VERTICE( const VECTOR2I& aPosition ) :
+            isRound( false ),
+            radius( 0 ),
+            startangle( 0. ),
+            endangle( 0. ),
+            position( aPosition ),
+            center( VECTOR2I( 0, 0 ) )
     {
     }
 
     explicit ALTIUM_VERTICE( bool aIsRound, int32_t aRadius, double aStartAngle, double aEndAngle,
-                             const VECTOR2I aPosition, const VECTOR2I aCenter )
-            : isRound( aIsRound ),
-              radius( aRadius ),
-              startangle( aStartAngle ),
-              endangle( aEndAngle ),
-              position( aPosition ),
-              center( aCenter )
+                             const VECTOR2I aPosition, const VECTOR2I aCenter ) :
+            isRound( aIsRound ),
+            radius( aRadius ),
+            startangle( aStartAngle ),
+            endangle( aEndAngle ),
+            position( aPosition ),
+            center( aCenter )
     {
     }
 };
@@ -270,24 +270,24 @@ struct ALTIUM_VERTICE
  *                   the KiCad int range.  Those are clamps rather than places, and an outline
  *                   built from one spans the whole coordinate space.
  */
-void altium_parse_polygons( std::map<wxString, wxString>& aProps,
-                            std::vector<ALTIUM_VERTICE>& aVertices, int* aDiscarded = nullptr );
+void altium_parse_polygons( std::map<wxString, wxString>& aProps, std::vector<ALTIUM_VERTICE>& aVertices,
+                            int* aDiscarded = nullptr );
 
 
 enum class ALTIUM_LAYER : uint32_t
 {
     UNKNOWN = 0,
 
-    TOP_LAYER    = 1,
-    MID_LAYER_1  = 2,
-    MID_LAYER_2  = 3,
-    MID_LAYER_3  = 4,
-    MID_LAYER_4  = 5,
-    MID_LAYER_5  = 6,
-    MID_LAYER_6  = 7,
-    MID_LAYER_7  = 8,
-    MID_LAYER_8  = 9,
-    MID_LAYER_9  = 10,
+    TOP_LAYER = 1,
+    MID_LAYER_1 = 2,
+    MID_LAYER_2 = 3,
+    MID_LAYER_3 = 4,
+    MID_LAYER_4 = 5,
+    MID_LAYER_5 = 6,
+    MID_LAYER_6 = 7,
+    MID_LAYER_7 = 8,
+    MID_LAYER_8 = 9,
+    MID_LAYER_9 = 10,
     MID_LAYER_10 = 11,
     MID_LAYER_11 = 12,
     MID_LAYER_12 = 13,
@@ -311,22 +311,22 @@ enum class ALTIUM_LAYER : uint32_t
     MID_LAYER_30 = 31,
     BOTTOM_LAYER = 32,
 
-    TOP_OVERLAY    = 33,
+    TOP_OVERLAY = 33,
     BOTTOM_OVERLAY = 34,
-    TOP_PASTE      = 35,
-    BOTTOM_PASTE   = 36,
-    TOP_SOLDER     = 37,
-    BOTTOM_SOLDER  = 38,
+    TOP_PASTE = 35,
+    BOTTOM_PASTE = 36,
+    TOP_SOLDER = 37,
+    BOTTOM_SOLDER = 38,
 
-    INTERNAL_PLANE_1  = 39,
-    INTERNAL_PLANE_2  = 40,
-    INTERNAL_PLANE_3  = 41,
-    INTERNAL_PLANE_4  = 42,
-    INTERNAL_PLANE_5  = 43,
-    INTERNAL_PLANE_6  = 44,
-    INTERNAL_PLANE_7  = 45,
-    INTERNAL_PLANE_8  = 46,
-    INTERNAL_PLANE_9  = 47,
+    INTERNAL_PLANE_1 = 39,
+    INTERNAL_PLANE_2 = 40,
+    INTERNAL_PLANE_3 = 41,
+    INTERNAL_PLANE_4 = 42,
+    INTERNAL_PLANE_5 = 43,
+    INTERNAL_PLANE_6 = 44,
+    INTERNAL_PLANE_7 = 45,
+    INTERNAL_PLANE_8 = 46,
+    INTERNAL_PLANE_9 = 47,
     INTERNAL_PLANE_10 = 48,
     INTERNAL_PLANE_11 = 49,
     INTERNAL_PLANE_12 = 50,
@@ -335,18 +335,18 @@ enum class ALTIUM_LAYER : uint32_t
     INTERNAL_PLANE_15 = 53,
     INTERNAL_PLANE_16 = 54,
 
-    DRILL_GUIDE    = 55,
+    DRILL_GUIDE = 55,
     KEEP_OUT_LAYER = 56,
 
-    MECHANICAL_1  = 57,
-    MECHANICAL_2  = 58,
-    MECHANICAL_3  = 59,
-    MECHANICAL_4  = 60,
-    MECHANICAL_5  = 61,
-    MECHANICAL_6  = 62,
-    MECHANICAL_7  = 63,
-    MECHANICAL_8  = 64,
-    MECHANICAL_9  = 65,
+    MECHANICAL_1 = 57,
+    MECHANICAL_2 = 58,
+    MECHANICAL_3 = 59,
+    MECHANICAL_4 = 60,
+    MECHANICAL_5 = 61,
+    MECHANICAL_6 = 62,
+    MECHANICAL_7 = 63,
+    MECHANICAL_8 = 64,
+    MECHANICAL_9 = 65,
     MECHANICAL_10 = 66,
     MECHANICAL_11 = 67,
     MECHANICAL_12 = 68,
@@ -355,51 +355,51 @@ enum class ALTIUM_LAYER : uint32_t
     MECHANICAL_15 = 71,
     MECHANICAL_16 = 72,
 
-    DRILL_DRAWING     = 73,
-    MULTI_LAYER       = 74,
-    CONNECTIONS       = 75,
-    BACKGROUND        = 76,
+    DRILL_DRAWING = 73,
+    MULTI_LAYER = 74,
+    CONNECTIONS = 75,
+    BACKGROUND = 76,
     DRC_ERROR_MARKERS = 77,
-    SELECTIONS        = 78,
-    VISIBLE_GRID_1    = 79,
-    VISIBLE_GRID_2    = 80,
-    PAD_HOLES         = 81,
-    VIA_HOLES         = 82,
+    SELECTIONS = 78,
+    VISIBLE_GRID_1 = 79,
+    VISIBLE_GRID_2 = 80,
+    PAD_HOLES = 81,
+    VIA_HOLES = 82,
 
     // V7 format layers
     V7_START = 0x01000000,
 
-    V7_COPPER_BASE  = 0x01000000,
-    V7_TOP_LAYER    = V7_COPPER_BASE + 1,
+    V7_COPPER_BASE = 0x01000000,
+    V7_TOP_LAYER = V7_COPPER_BASE + 1,
     V7_BOTTOM_LAYER = V7_COPPER_BASE + 65535,
 
     V7_MECHANICAL_BASE = 0x01020000,
-    V7_MECHANICAL_1    = V7_MECHANICAL_BASE + 1,
-    V7_MECHANICAL_17   = V7_MECHANICAL_BASE + 17,
+    V7_MECHANICAL_1 = V7_MECHANICAL_BASE + 1,
+    V7_MECHANICAL_17 = V7_MECHANICAL_BASE + 17,
     V7_MECHANICAL_LAST = V7_MECHANICAL_BASE + 65535,
 
     // V8 format layers
-    V8_OTHER_BASE         = 0x01030000,
-    V8_TOP_OVERLAY        = V8_OTHER_BASE + 6,
-    V8_BOTTOM_OVERLAY     = V8_OTHER_BASE + 7,
-    V8_TOP_PASTE          = V8_OTHER_BASE + 8,
-    V8_BOTTOM_PASTE       = V8_OTHER_BASE + 9,
-    V8_TOP_SOLDER         = V8_OTHER_BASE + 10,
-    V8_BOTTOM_SOLDER      = V8_OTHER_BASE + 11,
-    V8_DRILL_GUIDE        = V8_OTHER_BASE + 12,
-    V8_KEEP_OUT_LAYER     = V8_OTHER_BASE + 13,
-    V8_DRILL_DRAWING      = V8_OTHER_BASE + 14,
-    V8_MULTI_LAYER        = V8_OTHER_BASE + 15,
-    V8_CONNECTIONS        = V8_OTHER_BASE + 16,
-    V8_BACKGROUND         = V8_OTHER_BASE + 17,
-    V8_DRC_ERROR_MARKERS  = V8_OTHER_BASE + 18,
-    V8_SELECTIONS         = V8_OTHER_BASE + 19,
-    V8_VISIBLE_GRID_1     = V8_OTHER_BASE + 20,
-    V8_VISIBLE_GRID_2     = V8_OTHER_BASE + 21,
-    V8_PAD_HOLES          = V8_OTHER_BASE + 22,
-    V8_VIA_HOLES          = V8_OTHER_BASE + 23,
-    V8_TOP_PAD_MASTER     = V8_OTHER_BASE + 24,
-    V8_BOTTOM_PAD_MASTER  = V8_OTHER_BASE + 25,
+    V8_OTHER_BASE = 0x01030000,
+    V8_TOP_OVERLAY = V8_OTHER_BASE + 6,
+    V8_BOTTOM_OVERLAY = V8_OTHER_BASE + 7,
+    V8_TOP_PASTE = V8_OTHER_BASE + 8,
+    V8_BOTTOM_PASTE = V8_OTHER_BASE + 9,
+    V8_TOP_SOLDER = V8_OTHER_BASE + 10,
+    V8_BOTTOM_SOLDER = V8_OTHER_BASE + 11,
+    V8_DRILL_GUIDE = V8_OTHER_BASE + 12,
+    V8_KEEP_OUT_LAYER = V8_OTHER_BASE + 13,
+    V8_DRILL_DRAWING = V8_OTHER_BASE + 14,
+    V8_MULTI_LAYER = V8_OTHER_BASE + 15,
+    V8_CONNECTIONS = V8_OTHER_BASE + 16,
+    V8_BACKGROUND = V8_OTHER_BASE + 17,
+    V8_DRC_ERROR_MARKERS = V8_OTHER_BASE + 18,
+    V8_SELECTIONS = V8_OTHER_BASE + 19,
+    V8_VISIBLE_GRID_1 = V8_OTHER_BASE + 20,
+    V8_VISIBLE_GRID_2 = V8_OTHER_BASE + 21,
+    V8_PAD_HOLES = V8_OTHER_BASE + 22,
+    V8_VIA_HOLES = V8_OTHER_BASE + 23,
+    V8_TOP_PAD_MASTER = V8_OTHER_BASE + 24,
+    V8_BOTTOM_PAD_MASTER = V8_OTHER_BASE + 25,
     V8_DRC_DETAIL_MARKERS = V8_OTHER_BASE + 26,
 };
 
@@ -683,10 +683,10 @@ struct ARULE6
     int preferredWidth = 0;
 
     // ALTIUM_RULE_KIND::ROUTING_VIAS
-    int width        = 0;
-    int minWidth     = 0;
-    int maxWidth     = 0;
-    int holeWidth    = 0;
+    int width = 0;
+    int minWidth = 0;
+    int maxWidth = 0;
+    int holeWidth = 0;
     int minHoleWidth = 0;
     int maxHoleWidth = 0;
 
@@ -700,10 +700,10 @@ struct ARULE6
     int pastemaskExpansion = 0;
 
     // ALTIUM_RULE_KIND::POLYGON_CONNECT
-    int32_t              polygonconnectAirgapwidth          = 0;
+    int32_t              polygonconnectAirgapwidth = 0;
     int32_t              polygonconnectReliefconductorwidth = 0;
-    int                  polygonconnectReliefentries        = 0;
-    ALTIUM_CONNECT_STYLE polygonconnectStyle                = ALTIUM_CONNECT_STYLE::UNKNOWN;
+    int                  polygonconnectReliefentries = 0;
+    ALTIUM_CONNECT_STYLE polygonconnectStyle = ALTIUM_CONNECT_STYLE::UNKNOWN;
 
     // TODO: implement different types of rules we need to parse
 
@@ -772,39 +772,39 @@ struct AARC6
 
 struct ACOMPONENTBODY6
 {
-    uint16_t             component = 0;
+    uint16_t component = 0;
 
-    wxString             body_name;
-    int                  kind             = 0;
-    int                  subpolyindex     = 0;
-    int                  unionindex       = 0;
-    int                  arc_resolution   = 0;
-    bool                 is_shape_based   = false;
-    int                  cavity_height    = 0;
-    int                  standoff_height  = 0;
-    int                  overall_height   = 0;
-    int                  body_projection  = 0;
-    int                  body_color_3d    = 0;
-    double               body_opacity_3d  = 0.0;
-    wxString             identifier;
-    wxString             texture;
-    int                  texture_center_x = 0;
-    int                  texture_center_y = 0;
-    int                  texture_size_x   = 0;
-    int                  texture_size_y   = 0;
-    int                  texture_rotation = 0;
+    wxString body_name;
+    int      kind = 0;
+    int      subpolyindex = 0;
+    int      unionindex = 0;
+    int      arc_resolution = 0;
+    bool     is_shape_based = false;
+    int      cavity_height = 0;
+    int      standoff_height = 0;
+    int      overall_height = 0;
+    int      body_projection = 0;
+    int      body_color_3d = 0;
+    double   body_opacity_3d = 0.0;
+    wxString identifier;
+    wxString texture;
+    int      texture_center_x = 0;
+    int      texture_center_y = 0;
+    int      texture_size_x = 0;
+    int      texture_size_y = 0;
+    int      texture_rotation = 0;
 
-    wxString             modelId;
-    wxString             modelChecksum;
-    bool                 modelIsEmbedded = false;
-    wxString             modelName;
-    int                  modelType       = 0;
-    int                  modelSource     = 0;
-    int                  modelSnapCount  = 0;
+    wxString modelId;
+    wxString modelChecksum;
+    bool     modelIsEmbedded = false;
+    wxString modelName;
+    int      modelType = 0;
+    int      modelSource = 0;
+    int      modelSnapCount = 0;
 
-    VECTOR3D             modelPosition;
-    VECTOR3D             modelRotation;
-    double               rotation = 0.0;
+    VECTOR3D modelPosition;
+    VECTOR3D modelRotation;
+    double   rotation = 0.0;
 
     explicit ACOMPONENTBODY6( ALTIUM_BINARY_PARSER& aReader );
 };
@@ -850,13 +850,13 @@ struct APAD6
 
     ALTIUM_PAD_MODE padmode;
 
-    double          direction;
-    bool            plated;
-    ALTIUM_MODE     pastemaskexpansionmode;
-    int32_t         pastemaskexpansionmanual;
-    ALTIUM_MODE     soldermaskexpansionmode;
-    int32_t         soldermaskexpansionmanual;
-    double          holerotation;
+    double      direction;
+    bool        plated;
+    ALTIUM_MODE pastemaskexpansionmode;
+    int32_t     pastemaskexpansionmanual;
+    ALTIUM_MODE soldermaskexpansionmode;
+    int32_t     soldermaskexpansionmanual;
+    double      holerotation;
 
     ALTIUM_LAYER tolayer;
     ALTIUM_LAYER fromlayer;
@@ -871,10 +871,10 @@ struct APAD6
 
 struct AVIA6
 {
-    bool is_locked          = false;
-    bool is_tent_top        = false;
-    bool is_tent_bottom     = false;
-    bool is_test_fab_top    = false;
+    bool is_locked = false;
+    bool is_tent_top = false;
+    bool is_tent_bottom = false;
+    bool is_test_fab_top = false;
     bool is_test_fab_bottom = false;
 
     uint16_t net = 0;
@@ -883,21 +883,21 @@ struct AVIA6
     VECTOR2I position;
     uint32_t pos_tolerance = 2147483640; // 2147483640 is N/A
     uint32_t neg_tolerance = 2147483640; // 2147483640 is N/A
-    uint32_t diameter      = 0;
-    uint32_t holesize      = 0;
+    uint32_t diameter = 0;
+    uint32_t holesize = 0;
 
-    int32_t  thermal_relief_airgap         = 0;
+    int32_t  thermal_relief_airgap = 0;
     uint32_t thermal_relief_conductorcount = 0;
     uint32_t thermal_relief_conductorwidth = 0;
 
-    int32_t soldermask_expansion_front  = 0;
-    int32_t soldermask_expansion_back   = 0;
+    int32_t soldermask_expansion_front = 0;
+    int32_t soldermask_expansion_back = 0;
     bool    soldermask_expansion_manual = false;
     bool    soldermask_expansion_linked = false;
 
     // When true, the manual solder mask expansion is measured outward from the hole edge rather
     // than from the via land (copper) edge.  Altium "Solder Mask Expansion From The Hole Edge".
-    bool    soldermask_expansion_from_hole = false;
+    bool soldermask_expansion_from_hole = false;
 
     ALTIUM_LAYER    layer_start;
     ALTIUM_LAYER    layer_end;
@@ -939,16 +939,16 @@ struct ATRACK6
 // tracks and arcs, keeping the parametric meander definition here.
 struct ASMARTUNION6
 {
-    int      unionindex = 0;
-    bool     is_tuning = false;
-    bool     is_diffpair = false;
+    int  unionindex = 0;
+    bool is_tuning = false;
+    bool is_diffpair = false;
 
-    int      style = 0;
-    int32_t  gap = 0;
-    int32_t  amplitude = 0;
-    int32_t  minamplitude = 0;
-    double   mitterradiusratio = 0.0;
-    bool     singleside = false;
+    int     style = 0;
+    int32_t gap = 0;
+    int32_t amplitude = 0;
+    int32_t minamplitude = 0;
+    double  mitterradiusratio = 0.0;
+    bool    singleside = false;
 
     std::vector<VECTOR2I> baseline;
     std::vector<VECTOR2I> baselinecoupled;
@@ -971,25 +971,25 @@ struct ATEXT6
     ALTIUM_LAYER layer = ALTIUM_LAYER::UNKNOWN;
     uint16_t     component = 0;
 
-    VECTOR2I             position;
-    uint32_t             height       = 0;
-    double               rotation     = 0.0;
-    uint32_t             strokewidth  = 0;
-    STROKE_FONT_TYPE     strokefonttype;
+    VECTOR2I         position;
+    uint32_t         height = 0;
+    double           rotation = 0.0;
+    uint32_t         strokewidth = 0;
+    STROKE_FONT_TYPE strokefonttype;
 
-    bool isBold               = false;
-    bool isItalic             = false;
-    bool isMirrored           = false;
-    bool isInverted           = false;
-    bool isInvertedRect       = false;
-    bool isFrame              = false;
-    bool isOffsetBorder       = false;
+    bool isBold = false;
+    bool isItalic = false;
+    bool isMirrored = false;
+    bool isInverted = false;
+    bool isInvertedRect = false;
+    bool isFrame = false;
+    bool isOffsetBorder = false;
     bool isJustificationValid = false;
 
     uint32_t margin_border_width = 0;
-    uint32_t textbox_rect_width  = 0;
+    uint32_t textbox_rect_width = 0;
     uint32_t textbox_rect_height = 0;
-    uint32_t text_offset_width   = 0;
+    uint32_t text_offset_width = 0;
 
     // Justification only applies when there is a text box size specified
     // Then, the text is justified within the box
@@ -997,21 +997,21 @@ struct ATEXT6
 
     uint32_t widestring_index = 0;
 
-    bool isComment    = false;
+    bool isComment = false;
     bool isDesignator = false;
 
-    ALTIUM_TEXT_TYPE    fonttype;
-    wxString            fontname;
-    wxString            barcode_fontname;
+    ALTIUM_TEXT_TYPE fonttype;
+    wxString         fontname;
+    wxString         barcode_fontname;
 
     // Barcode specific parameters
-    VECTOR2I            barcode_margin     = VECTOR2I( 0, 0 );
-    ALTIUM_BARCODE_TYPE barcode_type       = ALTIUM_BARCODE_TYPE::CODE39;
-    bool                barcode_inverted   = false;
+    VECTOR2I            barcode_margin = VECTOR2I( 0, 0 );
+    ALTIUM_BARCODE_TYPE barcode_type = ALTIUM_BARCODE_TYPE::CODE39;
+    bool                barcode_inverted = false;
     wxString            barcode_name;
-    bool                barcode_show_text  = false;
+    bool                barcode_show_text = false;
 
-    wxString            text;
+    wxString text;
 
     explicit ATEXT6( ALTIUM_BINARY_PARSER& aReader, std::map<uint32_t, wxString>& aStringTable );
 };
@@ -1070,8 +1070,8 @@ const ARULE6* selectAltiumPolygonRule( const std::vector<ARULE6>& aRulesByPriori
  * @param aMaskExpansion solder mask expansion for this side (KiCad nm, may be negative)
  * @param aLandDiameter  via land (copper) diameter for this side (KiCad nm)
  */
-bool altiumViaSideIsTented( bool aTentFlag, bool aManual, bool aFromHole, uint32_t aHoleSize,
-                            int32_t aMaskExpansion, int aLandDiameter );
+bool altiumViaSideIsTented( bool aTentFlag, bool aManual, bool aFromHole, uint32_t aHoleSize, int32_t aMaskExpansion,
+                            int aLandDiameter );
 
 
 /**

@@ -55,7 +55,7 @@ public:
      */
     VECTOR2I GetValue();
 
-	void ResetValues( wxCommandEvent& event ) override;
+    void ResetValues( wxCommandEvent& event ) override;
 
 private:
     UNIT_BINDER m_unit_binder_x;

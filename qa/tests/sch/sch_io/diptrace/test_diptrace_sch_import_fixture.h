@@ -271,11 +271,11 @@ struct DIPTRACE_SCH_IMPORT_FIXTURE
                 {
                     switch( pin->GetOrientation() )
                     {
-                    case PIN_ORIENTATION::PIN_LEFT:  aLeft++;  break;
+                    case PIN_ORIENTATION::PIN_LEFT: aLeft++; break;
                     case PIN_ORIENTATION::PIN_RIGHT: aRight++; break;
-                    case PIN_ORIENTATION::PIN_UP:    aUp++;    break;
-                    case PIN_ORIENTATION::PIN_DOWN:  aDown++;  break;
-                    default:                                   break;
+                    case PIN_ORIENTATION::PIN_UP: aUp++; break;
+                    case PIN_ORIENTATION::PIN_DOWN: aDown++; break;
+                    default: break;
                     }
                 }
 

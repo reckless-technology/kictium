@@ -39,16 +39,16 @@
 #endif
 
 
-wxDEFINE_EVENT( KIEVT_SHOW_INFOBAR,    wxCommandEvent );
+wxDEFINE_EVENT( KIEVT_SHOW_INFOBAR, wxCommandEvent );
 wxDEFINE_EVENT( KIEVT_DISMISS_INFOBAR, wxCommandEvent );
 
 BEGIN_EVENT_TABLE( WX_INFOBAR, wxInfoBarGeneric )
-    EVT_COMMAND( wxID_ANY, KIEVT_SHOW_INFOBAR,    WX_INFOBAR::onShowInfoBar )
-    EVT_COMMAND( wxID_ANY, KIEVT_DISMISS_INFOBAR, WX_INFOBAR::onDismissInfoBar )
+EVT_COMMAND( wxID_ANY, KIEVT_SHOW_INFOBAR, WX_INFOBAR::onShowInfoBar )
+EVT_COMMAND( wxID_ANY, KIEVT_DISMISS_INFOBAR, WX_INFOBAR::onDismissInfoBar )
 
-    EVT_SYS_COLOUR_CHANGED( WX_INFOBAR::onThemeChange )
-    EVT_BUTTON( ID_CLOSE_INFOBAR, WX_INFOBAR::onCloseButton )
-    EVT_TIMER(  ID_CLOSE_INFOBAR, WX_INFOBAR::onTimer )
+EVT_SYS_COLOUR_CHANGED( WX_INFOBAR::onThemeChange )
+EVT_BUTTON( ID_CLOSE_INFOBAR, WX_INFOBAR::onCloseButton )
+EVT_TIMER( ID_CLOSE_INFOBAR, WX_INFOBAR::onTimer )
 END_EVENT_TABLE()
 
 
@@ -77,16 +77,16 @@ static wxWindow* overlayParent( wxWindow* aParent, bool aOverlay )
 }
 
 
-WX_INFOBAR::WX_INFOBAR( wxWindow* aParent, wxWindowID aWinid, bool aOverlay )
-        : wxInfoBarGeneric( overlayParent( aParent, aOverlay ), aWinid ),
-          m_showTime( 0 ),
-          m_updateLock( false ),
-          m_overlay( aOverlay ),
-          m_anchor( aParent ),
-          m_showTimer( nullptr ),
-          m_type( MESSAGE_TYPE::GENERIC ),
-          m_buttonArea( nullptr ),
-          m_messageText( nullptr )
+WX_INFOBAR::WX_INFOBAR( wxWindow* aParent, wxWindowID aWinid, bool aOverlay ) :
+        wxInfoBarGeneric( overlayParent( aParent, aOverlay ), aWinid ),
+        m_showTime( 0 ),
+        m_updateLock( false ),
+        m_overlay( aOverlay ),
+        m_anchor( aParent ),
+        m_showTimer( nullptr ),
+        m_type( MESSAGE_TYPE::GENERIC ),
+        m_buttonArea( nullptr ),
+        m_messageText( nullptr )
 {
     m_showTimer = new wxTimer( this, ID_CLOSE_INFOBAR );
 
@@ -111,7 +111,7 @@ WX_INFOBAR::WX_INFOBAR( wxWindow* aParent, wxWindowID aWinid, bool aOverlay )
 
     // The bitmap gets cutoff sometimes with the default size, so force it to be the same
     // height as the infobar.
-    wxSizer* sizer    = GetSizer();
+    wxSizer* sizer = GetSizer();
     wxSize   iconSize = wxArtProvider::GetSizeHint( wxART_BUTTON );
 
 #ifdef __WXMSW__
@@ -189,8 +189,7 @@ void WX_INFOBAR::QueueDismiss()
 }
 
 
-void WX_INFOBAR::ShowMessageFor( const wxString& aMessage, int aTime, int aFlags,
-                                 MESSAGE_TYPE aType )
+void WX_INFOBAR::ShowMessageFor( const wxString& aMessage, int aTime, int aFlags, MESSAGE_TYPE aType )
 {
     // Don't do anything if we requested the UI update
     if( m_updateLock )
@@ -259,7 +258,7 @@ void WX_INFOBAR::Dismiss()
     refreshParent();
 
     if( m_callback )
-        (*m_callback)();
+        ( *m_callback )();
 
     m_updateLock = false;
 }
@@ -356,30 +355,29 @@ void WX_INFOBAR::onSize( wxSizeEvent& aEvent )
 
 void WX_INFOBAR::doSize()
 {
-    int barWidth = GetSize().GetWidth();
+    int      barWidth = GetSize().GetWidth();
     wxSizer* sizer = GetSizer();
 
     if( !sizer )
         return;
 
-    // wx3.3 moved the sizer we previously wanted deeper into sizers...
-    // do we actually still need this for wx3.3?
-    #if wxCHECK_VERSION( 3, 3, 0 )
+// wx3.3 moved the sizer we previously wanted deeper into sizers...
+// do we actually still need this for wx3.3?
+#if wxCHECK_VERSION( 3, 3, 0 )
     wxSizerItem* outerSizer = sizer->GetItem( (size_t) 0 );
     wxSizerItem* textSizer = nullptr;
 
-    if (outerSizer->IsSizer())
+    if( outerSizer->IsSizer() )
     {
         wxBoxSizer* innerSizer1 = dynamic_cast<wxBoxSizer*>( outerSizer->GetSizer() );
-        wxBoxSizer* innerSizer2 =
-                dynamic_cast<wxBoxSizer*>( innerSizer1->GetItem((size_t)0)->GetSizer() );
+        wxBoxSizer* innerSizer2 = dynamic_cast<wxBoxSizer*>( innerSizer1->GetItem( (size_t) 0 )->GetSizer() );
 
         if( innerSizer2 )
             textSizer = innerSizer2->GetItem( 1 );
     }
-    #else
+#else
     wxSizerItem* textSizer = sizer->GetItem( 1 );
-    #endif
+#endif
 
     if( textSizer )
     {
@@ -403,14 +401,14 @@ void WX_INFOBAR::doSize()
             // of a single line of text.  This assumes that two lines of text are larger
             // than the height of the icon for the bar.
             textCtrl->Wrap( -1 );
-            wxString wrapped_text = textCtrl->GetLabel();
-            int line_count = wrapped_text.Freq( '\n' ) + 1;
-            int txt_h, txt_v;
+            wxString   wrapped_text = textCtrl->GetLabel();
+            int        line_count = wrapped_text.Freq( '\n' ) + 1;
+            int        txt_h, txt_v;
             wxWindowDC dc( textCtrl );
             dc.GetTextExtent( wxT( "Xp" ), &txt_h, &txt_v );
 
-            int      height = txt_v * line_count;
-            int      margins = txt_v - 1;
+            int height = txt_v * line_count;
+            int margins = txt_v - 1;
             SetMinSize( wxSize( GetSize().GetWidth(), height + margins ) );
 
             textCtrl->Wrap( -1 );
@@ -508,7 +506,7 @@ void WX_INFOBAR::AddButton( wxButton* aButton )
 }
 
 
-void WX_INFOBAR::AddLink(const wxString& aLinkText, const std::function<void(wxHyperlinkEvent&)>& aFn )
+void WX_INFOBAR::AddLink( const wxString& aLinkText, const std::function<void( wxHyperlinkEvent& )>& aFn )
 {
     wxSizer*         sizer = GetSizer();
     wxHyperlinkCtrl* button = new wxHyperlinkCtrl( this, wxID_ANY, aLinkText, wxEmptyString );
@@ -591,9 +589,9 @@ void WX_INFOBAR::onTimer( wxTimerEvent& aEvent [[maybe_unused]] )
 }
 
 
-EDA_INFOBAR_PANEL::EDA_INFOBAR_PANEL( wxWindow* aParent, wxWindowID aId, const wxPoint& aPos,
-                                      const wxSize& aSize, long aStyle, const wxString& aName )
-         : wxPanel( aParent, aId, aPos, aSize, aStyle, aName )
+EDA_INFOBAR_PANEL::EDA_INFOBAR_PANEL( wxWindow* aParent, wxWindowID aId, const wxPoint& aPos, const wxSize& aSize,
+                                      long aStyle, const wxString& aName ) :
+        wxPanel( aParent, aId, aPos, aSize, aStyle, aName )
 {
     m_mainSizer = new wxFlexGridSizer( 1, 0, 0 );
 
@@ -660,13 +658,13 @@ void INFOBAR_REPORTER::Finalize()
     switch( m_severity )
     {
     case RPT_SEVERITY_UNDEFINED: icon = wxICON_INFORMATION; break;
-    case RPT_SEVERITY_INFO:      icon = wxICON_INFORMATION; break;
-    case RPT_SEVERITY_EXCLUSION: icon = wxICON_WARNING;     break;
-    case RPT_SEVERITY_ACTION:    icon = wxICON_WARNING;     break;
-    case RPT_SEVERITY_WARNING:   icon = wxICON_WARNING;     break;
-    case RPT_SEVERITY_ERROR:     icon = wxICON_ERROR;       break;
-    case RPT_SEVERITY_IGNORE:    icon = wxICON_INFORMATION; break;
-    case RPT_SEVERITY_DEBUG:     icon = wxICON_INFORMATION; break;
+    case RPT_SEVERITY_INFO: icon = wxICON_INFORMATION; break;
+    case RPT_SEVERITY_EXCLUSION: icon = wxICON_WARNING; break;
+    case RPT_SEVERITY_ACTION: icon = wxICON_WARNING; break;
+    case RPT_SEVERITY_WARNING: icon = wxICON_WARNING; break;
+    case RPT_SEVERITY_ERROR: icon = wxICON_ERROR; break;
+    case RPT_SEVERITY_IGNORE: icon = wxICON_INFORMATION; break;
+    case RPT_SEVERITY_DEBUG: icon = wxICON_INFORMATION; break;
     }
 
     if( m_message->EndsWith( wxS( "\n" ) ) )

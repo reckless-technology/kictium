@@ -35,7 +35,7 @@
 
 
 ACTION_MANAGER::ACTION_MANAGER( TOOL_MANAGER* aToolManager ) :
-    m_toolMgr( aToolManager )
+        m_toolMgr( aToolManager )
 {
     // Register known actions
     std::list<TOOL_ACTION*>& actionList = GetActionList();
@@ -45,19 +45,20 @@ ACTION_MANAGER::ACTION_MANAGER( TOOL_MANAGER* aToolManager ) :
         if( action->m_id == -1 )
             action->m_id = MakeActionId( action->m_name );
 
-        int         groupID   = 0;
+        int         groupID = 0;
         std::string groupName = "none";
 
         std::optional<TOOL_ACTION_GROUP> group = action->GetActionGroup();
 
         if( group.has_value() )
         {
-            groupID   = group.value().GetGroupID();
+            groupID = group.value().GetGroupID();
             groupName = group.value().GetName();
         }
 
-        wxLogTrace( kicadTraceToolStack, "ACTION_MANAGER::ACTION_MANAGER: Registering action %s with ID %d, UI ID %d, "
-                                         "group %s(%d), toolbar state %s",
+        wxLogTrace( kicadTraceToolStack,
+                    "ACTION_MANAGER::ACTION_MANAGER: Registering action %s with ID %d, UI ID %d, "
+                    "group %s(%d), toolbar state %s",
                     action->m_name, action->m_id, action->GetUIId(), groupName, groupID,
                     action->m_toolbarState.to_string() );
 
@@ -262,8 +263,8 @@ bool ACTION_MANAGER::RunHotKey( int aHotKey ) const
                 runAction = aCond->GetHotkeyCondition()( sel );
 
             wxLogTrace( kicadTraceToolStack, wxS( "ACTION_MANAGER::RunHotKey %s global action: %s for hotkey %s" ),
-                        runAction ? wxS( "Running" ) : wxS( "Not running" ),
-                        act->GetName(), KeyNameFromKeyCode( aHotKey ) );
+                        runAction ? wxS( "Running" ) : wxS( "Not running" ), act->GetName(),
+                        KeyNameFromKeyCode( aHotKey ) );
 
             if( runAction && m_toolMgr->RunAction( *act ) )
                 return true;
@@ -345,11 +346,9 @@ std::string ACTION_MANAGER::FrameNamespacePrefix( FRAME_T aFrameType )
 
     case FRAME_PL_EDITOR: return "dws.";
 
-    case KICAD_MAIN_FRAME_T:
-        return "kicad.";
+    case KICAD_MAIN_FRAME_T: return "kicad.";
 
-    default:
-        return "";
+    default: return "";
     }
 }
 
@@ -431,13 +430,13 @@ void ACTION_MANAGER::UpdateHotKeys( bool aFullUpdate )
     {
         TOOL_ACTION* action = ii.second;
         int          hotkey = 0;
-        int          alt    = 0;
+        int          alt = 0;
 
         if( aFullUpdate )
             processHotKey( action, legacyHotKeyMap, defaultLayer, userHotKeyMap, editorScope );
 
         hotkey = action->GetHotKey();
-        alt    = action->GetHotKeyAlt();
+        alt = action->GetHotKeyAlt();
 
         if( hotkey > 0 )
             m_actionHotKeys[hotkey].push_back( action );

@@ -51,14 +51,14 @@ std::vector<std::string> SPICE_GENERATOR_IBIS::CurrentNames( const SPICE_ITEM& a
 }
 
 
-std::string SPICE_GENERATOR_IBIS::IbisDevice( const SPICE_ITEM& aItem, SCHEMATIC* aSchematic,
-                                              const wxString& aCacheDir, REPORTER& aReporter ) const
+std::string SPICE_GENERATOR_IBIS::IbisDevice( const SPICE_ITEM& aItem, SCHEMATIC* aSchematic, const wxString& aCacheDir,
+                                              REPORTER& aReporter ) const
 {
     std::string ibisLibFilename = GetFieldValue( &aItem.fields, SIM_LIBRARY::LIBRARY_FIELD, true, 0 );
-    std::string ibisCompName    = GetFieldValue( &aItem.fields, SIM_LIBRARY::NAME_FIELD, true, 0  );
-    std::string ibisPinName     = GetFieldValue( &aItem.fields, SIM_LIBRARY_IBIS::PIN_FIELD, true, 0 );
-    std::string ibisModelName   = GetFieldValue( &aItem.fields, SIM_LIBRARY_IBIS::MODEL_FIELD, true, 0 );
-    bool        diffMode        = GetFieldValue( &aItem.fields, SIM_LIBRARY_IBIS::DIFF_FIELD, true, 0 ) == "1";
+    std::string ibisCompName = GetFieldValue( &aItem.fields, SIM_LIBRARY::NAME_FIELD, true, 0 );
+    std::string ibisPinName = GetFieldValue( &aItem.fields, SIM_LIBRARY_IBIS::PIN_FIELD, true, 0 );
+    std::string ibisModelName = GetFieldValue( &aItem.fields, SIM_LIBRARY_IBIS::MODEL_FIELD, true, 0 );
+    bool        diffMode = GetFieldValue( &aItem.fields, SIM_LIBRARY_IBIS::DIFF_FIELD, true, 0 ) == "1";
 
     WX_STRING_REPORTER reporter;
     SIM_LIB_MGR        mgr( &aSchematic->Project() );
@@ -203,9 +203,7 @@ std::string SPICE_GENERATOR_IBIS::IbisDevice( const SPICE_ITEM& aItem, SCHEMATIC
         break;
     }
 
-    default:
-        wxFAIL_MSG( "Unknown IBIS model type" );
-        return "";
+    default: wxFAIL_MSG( "Unknown IBIS model type" ); return "";
     }
 
     return result;
@@ -226,11 +224,11 @@ SIM_MODEL_IBIS::SIM_MODEL_IBIS( TYPE aType ) :
 
     switch( aType )
     {
-    case SIM_MODEL::TYPE::KIBIS_DEVICE:      paramInfos = &device;     break;
-    case SIM_MODEL::TYPE::KIBIS_DRIVER_DC:   paramInfos = &dcDriver;   break;
+    case SIM_MODEL::TYPE::KIBIS_DEVICE: paramInfos = &device; break;
+    case SIM_MODEL::TYPE::KIBIS_DRIVER_DC: paramInfos = &dcDriver; break;
     case SIM_MODEL::TYPE::KIBIS_DRIVER_RECT: paramInfos = &rectDriver; break;
     case SIM_MODEL::TYPE::KIBIS_DRIVER_PRBS: paramInfos = &prbsDriver; break;
-    default:                                 wxFAIL;                   return;
+    default: wxFAIL; return;
     }
 
     for( const PARAM::INFO& paramInfo : *paramInfos )
@@ -518,8 +516,7 @@ std::vector<SIM_MODEL::PARAM::INFO> SIM_MODEL_IBIS::makeParamInfos( TYPE aType )
 
         break;
 
-    default:
-        break;
+    default: break;
     }
 
     return paramInfos;

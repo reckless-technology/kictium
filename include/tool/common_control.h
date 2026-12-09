@@ -32,11 +32,12 @@ class COMMON_CONTROL : public TOOL_INTERACTIVE
 {
 public:
     COMMON_CONTROL() :
-        TOOL_INTERACTIVE( "common.SuiteControl" ),
-        m_frame( nullptr )
-    { }
+            TOOL_INTERACTIVE( "common.SuiteControl" ),
+            m_frame( nullptr )
+    {
+    }
 
-    ~COMMON_CONTROL() override { }
+    ~COMMON_CONTROL() override {}
 
     /// @copydoc TOOL_BASE::Reset()
     void Reset( RESET_REASON aReason ) override;

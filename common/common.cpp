@@ -60,11 +60,10 @@ enum Bracket
 
 wxString ExpandTextVars( const wxString& aSource, const PROJECT* aProject, RESOLUTION_CONTEXT aContext )
 {
-    std::function<bool( wxString* )> projectResolver =
-            [&]( wxString* token ) -> bool
-            {
-                return aProject->TextVarResolver( token );
-            };
+    std::function<bool( wxString* )> projectResolver = [&]( wxString* token ) -> bool
+    {
+        return aProject->TextVarResolver( token );
+    };
 
     return ExpandTextVars( aSource, &projectResolver, aContext );
 }
@@ -303,10 +302,9 @@ wxString ExpandTextVars( const wxString& aSource, const std::function<bool( wxSt
                     }
                 }
 
-                if( aContext != FOR_ERC_DRC && (   token.StartsWith( wxS( "ERC_WARNING" ) )
-                                                || token.StartsWith( wxS( "ERC_ERROR" ) )
-                                                || token.StartsWith( wxS( "DRC_WARNING" ) )
-                                                || token.StartsWith( wxS( "DRC_ERROR" ) ) ) )
+                if( aContext != FOR_ERC_DRC
+                    && ( token.StartsWith( wxS( "ERC_WARNING" ) ) || token.StartsWith( wxS( "ERC_ERROR" ) )
+                         || token.StartsWith( wxS( "DRC_WARNING" ) ) || token.StartsWith( wxS( "DRC_ERROR" ) ) ) )
                 {
                     // Only show user-defined warnings/errors during ERC/DRC
                 }
@@ -372,8 +370,7 @@ namespace
 // BAZ picked up as a nested sibling.
 wxString walkRef( const wxString& aText, std::size_t& aPos, std::vector<TEXT_VAR_REF_KEY>& aOut );
 
-void collectRefsFrom( const wxString& aText, std::size_t aStart, std::size_t aEnd,
-                      std::vector<TEXT_VAR_REF_KEY>& aOut )
+void collectRefsFrom( const wxString& aText, std::size_t aStart, std::size_t aEnd, std::vector<TEXT_VAR_REF_KEY>& aOut )
 {
     for( std::size_t i = aStart; i < aEnd; ++i )
     {
@@ -422,7 +419,7 @@ void collectRefsFrom( const wxString& aText, std::size_t aStart, std::size_t aEn
 
 wxString walkRef( const wxString& aText, std::size_t& aPos, std::vector<TEXT_VAR_REF_KEY>& aOut )
 {
-    const std::size_t len   = aText.length();
+    const std::size_t len = aText.length();
     const std::size_t start = aPos;
     int               depth = 1;
 
@@ -463,7 +460,7 @@ wxString walkRef( const wxString& aText, std::size_t& aPos, std::vector<TEXT_VAR
     collectRefsFrom( partial, 0, partial.length(), aOut );
     return partial;
 }
-}
+} // namespace
 
 
 std::vector<TEXT_VAR_REF_KEY> ExtractTextVarReferences( const wxString& aSource )
@@ -481,12 +478,11 @@ std::vector<TEXT_VAR_REF_KEY> ExtractTextVarReferences( const wxString& aSource 
 
 wxString GetGeneratedFieldDisplayName( const wxString& aSource )
 {
-    std::function<bool( wxString* )> tokenExtractor =
-            [&]( wxString* token ) -> bool
-            {
-                *token = *token; // token value is the token name
-                return true;
-            };
+    std::function<bool( wxString* )> tokenExtractor = [&]( wxString* token ) -> bool
+    {
+        *token = *token; // token value is the token name
+        return true;
+    };
 
     return ExpandTextVars( aSource, &tokenExtractor, FOR_GUI );
 }
@@ -543,25 +539,24 @@ wxString KIwxExpandEnvVars( const wxString& str, const PROJECT* aProject, std::s
         return found;
     };
 
-    auto getVersionedEnvVar =
-            [&]( const wxString& aMatch, wxString& aResult ) -> bool
+    auto getVersionedEnvVar = [&]( const wxString& aMatch, wxString& aResult ) -> bool
+    {
+        for( const wxString& var : ENV_VAR::GetPredefinedEnvVars() )
+        {
+            if( var.Matches( aMatch ) )
             {
-                for( const wxString& var : ENV_VAR::GetPredefinedEnvVars() )
-                {
-                    if( var.Matches( aMatch ) )
-                    {
-                        wxString value;
+                wxString value;
 
-                        if( !readEnvironment( var, &value ) )
-                            continue;
+                if( !readEnvironment( var, &value ) )
+                    continue;
 
-                        aResult += value;
-                        return true;
-                    }
-                }
+                aResult += value;
+                return true;
+            }
+        }
 
-                return false;
-            };
+        return false;
+    };
 
     for( size_t n = 0; n < strlen; n++ )
     {
@@ -602,8 +597,7 @@ wxString KIwxExpandEnvVars( const wxString& str, const PROJECT* aProject, std::s
                         str_n = str[++n]; // skip the bracket
                         break;
 
-                    default:
-                        bracket = Bracket_None;
+                    default: bracket = Bracket_None;
                     }
                 }
 
@@ -627,10 +621,9 @@ wxString KIwxExpandEnvVars( const wxString& str, const PROJECT* aProject, std::s
 
             wxString strVarName( str.c_str() + n + 1, m - n - 1 );
 
-            if( controlChar == '$' && bracket == Bracket_Curly && (   strVarName == wxT( "DRC_WARNING" )
-                                                                   || strVarName == wxT( "DRC_ERROR" )
-                                                                   || strVarName == wxT( "ERC_WARNING" )
-                                                                   || strVarName == wxT( "ERC_ERROR" ) ) )
+            if( controlChar == '$' && bracket == Bracket_Curly
+                && ( strVarName == wxT( "DRC_WARNING" ) || strVarName == wxT( "DRC_ERROR" )
+                     || strVarName == wxT( "ERC_WARNING" ) || strVarName == wxT( "ERC_ERROR" ) ) )
             {
                 // These aren't environment variables; pass them through unchanged
                 strResult << controlChar << bracket << strVarName << str_m;
@@ -657,14 +650,12 @@ wxString KIwxExpandEnvVars( const wxString& str, const PROJECT* aProject, std::s
             // If the user has the older location defined, that will be matched
             // first above.  But if they do not, this will ensure that their board still
             // displays correctly
-            else if( strVarName.Contains( "KISYS3DMOD" )
-                     || ENV_VAR::IsVersionedEnvVar( strVarName, "3DMODEL_DIR" ) )
+            else if( strVarName.Contains( "KISYS3DMOD" ) || ENV_VAR::IsVersionedEnvVar( strVarName, "3DMODEL_DIR" ) )
             {
                 if( getVersionedEnvVar( "KICAD*_3DMODEL_DIR", strResult ) )
                     expanded = true;
             }
-            else if( strVarName == "KICAD_SYMBOL_DIR"
-                     || ENV_VAR::IsVersionedEnvVar( strVarName, "SYMBOL_DIR" ) )
+            else if( strVarName == "KICAD_SYMBOL_DIR" || ENV_VAR::IsVersionedEnvVar( strVarName, "SYMBOL_DIR" ) )
             {
                 if( getVersionedEnvVar( "KICAD*_SYMBOL_DIR", strResult ) )
                     expanded = true;
@@ -697,13 +688,12 @@ wxString KIwxExpandEnvVars( const wxString& str, const PROJECT* aProject, std::s
             // garbage path like "}/Device.kicad_sym" instead of the full unexpanded var.
             if( !expanded && bracket != Bracket_None )
             {
-                auto isVersionedWildcard =
-                        strVarName.Contains( wxT( "KISYS3DMOD" ) )
-                        || strVarName == wxT( "KICAD_SYMBOL_DIR" )
-                        || ENV_VAR::IsVersionedEnvVar( strVarName, wxT( "3DMODEL_DIR" ) )
-                        || ENV_VAR::IsVersionedEnvVar( strVarName, wxT( "SYMBOL_DIR" ) )
-                        || ENV_VAR::IsVersionedEnvVar( strVarName, wxT( "FOOTPRINT_DIR" ) )
-                        || ENV_VAR::IsVersionedEnvVar( strVarName, wxT( "3RD_PARTY" ) );
+                auto isVersionedWildcard = strVarName.Contains( wxT( "KISYS3DMOD" ) )
+                                           || strVarName == wxT( "KICAD_SYMBOL_DIR" )
+                                           || ENV_VAR::IsVersionedEnvVar( strVarName, wxT( "3DMODEL_DIR" ) )
+                                           || ENV_VAR::IsVersionedEnvVar( strVarName, wxT( "SYMBOL_DIR" ) )
+                                           || ENV_VAR::IsVersionedEnvVar( strVarName, wxT( "FOOTPRINT_DIR" ) )
+                                           || ENV_VAR::IsVersionedEnvVar( strVarName, wxT( "3RD_PARTY" ) );
 
                 if( isVersionedWildcard )
                 {
@@ -759,8 +749,7 @@ wxString KIwxExpandEnvVars( const wxString& str, const PROJECT* aProject, std::s
 
             KI_FALLTHROUGH;
 
-        default:
-            strResult += str_n;
+        default: strResult += str_n;
         }
     }
 
@@ -838,8 +827,7 @@ bool EnsureFileDirectoryExists( wxFileName* aTargetFullFileName, const wxString&
     {
         if( aReporter )
         {
-            msg.Printf( _( "Cannot make path '%s' absolute with respect to '%s'." ),
-                        aTargetFullFileName->GetPath(),
+            msg.Printf( _( "Cannot make path '%s' absolute with respect to '%s'." ), aTargetFullFileName->GetPath(),
                         baseFilePath );
             aReporter->Report( msg, RPT_SEVERITY_ERROR );
         }

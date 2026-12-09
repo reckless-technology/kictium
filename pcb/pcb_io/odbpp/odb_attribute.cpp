@@ -24,8 +24,7 @@
 
 
 size_t ATTR_MANAGER::GetTextIndex( std::unordered_map<std::string, size_t>&     aMap,
-                                   std::vector<std::pair<size_t, std::string>>& aVec,
-                                   const std::string&                           aText )
+                                   std::vector<std::pair<size_t, std::string>>& aVec, const std::string& aText )
 {
     if( aMap.count( aText ) )
     {

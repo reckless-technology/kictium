@@ -52,7 +52,7 @@ SIM_MODEL_L_MUTUAL::SIM_MODEL_L_MUTUAL() :
 const std::vector<SIM_MODEL::PARAM::INFO> SIM_MODEL_L_MUTUAL::makeParamInfos()
 {
     std::vector<PARAM::INFO> paramInfos;
-    PARAM::INFO paramInfo;
+    PARAM::INFO              paramInfo;
 
     paramInfo.name = "l1";
     paramInfo.type = SIM_VALUE::TYPE_STRING;

@@ -36,98 +36,97 @@ class wxWindow;
 
 namespace KIGFX
 {
-    /**
+/**
      * Type definition of the grid style.
      */
-    enum class GRID_STYLE
-    {
-        DOTS,       ///< Use dots for the grid
-        LINES,      ///< Use lines for the grid
-        SMALL_CROSS ///< Use small cross instead of dots for the grid
-    };
+enum class GRID_STYLE
+{
+    DOTS,       ///< Use dots for the grid
+    LINES,      ///< Use lines for the grid
+    SMALL_CROSS ///< Use small cross instead of dots for the grid
+};
 
-    enum class GAL_ANTIALIASING_MODE
-    {
-        AA_NONE,
-        AA_FAST,
-        AA_HIGHQUALITY,
-    };
+enum class GAL_ANTIALIASING_MODE
+{
+    AA_NONE,
+    AA_FAST,
+    AA_HIGHQUALITY,
+};
 
-    enum class GRID_SNAPPING
-    {
-        ALWAYS,
-        WITH_GRID,
-        NEVER
-    };
+enum class GRID_SNAPPING
+{
+    ALWAYS,
+    WITH_GRID,
+    NEVER
+};
 
-    enum class CROSS_HAIR_MODE : int
-    {
-        SMALL_CROSS,
-        FULLSCREEN_CROSS,
-        FULLSCREEN_DIAGONAL
-    };
+enum class CROSS_HAIR_MODE : int
+{
+    SMALL_CROSS,
+    FULLSCREEN_CROSS,
+    FULLSCREEN_DIAGONAL
+};
 
-    class GAL_DISPLAY_OPTIONS;
+class GAL_DISPLAY_OPTIONS;
 
-    class GAL_API GAL_DISPLAY_OPTIONS_OBSERVER
-    {
-    public:
-        virtual void OnGalDisplayOptionsChanged( const GAL_DISPLAY_OPTIONS& ) = 0;
+class GAL_API GAL_DISPLAY_OPTIONS_OBSERVER
+{
+public:
+    virtual void OnGalDisplayOptionsChanged( const GAL_DISPLAY_OPTIONS& ) = 0;
 
-    protected:
-        // Observer lifetimes aren't handled by base class pointer
-        virtual ~GAL_DISPLAY_OPTIONS_OBSERVER() {}
-    };
+protected:
+    // Observer lifetimes aren't handled by base class pointer
+    virtual ~GAL_DISPLAY_OPTIONS_OBSERVER() {}
+};
 
-    class GAL_API GAL_DISPLAY_OPTIONS : public UTIL::OBSERVABLE<GAL_DISPLAY_OPTIONS_OBSERVER>
-    {
-    public:
-        GAL_DISPLAY_OPTIONS();
+class GAL_API GAL_DISPLAY_OPTIONS : public UTIL::OBSERVABLE<GAL_DISPLAY_OPTIONS_OBSERVER>
+{
+public:
+    GAL_DISPLAY_OPTIONS();
 
-        virtual ~GAL_DISPLAY_OPTIONS()
-        {}
+    virtual ~GAL_DISPLAY_OPTIONS() {}
 
-        GAL_ANTIALIASING_MODE antialiasing_mode;
+    GAL_ANTIALIASING_MODE antialiasing_mode;
 
-        /// The grid style to draw the grid in
-        KIGFX::GRID_STYLE m_gridStyle;
+    /// The grid style to draw the grid in
+    KIGFX::GRID_STYLE m_gridStyle;
 
-        /// Snapping options for the grid
-        GRID_SNAPPING m_gridSnapping;
+    /// Snapping options for the grid
+    GRID_SNAPPING m_gridSnapping;
 
-        /// Thickness to render grid lines/dots
-        double m_gridLineWidth;
+    /// Thickness to render grid lines/dots
+    double m_gridLineWidth;
 
-        /// Minimum pixel distance between displayed grid lines
-        double m_gridMinSpacing;
+    /// Minimum pixel distance between displayed grid lines
+    double m_gridMinSpacing;
 
-        /// Whether or not to show major grid lines
-        bool m_gridShowMajor;
+    /// Whether or not to show major grid lines
+    bool m_gridShowMajor;
 
-        /// Every this-many-th grid line is a major one (2 to 100)
-        int m_gridMajorMultiplier;
+    /// Every this-many-th grid line is a major one (2 to 100)
+    int m_gridMajorMultiplier;
 
-        /// Whether or not to draw the coordinate system axes
-        bool m_axesEnabled;
+    /// Whether or not to draw the coordinate system axes
+    bool m_axesEnabled;
 
-        /// Crosshair drawing mode
-        CROSS_HAIR_MODE m_crossHairMode;
+    /// Crosshair drawing mode
+    CROSS_HAIR_MODE m_crossHairMode;
 
-        /// Force cursor display
-        bool m_forceDisplayCursor;
+    /// Force cursor display
+    bool m_forceDisplayCursor;
 
-        /// The pixel scale factor (>1 for hi-DPI scaled displays)
-        double m_scaleFactor;
+    /// The pixel scale factor (>1 for hi-DPI scaled displays)
+    double m_scaleFactor;
 
-        /// Face of the overlay text (see GAL::GetOverlayFont()); empty or "KiCad Font" for the built-in fonts
-        wxString m_overlayFontName;
+    /// Face of the overlay text (see GAL::GetOverlayFont()); empty or "KiCad Font" for the built-in fonts
+    wxString m_overlayFontName;
 
-        void SetCursorMode( CROSS_HAIR_MODE aMode ) { m_crossHairMode = aMode; }
+    void SetCursorMode( CROSS_HAIR_MODE aMode ) { m_crossHairMode = aMode; }
 
-        CROSS_HAIR_MODE GetCursorMode() const { return m_crossHairMode; }
+    CROSS_HAIR_MODE GetCursorMode() const { return m_crossHairMode; }
 
-        void NotifyChanged();
-    };
+    void NotifyChanged();
+};
 
 } // namespace KIGFX
 

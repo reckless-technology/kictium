@@ -69,9 +69,7 @@ CLI::FP_EXPORT_SVG_COMMAND::FP_EXPORT_SVG_COMMAND() :
             .help( UTF8STDSTR( _( ARG_CROSSOUT_DNP_FPS_ON_FAB_LAYERS_DESC ) ) )
             .flag();
 
-    m_argParser.add_argument( ARG_BLACKANDWHITE )
-            .help( UTF8STDSTR( _( ARG_BLACKANDWHITE_DESC ) ) )
-            .flag();
+    m_argParser.add_argument( ARG_BLACKANDWHITE ).help( UTF8STDSTR( _( ARG_BLACKANDWHITE_DESC ) ) ).flag();
 }
 
 

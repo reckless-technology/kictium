@@ -76,7 +76,7 @@ Quantity_Color ToQuantityColor( const SFVEC3F& aColor )
 void ApplyMaterial( const Handle( AIS_Triangulation ) & aPresentation, const SMATERIAL* aMaterial,
                     bool aHasVertexColors )
 {
-    const Handle( Prs3d_Drawer )& drawer = aPresentation->Attributes();
+    const Handle( Prs3d_Drawer ) & drawer = aPresentation->Attributes();
 
     drawer->SetupOwnShadingAspect();
 
@@ -120,8 +120,8 @@ Handle( AIS_Triangulation ) BuildS3DMeshPresentation( const S3DMODEL& aModel, co
         return {};
 
     const bool hasNormals = aMesh.m_Normals != nullptr;
-    Handle( Poly_Triangulation ) triangulation = new Poly_Triangulation(
-            static_cast<int>( aMesh.m_VertexSize ), triangleCount, false, hasNormals );
+    Handle( Poly_Triangulation ) triangulation =
+            new Poly_Triangulation( static_cast<int>( aMesh.m_VertexSize ), triangleCount, false, hasNormals );
 
     for( unsigned int vertex = 0; vertex < aMesh.m_VertexSize; ++vertex )
     {
@@ -130,8 +130,7 @@ Handle( AIS_Triangulation ) BuildS3DMeshPresentation( const S3DMODEL& aModel, co
         if( !std::isfinite( position.x ) || !std::isfinite( position.y ) || !std::isfinite( position.z ) )
             return {};
 
-        triangulation->SetNode( static_cast<int>( vertex + 1 ),
-                                gp_Pnt( position.x, position.y, position.z ) );
+        triangulation->SetNode( static_cast<int>( vertex + 1 ), gp_Pnt( position.x, position.y, position.z ) );
 
         if( hasNormals )
         {
@@ -139,8 +138,7 @@ Handle( AIS_Triangulation ) BuildS3DMeshPresentation( const S3DMODEL& aModel, co
             const double   lengthSquared = normal.x * normal.x + normal.y * normal.y + normal.z * normal.z;
 
             if( lengthSquared > 0.0 && std::isfinite( lengthSquared ) )
-                triangulation->SetNormal( static_cast<int>( vertex + 1 ),
-                                          gp_Dir( normal.x, normal.y, normal.z ) );
+                triangulation->SetNormal( static_cast<int>( vertex + 1 ), gp_Dir( normal.x, normal.y, normal.z ) );
             else
                 triangulation->SetNormal( static_cast<int>( vertex + 1 ), gp_Dir( 0, 0, 1 ) );
         }
@@ -153,10 +151,9 @@ Handle( AIS_Triangulation ) BuildS3DMeshPresentation( const S3DMODEL& aModel, co
         if( !IsTriangleInRange( aMesh.m_FaceIdx, offset, aMesh.m_VertexSize ) )
             continue;
 
-        triangulation->SetTriangle(
-                triangle++, Poly_Triangle( static_cast<int>( aMesh.m_FaceIdx[offset] + 1 ),
-                                           static_cast<int>( aMesh.m_FaceIdx[offset + 1] + 1 ),
-                                           static_cast<int>( aMesh.m_FaceIdx[offset + 2] + 1 ) ) );
+        triangulation->SetTriangle( triangle++, Poly_Triangle( static_cast<int>( aMesh.m_FaceIdx[offset] + 1 ),
+                                                               static_cast<int>( aMesh.m_FaceIdx[offset + 1] + 1 ),
+                                                               static_cast<int>( aMesh.m_FaceIdx[offset + 2] + 1 ) ) );
     }
 
     Handle( AIS_Triangulation ) presentation = new AIS_Triangulation( triangulation );

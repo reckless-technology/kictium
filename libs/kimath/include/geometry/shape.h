@@ -57,20 +57,20 @@ static inline wxString SHAPE_TYPE_asString( SHAPE_TYPE a )
 {
     switch( a )
     {
-    case SH_RECT:              return wxT( "SH_RECT" );
-    case SH_SEGMENT:           return wxT( "SH_SEGMENT" );
-    case SH_LINE_CHAIN:        return wxT( "SH_LINE_CHAIN" );
-    case SH_CIRCLE:            return wxT( "SH_CIRCLE" );
-    case SH_SIMPLE:            return wxT( "SH_SIMPLE" );
-    case SH_POLY_SET:          return wxT( "SH_POLY_SET" );
-    case SH_COMPOUND:          return wxT( "SH_COMPOUND" );
-    case SH_ARC:               return wxT( "SH_ARC" );
-    case SH_NULL:              return wxT( "SH_NULL" );
+    case SH_RECT: return wxT( "SH_RECT" );
+    case SH_SEGMENT: return wxT( "SH_SEGMENT" );
+    case SH_LINE_CHAIN: return wxT( "SH_LINE_CHAIN" );
+    case SH_CIRCLE: return wxT( "SH_CIRCLE" );
+    case SH_SIMPLE: return wxT( "SH_SIMPLE" );
+    case SH_POLY_SET: return wxT( "SH_POLY_SET" );
+    case SH_COMPOUND: return wxT( "SH_COMPOUND" );
+    case SH_ARC: return wxT( "SH_ARC" );
+    case SH_NULL: return wxT( "SH_NULL" );
     case SH_POLY_SET_TRIANGLE: return wxT( "SH_POLY_SET_TRIANGLE" );
     case SH_ELLIPSE: return wxT( "SH_ELLIPSE" );
     }
 
-    return wxEmptyString;  // Just to quiet GCC.
+    return wxEmptyString; // Just to quiet GCC.
 }
 
 class SHAPE;
@@ -82,35 +82,26 @@ public:
      * Create an empty shape of type aType
      */
     SHAPE_BASE( SHAPE_TYPE aType ) :
-        m_type( aType )
-    {}
+            m_type( aType )
+    {
+    }
 
-    virtual ~SHAPE_BASE()
-    {}
+    virtual ~SHAPE_BASE() {}
 
     /**
      * Return the type of the shape.
      *
      * @retval the type
      */
-    SHAPE_TYPE Type() const
-    {
-        return m_type;
-    }
+    SHAPE_TYPE Type() const { return m_type; }
 
-    wxString TypeName() const
-    {
-        return SHAPE_TYPE_asString( m_type );
-    }
+    wxString TypeName() const { return SHAPE_TYPE_asString( m_type ); }
 
-    virtual bool HasIndexableSubshapes() const
-    {
-        return false;
-    }
+    virtual bool HasIndexableSubshapes() const { return false; }
 
     virtual size_t GetIndexableSubshapeCount() const { return 0; }
 
-    virtual void GetIndexableSubshapes( std::vector<const SHAPE*>& aSubshapes [[maybe_unused]] ) const { }
+    virtual void GetIndexableSubshapes( std::vector<const SHAPE*>& aSubshapes [[maybe_unused]] ) const {}
 
 protected:
     /// type of our shape
@@ -132,11 +123,11 @@ public:
      * Create an empty shape of type \a aType.
      */
     SHAPE( SHAPE_TYPE aType ) :
-        SHAPE_BASE( aType )
-    {}
+            SHAPE_BASE( aType )
+    {
+    }
 
-    virtual ~SHAPE()
-    {}
+    virtual ~SHAPE() {}
 
     /**
      * Return a dynamically allocated copy of the shape.
@@ -161,10 +152,7 @@ public:
      *
      * @retval true if null :-)
      */
-    bool IsNull() const
-    {
-        return m_type == SH_NULL;
-    }
+    bool IsNull() const { return m_type == SH_NULL; }
 
     /**
      * Check if the boundary of shape (this) lies closer to the point \a aP than \a aClearance,
@@ -296,7 +284,7 @@ public:
     virtual VECTOR2I GetStart() const { return {}; }
     virtual VECTOR2I GetEnd() const { return {}; }
 
-    virtual int GetWidth() const { return 0; }
+    virtual int  GetWidth() const { return 0; }
     virtual void SetWidth( int aWidth [[maybe_unused]] ) {}
 
     virtual void Move( const VECTOR2I& aVector ) = 0;
@@ -316,13 +304,11 @@ class SHAPE_LINE_CHAIN_BASE : public SHAPE
 {
 public:
     SHAPE_LINE_CHAIN_BASE( SHAPE_TYPE aType ) :
-        SHAPE( aType )
+            SHAPE( aType )
     {
     }
 
-    virtual ~SHAPE_LINE_CHAIN_BASE()
-    {
-    }
+    virtual ~SHAPE_LINE_CHAIN_BASE() {}
 
     /**
      * Check if point \a aP lies closer to us than \a aClearance.
@@ -373,17 +359,18 @@ public:
      */
     int EdgeContainingPoint( const VECTOR2I& aP, int aAccuracy = 0 ) const;
 
-    virtual const VECTOR2I GetPoint( int aIndex ) const   = 0;
+    virtual const VECTOR2I GetPoint( int aIndex ) const = 0;
     virtual const SEG      GetSegment( int aIndex ) const = 0;
-    virtual size_t         GetPointCount() const          = 0;
-    virtual size_t         GetSegmentCount() const        = 0;
-    virtual bool IsClosed() const = 0;
+    virtual size_t         GetPointCount() const = 0;
+    virtual size_t         GetSegmentCount() const = 0;
+    virtual bool           IsClosed() const = 0;
 
     virtual BOX2I* GetCachedBBox() const { return nullptr; }
 
     void TransformToPolygon( SHAPE_POLY_SET& aBuffer [[maybe_unused]], int aError [[maybe_unused]],
                              ERROR_LOC aErrorLoc [[maybe_unused]] ) const override
-    {}
+    {
+    }
 };
 
 #endif // __SHAPE_H

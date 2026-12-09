@@ -29,7 +29,8 @@
 #include "vrml2_faceset.h"
 
 
-WRL2SHAPE::WRL2SHAPE() : WRL2NODE()
+WRL2SHAPE::WRL2SHAPE() :
+        WRL2NODE()
 {
     appearance = nullptr;
     geometry = nullptr;
@@ -37,7 +38,8 @@ WRL2SHAPE::WRL2SHAPE() : WRL2NODE()
 }
 
 
-WRL2SHAPE::WRL2SHAPE( WRL2NODE* aParent ) : WRL2NODE()
+WRL2SHAPE::WRL2SHAPE( WRL2NODE* aParent ) :
+        WRL2NODE()
 {
     appearance = nullptr;
     geometry = nullptr;
@@ -107,10 +109,10 @@ bool WRL2SHAPE::AddRefNode( WRL2NODE* aNode )
 
     if( nullptr != geometry )
     {
-            wxLogTrace( traceVrmlPlugin,
-                        wxT( "%s:%s:%d\n"
-                             " * [INFO] bad file format; multiple geometry nodes." ),
-                        __FILE__, __FUNCTION__, __LINE__ );
+        wxLogTrace( traceVrmlPlugin,
+                    wxT( "%s:%s:%d\n"
+                         " * [INFO] bad file format; multiple geometry nodes." ),
+                    __FILE__, __FUNCTION__, __LINE__ );
 
         return false;
     }
@@ -181,12 +183,9 @@ bool WRL2SHAPE::checkNodeType( WRL2NODES aType )
     case WRL2NODES::WRL2_INDEXEDLINESET:
     case WRL2NODES::WRL2_POINTSET:
     case WRL2NODES::WRL2_SPHERE:
-    case WRL2NODES::WRL2_TEXT:
-        break;
+    case WRL2NODES::WRL2_TEXT: break;
 
-    default:
-        return false;
-        break;
+    default: return false; break;
     }
 
     return true;
@@ -201,8 +200,9 @@ bool WRL2SHAPE::Read( WRLPROC& proc, WRL2BASE* aTopNode )
 
     if( proc.eof() )
     {
-        wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                          " * [INFO] bad file format; unexpected eof %s." ),
+        wxLogTrace( traceVrmlPlugin,
+                    wxT( "%s:%s:%d\n"
+                         " * [INFO] bad file format; unexpected eof %s." ),
                     __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition() );
 
         return false;
@@ -231,9 +231,10 @@ bool WRL2SHAPE::Read( WRLPROC& proc, WRL2BASE* aTopNode )
 
         if( !proc.ReadName( glob ) )
         {
-            wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                              "%s" ),
-                        __FILE__, __FUNCTION__, __LINE__ , proc.GetError() );
+            wxLogTrace( traceVrmlPlugin,
+                        wxT( "%s:%s:%d\n"
+                             "%s" ),
+                        __FILE__, __FUNCTION__, __LINE__, proc.GetError() );
 
             return false;
         }
@@ -271,12 +272,11 @@ bool WRL2SHAPE::Read( WRLPROC& proc, WRL2BASE* aTopNode )
                         wxT( "%s:%s:%d\n"
                              " * [INFO] invalid Shape %s.\n"
                              " * [INFO] file: '%s'\n" ),
-                        __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(),
-                        proc.GetFileName() );
+                        __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(), proc.GetFileName() );
 
             return false;
         }
-    }   // while( true ) -- reading contents of Shape{}
+    } // while( true ) -- reading contents of Shape{}
 
     return true;
 }
@@ -293,12 +293,9 @@ SGNODE* WRL2SHAPE::TranslateToSG( SGNODE* aParent )
     {
     case WRL2NODES::WRL2_INDEXEDLINESET:
     case WRL2NODES::WRL2_POINTSET:
-    case WRL2NODES::WRL2_TEXT:
-        return nullptr;
-        break;
+    case WRL2NODES::WRL2_TEXT: return nullptr; break;
 
-    default:
-        break;
+    default: break;
     }
 
     wxLogTrace( traceVrmlPlugin,
@@ -309,7 +306,7 @@ SGNODE* WRL2SHAPE::TranslateToSG( SGNODE* aParent )
     bool vcolors = false;
 
     if( WRL2NODES::WRL2_INDEXEDFACESET == geometry->GetNodeType() )
-        vcolors = ((WRL2FACESET*)geometry)->HasColors();
+        vcolors = ( (WRL2FACESET*) geometry )->HasColors();
 
     // if there is no appearance, make use of the per vertex colors if available
     if( nullptr == appearance )
@@ -325,19 +322,18 @@ SGNODE* WRL2SHAPE::TranslateToSG( SGNODE* aParent )
 
     wxCHECK_MSG( aParent && ( ptype == S3D::SGTYPE_TRANSFORM ), nullptr,
                  wxString::Format( wxT( "Shape does not have a Transform parent (parent "
-                                        "ID: %d)." ), ptype ) );
+                                        "ID: %d)." ),
+                                   ptype ) );
 
     if( m_sgNode )
     {
         if( nullptr != aParent )
         {
-            if( nullptr == S3D::GetSGNodeParent( m_sgNode )
-                && !S3D::AddSGNodeChild( aParent, m_sgNode ) )
+            if( nullptr == S3D::GetSGNodeParent( m_sgNode ) && !S3D::AddSGNodeChild( aParent, m_sgNode ) )
             {
                 return nullptr;
             }
-            else if( aParent != S3D::GetSGNodeParent( m_sgNode )
-                     && !S3D::AddSGNodeRef( aParent, m_sgNode ) )
+            else if( aParent != S3D::GetSGNodeParent( m_sgNode ) && !S3D::AddSGNodeRef( aParent, m_sgNode ) )
             {
                 return nullptr;
             }

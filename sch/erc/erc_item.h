@@ -48,8 +48,7 @@ public:
      * SCH_SHEET_PATH context, if a context is available on the given SCH_MARKER or ERC_ITEM
      * targets.
      */
-    void GetValue( wxVariant& aVariant, wxDataViewItem const& aItem,
-                   unsigned int aCol ) const override;
+    void GetValue( wxVariant& aVariant, wxDataViewItem const& aItem, unsigned int aCol ) const override;
 };
 
 class ERC_ITEM : public RC_ITEM
@@ -102,10 +101,7 @@ public:
      * Sets the SCH_SHEET_PATH this ERC item is bound to
      * @param aSpecificSheet The SCH_SHEET_PATH containing the ERC violation
      */
-    void SetSheetSpecificPath( const SCH_SHEET_PATH& aSpecificSheet )
-    {
-        m_sheetSpecificPath = aSpecificSheet;
-    }
+    void SetSheetSpecificPath( const SCH_SHEET_PATH& aSpecificSheet ) { m_sheetSpecificPath = aSpecificSheet; }
 
     /**
      * Gets the SCH_SHEET_PATH this ERC item is bound to. Throws std::bad_optional_access if there
@@ -124,10 +120,7 @@ public:
      * schematics.
      * @param mainItemSheet the SCH_SHEET_PATH of the item causing the ERC violation
      */
-    void SetItemsSheetPaths( const SCH_SHEET_PATH& mainItemSheet )
-    {
-        m_mainItemSheet = mainItemSheet;
-    }
+    void SetItemsSheetPaths( const SCH_SHEET_PATH& mainItemSheet ) { m_mainItemSheet = mainItemSheet; }
 
     /**
      * Set the SCH_SHEET PATHs of the main and auxiliary items causing this ERC violation to (e.g.
@@ -187,8 +180,8 @@ protected:
 private:
     ERC_ITEM( int aErrorCode = 0, const wxString& aTitle = "", const wxString& aSettingsKey = "" )
     {
-        m_errorCode   = aErrorCode;
-        m_errorTitle  = aTitle;
+        m_errorCode = aErrorCode;
+        m_errorTitle = aTitle;
         m_settingsKey = aSettingsKey;
     }
 
@@ -293,4 +286,4 @@ private:
     mutable bool                                m_itemsBuilt = false;
 };
 
-#endif      // ERC_ITEM_H
+#endif // ERC_ITEM_H

@@ -66,7 +66,7 @@ void PNS_LOG_PLAYER::CreateRouter()
 const PNS_LOG_FILE::COMMIT_STATE PNS_LOG_PLAYER::GetRouterUpdatedItems()
 {
     PNS_LOG_FILE::COMMIT_STATE state;
-    std::vector<PNS::ITEM*> added, removed, heads;
+    std::vector<PNS::ITEM*>    added, removed, heads;
     m_router->GetUpdatedItems( removed, added, heads );
 
     //printf("a %d r %d\n", added.size(), removed.size() );
@@ -111,7 +111,7 @@ void PNS_LOG_PLAYER::ReplayLog( PNS_LOG_FILE* aLog, int, int aFrom, int aTo, boo
         if( eventIdx < aFrom || ( aTo >= 0 && eventIdx > aTo ) )
             continue;
 
-        auto  items = aLog->ItemsById( evt );
+        auto          items = aLog->ItemsById( evt );
         PNS::ITEM_SET ritems;
 
         ITEM* ritem = nullptr;
@@ -142,8 +142,8 @@ void PNS_LOG_PLAYER::ReplayLog( PNS_LOG_FILE* aLog, int, int aFrom, int aTo, boo
         {
         case LOGGER::EVT_START_ROUTE:
         {
-            wxString msg;
-            PNS::ITEM_SET auxItems;
+            wxString            msg;
+            PNS::ITEM_SET       auxItems;
             PNS::SIZES_SETTINGS sizes( evt.sizes );
             m_board->GetDesignSettings().m_UseConnectedTrackWidth = evt.useConnectedTrackWidth;
             m_iface->SetStartLayerFromPNS( routingLayer );
@@ -156,19 +156,14 @@ void PNS_LOG_PLAYER::ReplayLog( PNS_LOG_FILE* aLog, int, int aFrom, int aTo, boo
             for( int i = 1; i < ritems.Size(); i++ )
                 auxItems.Add( ritems[i] );
 
-            PROF_TIMER tmr("route-start");            
-            bool status = m_router->StartRouting( evt.p, ritem, routingLayer, auxItems );
+            PROF_TIMER tmr( "route-start" );
+            bool       status = m_router->StartRouting( evt.p, ritem, routingLayer, auxItems );
             tmr.Stop();
             double msecs = tmr.msecs();
 
-            msg = wxString::Format( wxT( "event [%d/%d]: route-start (%d, %d), layer %d, startitem %p status %d time %.0f ms" ),
-                                    eventIdx,
-                                    totalEvents,
-                                    evt.p.x, evt.p.y,
-                                    routingLayer,
-                                    ritem,
-                                    status ? 1 : 0,
-                                    msecs);
+            msg = wxString::Format(
+                    wxT( "event [%d/%d]: route-start (%d, %d), layer %d, startitem %p status %d time %.0f ms" ),
+                    eventIdx, totalEvents, evt.p.x, evt.p.y, routingLayer, ritem, status ? 1 : 0, msecs );
 
             m_debugDecorator->Message( msg );
             m_reporter->Report( msg );
@@ -187,20 +182,15 @@ void PNS_LOG_PLAYER::ReplayLog( PNS_LOG_FILE* aLog, int, int aFrom, int aTo, boo
             m_debugDecorator->NewStage( "drag-start", 0, PNSLOGINFO );
             m_viewTracker->SetStage( m_debugDecorator->GetStageCount() - 1 );
 
-        
 
-            PROF_TIMER tmr("drag-start");
+            PROF_TIMER tmr( "drag-start" );
             m_router->StartDragging( evt.p, ritems, 0 );
             tmr.Stop();
             double msecs = tmr.msecs();
 
 
-
-            wxString msg = wxString::Format( wxT( "event [%d/%d]: drag-start (%d, %d) time %.0f ms" ),
-                                             eventIdx,
-                                             totalEvents,
-                                             evt.p.x, evt.p.y,
-                                             msecs );
+            wxString msg = wxString::Format( wxT( "event [%d/%d]: drag-start (%d, %d) time %.0f ms" ), eventIdx,
+                                             totalEvents, evt.p.x, evt.p.y, msecs );
 
             m_debugDecorator->Message( msg );
             m_reporter->Report( msg );
@@ -213,9 +203,8 @@ void PNS_LOG_PLAYER::ReplayLog( PNS_LOG_FILE* aLog, int, int aFrom, int aTo, boo
             m_debugDecorator->NewStage( "fix", 0, PNSLOGINFO );
             m_viewTracker->SetStage( m_debugDecorator->GetStageCount() - 1 );
             bool rv = m_router->FixRoute( evt.p, ritem, false, false );
-            m_debugDecorator->Message( wxString::Format( wxT( "fix -> (%d, %d) ret %d" ),
-                                                         evt.p.x, evt.p.y,
-                                                         rv ? 1 : 0 ) );
+            m_debugDecorator->Message(
+                    wxString::Format( wxT( "fix -> (%d, %d) ret %d" ), evt.p.x, evt.p.y, rv ? 1 : 0 ) );
             break;
         }
 
@@ -234,16 +223,13 @@ void PNS_LOG_PLAYER::ReplayLog( PNS_LOG_FILE* aLog, int, int aFrom, int aTo, boo
             m_viewTracker->SetStage( m_debugDecorator->GetStageCount() - 1 );
 
 
-            PROF_TIMER tmr("drag-start");
-            bool ret = m_router->Move( evt.p, ritem );
+            PROF_TIMER tmr( "drag-start" );
+            bool       ret = m_router->Move( evt.p, ritem );
             tmr.Stop();
             double msecs = tmr.msecs();
 
-            wxString msg = wxString::Format( wxT( "event [%d/%d]: move (%d, %d) time %.0f ms" ),
-                                             eventIdx,
-                                             totalEvents,
-                                             evt.p.x, evt.p.y,
-                                             msecs );
+            wxString msg = wxString::Format( wxT( "event [%d/%d]: move (%d, %d) time %.0f ms" ), eventIdx, totalEvents,
+                                             evt.p.x, evt.p.y, msecs );
 
             m_debugDecorator->Message( msg );
             m_reporter->Report( msg );
@@ -255,7 +241,7 @@ void PNS_LOG_PLAYER::ReplayLog( PNS_LOG_FILE* aLog, int, int aFrom, int aTo, boo
         {
             m_debugDecorator->NewStage( "toggle-via", 0, PNSLOGINFO );
 
-             wxString msg = wxString::Format( wxT( "event [%d/%d]: toggle-via" ), eventIdx, totalEvents );
+            wxString msg = wxString::Format( wxT( "event [%d/%d]: toggle-via" ), eventIdx, totalEvents );
 
             m_debugDecorator->Message( msg );
             m_reporter->Report( msg );
@@ -334,7 +320,7 @@ void PNS_LOG_PLAYER::ReplayLog( PNS_LOG_FILE* aLog, int, int aFrom, int aTo, boo
         }
 
         std::vector<std::unique_ptr<PNS::ITEM>> myOwnedItems;
-        PNS_LOG_FILE::COMMIT_STATE routerCommitState;
+        PNS_LOG_FILE::COMMIT_STATE              routerCommitState;
         routerCommitState.m_addedItems = added;
         routerCommitState.m_removedIds = removedKIIDs;
         routerCommitState.m_heads = heads;
@@ -426,4 +412,3 @@ void PNS_LOG_VIEW_TRACKER::DisplayItem( const PNS::ITEM* aItem )
     m_vitems[m_currentStage].push_back( std::move( ent ) );
     //printf("DBG disp cur %d cnt %d\n", m_currentStage, m_vitems[m_currentStage].size() );
 }
-

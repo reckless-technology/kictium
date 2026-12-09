@@ -38,22 +38,13 @@ protected:
     {
         m_netclassFilterOpt->SetValue( true );
     }
-    void OnNetFilterSelect( wxCommandEvent& event [[maybe_unused]] )
-    {
-        m_netFilterOpt->SetValue( true );
-    }
-    void OnLayerFilterSelect( wxCommandEvent& event [[maybe_unused]] ) override
-    {
-        m_layerFilterOpt->SetValue( true );
-    }
+    void OnNetFilterSelect( wxCommandEvent& event [[maybe_unused]] ) { m_netFilterOpt->SetValue( true ); }
+    void OnLayerFilterSelect( wxCommandEvent& event [[maybe_unused]] ) override { m_layerFilterOpt->SetValue( true ); }
     void OnTrackWidthText( wxCommandEvent& aEvent [[maybe_unused]] ) override
     {
         m_filterByTrackWidth->SetValue( true );
     }
-    void OnViaSizeText( wxCommandEvent& aEvent [[maybe_unused]] ) override
-    {
-        m_filterByViaSize->SetValue( true );
-    }
+    void OnViaSizeText( wxCommandEvent& aEvent [[maybe_unused]] ) override { m_filterByViaSize->SetValue( true ); }
 
     void updateViasCheckbox();
 
@@ -75,8 +66,8 @@ private:
     BOARD*          m_brd;
     PCB_SELECTION   m_selection;
 
-    UNIT_BINDER     m_trackWidthFilter;
-    UNIT_BINDER     m_viaSizeFilter;
+    UNIT_BINDER m_trackWidthFilter;
+    UNIT_BINDER m_viaSizeFilter;
 
-    std::vector<BOARD_ITEM*>  m_items_changed;        // a list of modified items
+    std::vector<BOARD_ITEM*> m_items_changed; // a list of modified items
 };

@@ -22,14 +22,12 @@
 #include <widgets/app_progress_dialog.h>
 #include <widgets/wx_event_utils.h>
 
-APP_PROGRESS_DIALOG::APP_PROGRESS_DIALOG( const wxString& aTitle, const wxString& aMessage,
-                                          int aMaximum, wxWindow* aParent,
-                                          bool aIndeterminateTaskBarStatus, int aStyle )
-        : APP_PROGRESS_DIALOG_BASE( aTitle,
-                            aMessage == wxEmptyString ? wxString( wxT( " " ) ) : aMessage,
-                            aMaximum, aParent, aStyle ),
-          m_appProgressIndicator( aParent, aMaximum ),
-          m_indeterminateTaskBarStatus( aIndeterminateTaskBarStatus )
+APP_PROGRESS_DIALOG::APP_PROGRESS_DIALOG( const wxString& aTitle, const wxString& aMessage, int aMaximum,
+                                          wxWindow* aParent, bool aIndeterminateTaskBarStatus, int aStyle ) :
+        APP_PROGRESS_DIALOG_BASE( aTitle, aMessage == wxEmptyString ? wxString( wxT( " " ) ) : aMessage, aMaximum,
+                                  aParent, aStyle ),
+        m_appProgressIndicator( aParent, aMaximum ),
+        m_indeterminateTaskBarStatus( aIndeterminateTaskBarStatus )
 
 {
     if( m_indeterminateTaskBarStatus )

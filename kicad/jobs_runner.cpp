@@ -40,8 +40,8 @@
 #include <wx/tokenzr.h>
 #include <gestfich.h>
 
-JOBS_RUNNER::JOBS_RUNNER( KIWAY* aKiway, JOBSET* aJobsFile, PROJECT* aProject,
-                          REPORTER& aReporter, JOBS_PROGRESS_REPORTER* aProgressReporter ) :
+JOBS_RUNNER::JOBS_RUNNER( KIWAY* aKiway, JOBSET* aJobsFile, PROJECT* aProject, REPORTER& aReporter,
+                          JOBS_PROGRESS_REPORTER* aProgressReporter ) :
         m_kiway( aKiway ),
         m_jobsFile( aJobsFile ),
         m_reporter( aReporter ),
@@ -126,11 +126,10 @@ int JOBS_RUNNER::runSpecialExecute( const JOBSET_JOB* aJob, REPORTER* aReporter,
 
             // The default name is not stored, a saved jobset must not carry it
             // A folder gets the default log name inside it
-            wxString logPath =
-                    specialJob->GetConfiguredOutputPath().IsEmpty()
-                            ? specialJob->ResolveOutputPath( defaultLog.GetFullPath(), false, aProject )
-                            : JOB::AppendDefaultFileName( specialJob->GetFullOutputPath( aProject ),
-                                                          defaultLog.GetFullName() );
+            wxString logPath = specialJob->GetConfiguredOutputPath().IsEmpty()
+                                       ? specialJob->ResolveOutputPath( defaultLog.GetFullPath(), false, aProject )
+                                       : JOB::AppendDefaultFileName( specialJob->GetFullOutputPath( aProject ),
+                                                                     defaultLog.GetFullName() );
 
             bool logWritten = false;
 
@@ -158,8 +157,7 @@ int JOBS_RUNNER::runSpecialExecute( const JOBSET_JOB* aJob, REPORTER* aReporter,
 
     if( result != CLI::EXIT_CODES::OK )
     {
-        aReporter->Report( wxString::Format( _( "Command exited with code %d" ), result ),
-                           RPT_SEVERITY_ERROR );
+        aReporter->Report( wxString::Format( _( "Command exited with code %d" ), result ), RPT_SEVERITY_ERROR );
     }
 
     return result;
@@ -182,8 +180,8 @@ int JOBS_RUNNER::runSpecialCopyFiles( const JOB_SPECIAL_COPYFILES* aJob, PROJECT
         destFn.AppendDir( ExpandPathVariables( aJob->m_dest, aProject ) );
 
     wxString errors;
-    bool     success = CopyFilesOrDirectory( sourceFn.GetFullPath(), destFn.GetFullPath(), aJob->m_overwriteDest,
-                                             errors, aPathsWritten );
+    bool success = CopyFilesOrDirectory( sourceFn.GetFullPath(), destFn.GetFullPath(), aJob->m_overwriteDest, errors,
+                                         aPathsWritten );
 
     if( !success )
         return CLI::EXIT_CODES::ERR_UNKNOWN;
@@ -225,7 +223,7 @@ bool JOBS_RUNNER::RunJobsForDestination( JOBSET_DESTINATION* aDestination, bool 
     bool                    genOutputs = true;
     bool                    success = true;
     std::vector<JOBSET_JOB> jobsForDestination = m_jobsFile->GetJobsForDestination( aDestination );
-    wxString msg;
+    wxString                msg;
 
     wxFileName tmp;
     tmp.AssignDir( wxFileName::GetTempDir() );
@@ -244,15 +242,14 @@ bool JOBS_RUNNER::RunJobsForDestination( JOBSET_DESTINATION* aDestination, bool 
 
         aDestination->m_lastRunSuccess = false;
 
-		return false;
+        return false;
     }
 
     bool continueOuput = aDestination->m_outputHandler->OutputPrecheck();
 
     if( !continueOuput )
     {
-        msg = wxString::Format( wxT( "Destination precheck failed for destination %s" ),
-                                aDestination->m_id );
+        msg = wxString::Format( wxT( "Destination precheck failed for destination %s" ), aDestination->m_id );
         m_reporter.Report( msg, RPT_SEVERITY_ERROR );
 
         aDestination->m_lastRunSuccess = false;
@@ -411,13 +408,10 @@ bool JOBS_RUNNER::RunJobsForDestination( JOBSET_DESTINATION* aDestination, bool 
 
     aDestination->m_lastRunSuccess = success;
 
-    msg = wxString::Format( wxT( "\n\n\033[33;1m%d %s, %d %s\033[0m\n" ),
-                            successCount,
-                            wxT( "jobs succeeded" ),
-                            failCount,
-                            wxT( "job failed" ) );
+    msg = wxString::Format( wxT( "\n\n\033[33;1m%d %s, %d %s\033[0m\n" ), successCount, wxT( "jobs succeeded" ),
+                            failCount, wxT( "job failed" ) );
 
     m_reporter.Report( msg, RPT_SEVERITY_INFO );
 
-	return success;
+    return success;
 }

@@ -26,10 +26,10 @@
 
 
 LIB_TABLE_GRID_DATA_MODEL::LIB_TABLE_GRID_DATA_MODEL( DIALOG_SHIM* aDialog, WX_GRID* aGrid,
-                                                      const LIBRARY_TABLE& aTableToEdit,
+                                                      const LIBRARY_TABLE&     aTableToEdit,
                                                       LIBRARY_MANAGER_ADAPTER* aAdapter,
-                                                      const wxArrayString& aPluginChoices,
-                                                      wxString* aMRUDirectory, const wxString& aProjectPath ) :
+                                                      const wxArrayString& aPluginChoices, wxString* aMRUDirectory,
+                                                      const wxString& aProjectPath ) :
         m_table( aTableToEdit ),
         m_readOnly( m_table.IsReadOnly() ),
         m_adapter( aAdapter )
@@ -109,12 +109,12 @@ wxString LIB_TABLE_GRID_DATA_MODEL::GetValue( int aRow, int aCol )
     switch( aCol )
     {
     case COL_NICKNAME: return UnescapeString( r.Nickname() );
-    case COL_URI:      return r.URI();
-    case COL_TYPE:     return r.Type();
-    case COL_OPTIONS:  return r.Options();
-    case COL_DESCR:    return r.Description();
-    case COL_ENABLED:  return r.Disabled() ? wxT( "0" ) : wxT( "1" );
-    case COL_VISIBLE:  return r.Hidden() ? wxT( "0" ) : wxT( "1" );
+    case COL_URI: return r.URI();
+    case COL_TYPE: return r.Type();
+    case COL_OPTIONS: return r.Options();
+    case COL_DESCR: return r.Description();
+    case COL_ENABLED: return r.Disabled() ? wxT( "0" ) : wxT( "1" );
+    case COL_VISIBLE: return r.Hidden() ? wxT( "0" ) : wxT( "1" );
 
     case COL_STATUS:
         if( !r.IsOk() )
@@ -127,8 +127,7 @@ wxString LIB_TABLE_GRID_DATA_MODEL::GetValue( int aRow, int aCol )
 
         return wxEmptyString;
 
-    default:
-        return wxEmptyString;
+    default: return wxEmptyString;
     }
 }
 
@@ -164,9 +163,7 @@ wxGridCellAttr* LIB_TABLE_GRID_DATA_MODEL::GetAttr( int aRow, int aCol, wxGridCe
         return enhanceAttr( m_typesEditor, aRow, aCol, aKind );
 
     case COL_ENABLED:
-    case COL_VISIBLE:
-        m_boolAttr->IncRef();
-        return enhanceAttr( m_boolAttr, aRow, aCol, aKind );
+    case COL_VISIBLE: m_boolAttr->IncRef(); return enhanceAttr( m_boolAttr, aRow, aCol, aKind );
 
     case COL_STATUS:
         if( !tableRow.IsOk() )
@@ -212,11 +209,9 @@ bool LIB_TABLE_GRID_DATA_MODEL::CanGetValueAs( int aRow, int aCol, const wxStrin
     switch( aCol )
     {
     case COL_ENABLED:
-    case COL_VISIBLE:
-        return aTypeName == wxGRID_VALUE_BOOL;
+    case COL_VISIBLE: return aTypeName == wxGRID_VALUE_BOOL;
 
-    default:
-        return aTypeName == wxGRID_VALUE_STRING;
+    default: return aTypeName == wxGRID_VALUE_STRING;
     }
 }
 
@@ -248,14 +243,14 @@ void LIB_TABLE_GRID_DATA_MODEL::SetValue( int aRow, int aCol, const wxString& aV
 
     switch( aCol )
     {
-    case COL_NICKNAME: lrow.SetNickname( EscapeString( aValue, CTX_LIBID ) );  break;
-    case COL_URI:      lrow.SetURI( aValue );                                  break;
-    case COL_TYPE:     lrow.SetType( aValue );                                 break;
-    case COL_OPTIONS:  lrow.SetOptions( aValue );                              break;
-    case COL_DESCR:    lrow.SetDescription( aValue );                          break;
-    case COL_ENABLED:  lrow.SetDisabled( aValue == wxT( "0" ) );               break;
-    case COL_VISIBLE:  lrow.SetHidden( aValue == wxT( "0" ) );                 break;
-    case COL_STATUS:                                                           break;
+    case COL_NICKNAME: lrow.SetNickname( EscapeString( aValue, CTX_LIBID ) ); break;
+    case COL_URI: lrow.SetURI( aValue ); break;
+    case COL_TYPE: lrow.SetType( aValue ); break;
+    case COL_OPTIONS: lrow.SetOptions( aValue ); break;
+    case COL_DESCR: lrow.SetDescription( aValue ); break;
+    case COL_ENABLED: lrow.SetDisabled( aValue == wxT( "0" ) ); break;
+    case COL_VISIBLE: lrow.SetHidden( aValue == wxT( "0" ) ); break;
+    case COL_STATUS: break;
     }
 
     if( aCol == COL_URI || aCol == COL_TYPE || aCol == COL_OPTIONS )
@@ -294,7 +289,7 @@ void LIB_TABLE_GRID_DATA_MODEL::SetValueAsBool( int aRow, int aCol, bool aValue 
 }
 
 
-bool LIB_TABLE_GRID_DATA_MODEL::InsertRows( size_t aPos, size_t aNumRows  )
+bool LIB_TABLE_GRID_DATA_MODEL::InsertRows( size_t aPos, size_t aNumRows )
 {
     if( m_readOnly )
         return false;
@@ -375,18 +370,18 @@ wxString LIB_TABLE_GRID_DATA_MODEL::GetColLabelValue( int aCol )
 {
     switch( aCol )
     {
-    case COL_NICKNAME:  return _( "Nickname" );
-    case COL_URI:       return _( "Library Path" );
+    case COL_NICKNAME: return _( "Nickname" );
+    case COL_URI: return _( "Library Path" );
 
     // keep this "Library Format" text fairly long so column is sized wide enough
-    case COL_TYPE:      return _( "Library Format" );
-    case COL_OPTIONS:   return _( "Options" );
-    case COL_DESCR:     return _( "Description" );
-    case COL_ENABLED:   return _( "Enable" );
-    case COL_VISIBLE:   return _( "Show" );
-    case COL_STATUS:    return wxS( " " );
+    case COL_TYPE: return _( "Library Format" );
+    case COL_OPTIONS: return _( "Options" );
+    case COL_DESCR: return _( "Description" );
+    case COL_ENABLED: return _( "Enable" );
+    case COL_VISIBLE: return _( "Show" );
+    case COL_STATUS: return wxS( " " );
 
-    default:            return wxEmptyString;
+    default: return wxEmptyString;
     }
 }
 
@@ -441,7 +436,7 @@ LIBRARY_TABLE_ROWS_ITER LIB_TABLE_GRID_DATA_MODEL::begin()
 }
 
 
-LIBRARY_TABLE_ROWS_ITER LIB_TABLE_GRID_DATA_MODEL::insert( LIBRARY_TABLE_ROWS_ITER aIterator,
+LIBRARY_TABLE_ROWS_ITER LIB_TABLE_GRID_DATA_MODEL::insert( LIBRARY_TABLE_ROWS_ITER  aIterator,
                                                            const LIBRARY_TABLE_ROW& aRow )
 {
     return m_table.Rows().insert( aIterator, aRow );

@@ -72,8 +72,7 @@ void BOARD_ITEM_INDEX::BindItem( BOARD_ITEM& aItem )
     if( !idInserted && idIt->second != &aItem )
     {
         // Another item already claims this UUID; evict it
-        if( auto prev = m_idsByItem.find( idIt->second );
-            prev != m_idsByItem.end() && prev->second == aItem.m_Uuid )
+        if( auto prev = m_idsByItem.find( idIt->second ); prev != m_idsByItem.end() && prev->second == aItem.m_Uuid )
         {
             idIt->second->m_owningIndex = nullptr;
             m_idsByItem.erase( prev );
@@ -98,8 +97,7 @@ void BOARD_ITEM_INDEX::Unbind( const KIID& aId )
 
     m_itemsById.erase( it );
 
-    if( auto cached = m_idsByItem.find( item );
-        cached != m_idsByItem.end() && cached->second == aId )
+    if( auto cached = m_idsByItem.find( item ); cached != m_idsByItem.end() && cached->second == aId )
     {
         item->m_owningIndex = nullptr;
         m_idsByItem.erase( cached );

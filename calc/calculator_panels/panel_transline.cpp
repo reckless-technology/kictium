@@ -32,8 +32,8 @@
 #include <transline_calculations/transline_calculation_base.h>
 
 
-PANEL_TRANSLINE::PANEL_TRANSLINE( wxWindow* parent, wxWindowID id, const wxPoint& pos,
-                                  const wxSize& size, long style, const wxString& name ) :
+PANEL_TRANSLINE::PANEL_TRANSLINE( wxWindow* parent, wxWindowID id, const wxPoint& pos, const wxSize& size, long style,
+                                  const wxString& name ) :
         PANEL_TRANSLINE_BASE( parent, id, pos, size, style, name ),
         m_currTransLine( nullptr ),
         m_currTransLineType( DEFAULT_TYPE )
@@ -59,27 +59,22 @@ PANEL_TRANSLINE::PANEL_TRANSLINE( wxWindow* parent, wxWindowID id, const wxPoint
 
     UpdateSpecFrequencyEnable();
 
-    m_soldermaskPresentCheck->SetToolTip(
-            _( "Enable solder resist / LPI overlay correction.  Affects εeff, Z0, and "
-               "dielectric loss for microstrip, coupled microstrip, CPW, and CBCPW." ) );
+    m_soldermaskPresentCheck->SetToolTip( _( "Enable solder resist / LPI overlay correction.  Affects εeff, Z0, and "
+                                             "dielectric loss for microstrip, coupled microstrip, CPW, and CBCPW." ) );
 
-    m_soldermaskThicknessLabel->SetToolTip(
-            _( "Cured mask thickness.  Typical LPI is 15-30 um; set to 0 or uncheck to "
-               "disable." ) );
+    m_soldermaskThicknessLabel->SetToolTip( _( "Cured mask thickness.  Typical LPI is 15-30 um; set to 0 or uncheck to "
+                                               "disable." ) );
     m_soldermaskThicknessValue->SetToolTip( m_soldermaskThicknessLabel->GetToolTipText() );
 
-    m_soldermaskEpsilonRLabel->SetToolTip(
-            _( "Mask relative permittivity.  Default 3.5 for standard green LPI.  Range "
-               "3.3-3.8 for typical resins." ) );
+    m_soldermaskEpsilonRLabel->SetToolTip( _( "Mask relative permittivity.  Default 3.5 for standard green LPI.  Range "
+                                              "3.3-3.8 for typical resins." ) );
     m_soldermaskEpsilonRValue->SetToolTip( m_soldermaskEpsilonRLabel->GetToolTipText() );
 
-    m_soldermaskTanDLabel->SetToolTip(
-            _( "Mask loss tangent.  Default 0.025 for LPI." ) );
+    m_soldermaskTanDLabel->SetToolTip( _( "Mask loss tangent.  Default 0.025 for LPI." ) );
     m_soldermaskTanDValue->SetToolTip( m_soldermaskTanDLabel->GetToolTipText() );
 
-    m_soldermaskFillsGapsCheck->SetToolTip(
-            _( "Enable when the mask fills the CPW slots (standard LPI process).\n"
-               "Disable for selective mask that covers only the traces." ) );
+    m_soldermaskFillsGapsCheck->SetToolTip( _( "Enable when the mask fills the CPW slots (standard LPI process).\n"
+                                               "Disable for selective mask that covers only the traces." ) );
 
     // Seed the displayed defaults that match TRANSLINE::Init().  LoadSettings will overwrite
     // these from persisted values when the calculator is re-opened.
@@ -188,10 +183,8 @@ void PANEL_TRANSLINE::LoadSettings( PCB_CALCULATOR_SETTINGS* aCfg )
     m_soldermaskPresentCheck->SetValue( aCfg->m_TransLine.soldermask_present != 0 );
     m_soldermaskThicknessValue->SetValue(
             wxString::Format( wxT( "%g" ), aCfg->m_TransLine.soldermask_thickness * 1.0e6 ) );
-    m_soldermaskEpsilonRValue->SetValue(
-            wxString::Format( wxT( "%g" ), aCfg->m_TransLine.soldermask_epsilonr ) );
-    m_soldermaskTanDValue->SetValue(
-            wxString::Format( wxT( "%g" ), aCfg->m_TransLine.soldermask_tand ) );
+    m_soldermaskEpsilonRValue->SetValue( wxString::Format( wxT( "%g" ), aCfg->m_TransLine.soldermask_epsilonr ) );
+    m_soldermaskTanDValue->SetValue( wxString::Format( wxT( "%g" ), aCfg->m_TransLine.soldermask_tand ) );
     m_soldermaskFillsGapsCheck->SetValue( aCfg->m_TransLine.soldermask_fills_gaps != 0 );
 
     for( TRANSLINE_IDENT* transline : m_transline_list )
@@ -227,7 +220,6 @@ void PANEL_TRANSLINE::OnSoldermaskChanged( wxCommandEvent& event [[maybe_unused]
 {
     updateSoldermaskEnables();
 }
-
 
 
 void PANEL_TRANSLINE::OnTranslineAnalyse( wxCommandEvent& event [[maybe_unused]] )

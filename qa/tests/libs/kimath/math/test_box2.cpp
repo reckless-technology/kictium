@@ -73,8 +73,7 @@ BOOST_AUTO_TEST_CASE( Constexpr )
 
     static_assert( box_1_2__3_4.SquaredDiagonal() < box0_1__5_6.SquaredDiagonal() );
 
-    constexpr BOX2I box1_2__100_4 =
-            box_1_2__3_4.GetWithOffset( VECTOR2I( 100, 0 ) ).Merge( box_1_2__3_4 );
+    constexpr BOX2I box1_2__100_4 = box_1_2__3_4.GetWithOffset( VECTOR2I( 100, 0 ) ).Merge( box_1_2__3_4 );
     static_assert( box1_2__100_4.GetPosition() == VECTOR2I( 1, 2 ) );
     static_assert( box1_2__100_4.GetSize() == VECTOR2L( 103, 4 ) );
 }
@@ -88,8 +87,7 @@ BOOST_AUTO_TEST_CASE( BasicDouble )
     const BOX2D inflated = BOX2D( box ).Inflate( 1.5 );
     BOOST_CHECK_PREDICATE( KI_TEST::IsVecWithinTol<VECTOR2I>,
                            ( inflated.GetPosition() )( VECTOR2D( -0.5, 0.5 ) )( tol ) );
-    BOOST_CHECK_PREDICATE( KI_TEST::IsVecWithinTol<VECTOR2I>,
-                           ( inflated.GetSize() )( VECTOR2D( 6.0, 7.0 ) )( tol ) );
+    BOOST_CHECK_PREDICATE( KI_TEST::IsVecWithinTol<VECTOR2I>, ( inflated.GetSize() )( VECTOR2D( 6.0, 7.0 ) )( tol ) );
 }
 
 BOOST_AUTO_TEST_CASE( ByCorners )

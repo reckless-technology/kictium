@@ -77,7 +77,8 @@ std::unique_ptr<BOARD_ITEM> ReadBoardItemFromStream( std::istream& aStream );
  * @tparam ITEM the item type to return (probably a #FOOTPRINT or #BOARD)
  * @param aStream the stream to read from.
  */
-template <typename ITEM> std::unique_ptr<ITEM> ReadItemFromStream( std::istream& aStream )
+template <typename ITEM>
+std::unique_ptr<ITEM> ReadItemFromStream( std::istream& aStream )
 {
     auto                  bi_ptr = ReadBoardItemFromStream( aStream );
     std::unique_ptr<ITEM> downcast_ptr;
@@ -100,8 +101,7 @@ template <typename ITEM> std::unique_ptr<ITEM> ReadItemFromStream( std::istream&
  * @param aFallback: the fallback stream
  * @return a #BOARD, if successful
  */
-std::unique_ptr<BOARD> ReadBoardFromFileOrStream( const std::string& aFilename,
-                                                  std::istream& aFallback = std::cin );
+std::unique_ptr<BOARD> ReadBoardFromFileOrStream( const std::string& aFilename, std::istream& aFallback = std::cin );
 
 std::unique_ptr<BOARD> ReadBoardFromFile( const std::filesystem::path& aFilename );
 
@@ -126,6 +126,6 @@ std::unique_ptr<BOARD> RequireBoardFromPcbnewQAData( const std::filesystem::path
  * @return a pointer to the loaded #FOOTPRINT object or a nullptr if the footprint was not loaded.
  */
 std::unique_ptr<FOOTPRINT> ReadFootprintFromFile( const std::filesystem::path& aFilename,
-                                                  const wxString& aFootprintName );
+                                                  const wxString&              aFootprintName );
 
 } // namespace KI_TEST

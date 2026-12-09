@@ -35,11 +35,10 @@
 typedef VECTOR2I::extended_type ecoord;
 
 
-static bool NearestPoints( const SHAPE_LINE_CHAIN_BASE& aA, const SHAPE_LINE_CHAIN_BASE& aB,
-                           VECTOR2I& aPtA, VECTOR2I& aPtB );
+static bool NearestPoints( const SHAPE_LINE_CHAIN_BASE& aA, const SHAPE_LINE_CHAIN_BASE& aB, VECTOR2I& aPtA,
+                           VECTOR2I& aPtB );
 
-static bool NearestPoints( const SEG& aSeg, const SHAPE_LINE_CHAIN_BASE& aChain,
-                           VECTOR2I& aPtA, VECTOR2I& aPtB );
+static bool NearestPoints( const SEG& aSeg, const SHAPE_LINE_CHAIN_BASE& aChain, VECTOR2I& aPtA, VECTOR2I& aPtB );
 
 /**
  * Find the nearest points between two (solid) circles.
@@ -50,11 +49,10 @@ static bool NearestPoints( const SEG& aSeg, const SHAPE_LINE_CHAIN_BASE& aChain,
  * @param[out] aPtB nearest point on second circle
  * @return true (circles always have nearest points)
  */
-static bool NearestPoints( const SHAPE_CIRCLE& aA, const SHAPE_CIRCLE& aB,
-                           VECTOR2I& aPtA, VECTOR2I& aPtB )
+static bool NearestPoints( const SHAPE_CIRCLE& aA, const SHAPE_CIRCLE& aB, VECTOR2I& aPtA, VECTOR2I& aPtB )
 {
     const VECTOR2I delta = aB.GetCenter() - aA.GetCenter();
-    const int dist = delta.EuclideanNorm();
+    const int      dist = delta.EuclideanNorm();
 
     if( dist == 0 )
     {
@@ -82,8 +80,7 @@ static bool NearestPoints( const SHAPE_CIRCLE& aA, const SHAPE_CIRCLE& aB,
  * @param[out] aPtB nearest point on rectangle
  * @return true (always succeeds)
  */
-static bool NearestPoints( const SHAPE_CIRCLE& aCircle, const SHAPE_RECT& aRect,
-                           VECTOR2I& aPtA, VECTOR2I& aPtB )
+static bool NearestPoints( const SHAPE_CIRCLE& aCircle, const SHAPE_RECT& aRect, VECTOR2I& aPtA, VECTOR2I& aPtB )
 {
     const VECTOR2I c = aCircle.GetCenter();
     const VECTOR2I p0 = aRect.GetPosition();
@@ -144,8 +141,7 @@ static bool NearestPoints( const SHAPE_CIRCLE& aCircle, const SHAPE_RECT& aRect,
  * @param[out] aPtB nearest point on segment
  * @return true (always succeeds)
  */
-static bool NearestPoints( const SHAPE_CIRCLE& aCircle, const SEG& aSeg,
-                           VECTOR2I& aPtA, VECTOR2I& aPtB )
+static bool NearestPoints( const SHAPE_CIRCLE& aCircle, const SEG& aSeg, VECTOR2I& aPtA, VECTOR2I& aPtB )
 {
     aPtB = aSeg.NearestPoint( aCircle.GetCenter() );
 
@@ -168,11 +164,11 @@ static bool NearestPoints( const SHAPE_CIRCLE& aCircle, const SEG& aSeg,
 /**
  * Find the nearest points between a circle and a line chain.
  */
-static bool NearestPoints( const SHAPE_CIRCLE& aCircle, const SHAPE_LINE_CHAIN_BASE& aChain,
-                          VECTOR2I& aPtA, VECTOR2I& aPtB )
+static bool NearestPoints( const SHAPE_CIRCLE& aCircle, const SHAPE_LINE_CHAIN_BASE& aChain, VECTOR2I& aPtA,
+                           VECTOR2I& aPtB )
 {
     const SHAPE_LINE_CHAIN* chain = dynamic_cast<const SHAPE_LINE_CHAIN*>( &aChain );
-    int64_t minDistSq = std::numeric_limits<int64_t>::max();
+    int64_t                 minDistSq = std::numeric_limits<int64_t>::max();
 
     for( size_t i = 0; i < aChain.GetSegmentCount(); i++ )
     {
@@ -200,7 +196,7 @@ static bool NearestPoints( const SHAPE_CIRCLE& aCircle, const SHAPE_LINE_CHAIN_B
             const SHAPE_ARC& arc = chain->Arc( j );
 
             VECTOR2I ptA, ptB;
-            int64_t distSq;
+            int64_t  distSq;
 
             // Reverse the output points to match the arc_from_chain/circle order
             if( arc.NearestPoints( aCircle, ptB, ptA, distSq ) )
@@ -222,8 +218,7 @@ static bool NearestPoints( const SHAPE_CIRCLE& aCircle, const SHAPE_LINE_CHAIN_B
 /**
  * Find the nearest points between two rectangles.
  */
-static bool NearestPoints( const SHAPE_RECT& aA, const SHAPE_RECT& aB,
-                          VECTOR2I& aPtA, VECTOR2I& aPtB )
+static bool NearestPoints( const SHAPE_RECT& aA, const SHAPE_RECT& aB, VECTOR2I& aPtA, VECTOR2I& aPtB )
 {
     // Convert rectangles to line chains and use that algorithm
     const SHAPE_LINE_CHAIN outlineA = aA.Outline();
@@ -248,8 +243,8 @@ static bool NearestPoints( const SHAPE_RECT& aRect, const SEG& aSeg, VECTOR2I& a
 /**
  * Find the nearest points between a rectangle and a line chain.
  */
-static bool NearestPoints( const SHAPE_RECT& aRect, const SHAPE_LINE_CHAIN_BASE& aChain,
-                          VECTOR2I& aPtA, VECTOR2I& aPtB )
+static bool NearestPoints( const SHAPE_RECT& aRect, const SHAPE_LINE_CHAIN_BASE& aChain, VECTOR2I& aPtA,
+                           VECTOR2I& aPtB )
 {
     const SHAPE_LINE_CHAIN outline = aRect.Outline();
 
@@ -260,8 +255,7 @@ static bool NearestPoints( const SHAPE_RECT& aRect, const SHAPE_LINE_CHAIN_BASE&
 /**
  * Find the nearest points between two segments.
  */
-static bool NearestPoints( const SEG& aA, const SEG& aB,
-                          VECTOR2I& aPtA, VECTOR2I& aPtB )
+static bool NearestPoints( const SEG& aA, const SEG& aB, VECTOR2I& aPtA, VECTOR2I& aPtB )
 {
     aPtA = aA.NearestPoint( aB );
     aPtB = aB.NearestPoint( aPtA );
@@ -273,11 +267,10 @@ static bool NearestPoints( const SEG& aA, const SEG& aB,
 /**
  * Find the nearest points between a segment and a line chain.
  */
-static bool NearestPoints( const SEG& aSeg, const SHAPE_LINE_CHAIN_BASE& aChain,
-                          VECTOR2I& aPtA, VECTOR2I& aPtB )
+static bool NearestPoints( const SEG& aSeg, const SHAPE_LINE_CHAIN_BASE& aChain, VECTOR2I& aPtA, VECTOR2I& aPtB )
 {
     const SHAPE_LINE_CHAIN* chain = dynamic_cast<const SHAPE_LINE_CHAIN*>( &aChain );
-    int64_t minDistSq = std::numeric_limits<int64_t>::max();
+    int64_t                 minDistSq = std::numeric_limits<int64_t>::max();
 
     for( size_t i = 0; i < aChain.GetSegmentCount(); i++ )
     {
@@ -306,7 +299,7 @@ static bool NearestPoints( const SEG& aSeg, const SHAPE_LINE_CHAIN_BASE& aChain,
             const SHAPE_ARC& arc = chain->Arc( j );
 
             VECTOR2I ptA, ptB;
-            int64_t distSq;
+            int64_t  distSq;
 
             // Reverse the output points to match the arc_from_chain/seg order
             if( arc.NearestPoints( aSeg, ptB, ptA, distSq ) )
@@ -328,12 +321,12 @@ static bool NearestPoints( const SEG& aSeg, const SHAPE_LINE_CHAIN_BASE& aChain,
 /**
  * Find the nearest points between two line chains.
  */
-static bool NearestPoints( const SHAPE_LINE_CHAIN_BASE& aA, const SHAPE_LINE_CHAIN_BASE& aB,
-                          VECTOR2I& aPtA, VECTOR2I& aPtB )
+static bool NearestPoints( const SHAPE_LINE_CHAIN_BASE& aA, const SHAPE_LINE_CHAIN_BASE& aB, VECTOR2I& aPtA,
+                           VECTOR2I& aPtB )
 {
     const SHAPE_LINE_CHAIN* chainA = dynamic_cast<const SHAPE_LINE_CHAIN*>( &aA );
     const SHAPE_LINE_CHAIN* chainB = dynamic_cast<const SHAPE_LINE_CHAIN*>( &aB );
-    int64_t minDistSq = std::numeric_limits<int64_t>::max();
+    int64_t                 minDistSq = std::numeric_limits<int64_t>::max();
 
     // Check all segment pairs
     for( size_t i = 0; i < aA.GetSegmentCount(); i++ )
@@ -373,7 +366,7 @@ static bool NearestPoints( const SHAPE_LINE_CHAIN_BASE& aA, const SHAPE_LINE_CHA
                 for( size_t j = 0; j < chainB->ArcCount(); j++ )
                 {
                     VECTOR2I ptA, ptB;
-                    int64_t distSq;
+                    int64_t  distSq;
                     if( arcA.NearestPoints( chainB->Arc( j ), ptA, ptB, distSq ) )
                     {
                         if( distSq < minDistSq )
@@ -390,7 +383,7 @@ static bool NearestPoints( const SHAPE_LINE_CHAIN_BASE& aA, const SHAPE_LINE_CHA
             for( size_t j = 0; j < aB.GetSegmentCount(); j++ )
             {
                 VECTOR2I ptA, ptB;
-                int64_t distSq;
+                int64_t  distSq;
                 if( arcA.NearestPoints( aB.GetSegment( j ), ptA, ptB, distSq ) )
                 {
                     if( distSq < minDistSq )
@@ -414,7 +407,7 @@ static bool NearestPoints( const SHAPE_LINE_CHAIN_BASE& aA, const SHAPE_LINE_CHA
             for( size_t i = 0; i < aA.GetSegmentCount(); i++ )
             {
                 VECTOR2I ptA, ptB;
-                int64_t distSq;
+                int64_t  distSq;
                 if( arcB.NearestPoints( aA.GetSegment( i ), ptB, ptA, distSq ) )
                 {
                     if( distSq < minDistSq )
@@ -469,9 +462,9 @@ static bool NearestPoints( const SHAPE_ARC& aArcA, const SHAPE_ARC& aArcB, VECTO
 static bool NearestPoints( const SHAPE_ARC& aArc, const SHAPE_LINE_CHAIN_BASE& aChain, VECTOR2I& aPtA, VECTOR2I& aPtB )
 {
     const SHAPE_LINE_CHAIN* chain = dynamic_cast<const SHAPE_LINE_CHAIN*>( &aChain );
-    int64_t distSq;
-    int64_t minDistSq = std::numeric_limits<int64_t>::max();
-    VECTOR2I tmp_ptA, tmp_ptB;
+    int64_t                 distSq;
+    int64_t                 minDistSq = std::numeric_limits<int64_t>::max();
+    VECTOR2I                tmp_ptA, tmp_ptB;
 
     for( size_t i = 0; i < aChain.GetSegmentCount(); i++ )
     {
@@ -576,18 +569,16 @@ static bool NearestPoints( const SHAPE_SEGMENT& aSeg, const SHAPE_LINE_CHAIN_BAS
 /**
  * Template functions to handle shape conversions and reversals
  */
-template<class T_a, class T_b>
+template <class T_a, class T_b>
 inline bool NearestPointsCase( const SHAPE* aA, const SHAPE* aB, VECTOR2I& aPtA, VECTOR2I& aPtB )
 {
-    return NearestPoints( *static_cast<const T_a*>( aA ), *static_cast<const T_b*>( aB ),
-                          aPtA, aPtB );
+    return NearestPoints( *static_cast<const T_a*>( aA ), *static_cast<const T_b*>( aB ), aPtA, aPtB );
 }
 
-template<class T_a, class T_b>
+template <class T_a, class T_b>
 inline bool NearestPointsCaseReversed( const SHAPE* aA, const SHAPE* aB, VECTOR2I& aPtA, VECTOR2I& aPtB )
 {
-    return NearestPoints( *static_cast<const T_b*>( aB ), *static_cast<const T_a*>( aA ),
-                          aPtB, aPtA );
+    return NearestPoints( *static_cast<const T_b*>( aB ), *static_cast<const T_a*>( aA ), aPtB, aPtA );
 }
 
 
@@ -601,56 +592,38 @@ static bool nearestPointsSingleShapes( const SHAPE* aA, const SHAPE* aB, VECTOR2
     case SH_RECT:
         switch( aB->Type() )
         {
-        case SH_RECT:
-            return NearestPointsCase<SHAPE_RECT, SHAPE_RECT>( aA, aB, aPtA, aPtB );
-        case SH_CIRCLE:
-            return NearestPointsCaseReversed<SHAPE_RECT, SHAPE_CIRCLE>( aA, aB, aPtA, aPtB );
-        case SH_LINE_CHAIN:
-            return NearestPointsCase<SHAPE_RECT, SHAPE_LINE_CHAIN>( aA, aB, aPtA, aPtB );
-        case SH_SEGMENT:
-            return NearestPointsCaseReversed<SHAPE_RECT, SHAPE_SEGMENT>( aA, aB, aPtA, aPtB );
+        case SH_RECT: return NearestPointsCase<SHAPE_RECT, SHAPE_RECT>( aA, aB, aPtA, aPtB );
+        case SH_CIRCLE: return NearestPointsCaseReversed<SHAPE_RECT, SHAPE_CIRCLE>( aA, aB, aPtA, aPtB );
+        case SH_LINE_CHAIN: return NearestPointsCase<SHAPE_RECT, SHAPE_LINE_CHAIN>( aA, aB, aPtA, aPtB );
+        case SH_SEGMENT: return NearestPointsCaseReversed<SHAPE_RECT, SHAPE_SEGMENT>( aA, aB, aPtA, aPtB );
         case SH_SIMPLE:
-        case SH_POLY_SET_TRIANGLE:
-            return NearestPointsCase<SHAPE_RECT, SHAPE_LINE_CHAIN_BASE>( aA, aB, aPtA, aPtB );
-        case SH_ARC:
-            return NearestPointsCaseReversed<SHAPE_RECT, SHAPE_ARC>( aA, aB, aPtA, aPtB );
-        default:
-            break;
+        case SH_POLY_SET_TRIANGLE: return NearestPointsCase<SHAPE_RECT, SHAPE_LINE_CHAIN_BASE>( aA, aB, aPtA, aPtB );
+        case SH_ARC: return NearestPointsCaseReversed<SHAPE_RECT, SHAPE_ARC>( aA, aB, aPtA, aPtB );
+        default: break;
         }
         break;
 
     case SH_CIRCLE:
         switch( aB->Type() )
         {
-        case SH_RECT:
-            return NearestPointsCase<SHAPE_CIRCLE, SHAPE_RECT>( aA, aB, aPtA, aPtB );
-        case SH_CIRCLE:
-            return NearestPointsCase<SHAPE_CIRCLE, SHAPE_CIRCLE>( aA, aB, aPtA, aPtB );
-        case SH_LINE_CHAIN:
-            return NearestPointsCase<SHAPE_CIRCLE, SHAPE_LINE_CHAIN>( aA, aB, aPtA, aPtB );
-        case SH_SEGMENT:
-            return NearestPointsCaseReversed<SHAPE_CIRCLE, SHAPE_SEGMENT>( aA, aB, aPtA, aPtB );
+        case SH_RECT: return NearestPointsCase<SHAPE_CIRCLE, SHAPE_RECT>( aA, aB, aPtA, aPtB );
+        case SH_CIRCLE: return NearestPointsCase<SHAPE_CIRCLE, SHAPE_CIRCLE>( aA, aB, aPtA, aPtB );
+        case SH_LINE_CHAIN: return NearestPointsCase<SHAPE_CIRCLE, SHAPE_LINE_CHAIN>( aA, aB, aPtA, aPtB );
+        case SH_SEGMENT: return NearestPointsCaseReversed<SHAPE_CIRCLE, SHAPE_SEGMENT>( aA, aB, aPtA, aPtB );
         case SH_SIMPLE:
-        case SH_POLY_SET_TRIANGLE:
-            return NearestPointsCase<SHAPE_CIRCLE, SHAPE_LINE_CHAIN_BASE>( aA, aB, aPtA, aPtB );
-        case SH_ARC:
-            return NearestPointsCaseReversed<SHAPE_CIRCLE, SHAPE_ARC>( aA, aB, aPtA, aPtB );
-        default:
-            break;
+        case SH_POLY_SET_TRIANGLE: return NearestPointsCase<SHAPE_CIRCLE, SHAPE_LINE_CHAIN_BASE>( aA, aB, aPtA, aPtB );
+        case SH_ARC: return NearestPointsCaseReversed<SHAPE_CIRCLE, SHAPE_ARC>( aA, aB, aPtA, aPtB );
+        default: break;
         }
         break;
 
     case SH_LINE_CHAIN:
         switch( aB->Type() )
         {
-        case SH_RECT:
-            return NearestPointsCaseReversed<SHAPE_LINE_CHAIN, SHAPE_RECT>( aA, aB, aPtA, aPtB );
-        case SH_CIRCLE:
-            return NearestPointsCaseReversed<SHAPE_LINE_CHAIN, SHAPE_CIRCLE>( aA, aB, aPtA, aPtB );
-        case SH_LINE_CHAIN:
-            return NearestPointsCase<SHAPE_LINE_CHAIN, SHAPE_LINE_CHAIN>( aA, aB, aPtA, aPtB );
-        case SH_SEGMENT:
-            return NearestPointsCaseReversed<SHAPE_LINE_CHAIN, SHAPE_SEGMENT>( aA, aB, aPtA, aPtB );
+        case SH_RECT: return NearestPointsCaseReversed<SHAPE_LINE_CHAIN, SHAPE_RECT>( aA, aB, aPtA, aPtB );
+        case SH_CIRCLE: return NearestPointsCaseReversed<SHAPE_LINE_CHAIN, SHAPE_CIRCLE>( aA, aB, aPtA, aPtB );
+        case SH_LINE_CHAIN: return NearestPointsCase<SHAPE_LINE_CHAIN, SHAPE_LINE_CHAIN>( aA, aB, aPtA, aPtB );
+        case SH_SEGMENT: return NearestPointsCaseReversed<SHAPE_LINE_CHAIN, SHAPE_SEGMENT>( aA, aB, aPtA, aPtB );
         case SH_SIMPLE:
         case SH_POLY_SET_TRIANGLE:
             return NearestPointsCase<SHAPE_LINE_CHAIN, SHAPE_LINE_CHAIN_BASE>( aA, aB, aPtA, aPtB );
@@ -658,14 +631,14 @@ static bool nearestPointsSingleShapes( const SHAPE* aA, const SHAPE* aB, VECTOR2
             // Special handling for arc
             {
                 const SHAPE_LINE_CHAIN* chain = static_cast<const SHAPE_LINE_CHAIN*>( aA );
-                const SHAPE_ARC* arc = static_cast<const SHAPE_ARC*>( aB );
-                int64_t minDistSq = std::numeric_limits<int64_t>::max();
+                const SHAPE_ARC*        arc = static_cast<const SHAPE_ARC*>( aB );
+                int64_t                 minDistSq = std::numeric_limits<int64_t>::max();
 
                 // Check segments
                 for( int i = 0; i < chain->SegmentCount(); i++ )
                 {
                     VECTOR2I ptA, ptB;
-                    int64_t distSq;
+                    int64_t  distSq;
 
                     // Reverse the output points to match the arc/segment_from_rect order
                     if( arc->NearestPoints( chain->CSegment( i ), ptB, ptA, distSq ) )
@@ -683,7 +656,7 @@ static bool nearestPointsSingleShapes( const SHAPE* aA, const SHAPE* aB, VECTOR2
                 for( size_t i = 0; i < chain->ArcCount(); i++ )
                 {
                     VECTOR2I ptA, ptB;
-                    int64_t distSq;
+                    int64_t  distSq;
                     if( chain->Arc( i ).NearestPoints( *arc, ptA, ptB, distSq ) )
                     {
                         if( distSq < minDistSq )
@@ -697,29 +670,21 @@ static bool nearestPointsSingleShapes( const SHAPE* aA, const SHAPE* aB, VECTOR2
 
                 return minDistSq < std::numeric_limits<int64_t>::max();
             }
-        default:
-            break;
+        default: break;
         }
         break;
 
     case SH_SEGMENT:
         switch( aB->Type() )
         {
-        case SH_RECT:
-            return NearestPointsCase<SHAPE_SEGMENT, SHAPE_RECT>( aA, aB, aPtA, aPtB );
-        case SH_CIRCLE:
-            return NearestPointsCase<SHAPE_SEGMENT, SHAPE_CIRCLE>( aA, aB, aPtA, aPtB );
-        case SH_LINE_CHAIN:
-            return NearestPointsCase<SHAPE_SEGMENT, SHAPE_LINE_CHAIN>( aA, aB, aPtA, aPtB );
-        case SH_SEGMENT:
-            return NearestPointsCase<SHAPE_SEGMENT, SHAPE_SEGMENT>( aA, aB, aPtA, aPtB );
+        case SH_RECT: return NearestPointsCase<SHAPE_SEGMENT, SHAPE_RECT>( aA, aB, aPtA, aPtB );
+        case SH_CIRCLE: return NearestPointsCase<SHAPE_SEGMENT, SHAPE_CIRCLE>( aA, aB, aPtA, aPtB );
+        case SH_LINE_CHAIN: return NearestPointsCase<SHAPE_SEGMENT, SHAPE_LINE_CHAIN>( aA, aB, aPtA, aPtB );
+        case SH_SEGMENT: return NearestPointsCase<SHAPE_SEGMENT, SHAPE_SEGMENT>( aA, aB, aPtA, aPtB );
         case SH_SIMPLE:
-        case SH_POLY_SET_TRIANGLE:
-            return NearestPointsCase<SHAPE_SEGMENT, SHAPE_LINE_CHAIN_BASE>( aA, aB, aPtA, aPtB );
-        case SH_ARC:
-            return NearestPointsCaseReversed<SHAPE_SEGMENT, SHAPE_ARC>( aA, aB, aPtA, aPtB );
-        default:
-            break;
+        case SH_POLY_SET_TRIANGLE: return NearestPointsCase<SHAPE_SEGMENT, SHAPE_LINE_CHAIN_BASE>( aA, aB, aPtA, aPtB );
+        case SH_ARC: return NearestPointsCaseReversed<SHAPE_SEGMENT, SHAPE_ARC>( aA, aB, aPtA, aPtB );
+        default: break;
         }
         break;
 
@@ -727,14 +692,11 @@ static bool nearestPointsSingleShapes( const SHAPE* aA, const SHAPE* aB, VECTOR2
     case SH_POLY_SET_TRIANGLE:
         switch( aB->Type() )
         {
-        case SH_RECT:
-            return NearestPointsCaseReversed<SHAPE_LINE_CHAIN_BASE, SHAPE_RECT>( aA, aB, aPtA, aPtB );
-        case SH_CIRCLE:
-            return NearestPointsCaseReversed<SHAPE_LINE_CHAIN_BASE, SHAPE_CIRCLE>( aA, aB, aPtA, aPtB );
+        case SH_RECT: return NearestPointsCaseReversed<SHAPE_LINE_CHAIN_BASE, SHAPE_RECT>( aA, aB, aPtA, aPtB );
+        case SH_CIRCLE: return NearestPointsCaseReversed<SHAPE_LINE_CHAIN_BASE, SHAPE_CIRCLE>( aA, aB, aPtA, aPtB );
         case SH_LINE_CHAIN:
             return NearestPointsCaseReversed<SHAPE_LINE_CHAIN_BASE, SHAPE_LINE_CHAIN>( aA, aB, aPtA, aPtB );
-        case SH_SEGMENT:
-            return NearestPointsCaseReversed<SHAPE_LINE_CHAIN_BASE, SHAPE_SEGMENT>( aA, aB, aPtA, aPtB );
+        case SH_SEGMENT: return NearestPointsCaseReversed<SHAPE_LINE_CHAIN_BASE, SHAPE_SEGMENT>( aA, aB, aPtA, aPtB );
         case SH_SIMPLE:
         case SH_POLY_SET_TRIANGLE:
             return NearestPointsCase<SHAPE_LINE_CHAIN_BASE, SHAPE_LINE_CHAIN_BASE>( aA, aB, aPtA, aPtB );
@@ -742,13 +704,13 @@ static bool nearestPointsSingleShapes( const SHAPE* aA, const SHAPE* aB, VECTOR2
             // Handle arc specially
             {
                 const SHAPE_LINE_CHAIN_BASE* chain = static_cast<const SHAPE_LINE_CHAIN_BASE*>( aA );
-                const SHAPE_ARC* arc = static_cast<const SHAPE_ARC*>( aB );
-                int64_t minDistSq = std::numeric_limits<int64_t>::max();
+                const SHAPE_ARC*             arc = static_cast<const SHAPE_ARC*>( aB );
+                int64_t                      minDistSq = std::numeric_limits<int64_t>::max();
 
                 for( size_t i = 0; i < chain->GetSegmentCount(); i++ )
                 {
                     VECTOR2I ptA, ptB;
-                    int64_t distSq;
+                    int64_t  distSq;
 
                     // Reverse the output points to match the arc/segment_from_line_chain order
                     if( arc->NearestPoints( chain->GetSegment( i ), ptB, ptA, distSq ) )
@@ -764,29 +726,21 @@ static bool nearestPointsSingleShapes( const SHAPE* aA, const SHAPE* aB, VECTOR2
 
                 return minDistSq < std::numeric_limits<int64_t>::max();
             }
-        default:
-            break;
+        default: break;
         }
         break;
 
     case SH_ARC:
         switch( aB->Type() )
         {
-        case SH_RECT:
-            return NearestPointsCase<SHAPE_ARC, SHAPE_RECT>( aA, aB, aPtA, aPtB );
-        case SH_CIRCLE:
-            return NearestPointsCase<SHAPE_ARC, SHAPE_CIRCLE>( aA, aB, aPtA, aPtB );
-        case SH_LINE_CHAIN:
-            return NearestPointsCase<SHAPE_ARC, SHAPE_LINE_CHAIN>( aA, aB, aPtA, aPtB );
-        case SH_SEGMENT:
-            return NearestPointsCase<SHAPE_ARC, SHAPE_SEGMENT>( aA, aB, aPtA, aPtB );
+        case SH_RECT: return NearestPointsCase<SHAPE_ARC, SHAPE_RECT>( aA, aB, aPtA, aPtB );
+        case SH_CIRCLE: return NearestPointsCase<SHAPE_ARC, SHAPE_CIRCLE>( aA, aB, aPtA, aPtB );
+        case SH_LINE_CHAIN: return NearestPointsCase<SHAPE_ARC, SHAPE_LINE_CHAIN>( aA, aB, aPtA, aPtB );
+        case SH_SEGMENT: return NearestPointsCase<SHAPE_ARC, SHAPE_SEGMENT>( aA, aB, aPtA, aPtB );
         case SH_SIMPLE:
-        case SH_POLY_SET_TRIANGLE:
-            return NearestPointsCase<SHAPE_ARC, SHAPE_LINE_CHAIN_BASE>( aA, aB, aPtA, aPtB );
-        case SH_ARC:
-            return NearestPointsCase<SHAPE_ARC, SHAPE_ARC>( aA, aB, aPtA, aPtB );
-        default:
-            break;
+        case SH_POLY_SET_TRIANGLE: return NearestPointsCase<SHAPE_ARC, SHAPE_LINE_CHAIN_BASE>( aA, aB, aPtA, aPtB );
+        case SH_ARC: return NearestPointsCase<SHAPE_ARC, SHAPE_ARC>( aA, aB, aPtA, aPtB );
+        default: break;
         }
         break;
 
@@ -794,12 +748,12 @@ static bool nearestPointsSingleShapes( const SHAPE* aA, const SHAPE* aB, VECTOR2
         // For polygon sets, find nearest points to all edges
         {
             const SHAPE_POLY_SET* polySet = static_cast<const SHAPE_POLY_SET*>( aA );
-            int64_t minDistSq = std::numeric_limits<int64_t>::max();
+            int64_t               minDistSq = std::numeric_limits<int64_t>::max();
 
             for( auto it = polySet->CIterateSegmentsWithHoles(); it; ++it )
             {
                 SHAPE_SEGMENT seg( *it );
-                VECTOR2I ptA, ptB;
+                VECTOR2I      ptA, ptB;
 
                 if( nearestPointsSingleShapes( &seg, aB, ptA, ptB ) )
                 {
@@ -817,20 +771,19 @@ static bool nearestPointsSingleShapes( const SHAPE* aA, const SHAPE* aB, VECTOR2
         }
         break;
 
-    default:
-        break;
+    default: break;
     }
 
     // Handle SHAPE_POLY_SET as second shape
     if( aB->Type() == SH_POLY_SET )
     {
         const SHAPE_POLY_SET* polySet = static_cast<const SHAPE_POLY_SET*>( aB );
-        int64_t minDistSq = std::numeric_limits<int64_t>::max();
+        int64_t               minDistSq = std::numeric_limits<int64_t>::max();
 
         for( auto it = polySet->CIterateSegments(); it; ++it )
         {
             SHAPE_SEGMENT seg( *it );
-            VECTOR2I ptA, ptB;
+            VECTOR2I      ptA, ptB;
 
             if( nearestPointsSingleShapes( aA, &seg, ptA, ptB ) )
             {
@@ -857,30 +810,29 @@ static bool nearestPointsSingleShapes( const SHAPE* aA, const SHAPE* aB, VECTOR2
 static bool nearestPoints( const SHAPE* aA, const SHAPE* aB, VECTOR2I& aPtA, VECTOR2I& aPtB )
 {
     int64_t minDistSq = std::numeric_limits<int64_t>::max();
-    bool found = false;
+    bool    found = false;
 
-    auto checkNearestPoints =
-            [&]( const SHAPE* shapeA, const SHAPE* shapeB ) -> bool
+    auto checkNearestPoints = [&]( const SHAPE* shapeA, const SHAPE* shapeB ) -> bool
+    {
+        VECTOR2I ptA, ptB;
+
+        if( nearestPointsSingleShapes( shapeA, shapeB, ptA, ptB ) )
+        {
+            int64_t distSq = ( ptB - ptA ).SquaredEuclideanNorm();
+
+            if( distSq < minDistSq )
             {
-                VECTOR2I ptA, ptB;
+                minDistSq = distSq;
+                aPtA = ptA;
+                aPtB = ptB;
+                found = true;
+            }
 
-                if( nearestPointsSingleShapes( shapeA, shapeB, ptA, ptB ) )
-                {
-                    int64_t distSq = ( ptB - ptA ).SquaredEuclideanNorm();
+            return true;
+        }
 
-                    if( distSq < minDistSq )
-                    {
-                        minDistSq = distSq;
-                        aPtA = ptA;
-                        aPtB = ptB;
-                        found = true;
-                    }
-
-                    return true;
-                }
-
-                return false;
-            };
+        return false;
+    };
 
     if( aA->Type() == SH_COMPOUND && aB->Type() == SH_COMPOUND )
     {

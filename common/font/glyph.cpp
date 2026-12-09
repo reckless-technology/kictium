@@ -42,7 +42,7 @@ void STROKE_GLYPH::AddPoint( const VECTOR2D& aPoint )
     if( !m_penIsDown )
     {
         emplace_back();
-        back().reserve( 16 );   // This handles all but 359 strokes (out of over 328,000)
+        back().reserve( 16 ); // This handles all but 359 strokes (out of over 328,000)
         m_penIsDown = true;
     }
 
@@ -72,9 +72,8 @@ if( !empty() && !back().empty() )
 }
 
 
-std::unique_ptr<GLYPH> STROKE_GLYPH::Transform( const VECTOR2D& aGlyphSize, const VECTOR2I& aOffset,
-                                                double aTilt, const EDA_ANGLE& aAngle, bool aMirror,
-                                                const VECTOR2I& aOrigin )
+std::unique_ptr<GLYPH> STROKE_GLYPH::Transform( const VECTOR2D& aGlyphSize, const VECTOR2I& aOffset, double aTilt,
+                                                const EDA_ANGLE& aAngle, bool aMirror, const VECTOR2I& aOrigin )
 {
     std::unique_ptr<STROKE_GLYPH> glyph = std::make_unique<STROKE_GLYPH>( *this );
 
@@ -131,9 +130,8 @@ BOX2D OUTLINE_GLYPH::BoundingBox()
 }
 
 
-void OUTLINE_GLYPH::Triangulate( std::function<void( const VECTOR2I& aPt1,
-                                                     const VECTOR2I& aPt2,
-                                                     const VECTOR2I& aPt3 )> aCallback ) const
+void OUTLINE_GLYPH::Triangulate(
+        std::function<void( const VECTOR2I& aPt1, const VECTOR2I& aPt2, const VECTOR2I& aPt3 )> aCallback ) const
 {
     const_cast<OUTLINE_GLYPH*>( this )->CacheTriangulation();
 
@@ -151,7 +149,8 @@ void OUTLINE_GLYPH::Triangulate( std::function<void( const VECTOR2I& aPt1,
 }
 
 
-void OUTLINE_GLYPH::CacheTriangulation( bool aSimplify, const TASK_SUBMITTER& aSubmitter [[maybe_unused]], bool aBuildIndexes )
+void OUTLINE_GLYPH::CacheTriangulation( bool aSimplify, const TASK_SUBMITTER& aSubmitter [[maybe_unused]],
+                                        bool aBuildIndexes )
 {
     // Only call CacheTriangulation if it has never been done before.  Otherwise we'll hash
     // the triangulation to see if it has been edited, and glyphs are invariant after creation.
@@ -161,8 +160,7 @@ void OUTLINE_GLYPH::CacheTriangulation( bool aSimplify, const TASK_SUBMITTER& aS
 }
 
 
-std::vector<std::unique_ptr<SHAPE_POLY_SET::TRIANGULATED_POLYGON>>
-OUTLINE_GLYPH::GetTriangulationData() const
+std::vector<std::unique_ptr<SHAPE_POLY_SET::TRIANGULATED_POLYGON>> OUTLINE_GLYPH::GetTriangulationData() const
 {
     std::vector<std::unique_ptr<SHAPE_POLY_SET::TRIANGULATED_POLYGON>> data;
 
@@ -173,8 +171,7 @@ OUTLINE_GLYPH::GetTriangulationData() const
 }
 
 
-void OUTLINE_GLYPH::CacheTriangulation(
-        std::vector<std::unique_ptr<SHAPE_POLY_SET::TRIANGULATED_POLYGON>>& aHintData )
+void OUTLINE_GLYPH::CacheTriangulation( std::vector<std::unique_ptr<SHAPE_POLY_SET::TRIANGULATED_POLYGON>>& aHintData )
 {
     cacheTriangulation( false, &aHintData );
 }

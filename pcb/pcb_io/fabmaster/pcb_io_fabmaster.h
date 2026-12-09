@@ -31,7 +31,7 @@ class PCB_IO_FABMASTER : public PCB_IO
 public:
     const IO_BASE::IO_FILE_DESC GetBoardFileDesc() const override
     {
-       return IO_BASE::IO_FILE_DESC( _HKI( "Fabmaster PCB files" ), { "txt", "fab" } );
+        return IO_BASE::IO_FILE_DESC( _HKI( "Fabmaster PCB files" ), { "txt", "fab" } );
     }
 
     const IO_BASE::IO_FILE_DESC GetLibraryDesc() const override
@@ -56,7 +56,7 @@ protected:
                     const std::map<std::string, UTF8>* aProperties = nullptr, PROJECT* aProject = nullptr ) override;
 
 private:
-    FABMASTER              m_fabmaster;
+    FABMASTER m_fabmaster;
 };
 
-#endif    // PCB_IO_FABMASTER_H_
+#endif // PCB_IO_FABMASTER_H_

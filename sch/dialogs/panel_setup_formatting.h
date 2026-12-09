@@ -31,7 +31,7 @@ class GAL_OPTIONS_PANEL;
 class PANEL_SETUP_FORMATTING : public PANEL_SETUP_FORMATTING_BASE
 {
 public:
-    PANEL_SETUP_FORMATTING( wxWindow* aWindow, SCH_EDIT_FRAME* aFrame  );
+    PANEL_SETUP_FORMATTING( wxWindow* aWindow, SCH_EDIT_FRAME* aFrame );
 
     bool TransferDataToWindow() override;
     bool TransferDataFromWindow() override;
@@ -43,13 +43,13 @@ protected:
     void onCheckBoxIref( wxCommandEvent& event ) override;
 
 private:
-    SCH_EDIT_FRAME*    m_frame;
+    SCH_EDIT_FRAME* m_frame;
 
-    UNIT_BINDER        m_textSize;
-    UNIT_BINDER        m_lineWidth;
+    UNIT_BINDER m_textSize;
+    UNIT_BINDER m_lineWidth;
 
-    UNIT_BINDER        m_pinSymbolSize;
-    UNIT_BINDER        m_connectionGridSize;
+    UNIT_BINDER m_pinSymbolSize;
+    UNIT_BINDER m_connectionGridSize;
 };
 
 

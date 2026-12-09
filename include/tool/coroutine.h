@@ -48,9 +48,9 @@
 
 #ifdef _WIN32
 #include <windows.h>
-#else                   // Linux, BSD, MacOS
-#include <unistd.h>     // getpagesize
-#include <sys/mman.h>   // mmap, mprotect, munmap
+#else                 // Linux, BSD, MacOS
+#include <unistd.h>   // getpagesize
+#include <sys/mman.h> // mmap, mprotect, munmap
 #endif
 
 /**
@@ -85,35 +85,37 @@ private:
     {
         enum
         {
-            FROM_ROOT,      // a stub was called/a coroutine was resumed from the main-stack context
-            FROM_ROUTINE,   // a stub was called/a coroutine was resumed from a coroutine context
+            FROM_ROOT,          // a stub was called/a coroutine was resumed from the main-stack context
+            FROM_ROUTINE,       // a stub was called/a coroutine was resumed from a coroutine context
             CONTINUE_AFTER_ROOT // a function sent a request to invoke a function on the main
                                 // stack context
-        } type; // invocation type
+        } type;                 // invocation type
 
-        COROUTINE*    destination;  // stores the coroutine pointer for the stub OR the coroutine
-                                    // ptr for the coroutine to be resumed if a
-                                    // root(main-stack)-call-was initiated.
-        CALL_CONTEXT* context;      // pointer to the call context of the current callgraph this
-                                    // call context holds a reference to the main stack context
+        COROUTINE* destination; // stores the coroutine pointer for the stub OR the coroutine
+                                // ptr for the coroutine to be resumed if a
+                                // root(main-stack)-call-was initiated.
+        CALL_CONTEXT* context;  // pointer to the call context of the current callgraph this
+                                // call context holds a reference to the main stack context
     };
 
     struct CONTEXT_T
     {
-        libcontext::fcontext_t ctx;    // The context itself
+        libcontext::fcontext_t ctx; // The context itself
 
 #ifdef KICAD_SANITIZE_THREADS
-        void* tsan_fiber;               // The TSAN fiber for this context
-        bool  own_tsan_fiber;           // Do we own this TSAN fiber? (we only delete fibers we own)
+        void* tsan_fiber;     // The TSAN fiber for this context
+        bool  own_tsan_fiber; // Do we own this TSAN fiber? (we only delete fibers we own)
 #endif
 
         CONTEXT_T() :
-            ctx( nullptr )
+                ctx( nullptr )
 #ifdef KICAD_SANITIZE_THREADS
-            ,tsan_fiber( nullptr )
-            ,own_tsan_fiber( true )
+                ,
+                tsan_fiber( nullptr ),
+                own_tsan_fiber( true )
 #endif
-            {}
+        {
+        }
 
         ~CONTEXT_T()
         {
@@ -129,7 +131,7 @@ private:
     {
     public:
         CALL_CONTEXT() :
-            m_mainStackContext( nullptr )
+                m_mainStackContext( nullptr )
         {
         }
 
@@ -140,10 +142,7 @@ private:
         }
 
 
-        void SetMainStack( CONTEXT_T* aStack )
-        {
-            m_mainStackContext = aStack;
-        }
+        void SetMainStack( CONTEXT_T* aStack ) { m_mainStackContext = aStack; }
 
         void RunMainStack( COROUTINE* aCor, std::function<void()> aFunc )
         {
@@ -161,7 +160,7 @@ private:
 #endif
 
             libcontext::jump_fcontext( &( aCor->m_callee.ctx ), m_mainStackContext->ctx,
-                reinterpret_cast<intptr_t>( &args ) );
+                                       reinterpret_cast<intptr_t>( &args ) );
 
 #ifdef KICAD_SANITIZE_ADDRESS
             __sanitizer_finish_switch_fiber( fake_stack_save, nullptr, nullptr );
@@ -179,13 +178,13 @@ private:
         }
 
     private:
-        CONTEXT_T*              m_mainStackContext;
-        std::function<void()>   m_mainStackFunction;
+        CONTEXT_T*            m_mainStackContext;
+        std::function<void()> m_mainStackFunction;
     };
 
 public:
     COROUTINE() :
-        COROUTINE( nullptr )
+            COROUTINE( nullptr )
     {
     }
 
@@ -193,8 +192,8 @@ public:
      * Create a coroutine from a member method of an object.
      */
     template <class T>
-    COROUTINE( T* object, ReturnType(T::*ptr)( ArgType ) ) :
-        COROUTINE( std::bind( ptr, object, std::placeholders::_1 ) )
+    COROUTINE( T* object, ReturnType ( T::*ptr )( ArgType ) ) :
+            COROUTINE( std::bind( ptr, object, std::placeholders::_1 ) )
     {
     }
 
@@ -202,21 +201,23 @@ public:
      * Create a coroutine from a delegate object.
      */
     COROUTINE( std::function<ReturnType( ArgType )> aEntry ) :
-        m_func( std::move( aEntry ) ),
-        m_running( false ),
-        m_args( nullptr ),
-        m_caller(),
-        m_callContext( nullptr ),
-        m_callee(),
-        m_retVal( 0 )
+            m_func( std::move( aEntry ) ),
+            m_running( false ),
+            m_args( nullptr ),
+            m_caller(),
+            m_callContext( nullptr ),
+            m_callee(),
+            m_retVal( 0 )
 #ifdef KICAD_USE_VALGRIND
-        ,m_valgrind_stack( 0 )
+            ,
+            m_valgrind_stack( 0 )
 #endif
 #ifdef KICAD_SANITIZE_ADDRESS
-        ,m_asanStackBottom( nullptr )
-        ,m_asanStackSize( 0 )
-        ,m_asanCallerStackBottom( nullptr )
-        ,m_asanCallerStackSize( 0 )
+            ,
+            m_asanStackBottom( nullptr ),
+            m_asanStackSize( 0 ),
+            m_asanCallerStackBottom( nullptr ),
+            m_asanCallerStackSize( 0 )
 #endif
     {
         m_stacksize = ADVANCED_CFG::GetCfg().m_CoroutineStackSize;
@@ -242,10 +243,7 @@ public:
      * After a yield, Call() or Resume() methods invoked by the caller will
      * immediately return true, indicating that we are not done yet, just asleep.
      */
-    void KiYield()
-    {
-        jumpOut();
-    }
+    void KiYield() { jumpOut(); }
 
     /**
      * KiYield with a value.
@@ -271,7 +269,7 @@ public:
         m_callContext->RunMainStack( this, std::move( func ) );
     }
 
-   /**
+    /**
     * Start execution of a coroutine, passing args as its arguments.
     *
     * Call this method from the application main stack only.
@@ -281,23 +279,23 @@ public:
     */
     bool Call( ArgType aArg )
     {
-        CALL_CONTEXT ctx;
+        CALL_CONTEXT    ctx;
         INVOCATION_ARGS args{ INVOCATION_ARGS::FROM_ROOT, this, &ctx };
 
 #ifdef KICAD_SANITIZE_THREADS
         // Get the TSAN fiber for the current stack here
-        m_caller.tsan_fiber     = __tsan_get_current_fiber();
+        m_caller.tsan_fiber = __tsan_get_current_fiber();
         m_caller.own_tsan_fiber = false;
 #endif
 
-        wxLogTrace( kicadTraceCoroutineStack,  "COROUTINE::Call (from root)" );
+        wxLogTrace( kicadTraceCoroutineStack, "COROUTINE::Call (from root)" );
 
         ctx.Continue( doCall( &args, aArg ) );
 
         return Running();
     }
 
-   /**
+    /**
     * Start execution of a coroutine, passing args as its arguments.
     *
     * Call this method for a nested coroutine invocation.
@@ -327,12 +325,12 @@ public:
      */
     bool Resume()
     {
-        CALL_CONTEXT ctx;
+        CALL_CONTEXT    ctx;
         INVOCATION_ARGS args{ INVOCATION_ARGS::FROM_ROOT, this, &ctx };
 
 #ifdef KICAD_SANITIZE_THREADS
         // Get the TSAN fiber for the current stack here
-        m_caller.tsan_fiber     = __tsan_get_current_fiber();
+        m_caller.tsan_fiber = __tsan_get_current_fiber();
         m_caller.own_tsan_fiber = false;
 #endif
 
@@ -366,18 +364,12 @@ public:
     /**
      * Return the yielded value (the argument KiYield() was called with).
      */
-    const ReturnType& ReturnValue() const
-    {
-        return m_retVal;
-    }
+    const ReturnType& ReturnValue() const { return m_retVal; }
 
     /**
      * @return true if the coroutine is active.
      */
-    bool Running() const
-    {
-        return m_running;
-    }
+    bool Running() const { return m_running; }
 
 private:
     INVOCATION_ARGS* doCall( INVOCATION_ARGS* aInvArgs, ArgType aArgs )
@@ -388,7 +380,7 @@ private:
         m_args = &aArgs;
 
         std::size_t stackSize = m_stacksize;
-        void* sp = nullptr;
+        void*       sp = nullptr;
 
         wxLogTrace( kicadTraceCoroutineStack, wxT( "COROUTINE::doCall" ) );
 
@@ -420,7 +412,7 @@ private:
 
 #ifdef KICAD_SANITIZE_THREADS
         // Create a new fiber to go with the new context
-        m_callee.tsan_fiber     = __tsan_create_fiber( 0 );
+        m_callee.tsan_fiber = __tsan_create_fiber( 0 );
         m_callee.own_tsan_fiber = true;
 
         __tsan_set_fiber_name( m_callee.tsan_fiber, "Coroutine fiber" );
@@ -495,8 +487,7 @@ private:
     {
 #ifdef _WIN32
         DWORD old_prot; // dummy var since the arg cannot be NULL
-        BOOL res = ::VirtualProtect( aAddress, aGuardSize,
-                                    PAGE_READWRITE | PAGE_GUARD, &old_prot );
+        BOOL  res = ::VirtualProtect( aAddress, aGuardSize, PAGE_READWRITE | PAGE_GUARD, &old_prot );
 #else
         bool res = ( 0 == ::mprotect( aAddress, aGuardSize, PROT_NONE ) );
 #endif
@@ -505,10 +496,7 @@ private:
     }
 #endif // LIBCONTEXT_HAS_OWN_STACK
 
-    INVOCATION_ARGS* doResume( INVOCATION_ARGS* args )
-    {
-        return jumpIn( args );
-    }
+    INVOCATION_ARGS* doResume( INVOCATION_ARGS* args ) { return jumpIn( args ); }
 
     // real entry point of the coroutine
     static void callerStub( intptr_t aData )
@@ -522,7 +510,7 @@ private:
         INVOCATION_ARGS& args = *reinterpret_cast<INVOCATION_ARGS*>( aData );
 
         // get pointer to self
-        COROUTINE* cor     = args.destination;
+        COROUTINE* cor = args.destination;
 
 #ifdef KICAD_SANITIZE_ADDRESS
         cor->m_asanCallerStackBottom = caller_bottom;
@@ -534,7 +522,7 @@ private:
             cor->m_callContext->SetMainStack( &cor->m_caller );
 
         // call the coroutine method
-        cor->m_retVal = cor->m_func( *(cor->m_args) );
+        cor->m_retVal = cor->m_func( *( cor->m_args ) );
         cor->m_running = false;
 
         // go back to wherever we came from.
@@ -556,9 +544,7 @@ private:
         wxLogTrace( kicadTraceCoroutineStack, wxT( "COROUTINE::jumpIn" ) );
 
         args = reinterpret_cast<INVOCATION_ARGS*>(
-            libcontext::jump_fcontext( &( m_caller.ctx ), m_callee.ctx,
-                                       reinterpret_cast<intptr_t>( args ) )
-            );
+                libcontext::jump_fcontext( &( m_caller.ctx ), m_callee.ctx, reinterpret_cast<intptr_t>( args ) ) );
 
 #ifdef KICAD_SANITIZE_ADDRESS
         __sanitizer_finish_switch_fiber( fake_stack_save, nullptr, nullptr );
@@ -569,7 +555,7 @@ private:
 
     void jumpOut()
     {
-        INVOCATION_ARGS args{ INVOCATION_ARGS::FROM_ROUTINE, nullptr, nullptr };
+        INVOCATION_ARGS  args{ INVOCATION_ARGS::FROM_ROUTINE, nullptr, nullptr };
         INVOCATION_ARGS* ret;
 
 #ifdef KICAD_SANITIZE_THREADS
@@ -579,20 +565,16 @@ private:
 
 #ifdef KICAD_SANITIZE_ADDRESS
         void* fake_stack_save = nullptr;
-        __sanitizer_start_switch_fiber( &fake_stack_save,
-                                        m_asanCallerStackBottom, m_asanCallerStackSize );
+        __sanitizer_start_switch_fiber( &fake_stack_save, m_asanCallerStackBottom, m_asanCallerStackSize );
 #endif
 
         wxLogTrace( kicadTraceCoroutineStack, wxT( "COROUTINE::jumpOut" ) );
 
         ret = reinterpret_cast<INVOCATION_ARGS*>(
-            libcontext::jump_fcontext( &( m_callee.ctx ), m_caller.ctx,
-                                       reinterpret_cast<intptr_t>( &args ) )
-            );
+                libcontext::jump_fcontext( &( m_callee.ctx ), m_caller.ctx, reinterpret_cast<intptr_t>( &args ) ) );
 
 #ifdef KICAD_SANITIZE_ADDRESS
-        __sanitizer_finish_switch_fiber( fake_stack_save,
-                                         &m_asanCallerStackBottom, &m_asanCallerStackSize );
+        __sanitizer_finish_switch_fiber( fake_stack_save, &m_asanCallerStackBottom, &m_asanCallerStackSize );
 #endif
 
         m_callContext = ret->context;

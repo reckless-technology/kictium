@@ -23,7 +23,8 @@
 #include "pns_router.h"
 #include "pns_debug_decorator.h"
 
-namespace PNS {
+namespace PNS
+{
 
 MOUSE_TRAIL_TRACER::MOUSE_TRAIL_TRACER()
 {
@@ -33,12 +34,14 @@ MOUSE_TRAIL_TRACER::MOUSE_TRAIL_TRACER()
 }
 
 
-MOUSE_TRAIL_TRACER::~MOUSE_TRAIL_TRACER() {}
+MOUSE_TRAIL_TRACER::~MOUSE_TRAIL_TRACER()
+{
+}
 
 
 void MOUSE_TRAIL_TRACER::Clear()
 {
-    m_forced         = false;
+    m_forced = false;
     m_manuallyForced = false;
     m_trail.Clear();
 }
@@ -75,7 +78,7 @@ void MOUSE_TRAIL_TRACER::AddTrailPoint( const VECTOR2I& aP )
 
     m_trail.Simplify();
 
-    DEBUG_DECORATOR *dbg = ROUTER::GetInstance()->GetInterface()->GetDebugDecorator();
+    DEBUG_DECORATOR* dbg = ROUTER::GetInstance()->GetInterface()->GetDebugDecorator();
 
     PNS_DBG( dbg, AddShape, &m_trail, CYAN, 50000, wxT( "mt-trail" ) );
 }
@@ -111,7 +114,7 @@ DIRECTION_45 MOUSE_TRAIL_TRACER::GetPosture( const VECTOR2I& aP )
 
     DEBUG_DECORATOR* dbg = ROUTER::GetInstance()->GetInterface()->GetDebugDecorator();
     VECTOR2I         p0 = m_trail.CPoint( 0 );
-    double refLength = SEG( p0, aP ).Length();
+    double           refLength = SEG( p0, aP ).Length();
     SHAPE_LINE_CHAIN straight( DIRECTION_45().BuildInitialTrace( p0, aP, false ) );
 
     straight.SetClosed( true );
@@ -130,7 +133,7 @@ DIRECTION_45 MOUSE_TRAIL_TRACER::GetPosture( const VECTOR2I& aP )
     PNS_DBG( dbg, AddShape, &diag, YELLOW, 100000, wxT( "mt-diag" ) );
 
     double areaDiag = diag.Area();
-    double ratio    = areaS / ( areaDiag + 1.0 );
+    double ratio = areaS / ( areaDiag + 1.0 );
 
     // heuristic to detect that the user dragged back the cursor to the beginning of the trace
     // in this case, we cancel any forced posture and restart the trail
@@ -149,7 +152,7 @@ DIRECTION_45 MOUSE_TRAIL_TRACER::GetPosture( const VECTOR2I& aP )
     // very close to a straight line.
     if( !m_forced && refLength > minAreaCutoffDistanceFactor * m_tolerance )
     {
-        double areaCutoff = m_tolerance * refLength;
+        double           areaCutoff = m_tolerance * refLength;
         SHAPE_LINE_CHAIN trail( m_trail );
         trail.SetClosed( true );
 
@@ -157,14 +160,17 @@ DIRECTION_45 MOUSE_TRAIL_TRACER::GetPosture( const VECTOR2I& aP )
             areaOk = true;
     }
 
-    PNS_DBG( dbg, Message, wxString::Format( "Posture: rl %.0f thr %d tol %d as %.3f area OK %d forced %d\n", refLength, (int)(unlockDistanceFactor * m_tolerance), m_tolerance, ratio, areaOk?1:0, m_forced?1:0 ) );
+    PNS_DBG( dbg, Message,
+             wxString::Format( "Posture: rl %.0f thr %d tol %d as %.3f area OK %d forced %d\n", refLength,
+                               (int) ( unlockDistanceFactor * m_tolerance ), m_tolerance, ratio, areaOk ? 1 : 0,
+                               m_forced ? 1 : 0 ) );
 
     DIRECTION_45 straightDirection;
     DIRECTION_45 diagDirection;
     DIRECTION_45 newDirection = m_direction;
 
     straightDirection = DIRECTION_45( straight.CSegment( 0 ) );
-    diagDirection     = DIRECTION_45( diag.CSegment( 0 ) );
+    diagDirection = DIRECTION_45( diag.CSegment( 0 ) );
 
     if( !m_forced && areaOk && ratio > areaRatioThreshold + areaRatioEpsilon )
         newDirection = diagDirection;
@@ -175,8 +181,9 @@ DIRECTION_45 MOUSE_TRAIL_TRACER::GetPosture( const VECTOR2I& aP )
 
     if( !m_disableMouse && newDirection != m_direction )
     {
-        PNS_DBG( dbg, Message, wxString::Format( "Posture: direction update %s => %s",
-                                                 m_direction.Format(), newDirection.Format() ) );
+        PNS_DBG(
+                dbg, Message,
+                wxString::Format( "Posture: direction update %s => %s", m_direction.Format(), newDirection.Format() ) );
         m_direction = newDirection;
     }
 
@@ -185,15 +192,15 @@ DIRECTION_45 MOUSE_TRAIL_TRACER::GetPosture( const VECTOR2I& aP )
     if( !m_manuallyForced && !m_disableMouse && m_lastSegDirection != DIRECTION_45::UNDEFINED )
     {
         PNS_DBG( dbg, Message,
-                 wxString::Format( wxT( "Posture: checking direction %s against last seg %s" ),
-                                   m_direction.Format(), m_lastSegDirection.Format() ) );
+                 wxString::Format( wxT( "Posture: checking direction %s against last seg %s" ), m_direction.Format(),
+                                   m_lastSegDirection.Format() ) );
 
         if( straightDirection == m_lastSegDirection )
         {
             if( m_direction != straightDirection )
             {
-                PNS_DBG( dbg, Message, wxString::Format( wxT( "Posture: forcing straight => %s" ),
-                                                         straightDirection.Format() ) );
+                PNS_DBG( dbg, Message,
+                         wxString::Format( wxT( "Posture: forcing straight => %s" ), straightDirection.Format() ) );
             }
 
             m_direction = straightDirection;
@@ -202,8 +209,8 @@ DIRECTION_45 MOUSE_TRAIL_TRACER::GetPosture( const VECTOR2I& aP )
         {
             if( m_direction != diagDirection )
             {
-                PNS_DBG( dbg, Message, wxString::Format( wxT( "Posture: forcing diagonal => %s" ),
-                                                         diagDirection.Format() ) );
+                PNS_DBG( dbg, Message,
+                         wxString::Format( wxT( "Posture: forcing diagonal => %s" ), diagDirection.Format() ) );
             }
 
             m_direction = diagDirection;
@@ -215,20 +222,19 @@ DIRECTION_45 MOUSE_TRAIL_TRACER::GetPosture( const VECTOR2I& aP )
             case DIRECTION_45::ANG_HALF_FULL:
                 // Force a better (acute) connection
                 m_direction = m_direction.IsDiagonal() ? straightDirection : diagDirection;
-                PNS_DBG( dbg, Message, wxString::Format( wxT( "Posture: correcting half full => %s" ),
-                                                         m_direction.Format() ) );
+                PNS_DBG( dbg, Message,
+                         wxString::Format( wxT( "Posture: correcting half full => %s" ), m_direction.Format() ) );
                 break;
 
             case DIRECTION_45::ANG_ACUTE:
             {
                 // Force a better connection by flipping if possible
-                DIRECTION_45 candidate = m_direction.IsDiagonal() ? straightDirection
-                                                                  : diagDirection;
+                DIRECTION_45 candidate = m_direction.IsDiagonal() ? straightDirection : diagDirection;
 
                 if( candidate.Angle( m_lastSegDirection ) == DIRECTION_45::ANG_RIGHT )
                 {
-                    PNS_DBG( dbg, Message, wxString::Format( wxT( "Posture: correcting right => %s" ),
-                                                             candidate.Format() ) );
+                    PNS_DBG( dbg, Message,
+                             wxString::Format( wxT( "Posture: correcting right => %s" ), candidate.Format() ) );
                     m_direction = candidate;
                 }
 
@@ -238,21 +244,19 @@ DIRECTION_45 MOUSE_TRAIL_TRACER::GetPosture( const VECTOR2I& aP )
             case DIRECTION_45::ANG_RIGHT:
             {
                 // Force a better connection by flipping if possible
-                DIRECTION_45 candidate = m_direction.IsDiagonal() ? straightDirection
-                                                                  : diagDirection;
+                DIRECTION_45 candidate = m_direction.IsDiagonal() ? straightDirection : diagDirection;
 
                 if( candidate.Angle( m_lastSegDirection ) == DIRECTION_45::ANG_OBTUSE )
                 {
-                    PNS_DBG( dbg, Message, wxString::Format( wxT( "Posture: correcting obtuse => %s" ),
-                                                             candidate.Format() ) );
+                    PNS_DBG( dbg, Message,
+                             wxString::Format( wxT( "Posture: correcting obtuse => %s" ), candidate.Format() ) );
                     m_direction = candidate;
                 }
 
                 break;
             }
 
-            default:
-                break;
+            default: break;
             }
         }
     }
@@ -280,7 +284,7 @@ VECTOR2I MOUSE_TRAIL_TRACER::GetTrailLeadVector() const
 {
     if( m_trail.PointCount() < 2 )
     {
-        return VECTOR2I(0, 0);
+        return VECTOR2I( 0, 0 );
     }
     else
     {
@@ -288,5 +292,4 @@ VECTOR2I MOUSE_TRAIL_TRACER::GetTrailLeadVector() const
     }
 }
 
-}
-
+} // namespace PNS

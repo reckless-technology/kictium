@@ -56,7 +56,7 @@ public:
                             bool aIncludeData = true );
 
     void SetFileFormatVersionAtLoad( int aVersion ) { m_fileFormatVersionAtLoad = aVersion; }
-    int GetFileFormatVersionAtLoad()  const { return m_fileFormatVersionAtLoad; }
+    int  GetFileFormatVersionAtLoad() const { return m_fileFormatVersionAtLoad; }
 
 private:
     friend SCH_IO_KICAD_SEXPR;
@@ -91,4 +91,4 @@ private:
     static void savePinMapData( LIB_SYMBOL* aSymbol, OUTPUTFORMATTER& aFormatter );
 };
 
-#endif    // SCH_IO_KICAD_SEXPR_LIB_CACHE_H_
+#endif // SCH_IO_KICAD_SEXPR_LIB_CACHE_H_

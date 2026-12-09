@@ -27,13 +27,15 @@
 #include "vrml2_color.h"
 
 
-WRL2COLOR::WRL2COLOR() : WRL2NODE()
+WRL2COLOR::WRL2COLOR() :
+        WRL2NODE()
 {
     m_Type = WRL2NODES::WRL2_COLOR;
 }
 
 
-WRL2COLOR::WRL2COLOR( WRL2NODE* aParent ) : WRL2NODE()
+WRL2COLOR::WRL2COLOR( WRL2NODE* aParent ) :
+        WRL2NODE()
 {
     m_Type = WRL2NODES::WRL2_COLOR;
     m_Parent = aParent;
@@ -79,8 +81,9 @@ bool WRL2COLOR::Read( WRLPROC& proc, WRL2BASE* aTopNode [[maybe_unused]] )
 
     if( proc.eof() )
     {
-        wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                          " * [INFO] bad file format; unexpected eof %s." ),
+        wxLogTrace( traceVrmlPlugin,
+                    wxT( "%s:%s:%d\n"
+                         " * [INFO] bad file format; unexpected eof %s." ),
                     __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition() );
 
         return false;
@@ -107,9 +110,10 @@ bool WRL2COLOR::Read( WRLPROC& proc, WRL2BASE* aTopNode [[maybe_unused]] )
 
     if( !proc.ReadName( glob ) )
     {
-        wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                          "%s" ),
-                    __FILE__, __FUNCTION__, __LINE__ , proc.GetError() );
+        wxLogTrace( traceVrmlPlugin,
+                    wxT( "%s:%s:%d\n"
+                         "%s" ),
+                    __FILE__, __FUNCTION__, __LINE__, proc.GetError() );
 
         return false;
     }
@@ -119,21 +123,22 @@ bool WRL2COLOR::Read( WRLPROC& proc, WRL2BASE* aTopNode [[maybe_unused]] )
     {
         if( !proc.ReadMFVec3f( colors ) )
         {
-                wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                                  " * [INFO] invalid color set %s\n"
-                                                  " * [INFO] file: '%s'\n"
-                                                  "%s" ),
-                            __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(),
-                            proc.GetFileName(), proc.GetError() );
+            wxLogTrace( traceVrmlPlugin,
+                        wxT( "%s:%s:%d\n"
+                             " * [INFO] invalid color set %s\n"
+                             " * [INFO] file: '%s'\n"
+                             "%s" ),
+                        __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(), proc.GetFileName(), proc.GetError() );
 
             return false;
         }
     }
     else
     {
-        wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                          " * [INFO] invalid Color %s\n"
-                                          " * [INFO] file: '%s'\n" ),
+        wxLogTrace( traceVrmlPlugin,
+                    wxT( "%s:%s:%d\n"
+                         " * [INFO] invalid Color %s\n"
+                         " * [INFO] file: '%s'\n" ),
                     __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(), proc.GetFileName() );
 
         return false;
@@ -145,9 +150,10 @@ bool WRL2COLOR::Read( WRLPROC& proc, WRL2BASE* aTopNode [[maybe_unused]] )
         return true;
     }
 
-    wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                      " * [INFO] invalid Color %s (no closing brace)\n"
-                                      " * [INFO] file: '%s'\n" ),
+    wxLogTrace( traceVrmlPlugin,
+                wxT( "%s:%s:%d\n"
+                     " * [INFO] invalid Color %s (no closing brace)\n"
+                     " * [INFO] file: '%s'\n" ),
                 __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(), proc.GetFileName() );
 
     return false;
@@ -172,7 +178,7 @@ bool WRL2COLOR::HasColors( void )
 
 void WRL2COLOR::GetColor( int aIndex, float& red, float& green, float& blue )
 {
-    if( aIndex < 0 || aIndex >= (int)colors.size() )
+    if( aIndex < 0 || aIndex >= (int) colors.size() )
     {
         red = 0.8f;
         green = 0.8f;
@@ -186,7 +192,7 @@ void WRL2COLOR::GetColor( int aIndex, float& red, float& green, float& blue )
 }
 
 
-void WRL2COLOR::GetColors( WRLVEC3F*& aColorList, size_t& aListSize)
+void WRL2COLOR::GetColors( WRLVEC3F*& aColorList, size_t& aListSize )
 {
     if( colors.empty() )
     {

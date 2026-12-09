@@ -44,9 +44,9 @@ public:
 
     virtual bool SetParent( SGNODE* aParent, bool notify = true ) override;
 
-    SGNODE* FindNode(const char *aNodeName, const SGNODE *aCaller) noexcept override;
-    bool AddRefNode( SGNODE* aNode ) noexcept override;
-    bool AddChildNode( SGNODE* aNode ) noexcept override;
+    SGNODE* FindNode( const char* aNodeName, const SGNODE* aCaller ) noexcept override;
+    bool    AddRefNode( SGNODE* aNode ) noexcept override;
+    bool    AddChildNode( SGNODE* aNode ) noexcept override;
 
     bool GetCoordsList( size_t& aListSize, SGPOINT*& aCoordsList );
     void SetCoordsList( size_t aListSize, const SGPOINT* aCoordsList );
@@ -65,7 +65,7 @@ public:
     bool WriteCache( std::ostream& aFile, SGNODE* parentNode ) override;
     bool ReadCache( std::istream& aFile, SGNODE* parentNode ) override;
 
-    std::vector< SGPOINT > coords;
+    std::vector<SGPOINT> coords;
 };
 
-#endif  // SG_COORDS_H
+#endif // SG_COORDS_H

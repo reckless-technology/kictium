@@ -56,11 +56,11 @@ public:
      * @param aValueCtrl is the control used to edit the combined value (wxTextCtrl or wxComboBox)
      * @param aUnitLabel (optional) is the units label displayed after the text input widget
      */
-    MARGIN_OFFSET_BINDER( EDA_DRAW_FRAME* aParent,
-                          wxStaticText* aLabel, wxWindow* aValueCtrl, wxStaticText* aUnitLabel );
+    MARGIN_OFFSET_BINDER( EDA_DRAW_FRAME* aParent, wxStaticText* aLabel, wxWindow* aValueCtrl,
+                          wxStaticText* aUnitLabel );
 
-    MARGIN_OFFSET_BINDER( UNITS_PROVIDER* aUnitsProvider, wxWindow* aEventSource,
-                          wxStaticText* aLabel, wxWindow* aValueCtrl, wxStaticText* aUnitLabel );
+    MARGIN_OFFSET_BINDER( UNITS_PROVIDER* aUnitsProvider, wxWindow* aEventSource, wxStaticText* aLabel,
+                          wxWindow* aValueCtrl, wxStaticText* aUnitLabel );
 
     virtual ~MARGIN_OFFSET_BINDER() override;
 
@@ -118,8 +118,7 @@ protected:
      * Parse the input string and extract offset and ratio values.
      * @return true if parsing succeeded
      */
-    bool parseInput( const wxString& aInput, std::optional<int>& aOffset,
-                     std::optional<double>& aRatio ) const;
+    bool parseInput( const wxString& aInput, std::optional<int>& aOffset, std::optional<double>& aRatio ) const;
 
 
     /**
@@ -133,10 +132,10 @@ protected:
     void setTextValue( const wxString& aValue );
 
 protected:
-    wxStaticText*       m_label;
-    wxWindow*           m_valueCtrl;
-    wxWindow*           m_eventSource;
-    wxStaticText*       m_unitLabel;      ///< Can be nullptr.
+    wxStaticText* m_label;
+    wxWindow*     m_valueCtrl;
+    wxWindow*     m_eventSource;
+    wxStaticText* m_unitLabel; ///< Can be nullptr.
 
     const EDA_IU_SCALE* m_iuScale;
     EDA_UNITS           m_units;

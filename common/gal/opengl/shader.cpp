@@ -66,8 +66,7 @@ SHADER::~SHADER()
         if( glIsShader )
         {
             // Delete the shaders and the program
-            for( std::deque<GLuint>::iterator it = shaderNumbers.begin(); it != shaderNumbers.end();
-                 ++it )
+            for( std::deque<GLuint>::iterator it = shaderNumbers.begin(); it != shaderNumbers.end(); ++it )
             {
                 GLuint shader = *it;
 
@@ -93,8 +92,7 @@ bool SHADER::LoadShaderFromFile( SHADER_TYPE aShaderType, const std::string& aSh
 }
 
 
-void SHADER::ConfigureGeometryShader( GLuint maxVertices, GLuint geometryInputType,
-                                      GLuint geometryOutputType )
+void SHADER::ConfigureGeometryShader( GLuint maxVertices, GLuint geometryInputType, GLuint geometryOutputType )
 {
     maximumVertices = maxVertices;
     geomInputType = geometryInputType;

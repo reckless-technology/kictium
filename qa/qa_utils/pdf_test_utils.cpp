@@ -66,7 +66,7 @@ std::unique_ptr<KIFONT::STROKE_FONT> LoadStrokeFontUnique()
 static void append_decompressed_streams( std::string& aBuffer )
 {
     std::string aggregate = aBuffer;
-    size_t pos = 0;
+    size_t      pos = 0;
 
     while( true )
     {
@@ -161,7 +161,7 @@ int CountOccurrences( const std::string& aHaystack, const std::string& aNeedle )
     if( aNeedle.empty() )
         return 0;
 
-    int count = 0;
+    int    count = 0;
     size_t pos = 0;
 
     while( true )
@@ -176,15 +176,14 @@ int CountOccurrences( const std::string& aHaystack, const std::string& aNeedle )
     return count;
 }
 
-bool RasterizePdfCountDark( const wxString& aPdfPath, int aDpi, int aNearWhiteThresh,
-                            long& aOutDarkPixels )
+bool RasterizePdfCountDark( const wxString& aPdfPath, int aDpi, int aNearWhiteThresh, long& aOutDarkPixels )
 {
     aOutDarkPixels = 0;
 
     KI_TEST::SCOPED_TEMP_DIR rasterDir( "kicad_pdf_raster" );
-    wxString rasterBase = rasterDir.ChildPathStr( "raster" );
-    wxString cmd = wxString::Format( wxT( "pdftoppm -r %d -singlefile -png \"%s\" \"%s\"" ),
-                                     aDpi, aPdfPath, rasterBase );
+    wxString                 rasterBase = rasterDir.ChildPathStr( "raster" );
+    wxString                 cmd =
+            wxString::Format( wxT( "pdftoppm -r %d -singlefile -png \"%s\" \"%s\"" ), aDpi, aPdfPath, rasterBase );
     int ret = wxExecute( cmd, wxEXEC_SYNC );
 
     if( ret != 0 )

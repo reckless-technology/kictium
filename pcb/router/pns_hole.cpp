@@ -66,8 +66,7 @@ const SHAPE_LINE_CHAIN HOLE::Hull( int aClearance, int aWalkaroundThickness, int
         int  width = cir->GetRadius() * 2;
 
         // Chamfer = width * ( 1 - sqrt(2)/2 ) for equilateral octagon
-        return OctagonalHull( cir->GetCenter() - VECTOR2I( width / 2, width / 2 ),
-                              VECTOR2I( width, width ), cl,
+        return OctagonalHull( cir->GetCenter() - VECTOR2I( width / 2, width / 2 ), VECTOR2I( width, width ), cl,
                               ( 2 * cl + width ) * ( 1.0 - M_SQRT1_2 ) );
     }
     else if( m_holeShape->Type() == SH_COMPOUND )
@@ -76,8 +75,7 @@ const SHAPE_LINE_CHAIN HOLE::Hull( int aClearance, int aWalkaroundThickness, int
 
         if( cmpnd->Shapes().size() == 1 )
         {
-            return BuildHullForPrimitiveShape( cmpnd->Shapes()[0], aClearance,
-                                               aWalkaroundThickness );
+            return BuildHullForPrimitiveShape( cmpnd->Shapes()[0], aClearance, aWalkaroundThickness );
         }
         else
         {
@@ -85,8 +83,7 @@ const SHAPE_LINE_CHAIN HOLE::Hull( int aClearance, int aWalkaroundThickness, int
 
             for( SHAPE* shape : cmpnd->Shapes() )
             {
-                hullSet.AddOutline(
-                        BuildHullForPrimitiveShape( shape, aClearance, aWalkaroundThickness ) );
+                hullSet.AddOutline( BuildHullForPrimitiveShape( shape, aClearance, aWalkaroundThickness ) );
             }
 
             hullSet.Simplify();

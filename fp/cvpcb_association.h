@@ -43,7 +43,8 @@ public:
             m_componentIndex( aComponentIndex ),
             m_newFootprint( aNewFootprint ),
             m_oldFootprint( aOldFootprint )
-    {}
+    {
+    }
 
     CVPCB_ASSOCIATION( unsigned int aComponentIndex, const wxString& aNewFootprint,
                        const wxString& aOldFootprint = "" ) :
@@ -58,60 +59,42 @@ public:
      *
      * @return the reversed association
      */
-    CVPCB_ASSOCIATION Reverse() const
-    {
-        return CVPCB_ASSOCIATION( m_componentIndex, m_oldFootprint, m_newFootprint );
-    }
+    CVPCB_ASSOCIATION Reverse() const { return CVPCB_ASSOCIATION( m_componentIndex, m_oldFootprint, m_newFootprint ); }
 
     /**
      * Get the index of the component to modify the association of.
      *
      * @return the index of the component
      */
-    unsigned int GetComponentIndex() const
-    {
-        return m_componentIndex;
-    }
+    unsigned int GetComponentIndex() const { return m_componentIndex; }
 
     /**
      * Get the new footprint to associate to the component.
      *
      * @return the LIB_ID of the new footprint
      */
-    LIB_ID GetNewFootprint() const
-    {
-        return m_newFootprint;
-    }
+    LIB_ID GetNewFootprint() const { return m_newFootprint; }
 
     /**
      * Get the old footprint of the component
      *
      * @return the LIB_ID of the old footprint
      */
-    LIB_ID GetOldFootprint() const
-    {
-        return m_oldFootprint;
-    }
+    LIB_ID GetOldFootprint() const { return m_oldFootprint; }
 
     /**
      * Set the footprint that should be associated with the component
      *
      * @param aNewFootprint is the LIB_ID of the new footprint
      */
-    void SetNewFootprint( const LIB_ID& aNewFootprint )
-    {
-        m_newFootprint = aNewFootprint;
-    }
+    void SetNewFootprint( const LIB_ID& aNewFootprint ) { m_newFootprint = aNewFootprint; }
 
     /**
      * Set the footprint that was associated with the component before this association event
      *
      * @param aOldFootprint is the LIB_ID of the old footprint
      */
-    void SetOldFootprint( const LIB_ID& aOldFootprint )
-    {
-        m_oldFootprint = aOldFootprint;
-    }
+    void SetOldFootprint( const LIB_ID& aOldFootprint ) { m_oldFootprint = aOldFootprint; }
 
 private:
     unsigned int m_componentIndex;

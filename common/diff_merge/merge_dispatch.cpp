@@ -37,19 +37,17 @@ namespace KICAD_DIFF
 
 namespace
 {
-/// PCB and footprint kinds live in the pcbnew kiface; schematic and symbol
-/// kinds in eeschema.
-KIWAY::FACE_T faceForKind( DOC_KIND aKind )
-{
-    switch( aKind )
+    /// PCB and footprint kinds live in the pcbnew kiface; schematic and symbol
+    /// kinds in eeschema.
+    KIWAY::FACE_T faceForKind( DOC_KIND aKind )
     {
-    case DOC_KIND::SCH:
-    case DOC_KIND::SYM_LIB:
-        return KIWAY::FACE_SCH;
-    default:
-        return KIWAY::FACE_PCB;
+        switch( aKind )
+        {
+        case DOC_KIND::SCH:
+        case DOC_KIND::SYM_LIB: return KIWAY::FACE_SCH;
+        default: return KIWAY::FACE_PCB;
+        }
     }
-}
 } // namespace
 
 
@@ -67,36 +65,32 @@ wxString OlderFormatNotice( int aAncestorVersion, int aOursVersion, int aTheirsV
 
 
 int DispatchMerge( KIWAY& aKiway, DOC_KIND aKind, const wxString& aAncestor, const wxString& aOurs,
-                   const wxString& aTheirs, const wxString& aOutput, bool aInteractive,
-                   bool aSingleFile, REPORTER* aReporter )
+                   const wxString& aTheirs, const wxString& aOutput, bool aInteractive, bool aSingleFile,
+                   REPORTER* aReporter )
 {
     KIFACE* kiface = aKiway.KiFACE( faceForKind( aKind ) );
 
     if( !kiface )
         return CLI::EXIT_CODES::ERR_UNKNOWN;
 
-    KIFACE_MERGE_DOCUMENT_SERVICE::Type fn =
-            GetKifaceService<KIFACE_MERGE_DOCUMENT_SERVICE>( kiface );
+    KIFACE_MERGE_DOCUMENT_SERVICE::Type fn = GetKifaceService<KIFACE_MERGE_DOCUMENT_SERVICE>( kiface );
 
     if( !fn )
         return CLI::EXIT_CODES::ERR_UNKNOWN;
 
-    return fn( static_cast<int>( aKind ), aAncestor, aOurs, aTheirs, aOutput, aInteractive,
-               aSingleFile, aReporter );
+    return fn( static_cast<int>( aKind ), aAncestor, aOurs, aTheirs, aOutput, aInteractive, aSingleFile, aReporter );
 }
 
 
-int DispatchOpenDiffDialog( KIWAY& aKiway, DOC_KIND aKind, const wxString& aFileA,
-                            const wxString& aFileB, const wxString& aLabelA, const wxString& aLabelB,
-                            wxWindow* aParent, REPORTER* aReporter )
+int DispatchOpenDiffDialog( KIWAY& aKiway, DOC_KIND aKind, const wxString& aFileA, const wxString& aFileB,
+                            const wxString& aLabelA, const wxString& aLabelB, wxWindow* aParent, REPORTER* aReporter )
 {
     KIFACE* kiface = aKiway.KiFACE( faceForKind( aKind ) );
 
     if( !kiface )
         return CLI::EXIT_CODES::ERR_UNKNOWN;
 
-    KIFACE_OPEN_DIFF_DIALOG_SERVICE::Type fn =
-            GetKifaceService<KIFACE_OPEN_DIFF_DIALOG_SERVICE>( kiface );
+    KIFACE_OPEN_DIFF_DIALOG_SERVICE::Type fn = GetKifaceService<KIFACE_OPEN_DIFF_DIALOG_SERVICE>( kiface );
 
     if( !fn )
         return CLI::EXIT_CODES::ERR_UNKNOWN;
@@ -115,8 +109,7 @@ std::unique_ptr<DIFF_CANVAS_CONTEXT> DispatchAttachDiffCanvases( KIWAY& aKiway, 
     if( !kiface )
         return nullptr;
 
-    KIFACE_ATTACH_DIFF_CANVASES_SERVICE::Type fn =
-            GetKifaceService<KIFACE_ATTACH_DIFF_CANVASES_SERVICE>( kiface );
+    KIFACE_ATTACH_DIFF_CANVASES_SERVICE::Type fn = GetKifaceService<KIFACE_ATTACH_DIFF_CANVASES_SERVICE>( kiface );
 
     if( !fn )
         return nullptr;

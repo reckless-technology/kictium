@@ -35,22 +35,19 @@ public:
         SetDRCEngine( aDRCEngine.get() );
     }
 
-    virtual ~DRC_INTERACTIVE_COURTYARD_CLEARANCE () = default;
+    virtual ~DRC_INTERACTIVE_COURTYARD_CLEARANCE() = default;
 
     void Init( BOARD* aBoard );
 
     virtual bool Run() override;
 
-    virtual const wxString GetName() const override
-    {
-        return wxT( "interactive_courtyard_clearance" );
-    }
+    virtual const wxString GetName() const override { return wxT( "interactive_courtyard_clearance" ); }
 
     void UpdateConflicts( KIGFX::VIEW* aView, bool aHighlightMoved );
     void ClearConflicts( KIGFX::VIEW* aView );
 
 public:
-    std::vector<FOOTPRINT*>   m_FpInMove;             // The list of moved footprints
+    std::vector<FOOTPRINT*> m_FpInMove; // The list of moved footprints
 
 private:
     void testCourtyardClearances();
@@ -58,6 +55,6 @@ private:
 private:
     int m_largestCourtyardClearance;
 
-    std::set<BOARD_ITEM*>     m_itemsInConflict;      // The list of items in conflict
-    std::vector<BOARD_ITEM*>  m_lastItemsInConflict;  // The list of items last highlighted
+    std::set<BOARD_ITEM*>    m_itemsInConflict;     // The list of items in conflict
+    std::vector<BOARD_ITEM*> m_lastItemsInConflict; // The list of items last highlighted
 };

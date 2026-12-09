@@ -19,7 +19,6 @@
  */
 
 
-
 #include <dialogs/panel_startwizard_settings_base.h>
 #include "startwizard_provider_settings.h"
 
@@ -38,8 +37,7 @@
 class PANEL_STARTWIZARD_SETTINGS : public PANEL_STARTWIZARD_SETTINGS_BASE
 {
 public:
-    PANEL_STARTWIZARD_SETTINGS( std::shared_ptr<STARTWIZARD_PROVIDER_SETTINGS_MODEL> aModel,
-                                wxWindow* aParent ) :
+    PANEL_STARTWIZARD_SETTINGS( std::shared_ptr<STARTWIZARD_PROVIDER_SETTINGS_MODEL> aModel, wxWindow* aParent ) :
             PANEL_STARTWIZARD_SETTINGS_BASE( aParent ),
             m_model( aModel )
     {
@@ -68,7 +66,7 @@ public:
 
     bool TransferDataToWindow() override
     {
-        SETTINGS_MANAGER& manager = Pgm().GetSettingsManager();
+        SETTINGS_MANAGER&     manager = Pgm().GetSettingsManager();
         std::vector<wxString> paths;
 
         if( m_model->mode == STARTWIZARD_SETTINGS_MODE::USE_DEFAULTS )
@@ -155,7 +153,7 @@ void PANEL_STARTWIZARD_SETTINGS::OnPathDefocused( wxFocusEvent& event [[maybe_un
 void PANEL_STARTWIZARD_SETTINGS::OnChoosePath( wxCommandEvent& event [[maybe_unused]] )
 {
     wxDirDialog dlg( nullptr, _( "Select Settings Path" ), m_cbPath->GetValue(),
-            wxDD_DEFAULT_STYLE | wxDD_DIR_MUST_EXIST );
+                     wxDD_DEFAULT_STYLE | wxDD_DIR_MUST_EXIST );
 
     if( dlg.ShowModal() == wxID_OK )
     {
@@ -176,7 +174,7 @@ void PANEL_STARTWIZARD_SETTINGS::OnDefaultSelected( wxCommandEvent& event [[mayb
 bool PANEL_STARTWIZARD_SETTINGS::validatePath()
 {
     wxString path = m_cbPath->GetValue();
-    bool valid = SETTINGS_MANAGER::IsSettingsPathValid( path );
+    bool     valid = SETTINGS_MANAGER::IsSettingsPathValid( path );
 
     showPathError( !valid );
 
@@ -214,7 +212,7 @@ wxPanel* STARTWIZARD_PROVIDER_SETTINGS::GetWizardPanel( wxWindow* aParent, START
 void STARTWIZARD_PROVIDER_SETTINGS::Finish()
 {
     SETTINGS_MANAGER& mgr = Pgm().GetSettingsManager();
-    COMMON_SETTINGS* settings = Pgm().GetCommonSettings();
+    COMMON_SETTINGS*  settings = Pgm().GetCommonSettings();
 
     if( m_model->mode == STARTWIZARD_SETTINGS_MODE::USE_DEFAULTS )
     {
@@ -238,7 +236,7 @@ void STARTWIZARD_PROVIDER_SETTINGS::Finish()
 void STARTWIZARD_PROVIDER_SETTINGS::ApplyDefaults()
 {
     SETTINGS_MANAGER& mgr = Pgm().GetSettingsManager();
-    COMMON_SETTINGS* settings = Pgm().GetCommonSettings();
+    COMMON_SETTINGS*  settings = Pgm().GetCommonSettings();
 
     // We will already have created default settings in memory; make sure they are persisted
     // so we don't get first-run wizard restarts

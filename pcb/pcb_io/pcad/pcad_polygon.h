@@ -30,7 +30,8 @@ class FOOTPRINT;
 class wxString;
 class XNODE;
 
-namespace PCAD2KICAD {
+namespace PCAD2KICAD
+{
 
 class PCAD_POLYGON : public PCAD_PCB_COMPONENT
 {
@@ -38,8 +39,7 @@ public:
     PCAD_POLYGON( PCAD_CALLBACKS* aCallbacks, BOARD* aBoard, int aPCadLayer );
     ~PCAD_POLYGON();
 
-    virtual bool Parse( XNODE* aNode, const wxString& aDefaultUnits,
-                        const wxString& aActualConversion );
+    virtual bool Parse( XNODE* aNode, const wxString& aDefaultUnits, const wxString& aActualConversion );
 
     virtual void SetPosOffset( int aX_offs, int aY_offs ) override;
 
@@ -47,25 +47,25 @@ public:
 
     void AddToBoard( FOOTPRINT* aFootprint = nullptr ) override;
 
-// protected:
+    // protected:
     void AssignNet( const wxString& aNetName );
 
     void SetOutline( VERTICES_ARRAY* aOutline );
 
-    void FormPolygon( XNODE* aNode, VERTICES_ARRAY* aPolygon,
-                      const wxString& aDefaultUnits, const wxString& actualConversion );
+    void FormPolygon( XNODE* aNode, VERTICES_ARRAY* aPolygon, const wxString& aDefaultUnits,
+                      const wxString& actualConversion );
 
 public:
-    int             m_Width;
-    int             m_Priority;
-    VERTICES_ARRAY  m_Outline; // collection of boundary/outline lines - objects
-    ISLANDS_ARRAY   m_Islands;
-    ISLANDS_ARRAY   m_Cutouts;
+    int            m_Width;
+    int            m_Priority;
+    VERTICES_ARRAY m_Outline; // collection of boundary/outline lines - objects
+    ISLANDS_ARRAY  m_Islands;
+    ISLANDS_ARRAY  m_Cutouts;
 
 protected:
-    bool            m_filled;
+    bool m_filled;
 };
 
 } // namespace PCAD2KICAD
 
-#endif    // PCAD_POLYGON_H
+#endif // PCAD_POLYGON_H

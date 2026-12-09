@@ -39,7 +39,7 @@ public:
     {
     }
 
-    ~SCH_NAVIGATE_TOOL() { }
+    ~SCH_NAVIGATE_TOOL() {}
 
     /// Reset navigation history. Must be done when schematic changes
     void ResetHistory();

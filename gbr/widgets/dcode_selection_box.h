@@ -35,8 +35,7 @@
 class DCODE_SELECTION_BOX : public wxComboBox
 {
 public:
-    DCODE_SELECTION_BOX( wxAuiToolBar* aParent, wxWindowID aId,
-                         const wxPoint& aLocation, const wxSize& aSize,
+    DCODE_SELECTION_BOX( wxAuiToolBar* aParent, wxWindowID aId, const wxPoint& aLocation, const wxSize& aSize,
                          const wxArrayString* aChoices = nullptr );
     ~DCODE_SELECTION_BOX();
 

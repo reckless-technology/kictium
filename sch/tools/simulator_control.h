@@ -40,9 +40,10 @@ public:
             TOOL_INTERACTIVE( "sch.SimulatorControl" ),
             m_simulatorFrame( nullptr ),
             m_schematicFrame( nullptr )
-    { }
+    {
+    }
 
-    virtual ~SIMULATOR_CONTROL() { }
+    virtual ~SIMULATOR_CONTROL() {}
 
     /// @copydoc TOOL_INTERACTIVE::Init()
     bool Init() override;

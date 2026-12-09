@@ -44,20 +44,19 @@
 #include "../loadmodel.h"
 
 
-
-
-WRL2BASE::WRL2BASE() : WRL2NODE()
+WRL2BASE::WRL2BASE() :
+        WRL2NODE()
 {
     m_useInline = false;
-    m_applyUnitConversion = true;  // default to legacy behavior
+    m_applyUnitConversion = true; // default to legacy behavior
     m_Type = WRL2NODES::WRL2_BASE;
 }
 
 
 WRL2BASE::~WRL2BASE()
 {
-    std::map< std::string, SGNODE* >::iterator iS = m_inlineModels.begin();
-    std::map< std::string, SGNODE* >::iterator eS = m_inlineModels.end();
+    std::map<std::string, SGNODE*>::iterator iS = m_inlineModels.begin();
+    std::map<std::string, SGNODE*>::iterator eS = m_inlineModels.end();
 
     while( iS != eS )
     {
@@ -107,7 +106,7 @@ void WRL2BASE::SetImportOptions( const S3D::MODEL_IMPORT_OPTIONS& aOptions, MODE
 
 bool WRL2BASE::GetEnableInline( void )
 {
-    return  m_useInline;
+    return m_useInline;
 }
 
 
@@ -116,7 +115,7 @@ SGNODE* WRL2BASE::GetInlineData( const std::string& aName )
     if( aName.empty() )
         return nullptr;
 
-    std::map< std::string, SGNODE* >::iterator dp = m_inlineModels.find( aName );
+    std::map<std::string, SGNODE*>::iterator dp = m_inlineModels.find( aName );
 
     if( dp != m_inlineModels.end() )
         return dp->second;
@@ -170,7 +169,7 @@ SGNODE* WRL2BASE::GetInlineData( const std::string& aName )
 
     m_inlineModels.emplace( aName, (SGNODE*) sp );
 
-    return (SGNODE*)sp;
+    return (SGNODE*) sp;
 }
 
 
@@ -188,13 +187,13 @@ bool WRL2BASE::SetName( const std::string& aName [[maybe_unused]] )
 
 bool WRL2BASE::Read( WRLPROC& proc )
 {
-    wxCHECK_MSG( proc.GetVRMLType() == WRLVERSION::VRML_V2, false,
-                 wxT( "No open file or file is not a VRML2 file." ) );
+    wxCHECK_MSG( proc.GetVRMLType() == WRLVERSION::VRML_V2, false, wxT( "No open file or file is not a VRML2 file." ) );
 
     WRL2NODE* node = nullptr;
     m_dir = proc.GetParentDir();
 
-    while( ReadNode( proc, this, &node ) && !proc.eof() );
+    while( ReadNode( proc, this, &node ) && !proc.eof() )
+        ;
 
     if( proc.eof() )
         return true;
@@ -221,9 +220,10 @@ bool WRL2BASE::implementUse( WRLPROC& proc, WRL2NODE* aParent, WRL2NODE** aNode 
 
     if( !proc.ReadName( glob ) )
     {
-            wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                              "%s" ),
-                        __FILE__, __FUNCTION__, __LINE__ , proc.GetError() );
+        wxLogTrace( traceVrmlPlugin,
+                    wxT( "%s:%s:%d\n"
+                         "%s" ),
+                    __FILE__, __FUNCTION__, __LINE__, proc.GetError() );
 
         return false;
     }
@@ -233,8 +233,9 @@ bool WRL2BASE::implementUse( WRLPROC& proc, WRL2NODE* aParent, WRL2NODE** aNode 
     // return 'true' - the file may be defective but it may still be somewhat OK
     if( nullptr == ref )
     {
-        wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                          " * [INFO] node '%s' not found." ),
+        wxLogTrace( traceVrmlPlugin,
+                    wxT( "%s:%s:%d\n"
+                         " * [INFO] node '%s' not found." ),
                     __FILE__, __FUNCTION__, __LINE__, glob );
 
         return true;
@@ -245,8 +246,7 @@ bool WRL2BASE::implementUse( WRLPROC& proc, WRL2NODE* aParent, WRL2NODE** aNode 
         wxLogTrace( traceVrmlPlugin,
                     wxT( "%s:%s:%d\n"
                          " * [INFO] failed to add node '%s' (%d) to parent of type %d" ),
-                    __FILE__, __FUNCTION__, __LINE__, glob, ref->GetNodeType(),
-                    aParent->GetNodeType() );
+                    __FILE__, __FUNCTION__, __LINE__, glob, ref->GetNodeType(), aParent->GetNodeType() );
 
         return false;
     }
@@ -266,13 +266,14 @@ bool WRL2BASE::implementDef( WRLPROC& proc, WRL2NODE* aParent, WRL2NODE** aNode 
     wxCHECK_MSG( aParent, false, wxT( "Invalid parent." ) );
 
     std::string glob;
-    WRL2NODE* lnode = nullptr;
+    WRL2NODE*   lnode = nullptr;
 
     if( !proc.ReadName( glob ) )
     {
-            wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                              "%s" ),
-                        __FILE__, __FUNCTION__, __LINE__ , proc.GetError() );
+        wxLogTrace( traceVrmlPlugin,
+                    wxT( "%s:%s:%d\n"
+                         "%s" ),
+                    __FILE__, __FUNCTION__, __LINE__, proc.GetError() );
 
         return false;
     }
@@ -313,13 +314,14 @@ bool WRL2BASE::ReadNode( WRLPROC& proc, WRL2NODE* aParent, WRL2NODE** aNode )
     wxCHECK_MSG( aParent, false, wxT( "Invalid parent." ) );
 
     std::string glob;
-    WRL2NODES ntype;
+    WRL2NODES   ntype;
 
     if( !proc.ReadName( glob ) )
     {
-        wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                          "%s" ),
-                    __FILE__, __FUNCTION__, __LINE__ , proc.GetError() );
+        wxLogTrace( traceVrmlPlugin,
+                    wxT( "%s:%s:%d\n"
+                         "%s" ),
+                    __FILE__, __FUNCTION__, __LINE__, proc.GetError() );
 
         return false;
     }
@@ -339,9 +341,10 @@ bool WRL2BASE::ReadNode( WRLPROC& proc, WRL2NODE* aParent, WRL2NODE** aNode )
     {
         if( !implementUse( proc, aParent, aNode ) )
         {
-            wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                              "%s" ),
-                        __FILE__, __FUNCTION__, __LINE__ , proc.GetError() );
+            wxLogTrace( traceVrmlPlugin,
+                        wxT( "%s:%s:%d\n"
+                             "%s" ),
+                        __FILE__, __FUNCTION__, __LINE__, proc.GetError() );
 
             return false;
         }
@@ -353,9 +356,10 @@ bool WRL2BASE::ReadNode( WRLPROC& proc, WRL2NODE* aParent, WRL2NODE** aNode )
     {
         if( !implementDef( proc, aParent, aNode ) )
         {
-            wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                              "%s" ),
-                        __FILE__, __FUNCTION__, __LINE__ , proc.GetError() );
+            wxLogTrace( traceVrmlPlugin,
+                        wxT( "%s:%s:%d\n"
+                             "%s" ),
+                        __FILE__, __FUNCTION__, __LINE__, proc.GetError() );
 
             return false;
         }
@@ -368,9 +372,10 @@ bool WRL2BASE::ReadNode( WRLPROC& proc, WRL2NODE* aParent, WRL2NODE** aNode )
     {
         if( !proc.ReadName( glob ) || !proc.DiscardList() )
         {
-            wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                              "%s" ),
-                        __FILE__, __FUNCTION__, __LINE__ , proc.GetError() );
+            wxLogTrace( traceVrmlPlugin,
+                        wxT( "%s:%s:%d\n"
+                             "%s" ),
+                        __FILE__, __FUNCTION__, __LINE__, proc.GetError() );
 
             return false;
         }
@@ -383,9 +388,10 @@ bool WRL2BASE::ReadNode( WRLPROC& proc, WRL2NODE* aParent, WRL2NODE** aNode )
     {
         if( !proc.ReadName( glob ) || !proc.ReadName( glob ) || !proc.DiscardList() )
         {
-            wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                              "%s" ),
-                        __FILE__, __FUNCTION__, __LINE__ , proc.GetError() );
+            wxLogTrace( traceVrmlPlugin,
+                        wxT( "%s:%s:%d\n"
+                             "%s" ),
+                        __FILE__, __FUNCTION__, __LINE__, proc.GetError() );
 
             return false;
         }
@@ -398,9 +404,10 @@ bool WRL2BASE::ReadNode( WRLPROC& proc, WRL2NODE* aParent, WRL2NODE** aNode )
     {
         if( !proc.ReadGlob( glob ) || !proc.ReadGlob( glob ) || !proc.ReadGlob( glob ) )
         {
-            wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                              "%s" ),
-                        __FILE__, __FUNCTION__, __LINE__ , proc.GetError() );
+            wxLogTrace( traceVrmlPlugin,
+                        wxT( "%s:%s:%d\n"
+                             "%s" ),
+                        __FILE__, __FUNCTION__, __LINE__, proc.GetError() );
 
             return false;
         }
@@ -442,15 +449,14 @@ bool WRL2BASE::ReadNode( WRLPROC& proc, WRL2NODE* aParent, WRL2NODE** aNode )
         // XXX - IMPLEMENT
         if( !proc.DiscardNode() )
         {
-            wxLogTrace( traceVrmlPlugin, wxT( " * [INFO] failed to discard %s node %s." ),
-                        glob, proc.GetFilePosition() );
+            wxLogTrace( traceVrmlPlugin, wxT( " * [INFO] failed to discard %s node %s." ), glob,
+                        proc.GetFilePosition() );
 
             return false;
         }
         else
         {
-            wxLogTrace( traceVrmlPlugin, wxT( " * [INFO] discarded %s node %s." ),
-                        glob, proc.GetFilePosition() );
+            wxLogTrace( traceVrmlPlugin, wxT( " * [INFO] discarded %s node %s." ), glob, proc.GetFilePosition() );
         }
 
         break;
@@ -466,15 +472,14 @@ bool WRL2BASE::ReadNode( WRLPROC& proc, WRL2NODE* aParent, WRL2NODE** aNode )
         // XXX - IMPLEMENT
         if( !proc.DiscardNode() )
         {
-            wxLogTrace( traceVrmlPlugin, wxT( " * [INFO] failed to discard %s node %s." ),
-                        glob, proc.GetFilePosition() );
+            wxLogTrace( traceVrmlPlugin, wxT( " * [INFO] failed to discard %s node %s." ), glob,
+                        proc.GetFilePosition() );
 
             return false;
         }
         else
         {
-            wxLogTrace( traceVrmlPlugin, wxT( " * [INFO] discarded %s node %s." ),
-                        glob, proc.GetFilePosition() );
+            wxLogTrace( traceVrmlPlugin, wxT( " * [INFO] discarded %s node %s." ), glob, proc.GetFilePosition() );
         }
 
         break;
@@ -483,15 +488,14 @@ bool WRL2BASE::ReadNode( WRLPROC& proc, WRL2NODE* aParent, WRL2NODE** aNode )
         // XXX - IMPLEMENT
         if( !proc.DiscardNode() )
         {
-            wxLogTrace( traceVrmlPlugin, wxT( " * [INFO] failed to discard %s node %s." ),
-                        glob, proc.GetFilePosition() );
+            wxLogTrace( traceVrmlPlugin, wxT( " * [INFO] failed to discard %s node %s." ), glob,
+                        proc.GetFilePosition() );
 
             return false;
         }
         else
         {
-            wxLogTrace( traceVrmlPlugin, wxT( " * [INFO] discarded %s node %s." ),
-                        glob, proc.GetFilePosition() );
+            wxLogTrace( traceVrmlPlugin, wxT( " * [INFO] discarded %s node %s." ), glob, proc.GetFilePosition() );
         }
 
         break;
@@ -500,15 +504,14 @@ bool WRL2BASE::ReadNode( WRLPROC& proc, WRL2NODE* aParent, WRL2NODE** aNode )
         // XXX - IMPLEMENT
         if( !proc.DiscardNode() )
         {
-            wxLogTrace( traceVrmlPlugin, wxT( " * [INFO] failed to discard %s node %s." ),
-                        glob, proc.GetFilePosition() );
+            wxLogTrace( traceVrmlPlugin, wxT( " * [INFO] failed to discard %s node %s." ), glob,
+                        proc.GetFilePosition() );
 
             return false;
         }
         else
         {
-            wxLogTrace( traceVrmlPlugin, wxT( " * [INFO] discarded %s node %s." ),
-                        glob, proc.GetFilePosition() );
+            wxLogTrace( traceVrmlPlugin, wxT( " * [INFO] discarded %s node %s." ), glob, proc.GetFilePosition() );
         }
 
         break;
@@ -559,15 +562,14 @@ bool WRL2BASE::ReadNode( WRLPROC& proc, WRL2NODE* aParent, WRL2NODE** aNode )
         // XXX - IMPLEMENT
         if( !proc.DiscardNode() )
         {
-            wxLogTrace( traceVrmlPlugin, wxT( " * [INFO] failed to discard %s node %s." ),
-                        glob, proc.GetFilePosition() );
+            wxLogTrace( traceVrmlPlugin, wxT( " * [INFO] failed to discard %s node %s." ), glob,
+                        proc.GetFilePosition() );
 
             return false;
         }
         else
         {
-            wxLogTrace( traceVrmlPlugin, wxT( " * [INFO] discarded %s node %s." ),
-                        glob, proc.GetFilePosition() );
+            wxLogTrace( traceVrmlPlugin, wxT( " * [INFO] discarded %s node %s." ), glob, proc.GetFilePosition() );
         }
 
         break;
@@ -637,15 +639,14 @@ bool WRL2BASE::ReadNode( WRLPROC& proc, WRL2NODE* aParent, WRL2NODE** aNode )
 
         if( !proc.DiscardNode() )
         {
-            wxLogTrace( traceVrmlPlugin, wxT( " * [INFO] failed to discard %s node %s." ),
-                        glob, proc.GetFilePosition() );
+            wxLogTrace( traceVrmlPlugin, wxT( " * [INFO] failed to discard %s node %s." ), glob,
+                        proc.GetFilePosition() );
 
             return false;
         }
         else
         {
-            wxLogTrace( traceVrmlPlugin, wxT( " * [INFO] discarded %s node %s." ),
-                        glob, proc.GetFilePosition() );
+            wxLogTrace( traceVrmlPlugin, wxT( " * [INFO] discarded %s node %s." ), glob, proc.GetFilePosition() );
         }
 
         break;
@@ -945,13 +946,11 @@ SGNODE* WRL2BASE::TranslateToSG( SGNODE* aParent )
     {
         if( nullptr != aParent )
         {
-            if( nullptr == S3D::GetSGNodeParent( m_sgNode )
-                && !S3D::AddSGNodeChild( aParent, m_sgNode ) )
+            if( nullptr == S3D::GetSGNodeParent( m_sgNode ) && !S3D::AddSGNodeChild( aParent, m_sgNode ) )
             {
                 return nullptr;
             }
-            else if( aParent != S3D::GetSGNodeParent( m_sgNode )
-                     && !S3D::AddSGNodeRef( aParent, m_sgNode ) )
+            else if( aParent != S3D::GetSGNodeParent( m_sgNode ) && !S3D::AddSGNodeRef( aParent, m_sgNode ) )
             {
                 return nullptr;
             }
@@ -962,16 +961,16 @@ SGNODE* WRL2BASE::TranslateToSG( SGNODE* aParent )
 
     IFSG_TRANSFORM topNode( aParent );
 
-    std::list< WRL2NODE* >::iterator sC = m_Children.begin();
-    std::list< WRL2NODE* >::iterator eC = m_Children.end();
-    WRL2NODES type;
+    std::list<WRL2NODE*>::iterator sC = m_Children.begin();
+    std::list<WRL2NODE*>::iterator eC = m_Children.end();
+    WRL2NODES                      type;
 
     // Include only Shape and Transform nodes in the top node
-    bool test = false;  // set to true if there are any subnodes for display
+    bool test = false; // set to true if there are any subnodes for display
 
     while( sC != eC )
     {
-        type = (*sC)->GetNodeType();
+        type = ( *sC )->GetNodeType();
 
         switch( type )
         {
@@ -980,7 +979,7 @@ SGNODE* WRL2BASE::TranslateToSG( SGNODE* aParent )
             do
             {
                 IFSG_TRANSFORM wrapper( topNode.GetRawPtr() );
-                SGNODE* pshape = (*sC)->TranslateToSG( wrapper.GetRawPtr() );
+                SGNODE*        pshape = ( *sC )->TranslateToSG( wrapper.GetRawPtr() );
 
                 if( nullptr != pshape )
                     test = true;
@@ -995,16 +994,15 @@ SGNODE* WRL2BASE::TranslateToSG( SGNODE* aParent )
         case WRL2NODES::WRL2_SWITCH:
         case WRL2NODES::WRL2_INLINE:
 
-            if( nullptr != (*sC)->TranslateToSG( topNode.GetRawPtr() ) )
+            if( nullptr != ( *sC )->TranslateToSG( topNode.GetRawPtr() ) )
                 test = true;
 
             break;
 
-        default:
-            break;
+        default: break;
         }
 
-        ++ sC;
+        ++sC;
     }
 
     if( false == test )

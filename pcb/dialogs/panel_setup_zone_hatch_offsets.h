@@ -35,7 +35,7 @@ class PANEL_SETUP_ZONE_HATCH_OFFSETS : public PANEL_SETUP_ZONE_HATCH_OFFSETS_BAS
 public:
     PANEL_SETUP_ZONE_HATCH_OFFSETS( wxWindow* aParentWindow, PCB_BASE_FRAME* aFrame,
                                     BOARD_DESIGN_SETTINGS& aBrdSettings );
-    ~PANEL_SETUP_ZONE_HATCH_OFFSETS( ) override;
+    ~PANEL_SETUP_ZONE_HATCH_OFFSETS() override;
 
     bool TransferDataToWindow() override;
     bool TransferDataFromWindow() override;

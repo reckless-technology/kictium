@@ -164,8 +164,7 @@ BOOST_AUTO_TEST_CASE( CoincidentDirectiveAndLabelJoinWire )
 
     // The reported symptom was Default, because the wire's net was the auto-generated one the
     // directive knows nothing about
-    std::shared_ptr<NET_SETTINGS>& netSettings =
-            m_schematic->Project().GetProjectFile().m_NetSettings;
+    std::shared_ptr<NET_SETTINGS>& netSettings = m_schematic->Project().GetProjectFile().m_NetSettings;
 
     BOOST_REQUIRE( netSettings );
 

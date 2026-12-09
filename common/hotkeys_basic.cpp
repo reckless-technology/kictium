@@ -62,83 +62,80 @@ struct hotkey_name_descr
  *        "Alt+A","Ctrl+F1", ...
  */
 #define KEY_NON_FOUND -1
-static struct hotkey_name_descr hotkeyNameList[] =
-{
-    { wxT( "F1" ),            WXK_F1                 },
-    { wxT( "F2" ),            WXK_F2                 },
-    { wxT( "F3" ),            WXK_F3                 },
-    { wxT( "F4" ),            WXK_F4                 },
-    { wxT( "F5" ),            WXK_F5                 },
-    { wxT( "F6" ),            WXK_F6                 },
-    { wxT( "F7" ),            WXK_F7                 },
-    { wxT( "F8" ),            WXK_F8                 },
-    { wxT( "F9" ),            WXK_F9                 },
-    { wxT( "F10" ),           WXK_F10                },
-    { wxT( "F11" ),           WXK_F11                },
-    { wxT( "F12" ),           WXK_F12                },
-    { wxT( "F13" ),           WXK_F13                },
-    { wxT( "F14" ),           WXK_F14                },
-    { wxT( "F15" ),           WXK_F15                },
-    { wxT( "F16" ),           WXK_F16                },
-    { wxT( "F17" ),           WXK_F17                },
-    { wxT( "F18" ),           WXK_F18                },
-    { wxT( "F19" ),           WXK_F19                },
-    { wxT( "F20" ),           WXK_F20                },
-    { wxT( "F21" ),           WXK_F21                },
-    { wxT( "F22" ),           WXK_F22                },
-    { wxT( "F23" ),           WXK_F23                },
-    { wxT( "F24" ),           WXK_F24                },
+static struct hotkey_name_descr hotkeyNameList[] = { { wxT( "F1" ), WXK_F1 },
+                                                     { wxT( "F2" ), WXK_F2 },
+                                                     { wxT( "F3" ), WXK_F3 },
+                                                     { wxT( "F4" ), WXK_F4 },
+                                                     { wxT( "F5" ), WXK_F5 },
+                                                     { wxT( "F6" ), WXK_F6 },
+                                                     { wxT( "F7" ), WXK_F7 },
+                                                     { wxT( "F8" ), WXK_F8 },
+                                                     { wxT( "F9" ), WXK_F9 },
+                                                     { wxT( "F10" ), WXK_F10 },
+                                                     { wxT( "F11" ), WXK_F11 },
+                                                     { wxT( "F12" ), WXK_F12 },
+                                                     { wxT( "F13" ), WXK_F13 },
+                                                     { wxT( "F14" ), WXK_F14 },
+                                                     { wxT( "F15" ), WXK_F15 },
+                                                     { wxT( "F16" ), WXK_F16 },
+                                                     { wxT( "F17" ), WXK_F17 },
+                                                     { wxT( "F18" ), WXK_F18 },
+                                                     { wxT( "F19" ), WXK_F19 },
+                                                     { wxT( "F20" ), WXK_F20 },
+                                                     { wxT( "F21" ), WXK_F21 },
+                                                     { wxT( "F22" ), WXK_F22 },
+                                                     { wxT( "F23" ), WXK_F23 },
+                                                     { wxT( "F24" ), WXK_F24 },
 
-    { wxT( "Esc" ),           WXK_ESCAPE             },
-    { wxT( "Del" ),           WXK_DELETE             },
-    { wxT( "Tab" ),           WXK_TAB                },
-    { wxT( "Back" ),          WXK_BACK               },
-    { wxT( "Ins" ),           WXK_INSERT             },
+                                                     { wxT( "Esc" ), WXK_ESCAPE },
+                                                     { wxT( "Del" ), WXK_DELETE },
+                                                     { wxT( "Tab" ), WXK_TAB },
+                                                     { wxT( "Back" ), WXK_BACK },
+                                                     { wxT( "Ins" ), WXK_INSERT },
 
-    { wxT( "Home" ),          WXK_HOME               },
-    { wxT( "End" ),           WXK_END                },
-    { wxT( "PgUp" ),          WXK_PAGEUP             },
-    { wxT( "PgDn" ),          WXK_PAGEDOWN           },
+                                                     { wxT( "Home" ), WXK_HOME },
+                                                     { wxT( "End" ), WXK_END },
+                                                     { wxT( "PgUp" ), WXK_PAGEUP },
+                                                     { wxT( "PgDn" ), WXK_PAGEDOWN },
 
-    { wxT( "Up" ),            WXK_UP                 },
-    { wxT( "Down" ),          WXK_DOWN               },
-    { wxT( "Left" ),          WXK_LEFT               },
-    { wxT( "Right" ),         WXK_RIGHT              },
+                                                     { wxT( "Up" ), WXK_UP },
+                                                     { wxT( "Down" ), WXK_DOWN },
+                                                     { wxT( "Left" ), WXK_LEFT },
+                                                     { wxT( "Right" ), WXK_RIGHT },
 
-    { wxT( "Return" ),        WXK_RETURN             },
+                                                     { wxT( "Return" ), WXK_RETURN },
 
-    { wxT( "Space" ),         WXK_SPACE              },
+                                                     { wxT( "Space" ), WXK_SPACE },
 
-    { wxT( "Num Pad 0" ),     WXK_NUMPAD0            },
-    { wxT( "Num Pad 1" ),     WXK_NUMPAD1            },
-    { wxT( "Num Pad 2" ),     WXK_NUMPAD2            },
-    { wxT( "Num Pad 3" ),     WXK_NUMPAD3            },
-    { wxT( "Num Pad 4" ),     WXK_NUMPAD4            },
-    { wxT( "Num Pad 5" ),     WXK_NUMPAD5            },
-    { wxT( "Num Pad 6" ),     WXK_NUMPAD6            },
-    { wxT( "Num Pad 7" ),     WXK_NUMPAD7            },
-    { wxT( "Num Pad 8" ),     WXK_NUMPAD8            },
-    { wxT( "Num Pad 9" ),     WXK_NUMPAD9            },
-    { wxT( "Num Pad +" ),     WXK_NUMPAD_ADD         },
-    { wxT( "Num Pad -" ),     WXK_NUMPAD_SUBTRACT    },
-    { wxT( "Num Pad *" ),     WXK_NUMPAD_MULTIPLY    },
-    { wxT( "Num Pad /" ),     WXK_NUMPAD_DIVIDE      },
-    { wxT( "Num Pad ." ),     WXK_NUMPAD_SEPARATOR   },
-    { wxT( "Num Pad Enter" ), WXK_NUMPAD_ENTER       },
-    { wxT( "Num Pad F1"),     WXK_NUMPAD_F1          },
-    { wxT( "Num Pad F2"),     WXK_NUMPAD_F2          },
-    { wxT( "Num Pad F3"),     WXK_NUMPAD_F3          },
-    { wxT( "Num Pad F4"),     WXK_NUMPAD_F4          },
+                                                     { wxT( "Num Pad 0" ), WXK_NUMPAD0 },
+                                                     { wxT( "Num Pad 1" ), WXK_NUMPAD1 },
+                                                     { wxT( "Num Pad 2" ), WXK_NUMPAD2 },
+                                                     { wxT( "Num Pad 3" ), WXK_NUMPAD3 },
+                                                     { wxT( "Num Pad 4" ), WXK_NUMPAD4 },
+                                                     { wxT( "Num Pad 5" ), WXK_NUMPAD5 },
+                                                     { wxT( "Num Pad 6" ), WXK_NUMPAD6 },
+                                                     { wxT( "Num Pad 7" ), WXK_NUMPAD7 },
+                                                     { wxT( "Num Pad 8" ), WXK_NUMPAD8 },
+                                                     { wxT( "Num Pad 9" ), WXK_NUMPAD9 },
+                                                     { wxT( "Num Pad +" ), WXK_NUMPAD_ADD },
+                                                     { wxT( "Num Pad -" ), WXK_NUMPAD_SUBTRACT },
+                                                     { wxT( "Num Pad *" ), WXK_NUMPAD_MULTIPLY },
+                                                     { wxT( "Num Pad /" ), WXK_NUMPAD_DIVIDE },
+                                                     { wxT( "Num Pad ." ), WXK_NUMPAD_SEPARATOR },
+                                                     { wxT( "Num Pad Enter" ), WXK_NUMPAD_ENTER },
+                                                     { wxT( "Num Pad F1" ), WXK_NUMPAD_F1 },
+                                                     { wxT( "Num Pad F2" ), WXK_NUMPAD_F2 },
+                                                     { wxT( "Num Pad F3" ), WXK_NUMPAD_F3 },
+                                                     { wxT( "Num Pad F4" ), WXK_NUMPAD_F4 },
 
-    { wxT( "" ),              0                      },
+                                                     { wxT( "" ), 0 },
 
-    { wxT( "Click" ),         PSEUDO_WXK_CLICK       },
-    { wxT( "DblClick" ),      PSEUDO_WXK_DBLCLICK    },
-    { wxT( "Wheel" ),         PSEUDO_WXK_WHEEL       },
+                                                     { wxT( "Click" ), PSEUDO_WXK_CLICK },
+                                                     { wxT( "DblClick" ), PSEUDO_WXK_DBLCLICK },
+                                                     { wxT( "Wheel" ), PSEUDO_WXK_WHEEL },
 
-    // Do not change this line: end of list
-    { wxT( "" ),              KEY_NON_FOUND          }
-};
+                                                     // Do not change this line: end of list
+                                                     { wxT( "" ), KEY_NON_FOUND } };
 
 
 // name of modifier keys.
@@ -151,19 +148,19 @@ static struct hotkey_name_descr hotkeyNameList[] =
 #endif
 
 #ifdef USING_MAC_CMD
-#define MODIFIER_CTRL       wxT( "Cmd+" )
-#define MODIFIER_ALT        wxT( "Option+" )
+#define MODIFIER_CTRL wxT( "Cmd+" )
+#define MODIFIER_ALT wxT( "Option+" )
 #else
-#define MODIFIER_CTRL       wxT( "Ctrl+" )
-#define MODIFIER_ALT        wxT( "Alt+" )
+#define MODIFIER_CTRL wxT( "Ctrl+" )
+#define MODIFIER_ALT wxT( "Alt+" )
 #endif
-#define MODIFIER_CMD_MAC    wxT( "Cmd+" )
-#define MODIFIER_CTRL_BASE  wxT( "Ctrl+" )
-#define MODIFIER_SHIFT      wxT( "Shift+" )
-#define MODIFIER_META       wxT( "Meta+" )
-#define MODIFIER_WIN        wxT( "Win+" )
-#define MODIFIER_SUPER      wxT( "Super+" )
-#define MODIFIER_ALTGR      wxT( "AltGr+" )
+#define MODIFIER_CMD_MAC wxT( "Cmd+" )
+#define MODIFIER_CTRL_BASE wxT( "Ctrl+" )
+#define MODIFIER_SHIFT wxT( "Shift+" )
+#define MODIFIER_META wxT( "Meta+" )
+#define MODIFIER_WIN wxT( "Win+" )
+#define MODIFIER_SUPER wxT( "Super+" )
+#define MODIFIER_ALTGR wxT( "AltGr+" )
 
 
 wxString KeyNameFromKeyCode( int aKeycode, bool* aIsFound )
@@ -190,34 +187,34 @@ wxString KeyNameFromKeyCode( int aKeycode, bool* aIsFound )
 #endif
 
     // Assume keycode of 0 is "unassigned"
-    if( (aKeycode & MD_CTRL) != 0 )
+    if( ( aKeycode & MD_CTRL ) != 0 )
         modifier << MODIFIER_CTRL;
 
-    if( (aKeycode & MD_ALT) != 0 )
+    if( ( aKeycode & MD_ALT ) != 0 )
         modifier << MODIFIER_ALT;
 
-    if( (aKeycode & MD_SHIFT) != 0 )
+    if( ( aKeycode & MD_SHIFT ) != 0 )
         modifier << MODIFIER_SHIFT;
 
-    if( (aKeycode & MD_META) != 0 )
+    if( ( aKeycode & MD_META ) != 0 )
         modifier << MODIFIER_META;
 
-    if( (aKeycode & MD_SUPER) != 0 )
+    if( ( aKeycode & MD_SUPER ) != 0 )
         modifier << MODIFIER_WIN;
 
-    if( (aKeycode & MD_ALTGR) != 0 )
+    if( ( aKeycode & MD_ALTGR ) != 0 )
         modifier << MODIFIER_ALTGR;
 
     aKeycode &= ~MD_MODIFIER_MASK;
 
-    if( (aKeycode > ' ') && (aKeycode < 0x7F ) )
+    if( ( aKeycode > ' ' ) && ( aKeycode < 0x7F ) )
     {
-        found   = true;
-        keyname.Append( (wxChar)aKeycode );
+        found = true;
+        keyname.Append( (wxChar) aKeycode );
     }
     else
     {
-        for( ii = 0; ; ii++ )
+        for( ii = 0;; ii++ )
         {
             if( hotkeyNameList[ii].m_KeyCode == KEY_NON_FOUND ) // End of list
             {
@@ -228,7 +225,7 @@ wxString KeyNameFromKeyCode( int aKeycode, bool* aIsFound )
             if( hotkeyNameList[ii].m_KeyCode == aKeycode )
             {
                 keyname = hotkeyNameList[ii].m_Name;
-                found   = true;
+                found = true;
                 break;
             }
         }
@@ -288,7 +285,7 @@ int KeyCodeFromKeyName( const wxString& keyname )
     // Note: on Mac OSX, the Cmd key is equiv here to Ctrl
     wxString key = keyname;
     wxString prefix;
-    int modifier = 0;
+    int      modifier = 0;
 
     while( true )
     {
@@ -343,7 +340,7 @@ int KeyCodeFromKeyName( const wxString& keyname )
             key.Remove( 0, prefix.Len() );
     }
 
-    if( (key.length() == 1) && (key[0] > ' ') && (key[0] < 0x7F) )
+    if( ( key.length() == 1 ) && ( key[0] > ' ' ) && ( key[0] < 0x7F ) )
     {
         keycode = key[0];
         keycode += modifier;
@@ -373,7 +370,7 @@ void DisplayHotkeyList( EDA_BASE_FRAME* aParent )
 void ParseHotKeyConfig( const wxString& aText, std::map<std::string, std::pair<int, int>>& aHotKeys )
 {
     wxString input = aText;
-    input.Replace( "\r\n", "\n" );  // Convert Windows files to Unix line-ends
+    input.Replace( "\r\n", "\n" ); // Convert Windows files to Unix line-ends
     wxStringTokenizer fileTokenizer( input, "\n", wxTOKEN_STRTOK );
 
     // Keys saved under an editor's earlier name (pcbnew.InteractiveRouter...) are the keys of the action it has now
@@ -386,8 +383,8 @@ void ParseHotKeyConfig( const wxString& aText, std::map<std::string, std::pair<i
         // the default mode treats a tab as white space and runs two tabs together, which made F5 the primary key
         wxStringTokenizer lineTokenizer( fileTokenizer.GetNextToken(), "\t", wxTOKEN_RET_EMPTY );
 
-        wxString cmdName   = lineTokenizer.GetNextToken();
-        wxString primary   = lineTokenizer.GetNextToken();
+        wxString cmdName = lineTokenizer.GetNextToken();
+        wxString primary = lineTokenizer.GetNextToken();
         wxString secondary = lineTokenizer.GetNextToken();
 
         if( !cmdName.IsEmpty() )
@@ -534,7 +531,7 @@ int WriteHotKeyConfig( const std::vector<TOOL_ACTION*>& aActions, const wxString
 
     // Overlay the current app's hotkey definitions onto the map
     for( const TOOL_ACTION* action : aActions )
-        hotkeys[ action->GetName() ] = std::pair<int, int>( action->GetHotKey(), action->GetHotKeyAlt() );
+        hotkeys[action->GetName()] = std::pair<int, int>( action->GetHotKey(), action->GetHotKeyAlt() );
 
     // Write entire hotkey set
     wxFFileOutputStream outStream( fn.GetFullPath() );
@@ -542,9 +539,8 @@ int WriteHotKeyConfig( const std::vector<TOOL_ACTION*>& aActions, const wxString
 
     for( const std::pair<const std::string, std::pair<int, int>>& entry : hotkeys )
     {
-        txtStream << entry.first
-            << "\t" << KeyNameFromKeyCode( entry.second.first )
-            << "\t" << KeyNameFromKeyCode( entry.second.second ) << endl;
+        txtStream << entry.first << "\t" << KeyNameFromKeyCode( entry.second.first ) << "\t"
+                  << KeyNameFromKeyCode( entry.second.second ) << endl;
     }
 
     txtStream.Flush();
@@ -583,7 +579,7 @@ int ReadLegacyHotkeyConfigFile( const wxString& aFilename, std::map<std::string,
 
     wxFFile cfgfile( fn.GetFullPath(), "rb" );
 
-    if( !cfgfile.IsOpened() )       // There is a problem to open file
+    if( !cfgfile.IsOpened() ) // There is a problem to open file
         return 0;
 
     // get length
@@ -595,7 +591,7 @@ int ReadLegacyHotkeyConfigFile( const wxString& aFilename, std::map<std::string,
     wxString data( buffer.data(), wxConvUTF8, size );
 
     // Is this the wxConfig format? If so, remove "Keys=" and parse the newlines.
-    if( data.StartsWith( wxT("Keys="), &data ) )
+    if( data.StartsWith( wxT( "Keys=" ), &data ) )
         data.Replace( "\\n", "\n", true );
 
     // parse
@@ -606,12 +602,12 @@ int ReadLegacyHotkeyConfigFile( const wxString& aFilename, std::map<std::string,
         wxString          line = tokenizer.GetNextToken();
         wxStringTokenizer lineTokenizer( line, " \t\r\n" );
 
-        wxString          line_type = lineTokenizer.GetNextToken();
+        wxString line_type = lineTokenizer.GetNextToken();
 
-        if( line_type[0]  == '#' ) // comment
+        if( line_type[0] == '#' ) // comment
             continue;
 
-        if( line_type[0]  == '[' ) // tags ignored reading legacy hotkeys
+        if( line_type[0] == '[' ) // tags ignored reading legacy hotkeys
             continue;
 
         if( line_type == wxT( "$Endlist" ) )

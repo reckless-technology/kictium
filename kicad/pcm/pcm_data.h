@@ -90,17 +90,17 @@ struct PCM_CONTACT
 /// Package version metadata
 struct PACKAGE_VERSION
 {
-    wxString                   version;
-    std::optional<int>         version_epoch;
-    std::optional<wxString>    download_url;
-    std::optional<wxString>    download_sha256;
-    std::optional<uint64_t>    download_size;
-    std::optional<uint64_t>    install_size;
-    PCM_PACKAGE_VERSION_STATUS status;
-    std::vector<std::string>   platforms;
-    wxString                   kicad_version;
-    std::optional<wxString>    kicad_version_max;
-    std::vector<std::string>   keep_on_update;
+    wxString                           version;
+    std::optional<int>                 version_epoch;
+    std::optional<wxString>            download_url;
+    std::optional<wxString>            download_sha256;
+    std::optional<uint64_t>            download_size;
+    std::optional<uint64_t>            install_size;
+    PCM_PACKAGE_VERSION_STATUS         status;
+    std::vector<std::string>           platforms;
+    wxString                           kicad_version;
+    std::optional<wxString>            kicad_version_max;
+    std::vector<std::string>           keep_on_update;
     std::optional<PCM_PACKAGE_RUNTIME> runtime;
 
     // Not serialized fields
@@ -179,26 +179,24 @@ NLOHMANN_JSON_SERIALIZE_ENUM( PCM_PACKAGE_TYPE, {
                                                 } )
 
 NLOHMANN_JSON_SERIALIZE_ENUM( PCM_PLUGIN_CATEGORY, {
-                                                        { PC_INVALID, "invalid" },
-                                                        { PC_GENERAL, "general" },
-                                                        { PC_FAB, "fab" },
-                                                } )
+                                                           { PC_INVALID, "invalid" },
+                                                           { PC_GENERAL, "general" },
+                                                           { PC_FAB, "fab" },
+                                                   } )
 
 
-NLOHMANN_JSON_SERIALIZE_ENUM( PCM_PACKAGE_VERSION_STATUS,
-                              {
-                                      { PVS_INVALID, "invalid" },
-                                      { PVS_STABLE, "stable" },
-                                      { PVS_TESTING, "testing" },
-                                      { PVS_DEVELOPMENT, "development" },
-                                      { PVS_DEPRECATED, "deprecated" },
-                              } )
+NLOHMANN_JSON_SERIALIZE_ENUM( PCM_PACKAGE_VERSION_STATUS, {
+                                                                  { PVS_INVALID, "invalid" },
+                                                                  { PVS_STABLE, "stable" },
+                                                                  { PVS_TESTING, "testing" },
+                                                                  { PVS_DEVELOPMENT, "development" },
+                                                                  { PVS_DEPRECATED, "deprecated" },
+                                                          } )
 
-NLOHMANN_JSON_SERIALIZE_ENUM( PCM_PACKAGE_RUNTIME,
-                              {
-                                      { PCM_PACKAGE_RUNTIME::PPR_SWIG, "swig" },
-                                      { PCM_PACKAGE_RUNTIME::PPR_IPC, "ipc" },
-                              } )
+NLOHMANN_JSON_SERIALIZE_ENUM( PCM_PACKAGE_RUNTIME, {
+                                                           { PCM_PACKAGE_RUNTIME::PPR_SWIG, "swig" },
+                                                           { PCM_PACKAGE_RUNTIME::PPR_IPC, "ipc" },
+                                                   } )
 
 
 // Following are templates and definitions for en/decoding above structs

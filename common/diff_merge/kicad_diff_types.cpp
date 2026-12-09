@@ -48,63 +48,74 @@ namespace KICAD_DIFF
 namespace
 {
 
-// Tag strings used in JSON output. Keep stable; changing these is a wire-format break.
-constexpr const char* TYPE_NONE     = "none";
-constexpr const char* TYPE_BOOL     = "bool";
-constexpr const char* TYPE_INT      = "int";
-constexpr const char* TYPE_INT64    = "int64";
-constexpr const char* TYPE_DOUBLE   = "double";
-constexpr const char* TYPE_STRING   = "string";
-constexpr const char* TYPE_KIID     = "kiid";
-constexpr const char* TYPE_VECTOR2I = "vec2";
-constexpr const char* TYPE_BOX2I    = "box2";
-constexpr const char* TYPE_COLOR    = "color";
-constexpr const char* TYPE_LAYER    = "layer";
-constexpr const char* TYPE_ENUM     = "enum";
-constexpr const char* TYPE_POLYSET = "polyset";
+    // Tag strings used in JSON output. Keep stable; changing these is a wire-format break.
+    constexpr const char* TYPE_NONE = "none";
+    constexpr const char* TYPE_BOOL = "bool";
+    constexpr const char* TYPE_INT = "int";
+    constexpr const char* TYPE_INT64 = "int64";
+    constexpr const char* TYPE_DOUBLE = "double";
+    constexpr const char* TYPE_STRING = "string";
+    constexpr const char* TYPE_KIID = "kiid";
+    constexpr const char* TYPE_VECTOR2I = "vec2";
+    constexpr const char* TYPE_BOX2I = "box2";
+    constexpr const char* TYPE_COLOR = "color";
+    constexpr const char* TYPE_LAYER = "layer";
+    constexpr const char* TYPE_ENUM = "enum";
+    constexpr const char* TYPE_POLYSET = "polyset";
 
 
-const char* typeTag( DIFF_VALUE::T aType )
-{
-    switch( aType )
+    const char* typeTag( DIFF_VALUE::T aType )
     {
-    case DIFF_VALUE::T::NONE: return TYPE_NONE;
-    case DIFF_VALUE::T::BOOL: return TYPE_BOOL;
-    case DIFF_VALUE::T::INT: return TYPE_INT;
-    case DIFF_VALUE::T::INT64: return TYPE_INT64;
-    case DIFF_VALUE::T::DOUBLE: return TYPE_DOUBLE;
-    case DIFF_VALUE::T::STRING: return TYPE_STRING;
-    case DIFF_VALUE::T::KIID: return TYPE_KIID;
-    case DIFF_VALUE::T::VECTOR2I: return TYPE_VECTOR2I;
-    case DIFF_VALUE::T::BOX2I: return TYPE_BOX2I;
-    case DIFF_VALUE::T::COLOR: return TYPE_COLOR;
-    case DIFF_VALUE::T::LAYER: return TYPE_LAYER;
-    case DIFF_VALUE::T::ENUM: return TYPE_ENUM;
-    case DIFF_VALUE::T::POLYGON_SET: return TYPE_POLYSET;
+        switch( aType )
+        {
+        case DIFF_VALUE::T::NONE: return TYPE_NONE;
+        case DIFF_VALUE::T::BOOL: return TYPE_BOOL;
+        case DIFF_VALUE::T::INT: return TYPE_INT;
+        case DIFF_VALUE::T::INT64: return TYPE_INT64;
+        case DIFF_VALUE::T::DOUBLE: return TYPE_DOUBLE;
+        case DIFF_VALUE::T::STRING: return TYPE_STRING;
+        case DIFF_VALUE::T::KIID: return TYPE_KIID;
+        case DIFF_VALUE::T::VECTOR2I: return TYPE_VECTOR2I;
+        case DIFF_VALUE::T::BOX2I: return TYPE_BOX2I;
+        case DIFF_VALUE::T::COLOR: return TYPE_COLOR;
+        case DIFF_VALUE::T::LAYER: return TYPE_LAYER;
+        case DIFF_VALUE::T::ENUM: return TYPE_ENUM;
+        case DIFF_VALUE::T::POLYGON_SET: return TYPE_POLYSET;
+        }
+
+        return TYPE_NONE;
     }
 
-    return TYPE_NONE;
-}
 
+    DIFF_VALUE::T typeFromTag( const std::string& aTag )
+    {
+        if( aTag == TYPE_BOOL )
+            return DIFF_VALUE::T::BOOL;
+        if( aTag == TYPE_INT )
+            return DIFF_VALUE::T::INT;
+        if( aTag == TYPE_INT64 )
+            return DIFF_VALUE::T::INT64;
+        if( aTag == TYPE_DOUBLE )
+            return DIFF_VALUE::T::DOUBLE;
+        if( aTag == TYPE_STRING )
+            return DIFF_VALUE::T::STRING;
+        if( aTag == TYPE_KIID )
+            return DIFF_VALUE::T::KIID;
+        if( aTag == TYPE_VECTOR2I )
+            return DIFF_VALUE::T::VECTOR2I;
+        if( aTag == TYPE_BOX2I )
+            return DIFF_VALUE::T::BOX2I;
+        if( aTag == TYPE_COLOR )
+            return DIFF_VALUE::T::COLOR;
+        if( aTag == TYPE_LAYER )
+            return DIFF_VALUE::T::LAYER;
+        if( aTag == TYPE_ENUM )
+            return DIFF_VALUE::T::ENUM;
+        if( aTag == TYPE_POLYSET )
+            return DIFF_VALUE::T::POLYGON_SET;
 
-DIFF_VALUE::T typeFromTag( const std::string& aTag )
-{
-    if( aTag == TYPE_BOOL )     return DIFF_VALUE::T::BOOL;
-    if( aTag == TYPE_INT )      return DIFF_VALUE::T::INT;
-    if( aTag == TYPE_INT64 )    return DIFF_VALUE::T::INT64;
-    if( aTag == TYPE_DOUBLE )   return DIFF_VALUE::T::DOUBLE;
-    if( aTag == TYPE_STRING )   return DIFF_VALUE::T::STRING;
-    if( aTag == TYPE_KIID )     return DIFF_VALUE::T::KIID;
-    if( aTag == TYPE_VECTOR2I ) return DIFF_VALUE::T::VECTOR2I;
-    if( aTag == TYPE_BOX2I )    return DIFF_VALUE::T::BOX2I;
-    if( aTag == TYPE_COLOR )    return DIFF_VALUE::T::COLOR;
-    if( aTag == TYPE_LAYER )    return DIFF_VALUE::T::LAYER;
-    if( aTag == TYPE_ENUM )     return DIFF_VALUE::T::ENUM;
-    if( aTag == TYPE_POLYSET )
-        return DIFF_VALUE::T::POLYGON_SET;
-
-    return DIFF_VALUE::T::NONE;
-}
+        return DIFF_VALUE::T::NONE;
+    }
 
 } // namespace
 
@@ -112,7 +123,7 @@ DIFF_VALUE::T typeFromTag( const std::string& aTag )
 DIFF_VALUE DIFF_VALUE::FromBool( bool aValue )
 {
     DIFF_VALUE v;
-    v.m_type  = T::BOOL;
+    v.m_type = T::BOOL;
     v.m_value = aValue;
     return v;
 }
@@ -121,7 +132,7 @@ DIFF_VALUE DIFF_VALUE::FromBool( bool aValue )
 DIFF_VALUE DIFF_VALUE::FromInt( int aValue )
 {
     DIFF_VALUE v;
-    v.m_type  = T::INT;
+    v.m_type = T::INT;
     v.m_value = aValue;
     return v;
 }
@@ -130,7 +141,7 @@ DIFF_VALUE DIFF_VALUE::FromInt( int aValue )
 DIFF_VALUE DIFF_VALUE::FromInt64( int64_t aValue )
 {
     DIFF_VALUE v;
-    v.m_type  = T::INT64;
+    v.m_type = T::INT64;
     v.m_value = aValue;
     return v;
 }
@@ -139,7 +150,7 @@ DIFF_VALUE DIFF_VALUE::FromInt64( int64_t aValue )
 DIFF_VALUE DIFF_VALUE::FromDouble( double aValue )
 {
     DIFF_VALUE v;
-    v.m_type  = T::DOUBLE;
+    v.m_type = T::DOUBLE;
     v.m_value = aValue;
     return v;
 }
@@ -154,7 +165,7 @@ DIFF_VALUE DIFF_VALUE::FromString( const wxString& aValue )
 DIFF_VALUE DIFF_VALUE::FromString( const std::string& aValue )
 {
     DIFF_VALUE v;
-    v.m_type  = T::STRING;
+    v.m_type = T::STRING;
     v.m_value = aValue;
     return v;
 }
@@ -163,7 +174,7 @@ DIFF_VALUE DIFF_VALUE::FromString( const std::string& aValue )
 DIFF_VALUE DIFF_VALUE::FromKiid( const KIID& aValue )
 {
     DIFF_VALUE v;
-    v.m_type  = T::KIID;
+    v.m_type = T::KIID;
     v.m_value = aValue;
     return v;
 }
@@ -172,7 +183,7 @@ DIFF_VALUE DIFF_VALUE::FromKiid( const KIID& aValue )
 DIFF_VALUE DIFF_VALUE::FromVector2I( const VECTOR2I& aValue )
 {
     DIFF_VALUE v;
-    v.m_type  = T::VECTOR2I;
+    v.m_type = T::VECTOR2I;
     v.m_value = aValue;
     return v;
 }
@@ -181,7 +192,7 @@ DIFF_VALUE DIFF_VALUE::FromVector2I( const VECTOR2I& aValue )
 DIFF_VALUE DIFF_VALUE::FromBox2I( const BOX2I& aValue )
 {
     DIFF_VALUE v;
-    v.m_type  = T::BOX2I;
+    v.m_type = T::BOX2I;
     v.m_value = aValue;
     return v;
 }
@@ -190,7 +201,7 @@ DIFF_VALUE DIFF_VALUE::FromBox2I( const BOX2I& aValue )
 DIFF_VALUE DIFF_VALUE::FromColor( const KIGFX::COLOR4D& aValue )
 {
     DIFF_VALUE v;
-    v.m_type  = T::COLOR;
+    v.m_type = T::COLOR;
     v.m_value = aValue;
     return v;
 }
@@ -199,7 +210,7 @@ DIFF_VALUE DIFF_VALUE::FromColor( const KIGFX::COLOR4D& aValue )
 DIFF_VALUE DIFF_VALUE::FromLayer( PCB_LAYER_ID aLayer )
 {
     DIFF_VALUE v;
-    v.m_type  = T::LAYER;
+    v.m_type = T::LAYER;
     v.m_value = aLayer;
     return v;
 }
@@ -208,7 +219,7 @@ DIFF_VALUE DIFF_VALUE::FromLayer( PCB_LAYER_ID aLayer )
 DIFF_VALUE DIFF_VALUE::FromEnum( int aValue, const std::string& aLabel )
 {
     DIFF_VALUE v;
-    v.m_type  = T::ENUM;
+    v.m_type = T::ENUM;
     v.m_value = EnumValue{ aValue, aLabel };
     return v;
 }
@@ -299,26 +310,19 @@ wxString DIFF_VALUE::ToDisplayString() const
 {
     switch( m_type )
     {
-    case T::NONE:
-        return wxS( "<none>" );
+    case T::NONE: return wxS( "<none>" );
 
-    case T::BOOL:
-        return AsBool() ? wxS( "true" ) : wxS( "false" );
+    case T::BOOL: return AsBool() ? wxS( "true" ) : wxS( "false" );
 
-    case T::INT:
-        return wxString::Format( wxS( "%d" ), AsInt() );
+    case T::INT: return wxString::Format( wxS( "%d" ), AsInt() );
 
-    case T::INT64:
-        return wxString::Format( wxS( "%lld" ), static_cast<long long>( AsInt64() ) );
+    case T::INT64: return wxString::Format( wxS( "%lld" ), static_cast<long long>( AsInt64() ) );
 
-    case T::DOUBLE:
-        return wxString::Format( wxS( "%g" ), AsDouble() );
+    case T::DOUBLE: return wxString::Format( wxS( "%g" ), AsDouble() );
 
-    case T::STRING:
-        return AsString();
+    case T::STRING: return AsString();
 
-    case T::KIID:
-        return AsKiid().AsString();
+    case T::KIID: return AsKiid().AsString();
 
     case T::VECTOR2I:
     {
@@ -329,15 +333,12 @@ wxString DIFF_VALUE::ToDisplayString() const
     case T::BOX2I:
     {
         BOX2I b = AsBox2I();
-        return wxString::Format( wxS( "[(%d, %d) %dx%d]" ),
-                                 b.GetX(), b.GetY(), b.GetWidth(), b.GetHeight() );
+        return wxString::Format( wxS( "[(%d, %d) %dx%d]" ), b.GetX(), b.GetY(), b.GetWidth(), b.GetHeight() );
     }
 
-    case T::COLOR:
-        return AsColor().ToCSSString();
+    case T::COLOR: return AsColor().ToCSSString();
 
-    case T::LAYER:
-        return LayerName( AsLayer() );
+    case T::LAYER: return LayerName( AsLayer() );
 
     case T::ENUM:
     {
@@ -387,8 +388,7 @@ wxString DIFF_VALUE::ToDisplayString( EDA_UNITS aUnits, const EDA_IU_SCALE& aSca
     case T::INT:
     case T::INT64:
     {
-        double value = ( m_type == T::INT ) ? static_cast<double>( AsInt() )
-                                             : static_cast<double>( AsInt64() );
+        double value = ( m_type == T::INT ) ? static_cast<double>( AsInt() ) : static_cast<double>( AsInt64() );
 
         if( m_displayHint == DISPLAY_HINT::ANGLE )
             return EDA_UNIT_UTILS::UI::MessageTextFromValue( EDA_ANGLE( value, DEGREES_T ) );
@@ -415,8 +415,7 @@ wxString DIFF_VALUE::ToDisplayString( EDA_UNITS aUnits, const EDA_IU_SCALE& aSca
         return wxString::Format( wxS( "(%s, %s)" ), x, y );
     }
 
-    default:
-        return ToDisplayString();
+    default: return ToDisplayString();
     }
 }
 
@@ -434,32 +433,19 @@ nlohmann::json DIFF_VALUE::ToJson() const
 
     switch( m_type )
     {
-    case T::NONE:
-        break;
+    case T::NONE: break;
 
-    case T::BOOL:
-        j["v"] = AsBool();
-        break;
+    case T::BOOL: j["v"] = AsBool(); break;
 
-    case T::INT:
-        j["v"] = AsInt();
-        break;
+    case T::INT: j["v"] = AsInt(); break;
 
-    case T::INT64:
-        j["v"] = AsInt64();
-        break;
+    case T::INT64: j["v"] = AsInt64(); break;
 
-    case T::DOUBLE:
-        j["v"] = AsDouble();
-        break;
+    case T::DOUBLE: j["v"] = AsDouble(); break;
 
-    case T::STRING:
-        j["v"] = std::get<std::string>( m_value );
-        break;
+    case T::STRING: j["v"] = std::get<std::string>( m_value ); break;
 
-    case T::KIID:
-        j["v"] = AsKiid().AsStdString();
-        break;
+    case T::KIID: j["v"] = AsKiid().AsStdString(); break;
 
     case T::VECTOR2I:
     {
@@ -482,14 +468,12 @@ nlohmann::json DIFF_VALUE::ToJson() const
         break;
     }
 
-    case T::LAYER:
-        j["v"] = static_cast<int>( AsLayer() );
-        break;
+    case T::LAYER: j["v"] = static_cast<int>( AsLayer() ); break;
 
     case T::ENUM:
     {
         EnumValue ev = AsEnum();
-        j["v"]     = ev.first;
+        j["v"] = ev.first;
         j["label"] = ev.second;
         break;
     }
@@ -537,26 +521,19 @@ DIFF_VALUE DIFF_VALUE::FromJson( const nlohmann::json& aJson )
 
     switch( type )
     {
-    case T::NONE:
-        return DIFF_VALUE();
+    case T::NONE: return DIFF_VALUE();
 
-    case T::BOOL:
-        return FromBool( aJson.at( "v" ).get<bool>() );
+    case T::BOOL: return FromBool( aJson.at( "v" ).get<bool>() );
 
-    case T::INT:
-        return FromInt( aJson.at( "v" ).get<int>() );
+    case T::INT: return FromInt( aJson.at( "v" ).get<int>() );
 
-    case T::INT64:
-        return FromInt64( aJson.at( "v" ).get<int64_t>() );
+    case T::INT64: return FromInt64( aJson.at( "v" ).get<int64_t>() );
 
-    case T::DOUBLE:
-        return FromDouble( aJson.at( "v" ).get<double>() );
+    case T::DOUBLE: return FromDouble( aJson.at( "v" ).get<double>() );
 
-    case T::STRING:
-        return FromString( aJson.at( "v" ).get<std::string>() );
+    case T::STRING: return FromString( aJson.at( "v" ).get<std::string>() );
 
-    case T::KIID:
-        return FromKiid( KIID( aJson.at( "v" ).get<std::string>() ) );
+    case T::KIID: return FromKiid( KIID( aJson.at( "v" ).get<std::string>() ) );
 
     case T::VECTOR2I:
     {
@@ -567,22 +544,19 @@ DIFF_VALUE DIFF_VALUE::FromJson( const nlohmann::json& aJson )
     case T::BOX2I:
     {
         const auto& arr = aJson.at( "v" );
-        BOX2I b( VECTOR2I( arr.at( 0 ).get<int>(), arr.at( 1 ).get<int>() ),
-                 VECTOR2I( arr.at( 2 ).get<int>(), arr.at( 3 ).get<int>() ) );
+        BOX2I       b( VECTOR2I( arr.at( 0 ).get<int>(), arr.at( 1 ).get<int>() ),
+                       VECTOR2I( arr.at( 2 ).get<int>(), arr.at( 3 ).get<int>() ) );
         return FromBox2I( b );
     }
 
     case T::COLOR:
     {
         const auto& arr = aJson.at( "v" );
-        return FromColor( KIGFX::COLOR4D( arr.at( 0 ).get<double>(),
-                                          arr.at( 1 ).get<double>(),
-                                          arr.at( 2 ).get<double>(),
-                                          arr.at( 3 ).get<double>() ) );
+        return FromColor( KIGFX::COLOR4D( arr.at( 0 ).get<double>(), arr.at( 1 ).get<double>(),
+                                          arr.at( 2 ).get<double>(), arr.at( 3 ).get<double>() ) );
     }
 
-    case T::LAYER:
-        return FromLayer( static_cast<PCB_LAYER_ID>( aJson.at( "v" ).get<int>() ) );
+    case T::LAYER: return FromLayer( static_cast<PCB_LAYER_ID>( aJson.at( "v" ).get<int>() ) );
 
     case T::ENUM:
     {
@@ -632,40 +606,33 @@ bool PROPERTY_DELTA::operator==( const PROPERTY_DELTA& aOther ) const
 
 nlohmann::json PROPERTY_DELTA::ToJson() const
 {
-    return { { "name",   name },
-             { "before", before.ToJson() },
-             { "after",  after.ToJson() } };
+    return { { "name", name }, { "before", before.ToJson() }, { "after", after.ToJson() } };
 }
 
 
 PROPERTY_DELTA PROPERTY_DELTA::FromJson( const nlohmann::json& aJson )
 {
     PROPERTY_DELTA d;
-    d.name   = aJson.at( "name" ).get<wxString>();
+    d.name = aJson.at( "name" ).get<wxString>();
     d.before = DIFF_VALUE::FromJson( aJson.at( "before" ) );
-    d.after  = DIFF_VALUE::FromJson( aJson.at( "after" ) );
+    d.after = DIFF_VALUE::FromJson( aJson.at( "after" ) );
     return d;
 }
 
 
 bool ITEM_CHANGE::operator==( const ITEM_CHANGE& aOther ) const
 {
-    return id == aOther.id
-        && typeName == aOther.typeName
-        && kind == aOther.kind
-        && properties == aOther.properties
-        && bbox == aOther.bbox
-        && refdes == aOther.refdes
-        && children == aOther.children;
+    return id == aOther.id && typeName == aOther.typeName && kind == aOther.kind && properties == aOther.properties
+           && bbox == aOther.bbox && refdes == aOther.refdes && children == aOther.children;
 }
 
 
 nlohmann::json ITEM_CHANGE::ToJson() const
 {
     nlohmann::json j;
-    j["id"]       = id.AsString();
+    j["id"] = id.AsString();
     j["typeName"] = typeName;
-    j["kind"]     = ChangeKindToString( kind );
+    j["kind"] = ChangeKindToString( kind );
 
     nlohmann::json props = nlohmann::json::array();
 
@@ -693,9 +660,9 @@ nlohmann::json ITEM_CHANGE::ToJson() const
 ITEM_CHANGE ITEM_CHANGE::FromJson( const nlohmann::json& aJson )
 {
     ITEM_CHANGE c;
-    c.id       = KIID_PATH( aJson.at( "id" ).get<wxString>() );
+    c.id = KIID_PATH( aJson.at( "id" ).get<wxString>() );
     c.typeName = aJson.at( "typeName" ).get<wxString>();
-    c.kind     = ChangeKindFromString( aJson.at( "kind" ).get<std::string>() );
+    c.kind = ChangeKindFromString( aJson.at( "kind" ).get<std::string>() );
 
     for( const auto& p : aJson.at( "properties" ) )
         c.properties.push_back( PROPERTY_DELTA::FromJson( p ) );
@@ -717,7 +684,7 @@ ITEM_CHANGE ITEM_CHANGE::FromJson( const nlohmann::json& aJson )
 nlohmann::json DOCUMENT_DIFF::ToJson() const
 {
     nlohmann::json j;
-    j["path"]    = path;
+    j["path"] = path;
     j["docType"] = docType;
 
     nlohmann::json arr = nlohmann::json::array();
@@ -733,7 +700,7 @@ nlohmann::json DOCUMENT_DIFF::ToJson() const
 DOCUMENT_DIFF DOCUMENT_DIFF::FromJson( const nlohmann::json& aJson )
 {
     DOCUMENT_DIFF d;
-    d.path    = aJson.at( "path" ).get<wxString>();
+    d.path = aJson.at( "path" ).get<wxString>();
     d.docType = aJson.at( "docType" ).get<wxString>();
 
     for( const auto& c : aJson.at( "changes" ) )
@@ -781,10 +748,10 @@ const char* ChangeKindToString( CHANGE_KIND aKind )
 {
     switch( aKind )
     {
-    case CHANGE_KIND::ADDED:          return "added";
-    case CHANGE_KIND::REMOVED:        return "removed";
-    case CHANGE_KIND::MODIFIED:       return "modified";
-    case CHANGE_KIND::COLLISION:      return "collision";
+    case CHANGE_KIND::ADDED: return "added";
+    case CHANGE_KIND::REMOVED: return "removed";
+    case CHANGE_KIND::MODIFIED: return "modified";
+    case CHANGE_KIND::COLLISION: return "collision";
     case CHANGE_KIND::DUPLICATE_UUID: return "duplicate_uuid";
     }
 
@@ -794,49 +761,51 @@ const char* ChangeKindToString( CHANGE_KIND aKind )
 
 CHANGE_KIND ChangeKindFromString( const std::string& aKind )
 {
-    if( aKind == "added" )          return CHANGE_KIND::ADDED;
-    if( aKind == "removed" )        return CHANGE_KIND::REMOVED;
-    if( aKind == "modified" )       return CHANGE_KIND::MODIFIED;
-    if( aKind == "collision" )      return CHANGE_KIND::COLLISION;
-    if( aKind == "duplicate_uuid" ) return CHANGE_KIND::DUPLICATE_UUID;
+    if( aKind == "added" )
+        return CHANGE_KIND::ADDED;
+    if( aKind == "removed" )
+        return CHANGE_KIND::REMOVED;
+    if( aKind == "modified" )
+        return CHANGE_KIND::MODIFIED;
+    if( aKind == "collision" )
+        return CHANGE_KIND::COLLISION;
+    if( aKind == "duplicate_uuid" )
+        return CHANGE_KIND::DUPLICATE_UUID;
 
     throw std::invalid_argument( "Unknown CHANGE_KIND tag: " + aKind );
 }
 
 
-std::string FormatDiffAsText( const DOCUMENT_DIFF& aDiff, const wxString& aLabelA,
-                              const wxString& aLabelB, EDA_UNITS aUnits,
-                              const EDA_IU_SCALE& aScale )
+std::string FormatDiffAsText( const DOCUMENT_DIFF& aDiff, const wxString& aLabelA, const wxString& aLabelB,
+                              EDA_UNITS aUnits, const EDA_IU_SCALE& aScale )
 {
     std::ostringstream ss;
     ss << "diff " << aLabelA.ToStdString() << " " << aLabelB.ToStdString() << "\n";
     ss << aDiff.changes.size() << " change(s)\n";
 
-    std::function<void( const ITEM_CHANGE&, int )> writeChange =
-            [&]( const ITEM_CHANGE& aChange, int aDepth )
-            {
-                std::string indent( static_cast<std::size_t>( 2 + aDepth * 2 ), ' ' );
+    std::function<void( const ITEM_CHANGE&, int )> writeChange = [&]( const ITEM_CHANGE& aChange, int aDepth )
+    {
+        std::string indent( static_cast<std::size_t>( 2 + aDepth * 2 ), ' ' );
 
-                ss << indent << ChangeKindToString( aChange.kind ) << " " << aChange.typeName.ToStdString()
-                   << " " << aChange.id.AsString().ToStdString();
+        ss << indent << ChangeKindToString( aChange.kind ) << " " << aChange.typeName.ToStdString() << " "
+           << aChange.id.AsString().ToStdString();
 
-                if( aChange.refdes.has_value() )
-                    ss << " [" << aChange.refdes->ToStdString() << "]";
+        if( aChange.refdes.has_value() )
+            ss << " [" << aChange.refdes->ToStdString() << "]";
 
-                ss << "\n";
+        ss << "\n";
 
-                std::string propIndent( static_cast<std::size_t>( 4 + aDepth * 2 ), ' ' );
+        std::string propIndent( static_cast<std::size_t>( 4 + aDepth * 2 ), ' ' );
 
-                for( const PROPERTY_DELTA& p : aChange.properties )
-                {
-                    ss << propIndent << p.name.ToStdString() << ": "
-                       << p.before.ToDisplayString( aUnits, aScale ).ToStdString() << " -> "
-                       << p.after.ToDisplayString( aUnits, aScale ).ToStdString() << "\n";
-                }
+        for( const PROPERTY_DELTA& p : aChange.properties )
+        {
+            ss << propIndent << p.name.ToStdString() << ": " << p.before.ToDisplayString( aUnits, aScale ).ToStdString()
+               << " -> " << p.after.ToDisplayString( aUnits, aScale ).ToStdString() << "\n";
+        }
 
-                for( const ITEM_CHANGE& child : aChange.children )
-                    writeChange( child, aDepth + 1 );
-            };
+        for( const ITEM_CHANGE& child : aChange.children )
+            writeChange( child, aDepth + 1 );
+    };
 
     for( const ITEM_CHANGE& c : aDiff.changes )
         writeChange( c, 0 );
@@ -849,8 +818,7 @@ bool WriteDiffOutput( const std::string& aContent, const wxString& aOutputPath )
 {
     if( aOutputPath.IsEmpty() )
     {
-        return fwrite( aContent.data(), 1, aContent.size(), stdout ) == aContent.size()
-               && ferror( stdout ) == 0;
+        return fwrite( aContent.data(), 1, aContent.size(), stdout ) == aContent.size() && ferror( stdout ) == 0;
     }
 
     wxFile out( aOutputPath, wxFile::write );

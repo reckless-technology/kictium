@@ -95,7 +95,7 @@ struct KIGIT_AHEAD_BEHIND
 struct KIGIT_UPSTREAM_STATUS
 {
     bool               hasUpstream = false;
-    KIGIT_AHEAD_BEHIND divergence;          ///< HEAD against its upstream, zero without one.
+    KIGIT_AHEAD_BEHIND divergence; ///< HEAD against its upstream, zero without one.
 
     /// True when HEAD has commits its upstream does not, or has no upstream yet.
     bool HasLocalCommits() const { return !hasUpstream || divergence.ahead > 0; }
@@ -234,7 +234,6 @@ struct KIGIT_CONFLICT_SIDES
  */
 class APIEXPORT KIGIT_COMMON
 {
-
 public:
     /// aProjectPath is the absolute project directory. Leave it empty for handlers that
     /// do not need a project folder.
@@ -244,10 +243,7 @@ public:
 
     git_repository* GetRepo() const;
 
-    void SetRepo( git_repository* aRepo )
-    {
-        m_repo = aRepo;
-    }
+    void SetRepo( git_repository* aRepo ) { m_repo = aRepo; }
 
     wxString GetCurrentBranchName() const;
 
@@ -276,17 +272,17 @@ public:
      * The first set is files that have been committed locally but not pushed
      * The second set is files that have been committed remotely but not pulled
      */
-    std::pair<std::set<wxString>,std::set<wxString>> GetDifferentFiles() const;
+    std::pair<std::set<wxString>, std::set<wxString>> GetDifferentFiles() const;
 
     enum class GIT_STATUS
     {
         GIT_STATUS_UNTRACKED,
         GIT_STATUS_CURRENT,
-        GIT_STATUS_MODIFIED,        // File changed but not committed to local repository
+        GIT_STATUS_MODIFIED, // File changed but not committed to local repository
         GIT_STATUS_ADDED,
         GIT_STATUS_DELETED,
-        GIT_STATUS_BEHIND,          // File changed in remote repository but not in local
-        GIT_STATUS_AHEAD,           // File changed in local repository but not in remote
+        GIT_STATUS_BEHIND, // File changed in remote repository but not in local
+        GIT_STATUS_AHEAD,  // File changed in local repository but not in remote
         GIT_STATUS_CONFLICTED,
         GIT_STATUS_IGNORED,
         GIT_STATUS_LAST
@@ -744,12 +740,12 @@ protected:
     wxString m_attachTrustCommand;
 
     GIT_CONN_TYPE m_connType;
-    wxString m_remote;      // This is the full connection string
-    wxString m_urlUsername; // The username m_remote was parsed with, which HTTPS strips from it
-    wxString m_hostname;    // This is just the hostname without the protocol, username, or password
-    int      m_port = 0;    // The port m_remote names, 0 when it names none and -1 when it is not valid
-    wxString m_username;
-    wxString m_password;
+    wxString      m_remote;      // This is the full connection string
+    wxString      m_urlUsername; // The username m_remote was parsed with, which HTTPS strips from it
+    wxString      m_hostname;    // This is just the hostname without the protocol, username, or password
+    int           m_port = 0;    // The port m_remote names, 0 when it names none and -1 when it is not valid
+    wxString      m_username;
+    wxString      m_password;
 
     /// The repository's lock shared with other processes, or null when there is no repository yet.
     /// Call with m_gitActionMutex held.
@@ -807,11 +803,11 @@ private:
 
     std::vector<wxString> m_discoveredKeys; // Gathered for m_publicKeysHost, without the project key
     std::vector<wxString> m_publicKeys;
-    wxString m_publicKeysHost; // The host m_publicKeys was gathered for
-    wxString m_projectSSHKey;  // Kept when its file is missing, so the setting is not lost
+    wxString              m_publicKeysHost; // The host m_publicKeys was gathered for
+    wxString              m_projectSSHKey;  // Kept when its file is missing, so the setting is not lost
     wxString              m_acceptedSSHKey; // An encrypted key the server took for m_remote, still to be unlocked
-    int m_nextPublicKey;
-    bool m_secretFetched;
+    int                   m_nextPublicKey;
+    bool                  m_secretFetched;
 
     /// Guarded together, so a shutdown cannot miss an operation registering itself at the
     /// same moment. The token is null when nothing is running.
@@ -820,8 +816,8 @@ private:
     bool               m_shutdown = false;
 };
 
-extern "C" APIEXPORT int fetchhead_foreach_cb( const char*, const char*,
-                                               const git_oid* aOID, unsigned int aIsMerge, void* aPayload );
+extern "C" APIEXPORT int fetchhead_foreach_cb( const char*, const char*, const git_oid* aOID, unsigned int aIsMerge,
+                                               void* aPayload );
 
 
 class wxWindow;
@@ -878,8 +874,7 @@ APIEXPORT std::vector<wxString> CompareBranchRefs( git_repository* aRepo );
  * this helper lives behind the APIEXPORT/libkicommon ABI boundary; a template
  * would have to re-expose the git2 loop in the header to every caller.
  */
-APIEXPORT void CollectDiffDeltas( git_diff*                                           aDiff,
-                                  const std::function<void( const git_diff_delta& )>& aCallback );
+APIEXPORT void CollectDiffDeltas( git_diff* aDiff, const std::function<void( const git_diff_delta& )>& aCallback );
 
 /**
  * Join a summary line, an optional description and an optional sign-off into one commit

@@ -111,20 +111,20 @@ std::vector<wxString> SplitCommandLine( const wxString& aCommand )
 } // namespace
 
 
-#define CUSTOMPANEL_COUNTMAX 8  // Max number of netlist plugins
+#define CUSTOMPANEL_COUNTMAX 8 // Max number of netlist plugins
 
 /*
  * PANEL_NETLIST_INDEX values are used as index in m_PanelNetType[]
  */
 enum PANEL_NETLIST_INDEX
 {
-    PANELPCBNEW = 0,         /* Handle Netlist format Pcbnew */
-    PANELORCADPCB2,          /* Handle Netlist format OracdPcb2 */
-    PANELALLEGRO,            /* Handle Netlist format Allegro */
-    PANELCADSTAR,            /* Handle Netlist format CadStar */
-    PANELPADS,               /* Handle Netlist format PADS */
-    PANELSPICE,              /* Handle Netlist format Spice */
-    PANELSPICEMODEL,         /* Handle Netlist format Spice Model (subcircuit) */
+    PANELPCBNEW = 0, /* Handle Netlist format Pcbnew */
+    PANELORCADPCB2,  /* Handle Netlist format OracdPcb2 */
+    PANELALLEGRO,    /* Handle Netlist format Allegro */
+    PANELCADSTAR,    /* Handle Netlist format CadStar */
+    PANELPADS,       /* Handle Netlist format PADS */
+    PANELSPICE,      /* Handle Netlist format Spice */
+    PANELSPICEMODEL, /* Handle Netlist format Spice Model (subcircuit) */
     DEFINED_NETLISTS_COUNT,
 
     /* First auxiliary panel (custom netlists).  Subsequent ones use PANELCUSTOMBASE+1,
@@ -158,25 +158,25 @@ public:
     bool IsCustom() const { return m_custom; }
 
 public:
-    NETLIST_TYPE_ID   m_IdNetType;
+    NETLIST_TYPE_ID m_IdNetType;
 
     // opt to reformat passive component values (e.g. 1M -> 1Meg):
-    wxCheckBox*       m_CurSheetAsRoot;
-    wxCheckBox*       m_SaveAllVoltages;
-    wxCheckBox*       m_SaveAllCurrents;
-    wxCheckBox*       m_SaveAllDissipations;
-    wxCheckBox*       m_SaveAllEvents;
-    wxCheckBox*       m_RunExternalSpiceCommand;
-    wxTextCtrl*       m_CommandStringCtrl;
-    wxTextCtrl*       m_TitleStringCtrl;
-    wxBoxSizer*       m_LeftBoxSizer;
-    wxBoxSizer*       m_RightBoxSizer;
-    wxBoxSizer*       m_RightOptionsBoxSizer;
-    wxBoxSizer*       m_LowBoxSizer;
+    wxCheckBox* m_CurSheetAsRoot;
+    wxCheckBox* m_SaveAllVoltages;
+    wxCheckBox* m_SaveAllCurrents;
+    wxCheckBox* m_SaveAllDissipations;
+    wxCheckBox* m_SaveAllEvents;
+    wxCheckBox* m_RunExternalSpiceCommand;
+    wxTextCtrl* m_CommandStringCtrl;
+    wxTextCtrl* m_TitleStringCtrl;
+    wxBoxSizer* m_LeftBoxSizer;
+    wxBoxSizer* m_RightBoxSizer;
+    wxBoxSizer* m_RightOptionsBoxSizer;
+    wxBoxSizer* m_LowBoxSizer;
 
 private:
-    wxString          m_pageNetFmtName;
-    bool              m_custom;
+    wxString m_pageNetFmtName;
+    bool     m_custom;
 };
 
 
@@ -185,7 +185,7 @@ class NETLIST_DIALOG_ADD_GENERATOR : public NETLIST_DIALOG_ADD_GENERATOR_BASE
 public:
     NETLIST_DIALOG_ADD_GENERATOR( DIALOG_EXPORT_NETLIST* parent );
 
-    const wxString GetGeneratorTitle()  { return m_textCtrlName->GetValue(); }
+    const wxString GetGeneratorTitle() { return m_textCtrlName->GetValue(); }
     const wxString GetGeneratorTCommandLine() { return m_textCtrlCommand->GetValue(); }
 
     bool TransferDataFromWindow() override;
@@ -201,7 +201,8 @@ private:
 
 
 /* Event id for notebook page buttons: */
-enum id_netlist {
+enum id_netlist
+{
     ID_CREATE_NETLIST = ID_END_EESCHEMA_ID_LIST + 1,
     ID_CUR_SHEET_AS_ROOT,
     ID_SAVE_ALL_VOLTAGES,
@@ -212,8 +213,8 @@ enum id_netlist {
 };
 
 
-EXPORT_NETLIST_PAGE::EXPORT_NETLIST_PAGE( wxNotebook* aParent, const wxString& aTitle,
-                                          NETLIST_TYPE_ID aIdNetType, bool aCustom ) :
+EXPORT_NETLIST_PAGE::EXPORT_NETLIST_PAGE( wxNotebook* aParent, const wxString& aTitle, NETLIST_TYPE_ID aIdNetType,
+                                          bool aCustom ) :
         wxPanel( aParent, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxTAB_TRAVERSAL ),
         m_IdNetType( aIdNetType ),
         m_CurSheetAsRoot( nullptr ),
@@ -236,7 +237,7 @@ EXPORT_NETLIST_PAGE::EXPORT_NETLIST_PAGE( wxNotebook* aParent, const wxString& a
     MainBoxSizer->Add( UpperBoxSizer, 0, wxEXPAND | wxALL, 5 );
     MainBoxSizer->Add( m_LowBoxSizer, 0, wxEXPAND | wxALL, 5 );
 
-    m_LeftBoxSizer  = new wxBoxSizer( wxVERTICAL );
+    m_LeftBoxSizer = new wxBoxSizer( wxVERTICAL );
     m_RightBoxSizer = new wxBoxSizer( wxVERTICAL );
     m_RightOptionsBoxSizer = new wxBoxSizer( wxVERTICAL );
     UpperBoxSizer->Add( m_LeftBoxSizer, 0, wxEXPAND | wxALL, 5 );
@@ -299,8 +300,7 @@ DIALOG_EXPORT_NETLIST::DIALOG_EXPORT_NETLIST( SCH_EDIT_FRAME* aEditFrame, wxWind
         m_staticTextOutputPath->Hide();
         InstallCustomPages();
 
-        SetupStandardButtons( { { wxID_OK,     _( "Export Netlist" ) },
-                                { wxID_CANCEL, _( "Close" )          } } );
+        SetupStandardButtons( { { wxID_OK, _( "Export Netlist" ) }, { wxID_CANCEL, _( "Close" ) } } );
     }
     else
     {
@@ -413,8 +413,7 @@ void DIALOG_EXPORT_NETLIST::InstallCustomPages()
     for( size_t i = 0; i < CUSTOMPANEL_COUNTMAX && i < cfg->m_NetlistPanel.plugins.size(); i++ )
     {
         // pairs of (title, command) are stored
-        currPage = AddOneCustomPage( cfg->m_NetlistPanel.plugins[i].name,
-                                     cfg->m_NetlistPanel.plugins[i].command,
+        currPage = AddOneCustomPage( cfg->m_NetlistPanel.plugins[i].name, cfg->m_NetlistPanel.plugins[i].command,
                                      static_cast<NETLIST_TYPE_ID>( NET_TYPE_CUSTOM1 + i ) );
 
         m_PanelNetType[PANELCUSTOMBASE + i] = currPage;
@@ -422,14 +421,13 @@ void DIALOG_EXPORT_NETLIST::InstallCustomPages()
 }
 
 
-EXPORT_NETLIST_PAGE* DIALOG_EXPORT_NETLIST::AddOneCustomPage( const wxString& aTitle,
-                                                              const wxString& aCommandString,
+EXPORT_NETLIST_PAGE* DIALOG_EXPORT_NETLIST::AddOneCustomPage( const wxString& aTitle, const wxString& aCommandString,
                                                               NETLIST_TYPE_ID aNetTypeId )
 {
     EXPORT_NETLIST_PAGE* pg = new EXPORT_NETLIST_PAGE( m_NoteBook, aTitle, aNetTypeId, true );
 
-    pg->m_LowBoxSizer->Add( new wxStaticText( pg, wxID_ANY, _( "Title:" ) ), 0,
-                            wxEXPAND | wxLEFT | wxRIGHT | wxTOP, 5 );
+    pg->m_LowBoxSizer->Add( new wxStaticText( pg, wxID_ANY, _( "Title:" ) ), 0, wxEXPAND | wxLEFT | wxRIGHT | wxTOP,
+                            5 );
 
     pg->m_LowBoxSizer->AddSpacer( 2 );
 
@@ -469,10 +467,10 @@ bool DIALOG_EXPORT_NETLIST::TransferDataToWindow()
 
 bool DIALOG_EXPORT_NETLIST::TransferDataFromWindow()
 {
-    wxFileName  fn;
-    wxString    fileWildcard;
-    wxString    fileExt;
-    wxString    title = _( "Save Netlist File" );
+    wxFileName fn;
+    wxString   fileWildcard;
+    wxString   fileExt;
+    wxString   title = _( "Save Netlist File" );
 
     if( m_job )
     {
@@ -486,10 +484,10 @@ bool DIALOG_EXPORT_NETLIST::TransferDataFromWindow()
         }
 
         m_job->SetConfiguredOutputPath( m_outputPath->GetValue() );
-        m_job->m_spiceSaveAllVoltages = m_PanelNetType[ PANELSPICE ]->m_SaveAllVoltages->IsChecked();
-        m_job->m_spiceSaveAllCurrents = m_PanelNetType[ PANELSPICE ]->m_SaveAllCurrents->IsChecked();
-        m_job->m_spiceSaveAllDissipations = m_PanelNetType[ PANELSPICE ]->m_SaveAllDissipations->IsChecked();
-        m_job->m_spiceSaveAllEvents = m_PanelNetType[ PANELSPICE ]->m_SaveAllEvents->IsChecked();
+        m_job->m_spiceSaveAllVoltages = m_PanelNetType[PANELSPICE]->m_SaveAllVoltages->IsChecked();
+        m_job->m_spiceSaveAllCurrents = m_PanelNetType[PANELSPICE]->m_SaveAllCurrents->IsChecked();
+        m_job->m_spiceSaveAllDissipations = m_PanelNetType[PANELSPICE]->m_SaveAllDissipations->IsChecked();
+        m_job->m_spiceSaveAllEvents = m_PanelNetType[PANELSPICE]->m_SaveAllEvents->IsChecked();
 
         return true;
     }
@@ -535,22 +533,17 @@ bool DIALOG_EXPORT_NETLIST::TransferDataFromWindow()
 
         break;
 
-    case NET_TYPE_CADSTAR:
-        break;
+    case NET_TYPE_CADSTAR: break;
 
-    case NET_TYPE_PCBNEW:
-        break;
+    case NET_TYPE_PCBNEW: break;
 
-    case NET_TYPE_ORCADPCB2:
-        break;
+    case NET_TYPE_ORCADPCB2: break;
 
-    case NET_TYPE_ALLEGRO:
-        break;
+    case NET_TYPE_ALLEGRO: break;
 
-    case NET_TYPE_PADS:
-        break;
+    case NET_TYPE_PADS: break;
 
-    default:    // custom, NET_TYPE_CUSTOM1 and greater
+    default: // custom, NET_TYPE_CUSTOM1 and greater
         title.Printf( _( "%s Export" ), currPage->m_TitleStringCtrl->GetValue() );
         break;
     }
@@ -567,10 +560,10 @@ bool DIALOG_EXPORT_NETLIST::TransferDataFromWindow()
         fn.SetExt( fileExt );
 
         if( fn.GetPath().IsEmpty() )
-           fn.SetPath( wxPathOnly( Prj().GetProjectFullName() ) );
+            fn.SetPath( wxPathOnly( Prj().GetProjectFullName() ) );
 
         wxString fullname = fn.GetFullName();
-        wxString path     = fn.GetPath();
+        wxString path = fn.GetPath();
 
         // full name does not and should not include the path, per wx docs.
         wxFileDialog dlg( this, title, path, fullname, fileWildcard, wxFD_SAVE );
@@ -580,7 +573,7 @@ bool DIALOG_EXPORT_NETLIST::TransferDataFromWindow()
         if( dlg.ShowModal() == wxID_CANCEL )
             return false;
 
-        fullpath = dlg.GetPath();   // directory + filename
+        fullpath = dlg.GetPath(); // directory + filename
     }
 
     m_editFrame->ClearMsgPanel();
@@ -599,7 +592,7 @@ bool DIALOG_EXPORT_NETLIST::TransferDataFromWindow()
     if( runExternalSpiceCommand )
     {
         // Build the command line
-        wxString commandLine = m_PanelNetType[ PANELSPICE ]->m_CommandStringCtrl->GetValue();
+        wxString commandLine = m_PanelNetType[PANELSPICE]->m_CommandStringCtrl->GetValue();
         commandLine.Replace( wxS( "%I" ), fullpath, true );
         commandLine.Trim( true ).Trim( false );
 
@@ -661,11 +654,12 @@ bool DIALOG_EXPORT_NETLIST::TransferDataFromWindow()
                 {
                     process->Activate();
 
-                    std::this_thread::sleep_for( std::chrono::seconds( 1 ) ); // give the process time to start and output any data or errors
+                    std::this_thread::sleep_for(
+                            std::chrono::seconds( 1 ) ); // give the process time to start and output any data or errors
 
                     if( process->IsInputAvailable() )
                     {
-                        wxInputStream* in = process->GetInputStream();
+                        wxInputStream*    in = process->GetInputStream();
                         wxTextInputStream textstream( *in );
 
                         while( in->CanRead() )
@@ -679,7 +673,7 @@ bool DIALOG_EXPORT_NETLIST::TransferDataFromWindow()
 
                     if( process->IsErrorAvailable() )
                     {
-                        wxInputStream* err = process->GetErrorStream();
+                        wxInputStream*    err = process->GetErrorStream();
                         wxTextInputStream textstream( *err );
 
                         while( err->CanRead() )
@@ -688,7 +682,7 @@ bool DIALOG_EXPORT_NETLIST::TransferDataFromWindow()
 
                             if( !line.IsEmpty() )
                             {
-                                if( line.EndsWith( wxS( "failed with error 2!" ) ) )      // ENOENT
+                                if( line.EndsWith( wxS( "failed with error 2!" ) ) ) // ENOENT
                                 {
                                     reporter.Report( _( "external simulator not found" ), RPT_SEVERITY_ERROR );
                                     reporter.Report( _( "Note: command line is usually: "
@@ -698,7 +692,8 @@ bool DIALOG_EXPORT_NETLIST::TransferDataFromWindow()
                                 else if( line.EndsWith( wxS( "failed with error 8!" ) ) ) // ENOEXEC
                                 {
                                     reporter.Report( _( "external simulator has the wrong format or "
-                                                        "architecture" ), RPT_SEVERITY_ERROR );
+                                                        "architecture" ),
+                                                     RPT_SEVERITY_ERROR );
                                 }
                                 else if( line.EndsWith( "failed with error 13!" ) ) // EACCES
                                 {
@@ -770,7 +765,7 @@ bool DIALOG_EXPORT_NETLIST::FilenamePrms( NETLIST_TYPE_ID aType, wxString* aExt,
         fileWildcard = FILEEXT::PADSNetlistFileWildcard();
         break;
 
-    default:    // custom, NET_TYPE_CUSTOM1 and greater
+    default: // custom, NET_TYPE_CUSTOM1 and greater
         fileWildcard = FILEEXT::AllFilesWildcard();
         ret = false;
     }
@@ -863,7 +858,7 @@ void DIALOG_EXPORT_NETLIST::OnAddGenerator( wxCommandEvent& event [[maybe_unused
         }
     }
 
-    m_PanelNetType[netTypeId] = AddOneCustomPage( title, cmd, (NETLIST_TYPE_ID)netTypeId );
+    m_PanelNetType[netTypeId] = AddOneCustomPage( title, cmd, (NETLIST_TYPE_ID) netTypeId );
 
     WriteCurrentNetlistSetup();
 
@@ -872,7 +867,7 @@ void DIALOG_EXPORT_NETLIST::OnAddGenerator( wxCommandEvent& event [[maybe_unused
 
 
 NETLIST_DIALOG_ADD_GENERATOR::NETLIST_DIALOG_ADD_GENERATOR( DIALOG_EXPORT_NETLIST* parent ) :
-    NETLIST_DIALOG_ADD_GENERATOR_BASE( parent )
+        NETLIST_DIALOG_ADD_GENERATOR_BASE( parent )
 {
     m_Parent = parent;
     m_initialFocusTarget = m_textCtrlName;
@@ -915,9 +910,9 @@ void NETLIST_DIALOG_ADD_GENERATOR::OnBrowseGenerators( wxCommandEvent& event [[m
 
     // Creates a default command line, suitable for external tool xslproc or python, based on
     // the plugin extension ("xsl" or "exe" or "py")
-    wxString cmdLine;
+    wxString   cmdLine;
     wxFileName fn( FullFileName );
-    wxString ext = fn.GetExt();
+    wxString   ext = fn.GetExt();
 
     if( ext == wxT( "xsl" ) )
         cmdLine.Printf( wxT( "xsltproc -o \"%%O\" \"%s\" \"%%I\"" ), FullFileName );

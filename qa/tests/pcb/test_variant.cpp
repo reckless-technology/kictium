@@ -149,8 +149,8 @@ BOOST_AUTO_TEST_CASE( FootprintDNPForVariant )
     // Base is still DNP, but Production overrides to not DNP
     BOOST_CHECK( fp.GetDNPForVariant( wxEmptyString ) );
     BOOST_CHECK( !fp.GetDNPForVariant( "Production" ) );
-    BOOST_CHECK( !fp.GetDNPForVariant( "production" ) );  // Case insensitive
-    BOOST_CHECK( fp.GetDNPForVariant( "Debug" ) );  // No override, uses base
+    BOOST_CHECK( !fp.GetDNPForVariant( "production" ) ); // Case insensitive
+    BOOST_CHECK( fp.GetDNPForVariant( "Debug" ) );       // No override, uses base
 
     // Set Debug variant to also override
     FOOTPRINT_VARIANT debugVariant( "Debug" );
@@ -379,7 +379,7 @@ BOOST_AUTO_TEST_CASE( FootprintVariantCopyAssignment )
     prodVariant.SetFieldValue( original.Value().GetName(), "22K" );
     original.SetVariant( prodVariant );
 
-    FOOTPRINT copy( original );
+    FOOTPRINT                copy( original );
     const FOOTPRINT_VARIANT* copyVariant = copy.GetVariant( "Production" );
     BOOST_REQUIRE( copyVariant );
     BOOST_CHECK( copyVariant->GetDNP() );
@@ -445,37 +445,36 @@ BOOST_AUTO_TEST_CASE( BoardVariantTextVars )
 
 BOOST_AUTO_TEST_CASE( NetlistComponentVariantsParsing )
 {
-    const std::string netlist =
-            "(export (version 1)\n"
-            "  (components\n"
-            "    (comp (ref R1)\n"
-            "      (value 10K)\n"
-            "      (footprint Resistor_SMD:R_0603_1608Metric)\n"
-            "      (libsource (lib Device) (part R))\n"
-            "      (variants\n"
-            "        (variant (name Alt)\n"
-            "          (property (name dnp) (value 1))\n"
-            "          (property (name exclude_from_bom) (value 0))\n"
-            "          (property (name exclude_from_sim) (value 1))\n"
-            "          (fields\n"
-            "            (field (name Value) \"22K\")\n"
-            "            (field (name Footprint) \"Resistor_SMD:R_0805_2012Metric\")\n"
-            "          )\n"
-            "        )\n"
-            "      )\n"
-            "    )\n"
-            "  )\n"
-            ")\n";
+    const std::string netlist = "(export (version 1)\n"
+                                "  (components\n"
+                                "    (comp (ref R1)\n"
+                                "      (value 10K)\n"
+                                "      (footprint Resistor_SMD:R_0603_1608Metric)\n"
+                                "      (libsource (lib Device) (part R))\n"
+                                "      (variants\n"
+                                "        (variant (name Alt)\n"
+                                "          (property (name dnp) (value 1))\n"
+                                "          (property (name exclude_from_bom) (value 0))\n"
+                                "          (property (name exclude_from_sim) (value 1))\n"
+                                "          (fields\n"
+                                "            (field (name Value) \"22K\")\n"
+                                "            (field (name Footprint) \"Resistor_SMD:R_0805_2012Metric\")\n"
+                                "          )\n"
+                                "        )\n"
+                                "      )\n"
+                                "    )\n"
+                                "  )\n"
+                                ")\n";
 
-    STRING_LINE_READER reader( netlist, wxT( "variant_netlist" ) );
-    NETLIST            parsedNetlist;
+    STRING_LINE_READER   reader( netlist, wxT( "variant_netlist" ) );
+    NETLIST              parsedNetlist;
     KICAD_NETLIST_PARSER parser( &reader, &parsedNetlist );
 
     parser.Parse();
 
     BOOST_REQUIRE_EQUAL( parsedNetlist.GetCount(), 1 );
 
-    COMPONENT* component = parsedNetlist.GetComponent( 0 );
+    COMPONENT*               component = parsedNetlist.GetComponent( 0 );
     const COMPONENT_VARIANT* variant = component->GetVariant( "Alt" );
 
     BOOST_REQUIRE( variant );
@@ -557,7 +556,7 @@ BOOST_AUTO_TEST_CASE( VariantFieldUnicodeAndSpecialChars )
 
     // Unicode characters
     FOOTPRINT_VARIANT unicodeVariant( "UnicodeTest" );
-    wxString unicodeValue = wxT( "1kΩ ±5% 日本語" );
+    wxString          unicodeValue = wxT( "1kΩ ±5% 日本語" );
     unicodeVariant.SetFieldValue( fp.Value().GetName(), unicodeValue );
     fp.SetVariant( unicodeVariant );
 
@@ -567,7 +566,7 @@ BOOST_AUTO_TEST_CASE( VariantFieldUnicodeAndSpecialChars )
 
     // Special characters
     FOOTPRINT_VARIANT specialVariant( "SpecialChars" );
-    wxString specialChars = wxT( "R<1K>\"test\"'value'" );
+    wxString          specialChars = wxT( "R<1K>\"test\"'value'" );
     specialVariant.SetFieldValue( fp.Value().GetName(), specialChars );
     fp.SetVariant( specialVariant );
 
@@ -757,10 +756,10 @@ BOOST_AUTO_TEST_CASE( ComponentVariantToFootprintTransfer )
     board.AddVariant( "Variant B" );
 
     // Create a COMPONENT with variant data (simulating schematic data)
-    LIB_ID fpid( wxT( "Resistor_SMD" ), wxT( "R_0805_2012Metric" ) );
-    wxString reference = wxT( "R1" );
-    wxString value = wxT( "10K" );
-    KIID_PATH path;
+    LIB_ID            fpid( wxT( "Resistor_SMD" ), wxT( "R_0805_2012Metric" ) );
+    wxString          reference = wxT( "R1" );
+    wxString          value = wxT( "10K" );
+    KIID_PATH         path;
     std::vector<KIID> kiids;
 
     COMPONENT component( fpid, reference, value, path, kiids );
@@ -822,8 +821,7 @@ BOOST_AUTO_TEST_CASE( ComponentVariantToFootprintTransfer )
     BOOST_CHECK( fpVariantA->GetExcludedFromSim() );
     BOOST_CHECK( fpVariantA->GetExcludedFromPosFiles() );
     BOOST_CHECK( fpVariantA->HasFieldValue( wxT( "Datasheet" ) ) );
-    BOOST_CHECK_EQUAL( fpVariantA->GetFieldValue( wxT( "Datasheet" ) ),
-                       wxT( "https://example.com/datasheet.pdf" ) );
+    BOOST_CHECK_EQUAL( fpVariantA->GetFieldValue( wxT( "Datasheet" ) ), wxT( "https://example.com/datasheet.pdf" ) );
 
     // Verify Variant B properties
     const FOOTPRINT_VARIANT* fpVariantB = fp.GetVariant( "Variant B" );
@@ -876,10 +874,10 @@ BOOST_AUTO_TEST_CASE( ComponentVariantPartialOverride )
     fp.SetVariant( initialVariant );
 
     // Create a component variant that only has explicit DNP override set
-    LIB_ID fpid( wxT( "Resistor_SMD" ), wxT( "R_0805_2012Metric" ) );
-    KIID_PATH path;
+    LIB_ID            fpid( wxT( "Resistor_SMD" ), wxT( "R_0805_2012Metric" ) );
+    KIID_PATH         path;
     std::vector<KIID> kiids;
-    COMPONENT component( fpid, wxT( "R1" ), wxT( "10K" ), path, kiids );
+    COMPONENT         component( fpid, wxT( "R1" ), wxT( "10K" ), path, kiids );
 
     COMPONENT_VARIANT partialVariant( "TestVariant" );
     partialVariant.m_dnp = true;
@@ -897,19 +895,16 @@ BOOST_AUTO_TEST_CASE( ComponentVariantPartialOverride )
         bool targetDnp = componentVariant.m_hasDnp ? componentVariant.m_dnp : fp.IsDNP();
         fpVariant->SetDNP( targetDnp );
 
-        bool targetBOM = componentVariant.m_hasExcludedFromBOM
-                                 ? componentVariant.m_excludedFromBOM
-                                 : fp.IsExcludedFromBOM();
+        bool targetBOM =
+                componentVariant.m_hasExcludedFromBOM ? componentVariant.m_excludedFromBOM : fp.IsExcludedFromBOM();
         fpVariant->SetExcludedFromBOM( targetBOM );
 
-        bool targetSim = componentVariant.m_hasExcludedFromSim
-                                 ? componentVariant.m_excludedFromSim
-                                 : fp.IsExcludedFromSim();
+        bool targetSim =
+                componentVariant.m_hasExcludedFromSim ? componentVariant.m_excludedFromSim : fp.IsExcludedFromSim();
         fpVariant->SetExcludedFromSim( targetSim );
 
-        bool targetPos = componentVariant.m_hasExcludedFromPosFiles
-                                 ? componentVariant.m_excludedFromPosFiles
-                                 : fp.IsExcludedFromPosFiles();
+        bool targetPos = componentVariant.m_hasExcludedFromPosFiles ? componentVariant.m_excludedFromPosFiles
+                                                                    : fp.IsExcludedFromPosFiles();
         fpVariant->SetExcludedFromPosFiles( targetPos );
     }
 
@@ -968,13 +963,12 @@ BOOST_AUTO_TEST_CASE( VariantAttributeTransferWithReset )
     // Step 3: Apply the fixed transfer logic (same as board_netlist_updater::applyComponentVariants)
     // For isActive = true case with no explicit overrides, attributes should reset to base
     bool targetDnp = componentVariant.m_hasDnp ? componentVariant.m_dnp : fp.IsDNP();
-    bool targetBOM = componentVariant.m_hasExcludedFromBOM ? componentVariant.m_excludedFromBOM
-                                                          : fp.IsExcludedFromBOM();
-    bool targetSim = componentVariant.m_hasExcludedFromSim ? componentVariant.m_excludedFromSim
-                                                          : fp.IsExcludedFromSim();
-    bool targetPos = componentVariant.m_hasExcludedFromPosFiles
-                             ? componentVariant.m_excludedFromPosFiles
-                             : fp.IsExcludedFromPosFiles();
+    bool targetBOM =
+            componentVariant.m_hasExcludedFromBOM ? componentVariant.m_excludedFromBOM : fp.IsExcludedFromBOM();
+    bool targetSim =
+            componentVariant.m_hasExcludedFromSim ? componentVariant.m_excludedFromSim : fp.IsExcludedFromSim();
+    bool targetPos = componentVariant.m_hasExcludedFromPosFiles ? componentVariant.m_excludedFromPosFiles
+                                                                : fp.IsExcludedFromPosFiles();
 
     fpVariant->SetDNP( targetDnp );
     fpVariant->SetExcludedFromBOM( targetBOM );
@@ -1008,15 +1002,15 @@ BOOST_AUTO_TEST_CASE( VariantTestR2FootprintAttributeVerification )
 {
     wxString dataPath = KI_TEST::GetPcbnewTestDataDir() + wxString( "variant_test/variant_test.kicad_pcb" );
 
-    PCB_IO_KICAD_SEXPR pcbIo;
+    PCB_IO_KICAD_SEXPR     pcbIo;
     std::unique_ptr<BOARD> board = pcbIo.LoadBoard( dataPath );
 
     BOOST_REQUIRE( board );
     BOOST_REQUIRE( board->HasVariant( "Variant A" ) );
 
     // Find both R2 footprints and verify their variant data
-    FOOTPRINT* r2_c1210 = nullptr;  // Variant A's footprint (C_1210_3225Metric)
-    FOOTPRINT* r2_c3640 = nullptr;  // Base footprint (C_3640_9110Metric)
+    FOOTPRINT* r2_c1210 = nullptr; // Variant A's footprint (C_1210_3225Metric)
+    FOOTPRINT* r2_c3640 = nullptr; // Base footprint (C_3640_9110Metric)
 
     for( FOOTPRINT* fp : board->Footprints() )
     {
@@ -1047,8 +1041,8 @@ BOOST_AUTO_TEST_CASE( VariantTestR2FootprintAttributeVerification )
 
     if( c1210_variantA )
     {
-        BOOST_TEST_MESSAGE( "R2 C_1210 Variant A attributes: DNP=" << c1210_variantA->GetDNP()
-                            << " ExcludedFromBOM=" << c1210_variantA->GetExcludedFromBOM()
+        BOOST_TEST_MESSAGE( "R2 C_1210 Variant A attributes: DNP="
+                            << c1210_variantA->GetDNP() << " ExcludedFromBOM=" << c1210_variantA->GetExcludedFromBOM()
                             << " ExcludedFromPosFiles=" << c1210_variantA->GetExcludedFromPosFiles() );
 
         // For the variant footprint, since schematic has NO attribute overrides,
@@ -1074,11 +1068,10 @@ BOOST_AUTO_TEST_CASE( VariantTestR2FootprintAttributeVerification )
                         << r2_c3640->IsDNP() << " ExcludedFromBOM=" << r2_c3640->IsExcludedFromBOM()
                         << " ExcludedFromPosFiles=" << r2_c3640->IsExcludedFromPosFiles() );
 
-    BOOST_REQUIRE_MESSAGE( c3640_variantA,
-                           "C_3640 must have Variant A data to hide it when Variant A is active" );
+    BOOST_REQUIRE_MESSAGE( c3640_variantA, "C_3640 must have Variant A data to hide it when Variant A is active" );
 
-    BOOST_TEST_MESSAGE( "R2 C_3640 Variant A attributes: DNP=" << c3640_variantA->GetDNP()
-                        << " ExcludedFromBOM=" << c3640_variantA->GetExcludedFromBOM()
+    BOOST_TEST_MESSAGE( "R2 C_3640 Variant A attributes: DNP="
+                        << c3640_variantA->GetDNP() << " ExcludedFromBOM=" << c3640_variantA->GetExcludedFromBOM()
                         << " ExcludedFromPosFiles=" << c3640_variantA->GetExcludedFromPosFiles() );
 
     // C_3640 is NOT the active footprint for Variant A (C_1210 is), so it must be
@@ -1095,7 +1088,7 @@ BOOST_AUTO_TEST_CASE( VariantTestProjectLoad )
 {
     wxString dataPath = KI_TEST::GetPcbnewTestDataDir() + wxString( "variant_test/variant_test.kicad_pcb" );
 
-    PCB_IO_KICAD_SEXPR pcbIo;
+    PCB_IO_KICAD_SEXPR     pcbIo;
     std::unique_ptr<BOARD> board = pcbIo.LoadBoard( dataPath );
 
     BOOST_REQUIRE( board );
@@ -1222,8 +1215,7 @@ BOOST_AUTO_TEST_CASE( PosExportVariantValue )
     // GenReportData should also respect the variant
     auto runReport = [&]( const wxString& aVariant ) -> std::string
     {
-        PLACE_FILE_EXPORTER exporter( &board, true, false, false, false, false,
-                                      true, true, false, false, false );
+        PLACE_FILE_EXPORTER exporter( &board, true, false, false, false, false, true, true, false, false, false );
         exporter.SetVariant( aVariant );
         return exporter.GenReportData();
     };
@@ -1249,7 +1241,7 @@ BOOST_AUTO_TEST_CASE( PosExportVariantValue )
  */
 BOOST_AUTO_TEST_CASE( ExcessVariantsCleanedWhenNetlistEmpty )
 {
-    BOARD board;
+    BOARD     board;
     FOOTPRINT fp( &board );
     fp.SetReference( "C1" );
     fp.SetFPID( LIB_ID( wxT( "Capacitor_SMD" ), wxT( "C_0805" ) ) );
@@ -1289,8 +1281,7 @@ BOOST_AUTO_TEST_CASE( ExcessVariantsCleanedWhenNetlistEmpty )
 
     BOOST_CHECK_MESSAGE( fp.GetVariant( "TestVariant" ) == nullptr,
                          "Stale variant must be removed when netlist has no variant data" );
-    BOOST_CHECK_MESSAGE( fp.GetVariants().empty(),
-                         "All variants should be cleaned up" );
+    BOOST_CHECK_MESSAGE( fp.GetVariants().empty(), "All variants should be cleaned up" );
 }
 
 
@@ -1300,7 +1291,7 @@ BOOST_AUTO_TEST_CASE( ExcessVariantsCleanedWhenNetlistEmpty )
  */
 BOOST_AUTO_TEST_CASE( ExcessVariantsSelectiveCleanup )
 {
-    BOARD board;
+    BOARD     board;
     FOOTPRINT fp( &board );
     fp.SetReference( "U1" );
     fp.SetFPID( LIB_ID( wxT( "Package_SO" ), wxT( "SOIC-8" ) ) );
@@ -1338,8 +1329,7 @@ BOOST_AUTO_TEST_CASE( ExcessVariantsSelectiveCleanup )
 
     BOOST_CHECK_MESSAGE( fp.GetVariant( "Production" ) != nullptr,
                          "Production variant should be preserved (in netlist)" );
-    BOOST_CHECK_MESSAGE( fp.GetVariant( "Debug" ) == nullptr,
-                         "Debug variant should be removed (not in netlist)" );
+    BOOST_CHECK_MESSAGE( fp.GetVariant( "Debug" ) == nullptr, "Debug variant should be removed (not in netlist)" );
     BOOST_CHECK_EQUAL( fp.GetVariants().size(), 1 );
 }
 
@@ -1391,8 +1381,7 @@ BOOST_AUTO_TEST_CASE( Issue23298_BaseFootprintHiddenInNonDefaultVariant )
     NETLIST netlist;
     netlist.AddVariant( "Variant A" );
 
-    COMPONENT* component = new COMPONENT( baseFpid, "R2", "10uF", KIID_PATH(),
-                                          std::vector<KIID>{ KIID() } );
+    COMPONENT* component = new COMPONENT( baseFpid, "R2", "10uF", KIID_PATH(), std::vector<KIID>{ KIID() } );
 
     COMPONENT_VARIANT variantA( "Variant A" );
     variantA.m_fields[GetDefaultFieldName( FIELD_T::FOOTPRINT, UNTRANSLATED )] = variantFpid.Format().wx_str();
@@ -1414,8 +1403,7 @@ BOOST_AUTO_TEST_CASE( Issue23298_BaseFootprintHiddenInNonDefaultVariant )
     BOOST_REQUIRE( updater.UpdateNetlist( netlist ) );
 
     // Default variant: base FP visible, variant FP hidden.
-    BOOST_CHECK_MESSAGE( !baseFp->GetDNPForVariant( wxEmptyString ),
-                         "Base FP must be visible in the default variant" );
+    BOOST_CHECK_MESSAGE( !baseFp->GetDNPForVariant( wxEmptyString ), "Base FP must be visible in the default variant" );
     BOOST_CHECK_MESSAGE( variantFp->GetDNPForVariant( wxEmptyString ),
                          "Variant A FP must be hidden in the default variant (globally DNP)" );
 

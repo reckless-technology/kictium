@@ -50,7 +50,8 @@ enum TRANSLINE_TYPE_ID
 };
 
 // A Class to handle parameters
-enum PRM_TYPE {
+enum PRM_TYPE
+{
     PRM_TYPE_SUBS,
     PRM_TYPE_PHYS,
     PRM_TYPE_ELEC,
@@ -114,10 +115,7 @@ public:
     ~TRANSLINE_IDENT();
 
     // Add a new param in list
-    void AddPrm( TRANSLINE_PRM* aParam )
-    {
-        m_prms_List.push_back( aParam );
-    }
+    void AddPrm( TRANSLINE_PRM* aParam ) { m_prms_List.push_back( aParam ); }
 
     TRANSLINE_PRM* GetPrm( unsigned aIdx ) const
     {
@@ -127,19 +125,16 @@ public:
             return nullptr;
     }
 
-    unsigned GetPrmsCount() const
-    {
-        return m_prms_List.size();
-    }
+    unsigned GetPrmsCount() const { return m_prms_List.size(); }
 
     void ReadConfig();
     void WriteConfig();
 
 public:
-    enum TRANSLINE_TYPE_ID m_Type;              // The type of transline handled
-    BITMAPS                m_BitmapName;        // The name of the bitmap to display in dialogs
-    TRANSLINE*             m_TLine;             // The TRANSLINE itself
-    wxArrayString          m_Messages;          // messages for results
+    enum TRANSLINE_TYPE_ID m_Type;       // The type of transline handled
+    BITMAPS                m_BitmapName; // The name of the bitmap to display in dialogs
+    TRANSLINE*             m_TLine;      // The TRANSLINE itself
+    wxArrayString          m_Messages;   // messages for results
 
     // true if selection of parameters must be enabled in dialog menu.
     bool m_HasPrmSelection;
@@ -148,4 +143,4 @@ private:
     std::vector<TRANSLINE_PRM*> m_prms_List;
 };
 
-#endif      //  TRANSLINE_IDENT_H
+#endif //  TRANSLINE_IDENT_H

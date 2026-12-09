@@ -43,24 +43,15 @@ public:
     CAIRO_PRINT_CTX( wxDC* aDC );
     ~CAIRO_PRINT_CTX();
 
-    cairo_t* GetContext() const
-    {
-        return m_ctx;
-    }
+    cairo_t* GetContext() const { return m_ctx; }
 
-    cairo_surface_t* GetSurface() const
-    {
-        return m_surface;
-    }
+    cairo_surface_t* GetSurface() const { return m_surface; }
 
-    double GetNativeDPI() const override
-    {
-        return m_dpi;
-    }
+    double GetNativeDPI() const override { return m_dpi; }
 
     bool HasNativeLandscapeRotation() const override
     {
-#if defined(__WXGTK__) && !defined(__WXGTK3__)
+#if defined( __WXGTK__ ) && !defined( __WXGTK3__ )
         return false;
 #else
         return true;
@@ -76,7 +67,7 @@ private:
 #ifdef __WXMSW__
     /// DC handle on Windows
     void* m_hdc = nullptr; // the real type is HDC, but do not pull in extra headers
-#endif /* __WXMSW__ */
+#endif                     /* __WXMSW__ */
 
     double m_dpi = 72.0;
 };
@@ -85,22 +76,15 @@ private:
 class GAL_API CAIRO_PRINT_GAL : public CAIRO_GAL_BASE, public GAL_PRINT
 {
 public:
-    CAIRO_PRINT_GAL( GAL_DISPLAY_OPTIONS& aDisplayOptions,
-                     std::unique_ptr<CAIRO_PRINT_CTX> aContext );
+    CAIRO_PRINT_GAL( GAL_DISPLAY_OPTIONS& aDisplayOptions, std::unique_ptr<CAIRO_PRINT_CTX> aContext );
 
     static std::unique_ptr<CAIRO_PRINT_GAL> Create( GAL_DISPLAY_OPTIONS& aOptions, wxImage* aImage, double aDPI );
 
     void ComputeWorldScreenMatrix() override;
 
-    GAL* GetGAL() override
-    {
-        return this;
-    }
+    GAL* GetGAL() override { return this; }
 
-    PRINT_CONTEXT* GetPrintCtx() const override
-    {
-        return m_printCtx.get();
-    }
+    PRINT_CONTEXT* GetPrintCtx() const override { return m_printCtx.get(); }
 
     /**
      * @param aSize is the printing sheet size expressed in inches.
@@ -116,10 +100,7 @@ public:
 
 private:
     /// Returns true if page orientation is landscape
-    bool isLandscape() const
-    {
-        return m_nativePaperSize.x > m_nativePaperSize.y;
-    }
+    bool isLandscape() const { return m_nativePaperSize.x > m_nativePaperSize.y; }
 
     /// Printout size
     VECTOR2D m_nativePaperSize;

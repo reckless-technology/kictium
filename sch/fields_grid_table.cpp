@@ -164,8 +164,8 @@ std::vector<SCH_FIELD> GetSheetFieldsForEditing( const SCH_SHEET& aSheet )
 }
 
 
-FIELDS_GRID_TABLE::FIELDS_GRID_TABLE( DIALOG_SHIM* aDialog, SCH_BASE_FRAME* aFrame, WX_GRID* aGrid,
-                                      LIB_SYMBOL* aSymbol, std::vector<EMBEDDED_FILES*>& aFilesStack ) :
+FIELDS_GRID_TABLE::FIELDS_GRID_TABLE( DIALOG_SHIM* aDialog, SCH_BASE_FRAME* aFrame, WX_GRID* aGrid, LIB_SYMBOL* aSymbol,
+                                      std::vector<EMBEDDED_FILES*>& aFilesStack ) :
         m_frame( aFrame ),
         m_dialog( aDialog ),
         m_parentType( LIB_SYMBOL_T ),
@@ -183,9 +183,8 @@ FIELDS_GRID_TABLE::FIELDS_GRID_TABLE( DIALOG_SHIM* aDialog, SCH_BASE_FRAME* aFra
 }
 
 
-FIELDS_GRID_TABLE::FIELDS_GRID_TABLE( DIALOG_SHIM* aDialog, SCH_EDIT_FRAME* aFrame, WX_GRID* aGrid,
-                                      SCH_SYMBOL* aSymbol, LIB_SYMBOL* aPart,
-                                      std::vector<EMBEDDED_FILES*>& aFilesStack ) :
+FIELDS_GRID_TABLE::FIELDS_GRID_TABLE( DIALOG_SHIM* aDialog, SCH_EDIT_FRAME* aFrame, WX_GRID* aGrid, SCH_SYMBOL* aSymbol,
+                                      LIB_SYMBOL* aPart, std::vector<EMBEDDED_FILES*>& aFilesStack ) :
         m_frame( aFrame ),
         m_dialog( aDialog ),
         m_parentType( SCH_SYMBOL_T ),
@@ -222,7 +221,8 @@ FIELDS_GRID_TABLE::FIELDS_GRID_TABLE( DIALOG_SHIM* aDialog, SCH_EDIT_FRAME* aFra
 
 
 FIELDS_GRID_TABLE::FIELDS_GRID_TABLE( DIALOG_SHIM* aDialog, SCH_EDIT_FRAME* aFrame, WX_GRID* aGrid,
-                                      SCH_LABEL_BASE* aLabel [[maybe_unused]], std::vector<EMBEDDED_FILES*>& aFilesStack ) :
+                                      SCH_LABEL_BASE*               aLabel [[maybe_unused]],
+                                      std::vector<EMBEDDED_FILES*>& aFilesStack ) :
         m_frame( aFrame ),
         m_dialog( aDialog ),
         m_parentType( SCH_LABEL_LOCATE_ANY_T ),
@@ -290,28 +290,28 @@ void FIELDS_GRID_TABLE::initGrid( WX_GRID* aGrid )
     }
     else
     {
-        GRID_CELL_STC_EDITOR* valueEditor = new GRID_CELL_STC_EDITOR( true, true,
-                [this]( wxStyledTextEvent& aEvent, SCINTILLA_TRICKS* aScintillaTricks )
-                {
-                    SCH_FIELD* valueField = this->GetField( FIELD_T::VALUE );
-                    valueField->OnScintillaCharAdded( aScintillaTricks, aEvent );
-                } );
+        GRID_CELL_STC_EDITOR* valueEditor =
+                new GRID_CELL_STC_EDITOR( true, true,
+                                          [this]( wxStyledTextEvent& aEvent, SCINTILLA_TRICKS* aScintillaTricks )
+                                          {
+                                              SCH_FIELD* valueField = this->GetField( FIELD_T::VALUE );
+                                              valueField->OnScintillaCharAdded( aScintillaTricks, aEvent );
+                                          } );
 
         m_valueAttr->SetEditor( valueEditor );
     }
 
     m_footprintAttr = new wxGridCellAttr;
-    GRID_CELL_FPID_EDITOR* fpIdEditor = new GRID_CELL_FPID_EDITOR(
-            m_dialog,
-            [this]( int )
-            {
-                return m_symbolNetlist;
-            } );
+    GRID_CELL_FPID_EDITOR* fpIdEditor = new GRID_CELL_FPID_EDITOR( m_dialog,
+                                                                   [this]( int )
+                                                                   {
+                                                                       return m_symbolNetlist;
+                                                                   } );
     fpIdEditor->SetValidator( m_nonUrlValidator );
     m_footprintAttr->SetEditor( fpIdEditor );
 
     m_urlAttr = new wxGridCellAttr;
-    SEARCH_STACK* prjSearchStack = PROJECT_SCH::SchSearchS( &m_frame->Prj() );
+    SEARCH_STACK*         prjSearchStack = PROJECT_SCH::SchSearchS( &m_frame->Prj() );
     GRID_CELL_URL_EDITOR* urlEditor = new GRID_CELL_URL_EDITOR( m_dialog, prjSearchStack, m_filesStack );
     urlEditor->SetValidator( m_urlValidator );
     m_urlAttr->SetEditor( urlEditor );
@@ -325,7 +325,7 @@ void FIELDS_GRID_TABLE::initGrid( WX_GRID* aGrid )
     m_filepathAttr = new wxGridCellAttr;
 
     // Create a wild card using wxFileDialog syntax.
-    wxString wildCard( _( "Schematic Files" ) );
+    wxString                 wildCard( _( "Schematic Files" ) );
     std::vector<std::string> exts;
     exts.push_back( FILEEXT::KiCadSchematicFileExtension );
     wildCard += AddFileExtListToFilter( exts );
@@ -349,15 +349,15 @@ void FIELDS_GRID_TABLE::initGrid( WX_GRID* aGrid )
 
     wxArrayString hAlignNames;
     hAlignNames.Add( _( "Left" ) );
-    hAlignNames.Add(_( "Center" ) );
-    hAlignNames.Add(_( "Right" ) );
+    hAlignNames.Add( _( "Center" ) );
+    hAlignNames.Add( _( "Right" ) );
     m_hAlignAttr = new wxGridCellAttr;
     m_hAlignAttr->SetEditor( new wxGridCellChoiceEditor( hAlignNames ) );
     m_hAlignAttr->SetAlignment( wxALIGN_CENTER, wxALIGN_CENTER );
 
     wxArrayString orientationNames;
     orientationNames.Add( _( "Horizontal" ) );
-    orientationNames.Add(_( "Vertical" ) );
+    orientationNames.Add( _( "Vertical" ) );
     m_orientationAttr = new wxGridCellAttr;
     m_orientationAttr->SetEditor( new wxGridCellChoiceEditor( orientationNames ) );
     m_orientationAttr->SetAlignment( wxALIGN_CENTER, wxALIGN_CENTER );
@@ -386,8 +386,7 @@ void FIELDS_GRID_TABLE::initGrid( WX_GRID* aGrid )
         if( m_frame->GetScreen() && m_frame->GetScreen()->Schematic() )
             fontFiles = m_frame->GetScreen()->Schematic()->GetEmbeddedFiles()->GetFontFiles();
 
-        Fontconfig()->ListFonts( fontNames, std::string( Pgm().GetLanguageTag().utf8_str() ),
-                                 fontFiles, false );
+        Fontconfig()->ListFonts( fontNames, std::string( Pgm().GetLanguageTag().utf8_str() ), fontFiles, false );
     }
     else
     {
@@ -395,8 +394,8 @@ void FIELDS_GRID_TABLE::initGrid( WX_GRID* aGrid )
 
         // If there are font files embedded, we want to re-cache our fonts for each symbol that
         // we are looking at in the symbol editor.
-        Fontconfig()->ListFonts( fontNames, std::string( Pgm().GetLanguageTag().utf8_str() ),
-                                 fontFiles, !fontFiles->empty() );
+        Fontconfig()->ListFonts( fontNames, std::string( Pgm().GetLanguageTag().utf8_str() ), fontFiles,
+                                 !fontFiles->empty() );
     }
 
     m_netclassAttr = new wxGridCellAttr;
@@ -460,8 +459,7 @@ void FIELDS_GRID_TABLE::onUnitsChanged( wxCommandEvent& aEvent )
 
 int FIELDS_GRID_TABLE::getColumnCount() const
 {
-    if( m_frame->GetFrameType() == FRAME_SCH
-        || m_frame->GetFrameType() == FRAME_SCH_VIEWER )
+    if( m_frame->GetFrameType() == FRAME_SCH || m_frame->GetFrameType() == FRAME_SCH_VIEWER )
     {
         return FDC_SCH_EDIT_COUNT;
     }
@@ -532,23 +530,23 @@ wxString FIELDS_GRID_TABLE::GetColLabelValue( int aCol )
 {
     switch( aCol )
     {
-    case FDC_NAME:            return _( "Name" );
-    case FDC_VALUE:           return _( "Value" );
-    case FDC_SHOWN:           return _( "Show" );
-    case FDC_SHOW_NAME:       return _( "Show Name" );
-    case FDC_H_ALIGN:         return _( "H Align" );
-    case FDC_V_ALIGN:         return _( "V Align" );
-    case FDC_ITALIC:          return _( "Italic" );
-    case FDC_BOLD:            return _( "Bold" );
-    case FDC_TEXT_SIZE:       return _( "Text Size" );
-    case FDC_ORIENTATION:     return _( "Orientation" );
-    case FDC_POSX:            return _( "X Position" );
-    case FDC_POSY:            return _( "Y Position" );
-    case FDC_FONT:            return _( "Font" );
-    case FDC_COLOR:           return _( "Color" );
+    case FDC_NAME: return _( "Name" );
+    case FDC_VALUE: return _( "Value" );
+    case FDC_SHOWN: return _( "Show" );
+    case FDC_SHOW_NAME: return _( "Show Name" );
+    case FDC_H_ALIGN: return _( "H Align" );
+    case FDC_V_ALIGN: return _( "V Align" );
+    case FDC_ITALIC: return _( "Italic" );
+    case FDC_BOLD: return _( "Bold" );
+    case FDC_TEXT_SIZE: return _( "Text Size" );
+    case FDC_ORIENTATION: return _( "Orientation" );
+    case FDC_POSX: return _( "X Position" );
+    case FDC_POSY: return _( "Y Position" );
+    case FDC_FONT: return _( "Font" );
+    case FDC_COLOR: return _( "Color" );
     case FDC_ALLOW_AUTOPLACE: return _( "Allow Autoplacement" );
-    case FDC_PRIVATE:         return _( "Private" );
-    default:      wxFAIL;     return wxEmptyString;
+    case FDC_PRIVATE: return _( "Private" );
+    default: wxFAIL; return wxEmptyString;
     }
 }
 
@@ -566,20 +564,16 @@ bool FIELDS_GRID_TABLE::CanGetValueAs( int aRow [[maybe_unused]], int aCol, cons
     case FDC_POSX:
     case FDC_POSY:
     case FDC_FONT:
-    case FDC_COLOR:
-        return aTypeName == wxGRID_VALUE_STRING;
+    case FDC_COLOR: return aTypeName == wxGRID_VALUE_STRING;
 
     case FDC_SHOWN:
     case FDC_SHOW_NAME:
     case FDC_ITALIC:
     case FDC_BOLD:
     case FDC_ALLOW_AUTOPLACE:
-    case FDC_PRIVATE:
-        return aTypeName == wxGRID_VALUE_BOOL;
+    case FDC_PRIVATE: return aTypeName == wxGRID_VALUE_BOOL;
 
-    default:
-        wxFAIL;
-        return false;
+    default: wxFAIL; return false;
     }
 }
 
@@ -590,7 +584,7 @@ bool FIELDS_GRID_TABLE::CanSetValueAs( int aRow, int aCol, const wxString& aType
 }
 
 
-wxGridCellAttr* FIELDS_GRID_TABLE::GetAttr( int aRow, int aCol, wxGridCellAttr::wxAttrKind aKind  )
+wxGridCellAttr* FIELDS_GRID_TABLE::GetAttr( int aRow, int aCol, wxGridCellAttr::wxAttrKind aKind )
 {
     wxCHECK( aRow < GetNumberRows(), nullptr );
 
@@ -655,8 +649,7 @@ wxGridCellAttr* FIELDS_GRID_TABLE::GetAttr( int aRow, int aCol, wxGridCellAttr::
             m_filepathAttr->IncRef();
             attr = m_filepathAttr;
         }
-        else if( ( m_parentType == SCH_LABEL_LOCATE_ANY_T )
-                && field.GetUntranslatedName() == wxT( "Netclass" ) )
+        else if( ( m_parentType == SCH_LABEL_LOCATE_ANY_T ) && field.GetUntranslatedName() == wxT( "Netclass" ) )
         {
             m_netclassAttr->IncRef();
             attr = m_netclassAttr;
@@ -684,8 +677,7 @@ wxGridCellAttr* FIELDS_GRID_TABLE::GetAttr( int aRow, int aCol, wxGridCellAttr::
 
     case FDC_TEXT_SIZE:
     case FDC_POSX:
-    case FDC_POSY:
-        break;
+    case FDC_POSY: break;
 
     case FDC_H_ALIGN:
         m_hAlignAttr->IncRef();
@@ -722,9 +714,7 @@ wxGridCellAttr* FIELDS_GRID_TABLE::GetAttr( int aRow, int aCol, wxGridCellAttr::
         attr = m_colorAttr;
         break;
 
-    default:
-        attr = nullptr;
-        break;
+    default: attr = nullptr; break;
     }
 
     if( !attr )
@@ -735,7 +725,7 @@ wxGridCellAttr* FIELDS_GRID_TABLE::GetAttr( int aRow, int aCol, wxGridCellAttr::
     if( IsInherited( aRow ) )
     {
         wxGridCellAttr* text_attr = attr ? attr->Clone() : new wxGridCellAttr;
-        wxFont font;
+        wxFont          font;
 
         if( !text_attr->HasFont() )
             font = wxSystemSettings::GetFont( wxSYS_DEFAULT_GUI_FONT );
@@ -763,8 +753,7 @@ wxString FIELDS_GRID_TABLE::GetValue( int aRow, int aCol )
     wxGrid*          grid = GetView();
     const SCH_FIELD& field = getField( aRow );
 
-    if( grid->GetGridCursorRow() == aRow && grid->GetGridCursorCol() == aCol
-            && grid->IsCellEditControlShown() )
+    if( grid->GetGridCursorRow() == aRow && grid->GetGridCursorCol() == aCol && grid->IsCellEditControlShown() )
     {
         auto it = m_evalOriginal.find( { aRow, aCol } );
 
@@ -789,45 +778,39 @@ wxString FIELDS_GRID_TABLE::GetValue( int aRow, int aCol )
                 return field.GetName( false );
         }
 
-    case FDC_VALUE:
-        return EscapeString( UnescapeString( field.GetText() ), CTX_LINE );
+    case FDC_VALUE: return EscapeString( UnescapeString( field.GetText() ), CTX_LINE );
 
-    case FDC_SHOWN:
-        return StringFromBool( field.IsVisible() );
+    case FDC_SHOWN: return StringFromBool( field.IsVisible() );
 
-    case FDC_SHOW_NAME:
-        return StringFromBool( field.IsNameShown() );
+    case FDC_SHOW_NAME: return StringFromBool( field.IsNameShown() );
 
     case FDC_H_ALIGN:
-        switch ( field.GetEffectiveHorizJustify() )
+        switch( field.GetEffectiveHorizJustify() )
         {
-        case GR_TEXT_H_ALIGN_LEFT:          return _( "Left" );
-        case GR_TEXT_H_ALIGN_CENTER:        return _( "Center" );
-        case GR_TEXT_H_ALIGN_RIGHT:         return _( "Right" );
+        case GR_TEXT_H_ALIGN_LEFT: return _( "Left" );
+        case GR_TEXT_H_ALIGN_CENTER: return _( "Center" );
+        case GR_TEXT_H_ALIGN_RIGHT: return _( "Right" );
         case GR_TEXT_H_ALIGN_INDETERMINATE: return INDETERMINATE_STATE;
         }
 
         break;
 
     case FDC_V_ALIGN:
-        switch ( field.GetEffectiveVertJustify() )
+        switch( field.GetEffectiveVertJustify() )
         {
-        case GR_TEXT_V_ALIGN_TOP:           return _( "Top" );
-        case GR_TEXT_V_ALIGN_CENTER:        return _( "Center" );
-        case GR_TEXT_V_ALIGN_BOTTOM:        return _( "Bottom" );
+        case GR_TEXT_V_ALIGN_TOP: return _( "Top" );
+        case GR_TEXT_V_ALIGN_CENTER: return _( "Center" );
+        case GR_TEXT_V_ALIGN_BOTTOM: return _( "Bottom" );
         case GR_TEXT_V_ALIGN_INDETERMINATE: return INDETERMINATE_STATE;
         }
 
         break;
 
-    case FDC_ITALIC:
-        return StringFromBool( field.IsItalic() );
+    case FDC_ITALIC: return StringFromBool( field.IsItalic() );
 
-    case FDC_BOLD:
-        return StringFromBool( field.IsBold() );
+    case FDC_BOLD: return StringFromBool( field.IsBold() );
 
-    case FDC_TEXT_SIZE:
-        return m_frame->StringFromValue( field.GetTextHeight(), true );
+    case FDC_TEXT_SIZE: return m_frame->StringFromValue( field.GetTextHeight(), true );
 
     case FDC_ORIENTATION:
         if( field.GetTextAngle().IsHorizontal() )
@@ -835,11 +818,9 @@ wxString FIELDS_GRID_TABLE::GetValue( int aRow, int aCol )
         else
             return _( "Vertical" );
 
-    case FDC_POSX:
-        return m_frame->StringFromValue( field.GetTextPos().x, true );
+    case FDC_POSX: return m_frame->StringFromValue( field.GetTextPos().x, true );
 
-    case FDC_POSY:
-        return m_frame->StringFromValue( field.GetTextPos().y, true );
+    case FDC_POSY: return m_frame->StringFromValue( field.GetTextPos().y, true );
 
     case FDC_FONT:
         if( field.GetFont() )
@@ -847,14 +828,11 @@ wxString FIELDS_GRID_TABLE::GetValue( int aRow, int aCol )
         else
             return DEFAULT_FONT_NAME;
 
-    case FDC_COLOR:
-        return field.GetTextColor().ToCSSString();
+    case FDC_COLOR: return field.GetTextColor().ToCSSString();
 
-    case FDC_ALLOW_AUTOPLACE:
-        return StringFromBool( field.CanAutoplace() );
+    case FDC_ALLOW_AUTOPLACE: return StringFromBool( field.CanAutoplace() );
 
-    case FDC_PRIVATE:
-        return StringFromBool( field.IsPrivate() );
+    case FDC_PRIVATE: return StringFromBool( field.IsPrivate() );
 
     default:
         // we can't assert here because wxWidgets sometimes calls this without checking
@@ -873,20 +851,18 @@ bool FIELDS_GRID_TABLE::GetValueAsBool( int aRow, int aCol )
 
     switch( aCol )
     {
-    case FDC_SHOWN:           return field.IsVisible();
-    case FDC_SHOW_NAME:       return field.IsNameShown();
-    case FDC_ITALIC:          return field.IsItalic();
-    case FDC_BOLD:            return field.IsBold();
+    case FDC_SHOWN: return field.IsVisible();
+    case FDC_SHOW_NAME: return field.IsNameShown();
+    case FDC_ITALIC: return field.IsItalic();
+    case FDC_BOLD: return field.IsBold();
     case FDC_ALLOW_AUTOPLACE: return field.CanAutoplace();
-    case FDC_PRIVATE:         return field.IsPrivate();
-    default:
-        wxFAIL_MSG( wxString::Format( wxT( "column %d doesn't hold a bool value" ), aCol ) );
-        return false;
+    case FDC_PRIVATE: return field.IsPrivate();
+    default: wxFAIL_MSG( wxString::Format( wxT( "column %d doesn't hold a bool value" ), aCol ) ); return false;
     }
 }
 
 
-void FIELDS_GRID_TABLE::SetValue( int aRow, int aCol, const wxString &aValue )
+void FIELDS_GRID_TABLE::SetValue( int aRow, int aCol, const wxString& aValue )
 {
     wxCHECK( aRow < GetNumberRows(), /*void*/ );
     SCH_FIELD& field = getField( aRow );
@@ -902,7 +878,7 @@ void FIELDS_GRID_TABLE::SetValue( int aRow, int aCol, const wxString &aValue )
 
         if( m_eval->Process( value ) )
         {
-            m_evalOriginal[ { aRow, aCol } ] = value;
+            m_evalOriginal[{ aRow, aCol }] = value;
             value = m_eval->Result();
         }
     }
@@ -940,13 +916,9 @@ void FIELDS_GRID_TABLE::SetValue( int aRow, int aCol, const wxString &aValue )
         field.SetText( UnescapeString( value ) );
         break;
 
-    case FDC_SHOWN:
-        field.SetVisible( BoolFromString( value ) );
-        break;
+    case FDC_SHOWN: field.SetVisible( BoolFromString( value ) ); break;
 
-    case FDC_SHOW_NAME:
-        field.SetNameShown( BoolFromString( value ) );
-        break;
+    case FDC_SHOW_NAME: field.SetNameShown( BoolFromString( value ) ); break;
 
     case FDC_H_ALIGN:
     {
@@ -965,7 +937,7 @@ void FIELDS_GRID_TABLE::SetValue( int aRow, int aCol, const wxString &aValue )
         field.SetHorizJustify( horizontalJustification );
 
         if( field.IsHorizJustifyFlipped() )
-            field.SetHorizJustify( EDA_TEXT::MapHorizJustify( - horizontalJustification ) );
+            field.SetHorizJustify( EDA_TEXT::MapHorizJustify( -horizontalJustification ) );
 
         break;
     }
@@ -992,13 +964,9 @@ void FIELDS_GRID_TABLE::SetValue( int aRow, int aCol, const wxString &aValue )
         break;
     }
 
-    case FDC_ITALIC:
-        field.SetItalic( BoolFromString( value ) );
-        break;
+    case FDC_ITALIC: field.SetItalic( BoolFromString( value ) ); break;
 
-    case FDC_BOLD:
-        field.SetBold( BoolFromString( value ) );
-        break;
+    case FDC_BOLD: field.SetBold( BoolFromString( value ) ); break;
 
     case FDC_TEXT_SIZE:
         field.SetTextSize( VECTOR2I( m_frame->ValueFromString( value ), m_frame->ValueFromString( value ) ) );
@@ -1036,21 +1004,13 @@ void FIELDS_GRID_TABLE::SetValue( int aRow, int aCol, const wxString &aValue )
 
         break;
 
-    case FDC_COLOR:
-        field.SetTextColor( wxColor( value ) );
-        break;
+    case FDC_COLOR: field.SetTextColor( wxColor( value ) ); break;
 
-    case FDC_ALLOW_AUTOPLACE:
-        field.SetCanAutoplace( BoolFromString( value ) );
-        break;
+    case FDC_ALLOW_AUTOPLACE: field.SetCanAutoplace( BoolFromString( value ) ); break;
 
-    case FDC_PRIVATE:
-        field.SetPrivate( BoolFromString( value ) );
-        break;
+    case FDC_PRIVATE: field.SetPrivate( BoolFromString( value ) ); break;
 
-    default:
-        wxFAIL_MSG( wxString::Format( wxT( "column %d doesn't hold a string value" ), aCol ) );
-        break;
+    default: wxFAIL_MSG( wxString::Format( wxT( "column %d doesn't hold a string value" ), aCol ) ); break;
     }
 
     m_dialog->OnModify();
@@ -1066,33 +1026,19 @@ void FIELDS_GRID_TABLE::SetValueAsBool( int aRow, int aCol, bool aValue )
 
     switch( aCol )
     {
-    case FDC_SHOWN:
-        field.SetVisible( aValue );
-        break;
+    case FDC_SHOWN: field.SetVisible( aValue ); break;
 
-    case FDC_SHOW_NAME:
-        field.SetNameShown( aValue );
-        break;
+    case FDC_SHOW_NAME: field.SetNameShown( aValue ); break;
 
-    case FDC_ITALIC:
-        field.SetItalic( aValue );
-        break;
+    case FDC_ITALIC: field.SetItalic( aValue ); break;
 
-    case FDC_BOLD:
-        field.SetBold( aValue );
-        break;
+    case FDC_BOLD: field.SetBold( aValue ); break;
 
-    case FDC_ALLOW_AUTOPLACE:
-        field.SetCanAutoplace( aValue );
-        break;
+    case FDC_ALLOW_AUTOPLACE: field.SetCanAutoplace( aValue ); break;
 
-    case FDC_PRIVATE:
-        field.SetPrivate( aValue );
-        break;
+    case FDC_PRIVATE: field.SetPrivate( aValue ); break;
 
-    default:
-        wxFAIL_MSG( wxString::Format( wxT( "column %d doesn't hold a bool value" ), aCol ) );
-        break;
+    default: wxFAIL_MSG( wxString::Format( wxT( "column %d doesn't hold a bool value" ), aCol ) ); break;
     }
 
     m_dialog->OnModify();
@@ -1121,7 +1067,8 @@ bool FIELDS_GRID_TABLE::BoolFromString( const wxString& aValue ) const
     else
     {
         wxFAIL_MSG( wxString::Format( "string '%s' can't be converted to boolean correctly and "
-                                      "will be perceived as FALSE", aValue ) );
+                                      "will be perceived as FALSE",
+                                      aValue ) );
         return false;
     }
 }
@@ -1271,16 +1218,14 @@ int FIELDS_GRID_TRICKS::getFieldRow( FIELD_T aFieldId )
 
 void FIELDS_GRID_TRICKS::showPopupMenu( wxMenu& menu, wxGridEvent& aEvent )
 {
-    if( m_grid->GetGridCursorRow() == getFieldRow( FIELD_T::FOOTPRINT )
-        && m_grid->GetGridCursorCol() == FDC_VALUE
+    if( m_grid->GetGridCursorRow() == getFieldRow( FIELD_T::FOOTPRINT ) && m_grid->GetGridCursorCol() == FDC_VALUE
         && !m_grid->IsReadOnly( getFieldRow( FIELD_T::FOOTPRINT ), FDC_VALUE ) )
     {
         menu.Append( MYID_SELECT_FOOTPRINT, _( "Select Footprint..." ), _( "Browse for footprint" ) );
         menu.AppendSeparator();
     }
-    else if( m_grid->GetGridCursorRow() == getFieldRow( FIELD_T::DATASHEET )
-           && m_grid->GetGridCursorCol() == FDC_VALUE
-           && !m_grid->IsReadOnly( getFieldRow( FIELD_T::DATASHEET ), FDC_VALUE ) )
+    else if( m_grid->GetGridCursorRow() == getFieldRow( FIELD_T::DATASHEET ) && m_grid->GetGridCursorCol() == FDC_VALUE
+             && !m_grid->IsReadOnly( getFieldRow( FIELD_T::DATASHEET ), FDC_VALUE ) )
     {
         menu.Append( MYID_SHOW_DATASHEET, _( "Show Datasheet" ), _( "Show datasheet in browser" ) );
         menu.AppendSeparator();
@@ -1300,7 +1245,7 @@ void FIELDS_GRID_TRICKS::doPopupSelection( wxCommandEvent& event )
         if( SelectFootprintFromChooser( m_dlg, fpid ) )
             m_grid->SetCellValue( getFieldRow( FIELD_T::FOOTPRINT ), FDC_VALUE, fpid );
     }
-    else if (event.GetId() == MYID_SHOW_DATASHEET )
+    else if( event.GetId() == MYID_SHOW_DATASHEET )
     {
         wxString datasheet_uri = m_grid->GetCellValue( getFieldRow( FIELD_T::DATASHEET ), FDC_VALUE );
 

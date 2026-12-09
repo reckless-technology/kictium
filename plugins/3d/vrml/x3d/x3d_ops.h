@@ -31,19 +31,18 @@
 
 namespace X3D
 {
-    /* Functions to create and read X3D Nodes */
-    bool ReadTransform( wxXmlNode* aNode, X3DNODE* aParent, X3D_DICT& aDict );
-    bool ReadSwitch( wxXmlNode* aNode, X3DNODE* aParent, X3D_DICT& aDict );
-    bool ReadShape( wxXmlNode* aNode, X3DNODE* aParent, X3D_DICT& aDict );
-    bool ReadAppearance( wxXmlNode* aNode, X3DNODE* aParent, X3D_DICT& aDict );
-    bool ReadIndexedFaceSet( wxXmlNode* aNode, X3DNODE* aParent, X3D_DICT& aDict );
-    bool ReadCoordinates( wxXmlNode* aNode, X3DNODE* aParent, X3D_DICT& aDict );
+/* Functions to create and read X3D Nodes */
+bool ReadTransform( wxXmlNode* aNode, X3DNODE* aParent, X3D_DICT& aDict );
+bool ReadSwitch( wxXmlNode* aNode, X3DNODE* aParent, X3D_DICT& aDict );
+bool ReadShape( wxXmlNode* aNode, X3DNODE* aParent, X3D_DICT& aDict );
+bool ReadAppearance( wxXmlNode* aNode, X3DNODE* aParent, X3D_DICT& aDict );
+bool ReadIndexedFaceSet( wxXmlNode* aNode, X3DNODE* aParent, X3D_DICT& aDict );
+bool ReadCoordinates( wxXmlNode* aNode, X3DNODE* aParent, X3D_DICT& aDict );
 
-    bool ParseSFBool( const wxString& aSource, bool& aResult );
-    bool ParseSFFloat( const wxString& aSource, float& aResult );
-    bool ParseSFVec3( const wxString& aSource, WRLVEC3F& aResult );
-    bool ParseSFRotation( const wxString& aSource, WRLROTATION& aResult );
-}
+bool ParseSFBool( const wxString& aSource, bool& aResult );
+bool ParseSFFloat( const wxString& aSource, float& aResult );
+bool ParseSFVec3( const wxString& aSource, WRLVEC3F& aResult );
+bool ParseSFRotation( const wxString& aSource, WRLROTATION& aResult );
+} // namespace X3D
 
-#endif  // X3D_OPS_H
-
+#endif // X3D_OPS_H

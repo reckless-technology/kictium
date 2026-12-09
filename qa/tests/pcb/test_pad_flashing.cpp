@@ -41,7 +41,7 @@ BOOST_AUTO_TEST_CASE( PadsInSameFootprintDoNotForceInnerLayerFlashing )
     PAD* pad2 = new PAD( footprint.get() );
 
     const int diameter = pcbIUScale.mmToIU( 1.0 );
-    const int drill    = pcbIUScale.mmToIU( 0.5 );
+    const int drill = pcbIUScale.mmToIU( 0.5 );
 
     pad1->SetAttribute( PAD_ATTRIB::PTH );
     pad2->SetAttribute( PAD_ATTRIB::PTH );
@@ -87,7 +87,7 @@ BOOST_AUTO_TEST_CASE( PadsInDifferentFootprintsDoNotForceInnerLayerFlashing )
     PAD* pad2 = new PAD( footprint2.get() );
 
     const int diameter = pcbIUScale.mmToIU( 1.0 );
-    const int drill    = pcbIUScale.mmToIU( 0.5 );
+    const int drill = pcbIUScale.mmToIU( 0.5 );
 
     pad1->SetAttribute( PAD_ATTRIB::PTH );
     pad2->SetAttribute( PAD_ATTRIB::PTH );

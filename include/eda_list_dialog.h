@@ -34,7 +34,6 @@ class wxCheckBox;
 class KICOMMON_API EDA_LIST_DIALOG : public EDA_LIST_DIALOG_BASE
 {
 public:
-
     /**
      * @param aParent Pointer to the parent window.
      * @param aTitle The title shown on top.
@@ -80,9 +79,9 @@ public:
 
 protected:
     void initDialog( const wxArrayString& aItemHeaders, const std::vector<wxArrayString>& aItemList,
-                     const wxString& aPreselectText);
+                     const wxString& aPreselectText );
 
-    void textChangeInFilterBox(wxCommandEvent& event) override;
+    void textChangeInFilterBox( wxCommandEvent& event ) override;
 
 private:
     void onSize( wxSizeEvent& event ) override;
@@ -96,4 +95,3 @@ private:
     bool                         m_sortList;
     std::map<wxCheckBox*, bool*> m_extraCheckboxMap;
 };
-

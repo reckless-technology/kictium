@@ -45,7 +45,7 @@ public:
     virtual ~SCHEMATIC_TEST_FIXTURE();
 
 protected:
-    virtual void LoadSchematic( const wxFileName& aFn );
+    virtual void       LoadSchematic( const wxFileName& aFn );
     virtual wxFileName SchematicQAPath( const wxString& aBaseName );
 
     SETTINGS_MANAGER& SettingsManager() { return m_manager; }

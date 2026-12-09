@@ -59,7 +59,7 @@ public:
         else
         {
 #ifdef __WXMAC__
-            customizer.AddStaticText( wxT( "\n\n" ) );  // Increase height of static box
+            customizer.AddStaticText( wxT( "\n\n" ) ); // Increase height of static box
 #endif
         }
 

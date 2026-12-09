@@ -58,9 +58,9 @@ void COUPLED_MICROSTRIP::Analyse()
     const double dispersedTanD = GetParameter( TCP::TAND );
     const double uOverH = GetParameter( TCP::PHYS_WIDTH ) / GetParameter( TCP::H );
 
-    const auto [ erEvenCoated, tanDEvenCoated ] =
+    const auto [erEvenCoated, tanDEvenCoated] =
             ApplySoldermaskCorrection( er_eff_e_0, dispersedTanD, dispersedEpsR, uOverH, f );
-    const auto [ erOddCoated, tanDOddCoated ] =
+    const auto [erOddCoated, tanDOddCoated] =
             ApplySoldermaskCorrection( er_eff_o_0, dispersedTanD, dispersedEpsR, uOverH, f );
 
     if( erEvenCoated != er_eff_e_0 )

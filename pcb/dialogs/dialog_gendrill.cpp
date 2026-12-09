@@ -63,7 +63,7 @@ int BOARD_EDITOR_CONTROL::GenerateDrillFiles( const TOOL_EVENT& aEvent [[maybe_u
 }
 
 
-DIALOG_GENDRILL::DIALOG_GENDRILL( PCB_EDIT_FRAME* aPcbEditFrame, wxWindow* aParent  ) :
+DIALOG_GENDRILL::DIALOG_GENDRILL( PCB_EDIT_FRAME* aPcbEditFrame, wxWindow* aParent ) :
         DIALOG_GENDRILL_BASE( aParent ),
         m_pcbEditFrame( aPcbEditFrame ),
         m_board( aPcbEditFrame->GetBoard() ),
@@ -72,8 +72,7 @@ DIALOG_GENDRILL::DIALOG_GENDRILL( PCB_EDIT_FRAME* aPcbEditFrame, wxWindow* aPare
 {
     m_browseButton->SetBitmap( KiBitmapBundle( BITMAPS::small_folder ) );
 
-    SetupStandardButtons( { { wxID_OK,     _( "Generate" ) },
-                            { wxID_CANCEL, _( "Close" ) } } );
+    SetupStandardButtons( { { wxID_OK, _( "Generate" ) }, { wxID_CANCEL, _( "Close" ) } } );
 
     // DIALOG_SHIM needs a unique hash_key because classname will be the same for both job and
     // non-job versions.
@@ -83,8 +82,7 @@ DIALOG_GENDRILL::DIALOG_GENDRILL( PCB_EDIT_FRAME* aPcbEditFrame, wxWindow* aPare
 }
 
 
-DIALOG_GENDRILL::DIALOG_GENDRILL( PCB_EDIT_FRAME* aPcbEditFrame, JOB_EXPORT_PCB_DRILL* aJob,
-                                  wxWindow* aParent ) :
+DIALOG_GENDRILL::DIALOG_GENDRILL( PCB_EDIT_FRAME* aPcbEditFrame, JOB_EXPORT_PCB_DRILL* aJob, wxWindow* aParent ) :
         DIALOG_GENDRILL_BASE( aParent ),
         m_pcbEditFrame( aPcbEditFrame ),
         m_board( m_pcbEditFrame->GetBoard() ),
@@ -146,7 +144,7 @@ bool DIALOG_GENDRILL::TransferDataToWindow()
 
     wxCommandEvent dummy;
     onFileFormatSelection( dummy );
-	return true;
+    return true;
 }
 
 
@@ -162,7 +160,7 @@ bool DIALOG_GENDRILL::TransferDataFromWindow()
     {
         m_job->SetConfiguredOutputPath( m_outputDirectoryName->GetValue() );
         m_job->m_format = m_rbExcellon->GetValue() ? JOB_EXPORT_PCB_DRILL::DRILL_FORMAT::EXCELLON
-												   : JOB_EXPORT_PCB_DRILL::DRILL_FORMAT::GERBER;
+                                                   : JOB_EXPORT_PCB_DRILL::DRILL_FORMAT::GERBER;
         m_job->m_drillUnits = m_units->GetSelection() == 0 ? JOB_EXPORT_PCB_DRILL::DRILL_UNITS::MM
                                                            : JOB_EXPORT_PCB_DRILL::DRILL_UNITS::INCH;
         m_job->m_drillOrigin = static_cast<JOB_EXPORT_PCB_DRILL::DRILL_ORIGIN>( m_origin->GetSelection() );
@@ -187,7 +185,7 @@ void DIALOG_GENDRILL::onFileFormatSelection( wxCommandEvent& event [[maybe_unuse
     m_unitsLabel->Enable( enbl_Excellon );
     m_units->Enable( enbl_Excellon );
     m_zerosLabel->Enable( enbl_Excellon );
-	m_zeros->Enable( enbl_Excellon );
+    m_zeros->Enable( enbl_Excellon );
     m_Check_Mirror->Enable( enbl_Excellon );
     m_Check_Minimal->Enable( enbl_Excellon );
     m_Check_Merge_PTH_NPTH->Enable( enbl_Excellon );
@@ -202,8 +200,7 @@ void DIALOG_GENDRILL::onFileFormatSelection( wxCommandEvent& event [[maybe_unuse
     {
         m_precisionLabel->Enable( true );
         m_staticTextPrecision->Enable( true );
-        m_staticTextPrecision->SetLabel( m_plotOpts.GetGerberPrecision() == 6 ? wxT( "4.6" )
-                                                                              : wxT( "4.5" ) );
+        m_staticTextPrecision->SetLabel( m_plotOpts.GetGerberPrecision() == 6 ? wxT( "4.6" ) : wxT( "4.5" ) );
     }
 }
 
@@ -291,40 +288,36 @@ void DIALOG_GENDRILL::onOutputDirectoryBrowseClicked( wxCommandEvent& event [[ma
 
 void DIALOG_GENDRILL::genDrillAndMapFiles( bool aGenDrill, bool aGenMap, bool aGenTenting )
 {
-    updateConfig();     // set params and Save drill options
+    updateConfig(); // set params and Save drill options
 
     m_pcbEditFrame->ClearMsgPanel();
     m_messagesBox->Clear();
     WX_TEXT_CTRL_REPORTER reporter( m_messagesBox );
 
-    const PLOT_FORMAT filefmt[] = {
-        // Keep these format ids in the same order than m_Choice_Drill_Map choices
-        PLOT_FORMAT::POST,
-        PLOT_FORMAT::GERBER,    // Only X2 format because we need the .FileFunction attribute
-        PLOT_FORMAT::DXF,
-        PLOT_FORMAT::SVG,
-        PLOT_FORMAT::PDF
+    const PLOT_FORMAT filefmt[] = { // Keep these format ids in the same order than m_Choice_Drill_Map choices
+                                    PLOT_FORMAT::POST,
+                                    PLOT_FORMAT::GERBER, // Only X2 format because we need the .FileFunction attribute
+                                    PLOT_FORMAT::DXF, PLOT_FORMAT::SVG, PLOT_FORMAT::PDF
     };
 
     unsigned choice = (unsigned) m_choiceDrillMap->GetSelection();
 
     if( choice >= arrayDim( filefmt ) )
-        choice = arrayDim( filefmt )-1;     // Last choice = PDF
+        choice = arrayDim( filefmt ) - 1; // Last choice = PDF
 
     // Create output directory if it does not exist (also transform it in absolute form).
     // Bail if it fails.
 
-    std::function<bool( wxString* )> textResolver =
-            [&]( wxString* token ) -> bool
-            {
-                // Handles m_board->GetTitleBlock() *and* m_board->GetProject()
-                return m_board->ResolveTextVar( token, 0 );
-            };
+    std::function<bool( wxString* )> textResolver = [&]( wxString* token ) -> bool
+    {
+        // Handles m_board->GetTitleBlock() *and* m_board->GetProject()
+        return m_board->ResolveTextVar( token, 0 );
+    };
 
     wxString path = ExpandPathVariables( m_plotOpts.GetOutputDirectory(), &Prj(), &textResolver );
 
-    wxFileName  outputDir = wxFileName::DirName( path );
-    wxString    boardFilename = m_board->GetFileName();
+    wxFileName outputDir = wxFileName::DirName( path );
+    wxString   boardFilename = m_board->GetFileName();
 
     if( !EnsureFileDirectoryExists( &outputDir, boardFilename, &reporter ) )
     {
@@ -389,8 +382,8 @@ void DIALOG_GENDRILL::onGenReportFile( wxCommandEvent& event [[maybe_unused]] )
     if( defaultPath.IsEmpty() )
         defaultPath = PATHS::MadeIfMissing( PATHS::GetDefaultUserProjectsPath() );
 
-    wxFileDialog dlg( this, _( "Save Drill Report File" ), defaultPath, fn.GetFullName(),
-                      FILEEXT::ReportFileWildcard(), wxFD_SAVE );
+    wxFileDialog dlg( this, _( "Save Drill Report File" ), defaultPath, fn.GetFullName(), FILEEXT::ReportFileWildcard(),
+                      wxFD_SAVE );
 
     KIPLATFORM::UI::AllowNetworkFileSystems( &dlg );
 

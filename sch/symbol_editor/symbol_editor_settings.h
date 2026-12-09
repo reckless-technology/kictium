@@ -30,12 +30,11 @@
 class SYMBOL_EDITOR_SETTINGS : public APP_SETTINGS_BASE
 {
 public:
-
     struct AUI_PANELS
     {
-        int  properties_panel_width;
+        int   properties_panel_width;
         float properties_splitter;
-        bool show_properties;
+        bool  show_properties;
     };
 
     struct DEFAULTS
@@ -130,6 +129,5 @@ public:
     wxString m_ActiveTabKey;
 
 protected:
-
     virtual std::string getLegacyFrameName() const override { return "LibeditFrame"; }
 };

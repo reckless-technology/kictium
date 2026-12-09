@@ -49,53 +49,27 @@ public:
 
     // Protected because it's accessed by QA tests.
 protected:
-    DEFINE_ENUM_CLASS_WITH_ITERATOR( MODEL_TYPE,
-        NONE,
-        //RESISTOR,
-        //CAPACITOR,
-        //INDUCTOR,
-        //LTRA,
-        //TRANLINE,
-        //URC,
-        //TRANSLINE,
-        //SWITCH,
-        //CSWITCH,
-        DIODE,
-        BJT,
-        VBIC,
-        HICUM2,
-        JFET,
-        JFET2,
-        MES,
-        MESA,
-        HFET1,
-        HFET2,
-        VDMOS,
-        MOS1,
-        MOS2,
-        MOS3,
-        BSIM1,
-        BSIM2,
-        MOS6,
-        BSIM3,
-        MOS9,
-        B4SOI,
-        BSIM4,
-        B3SOIFD,
-        B3SOIDD,
-        B3SOIPD,
-        HISIM2,
-        HISIMHV1,
-        HISIMHV2
-    )
+    DEFINE_ENUM_CLASS_WITH_ITERATOR( MODEL_TYPE, NONE,
+                                     //RESISTOR,
+                                     //CAPACITOR,
+                                     //INDUCTOR,
+                                     //LTRA,
+                                     //TRANLINE,
+                                     //URC,
+                                     //TRANSLINE,
+                                     //SWITCH,
+                                     //CSWITCH,
+                                     DIODE, BJT, VBIC, HICUM2, JFET, JFET2, MES, MESA, HFET1, HFET2, VDMOS, MOS1, MOS2,
+                                     MOS3, BSIM1, BSIM2, MOS6, BSIM3, MOS9, B4SOI, BSIM4, B3SOIFD, B3SOIDD, B3SOIPD,
+                                     HISIM2, HISIMHV1, HISIMHV2 )
 
     struct MODEL_INFO
     {
-        std::string name;
-        std::string variant1;
-        std::string variant2;
-        std::vector<std::string> pinNames;
-        std::string description;
+        std::string                         name;
+        std::string                         variant1;
+        std::string                         variant2;
+        std::vector<std::string>            pinNames;
+        std::string                         description;
         std::vector<SIM_MODEL::PARAM::INFO> modelParams;
         std::vector<SIM_MODEL::PARAM::INFO> instanceParams;
     };

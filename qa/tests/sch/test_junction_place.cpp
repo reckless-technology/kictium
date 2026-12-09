@@ -58,13 +58,13 @@ BOOST_AUTO_TEST_CASE( CrossingSegmentsKeepJunction )
     screen.Append( v2 );
 
     TOOL_MANAGER mgr;
-    SCH_COMMIT commit( &mgr );
+    SCH_COMMIT   commit( &mgr );
 
     SCH_JUNCTION* j1 = new SCH_JUNCTION( VECTOR2I( 0, 0 ) );
     screen.Append( j1 );
     commit.Added( j1, &screen );
 
-    SCHEMATIC schematic( nullptr);
+    SCHEMATIC schematic( nullptr );
     schematic.CleanUp( &commit, &screen );
 
     // The wires cross without being split at j1.

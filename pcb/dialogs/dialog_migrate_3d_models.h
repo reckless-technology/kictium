@@ -88,24 +88,24 @@ private:
     /// An entry in the STEP catalog.  m_absPath is the deduplication key.
     struct CATALOG_ENTRY
     {
-        wxString m_absPath;  ///< Absolute on-disk path
-        wxString m_stem;     ///< Filename without directory or extension
-        wxString m_parent;   ///< Parent directory basename (e.g. "Resistor_SMD.3dshapes")
+        wxString m_absPath; ///< Absolute on-disk path
+        wxString m_stem;    ///< Filename without directory or extension
+        wxString m_parent;  ///< Parent directory basename (e.g. "Resistor_SMD.3dshapes")
     };
 
     /// A ranked candidate shown in column 2.  A score of 0 means "keep existing".
     struct MATCH_CANDIDATE
     {
-        wxString m_absPath;  ///< Absolute path, or empty for the "keep existing" row
-        wxString m_display;  ///< Label shown to the user
-        int      m_score;    ///< Higher = better match
+        wxString m_absPath; ///< Absolute path, or empty for the "keep existing" row
+        wxString m_display; ///< Label shown to the user
+        int      m_score;   ///< Higher = better match
     };
 
-    void updateAfterCatalogChange();
-    void buildCatalog();
-    void scanDirectory( const wxString& aDir );
-    void populateMissingList();
-    void rankAllCandidates();
+    void                         updateAfterCatalogChange();
+    void                         buildCatalog();
+    void                         scanDirectory( const wxString& aDir );
+    void                         populateMissingList();
+    void                         rankAllCandidates();
     std::vector<MATCH_CANDIDATE> rankCandidatesFor( const wxString& aWrlFilename ) const;
 
     /// Set up the throwaway board/footprint that the preview canvas renders.
@@ -128,10 +128,10 @@ private:
     /// position the original WRL would have occupied.
     struct MISSING_XFORM
     {
-        VECTOR3D m_scale    { 1, 1, 1 };
-        VECTOR3D m_rotation { 0, 0, 0 };
-        VECTOR3D m_offset   { 0, 0, 0 };
-        double   m_opacity  = 1.0;
+        VECTOR3D m_scale{ 1, 1, 1 };
+        VECTOR3D m_rotation{ 0, 0, 0 };
+        VECTOR3D m_offset{ 0, 0, 0 };
+        double   m_opacity = 1.0;
     };
 
     struct ENTRY
@@ -146,35 +146,35 @@ private:
     static std::map<wxString, ENTRY> collectMissingWrlModels( PCB_EDIT_FRAME* aFrame );
 
 private:
-    PCB_EDIT_FRAME*              m_frame;
+    PCB_EDIT_FRAME* m_frame;
 
     /// Preview pipeline.  We host the footprint on a throwaway board so the
     /// canvas renders it on FR4 with pads/silk in place, the same way the
     /// footprint properties 3D preview panel does.
-    BOARD*                       m_dummyBoard;
-    FOOTPRINT*                   m_dummyFootprint;   ///< Owned by m_dummyBoard
-    BOARD_ADAPTER                m_boardAdapter;
-    TRACK_BALL                   m_trackBallCamera;
-    EDA_3D_CANVAS*               m_previewPane;
+    BOARD*         m_dummyBoard;
+    FOOTPRINT*     m_dummyFootprint; ///< Owned by m_dummyBoard
+    BOARD_ADAPTER  m_boardAdapter;
+    TRACK_BALL     m_trackBallCamera;
+    EDA_3D_CANVAS* m_previewPane;
 
     /// Unique WRL filenames (as stored in FP_3DMODEL::m_Filename, i.e. with
     /// `${VAR}` still present) that the resolver could not locate.
-    std::vector<wxString>                        m_missing;
+    std::vector<wxString> m_missing;
     /// Source FP_3DMODEL transform per missing filename, used when building
     /// the candidate model for preview.
-    std::vector<MISSING_XFORM>                   m_missingXform;
+    std::vector<MISSING_XFORM> m_missingXform;
     /// Representative footprint per missing filename.  Non-owning pointer into
     /// the real board; used as the template for m_dummyFootprint when the
     /// corresponding row is selected in the missing-list.
-    std::vector<const FOOTPRINT*>                m_missingRepFp;
+    std::vector<const FOOTPRINT*> m_missingRepFp;
     /// Ranked candidates per missing filename, keyed by index into m_missing.
-    std::vector<std::vector<MATCH_CANDIDATE>>          m_candidatesPerMissing;
+    std::vector<std::vector<MATCH_CANDIDATE>> m_candidatesPerMissing;
     /// Which candidate index the user has selected for each missing entry.
     /// -1 means "keep existing" (the default).
-    std::vector<int>                             m_selectedPerMissing;
+    std::vector<int> m_selectedPerMissing;
 
     /// Catalog of STEP-compatible model paths, deduped by absolute path.
-    std::vector<CATALOG_ENTRY>                   m_catalog;
+    std::vector<CATALOG_ENTRY> m_catalog;
     /// Set of already-scanned directories (absolute path, case-normalised).
-    std::set<wxString>                           m_scannedDirs;
+    std::set<wxString> m_scannedDirs;
 };

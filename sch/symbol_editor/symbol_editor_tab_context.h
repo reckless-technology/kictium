@@ -78,18 +78,15 @@ public:
      * library tab.  There is no library buffer.  Save routing is driven by the stored source UUID and
      * reference, which the frame restores on activation.
      */
-    SYMBOL_EDITOR_TAB_CONTEXT( LIB_SYMBOL* aSymbol, SCH_SCREEN* aScreen,
-                               const KIID& aSchematicSymbolUUID, const wxString& aReference );
+    SYMBOL_EDITOR_TAB_CONTEXT( LIB_SYMBOL* aSymbol, SCH_SCREEN* aScreen, const KIID& aSchematicSymbolUUID,
+                               const wxString& aReference );
 
     ~SYMBOL_EDITOR_TAB_CONTEXT() override;
 
     /**
      * De-duplication key for a library:symbol pair.
      */
-    static wxString MakeTabKey( const wxString& aLib, const wxString& aName )
-    {
-        return aLib + wxT( ":" ) + aName;
-    }
+    static wxString MakeTabKey( const wxString& aLib, const wxString& aName ) { return aLib + wxT( ":" ) + aName; }
 
     /**
      * De-duplication key for a placed schematic instance, in a namespace disjoint from library keys.
@@ -115,8 +112,8 @@ public:
         switch( m_kind )
         {
         case KIND::SCHEMATIC_INSTANCE: return MakeInstanceTabKey( m_schematicSymbolUUID );
-        case KIND::UNSAVED:            return MakeUnsavedTabKey( m_sessionId );
-        default:                       return MakeTabKey( m_lib, m_name );
+        case KIND::UNSAVED: return MakeUnsavedTabKey( m_sessionId );
+        default: return MakeTabKey( m_lib, m_name );
         }
     }
 
@@ -130,11 +127,9 @@ public:
             else
                 return m_reference + wxS( " " ) + _( "[from schematic]" );
 
-        case KIND::UNSAVED:
-            return _( "<unnamed>" );
+        case KIND::UNSAVED: return _( "<unnamed>" );
 
-        default:
-            return m_name;
+        default: return m_name;
         }
     }
 
@@ -143,18 +138,18 @@ public:
      */
     bool IsTransient() const { return m_kind != KIND::LIBRARY; }
 
-    bool        IsFromSchematic() const          { return m_kind == KIND::SCHEMATIC_INSTANCE; }
-    bool        IsUnsaved() const                { return m_kind == KIND::UNSAVED; }
-    const KIID& GetSchematicSymbolUUID() const   { return m_schematicSymbolUUID; }
-    const wxString& GetReference() const         { return m_reference; }
+    bool            IsFromSchematic() const { return m_kind == KIND::SCHEMATIC_INSTANCE; }
+    bool            IsUnsaved() const { return m_kind == KIND::UNSAVED; }
+    const KIID&     GetSchematicSymbolUUID() const { return m_schematicSymbolUUID; }
+    const wxString& GetReference() const { return m_reference; }
 
     /**
      * True when the working screen carries unsaved edits.
      */
-    bool     IsModified() const override;
+    bool IsModified() const override;
 
     const wxString& GetLibrary() const { return m_lib; }
-    const wxString& GetName() const    { return m_name; }
+    const wxString& GetName() const { return m_name; }
     void            SetName( const wxString& aName ) { m_name = aName; }
 
     /**
@@ -194,31 +189,31 @@ public:
         m_screen = aScreen;
     }
 
-    int  GetUnit() const      { return m_unit; }
+    int  GetUnit() const { return m_unit; }
     void SetUnit( int aUnit ) { m_unit = aUnit; }
 
-    int  GetBodyStyle() const           { return m_bodyStyle; }
+    int  GetBodyStyle() const { return m_bodyStyle; }
     void SetBodyStyle( int aBodyStyle ) { m_bodyStyle = aBodyStyle; }
 
 private:
     wxString    m_lib;
     wxString    m_name;
-    LIB_SYMBOL* m_symbol;     ///< Working copy; owned by the context while detached.
-    SCH_SCREEN* m_screen;     ///< Working screen; owned by the context while detached.
-    bool        m_frameOwns;  ///< True while the tab is active and the frame owns the symbol/screen.
+    LIB_SYMBOL* m_symbol;    ///< Working copy; owned by the context while detached.
+    SCH_SCREEN* m_screen;    ///< Working screen; owned by the context while detached.
+    bool        m_frameOwns; ///< True while the tab is active and the frame owns the symbol/screen.
     int         m_unit;
     int         m_bodyStyle;
 
-    KIND        m_kind = KIND::LIBRARY;
+    KIND m_kind = KIND::LIBRARY;
 
     /// Source instance UUID, used as both the de-dup key and the save-back target.
-    KIID        m_schematicSymbolUUID;
+    KIID m_schematicSymbolUUID;
 
     /// Reference designator of the source instance, shown as the tab label.
-    wxString    m_reference;
+    wxString m_reference;
 
     /// Identity of an unsaved new symbol, which has no library:name pair to key on.
-    KIID        m_sessionId;
+    KIID m_sessionId;
 };
 
 #endif // SYMBOL_EDITOR_TAB_CONTEXT_H

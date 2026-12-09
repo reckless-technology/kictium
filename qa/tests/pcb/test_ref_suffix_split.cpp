@@ -37,20 +37,19 @@ BOOST_AUTO_TEST_CASE( CopiesShareTheFirstPagesBase )
 
     BOARD board;
 
-    auto add =
-            [&]( const std::string& aSheet, const char* aSymbol, const wxString& aRef )
-            {
-                FOOTPRINT* footprint = new FOOTPRINT( &board );
-                footprint->SetPath( KIID_PATH( wxString( aSheet + id + aSymbol ) ) );
-                footprint->SetReference( aRef );
-                board.Add( footprint, ADD_MODE::APPEND );
-                return footprint->m_Uuid;
-            };
+    auto add = [&]( const std::string& aSheet, const char* aSymbol, const wxString& aRef )
+    {
+        FOOTPRINT* footprint = new FOOTPRINT( &board );
+        footprint->SetPath( KIID_PATH( wxString( aSheet + id + aSymbol ) ) );
+        footprint->SetReference( aRef );
+        board.Add( footprint, ADD_MODE::APPEND );
+        return footprint->m_Uuid;
+    };
 
     // Sheet C comes first in page order, so its unsuffixed copy numbers the shared base
-    std::optional<SHEET_REF_SUFFIXES> suffixes = ParseRefSuffixes( std::string( MAIL_SCH_REF_SUFFIXES_TAG ) + "\n"
-                                                                   + c + "\t\n" + b + "\t_M2\n" + a + "\t_M1\n/\t\n"
-                                                                   + b + id + "a5\t_M1\n" );
+    std::optional<SHEET_REF_SUFFIXES> suffixes =
+            ParseRefSuffixes( std::string( MAIL_SCH_REF_SUFFIXES_TAG ) + "\n" + c + "\t\n" + b + "\t_M2\n" + a
+                              + "\t_M1\n/\t\n" + b + id + "a5\t_M1\n" );
     BOOST_REQUIRE( suffixes );
 
     KIID first = add( a, "a1", wxS( "R4_M1" ) );

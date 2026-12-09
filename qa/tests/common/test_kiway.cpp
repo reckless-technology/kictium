@@ -74,13 +74,12 @@ BOOST_AUTO_TEST_CASE( MissingKifaceIsReportedOnceNotThrown )
     wxString           openLogs[2];
     int                exitCode = CLI::EXIT_CODES::SUCCESS;
 
-    auto takeLog =
-            [&]()
-            {
-                wxString text = log.m_text;
-                log.m_text.clear();
-                return text;
-            };
+    auto takeLog = [&]()
+    {
+        wxString text = log.m_text;
+        log.m_text.clear();
+        return text;
+    };
 
     BOOST_CHECK_NO_THROW( kiface = kiway.KiFACE( KIWAY::FACE_SCH ) );
     loadLog = takeLog();

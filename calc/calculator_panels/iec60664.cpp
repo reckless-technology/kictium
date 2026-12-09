@@ -76,7 +76,7 @@ double IEC60664::GetClearanceForRMSVoltage( const double aVRMS, const FIELD aFie
     switch( aField )
     {
     case FIELD::INHOMOGENEOUS:
-         if( aVRMS <= 0.028 )
+        if( aVRMS <= 0.028 )
             return 0.001;
         if( aVRMS <= 0.053 )
             return 0.002;
@@ -279,17 +279,15 @@ double IEC60664::GetClearanceForRMSVoltage( const double aVRMS, const FIELD aFie
 
         break;
 
-    default:
-        break;
+    default: break;
     }
 
-    return -1;      // Out of range
+    return -1; // Out of range
 }
 
 
-double IEC60664::GetClearanceToWithstandTransientVoltage( const double           aVoltage,
-                                                          const POLLUTION_DEGREE aPD,
-                                                          const FIELD            aField )
+double IEC60664::GetClearanceToWithstandTransientVoltage( const double aVoltage, const POLLUTION_DEGREE aPD,
+                                                          const FIELD aField )
 {
     //  Based on IEC60664-1 : 2020-05 Table F.2
 
@@ -437,11 +435,10 @@ double IEC60664::GetClearanceToWithstandTransientVoltage( const double          
 
         break;
 
-    default:
-        break;
+    default: break;
     }
 
-    return -1;  // Out of range
+    return -1; // Out of range
 }
 
 double IEC60664::GetClearanceToWithstandPeaks( const double aVoltage, const FIELD aField )
@@ -586,8 +583,7 @@ double IEC60664::GetClearanceToWithstandPeaks( const double aVoltage, const FIEL
 
         break;
 
-    default:
-        break;
+    default: break;
     }
     return -1;
 }
@@ -640,7 +636,7 @@ double IEC60664::GetRatedImpulseWithstandVoltage()
         break;
 
     case OV_CATEGORY::OV_III:
-         if( voltage <= 50 )
+        if( voltage <= 50 )
             return 800;
         if( voltage <= 100 )
             return 1500;
@@ -679,11 +675,10 @@ double IEC60664::GetRatedImpulseWithstandVoltage()
 
         break;
 
-    default:
-        break;
+    default: break;
     }
 
-    return -1;      // Out of range
+    return -1; // Out of range
 }
 
 
@@ -701,8 +696,7 @@ IEC60664::MATERIAL_GROUP IEC60664::GetMaterialGroupFromCTI( const double aCTI )
 }
 
 
-double IEC60664::GetBasicCreepageDistance( const double aVoltage, const POLLUTION_DEGREE aPD,
-                                           const MATERIAL_GROUP aMG )
+double IEC60664::GetBasicCreepageDistance( const double aVoltage, const POLLUTION_DEGREE aPD, const MATERIAL_GROUP aMG )
 {
     //  Based on IEC60664-1 : 2020-05 Table F.5
 
@@ -1023,8 +1017,7 @@ double IEC60664::GetBasicCreepageDistance( const double aVoltage, const POLLUTIO
         if( aVoltage <= 63000 )
             return 450.0;
     }
-    if( aPD == POLLUTION_DEGREE::PD2
-        && ( aMG == MATERIAL_GROUP::MG_IIIa || aMG == MATERIAL_GROUP::MG_IIIb ) )
+    if( aPD == POLLUTION_DEGREE::PD2 && ( aMG == MATERIAL_GROUP::MG_IIIa || aMG == MATERIAL_GROUP::MG_IIIb ) )
     {
         if( aVoltage <= 10 )
             return 0.400;
@@ -1187,8 +1180,7 @@ double IEC60664::GetBasicCreepageDistance( const double aVoltage, const POLLUTIO
         if( aVoltage <= 10000 )
             return 140.0;
     }
-    if( aPD == POLLUTION_DEGREE::PD3
-        && ( aMG == MATERIAL_GROUP::MG_IIIa || aMG == MATERIAL_GROUP::MG_IIIb ) )
+    if( aPD == POLLUTION_DEGREE::PD3 && ( aMG == MATERIAL_GROUP::MG_IIIa || aMG == MATERIAL_GROUP::MG_IIIb ) )
     {
         if( aVoltage <= 10 )
             return 1.000;
@@ -1257,12 +1249,11 @@ double IEC60664::GetBasicCreepageDistance( const double aVoltage, const POLLUTIO
     return -1; // Pointed out of the table.
 }
 
-double IEC60664::ComputeClearanceDistance( const POLLUTION_DEGREE aPD, const FIELD aField,
-                                           const double aAltitude )
+double IEC60664::ComputeClearanceDistance( const POLLUTION_DEGREE aPD, const FIELD aField, const double aAltitude )
 {
     //  Based on IEC60664-1 : 2020-05 chart G.1
 
-#if 0   // Not handled in IEC60664-1
+#if 0 // Not handled in IEC60664-1
     double frequency = 50;
     bool coatedOrPotted = false;
 
@@ -1301,9 +1292,7 @@ double IEC60664::ComputeClearanceDistance( const POLLUTION_DEGREE aPD, const FIE
 
     double clearance1 = GetClearanceToWithstandTransientVoltage( transientVoltage, aPD, aField );
     double clearance2 = GetClearanceToWithstandPeaks(
-            ( m_insulationType == INSULATION_TYPE::REINFORCED ) ? m_peakVoltage * 1.6
-                                                                : m_peakVoltage,
-            aField );
+            ( m_insulationType == INSULATION_TYPE::REINFORCED ) ? m_peakVoltage * 1.6 : m_peakVoltage, aField );
 
     if( ( clearance1 == -1 ) || ( clearance2 == -1 ) )
     {
@@ -1320,7 +1309,7 @@ double IEC60664::ComputeCreepageDistance( const POLLUTION_DEGREE aPD, const MATE
 {
     //  Based on IEC60664-1 : 2020-05 chart H.1
 
-#if 0   // Not handled in IEC60664-1
+#if 0 // Not handled in IEC60664-1
     double frequency = 50;
     bool   coatedOrPotted = false;
 

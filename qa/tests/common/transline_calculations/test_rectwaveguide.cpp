@@ -42,7 +42,7 @@ void SetWR90( RECTWAVEGUIDE& aCalc )
     aCalc.SetParameter( TCP::MUR, 1.0 );
     aCalc.SetParameter( TCP::MURC, 1.0 );
     aCalc.SetParameter( TCP::PHYS_WIDTH, 22.86 * TC::UNIT_MM ); // a = 0.9"
-    aCalc.SetParameter( TCP::PHYS_S, 10.16 * TC::UNIT_MM );    // b = 0.4"
+    aCalc.SetParameter( TCP::PHYS_S, 10.16 * TC::UNIT_MM );     // b = 0.4"
     aCalc.SetParameter( TCP::PHYS_LEN, 100.0 * TC::UNIT_MM );
     aCalc.SetParameter( TCP::FREQUENCY, 10.0e9 );
     aCalc.SetParameter( TCP::Z0, 0.0 );
@@ -66,14 +66,14 @@ BOOST_AUTO_TEST_CASE( WR90AirFilledReference )
 
     auto& results = calc.GetAnalysisResults();
 
-    const double fc = results.at(TCP::CUTOFF_FREQUENCY).first;
+    const double fc = results.at( TCP::CUTOFF_FREQUENCY ).first;
     BOOST_TEST( fc == 6.557e9, boost::test_tools::tolerance( 0.005 ) );
 
-    const double Z0 = results.at(TCP::Z0).first;
+    const double Z0 = results.at( TCP::Z0 ).first;
     BOOST_TEST( Z0 == 500.0, boost::test_tools::tolerance( 20.0 / 500.0 ) );
 
     // 100 mm of WR-90 on copper: α_c * L should land near 11 mdB (0.11 dB/m * 0.1 m).
-    const double loss_c = results.at(TCP::LOSS_CONDUCTOR).first;
+    const double loss_c = results.at( TCP::LOSS_CONDUCTOR ).first;
     BOOST_TEST( std::isfinite( loss_c ) );
     BOOST_TEST( loss_c > 0.0 );
     BOOST_TEST( loss_c == 0.011, boost::test_tools::tolerance( 0.30 ) );

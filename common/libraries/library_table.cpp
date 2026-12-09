@@ -44,14 +44,9 @@ const wxString LIBRARY_TABLE_ROW::TABLE_TYPE_NAME = wxT( "Table" );
 
 bool LIBRARY_TABLE_ROW::operator==( const LIBRARY_TABLE_ROW& aOther ) const
 {
-    return m_scope == aOther.m_scope
-            && m_nickname == aOther.m_nickname
-            && m_uri == aOther.m_uri
-            && m_type == aOther.m_type
-            && m_options == aOther.m_options
-            && m_description == aOther.m_description
-            && m_disabled == aOther.m_disabled
-            && m_hidden == aOther.m_hidden;
+    return m_scope == aOther.m_scope && m_nickname == aOther.m_nickname && m_uri == aOther.m_uri
+           && m_type == aOther.m_type && m_options == aOther.m_options && m_description == aOther.m_description
+           && m_disabled == aOther.m_disabled && m_hidden == aOther.m_hidden;
 }
 
 
@@ -61,7 +56,7 @@ std::map<std::string, UTF8> LIBRARY_TABLE_ROW::GetOptionsMap() const
 }
 
 
-LIBRARY_TABLE::LIBRARY_TABLE( const wxFileName &aPath, LIBRARY_TABLE_SCOPE aScope, LIBRARY_TABLE_TYPE aExpectedType ) :
+LIBRARY_TABLE::LIBRARY_TABLE( const wxFileName& aPath, LIBRARY_TABLE_SCOPE aScope, LIBRARY_TABLE_TYPE aExpectedType ) :
         m_scope( aScope )
 {
     LIBRARY_TABLE_PARSER parser;
@@ -76,8 +71,7 @@ LIBRARY_TABLE::LIBRARY_TABLE( const wxFileName &aPath, LIBRARY_TABLE_SCOPE aScop
     {
         m_ok = false;
         m_type = aExpectedType;
-        m_errorDescription = wxString::Format( _( "The library table path '%s' does not exist" ),
-                                               fn.GetFullPath() );
+        m_errorDescription = wxString::Format( _( "The library table path '%s' does not exist" ), fn.GetFullPath() );
         return;
     }
 
@@ -111,7 +105,8 @@ LIBRARY_TABLE::LIBRARY_TABLE( const wxFileName &aPath, LIBRARY_TABLE_SCOPE aScop
 }
 
 
-LIBRARY_TABLE::LIBRARY_TABLE( bool aFromClipboard [[maybe_unused]], const wxString &aBuffer, LIBRARY_TABLE_SCOPE aScope ) :
+LIBRARY_TABLE::LIBRARY_TABLE( bool aFromClipboard [[maybe_unused]], const wxString& aBuffer,
+                              LIBRARY_TABLE_SCOPE aScope ) :
         m_path( wxEmptyString ),
         m_scope( aScope )
 {
@@ -133,11 +128,8 @@ LIBRARY_TABLE::LIBRARY_TABLE( bool aFromClipboard [[maybe_unused]], const wxStri
 
 bool LIBRARY_TABLE::operator==( const LIBRARY_TABLE& aOther ) const
 {
-    return m_path == aOther.m_path
-            && m_scope == aOther.m_scope
-            && m_type == aOther.m_type
-            && m_version == aOther.m_version
-            && m_rows == aOther.m_rows;
+    return m_path == aOther.m_path && m_scope == aOther.m_scope && m_type == aOther.m_type
+           && m_version == aOther.m_version && m_rows == aOther.m_rows;
 }
 
 
@@ -149,7 +141,7 @@ bool LIBRARY_TABLE::initFromIR( const LIBRARY_TABLE_IR& aIR )
     {
         m_version = boost::lexical_cast<int>( aIR.version );
     }
-    catch( const boost::bad_lexical_cast & )
+    catch( const boost::bad_lexical_cast& )
     {
         m_version = std::nullopt;
     }
@@ -182,11 +174,10 @@ bool LIBRARY_TABLE::addRowFromIR( const LIBRARY_TABLE_ROW_IR& aIR )
 
 void LIBRARY_TABLE::Format( OUTPUTFORMATTER* aOutput ) const
 {
-    static const std::map<LIBRARY_TABLE_TYPE, wxString> types = {
-        { LIBRARY_TABLE_TYPE::SYMBOL, "sym_lib_table" },
-        { LIBRARY_TABLE_TYPE::FOOTPRINT, "fp_lib_table" },
-        { LIBRARY_TABLE_TYPE::DESIGN_BLOCK, "design_block_lib_table" }
-    };
+    static const std::map<LIBRARY_TABLE_TYPE, wxString> types = { { LIBRARY_TABLE_TYPE::SYMBOL, "sym_lib_table" },
+                                                                  { LIBRARY_TABLE_TYPE::FOOTPRINT, "fp_lib_table" },
+                                                                  { LIBRARY_TABLE_TYPE::DESIGN_BLOCK,
+                                                                    "design_block_lib_table" } };
 
     if( !types.contains( Type() ) )
     {
@@ -252,8 +243,7 @@ bool LIBRARY_TABLE::HasRow( const wxString& aNickname ) const
 }
 
 
-bool LIBRARY_TABLE::HasRowWithURI( const wxString& aUri, const PROJECT& aProject,
-                                   bool aSubstituted ) const
+bool LIBRARY_TABLE::HasRowWithURI( const wxString& aUri, const PROJECT& aProject, bool aSubstituted ) const
 {
     for( const LIBRARY_TABLE_ROW& row : m_rows )
     {
@@ -337,8 +327,7 @@ LIBRARY_RESULT<void> LIBRARY_TABLE::Save( bool aOverwriteChanged )
 {
     if( IsReadOnly() )
     {
-        return tl::unexpected( LIBRARY_ERROR(
-                wxString::Format( _( "Library table '%s' is read-only" ), Path() ) ) );
+        return tl::unexpected( LIBRARY_ERROR( wxString::Format( _( "Library table '%s' is read-only" ), Path() ) ) );
     }
 
     if( !m_ok && wxFileName::FileExists( m_path ) )
@@ -369,8 +358,7 @@ LIBRARY_RESULT<void> LIBRARY_TABLE::Save( bool aOverwriteChanged )
     {
         wxFileOffset rawLen = existing.Length();
 
-        if( rawLen >= 0
-            && static_cast<uint64_t>( rawLen ) <= std::numeric_limits<size_t>::max() )
+        if( rawLen >= 0 && static_cast<uint64_t>( rawLen ) <= std::numeric_limits<size_t>::max() )
         {
             size_t         len = static_cast<size_t>( rawLen );
             wxMemoryBuffer buf;
@@ -388,8 +376,7 @@ LIBRARY_RESULT<void> LIBRARY_TABLE::Save( bool aOverwriteChanged )
                 {
                     // Non-fatal: the original is still on disk and the atomic save below
                     // is safe.
-                    wxLogTrace( traceLibraries,
-                                "Could not rotate library table backup to '%s': %s", bakPath,
+                    wxLogTrace( traceLibraries, "Could not rotate library table backup to '%s': %s", bakPath,
                                 bakError );
                 }
             }
@@ -413,7 +400,7 @@ LIBRARY_RESULT<void> LIBRARY_TABLE::Save( bool aOverwriteChanged )
 }
 
 
-#define OPT_SEP     '|'         ///< options separator character
+#define OPT_SEP '|' ///< options separator character
 
 std::map<std::string, UTF8> LIBRARY_TABLE::ParseOptions( const std::string& aOptionsList )
 {
@@ -421,7 +408,7 @@ std::map<std::string, UTF8> LIBRARY_TABLE::ParseOptions( const std::string& aOpt
 
     if( aOptionsList.size() )
     {
-        const char* cp  = &aOptionsList[0];
+        const char* cp = &aOptionsList[0];
         const char* end = cp + aOptionsList.size();
 
         std::string pair;
@@ -432,21 +419,21 @@ std::map<std::string, UTF8> LIBRARY_TABLE::ParseOptions( const std::string& aOpt
             pair.clear();
 
             // Skip leading white space.
-            while( cp < end && isspace( *cp )  )
+            while( cp < end && isspace( *cp ) )
                 ++cp;
 
             // Find the end of pair/field
             while( cp < end )
             {
-                if( *cp == '\\'  &&  cp + 1 < end  &&  cp[1] == OPT_SEP  )
+                if( *cp == '\\' && cp + 1 < end && cp[1] == OPT_SEP )
                 {
-                    ++cp;           // skip the escape
-                    pair += *cp++;  // add the separator
+                    ++cp;          // skip the escape
+                    pair += *cp++; // add the separator
                 }
                 else if( *cp == OPT_SEP )
                 {
-                    ++cp;           // skip the separator
-                    break;          // process the pair
+                    ++cp;  // skip the separator
+                    break; // process the pair
                 }
                 else
                 {
@@ -458,17 +445,17 @@ std::map<std::string, UTF8> LIBRARY_TABLE::ParseOptions( const std::string& aOpt
             if( pair.size() )
             {
                 // first equals sign separates 'name' and 'value'.
-                size_t  eqNdx = pair.find( '=' );
+                size_t eqNdx = pair.find( '=' );
 
                 if( eqNdx != pair.npos )
                 {
-                    std::string name  = pair.substr( 0, eqNdx );
+                    std::string name = pair.substr( 0, eqNdx );
                     std::string value = pair.substr( eqNdx + 1 );
                     props[name] = value;
                 }
                 else
                 {
-                    props[pair] = "";       // property is present, but with no value.
+                    props[pair] = ""; // property is present, but with no value.
                 }
             }
         }
@@ -484,8 +471,7 @@ UTF8 LIBRARY_TABLE::FormatOptions( const std::map<std::string, UTF8>* aPropertie
 
     if( aProperties )
     {
-        for( std::map<std::string, UTF8>::const_iterator it = aProperties->begin();
-             it != aProperties->end(); ++it )
+        for( std::map<std::string, UTF8>::const_iterator it = aProperties->begin(); it != aProperties->end(); ++it )
         {
             const std::string& name = it->first;
 
@@ -501,7 +487,7 @@ UTF8 LIBRARY_TABLE::FormatOptions( const std::map<std::string, UTF8>* aPropertie
             {
                 ret += '=';
 
-                for( std::string::const_iterator si = value.begin();  si != value.end();  ++si )
+                for( std::string::const_iterator si = value.begin(); si != value.end(); ++si )
                 {
                     // escape any separator in the value.
                     if( *si == OPT_SEP )

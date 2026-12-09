@@ -28,9 +28,9 @@ BOOST_AUTO_TEST_CASE( Issue25869_VariantAlternateInLibSymbols )
     KI_TEST::LoadSchematic( settingsManager, "issue25869/issue25869", schematic );
     BOOST_REQUIRE( schematic );
 
-    Pgm().GetLibraryManager().LoadProjectTables(
-            wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir() ) + wxS( "issue25869" ),
-            { LIBRARY_TABLE_TYPE::SYMBOL } );
+    Pgm().GetLibraryManager().LoadProjectTables( wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir() )
+                                                         + wxS( "issue25869" ),
+                                                 { LIBRARY_TABLE_TYPE::SYMBOL } );
 
     wxString saved = wxFileName::CreateTempFileName( wxS( "kicad_issue25869" ) );
     SCH_IO_KICAD_SEXPR().SaveSchematicFile( saved, schematic->GetTopLevelSheets()[0], schematic.get() );

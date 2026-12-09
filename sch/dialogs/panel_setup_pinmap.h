@@ -20,7 +20,7 @@
 
 #pragma once
 
-#include <sch_pin.h>        // For PINTYPE_COUNT definition
+#include <sch_pin.h> // For PINTYPE_COUNT definition
 #include <erc/erc_settings.h>
 #include "panel_setup_pinmap_base.h"
 
@@ -50,16 +50,15 @@ public:
 private:
     void changeErrorLevel( wxCommandEvent& event );
     void reBuildMatrixPanel();
-    void setDRCMatrixButtonState( wxWindow *aButton, PIN_ERROR aState );
+    void setDRCMatrixButtonState( wxWindow* aButton, PIN_ERROR aState );
 
     DECLARE_EVENT_TABLE()
 
 private:
-    SCH_EDIT_FRAME*  m_parent;
-    SCHEMATIC*       m_schematic;
-    wxColour         m_btnBackground;
-    wxWindow*        m_buttonList[ELECTRICAL_PINTYPES_TOTAL][ELECTRICAL_PINTYPES_TOTAL];
-    PIN_ERROR        m_buttonStateList[ELECTRICAL_PINTYPES_TOTAL][ELECTRICAL_PINTYPES_TOTAL];
-    bool             m_initialized;
+    SCH_EDIT_FRAME* m_parent;
+    SCHEMATIC*      m_schematic;
+    wxColour        m_btnBackground;
+    wxWindow*       m_buttonList[ELECTRICAL_PINTYPES_TOTAL][ELECTRICAL_PINTYPES_TOTAL];
+    PIN_ERROR       m_buttonStateList[ELECTRICAL_PINTYPES_TOTAL][ELECTRICAL_PINTYPES_TOTAL];
+    bool            m_initialized;
 };
-

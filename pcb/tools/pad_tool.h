@@ -64,7 +64,7 @@ public:
     void ExitPadEditMode();
 
     wxString GetLastPadNumber() const { return m_lastPadNumber; }
-    void SetLastPadNumber( const wxString& aPadNumber ) { m_lastPadNumber = aPadNumber; }
+    void     SetLastPadNumber( const wxString& aPadNumber ) { m_lastPadNumber = aPadNumber; }
 
     /**
      * Record @a aPad as the template for the next pad of its type placed.
@@ -98,7 +98,7 @@ private:
     void enterPadEditMode();
 
 private:
-    wxString           m_lastPadNumber;
+    wxString m_lastPadNumber;
 
     HIGH_CONTRAST_MODE m_previousHighContrastMode;
     KIID               m_editPad;

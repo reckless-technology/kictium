@@ -43,7 +43,7 @@
 #include <reporter.h>
 
 
-SCH_EDIT_FRAME*   EESCHEMA_HELPERS::s_SchEditFrame = nullptr;
+SCH_EDIT_FRAME* EESCHEMA_HELPERS::s_SchEditFrame = nullptr;
 
 
 void EESCHEMA_HELPERS::SetSchEditFrame( SCH_EDIT_FRAME* aSchEditFrame )
@@ -52,16 +52,15 @@ void EESCHEMA_HELPERS::SetSchEditFrame( SCH_EDIT_FRAME* aSchEditFrame )
 }
 
 
-SCHEMATIC* EESCHEMA_HELPERS::LoadSchematic( const wxString& aFileName, bool aSetActive,
-                                            bool aForceDefaultProject, PROJECT* aProject,
-                                            bool aCalculateConnectivity, REPORTER* aRootReporter )
+SCHEMATIC* EESCHEMA_HELPERS::LoadSchematic( const wxString& aFileName, bool aSetActive, bool aForceDefaultProject,
+                                            PROJECT* aProject, bool aCalculateConnectivity, REPORTER* aRootReporter )
 {
     if( aFileName.EndsWith( FILEEXT::KiCadSchematicFileExtension ) )
-        return LoadSchematic( aFileName, SCH_IO_MGR::SCH_KICAD, aSetActive, aForceDefaultProject,
-                              aProject, aCalculateConnectivity, aRootReporter );
+        return LoadSchematic( aFileName, SCH_IO_MGR::SCH_KICAD, aSetActive, aForceDefaultProject, aProject,
+                              aCalculateConnectivity, aRootReporter );
     else if( aFileName.EndsWith( FILEEXT::LegacySchematicFileExtension ) )
-        return LoadSchematic( aFileName, SCH_IO_MGR::SCH_LEGACY, aSetActive, aForceDefaultProject,
-                              aProject, aCalculateConnectivity, aRootReporter );
+        return LoadSchematic( aFileName, SCH_IO_MGR::SCH_LEGACY, aSetActive, aForceDefaultProject, aProject,
+                              aCalculateConnectivity, aRootReporter );
 
     // as fall back for any other kind use the legacy format
     return LoadSchematic( aFileName, SCH_IO_MGR::SCH_LEGACY, aSetActive, aForceDefaultProject, aProject,
@@ -69,9 +68,8 @@ SCHEMATIC* EESCHEMA_HELPERS::LoadSchematic( const wxString& aFileName, bool aSet
 }
 
 
-static const TOP_LEVEL_SHEET_INFO* findDeclaredTopLevelSheet(
-        const std::vector<TOP_LEVEL_SHEET_INFO>& aProjectSheets, const wxString& aProjectPath,
-        const wxFileName& aFile )
+static const TOP_LEVEL_SHEET_INFO* findDeclaredTopLevelSheet( const std::vector<TOP_LEVEL_SHEET_INFO>& aProjectSheets,
+                                                              const wxString& aProjectPath, const wxFileName& aFile )
 {
     for( const TOP_LEVEL_SHEET_INFO& info : aProjectSheets )
     {
@@ -102,7 +100,7 @@ SCHEMATIC* EESCHEMA_HELPERS::LoadSchematic( const wxString& aFileName, SCH_IO_MG
     // It also avoid wxWidget alerts about locale issues, later, when using Python 3
     LOCALE_IO dummy;
 
-    PROJECT* project = aProject;
+    PROJECT*          project = aProject;
     SETTINGS_MANAGER& mgr = Pgm().GetSettingsManager();
 
     if( !project )
@@ -142,12 +140,10 @@ SCHEMATIC* EESCHEMA_HELPERS::LoadSchematic( const wxString& aFileName, SCH_IO_MG
     try
     {
         const wxString                           projectDir = project->GetProjectPath();
-        const std::vector<TOP_LEVEL_SHEET_INFO>& projectSheets =
-                project->GetProjectFile().GetTopLevelSheets();
-        const TOP_LEVEL_SHEET_INFO* namedSheet = findDeclaredTopLevelSheet( projectSheets,
-                                                                           projectDir, schFile );
+        const std::vector<TOP_LEVEL_SHEET_INFO>& projectSheets = project->GetProjectFile().GetTopLevelSheets();
+        const TOP_LEVEL_SHEET_INFO* namedSheet = findDeclaredTopLevelSheet( projectSheets, projectDir, schFile );
         std::vector<std::unique_ptr<SCH_SHEET>> loadedSheets;
-        const auto loadSheet = [&]( const wxString& aPath, bool aDeclaredRoot )
+        const auto                              loadSheet = [&]( const wxString& aPath, bool aDeclaredRoot )
         {
             std::unique_ptr<SCH_SHEET> sheet( pi->LoadSchematicFile( aPath, schematic.get() ) );
 
@@ -156,7 +152,7 @@ SCHEMATIC* EESCHEMA_HELPERS::LoadSchematic( const wxString& aFileName, SCH_IO_MG
                 return sheet;
 
             const SCH_SCREEN& screen = *sheet->GetScreen();
-            wxString error;
+            wxString          error;
 
             if( !screen.GetSheetInstances().empty() )
             {
@@ -164,15 +160,14 @@ SCHEMATIC* EESCHEMA_HELPERS::LoadSchematic( const wxString& aFileName, SCH_IO_MG
             }
             else if( !sheet->HasRootInstance() && !aDeclaredRoot )
             {
-                bool parentPlacement = false;
-                bool rootPlacement = false;
+                bool       parentPlacement = false;
+                bool       rootPlacement = false;
                 const auto inspectPlacements = [&]( const auto& instances )
                 {
                     for( const auto& instance : instances )
                     {
                         parentPlacement |= instance.m_Path.size() > 1;
-                        rootPlacement |= instance.m_Path.size() == 1
-                                         && instance.m_Path.front() == screen.GetUuid();
+                        rootPlacement |= instance.m_Path.size() == 1 && instance.m_Path.front() == screen.GetUuid();
                     }
                 };
 
@@ -247,10 +242,9 @@ SCHEMATIC* EESCHEMA_HELPERS::LoadSchematic( const wxString& aFileName, SCH_IO_MG
             }
 
             std::vector<SCH_SHEET*> topLevelSheets = schematic->GetTopLevelSheets();
-            bool rootIsTopLevel = std::find( topLevelSheets.begin(), topLevelSheets.end(),
-                                             rootSheet ) != topLevelSheets.end();
-            bool rootIsVirtualRoot = rootSheet == &schematic->Root()
-                                     || rootSheet->IsVirtualRootSheet();
+            bool                    rootIsTopLevel =
+                    std::find( topLevelSheets.begin(), topLevelSheets.end(), rootSheet ) != topLevelSheets.end();
+            bool rootIsVirtualRoot = rootSheet == &schematic->Root() || rootSheet->IsVirtualRootSheet();
 
             if( !rootIsTopLevel && !rootIsVirtualRoot )
                 schematic->SetTopLevelSheets( { rootSheet } );
@@ -280,14 +274,12 @@ SCHEMATIC* EESCHEMA_HELPERS::LoadSchematic( const wxString& aFileName, SCH_IO_MG
     if( aFormat == SCH_IO_MGR::SCH_LEGACY )
     {
         LIBRARY_MANAGER libraries( project );
-        libraries.RegisterAdapter( LIBRARY_TABLE_TYPE::SYMBOL,
-                                    std::make_unique<SYMBOL_LIBRARY_ADAPTER>( libraries ) );
+        libraries.RegisterAdapter( LIBRARY_TABLE_TYPE::SYMBOL, std::make_unique<SYMBOL_LIBRARY_ADAPTER>( libraries ) );
         libraries.LoadGlobalTables( { LIBRARY_TABLE_TYPE::SYMBOL } );
         libraries.LoadProjectTables( { LIBRARY_TABLE_TYPE::SYMBOL } );
-        auto* adapter = static_cast<SYMBOL_LIBRARY_ADAPTER*>(
-                libraries.Adapter( LIBRARY_TABLE_TYPE::SYMBOL ).value() );
+        auto* adapter = static_cast<SYMBOL_LIBRARY_ADAPTER*>( libraries.Adapter( LIBRARY_TABLE_TYPE::SYMBOL ).value() );
         LEGACY_SYMBOL_LIBS legacyLibs;
-        const wxString cache = LEGACY_SYMBOL_LIBS::CacheName( schFile.GetFullPath() );
+        const wxString     cache = LEGACY_SYMBOL_LIBS::CacheName( schFile.GetFullPath() );
 
         if( !cache.IsEmpty() )
         {
@@ -323,9 +315,9 @@ SCHEMATIC* EESCHEMA_HELPERS::LoadSchematic( const wxString& aFileName, SCH_IO_MG
     }
 
     if( schematic->RootScreen()->GetFileFormatVersionAtLoad() < 20221002 )
-        sheetList.UpdateSymbolInstanceData( schematic->RootScreen()->GetSymbolInstances());
+        sheetList.UpdateSymbolInstanceData( schematic->RootScreen()->GetSymbolInstances() );
 
-    sheetList.UpdateSheetInstanceData( schematic->RootScreen()->GetSheetInstances());
+    sheetList.UpdateSheetInstanceData( schematic->RootScreen()->GetSheetInstances() );
 
     if( schematic->RootScreen()->GetFileFormatVersionAtLoad() < 20230221 )
         screens.FixLegacyPowerSymbolMismatches();
@@ -357,8 +349,7 @@ SCHEMATIC* EESCHEMA_HELPERS::LoadSchematic( const wxString& aFileName, SCH_IO_MG
     // limited to pre-current files (the current version writes those junctions on save, so running
     // it on a current file could silently connect an intentional crossing) and to callers that
     // actually want connectivity.
-    if( aCalculateConnectivity
-        && schematic->RootScreen()->GetFileFormatVersionAtLoad() < SEXPR_SCHEMATIC_FILE_VERSION )
+    if( aCalculateConnectivity && schematic->RootScreen()->GetFileFormatVersionAtLoad() < SEXPR_SCHEMATIC_FILE_VERSION )
         schematic->FixupJunctionsAfterImport();
 
     schematic->ConnectionGraph()->Reset();

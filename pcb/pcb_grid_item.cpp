@@ -298,9 +298,7 @@ SHAPE_LINE_CHAIN PCB_GRID_ITEM::buildOutlineWorld() const
         pushWorld( VECTOR2I( -m_extent.x, m_extent.y ) );
         break;
 
-    default:
-        wxFAIL_MSG( wxT( "buildOutlineWorld: unhandled PCB_GRIDITEM_TYPE" ) );
-        break;
+    default: wxFAIL_MSG( wxT( "buildOutlineWorld: unhandled PCB_GRIDITEM_TYPE" ) ); break;
     }
 
     outline.SetClosed( true );
@@ -336,7 +334,8 @@ std::shared_ptr<SHAPE> PCB_GRID_ITEM::GetEffectiveShape( PCB_LAYER_ID, FLASHING,
 }
 
 
-wxString PCB_GRID_ITEM::GetItemDescription( UNITS_PROVIDER* aUnitsProvider [[maybe_unused]], bool aFull [[maybe_unused]] ) const
+wxString PCB_GRID_ITEM::GetItemDescription( UNITS_PROVIDER* aUnitsProvider [[maybe_unused]],
+                                            bool            aFull [[maybe_unused]] ) const
 {
     return _( "Grid Item" );
 }
@@ -362,9 +361,9 @@ void PCB_GRID_ITEM::GetMsgPanelInfo( EDA_DRAW_FRAME* aFrame [[maybe_unused]], st
 
     switch( GetGridItemType() )
     {
-    case PCB_GRID_TYPE::CARTESIAN: typeStr = wxT( "xy" );                             break;
-    case PCB_GRID_TYPE::POLAR:     typeStr = wxT( "polar" );                          break;
-    default:     wxFAIL_MSG( wxT( "GetMsgPanelInfo: unhandled PCB_GRIDITEM_TYPE" ) ); break;
+    case PCB_GRID_TYPE::CARTESIAN: typeStr = wxT( "xy" ); break;
+    case PCB_GRID_TYPE::POLAR: typeStr = wxT( "polar" ); break;
+    default: wxFAIL_MSG( wxT( "GetMsgPanelInfo: unhandled PCB_GRIDITEM_TYPE" ) ); break;
     }
 
     aList.emplace_back( _( "Type" ), typeStr );
@@ -451,8 +450,8 @@ PCB_GRID_ITEM* FindActiveGridAt( const BOARD& aBoard, const VECTOR2I& aPos, PCB_
 
         switch( aRole )
         {
-        case PCB_GRID_ROLE::CURSOR:    applies = grid->Affects().cursor;    break;
-        case PCB_GRID_ROLE::ROUTING:   applies = grid->Affects().routing;   break;
+        case PCB_GRID_ROLE::CURSOR: applies = grid->Affects().cursor; break;
+        case PCB_GRID_ROLE::ROUTING: applies = grid->Affects().routing; break;
         case PCB_GRID_ROLE::PLACEMENT: applies = grid->Affects().placement; break;
         }
 
@@ -523,78 +522,81 @@ static struct PCB_GRIDITEM_DESC
                                           return false;
                                       } );
 
-        const auto isCartesian =
-                []( INSPECTABLE* aItem ) -> bool
-                {
-                    if( PCB_GRID_ITEM* g = dynamic_cast<PCB_GRID_ITEM*>( aItem ) )
-                        return g->GetGridItemType() == PCB_GRID_TYPE::CARTESIAN;
+        const auto isCartesian = []( INSPECTABLE* aItem ) -> bool
+        {
+            if( PCB_GRID_ITEM* g = dynamic_cast<PCB_GRID_ITEM*>( aItem ) )
+                return g->GetGridItemType() == PCB_GRID_TYPE::CARTESIAN;
 
-                    return false;
-                };
+            return false;
+        };
 
-        const auto isPolar =
-                []( INSPECTABLE* aItem ) -> bool
-                {
-                    if( PCB_GRID_ITEM* g = dynamic_cast<PCB_GRID_ITEM*>( aItem ) )
-                        return g->GetGridItemType() == PCB_GRID_TYPE::POLAR;
+        const auto isPolar = []( INSPECTABLE* aItem ) -> bool
+        {
+            if( PCB_GRID_ITEM* g = dynamic_cast<PCB_GRID_ITEM*>( aItem ) )
+                return g->GetGridItemType() == PCB_GRID_TYPE::POLAR;
 
-                    return false;
-                };
+            return false;
+        };
 
-        propMgr.AddProperty( new PROPERTY_ENUM<PCB_GRID_ITEM, PCB_GRID_TYPE>( _HKI( "Grid Type" ),
-                    &PCB_GRID_ITEM::SetGridItemType, &PCB_GRID_ITEM::GetGridItemType ) );
+        propMgr.AddProperty( new PROPERTY_ENUM<PCB_GRID_ITEM, PCB_GRID_TYPE>(
+                _HKI( "Grid Type" ), &PCB_GRID_ITEM::SetGridItemType, &PCB_GRID_ITEM::GetGridItemType ) );
 
-        propMgr.AddProperty( new PROPERTY<PCB_GRID_ITEM, double>( _HKI( "Orientation" ),
-                    &PCB_GRID_ITEM::SetOrientationDegrees, &PCB_GRID_ITEM::GetOrientationDegrees,
-                    PROPERTY_DISPLAY::PT_DEGREE ) );
+        propMgr.AddProperty( new PROPERTY<PCB_GRID_ITEM, double>(
+                _HKI( "Orientation" ), &PCB_GRID_ITEM::SetOrientationDegrees, &PCB_GRID_ITEM::GetOrientationDegrees,
+                PROPERTY_DISPLAY::PT_DEGREE ) );
 
-        propMgr.AddProperty( new PROPERTY<PCB_GRID_ITEM, int>( _HKI( "Extent X" ),
-                    &PCB_GRID_ITEM::SetExtentX, &PCB_GRID_ITEM::GetExtentX, PROPERTY_DISPLAY::PT_SIZE ) )
+        propMgr.AddProperty( new PROPERTY<PCB_GRID_ITEM, int>( _HKI( "Extent X" ), &PCB_GRID_ITEM::SetExtentX,
+                                                               &PCB_GRID_ITEM::GetExtentX, PROPERTY_DISPLAY::PT_SIZE ) )
                 .SetAvailableFunc( isCartesian );
 
-        propMgr.AddProperty( new PROPERTY<PCB_GRID_ITEM, int>( _HKI( "Extent Y" ),
-                    &PCB_GRID_ITEM::SetExtentY, &PCB_GRID_ITEM::GetExtentY, PROPERTY_DISPLAY::PT_SIZE ) )
+        propMgr.AddProperty( new PROPERTY<PCB_GRID_ITEM, int>( _HKI( "Extent Y" ), &PCB_GRID_ITEM::SetExtentY,
+                                                               &PCB_GRID_ITEM::GetExtentY, PROPERTY_DISPLAY::PT_SIZE ) )
                 .SetAvailableFunc( isCartesian );
 
-        propMgr.AddProperty( new PROPERTY<PCB_GRID_ITEM, int>( _HKI( "Spacing X" ),
-                    &PCB_GRID_ITEM::SetSpacingX, &PCB_GRID_ITEM::GetSpacingX, PROPERTY_DISPLAY::PT_SIZE ) )
+        propMgr.AddProperty( new PROPERTY<PCB_GRID_ITEM, int>( _HKI( "Spacing X" ), &PCB_GRID_ITEM::SetSpacingX,
+                                                               &PCB_GRID_ITEM::GetSpacingX,
+                                                               PROPERTY_DISPLAY::PT_SIZE ) )
                 .SetAvailableFunc( isCartesian );
 
-        propMgr.AddProperty( new PROPERTY<PCB_GRID_ITEM, int>( _HKI( "Spacing Y" ),
-                    &PCB_GRID_ITEM::SetSpacingY, &PCB_GRID_ITEM::GetSpacingY, PROPERTY_DISPLAY::PT_SIZE ) )
+        propMgr.AddProperty( new PROPERTY<PCB_GRID_ITEM, int>( _HKI( "Spacing Y" ), &PCB_GRID_ITEM::SetSpacingY,
+                                                               &PCB_GRID_ITEM::GetSpacingY,
+                                                               PROPERTY_DISPLAY::PT_SIZE ) )
                 .SetAvailableFunc( isCartesian );
 
-        propMgr.AddProperty( new PROPERTY<PCB_GRID_ITEM, int>( _HKI( "Radius Extent" ),
-                    &PCB_GRID_ITEM::SetRadiusExtent, &PCB_GRID_ITEM::GetRadiusExtent, PROPERTY_DISPLAY::PT_SIZE ) )
+        propMgr.AddProperty( new PROPERTY<PCB_GRID_ITEM, int>( _HKI( "Radius Extent" ), &PCB_GRID_ITEM::SetRadiusExtent,
+                                                               &PCB_GRID_ITEM::GetRadiusExtent,
+                                                               PROPERTY_DISPLAY::PT_SIZE ) )
                 .SetAvailableFunc( isPolar );
 
-        propMgr.AddProperty( new PROPERTY<PCB_GRID_ITEM, int>( _HKI( "Radius Spacing" ),
-                    &PCB_GRID_ITEM::SetRadiusSpacing, &PCB_GRID_ITEM::GetRadiusSpacing, PROPERTY_DISPLAY::PT_SIZE ) )
+        propMgr.AddProperty(
+                       new PROPERTY<PCB_GRID_ITEM, int>( _HKI( "Radius Spacing" ), &PCB_GRID_ITEM::SetRadiusSpacing,
+                                                         &PCB_GRID_ITEM::GetRadiusSpacing, PROPERTY_DISPLAY::PT_SIZE ) )
                 .SetAvailableFunc( isPolar );
 
-        propMgr.AddProperty( new PROPERTY<PCB_GRID_ITEM, double>( _HKI( "Phi Extent" ),
-                    &PCB_GRID_ITEM::SetPhiExtentDegrees, &PCB_GRID_ITEM::GetPhiExtentDegrees,
-                    PROPERTY_DISPLAY::PT_DEGREE ) )
+        propMgr.AddProperty( new PROPERTY<PCB_GRID_ITEM, double>(
+                                     _HKI( "Phi Extent" ), &PCB_GRID_ITEM::SetPhiExtentDegrees,
+                                     &PCB_GRID_ITEM::GetPhiExtentDegrees, PROPERTY_DISPLAY::PT_DEGREE ) )
                 .SetAvailableFunc( isPolar );
 
-        propMgr.AddProperty( new PROPERTY<PCB_GRID_ITEM, double>( _HKI( "Phi Spacing" ),
-                    &PCB_GRID_ITEM::SetPhiSpacingDegrees, &PCB_GRID_ITEM::GetPhiSpacingDegrees,
-                    PROPERTY_DISPLAY::PT_DEGREE ) )
+        propMgr.AddProperty( new PROPERTY<PCB_GRID_ITEM, double>(
+                                     _HKI( "Phi Spacing" ), &PCB_GRID_ITEM::SetPhiSpacingDegrees,
+                                     &PCB_GRID_ITEM::GetPhiSpacingDegrees, PROPERTY_DISPLAY::PT_DEGREE ) )
                 .SetAvailableFunc( isPolar );
 
-        propMgr.AddProperty( new PROPERTY<PCB_GRID_ITEM, unsigned>( _HKI( "Priority" ),
-                    &PCB_GRID_ITEM::SetAssignedPriority, &PCB_GRID_ITEM::GetAssignedPriority ) );
+        propMgr.AddProperty( new PROPERTY<PCB_GRID_ITEM, unsigned>(
+                _HKI( "Priority" ), &PCB_GRID_ITEM::SetAssignedPriority, &PCB_GRID_ITEM::GetAssignedPriority ) );
 
-        propMgr.AddProperty( new PROPERTY<PCB_GRID_ITEM, unsigned>( _HKI( "Tick Interval" ),
-                    &PCB_GRID_ITEM::SetTickInterval, &PCB_GRID_ITEM::GetTickInterval ) );
+        propMgr.AddProperty( new PROPERTY<PCB_GRID_ITEM, unsigned>(
+                _HKI( "Tick Interval" ), &PCB_GRID_ITEM::SetTickInterval, &PCB_GRID_ITEM::GetTickInterval ) );
 
-        propMgr.AddProperty( new PROPERTY<PCB_GRID_ITEM, bool>( _HKI( "Affects Cursor Snap" ),
-                    &PCB_GRID_ITEM::SetAffectsCursor, &PCB_GRID_ITEM::GetAffectsCursor ) );
+        propMgr.AddProperty( new PROPERTY<PCB_GRID_ITEM, bool>(
+                _HKI( "Affects Cursor Snap" ), &PCB_GRID_ITEM::SetAffectsCursor, &PCB_GRID_ITEM::GetAffectsCursor ) );
 
-        propMgr.AddProperty( new PROPERTY<PCB_GRID_ITEM, bool>( _HKI( "Affects Routing" ),
-                    &PCB_GRID_ITEM::SetAffectsRouting, &PCB_GRID_ITEM::GetAffectsRouting ) );
+        propMgr.AddProperty( new PROPERTY<PCB_GRID_ITEM, bool>(
+                _HKI( "Affects Routing" ), &PCB_GRID_ITEM::SetAffectsRouting, &PCB_GRID_ITEM::GetAffectsRouting ) );
 
         propMgr.AddProperty( new PROPERTY<PCB_GRID_ITEM, bool>( _HKI( "Affects Placement" ),
-                    &PCB_GRID_ITEM::SetAffectsPlacement, &PCB_GRID_ITEM::GetAffectsPlacement ) );
+                                                                &PCB_GRID_ITEM::SetAffectsPlacement,
+                                                                &PCB_GRID_ITEM::GetAffectsPlacement ) );
     }
 } _PCB_GRIDITEM_DESC;

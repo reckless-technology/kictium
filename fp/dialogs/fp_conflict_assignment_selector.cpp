@@ -28,11 +28,11 @@
 #include <widgets/ui_common.h>
 
 
-DIALOG_FP_CONFLICT_ASSIGNMENT_SELECTOR::DIALOG_FP_CONFLICT_ASSIGNMENT_SELECTOR( wxWindow* aParent )
-        : DIALOG_FP_CONFLICT_ASSIGNMENT_SELECTOR_BASE( aParent )
+DIALOG_FP_CONFLICT_ASSIGNMENT_SELECTOR::DIALOG_FP_CONFLICT_ASSIGNMENT_SELECTOR( wxWindow* aParent ) :
+        DIALOG_FP_CONFLICT_ASSIGNMENT_SELECTOR_BASE( aParent )
 {
     m_listFp->AppendColumn( _( "Ref" ) );
-    m_listFp->AppendColumn(  _( "Schematic assignment" ) );
+    m_listFp->AppendColumn( _( "Schematic assignment" ) );
     m_listFp->AppendColumn( wxT( "<=" ) );
     m_listFp->AppendColumn( wxT( "=>" ) );
     m_listFp->AppendColumn( _( "Cmp file assignment" ) );
@@ -44,14 +44,14 @@ DIALOG_FP_CONFLICT_ASSIGNMENT_SELECTOR::DIALOG_FP_CONFLICT_ASSIGNMENT_SELECTOR( 
 void DIALOG_FP_CONFLICT_ASSIGNMENT_SELECTOR::Add( const wxString& aRef, const wxString& aFpSchName,
                                                   const wxString& aFpCmpName )
 {
-    long idx = m_listFp->InsertItem(m_lineCount, aRef );
+    long idx = m_listFp->InsertItem( m_lineCount, aRef );
 
     m_listFp->SetItem( idx, COL_FPSCH, aFpSchName );
     m_listFp->SetItem( idx, COL_SELSCH, wxT( "" ) );
     m_listFp->SetItem( idx, COL_SELCMP, wxT( "X" ) );
     m_listFp->SetItem( idx, COL_FPCMP, aFpCmpName );
 
-    m_lineCount ++;
+    m_lineCount++;
 }
 
 
@@ -94,8 +94,7 @@ void DIALOG_FP_CONFLICT_ASSIGNMENT_SELECTOR::OnColumnClick( wxListEvent& event )
         colset = COL_SELCMP;
         break;
 
-    default:
-        return;
+    default: return;
     }
 
     for( int i = 0; i < m_listFp->GetItemCount(); i++ )
@@ -109,8 +108,8 @@ void DIALOG_FP_CONFLICT_ASSIGNMENT_SELECTOR::OnColumnClick( wxListEvent& event )
 void DIALOG_FP_CONFLICT_ASSIGNMENT_SELECTOR::OnItemClicked( wxMouseEvent& event )
 {
     wxPoint pos = event.GetPosition();
-    int flgs = wxLIST_HITTEST_ONITEMLABEL;
-    long idx = m_listFp->HitTest( pos, flgs );
+    int     flgs = wxLIST_HITTEST_ONITEMLABEL;
+    long    idx = m_listFp->HitTest( pos, flgs );
 
     // Try to find the column clicked (must be COL_SELCMP or COL_SELSCH)
     int colclr = -1, colset = -1;
@@ -156,9 +155,9 @@ void DIALOG_FP_CONFLICT_ASSIGNMENT_SELECTOR::OnSize( wxSizeEvent& aEvent )
 
 void DIALOG_FP_CONFLICT_ASSIGNMENT_SELECTOR::recalculateColumns()
 {
-    const int margin       = 16;
-    int       totalLength  = 0;
-    int       sel_length   = KIUI::GetTextSize( wxT( "XX" ), m_listFp ).x;
+    const int margin = 16;
+    int       totalLength = 0;
+    int       sel_length = KIUI::GetTextSize( wxT( "XX" ), m_listFp ).x;
     int       maxRefLength = KIUI::GetTextSize( wxT( "XXX" ), m_listFp ).x;
 
     sel_length += margin;
@@ -186,4 +185,3 @@ void DIALOG_FP_CONFLICT_ASSIGNMENT_SELECTOR::recalculateColumns()
     m_listFp->SetColumnWidth( COL_FPSCH, cwidth - 2 );
     m_listFp->SetColumnWidth( COL_FPCMP, cwidth );
 }
-

@@ -36,8 +36,7 @@ namespace KI_TEST
  */
 inline bool IsColorNear( const KIGFX::COLOR4D& aCol, const KIGFX::COLOR4D aOther, double aTol )
 {
-    return KI_TEST::IsWithin<double>( aCol.r, aOther.r, aTol )
-           && KI_TEST::IsWithin<double>( aCol.g, aOther.g, aTol )
+    return KI_TEST::IsWithin<double>( aCol.r, aOther.r, aTol ) && KI_TEST::IsWithin<double>( aCol.g, aOther.g, aTol )
            && KI_TEST::IsWithin<double>( aCol.b, aOther.b, aTol )
            && KI_TEST::IsWithin<double>( aCol.a, aOther.a, aTol );
 }
@@ -45,13 +44,12 @@ inline bool IsColorNear( const KIGFX::COLOR4D& aCol, const KIGFX::COLOR4D aOther
 /**
  * Checks if a COLOR4D is close enough to a given RGB char value
  */
-inline bool IsColorNearHex( const KIGFX::COLOR4D& aCol, unsigned char r, unsigned char g,
-        unsigned char b, unsigned char a )
+inline bool IsColorNearHex( const KIGFX::COLOR4D& aCol, unsigned char r, unsigned char g, unsigned char b,
+                            unsigned char a )
 {
     const double tol = 0.5 / 255.0; // One bit of quantised error
 
-    return KI_TEST::IsWithin<double>( aCol.r, r / 255.0, tol )
-           && KI_TEST::IsWithin<double>( aCol.g, g / 255.0, tol )
+    return KI_TEST::IsWithin<double>( aCol.r, r / 255.0, tol ) && KI_TEST::IsWithin<double>( aCol.g, g / 255.0, tol )
            && KI_TEST::IsWithin<double>( aCol.b, b / 255.0, tol )
            && KI_TEST::IsWithin<double>( aCol.a, a / 255.0, tol );
 }

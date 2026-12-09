@@ -53,14 +53,14 @@ namespace KICAD_DIFF
  */
 enum class AUTO_RESOLUTION_STATUS
 {
-    OK,             ///< parsed cleanly; `resolutions` is populated
-    INVALID_JSON,   ///< input could not be parsed as JSON
-    NOT_OBJECT,     ///< JSON parsed but the root was not an object
-    BAD_VALUE,      ///< at least one entry's value wasn't a string
-    UNKNOWN_KIND,   ///< at least one entry's string wasn't a known ITEM_RES
-    ENGINE_INTERNAL_KIND   ///< at least one entry asked for an engine-internal
-                           ///< kind (KEEP / DELETE / MERGE_PROPS); only the
-                           ///< TAKE_* family makes sense as a scripted choice
+    OK,                  ///< parsed cleanly; `resolutions` is populated
+    INVALID_JSON,        ///< input could not be parsed as JSON
+    NOT_OBJECT,          ///< JSON parsed but the root was not an object
+    BAD_VALUE,           ///< at least one entry's value wasn't a string
+    UNKNOWN_KIND,        ///< at least one entry's string wasn't a known ITEM_RES
+    ENGINE_INTERNAL_KIND ///< at least one entry asked for an engine-internal
+                         ///< kind (KEEP / DELETE / MERGE_PROPS); only the
+                         ///< TAKE_* family makes sense as a scripted choice
 };
 
 
@@ -71,9 +71,9 @@ enum class AUTO_RESOLUTION_STATUS
  */
 struct KICOMMON_API AUTO_RESOLUTION_PARSE_RESULT
 {
-    AUTO_RESOLUTION_STATUS                  status = AUTO_RESOLUTION_STATUS::OK;
-    std::map<wxString, ITEM_RES>            resolutions;
-    wxString                                errorContext;
+    AUTO_RESOLUTION_STATUS       status = AUTO_RESOLUTION_STATUS::OK;
+    std::map<wxString, ITEM_RES> resolutions;
+    wxString                     errorContext;
 };
 
 
@@ -88,8 +88,7 @@ struct KICOMMON_API AUTO_RESOLUTION_PARSE_RESULT
  * Pure function — no I/O, no globals, no logging. Callers that want
  * trace output should log against the `errorContext` field.
  */
-KICOMMON_API AUTO_RESOLUTION_PARSE_RESULT
-ParseAutoResolutionJson( const std::string& aJsonContent );
+KICOMMON_API AUTO_RESOLUTION_PARSE_RESULT ParseAutoResolutionJson( const std::string& aJsonContent );
 
 
 /**
@@ -116,13 +115,13 @@ enum class APPLY_AUTO_RESOLUTIONS_STATUS
 
 struct KICOMMON_API APPLY_AUTO_RESOLUTIONS_RESULT
 {
-    APPLY_AUTO_RESOLUTIONS_STATUS   status      = APPLY_AUTO_RESOLUTIONS_STATUS::NO_CONFLICTS;
-    std::size_t                     appliedCount = 0;
+    APPLY_AUTO_RESOLUTIONS_STATUS status = APPLY_AUTO_RESOLUTIONS_STATUS::NO_CONFLICTS;
+    std::size_t                   appliedCount = 0;
     /// Set only when `status == PARTIAL` AND the partial result was caused
     /// by a missing entry in the auto-resolution map. A PARTIAL caused by
     /// an out-of-range `actionIndex` leaves this empty (the function has
     /// no valid id to report).
-    KIID_PATH                       firstMissingId;
+    KIID_PATH firstMissingId;
 };
 
 
@@ -137,10 +136,9 @@ struct KICOMMON_API APPLY_AUTO_RESOLUTIONS_RESULT
  * On COMPLETE the plan's `unresolved` vector is cleared. On PARTIAL
  * the plan is left untouched.
  */
-KICOMMON_API APPLY_AUTO_RESOLUTIONS_RESULT
-ApplyAutoResolutions( MERGE_PLAN&                          aPlan,
-                      const std::vector<std::size_t>&      aConflictActionIndices,
-                      const std::map<wxString, ITEM_RES>&  aResolutions );
+KICOMMON_API APPLY_AUTO_RESOLUTIONS_RESULT ApplyAutoResolutions( MERGE_PLAN&                     aPlan,
+                                                                 const std::vector<std::size_t>& aConflictActionIndices,
+                                                                 const std::map<wxString, ITEM_RES>& aResolutions );
 
 
 /**
@@ -171,8 +169,7 @@ KICOMMON_API std::vector<CONFLICT_LIST_ENTRY> BuildConflictList( const MERGE_PLA
  * means nothing has decided the item, which would silently lose user intent.
  */
 KICOMMON_API std::vector<KIID_PATH>
-CollectUnresolvedConflicts( const MERGE_PLAN&                aPlan,
-                            const std::vector<std::size_t>&  aConflictActionIndices );
+CollectUnresolvedConflicts( const MERGE_PLAN& aPlan, const std::vector<std::size_t>& aConflictActionIndices );
 
 
 /**
@@ -181,9 +178,8 @@ CollectUnresolvedConflicts( const MERGE_PLAN&                aPlan,
  * every other one becomes a conflict for the user, with a property row per edited name. Without
  * it, the applier takes our side and reports the item.
  */
-KICOMMON_API void
-SettleLibraryMerges( MERGE_PLAN& aPlan, const std::function<bool( const KIID_PATH& )>& aCanCombine,
-                     const std::function<std::set<wxString>( const KIID_PATH& )>& aEditedNames = {} );
+KICOMMON_API void SettleLibraryMerges( MERGE_PLAN& aPlan, const std::function<bool( const KIID_PATH& )>& aCanCombine,
+                                       const std::function<std::set<wxString>( const KIID_PATH& )>& aEditedNames = {} );
 
 
 /// The properties and elements aChange edits, by the names a user would know them by.
@@ -192,7 +188,7 @@ KICOMMON_API std::set<wxString> EditedNames( const ITEM_CHANGE& aChange );
 
 /// What either side edits in an item, for SettleLibraryMerges. Both diffs must outlive the result.
 KICOMMON_API std::function<std::set<wxString>( const KIID_PATH& )> EditedNamesIn( const DOCUMENT_DIFF& aOurs,
-                                                                                const DOCUMENT_DIFF& aTheirs );
+                                                                                  const DOCUMENT_DIFF& aTheirs );
 
 
 /**
@@ -220,12 +216,10 @@ KICOMMON_API std::function<std::set<wxString>( const KIID_PATH& )> EditedNamesIn
  * `mergetool --preview` flag) that wants to identify a conflict's
  * spatial location.
  */
-KICOMMON_API std::optional<BOX2I>
-ResolveConflictBBox( const KIID_PATH&                  aId,
-                     const std::map<KIID_PATH, BOX2I>& aPrimary,
-                     const std::map<KIID_PATH, BOX2I>& aOurs,
-                     const std::map<KIID_PATH, BOX2I>& aTheirs,
-                     const std::map<KIID_PATH, BOX2I>& aAncestor );
+KICOMMON_API std::optional<BOX2I> ResolveConflictBBox( const KIID_PATH& aId, const std::map<KIID_PATH, BOX2I>& aPrimary,
+                                                       const std::map<KIID_PATH, BOX2I>& aOurs,
+                                                       const std::map<KIID_PATH, BOX2I>& aTheirs,
+                                                       const std::map<KIID_PATH, BOX2I>& aAncestor );
 
 
 /**

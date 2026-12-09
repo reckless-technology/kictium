@@ -165,11 +165,11 @@ EDITOR_TABS_PANEL::EDITOR_TABS_PANEL( wxWindow* aParent, EDA_DRAW_PANEL_GAL* aSh
     m_tabs = new wxAuiNotebook( this, wxID_ANY, wxDefaultPosition, wxDefaultSize,
                                 wxAUI_NB_CLOSE_ON_ALL_TABS | wxAUI_NB_SCROLL_BUTTONS );
 
-    m_tabs->SetArtProvider( new KICAD_TAB_ART( [this]( wxWindow* aPageWindow ) -> TAB_VISUAL_STATE
-                                               {
-                                                   return visualStateForIndex(
-                                                           indexOfWindow( aPageWindow ) );
-                                               } ) );
+    m_tabs->SetArtProvider( new KICAD_TAB_ART(
+            [this]( wxWindow* aPageWindow ) -> TAB_VISUAL_STATE
+            {
+                return visualStateForIndex( indexOfWindow( aPageWindow ) );
+            } ) );
 
     // Floor the height before first layout so a zero-height paint never trips GTK's invalid bitmap
     // size assert. updateTabStripHeight refines it to the measured tab height once pages exist.
@@ -675,10 +675,10 @@ void EDITOR_TABS_PANEL::onContextMenu( wxCommandEvent& aEvent )
 
     switch( aEvent.GetId() )
     {
-    case ID_TAB_CLOSE:          CloseTab( idx );                                break;
-    case ID_TAB_CLOSE_OTHERS:   CloseOthers( idx );                             break;
-    case ID_TAB_CLOSE_TO_RIGHT: CloseToRight( idx );                            break;
-    case ID_TAB_CLOSE_ALL:      CloseAll();                                     break;
-    default:                                                                    break;
+    case ID_TAB_CLOSE: CloseTab( idx ); break;
+    case ID_TAB_CLOSE_OTHERS: CloseOthers( idx ); break;
+    case ID_TAB_CLOSE_TO_RIGHT: CloseToRight( idx ); break;
+    case ID_TAB_CLOSE_ALL: CloseAll(); break;
+    default: break;
     }
 }

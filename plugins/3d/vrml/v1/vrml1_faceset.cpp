@@ -31,14 +31,15 @@
 #include "plugins/3dapi/ifsg_all.h"
 
 
-WRL1FACESET::WRL1FACESET( NAMEREGISTER* aDictionary ) : WRL1NODE( aDictionary )
+WRL1FACESET::WRL1FACESET( NAMEREGISTER* aDictionary ) :
+        WRL1NODE( aDictionary )
 {
     m_Type = WRL1NODES::WRL1_INDEXEDFACESET;
 }
 
 
 WRL1FACESET::WRL1FACESET( NAMEREGISTER* aDictionary, WRL1NODE* aParent ) :
-    WRL1NODE( aDictionary )
+        WRL1NODE( aDictionary )
 {
     m_Type = WRL1NODES::WRL1_INDEXEDFACESET;
     m_Parent = aParent;
@@ -50,8 +51,9 @@ WRL1FACESET::WRL1FACESET( NAMEREGISTER* aDictionary, WRL1NODE* aParent ) :
 
 WRL1FACESET::~WRL1FACESET()
 {
-    wxLogTrace( traceVrmlPlugin, wxT( " * [INFO] Destroying IndexedFaceSet with %zu children, "
-                                      "%zu references, and %zu back pointers." ),
+    wxLogTrace( traceVrmlPlugin,
+                wxT( " * [INFO] Destroying IndexedFaceSet with %zu children, "
+                     "%zu references, and %zu back pointers." ),
                 m_Children.size(), m_Refs.size(), m_BackPointers.size() );
 }
 
@@ -107,8 +109,7 @@ bool WRL1FACESET::Read( WRLPROC& proc, WRL1BASE* aTopNode [[maybe_unused]] )
 
         if( !proc.ReadName( glob ) )
         {
-            wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n%s" ),
-                        __FILE__, __FUNCTION__, __LINE__, proc.GetError() );
+            wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n%s" ), __FILE__, __FUNCTION__, __LINE__, proc.GetError() );
 
             return false;
         }
@@ -126,8 +127,8 @@ bool WRL1FACESET::Read( WRLPROC& proc, WRL1BASE* aTopNode [[maybe_unused]] )
                                  " * [INFO] invalid coordIndex %s.\n"
                                  " * [INFO] file: '%s'\n"
                                  "%s" ),
-                            __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(),
-                            proc.GetFileName(), proc.GetError() );
+                            __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(), proc.GetFileName(),
+                            proc.GetError() );
 
                 return false;
             }
@@ -141,8 +142,8 @@ bool WRL1FACESET::Read( WRLPROC& proc, WRL1BASE* aTopNode [[maybe_unused]] )
                                  " * [INFO] invalid materialIndex %s.\n"
                                  " * [INFO] file: '%s'\n"
                                  "%s" ),
-                            __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(),
-                            proc.GetFileName(), proc.GetError() );
+                            __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(), proc.GetFileName(),
+                            proc.GetError() );
 
                 return false;
             }
@@ -156,8 +157,8 @@ bool WRL1FACESET::Read( WRLPROC& proc, WRL1BASE* aTopNode [[maybe_unused]] )
                                  " * [INFO] invalid normalIndex %s\n"
                                  " * [INFO] file: '%s'\n"
                                  "%s" ),
-                            __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(),
-                            proc.GetFileName(), proc.GetError() );
+                            __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(), proc.GetFileName(),
+                            proc.GetError() );
 
                 return false;
             }
@@ -171,8 +172,8 @@ bool WRL1FACESET::Read( WRLPROC& proc, WRL1BASE* aTopNode [[maybe_unused]] )
                                  " * [INFO] invalid textureCoordIndex %s.\n"
                                  " * [INFO] file: '%s'\n"
                                  "%s" ),
-                            __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(),
-                            proc.GetFileName(), proc.GetError() );
+                            __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(), proc.GetFileName(),
+                            proc.GetError() );
 
                 return false;
             }
@@ -183,12 +184,11 @@ bool WRL1FACESET::Read( WRLPROC& proc, WRL1BASE* aTopNode [[maybe_unused]] )
                         wxT( "%s:%s:%d\n"
                              " * [INFO] invalid IndexedFaceSet %s.\n"
                              " * [INFO] file: '%s'" ),
-                        __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(),
-                        proc.GetFileName() );
+                        __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(), proc.GetFileName() );
 
             return false;
         }
-    }   // while( true ) -- reading contents of IndexedFaceSet{}
+    } // while( true ) -- reading contents of IndexedFaceSet{}
 
     return true;
 }
@@ -231,38 +231,34 @@ SGNODE* WRL1FACESET::TranslateToSG( SGNODE* aParent, WRL1STATUS* sp )
     }
 
     WRLVEC3F* pcoords;
-    size_t coordsize;
+    size_t    coordsize;
 
     m_current.coord->GetCoords( pcoords, coordsize );
     size_t vsize = coordIndex.size();
 
     if( coordsize < 3 || vsize < 3 )
     {
-        wxLogTrace( traceVrmlPlugin,
-                    wxT( " * [INFO] bad model: coordsize = %zu, indexsize = %zu" ),
-                    coordsize, vsize );
+        wxLogTrace( traceVrmlPlugin, wxT( " * [INFO] bad model: coordsize = %zu, indexsize = %zu" ), coordsize, vsize );
 
         return nullptr;
     }
 
     // 1. create the vertex/normals/colors lists
-    SGNODE* sgcolor = nullptr;
+    SGNODE*      sgcolor = nullptr;
     WRL1_BINDING mbind = m_current.matbind;
-    size_t matSize = matIndex.size();
+    size_t       matSize = matIndex.size();
 
     switch( mbind )
     {
     case WRL1_BINDING::BIND_PER_FACE:
     case WRL1_BINDING::BIND_PER_VERTEX:
-    case WRL1_BINDING::BIND_PER_VERTEX_INDEXED:
-        break;
+    case WRL1_BINDING::BIND_PER_VERTEX_INDEXED: break;
 
     case WRL1_BINDING::BIND_PER_FACE_INDEXED:
 
         if( matIndex.empty() )
         {
-            wxLogTrace( traceVrmlPlugin,
-                        wxT( " * [INFO] bad model: per face indexed but no indices" ) );
+            wxLogTrace( traceVrmlPlugin, wxT( " * [INFO] bad model: per face indexed but no indices" ) );
 
             // support bad models by temporarily switching bindings
             mbind = WRL1_BINDING::BIND_OVERALL;
@@ -283,8 +279,8 @@ SGNODE* WRL1FACESET::TranslateToSG( SGNODE* aParent, WRL1STATUS* sp )
     SHAPE   lShape;
     FACET*  fp = nullptr;
     size_t  iCoord;
-    int     idx;        // coordinate index
-    size_t  cidx = 0;   // color index
+    int     idx;      // coordinate index
+    size_t  cidx = 0; // color index
     SGCOLOR pc1;
 
     if( mbind == WRL1_BINDING::BIND_OVERALL || mbind == WRL1_BINDING::BIND_DEFAULT )
@@ -308,14 +304,14 @@ SGNODE* WRL1FACESET::TranslateToSG( SGNODE* aParent, WRL1STATUS* sp )
             }
 
             // if the coordinate is bad then skip it
-            if( idx >= (int)coordsize )
+            if( idx >= (int) coordsize )
                 continue;
 
             if( nullptr == fp )
                 fp = lShape.NewFacet();
 
             // push the vertex value and index
-            WRLVEC3F vf;
+            WRLVEC3F  vf;
             glm::vec4 pt = glm::vec4( pcoords[idx].x, pcoords[idx].y, pcoords[idx].z, 1.0 );
             pt = m_current.txmatrix * pt;
             vf.x = pt.x;
@@ -341,22 +337,21 @@ SGNODE* WRL1FACESET::TranslateToSG( SGNODE* aParent, WRL1STATUS* sp )
                         fp->Init();
                 }
 
-                if( mbind == WRL1_BINDING::BIND_PER_FACE
-                    || mbind == WRL1_BINDING::BIND_PER_FACE_INDEXED )
+                if( mbind == WRL1_BINDING::BIND_PER_FACE || mbind == WRL1_BINDING::BIND_PER_FACE_INDEXED )
                     ++cidx;
 
                 continue;
             }
 
             // if the coordinate is bad then skip it
-            if( idx >= (int)coordsize )
+            if( idx >= (int) coordsize )
                 continue;
 
             if( nullptr == fp )
                 fp = lShape.NewFacet();
 
             // push the vertex value and index
-            WRLVEC3F vf;
+            WRLVEC3F  vf;
             glm::vec4 pt = glm::vec4( pcoords[idx].x, pcoords[idx].y, pcoords[idx].z, 1.0 );
             pt = m_current.txmatrix * pt;
             vf.x = pt.x;
@@ -415,8 +410,7 @@ SGNODE* WRL1FACESET::TranslateToSG( SGNODE* aParent, WRL1STATUS* sp )
 
                 break;
 
-            default:
-                break;
+            default: break;
             }
         }
     }

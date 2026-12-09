@@ -130,10 +130,9 @@ KIFACE_BASE& Kiface()
     // This function should never be called.  It is only referenced from
     // EDA_BASE_FRAME::config() and this is only provided to satisfy the linker,
     // not to be actually called.
-    wxFprintf( stderr,
-               wxT( "Unexpected call to Kiface() in kicad/kicad_cli.cpp — a "
-                    "code path is reaching into a kiface stub from the CLI "
-                    "process. Re-run with KICAD_TRACE=KICAD for a backtrace.\n" ) );
+    wxFprintf( stderr, wxT( "Unexpected call to Kiface() in kicad/kicad_cli.cpp — a "
+                            "code path is reaching into a kiface stub from the CLI "
+                            "process. Re-run with KICAD_TRACE=KICAD for a backtrace.\n" ) );
     std::abort();
 }
 
@@ -168,25 +167,25 @@ static CLI::EXPORT_BOM_COMMAND           exportPcbBomCmd{ KIWAY::FACE_PCB };
 static CLI::PCB_EXPORT_DRILL_COMMAND     exportPcbDrillCmd{};
 static CLI::PCB_EXPORT_DXF_COMMAND       exportPcbDxfCmd{};
 static CLI::PCB_EXPORT_3D_COMMAND        exportPcbGlbCmd{ "glb", UTF8STDSTR( _( "Export GLB (binary GLTF)" ) ),
-                                                   JOB_EXPORT_PCB_3D::FORMAT::GLB };
+                                                          JOB_EXPORT_PCB_3D::FORMAT::GLB };
 static CLI::PCB_EXPORT_3D_COMMAND        exportPcbStepCmd{ "step", UTF8STDSTR( _( "Export STEP" ) ),
-                                                    JOB_EXPORT_PCB_3D::FORMAT::STEP };
+                                                           JOB_EXPORT_PCB_3D::FORMAT::STEP };
 static CLI::PCB_EXPORT_3D_COMMAND        exportPcbBrepCmd{ "brep", UTF8STDSTR( _( "Export BREP" ) ),
-                                                    JOB_EXPORT_PCB_3D::FORMAT::BREP };
+                                                           JOB_EXPORT_PCB_3D::FORMAT::BREP };
 static CLI::PCB_EXPORT_3D_COMMAND        exportPcbXaoCmd{ "xao", UTF8STDSTR( _( "Export XAO" ) ),
-                                                   JOB_EXPORT_PCB_3D::FORMAT::XAO };
+                                                          JOB_EXPORT_PCB_3D::FORMAT::XAO };
 static CLI::PCB_EXPORT_3D_COMMAND        exportPcbVrmlCmd{ "vrml", UTF8STDSTR( _( "Export VRML" ) ),
-                                                    JOB_EXPORT_PCB_3D::FORMAT::VRML };
+                                                           JOB_EXPORT_PCB_3D::FORMAT::VRML };
 static CLI::PCB_EXPORT_3D_COMMAND        exportPcbPlyCmd{ "ply", UTF8STDSTR( _( "Export PLY" ) ),
-                                                   JOB_EXPORT_PCB_3D::FORMAT::PLY };
+                                                          JOB_EXPORT_PCB_3D::FORMAT::PLY };
 static CLI::PCB_EXPORT_3D_COMMAND        exportPcbStlCmd{ "stl", UTF8STDSTR( _( "Export STL" ) ),
-                                                   JOB_EXPORT_PCB_3D::FORMAT::STL };
+                                                          JOB_EXPORT_PCB_3D::FORMAT::STL };
 static CLI::PCB_EXPORT_3D_COMMAND        exportPcbStepzCmd{ "stpz", UTF8STDSTR( _( "Export STEPZ" ) ),
-                                                     JOB_EXPORT_PCB_3D::FORMAT::STEPZ };
+                                                            JOB_EXPORT_PCB_3D::FORMAT::STEPZ };
 static CLI::PCB_EXPORT_3D_COMMAND        exportPcbU3DCmd{ "u3d", UTF8STDSTR( _( "Export U3D" ) ),
-                                                   JOB_EXPORT_PCB_3D::FORMAT::U3D };
+                                                          JOB_EXPORT_PCB_3D::FORMAT::U3D };
 static CLI::PCB_EXPORT_3D_COMMAND        exportPcb3DPDFCmd{ "3dpdf", UTF8STDSTR( _( "Export PDF" ) ),
-                                                     JOB_EXPORT_PCB_3D::FORMAT::PDF };
+                                                            JOB_EXPORT_PCB_3D::FORMAT::PDF };
 static CLI::PCB_EXPORT_SVG_COMMAND       exportPcbSvgCmd{};
 static CLI::PCB_EXPORT_PDF_COMMAND       exportPcbPdfCmd{};
 static CLI::PCB_EXPORT_PNG_COMMAND       exportPcbPngCmd{};
@@ -222,7 +221,7 @@ static CLI::EXPORT_ALTIUM_COMMAND        exportFpAltiumCmd{ CLI::EXPORT_ALTIUM_C
 static CLI::PROJECT_EXPORT_COMMAND       exportProjectCmd{};
 static CLI::SCH_EXPORT_NETLIST_COMMAND   exportSchNetlistCmd{};
 static CLI::SCH_EXPORT_PLOT_COMMAND      exportSchDxfCmd{ "dxf", UTF8STDSTR( _( "Export DXF" ) ), SCH_PLOT_FORMAT::DXF,
-                                                     CLI::COMMAND::IO_TYPE::DIRECTORY };
+                                                          CLI::COMMAND::IO_TYPE::DIRECTORY };
 static CLI::SCH_EXPORT_PLOT_COMMAND exportSchHpglCmd{ "hpgl", UTF8STDSTR( _( "Export HPGL" ) ), SCH_PLOT_FORMAT::HPGL,
                                                       CLI::COMMAND::IO_TYPE::DIRECTORY };
 static CLI::SCH_EXPORT_PLOT_COMMAND exportSchPdfCmd{ "pdf", UTF8STDSTR( _( "Export PDF" ) ), SCH_PLOT_FORMAT::PDF,
@@ -238,13 +237,13 @@ static CLI::FP_DIFF_COMMAND         fpDiffCmd{};
 static CLI::FP_EXPORT_COMMAND       fpExportCmd{};
 static CLI::FP_EXPORT_SVG_COMMAND   fpExportSvgCmd{};
 static CLI::FP_UPGRADE_COMMAND      fpUpgradeCmd{};
-static CLI::FP_DOWNGRADE_COMMAND         fpDowngradeCmd{};
+static CLI::FP_DOWNGRADE_COMMAND    fpDowngradeCmd{};
 static CLI::SYM_COMMAND             symCmd{};
 static CLI::SYM_DIFF_COMMAND        symDiffCmd{};
 static CLI::SYM_EXPORT_COMMAND      symExportCmd{};
 static CLI::SYM_EXPORT_SVG_COMMAND  symExportSvgCmd{};
 static CLI::SYM_UPGRADE_COMMAND     symUpgradeCmd{};
-static CLI::SYM_DOWNGRADE_COMMAND        symDowngradeCmd{};
+static CLI::SYM_DOWNGRADE_COMMAND   symDowngradeCmd{};
 static CLI::GERBER_COMMAND          gerberCmd{};
 static CLI::GERBER_CONVERT_COMMAND  gerberConvertCmd{};
 static CLI::GERBER_CONVERT_PNG_COMMAND gerberConvertPngCmd{};
@@ -756,7 +755,6 @@ void PGM_KICAD::OnPgmExit()
         delete GetGitBackend();
         SetGitBackend( nullptr );
     }
-
 }
 
 

@@ -99,8 +99,7 @@ PANEL_GIT_STASHES::PANEL_GIT_STASHES( wxWindow* aParent, GIT_ADVANCED_DIALOG* aD
     m_stashFiles->Bind( wxEVT_LIST_ITEM_ACTIVATED,
                         [this]( wxListEvent& aEvent )
                         {
-                            long sel = m_stashesList->GetNextItem( -1, wxLIST_NEXT_ALL,
-                                                                   wxLIST_STATE_SELECTED );
+                            long     sel = m_stashesList->GetNextItem( -1, wxLIST_NEXT_ALL, wxLIST_STATE_SELECTED );
                             wxString id = stashIdForRow( sel );
 
                             if( !id.IsEmpty() )

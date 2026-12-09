@@ -76,8 +76,10 @@ SPICE_VALUE::SPICE_VALUE( const wxString& aString ) :
     if( aString.IsEmpty() )
         return;
 
-    char      units[8] = { 0, };
-    LOCALE_IO dummy;              // Numeric values must be in "C" locale ('.' decimal separator)
+    char units[8] = {
+        0,
+    };
+    LOCALE_IO dummy; // Numeric values must be in "C" locale ('.' decimal separator)
 
     sscanf( (const char*) aString.c_str(), "%lf%7s", &m_base, units );
 
@@ -100,15 +102,15 @@ SPICE_VALUE::SPICE_VALUE( const wxString& aString ) :
     {
         switch( units[0] )
         {
-            case 'f': m_prefix = PFX_FEMTO; break;
-            case 'p': m_prefix = PFX_PICO; break;
-            case 'n': m_prefix = PFX_NANO; break;
-            case 'u': m_prefix = PFX_MICRO; break;
-            case 'm': m_prefix = PFX_MILI; break;
-            case 'k': m_prefix = PFX_KILO; break;
-            case 'g': m_prefix = PFX_GIGA; break;
-            case 't': m_prefix = PFX_TERA; break;
-            default:  m_prefix = PFX_NONE; break;
+        case 'f': m_prefix = PFX_FEMTO; break;
+        case 'p': m_prefix = PFX_PICO; break;
+        case 'n': m_prefix = PFX_NANO; break;
+        case 'u': m_prefix = PFX_MICRO; break;
+        case 'm': m_prefix = PFX_MILI; break;
+        case 'k': m_prefix = PFX_KILO; break;
+        case 'g': m_prefix = PFX_GIGA; break;
+        case 't': m_prefix = PFX_TERA; break;
+        default: m_prefix = PFX_NONE; break;
         }
     }
 
@@ -120,20 +122,20 @@ void SPICE_VALUE::Normalize()
 {
     while( std::fabs( m_base ) >= 1000.0 )
     {
-        if( m_prefix == PFX_TERA )     // this is the biggest unit available
+        if( m_prefix == PFX_TERA ) // this is the biggest unit available
             break;
 
         m_base *= 0.001;
-        m_prefix = (UNIT_PREFIX)( m_prefix + 3 );
+        m_prefix = (UNIT_PREFIX) ( m_prefix + 3 );
     }
 
     while( m_base != 0.0 && std::fabs( m_base ) < 1.000 )
     {
-        if( m_prefix == PFX_FEMTO )     // this is the smallest unit available
+        if( m_prefix == PFX_FEMTO ) // this is the smallest unit available
             break;
 
         m_base *= 1000.0;
-        m_prefix = (UNIT_PREFIX)( m_prefix - 3 );
+        m_prefix = (UNIT_PREFIX) ( m_prefix - 3 );
     }
 }
 
@@ -143,15 +145,15 @@ wxString spice_prefix( SPICE_VALUE::UNIT_PREFIX aPrefix )
     switch( aPrefix )
     {
     case SPICE_VALUE::PFX_FEMTO: return wxT( "f" );
-    case SPICE_VALUE::PFX_PICO:  return wxT( "p" );
-    case SPICE_VALUE::PFX_NANO:  return wxT( "n" );
+    case SPICE_VALUE::PFX_PICO: return wxT( "p" );
+    case SPICE_VALUE::PFX_NANO: return wxT( "n" );
     case SPICE_VALUE::PFX_MICRO: return wxT( "u" );
-    case SPICE_VALUE::PFX_MILI:  return wxT( "m" );
-    case SPICE_VALUE::PFX_NONE:  return wxEmptyString;
-    case SPICE_VALUE::PFX_KILO:  return wxT( "k" );
-    case SPICE_VALUE::PFX_MEGA:  return wxT( "Meg" );
-    case SPICE_VALUE::PFX_GIGA:  return wxT( "G" );
-    case SPICE_VALUE::PFX_TERA:  return wxT( "T" );
+    case SPICE_VALUE::PFX_MILI: return wxT( "m" );
+    case SPICE_VALUE::PFX_NONE: return wxEmptyString;
+    case SPICE_VALUE::PFX_KILO: return wxT( "k" );
+    case SPICE_VALUE::PFX_MEGA: return wxT( "Meg" );
+    case SPICE_VALUE::PFX_GIGA: return wxT( "G" );
+    case SPICE_VALUE::PFX_TERA: return wxT( "T" );
     }
 
     return wxEmptyString;
@@ -163,15 +165,15 @@ wxString si_prefix( SPICE_VALUE::UNIT_PREFIX aPrefix )
     switch( aPrefix )
     {
     case SPICE_VALUE::PFX_FEMTO: return wxT( "f" );
-    case SPICE_VALUE::PFX_PICO:  return wxT( "p" );
-    case SPICE_VALUE::PFX_NANO:  return wxT( "n" );
+    case SPICE_VALUE::PFX_PICO: return wxT( "p" );
+    case SPICE_VALUE::PFX_NANO: return wxT( "n" );
     case SPICE_VALUE::PFX_MICRO: return wxT( "u" );
-    case SPICE_VALUE::PFX_MILI:  return wxT( "m" );
-    case SPICE_VALUE::PFX_NONE:  return wxEmptyString;
-    case SPICE_VALUE::PFX_KILO:  return wxT( "K" );
-    case SPICE_VALUE::PFX_MEGA:  return wxT( "M" );
-    case SPICE_VALUE::PFX_GIGA:  return wxT( "G" );
-    case SPICE_VALUE::PFX_TERA:  return wxT( "T" );
+    case SPICE_VALUE::PFX_MILI: return wxT( "m" );
+    case SPICE_VALUE::PFX_NONE: return wxEmptyString;
+    case SPICE_VALUE::PFX_KILO: return wxT( "K" );
+    case SPICE_VALUE::PFX_MEGA: return wxT( "M" );
+    case SPICE_VALUE::PFX_GIGA: return wxT( "G" );
+    case SPICE_VALUE::PFX_TERA: return wxT( "T" );
     }
 
     return wxEmptyString;
@@ -191,7 +193,7 @@ SPICE_VALUE::UNIT_PREFIX SPICE_VALUE::ParseSIPrefix( wxChar c )
     case 'M': return SPICE_VALUE::PFX_MEGA;
     case 'G': return SPICE_VALUE::PFX_GIGA;
     case 'T': return SPICE_VALUE::PFX_TERA;
-    default:  return SPICE_VALUE::PFX_NONE;
+    default: return SPICE_VALUE::PFX_NONE;
     }
 }
 
@@ -308,7 +310,7 @@ wxString SPICE_VALUE::ToSpiceString() const
 
 SPICE_VALUE SPICE_VALUE::operator+( const SPICE_VALUE& aOther ) const
 {
-    int prefixDiff = m_prefix - aOther.m_prefix;
+    int         prefixDiff = m_prefix - aOther.m_prefix;
     SPICE_VALUE res;
     res.m_spiceStr = m_spiceStr || aOther.m_spiceStr;
 
@@ -316,7 +318,7 @@ SPICE_VALUE SPICE_VALUE::operator+( const SPICE_VALUE& aOther ) const
     if( prefixDiff > 0 )
     {
         // Switch to the aOther prefix
-        res.m_base =  ( m_base * std::pow( 10, prefixDiff ) ) + aOther.m_base;
+        res.m_base = ( m_base * std::pow( 10, prefixDiff ) ) + aOther.m_base;
         res.m_prefix = aOther.m_prefix;
     }
     else if( prefixDiff < 0 )
@@ -339,7 +341,7 @@ SPICE_VALUE SPICE_VALUE::operator+( const SPICE_VALUE& aOther ) const
 
 SPICE_VALUE SPICE_VALUE::operator-( const SPICE_VALUE& aOther ) const
 {
-    int prefixDiff = m_prefix - aOther.m_prefix;
+    int         prefixDiff = m_prefix - aOther.m_prefix;
     SPICE_VALUE res;
     res.m_spiceStr = m_spiceStr || aOther.m_spiceStr;
 
@@ -370,7 +372,7 @@ SPICE_VALUE SPICE_VALUE::operator-( const SPICE_VALUE& aOther ) const
 
 SPICE_VALUE SPICE_VALUE::operator*( const SPICE_VALUE& aOther ) const
 {
-    SPICE_VALUE res( m_base * aOther.m_base, (UNIT_PREFIX)( m_prefix + aOther.m_prefix ) );
+    SPICE_VALUE res( m_base * aOther.m_base, (UNIT_PREFIX) ( m_prefix + aOther.m_prefix ) );
     res.m_spiceStr = m_spiceStr || aOther.m_spiceStr;
     res.Normalize();
 
@@ -380,7 +382,7 @@ SPICE_VALUE SPICE_VALUE::operator*( const SPICE_VALUE& aOther ) const
 
 SPICE_VALUE SPICE_VALUE::operator/( const SPICE_VALUE& aOther ) const
 {
-    SPICE_VALUE res( m_base / aOther.m_base, (UNIT_PREFIX)( m_prefix - aOther.m_prefix ) );
+    SPICE_VALUE res( m_base / aOther.m_base, (UNIT_PREFIX) ( m_prefix - aOther.m_prefix ) );
     res.m_spiceStr = m_spiceStr || aOther.m_spiceStr;
     res.Normalize();
 
@@ -390,7 +392,7 @@ SPICE_VALUE SPICE_VALUE::operator/( const SPICE_VALUE& aOther ) const
 
 void SPICE_VALUE::StripZeros( wxString& aString )
 {
-    if ( aString.Find( ',' ) >= 0 || aString.Find( '.' ) >= 0 )
+    if( aString.Find( ',' ) >= 0 || aString.Find( '.' ) >= 0 )
     {
         while( aString.EndsWith( '0' ) )
             aString.RemoveLast();
@@ -422,7 +424,7 @@ bool SPICE_VALIDATOR::Validate( wxWindow* aParent )
     // In countries where the decimal separator is not a point, if the user
     // has not used a point, replace the decimal separator by the point, as needed
     // by spice simulator which uses the "C" decimal separator
-    svalue.Replace(",", "." );
+    svalue.Replace( ",", "." );
 
     try
     {
@@ -431,8 +433,7 @@ bool SPICE_VALIDATOR::Validate( wxWindow* aParent )
     }
     catch( ... )
     {
-        DisplayError( aParent, wxString::Format( _( "'%s' is not a valid SPICE value." ),
-                                                 text->GetValue() ) );
+        DisplayError( aParent, wxString::Format( _( "'%s' is not a valid SPICE value." ), text->GetValue() ) );
 
         return false;
     }

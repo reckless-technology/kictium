@@ -51,7 +51,7 @@ using KIGFX::RENDER_SETTINGS;
 // Units (inch/mm for DXF plotter
 enum class DXF_UNITS
 {
-    INCH = 0,   // Do not use MM: it conficts with a Windows header
+    INCH = 0, // Do not use MM: it conficts with a Windows header
     MM = 1
 };
 
@@ -63,9 +63,9 @@ enum class DXF_UNITS
  */
 enum class PLOT_FORMAT
 {
-    UNDEFINED    = -1,
+    UNDEFINED = -1,
     FIRST_FORMAT = 0,
-    HPGL         = FIRST_FORMAT,
+    HPGL = FIRST_FORMAT,
     GERBER,
     POST,
     DXF,
@@ -80,8 +80,8 @@ enum class PLOT_FORMAT
  */
 enum DXF_OUTLINE_MODE
 {
-    SKETCH = 0,     // sketch mode: draw segments outlines only
-    FILLED = 1      // normal mode: solid segments
+    SKETCH = 0, // sketch mode: draw segments outlines only
+    FILLED = 1  // normal mode: solid segments
 };
 
 /**
@@ -108,7 +108,11 @@ enum class PLOT_TEXT_MODE
 class PLOT_PARAMS
 {
 public:
-    virtual DXF_OUTLINE_MODE GetDXFPlotMode() const { wxFAIL; return DXF_OUTLINE_MODE::FILLED; }
+    virtual DXF_OUTLINE_MODE GetDXFPlotMode() const
+    {
+        wxFAIL;
+        return DXF_OUTLINE_MODE::FILLED;
+    }
     virtual PLOT_TEXT_MODE GetTextMode() const { return PLOT_TEXT_MODE::DEFAULT; }
 };
 
@@ -138,8 +142,8 @@ class PLOTTER
 {
 public:
     // These values are used as flag for pen or aperture selection
-    static const int DO_NOT_SET_LINE_WIDTH = -2;    // Skip selection
-    static const int USE_DEFAULT_LINE_WIDTH = -1;   // use the default pen
+    static const int DO_NOT_SET_LINE_WIDTH = -2;  // Skip selection
+    static const int USE_DEFAULT_LINE_WIDTH = -1; // use the default pen
 
     PLOTTER( const PROJECT* aProject = nullptr );
 
@@ -163,13 +167,13 @@ public:
      * @param aColorMode use true to plot in color, false to plot in black and white.
      */
     virtual void SetColorMode( bool aColorMode ) { m_colorMode = aColorMode; }
-    bool GetColorMode() const { return m_colorMode; }
+    bool         GetColorMode() const { return m_colorMode; }
 
-    void SetRenderSettings( RENDER_SETTINGS* aSettings ) { m_renderSettings = aSettings; }
+    void             SetRenderSettings( RENDER_SETTINGS* aSettings ) { m_renderSettings = aSettings; }
     RENDER_SETTINGS* RenderSettings() { return m_renderSettings; }
 
     virtual void SetPageSettings( const PAGE_INFO& aPageSettings ) { m_pageInfo = aPageSettings; }
-    PAGE_INFO& PageSettings() { return m_pageInfo; }
+    PAGE_INFO&   PageSettings() { return m_pageInfo; }
 
     void SetPlotMirrored( bool aMirror ) { m_plotMirror = aMirror; };
     bool GetPlotMirrored() const { return m_plotMirror; }
@@ -181,7 +185,7 @@ public:
      * @param aData is an auxiliary parameter, mainly used in gerber plotter.
      */
     virtual void SetCurrentLineWidth( int width, void* aData = nullptr ) = 0;
-    virtual int GetCurrentLineWidth() const  { return m_currentPenWidth; }
+    virtual int  GetCurrentLineWidth() const { return m_currentPenWidth; }
 
     virtual void SetColor( const COLOR4D& color ) = 0;
 
@@ -197,18 +201,12 @@ public:
      *
      * @param aExtraString is the string to print
      */
-    void AddLineToHeader( const wxString& aExtraString )
-    {
-        m_headerExtraLines.Add( aExtraString );
-    }
+    void AddLineToHeader( const wxString& aExtraString ) { m_headerExtraLines.Add( aExtraString ); }
 
     /**
      * Remove all lines from the list of free lines to print at the beginning of the file
      */
-    void ClearHeaderLinesList()
-    {
-        m_headerExtraLines.Clear();
-    }
+    void ClearHeaderLinesList() { m_headerExtraLines.Clear(); }
 
     /**
      * Set the plot offset and scaling for the current plot
@@ -220,8 +218,7 @@ public:
      * @param aMirror flips the plot in the Y direction (useful for toner
      *                transfers or some kind of film).
      */
-    virtual void SetViewport( const VECTOR2I& aOffset, double aIusPerDecimil,
-                              double aScale, bool aMirror ) = 0;
+    virtual void SetViewport( const VECTOR2I& aOffset, double aIusPerDecimil, double aScale, bool aMirror ) = 0;
 
     /**
      * Sets the list of layers to export to the specified vector.
@@ -291,25 +288,21 @@ public:
     int GetPlotterArcHighDef() const { return m_IUsPerDecimil * 2; }
 
     // Low level primitives
-    virtual void Rect( const VECTOR2I& p1, const VECTOR2I& p2, FILL_T fill, int width,
-                       int aCornerRadius = 0 ) = 0;
+    virtual void Rect( const VECTOR2I& p1, const VECTOR2I& p2, FILL_T fill, int width, int aCornerRadius = 0 ) = 0;
     virtual void Circle( const VECTOR2I& pos, int diametre, FILL_T fill, int width ) = 0;
 
-    virtual void Arc( const VECTOR2D& aStart, const VECTOR2D& aMid, const VECTOR2D& aEnd,
-                      FILL_T aFill, int aWidth );
+    virtual void Arc( const VECTOR2D& aStart, const VECTOR2D& aMid, const VECTOR2D& aEnd, FILL_T aFill, int aWidth );
 
-    virtual void Arc( const VECTOR2D& aCenter, const EDA_ANGLE& aStartAngle,
-                      const EDA_ANGLE& aAngle, double aRadius, FILL_T aFill,
-                      int aWidth );
+    virtual void Arc( const VECTOR2D& aCenter, const EDA_ANGLE& aStartAngle, const EDA_ANGLE& aAngle, double aRadius,
+                      FILL_T aFill, int aWidth );
 
     /**
      * Generic fallback: Cubic Bezier curve rendered as a polyline.
      *
      * In KiCad the bezier curves have 4 control points: start ctrl1 ctrl2 end
      */
-    virtual void BezierCurve( const VECTOR2I& aStart, const VECTOR2I& aControl1,
-                              const VECTOR2I& aControl2, const VECTOR2I& aEnd,
-                              int aTolerance, int aLineThickness );
+    virtual void BezierCurve( const VECTOR2I& aStart, const VECTOR2I& aControl1, const VECTOR2I& aControl2,
+                              const VECTOR2I& aEnd, int aTolerance, int aLineThickness );
 
     /**
      * Moveto/lineto primitive, moves the 'pen' to the specified direction.
@@ -322,15 +315,9 @@ public:
     virtual void PenTo( const VECTOR2I& pos, char plume ) = 0;
 
     // Convenience functions for PenTo
-    void MoveTo( const VECTOR2I& pos )
-    {
-        PenTo( pos, 'U' );
-    }
+    void MoveTo( const VECTOR2I& pos ) { PenTo( pos, 'U' ); }
 
-    void LineTo( const VECTOR2I& pos )
-    {
-        PenTo( pos, 'D' );
-    }
+    void LineTo( const VECTOR2I& pos ) { PenTo( pos, 'D' ); }
 
     void FinishTo( const VECTOR2I& pos )
     {
@@ -352,8 +339,7 @@ public:
      * @param aWidth is the line width.
      * @param aData is an auxiliary info (mainly for gerber format).
      */
-    virtual void PlotPoly( const std::vector<VECTOR2I>& aCornerList, FILL_T aFill, int aWidth,
-                           void* aData ) = 0;
+    virtual void PlotPoly( const std::vector<VECTOR2I>& aCornerList, FILL_T aFill, int aWidth, void* aData ) = 0;
 
     /**
      * Draw a polygon ( filled or not ).
@@ -385,8 +371,8 @@ public:
 
     virtual void ThickArc( const EDA_SHAPE& aArcShape, void* aData, int aWidth );
 
-    virtual void ThickArc( const VECTOR2D& aCentre, const EDA_ANGLE& aStAngle,
-                           const EDA_ANGLE& aAngle, double aRadius, int aWidth, void* aData );
+    virtual void ThickArc( const VECTOR2D& aCentre, const EDA_ANGLE& aStAngle, const EDA_ANGLE& aAngle, double aRadius,
+                           int aWidth, void* aData );
 
     virtual void ThickRect( const VECTOR2I& p1, const VECTOR2I& p2, int width, void* aData );
 
@@ -394,8 +380,8 @@ public:
 
     virtual void FilledCircle( const VECTOR2I& pos, int diametre, void* aData );
 
-    virtual void ThickOval( const VECTOR2I& aPos, const VECTOR2I& aSize, const EDA_ANGLE& aOrient,
-                            int aWidth, void* aData );
+    virtual void ThickOval( const VECTOR2I& aPos, const VECTOR2I& aSize, const EDA_ANGLE& aOrient, int aWidth,
+                            void* aData );
 
     virtual void ThickPoly( const SHAPE_POLY_SET& aPoly, int aWidth, void* aData );
 
@@ -414,8 +400,8 @@ public:
      * @param aPadOrient The rotation of the shape.
      * @param aData an auxiliary info (mainly for gerber format attributes).
      */
-    virtual void FlashPadOval( const VECTOR2I& aPadPos, const VECTOR2I& aSize,
-                               const EDA_ANGLE& aPadOrient, void* aData ) = 0;
+    virtual void FlashPadOval( const VECTOR2I& aPadPos, const VECTOR2I& aSize, const EDA_ANGLE& aPadOrient,
+                               void* aData ) = 0;
 
     /**
      * @param aPadPos Position of the shape (center of the rectangle).
@@ -423,8 +409,8 @@ public:
      * @param aPadOrient The rotation of the shape.
      * @param aData an auxiliary info (mainly for gerber format attributes).
      */
-    virtual void FlashPadRect( const VECTOR2I& aPadPos, const VECTOR2I& aSize,
-                               const EDA_ANGLE& aPadOrient, void* aData ) = 0;
+    virtual void FlashPadRect( const VECTOR2I& aPadPos, const VECTOR2I& aSize, const EDA_ANGLE& aPadOrient,
+                               void* aData ) = 0;
 
     /**
      * @param aPadPos Position of the shape (center of the rectangle.
@@ -433,9 +419,8 @@ public:
      * @param aOrient The rotation of the shape.
      * @param aData an auxiliary info (mainly for gerber format attributes).
      */
-    virtual void FlashPadRoundRect( const VECTOR2I& aPadPos, const VECTOR2I& aSize,
-                                    int aCornerRadius, const EDA_ANGLE& aOrient,
-                                    void* aData ) = 0;
+    virtual void FlashPadRoundRect( const VECTOR2I& aPadPos, const VECTOR2I& aSize, int aCornerRadius,
+                                    const EDA_ANGLE& aOrient, void* aData ) = 0;
 
     /**
      * @param aPadPos Position of the shape.
@@ -444,9 +429,8 @@ public:
      * @param aPolygons the shape as polygon set.
      * @param aData an auxiliary info (mainly for gerber format attributes).
      */
-    virtual void FlashPadCustom( const VECTOR2I& aPadPos, const VECTOR2I& aSize,
-                                 const EDA_ANGLE& aPadOrient, SHAPE_POLY_SET* aPolygons,
-                                 void* aData ) = 0;
+    virtual void FlashPadCustom( const VECTOR2I& aPadPos, const VECTOR2I& aSize, const EDA_ANGLE& aPadOrient,
+                                 SHAPE_POLY_SET* aPolygons, void* aData ) = 0;
 
     /**
      * Flash a trapezoidal pad.
@@ -457,8 +441,8 @@ public:
      * @param aPadOrient is the rotation of the shape.
      * @param aData an auxiliary info (mainly for gerber format attributes).
      */
-    virtual void FlashPadTrapez( const VECTOR2I& aPadPos, const VECTOR2I* aCorners,
-                                 const EDA_ANGLE& aPadOrient, void* aData ) = 0;
+    virtual void FlashPadTrapez( const VECTOR2I& aPadPos, const VECTOR2I* aCorners, const EDA_ANGLE& aPadOrient,
+                                 void* aData ) = 0;
 
     /**
      * Flash a regular polygon. Useful only in Gerber files to flash a regular polygon.
@@ -496,28 +480,14 @@ public:
      * @param aData is a parameter used by some plotters in SetCurrentLineWidth(),
      *              not directly used here.
      */
-    virtual void Text( const VECTOR2I&        aPos,
-                       const COLOR4D&         aColor,
-                       const wxString&        aText,
-                       const EDA_ANGLE&       aOrient,
-                       const VECTOR2I&        aSize,
-                       enum GR_TEXT_H_ALIGN_T aH_justify,
-                       enum GR_TEXT_V_ALIGN_T aV_justify,
-                       int                    aPenWidth,
-                       bool                   aItalic,
-                       bool                   aBold,
-                       bool                   aMultilineAllowed,
-                       KIFONT::FONT*          aFont,
-                       const KIFONT::METRICS& aFontMetrics,
-                       void*                  aData = nullptr );
+    virtual void Text( const VECTOR2I& aPos, const COLOR4D& aColor, const wxString& aText, const EDA_ANGLE& aOrient,
+                       const VECTOR2I& aSize, enum GR_TEXT_H_ALIGN_T aH_justify, enum GR_TEXT_V_ALIGN_T aV_justify,
+                       int aPenWidth, bool aItalic, bool aBold, bool aMultilineAllowed, KIFONT::FONT* aFont,
+                       const KIFONT::METRICS& aFontMetrics, void* aData = nullptr );
 
-    virtual void PlotText( const VECTOR2I&        aPos,
-                           const COLOR4D&         aColor,
-                           const wxString&        aText,
-                           const TEXT_ATTRIBUTES& aAttributes,
-                           KIFONT::FONT*          aFont = nullptr,
-                           const KIFONT::METRICS& aFontMetrics = KIFONT::METRICS::Default(),
-                           void*                  aData = nullptr );
+    virtual void PlotText( const VECTOR2I& aPos, const COLOR4D& aColor, const wxString& aText,
+                           const TEXT_ATTRIBUTES& aAttributes, KIFONT::FONT* aFont = nullptr,
+                           const KIFONT::METRICS& aFontMetrics = KIFONT::METRICS::Default(), void* aData = nullptr );
     /**
      * Create a clickable hyperlink with a rectangular click area
      *
@@ -535,7 +505,8 @@ public:
      * @param aBox is the rectangular click target
      * @param aDestURLs is the target URL
      */
-    virtual void HyperlinkMenu( const BOX2I& aBox [[maybe_unused]], const std::vector<wxString>& aDestURLs [[maybe_unused]] )
+    virtual void HyperlinkMenu( const BOX2I&                 aBox [[maybe_unused]],
+                                const std::vector<wxString>& aDestURLs [[maybe_unused]] )
     {
         // NOP for most plotters.
     }
@@ -591,7 +562,8 @@ public:
         // NOP for most plotters.
     }
 
-    virtual void SetGerberCoordinatesFormat( int aResolution [[maybe_unused]], bool aUseInches [[maybe_unused]] = false )
+    virtual void SetGerberCoordinatesFormat( int  aResolution [[maybe_unused]],
+                                             bool aUseInches [[maybe_unused]] = false )
     {
         // NOP for most plotters. Only for Gerber plotter
     }
@@ -634,7 +606,7 @@ public:
     /**
      * @return the plot offset in IUs, set by SetViewport() and used to plot items.
      */
-    VECTOR2I GetPlotOffsetUserUnits() {return m_plotOffset; }
+    VECTOR2I GetPlotOffsetUserUnits() { return m_plotOffset; }
 
     /**
      * @return the plot scale set by SetViewport().
@@ -653,8 +625,8 @@ protected:
      * usually important in outlines when plotting an arc given by center, radius and angles.
      * Winding direction: counter-clockwise in right-down coordinate system.
      */
-    virtual void polyArc( const VECTOR2D& aCentre, const EDA_ANGLE& aStartAngle,
-                          const EDA_ANGLE& aAngle, double aRadius, FILL_T aFill, int aWidth );
+    virtual void polyArc( const VECTOR2D& aCentre, const EDA_ANGLE& aStartAngle, const EDA_ANGLE& aAngle,
+                          double aRadius, FILL_T aFill, int aWidth );
 
     // These are marker subcomponents
     /**
@@ -721,48 +693,47 @@ protected:
     double GetDashGapLenIU( int aLineWidth ) const;
 
 
-protected:      // variables used in most of plotters:
-
+protected: // variables used in most of plotters:
     /// Plot scale - chosen by the user (even implicitly with 'fit in a4')
-    double           m_plotScale;
+    double m_plotScale;
 
     /* Caller scale (how many IUs in a decimil - always); it's a double
      * because in Eeschema there are 0.1 IUs in a decimil (Eeschema
      * always works in mils internally) while PcbNew can work in decimil
      * or nanometers, so this value would be >= 1 */
-     double           m_IUsPerDecimil;
+    double m_IUsPerDecimil;
 
-    double           m_iuPerDeviceUnit;     // Device scale (from IUs to plotter device units;
-                                            // usually decimils)
-    VECTOR2I         m_plotOffset;          // Plot offset (in IUs)
-    bool             m_plotMirror;          // X axis orientation (SVG)
-                                            // and plot mirrored (only for PS, PDF and SVG)
-    bool             m_mirrorIsHorizontal;  // true to mirror horizontally (else vertically)
-    bool             m_yaxisReversed;       // true if the Y axis is top to bottom (SVG)
+    double m_iuPerDeviceUnit;  // Device scale (from IUs to plotter device units;
+                               // usually decimils)
+    VECTOR2I m_plotOffset;     // Plot offset (in IUs)
+    bool     m_plotMirror;     // X axis orientation (SVG)
+                               // and plot mirrored (only for PS, PDF and SVG)
+    bool m_mirrorIsHorizontal; // true to mirror horizontally (else vertically)
+    bool m_yaxisReversed;      // true if the Y axis is top to bottom (SVG)
 
     /// Output file
-    FILE*            m_outputFile;
+    FILE* m_outputFile;
 
     // Pen handling
-    bool             m_colorMode;           // true to plot in color, otherwise black & white
-    bool             m_negativeMode;        // true to generate a negative image (PS mode mainly)
-    int              m_currentPenWidth;
-    char             m_penState;            // current pen state: 'U', 'D' or 'Z' (see PenTo)
-    VECTOR2I         m_penLastpos;          // last pen position; -1,-1 when pen is at rest
+    bool     m_colorMode;    // true to plot in color, otherwise black & white
+    bool     m_negativeMode; // true to generate a negative image (PS mode mainly)
+    int      m_currentPenWidth;
+    char     m_penState;   // current pen state: 'U', 'D' or 'Z' (see PenTo)
+    VECTOR2I m_penLastpos; // last pen position; -1,-1 when pen is at rest
 
-    wxString         m_creator;
-    wxString         m_filename;
-    wxString         m_title;
-    wxString         m_author;
-    wxString         m_subject;
-    PAGE_INFO        m_pageInfo;
-    VECTOR2I         m_paperSize;           // Paper size in IU - not in mils
+    wxString  m_creator;
+    wxString  m_filename;
+    wxString  m_title;
+    wxString  m_author;
+    wxString  m_subject;
+    PAGE_INFO m_pageInfo;
+    VECTOR2I  m_paperSize; // Paper size in IU - not in mils
 
-    wxArrayString    m_headerExtraLines;    // a set of string to print in header file
+    wxArrayString m_headerExtraLines; // a set of string to print in header file
 
     RENDER_SETTINGS* m_renderSettings;
 
-    const PROJECT*   m_project;
+    const PROJECT*                                 m_project;
     std::vector<std::pair<PCB_LAYER_ID, wxString>> m_layersToExport;
 
     PCB_LAYER_ID m_layer;
@@ -786,4 +757,4 @@ void PlotDrawingSheet( PLOTTER* plotter, const PROJECT* aProject, const TITLE_BL
 wxString GetDefaultPlotExtension( PLOT_FORMAT aFormat );
 
 
-#endif  // PLOT_COMMON_H_
+#endif // PLOT_COMMON_H_

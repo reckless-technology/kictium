@@ -75,7 +75,7 @@ void ANCHOR_DEBUG::SetNearest( const OPT_VECTOR2I& aNearest )
 
 void ANCHOR_DEBUG::ViewDraw( int, VIEW* aView ) const
 {
-    GAL& gal = *aView->GetGAL();
+    GAL&             gal = *aView->GetGAL();
     RENDER_SETTINGS& settings = *aView->GetPainter()->GetSettings();
 
     const COLOR4D textColor = settings.GetLayerColor( LAYER_AUX_ITEMS );

@@ -61,7 +61,10 @@ class SCOPED_FLAGS_CLEANER : public std::unordered_set<EDA_ITEM*>
     EDA_ITEM_FLAGS m_flagsToClear;
 
 public:
-    SCOPED_FLAGS_CLEANER( const EDA_ITEM_FLAGS& aFlagsToClear ) : m_flagsToClear( aFlagsToClear ) {}
+    SCOPED_FLAGS_CLEANER( const EDA_ITEM_FLAGS& aFlagsToClear ) :
+            m_flagsToClear( aFlagsToClear )
+    {
+    }
 
     ~SCOPED_FLAGS_CLEANER()
     {
@@ -108,15 +111,13 @@ static bool closer_to_first( VECTOR2I aRef, VECTOR2I aFirst, VECTOR2I aSecond )
  */
 static VECTOR2I free_end( const PCB_SHAPE* aFirst, const PCB_SHAPE* aSecond )
 {
-    auto gap =
-            [aSecond]( const VECTOR2I& aPt )
-            {
-                return std::min( ( aPt - aSecond->GetStart() ).SquaredEuclideanNorm(),
-                                 ( aPt - aSecond->GetEnd() ).SquaredEuclideanNorm() );
-            };
+    auto gap = [aSecond]( const VECTOR2I& aPt )
+    {
+        return std::min( ( aPt - aSecond->GetStart() ).SquaredEuclideanNorm(),
+                         ( aPt - aSecond->GetEnd() ).SquaredEuclideanNorm() );
+    };
 
-    return gap( aFirst->GetStart() ) <= gap( aFirst->GetEnd() ) ? aFirst->GetEnd()
-                                                                : aFirst->GetStart();
+    return gap( aFirst->GetStart() ) <= gap( aFirst->GetEnd() ) ? aFirst->GetEnd() : aFirst->GetStart();
 }
 
 
@@ -189,19 +190,18 @@ struct PCB_SHAPE_ENDPOINTS_ADAPTOR
 };
 
 using KDTree = nanoflann::KDTreeSingleIndexAdaptor<nanoflann::L2_Simple_Adaptor<double, PCB_SHAPE_ENDPOINTS_ADAPTOR>,
-                                                   PCB_SHAPE_ENDPOINTS_ADAPTOR,
-                                                   2 /* dim */ >;
+                                                   PCB_SHAPE_ENDPOINTS_ADAPTOR, 2 /* dim */>;
 
 static void processClosedShape( PCB_SHAPE* aShape, SHAPE_LINE_CHAIN& aContour,
-                                std::map<std::pair<VECTOR2I, VECTOR2I>, PCB_SHAPE*>& aShapeOwners,
-                                int aErrorMax, bool aAllowUseArcsInPolygons )
+                                std::map<std::pair<VECTOR2I, VECTOR2I>, PCB_SHAPE*>& aShapeOwners, int aErrorMax,
+                                bool aAllowUseArcsInPolygons )
 {
     switch( aShape->GetShape() )
     {
     case SHAPE_T::POLY:
     {
         VECTOR2I prevPt;
-        bool firstPt = true;
+        bool     firstPt = true;
 
         for( auto it = aShape->GetPolyShape().CIterate(); it; it++ )
         {
@@ -211,7 +211,7 @@ static void processClosedShape( PCB_SHAPE* aShape, SHAPE_LINE_CHAIN& aContour,
             if( firstPt )
                 firstPt = false;
             else
-                aShapeOwners[ std::make_pair( prevPt, pt ) ] = aShape;
+                aShapeOwners[std::make_pair( prevPt, pt )] = aShape;
 
             prevPt = pt;
         }
@@ -231,7 +231,7 @@ static void processClosedShape( PCB_SHAPE* aShape, SHAPE_LINE_CHAIN& aContour,
         aContour.SetClosed( true );
 
         for( int ii = 1; ii < aContour.PointCount(); ++ii )
-            aShapeOwners[ std::make_pair( aContour.CPoint( ii-1 ), aContour.CPoint( ii ) ) ] = aShape;
+            aShapeOwners[std::make_pair( aContour.CPoint( ii - 1 ), aContour.CPoint( ii ) )] = aShape;
 
         if( !aAllowUseArcsInPolygons )
             aContour.ClearArcs();
@@ -249,7 +249,7 @@ static void processClosedShape( PCB_SHAPE* aShape, SHAPE_LINE_CHAIN& aContour,
             aContour.Append( poly.Outline( 0 ) );
 
             for( int ii = 1; ii < aContour.PointCount(); ++ii )
-                aShapeOwners[ std::make_pair( aContour.CPoint( ii - 1 ), aContour.CPoint( ii ) ) ] = aShape;
+                aShapeOwners[std::make_pair( aContour.CPoint( ii - 1 ), aContour.CPoint( ii ) )] = aShape;
 
             if( !aAllowUseArcsInPolygons )
                 aContour.ClearArcs();
@@ -259,8 +259,8 @@ static void processClosedShape( PCB_SHAPE* aShape, SHAPE_LINE_CHAIN& aContour,
         }
 
         std::vector<VECTOR2I> pts = aShape->GetRectCorners();
-        VECTOR2I prevPt;
-        bool firstPt = true;
+        VECTOR2I              prevPt;
+        bool                  firstPt = true;
 
         for( const VECTOR2I& pt : pts )
         {
@@ -269,7 +269,7 @@ static void processClosedShape( PCB_SHAPE* aShape, SHAPE_LINE_CHAIN& aContour,
             if( firstPt )
                 firstPt = false;
             else
-                aShapeOwners[ std::make_pair( prevPt, pt ) ] = aShape;
+                aShapeOwners[std::make_pair( prevPt, pt )] = aShape;
 
             prevPt = pt;
         }
@@ -295,14 +295,13 @@ static void processClosedShape( PCB_SHAPE* aShape, SHAPE_LINE_CHAIN& aContour,
 
         break;
     }
-    default:
-        break;
+    default: break;
     }
 }
 
 static void processShapeSegment( PCB_SHAPE* aShape, SHAPE_LINE_CHAIN& aContour, VECTOR2I& aPrevPt,
-                                 std::map<std::pair<VECTOR2I, VECTOR2I>, PCB_SHAPE*>& aShapeOwners,
-                                 int aErrorMax, int aChainingEpsilon, bool aAllowUseArcsInPolygons )
+                                 std::map<std::pair<VECTOR2I, VECTOR2I>, PCB_SHAPE*>& aShapeOwners, int aErrorMax,
+                                 int aChainingEpsilon, bool aAllowUseArcsInPolygons )
 {
     switch( aShape->GetShape() )
     {
@@ -316,7 +315,7 @@ static void processShapeSegment( PCB_SHAPE* aShape, SHAPE_LINE_CHAIN& aContour, 
             nextPt = aShape->GetStart();
 
         aContour.Append( nextPt );
-        aShapeOwners[ std::make_pair( aPrevPt, nextPt ) ] = aShape;
+        aShapeOwners[std::make_pair( aPrevPt, nextPt )] = aShape;
         aPrevPt = nextPt;
         break;
     }
@@ -333,7 +332,7 @@ static void processShapeSegment( PCB_SHAPE* aShape, SHAPE_LINE_CHAIN& aContour, 
             std::swap( pstart, pend );
 
         pstart = aPrevPt;
-        SHAPE_ARC sarc( pstart, pmid, pend, 0 );
+        SHAPE_ARC        sarc( pstart, pmid, pend, 0 );
         SHAPE_LINE_CHAIN arcChain;
         arcChain.Append( sarc, aErrorMax );
 
@@ -341,7 +340,7 @@ static void processShapeSegment( PCB_SHAPE* aShape, SHAPE_LINE_CHAIN& aContour, 
             arcChain.ClearArcs();
 
         for( int ii = 1; ii < arcChain.PointCount(); ++ii )
-            aShapeOwners[ std::make_pair( arcChain.CPoint( ii - 1 ), arcChain.CPoint( ii ) ) ] = aShape;
+            aShapeOwners[std::make_pair( arcChain.CPoint( ii - 1 ), arcChain.CPoint( ii ) )] = aShape;
 
         aContour.Append( arcChain );
         aPrevPt = pend;
@@ -374,7 +373,7 @@ static void processShapeSegment( PCB_SHAPE* aShape, SHAPE_LINE_CHAIN& aContour, 
                     continue;
 
                 aContour.Append( pt );
-                aShapeOwners[ std::make_pair( aPrevPt, pt ) ] = aShape;
+                aShapeOwners[std::make_pair( aPrevPt, pt )] = aShape;
                 aPrevPt = pt;
             }
         }
@@ -386,7 +385,7 @@ static void processShapeSegment( PCB_SHAPE* aShape, SHAPE_LINE_CHAIN& aContour, 
                     continue;
 
                 aContour.Append( pt );
-                aShapeOwners[ std::make_pair( aPrevPt, pt ) ] = aShape;
+                aShapeOwners[std::make_pair( aPrevPt, pt )] = aShape;
                 aPrevPt = pt;
             }
         }
@@ -400,8 +399,7 @@ static void processShapeSegment( PCB_SHAPE* aShape, SHAPE_LINE_CHAIN& aContour, 
         VECTOR2I pend = aShape->GetEnd();
         bool     reverse = false;
 
-        if( !close_enough( aPrevPt, pstart, aChainingEpsilon )
-                && !close_enough( aPrevPt, pend, aChainingEpsilon ) )
+        if( !close_enough( aPrevPt, pstart, aChainingEpsilon ) && !close_enough( aPrevPt, pend, aChainingEpsilon ) )
         {
             return;
         }
@@ -436,8 +434,7 @@ static void processShapeSegment( PCB_SHAPE* aShape, SHAPE_LINE_CHAIN& aContour, 
         aPrevPt = pend;
         break;
     }
-    default:
-        break;
+    default: break;
     }
 }
 
@@ -447,7 +444,7 @@ static std::map<int, std::vector<int>> buildContourHierarchy( const std::vector<
 
     for( size_t ii = 0; ii < aContours.size(); ++ii )
     {
-        if( aContours[ii].PointCount() < 1 )  // malformed/empty SHAPE_LINE_CHAIN
+        if( aContours[ii].PointCount() < 1 ) // malformed/empty SHAPE_LINE_CHAIN
             continue;
 
         VECTOR2I         firstPt = aContours[ii].GetPoint( 0 );
@@ -470,14 +467,14 @@ static std::map<int, std::vector<int>> buildContourHierarchy( const std::vector<
     return contourToParentIndexesMap;
 }
 
-static bool addOutlinesToPolygon( const std::vector<SHAPE_LINE_CHAIN>& aContours,
+static bool addOutlinesToPolygon( const std::vector<SHAPE_LINE_CHAIN>&   aContours,
                                   const std::map<int, std::vector<int>>& aContourHierarchy,
                                   const std::set<int>& aCrossingContours, SHAPE_POLY_SET& aPolygons,
                                   bool aAllowDisjoint, OUTLINE_ERROR_HANDLER* aErrorHandler,
                                   const std::function<PCB_SHAPE*( const SEG& )>& aFetchOwner,
-                                  std::map<int, int>& aContourToOutlineIdxMap )
+                                  std::map<int, int>&                            aContourToOutlineIdxMap )
 {
-    for( const auto& [ contourIndex, parentIndexes ] : aContourHierarchy )
+    for( const auto& [contourIndex, parentIndexes] : aContourHierarchy )
     {
         if( parentIndexes.size() % 2 == 0 )
         {
@@ -491,25 +488,25 @@ static bool addOutlinesToPolygon( const std::vector<SHAPE_LINE_CHAIN>& aContours
                 if( aErrorHandler )
                 {
                     BOARD_ITEM* a = aFetchOwner( aPolygons.Outline( 0 ).GetSegment( 0 ) );
-                    BOARD_ITEM* b = aFetchOwner( aContours[ contourIndex ].GetSegment( 0 ) );
+                    BOARD_ITEM* b = aFetchOwner( aContours[contourIndex].GetSegment( 0 ) );
 
                     if( a && b )
                     {
-                        (*aErrorHandler)( _( "(multiple board outlines not supported)" ), a, b,
-                                          aContours[ contourIndex ].GetPoint( 0 ) );
+                        ( *aErrorHandler )( _( "(multiple board outlines not supported)" ), a, b,
+                                            aContours[contourIndex].GetPoint( 0 ) );
                         return false;
                     }
                 }
             }
 
-            aPolygons.AddOutline( aContours[ contourIndex ] );
-            aContourToOutlineIdxMap[ contourIndex ] = aPolygons.OutlineCount() - 1;
+            aPolygons.AddOutline( aContours[contourIndex] );
+            aContourToOutlineIdxMap[contourIndex] = aPolygons.OutlineCount() - 1;
         }
     }
     return true;
 }
 
-static void addHolesToPolygon( const std::vector<SHAPE_LINE_CHAIN>& aContours,
+static void addHolesToPolygon( const std::vector<SHAPE_LINE_CHAIN>&   aContours,
                                const std::map<int, std::vector<int>>& aContourHierarchy,
                                const std::map<int, int>& aContourToOutlineIdxMap, SHAPE_POLY_SET& aPolygons,
                                bool aAllowUseArcsInPolygons, const std::set<int>& aCrossingContours )
@@ -567,11 +564,11 @@ static void addHolesToPolygon( const std::vector<SHAPE_LINE_CHAIN>& aContours,
 }
 
 static bool checkSelfIntersections( SHAPE_POLY_SET& aPolygons, OUTLINE_ERROR_HANDLER* aErrorHandler,
-                                   const std::function<PCB_SHAPE*(const SEG&)>& aFetchOwner )
+                                    const std::function<PCB_SHAPE*( const SEG& )>& aFetchOwner )
 {
-    bool selfIntersecting = false;
+    bool             selfIntersecting = false;
     std::vector<SEG> segments;
-    size_t total = 0;
+    size_t           total = 0;
 
     for( int ii = 0; ii < aPolygons.OutlineCount(); ++ii )
     {
@@ -622,7 +619,7 @@ static bool checkSelfIntersections( SHAPE_POLY_SET& aPolygons, OUTLINE_ERROR_HAN
                 {
                     BOARD_ITEM* a = aFetchOwner( seg1 );
                     BOARD_ITEM* b = aFetchOwner( seg2 );
-                    (*aErrorHandler)( _( "(self-intersecting)" ), a, b, seg1.A );
+                    ( *aErrorHandler )( _( "(self-intersecting)" ), a, b, seg1.A );
                 }
                 selfIntersecting = true;
             }
@@ -632,7 +629,7 @@ static bool checkSelfIntersections( SHAPE_POLY_SET& aPolygons, OUTLINE_ERROR_HAN
                 {
                     BOARD_ITEM* a = aFetchOwner( seg1 );
                     BOARD_ITEM* b = aFetchOwner( seg2 );
-                    (*aErrorHandler)( _( "(self-intersecting)" ), a, b, *pt );
+                    ( *aErrorHandler )( _( "(self-intersecting)" ), a, b, *pt );
                 }
                 selfIntersecting = true;
             }
@@ -645,8 +642,8 @@ static bool checkSelfIntersections( SHAPE_POLY_SET& aPolygons, OUTLINE_ERROR_HAN
 
 struct CHAIN_NEIGHBOURS
 {
-    PCB_SHAPE* available = nullptr;   ///< nearest unchained
-    PCB_SHAPE* consumed = nullptr;    ///< nearest already chained
+    PCB_SHAPE* available = nullptr; ///< nearest unchained
+    PCB_SHAPE* consumed = nullptr;  ///< nearest already chained
 };
 
 
@@ -733,10 +730,9 @@ static std::set<int> findCrossingContours( const std::vector<SHAPE_LINE_CHAIN>& 
 // aRemaining. Returns true and populates aContour and aOwnerShape only if a closed contour is produced.
 // Used to detect cross-contour intersections of bezier-bounded slots which would otherwise be missed
 // by the closed-shape-only intersection test.
-static bool buildChainedClosedContour( PCB_SHAPE* aStart, std::set<PCB_SHAPE*>& aRemaining,
-                                       const KDTree& aKdTree, const PCB_SHAPE_ENDPOINTS_ADAPTOR& aAdaptor,
-                                       int aErrorMax, int aChainingEpsilon, SHAPE_LINE_CHAIN& aContour,
-                                       PCB_SHAPE*& aOwnerShape )
+static bool buildChainedClosedContour( PCB_SHAPE* aStart, std::set<PCB_SHAPE*>& aRemaining, const KDTree& aKdTree,
+                                       const PCB_SHAPE_ENDPOINTS_ADAPTOR& aAdaptor, int aErrorMax, int aChainingEpsilon,
+                                       SHAPE_LINE_CHAIN& aContour, PCB_SHAPE*& aOwnerShape )
 {
     std::deque<PCB_SHAPE*> chain;
     chain.push_back( aStart );
@@ -750,55 +746,52 @@ static bool buildChainedClosedContour( PCB_SHAPE* aStart, std::set<PCB_SHAPE*>& 
 
     // The KD-tree spans the original openShapes set, so it still returns shapes already consumed by
     // an earlier chain. Filter against aRemaining to avoid accidentally absorbing those into this chain.
-    auto isConsumed =
-            [&]( PCB_SHAPE* aCandidate )
+    auto isConsumed = [&]( PCB_SHAPE* aCandidate )
+    {
+        return !aRemaining.contains( aCandidate ) || visited.contains( aCandidate );
+    };
+
+    auto extendChain = [&]( bool forward )
+    {
+        PCB_SHAPE* curr = forward ? chain.back() : chain.front();
+        VECTOR2I   prev = forward ? backPt : frontPt;
+
+        for( ;; )
+        {
+            CHAIN_NEIGHBOURS next = findNeighbours( curr, prev, aKdTree, aAdaptor, aChainingEpsilon, isConsumed );
+
+            if( next.available )
             {
-                return !aRemaining.contains( aCandidate ) || visited.contains( aCandidate );
-            };
+                visited.insert( next.available );
 
-    auto extendChain =
-            [&]( bool forward )
-            {
-                PCB_SHAPE* curr = forward ? chain.back() : chain.front();
-                VECTOR2I   prev = forward ? backPt : frontPt;
+                if( forward )
+                    chain.push_back( next.available );
+                else
+                    chain.push_front( next.available );
 
-                for( ;; )
-                {
-                    CHAIN_NEIGHBOURS next = findNeighbours( curr, prev, aKdTree, aAdaptor, aChainingEpsilon,
-                                                            isConsumed );
+                if( closer_to_first( prev, next.available->GetStart(), next.available->GetEnd() ) )
+                    prev = next.available->GetEnd();
+                else
+                    prev = next.available->GetStart();
 
-                    if( next.available )
-                    {
-                        visited.insert( next.available );
+                curr = next.available;
+                continue;
+            }
 
-                        if( forward )
-                            chain.push_back( next.available );
-                        else
-                            chain.push_front( next.available );
+            // Match on position, not identity (see doConvertOutlineToPolygon)
+            VECTOR2I chainPt = forward ? frontPt : backPt;
 
-                        if( closer_to_first( prev, next.available->GetStart(), next.available->GetEnd() ) )
-                            prev = next.available->GetEnd();
-                        else
-                            prev = next.available->GetStart();
+            if( chain.size() > 1 && close_enough( prev, chainPt, aChainingEpsilon ) )
+                closed = true;
 
-                        curr = next.available;
-                        continue;
-                    }
+            if( forward )
+                backPt = prev;
+            else
+                frontPt = prev;
 
-                    // Match on position, not identity (see doConvertOutlineToPolygon)
-                    VECTOR2I chainPt = forward ? frontPt : backPt;
-
-                    if( chain.size() > 1 && close_enough( prev, chainPt, aChainingEpsilon ) )
-                        closed = true;
-
-                    if( forward )
-                        backPt = prev;
-                    else
-                        frontPt = prev;
-
-                    break;
-                }
-            };
+            break;
+        }
+    };
 
     extendChain( true );
 
@@ -847,10 +840,9 @@ static bool buildChainedClosedContour( PCB_SHAPE* aStart, std::set<PCB_SHAPE*>& 
 }
 
 
-bool doConvertOutlineToPolygon( std::vector<PCB_SHAPE*>& aShapeList, SHAPE_POLY_SET& aPolygons,
-                                int aErrorMax, int aChainingEpsilon, bool aAllowDisjoint,
-                                OUTLINE_ERROR_HANDLER* aErrorHandler, bool aAllowUseArcsInPolygons,
-                                SCOPED_FLAGS_CLEANER& aCleaner )
+bool doConvertOutlineToPolygon( std::vector<PCB_SHAPE*>& aShapeList, SHAPE_POLY_SET& aPolygons, int aErrorMax,
+                                int aChainingEpsilon, bool aAllowDisjoint, OUTLINE_ERROR_HANDLER* aErrorHandler,
+                                bool aAllowUseArcsInPolygons, SCOPED_FLAGS_CLEANER& aCleaner )
 {
     if( aShapeList.size() == 0 )
         return true;
@@ -869,25 +861,23 @@ bool doConvertOutlineToPolygon( std::vector<PCB_SHAPE*>& aShapeList, SHAPE_POLY_
     // Keep a list of where the various shapes came from
     std::map<std::pair<VECTOR2I, VECTOR2I>, PCB_SHAPE*> shapeOwners;
 
-    auto fetchOwner =
-            [&]( const SEG& seg ) -> PCB_SHAPE*
-            {
-                auto it = shapeOwners.find( std::make_pair( seg.A, seg.B ) );
-                return it == shapeOwners.end() ? nullptr : it->second;
-            };
+    auto fetchOwner = [&]( const SEG& seg ) -> PCB_SHAPE*
+    {
+        auto it = shapeOwners.find( std::make_pair( seg.A, seg.B ) );
+        return it == shapeOwners.end() ? nullptr : it->second;
+    };
 
     std::set<std::pair<PCB_SHAPE*, PCB_SHAPE*>> reportedGaps;
-    std::vector<SHAPE_LINE_CHAIN> contours;
+    std::vector<SHAPE_LINE_CHAIN>               contours;
     contours.reserve( aShapeList.size() );
 
     for( PCB_SHAPE* shape : aShapeList )
         shape->ClearFlags( SKIP_STRUCT );
 
-    auto isConsumed =
-            [&]( PCB_SHAPE* aCandidate )
-            {
-                return ( aCandidate->GetFlags() & SKIP_STRUCT ) != 0;
-            };
+    auto isConsumed = [&]( PCB_SHAPE* aCandidate )
+    {
+        return ( aCandidate->GetFlags() & SKIP_STRUCT ) != 0;
+    };
 
     // Process each shape to build contours
     while( !remaining.empty() )
@@ -908,10 +898,8 @@ bool doConvertOutlineToPolygon( std::vector<PCB_SHAPE*>& aShapeList, SHAPE_POLY_
         currContour.SetWidth( graphic->GetWidth() );
 
         // Handle closed shapes (circles, rects, polygons, ellipses)
-        if( graphic->GetShape() == SHAPE_T::POLY
-            || graphic->GetShape() == SHAPE_T::CIRCLE
-            || graphic->GetShape() == SHAPE_T::RECTANGLE
-            || graphic->GetShape() == SHAPE_T::ELLIPSE )
+        if( graphic->GetShape() == SHAPE_T::POLY || graphic->GetShape() == SHAPE_T::CIRCLE
+            || graphic->GetShape() == SHAPE_T::RECTANGLE || graphic->GetShape() == SHAPE_T::ELLIPSE )
         {
             processClosedShape( graphic, currContour, shapeOwners, aErrorMax, aAllowUseArcsInPolygons );
         }
@@ -925,59 +913,57 @@ bool doConvertOutlineToPolygon( std::vector<PCB_SHAPE*>& aShapeList, SHAPE_POLY_
             VECTOR2I frontPt = graphic->GetStart();
             VECTOR2I backPt = graphic->GetEnd();
 
-            auto extendChain =
-                    [&]( bool forward )
+            auto extendChain = [&]( bool forward )
+            {
+                PCB_SHAPE* curr = forward ? chain.back() : chain.front();
+                VECTOR2I   prev = forward ? backPt : frontPt;
+
+                for( ;; )
+                {
+                    CHAIN_NEIGHBOURS next = findNeighbours( curr, prev, kdTree, adaptor, aChainingEpsilon, isConsumed );
+
+                    if( next.available )
                     {
-                        PCB_SHAPE* curr = forward ? chain.back() : chain.front();
-                        VECTOR2I   prev = forward ? backPt : frontPt;
+                        next.available->SetFlags( SKIP_STRUCT );
+                        aCleaner.insert( next.available );
+                        remaining.erase( next.available );
 
-                        for( ;; )
-                        {
-                            CHAIN_NEIGHBOURS next = findNeighbours( curr, prev, kdTree, adaptor, aChainingEpsilon,
-                                                                    isConsumed );
+                        if( forward )
+                            chain.push_back( next.available );
+                        else
+                            chain.push_front( next.available );
 
-                            if( next.available )
-                            {
-                                next.available->SetFlags( SKIP_STRUCT );
-                                aCleaner.insert( next.available );
-                                remaining.erase( next.available );
+                        if( closer_to_first( prev, next.available->GetStart(), next.available->GetEnd() ) )
+                            prev = next.available->GetEnd();
+                        else
+                            prev = next.available->GetStart();
 
-                                if( forward )
-                                    chain.push_back( next.available );
-                                else
-                                    chain.push_front( next.available );
+                        curr = next.available;
+                        continue;
+                    }
 
-                                if( closer_to_first( prev, next.available->GetStart(), next.available->GetEnd() ) )
-                                    prev = next.available->GetEnd();
-                                else
-                                    prev = next.available->GetStart();
+                    VECTOR2I chainPt = forward ? frontPt : backPt;
 
-                                curr = next.available;
-                                continue;
-                            }
+                    if( chain.size() > 1 && close_enough( prev, chainPt, aChainingEpsilon ) )
+                    {
+                        closed = true;
+                    }
+                    else if( next.consumed )
+                    {
+                        if( aErrorHandler )
+                            ( *aErrorHandler )( _( "(self-intersecting)" ), curr, next.consumed, prev );
 
-                            VECTOR2I chainPt = forward ? frontPt : backPt;
+                        selfIntersecting = true;
+                    }
 
-                            if( chain.size() > 1 && close_enough( prev, chainPt, aChainingEpsilon ) )
-                            {
-                                closed = true;
-                            }
-                            else if( next.consumed )
-                            {
-                                if( aErrorHandler )
-                                    ( *aErrorHandler )( _( "(self-intersecting)" ), curr, next.consumed, prev );
+                    if( forward )
+                        backPt = prev;
+                    else
+                        frontPt = prev;
 
-                                selfIntersecting = true;
-                            }
-
-                            if( forward )
-                                backPt = prev;
-                            else
-                                frontPt = prev;
-
-                            break;
-                        }
-                    };
+                    break;
+                }
+            };
 
             extendChain( true );
 
@@ -1037,8 +1023,8 @@ bool doConvertOutlineToPolygon( std::vector<PCB_SHAPE*>& aShapeList, SHAPE_POLY_
                     {
                         currContour.SetPoint( -1, currContour.CPoint( 0 ) );
 
-                        shapeOwners[ std::make_pair( currContour.CPoints()[currContour.PointCount() - 2],
-                                                     currContour.CLastPoint() ) ] = owner;
+                        shapeOwners[std::make_pair( currContour.CPoints()[currContour.PointCount() - 2],
+                                                    currContour.CLastPoint() )] = owner;
                     }
                 }
 
@@ -1046,57 +1032,55 @@ bool doConvertOutlineToPolygon( std::vector<PCB_SHAPE*>& aShapeList, SHAPE_POLY_
             }
             else
             {
-                auto report_gap =
-                        [&]( const VECTOR2I& pt )
+                auto report_gap = [&]( const VECTOR2I& pt )
+                {
+                    if( !aErrorHandler )
+                        return;
+
+                    const double query_pt[2] = { static_cast<double>( pt.x ), static_cast<double>( pt.y ) };
+
+                    // Both endpoints are in the tree, so over-fetch for a second shape
+                    uint32_t indices[8] = { 0 }; // make gcc quiet
+                    double   dists[8];
+
+                    const size_t found = kdTree.knnSearch( query_pt, 8, indices, dists );
+
+                    if( found == 0 )
+                        return;
+
+                    PCB_SHAPE* shapeA = adaptor.endpoints[indices[0]].second;
+                    PCB_SHAPE* shapeB = shapeA;
+
+                    // A lone shape has no neighbour, so it pairs with itself
+                    for( size_t ii = 1; ii < found; ++ii )
+                    {
+                        if( adaptor.endpoints[indices[ii]].second != shapeA )
                         {
-                            if( !aErrorHandler )
-                                return;
+                            shapeB = adaptor.endpoints[indices[ii]].second;
+                            break;
+                        }
+                    }
 
-                            const double query_pt[2] = { static_cast<double>( pt.x ), static_cast<double>( pt.y ) };
+                    // Avoid reporting the same pair twice
+                    auto key = std::minmax( shapeA, shapeB );
 
-                            // Both endpoints are in the tree, so over-fetch for a second shape
-                            uint32_t indices[8] = { 0 };      // make gcc quiet
-                            double   dists[8];
+                    if( !reportedGaps.insert( key ).second )
+                        return;
 
-                            const size_t found = kdTree.knnSearch( query_pt, 8, indices, dists );
+                    // Find the nearest points between the two shapes and calculate midpoint
+                    std::shared_ptr<SHAPE> effectiveShapeA = shapeA->GetEffectiveShape();
+                    std::shared_ptr<SHAPE> effectiveShapeB = shapeB->GetEffectiveShape();
+                    VECTOR2I               ptA, ptB;
+                    VECTOR2I               midpoint = pt; // fallback to original point
 
-                            if( found == 0 )
-                                return;
+                    if( effectiveShapeA && effectiveShapeB
+                        && effectiveShapeA->NearestPoints( effectiveShapeB.get(), ptA, ptB ) )
+                    {
+                        midpoint = ( ptA + ptB ) / 2;
+                    }
 
-                            PCB_SHAPE* shapeA = adaptor.endpoints[indices[0]].second;
-                            PCB_SHAPE* shapeB = shapeA;
-
-                            // A lone shape has no neighbour, so it pairs with itself
-                            for( size_t ii = 1; ii < found; ++ii )
-                            {
-                                if( adaptor.endpoints[indices[ii]].second != shapeA )
-                                {
-                                    shapeB = adaptor.endpoints[indices[ii]].second;
-                                    break;
-                                }
-                            }
-
-                            // Avoid reporting the same pair twice
-                            auto key = std::minmax( shapeA, shapeB );
-
-                            if( !reportedGaps.insert( key ).second )
-                                return;
-
-                            // Find the nearest points between the two shapes and calculate midpoint
-                            std::shared_ptr<SHAPE> effectiveShapeA = shapeA->GetEffectiveShape();
-                            std::shared_ptr<SHAPE> effectiveShapeB = shapeB->GetEffectiveShape();
-                            VECTOR2I               ptA, ptB;
-                            VECTOR2I               midpoint = pt; // fallback to original point
-
-                            if( effectiveShapeA
-                                && effectiveShapeB
-                                && effectiveShapeA->NearestPoints( effectiveShapeB.get(), ptA, ptB ) )
-                            {
-                                midpoint = ( ptA + ptB ) / 2;
-                            }
-
-                            ( *aErrorHandler )( _( "(not a closed shape)" ), shapeA, shapeB, midpoint );
-                        };
+                    ( *aErrorHandler )( _( "(not a closed shape)" ), shapeA, shapeB, midpoint );
+                };
 
                 report_gap( currContour.CPoint( 0 ) );
                 report_gap( currContour.CLastPoint() );
@@ -1143,22 +1127,22 @@ bool doConvertOutlineToPolygon( std::vector<PCB_SHAPE*>& aShapeList, SHAPE_POLY_
 }
 
 
-bool ConvertOutlineToPolygon( std::vector<PCB_SHAPE*>& aShapeList, SHAPE_POLY_SET& aPolygons,
-                              int aErrorMax, int aChainingEpsilon, bool aAllowDisjoint,
-                              OUTLINE_ERROR_HANDLER* aErrorHandler, bool aAllowUseArcsInPolygons )
+bool ConvertOutlineToPolygon( std::vector<PCB_SHAPE*>& aShapeList, SHAPE_POLY_SET& aPolygons, int aErrorMax,
+                              int aChainingEpsilon, bool aAllowDisjoint, OUTLINE_ERROR_HANDLER* aErrorHandler,
+                              bool aAllowUseArcsInPolygons )
 {
     SCOPED_FLAGS_CLEANER cleaner( SKIP_STRUCT );
 
-    return doConvertOutlineToPolygon( aShapeList, aPolygons, aErrorMax, aChainingEpsilon, aAllowDisjoint,
-                                      aErrorHandler, aAllowUseArcsInPolygons, cleaner );
+    return doConvertOutlineToPolygon( aShapeList, aPolygons, aErrorMax, aChainingEpsilon, aAllowDisjoint, aErrorHandler,
+                                      aAllowUseArcsInPolygons, cleaner );
 }
 
 
 bool TestBoardOutlinesGraphicItems( BOARD* aBoard, int aMinDist, OUTLINE_ERROR_HANDLER* aErrorHandler )
 {
-    bool                success = true;
-    PCB_TYPE_COLLECTOR  items;
-    int                 min_dist = std::max( 0, aMinDist );
+    bool               success = true;
+    PCB_TYPE_COLLECTOR items;
+    int                min_dist = std::max( 0, aMinDist );
 
     // Get all the shapes into 'items', then keep only those on layer == Edge_Cuts.
     items.Collect( aBoard, { PCB_SHAPE_T } );
@@ -1181,7 +1165,7 @@ bool TestBoardOutlinesGraphicItems( BOARD* aBoard, int aMinDist, OUTLINE_ERROR_H
         case SHAPE_T::RECTANGLE:
         {
             VECTOR2I seg = shape->GetEnd() - shape->GetStart();
-            int dim = seg.EuclideanNorm();
+            int      dim = seg.EuclideanNorm();
 
             if( dim <= min_dist )
             {
@@ -1189,8 +1173,8 @@ bool TestBoardOutlinesGraphicItems( BOARD* aBoard, int aMinDist, OUTLINE_ERROR_H
 
                 if( aErrorHandler )
                 {
-                    (*aErrorHandler)( wxString::Format( _( "(rectangle has null or very small size: %d nm)" ), dim ),
-                                      shape, nullptr, shape->GetStart() );
+                    ( *aErrorHandler )( wxString::Format( _( "(rectangle has null or very small size: %d nm)" ), dim ),
+                                        shape, nullptr, shape->GetStart() );
                 }
             }
             break;
@@ -1206,8 +1190,8 @@ bool TestBoardOutlinesGraphicItems( BOARD* aBoard, int aMinDist, OUTLINE_ERROR_H
 
                 if( aErrorHandler )
                 {
-                    (*aErrorHandler)( wxString::Format( _( "(circle has null or very small radius: %d nm)" ), r ),
-                                      shape, nullptr, shape->GetStart() );
+                    ( *aErrorHandler )( wxString::Format( _( "(circle has null or very small radius: %d nm)" ), r ),
+                                        shape, nullptr, shape->GetStart() );
                 }
             }
             break;
@@ -1216,7 +1200,7 @@ bool TestBoardOutlinesGraphicItems( BOARD* aBoard, int aMinDist, OUTLINE_ERROR_H
         case SHAPE_T::SEGMENT:
         {
             VECTOR2I seg = shape->GetEnd() - shape->GetStart();
-            int dim = seg.EuclideanNorm();
+            int      dim = seg.EuclideanNorm();
 
             if( dim <= min_dist )
             {
@@ -1224,12 +1208,12 @@ bool TestBoardOutlinesGraphicItems( BOARD* aBoard, int aMinDist, OUTLINE_ERROR_H
 
                 if( aErrorHandler )
                 {
-                    (*aErrorHandler)( wxString::Format( _( "(segment has null or very small length: %d nm)" ), dim ),
-                                      shape, nullptr, shape->GetStart() );
+                    ( *aErrorHandler )( wxString::Format( _( "(segment has null or very small length: %d nm)" ), dim ),
+                                        shape, nullptr, shape->GetStart() );
                 }
             }
             break;
-            }
+        }
 
         case SHAPE_T::ARC:
         {
@@ -1238,7 +1222,7 @@ bool TestBoardOutlinesGraphicItems( BOARD* aBoard, int aMinDist, OUTLINE_ERROR_H
             VECTOR2I arcMiddle = shape->GetArcMid();
             VECTOR2I seg1 = arcMiddle - shape->GetStart();
             VECTOR2I seg2 = shape->GetEnd() - arcMiddle;
-            int dim = seg1.EuclideanNorm() + seg2.EuclideanNorm();
+            int      dim = seg1.EuclideanNorm() + seg2.EuclideanNorm();
 
             if( dim <= min_dist )
             {
@@ -1246,18 +1230,16 @@ bool TestBoardOutlinesGraphicItems( BOARD* aBoard, int aMinDist, OUTLINE_ERROR_H
 
                 if( aErrorHandler )
                 {
-                    (*aErrorHandler)( wxString::Format( _( "(arc has null or very small size: %d nm)" ), dim ),
-                                      shape, nullptr, shape->GetStart() );
+                    ( *aErrorHandler )( wxString::Format( _( "(arc has null or very small size: %d nm)" ), dim ), shape,
+                                        nullptr, shape->GetStart() );
                 }
             }
             break;
-            }
+        }
 
-        case SHAPE_T::POLY:
-            break;
+        case SHAPE_T::POLY: break;
 
-        case SHAPE_T::BEZIER:
-            break;
+        case SHAPE_T::BEZIER: break;
 
         case SHAPE_T::ELLIPSE:
         case SHAPE_T::ELLIPSE_ARC:
@@ -1280,9 +1262,7 @@ bool TestBoardOutlinesGraphicItems( BOARD* aBoard, int aMinDist, OUTLINE_ERROR_H
             break;
         }
 
-        default:
-            UNIMPLEMENTED_FOR( shape->SHAPE_T_asString() );
-            return false;
+        default: UNIMPLEMENTED_FOR( shape->SHAPE_T_asString() ); return false;
         }
     }
 
@@ -1293,10 +1273,8 @@ bool TestBoardOutlinesGraphicItems( BOARD* aBoard, int aMinDist, OUTLINE_ERROR_H
 
     for( PCB_SHAPE* shape : shapeList )
     {
-        if( shape->GetShape() == SHAPE_T::POLY
-            || shape->GetShape() == SHAPE_T::CIRCLE
-            || shape->GetShape() == SHAPE_T::RECTANGLE
-            || shape->GetShape() == SHAPE_T::ELLIPSE )
+        if( shape->GetShape() == SHAPE_T::POLY || shape->GetShape() == SHAPE_T::CIRCLE
+            || shape->GetShape() == SHAPE_T::RECTANGLE || shape->GetShape() == SHAPE_T::ELLIPSE )
         {
             SHAPE_LINE_CHAIN                                    contour;
             std::map<std::pair<VECTOR2I, VECTOR2I>, PCB_SHAPE*> shapeOwners;
@@ -1304,10 +1282,8 @@ bool TestBoardOutlinesGraphicItems( BOARD* aBoard, int aMinDist, OUTLINE_ERROR_H
             processClosedShape( shape, contour, shapeOwners, shape->GetMaxError(), true );
             closedContours.emplace_back( shape, std::move( contour ) );
         }
-        else if( shape->GetShape() == SHAPE_T::SEGMENT
-                 || shape->GetShape() == SHAPE_T::ARC
-                 || shape->GetShape() == SHAPE_T::BEZIER
-                 || shape->GetShape() == SHAPE_T::ELLIPSE_ARC )
+        else if( shape->GetShape() == SHAPE_T::SEGMENT || shape->GetShape() == SHAPE_T::ARC
+                 || shape->GetShape() == SHAPE_T::BEZIER || shape->GetShape() == SHAPE_T::ELLIPSE_ARC )
         {
             openShapes.insert( shape );
         }
@@ -1330,8 +1306,8 @@ bool TestBoardOutlinesGraphicItems( BOARD* aBoard, int aMinDist, OUTLINE_ERROR_H
             SHAPE_LINE_CHAIN contour;
             PCB_SHAPE*       owner = nullptr;
 
-            if( buildChainedClosedContour( start, openShapes, kdTree, adaptor, maxError, chainingEpsilon,
-                                           contour, owner ) )
+            if( buildChainedClosedContour( start, openShapes, kdTree, adaptor, maxError, chainingEpsilon, contour,
+                                           owner ) )
             {
                 closedContours.emplace_back( owner, std::move( contour ) );
             }
@@ -1385,9 +1361,9 @@ bool TestBoardOutlinesGraphicItems( BOARD* aBoard, int aMinDist, OUTLINE_ERROR_H
 }
 
 
-bool BuildBoardPolygonOutlines( BOARD* aBoard, SHAPE_POLY_SET& aOutlines, int aErrorMax,
-                                int aChainingEpsilon, bool aInferOutlineIfNecessary,
-                                OUTLINE_ERROR_HANDLER* aErrorHandler, bool aAllowUseArcsInPolygons )
+bool BuildBoardPolygonOutlines( BOARD* aBoard, SHAPE_POLY_SET& aOutlines, int aErrorMax, int aChainingEpsilon,
+                                bool aInferOutlineIfNecessary, OUTLINE_ERROR_HANDLER* aErrorHandler,
+                                bool aAllowUseArcsInPolygons )
 {
     PCB_TYPE_COLLECTOR items;
     SHAPE_POLY_SET     fpHoles;
@@ -1419,12 +1395,10 @@ bool BuildBoardPolygonOutlines( BOARD* aBoard, SHAPE_POLY_SET& aOutlines, int aE
         if( !fpSegList.empty() )
         {
             SHAPE_POLY_SET fpOutlines;
-            success = doConvertOutlineToPolygon( fpSegList, fpOutlines, aErrorMax, aChainingEpsilon,
-                                                 false,
+            success = doConvertOutlineToPolygon( fpSegList, fpOutlines, aErrorMax, aChainingEpsilon, false,
                                                  nullptr, // don't report errors here; the second pass also
                                                           // gets an opportunity to use these segments
-                                                 aAllowUseArcsInPolygons,
-                                                 cleaner );
+                                                 aAllowUseArcsInPolygons, cleaner );
 
             // Test to see if we should make holes or outlines.  Holes are made if the footprint
             // has copper outside of a single, closed outline.  If there are multiple outlines,
@@ -1462,8 +1436,8 @@ bool BuildBoardPolygonOutlines( BOARD* aBoard, SHAPE_POLY_SET& aOutlines, int aE
 
     if( segList.size() )
     {
-        success = doConvertOutlineToPolygon( segList, aOutlines, aErrorMax, aChainingEpsilon, true,
-                                             aErrorHandler, aAllowUseArcsInPolygons, cleaner );
+        success = doConvertOutlineToPolygon( segList, aOutlines, aErrorMax, aChainingEpsilon, true, aErrorHandler,
+                                             aAllowUseArcsInPolygons, cleaner );
     }
 
     if( ( !success || !aOutlines.OutlineCount() ) && aInferOutlineIfNecessary )
@@ -1563,8 +1537,7 @@ void buildBoardBoundingBoxPoly( const BOARD* aBoard, SHAPE_POLY_SET& aOutline )
 }
 
 
-VECTOR2I projectPointOnSegment( const VECTOR2I& aEndPoint, const SHAPE_POLY_SET& aOutline,
-        int aOutlineNum = 0 )
+VECTOR2I projectPointOnSegment( const VECTOR2I& aEndPoint, const SHAPE_POLY_SET& aOutline, int aOutlineNum = 0 )
 {
     int      minDistance = -1;
     VECTOR2I projPoint;
@@ -1572,12 +1545,12 @@ VECTOR2I projectPointOnSegment( const VECTOR2I& aEndPoint, const SHAPE_POLY_SET&
     for( auto it = aOutline.CIterateSegments( aOutlineNum ); it; it++ )
     {
         auto seg = it.Get();
-        int dis = seg.Distance( aEndPoint );
+        int  dis = seg.Distance( aEndPoint );
 
         if( minDistance < 0 || ( dis < minDistance ) )
         {
             minDistance = dis;
-            projPoint   = seg.NearestPoint( aEndPoint );
+            projPoint = seg.NearestPoint( aEndPoint );
         }
     }
 
@@ -1618,16 +1591,16 @@ int findEndSegments( SHAPE_LINE_CHAIN& aChain, SEG& aStartSeg, SEG& aEndSeg )
         if( foundSegs == 0 )
         {
             // The first segment we encounter is the "start" segment
-            wxLogTrace( traceBoardOutline, wxT( "Found start segment: (%d, %d)-(%d, %d)" ),
-                        seg.A.x, seg.A.y, seg.B.x, seg.B.y );
+            wxLogTrace( traceBoardOutline, wxT( "Found start segment: (%d, %d)-(%d, %d)" ), seg.A.x, seg.A.y, seg.B.x,
+                        seg.B.y );
             aStartSeg = seg;
             foundSegs++;
         }
         else
         {
             // Once we find both start and end, we can stop
-            wxLogTrace( traceBoardOutline, wxT( "Found end segment: (%d, %d)-(%d, %d)" ),
-                        seg.A.x, seg.A.y, seg.B.x, seg.B.y );
+            wxLogTrace( traceBoardOutline, wxT( "Found end segment: (%d, %d)-(%d, %d)" ), seg.A.x, seg.A.y, seg.B.x,
+                        seg.B.y );
             aEndSeg = seg;
             foundSegs++;
             break;
@@ -1638,8 +1611,8 @@ int findEndSegments( SHAPE_LINE_CHAIN& aChain, SEG& aStartSeg, SEG& aEndSeg )
 }
 
 
-bool BuildFootprintPolygonOutlines( BOARD* aBoard, SHAPE_POLY_SET& aOutlines, int aErrorMax,
-                                    int aChainingEpsilon, OUTLINE_ERROR_HANDLER* aErrorHandler )
+bool BuildFootprintPolygonOutlines( BOARD* aBoard, SHAPE_POLY_SET& aOutlines, int aErrorMax, int aChainingEpsilon,
+                                    OUTLINE_ERROR_HANDLER* aErrorHandler )
 
 {
     FOOTPRINT* footprint = aBoard->GetFirstFootprint();
@@ -1671,8 +1644,8 @@ bool BuildFootprintPolygonOutlines( BOARD* aBoard, SHAPE_POLY_SET& aOutlines, in
 
     if( !segList.empty() )
     {
-        success = doConvertOutlineToPolygon( segList, outlines, aErrorMax, aChainingEpsilon, true,
-                                             aErrorHandler, false, cleaner );
+        success = doConvertOutlineToPolygon( segList, outlines, aErrorMax, aChainingEpsilon, true, aErrorHandler, false,
+                                             cleaner );
     }
 
     // A closed outline was found on Edge_Cuts
@@ -1755,7 +1728,7 @@ bool BuildFootprintPolygonOutlines( BOARD* aBoard, SHAPE_POLY_SET& aOutlines, in
 
         // Treat the open polys as the board edge
         SHAPE_LINE_CHAIN chain = openChains[0];
-        SHAPE_LINE_CHAIN rect  = bbox.Outline( 0 );
+        SHAPE_LINE_CHAIN rect = bbox.Outline( 0 );
 
         // We know the outline chain is open, so set to non-closed to get better segment count
         chain.SetClosed( false );

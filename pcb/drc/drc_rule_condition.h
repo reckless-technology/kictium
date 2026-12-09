@@ -34,12 +34,12 @@ public:
     DRC_RULE_CONDITION( const wxString& aExpression = "" );
     ~DRC_RULE_CONDITION();
 
-    bool EvaluateFor( const BOARD_ITEM* aItemA, const BOARD_ITEM* aItemB, int aConstraint,
-                      PCB_LAYER_ID aLayer, REPORTER* aReporter = nullptr );
+    bool EvaluateFor( const BOARD_ITEM* aItemA, const BOARD_ITEM* aItemB, int aConstraint, PCB_LAYER_ID aLayer,
+                      REPORTER* aReporter = nullptr );
 
     bool Compile( REPORTER* aReporter, int aSourceLine = 0, int aSourceOffset = 0 );
 
-    void SetExpression( const wxString& aExpression ) { m_expression = aExpression; }
+    void     SetExpression( const wxString& aExpression ) { m_expression = aExpression; }
     wxString GetExpression() const { return m_expression; }
 
     bool HasGeometryDependentFunctions() const;

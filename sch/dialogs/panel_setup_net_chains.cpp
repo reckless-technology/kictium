@@ -79,31 +79,32 @@ PANEL_SETUP_NET_CHAINS::PANEL_SETUP_NET_CHAINS( wxWindow* aParent, SCH_EDIT_FRAM
     m_deleteClassButton->SetBitmap( KiBitmapBundle( BITMAPS::small_trash ) );
 
     m_chainsGrid->Bind( wxEVT_GRID_CELL_CHANGED,
-            [this]( wxGridEvent& evt )
-            {
-                if( evt.GetCol() == COL_NAME )
-                {
-                    wxString val = m_chainsGrid->GetCellValue( evt.GetRow(), COL_NAME );
+                        [this]( wxGridEvent& evt )
+                        {
+                            if( evt.GetCol() == COL_NAME )
+                            {
+                                wxString val = m_chainsGrid->GetCellValue( evt.GetRow(), COL_NAME );
 
-                    if( !SCH_NETCHAIN::IsValidName( val ) )
-                    {
-                        wxMessageBox( wxString::Format( _( "Name '%s' contains invalid characters." ), val ),
-                                      _( "Net Chains" ), wxOK | wxICON_ERROR, this );
-                        m_chainsGrid->SetCellValue( evt.GetRow(), COL_NAME, evt.GetString() );
-                        return;
-                    }
+                                if( !SCH_NETCHAIN::IsValidName( val ) )
+                                {
+                                    wxMessageBox(
+                                            wxString::Format( _( "Name '%s' contains invalid characters." ), val ),
+                                            _( "Net Chains" ), wxOK | wxICON_ERROR, this );
+                                    m_chainsGrid->SetCellValue( evt.GetRow(), COL_NAME, evt.GetString() );
+                                    return;
+                                }
 
-                    int gridRow = evt.GetRow();
+                                int gridRow = evt.GetRow();
 
-                    if( gridRow >= 0 && gridRow < static_cast<int>( m_gridToChainIdx.size() ) )
-                    {
-                        int dataIdx = m_gridToChainIdx[gridRow];
+                                if( gridRow >= 0 && gridRow < static_cast<int>( m_gridToChainIdx.size() ) )
+                                {
+                                    int dataIdx = m_gridToChainIdx[gridRow];
 
-                        if( dataIdx >= 0 && dataIdx < static_cast<int>( m_chainRows.size() ) )
-                            m_chainRows[dataIdx].newName = val;
-                    }
-                }
-            } );
+                                    if( dataIdx >= 0 && dataIdx < static_cast<int>( m_chainRows.size() ) )
+                                        m_chainRows[dataIdx].newName = val;
+                                }
+                            }
+                        } );
 }
 
 
@@ -134,12 +135,12 @@ void PANEL_SETUP_NET_CHAINS::loadFromModel()
             continue;
 
         CHAIN_ROW row;
-        row.origName    = chain->GetName();
-        row.newName     = row.origName;
-        row.newColor    = chain->GetColor();
+        row.origName = chain->GetName();
+        row.newName = row.origName;
+        row.newColor = chain->GetColor();
         row.newNetClass = chain->GetNetClass();
-        row.livePtr     = chain.get();
-        row.memberNets  = chain->GetNets();
+        row.livePtr = chain.get();
+        row.memberNets = chain->GetNets();
 
         auto it = chainToClass.find( row.origName );
 
@@ -162,7 +163,7 @@ void PANEL_SETUP_NET_CHAINS::loadFromModel()
     {
         CLASS_ROW row;
         row.origName = cn;
-        row.newName  = cn;
+        row.newName = cn;
         m_classRows.push_back( std::move( row ) );
     }
 }
@@ -249,8 +250,7 @@ void PANEL_SETUP_NET_CHAINS::rebuildChainsGrid()
     }
 
     int sel = selectedChainRow();
-    int dataIdx = ( sel >= 0 && sel < (int) m_gridToChainIdx.size() ) ? m_gridToChainIdx[sel]
-                                                                      : -1;
+    int dataIdx = ( sel >= 0 && sel < (int) m_gridToChainIdx.size() ) ? m_gridToChainIdx[sel] : -1;
 
     updateMembersDetail( dataIdx );
 }
@@ -278,7 +278,7 @@ void PANEL_SETUP_NET_CHAINS::rebuildClassesGrid()
     for( size_t i = 0; i < m_classRows.size(); ++i )
     {
         const CLASS_ROW& row = m_classRows[i];
-        int              r   = static_cast<int>( i );
+        int              r = static_cast<int>( i );
 
         m_classesGrid->SetCellValue( r, CLASS_COL_NAME, row.newName );
         m_classesGrid->SetCellValue( r, CLASS_COL_MEMBERS, wxString::Format( wxT( "%d" ), memberCount[row.newName] ) );
@@ -571,8 +571,6 @@ int PANEL_SETUP_NET_CHAINS::selectedClassRow() const
 }
 
 
-
-
 bool PANEL_SETUP_NET_CHAINS::nameInChainGridAlready( const wxString& aName, int aExceptRow ) const
 {
     for( int i = 0; i < (int) m_chainRows.size(); ++i )
@@ -618,8 +616,9 @@ void PANEL_SETUP_NET_CHAINS::OnDeleteChainClicked( wxCommandEvent& )
 
     CHAIN_ROW& row = m_chainRows[m_gridToChainIdx[gridRow]];
 
-    if( wxMessageBox( wxString::Format( _( "Delete net chain '%s'?" ), row.newName ),
-                      _( "Delete Net Chain" ), wxYES_NO | wxICON_QUESTION, this ) != wxYES )
+    if( wxMessageBox( wxString::Format( _( "Delete net chain '%s'?" ), row.newName ), _( "Delete Net Chain" ),
+                      wxYES_NO | wxICON_QUESTION, this )
+        != wxYES )
     {
         return;
     }
@@ -633,8 +632,7 @@ void PANEL_SETUP_NET_CHAINS::OnDeleteChainClicked( wxCommandEvent& )
 void PANEL_SETUP_NET_CHAINS::OnChainGridSelectionChanged( wxGridEvent& aEvent )
 {
     int gridRow = aEvent.GetRow();
-    int dataIdx = ( gridRow >= 0 && gridRow < (int) m_gridToChainIdx.size() ) ? m_gridToChainIdx[gridRow]
-                                                                              : -1;
+    int dataIdx = ( gridRow >= 0 && gridRow < (int) m_gridToChainIdx.size() ) ? m_gridToChainIdx[gridRow] : -1;
 
     updateMembersDetail( dataIdx );
     aEvent.Skip();
@@ -653,10 +651,8 @@ void PANEL_SETUP_NET_CHAINS::updateMembersDetail( int aRow )
 
     const CHAIN_ROW& row = m_chainRows[aRow];
 
-    wxString label = row.newName.IsEmpty() ? wxString::Format( _( "Member Nets (%zu)" ),
-                                                               row.memberNets.size() )
-                                           : wxString::Format( _( "Member Nets \u2014 %s (%zu)" ),
-                                                               row.newName,
+    wxString label = row.newName.IsEmpty() ? wxString::Format( _( "Member Nets (%zu)" ), row.memberNets.size() )
+                                           : wxString::Format( _( "Member Nets \u2014 %s (%zu)" ), row.newName,
                                                                row.memberNets.size() );
 
     m_membersLabel->SetLabel( label );
@@ -683,14 +679,13 @@ void PANEL_SETUP_NET_CHAINS::OnClassAddClicked( wxCommandEvent& )
 
     if( name.IsEmpty() || nameInClassGridAlready( name, -1 ) )
     {
-        wxMessageBox( _( "That class name is empty or already in use." ), _( "Add Class" ), wxOK | wxICON_ERROR,
-                      this );
+        wxMessageBox( _( "That class name is empty or already in use." ), _( "Add Class" ), wxOK | wxICON_ERROR, this );
         return;
     }
 
     CLASS_ROW row;
     row.origName = wxEmptyString;
-    row.newName  = name;
+    row.newName = name;
     m_classRows.push_back( std::move( row ) );
 
     rebuildClassesGrid();
@@ -748,7 +743,8 @@ void PANEL_SETUP_NET_CHAINS::OnClassDeleteClicked( wxCommandEvent& )
     if( wxMessageBox( wxString::Format( _( "Delete net chain class '%s'?  Chains assigned to it "
                                            "will become unclassified." ),
                                         row.newName ),
-                      _( "Delete Class" ), wxYES_NO | wxICON_QUESTION, this ) != wxYES )
+                      _( "Delete Class" ), wxYES_NO | wxICON_QUESTION, this )
+        != wxYES )
     {
         return;
     }

@@ -59,13 +59,9 @@ CLI::PCB_EXPORT_SVG_COMMAND::PCB_EXPORT_SVG_COMMAND() :
             .help( UTF8STDSTR( _( "Color theme to use (will default to PCB editor settings)" ) ) )
             .metavar( "THEME_NAME" );
 
-    m_argParser.add_argument( ARG_NEGATIVE_SHORT, ARG_NEGATIVE )
-            .help( UTF8STDSTR( _( ARG_NEGATIVE_DESC ) ) )
-            .flag();
+    m_argParser.add_argument( ARG_NEGATIVE_SHORT, ARG_NEGATIVE ).help( UTF8STDSTR( _( ARG_NEGATIVE_DESC ) ) ).flag();
 
-    m_argParser.add_argument( ARG_BLACKANDWHITE )
-            .help( UTF8STDSTR( _( ARG_BLACKANDWHITE_DESC ) ) )
-            .flag();
+    m_argParser.add_argument( ARG_BLACKANDWHITE ).help( UTF8STDSTR( _( ARG_BLACKANDWHITE_DESC ) ) ).flag();
 
     m_argParser.add_argument( "--sp", ARG_SKETCH_PADS_ON_FAB_LAYERS )
             .help( UTF8STDSTR( _( ARG_SKETCH_PADS_ON_FAB_LAYERS_DESC ) ) )
@@ -89,18 +85,14 @@ CLI::PCB_EXPORT_SVG_COMMAND::PCB_EXPORT_SVG_COMMAND() :
 
     m_argParser.add_argument( ARG_PAGE_SIZE )
             .help( UTF8STDSTR( _( "Set page sizing mode (0 = page with frame and title block, 1 = "
-                                "current page size, 2 = board area only)" ) ) )
+                                  "current page size, 2 = board area only)" ) ) )
             .scan<'i', int>()
             .default_value( 0 )
             .metavar( "MODE" );
 
-    m_argParser.add_argument( ARG_FIT_PAGE_TO_BOARD )
-            .help( UTF8STDSTR( _( "Fit the page to the board" ) ) )
-            .flag();
+    m_argParser.add_argument( ARG_FIT_PAGE_TO_BOARD ).help( UTF8STDSTR( _( "Fit the page to the board" ) ) ).flag();
 
-    m_argParser.add_argument( ARG_EXCLUDE_DRAWING_SHEET )
-            .help( UTF8STDSTR( _( "No drawing sheet" ) ) )
-            .flag();
+    m_argParser.add_argument( ARG_EXCLUDE_DRAWING_SHEET ).help( UTF8STDSTR( _( "No drawing sheet" ) ) ).flag();
 
     m_argParser.add_argument( ARG_DRILL_SHAPE_OPTION )
             .help( UTF8STDSTR( _( ARG_DRILL_SHAPE_OPTION_DESC ) ) )
@@ -109,10 +101,9 @@ CLI::PCB_EXPORT_SVG_COMMAND::PCB_EXPORT_SVG_COMMAND() :
             .metavar( "SHAPE_OPTION" );
 
     m_argParser.add_argument( ARG_MODE_SINGLE )
-            .help( UTF8STDSTR(
-                    _( "Generates a single file with the output arg path acting as the complete "
-                       "directory and filename path. COMMON_LAYER_LIST does not function in this "
-                       "mode. Instead LAYER_LIST controls all layers plotted." ) ) )
+            .help( UTF8STDSTR( _( "Generates a single file with the output arg path acting as the complete "
+                                  "directory and filename path. COMMON_LAYER_LIST does not function in this "
+                                  "mode. Instead LAYER_LIST controls all layers plotted." ) ) )
             .flag();
 
     m_argParser.add_argument( ARG_MODE_MULTI )
@@ -127,9 +118,7 @@ CLI::PCB_EXPORT_SVG_COMMAND::PCB_EXPORT_SVG_COMMAND() :
             .default_value( 1.0 )
             .metavar( "SCALE" );
 
-    m_argParser.add_argument( ARG_CHECK_ZONES )
-            .help( UTF8STDSTR( _( ARG_CHECK_ZONES_DESC ) ) )
-            .flag();
+    m_argParser.add_argument( ARG_CHECK_ZONES ).help( UTF8STDSTR( _( ARG_CHECK_ZONES_DESC ) ) ).flag();
 
     addVariantsArg();
 }
@@ -202,8 +191,7 @@ int CLI::PCB_EXPORT_SVG_COMMAND::doPerform( KIWAY& aKiway )
                    _( "This command has deprecated behavior as of KiCad 9.0, the default behavior "
                       "of this command will change in a future release." ) );
 
-        wxFprintf( stdout, wxT( "\033[33;1m%s\033[0m\n" ),
-                   _( "The new behavior will match --mode-multi" ) );
+        wxFprintf( stdout, wxT( "\033[33;1m%s\033[0m\n" ), _( "The new behavior will match --mode-multi" ) );
     }
 
     return aKiway.ProcessJob( KIWAY::FACE_PCB, svgJob.get() );

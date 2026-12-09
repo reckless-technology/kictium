@@ -81,8 +81,7 @@ static void check_plan( const BACKANNOTATE_UNIT_SWAP_PLAN& aPlan, bool aMappingO
 // aExpectedUnits = rearranged list of which units positions the swapping should apply, e.g. if you
 // swapped 1 and 2 in the candidates list, and the original units were { 1, 2 }, then the expected units would be { 2, 1 }.
 static void check_final_units( const std::vector<BACKANNOTATE_UNIT_SWAP_CANDIDATE>& aCandidates,
-                               const BACKANNOTATE_UNIT_SWAP_PLAN&                    aPlan,
-                               std::initializer_list<int>                            aExpectedUnits )
+                               const BACKANNOTATE_UNIT_SWAP_PLAN& aPlan, std::initializer_list<int> aExpectedUnits )
 {
     std::vector<int> finalUnits;
 
@@ -161,18 +160,17 @@ BOOST_AUTO_TEST_SUITE( BackannotateUnitSwapPlanner )
 
 BOOST_AUTO_TEST_CASE( BackannotateUnitSwapPlanner_DetectsIdentityMapping )
 {
-    std::vector<BACKANNOTATE_UNIT_SWAP_CANDIDATE> candidates =
-    {
-        make_candidate( "U1A", 1, { "1", "2", "3" },
-                        { { "1", "Aout" }, { "2", "Net-(U1A--)" }, { "3", "A+" } } ),
-        make_candidate( "U1B", 2, { "5", "6", "7" },
-                        { { "5", "B+" }, { "6", "B-" }, { "7", "Bout" } } )
+    std::vector<BACKANNOTATE_UNIT_SWAP_CANDIDATE> candidates = {
+        make_candidate( "U1A", 1, { "1", "2", "3" }, { { "1", "Aout" }, { "2", "Net-(U1A--)" }, { "3", "A+" } } ),
+        make_candidate( "U1B", 2, { "5", "6", "7" }, { { "5", "B+" }, { "6", "B-" }, { "7", "Bout" } } )
     };
 
-    BACKANNOTATE_UNIT_SWAP_PLAN plan =
-            PlanBackannotateUnitSwaps( candidates,
-                                       make_pin_map( { { "1", "Aout" }, { "2", "Net-(U1A--)" }, { "3", "A+" },
-                                                       { "5", "B+" }, { "6", "B-" }, { "7", "Bout" } } ) );
+    BACKANNOTATE_UNIT_SWAP_PLAN plan = PlanBackannotateUnitSwaps( candidates, make_pin_map( { { "1", "Aout" },
+                                                                                              { "2", "Net-(U1A--)" },
+                                                                                              { "3", "A+" },
+                                                                                              { "5", "B+" },
+                                                                                              { "6", "B-" },
+                                                                                              { "7", "Bout" } } ) );
 
     check_plan( plan, true, true, {} );
     check_final_units( candidates, plan, { 1, 2 } );
@@ -181,18 +179,15 @@ BOOST_AUTO_TEST_CASE( BackannotateUnitSwapPlanner_DetectsIdentityMapping )
 
 BOOST_AUTO_TEST_CASE( BackannotateUnitSwapPlanner_DetectsSimpleUnitSwap )
 {
-    std::vector<BACKANNOTATE_UNIT_SWAP_CANDIDATE> candidates =
-    {
-        make_candidate( "U1A", 1, { "1", "2", "3" },
-                        { { "1", "A1" }, { "2", "A2" }, { "3", "A3" } } ),
-        make_candidate( "U1B", 2, { "4", "5", "6" },
-                        { { "4", "B1" }, { "5", "B2" }, { "6", "B3" } } )
+    std::vector<BACKANNOTATE_UNIT_SWAP_CANDIDATE> candidates = {
+        make_candidate( "U1A", 1, { "1", "2", "3" }, { { "1", "A1" }, { "2", "A2" }, { "3", "A3" } } ),
+        make_candidate( "U1B", 2, { "4", "5", "6" }, { { "4", "B1" }, { "5", "B2" }, { "6", "B3" } } )
     };
 
-    BACKANNOTATE_UNIT_SWAP_PLAN plan =
-            PlanBackannotateUnitSwaps( candidates,
-                                       make_pin_map( { { "1", "B1" }, { "2", "B2" }, { "3", "B3" },
-                                                       { "4", "A1" }, { "5", "A2" }, { "6", "A3" } } ) );
+    BACKANNOTATE_UNIT_SWAP_PLAN plan = PlanBackannotateUnitSwaps(
+            candidates,
+            make_pin_map(
+                    { { "1", "B1" }, { "2", "B2" }, { "3", "B3" }, { "4", "A1" }, { "5", "A2" }, { "6", "A3" } } ) );
 
     check_plan( plan, true, false, { 0, 1 } );
     check_final_units( candidates, plan, { 2, 1 } );
@@ -226,9 +221,7 @@ BOOST_AUTO_TEST_CASE( BackannotateUnitSwapPlanner_DetectsRN1GateRotationWithShar
     };
 
     BACKANNOTATE_UNIT_SWAP_PLAN plan = PlanBackannotateUnitSwaps(
-            candidates,
-            make_pin_map(
-                    { { "1", "R1" }, { "2", "R2.2" }, { "3", "R3.2" }, { "4", "R1.2" } } ) );
+            candidates, make_pin_map( { { "1", "R1" }, { "2", "R2.2" }, { "3", "R3.2" }, { "4", "R1.2" } } ) );
 
     check_plan( plan, true, false, { 0, 1, 2 } );
     check_final_units( candidates, plan, { 3, 1, 2 } );

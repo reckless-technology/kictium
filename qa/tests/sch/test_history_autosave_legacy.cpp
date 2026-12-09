@@ -37,7 +37,12 @@ BOOST_AUTO_TEST_SUITE( SchHistoryAutosave )
 template <typename T>
 struct SCOPED_SETTING_OVERRIDE
 {
-    SCOPED_SETTING_OVERRIDE( T& aRef, T aValue ) : m_ref( aRef ), m_original( aRef ) { aRef = aValue; }
+    SCOPED_SETTING_OVERRIDE( T& aRef, T aValue ) :
+            m_ref( aRef ),
+            m_original( aRef )
+    {
+        aRef = aValue;
+    }
     ~SCOPED_SETTING_OVERRIDE() { m_ref = m_original; }
 
     T& m_ref;
@@ -65,7 +70,7 @@ struct HISTORY_AUTOSAVE_FIXTURE
         wxFileName::Rmdir( historyPath, wxPATH_RMDIR_RECURSIVE );
     }
 
-    SETTINGS_MANAGER m_settingsManager;
+    SETTINGS_MANAGER           m_settingsManager;
     std::unique_ptr<SCHEMATIC> m_schematic;
 };
 
@@ -105,8 +110,7 @@ BOOST_FIXTURE_TEST_CASE( CleanSheetStillSavedWhenLocalHistoryEnabled, HISTORY_AU
     BOOST_REQUIRE( cs );
 
     SCOPED_SETTING_OVERRIDE<bool>          backupOn( cs->m_Backup.enabled, true );
-    SCOPED_SETTING_OVERRIDE<BACKUP_FORMAT> incrementalFormat( cs->m_Backup.format,
-                                                             BACKUP_FORMAT::INCREMENTAL );
+    SCOPED_SETTING_OVERRIDE<BACKUP_FORMAT> incrementalFormat( cs->m_Backup.format, BACKUP_FORMAT::INCREMENTAL );
 
     std::vector<SCH_SHEET*> sheets = m_schematic->GetTopLevelSheets();
     BOOST_REQUIRE( !sheets.empty() );

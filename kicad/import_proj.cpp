@@ -62,11 +62,11 @@
 #include <wx/log.h>
 
 
-IMPORT_PROJ_HELPER::IMPORT_PROJ_HELPER( KICAD_MANAGER_FRAME*         aFrame,
-                                        const std::vector<wxString>& aSchFileExtensions,
+IMPORT_PROJ_HELPER::IMPORT_PROJ_HELPER( KICAD_MANAGER_FRAME* aFrame, const std::vector<wxString>& aSchFileExtensions,
                                         const std::vector<wxString>& aPcbFileExtensions ) :
         m_frame( aFrame ),
-        m_schExtenstions( aSchFileExtensions ), m_pcbExtenstions( aPcbFileExtensions )
+        m_schExtenstions( aSchFileExtensions ),
+        m_pcbExtenstions( aPcbFileExtensions )
 {
 }
 
@@ -97,10 +97,7 @@ public:
     {
     }
 
-    ~SCOPED_FILE_REMOVER()
-    {
-        wxRemoveFile( m_file );
-    }
+    ~SCOPED_FILE_REMOVER() { wxRemoveFile( m_file ); }
 
     // No copy operations allowed or the destructor might remove files multiple times.
     SCOPED_FILE_REMOVER( SCOPED_FILE_REMOVER const& ) = delete;
@@ -483,7 +480,7 @@ void IMPORT_PROJ_HELPER::GedaProjectHandler()
         {
             while( tok.HasMoreTokens() )
             {
-                wxString  schToken = tok.GetNextToken();
+                wxString   schToken = tok.GetNextToken();
                 wxFileName schFile( schToken );
 
                 if( !schFile.IsAbsolute() )
@@ -527,26 +524,24 @@ void IMPORT_PROJ_HELPER::GedaProjectHandler()
             schFiles.push_back( candidate );
     }
 
-    auto promptForMissingFile =
-            [&]( const wxString& aTitle, const wxString& aWildcard, wxFileName& aFile ) -> bool
-            {
-                wxString defaultDir = aFile.GetPath();
+    auto promptForMissingFile = [&]( const wxString& aTitle, const wxString& aWildcard, wxFileName& aFile ) -> bool
+    {
+        wxString defaultDir = aFile.GetPath();
 
-                if( defaultDir.IsEmpty() )
-                    defaultDir = prjFile.GetPath();
+        if( defaultDir.IsEmpty() )
+            defaultDir = prjFile.GetPath();
 
-                wxFileDialog dlg( m_frame, aTitle, defaultDir, wxEmptyString, aWildcard,
-                                  wxFD_OPEN | wxFD_FILE_MUST_EXIST );
+        wxFileDialog dlg( m_frame, aTitle, defaultDir, wxEmptyString, aWildcard, wxFD_OPEN | wxFD_FILE_MUST_EXIST );
 
-                if( dlg.ShowModal() == wxID_OK )
-                {
-                    aFile.Assign( dlg.GetPath() );
-                    return true;
-                }
+        if( dlg.ShowModal() == wxID_OK )
+        {
+            aFile.Assign( dlg.GetPath() );
+            return true;
+        }
 
-                aFile.Clear();
-                return false;
-            };
+        aFile.Clear();
+        return false;
+    };
 
     std::vector<wxFileName> resolvedSchFiles;
     const wxString          schWildcard = _( "gEDA / Lepton EDA schematic files" ) + wxS( " (*.sch)|*.sch" );
@@ -682,8 +677,7 @@ static wxFileName findSiblingByExt( const wxFileName& aBase, const wxString& aEx
     {
         wxString found;
 
-        for( bool more = dir.GetFirst( &found, wxEmptyString, wxDIR_FILES ); more;
-             more = dir.GetNext( &found ) )
+        for( bool more = dir.GetFirst( &found, wxEmptyString, wxDIR_FILES ); more; more = dir.GetNext( &found ) )
         {
             wxFileName fn( aBase.GetPath(), found );
 
@@ -713,8 +707,7 @@ void IMPORT_PROJ_HELPER::OrcadProjectHandler()
     bool       haveSibling = brdFile.FileExists();
 
     wxString msg = haveSibling
-                           ? wxString::Format( _( "Import the associated Allegro board '%s'?" ),
-                                               brdFile.GetFullName() )
+                           ? wxString::Format( _( "Import the associated Allegro board '%s'?" ), brdFile.GetFullName() )
                            : _( "Import an associated Allegro board file?" );
 
     KIDIALOG dlg( m_frame, msg, _( "Import Allegro Board" ), wxOK | wxCANCEL | wxICON_QUESTION );
@@ -725,9 +718,8 @@ void IMPORT_PROJ_HELPER::OrcadProjectHandler()
 
     if( !haveSibling )
     {
-        wxFileDialog fileDlg( m_frame, _( "Locate Allegro Board" ), m_InputFile.GetPath(),
-                              wxEmptyString, FILEEXT::AllegroPcbFilesWildcard(),
-                              wxFD_OPEN | wxFD_FILE_MUST_EXIST );
+        wxFileDialog fileDlg( m_frame, _( "Locate Allegro Board" ), m_InputFile.GetPath(), wxEmptyString,
+                              FILEEXT::AllegroPcbFilesWildcard(), wxFD_OPEN | wxFD_FILE_MUST_EXIST );
 
         if( fileDlg.ShowModal() != wxID_OK )
             return;
@@ -863,9 +855,8 @@ void IMPORT_PROJ_HELPER::ImportFiles( int aImportedSchFileType, int aImportedPcb
 
                 while( cont )
                 {
-                    wxString subdirPath =
-                            aBaseDir + wxFileName::GetPathSeparator() + subdir;
-                    wxDir childDir( subdirPath );
+                    wxString subdirPath = aBaseDir + wxFileName::GetPathSeparator() + subdir;
+                    wxDir    childDir( subdirPath );
 
                     if( childDir.IsOpened() && childDir.HasFiles( wxT( "*.sym" ) ) )
                         symPaths += wxT( "\n" ) + subdirPath;

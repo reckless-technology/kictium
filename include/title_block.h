@@ -44,56 +44,32 @@ class KICOMMON_API TITLE_BLOCK
         DATE_IDX,
         REVISION_IDX,
         COMPANY_IDX,
-        COMMENT1_IDX    // idx of the first comment: one can have more than 1 comment
+        COMMENT1_IDX // idx of the first comment: one can have more than 1 comment
     };
 
 public:
     TITLE_BLOCK() {};
-    virtual ~TITLE_BLOCK() {};      // a virtual dtor seems needed to build
-                                    // python lib without warning
+    virtual ~TITLE_BLOCK() {}; // a virtual dtor seems needed to build
+                               // python lib without warning
 
-    void SetTitle( const wxString& aTitle )
-    {
-        setTbText( TITLE_IDX, aTitle );
-    }
+    void SetTitle( const wxString& aTitle ) { setTbText( TITLE_IDX, aTitle ); }
 
-    const wxString& GetTitle() const
-    {
-        return getTbText( TITLE_IDX );
-    }
+    const wxString& GetTitle() const { return getTbText( TITLE_IDX ); }
 
     /**
      * Set the date field, and defaults to the current time and date.
      */
-    void SetDate( const wxString& aDate )
-    {
-        setTbText( DATE_IDX, aDate );
-    }
+    void SetDate( const wxString& aDate ) { setTbText( DATE_IDX, aDate ); }
 
-    const wxString& GetDate() const
-    {
-        return getTbText( DATE_IDX );
-    }
+    const wxString& GetDate() const { return getTbText( DATE_IDX ); }
 
-    void SetRevision( const wxString& aRevision )
-    {
-        setTbText( REVISION_IDX, aRevision );
-    }
+    void SetRevision( const wxString& aRevision ) { setTbText( REVISION_IDX, aRevision ); }
 
-    const wxString& GetRevision() const
-    {
-        return getTbText( REVISION_IDX );
-    }
+    const wxString& GetRevision() const { return getTbText( REVISION_IDX ); }
 
-    void SetCompany( const wxString& aCompany )
-    {
-        setTbText( COMPANY_IDX, aCompany );
-    }
+    void SetCompany( const wxString& aCompany ) { setTbText( COMPANY_IDX, aCompany ); }
 
-    const wxString& GetCompany() const
-    {
-        return getTbText( COMPANY_IDX );
-    }
+    const wxString& GetCompany() const { return getTbText( COMPANY_IDX ); }
 
     void SetComment( int aIdx, const wxString& aComment )
     {
@@ -107,13 +83,10 @@ public:
         return getTbText( aIdx );
     }
 
-    void Clear()
-    {
-        m_tbTexts.Clear();
-    }
+    void Clear() { m_tbTexts.Clear(); }
 
     static void GetContextualTextVars( wxArrayString* aVars );
-    bool TextVarResolver( wxString* aToken, const PROJECT* aProject, RESOLUTION_CONTEXT aContext ) const;
+    bool        TextVarResolver( wxString* aToken, const PROJECT* aProject, RESOLUTION_CONTEXT aContext ) const;
 
     /**
      * Output the object to \a aFormatter in s-expression form.
@@ -134,7 +107,7 @@ private:
 
     void setTbText( int aIdx, const wxString& aText )
     {
-        if( (int)m_tbTexts.GetCount() <= aIdx )
+        if( (int) m_tbTexts.GetCount() <= aIdx )
             m_tbTexts.Add( wxEmptyString, aIdx + 1 - m_tbTexts.GetCount() );
 
         m_tbTexts[aIdx] = aText;
@@ -144,7 +117,7 @@ private:
     {
         static const wxString m_emptytext;
 
-        if( (int)m_tbTexts.GetCount() > aIdx )
+        if( (int) m_tbTexts.GetCount() > aIdx )
             return m_tbTexts[aIdx];
         else
             return m_emptytext;

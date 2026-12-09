@@ -43,11 +43,10 @@ SHAPE_FILE_IO::SHAPE_FILE_IO( const std::string& aFilename, SHAPE_FILE_IO::IO_MO
     {
         switch( aMode )
         {
-            case IOM_READ: m_file = fopen( aFilename.c_str(), "rb" ); break;
-            case IOM_WRITE: m_file = fopen( aFilename.c_str(), "wb" ); break;
-            case IOM_APPEND: m_file = fopen( aFilename.c_str(), "ab" ); break;
-            default:
-                return;
+        case IOM_READ: m_file = fopen( aFilename.c_str(), "rb" ); break;
+        case IOM_WRITE: m_file = fopen( aFilename.c_str(), "wb" ); break;
+        case IOM_APPEND: m_file = fopen( aFilename.c_str(), "ab" ); break;
+        default: return;
         }
     }
     else
@@ -68,7 +67,7 @@ SHAPE_FILE_IO::~SHAPE_FILE_IO()
     if( m_groupActive && m_mode != IOM_READ )
         fprintf( m_file, "endgroup\n" );
 
-    if ( m_file != stdout )
+    if( m_file != stdout )
     {
         fclose( m_file );
     }
@@ -77,7 +76,7 @@ SHAPE_FILE_IO::~SHAPE_FILE_IO()
 
 SHAPE* SHAPE_FILE_IO::Read()
 {
- /*   char tmp[1024];
+    /*   char tmp[1024];
 
     do {
 
@@ -145,7 +144,7 @@ void SHAPE_FILE_IO::Write( const SHAPE* aShape, const std::string& aName )
         return;
 
     if( !m_groupActive )
-        fprintf( m_file,"group default\n" );
+        fprintf( m_file, "group default\n" );
 
     std::string sh = aShape->Format();
 

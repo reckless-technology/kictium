@@ -48,8 +48,7 @@
 
 struct DRC_CREEPAGE_PERF_TEST_FIXTURE
 {
-    DRC_CREEPAGE_PERF_TEST_FIXTURE()
-    { }
+    DRC_CREEPAGE_PERF_TEST_FIXTURE() {}
 
     ~DRC_CREEPAGE_PERF_TEST_FIXTURE()
     {
@@ -113,7 +112,8 @@ BOOST_FIXTURE_TEST_CASE( CreepagePerformanceIssue21482, DRC_CREEPAGE_PERF_TEST_F
     bds.m_DRCSeverities[DRCE_CREEPAGE] = SEVERITY::RPT_SEVERITY_ERROR;
 
     bds.m_DRCEngine->SetViolationHandler(
-            [&]( const std::shared_ptr<DRC_ITEM>& aItem, const VECTOR2I& aPos [[maybe_unused]], int aLayer [[maybe_unused]],
+            [&]( const std::shared_ptr<DRC_ITEM>& aItem, const VECTOR2I& aPos [[maybe_unused]],
+                 int                                       aLayer [[maybe_unused]],
                  const std::function<void( PCB_MARKER* )>& aPathGenerator [[maybe_unused]] )
             {
                 if( bds.GetSeverity( aItem->GetErrorCode() ) == SEVERITY::RPT_SEVERITY_ERROR )
@@ -135,7 +135,7 @@ BOOST_FIXTURE_TEST_CASE( CreepagePerformanceIssue21482, DRC_CREEPAGE_PERF_TEST_F
         return;
     }
 
-    auto end = std::chrono::high_resolution_clock::now();
+    auto   end = std::chrono::high_resolution_clock::now();
     double elapsedSeconds = std::chrono::duration<double>( end - start ).count();
 
     BOOST_TEST_MESSAGE( wxString::Format( "DRC creepage completed in %.2f seconds", elapsedSeconds ) );
@@ -148,7 +148,7 @@ BOOST_FIXTURE_TEST_CASE( CreepagePerformanceIssue21482, DRC_CREEPAGE_PERF_TEST_F
     bool onGitLabCI = std::getenv( "GITLAB_CI" ) != nullptr;
 
     // Check if running on Launchpad/Debian build (DEB_BUILD_OPTIONS contains "nocheck")
-    bool onDebianBuild = false;
+    bool        onDebianBuild = false;
     const char* debBuildOpts = std::getenv( "DEB_BUILD_OPTIONS" );
 
     if( debBuildOpts && std::string( debBuildOpts ).find( "nocheck" ) != std::string::npos )
@@ -173,8 +173,7 @@ BOOST_FIXTURE_TEST_CASE( CreepagePerformanceIssue21482, DRC_CREEPAGE_PERF_TEST_F
     {
         // On local machines, enforce the timeout constraint
         BOOST_CHECK_MESSAGE( elapsedSeconds < 20.0,
-                             wxString::Format( "Creepage DRC too slow: %.2f seconds (target: <20s)",
-                                               elapsedSeconds ) );
+                             wxString::Format( "Creepage DRC too slow: %.2f seconds (target: <20s)", elapsedSeconds ) );
     }
 
     // Performance tier feedback

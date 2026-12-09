@@ -68,9 +68,9 @@
 // Use default column widths instead.
 static int DEFAULT_SINGLE_COL_WIDTH = 660;
 
-static BOARD*  g_lastDRCBoard = nullptr;
-static bool    g_lastDRCRun = false;
-static bool    g_lastFootprintTestsRun = false;
+static BOARD* g_lastDRCBoard = nullptr;
+static bool   g_lastDRCRun = false;
+static bool   g_lastFootprintTestsRun = false;
 
 static std::vector<std::pair<wxString, int>> g_lastIgnored;
 
@@ -121,15 +121,12 @@ DIALOG_DRC::DIALOG_DRC( PCB_EDIT_FRAME* aEditorFrame, wxWindow* aParent ) :
 
     m_messages->SetImmediateMode();
 
-    m_markersProvider = std::make_shared<DRC_ITEMS_PROVIDER>( m_currentBoard,
-                                                              MARKER_BASE::MARKER_DRC,
+    m_markersProvider = std::make_shared<DRC_ITEMS_PROVIDER>( m_currentBoard, MARKER_BASE::MARKER_DRC,
                                                               MARKER_BASE::MARKER_DRAWING_SHEET );
 
-    m_ratsnestProvider = std::make_shared<DRC_ITEMS_PROVIDER>( m_currentBoard,
-                                                               MARKER_BASE::MARKER_RATSNEST );
+    m_ratsnestProvider = std::make_shared<DRC_ITEMS_PROVIDER>( m_currentBoard, MARKER_BASE::MARKER_RATSNEST );
 
-    m_fpWarningsProvider = std::make_shared<DRC_ITEMS_PROVIDER>( m_currentBoard,
-                                                                 MARKER_BASE::MARKER_PARITY );
+    m_fpWarningsProvider = std::make_shared<DRC_ITEMS_PROVIDER>( m_currentBoard, MARKER_BASE::MARKER_PARITY );
 
     auto installModel = [this]( RC_TREE_MODEL*& aModel, wxDataViewCtrl* aCtrl )
     {
@@ -156,7 +153,7 @@ DIALOG_DRC::DIALOG_DRC( PCB_EDIT_FRAME* aEditorFrame, wxWindow* aParent ) :
         m_drcRun = g_lastDRCRun;
         m_footprintTestsRun = g_lastFootprintTestsRun;
 
-        for( const auto& [ str, code ] : g_lastIgnored )
+        for( const auto& [str, code] : g_lastIgnored )
         {
             wxListItem listItem;
             listItem.SetId( m_ignoredList->GetItemCount() );
@@ -172,13 +169,12 @@ DIALOG_DRC::DIALOG_DRC( PCB_EDIT_FRAME* aEditorFrame, wxWindow* aParent ) :
     if( Kiface().IsSingle() )
         m_cbTestFootprints->Hide();
 
-    SetupStandardButtons( { { wxID_OK,     _( "Run DRC" ) },
-                            { wxID_CANCEL, _( "Close" )   } } );
+    SetupStandardButtons( { { wxID_OK, _( "Run DRC" ) }, { wxID_CANCEL, _( "Close" ) } } );
 
-    m_markersTitleTemplate     = m_Notebook->GetPageText( 0 );
+    m_markersTitleTemplate = m_Notebook->GetPageText( 0 );
     m_unconnectedTitleTemplate = m_Notebook->GetPageText( 1 );
-    m_footprintsTitleTemplate  = m_Notebook->GetPageText( 2 );
-    m_ignoredTitleTemplate     = m_Notebook->GetPageText( 3 );
+    m_footprintsTitleTemplate = m_Notebook->GetPageText( 2 );
+    m_ignoredTitleTemplate = m_Notebook->GetPageText( 3 );
 
     // DPI fix
     bSizerViolationsBox->SetMinSize( FromDIP( bSizerViolationsBox->GetMinSize() ) );
@@ -398,20 +394,17 @@ void DIALOG_DRC::OnMenu( wxCommandEvent& event [[maybe_unused]] )
     wxMenu menu;
 
     menu.Append( 4205, _( "Report All Errors for Each Track" ),
-                 _( "If unchecked, only the first error will be reported for each track" ),
-                 wxITEM_CHECK );
+                 _( "If unchecked, only the first error will be reported for each track" ), wxITEM_CHECK );
     menu.Check( 4205, m_report_all_track_errors );
 
     menu.AppendSeparator();
 
     menu.Append( 4206, _( "Cross-probe Selected Items" ),
-                 _( "Highlight corresponding items on canvas when selected in the DRC list" ),
-                 wxITEM_CHECK );
+                 _( "Highlight corresponding items on canvas when selected in the DRC list" ), wxITEM_CHECK );
     menu.Check( 4206, m_crossprobe );
 
     menu.Append( 4207, _( "Center on Cross-probe" ),
-                 _( "When cross-probing, scroll the canvas so that the item is visible" ),
-                 wxITEM_CHECK );
+                 _( "When cross-probing, scroll the canvas so that the item is visible" ), wxITEM_CHECK );
     menu.Check( 4207, m_scroll_on_crossprobe );
 
     // menu_id is the selected submenu id from the popup menu or wxID_NONE
@@ -472,11 +465,11 @@ void DIALOG_DRC::OnCharHook( wxKeyEvent& aEvt )
 
 void DIALOG_DRC::OnRunDRCClick( wxCommandEvent& aEvent [[maybe_unused]] )
 {
-    TOOL_MANAGER*     toolMgr              = m_frame->GetToolManager();
-    DRC_TOOL*         drcTool              = toolMgr->GetTool<DRC_TOOL>();
-    ZONE_FILLER_TOOL* zoneFillerTool       = toolMgr->GetTool<ZONE_FILLER_TOOL>();
-    bool              refillZones          = m_cbRefillZones->GetValue();
-    bool              testFootprints       = m_cbTestFootprints->GetValue();
+    TOOL_MANAGER*     toolMgr = m_frame->GetToolManager();
+    DRC_TOOL*         drcTool = toolMgr->GetTool<DRC_TOOL>();
+    ZONE_FILLER_TOOL* zoneFillerTool = toolMgr->GetTool<ZONE_FILLER_TOOL>();
+    bool              refillZones = m_cbRefillZones->GetValue();
+    bool              testFootprints = m_cbTestFootprints->GetValue();
 
     if( zoneFillerTool->IsBusy() )
     {
@@ -498,14 +491,13 @@ void DIALOG_DRC::OnRunDRCClick( wxCommandEvent& aEvent [[maybe_unused]] )
     }
     catch( PARSE_ERROR& )
     {
-        m_runningResultsBook->ChangeSelection( 0 );   // Display the "Tests Running..." tab
+        m_runningResultsBook->ChangeSelection( 0 ); // Display the "Tests Running..." tab
         m_DeleteCurrentMarkerButton->Enable( false );
         m_DeleteAllMarkersButton->Enable( false );
         m_saveReport->Enable( false );
 
         m_messages->Clear();
-        m_messages->Report( _( "DRC incomplete: could not compile custom design rules." )
-                            + wxS( "&nbsp;&nbsp;" )
+        m_messages->Report( _( "DRC incomplete: could not compile custom design rules." ) + wxS( "&nbsp;&nbsp;" )
                             + wxS( "<a href='$CUSTOM_RULES'>" ) + _( "Show design rules." ) + wxT( "</a>" ) );
         m_messages->Flush();
 
@@ -542,9 +534,9 @@ void DIALOG_DRC::OnRunDRCClick( wxCommandEvent& aEvent [[maybe_unused]] )
 
     Raise();
 
-    m_runningResultsBook->ChangeSelection( 0 );   // Display the "Tests Running..." tab
+    m_runningResultsBook->ChangeSelection( 0 ); // Display the "Tests Running..." tab
     m_messages->Clear();
-    Update();                                     // Repaint only, don't enter the full event loop
+    Update(); // Repaint only, don't enter the full event loop
 
     m_running = true;
     m_sdbSizerCancel->SetLabel( _( "Cancel" ) );
@@ -560,23 +552,22 @@ void DIALOG_DRC::OnRunDRCClick( wxCommandEvent& aEvent [[maybe_unused]] )
         m_drcStatusBar->SetStatusText( _( "Elapsed: 0 s" ), 1 );
 
     {
-    wxBusyCursor dummy;
-    drcTool->RunTests( this, refillZones, m_report_all_track_errors, testFootprints );
+        wxBusyCursor dummy;
+        drcTool->RunTests( this, refillZones, m_report_all_track_errors, testFootprints );
     }
 
     double elapsedMs =
             std::chrono::duration<double, std::milli>( std::chrono::steady_clock::now() - m_drcStartTime ).count();
 
-    auto formatElapsed =
-            [&]() -> wxString
-            {
-                int totalSeconds = KiROUND( elapsedMs / 1000.0 );
+    auto formatElapsed = [&]() -> wxString
+    {
+        int totalSeconds = KiROUND( elapsedMs / 1000.0 );
 
-                if( totalSeconds >= 60 )
-                    return wxString::Format( _( "%1$d min %2$d s" ), totalSeconds / 60, totalSeconds % 60 );
+        if( totalSeconds >= 60 )
+            return wxString::Format( _( "%1$d min %2$d s" ), totalSeconds / 60, totalSeconds % 60 );
 
-                return wxString::Format( wxS( "%.2f s" ), elapsedMs / 1000.0 );
-            };
+        return wxString::Format( wxS( "%.2f s" ), elapsedMs / 1000.0 );
+    };
 
     if( m_cancelled )
     {
@@ -594,7 +585,7 @@ void DIALOG_DRC::OnRunDRCClick( wxCommandEvent& aEvent [[maybe_unused]] )
     }
 
     Raise();
-    Update();                                     // Repaint only, don't enter the full event loop
+    Update(); // Repaint only, don't enter the full event loop
 
     m_running = false;
     m_sdbSizerCancel->SetLabel( _( "Close" ) );
@@ -663,7 +654,7 @@ void DIALOG_DRC::OnDRCItemSelected( wxDataViewEvent& aEvent )
     PCB_MARKER* parentMarker = findMarker( board, rc_item );
 
     if( rc_item->GetErrorCode() == DRCE_UNRESOLVED_VARIABLE && parentMarker
-            && parentMarker->GetMarkerType() == MARKER_BASE::MARKER_DRAWING_SHEET )
+        && parentMarker->GetMarkerType() == MARKER_BASE::MARKER_DRAWING_SHEET )
     {
         m_frame->FocusOnLocation( parentMarker->GetPos(), m_scroll_on_crossprobe );
 
@@ -680,10 +671,10 @@ void DIALOG_DRC::OnDRCItemSelected( wxDataViewEvent& aEvent )
         return;
     }
 
-    PCB_LAYER_ID principalLayer = UNDEFINED_LAYER;
-    LSET         violationLayers;
-    const BOARD_ITEM*  a = board->ResolveItem( rc_item->GetMainItemID(), true );
-    const BOARD_ITEM*  b = board->ResolveItem( rc_item->GetAuxItemID(), true );
+    PCB_LAYER_ID      principalLayer = UNDEFINED_LAYER;
+    LSET              violationLayers;
+    const BOARD_ITEM* a = board->ResolveItem( rc_item->GetMainItemID(), true );
+    const BOARD_ITEM* b = board->ResolveItem( rc_item->GetAuxItemID(), true );
 
     auto focus = [&]( BOARD_ITEM* aItem )
     {
@@ -725,8 +716,7 @@ void DIALOG_DRC::OnDRCItemSelected( wxDataViewEvent& aEvent )
                         if( !edge.GetTargetNode() || edge.GetTargetNode()->Dirty() )
                             return true;
 
-                        if( edge.GetSourceNode()->Parent() == a
-                            && edge.GetTargetNode()->Parent() == b )
+                        if( edge.GetSourceNode()->Parent() == a && edge.GetTargetNode()->Parent() == b )
                         {
                             VECTOR2I focusPos;
 
@@ -764,7 +754,7 @@ void DIALOG_DRC::OnDRCItemSelected( wxDataViewEvent& aEvent )
         {
             int net = track->GetNetCode();
 
-            wxASSERT( net > 0 );    // Without a net how can it be a diff-pair?
+            wxASSERT( net > 0 ); // Without a net how can it be a diff-pair?
 
             for( const KIID& id : rc_item->GetIDs() )
             {
@@ -829,11 +819,11 @@ void DIALOG_DRC::OnDRCItemRClick( wxDataViewEvent& aEvent )
     if( !currentMarker )
         return;
 
-    switch( bds().m_DRCSeverities[ rcItem->GetErrorCode() ] )
+    switch( bds().m_DRCSeverities[rcItem->GetErrorCode()] )
     {
-    case RPT_SEVERITY_ERROR:   listName = _( "errors" );      break;
-    case RPT_SEVERITY_WARNING: listName = _( "warnings" );    break;
-    default:                   listName = _( "appropriate" ); break;
+    case RPT_SEVERITY_ERROR: listName = _( "errors" ); break;
+    case RPT_SEVERITY_WARNING: listName = _( "warnings" ); break;
+    default: listName = _( "appropriate" ); break;
     }
 
     enum MENU_IDS
@@ -854,12 +844,10 @@ void DIALOG_DRC::OnDRCItemRClick( wxDataViewEvent& aEvent )
 
     if( currentMarker->IsExcluded() )
     {
-        menu.Append( ID_REMOVE_EXCLUSION,
-                     _( "Remove exclusion for this violation" ),
+        menu.Append( ID_REMOVE_EXCLUSION, _( "Remove exclusion for this violation" ),
                      wxString::Format( _( "It will be placed back in the %s list" ), listName ) );
 
-        menu.Append( ID_EDIT_EXCLUSION_COMMENT,
-                     _( "Edit exclusion comment..." ) );
+        menu.Append( ID_EDIT_EXCLUSION_COMMENT, _( "Edit exclusion comment..." ) );
 
         if( drcItem->GetViolatingRule() && !drcItem->GetViolatingRule()->IsImplicit() )
         {
@@ -871,12 +859,10 @@ void DIALOG_DRC::OnDRCItemRClick( wxDataViewEvent& aEvent )
     }
     else
     {
-        menu.Append( ID_ADD_EXCLUSION,
-                     _( "Exclude this violation" ),
+        menu.Append( ID_ADD_EXCLUSION, _( "Exclude this violation" ),
                      wxString::Format( _( "It will be excluded from the %s list" ), listName ) );
 
-        menu.Append( ID_ADD_EXCLUSION_WITH_COMMENT,
-                     _( "Exclude with comment..." ),
+        menu.Append( ID_ADD_EXCLUSION_WITH_COMMENT, _( "Exclude with comment..." ),
                      wxString::Format( _( "It will be excluded from the %s list" ), listName ) );
 
         if( drcItem->GetViolatingRule() && !drcItem->GetViolatingRule()->IsImplicit() )
@@ -904,7 +890,7 @@ void DIALOG_DRC::OnDRCItemRClick( wxDataViewEvent& aEvent )
         menu.AppendSeparator();
     }
 
-    if( bds().m_DRCSeverities[ rcItem->GetErrorCode() ] == RPT_SEVERITY_WARNING )
+    if( bds().m_DRCSeverities[rcItem->GetErrorCode()] == RPT_SEVERITY_WARNING )
     {
         menu.Append( ID_SET_SEVERITY_TO_ERROR,
                      wxString::Format( _( "Change severity to Error for all '%s' violations" ),
@@ -925,9 +911,7 @@ void DIALOG_DRC::OnDRCItemRClick( wxDataViewEvent& aEvent )
 
     menu.AppendSeparator();
 
-    menu.Append( ID_EDIT_SEVERITIES,
-                 _( "Edit violation severities..." ),
-                 _( "Open the Board Setup dialog" ) );
+    menu.Append( ID_EDIT_SEVERITIES, _( "Edit violation severities..." ), _( "Open the Board Setup dialog" ) );
 
     bool modified = false;
     int  command = GetPopupMenuSelectionFromUser( menu );
@@ -1075,16 +1059,12 @@ void DIALOG_DRC::OnDRCItemRClick( wxDataViewEvent& aEvent )
         modified = true;
         break;
 
-    case ID_INSPECT_VIOLATION:
-        inspectionTool->InspectDRCError( rcItem );
-        break;
+    case ID_INSPECT_VIOLATION: inspectionTool->InspectDRCError( rcItem ); break;
 
-    case ID_FIX_VIOLATION:
-        drcTool->FixDRCError( rcItem );
-        break;
+    case ID_FIX_VIOLATION: drcTool->FixDRCError( rcItem ); break;
 
     case ID_SET_SEVERITY_TO_ERROR:
-        bds().m_DRCSeverities[ rcItem->GetErrorCode() ] = RPT_SEVERITY_ERROR;
+        bds().m_DRCSeverities[rcItem->GetErrorCode()] = RPT_SEVERITY_ERROR;
 
         for( PCB_MARKER* marker : m_frame->GetBoard()->Markers() )
         {
@@ -1098,7 +1078,7 @@ void DIALOG_DRC::OnDRCItemRClick( wxDataViewEvent& aEvent )
         break;
 
     case ID_SET_SEVERITY_TO_WARNING:
-        bds().m_DRCSeverities[ rcItem->GetErrorCode() ] = RPT_SEVERITY_WARNING;
+        bds().m_DRCSeverities[rcItem->GetErrorCode()] = RPT_SEVERITY_WARNING;
 
         for( PCB_MARKER* marker : m_frame->GetBoard()->Markers() )
         {
@@ -1113,7 +1093,7 @@ void DIALOG_DRC::OnDRCItemRClick( wxDataViewEvent& aEvent )
 
     case ID_SET_SEVERITY_TO_IGNORE:
     {
-        bds().m_DRCSeverities[ rcItem->GetErrorCode() ] = RPT_SEVERITY_IGNORE;
+        bds().m_DRCSeverities[rcItem->GetErrorCode()] = RPT_SEVERITY_IGNORE;
 
         wxListItem listItem;
         listItem.SetId( m_ignoredList->GetItemCount() );
@@ -1172,9 +1152,9 @@ void DIALOG_DRC::OnIgnoredItemRClick( wxListEvent& event )
     int    errorCode = (int) event.m_item.GetData();
     wxMenu menu;
 
-    menu.Append( RPT_SEVERITY_ERROR,   _( "Error" ),   wxEmptyString, wxITEM_RADIO );
+    menu.Append( RPT_SEVERITY_ERROR, _( "Error" ), wxEmptyString, wxITEM_RADIO );
     menu.Append( RPT_SEVERITY_WARNING, _( "Warning" ), wxEmptyString, wxITEM_RADIO );
-    menu.Append( RPT_SEVERITY_IGNORE,  _( "Ignore" ),  wxEmptyString, wxITEM_RADIO );
+    menu.Append( RPT_SEVERITY_IGNORE, _( "Ignore" ), wxEmptyString, wxITEM_RADIO );
 
     menu.Check( bds().GetSeverity( errorCode ), true );
 
@@ -1182,9 +1162,9 @@ void DIALOG_DRC::OnIgnoredItemRClick( wxListEvent& event )
 
     if( severity > 0 )
     {
-        if( bds().m_DRCSeverities[ errorCode ] != severity )
+        if( bds().m_DRCSeverities[errorCode] != severity )
         {
-            bds().m_DRCSeverities[ errorCode ] = (SEVERITY) severity;
+            bds().m_DRCSeverities[errorCode] = (SEVERITY) severity;
             m_ignoredList->DeleteItem( event.m_itemIndex );
 
             updateDisplayedCounts();
@@ -1238,8 +1218,8 @@ void DIALOG_DRC::OnSaveReport( wxCommandEvent& aEvent [[maybe_unused]] )
         fn.MakeAbsolute( prj_path );
     }
 
-    DRC_REPORT reportWriter( m_frame->GetBoard(), GetUserUnits(), m_markersProvider,
-                             m_ratsnestProvider, m_fpWarningsProvider );
+    DRC_REPORT reportWriter( m_frame->GetBoard(), GetUserUnits(), m_markersProvider, m_ratsnestProvider,
+                             m_fpWarningsProvider );
 
     bool success = false;
 
@@ -1305,10 +1285,10 @@ void DIALOG_DRC::PrevMarker()
     {
         switch( m_Notebook->GetSelection() )
         {
-        case 0: m_markersTreeModel->PrevMarker();      break;
-        case 1: m_unconnectedTreeModel->PrevMarker();  break;
-        case 2: m_fpWarningsTreeModel->PrevMarker();   break;
-        case 3:                                        break;
+        case 0: m_markersTreeModel->PrevMarker(); break;
+        case 1: m_unconnectedTreeModel->PrevMarker(); break;
+        case 2: m_fpWarningsTreeModel->PrevMarker(); break;
+        case 3: break;
         }
     }
 }
@@ -1320,10 +1300,10 @@ void DIALOG_DRC::NextMarker()
     {
         switch( m_Notebook->GetSelection() )
         {
-        case 0: m_markersTreeModel->NextMarker();      break;
-        case 1: m_unconnectedTreeModel->NextMarker();  break;
-        case 2: m_fpWarningsTreeModel->NextMarker();   break;
-        case 3:                                        break;
+        case 0: m_markersTreeModel->NextMarker(); break;
+        case 1: m_unconnectedTreeModel->NextMarker(); break;
+        case 2: m_fpWarningsTreeModel->NextMarker(); break;
+        case 3: break;
         }
     }
 }
@@ -1426,7 +1406,7 @@ void DIALOG_DRC::OnDeleteAllClick( wxCommandEvent& aEvent [[maybe_unused]] )
 {
     static bool s_includeExclusions = false;
 
-    int  numExcluded = 0;
+    int numExcluded = 0;
 
     if( m_markersProvider )
         numExcluded += m_markersProvider->GetCount( RPT_SEVERITY_EXCLUSION );
@@ -1441,8 +1421,7 @@ void DIALOG_DRC::OnDeleteAllClick( wxCommandEvent& aEvent [[maybe_unused]] )
     {
         wxMessageDialog dlg( this, _( "Delete exclusions too?" ), _( "Delete All Markers" ),
                              wxYES_NO | wxCANCEL | wxCENTER | wxICON_QUESTION );
-        dlg.SetYesNoLabels( _( "Errors and Warnings Only" ),
-                            _( "Errors, Warnings and Exclusions" ) );
+        dlg.SetYesNoLabels( _( "Errors and Warnings Only" ), _( "Errors, Warnings and Exclusions" ) );
 
         int ret = dlg.ShowModal();
 
@@ -1523,12 +1502,8 @@ void DIALOG_DRC::updateDisplayedCounts()
                 else if( m_showErrors->GetValue() && severity == RPT_SEVERITY_ERROR )
                     unconnectedOverflowed = true;
             }
-            else if(    ii == DRCE_MISSING_FOOTPRINT
-                     || ii == DRCE_DUPLICATE_FOOTPRINT
-                     || ii == DRCE_EXTRA_FOOTPRINT
-                     || ii == DRCE_NET_CONFLICT
-                     || ii == DRCE_SCHEMATIC_PARITY
-                     || ii == DRCE_FOOTPRINT_FILTERS
+            else if( ii == DRCE_MISSING_FOOTPRINT || ii == DRCE_DUPLICATE_FOOTPRINT || ii == DRCE_EXTRA_FOOTPRINT
+                     || ii == DRCE_NET_CONFLICT || ii == DRCE_SCHEMATIC_PARITY || ii == DRCE_FOOTPRINT_FILTERS
                      || ii == DRCE_SCHEMATIC_FIELDS_PARITY )
             {
                 if( m_showWarnings->GetValue() && severity == RPT_SEVERITY_WARNING )

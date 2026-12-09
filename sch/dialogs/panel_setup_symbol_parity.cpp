@@ -23,7 +23,7 @@
 #include <panel_setup_symbol_parity.h>
 
 
-PANEL_SETUP_SYMBOL_PARITY::PANEL_SETUP_SYMBOL_PARITY( wxWindow* aWindow, SCH_EDIT_FRAME* aFrame  ) :
+PANEL_SETUP_SYMBOL_PARITY::PANEL_SETUP_SYMBOL_PARITY( wxWindow* aWindow, SCH_EDIT_FRAME* aFrame ) :
         PANEL_SETUP_SYMBOL_PARITY_BASE( aWindow ),
         m_frame( aFrame )
 {
@@ -44,7 +44,7 @@ void PANEL_SETUP_SYMBOL_PARITY::transferSettingsToWindow( SYMBOL_PARITY_SETTINGS
 
     m_excludeFromBoardOpt->SetValue( aSettings.m_ExcludeFromBoardFlags );
     m_DNPOpt->SetValue( aSettings.m_DNPFlags );
-    m_excludeFromBOMOpt->SetValue( aSettings.m_ExcludeFromBOMFlags);
+    m_excludeFromBOMOpt->SetValue( aSettings.m_ExcludeFromBOMFlags );
     m_excludeFromPosFilesOpt->SetValue( aSettings.m_ExcludeFromPosFileFlags );
 }
 

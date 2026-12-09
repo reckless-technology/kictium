@@ -45,8 +45,7 @@ class JOB_EXPORT_PCB_3D_TEST_FIXTURE
 public:
     JOB_EXPORT_PCB_3D_TEST_FIXTURE()
     {
-        m_tempDir = fs::temp_directory_path()
-                    / ( "kicad_job_export_pcb_3d_test_" + KIID().AsString().ToStdString() );
+        m_tempDir = fs::temp_directory_path() / ( "kicad_job_export_pcb_3d_test_" + KIID().AsString().ToStdString() );
         BOOST_REQUIRE( fs::create_directories( m_tempDir ) );
 
         fs::path source = fs::path( KI_TEST::GetTestDataRootDir() ) / "pcb" / "issue25107" / "issue25107.kicad_jobset";
@@ -125,7 +124,7 @@ BOOST_FIXTURE_TEST_SUITE( JobExportPcb3d, JOB_EXPORT_PCB_3D_TEST_FIXTURE )
 BOOST_AUTO_TEST_CASE( FiltersSurviveDiskRoundTrip )
 {
     {
-        JOBSET jobset( jobsetPath() );
+        JOBSET             jobset( jobsetPath() );
         JOB_EXPORT_PCB_3D* job = loadFilteredJob( jobset );
 
         job->m_3dparams.m_ComponentFilter = wxS( "R1,R2,R3" );
@@ -139,7 +138,7 @@ BOOST_AUTO_TEST_CASE( FiltersSurviveDiskRoundTrip )
     BOOST_CHECK( contents.Contains( wxS( "component_filter" ) ) );
     BOOST_CHECK( contents.Contains( wxS( "net_filter" ) ) );
 
-    JOBSET reloaded( jobsetPath() );
+    JOBSET             reloaded( jobsetPath() );
     JOB_EXPORT_PCB_3D* job = loadFilteredJob( reloaded );
 
     BOOST_CHECK_EQUAL( job->m_3dparams.m_ComponentFilter, wxS( "R1,R2,R3" ) );
@@ -152,7 +151,7 @@ BOOST_AUTO_TEST_CASE( BooleanSettingsSurviveDiskRoundTrip )
     std::vector<bool> expected;
 
     {
-        JOBSET jobset( jobsetPath() );
+        JOBSET             jobset( jobsetPath() );
         JOB_EXPORT_PCB_3D* job = loadFilteredJob( jobset );
 
         // Invert each flag so that a dropped mapping cannot pass by landing back on its default
@@ -165,8 +164,8 @@ BOOST_AUTO_TEST_CASE( BooleanSettingsSurviveDiskRoundTrip )
         BOOST_REQUIRE( jobset.SaveToFile( wxEmptyString, true ) );
     }
 
-    JOBSET reloaded( jobsetPath() );
-    JOB_EXPORT_PCB_3D* job = loadFilteredJob( reloaded );
+    JOBSET                                     reloaded( jobsetPath() );
+    JOB_EXPORT_PCB_3D*                         job = loadFilteredJob( reloaded );
     std::vector<std::pair<const char*, bool*>> settings = boolSettings( *job );
 
     for( size_t ii = 0; ii < settings.size(); ++ii )
@@ -183,7 +182,7 @@ BOOST_AUTO_TEST_CASE( BooleanSettingsSurviveDiskRoundTrip )
 BOOST_AUTO_TEST_CASE( ValueSettingsSurviveDiskRoundTrip )
 {
     {
-        JOBSET jobset( jobsetPath() );
+        JOBSET             jobset( jobsetPath() );
         JOB_EXPORT_PCB_3D* job = loadFilteredJob( jobset );
 
         job->SetStepFormat( EXPORTER_STEP_PARAMS::FORMAT::GLB );
@@ -197,7 +196,7 @@ BOOST_AUTO_TEST_CASE( ValueSettingsSurviveDiskRoundTrip )
         BOOST_REQUIRE( jobset.SaveToFile( wxEmptyString, true ) );
     }
 
-    JOBSET reloaded( jobsetPath() );
+    JOBSET             reloaded( jobsetPath() );
     JOB_EXPORT_PCB_3D* job = loadFilteredJob( reloaded );
 
     BOOST_CHECK( job->m_format == JOB_EXPORT_PCB_3D::FORMAT::GLB );

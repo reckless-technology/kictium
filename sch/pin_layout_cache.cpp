@@ -70,8 +70,7 @@ std::optional<PIN_LAYOUT_CACHE::TEXT_INFO> PIN_LAYOUT_CACHE::GetPinNumberInfo( i
         // Vertical pins: text is rotated vertical so that it reads bottom->top.
 
         // Check if both name and number are displayed
-        bool showBothNameAndNumber = isNameShown()
-                                     && parentSym->GetPinNameOffset() == 0; // name is outside
+        bool showBothNameAndNumber = isNameShown() && parentSym->GetPinNameOffset() == 0; // name is outside
 
         int centerX;
 
@@ -100,8 +99,7 @@ std::optional<PIN_LAYOUT_CACHE::TEXT_INFO> PIN_LAYOUT_CACHE::GetPinNumberInfo( i
         // Horizontal pins: "above" means negative Y direction.
 
         // Check if both name and number are displayed
-        bool showBothNameAndNumber = isNameShown()
-                                     && parentSym->GetPinNameOffset() == 0; // name is outside
+        bool showBothNameAndNumber = isNameShown() && parentSym->GetPinNameOffset() == 0; // name is outside
 
         int centerY;
 
@@ -146,7 +144,9 @@ static int internalPinDecoSize( const SCHEMATIC_SETTINGS* aSettings, const SCH_P
 
 
 PIN_LAYOUT_CACHE::PIN_LAYOUT_CACHE( const SCH_PIN& aPin ) :
-        m_pin( aPin ), m_schSettings( nullptr ), m_dirtyFlags( DIRTY_FLAGS::ALL )
+        m_pin( aPin ),
+        m_schSettings( nullptr ),
+        m_dirtyFlags( DIRTY_FLAGS::ALL )
 {
     // Resolve the schematic (can be null, e.g. in previews)
     const SCHEMATIC* schematic = aPin.Schematic();
@@ -162,8 +162,8 @@ void PIN_LAYOUT_CACHE::MarkDirty( int aDirtyFlags )
 }
 
 
-void PIN_LAYOUT_CACHE::SetRenderParameters( int aNameThickness, int aNumberThickness,
-                                            bool aShowElectricalType, bool aShowAltIcons )
+void PIN_LAYOUT_CACHE::SetRenderParameters( int aNameThickness, int aNumberThickness, bool aShowElectricalType,
+                                            bool aShowAltIcons )
 {
     if( aNameThickness != m_nameThickness )
     {
@@ -189,14 +189,12 @@ void PIN_LAYOUT_CACHE::SetRenderParameters( int aNameThickness, int aNumberThick
 
 
 void PIN_LAYOUT_CACHE::recomputeExtentsCache( bool aDefinitelyDirty, KIFONT::FONT* aFont, int aSize,
-                                              const wxString&        aText,
-                                              const KIFONT::METRICS& aFontMetrics,
-                                              TEXT_EXTENTS_CACHE&    aCache )
+                                              const wxString& aText, const KIFONT::METRICS& aFontMetrics,
+                                              TEXT_EXTENTS_CACHE& aCache )
 {
     // Even if not definitely dirty, verify no font changes.  The text is part of the key because
     // the stacked-pin layout also depends on the pin length, which has no dirty flag of its own.
-    if( !aDefinitelyDirty && aCache.m_Font == aFont && aCache.m_FontSize == aSize
-        && aCache.m_Text == aText )
+    if( !aDefinitelyDirty && aCache.m_Font == aFont && aCache.m_FontSize == aSize && aCache.m_Text == aText )
     {
         return;
     }
@@ -212,13 +210,13 @@ void PIN_LAYOUT_CACHE::recomputeExtentsCache( bool aDefinitelyDirty, KIFONT::FON
     if( aText.StartsWith( "[" ) && aText.EndsWith( "]" ) && aText.Contains( "\n" ) )
     {
         // Extract content between braces and split into lines
-        wxString content = aText.Mid( 1, aText.Length() - 2 );
+        wxString      content = aText.Mid( 1, aText.Length() - 2 );
         wxArrayString lines;
         wxStringSplit( content, lines, '\n' );
 
         if( lines.size() > 1 )
         {
-            int lineSpacing = KiROUND( aSize * 1.3 );  // Same as drawMultiLineText
+            int lineSpacing = KiROUND( aSize * 1.3 ); // Same as drawMultiLineText
             int maxWidth = 0;
 
             // Find the widest line
@@ -226,7 +224,8 @@ void PIN_LAYOUT_CACHE::recomputeExtentsCache( bool aDefinitelyDirty, KIFONT::FON
             {
                 wxString trimmedLine = line;
                 trimmedLine.Trim( true ).Trim( false );
-                VECTOR2I lineExtents = aFont->StringBoundaryLimits( trimmedLine, fontSize, penWidth, false, false, aFontMetrics );
+                VECTOR2I lineExtents =
+                        aFont->StringBoundaryLimits( trimmedLine, fontSize, penWidth, false, false, aFontMetrics );
                 maxWidth = std::max( maxWidth, lineExtents.x );
             }
 
@@ -237,7 +236,7 @@ void PIN_LAYOUT_CACHE::recomputeExtentsCache( bool aDefinitelyDirty, KIFONT::FON
             // clear of the text and drawBrace() curls a further braceWidth outwards.
             int braceWidth = aSize / 3;
             maxWidth += braceWidth * 4;
-            totalHeight += aSize / 3;    // Extra height for brace extensions
+            totalHeight += aSize / 3; // Extra height for brace extensions
 
             aCache.m_Extents = VECTOR2I( maxWidth, totalHeight );
             return;
@@ -279,8 +278,8 @@ void PIN_LAYOUT_CACHE::recomputeCaches()
             m_numSourceLength = length;
 
             recomputeExtentsCache( true, font, numSize,
-                                   FormatStackedPinForDisplay( number, length, numSize, font, metrics ),
-                                   metrics, m_numExtentsCache );
+                                   FormatStackedPinForDisplay( number, length, numSize, font, metrics ), metrics,
+                                   m_numExtentsCache );
         }
     }
 
@@ -292,8 +291,8 @@ void PIN_LAYOUT_CACHE::recomputeCaches()
 
     {
         double fontSize = std::max( m_pin.GetNameTextSize() * 3 / 4, schIUScale.mmToIU( 0.7 ) );
-        recomputeExtentsCache( isDirty( DIRTY_FLAGS::ELEC_TYPE ), font, fontSize,
-                               m_pin.GetElectricalTypeName(), metrics, m_typeExtentsCache );
+        recomputeExtentsCache( isDirty( DIRTY_FLAGS::ELEC_TYPE ), font, fontSize, m_pin.GetElectricalTypeName(),
+                               metrics, m_typeExtentsCache );
     }
 
     setClean( DIRTY_FLAGS::NUMBER | DIRTY_FLAGS::NAME | DIRTY_FLAGS::ELEC_TYPE );
@@ -353,7 +352,7 @@ void PIN_LAYOUT_CACHE::transformTextForPin( TEXT_INFO& aInfo ) const
 
     // We apply a rotation/mirroring depending on the pin orientation so that the text anchor
     // maintains a constant perpendicular offset from the pin origin regardless of rotation.
-    VECTOR2I rotated = baseLocal;
+    VECTOR2I  rotated = baseLocal;
     EDA_ANGLE finalAngle = aInfo.m_Angle;
 
     switch( m_pin.PinDrawOrient( DefaultTransform ) )
@@ -374,8 +373,7 @@ void PIN_LAYOUT_CACHE::transformTextForPin( TEXT_INFO& aInfo ) const
         finalAngle = ANGLE_VERTICAL;
         aInfo.m_HAlign = GetFlippedAlignment( aInfo.m_HAlign );
         break;
-    default:
-        break;
+    default: break;
     }
 
     aInfo.m_TextPosition = rotated + m_pin.GetPosition();
@@ -383,16 +381,16 @@ void PIN_LAYOUT_CACHE::transformTextForPin( TEXT_INFO& aInfo ) const
 }
 
 
-BOX2I PIN_LAYOUT_CACHE::GetPinBoundingBox( bool aIncludeLabelsOnInvisiblePins,
-                                           bool aIncludeNameAndNumber, bool aIncludeElectricalType )
+BOX2I PIN_LAYOUT_CACHE::GetPinBoundingBox( bool aIncludeLabelsOnInvisiblePins, bool aIncludeNameAndNumber,
+                                           bool aIncludeElectricalType )
 {
     if( const SCH_SYMBOL* symbol = dynamic_cast<const SCH_SYMBOL*>( m_pin.GetParentSymbol() ) )
     {
         SCH_PIN* const libPin = m_pin.GetLibPin();
         wxCHECK( libPin, BOX2I() );
 
-        BOX2I r = libPin->GetBoundingBox( aIncludeLabelsOnInvisiblePins, aIncludeNameAndNumber,
-                                          aIncludeElectricalType );
+        BOX2I r =
+                libPin->GetBoundingBox( aIncludeLabelsOnInvisiblePins, aIncludeNameAndNumber, aIncludeElectricalType );
 
         r = symbol->GetTransform().TransformCoordinate( r );
         r.Offset( symbol->GetPosition() );
@@ -401,9 +399,9 @@ BOX2I PIN_LAYOUT_CACHE::GetPinBoundingBox( bool aIncludeLabelsOnInvisiblePins,
         return r;
     }
 
-    bool     includeName = aIncludeNameAndNumber && !m_pin.GetShownName().IsEmpty();
-    bool     includeNumber = aIncludeNameAndNumber && !m_pin.GetShownNumber().IsEmpty();
-    bool     includeType = aIncludeElectricalType;
+    bool includeName = aIncludeNameAndNumber && !m_pin.GetShownName().IsEmpty();
+    bool includeNumber = aIncludeNameAndNumber && !m_pin.GetShownNumber().IsEmpty();
+    bool includeType = aIncludeElectricalType;
 
     if( !aIncludeLabelsOnInvisiblePins && !m_pin.IsVisible() )
     {
@@ -520,15 +518,13 @@ bool PIN_LAYOUT_CACHE::isNameShown() const
 {
     const SYMBOL* parentSym = m_pin.GetParentSymbol();
 
-    return parentSym && parentSym->GetShowPinNames() && m_pin.GetNameTextSize() > 0
-           && !m_pin.GetShownName().IsEmpty();
+    return parentSym && parentSym->GetShowPinNames() && m_pin.GetNameTextSize() > 0 && !m_pin.GetShownName().IsEmpty();
 }
 
 
 int PIN_LAYOUT_CACHE::getPinTextOffset() const
 {
-    const float offsetRatio =
-            m_schSettings ? m_schSettings->m_TextOffsetRatio : DEFAULT_TEXT_OFFSET_RATIO;
+    const float offsetRatio = m_schSettings ? m_schSettings->m_TextOffsetRatio : DEFAULT_TEXT_OFFSET_RATIO;
     return schIUScale.MilsToIU( KiROUND( 24 * offsetRatio ) );
 }
 
@@ -665,44 +661,35 @@ OPT_BOX2I PIN_LAYOUT_CACHE::getUntransformedDecorationBox() const
     const int              decoSize = externalPinDecoSize( m_schSettings, m_pin );
     const int              intDecoSize = internalPinDecoSize( m_schSettings, m_pin );
 
-    const auto makeInvertBox =
-            [&]()
-            {
-                return BOX2I::ByCenter( { -decoSize, 0 }, { decoSize * 2, decoSize * 2 } );
-            };
+    const auto makeInvertBox = [&]()
+    {
+        return BOX2I::ByCenter( { -decoSize, 0 }, { decoSize * 2, decoSize * 2 } );
+    };
 
-    const auto makeLowBox =
-            [&]()
-            {
-                return BOX2I::ByCorners( { -decoSize * 2, -decoSize * 2 }, { 0, 0 } );
-            };
+    const auto makeLowBox = [&]()
+    {
+        return BOX2I::ByCorners( { -decoSize * 2, -decoSize * 2 }, { 0, 0 } );
+    };
 
-    const auto makeClockBox =
-            [&]()
-            {
-                return BOX2I::ByCorners( { 0, -intDecoSize }, { intDecoSize, intDecoSize } );
-            };
+    const auto makeClockBox = [&]()
+    {
+        return BOX2I::ByCorners( { 0, -intDecoSize }, { intDecoSize, intDecoSize } );
+    };
 
     OPT_BOX2I box;
 
     switch( shape )
     {
-    case GRAPHIC_PINSHAPE::INVERTED:
-        box = makeInvertBox();
-        break;
+    case GRAPHIC_PINSHAPE::INVERTED: box = makeInvertBox(); break;
 
-    case GRAPHIC_PINSHAPE::CLOCK:
-        box = makeClockBox();
-        break;
+    case GRAPHIC_PINSHAPE::CLOCK: box = makeClockBox(); break;
 
     case GRAPHIC_PINSHAPE::INVERTED_CLOCK:
         box = makeInvertBox();
         box->Merge( makeClockBox() );
         break;
 
-    case GRAPHIC_PINSHAPE::INPUT_LOW:
-        box = makeLowBox();
-        break;
+    case GRAPHIC_PINSHAPE::INPUT_LOW: box = makeLowBox(); break;
 
     case GRAPHIC_PINSHAPE::FALLING_EDGE_CLOCK:
     case GRAPHIC_PINSHAPE::CLOCK_LOW:
@@ -710,9 +697,7 @@ OPT_BOX2I PIN_LAYOUT_CACHE::getUntransformedDecorationBox() const
         box->Merge( makeClockBox() );
         break;
 
-    case GRAPHIC_PINSHAPE::NONLOGIC:
-        box = BOX2I::ByCenter( { 0, 0 }, { decoSize * 2, decoSize * 2 } );
-        break;
+    case GRAPHIC_PINSHAPE::NONLOGIC: box = BOX2I::ByCenter( { 0, 0 }, { decoSize * 2, decoSize * 2 } ); break;
 
     case GRAPHIC_PINSHAPE::LINE:
     default:
@@ -829,9 +814,9 @@ std::optional<PIN_LAYOUT_CACHE::TEXT_INFO> PIN_LAYOUT_CACHE::GetPinNameInfo( int
                 maxHalfHeight = std::max( maxHalfHeight, p->GetNameTextSize() / 2 );
             }
 
-            int clearance = getPinTextOffset() + schIUScale.MilsToIU( PIN_TEXT_MARGIN );
-            VECTOR2I pinPos = m_pin.GetPosition();
-            const int halfLength = m_pin.GetLength() / 2;
+            int             clearance = getPinTextOffset() + schIUScale.MilsToIU( PIN_TEXT_MARGIN );
+            VECTOR2I        pinPos = m_pin.GetPosition();
+            const int       halfLength = m_pin.GetLength() / 2;
             PIN_ORIENTATION orient = m_pin.PinDrawOrient( DefaultTransform );
             bool verticalOrient = ( orient == PIN_ORIENTATION::PIN_UP || orient == PIN_ORIENTATION::PIN_DOWN );
 
@@ -876,8 +861,7 @@ std::optional<PIN_LAYOUT_CACHE::TEXT_INFO> PIN_LAYOUT_CACHE::GetPinNameInfo( int
 // (Removed duplicate later GetPinNumberInfo – earlier definition retained at top of file.)
 
 
-std::optional<PIN_LAYOUT_CACHE::TEXT_INFO>
-PIN_LAYOUT_CACHE::GetPinElectricalTypeInfo( int aShadowWidth )
+std::optional<PIN_LAYOUT_CACHE::TEXT_INFO> PIN_LAYOUT_CACHE::GetPinElectricalTypeInfo( int aShadowWidth )
 {
     recomputeCaches();
 
@@ -889,9 +873,9 @@ PIN_LAYOUT_CACHE::GetPinElectricalTypeInfo( int aShadowWidth )
     info->m_TextSize = std::max( m_pin.GetNameTextSize() * 3 / 4, schIUScale.mmToIU( 0.7 ) );
     info->m_Angle = ANGLE_HORIZONTAL;
     info->m_Thickness = info->m_TextSize / 8;
-    info->m_TextPosition = { -getPinTextOffset() - info->m_Thickness / 2
-                                     + KiROUND( aShadowWidth * m_shadowOffsetAdjust ) / 2,
-                             0 };
+    info->m_TextPosition = {
+        -getPinTextOffset() - info->m_Thickness / 2 + KiROUND( aShadowWidth * m_shadowOffsetAdjust ) / 2, 0
+    };
     info->m_HAlign = GR_TEXT_H_ALIGN_RIGHT;
     info->m_VAlign = GR_TEXT_V_ALIGN_CENTER;
 

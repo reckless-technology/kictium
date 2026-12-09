@@ -34,7 +34,7 @@ ORCAD_PAGE_SETTINGS OrcadParsePageSettings( ORCAD_STREAM& aStream )
 
     settings.createTimestamp = aStream.ReadU32();
     settings.modifyTimestamp = aStream.ReadU32();
-    aStream.Skip( 16 );                 // unknown
+    aStream.Skip( 16 ); // unknown
 
     settings.width = aStream.ReadU32();
     settings.height = aStream.ReadU32();
@@ -46,7 +46,7 @@ ORCAD_PAGE_SETTINGS OrcadParsePageSettings( ORCAD_STREAM& aStream )
     aStream.Skip( 2 );
     settings.horizontalWidth = aStream.ReadU32();
     settings.verticalWidth = aStream.ReadU32();
-    aStream.Skip( 48 );                 // unknown
+    aStream.Skip( 48 ); // unknown
     settings.horizontalChar = aStream.ReadU32() != 0;
     aStream.Skip( 4 );
     settings.horizontalAscending = aStream.ReadU32() != 0;
@@ -86,7 +86,7 @@ ORCAD_LIBRARY_INFO OrcadParseLibrary( const std::vector<char>& aData )
     lib.versionMinor = stream.ReadU16();
     lib.createTimestamp = stream.ReadU32();
     lib.modifyTimestamp = stream.ReadU32();
-    stream.Skip( 4 );                   // zeros
+    stream.Skip( 4 ); // zeros
 
     // u16 font count stores count+1; count-1 LOGFONTA records follow
     int fontCount = stream.ReadU16();

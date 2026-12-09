@@ -28,8 +28,10 @@
 
 namespace SCH_CONNECTIVITY
 {
-NAVIGATION_QUERY::NAVIGATION_QUERY( const SCHEMATIC& aSchematic ) : m_schematic( aSchematic )
-{}
+NAVIGATION_QUERY::NAVIGATION_QUERY( const SCHEMATIC& aSchematic ) :
+        m_schematic( aSchematic )
+{
+}
 
 
 const NAVIGATION_QUERY::PATH_INDEX& NAVIGATION_QUERY::paths() const
@@ -80,7 +82,7 @@ std::vector<wxString> NAVIGATION_QUERY::NetNames() const
 
 
 std::vector<SCH_ITEM*> NAVIGATION_QUERY::WholeNetItems( const std::vector<SCH_ITEM*>& aSeeds,
-                                                      const SCH_SHEET_PATH& aSheet ) const
+                                                        const SCH_SHEET_PATH&         aSheet ) const
 {
     std::set<wxString> names;
 
@@ -152,17 +154,16 @@ std::vector<wxString> NAVIGATION_QUERY::SignalNames( const wxString& aName ) con
 }
 
 
-std::set<const CONNECTION_SUBGRAPH*> NAVIGATION_QUERY::netSubgraphs( const wxString& aName,
-                                                                     bool aIncludeBusParents,
+std::set<const CONNECTION_SUBGRAPH*> NAVIGATION_QUERY::netSubgraphs( const wxString& aName, bool aIncludeBusParents,
                                                                      bool aIncludeBusMembers ) const
 {
     if( !m_schematic.IsValid() )
         return {};
 
-    const auto& graph = *m_schematic.ConnectionGraph();
-    std::set<const CONNECTION_SUBGRAPH*> subgraphs;
+    const auto&                             graph = *m_schematic.ConnectionGraph();
+    std::set<const CONNECTION_SUBGRAPH*>    subgraphs;
     std::vector<const CONNECTION_SUBGRAPH*> pending;
-    auto add = [&]( const wxString& name )
+    auto                                    add = [&]( const wxString& name )
     {
         for( const CONNECTION_SUBGRAPH* subgraph : graph.GetAllSubgraphs( name ) )
         {
@@ -209,11 +210,11 @@ std::set<const CONNECTION_SUBGRAPH*> NAVIGATION_QUERY::netSubgraphs( const wxStr
 NET_ITEMS_BY_SHEET NAVIGATION_QUERY::netItemsByEngine( const wxString& aName, bool aIncludeBusParents,
                                                        bool aIncludeBusMembers ) const
 {
-    NET_ITEMS_BY_SHEET result;
-    const auto& facade = m_schematic.Connectivity();
-    std::set<NODE_ID> visited;
+    NET_ITEMS_BY_SHEET     result;
+    const auto&            facade = m_schematic.Connectivity();
+    std::set<NODE_ID>      visited;
     std::vector<NET_GROUP> pending;
-    auto add = [&]( NET_GROUP group )
+    auto                   add = [&]( NET_GROUP group )
     {
         if( !group.instances.empty() && visited.insert( group.instances.front().Component() ).second )
             pending.push_back( std::move( group ) );
@@ -253,7 +254,7 @@ NET_ITEMS_BY_SHEET NAVIGATION_QUERY::netItemsByEngine( const wxString& aName, bo
                 continue;
 
             const auto& index = paths();
-            const auto path = index.find( view.Instance() );
+            const auto  path = index.find( view.Instance() );
 
             if( path != index.end() )
             {
@@ -296,7 +297,7 @@ std::set<KIID_PATH> NAVIGATION_QUERY::NetSheets( const wxString& aName ) const
 
 
 NET_ITEMS_BY_SHEET NAVIGATION_QUERY::NetItems( const wxString& aName, bool aIncludeBusParents,
-                                              bool aIncludeBusMembers ) const
+                                               bool aIncludeBusMembers ) const
 {
     NET_ITEMS_BY_SHEET result;
 
@@ -330,7 +331,7 @@ void NAVIGATION_QUERY::CollectNetItems( const wxString& aName, const SCH_SHEET_P
     if( ADVANCED_CFG::GetCfg().m_ConnectivityEngine )
     {
         NET_ITEMS_BY_SHEET result = netItemsByEngine( aName, aIncludeBusParents, aIncludeBusMembers );
-        auto it = result.find( aSheet );
+        auto               it = result.find( aSheet );
 
         if( it != result.end() )
             aItems.insert( it->second.begin(), it->second.end() );
@@ -344,4 +345,4 @@ void NAVIGATION_QUERY::CollectNetItems( const wxString& aName, const SCH_SHEET_P
             aItems.insert( subgraph->GetItems().begin(), subgraph->GetItems().end() );
     }
 }
-}
+} // namespace SCH_CONNECTIVITY

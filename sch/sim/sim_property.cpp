@@ -50,8 +50,8 @@ void SIM_PROPERTY::Disable()
 }
 
 
-SIM_BOOL_PROPERTY::SIM_BOOL_PROPERTY( const wxString& aLabel, const wxString& aName,
-                                      SIM_MODEL& aModel, int aParamIndex ) :
+SIM_BOOL_PROPERTY::SIM_BOOL_PROPERTY( const wxString& aLabel, const wxString& aName, SIM_MODEL& aModel,
+                                      int aParamIndex ) :
         wxBoolProperty( aLabel, aName ),
         SIM_PROPERTY( aModel, aParamIndex )
 {
@@ -77,9 +77,8 @@ void SIM_BOOL_PROPERTY::OnSetValue()
 }
 
 
-SIM_STRING_PROPERTY::SIM_STRING_PROPERTY( const wxString& aLabel, const wxString& aName,
-                                          SIM_MODEL& aModel, int aParamIndex,
-                                          SIM_VALUE::TYPE aValueType,
+SIM_STRING_PROPERTY::SIM_STRING_PROPERTY( const wxString& aLabel, const wxString& aName, SIM_MODEL& aModel,
+                                          int aParamIndex, SIM_VALUE::TYPE aValueType,
                                           SIM_VALUE_GRAMMAR::NOTATION aNotation [[maybe_unused]] ) :
         wxStringProperty( aLabel, aName ),
         SIM_PROPERTY( aModel, aParamIndex ),
@@ -174,8 +173,7 @@ wxValidator* SIM_STRING_PROPERTY::DoGetValidator() const
 
 bool SIM_STRING_PROPERTY::allowEval() const
 {
-    return m_valueType == SIM_VALUE::TYPE_INT
-            || m_valueType == SIM_VALUE::TYPE_FLOAT;
+    return m_valueType == SIM_VALUE::TYPE_INT || m_valueType == SIM_VALUE::TYPE_FLOAT;
 }
 
 
@@ -183,7 +181,8 @@ bool SIM_STRING_PROPERTY::allowEval() const
 bool SIM_STRING_PROPERTY::StringToValue( wxVariant& aVariant, const wxString& aText,
                                          wxPGPropValFormatFlags aArgFlags [[maybe_unused]] ) const
 #else
-bool SIM_STRING_PROPERTY::StringToValue( wxVariant& aVariant, const wxString& aText, int aArgFlags [[maybe_unused]] ) const
+bool SIM_STRING_PROPERTY::StringToValue( wxVariant& aVariant, const wxString& aText,
+                                         int aArgFlags [[maybe_unused]] ) const
 #endif
 {
     if( m_disabled )
@@ -214,8 +213,7 @@ bool SIM_STRING_PROPERTY::StringToValue( wxVariant& aVariant, const wxString& aT
 }
 
 
-SIM_ENUM_PROPERTY::SIM_ENUM_PROPERTY( const wxString& aLabel, const wxString& aName,
-                                      SIM_MODEL& aModel, int aParamIndex,
+SIM_ENUM_PROPERTY::SIM_ENUM_PROPERTY( const wxString& aLabel, const wxString& aName, SIM_MODEL& aModel, int aParamIndex,
                                       const wxArrayString& aValues ) :
         wxEnumProperty( aLabel, aName, aValues ),
         SIM_PROPERTY( aModel, aParamIndex )
@@ -234,8 +232,7 @@ SIM_ENUM_PROPERTY::SIM_ENUM_PROPERTY( const wxString& aLabel, const wxString& aN
 
 
 #if wxCHECK_VERSION( 3, 3, 0 )
-bool SIM_ENUM_PROPERTY::IntToValue( wxVariant& aVariant, int aNumber,
-                                    wxPGPropValFormatFlags aArgFlags ) const
+bool SIM_ENUM_PROPERTY::IntToValue( wxVariant& aVariant, int aNumber, wxPGPropValFormatFlags aArgFlags ) const
 #else
 bool SIM_ENUM_PROPERTY::IntToValue( wxVariant& aVariant, int aNumber, int aArgFlags ) const
 #endif

@@ -33,7 +33,7 @@ bool X3D_DICT::AddName( const wxString& aName, X3DNODE* aNode )
     if( aName.empty() )
         return false;
 
-    std::map< wxString, X3DNODE* >::iterator ir = reg.find( aName );
+    std::map<wxString, X3DNODE*>::iterator ir = reg.find( aName );
 
     if( ir != reg.end() )
         reg.erase( ir );
@@ -49,7 +49,7 @@ bool X3D_DICT::DelName( const wxString& aName, X3DNODE* aNode )
     if( aName.empty() )
         return false;
 
-    std::map< wxString, X3DNODE* >::iterator ir = reg.find( aName );
+    std::map<wxString, X3DNODE*>::iterator ir = reg.find( aName );
 
     if( ir != reg.end() && ir->second == aNode )
     {
@@ -66,7 +66,7 @@ X3DNODE* X3D_DICT::FindName( const wxString& aName )
     if( aName.empty() )
         return nullptr;
 
-    std::map< wxString, X3DNODE* >::iterator ir = reg.find( aName );
+    std::map<wxString, X3DNODE*>::iterator ir = reg.find( aName );
 
     if( ir != reg.end() )
         return ir->second;
@@ -97,8 +97,8 @@ X3DNODE::~X3DNODE()
 
 void X3DNODE::unlinkChildNode( const X3DNODE* aNode )
 {
-    std::list< X3DNODE* >::iterator sL = m_Children.begin();
-    std::list< X3DNODE* >::iterator eL = m_Children.end();
+    std::list<X3DNODE*>::iterator sL = m_Children.begin();
+    std::list<X3DNODE*>::iterator eL = m_Children.end();
 
     while( sL != eL )
     {
@@ -117,8 +117,8 @@ void X3DNODE::unlinkChildNode( const X3DNODE* aNode )
 
 void X3DNODE::unlinkRefNode( const X3DNODE* aNode )
 {
-    std::list< X3DNODE* >::iterator sL = m_Refs.begin();
-    std::list< X3DNODE* >::iterator eL = m_Refs.end();
+    std::list<X3DNODE*>::iterator sL = m_Refs.begin();
+    std::list<X3DNODE*>::iterator eL = m_Refs.end();
 
     while( sL != eL )
     {
@@ -141,8 +141,8 @@ void X3DNODE::addNodeRef( X3DNODE* aNode )
     if( aNode == m_Parent )
         return;
 
-    std::list< X3DNODE* >::iterator sR = m_BackPointers.begin();
-    std::list< X3DNODE* >::iterator eR = m_BackPointers.end();
+    std::list<X3DNODE*>::iterator sR = m_BackPointers.begin();
+    std::list<X3DNODE*>::iterator eR = m_BackPointers.end();
 
     while( sR != eR )
     {
@@ -160,8 +160,7 @@ void X3DNODE::addNodeRef( X3DNODE* aNode )
 
 void X3DNODE::delNodeRef( X3DNODE* aNode )
 {
-    std::list< X3DNODE* >::iterator np =
-        std::find( m_BackPointers.begin(), m_BackPointers.end(), aNode );
+    std::list<X3DNODE*>::iterator np = std::find( m_BackPointers.begin(), m_BackPointers.end(), aNode );
 
     if( np != m_BackPointers.end() )
     {
@@ -169,8 +168,9 @@ void X3DNODE::delNodeRef( X3DNODE* aNode )
         return;
     }
 
-    wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                      " * [BUG] delNodeRef() did not find its target." ),
+    wxLogTrace( traceVrmlPlugin,
+                wxT( "%s:%s:%d\n"
+                     " * [BUG] delNodeRef() did not find its target." ),
                 __FILE__, __FUNCTION__, __LINE__ );
 
     return;

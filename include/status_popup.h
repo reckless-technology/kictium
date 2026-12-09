@@ -37,7 +37,7 @@ class EDA_DRAW_FRAME;
  * A tiny, headerless popup window used to display useful status (e.g. line length
  * tuning info) next to the mouse cursor.
  */
-class STATUS_POPUP: public wxPopupWindow
+class STATUS_POPUP : public wxPopupWindow
 {
 public:
     STATUS_POPUP( wxWindow* aParent );

@@ -27,7 +27,8 @@
 #include "3d_cache/sg/sg_coordindex.h"
 
 
-IFSG_INDEX::IFSG_INDEX() : IFSG_NODE()
+IFSG_INDEX::IFSG_INDEX() :
+        IFSG_NODE()
 {
 }
 

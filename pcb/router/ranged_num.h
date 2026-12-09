@@ -22,34 +22,34 @@
 #ifndef __RANGED_NUM_H
 #define __RANGED_NUM_H
 
-template <class T> class RANGED_NUM {
-    public:
-        RANGED_NUM( T aValue = 0, T aTolerancePlus = 0, T aToleranceMinus = 0 ) :
+template <class T>
+class RANGED_NUM
+{
+public:
+    RANGED_NUM( T aValue = 0, T aTolerancePlus = 0, T aToleranceMinus = 0 ) :
             m_value( aValue ),
             m_tolerancePlus( aTolerancePlus ),
             m_toleranceMinus( aToleranceMinus )
-        {}
+    {
+    }
 
-        operator T() const
-        {
-            return m_value;
-        }
+    operator T() const { return m_value; }
 
-        RANGED_NUM& operator=( const T aValue )
-        {
-            m_value = aValue;
-            return *this;
-        }
+    RANGED_NUM& operator=( const T aValue )
+    {
+        m_value = aValue;
+        return *this;
+    }
 
-        bool Matches( const T& aOther ) const
-        {
-            return ( aOther >= m_value - m_toleranceMinus && aOther <= m_value + m_tolerancePlus );
-        }
+    bool Matches( const T& aOther ) const
+    {
+        return ( aOther >= m_value - m_toleranceMinus && aOther <= m_value + m_tolerancePlus );
+    }
 
-        const T Value() const { return m_value; }
+    const T Value() const { return m_value; }
 
-    private:
-        T m_value, m_tolerancePlus, m_toleranceMinus;
+private:
+    T m_value, m_tolerancePlus, m_toleranceMinus;
 };
 
 #endif

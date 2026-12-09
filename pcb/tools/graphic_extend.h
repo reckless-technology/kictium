@@ -35,16 +35,16 @@ namespace GRAPHIC_EXTEND_PLANNER
 {
 
 GRAPHIC_ENDPOINT NearestEndpoint( const BOARD_ITEM& aSource, const VECTOR2I& aPointer );
-BOX2I QueryBounds( const BOARD_ITEM& aSource, GRAPHIC_ENDPOINT aEndpoint, const BOX2I& aWorldBounds );
+BOX2I            QueryBounds( const BOARD_ITEM& aSource, GRAPHIC_ENDPOINT aEndpoint, const BOX2I& aWorldBounds );
 
 GRAPHIC_EDIT_RESULT Plan( const BOARD_ITEM& aSource, GRAPHIC_ENDPOINT aEndpoint,
                           const std::vector<const BOARD_ITEM*>& aBoundaries );
 
 /// Take the endpoint from the pointer.  What an interactive caller wants.
-BOX2I QueryBounds( const BOARD_ITEM& aSource, const VECTOR2I& aPointer, const BOX2I& aWorldBounds );
+BOX2I               QueryBounds( const BOARD_ITEM& aSource, const VECTOR2I& aPointer, const BOX2I& aWorldBounds );
 GRAPHIC_EDIT_RESULT Plan( const BOARD_ITEM& aSource, const VECTOR2I& aPointer,
                           const std::vector<const BOARD_ITEM*>& aBoundaries );
 
-}
+} // namespace GRAPHIC_EXTEND_PLANNER
 
 #endif

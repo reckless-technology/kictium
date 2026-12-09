@@ -37,8 +37,8 @@ COMPONENT_CLASS_MANAGER::COMPONENT_CLASS_MANAGER( BOARD* board ) :
 }
 
 
-COMPONENT_CLASS* COMPONENT_CLASS_MANAGER::GetEffectiveStaticComponentClass(
-        const std::unordered_set<wxString>& classNames )
+COMPONENT_CLASS*
+COMPONENT_CLASS_MANAGER::GetEffectiveStaticComponentClass( const std::unordered_set<wxString>& classNames )
 {
     // Handle no component class condition
     if( classNames.size() == 0 )
@@ -55,8 +55,7 @@ COMPONENT_CLASS* COMPONENT_CLASS_MANAGER::GetEffectiveStaticComponentClass(
     // Handle composite component classes
     const std::vector<wxString> sortedClassNames = sortClassNames( classNames );
 
-    COMPONENT_CLASS* effectiveClass =
-            getOrCreateEffectiveClass( sortedClassNames, COMPONENT_CLASS::USAGE::STATIC );
+    COMPONENT_CLASS* effectiveClass = getOrCreateEffectiveClass( sortedClassNames, COMPONENT_CLASS::USAGE::STATIC );
 
     for( const COMPONENT_CLASS* constituentClass : effectiveClass->GetConstituentClasses() )
         m_staticClassNamesCache.erase( constituentClass->GetName() );
@@ -140,8 +139,7 @@ void COMPONENT_CLASS_MANAGER::FinishNetlistUpdate()
         else
         {
             // Set the component class to dynamic-only scope
-            wxASSERT( staticClass->GetUsageContext()
-                      == COMPONENT_CLASS::USAGE::STATIC_AND_DYNAMIC );
+            wxASSERT( staticClass->GetUsageContext() == COMPONENT_CLASS::USAGE::STATIC_AND_DYNAMIC );
             staticClass->SetUsageContext( COMPONENT_CLASS::USAGE::DYNAMIC );
         }
     }
@@ -151,8 +149,7 @@ void COMPONENT_CLASS_MANAGER::FinishNetlistUpdate()
 }
 
 
-wxString COMPONENT_CLASS_MANAGER::GetFullClassNameForConstituents(
-        const std::unordered_set<wxString>& classNames )
+wxString COMPONENT_CLASS_MANAGER::GetFullClassNameForConstituents( const std::unordered_set<wxString>& classNames )
 {
     const std::vector<wxString> sortedClassNames = sortClassNames( classNames );
 
@@ -160,8 +157,7 @@ wxString COMPONENT_CLASS_MANAGER::GetFullClassNameForConstituents(
 }
 
 
-wxString
-COMPONENT_CLASS_MANAGER::GetFullClassNameForConstituents( const std::vector<wxString>& classNames )
+wxString COMPONENT_CLASS_MANAGER::GetFullClassNameForConstituents( const std::vector<wxString>& classNames )
 {
     if( classNames.size() == 0 )
         return wxEmptyString;
@@ -179,8 +175,8 @@ COMPONENT_CLASS_MANAGER::GetFullClassNameForConstituents( const std::vector<wxSt
 
 
 bool COMPONENT_CLASS_MANAGER::SyncDynamicComponentClassAssignments(
-        const std::vector<COMPONENT_CLASS_ASSIGNMENT_DATA>& aAssignments,
-        bool aGenerateSheetClasses, const std::unordered_set<wxString>& aNewSheetPaths )
+        const std::vector<COMPONENT_CLASS_ASSIGNMENT_DATA>& aAssignments, bool aGenerateSheetClasses,
+        const std::unordered_set<wxString>& aNewSheetPaths )
 {
     bool success = true;
 
@@ -228,11 +224,10 @@ bool COMPONENT_CLASS_MANAGER::SyncDynamicComponentClassAssignments(
 
             COMPONENT_CLASS_ASSIGNMENT_DATA assignment;
             assignment.SetComponentClass( sheetName );
-            assignment.AddCondition( COMPONENT_CLASS_ASSIGNMENT_DATA::CONDITION_TYPE::SHEET_NAME,
-                                     sheetName, wxEmptyString );
+            assignment.AddCondition( COMPONENT_CLASS_ASSIGNMENT_DATA::CONDITION_TYPE::SHEET_NAME, sheetName,
+                                     wxEmptyString );
 
-            std::shared_ptr<COMPONENT_CLASS_ASSIGNMENT_RULE> rule =
-                    CompileAssignmentRule( assignment );
+            std::shared_ptr<COMPONENT_CLASS_ASSIGNMENT_RULE> rule = CompileAssignmentRule( assignment );
 
             if( rule )
                 rules.emplace_back( std::move( rule ) );
@@ -278,8 +273,7 @@ bool COMPONENT_CLASS_MANAGER::SyncDynamicComponentClassAssignments(
         else
         {
             // Set the component class to dynamic-only scope
-            wxASSERT( dynamicClass->GetUsageContext()
-                      == COMPONENT_CLASS::USAGE::STATIC_AND_DYNAMIC );
+            wxASSERT( dynamicClass->GetUsageContext() == COMPONENT_CLASS::USAGE::STATIC_AND_DYNAMIC );
             dynamicClass->SetUsageContext( COMPONENT_CLASS::USAGE::STATIC );
         }
     }
@@ -321,9 +315,8 @@ COMPONENT_CLASS_MANAGER::CompileAssignmentRule( const COMPONENT_CLASS_ASSIGNMENT
 }
 
 
-const COMPONENT_CLASS*
-COMPONENT_CLASS_MANAGER::GetCombinedComponentClass( const COMPONENT_CLASS* staticClass,
-                                                    const COMPONENT_CLASS* dynamicClass )
+const COMPONENT_CLASS* COMPONENT_CLASS_MANAGER::GetCombinedComponentClass( const COMPONENT_CLASS* staticClass,
+                                                                           const COMPONENT_CLASS* dynamicClass )
 {
     std::unordered_set<wxString> classNames;
 
@@ -354,8 +347,8 @@ COMPONENT_CLASS_MANAGER::GetCombinedComponentClass( const COMPONENT_CLASS* stati
 
     if( !m_effectiveClasses.contains( fullCombinedName ) )
     {
-        std::unique_ptr<COMPONENT_CLASS> combinedClass = std::make_unique<COMPONENT_CLASS>(
-                fullCombinedName, COMPONENT_CLASS::USAGE::EFFECTIVE );
+        std::unique_ptr<COMPONENT_CLASS> combinedClass =
+                std::make_unique<COMPONENT_CLASS>( fullCombinedName, COMPONENT_CLASS::USAGE::EFFECTIVE );
 
         for( const wxString& className : sortedClassNames )
         {
@@ -385,8 +378,7 @@ void COMPONENT_CLASS_MANAGER::ForceComponentClassRecalculation() const
 }
 
 
-const COMPONENT_CLASS*
-COMPONENT_CLASS_MANAGER::GetDynamicComponentClassesForFootprint( const FOOTPRINT* footprint )
+const COMPONENT_CLASS* COMPONENT_CLASS_MANAGER::GetDynamicComponentClassesForFootprint( const FOOTPRINT* footprint )
 {
     std::unordered_set<wxString> classNames;
 
@@ -413,8 +405,7 @@ COMPONENT_CLASS_MANAGER::GetDynamicComponentClassesForFootprint( const FOOTPRINT
 }
 
 
-std::vector<wxString>
-COMPONENT_CLASS_MANAGER::sortClassNames( const std::unordered_set<wxString>& classNames )
+std::vector<wxString> COMPONENT_CLASS_MANAGER::sortClassNames( const std::unordered_set<wxString>& classNames )
 {
     std::vector<wxString> sortedClassNames( classNames.begin(), classNames.end() );
 
@@ -428,12 +419,10 @@ COMPONENT_CLASS_MANAGER::sortClassNames( const std::unordered_set<wxString>& cla
 }
 
 
-COMPONENT_CLASS*
-COMPONENT_CLASS_MANAGER::getOrCreateConstituentClass( const wxString&        aClassName,
-                                                      COMPONENT_CLASS::USAGE aContext )
+COMPONENT_CLASS* COMPONENT_CLASS_MANAGER::getOrCreateConstituentClass( const wxString&        aClassName,
+                                                                       COMPONENT_CLASS::USAGE aContext )
 {
-    if( aContext == COMPONENT_CLASS::USAGE::STATIC_AND_DYNAMIC
-        || aContext == COMPONENT_CLASS::USAGE::EFFECTIVE )
+    if( aContext == COMPONENT_CLASS::USAGE::STATIC_AND_DYNAMIC || aContext == COMPONENT_CLASS::USAGE::EFFECTIVE )
     {
         wxFAIL_MSG( "Can't create a STATIC_AND_DYNAMIC or EFFECTIVE constituent component class" );
         return m_noneClass.get();
@@ -449,8 +438,7 @@ COMPONENT_CLASS_MANAGER::getOrCreateConstituentClass( const wxString&        aCl
         return compClass;
     }
 
-    std::unique_ptr<COMPONENT_CLASS> newClass =
-            std::make_unique<COMPONENT_CLASS>( aClassName, aContext );
+    std::unique_ptr<COMPONENT_CLASS> newClass = std::make_unique<COMPONENT_CLASS>( aClassName, aContext );
     newClass->AddConstituentClass( newClass.get() );
 
     m_constituentClasses[aClassName] = std::move( newClass );
@@ -459,9 +447,8 @@ COMPONENT_CLASS_MANAGER::getOrCreateConstituentClass( const wxString&        aCl
 }
 
 
-COMPONENT_CLASS*
-COMPONENT_CLASS_MANAGER::getOrCreateEffectiveClass( const std::vector<wxString>& aClassNames,
-                                                    COMPONENT_CLASS::USAGE       aContext )
+COMPONENT_CLASS* COMPONENT_CLASS_MANAGER::getOrCreateEffectiveClass( const std::vector<wxString>& aClassNames,
+                                                                     COMPONENT_CLASS::USAGE       aContext )
 {
     wxString fullClassName = GetFullClassNameForConstituents( aClassNames );
 
@@ -477,8 +464,8 @@ COMPONENT_CLASS_MANAGER::getOrCreateEffectiveClass( const std::vector<wxString>&
     }
     else
     {
-        std::unique_ptr<COMPONENT_CLASS> effectiveClass = std::make_unique<COMPONENT_CLASS>(
-                fullClassName, COMPONENT_CLASS::USAGE::EFFECTIVE );
+        std::unique_ptr<COMPONENT_CLASS> effectiveClass =
+                std::make_unique<COMPONENT_CLASS>( fullClassName, COMPONENT_CLASS::USAGE::EFFECTIVE );
 
         for( const wxString& className : aClassNames )
         {

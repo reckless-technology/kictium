@@ -49,7 +49,8 @@ DIALOG_EXECUTECOMMAND_JOB_SETTINGS::DIALOG_EXECUTECOMMAND_JOB_SETTINGS( wxWindow
 
     m_textCtrlExpanded->SetFont( KIUI::GetMonospacedUIFont() );
 
-    m_scintillaTricks = new SCINTILLA_TRICKS( m_textCtrlCommand, wxT( "{}" ), false,
+    m_scintillaTricks = new SCINTILLA_TRICKS(
+            m_textCtrlCommand, wxT( "{}" ), false,
             // onAcceptFn
             [this]( wxKeyEvent& aEvent [[maybe_unused]] )
             {
@@ -193,7 +194,7 @@ void DIALOG_EXECUTECOMMAND_JOB_SETTINGS::onVarGridDClick( wxGridEvent& aEvent )
 void DIALOG_EXECUTECOMMAND_JOB_SETTINGS::populateEnvironReadOnlyTable()
 {
     wxRegEx re( ".*?(\\$\\{(.+?)\\})|(\\$\\((.+?)\\)).*?", wxRE_ADVANCED );
-    wxASSERT( re.IsValid() );   // wxRE_ADVANCED is required.
+    wxASSERT( re.IsValid() ); // wxRE_ADVANCED is required.
 
     std::set<wxString> unique;
     wxString           src = m_textCtrlCommand->GetValue();
@@ -288,5 +289,3 @@ void DIALOG_EXECUTECOMMAND_JOB_SETTINGS::onSizeGrid( wxSizeEvent& event )
 
     event.Skip();
 }
-
-

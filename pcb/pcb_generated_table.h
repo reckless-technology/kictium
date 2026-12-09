@@ -212,7 +212,10 @@ protected:
     /**
      * Called once the cells are laid out, with the content they were built from.
      */
-    virtual void onRebuilt( const BOARD& aBoard [[maybe_unused]], const GENERATED_TABLE_CONTENT& aContent [[maybe_unused]] ) {}
+    virtual void onRebuilt( const BOARD&                   aBoard [[maybe_unused]],
+                            const GENERATED_TABLE_CONTENT& aContent [[maybe_unused]] )
+    {
+    }
 
     /**
      * Called once a rebuild has moved the rows to where the new content puts them, before
@@ -264,9 +267,9 @@ private:
 
     enum class CELL_ORIGIN
     {
-        EMPTY,    ///< Nothing filled the slot yet
-        MOVED,    ///< A shown column's cell, carried to its new column
-        CREATED   ///< New, including a cell in a column shown again
+        EMPTY,  ///< Nothing filled the slot yet
+        MOVED,  ///< A shown column's cell, carried to its new column
+        CREATED ///< New, including a cell in a column shown again
     };
 
     /**
@@ -353,7 +356,7 @@ private:
      */
     void migrateRows( int aRows, int aCols, const std::vector<std::string>& aNewRowKeys );
 
-    std::vector<HIDDEN_COLUMN> m_hidden;    ///< By position
+    std::vector<HIDDEN_COLUMN> m_hidden; ///< By position
 };
 
 #endif // PCB_GENERATED_TABLE_H

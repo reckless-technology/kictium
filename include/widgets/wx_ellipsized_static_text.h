@@ -30,12 +30,11 @@
  * the best size as being the full string length, even when ellipsization is enabled). This work
  * around is discussed in upstream ticket https://trac.wxwidgets.org/ticket/18992.
  */
-class WX_ELLIPSIZED_STATIC_TEXT: public wxStaticText
+class WX_ELLIPSIZED_STATIC_TEXT : public wxStaticText
 {
 public:
     WX_ELLIPSIZED_STATIC_TEXT( wxWindow* aParent, wxWindowID aID, const wxString& aLabel,
-                               const wxPoint& aPos = wxDefaultPosition,
-                               const wxSize& aSize = wxDefaultSize,
+                               const wxPoint& aPos = wxDefaultPosition, const wxSize& aSize = wxDefaultSize,
                                long aStyle = 0 );
 
     /**
@@ -46,16 +45,13 @@ public:
      *
      * @param aString is the smallest string to display without ellipses.
      */
-    void SetMinimumStringLength( const wxString& aString )
-    {
-        m_minimumString = aString;
-    }
+    void SetMinimumStringLength( const wxString& aString ) { m_minimumString = aString; }
 
 protected:
     wxSize DoGetBestSize() const override;
 
 private:
-    wxString m_minimumString;  ///< The string that is used to set the minimum control width.
+    wxString m_minimumString; ///< The string that is used to set the minimum control width.
 };
 
 

@@ -59,7 +59,7 @@ void MICROSTRIP::Analyse()
     const double dispersedTanD = GetParameter( TCP::TAND );
     const double uOverH = GetParameter( TCP::PHYS_WIDTH ) / GetParameter( TCP::H );
 
-    const auto [ erEffCoated, tanDCoated ] =
+    const auto [erEffCoated, tanDCoated] =
             ApplySoldermaskCorrection( erEffUncoated, dispersedTanD, dispersedEpsR, uOverH, f );
 
     if( erEffCoated != erEffUncoated )

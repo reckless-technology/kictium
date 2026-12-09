@@ -36,7 +36,7 @@
 #include <wx/fdrepdlg.h>
 
 
-DIALOG_FIND::DIALOG_FIND( PCB_EDIT_FRAME *aFrame ) :
+DIALOG_FIND::DIALOG_FIND( PCB_EDIT_FRAME* aFrame ) :
         DIALOG_FIND_BASE( aFrame, wxID_ANY, _( "Find" ) ),
         m_frame( aFrame )
 {
@@ -58,7 +58,7 @@ DIALOG_FIND::DIALOG_FIND( PCB_EDIT_FRAME *aFrame ) :
         m_searchCombo->SelectAll();
     }
 
-    m_status->SetLabel( wxEmptyString);
+    m_status->SetLabel( wxEmptyString );
     m_upToDate = false;
 
     m_hitList.clear();
@@ -403,9 +403,7 @@ void DIALOG_FIND::search( bool aDirection )
         msg.Printf( _( "'%s' found" ), searchString );
         m_frame->SetStatusText( msg );
 
-        msg.Printf( _( "Hit(s): %d / %zu" ),
-                    (int)std::distance( m_hitList.begin(), m_it ) + 1,
-                    m_hitList.size() );
+        msg.Printf( _( "Hit(s): %d / %zu" ), (int) std::distance( m_hitList.begin(), m_it ) + 1, m_hitList.size() );
         m_status->SetLabel( msg );
     }
 

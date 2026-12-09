@@ -45,70 +45,69 @@ enum
 };
 
 
-static std::map<TOOLBAR_LOC, wxString> s_toolbarNameMap = {
-    { TOOLBAR_LOC::LEFT,     _( "Left" ) },
-    { TOOLBAR_LOC::RIGHT,    _( "Right" ) },
-    { TOOLBAR_LOC::TOP_MAIN, _( "Top main" ) },
-    { TOOLBAR_LOC::TOP_AUX,  _( "Top auxiliary" ) }
-};
+static std::map<TOOLBAR_LOC, wxString> s_toolbarNameMap = { { TOOLBAR_LOC::LEFT, _( "Left" ) },
+                                                            { TOOLBAR_LOC::RIGHT, _( "Right" ) },
+                                                            { TOOLBAR_LOC::TOP_MAIN, _( "Top main" ) },
+                                                            { TOOLBAR_LOC::TOP_AUX, _( "Top auxiliary" ) } };
 
 
 class TOOLBAR_TREE_ITEM_DATA : public wxTreeItemData
 {
 public:
     TOOLBAR_TREE_ITEM_DATA() :
-        m_type( TOOLBAR_ITEM_TYPE::SEPARATOR ),     // Init m_type to something
-        m_action( nullptr ),
-        m_control( nullptr ),
-        m_size( 0 )
-    { }
+            m_type( TOOLBAR_ITEM_TYPE::SEPARATOR ), // Init m_type to something
+            m_action( nullptr ),
+            m_control( nullptr ),
+            m_size( 0 )
+    {
+    }
 
     TOOLBAR_TREE_ITEM_DATA( TOOLBAR_ITEM_TYPE aType ) :
-        m_type( aType ),
-        m_action( nullptr ),
-        m_control( nullptr ),
-        m_size( 0 )
-    { }
+            m_type( aType ),
+            m_action( nullptr ),
+            m_control( nullptr ),
+            m_size( 0 )
+    {
+    }
 
     TOOLBAR_TREE_ITEM_DATA( TOOLBAR_ITEM_TYPE aType, int aSize ) :
-        m_type( aType ),
-        m_action( nullptr ),
-        m_control( nullptr ),
-        m_size( aSize )
+            m_type( aType ),
+            m_action( nullptr ),
+            m_control( nullptr ),
+            m_size( aSize )
     {
         wxASSERT( aType == TOOLBAR_ITEM_TYPE::SPACER );
     }
 
     TOOLBAR_TREE_ITEM_DATA( TOOLBAR_ITEM_TYPE aType, wxString aName ) :
-        m_type( aType ),
-        m_action( nullptr ),
-        m_control( nullptr ),
-        m_size( 0 ),
-        m_name( aName )
+            m_type( aType ),
+            m_action( nullptr ),
+            m_control( nullptr ),
+            m_size( 0 ),
+            m_name( aName )
     {
-        wxASSERT( aType == TOOLBAR_ITEM_TYPE::CONTROL
-                  || aType == TOOLBAR_ITEM_TYPE::TB_GROUP );
+        wxASSERT( aType == TOOLBAR_ITEM_TYPE::CONTROL || aType == TOOLBAR_ITEM_TYPE::TB_GROUP );
     }
 
-    void SetAction( TOOL_ACTION* aAction ) { m_action = aAction; }
+    void         SetAction( TOOL_ACTION* aAction ) { m_action = aAction; }
     TOOL_ACTION* GetAction() const
     {
         wxASSERT( m_type == TOOLBAR_ITEM_TYPE::TOOL );
         return m_action;
     }
 
-    void SetControl( ACTION_TOOLBAR_CONTROL* aControl ) { m_control = aControl; }
+    void                    SetControl( ACTION_TOOLBAR_CONTROL* aControl ) { m_control = aControl; }
     ACTION_TOOLBAR_CONTROL* GetControl() const
     {
         wxASSERT( m_type == TOOLBAR_ITEM_TYPE::CONTROL );
         return m_control;
     }
 
-    void SetName( const wxString& aName ) { m_name = aName; }
-    const wxString& GetName() const       { return m_name; }
+    void            SetName( const wxString& aName ) { m_name = aName; }
+    const wxString& GetName() const { return m_name; }
 
-    void SetSize( int aSize )  { m_size = aSize; }
-    int GetSize() const        { return m_size; }
+    void SetSize( int aSize ) { m_size = aSize; }
+    int  GetSize() const { return m_size; }
 
     TOOLBAR_ITEM_TYPE GetType() const { return m_type; }
 
@@ -175,8 +174,7 @@ PANEL_TOOLBAR_CUSTOMIZATION::PANEL_TOOLBAR_CUSTOMIZATION( wxWindow* aParent, APP
 #endif
 
     m_actionFilter->Bind( wxEVT_TEXT, &PANEL_TOOLBAR_CUSTOMIZATION::onActionFilterText, this );
-    m_actionFilter->Bind( wxEVT_SEARCHCTRL_CANCEL_BTN,
-                          &PANEL_TOOLBAR_CUSTOMIZATION::onActionFilterText, this );
+    m_actionFilter->Bind( wxEVT_SEARCHCTRL_CANCEL_BTN, &PANEL_TOOLBAR_CUSTOMIZATION::onActionFilterText, this );
     m_actionsList->Bind( wxEVT_MOTION, &PANEL_TOOLBAR_CUSTOMIZATION::onActionListMouseMove, this );
     m_actionsList->Bind( wxEVT_LEAVE_WINDOW, &PANEL_TOOLBAR_CUSTOMIZATION::onActionListMouseMove, this );
 
@@ -202,11 +200,10 @@ bool PANEL_TOOLBAR_CUSTOMIZATION::isActionSupported( const TOOL_ACTION& aAction 
 {
     const std::string& name = aAction.GetName();
 
-    auto hasPrefix =
-            [&]( const char* aPrefix ) -> bool
-            {
-                return name.rfind( aPrefix, 0 ) == 0;
-            };
+    auto hasPrefix = [&]( const char* aPrefix ) -> bool
+    {
+        return name.rfind( aPrefix, 0 ) == 0;
+    };
 
     if( m_actionContext == FRAME_PCB_DISPLAY3D )
     {
@@ -320,14 +317,14 @@ bool PANEL_TOOLBAR_CUSTOMIZATION::TransferDataFromWindow()
         std::vector<TOOLBAR_ITEM>& items = config.m_toolbarItems;
 
         items.erase( std::remove_if( items.begin(), items.end(),
-                    [&]( const TOOLBAR_ITEM& item )
-                    {
-                        if( item.m_Type != TOOLBAR_ITEM_TYPE::CONTROL )
-                            return false;
+                                     [&]( const TOOLBAR_ITEM& item )
+                                     {
+                                         if( item.m_Type != TOOLBAR_ITEM_TYPE::CONTROL )
+                                             return false;
 
-                        return !seenControls.insert( item.m_ControlName ).second;
-                    } ),
-                    items.end() );
+                                         return !seenControls.insert( item.m_ControlName ).second;
+                                     } ),
+                     items.end() );
     }
 
     // Write the shadow toolbars with changes back to the app toolbar settings
@@ -360,21 +357,13 @@ std::optional<TOOLBAR_CONFIGURATION> PANEL_TOOLBAR_CUSTOMIZATION::parseToolbarTr
 
         switch( tbData->GetType() )
         {
-        case TOOLBAR_ITEM_TYPE::SPACER:
-            config.AppendSpacer( tbData->GetSize() );
-            break;
+        case TOOLBAR_ITEM_TYPE::SPACER: config.AppendSpacer( tbData->GetSize() ); break;
 
-        case TOOLBAR_ITEM_TYPE::SEPARATOR:
-            config.AppendSeparator();
-            break;
+        case TOOLBAR_ITEM_TYPE::SEPARATOR: config.AppendSeparator(); break;
 
-        case TOOLBAR_ITEM_TYPE::CONTROL:
-            config.AppendControl( tbData->GetControl()->GetName() );
-            break;
+        case TOOLBAR_ITEM_TYPE::CONTROL: config.AppendControl( tbData->GetControl()->GetName() ); break;
 
-        case TOOLBAR_ITEM_TYPE::TOOL:
-            config.AppendAction( *( tbData->GetAction() ) );
-            break;
+        case TOOLBAR_ITEM_TYPE::TOOL: config.AppendAction( *( tbData->GetAction() ) ); break;
 
         case TOOLBAR_ITEM_TYPE::TB_GROUP:
             TOOLBAR_GROUP_CONFIG grpConfig( tbData->GetName() );
@@ -397,13 +386,9 @@ std::optional<TOOLBAR_CONFIGURATION> PANEL_TOOLBAR_CUSTOMIZATION::parseToolbarTr
                     case TOOLBAR_ITEM_TYPE::TB_GROUP:
                     case TOOLBAR_ITEM_TYPE::SPACER:
                     case TOOLBAR_ITEM_TYPE::SEPARATOR:
-                    case TOOLBAR_ITEM_TYPE::CONTROL:
-                        wxASSERT_MSG( false, "Invalid entry in a group" );
-                        break;
+                    case TOOLBAR_ITEM_TYPE::CONTROL: wxASSERT_MSG( false, "Invalid entry in a group" ); break;
 
-                    case TOOLBAR_ITEM_TYPE::TOOL:
-                        grpConfig.AddAction( *( childTbData->GetAction() ) );
-                        break;
+                    case TOOLBAR_ITEM_TYPE::TOOL: grpConfig.AddAction( *( childTbData->GetAction() ) ); break;
                     }
 
                     childId = m_toolbarTree->GetNextChild( mainId, childCookie );
@@ -556,9 +541,9 @@ void PANEL_TOOLBAR_CUSTOMIZATION::populateToolbarTree()
     m_toolbarTree->ExpandAll();
 
     wxTreeItemIdValue temp;
-    wxTreeItemId firstItem = m_toolbarTree->GetFirstChild( root, temp );
+    wxTreeItemId      firstItem = m_toolbarTree->GetFirstChild( root, temp );
 
-    if( firstItem.IsOk()  )
+    if( firstItem.IsOk() )
     {
         m_toolbarTree->SelectItem( firstItem );
         m_toolbarTree->EnsureVisible( firstItem );
@@ -626,8 +611,7 @@ void PANEL_TOOLBAR_CUSTOMIZATION::populateActions()
 }
 
 
-bool PANEL_TOOLBAR_CUSTOMIZATION::actionMatchesFilter( const ACTION_LIST_ENTRY& aEntry,
-                                                       const wxString& aFilter ) const
+bool PANEL_TOOLBAR_CUSTOMIZATION::actionMatchesFilter( const ACTION_LIST_ENTRY& aEntry, const wxString& aFilter ) const
 {
     if( aFilter.IsEmpty() )
         return true;
@@ -877,8 +861,8 @@ void PANEL_TOOLBAR_CUSTOMIZATION::onBtnAddAction( wxCommandEvent& event [[maybe_
     }
 
     // Build the item to add
-    TOOLBAR_TREE_ITEM_DATA* toolTreeItem = new TOOLBAR_TREE_ITEM_DATA( action ? TOOLBAR_ITEM_TYPE::TOOL
-                                                                              : TOOLBAR_ITEM_TYPE::CONTROL );
+    TOOLBAR_TREE_ITEM_DATA* toolTreeItem =
+            new TOOLBAR_TREE_ITEM_DATA( action ? TOOLBAR_ITEM_TYPE::TOOL : TOOLBAR_ITEM_TYPE::CONTROL );
     toolTreeItem->SetAction( action );
     toolTreeItem->SetControl( control );
 
@@ -1085,12 +1069,12 @@ void PANEL_TOOLBAR_CUSTOMIZATION::removeControlFromOtherToolbars( const std::str
         std::vector<TOOLBAR_ITEM>& items = config.m_toolbarItems;
 
         items.erase( std::remove_if( items.begin(), items.end(),
-                    [&]( const TOOLBAR_ITEM& item )
-                    {
-                        return item.m_Type == TOOLBAR_ITEM_TYPE::CONTROL
-                                && item.m_ControlName == aControlName;
-                    } ),
-                    items.end() );
+                                     [&]( const TOOLBAR_ITEM& item )
+                                     {
+                                         return item.m_Type == TOOLBAR_ITEM_TYPE::CONTROL
+                                                && item.m_ControlName == aControlName;
+                                     } ),
+                     items.end() );
     }
 }
 
@@ -1105,15 +1089,12 @@ void PANEL_TOOLBAR_CUSTOMIZATION::removeControlFromCurrentTree( const std::strin
     std::vector<wxTreeItemId> toDelete;
     wxTreeItemIdValue         cookie;
 
-    for( wxTreeItemId id = m_toolbarTree->GetFirstChild( rootId, cookie );
-        id.IsOk();
-        id = m_toolbarTree->GetNextChild( rootId, cookie ) )
+    for( wxTreeItemId id = m_toolbarTree->GetFirstChild( rootId, cookie ); id.IsOk();
+         id = m_toolbarTree->GetNextChild( rootId, cookie ) )
     {
         TOOLBAR_TREE_ITEM_DATA* data = dynamic_cast<TOOLBAR_TREE_ITEM_DATA*>( m_toolbarTree->GetItemData( id ) );
 
-        if( data
-            && data->GetType() == TOOLBAR_ITEM_TYPE::CONTROL
-            && data->GetControl()
+        if( data && data->GetType() == TOOLBAR_ITEM_TYPE::CONTROL && data->GetControl()
             && data->GetControl()->GetName() == aControlName )
         {
             toDelete.push_back( id );

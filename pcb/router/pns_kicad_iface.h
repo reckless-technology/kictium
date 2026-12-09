@@ -51,12 +51,12 @@ class EDA_GROUP;
 
 namespace PNS
 {
-    class SIZES_SETTINGS;
+class SIZES_SETTINGS;
 }
 
 namespace KIGFX
 {
-    class VIEW;
+class VIEW;
 }
 
 class PNS_KICAD_IFACE_BASE : public PNS::ROUTER_IFACE
@@ -82,21 +82,26 @@ public:
     bool IsPNSCopperLayer( int aPNSLayer ) const override;
     bool IsKicadCopperLayer( PCB_LAYER_ID aPcbnewLayer ) const;
     void HideItem( PNS::ITEM* aItem [[maybe_unused]] ) override {}
-    void DisplayItem( const PNS::ITEM* aItem [[maybe_unused]], int aClearance [[maybe_unused]], bool aEdit [[maybe_unused]] = false,
-                      int aFlags [[maybe_unused]] = 0 ) override {}
+    void DisplayItem( const PNS::ITEM* aItem [[maybe_unused]], int aClearance [[maybe_unused]],
+                      bool aEdit [[maybe_unused]] = false, int aFlags [[maybe_unused]] = 0 ) override
+    {
+    }
     void DisplayPathLine( const SHAPE_LINE_CHAIN& aLine [[maybe_unused]], int aImportance [[maybe_unused]] ) override {}
-    void DisplayRatline( const SHAPE_LINE_CHAIN& aRatline [[maybe_unused]], PNS::NET_HANDLE aNet [[maybe_unused]] ) override {}
+    void DisplayRatline( const SHAPE_LINE_CHAIN& aRatline [[maybe_unused]],
+                         PNS::NET_HANDLE         aNet [[maybe_unused]] ) override
+    {
+    }
     void AddItem( PNS::ITEM* aItem ) override;
     void UpdateItem( PNS::ITEM* aItem ) override;
     void RemoveItem( PNS::ITEM* aItem ) override;
     void Commit() override {}
     bool ImportSizes( PNS::SIZES_SETTINGS& aSizes, PNS::ITEM* aStartItem, PNS::NET_HANDLE aNet,
                       VECTOR2D aStartPosition ) override;
-    int StackupHeight( int aFirstLayer, int aSecondLayer ) const override;
+    int  StackupHeight( int aFirstLayer, int aSecondLayer ) const override;
 
-    int GetNetCode( PNS::NET_HANDLE aNet [[maybe_unused]] ) const override { return -1; }
-    wxString GetNetName( PNS::NET_HANDLE aNet [[maybe_unused]] ) const override { return wxEmptyString; }
-    void UpdateNet( PNS::NET_HANDLE aNet [[maybe_unused]] ) override {}
+    int             GetNetCode( PNS::NET_HANDLE aNet [[maybe_unused]] ) const override { return -1; }
+    wxString        GetNetName( PNS::NET_HANDLE aNet [[maybe_unused]] ) const override { return wxEmptyString; }
+    void            UpdateNet( PNS::NET_HANDLE aNet [[maybe_unused]] ) override {}
     PNS::NET_HANDLE GetOrphanedNetHandle() override;
 
     void SetDebugDecorator( PNS::DEBUG_DECORATOR* aDec );
@@ -105,20 +110,20 @@ public:
                                              const PNS::SOLID* aEndPad, const NETCLASS* aNetClass ) override;
     int64_t       CalculateRoutedPathDelay( const PNS::ITEM_SET& aLine, const PNS::SOLID* aStartPad,
                                             const PNS::SOLID* aEndPad, const NETCLASS* aNetClass ) override;
-    int64_t       CalculateLengthForDelay( int64_t aDesiredDelay, int aWidth, bool aIsDiffPairCoupled,
-                                           int aDiffPairCouplingGap, int aPNSLayer, const NETCLASS* aNetClass ) override;
-    int64_t       CalculateDelayForShapeLineChain( const SHAPE_LINE_CHAIN& aShape, int aWidth, bool aIsDiffPairCoupled,
-                                                   int aDiffPairCouplingGap, int aPNSLayer,
-                                                   const NETCLASS* aNetClass ) override;
+    int64_t CalculateLengthForDelay( int64_t aDesiredDelay, int aWidth, bool aIsDiffPairCoupled,
+                                     int aDiffPairCouplingGap, int aPNSLayer, const NETCLASS* aNetClass ) override;
+    int64_t CalculateDelayForShapeLineChain( const SHAPE_LINE_CHAIN& aShape, int aWidth, bool aIsDiffPairCoupled,
+                                             int aDiffPairCouplingGap, int aPNSLayer,
+                                             const NETCLASS* aNetClass ) override;
 
     PCB_LAYER_ID GetBoardLayerFromPNSLayer( int aLayer ) const override;
-    int GetPNSLayerFromBoardLayer( PCB_LAYER_ID aLayer ) const override;
-    bool GetSignalAggregate( PNS::NET_HANDLE aNetP, PNS::NET_HANDLE aNetN,
-                             long long& aExtraLength, long long& aExtraDelay ) const override;
-    long long GetNetBoardLength( PNS::NET_HANDLE aNet ) const override;
-    void RemoveBoardConnected( const std::vector<const PNS::ITEM*>& aJoined,
-                               std::set<PNS::ITEM*>& aItems ) const override;
-    bool TouchesCopperZone( const PNS::ITEM* aItem ) const override;
+    int          GetPNSLayerFromBoardLayer( PCB_LAYER_ID aLayer ) const override;
+    bool         GetSignalAggregate( PNS::NET_HANDLE aNetP, PNS::NET_HANDLE aNetN, long long& aExtraLength,
+                                     long long& aExtraDelay ) const override;
+    long long    GetNetBoardLength( PNS::NET_HANDLE aNet ) const override;
+    void         RemoveBoardConnected( const std::vector<const PNS::ITEM*>& aJoined,
+                                       std::set<PNS::ITEM*>&                aItems ) const override;
+    bool         TouchesCopperZone( const PNS::ITEM* aItem ) const override;
 
     void SetStartLayerFromPCBNew( PCB_LAYER_ID aLayer );
     void SetStartLayerFromPNS( int aLayer ) { m_startLayer = aLayer; }
@@ -131,7 +136,7 @@ public:
 
     virtual EDA_UNITS GetUnits() const { return EDA_UNITS::MM; };
 
-    PNS::RULE_RESOLVER* GetRuleResolver() override;
+    PNS::RULE_RESOLVER*   GetRuleResolver() override;
     PNS::DEBUG_DECORATOR* GetDebugDecorator() override;
 
     std::vector<LENGTH_DELAY_CALCULATION_ITEM> GetLengthDelayCalculationItems( const PNS::ITEM_SET& aLine,
@@ -139,21 +144,22 @@ public:
 
 protected:
     PNS_PCBNEW_RULE_RESOLVER* m_ruleResolver;
-    PNS::DEBUG_DECORATOR* m_debugDecorator;
+    PNS::DEBUG_DECORATOR*     m_debugDecorator;
 
     std::vector<std::unique_ptr<PNS::SOLID>> syncPad( PAD* aPad );
-    std::unique_ptr<PNS::SEGMENT> syncTrack( PCB_TRACK* aTrack );
-    std::unique_ptr<PNS::ARC>     syncArc( PCB_ARC* aArc );
-    std::unique_ptr<PNS::VIA>     syncVia( PCB_VIA* aVia );
-    bool syncTextItem( PNS::NODE* aWorld, BOARD_ITEM* aItem, PCB_LAYER_ID aLayer );
-    bool syncDimension( PNS::NODE* aWorld, PCB_DIMENSION_BASE* aDimension );
-    bool syncGraphicalItem( PNS::NODE* aWorld, PCB_SHAPE* aItem );
-    bool syncZone( PNS::NODE* aWorld, ZONE* aZone, SHAPE_POLY_SET* aBoardOutline );
-    bool syncBarcode( PNS::NODE* aWorld, PCB_BARCODE* aBarcode );
+    std::unique_ptr<PNS::SEGMENT>            syncTrack( PCB_TRACK* aTrack );
+    std::unique_ptr<PNS::ARC>                syncArc( PCB_ARC* aArc );
+    std::unique_ptr<PNS::VIA>                syncVia( PCB_VIA* aVia );
+    bool                                     syncTextItem( PNS::NODE* aWorld, BOARD_ITEM* aItem, PCB_LAYER_ID aLayer );
+    bool                                     syncDimension( PNS::NODE* aWorld, PCB_DIMENSION_BASE* aDimension );
+    bool                                     syncGraphicalItem( PNS::NODE* aWorld, PCB_SHAPE* aItem );
+    bool                                     syncZone( PNS::NODE* aWorld, ZONE* aZone, SHAPE_POLY_SET* aBoardOutline );
+    bool                                     syncBarcode( PNS::NODE* aWorld, PCB_BARCODE* aBarcode );
 
     /// Give @a aWorld a new rule resolver and the worst clearance @a aWorstClearance (before the resolver's epsilon).
     void setRules( PNS::NODE* aWorld, int aWorstClearance );
-    bool inheritTrackWidthAndDpGap( PNS::ITEM* aItem, const VECTOR2I& aStartPosition, int* aInheritedWidth, int *aInheritedGap );
+    bool inheritTrackWidthAndDpGap( PNS::ITEM* aItem, const VECTOR2I& aStartPosition, int* aInheritedWidth,
+                                    int* aInheritedGap );
     std::vector<LENGTH_DELAY_CALCULATION_ITEM> getLengthDelayCalculationItems( const PNS::ITEM_SET& aLine,
                                                                                const NETCLASS*      aNetClass ) const;
 
@@ -176,8 +182,7 @@ public:
     bool IsAnyLayerVisible( const PNS_LAYER_RANGE& aLayer ) const override;
     bool IsItemVisible( const PNS::ITEM* aItem ) const override;
     void HideItem( PNS::ITEM* aItem ) override;
-    void DisplayItem( const PNS::ITEM* aItem, int aClearance, bool aEdit = false,
-                      int aFlags = 0 ) override;
+    void DisplayItem( const PNS::ITEM* aItem, int aClearance, bool aEdit = false, int aFlags = 0 ) override;
     void DisplayPathLine( const SHAPE_LINE_CHAIN& aLine, int aImportance ) override;
     void DisplayRatline( const SHAPE_LINE_CHAIN& aRatline, PNS::NET_HANDLE aNet ) override;
     void Commit() override;
@@ -185,11 +190,11 @@ public:
     void UpdateItem( PNS::ITEM* aItem ) override;
     void RemoveItem( PNS::ITEM* aItem ) override;
 
-    int GetNetCode( PNS::NET_HANDLE aNet ) const override;
+    int      GetNetCode( PNS::NET_HANDLE aNet ) const override;
     wxString GetNetName( PNS::NET_HANDLE aNet ) const override;
-    void UpdateNet( PNS::NET_HANDLE aNet ) override;
-    bool GetSignalAggregate( PNS::NET_HANDLE aNetP, PNS::NET_HANDLE aNetN,
-                             long long& aExtraLength, long long& aExtraDelay ) const override;
+    void     UpdateNet( PNS::NET_HANDLE aNet ) override;
+    bool     GetSignalAggregate( PNS::NET_HANDLE aNetP, PNS::NET_HANDLE aNetN, long long& aExtraLength,
+                                 long long& aExtraDelay ) const override;
 
     EDA_UNITS GetUnits() const override;
 
@@ -220,10 +225,10 @@ protected:
         VECTOR2I p_old, p_new;
     };
 
-    std::map<PAD*, OFFSET>          m_fpOffsets;
-    std::set<PAD*>                  m_independentPads;
+    std::map<PAD*, OFFSET>                           m_fpOffsets;
+    std::set<PAD*>                                   m_independentPads;
     std::map<FOOTPRINT*, std::unique_ptr<FOOTPRINT>> m_footprintUndoImages;
-    KIGFX::VIEW*                    m_view;
+    KIGFX::VIEW*                                     m_view;
 
     /** Each preview item is in the view directly so it draws at its own layer's place */
     std::vector<ROUTER_PREVIEW_ITEM*> m_previewItems;
@@ -234,9 +239,9 @@ protected:
     std::unordered_set<BOARD_ITEM*>                           m_removedItems;
     std::unordered_map<BOARD_ITEM*, std::vector<BOARD_ITEM*>> m_replacementMap;
 
-    PCB_TOOL_BASE*                  m_tool;
-    std::unique_ptr<BOARD_COMMIT>   m_commit;
-    int                             m_commitFlags;
+    PCB_TOOL_BASE*                m_tool;
+    std::unique_ptr<BOARD_COMMIT> m_commit;
+    int                           m_commitFlags;
 };
 
 

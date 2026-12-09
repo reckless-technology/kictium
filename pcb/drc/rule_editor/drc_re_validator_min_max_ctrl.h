@@ -31,7 +31,7 @@ class VALIDATE_MIN_MAX_CTRL : public wxValidator
 public:
     enum class VALIDATION_STATE
     {
-        Valid, 
+        Valid,
         MinGreaterThanMax
     };
 
@@ -44,10 +44,10 @@ public:
     VALIDATION_STATE GetValidationState() const;
 
 private:
-    wxTextCtrl* m_minCtrl;
-    wxTextCtrl* m_maxCtrl;
-    wxString    m_minCtrlName;
-    wxString    m_maxCtrlName;
+    wxTextCtrl*      m_minCtrl;
+    wxTextCtrl*      m_maxCtrl;
+    wxString         m_minCtrlName;
+    wxString         m_maxCtrlName;
     VALIDATION_STATE m_validationState;
 };
 

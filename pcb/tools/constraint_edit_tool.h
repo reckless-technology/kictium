@@ -116,8 +116,7 @@ private:
     BOARD_ITEM* constraintParent() const;
 
     /// Push @p aCommit, snap the geometry for the added constraints, and refresh the overlays.
-    void finishConstraintCommit( BOARD_COMMIT& aCommit,
-                                 const std::vector<PCB_CONSTRAINT*>& aAdded );
+    void finishConstraintCommit( BOARD_COMMIT& aCommit, const std::vector<PCB_CONSTRAINT*>& aAdded );
 
     /// Confirm any value, reject a duplicate, and commit @p aConstraint. Returns true if it was added.
     bool commitConstraint( std::unique_ptr<PCB_CONSTRAINT> aConstraint );
@@ -194,21 +193,21 @@ private:
     bool isDuplicateConstraint( const PCB_CONSTRAINT* aConstraint ) const;
 
 private:
-    PCB_SELECTION_TOOL*                          m_selectionTool;
-    CONDITIONAL_MENU*                            m_menu;
-    std::unique_ptr<CONSTRAINT_OVERLAY>          m_overlay;
-    BOARD_CONSTRAINT_DIAGNOSTICS                 m_cachedDiag;       ///< Reused until the model changes.
+    PCB_SELECTION_TOOL*                 m_selectionTool;
+    CONDITIONAL_MENU*                   m_menu;
+    std::unique_ptr<CONSTRAINT_OVERLAY> m_overlay;
+    BOARD_CONSTRAINT_DIAGNOSTICS        m_cachedDiag; ///< Reused until the model changes.
 
     /// Incremental board diagnoser for the hot edit path, so editing one shape re-solves only its
     /// own cluster instead of every cluster on the board.
-    BOARD_CONSTRAINT_DIAGNOSER                   m_diagnoser;
-    bool                                         m_diagDirty = true;
-    std::optional<std::vector<KIID>>             m_hoverCandidateIds; ///< Constrained shape ids, per model.
+    BOARD_CONSTRAINT_DIAGNOSER       m_diagnoser;
+    bool                             m_diagDirty = true;
+    std::optional<std::vector<KIID>> m_hoverCandidateIds; ///< Constrained shape ids, per model.
 
     /// Last value and driving choice per constraint type this session so same type runs keep one size
     /// Keyed by type so length and angle values never mix cleared on tool Reset
-    std::map<PCB_CONSTRAINT_TYPE, double>        m_lastConstraintValue;
-    std::map<PCB_CONSTRAINT_TYPE, bool>          m_lastConstraintDriving;
+    std::map<PCB_CONSTRAINT_TYPE, double> m_lastConstraintValue;
+    std::map<PCB_CONSTRAINT_TYPE, bool>   m_lastConstraintDriving;
 };
 
 #endif // CONSTRAINT_EDIT_TOOL_H_

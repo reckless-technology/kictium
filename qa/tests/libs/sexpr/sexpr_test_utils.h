@@ -54,16 +54,11 @@ inline std::string getDebugType( SEXPR::SEXPR_TYPE aType )
 {
     switch( aType )
     {
-    case SEXPR::SEXPR_TYPE::SEXPR_TYPE_LIST:
-        return "List";
-    case SEXPR::SEXPR_TYPE::SEXPR_TYPE_ATOM_SYMBOL:
-        return "Symbol";
-    case SEXPR::SEXPR_TYPE::SEXPR_TYPE_ATOM_STRING:
-        return "String";
-    case SEXPR::SEXPR_TYPE::SEXPR_TYPE_ATOM_DOUBLE:
-        return "Double";
-    case SEXPR::SEXPR_TYPE::SEXPR_TYPE_ATOM_INTEGER:
-        return "Integer";
+    case SEXPR::SEXPR_TYPE::SEXPR_TYPE_LIST: return "List";
+    case SEXPR::SEXPR_TYPE::SEXPR_TYPE_ATOM_SYMBOL: return "Symbol";
+    case SEXPR::SEXPR_TYPE::SEXPR_TYPE_ATOM_STRING: return "String";
+    case SEXPR::SEXPR_TYPE::SEXPR_TYPE_ATOM_DOUBLE: return "Double";
+    case SEXPR::SEXPR_TYPE::SEXPR_TYPE_ATOM_INTEGER: return "Integer";
     }
 
     return "<Unknown S-Expression Type!>";
@@ -188,8 +183,8 @@ inline bool SexprIsListOfLength( const SEXPR::SEXPR& aSexpr, size_t aExpectedLen
 
     if( aSexpr.GetNumberOfChildren() != aExpectedLength )
     {
-        BOOST_TEST_MESSAGE( "List is wrong length: got " << aSexpr.GetNumberOfChildren()
-                                                         << ", expected " << aExpectedLength );
+        BOOST_TEST_MESSAGE( "List is wrong length: got " << aSexpr.GetNumberOfChildren() << ", expected "
+                                                         << aExpectedLength );
         return false;
     }
 
@@ -210,8 +205,7 @@ inline bool SexprConvertsToString( const SEXPR::SEXPR& aSexpr, const std::string
 
     if( converted != aExpStr )
     {
-        BOOST_TEST_INFO( "Sexpr string conversion mismatch: got '" << converted << "', expected '"
-                                                                   << aExpStr << "'" );
+        BOOST_TEST_INFO( "Sexpr string conversion mismatch: got '" << converted << "', expected '" << aExpStr << "'" );
         ok = false;
     }
 

@@ -53,8 +53,7 @@
 
 struct ISSUE18119_FIXTURE
 {
-    ISSUE18119_FIXTURE()
-    { }
+    ISSUE18119_FIXTURE() {}
 
     SETTINGS_MANAGER           m_settingsManager;
     std::unique_ptr<SCHEMATIC> m_schematic;
@@ -80,10 +79,10 @@ BOOST_FIXTURE_TEST_CASE( Issue18119BusHierarchy, ISSUE18119_FIXTURE )
     KI_TEST::LoadSchematic( m_settingsManager, "issue18119/issue18119", m_schematic );
 
     SCH_SHEET_LIST    sheets = m_schematic->BuildSheetListSortedByPageNumbers();
-    CONNECTION_GRAPH* graph  = m_schematic->ConnectionGraph();
+    CONNECTION_GRAPH* graph = m_schematic->ConnectionGraph();
 
     // Find connectors and power symbols and their net codes
-    std::map<wxString, int> connectorNetCodes;  // Reference -> net code
+    std::map<wxString, int> connectorNetCodes;   // Reference -> net code
     std::map<wxString, int> resistorPinNetCodes; // R1.1, R1.2 -> net code
 
     for( const auto& [key, subgraphs] : graph->GetNetMap() )
@@ -94,7 +93,7 @@ BOOST_FIXTURE_TEST_CASE( Issue18119BusHierarchy, ISSUE18119_FIXTURE )
             {
                 if( item->Type() == SCH_PIN_T )
                 {
-                    SCH_PIN*    pin    = static_cast<SCH_PIN*>( item );
+                    SCH_PIN*    pin = static_cast<SCH_PIN*>( item );
                     SCH_SYMBOL* symbol = dynamic_cast<SCH_SYMBOL*>( pin->GetParentSymbol() );
 
                     if( symbol )
@@ -102,8 +101,8 @@ BOOST_FIXTURE_TEST_CASE( Issue18119BusHierarchy, ISSUE18119_FIXTURE )
                         wxString ref = symbol->GetRef( &subgraph->GetSheet() );
 
                         // Track connectors J1-J4 and power symbols
-                        if( ref == "J1" || ref == "J2" || ref == "J3" || ref == "J4" ||
-                            ref == "#PWR01" || ref == "#PWR02" || ref == "#PWR03" || ref == "#PWR04" )
+                        if( ref == "J1" || ref == "J2" || ref == "J3" || ref == "J4" || ref == "#PWR01"
+                            || ref == "#PWR02" || ref == "#PWR03" || ref == "#PWR04" )
                         {
                             connectorNetCodes[ref] = key.Netcode;
                         }

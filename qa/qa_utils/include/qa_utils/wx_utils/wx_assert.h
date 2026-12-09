@@ -44,7 +44,7 @@ class WX_ASSERT_ERROR : public std::exception
 {
 public:
     WX_ASSERT_ERROR( const wxString& aFile, int aLine, const wxString& aFunc, const wxString& aCond,
-            const wxString& aMsg );
+                     const wxString& aMsg );
 
     const char* what() const noexcept override;
 
@@ -69,17 +69,16 @@ public:
  * unrelated assertion raised while the process was already coming apart.  Reporting from the
  * faulting thread keeps the assertion and its stack together.
  */
-[[noreturn]] void ReportAssertOffMainThread( const wxString& aFile, int aLine,
-                                             const wxString& aFunc, const wxString& aCond,
-                                             const wxString& aMsg );
+[[noreturn]] void ReportAssertOffMainThread( const wxString& aFile, int aLine, const wxString& aFunc,
+                                             const wxString& aCond, const wxString& aMsg );
 
 /*
  * Simple function to handle a WX assertion and throw a real exception.
  *
  * This is useful when you want to check assertions fire in unit tests.
  */
-inline void wxAssertThrower( const wxString& aFile, int aLine, const wxString& aFunc,
-                             const wxString& aCond, const wxString& aMsg )
+inline void wxAssertThrower( const wxString& aFile, int aLine, const wxString& aFunc, const wxString& aCond,
+                             const wxString& aMsg )
 {
     if( !wxThread::IsMain() )
         ReportAssertOffMainThread( aFile, aLine, aFunc, aCond, aMsg );

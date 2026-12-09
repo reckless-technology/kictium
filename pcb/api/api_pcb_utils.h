@@ -59,9 +59,9 @@ void PackTeardropSettings( types::PadTeardropSettings& aOutput, const TEARDROP_P
 void UnpackTeardropSettings( TEARDROP_PARAMETERS& aOutput, const types::PadTeardropSettings& aProto );
 
 void PackZoneLayerOverrides( google::protobuf::RepeatedPtrField<types::ZoneLayerOverrideEntry>* aOutput,
-                             const std::map<PCB_LAYER_ID, ZONE_LAYER_OVERRIDE>& aInput );
+                             const std::map<PCB_LAYER_ID, ZONE_LAYER_OVERRIDE>&                 aInput );
 
-void UnpackZoneLayerOverrides( std::map<PCB_LAYER_ID, ZONE_LAYER_OVERRIDE>& aOutput,
+void UnpackZoneLayerOverrides( std::map<PCB_LAYER_ID, ZONE_LAYER_OVERRIDE>&                             aOutput,
                                const google::protobuf::RepeatedPtrField<types::ZoneLayerOverrideEntry>& aInput );
 
 void PackEmbeddedFiles( kiapi::common::types::EmbeddedFiles& aOutput, const EMBEDDED_FILES& aFiles );
@@ -75,10 +75,10 @@ bool UnpackEmbeddedFiles( EMBEDDED_FILES& aOutput, const kiapi::common::types::E
  * @param aItems are the specs to resolve, each naming a footprint, a pad or a schematic sheet.
  * @return the matching items, ordered to follow the order of \a aItems.
  */
-std::vector<BOARD_ITEM*> FindItemsFromSyncSelection(
-        const BOARD* aBoard,
-        const google::protobuf::RepeatedPtrField<kiapi::common::commands::SelectionSpec>& aItems );
+std::vector<BOARD_ITEM*>
+FindItemsFromSyncSelection( const BOARD*                                                                      aBoard,
+                            const google::protobuf::RepeatedPtrField<kiapi::common::commands::SelectionSpec>& aItems );
 
-}   // namespace kiapi::board
+} // namespace kiapi::board
 
 #endif //KICAD_API_PCB_UTLIS_H

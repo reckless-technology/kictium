@@ -41,9 +41,9 @@ public:
     WRL1MATERIAL( NAMEREGISTER* aDictionary, WRL1NODE* aParent );
     virtual ~WRL1MATERIAL();
 
-    bool Read( WRLPROC& proc, WRL1BASE* aTopNode ) override;
-    bool AddRefNode( WRL1NODE* aNode ) override;
-    bool AddChildNode( WRL1NODE* aNode ) override;
+    bool    Read( WRLPROC& proc, WRL1BASE* aTopNode ) override;
+    bool    AddRefNode( WRL1NODE* aNode ) override;
+    bool    AddChildNode( WRL1NODE* aNode ) override;
     SGNODE* TranslateToSG( SGNODE* aParent, WRL1STATUS* sp ) override;
 
     /**
@@ -64,14 +64,14 @@ public:
 private:
     void checkRange( float& aValue );
 
-    std::vector< WRLVEC3F > diffuseColor;
-    std::vector< WRLVEC3F > emissiveColor;
-    std::vector< WRLVEC3F > specularColor;
-    std::vector< WRLVEC3F > ambientColor;
-    std::vector< float >    shininess;
-    std::vector< float >    transparency;
+    std::vector<WRLVEC3F> diffuseColor;
+    std::vector<WRLVEC3F> emissiveColor;
+    std::vector<WRLVEC3F> specularColor;
+    std::vector<WRLVEC3F> ambientColor;
+    std::vector<float>    shininess;
+    std::vector<float>    transparency;
 
     SGNODE* colors[2];
 };
 
-#endif  // VRML1_MATERIAL_H
+#endif // VRML1_MATERIAL_H

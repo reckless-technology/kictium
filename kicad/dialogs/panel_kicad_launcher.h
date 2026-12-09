@@ -49,7 +49,7 @@ private:
     std::unordered_map<int, const TOOL_ACTION*> m_actionForId;
 
     // Source of never-reused button ids so a stale click cannot alias a rebuilt button's id.
-    int                                         m_nextLauncherId = wxID_HIGHEST + 1;
+    int m_nextLauncherId = wxID_HIGHEST + 1;
 };
 
 

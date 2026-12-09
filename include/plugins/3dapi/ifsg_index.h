@@ -61,4 +61,4 @@ public:
     bool AddIndex( int aIndex );
 };
 
-#endif  // IFSG_INDEX_H
+#endif // IFSG_INDEX_H

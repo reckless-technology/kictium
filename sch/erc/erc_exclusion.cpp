@@ -27,7 +27,7 @@
 #include <wx/arrstr.h>
 
 #include <erc/erc_exclusion.h>
-#include <erc/erc_settings.h>       // for ERCE_T enum
+#include <erc/erc_settings.h> // for ERCE_T enum
 #include <sch_marker.h>
 #include <sch_sheet_path.h>
 
@@ -66,12 +66,16 @@ struct ERC_EXCLUSION::IMPL
 };
 
 
-ERC_EXCLUSION::ERC_EXCLUSION() : m_impl( std::make_unique<IMPL>() ) {}
+ERC_EXCLUSION::ERC_EXCLUSION() :
+        m_impl( std::make_unique<IMPL>() )
+{
+}
 
 
 ERC_EXCLUSION::ERC_EXCLUSION( const ERC_EXCLUSION& aOther ) :
         m_impl( std::make_unique<IMPL>( *aOther.m_impl ) )
-{}
+{
+}
 
 
 ERC_EXCLUSION& ERC_EXCLUSION::operator=( const ERC_EXCLUSION& aOther )
@@ -86,7 +90,7 @@ ERC_EXCLUSION::~ERC_EXCLUSION() = default;
 
 ERC_EXCLUSION ERC_EXCLUSION::FromMarker( const SCH_MARKER& aMarker )
 {
-    ERC_EXCLUSION ex;
+    ERC_EXCLUSION         ex;
     google::protobuf::Any container;
 
     aMarker.Serialize( container );
@@ -113,7 +117,7 @@ ERC_EXCLUSION ERC_EXCLUSION::FromProto( const kiapi::schematic::ErcExclusion& aM
 ERC_EXCLUSION ERC_EXCLUSION::FromLegacyStrings( const SCH_SHEET_LIST& aSheetList, const wxString& aMarkerData,
                                                 const wxString& aComment )
 {
-    ERC_EXCLUSION ex;
+    ERC_EXCLUSION       ex;
     const wxArrayString props = wxSplit( aMarkerData, '|' );
 
     if( props.size() != 5 && props.size() != 8 )
@@ -125,7 +129,7 @@ ERC_EXCLUSION ERC_EXCLUSION::FromLegacyStrings( const SCH_SHEET_LIST& aSheetList
         return ex;
 
     const auto code = static_cast<ERCE_T>( item->GetErrorCode() );
-    auto& marker = *ex.m_impl->message.mutable_marker();
+    auto&      marker = *ex.m_impl->message.mutable_marker();
     marker.set_error_type( ToProtoEnum<ERCE_T, kiapi::schematic::ErcErrorType>( code ) );
     const VECTOR2I position( static_cast<int>( std::strtol( props[1].c_str(), nullptr, 10 ) ),
                              static_cast<int>( std::strtol( props[2].c_str(), nullptr, 10 ) ) );
@@ -136,9 +140,9 @@ ERC_EXCLUSION ERC_EXCLUSION::FromLegacyStrings( const SCH_SHEET_LIST& aSheetList
     if( main != niluuid )
         marker.add_items()->set_value( main.AsStdString() );
 
-    const bool childText = ( code == ERCE_GENERIC_WARNING || code == ERCE_GENERIC_ERROR
-                             || code == ERCE_UNRESOLVED_VARIABLE )
-                           && main != niluuid && !props[4].IsEmpty() && props[4] != niluuid.AsString();
+    const bool childText =
+            ( code == ERCE_GENERIC_WARNING || code == ERCE_GENERIC_ERROR || code == ERCE_UNRESOLVED_VARIABLE )
+            && main != niluuid && !props[4].IsEmpty() && props[4] != niluuid.AsString();
 
     if( childText )
     {

@@ -47,17 +47,16 @@
 #include <project_pcb.h>
 
 
-FOOTPRINT_PREVIEW_PANEL::FOOTPRINT_PREVIEW_PANEL( KIWAY* aKiway, wxWindow* aParent,
-                                                  UNITS_PROVIDER* aUnitsProvider,
+FOOTPRINT_PREVIEW_PANEL::FOOTPRINT_PREVIEW_PANEL( KIWAY* aKiway, wxWindow* aParent, UNITS_PROVIDER* aUnitsProvider,
                                                   std::unique_ptr<KIGFX::GAL_DISPLAY_OPTIONS> aOpts,
-                                                  GAL_TYPE aGalType ) :
+                                                  GAL_TYPE                                    aGalType ) :
         PCB_DRAW_PANEL_GAL( aParent, -1, wxPoint( 0, 0 ), wxSize( 200, 200 ), *aOpts, aGalType ),
         KIWAY_HOLDER( aKiway, KIWAY_HOLDER::PANEL ),
         m_displayOptions( std::move( aOpts ) )
 {
     SetStealsFocus( false );
     ShowScrollbars( wxSHOW_SB_NEVER, wxSHOW_SB_NEVER );
-    EnableScrolling( false, false );    // otherwise Zoom Auto disables GAL canvas
+    EnableScrolling( false, false ); // otherwise Zoom Auto disables GAL canvas
 
     m_userUnits = aUnitsProvider->GetUserUnits();
 
@@ -75,7 +74,7 @@ FOOTPRINT_PREVIEW_PANEL::FOOTPRINT_PREVIEW_PANEL( KIWAY* aKiway, wxWindow* aPare
 }
 
 
-FOOTPRINT_PREVIEW_PANEL::~FOOTPRINT_PREVIEW_PANEL( )
+FOOTPRINT_PREVIEW_PANEL::~FOOTPRINT_PREVIEW_PANEL()
 {
     ClearViewAndData();
 }
@@ -101,7 +100,7 @@ void FOOTPRINT_PREVIEW_PANEL::ClearViewAndData()
 const COLOR4D& FOOTPRINT_PREVIEW_PANEL::GetBackgroundColor() const
 {
     KIGFX::PAINTER* painter = GetView()->GetPainter();
-    auto settings = static_cast<KIGFX::PCB_RENDER_SETTINGS*>( painter->GetSettings() );
+    auto            settings = static_cast<KIGFX::PCB_RENDER_SETTINGS*>( painter->GetSettings() );
 
     return settings->GetBackgroundColor();
 }
@@ -110,7 +109,7 @@ const COLOR4D& FOOTPRINT_PREVIEW_PANEL::GetBackgroundColor() const
 const COLOR4D& FOOTPRINT_PREVIEW_PANEL::GetForegroundColor() const
 {
     KIGFX::PAINTER* painter = GetView()->GetPainter();
-    auto settings = static_cast<KIGFX::PCB_RENDER_SETTINGS*>( painter->GetSettings() );
+    auto            settings = static_cast<KIGFX::PCB_RENDER_SETTINGS*>( painter->GetSettings() );
 
     return settings->GetLayerColor( F_Fab );
 }
@@ -120,25 +119,22 @@ void FOOTPRINT_PREVIEW_PANEL::renderFootprint( std::shared_ptr<FOOTPRINT> aFootp
 {
     m_dummyBoard->Add( aFootprint.get() );
 
-    INSPECTOR_FUNC inspector =
-            [&]( EDA_ITEM* descendant, void* aTestData [[maybe_unused]] )
-            {
-                static_cast<PCB_DIMENSION_BASE*>( descendant )->UpdateUnits();
-                return INSPECT_RESULT::CONTINUE;
-            };
+    INSPECTOR_FUNC inspector = [&]( EDA_ITEM* descendant, void* aTestData [[maybe_unused]] )
+    {
+        static_cast<PCB_DIMENSION_BASE*>( descendant )->UpdateUnits();
+        return INSPECT_RESULT::CONTINUE;
+    };
 
-    aFootprint->Visit( inspector, nullptr, { PCB_DIM_LEADER_T,
-                                             PCB_DIM_ALIGNED_T,
-                                             PCB_DIM_ORTHOGONAL_T,
-                                             PCB_DIM_CENTER_T,
-                                             PCB_DIM_RADIAL_T } );
+    aFootprint->Visit(
+            inspector, nullptr,
+            { PCB_DIM_LEADER_T, PCB_DIM_ALIGNED_T, PCB_DIM_ORTHOGONAL_T, PCB_DIM_CENTER_T, PCB_DIM_RADIAL_T } );
 
     for( PAD* pad : aFootprint->Pads() )
-        pad->SetPinFunction( m_pinFunctions[ pad->GetNumber() ] );
+        pad->SetPinFunction( m_pinFunctions[pad->GetNumber()] );
 
     // Ensure we are not using the high contrast mode to display the selected footprint
     KIGFX::PAINTER* painter = GetView()->GetPainter();
-    auto settings = static_cast<KIGFX::PCB_RENDER_SETTINGS*>( painter->GetSettings() );
+    auto            settings = static_cast<KIGFX::PCB_RENDER_SETTINGS*>( painter->GetSettings() );
     settings->m_ContrastModeDisplay = HIGH_CONTRAST_MODE::NORMAL;
 
     GetView()->Add( aFootprint.get() );
@@ -178,8 +174,7 @@ void FOOTPRINT_PREVIEW_PANEL::onSize( wxSizeEvent& aEvent )
                 [this]()
                 {
                     fitToCurrentFootprint();
-                }
-                );
+                } );
     }
 }
 
@@ -259,15 +254,15 @@ FOOTPRINT_PREVIEW_PANEL* FOOTPRINT_PREVIEW_PANEL::New( KIWAY* aKiway, wxWindow* 
                                                        UNITS_PROVIDER* aUnitsProvider )
 {
     PCBNEW_SETTINGS*                          cfg = Pgm().GetSettingsManager().GetAppSettings<PCBNEW_SETTINGS>( "pcb" );
-    COMMON_SETTINGS* commonSettings = Pgm().GetCommonSettings();
+    COMMON_SETTINGS*                          commonSettings = Pgm().GetCommonSettings();
     std::unique_ptr<GAL_DISPLAY_OPTIONS_IMPL> gal_opts;
 
     gal_opts = std::make_unique<GAL_DISPLAY_OPTIONS_IMPL>();
     gal_opts->ReadConfig( *commonSettings, cfg->m_Window, aParent );
 
     auto galType = EDA_DRAW_PANEL_GAL::ResolveStoredCanvasType( commonSettings->m_Graphics.canvas_type );
-    FOOTPRINT_PREVIEW_PANEL* panel = new FOOTPRINT_PREVIEW_PANEL( aKiway, aParent, aUnitsProvider,
-                                                                  std::move( gal_opts ), galType );
+    FOOTPRINT_PREVIEW_PANEL* panel =
+            new FOOTPRINT_PREVIEW_PANEL( aKiway, aParent, aUnitsProvider, std::move( gal_opts ), galType );
 
     panel->UpdateColors();
 
@@ -277,10 +272,10 @@ FOOTPRINT_PREVIEW_PANEL* FOOTPRINT_PREVIEW_PANEL::New( KIWAY* aKiway, wxWindow* 
 
     //Bounds checking cannot include number of elements as an index!
     int    gridIdx = std::clamp( gridCfg.last_size_idx, 0, (int) gridCfg.grids.size() - 1 );
-    double gridSizeX = EDA_UNIT_UTILS::UI::DoubleValueFromString( pcbIUScale, EDA_UNITS::MILS,
-                                                                  gridCfg.grids[gridIdx].x );
-    double gridSizeY = EDA_UNIT_UTILS::UI::DoubleValueFromString( pcbIUScale, EDA_UNITS::MILS,
-                                                                  gridCfg.grids[gridIdx].y );
+    double gridSizeX =
+            EDA_UNIT_UTILS::UI::DoubleValueFromString( pcbIUScale, EDA_UNITS::MILS, gridCfg.grids[gridIdx].x );
+    double gridSizeY =
+            EDA_UNIT_UTILS::UI::DoubleValueFromString( pcbIUScale, EDA_UNITS::MILS, gridCfg.grids[gridIdx].y );
     panel->GetGAL()->SetGridSize( VECTOR2D( gridSizeX, gridSizeY ) );
 
     auto painter = static_cast<KIGFX::PCB_PAINTER*>( panel->GetView()->GetPainter() );

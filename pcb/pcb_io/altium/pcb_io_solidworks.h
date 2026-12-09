@@ -40,10 +40,7 @@ public:
 
     bool CanReadBoard( const wxString& aFileName ) const override;
 
-    long long GetLibraryTimestamp( const wxString& aLibraryPath [[maybe_unused]] ) const override
-    {
-        return 0;
-    }
+    long long GetLibraryTimestamp( const wxString& aLibraryPath [[maybe_unused]] ) const override { return 0; }
 
     PCB_IO_SOLIDWORKS();
     ~PCB_IO_SOLIDWORKS();
@@ -56,7 +53,6 @@ protected:
 
     wxString m_importedDesignRules; ///< the most recent board's Altium rules, as KiCad rules
 };
-
 
 
 #endif //PCB_IO_SOLIDWORKS_H_

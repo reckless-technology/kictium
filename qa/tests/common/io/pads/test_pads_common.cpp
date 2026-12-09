@@ -62,7 +62,7 @@ BOOST_AUTO_TEST_CASE( GenerateDeterministicUuid_DifferentInputs )
 BOOST_AUTO_TEST_CASE( GenerateDeterministicUuid_ValidFormat )
 {
     // UUID should be in valid format
-    KIID uuid = PADS_COMMON::GenerateDeterministicUuid( "U1" );
+    KIID     uuid = PADS_COMMON::GenerateDeterministicUuid( "U1" );
     wxString uuidStr = uuid.AsString();
 
     // UUID format: xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx (36 chars)
@@ -80,7 +80,7 @@ BOOST_AUTO_TEST_CASE( GenerateDeterministicUuid_ValidFormat )
 BOOST_AUTO_TEST_CASE( GenerateDeterministicUuid_EmptyString )
 {
     // Empty string should still produce a valid UUID
-    KIID uuid = PADS_COMMON::GenerateDeterministicUuid( "" );
+    KIID     uuid = PADS_COMMON::GenerateDeterministicUuid( "" );
     wxString uuidStr = uuid.AsString();
 
     BOOST_CHECK_EQUAL( uuidStr.Length(), 36u );
@@ -91,8 +91,8 @@ BOOST_AUTO_TEST_CASE( GenerateDeterministicUuid_LongString )
 {
     // Long string should still produce a valid UUID
     std::string longId = "VERY_LONG_COMPONENT_NAME_WITH_LOTS_OF_CHARACTERS_12345";
-    KIID uuid = PADS_COMMON::GenerateDeterministicUuid( longId );
-    wxString uuidStr = uuid.AsString();
+    KIID        uuid = PADS_COMMON::GenerateDeterministicUuid( longId );
+    wxString    uuidStr = uuid.AsString();
 
     BOOST_CHECK_EQUAL( uuidStr.Length(), 36u );
 
@@ -278,8 +278,7 @@ BOOST_AUTO_TEST_CASE( ConvertText_Utf8Preferred )
 {
     // Valid UTF-8 input must be decoded as UTF-8, not mangled as ISO-8859-1.
     std::string utf8 = std::string( "\xC2\xA9 OK" );
-    BOOST_CHECK_EQUAL( PADS_COMMON::ConvertText( utf8 ),
-                       wxString::FromUTF8( "© OK" ) );
+    BOOST_CHECK_EQUAL( PADS_COMMON::ConvertText( utf8 ), wxString::FromUTF8( "© OK" ) );
 }
 
 BOOST_AUTO_TEST_SUITE_END()
@@ -292,8 +291,7 @@ BOOST_AUTO_TEST_CASE( DetectPadsFileType_Unknown )
 {
     auto type = PADS_COMMON::DetectPadsFileType( wxS( "/nonexistent/file.asc" ) );
 
-    BOOST_CHECK_EQUAL( static_cast<int>( type ),
-                       static_cast<int>( PADS_COMMON::PADS_FILE_TYPE::UNKNOWN ) );
+    BOOST_CHECK_EQUAL( static_cast<int>( type ), static_cast<int>( PADS_COMMON::PADS_FILE_TYPE::UNKNOWN ) );
 }
 
 
@@ -302,14 +300,12 @@ BOOST_AUTO_TEST_CASE( DetectPadsFileType_SchematicWithCodePageSuffix )
     // Regression test for https://gitlab.com/kicad/code/kicad/-/issues/23420
     // Headers with a code-page suffix such as *PADS-LOGIC-V9.0-CP1250* must
     // be recognized as PADS schematic files.
-    wxString testFile = wxString::FromUTF8(
-            KI_TEST::GetEeschemaTestDataDir()
-            + "/plugins/pads/issue23420_codepage_schematic.txt" );
+    wxString testFile =
+            wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir() + "/plugins/pads/issue23420_codepage_schematic.txt" );
 
     auto type = PADS_COMMON::DetectPadsFileType( testFile );
 
-    BOOST_CHECK_EQUAL( static_cast<int>( type ),
-                       static_cast<int>( PADS_COMMON::PADS_FILE_TYPE::SCHEMATIC_ASCII ) );
+    BOOST_CHECK_EQUAL( static_cast<int>( type ), static_cast<int>( PADS_COMMON::PADS_FILE_TYPE::SCHEMATIC_ASCII ) );
 }
 
 

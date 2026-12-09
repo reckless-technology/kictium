@@ -40,16 +40,14 @@ static const wxString HOSTNAME( wxT( "localhost" ) );
 static char client_ipc_buffer[IPC_BUF_SIZE];
 
 BEGIN_EVENT_TABLE( KIWAY_PLAYER, EDA_BASE_FRAME )
-    EVT_KIWAY_EXPRESS( KIWAY_PLAYER::kiway_express )
+EVT_KIWAY_EXPRESS( KIWAY_PLAYER::kiway_express )
 END_EVENT_TABLE()
 
 
-KIWAY_PLAYER::KIWAY_PLAYER( KIWAY* aKiway, wxWindow* aParent, FRAME_T aFrameType,
-                            const wxString& aTitle, const wxPoint& aPos, const wxSize& aSize,
-                            long aStyle, const wxString& aFrameName,
+KIWAY_PLAYER::KIWAY_PLAYER( KIWAY* aKiway, wxWindow* aParent, FRAME_T aFrameType, const wxString& aTitle,
+                            const wxPoint& aPos, const wxSize& aSize, long aStyle, const wxString& aFrameName,
                             const EDA_IU_SCALE& aIuScale ) :
-        EDA_BASE_FRAME( aParent, aFrameType, aTitle, aPos, aSize, aStyle, aFrameName, aKiway,
-                        aIuScale ),
+        EDA_BASE_FRAME( aParent, aFrameType, aTitle, aPos, aSize, aStyle, aFrameName, aKiway, aIuScale ),
         m_modal( false ),
         m_modal_loop( nullptr ),
         m_modal_resultant_parent( nullptr ),
@@ -112,7 +110,7 @@ bool KIWAY_PLAYER::ShowModal( wxString* aResult, wxWindow* aResultantFocusWindow
     m_modal_resultant_parent = aResultantFocusWindow;
 
     Show( true );
-    Raise();    // Needed on some Window managers to always display the frame
+    Raise(); // Needed on some Window managers to always display the frame
 
     KIPLATFORM::UI::SetFocusWhenActive( this );
 
@@ -167,12 +165,12 @@ bool KIWAY_PLAYER::IsDismissed()
 void KIWAY_PLAYER::DismissModal( bool aRetVal, const wxString& aResult )
 {
     m_modal_ret_val = aRetVal;
-    m_modal_string  = aResult;
+    m_modal_string = aResult;
 
     if( m_modal_loop )
     {
         m_modal_loop->Exit();
-        m_modal_loop = nullptr;      // this marks it as dismissed.
+        m_modal_loop = nullptr; // this marks it as dismissed.
     }
 
     Show( false );
@@ -182,7 +180,7 @@ void KIWAY_PLAYER::DismissModal( bool aRetVal, const wxString& aResult )
 void KIWAY_PLAYER::kiway_express( KIWAY_MAIL_EVENT& aEvent )
 {
     // logging support
-    KiwayMailIn( aEvent );     // call the virtual, override in derived.
+    KiwayMailIn( aEvent ); // call the virtual, override in derived.
 }
 
 
@@ -223,7 +221,7 @@ void KIWAY_PLAYER::OnSockRequest( wxSocketEvent& evt )
         sock->Read( client_ipc_buffer, 1 );
 
         if( sock->LastCount() == 0 )
-            break;                    // No data, occurs on opening connection
+            break; // No data, occurs on opening connection
 
         sock->Read( client_ipc_buffer + 1, IPC_BUF_SIZE - 2 );
         len = 1 + sock->LastCount();
@@ -231,13 +229,9 @@ void KIWAY_PLAYER::OnSockRequest( wxSocketEvent& evt )
         ExecuteRemoteCommand( client_ipc_buffer );
         break;
 
-    case wxSOCKET_LOST:
-        return;
-        break;
+    case wxSOCKET_LOST: return; break;
 
-    default:
-        wxLogError( wxT( "EDA_DRAW_FRAME::OnSockRequest() error: Invalid event !" ) );
-        break;
+    default: wxLogError( wxT( "EDA_DRAW_FRAME::OnSockRequest() error: Invalid event !" ) ); break;
     }
 }
 
@@ -258,4 +252,3 @@ void KIWAY_PLAYER::OnSockRequestServer( wxSocketEvent& evt )
     socket->SetEventHandler( *this, ID_EDA_SOCKET_EVENT );
     socket->SetNotify( wxSOCKET_INPUT_FLAG | wxSOCKET_LOST_FLAG );
 }
-

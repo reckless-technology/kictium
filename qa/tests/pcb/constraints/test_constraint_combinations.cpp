@@ -283,8 +283,8 @@ BOOST_AUTO_TEST_CASE( RotateRestoresParallel )
 // A reference constraint leaves no driving residual to catch a diverged solve, so the state itself must
 BOOST_AUTO_TEST_CASE( NonFiniteStateIsNeverSatisfied )
 {
-    BOARD b;
-    auto* s = addSegment( b, { 0, 0 }, { 10 * MM, 2 * MM } );
+    BOARD           b;
+    auto*           s = addSegment( b, { 0, 0 }, { 10 * MM, 2 * MM } );
     PCB_CONSTRAINT* reference = addConstraint( b, PCB_CONSTRAINT_TYPE::HORIZONTAL, { whole( s ) } );
     reference->SetDriving( false );
 

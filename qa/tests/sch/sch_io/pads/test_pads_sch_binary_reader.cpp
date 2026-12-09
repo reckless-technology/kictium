@@ -33,7 +33,7 @@ std::vector<uint8_t> fixtureBytes( const wxString& aName )
     BOOST_REQUIRE( PADS_SCH_BINARY_READER::ReadFile( fixture( aName ), bytes ) );
     return bytes;
 }
-}
+} // namespace
 
 
 BOOST_AUTO_TEST_SUITE( PadsSchBinaryReader )

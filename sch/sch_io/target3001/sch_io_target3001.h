@@ -31,7 +31,8 @@
 class SCH_IO_TARGET3001 : public SCH_IO
 {
 public:
-    SCH_IO_TARGET3001() : SCH_IO( wxS( "TARGET 3001!" ) )
+    SCH_IO_TARGET3001() :
+            SCH_IO( wxS( "TARGET 3001!" ) )
     {
         m_reporter = &WXLOG_REPORTER::GetInstance();
     }
@@ -41,17 +42,13 @@ public:
         return IO_BASE::IO_FILE_DESC( _HKI( "TARGET 3001! project files" ), { "T3001" } );
     }
 
-    const IO_BASE::IO_FILE_DESC GetLibraryDesc() const override
-    {
-        return IO_BASE::IO_FILE_DESC( wxEmptyString, {} );
-    }
+    const IO_BASE::IO_FILE_DESC GetLibraryDesc() const override { return IO_BASE::IO_FILE_DESC( wxEmptyString, {} ); }
 
     bool CanReadSchematicFile( const wxString& aFileName ) const override;
 
     int GetModifyHash() const override { return 0; }
 
-    SCH_SHEET* LoadSchematicFile( const wxString& aFileName, SCHEMATIC* aSchematic,
-                                  SCH_SHEET*                         aAppendToMe = nullptr,
+    SCH_SHEET* LoadSchematicFile( const wxString& aFileName, SCHEMATIC* aSchematic, SCH_SHEET* aAppendToMe = nullptr,
                                   const std::map<std::string, UTF8>* aProperties = nullptr ) override;
 
     bool IsLibraryWritable( const wxString& aLibraryPath [[maybe_unused]] ) override { return false; }

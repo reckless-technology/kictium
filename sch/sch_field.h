@@ -36,7 +36,7 @@ class SCH_TEXT;
 
 namespace kiapi::schematic::types
 {
-    class SchematicField;
+class SchematicField;
 }
 
 
@@ -50,7 +50,7 @@ struct SCH_FIELD_RENDER_CACHE_DATA
 class SCH_FIELD : public SCH_ITEM, public EDA_TEXT
 {
 public:
-    SCH_FIELD();    // For std::map::operator[]
+    SCH_FIELD(); // For std::map::operator[]
 
     explicit SCH_FIELD( SCH_ITEM* aParent, FIELD_T aFieldId = FIELD_T::USER, const wxString& aName = wxEmptyString );
 
@@ -61,25 +61,16 @@ public:
     void Serialize( google::protobuf::Any& aContainer ) const override;
     bool Deserialize( const google::protobuf::Any& aContainer ) override;
 
-    void Serialize( kiapi::schematic::types::SchematicField& aOutput,
-                    const EDA_IU_SCALE& aScale ) const;
-    bool Deserialize( const kiapi::schematic::types::SchematicField& aInput,
-                      const EDA_IU_SCALE& aScale );
+    void Serialize( kiapi::schematic::types::SchematicField& aOutput, const EDA_IU_SCALE& aScale ) const;
+    bool Deserialize( const kiapi::schematic::types::SchematicField& aInput, const EDA_IU_SCALE& aScale );
 
-    ~SCH_FIELD() override
-    { }
+    ~SCH_FIELD() override {}
 
     SCH_FIELD& operator=( const SCH_FIELD& aField );
 
-    static bool ClassOf( const EDA_ITEM* aItem )
-    {
-        return aItem && SCH_FIELD_T == aItem->Type();
-    }
+    static bool ClassOf( const EDA_ITEM* aItem ) { return aItem && SCH_FIELD_T == aItem->Type(); }
 
-    wxString GetClass() const override
-    {
-        return wxT( "SCH_FIELD" );
-    }
+    wxString GetClass() const override { return wxT( "SCH_FIELD" ); }
 
     bool IsType( const std::vector<KICAD_T>& aScanTypes ) const override
     {
@@ -90,21 +81,18 @@ public:
         {
             if( scanType == SCH_FIELD_LOCATE_REFERENCE_T && m_id == FIELD_T::REFERENCE )
                 return true;
-            else if ( scanType == SCH_FIELD_LOCATE_VALUE_T && m_id == FIELD_T::VALUE )
+            else if( scanType == SCH_FIELD_LOCATE_VALUE_T && m_id == FIELD_T::VALUE )
                 return true;
-            else if ( scanType == SCH_FIELD_LOCATE_FOOTPRINT_T && m_id == FIELD_T::FOOTPRINT )
+            else if( scanType == SCH_FIELD_LOCATE_FOOTPRINT_T && m_id == FIELD_T::FOOTPRINT )
                 return true;
-            else if ( scanType == SCH_FIELD_LOCATE_DATASHEET_T && m_id == FIELD_T::DATASHEET )
+            else if( scanType == SCH_FIELD_LOCATE_DATASHEET_T && m_id == FIELD_T::DATASHEET )
                 return true;
         }
 
         return false;
     }
 
-    wxString GetFriendlyName() const override
-    {
-        return _( "Field" );
-    }
+    wxString GetFriendlyName() const override { return _( "Field" ); }
 
     bool HasHypertext() const override;
 
@@ -142,10 +130,7 @@ public:
 
     FIELD_T GetId() const { return m_id; }
 
-    int GetOrdinal() const
-    {
-        return IsMandatory() ? (int) m_id : m_ordinal;
-    }
+    int  GetOrdinal() const { return IsMandatory() ? (int) m_id : m_ordinal; }
     void SetOrdinal( int aOrdinal, FIELD_T aType );
 
     /**
@@ -183,7 +168,7 @@ public:
         return name.Trim().empty() && value.Trim().empty();
     }
 
-    int GetSchTextSize() const { return GetTextWidth(); }
+    int  GetSchTextSize() const { return GetTextWidth(); }
     void SetSchTextSize( int aSize ) { SetTextSize( VECTOR2I( aSize, aSize ) ); }
 
     COLOR4D GetFieldColor() const;
@@ -252,10 +237,7 @@ public:
     std::vector<std::unique_ptr<KIFONT::GLYPH>>*
     GetRenderCache( const wxString& forResolvedText, const VECTOR2I& forPosition, TEXT_ATTRIBUTES& aAttrs ) const;
 
-    void Move( const VECTOR2I& aMoveVector ) override
-    {
-        Offset( aMoveVector );
-    }
+    void Move( const VECTOR2I& aMoveVector ) override { Offset( aMoveVector ); }
 
     void Rotate( const VECTOR2I& aCenter, bool aRotateCCW ) override;
 
@@ -265,14 +247,14 @@ public:
     void BeginEdit( const VECTOR2I& aStartPoint ) override;
     void CalcEdit( const VECTOR2I& aPosition ) override;
 
-    void OnScintillaCharAdded( SCINTILLA_TRICKS* aScintillaTricks, wxStyledTextEvent &aEvent ) const;
+    void OnScintillaCharAdded( SCINTILLA_TRICKS* aScintillaTricks, wxStyledTextEvent& aEvent ) const;
 
     bool Matches( const EDA_SEARCH_DATA& aSearchData, void* aAuxData ) const override;
 
     bool Replace( const EDA_SEARCH_DATA& aSearchData, void* aAuxData = nullptr ) override;
 
     wxString GetItemDescription( UNITS_PROVIDER* aUnitsProvider, bool aFull ) const override;
-    void GetMsgPanelInfo( EDA_DRAW_FRAME* aFrame, std::vector<MSG_PANEL_ITEM>& aList ) override;
+    void     GetMsgPanelInfo( EDA_DRAW_FRAME* aFrame, std::vector<MSG_PANEL_ITEM>& aList ) override;
 
     BITMAPS GetMenuImage() const override;
 
@@ -291,8 +273,8 @@ public:
     bool HitTest( const BOX2I& aRect, bool aContained, int aAccuracy = 0 ) const override;
     bool HitTest( const SHAPE_LINE_CHAIN& aPoly, bool aContained ) const override;
 
-    void Plot( PLOTTER* aPlotter, bool aBackground, const SCH_PLOT_OPTS& aPlotOpts,
-               int aUnit, int aBodyStyle, const VECTOR2I& aOffset, bool aDimmed ) override;
+    void Plot( PLOTTER* aPlotter, bool aBackground, const SCH_PLOT_OPTS& aPlotOpts, int aUnit, int aBodyStyle,
+               const VECTOR2I& aOffset, bool aDimmed ) override;
 
     EDA_ITEM* Clone() const override;
 
@@ -316,7 +298,7 @@ public:
 
     bool IsMandatory() const;
 
-    bool operator <( const SCH_ITEM& aItem ) const override;
+    bool operator<( const SCH_ITEM& aItem ) const override;
 
     double Similarity( const SCH_ITEM& aItem ) const override;
 
@@ -329,7 +311,7 @@ public:
      */
     bool HasSameContent( const SCH_FIELD& aOther ) const;
 
-#if defined(DEBUG)
+#if defined( DEBUG )
     void Show( int nestLevel, std::ostream& os ) const override { ShowDummy( os ); }
 #endif
 
@@ -355,30 +337,30 @@ protected:
     void setId( FIELD_T aId );
 
     wxString getUnescapedText( const SCH_SHEET_PATH* aPath = nullptr,
-                               const wxString& aVariantName = wxEmptyString ) const;
+                               const wxString&       aVariantName = wxEmptyString ) const;
 
 private:
-    FIELD_T  m_id;               ///< Field id, @see enum FIELD_T
-    int      m_ordinal;          ///< Sort order for non-mandatory fields
+    FIELD_T  m_id;      ///< Field id, @see enum FIELD_T
+    int      m_ordinal; ///< Sort order for non-mandatory fields
     wxString m_name;
 
-    bool     m_showName;         ///< Render the field name in addition to its value
-    bool     m_allowAutoPlace;   ///< This field can be autoplaced
-    bool     m_isGeneratedField; ///< If the field name is a variable name (e.g. ${DNP}) then
-                                 ///<   the value field is forced to be the same as the name
+    bool m_showName;         ///< Render the field name in addition to its value
+    bool m_allowAutoPlace;   ///< This field can be autoplaced
+    bool m_isGeneratedField; ///< If the field name is a variable name (e.g. ${DNP}) then
+                             ///<   the value field is forced to be the same as the name
 
-    bool     m_autoAdded;        ///< Was this field automatically added to a LIB_SYMBOL?
-    bool     m_showInChooser;    ///< This field is available as a data column for the chooser
+    bool m_autoAdded;     ///< Was this field automatically added to a LIB_SYMBOL?
+    bool m_showInChooser; ///< This field is available as a data column for the chooser
 
     mutable std::unique_ptr<SCH_FIELD_RENDER_CACHE_DATA> m_renderCache;
 
-    mutable COLOR4D                                     m_lastResolvedColor;
+    mutable COLOR4D m_lastResolvedColor;
 };
 
 
 inline int NextFieldOrdinal( const std::vector<SCH_FIELD>& aFields )
 {
-    int ordinal = 42;     // Arbitrarily larger than any mandatory FIELD_T id
+    int ordinal = 42; // Arbitrarily larger than any mandatory FIELD_T id
 
     for( const SCH_FIELD& field : aFields )
         ordinal = std::max( ordinal, field.GetOrdinal() + 1 );
@@ -437,8 +419,8 @@ inline wxString GetFieldValue( const std::vector<SCH_FIELD>* aFields, FIELD_T aF
 }
 
 
-inline std::string GetFieldValue( const std::vector<SCH_FIELD>* aFields, const wxString& aFieldName,
-                                  bool aResolve, int aDepth )
+inline std::string GetFieldValue( const std::vector<SCH_FIELD>* aFields, const wxString& aFieldName, bool aResolve,
+                                  int aDepth )
 {
     if( !aFields )
         return "";
@@ -450,9 +432,9 @@ inline std::string GetFieldValue( const std::vector<SCH_FIELD>* aFields, const w
 }
 
 
-inline void SetFieldValue( std::vector<SCH_FIELD>& aFields, const wxString& aFieldName,
-                           const std::string& aValue, bool aIsVisible = true,
-                           const SCH_SHEET_PATH* aSheetPath = nullptr, const wxString& aVariantName = wxEmptyString )
+inline void SetFieldValue( std::vector<SCH_FIELD>& aFields, const wxString& aFieldName, const std::string& aValue,
+                           bool aIsVisible = true, const SCH_SHEET_PATH* aSheetPath = nullptr,
+                           const wxString& aVariantName = wxEmptyString )
 {
     if( !aSheetPath || aVariantName.empty() )
     {
@@ -461,10 +443,11 @@ inline void SetFieldValue( std::vector<SCH_FIELD>& aFields, const wxString& aFie
 
         if( aValue == "" )
         {
-            std::erase_if( aFields, [&]( const SCH_FIELD& field )
-                                    {
-                                        return field.GetName() == aFieldName;
-                                    } );
+            std::erase_if( aFields,
+                           [&]( const SCH_FIELD& field )
+                           {
+                               return field.GetName() == aFieldName;
+                           } );
             return;
         }
 

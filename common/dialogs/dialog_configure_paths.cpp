@@ -61,20 +61,20 @@ enum SEARCH_PATH_GRID_COLUMNS
 
 
 DIALOG_CONFIGURE_PATHS::DIALOG_CONFIGURE_PATHS( wxWindow* aParent ) :
-    DIALOG_CONFIGURE_PATHS_BASE( aParent ),
-    m_errorGrid( nullptr ),
-    m_errorRow( -1 ),
-    m_errorCol( -1 ),
-    m_helpBox( nullptr )
+        DIALOG_CONFIGURE_PATHS_BASE( aParent ),
+        m_errorGrid( nullptr ),
+        m_errorRow( -1 ),
+        m_errorCol( -1 ),
+        m_helpBox( nullptr )
 {
-    m_heightBeforeHelp = FromDIP ( 400 );
+    m_heightBeforeHelp = FromDIP( 400 );
     m_btnAddEnvVar->SetBitmap( KiBitmapBundle( BITMAPS::small_plus ) );
     m_btnDeleteEnvVar->SetBitmap( KiBitmapBundle( BITMAPS::small_trash ) );
 
     m_EnvVars->SetMinSize( FromDIP( m_EnvVars->GetMinSize() ) );
 
     m_EnvVars->ClearRows();
-    m_EnvVars->AppendCols( 1 );     // for the isExternal flags
+    m_EnvVars->AppendCols( 1 ); // for the isExternal flags
     m_EnvVars->HideCol( TV_FLAG_COL );
     m_EnvVars->UseNativeColHeader( true );
 
@@ -94,8 +94,7 @@ DIALOG_CONFIGURE_PATHS::DIALOG_CONFIGURE_PATHS( wxWindow* aParent ) :
     SetupStandardButtons();
 
     // wxFormBuilder doesn't include this event...
-    m_EnvVars->Connect( wxEVT_GRID_CELL_CHANGING,
-                        wxGridEventHandler( DIALOG_CONFIGURE_PATHS::OnGridCellChanging ),
+    m_EnvVars->Connect( wxEVT_GRID_CELL_CHANGING, wxGridEventHandler( DIALOG_CONFIGURE_PATHS::OnGridCellChanging ),
                         nullptr, this );
 
     m_EnvVars->SetupColumnAutosizer( TV_VALUE_COL );
@@ -110,16 +109,15 @@ DIALOG_CONFIGURE_PATHS::~DIALOG_CONFIGURE_PATHS()
     // Delete the GRID_TRICKS.
     m_EnvVars->PopEventHandler( true );
 
-    m_EnvVars->Disconnect( wxEVT_GRID_CELL_CHANGING,
-                           wxGridEventHandler( DIALOG_CONFIGURE_PATHS::OnGridCellChanging ),
+    m_EnvVars->Disconnect( wxEVT_GRID_CELL_CHANGING, wxGridEventHandler( DIALOG_CONFIGURE_PATHS::OnGridCellChanging ),
                            nullptr, this );
 }
 
 
 bool DIALOG_CONFIGURE_PATHS::TransferDataToWindow()
 {
-   if( !wxDialog::TransferDataToWindow() )
-       return false;
+    if( !wxDialog::TransferDataToWindow() )
+        return false;
 
     const ENV_VAR_MAP& envVars = Pgm().GetLocalEnvVariables();
 
@@ -135,17 +133,15 @@ bool DIALOG_CONFIGURE_PATHS::TransferDataToWindow()
     // Scan library tables for environment variables that are used but not in envVars.
     // This allows users to see and manage obsolete versioned variables (e.g., KICAD8_FOOTPRINT_DIR)
     // that may still be referenced in library tables from older KiCad versions.
-    wxRegEx envVarRegex( wxS( ".*?(\\$\\{(.+?)\\})|(\\$\\((.+?)\\)).*?" ), wxRE_ADVANCED );
+    wxRegEx            envVarRegex( wxS( ".*?(\\$\\{(.+?)\\})|(\\$\\((.+?)\\)).*?" ), wxRE_ADVANCED );
     std::set<wxString> foundEnvVars;
 
     LIBRARY_MANAGER& libMgr = Pgm().GetLibraryManager();
 
-    for( LIBRARY_TABLE_TYPE tableType : { LIBRARY_TABLE_TYPE::SYMBOL,
-                                          LIBRARY_TABLE_TYPE::FOOTPRINT,
-                                          LIBRARY_TABLE_TYPE::DESIGN_BLOCK } )
+    for( LIBRARY_TABLE_TYPE tableType :
+         { LIBRARY_TABLE_TYPE::SYMBOL, LIBRARY_TABLE_TYPE::FOOTPRINT, LIBRARY_TABLE_TYPE::DESIGN_BLOCK } )
     {
-        for( LIBRARY_TABLE_SCOPE scope : { LIBRARY_TABLE_SCOPE::GLOBAL,
-                                           LIBRARY_TABLE_SCOPE::PROJECT } )
+        for( LIBRARY_TABLE_SCOPE scope : { LIBRARY_TABLE_SCOPE::GLOBAL, LIBRARY_TABLE_SCOPE::PROJECT } )
         {
             std::vector<LIBRARY_TABLE_ROW*> rows = libMgr.Rows( tableType, scope, true );
 
@@ -174,7 +170,7 @@ bool DIALOG_CONFIGURE_PATHS::TransferDataToWindow()
         if( envVars.count( envvar ) == 0 && envvar != PROJECT_VAR_NAME )
         {
             wxString value;
-            bool isExternal = wxGetEnv( envvar, &value );
+            bool     isExternal = wxGetEnv( envvar, &value );
 
             // Obsolete versioned vars (e.g. KICAD9_FOOTPRINT_DIR) resolve at runtime but show blank here
             // Resolve the same way so the row matches what's actually used
@@ -195,8 +191,7 @@ bool DIALOG_CONFIGURE_PATHS::TransferDataToWindow()
 }
 
 
-void DIALOG_CONFIGURE_PATHS::AppendEnvVar( const wxString& aName, const wxString& aPath,
-                                           bool isExternal )
+void DIALOG_CONFIGURE_PATHS::AppendEnvVar( const wxString& aName, const wxString& aPath, bool isExternal )
 {
     int i = m_EnvVars->GetNumberRows();
 
@@ -204,7 +199,7 @@ void DIALOG_CONFIGURE_PATHS::AppendEnvVar( const wxString& aName, const wxString
 
     m_EnvVars->SetCellValue( i, TV_NAME_COL, aName );
 
-    wxGridCellAttr* nameCellAttr = m_EnvVars->GetOrCreateCellAttr( i, TV_NAME_COL );
+    wxGridCellAttr*       nameCellAttr = m_EnvVars->GetOrCreateCellAttr( i, TV_NAME_COL );
     wxGridCellTextEditor* nameTextEditor = new GRID_CELL_TEXT_EDITOR();
     nameTextEditor->SetValidator( ENV_VAR_NAME_VALIDATOR() );
     nameCellAttr->SetEditor( nameTextEditor );
@@ -214,7 +209,7 @@ void DIALOG_CONFIGURE_PATHS::AppendEnvVar( const wxString& aName, const wxString
     m_EnvVars->SetCellValue( i, TV_VALUE_COL, aPath );
 
     wxGridCellAttr* pathCellAttr = m_EnvVars->GetOrCreateCellAttr( i, TV_VALUE_COL );
-    wxSystemColour c = isExternal ? wxSYS_COLOUR_MENU : wxSYS_COLOUR_LISTBOX;
+    wxSystemColour  c = isExternal ? wxSYS_COLOUR_MENU : wxSYS_COLOUR_LISTBOX;
     pathCellAttr->SetBackgroundColour( wxSystemSettings::GetColour( c ) );
     pathCellAttr->DecRef();
 
@@ -235,8 +230,8 @@ bool DIALOG_CONFIGURE_PATHS::TransferDataFromWindow()
 
     for( int row = 0; row < m_EnvVars->GetNumberRows(); ++row )
     {
-        wxString name     = m_EnvVars->GetCellValue( row, TV_NAME_COL );
-        wxString path     = m_EnvVars->GetCellValue( row, TV_VALUE_COL );
+        wxString name = m_EnvVars->GetCellValue( row, TV_NAME_COL );
+        wxString path = m_EnvVars->GetCellValue( row, TV_VALUE_COL );
         bool     external = !m_EnvVars->GetCellValue( row, TV_FLAG_COL ).IsEmpty();
 
         if( external )
@@ -268,11 +263,11 @@ bool DIALOG_CONFIGURE_PATHS::TransferDataFromWindow()
         if( envVarMap.count( name ) )
             envVarMap.at( name ).SetValue( path );
         else
-            envVarMap[ name ] = ENV_VAR_ITEM( name, path );
+            envVarMap[name] = ENV_VAR_ITEM( name, path );
     }
 
     // Remove deleted env vars
-    for( auto it = envVarMap.begin(); it != envVarMap.end();  )
+    for( auto it = envVarMap.begin(); it != envVarMap.end(); )
     {
         bool found = false;
 
@@ -301,7 +296,7 @@ bool DIALOG_CONFIGURE_PATHS::TransferDataFromWindow()
 
 void DIALOG_CONFIGURE_PATHS::OnGridCellChanging( wxGridEvent& event )
 {
-    wxGrid*  grid = dynamic_cast<wxGrid*>( event.GetEventObject() );
+    wxGrid* grid = dynamic_cast<wxGrid*>( event.GetEventObject() );
 
     // Mid-edit notifications from text-button editors fire while the user is still typing.
     // Only validate when the edit is being committed (cell edit control already disabled).
@@ -312,7 +307,7 @@ void DIALOG_CONFIGURE_PATHS::OnGridCellChanging( wxGridEvent& event )
     int      col = event.GetCol();
     wxString text = event.GetString();
 
-    text.Trim( true ).Trim( false ); // Trim from both sides
+    text.Trim( true ).Trim( false );      // Trim from both sides
     grid->SetCellValue( row, col, text ); // Update the grid with trimmed value
 
     if( text.IsEmpty() )
@@ -342,7 +337,7 @@ void DIALOG_CONFIGURE_PATHS::OnGridCellChanging( wxGridEvent& event )
     if( grid == m_EnvVars )
     {
         if( col == TV_VALUE_COL && m_EnvVars->GetCellValue( row, TV_FLAG_COL ).Length()
-                && !Pgm().GetCommonSettings()->m_DoNotShowAgain.env_var_overwrite_warning )
+            && !Pgm().GetCommonSettings()->m_DoNotShowAgain.env_var_overwrite_warning )
         {
             wxString msg1 = _( "This path was defined  externally to the running process and\n"
                                "will only be temporarily overwritten." );
@@ -364,11 +359,11 @@ void DIALOG_CONFIGURE_PATHS::OnGridCellChanging( wxGridEvent& event )
             // This env var name is reserved and cannot be added here.
             if( text == PROJECT_VAR_NAME )
             {
-                wxMessageBox( wxString::Format( _( "The name %s is reserved, and cannot be used." ),
-                              PROJECT_VAR_NAME ) );
+                wxMessageBox(
+                        wxString::Format( _( "The name %s is reserved, and cannot be used." ), PROJECT_VAR_NAME ) );
                 event.Veto();
             }
-            else    // Changing name; clear external flag
+            else // Changing name; clear external flag
             {
                 m_EnvVars->SetCellValue( row, TV_FLAG_COL, wxEmptyString );
             }
@@ -437,8 +432,7 @@ void DIALOG_CONFIGURE_PATHS::OnHelp( wxCommandEvent& event [[maybe_unused]] )
 
     if( !m_helpBox )
     {
-        m_helpBox = new HTML_WINDOW( this, wxID_ANY, wxDefaultPosition, wxDefaultSize,
-                                     wxHW_SCROLLBAR_AUTO );
+        m_helpBox = new HTML_WINDOW( this, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxHW_SCROLLBAR_AUTO );
 
         wxString msg = _( "Enter the name and value for each environment variable.  Grey entries "
                           "are names that have been defined externally at the system or user "
@@ -458,13 +452,12 @@ void DIALOG_CONFIGURE_PATHS::OnHelp( wxCommandEvent& event [[maybe_unused]] )
 
             if( desc.size() > 0 )
                 msg << ": " << desc;
-
         }
 
         m_helpBox->SetPage( msg );
         m_helpBox->Show( false );
 
-        sizerMain->Insert( sizerMain->GetItemCount() - 1, m_helpBox, 1, wxALL|wxEXPAND, 10 );
+        sizerMain->Insert( sizerMain->GetItemCount() - 1, m_helpBox, 1, wxALL | wxEXPAND, 10 );
     }
 
     if( m_helpBox->IsShown() )

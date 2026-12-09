@@ -38,8 +38,7 @@ BOOST_AUTO_TEST_SUITE( AutoResolution )
 
 BOOST_AUTO_TEST_CASE( Parse_ValidObject )
 {
-    const std::string json =
-            R"({"/abc": "take_ours", "/def": "take_theirs", "/ghi": "take_ancestor"})";
+    const std::string json = R"({"/abc": "take_ours", "/def": "take_theirs", "/ghi": "take_ancestor"})";
 
     auto r = ParseAutoResolutionJson( json );
     BOOST_REQUIRE( r.status == AUTO_RESOLUTION_STATUS::OK );
@@ -131,18 +130,15 @@ BOOST_AUTO_TEST_CASE( Parse_NonOkStatusClearsResolutions )
     // Header doc: "resolutions is populated only when status == OK". Pin
     // that contract — a first-valid-then-bad entry must not leave the
     // first entry in the map.
-    auto r = ParseAutoResolutionJson(
-            R"({"/abc": "take_ours", "/def": "not_a_kind"})" );
+    auto r = ParseAutoResolutionJson( R"({"/abc": "take_ours", "/def": "not_a_kind"})" );
     BOOST_REQUIRE( r.status == AUTO_RESOLUTION_STATUS::UNKNOWN_KIND );
     BOOST_CHECK( r.resolutions.empty() );
 
-    auto r2 = ParseAutoResolutionJson(
-            R"({"/abc": "take_ours", "/def": "keep"})" );
+    auto r2 = ParseAutoResolutionJson( R"({"/abc": "take_ours", "/def": "keep"})" );
     BOOST_REQUIRE( r2.status == AUTO_RESOLUTION_STATUS::ENGINE_INTERNAL_KIND );
     BOOST_CHECK( r2.resolutions.empty() );
 
-    auto r3 = ParseAutoResolutionJson(
-            R"({"/abc": "take_ours", "/def": 42})" );
+    auto r3 = ParseAutoResolutionJson( R"({"/abc": "take_ours", "/def": 42})" );
     BOOST_REQUIRE( r3.status == AUTO_RESOLUTION_STATUS::BAD_VALUE );
     BOOST_CHECK( r3.resolutions.empty() );
 }
@@ -177,7 +173,7 @@ MERGE_PLAN MakePlanWithConflicts( const std::vector<KIID_PATH>& aConflictIds )
     for( const KIID_PATH& id : aConflictIds )
     {
         ITEM_RESOLUTION r;
-        r.id   = id;
+        r.id = id;
         r.kind = ITEM_RES::KEEP;
         plan.actions.push_back( r );
         plan.unresolved.push_back( id );
@@ -291,9 +287,15 @@ BOOST_AUTO_TEST_CASE( BuildConflictList_OnlyUnresolvedActions )
 
     MERGE_PLAN plan;
 
-    ITEM_RESOLUTION a; a.id = idA; a.kind = ITEM_RES::TAKE_OURS;
-    ITEM_RESOLUTION b; b.id = idB; b.kind = ITEM_RES::KEEP;
-    ITEM_RESOLUTION c; c.id = idC; c.kind = ITEM_RES::KEEP;
+    ITEM_RESOLUTION a;
+    a.id = idA;
+    a.kind = ITEM_RES::TAKE_OURS;
+    ITEM_RESOLUTION b;
+    b.id = idB;
+    b.kind = ITEM_RES::KEEP;
+    ITEM_RESOLUTION c;
+    c.id = idC;
+    c.kind = ITEM_RES::KEEP;
     plan.actions.push_back( a );
     plan.actions.push_back( b );
     plan.actions.push_back( c );
@@ -315,15 +317,14 @@ BOOST_AUTO_TEST_CASE( BuildConflictList_LongLabelsAreTruncated )
     // dialog uses a 40-char display rule with right-truncation so the
     // disambiguating segment stays visible.
     KIID::SeedGenerator( 2100 );
-    KIID a, b, c, d;
-    const wxString longSegmentString = wxS( "/" ) + a.AsString() + wxS( "/" )
-                                       + b.AsString() + wxS( "/" )
-                                       + c.AsString() + wxS( "/" ) + d.AsString();
+    KIID           a, b, c, d;
+    const wxString longSegmentString = wxS( "/" ) + a.AsString() + wxS( "/" ) + b.AsString() + wxS( "/" ) + c.AsString()
+                                       + wxS( "/" ) + d.AsString();
     const KIID_PATH longPath( longSegmentString );
 
-    MERGE_PLAN plan;
+    MERGE_PLAN      plan;
     ITEM_RESOLUTION r;
-    r.id   = longPath;
+    r.id = longPath;
     r.kind = ITEM_RES::KEEP;
     plan.actions.push_back( r );
     plan.unresolved.push_back( longPath );
@@ -341,9 +342,9 @@ BOOST_AUTO_TEST_CASE( BuildConflictList_ShortLabelNotTruncated )
 {
     const KIID_PATH shortPath = MakePath( 2200 );
 
-    MERGE_PLAN plan;
+    MERGE_PLAN      plan;
     ITEM_RESOLUTION r;
-    r.id   = shortPath;
+    r.id = shortPath;
     r.kind = ITEM_RES::KEEP;
     plan.actions.push_back( r );
     plan.unresolved.push_back( shortPath );
@@ -391,9 +392,13 @@ BOOST_AUTO_TEST_CASE( CollectUnresolved_AllConcreteChoices_Empty )
     const KIID_PATH idA = MakePath( 3000 );
     const KIID_PATH idB = MakePath( 3001 );
 
-    MERGE_PLAN plan;
-    ITEM_RESOLUTION a; a.id = idA; a.kind = ITEM_RES::TAKE_OURS;
-    ITEM_RESOLUTION b; b.id = idB; b.kind = ITEM_RES::TAKE_THEIRS;
+    MERGE_PLAN      plan;
+    ITEM_RESOLUTION a;
+    a.id = idA;
+    a.kind = ITEM_RES::TAKE_OURS;
+    ITEM_RESOLUTION b;
+    b.id = idB;
+    b.kind = ITEM_RES::TAKE_THEIRS;
     plan.actions.push_back( a );
     plan.actions.push_back( b );
 
@@ -405,8 +410,10 @@ BOOST_AUTO_TEST_CASE( CollectUnresolved_KeepIsUnresolved )
 {
     const KIID_PATH idA = MakePath( 3100 );
 
-    MERGE_PLAN plan;
-    ITEM_RESOLUTION a; a.id = idA; a.kind = ITEM_RES::KEEP;
+    MERGE_PLAN      plan;
+    ITEM_RESOLUTION a;
+    a.id = idA;
+    a.kind = ITEM_RES::KEEP;
     plan.actions.push_back( a );
 
     auto unresolved = CollectUnresolvedConflicts( plan, { 0 } );
@@ -419,8 +426,10 @@ BOOST_AUTO_TEST_CASE( CollectUnresolved_MergePropsIsADecision )
 {
     const KIID_PATH idA = MakePath( 3200 );
 
-    MERGE_PLAN plan;
-    ITEM_RESOLUTION a; a.id = idA; a.kind = ITEM_RES::MERGE_PROPS;
+    MERGE_PLAN      plan;
+    ITEM_RESOLUTION a;
+    a.id = idA;
+    a.kind = ITEM_RES::MERGE_PROPS;
     plan.actions.push_back( a );
 
     BOOST_CHECK( CollectUnresolvedConflicts( plan, { 0 } ).empty() );
@@ -433,7 +442,7 @@ BOOST_AUTO_TEST_CASE( CollectUnresolved_DeleteIsUnresolved )
     // pick a TAKE_* side, not accept the engine's default of "delete".
     const KIID_PATH idA = MakePath( 3300 );
 
-    MERGE_PLAN plan;
+    MERGE_PLAN      plan;
     ITEM_RESOLUTION a;
     a.id = idA;
     a.kind = ITEM_RES::DELETE_ITEM;
@@ -450,8 +459,10 @@ BOOST_AUTO_TEST_CASE( CollectUnresolved_OutOfRangeIndexSkipped )
     // Pin that out-of-range indices are silently skipped rather than UB.
     const KIID_PATH idA = MakePath( 3350 );
 
-    MERGE_PLAN plan;
-    ITEM_RESOLUTION a; a.id = idA; a.kind = ITEM_RES::KEEP;
+    MERGE_PLAN      plan;
+    ITEM_RESOLUTION a;
+    a.id = idA;
+    a.kind = ITEM_RES::KEEP;
     plan.actions.push_back( a );
 
     // Index 0 valid (KEEP -> unresolved), index 99 stale (skipped).
@@ -472,7 +483,7 @@ BOOST_AUTO_TEST_CASE( Apply_ValidThenStaleIndex_NoMidLoopMutation )
 
     MERGE_PLAN plan = MakePlanWithConflicts( { idA, idB } );
 
-    std::vector<std::size_t>     conflictIdx = { 0, 99 };   // first valid, second stale
+    std::vector<std::size_t>     conflictIdx = { 0, 99 }; // first valid, second stale
     std::map<wxString, ITEM_RES> autoMap = {
         { idA.AsString(), ITEM_RES::TAKE_OURS },
         { idB.AsString(), ITEM_RES::TAKE_THEIRS },
@@ -504,7 +515,7 @@ BOOST_AUTO_TEST_CASE( Apply_OutOfRangeIndexBailsAsPartial )
 
     auto result = ApplyAutoResolutions( plan, conflictIdx, autoMap );
     BOOST_CHECK( result.status == APPLY_AUTO_RESOLUTIONS_STATUS::PARTIAL );
-    BOOST_CHECK( plan.actions[0].kind == ITEM_RES::KEEP );   // untouched
+    BOOST_CHECK( plan.actions[0].kind == ITEM_RES::KEEP ); // untouched
 }
 
 
@@ -514,10 +525,16 @@ BOOST_AUTO_TEST_CASE( CollectUnresolved_MixedSet )
     const KIID_PATH idB = MakePath( 3401 );
     const KIID_PATH idC = MakePath( 3402 );
 
-    MERGE_PLAN plan;
-    ITEM_RESOLUTION a; a.id = idA; a.kind = ITEM_RES::TAKE_OURS;
-    ITEM_RESOLUTION b; b.id = idB; b.kind = ITEM_RES::KEEP;
-    ITEM_RESOLUTION c; c.id = idC; c.kind = ITEM_RES::TAKE_ANCESTOR;
+    MERGE_PLAN      plan;
+    ITEM_RESOLUTION a;
+    a.id = idA;
+    a.kind = ITEM_RES::TAKE_OURS;
+    ITEM_RESOLUTION b;
+    b.id = idB;
+    b.kind = ITEM_RES::KEEP;
+    ITEM_RESOLUTION c;
+    c.id = idC;
+    c.kind = ITEM_RES::TAKE_ANCESTOR;
     plan.actions.push_back( a );
     plan.actions.push_back( b );
     plan.actions.push_back( c );
@@ -533,11 +550,11 @@ BOOST_AUTO_TEST_CASE( CollectUnresolved_MixedSet )
 namespace
 {
 
-const BOX2I VALID_OURS    ( VECTOR2I( 100, 100 ), VECTOR2I( 50, 50 ) );
-const BOX2I VALID_THEIRS  ( VECTOR2I( 200, 200 ), VECTOR2I( 50, 50 ) );
+const BOX2I VALID_OURS( VECTOR2I( 100, 100 ), VECTOR2I( 50, 50 ) );
+const BOX2I VALID_THEIRS( VECTOR2I( 200, 200 ), VECTOR2I( 50, 50 ) );
 const BOX2I VALID_ANCESTOR( VECTOR2I( 300, 300 ), VECTOR2I( 50, 50 ) );
-const BOX2I VALID_PRIMARY ( VECTOR2I( 400, 400 ), VECTOR2I( 50, 50 ) );
-const BOX2I DEGENERATE    ( VECTOR2I( 0, 0 ),     VECTOR2I( 0, 0 ) );
+const BOX2I VALID_PRIMARY( VECTOR2I( 400, 400 ), VECTOR2I( 50, 50 ) );
+const BOX2I DEGENERATE( VECTOR2I( 0, 0 ), VECTOR2I( 0, 0 ) );
 
 } // namespace
 
@@ -547,8 +564,8 @@ BOOST_AUTO_TEST_CASE( BBox_PrimaryWinsWhenPresent )
     const KIID_PATH id = MakePath( 4000 );
 
     std::map<KIID_PATH, BOX2I> primary = { { id, VALID_PRIMARY } };
-    std::map<KIID_PATH, BOX2I> ours    = { { id, VALID_OURS } };
-    std::map<KIID_PATH, BOX2I> theirs  = { { id, VALID_THEIRS } };
+    std::map<KIID_PATH, BOX2I> ours = { { id, VALID_OURS } };
+    std::map<KIID_PATH, BOX2I> theirs = { { id, VALID_THEIRS } };
     std::map<KIID_PATH, BOX2I> ancestor = { { id, VALID_ANCESTOR } };
 
     auto bbox = ResolveConflictBBox( id, primary, ours, theirs, ancestor );
@@ -563,8 +580,8 @@ BOOST_AUTO_TEST_CASE( BBox_PrimaryEmptyFallsThroughToOurs )
     // primary (the API no longer accepts nullptr).
     const KIID_PATH id = MakePath( 4001 );
 
-    std::map<KIID_PATH, BOX2I> ours    = { { id, VALID_OURS } };
-    std::map<KIID_PATH, BOX2I> theirs  = { { id, VALID_THEIRS } };
+    std::map<KIID_PATH, BOX2I> ours = { { id, VALID_OURS } };
+    std::map<KIID_PATH, BOX2I> theirs = { { id, VALID_THEIRS } };
     std::map<KIID_PATH, BOX2I> ancestor = { { id, VALID_ANCESTOR } };
 
     auto bbox = ResolveConflictBBox( id, std::map<KIID_PATH, BOX2I>{}, ours, theirs, ancestor );
@@ -577,9 +594,9 @@ BOOST_AUTO_TEST_CASE( BBox_FallsThroughOursMissingToTheirs )
 {
     const KIID_PATH id = MakePath( 4002 );
 
-    std::map<KIID_PATH, BOX2I> primary;   // doesn't contain id
+    std::map<KIID_PATH, BOX2I> primary; // doesn't contain id
     std::map<KIID_PATH, BOX2I> ours;
-    std::map<KIID_PATH, BOX2I> theirs   = { { id, VALID_THEIRS } };
+    std::map<KIID_PATH, BOX2I> theirs = { { id, VALID_THEIRS } };
     std::map<KIID_PATH, BOX2I> ancestor = { { id, VALID_ANCESTOR } };
 
     auto bbox = ResolveConflictBBox( id, primary, ours, theirs, ancestor );
@@ -610,7 +627,7 @@ BOOST_AUTO_TEST_CASE( BBox_DegenerateBBoxSkipped )
     const KIID_PATH id = MakePath( 4004 );
 
     std::map<KIID_PATH, BOX2I> primary = { { id, DEGENERATE } };
-    std::map<KIID_PATH, BOX2I> ours    = { { id, VALID_OURS } };
+    std::map<KIID_PATH, BOX2I> ours = { { id, VALID_OURS } };
     std::map<KIID_PATH, BOX2I> theirs;
     std::map<KIID_PATH, BOX2I> ancestor;
 
@@ -622,7 +639,7 @@ BOOST_AUTO_TEST_CASE( BBox_DegenerateBBoxSkipped )
 
 BOOST_AUTO_TEST_CASE( BBox_AllMissingReturnsNullopt )
 {
-    const KIID_PATH id = MakePath( 4005 );
+    const KIID_PATH            id = MakePath( 4005 );
     std::map<KIID_PATH, BOX2I> empty;
 
     auto bbox = ResolveConflictBBox( id, std::map<KIID_PATH, BOX2I>{}, empty, empty, empty );
@@ -638,8 +655,8 @@ BOOST_AUTO_TEST_CASE( BBox_FallbackOrderOursThenTheirsThenAncestor )
     // equivalent to absence.
     const KIID_PATH id = MakePath( 4006 );
 
-    std::map<KIID_PATH, BOX2I> ours    = { { id, DEGENERATE } };
-    std::map<KIID_PATH, BOX2I> theirs  = { { id, VALID_THEIRS } };
+    std::map<KIID_PATH, BOX2I> ours = { { id, DEGENERATE } };
+    std::map<KIID_PATH, BOX2I> theirs = { { id, VALID_THEIRS } };
     std::map<KIID_PATH, BOX2I> ancestor = { { id, VALID_ANCESTOR } };
 
     auto bbox = ResolveConflictBBox( id, std::map<KIID_PATH, BOX2I>{}, ours, theirs, ancestor );
@@ -653,7 +670,7 @@ BOOST_AUTO_TEST_CASE( BBox_FallbackOrderOursThenTheirsThenAncestor )
 BOOST_AUTO_TEST_CASE( DetailText_ContainsKindButNoRawId )
 {
     ITEM_RESOLUTION r;
-    r.id   = MakePath( 4100 );
+    r.id = MakePath( 4100 );
     r.kind = ITEM_RES::TAKE_OURS;
 
     wxString text = BuildConflictDetailText( r );
@@ -674,11 +691,15 @@ BOOST_AUTO_TEST_CASE( DetailText_ContainsKindButNoRawId )
 BOOST_AUTO_TEST_CASE( DetailText_IncludesPropertyCount )
 {
     ITEM_RESOLUTION r;
-    r.id   = MakePath( 4101 );
+    r.id = MakePath( 4101 );
     r.kind = ITEM_RES::MERGE_PROPS;
 
-    PROPERTY_RESOLUTION p1; p1.name = wxS( "A" ); r.props.push_back( p1 );
-    PROPERTY_RESOLUTION p2; p2.name = wxS( "B" ); r.props.push_back( p2 );
+    PROPERTY_RESOLUTION p1;
+    p1.name = wxS( "A" );
+    r.props.push_back( p1 );
+    PROPERTY_RESOLUTION p2;
+    p2.name = wxS( "B" );
+    r.props.push_back( p2 );
 
     wxString text = BuildConflictDetailText( r );
     BOOST_CHECK( text.Contains( wxS( "2" ) ) );
@@ -702,21 +723,18 @@ BOOST_AUTO_TEST_CASE( DetailText_KnownResolutionKindsProduceText )
     // Format the expected count line through the same `wxPLURAL` machinery the
     // production code uses so the assertion stays locale-stable. A
     // translated harness ends up comparing translated against translated.
-    const wxString expectedCountLine =
-            wxString::Format( wxPLURAL( "%zu property edit in this resolution.\n",
-                                        "%zu property edits in this resolution.\n", 0 ),
-                              static_cast<std::size_t>( 0 ) );
+    const wxString expectedCountLine = wxString::Format(
+            wxPLURAL( "%zu property edit in this resolution.\n", "%zu property edits in this resolution.\n", 0 ),
+            static_cast<std::size_t>( 0 ) );
 
     for( ITEM_RES kind : kinds )
     {
         ITEM_RESOLUTION r;
-        r.id   = MakePath( 4200 );
+        r.id = MakePath( 4200 );
         r.kind = kind;
 
         wxString text = BuildConflictDetailText( r );
-        BOOST_CHECK_MESSAGE( text.Length() > 30,
-                             "Detail text too short for kind "
-                                 << static_cast<int>( kind ) );
+        BOOST_CHECK_MESSAGE( text.Length() > 30, "Detail text too short for kind " << static_cast<int>( kind ) );
         BOOST_CHECK( text.Contains( expectedCountLine ) );
     }
 }

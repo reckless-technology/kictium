@@ -36,11 +36,11 @@ BOOST_AUTO_TEST_CASE( RedirectUriUsesLoopback )
 BOOST_AUTO_TEST_CASE( WrongStateRejected )
 {
     OAUTH_AUTHORIZATION_RESPONSE response;
-    wxString error;
+    wxString                     error;
 
     const bool ok = OAUTH_LOOPBACK_SERVER::ParseAuthorizationResponse(
-            wxS( "GET /oauth/callback?code=abc&state=wrong HTTP/1.1" ),
-            wxS( "/oauth/callback" ), wxS( "expected-state" ), response, error );
+            wxS( "GET /oauth/callback?code=abc&state=wrong HTTP/1.1" ), wxS( "/oauth/callback" ),
+            wxS( "expected-state" ), response, error );
 
     BOOST_CHECK( !ok );
     BOOST_CHECK( error.Contains( wxString( "state" ) ) );
@@ -49,11 +49,11 @@ BOOST_AUTO_TEST_CASE( WrongStateRejected )
 BOOST_AUTO_TEST_CASE( WrongCallbackPathRejected )
 {
     OAUTH_AUTHORIZATION_RESPONSE response;
-    wxString error;
+    wxString                     error;
 
     const bool ok = OAUTH_LOOPBACK_SERVER::ParseAuthorizationResponse(
-            wxS( "GET /wrong/path?code=abc&state=expected-state HTTP/1.1" ),
-            wxS( "/oauth/callback" ), wxS( "expected-state" ), response, error );
+            wxS( "GET /wrong/path?code=abc&state=expected-state HTTP/1.1" ), wxS( "/oauth/callback" ),
+            wxS( "expected-state" ), response, error );
 
     BOOST_CHECK( !ok );
     BOOST_CHECK( error.Contains( wxString( "callback path" ) ) );
@@ -62,11 +62,11 @@ BOOST_AUTO_TEST_CASE( WrongCallbackPathRejected )
 BOOST_AUTO_TEST_CASE( MissingCodeRejected )
 {
     OAUTH_AUTHORIZATION_RESPONSE response;
-    wxString error;
+    wxString                     error;
 
     const bool ok = OAUTH_LOOPBACK_SERVER::ParseAuthorizationResponse(
-            wxS( "GET /oauth/callback?state=expected-state HTTP/1.1" ),
-            wxS( "/oauth/callback" ), wxS( "expected-state" ), response, error );
+            wxS( "GET /oauth/callback?state=expected-state HTTP/1.1" ), wxS( "/oauth/callback" ),
+            wxS( "expected-state" ), response, error );
 
     BOOST_CHECK( !ok );
     BOOST_CHECK( error.Contains( wxString( "authorization code" ) ) );

@@ -39,25 +39,24 @@ DIALOG_TABLE_PROPERTIES::DIALOG_TABLE_PROPERTIES( SCH_EDIT_FRAME* aFrame, SCH_TA
         m_frame( aFrame ),
         m_table( aTable ),
         m_borderWidth( aFrame, m_borderWidthLabel, m_borderWidthCtrl, m_borderWidthUnits ),
-        m_separatorsWidth( aFrame, m_separatorsWidthLabel, m_separatorsWidthCtrl,
-                           m_separatorsWidthUnits )
+        m_separatorsWidth( aFrame, m_separatorsWidthLabel, m_separatorsWidthCtrl, m_separatorsWidthUnits )
 {
     m_grid = new WX_GRID( this, wxID_ANY, wxDefaultPosition, wxDefaultSize, 0 );
 
-   	m_grid->CreateGrid( m_table->GetRowCount(), m_table->GetColCount() );
-   	m_grid->EnableEditing( true );
-   	m_grid->EnableGridLines( true );
-   	m_grid->EnableDragGridSize( false );
-   	m_grid->SetMargins( 0, 0 );
+    m_grid->CreateGrid( m_table->GetRowCount(), m_table->GetColCount() );
+    m_grid->EnableEditing( true );
+    m_grid->EnableGridLines( true );
+    m_grid->EnableDragGridSize( false );
+    m_grid->SetMargins( 0, 0 );
     m_grid->SetCellHighlightROPenWidth( 0 );
 
     m_grid->EnableDragColMove( false );
-   	m_grid->EnableDragColSize( false );
-   	m_grid->SetColLabelSize( 0 );
+    m_grid->EnableDragColSize( false );
+    m_grid->SetColLabelSize( 0 );
     m_grid->EnableDragRowMove( false );
-   	m_grid->EnableDragRowSize( false );
-   	m_grid->SetRowLabelSize( 0 );
-   	m_grid->SetDefaultCellAlignment( wxALIGN_LEFT, wxALIGN_TOP );
+    m_grid->EnableDragRowSize( false );
+    m_grid->SetRowLabelSize( 0 );
+    m_grid->SetDefaultCellAlignment( wxALIGN_LEFT, wxALIGN_TOP );
 
     m_gridSizer->Add( m_grid, 1, wxEXPAND, 5 );
     m_grid->PushEventHandler( new GRID_TRICKS( m_grid ) );
@@ -77,7 +76,8 @@ DIALOG_TABLE_PROPERTIES::DIALOG_TABLE_PROPERTIES( SCH_EDIT_FRAME* aFrame, SCH_TA
             else
             {
                 attr->SetRenderer( new wxGridCellAutoWrapStringRenderer );
-                attr->SetEditor( new GRID_CELL_STC_EDITOR( true, false,
+                attr->SetEditor( new GRID_CELL_STC_EDITOR(
+                        true, false,
                         // onCharFn
                         [this]( wxStyledTextEvent& aEvent [[maybe_unused]], SCINTILLA_TRICKS* aScintillaTricks )
                         {
@@ -160,24 +160,25 @@ bool DIALOG_TABLE_PROPERTIES::TransferDataToWindow()
         }
     }
 
-    CallAfter( [this]()
-               {
-                   for( int row = 0; row < m_table->GetRowCount(); ++row )
-                   {
-                       for( int col = 0; col < m_table->GetColCount(); ++col )
-                       {
-                           SCH_TABLECELL* tableCell = m_table->GetCell( row, col );
+    CallAfter(
+            [this]()
+            {
+                for( int row = 0; row < m_table->GetRowCount(); ++row )
+                {
+                    for( int col = 0; col < m_table->GetColCount(); ++col )
+                    {
+                        SCH_TABLECELL* tableCell = m_table->GetCell( row, col );
 
-                           if( tableCell->IsSelected() )
-                           {
-                               m_grid->SetGridCursor( row, col );
-                               m_grid->EnableCellEditControl();
-                               m_grid->ShowCellEditControl();
-                               return;
-                           }
-                       }
-                   }
-               } );
+                        if( tableCell->IsSelected() )
+                        {
+                            m_grid->SetGridCursor( row, col );
+                            m_grid->EnableCellEditControl();
+                            m_grid->ShowCellEditControl();
+                            return;
+                        }
+                    }
+                }
+            } );
 
     sizeGridToTable();
 
@@ -234,7 +235,7 @@ bool DIALOG_TABLE_PROPERTIES::TransferDataToWindow()
 }
 
 
-void DIALOG_TABLE_PROPERTIES::getContextualTextVars( const wxString& aCrossRef, wxArrayString*  aTokens )
+void DIALOG_TABLE_PROPERTIES::getContextualTextVars( const wxString& aCrossRef, wxArrayString* aTokens )
 {
     if( !aCrossRef.IsEmpty() )
     {
@@ -400,7 +401,7 @@ bool DIALOG_TABLE_PROPERTIES::TransferDataFromWindow()
 
 void DIALOG_TABLE_PROPERTIES::sizeGridToTable()
 {
-    Layout();   // Make sure we get the current client size for the grid
+    Layout(); // Make sure we get the current client size for the grid
 
     wxSize availableGridSize = m_grid->GetClientSize();
 
@@ -426,4 +427,3 @@ void DIALOG_TABLE_PROPERTIES::onSize( wxSizeEvent& aEvent )
 
     aEvent.Skip();
 }
-

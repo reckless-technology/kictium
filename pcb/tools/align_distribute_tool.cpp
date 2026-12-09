@@ -96,10 +96,9 @@ BOX2I getBoundingBox( BOARD_ITEM* aItem )
 }
 
 
-template< typename T >
+template <typename T>
 int ALIGN_DISTRIBUTE_TOOL::selectTarget( std::vector<std::pair<BOARD_ITEM*, BOX2I>>& aItems,
-                                         std::vector<std::pair<BOARD_ITEM*, BOX2I>>& aLocked,
-                                         T aGetValue )
+                                         std::vector<std::pair<BOARD_ITEM*, BOX2I>>& aLocked, T aGetValue )
 {
     VECTOR2I curPos = getViewControls()->GetCursorPosition();
 
@@ -127,13 +126,13 @@ int ALIGN_DISTRIBUTE_TOOL::selectTarget( std::vector<std::pair<BOARD_ITEM*, BOX2
 }
 
 
-template< typename T >
+template <typename T>
 size_t ALIGN_DISTRIBUTE_TOOL::GetSelections( std::vector<std::pair<BOARD_ITEM*, BOX2I>>& aItemsToAlign,
-                                             std::vector<std::pair<BOARD_ITEM*, BOX2I>>& aLockedItems,
-                                             T aCompare )
+                                             std::vector<std::pair<BOARD_ITEM*, BOX2I>>& aLockedItems, T aCompare )
 {
     PCB_SELECTION& selection = m_selectionTool->RequestSelection(
-            []( const VECTOR2I& aPt [[maybe_unused]], GENERAL_COLLECTOR& aCollector, PCB_SELECTION_TOOL* sTool [[maybe_unused]] )
+            []( const VECTOR2I& aPt [[maybe_unused]], GENERAL_COLLECTOR& aCollector,
+                PCB_SELECTION_TOOL* sTool [[maybe_unused]] )
             {
                 // Iterate from the back so we don't have to worry about removals.
                 for( int i = aCollector.GetCount() - 1; i >= 0; --i )
@@ -148,8 +147,7 @@ size_t ALIGN_DISTRIBUTE_TOOL::GetSelections( std::vector<std::pair<BOARD_ITEM*, 
     bool                  allPads = true;
     BOARD_ITEM_CONTAINER* currentParent = nullptr;
     bool                  differentParents = false;
-    bool                  allowFreePads = m_selectionTool->IsFootprintEditor()
-                                       || m_frame->GetPcbNewSettings()->m_AllowFreePads;
+    bool allowFreePads = m_selectionTool->IsFootprintEditor() || m_frame->GetPcbNewSettings()->m_AllowFreePads;
 
     for( EDA_ITEM* item : selection )
     {
@@ -171,19 +169,18 @@ size_t ALIGN_DISTRIBUTE_TOOL::GetSelections( std::vector<std::pair<BOARD_ITEM*, 
             differentParents = true;
     }
 
-    auto addToList =
-            []( std::vector<std::pair<BOARD_ITEM*, BOX2I>>& list, BOARD_ITEM* item, FOOTPRINT* parentFp )
-            {
-                BOARD_ITEM* listItem = parentFp ? parentFp : item;
+    auto addToList = []( std::vector<std::pair<BOARD_ITEM*, BOX2I>>& list, BOARD_ITEM* item, FOOTPRINT* parentFp )
+    {
+        BOARD_ITEM* listItem = parentFp ? parentFp : item;
 
-                for( const auto& [candidate, bbox] : list )
-                {
-                    if( candidate == listItem )
-                        return;
-                }
+        for( const auto& [candidate, bbox] : list )
+        {
+            if( candidate == listItem )
+                return;
+        }
 
-                list.emplace_back( std::make_pair( listItem, getBoundingBox( item ) ) );
-            };
+        list.emplace_back( std::make_pair( listItem, getBoundingBox( item ) ) );
+    };
 
     for( EDA_ITEM* item : selection )
     {
@@ -223,10 +220,10 @@ int ALIGN_DISTRIBUTE_TOOL::AlignTop( const TOOL_EVENT& aEvent [[maybe_unused]] )
     std::vector<std::pair<BOARD_ITEM*, BOX2I>> locked_items;
 
     if( !GetSelections( itemsToAlign, locked_items,
-            []( const std::pair<BOARD_ITEM*, BOX2I>& lhs, const std::pair<BOARD_ITEM*, BOX2I>& rhs )
-            {
-                return ( lhs.second.GetTop() < rhs.second.GetTop() );
-            } ) )
+                        []( const std::pair<BOARD_ITEM*, BOX2I>& lhs, const std::pair<BOARD_ITEM*, BOX2I>& rhs )
+                        {
+                            return ( lhs.second.GetTop() < rhs.second.GetTop() );
+                        } ) )
     {
         return 0;
     }
@@ -234,10 +231,10 @@ int ALIGN_DISTRIBUTE_TOOL::AlignTop( const TOOL_EVENT& aEvent [[maybe_unused]] )
     BOARD_COMMIT commit( m_frame );
 
     int targetTop = selectTarget( itemsToAlign, locked_items,
-            []( const std::pair<BOARD_ITEM*, BOX2I>& aVal )
-            {
-                return aVal.second.GetTop();
-            } );
+                                  []( const std::pair<BOARD_ITEM*, BOX2I>& aVal )
+                                  {
+                                      return aVal.second.GetTop();
+                                  } );
 
     // Move the selected items
     for( const auto& [item, bbox] : itemsToAlign )
@@ -262,10 +259,10 @@ int ALIGN_DISTRIBUTE_TOOL::AlignBottom( const TOOL_EVENT& aEvent [[maybe_unused]
     std::vector<std::pair<BOARD_ITEM*, BOX2I>> locked_items;
 
     if( !GetSelections( itemsToAlign, locked_items,
-            []( const std::pair<BOARD_ITEM*, BOX2I>& lhs, const std::pair<BOARD_ITEM*, BOX2I>& rhs)
-            {
-                return ( lhs.second.GetBottom() > rhs.second.GetBottom() );
-            } ) )
+                        []( const std::pair<BOARD_ITEM*, BOX2I>& lhs, const std::pair<BOARD_ITEM*, BOX2I>& rhs )
+                        {
+                            return ( lhs.second.GetBottom() > rhs.second.GetBottom() );
+                        } ) )
     {
         return 0;
     }
@@ -273,10 +270,10 @@ int ALIGN_DISTRIBUTE_TOOL::AlignBottom( const TOOL_EVENT& aEvent [[maybe_unused]
     BOARD_COMMIT commit( m_frame );
 
     int targetBottom = selectTarget( itemsToAlign, locked_items,
-            []( const std::pair<BOARD_ITEM*, BOX2I>& aVal )
-            {
-                return aVal.second.GetBottom();
-            } );
+                                     []( const std::pair<BOARD_ITEM*, BOX2I>& aVal )
+                                     {
+                                         return aVal.second.GetBottom();
+                                     } );
 
     // Move the selected items
     for( const auto& [item, bbox] : itemsToAlign )
@@ -312,10 +309,10 @@ int ALIGN_DISTRIBUTE_TOOL::doAlignLeft()
     std::vector<std::pair<BOARD_ITEM*, BOX2I>> locked_items;
 
     if( !GetSelections( itemsToAlign, locked_items,
-            []( const std::pair<BOARD_ITEM*, BOX2I>& lhs, const std::pair<BOARD_ITEM*, BOX2I>& rhs )
-            {
-                return ( lhs.second.GetLeft() < rhs.second.GetLeft() );
-            } ) )
+                        []( const std::pair<BOARD_ITEM*, BOX2I>& lhs, const std::pair<BOARD_ITEM*, BOX2I>& rhs )
+                        {
+                            return ( lhs.second.GetLeft() < rhs.second.GetLeft() );
+                        } ) )
     {
         return 0;
     }
@@ -323,10 +320,10 @@ int ALIGN_DISTRIBUTE_TOOL::doAlignLeft()
     BOARD_COMMIT commit( m_frame );
 
     int targetLeft = selectTarget( itemsToAlign, locked_items,
-            []( const std::pair<BOARD_ITEM*, BOX2I>& aVal )
-            {
-                return aVal.second.GetLeft();
-            } );
+                                   []( const std::pair<BOARD_ITEM*, BOX2I>& aVal )
+                                   {
+                                       return aVal.second.GetLeft();
+                                   } );
 
     // Move the selected items
     for( const auto& [item, bbox] : itemsToAlign )
@@ -362,10 +359,10 @@ int ALIGN_DISTRIBUTE_TOOL::doAlignRight()
     std::vector<std::pair<BOARD_ITEM*, BOX2I>> locked_items;
 
     if( !GetSelections( itemsToAlign, locked_items,
-            []( const std::pair<BOARD_ITEM*, BOX2I>& lhs, const std::pair<BOARD_ITEM*, BOX2I>& rhs )
-            {
-                return ( lhs.second.GetRight() > rhs.second.GetRight() );
-            } ) )
+                        []( const std::pair<BOARD_ITEM*, BOX2I>& lhs, const std::pair<BOARD_ITEM*, BOX2I>& rhs )
+                        {
+                            return ( lhs.second.GetRight() > rhs.second.GetRight() );
+                        } ) )
     {
         return 0;
     }
@@ -373,10 +370,10 @@ int ALIGN_DISTRIBUTE_TOOL::doAlignRight()
     BOARD_COMMIT commit( m_frame );
 
     int targetRight = selectTarget( itemsToAlign, locked_items,
-            []( const std::pair<BOARD_ITEM*, BOX2I>& aVal )
-            {
-                return aVal.second.GetRight();
-            } );
+                                    []( const std::pair<BOARD_ITEM*, BOX2I>& aVal )
+                                    {
+                                        return aVal.second.GetRight();
+                                    } );
 
     // Move the selected items
     for( const auto& [item, bbox] : itemsToAlign )
@@ -401,10 +398,10 @@ int ALIGN_DISTRIBUTE_TOOL::AlignCenterX( const TOOL_EVENT& aEvent [[maybe_unused
     std::vector<std::pair<BOARD_ITEM*, BOX2I>> locked_items;
 
     if( !GetSelections( itemsToAlign, locked_items,
-            []( const std::pair<BOARD_ITEM*, BOX2I>& lhs, const std::pair<BOARD_ITEM*, BOX2I>& rhs )
-            {
-                return ( lhs.second.Centre().x < rhs.second.Centre().x );
-            } ) )
+                        []( const std::pair<BOARD_ITEM*, BOX2I>& lhs, const std::pair<BOARD_ITEM*, BOX2I>& rhs )
+                        {
+                            return ( lhs.second.Centre().x < rhs.second.Centre().x );
+                        } ) )
     {
         return 0;
     }
@@ -412,10 +409,10 @@ int ALIGN_DISTRIBUTE_TOOL::AlignCenterX( const TOOL_EVENT& aEvent [[maybe_unused
     BOARD_COMMIT commit( m_frame );
 
     int targetX = selectTarget( itemsToAlign, locked_items,
-            []( const std::pair<BOARD_ITEM*, BOX2I>& aVal )
-            {
-                return aVal.second.Centre().x;
-            } );
+                                []( const std::pair<BOARD_ITEM*, BOX2I>& aVal )
+                                {
+                                    return aVal.second.Centre().x;
+                                } );
 
     // Move the selected items
     for( const auto& [item, bbox] : itemsToAlign )
@@ -440,10 +437,10 @@ int ALIGN_DISTRIBUTE_TOOL::AlignCenterY( const TOOL_EVENT& aEvent [[maybe_unused
     std::vector<std::pair<BOARD_ITEM*, BOX2I>> locked_items;
 
     if( !GetSelections( itemsToAlign, locked_items,
-            []( const std::pair<BOARD_ITEM*, BOX2I>& lhs, const std::pair<BOARD_ITEM*, BOX2I>& rhs )
-            {
-                return ( lhs.second.Centre().y < rhs.second.Centre().y );
-            } ) )
+                        []( const std::pair<BOARD_ITEM*, BOX2I>& lhs, const std::pair<BOARD_ITEM*, BOX2I>& rhs )
+                        {
+                            return ( lhs.second.Centre().y < rhs.second.Centre().y );
+                        } ) )
     {
         return 0;
     }
@@ -451,10 +448,10 @@ int ALIGN_DISTRIBUTE_TOOL::AlignCenterY( const TOOL_EVENT& aEvent [[maybe_unused
     BOARD_COMMIT commit( m_frame );
 
     int targetY = selectTarget( itemsToAlign, locked_items,
-            []( const std::pair<BOARD_ITEM*, BOX2I>& aVal )
-            {
-                return aVal.second.Centre().y;
-            } );
+                                []( const std::pair<BOARD_ITEM*, BOX2I>& aVal )
+                                {
+                                    return aVal.second.Centre().y;
+                                } );
 
     // Move the selected items
     for( const auto& [item, bbox] : itemsToAlign )
@@ -534,8 +531,7 @@ int ALIGN_DISTRIBUTE_TOOL::DistributeItems( const TOOL_EVENT& aEvent )
 }
 
 
-void ALIGN_DISTRIBUTE_TOOL::doDistributeGaps( bool                                        aIsXAxis,
-                                              std::vector<std::pair<BOARD_ITEM*, BOX2I>>& aItems,
+void ALIGN_DISTRIBUTE_TOOL::doDistributeGaps( bool aIsXAxis, std::vector<std::pair<BOARD_ITEM*, BOX2I>>& aItems,
                                               BOARD_COMMIT& aCommit ) const
 {
     // Sort by start position.
@@ -546,8 +542,7 @@ void ALIGN_DISTRIBUTE_TOOL::doDistributeGaps( bool                              
     std::sort( aItems.begin(), aItems.end(),
                [&]( const std::pair<BOARD_ITEM*, BOX2I>& a, const std::pair<BOARD_ITEM*, BOX2I>& b )
                {
-                   return aIsXAxis ? a.second.GetLeft() < b.second.GetLeft()
-                                   : a.second.GetTop() < b.second.GetTop();
+                   return aIsXAxis ? a.second.GetLeft() < b.second.GetLeft() : a.second.GetTop() < b.second.GetTop();
                } );
 
     // Consruct list of item spans in the relevant axis
@@ -581,18 +576,16 @@ void ALIGN_DISTRIBUTE_TOOL::doDistributeGaps( bool                              
 }
 
 
-void ALIGN_DISTRIBUTE_TOOL::doDistributeCenters( bool aIsXAxis,
-                                                 std::vector<std::pair<BOARD_ITEM*, BOX2I>>& aItems,
+void ALIGN_DISTRIBUTE_TOOL::doDistributeCenters( bool aIsXAxis, std::vector<std::pair<BOARD_ITEM*, BOX2I>>& aItems,
                                                  BOARD_COMMIT& aCommit ) const
 {
-    std::sort(
-            aItems.begin(), aItems.end(),
-            [&]( const std::pair<BOARD_ITEM*, BOX2I>& lhs, const std::pair<BOARD_ITEM*, BOX2I>& rhs )
-            {
-                const int lhsPos = aIsXAxis ? lhs.second.Centre().x : lhs.second.Centre().y;
-                const int rhsPos = aIsXAxis ? rhs.second.Centre().x : rhs.second.Centre().y;
-                return lhsPos < rhsPos;
-            } );
+    std::sort( aItems.begin(), aItems.end(),
+               [&]( const std::pair<BOARD_ITEM*, BOX2I>& lhs, const std::pair<BOARD_ITEM*, BOX2I>& rhs )
+               {
+                   const int lhsPos = aIsXAxis ? lhs.second.Centre().x : lhs.second.Centre().y;
+                   const int rhsPos = aIsXAxis ? rhs.second.Centre().x : rhs.second.Centre().y;
+                   return lhsPos < rhsPos;
+               } );
 
     std::vector<int> itemCenters;
     itemCenters.reserve( aItems.size() );
@@ -610,7 +603,7 @@ void ALIGN_DISTRIBUTE_TOOL::doDistributeCenters( bool aIsXAxis,
         const auto& [item, box] = aItems[i];
         const int delta = deltas[i];
 
-        if ( delta != 0)
+        if( delta != 0 )
         {
             const VECTOR2I deltaVec = aIsXAxis ? VECTOR2I( delta, 0 ) : VECTOR2I( 0, delta );
 
@@ -623,19 +616,15 @@ void ALIGN_DISTRIBUTE_TOOL::doDistributeCenters( bool aIsXAxis,
 
 void ALIGN_DISTRIBUTE_TOOL::setTransitions()
 {
-    Go( &ALIGN_DISTRIBUTE_TOOL::AlignTop,               PCB_ACTIONS::alignTop.MakeEvent() );
-    Go( &ALIGN_DISTRIBUTE_TOOL::AlignBottom,            PCB_ACTIONS::alignBottom.MakeEvent() );
-    Go( &ALIGN_DISTRIBUTE_TOOL::AlignLeft,              PCB_ACTIONS::alignLeft.MakeEvent() );
-    Go( &ALIGN_DISTRIBUTE_TOOL::AlignRight,             PCB_ACTIONS::alignRight.MakeEvent() );
-    Go( &ALIGN_DISTRIBUTE_TOOL::AlignCenterX,           PCB_ACTIONS::alignCenterX.MakeEvent() );
-    Go( &ALIGN_DISTRIBUTE_TOOL::AlignCenterY,           PCB_ACTIONS::alignCenterY.MakeEvent() );
+    Go( &ALIGN_DISTRIBUTE_TOOL::AlignTop, PCB_ACTIONS::alignTop.MakeEvent() );
+    Go( &ALIGN_DISTRIBUTE_TOOL::AlignBottom, PCB_ACTIONS::alignBottom.MakeEvent() );
+    Go( &ALIGN_DISTRIBUTE_TOOL::AlignLeft, PCB_ACTIONS::alignLeft.MakeEvent() );
+    Go( &ALIGN_DISTRIBUTE_TOOL::AlignRight, PCB_ACTIONS::alignRight.MakeEvent() );
+    Go( &ALIGN_DISTRIBUTE_TOOL::AlignCenterX, PCB_ACTIONS::alignCenterX.MakeEvent() );
+    Go( &ALIGN_DISTRIBUTE_TOOL::AlignCenterY, PCB_ACTIONS::alignCenterY.MakeEvent() );
 
-    Go( &ALIGN_DISTRIBUTE_TOOL::DistributeItems,
-        PCB_ACTIONS::distributeHorizontallyCenters.MakeEvent() );
-    Go( &ALIGN_DISTRIBUTE_TOOL::DistributeItems,
-        PCB_ACTIONS::distributeHorizontallyGaps.MakeEvent() );
-    Go( &ALIGN_DISTRIBUTE_TOOL::DistributeItems,
-        PCB_ACTIONS::distributeVerticallyCenters.MakeEvent() );
-    Go( &ALIGN_DISTRIBUTE_TOOL::DistributeItems,
-        PCB_ACTIONS::distributeVerticallyGaps.MakeEvent() );
+    Go( &ALIGN_DISTRIBUTE_TOOL::DistributeItems, PCB_ACTIONS::distributeHorizontallyCenters.MakeEvent() );
+    Go( &ALIGN_DISTRIBUTE_TOOL::DistributeItems, PCB_ACTIONS::distributeHorizontallyGaps.MakeEvent() );
+    Go( &ALIGN_DISTRIBUTE_TOOL::DistributeItems, PCB_ACTIONS::distributeVerticallyCenters.MakeEvent() );
+    Go( &ALIGN_DISTRIBUTE_TOOL::DistributeItems, PCB_ACTIONS::distributeVerticallyGaps.MakeEvent() );
 }

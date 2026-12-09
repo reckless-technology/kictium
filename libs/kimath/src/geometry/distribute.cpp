@@ -22,17 +22,17 @@
 #include <math/vector2d.h>
 
 
-std::vector<int> GetDeltasForDistributeByGaps(const std::vector<std::pair<int, int>>& aItemExtents)
+std::vector<int> GetDeltasForDistributeByGaps( const std::vector<std::pair<int, int>>& aItemExtents )
 {
-    std::vector<int> deltas(aItemExtents.size(), 0);
+    std::vector<int> deltas( aItemExtents.size(), 0 );
 
     // This only makes sense for 3 or more items
-    if (aItemExtents.size() < 3)
+    if( aItemExtents.size() < 3 )
         return deltas;
 
     // The space between the first and last items' inner edges
     const int totalSpace = aItemExtents.back().first - aItemExtents.front().second;
-    int totalGap = totalSpace;
+    int       totalGap = totalSpace;
 
     for( size_t i = 1; i < aItemExtents.size() - 1; ++i )
     {
@@ -53,7 +53,7 @@ std::vector<int> GetDeltasForDistributeByGaps(const std::vector<std::pair<int, i
         // Take care not to stack rounding errors by keeping the integer accumulator
         // separate and always re-multiplying the gap
         const double accumulatedGaps = i * perItemGap;
-        const int delta = targetPos - start + KiROUND(accumulatedGaps);
+        const int    delta = targetPos - start + KiROUND( accumulatedGaps );
 
         deltas[i] = delta;
 
@@ -66,10 +66,10 @@ std::vector<int> GetDeltasForDistributeByGaps(const std::vector<std::pair<int, i
 
 std::vector<int> GetDeltasForDistributeByPoints( const std::vector<int>& aItemPositions )
 {
-    std::vector<int> deltas(aItemPositions.size(), 0);
+    std::vector<int> deltas( aItemPositions.size(), 0 );
 
     // This only makes sense for 3 or more items
-    if (aItemPositions.size() < 3)
+    if( aItemPositions.size() < 3 )
         return deltas;
 
     const int    startPos = aItemPositions.front();
@@ -79,8 +79,8 @@ std::vector<int> GetDeltasForDistributeByPoints( const std::vector<int>& aItemPo
     // End-cap items don't need to be changed
     for( size_t i = 1; i < aItemPositions.size() - 1; ++i )
     {
-        const int      targetPos = startPos + KiROUND( i * itemGap );
-        const int      delta = targetPos - aItemPositions[i];
+        const int targetPos = startPos + KiROUND( i * itemGap );
+        const int delta = targetPos - aItemPositions[i];
 
         deltas[i] = delta;
     }

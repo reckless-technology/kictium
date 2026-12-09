@@ -103,14 +103,13 @@ BOOST_AUTO_TEST_CASE( MalformedJsonIsInvalid )
 
 BOOST_AUTO_TEST_CASE( TransportFailureIsInvalid )
 {
-    HTTP_LIB_CONNECTION conn(
-            makeTestSource(), true,
-            []( const std::string&, int& aStatusCode, std::string&, std::string& aError )
-            {
-                aStatusCode = 0;
-                aError = "connection refused";
-                return false;
-            } );
+    HTTP_LIB_CONNECTION conn( makeTestSource(), true,
+                              []( const std::string&, int& aStatusCode, std::string&, std::string& aError )
+                              {
+                                  aStatusCode = 0;
+                                  aError = "connection refused";
+                                  return false;
+                              } );
 
     BOOST_CHECK( !conn.IsValidEndpoint() );
     BOOST_CHECK_EQUAL( conn.GetLastError(), "connection refused" );
@@ -247,4 +246,3 @@ BOOST_AUTO_TEST_CASE( SelectOneFetchCacheLifetime )
 
 
 BOOST_AUTO_TEST_SUITE_END()
-

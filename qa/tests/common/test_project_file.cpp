@@ -171,13 +171,13 @@ BOOST_AUTO_TEST_CASE( LoadFixesStaleTopLevelSheetReferences )
         }
     })";
 
-    fs::path proPath = projectDir / "my_project.kicad_pro";
+    fs::path      proPath = projectDir / "my_project.kicad_pro";
     std::ofstream proFile( proPath );
     proFile << proContent;
     proFile.close();
 
     // Create the renamed schematic file (as if the template copy renamed it)
-    fs::path schPath = projectDir / "my_project.kicad_sch";
+    fs::path      schPath = projectDir / "my_project.kicad_sch";
     std::ofstream schFile( schPath );
     schFile << "(kicad_sch (version 20231120) (generator \"eeschema\") (generator_version \"9.99\")";
     schFile << " (uuid \"12345678-1234-1234-1234-123456789abc\")";
@@ -188,7 +188,7 @@ BOOST_AUTO_TEST_CASE( LoadFixesStaleTopLevelSheetReferences )
     SETTINGS_MANAGER settingsManager;
     settingsManager.LoadProject( wxString( proPath.string() ) );
 
-    PROJECT& project = settingsManager.Prj();
+    PROJECT&      project = settingsManager.Prj();
     PROJECT_FILE& projectFile = project.GetProjectFile();
 
     const std::vector<TOP_LEVEL_SHEET_INFO>& sheets = projectFile.GetTopLevelSheets();
@@ -228,13 +228,13 @@ BOOST_AUTO_TEST_CASE( LoadPreservesValidTopLevelSheetReferences )
         }
     })";
 
-    fs::path proPath = projectDir / "valid_project.kicad_pro";
+    fs::path      proPath = projectDir / "valid_project.kicad_pro";
     std::ofstream proFile( proPath );
     proFile << proContent;
     proFile.close();
 
     // Create the schematic file that matches the reference
-    fs::path schPath = projectDir / "valid_project.kicad_sch";
+    fs::path      schPath = projectDir / "valid_project.kicad_sch";
     std::ofstream schFile( schPath );
     schFile << "(kicad_sch (version 20231120) (generator \"eeschema\") (generator_version \"9.99\")";
     schFile << " (uuid \"12345678-1234-1234-1234-123456789abc\")";
@@ -244,7 +244,7 @@ BOOST_AUTO_TEST_CASE( LoadPreservesValidTopLevelSheetReferences )
     SETTINGS_MANAGER settingsManager;
     settingsManager.LoadProject( wxString( proPath.string() ) );
 
-    PROJECT& project = settingsManager.Prj();
+    PROJECT&      project = settingsManager.Prj();
     PROJECT_FILE& projectFile = project.GetProjectFile();
 
     const std::vector<TOP_LEVEL_SHEET_INFO>& sheets = projectFile.GetTopLevelSheets();
@@ -282,7 +282,7 @@ BOOST_AUTO_TEST_CASE( LoadProjectByAbsolutePathIsStable )
         }
     })";
 
-    fs::path proPath = projectDir / "jobset_project.kicad_pro";
+    fs::path      proPath = projectDir / "jobset_project.kicad_pro";
     std::ofstream proFile( proPath );
     proFile << proContent;
     proFile.close();
@@ -334,21 +334,27 @@ BOOST_AUTO_TEST_CASE( UnloadProjectSavesToOwnDirectory )
 
     auto writeProject = [&]( const fs::path& aDir )
     {
-        std::string content = "{\n"
-                              "    \"meta\": {\n"
-                              "        \"filename\": \"" + projectName + ".kicad_pro\",\n"
-                              "        \"version\": 3\n"
-                              "    },\n"
-                              "    \"schematic\": {\n"
-                              "        \"top_level_sheets\": [\n"
-                              "            {\n"
-                              "                \"uuid\": \"00000000-0000-0000-0000-000000000000\",\n"
-                              "                \"name\": \"" + projectName + "\",\n"
-                              "                \"filename\": \"" + projectName + ".kicad_sch\"\n"
-                              "            }\n"
-                              "        ]\n"
-                              "    }\n"
-                              "}\n";
+        std::string   content = "{\n"
+                                "    \"meta\": {\n"
+                                "        \"filename\": \""
+                                + projectName
+                                + ".kicad_pro\",\n"
+                                  "        \"version\": 3\n"
+                                  "    },\n"
+                                  "    \"schematic\": {\n"
+                                  "        \"top_level_sheets\": [\n"
+                                  "            {\n"
+                                  "                \"uuid\": \"00000000-0000-0000-0000-000000000000\",\n"
+                                  "                \"name\": \""
+                                + projectName
+                                + "\",\n"
+                                  "                \"filename\": \""
+                                + projectName
+                                + ".kicad_sch\"\n"
+                                  "            }\n"
+                                  "        ]\n"
+                                  "    }\n"
+                                  "}\n";
         std::ofstream out( aDir / ( projectName + ".kicad_pro" ) );
         out << content;
         out.close();
@@ -383,7 +389,7 @@ BOOST_AUTO_TEST_CASE( UnloadProjectSavesToOwnDirectory )
 
     auto readFile = []( const fs::path& aPath )
     {
-        std::ifstream in( aPath );
+        std::ifstream     in( aPath );
         std::stringstream buffer;
         buffer << in.rdbuf();
         return buffer.str();
@@ -459,7 +465,7 @@ BOOST_AUTO_TEST_CASE( NoRewriteWhenUnchanged )
 
     auto readFile = []( const fs::path& aPath )
     {
-        std::ifstream in( aPath );
+        std::ifstream     in( aPath );
         std::stringstream buffer;
         buffer << in.rdbuf();
         return buffer.str();
@@ -507,13 +513,14 @@ BOOST_AUTO_TEST_CASE( NoRewriteWhenUnchanged )
 
 BOOST_AUTO_TEST_CASE( AliasMigrationPreservesNonemptyDefinitions )
 {
-    const fs::path projectPath = m_tempDir / "aliases.kicad_pro";
+    const fs::path       projectPath = m_tempDir / "aliases.kicad_pro";
     const nlohmann::json aliases = { { "USB", { "D+", "D-" } } };
 
     {
         std::ofstream output( projectPath );
-        output << nlohmann::json( { { "meta", { { "version", 3 } } },
-                                   { "schematic", { { "bus_aliases", aliases } } } } ).dump( 2 );
+        output << nlohmann::json(
+                          { { "meta", { { "version", 3 } } }, { "schematic", { { "bus_aliases", aliases } } } } )
+                          .dump( 2 );
         output.close();
         BOOST_REQUIRE( output.good() );
     }
@@ -527,7 +534,7 @@ BOOST_AUTO_TEST_CASE( AliasMigrationPreservesNonemptyDefinitions )
 
     // A migration alone does not modify the file, so write it explicitly
     BOOST_REQUIRE( project.SaveToFile( wxString( m_tempDir.string() ), true ) );
-    std::ifstream input( projectPath );
+    std::ifstream        input( projectPath );
     const nlohmann::json saved = nlohmann::json::parse( input );
     BOOST_CHECK_EQUAL( saved["meta"]["version"].get<int>(), 4 );
     BOOST_CHECK( saved["schematic"]["bus_aliases"] == aliases );

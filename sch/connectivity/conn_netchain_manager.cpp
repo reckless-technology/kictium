@@ -110,8 +110,8 @@ struct SCH_CONNECTIVITY::NETCHAIN_MANAGER::SHEET_SYMBOLS
 };
 
 
-SCH_CONNECTIVITY::NETCHAIN_MANAGER::BRIDGE_GRAPH SCH_CONNECTIVITY::NETCHAIN_MANAGER::buildBridgeAdjacency(
-        const std::vector<SHEET_SYMBOLS>& aSheets )
+SCH_CONNECTIVITY::NETCHAIN_MANAGER::BRIDGE_GRAPH
+SCH_CONNECTIVITY::NETCHAIN_MANAGER::buildBridgeAdjacency( const std::vector<SHEET_SYMBOLS>& aSheets )
 {
     BRIDGE_GRAPH result;
 
@@ -347,9 +347,8 @@ SCH_CONNECTIVITY::NETCHAIN_MANAGER::BRIDGE_GRAPH SCH_CONNECTIVITY::NETCHAIN_MANA
 }
 
 
-void SCH_CONNECTIVITY::NETCHAIN_MANAGER::Rebuild(
-        const NETCHAIN_INPUT& aConnectivity,
-        const std::function<void( NETCHAIN_MANAGER& )>& aBeforePublish )
+void SCH_CONNECTIVITY::NETCHAIN_MANAGER::Rebuild( const NETCHAIN_INPUT&                           aConnectivity,
+                                                  const std::function<void( NETCHAIN_MANAGER& )>& aBeforePublish )
 {
     if( m_pendingSymbolNames )
         throw std::logic_error( "Cannot publish a nested netchain candidate" );
@@ -358,7 +357,7 @@ void SCH_CONNECTIVITY::NETCHAIN_MANAGER::Rebuild(
         return;
 
     std::unordered_map<SCH_SYMBOL*, wxString> symbolNames;
-    NETCHAIN_MANAGER candidate( m_schematic );
+    NETCHAIN_MANAGER                          candidate( m_schematic );
     candidate.m_pendingSymbolNames = &symbolNames;
     candidate.m_netChainTerminalRefOverrides = m_netChainTerminalRefOverrides;
     candidate.m_netChainNetClassOverrides = m_netChainNetClassOverrides;
@@ -390,8 +389,7 @@ void SCH_CONNECTIVITY::NETCHAIN_MANAGER::Rebuild(
         const auto& current = m_committedNetChains[i];
         const auto& updated = candidate.m_committedNetChains[i];
 
-        if( bool( current ) != bool( updated )
-            || ( current && current->GetName() != updated->GetName() ) )
+        if( bool( current ) != bool( updated ) || ( current && current->GetName() != updated->GetName() ) )
         {
             throw std::logic_error( "Committed netchain identity changed during rebuild" );
         }
@@ -439,15 +437,14 @@ void SCH_CONNECTIVITY::NETCHAIN_MANAGER::setSymbolName( SCH_SYMBOL* aSymbol, con
 }
 
 
-bool SCH_CONNECTIVITY::NETCHAIN_MANAGER::resolveTerminals(
-        SCH_NETCHAIN& aChain, const CHAIN_TERMINAL_REFS* aSavedRefs )
+bool SCH_CONNECTIVITY::NETCHAIN_MANAGER::resolveTerminals( SCH_NETCHAIN& aChain, const CHAIN_TERMINAL_REFS* aSavedRefs )
 {
     if( !m_schematic )
         return false;
 
-    SCH_PIN* pins[2] = { nullptr, nullptr };
-    SCH_SHEET_PATH paths[2];
-    const KIID ids[2] = { aChain.GetTerminalPinA(), aChain.GetTerminalPinB() };
+    SCH_PIN*             pins[2] = { nullptr, nullptr };
+    SCH_SHEET_PATH       paths[2];
+    const KIID           ids[2] = { aChain.GetTerminalPinA(), aChain.GetTerminalPinB() };
     const SCH_SHEET_LIST hierarchy = m_schematic->Hierarchy();
 
     for( int endpoint = 0; endpoint < 2; ++endpoint )
@@ -562,7 +559,7 @@ void SCH_CONNECTIVITY::NETCHAIN_MANAGER::storeMemberNets( const wxString& aName,
 
 void SCH_CONNECTIVITY::NETCHAIN_MANAGER::rebuild( const NETCHAIN_INPUT& aConnectivity )
 {
-    const bool trace = wxLog::IsAllowedTraceMask( traceSchNetChain );
+    const bool         trace = wxLog::IsAllowedTraceMask( traceSchNetChain );
     std::set<wxString> unresolvedTerminals;
 
     for( const auto& chain : m_committedNetChains )
@@ -613,8 +610,8 @@ void SCH_CONNECTIVITY::NETCHAIN_MANAGER::rebuild( const NETCHAIN_INPUT& aConnect
     auto&        bridgeEdges = bridgeGraph.edges;
     auto&        adjacency = bridgeGraph.adjacency;
 
-    wxLogTrace( traceSchNetChain, "RebuildNetChains: bridgeEdges=%zu adjacency=%zu",
-                bridgeEdges.size(), adjacency.size() );
+    wxLogTrace( traceSchNetChain, "RebuildNetChains: bridgeEdges=%zu adjacency=%zu", bridgeEdges.size(),
+                adjacency.size() );
 
     // Targeted stub pruning: reduce any component >4 nets by removing minimal number of "stub" leaves
     // (degree 1 whose neighbor has degree >2). This satisfies legacy test expecting longest branch kept.
@@ -626,14 +623,20 @@ void SCH_CONNECTIVITY::NETCHAIN_MANAGER::rebuild( const NETCHAIN_INPUT& aConnect
         for( const auto& kv : adjacency )
         {
             const wxString& start = kv.first;
-            if( seen.contains( start ) ) continue;
+            if( seen.contains( start ) )
+                continue;
 
             wxLogTrace( traceSchNetChain, "  component BFS start '%s'", start );
 
-            std::vector<wxString> comp; std::queue<wxString> q; q.push( start ); seen.insert( start );
+            std::vector<wxString> comp;
+            std::queue<wxString>  q;
+            q.push( start );
+            seen.insert( start );
             while( !q.empty() )
             {
-                wxString cur = q.front(); q.pop(); comp.push_back( cur );
+                wxString cur = q.front();
+                q.pop();
+                comp.push_back( cur );
 
                 for( const BRIDGE_NEIGHBOR& e : adjacency.at( cur ) )
                 {
@@ -647,9 +650,11 @@ void SCH_CONNECTIVITY::NETCHAIN_MANAGER::rebuild( const NETCHAIN_INPUT& aConnect
 
             wxLogTrace( traceSchNetChain, "  component size=%zu", comp.size() );
 
-            if( comp.size() <= 4 ) continue;
-            std::map<wxString,int> degree;
-            for( const wxString& n : comp ) degree[n] = (int) adjacency.at( n ).size();
+            if( comp.size() <= 4 )
+                continue;
+            std::map<wxString, int> degree;
+            for( const wxString& n : comp )
+                degree[n] = (int) adjacency.at( n ).size();
             std::vector<wxString> candidates;
             for( const wxString& n : comp )
             {
@@ -657,33 +662,40 @@ void SCH_CONNECTIVITY::NETCHAIN_MANAGER::rebuild( const NETCHAIN_INPUT& aConnect
                 if( nbrs.size() == 1 )
                 {
                     const wxString neigh = nbrs[0].other;
-                    if( degree.count( neigh ) && degree[neigh] > 2 ) candidates.push_back( n );
+                    if( degree.count( neigh ) && degree[neigh] > 2 )
+                        candidates.push_back( n );
                 }
             }
 
             wxLogTrace( traceSchNetChain, "   candidates=%zu", candidates.size() );
 
-            if( candidates.empty() ) continue;
+            if( candidates.empty() )
+                continue;
             std::sort( candidates.begin(), candidates.end(),
                        []( const wxString& a, const wxString& b )
                        {
                            return a.CmpNoCase( b ) < 0;
                        } );
-            size_t needPrune = comp.size() - 4; if( needPrune > candidates.size() ) needPrune = candidates.size();
+            size_t needPrune = comp.size() - 4;
+            if( needPrune > candidates.size() )
+                needPrune = candidates.size();
 
             wxLogTrace( traceSchNetChain, "   pruning need=%zu", needPrune );
 
-            for( size_t i = 0; i < needPrune; ++i ) globalPrune.insert( candidates[i] );
+            for( size_t i = 0; i < needPrune; ++i )
+                globalPrune.insert( candidates[i] );
         }
         if( !globalPrune.empty() )
         {
-            std::map<wxString,std::vector<BRIDGE_NEIGHBOR>> newAdj;
+            std::map<wxString, std::vector<BRIDGE_NEIGHBOR>> newAdj;
             for( const auto& kv2 : adjacency )
             {
-                if( globalPrune.contains( kv2.first ) ) continue;
+                if( globalPrune.contains( kv2.first ) )
+                    continue;
                 for( const BRIDGE_NEIGHBOR& e : kv2.second )
                 {
-                    if( globalPrune.contains( e.other ) ) continue;
+                    if( globalPrune.contains( e.other ) )
+                        continue;
                     newAdj[kv2.first].push_back( e );
                 }
             }
@@ -695,7 +707,8 @@ void SCH_CONNECTIVITY::NETCHAIN_MANAGER::rebuild( const NETCHAIN_INPUT& aConnect
     // ---------- Small helpers ----------
     auto neighbors_of = [&]( const wxString& n ) -> const std::vector<BRIDGE_NEIGHBOR>*
     {
-        if( auto it = adjacency.find(n); it != adjacency.end() ) return &it->second;
+        if( auto it = adjacency.find( n ); it != adjacency.end() )
+            return &it->second;
         return nullptr;
     };
 
@@ -704,23 +717,30 @@ void SCH_CONNECTIVITY::NETCHAIN_MANAGER::rebuild( const NETCHAIN_INPUT& aConnect
 
     // Recompute nets list after filtering
     std::set<wxString> netsAll;
-    for( const auto& kv : adjacency ) netsAll.insert( kv.first );
+    for( const auto& kv : adjacency )
+        netsAll.insert( kv.first );
 
     // Connected component extraction over filtered adjacency (all remaining nets are non-power)
     std::set<wxString> visited;
     for( const wxString& start : netsAll )
     {
-        if( visited.contains( start ) ) continue;
-        std::queue<wxString> q; q.push( start );
-        std::set<wxString> comp; comp.insert( start ); visited.insert( start );
+        if( visited.contains( start ) )
+            continue;
+        std::queue<wxString> q;
+        q.push( start );
+        std::set<wxString> comp;
+        comp.insert( start );
+        visited.insert( start );
         while( !q.empty() )
         {
-            wxString cur = q.front(); q.pop();
+            wxString cur = q.front();
+            q.pop();
             if( auto nbrs = neighbors_of( cur ) )
             {
                 for( const BRIDGE_NEIGHBOR& e : *nbrs )
                 {
-                    if( visited.contains( e.other ) ) continue;
+                    if( visited.contains( e.other ) )
+                        continue;
                     visited.insert( e.other );
                     comp.insert( e.other );
                     q.push( e.other );
@@ -730,22 +750,25 @@ void SCH_CONNECTIVITY::NETCHAIN_MANAGER::rebuild( const NETCHAIN_INPUT& aConnect
         if( comp.size() >= 2 )
         {
             auto sig = std::make_unique<SCH_NETCHAIN>();
-            for( const wxString& n : comp ) sig->AddNet( n );
+            for( const wxString& n : comp )
+                sig->AddNet( n );
             m_potentialNetChains.push_back( std::move( sig ) );
         }
     }
     // Build netToNetChain map for potential net chains
     netToNetChain.reserve( adjacency.size() );
     for( const auto& sigUP : m_potentialNetChains )
-        if( sigUP ) for( const wxString& n : sigUP->GetNets() ) netToNetChain[n] = sigUP.get();
+        if( sigUP )
+            for( const wxString& n : sigUP->GetNets() )
+                netToNetChain[n] = sigUP.get();
 
     for( const BRIDGE_EDGE& edge : bridgeEdges )
     {
         const auto first = netToNetChain.find( edge.a );
         const auto second = netToNetChain.find( edge.b );
 
-        if( first != netToNetChain.end() && second != netToNetChain.end()
-            && first->second == second->second && edge.sym )
+        if( first != netToNetChain.end() && second != netToNetChain.end() && first->second == second->second
+            && edge.sym )
         {
             first->second->AddSymbol( edge.sym );
         }
@@ -764,7 +787,7 @@ void SCH_CONNECTIVITY::NETCHAIN_MANAGER::rebuild( const NETCHAIN_INPUT& aConnect
                 continue;
 
             wxString netsStr;
-            int count = 0;
+            int      count = 0;
 
             for( const wxString& n : sigUP->GetNets() )
             {
@@ -782,8 +805,8 @@ void SCH_CONNECTIVITY::NETCHAIN_MANAGER::rebuild( const NETCHAIN_INPUT& aConnect
                 ++count;
             }
 
-            wxLogTrace( traceSchNetChain, "  chain %p name='%s' nets=%zu [%s]", (void*) sigUP.get(),
-                        sigUP->GetName(), sigUP->GetNets().size(), netsStr );
+            wxLogTrace( traceSchNetChain, "  chain %p name='%s' nets=%zu [%s]", (void*) sigUP.get(), sigUP->GetName(),
+                        sigUP->GetNets().size(), netsStr );
         }
     }
 
@@ -832,8 +855,7 @@ void SCH_CONNECTIVITY::NETCHAIN_MANAGER::rebuild( const NETCHAIN_INPUT& aConnect
                 // saved-net-name restore logic below resolve the committed chain on its own.
                 SCH_NETCHAIN* chain = netToNetChain[net];
 
-                if( !committedNames.contains( name )
-                    && ( chain->GetName().IsEmpty() || name < chain->GetName() ) )
+                if( !committedNames.contains( name ) && ( chain->GetName().IsEmpty() || name < chain->GetName() ) )
                 {
                     chain->SetName( name );
                 }
@@ -867,7 +889,7 @@ void SCH_CONNECTIVITY::NETCHAIN_MANAGER::rebuild( const NETCHAIN_INPUT& aConnect
     {
         for( const SHEET_SYMBOLS& view : sheetSymbols )
         {
-            const auto& sheet = *view.input;
+            const auto&           sheet = *view.input;
             const SCH_SHEET_PATH& sheetPath = sheet.path;
 
             for( const auto& [sym, pins] : view.symbols )
@@ -898,9 +920,9 @@ void SCH_CONNECTIVITY::NETCHAIN_MANAGER::rebuild( const NETCHAIN_INPUT& aConnect
             {
                 VECTOR2I pa = pins[i].position;
                 VECTOR2I pb = pins[j].position;
-                int64_t dx = pa.x - pb.x;
-                int64_t dy = pa.y - pb.y;
-                int64_t d = dx * dx + dy * dy;
+                int64_t  dx = pa.x - pb.x;
+                int64_t  dy = pa.y - pb.y;
+                int64_t  d = dx * dx + dy * dy;
 
                 if( d > best )
                 {
@@ -940,8 +962,7 @@ void SCH_CONNECTIVITY::NETCHAIN_MANAGER::rebuild( const NETCHAIN_INPUT& aConnect
             for( const wxString& n : sig->GetNets() )
                 netsStr += n + wxS( " " );
 
-            wxLogTrace( traceSchNetChain, "FinalChain %p nets(%zu): %s", (void*) sig,
-                        sig->GetNets().size(), netsStr );
+            wxLogTrace( traceSchNetChain, "FinalChain %p nets(%zu): %s", (void*) sig, sig->GetNets().size(), netsStr );
         }
     }
 
@@ -1001,12 +1022,12 @@ void SCH_CONNECTIVITY::NETCHAIN_MANAGER::rebuild( const NETCHAIN_INPUT& aConnect
                 continue;
 
             SCH_NETCHAIN* match = nullptr;
-            const auto committed = committedByName.find( chainName );
+            const auto    committed = committedByName.find( chainName );
 
             if( committed != committedByName.end() )
             {
                 const SCH_NETCHAIN& chain = *committed->second;
-                wxString keys[2];
+                wxString            keys[2];
 
                 for( int endpoint = 0; endpoint < 2; ++endpoint )
                 {
@@ -1028,8 +1049,7 @@ void SCH_CONNECTIVITY::NETCHAIN_MANAGER::rebuild( const NETCHAIN_INPUT& aConnect
             }
             else
             {
-                match = resolvePotentialChainByTerminals( termRefs, refPinToNet,
-                                                          m_potentialNetChains, chainName );
+                match = resolvePotentialChainByTerminals( termRefs, refPinToNet, m_potentialNetChains, chainName );
             }
 
             if( !match )
@@ -1074,8 +1094,8 @@ void SCH_CONNECTIVITY::NETCHAIN_MANAGER::rebuild( const NETCHAIN_INPUT& aConnect
 
             const CHAIN_TERMINAL_REFS& termRefs = termIt->second;
 
-            SCH_PIN* terminalPinA = nullptr;
-            SCH_PIN* terminalPinB = nullptr;
+            SCH_PIN*              terminalPinA = nullptr;
+            SCH_PIN*              terminalPinB = nullptr;
             std::set<SCH_SYMBOL*> symbols;
 
             for( const SHEET_SYMBOLS& view : sheetSymbols )
@@ -1130,9 +1150,8 @@ void SCH_CONNECTIVITY::NETCHAIN_MANAGER::rebuild( const NETCHAIN_INPUT& aConnect
                 continue;
             }
 
-            CreateManualNetChain( chainName, symbols, memberNets, terminalPinA->m_Uuid,
-                                  terminalPinB->m_Uuid, termRefs.first.ref, termRefs.first.pin,
-                                  termRefs.second.ref, termRefs.second.pin );
+            CreateManualNetChain( chainName, symbols, memberNets, terminalPinA->m_Uuid, terminalPinB->m_Uuid,
+                                  termRefs.first.ref, termRefs.first.pin, termRefs.second.ref, termRefs.second.pin );
             alreadyCommitted.insert( chainName );
         }
     }
@@ -1152,8 +1171,9 @@ void SCH_CONNECTIVITY::NETCHAIN_MANAGER::rebuild( const NETCHAIN_INPUT& aConnect
 }
 
 
-SCH_NETCHAIN* SCH_CONNECTIVITY::NETCHAIN_MANAGER::findPotentialChain(
-        const std::vector<std::unique_ptr<SCH_NETCHAIN>>& aPotentials, const wxString& aNetA, const wxString& aNetB )
+SCH_NETCHAIN*
+SCH_CONNECTIVITY::NETCHAIN_MANAGER::findPotentialChain( const std::vector<std::unique_ptr<SCH_NETCHAIN>>& aPotentials,
+                                                        const wxString& aNetA, const wxString& aNetB )
 {
     for( const auto& potential : aPotentials )
     {
@@ -1296,9 +1316,9 @@ void SCH_CONNECTIVITY::NETCHAIN_MANAGER::rekeyOverrideMaps( const wxString& aOld
 }
 
 
-void SCH_CONNECTIVITY::NETCHAIN_MANAGER::refreshCommittedChainPayload(
-        SCH_NETCHAIN* aTarget, const std::set<wxString>& aNets,
-        const std::set<SCH_SYMBOL*>& aSymbols )
+void SCH_CONNECTIVITY::NETCHAIN_MANAGER::refreshCommittedChainPayload( SCH_NETCHAIN*                aTarget,
+                                                                       const std::set<wxString>&    aNets,
+                                                                       const std::set<SCH_SYMBOL*>& aSymbols )
 {
     if( !aTarget )
         return;
@@ -1323,8 +1343,8 @@ void SCH_CONNECTIVITY::NETCHAIN_MANAGER::refreshCommittedChainPayload(
 }
 
 
-void SCH_CONNECTIVITY::NETCHAIN_MANAGER::refreshCommittedChainFromPotential( SCH_NETCHAIN* aTarget,
-                                                           const SCH_NETCHAIN& aSource )
+void SCH_CONNECTIVITY::NETCHAIN_MANAGER::refreshCommittedChainFromPotential( SCH_NETCHAIN*       aTarget,
+                                                                             const SCH_NETCHAIN& aSource )
 {
     refreshCommittedChainPayload( aTarget, aSource.GetNets(), aSource.GetSymbols() );
 
@@ -1333,7 +1353,7 @@ void SCH_CONNECTIVITY::NETCHAIN_MANAGER::refreshCommittedChainFromPotential( SCH
 }
 
 
-SCH_NETCHAIN* SCH_CONNECTIVITY::NETCHAIN_MANAGER::CreateNetChainFromPotential( SCH_NETCHAIN* aPotential,
+SCH_NETCHAIN* SCH_CONNECTIVITY::NETCHAIN_MANAGER::CreateNetChainFromPotential( SCH_NETCHAIN*   aPotential,
                                                                                const wxString& aName )
 {
     if( !aPotential )
@@ -1385,15 +1405,10 @@ SCH_NETCHAIN* SCH_CONNECTIVITY::NETCHAIN_MANAGER::CreateNetChainFromPotential( S
 }
 
 
-SCH_NETCHAIN* SCH_CONNECTIVITY::NETCHAIN_MANAGER::CreateManualNetChain( const wxString& aName,
-                                                      const std::set<SCH_SYMBOL*>& aSymbols,
-                                                      const std::set<wxString>& aNets,
-                                                      const KIID& aTerminalPinA,
-                                                      const KIID& aTerminalPinB,
-                                                      const wxString& aRefA,
-                                                      const wxString& aPinNumA,
-                                                      const wxString& aRefB,
-                                                      const wxString& aPinNumB )
+SCH_NETCHAIN* SCH_CONNECTIVITY::NETCHAIN_MANAGER::CreateManualNetChain(
+        const wxString& aName, const std::set<SCH_SYMBOL*>& aSymbols, const std::set<wxString>& aNets,
+        const KIID& aTerminalPinA, const KIID& aTerminalPinB, const wxString& aRefA, const wxString& aPinNumA,
+        const wxString& aRefB, const wxString& aPinNumB )
 {
     if( !SCH_NETCHAIN::IsValidName( aName ) )
         return nullptr;
@@ -1562,8 +1577,8 @@ wxString SCH_CONNECTIVITY::NETCHAIN_MANAGER::NetKeyForItem( const SCH_ITEM& aIte
 }
 
 
-std::map<SCH_SYMBOL*, SCH_SCREEN*>
-SCH_CONNECTIVITY::NETCHAIN_MANAGER::GetBridgeSymbols( const SCH_NETCHAIN& aChain, const wxString& aNetKey ) const
+std::map<SCH_SYMBOL*, SCH_SCREEN*> SCH_CONNECTIVITY::NETCHAIN_MANAGER::GetBridgeSymbols( const SCH_NETCHAIN& aChain,
+                                                                                         const wxString& aNetKey ) const
 {
     std::map<SCH_SYMBOL*, SCH_SCREEN*> bridges;
 
@@ -1613,9 +1628,9 @@ bool SCH_CONNECTIVITY::NETCHAIN_MANAGER::ReplaceNetChainTerminalPin( const TERMI
 
     SCH_NETCHAIN candidate = *chain;
     candidate.SetTerminalPins( aChange.endpoint == 0 ? aChange.pin : chain->GetTerminalPinA(),
-                                aChange.endpoint == 1 ? aChange.pin : chain->GetTerminalPinB() );
+                               aChange.endpoint == 1 ? aChange.pin : chain->GetTerminalPinB() );
     candidate.SetTerminalPaths( aChange.endpoint == 0 ? aChange.sheet : chain->GetTerminalPath( 0 ),
-                                 aChange.endpoint == 1 ? aChange.sheet : chain->GetTerminalPath( 1 ) );
+                                aChange.endpoint == 1 ? aChange.sheet : chain->GetTerminalPath( 1 ) );
 
     if( candidate.GetTerminalPinA() == candidate.GetTerminalPinB()
         && candidate.GetTerminalPath( 0 ) == candidate.GetTerminalPath( 1 ) )
@@ -1630,8 +1645,10 @@ bool SCH_CONNECTIVITY::NETCHAIN_MANAGER::ReplaceNetChainTerminalPin( const TERMI
 }
 
 
-SCH_NETCHAIN* SCH_CONNECTIVITY::NETCHAIN_MANAGER::FindPotentialNetChainBetweenPins(
-        SCH_PIN* aPinA, const SCH_SHEET_PATH& aPathA, SCH_PIN* aPinB, const SCH_SHEET_PATH& aPathB )
+SCH_NETCHAIN* SCH_CONNECTIVITY::NETCHAIN_MANAGER::FindPotentialNetChainBetweenPins( SCH_PIN*              aPinA,
+                                                                                    const SCH_SHEET_PATH& aPathA,
+                                                                                    SCH_PIN*              aPinB,
+                                                                                    const SCH_SHEET_PATH& aPathB )
 {
     if( !aPinA || !aPinB )
         return nullptr;

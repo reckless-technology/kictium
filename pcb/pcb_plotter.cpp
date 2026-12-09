@@ -48,10 +48,14 @@ static int scaleToSelection( double scale )
 {
     int selection = 1;
 
-    if( scale == 0.0 )      selection = 0;
-    else if( scale == 1.5 ) selection = 2;
-    else if( scale == 2.0 ) selection = 3;
-    else if( scale == 3.0 ) selection = 4;
+    if( scale == 0.0 )
+        selection = 0;
+    else if( scale == 1.5 )
+        selection = 2;
+    else if( scale == 2.0 )
+        selection = 3;
+    else if( scale == 3.0 )
+        selection = 4;
 
     return selection;
 }
@@ -65,19 +69,17 @@ PCB_PLOTTER::PCB_PLOTTER( BOARD* aBoard, REPORTER* aReporter, PCB_PLOT_PARAMS& a
 }
 
 
-bool PCB_PLOTTER::Plot( const wxString& aOutputPath, const LSEQ& aLayersToPlot,
-                        const LSEQ& aCommonLayers, bool aUseGerberFileExtensions,
-                        bool aPlotAllLayersToSingleFile, bool aForceAllLayersToSinglePage,
-                        std::optional<wxString> aLayerName, std::optional<wxString> aSheetName,
-                        std::optional<wxString> aSheetPath,
+bool PCB_PLOTTER::Plot( const wxString& aOutputPath, const LSEQ& aLayersToPlot, const LSEQ& aCommonLayers,
+                        bool aUseGerberFileExtensions, bool aPlotAllLayersToSingleFile,
+                        bool aForceAllLayersToSinglePage, std::optional<wxString> aLayerName,
+                        std::optional<wxString> aSheetName, std::optional<wxString> aSheetPath,
                         std::vector<wxString>* aOutputFiles )
 {
-    std::function<bool( wxString* )> textResolver =
-            [&]( wxString* token ) -> bool
-            {
-                // Handles board->GetTitleBlock() *and* board->GetProject()
-                return m_board->ResolveTextVar( token, 0 );
-            };
+    std::function<bool( wxString* )> textResolver = [&]( wxString* token ) -> bool
+    {
+        // Handles board->GetTitleBlock() *and* board->GetProject()
+        return m_board->ResolveTextVar( token, 0 );
+    };
 
     // sanity, ensure one layer to print
     if( aLayersToPlot.size() < 1 )
@@ -95,7 +97,7 @@ bool PCB_PLOTTER::Plot( const wxString& aOutputPath, const LSEQ& aLayersToPlot,
 
     if( m_plotOpts.GetSvgFitPagetoBoard() ) // Page is board boundary size
     {
-        BOX2I     bbox = m_board->ComputeBoundingBox( false, false );
+        BOX2I          bbox = m_board->ComputeBoundingBox( false, false );
         SHAPE_POLY_SET boardOutlines;
 
         // Board outline geometry is better if it exists so that origin is not influenced by Edge.Cuts line width
@@ -152,12 +154,12 @@ bool PCB_PLOTTER::Plot( const wxString& aOutputPath, const LSEQ& aLayersToPlot,
         jobfile_writer = std::make_unique<GERBER_JOBFILE_WRITER>( m_board, m_reporter );
 
     PLOT_FORMAT plot_format = m_plotOpts.GetFormat();
-    wxString fileExt( GetDefaultPlotExtension( m_plotOpts.GetFormat() ) );
-    wxString sheetPath;
-    wxString msg;
-    bool     success = true;
-    PLOTTER* plotter = nullptr;
-    int      pageNum = 1;
+    wxString    fileExt( GetDefaultPlotExtension( m_plotOpts.GetFormat() ) );
+    wxString    sheetPath;
+    wxString    msg;
+    bool        success = true;
+    PLOTTER*    plotter = nullptr;
+    int         pageNum = 1;
 
     for( size_t i = 0; i < layersToPlot.size(); i++ )
     {
@@ -186,7 +188,7 @@ bool PCB_PLOTTER::Plot( const wxString& aOutputPath, const LSEQ& aLayersToPlot,
 
             if( plot_format == PLOT_FORMAT::PDF && aPlotAllLayersToSingleFile )
                 fn.SetExt( GetDefaultPlotExtension( PLOT_FORMAT::PDF ) );
-            else if ( plot_format == PLOT_FORMAT::DXF && aPlotAllLayersToSingleFile )
+            else if( plot_format == PLOT_FORMAT::DXF && aPlotAllLayersToSingleFile )
                 fn.SetExt( GetDefaultPlotExtension( PLOT_FORMAT::DXF ) );
             else
                 BuildPlotFileName( &fn, aOutputPath, layerName, fileExt );
@@ -200,7 +202,7 @@ bool PCB_PLOTTER::Plot( const wxString& aOutputPath, const LSEQ& aLayersToPlot,
 
         if( !aPlotAllLayersToSingleFile || pageNum == 1 )
         {
-            wxString pageNumber = wxString::Format( "%d", pageNum );    // this will only be used by pdf
+            wxString pageNumber = wxString::Format( "%d", pageNum ); // this will only be used by pdf
             wxString pageName = layerName;
             wxString sheetName = layerName;
 
@@ -217,8 +219,8 @@ bool PCB_PLOTTER::Plot( const wxString& aOutputPath, const LSEQ& aLayersToPlot,
                 sheetPath = aSheetPath.value();
 
             m_plotOpts.SetLayersToExport( layersToExport );
-            plotter = StartPlotBoard( m_board, &m_plotOpts, layer, layerName, fn.GetFullPath(),
-                                      sheetName, sheetPath, pageName, pageNumber, finalPageCount );
+            plotter = StartPlotBoard( m_board, &m_plotOpts, layer, layerName, fn.GetFullPath(), sheetName, sheetPath,
+                                      pageName, pageNumber, finalPageCount );
         }
 
         if( plotter )
@@ -253,8 +255,8 @@ bool PCB_PLOTTER::Plot( const wxString& aOutputPath, const LSEQ& aLayersToPlot,
                 break;
             }
 
-            if( m_plotOpts.GetFormat() == PLOT_FORMAT::PDF
-                    && aPlotAllLayersToSingleFile && !aForceAllLayersToSinglePage && pageNum != finalPageCount )
+            if( m_plotOpts.GetFormat() == PLOT_FORMAT::PDF && aPlotAllLayersToSingleFile && !aForceAllLayersToSinglePage
+                && pageNum != finalPageCount )
             {
                 wxString     pageNumber = wxString::Format( "%d", pageNum + 1 );
                 size_t       nextI = i + 1;
@@ -273,8 +275,8 @@ bool PCB_PLOTTER::Plot( const wxString& aOutputPath, const LSEQ& aLayersToPlot,
 
                 static_cast<PDF_PLOTTER*>( plotter )->ClosePage();
                 static_cast<PDF_PLOTTER*>( plotter )->StartPage( pageNumber, pageName );
-                setupPlotterNewPDFPage( plotter, m_board, &m_plotOpts, layerName, sheetName,
-                                        sheetPath, pageNumber, finalPageCount );
+                setupPlotterNewPDFPage( plotter, m_board, &m_plotOpts, layerName, sheetName, sheetPath, pageNumber,
+                                        finalPageCount );
             }
 
             if( !aPlotAllLayersToSingleFile || i == aLayersToPlot.size() - 1 || pageNum == finalPageCount )
@@ -362,8 +364,8 @@ LSET PCB_PLOTTER::DialogLayerSelection( const LSET& aChecked, const LSET& aEnabl
 }
 
 
-void PCB_PLOTTER::BuildPlotFileName( wxFileName* aFilename, const wxString& aOutputDir,
-                                     const wxString& aSuffix, const wxString& aExtension )
+void PCB_PLOTTER::BuildPlotFileName( wxFileName* aFilename, const wxString& aOutputDir, const wxString& aSuffix,
+                                     const wxString& aExtension )
 {
     // aFilename contains the base filename only (without path and extension)
     // when calling this function.
@@ -414,8 +416,7 @@ LSEQ PCB_PLOTTER::getPlotSequence( PCB_LAYER_ID aLayerToPlot, LSEQ aPlotWithAllL
 }
 
 
-void PCB_PLOTTER::PlotJobToPlotOpts( PCB_PLOT_PARAMS& aOpts, JOB_EXPORT_PCB_PLOT* aJob,
-                                     REPORTER& aReporter )
+void PCB_PLOTTER::PlotJobToPlotOpts( PCB_PLOT_PARAMS& aOpts, JOB_EXPORT_PCB_PLOT* aJob, REPORTER& aReporter )
 {
     if( aJob->m_plotFormat == JOB_EXPORT_PCB_PLOT::PLOT_FORMAT::GERBER )
     {
@@ -438,10 +439,10 @@ void PCB_PLOTTER::PlotJobToPlotOpts( PCB_PLOT_PARAMS& aOpts, JOB_EXPORT_PCB_PLOT
         // Drill marks doesn't apply to GERBER
         switch( aJob->m_drillShapeOption )
         {
-        case DRILL_MARKS::NO_DRILL_SHAPE:    aOpts.SetDrillMarksType( DRILL_MARKS::NO_DRILL_SHAPE );    break;
+        case DRILL_MARKS::NO_DRILL_SHAPE: aOpts.SetDrillMarksType( DRILL_MARKS::NO_DRILL_SHAPE ); break;
         case DRILL_MARKS::SMALL_DRILL_SHAPE: aOpts.SetDrillMarksType( DRILL_MARKS::SMALL_DRILL_SHAPE ); break;
         default:
-        case DRILL_MARKS::FULL_DRILL_SHAPE:  aOpts.SetDrillMarksType( DRILL_MARKS::FULL_DRILL_SHAPE );  break;
+        case DRILL_MARKS::FULL_DRILL_SHAPE: aOpts.SetDrillMarksType( DRILL_MARKS::FULL_DRILL_SHAPE ); break;
         }
     }
 
@@ -496,9 +497,9 @@ void PCB_PLOTTER::PlotJobToPlotOpts( PCB_PLOT_PARAMS& aOpts, JOB_EXPORT_PCB_PLOT
 
     if( colors->GetFilename() != theme && !aOpts.GetBlackAndWhite() )
     {
-        aReporter.Report( wxString::Format( _( "Color theme '%s' not found, will use theme from PCB Editor.\n" ),
-                                            theme ),
-                          RPT_SEVERITY_WARNING );
+        aReporter.Report(
+                wxString::Format( _( "Color theme '%s' not found, will use theme from PCB Editor.\n" ), theme ),
+                RPT_SEVERITY_WARNING );
     }
 
     if( aJob->m_plotFormat == JOB_EXPORT_PCB_PLOT::PLOT_FORMAT::PNG )
@@ -533,12 +534,12 @@ void PCB_PLOTTER::PlotJobToPlotOpts( PCB_PLOT_PARAMS& aOpts, JOB_EXPORT_PCB_PLOT
     {
     default:
     case JOB_EXPORT_PCB_PLOT::PLOT_FORMAT::GERBER: aOpts.SetFormat( PLOT_FORMAT::GERBER ); break;
-    case JOB_EXPORT_PCB_PLOT::PLOT_FORMAT::POST:   aOpts.SetFormat( PLOT_FORMAT::POST );   break;
-    case JOB_EXPORT_PCB_PLOT::PLOT_FORMAT::SVG:    aOpts.SetFormat( PLOT_FORMAT::SVG );    break;
-    case JOB_EXPORT_PCB_PLOT::PLOT_FORMAT::DXF:    aOpts.SetFormat( PLOT_FORMAT::DXF );    break;
-    case JOB_EXPORT_PCB_PLOT::PLOT_FORMAT::HPGL:   /* no longer supported */               break;
-    case JOB_EXPORT_PCB_PLOT::PLOT_FORMAT::PDF:    aOpts.SetFormat( PLOT_FORMAT::PDF );    break;
-    case JOB_EXPORT_PCB_PLOT::PLOT_FORMAT::PNG:    aOpts.SetFormat( PLOT_FORMAT::PNG );    break;
+    case JOB_EXPORT_PCB_PLOT::PLOT_FORMAT::POST: aOpts.SetFormat( PLOT_FORMAT::POST ); break;
+    case JOB_EXPORT_PCB_PLOT::PLOT_FORMAT::SVG: aOpts.SetFormat( PLOT_FORMAT::SVG ); break;
+    case JOB_EXPORT_PCB_PLOT::PLOT_FORMAT::DXF: aOpts.SetFormat( PLOT_FORMAT::DXF ); break;
+    case JOB_EXPORT_PCB_PLOT::PLOT_FORMAT::HPGL: /* no longer supported */ break;
+    case JOB_EXPORT_PCB_PLOT::PLOT_FORMAT::PDF: aOpts.SetFormat( PLOT_FORMAT::PDF ); break;
+    case JOB_EXPORT_PCB_PLOT::PLOT_FORMAT::PNG: aOpts.SetFormat( PLOT_FORMAT::PNG ); break;
     }
 
     aOpts.SetColorSettings( colors );

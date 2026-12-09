@@ -495,8 +495,8 @@ public:
             if( max_offset >= ( std::numeric_limits<VECTOR2I::coord_type>::max() / 2.0 ) || center_i == start
                 || center_i == end )
             {
-                aErrs.push_back( wxString::Format( _( "Invalid Arc with radius %f and angle %f." ),
-                                                   radius, angle.AsDegrees() ) );
+                aErrs.push_back( wxString::Format( _( "Invalid Arc with radius %f and angle %f." ), radius,
+                                                   angle.AsDegrees() ) );
                 return false;
             }
         }
@@ -898,10 +898,7 @@ public:
                    } );
     }
 
-    void updateAll() override
-    {
-        updateBezier();
-    }
+    void updateAll() override { updateBezier(); }
 
     void OnBezierChange()
     {
@@ -976,12 +973,12 @@ private:
     }
 
 private:
-    PCB_BASE_EDIT_FRAME*  m_parent;
-    PCB_SHAPE*            m_item;
+    PCB_BASE_EDIT_FRAME* m_parent;
+    PCB_SHAPE*           m_item;
 
-    UNIT_BINDER           m_cornerRadius;
-    UNIT_BINDER           m_thickness;
-    UNIT_BINDER           m_solderMaskMargin;
+    UNIT_BINDER m_cornerRadius;
+    UNIT_BINDER m_thickness;
+    UNIT_BINDER m_solderMaskMargin;
 
     wxBoxSizer*       m_endingsSizer;
     wxStaticText*     m_startShapeLabel;
@@ -1036,39 +1033,38 @@ void DIALOG_SHAPE_PROPERTIES::createLineEndingControls( PCB_BASE_EDIT_FRAME* aPa
     gbSizerEndings->SetEmptyCellSize( wxSize( 20, -1 ) );
 
     m_startShapeLabel = new wxStaticText( this, wxID_ANY, _( "Start Shape:" ) );
-    gbSizerEndings->Add( m_startShapeLabel, wxGBPosition( 0, 0 ), wxGBSpan( 1, 1 ),
-                         wxALIGN_CENTER_VERTICAL | wxRIGHT, 5 );
+    gbSizerEndings->Add( m_startShapeLabel, wxGBPosition( 0, 0 ), wxGBSpan( 1, 1 ), wxALIGN_CENTER_VERTICAL | wxRIGHT,
+                         5 );
 
     m_startShapeChoice = new wxBitmapComboBox( this, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, 0,
                                                nullptr, wxCB_READONLY );
-    gbSizerEndings->Add( m_startShapeChoice, wxGBPosition( 0, 1 ), wxGBSpan( 1, 2 ),
-                         wxALIGN_CENTER_VERTICAL | wxEXPAND, 5 );
+    gbSizerEndings->Add( m_startShapeChoice, wxGBPosition( 0, 1 ), wxGBSpan( 1, 2 ), wxALIGN_CENTER_VERTICAL | wxEXPAND,
+                         5 );
 
     m_endShapeLabel = new wxStaticText( this, wxID_ANY, _( "End Shape:" ) );
-    gbSizerEndings->Add( m_endShapeLabel, wxGBPosition( 0, 4 ), wxGBSpan( 1, 1 ),
-                         wxALIGN_CENTER_VERTICAL | wxRIGHT, 5 );
+    gbSizerEndings->Add( m_endShapeLabel, wxGBPosition( 0, 4 ), wxGBSpan( 1, 1 ), wxALIGN_CENTER_VERTICAL | wxRIGHT,
+                         5 );
 
     m_endShapeChoice = new wxBitmapComboBox( this, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, 0,
                                              nullptr, wxCB_READONLY );
-    gbSizerEndings->Add( m_endShapeChoice, wxGBPosition( 0, 5 ), wxGBSpan( 1, 2 ),
-                         wxALIGN_CENTER_VERTICAL | wxEXPAND, 5 );
+    gbSizerEndings->Add( m_endShapeChoice, wxGBPosition( 0, 5 ), wxGBSpan( 1, 2 ), wxALIGN_CENTER_VERTICAL | wxEXPAND,
+                         5 );
 
-    auto addEndingValue =
-            [&]( int aRow, int aCol, const wxString& aLabel, wxStaticText*& aLabelCtrl, wxTextCtrl*& aValueCtrl,
-                 wxStaticText*& aUnitsCtrl, int aFlags )
-            {
-                aLabelCtrl = new wxStaticText( this, wxID_ANY, aLabel );
-                gbSizerEndings->Add( aLabelCtrl, wxGBPosition( aRow, aCol ), wxGBSpan( 1, 1 ),
-                                     wxALIGN_CENTER_VERTICAL | wxLEFT | aFlags, 15 );
+    auto addEndingValue = [&]( int aRow, int aCol, const wxString& aLabel, wxStaticText*& aLabelCtrl,
+                               wxTextCtrl*& aValueCtrl, wxStaticText*& aUnitsCtrl, int aFlags )
+    {
+        aLabelCtrl = new wxStaticText( this, wxID_ANY, aLabel );
+        gbSizerEndings->Add( aLabelCtrl, wxGBPosition( aRow, aCol ), wxGBSpan( 1, 1 ),
+                             wxALIGN_CENTER_VERTICAL | wxLEFT | aFlags, 15 );
 
-                aValueCtrl = new wxTextCtrl( this, wxID_ANY, wxEmptyString, wxDefaultPosition, wxSize( -1, -1 ), 0 );
-                gbSizerEndings->Add( aValueCtrl, wxGBPosition( aRow, aCol + 1 ), wxGBSpan( 1, 1 ),
-                                     wxALIGN_CENTER_VERTICAL | wxLEFT | wxEXPAND, 15 );
+        aValueCtrl = new wxTextCtrl( this, wxID_ANY, wxEmptyString, wxDefaultPosition, wxSize( -1, -1 ), 0 );
+        gbSizerEndings->Add( aValueCtrl, wxGBPosition( aRow, aCol + 1 ), wxGBSpan( 1, 1 ),
+                             wxALIGN_CENTER_VERTICAL | wxLEFT | wxEXPAND, 15 );
 
-                aUnitsCtrl = new wxStaticText( this, wxID_ANY, _( "unit" ) );
-                gbSizerEndings->Add( aUnitsCtrl, wxGBPosition( aRow, aCol + 2 ), wxGBSpan( 1, 1 ),
-                                     wxALIGN_CENTER_VERTICAL | wxLEFT, 3 );
-            };
+        aUnitsCtrl = new wxStaticText( this, wxID_ANY, _( "unit" ) );
+        gbSizerEndings->Add( aUnitsCtrl, wxGBPosition( aRow, aCol + 2 ), wxGBSpan( 1, 1 ),
+                             wxALIGN_CENTER_VERTICAL | wxLEFT, 3 );
+    };
 
     addEndingValue( 1, 0, _( "Length:" ), m_startLengthLabel, m_startLengthCtrl, m_startLengthUnits, wxRIGHT );
     addEndingValue( 1, 4, _( "Length:" ), m_endLengthLabel, m_endLengthCtrl, m_endLengthUnits, wxLEFT | wxRIGHT );
@@ -1097,11 +1093,11 @@ void DIALOG_SHAPE_PROPERTIES::createLineEndingControls( PCB_BASE_EDIT_FRAME* aPa
         wxString          name;
         LINE_ENDING_STYLE style;
     } shapeItems[] = {
-        { _( "None" ),       LINE_ENDING_STYLE::NONE       },
-        { _( "Arrow" ),      LINE_ENDING_STYLE::ARROW      },
+        { _( "None" ), LINE_ENDING_STYLE::NONE },
+        { _( "Arrow" ), LINE_ENDING_STYLE::ARROW },
         { _( "Open Arrow" ), LINE_ENDING_STYLE::ARROW_OPEN },
-        { _( "Circle" ),     LINE_ENDING_STYLE::CIRCLE     },
-        { _( "Square" ),     LINE_ENDING_STYLE::SQUARE     },
+        { _( "Circle" ), LINE_ENDING_STYLE::CIRCLE },
+        { _( "Square" ), LINE_ENDING_STYLE::SQUARE },
     };
 
     for( const auto& item : shapeItems )
@@ -1118,15 +1114,15 @@ void DIALOG_SHAPE_PROPERTIES::createLineEndingControls( PCB_BASE_EDIT_FRAME* aPa
     m_startLength = std::make_unique<UNIT_BINDER>( aParent, m_startLengthLabel, m_startLengthCtrl, m_startLengthUnits );
     m_startWidth = std::make_unique<UNIT_BINDER>( aParent, m_startWidthLabel, m_startWidthCtrl, m_startWidthUnits );
     m_startThickness = std::make_unique<UNIT_BINDER>( aParent, m_startThicknessLabel, m_startThicknessCtrl,
-                                                        m_startThicknessUnits );
+                                                      m_startThicknessUnits );
     m_endLength = std::make_unique<UNIT_BINDER>( aParent, m_endLengthLabel, m_endLengthCtrl, m_endLengthUnits );
     m_endWidth = std::make_unique<UNIT_BINDER>( aParent, m_endWidthLabel, m_endWidthCtrl, m_endWidthUnits );
-    m_endThickness = std::make_unique<UNIT_BINDER>( aParent, m_endThicknessLabel, m_endThicknessCtrl,
-                                                      m_endThicknessUnits );
+    m_endThickness =
+            std::make_unique<UNIT_BINDER>( aParent, m_endThicknessLabel, m_endThicknessCtrl, m_endThicknessUnits );
 }
 
 
-DIALOG_SHAPE_PROPERTIES::DIALOG_SHAPE_PROPERTIES( PCB_BASE_EDIT_FRAME* aParent, PCB_SHAPE* aShape ):
+DIALOG_SHAPE_PROPERTIES::DIALOG_SHAPE_PROPERTIES( PCB_BASE_EDIT_FRAME* aParent, PCB_SHAPE* aShape ) :
         DIALOG_SHAPE_PROPERTIES_BASE( aParent ),
         m_parent( aParent ),
         m_item( aShape ),
@@ -1147,20 +1143,19 @@ DIALOG_SHAPE_PROPERTIES::DIALOG_SHAPE_PROPERTIES( PCB_BASE_EDIT_FRAME* aParent, 
     // use. Constructing on-demand would work fine too.
     std::set<int> shownPages;
 
-    const auto showPage =
-            [&]( wxSizer& aMainSizer, bool aSelect = false )
-            {
-                // Get the parent of the sizer, which is the panel
-                wxWindow* page = aMainSizer.GetContainingWindow();
-                wxCHECK( page, /* void */ );
-                page->Layout();
+    const auto showPage = [&]( wxSizer& aMainSizer, bool aSelect = false )
+    {
+        // Get the parent of the sizer, which is the panel
+        wxWindow* page = aMainSizer.GetContainingWindow();
+        wxCHECK( page, /* void */ );
+        page->Layout();
 
-                const int pageIdx = m_notebookShapeDefs->FindPage( page );
-                shownPages.insert( pageIdx );
+        const int pageIdx = m_notebookShapeDefs->FindPage( page );
+        shownPages.insert( pageIdx );
 
-                if( aSelect )
-                    m_notebookShapeDefs->SetSelection( pageIdx );
-            };
+        if( aSelect )
+            m_notebookShapeDefs->SetSelection( pageIdx );
+    };
 
     switch( m_item->GetShape() )
     {
@@ -1188,9 +1183,11 @@ DIALOG_SHAPE_PROPERTIES::DIALOG_SHAPE_PROPERTIES( PCB_BASE_EDIT_FRAME* aParent, 
         AddXYPointToSizer( *aParent, *m_gbsLineByEnds, 0, 0, _( "Start Point" ), false, m_boundCtrls );
         AddXYPointToSizer( *aParent, *m_gbsLineByEnds, 0, 3, _( "End Point" ), false, m_boundCtrls );
 
-        AddXYPointToSizer( *aParent, *m_gbsLineByLengthAngle, 0, 0, _( "Start Point" ), false, m_boundCtrls);
-        AddFieldToSizer( *aParent, *m_gbsLineByLengthAngle, 1, 3, _( "Length" ), ORIGIN_TRANSFORMS::NOT_A_COORD, false, m_boundCtrls );
-        AddFieldToSizer( *aParent, *m_gbsLineByLengthAngle, 2, 3, _( "Angle" ), ORIGIN_TRANSFORMS::NOT_A_COORD, true, m_boundCtrls );
+        AddXYPointToSizer( *aParent, *m_gbsLineByLengthAngle, 0, 0, _( "Start Point" ), false, m_boundCtrls );
+        AddFieldToSizer( *aParent, *m_gbsLineByLengthAngle, 1, 3, _( "Length" ), ORIGIN_TRANSFORMS::NOT_A_COORD, false,
+                         m_boundCtrls );
+        AddFieldToSizer( *aParent, *m_gbsLineByLengthAngle, 2, 3, _( "Angle" ), ORIGIN_TRANSFORMS::NOT_A_COORD, true,
+                         m_boundCtrls );
 
         AddXYPointToSizer( *aParent, *m_gbsLineByStartMid, 0, 0, _( "Start Point" ), false, m_boundCtrls );
         AddXYPointToSizer( *aParent, *m_gbsLineByStartMid, 0, 3, _( "Mid Point" ), false, m_boundCtrls );
@@ -1203,9 +1200,10 @@ DIALOG_SHAPE_PROPERTIES::DIALOG_SHAPE_PROPERTIES( PCB_BASE_EDIT_FRAME* aParent, 
         break;
 
     case SHAPE_T::ARC:
-        AddXYPointToSizer( *aParent, *m_gbsArcByCSA, 0, 0, _( "Center" ), false, m_boundCtrls);
-        AddXYPointToSizer( *aParent, *m_gbsArcByCSA, 0, 3, _( "Start Point" ), false, m_boundCtrls);
-        AddFieldToSizer( *aParent, *m_gbsArcByCSA, 3, 0, _( "Included Angle" ), ORIGIN_TRANSFORMS::NOT_A_COORD, true, m_boundCtrls );
+        AddXYPointToSizer( *aParent, *m_gbsArcByCSA, 0, 0, _( "Center" ), false, m_boundCtrls );
+        AddXYPointToSizer( *aParent, *m_gbsArcByCSA, 0, 3, _( "Start Point" ), false, m_boundCtrls );
+        AddFieldToSizer( *aParent, *m_gbsArcByCSA, 3, 0, _( "Included Angle" ), ORIGIN_TRANSFORMS::NOT_A_COORD, true,
+                         m_boundCtrls );
 
         AddXYPointToSizer( *aParent, *m_gbsArcBySME, 0, 0, _( "Start Point" ), false, m_boundCtrls );
         AddXYPointToSizer( *aParent, *m_gbsArcBySME, 0, 3, _( "Mid Point" ), false, m_boundCtrls );
@@ -1227,8 +1225,9 @@ DIALOG_SHAPE_PROPERTIES::DIALOG_SHAPE_PROPERTIES( PCB_BASE_EDIT_FRAME* aParent, 
         break;
 
     case SHAPE_T::CIRCLE:
-        AddXYPointToSizer( *aParent, *m_gbsCircleCenterRadius, 0, 0, _( "Center" ), false, m_boundCtrls);
-        AddFieldToSizer( *aParent, *m_gbsCircleCenterRadius, 3, 0, _( "Radius" ), ORIGIN_TRANSFORMS::NOT_A_COORD, false, m_boundCtrls );
+        AddXYPointToSizer( *aParent, *m_gbsCircleCenterRadius, 0, 0, _( "Center" ), false, m_boundCtrls );
+        AddFieldToSizer( *aParent, *m_gbsCircleCenterRadius, 3, 0, _( "Radius" ), ORIGIN_TRANSFORMS::NOT_A_COORD, false,
+                         m_boundCtrls );
 
         AddXYPointToSizer( *aParent, *m_gbsCircleCenterPoint, 0, 0, _( "Center" ), false, m_boundCtrls );
         AddXYPointToSizer( *aParent, *m_gbsCircleCenterPoint, 0, 3, _( "Point on Circle" ), false, m_boundCtrls );
@@ -1287,9 +1286,7 @@ DIALOG_SHAPE_PROPERTIES::DIALOG_SHAPE_PROPERTIES( PCB_BASE_EDIT_FRAME* aParent, 
         showPage( *m_gbsEllipseArc, true );
         break;
 
-    case SHAPE_T::UNDEFINED:
-        wxFAIL_MSG( "Undefined shape" );
-        break;
+    case SHAPE_T::UNDEFINED: wxFAIL_MSG( "Undefined shape" ); break;
     }
 
     // Remove any tabs not used (Hide() doesn't work on Windows)
@@ -1301,8 +1298,8 @@ DIALOG_SHAPE_PROPERTIES::DIALOG_SHAPE_PROPERTIES( PCB_BASE_EDIT_FRAME* aParent, 
 
     // Used the last saved tab if any
     if( s_lastTabForShape.count( m_item->GetShape() ) > 0
-            && s_lastTabForShape[m_item->GetShape()] < (int) m_notebookShapeDefs->GetPageCount()
-            && s_lastTabForShape[m_item->GetShape()] >= 0 )
+        && s_lastTabForShape[m_item->GetShape()] < (int) m_notebookShapeDefs->GetPageCount()
+        && s_lastTabForShape[m_item->GetShape()] >= 0 )
     {
         m_notebookShapeDefs->SetSelection( s_lastTabForShape[m_item->GetShape()] );
     }
@@ -1332,7 +1329,7 @@ DIALOG_SHAPE_PROPERTIES::DIALOG_SHAPE_PROPERTIES( PCB_BASE_EDIT_FRAME* aParent, 
         m_LayerSelectionCtrl->SetNotAllowedLayerSet( forbiddenLayers );
     }
 
-    for( const auto& [ lineStyle, lineStyleDesc ] : lineTypeNames )
+    for( const auto& [lineStyle, lineStyleDesc] : lineTypeNames )
         m_lineStyleCombo->Append( lineStyleDesc.name, KiBitmapBundle( lineStyleDesc.bitmap ) );
 
     m_LayerSelectionCtrl->SetLayersHotkeys( false );
@@ -1364,8 +1361,9 @@ DIALOG_SHAPE_PROPERTIES::DIALOG_SHAPE_PROPERTIES( PCB_BASE_EDIT_FRAME* aParent, 
     m_endingsSizer->Show( !m_item->IsClosed() );
 
     m_endingsHelpLabel->SetFont( KIUI::GetSmallInfoFont( this ).Italic() );
-    m_endingsHelpLabel->SetLabel( wxString::Format( _( "Set line ending sizes to 0 for automatic (%g\u00d7 line width)." ),
-                                                    LINE_ENDING::DEFAULT_RATIO_LENGTH ) );
+    m_endingsHelpLabel->SetLabel(
+            wxString::Format( _( "Set line ending sizes to 0 for automatic (%g\u00d7 line width)." ),
+                              LINE_ENDING::DEFAULT_RATIO_LENGTH ) );
 
     SetupStandardButtons();
 
@@ -1391,14 +1389,14 @@ void PCB_BASE_EDIT_FRAME::ShowGraphicItemPropertiesDialog( PCB_SHAPE* aShape )
 }
 
 
-void DIALOG_SHAPE_PROPERTIES::onRoundedRectChanged( wxCommandEvent &event [[maybe_unused]] )
+void DIALOG_SHAPE_PROPERTIES::onRoundedRectChanged( wxCommandEvent& event [[maybe_unused]] )
 {
     if( !m_cbRoundRect->GetValue() )
         m_cornerRadius.ChangeValue( wxEmptyString );
 }
 
 
-void DIALOG_SHAPE_PROPERTIES::onCornerRadius( wxCommandEvent &event [[maybe_unused]] )
+void DIALOG_SHAPE_PROPERTIES::onCornerRadius( wxCommandEvent& event [[maybe_unused]] )
 {
     m_cbRoundRect->SetValue( true );
 }
@@ -1669,9 +1667,7 @@ bool DIALOG_SHAPE_PROPERTIES::Validate()
 
         break;
 
-    default:
-        UNIMPLEMENTED_FOR( m_item->SHAPE_T_asString() );
-        break;
+    default: UNIMPLEMENTED_FOR( m_item->SHAPE_T_asString() ); break;
     }
 
     if( errors.GetCount() )

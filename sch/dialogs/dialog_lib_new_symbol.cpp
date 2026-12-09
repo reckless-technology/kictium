@@ -33,14 +33,13 @@ static wxString getDerivativeName( const wxString& aParentName )
 }
 
 
-
 DIALOG_LIB_NEW_SYMBOL::DIALOG_LIB_NEW_SYMBOL( EDA_DRAW_FRAME* aParent, const wxArrayString& aSymbolNames,
                                               const std::function<int( const wxString& aItem )>& aDisplayStyleCallback,
-                                              const wxString& aInheritFromSymbolName,
-                                              std::function<bool( const wxString& newName )> aValidator ) :
+                                              const wxString&                                    aInheritFromSymbolName,
+                                              std::function<bool( const wxString& newName )>     aValidator ) :
         DIALOG_LIB_NEW_SYMBOL_BASE( dynamic_cast<wxWindow*>( aParent ) ),
-        m_pinTextPosition( aParent, m_staticPinTextPositionLabel, m_textPinTextPosition,
-                           m_staticPinTextPositionUnits, true ),
+        m_pinTextPosition( aParent, m_staticPinTextPositionLabel, m_textPinTextPosition, m_staticPinTextPositionUnits,
+                           true ),
         m_validator( std::move( aValidator ) ),
         m_inheritFromSymbolName( aInheritFromSymbolName ),
         m_nameIsDefaulted( true )
@@ -56,8 +55,8 @@ DIALOG_LIB_NEW_SYMBOL::DIALOG_LIB_NEW_SYMBOL( EDA_DRAW_FRAME* aParent, const wxA
     m_pinTextPosition.SetValue( schIUScale.MilsToIU( DEFAULT_PIN_NAME_OFFSET ) );
 
     m_comboInheritanceSelect->Connect( FILTERED_ITEM_SELECTED,
-                                       wxCommandEventHandler( DIALOG_LIB_NEW_SYMBOL::onParentSymbolSelect ),
-                                       nullptr, this );
+                                       wxCommandEventHandler( DIALOG_LIB_NEW_SYMBOL::onParentSymbolSelect ), nullptr,
+                                       this );
 
     m_textName->Bind( wxEVT_TEXT,
                       [this]( wxCommandEvent& aEvent [[maybe_unused]] )
@@ -65,9 +64,8 @@ DIALOG_LIB_NEW_SYMBOL::DIALOG_LIB_NEW_SYMBOL( EDA_DRAW_FRAME* aParent, const wxA
                           m_nameIsDefaulted = false;
                       } );
 
-    m_checkTransferUserFields->Connect( wxEVT_CHECKBOX,
-                                        wxCommandEventHandler( DIALOG_LIB_NEW_SYMBOL::onCheckTransferUserFields ),
-                                        nullptr, this );
+    m_checkTransferUserFields->Connect(
+            wxEVT_CHECKBOX, wxCommandEventHandler( DIALOG_LIB_NEW_SYMBOL::onCheckTransferUserFields ), nullptr, this );
 
     // initial focus should be on first editable field.
     m_textName->SetFocus();
@@ -82,11 +80,10 @@ DIALOG_LIB_NEW_SYMBOL::DIALOG_LIB_NEW_SYMBOL( EDA_DRAW_FRAME* aParent, const wxA
 DIALOG_LIB_NEW_SYMBOL::~DIALOG_LIB_NEW_SYMBOL()
 {
     m_comboInheritanceSelect->Disconnect( FILTERED_ITEM_SELECTED,
-                                          wxCommandEventHandler( DIALOG_LIB_NEW_SYMBOL::onParentSymbolSelect ),
-                                          nullptr, this );
-    m_checkTransferUserFields->Disconnect( wxEVT_CHECKBOX,
-                                           wxCommandEventHandler( DIALOG_LIB_NEW_SYMBOL::onCheckTransferUserFields ),
-                                           nullptr, this );
+                                          wxCommandEventHandler( DIALOG_LIB_NEW_SYMBOL::onParentSymbolSelect ), nullptr,
+                                          this );
+    m_checkTransferUserFields->Disconnect(
+            wxEVT_CHECKBOX, wxCommandEventHandler( DIALOG_LIB_NEW_SYMBOL::onCheckTransferUserFields ), nullptr, this );
 }
 
 
@@ -142,8 +139,7 @@ void DIALOG_LIB_NEW_SYMBOL::onParentSymbolSelect( wxCommandEvent& aEvent [[maybe
 
     if( m_textName->IsEmpty() || m_nameIsDefaulted )
     {
-        m_textName->SetValue( parent.IsEmpty() ? wxString( _( "Untitled" ) )
-                                               : getDerivativeName( parent ) );
+        m_textName->SetValue( parent.IsEmpty() ? wxString( _( "Untitled" ) ) : getDerivativeName( parent ) );
         m_textName->SetInsertionPointEnd();
         m_nameIsDefaulted = true;
     }

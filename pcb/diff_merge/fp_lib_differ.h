@@ -53,16 +53,14 @@ class FP_LIB_DIFFER : public KICAD_DIFFER
 public:
     using FOOTPRINT_MAP = std::map<wxString, const FOOTPRINT*>;
 
-    FP_LIB_DIFFER( const FOOTPRINT_MAP& aBefore, const FOOTPRINT_MAP& aAfter,
-                   const wxString& aPath = wxEmptyString );
+    FP_LIB_DIFFER( const FOOTPRINT_MAP& aBefore, const FOOTPRINT_MAP& aAfter, const wxString& aPath = wxEmptyString );
     ~FP_LIB_DIFFER() override;
 
     DOCUMENT_DIFF Diff() override;
 
     /// Load a .pretty directory into a FOOTPRINT_MAP. The vector owns the
     /// FOOTPRINT instances; the map borrows raw pointers into it.
-    static std::pair<std::vector<std::unique_ptr<FOOTPRINT>>, FOOTPRINT_MAP>
-    LoadLibrary( const wxString& aPrettyPath );
+    static std::pair<std::vector<std::unique_ptr<FOOTPRINT>>, FOOTPRINT_MAP> LoadLibrary( const wxString& aPrettyPath );
 
 private:
     const FOOTPRINT_MAP& m_before;

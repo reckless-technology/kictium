@@ -28,9 +28,10 @@
 #define _NETLIST_H_
 
 /// netlist types
-enum  NETLIST_TYPE_ID {
+enum NETLIST_TYPE_ID
+{
     NET_TYPE_UNINIT = 0,
-    NET_TYPE_BOM,       // Used by the BOM generator
+    NET_TYPE_BOM, // Used by the BOM generator
     NET_TYPE_PCBNEW,
     NET_TYPE_ORCADPCB2,
     NET_TYPE_CADSTAR,
@@ -38,7 +39,7 @@ enum  NETLIST_TYPE_ID {
     NET_TYPE_SPICE_MODEL,
     NET_TYPE_ALLEGRO,
     NET_TYPE_PADS,
-    NET_TYPE_CUSTOM1,   /* NET_TYPE_CUSTOM1
+    NET_TYPE_CUSTOM1, /* NET_TYPE_CUSTOM1
                          * is the first id for user netlist format
                          * NET_TYPE_CUSTOM1+CUSTOMPANEL_COUNTMAX-1
                          * is the last id for user netlist format
@@ -50,6 +51,6 @@ enum  NETLIST_TYPE_ID {
 #define NETLIST_HEAD_STRING "EESchema Netlist Version 1.1"
 
 // Max pin number per symbol and footprint.
-#define MAXPIN      5000
+#define MAXPIN 5000
 
 #endif

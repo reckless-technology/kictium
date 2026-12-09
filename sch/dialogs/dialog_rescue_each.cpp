@@ -34,7 +34,7 @@
 #include <wx/dcclient.h>
 
 
-class DIALOG_RESCUE_EACH: public DIALOG_RESCUE_EACH_BASE
+class DIALOG_RESCUE_EACH : public DIALOG_RESCUE_EACH_BASE
 {
 public:
     /**
@@ -84,10 +84,10 @@ DIALOG_RESCUE_EACH::DIALOG_RESCUE_EACH( wxWindow* aParent, RESCUER& aRescuer, SC
     wxASSERT( aCurrentSheet );
 
     m_previewOldWidget = new SYMBOL_PREVIEW_WIDGET( m_previewOldPanel, &Kiway(), false, aGalBackEndType );
-	m_SizerOldPanel->Add( m_previewOldWidget, 1, wxEXPAND | wxALL, 5 );
+    m_SizerOldPanel->Add( m_previewOldWidget, 1, wxEXPAND | wxALL, 5 );
 
-    m_previewNewWidget = new SYMBOL_PREVIEW_WIDGET( m_previewNewPanel,  &Kiway(), false, aGalBackEndType );
-	m_SizerNewPanel->Add( m_previewNewWidget, 1, wxEXPAND | wxALL, 5 );
+    m_previewNewWidget = new SYMBOL_PREVIEW_WIDGET( m_previewNewPanel, &Kiway(), false, aGalBackEndType );
+    m_SizerNewPanel->Add( m_previewNewWidget, 1, wxEXPAND | wxALL, 5 );
 
     // Set the info message, customized to include the proper suffix.
     wxString info = _( "This schematic was made using older symbol libraries which may break the "
@@ -98,7 +98,7 @@ DIALOG_RESCUE_EACH::DIALOG_RESCUE_EACH( wxWindow* aParent, RESCUER& aRescuer, SC
 
     // wxDataViewListCtrl seems to do a poor job of laying itself out so help it along here.
     wxString header = _( "Accept" );
-    wxFont font = m_ListOfConflicts->GetFont();
+    wxFont   font = m_ListOfConflicts->GetFont();
 
     font.MakeBold();
 
@@ -140,7 +140,7 @@ DIALOG_RESCUE_EACH::DIALOG_RESCUE_EACH( wxWindow* aParent, RESCUER& aRescuer, SC
     SetupStandardButtons();
     m_stdButtonsOK->SetLabel( _( "Rescue Symbols" ) );
     m_stdButtonsCancel->SetLabel( _( "Skip Symbol Rescue" ) );
-	m_stdButtons->Layout();
+    m_stdButtons->Layout();
     GetSizer()->SetSizeHints( this );
 
     Layout();
@@ -200,7 +200,7 @@ void DIALOG_RESCUE_EACH::PopulateInstanceList()
     RESCUE_CANDIDATE& selected_part = m_rescuer->m_all_candidates[row];
 
     wxVector<wxVariant> data;
-    int count = 0;
+    int                 count = 0;
 
     for( SCH_SYMBOL* eachSymbol : *m_rescuer->GetSymbols() )
     {
@@ -282,7 +282,7 @@ void DIALOG_RESCUE_EACH::OnNeverShowClick( wxCommandEvent& aEvent [[maybe_unused
                                  "This setting can be changed from the \"Preferences\" dialog,\n"
                                  "and the tool can be activated manually from the \"Tools\" menu." ),
                               _( "Rescue Symbols" ), wxYES_NO | wxNO_DEFAULT | wxICON_QUESTION );
-    int resp = dlg.ShowModal ();
+    int                  resp = dlg.ShowModal();
 
     if( resp == wxID_YES )
     {

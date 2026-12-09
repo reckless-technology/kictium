@@ -27,7 +27,7 @@
 class KICOMMON_API UP_DOWN_TREE : public wxTreeCtrl
 {
 public:
-    UP_DOWN_TREE( wxWindow *parent, wxWindowID id = wxID_ANY, const wxPoint& pos = wxDefaultPosition,
+    UP_DOWN_TREE( wxWindow* parent, wxWindowID id = wxID_ANY, const wxPoint& pos = wxDefaultPosition,
                   const wxSize& size = wxDefaultSize, long style = wxTR_DEFAULT_STYLE ) :
             wxTreeCtrl( parent, id, pos, size, style )
     {
@@ -48,5 +48,3 @@ private:
     // See: https://docs.wxwidgets.org/3.1/classwx_tree_ctrl.html#ab90a465793c291ca7aa827a576b7d146
     wxDECLARE_ABSTRACT_CLASS( UP_DOWN_TREE );
 };
-
-

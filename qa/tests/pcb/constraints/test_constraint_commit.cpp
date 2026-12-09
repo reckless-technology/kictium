@@ -35,7 +35,8 @@ struct COMMIT_FIXTURE
     TOOL_MANAGER         mgr;
     KI_TEST::DUMMY_TOOL* tool;
 
-    COMMIT_FIXTURE() : tool( new KI_TEST::DUMMY_TOOL() )
+    COMMIT_FIXTURE() :
+            tool( new KI_TEST::DUMMY_TOOL() )
     {
         mgr.SetEnvironment( &board, nullptr, nullptr, nullptr, nullptr );
         mgr.RegisterTool( tool );

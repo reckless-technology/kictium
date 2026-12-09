@@ -18,7 +18,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
- /**
+/**
  * @file bbox_2d.h
  * @brief 2D bounding box class definition.
  */
@@ -26,7 +26,7 @@
 #ifndef _BBOX_2D_H_
 #define _BBOX_2D_H_
 
-#include <plugins/3dapi/xv3d_types.h>   // SFVEC2F
+#include <plugins/3dapi/xv3d_types.h> // SFVEC2F
 
 struct RAY2D;
 struct RAYSEG2D;
@@ -37,7 +37,6 @@ struct RAYSEG2D;
 struct BBOX_2D
 {
 public:
-
     /**
      * Create with default values a bounding box (not initialized).
      */

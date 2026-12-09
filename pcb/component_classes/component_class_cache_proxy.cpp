@@ -43,7 +43,6 @@ void COMPONENT_CLASS_CACHE_PROXY::RecomputeComponentClass( COMPONENT_CLASS_MANAG
         manager = &m_footprint->GetBoard()->GetComponentClassManager();
 
     m_dynamicComponentClass = manager->GetDynamicComponentClassesForFootprint( m_footprint );
-    m_finalComponentClass =
-            manager->GetCombinedComponentClass( m_staticComponentClass, m_dynamicComponentClass );
+    m_finalComponentClass = manager->GetCombinedComponentClass( m_staticComponentClass, m_dynamicComponentClass );
     m_lastTickerValue = manager->GetTicker();
 }

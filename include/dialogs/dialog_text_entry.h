@@ -41,4 +41,3 @@ public:
 
     wxString GetValue() const;
 };
-

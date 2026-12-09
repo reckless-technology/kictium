@@ -73,8 +73,7 @@ GRID_CELL_URL_EDITOR_CONTEXT MakeGridCellUrlEditorContext( const std::vector<EMB
 }
 
 
-bool SelectFootprintFromChooser( DIALOG_SHIM* aDialog, wxString& aFootprint,
-                                 const wxString& aSymbolNetlist )
+bool SelectFootprintFromChooser( DIALOG_SHIM* aDialog, wxString& aFootprint, const wxString& aSymbolNetlist )
 {
     KIWAY_PLAYER* frame = aDialog->Kiway().Player( FRAME_FOOTPRINT_CHOOSER, true, aDialog );
 
@@ -94,12 +93,10 @@ bool SelectFootprintFromChooser( DIALOG_SHIM* aDialog, wxString& aFootprint,
 }
 
 
-
 class TEXT_BUTTON_SYMBOL_CHOOSER : public wxComboCtrl
 {
 public:
-    TEXT_BUTTON_SYMBOL_CHOOSER( wxWindow* aParent, DIALOG_SHIM* aParentDlg,
-                                const wxString& aPreselect ) :
+    TEXT_BUTTON_SYMBOL_CHOOSER( wxWindow* aParent, DIALOG_SHIM* aParentDlg, const wxString& aPreselect ) :
             wxComboCtrl( aParent, wxID_ANY, wxEmptyString, wxDefaultPosition, wxSize( 0, 0 ) ),
             m_dlg( aParentDlg ),
             m_preselect( aPreselect )
@@ -111,10 +108,7 @@ public:
     }
 
 protected:
-    void DoSetPopupControl( wxComboPopup* popup [[maybe_unused]] ) override
-    {
-        m_popup = nullptr;
-    }
+    void DoSetPopupControl( wxComboPopup* popup [[maybe_unused]] ) override { m_popup = nullptr; }
 
     wxString escapeLibId( const wxString& aRawValue )
     {
@@ -147,8 +141,7 @@ protected:
 };
 
 
-void GRID_CELL_SYMBOL_ID_EDITOR::Create( wxWindow* aParent, wxWindowID aId,
-                                         wxEvtHandler* aEventHandler )
+void GRID_CELL_SYMBOL_ID_EDITOR::Create( wxWindow* aParent, wxWindowID aId, wxEvtHandler* aEventHandler )
 {
     m_control = new TEXT_BUTTON_SYMBOL_CHOOSER( aParent, m_dlg, m_preselect );
     WX_GRID::CellEditorSetMargins( Combo() );
@@ -161,8 +154,7 @@ class TEXT_BUTTON_FP_CHOOSER : public wxComboCtrl
 {
 public:
     TEXT_BUTTON_FP_CHOOSER( wxWindow* aParent, DIALOG_SHIM* aParentDlg,
-                            const std::function<wxString( int )>& aSymbolNetlistProvider,
-                            wxGrid*& aGrid, int& aRow ) :
+                            const std::function<wxString( int )>& aSymbolNetlistProvider, wxGrid*& aGrid, int& aRow ) :
             wxComboCtrl( aParent, wxID_ANY, wxEmptyString, wxDefaultPosition, wxSize( 0, 0 ),
                          wxTE_PROCESS_ENTER | wxBORDER_NONE ),
             m_dlg( aParentDlg ),
@@ -178,10 +170,7 @@ public:
     }
 
 protected:
-    void DoSetPopupControl( wxComboPopup* popup [[maybe_unused]] ) override
-    {
-        m_popup = nullptr;
-    }
+    void DoSetPopupControl( wxComboPopup* popup [[maybe_unused]] ) override { m_popup = nullptr; }
 
     void OnButtonClick() override
     {
@@ -221,7 +210,7 @@ protected:
     // Lock flag to lock the button to show the FP chooser
     // true when the button is busy, waiting all footprints loaded to
     // avoid running more than once the FP chooser
-    bool         m_buttonFpChooserLock;
+    bool m_buttonFpChooserLock;
 
     /*
      * Symbol netlist format:
@@ -234,15 +223,14 @@ protected:
 };
 
 
-void GRID_CELL_FPID_EDITOR::Create( wxWindow* aParent, wxWindowID aId,
-                                    wxEvtHandler* aEventHandler )
+void GRID_CELL_FPID_EDITOR::Create( wxWindow* aParent, wxWindowID aId, wxEvtHandler* aEventHandler )
 {
     m_control = new TEXT_BUTTON_FP_CHOOSER( aParent, m_dlg, m_symbolNetlistProvider, m_grid, m_row );
     WX_GRID::CellEditorSetMargins( Combo() );
 
 #if wxUSE_VALIDATORS
     // validate text in textctrl, if validator is set
-    if ( m_validator )
+    if( m_validator )
     {
         Combo()->SetValidator( *m_validator );
     }
@@ -278,10 +266,7 @@ public:
     // We don't own any of our raw pointers, so compiler's copy c'tor an operator= are OK.
 
 protected:
-    void DoSetPopupControl( wxComboPopup* popup [[maybe_unused]] ) override
-    {
-        m_popup = nullptr;
-    }
+    void DoSetPopupControl( wxComboPopup* popup [[maybe_unused]] ) override { m_popup = nullptr; }
 
     void OnButtonClick() override
     {
@@ -344,7 +329,7 @@ protected:
         m_dlg->CleanupAfterModalSubDialog();
     }
 
-    void OnTextChange(wxCommandEvent& event)
+    void OnTextChange( wxCommandEvent& event )
     {
         UpdateButtonBitmaps();
         event.Skip(); // Ensure that other handlers can process this event too
@@ -374,7 +359,7 @@ void GRID_CELL_URL_EDITOR::Create( wxWindow* aParent, wxWindowID aId, wxEvtHandl
 
 #if wxUSE_VALIDATORS
     // validate text in textctrl, if validator is set
-    if ( m_validator )
+    if( m_validator )
         Combo()->SetValidator( *m_validator );
 #endif
 
@@ -385,10 +370,9 @@ void GRID_CELL_URL_EDITOR::Create( wxWindow* aParent, wxWindowID aId, wxEvtHandl
 class TEXT_BUTTON_FILE_BROWSER : public wxComboCtrl
 {
 public:
-    TEXT_BUTTON_FILE_BROWSER( wxWindow* aParent, DIALOG_SHIM* aParentDlg, WX_GRID* aGrid,
-                              wxString* aCurrentDir, const wxString& aFileFilter = wxEmptyString,
-                              bool aNormalize = false,
-                              const wxString& aNormalizeBasePath = wxEmptyString,
+    TEXT_BUTTON_FILE_BROWSER( wxWindow* aParent, DIALOG_SHIM* aParentDlg, WX_GRID* aGrid, wxString* aCurrentDir,
+                              const wxString& aFileFilter = wxEmptyString, bool aNormalize = false,
+                              const wxString&                            aNormalizeBasePath = wxEmptyString,
                               std::function<wxString( const wxString& )> aEmbedCallback = nullptr ) :
             wxComboCtrl( aParent, wxID_ANY, wxEmptyString, wxDefaultPosition, wxSize( 0, 0 ),
                          wxTE_PROCESS_ENTER | wxBORDER_NONE ),
@@ -406,11 +390,9 @@ public:
         Customize( wxCC_IFLAG_HAS_NONSTANDARD_BUTTON );
     }
 
-    TEXT_BUTTON_FILE_BROWSER( wxWindow* aParent, DIALOG_SHIM* aParentDlg, WX_GRID* aGrid,
-                              wxString* aCurrentDir,
-                              std::function<wxString( WX_GRID* grid, int row )> aFileFilterFn,
-                              bool aNormalize = false,
-                              const wxString& aNormalizeBasePath = wxEmptyString,
+    TEXT_BUTTON_FILE_BROWSER( wxWindow* aParent, DIALOG_SHIM* aParentDlg, WX_GRID* aGrid, wxString* aCurrentDir,
+                              std::function<wxString( WX_GRID* grid, int row )> aFileFilterFn, bool aNormalize = false,
+                              const wxString&                            aNormalizeBasePath = wxEmptyString,
                               std::function<wxString( const wxString& )> aEmbedCallback = nullptr ) :
             wxComboCtrl( aParent, wxID_ANY, wxEmptyString, wxDefaultPosition, wxSize( 0, 0 ),
                          wxTE_PROCESS_ENTER | wxBORDER_NONE ),
@@ -430,10 +412,7 @@ public:
 
 
 protected:
-    void DoSetPopupControl( wxComboPopup* popup [[maybe_unused]] ) override
-    {
-        m_popup = nullptr;
-    }
+    void DoSetPopupControl( wxComboPopup* popup [[maybe_unused]] ) override { m_popup = nullptr; }
 
     void OnButtonClick() override
     {
@@ -452,8 +431,8 @@ protected:
         if( !m_fileFilter.IsEmpty() )
         {
             FILEDLG_HOOK_EMBED_FILE customize( false, EMBED_FILE_CONTEXT::MODEL_3D );
-            wxFileDialog dlg( m_dlg, _( "Select a File" ), fn.GetPath(), fn.GetFullName(),
-                              m_fileFilter, wxFD_FILE_MUST_EXIST | wxFD_OPEN );
+            wxFileDialog            dlg( m_dlg, _( "Select a File" ), fn.GetPath(), fn.GetFullName(), m_fileFilter,
+                                         wxFD_FILE_MUST_EXIST | wxFD_OPEN );
 
             if( m_embedCallback )
                 dlg.SetCustomizeHook( customize );
@@ -478,10 +457,8 @@ protected:
                 }
                 else if( m_normalize )
                 {
-                    relPath = NormalizePath( filePath, &Pgm().GetLocalEnvVariables(),
-                                             m_normalizeBasePath );
-                    lastPath = NormalizePath( dlg.GetDirectory(), &Pgm().GetLocalEnvVariables(),
-                                              m_normalizeBasePath );
+                    relPath = NormalizePath( filePath, &Pgm().GetLocalEnvVariables(), m_normalizeBasePath );
+                    lastPath = NormalizePath( dlg.GetDirectory(), &Pgm().GetLocalEnvVariables(), m_normalizeBasePath );
                 }
                 else
                 {
@@ -491,7 +468,9 @@ protected:
                 SetValue( relPath );
 
                 if( !m_grid->CommitPendingChanges() )
-                {;} // shouldn't happen, but Coverity doesn't know that
+                {
+                    ;
+                } // shouldn't happen, but Coverity doesn't know that
 
                 if( m_currentDir )
                     *m_currentDir = lastPath;
@@ -499,18 +478,16 @@ protected:
         }
         else
         {
-            wxDirDialog dlg( m_dlg, _( "Select Path" ), fn.GetPath(),
-                             wxDD_DEFAULT_STYLE | wxDD_DIR_MUST_EXIST );
+            wxDirDialog dlg( m_dlg, _( "Select Path" ), fn.GetPath(), wxDD_DEFAULT_STYLE | wxDD_DIR_MUST_EXIST );
 
             if( dlg.ShowModal() == wxID_OK )
             {
                 wxString filePath = dlg.GetPath();
                 wxString relPath = wxEmptyString;
 
-                if ( m_normalize )
+                if( m_normalize )
                 {
-                    relPath = NormalizePath( filePath, &Pgm().GetLocalEnvVariables(),
-                                             m_normalizeBasePath );
+                    relPath = NormalizePath( filePath, &Pgm().GetLocalEnvVariables(), m_normalizeBasePath );
                 }
                 else
                 {
@@ -520,7 +497,9 @@ protected:
                 SetValue( relPath );
 
                 if( !m_grid->CommitPendingChanges() )
-                {;} // shouldn't happen, but Coverity doesn't know that
+                {
+                    ;
+                } // shouldn't happen, but Coverity doesn't know that
 
                 if( m_currentDir )
                     *m_currentDir = relPath;
@@ -543,27 +522,24 @@ protected:
 };
 
 
-void GRID_CELL_PATH_EDITOR::Create( wxWindow* aParent, wxWindowID aId,
-                                    wxEvtHandler* aEventHandler )
+void GRID_CELL_PATH_EDITOR::Create( wxWindow* aParent, wxWindowID aId, wxEvtHandler* aEventHandler )
 {
     if( m_fileFilterFn )
     {
-        m_control = new TEXT_BUTTON_FILE_BROWSER( aParent, m_dlg, m_grid, m_currentDir,
-                                                  m_fileFilterFn, m_normalize,
+        m_control = new TEXT_BUTTON_FILE_BROWSER( aParent, m_dlg, m_grid, m_currentDir, m_fileFilterFn, m_normalize,
                                                   m_normalizeBasePath, m_embedCallback );
     }
     else
     {
-        m_control = new TEXT_BUTTON_FILE_BROWSER( aParent, m_dlg, m_grid, m_currentDir,
-                                                  m_fileFilter, m_normalize, m_normalizeBasePath,
-                                                  m_embedCallback );
+        m_control = new TEXT_BUTTON_FILE_BROWSER( aParent, m_dlg, m_grid, m_currentDir, m_fileFilter, m_normalize,
+                                                  m_normalizeBasePath, m_embedCallback );
     }
 
     WX_GRID::CellEditorSetMargins( Combo() );
 
 #if wxUSE_VALIDATORS
     // validate text in textctrl, if validator is set
-    if ( m_validator )
+    if( m_validator )
         Combo()->SetValidator( *m_validator );
 #endif
 
@@ -593,7 +569,7 @@ protected:
 
     void OnButtonClick() override { m_function( m_row, m_col ); }
 
-    DIALOG_SHIM* m_dlg;
+    DIALOG_SHIM*                     m_dlg;
     std::function<void( int, int )>& m_function;
     int&                             m_row;
     int&                             m_col;

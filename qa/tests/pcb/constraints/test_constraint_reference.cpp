@@ -47,10 +47,9 @@ namespace
 {
 double cornerAngleOf( const PCB_SHAPE* aA, const PCB_SHAPE* aB )
 {
-    return MeasureCornerAngle( SEG( aA->GetStart(), aA->GetEnd() ),
-                               SEG( aB->GetStart(), aB->GetEnd() ) ).AsDegrees();
+    return MeasureCornerAngle( SEG( aA->GetStart(), aA->GetEnd() ), SEG( aB->GetStart(), aB->GetEnd() ) ).AsDegrees();
 }
-}
+} // namespace
 
 
 BOOST_AUTO_TEST_SUITE( ConstraintReference )
@@ -71,7 +70,10 @@ BOOST_AUTO_TEST_CASE( ReferenceLengthTracksGeometry )
 
     // Drag END straight up to (0, 6 mm); the pinned start end keeps the length at 6 mm.
     SolveCluster( &board, { seg->m_Uuid, CONSTRAINT_ANCHOR::END }, { 0, 6 * MM }, nullptr,
-                  [&]( BOARD_ITEM* i ) { staged.push_back( i ); } );
+                  [&]( BOARD_ITEM* i )
+                  {
+                      staged.push_back( i );
+                  } );
 
     BOOST_REQUIRE( len->GetValue().has_value() );
     BOOST_CHECK_LE( std::abs( *len->GetValue() - 6.0 * MM ), 5000.0 );
@@ -86,17 +88,19 @@ BOOST_AUTO_TEST_CASE( ReferenceTwoPointLengthTracksGeometry )
     BOARD      board;
     PCB_SHAPE* seg = addSegment( board, { 0, 0 }, { 10 * MM, 0 } );
 
-    PCB_CONSTRAINT* len = addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_LENGTH,
-                                         { { seg->m_Uuid, CONSTRAINT_ANCHOR::START },
-                                           { seg->m_Uuid, CONSTRAINT_ANCHOR::END } },
-                                         10.0 * MM );
+    PCB_CONSTRAINT* len = addConstraint(
+            board, PCB_CONSTRAINT_TYPE::FIXED_LENGTH,
+            { { seg->m_Uuid, CONSTRAINT_ANCHOR::START }, { seg->m_Uuid, CONSTRAINT_ANCHOR::END } }, 10.0 * MM );
     len->SetDriving( false );
 
     std::vector<BOARD_ITEM*> staged;
 
     // Drag END straight up to (0, 6 mm); the pinned start keeps the anchor distance at 6 mm.
     SolveCluster( &board, { seg->m_Uuid, CONSTRAINT_ANCHOR::END }, { 0, 6 * MM }, nullptr,
-                  [&]( BOARD_ITEM* i ) { staged.push_back( i ); } );
+                  [&]( BOARD_ITEM* i )
+                  {
+                      staged.push_back( i );
+                  } );
 
     BOOST_REQUIRE( len->GetValue().has_value() );
     BOOST_CHECK_LE( std::abs( *len->GetValue() - 6.0 * MM ), 5000.0 );
@@ -118,13 +122,15 @@ BOOST_AUTO_TEST_CASE( DrivingLengthValueNotOverwritten )
     std::vector<BOARD_ITEM*> staged;
 
     SolveCluster( &board, { seg->m_Uuid, CONSTRAINT_ANCHOR::END }, { 0, 6 * MM }, nullptr,
-                  [&]( BOARD_ITEM* i ) { staged.push_back( i ); } );
+                  [&]( BOARD_ITEM* i )
+                  {
+                      staged.push_back( i );
+                  } );
 
     BOOST_REQUIRE( len->GetValue().has_value() );
     BOOST_CHECK_EQUAL( *len->GetValue(), 10.0 * MM );
     BOOST_CHECK( std::find( staged.begin(), staged.end(), len ) == staged.end() );
-    BOOST_CHECK_LE( std::abs( ( seg->GetEnd() - seg->GetStart() ).EuclideanNorm() - 10.0 * MM ),
-                    5000.0 );
+    BOOST_CHECK_LE( std::abs( ( seg->GetEnd() - seg->GetStart() ).EuclideanNorm() - 10.0 * MM ), 5000.0 );
 }
 
 
@@ -139,12 +145,15 @@ BOOST_AUTO_TEST_CASE( ReferenceRadiusTracksGeometry )
                                          { { circle->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } }, 5.0 * MM );
     rad->SetDriving( false );
 
-    circle->SetRadius( 8 * MM );   // stand in for a radius-handle drag
+    circle->SetRadius( 8 * MM ); // stand in for a radius-handle drag
 
     std::vector<BOARD_ITEM*> staged;
 
     ReSolveAfterShapeResize( &board, circle, nullptr,
-                             [&]( BOARD_ITEM* i ) { staged.push_back( i ); } );
+                             [&]( BOARD_ITEM* i )
+                             {
+                                 staged.push_back( i );
+                             } );
 
     BOOST_REQUIRE( rad->GetValue().has_value() );
     BOOST_CHECK_LE( std::abs( *rad->GetValue() - 8.0 * MM ), 5000.0 );
@@ -166,7 +175,10 @@ BOOST_AUTO_TEST_CASE( ReferenceValueUnchangedIsNotStaged )
 
     // Re-pin END where it already sits; the length is unchanged, so nothing is written back.
     SolveCluster( &board, { seg->m_Uuid, CONSTRAINT_ANCHOR::END }, { 10 * MM, 0 }, nullptr,
-                  [&]( BOARD_ITEM* i ) { staged.push_back( i ); } );
+                  [&]( BOARD_ITEM* i )
+                  {
+                      staged.push_back( i );
+                  } );
 
     BOOST_CHECK( std::find( staged.begin(), staged.end(), len ) == staged.end() );
     BOOST_CHECK_EQUAL( *len->GetValue(), 10.0 * MM );
@@ -179,14 +191,13 @@ BOOST_AUTO_TEST_CASE( ReferenceValueUnchangedIsNotStaged )
 BOOST_AUTO_TEST_CASE( DrivingObtuseCornerSurvivesSolve )
 {
     BOARD      board;
-    PCB_SHAPE* a = addSegment( board, { 0, 0 }, { 10 * MM, 0 } );          // ray +x
-    PCB_SHAPE* b = addSegment( board, { 0, 0 }, { -1736482, 9848078 } );   // ray at 100 deg
+    PCB_SHAPE* a = addSegment( board, { 0, 0 }, { 10 * MM, 0 } );        // ray +x
+    PCB_SHAPE* b = addSegment( board, { 0, 0 }, { -1736482, 9848078 } ); // ray at 100 deg
 
     addConstraint( board, PCB_CONSTRAINT_TYPE::COINCIDENT,
                    { { a->m_Uuid, CONSTRAINT_ANCHOR::START }, { b->m_Uuid, CONSTRAINT_ANCHOR::START } } );
     addConstraint( board, PCB_CONSTRAINT_TYPE::ANGULAR_DIMENSION,
-                   { { a->m_Uuid, CONSTRAINT_ANCHOR::WHOLE }, { b->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } },
-                   120.0 );
+                   { { a->m_Uuid, CONSTRAINT_ANCHOR::WHOLE }, { b->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } }, 120.0 );
 
     solveAndApply( board, { a, b } );
 
@@ -201,13 +212,12 @@ BOOST_AUTO_TEST_CASE( DrivingChainedCornerCrossesNinety )
 {
     BOARD      board;
     PCB_SHAPE* a = addSegment( board, { 0, 0 }, { 10 * MM, 0 } );
-    PCB_SHAPE* b = addSegment( board, { 10 * MM, 0 }, { 10 * MM, 10 * MM } );   // 90 deg chained corner
+    PCB_SHAPE* b = addSegment( board, { 10 * MM, 0 }, { 10 * MM, 10 * MM } ); // 90 deg chained corner
 
     addConstraint( board, PCB_CONSTRAINT_TYPE::COINCIDENT,
                    { { a->m_Uuid, CONSTRAINT_ANCHOR::END }, { b->m_Uuid, CONSTRAINT_ANCHOR::START } } );
     addConstraint( board, PCB_CONSTRAINT_TYPE::ANGULAR_DIMENSION,
-                   { { a->m_Uuid, CONSTRAINT_ANCHOR::WHOLE }, { b->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } },
-                   60.0 );
+                   { { a->m_Uuid, CONSTRAINT_ANCHOR::WHOLE }, { b->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } }, 60.0 );
 
     solveAndApply( board, { a, b } );
 
@@ -220,18 +230,22 @@ BOOST_AUTO_TEST_CASE( DrivingChainedCornerCrossesNinety )
 BOOST_AUTO_TEST_CASE( ReferenceAngleTracksGeometry )
 {
     BOARD      board;
-    PCB_SHAPE* a = addSegment( board, { 0, 0 }, { 10 * MM, 0 } );   // ray +x
-    PCB_SHAPE* b = addSegment( board, { 0, 0 }, { 0, 10 * MM } );   // ray +y, a 90 deg corner
+    PCB_SHAPE* a = addSegment( board, { 0, 0 }, { 10 * MM, 0 } ); // ray +x
+    PCB_SHAPE* b = addSegment( board, { 0, 0 }, { 0, 10 * MM } ); // ray +y, a 90 deg corner
 
-    PCB_CONSTRAINT* angle = addConstraint(
-            board, PCB_CONSTRAINT_TYPE::ANGULAR_DIMENSION,
-            { { a->m_Uuid, CONSTRAINT_ANCHOR::WHOLE }, { b->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } }, 90.0 );
+    PCB_CONSTRAINT* angle =
+            addConstraint( board, PCB_CONSTRAINT_TYPE::ANGULAR_DIMENSION,
+                           { { a->m_Uuid, CONSTRAINT_ANCHOR::WHOLE }, { b->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } }, 90.0 );
     angle->SetDriving( false );
 
-    b->SetEnd( { -5 * MM, 8660254 } );   // open the corner to 120 deg
+    b->SetEnd( { -5 * MM, 8660254 } ); // open the corner to 120 deg
 
     std::vector<BOARD_ITEM*> staged;
-    ReSolveShapeClusters( &board, { b }, nullptr, [&]( BOARD_ITEM* i ) { staged.push_back( i ); } );
+    ReSolveShapeClusters( &board, { b }, nullptr,
+                          [&]( BOARD_ITEM* i )
+                          {
+                              staged.push_back( i );
+                          } );
 
     BOOST_REQUIRE( angle->GetValue().has_value() );
     BOOST_CHECK_CLOSE( *angle->GetValue(), 120.0, 0.5 );

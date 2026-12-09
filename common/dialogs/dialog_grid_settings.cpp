@@ -31,10 +31,11 @@
 #include <pgm_base.h>
 #include <settings/settings_manager.h>
 
-DIALOG_GRID_SETTINGS::DIALOG_GRID_SETTINGS( wxWindow* aParent, wxWindow* aEventSource,
-                                            UNITS_PROVIDER* aProvider, GRID& aGrid ) :
+DIALOG_GRID_SETTINGS::DIALOG_GRID_SETTINGS( wxWindow* aParent, wxWindow* aEventSource, UNITS_PROVIDER* aProvider,
+                                            GRID& aGrid ) :
         DIALOG_GRID_SETTINGS_BASE( aParent ),
-        m_unitsProvider( aProvider ), m_grid( aGrid ),
+        m_unitsProvider( aProvider ),
+        m_grid( aGrid ),
         m_gridSizeX( aProvider, aEventSource, m_staticTextX, m_textX, m_staticTextXUnits, true ),
         m_gridSizeY( aProvider, aEventSource, m_staticTextY, m_textY, m_staticTextYUnits, true )
 {

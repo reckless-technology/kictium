@@ -40,18 +40,17 @@
 #include <widgets/wx_panel.h>
 
 
-wxObjectDataPtr<LIB_TREE_MODEL_ADAPTER>
-SYMBOL_TREE_SYNCHRONIZING_ADAPTER::Create( SYMBOL_EDIT_FRAME* aParent, SYMBOL_LIBRARY_MANAGER* aLibMgr )
+wxObjectDataPtr<LIB_TREE_MODEL_ADAPTER> SYMBOL_TREE_SYNCHRONIZING_ADAPTER::Create( SYMBOL_EDIT_FRAME*      aParent,
+                                                                                   SYMBOL_LIBRARY_MANAGER* aLibMgr )
 {
     auto* adapter = new SYMBOL_TREE_SYNCHRONIZING_ADAPTER( aParent, aLibMgr );
     return wxObjectDataPtr<LIB_TREE_MODEL_ADAPTER>( adapter );
 }
 
 
-SYMBOL_TREE_SYNCHRONIZING_ADAPTER::SYMBOL_TREE_SYNCHRONIZING_ADAPTER( SYMBOL_EDIT_FRAME* aParent,
+SYMBOL_TREE_SYNCHRONIZING_ADAPTER::SYMBOL_TREE_SYNCHRONIZING_ADAPTER( SYMBOL_EDIT_FRAME*      aParent,
                                                                       SYMBOL_LIBRARY_MANAGER* aLibMgr ) :
-        LIB_TREE_MODEL_ADAPTER( aParent, "pinned_symbol_libs",
-                                aParent->GetViewerSettingsBase()->m_LibTree ),
+        LIB_TREE_MODEL_ADAPTER( aParent, "pinned_symbol_libs", aParent->GetViewerSettingsBase()->m_LibTree ),
         m_frame( aParent ),
         m_libMgr( aLibMgr ),
         m_lastSyncHash( -1 )
@@ -72,13 +71,12 @@ bool SYMBOL_TREE_SYNCHRONIZING_ADAPTER::IsContainer( const wxDataViewItem& aItem
 }
 
 
-void SYMBOL_TREE_SYNCHRONIZING_ADAPTER::Sync( const wxString& aForceRefresh,
+void SYMBOL_TREE_SYNCHRONIZING_ADAPTER::Sync( const wxString&                                  aForceRefresh,
                                               std::function<void( int, int, const wxString& )> aProgressCallback )
 {
     THROTTLE progressThrottle( std::chrono::milliseconds( 120 ) );
 
-    wxLogTrace( wxT( "KICAD_TABS_DBG" ), wxT( "SymbolSyncAdapter::Sync enter (forceRefresh='%s')" ),
-                aForceRefresh );
+    wxLogTrace( wxT( "KICAD_TABS_DBG" ), wxT( "SymbolSyncAdapter::Sync enter (forceRefresh='%s')" ), aForceRefresh );
 
     // Cancel any pending GtkTreeView scroll so it cannot touch rows freed by the rebuild below.
     KIPLATFORM::UI::CancelPendingScroll( m_widget );
@@ -111,16 +109,12 @@ void SYMBOL_TREE_SYNCHRONIZING_ADAPTER::Sync( const wxString& aForceRefresh,
         // library file was deleted), otherwise stale symbols remain because updateLibrary()
         // skips re-enumeration when the URI-based hash is unchanged.
         std::optional<LIBRARY_TABLE_ROW*> optRow = adapter->GetRow( name );
-        std::optional<LIB_STATUS> libStatus = adapter->GetLibraryStatus( name );
+        std::optional<LIB_STATUS>         libStatus = adapter->GetLibraryStatus( name );
 
-        bool loadFailed = libStatus.has_value()
-                          && libStatus->load_status == LOAD_STATUS::LOAD_ERROR;
+        bool loadFailed = libStatus.has_value() && libStatus->load_status == LOAD_STATUS::LOAD_ERROR;
 
-        if( !optRow.has_value()
-          || ( *optRow )->Disabled()
-          || ( *optRow )->Hidden()
-          || loadFailed
-          || name == aForceRefresh )
+        if( !optRow.has_value() || ( *optRow )->Disabled() || ( *optRow )->Hidden() || loadFailed
+            || name == aForceRefresh )
         {
             it = deleteLibrary( it );
             continue;
@@ -156,7 +150,7 @@ void SYMBOL_TREE_SYNCHRONIZING_ADAPTER::Sync( const wxString& aForceRefresh,
                 continue;
 
             bool pinned = alg::contains( cfg->m_Session.pinned_symbol_libs, libName )
-                            || alg::contains( project.m_PinnedSymbolLibs, libName );
+                          || alg::contains( project.m_PinnedSymbolLibs, libName );
 
             wxString description = optRow.value()->Description();
 
@@ -205,10 +199,10 @@ void SYMBOL_TREE_SYNCHRONIZING_ADAPTER::updateLibrary( LIB_TREE_NODE_LIBRARY& aL
         for( auto nodeIt = aLibNode.m_Children.begin(); nodeIt != aLibNode.m_Children.end(); /**/ )
         {
             auto symbolIt = std::find_if( symbols.begin(), symbols.end(),
-                    [&] ( const LIB_SYMBOL* a )
-                    {
-                        return a->GetName() == (*nodeIt)->m_LibId.GetLibItemName().wx_str();
-                    } );
+                                          [&]( const LIB_SYMBOL* a )
+                                          {
+                                              return a->GetName() == ( *nodeIt )->m_LibId.GetLibItemName().wx_str();
+                                          } );
 
             if( symbolIt != symbols.end() )
             {
@@ -305,8 +299,7 @@ void SYMBOL_TREE_SYNCHRONIZING_ADAPTER::GetValue( wxVariant& aVariant, wxDataVie
         {
             if( node->m_Type == LIB_TREE_NODE::TYPE::LIBRARY )
             {
-                SYMBOL_LIBRARY_ADAPTER* adapter = PROJECT_SCH::SymbolLibAdapter(
-                        &m_frame->Prj() );
+                SYMBOL_LIBRARY_ADAPTER* adapter = PROJECT_SCH::SymbolLibAdapter( &m_frame->Prj() );
 
                 if( auto optRow = adapter->GetRow( node->m_LibId.GetLibNickname() ) )
                     node->m_Desc = ( *optRow )->Description();
@@ -360,7 +353,7 @@ bool SYMBOL_TREE_SYNCHRONIZING_ADAPTER::GetAttr( wxDataViewItem const& aItem, un
     // Mark both columns of unloaded libraries using grey text color (to look disabled)
     if( node->m_Type == LIB_TREE_NODE::TYPE::LIBRARY && !m_libMgr->IsLibraryLoaded( node->m_Name ) )
     {
-        aAttr.SetColour( wxSystemSettings::GetColour( wxSYS_COLOUR_GRAYTEXT  ) );
+        aAttr.SetColour( wxSystemSettings::GetColour( wxSYS_COLOUR_GRAYTEXT ) );
         return true;
     }
 
@@ -381,8 +374,8 @@ bool SYMBOL_TREE_SYNCHRONIZING_ADAPTER::GetAttr( wxDataViewItem const& aItem, un
         {
             if( !m_widget->IsExpanded( ToItem( node ) ) )
             {
-                aAttr.SetStrikethrough( true );   // LIB_TREE_RENDERER uses strikethrough as a
-                                                  // proxy for "is canvas item"
+                aAttr.SetStrikethrough( true ); // LIB_TREE_RENDERER uses strikethrough as a
+                                                // proxy for "is canvas item"
             }
         }
 
@@ -398,14 +391,13 @@ bool SYMBOL_TREE_SYNCHRONIZING_ADAPTER::GetAttr( wxDataViewItem const& aItem, un
         // mark the current (on-canvas) part
         if( curSymbol && curSymbol->GetLibId() == node->m_LibId )
         {
-            aAttr.SetStrikethrough( true );   // LIB_TREE_RENDERER uses strikethrough as a
-                                              // proxy for "is canvas item"
+            aAttr.SetStrikethrough( true ); // LIB_TREE_RENDERER uses strikethrough as a
+                                            // proxy for "is canvas item"
         }
 
         break;
 
-    default:
-        return false;
+    default: return false;
     }
 
     return true;
@@ -424,14 +416,13 @@ bool SYMBOL_TREE_SYNCHRONIZING_ADAPTER::HasPreview( const wxDataViewItem& aItem 
 static const wxString c_previewName = wxS( "symHoverPreview" );
 
 
-void SYMBOL_TREE_SYNCHRONIZING_ADAPTER::ShowPreview( wxWindow*             aParent,
-                                                     const wxDataViewItem& aItem )
+void SYMBOL_TREE_SYNCHRONIZING_ADAPTER::ShowPreview( wxWindow* aParent, const wxDataViewItem& aItem )
 {
     LIB_TREE_NODE* node = ToNode( aItem );
     wxCHECK( node, /* void */ );
 
-    SYMBOL_PREVIEW_WIDGET* preview = dynamic_cast<SYMBOL_PREVIEW_WIDGET*>(
-            wxWindow::FindWindowByName( c_previewName, aParent ) );
+    SYMBOL_PREVIEW_WIDGET* preview =
+            dynamic_cast<SYMBOL_PREVIEW_WIDGET*>( wxWindow::FindWindowByName( c_previewName, aParent ) );
 
     if( !preview )
     {

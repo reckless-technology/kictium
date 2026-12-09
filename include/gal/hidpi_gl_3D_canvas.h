@@ -39,10 +39,8 @@ public:
 
     HIDPI_GL_3D_CANVAS( const KIGFX::VC_SETTINGS& aVcSettings, CAMERA& aCamera, wxWindow* parent,
                         const wxGLAttributes& aGLAttribs, wxWindowID id = wxID_ANY,
-                        const wxPoint& pos = wxDefaultPosition,
-                        const wxSize& size = wxDefaultSize, long style = 0,
-                        const wxString&  name = wxGLCanvasName,
-                        const wxPalette& palette = wxNullPalette );
+                        const wxPoint& pos = wxDefaultPosition, const wxSize& size = wxDefaultSize, long style = 0,
+                        const wxString& name = wxGLCanvasName, const wxPalette& palette = wxNullPalette );
 
     bool m_mouse_is_moving; // Mouse activity is in progress
     bool m_mouse_was_moved;

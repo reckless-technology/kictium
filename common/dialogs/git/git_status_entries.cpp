@@ -110,7 +110,7 @@ std::vector<FILE_CHECKLIST_ENTRY> BuildGitChangeEntries( KIGIT_COMMON& aCommon, 
     GIT_STATUS_HANDLER handler( &aCommon );
     wxString           workDir = handler.GetWorkingDirectory();
 
-    std::map<wxString, FileStatus> statusMap = handler.GetFileStatus( *prefix, /* changed only */ true );
+    std::map<wxString, FileStatus>     statusMap = handler.GetFileStatus( *prefix, /* changed only */ true );
     const KICAD_DIFF::DIFF_COLOR_THEME theme = KICAD_DIFF::DIFF_COLOR_THEME::ForText( aDarkTheme );
 
     for( const auto& [path, fileStatus] : statusMap )
@@ -506,7 +506,7 @@ void SwitchProjectToBranch( EDA_BASE_FRAME* aFrame, wxWindow* aParent, const wxS
                     return;
                 }
 
-                EDITOR_SNAPSHOT docsBefore = CaptureOpenEditorDocs( frame->Kiway() );
+                EDITOR_SNAPSHOT     docsBefore = CaptureOpenEditorDocs( frame->Kiway() );
                 BranchResult        result = BranchResult::Error;
                 KIGIT_ERROR_MESSAGE resultError;
 
@@ -825,7 +825,7 @@ bool ProjectSafeToRewrite( EDA_BASE_FRAME* aFrame, wxWindow* aParent, const GIT_
     }
 
     std::vector<wxString> unsaved = dirtyEditorNames( aFrame->Kiway(), EDITOR_SCOPE::ALL );
-    wxString message = aStatus.RefusalMessage( unsaved, aAllowTrackedChanges );
+    wxString              message = aStatus.RefusalMessage( unsaved, aAllowTrackedChanges );
 
     if( message.IsEmpty() )
         return true;
@@ -1064,9 +1064,8 @@ void loadModalGitDiff( const std::shared_ptr<MODAL_GIT_DIFF_REQUEST>& aRequest, 
                     return;
                 }
 
-                wxString beforeLabel = aCommitHash.IsEmpty()
-                                               ? _( "BASE (HEAD)" )
-                                               : wxString::Format( _( "PARENT (of %s)" ), aCommitHash );
+                wxString beforeLabel = aCommitHash.IsEmpty() ? _( "BASE (HEAD)" )
+                                                             : wxString::Format( _( "PARENT (of %s)" ), aCommitHash );
                 wxString afterLabel = aCommitHash.IsEmpty() ? _( "WORKING (changes)" )
                                                             : wxString::Format( _( "COMMIT (%s)" ), aCommitHash );
 

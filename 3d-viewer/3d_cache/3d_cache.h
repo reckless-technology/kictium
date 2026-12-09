@@ -37,12 +37,12 @@
 #include <project.h>
 #include <wx/string.h>
 
-class  EMBEDDED_FILES;
-class  PGM_BASE;
-class  S3D_CACHE_ENTRY;
-class  SCENEGRAPH;
-class  FILENAME_RESOLVER;
-class  S3D_PLUGIN_MANAGER;
+class EMBEDDED_FILES;
+class PGM_BASE;
+class S3D_CACHE_ENTRY;
+class SCENEGRAPH;
+class FILENAME_RESOLVER;
+class S3D_PLUGIN_MANAGER;
 
 
 /**
@@ -55,10 +55,7 @@ public:
     S3D_CACHE();
     virtual ~S3D_CACHE();
 
-    PROJECT::ELEM ProjectElementType() noexcept override
-    {
-        return PROJECT::ELEM::S3DCACHE;
-    }
+    PROJECT::ELEM ProjectElementType() noexcept override { return PROJECT::ELEM::S3DCACHE; }
 
     /**
      * Set the configuration directory to be used by the model manager for storing 3D
@@ -114,7 +111,7 @@ public:
      *
      * @return a pointer to the filter list.
      */
-    std::list< wxString > const* GetFileFilters() const;
+    std::list<wxString> const* GetFileFilters() const;
 
     /**
      * Free all data in the cache and by default closes all plugins.
@@ -177,24 +174,22 @@ private:
     bool saveCacheData( S3D_CACHE_ENTRY* aCacheItem );
 
     // the real load function (can supply a cache entry pointer to member functions)
-    SCENEGRAPH* load( const wxString& aModelFile, const wxString& aBasePath,
-                      S3D_CACHE_ENTRY** aCachePtr = nullptr,
-                      std::vector<const EMBEDDED_FILES*> aEmbeddedFilesStack = {},
-                      S3DMODEL** aRenderModel = nullptr );
+    SCENEGRAPH* load( const wxString& aModelFile, const wxString& aBasePath, S3D_CACHE_ENTRY** aCachePtr = nullptr,
+                      std::vector<const EMBEDDED_FILES*> aEmbeddedFilesStack = {}, S3DMODEL** aRenderModel = nullptr );
 
     /// Cache entries.
-    std::list< S3D_CACHE_ENTRY* > m_CacheList;
+    std::list<S3D_CACHE_ENTRY*> m_CacheList;
 
     /// Mapping of file names to cache names and data.
-    std::map< wxString, S3D_CACHE_ENTRY*, rsort_wxString > m_CacheMap;
+    std::map<wxString, S3D_CACHE_ENTRY*, rsort_wxString> m_CacheMap;
 
-    FILENAME_RESOLVER*  m_FNResolver;
+    FILENAME_RESOLVER* m_FNResolver;
 
     S3D_PLUGIN_MANAGER* m_Plugins;
 
-    PROJECT*            m_project;
-    wxString            m_CacheDir;
-    wxString            m_ConfigDir; ///< base configuration path for 3D items.
+    PROJECT* m_project;
+    wxString m_CacheDir;
+    wxString m_ConfigDir; ///< base configuration path for 3D items.
 
     /// Lazy STEP-catalog used by the headless resolver fallback in load().
     /// Built on first missing WRL and reused for the lifetime of the cache to
@@ -204,4 +199,4 @@ private:
     mutable MODEL_SUBSTITUTION::STEP_CATALOG m_substCatalog;
 };
 
-#endif  // CACHE_3D_H
+#endif // CACHE_3D_H

@@ -96,10 +96,8 @@ SCH_CONNECTION::SCH_CONNECTION( SCH_CONNECTION& aOther ) :
 bool SCH_CONNECTION::operator==( const SCH_CONNECTION& aOther ) const
 {
     // NOTE: Not comparing m_dirty or net/bus/subgraph codes
-    if( ( aOther.m_driver == m_driver ) &&
-        ( aOther.m_type == m_type ) &&
-        ( aOther.m_name == m_name ) &&
-        ( aOther.m_sheet == m_sheet ) )
+    if( ( aOther.m_driver == m_driver ) && ( aOther.m_type == m_type ) && ( aOther.m_name == m_name )
+        && ( aOther.m_sheet == m_sheet ) )
     {
         return true;
     }
@@ -121,7 +119,7 @@ void SCH_CONNECTION::SetDriver( SCH_ITEM* aItem )
 
 void SCH_CONNECTION::SetSheet( const SCH_SHEET_PATH& aSheet )
 {
-    m_sheet       = aSheet;
+    m_sheet = aSheet;
     m_local_sheet = aSheet;
 
     recacheName();
@@ -141,11 +139,11 @@ void SCH_CONNECTION::ConfigureFromLabel( const wxString& aLabel )
 {
     m_members.clear();
 
-    m_name         = aLabel;
-    m_local_name   = aLabel;
+    m_name = aLabel;
+    m_local_name = aLabel;
     m_local_prefix = m_prefix;
 
-    wxString prefix;
+    wxString              prefix;
     std::vector<wxString> members;
 
     wxString unescaped = UnescapeString( aLabel );
@@ -160,11 +158,11 @@ void SCH_CONNECTION::ConfigureFromLabel( const wxString& aLabel )
         for( const wxString& vector_member : members )
         {
             std::shared_ptr<SCH_CONNECTION> member = std::make_shared<SCH_CONNECTION>( m_parent, m_sheet );
-            wxString escapedMember = EscapeString( vector_member, CTX_NETNAME );
+            wxString                        escapedMember = EscapeString( vector_member, CTX_NETNAME );
 
-            member->m_type         = CONNECTION_TYPE::NET;
-            member->m_prefix       = m_prefix;
-            member->m_local_name   = escapedMember;
+            member->m_type = CONNECTION_TYPE::NET;
+            member->m_prefix = m_prefix;
+            member->m_local_name = escapedMember;
             member->m_local_prefix = m_prefix;
             member->m_vector_index = i++;
             member->SetName( escapedMember );
@@ -174,7 +172,7 @@ void SCH_CONNECTION::ConfigureFromLabel( const wxString& aLabel )
     }
     else if( NET_SETTINGS::ParseBusGroup( unescaped, &prefix, &members ) )
     {
-        m_type       = CONNECTION_TYPE::BUS_GROUP;
+        m_type = CONNECTION_TYPE::BUS_GROUP;
         m_bus_prefix = prefix;
 
         // Named bus groups generate a net prefix, unnamed ones don't
@@ -224,7 +222,7 @@ void SCH_CONNECTION::Reset()
     m_cached_name_with_path.Empty();
     m_prefix.Empty();
     m_bus_prefix.Empty();
-    m_suffix .Empty();
+    m_suffix.Empty();
     m_lastDriver = m_driver;
     m_driver = nullptr;
     m_members.clear();
@@ -245,29 +243,29 @@ void SCH_CONNECTION::Clone( const SCH_CONNECTION& aOther )
 
     // Note: m_lastDriver is not cloned as it needs to be the last driver of *this* connection
     m_driver = aOther.Driver();
-    m_sheet  = aOther.Sheet();
+    m_sheet = aOther.Sheet();
 
     // Note: m_local_sheet is not cloned
-    m_name   = aOther.m_name;
+    m_name = aOther.m_name;
 
     CONNECTION_TYPE origType = m_type;
-    m_type   = aOther.m_type;
+    m_type = aOther.m_type;
 
     // Note: m_local_name is not cloned if already set in the target
     if( m_local_name.IsEmpty() )
     {
-        m_local_name   = aOther.m_local_name;
+        m_local_name = aOther.m_local_name;
         m_local_prefix = aOther.m_local_prefix;
     }
 
-    m_prefix       = aOther.Prefix();
+    m_prefix = aOther.Prefix();
 
     // m_bus_prefix is not cloned; only used for local names
-    m_suffix       = aOther.Suffix();
-    m_net_code     = aOther.NetCode();
-    m_bus_code     = aOther.BusCode();
+    m_suffix = aOther.Suffix();
+    m_net_code = aOther.NetCode();
+    m_bus_code = aOther.BusCode();
     m_vector_start = aOther.VectorStart();
-    m_vector_end   = aOther.VectorEnd();
+    m_vector_end = aOther.VectorEnd();
 
     // Note: m_vector_index is not cloned
     m_vector_prefix = aOther.VectorPrefix();
@@ -277,17 +275,16 @@ void SCH_CONNECTION::Clone( const SCH_CONNECTION& aOther )
     // Handle vector bus members: make sure local names are preserved where possible
     const std::vector<std::shared_ptr<SCH_CONNECTION>>& otherMembers = aOther.Members();
 
-    auto cloneMember =
-        [&]( const SCH_CONNECTION& aSrc ) -> std::shared_ptr<SCH_CONNECTION>
-        {
-            auto copy = std::make_shared<SCH_CONNECTION>( m_parent, m_sheet );
-            copy->SetGraph( m_graph );
-            copy->Clone( aSrc );
+    auto cloneMember = [&]( const SCH_CONNECTION& aSrc ) -> std::shared_ptr<SCH_CONNECTION>
+    {
+        auto copy = std::make_shared<SCH_CONNECTION>( m_parent, m_sheet );
+        copy->SetGraph( m_graph );
+        copy->Clone( aSrc );
 
-            copy->m_vector_index = aSrc.m_vector_index;
+        copy->m_vector_index = aSrc.m_vector_index;
 
-            return copy;
-        };
+        return copy;
+    };
 
     if( origType == CONNECTION_TYPE::BUS && aOther.Type() == CONNECTION_TYPE::BUS )
     {
@@ -359,8 +356,7 @@ bool SCH_CONNECTION::IsDriver() const
     case SCH_SHEET_T:
     case SCH_PIN_T: return true;
 
-    default:
-        return false;
+    default: return false;
     }
 }
 
@@ -375,7 +371,6 @@ void SCH_CONNECTION::ClearDriverChanged()
 {
     m_lastDriver = m_driver;
 }
-
 
 
 wxString SCH_CONNECTION::Name( bool aIgnoreSheet ) const
@@ -403,8 +398,7 @@ wxString SCH_CONNECTION::GetNetName() const
 
 void SCH_CONNECTION::recacheName()
 {
-    m_cached_name = m_name.IsEmpty() ? wxString( wxT( "<NO NET>" ) )
-                                     : wxString( m_prefix ) << m_name << m_suffix;
+    m_cached_name = m_name.IsEmpty() ? wxString( wxT( "<NO NET>" ) ) : wxString( m_prefix ) << m_name << m_suffix;
 
     bool prepend_path = true;
 
@@ -415,9 +409,7 @@ void SCH_CONNECTION::recacheName()
     {
         switch( m_driver->Type() )
         {
-        case SCH_GLOBAL_LABEL_T:
-            prepend_path = false;
-            break;
+        case SCH_GLOBAL_LABEL_T: prepend_path = false; break;
 
         case SCH_PIN_T:
         { // Normal pins and global power pins do not need a path.  But local power pins do
@@ -427,17 +419,15 @@ void SCH_CONNECTION::recacheName()
             break;
         }
 
-        default:
-            break;
+        default: break;
         }
     }
 
     // Use aEscapeSheetNames=true so that sheets with '/' in their names have the slash
     // escaped to "{slash}". This ensures pattern matching for net classes works correctly
     // since '/' is used as the hierarchy separator.
-    m_cached_name_with_path = prepend_path
-            ? m_sheet.PathHumanReadable( true, false, true ) << m_cached_name
-            : m_cached_name;
+    m_cached_name_with_path =
+            prepend_path ? m_sheet.PathHumanReadable( true, false, true ) << m_cached_name : m_cached_name;
 }
 
 
@@ -462,7 +452,7 @@ void SCH_CONNECTION::SetSuffix( const wxString& aSuffix )
 
 void SCH_CONNECTION::AppendInfoToMsgPanel( std::vector<MSG_PANEL_ITEM>& aList ) const
 {
-    wxString msg, group_name;
+    wxString              msg, group_name;
     std::vector<wxString> group_members;
 
     aList.emplace_back( _( "Connection Name" ), UnescapeString( Name() ) );
@@ -487,7 +477,7 @@ void SCH_CONNECTION::AppendInfoToMsgPanel( std::vector<MSG_PANEL_ITEM>& aList ) 
         }
     }
 
-#if defined(DEBUG)
+#if defined( DEBUG )
     // These messages are not flagged as translatable, because they are only debug messages
 
     if( IsBus() )
@@ -499,9 +489,7 @@ void SCH_CONNECTION::AppendInfoToMsgPanel( std::vector<MSG_PANEL_ITEM>& aList ) 
     {
         UNITS_PROVIDER unitsProvider( schIUScale, EDA_UNITS::MM );
 
-        msg.Printf( wxS( "%s at %p" ),
-                    driver->GetItemDescription( &unitsProvider, false ),
-                    driver );
+        msg.Printf( wxS( "%s at %p" ), driver->GetItemDescription( &unitsProvider, false ), driver );
         aList.emplace_back( wxT( "Connection Source" ), msg );
     }
 #endif
@@ -513,7 +501,7 @@ bool SCH_CONNECTION::IsBusLabel( const wxString& aLabel )
     const wxString& unescaped = UnescapeString( aLabel );
 
     return NET_SETTINGS::ParseBusVector( unescaped, nullptr, nullptr )
-                || NET_SETTINGS::ParseBusGroup( unescaped, nullptr, nullptr );
+           || NET_SETTINGS::ParseBusGroup( unescaped, nullptr, nullptr );
 }
 
 
@@ -526,9 +514,9 @@ bool SCH_CONNECTION::MightBeBusLabel( const wxString& aLabel )
 }
 
 
-const std::vector< std::shared_ptr< SCH_CONNECTION > > SCH_CONNECTION::AllMembers() const
+const std::vector<std::shared_ptr<SCH_CONNECTION>> SCH_CONNECTION::AllMembers() const
 {
-    std::vector< std::shared_ptr< SCH_CONNECTION > > ret( m_members );
+    std::vector<std::shared_ptr<SCH_CONNECTION>> ret( m_members );
 
     for( const std::shared_ptr<SCH_CONNECTION>& member : m_members )
     {
@@ -563,7 +551,7 @@ wxString SCH_CONNECTION::PrintBusForUI( const wxString& aGroup )
     //
     for( ; i < groupLen; ++i )
     {
-        if( isSuperSubOverbar( unescaped[i] ) && i + 1 < groupLen && unescaped[i+1] == '{' )
+        if( isSuperSubOverbar( unescaped[i] ) && i + 1 < groupLen && unescaped[i + 1] == '{' )
         {
             ret += unescaped[i];
             i++;
@@ -590,11 +578,11 @@ wxString SCH_CONNECTION::PrintBusForUI( const wxString& aGroup )
 
     // Parse members
     //
-    i++;  // '{' character
+    i++; // '{' character
 
     for( ; i < groupLen; ++i )
     {
-        if( isSuperSubOverbar( unescaped[i] ) && i + 1 < groupLen && unescaped[i+1] == '{' )
+        if( isSuperSubOverbar( unescaped[i] ) && i + 1 < groupLen && unescaped[i + 1] == '{' )
         {
             ret += unescaped[i];
             i++;

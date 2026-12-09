@@ -20,10 +20,9 @@
 #include <jobs/job_gerber_export_png.h>
 
 
-NLOHMANN_JSON_SERIALIZE_ENUM( JOB_GERBER_EXPORT_PNG::UNITS,
-                              { { JOB_GERBER_EXPORT_PNG::UNITS::MM, "mm" },
-                                { JOB_GERBER_EXPORT_PNG::UNITS::INCH, "in" },
-                                { JOB_GERBER_EXPORT_PNG::UNITS::MILS, "mils" } } )
+NLOHMANN_JSON_SERIALIZE_ENUM( JOB_GERBER_EXPORT_PNG::UNITS, { { JOB_GERBER_EXPORT_PNG::UNITS::MM, "mm" },
+                                                              { JOB_GERBER_EXPORT_PNG::UNITS::INCH, "in" },
+                                                              { JOB_GERBER_EXPORT_PNG::UNITS::MILS, "mils" } } )
 
 
 JOB_GERBER_EXPORT_PNG::JOB_GERBER_EXPORT_PNG() :

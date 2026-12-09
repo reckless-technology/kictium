@@ -117,7 +117,7 @@ void SETTINGS_MANAGER::ResetToDefaults()
             std::map<std::string, nlohmann::json> fileHistories = settings->GetFileHistories();
 
             settings->Internals()->clear();
-            settings->Load();   // load from nothing (ie: load defaults)
+            settings->Load(); // load from nothing (ie: load defaults)
 
             for( const auto& [path, history] : fileHistories )
                 settings->Set( path, history );
@@ -149,8 +149,7 @@ JSON_SETTINGS* SETTINGS_MANAGER::registerSettings( JSON_SETTINGS* aSettings, boo
 
     ptr->SetManager( this );
 
-    wxLogTrace( traceSettings, wxT( "Registered new settings object <%s>" ),
-                ptr->GetFullFilename() );
+    wxLogTrace( traceSettings, wxT( "Registered new settings object <%s>" ), ptr->GetFullFilename() );
 
     if( aLoadNow )
         ptr->LoadFromFile( GetPathForSettingsFile( ptr.get() ) );
@@ -319,8 +318,11 @@ std::vector<COLOR_SETTINGS*> SETTINGS_MANAGER::GetColorSettingsList()
     for( const std::pair<const wxString, COLOR_SETTINGS*>& entry : m_color_settings )
         ret.push_back( entry.second );
 
-    std::sort( ret.begin(), ret.end(), []( COLOR_SETTINGS* a, COLOR_SETTINGS* b )
-                                       { return a->GetName() < b->GetName(); } );
+    std::sort( ret.begin(), ret.end(),
+               []( COLOR_SETTINGS* a, COLOR_SETTINGS* b )
+               {
+                   return a->GetName() < b->GetName();
+               } );
 
     return ret;
 }
@@ -334,8 +336,7 @@ COLOR_SETTINGS* SETTINGS_MANAGER::loadColorSettingsByName( const wxString& aName
 
     if( !fn.IsOk() || !fn.Exists() )
     {
-        wxLogTrace( traceSettings, wxT( "Theme file %s.json not found, falling back to user" ),
-                    aName );
+        wxLogTrace( traceSettings, wxT( "Theme file %s.json not found, falling back to user" ), aName );
         return nullptr;
     }
 
@@ -343,8 +344,7 @@ COLOR_SETTINGS* SETTINGS_MANAGER::loadColorSettingsByName( const wxString& aName
 
     if( settings->GetFilename() != aName.ToStdString() )
     {
-        wxLogTrace( traceSettings, wxT( "Warning: stored filename is actually %s, " ),
-                    settings->GetFilename() );
+        wxLogTrace( traceSettings, wxT( "Warning: stored filename is actually %s, " ), settings->GetFilename() );
     }
 
     m_color_settings[aName] = settings;
@@ -359,8 +359,8 @@ private:
     std::function<void( const wxFileName& )> m_action;
 
 public:
-    explicit JSON_DIR_TRAVERSER( std::function<void( const wxFileName& )> aAction )
-            : m_action( std::move( aAction ) )
+    explicit JSON_DIR_TRAVERSER( std::function<void( const wxFileName& )> aAction ) :
+            m_action( std::move( aAction ) )
     {
     }
 
@@ -374,10 +374,7 @@ public:
         return wxDIR_CONTINUE;
     }
 
-    wxDirTraverseResult OnDir( const wxString& dirPath [[maybe_unused]] ) override
-    {
-        return wxDIR_CONTINUE;
-    }
+    wxDirTraverseResult OnDir( const wxString& dirPath [[maybe_unused]] ) override { return wxDIR_CONTINUE; }
 };
 
 
@@ -385,8 +382,7 @@ COLOR_SETTINGS* SETTINGS_MANAGER::registerColorSettings( const wxString& aName, 
 {
     if( !m_color_settings.count( aName ) )
     {
-        COLOR_SETTINGS* colorSettings = RegisterSettings( new COLOR_SETTINGS( aName,
-                                                                              aAbsolutePath ) );
+        COLOR_SETTINGS* colorSettings = RegisterSettings( new COLOR_SETTINGS( aName, aAbsolutePath ) );
         m_color_settings[aName] = colorSettings;
     }
 
@@ -428,7 +424,7 @@ void SETTINGS_MANAGER::loadAllColorSettings()
     // Create the built-in color settings
     registerBuiltinColorSettings();
 
-    wxFileName third_party_path;
+    wxFileName         third_party_path;
     const ENV_VAR_MAP& env = Pgm().GetLocalEnvVariables();
     auto               it = env.find( ENV_VAR::GetVersionedEnvVarName( wxS( "3RD_PARTY" ) ) );
 
@@ -449,10 +445,11 @@ void SETTINGS_MANAGER::loadAllColorSettings()
     wxDir colors_dir( GetColorSettingsPath() );
 
     // Search for and load any other settings
-    JSON_DIR_TRAVERSER loader( [&]( const wxFileName& aFilename )
-                               {
-                                   registerColorSettings( aFilename.GetName() );
-                               } );
+    JSON_DIR_TRAVERSER loader(
+            [&]( const wxFileName& aFilename )
+            {
+                registerColorSettings( aFilename.GetName() );
+            } );
 
     JSON_DIR_TRAVERSER readOnlyLoader(
             [&]( const wxFileName& aFilename )
@@ -465,7 +462,7 @@ void SETTINGS_MANAGER::loadAllColorSettings()
         system_colors_dir.Traverse( readOnlyLoader );
 
     if( third_party_colors_dir.IsOpened() )
-       third_party_colors_dir.Traverse( readOnlyLoader );
+        third_party_colors_dir.Traverse( readOnlyLoader );
 
     if( colors_dir.IsOpened() )
         colors_dir.Traverse( loader );
@@ -514,30 +511,27 @@ void SETTINGS_MANAGER::SaveColorSettings( COLOR_SETTINGS* aSettings, const std::
 {
     // The passed settings should already be managed
     wxASSERT( std::find_if( m_color_settings.begin(), m_color_settings.end(),
-                            [aSettings] ( const std::pair<wxString, COLOR_SETTINGS*>& el )
+                            [aSettings]( const std::pair<wxString, COLOR_SETTINGS*>& el )
                             {
                                 return el.second->GetFilename() == aSettings->GetFilename();
-                            }
-                            ) != m_color_settings.end() );
+                            } )
+              != m_color_settings.end() );
 
     if( aSettings->IsReadOnly() )
         return;
 
     if( !aSettings->Store() )
     {
-        wxLogTrace( traceSettings, wxT( "Color scheme %s not modified; skipping save" ),
-                    aNamespace );
+        wxLogTrace( traceSettings, wxT( "Color scheme %s not modified; skipping save" ), aNamespace );
         return;
     }
 
     wxASSERT( aSettings->Contains( aNamespace ) );
 
-    wxLogTrace( traceSettings, wxT( "Saving color scheme %s, preserving %s" ),
-                aSettings->GetFilename(),
-                aNamespace );
+    wxLogTrace( traceSettings, wxT( "Saving color scheme %s, preserving %s" ), aSettings->GetFilename(), aNamespace );
 
     std::optional<nlohmann::json> backup = aSettings->GetJson( aNamespace );
-    wxString path = GetColorSettingsPath();
+    wxString                      path = GetColorSettingsPath();
 
     aSettings->LoadFromFile( path );
 
@@ -556,8 +550,7 @@ wxString SETTINGS_MANAGER::GetPathForSettingsFile( JSON_SETTINGS* aSettings )
 
     switch( aSettings->GetLocation() )
     {
-    case SETTINGS_LOC::USER:
-        return PATHS::GetUserSettingsPath();
+    case SETTINGS_LOC::USER: return PATHS::GetUserSettingsPath();
 
     case SETTINGS_LOC::PROJECT:
         // Prj() is the active project, which during a switch may not own aSettings.
@@ -567,17 +560,13 @@ wxString SETTINGS_MANAGER::GetPathForSettingsFile( JSON_SETTINGS* aSettings )
         // TODO: MDI support
         return Prj().GetProjectPath();
 
-    case SETTINGS_LOC::COLORS:
-        return GetColorSettingsPath();
+    case SETTINGS_LOC::COLORS: return GetColorSettingsPath();
 
-    case SETTINGS_LOC::TOOLBARS:
-        return GetToolbarSettingsPath();
+    case SETTINGS_LOC::TOOLBARS: return GetToolbarSettingsPath();
 
-    case SETTINGS_LOC::NONE:
-        return "";
+    case SETTINGS_LOC::NONE: return "";
 
-    default:
-        wxASSERT_MSG( false, wxT( "Unknown settings location!" ) );
+    default: wxASSERT_MSG( false, wxT( "Unknown settings location!" ) );
     }
 
     return "";
@@ -639,8 +628,9 @@ public:
     {
         wxFileName file( aSrcFilePath );
 
-        if( !m_migrateTables && ( file.GetName() == FILEEXT::SymbolLibraryTableFileName ||
-                                  file.GetName() == FILEEXT::FootprintLibraryTableFileName ) )
+        if( !m_migrateTables
+            && ( file.GetName() == FILEEXT::SymbolLibraryTableFileName
+                 || file.GetName() == FILEEXT::FootprintLibraryTableFileName ) )
         {
             return wxDIR_CONTINUE;
         }
@@ -669,8 +659,7 @@ public:
         wxFileName dir( dirPath );
 
         // Whitelist of directories to migrate
-        if( dir.GetName() == wxS( "colors" ) ||
-            dir.GetName() == wxS( "3d" ) )
+        if( dir.GetName() == wxS( "colors" ) || dir.GetName() == wxS( "3d" ) )
         {
             dir = mapToDestination( wxFileName::DirName( dirPath ), true );
 
@@ -786,7 +775,7 @@ bool SETTINGS_MANAGER::MigrateFromPreviousVersion( const wxString& aSourcePath, 
 
     // TODO(JE) library tables - move library table migration out of here probably
     MIGRATION_TRAVERSER traverser( aSourcePath, path.GetFullPath(), m_migrateLibraryTables );
-    wxDir source_dir( aSourcePath );
+    wxDir               source_dir( aSourcePath );
 
     source_dir.Traverse( traverser );
 
@@ -874,8 +863,7 @@ std::vector<wxFileName> SETTINGS_MANAGER::GetPreviousVersionBasePaths()
 
     // If the env override is set, also check the default paths
     if( PATHS::GetLocationOverride( wxT( "KICAD_CONFIG_HOME" ), nullptr ) )
-        base_paths.emplace_back( wxFileName( PATHS::CalculateUserSettingsPath( false, false ),
-                                             wxS( "" ) ) );
+        base_paths.emplace_back( wxFileName( PATHS::CalculateUserSettingsPath( false, false ), wxS( "" ) ) );
 
 #ifdef __WXGTK__
     // When running inside FlatPak, KIPLATFORM::ENV::GetUserConfigPath() will return a sandboxed
@@ -926,24 +914,23 @@ bool SETTINGS_MANAGER::GetPreviousVersionPaths( const std::vector<wxFileName>& a
     const size_t ownBaseCount = base_paths.size();
     base_paths.insert( base_paths.end(), aImportBasePaths.begin(), aImportBasePaths.end() );
 
-    wxString subdir;
+    wxString           subdir;
     const std::string& mine = aMyVersion;
 
-    auto check_dir =
-            [&] ( const wxString& aSubDir )
-            {
-                // Only older versions are valid for migration
-                if( compareVersions( aSubDir.ToStdString(), mine ) <= 0 )
-                {
-                    wxString sub_path = dir.GetNameWithSep() + aSubDir;
+    auto check_dir = [&]( const wxString& aSubDir )
+    {
+        // Only older versions are valid for migration
+        if( compareVersions( aSubDir.ToStdString(), mine ) <= 0 )
+        {
+            wxString sub_path = dir.GetNameWithSep() + aSubDir;
 
-                    if( IsSettingsPathValid( sub_path ) )
-                    {
-                        aPaths->push_back( sub_path );
-                        wxLogTrace( traceSettings, wxT( "GetPreviousVersionName: %s is valid" ), sub_path );
-                    }
-                }
-            };
+            if( IsSettingsPathValid( sub_path ) )
+            {
+                aPaths->push_back( sub_path );
+                wxLogTrace( traceSettings, wxT( "GetPreviousVersionName: %s is valid" ), sub_path );
+            }
+        }
+    };
 
     std::set<wxString> checkedPaths;
 
@@ -964,8 +951,7 @@ bool SETTINGS_MANAGER::GetPreviousVersionPaths( const std::vector<wxFileName>& a
             continue;
         }
 
-        wxLogTrace( traceSettings, wxT( "GetPreviousVersionName: checking base path %s" ),
-                    base_path.GetFullPath() );
+        wxLogTrace( traceSettings, wxT( "GetPreviousVersionName: checking base path %s" ), base_path.GetFullPath() );
 
         if( dir.GetFirst( &subdir, wxEmptyString, wxDIR_DIRS ) )
         {
@@ -982,8 +968,7 @@ bool SETTINGS_MANAGER::GetPreviousVersionPaths( const std::vector<wxFileName>& a
         // If we didn't find one yet, check for legacy settings without a version directory
         if( IsSettingsPathValid( dir.GetNameWithSep() ) )
         {
-            wxLogTrace( traceSettings,
-                        wxT( "GetPreviousVersionName: root path %s is valid" ), dir.GetName() );
+            wxLogTrace( traceSettings, wxT( "GetPreviousVersionName: root path %s is valid" ), dir.GetName() );
             aPaths->push_back( dir.GetName() );
         }
     }
@@ -1002,7 +987,7 @@ bool SETTINGS_MANAGER::GetPreviousVersionPaths( const std::vector<wxFileName>& a
     std::erase_if( *aPaths,
                    []( const wxString& aPath ) -> bool
                    {
-                       wxFileName fulldir = wxFileName::DirName( aPath );
+                       wxFileName           fulldir = wxFileName::DirName( aPath );
                        const wxArrayString& dirs = fulldir.GetDirs();
 
                        if( dirs.empty() || !fulldir.IsDirReadable() )
@@ -1014,7 +999,7 @@ bool SETTINGS_MANAGER::GetPreviousVersionPaths( const std::vector<wxFileName>& a
                            return true;
 
                        return false;
-                    } );
+                   } );
 
     std::sort( aPaths->begin(), aPaths->end(),
                [&]( const wxString& a, const wxString& b ) -> bool
@@ -1071,8 +1056,7 @@ wxString SETTINGS_MANAGER::GetColorSettingsPath()
     {
         if( !wxMkdir( path.GetPath() ) )
         {
-            wxLogTrace( traceSettings,
-                        wxT( "GetColorSettingsPath(): Path %s missing and could not be created!" ),
+            wxLogTrace( traceSettings, wxT( "GetColorSettingsPath(): Path %s missing and could not be created!" ),
                         path.GetPath() );
         }
     }
@@ -1092,8 +1076,7 @@ wxString SETTINGS_MANAGER::GetToolbarSettingsPath()
     {
         if( !wxMkdir( path.GetPath() ) )
         {
-            wxLogTrace( traceSettings,
-                        wxT( "GetToolbarSettingsPath(): Path %s missing and could not be created!" ),
+            wxLogTrace( traceSettings, wxT( "GetToolbarSettingsPath(): Path %s missing and could not be created!" ),
                         path.GetPath() );
         }
     }
@@ -1118,8 +1101,7 @@ int SETTINGS_MANAGER::compareVersions( const std::string& aFirst, const std::str
 
     if( !extractVersion( aFirst, &a_maj, &a_min ) || !extractVersion( aSecond, &b_maj, &b_min ) )
     {
-        wxLogTrace( traceSettings, wxT( "compareSettingsVersions: bad input (%s, %s)" ),
-                    aFirst, aSecond );
+        wxLogTrace( traceSettings, wxT( "compareSettingsVersions: bad input (%s, %s)" ), aFirst, aSecond );
         return -1;
     }
 
@@ -1455,8 +1437,8 @@ bool SETTINGS_MANAGER::IsProjectOpen() const
 
 bool SETTINGS_MANAGER::IsProjectOpenNotDummy() const
 {
-    return m_projects.size() > 1 || ( m_projects.size() == 1
-                                          && !m_projects.begin()->second->GetProjectFullName().IsEmpty() );
+    return m_projects.size() > 1
+           || ( m_projects.size() == 1 && !m_projects.begin()->second->GetProjectFullName().IsEmpty() );
 }
 
 
@@ -1470,11 +1452,9 @@ void SETTINGS_MANAGER::SyncGlobalFieldNameTemplatesToProjects()
         projectFile->m_TemplateFieldNames.DeleteFieldNameTemplates( TEMPLATES::SCOPE::GLOBAL );
 
         for( const TEMPLATE_FIELDNAME& fieldName :
-             m_common_settings->m_FieldNameTemplates.GetTemplateFieldNames(
-                     TEMPLATES::SCOPE::GLOBAL ) )
+             m_common_settings->m_FieldNameTemplates.GetTemplateFieldNames( TEMPLATES::SCOPE::GLOBAL ) )
         {
-            projectFile->m_TemplateFieldNames.AddTemplateFieldName(
-                    fieldName, TEMPLATES::SCOPE::GLOBAL );
+            projectFile->m_TemplateFieldNames.AddTemplateFieldName( fieldName, TEMPLATES::SCOPE::GLOBAL );
         }
     }
 }
@@ -1520,7 +1500,7 @@ bool SETTINGS_MANAGER::SaveProject( const wxString& aFullPath, PROJECT* aProject
     if( !m_project_files.count( path ) )
         return false;
 
-    PROJECT_FILE* project     = m_project_files.at( path );
+    PROJECT_FILE* project = m_project_files.at( path );
     wxString      projectPath = aProject->GetProjectPath();
 
     // Local settings are best efforts; don't report errors
@@ -1607,7 +1587,7 @@ bool SETTINGS_MANAGER::SaveProjectCopy( const wxString& aFullPath, PROJECT* aPro
 bool SETTINGS_MANAGER::loadProjectFile( PROJECT& aProject )
 {
     wxFileName fullFn( aProject.GetProjectFullName() );
-    wxString fn( fullFn.GetName() );
+    wxString   fn( fullFn.GetName() );
 
     PROJECT_FILE* file = RegisterSettings( new PROJECT_FILE( fn ), false );
 
@@ -1644,7 +1624,7 @@ bool SETTINGS_MANAGER::unloadProjectFile( PROJECT* aProject, bool aSave )
     auto it = std::find_if( m_settings.begin(), m_settings.end(),
                             [&file]( const std::unique_ptr<JSON_SETTINGS>& aPtr )
                             {
-                              return aPtr.get() == file;
+                                return aPtr.get() == file;
                             } );
 
     if( it != m_settings.end() )
@@ -1723,7 +1703,7 @@ wxString SETTINGS_MANAGER::GetProjectBackupsPath() const
 
 wxString SETTINGS_MANAGER::GetBackupRootForProject( const PROJECT* aProject ) const
 {
-    const PROJECT& project = resolveProject( aProject );
+    const PROJECT&  project = resolveProject( aProject );
     BACKUP_LOCATION location = GetCommonSettings()->m_Backup.location;
 
     if( location == BACKUP_LOCATION::PROJECT_DIR )
@@ -1743,7 +1723,7 @@ wxString SETTINGS_MANAGER::GetBackupRootForProject( const PROJECT* aProject ) co
 
 wxString SETTINGS_MANAGER::GetLocalHistoryDirForProject( const PROJECT* aProject ) const
 {
-    const PROJECT& project = resolveProject( aProject );
+    const PROJECT&  project = resolveProject( aProject );
     BACKUP_LOCATION location = GetCommonSettings()->m_Backup.location;
 
     if( location == BACKUP_LOCATION::PROJECT_DIR )
@@ -1780,7 +1760,7 @@ wxString SETTINGS_MANAGER::GetLocalHistoryDirForPath( const wxString& aProjectPa
 
 wxString SETTINGS_MANAGER::GetAutosaveRootForProject( const PROJECT* aProject ) const
 {
-    const PROJECT& project = resolveProject( aProject );
+    const PROJECT&  project = resolveProject( aProject );
     BACKUP_LOCATION location = GetCommonSettings()->m_Backup.location;
 
     if( location == BACKUP_LOCATION::PROJECT_DIR )
@@ -1805,8 +1785,8 @@ bool SETTINGS_MANAGER::BackupProject( REPORTER& aReporter, wxFileName& aTarget )
 {
     wxDateTime timestamp = wxDateTime::Now();
 
-    wxString fileName = wxString::Format( wxT( "%s-%s" ), Prj().GetProjectName(),
-                                          timestamp.Format( backupDateTimeFormat ) );
+    wxString fileName =
+            wxString::Format( wxT( "%s-%s" ), Prj().GetProjectName(), timestamp.Format( backupDateTimeFormat ) );
 
     if( !aTarget.IsOk() )
     {
@@ -1817,15 +1797,13 @@ bool SETTINGS_MANAGER::BackupProject( REPORTER& aReporter, wxFileName& aTarget )
 
     if( !aTarget.DirExists() && !PATHS::EnsurePathExists( aTarget.GetPath() ) )
     {
-        wxLogTrace( traceSettings, wxT( "Could not create project backup path %s" ),
-                    aTarget.GetPath() );
+        wxLogTrace( traceSettings, wxT( "Could not create project backup path %s" ), aTarget.GetPath() );
         return false;
     }
 
     if( !aTarget.IsDirWritable() )
     {
-        wxLogTrace( traceSettings, wxT( "Backup directory %s is not writable" ),
-                    aTarget.GetPath() );
+        wxLogTrace( traceSettings, wxT( "Backup directory %s is not writable" ), aTarget.GetPath() );
         return false;
     }
 
@@ -1838,8 +1816,7 @@ bool SETTINGS_MANAGER::BackupProject( REPORTER& aReporter, wxFileName& aTarget )
 class VECTOR_INSERT_TRAVERSER : public wxDirTraverser
 {
 public:
-    VECTOR_INSERT_TRAVERSER( std::vector<wxString>& aVec,
-                             std::function<bool( const wxString& )> aCond ) :
+    VECTOR_INSERT_TRAVERSER( std::vector<wxString>& aVec, std::function<bool( const wxString& )> aCond ) :
             m_files( aVec ),
             m_condition( std::move( aCond ) )
     {
@@ -1853,10 +1830,7 @@ public:
         return wxDIR_CONTINUE;
     }
 
-    wxDirTraverseResult OnDir( const wxString& aDirName [[maybe_unused]] ) override
-    {
-        return wxDIR_CONTINUE;
-    }
+    wxDirTraverseResult OnDir( const wxString& aDirName [[maybe_unused]] ) override { return wxDIR_CONTINUE; }
 
 private:
     std::vector<wxString>& m_files;
@@ -1880,15 +1854,14 @@ bool SETTINGS_MANAGER::TriggerBackupIfNeeded( REPORTER& aReporter ) const
 
     wxString prefix = Prj().GetProjectName() + '-';
 
-    auto modTime =
-            [&prefix]( const wxString& aFile )
-            {
-                wxDateTime dt;
-                wxString fn( wxFileName( aFile ).GetName() );
-                fn.Replace( prefix, wxS( "" ) );
-                dt.ParseFormat( fn, backupDateTimeFormat );
-                return dt;
-            };
+    auto modTime = [&prefix]( const wxString& aFile )
+    {
+        wxDateTime dt;
+        wxString   fn( wxFileName( aFile ).GetName() );
+        fn.Replace( prefix, wxS( "" ) );
+        dt.ParseFormat( fn, backupDateTimeFormat );
+        return dt;
+    };
 
     if( Prj().GetProjectFullName().IsEmpty() )
         return true;
@@ -1899,8 +1872,7 @@ bool SETTINGS_MANAGER::TriggerBackupIfNeeded( REPORTER& aReporter ) const
     // directories may not yet have been created.
     if( !PATHS::EnsurePathExists( backupPath ) )
     {
-        wxLogTrace( traceSettings, wxT( "Could not create backups path %s!  Skipping backup" ),
-                    backupPath );
+        wxLogTrace( traceSettings, wxT( "Could not create backups path %s!  Skipping backup" ), backupPath );
         return false;
     }
 
@@ -1910,8 +1882,7 @@ bool SETTINGS_MANAGER::TriggerBackupIfNeeded( REPORTER& aReporter ) const
     // on the user data path; in PROJECT_DIR mode it gates on the project tree.
     if( !backupRoot.IsDirWritable() )
     {
-        wxLogTrace( traceSettings, wxT( "Backup directory %s is not writable!  Skipping backup" ),
-                    backupPath );
+        wxLogTrace( traceSettings, wxT( "Backup directory %s is not writable!  Skipping backup" ), backupPath );
         return true;
     }
 
@@ -1926,10 +1897,10 @@ bool SETTINGS_MANAGER::TriggerBackupIfNeeded( REPORTER& aReporter ) const
     std::vector<wxString> files;
 
     VECTOR_INSERT_TRAVERSER traverser( files,
-            [&modTime]( const wxString& aFile )
-            {
-                return modTime( aFile ).IsValid();
-            } );
+                                       [&modTime]( const wxString& aFile )
+                                       {
+                                           return modTime( aFile ).IsValid();
+                                       } );
 
     dir.Traverse( traverser, wxT( "*.zip" ) );
 
@@ -1937,7 +1908,7 @@ bool SETTINGS_MANAGER::TriggerBackupIfNeeded( REPORTER& aReporter ) const
     std::sort( files.begin(), files.end(),
                [&]( const wxString& aFirst, const wxString& aSecond ) -> bool
                {
-                   wxDateTime first  = modTime( aFirst );
+                   wxDateTime first = modTime( aFirst );
                    wxDateTime second = modTime( aSecond );
 
                    return first.GetTicks() > second.GetTicks();
@@ -1959,7 +1930,7 @@ bool SETTINGS_MANAGER::TriggerBackupIfNeeded( REPORTER& aReporter ) const
 
     // Backup
     wxFileName target;
-    bool backupSuccessful = BackupProject( aReporter, target );
+    bool       backupSuccessful = BackupProject( aReporter, target );
 
     if( !backupSuccessful )
         return false;
@@ -1968,8 +1939,7 @@ bool SETTINGS_MANAGER::TriggerBackupIfNeeded( REPORTER& aReporter ) const
     files.insert( files.begin(), target.GetFullPath() );
 
     // Are there any changes since the last backup?
-    if( files.size() >= 2
-        && PROJECT_ARCHIVER::AreZipArchivesIdentical( files[0], files[1], aReporter ) )
+    if( files.size() >= 2 && PROJECT_ARCHIVER::AreZipArchivesIdentical( files[0], files[1], aReporter ) )
     {
         wxRemoveFile( files[0] );
         return true;

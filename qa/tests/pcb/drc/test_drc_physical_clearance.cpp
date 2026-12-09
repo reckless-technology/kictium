@@ -29,16 +29,14 @@
 
 struct DRC_PHYSICAL_CLEARANCE_TEST_FIXTURE
 {
-    DRC_PHYSICAL_CLEARANCE_TEST_FIXTURE()
-    { }
+    DRC_PHYSICAL_CLEARANCE_TEST_FIXTURE() {}
 
     SETTINGS_MANAGER       m_settingsManager;
     std::unique_ptr<BOARD> m_board;
 };
 
 
-BOOST_FIXTURE_TEST_CASE( DRCPhysicalClearanceNotInflatedByConditionalRules,
-                          DRC_PHYSICAL_CLEARANCE_TEST_FIXTURE )
+BOOST_FIXTURE_TEST_CASE( DRCPhysicalClearanceNotInflatedByConditionalRules, DRC_PHYSICAL_CLEARANCE_TEST_FIXTURE )
 {
     // Regression test for issue 22996.
     //
@@ -62,7 +60,8 @@ BOOST_FIXTURE_TEST_CASE( DRCPhysicalClearanceNotInflatedByConditionalRules,
     bds.m_DRCSeverities[DRCE_LIB_FOOTPRINT_MISMATCH] = SEVERITY::RPT_SEVERITY_IGNORE;
 
     bds.m_DRCEngine->SetViolationHandler(
-            [&]( const std::shared_ptr<DRC_ITEM>& aItem [[maybe_unused]], const VECTOR2I& aPos [[maybe_unused]], int aLayer [[maybe_unused]],
+            [&]( const std::shared_ptr<DRC_ITEM>& aItem [[maybe_unused]], const VECTOR2I& aPos [[maybe_unused]],
+                 int                                       aLayer [[maybe_unused]],
                  const std::function<void( PCB_MARKER* )>& aPathGenerator [[maybe_unused]] )
             {
             } );

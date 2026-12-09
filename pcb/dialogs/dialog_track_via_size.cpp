@@ -35,13 +35,12 @@
 
 const int minSize = (int) ( 0.01 * pcbIUScale.IU_PER_MM );
 
-DIALOG_TRACK_VIA_SIZE::DIALOG_TRACK_VIA_SIZE( EDA_DRAW_FRAME* aParent,
-                                              BOARD_DESIGN_SETTINGS& aSettings ) :
-    DIALOG_TRACK_VIA_SIZE_BASE( aParent ),
-    m_trackWidth( aParent, m_trackWidthLabel, m_trackWidthText, m_trackWidthUnits, minSize ),
-    m_viaDiameter( aParent, m_viaDiameterLabel, m_viaDiameterText, m_viaDiameterUnits, minSize ),
-    m_viaDrill( aParent, m_viaDrillLabel, m_viaDrillText, m_viaDrillUnits, minSize ),
-    m_settings( aSettings )
+DIALOG_TRACK_VIA_SIZE::DIALOG_TRACK_VIA_SIZE( EDA_DRAW_FRAME* aParent, BOARD_DESIGN_SETTINGS& aSettings ) :
+        DIALOG_TRACK_VIA_SIZE_BASE( aParent ),
+        m_trackWidth( aParent, m_trackWidthLabel, m_trackWidthText, m_trackWidthUnits, minSize ),
+        m_viaDiameter( aParent, m_viaDiameterLabel, m_viaDiameterText, m_viaDiameterUnits, minSize ),
+        m_viaDrill( aParent, m_viaDrillLabel, m_viaDrillText, m_viaDrillUnits, minSize ),
+        m_settings( aSettings )
 {
     SetupStandardButtons();
 
@@ -59,8 +58,8 @@ bool DIALOG_TRACK_VIA_SIZE::TransferDataFromWindow()
     std::optional<int> viaDrill = m_viaDrill.GetIntValue();
 
     if( std::optional<PCB_VIA::VIA_PARAMETER_ERROR> error =
-                PCB_VIA::ValidateViaParameters( viaDiameter, viaDrill, std::nullopt, std::nullopt,
-                                                std::nullopt, std::nullopt, std::nullopt, // secondary drill
+                PCB_VIA::ValidateViaParameters( viaDiameter, viaDrill, std::nullopt, std::nullopt, std::nullopt,
+                                                std::nullopt, std::nullopt,               // secondary drill
                                                 std::nullopt, std::nullopt, std::nullopt, // tertiary drill
                                                 0 ) )
     {
@@ -95,4 +94,3 @@ bool DIALOG_TRACK_VIA_SIZE::TransferDataToWindow()
 
     return true;
 }
-

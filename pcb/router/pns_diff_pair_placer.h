@@ -34,7 +34,8 @@
 
 #include "pns_placement_algo.h"
 
-namespace PNS {
+namespace PNS
+{
 
 class ROUTER;
 class SHOVE;
@@ -55,8 +56,8 @@ public:
     DIFF_PAIR_PLACER( ROUTER* aRouter );
     ~DIFF_PAIR_PLACER();
 
-    bool FindDpPrimitivePair( NODE* aWorld, const VECTOR2I& aP, ITEM* aItem,
-                                     DP_PRIMITIVE_PAIR& aPair, wxString* aErrorMsg = nullptr );
+    bool FindDpPrimitivePair( NODE* aWorld, const VECTOR2I& aP, ITEM* aItem, DP_PRIMITIVE_PAIR& aPair,
+                              wxString* aErrorMsg = nullptr );
 
     /**
      * Start routing a single track at point aP, taking item aStartItem as anchor (unless NULL).
@@ -106,19 +107,13 @@ public:
     /**
      * Return the current start of the line being placed.
      */
-    const VECTOR2I& CurrentStart() const override
-    {
-        return m_currentStart;
-    }
+    const VECTOR2I& CurrentStart() const override { return m_currentStart; }
 
     /**
      * Return the current end of the line being placed. It may not be equal to the cursor
      * position due to collisions.
      */
-    const VECTOR2I& CurrentEnd() const override
-    {
-        return m_currentEnd;
-    }
+    const VECTOR2I& CurrentEnd() const override { return m_currentEnd; }
 
     /**
      * Return the net of currently routed track.
@@ -128,10 +123,7 @@ public:
     /**
      * Return the layer of currently routed track.
      */
-    int CurrentLayer() const override
-    {
-        return m_currentLayer;
-    }
+    int CurrentLayer() const override { return m_currentLayer; }
 
     /**
      * Return the most recent world state.
@@ -157,10 +149,10 @@ public:
     void GetModifiedNets( std::vector<NET_HANDLE>& aNets ) const override;
 
     const DIFF_PAIR CurrentTrace() const { return m_currentTrace; }
-  
+
 
 private:
-    static constexpr int DP_DEFAULT_GAP_EPSILON = 1000;
+    static constexpr int    DP_DEFAULT_GAP_EPSILON = 1000;
     static constexpr double DP_CPR_SWITCH_POSTURE_RATIO = 10.0;
 
     int viaGap() const;
@@ -192,7 +184,7 @@ private:
     /**
      * Initialize placement of a new line with given parameters.
      */
-    void initPlacement( );
+    void initPlacement();
 
     /**
      * Set preferred direction of the very first track segment to be laid.
@@ -209,24 +201,24 @@ private:
     bool rhWalkOnly( const VECTOR2I& aP );
 
     /// route step, shove mode
-    bool rhShoveOnly ( const VECTOR2I& aP );
+    bool rhShoveOnly( const VECTOR2I& aP );
 
     /// route step, mark obstacles mode
     bool rhMarkObstacles( const VECTOR2I& aP );
 
-    const VIA makeVia ( const VECTOR2I& aP, NET_HANDLE aNet );
+    const VIA makeVia( const VECTOR2I& aP, NET_HANDLE aNet );
 
-    bool attemptWalk( NODE* aNode, DIFF_PAIR* aCurrent, DIFF_PAIR& aWalk, bool aPFirst,
-                      bool aWindCw, bool aSolidsOnly );
-    bool propagateDpHeadForces ( const VECTOR2I& aP, VECTOR2I& aNewP );
+    bool attemptWalk( NODE* aNode, DIFF_PAIR* aCurrent, DIFF_PAIR& aWalk, bool aPFirst, bool aWindCw,
+                      bool aSolidsOnly );
+    bool propagateDpHeadForces( const VECTOR2I& aP, VECTOR2I& aNewP );
 
-    bool findDpEndingPrimitives( NODE* aWorld, const VECTOR2I& aP, ITEM* aStartItem,
-                                            DP_PRIMITIVE_PAIR& aPair, wxString* aErrorMsg );
+    bool findDpEndingPrimitives( NODE* aWorld, const VECTOR2I& aP, ITEM* aStartItem, DP_PRIMITIVE_PAIR& aPair,
+                                 wxString* aErrorMsg );
 
-    bool findDpMidtraceIntersection( NODE* aWorld, const VECTOR2I& aP,
-                                                   ITEM* aStartItem, DP_PRIMITIVE_PAIR& aPair,
-                                                   wxString* aErrorMsg );
-    enum State {
+    bool findDpMidtraceIntersection( NODE* aWorld, const VECTOR2I& aP, ITEM* aStartItem, DP_PRIMITIVE_PAIR& aPair,
+                                     wxString* aErrorMsg );
+    enum State
+    {
         RT_START = 0,
         RT_ROUTE = 1,
         RT_FINISH = 2
@@ -241,7 +233,7 @@ private:
 
     NET_HANDLE m_netP, m_netN;
 
-    DP_PRIMITIVE_PAIR m_start;
+    DP_PRIMITIVE_PAIR                m_start;
     std::optional<DP_PRIMITIVE_PAIR> m_prevPair;
 
     /// current algorithm iteration
@@ -283,10 +275,10 @@ private:
     bool m_orthoMode;
     bool m_snapOnTarget;
 
-    VECTOR2I m_currentEnd, m_currentStart;
-    DIFF_PAIR m_currentTrace;
+    VECTOR2I                         m_currentEnd, m_currentStart;
+    DIFF_PAIR                        m_currentTrace;
     std::optional<DP_PRIMITIVE_PAIR> m_target;
-    bool m_currentTraceOk;
+    bool                             m_currentTraceOk;
 
     ITEM* m_currentEndItem;
 
@@ -294,6 +286,6 @@ private:
     bool m_hasFixedAnything;
 };
 
-}
+} // namespace PNS
 
-#endif    // __PNS_LINE_PLACER_H
+#endif // __PNS_LINE_PLACER_H

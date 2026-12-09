@@ -26,7 +26,8 @@
 
 class PCB_DISPLAY_OPTIONS;
 
-namespace KIGFX {
+namespace KIGFX
+{
 
 class PCB_VIEW : public VIEW
 {
@@ -48,8 +49,7 @@ public:
     /**
      * Sets the KIGFX::REPAINT on all items matching \a aTypes which intersect \a aStaleAreas.
      */
-    void UpdateCollidingItems( const std::vector<BOX2I>& aStaleAreas,
-                               std::initializer_list<KICAD_T> aTypes );
+    void UpdateCollidingItems( const std::vector<BOX2I>& aStaleAreas, std::initializer_list<KICAD_T> aTypes );
 
     void UpdateDisplayOptions( const PCB_DISPLAY_OPTIONS& aOptions );
 
@@ -70,4 +70,4 @@ private:
     int m_stackActiveLayer = -1; ///< see SetStackActiveLayer(); a negative value is none
 };
 
-}
+} // namespace KIGFX

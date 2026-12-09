@@ -30,10 +30,11 @@ class GERBVIEW_FRAME;
  */
 class DIALOG_MAP_GERBER_LAYERS_TO_PCB : public DIALOG_MAP_GERBER_LAYERS_TO_PCB_BASE
 {
-public: DIALOG_MAP_GERBER_LAYERS_TO_PCB( GERBVIEW_FRAME* parent );
+public:
+    DIALOG_MAP_GERBER_LAYERS_TO_PCB( GERBVIEW_FRAME* parent );
     ~DIALOG_MAP_GERBER_LAYERS_TO_PCB() {};
 
-    int* GetLayersLookUpTable() { return m_layersLookUpTable; }
+    int*       GetLayersLookUpTable() { return m_layersLookUpTable; }
     static int GetCopperLayersCount() { return m_exportBoardCopperLayersCount; }
 
 protected:
@@ -113,13 +114,12 @@ private:
 
 private:
     GERBVIEW_FRAME* m_Parent;
-    int             m_gerberActiveLayersCount;             // Number of initialized Gerber layers
+    int             m_gerberActiveLayersCount; // Number of initialized Gerber layers
     static int      m_exportBoardCopperLayersCount;
 
     // Indexes Gerber layers to PCB file layers; the last value in table is the number of
     // copper layers.
-    int             m_layersLookUpTable[ GERBER_DRAWLAYERS_COUNT ];
-    int             m_buttonTable[ int(GERBER_DRAWLAYERS_COUNT) + 1 ];
-    wxStaticText*   m_layersList[ int(GERBER_DRAWLAYERS_COUNT) + 1 ];
+    int           m_layersLookUpTable[GERBER_DRAWLAYERS_COUNT];
+    int           m_buttonTable[int( GERBER_DRAWLAYERS_COUNT ) + 1];
+    wxStaticText* m_layersList[int( GERBER_DRAWLAYERS_COUNT ) + 1];
 };
-

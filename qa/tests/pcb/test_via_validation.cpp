@@ -36,8 +36,8 @@ BOOST_AUTO_TEST_CASE( WellFormedViaPasses )
 
     // Still clean when the endpoints are checked against a real two-layer stack.
     auto inStack = PCB_VIA::ValidateViaParameters( pcbIUScale.mmToIU( 0.8 ), pcbIUScale.mmToIU( 0.4 ), F_Cu, B_Cu,
-                                                   std::nullopt, std::nullopt, std::nullopt, std::nullopt,
-                                                   std::nullopt, std::nullopt, 2 );
+                                                   std::nullopt, std::nullopt, std::nullopt, std::nullopt, std::nullopt,
+                                                   std::nullopt, 2 );
 
     BOOST_CHECK( !inStack.has_value() );
 }
@@ -102,8 +102,8 @@ BOOST_AUTO_TEST_CASE( CoincidentLayersFail )
 // Non-copper endpoints and endpoints outside the board stack are rejected.
 BOOST_AUTO_TEST_CASE( InvalidLayersFail )
 {
-    auto nonCopper = PCB_VIA::ValidateViaParameters( pcbIUScale.mmToIU( 0.8 ), pcbIUScale.mmToIU( 0.4 ), F_Cu,
-                                                     F_SilkS );
+    auto nonCopper =
+            PCB_VIA::ValidateViaParameters( pcbIUScale.mmToIU( 0.8 ), pcbIUScale.mmToIU( 0.4 ), F_Cu, F_SilkS );
 
     BOOST_REQUIRE( nonCopper.has_value() );
     BOOST_CHECK( nonCopper->m_Field == FIELD::END_LAYER );
@@ -127,9 +127,9 @@ BOOST_AUTO_TEST_CASE( BackdrillSizeIsValidated )
     BOOST_REQUIRE( tooSmall.has_value() );
     BOOST_CHECK( tooSmall->m_Field == FIELD::SECONDARY_DRILL );
 
-    auto tertiaryTooSmall = PCB_VIA::ValidateViaParameters( pcbIUScale.mmToIU( 0.8 ), pcbIUScale.mmToIU( 0.4 ),
-                                                            F_Cu, B_Cu, std::nullopt, std::nullopt, std::nullopt,
-                                                            pcbIUScale.mmToIU( 0.3 ) );
+    auto tertiaryTooSmall =
+            PCB_VIA::ValidateViaParameters( pcbIUScale.mmToIU( 0.8 ), pcbIUScale.mmToIU( 0.4 ), F_Cu, B_Cu,
+                                            std::nullopt, std::nullopt, std::nullopt, pcbIUScale.mmToIU( 0.3 ) );
 
     BOOST_REQUIRE( tertiaryTooSmall.has_value() );
     BOOST_CHECK( tertiaryTooSmall->m_Field == FIELD::TERTIARY_DRILL );
@@ -144,27 +144,27 @@ BOOST_AUTO_TEST_CASE( BackdrillSizeIsValidated )
 // Backdrill start and end layers get the same copper-layer checks as the primary span.
 BOOST_AUTO_TEST_CASE( BackdrillLayersAreValidated )
 {
-    auto secondaryStart = PCB_VIA::ValidateViaParameters( pcbIUScale.mmToIU( 0.8 ), pcbIUScale.mmToIU( 0.4 ),
-                                                          F_Cu, B_Cu, pcbIUScale.mmToIU( 0.5 ), F_SilkS );
+    auto secondaryStart = PCB_VIA::ValidateViaParameters( pcbIUScale.mmToIU( 0.8 ), pcbIUScale.mmToIU( 0.4 ), F_Cu,
+                                                          B_Cu, pcbIUScale.mmToIU( 0.5 ), F_SilkS );
 
     BOOST_REQUIRE( secondaryStart.has_value() );
     BOOST_CHECK( secondaryStart->m_Field == FIELD::SECONDARY_START_LAYER );
 
-    auto secondaryEnd = PCB_VIA::ValidateViaParameters( pcbIUScale.mmToIU( 0.8 ), pcbIUScale.mmToIU( 0.4 ),
-                                                        F_Cu, B_Cu, pcbIUScale.mmToIU( 0.5 ), F_Cu, F_SilkS );
+    auto secondaryEnd = PCB_VIA::ValidateViaParameters( pcbIUScale.mmToIU( 0.8 ), pcbIUScale.mmToIU( 0.4 ), F_Cu, B_Cu,
+                                                        pcbIUScale.mmToIU( 0.5 ), F_Cu, F_SilkS );
 
     BOOST_REQUIRE( secondaryEnd.has_value() );
     BOOST_CHECK( secondaryEnd->m_Field == FIELD::SECONDARY_END_LAYER );
 
-    auto tertiaryStart = PCB_VIA::ValidateViaParameters( pcbIUScale.mmToIU( 0.8 ), pcbIUScale.mmToIU( 0.4 ),
-                                                         F_Cu, B_Cu, std::nullopt, std::nullopt, std::nullopt,
+    auto tertiaryStart = PCB_VIA::ValidateViaParameters( pcbIUScale.mmToIU( 0.8 ), pcbIUScale.mmToIU( 0.4 ), F_Cu, B_Cu,
+                                                         std::nullopt, std::nullopt, std::nullopt,
                                                          pcbIUScale.mmToIU( 0.5 ), F_SilkS );
 
     BOOST_REQUIRE( tertiaryStart.has_value() );
     BOOST_CHECK( tertiaryStart->m_Field == FIELD::TERTIARY_START_LAYER );
 
-    auto tertiaryEnd = PCB_VIA::ValidateViaParameters( pcbIUScale.mmToIU( 0.8 ), pcbIUScale.mmToIU( 0.4 ),
-                                                       F_Cu, B_Cu, std::nullopt, std::nullopt, std::nullopt,
+    auto tertiaryEnd = PCB_VIA::ValidateViaParameters( pcbIUScale.mmToIU( 0.8 ), pcbIUScale.mmToIU( 0.4 ), F_Cu, B_Cu,
+                                                       std::nullopt, std::nullopt, std::nullopt,
                                                        pcbIUScale.mmToIU( 0.5 ), F_Cu, F_SilkS );
 
     BOOST_REQUIRE( tertiaryEnd.has_value() );

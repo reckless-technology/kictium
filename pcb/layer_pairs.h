@@ -39,7 +39,7 @@ wxDECLARE_EVENT( PCB_CURRENT_LAYER_PAIR_CHANGED, wxCommandEvent );
 /**
  * Management class for layer pairs in a PCB
  */
-class LAYER_PAIR_SETTINGS: public wxEvtHandler
+class LAYER_PAIR_SETTINGS : public wxEvtHandler
 {
 public:
     /**
@@ -63,7 +63,7 @@ public:
      * Returns a span of all stored layer pairs.
      */
     std::span<const LAYER_PAIR_INFO> GetLayerPairs() const;
-    std::span<LAYER_PAIR_INFO> GetLayerPairs();
+    std::span<LAYER_PAIR_INFO>       GetLayerPairs();
 
     /**
      * Get a vector of all enabled layer pairs, in order.

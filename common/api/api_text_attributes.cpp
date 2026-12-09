@@ -28,8 +28,7 @@
 namespace kiapi::common
 {
 
-void PackTextAttributes( types::TextAttributes& aOutput, const TEXT_ATTRIBUTES& aInput,
-                         const EDA_IU_SCALE& aScale )
+void PackTextAttributes( types::TextAttributes& aOutput, const TEXT_ATTRIBUTES& aInput, const EDA_IU_SCALE& aScale )
 {
     if( aInput.m_Font )
         aOutput.set_font_name( aInput.m_Font->GetName().ToStdString() );
@@ -53,8 +52,7 @@ void PackTextAttributes( types::TextAttributes& aOutput, const TEXT_ATTRIBUTES& 
 }
 
 
-void UnpackTextAttributes( TEXT_ATTRIBUTES& aOutput, const types::TextAttributes& aInput,
-                           const EDA_IU_SCALE& aScale )
+void UnpackTextAttributes( TEXT_ATTRIBUTES& aOutput, const types::TextAttributes& aInput, const EDA_IU_SCALE& aScale )
 {
     aOutput.m_Bold = aInput.bold();
     aOutput.m_Italic = aInput.italic();

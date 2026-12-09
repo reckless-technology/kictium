@@ -58,8 +58,7 @@ public:
     RULE_AREA_NETCLASS_FIXTURE()
     {
         wxString reserved = wxFileName::CreateTempFileName(
-                wxStandardPaths::Get().GetTempDir() + wxFileName::GetPathSeparator()
-                + wxS( "kicad_qa_25223_" ) );
+                wxStandardPaths::Get().GetTempDir() + wxFileName::GetPathSeparator() + wxS( "kicad_qa_25223_" ) );
 
         BOOST_REQUIRE( !reserved.IsEmpty() );
         wxRemoveFile( reserved );
@@ -72,8 +71,7 @@ public:
         wxFileName source( KI_TEST::GetEeschemaTestDataDir() );
         source.AppendDir( wxS( "issue25223" ) );
 
-        for( const std::string& ext : { FILEEXT::ProjectFileExtension,
-                                        FILEEXT::KiCadSchematicFileExtension } )
+        for( const std::string& ext : { FILEEXT::ProjectFileExtension, FILEEXT::KiCadSchematicFileExtension } )
         {
             wxFileName from( source.GetPath(), wxS( "proj" ), ext );
 

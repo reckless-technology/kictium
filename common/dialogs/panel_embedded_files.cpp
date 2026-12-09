@@ -120,10 +120,10 @@ PANEL_EMBEDDED_FILES::PANEL_EMBEDDED_FILES( wxWindow* aParent, EMBEDDED_FILES* a
         m_filesGridSizer->Add( m_files_grid, 5, wxEXPAND, 5 );
 
         m_buttonsSizer->Detach( m_browse_button );
-        m_buttonsSizer->Prepend( m_browse_button, 0, wxALIGN_CENTER_VERTICAL|wxRIGHT, 5 );
+        m_buttonsSizer->Prepend( m_browse_button, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, 5 );
 
         m_buttonsSizer->Detach( m_export );
-        m_buttonsSizer->Add( m_export, 0, wxALIGN_CENTER_VERTICAL|wxRIGHT, 5 );
+        m_buttonsSizer->Add( m_export, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, 5 );
     }
 
     // Set up the standard buttons
@@ -136,7 +136,7 @@ PANEL_EMBEDDED_FILES::PANEL_EMBEDDED_FILES( wxWindow* aParent, EMBEDDED_FILES* a
     m_files_grid->SetupColumnAutosizer( 1 );
 
     m_localFiles->SetFileAddedCallback(
-            [this](EMBEDDED_FILES::EMBEDDED_FILE* file)
+            [this]( EMBEDDED_FILES::EMBEDDED_FILE* file )
             {
                 for( int ii = 0; ii < m_files_grid->GetNumberRows(); ii++ )
                 {
@@ -151,7 +151,6 @@ PANEL_EMBEDDED_FILES::PANEL_EMBEDDED_FILES( wxWindow* aParent, EMBEDDED_FILES* a
                 int ii = m_files_grid->GetNumberRows() - 1;
                 m_files_grid->SetCellValue( ii, 0, file->name );
                 m_files_grid->SetCellValue( ii, 1, file->GetLink() );
-
             } );
 }
 
@@ -191,26 +190,25 @@ bool PANEL_EMBEDDED_FILES::TransferDataFromWindow()
 {
     std::optional<bool> deleteReferences;
 
-    auto confirmDelete =
-            [&]() -> bool
+    auto confirmDelete = [&]() -> bool
+    {
+        if( EDA_ITEM* parent = dynamic_cast<EDA_ITEM*>( m_files ) )
+        {
+            if( parent->Type() == PCB_T )
             {
-                if( EDA_ITEM* parent = dynamic_cast<EDA_ITEM*>( m_files ) )
-                {
-                    if( parent->Type() == PCB_T )
-                    {
-                        return IsOK( m_parent, _( "Deleted embedded files are also referenced in some footprints.\n"
-                                                  "Delete from footprints as well?" ) );
-                    }
-                    else if( parent->Type() == SCHEMATIC_T )
-                    {
-                        return IsOK( m_parent, _( "Deleted embedded files are also referenced in some symbols.\n"
-                                                  "Delete from symbols as well?" ) );
-                    }
-                }
+                return IsOK( m_parent, _( "Deleted embedded files are also referenced in some footprints.\n"
+                                          "Delete from footprints as well?" ) );
+            }
+            else if( parent->Type() == SCHEMATIC_T )
+            {
+                return IsOK( m_parent, _( "Deleted embedded files are also referenced in some symbols.\n"
+                                          "Delete from symbols as well?" ) );
+            }
+        }
 
-                wxFAIL_MSG( wxT( "Unexpected embedded files owner" ) );
-                return false;
-            };
+        wxFAIL_MSG( wxT( "Unexpected embedded files owner" ) );
+        return false;
+    };
 
     for( const auto& [name, file] : m_files->EmbeddedFileMap() )
     {
@@ -249,8 +247,8 @@ void PANEL_EMBEDDED_FILES::onFontEmbedClick( wxCommandEvent& event [[maybe_unuse
 {
     wxWindowUpdateLocker updateLock( this );
 
-    int row_pos = m_files_grid->GetGridCursorRow();
-    int col_pos = m_files_grid->GetGridCursorCol();
+    int      row_pos = m_files_grid->GetGridCursorRow();
+    int      col_pos = m_files_grid->GetGridCursorCol();
     wxString row_name;
 
     if( row_pos >= 0 )
@@ -280,8 +278,7 @@ void PANEL_EMBEDDED_FILES::onFontEmbedClick( wxCommandEvent& event [[maybe_unuse
 
             if( !result )
             {
-                wxLogTrace( wxT( "KICAD_EMBED" ), wxString::Format( "Could not embed font %s",
-                                                                    font->GetFileName() ) );
+                wxLogTrace( wxT( "KICAD_EMBED" ), wxString::Format( "Could not embed font %s", font->GetFileName() ) );
                 continue;
             }
         }
@@ -313,7 +310,7 @@ EMBEDDED_FILES::EMBEDDED_FILE* PANEL_EMBEDDED_FILES::AddEmbeddedFile( const wxSt
     if( m_localFiles->HasFile( name ) )
     {
         EMBEDDED_FILES::EMBEDDED_FILE* existingFile = m_localFiles->GetEmbeddedFile( name );
-        std::string newFileHash;
+        std::string                    newFileHash;
 
         if( EMBEDDED_FILES::ComputeFileHash( fileName, newFileHash ) != EMBEDDED_FILES::RETURN_CODE::OK )
         {
@@ -328,13 +325,12 @@ EMBEDDED_FILES::EMBEDDED_FILE* PANEL_EMBEDDED_FILES::AddEmbeddedFile( const wxSt
             return existingFile;
         }
 
-        wxString msg = wxString::Format(
-                _( "A file named '%s' is already embedded, but the file on disk has different "
-                   "content.\n\nDo you want to replace the embedded file with the new version?" ),
-                name );
+        wxString msg =
+                wxString::Format( _( "A file named '%s' is already embedded, but the file on disk has different "
+                                     "content.\n\nDo you want to replace the embedded file with the new version?" ),
+                                  name );
 
-        KIDIALOG dlg( m_parent, msg, _( "Embedded File Conflict" ),
-                      wxYES_NO | wxCANCEL | wxICON_WARNING );
+        KIDIALOG dlg( m_parent, msg, _( "Embedded File Conflict" ), wxYES_NO | wxCANCEL | wxICON_WARNING );
         dlg.SetYesNoLabels( _( "Replace" ), _( "Reuse Existing" ) );
 
         int result = dlg.ShowModal();
@@ -376,8 +372,7 @@ void PANEL_EMBEDDED_FILES::onAddEmbeddedFiles( wxCommandEvent& event [[maybe_unu
 {
     // TODO: Update strings to reflect that multiple files can be selected.
     wxFileDialog fileDialog( this, _( "Select a file to embed" ), wxEmptyString, wxEmptyString,
-                             _( "All Files" ) + wxT( " (*.*)|*.*" ),
-                             wxFD_OPEN | wxFD_FILE_MUST_EXIST | wxFD_MULTIPLE );
+                             _( "All Files" ) + wxT( " (*.*)|*.*" ), wxFD_OPEN | wxFD_FILE_MUST_EXIST | wxFD_MULTIPLE );
 
     KIPLATFORM::UI::AllowNetworkFileSystems( &fileDialog );
 

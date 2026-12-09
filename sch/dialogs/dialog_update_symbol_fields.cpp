@@ -29,7 +29,7 @@
 DIALOG_UPDATE_SYMBOL_FIELDS::DIALOG_UPDATE_SYMBOL_FIELDS( SYMBOL_EDIT_FRAME* aParent, LIB_SYMBOL* aSymbol ) :
         DIALOG_UPDATE_SYMBOL_FIELDS_BASE( aParent ),
         m_editFrame( aParent ),
-        m_symbol( aSymbol)
+        m_symbol( aSymbol )
 {
     wxASSERT( aParent );
     wxASSERT( aSymbol );
@@ -56,9 +56,9 @@ DIALOG_UPDATE_SYMBOL_FIELDS::DIALOG_UPDATE_SYMBOL_FIELDS( SYMBOL_EDIT_FRAME* aPa
 void DIALOG_UPDATE_SYMBOL_FIELDS::updateFieldsList()
 {
     // Load non-mandatory fields from the parent part
-    std::vector<SCH_FIELD*>      libFields;
-    std::set<wxString>           fieldNames;
-    std::unique_ptr<LIB_SYMBOL>  flattenedParent = m_symbol->GetParent().lock()->Flatten();
+    std::vector<SCH_FIELD*>     libFields;
+    std::set<wxString>          fieldNames;
+    std::unique_ptr<LIB_SYMBOL> flattenedParent = m_symbol->GetParent().lock()->Flatten();
 
     flattenedParent->GetFields( libFields );
 
@@ -68,7 +68,7 @@ void DIALOG_UPDATE_SYMBOL_FIELDS::updateFieldsList()
             fieldNames.insert( libField->GetName() );
     }
 
-    libFields.clear();  // flattenedPart is about to go out of scope...
+    libFields.clear(); // flattenedPart is about to go out of scope...
 
     // Load non-mandatory fields from the editor symbol
     m_symbol->GetFields( libFields );
@@ -79,17 +79,16 @@ void DIALOG_UPDATE_SYMBOL_FIELDS::updateFieldsList()
             fieldNames.insert( libField->GetName() );
     }
 
-    auto isMandatoryField =
-            [&]( int listbox_idx )
-            {
-                for( FIELD_T fieldId : MANDATORY_FIELDS )
-                {
-                    if( m_mandatoryFieldListIndexes[fieldId] == listbox_idx )
-                        return true;
-                }
+    auto isMandatoryField = [&]( int listbox_idx )
+    {
+        for( FIELD_T fieldId : MANDATORY_FIELDS )
+        {
+            if( m_mandatoryFieldListIndexes[fieldId] == listbox_idx )
+                return true;
+        }
 
-                return false;
-            };
+        return false;
+    };
 
     libFields.clear();
 
@@ -145,11 +144,11 @@ void DIALOG_UPDATE_SYMBOL_FIELDS::onOkButtonClicked( wxCommandEvent& aEvent [[ma
     }
 
     options.m_removeExtraFields = m_removeExtraBox->GetValue();
-    options.m_resetVisibility   = m_resetFieldVisibilities->GetValue();
-    options.m_resetEffects      = m_resetFieldEffects->GetValue();
-    options.m_resetPositions    = m_resetFieldPositions->GetValue();
-    options.m_resetText         = m_resetFieldText->GetValue();
-    options.m_resetEmptyText    = m_resetEmptyFields->GetValue();
+    options.m_resetVisibility = m_resetFieldVisibilities->GetValue();
+    options.m_resetEffects = m_resetFieldEffects->GetValue();
+    options.m_resetPositions = m_resetFieldPositions->GetValue();
+    options.m_resetText = m_resetFieldText->GetValue();
+    options.m_resetEmptyText = m_resetEmptyFields->GetValue();
 
     m_symbol->SyncFieldsFromParent( options );
 
@@ -158,5 +157,3 @@ void DIALOG_UPDATE_SYMBOL_FIELDS::onOkButtonClicked( wxCommandEvent& aEvent [[ma
 
     wxPostEvent( this, wxCommandEvent( wxEVT_COMMAND_BUTTON_CLICKED, wxID_OK ) );
 }
-
-

@@ -95,10 +95,7 @@ struct ALLEGRO_BLOCK_TEST_REGISTRY
     nlohmann::json                             m_Json;
     std::vector<ALLEGRO_BOARD_TEST_DESCRIPTOR> m_BoardTests;
 
-    const nlohmann::json& GetBoardJson( const std::string& aBoardName ) const
-    {
-        return m_Json["boards"][aBoardName];
-    }
+    const nlohmann::json& GetBoardJson( const std::string& aBoardName ) const { return m_Json["boards"][aBoardName]; }
 };
 
 
@@ -182,7 +179,7 @@ static BLOCK_TEST_INFO createBlockTestEntry( const std::string&                 
                                              const ALLEGRO_BLOCK_TEST_DESCRIPTOR& aBlockTestDescriptor )
 {
     const nlohmann::json& blockTestJson = aBlockTestDescriptor.m_BlockTestJson;
-    const bool skipBlock = blockTestJson.value( "skip", false );
+    const bool            skipBlock = blockTestJson.value( "skip", false );
 
     const uint8_t& blockType = aBlockTestDescriptor.m_BlockType;
     const size_t&  blockOffset = aBlockTestDescriptor.m_BlockOffset;
@@ -195,11 +192,7 @@ static BLOCK_TEST_INFO createBlockTestEntry( const std::string&                 
     const bool extraBlockTest = blockTestJson.value( "extraBlockTest", false );
 
     return BLOCK_TEST_INFO{
-            blockType,
-            blockOffset,
-            skipBlock,
-            extraBlockTest,
-            blockDataUri,
+        blockType, blockOffset, skipBlock, extraBlockTest, blockDataUri,
     };
 }
 
@@ -566,14 +559,8 @@ static std::vector<boost::unit_test::test_suite*> buildAllegroBoardSuites()
             BOOST_TEST( false, msg );
         };
 
-        blockSuite->add(
-            boost::unit_test::make_test_case(
-                failingTestFunction,
-                "FailureToLoadTestDefinitions",
-                __FILE__,
-                __LINE__
-            )
-        );
+        blockSuite->add( boost::unit_test::make_test_case( failingTestFunction, "FailureToLoadTestDefinitions",
+                                                           __FILE__, __LINE__ ) );
 
         return suites;
     }
@@ -594,14 +581,7 @@ static std::vector<boost::unit_test::test_suite*> buildAllegroBoardSuites()
                 fixture.RunHeaderTest( boardTest.m_BrdName, boardTestJson );
             };
 
-            boardSuite->add(
-                boost::unit_test::make_test_case(
-                    testRunFunction,
-                    "Header",
-                    __FILE__,
-                    __LINE__
-                )
-            );
+            boardSuite->add( boost::unit_test::make_test_case( testRunFunction, "Header", __FILE__, __LINE__ ) );
         }
 
         for( const auto& blockTest : boardTest.m_BlockTests )
@@ -618,13 +598,7 @@ static std::vector<boost::unit_test::test_suite*> buildAllegroBoardSuites()
                     wxString::Format( "Block_0x%02x_offset_0x%010zx", blockTest.m_BlockType, blockTest.m_BlockOffset );
 
             boardSuite->add(
-                boost::unit_test::make_test_case(
-                    testRunFunction,
-                    testName.ToStdString(),
-                    __FILE__,
-                    __LINE__
-                )
-            );
+                    boost::unit_test::make_test_case( testRunFunction, testName.ToStdString(), __FILE__, __LINE__ ) );
         }
     }
 
@@ -656,12 +630,7 @@ static std::vector<boost::unit_test::test_suite*> buildAllegroBoardSuites()
             };
 
             // The first test unit loads (and caches) the board.
-            loadingTestCase = boost::unit_test::make_test_case(
-                    testLoadFunction,
-                    "Import",
-                    __FILE__,
-                    __LINE__
-            );
+            loadingTestCase = boost::unit_test::make_test_case( testLoadFunction, "Import", __FILE__, __LINE__ );
 
             for( const std::string& label : testLabels )
             {
@@ -702,11 +671,7 @@ static std::vector<boost::unit_test::test_suite*> buildAllegroBoardSuites()
                 };
 
                 boost::unit_test::test_case* expectationTestCase = boost::unit_test::make_test_case(
-                        testRunFunction,
-                        expectationTestRef.m_TestName,
-                        __FILE__,
-                        __LINE__
-                );
+                        testRunFunction, expectationTestRef.m_TestName, __FILE__, __LINE__ );
 
                 // Label the expectations test case with any tags from the JSON
                 for( const std::string& label : expectationTestRef.m_Tags )

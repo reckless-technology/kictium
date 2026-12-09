@@ -31,7 +31,8 @@
 #include "3d_cache/sg/sg_helpers.h"
 
 
-SGFACESET::SGFACESET( SGNODE* aParent ) : SGNODE( aParent )
+SGFACESET::SGFACESET( SGNODE* aParent ) :
+        SGNODE( aParent )
 {
     m_SGtype = S3D::SGTYPE_FACESET;
     m_Colors = nullptr;
@@ -48,10 +49,8 @@ SGFACESET::SGFACESET( SGNODE* aParent ) : SGNODE( aParent )
     {
         m_Parent = nullptr;
 
-        wxLogTrace( MASK_3D_SG,
-                    wxT( "%s:%s:%d * [BUG] inappropriate parent to SGFACESET (type %s)" ),
-                    __FILE__, __FUNCTION__, __LINE__,
-                    aParent->GetNodeType() );
+        wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [BUG] inappropriate parent to SGFACESET (type %s)" ), __FILE__,
+                    __FUNCTION__, __LINE__, aParent->GetNodeType() );
     }
     else if( nullptr != aParent && S3D::SGTYPE_SHAPE == aParent->GetNodeType() )
     {
@@ -142,7 +141,7 @@ bool SGFACESET::SetParent( SGNODE* aParent, bool notify )
 }
 
 
-SGNODE* SGFACESET::FindNode(const char *aNodeName, const SGNODE *aCaller)
+SGNODE* SGFACESET::FindNode( const char* aNodeName, const SGNODE* aCaller )
 {
     if( nullptr == aNodeName || 0 == aNodeName[0] )
         return nullptr;
@@ -250,8 +249,8 @@ void SGFACESET::unlinkNode( const SGNODE* aNode, bool isChild )
         }
     }
 
-    wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [BUG] unlinkNode() did not find its target" ),
-                __FILE__, __FUNCTION__, __LINE__ );
+    wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [BUG] unlinkNode() did not find its target" ), __FILE__, __FUNCTION__,
+                __LINE__ );
 }
 
 
@@ -267,7 +266,6 @@ void SGFACESET::unlinkRefNode( const SGNODE* aNode )
 }
 
 
-
 bool SGFACESET::addNode( SGNODE* aNode, bool isChild )
 {
     wxCHECK( aNode, false );
@@ -281,8 +279,8 @@ bool SGFACESET::addNode( SGNODE* aNode, bool isChild )
         {
             if( aNode != m_Colors && aNode != m_RColors )
             {
-                wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [BUG] assigning multiple Colors nodes" ),
-                            __FILE__, __FUNCTION__, __LINE__ );
+                wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [BUG] assigning multiple Colors nodes" ), __FILE__,
+                            __FUNCTION__, __LINE__ );
 
                 return false;
             }
@@ -292,12 +290,12 @@ bool SGFACESET::addNode( SGNODE* aNode, bool isChild )
 
         if( isChild )
         {
-            m_Colors = (SGCOLORS*)aNode;
+            m_Colors = (SGCOLORS*) aNode;
             m_Colors->SetParent( this );
         }
         else
         {
-            m_RColors = (SGCOLORS*)aNode;
+            m_RColors = (SGCOLORS*) aNode;
             m_RColors->addNodeRef( this );
         }
 
@@ -310,8 +308,8 @@ bool SGFACESET::addNode( SGNODE* aNode, bool isChild )
         {
             if( aNode != m_Coords && aNode != m_RCoords )
             {
-                wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [BUG] assigning multiple Colors nodes" ),
-                            __FILE__, __FUNCTION__, __LINE__ );
+                wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [BUG] assigning multiple Colors nodes" ), __FILE__,
+                            __FUNCTION__, __LINE__ );
 
                 return false;
             }
@@ -321,12 +319,12 @@ bool SGFACESET::addNode( SGNODE* aNode, bool isChild )
 
         if( isChild )
         {
-            m_Coords = (SGCOORDS*)aNode;
+            m_Coords = (SGCOORDS*) aNode;
             m_Coords->SetParent( this );
         }
         else
         {
-            m_RCoords = (SGCOORDS*)aNode;
+            m_RCoords = (SGCOORDS*) aNode;
             m_RCoords->addNodeRef( this );
         }
 
@@ -339,8 +337,8 @@ bool SGFACESET::addNode( SGNODE* aNode, bool isChild )
         {
             if( aNode != m_Normals && aNode != m_RNormals )
             {
-                wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [BUG] assigning multiple Normals nodes" ),
-                            __FILE__, __FUNCTION__, __LINE__ );
+                wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [BUG] assigning multiple Normals nodes" ), __FILE__,
+                            __FUNCTION__, __LINE__ );
 
                 return false;
             }
@@ -350,12 +348,12 @@ bool SGFACESET::addNode( SGNODE* aNode, bool isChild )
 
         if( isChild )
         {
-            m_Normals = (SGNORMALS*)aNode;
+            m_Normals = (SGNORMALS*) aNode;
             m_Normals->SetParent( this );
         }
         else
         {
-            m_RNormals = (SGNORMALS*)aNode;
+            m_RNormals = (SGNORMALS*) aNode;
             m_RNormals->addNodeRef( this );
         }
 
@@ -368,9 +366,8 @@ bool SGFACESET::addNode( SGNODE* aNode, bool isChild )
         {
             if( aNode != m_CoordIndices )
             {
-                wxLogTrace( MASK_3D_SG,
-                            wxT( "%s:%s:%d * [BUG] assigning multiple CoordIndex nodes" ),
-                            __FILE__, __FUNCTION__, __LINE__ );
+                wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [BUG] assigning multiple CoordIndex nodes" ), __FILE__,
+                            __FUNCTION__, __LINE__ );
 
                 return false;
             }
@@ -378,17 +375,16 @@ bool SGFACESET::addNode( SGNODE* aNode, bool isChild )
             return true;
         }
 
-        m_CoordIndices = (SGCOORDINDEX*)aNode;
+        m_CoordIndices = (SGCOORDINDEX*) aNode;
         m_CoordIndices->SetParent( this );
 
         return true;
     }
 
-    wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [BUG] object type '%s' is not a valid type for "
-                                 "this object '%d'" ),
-                __FILE__, __FUNCTION__, __LINE__,
-                aNode->GetName(),
-                aNode->GetNodeType() );
+    wxLogTrace( MASK_3D_SG,
+                wxT( "%s:%s:%d * [BUG] object type '%s' is not a valid type for "
+                     "this object '%d'" ),
+                __FILE__, __FUNCTION__, __LINE__, aNode->GetName(), aNode->GetNodeType() );
 
     return false;
 }
@@ -510,8 +506,7 @@ bool SGFACESET::WriteCache( std::ostream& aFile, SGNODE* parentNode )
 
     if( !aFile.good() )
     {
-        wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [INFO] bad stream" ),
-                    __FILE__, __FUNCTION__, __LINE__ );
+        wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [INFO] bad stream" ), __FILE__, __FUNCTION__, __LINE__ );
 
         return false;
     }
@@ -527,9 +522,9 @@ bool SGFACESET::WriteCache( std::ostream& aFile, SGNODE* parentNode )
         m_RColors->SwapParent( this );
 
     aFile << "[" << GetName() << "]";
-    #define NITEMS 7
+#define NITEMS 7
     bool items[NITEMS];
-    int i;
+    int  i;
 
     for( i = 0; i < NITEMS; ++i )
         items[i] = 0;
@@ -596,16 +591,14 @@ bool SGFACESET::WriteCache( std::ostream& aFile, SGNODE* parentNode )
 
 bool SGFACESET::ReadCache( std::istream& aFile, SGNODE* parentNode [[maybe_unused]] )
 {
-    if( m_Coords || m_RCoords || m_CoordIndices || m_Colors || m_RColors || m_Normals
-      || m_RNormals )
+    if( m_Coords || m_RCoords || m_CoordIndices || m_Colors || m_RColors || m_Normals || m_RNormals )
     {
-        wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [BUG] non-empty node" ),
-                    __FILE__, __FUNCTION__, __LINE__ );
+        wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [BUG] non-empty node" ), __FILE__, __FUNCTION__, __LINE__ );
 
         return false;
     }
 
-    #define NITEMS 7
+#define NITEMS 7
     bool items[NITEMS];
 
     for( int i = 0; i < NITEMS; ++i )
@@ -613,10 +606,10 @@ bool SGFACESET::ReadCache( std::istream& aFile, SGNODE* parentNode [[maybe_unuse
 
     if( ( items[0] && items[1] ) || ( items[3] && items[4] ) || ( items[5] && items[6] ) )
     {
-        wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [INFO] corrupt data; multiple item definitions "
-                                     "at position %d" ),
-                    __FILE__, __FUNCTION__, __LINE__,
-                    static_cast<int>( aFile.tellg() ) );
+        wxLogTrace( MASK_3D_SG,
+                    wxT( "%s:%s:%d * [INFO] corrupt data; multiple item definitions "
+                         "at position %d" ),
+                    __FILE__, __FUNCTION__, __LINE__, static_cast<int>( aFile.tellg() ) );
 
         return false;
     }
@@ -627,10 +620,10 @@ bool SGFACESET::ReadCache( std::istream& aFile, SGNODE* parentNode [[maybe_unuse
     {
         if( S3D::SGTYPE_COORDS != S3D::ReadTag( aFile, name ) )
         {
-            wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [INFO] corrupt data; bad child coords tag at "
-                                         "position %d" ),
-                        __FILE__, __FUNCTION__, __LINE__,
-                        static_cast<int>( aFile.tellg() ) );
+            wxLogTrace( MASK_3D_SG,
+                        wxT( "%s:%s:%d * [INFO] corrupt data; bad child coords tag at "
+                             "position %d" ),
+                        __FILE__, __FUNCTION__, __LINE__, static_cast<int>( aFile.tellg() ) );
 
             return false;
         }
@@ -640,10 +633,10 @@ bool SGFACESET::ReadCache( std::istream& aFile, SGNODE* parentNode [[maybe_unuse
 
         if( !m_Coords->ReadCache( aFile, this ) )
         {
-            wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [INFO] corrupt data; corrupt data while "
-                                         "reading coords '%s'" ),
-                        __FILE__, __FUNCTION__, __LINE__,
-                        name );
+            wxLogTrace( MASK_3D_SG,
+                        wxT( "%s:%s:%d * [INFO] corrupt data; corrupt data while "
+                             "reading coords '%s'" ),
+                        __FILE__, __FUNCTION__, __LINE__, name );
 
             return false;
         }
@@ -653,10 +646,10 @@ bool SGFACESET::ReadCache( std::istream& aFile, SGNODE* parentNode [[maybe_unuse
     {
         if( S3D::SGTYPE_COORDS != S3D::ReadTag( aFile, name ) )
         {
-            wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [INFO] corrupt data; bad ref coords tag at "
-                                         "position %d" ),
-                        __FILE__, __FUNCTION__, __LINE__,
-                        static_cast<int>( aFile.tellg() ) );
+            wxLogTrace( MASK_3D_SG,
+                        wxT( "%s:%s:%d * [INFO] corrupt data; bad ref coords tag at "
+                             "position %d" ),
+                        __FILE__, __FUNCTION__, __LINE__, static_cast<int>( aFile.tellg() ) );
 
             return false;
         }
@@ -665,25 +658,25 @@ bool SGFACESET::ReadCache( std::istream& aFile, SGNODE* parentNode [[maybe_unuse
 
         if( !np )
         {
-            wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [INFO] corrupt data; cannot find ref "
-                                         "coords '%s'" ),
-                        __FILE__, __FUNCTION__, __LINE__,
-                        name );
+            wxLogTrace( MASK_3D_SG,
+                        wxT( "%s:%s:%d * [INFO] corrupt data; cannot find ref "
+                             "coords '%s'" ),
+                        __FILE__, __FUNCTION__, __LINE__, name );
 
             return false;
         }
 
         if( S3D::SGTYPE_COORDS != np->GetNodeType() )
         {
-            wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [INFO] corrupt data; type is not SGCOORDS "
-                                         "'%s'" ),
-                        __FILE__, __FUNCTION__, __LINE__,
-                        name );
+            wxLogTrace( MASK_3D_SG,
+                        wxT( "%s:%s:%d * [INFO] corrupt data; type is not SGCOORDS "
+                             "'%s'" ),
+                        __FILE__, __FUNCTION__, __LINE__, name );
 
             return false;
         }
 
-        m_RCoords = (SGCOORDS*)np;
+        m_RCoords = (SGCOORDS*) np;
         m_RCoords->addNodeRef( this );
     }
 
@@ -691,10 +684,10 @@ bool SGFACESET::ReadCache( std::istream& aFile, SGNODE* parentNode [[maybe_unuse
     {
         if( S3D::SGTYPE_COORDINDEX != S3D::ReadTag( aFile, name ) )
         {
-            wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [INFO] corrupt data; bad coord index tag at "
-                                         "position %d" ),
-                        __FILE__, __FUNCTION__, __LINE__,
-                        static_cast<int>( aFile.tellg() ) );
+            wxLogTrace( MASK_3D_SG,
+                        wxT( "%s:%s:%d * [INFO] corrupt data; bad coord index tag at "
+                             "position %d" ),
+                        __FILE__, __FUNCTION__, __LINE__, static_cast<int>( aFile.tellg() ) );
 
             return false;
         }
@@ -704,10 +697,10 @@ bool SGFACESET::ReadCache( std::istream& aFile, SGNODE* parentNode [[maybe_unuse
 
         if( !m_CoordIndices->ReadCache( aFile, this ) )
         {
-            wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [INFO] corrupt data while reading coord "
-                                         "index '%s'" ),
-                        __FILE__, __FUNCTION__, __LINE__,
-                        name );
+            wxLogTrace( MASK_3D_SG,
+                        wxT( "%s:%s:%d * [INFO] corrupt data while reading coord "
+                             "index '%s'" ),
+                        __FILE__, __FUNCTION__, __LINE__, name );
 
             return false;
         }
@@ -717,10 +710,10 @@ bool SGFACESET::ReadCache( std::istream& aFile, SGNODE* parentNode [[maybe_unuse
     {
         if( S3D::SGTYPE_NORMALS != S3D::ReadTag( aFile, name ) )
         {
-            wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [INFO] corrupt data; bad child normals tag "
-                                         "at position %d" ),
-                        __FILE__, __FUNCTION__, __LINE__,
-                        static_cast<int>( aFile.tellg() ) );
+            wxLogTrace( MASK_3D_SG,
+                        wxT( "%s:%s:%d * [INFO] corrupt data; bad child normals tag "
+                             "at position %d" ),
+                        __FILE__, __FUNCTION__, __LINE__, static_cast<int>( aFile.tellg() ) );
 
             return false;
         }
@@ -730,10 +723,10 @@ bool SGFACESET::ReadCache( std::istream& aFile, SGNODE* parentNode [[maybe_unuse
 
         if( !m_Normals->ReadCache( aFile, this ) )
         {
-            wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [INFO] corrupt data while reading normals "
-                                         "'%s'" ),
-                        __FILE__, __FUNCTION__, __LINE__,
-                        name );
+            wxLogTrace( MASK_3D_SG,
+                        wxT( "%s:%s:%d * [INFO] corrupt data while reading normals "
+                             "'%s'" ),
+                        __FILE__, __FUNCTION__, __LINE__, name );
 
             return false;
         }
@@ -743,10 +736,10 @@ bool SGFACESET::ReadCache( std::istream& aFile, SGNODE* parentNode [[maybe_unuse
     {
         if( S3D::SGTYPE_NORMALS != S3D::ReadTag( aFile, name ) )
         {
-            wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [INFO] corrupt data; bad ref normals tag at "
-                                         "position %d" ),
-                        __FILE__, __FUNCTION__, __LINE__,
-                        static_cast<int>( aFile.tellg() ) );
+            wxLogTrace( MASK_3D_SG,
+                        wxT( "%s:%s:%d * [INFO] corrupt data; bad ref normals tag at "
+                             "position %d" ),
+                        __FILE__, __FUNCTION__, __LINE__, static_cast<int>( aFile.tellg() ) );
 
             return false;
         }
@@ -755,24 +748,23 @@ bool SGFACESET::ReadCache( std::istream& aFile, SGNODE* parentNode [[maybe_unuse
 
         if( !np )
         {
-            wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [INFO] corrupt: cannot find ref normals "
-                                         "'%s'" ),
-                        __FILE__, __FUNCTION__, __LINE__,
-                        name );
+            wxLogTrace( MASK_3D_SG,
+                        wxT( "%s:%s:%d * [INFO] corrupt: cannot find ref normals "
+                             "'%s'" ),
+                        __FILE__, __FUNCTION__, __LINE__, name );
 
             return false;
         }
 
         if( S3D::SGTYPE_NORMALS != np->GetNodeType() )
         {
-            wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [INFO] corrupt: type is not SGNORMALS '%s'" ),
-                        __FILE__, __FUNCTION__, __LINE__,
-                        name );
+            wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [INFO] corrupt: type is not SGNORMALS '%s'" ), __FILE__,
+                        __FUNCTION__, __LINE__, name );
 
             return false;
         }
 
-        m_RNormals = (SGNORMALS*)np;
+        m_RNormals = (SGNORMALS*) np;
         m_RNormals->addNodeRef( this );
     }
 
@@ -780,10 +772,10 @@ bool SGFACESET::ReadCache( std::istream& aFile, SGNODE* parentNode [[maybe_unuse
     {
         if( S3D::SGTYPE_COLORS != S3D::ReadTag( aFile, name ) )
         {
-            wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [INFO] corrupt data; bad child colors tag "
-                                         "at position %d" ),
-                        __FILE__, __FUNCTION__, __LINE__,
-                        static_cast<int>( aFile.tellg() ) );
+            wxLogTrace( MASK_3D_SG,
+                        wxT( "%s:%s:%d * [INFO] corrupt data; bad child colors tag "
+                             "at position %d" ),
+                        __FILE__, __FUNCTION__, __LINE__, static_cast<int>( aFile.tellg() ) );
 
             return false;
         }
@@ -793,10 +785,10 @@ bool SGFACESET::ReadCache( std::istream& aFile, SGNODE* parentNode [[maybe_unuse
 
         if( !m_Colors->ReadCache( aFile, this ) )
         {
-            wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [INFO] corrupt data while reading colors "
-                                         "'%s'" ),
-                        __FILE__, __FUNCTION__, __LINE__,
-                        name );
+            wxLogTrace( MASK_3D_SG,
+                        wxT( "%s:%s:%d * [INFO] corrupt data while reading colors "
+                             "'%s'" ),
+                        __FILE__, __FUNCTION__, __LINE__, name );
 
             return false;
         }
@@ -806,10 +798,10 @@ bool SGFACESET::ReadCache( std::istream& aFile, SGNODE* parentNode [[maybe_unuse
     {
         if( S3D::SGTYPE_COLORS != S3D::ReadTag( aFile, name ) )
         {
-            wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [INFO] corrupt data; bad ref colors tag at "
-                                         "position %d" ),
-                        __FILE__, __FUNCTION__, __LINE__,
-                        static_cast<int>( aFile.tellg() ) );
+            wxLogTrace( MASK_3D_SG,
+                        wxT( "%s:%s:%d * [INFO] corrupt data; bad ref colors tag at "
+                             "position %d" ),
+                        __FILE__, __FUNCTION__, __LINE__, static_cast<int>( aFile.tellg() ) );
 
             return false;
         }
@@ -818,25 +810,25 @@ bool SGFACESET::ReadCache( std::istream& aFile, SGNODE* parentNode [[maybe_unuse
 
         if( !np )
         {
-            wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [INFO] corrupt data: cannot find ref colors "
-                                         "'%s'" ),
-                        __FILE__, __FUNCTION__, __LINE__,
-                        name );
+            wxLogTrace( MASK_3D_SG,
+                        wxT( "%s:%s:%d * [INFO] corrupt data: cannot find ref colors "
+                             "'%s'" ),
+                        __FILE__, __FUNCTION__, __LINE__, name );
 
             return false;
         }
 
         if( S3D::SGTYPE_COLORS != np->GetNodeType() )
         {
-            wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [INFO] corrupt data: type is not SGCOLORS "
-                                         "'%s'" ),
-                        __FILE__, __FUNCTION__, __LINE__,
-                        name );
+            wxLogTrace( MASK_3D_SG,
+                        wxT( "%s:%s:%d * [INFO] corrupt data: type is not SGCOLORS "
+                             "'%s'" ),
+                        __FILE__, __FUNCTION__, __LINE__, name );
 
             return false;
         }
 
-        m_RColors = (SGCOLORS*)np;
+        m_RColors = (SGCOLORS*) np;
         m_RColors->addNodeRef( this );
     }
 
@@ -854,12 +846,12 @@ bool SGFACESET::validate( void )
         return valid;
 
     // ensure we have at least coordinates and their normals
-    if( ( nullptr == m_Coords && nullptr == m_RCoords )
-      || ( nullptr == m_Normals && nullptr == m_RNormals )
-      || ( nullptr == m_CoordIndices ) )
+    if( ( nullptr == m_Coords && nullptr == m_RCoords ) || ( nullptr == m_Normals && nullptr == m_RNormals )
+        || ( nullptr == m_CoordIndices ) )
     {
-        wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [INFO] bad model; no vertices, vertex indices, "
-                                     "or normals" ),
+        wxLogTrace( MASK_3D_SG,
+                    wxT( "%s:%s:%d * [INFO] bad model; no vertices, vertex indices, "
+                         "or normals" ),
                     __FILE__, __FUNCTION__, __LINE__ );
 
         validated = true;
@@ -873,14 +865,14 @@ bool SGFACESET::validate( void )
     if( nullptr == coords )
         coords = m_RCoords;
 
-    size_t nCoords = 0;
+    size_t   nCoords = 0;
     SGPOINT* lCoords = nullptr;
     coords->GetCoordsList( nCoords, lCoords );
 
     if( nCoords < 3 )
     {
-        wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [INFO] bad model; fewer than 3 vertices" ),
-                    __FILE__, __FUNCTION__, __LINE__ );
+        wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [INFO] bad model; fewer than 3 vertices" ), __FILE__, __FUNCTION__,
+                    __LINE__ );
 
         validated = true;
         valid = false;
@@ -889,13 +881,14 @@ bool SGFACESET::validate( void )
 
     // check that nVertices is divisible by 3 (facets are triangles)
     size_t nCIdx = 0;
-    int* lCIdx = nullptr;
+    int*   lCIdx = nullptr;
     m_CoordIndices->GetIndices( nCIdx, lCIdx );
 
     if( nCIdx < 3 || ( nCIdx % 3 > 0 ) )
     {
-        wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [INFO] bad model; no vertex indices or not "
-                                     "multiple of 3" ),
+        wxLogTrace( MASK_3D_SG,
+                    wxT( "%s:%s:%d * [INFO] bad model; no vertex indices or not "
+                         "multiple of 3" ),
                     __FILE__, __FUNCTION__, __LINE__ );
 
         validated = true;
@@ -906,10 +899,11 @@ bool SGFACESET::validate( void )
     // check that vertex[n] >= 0 and < nVertices
     for( size_t i = 0; i < nCIdx; ++i )
     {
-        if( lCIdx[i] < 0 || lCIdx[i] >= (int)nCoords )
+        if( lCIdx[i] < 0 || lCIdx[i] >= (int) nCoords )
         {
-            wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [INFO] bad model; vertex index out of "
-                                         "bounds" ),
+            wxLogTrace( MASK_3D_SG,
+                        wxT( "%s:%s:%d * [INFO] bad model; vertex index out of "
+                             "bounds" ),
                         __FILE__, __FUNCTION__, __LINE__ );
 
             validated = true;
@@ -919,8 +913,8 @@ bool SGFACESET::validate( void )
     }
 
     // check that there are as many normals as vertices
-    size_t nNorms = 0;
-    SGVECTOR* lNorms = nullptr;
+    size_t     nNorms = 0;
+    SGVECTOR*  lNorms = nullptr;
     SGNORMALS* pNorms = m_Normals;
 
     if( nullptr == pNorms )
@@ -930,10 +924,10 @@ bool SGFACESET::validate( void )
 
     if( nNorms != nCoords )
     {
-        wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [INFO] bad model; number of normals (%ul) does "
-                                     "not match number of vertices (%ul)" ),
-                    __FILE__, __FUNCTION__, __LINE__,
-                    static_cast<unsigned long>( nNorms ),
+        wxLogTrace( MASK_3D_SG,
+                    wxT( "%s:%s:%d * [INFO] bad model; number of normals (%ul) does "
+                         "not match number of vertices (%ul)" ),
+                    __FILE__, __FUNCTION__, __LINE__, static_cast<unsigned long>( nNorms ),
                     static_cast<unsigned long>( nCoords ) );
 
         validated = true;
@@ -950,7 +944,7 @@ bool SGFACESET::validate( void )
     if( nullptr != pColors )
     {
         // we must have at least as many colors as vertices
-        size_t nColor = 0;
+        size_t   nColor = 0;
         SGCOLOR* pColor = nullptr;
         pColors->GetColorList( nColor, pColor );
     }
@@ -961,7 +955,7 @@ bool SGFACESET::validate( void )
 }
 
 
-void SGFACESET::GatherCoordIndices( std::vector< int >& aIndexList )
+void SGFACESET::GatherCoordIndices( std::vector<int>& aIndexList )
 {
     if( m_CoordIndices )
         m_CoordIndices->GatherCoordIndices( aIndexList );
@@ -978,10 +972,10 @@ bool SGFACESET::CalcNormals( SGNODE** aPtr )
     if( nullptr == coords || coords->coords.empty() )
         return false;
 
-    if( m_Normals && !m_Normals->norms.empty( ) )
+    if( m_Normals && !m_Normals->norms.empty() )
         return true;
 
-    if( m_RNormals && !m_RNormals->norms.empty( ) )
+    if( m_RNormals && !m_RNormals->norms.empty() )
         return true;
 
     return coords->CalcNormals( this, aPtr );

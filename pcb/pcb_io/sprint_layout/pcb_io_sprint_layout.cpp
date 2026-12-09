@@ -41,7 +41,8 @@ PCB_IO_SPRINT_LAYOUT::PCB_IO_SPRINT_LAYOUT() :
 
 
 void PCB_IO_SPRINT_LAYOUT::FootprintEnumerate( wxArrayString& aFootprintNames, const wxString& aLibraryPath,
-                                               bool aBestEfforts [[maybe_unused]], const std::map<std::string, UTF8>* aProperties [[maybe_unused]] )
+                                               bool                               aBestEfforts [[maybe_unused]],
+                                               const std::map<std::string, UTF8>* aProperties [[maybe_unused]] )
 {
     wxFileName libFn( aLibraryPath );
 
@@ -71,8 +72,10 @@ void PCB_IO_SPRINT_LAYOUT::FootprintEnumerate( wxArrayString& aFootprintNames, c
 
 
 std::unique_ptr<FOOTPRINT> PCB_IO_SPRINT_LAYOUT::FootprintLoad( const wxString& aLibraryPath,
-                                                                const wxString& aFootprintName, bool aKeepUUID [[maybe_unused]],
-                                                                const std::map<std::string, UTF8>* aProperties [[maybe_unused]] )
+                                                                const wxString& aFootprintName,
+                                                                bool            aKeepUUID [[maybe_unused]],
+                                                                const std::map<std::string, UTF8>* aProperties
+                                                                [[maybe_unused]] )
 {
     wxFileName libFn( aLibraryPath );
     wxFileName lmkPath;
@@ -145,7 +148,8 @@ bool PCB_IO_SPRINT_LAYOUT::CanReadBoard( const wxString& aFileName ) const
 
 
 void PCB_IO_SPRINT_LAYOUT::loadBoard( const wxString& aFileName, BOARD& aBoard, bool aIsNewLoad,
-                                      const std::map<std::string, UTF8>* aProperties, PROJECT* aProject [[maybe_unused]] )
+                                      const std::map<std::string, UTF8>* aProperties,
+                                      PROJECT*                           aProject [[maybe_unused]] )
 {
     FONTCONFIG_REPORTER_SCOPE fontconfigScope( &LOAD_INFO_REPORTER::GetInstance() );
 
@@ -216,7 +220,7 @@ void PCB_IO_SPRINT_LAYOUT::loadBoard( const wxString& aFileName, BOARD& aBoard, 
         for( FOOTPRINT* fp : scratchBoard->Footprints() )
         {
             FOOTPRINT* newFP = static_cast<FOOTPRINT*>( fp->Clone() );
-            ptrMap[ fp ] = newFP;
+            ptrMap[fp] = newFP;
             aBoard.Add( newFP );
         }
 
@@ -244,14 +248,14 @@ void PCB_IO_SPRINT_LAYOUT::loadBoard( const wxString& aFileName, BOARD& aBoard, 
         // Rebuild groups
         for( PCB_GROUP* group : scratchBoard->Groups() )
         {
-            PCB_GROUP* newGroup = static_cast<PCB_GROUP*>( ptrMap[ group ] );
+            PCB_GROUP* newGroup = static_cast<PCB_GROUP*>( ptrMap[group] );
 
             newGroup->GetItems().clear();
 
             for( EDA_ITEM* member : group->GetItems() )
             {
                 if( ptrMap.count( member ) )
-                    newGroup->AddItem( ptrMap[ member ] );
+                    newGroup->AddItem( ptrMap[member] );
             }
         }
 
@@ -261,7 +265,7 @@ void PCB_IO_SPRINT_LAYOUT::loadBoard( const wxString& aFileName, BOARD& aBoard, 
             ZONE* newZone = static_cast<ZONE*>( ptrMap[zone] );
 
             if( newZone && newZone->GetNet() )
-                newZone->SetNet( static_cast<NETINFO_ITEM*>( ptrMap[ newZone->GetNet() ] ) );
+                newZone->SetNet( static_cast<NETINFO_ITEM*>( ptrMap[newZone->GetNet()] ) );
         }
     }
 }

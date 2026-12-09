@@ -82,32 +82,18 @@ using kiapi::common::types::ItemRequestStatus;
 
 
 std::set<KICAD_T> API_HANDLER_SCH::s_allowedTypes = {
-    SCH_JUNCTION_T,
-    SCH_NO_CONNECT_T,
-    SCH_BUS_WIRE_ENTRY_T,
-    SCH_BUS_BUS_ENTRY_T,
-    SCH_LINE_T,
-    SCH_SHAPE_T,
-    SCH_RULE_AREA_T,
-    SCH_BITMAP_T,
-    SCH_TEXTBOX_T,
-    SCH_TEXT_T,
-    SCH_TABLE_T,
-    SCH_LABEL_T,
-    SCH_GLOBAL_LABEL_T,
-    SCH_GROUP_T,
-    SCH_HIER_LABEL_T,
-    SCH_DIRECTIVE_LABEL_T,
-    SCH_SYMBOL_T,
-    SCH_SHEET_T,
+    SCH_JUNCTION_T,        SCH_NO_CONNECT_T, SCH_BUS_WIRE_ENTRY_T, SCH_BUS_BUS_ENTRY_T, SCH_LINE_T,
+    SCH_SHAPE_T,           SCH_RULE_AREA_T,  SCH_BITMAP_T,         SCH_TEXTBOX_T,       SCH_TEXT_T,
+    SCH_TABLE_T,           SCH_LABEL_T,      SCH_GLOBAL_LABEL_T,   SCH_GROUP_T,         SCH_HIER_LABEL_T,
+    SCH_DIRECTIVE_LABEL_T, SCH_SYMBOL_T,     SCH_SHEET_T,
 };
 
 
 HANDLER_RESULT<types::RunJobResponse> ExecuteSchematicJob( KIWAY* aKiway, JOB& aJob )
 {
     types::RunJobResponse response;
-    WX_STRING_REPORTER reporter;
-    int exitCode = aKiway->ProcessJob( KIWAY::FACE_SCH, &aJob, &reporter );
+    WX_STRING_REPORTER    reporter;
+    int                   exitCode = aKiway->ProcessJob( KIWAY::FACE_SCH, &aJob, &reporter );
 
     for( const JOB_OUTPUT& output : aJob.GetOutputs() )
         response.add_output_path( output.m_outputPath.ToUTF8() );
@@ -119,9 +105,8 @@ HANDLER_RESULT<types::RunJobResponse> ExecuteSchematicJob( KIWAY* aKiway, JOB& a
     }
 
     response.set_status( types::JobStatus::JS_ERROR );
-    response.set_message( fmt::format( "Schematic export job '{}' failed with exit code {}: {}",
-                                       aJob.GetType(), exitCode,
-                                       reporter.GetMessages().ToStdString() ) );
+    response.set_message( fmt::format( "Schematic export job '{}' failed with exit code {}: {}", aJob.GetType(),
+                                       exitCode, reporter.GetMessages().ToStdString() ) );
     return response;
 }
 
@@ -132,8 +117,7 @@ API_HANDLER_SCH::API_HANDLER_SCH( SCH_EDIT_FRAME* aFrame ) :
 }
 
 
-API_HANDLER_SCH::API_HANDLER_SCH( std::shared_ptr<SCH_CONTEXT> aContext,
-                                  SCH_EDIT_FRAME* aFrame ) :
+API_HANDLER_SCH::API_HANDLER_SCH( std::shared_ptr<SCH_CONTEXT> aContext, SCH_EDIT_FRAME* aFrame ) :
         API_HANDLER_EDITOR( aFrame ),
         m_context( std::move( aContext ) )
 {
@@ -141,12 +125,9 @@ API_HANDLER_SCH::API_HANDLER_SCH( std::shared_ptr<SCH_CONTEXT> aContext,
     using namespace kiapi::schematic::types;
     using namespace kiapi::schematic::commands;
 
-    registerHandler<GetOpenDocuments, GetOpenDocumentsResponse>(
-            &API_HANDLER_SCH::handleGetOpenDocuments );
-    registerHandler<SaveDocument, google::protobuf::Empty>(
-            &API_HANDLER_SCH::handleSaveDocument );
-    registerHandler<SaveCopyOfDocument, google::protobuf::Empty>(
-            &API_HANDLER_SCH::handleSaveCopyOfDocument );
+    registerHandler<GetOpenDocuments, GetOpenDocumentsResponse>( &API_HANDLER_SCH::handleGetOpenDocuments );
+    registerHandler<SaveDocument, google::protobuf::Empty>( &API_HANDLER_SCH::handleSaveDocument );
+    registerHandler<SaveCopyOfDocument, google::protobuf::Empty>( &API_HANDLER_SCH::handleSaveCopyOfDocument );
     registerHandler<RevertDocument, google::protobuf::Empty>( &API_HANDLER_SCH::handleRevertDocument );
     registerHandler<SaveDocumentAs, google::protobuf::Empty>( &API_HANDLER_SCH::handleSaveDocumentAs );
 
@@ -160,8 +141,7 @@ API_HANDLER_SCH::API_HANDLER_SCH( std::shared_ptr<SCH_CONTEXT> aContext,
     registerHandler<GetSelection, SelectionResponse>( &API_HANDLER_SCH::handleGetSelection );
     registerHandler<ClearSelection, Empty>( &API_HANDLER_SCH::handleClearSelection );
     registerHandler<AddToSelection, SelectionResponse>( &API_HANDLER_SCH::handleAddToSelection );
-    registerHandler<RemoveFromSelection, SelectionResponse>(
-            &API_HANDLER_SCH::handleRemoveFromSelection );
+    registerHandler<RemoveFromSelection, SelectionResponse>( &API_HANDLER_SCH::handleRemoveFromSelection );
     registerHandler<FocusOnItems, Empty>( &API_HANDLER_SCH::handleFocusOnItems );
 
     registerHandler<RunSchematicJobExportSvg, types::RunJobResponse>(
@@ -170,8 +150,7 @@ API_HANDLER_SCH::API_HANDLER_SCH( std::shared_ptr<SCH_CONTEXT> aContext,
             &API_HANDLER_SCH::handleRunSchematicJobExportDxf );
     registerHandler<RunSchematicJobExportPdf, types::RunJobResponse>(
             &API_HANDLER_SCH::handleRunSchematicJobExportPdf );
-    registerHandler<RunSchematicJobExportPs, types::RunJobResponse>(
-            &API_HANDLER_SCH::handleRunSchematicJobExportPs );
+    registerHandler<RunSchematicJobExportPs, types::RunJobResponse>( &API_HANDLER_SCH::handleRunSchematicJobExportPs );
     registerHandler<RunSchematicJobExportPng, types::RunJobResponse>(
             &API_HANDLER_SCH::handleRunSchematicJobExportPng );
     registerHandler<RunSchematicJobExportNetlist, types::RunJobResponse>(
@@ -196,12 +175,9 @@ API_HANDLER_SCH::API_HANDLER_SCH( std::shared_ptr<SCH_CONTEXT> aContext,
     registerHandler<CopyVariant, Empty>( &API_HANDLER_SCH::handleCopyVariant );
     registerHandler<SetVariantDescription, Empty>( &API_HANDLER_SCH::handleSetVariantDescription );
     registerHandler<SetCurrentVariant, Empty>( &API_HANDLER_SCH::handleSetCurrentVariant );
-    registerHandler<GetCurrentVariant, CurrentVariantResponse>(
-            &API_HANDLER_SCH::handleGetCurrentVariant );
-    registerHandler<ExpandTextVariables, ExpandTextVariablesResponse>(
-            &API_HANDLER_SCH::handleExpandTextVariables );
-    registerHandler<PlaceSymbolFromLibrary, PlaceFromLibraryResponse>(
-            &API_HANDLER_SCH::handlePlaceSymbolFromLibrary );
+    registerHandler<GetCurrentVariant, CurrentVariantResponse>( &API_HANDLER_SCH::handleGetCurrentVariant );
+    registerHandler<ExpandTextVariables, ExpandTextVariablesResponse>( &API_HANDLER_SCH::handleExpandTextVariables );
+    registerHandler<PlaceSymbolFromLibrary, PlaceFromLibraryResponse>( &API_HANDLER_SCH::handlePlaceSymbolFromLibrary );
 }
 
 
@@ -239,8 +215,7 @@ std::optional<ApiResponseStatus> API_HANDLER_SCH::checkForHeadless( const std::s
 }
 
 
-bool API_HANDLER_SCH::packSchItem( google::protobuf::Any& aOut, SCH_ITEM* aItem,
-                                   const SCH_SHEET_PATH& aPath )
+bool API_HANDLER_SCH::packSchItem( google::protobuf::Any& aOut, SCH_ITEM* aItem, const SCH_SHEET_PATH& aPath )
 {
     if( aItem->Type() == SCH_SYMBOL_T )
     {
@@ -307,8 +282,7 @@ API_HANDLER_SCH::validateDocumentInternal( const DocumentSpecifier& aDocument ) 
     {
         ApiResponseStatus e;
         e.set_status( ApiStatusCode::AS_BAD_REQUEST );
-        e.set_error_message( fmt::format( "the requested project {} is not open",
-                                          aDocument.project().name() ) );
+        e.set_error_message( fmt::format( "the requested project {} is not open", aDocument.project().name() ) );
         return tl::unexpected( e );
     }
 
@@ -316,8 +290,7 @@ API_HANDLER_SCH::validateDocumentInternal( const DocumentSpecifier& aDocument ) 
     {
         ApiResponseStatus e;
         e.set_status( ApiStatusCode::AS_BAD_REQUEST );
-        e.set_error_message( fmt::format( "the requested project {} is not open at path {}",
-                                          aDocument.project().name(),
+        e.set_error_message( fmt::format( "the requested project {} is not open at path {}", aDocument.project().name(),
                                           aDocument.project().path() ) );
         return tl::unexpected( e );
     }
@@ -559,7 +532,8 @@ API_HANDLER_SCH::handleSaveDocumentToString( const HANDLER_CONTEXT<commands::Sav
 
 
 HANDLER_RESULT<commands::SavedSelectionResponse>
-API_HANDLER_SCH::handleSaveSelectionToString( const HANDLER_CONTEXT<commands::SaveSelectionToString>& aCtx [[maybe_unused]] )
+API_HANDLER_SCH::handleSaveSelectionToString( const HANDLER_CONTEXT<commands::SaveSelectionToString>& aCtx
+                                              [[maybe_unused]] )
 {
     if( std::optional<ApiResponseStatus> headless = checkForHeadless( "SaveSelectionToString" ) )
         return tl::unexpected( *headless );
@@ -595,8 +569,8 @@ API_HANDLER_SCH::handleSaveSelectionToString( const HANDLER_CONTEXT<commands::Sa
 }
 
 
-HANDLER_RESULT<GetOpenDocumentsResponse> API_HANDLER_SCH::handleGetOpenDocuments(
-        const HANDLER_CONTEXT<GetOpenDocuments>& aCtx )
+HANDLER_RESULT<GetOpenDocumentsResponse>
+API_HANDLER_SCH::handleGetOpenDocuments( const HANDLER_CONTEXT<GetOpenDocuments>& aCtx )
 {
     if( aCtx.Request.type() != DocumentType::DOCTYPE_SCHEMATIC )
     {
@@ -607,7 +581,7 @@ HANDLER_RESULT<GetOpenDocumentsResponse> API_HANDLER_SCH::handleGetOpenDocuments
         return tl::unexpected( e );
     }
 
-    GetOpenDocumentsResponse response;
+    GetOpenDocumentsResponse         response;
     common::types::DocumentSpecifier doc;
 
     wxFileName fn( m_context->GetCurrentFileName() );
@@ -705,7 +679,7 @@ HANDLER_RESULT<GetItemsResponse> API_HANDLER_SCH::handleGetItems( const HANDLER_
         return tl::unexpected( e );
     }
 
-    SCH_SHEET_LIST hierarchy = schematic()->Hierarchy();
+    SCH_SHEET_LIST                hierarchy = schematic()->Hierarchy();
     std::optional<SCH_SHEET_PATH> pathFilter;
 
     if( aCtx.Request.header().document().has_sheet_path() )
@@ -716,30 +690,29 @@ HANDLER_RESULT<GetItemsResponse> API_HANDLER_SCH::handleGetItems( const HANDLER_
 
     std::map<KICAD_T, std::vector<std::pair<EDA_ITEM*, SCH_SHEET_PATH>>> itemMap;
 
-    auto processScreen =
-        [&]( const SCH_SHEET_PATH& aPath )
+    auto processScreen = [&]( const SCH_SHEET_PATH& aPath )
+    {
+        const SCH_SCREEN* aScreen = aPath.LastScreen();
+
+        if( !aScreen )
+            return;
+
+        for( SCH_ITEM* aItem : aScreen->Items() )
         {
-            const SCH_SCREEN* aScreen = aPath.LastScreen();
+            itemMap[aItem->Type()].emplace_back( aItem, aPath );
 
-            if( !aScreen )
-                return;
+            // Group members live in the screen's rtree as well as in the group
+            if( aItem->Type() == SCH_GROUP_T )
+                continue;
 
-            for( SCH_ITEM* aItem : aScreen->Items() )
-            {
-                itemMap[ aItem->Type() ].emplace_back( aItem, aPath );
-
-                // Group members live in the screen's rtree as well as in the group
-                if( aItem->Type() == SCH_GROUP_T )
-                    continue;
-
-                aItem->RunOnChildren(
-                        [&]( SCH_ITEM* aChild )
-                        {
-                            itemMap[ aChild->Type() ].emplace_back( aChild, aPath );
-                        },
-                        RECURSE_MODE::NO_RECURSE );
-            }
-        };
+            aItem->RunOnChildren(
+                    [&]( SCH_ITEM* aChild )
+                    {
+                        itemMap[aChild->Type()].emplace_back( aChild, aPath );
+                    },
+                    RECURSE_MODE::NO_RECURSE );
+        }
+    };
 
     if( pathFilter )
     {
@@ -751,7 +724,7 @@ HANDLER_RESULT<GetItemsResponse> API_HANDLER_SCH::handleGetItems( const HANDLER_
             processScreen( path );
     }
 
-    GetItemsResponse response;
+    GetItemsResponse      response;
     google::protobuf::Any any;
 
     for( KICAD_T type : typesRequested )
@@ -780,7 +753,7 @@ HANDLER_RESULT<GetItemsResponse> API_HANDLER_SCH::handleGetItemsById( const HAND
     if( std::optional<ApiResponseStatus> busy = checkForBusy() )
         return tl::unexpected( *busy );
 
-    SCH_SHEET_LIST hierarchy = schematic()->Hierarchy();
+    SCH_SHEET_LIST                hierarchy = schematic()->Hierarchy();
     std::optional<SCH_SHEET_PATH> pathFilter;
 
     if( aCtx.Request.header().document().has_sheet_path() )
@@ -790,12 +763,12 @@ HANDLER_RESULT<GetItemsResponse> API_HANDLER_SCH::handleGetItemsById( const HAND
     }
 
     GetItemsResponse response;
-    SCH_ITEM* item = nullptr;
+    SCH_ITEM*        item = nullptr;
 
     for( const types::KIID& idProto : aCtx.Request.items() )
     {
         google::protobuf::Any any;
-        KIID id( idProto.value() );
+        KIID                  id( idProto.value() );
 
         SCH_SHEET_PATH itemPath;
 
@@ -853,8 +826,7 @@ HANDLER_RESULT<GetItemsResponse> API_HANDLER_SCH::handleGetItemsById( const HAND
 }
 
 
-HANDLER_RESULT<SelectionResponse>
-API_HANDLER_SCH::handleGetSelection( const HANDLER_CONTEXT<GetSelection>& aCtx )
+HANDLER_RESULT<SelectionResponse> API_HANDLER_SCH::handleGetSelection( const HANDLER_CONTEXT<GetSelection>& aCtx )
 {
     if( std::optional<ApiResponseStatus> headless = checkForHeadless( "GetSelection" ) )
         return tl::unexpected( *headless );
@@ -873,9 +845,9 @@ API_HANDLER_SCH::handleGetSelection( const HANDLER_CONTEXT<GetSelection>& aCtx )
         filter.insert( type );
 
     SCH_SELECTION_TOOL* tool = m_context->GetToolManager()->GetTool<SCH_SELECTION_TOOL>();
-    SCH_SHEET_PATH path = m_context->GetCurrentSheet().value_or( SCH_SHEET_PATH() );
+    SCH_SHEET_PATH      path = m_context->GetCurrentSheet().value_or( SCH_SHEET_PATH() );
 
-    SelectionResponse response;
+    SelectionResponse     response;
     google::protobuf::Any any;
 
     for( EDA_ITEM* item : tool->GetSelection() )
@@ -891,8 +863,7 @@ API_HANDLER_SCH::handleGetSelection( const HANDLER_CONTEXT<GetSelection>& aCtx )
 }
 
 
-HANDLER_RESULT<Empty>
-API_HANDLER_SCH::handleClearSelection( const HANDLER_CONTEXT<ClearSelection>& aCtx )
+HANDLER_RESULT<Empty> API_HANDLER_SCH::handleClearSelection( const HANDLER_CONTEXT<ClearSelection>& aCtx )
 {
     if( std::optional<ApiResponseStatus> headless = checkForHeadless( "ClearSelection" ) )
         return tl::unexpected( *headless );
@@ -915,8 +886,7 @@ API_HANDLER_SCH::handleClearSelection( const HANDLER_CONTEXT<ClearSelection>& aC
 }
 
 
-HANDLER_RESULT<SelectionResponse>
-API_HANDLER_SCH::handleAddToSelection( const HANDLER_CONTEXT<AddToSelection>& aCtx )
+HANDLER_RESULT<SelectionResponse> API_HANDLER_SCH::handleAddToSelection( const HANDLER_CONTEXT<AddToSelection>& aCtx )
 {
     if( std::optional<ApiResponseStatus> headless = checkForHeadless( "AddToSelection" ) )
         return tl::unexpected( *headless );
@@ -933,7 +903,7 @@ API_HANDLER_SCH::handleAddToSelection( const HANDLER_CONTEXT<AddToSelection>& aC
         return tl::unexpected( *busy );
 
     SCH_SELECTION_TOOL* tool = m_context->GetToolManager()->GetTool<SCH_SELECTION_TOOL>();
-    SCH_SHEET_PATH current = m_context->GetCurrentSheet().value_or( SCH_SHEET_PATH() );
+    SCH_SHEET_PATH      current = m_context->GetCurrentSheet().value_or( SCH_SHEET_PATH() );
 
     EDA_ITEMS toAdd;
 
@@ -942,8 +912,7 @@ API_HANDLER_SCH::handleAddToSelection( const HANDLER_CONTEXT<AddToSelection>& aC
         SCH_SHEET_PATH itemPath;
 
         // Selection only operates on the currently-displayed sheet; off-sheet items are skipped
-        if( std::optional<SCH_ITEM*> item = getItemById( KIID( id.value() ), &itemPath );
-            item && itemPath == current )
+        if( std::optional<SCH_ITEM*> item = getItemById( KIID( id.value() ), &itemPath ); item && itemPath == current )
         {
             toAdd.push_back( *item );
         }
@@ -952,7 +921,7 @@ API_HANDLER_SCH::handleAddToSelection( const HANDLER_CONTEXT<AddToSelection>& aC
     tool->AddItemsToSel( &toAdd );
     frame()->Refresh();
 
-    SelectionResponse response;
+    SelectionResponse     response;
     google::protobuf::Any any;
 
     for( EDA_ITEM* item : tool->GetSelection() )
@@ -983,7 +952,7 @@ API_HANDLER_SCH::handleRemoveFromSelection( const HANDLER_CONTEXT<RemoveFromSele
         return tl::unexpected( *busy );
 
     SCH_SELECTION_TOOL* tool = m_context->GetToolManager()->GetTool<SCH_SELECTION_TOOL>();
-    SCH_SHEET_PATH current = m_context->GetCurrentSheet().value_or( SCH_SHEET_PATH() );
+    SCH_SHEET_PATH      current = m_context->GetCurrentSheet().value_or( SCH_SHEET_PATH() );
 
     EDA_ITEMS toRemove;
 
@@ -991,8 +960,7 @@ API_HANDLER_SCH::handleRemoveFromSelection( const HANDLER_CONTEXT<RemoveFromSele
     {
         SCH_SHEET_PATH itemPath;
 
-        if( std::optional<SCH_ITEM*> item = getItemById( KIID( id.value() ), &itemPath );
-            item && itemPath == current )
+        if( std::optional<SCH_ITEM*> item = getItemById( KIID( id.value() ), &itemPath ); item && itemPath == current )
         {
             toRemove.push_back( *item );
         }
@@ -1001,7 +969,7 @@ API_HANDLER_SCH::handleRemoveFromSelection( const HANDLER_CONTEXT<RemoveFromSele
     tool->RemoveItemsFromSel( &toRemove );
     frame()->Refresh();
 
-    SelectionResponse response;
+    SelectionResponse     response;
     google::protobuf::Any any;
 
     for( EDA_ITEM* item : tool->GetSelection() )
@@ -1118,11 +1086,10 @@ HANDLER_RESULT<std::unique_ptr<EDA_ITEM>> API_HANDLER_SCH::createItemForType( KI
 }
 
 
-HANDLER_RESULT<ItemRequestStatus> API_HANDLER_SCH::handleCreateUpdateItemsInternal( bool aCreate,
-        const std::string& aClientName,
-        const types::ItemHeader &aHeader,
+HANDLER_RESULT<ItemRequestStatus> API_HANDLER_SCH::handleCreateUpdateItemsInternal(
+        bool aCreate, const std::string& aClientName, const types::ItemHeader& aHeader,
         const google::protobuf::RepeatedPtrField<google::protobuf::Any>& aItems,
-        std::function<void( ItemStatus, google::protobuf::Any )> aItemHandler )
+        std::function<void( ItemStatus, google::protobuf::Any )>         aItemHandler )
 {
     ApiResponseStatus e;
 
@@ -1157,7 +1124,7 @@ HANDLER_RESULT<ItemRequestStatus> API_HANDLER_SCH::handleCreateUpdateItemsIntern
 
     SCH_COMMIT* commit = static_cast<SCH_COMMIT*>( getCurrentCommit( aClientName ) );
     int         commitCheckpoint = commit->Checkpoint();
-    bool        connectivityChanged = false;   // an in-place symbol update invalidated the net graph
+    bool        connectivityChanged = false; // an in-place symbol update invalidated the net graph
     EDA_ITEM*   container = targetScreen;
 
     if( containerResult->has_value() )
@@ -1176,7 +1143,7 @@ HANDLER_RESULT<ItemRequestStatus> API_HANDLER_SCH::handleCreateUpdateItemsIntern
 
     for( const google::protobuf::Any& anyItem : aItems )
     {
-        ItemStatus status;
+        ItemStatus             status;
         std::optional<KICAD_T> type = TypeNameFromAny( anyItem );
 
         if( !type )
@@ -1250,11 +1217,10 @@ HANDLER_RESULT<ItemRequestStatus> API_HANDLER_SCH::handleCreateUpdateItemsIntern
 
         if( std::vector<wxString> removed = item->RemoveConflictingCustomProperties(); !removed.empty() )
         {
-            auto as_str =
-                    []( const wxString& aIn )
-                    {
-                        return std::string( aIn.ToUTF8() );
-                    };
+            auto as_str = []( const wxString& aIn )
+            {
+                return std::string( aIn.ToUTF8() );
+            };
 
             status.set_code( ItemStatusCode::ISC_INVALID_DATA );
             status.set_error_message( fmt::format( "Invalid custom properties for item {}: property name(s) '{}' "
@@ -1266,7 +1232,7 @@ HANDLER_RESULT<ItemRequestStatus> API_HANDLER_SCH::handleCreateUpdateItemsIntern
             continue;
         }
 
-        SCH_ITEM* existingItem = nullptr;
+        SCH_ITEM*      existingItem = nullptr;
         SCH_SHEET_PATH existingPath;
 
         existingItem = targetPath.ResolveItem( item->m_Uuid );
@@ -1277,16 +1243,16 @@ HANDLER_RESULT<ItemRequestStatus> API_HANDLER_SCH::handleCreateUpdateItemsIntern
         if( aCreate && existingItem )
         {
             status.set_code( ItemStatusCode::ISC_EXISTING );
-            status.set_error_message( fmt::format( "an item with UUID {} already exists",
-                                                   item->m_Uuid.AsStdString() ) );
+            status.set_error_message(
+                    fmt::format( "an item with UUID {} already exists", item->m_Uuid.AsStdString() ) );
             aItemHandler( status, anyItem );
             continue;
         }
         else if( !aCreate && !existingItem )
         {
             status.set_code( ItemStatusCode::ISC_NONEXISTENT );
-            status.set_error_message( fmt::format( "an item with UUID {} does not exist",
-                                                   item->m_Uuid.AsStdString() ) );
+            status.set_error_message(
+                    fmt::format( "an item with UUID {} does not exist", item->m_Uuid.AsStdString() ) );
             aItemHandler( status, anyItem );
             continue;
         }
@@ -1294,8 +1260,8 @@ HANDLER_RESULT<ItemRequestStatus> API_HANDLER_SCH::handleCreateUpdateItemsIntern
         if( !aCreate && existingItem->Type() != *type )
         {
             status.set_code( ItemStatusCode::ISC_INVALID_DATA );
-            status.set_error_message( fmt::format( "item {} is not of the requested type",
-                                                   item->m_Uuid.AsStdString() ) );
+            status.set_error_message(
+                    fmt::format( "item {} is not of the requested type", item->m_Uuid.AsStdString() ) );
             aItemHandler( status, anyItem );
             continue;
         }
@@ -1375,8 +1341,7 @@ HANDLER_RESULT<ItemRequestStatus> API_HANDLER_SCH::handleCreateUpdateItemsIntern
                     wxFileName fileName( ExpandTextVars( rawFilename, &schematic()->Project(), INTERNAL ) );
                     wxFileName parentFileName( targetPath.LastScreen()->GetFileName() );
 
-                    if( !fileName.Normalize( FN_NORMALIZE_FLAGS | wxPATH_NORM_ENV_VARS,
-                                             parentFileName.GetPath() ) )
+                    if( !fileName.Normalize( FN_NORMALIZE_FLAGS | wxPATH_NORM_ENV_VARS, parentFileName.GetPath() ) )
                     {
                         status.set_code( ItemStatusCode::ISC_INVALID_DATA );
                         status.set_error_message( fmt::format( "could not resolve sheet filename '{}' for new sheet",
@@ -1445,8 +1410,8 @@ HANDLER_RESULT<ItemRequestStatus> API_HANDLER_SCH::handleCreateUpdateItemsIntern
 
         // A refused request must not leave the created item staged
         if( aCreate && item->Type() == SCH_SYMBOL_T
-                && !ValidateSymbolInstance( &status, static_cast<SCH_SYMBOL*>( item.get() ), symbolProto, targetPath,
-                                            schematic() ) )
+            && !ValidateSymbolInstance( &status, static_cast<SCH_SYMBOL*>( item.get() ), symbolProto, targetPath,
+                                        schematic() ) )
         {
             aItemHandler( status, anyItem );
             continue;
@@ -1459,7 +1424,7 @@ HANDLER_RESULT<ItemRequestStatus> API_HANDLER_SCH::handleCreateUpdateItemsIntern
 
             if( createdItem->Type() == SCH_SYMBOL_T )
             {
-                SCH_SYMBOL* symbol = static_cast<SCH_SYMBOL*>( createdItem );
+                SCH_SYMBOL*                                      symbol = static_cast<SCH_SYMBOL*>( createdItem );
                 kiapi::schematic::types::SchematicSymbolInstance packed;
 
                 if( !ApplySymbolInstance( &status, symbol, symbolProto, targetPath, schematic() ) )
@@ -1473,7 +1438,7 @@ HANDLER_RESULT<ItemRequestStatus> API_HANDLER_SCH::handleCreateUpdateItemsIntern
             }
             else if( createdItem->Type() == SCH_SHEET_T )
             {
-                SCH_SHEET* sheet = static_cast<SCH_SHEET*>( createdItem );
+                SCH_SHEET*                           sheet = static_cast<SCH_SHEET*>( createdItem );
                 kiapi::schematic::types::SheetSymbol packed;
 
                 if( sheetProto.page_number().empty() )
@@ -1510,8 +1475,8 @@ HANDLER_RESULT<ItemRequestStatus> API_HANDLER_SCH::handleCreateUpdateItemsIntern
 
             // A refused request must not leave the swapped data behind
             if( existingItem->Type() == SCH_SYMBOL_T
-                    && !ValidateSymbolInstance( &status, static_cast<SCH_SYMBOL*>( existingItem ), symbolProto,
-                                                existingPath, schematic() ) )
+                && !ValidateSymbolInstance( &status, static_cast<SCH_SYMBOL*>( existingItem ), symbolProto,
+                                            existingPath, schematic() ) )
             {
                 aItemHandler( status, anyItem );
                 continue;
@@ -1534,7 +1499,7 @@ HANDLER_RESULT<ItemRequestStatus> API_HANDLER_SCH::handleCreateUpdateItemsIntern
 
             if( existingItem->Type() == SCH_SYMBOL_T )
             {
-                SCH_SYMBOL* symbol = static_cast<SCH_SYMBOL*>( existingItem );
+                SCH_SYMBOL*                                      symbol = static_cast<SCH_SYMBOL*>( existingItem );
                 kiapi::schematic::types::SchematicSymbolInstance packed;
 
                 for( const SCH_SYMBOL_INSTANCE& placement : symbolPlacements )
@@ -1551,7 +1516,7 @@ HANDLER_RESULT<ItemRequestStatus> API_HANDLER_SCH::handleCreateUpdateItemsIntern
             }
             else if( existingItem->Type() == SCH_SHEET_T )
             {
-                SCH_SHEET* sheet = static_cast<SCH_SHEET*>( existingItem );
+                SCH_SHEET*                           sheet = static_cast<SCH_SHEET*>( existingItem );
                 kiapi::schematic::types::SheetSymbol packed;
 
                 for( const SCH_SHEET_INSTANCE& placement : sheetPlacements )
@@ -1577,8 +1542,7 @@ HANDLER_RESULT<ItemRequestStatus> API_HANDLER_SCH::handleCreateUpdateItemsIntern
 
     if( !m_activeClients.contains( aClientName ) )
     {
-        pushCurrentCommit( aClientName, aCreate ? _( "Created items via API" )
-                                                : _( "Modified items via API" ) );
+        pushCurrentCommit( aClientName, aCreate ? _( "Created items via API" ) : _( "Modified items via API" ) );
     }
 
     if( m_frame && connectivityChanged )
@@ -1589,15 +1553,15 @@ HANDLER_RESULT<ItemRequestStatus> API_HANDLER_SCH::handleCreateUpdateItemsIntern
 
 
 void API_HANDLER_SCH::deleteItemsInternal( std::map<KIID, ItemDeletionStatus>& aItemsToDelete,
-                                           const std::string& aClientName )
+                                           const std::string&                  aClientName )
 {
     SCH_SHEET_LIST hierarchy = schematic()->Hierarchy();
-    COMMIT* commit = getCurrentCommit( aClientName );
+    COMMIT*        commit = getCurrentCommit( aClientName );
 
     for( auto& [id, status] : aItemsToDelete )
     {
         SCH_SHEET_PATH path;
-        SCH_ITEM* item = hierarchy.ResolveItem( id, &path, true );
+        SCH_ITEM*      item = hierarchy.ResolveItem( id, &path, true );
 
         if( !item )
             continue;
@@ -1624,7 +1588,7 @@ std::optional<EDA_ITEM*> API_HANDLER_SCH::getItemFromDocument( const DocumentSpe
 
     SCH_ITEM* item = schematic()->Hierarchy().ResolveItem( aId, nullptr, true );
 
-    if( !item)
+    if( !item )
         return std::nullopt;
 
     return item;
@@ -1991,18 +1955,12 @@ HANDLER_RESULT<types::RunJobResponse> API_HANDLER_SCH::handleRunSchematicJobExpo
 
     switch( aCtx.Request.fields().filter_scope() )
     {
-    case kiapi::schematic::jobs::BOMFilterScope::BFS_VISIBLE:
-        bomJob.m_filterScope = BOM_FILTER_SCOPE::VISIBLE;
-        break;
+    case kiapi::schematic::jobs::BOMFilterScope::BFS_VISIBLE: bomJob.m_filterScope = BOM_FILTER_SCOPE::VISIBLE; break;
 
-    case kiapi::schematic::jobs::BOMFilterScope::BFS_ALL:
-        bomJob.m_filterScope = BOM_FILTER_SCOPE::ALL;
-        break;
+    case kiapi::schematic::jobs::BOMFilterScope::BFS_ALL: bomJob.m_filterScope = BOM_FILTER_SCOPE::ALL; break;
 
     case kiapi::schematic::jobs::BOMFilterScope::BFS_REFERENCE:
-    default:
-        bomJob.m_filterScope = BOM_FILTER_SCOPE::REFERENCE;
-        break;
+    default: bomJob.m_filterScope = BOM_FILTER_SCOPE::REFERENCE; break;
     }
 
     if( aCtx.Request.fields().sort_direction() == kiapi::schematic::jobs::BOMSortDirection::BSD_ASCENDING )
@@ -2071,7 +2029,7 @@ void API_HANDLER_SCH::packSheetInstance( kiapi::schematic::types::SheetInstance*
 
         for( SCH_ITEM* childItem : childSheets )
         {
-            SCH_SHEET* childSheet = static_cast<SCH_SHEET*>( childItem );
+            SCH_SHEET*                              childSheet = static_cast<SCH_SHEET*>( childItem );
             kiapi::schematic::types::SheetInstance* childInstance = aInstance->add_children();
             packSheetInstance( childInstance, aPath, childSheet );
         }
@@ -2095,20 +2053,20 @@ HANDLER_RESULT<kiapi::schematic::commands::SchematicHierarchyResponse> API_HANDL
     if( !schematic()->HasHierarchy() )
         schematic()->RefreshHierarchy();
 
-    SCH_SHEET_PATH path;
+    SCH_SHEET_PATH          path;
     std::vector<SCH_SHEET*> topLevelSheets = schematic()->GetTopLevelSheets();
 
     std::ranges::sort( topLevelSheets,
-               [&]( SCH_SHEET* a, SCH_SHEET* b )
-               {
-                   SCH_SHEET_PATH pathA;
-                   pathA.push_back( a );
+                       [&]( SCH_SHEET* a, SCH_SHEET* b )
+                       {
+                           SCH_SHEET_PATH pathA;
+                           pathA.push_back( a );
 
-                   SCH_SHEET_PATH pathB;
-                   pathB.push_back( b );
+                           SCH_SHEET_PATH pathB;
+                           pathB.push_back( b );
 
-                   return pathA.ComparePageNum( pathB ) < 0;
-               } );
+                           return pathA.ComparePageNum( pathB ) < 0;
+                       } );
 
     for( SCH_SHEET* topSheet : topLevelSheets )
     {
@@ -2120,8 +2078,8 @@ HANDLER_RESULT<kiapi::schematic::commands::SchematicHierarchyResponse> API_HANDL
 }
 
 
-HANDLER_RESULT<kiapi::schematic::commands::SchematicNetlistResponse>
-API_HANDLER_SCH::handleGetSchematicNetlist( const HANDLER_CONTEXT<kiapi::schematic::commands::GetSchematicNetlist>& aCtx )
+HANDLER_RESULT<kiapi::schematic::commands::SchematicNetlistResponse> API_HANDLER_SCH::handleGetSchematicNetlist(
+        const HANDLER_CONTEXT<kiapi::schematic::commands::GetSchematicNetlist>& aCtx )
 {
     const bool engine = ADVANCED_CFG::GetCfg().m_ConnectivityEngine;
 
@@ -2143,7 +2101,7 @@ API_HANDLER_SCH::handleGetSchematicNetlist( const HANDLER_CONTEXT<kiapi::schemat
         return tl::unexpected( *busy );
 
     std::vector<KICAD_T> types = parseRequestedItemTypes( aCtx.Request.types() );
-    const bool filterByType = aCtx.Request.types_size() > 0;
+    const bool           filterByType = aCtx.Request.types_size() > 0;
 
     static const std::set<KICAD_T> s_netlistTypes = {
         SCH_PIN_T,
@@ -2161,7 +2119,11 @@ API_HANDLER_SCH::handleGetSchematicNetlist( const HANDLER_CONTEXT<kiapi::schemat
     };
 
     std::set<KICAD_T> typeFilter( types.begin(), types.end() );
-    std::erase_if( typeFilter, []( KICAD_T aType ) { return !s_netlistTypes.contains( aType ); } );
+    std::erase_if( typeFilter,
+                   []( KICAD_T aType )
+                   {
+                       return !s_netlistTypes.contains( aType );
+                   } );
 
     if( filterByType && typeFilter.empty() )
     {
@@ -2195,8 +2157,7 @@ API_HANDLER_SCH::handleGetSchematicNetlist( const HANDLER_CONTEXT<kiapi::schemat
                 frame()->RefreshConnectivity( true );
             }
 
-            wxLogTrace( traceApi, wxS( "GetSchematicNetlist rebuild failed: %s" ),
-                        wxString::FromUTF8( error.what() ) );
+            wxLogTrace( traceApi, wxS( "GetSchematicNetlist rebuild failed: %s" ), wxString::FromUTF8( error.what() ) );
 
             ApiResponseStatus status;
             status.set_status( ApiStatusCode::AS_UNKNOWN );
@@ -2212,8 +2173,7 @@ API_HANDLER_SCH::handleGetSchematicNetlist( const HANDLER_CONTEXT<kiapi::schemat
     {
         for( const auto& group : schematic()->Connectivity().GetNetMap() )
         {
-            if( group.instances.empty() || !group.instances.front().IsNet()
-                || !group.instances.front().Driver() )
+            if( group.instances.empty() || !group.instances.front().IsNet() || !group.instances.front().Driver() )
             {
                 continue;
             }
@@ -2283,14 +2243,13 @@ API_HANDLER_SCH::handleGetSchematicNetlist( const HANDLER_CONTEXT<kiapi::schemat
 
 
 // TODO(JE) factor out
-HANDLER_RESULT<CrossProbeAnnounceResponse> API_HANDLER_SCH::handleCrossProbeAnnounce(
-        const HANDLER_CONTEXT<CrossProbeAnnounce>& aCtx )
+HANDLER_RESULT<CrossProbeAnnounceResponse>
+API_HANDLER_SCH::handleCrossProbeAnnounce( const HANDLER_CONTEXT<CrossProbeAnnounce>& aCtx )
 {
-    wxLogTrace( traceApi, "Received announce from frame %d at %s",
-                aCtx.Request.frame_type(), aCtx.Request.socket_path() );
+    wxLogTrace( traceApi, "Received announce from frame %d at %s", aCtx.Request.frame_type(),
+                aCtx.Request.socket_path() );
 
-    CROSS_PROBE_CLIENT::RegisterPeer( static_cast<FRAME_T>( aCtx.Request.frame_type() ),
-                                      aCtx.Request.socket_path() );
+    CROSS_PROBE_CLIENT::RegisterPeer( static_cast<FRAME_T>( aCtx.Request.frame_type() ), aCtx.Request.socket_path() );
 
     CrossProbeAnnounceResponse response;
     response.set_status( CPS_OK );
@@ -2385,11 +2344,10 @@ bool findSymbolsAndPins( const SCH_SHEET_LIST& aSchematicSheetList, const SCH_SH
 }
 
 
-bool sheetContainsOnlyWantedItems(
-        const SCH_SHEET_LIST& aSchematicSheetList, const SCH_SHEET_PATH& aSheetPath,
-        std::unordered_map<wxString, std::vector<SCH_REFERENCE>>&             aSyncSymMap,
-        std::unordered_map<wxString, std::unordered_map<wxString, SCH_PIN*>>& aSyncPinMap,
-        std::unordered_map<SCH_SHEET_PATH, bool>&                             aCache )
+bool sheetContainsOnlyWantedItems( const SCH_SHEET_LIST& aSchematicSheetList, const SCH_SHEET_PATH& aSheetPath,
+                                   std::unordered_map<wxString, std::vector<SCH_REFERENCE>>&             aSyncSymMap,
+                                   std::unordered_map<wxString, std::unordered_map<wxString, SCH_PIN*>>& aSyncPinMap,
+                                   std::unordered_map<SCH_SHEET_PATH, bool>&                             aCache )
 {
     auto cacheIt = aCache.find( aSheetPath );
 
@@ -2402,8 +2360,8 @@ bool sheetContainsOnlyWantedItems(
         if( candidate == aSheetPath || !candidate.IsContainedWithin( aSheetPath ) )
             continue;
 
-        bool childRet = sheetContainsOnlyWantedItems( aSchematicSheetList, candidate, aSyncSymMap,
-                                                      aSyncPinMap, aCache );
+        bool childRet =
+                sheetContainsOnlyWantedItems( aSchematicSheetList, candidate, aSyncSymMap, aSyncPinMap, aCache );
 
         if( !childRet )
         {
@@ -2415,7 +2373,7 @@ bool sheetContainsOnlyWantedItems(
     SCH_REFERENCE_LIST references;
     aSheetPath.GetSymbols( references, SYMBOL_FILTER_NON_POWER, true );
 
-    if( references.GetCount() == 0 )    // Empty sheet, obviously do not contain wanted items
+    if( references.GetCount() == 0 ) // Empty sheet, obviously do not contain wanted items
     {
         aCache.emplace( aSheetPath, false );
         return false;
@@ -2458,8 +2416,7 @@ bool sheetContainsOnlyWantedItems(
 
 
 std::optional<std::tuple<SCH_SHEET_PATH, SCH_ITEM*, std::vector<SCH_ITEM*>>>
-findItemsFromSyncSelection( const SCHEMATIC& aSchematic,
-                            const kiapi::common::commands::SyncSelection& aSync )
+findItemsFromSyncSelection( const SCHEMATIC& aSchematic, const kiapi::common::commands::SyncSelection& aSync )
 {
     std::unordered_map<wxString, std::vector<SCH_REFERENCE>>             syncSymMap;
     std::unordered_map<wxString, std::unordered_map<wxString, SCH_PIN*>> syncPinMap;
@@ -2503,8 +2460,7 @@ findItemsFromSyncSelection( const SCHEMATIC& aSchematic,
             break;
         }
 
-        default:
-            break;
+        default: break;
         }
     }
 
@@ -2520,118 +2476,111 @@ findItemsFromSyncSelection( const SCHEMATIC& aSchematic,
     }
 
     // Lambda definitions
-    auto flattenSyncMaps =
-            [&syncSymMap, &syncPinMap]() -> std::vector<SCH_ITEM*>
+    auto flattenSyncMaps = [&syncSymMap, &syncPinMap]() -> std::vector<SCH_ITEM*>
+    {
+        std::vector<SCH_ITEM*> allVec;
+
+        for( const auto& [symRef, symbols] : syncSymMap )
+        {
+            for( const SCH_REFERENCE& ref : symbols )
+                allVec.push_back( ref.GetSymbol() );
+        }
+
+        for( const auto& [symRef, pinMap] : syncPinMap )
+        {
+            for( const auto& [padNum, pin] : pinMap )
             {
-                std::vector<SCH_ITEM*> allVec;
+                if( pin )
+                    allVec.push_back( pin );
+            }
+        }
 
-                for( const auto& [symRef, symbols] : syncSymMap )
-                {
-                    for( const SCH_REFERENCE& ref : symbols )
-                        allVec.push_back( ref.GetSymbol() );
-                }
+        return allVec;
+    };
 
-                for( const auto& [symRef, pinMap] : syncPinMap )
-                {
-                    for( const auto& [padNum, pin] : pinMap )
-                    {
-                        if( pin )
-                            allVec.push_back( pin );
-                    }
-                }
+    auto clearSyncMaps = [&syncSymMap, &syncPinMap]()
+    {
+        for( auto& [symRef, symbols] : syncSymMap )
+            symbols.clear();
 
-                return allVec;
-            };
+        for( auto& [reference, pins] : syncPinMap )
+        {
+            for( auto& [number, pin] : pins )
+                pin = nullptr;
+        }
+    };
 
-    auto clearSyncMaps =
-            [&syncSymMap, &syncPinMap]()
+    auto syncMapsValuesEmpty = [&syncSymMap, &syncPinMap]() -> bool
+    {
+        for( const auto& [symRef, symbols] : syncSymMap )
+        {
+            if( symbols.size() > 0 )
+                return false;
+        }
+
+        for( const auto& [symRef, pins] : syncPinMap )
+        {
+            for( const auto& [padNum, pin] : pins )
             {
-                for( auto& [symRef, symbols] : syncSymMap )
-                    symbols.clear();
+                if( pin )
+                    return false;
+            }
+        }
 
-                for( auto& [reference, pins] : syncPinMap )
-                {
-                    for( auto& [number, pin] : pins )
-                        pin = nullptr;
-                }
-            };
+        return true;
+    };
 
-    auto syncMapsValuesEmpty =
-            [&syncSymMap, &syncPinMap]() -> bool
+    auto checkFocusItems = [&]( const SCH_SHEET_PATH& aSheet )
+    {
+        if( focusSymbol )
+        {
+            auto findIt = syncSymMap.find( *focusSymbol );
+
+            if( findIt != syncSymMap.end() )
             {
-                for( const auto& [symRef, symbols] : syncSymMap )
-                {
-                    if( symbols.size() > 0 )
-                        return false;
-                }
+                if( findIt->second.size() > 0 )
+                    focusItemResults[aSheet].push_back( findIt->second.front().GetSymbol() );
+            }
+        }
+        else if( focusPin )
+        {
+            auto findIt = syncPinMap.find( focusPin->first );
 
-                for( const auto& [symRef, pins] : syncPinMap )
-                {
-                    for( const auto& [padNum, pin] : pins )
-                    {
-                        if( pin )
-                            return false;
-                    }
-                }
-
-                return true;
-            };
-
-    auto checkFocusItems =
-            [&]( const SCH_SHEET_PATH& aSheet )
+            if( findIt != syncPinMap.end() )
             {
-                if( focusSymbol )
-                {
-                    auto findIt = syncSymMap.find( *focusSymbol );
+                if( findIt->second[focusPin->second] )
+                    focusItemResults[aSheet].push_back( findIt->second[focusPin->second] );
+            }
+        }
+    };
 
-                    if( findIt != syncSymMap.end() )
-                    {
-                        if( findIt->second.size() > 0 )
-                            focusItemResults[aSheet].push_back( findIt->second.front().GetSymbol() );
-                    }
-                }
-                else if( focusPin )
-                {
-                    auto findIt = syncPinMap.find( focusPin->first );
+    auto makeRetForSheet = [&]( const SCH_SHEET_PATH& aSheet, SCH_ITEM* aFocusItem )
+    {
+        clearSyncMaps();
 
-                    if( findIt != syncPinMap.end() )
-                    {
-                        if( findIt->second[focusPin->second] )
-                            focusItemResults[aSheet].push_back( findIt->second[focusPin->second] );
-                    }
-                }
-            };
+        // Fill sync maps
+        findSymbolsAndPins( allSheetsList, aSheet, syncSymMap, syncPinMap, aSchematic.GetCurrentVariant() );
+        std::vector<SCH_ITEM*> itemsVector = flattenSyncMaps();
 
-    auto makeRetForSheet =
-            [&]( const SCH_SHEET_PATH& aSheet, SCH_ITEM* aFocusItem )
+        // Add fully wanted sheets to vector
+        for( SCH_ITEM* item : aSheet.LastScreen()->Items().OfType( SCH_SHEET_T ) )
+        {
+            KIID_PATH kiidPath = aSheet.Path();
+            kiidPath.push_back( item->m_Uuid );
+
+            std::optional<SCH_SHEET_PATH> subsheetPath = allSheetsList.GetSheetPathByKIIDPath( kiidPath );
+
+            if( !subsheetPath )
+                continue;
+
+            if( sheetContainsOnlyWantedItems( allSheetsList, *subsheetPath, syncSymMap, syncPinMap, fullyWantedCache ) )
             {
-                clearSyncMaps();
+                itemsVector.push_back( item );
+            }
+        }
 
-                // Fill sync maps
-                findSymbolsAndPins( allSheetsList, aSheet, syncSymMap, syncPinMap, aSchematic.GetCurrentVariant() );
-                std::vector<SCH_ITEM*> itemsVector = flattenSyncMaps();
-
-                // Add fully wanted sheets to vector
-                for( SCH_ITEM* item : aSheet.LastScreen()->Items().OfType( SCH_SHEET_T ) )
-                {
-                    KIID_PATH kiidPath = aSheet.Path();
-                    kiidPath.push_back( item->m_Uuid );
-
-                    std::optional<SCH_SHEET_PATH> subsheetPath =
-                            allSheetsList.GetSheetPathByKIIDPath( kiidPath );
-
-                    if( !subsheetPath )
-                        continue;
-
-                    if( sheetContainsOnlyWantedItems( allSheetsList, *subsheetPath, syncSymMap,
-                                                      syncPinMap, fullyWantedCache ) )
-                    {
-                        itemsVector.push_back( item );
-                    }
-                }
-
-                return std::make_tuple( aSheet, aFocusItem, itemsVector );
-            };
+        return std::make_tuple( aSheet, aFocusItem, itemsVector );
+    };
 
     if( focusOnFirst )
     {
@@ -2675,8 +2624,7 @@ findItemsFromSyncSelection( const SCHEMATIC& aSchematic,
 }
 
 
-HANDLER_RESULT<SyncSelectionResponse> API_HANDLER_SCH::handleSyncSelection(
-        const HANDLER_CONTEXT<SyncSelection>& aCtx )
+HANDLER_RESULT<SyncSelectionResponse> API_HANDLER_SCH::handleSyncSelection( const HANDLER_CONTEXT<SyncSelection>& aCtx )
 {
     if( std::optional<ApiResponseStatus> headless = checkForHeadless( "SyncSelection" ) )
         return tl::unexpected( *headless );
@@ -2709,7 +2657,7 @@ HANDLER_RESULT<SyncSelectionResponse> API_HANDLER_SCH::handleSyncSelection(
     }
 
     std::optional<std::tuple<SCH_SHEET_PATH, SCH_ITEM*, std::vector<SCH_ITEM*>>> findRet =
-                    findItemsFromSyncSelection( *schematic(), aCtx.Request );
+            findItemsFromSyncSelection( *schematic(), aCtx.Request );
 
     if( findRet )
     {
@@ -2739,8 +2687,7 @@ HANDLER_RESULT<SyncSelectionResponse> API_HANDLER_SCH::handleSyncSelection(
 
         if( frame()->eeconfig()->m_CrossProbing.flash_selection )
         {
-            wxLogTrace( traceCrossProbeFlash, "MAIL_SELECTION(_FORCE): flash enabled, items=%zu",
-                        items.size() );
+            wxLogTrace( traceCrossProbeFlash, "MAIL_SELECTION(_FORCE): flash enabled, items=%zu", items.size() );
 
             if( items.empty() )
             {
@@ -2765,17 +2712,15 @@ HANDLER_RESULT<SyncSelectionResponse> API_HANDLER_SCH::handleSyncSelection(
 }
 
 
-HANDLER_RESULT<HighlightNetsResponse> API_HANDLER_SCH::handleHighlightNets(
-        const HANDLER_CONTEXT<HighlightNets>& aCtx )
+HANDLER_RESULT<HighlightNetsResponse> API_HANDLER_SCH::handleHighlightNets( const HANDLER_CONTEXT<HighlightNets>& aCtx )
 {
     if( std::optional<ApiResponseStatus> headless = checkForHeadless( "HighlightNets" ) )
         return tl::unexpected( *headless );
 
-    HighlightNetsResponse response;
+    HighlightNetsResponse   response;
     CROSS_PROBING_SETTINGS& crossProbingSettings = frame()->eeconfig()->m_CrossProbing;
 
-    if( aCtx.ClientName == StandaloneCrossProbeClientName
-        || aCtx.ClientName == KiwayClientName )
+    if( aCtx.ClientName == StandaloneCrossProbeClientName || aCtx.ClientName == KiwayClientName )
     {
         if( !crossProbingSettings.auto_highlight )
         {
@@ -2794,7 +2739,6 @@ HANDLER_RESULT<HighlightNetsResponse> API_HANDLER_SCH::handleHighlightNets(
     response.set_status( CPS_OK );
     return response;
 }
-
 
 
 HANDLER_RESULT<ExpandTextVariablesResponse>
@@ -2819,11 +2763,10 @@ API_HANDLER_SCH::handleExpandTextVariables( const HANDLER_CONTEXT<ExpandTextVari
 
     ExpandTextVariablesResponse reply;
 
-    std::function<bool( wxString* )> textResolver =
-        [&]( wxString* token ) -> bool
-        {
-            return schematic()->ResolveTextVar( &path, token, 0 );
-        };
+    std::function<bool( wxString* )> textResolver = [&]( wxString* token ) -> bool
+    {
+        return schematic()->ResolveTextVar( &path, token, 0 );
+    };
 
     PROJECT& project = m_context->Prj();
 
@@ -2956,8 +2899,7 @@ HANDLER_RESULT<Empty> API_HANDLER_SCH::handleDeleteVariant( const HANDLER_CONTEX
 
     if( m_frame )
     {
-        PICKED_ITEMS_LIST* undoCmd = pushedCommit ? frame()->PopCommandFromUndoList()
-                                                  : new PICKED_ITEMS_LIST();
+        PICKED_ITEMS_LIST* undoCmd = pushedCommit ? frame()->PopCommandFromUndoList() : new PICKED_ITEMS_LIST();
 
         undoCmd->PushItem( ITEM_PICKER( frame()->GetScreen(), undoItem, UNDO_REDO::VARIANTS ) );
         undoCmd->SetDescription( _( "Delete Variant" ) );
@@ -3039,8 +2981,7 @@ HANDLER_RESULT<Empty> API_HANDLER_SCH::handleRenameVariant( const HANDLER_CONTEX
 
     if( m_frame )
     {
-        PICKED_ITEMS_LIST* undoCmd = pushedCommit ? frame()->PopCommandFromUndoList()
-                                                  : new PICKED_ITEMS_LIST();
+        PICKED_ITEMS_LIST* undoCmd = pushedCommit ? frame()->PopCommandFromUndoList() : new PICKED_ITEMS_LIST();
 
         undoCmd->PushItem( ITEM_PICKER( frame()->GetScreen(), undoItem, UNDO_REDO::VARIANTS ) );
         undoCmd->SetDescription( _( "Rename Variant" ) );
@@ -3123,8 +3064,7 @@ HANDLER_RESULT<Empty> API_HANDLER_SCH::handleCopyVariant( const HANDLER_CONTEXT<
 
     if( m_frame )
     {
-        PICKED_ITEMS_LIST* undoCmd = pushedCommit ? frame()->PopCommandFromUndoList()
-                                                  : new PICKED_ITEMS_LIST();
+        PICKED_ITEMS_LIST* undoCmd = pushedCommit ? frame()->PopCommandFromUndoList() : new PICKED_ITEMS_LIST();
 
         undoCmd->PushItem( ITEM_PICKER( frame()->GetScreen(), undoItem, UNDO_REDO::VARIANTS ) );
         undoCmd->SetDescription( _( "Copy Variant" ) );
@@ -3250,7 +3190,7 @@ HANDLER_RESULT<PlaceFromLibraryResponse> API_HANDLER_SCH::handlePlaceSymbolFromL
     }
 
     SYMBOL_LIBRARY_ADAPTER* adapter = PROJECT_SCH::SymbolLibAdapter( &project() );
-    LIB_SYMBOL* libSymbol = nullptr;
+    LIB_SYMBOL*             libSymbol = nullptr;
 
     try
     {
@@ -3313,7 +3253,7 @@ HANDLER_RESULT<PlaceFromLibraryResponse> API_HANDLER_SCH::handlePlaceSymbolFromL
             std::make_unique<SCH_SYMBOL>( *libSymbol, libId, &targetPath, unit, 0, position ) );
 
     if( aCtx.Request.has_orientation() )
-        symbol->SetOrientationProp(  FromProtoEnum<SYMBOL_ORIENTATION_PROP>( aCtx.Request.orientation() ) );
+        symbol->SetOrientationProp( FromProtoEnum<SYMBOL_ORIENTATION_PROP>( aCtx.Request.orientation() ) );
 
     if( !aCtx.Request.reference().empty() )
     {

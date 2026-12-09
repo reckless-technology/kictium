@@ -18,7 +18,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
- /**
+/**
  * @file post_shader_ssao.cpp
  * @brief Implement a post shader screen space ambient occlusion in software.
  */
@@ -40,9 +40,8 @@ POST_SHADER_SSAO::POST_SHADER_SSAO( const CAMERA& aCamera ) :
 //http://www.gamedev.net/topic/556187-the-best-ssao-ive-seen/
 //http://www.gamedev.net/topic/556187-the-best-ssao-ive-seen/?view=findpost&p=4632208
 
-float POST_SHADER_SSAO::aoFF( const SFVEC2I& aShaderPos, const SFVEC3F& ddiff,
-                              const SFVEC3F& cnorm, const float aShadowAtSamplePos,
-                              const float aShadowAtCenterPos, int c1, int c2 ) const
+float POST_SHADER_SSAO::aoFF( const SFVEC2I& aShaderPos, const SFVEC3F& ddiff, const SFVEC3F& cnorm,
+                              const float aShadowAtSamplePos, const float aShadowAtCenterPos, int c1, int c2 ) const
 {
     const float shadowGain = 0.60f;
     const float aoGain = 1.0f;
@@ -73,15 +72,13 @@ float POST_SHADER_SSAO::aoFF( const SFVEC2I& aShaderPos, const SFVEC3F& ddiff,
 
             float sampledNormalFactor = glm::max( glm::dot( GetNormalAt( vr ), cnorm ), 0.0f );
 
-            sampledNormalFactor = glm::max( 1.0f - sampledNormalFactor *
-                                            sampledNormalFactor, 0.0f );
+            sampledNormalFactor = glm::max( 1.0f - sampledNormalFactor * sampledNormalFactor, 0.0f );
 
             const float shadowAttDistFactor = glm::max( glm::min( rd * 5.0f - 0.25f, 1.0f ), 0.0f );
 
             float shadowAttFactor = glm::min( sampledNormalFactor + shadowAttDistFactor, 1.0f );
 
-            const float shadowFactor = glm::mix( shadow_factor_at_sample, shadow_factor_at_center,
-                                                 shadowAttFactor );
+            const float shadowFactor = glm::mix( shadow_factor_at_sample, shadow_factor_at_center, shadowAttFactor );
 
             // This is a dot product threshold factor.
             // it defines after which angle we consider that the point starts to occlude.
@@ -93,8 +90,7 @@ float POST_SHADER_SSAO::aoFF( const SFVEC2I& aShaderPos, const SFVEC3F& ddiff,
             const float localNormalFactor = glm::dot( cnorm, vv );
 
             const float localNormalFactorWithThreshold =
-                    ( glm::max( localNormalFactor, aDotThreshold ) - aDotThreshold ) /
-                    ( 1.0f - aDotThreshold );
+                    ( glm::max( localNormalFactor, aDotThreshold ) - aDotThreshold ) / ( 1.0f - aDotThreshold );
 
             const float aoFactor = localNormalFactorWithThreshold * aoGain * attDistFactor;
 
@@ -106,20 +102,20 @@ float POST_SHADER_SSAO::aoFF( const SFVEC2I& aShaderPos, const SFVEC3F& ddiff,
 }
 
 
-float POST_SHADER_SSAO::giFF( const SFVEC2I& aShaderPos, const SFVEC3F& ddiff,
-                              const SFVEC3F& cnorm, const float aShadow, int c1, int c2 ) const
+float POST_SHADER_SSAO::giFF( const SFVEC2I& aShaderPos, const SFVEC3F& ddiff, const SFVEC3F& cnorm,
+                              const float aShadow, int c1, int c2 ) const
 {
     if( ( ddiff.x > FLT_EPSILON ) || ( ddiff.y > FLT_EPSILON ) || ( ddiff.z > FLT_EPSILON ) )
     {
         const SFVEC3F vv = glm::normalize( ddiff );
-        const float rd = glm::length( ddiff );
+        const float   rd = glm::length( ddiff );
         const SFVEC2I vr = aShaderPos + SFVEC2I( c1, c2 );
 
         const float attDistFactor = 1.0f / ( rd * rd + 1.0f );
 
-        return ( glm::clamp( glm::dot( GetNormalAt( vr ), -vv), 0.0f, 1.0f ) *
-                 glm::clamp( glm::dot( cnorm, vv ), 0.0f, 1.0f ) * attDistFactor ) *
-                 ( 0.03f + aShadow ) * 3.0f;
+        return ( glm::clamp( glm::dot( GetNormalAt( vr ), -vv ), 0.0f, 1.0f )
+                 * glm::clamp( glm::dot( cnorm, vv ), 0.0f, 1.0f ) * attDistFactor )
+               * ( 0.03f + aShadow ) * 3.0f;
     }
 
     return 0.0f;
@@ -141,7 +137,7 @@ SFVEC3F POST_SHADER_SSAO::Shade( const SFVEC2I& aShaderPos ) const
         const float shadowAt0 = GetShadowFactorAt( aShaderPos );
 
         // initialize variables:
-        float ao = 0.0f;
+        float   ao = 0.0f;
         SFVEC3F gi = SFVEC3F( 0.0f );
 
 #define ROUNDS 3
@@ -155,49 +151,49 @@ SFVEC3F POST_SHADER_SSAO::Shade( const SFVEC2I& aShaderPos ) const
             const int npw = (int) ( ( pw + i ) * cdepth ) + ( i + 1 );
             const int nph = (int) ( ( ph + i ) * cdepth ) + ( i + 1 );
 
-            const SFVEC3F ddiff  = GetPositionAt( aShaderPos + SFVEC2I(  npw,  nph ) ) - p;
-            const SFVEC3F ddiff2 = GetPositionAt( aShaderPos + SFVEC2I(  npw, -nph ) ) - p;
-            const SFVEC3F ddiff3 = GetPositionAt( aShaderPos + SFVEC2I( -npw,  nph ) ) - p;
+            const SFVEC3F ddiff = GetPositionAt( aShaderPos + SFVEC2I( npw, nph ) ) - p;
+            const SFVEC3F ddiff2 = GetPositionAt( aShaderPos + SFVEC2I( npw, -nph ) ) - p;
+            const SFVEC3F ddiff3 = GetPositionAt( aShaderPos + SFVEC2I( -npw, nph ) ) - p;
             const SFVEC3F ddiff4 = GetPositionAt( aShaderPos + SFVEC2I( -npw, -nph ) ) - p;
-            const SFVEC3F ddiff5 = GetPositionAt( aShaderPos + SFVEC2I(  pw,   nph ) ) - p;
-            const SFVEC3F ddiff6 = GetPositionAt( aShaderPos + SFVEC2I(  pw,  -nph ) ) - p;
-            const SFVEC3F ddiff7 = GetPositionAt( aShaderPos + SFVEC2I( npw,    ph ) ) - p;
-            const SFVEC3F ddiff8 = GetPositionAt( aShaderPos + SFVEC2I(-npw,    ph ) ) - p;
+            const SFVEC3F ddiff5 = GetPositionAt( aShaderPos + SFVEC2I( pw, nph ) ) - p;
+            const SFVEC3F ddiff6 = GetPositionAt( aShaderPos + SFVEC2I( pw, -nph ) ) - p;
+            const SFVEC3F ddiff7 = GetPositionAt( aShaderPos + SFVEC2I( npw, ph ) ) - p;
+            const SFVEC3F ddiff8 = GetPositionAt( aShaderPos + SFVEC2I( -npw, ph ) ) - p;
 
-            const float shadowAt1 = GetShadowFactorAt( aShaderPos + SFVEC2I( +npw,  nph ) );
+            const float shadowAt1 = GetShadowFactorAt( aShaderPos + SFVEC2I( +npw, nph ) );
             const float shadowAt2 = GetShadowFactorAt( aShaderPos + SFVEC2I( +npw, -nph ) );
-            const float shadowAt3 = GetShadowFactorAt( aShaderPos + SFVEC2I( -npw,  nph ) );
+            const float shadowAt3 = GetShadowFactorAt( aShaderPos + SFVEC2I( -npw, nph ) );
             const float shadowAt4 = GetShadowFactorAt( aShaderPos + SFVEC2I( -npw, -nph ) );
-            const float shadowAt5 = GetShadowFactorAt( aShaderPos + SFVEC2I(  +pw,  nph ) );
-            const float shadowAt6 = GetShadowFactorAt( aShaderPos + SFVEC2I(   pw, -nph ) );
-            const float shadowAt7 = GetShadowFactorAt( aShaderPos + SFVEC2I(  npw,   ph ) );
-            const float shadowAt8 = GetShadowFactorAt( aShaderPos + SFVEC2I( -npw,   ph ) );
+            const float shadowAt5 = GetShadowFactorAt( aShaderPos + SFVEC2I( +pw, nph ) );
+            const float shadowAt6 = GetShadowFactorAt( aShaderPos + SFVEC2I( pw, -nph ) );
+            const float shadowAt7 = GetShadowFactorAt( aShaderPos + SFVEC2I( npw, ph ) );
+            const float shadowAt8 = GetShadowFactorAt( aShaderPos + SFVEC2I( -npw, ph ) );
 
-            ao += aoFF( aShaderPos, ddiff , n, shadowAt1, shadowAt0,  npw,  nph );
-            ao += aoFF( aShaderPos, ddiff2, n, shadowAt2, shadowAt0,  npw, -nph );
-            ao += aoFF( aShaderPos, ddiff3, n, shadowAt3, shadowAt0, -npw,  nph );
+            ao += aoFF( aShaderPos, ddiff, n, shadowAt1, shadowAt0, npw, nph );
+            ao += aoFF( aShaderPos, ddiff2, n, shadowAt2, shadowAt0, npw, -nph );
+            ao += aoFF( aShaderPos, ddiff3, n, shadowAt3, shadowAt0, -npw, nph );
             ao += aoFF( aShaderPos, ddiff4, n, shadowAt4, shadowAt0, -npw, -nph );
-            ao += aoFF( aShaderPos, ddiff5, n, shadowAt5, shadowAt0,   pw,  nph );
-            ao += aoFF( aShaderPos, ddiff6, n, shadowAt6, shadowAt0,   pw, -nph );
-            ao += aoFF( aShaderPos, ddiff7, n, shadowAt7, shadowAt0,  npw,   ph );
-            ao += aoFF( aShaderPos, ddiff8, n, shadowAt8, shadowAt0, -npw,   ph );
+            ao += aoFF( aShaderPos, ddiff5, n, shadowAt5, shadowAt0, pw, nph );
+            ao += aoFF( aShaderPos, ddiff6, n, shadowAt6, shadowAt0, pw, -nph );
+            ao += aoFF( aShaderPos, ddiff7, n, shadowAt7, shadowAt0, npw, ph );
+            ao += aoFF( aShaderPos, ddiff8, n, shadowAt8, shadowAt0, -npw, ph );
 
-            gi += giFF( aShaderPos, ddiff , n, shadowAt1, npw,  nph) *
-                    giColorCurveShade( GetColorAt( aShaderPos + SFVEC2I(  npw, nph ) ) );
-            gi += giFF( aShaderPos, ddiff2, n, shadowAt2, npw, -nph) *
-                    giColorCurveShade( GetColorAt( aShaderPos + SFVEC2I(  npw,-nph ) ) );
-            gi += giFF( aShaderPos, ddiff3, n, shadowAt3, -npw,  nph) *
-                    giColorCurveShade( GetColorAt( aShaderPos + SFVEC2I( -npw, nph ) ) );
-            gi += giFF( aShaderPos, ddiff4, n, shadowAt4, -npw, -nph) *
-                    giColorCurveShade( GetColorAt( aShaderPos + SFVEC2I( -npw,-nph ) ) );
-            gi += giFF( aShaderPos, ddiff5, n, shadowAt5 , pw, nph) *
-                    giColorCurveShade( GetColorAt( aShaderPos + SFVEC2I(   pw, nph ) ) );
-            gi += giFF( aShaderPos, ddiff6, n, shadowAt6,  pw,-nph) *
-                    giColorCurveShade( GetColorAt( aShaderPos + SFVEC2I(   pw,-nph ) ) );
-            gi += giFF( aShaderPos, ddiff7, n, shadowAt7,  npw, ph) *
-                    giColorCurveShade( GetColorAt( aShaderPos + SFVEC2I(  npw,  ph ) ) );
-            gi += giFF( aShaderPos, ddiff8, n, shadowAt8, -npw, ph) *
-                    giColorCurveShade( GetColorAt( aShaderPos + SFVEC2I( -npw,  ph ) ) );
+            gi += giFF( aShaderPos, ddiff, n, shadowAt1, npw, nph )
+                  * giColorCurveShade( GetColorAt( aShaderPos + SFVEC2I( npw, nph ) ) );
+            gi += giFF( aShaderPos, ddiff2, n, shadowAt2, npw, -nph )
+                  * giColorCurveShade( GetColorAt( aShaderPos + SFVEC2I( npw, -nph ) ) );
+            gi += giFF( aShaderPos, ddiff3, n, shadowAt3, -npw, nph )
+                  * giColorCurveShade( GetColorAt( aShaderPos + SFVEC2I( -npw, nph ) ) );
+            gi += giFF( aShaderPos, ddiff4, n, shadowAt4, -npw, -nph )
+                  * giColorCurveShade( GetColorAt( aShaderPos + SFVEC2I( -npw, -nph ) ) );
+            gi += giFF( aShaderPos, ddiff5, n, shadowAt5, pw, nph )
+                  * giColorCurveShade( GetColorAt( aShaderPos + SFVEC2I( pw, nph ) ) );
+            gi += giFF( aShaderPos, ddiff6, n, shadowAt6, pw, -nph )
+                  * giColorCurveShade( GetColorAt( aShaderPos + SFVEC2I( pw, -nph ) ) );
+            gi += giFF( aShaderPos, ddiff7, n, shadowAt7, npw, ph )
+                  * giColorCurveShade( GetColorAt( aShaderPos + SFVEC2I( npw, ph ) ) );
+            gi += giFF( aShaderPos, ddiff8, n, shadowAt8, -npw, ph )
+                  * giColorCurveShade( GetColorAt( aShaderPos + SFVEC2I( -npw, ph ) ) );
         }
 
         // If it received direct light, it shouldn't consider much AO
@@ -230,8 +226,7 @@ SFVEC4F POST_SHADER_SSAO::ApplyShadeColor( const SFVEC2I& aShaderPos [[maybe_unu
     SFVEC3F inColor( aInputColor );
 
     const SFVEC3F subtracted = inColor - aShadeColor;
-    const SFVEC3F mixed = glm::mix( inColor, inColor * 0.50f - aShadeColor * 0.05f,
-                                    glm::min( aShadeColor, 1.0f ) );
+    const SFVEC3F mixed = glm::mix( inColor, inColor * 0.50f - aShadeColor * 0.05f, glm::min( aShadeColor, 1.0f ) );
 
     outColor.r = ( aShadeColor.r < 0.0f ) ? subtracted.r : mixed.r;
     outColor.g = ( aShadeColor.g < 0.0f ) ? subtracted.g : mixed.g;
@@ -250,7 +245,7 @@ SFVEC3F POST_SHADER_SSAO::giColorCurve( const SFVEC3F& aColor ) const
     // and the result shader will be applied after convert back to sRGB
 
     // http://fooplot.com/#W3sidHlwZSI6MCwiZXEiOiIxLjAtKDEuMC8oeCo5LjArMS4wKSkreCowLjEiLCJjb2xvciI6IiMwMDAwMDAifSx7InR5cGUiOjEwMDAsIndpbmRvdyI6WyItMC4wNjIxODQ2MTUzODQ2MTU1MDUiLCIxLjE0Mjk4NDYxNTM4NDYxNDYiLCItMC4xMjcwOTk5OTk5OTk5OTk3NyIsIjEuMTMyNiJdfV0-
-    return vec1 - ( vec1 / (aColor * SFVEC3F(9.0f) + vec1) ) + aColor * SFVEC3F(0.10f);
+    return vec1 - ( vec1 / ( aColor * SFVEC3F( 9.0f ) + vec1 ) ) + aColor * SFVEC3F( 0.10f );
 }
 
 
@@ -278,14 +273,12 @@ SFVEC3F POST_SHADER_SSAO::Blur( const SFVEC2I& aShaderPos ) const
     {
         for( int x = -3; x < 3; x++ )
         {
-
             const unsigned int idx = GetIndex( SFVEC2I( aShaderPos.x + x, aShaderPos.y + y ) );
 
             const SFVEC3F s = m_shadedBuffer[idx];
 
             if( !( ( x == 0 ) && ( y == 0 ) ) )
             {
-
                 const float d = GetDepthAt( SFVEC2I( aShaderPos.x + x, aShaderPos.y + y ) );
 
                 // Increasing the value will get more sharpness effect.

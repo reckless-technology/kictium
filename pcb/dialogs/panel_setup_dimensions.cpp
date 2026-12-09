@@ -48,7 +48,7 @@ void PANEL_SETUP_DIMENSIONS::onUnitsChanged( wxCommandEvent& aEvent )
     BOARD_DESIGN_SETTINGS  tempBDS( nullptr, "dummy" );
     BOARD_DESIGN_SETTINGS* saveBDS = m_brdSettings;
 
-    m_brdSettings = &tempBDS;       // No, address of stack var does not escape function
+    m_brdSettings = &tempBDS; // No, address of stack var does not escape function
 
     TransferDataFromWindow();
     TransferDataToWindow();
@@ -85,17 +85,17 @@ void PANEL_SETUP_DIMENSIONS::LoadFromSettings( const BOARD_DESIGN_SETTINGS& aBrd
 
 bool PANEL_SETUP_DIMENSIONS::TransferDataFromWindow()
 {
-    int mode                                  = m_dimensionUnits->GetSelection();
-    m_brdSettings->m_DimensionUnitsMode       = static_cast<DIM_UNITS_MODE>( mode );
-    int format                                = m_dimensionUnitsFormat->GetSelection();
-    m_brdSettings->m_DimensionUnitsFormat     = static_cast<DIM_UNITS_FORMAT>( format );
-    int precision                             = m_dimensionPrecision->GetSelection();
-    m_brdSettings->m_DimensionPrecision       = static_cast<DIM_PRECISION>( precision );
-    m_brdSettings->m_DimensionSuppressZeroes  = m_dimensionSuppressZeroes->GetValue();
-    int position                              = m_dimensionTextPositionMode->GetSelection();
-    m_brdSettings->m_DimensionTextPosition    = static_cast<DIM_TEXT_POSITION>( position );
+    int mode = m_dimensionUnits->GetSelection();
+    m_brdSettings->m_DimensionUnitsMode = static_cast<DIM_UNITS_MODE>( mode );
+    int format = m_dimensionUnitsFormat->GetSelection();
+    m_brdSettings->m_DimensionUnitsFormat = static_cast<DIM_UNITS_FORMAT>( format );
+    int precision = m_dimensionPrecision->GetSelection();
+    m_brdSettings->m_DimensionPrecision = static_cast<DIM_PRECISION>( precision );
+    m_brdSettings->m_DimensionSuppressZeroes = m_dimensionSuppressZeroes->GetValue();
+    int position = m_dimensionTextPositionMode->GetSelection();
+    m_brdSettings->m_DimensionTextPosition = static_cast<DIM_TEXT_POSITION>( position );
     m_brdSettings->m_DimensionKeepTextAligned = m_dimensionTextKeepAligned->GetValue();
-    m_brdSettings->m_DimensionArrowLength     = m_arrowLength.GetValue();
+    m_brdSettings->m_DimensionArrowLength = m_arrowLength.GetValue();
     m_brdSettings->m_DimensionExtensionOffset = m_extensionOffset.GetValue();
 
     return true;

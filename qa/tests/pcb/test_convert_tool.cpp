@@ -73,8 +73,8 @@ BOOST_AUTO_TEST_CASE( CreatePolygonFromSplineOutline )
     plugin.SetUnit( DXF_IMPORT_UNITS::MM );
     importer.SetLayer( Edge_Cuts );
 
-    wxString dxfPath = wxString::FromUTF8(
-            KI_TEST::GetPcbnewTestDataDir() + "../common/import_gfx/issue22127_fusion360_splines.dxf" );
+    wxString dxfPath = wxString::FromUTF8( KI_TEST::GetPcbnewTestDataDir()
+                                           + "../common/import_gfx/issue22127_fusion360_splines.dxf" );
 
     {
         LOCALE_IO dummy;
@@ -104,8 +104,7 @@ BOOST_AUTO_TEST_CASE( CreatePolygonFromSplineOutline )
         const SHAPE_LINE_CHAIN& outline = result.COutline( 0 );
 
         BOOST_CHECK_MESSAGE( outline.IsClosed(), "Resulting polygon must be closed" );
-        BOOST_CHECK_MESSAGE( outline.Area() > 0.0,
-                             "Resulting polygon must enclose a non-zero area" );
+        BOOST_CHECK_MESSAGE( outline.Area() > 0.0, "Resulting polygon must enclose a non-zero area" );
     }
 
     // A closed subset loop would also satisfy the checks above, so confirm that every imported

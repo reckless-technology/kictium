@@ -139,22 +139,22 @@
 
 
 BEGIN_EVENT_TABLE( SCH_EDIT_FRAME, SCH_BASE_FRAME )
-    EVT_SOCKET( ID_EDA_SOCKET_EVENT_SERV, EDA_DRAW_FRAME::OnSockRequestServer )
-    EVT_SOCKET( ID_EDA_SOCKET_EVENT, EDA_DRAW_FRAME::OnSockRequest )
+EVT_SOCKET( ID_EDA_SOCKET_EVENT_SERV, EDA_DRAW_FRAME::OnSockRequestServer )
+EVT_SOCKET( ID_EDA_SOCKET_EVENT, EDA_DRAW_FRAME::OnSockRequest )
 
-    EVT_SIZE( SCH_EDIT_FRAME::OnSize )
+EVT_SIZE( SCH_EDIT_FRAME::OnSize )
 
-    EVT_MENU_RANGE( ID_FILE1, ID_FILEMAX, SCH_EDIT_FRAME::OnLoadFile )
-    EVT_MENU( ID_FILE_LIST_CLEAR, SCH_EDIT_FRAME::OnClearFileHistory )
+EVT_MENU_RANGE( ID_FILE1, ID_FILEMAX, SCH_EDIT_FRAME::OnLoadFile )
+EVT_MENU( ID_FILE_LIST_CLEAR, SCH_EDIT_FRAME::OnClearFileHistory )
 
-    EVT_MENU( wxID_EXIT, SCH_EDIT_FRAME::OnExit )
-    EVT_MENU( wxID_CLOSE, SCH_EDIT_FRAME::OnExit )
+EVT_MENU( wxID_EXIT, SCH_EDIT_FRAME::OnExit )
+EVT_MENU( wxID_CLOSE, SCH_EDIT_FRAME::OnExit )
 
-    EVT_CHOICE( ID_ON_ZOOM_SELECT, SCH_EDIT_FRAME::OnSelectZoom )
-    EVT_CHOICE( ID_ON_GRID_SELECT, SCH_EDIT_FRAME::OnSelectGrid )
+EVT_CHOICE( ID_ON_ZOOM_SELECT, SCH_EDIT_FRAME::OnSelectZoom )
+EVT_CHOICE( ID_ON_GRID_SELECT, SCH_EDIT_FRAME::OnSelectGrid )
 
-    // Drop files event
-    EVT_DROP_FILES( SCH_EDIT_FRAME::OnDropFiles )
+// Drop files event
+EVT_DROP_FILES( SCH_EDIT_FRAME::OnDropFiles )
 END_EVENT_TABLE()
 
 
@@ -163,8 +163,8 @@ wxDEFINE_EVENT( EDA_EVT_SCHEMATIC_CHANGED, wxCommandEvent );
 
 
 SCH_EDIT_FRAME::SCH_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
-        SCH_BASE_FRAME( aKiway, aParent, FRAME_SCH, wxT( "Eeschema" ), wxDefaultPosition,
-                        wxDefaultSize, KICAD_DEFAULT_DRAWFRAME_STYLE, SCH_EDIT_FRAME_NAME ),
+        SCH_BASE_FRAME( aKiway, aParent, FRAME_SCH, wxT( "Eeschema" ), wxDefaultPosition, wxDefaultSize,
+                        KICAD_DEFAULT_DRAWFRAME_STYLE, SCH_EDIT_FRAME_NAME ),
         m_ercDialog( nullptr ),
         m_diffSymbolDialog( nullptr ),
         m_symbolFieldsTableDialog( nullptr ),
@@ -182,7 +182,7 @@ SCH_EDIT_FRAME::SCH_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
     m_schematic->SetSchematicHolder( this );
     CreateDefaultScreens();
 
-    m_showBorderAndTitleBlock = true;   // true to show sheet references
+    m_showBorderAndTitleBlock = true; // true to show sheet references
     m_supportsAutoSave = true;
     m_syncingPcbToSchSelection = false;
     m_aboutTitle = _HKI( "{product} Schematic Editor" );
@@ -192,7 +192,7 @@ SCH_EDIT_FRAME::SCH_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
     Bind( wxEVT_TIMER, &SCH_EDIT_FRAME::OnCrossProbeFlashTimer, this, m_crossProbeFlashTimer.GetId() );
 
     // Give an icon
-    wxIcon icon;
+    wxIcon       icon;
     wxIconBundle icon_bundle;
 
     icon.CopyFromBitmap( KiBitmap( BITMAPS::icon_eeschema, 48 ) );
@@ -252,24 +252,26 @@ SCH_EDIT_FRAME::SCH_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
     EESCHEMA_SETTINGS::APPEARANCE appearance_cfg = eeconfig()->m_Appearance;
 
     // Rows; layers 4 - 6
-    m_auimgr.AddPane( m_tbTopMain, EDA_PANE().HToolbar().Name( wxS( "TopMainToolbar" ) )
-                      .Top().Layer( 6 ) );
+    m_auimgr.AddPane( m_tbTopMain, EDA_PANE().HToolbar().Name( wxS( "TopMainToolbar" ) ).Top().Layer( 6 ) );
 
-    m_auimgr.AddPane( m_messagePanel, EDA_PANE().Messages().Name( wxS( "MsgPanel" ) )
-                      .Bottom().Layer( 6 ) );
+    m_auimgr.AddPane( m_messagePanel, EDA_PANE().Messages().Name( wxS( "MsgPanel" ) ).Bottom().Layer( 6 ) );
 
     // Columns; layers 1 - 3
-    m_auimgr.AddPane( m_hierarchy, EDA_PANE().Palette().Name( SchematicHierarchyPaneName() )
-                      .Caption( _( "Schematic Hierarchy" ) )
-                      .Left().Layer( 3 ).Position( 1 )
-                      .TopDockable( false )
-                      .BottomDockable( false )
-                      .CloseButton( true )
-                      .MinSize( FromDIP( wxSize( 120, 60 ) ) )
-                      .BestSize( FromDIP( wxSize( 200, 200 ) ) )
-                      .FloatingSize( FromDIP( wxSize( 200, 200 ) ) )
-                      .FloatingPosition( FromDIP( wxPoint( 50, 50 ) ) )
-                      .Show( false ) );
+    m_auimgr.AddPane( m_hierarchy, EDA_PANE()
+                                           .Palette()
+                                           .Name( SchematicHierarchyPaneName() )
+                                           .Caption( _( "Schematic Hierarchy" ) )
+                                           .Left()
+                                           .Layer( 3 )
+                                           .Position( 1 )
+                                           .TopDockable( false )
+                                           .BottomDockable( false )
+                                           .CloseButton( true )
+                                           .MinSize( FromDIP( wxSize( 120, 60 ) ) )
+                                           .BestSize( FromDIP( wxSize( 200, 200 ) ) )
+                                           .FloatingSize( FromDIP( wxSize( 200, 200 ) ) )
+                                           .FloatingPosition( FromDIP( wxPoint( 50, 50 ) ) )
+                                           .Show( false ) );
 
     m_auimgr.AddPane( m_propertiesPanel, defaultPropertiesPaneInfo( this ) );
     m_auimgr.AddPane( m_selectionFilterPanel, defaultSchSelectionFilterPaneInfo( this ) );
@@ -279,11 +281,9 @@ SCH_EDIT_FRAME::SCH_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
 
     m_auimgr.AddPane( createHighlightedNetNavigator(), defaultNetNavigatorPaneInfo() );
 
-    m_auimgr.AddPane( m_tbLeft, EDA_PANE().VToolbar().Name( wxS( "LeftToolbar" ) )
-                      .Left().Layer( 2 ) );
+    m_auimgr.AddPane( m_tbLeft, EDA_PANE().VToolbar().Name( wxS( "LeftToolbar" ) ).Left().Layer( 2 ) );
 
-    m_auimgr.AddPane( m_tbRight, EDA_PANE().VToolbar().Name( wxS( "RightToolbar" ) )
-                      .Right().Layer( 2 ) );
+    m_auimgr.AddPane( m_tbRight, EDA_PANE().VToolbar().Name( wxS( "RightToolbar" ) ).Right().Layer( 2 ) );
 
     // Center: the strip of sheet tabs over the canvas, which the strip holds and only ever shows
     m_sheetTabsPanel = new EDITOR_TABS_PANEL( this, GetCanvas() );
@@ -318,16 +318,16 @@ SCH_EDIT_FRAME::SCH_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
     Bind( wxEVT_CHAR_HOOK, &SCH_EDIT_FRAME::onSheetTabKey, this );
 
     m_auimgr.AddPane( m_searchPane, EDA_PANE()
-                      .Name( SearchPaneName() )
-                      .Bottom()
-                      .Caption( _( "Search" ) )
-                      .PaneBorder( false )
-                      .MinSize( FromDIP( wxSize( 180, 60 ) ) )
-                      .BestSize( FromDIP( wxSize( 180, 100 ) ) )
-                      .FloatingSize( FromDIP( wxSize( 480, 200 ) ) )
-                      .CloseButton( true )
-                      .DestroyOnClose( false )
-                      .Show( m_show_search ) );
+                                            .Name( SearchPaneName() )
+                                            .Bottom()
+                                            .Caption( _( "Search" ) )
+                                            .PaneBorder( false )
+                                            .MinSize( FromDIP( wxSize( 180, 60 ) ) )
+                                            .BestSize( FromDIP( wxSize( 180, 100 ) ) )
+                                            .FloatingSize( FromDIP( wxSize( 480, 200 ) ) )
+                                            .CloseButton( true )
+                                            .DestroyOnClose( false )
+                                            .Show( m_show_search ) );
 
     m_auimgr.AddPane( m_gitCommitPane,
                       EDA_PANE()
@@ -379,12 +379,10 @@ SCH_EDIT_FRAME::SCH_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
     if( aui_cfg.hierarchy_panel_float_width > 0 && aui_cfg.hierarchy_panel_float_height > 0 )
     {
         // Show at end, after positioning
-        hierarchy_pane.FloatingSize( aui_cfg.hierarchy_panel_float_width,
-                                     aui_cfg.hierarchy_panel_float_height );
+        hierarchy_pane.FloatingSize( aui_cfg.hierarchy_panel_float_width, aui_cfg.hierarchy_panel_float_height );
     }
 
-    if( aui_cfg.net_nav_panel_float_size.GetWidth() > 0
-      && aui_cfg.net_nav_panel_float_size.GetHeight() > 0 )
+    if( aui_cfg.net_nav_panel_float_size.GetWidth() > 0 && aui_cfg.net_nav_panel_float_size.GetHeight() > 0 )
     {
         netNavigatorPane.FloatingSize( aui_cfg.net_nav_panel_float_size );
         netNavigatorPane.FloatingPosition( aui_cfg.net_nav_panel_float_pos );
@@ -396,16 +394,18 @@ SCH_EDIT_FRAME::SCH_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
     if( aui_cfg.schematic_hierarchy_float )
         hierarchy_pane.Float();
 
-    if( aui_cfg.search_panel_height > 0 && (   aui_cfg.search_panel_dock_direction == wxAUI_DOCK_TOP
-                                            || aui_cfg.search_panel_dock_direction == wxAUI_DOCK_BOTTOM ) )
+    if( aui_cfg.search_panel_height > 0
+        && ( aui_cfg.search_panel_dock_direction == wxAUI_DOCK_TOP
+             || aui_cfg.search_panel_dock_direction == wxAUI_DOCK_BOTTOM ) )
     {
         wxAuiPaneInfo& searchPane = m_auimgr.GetPane( SearchPaneName() );
         searchPane.Direction( aui_cfg.search_panel_dock_direction );
         SetAuiPaneSize( m_auimgr, searchPane, -1, aui_cfg.search_panel_height );
     }
 
-    else if( aui_cfg.search_panel_width > 0 && (   aui_cfg.search_panel_dock_direction == wxAUI_DOCK_LEFT
-                                                || aui_cfg.search_panel_dock_direction == wxAUI_DOCK_RIGHT ) )
+    else if( aui_cfg.search_panel_width > 0
+             && ( aui_cfg.search_panel_dock_direction == wxAUI_DOCK_LEFT
+                  || aui_cfg.search_panel_dock_direction == wxAUI_DOCK_RIGHT ) )
     {
         wxAuiPaneInfo& searchPane = m_auimgr.GetPane( SearchPaneName() );
         searchPane.Direction( aui_cfg.search_panel_dock_direction );
@@ -433,12 +433,10 @@ SCH_EDIT_FRAME::SCH_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
         }
         else
         {
-            SetAuiPaneSize( m_auimgr, hierarchy_pane,
-                            aui_cfg.hierarchy_panel_docked_width,
+            SetAuiPaneSize( m_auimgr, hierarchy_pane, aui_cfg.hierarchy_panel_docked_width,
                             aui_cfg.hierarchy_panel_docked_height );
 
-            SetAuiPaneSize( m_auimgr, netNavigatorPane,
-                            aui_cfg.net_nav_panel_docked_size.GetWidth(),
+            SetAuiPaneSize( m_auimgr, netNavigatorPane, aui_cfg.net_nav_panel_docked_size.GetWidth(),
                             aui_cfg.net_nav_panel_docked_size.GetHeight() );
         }
 
@@ -465,7 +463,8 @@ SCH_EDIT_FRAME::SCH_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
         m_auimgr.Update();
     }
 
-    CallAfter( [this]()
+    CallAfter(
+            [this]()
             {
                 wxAuiPaneInfo& remotePane = m_auimgr.GetPane( RemoteSymbolPaneName() );
 
@@ -733,14 +732,15 @@ void SCH_EDIT_FRAME::OnResizeHierarchyNavigator( wxSizeEvent& aEvent )
 {
     aEvent.Skip();
 
-     // 1st Call: Handle the size update during the first resize event.
+    // 1st Call: Handle the size update during the first resize event.
     CaptureHierarchyPaneSize();
 
     // Defer the second size capture
-    CallAfter( [this]()
-               {
-                   CaptureHierarchyPaneSize();
-               } );
+    CallAfter(
+            [this]()
+            {
+                CaptureHierarchyPaneSize();
+            } );
 }
 
 
@@ -757,7 +757,7 @@ void SCH_EDIT_FRAME::CaptureHierarchyPaneSize()
 
     if( cfg && m_hierarchy->IsShownOnScreen() )
     {
-        cfg->m_AuiPanels.hierarchy_panel_float_width  = hierarchy_pane.floating_size.x;
+        cfg->m_AuiPanels.hierarchy_panel_float_width = hierarchy_pane.floating_size.x;
         cfg->m_AuiPanels.hierarchy_panel_float_height = hierarchy_pane.floating_size.y;
 
         // initialize hierarchy_panel_docked_width and best size only if the hierarchy_pane
@@ -765,7 +765,7 @@ void SCH_EDIT_FRAME::CaptureHierarchyPaneSize()
         // if it is floating, its size is not initialized (only floating_size is initialized)
         // initializing hierarchy_pane.best_size is useful when switching to float pane and
         // after switching to the docked pane, to retrieve the last docked pane width
-        if( hierarchy_pane.rect.width > 50 )    // 50 is a good margin
+        if( hierarchy_pane.rect.width > 50 ) // 50 is a good margin
         {
             cfg->m_AuiPanels.hierarchy_panel_docked_width = hierarchy_pane.rect.width;
             hierarchy_pane.best_size.x = hierarchy_pane.rect.width;
@@ -778,8 +778,8 @@ void SCH_EDIT_FRAME::setupTools()
 {
     // Create the manager and dispatcher & route draw panel events to the dispatcher
     m_toolManager = new TOOL_MANAGER;
-    m_toolManager->SetEnvironment( &Schematic(), GetCanvas()->GetView(),
-                                   GetCanvas()->GetViewControls(), config(), this );
+    m_toolManager->SetEnvironment( &Schematic(), GetCanvas()->GetView(), GetCanvas()->GetViewControls(), config(),
+                                   this );
     m_actions = new SCH_ACTIONS();
     m_toolDispatcher = new TOOL_DISPATCHER( m_toolManager );
 
@@ -823,221 +823,194 @@ void SCH_EDIT_FRAME::setupUIConditions()
 
     wxCHECK2( mgr, return );
 
-    auto hasElements =
-            [ this ] ( const SELECTION& aSel )
-            {
-                return GetScreen() &&
-                        ( !GetScreen()->Items().empty() || !SELECTION_CONDITIONS::Idle( aSel ) );
-            };
+    auto hasElements = [this]( const SELECTION& aSel )
+    {
+        return GetScreen() && ( !GetScreen()->Items().empty() || !SELECTION_CONDITIONS::Idle( aSel ) );
+    };
 
-    auto searchPaneCond =
-            [this] ( const SELECTION& )
-            {
-                return m_auimgr.GetPane( SearchPaneName() ).IsShown();
-            };
+    auto searchPaneCond = [this]( const SELECTION& )
+    {
+        return m_auimgr.GetPane( SearchPaneName() ).IsShown();
+    };
 
     auto gitCommitPaneCond = [this]( const SELECTION& )
     {
         return IsGitCommitPaneShown();
     };
 
-    auto propertiesCond =
-            [this] ( const SELECTION& )
-            {
-                return m_auimgr.GetPane( PropertiesPaneName() ).IsShown();
-            };
+    auto propertiesCond = [this]( const SELECTION& )
+    {
+        return m_auimgr.GetPane( PropertiesPaneName() ).IsShown();
+    };
 
-    auto hierarchyNavigatorCond =
-            [ this ] ( const SELECTION& aSel [[maybe_unused]] )
-            {
-                return m_auimgr.GetPane( SchematicHierarchyPaneName() ).IsShown();
-            };
+    auto hierarchyNavigatorCond = [this]( const SELECTION& aSel [[maybe_unused]] )
+    {
+        return m_auimgr.GetPane( SchematicHierarchyPaneName() ).IsShown();
+    };
 
-    auto netNavigatorCond =
-            [ this ] (const SELECTION& aSel [[maybe_unused]] )
-            {
-                return m_auimgr.GetPane( NetNavigatorPaneName() ).IsShown();
-            };
+    auto netNavigatorCond = [this]( const SELECTION& aSel [[maybe_unused]] )
+    {
+        return m_auimgr.GetPane( NetNavigatorPaneName() ).IsShown();
+    };
 
-    auto designBlockCond =
-            [ this ] (const SELECTION& aSel [[maybe_unused]] )
-            {
-                return m_auimgr.GetPane( DesignBlocksPaneName() ).IsShown();
-            };
+    auto designBlockCond = [this]( const SELECTION& aSel [[maybe_unused]] )
+    {
+        return m_auimgr.GetPane( DesignBlocksPaneName() ).IsShown();
+    };
 
-    auto remoteSymbolCond =
-            [ this ] (const SELECTION& aSel [[maybe_unused]] )
-            {
-                return m_auimgr.GetPane( RemoteSymbolPaneName() ).IsShown();
-            };
+    auto remoteSymbolCond = [this]( const SELECTION& aSel [[maybe_unused]] )
+    {
+        return m_auimgr.GetPane( RemoteSymbolPaneName() ).IsShown();
+    };
 
-    auto undoCond =
-            [ this ] (const SELECTION& aSel )
-            {
-                if( SCH_LINE_WIRE_BUS_TOOL::IsDrawingLineWireOrBus( aSel ) )
-                    return true;
+    auto undoCond = [this]( const SELECTION& aSel )
+    {
+        if( SCH_LINE_WIRE_BUS_TOOL::IsDrawingLineWireOrBus( aSel ) )
+            return true;
 
-                return GetUndoCommandCount() > 0;
-            };
+        return GetUndoCommandCount() > 0;
+    };
 
-    auto groupWithDesignBlockLink =
-            [] ( const SELECTION& aSel )
-            {
-                if( aSel.Size() != 1 )
-                    return false;
+    auto groupWithDesignBlockLink = []( const SELECTION& aSel )
+    {
+        if( aSel.Size() != 1 )
+            return false;
 
-                if( aSel[0]->Type() != SCH_GROUP_T )
-                    return false;
+        if( aSel[0]->Type() != SCH_GROUP_T )
+            return false;
 
-                SCH_GROUP* group = static_cast<SCH_GROUP*>( aSel.GetItem( 0 ) );
+        SCH_GROUP* group = static_cast<SCH_GROUP*>( aSel.GetItem( 0 ) );
 
-                return group->HasDesignBlockLink();
-            };
+        return group->HasDesignBlockLink();
+    };
 
 #define ENABLE( x ) ACTION_CONDITIONS().Enable( x )
-#define CHECK( x )  ACTION_CONDITIONS().Check( x )
+#define CHECK( x ) ACTION_CONDITIONS().Check( x )
 
-    mgr->SetConditions( ACTIONS::save,                ENABLE( SELECTION_CONDITIONS::ShowAlways ) );
-    mgr->SetConditions( ACTIONS::undo,                ENABLE( undoCond ) );
-    mgr->SetConditions( ACTIONS::redo,                ENABLE( cond.RedoAvailable() ) );
+    mgr->SetConditions( ACTIONS::save, ENABLE( SELECTION_CONDITIONS::ShowAlways ) );
+    mgr->SetConditions( ACTIONS::undo, ENABLE( undoCond ) );
+    mgr->SetConditions( ACTIONS::redo, ENABLE( cond.RedoAvailable() ) );
 
-    mgr->SetConditions( SCH_ACTIONS::showSearch,           CHECK( searchPaneCond ) );
-    mgr->SetConditions( SCH_ACTIONS::showHierarchy,        CHECK( hierarchyNavigatorCond ) );
-    mgr->SetConditions( SCH_ACTIONS::showNetNavigator,     CHECK( netNavigatorCond ) );
-    mgr->SetConditions( ACTIONS::showProperties,           CHECK( propertiesCond ) );
+    mgr->SetConditions( SCH_ACTIONS::showSearch, CHECK( searchPaneCond ) );
+    mgr->SetConditions( SCH_ACTIONS::showHierarchy, CHECK( hierarchyNavigatorCond ) );
+    mgr->SetConditions( SCH_ACTIONS::showNetNavigator, CHECK( netNavigatorCond ) );
+    mgr->SetConditions( ACTIONS::showProperties, CHECK( propertiesCond ) );
     mgr->SetConditions( ACTIONS::showGitCommitPane, CHECK( gitCommitPaneCond ) );
     mgr->SetConditions( SCH_ACTIONS::showDesignBlockPanel, CHECK( designBlockCond ) );
     mgr->SetConditions( SCH_ACTIONS::showRemoteSymbolPanel, CHECK( remoteSymbolCond ) );
-    mgr->SetConditions( ACTIONS::toggleGrid,               CHECK( cond.GridVisible() ) );
-    mgr->SetConditions( ACTIONS::toggleGridOverrides,      CHECK( cond.GridOverrides() ) );
+    mgr->SetConditions( ACTIONS::toggleGrid, CHECK( cond.GridVisible() ) );
+    mgr->SetConditions( ACTIONS::toggleGridOverrides, CHECK( cond.GridOverrides() ) );
 
-    mgr->SetConditions( ACTIONS::cut,                 ENABLE( hasElements ) );
-    mgr->SetConditions( ACTIONS::copy,                ENABLE( hasElements ) );
-    mgr->SetConditions( ACTIONS::copyAsText,          ENABLE( hasElements ) );
-    mgr->SetConditions( ACTIONS::paste,               ENABLE( SELECTION_CONDITIONS::Idle ) );
-    mgr->SetConditions( ACTIONS::pasteSpecial,        ENABLE( SELECTION_CONDITIONS::Idle ) );
-    mgr->SetConditions( ACTIONS::doDelete,            ENABLE( hasElements ) );
-    mgr->SetConditions( ACTIONS::duplicate,           ENABLE( hasElements ) );
-    mgr->SetConditions( SCH_ACTIONS::alignLeft,       ENABLE( SELECTION_CONDITIONS::MoreThan( 1 ) ) );
-    mgr->SetConditions( SCH_ACTIONS::alignCenterX,    ENABLE( SELECTION_CONDITIONS::MoreThan( 1 ) ) );
-    mgr->SetConditions( SCH_ACTIONS::alignRight,      ENABLE( SELECTION_CONDITIONS::MoreThan( 1 ) ) );
-    mgr->SetConditions( SCH_ACTIONS::alignTop,        ENABLE( SELECTION_CONDITIONS::MoreThan( 1 ) ) );
-    mgr->SetConditions( SCH_ACTIONS::alignCenterY,    ENABLE( SELECTION_CONDITIONS::MoreThan( 1 ) ) );
-    mgr->SetConditions( SCH_ACTIONS::alignBottom,     ENABLE( SELECTION_CONDITIONS::MoreThan( 1 ) ) );
-    mgr->SetConditions( ACTIONS::selectAll,           ENABLE( hasElements ) );
-    mgr->SetConditions( ACTIONS::unselectAll,         ENABLE( hasElements ) );
+    mgr->SetConditions( ACTIONS::cut, ENABLE( hasElements ) );
+    mgr->SetConditions( ACTIONS::copy, ENABLE( hasElements ) );
+    mgr->SetConditions( ACTIONS::copyAsText, ENABLE( hasElements ) );
+    mgr->SetConditions( ACTIONS::paste, ENABLE( SELECTION_CONDITIONS::Idle ) );
+    mgr->SetConditions( ACTIONS::pasteSpecial, ENABLE( SELECTION_CONDITIONS::Idle ) );
+    mgr->SetConditions( ACTIONS::doDelete, ENABLE( hasElements ) );
+    mgr->SetConditions( ACTIONS::duplicate, ENABLE( hasElements ) );
+    mgr->SetConditions( SCH_ACTIONS::alignLeft, ENABLE( SELECTION_CONDITIONS::MoreThan( 1 ) ) );
+    mgr->SetConditions( SCH_ACTIONS::alignCenterX, ENABLE( SELECTION_CONDITIONS::MoreThan( 1 ) ) );
+    mgr->SetConditions( SCH_ACTIONS::alignRight, ENABLE( SELECTION_CONDITIONS::MoreThan( 1 ) ) );
+    mgr->SetConditions( SCH_ACTIONS::alignTop, ENABLE( SELECTION_CONDITIONS::MoreThan( 1 ) ) );
+    mgr->SetConditions( SCH_ACTIONS::alignCenterY, ENABLE( SELECTION_CONDITIONS::MoreThan( 1 ) ) );
+    mgr->SetConditions( SCH_ACTIONS::alignBottom, ENABLE( SELECTION_CONDITIONS::MoreThan( 1 ) ) );
+    mgr->SetConditions( ACTIONS::selectAll, ENABLE( hasElements ) );
+    mgr->SetConditions( ACTIONS::unselectAll, ENABLE( hasElements ) );
 
-    mgr->SetConditions( SCH_ACTIONS::rotateCW,
-                        ENABLE( SELECTION_CONDITIONS::NotEmpty ).HotkeyEnable( hasElements ) );
-    mgr->SetConditions( SCH_ACTIONS::rotateCCW,
-                        ENABLE( SELECTION_CONDITIONS::NotEmpty ).HotkeyEnable( hasElements ) );
-    mgr->SetConditions( SCH_ACTIONS::mirrorH,
-                        ENABLE( SELECTION_CONDITIONS::NotEmpty ).HotkeyEnable( hasElements ) );
-    mgr->SetConditions( SCH_ACTIONS::mirrorV,
-                        ENABLE( SELECTION_CONDITIONS::NotEmpty ).HotkeyEnable( hasElements ) );
-    mgr->SetConditions( ACTIONS::group,               ENABLE( SELECTION_CONDITIONS::MoreThan( 1 ) ) );
-    mgr->SetConditions( ACTIONS::ungroup,             ENABLE( SELECTION_CONDITIONS::HasType( SCH_GROUP_T ) ) );
+    mgr->SetConditions( SCH_ACTIONS::rotateCW, ENABLE( SELECTION_CONDITIONS::NotEmpty ).HotkeyEnable( hasElements ) );
+    mgr->SetConditions( SCH_ACTIONS::rotateCCW, ENABLE( SELECTION_CONDITIONS::NotEmpty ).HotkeyEnable( hasElements ) );
+    mgr->SetConditions( SCH_ACTIONS::mirrorH, ENABLE( SELECTION_CONDITIONS::NotEmpty ).HotkeyEnable( hasElements ) );
+    mgr->SetConditions( SCH_ACTIONS::mirrorV, ENABLE( SELECTION_CONDITIONS::NotEmpty ).HotkeyEnable( hasElements ) );
+    mgr->SetConditions( ACTIONS::group, ENABLE( SELECTION_CONDITIONS::MoreThan( 1 ) ) );
+    mgr->SetConditions( ACTIONS::ungroup, ENABLE( SELECTION_CONDITIONS::HasType( SCH_GROUP_T ) ) );
 
     mgr->SetConditions( SCH_ACTIONS::placeLinkedDesignBlock, ENABLE( groupWithDesignBlockLink ) );
     mgr->SetConditions( SCH_ACTIONS::saveToLinkedDesignBlock, ENABLE( groupWithDesignBlockLink ) );
 
-    mgr->SetConditions( ACTIONS::zoomTool,            CHECK( cond.CurrentTool( ACTIONS::zoomTool ) ) );
-    mgr->SetConditions( ACTIONS::selectionTool,       CHECK( cond.CurrentTool( ACTIONS::selectionTool ) ) );
-    mgr->SetConditions( ACTIONS::selectSetRect,       CHECK( cond.CurrentTool( ACTIONS::selectionTool ) ) );
-    mgr->SetConditions( ACTIONS::selectSetLasso,      CHECK( cond.CurrentTool( ACTIONS::selectionTool ) ) );
+    mgr->SetConditions( ACTIONS::zoomTool, CHECK( cond.CurrentTool( ACTIONS::zoomTool ) ) );
+    mgr->SetConditions( ACTIONS::selectionTool, CHECK( cond.CurrentTool( ACTIONS::selectionTool ) ) );
+    mgr->SetConditions( ACTIONS::selectSetRect, CHECK( cond.CurrentTool( ACTIONS::selectionTool ) ) );
+    mgr->SetConditions( ACTIONS::selectSetLasso, CHECK( cond.CurrentTool( ACTIONS::selectionTool ) ) );
 
-    auto showHiddenPinsCond =
-            [this]( const SELECTION& )
-            {
-                return GetShowAllPins();
-            };
+    auto showHiddenPinsCond = [this]( const SELECTION& )
+    {
+        return GetShowAllPins();
+    };
 
-    auto showHiddenFieldsCond =
-            [this]( const SELECTION& )
-            {
-                EESCHEMA_SETTINGS* cfg = eeconfig();
-                return cfg && cfg->m_Appearance.show_hidden_fields;
-            };
+    auto showHiddenFieldsCond = [this]( const SELECTION& )
+    {
+        EESCHEMA_SETTINGS* cfg = eeconfig();
+        return cfg && cfg->m_Appearance.show_hidden_fields;
+    };
 
-    auto showDirectiveLabelsCond =
-            [this]( const SELECTION& )
-            {
-                EESCHEMA_SETTINGS* cfg = eeconfig();
-                return cfg && cfg->m_Appearance.show_directive_labels;
-            };
+    auto showDirectiveLabelsCond = [this]( const SELECTION& )
+    {
+        EESCHEMA_SETTINGS* cfg = eeconfig();
+        return cfg && cfg->m_Appearance.show_directive_labels;
+    };
 
-    auto showERCErrorsCond =
-            [this]( const SELECTION& )
-            {
-                EESCHEMA_SETTINGS* cfg = eeconfig();
-                return cfg && cfg->m_Appearance.show_erc_errors;
-            };
+    auto showERCErrorsCond = [this]( const SELECTION& )
+    {
+        EESCHEMA_SETTINGS* cfg = eeconfig();
+        return cfg && cfg->m_Appearance.show_erc_errors;
+    };
 
-    auto showERCWarningsCond =
-            [this]( const SELECTION& )
-            {
-                EESCHEMA_SETTINGS* cfg = eeconfig();
-                return cfg && cfg->m_Appearance.show_erc_warnings;
-            };
+    auto showERCWarningsCond = [this]( const SELECTION& )
+    {
+        EESCHEMA_SETTINGS* cfg = eeconfig();
+        return cfg && cfg->m_Appearance.show_erc_warnings;
+    };
 
-    auto showERCExclusionsCond =
-            [this]( const SELECTION& )
-            {
-                EESCHEMA_SETTINGS* cfg = eeconfig();
-                return cfg && cfg->m_Appearance.show_erc_exclusions;
-            };
+    auto showERCExclusionsCond = [this]( const SELECTION& )
+    {
+        EESCHEMA_SETTINGS* cfg = eeconfig();
+        return cfg && cfg->m_Appearance.show_erc_exclusions;
+    };
 
-    auto markSimExclusionsCond =
-            [this]( const SELECTION& )
-            {
-                EESCHEMA_SETTINGS* cfg = eeconfig();
-                return cfg && cfg->m_Appearance.mark_sim_exclusions;
-            };
+    auto markSimExclusionsCond = [this]( const SELECTION& )
+    {
+        EESCHEMA_SETTINGS* cfg = eeconfig();
+        return cfg && cfg->m_Appearance.mark_sim_exclusions;
+    };
 
-    auto showOPVoltagesCond =
-            [this]( const SELECTION& )
-            {
-                EESCHEMA_SETTINGS* cfg = eeconfig();
-                return cfg && cfg->m_Appearance.show_op_voltages;
-            };
+    auto showOPVoltagesCond = [this]( const SELECTION& )
+    {
+        EESCHEMA_SETTINGS* cfg = eeconfig();
+        return cfg && cfg->m_Appearance.show_op_voltages;
+    };
 
-    auto showOPCurrentsCond =
-            [this]( const SELECTION& )
-            {
-                EESCHEMA_SETTINGS* cfg = eeconfig();
-                return cfg && cfg->m_Appearance.show_op_currents;
-            };
+    auto showOPCurrentsCond = [this]( const SELECTION& )
+    {
+        EESCHEMA_SETTINGS* cfg = eeconfig();
+        return cfg && cfg->m_Appearance.show_op_currents;
+    };
 
-    auto showPinAltModeIconsCond =
-            [this]( const SELECTION& )
-            {
-                EESCHEMA_SETTINGS* cfg = eeconfig();
-                return cfg && cfg->m_Appearance.show_pin_alt_icons;
-            };
+    auto showPinAltModeIconsCond = [this]( const SELECTION& )
+    {
+        EESCHEMA_SETTINGS* cfg = eeconfig();
+        return cfg && cfg->m_Appearance.show_pin_alt_icons;
+    };
 
-    auto showAnnotateAutomaticallyCond =
-            [this]( const SELECTION& )
-            {
-                return eeconfig()->m_AnnotatePanel.automatic;
-            };
+    auto showAnnotateAutomaticallyCond = [this]( const SELECTION& )
+    {
+        return eeconfig()->m_AnnotatePanel.automatic;
+    };
 
-    auto remapSymbolsCondition =
-            [&]( const SELECTION& aSel [[maybe_unused]] )
-            {
-                SCH_SCREENS schematic( Schematic().Root() );
+    auto remapSymbolsCondition = [&]( const SELECTION& aSel [[maybe_unused]] )
+    {
+        SCH_SCREENS schematic( Schematic().Root() );
 
-                // The remapping can only be performed on legacy projects.
-                return schematic.HasNoFullyDefinedLibIds();
-            };
+        // The remapping can only be performed on legacy projects.
+        return schematic.HasNoFullyDefinedLibIds();
+    };
 
-    auto belowRootSheetCondition =
-            [this]( const SELECTION& aSel [[maybe_unused]] )
-            {
-                SCH_NAVIGATE_TOOL* navigateTool = m_toolManager->GetTool<SCH_NAVIGATE_TOOL>();
-                return navigateTool && navigateTool->CanGoUp();
-            };
+    auto belowRootSheetCondition = [this]( const SELECTION& aSel [[maybe_unused]] )
+    {
+        SCH_NAVIGATE_TOOL* navigateTool = m_toolManager->GetTool<SCH_NAVIGATE_TOOL>();
+        return navigateTool && navigateTool->CanGoUp();
+    };
 
-    mgr->SetConditions( SCH_ACTIONS::leaveSheet,            ENABLE( belowRootSheetCondition ) );
+    mgr->SetConditions( SCH_ACTIONS::leaveSheet, ENABLE( belowRootSheetCondition ) );
 
     /* Some of these are bound by default to arrow keys which will get a different action if we
      * disable the buttons.  So always leave them enabled so the action is consistent.
@@ -1047,21 +1020,21 @@ void SCH_EDIT_FRAME::setupUIConditions()
     mgr->SetConditions( SCH_ACTIONS::navigateBack,          ENABLE( navHistoryHsBackward ) );
      */
 
-    mgr->SetConditions( SCH_ACTIONS::remapSymbols,          ENABLE( remapSymbolsCondition ) );
-    mgr->SetConditions( SCH_ACTIONS::toggleHiddenPins,      CHECK( showHiddenPinsCond ) );
-    mgr->SetConditions( SCH_ACTIONS::toggleHiddenFields,    CHECK( showHiddenFieldsCond ) );
+    mgr->SetConditions( SCH_ACTIONS::remapSymbols, ENABLE( remapSymbolsCondition ) );
+    mgr->SetConditions( SCH_ACTIONS::toggleHiddenPins, CHECK( showHiddenPinsCond ) );
+    mgr->SetConditions( SCH_ACTIONS::toggleHiddenFields, CHECK( showHiddenFieldsCond ) );
     mgr->SetConditions( SCH_ACTIONS::toggleDirectiveLabels, CHECK( showDirectiveLabelsCond ) );
-    mgr->SetConditions( SCH_ACTIONS::toggleERCErrors,       CHECK( showERCErrorsCond ) );
-    mgr->SetConditions( SCH_ACTIONS::toggleERCWarnings,     CHECK( showERCWarningsCond ) );
-    mgr->SetConditions( SCH_ACTIONS::toggleERCExclusions,   CHECK( showERCExclusionsCond ) );
-    mgr->SetConditions( SCH_ACTIONS::markSimExclusions,     CHECK( markSimExclusionsCond ) );
-    mgr->SetConditions( SCH_ACTIONS::toggleOPVoltages,      CHECK( showOPVoltagesCond ) );
-    mgr->SetConditions( SCH_ACTIONS::toggleOPCurrents,      CHECK( showOPCurrentsCond ) );
-    mgr->SetConditions( SCH_ACTIONS::togglePinAltIcons,     CHECK( showPinAltModeIconsCond ) );
-    mgr->SetConditions( SCH_ACTIONS::toggleAnnotateAuto,    CHECK( showAnnotateAutomaticallyCond ) );
-    mgr->SetConditions( ACTIONS::toggleBoundingBoxes,       CHECK( cond.BoundingBoxes() ) );
+    mgr->SetConditions( SCH_ACTIONS::toggleERCErrors, CHECK( showERCErrorsCond ) );
+    mgr->SetConditions( SCH_ACTIONS::toggleERCWarnings, CHECK( showERCWarningsCond ) );
+    mgr->SetConditions( SCH_ACTIONS::toggleERCExclusions, CHECK( showERCExclusionsCond ) );
+    mgr->SetConditions( SCH_ACTIONS::markSimExclusions, CHECK( markSimExclusionsCond ) );
+    mgr->SetConditions( SCH_ACTIONS::toggleOPVoltages, CHECK( showOPVoltagesCond ) );
+    mgr->SetConditions( SCH_ACTIONS::toggleOPCurrents, CHECK( showOPCurrentsCond ) );
+    mgr->SetConditions( SCH_ACTIONS::togglePinAltIcons, CHECK( showPinAltModeIconsCond ) );
+    mgr->SetConditions( SCH_ACTIONS::toggleAnnotateAuto, CHECK( showAnnotateAutomaticallyCond ) );
+    mgr->SetConditions( ACTIONS::toggleBoundingBoxes, CHECK( cond.BoundingBoxes() ) );
 
-    mgr->SetConditions( SCH_ACTIONS::saveSheetAsDesignBlock,     ENABLE( hasElements ) );
+    mgr->SetConditions( SCH_ACTIONS::saveSheetAsDesignBlock, ENABLE( hasElements ) );
     mgr->SetConditions( SCH_ACTIONS::saveSelectionAsDesignBlock, ENABLE( SELECTION_CONDITIONS::NotEmpty ) );
 
 #define CURRENT_TOOL( action ) mgr->SetConditions( action, CHECK( cond.CurrentTool( action ) ) )
@@ -1202,11 +1175,9 @@ void SCH_EDIT_FRAME::SetCurrentSheet( const SCH_SHEET_PATH& aSheet )
         ClearFocus();
 
         wxLogTrace( traceSchCurrentSheet,
-                   "SCH_EDIT_FRAME::SetCurrentSheet: Changing from path='%s' (size=%zu) to path='%s' (size=%zu)",
-                   GetCurrentSheet().Path().AsString(),
-                   GetCurrentSheet().size(),
-                   aSheet.Path().AsString(),
-                   aSheet.size() );
+                    "SCH_EDIT_FRAME::SetCurrentSheet: Changing from path='%s' (size=%zu) to path='%s' (size=%zu)",
+                    GetCurrentSheet().Path().AsString(), GetCurrentSheet().size(), aSheet.Path().AsString(),
+                    aSheet.size() );
 
         Schematic().SetCurrentSheet( aSheet );
         SetSheetNumberAndCount();
@@ -1262,19 +1233,19 @@ bool SCH_EDIT_FRAME::canCloseWindow( wxCloseEvent& aEvent [[maybe_unused]] )
     {
         auto* symbolEditor = (SYMBOL_EDIT_FRAME*) Kiway().Player( FRAME_SCH_SYMBOL_EDITOR, false );
 
-        if( symbolEditor && !symbolEditor->Close() )   // Can close symbol editor?
+        if( symbolEditor && !symbolEditor->Close() ) // Can close symbol editor?
             return false;
 
         auto* symbolViewer = (SYMBOL_VIEWER_FRAME*) Kiway().Player( FRAME_SCH_VIEWER, false );
 
-        if( symbolViewer && !symbolViewer->Close() )   // Can close symbol viewer?
+        if( symbolViewer && !symbolViewer->Close() ) // Can close symbol viewer?
             return false;
 
         // SYMBOL_CHOOSER_FRAME is always modal so this shouldn't come up, but better safe than
         // sorry.
         auto* chooser = (SYMBOL_CHOOSER_FRAME*) Kiway().Player( FRAME_SYMBOL_CHOOSER, false );
 
-        if( chooser && !chooser->Close() )   // Can close symbol chooser?
+        if( chooser && !chooser->Close() ) // Can close symbol chooser?
             return false;
     }
     else
@@ -1288,11 +1259,10 @@ bool SCH_EDIT_FRAME::canCloseWindow( wxCloseEvent& aEvent [[maybe_unused]] )
         }
     }
 
-    if( !Kiway().PlayerClose( FRAME_SIMULATOR, false ) )   // Can close the simulator?
+    if( !Kiway().PlayerClose( FRAME_SIMULATOR, false ) ) // Can close the simulator?
         return false;
 
-    if( m_symbolFieldsTableDialog
-        && !m_symbolFieldsTableDialog->Close( false ) ) // Can close the symbol fields table?
+    if( m_symbolFieldsTableDialog && !m_symbolFieldsTableDialog->Close( false ) ) // Can close the symbol fields table?
     {
         return false;
     }
@@ -1304,7 +1274,7 @@ bool SCH_EDIT_FRAME::canCloseWindow( wxCloseEvent& aEvent [[maybe_unused]] )
     if( IsContentModified() )
     {
         wxFileName fileName = Schematic().RootScreen()->GetFileName();
-        wxString msg = _( "Save changes to '%s' before closing?" );
+        wxString   msg = _( "Save changes to '%s' before closing?" );
 
         if( !HandleUnsavedChanges( this, wxString::Format( msg, fileName.GetFullName() ),
                                    [&]() -> bool
@@ -1485,7 +1455,7 @@ void SCH_EDIT_FRAME::OnUpdatePCB()
         return;
     }
 
-    KIWAY_PLAYER* frame = Kiway().Player( FRAME_PCB_EDITOR, false );
+    KIWAY_PLAYER*  frame = Kiway().Player( FRAME_PCB_EDITOR, false );
     wxEventBlocker blocker( this );
 
     if( !frame )
@@ -1584,7 +1554,7 @@ void SCH_EDIT_FRAME::NewProject()
             wxString msg;
             msg.Printf( _( "Schematic file '%s' already exists." ), create_me.GetFullName() );
             DisplayError( this, msg );
-            return ;
+            return;
         }
 
         // OpenProjectFiles() requires absolute
@@ -1603,9 +1573,8 @@ void SCH_EDIT_FRAME::LoadProject()
         return;
 
     wxString pro_dir = m_mruPath;
-    wxString wildcards = FILEEXT::AllSchematicFilesWildcard()
-                            + wxS( "|" ) + FILEEXT::KiCadSchematicFileWildcard()
-                            + wxS( "|" ) + FILEEXT::LegacySchematicFileWildcard();
+    wxString wildcards = FILEEXT::AllSchematicFilesWildcard() + wxS( "|" ) + FILEEXT::KiCadSchematicFileWildcard()
+                         + wxS( "|" ) + FILEEXT::LegacySchematicFileWildcard();
 
     wxFileDialog dlg( this, _( "Open Schematic" ), pro_dir, wxEmptyString, wildcards,
                       wxFD_OPEN | wxFD_FILE_MUST_EXIST );
@@ -1622,7 +1591,7 @@ void SCH_EDIT_FRAME::LoadProject()
     CallAfter(
             [&]()
             {
-                KIFACE *schface = Kiway().KiFACE( KIWAY::FACE_SCH );
+                KIFACE* schface = Kiway().KiFACE( KIWAY::FACE_SCH );
                 schface->PreloadLibraries( &Kiway() );
 
                 Pgm().PreloadDesignBlockLibraries( &Kiway() );
@@ -1648,7 +1617,8 @@ void SCH_EDIT_FRAME::ProjectChanged()
 
 void SCH_EDIT_FRAME::registerHistorySaver()
 {
-    Kiway().LocalHistory().RegisterSaver( m_schematic,
+    Kiway().LocalHistory().RegisterSaver(
+            m_schematic,
             [this]( const wxString& aProjectPath, std::vector<HISTORY_FILE_DATA>& aFileData )
             {
                 m_schematic->SaveToHistory( aProjectPath, aFileData );
@@ -1684,8 +1654,8 @@ void SCH_EDIT_FRAME::OnOpenPcbnew()
         }
         else
         {
-            wxEventBlocker blocker(this);
-            KIWAY_PLAYER* frame = Kiway().Player( FRAME_PCB_EDITOR, false );
+            wxEventBlocker blocker( this );
+            KIWAY_PLAYER*  frame = Kiway().Player( FRAME_PCB_EDITOR, false );
 
             if( !frame )
             {
@@ -1726,7 +1696,7 @@ void SCH_EDIT_FRAME::OnOpenCvpcb()
 
     try
     {
-        KIWAY_PLAYER* player = Kiway().Player( FRAME_CVPCB, false );  // test open already.
+        KIWAY_PLAYER* player = Kiway().Player( FRAME_CVPCB, false ); // test open already.
 
         if( !player )
         {
@@ -1788,7 +1758,7 @@ void SCH_EDIT_FRAME::RefreshOperatingPointDisplay()
 
     // Patch for bug early in V7.99 dev
     if( settings.m_OPO_VRange.EndsWith( 'A' ) )
-        settings.m_OPO_VRange[ settings.m_OPO_VRange.Length() - 1 ] = 'V';
+        settings.m_OPO_VRange[settings.m_OPO_VRange.Length() - 1] = 'V';
 
     // Update items which may have ${OP} text variables
     //
@@ -1797,16 +1767,15 @@ void SCH_EDIT_FRAME::RefreshOperatingPointDisplay()
             {
                 int flags = 0;
 
-                auto invalidateTextVars =
-                        [&flags]( EDA_TEXT* text )
-                        {
-                            if( text->HasTextVars() )
-                            {
-                                text->ClearRenderCache();
-                                text->ClearBoundingBoxCache();
-                                flags |= KIGFX::GEOMETRY | KIGFX::REPAINT;
-                            }
-                        };
+                auto invalidateTextVars = [&flags]( EDA_TEXT* text )
+                {
+                    if( text->HasTextVars() )
+                    {
+                        text->ClearRenderCache();
+                        text->ClearBoundingBoxCache();
+                        flags |= KIGFX::GEOMETRY | KIGFX::REPAINT;
+                    }
+                };
 
                 if( SCH_ITEM* item = dynamic_cast<SCH_ITEM*>( aItem ) )
                 {
@@ -1909,10 +1878,10 @@ void SCH_EDIT_FRAME::RefreshOperatingPointDisplay()
     }
 
     UpdateOperatingPointVoltages( *m_schematic,
-            [this]( SCH_LINE* aWire )
-            {
-                GetCanvas()->GetView()->Update( aWire );
-            } );
+                                  [this]( SCH_LINE* aWire )
+                                  {
+                                      GetCanvas()->GetView()->Update( aWire );
+                                  } );
 }
 
 
@@ -1977,7 +1946,7 @@ void SCH_EDIT_FRAME::updateTitle()
             title += wxS( " " ) + _( "[Read Only]" );
 
         if( unsaved )
-            title += wxS( " " ) +  _( "[Unsaved]" );
+            title += wxS( " " ) + _( "[Unsaved]" );
     }
     else
     {
@@ -2086,49 +2055,42 @@ bool SCH_EDIT_FRAME::RecalculateConnections( SCH_COMMIT* aCommit, SCH_CLEANUP_FL
     bool     hasHighlightedConn = !highlightedConn.IsEmpty();
     bool     itemsChanged = false;
 
-    std::function<void( SCH_ITEM* )> changeHandler =
-            [&]( SCH_ITEM* aChangedItem ) -> void
-            {
-                itemsChanged = true;
-                GetCanvas()->GetView()->Update( aChangedItem, KIGFX::REPAINT );
+    std::function<void( SCH_ITEM* )> changeHandler = [&]( SCH_ITEM* aChangedItem ) -> void
+    {
+        itemsChanged = true;
+        GetCanvas()->GetView()->Update( aChangedItem, KIGFX::REPAINT );
 
-                if( aChangedItem->Type() == SCH_PIN_T || aChangedItem->Type() == SCH_SHEET_PIN_T )
-                {
-                    if( EDA_ITEM* parent = aChangedItem->GetParent() )
-                        GetCanvas()->GetView()->Update( parent, KIGFX::REPAINT );
-                }
+        if( aChangedItem->Type() == SCH_PIN_T || aChangedItem->Type() == SCH_SHEET_PIN_T )
+        {
+            if( EDA_ITEM* parent = aChangedItem->GetParent() )
+                GetCanvas()->GetView()->Update( parent, KIGFX::REPAINT );
+        }
 
-                if( ADVANCED_CFG::GetCfg().m_ConnectivityEngine )
-                    return;
+        if( ADVANCED_CFG::GetCfg().m_ConnectivityEngine )
+            return;
 
-                SCH_CONNECTION* connection = aChangedItem->Connection();
+        SCH_CONNECTION* connection = aChangedItem->Connection();
 
-                if( m_highlightedConnChanged )
-                    return;
+        if( m_highlightedConnChanged )
+            return;
 
-                if( !hasHighlightedConn )
-                {
-                    // No highlighted connection, but connectivity has changed, so refresh
-                    // the list of all nets
-                    m_highlightedConnChanged = true;
-                }
-                else if( connection && (   connection->Name() == highlightedConn
-                                        || connection->HasDriverChanged() ) )
-                {
-                    m_highlightedConnChanged = true;
-                }
-            };
+        if( !hasHighlightedConn )
+        {
+            // No highlighted connection, but connectivity has changed, so refresh
+            // the list of all nets
+            m_highlightedConnChanged = true;
+        }
+        else if( connection && ( connection->Name() == highlightedConn || connection->HasDriverChanged() ) )
+        {
+            m_highlightedConnChanged = true;
+        }
+    };
 
     try
     {
-        Schematic().RecalculateConnections( aCommit, aCleanupFlags,
-                                            m_toolManager,
-                                            aProgressReporter,
-                                            GetCanvas()->GetView(),
-                                            &changeHandler,
-                                            m_undoList.m_CommandsList.empty() ? nullptr
-                                                                              : m_undoList.m_CommandsList.back(),
-                                            aCleanupDone );
+        Schematic().RecalculateConnections(
+                aCommit, aCleanupFlags, m_toolManager, aProgressReporter, GetCanvas()->GetView(), &changeHandler,
+                m_undoList.m_CommandsList.empty() ? nullptr : m_undoList.m_CommandsList.back(), aCleanupDone );
     }
     catch( const std::exception& error )
     {
@@ -2179,9 +2141,9 @@ void SCH_EDIT_FRAME::subscribeConnectivity()
 void SCH_EDIT_FRAME::RefreshConnectivity( bool aForce, const SCH_CONNECTIVITY::CHANGE_SET* aChanges )
 {
     const wxString highlightedConn = GetHighlightedConnection();
-    const bool useEngine = ADVANCED_CFG::GetCfg().m_ConnectivityEngine;
+    const bool     useEngine = ADVANCED_CFG::GetCfg().m_ConnectivityEngine;
     std::set<KIID> repaintItems;
-    const auto* changes = aChanges;
+    const auto*    changes = aChanges;
 
     if( useEngine )
     {
@@ -2210,16 +2172,15 @@ void SCH_EDIT_FRAME::RefreshConnectivity( bool aForce, const SCH_CONNECTIVITY::C
                 SCH_ITEM*       item = dynamic_cast<SCH_ITEM*>( aItem );
                 SCH_CONNECTION* connection = item && !useEngine ? item->Connection() : nullptr;
 
-                auto invalidateTextVars =
-                        [&flags]( EDA_TEXT* text )
-                        {
-                            if( text->HasTextVars() )
-                            {
-                                text->ClearRenderCache();
-                                text->ClearBoundingBoxCache();
-                                flags |= KIGFX::GEOMETRY | KIGFX::REPAINT;
-                            }
-                        };
+                auto invalidateTextVars = [&flags]( EDA_TEXT* text )
+                {
+                    if( text->HasTextVars() )
+                    {
+                        text->ClearRenderCache();
+                        text->ClearBoundingBoxCache();
+                        flags |= KIGFX::GEOMETRY | KIGFX::REPAINT;
+                    }
+                };
 
                 if( connection && connection->HasDriverChanged() )
                 {
@@ -2252,10 +2213,9 @@ void SCH_EDIT_FRAME::RefreshConnectivity( bool aForce, const SCH_CONNECTIVITY::C
 
     const bool changed = useEngine && !changes->Empty();
     // Legacy never finds an empty name, so it refreshes the all-nets navigator on every pass
-    const bool exists = useEngine ? highlightedConn.IsEmpty()
-                                            || Schematic().Connectivity().NetByName( highlightedConn ).has_value()
-                                  : Schematic().ConnectionGraph()->FindFirstSubgraphByName( highlightedConn )
-                                            != nullptr;
+    const bool exists =
+            useEngine ? highlightedConn.IsEmpty() || Schematic().Connectivity().NetByName( highlightedConn ).has_value()
+                      : Schematic().ConnectionGraph()->FindFirstSubgraphByName( highlightedConn ) != nullptr;
 
     if( aForce || changed || m_highlightedConnChanged || !exists )
     {
@@ -2263,7 +2223,7 @@ void SCH_EDIT_FRAME::RefreshConnectivity( bool aForce, const SCH_CONNECTIVITY::C
 
         if( useEngine && !aForce && !m_highlightedConnChanged && exists )
         {
-            const auto& facade = Schematic().Connectivity();
+            const auto&           facade = Schematic().Connectivity();
             std::vector<wxString> names;
 
             for( auto name : changes->netsChanged )
@@ -2331,7 +2291,6 @@ void SCH_EDIT_FRAME::CommonSettingsChanged( int aFlags )
         GetRenderSettings()->m_ShowRemappedPinNumbers = cfg->m_Appearance.show_remapped_pin_numbers;
 
         RefreshOperatingPointDisplay();
-
     }
 
     SCH_SCREEN* screen = GetCurrentSheet().LastScreen();
@@ -2349,7 +2308,7 @@ void SCH_EDIT_FRAME::CommonSettingsChanged( int aFlags )
         }
     }
 
-    for( const auto& [ libItemName, libSymbol ] : screen->GetLibSymbols() )
+    for( const auto& [libItemName, libSymbol] : screen->GetLibSymbols() )
         libSymbol->ClearCaches();
 
     GetCanvas()->ForceRefresh();
@@ -2382,7 +2341,7 @@ void SCH_EDIT_FRAME::ShowChangedLanguage()
     // For some obscure reason, the AUI manager hides the first modified pane.
     // So force show panes
     wxAuiPaneInfo& design_blocks_pane_info = m_auimgr.GetPane( m_designBlocksPane );
-    bool panel_shown = design_blocks_pane_info.IsShown();
+    bool           panel_shown = design_blocks_pane_info.IsShown();
     design_blocks_pane_info.Caption( _( "Design Blocks" ) );
     design_blocks_pane_info.Show( panel_shown );
 
@@ -2432,8 +2391,7 @@ void SCH_EDIT_FRAME::UpdateNetHighlightStatus()
 
     if( !GetHighlightedConnection().IsEmpty() )
     {
-        SetStatusText( wxString::Format( _( "Highlighted net: %s" ),
-                                         UnescapeString( GetHighlightedConnection() ) ) );
+        SetStatusText( wxString::Format( _( "Highlighted net: %s" ), UnescapeString( GetHighlightedConnection() ) ) );
     }
     else
     {
@@ -2477,7 +2435,7 @@ const BOX2I SCH_EDIT_FRAME::GetDocumentExtents( bool aIncludeAllVisible ) const
         // Get the whole page size and return that
         int sizeX = GetScreen()->GetPageSettings().GetWidthIU( schIUScale.IU_PER_MILS );
         int sizeY = GetScreen()->GetPageSettings().GetHeightIU( schIUScale.IU_PER_MILS );
-        bBoxDoc   = BOX2I( VECTOR2I( 0, 0 ), VECTOR2I( sizeX, sizeY ) );
+        bBoxDoc = BOX2I( VECTOR2I( 0, 0 ), VECTOR2I( sizeX, sizeY ) );
     }
     else
     {
@@ -2558,8 +2516,7 @@ SELECTION& SCH_EDIT_FRAME::GetCurrentSelection()
     return m_toolManager->GetTool<SCH_SELECTION_TOOL>()->GetSelection();
 }
 
-bool SCH_EDIT_FRAME::SaveSymbolToSchematic( const LIB_SYMBOL& aSymbol,
-                                            const KIID& aSchematicSymbolUUID )
+bool SCH_EDIT_FRAME::SaveSymbolToSchematic( const LIB_SYMBOL& aSymbol, const KIID& aSchematicSymbolUUID )
 {
     SCH_SHEET_PATH principalPath;
     SCH_SHEET_LIST sheets = Schematic().Hierarchy();
@@ -2575,7 +2532,7 @@ bool SCH_EDIT_FRAME::SaveSymbolToSchematic( const LIB_SYMBOL& aSymbol,
     if( principalSymbol->IsAnnotated( &principalPath ) )
         principalRef = principalSymbol->GetRef( &principalPath, false );
 
-    std::vector< std::pair<SCH_SYMBOL*, SCH_SHEET_PATH> > allUnits;
+    std::vector<std::pair<SCH_SYMBOL*, SCH_SHEET_PATH>> allUnits;
 
     for( const SCH_SHEET_PATH& path : sheets )
     {
@@ -2592,7 +2549,7 @@ bool SCH_EDIT_FRAME::SaveSymbolToSchematic( const LIB_SYMBOL& aSymbol,
         }
     }
 
-    for( auto& [ unit, path ] : allUnits )
+    for( auto& [unit, path] : allUnits )
     {
         // This needs to be done before the LIB_SYMBOL is changed to prevent stale
         // library symbols in the schematic file.
@@ -2602,11 +2559,10 @@ bool SCH_EDIT_FRAME::SaveSymbolToSchematic( const LIB_SYMBOL& aSymbol,
             commit.Modify( unit, path.LastScreen() );
 
         unit->SetLibSymbol( aSymbol.Flatten().release() );
-        unit->UpdateFields( &GetCurrentSheet(),
-                            true, /* update style */
-                            true, /* update ref */
-                            true, /* update other fields */
-                            false, /* reset ref */
+        unit->UpdateFields( &GetCurrentSheet(), true, /* update style */
+                            true,                     /* update ref */
+                            true,                     /* update other fields */
+                            false,                    /* reset ref */
                             false /* reset other fields */ );
 
         path.LastScreen()->Append( unit );
@@ -2655,7 +2611,7 @@ void SCH_EDIT_FRAME::DisplayCurrentSheet()
 
     SCH_BASE_FRAME::SetScreen( screen );
 
-    SetSheetNumberAndCount();   // will also update CurrentScreen()'s sheet number info
+    SetSheetNumberAndCount(); // will also update CurrentScreen()'s sheet number info
 
     m_toolManager->ResetTools( TOOL_BASE::MODEL_RELOAD );
 
@@ -2671,22 +2627,20 @@ void SCH_EDIT_FRAME::DisplayCurrentSheet()
 
     wxCHECK( selectionTool, /* void */ );
 
-    auto visit =
-            [&]( EDA_ITEM* item )
-            {
-                if( m_findReplaceDialog
-                        && !m_findReplaceData->findString.IsEmpty()
-                        && item->Matches( *m_findReplaceData, &GetCurrentSheet() ) )
-                {
-                    item->SetForceVisible( true );
-                    selectionTool->BrightenItem( item );
-                }
-                else if( item->IsBrightened() )
-                {
-                    item->SetForceVisible( false );
-                    selectionTool->UnbrightenItem( item );
-                }
-            };
+    auto visit = [&]( EDA_ITEM* item )
+    {
+        if( m_findReplaceDialog && !m_findReplaceData->findString.IsEmpty()
+            && item->Matches( *m_findReplaceData, &GetCurrentSheet() ) )
+        {
+            item->SetForceVisible( true );
+            selectionTool->BrightenItem( item );
+        }
+        else if( item->IsBrightened() )
+        {
+            item->SetForceVisible( false );
+            selectionTool->UnbrightenItem( item );
+        }
+    };
 
     for( SCH_ITEM* item : screen->Items() )
     {
@@ -2716,7 +2670,7 @@ void SCH_EDIT_FRAME::DisplayCurrentSheet()
 
     updateTitle();
 
-    HardRedraw();   // Ensure all items are redrawn (especially the drawing-sheet items)
+    HardRedraw(); // Ensure all items are redrawn (especially the drawing-sheet items)
 
     // Allow tools to re-add their VIEW_ITEMs after the last call to Clear in HardRedraw
     m_toolManager->ResetTools( TOOL_BASE::MODEL_RELOAD );
@@ -2741,8 +2695,8 @@ DIALOG_BOOK_REPORTER* SCH_EDIT_FRAME::GetSymbolDiffDialog()
 {
     if( !m_diffSymbolDialog )
     {
-        m_diffSymbolDialog = new DIALOG_BOOK_REPORTER( this, DIFF_SYMBOLS_DIALOG_NAME,
-                                                       _( "Compare Symbol with Library" ) );
+        m_diffSymbolDialog =
+                new DIALOG_BOOK_REPORTER( this, DIFF_SYMBOLS_DIALOG_NAME, _( "Compare Symbol with Library" ) );
 
         m_diffSymbolDialog->m_sdbSizerApply->SetLabel( _( "Update Symbol from Library..." ) );
         m_diffSymbolDialog->m_sdbSizerApply->PostSizeEventToParent();
@@ -2916,20 +2870,20 @@ wxWindow* SCH_EDIT_FRAME::createHighlightedNetNavigator()
     panel->SetSizer( sizer );
 
     panel->Bind( wxEVT_SHOW,
-            [this]( wxShowEvent& event )
-            {
-                event.Skip();
+                 [this]( wxShowEvent& event )
+                 {
+                     event.Skip();
 
-                if( event.IsShown() )
-                {
-                    CallAfter(
-                            [this]
-                            {
-                                if( m_netNavigatorStale )
-                                    RefreshNetNavigator();
-                            } );
-                }
-            } );
+                     if( event.IsShown() )
+                     {
+                         CallAfter(
+                                 [this]
+                                 {
+                                     if( m_netNavigatorStale )
+                                         RefreshNetNavigator();
+                                 } );
+                     }
+                 } );
 
     m_netNavigator->Bind( wxEVT_DPI_CHANGED, &SCH_EDIT_FRAME::onNetNavigatorDPIChanged, this );
     m_netNavigatorFilter->Bind( wxEVT_COMMAND_TEXT_UPDATED, &SCH_EDIT_FRAME::onNetNavigatorFilterChanged, this );
@@ -2938,14 +2892,14 @@ wxWindow* SCH_EDIT_FRAME::createHighlightedNetNavigator()
     m_netNavigator->Bind( wxEVT_TREE_ITEM_MENU, &SCH_EDIT_FRAME::onNetNavigatorItemMenu, this );
     m_netNavigator->Bind( wxEVT_CONTEXT_MENU, &SCH_EDIT_FRAME::onNetNavigatorContextMenu, this );
 
-    m_netNavigatorMenuButton->Bind( wxEVT_LEFT_DOWN,
+    m_netNavigatorMenuButton->Bind(
+            wxEVT_LEFT_DOWN,
             [this]( wxMouseEvent& event [[maybe_unused]] )
             {
-                wxMenu menu;
-                wxMenuItem* wildcardItem = menu.AppendRadioItem( ID_NET_NAVIGATOR_SEARCH_WILDCARD,
-                                                                  _( "Wildcard Search" ) );
-                wxMenuItem* regexItem = menu.AppendRadioItem( ID_NET_NAVIGATOR_SEARCH_REGEX,
-                                                              _( "Regex Search" ) );
+                wxMenu      menu;
+                wxMenuItem* wildcardItem =
+                        menu.AppendRadioItem( ID_NET_NAVIGATOR_SEARCH_WILDCARD, _( "Wildcard Search" ) );
+                wxMenuItem* regexItem = menu.AppendRadioItem( ID_NET_NAVIGATOR_SEARCH_REGEX, _( "Regex Search" ) );
 
                 EESCHEMA_SETTINGS* cfg = eeconfig();
 
@@ -2989,8 +2943,8 @@ void SCH_EDIT_FRAME::unitsChangeRefresh()
     if( m_netNavigator )
     {
         NET_NAVIGATOR_ITEM_DATA itemData;
-        wxTreeItemId selection = m_netNavigator->GetSelection();
-        bool refreshSelection = selection.IsOk() && selection != m_netNavigator->GetRootItem();
+        wxTreeItemId            selection = m_netNavigator->GetSelection();
+        bool                    refreshSelection = selection.IsOk() && selection != m_netNavigator->GetRootItem();
 
         if( refreshSelection )
         {
@@ -3019,7 +2973,7 @@ void SCH_EDIT_FRAME::onNetNavigatorFilterChanged( wxCommandEvent& aEvent )
 
     m_netNavigatorFilterValue = newFilter;
 
-    NET_NAVIGATOR_ITEM_DATA selectionData;
+    NET_NAVIGATOR_ITEM_DATA  selectionData;
     NET_NAVIGATOR_ITEM_DATA* selectionPtr = nullptr;
 
     wxTreeItemId selection = m_netNavigator->GetSelection();
@@ -3060,7 +3014,6 @@ void SCH_EDIT_FRAME::onNetNavigatorKey( wxKeyEvent& aEvent )
 }
 
 
-
 void SCH_EDIT_FRAME::onNetNavigatorItemMenu( wxTreeEvent& aEvent )
 {
     showNetNavigatorMenu( aEvent.GetItem() );
@@ -3095,8 +3048,8 @@ void SCH_EDIT_FRAME::showNetNavigatorMenu( const wxTreeItemId& aItem )
     menu.Append( ID_NET_NAVIGATOR_EXPAND_ALL, _( "Expand All" ) );
     menu.Append( ID_NET_NAVIGATOR_COLLAPSE_ALL, _( "Collapse All" ) );
 
-    wxMenuItem* findInInspector = new wxMenuItem( &menu, ID_NET_NAVIGATOR_FIND_IN_INSPECTOR,
-                                                  _( "Find in Net Inspector" ) );
+    wxMenuItem* findInInspector =
+            new wxMenuItem( &menu, ID_NET_NAVIGATOR_FIND_IN_INSPECTOR, _( "Find in Net Inspector" ) );
     menu.Append( findInInspector );
 
     wxString netName;
@@ -3126,8 +3079,7 @@ void SCH_EDIT_FRAME::showNetNavigatorMenu( const wxTreeItemId& aItem )
         }
         else if( m_netNavigator->GetItemParent( netItem ) == m_netNavigator->GetRootItem() )
         {
-            if( wxStringClientData* data =
-                        dynamic_cast<wxStringClientData*>( m_netNavigator->GetItemData( netItem ) ) )
+            if( wxStringClientData* data = dynamic_cast<wxStringClientData*>( m_netNavigator->GetItemData( netItem ) ) )
             {
                 netName = data->GetData();
             }
@@ -3163,9 +3115,7 @@ void SCH_EDIT_FRAME::onNetNavigatorMenuCommand( wxCommandEvent& aEvent )
 
     switch( aEvent.GetId() )
     {
-    case ID_NET_NAVIGATOR_EXPAND_ALL:
-        m_netNavigator->ExpandAll();
-        break;
+    case ID_NET_NAVIGATOR_EXPAND_ALL: m_netNavigator->ExpandAll(); break;
 
     case ID_NET_NAVIGATOR_COLLAPSE_ALL:
         m_netNavigator->CollapseAll();
@@ -3191,9 +3141,7 @@ void SCH_EDIT_FRAME::onNetNavigatorMenuCommand( wxCommandEvent& aEvent )
 
         break;
 
-    default:
-        aEvent.Skip();
-        return;
+    default: aEvent.Skip(); return;
     }
 
     m_netNavigatorMenuNetName.clear();
@@ -3317,7 +3265,7 @@ void SCH_EDIT_FRAME::ToggleSchematicHierarchy()
 
     wxCHECK( cfg, /* void */ );
 
-    wxAuiPaneInfo&     hierarchy_pane = m_auimgr.GetPane( SchematicHierarchyPaneName() );
+    wxAuiPaneInfo& hierarchy_pane = m_auimgr.GetPane( SchematicHierarchyPaneName() );
 
     hierarchy_pane.Show( !hierarchy_pane.IsShown() );
 
@@ -3341,7 +3289,7 @@ void SCH_EDIT_FRAME::ToggleSchematicHierarchy()
     {
         if( hierarchy_pane.IsFloating() )
         {
-            cfg->m_AuiPanels.hierarchy_panel_float_width  = hierarchy_pane.floating_size.x;
+            cfg->m_AuiPanels.hierarchy_panel_float_width = hierarchy_pane.floating_size.x;
             cfg->m_AuiPanels.hierarchy_panel_float_height = hierarchy_pane.floating_size.y;
         }
         else
@@ -3375,15 +3323,14 @@ void SCH_EDIT_FRAME::ToggleLibraryTree()
         else
         {
             // SetAuiPaneSize also updates m_auimgr
-            SetAuiPaneSize( m_auimgr, db_library_pane,
-                            cfg->m_AuiPanels.design_blocks_panel_docked_width, -1 );
+            SetAuiPaneSize( m_auimgr, db_library_pane, cfg->m_AuiPanels.design_blocks_panel_docked_width, -1 );
         }
     }
     else
     {
         if( db_library_pane.IsFloating() )
         {
-            cfg->m_AuiPanels.design_blocks_panel_float_width  = db_library_pane.floating_size.x;
+            cfg->m_AuiPanels.design_blocks_panel_float_width = db_library_pane.floating_size.x;
             cfg->m_AuiPanels.design_blocks_panel_float_height = db_library_pane.floating_size.y;
         }
         else
@@ -3419,15 +3366,14 @@ void SCH_EDIT_FRAME::ToggleRemoteSymbolPanel()
         }
         else if( cfg->m_AuiPanels.remote_symbol_panel_docked_width > 0 )
         {
-            SetAuiPaneSize( m_auimgr, remotePane,
-                            cfg->m_AuiPanels.remote_symbol_panel_docked_width, -1 );
+            SetAuiPaneSize( m_auimgr, remotePane, cfg->m_AuiPanels.remote_symbol_panel_docked_width, -1 );
         }
     }
     else
     {
         if( remotePane.IsFloating() )
         {
-            cfg->m_AuiPanels.remote_symbol_panel_float_width  = remotePane.floating_size.x;
+            cfg->m_AuiPanels.remote_symbol_panel_float_width = remotePane.floating_size.x;
             cfg->m_AuiPanels.remote_symbol_panel_float_height = remotePane.floating_size.y;
         }
         else if( m_remoteSymbolPane )
@@ -3528,8 +3474,8 @@ void SCH_EDIT_FRAME::EditVariantDescription()
 
     mainSizer->AddSpacer( 3 );
 
-    wxTextCtrl* descCtrl = new wxTextCtrl( &dlg, wxID_ANY, currentDesc, wxDefaultPosition, wxSize( 400, 60 ),
-                                           wxTE_MULTILINE );
+    wxTextCtrl* descCtrl =
+            new wxTextCtrl( &dlg, wxID_ANY, currentDesc, wxDefaultPosition, wxSize( 400, 60 ), wxTE_MULTILINE );
     mainSizer->Add( descCtrl, 1, wxLEFT | wxRIGHT | wxBOTTOM | wxEXPAND, 10 );
 
     wxStdDialogButtonSizer* btnSizer = new wxStdDialogButtonSizer();
@@ -3615,9 +3561,9 @@ bool SCH_EDIT_FRAME::ValidateNewVariantName( const wxString& aName, const wxStri
 
     if( aName.CmpNoCase( GetDefaultVariantName() ) == 0 )
     {
-        GetInfoBar()->ShowMessageFor( wxString::Format( _( "'%s' is a reserved variant name." ),
-                                                        GetDefaultVariantName() ),
-                                      10000, wxICON_ERROR );
+        GetInfoBar()->ShowMessageFor(
+                wxString::Format( _( "'%s' is a reserved variant name." ), GetDefaultVariantName() ), 10000,
+                wxICON_ERROR );
         return false;
     }
 
@@ -3625,8 +3571,8 @@ bool SCH_EDIT_FRAME::ValidateNewVariantName( const wxString& aName, const wxStri
     {
         if( existingName.CmpNoCase( aName ) == 0 && existingName.CmpNoCase( aExcludeName ) != 0 )
         {
-            GetInfoBar()->ShowMessageFor( wxString::Format( _( "Variant '%s' already exists." ), existingName ),
-                                          10000, wxICON_ERROR );
+            GetInfoBar()->ShowMessageFor( wxString::Format( _( "Variant '%s' already exists." ), existingName ), 10000,
+                                          wxICON_ERROR );
             return false;
         }
     }
@@ -3660,8 +3606,8 @@ void SCH_EDIT_FRAME::RenameVariant()
     if( oldName.IsEmpty() )
         return;
 
-    wxTextEntryDialog nameDlg( this, _( "Enter new variant name:" ), _( "Rename Design Variant" ),
-                               oldName, wxOK | wxCANCEL | wxCENTER );
+    wxTextEntryDialog nameDlg( this, _( "Enter new variant name:" ), _( "Rename Design Variant" ), oldName,
+                               wxOK | wxCANCEL | wxCENTER );
 
     if( nameDlg.ShowModal() == wxID_CANCEL )
         return;

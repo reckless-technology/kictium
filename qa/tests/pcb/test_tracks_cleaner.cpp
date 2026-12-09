@@ -39,8 +39,7 @@ namespace
 {
 struct TRACK_CLEANER_TEST_FIXTURE
 {
-    TRACK_CLEANER_TEST_FIXTURE()
-    { }
+    TRACK_CLEANER_TEST_FIXTURE() {}
 
     SETTINGS_MANAGER       m_settingsManager;
     std::unique_ptr<BOARD> m_board;
@@ -68,16 +67,15 @@ struct TEST_DESCRIPTION
 /*
 * This one ensures that certain cleanup items are indeed found and marked for cleanup.
 */
-std::vector<TEST_DESCRIPTION> FailedToCleanRegressionTests_tests =
-{
-                    //   short    redundant  redundant  dangling   tracks    dangling
-                    //  circuits    vias      tracks     tracks    in pads     vias    expected
-    { "issue2904",    false,     false,    false,     true,      false,    false,       9    },
-    { "issue5093",    false,     false,    false,     false,     true,     false,     117    },
-    { "issue7004",    false,     true,     false,     false,     false,    true,       25    },
-    { "issue8883",    true,      true,     true,      true,      false,    true,       81    },
-    { "issue10916",   false,     false,    true,      false,     false,    false,       0    },
-    { "issue19574",   false,     false,    true,      false,     false,    false,       2    },
+std::vector<TEST_DESCRIPTION> FailedToCleanRegressionTests_tests = {
+    //   short    redundant  redundant  dangling   tracks    dangling
+    //  circuits    vias      tracks     tracks    in pads     vias    expected
+    { "issue2904", false, false, false, true, false, false, 9 },
+    { "issue5093", false, false, false, false, true, false, 117 },
+    { "issue7004", false, true, false, false, false, true, 25 },
+    { "issue8883", true, true, true, true, false, true, 81 },
+    { "issue10916", false, false, true, false, false, false, 0 },
+    { "issue19574", false, false, true, false, false, false, 2 },
 };
 
 } // namespace
@@ -97,30 +95,21 @@ BOOST_DATA_TEST_CASE_F( TRACK_CLEANER_TEST_FIXTURE, FailedToCleanRegressionTests
     KI_TEST::DUMMY_TOOL* dummyTool = new KI_TEST::DUMMY_TOOL();
     toolMgr.RegisterTool( dummyTool );
 
-    BOARD_COMMIT                                 commit( dummyTool );
-    TRACKS_CLEANER                               cleaner( m_board.get(), commit );
-    std::vector< std::shared_ptr<CLEANUP_ITEM> > dryRunItems;
-    std::vector< std::shared_ptr<CLEANUP_ITEM> > realRunItems;
+    BOARD_COMMIT                               commit( dummyTool );
+    TRACKS_CLEANER                             cleaner( m_board.get(), commit );
+    std::vector<std::shared_ptr<CLEANUP_ITEM>> dryRunItems;
+    std::vector<std::shared_ptr<CLEANUP_ITEM>> realRunItems;
 
-    cleaner.CleanupBoard( true, &dryRunItems, entry.m_Shorts,
-                                              entry.m_RedundantVias,
-                                              entry.m_RedundantTracks,
-                                              entry.m_DanglingTracks,
-                                              entry.m_TracksInPads,
-                                              entry.m_DanglingVias );
+    cleaner.CleanupBoard( true, &dryRunItems, entry.m_Shorts, entry.m_RedundantVias, entry.m_RedundantTracks,
+                          entry.m_DanglingTracks, entry.m_TracksInPads, entry.m_DanglingVias );
 
-    cleaner.CleanupBoard( true, &realRunItems, entry.m_Shorts,
-                                               entry.m_RedundantVias,
-                                               entry.m_RedundantTracks,
-                                               entry.m_DanglingTracks,
-                                               entry.m_TracksInPads,
-                                               entry.m_DanglingVias );
+    cleaner.CleanupBoard( true, &realRunItems, entry.m_Shorts, entry.m_RedundantVias, entry.m_RedundantTracks,
+                          entry.m_DanglingTracks, entry.m_TracksInPads, entry.m_DanglingVias );
 
     if( dryRunItems.size() == entry.m_Expected && realRunItems.size() == entry.m_Expected )
     {
-        BOOST_CHECK_EQUAL( 1, 1 );  // quiet "did not check any assertions" warning
-        BOOST_TEST_MESSAGE( wxString::Format( "Track cleaner regression: %s, passed",
-                                                entry.m_File ) );
+        BOOST_CHECK_EQUAL( 1, 1 ); // quiet "did not check any assertions" warning
+        BOOST_TEST_MESSAGE( wxString::Format( "Track cleaner regression: %s, passed", entry.m_File ) );
     }
     else
     {
@@ -133,12 +122,10 @@ BOOST_DATA_TEST_CASE_F( TRACK_CLEANER_TEST_FIXTURE, FailedToCleanRegressionTests
 
         for( const std::shared_ptr<CLEANUP_ITEM>& item : realRunItems )
         {
-            BOOST_TEST_MESSAGE( item->ShowReport( &unitsProvider, RPT_SEVERITY_ERROR,
-                                                    resolver ) );
+            BOOST_TEST_MESSAGE( item->ShowReport( &unitsProvider, RPT_SEVERITY_ERROR, resolver ) );
         }
 
-        BOOST_ERROR( wxString::Format( "Track cleaner regression: %s, failed",
-                                        entry.m_File ) );
+        BOOST_ERROR( wxString::Format( "Track cleaner regression: %s, failed", entry.m_File ) );
     }
 }
 
@@ -171,24 +158,24 @@ BOOST_DATA_TEST_CASE_F( TRACK_CLEANER_TEST_FIXTURE, TrackCleanerRegressionTests,
     KI_TEST::DUMMY_TOOL* dummyTool = new KI_TEST::DUMMY_TOOL();
     toolMgr.RegisterTool( dummyTool );
 
-    BOARD_COMMIT                                 commit( dummyTool );
-    TRACKS_CLEANER                               cleaner( m_board.get(), commit );
-    std::vector< std::shared_ptr<CLEANUP_ITEM> > dryRunItems;
-    std::vector< std::shared_ptr<CLEANUP_ITEM> > realRunItems;
+    BOARD_COMMIT                               commit( dummyTool );
+    TRACKS_CLEANER                             cleaner( m_board.get(), commit );
+    std::vector<std::shared_ptr<CLEANUP_ITEM>> dryRunItems;
+    std::vector<std::shared_ptr<CLEANUP_ITEM>> realRunItems;
 
-    cleaner.CleanupBoard( true, &dryRunItems, true,   // short circuits
-                                              true,   // redundant vias
-                                              true,   // redundant tracks
-                                              true,   // dangling tracks
-                                              true,   // tracks in pads
-                                              true ); // dangling vias
+    cleaner.CleanupBoard( true, &dryRunItems, true, // short circuits
+                          true,                     // redundant vias
+                          true,                     // redundant tracks
+                          true,                     // dangling tracks
+                          true,                     // tracks in pads
+                          true );                   // dangling vias
 
-    cleaner.CleanupBoard( true, &realRunItems, true,   // short circuits
-                                               true,   // redundant vias
-                                               true,   // redundant tracks
-                                               true,   // dangling tracks
-                                               true,   // tracks in pads
-                                               true ); // dangling vias
+    cleaner.CleanupBoard( true, &realRunItems, true, // short circuits
+                          true,                      // redundant vias
+                          true,                      // redundant tracks
+                          true,                      // dangling tracks
+                          true,                      // tracks in pads
+                          true );                    // dangling vias
 
     BOOST_CHECK_EQUAL( dryRunItems.size(), realRunItems.size() );
 
@@ -196,16 +183,17 @@ BOOST_DATA_TEST_CASE_F( TRACK_CLEANER_TEST_FIXTURE, TrackCleanerRegressionTests,
     BOARD_DESIGN_SETTINGS& bds = m_board->GetDesignSettings();
 
     // Disable some DRC tests not useful in this testcase
-    bds.m_DRCSeverities[ DRCE_LIB_FOOTPRINT_ISSUES ] = SEVERITY::RPT_SEVERITY_IGNORE;
-    bds.m_DRCSeverities[ DRCE_LIB_FOOTPRINT_MISMATCH ] = SEVERITY::RPT_SEVERITY_IGNORE;
-    bds.m_DRCSeverities[ DRCE_COPPER_SLIVER ] = SEVERITY::RPT_SEVERITY_IGNORE;
-    bds.m_DRCSeverities[ DRCE_STARVED_THERMAL ] = SEVERITY::RPT_SEVERITY_IGNORE;
+    bds.m_DRCSeverities[DRCE_LIB_FOOTPRINT_ISSUES] = SEVERITY::RPT_SEVERITY_IGNORE;
+    bds.m_DRCSeverities[DRCE_LIB_FOOTPRINT_MISMATCH] = SEVERITY::RPT_SEVERITY_IGNORE;
+    bds.m_DRCSeverities[DRCE_COPPER_SLIVER] = SEVERITY::RPT_SEVERITY_IGNORE;
+    bds.m_DRCSeverities[DRCE_STARVED_THERMAL] = SEVERITY::RPT_SEVERITY_IGNORE;
     // Also disable this test: for some reason it generate an exception inside this QA
     // test ans it is useless
-    bds.m_DRCSeverities[ DRCE_SOLDERMASK_BRIDGE ] = SEVERITY::RPT_SEVERITY_IGNORE;
+    bds.m_DRCSeverities[DRCE_SOLDERMASK_BRIDGE] = SEVERITY::RPT_SEVERITY_IGNORE;
 
     bds.m_DRCEngine->SetViolationHandler(
-            [&]( const std::shared_ptr<DRC_ITEM>& aItem, const VECTOR2I& aPos [[maybe_unused]], int aLayer [[maybe_unused]],
+            [&]( const std::shared_ptr<DRC_ITEM>& aItem, const VECTOR2I& aPos [[maybe_unused]],
+                 int                                       aLayer [[maybe_unused]],
                  const std::function<void( PCB_MARKER* )>& aPathGenerator [[maybe_unused]] )
             {
                 if( aItem->GetErrorCode() == DRCE_UNCONNECTED_ITEMS )

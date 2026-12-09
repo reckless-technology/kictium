@@ -36,7 +36,7 @@ public:
 
     enum class DXF_UNITS
     {
-        INCH,       // Do not use IN: it conflicts with a Windows header
+        INCH, // Do not use IN: it conflicts with a Windows header
         MM
     };
 
@@ -52,7 +52,7 @@ public:
     bool      m_useKiCadFont;
     DXF_UNITS m_dxfUnits;
 
-    GEN_MODE  m_genMode;
+    GEN_MODE m_genMode;
 };
 
 #endif

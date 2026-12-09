@@ -22,10 +22,9 @@
 #include <bitmaps.h>
 
 
-PINSHAPE_COMBOBOX::PINSHAPE_COMBOBOX( wxWindow* parent, wxWindowID id, const wxString& value,
-                                     const wxPoint& pos, const wxSize& size, int n,
-                                     const wxString choices[], long style,
-                                     const wxValidator& validator, const wxString& name ) :
+PINSHAPE_COMBOBOX::PINSHAPE_COMBOBOX( wxWindow* parent, wxWindowID id, const wxString& value, const wxPoint& pos,
+                                      const wxSize& size, int n, const wxString choices[], long style,
+                                      const wxValidator& validator, const wxString& name ) :
         WX_BITMAP_COMBOBOX( parent, id, value, pos, size, n, choices, style, validator, name )
 {
     for( unsigned ii = 0; ii < GRAPHIC_PINSHAPES_TOTAL; ++ii )
@@ -33,7 +32,7 @@ PINSHAPE_COMBOBOX::PINSHAPE_COMBOBOX( wxWindow* parent, wxWindowID id, const wxS
         GRAPHIC_PINSHAPE shape = static_cast<GRAPHIC_PINSHAPE>( ii );
 
         wxString text = PinShapeGetText( shape );
-        BITMAPS bitmap = PinShapeGetBitmap( shape );
+        BITMAPS  bitmap = PinShapeGetBitmap( shape );
 
         if( bitmap == BITMAPS::INVALID_BITMAP )
             Append( text );

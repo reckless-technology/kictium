@@ -53,7 +53,8 @@ struct PCB_IO_EASYEDAPRO::PRJ_DATA
 };
 
 
-PCB_IO_EASYEDAPRO::PCB_IO_EASYEDAPRO() : PCB_IO( wxS( "EasyEDA (JLCEDA) Professional" ) )
+PCB_IO_EASYEDAPRO::PCB_IO_EASYEDAPRO() :
+        PCB_IO( wxS( "EasyEDA (JLCEDA) Professional" ) )
 {
 }
 
@@ -95,8 +96,7 @@ bool PCB_IO_EASYEDAPRO::CanReadBoard( const wxString& aFileName ) const
 }
 
 
-std::vector<std::pair<wxString, wxString>>
-PCB_IO_EASYEDAPRO::EnumerateProjectBoards( const wxString& aFileName ) const
+std::vector<std::pair<wxString, wxString>> PCB_IO_EASYEDAPRO::EnumerateProjectBoards( const wxString& aFileName ) const
 {
     const nlohmann::json& projectIndex = EASYEDAPRO::ReadProjectOrDeviceFile( aFileName );
     const nlohmann::json& pcbsIndex = projectIndex.at( "pcbs" );
@@ -167,7 +167,6 @@ void PCB_IO_EASYEDAPRO::loadBoard( const wxString& aFileName, BOARD& aBoard, boo
         }
         else
         {
-
             std::map<wxString, nlohmann::json> prjPcbData = project.at( "pcbs" );
 
             if( prjPcbData.size() == 1 )
@@ -176,8 +175,8 @@ void PCB_IO_EASYEDAPRO::loadBoard( const wxString& aFileName, BOARD& aBoard, boo
             }
             else if( m_choose_project_handler )
             {
-                std::vector<IMPORT_PROJECT_DESC> chosen = m_choose_project_handler(
-                        EASYEDAPRO::ProjectToSelectorDialog( project, true, false ) );
+                std::vector<IMPORT_PROJECT_DESC> chosen =
+                        m_choose_project_handler( EASYEDAPRO::ProjectToSelectorDialog( project, true, false ) );
 
                 // Quiet exit on cancel
                 if( chosen.size() == 0 )
@@ -210,8 +209,7 @@ void PCB_IO_EASYEDAPRO::loadBoard( const wxString& aFileName, BOARD& aBoard, boo
 
             std::vector<nlohmann::json>* pcbLines = nullptr;
 
-            std::vector<std::vector<nlohmann::json>> lineBlocks =
-                    EASYEDAPRO::ParseJsonLinesWithSeparation( zip, name );
+            std::vector<std::vector<nlohmann::json>> lineBlocks = EASYEDAPRO::ParseJsonLinesWithSeparation( zip, name );
 
             if( lineBlocks.empty() )
                 EASY_IT_CONTINUE;
@@ -281,9 +279,8 @@ void PCB_IO_EASYEDAPRO::loadBoard( const wxString& aFileName, BOARD& aBoard, boo
             const std::multimap<wxString, EASYEDAPRO::POURED>& boardPoured =
                     get_def( m_projectData->m_Poured, boardPouredKey );
 
-            parser.ParseBoard( m_board, project, m_projectData->m_Footprints,
-                               m_projectData->m_Blobs, boardPoured, *pcbLines,
-                               EASYEDAPRO::ShortenLibName( fname.GetName() ) );
+            parser.ParseBoard( m_board, project, m_projectData->m_Footprints, m_projectData->m_Blobs, boardPoured,
+                               *pcbLines, EASYEDAPRO::ShortenLibName( fname.GetName() ) );
             m_importedDesignRules = parser.GetSafeSpacingRules();
 
 
@@ -300,8 +297,8 @@ long long PCB_IO_EASYEDAPRO::GetLibraryTimestamp( const wxString& aLibraryPath [
 }
 
 
-void PCB_IO_EASYEDAPRO::FootprintEnumerate( wxArrayString&  aFootprintNames,
-                                            const wxString& aLibraryPath, bool aBestEfforts [[maybe_unused]],
+void PCB_IO_EASYEDAPRO::FootprintEnumerate( wxArrayString& aFootprintNames, const wxString& aLibraryPath,
+                                            bool                               aBestEfforts [[maybe_unused]],
                                             const std::map<std::string, UTF8>* aProperties [[maybe_unused]] )
 {
     wxFileName fname( aLibraryPath );
@@ -325,10 +322,9 @@ void PCB_IO_EASYEDAPRO::FootprintEnumerate( wxArrayString&  aFootprintNames,
             }
         }
     }
-    else if( fname.GetExt() == wxS( "elibz" ) || fname.GetExt() == wxS( "epro" )
-             || fname.GetExt() == wxS( "zip" ) )
+    else if( fname.GetExt() == wxS( "elibz" ) || fname.GetExt() == wxS( "epro" ) || fname.GetExt() == wxS( "zip" ) )
     {
-        nlohmann::json project = EASYEDAPRO::ReadProjectOrDeviceFile( aLibraryPath );
+        nlohmann::json                     project = EASYEDAPRO::ReadProjectOrDeviceFile( aLibraryPath );
         std::map<wxString, nlohmann::json> footprintMap = project.at( "footprints" );
 
         for( auto& [key, value] : footprintMap )
@@ -346,8 +342,7 @@ void PCB_IO_EASYEDAPRO::FootprintEnumerate( wxArrayString&  aFootprintNames,
 }
 
 
-void PCB_IO_EASYEDAPRO::LoadAllDataFromProject( const wxString&       aProjectPath,
-                                                const nlohmann::json& aProject )
+void PCB_IO_EASYEDAPRO::LoadAllDataFromProject( const wxString& aProjectPath, const nlohmann::json& aProject )
 {
     if( m_projectData )
         delete m_projectData;
@@ -355,15 +350,14 @@ void PCB_IO_EASYEDAPRO::LoadAllDataFromProject( const wxString&       aProjectPa
     m_projectData = new PRJ_DATA();
 
     PCB_IO_EASYEDAPRO_PARSER parser( nullptr, nullptr );
-    wxFileName            fname( aProjectPath );
-    wxString              fpLibName = EASYEDAPRO::ShortenLibName( fname.GetName() );
+    wxFileName               fname( aProjectPath );
+    wxString                 fpLibName = EASYEDAPRO::ShortenLibName( fname.GetName() );
 
     std::map<wxString, std::unique_ptr<FOOTPRINT>> result;
 
     auto cb = [&]( const wxString& name, const wxString& baseName, wxInputStream& zip ) -> bool
     {
-        if( !name.EndsWith( wxS( ".efoo" ) ) && !name.EndsWith( wxS( ".eblob" ) )
-            && !name.EndsWith( wxS( ".ecop" ) ) )
+        if( !name.EndsWith( wxS( ".efoo" ) ) && !name.EndsWith( wxS( ".eblob" ) ) && !name.EndsWith( wxS( ".ecop" ) ) )
         {
             EASY_IT_CONTINUE;
         }
@@ -417,8 +411,10 @@ void PCB_IO_EASYEDAPRO::LoadAllDataFromProject( const wxString&       aProjectPa
 
 
 std::unique_ptr<FOOTPRINT> PCB_IO_EASYEDAPRO::FootprintLoad( const wxString& aLibraryPath,
-                                                             const wxString& aFootprintName, bool aKeepUUID [[maybe_unused]],
-                                                             const std::map<std::string, UTF8>* aProperties [[maybe_unused]] )
+                                                             const wxString& aFootprintName,
+                                                             bool            aKeepUUID [[maybe_unused]],
+                                                             const std::map<std::string, UTF8>* aProperties
+                                                             [[maybe_unused]] )
 {
     // Suppress font substitution warnings (RAII - automatically restored on scope exit)
     FONTCONFIG_REPORTER_SCOPE fontconfigScope( nullptr );

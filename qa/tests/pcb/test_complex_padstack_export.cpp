@@ -82,8 +82,7 @@ std::string slurp( const std::filesystem::path& aPath )
 
 std::unique_ptr<BOARD> loadBoard( const char* aName )
 {
-    const std::filesystem::path boardPath =
-            std::filesystem::path( KI_TEST::GetPcbnewTestDataDir() ) / aName;
+    const std::filesystem::path boardPath = std::filesystem::path( KI_TEST::GetPcbnewTestDataDir() ) / aName;
 
     BOOST_REQUIRE( std::filesystem::exists( boardPath ) );
 
@@ -103,8 +102,7 @@ std::set<std::string> captureAll( const std::string& aText, const std::string& a
     std::set<std::string> found;
     std::regex            re( aPattern );
 
-    for( auto it = std::sregex_iterator( aText.begin(), aText.end(), re );
-         it != std::sregex_iterator(); ++it )
+    for( auto it = std::sregex_iterator( aText.begin(), aText.end(), re ); it != std::sregex_iterator(); ++it )
     {
         found.insert( ( *it )[1].str() );
     }
@@ -142,22 +140,19 @@ BOOST_AUTO_TEST_CASE( GencadEmitsShapePerLayer )
     std::set<std::string> rectSizes = captureAll( cad, R"(\nRECTANGLE [-0-9.]+ [-0-9.]+ ([0-9.]+))" );
 
     BOOST_CHECK_MESSAGE( rectSizes.size() >= 4,
-                         "flattened padstack: expected at least 4 distinct RECTANGLE sizes, got "
-                                 << rectSizes.size() );
+                         "flattened padstack: expected at least 4 distinct RECTANGLE sizes, got " << rectSizes.size() );
 
     // A padstack entry must be able to name a different shape on different layers
-    std::regex  padstackBlock( R"(PADSTACK PAD[0-9]+ [^\n]*\n((?:PAD [^\n]*\n)+))" );
-    bool        sawVaryingStack = false;
+    std::regex padstackBlock( R"(PADSTACK PAD[0-9]+ [^\n]*\n((?:PAD [^\n]*\n)+))" );
+    bool       sawVaryingStack = false;
 
-    for( auto it = std::sregex_iterator( cad.begin(), cad.end(), padstackBlock );
-         it != std::sregex_iterator(); ++it )
+    for( auto it = std::sregex_iterator( cad.begin(), cad.end(), padstackBlock ); it != std::sregex_iterator(); ++it )
     {
         if( captureAll( ( *it )[1].str(), R"(PAD (P[0-9_A-Za-z.]+) )" ).size() > 1 )
             sawVaryingStack = true;
     }
 
-    BOOST_CHECK_MESSAGE( sawVaryingStack,
-                         "no PADSTACK entry referenced more than one shape across its layers" );
+    BOOST_CHECK_MESSAGE( sawVaryingStack, "no PADSTACK entry referenced more than one shape across its layers" );
 
     // Those references land on the right copper only if the names do.  GenCAD numbers inner
     // layers from the top at INNER1, and KiCad writes no $LAYERS section to remap them
@@ -194,8 +189,7 @@ BOOST_AUTO_TEST_CASE( SpecctraEmitsShapePerLayer )
     std::set<std::string> rectCorners = captureAll( dsn, R"(\(rect "[^"]+" ([-0-9]+) )" );
 
     BOOST_CHECK_MESSAGE( rectCorners.size() >= 4,
-                         "flattened padstack: expected at least 4 distinct rect extents, got "
-                                 << rectCorners.size() );
+                         "flattened padstack: expected at least 4 distinct rect extents, got " << rectCorners.size() );
 }
 
 
@@ -214,14 +208,12 @@ BOOST_AUTO_TEST_CASE( HyperlynxEmitsShapePerLayer )
     std::set<std::string> padSizes = captureAll( hyp, R"RX(\("[^"]+", [0-9]+, ([0-9.]+),)RX" );
 
     BOOST_CHECK_MESSAGE( padSizes.size() >= 4,
-                         "flattened padstack: expected at least 4 distinct pad sizes, got "
-                                 << padSizes.size() );
+                         "flattened padstack: expected at least 4 distinct pad sizes, got " << padSizes.size() );
 
     // The four sizes must spread across layers, not repeat within one layer
     std::set<std::string> layersWithSizes = captureAll( hyp, R"RX(\("([^"]+)", [0-9]+, [0-9.]+,)RX" );
 
-    BOOST_CHECK_MESSAGE( layersWithSizes.size() >= 4,
-                         "expected per-layer entries rather than a single MDEF default" );
+    BOOST_CHECK_MESSAGE( layersWithSizes.size() >= 4, "expected per-layer entries rather than a single MDEF default" );
 }
 
 
@@ -238,8 +230,7 @@ BOOST_AUTO_TEST_CASE( HyperlynxOmitsDrillOnSmdPadstacks )
 
     const std::string hyp = slurp( out.Path() );
 
-    BOOST_CHECK_MESSAGE( hyp.find( "{PADSTACK=" ) != std::string::npos,
-                         "board produced no padstacks to check" );
+    BOOST_CHECK_MESSAGE( hyp.find( "{PADSTACK=" ) != std::string::npos, "board produced no padstacks to check" );
 
     std::set<std::string> drills = captureAll( hyp, R"(\{PADSTACK=[0-9]+, ([0-9.]+))" );
 

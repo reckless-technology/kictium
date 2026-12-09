@@ -37,7 +37,7 @@ namespace KIGFX
 {
 class VIEW;
 class VIEW_CONTROLS;
-}
+} // namespace KIGFX
 
 enum TOOL_TYPE
 {
@@ -45,13 +45,13 @@ enum TOOL_TYPE
     INTERACTIVE = 0x01,
 
     /// Tool that runs in the background without any user intervention
-    BATCH       = 0x02
+    BATCH = 0x02
 };
 
 /// Unique identifier for tools
 typedef int TOOL_ID;
 
-using TOOL_STATE_FUNC = std::function<int(const TOOL_EVENT&)>;
+using TOOL_STATE_FUNC = std::function<int( const TOOL_EVENT& )>;
 
 
 /**
@@ -62,22 +62,22 @@ class TOOL_BASE
 {
 public:
     TOOL_BASE( TOOL_TYPE aType, TOOL_ID aId, const std::string& aName = std::string( "" ) ) :
-        m_type( aType ),
-        m_toolId( aId ),
-        m_toolName( aName ),
-        m_toolMgr( nullptr ) {};
+            m_type( aType ),
+            m_toolId( aId ),
+            m_toolName( aName ),
+            m_toolMgr( nullptr ) {};
 
     virtual ~TOOL_BASE() {};
 
     /// Determine the reason of reset for a tool.
     enum RESET_REASON
     {
-        RUN,                ///< Tool is invoked after being inactive
-        MODEL_RELOAD,       ///< Model changes (the sheet for a schematic)
-        SUPERMODEL_RELOAD,  ///< For schematics, the entire schematic changed, not just the sheet
-        GAL_SWITCH,         ///< Rendering engine changes
-        REDRAW,             ///< Full drawing refresh
-        SHUTDOWN            ///< Tool is being shut down
+        RUN,               ///< Tool is invoked after being inactive
+        MODEL_RELOAD,      ///< Model changes (the sheet for a schematic)
+        SUPERMODEL_RELOAD, ///< For schematics, the entire schematic changed, not just the sheet
+        GAL_SWITCH,        ///< Rendering engine changes
+        REDRAW,            ///< Full drawing refresh
+        SHUTDOWN           ///< Tool is being shut down
     };
 
     /**
@@ -85,10 +85,7 @@ public:
      *
      * @return True if the initialization went fine, false - otherwise.
      */
-    virtual bool Init()
-    {
-        return true;
-    }
+    virtual bool Init() { return true; }
 
     /**
      * Bring the tool to a known, initial state.
@@ -104,10 +101,7 @@ public:
      *
      * @return The type of the tool.
      */
-    TOOL_TYPE GetType() const
-    {
-        return m_type;
-    }
+    TOOL_TYPE GetType() const { return m_type; }
 
     /**
      * Return the unique identifier of the tool.
@@ -116,10 +110,7 @@ public:
      *
      * @return Identifier of the tool.
      */
-    TOOL_ID GetId() const
-    {
-        return m_toolId;
-    }
+    TOOL_ID GetId() const { return m_toolId; }
 
     /**
      * Return the name of the tool.
@@ -129,20 +120,14 @@ public:
      *
      * @return The name of the tool.
      */
-    const std::string& GetName() const
-    {
-        return m_toolName;
-    }
+    const std::string& GetName() const { return m_toolName; }
 
     /**
      * Return the instance of #TOOL_MANAGER that takes care of the tool.
      *
      * @return Instance of the #TOOL_MANAGER or NULL if there is no associated tool manager.
      */
-    TOOL_MANAGER* GetManager() const
-    {
-        return m_toolMgr;
-    }
+    TOOL_MANAGER* GetManager() const { return m_toolMgr; }
 
     //TOOL_SETTINGS& GetAdapter();
 
@@ -181,7 +166,7 @@ protected:
     template <typename T>
     T* getEditFrame() const
     {
-#if !defined( QA_TEST )   // Dynamic casts give the linker a seizure in the test framework
+#if !defined( QA_TEST ) // Dynamic casts give the linker a seizure in the test framework
         wxCHECK( dynamic_cast<T*>( getToolHolderInternal() ), nullptr );
 #endif
 
@@ -196,7 +181,7 @@ protected:
     {
         EDA_ITEM* m = getModelInternal();
 
-#if !defined( QA_TEST )   // Dynamic casts give the linker a seizure in the test framework
+#if !defined( QA_TEST ) // Dynamic casts give the linker a seizure in the test framework
         if( m )
         {
             wxCHECK( dynamic_cast<T*>( m ), nullptr );
@@ -209,12 +194,12 @@ protected:
 private:
     // hide the implementation to avoid spreading half of kicad and wxWidgets headers to the tools
     // that may not need them at all!
-    EDA_ITEM* getModelInternal() const;
+    EDA_ITEM*     getModelInternal() const;
     TOOLS_HOLDER* getToolHolderInternal() const;
 
 protected:
-    TOOL_TYPE     m_type;
-    TOOL_ID       m_toolId;       ///< Unique id, assigned by a TOOL_MANAGER instance.
+    TOOL_TYPE m_type;
+    TOOL_ID   m_toolId; ///< Unique id, assigned by a TOOL_MANAGER instance.
 
     /// Names are expected to obey the format application.ToolName (eg.
     /// pcb.InteractiveSelection).
@@ -222,4 +207,4 @@ protected:
     TOOL_MANAGER* m_toolMgr;
 };
 
-#endif  // TOOL_BASE_H
+#endif // TOOL_BASE_H

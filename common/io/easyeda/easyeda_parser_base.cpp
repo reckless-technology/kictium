@@ -63,15 +63,13 @@ double EASYEDA_PARSER_BASE::RelPosY( const wxString& aValue )
 }
 
 
-void EASYEDA_PARSER_BASE::TransformTextToBaseline( EDA_TEXT*       textItem,
-                                                   const wxString& baselineAlign )
+void EASYEDA_PARSER_BASE::TransformTextToBaseline( EDA_TEXT* textItem, const wxString& baselineAlign )
 {
     int upOffset = 0;
 
-    if( baselineAlign == wxS( "" ) || baselineAlign == wxS( "auto" )
-        || baselineAlign == wxS( "use-script" ) || baselineAlign == wxS( "no-change" )
-        || baselineAlign == wxS( "reset-size" ) || baselineAlign == wxS( "alphabetic" )
-        || baselineAlign == wxS( "inherit" ) )
+    if( baselineAlign == wxS( "" ) || baselineAlign == wxS( "auto" ) || baselineAlign == wxS( "use-script" )
+        || baselineAlign == wxS( "no-change" ) || baselineAlign == wxS( "reset-size" )
+        || baselineAlign == wxS( "alphabetic" ) || baselineAlign == wxS( "inherit" ) )
     {
         upOffset = textItem->GetTextSize().y;
     }
@@ -103,8 +101,8 @@ void EASYEDA_PARSER_BASE::TransformTextToBaseline( EDA_TEXT*       textItem,
 }
 
 
-std::vector<SHAPE_LINE_CHAIN>
-EASYEDA_PARSER_BASE::ParseLineChains( const wxString& data, int aMaxError, bool aForceClosed )
+std::vector<SHAPE_LINE_CHAIN> EASYEDA_PARSER_BASE::ParseLineChains( const wxString& data, int aMaxError,
+                                                                    bool aForceClosed )
 {
     std::vector<SHAPE_LINE_CHAIN> result;
 
@@ -275,8 +273,7 @@ EASYEDA_PARSER_BASE::ParseLineChains( const wxString& data, int aMaxError, bool 
             VECTOR2D pt2( Convert( p2_xStr ), Convert( p2_yStr ) );
             VECTOR2D pt3( Convert( p3_xStr ), Convert( p3_yStr ) );
 
-            std::vector<VECTOR2I> ctrlPoints = { RelPos( prevPt ), RelPos( pt1 ), RelPos( pt2 ),
-                                                 RelPos( pt3 ) };
+            std::vector<VECTOR2I> ctrlPoints = { RelPos( prevPt ), RelPos( pt1 ), RelPos( pt2 ), RelPos( pt3 ) };
             BEZIER_POLY           converter( ctrlPoints );
 
             std::vector<VECTOR2I> bezierPoints;

@@ -51,10 +51,7 @@ struct DIPTRACE_CROSS_LINK_FIXTURE
 
     PCB_IO_DIPTRACE m_pcbPlugin;
 
-    std::string GetPcbTestDataDir()
-    {
-        return KI_TEST::GetPcbnewTestDataDir() + "plugins/diptrace/";
-    }
+    std::string GetPcbTestDataDir() { return KI_TEST::GetPcbnewTestDataDir() + "plugins/diptrace/"; }
 
     /**
      * Check the first 8 bytes of a file for the DipTrace schematic magic:
@@ -119,8 +116,7 @@ BOOST_AUTO_TEST_CASE( BoardRefDesPresent )
         }
     }
 
-    BOOST_CHECK_MESSAGE( hasIC,
-                         "Z80 board should have at least one IC/U-prefixed reference" );
+    BOOST_CHECK_MESSAGE( hasIC, "Z80 board should have at least one IC/U-prefixed reference" );
 }
 
 

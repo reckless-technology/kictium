@@ -33,13 +33,15 @@
 
 struct SIGNALS_BRANCH_TEST_FIXTURE
 {
-    SIGNALS_BRANCH_TEST_FIXTURE() : m_settingsManager() {}
+    SIGNALS_BRANCH_TEST_FIXTURE() :
+            m_settingsManager()
+    {
+    }
     SETTINGS_MANAGER           m_settingsManager;
     std::unique_ptr<SCHEMATIC> m_schematic;
 };
 
-static void loadFixture( const wxString& name, std::unique_ptr<SCHEMATIC>& schematic,
-                         SETTINGS_MANAGER& settings )
+static void loadFixture( const wxString& name, std::unique_ptr<SCHEMATIC>& schematic, SETTINGS_MANAGER& settings )
 {
     settings.LoadProject( wxString() );
     KI_TEST::LoadSchematic( settings, name, schematic );
@@ -50,8 +52,8 @@ static void loadFixture( const wxString& name, std::unique_ptr<SCHEMATIC>& schem
 enum class BRANCH_EXTRA_CHECK
 {
     NONE,
-    AVOID_GND,        // Ensure no net named GND appears in the grouped signal nets
-    NET_TAIL_EQUAL    // For 2‑net signals ensure final character matches (naming consistency)
+    AVOID_GND,     // Ensure no net named GND appears in the grouped signal nets
+    NET_TAIL_EQUAL // For 2‑net signals ensure final character matches (naming consistency)
 };
 
 struct BRANCH_TEST_PARAM
@@ -59,15 +61,15 @@ struct BRANCH_TEST_PARAM
     const char*        fixtureName;
     int                expectedSignalCount;
     int                expectedMaxNets;
-    BRANCH_EXTRA_CHECK extra;    // Additional per‑fixture validations
+    BRANCH_EXTRA_CHECK extra; // Additional per‑fixture validations
 };
 
 // Table describing the four core branching scenarios previously expressed as individual tests.
 static const BRANCH_TEST_PARAM BRANCH_PARAMS[] = {
-    { "net_chains_branching_longer",     1, 4, BRANCH_EXTRA_CHECK::NONE },
-    { "net_chains_branching_no_power",   2, 4, BRANCH_EXTRA_CHECK::AVOID_GND },
-    { "net_chains_branching_named",      1, 2, BRANCH_EXTRA_CHECK::NONE },
-    { "net_chains_branching_named2",     2, 2, BRANCH_EXTRA_CHECK::NET_TAIL_EQUAL }
+    { "net_chains_branching_longer", 1, 4, BRANCH_EXTRA_CHECK::NONE },
+    { "net_chains_branching_no_power", 2, 4, BRANCH_EXTRA_CHECK::AVOID_GND },
+    { "net_chains_branching_named", 1, 2, BRANCH_EXTRA_CHECK::NONE },
+    { "net_chains_branching_named2", 2, 2, BRANCH_EXTRA_CHECK::NET_TAIL_EQUAL }
 };
 
 BOOST_FIXTURE_TEST_CASE( SignalBuilder_BranchingVariants, SIGNALS_BRANCH_TEST_FIXTURE )
@@ -101,8 +103,8 @@ BOOST_FIXTURE_TEST_CASE( SignalBuilder_BranchingVariants, SIGNALS_BRANCH_TEST_FI
                 {
                     const auto& it1 = *sig->GetNets().begin();
                     const auto& it2 = *std::next( sig->GetNets().begin() );
-                    int tail1 = it1.Last();
-                    int tail2 = it2.Last();
+                    int         tail1 = it1.Last();
+                    int         tail2 = it2.Last();
                     BOOST_CHECK_EQUAL( tail1, tail2 );
                 }
             }

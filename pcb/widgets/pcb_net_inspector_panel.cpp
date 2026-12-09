@@ -117,7 +117,8 @@ void PCB_NET_INSPECTOR_PANEL::buildColumns()
 
     // Set up the column display vector
     m_columns.emplace_back( 0u, UNDEFINED_LAYER, _( "Name" ), _( "Net Name" ), CSV_COLUMN_DESC::CSV_QUOTE, false );
-    m_columns.emplace_back( 1u, UNDEFINED_LAYER, _( "Net Chain" ), _( "Net Chain" ), CSV_COLUMN_DESC::CSV_QUOTE, false );
+    m_columns.emplace_back( 1u, UNDEFINED_LAYER, _( "Net Chain" ), _( "Net Chain" ), CSV_COLUMN_DESC::CSV_QUOTE,
+                            false );
     m_columns.emplace_back( 2u, UNDEFINED_LAYER, _( "Netclass" ), _( "Netclass" ), CSV_COLUMN_DESC::CSV_QUOTE, false );
 
     if( m_showTimeDomainDetails )
@@ -174,55 +175,59 @@ void PCB_NET_INSPECTOR_PANEL::buildColumns()
         {
             m_netsList->AppendTextColumn( m_columns[COLUMN_NAME].display_name, m_columns[COLUMN_NAME],
                                           wxDATAVIEW_CELL_INERT, -1, wxALIGN_LEFT,
-                                          wxDATAVIEW_COL_RESIZABLE|wxDATAVIEW_COL_SORTABLE );
+                                          wxDATAVIEW_COL_RESIZABLE | wxDATAVIEW_COL_SORTABLE );
         },
         [&]()
         {
-            m_netsList->AppendTextColumn( m_columns[COLUMN_NET_CHAIN].display_name, m_columns[COLUMN_NET_CHAIN],
-                                          wxDATAVIEW_CELL_INERT, -1, wxALIGN_LEFT,
-                                          wxDATAVIEW_COL_RESIZABLE|wxDATAVIEW_COL_REORDERABLE|wxDATAVIEW_COL_SORTABLE );
+            m_netsList->AppendTextColumn(
+                    m_columns[COLUMN_NET_CHAIN].display_name, m_columns[COLUMN_NET_CHAIN], wxDATAVIEW_CELL_INERT, -1,
+                    wxALIGN_LEFT, wxDATAVIEW_COL_RESIZABLE | wxDATAVIEW_COL_REORDERABLE | wxDATAVIEW_COL_SORTABLE );
         },
         [&]()
         {
-            m_netsList->AppendTextColumn( m_columns[COLUMN_NETCLASS].display_name, m_columns[COLUMN_NETCLASS],
-                                          wxDATAVIEW_CELL_INERT, -1, wxALIGN_LEFT,
-                                          wxDATAVIEW_COL_RESIZABLE|wxDATAVIEW_COL_REORDERABLE|wxDATAVIEW_COL_SORTABLE );
+            m_netsList->AppendTextColumn(
+                    m_columns[COLUMN_NETCLASS].display_name, m_columns[COLUMN_NETCLASS], wxDATAVIEW_CELL_INERT, -1,
+                    wxALIGN_LEFT, wxDATAVIEW_COL_RESIZABLE | wxDATAVIEW_COL_REORDERABLE | wxDATAVIEW_COL_SORTABLE );
         },
         [&]()
         {
             m_netsList->AppendTextColumn( m_columns[COLUMN_TOTAL_LENGTH].display_name, m_columns[COLUMN_TOTAL_LENGTH],
                                           wxDATAVIEW_CELL_INERT, -1, wxALIGN_CENTER,
-                                          wxDATAVIEW_COL_RESIZABLE|wxDATAVIEW_COL_REORDERABLE|wxDATAVIEW_COL_SORTABLE );
+                                          wxDATAVIEW_COL_RESIZABLE | wxDATAVIEW_COL_REORDERABLE
+                                                  | wxDATAVIEW_COL_SORTABLE );
         },
         [&]()
         {
             m_netsList->AppendTextColumn( m_columns[COLUMN_NET_CHAIN_LENGTH].display_name,
                                           m_columns[COLUMN_NET_CHAIN_LENGTH], wxDATAVIEW_CELL_INERT, -1, wxALIGN_CENTER,
-                                          wxDATAVIEW_COL_RESIZABLE|wxDATAVIEW_COL_REORDERABLE|wxDATAVIEW_COL_SORTABLE );
+                                          wxDATAVIEW_COL_RESIZABLE | wxDATAVIEW_COL_REORDERABLE
+                                                  | wxDATAVIEW_COL_SORTABLE );
         },
         [&]()
         {
-            m_netsList->AppendTextColumn( m_columns[COLUMN_VIA_COUNT].display_name, m_columns[COLUMN_VIA_COUNT],
-                                          wxDATAVIEW_CELL_INERT, -1, wxALIGN_CENTER,
-                                          wxDATAVIEW_COL_RESIZABLE|wxDATAVIEW_COL_REORDERABLE|wxDATAVIEW_COL_SORTABLE );
+            m_netsList->AppendTextColumn(
+                    m_columns[COLUMN_VIA_COUNT].display_name, m_columns[COLUMN_VIA_COUNT], wxDATAVIEW_CELL_INERT, -1,
+                    wxALIGN_CENTER, wxDATAVIEW_COL_RESIZABLE | wxDATAVIEW_COL_REORDERABLE | wxDATAVIEW_COL_SORTABLE );
         },
         [&]()
         {
-            m_netsList->AppendTextColumn( m_columns[COLUMN_VIA_LENGTH].display_name, m_columns[COLUMN_VIA_LENGTH],
-                                          wxDATAVIEW_CELL_INERT, -1, wxALIGN_CENTER,
-                                          wxDATAVIEW_COL_RESIZABLE|wxDATAVIEW_COL_REORDERABLE|wxDATAVIEW_COL_SORTABLE );
+            m_netsList->AppendTextColumn(
+                    m_columns[COLUMN_VIA_LENGTH].display_name, m_columns[COLUMN_VIA_LENGTH], wxDATAVIEW_CELL_INERT, -1,
+                    wxALIGN_CENTER, wxDATAVIEW_COL_RESIZABLE | wxDATAVIEW_COL_REORDERABLE | wxDATAVIEW_COL_SORTABLE );
         },
         [&]()
         {
             m_netsList->AppendTextColumn( m_columns[COLUMN_BOARD_LENGTH].display_name, m_columns[COLUMN_BOARD_LENGTH],
                                           wxDATAVIEW_CELL_INERT, -1, wxALIGN_CENTER,
-                                          wxDATAVIEW_COL_RESIZABLE|wxDATAVIEW_COL_REORDERABLE|wxDATAVIEW_COL_SORTABLE );
+                                          wxDATAVIEW_COL_RESIZABLE | wxDATAVIEW_COL_REORDERABLE
+                                                  | wxDATAVIEW_COL_SORTABLE );
         },
         [&]()
         {
             m_netsList->AppendTextColumn( m_columns[COLUMN_PAD_DIE_LENGTH].display_name,
                                           m_columns[COLUMN_PAD_DIE_LENGTH], wxDATAVIEW_CELL_INERT, -1, wxALIGN_CENTER,
-                                          wxDATAVIEW_COL_RESIZABLE|wxDATAVIEW_COL_REORDERABLE|wxDATAVIEW_COL_SORTABLE );
+                                          wxDATAVIEW_COL_RESIZABLE | wxDATAVIEW_COL_REORDERABLE
+                                                  | wxDATAVIEW_COL_SORTABLE );
         },
         [&]()
         {
@@ -233,9 +238,9 @@ void PCB_NET_INSPECTOR_PANEL::buildColumns()
         },
         [&]()
         {
-            m_netsList->AppendTextColumn( m_columns[COLUMN_PAD_COUNT].display_name, m_columns[COLUMN_PAD_COUNT],
-                                          wxDATAVIEW_CELL_INERT, -1, wxALIGN_CENTER,
-                                          wxDATAVIEW_COL_RESIZABLE|wxDATAVIEW_COL_REORDERABLE|wxDATAVIEW_COL_SORTABLE );
+            m_netsList->AppendTextColumn(
+                    m_columns[COLUMN_PAD_COUNT].display_name, m_columns[COLUMN_PAD_COUNT], wxDATAVIEW_CELL_INERT, -1,
+                    wxALIGN_CENTER, wxDATAVIEW_COL_RESIZABLE | wxDATAVIEW_COL_REORDERABLE | wxDATAVIEW_COL_SORTABLE );
         }
     };
 
@@ -257,8 +262,7 @@ void PCB_NET_INSPECTOR_PANEL::buildColumns()
     // Reset the column display settings if column count doesn't match
     const int totalNumColumns = (int) add_col.size() + m_board->GetCopperLayerCount();
 
-    if( (int) cfg->col_order.size() != totalNumColumns
-        || (int) cfg->col_hidden.size() != totalNumColumns )
+    if( (int) cfg->col_order.size() != totalNumColumns || (int) cfg->col_hidden.size() != totalNumColumns )
     {
         cfg->col_order.resize( totalNumColumns );
         cfg->col_hidden.resize( totalNumColumns );
@@ -275,7 +279,7 @@ void PCB_NET_INSPECTOR_PANEL::buildColumns()
     bool          invalidColumn = std::any_of( cfg->col_order.begin(), cfg->col_order.end(),
                                                [totalNumColumns]( int aColumn )
                                                {
-                                                   return aColumn < 0 || aColumn >= totalNumColumns;
+                                          return aColumn < 0 || aColumn >= totalNumColumns;
                                                } );
 
     if( col_order_set.size() != cfg->col_order.size() || invalidColumn )
@@ -303,7 +307,8 @@ void PCB_NET_INSPECTOR_PANEL::buildColumns()
         {
             m_netsList->AppendTextColumn( m_board->GetLayerName( m_columns[addModelColumn].layer ),
                                           m_columns[addModelColumn], wxDATAVIEW_CELL_INERT, -1, wxALIGN_CENTER,
-                                          wxDATAVIEW_COL_RESIZABLE|wxDATAVIEW_COL_REORDERABLE|wxDATAVIEW_COL_SORTABLE );
+                                          wxDATAVIEW_COL_RESIZABLE | wxDATAVIEW_COL_REORDERABLE
+                                                  | wxDATAVIEW_COL_SORTABLE );
         }
         else
         {
@@ -399,18 +404,17 @@ void PCB_NET_INSPECTOR_PANEL::adjustListColumnSizes( PANEL_NET_INSPECTOR_SETTING
         constexpr int margins = 15;
         constexpr int extra_width = 30;
 
-        auto getTargetWidth =
-                [&]( int columnID )
-                {
-                    switch( columnID )
-                    {
-                    case COLUMN_NAME:      return minNameWidth + extra_width;
-                    case COLUMN_NETCLASS:  return minNameWidth + margins;
-                    case COLUMN_VIA_COUNT: return minNumberWidth + margins;
-                    case COLUMN_PAD_COUNT: return minNumberWidth + margins;
-                    default:               return minValueWidth + margins;
-                    }
-                };
+        auto getTargetWidth = [&]( int columnID )
+        {
+            switch( columnID )
+            {
+            case COLUMN_NAME: return minNameWidth + extra_width;
+            case COLUMN_NETCLASS: return minNameWidth + margins;
+            case COLUMN_VIA_COUNT: return minNumberWidth + margins;
+            case COLUMN_PAD_COUNT: return minNumberWidth + margins;
+            default: return minValueWidth + margins;
+            }
+        };
 
         wxASSERT( m_columns.size() == cfg->col_order.size() );
 
@@ -490,7 +494,7 @@ void PCB_NET_INSPECTOR_PANEL::buildNetsList( const bool rebuildColumns )
 
     m_netsList->Freeze();
 
-    PROJECT_LOCAL_SETTINGS& localSettings = Pgm().GetSettingsManager().Prj().GetLocalSettings();
+    PROJECT_LOCAL_SETTINGS&       localSettings = Pgm().GetSettingsManager().Prj().GetLocalSettings();
     PANEL_NET_INSPECTOR_SETTINGS* cfg = &localSettings.m_NetInspectorPanel;
 
     // Refresh all filtering / grouping settings
@@ -579,7 +583,7 @@ void PCB_NET_INSPECTOR_PANEL::buildNetsList( const bool rebuildColumns )
     m_dataModel->addItems( lengths );
 
     // Try to re-enable the sorting column
-    if( !restoreSortColumn( sorting_column_id, sort_order_asc ))
+    if( !restoreSortColumn( sorting_column_id, sort_order_asc ) )
     {
         // By default, sort by Name column
         restoreSortColumn( COLUMN_NAME, true );
@@ -594,11 +598,10 @@ void PCB_NET_INSPECTOR_PANEL::buildNetsList( const bool rebuildColumns )
 
         for( wxString& groupName : cfg->expanded_rows )
         {
-            auto pred =
-                    [&groupName]( const std::pair<wxString, wxDataViewItem>& item )
-                    {
-                        return groupName == item.first;
-                    };
+            auto pred = [&groupName]( const std::pair<wxString, wxDataViewItem>& item )
+            {
+                return groupName == item.first;
+            };
 
             auto tableItem = std::ranges::find_if( groupItems, pred );
 
@@ -637,8 +640,7 @@ void PCB_NET_INSPECTOR_PANEL::buildNetsList( const bool rebuildColumns )
 }
 
 
-bool PCB_NET_INSPECTOR_PANEL::netFilterMatches( NETINFO_ITEM*                 aNet,
-                                                PANEL_NET_INSPECTOR_SETTINGS* cfg ) const
+bool PCB_NET_INSPECTOR_PANEL::netFilterMatches( NETINFO_ITEM* aNet, PANEL_NET_INSPECTOR_SETTINGS* cfg ) const
 {
     if( cfg == nullptr )
     {
@@ -694,10 +696,8 @@ std::vector<CN_ITEM*> PCB_NET_INSPECTOR_PANEL::relevantConnectivityItems() const
 {
     // Pre-filter the connectivity items and sort them by netcode. This avoids quadratic runtime when building the whole
     // net list.
-    const auto type_bits = std::bitset<MAX_STRUCT_TYPE_ID>().set( PCB_TRACE_T )
-                                                            .set( PCB_ARC_T )
-                                                            .set( PCB_VIA_T )
-                                                            .set( PCB_PAD_T );
+    const auto type_bits =
+            std::bitset<MAX_STRUCT_TYPE_ID>().set( PCB_TRACE_T ).set( PCB_ARC_T ).set( PCB_VIA_T ).set( PCB_PAD_T );
 
     std::vector<CN_ITEM*> cn_items;
     cn_items.reserve( 1024 );
@@ -797,19 +797,14 @@ PCB_NET_INSPECTOR_PANEL::calculateNets( const std::vector<NETINFO_ITEM*>& aNetCo
             {
                 int netCode = foundNets[i]->GetNetCode();
 
-                constexpr PATH_OPTIMISATIONS opts = { .OptimiseVias = true,
-                                                      .MergeTracks = true,
-                                                      .OptimiseTracesInPads = true,
-                                                      .InferViaInPad = false };
+                constexpr PATH_OPTIMISATIONS opts = {
+                    .OptimiseVias = true, .MergeTracks = true, .OptimiseTracesInPads = true, .InferViaInPad = false
+                };
 
                 LENGTH_DELAY_STATS lengthDetails = calc->CalculateLengthDetails(
-                                        netItemsMap[netCode],
-                                        opts,
-                                        nullptr,
-                                        nullptr,
-                                        LENGTH_DELAY_LAYER_OPT::WITH_LAYER_DETAIL,
-                                        m_showTimeDomainDetails ? LENGTH_DELAY_DOMAIN_OPT::WITH_DELAY_DETAIL
-                                                                : LENGTH_DELAY_DOMAIN_OPT::NO_DELAY_DETAIL );
+                        netItemsMap[netCode], opts, nullptr, nullptr, LENGTH_DELAY_LAYER_OPT::WITH_LAYER_DETAIL,
+                        m_showTimeDomainDetails ? LENGTH_DELAY_DOMAIN_OPT::WITH_DELAY_DETAIL
+                                                : LENGTH_DELAY_DOMAIN_OPT::NO_DELAY_DETAIL );
 
                 if( aIncludeZeroPadNets || lengthDetails.NumPads > 0 )
                 {
@@ -892,14 +887,13 @@ PCB_NET_INSPECTOR_PANEL::calculateNets( const std::vector<NETINFO_ITEM*>& aNetCo
                 NETINFO_ITEM* netA = chainPads[i]->GetNet();
                 NETINFO_ITEM* netB = chainPads[j]->GetNet();
 
-                if( netA->GetNetChain() == netB->GetNetChain()
-                        && netA->GetNetCode() != netB->GetNetCode() )
+                if( netA->GetNetChain() == netB->GetNetChain() && netA->GetNetCode() != netB->GetNetCode() )
                 {
-                    VECTOR2I p1 = chainPads[i]->GetPosition();
-                    VECTOR2I p2 = chainPads[j]->GetPosition();
-                    int64_t dx = p1.x - p2.x;
-                    int64_t dy = p1.y - p2.y;
-                    int64_t dist = KiROUND( std::hypot( (double) dx, (double) dy ) );
+                    VECTOR2I        p1 = chainPads[i]->GetPosition();
+                    VECTOR2I        p2 = chainPads[j]->GetPosition();
+                    int64_t         dx = p1.x - p2.x;
+                    int64_t         dy = p1.y - p2.y;
+                    int64_t         dist = KiROUND( std::hypot( (double) dx, (double) dy ) );
                     const wxString& chain = netA->GetNetChain();
 
                     netChainLengths[chain] += dist;
@@ -1002,7 +996,7 @@ void PCB_NET_INSPECTOR_PANEL::OnBoardChanged()
     m_boardLoading = true;
 
     const PROJECT_LOCAL_SETTINGS& localSettings = Pgm().GetSettingsManager().Prj().GetLocalSettings();
-    auto&                   cfg = localSettings.m_NetInspectorPanel;
+    auto&                         cfg = localSettings.m_NetInspectorPanel;
     // ChangeValue avoids the wxEVT_TEXT that SetValue fires, which doubled buildNetsList() below
     m_searchCtrl->ChangeValue( cfg.filter_text );
 
@@ -1158,7 +1152,8 @@ void PCB_NET_INSPECTOR_PANEL::OnBoardItemRemoved( BOARD& aBoard [[maybe_unused]]
 }
 
 
-void PCB_NET_INSPECTOR_PANEL::OnBoardItemsRemoved( BOARD& aBoard [[maybe_unused]], std::vector<BOARD_ITEM*>& aBoardItems )
+void PCB_NET_INSPECTOR_PANEL::OnBoardItemsRemoved( BOARD&                    aBoard [[maybe_unused]],
+                                                   std::vector<BOARD_ITEM*>& aBoardItems )
 {
     updateBoardItems( aBoardItems );
 }
@@ -1180,7 +1175,8 @@ void PCB_NET_INSPECTOR_PANEL::OnBoardItemChanged( BOARD& aBoard [[maybe_unused]]
 }
 
 
-void PCB_NET_INSPECTOR_PANEL::OnBoardItemsChanged( BOARD& aBoard [[maybe_unused]], std::vector<BOARD_ITEM*>& aBoardItems )
+void PCB_NET_INSPECTOR_PANEL::OnBoardItemsChanged( BOARD&                    aBoard [[maybe_unused]],
+                                                   std::vector<BOARD_ITEM*>& aBoardItems )
 {
     updateBoardItems( aBoardItems );
 }
@@ -1276,11 +1272,11 @@ void PCB_NET_INSPECTOR_PANEL::OnNetsListContextMenu( wxDataViewEvent& event [[ma
                                                wxEmptyString, wxITEM_NORMAL );
     menu.Append( highlightNet );
 
-    wxMenuItem* clearHighlighting = new wxMenuItem( &menu, ID_CLEAR_HIGHLIGHTING, _( "Clear Net Highlighting" ),
-                                                    wxEmptyString, wxITEM_NORMAL );
+    wxMenuItem* clearHighlighting =
+            new wxMenuItem( &menu, ID_CLEAR_HIGHLIGHTING, _( "Clear Net Highlighting" ), wxEmptyString, wxITEM_NORMAL );
     menu.Append( clearHighlighting );
 
-    RENDER_SETTINGS* renderSettings = m_frame->GetCanvas()->GetView()->GetPainter()->GetSettings();
+    RENDER_SETTINGS*     renderSettings = m_frame->GetCanvas()->GetView()->GetPainter()->GetSettings();
     const std::set<int>& selected_codes = renderSettings->GetHighlightNetCodes();
 
     if( selected_codes.size() == 0 )
@@ -1288,12 +1284,12 @@ void PCB_NET_INSPECTOR_PANEL::OnNetsListContextMenu( wxDataViewEvent& event [[ma
 
     menu.AppendSeparator();
 
-    wxMenuItem* renameNet = new wxMenuItem( &menu, ID_RENAME_NET, _( "Rename Selected Net..." ), wxEmptyString,
-                                            wxITEM_NORMAL );
+    wxMenuItem* renameNet =
+            new wxMenuItem( &menu, ID_RENAME_NET, _( "Rename Selected Net..." ), wxEmptyString, wxITEM_NORMAL );
     menu.Append( renameNet );
 
-    wxMenuItem* deleteNet = new wxMenuItem( &menu, ID_DELETE_NET, _( "Delete Selected Net" ), wxEmptyString,
-                                            wxITEM_NORMAL );
+    wxMenuItem* deleteNet =
+            new wxMenuItem( &menu, ID_DELETE_NET, _( "Delete Selected Net" ), wxEmptyString, wxITEM_NORMAL );
     menu.Append( deleteNet );
 
     menu.AppendSeparator();
@@ -1319,9 +1315,8 @@ void PCB_NET_INSPECTOR_PANEL::OnNetsListContextMenu( wxDataViewEvent& event [[ma
 
     menu.AppendSeparator();
 
-    wxMenuItem* removeSelectedGroup = new wxMenuItem( &menu, ID_REMOVE_SELECTED_GROUP,
-                                                      _( "Remove Selected Custom Group" ),
-                                                      wxEmptyString, wxITEM_NORMAL );
+    wxMenuItem* removeSelectedGroup = new wxMenuItem(
+            &menu, ID_REMOVE_SELECTED_GROUP, _( "Remove Selected Custom Group" ), wxEmptyString, wxITEM_NORMAL );
     menu.Append( removeSelectedGroup );
 
     if( !selItem || !selItem->GetIsGroup() )
@@ -1348,7 +1343,7 @@ void PCB_NET_INSPECTOR_PANEL::onAddGroup()
     WX_TEXT_ENTRY_DIALOG dlg( this, _( "Group name / pattern:" ), _( "New Group" ), newGroupName );
     wxStaticText* help = new wxStaticText( &dlg, wxID_ANY, _( "(Use /.../ to indicate a regular expression.)" ) );
     help->SetFont( KIUI::GetInfoFont( this ).Italic() );
-   	dlg.m_ContentSizer->Add( help, 0, wxALL|wxEXPAND, 5 );
+    dlg.m_ContentSizer->Add( help, 0, wxALL | wxEXPAND, 5 );
     dlg.SetTextValidator( validator );
     dlg.GetSizer()->SetSizeHints( &dlg );
 
@@ -1425,13 +1420,13 @@ void PCB_NET_INSPECTOR_PANEL::OnConfigButton( wxCommandEvent& event [[maybe_unus
     wxMenu menu;
 
     // Filtering menu items
-    wxMenuItem* filterByNetName = new wxMenuItem( &menu, ID_FILTER_BY_NET_NAME, _( "Filter by Net Name" ),
-                                                  wxEmptyString, wxITEM_CHECK );
+    wxMenuItem* filterByNetName =
+            new wxMenuItem( &menu, ID_FILTER_BY_NET_NAME, _( "Filter by Net Name" ), wxEmptyString, wxITEM_CHECK );
     menu.Append( filterByNetName );
     filterByNetName->Check( cfg.filter_by_net_name );
 
-    wxMenuItem* filterByNetclass = new wxMenuItem( &menu, ID_FILTER_BY_NETCLASS, _( "Filter by Netclass" ),
-                                                   wxEmptyString, wxITEM_CHECK );
+    wxMenuItem* filterByNetclass =
+            new wxMenuItem( &menu, ID_FILTER_BY_NETCLASS, _( "Filter by Netclass" ), wxEmptyString, wxITEM_CHECK );
     menu.Append( filterByNetclass );
     filterByNetclass->Check( cfg.filter_by_netclass );
 
@@ -1444,40 +1439,38 @@ void PCB_NET_INSPECTOR_PANEL::OnConfigButton( wxCommandEvent& event [[maybe_unus
     //groupConstraint->Check( m_group_by_constraint );
     //menu.Append( groupConstraint );
 
-    wxMenuItem* groupNetclass = new wxMenuItem( &menu, ID_GROUP_BY_NETCLASS, _( "Group by Netclass" ),
-                                                wxEmptyString, wxITEM_CHECK );
+    wxMenuItem* groupNetclass =
+            new wxMenuItem( &menu, ID_GROUP_BY_NETCLASS, _( "Group by Netclass" ), wxEmptyString, wxITEM_CHECK );
     menu.Append( groupNetclass );
     groupNetclass->Check( m_groupByNetclass );
 
-    wxMenuItem* groupSignal = new wxMenuItem( &menu, ID_GROUP_BY_NET_CHAIN,
-                                              _( "Group by Net Chain" ),
-                                              wxEmptyString, wxITEM_CHECK );
+    wxMenuItem* groupSignal =
+            new wxMenuItem( &menu, ID_GROUP_BY_NET_CHAIN, _( "Group by Net Chain" ), wxEmptyString, wxITEM_CHECK );
     menu.Append( groupSignal );
     groupSignal->Check( m_groupByNetChain );
 
     menu.AppendSeparator();
 
-    wxMenuItem* addGroup = new wxMenuItem( &menu, ID_ADD_GROUP, _( "Add Custom Group..." ),
-                                           wxEmptyString, wxITEM_NORMAL );
+    wxMenuItem* addGroup =
+            new wxMenuItem( &menu, ID_ADD_GROUP, _( "Add Custom Group..." ), wxEmptyString, wxITEM_NORMAL );
     menu.Append( addGroup );
 
-    wxMenuItem* removeSelectedGroup = new wxMenuItem( &menu, ID_REMOVE_SELECTED_GROUP,
-                                                      _( "Remove Selected Custom Group" ),
-                                                      wxEmptyString, wxITEM_NORMAL );
+    wxMenuItem* removeSelectedGroup = new wxMenuItem(
+            &menu, ID_REMOVE_SELECTED_GROUP, _( "Remove Selected Custom Group" ), wxEmptyString, wxITEM_NORMAL );
     menu.Append( removeSelectedGroup );
 
     if( !selItem || !selItem->GetIsGroup() )
         removeSelectedGroup->Enable( false );
 
-    wxMenuItem* removeCustomGroups = new wxMenuItem( &menu, ID_REMOVE_GROUPS, _( "Remove All Custom Groups" ),
-                                                     wxEmptyString, wxITEM_NORMAL );
+    wxMenuItem* removeCustomGroups =
+            new wxMenuItem( &menu, ID_REMOVE_GROUPS, _( "Remove All Custom Groups" ), wxEmptyString, wxITEM_NORMAL );
     menu.Append( removeCustomGroups );
     removeCustomGroups->Enable( m_custom_group_rules.size() != 0 );
 
     menu.AppendSeparator();
 
-    wxMenuItem* showZeroNetPads = new wxMenuItem( &menu, ID_SHOW_ZERO_NET_PADS, _( "Show Zero Pad Nets" ),
-                                                  wxEmptyString, wxITEM_CHECK );
+    wxMenuItem* showZeroNetPads =
+            new wxMenuItem( &menu, ID_SHOW_ZERO_NET_PADS, _( "Show Zero Pad Nets" ), wxEmptyString, wxITEM_CHECK );
     menu.Append( showZeroNetPads );
     showZeroNetPads->Check( m_showZeroPadNets );
 
@@ -1489,8 +1482,7 @@ void PCB_NET_INSPECTOR_PANEL::OnConfigButton( wxCommandEvent& event [[maybe_unus
     menu.AppendSeparator();
 
     wxMenuItem* showTimeDomainDetails = new wxMenuItem( &menu, ID_SHOW_TIME_DOMAIN_DETAILS,
-                                                        _( "Show Time Domain Details" ),
-                                                        wxEmptyString, wxITEM_CHECK );
+                                                        _( "Show Time Domain Details" ), wxEmptyString, wxITEM_CHECK );
     menu.Append( showTimeDomainDetails );
     showTimeDomainDetails->Check( m_showTimeDomainDetails );
 
@@ -1518,8 +1510,8 @@ void PCB_NET_INSPECTOR_PANEL::generateShowHideColumnMenu( wxMenu* target )
 {
     for( int i = 1; i <= COLUMN_LAST_STATIC_COL; ++i )
     {
-        wxMenuItem* opt = new wxMenuItem( target, ID_HIDE_COLUMN + i, m_columns[i].display_name,
-                                          wxEmptyString, wxITEM_CHECK );
+        wxMenuItem* opt =
+                new wxMenuItem( target, ID_HIDE_COLUMN + i, m_columns[i].display_name, wxEmptyString, wxITEM_CHECK );
         wxDataViewColumn* col = getDisplayedColumnForModelField( i );
         target->Append( opt );
         opt->Check( !col->IsHidden() );
@@ -1529,8 +1521,8 @@ void PCB_NET_INSPECTOR_PANEL::generateShowHideColumnMenu( wxMenu* target )
 
     for( std::size_t i = COLUMN_LAST_STATIC_COL + 1; i < m_columns.size(); ++i )
     {
-        wxMenuItem* opt = new wxMenuItem( target, ID_HIDE_COLUMN + i, m_columns[i].display_name,
-                                          wxEmptyString, wxITEM_CHECK );
+        wxMenuItem* opt =
+                new wxMenuItem( target, ID_HIDE_COLUMN + i, m_columns[i].display_name, wxEmptyString, wxITEM_CHECK );
         wxDataViewColumn* col = getDisplayedColumnForModelField( i );
         target->Append( opt );
         opt->Check( !col->IsHidden() );
@@ -1544,61 +1536,33 @@ void PCB_NET_INSPECTOR_PANEL::onContextMenuSelection( wxCommandEvent& event )
 
     switch( event.GetId() )
     {
-    case ID_ADD_NET:
-        onAddNet();
-        break;
+    case ID_ADD_NET: onAddNet(); break;
 
-    case ID_RENAME_NET:
-        onRenameSelectedNet();
-        break;
+    case ID_RENAME_NET: onRenameSelectedNet(); break;
 
-    case ID_DELETE_NET:
-        onDeleteSelectedNet();
-        break;
+    case ID_DELETE_NET: onDeleteSelectedNet(); break;
 
-    case ID_ADD_GROUP:
-        onAddGroup();
-        break;
+    case ID_ADD_GROUP: onAddGroup(); break;
 
-    case ID_GROUP_BY_CONSTRAINT:
-        m_groupByConstraint = !m_groupByConstraint;
-        break;
+    case ID_GROUP_BY_CONSTRAINT: m_groupByConstraint = !m_groupByConstraint; break;
 
-    case ID_GROUP_BY_NETCLASS:
-        m_groupByNetclass = !m_groupByNetclass;
-        break;
+    case ID_GROUP_BY_NETCLASS: m_groupByNetclass = !m_groupByNetclass; break;
 
-    case ID_GROUP_BY_NET_CHAIN:
-        m_groupByNetChain = !m_groupByNetChain;
-        break;
+    case ID_GROUP_BY_NET_CHAIN: m_groupByNetChain = !m_groupByNetChain; break;
 
-    case ID_FILTER_BY_NET_NAME:
-        m_filterByNetName = !m_filterByNetName;
-        break;
+    case ID_FILTER_BY_NET_NAME: m_filterByNetName = !m_filterByNetName; break;
 
-    case ID_FILTER_BY_NETCLASS:
-        m_filterByNetclass = !m_filterByNetclass;
-        break;
+    case ID_FILTER_BY_NETCLASS: m_filterByNetclass = !m_filterByNetclass; break;
 
-    case ID_REMOVE_SELECTED_GROUP:
-        onRemoveSelectedGroup();
-        break;
+    case ID_REMOVE_SELECTED_GROUP: onRemoveSelectedGroup(); break;
 
-    case ID_REMOVE_GROUPS:
-        m_custom_group_rules.clear();
-        break;
+    case ID_REMOVE_GROUPS: m_custom_group_rules.clear(); break;
 
-    case ID_SHOW_ZERO_NET_PADS:
-        m_showZeroPadNets = !m_showZeroPadNets;
-        break;
+    case ID_SHOW_ZERO_NET_PADS: m_showZeroPadNets = !m_showZeroPadNets; break;
 
-    case ID_SHOW_UNCONNECTED_NETS:
-        m_showUnconnectedNets = !m_showUnconnectedNets;
-        break;
+    case ID_SHOW_UNCONNECTED_NETS: m_showUnconnectedNets = !m_showUnconnectedNets; break;
 
-    case ID_SHOW_TIME_DOMAIN_DETAILS:
-        m_showTimeDomainDetails = !m_showTimeDomainDetails;
-        break;
+    case ID_SHOW_TIME_DOMAIN_DETAILS: m_showTimeDomainDetails = !m_showTimeDomainDetails; break;
 
     case ID_GENERATE_REPORT:
         generateReport();
@@ -1661,7 +1625,7 @@ void PCB_NET_INSPECTOR_PANEL::onRemoveSelectedGroup()
             const auto     groupIter = std::ranges::find_if( m_custom_group_rules,
                                                              [&]( std::unique_ptr<EDA_COMBINED_MATCHER>& rule )
                                                              {
-                                                                 return rule->GetPattern() == groupName;
+                                                             return rule->GetPattern() == groupName;
                                                              } );
 
             if( groupIter != m_custom_group_rules.end() )
@@ -1678,8 +1642,7 @@ void PCB_NET_INSPECTOR_PANEL::onRemoveSelectedGroup()
 void PCB_NET_INSPECTOR_PANEL::generateReport()
 {
     wxFileDialog dlg( this, _( "Save Net Inspector Report File" ), "", "",
-                      _( "Report file" ) + AddFileExtListToFilter( { "csv" } ),
-                      wxFD_SAVE | wxFD_OVERWRITE_PROMPT );
+                      _( "Report file" ) + AddFileExtListToFilter( { "csv" } ), wxFD_SAVE | wxFD_OVERWRITE_PROMPT );
 
     KIPLATFORM::UI::AllowNetworkFileSystems( &dlg );
 

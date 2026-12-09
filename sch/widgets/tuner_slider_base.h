@@ -39,49 +39,47 @@ class STD_BITMAP_BUTTON;
 ///////////////////////////////////////////////////////////////////////////////
 class TUNER_SLIDER_BASE : public wxPanel
 {
-	private:
+private:
+protected:
+    wxPanel*           m_panel1;
+    wxStaticText*      m_name;
+    wxChoice*          m_modeChoice;
+    wxStaticText*      m_stepsLabel;
+    wxSpinCtrl*        m_stepCount;
+    wxStaticLine*      m_staticline4;
+    BITMAP_BUTTON*     m_e24;
+    BITMAP_BUTTON*     m_separator;
+    BITMAP_BUTTON*     m_e48;
+    BITMAP_BUTTON*     m_e96;
+    BITMAP_BUTTON*     m_e192;
+    wxTextCtrl*        m_minText;
+    wxTextCtrl*        m_valueText;
+    wxTextCtrl*        m_maxText;
+    wxSlider*          m_slider;
+    wxButton*          m_saveBtn;
+    STD_BITMAP_BUTTON* m_closeBtn;
 
-	protected:
-		wxPanel* m_panel1;
-		wxStaticText* m_name;
-		wxChoice* m_modeChoice;
-		wxStaticText* m_stepsLabel;
-		wxSpinCtrl* m_stepCount;
-		wxStaticLine* m_staticline4;
-		BITMAP_BUTTON* m_e24;
-		BITMAP_BUTTON* m_separator;
-		BITMAP_BUTTON* m_e48;
-		BITMAP_BUTTON* m_e96;
-		BITMAP_BUTTON* m_e192;
-		wxTextCtrl* m_minText;
-		wxTextCtrl* m_valueText;
-		wxTextCtrl* m_maxText;
-		wxSlider* m_slider;
-		wxButton* m_saveBtn;
-		STD_BITMAP_BUTTON* m_closeBtn;
-
-		// Virtual event handlers, override them in your derived class
-		virtual void onRunModeChanged( wxCommandEvent& event ) { event.Skip(); }
-		virtual void onStepsChanged( wxSpinEvent& event ) { event.Skip(); }
-		virtual void onStepsTextEnter( wxCommandEvent& event ) { event.Skip(); }
-		virtual void onESeries( wxCommandEvent& event ) { event.Skip(); }
-		virtual void onMinKillFocus( wxFocusEvent& event ) { event.Skip(); }
-		virtual void onMinTextEnter( wxCommandEvent& event ) { event.Skip(); }
-		virtual void onValueKillFocus( wxFocusEvent& event ) { event.Skip(); }
-		virtual void onValueTextEnter( wxCommandEvent& event ) { event.Skip(); }
-		virtual void onMaxKillFocus( wxFocusEvent& event ) { event.Skip(); }
-		virtual void onMaxTextEnter( wxCommandEvent& event ) { event.Skip(); }
-		virtual void onSliderScroll( wxScrollEvent& event ) { event.Skip(); }
-		virtual void onSliderChanged( wxScrollEvent& event ) { event.Skip(); }
-		virtual void onSave( wxCommandEvent& event ) { event.Skip(); }
-		virtual void onClose( wxCommandEvent& event ) { event.Skip(); }
+    // Virtual event handlers, override them in your derived class
+    virtual void onRunModeChanged( wxCommandEvent& event ) { event.Skip(); }
+    virtual void onStepsChanged( wxSpinEvent& event ) { event.Skip(); }
+    virtual void onStepsTextEnter( wxCommandEvent& event ) { event.Skip(); }
+    virtual void onESeries( wxCommandEvent& event ) { event.Skip(); }
+    virtual void onMinKillFocus( wxFocusEvent& event ) { event.Skip(); }
+    virtual void onMinTextEnter( wxCommandEvent& event ) { event.Skip(); }
+    virtual void onValueKillFocus( wxFocusEvent& event ) { event.Skip(); }
+    virtual void onValueTextEnter( wxCommandEvent& event ) { event.Skip(); }
+    virtual void onMaxKillFocus( wxFocusEvent& event ) { event.Skip(); }
+    virtual void onMaxTextEnter( wxCommandEvent& event ) { event.Skip(); }
+    virtual void onSliderScroll( wxScrollEvent& event ) { event.Skip(); }
+    virtual void onSliderChanged( wxScrollEvent& event ) { event.Skip(); }
+    virtual void onSave( wxCommandEvent& event ) { event.Skip(); }
+    virtual void onClose( wxCommandEvent& event ) { event.Skip(); }
 
 
-	public:
+public:
+    TUNER_SLIDER_BASE( wxWindow* parent, wxWindowID id = wxID_ANY, const wxPoint& pos = wxDefaultPosition,
+                       const wxSize& size = wxSize( -1, -1 ), long style = wxBORDER_NONE | wxTAB_TRAVERSAL,
+                       const wxString& name = wxEmptyString );
 
-		TUNER_SLIDER_BASE( wxWindow* parent, wxWindowID id = wxID_ANY, const wxPoint& pos = wxDefaultPosition, const wxSize& size = wxSize( -1,-1 ), long style = wxBORDER_NONE|wxTAB_TRAVERSAL, const wxString& name = wxEmptyString );
-
-		~TUNER_SLIDER_BASE();
-
+    ~TUNER_SLIDER_BASE();
 };
-

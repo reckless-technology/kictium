@@ -26,7 +26,8 @@
 #include "pns_line.h"
 #include "pns_segment.h"
 
-namespace PNS {
+namespace PNS
+{
 
 ITEM_SET::~ITEM_SET()
 {
@@ -52,7 +53,7 @@ void ITEM_SET::Prepend( const LINE& aLine )
 ITEM_SET& ITEM_SET::FilterLayers( int aStart, int aEnd, bool aInvert )
 {
     std::vector<ITEM*> newItems;
-    PNS_LAYER_RANGE        l;
+    PNS_LAYER_RANGE    l;
 
     if( aEnd < 0 )
         l = PNS_LAYER_RANGE( aStart );
@@ -75,7 +76,7 @@ ITEM_SET& ITEM_SET::FilterKinds( int aKindMask, bool aInvert )
 {
     std::vector<ITEM*> newItems;
 
-    for( ITEM *item : m_items )
+    for( ITEM* item : m_items )
     {
         if( item->OfKind( aKindMask ) ^ aInvert )
             newItems.push_back( item );
@@ -107,7 +108,7 @@ ITEM_SET& ITEM_SET::FilterNet( NET_HANDLE aNet, bool aInvert )
 {
     std::vector<ITEM*> newItems;
 
-    for( ITEM *item : m_items )
+    for( ITEM* item : m_items )
     {
         if( ( item->Net() == aNet ) ^ aInvert )
             newItems.push_back( item );
@@ -164,4 +165,4 @@ ITEM* ITEM_SET::FindSegment( const SEG& aSeg ) const
     return nullptr;
 }
 
-}
+} // namespace PNS

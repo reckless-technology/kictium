@@ -76,15 +76,15 @@ bool LoadLayerMapFile( const wxString& aFile, std::map<wxString, wxString>& aMap
     }
     catch( const nlohmann::json::exception& e )
     {
-        aError = wxString::Format( _( "Layer map file '%s' is not valid JSON: %s" ), aFile,
-                                   From_UTF8( e.what() ) );
+        aError = wxString::Format( _( "Layer map file '%s' is not valid JSON: %s" ), aFile, From_UTF8( e.what() ) );
         return false;
     }
 
     if( !json.is_object() )
     {
         aError = wxString::Format( _( "Layer map file '%s' must be a JSON object mapping source "
-                                      "layer names to KiCad layer names" ), aFile );
+                                      "layer names to KiCad layer names" ),
+                                   aFile );
         return false;
     }
 
@@ -95,7 +95,8 @@ bool LoadLayerMapFile( const wxString& aFile, std::map<wxString, wxString>& aMap
         if( !it.value().is_string() )
         {
             aError = wxString::Format( _( "Layer map entry for '%s' must be a KiCad layer name "
-                                          "string" ), From_UTF8( it.key().c_str() ) );
+                                          "string" ),
+                                       From_UTF8( it.key().c_str() ) );
             return false;
         }
 
@@ -163,8 +164,8 @@ void IMPORT_MESSAGE_COLLECTOR::Flush( IMPORT_REPORT_FORMAT aFormat, IMPORT_REPOR
 }
 
 
-bool WriteImportReport( REPORTER* aReporter, IMPORT_REPORT_FORMAT aFormat,
-                        const wxString& aReportFile, const IMPORT_REPORT_DATA& aData )
+bool WriteImportReport( REPORTER* aReporter, IMPORT_REPORT_FORMAT aFormat, const wxString& aReportFile,
+                        const IMPORT_REPORT_DATA& aData )
 {
     if( aFormat == IMPORT_REPORT_FORMAT::NONE )
         return true;

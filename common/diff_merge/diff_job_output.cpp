@@ -38,14 +38,13 @@
 namespace KICAD_DIFF
 {
 
-DIFF_EMIT_OPTIONS MakeEmitOptions( const JOB_DIFF_BASE& aJob, const wxString& aLabelA,
-                                   const wxString& aLabelB )
+DIFF_EMIT_OPTIONS MakeEmitOptions( const JOB_DIFF_BASE& aJob, const wxString& aLabelA, const wxString& aLabelB )
 {
     DIFF_EMIT_OPTIONS opts;
-    opts.format     = aJob.m_format;
+    opts.format = aJob.m_format;
     opts.outputPath = aJob.GetFullOutputPath( nullptr );
-    opts.labelA     = aLabelA;
-    opts.labelB     = aLabelB;
+    opts.labelA = aLabelA;
+    opts.labelB = aLabelB;
 
     return opts;
 }
@@ -57,8 +56,8 @@ int DiffExitCode( const DOCUMENT_DIFF& aResult )
 }
 
 
-int EmitDiffResult( const DOCUMENT_DIFF& aResult, const DIFF_EMIT_OPTIONS& aOptions,
-                    int aDiffExitCode, REPORTER& aReporter )
+int EmitDiffResult( const DOCUMENT_DIFF& aResult, const DIFF_EMIT_OPTIONS& aOptions, int aDiffExitCode,
+                    REPORTER& aReporter )
 {
     using FORMAT = JOB_DIFF_BASE::OUTPUT_FORMAT;
 
@@ -68,7 +67,7 @@ int EmitDiffResult( const DOCUMENT_DIFF& aResult, const DIFF_EMIT_OPTIONS& aOpti
     {
         DIFF_COLOR_THEME theme;
         DIFF_SCENE       scene = BuildScene( aResult, theme );
-        scene.docKind          = aOptions.docKind;
+        scene.docKind = aOptions.docKind;
 
         if( aOptions.referenceGeometry )
             scene.referenceGeometry = aOptions.referenceGeometry( theme.reference );
@@ -79,9 +78,8 @@ int EmitDiffResult( const DOCUMENT_DIFF& aResult, const DIFF_EMIT_OPTIONS& aOpti
         PLOTTER_RENDER_OPTIONS opts;
         opts.theme = theme;
 
-        bool ok = ( aOptions.format == FORMAT::PNG )
-                          ? RenderSceneToPng( scene, aOptions.outputPath, opts )
-                          : RenderSceneToSvg( scene, aOptions.outputPath, opts );
+        bool ok = ( aOptions.format == FORMAT::PNG ) ? RenderSceneToPng( scene, aOptions.outputPath, opts )
+                                                     : RenderSceneToSvg( scene, aOptions.outputPath, opts );
 
         if( !ok )
         {
@@ -95,11 +93,10 @@ int EmitDiffResult( const DOCUMENT_DIFF& aResult, const DIFF_EMIT_OPTIONS& aOpti
     // Text output renders distance/coordinate/angle deltas in user units. Units
     // are not yet configurable on the diff jobs, so default to mm; the IU scale
     // tracks the source document kind (PCB vs schematic) already threaded here.
-    std::string output =
-            ( aOptions.format == FORMAT::JSON )
-                    ? aResult.ToJson().dump( 2 )
-                    : FormatDiffAsText( aResult, aOptions.labelA, aOptions.labelB, EDA_UNITS::MM,
-                                        IuScaleForDocKind( aOptions.docKind ) );
+    std::string output = ( aOptions.format == FORMAT::JSON )
+                                 ? aResult.ToJson().dump( 2 )
+                                 : FormatDiffAsText( aResult, aOptions.labelA, aOptions.labelB, EDA_UNITS::MM,
+                                                     IuScaleForDocKind( aOptions.docKind ) );
 
     if( !WriteDiffOutput( output, aOptions.outputPath ) )
         return CLI::EXIT_CODES::ERR_INVALID_OUTPUT_CONFLICT;

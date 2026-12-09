@@ -70,4 +70,4 @@ extern KICOMMON_API const wxString PL_EDITOR_EXE;
  */
 KICOMMON_API wxString GetStockProgramName( const wxString& aProgramName );
 
-#endif  // INCLUDE__EXECUTABLE_NAMES_H_
+#endif // INCLUDE__EXECUTABLE_NAMES_H_

@@ -75,8 +75,7 @@ std::set<BOARD_CONNECTED_ITEM*> chainItems( BOARD* aBoard, const wxString& aChai
 // Tag every net whose name starts with "/NET_" into the named chain, and set
 // terminal pads to the first/last footprint's first pad on that chain.  fp1
 // pad-1 is terminal[0], lastFp pad-1 is terminal[1].
-void tagChain( BOARD* aBoard, const wxString& aChain, const wxString& aFirstFpRef,
-               const wxString& aLastFpRef )
+void tagChain( BOARD* aBoard, const wxString& aChain, const wxString& aFirstFpRef, const wxString& aLastFpRef )
 {
     for( NETINFO_ITEM* n : aBoard->GetNetInfo() )
     {
@@ -112,7 +111,7 @@ void tagChain( BOARD* aBoard, const wxString& aChain, const wxString& aFirstFpRe
 }
 
 
-}  // namespace
+} // namespace
 
 
 BOOST_AUTO_TEST_SUITE( DRCChainTopology )
@@ -126,11 +125,10 @@ BOOST_AUTO_TEST_CASE( TopologyTreeOnSimpleTrunk )
     auto board = loadBoard( "net_chains/chain_topology_trunk.kicad_pcb" );
     tagChain( board.get(), wxS( "SIG" ), wxS( "FP_START" ), wxS( "FP_END" ) );
 
-    auto items = chainItems( board.get(), wxS( "SIG" ) );
+    auto           items = chainItems( board.get(), wxS( "SIG" ) );
     CHAIN_TOPOLOGY topo( board.get(), wxS( "SIG" ), items );
 
-    BOOST_CHECK_EQUAL( static_cast<int>( topo.GetStatus() ),
-                       static_cast<int>( CHAIN_TOPOLOGY::STATUS::OK ) );
+    BOOST_CHECK_EQUAL( static_cast<int>( topo.GetStatus() ), static_cast<int>( CHAIN_TOPOLOGY::STATUS::OK ) );
     BOOST_CHECK( topo.IsValid() );
     BOOST_CHECK_CLOSE( topo.TrunkLength(), 100.0 * MM, 5.0 );
     BOOST_CHECK( topo.Stubs().empty() );
@@ -143,7 +141,7 @@ BOOST_AUTO_TEST_CASE( TopologyDetectsTStub )
     auto board = loadBoard( "net_chains/chain_topology_t_stub.kicad_pcb" );
     tagChain( board.get(), wxS( "TSIG" ), wxS( "FP_START" ), wxS( "FP_END" ) );
 
-    auto items = chainItems( board.get(), wxS( "TSIG" ) );
+    auto           items = chainItems( board.get(), wxS( "TSIG" ) );
     CHAIN_TOPOLOGY topo( board.get(), wxS( "TSIG" ), items );
 
     BOOST_CHECK( topo.IsValid() );
@@ -171,11 +169,9 @@ BOOST_AUTO_TEST_CASE( TopologyMissingTerminalPad )
             n->SetNetChain( wxS( "MISSING" ) );
     }
 
-    PAD* termA = board->Footprints().empty()
-                         ? nullptr
-                         : board->Footprints().front()->Pads().empty()
-                                   ? nullptr
-                                   : board->Footprints().front()->Pads().front();
+    PAD* termA = board->Footprints().empty()                   ? nullptr
+                 : board->Footprints().front()->Pads().empty() ? nullptr
+                                                               : board->Footprints().front()->Pads().front();
 
     if( termA )
     {
@@ -184,7 +180,7 @@ BOOST_AUTO_TEST_CASE( TopologyMissingTerminalPad )
                 n->SetTerminalPad( 0, termA );
     }
 
-    auto items = chainItems( board.get(), wxS( "MISSING" ) );
+    auto           items = chainItems( board.get(), wxS( "MISSING" ) );
     CHAIN_TOPOLOGY topo( board.get(), wxS( "MISSING" ), items );
 
     BOOST_CHECK_EQUAL( static_cast<int>( topo.GetStatus() ),
@@ -198,11 +194,10 @@ BOOST_AUTO_TEST_CASE( TopologyDisconnected )
     auto board = loadBoard( "net_chains/chain_topology_disconnected.kicad_pcb" );
     tagChain( board.get(), wxS( "DISC" ), wxS( "FP_START" ), wxS( "FP_END" ) );
 
-    auto items = chainItems( board.get(), wxS( "DISC" ) );
+    auto           items = chainItems( board.get(), wxS( "DISC" ) );
     CHAIN_TOPOLOGY topo( board.get(), wxS( "DISC" ), items );
 
-    BOOST_CHECK_EQUAL( static_cast<int>( topo.GetStatus() ),
-                       static_cast<int>( CHAIN_TOPOLOGY::STATUS::DISCONNECTED ) );
+    BOOST_CHECK_EQUAL( static_cast<int>( topo.GetStatus() ), static_cast<int>( CHAIN_TOPOLOGY::STATUS::DISCONNECTED ) );
 }
 
 
@@ -212,7 +207,7 @@ BOOST_AUTO_TEST_CASE( TopologyCycleDetected )
     auto board = loadBoard( "net_chains/chain_topology_cycle.kicad_pcb" );
     tagChain( board.get(), wxS( "LOOP" ), wxS( "FP_START" ), wxS( "FP_END" ) );
 
-    auto items = chainItems( board.get(), wxS( "LOOP" ) );
+    auto           items = chainItems( board.get(), wxS( "LOOP" ) );
     CHAIN_TOPOLOGY topo( board.get(), wxS( "LOOP" ), items );
 
     BOOST_CHECK_EQUAL( static_cast<int>( topo.GetStatus() ),

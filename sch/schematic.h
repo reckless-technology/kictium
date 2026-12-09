@@ -64,7 +64,7 @@ namespace SCH_CONNECTIVITY
 {
 class FACADE;
 class NETCHAIN_MANAGER;
-}
+} // namespace SCH_CONNECTIVITY
 
 namespace KIFONT
 {
@@ -83,9 +83,17 @@ class SCHEMATIC_LISTENER
 {
 public:
     virtual ~SCHEMATIC_LISTENER() {}
-    virtual void OnSchItemsAdded( SCHEMATIC& aSch [[maybe_unused]], std::vector<SCH_ITEM*>& aSchItem [[maybe_unused]] ) {}
-    virtual void OnSchItemsRemoved( SCHEMATIC& aSch [[maybe_unused]], std::vector<SCH_ITEM*>& aSchItem [[maybe_unused]] ) {}
-    virtual void OnSchItemsChanged( SCHEMATIC& aSch [[maybe_unused]], std::vector<SCH_ITEM*>& aSchItem [[maybe_unused]] ) {}
+    virtual void OnSchItemsAdded( SCHEMATIC& aSch [[maybe_unused]], std::vector<SCH_ITEM*>& aSchItem [[maybe_unused]] )
+    {
+    }
+    virtual void OnSchItemsRemoved( SCHEMATIC&              aSch [[maybe_unused]],
+                                    std::vector<SCH_ITEM*>& aSchItem [[maybe_unused]] )
+    {
+    }
+    virtual void OnSchItemsChanged( SCHEMATIC&              aSch [[maybe_unused]],
+                                    std::vector<SCH_ITEM*>& aSchItem [[maybe_unused]] )
+    {
+    }
 
     // This is called when the user changes to a new sheet, not when a sheet is altered.
     // Sheet alteration events will call OnSchItems*
@@ -140,8 +148,8 @@ struct SCHEMATIC_CONTENT
     /// Keep the schematic's net chains instead of the staged graph's, for append.
     bool preserveNetChains = false;
 
-    std::optional<EMBEDDED_FILES>     embeddedFiles;
-    wxString                          drawingSheetFileName;
+    std::optional<EMBEDDED_FILES> embeddedFiles;
+    wxString                      drawingSheetFileName;
 };
 
 /**
@@ -158,18 +166,12 @@ public:
 
     virtual ~SCHEMATIC();
 
-    virtual wxString GetClass() const override
-    {
-        return wxT( "SCHEMATIC" );
-    }
+    virtual wxString GetClass() const override { return wxT( "SCHEMATIC" ); }
 
     /// Initialize this schematic to a blank one, unloading anything existing.
     void Reset();
 
-    const IMPORT_NET_MAP* GetImportNetMap() const
-    {
-        return m_importNetMap ? &*m_importNetMap : nullptr;
-    }
+    const IMPORT_NET_MAP* GetImportNetMap() const { return m_importNetMap ? &*m_importNetMap : nullptr; }
 
     void SetImportNetMap( IMPORT_NET_MAP aMap ) { m_importNetMap = std::move( aMap ); }
 
@@ -277,16 +279,12 @@ public:
      */
     void RefreshRefSuffixes();
 
-    SCH_ITEM* ResolveItem( const KIID& aID, SCH_SHEET_PATH* aPathOut = nullptr,
-                           bool aAllowNullptrReturn = false ) const
+    SCH_ITEM* ResolveItem( const KIID& aID, SCH_SHEET_PATH* aPathOut = nullptr, bool aAllowNullptrReturn = false ) const
     {
         return m_hierarchy.ResolveItem( aID, aPathOut, aAllowNullptrReturn );
     }
 
-    SCH_SHEET& Root() const
-    {
-        return *m_rootSheet;
-    }
+    SCH_SHEET& Root() const { return *m_rootSheet; }
 
     /**
      * Get the list of top-level sheets.
@@ -385,10 +383,7 @@ public:
     bool IsTopLevelSheet( const SCH_SHEET* aSheet ) const;
 
     /// A simple test if the schematic is loaded, not a complete one
-    bool IsValid() const
-    {
-        return m_project && m_rootSheet != nullptr;
-    }
+    bool IsValid() const { return m_project && m_rootSheet != nullptr; }
 
     /// Helper to retrieve the screen of the root sheet
     SCH_SCREEN* RootScreen() const;
@@ -400,28 +395,19 @@ public:
     /// Helper to retrieve the filename from the root sheet screen
     wxString GetFileName() const;
 
-    SCH_SHEET_PATH& CurrentSheet() const
-    {
-        return *m_currentSheet;
-    }
+    SCH_SHEET_PATH& CurrentSheet() const { return *m_currentSheet; }
 
-    void SetCurrentSheet( const SCH_SHEET_PATH& aPath )
-    {
-        *m_currentSheet = aPath;
-    }
+    void SetCurrentSheet( const SCH_SHEET_PATH& aPath ) { *m_currentSheet = aPath; }
 
     SCH_SCREEN* GetCurrentScreen() const { return CurrentSheet().LastScreen(); }
 
-    SCH_CONNECTIVITY::FACADE& Connectivity() const { return *m_connectivity; }
+    SCH_CONNECTIVITY::FACADE&           Connectivity() const { return *m_connectivity; }
     SCH_CONNECTIVITY::NETCHAIN_MANAGER& NetChains() const { return *m_netChains; }
 
-    CONNECTION_GRAPH* ConnectionGraph() const
-    {
-        return m_connectionGraph;
-    }
+    CONNECTION_GRAPH* ConnectionGraph() const { return m_connectionGraph; }
 
     const wxString& GetHighlightedNetChain() const { return m_highlightedNetChain; }
-    void SetHighlightedNetChain( const wxString& aNetChain ) { m_highlightedNetChain = aNetChain; }
+    void            SetHighlightedNetChain( const wxString& aNetChain ) { m_highlightedNetChain = aNetChain; }
 
     SCHEMATIC_SETTINGS& Settings() const;
 
@@ -429,7 +415,7 @@ public:
 
     std::vector<SCH_MARKER*> ResolveERCExclusions();
 
-    EMBEDDED_FILES* GetEmbeddedFiles() override;
+    EMBEDDED_FILES*       GetEmbeddedFiles() override;
     const EMBEDDED_FILES* GetEmbeddedFiles() const;
 
     /**
@@ -448,8 +434,8 @@ public:
     enum class BUS_ALIAS_RELOAD
     {
         UNCHANGED,
-        CHANGED,       ///< The project table changed the aliases in use, so connectivity needs a rebuild
-        TABLE_REMOVED  ///< The reread file has no table; the one in use is kept, even empty, and saved back
+        CHANGED,      ///< The project table changed the aliases in use, so connectivity needs a rebuild
+        TABLE_REMOVED ///< The reread file has no table; the one in use is kept, even empty, and saved back
     };
 
     /**
@@ -458,10 +444,7 @@ public:
      */
     BUS_ALIAS_RELOAD ReloadProjectBusAliases();
 
-    const std::vector<std::shared_ptr<BUS_ALIAS>>& GetAllBusAliases() const
-    {
-        return m_busAliases;
-    }
+    const std::vector<std::shared_ptr<BUS_ALIAS>>& GetAllBusAliases() const { return m_busAliases; }
 
     /**
      * Return the set of netname candidates for netclass assignment.
@@ -527,20 +510,14 @@ public:
     /**
      * Clear operating points from a .op simulation.
      */
-    void ClearOperatingPoints()
-    {
-        m_operatingPoints.clear();
-    }
+    void ClearOperatingPoints() { m_operatingPoints.clear(); }
 
     /**
      * Set operating points from a .op simulation.
      *
      * Called after the simulation completes.
      */
-    void SetOperatingPoint( const wxString& aNetChain, double aValue )
-    {
-        m_operatingPoints[ aNetChain ] = aValue;
-    }
+    void SetOperatingPoint( const wxString& aNetChain, double aValue ) { m_operatingPoints[aNetChain] = aValue; }
 
     wxString GetOperatingPoint( const wxString& aNetName, int aPrecision, const wxString& aRange );
 
@@ -673,8 +650,7 @@ public:
 
     // Fully rebuild the selected connectivity backend without changing source geometry.
     void RebuildConnectivity( std::function<void( SCH_ITEM* )>* aChangedItemHandler = nullptr,
-                              PROGRESS_REPORTER* aProgressReporter = nullptr,
-                              KIGFX::SCH_VIEW* aSchView = nullptr );
+                              PROGRESS_REPORTER* aProgressReporter = nullptr, KIGFX::SCH_VIEW* aSchView = nullptr );
 
     /**
      * Generate the connection data for the entire schematic hierarchy.
@@ -688,13 +664,10 @@ public:
      * @param aLastChangeList
      * @param aCleanupDone the commit already applied cleanup; flags still select the rebuild scope.
      */
-    void RecalculateConnections( SCH_COMMIT* aCommit, SCH_CLEANUP_FLAGS aCleanupFlags,
-                                 TOOL_MANAGER* aToolManager,
-                                 PROGRESS_REPORTER* aProgressReporter = nullptr,
-                                 KIGFX::SCH_VIEW* aSchView = nullptr,
+    void RecalculateConnections( SCH_COMMIT* aCommit, SCH_CLEANUP_FLAGS aCleanupFlags, TOOL_MANAGER* aToolManager,
+                                 PROGRESS_REPORTER* aProgressReporter = nullptr, KIGFX::SCH_VIEW* aSchView = nullptr,
                                  std::function<void( SCH_ITEM* )>* aChangedItemHandler = nullptr,
-                                 PICKED_ITEMS_LIST*                aLastChangeList = nullptr,
-                                 bool aCleanupDone = false );
+                                 PICKED_ITEMS_LIST* aLastChangeList = nullptr, bool aCleanupDone = false );
 
     /**
      * Store all existing annotations in the REFDES_TRACKER.
@@ -817,7 +790,7 @@ public:
      */
     bool ReloadProjectVariants();
 
-#if defined(DEBUG)
+#if defined( DEBUG )
     void Show( int nestLevel, std::ostream& os ) const override {}
 #endif
 
@@ -857,7 +830,7 @@ private:
     void ensureCurrentSheetIsTopLevel();
     void rebuildHierarchyState( bool aResetConnectionGraph );
 
-    PROJECT* m_project;
+    PROJECT*                      m_project;
     std::optional<IMPORT_NET_MAP> m_importNetMap;
 
     /// Sentinel whose expiry signals to LOCAL_HISTORY that this schematic has been destroyed.
@@ -879,8 +852,8 @@ private:
     SCH_SHEET_PATH* m_currentSheet;
 
     /// Hold and calculate connectivity information of this schematic.
-    CONNECTION_GRAPH* m_connectionGraph;
-    std::unique_ptr<SCH_CONNECTIVITY::FACADE> m_connectivity;
+    CONNECTION_GRAPH*                                   m_connectionGraph;
+    std::unique_ptr<SCH_CONNECTIVITY::FACADE>           m_connectivity;
     std::unique_ptr<SCH_CONNECTIVITY::NETCHAIN_MANAGER> m_netChains;
 
     wxString m_highlightedNetChain;
@@ -895,12 +868,12 @@ private:
     /**
      * Properties for text variable substitution (and perhaps other uses in future).
      */
-    std::map<wxString, wxString>      m_properties;
+    std::map<wxString, wxString> m_properties;
 
     /**
      * Simulation operating points for text variable substitution.
      */
-    std::map<wxString, double>        m_operatingPoints;
+    std::map<wxString, double> m_operatingPoints;
 
     /**
      * Cache of the entire schematic hierarchy sorted by sheet page number.
@@ -911,8 +884,8 @@ private:
     std::unordered_map<KIID_PATH, wxString> m_refSuffixes;
 
     /// Every hierarchy path's suffix by its cached sheet path hash, which SCH_SHEET_PATH equality also relies on.
-    std::unordered_map<size_t, wxString>    m_refSuffixesBySheetHash;
-    bool                                    m_hasRefSuffixFields = false;
+    std::unordered_map<size_t, wxString> m_refSuffixesBySheetHash;
+    bool                                 m_hasRefSuffixFields = false;
 
     /// Rebuild m_packageSuffixes when a reference changed; the caller holds m_packageSuffixesMutex.
     void updatePackageSuffixes() const;
@@ -930,9 +903,9 @@ private:
     mutable std::map<std::pair<wxString, wxString>, std::map<int, wxString>> m_packageUnitSuffixes;
 
     /// Symbols whose copies select different units.
-    mutable std::set<KIID> m_unitSplitSymbols;
-    mutable std::optional<uint64_t>                       m_packageSuffixesGeneration;
-    mutable std::mutex                                    m_packageSuffixesMutex;
+    mutable std::set<KIID>          m_unitSplitSymbols;
+    mutable std::optional<uint64_t> m_packageSuffixesGeneration;
+    mutable std::mutex              m_packageSuffixesMutex;
 
     /// Exclusions whose saved identity cannot currently be reconstructed as a marker.
     std::vector<ERC_EXCLUSION> m_unresolvedErcExclusions;

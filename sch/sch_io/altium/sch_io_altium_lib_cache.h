@@ -39,7 +39,6 @@ public:
 
 private:
     friend SCH_IO_KICAD_SEXPR;
-
 };
 
-#endif    // SCH_IO_ALTIUM_LIB_CACHE_H_
+#endif // SCH_IO_ALTIUM_LIB_CACHE_H_

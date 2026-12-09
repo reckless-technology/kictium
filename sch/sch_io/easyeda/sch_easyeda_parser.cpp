@@ -131,10 +131,9 @@ static std::vector<std::vector<wxString>> RegexMatchAll( wxRegEx& aRegex, const 
  *
  * Order of operations is from end to start, similar to CSS.
  */
-static std::vector<std::pair<wxString, std::vector<double>>>
-ParseImageTransform( const wxString& transformData )
+static std::vector<std::pair<wxString, std::vector<double>>> ParseImageTransform( const wxString& transformData )
 {
-    wxRegEx transformRegex( "(rotate|translate|scale)\\(([\\w\\s,\\.\\-]*)\\)", wxRE_ICASE );
+    wxRegEx                            transformRegex( "(rotate|translate|scale)\\(([\\w\\s,\\.\\-]*)\\)", wxRE_ICASE );
     std::vector<std::vector<wxString>> allMatches = RegexMatchAll( transformRegex, transformData );
 
     std::vector<std::pair<wxString, std::vector<double>>> transformCmds;
@@ -210,8 +209,7 @@ static ELECTRICAL_PINTYPE ConvertElecType( const wxString& aType )
 }
 
 
-VECTOR2I HelperGeneratePowerPortGraphics( LIB_SYMBOL* aKsymbol, EASYEDA::POWER_FLAG_STYLE aStyle,
-                                          REPORTER* aReporter )
+VECTOR2I HelperGeneratePowerPortGraphics( LIB_SYMBOL* aKsymbol, EASYEDA::POWER_FLAG_STYLE aStyle, REPORTER* aReporter )
 {
     if( aStyle == EASYEDA::POWER_FLAG_STYLE::CIRCLE || aStyle == EASYEDA::POWER_FLAG_STYLE::ARROW )
     {
@@ -260,10 +258,8 @@ VECTOR2I HelperGeneratePowerPortGraphics( LIB_SYMBOL* aKsymbol, EASYEDA::POWER_F
 
         return { 0, schIUScale.MilsToIU( 150 ) };
     }
-    else if( aStyle == EASYEDA::POWER_FLAG_STYLE::POWER_GROUND
-             || aStyle == EASYEDA::POWER_FLAG_STYLE::SIGNAL_GROUND
-             || aStyle == EASYEDA::POWER_FLAG_STYLE::EARTH
-             || aStyle == EASYEDA::POWER_FLAG_STYLE::GOST_ARROW )
+    else if( aStyle == EASYEDA::POWER_FLAG_STYLE::POWER_GROUND || aStyle == EASYEDA::POWER_FLAG_STYLE::SIGNAL_GROUND
+             || aStyle == EASYEDA::POWER_FLAG_STYLE::EARTH || aStyle == EASYEDA::POWER_FLAG_STYLE::GOST_ARROW )
     {
         SCH_SHAPE* line1 = new SCH_SHAPE( SHAPE_T::POLY, LAYER_DEVICE );
         line1->SetStroke( STROKE_PARAMS( schIUScale.MilsToIU( 10 ), LINE_STYLE::SOLID ) );
@@ -337,8 +333,7 @@ VECTOR2I HelperGeneratePowerPortGraphics( LIB_SYMBOL* aKsymbol, EASYEDA::POWER_F
 
         return { 0, schIUScale.MilsToIU( 250 ) };
     }
-    else if( aStyle == EASYEDA::POWER_FLAG_STYLE::GOST_POWER_GROUND
-             || aStyle == EASYEDA::POWER_FLAG_STYLE::GOST_EARTH )
+    else if( aStyle == EASYEDA::POWER_FLAG_STYLE::GOST_POWER_GROUND || aStyle == EASYEDA::POWER_FLAG_STYLE::GOST_EARTH )
     {
         SCH_SHAPE* line1 = new SCH_SHAPE( SHAPE_T::POLY, LAYER_DEVICE );
         line1->SetStroke( STROKE_PARAMS( schIUScale.MilsToIU( 10 ), LINE_STYLE::SOLID ) );
@@ -395,8 +390,7 @@ VECTOR2I HelperGeneratePowerPortGraphics( LIB_SYMBOL* aKsymbol, EASYEDA::POWER_F
     {
         if( aStyle != EASYEDA::POWER_FLAG_STYLE::BAR )
         {
-            aReporter->Report( _( "Power Port with unknown style imported as 'Bar' type." ),
-                               RPT_SEVERITY_WARNING );
+            aReporter->Report( _( "Power Port with unknown style imported as 'Bar' type." ), RPT_SEVERITY_WARNING );
         }
 
         SCH_SHAPE* line1 = new SCH_SHAPE( SHAPE_T::POLY, LAYER_DEVICE );
@@ -416,9 +410,8 @@ VECTOR2I HelperGeneratePowerPortGraphics( LIB_SYMBOL* aKsymbol, EASYEDA::POWER_F
 }
 
 
-void SCH_EASYEDA_PARSER::ParseSymbolShapes( LIB_SYMBOL*                  aSymbol,
-                                            std::map<wxString, wxString> paramMap [[maybe_unused]],
-                                            wxArrayString                aShapes )
+void SCH_EASYEDA_PARSER::ParseSymbolShapes( LIB_SYMBOL* aSymbol, std::map<wxString, wxString> paramMap [[maybe_unused]],
+                                            wxArrayString aShapes )
 {
     for( wxString shapeStr : aShapes )
     {
@@ -427,19 +420,18 @@ void SCH_EASYEDA_PARSER::ParseSymbolShapes( LIB_SYMBOL*                  aSymbol
         wxString elType = arr[0];
         if( elType == wxS( "PL" ) || elType == wxS( "PG" ) )
         {
-            wxArrayString  ptArr = wxSplit( arr[1], ' ', '\0' );
-            wxString       strokeColor = arr[2];
-            double         lineWidth = Convert( arr[3] );
-            LINE_STYLE     strokeStyle = ConvertStrokeStyle( arr[4] );
-            wxString       fillColor = arr[5].Lower();
+            wxArrayString ptArr = wxSplit( arr[1], ' ', '\0' );
+            wxString      strokeColor = arr[2];
+            double        lineWidth = Convert( arr[3] );
+            LINE_STYLE    strokeStyle = ConvertStrokeStyle( arr[4] );
+            wxString      fillColor = arr[5].Lower();
             //bool           locked = arr[7] != wxS( "0" );
 
             SHAPE_LINE_CHAIN chain;
 
             for( size_t i = 1; i < ptArr.size(); i += 2 )
             {
-                chain.Append(
-                        RelPosSym( VECTOR2I( Convert( ptArr[i - 1] ), Convert( ptArr[i] ) ) ) );
+                chain.Append( RelPosSym( VECTOR2I( Convert( ptArr[i - 1] ), Convert( ptArr[i] ) ) ) );
             }
 
             auto line = std::make_unique<SCH_SHAPE>( SHAPE_T::POLY, LAYER_DEVICE );
@@ -480,8 +472,7 @@ void SCH_EASYEDA_PARSER::ParseSymbolShapes( LIB_SYMBOL*                  aSymbol
             wxString   fillColor = arr[5].Lower();
             //bool       locked = arr[7] != wxS( "0" );
 
-            std::vector<SHAPE_LINE_CHAIN> lineChains =
-                    ParseLineChains( pointsData, schIUScale.MilsToIU( 10 ), false );
+            std::vector<SHAPE_LINE_CHAIN> lineChains = ParseLineChains( pointsData, schIUScale.MilsToIU( 10 ), false );
 
             for( SHAPE_LINE_CHAIN outline : lineChains )
             {
@@ -518,8 +509,7 @@ void SCH_EASYEDA_PARSER::ParseSymbolShapes( LIB_SYMBOL*                  aSymbol
 
             if( imageUrl.BeforeFirst( ':' ) == wxS( "data" ) )
             {
-                wxArrayString paramsArr =
-                        wxSplit( imageUrl.AfterFirst( ':' ).BeforeFirst( ',' ), ';', '\0' );
+                wxArrayString paramsArr = wxSplit( imageUrl.AfterFirst( ':' ).BeforeFirst( ',' ), ';', '\0' );
 
                 wxString data = imageUrl.AfterFirst( ',' );
 
@@ -538,16 +528,14 @@ void SCH_EASYEDA_PARSER::ParseSymbolShapes( LIB_SYMBOL*                  aSymbol
                         svgImportPlugin.SetImporter( &libsymImporter );
                         svgImportPlugin.LoadFromMemory( buf );
 
-                        VECTOR2D imSize( svgImportPlugin.GetImageWidth(),
-                                         svgImportPlugin.GetImageHeight() );
+                        VECTOR2D imSize( svgImportPlugin.GetImageWidth(), svgImportPlugin.GetImageHeight() );
 
                         VECTOR2D pixelScale( schIUScale.IUTomm( ScaleSize( size.x ) ) / imSize.x,
                                              schIUScale.IUTomm( ScaleSize( size.y ) ) / imSize.y );
 
                         libsymImporter.SetScale( pixelScale );
 
-                        VECTOR2D offsetMM( schIUScale.IUTomm( offset.x ),
-                                           schIUScale.IUTomm( offset.y ) );
+                        VECTOR2D offsetMM( schIUScale.IUTomm( offset.x ), schIUScale.IUTomm( offset.y ) );
 
                         libsymImporter.SetImportOffsetMM( offsetMM );
 
@@ -560,8 +548,7 @@ void SCH_EASYEDA_PARSER::ParseSymbolShapes( LIB_SYMBOL*                  aSymbol
                     {
                         wxMemoryInputStream memis( buf.GetData(), buf.GetDataLen() );
 
-                        wxImage::SetDefaultLoadFlags( wxImage::GetDefaultLoadFlags()
-                                                      & ~wxImage::Load_Verbose );
+                        wxImage::SetDefaultLoadFlags( wxImage::GetDefaultLoadFlags() & ~wxImage::Load_Verbose );
                         wxImage img;
                         if( img.LoadFile( memis, mimeType ) )
                         {
@@ -577,8 +564,7 @@ void SCH_EASYEDA_PARSER::ParseSymbolShapes( LIB_SYMBOL*                  aSymbol
                             VECTOR2D pixelScale( ScaleSize( size.x ) / img.GetWidth(),
                                                  ScaleSize( size.y ) / img.GetHeight() );
 
-                            ConvertImageToLibShapes( aSymbol, 0, img, pixelScale,
-                                                     RelPosSym( start ) );
+                            ConvertImageToLibShapes( aSymbol, 0, img, pixelScale, RelPosSym( start ) );
                         }
                     }
                 }
@@ -593,8 +579,7 @@ void SCH_EASYEDA_PARSER::ParseSymbolShapes( LIB_SYMBOL*                  aSymbol
             wxString   fillColor = arr[6].Lower();
             //bool       locked = arr[8] != wxS( "0" );
 
-            std::vector<SHAPE_LINE_CHAIN> chains =
-                    ParseLineChains( data, schIUScale.MilsToIU( 10 ), false );
+            std::vector<SHAPE_LINE_CHAIN> chains = ParseLineChains( data, schIUScale.MilsToIU( 10 ), false );
 
             auto transform = []( VECTOR2I aVec )
             {
@@ -609,11 +594,9 @@ void SCH_EASYEDA_PARSER::ParseSymbolShapes( LIB_SYMBOL*                  aSymbol
                     {
                         SHAPE_ARC arc = chain.Arc( chain.ArcIndex( i ) );
 
-                        std::unique_ptr<SCH_SHAPE> shape =
-                                std::make_unique<SCH_SHAPE>( SHAPE_T::ARC, LAYER_DEVICE );
+                        std::unique_ptr<SCH_SHAPE> shape = std::make_unique<SCH_SHAPE>( SHAPE_T::ARC, LAYER_DEVICE );
 
-                        shape->SetArcGeometry( transform( arc.GetP0() ),
-                                               transform( arc.GetArcMid() ),
+                        shape->SetArcGeometry( transform( arc.GetP0() ), transform( arc.GetArcMid() ),
                                                transform( arc.GetP1() ) );
 
                         shape->SetUnit( 0 );
@@ -635,8 +618,7 @@ void SCH_EASYEDA_PARSER::ParseSymbolShapes( LIB_SYMBOL*                  aSymbol
                     {
                         SEG seg = chain.CSegment( i );
 
-                        std::unique_ptr<SCH_SHAPE> shape =
-                                std::make_unique<SCH_SHAPE>( SHAPE_T::POLY, LAYER_DEVICE );
+                        std::unique_ptr<SCH_SHAPE> shape = std::make_unique<SCH_SHAPE>( SHAPE_T::POLY, LAYER_DEVICE );
 
                         shape->AddPoint( transform( seg.A ) );
                         shape->AddPoint( transform( seg.B ) );
@@ -741,7 +723,7 @@ void SCH_EASYEDA_PARSER::ParseSymbolShapes( LIB_SYMBOL*                  aSymbol
             bool     nameVisible = pinNameParts[0] != wxS( "0" );
             wxString pinName = pinNameParts[4];
 
-            bool     numVisible = pinNumParts[0] != wxS( "0" );
+            bool numVisible = pinNumParts[0] != wxS( "0" );
             // wxString ptSize = pinNumParts[4];
 
             // The shown number is the one the board's pads carry, and it can differ from the record's id
@@ -818,8 +800,7 @@ void SCH_EASYEDA_PARSER::ParseSymbolShapes( LIB_SYMBOL*                  aSymbol
                         auto circle = std::make_unique<SCH_SHAPE>( SHAPE_T::CIRCLE, LAYER_DEVICE );
 
                         circle->SetCenter( RelPosSym( dotPos ) );
-                        circle->SetEnd( RelPosSym(
-                                pinPos + ( dotPos - pinPos ).Resize( std::abs( pinLen ) ) ) );
+                        circle->SetEnd( RelPosSym( pinPos + ( dotPos - pinPos ).Resize( std::abs( pinLen ) ) ) );
 
                         circle->SetUnit( 0 );
 
@@ -952,9 +933,8 @@ void SCH_EASYEDA_PARSER::ParseSymbolShapes( LIB_SYMBOL*                  aSymbol
 }
 
 
-LIB_SYMBOL* SCH_EASYEDA_PARSER::ParseSymbol( const VECTOR2D&              aOrigin,
-                                             std::map<wxString, wxString> aParams,
-                                             wxArrayString                aShapes )
+LIB_SYMBOL* SCH_EASYEDA_PARSER::ParseSymbol( const VECTOR2D& aOrigin, std::map<wxString, wxString> aParams,
+                                             wxArrayString aShapes )
 {
     std::unique_ptr<LIB_SYMBOL> ksymbol = std::make_unique<LIB_SYMBOL>( wxEmptyString );
 
@@ -1239,8 +1219,7 @@ void SCH_EASYEDA_PARSER::ParseSchematic( SCHEMATIC* aSchematic, SCH_SHEET* aRoot
 
                         for( size_t i = 1; i < ptArr.size(); i += 2 )
                         {
-                            chain.Append( RelPos(
-                                    VECTOR2I( Convert( ptArr[i - 1] ), Convert( ptArr[i] ) ) ) );
+                            chain.Append( RelPos( VECTOR2I( Convert( ptArr[i - 1] ), Convert( ptArr[i] ) ) ) );
                         }
 
                         chain.Move( -RelPos( pos ) );
@@ -1277,8 +1256,8 @@ void SCH_EASYEDA_PARSER::ParseSchematic( SCHEMATIC* aSchematic, SCH_SHEET* aRoot
 
                 LIB_ID libId = EasyEdaToKiCadLibID( wxEmptyString, netnameValue );
 
-                std::unique_ptr<SCH_SYMBOL> schSym = std::make_unique<SCH_SYMBOL>(
-                        *pwrLibSym, libId, &aSchematic->CurrentSheet(), 0 );
+                std::unique_ptr<SCH_SYMBOL> schSym =
+                        std::make_unique<SCH_SYMBOL>( *pwrLibSym, libId, &aSchematic->CurrentSheet(), 0 );
 
                 if( flip )
                     schSym->SetOrientation( SYM_MIRROR_X );
@@ -1395,8 +1374,7 @@ void SCH_EASYEDA_PARSER::ParseSchematic( SCHEMATIC* aSchematic, SCH_SHEET* aRoot
             // wxString fontname = arr[10];
             // wxString fontSize = arr[11];
 
-            std::unique_ptr<SCH_LABEL> label =
-                    std::make_unique<SCH_LABEL>( RelPos( pos ), netname );
+            std::unique_ptr<SCH_LABEL> label = std::make_unique<SCH_LABEL>( RelPos( pos ), netname );
 
             if( halignStr == wxS( "middle" ) )
                 label->SetHorizJustify( GR_TEXT_H_ALIGN_CENTER );
@@ -1414,8 +1392,7 @@ void SCH_EASYEDA_PARSER::ParseSchematic( SCHEMATIC* aSchematic, SCH_SHEET* aRoot
         {
             VECTOR2D pos( Convert( arr[1] ), Convert( arr[2] ) );
 
-            std::unique_ptr<SCH_NO_CONNECT> noConn =
-                    std::make_unique<SCH_NO_CONNECT>( RelPos( pos ) );
+            std::unique_ptr<SCH_NO_CONNECT> noConn = std::make_unique<SCH_NO_CONNECT>( RelPos( pos ) );
 
             createdItems.push_back( std::move( noConn ) );
         }
@@ -1447,8 +1424,7 @@ void SCH_EASYEDA_PARSER::ParseSchematic( SCHEMATIC* aSchematic, SCH_SHEET* aRoot
 
             wxString halignStr = optionalField( arr, 14 ); // Empty, start, middle, end, inherit
 
-            std::unique_ptr<SCH_TEXT> textItem =
-                    std::make_unique<SCH_TEXT>( RelPos( pos ), textStr );
+            std::unique_ptr<SCH_TEXT> textItem = std::make_unique<SCH_TEXT>( RelPos( pos ), textStr );
 
             textItem->SetTextAngleDegrees( ( 360 - angle ) % 360 );
             textItem->SetVertJustify( GR_TEXT_V_ALIGN_TOP );
@@ -1531,8 +1507,7 @@ void SCH_EASYEDA_PARSER::ParseSchematic( SCHEMATIC* aSchematic, SCH_SHEET* aRoot
             VECTOR2D kstart = RelPos( start );
             VECTOR2D ksize = ScalePos( size );
 
-            std::vector<std::pair<wxString, std::vector<double>>> transformCmds =
-                    ParseImageTransform( transformData );
+            std::vector<std::pair<wxString, std::vector<double>>> transformCmds = ParseImageTransform( transformData );
 
             auto applyTransform = [&]( SCH_ITEM* aSchItem )
             {
@@ -1607,8 +1582,7 @@ void SCH_EASYEDA_PARSER::ParseSchematic( SCHEMATIC* aSchematic, SCH_SHEET* aRoot
 
             if( imageUrl.BeforeFirst( ':' ) == wxS( "data" ) )
             {
-                wxArrayString paramsArr =
-                        wxSplit( imageUrl.AfterFirst( ':' ).BeforeFirst( ',' ), ';', '\0' );
+                wxArrayString paramsArr = wxSplit( imageUrl.AfterFirst( ':' ).BeforeFirst( ',' ), ';', '\0' );
 
                 wxString data = imageUrl.AfterFirst( ',' );
 
@@ -1627,16 +1601,14 @@ void SCH_EASYEDA_PARSER::ParseSchematic( SCHEMATIC* aSchematic, SCH_SHEET* aRoot
                         svgImportPlugin.SetImporter( &schImporter );
                         svgImportPlugin.LoadFromMemory( buf );
 
-                        VECTOR2D imSize( svgImportPlugin.GetImageWidth(),
-                                         svgImportPlugin.GetImageHeight() );
+                        VECTOR2D imSize( svgImportPlugin.GetImageWidth(), svgImportPlugin.GetImageHeight() );
 
                         VECTOR2D pixelScale( schIUScale.IUTomm( ScaleSize( size.x ) ) / imSize.x,
                                              schIUScale.IUTomm( ScaleSize( size.y ) ) / imSize.y );
 
                         schImporter.SetScale( pixelScale );
 
-                        VECTOR2D offsetMM( schIUScale.IUTomm( offset.x ),
-                                           schIUScale.IUTomm( offset.y ) );
+                        VECTOR2D offsetMM( schIUScale.IUTomm( offset.x ), schIUScale.IUTomm( offset.y ) );
 
                         schImporter.SetImportOffsetMM( offsetMM );
 
@@ -1656,8 +1628,7 @@ void SCH_EASYEDA_PARSER::ParseSchematic( SCHEMATIC* aSchematic, SCH_SHEET* aRoot
                         std::unique_ptr<SCH_BITMAP> bitmap = std::make_unique<SCH_BITMAP>();
                         REFERENCE_IMAGE&            refImage = bitmap->GetReferenceImage();
 
-                        wxImage::SetDefaultLoadFlags( wxImage::GetDefaultLoadFlags()
-                                                      & ~wxImage::Load_Verbose );
+                        wxImage::SetDefaultLoadFlags( wxImage::GetDefaultLoadFlags() & ~wxImage::Load_Verbose );
 
                         if( refImage.ReadImageFile( buf ) )
                         {

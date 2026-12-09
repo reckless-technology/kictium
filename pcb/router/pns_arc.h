@@ -30,7 +30,8 @@
 #include "pns_line.h"
 #include "pns_linked_item.h"
 
-namespace PNS {
+namespace PNS
+{
 
 class NODE;
 
@@ -38,19 +39,20 @@ class ARC : public LINKED_ITEM
 {
 public:
     ARC() :
-        LINKED_ITEM( ARC_T )
-    {}
+            LINKED_ITEM( ARC_T )
+    {
+    }
 
     ARC( const SHAPE_ARC& aArc, NET_HANDLE aNet ) :
-        LINKED_ITEM( ARC_T ),
-        m_arc( aArc )
+            LINKED_ITEM( ARC_T ),
+            m_arc( aArc )
     {
         m_net = aNet;
     }
 
     ARC( const ARC& aParentArc, const SHAPE_ARC& aArc ) :
-        LINKED_ITEM( ARC_T ),
-        m_arc( aArc )
+            LINKED_ITEM( ARC_T ),
+            m_arc( aArc )
     {
         m_sourceItem = aParentArc.GetSourceItem();
         m_net = aParentArc.Net();
@@ -60,8 +62,8 @@ public:
     }
 
     ARC( const LINE& aParentLine, const SHAPE_ARC& aArc ) :
-        LINKED_ITEM( ARC_T ),
-        m_arc( aArc.GetP0(), aArc.GetArcMid(), aArc.GetP1(), aParentLine.Width() )
+            LINKED_ITEM( ARC_T ),
+            m_arc( aArc.GetP0(), aArc.GetArcMid(), aArc.GetP1(), aParentLine.Width() )
     {
         m_sourceItem = aParentLine.GetSourceItem();
         m_net = aParentLine.Net();
@@ -70,32 +72,17 @@ public:
         m_rank = aParentLine.Rank();
     }
 
-    static inline bool ClassOf( const ITEM* aItem )
-    {
-        return aItem && ARC_T == aItem->Kind();
-    }
+    static inline bool ClassOf( const ITEM* aItem ) { return aItem && ARC_T == aItem->Kind(); }
 
     ARC* Clone() const override;
 
-    const SHAPE* Shape( int aLayer [[maybe_unused]] ) const override
-    {
-        return static_cast<const SHAPE*>( &m_arc );
-    }
+    const SHAPE* Shape( int aLayer [[maybe_unused]] ) const override { return static_cast<const SHAPE*>( &m_arc ); }
 
-    void SetWidth( int aWidth ) override
-    {
-        m_arc.SetWidth(aWidth);
-    }
+    void SetWidth( int aWidth ) override { m_arc.SetWidth( aWidth ); }
 
-    int Width() const override
-    {
-        return m_arc.GetWidth();
-    }
+    int Width() const override { return m_arc.GetWidth(); }
 
-    const SHAPE_LINE_CHAIN CLine() const
-    {
-        return SHAPE_LINE_CHAIN( m_arc );
-    }
+    const SHAPE_LINE_CHAIN CLine() const { return SHAPE_LINE_CHAIN( m_arc ); }
 
     const SHAPE_LINE_CHAIN Hull( int aClearance, int aWalkaroundThickness, int aLayer ) const override;
 
@@ -107,20 +94,17 @@ public:
             return m_arc.GetP1();
     }
 
-    virtual int AnchorCount() const override
-    {
-        return 2;
-    }
+    virtual int AnchorCount() const override { return 2; }
 
     OPT_BOX2I ChangedArea( const ARC* aOther ) const;
 
-    SHAPE_ARC& Arc() { return m_arc; }
+    SHAPE_ARC&       Arc() { return m_arc; }
     const SHAPE_ARC& CArc() const { return m_arc; }
 
 private:
     SHAPE_ARC m_arc;
 };
 
-}
+} // namespace PNS
 
 #endif

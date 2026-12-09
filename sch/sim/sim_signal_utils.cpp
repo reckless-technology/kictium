@@ -104,8 +104,7 @@ bool MeasurableSignal( const wxString& aBase, PART aPart, wxString& aResult )
 {
     switch( aPart )
     {
-    case PART::PHASE:
-        return false;
+    case PART::PHASE: return false;
 
     case PART::GAIN:
         if( IsSingleVoltageRef( aBase ) )
@@ -115,12 +114,9 @@ bool MeasurableSignal( const wxString& aBase, PART aPart, wxString& aResult )
 
         return true;
 
-    case PART::AMPLITUDE:
-        aResult = wxS( "mag(" ) + aBase + wxS( ")" );
-        return true;
+    case PART::AMPLITUDE: aResult = wxS( "mag(" ) + aBase + wxS( ")" ); return true;
 
-    case PART::VALUE:
-        break;
+    case PART::VALUE: break;
     }
 
     aResult = aBase;
@@ -204,7 +200,7 @@ wxString ExpandDeviceVoltages( const wxString& aExpression, const std::map<wxStr
 
     // VDB(R1), VM(R1), ... wrap the difference in the ngspice function they stand for
     static const std::pair<wxString, wxString> forms[] = {
-        { wxS( "VDB(" ), wxS( "db" ) }, { wxS( "VM(" ), wxS( "mag" ) },  { wxS( "VP(" ), wxS( "ph" ) },
+        { wxS( "VDB(" ), wxS( "db" ) },  { wxS( "VM(" ), wxS( "mag" ) },  { wxS( "VP(" ), wxS( "ph" ) },
         { wxS( "VR(" ), wxS( "real" ) }, { wxS( "VI(" ), wxS( "imag" ) }, { wxS( "V(" ), wxS( "" ) }
     };
 
@@ -282,11 +278,9 @@ wxString QuoteNetNames( const wxString& aExpression, const std::vector<wxString>
         case '+':
         case '-':
         case '~':
-        case '.':
-            return true;
+        case '.': return true;
 
-        default:
-            return false;
+        default: return false;
         }
     };
 

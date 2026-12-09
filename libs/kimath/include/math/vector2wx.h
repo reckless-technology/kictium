@@ -23,12 +23,12 @@
 #include <wx/gdicmn.h>
 #include "vector2d.h"
 
-inline VECTOR2I ToVECTOR2I(const wxSize& aSize)
+inline VECTOR2I ToVECTOR2I( const wxSize& aSize )
 {
     return { aSize.x, aSize.y };
 }
 
-inline VECTOR2I ToVECTOR2I( const wxPoint & aSize )
+inline VECTOR2I ToVECTOR2I( const wxPoint& aSize )
 {
     return { aSize.x, aSize.y };
 }

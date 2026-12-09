@@ -63,7 +63,7 @@ void SCH_GROUP::Serialize( google::protobuf::Any& aContainer ) const
 {
     using namespace kiapi::schematic::types;
 
-    Group group;
+    Group        group;
     EDA_ITEM_SET sortedItems( m_items.begin(), m_items.end() );
 
     group.mutable_id()->set_value( m_Uuid.AsStdString() );
@@ -113,7 +113,7 @@ bool SCH_GROUP::DeserializeGroup( const google::protobuf::Any& aContainer, COMMI
 
     for( const kiapi::common::types::KIID& memberId : group.items() )
     {
-        KIID id( memberId.value() );
+        KIID      id( memberId.value() );
         EDA_ITEM* item = schematic->ResolveItem( id, nullptr, true );
 
         if( !item && aCommit )
@@ -292,7 +292,8 @@ bool SCH_GROUP::HitTest( const VECTOR2I& aPosition [[maybe_unused]], int aAccura
 }
 
 
-bool SCH_GROUP::HitTest( const BOX2I& aRect [[maybe_unused]], bool aContained [[maybe_unused]], int aAccuracy [[maybe_unused]] ) const
+bool SCH_GROUP::HitTest( const BOX2I& aRect [[maybe_unused]], bool aContained [[maybe_unused]],
+                         int aAccuracy [[maybe_unused]] ) const
 {
     // Groups are selected by promoting a selection of one of their children
     return false;
@@ -317,8 +318,7 @@ const BOX2I SCH_GROUP::GetBoundingBox() const
 }
 
 
-INSPECT_RESULT SCH_GROUP::Visit( INSPECTOR aInspector, void* aTestData,
-                                 const std::vector<KICAD_T>& aScanTypes )
+INSPECT_RESULT SCH_GROUP::Visit( INSPECTOR aInspector, void* aTestData, const std::vector<KICAD_T>& aScanTypes )
 {
     for( KICAD_T scanType : aScanTypes )
     {
@@ -412,13 +412,16 @@ void SCH_GROUP::MirrorVertically( int aCenter )
 }
 
 
-void SCH_GROUP::Plot( PLOTTER* aPlotter [[maybe_unused]], bool aBackground [[maybe_unused]], const SCH_PLOT_OPTS& aPlotOpts [[maybe_unused]],
-                      int aUnit [[maybe_unused]], int aBodyStyle [[maybe_unused]], const VECTOR2I& aOffset [[maybe_unused]], bool aDimmed [[maybe_unused]] )
+void SCH_GROUP::Plot( PLOTTER* aPlotter [[maybe_unused]], bool aBackground [[maybe_unused]],
+                      const SCH_PLOT_OPTS& aPlotOpts [[maybe_unused]], int aUnit [[maybe_unused]],
+                      int aBodyStyle [[maybe_unused]], const VECTOR2I& aOffset [[maybe_unused]],
+                      bool aDimmed [[maybe_unused]] )
 {
 }
 
 
-wxString SCH_GROUP::GetItemDescription( UNITS_PROVIDER* aUnitsProvider [[maybe_unused]], bool aFull [[maybe_unused]] ) const
+wxString SCH_GROUP::GetItemDescription( UNITS_PROVIDER* aUnitsProvider [[maybe_unused]],
+                                        bool            aFull [[maybe_unused]] ) const
 {
     if( m_name.empty() )
         return wxString::Format( _( "Unnamed Group, %zu members" ), m_items.size() );
@@ -547,8 +550,8 @@ static struct SCH_GROUP_DESC
 
         const wxString groupTab = _HKI( "Group Properties" );
 
-        propMgr.AddProperty( new PROPERTY<EDA_GROUP, wxString>( _HKI( "Name" ),
-                    &SCH_GROUP::SetName, &SCH_GROUP::GetName ),
-                    groupTab );
+        propMgr.AddProperty(
+                new PROPERTY<EDA_GROUP, wxString>( _HKI( "Name" ), &SCH_GROUP::SetName, &SCH_GROUP::GetName ),
+                groupTab );
     }
 } _SCH_GROUP_DESC;

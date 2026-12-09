@@ -161,8 +161,7 @@ void FOOTPRINT_FIELDS_EDITOR_GRID_DATA_MODEL::SetValue( int aRow, int aCol, cons
 
 bool FOOTPRINT_FIELDS_EDITOR_GRID_DATA_MODEL::ColIsReadOnly( int aCol ) const
 {
-    return FIELDS_TABLE_DATA_MODEL<FOOTPRINT_REF>::ColIsReadOnly( aCol )
-           || ColIsFootprint( aCol )
+    return FIELDS_TABLE_DATA_MODEL<FOOTPRINT_REF>::ColIsReadOnly( aCol ) || ColIsFootprint( aCol )
            || m_cols[aCol].m_fieldName == wxS( "${EXCLUDE_FROM_BOARD}" );
 }
 
@@ -183,8 +182,7 @@ bool FOOTPRINT_FIELDS_EDITOR_GRID_DATA_MODEL::unitMatch( const FOOTPRINT_REF& lh
 }
 
 
-bool FOOTPRINT_FIELDS_EDITOR_GRID_DATA_MODEL::getLiveFieldValue( const FOOTPRINT_REF& aRef,
-                                                                 const wxString& aFieldName,
+bool FOOTPRINT_FIELDS_EDITOR_GRID_DATA_MODEL::getLiveFieldValue( const FOOTPRINT_REF& aRef, const wxString& aFieldName,
                                                                  wxString& aValue )
 {
     return FOOTPRINT_FIELDS_EDITOR_GRID_DATA_MODEL::getLiveFieldValueForVariant( aRef, aFieldName, m_currentVariant,
@@ -218,11 +216,10 @@ wxString FOOTPRINT_FIELDS_EDITOR_GRID_DATA_MODEL::getFieldResolvedLiveValue( con
     {
         int depth = 0;
 
-        std::function<bool( wxString* )> footprintResolver =
-                [&]( wxString* token ) -> bool
-                {
-                    return footprint.ResolveTextVar( token, m_currentVariant, depth + 1 );
-                };
+        std::function<bool( wxString* )> footprintResolver = [&]( wxString* token ) -> bool
+        {
+            return footprint.ResolveTextVar( token, m_currentVariant, depth + 1 );
+        };
 
         return ResolveTextVars( aFieldName, &footprintResolver, depth );
     }
@@ -235,21 +232,19 @@ wxString FOOTPRINT_FIELDS_EDITOR_GRID_DATA_MODEL::resolveTextVars( const FOOTPRI
 {
     int depth = 0;
 
-    std::function<bool( wxString* )> footprintResolver =
-            [&]( wxString* token ) -> bool
-            {
-                // Footprint user field names are case-sensitive; VALUE is a built-in alias.
-                wxString fieldToken = *token == wxS( "VALUE" )
-                                              ? GetDefaultFieldName( FIELD_T::VALUE, UNTRANSLATED ) : *token;
+    std::function<bool( wxString* )> footprintResolver = [&]( wxString* token ) -> bool
+    {
+        // Footprint user field names are case-sensitive; VALUE is a built-in alias.
+        wxString fieldToken = *token == wxS( "VALUE" ) ? GetDefaultFieldName( FIELD_T::VALUE, UNTRANSLATED ) : *token;
 
-                if( resolveStoredTextVar( aRef, &fieldToken, true ) )
-                {
-                    *token = fieldToken;
-                    return true;
-                }
+        if( resolveStoredTextVar( aRef, &fieldToken, true ) )
+        {
+            *token = fieldToken;
+            return true;
+        }
 
-                return aRef.GetFootprint().ResolveTextVar( token, m_currentVariant, depth );
-            };
+        return aRef.GetFootprint().ResolveTextVar( token, m_currentVariant, depth );
+    };
 
     return ResolveTextVars( aText, &footprintResolver, depth );
 }
@@ -345,7 +340,7 @@ bool FOOTPRINT_FIELDS_EDITOR_GRID_DATA_MODEL::getLiveFieldValueForVariant( const
 
 
 wxString FOOTPRINT_FIELDS_EDITOR_GRID_DATA_MODEL::getDefaultFieldValue( const FOOTPRINT_REF& aRef,
-                                                                        const wxString& aFieldName )
+                                                                        const wxString&      aFieldName )
 {
     wxString value;
     getLiveFieldValueForVariant( aRef, aFieldName, wxEmptyString, value );
@@ -354,14 +349,12 @@ wxString FOOTPRINT_FIELDS_EDITOR_GRID_DATA_MODEL::getDefaultFieldValue( const FO
 
 
 bool FOOTPRINT_FIELDS_EDITOR_GRID_DATA_MODEL::setAttributeValue( const FOOTPRINT_REF& aRef,
-                                                                 const wxString& aAttributeName,
-                                                                 const wxString& aValue,
+                                                                 const wxString& aAttributeName, const wxString& aValue,
                                                                  const wxString& aVariantName )
 {
     bool attrChanged = false;
     bool newValue = aValue == wxS( "1" );
-    bool defaultVariant = aVariantName.IsEmpty()
-                          || aVariantName.CmpNoCase( GetDefaultVariantName() ) == 0;
+    bool defaultVariant = aVariantName.IsEmpty() || aVariantName.CmpNoCase( GetDefaultVariantName() ) == 0;
 
     if( aAttributeName == wxS( "${DNP}" ) )
     {
@@ -447,8 +440,7 @@ void FOOTPRINT_FIELDS_EDITOR_GRID_DATA_MODEL::RebuildRows()
     {
         const FOOTPRINT& footprint = ref.GetFootprint();
 
-        if( m_scope == SCOPE::SCOPE_SELECTION
-            && !m_selectionItems.contains( getDataStoreKey( ref ) ) )
+        if( m_scope == SCOPE::SCOPE_SELECTION && !m_selectionItems.contains( getDataStoreKey( ref ) ) )
         {
             continue;
         }
@@ -510,8 +502,7 @@ void FOOTPRINT_FIELDS_EDITOR_GRID_DATA_MODEL::RebuildRows()
             footprintSheetPath.pop_back();
 
         if( ( m_scope == SCOPE::SCOPE_SHEET && footprintSheetPath != m_path )
-            || ( m_scope == SCOPE::SCOPE_SHEET_RECURSIVE
-                 && !footprintSheetPath.IsContainedWithin( m_path ) ) )
+            || ( m_scope == SCOPE::SCOPE_SHEET_RECURSIVE && !footprintSheetPath.IsContainedWithin( m_path ) ) )
         {
             continue;
         }
@@ -565,8 +556,7 @@ bool FOOTPRINT_FIELDS_EDITOR_GRID_DATA_MODEL::applyDataToFootprint( const FOOTPR
                                                                     TEMPLATES*           aTemplateFieldnames,
                                                                     const wxString&      aVariantName )
 {
-    bool defaultVariant = aVariantName.IsEmpty()
-                          || aVariantName.CmpNoCase( GetDefaultVariantName() ) == 0;
+    bool defaultVariant = aVariantName.IsEmpty() || aVariantName.CmpNoCase( GetDefaultVariantName() ) == 0;
     bool footprintModified = false;
 
     FOOTPRINT_REF destRef( aDestFootprint );
@@ -889,22 +879,20 @@ bool LIB_FOOTPRINT_FIELDS_EDITOR_GRID_DATA_MODEL::applyDataToFootprint( const FO
     bool     footprintModified = false;
     wxString value;
 
-    if( getStoredFieldValue( aRef, FOOTPRINT_KEYWORDS, value )
-        && aFootprint.GetKeywords() != value )
+    if( getStoredFieldValue( aRef, FOOTPRINT_KEYWORDS, value ) && aFootprint.GetKeywords() != value )
     {
         aFootprint.SetKeywords( value );
         footprintModified = true;
     }
 
-    if( getStoredFieldValue( aRef, FOOTPRINT_LIBRARY_DESCRIPTION, value )
-        && aFootprint.GetLibDescription() != value )
+    if( getStoredFieldValue( aRef, FOOTPRINT_LIBRARY_DESCRIPTION, value ) && aFootprint.GetLibDescription() != value )
     {
         aFootprint.SetLibDescription( value );
         footprintModified = true;
     }
 
-    footprintModified |= FOOTPRINT_FIELDS_EDITOR_GRID_DATA_MODEL::applyDataToFootprint(
-            aRef, aFootprint, nullptr, wxEmptyString );
+    footprintModified |=
+            FOOTPRINT_FIELDS_EDITOR_GRID_DATA_MODEL::applyDataToFootprint( aRef, aFootprint, nullptr, wxEmptyString );
 
     return footprintModified;
 }

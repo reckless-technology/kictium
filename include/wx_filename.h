@@ -32,8 +32,8 @@
  *       ExpandEnvVarSubstitutions() is not used, logically or wxPATH_NORM_ENV_VARS to
  *       this.
  */
-#define FN_NORMALIZE_FLAGS ( wxPATH_NORM_DOTS | wxPATH_NORM_TILDE | wxPATH_NORM_ABSOLUTE | \
-                             wxPATH_NORM_LONG | wxPATH_NORM_SHORTCUT )
+#define FN_NORMALIZE_FLAGS                                                                                             \
+    ( wxPATH_NORM_DOTS | wxPATH_NORM_TILDE | wxPATH_NORM_ABSOLUTE | wxPATH_NORM_LONG | wxPATH_NORM_SHORTCUT )
 
 /**
  * A wrapper around a wxFileName which is much more performant with a subset of the API.
@@ -97,8 +97,7 @@ public:
      *
      * @return true if the entry resolves to a path inside @a aDestDir.
      */
-    static bool ResolveArchiveEntryPath( const wxString& aDestDir, const wxString& aEntryName,
-                                         wxFileName& aResult );
+    static bool ResolveArchiveEntryPath( const wxString& aDestDir, const wxString& aEntryName, wxFileName& aResult );
 
 private:
     // Write cached values to the wrapped wxFileName.  MUST be called before using m_fn.

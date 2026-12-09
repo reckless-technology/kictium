@@ -28,19 +28,18 @@
 #include "object_2d.h"
 #include "../ray.h"
 #include "filled_circle_2d.h"
-#include <plugins/3dapi/xv3d_types.h>   // SFVEC2F
+#include <plugins/3dapi/xv3d_types.h> // SFVEC2F
 
 class BOARD_ITEM;
 
 class ROUND_SEGMENT_2D : public OBJECT_2D
 {
 public:
-    ROUND_SEGMENT_2D( const SFVEC2F& aStart, const SFVEC2F& aEnd, float aWidth,
-                      const BOARD_ITEM& aBoardItem );
+    ROUND_SEGMENT_2D( const SFVEC2F& aStart, const SFVEC2F& aEnd, float aWidth, const BOARD_ITEM& aBoardItem );
 
     float GetRadius() const { return m_radius; }
     float GetRadiusSquared() const { return m_radius_squared; }
-    float GetWidth()  const { return m_width; }
+    float GetWidth() const { return m_width; }
     float GetLength() const { return m_segment.m_Length; }
 
     const SFVEC2F& GetStart() const { return m_segment.m_Start; }
@@ -48,39 +47,39 @@ public:
     const SFVEC2F& GetEnd_minus_Start() const { return m_segment.m_End_minus_start; }
 
     const SFVEC2F& GetLeftStar() const { return m_leftStart; }
-    const SFVEC2F& GetLeftEnd()  const { return m_leftEnd; }
+    const SFVEC2F& GetLeftEnd() const { return m_leftEnd; }
     const SFVEC2F& GetLeftEnd_minus_Start() const { return m_leftEndMinusStart; }
-    const SFVEC2F& GetLeftDir()  const { return m_leftDir; }
+    const SFVEC2F& GetLeftDir() const { return m_leftDir; }
 
     const SFVEC2F& GetRightStar() const { return m_rightStart; }
-    const SFVEC2F& GetRightEnd()  const { return m_rightEnd; }
+    const SFVEC2F& GetRightEnd() const { return m_rightEnd; }
     const SFVEC2F& GetRightEnd_minus_Start() const { return m_rightEndMinusStart; }
-    const SFVEC2F& GetRightDir()  const { return m_rightDir; }
+    const SFVEC2F& GetRightDir() const { return m_rightDir; }
 
-    bool Overlaps( const BBOX_2D& aBBox ) const override;
-    bool Intersects( const BBOX_2D& aBBox ) const override;
-    bool Intersect( const RAYSEG2D& aSegRay, float* aOutT, SFVEC2F* aNormalOut ) const override;
+    bool                Overlaps( const BBOX_2D& aBBox ) const override;
+    bool                Intersects( const BBOX_2D& aBBox ) const override;
+    bool                Intersect( const RAYSEG2D& aSegRay, float* aOutT, SFVEC2F* aNormalOut ) const override;
     INTERSECTION_RESULT IsBBoxInside( const BBOX_2D& aBBox ) const override;
-    bool IsPointInside( const SFVEC2F& aPoint ) const override;
+    bool                IsPointInside( const SFVEC2F& aPoint ) const override;
 
 private:
     friend class ROUND_SEGMENT;
 
     RAYSEG2D m_segment;
 
-    SFVEC2F  m_leftStart;
-    SFVEC2F  m_leftEnd;
-    SFVEC2F  m_leftEndMinusStart;
-    SFVEC2F  m_leftDir;
+    SFVEC2F m_leftStart;
+    SFVEC2F m_leftEnd;
+    SFVEC2F m_leftEndMinusStart;
+    SFVEC2F m_leftDir;
 
-    SFVEC2F  m_rightStart;
-    SFVEC2F  m_rightEnd;
-    SFVEC2F  m_rightEndMinusStart;
-    SFVEC2F  m_rightDir;
+    SFVEC2F m_rightStart;
+    SFVEC2F m_rightEnd;
+    SFVEC2F m_rightEndMinusStart;
+    SFVEC2F m_rightDir;
 
-    float    m_radius;
-    float    m_radius_squared;
-    float    m_width;
+    float m_radius;
+    float m_radius_squared;
+    float m_width;
 };
 
 static const float s_min_dot = ( FLT_EPSILON * 4.0f * FLT_EPSILON * 4.0f );
@@ -98,7 +97,7 @@ inline bool Is_segment_a_circle( const SFVEC2F& aStart, const SFVEC2F& aEnd )
 
     // This is the same as calc the length squared (without the sqrt)
     // and compare with a small value.
-    return (aStart == aEnd) || ( glm::dot( vec, vec ) <= s_min_dot );
+    return ( aStart == aEnd ) || ( glm::dot( vec, vec ) <= s_min_dot );
 }
 
 #endif // _ROUND_SEGMENT_2D_H_

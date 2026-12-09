@@ -164,7 +164,7 @@ void DRC_RE_BITMAP_OVERLAY_PANEL::PositionFields()
     for( const auto& field : m_fields )
     {
         const DRC_RE_FIELD_POSITION& pos = field->GetPosition();
-        wxControl* ctrl = field->GetControl();
+        wxControl*                   ctrl = field->GetControl();
 
         if( !ctrl )
             continue;
@@ -264,15 +264,15 @@ std::optional<int> DRC_RE_BITMAP_OVERLAY_PANEL::roomBeforeNextField( const DRC_R
 void DRC_RE_BITMAP_OVERLAY_PANEL::PositionLabel( DRC_RE_OVERLAY_FIELD* aField )
 {
     wxStaticText* label = aField->GetLabel();
-    wxControl* ctrl = aField->GetControl();
+    wxControl*    ctrl = aField->GetControl();
 
     if( !label || !ctrl )
         return;
 
     const DRC_RE_FIELD_POSITION& pos = aField->GetPosition();
-    wxPoint ctrlPos = ctrl->GetPosition();
-    wxSize ctrlSize = ctrl->GetSize();
-    wxSize labelSize = label->GetBestSize();
+    wxPoint                      ctrlPos = ctrl->GetPosition();
+    wxSize                       ctrlSize = ctrl->GetSize();
+    wxSize                       labelSize = label->GetBestSize();
 
     wxPoint labelPos;
     int     GAP = FromDIP( LABEL_GAP );
@@ -300,8 +300,7 @@ void DRC_RE_BITMAP_OVERLAY_PANEL::PositionLabel( DRC_RE_OVERLAY_FIELD* aField )
         break;
 
     case LABEL_POSITION::NONE:
-    default:
-        return;
+    default: return;
     }
 
     label->SetPosition( labelPos );
@@ -319,7 +318,7 @@ void DRC_RE_BITMAP_OVERLAY_PANEL::PositionPrefixLabel( DRC_RE_OVERLAY_FIELD* aFi
 
     wxPoint ctrlPos = ctrl->GetPosition();
     wxSize  ctrlSize = ctrl->GetSize();
-    wxSize prefixSize = prefix->GetBestSize();
+    wxSize  prefixSize = prefix->GetBestSize();
 
     int GAP = FromDIP( LABEL_GAP );
 

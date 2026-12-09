@@ -49,14 +49,14 @@ enum class REVISION
  */
 enum class SUPPRESS
 {
-    COMPONENT_REFDES,       ///< Component@\refDes
-    COMPONENT_PACKAGEREF,   ///< Component\@packageRef
-    PINREF_COMPONENTREF,    ///< Pad/PinRef\@componentRef and LogicalNet/PinRef\@componentRef
-    PAD_PADSTACKDEFREF,     ///< Pad\@padstackDefRef, and the PadStackDef elements themselves
-    BOM_REFDES,             ///< Bom/BomItem/RefDes and all its attributes
-    BOM_REFDES_LAYERREF,    ///< Bom/BomItem/RefDes\@layerRef
-    BOM_REFDES_PACKAGEREF,  ///< Bom/BomItem/RefDes\@packageRef
-    BOM_HEADER_STEPREF,     ///< Bom/BomHeader/StepRef
+    COMPONENT_REFDES,      ///< Component@\refDes
+    COMPONENT_PACKAGEREF,  ///< Component\@packageRef
+    PINREF_COMPONENTREF,   ///< Pad/PinRef\@componentRef and LogicalNet/PinRef\@componentRef
+    PAD_PADSTACKDEFREF,    ///< Pad\@padstackDefRef, and the PadStackDef elements themselves
+    BOM_REFDES,            ///< Bom/BomItem/RefDes and all its attributes
+    BOM_REFDES_LAYERREF,   ///< Bom/BomItem/RefDes\@layerRef
+    BOM_REFDES_PACKAGEREF, ///< Bom/BomItem/RefDes\@packageRef
+    BOM_HEADER_STEPREF,    ///< Bom/BomHeader/StepRef
 
     COUNT
 };
@@ -106,8 +106,7 @@ std::optional<SECTION> SectionForBoardLayer( PCB_LAYER_ID aLayer );
  *
  * A conductor layer needs @a aSide to divide the outer copper from the inner copper
  */
-std::optional<SECTION> SectionForLayerFunction( const wxString& aLayerFunction,
-                                                const wxString& aSide = wxEmptyString );
+std::optional<SECTION> SectionForLayerFunction( const wxString& aLayerFunction, const wxString& aSide = wxEmptyString );
 
 /**
  * Compare @a aRequested with Table 4 and give the attributes to remove and the conflicts

@@ -32,7 +32,8 @@
 #include "pns_placement_algo.h"
 #include "pns_meander.h"
 
-namespace PNS {
+namespace PNS
+{
 
 class ROUTER;
 class SHOVE;
@@ -46,7 +47,8 @@ class MEANDER_PLACER_BASE : public PLACEMENT_ALGO
 {
 public:
     /// Result of the length tuning operation
-    enum TUNING_STATUS {
+    enum TUNING_STATUS
+    {
         TOO_SHORT = 0,
         TOO_LONG,
         TUNED
@@ -73,7 +75,7 @@ public:
     bool HasMeanders() const { return m_hasMeanders; }
 
     long long int TuningLengthDelta() const { return TuningLengthResult() - m_baselineLength; }
-    int64_t TuningDelayDelta() const { return TuningDelayResult() - m_baselineDelay; }
+    int64_t       TuningDelayDelta() const { return TuningDelayResult() - m_baselineDelay; }
 
     /**
      * Return the tuning status (too short, too long, etc.) of the trace(s) being tuned.
@@ -113,7 +115,7 @@ public:
      *
      * @param aSettings the settings.
      */
-    virtual void UpdateSettings( const MEANDER_SETTINGS& aSettings);
+    virtual void UpdateSettings( const MEANDER_SETTINGS& aSettings );
 
     /**
      * Checks if it's OK to place the shape aShape (i.e. if it doesn't cause DRC violations
@@ -122,10 +124,7 @@ public:
      * @param aShape the shape to check.
      * @return true if the shape fits.
      */
-    virtual bool CheckFit( MEANDER_SHAPE* aShape [[maybe_unused]] )
-    {
-        return false;
-    }
+    virtual bool CheckFit( MEANDER_SHAPE* aShape [[maybe_unused]] ) { return false; }
 
     virtual const ITEM_SET TunedPath() = 0;
 
@@ -180,7 +179,7 @@ protected:
     int64_t       m_baselineDelay = 0;
     bool          m_hasBaseline = false;
 
-    bool          m_hasMeanders = false;
+    bool m_hasMeanders = false;
 
     /// Active path length at Start().
     long long int m_startPathLength = 0;
@@ -204,12 +203,12 @@ protected:
     /// The current end point.
     VECTOR2I m_currentEnd;
 
-    SOLID*   m_startPad_p;
-    SOLID*   m_endPad_p;
-    SOLID*   m_startPad_n;
-    SOLID*   m_endPad_n;
+    SOLID* m_startPad_p;
+    SOLID* m_endPad_p;
+    SOLID* m_startPad_n;
+    SOLID* m_endPad_n;
 };
 
-}
+} // namespace PNS
 
-#endif    // __PNS_MEANDER_PLACER_BASE_H
+#endif // __PNS_MEANDER_PLACER_BASE_H

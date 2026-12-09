@@ -47,20 +47,17 @@ public:
 private:
     using ITEM_BOX = std::pair<SCH_ITEM*, BOX2I>;
 
-    template< typename T >
-    int selectTarget( const std::vector<ITEM_BOX>& aItems, const std::vector<ITEM_BOX>& aLocked,
-                      T aGetValue );
+    template <typename T>
+    int selectTarget( const std::vector<ITEM_BOX>& aItems, const std::vector<ITEM_BOX>& aLocked, T aGetValue );
 
-    template< typename T >
-    size_t GetSelections( std::vector<ITEM_BOX>& aItemsToAlign, std::vector<ITEM_BOX>& aLockedItems,
-                          T aCompare );
+    template <typename T>
+    size_t GetSelections( std::vector<ITEM_BOX>& aItemsToAlign, std::vector<ITEM_BOX>& aLockedItems, T aCompare );
 
-    void moveItem( SCH_ITEM* aItem, const VECTOR2I& aDelta, SCH_COMMIT& aCommit );
+    void     moveItem( SCH_ITEM* aItem, const VECTOR2I& aDelta, SCH_COMMIT& aCommit );
     VECTOR2I adjustDeltaForGrid( SCH_ITEM* aItem, const VECTOR2I& aDelta );
     void     doAlignCleanup( SCH_COMMIT& aCommit, std::vector<ITEM_BOX>& aItems );
-    void setTransitions() override;
+    void     setTransitions() override;
 
 private:
     CONDITIONAL_MENU* m_alignMenu;
 };
-

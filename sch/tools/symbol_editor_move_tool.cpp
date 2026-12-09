@@ -49,29 +49,28 @@ bool SYMBOL_EDITOR_MOVE_TOOL::Init()
     //
     CONDITIONAL_MENU& selToolMenu = m_selectionTool->GetToolMenu().GetMenu();
 
-    auto canMove =
-            [&]( const SELECTION& sel )
+    auto canMove = [&]( const SELECTION& sel )
+    {
+        SYMBOL_EDIT_FRAME* editor = static_cast<SYMBOL_EDIT_FRAME*>( m_frame );
+        wxCHECK( editor, false );
+
+        if( !editor->IsSymbolEditable() )
+            return false;
+
+        if( editor->IsSymbolAlias() )
+        {
+            for( EDA_ITEM* item : sel )
             {
-                SYMBOL_EDIT_FRAME* editor = static_cast<SYMBOL_EDIT_FRAME*>( m_frame );
-                wxCHECK( editor, false );
-
-                if( !editor->IsSymbolEditable() )
+                if( item->Type() != SCH_FIELD_T )
                     return false;
+            }
+        }
 
-                if( editor->IsSymbolAlias() )
-                {
-                    for( EDA_ITEM* item : sel )
-                    {
-                        if( item->Type() != SCH_FIELD_T )
-                            return false;
-                    }
-                }
+        return true;
+    };
 
-                return true;
-            };
-
-    selToolMenu.AddItem( SCH_ACTIONS::move,         canMove && SCH_CONDITIONS::IdleSelection, 150 );
-    selToolMenu.AddItem( SCH_ACTIONS::alignToGrid,  canMove && SCH_CONDITIONS::IdleSelection, 150 );
+    selToolMenu.AddItem( SCH_ACTIONS::move, canMove && SCH_CONDITIONS::IdleSelection, 150 );
+    selToolMenu.AddItem( SCH_ACTIONS::alignToGrid, canMove && SCH_CONDITIONS::IdleSelection, 150 );
 
     return true;
 }
@@ -154,7 +153,12 @@ bool SYMBOL_EDITOR_MOVE_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, SCH_COM
     VECTOR2I    moveOffset;
 
     // Axis locking for arrow key movement
-    enum class AXIS_LOCK { NONE, HORIZONTAL, VERTICAL };
+    enum class AXIS_LOCK
+    {
+        NONE,
+        HORIZONTAL,
+        VERTICAL
+    };
     AXIS_LOCK axisLock = AXIS_LOCK::NONE;
     long      lastArrowKeyAction = 0;
 
@@ -169,14 +173,12 @@ bool SYMBOL_EDITOR_MOVE_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, SCH_COM
         grid.SetSnap( !evt->Modifier( MD_SHIFT ) );
         grid.SetUseGrid( getView()->GetGAL()->GetGridSnapping() && !evt->DisableGridSnapping() );
 
-        if( evt->IsAction( &SCH_ACTIONS::move )
-                || evt->IsMotion()
-                || evt->IsDrag( BUT_LEFT )
-                || evt->IsAction( &ACTIONS::refreshPreview ) )
+        if( evt->IsAction( &SCH_ACTIONS::move ) || evt->IsMotion() || evt->IsDrag( BUT_LEFT )
+            || evt->IsAction( &ACTIONS::refreshPreview ) )
         {
             GRID_HELPER_GRIDS snapLayer = grid.GetSelectionGrid( selection );
 
-            if( !m_moveInProgress )    // Prepare to start moving/dragging
+            if( !m_moveInProgress ) // Prepare to start moving/dragging
             {
                 SCH_ITEM* lib_item = static_cast<SCH_ITEM*>( selection.Front() );
 
@@ -192,7 +194,7 @@ bool SYMBOL_EDITOR_MOVE_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, SCH_COM
                     {
                         lib_item = static_cast<SCH_ITEM*>( sel_item );
 
-                        if(  lib_item->Type() == SCH_PIN_T )
+                        if( lib_item->Type() == SCH_PIN_T )
                         {
                             SCH_PIN*          cur_pin = static_cast<SCH_PIN*>( lib_item );
                             LIB_SYMBOL*       symbol = m_frame->GetCurSymbol();
@@ -202,12 +204,10 @@ bool SYMBOL_EDITOR_MOVE_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, SCH_COM
 
                             for( SCH_PIN* pin : symbol->GetGraphicalPins( ALL_UNITS, ALL_BODY_STYLES ) )
                             {
-                                if( !got_unit[pin->GetUnit()]
-                                        && pin->GetPosition() == cur_pin->GetPosition()
-                                        && pin->GetOrientation() == cur_pin->GetOrientation()
-                                        && pin->GetBodyStyle() == cur_pin->GetBodyStyle()
-                                        && pin->GetType() == cur_pin->GetType()
-                                        && pin->GetName() == cur_pin->GetName()  )
+                                if( !got_unit[pin->GetUnit()] && pin->GetPosition() == cur_pin->GetPosition()
+                                    && pin->GetOrientation() == cur_pin->GetOrientation()
+                                    && pin->GetBodyStyle() == cur_pin->GetBodyStyle()
+                                    && pin->GetType() == cur_pin->GetType() && pin->GetName() == cur_pin->GetName() )
                                 {
                                     if( sync_pins.insert( pin ).second )
                                         got_unit[pin->GetUnit()] = true;
@@ -282,10 +282,11 @@ bool SYMBOL_EDITOR_MOVE_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, SCH_COM
             // We need to bypass refreshPreview action here because it is triggered by the move,
             // so we were getting double-key events that toggled the axis locking if you
             // pressed them in a certain order.
-            if( controls->GetSettings().m_lastKeyboardCursorPositionValid && !evt->IsAction( &ACTIONS::refreshPreview ) )
+            if( controls->GetSettings().m_lastKeyboardCursorPositionValid
+                && !evt->IsAction( &ACTIONS::refreshPreview ) )
             {
                 VECTOR2I keyboardPos( controls->GetSettings().m_lastKeyboardCursorPosition );
-                long action = controls->GetSettings().m_lastKeyboardCursorCommand;
+                long     action = controls->GetSettings().m_lastKeyboardCursorCommand;
 
                 grid.SetSnap( false );
                 m_cursor = grid.Align( keyboardPos, snapLayer );
@@ -296,8 +297,8 @@ bool SYMBOL_EDITOR_MOVE_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, SCH_COM
                     if( axisLock == AXIS_LOCK::HORIZONTAL )
                     {
                         // Check if opposite horizontal key pressed to unlock
-                        if( ( lastArrowKeyAction == ACTIONS::CURSOR_LEFT && action == ACTIONS::CURSOR_RIGHT ) ||
-                            ( lastArrowKeyAction == ACTIONS::CURSOR_RIGHT && action == ACTIONS::CURSOR_LEFT ) )
+                        if( ( lastArrowKeyAction == ACTIONS::CURSOR_LEFT && action == ACTIONS::CURSOR_RIGHT )
+                            || ( lastArrowKeyAction == ACTIONS::CURSOR_RIGHT && action == ACTIONS::CURSOR_LEFT ) )
                         {
                             axisLock = AXIS_LOCK::NONE;
                         }
@@ -313,8 +314,8 @@ bool SYMBOL_EDITOR_MOVE_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, SCH_COM
                     if( axisLock == AXIS_LOCK::VERTICAL )
                     {
                         // Check if opposite vertical key pressed to unlock
-                        if( ( lastArrowKeyAction == ACTIONS::CURSOR_UP && action == ACTIONS::CURSOR_DOWN ) ||
-                            ( lastArrowKeyAction == ACTIONS::CURSOR_DOWN && action == ACTIONS::CURSOR_UP ) )
+                        if( ( lastArrowKeyAction == ACTIONS::CURSOR_UP && action == ACTIONS::CURSOR_DOWN )
+                            || ( lastArrowKeyAction == ACTIONS::CURSOR_DOWN && action == ACTIONS::CURSOR_UP ) )
                         {
                             axisLock = AXIS_LOCK::NONE;
                         }
@@ -331,7 +332,7 @@ bool SYMBOL_EDITOR_MOVE_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, SCH_COM
             else
             {
                 m_cursor = grid.ResolveSnap( controls->GetCursorPosition( false ), snapLayer, selection, prevPos )
-                                .position;
+                                   .position;
             }
 
             if( axisLock == AXIS_LOCK::HORIZONTAL )
@@ -393,11 +394,8 @@ bool SYMBOL_EDITOR_MOVE_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, SCH_COM
         //------------------------------------------------------------------------
         // Handle drop
         //
-        else if( evt->IsMouseUp( BUT_LEFT )
-                || evt->IsClick( BUT_LEFT )
-                || evt->IsAction( &ACTIONS::cursorClick )
-                || evt->IsDblClick( BUT_LEFT )
-                || evt->IsAction( &ACTIONS::cursorDblClick ) )
+        else if( evt->IsMouseUp( BUT_LEFT ) || evt->IsClick( BUT_LEFT ) || evt->IsAction( &ACTIONS::cursorClick )
+                 || evt->IsDblClick( BUT_LEFT ) || evt->IsAction( &ACTIONS::cursorDblClick ) )
         {
             if( selection.GetSize() == 1 && selection.Front()->Type() == SCH_PIN_T )
             {
@@ -433,7 +431,7 @@ bool SYMBOL_EDITOR_MOVE_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, SCH_COM
             evt->SetPassEvent();
         }
 
-    } while( ( evt = Wait() ) );  // Assignment intentional; not equality test
+    } while( ( evt = Wait() ) ); // Assignment intentional; not equality test
 
     // A shutdown abandons the move rather than committing it
     if( !evt )
@@ -459,7 +457,7 @@ bool SYMBOL_EDITOR_MOVE_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, SCH_COM
 
 int SYMBOL_EDITOR_MOVE_TOOL::AlignElements( const TOOL_EVENT& aEvent [[maybe_unused]] )
 {
-    EE_GRID_HELPER grid( m_toolMgr);
+    EE_GRID_HELPER grid( m_toolMgr );
     SCH_SELECTION& selection = m_selectionTool->RequestSelection();
     SCH_COMMIT     commit( m_toolMgr );
 
@@ -481,7 +479,7 @@ int SYMBOL_EDITOR_MOVE_TOOL::AlignElements( const TOOL_EVENT& aEvent [[maybe_unu
             int pinGrid;
 
             if( pin->GetOrientation() == PIN_ORIENTATION::PIN_LEFT
-                    || pin->GetOrientation() == PIN_ORIENTATION::PIN_RIGHT )
+                || pin->GetOrientation() == PIN_ORIENTATION::PIN_RIGHT )
             {
                 pinGrid = KiROUND( grid.GetGridSize( grid.GetItemGrid( item ) ).x );
             }
@@ -513,6 +511,6 @@ void SYMBOL_EDITOR_MOVE_TOOL::moveItem( EDA_ITEM* aItem, const VECTOR2I& aDelta 
 
 void SYMBOL_EDITOR_MOVE_TOOL::setTransitions()
 {
-    Go( &SYMBOL_EDITOR_MOVE_TOOL::Main,               SCH_ACTIONS::move.MakeEvent() );
-    Go( &SYMBOL_EDITOR_MOVE_TOOL::AlignElements,      SCH_ACTIONS::alignToGrid.MakeEvent() );
+    Go( &SYMBOL_EDITOR_MOVE_TOOL::Main, SCH_ACTIONS::move.MakeEvent() );
+    Go( &SYMBOL_EDITOR_MOVE_TOOL::AlignElements, SCH_ACTIONS::alignToGrid.MakeEvent() );
 }

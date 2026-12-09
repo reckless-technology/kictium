@@ -204,12 +204,12 @@ bool DIALOG_BARCODE_PROPERTIES::TransferDataToWindow()
     // Barcode type
     switch( m_dummyBarcode->GetKind() )
     {
-    case BARCODE_T::CODE_39:       m_barcode->SetSelection( 0 ); break;
-    case BARCODE_T::CODE_128:      m_barcode->SetSelection( 1 ); break;
-    case BARCODE_T::DATA_MATRIX:   m_barcode->SetSelection( 2 ); break;
-    case BARCODE_T::QR_CODE:       m_barcode->SetSelection( 3 ); break;
+    case BARCODE_T::CODE_39: m_barcode->SetSelection( 0 ); break;
+    case BARCODE_T::CODE_128: m_barcode->SetSelection( 1 ); break;
+    case BARCODE_T::DATA_MATRIX: m_barcode->SetSelection( 2 ); break;
+    case BARCODE_T::QR_CODE: m_barcode->SetSelection( 3 ); break;
     case BARCODE_T::MICRO_QR_CODE: m_barcode->SetSelection( 4 ); break;
-    default:                       m_barcode->SetSelection( 0 ); break;
+    default: m_barcode->SetSelection( 0 ); break;
     }
 
     // Error correction level
@@ -219,7 +219,7 @@ bool DIALOG_BARCODE_PROPERTIES::TransferDataToWindow()
     case BARCODE_ECC_T::M: m_errorCorrection->SetSelection( 1 ); break;
     case BARCODE_ECC_T::Q: m_errorCorrection->SetSelection( 2 ); break;
     case BARCODE_ECC_T::H: m_errorCorrection->SetSelection( 3 ); break;
-    default:               m_errorCorrection->SetSelection( 0 ); break;
+    default: m_errorCorrection->SetSelection( 0 ); break;
     }
 
     // Now all widgets have the size fixed, call finishDialogSettings
@@ -292,20 +292,20 @@ bool DIALOG_BARCODE_PROPERTIES::transferDataToBarcode( PCB_BARCODE* aBarcode )
     // Barcode kind
     switch( m_barcode->GetSelection() )
     {
-    case 0:  aBarcode->SetKind( BARCODE_T::CODE_39 );       break;
-    case 1:  aBarcode->SetKind( BARCODE_T::CODE_128 );      break;
-    case 2:  aBarcode->SetKind( BARCODE_T::DATA_MATRIX );   break;
-    case 3:  aBarcode->SetKind( BARCODE_T::QR_CODE );       break;
-    case 4:  aBarcode->SetKind( BARCODE_T::MICRO_QR_CODE ); break;
-    default: aBarcode->SetKind( BARCODE_T::QR_CODE );       break;
+    case 0: aBarcode->SetKind( BARCODE_T::CODE_39 ); break;
+    case 1: aBarcode->SetKind( BARCODE_T::CODE_128 ); break;
+    case 2: aBarcode->SetKind( BARCODE_T::DATA_MATRIX ); break;
+    case 3: aBarcode->SetKind( BARCODE_T::QR_CODE ); break;
+    case 4: aBarcode->SetKind( BARCODE_T::MICRO_QR_CODE ); break;
+    default: aBarcode->SetKind( BARCODE_T::QR_CODE ); break;
     }
 
     switch( m_errorCorrection->GetSelection() )
     {
-    case 0:  aBarcode->SetErrorCorrection( BARCODE_ECC_T::L ); break;
-    case 1:  aBarcode->SetErrorCorrection( BARCODE_ECC_T::M ); break;
-    case 2:  aBarcode->SetErrorCorrection( BARCODE_ECC_T::Q ); break;
-    case 3:  aBarcode->SetErrorCorrection( BARCODE_ECC_T::H ); break;
+    case 0: aBarcode->SetErrorCorrection( BARCODE_ECC_T::L ); break;
+    case 1: aBarcode->SetErrorCorrection( BARCODE_ECC_T::M ); break;
+    case 2: aBarcode->SetErrorCorrection( BARCODE_ECC_T::Q ); break;
+    case 3: aBarcode->SetErrorCorrection( BARCODE_ECC_T::H ); break;
     default: aBarcode->SetErrorCorrection( BARCODE_ECC_T::L ); break;
     }
 

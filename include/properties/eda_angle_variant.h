@@ -47,7 +47,7 @@ public:
 
     const EDA_ANGLE& Angle() { return m_angle; }
 
-    void SetAngle( const EDA_ANGLE& aAngle ) { m_angle = aAngle;  }
+    void SetAngle( const EDA_ANGLE& aAngle ) { m_angle = aAngle; }
 
 protected:
     EDA_ANGLE m_angle;

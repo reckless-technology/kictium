@@ -25,7 +25,7 @@
 #include <fmt/format.h>
 
 #include <ki_exception.h>
-#include <macros.h>     // TO_UTF8()
+#include <macros.h> // TO_UTF8()
 #include <lib_id.h>
 #include <name_validation.h>
 
@@ -77,7 +77,7 @@ int LIB_ID::Parse( const UTF8& aId, bool aFix )
         if( offset > -1 )
             return offset;
 
-        ++partNdx;  // skip ':'
+        ++partNdx; // skip ':'
     }
     else
     {
@@ -131,7 +131,7 @@ int LIB_ID::SetLibItemName( const UTF8& aLibItemName )
 
 UTF8 LIB_ID::Format() const
 {
-    UTF8    ret;
+    UTF8 ret;
 
     if( m_libraryName.size() )
     {
@@ -147,8 +147,8 @@ UTF8 LIB_ID::Format() const
 
 UTF8 LIB_ID::Format( const UTF8& aLibraryName, const UTF8& aLibItemName )
 {
-    UTF8    ret;
-    int     offset;
+    UTF8 ret;
+    int  offset;
 
     if( aLibraryName.size() )
     {
@@ -157,8 +157,7 @@ UTF8 LIB_ID::Format( const UTF8& aLibraryName, const UTF8& aLibItemName )
         if( offset != -1 )
         {
             THROW_PARSE_ERROR( _( "Illegal character found in library nickname" ),
-                               wxString::FromUTF8( aLibraryName.c_str() ), aLibraryName.c_str(),
-                               0, offset );
+                               wxString::FromUTF8( aLibraryName.c_str() ), aLibraryName.c_str(), 0, offset );
         }
 
         ret += aLibraryName;
@@ -247,14 +246,11 @@ bool LIB_ID::isLegalLibraryNameChar( unsigned aUniChar )
     switch( aUniChar )
     {
     case '\\':
-    case ':':
-        return false;
+    case ':': return false;
 
-    case ' ':
-        return space_allowed;
+    case ' ': return space_allowed;
 
-    default:
-        return true;
+    default: return true;
     }
 }
 

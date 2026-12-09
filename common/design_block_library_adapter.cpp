@@ -101,7 +101,7 @@ IO_BASE* DESIGN_BLOCK_LIBRARY_ADAPTER::plugin( const LIB_DATA* aRow )
 
 void DESIGN_BLOCK_LIBRARY_ADAPTER::enumerateLibrary( LIB_DATA* aLib, const wxString& aUri )
 {
-    wxArrayString dummyList;
+    wxArrayString               dummyList;
     std::map<std::string, UTF8> options = aLib->row->GetOptionsMap();
     dbplugin( aLib )->DesignBlockEnumerate( dummyList, aUri, false, &options );
 }
@@ -135,8 +135,7 @@ std::optional<LIB_STATUS> DESIGN_BLOCK_LIBRARY_ADAPTER::LoadOne( const wxString&
     if( result.has_value() )
         return LoadOne( *result );
 
-    return LIB_STATUS{ .load_status = LOAD_STATUS::LOAD_ERROR,
-                       .error = LIBRARY_ERROR( { result.error() } ) };
+    return LIB_STATUS{ .load_status = LOAD_STATUS::LOAD_ERROR, .error = LIBRARY_ERROR( { result.error() } ) };
 }
 
 
@@ -149,9 +148,9 @@ std::vector<DESIGN_BLOCK*> DESIGN_BLOCK_LIBRARY_ADAPTER::GetDesignBlocks( const 
     if( !maybeLib )
         return blocks;
 
-    const LIB_DATA* lib = *maybeLib;
+    const LIB_DATA*             lib = *maybeLib;
     std::map<std::string, UTF8> options = lib->row->GetOptionsMap();
-    wxArrayString blockNames;
+    wxArrayString               blockNames;
 
     try
     {
@@ -181,12 +180,12 @@ std::vector<DESIGN_BLOCK*> DESIGN_BLOCK_LIBRARY_ADAPTER::GetDesignBlocks( const 
 std::vector<wxString> DESIGN_BLOCK_LIBRARY_ADAPTER::GetDesignBlockNames( const wxString& aNickname )
 {
     // TODO(JE) can we kill wxArrayString in internal API?
-    wxArrayString namesAS;
+    wxArrayString         namesAS;
     std::vector<wxString> names;
 
     if( std::optional<const LIB_DATA*> maybeLib = fetchIfLoaded( aNickname ) )
     {
-        const LIB_DATA* lib = *maybeLib;
+        const LIB_DATA*             lib = *maybeLib;
         std::map<std::string, UTF8> options = lib->row->GetOptionsMap();
 
         dbplugin( lib )->DesignBlockEnumerate( namesAS, getUri( lib->row ), true, &options );
@@ -328,11 +327,11 @@ bool DESIGN_BLOCK_LIBRARY_ADAPTER::DesignBlockExists( const wxString& aNickname,
 
 
 const DESIGN_BLOCK* DESIGN_BLOCK_LIBRARY_ADAPTER::GetEnumeratedDesignBlock( const wxString& aNickname,
-        const wxString& aDesignBlockName )
+                                                                            const wxString& aDesignBlockName )
 {
     if( std::optional<const LIB_DATA*> maybeLib = fetchIfLoaded( aNickname ) )
     {
-        const LIB_DATA* lib = *maybeLib;
+        const LIB_DATA*             lib = *maybeLib;
         std::map<std::string, UTF8> options = lib->row->GetOptionsMap();
 
         return dbplugin( lib )->GetEnumeratedDesignBlock( getUri( lib->row ), aDesignBlockName, &options );
@@ -342,13 +341,13 @@ const DESIGN_BLOCK* DESIGN_BLOCK_LIBRARY_ADAPTER::GetEnumeratedDesignBlock( cons
 }
 
 
-DESIGN_BLOCK_LIBRARY_ADAPTER::SAVE_T DESIGN_BLOCK_LIBRARY_ADAPTER::SaveDesignBlock( const wxString& aNickname,
+DESIGN_BLOCK_LIBRARY_ADAPTER::SAVE_T DESIGN_BLOCK_LIBRARY_ADAPTER::SaveDesignBlock( const wxString&     aNickname,
                                                                                     const DESIGN_BLOCK* aDesignBlock,
-                                                                                    bool aOverwrite )
+                                                                                    bool                aOverwrite )
 {
     if( std::optional<const LIB_DATA*> maybeLib = fetchIfLoaded( aNickname ) )
     {
-        const LIB_DATA* lib = *maybeLib;
+        const LIB_DATA*             lib = *maybeLib;
         std::map<std::string, UTF8> options = lib->row->GetOptionsMap();
 
         if( !aOverwrite && dbplugin( lib )->DesignBlockExists( getUri( lib->row ), aDesignBlock->GetName(), &options ) )
@@ -362,12 +361,11 @@ DESIGN_BLOCK_LIBRARY_ADAPTER::SAVE_T DESIGN_BLOCK_LIBRARY_ADAPTER::SaveDesignBlo
 }
 
 
-void DESIGN_BLOCK_LIBRARY_ADAPTER::DeleteDesignBlock( const wxString& aNickname,
-                                                      const wxString& aDesignBlockName )
+void DESIGN_BLOCK_LIBRARY_ADAPTER::DeleteDesignBlock( const wxString& aNickname, const wxString& aDesignBlockName )
 {
     if( std::optional<const LIB_DATA*> maybeLib = fetchIfLoaded( aNickname ) )
     {
-        const LIB_DATA* lib = *maybeLib;
+        const LIB_DATA*             lib = *maybeLib;
         std::map<std::string, UTF8> options = lib->row->GetOptionsMap();
         return dbplugin( lib )->DesignBlockDelete( getUri( lib->row ), aDesignBlockName, &options );
     }

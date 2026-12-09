@@ -38,7 +38,8 @@
 #include "pl_editor_settings.h"
 
 
-namespace PGE {
+namespace PGE
+{
 
 static struct IFACE : public KIFACE_BASE, public UNITS_PROVIDER
 {
@@ -47,7 +48,8 @@ static struct IFACE : public KIFACE_BASE, public UNITS_PROVIDER
     IFACE( const char* aName, KIWAY::FACE_T aType ) :
             KIFACE_BASE( aName, aType ),
             UNITS_PROVIDER( drawSheetIUScale, EDA_UNITS::MM )
-    {}
+    {
+    }
 
     bool OnKifaceStart( PGM_BASE* aProgram, int aCtlBits, KIWAY* aKiway ) override;
 
@@ -58,8 +60,7 @@ static struct IFACE : public KIFACE_BASE, public UNITS_PROVIDER
     {
         switch( aClassId )
         {
-        case FRAME_PL_EDITOR:
-            return new PL_EDITOR_FRAME( aKiway, aParent );
+        case FRAME_PL_EDITOR: return new PL_EDITOR_FRAME( aKiway, aParent );
 
         case PANEL_DS_DISPLAY_OPTIONS:
             return new PANEL_PL_EDITOR_DISPLAY_OPTIONS( aParent, GetAppSettings<PL_EDITOR_SETTINGS>( "dws" ) );
@@ -78,13 +79,12 @@ static struct IFACE : public KIFACE_BASE, public UNITS_PROVIDER
         case PANEL_DS_SNAPPING:
             return CreateSnappingPanel( aParent, GetAppSettings<PL_EDITOR_SETTINGS>( "dws" ), FRAME_PL_EDITOR );
 
-        case PANEL_DS_COLORS:
-            return new PANEL_PL_EDITOR_COLOR_SETTINGS( aParent );
+        case PANEL_DS_COLORS: return new PANEL_PL_EDITOR_COLOR_SETTINGS( aParent );
 
         case PANEL_DS_TOOLBARS:
         {
             APP_SETTINGS_BASE* cfg = GetAppSettings<PL_EDITOR_SETTINGS>( "dws" );
-            TOOLBAR_SETTINGS*  tb  = GetToolbarSettings<PL_EDITOR_TOOLBAR_SETTINGS>( "pl_editor-toolbars" );
+            TOOLBAR_SETTINGS*  tb = GetToolbarSettings<PL_EDITOR_TOOLBAR_SETTINGS>( "pl_editor-toolbars" );
 
             std::vector<TOOL_ACTION*>            actions;
             std::vector<ACTION_TOOLBAR_CONTROL*> controls;
@@ -98,8 +98,7 @@ static struct IFACE : public KIFACE_BASE, public UNITS_PROVIDER
             return new PANEL_TOOLBAR_CUSTOMIZATION( aParent, cfg, tb, FRAME_PL_EDITOR, actions, controls );
         }
 
-        default:
-            ;
+        default:;
         }
 
         return nullptr;
@@ -115,10 +114,7 @@ static struct IFACE : public KIFACE_BASE, public UNITS_PROVIDER
      * @param aDataId identifies which object you want the address of.
      * @return the object requested and must be cast into the know type.
      */
-    void* IfaceOrAddress( int aDataId [[maybe_unused]] ) override
-    {
-        return nullptr;
-    }
+    void* IfaceOrAddress( int aDataId [[maybe_unused]] ) override { return nullptr; }
 
     /**
      * Saving a file under a different name is delegated to the various KIFACEs because
@@ -126,23 +122,27 @@ static struct IFACE : public KIFACE_BASE, public UNITS_PROVIDER
      * paths in them that need updating).
      */
     void SaveFileAs( const wxString& aProjectBasePath, const wxString& aSrcProjectName,
-                     const wxString& aNewProjectBasePath, const wxString& aNewProjectName,
-                     const wxString& aSrcFilePath, wxString& aErrors ) override;
+                     const wxString& aNewProjectBasePath, const wxString& aNewProjectName, const wxString& aSrcFilePath,
+                     wxString& aErrors ) override;
 
 } kiface( "pl_editor", KIWAY::FACE_PL_EDITOR );
 
-} // namespace
+} // namespace PGE
 
 
 using namespace PGE;
 
 
-KIFACE_BASE& Kiface() { return kiface; }
+KIFACE_BASE& Kiface()
+{
+    return kiface;
+}
 
 
 // KIFACE_GETTER's actual spelling is a substitution macro found in kiway.h.
 // KIFACE_GETTER will not have name mangling due to declaration in kiway.h.
-KIFACE_API KIFACE* KIFACE_GETTER(  int* aKIFACEversion [[maybe_unused]], int aKiwayVersion [[maybe_unused]], PGM_BASE* aProgram [[maybe_unused]] )
+KIFACE_API KIFACE* KIFACE_GETTER( int* aKIFACEversion [[maybe_unused]], int aKiwayVersion [[maybe_unused]],
+                                  PGM_BASE* aProgram [[maybe_unused]] )
 {
     return &kiface;
 }
@@ -189,4 +189,3 @@ void IFACE::SaveFileAs( const wxString& aProjectBasePath, const wxString& aSrcPr
         wxFAIL_MSG( "Unexpected filetype for Pcbnew::SaveFileAs()" );
     }
 }
-

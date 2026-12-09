@@ -34,14 +34,14 @@ public:
     using ORIGIN_TRANSFORMS::ToDisplay;
 
     virtual long long int ToDisplay( long long int aValue, COORD_TYPES_T aCoordType ) const override;
-    virtual double ToDisplay( double aValue, COORD_TYPES_T aCoordType ) const override;
-    virtual double ToDisplay( const EDA_ANGLE& aValue, COORD_TYPES_T aCoordType ) const override;
+    virtual double        ToDisplay( double aValue, COORD_TYPES_T aCoordType ) const override;
+    virtual double        ToDisplay( const EDA_ANGLE& aValue, COORD_TYPES_T aCoordType ) const override;
 
     using ORIGIN_TRANSFORMS::FromDisplay;
 
     virtual long long int FromDisplay( long long int aValue, COORD_TYPES_T aCoordType ) const override;
-    virtual double FromDisplay( double aValue, COORD_TYPES_T aCoordType ) const override;
-    virtual EDA_ANGLE FromDisplay( const EDA_ANGLE& aValue, COORD_TYPES_T aCoordType ) const override;
+    virtual double        FromDisplay( double aValue, COORD_TYPES_T aCoordType ) const override;
+    virtual EDA_ANGLE     FromDisplay( const EDA_ANGLE& aValue, COORD_TYPES_T aCoordType ) const override;
 
     // =============== Single-axis Relative Transforms ===============
 
@@ -52,7 +52,7 @@ public:
      * @param aInternalValue a point referenced to the internal origin
      * @returns the point re-referenced to the user-selected display origin
      */
-    template<typename T>
+    template <typename T>
     T ToDisplayRelX( T aInternalValue ) const
     {
         return ORIGIN_TRANSFORMS::ToDisplayRel( aInternalValue, invertXAxis() );
@@ -65,7 +65,7 @@ public:
      * @param aInternalValue a point referenced to the user-selected display origin
      * @returns the point re-referenced to the internal origin
      */
-    template<typename T>
+    template <typename T>
     T ToDisplayRelY( T aInternalValue ) const
     {
         return ORIGIN_TRANSFORMS::ToDisplayRel( aInternalValue, invertYAxis() );
@@ -81,7 +81,7 @@ public:
      * @param aDisplayValue a delta referenced to the internal origin
      * @returns the delta re-referenced to the user-selected display origin
      */
-    template<typename T>
+    template <typename T>
     T FromDisplayRelX( T aDisplayValue ) const
     {
         return ORIGIN_TRANSFORMS::FromDisplayRel( aDisplayValue, invertXAxis() );
@@ -97,7 +97,7 @@ public:
      * @param aDisplayValue a delta referenced to the user-selected display origin
      * @returns the delta re-referenced to the internal origin
      */
-    template<typename T>
+    template <typename T>
     T FromDisplayRelY( T aDisplayValue ) const
     {
         return ORIGIN_TRANSFORMS::FromDisplayRel( aDisplayValue, invertYAxis() );
@@ -106,25 +106,25 @@ public:
 
     // =============== Single-axis Absolute Transforms ===============
 
-    template<typename T>
+    template <typename T>
     T ToDisplayAbsX( T aInternalValue ) const
     {
         return ORIGIN_TRANSFORMS::ToDisplayAbs( aInternalValue, getUserXOrigin(), invertXAxis() );
     }
 
-    template<typename T>
+    template <typename T>
     T ToDisplayAbsY( T aInternalValue ) const
     {
         return ORIGIN_TRANSFORMS::ToDisplayAbs( aInternalValue, getUserYOrigin(), invertYAxis() );
     }
 
-    template<typename T>
+    template <typename T>
     T FromDisplayAbsX( T aDisplayValue ) const
     {
         return ORIGIN_TRANSFORMS::FromDisplayAbs( aDisplayValue, getUserXOrigin(), invertXAxis() );
     }
 
-    template<typename T>
+    template <typename T>
     T FromDisplayAbsY( T aDisplayValue ) const
     {
         return ORIGIN_TRANSFORMS::FromDisplayAbs( aDisplayValue, getUserYOrigin(), invertYAxis() );
@@ -133,7 +133,7 @@ public:
 
     // =============== Two-axis Transforms ===============
 
-    template<typename T>
+    template <typename T>
     T ToDisplayAbs( T aInternalValue ) const
     {
         T displayValue;
@@ -144,7 +144,7 @@ public:
         return displayValue;
     }
 
-    template<typename T>
+    template <typename T>
     T FromDisplayAbs( T aDisplayValue ) const
     {
         T internalValue;
@@ -155,7 +155,7 @@ public:
         return internalValue;
     }
 
-    template<typename T>
+    template <typename T>
     T ToDisplayRel( T aInternalValue ) const
     {
         T displayValue;
@@ -166,7 +166,7 @@ public:
         return displayValue;
     }
 
-    template<typename T>
+    template <typename T>
     T FromDisplayRel( T aDisplayValue ) const
     {
         T internalValue;

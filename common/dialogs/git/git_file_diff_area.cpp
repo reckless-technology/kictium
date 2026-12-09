@@ -48,9 +48,8 @@ namespace
 // Where to open the before and after canvases: on the first change, padded to a readable size.
 std::optional<BOX2I> firstChangeBox( const KICAD_DIFF::DIFF_SCENE& aScene, KICAD_DIFF::DOC_KIND aKind )
 {
-    for( const std::vector<KICAD_DIFF::SCENE_SHAPE>* shapes : { &aScene.modifiedShapes,
-                                                                &aScene.addedShapes,
-                                                                &aScene.removedShapes } )
+    for( const std::vector<KICAD_DIFF::SCENE_SHAPE>* shapes :
+         { &aScene.modifiedShapes, &aScene.addedShapes, &aScene.removedShapes } )
     {
         if( shapes->empty() )
             continue;
@@ -109,8 +108,8 @@ GIT_FILE_DIFF_AREA::GIT_FILE_DIFF_AREA( wxWindow* aParent, EDA_BASE_FRAME* aFram
 
     // One of these shows at a time: a note, the two drawings, or the line diff.
     m_note = new wxStaticText( this, wxID_ANY, wxEmptyString );
-    m_canvasSplitter = new wxSplitterWindow( this, wxID_ANY, wxDefaultPosition, wxDefaultSize,
-                                             wxSP_LIVE_UPDATE | wxSP_3DSASH );
+    m_canvasSplitter =
+            new wxSplitterWindow( this, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxSP_LIVE_UPDATE | wxSP_3DSASH );
     m_canvasSplitter->SetMinimumPaneSize( FromDIP( 60 ) );
     m_canvasSplitter->SetSashGravity( 0.5 );
     m_textDiff = new wxStyledTextCtrl( this, wxID_ANY );
@@ -119,9 +118,9 @@ GIT_FILE_DIFF_AREA::GIT_FILE_DIFF_AREA( wxWindow* aParent, EDA_BASE_FRAME* aFram
     KICAD_DIFF::DIFF_COLOR_THEME theme;
     m_legend = new wxBoxSizer( wxHORIZONTAL );
 
-    for( const auto& [colour, label] : { std::make_pair( theme.added, _( "Added" ) ),
-                                         std::make_pair( theme.removed, _( "Removed" ) ),
-                                         std::make_pair( theme.modified, _( "Modified" ) ) } )
+    for( const auto& [colour, label] :
+         { std::make_pair( theme.added, _( "Added" ) ), std::make_pair( theme.removed, _( "Removed" ) ),
+           std::make_pair( theme.modified, _( "Modified" ) ) } )
     {
         wxPanel* swatch = new wxPanel( this, wxID_ANY, wxDefaultPosition, FromDIP( wxSize( 12, 12 ) ) );
         swatch->SetBackgroundColour( colour.ToColour() );
@@ -255,9 +254,8 @@ void GIT_FILE_DIFF_AREA::showTextDiff( const std::vector<KIGIT::TEXT_DIFF_LINE>&
 }
 
 
-bool GIT_FILE_DIFF_AREA::showDrawingDiff( KICAD_DIFF::DOC_KIND aKind, const wxString& aBefore,
-                                          const wxString& aAfter, const wxString& aBeforeLabel,
-                                          const wxString& aAfterLabel )
+bool GIT_FILE_DIFF_AREA::showDrawingDiff( KICAD_DIFF::DOC_KIND aKind, const wxString& aBefore, const wxString& aAfter,
+                                          const wxString& aBeforeLabel, const wxString& aAfterLabel )
 {
     ensureCanvases();
 
@@ -267,8 +265,8 @@ bool GIT_FILE_DIFF_AREA::showDrawingDiff( KICAD_DIFF::DOC_KIND aKind, const wxSt
     KICAD_DIFF::DOCUMENT_DIFF diff;
     WX_STRING_REPORTER        reporter;
 
-    m_diffContext = KICAD_DIFF::DispatchAttachDiffCanvases( m_frame->Kiway(), aKind, aBefore, aAfter,
-                                                            *m_beforeCanvas, *m_afterCanvas, diff, &reporter );
+    m_diffContext = KICAD_DIFF::DispatchAttachDiffCanvases( m_frame->Kiway(), aKind, aBefore, aAfter, *m_beforeCanvas,
+                                                            *m_afterCanvas, diff, &reporter );
 
     if( !m_diffContext )
     {

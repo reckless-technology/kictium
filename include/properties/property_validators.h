@@ -30,19 +30,20 @@
  */
 
 
-template<typename T>
+template <typename T>
 class VALIDATION_ERROR_TOO_LARGE : public VALIDATION_ERROR
 {
 public:
-    T Actual;
-    T Maximum;
+    T             Actual;
+    T             Maximum;
     EDA_DATA_TYPE DataType;
 
     VALIDATION_ERROR_TOO_LARGE( T aActual, T aMaximum, EDA_DATA_TYPE aType = EDA_DATA_TYPE::DISTANCE ) :
             Actual( aActual ),
             Maximum( aMaximum ),
             DataType( aType )
-    {}
+    {
+    }
 
     wxString Format( UNITS_PROVIDER* aUnits ) const override
     {
@@ -53,19 +54,20 @@ public:
 };
 
 
-template<typename T>
+template <typename T>
 class VALIDATION_ERROR_TOO_SMALL : public VALIDATION_ERROR
 {
 public:
-    T Actual;
-    T Minimum;
+    T             Actual;
+    T             Minimum;
     EDA_DATA_TYPE DataType;
 
     VALIDATION_ERROR_TOO_SMALL( T aActual, T aMinimum, EDA_DATA_TYPE aType = EDA_DATA_TYPE::DISTANCE ) :
             Actual( aActual ),
             Minimum( aMinimum ),
             DataType( aType )
-    {}
+    {
+    }
 
     wxString Format( UNITS_PROVIDER* aUnits ) const override
     {
@@ -85,12 +87,12 @@ class VALIDATION_ERROR_MSG : public VALIDATION_ERROR
 public:
     wxString Message;
 
-    VALIDATION_ERROR_MSG( const wxString& aMessage ) : Message( aMessage ) {}
-
-    wxString Format( UNITS_PROVIDER* aUnits [[maybe_unused]] ) const override
+    VALIDATION_ERROR_MSG( const wxString& aMessage ) :
+            Message( aMessage )
     {
-        return Message;
     }
+
+    wxString Format( UNITS_PROVIDER* aUnits [[maybe_unused]] ) const override { return Message; }
 };
 
 
@@ -100,8 +102,7 @@ public:
 class PROPERTY_VALIDATORS
 {
 public:
-
-    template<int Min, int Max>
+    template <int Min, int Max>
     static VALIDATOR_RESULT RangeIntValidator( const wxAny&& aValue, EDA_ITEM* aItem [[maybe_unused]] )
     {
         wxASSERT_MSG( aValue.CheckType<int>() || aValue.CheckType<std::optional<int>>(),
@@ -118,7 +119,7 @@ public:
             if( aValue.As<std::optional<int>>().has_value() )
                 val = aValue.As<std::optional<int>>().value();
             else
-                return std::nullopt;     // no value for a std::optional is always valid
+                return std::nullopt; // no value for a std::optional is always valid
         }
 
         if( val > Max )
@@ -145,7 +146,7 @@ public:
             if( aValue.As<std::optional<int>>().has_value() )
                 val = aValue.As<std::optional<int>>().value();
             else
-                return std::nullopt;     // no value for a std::optional is always valid
+                return std::nullopt; // no value for a std::optional is always valid
         }
 
         if( val < 0 )

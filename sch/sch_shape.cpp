@@ -39,10 +39,9 @@
 #include <properties/property_mgr.h>
 
 
-SCH_SHAPE::SCH_SHAPE( SHAPE_T aShape, SCH_LAYER_ID aLayer, int aLineWidth, FILL_T aFillType,
-                      KICAD_T aType ) :
-    SCH_ITEM( nullptr, aType ),
-    EDA_SHAPE( aShape, aLineWidth, aFillType )
+SCH_SHAPE::SCH_SHAPE( SHAPE_T aShape, SCH_LAYER_ID aLayer, int aLineWidth, FILL_T aFillType, KICAD_T aType ) :
+        SCH_ITEM( nullptr, aType ),
+        EDA_SHAPE( aShape, aLineWidth, aFillType )
 {
     SetLayer( aLayer );
 }
@@ -182,7 +181,7 @@ bool SCH_SHAPE::HitTest( const VECTOR2I& aPosition, int aAccuracy ) const
 
 bool SCH_SHAPE::HitTest( const BOX2I& aRect, bool aContained, int aAccuracy ) const
 {
-    if( m_flags & (STRUCT_DELETED | SKIP_STRUCT ) )
+    if( m_flags & ( STRUCT_DELETED | SKIP_STRUCT ) )
         return false;
 
     return hitTest( aRect, aContained, aAccuracy );
@@ -191,7 +190,7 @@ bool SCH_SHAPE::HitTest( const BOX2I& aRect, bool aContained, int aAccuracy ) co
 
 bool SCH_SHAPE::HitTest( const SHAPE_LINE_CHAIN& aPoly, bool aContained ) const
 {
-    if( m_flags & (STRUCT_DELETED | SKIP_STRUCT ) )
+    if( m_flags & ( STRUCT_DELETED | SKIP_STRUCT ) )
         return false;
 
     std::vector<SHAPE*> shapes = MakeEffectiveShapes( false );
@@ -304,8 +303,7 @@ void SCH_SHAPE::Plot( PLOTTER* aPlotter, bool aBackground, const SCH_PLOT_OPTS& 
             color = renderSettings->GetLayerColor( LAYER_DEVICE_BACKGROUND );
             break;
 
-        default:
-            return;
+        default: return;
         }
 
         pen_size = 0;
@@ -335,7 +333,7 @@ void SCH_SHAPE::Plot( PLOTTER* aPlotter, bool aBackground, const SCH_PLOT_OPTS& 
 
     if( aDimmed )
     {
-        color.Desaturate( );
+        color.Desaturate();
         color = color.Mix( bg, 0.5f );
     }
 
@@ -363,11 +361,10 @@ void SCH_SHAPE::Plot( PLOTTER* aPlotter, bool aBackground, const SCH_PLOT_OPTS& 
     VECTOR2I end = renderSettings->TransformCoordinate( m_end ) + aOffset;
     VECTOR2I mid, center;
 
-    auto transformBezierPoint =
-            [&]( const VECTOR2D& aPoint )
-            {
-                return renderSettings->TransformCoordinate( VECTOR2I( aPoint ) ) + aOffset;
-            };
+    auto transformBezierPoint = [&]( const VECTOR2D& aPoint )
+    {
+        return renderSettings->TransformCoordinate( VECTOR2I( aPoint ) ) + aOffset;
+    };
 
     std::vector<VECTOR2I> lineEndingPlotPoints;
 
@@ -414,9 +411,7 @@ void SCH_SHAPE::Plot( PLOTTER* aPlotter, bool aBackground, const SCH_PLOT_OPTS& 
         aPlotter->Circle( center, GetRadius() * 2, fill, pen_size );
         break;
 
-    case SHAPE_T::RECTANGLE:
-        aPlotter->Rect( start, end, fill, pen_size, GetCornerRadius() );
-        break;
+    case SHAPE_T::RECTANGLE: aPlotter->Rect( start, end, fill, pen_size, GetCornerRadius() ); break;
 
     case SHAPE_T::SEGMENT:
         if( EDA_SHAPE::ShortenSegmentForEndings( start, end, GetStartEnding(), GetEndEnding(), pen_size ) )
@@ -425,7 +420,7 @@ void SCH_SHAPE::Plot( PLOTTER* aPlotter, bool aBackground, const SCH_PLOT_OPTS& 
         break;
 
     case SHAPE_T::POLY:
-        ptList.clear();     // clear every time; it's static
+        ptList.clear(); // clear every time; it's static
 
         if( !GetPolyShape().IsEmpty() )
         {
@@ -467,7 +462,7 @@ void SCH_SHAPE::Plot( PLOTTER* aPlotter, bool aBackground, const SCH_PLOT_OPTS& 
     case SHAPE_T::ELLIPSE:
     case SHAPE_T::ELLIPSE_ARC:
     {
-        ptList.clear();     // clear every time; it's static
+        ptList.clear(); // clear every time; it's static
 
         const SHAPE_LINE_CHAIN ellipsePoly = buildShapeEllipse().ConvertToPolyline( getMaxError() );
 
@@ -485,15 +480,13 @@ void SCH_SHAPE::Plot( PLOTTER* aPlotter, bool aBackground, const SCH_PLOT_OPTS& 
         break;
     }
 
-    default:
-        UNIMPLEMENTED_FOR( SHAPE_T_asString() );
+    default: UNIMPLEMENTED_FOR( SHAPE_T_asString() );
     }
 
     aPlotter->SetDash( pen_size, LINE_STYLE::SOLID );
 
     // Plot line endings
-    if( GetStartEnding().GetStyle() != LINE_ENDING_STYLE::NONE
-        || GetEndEnding().GetStyle() != LINE_ENDING_STYLE::NONE )
+    if( GetStartEnding().GetStyle() != LINE_ENDING_STYLE::NONE || GetEndEnding().GetStyle() != LINE_ENDING_STYLE::NONE )
     {
         VECTOR2I startPt, endPt;
 
@@ -507,9 +500,7 @@ void SCH_SHAPE::Plot( PLOTTER* aPlotter, bool aBackground, const SCH_PLOT_OPTS& 
 
         switch( GetShape() )
         {
-        case SHAPE_T::ARC:
-            endingShape.SetArcGeometry( startPt, mid, endPt );
-            break;
+        case SHAPE_T::ARC: endingShape.SetArcGeometry( startPt, mid, endPt ); break;
 
         case SHAPE_T::POLY:
             if( lineEndingPlotPoints.size() >= 2 )
@@ -591,12 +582,10 @@ wxString SCH_SHAPE::GetItemDescription( UNITS_PROVIDER* aUnitsProvider, bool aFu
     switch( GetShape() )
     {
     case SHAPE_T::ARC:
-        return wxString::Format( _( "Arc, radius %s" ),
-                                 aUnitsProvider->MessageTextFromValue( GetRadius() ) );
+        return wxString::Format( _( "Arc, radius %s" ), aUnitsProvider->MessageTextFromValue( GetRadius() ) );
 
     case SHAPE_T::CIRCLE:
-        return wxString::Format( _( "Circle, radius %s" ),
-                                 aUnitsProvider->MessageTextFromValue( GetRadius() ) );
+        return wxString::Format( _( "Circle, radius %s" ), aUnitsProvider->MessageTextFromValue( GetRadius() ) );
 
     case SHAPE_T::RECTANGLE:
         return wxString::Format( _( "Rectangle, width %s height %s" ),
@@ -604,16 +593,13 @@ wxString SCH_SHAPE::GetItemDescription( UNITS_PROVIDER* aUnitsProvider, bool aFu
                                  aUnitsProvider->MessageTextFromValue( std::abs( m_start.y - m_end.y ) ) );
 
     case SHAPE_T::SEGMENT:
-        return wxString::Format( _( "Line, length %s" ),
-                                 aUnitsProvider->MessageTextFromValue( GetLength() ) );
+        return wxString::Format( _( "Line, length %s" ), aUnitsProvider->MessageTextFromValue( GetLength() ) );
 
     case SHAPE_T::POLY:
         return wxString::Format( _( "Polyline, %d points" ),
                                  int( GetPolyShape().IsEmpty() ? 0 : GetPolyShape().Outline( 0 ).GetPointCount() ) );
 
-    case SHAPE_T::BEZIER:
-        return wxString::Format( _( "Bezier Curve, %d points" ),
-                                 int( m_bezierPoints.size() ) );
+    case SHAPE_T::BEZIER: return wxString::Format( _( "Bezier Curve, %d points" ), int( m_bezierPoints.size() ) );
 
     case SHAPE_T::ELLIPSE:
         return wxString::Format( _( "Ellipse, %s x %s" ),
@@ -625,9 +611,7 @@ wxString SCH_SHAPE::GetItemDescription( UNITS_PROVIDER* aUnitsProvider, bool aFu
                                  aUnitsProvider->MessageTextFromValue( GetEllipseMajorRadius() ),
                                  aUnitsProvider->MessageTextFromValue( GetEllipseMinorRadius() ) );
 
-    default:
-        UNIMPLEMENTED_FOR( SHAPE_T_asString() );
-        return wxEmptyString;
+    default: UNIMPLEMENTED_FOR( SHAPE_T_asString() ); return wxEmptyString;
     }
 }
 
@@ -636,18 +620,16 @@ BITMAPS SCH_SHAPE::GetMenuImage() const
 {
     switch( GetShape() )
     {
-    case SHAPE_T::SEGMENT:     return BITMAPS::add_line;
-    case SHAPE_T::ARC:         return BITMAPS::add_arc;
-    case SHAPE_T::CIRCLE:      return BITMAPS::add_circle;
-    case SHAPE_T::RECTANGLE:   return BITMAPS::add_rectangle;
-    case SHAPE_T::POLY:        return BITMAPS::add_graphical_segments;
-    case SHAPE_T::BEZIER:      return BITMAPS::add_bezier;
-    case SHAPE_T::ELLIPSE:     return BITMAPS::add_ellipse;
+    case SHAPE_T::SEGMENT: return BITMAPS::add_line;
+    case SHAPE_T::ARC: return BITMAPS::add_arc;
+    case SHAPE_T::CIRCLE: return BITMAPS::add_circle;
+    case SHAPE_T::RECTANGLE: return BITMAPS::add_rectangle;
+    case SHAPE_T::POLY: return BITMAPS::add_graphical_segments;
+    case SHAPE_T::BEZIER: return BITMAPS::add_bezier;
+    case SHAPE_T::ELLIPSE: return BITMAPS::add_ellipse;
     case SHAPE_T::ELLIPSE_ARC: return BITMAPS::add_ellipse_arc;
 
-    default:
-        UNIMPLEMENTED_FOR( SHAPE_T_asString() );
-        return BITMAPS::question_mark;
+    default: UNIMPLEMENTED_FOR( SHAPE_T_asString() ); return BITMAPS::question_mark;
     }
 }
 
@@ -792,77 +774,69 @@ static struct SCH_SHAPE_DESC
 
         // Polygons and ellipses have meaningful Position properties (first vertex / center).
         // On other shapes, Position duplicates the Start properties.
-        auto isPolygonOrEllipse =
-                []( INSPECTABLE* aItem ) -> bool
-                {
-                    if( SCH_SHAPE* shape = dynamic_cast<SCH_SHAPE*>( aItem ) )
-                    {
-                        const SHAPE_T t = shape->GetShape();
-                        return t == SHAPE_T::POLY || t == SHAPE_T::ELLIPSE || t == SHAPE_T::ELLIPSE_ARC;
-                    }
-                    return false;
-                };
+        auto isPolygonOrEllipse = []( INSPECTABLE* aItem ) -> bool
+        {
+            if( SCH_SHAPE* shape = dynamic_cast<SCH_SHAPE*>( aItem ) )
+            {
+                const SHAPE_T t = shape->GetShape();
+                return t == SHAPE_T::POLY || t == SHAPE_T::ELLIPSE || t == SHAPE_T::ELLIPSE_ARC;
+            }
+            return false;
+        };
 
         // Hide Start/End for shapes that don't use them directly
         // (polygon uses first vertex via Position; circle uses Center; ellipse uses Center + radii).
-        auto isNotPolygonOrCircleOrEllipse =
-                []( INSPECTABLE* aItem ) -> bool
-                {
-                    if( SCH_SHAPE* shape = dynamic_cast<SCH_SHAPE*>( aItem ) )
-                    {
-                        const SHAPE_T t = shape->GetShape();
-                        return t != SHAPE_T::POLY
-                                && t != SHAPE_T::CIRCLE
-                                && t != SHAPE_T::ELLIPSE 
-                                && t != SHAPE_T::ELLIPSE_ARC;
-                    }
-                    return true;
-                };
+        auto isNotPolygonOrCircleOrEllipse = []( INSPECTABLE* aItem ) -> bool
+        {
+            if( SCH_SHAPE* shape = dynamic_cast<SCH_SHAPE*>( aItem ) )
+            {
+                const SHAPE_T t = shape->GetShape();
+                return t != SHAPE_T::POLY && t != SHAPE_T::CIRCLE && t != SHAPE_T::ELLIPSE && t != SHAPE_T::ELLIPSE_ARC;
+            }
+            return true;
+        };
 
-        auto isSymbolItem =
-                []( INSPECTABLE* aItem ) -> bool
-                {
-                    if( SCH_SHAPE* shape = dynamic_cast<SCH_SHAPE*>( aItem ) )
-                        return shape->GetLayer() == LAYER_DEVICE;
+        auto isSymbolItem = []( INSPECTABLE* aItem ) -> bool
+        {
+            if( SCH_SHAPE* shape = dynamic_cast<SCH_SHAPE*>( aItem ) )
+                return shape->GetLayer() == LAYER_DEVICE;
 
-                    return false;
-                };
+            return false;
+        };
 
-        auto isSchematicItem =
-                []( INSPECTABLE* aItem ) -> bool
-                {
-                    if( SCH_SHAPE* shape = dynamic_cast<SCH_SHAPE*>( aItem ) )
-                        return shape->GetLayer() != LAYER_DEVICE;
+        auto isSchematicItem = []( INSPECTABLE* aItem ) -> bool
+        {
+            if( SCH_SHAPE* shape = dynamic_cast<SCH_SHAPE*>( aItem ) )
+                return shape->GetLayer() != LAYER_DEVICE;
 
-                    return false;
-                };
+            return false;
+        };
 
-        auto isFillColorEditable =
-                []( INSPECTABLE* aItem ) -> bool
-                {
-                    if( SCH_SHAPE* shape = dynamic_cast<SCH_SHAPE*>( aItem ) )
-                    {
-                        if( shape->GetParentSymbol() )
-                            return shape->GetFillMode() == FILL_T::FILLED_WITH_COLOR;
-                        else
-                            return shape->IsSolidFill();
-                    }
+        auto isFillColorEditable = []( INSPECTABLE* aItem ) -> bool
+        {
+            if( SCH_SHAPE* shape = dynamic_cast<SCH_SHAPE*>( aItem ) )
+            {
+                if( shape->GetParentSymbol() )
+                    return shape->GetFillMode() == FILL_T::FILLED_WITH_COLOR;
+                else
+                    return shape->IsSolidFill();
+            }
 
-                    return true;
-                };
+            return true;
+        };
 
         const wxString shapeProps = _HKI( "Shape Properties" );
 
-        propMgr.AddProperty( new PROPERTY<SCH_SHAPE, int>( _HKI( "Position X" ),
-                    &SCH_SHAPE::SetPositionX, &SCH_SHAPE::GetPositionX, PROPERTY_DISPLAY::PT_COORD,
-                    ORIGIN_TRANSFORMS::ABS_X_COORD ),
-                    shapeProps )
+        propMgr.AddProperty( new PROPERTY<SCH_SHAPE, int>( _HKI( "Position X" ), &SCH_SHAPE::SetPositionX,
+                                                           &SCH_SHAPE::GetPositionX, PROPERTY_DISPLAY::PT_COORD,
+                                                           ORIGIN_TRANSFORMS::ABS_X_COORD ),
+                             shapeProps )
                 .SetAvailableFunc( isPolygonOrEllipse );
 
-        propMgr.AddProperty( new PROPERTY<SCH_SHAPE, int>( _HKI( "Position Y" ),
-                    &SCH_SHAPE::SetPositionY, &SCH_SHAPE::GetPositionY, PROPERTY_DISPLAY::PT_COORD,
-                    ORIGIN_TRANSFORMS::ABS_Y_COORD ),
-                    shapeProps )
+        propMgr.AddProperty( new PROPERTY<SCH_SHAPE, int>( _HKI( "Position Y" ), &SCH_SHAPE::SetPositionY,
+                                                           &SCH_SHAPE::GetPositionY, PROPERTY_DISPLAY::PT_COORD,
+                                                           ORIGIN_TRANSFORMS::ABS_Y_COORD ),
+                             shapeProps )
                 .SetAvailableFunc( isPolygonOrEllipse );
 
         propMgr.OverrideAvailability( TYPE_HASH( SCH_SHAPE ), TYPE_HASH( EDA_SHAPE ), _HKI( "Start X" ),
@@ -883,9 +857,9 @@ static struct SCH_SHAPE_DESC
         void ( SCH_SHAPE::*fillModeSetter )( FILL_T ) = &SCH_SHAPE::SetFillMode;
         FILL_T ( SCH_SHAPE::*fillModeGetter )() const = &SCH_SHAPE::GetFillMode;
 
-        propMgr.AddProperty( new PROPERTY_ENUM<SCH_SHAPE, FILL_T>( _HKI( "Fill Mode" ),
-                    fillModeSetter, fillModeGetter ),
-                    _HKI( "Shape Properties" ) )
+        propMgr.AddProperty(
+                       new PROPERTY_ENUM<SCH_SHAPE, FILL_T>( _HKI( "Fill Mode" ), fillModeSetter, fillModeGetter ),
+                       _HKI( "Shape Properties" ) )
                 .SetAvailableFunc( isSymbolItem );
     }
 } _SCH_SHAPE_DESC;

@@ -35,9 +35,15 @@ namespace PCAD_SCH
 
 enum class JUSTIFY
 {
-    LOWER_LEFT, LOWER_CENTER, LOWER_RIGHT,
-    UPPER_LEFT, UPPER_CENTER, UPPER_RIGHT,
-    LEFT, CENTER, RIGHT
+    LOWER_LEFT,
+    LOWER_CENTER,
+    LOWER_RIGHT,
+    UPPER_LEFT,
+    UPPER_CENTER,
+    UPPER_RIGHT,
+    LEFT,
+    CENTER,
+    RIGHT
 };
 
 enum class LINE_KIND
@@ -52,8 +58,8 @@ enum class LINE_KIND
 struct FONT
 {
     bool   isTrueType = false;
-    double height = 100.0;        // mils
-    double strokeWidth = 10.0;    // mils
+    double height = 100.0;     // mils
+    double strokeWidth = 10.0; // mils
     bool   isBold = false;
     bool   isItalic = false;
 };
@@ -66,10 +72,7 @@ struct TEXT_STYLE
     bool     hasTtfFont = false;
     bool     displayTType = false;
 
-    const FONT& EffectiveFont() const
-    {
-        return ( displayTType && hasTtfFont ) ? ttfFont : strokeFont;
-    }
+    const FONT& EffectiveFont() const { return ( displayTType && hasTtfFont ) ? ttfFont : strokeFont; }
 };
 
 /// A positioned text.  Free sheet text, wire/bus display names, pin
@@ -77,47 +80,47 @@ struct TEXT_STYLE
 struct TEXT_ITEM
 {
     wxString text;
-    double   x = 0, y = 0;        // mils
-    double   rotation = 0;        // degrees CCW (P-CAD Y-up)
+    double   x = 0, y = 0; // mils
+    double   rotation = 0; // degrees CCW (P-CAD Y-up)
     bool     isFlipped = false;
     bool     isVisible = true;
     JUSTIFY  justify = JUSTIFY::LOWER_LEFT;
-    wxString styleRef;            // references a TEXT_STYLE by name
+    wxString styleRef; // references a TEXT_STYLE by name
 };
 
 struct PIN
 {
-    wxString  pinNum;             // symbol pin ordinal inside the symbolDef
-    wxString  defaultPinDes;      // default pad designator when no compDef mapping exists
-    double    x = 0, y = 0;       // body attachment point, mils
-    double    rotation = 0;       // 0/90/180/270 CCW; already encodes any flip
-    double    pinLength = 300.0;  // mils - P-CAD default
-    wxString  outsideEdgeStyle;   // Dot, Clock, ...
+    wxString  pinNum;            // symbol pin ordinal inside the symbolDef
+    wxString  defaultPinDes;     // default pad designator when no compDef mapping exists
+    double    x = 0, y = 0;      // body attachment point, mils
+    double    rotation = 0;      // 0/90/180/270 CCW; already encodes any flip
+    double    pinLength = 300.0; // mils - P-CAD default
+    wxString  outsideEdgeStyle;  // Dot, Clock, ...
     wxString  insideEdgeStyle;
-    bool      showPinDes = true;  // (pinDisplay (dispPinDes ...)) - designator text
-    bool      showPinName = false;// (pinDisplay (dispPinName ...))
+    bool      showPinDes = true;   // (pinDisplay (dispPinDes ...)) - designator text
+    bool      showPinName = false; // (pinDisplay (dispPinName ...))
     TEXT_ITEM pinDesText;
     TEXT_ITEM pinNameText;
 };
 
 struct LINE
 {
-    std::vector<std::pair<double, double>> pts;   // mils
-    double    width = 10.0;
-    LINE_KIND style = LINE_KIND::SOLID;
+    std::vector<std::pair<double, double>> pts; // mils
+    double                                 width = 10.0;
+    LINE_KIND                              style = LINE_KIND::SOLID;
 };
 
 /// Center/radius/angles form; triplePointArc is converted at parse time.
 struct ARC
 {
-    double x = 0, y = 0, radius = 0;              // mils
-    double startAngle = 0, sweepAngle = 0;        // degrees
+    double x = 0, y = 0, radius = 0;       // mils
+    double startAngle = 0, sweepAngle = 0; // degrees
     double width = 10.0;
 };
 
 struct POLY
 {
-    std::vector<std::pair<double, double>> pts;   // mils
+    std::vector<std::pair<double, double>> pts; // mils
 };
 
 enum class IEEE_KIND
@@ -135,16 +138,16 @@ enum class IEEE_KIND
 struct IEEE_SYMBOL
 {
     IEEE_KIND kind = IEEE_KIND::NONE;
-    double    x = 0, y = 0;       // mils
-    double    height = 0;         // mils
-    double    rotation = 0;       // degrees
+    double    x = 0, y = 0; // mils
+    double    height = 0;   // mils
+    double    rotation = 0; // degrees
     bool      isFlipped = false;
 };
 
 struct ATTR
 {
     wxString  name;
-    TEXT_ITEM placement;      // carries the attribute value as its text
+    TEXT_ITEM placement; // carries the attribute value as its text
 };
 
 struct SYMBOL_DEF
@@ -164,11 +167,11 @@ struct SYMBOL_DEF
 /// the physical pad designator and carrying the electrical type.
 struct COMP_PIN
 {
-    wxString padDes;              // node Name attribute - the pad designator
+    wxString padDes; // node Name attribute - the pad designator
     wxString pinName;
     int      partNum = 1;
     wxString symPinNum;
-    wxString pinType;             // Passive, Input, Output, Power, Bidirectional, ...
+    wxString pinType; // Passive, Input, Output, Power, Bidirectional, ...
 };
 
 struct COMP_DEF
@@ -177,68 +180,68 @@ struct COMP_DEF
     wxString              originalName;
     wxString              refDesPrefix;
     int                   numParts = 1;
-    bool                  isPower = false;      // (compType Power)
+    bool                  isPower = false; // (compType Power)
     wxString              description;
-    wxString              attachedPattern;      // footprint name
+    wxString              attachedPattern; // footprint name
     std::vector<COMP_PIN> compPins;
-    std::vector<wxString> attachedSymbols;      // indexed by partNum (1-based; [0] unused)
+    std::vector<wxString> attachedSymbols; // indexed by partNum (1-based; [0] unused)
 };
 
 struct COMP_INST
 {
     wxString refDes;
-    wxString compRef;             // references a COMP_DEF name
+    wxString compRef; // references a COMP_DEF name
     wxString originalName;
-    wxString value;               // compValue
+    wxString value; // compValue
 };
 
 struct WIRE
 {
-    std::vector<std::pair<double, double>> pts;   // mils; a wire line may be a polyline
-    wxString  netName;
-    bool      dispName = false;
-    TEXT_ITEM label;              // net-name label placement when dispName is set
+    std::vector<std::pair<double, double>> pts; // mils; a wire line may be a polyline
+    wxString                               netName;
+    bool                                   dispName = false;
+    TEXT_ITEM                              label; // net-name label placement when dispName is set
 };
 
 struct BUS
 {
-    wxString  name;
+    wxString                               name;
     std::vector<std::pair<double, double>> pts;
-    bool      dispName = false;
-    TEXT_ITEM label;
+    bool                                   dispName = false;
+    TEXT_ITEM                              label;
 };
 
 struct BUS_ENTRY
 {
     wxString busNameRef;
-    double   x = 0, y = 0;        // mils - wire-side end of the entry
-    wxString orient;              // Left, Right, Up, Down - direction toward the bus
+    double   x = 0, y = 0; // mils - wire-side end of the entry
+    wxString orient;       // Left, Right, Up, Down - direction toward the bus
 };
 
 struct PORT
 {
-    double   x = 0, y = 0;        // mils
+    double   x = 0, y = 0; // mils
     wxString netNameRef;
-    wxString portType;            // e.g. NoOutline_Sgl_Vert, BothAngle_Dbl_Horz
+    wxString portType; // e.g. NoOutline_Sgl_Vert, BothAngle_Dbl_Horz
     double   rotation = 0;
     bool     isFlipped = false;
 };
 
 struct JUNCTION
 {
-    double   x = 0, y = 0;        // mils
+    double   x = 0, y = 0; // mils
     wxString netName;
 };
 
 struct SYMBOL_INST
 {
-    wxString          symbolRef;  // references a SYMBOL_DEF name
+    wxString          symbolRef; // references a SYMBOL_DEF name
     wxString          refDesRef;
     int               partNum = 1;
-    double            x = 0, y = 0;   // mils
+    double            x = 0, y = 0; // mils
     double            rotation = 0;
     bool              isFlipped = false;
-    std::vector<ATTR> attrs;      // per-instance RefDes/Value/... placements
+    std::vector<ATTR> attrs; // per-instance RefDes/Value/... placements
 };
 
 /// A placed title-block field whose name references the fieldDef holding the
@@ -251,49 +254,49 @@ struct FIELD_PLACEMENT
 
 struct SHEET
 {
-    wxString                 name;
-    int                      sheetNum = 1;
-    std::vector<WIRE>        wires;
-    std::vector<BUS>         buses;
-    std::vector<BUS_ENTRY>   busEntries;
-    std::vector<PORT>        ports;
-    std::vector<JUNCTION>    junctions;
-    std::vector<SYMBOL_INST> symbols;
-    std::vector<TEXT_ITEM>   texts;
-    std::vector<LINE>        lines;
-    std::vector<ARC>         arcs;
-    std::vector<POLY>        polys;
-    std::vector<IEEE_SYMBOL> ieeeSymbols;
+    wxString                     name;
+    int                          sheetNum = 1;
+    std::vector<WIRE>            wires;
+    std::vector<BUS>             buses;
+    std::vector<BUS_ENTRY>       busEntries;
+    std::vector<PORT>            ports;
+    std::vector<JUNCTION>        junctions;
+    std::vector<SYMBOL_INST>     symbols;
+    std::vector<TEXT_ITEM>       texts;
+    std::vector<LINE>            lines;
+    std::vector<ARC>             arcs;
+    std::vector<POLY>            polys;
+    std::vector<IEEE_SYMBOL>     ieeeSymbols;
     std::vector<FIELD_PLACEMENT> fields;
 };
 
 struct TITLE_SHEET
 {
-    std::map<wxString, wxString> fields;   // fieldDef name -> value
+    std::map<wxString, wxString> fields; // fieldDef name -> value
 };
 
 struct SCHEMATIC
 {
-    double workspaceWidth = 17000.0;      // mils
-    double workspaceHeight = 11000.0;     // mils
+    double workspaceWidth = 17000.0;  // mils
+    double workspaceHeight = 11000.0; // mils
 
-    std::vector<TEXT_STYLE>                textStyles;
-    std::map<wxString, const TEXT_STYLE*>  textStylesByName;
+    std::vector<TEXT_STYLE>               textStyles;
+    std::map<wxString, const TEXT_STYLE*> textStylesByName;
 
-    std::vector<SYMBOL_DEF>                symbolDefs;
-    std::map<wxString, const SYMBOL_DEF*>  symbolDefsByName;
+    std::vector<SYMBOL_DEF>               symbolDefs;
+    std::map<wxString, const SYMBOL_DEF*> symbolDefsByName;
 
-    std::vector<COMP_DEF>                  compDefs;
-    std::map<wxString, const COMP_DEF*>    compDefsByName;
+    std::vector<COMP_DEF>               compDefs;
+    std::map<wxString, const COMP_DEF*> compDefsByName;
 
     /// compAlias name -> compDef name
-    std::map<wxString, wxString>           compAliases;
+    std::map<wxString, wxString> compAliases;
 
-    std::vector<COMP_INST>                 compInsts;
-    std::map<wxString, const COMP_INST*>   compInstsByRef;
+    std::vector<COMP_INST>               compInsts;
+    std::map<wxString, const COMP_INST*> compInstsByRef;
 
-    std::vector<SHEET>                     sheets;
-    TITLE_SHEET                            titleSheet;
+    std::vector<SHEET> sheets;
+    TITLE_SHEET        titleSheet;
 
     const TEXT_STYLE* FindTextStyle( const wxString& aName ) const
     {
@@ -338,15 +341,14 @@ private:
 
     // Measurement-aware value parsing.  A bare number uses the file default
     // (fileUnits); an explicit suffix ("1.5mm", "0.198 mm") always wins.
-    double      toMils( const wxString& aValue ) const;
+    double                                 toMils( const wxString& aValue ) const;
     std::vector<std::pair<double, double>> collectPts( XNODE* aNode ) const;
-    bool        parsePt( XNODE* aNode, double& aX, double& aY ) const;
-    bool        parsePtNode( XNODE* aPtNode, double& aX, double& aY ) const;
-    double      childDouble( XNODE* aNode, const wxString& aTag, double aDefault = 0.0 ) const;
-    static wxString childStr( XNODE* aNode, const wxString& aTag,
-                              const wxString& aDefault = wxEmptyString );
-    static bool childFlag( XNODE* aNode, const wxString& aTag );
-    static JUSTIFY parseJustify( const wxString& aValue );
+    bool                                   parsePt( XNODE* aNode, double& aX, double& aY ) const;
+    bool                                   parsePtNode( XNODE* aPtNode, double& aX, double& aY ) const;
+    double          childDouble( XNODE* aNode, const wxString& aTag, double aDefault = 0.0 ) const;
+    static wxString childStr( XNODE* aNode, const wxString& aTag, const wxString& aDefault = wxEmptyString );
+    static bool     childFlag( XNODE* aNode, const wxString& aTag );
+    static JUSTIFY  parseJustify( const wxString& aValue );
 
     bool m_isMetric = false;
 };

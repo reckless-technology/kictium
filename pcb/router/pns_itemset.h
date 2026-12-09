@@ -26,7 +26,8 @@
 #include <core/kicad_algo.h>
 #include "pns_item.h"
 
-namespace PNS {
+namespace PNS
+{
 
 /**
  * Hold a list of board items, that can be filtered against net, kinds, layers, etc.
@@ -45,10 +46,7 @@ public:
             aInitialItem->SetOwner( this );
     }
 
-    ITEM_SET( const ITEM_SET& aOther )
-    {
-        m_items = aOther.m_items;
-    }
+    ITEM_SET( const ITEM_SET& aOther ) { m_items = aOther.m_items; }
 
     ITEM_SET( ITEM_SET&& aOther ) noexcept { m_items = std::move( aOther.m_items ); }
 
@@ -87,12 +85,9 @@ public:
         return n;
     }
 
-    bool Empty() const
-    {
-        return m_items.empty();
-    }
+    bool Empty() const { return m_items.empty(); }
 
-    std::vector<ITEM*>& Items() { return m_items; }
+    std::vector<ITEM*>&       Items() { return m_items; }
     const std::vector<ITEM*>& CItems() const { return m_items; }
 
     ITEM_SET& FilterLayers( int aStart, int aEnd = -1, bool aInvert = false );
@@ -100,37 +95,25 @@ public:
     ITEM_SET& FilterNet( NET_HANDLE aNet, bool aInvert = false );
     ITEM_SET& FilterMarker( int aMarker, bool aInvert = false );
 
-    ITEM_SET& ExcludeLayers( int aStart, int aEnd = -1 )
-    {
-        return FilterLayers( aStart, aEnd, true );
-    }
+    ITEM_SET& ExcludeLayers( int aStart, int aEnd = -1 ) { return FilterLayers( aStart, aEnd, true ); }
 
-    ITEM_SET& ExcludeKinds( int aKindMask )
-    {
-        return FilterKinds( aKindMask, true );
-    }
+    ITEM_SET& ExcludeKinds( int aKindMask ) { return FilterKinds( aKindMask, true ); }
 
-    ITEM_SET& ExcludeNet( NET_HANDLE aNet )
-    {
-        return FilterNet( aNet, true );
-    }
+    ITEM_SET& ExcludeNet( NET_HANDLE aNet ) { return FilterNet( aNet, true ); }
 
     ITEM_SET& ExcludeItem( const ITEM* aItem );
 
-    int Size() const
-    {
-        return static_cast<int>( m_items.size() );
-    }
+    int Size() const { return static_cast<int>( m_items.size() ); }
 
     void Add( const LINE& aLine );
     void Prepend( const LINE& aLine );
 
     ITEM* operator[]( const size_t aIndex ) const { return m_items[aIndex]; }
 
-    std::vector<ITEM*>::iterator begin()              { return m_items.begin(); }
-    std::vector<ITEM*>::iterator end()                { return m_items.end(); }
+    std::vector<ITEM*>::iterator       begin() { return m_items.begin(); }
+    std::vector<ITEM*>::iterator       end() { return m_items.end(); }
     std::vector<ITEM*>::const_iterator cbegin() const { return m_items.cbegin(); }
-    std::vector<ITEM*>::const_iterator cend() const   { return m_items.cend(); }
+    std::vector<ITEM*>::const_iterator cend() const { return m_items.cend(); }
 
     std::vector<ITEM*>::reverse_iterator       rbegin() { return m_items.rbegin(); }
     std::vector<ITEM*>::reverse_iterator       rend() { return m_items.rend(); }
@@ -147,21 +130,15 @@ public:
 
     void Prepend( ITEM* aItem, bool aBecomeOwner = false )
     {
-         m_items.emplace( m_items.begin(), aItem );
+        m_items.emplace( m_items.begin(), aItem );
 
-         if( aBecomeOwner )
+        if( aBecomeOwner )
             aItem->SetOwner( this );
     }
 
-    void Clear()
-    {
-        m_items.clear();
-    }
+    void Clear() { m_items.clear(); }
 
-    bool Contains( ITEM* aItem ) const
-    {
-        return alg::contains( m_items, aItem );
-    }
+    bool Contains( ITEM* aItem ) const { return alg::contains( m_items, aItem ); }
 
     void Erase( ITEM* aItem )
     {
@@ -171,7 +148,7 @@ public:
             m_items.erase( f );
     }
 
-    template<class T>
+    template <class T>
     T* FindByKind( ITEM::PnsKind kind, int index = 0 )
     {
         int n = 0;
@@ -198,6 +175,6 @@ private:
     std::vector<ITEM*> m_items;
 };
 
-}
+} // namespace PNS
 
 #endif

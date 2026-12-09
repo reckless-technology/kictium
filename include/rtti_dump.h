@@ -37,8 +37,7 @@
 
 #if defined( __ANDROID__ ) && !defined( RTTI_DUMP_USE_PRINTF )
 #include <android/log.h>
-#define RTTI_DUMP_LOG( fmt, ... )                                                                  \
-    __android_log_print( ANDROID_LOG_INFO, "rtti_dump", fmt, ##__VA_ARGS__ )
+#define RTTI_DUMP_LOG( fmt, ... ) __android_log_print( ANDROID_LOG_INFO, "rtti_dump", fmt, ##__VA_ARGS__ )
 #else
 #define RTTI_DUMP_LOG( fmt, ... ) printf( fmt "\n", ##__VA_ARGS__ )
 #endif
@@ -126,18 +125,15 @@ namespace
             }
             else if( raw_name + 1 == name )
             {
-                RTTI_DUMP_LOG( "%stype %s (raw name == '%s' @ %p):", prefix.c_str(), name, raw_name,
-                               raw_name );
+                RTTI_DUMP_LOG( "%stype %s (raw name == '%s' @ %p):", prefix.c_str(), name, raw_name, raw_name );
             }
             else
             {
                 RTTI_DUMP_LOG( "%stype %s (raw name == %p):", prefix.c_str(), name, raw_name );
             }
 
-            RTTI_DUMP_LOG( "%s    type_info obj:  %p (in %s)", prefix.c_str(), type,
-                           dladdr_fname( type ).c_str() );
-            RTTI_DUMP_LOG( "%s    type_info name: %p (in %s)", prefix.c_str(), name,
-                           dladdr_fname( name ).c_str() );
+            RTTI_DUMP_LOG( "%s    type_info obj:  %p (in %s)", prefix.c_str(), type, dladdr_fname( type ).c_str() );
+            RTTI_DUMP_LOG( "%s    type_info name: %p (in %s)", prefix.c_str(), name, dladdr_fname( name ).c_str() );
         }
     }
 
@@ -153,8 +149,7 @@ namespace
         }
         else
         {
-            RTTI_DUMP_LOG( "%s: ERROR: dump_current_exception called outside a catch block!",
-                           label );
+            RTTI_DUMP_LOG( "%s: ERROR: dump_current_exception called outside a catch block!", label );
         }
     }
 
@@ -194,7 +189,10 @@ namespace
             std::set<const std::type_info*> seen_;
 
         public:
-            Dumper( const char* label ) : label_( label ) {}
+            Dumper( const char* label ) :
+                    label_( label )
+            {
+            }
             void dump_type( const std::type_info* info, int indent );
         };
 
@@ -223,21 +221,18 @@ namespace
             if( info_type == NULL )
             {
                 // I don't think info_type can ever be NULL here.
-                RTTI_DUMP_LOG( "%s: %*sERROR: runtime_typeid(info) was NULL!", label_,
-                               sub_indent_sp, "" );
+                RTTI_DUMP_LOG( "%s: %*sERROR: runtime_typeid(info) was NULL!", label_, sub_indent_sp, "" );
             }
             else if( !strcmp( info_type->name(), "N10__cxxabiv120__si_class_type_infoE" ) )
             {
-                const __si_class_type_info& infox =
-                        *reinterpret_cast<const __si_class_type_info*>( info );
+                const __si_class_type_info& infox = *reinterpret_cast<const __si_class_type_info*>( info );
                 lone_base.__base_type = infox.__base_type;
                 base_count = 1;
                 base_table = &lone_base;
             }
             else if( !strcmp( info_type->name(), "N10__cxxabiv121__vmi_class_type_infoE" ) )
             {
-                const __vmi_class_type_info& infox =
-                        *reinterpret_cast<const __vmi_class_type_info*>( info );
+                const __vmi_class_type_info& infox = *reinterpret_cast<const __vmi_class_type_info*>( info );
                 base_count = infox.__base_count;
                 base_table = infox.__base_info;
             }
@@ -265,8 +260,7 @@ namespace
     // Dump the std::type_info object, and if it represents a class with base
     // classes, then dumps the class hierarchy.
     RTTI_DUMP_UNUSED
-    void dump_class_hierarchy( const std::type_info* info,
-                               const char*           label = "dump_class_hierarchy" )
+    void dump_class_hierarchy( const std::type_info* info, const char* label = "dump_class_hierarchy" )
     {
         hierarchy_dumper_internals::Dumper dumper( label );
         dumper.dump_type( info, 0 );

@@ -26,7 +26,8 @@
 
 #include <router/pns_router.h>
 
-namespace PNS {
+namespace PNS
+{
 
 class MEANDER_SETTINGS;
 
@@ -39,10 +40,8 @@ class DRC_CONSTRAINT;
 class DIALOG_TUNING_PATTERN_PROPERTIES : public DIALOG_TUNING_PATTERN_PROPERTIES_BASE
 {
 public:
-    DIALOG_TUNING_PATTERN_PROPERTIES( PCB_BASE_EDIT_FRAME* aParent,
-                                      PNS::MEANDER_SETTINGS& aSettings,
-                                      PNS::ROUTER_MODE aMeanderType,
-                                      const DRC_CONSTRAINT& aConstraint );
+    DIALOG_TUNING_PATTERN_PROPERTIES( PCB_BASE_EDIT_FRAME* aParent, PNS::MEANDER_SETTINGS& aSettings,
+                                      PNS::ROUTER_MODE aMeanderType, const DRC_CONSTRAINT& aConstraint );
 
 private:
     bool TransferDataToWindow() override;
@@ -53,14 +52,14 @@ private:
     void onRadioBtnTargetDelayClick( wxCommandEvent& event ) override;
 
 private:
-    const DRC_CONSTRAINT&  m_constraint;
+    const DRC_CONSTRAINT& m_constraint;
 
-    UNIT_BINDER            m_targetLength;
-    UNIT_BINDER            m_targetDelay;
-    UNIT_BINDER            m_minA;
-    UNIT_BINDER            m_maxA;
-    UNIT_BINDER            m_spacing;
-    UNIT_BINDER            m_r;
+    UNIT_BINDER m_targetLength;
+    UNIT_BINDER m_targetDelay;
+    UNIT_BINDER m_minA;
+    UNIT_BINDER m_maxA;
+    UNIT_BINDER m_spacing;
+    UNIT_BINDER m_r;
 
     PNS::MEANDER_SETTINGS& m_settings;
     PNS::ROUTER_MODE       m_mode;

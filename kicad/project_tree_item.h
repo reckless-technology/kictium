@@ -35,12 +35,12 @@ class wxTreeCtrl;
 class PROJECT_TREE_ITEM : public wxTreeItemData
 {
 public:
-
     PROJECT_TREE_ITEM( TREE_FILE_TYPE type, const wxString& data, wxTreeCtrl* parent );
 
     PROJECT_TREE_ITEM() :
             m_parent( nullptr )
-    { }
+    {
+    }
 
     PROJECT_TREE_ITEM( const PROJECT_TREE_ITEM& src ) :
             m_type( src.m_type ),
@@ -51,17 +51,17 @@ public:
         m_isPopulated = false;
     }
 
-    TREE_FILE_TYPE GetType() const              { return m_type; }
-    void SetType( TREE_FILE_TYPE aType )        { m_type = aType; }
+    TREE_FILE_TYPE GetType() const { return m_type; }
+    void           SetType( TREE_FILE_TYPE aType ) { m_type = aType; }
 
-    const wxString& GetFileName() const         { return m_file_name; }
-    void SetFileName( const wxString& name )    { m_file_name = name; }
+    const wxString& GetFileName() const { return m_file_name; }
+    void            SetFileName( const wxString& name ) { m_file_name = name; }
 
-    bool IsRootFile() const                     { return m_isRootFile; }
-    void SetRootFile( bool aValue )             { m_isRootFile = aValue; }
+    bool IsRootFile() const { return m_isRootFile; }
+    void SetRootFile( bool aValue ) { m_isRootFile = aValue; }
 
-    bool IsPopulated() const                    { return m_isPopulated; }
-    void SetPopulated( bool aValue )            { m_isPopulated = aValue; }
+    bool IsPopulated() const { return m_isPopulated; }
+    void SetPopulated( bool aValue ) { m_isPopulated = aValue; }
 
     /**
      * @return the path of an item.
@@ -88,12 +88,12 @@ public:
     bool CanRename() const { return CanDelete(); }
 
 private:
-    TREE_FILE_TYPE  m_type;         // = TREE_PROJECT, TREE_DIRECTORY ...
-    wxString        m_file_name;    // Filename for a file, or directory name
-    bool            m_isRootFile;   // True if m_Filename is a root schematic (same name as project)
-    bool            m_isPopulated;  // True if the name is a directory, and its content was read
-    wxTreeCtrl*     m_parent;
-    int             m_state;
+    TREE_FILE_TYPE m_type;        // = TREE_PROJECT, TREE_DIRECTORY ...
+    wxString       m_file_name;   // Filename for a file, or directory name
+    bool           m_isRootFile;  // True if m_Filename is a root schematic (same name as project)
+    bool           m_isPopulated; // True if the name is a directory, and its content was read
+    wxTreeCtrl*    m_parent;
+    int            m_state;
 };
 
-#endif  // PROJECT_TREE_ITEM_H
+#endif // PROJECT_TREE_ITEM_H

@@ -49,32 +49,22 @@ public:
     };
 
     /// Sets the given condition type with the assocated match data
-    void AddCondition( const CONDITION_TYPE aCondition, const wxString& aPrimaryData,
-                       const wxString& aSecondaryData )
+    void AddCondition( const CONDITION_TYPE aCondition, const wxString& aPrimaryData, const wxString& aSecondaryData )
     {
         m_conditions.push_back( { aCondition, aPrimaryData, aSecondaryData } );
     }
 
     /// Gets all conditions
-    const std::vector<std::tuple<CONDITION_TYPE, wxString, wxString>>& GetConditions() const
-    {
-        return m_conditions;
-    }
+    const std::vector<std::tuple<CONDITION_TYPE, wxString, wxString>>& GetConditions() const { return m_conditions; }
 
     /// Sets the resulting component class for matching footprints
-    void SetComponentClass( const wxString& aComponentClass )
-    {
-        m_componentClass = aComponentClass;
-    }
+    void SetComponentClass( const wxString& aComponentClass ) { m_componentClass = aComponentClass; }
 
     /// Gets the resulting component class for matching footprints
     const wxString& GetComponentClass() const { return m_componentClass; }
 
     /// Sets the boolean operation in use for all conditions
-    void SetConditionsOperation( const CONDITIONS_OPERATOR aOperator )
-    {
-        m_conditionsOperator = aOperator;
-    }
+    void SetConditionsOperation( const CONDITIONS_OPERATOR aOperator ) { m_conditionsOperator = aOperator; }
 
     /// Gets the boolean operation in use for all conditions
     CONDITIONS_OPERATOR GetConditionsOperator() const { return m_conditionsOperator; }
@@ -94,10 +84,7 @@ public:
                && m_conditionsOperator == aOther.m_conditionsOperator;
     }
 
-    bool operator!=( const COMPONENT_CLASS_ASSIGNMENT_DATA& aOther ) const
-    {
-        return !operator==( aOther );
-    }
+    bool operator!=( const COMPONENT_CLASS_ASSIGNMENT_DATA& aOther ) const { return !operator==( aOther ); }
 
 protected:
     /// The name of the component class for this assignment rule
@@ -124,10 +111,7 @@ public:
     virtual ~COMPONENT_CLASS_SETTINGS();
 
     /// Sets whether component classes should be generated for components in hierarchical sheets
-    void SetEnableSheetComponentClasses( bool aEnabled )
-    {
-        m_enableSheetComponentClasses = aEnabled;
-    }
+    void SetEnableSheetComponentClasses( bool aEnabled ) { m_enableSheetComponentClasses = aEnabled; }
 
     /// Gets whether component classes should be generated for components in hierarchical sheets
     bool GetEnableSheetComponentClasses() const { return m_enableSheetComponentClasses; }
@@ -149,10 +133,7 @@ public:
 
     bool operator==( const COMPONENT_CLASS_SETTINGS& aOther ) const;
 
-    bool operator!=( const COMPONENT_CLASS_SETTINGS& aOther ) const
-    {
-        return !operator==( aOther );
-    }
+    bool operator!=( const COMPONENT_CLASS_SETTINGS& aOther ) const { return !operator==( aOther ); }
 
 private:
     /// Toggle generation of component classes for hierarchical sheets

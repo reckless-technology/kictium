@@ -32,7 +32,8 @@
 #define ARG_FORCE "--force"
 
 
-CLI::SYM_UPGRADE_COMMAND::SYM_UPGRADE_COMMAND() : COMMAND( "upgrade" )
+CLI::SYM_UPGRADE_COMMAND::SYM_UPGRADE_COMMAND() :
+        COMMAND( "upgrade" )
 {
     addCommonArgs( true, true, IO_TYPE::FILE_OR_DIRECTORY, IO_TYPE::FILE_OR_DIRECTORY );
 
@@ -40,8 +41,7 @@ CLI::SYM_UPGRADE_COMMAND::SYM_UPGRADE_COMMAND() : COMMAND( "upgrade" )
                                                 "kicad version format" ) ) );
 
     m_argParser.add_argument( ARG_FORCE )
-            .help( UTF8STDSTR(
-                    _( "Forces the symbol library to be resaved regardless of versioning" ) ) )
+            .help( UTF8STDSTR( _( "Forces the symbol library to be resaved regardless of versioning" ) ) )
             .flag();
 }
 

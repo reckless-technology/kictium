@@ -39,30 +39,20 @@
 #include <settings/aui_settings.h>
 #include <wx/config.h>
 #include <widgets/ui_common.h>
-#include <default_values.h>    // For some default values
+#include <default_values.h> // For some default values
 
-using namespace T_BOMCFG_T;     // for the BOM_CFG_PARSER parser and its keywords
+using namespace T_BOMCFG_T; // for the BOM_CFG_PARSER parser and its keywords
 
 /// Update the schema version whenever a migration is required.
 const int eeschemaSchemaVersion = 4;
 
 
 /// Default value for bom.plugins
-const nlohmann::json defaultBomPlugins =
-        {
-            {
-                { "name", "bom_csv_grouped_extra" },
-                { "path", "bom_csv_grouped_extra.py" }
-            },
-            {
-                { "name", "bom_csv_grouped_by_value" },
-                { "path", "bom_csv_grouped_by_value.py" }
-            },
-            {
-                { "name", "bom_csv_grouped_by_value_with_fp" },
-                { "path", "bom_csv_grouped_by_value_with_fp.py" }
-            },
-        };
+const nlohmann::json defaultBomPlugins = {
+    { { "name", "bom_csv_grouped_extra" }, { "path", "bom_csv_grouped_extra.py" } },
+    { { "name", "bom_csv_grouped_by_value" }, { "path", "bom_csv_grouped_by_value.py" } },
+    { { "name", "bom_csv_grouped_by_value_with_fp" }, { "path", "bom_csv_grouped_by_value_with_fp.py" } },
+};
 
 
 const wxAuiPaneInfo& defaultNetNavigatorPaneInfo()
@@ -73,7 +63,9 @@ const wxAuiPaneInfo& defaultNetNavigatorPaneInfo()
             .Caption( _( "Net Navigator" ) )
             .CaptionVisible( true )
             .PaneBorder( true )
-            .Left().Layer( 3 ).Position( 0 )
+            .Left()
+            .Layer( 3 )
+            .Position( 0 )
             .TopDockable( false )
             .BottomDockable( false )
             .CloseButton( true )
@@ -143,7 +135,9 @@ const wxAuiPaneInfo& defaultDesignBlocksPaneInfo( wxWindow* aWindow )
             .Caption( _( "Design Blocks" ) )
             .CaptionVisible( true )
             .PaneBorder( true )
-            .Right().Layer( 3 ).Position( 2 )
+            .Right()
+            .Layer( 3 )
+            .Position( 2 )
             .TopDockable( false )
             .BottomDockable( false )
             .CloseButton( true )
@@ -165,7 +159,9 @@ const wxAuiPaneInfo& defaultRemoteSymbolPaneInfo( wxWindow* aWindow )
             .Caption( _( "Remote Symbols" ) )
             .CaptionVisible( true )
             .PaneBorder( true )
-            .Right().Layer( 3 ).Position( 3 )
+            .Right()
+            .Layer( 3 )
+            .Position( 3 )
             .TopDockable( false )
             .BottomDockable( false )
             .CloseButton( true )
@@ -230,322 +226,283 @@ EESCHEMA_SETTINGS::EESCHEMA_SETTINGS() :
         m_Simulator(),
         m_RescueNeverShow( false )
 {
-    m_params.emplace_back( new PARAM<bool>( "appearance.footprint_preview",
-            &m_Appearance.footprint_preview, true ) );
+    m_params.emplace_back( new PARAM<bool>( "appearance.footprint_preview", &m_Appearance.footprint_preview, true ) );
 
-    m_params.emplace_back( new PARAM<bool>( "appearance.print_sheet_reference",
-            &m_Appearance.print_sheet_reference, true ) );
+    m_params.emplace_back(
+            new PARAM<bool>( "appearance.print_sheet_reference", &m_Appearance.print_sheet_reference, true ) );
 
-    m_params.emplace_back( new PARAM<wxString>( "appearance.default_font",
-            &m_Appearance.default_font, InstalledDefaultFont() ) );
+    m_params.emplace_back(
+            new PARAM<wxString>( "appearance.default_font", &m_Appearance.default_font, InstalledDefaultFont() ) );
 
-    m_params.emplace_back( new PARAM<bool>( "appearance.show_hidden_pins",
-            &m_Appearance.show_hidden_pins, false ) );
+    m_params.emplace_back( new PARAM<bool>( "appearance.show_hidden_pins", &m_Appearance.show_hidden_pins, false ) );
 
-    m_params.emplace_back( new PARAM<bool>( "appearance.show_hidden_fields",
-            &m_Appearance.show_hidden_fields, false ) );
+    m_params.emplace_back(
+            new PARAM<bool>( "appearance.show_hidden_fields", &m_Appearance.show_hidden_fields, false ) );
 
     m_params.emplace_back(
             new PARAM<bool>( "appearance.show_remapped_pin_numbers", &m_Appearance.show_remapped_pin_numbers, true ) );
 
-    m_params.emplace_back( new PARAM<bool>( "appearance.show_directive_labels",
-            &m_Appearance.show_directive_labels, true ) );
+    m_params.emplace_back(
+            new PARAM<bool>( "appearance.show_directive_labels", &m_Appearance.show_directive_labels, true ) );
 
-    m_params.emplace_back( new PARAM<bool>( "appearance.show_erc_warnings",
-            &m_Appearance.show_erc_warnings, true ) );
+    m_params.emplace_back( new PARAM<bool>( "appearance.show_erc_warnings", &m_Appearance.show_erc_warnings, true ) );
 
-    m_params.emplace_back( new PARAM<bool>( "appearance.show_erc_errors",
-            &m_Appearance.show_erc_errors, true ) );
+    m_params.emplace_back( new PARAM<bool>( "appearance.show_erc_errors", &m_Appearance.show_erc_errors, true ) );
 
-    m_params.emplace_back( new PARAM<bool>( "appearance.show_erc_exclusions",
-            &m_Appearance.show_erc_exclusions, false ) );
+    m_params.emplace_back(
+            new PARAM<bool>( "appearance.show_erc_exclusions", &m_Appearance.show_erc_exclusions, false ) );
 
-    m_params.emplace_back( new PARAM<bool>( "appearance.mark_sim_exclusions",
-            &m_Appearance.mark_sim_exclusions, true ) );
+    m_params.emplace_back(
+            new PARAM<bool>( "appearance.mark_sim_exclusions", &m_Appearance.mark_sim_exclusions, true ) );
 
-    m_params.emplace_back( new PARAM<bool>( "appearance.show_op_voltages",
-            &m_Appearance.show_op_voltages, true ) );
+    m_params.emplace_back( new PARAM<bool>( "appearance.show_op_voltages", &m_Appearance.show_op_voltages, true ) );
 
-    m_params.emplace_back( new PARAM<bool>( "appearance.show_op_currents",
-            &m_Appearance.show_op_currents, true ) );
+    m_params.emplace_back( new PARAM<bool>( "appearance.show_op_currents", &m_Appearance.show_op_currents, true ) );
 
-    m_params.emplace_back( new PARAM<bool>( "appearance.show_pin_alt_icons",
-            &m_Appearance.show_pin_alt_icons, true ) );
+    m_params.emplace_back( new PARAM<bool>( "appearance.show_pin_alt_icons", &m_Appearance.show_pin_alt_icons, true ) );
 
     m_params.emplace_back( new PARAM<bool>( "appearance.show_illegal_symbol_lib_dialog",
-            &m_Appearance.show_illegal_symbol_lib_dialog, true ) );
+                                            &m_Appearance.show_illegal_symbol_lib_dialog, true ) );
 
-    m_params.emplace_back( new PARAM<bool>( "appearance.show_page_limits",
-            &m_Appearance.show_page_limits, true ) );
+    m_params.emplace_back( new PARAM<bool>( "appearance.show_page_limits", &m_Appearance.show_page_limits, true ) );
 
     m_params.emplace_back( new PARAM<bool>( "appearance.show_sexpr_file_convert_warning",
-            &m_Appearance.show_sexpr_file_convert_warning, true ) );
+                                            &m_Appearance.show_sexpr_file_convert_warning, true ) );
 
     m_params.emplace_back( new PARAM<bool>( "appearance.show_sheet_filename_case_sensitivity_dialog",
-            &m_Appearance.show_sheet_filename_case_sensitivity_dialog, true ) );
+                                            &m_Appearance.show_sheet_filename_case_sensitivity_dialog, true ) );
 
-    m_params.emplace_back( new PARAM<bool>( "aui.show_schematic_hierarchy",
-            &m_AuiPanels.show_schematic_hierarchy, true ) );
+    m_params.emplace_back(
+            new PARAM<bool>( "aui.show_schematic_hierarchy", &m_AuiPanels.show_schematic_hierarchy, true ) );
 
-    m_params.emplace_back( new PARAM<int>( "aui.hierarchy_panel_docked_width",
-            &m_AuiPanels.hierarchy_panel_docked_width, -1 ) );
+    m_params.emplace_back(
+            new PARAM<int>( "aui.hierarchy_panel_docked_width", &m_AuiPanels.hierarchy_panel_docked_width, -1 ) );
 
-    m_params.emplace_back( new PARAM<int>( "aui.hierarchy_panel_docked_height",
-            &m_AuiPanels.hierarchy_panel_docked_height, -1 ) );
+    m_params.emplace_back(
+            new PARAM<int>( "aui.hierarchy_panel_docked_height", &m_AuiPanels.hierarchy_panel_docked_height, -1 ) );
 
-    m_params.emplace_back( new PARAM<int>( "aui.hierarchy_panel_float_width",
-            &m_AuiPanels.hierarchy_panel_float_width, -1 ) );
+    m_params.emplace_back(
+            new PARAM<int>( "aui.hierarchy_panel_float_width", &m_AuiPanels.hierarchy_panel_float_width, -1 ) );
 
-    m_params.emplace_back( new PARAM<int>( "aui.hierarchy_panel_float_height",
-            &m_AuiPanels.hierarchy_panel_float_height, -1 ) );
+    m_params.emplace_back(
+            new PARAM<int>( "aui.hierarchy_panel_float_height", &m_AuiPanels.hierarchy_panel_float_height, -1 ) );
 
-    m_params.emplace_back( new PARAM<bool>( "aui.design_blocks_show",
-            &m_AuiPanels.design_blocks_show, false ) );
+    m_params.emplace_back( new PARAM<bool>( "aui.design_blocks_show", &m_AuiPanels.design_blocks_show, false ) );
 
     m_params.emplace_back( new PARAM<int>( "aui.design_blocks_panel_docked_width",
-            &m_AuiPanels.design_blocks_panel_docked_width, -1 ) );
+                                           &m_AuiPanels.design_blocks_panel_docked_width, -1 ) );
 
-    m_params.emplace_back( new PARAM<int>( "aui.design_blocks_panel_float_width",
-            &m_AuiPanels.design_blocks_panel_float_width, -1 ) );
+    m_params.emplace_back(
+            new PARAM<int>( "aui.design_blocks_panel_float_width", &m_AuiPanels.design_blocks_panel_float_width, -1 ) );
 
     m_params.emplace_back( new PARAM<int>( "aui.design_blocks_panel_float_height",
-            &m_AuiPanels.design_blocks_panel_float_height, -1 ) );
+                                           &m_AuiPanels.design_blocks_panel_float_height, -1 ) );
 
-    m_params.emplace_back( new PARAM<bool>( "aui.remote_symbol_show",
-            &m_AuiPanels.remote_symbol_show, false ) );
+    m_params.emplace_back( new PARAM<bool>( "aui.remote_symbol_show", &m_AuiPanels.remote_symbol_show, false ) );
 
     m_params.emplace_back( new PARAM<int>( "aui.remote_symbol_panel_docked_width",
-            &m_AuiPanels.remote_symbol_panel_docked_width, -1 ) );
+                                           &m_AuiPanels.remote_symbol_panel_docked_width, -1 ) );
 
-    m_params.emplace_back( new PARAM<int>( "aui.remote_symbol_panel_float_width",
-            &m_AuiPanels.remote_symbol_panel_float_width, -1 ) );
+    m_params.emplace_back(
+            new PARAM<int>( "aui.remote_symbol_panel_float_width", &m_AuiPanels.remote_symbol_panel_float_width, -1 ) );
 
     m_params.emplace_back( new PARAM<int>( "aui.remote_symbol_panel_float_height",
-            &m_AuiPanels.remote_symbol_panel_float_height, -1 ) );
+                                           &m_AuiPanels.remote_symbol_panel_float_height, -1 ) );
 
-    m_params.emplace_back( new PARAM<bool>( "aui.schematic_hierarchy_float",
-            &m_AuiPanels.schematic_hierarchy_float, false ) );
+    m_params.emplace_back(
+            new PARAM<bool>( "aui.schematic_hierarchy_float", &m_AuiPanels.schematic_hierarchy_float, false ) );
 
-    m_params.emplace_back( new PARAM<int>( "aui.search_panel_height",
-            &m_AuiPanels.search_panel_height, -1 ) );
+    m_params.emplace_back( new PARAM<int>( "aui.search_panel_height", &m_AuiPanels.search_panel_height, -1 ) );
 
-    m_params.emplace_back( new PARAM<int>( "aui.search_panel_width",
-            &m_AuiPanels.search_panel_width, -1 ) );
+    m_params.emplace_back( new PARAM<int>( "aui.search_panel_width", &m_AuiPanels.search_panel_width, -1 ) );
 
-    m_params.emplace_back( new PARAM<int>( "aui.search_panel_dock_direction",
-            &m_AuiPanels.search_panel_dock_direction, 3 ) );
+    m_params.emplace_back(
+            new PARAM<int>( "aui.search_panel_dock_direction", &m_AuiPanels.search_panel_dock_direction, 3 ) );
 
-    m_params.emplace_back( new PARAM<bool>( "aui.show_search",
-            &m_AuiPanels.show_search, false ) );
+    m_params.emplace_back( new PARAM<bool>( "aui.show_search", &m_AuiPanels.show_search, false ) );
 
-    m_params.emplace_back( new PARAM<bool>( "aui.show_net_nav_panel",
-            &m_AuiPanels.show_net_nav_panel, false ) );
+    m_params.emplace_back( new PARAM<bool>( "aui.show_net_nav_panel", &m_AuiPanels.show_net_nav_panel, false ) );
 
-    m_params.emplace_back( new PARAM<bool>( "aui.float_net_nav_panel",
-            &m_AuiPanels.float_net_nav_panel, false ) );
+    m_params.emplace_back( new PARAM<bool>( "aui.float_net_nav_panel", &m_AuiPanels.float_net_nav_panel, false ) );
 
-    m_params.emplace_back( new PARAM<wxSize>( "aui.net_nav_panel_docked_size",
-            &m_AuiPanels.net_nav_panel_docked_size, wxSize( 120, -1 ) ) );
+    m_params.emplace_back( new PARAM<wxSize>( "aui.net_nav_panel_docked_size", &m_AuiPanels.net_nav_panel_docked_size,
+                                              wxSize( 120, -1 ) ) );
 
-    m_params.emplace_back( new PARAM<wxPoint>( "aui.net_nav_panel_float_pos",
-            &m_AuiPanels.net_nav_panel_float_pos, wxPoint( 50, 200 ), false ) );
+    m_params.emplace_back( new PARAM<wxPoint>( "aui.net_nav_panel_float_pos", &m_AuiPanels.net_nav_panel_float_pos,
+                                               wxPoint( 50, 200 ), false ) );
 
-    m_params.emplace_back( new PARAM<wxSize>( "aui.net_nav_panel_float_size",
-            &m_AuiPanels.net_nav_panel_float_size, wxSize( 200, 200 ) ) );
+    m_params.emplace_back( new PARAM<wxSize>( "aui.net_nav_panel_float_size", &m_AuiPanels.net_nav_panel_float_size,
+                                              wxSize( 200, 200 ) ) );
 
-    m_params.emplace_back( new PARAM<bool>( "aui.net_nav_search_mode_wildcard",
-            &m_AuiPanels.net_nav_search_mode_wildcard, true ) );
+    m_params.emplace_back(
+            new PARAM<bool>( "aui.net_nav_search_mode_wildcard", &m_AuiPanels.net_nav_search_mode_wildcard, true ) );
 
-    m_params.emplace_back( new PARAM<bool>( "aui.show_properties",
-            &m_AuiPanels.show_properties, true ) );
+    m_params.emplace_back( new PARAM<bool>( "aui.show_properties", &m_AuiPanels.show_properties, true ) );
 
     m_params.emplace_back( new PARAM<bool>( "aui.show_git_commit_pane", &m_AuiPanels.show_git_commit_pane, false ) );
 
-    m_params.emplace_back( new PARAM<int>( "aui.properties_panel_width",
-            &m_AuiPanels.properties_panel_width, -1 ) );
+    m_params.emplace_back( new PARAM<int>( "aui.properties_panel_width", &m_AuiPanels.properties_panel_width, -1 ) );
 
-    m_params.emplace_back( new PARAM<float>( "aui.properties_splitter_proportion",
-            &m_AuiPanels.properties_splitter, 0.5f ) );
+    m_params.emplace_back(
+            new PARAM<float>( "aui.properties_splitter_proportion", &m_AuiPanels.properties_splitter, 0.5f ) );
 
-    m_params.emplace_back( new PARAM<bool>( "autoplace_fields.enable",
-            &m_AutoplaceFields.enable, true ) );
+    m_params.emplace_back( new PARAM<bool>( "autoplace_fields.enable", &m_AutoplaceFields.enable, true ) );
 
-    m_params.emplace_back( new PARAM<bool>( "autoplace_fields.allow_rejustify",
-            &m_AutoplaceFields.allow_rejustify, true ) );
+    m_params.emplace_back(
+            new PARAM<bool>( "autoplace_fields.allow_rejustify", &m_AutoplaceFields.allow_rejustify, true ) );
 
-    m_params.emplace_back( new PARAM<bool>( "autoplace_fields.align_to_grid",
-            &m_AutoplaceFields.align_to_grid, true ) );
+    m_params.emplace_back(
+            new PARAM<bool>( "autoplace_fields.align_to_grid", &m_AutoplaceFields.align_to_grid, true ) );
 
-    m_params.emplace_back( new PARAM<wxString>( "remote_symbols.destination_dir",
-            &m_RemoteSymbol.destination_dir,
-            REMOTE_PROVIDER_SETTINGS::DefaultDestinationDir() ) );
+    m_params.emplace_back( new PARAM<wxString>( "remote_symbols.destination_dir", &m_RemoteSymbol.destination_dir,
+                                                REMOTE_PROVIDER_SETTINGS::DefaultDestinationDir() ) );
 
-    m_params.emplace_back( new PARAM<wxString>( "remote_symbols.library_prefix",
-            &m_RemoteSymbol.library_prefix,
-            REMOTE_PROVIDER_SETTINGS::DefaultLibraryPrefix() ) );
+    m_params.emplace_back( new PARAM<wxString>( "remote_symbols.library_prefix", &m_RemoteSymbol.library_prefix,
+                                                REMOTE_PROVIDER_SETTINGS::DefaultLibraryPrefix() ) );
 
-    m_params.emplace_back( new PARAM<bool>( "remote_symbols.add_to_global_table",
-            &m_RemoteSymbol.add_to_global_table, false ) );
+    m_params.emplace_back(
+            new PARAM<bool>( "remote_symbols.add_to_global_table", &m_RemoteSymbol.add_to_global_table, false ) );
 
     m_params.emplace_back( new PARAM<wxString>( "remote_symbols.last_used_provider_id",
-            &m_RemoteSymbol.last_used_provider_id, wxEmptyString ) );
+                                                &m_RemoteSymbol.last_used_provider_id, wxEmptyString ) );
 
-    m_params.emplace_back( new PARAM_LIST<REMOTE_PROVIDER_ENTRY>( "remote_symbols.providers",
-            &m_RemoteSymbol.providers, {} ) );
+    m_params.emplace_back(
+            new PARAM_LIST<REMOTE_PROVIDER_ENTRY>( "remote_symbols.providers", &m_RemoteSymbol.providers, {} ) );
 
-    m_params.emplace_back( new PARAM<int>( "drawing.default_bus_thickness",
-            &m_Drawing.default_bus_thickness, DEFAULT_BUS_WIDTH_MILS ) );
+    m_params.emplace_back( new PARAM<int>( "drawing.default_bus_thickness", &m_Drawing.default_bus_thickness,
+                                           DEFAULT_BUS_WIDTH_MILS ) );
 
-    m_params.emplace_back( new PARAM<int>( "drawing.default_junction_size",
-            &m_Drawing.default_junction_size, DEFAULT_JUNCTION_DIAM ) );
+    m_params.emplace_back( new PARAM<int>( "drawing.default_junction_size", &m_Drawing.default_junction_size,
+                                           DEFAULT_JUNCTION_DIAM ) );
 
-    m_params.emplace_back( new PARAM<int>( "drawing.pin_symbol_size",
-            &m_Drawing.pin_symbol_size, DEFAULT_TEXT_SIZE / 2 ) );
+    m_params.emplace_back(
+            new PARAM<int>( "drawing.pin_symbol_size", &m_Drawing.pin_symbol_size, DEFAULT_TEXT_SIZE / 2 ) );
 
-    m_params.emplace_back( new PARAM<double>( "drawing.text_offset_ratio",
-            &m_Drawing.text_offset_ratio, 0.08 ) );
+    m_params.emplace_back( new PARAM<double>( "drawing.text_offset_ratio", &m_Drawing.text_offset_ratio, 0.08 ) );
 
-    m_params.emplace_back( new PARAM<int>( "drawing.default_line_thickness",
-            &m_Drawing.default_line_thickness, DEFAULT_LINE_WIDTH_MILS ) );
+    m_params.emplace_back( new PARAM<int>( "drawing.default_line_thickness", &m_Drawing.default_line_thickness,
+                                           DEFAULT_LINE_WIDTH_MILS ) );
 
-    m_params.emplace_back( new PARAM<int>( "drawing.default_repeat_offset_x",
-            &m_Drawing.default_repeat_offset_x, 0 ) );
+    m_params.emplace_back( new PARAM<int>( "drawing.default_repeat_offset_x", &m_Drawing.default_repeat_offset_x, 0 ) );
 
-    m_params.emplace_back( new PARAM<int>( "drawing.default_repeat_offset_y",
-            &m_Drawing.default_repeat_offset_y, 100 ) );
+    m_params.emplace_back(
+            new PARAM<int>( "drawing.default_repeat_offset_y", &m_Drawing.default_repeat_offset_y, 100 ) );
 
-    m_params.emplace_back( new PARAM<int>( "drawing.default_wire_thickness",
-            &m_Drawing.default_wire_thickness, DEFAULT_WIRE_WIDTH_MILS ) );
+    m_params.emplace_back( new PARAM<int>( "drawing.default_wire_thickness", &m_Drawing.default_wire_thickness,
+                                           DEFAULT_WIRE_WIDTH_MILS ) );
 
-    m_params.emplace_back( new PARAM<int>( "drawing.default_text_size",
-            &m_Drawing.default_text_size, DEFAULT_TEXT_SIZE ) );
+    m_params.emplace_back(
+            new PARAM<int>( "drawing.default_text_size", &m_Drawing.default_text_size, DEFAULT_TEXT_SIZE ) );
 
-    m_params.emplace_back( new PARAM<int>( "drawing.line_mode",
-            &m_Drawing.line_mode, LINE_MODE::LINE_MODE_90 ) );
+    m_params.emplace_back( new PARAM<int>( "drawing.line_mode", &m_Drawing.line_mode, LINE_MODE::LINE_MODE_90 ) );
 
-    m_params.emplace_back( new PARAM<int>( "editing.arc_edit_mode",
-            reinterpret_cast<int*>( &m_Drawing.arc_edit_mode ),
-            static_cast<int>( ARC_EDIT_MODE::KEEP_CENTER_ADJUST_ANGLE_RADIUS ) ) );
+    m_params.emplace_back( new PARAM<int>( "editing.arc_edit_mode", reinterpret_cast<int*>( &m_Drawing.arc_edit_mode ),
+                                           static_cast<int>( ARC_EDIT_MODE::KEEP_CENTER_ADJUST_ANGLE_RADIUS ) ) );
 
     AddSnapInferenceParams( m_params, m_SnapInference );
 
-    m_params.emplace_back( new PARAM<bool>( "drawing.auto_start_wires",
-            &m_Drawing.auto_start_wires, true ) );
+    m_params.emplace_back( new PARAM<bool>( "drawing.auto_start_wires", &m_Drawing.auto_start_wires, true ) );
 
-    m_params.emplace_back( new PARAM<bool>( "drawing.auto_place_sheet_pins",
-            &m_Drawing.auto_place_sheet_pins, true ) );
+    m_params.emplace_back( new PARAM<bool>( "drawing.auto_place_sheet_pins", &m_Drawing.auto_place_sheet_pins, true ) );
 
-    m_params.emplace_back( new PARAM<int>( "drawing.repeat_label_increment",
-            &m_Drawing.repeat_label_increment, 1 ) );
+    m_params.emplace_back( new PARAM<int>( "drawing.repeat_label_increment", &m_Drawing.repeat_label_increment, 1 ) );
 
     m_params.emplace_back( new PARAM<COLOR4D>( "drawing.default_sheet_border_color",
-            &m_Drawing.default_sheet_border_color, COLOR4D::UNSPECIFIED ) );
+                                               &m_Drawing.default_sheet_border_color, COLOR4D::UNSPECIFIED ) );
 
     m_params.emplace_back( new PARAM<COLOR4D>( "drawing.default_sheet_background_color",
-            &m_Drawing.default_sheet_background_color, COLOR4D::UNSPECIFIED ) );
+                                               &m_Drawing.default_sheet_background_color, COLOR4D::UNSPECIFIED ) );
 
-    m_params.emplace_back( new PARAM_ENUM<POWER_SYMBOLS>( "drawing.new_power_symbols",
-            &m_Drawing.new_power_symbols, POWER_SYMBOLS::DEFAULT, POWER_SYMBOLS::DEFAULT, POWER_SYMBOLS::LOCAL ) );
+    m_params.emplace_back( new PARAM_ENUM<POWER_SYMBOLS>( "drawing.new_power_symbols", &m_Drawing.new_power_symbols,
+                                                          POWER_SYMBOLS::DEFAULT, POWER_SYMBOLS::DEFAULT,
+                                                          POWER_SYMBOLS::LOCAL ) );
 
-    m_params.emplace_back( new PARAM<bool>( "find_replace.intersheets_ref_show",
-            &m_Drawing.intersheets_ref_show, false ) );
+    m_params.emplace_back(
+            new PARAM<bool>( "find_replace.intersheets_ref_show", &m_Drawing.intersheets_ref_show, false ) );
 
-    m_params.emplace_back( new PARAM<bool>( "find_replace.intersheets_ref_own_page",
-            &m_Drawing.intersheets_ref_own_page, true ) );
+    m_params.emplace_back(
+            new PARAM<bool>( "find_replace.intersheets_ref_own_page", &m_Drawing.intersheets_ref_own_page, true ) );
 
-    m_params.emplace_back( new PARAM<bool>( "find_replace.intersheets_ref_short",
-            &m_Drawing.intersheets_ref_short, false ) );
+    m_params.emplace_back(
+            new PARAM<bool>( "find_replace.intersheets_ref_short", &m_Drawing.intersheets_ref_short, false ) );
 
     m_params.emplace_back( new PARAM<wxString>( "remote_symbols.intersheets_ref_prefix",
-            &m_Drawing.intersheets_ref_prefix, wxS( DEFAULT_IREF_PREFIX ) ) );
+                                                &m_Drawing.intersheets_ref_prefix, wxS( DEFAULT_IREF_PREFIX ) ) );
 
     m_params.emplace_back( new PARAM<wxString>( "remote_symbols.intersheets_ref_suffix",
-            &m_Drawing.intersheets_ref_suffix, wxS( DEFAULT_IREF_SUFFIX ) ) );
+                                                &m_Drawing.intersheets_ref_suffix, wxS( DEFAULT_IREF_SUFFIX ) ) );
 
-    m_params.emplace_back( new PARAM<int>( "drawing.junction_size_choice",
-            &m_Drawing.junction_size_choice, 3, 0, 5 ) );
+    m_params.emplace_back( new PARAM<int>( "drawing.junction_size_choice", &m_Drawing.junction_size_choice, 3, 0, 5 ) );
 
-    m_params.emplace_back( new PARAM<int>( "drawing.hop_over_size_choice",
-            &m_Drawing.hop_over_size_choice, 0, 0, 5 ) );
+    m_params.emplace_back( new PARAM<int>( "drawing.hop_over_size_choice", &m_Drawing.hop_over_size_choice, 0, 0, 5 ) );
 
-    m_params.emplace_back( new PARAM<bool>( "find_replace.search_all_fields",
-            &m_FindReplaceExtra.search_all_fields, false ) );
+    m_params.emplace_back(
+            new PARAM<bool>( "find_replace.search_all_fields", &m_FindReplaceExtra.search_all_fields, false ) );
 
-    m_params.emplace_back( new PARAM<bool>( "find_replace.search_all_pins",
-            &m_FindReplaceExtra.search_all_pins, false ) );
+    m_params.emplace_back(
+            new PARAM<bool>( "find_replace.search_all_pins", &m_FindReplaceExtra.search_all_pins, false ) );
 
     m_params.emplace_back( new PARAM<bool>( "find_replace.search_current_sheet_only",
-            &m_FindReplaceExtra.search_current_sheet_only, false ) );
+                                            &m_FindReplaceExtra.search_current_sheet_only, false ) );
 
-    m_params.emplace_back( new PARAM<bool>( "find_replace.search_selected_only",
-            &m_FindReplaceExtra.search_selected_only, false ) );
+    m_params.emplace_back(
+            new PARAM<bool>( "find_replace.search_selected_only", &m_FindReplaceExtra.search_selected_only, false ) );
 
-    m_params.emplace_back( new PARAM<bool>( "find_replace.replace_references",
-            &m_FindReplaceExtra.replace_references, false ) );
+    m_params.emplace_back(
+            new PARAM<bool>( "find_replace.replace_references", &m_FindReplaceExtra.replace_references, false ) );
 
-    m_params.emplace_back( new PARAM<bool>( "input.drag_is_move",
-            &m_Input.drag_is_move, false ) );
+    m_params.emplace_back( new PARAM<bool>( "input.drag_is_move", &m_Input.drag_is_move, false ) );
 
-    m_params.emplace_back( new PARAM<bool>( "input.allow_unconstrained_pin_swaps",
-            &m_Input.allow_unconstrained_pin_swaps, false ) );
+    m_params.emplace_back(
+            new PARAM<bool>( "input.allow_unconstrained_pin_swaps", &m_Input.allow_unconstrained_pin_swaps, false ) );
 
-    m_params.emplace_back( new PARAM<bool>( "input.esc_clears_net_highlight",
-            &m_Input.esc_clears_net_highlight, true ) );
+    m_params.emplace_back(
+            new PARAM<bool>( "input.esc_clears_net_highlight", &m_Input.esc_clears_net_highlight, true ) );
 
     // 1 is on (the default), 0 is off; -1, from older files, is on as well
     m_params.emplace_back( new PARAM<int>( "input.in_place_editing", &m_Input.in_place_editing, 1, -1, 1 ) );
 
-    m_params.emplace_back( new PARAM<int>( "selection.thickness",
-            &m_Selection.selection_thickness, 3 ) );
+    m_params.emplace_back( new PARAM<int>( "selection.thickness", &m_Selection.selection_thickness, 3 ) );
 
-    m_params.emplace_back( new PARAM<int>( "selection.highlight_thickness",
-            &m_Selection.highlight_thickness, 2 ) );
+    m_params.emplace_back( new PARAM<int>( "selection.highlight_thickness", &m_Selection.highlight_thickness, 2 ) );
 
-    m_params.emplace_back( new PARAM<bool>( "selection.draw_selected_children",
-            &m_Selection.draw_selected_children, true ) );
+    m_params.emplace_back(
+            new PARAM<bool>( "selection.draw_selected_children", &m_Selection.draw_selected_children, true ) );
 
-    m_params.emplace_back( new PARAM<bool>( "selection.fill_shapes",
-            &m_Selection.fill_shapes, false ) );
+    m_params.emplace_back( new PARAM<bool>( "selection.fill_shapes", &m_Selection.fill_shapes, false ) );
 
-    m_params.emplace_back( new PARAM<bool>( "selection.select_pin_selects_symbol",
-            &m_Selection.select_pin_selects_symbol, false ) );
+    m_params.emplace_back(
+            new PARAM<bool>( "selection.select_pin_selects_symbol", &m_Selection.select_pin_selects_symbol, false ) );
 
-    m_params.emplace_back( new PARAM<bool>( "selection.highlight_netclass_colors",
-            &m_Selection.highlight_netclass_colors, false ) );
+    m_params.emplace_back(
+            new PARAM<bool>( "selection.highlight_netclass_colors", &m_Selection.highlight_netclass_colors, false ) );
 
     m_params.emplace_back( new PARAM<int>( "selection.highlight_netclass_colors_thickness",
-            &m_Selection.highlight_netclass_colors_thickness, 15, 0, 50 ) );
+                                           &m_Selection.highlight_netclass_colors_thickness, 15, 0, 50 ) );
 
     m_params.emplace_back( new PARAM<double>( "selection.highlight_netclass_colors_alpha",
-            &m_Selection.highlight_netclass_colors_alpha, 0.6, 0, 1 ) );
+                                              &m_Selection.highlight_netclass_colors_alpha, 0.6, 0, 1 ) );
 
-    m_params.emplace_back( new PARAM<int>( "selection.drag_net_collision_width",
-            &m_Selection.drag_net_collision_width, 4, 1, 50 ) );
+    m_params.emplace_back(
+            new PARAM<int>( "selection.drag_net_collision_width", &m_Selection.drag_net_collision_width, 4, 1, 50 ) );
 
-    m_params.emplace_back( new PARAM<bool>( "annotation.automatic",
-            &m_AnnotatePanel.automatic, true ) );
+    m_params.emplace_back( new PARAM<bool>( "annotation.automatic", &m_AnnotatePanel.automatic, true ) );
 
-    m_params.emplace_back( new PARAM<bool>( "annotation.recursive",
-            &m_AnnotatePanel.recursive, true ) );
+    m_params.emplace_back( new PARAM<bool>( "annotation.recursive", &m_AnnotatePanel.recursive, true ) );
 
-    m_params.emplace_back( new PARAM<bool>( "annotation.regroup_units",
-            &m_AnnotatePanel.regroup_units, false ) );
+    m_params.emplace_back( new PARAM<bool>( "annotation.regroup_units", &m_AnnotatePanel.regroup_units, false ) );
 
-    m_params.emplace_back( new PARAM<int>( "annotation.scope",
-            &m_AnnotatePanel.scope, 0, 0, 2 ) );
+    m_params.emplace_back( new PARAM<int>( "annotation.scope", &m_AnnotatePanel.scope, 0, 0, 2 ) );
 
-    m_params.emplace_back( new PARAM<int>( "annotation.options",
-            &m_AnnotatePanel.options, 0, 0, 2 ) );
+    m_params.emplace_back( new PARAM<int>( "annotation.options", &m_AnnotatePanel.options, 0, 0, 2 ) );
 
-    m_params.emplace_back( new PARAM<int>( "annotation.messages_filter",
-            &m_AnnotatePanel.messages_filter, -1 ) );
+    m_params.emplace_back( new PARAM<int>( "annotation.messages_filter", &m_AnnotatePanel.messages_filter, -1 ) );
 
 
-    m_params.emplace_back( new PARAM<wxString>( "bom.selected_plugin",
-            &m_BomPanel.selected_plugin, "" ) );
+    m_params.emplace_back( new PARAM<wxString>( "bom.selected_plugin", &m_BomPanel.selected_plugin, "" ) );
 
-    m_params.emplace_back( new PARAM_LAMBDA<nlohmann::json>( "bom.plugins",
-            std::bind( &EESCHEMA_SETTINGS::bomSettingsToJson, this ),
+    m_params.emplace_back( new PARAM_LAMBDA<nlohmann::json>(
+            "bom.plugins", std::bind( &EESCHEMA_SETTINGS::bomSettingsToJson, this ),
             [&]( const nlohmann::json& aObj )
             {
                 if( !aObj.is_array() )
@@ -557,8 +514,8 @@ EESCHEMA_SETTINGS::EESCHEMA_SETTINGS() :
             },
             defaultBomPlugins ) );
 
-    m_params.emplace_back( new PARAM_LAMBDA<nlohmann::json>( "netlist.plugins",
-            std::bind( &EESCHEMA_SETTINGS::netlistSettingsToJson, this ),
+    m_params.emplace_back( new PARAM_LAMBDA<nlohmann::json>(
+            "netlist.plugins", std::bind( &EESCHEMA_SETTINGS::netlistSettingsToJson, this ),
             [&]( const nlohmann::json& aObj )
             {
                 if( !aObj.is_array() )
@@ -573,197 +530,164 @@ EESCHEMA_SETTINGS::EESCHEMA_SETTINGS() :
             },
             nullptr ) );
 
-    m_params.emplace_back( new PARAM<bool>( "page_settings.export_paper",
-            &m_PageSettings.export_paper, false ) );
+    m_params.emplace_back( new PARAM<bool>( "page_settings.export_paper", &m_PageSettings.export_paper, false ) );
 
-    m_params.emplace_back( new PARAM<bool>( "page_settings.export_revision",
-            &m_PageSettings.export_revision, false ) );
+    m_params.emplace_back( new PARAM<bool>( "page_settings.export_revision", &m_PageSettings.export_revision, false ) );
 
-    m_params.emplace_back( new PARAM<bool>( "page_settings.export_date",
-            &m_PageSettings.export_date, false ) );
+    m_params.emplace_back( new PARAM<bool>( "page_settings.export_date", &m_PageSettings.export_date, false ) );
 
-    m_params.emplace_back( new PARAM<bool>( "page_settings.export_title",
-            &m_PageSettings.export_title, false ) );
+    m_params.emplace_back( new PARAM<bool>( "page_settings.export_title", &m_PageSettings.export_title, false ) );
 
-    m_params.emplace_back( new PARAM<bool>( "page_settings.export_company",
-            &m_PageSettings.export_company, false ) );
+    m_params.emplace_back( new PARAM<bool>( "page_settings.export_company", &m_PageSettings.export_company, false ) );
 
-    m_params.emplace_back( new PARAM<bool>( "page_settings.export_comment1",
-            &m_PageSettings.export_comment1, false ) );
+    m_params.emplace_back( new PARAM<bool>( "page_settings.export_comment1", &m_PageSettings.export_comment1, false ) );
 
-    m_params.emplace_back( new PARAM<bool>( "page_settings.export_comment2",
-            &m_PageSettings.export_comment2, false ) );
+    m_params.emplace_back( new PARAM<bool>( "page_settings.export_comment2", &m_PageSettings.export_comment2, false ) );
 
-    m_params.emplace_back( new PARAM<bool>( "page_settings.export_comment3",
-            &m_PageSettings.export_comment3, false ) );
+    m_params.emplace_back( new PARAM<bool>( "page_settings.export_comment3", &m_PageSettings.export_comment3, false ) );
 
-    m_params.emplace_back( new PARAM<bool>( "page_settings.export_comment4",
-            &m_PageSettings.export_comment4, false ) );
+    m_params.emplace_back( new PARAM<bool>( "page_settings.export_comment4", &m_PageSettings.export_comment4, false ) );
 
-    m_params.emplace_back( new PARAM<bool>( "page_settings.export_comment5",
-            &m_PageSettings.export_comment5, false ) );
+    m_params.emplace_back( new PARAM<bool>( "page_settings.export_comment5", &m_PageSettings.export_comment5, false ) );
 
-    m_params.emplace_back( new PARAM<bool>( "page_settings.export_comment6",
-            &m_PageSettings.export_comment6, false ) );
+    m_params.emplace_back( new PARAM<bool>( "page_settings.export_comment6", &m_PageSettings.export_comment6, false ) );
 
-    m_params.emplace_back( new PARAM<bool>( "page_settings.export_comment7",
-            &m_PageSettings.export_comment7, false ) );
+    m_params.emplace_back( new PARAM<bool>( "page_settings.export_comment7", &m_PageSettings.export_comment7, false ) );
 
-    m_params.emplace_back( new PARAM<bool>( "page_settings.export_comment8",
-            &m_PageSettings.export_comment8, false ) );
+    m_params.emplace_back( new PARAM<bool>( "page_settings.export_comment8", &m_PageSettings.export_comment8, false ) );
 
-    m_params.emplace_back( new PARAM<bool>( "page_settings.export_comment9",
-            &m_PageSettings.export_comment9, false ) );
+    m_params.emplace_back( new PARAM<bool>( "page_settings.export_comment9", &m_PageSettings.export_comment9, false ) );
 
-    m_params.emplace_back( new PARAM_MAP<int>( "field_editor.field_widths",
-            &m_FieldEditorPanel.field_widths, {} ) );
+    m_params.emplace_back( new PARAM_MAP<int>( "field_editor.field_widths", &m_FieldEditorPanel.field_widths, {} ) );
 
     m_params.emplace_back( new PARAM_MAP<std::vector<std::string>>( "database_library.column_choices",
-            &m_DatabaseColumnChoices, {} ) );
+                                                                    &m_DatabaseColumnChoices, {} ) );
 
-    m_params.emplace_back( new PARAM<int>( "field_editor.selection_mode",
-            &m_FieldEditorPanel.selection_mode, 0 ) );
+    m_params.emplace_back( new PARAM<int>( "field_editor.selection_mode", &m_FieldEditorPanel.selection_mode, 0 ) );
 
-    m_params.emplace_back( new PARAM<int>( "field_editor.sash_pos",
-            &m_FieldEditorPanel.sash_pos, 400 ) );
+    m_params.emplace_back( new PARAM<int>( "field_editor.sash_pos", &m_FieldEditorPanel.sash_pos, 400 ) );
 
-    m_params.emplace_back( new PARAM<int>( "field_editor.variant_sash_pos",
-            &m_FieldEditorPanel.variant_sash_pos, 500 ) );
+    m_params.emplace_back(
+            new PARAM<int>( "field_editor.variant_sash_pos", &m_FieldEditorPanel.variant_sash_pos, 500 ) );
 
-    m_params.emplace_back( new PARAM<bool>( "field_editor.sidebar_collapsed",
-            &m_FieldEditorPanel.sidebar_collapsed, false ) );
+    m_params.emplace_back(
+            new PARAM<bool>( "field_editor.sidebar_collapsed", &m_FieldEditorPanel.sidebar_collapsed, false ) );
 
     addParamsForWindow( &m_Simulator.window, "simulator.window", 500, 400 );
 
     // New keys: the old layout's "plot_panel_width" and "signal_panel_height" don't apply.
     m_params.emplace_back( new PARAM<int>( "simulator.side_panel_width", &m_Simulator.view.side_panel_width, 0 ) );
 
-    m_params.emplace_back( new PARAM<int>( "simulator.plot_panel_height",
-            &m_Simulator.view.plot_panel_height, 0 ) );
+    m_params.emplace_back( new PARAM<int>( "simulator.plot_panel_height", &m_Simulator.view.plot_panel_height, 0 ) );
 
     m_params.emplace_back(
             new PARAM<int>( "simulator.signals_tuners_height", &m_Simulator.view.signals_tuners_height, 0 ) );
 
-    m_params.emplace_back( new PARAM<int>( "simulator.cursors_panel_height",
-            &m_Simulator.view.cursors_panel_height, 0 ) );
+    m_params.emplace_back(
+            new PARAM<int>( "simulator.cursors_panel_height", &m_Simulator.view.cursors_panel_height, 0 ) );
 
     m_params.emplace_back( new PARAM<int>( "simulator.center_panel_width", &m_Simulator.view.center_panel_width, 0 ) );
 
-    m_params.emplace_back( new PARAM<bool>( "simulator.white_background",
-            &m_Simulator.view.white_background, false ) );
+    m_params.emplace_back( new PARAM<bool>( "simulator.white_background", &m_Simulator.view.white_background, false ) );
 
     m_params.emplace_back(
             new PARAM<wxString>( "simulator.smith_cursor_columns", &m_Simulator.view.smith_cursor_columns, "" ) );
 
-    m_params.emplace_back( new PARAM_ENUM<SIM_MOUSE_WHEEL_ACTION>( "simulator.mouse_wheel_actions.vertical_unmodified",
-            &m_Simulator.preferences.mouse_wheel_actions.vertical_unmodified,
-            SIM_MOUSE_WHEEL_ACTION::ZOOM, SIM_MOUSE_WHEEL_ACTION::NONE,
-            SIM_MOUSE_WHEEL_ACTION::ZOOM_VERTICALLY ) );
-
-    m_params.emplace_back( new PARAM_ENUM<SIM_MOUSE_WHEEL_ACTION>( "simulator.mouse_wheel_actions.vertical_with_ctrl",
-            &m_Simulator.preferences.mouse_wheel_actions.vertical_with_ctrl,
-            SIM_MOUSE_WHEEL_ACTION::PAN_LEFT_RIGHT, SIM_MOUSE_WHEEL_ACTION::NONE,
-            SIM_MOUSE_WHEEL_ACTION::ZOOM_VERTICALLY ) );
-
-    m_params.emplace_back( new PARAM_ENUM<SIM_MOUSE_WHEEL_ACTION>( "simulator.mouse_wheel_actions.vertical_with_shift",
-            &m_Simulator.preferences.mouse_wheel_actions.vertical_with_shift,
-            SIM_MOUSE_WHEEL_ACTION::PAN_UP_DOWN, SIM_MOUSE_WHEEL_ACTION::NONE,
-            SIM_MOUSE_WHEEL_ACTION::ZOOM_VERTICALLY ) );
-
-    m_params.emplace_back( new PARAM_ENUM<SIM_MOUSE_WHEEL_ACTION>( "simulator.mouse_wheel_actions.vertical_with_alt",
-            &m_Simulator.preferences.mouse_wheel_actions.vertical_with_alt,
-            SIM_MOUSE_WHEEL_ACTION::NONE, SIM_MOUSE_WHEEL_ACTION::NONE,
-            SIM_MOUSE_WHEEL_ACTION::ZOOM_VERTICALLY ) );
-
-    m_params.emplace_back( new PARAM_ENUM<SIM_MOUSE_WHEEL_ACTION>( "simulator.mouse_wheel_actions.horizontal",
-            &m_Simulator.preferences.mouse_wheel_actions.horizontal, SIM_MOUSE_WHEEL_ACTION::NONE,
+    m_params.emplace_back( new PARAM_ENUM<SIM_MOUSE_WHEEL_ACTION>(
+            "simulator.mouse_wheel_actions.vertical_unmodified",
+            &m_Simulator.preferences.mouse_wheel_actions.vertical_unmodified, SIM_MOUSE_WHEEL_ACTION::ZOOM,
             SIM_MOUSE_WHEEL_ACTION::NONE, SIM_MOUSE_WHEEL_ACTION::ZOOM_VERTICALLY ) );
 
-    m_params.emplace_back( new PARAM<int>( "symbol_chooser.sash_pos_h",
-            &m_SymChooserPanel.sash_pos_h, -1 ) );
+    m_params.emplace_back( new PARAM_ENUM<SIM_MOUSE_WHEEL_ACTION>(
+            "simulator.mouse_wheel_actions.vertical_with_ctrl",
+            &m_Simulator.preferences.mouse_wheel_actions.vertical_with_ctrl, SIM_MOUSE_WHEEL_ACTION::PAN_LEFT_RIGHT,
+            SIM_MOUSE_WHEEL_ACTION::NONE, SIM_MOUSE_WHEEL_ACTION::ZOOM_VERTICALLY ) );
 
-    m_params.emplace_back( new PARAM<int>( "symbol_chooser.sash_pos_v",
-            &m_SymChooserPanel.sash_pos_v, -1 ) );
+    m_params.emplace_back( new PARAM_ENUM<SIM_MOUSE_WHEEL_ACTION>(
+            "simulator.mouse_wheel_actions.vertical_with_shift",
+            &m_Simulator.preferences.mouse_wheel_actions.vertical_with_shift, SIM_MOUSE_WHEEL_ACTION::PAN_UP_DOWN,
+            SIM_MOUSE_WHEEL_ACTION::NONE, SIM_MOUSE_WHEEL_ACTION::ZOOM_VERTICALLY ) );
 
-    m_params.emplace_back( new PARAM<int>( "symbol_chooser.width",
-            &m_SymChooserPanel.width, -1 ) );
+    m_params.emplace_back( new PARAM_ENUM<SIM_MOUSE_WHEEL_ACTION>(
+            "simulator.mouse_wheel_actions.vertical_with_alt",
+            &m_Simulator.preferences.mouse_wheel_actions.vertical_with_alt, SIM_MOUSE_WHEEL_ACTION::NONE,
+            SIM_MOUSE_WHEEL_ACTION::NONE, SIM_MOUSE_WHEEL_ACTION::ZOOM_VERTICALLY ) );
 
-    m_params.emplace_back( new PARAM<int>( "symbol_chooser.height",
-            &m_SymChooserPanel.height, -1 ) );
+    m_params.emplace_back( new PARAM_ENUM<SIM_MOUSE_WHEEL_ACTION>(
+            "simulator.mouse_wheel_actions.horizontal", &m_Simulator.preferences.mouse_wheel_actions.horizontal,
+            SIM_MOUSE_WHEEL_ACTION::NONE, SIM_MOUSE_WHEEL_ACTION::NONE, SIM_MOUSE_WHEEL_ACTION::ZOOM_VERTICALLY ) );
 
-    m_params.emplace_back( new PARAM<int>( "symbol_chooser.sort_mode",
-            &m_SymChooserPanel.sort_mode, 0 ) );
+    m_params.emplace_back( new PARAM<int>( "symbol_chooser.sash_pos_h", &m_SymChooserPanel.sash_pos_h, -1 ) );
 
-    m_params.emplace_back( new PARAM<bool>( "ERC.crossprobe",
-            &m_ERCDialog.crossprobe, true ) );
+    m_params.emplace_back( new PARAM<int>( "symbol_chooser.sash_pos_v", &m_SymChooserPanel.sash_pos_v, -1 ) );
 
-    m_params.emplace_back( new PARAM<bool>( "ERC.scroll_on_crossprobe",
-            &m_ERCDialog.scroll_on_crossprobe, true ) );
+    m_params.emplace_back( new PARAM<int>( "symbol_chooser.width", &m_SymChooserPanel.width, -1 ) );
 
-    m_params.emplace_back( new PARAM<bool>( "ERC.show_all_errors",
-            &m_ERCDialog.show_all_errors, false ) );
+    m_params.emplace_back( new PARAM<int>( "symbol_chooser.height", &m_SymChooserPanel.height, -1 ) );
 
-    m_params.emplace_back( new PARAM<bool>( "change_symbols.update_references",
-            &m_ChangeSymbols.updateReferences, false ) );
+    m_params.emplace_back( new PARAM<int>( "symbol_chooser.sort_mode", &m_SymChooserPanel.sort_mode, 0 ) );
 
-    m_params.emplace_back( new PARAM<bool>( "change_symbols.update_values",
-            &m_ChangeSymbols.updateValues, false ) );
+    m_params.emplace_back( new PARAM<bool>( "ERC.crossprobe", &m_ERCDialog.crossprobe, true ) );
 
-    m_params.emplace_back( new PARAM<bool>( "system.never_show_rescue_dialog",
-            &m_RescueNeverShow, false ) );
+    m_params.emplace_back( new PARAM<bool>( "ERC.scroll_on_crossprobe", &m_ERCDialog.scroll_on_crossprobe, true ) );
+
+    m_params.emplace_back( new PARAM<bool>( "ERC.show_all_errors", &m_ERCDialog.show_all_errors, false ) );
+
+    m_params.emplace_back(
+            new PARAM<bool>( "change_symbols.update_references", &m_ChangeSymbols.updateReferences, false ) );
+
+    m_params.emplace_back( new PARAM<bool>( "change_symbols.update_values", &m_ChangeSymbols.updateValues, false ) );
+
+    m_params.emplace_back( new PARAM<bool>( "system.never_show_rescue_dialog", &m_RescueNeverShow, false ) );
 
     addParamsForWindow( &m_LibViewPanel.window, "lib_view.window", 500, 400 );
 
-    m_params.emplace_back( new PARAM<int>( "lib_view.lib_list_width",
-            &m_LibViewPanel.lib_list_width, 150 ) );
+    m_params.emplace_back( new PARAM<int>( "lib_view.lib_list_width", &m_LibViewPanel.lib_list_width, 150 ) );
 
-    m_params.emplace_back( new PARAM<int>( "lib_view.cmp_list_width",
-            &m_LibViewPanel.cmp_list_width, 150 ) );
+    m_params.emplace_back( new PARAM<int>( "lib_view.cmp_list_width", &m_LibViewPanel.cmp_list_width, 150 ) );
 
-    m_params.emplace_back( new PARAM<bool>( "lib_view.show_pin_electrical_type",
-            &m_LibViewPanel.show_pin_electrical_type, true ) );
+    m_params.emplace_back(
+            new PARAM<bool>( "lib_view.show_pin_electrical_type", &m_LibViewPanel.show_pin_electrical_type, true ) );
 
-    m_params.emplace_back( new PARAM<bool>( "lib_view.show_pin_numbers",
-            &m_LibViewPanel.show_pin_numbers, true ) );
+    m_params.emplace_back( new PARAM<bool>( "lib_view.show_pin_numbers", &m_LibViewPanel.show_pin_numbers, true ) );
 
-    m_params.emplace_back( new PARAM<wxString>( "system.last_symbol_lib_dir",
-            &m_lastSymbolLibDir, "" ) );
+    m_params.emplace_back( new PARAM<wxString>( "system.last_symbol_lib_dir", &m_lastSymbolLibDir, "" ) );
 
     // Migrations
     registerMigration( 0, 1,
-            [&]() -> bool
-            {
-                // Version 0 to 1: BOM plugin settings moved from sexpr to JSON
-                return migrateBomSettings();
-            } );
+                       [&]() -> bool
+                       {
+                           // Version 0 to 1: BOM plugin settings moved from sexpr to JSON
+                           return migrateBomSettings();
+                       } );
 
 
     registerMigration( 1, 2,
-            [&]() -> bool
-            {
-                // We used to have a bug on GTK which would set the lib tree column width way
-                // too narrow.
-                if( std::optional<int> optval = Get<int>( "lib_tree.column_width" ) )
-                {
-                    if( optval < 150 )
-                        Set( "lib_tree.column_width",  300 );
-                }
+                       [&]() -> bool
+                       {
+                           // We used to have a bug on GTK which would set the lib tree column width way
+                           // too narrow.
+                           if( std::optional<int> optval = Get<int>( "lib_tree.column_width" ) )
+                           {
+                               if( optval < 150 )
+                                   Set( "lib_tree.column_width", 300 );
+                           }
 
-                return true;
-            } );
+                           return true;
+                       } );
 
     registerMigration( 2, 3,
-            [&]() -> bool
-            {
-                // This is actually a migration for APP_SETTINGS_BASE::m_LibTree
-                return migrateLibTreeWidth();
-            } );
+                       [&]() -> bool
+                       {
+                           // This is actually a migration for APP_SETTINGS_BASE::m_LibTree
+                           return migrateLibTreeWidth();
+                       } );
 
     registerMigration( 3, 4,
-            [&]() -> bool
-            {
-                return migrateFieldNameTemplates();
-            } );
+                       [&]() -> bool
+                       {
+                           return migrateFieldNameTemplates();
+                       } );
 }
 
 
@@ -776,8 +700,7 @@ bool EESCHEMA_SETTINGS::migrateFieldNameTemplates()
             COMMON_SETTINGS* commonSettings = pgm->GetCommonSettings();
             TEMPLATES&       templates = commonSettings->m_FieldNameTemplates;
 
-            if( templates.GetTemplateFieldNames( TEMPLATES::SCOPE::GLOBAL ).empty()
-                && !fieldNames->IsEmpty() )
+            if( templates.GetTemplateFieldNames( TEMPLATES::SCOPE::GLOBAL ).empty() && !fieldNames->IsEmpty() )
             {
                 templates.AddTemplateFieldNames( *fieldNames, TEMPLATES::SCOPE::GLOBAL );
                 pgm->GetSettingsManager().SyncGlobalFieldNameTemplatesToProjects();
@@ -816,52 +739,53 @@ bool EESCHEMA_SETTINGS::MigrateFromLegacy( wxConfigBase* aCfg )
     else
     {
         // Otherwise, default grid size should be 50 mils; index 1
-        Set( gridSizePtr,  1 );
+        Set( gridSizePtr, 1 );
     }
 
-    ret &= fromLegacy<bool>( aCfg, "FootprintPreview",                    "appearance.footprint_preview" );
-    ret &= fromLegacy<bool>( aCfg, "NavigatorStaysOpen",                  "appearance.navigator_stays_open" );
-    ret &= fromLegacy<bool>( aCfg, "PrintSheetReferenceAndTitleBlock",    "appearance.print_sheet_reference" );
-    ret &= fromLegacy<bool>( aCfg, "ShowHiddenPins",                      "appearance.show_hidden_pins" );
-    ret &= fromLegacy<bool>( aCfg, "ShowIllegalSymbolLibDialog",          "appearance.show_illegal_symbol_lib_dialog" );
-    ret &= fromLegacy<bool>( aCfg, "ShowPageLimits",                      "appearance.show_page_limits" );
-    ret &= fromLegacy<bool>( aCfg, "ShowSheetFileNameCaseSensitivityDlg", "appearance.show_sheet_filename_case_sensitivity_dialog" );
+    ret &= fromLegacy<bool>( aCfg, "FootprintPreview", "appearance.footprint_preview" );
+    ret &= fromLegacy<bool>( aCfg, "NavigatorStaysOpen", "appearance.navigator_stays_open" );
+    ret &= fromLegacy<bool>( aCfg, "PrintSheetReferenceAndTitleBlock", "appearance.print_sheet_reference" );
+    ret &= fromLegacy<bool>( aCfg, "ShowHiddenPins", "appearance.show_hidden_pins" );
+    ret &= fromLegacy<bool>( aCfg, "ShowIllegalSymbolLibDialog", "appearance.show_illegal_symbol_lib_dialog" );
+    ret &= fromLegacy<bool>( aCfg, "ShowPageLimits", "appearance.show_page_limits" );
+    ret &= fromLegacy<bool>( aCfg, "ShowSheetFileNameCaseSensitivityDlg",
+                             "appearance.show_sheet_filename_case_sensitivity_dialog" );
 
-    ret &= fromLegacy<bool>( aCfg, "AutoplaceFields",          "autoplace_fields.enable" );
-    ret &= fromLegacy<bool>( aCfg, "AutoplaceJustify",         "autoplace_fields.allow_rejustify" );
-    ret &= fromLegacy<bool>( aCfg, "AutoplaceAlign",           "autoplace_fields.align_to_grid" );
+    ret &= fromLegacy<bool>( aCfg, "AutoplaceFields", "autoplace_fields.enable" );
+    ret &= fromLegacy<bool>( aCfg, "AutoplaceJustify", "autoplace_fields.allow_rejustify" );
+    ret &= fromLegacy<bool>( aCfg, "AutoplaceAlign", "autoplace_fields.align_to_grid" );
 
-    ret &= fromLegacy<int>(  aCfg, "DefaultBusWidth",          "drawing.default_bus_thickness" );
-    ret &= fromLegacy<int>(  aCfg, "DefaultJunctionSize",      "drawing.default_junction_size" );
-    ret &= fromLegacy<int>(  aCfg, "DefaultDrawLineWidth",     "drawing.default_line_thickness" );
-    ret &= fromLegacy<int>(  aCfg, "RepeatStepX",              "drawing.default_repeat_offset_x" );
-    ret &= fromLegacy<int>(  aCfg, "RepeatStepY",              "drawing.default_repeat_offset_y" );
-    ret &= fromLegacy<int>(  aCfg, "DefaultWireWidth",         "drawing.default_wire_thickness" );
+    ret &= fromLegacy<int>( aCfg, "DefaultBusWidth", "drawing.default_bus_thickness" );
+    ret &= fromLegacy<int>( aCfg, "DefaultJunctionSize", "drawing.default_junction_size" );
+    ret &= fromLegacy<int>( aCfg, "DefaultDrawLineWidth", "drawing.default_line_thickness" );
+    ret &= fromLegacy<int>( aCfg, "RepeatStepX", "drawing.default_repeat_offset_x" );
+    ret &= fromLegacy<int>( aCfg, "RepeatStepY", "drawing.default_repeat_offset_y" );
+    ret &= fromLegacy<int>( aCfg, "DefaultWireWidth", "drawing.default_wire_thickness" );
 
-    ret &= fromLegacyString( aCfg, "FieldNames",               "drawing.field_names" );
+    ret &= fromLegacyString( aCfg, "FieldNames", "drawing.field_names" );
     migrateFieldNameTemplates();
 
-    ret &= fromLegacy<bool>( aCfg, "HorizVertLinesOnly",       "drawing.line_mode" );
-    ret &= fromLegacy<int>(  aCfg, "RepeatLabelIncrement",     "drawing.repeat_label_increment" );
+    ret &= fromLegacy<bool>( aCfg, "HorizVertLinesOnly", "drawing.line_mode" );
+    ret &= fromLegacy<int>( aCfg, "RepeatLabelIncrement", "drawing.repeat_label_increment" );
 
-    ret &= fromLegacy<bool>( aCfg, "DragActionIsMove",         "input.drag_is_move" );
+    ret &= fromLegacy<bool>( aCfg, "DragActionIsMove", "input.drag_is_move" );
 
-    ret &= fromLegacy<int>(  aCfg, "SelectionThickness",       "selection.thickness" );
-    ret &= fromLegacy<bool>( aCfg, "SelectionDrawChildItems",  "selection.draw_selected_children" );
-    ret &= fromLegacy<bool>( aCfg, "SelectionFillShapes",      "selection.fill_shapes" );
+    ret &= fromLegacy<int>( aCfg, "SelectionThickness", "selection.thickness" );
+    ret &= fromLegacy<bool>( aCfg, "SelectionDrawChildItems", "selection.draw_selected_children" );
+    ret &= fromLegacy<bool>( aCfg, "SelectionFillShapes", "selection.fill_shapes" );
     ret &= fromLegacy<bool>( aCfg, "SelectPinSelectSymbolOpt", "selection.select_pin_selects_symbol" );
 
-    ret &= fromLegacy<int>(  aCfg, "AnnotateFilterMsg",        "annotation.messages_filter" );
+    ret &= fromLegacy<int>( aCfg, "AnnotateFilterMsg", "annotation.messages_filter" );
 
-    ret &= fromLegacyString( aCfg, "bom_plugin_selected",      "bom.selected_plugin" );
-    ret &= fromLegacyString( aCfg, "bom_plugins",              "bom.plugins" );
+    ret &= fromLegacyString( aCfg, "bom_plugin_selected", "bom.selected_plugin" );
+    ret &= fromLegacyString( aCfg, "bom_plugins", "bom.plugins" );
 
     migrateBomSettings();
 
     ret &= fromLegacy<bool>( aCfg, "PageSettingsExportRevision", "page_settings.export_revision" );
-    ret &= fromLegacy<bool>( aCfg, "PageSettingsExportDate",     "page_settings.export_date" );
-    ret &= fromLegacy<bool>( aCfg, "PageSettingsExportTitle",    "page_settings.export_title" );
-    ret &= fromLegacy<bool>( aCfg, "PageSettingsExportCompany",  "page_settings.export_company" );
+    ret &= fromLegacy<bool>( aCfg, "PageSettingsExportDate", "page_settings.export_date" );
+    ret &= fromLegacy<bool>( aCfg, "PageSettingsExportTitle", "page_settings.export_title" );
+    ret &= fromLegacy<bool>( aCfg, "PageSettingsExportCompany", "page_settings.export_company" );
     ret &= fromLegacy<bool>( aCfg, "PageSettingsExportComment1", "page_settings.export_comment1" );
     ret &= fromLegacy<bool>( aCfg, "PageSettingsExportComment2", "page_settings.export_comment2" );
     ret &= fromLegacy<bool>( aCfg, "PageSettingsExportComment3", "page_settings.export_comment3" );
@@ -872,7 +796,7 @@ bool EESCHEMA_SETTINGS::MigrateFromLegacy( wxConfigBase* aCfg )
     ret &= fromLegacy<bool>( aCfg, "PageSettingsExportComment8", "page_settings.export_comment8" );
     ret &= fromLegacy<bool>( aCfg, "PageSettingsExportComment9", "page_settings.export_comment9" );
 
-    #if 0   // To do: move this code to the new netlist plugin management in settings
+#if 0 // To do: move this code to the new netlist plugin management in settings
     {
         constexpr int max_custom_commands = 8;  // from DIALOG_NETLIST
         nlohmann::json js_cmd   = nlohmann::json::array();
@@ -896,7 +820,7 @@ bool EESCHEMA_SETTINGS::MigrateFromLegacy( wxConfigBase* aCfg )
         Set( "netlist.custom_command_titles", js_title );
         Set( "netlist.custom_command_paths", js_cmd );
     }
-    #endif
+#endif
 
     {
         // NOTE(JE) These parameters should move to project-local storage before V6, but we are
@@ -906,9 +830,9 @@ bool EESCHEMA_SETTINGS::MigrateFromLegacy( wxConfigBase* aCfg )
         aCfg->SetPath( "SymbolFieldEditor/Show/" );
 
         nlohmann::json js = nlohmann::json( {} );
-        wxString key;
-        bool     value = false;
-        long     index = 0;
+        wxString       key;
+        bool           value = false;
+        long           index = 0;
 
         while( aCfg->GetNextEntry( key, index ) )
         {
@@ -918,9 +842,9 @@ bool EESCHEMA_SETTINGS::MigrateFromLegacy( wxConfigBase* aCfg )
 
                 try
                 {
-                    js[ std::move( key_utf ) ] = value;
+                    js[std::move( key_utf )] = value;
                 }
-                catch(...)
+                catch( ... )
                 {
                     continue;
                 }
@@ -939,9 +863,9 @@ bool EESCHEMA_SETTINGS::MigrateFromLegacy( wxConfigBase* aCfg )
 
                 try
                 {
-                    js[ std::move( key_utf ) ] = value;
+                    js[std::move( key_utf )] = value;
                 }
-                catch(...)
+                catch( ... )
                 {
                     continue;
                 }
@@ -953,9 +877,9 @@ bool EESCHEMA_SETTINGS::MigrateFromLegacy( wxConfigBase* aCfg )
         aCfg->SetPath( "../.." );
     }
 
-    ret &= fromLegacy<bool>(   aCfg, "PlotModeColor",     "plot.color" );
-    ret &= fromLegacy<int>(    aCfg, "PlotFormat",        "plot.format" );
-    ret &= fromLegacy<bool>(   aCfg, "PlotFrameRef",      "plot.frame_reference" );
+    ret &= fromLegacy<bool>( aCfg, "PlotModeColor", "plot.color" );
+    ret &= fromLegacy<int>( aCfg, "PlotFormat", "plot.format" );
+    ret &= fromLegacy<bool>( aCfg, "PlotFrameRef", "plot.frame_reference" );
 
     // clang-format off
     ret &= fromLegacy<int>(    aCfg, "SIM_PLOT_FRAMEPos_x",       "simulator.window.pos_x" );
@@ -970,27 +894,26 @@ bool EESCHEMA_SETTINGS::MigrateFromLegacy( wxConfigBase* aCfg )
     ret &= fromLegacy<bool>(   aCfg, "SimPlotWhiteBg",           "simulator.white_background" );
     // clang-format on
 
-    ret &= fromLegacy<int>(  aCfg, "SymbolChooserHSashPosition", "symbol_chooser.sash_pos_h" );
-    ret &= fromLegacy<int>(  aCfg, "SymbolChooserVSashPosition", "symbol_chooser.sash_pos_v" );
-    ret &= fromLegacy<int>(  aCfg, "SymbolChooserWidth",         "symbol_chooser.width" );
-    ret &= fromLegacy<int>(  aCfg, "SymbolChooserHeight",        "symbol_chooser.height" );
+    ret &= fromLegacy<int>( aCfg, "SymbolChooserHSashPosition", "symbol_chooser.sash_pos_h" );
+    ret &= fromLegacy<int>( aCfg, "SymbolChooserVSashPosition", "symbol_chooser.sash_pos_v" );
+    ret &= fromLegacy<int>( aCfg, "SymbolChooserWidth", "symbol_chooser.width" );
+    ret &= fromLegacy<int>( aCfg, "SymbolChooserHeight", "symbol_chooser.height" );
 
     const std::string vlf = "ViewlibFrame";
-    ret &= fromLegacy<bool>( aCfg, vlf + "Maximized",            "lib_view.window.maximized" );
+    ret &= fromLegacy<bool>( aCfg, vlf + "Maximized", "lib_view.window.maximized" );
     ret &= fromLegacyString( aCfg, vlf + "MostRecentlyUsedPath", "lib_view.window.mru_path" );
-    ret &= fromLegacy<int>(  aCfg, vlf + "Size_x",               "lib_view.window.size_x" );
-    ret &= fromLegacy<int>(  aCfg, vlf + "Size_y",               "lib_view.window.size_y" );
-    ret &= fromLegacyString( aCfg, vlf + "Perspective",          "lib_view.window.perspective" );
-    ret &= fromLegacy<int>(  aCfg, vlf + "Pos_x",                "lib_view.window.pos_x" );
-    ret &= fromLegacy<int>(  aCfg, vlf + "Pos_y",                "lib_view.window.pos_y" );
-    ret &= fromLegacy<int>(  aCfg, "ViewLiblistWidth",           "lib_view.lib_list_width" );
-    ret &= fromLegacy<int>(  aCfg, "ViewCmplistWidth",           "lib_view.cmp_list_width" );
-    ret &= fromLegacy<bool>( aCfg,
-            "ViewCmpShowPinElectricalType", "lib_view.show_pin_electrical_type" );
-    ret &= fromLegacy<bool>( aCfg, vlf + "ShowGrid",             "lib_view.grid.show" );
-    ret &= fromLegacy<int>(  aCfg, vlf + "_LastGridSize",        "lib_view.grid.last_size" );
+    ret &= fromLegacy<int>( aCfg, vlf + "Size_x", "lib_view.window.size_x" );
+    ret &= fromLegacy<int>( aCfg, vlf + "Size_y", "lib_view.window.size_y" );
+    ret &= fromLegacyString( aCfg, vlf + "Perspective", "lib_view.window.perspective" );
+    ret &= fromLegacy<int>( aCfg, vlf + "Pos_x", "lib_view.window.pos_x" );
+    ret &= fromLegacy<int>( aCfg, vlf + "Pos_y", "lib_view.window.pos_y" );
+    ret &= fromLegacy<int>( aCfg, "ViewLiblistWidth", "lib_view.lib_list_width" );
+    ret &= fromLegacy<int>( aCfg, "ViewCmplistWidth", "lib_view.cmp_list_width" );
+    ret &= fromLegacy<bool>( aCfg, "ViewCmpShowPinElectricalType", "lib_view.show_pin_electrical_type" );
+    ret &= fromLegacy<bool>( aCfg, vlf + "ShowGrid", "lib_view.grid.show" );
+    ret &= fromLegacy<int>( aCfg, vlf + "_LastGridSize", "lib_view.grid.last_size" );
 
-    ret &= fromLegacy<bool>( aCfg, "RescueNeverShow",     "system.never_show_rescue_dialog" );
+    ret &= fromLegacy<bool>( aCfg, "RescueNeverShow", "system.never_show_rescue_dialog" );
 
     // Legacy version stored this setting in eeschema, so move it to common if it exists
     bool tmp;
@@ -1001,44 +924,43 @@ bool EESCHEMA_SETTINGS::MigrateFromLegacy( wxConfigBase* aCfg )
     SETTINGS_MANAGER& mgr = Pgm().GetSettingsManager();
     COLOR_SETTINGS*   cs = mgr.GetMigratedColorSettings();
 
-    auto migrateLegacyColor =
-            [&] ( const std::string& aKey, int aLayerId )
-            {
-                wxString str;
+    auto migrateLegacyColor = [&]( const std::string& aKey, int aLayerId )
+    {
+        wxString str;
 
-                if( aCfg->Read( aKey, &str ) )
-                    cs->SetColor( aLayerId, COLOR4D( str ) );
-            };
+        if( aCfg->Read( aKey, &str ) )
+            cs->SetColor( aLayerId, COLOR4D( str ) );
+    };
 
-    migrateLegacyColor( "Color4DBgCanvasEx",        LAYER_SCHEMATIC_BACKGROUND );
-    migrateLegacyColor( "Color4DBodyBgEx",          LAYER_DEVICE_BACKGROUND );
-    migrateLegacyColor( "Color4DBodyEx",            LAYER_DEVICE );
-    migrateLegacyColor( "Color4DBrightenedEx",      LAYER_BRIGHTENED );
-    migrateLegacyColor( "Color4DBusEx",             LAYER_BUS );
-    migrateLegacyColor( "Color4DConnEx",            LAYER_JUNCTION );
-    migrateLegacyColor( "Color4DCursorEx",          LAYER_SCHEMATIC_CURSOR );
-    migrateLegacyColor( "Color4DErcEEx",            LAYER_ERC_ERR );
-    migrateLegacyColor( "Color4DErcWEx",            LAYER_ERC_WARN );
-    migrateLegacyColor( "Color4DFieldEx",           LAYER_FIELDS );
-    migrateLegacyColor( "Color4DGLabelEx",          LAYER_GLOBLABEL );
-    migrateLegacyColor( "Color4DGridEx",            LAYER_SCHEMATIC_GRID );
-    migrateLegacyColor( "Color4DHLabelEx",          LAYER_HIERLABEL );
-    migrateLegacyColor( "Color4DHiddenEx",          LAYER_HIDDEN );
-    migrateLegacyColor( "Color4DLLabelEx",          LAYER_LOCLABEL );
-    migrateLegacyColor( "Color4DNoConnectEx",       LAYER_NOCONNECT );
-    migrateLegacyColor( "Color4DNoteEx",            LAYER_NOTES );
-    migrateLegacyColor( "Color4DPinEx",             LAYER_PIN );
-    migrateLegacyColor( "Color4DPinNameEx",         LAYER_PINNAM );
-    migrateLegacyColor( "Color4DPinNumEx",          LAYER_PINNUM );
-    migrateLegacyColor( "Color4DReferenceEx",       LAYER_REFERENCEPART );
-    migrateLegacyColor( "Color4DShadowEx",          LAYER_SELECTION_SHADOWS );
-    migrateLegacyColor( "Color4DSheetEx",           LAYER_SHEET );
-    migrateLegacyColor( "Color4DSheetFileNameEx",   LAYER_SHEETFILENAME );
-    migrateLegacyColor( "Color4DSheetLabelEx",      LAYER_SHEETLABEL );
-    migrateLegacyColor( "Color4DSheetNameEx",       LAYER_SHEETNAME );
-    migrateLegacyColor( "Color4DValueEx",           LAYER_VALUEPART );
-    migrateLegacyColor( "Color4DWireEx",            LAYER_WIRE );
-    migrateLegacyColor( "Color4DWorksheetEx",       LAYER_SCHEMATIC_DRAWINGSHEET );
+    migrateLegacyColor( "Color4DBgCanvasEx", LAYER_SCHEMATIC_BACKGROUND );
+    migrateLegacyColor( "Color4DBodyBgEx", LAYER_DEVICE_BACKGROUND );
+    migrateLegacyColor( "Color4DBodyEx", LAYER_DEVICE );
+    migrateLegacyColor( "Color4DBrightenedEx", LAYER_BRIGHTENED );
+    migrateLegacyColor( "Color4DBusEx", LAYER_BUS );
+    migrateLegacyColor( "Color4DConnEx", LAYER_JUNCTION );
+    migrateLegacyColor( "Color4DCursorEx", LAYER_SCHEMATIC_CURSOR );
+    migrateLegacyColor( "Color4DErcEEx", LAYER_ERC_ERR );
+    migrateLegacyColor( "Color4DErcWEx", LAYER_ERC_WARN );
+    migrateLegacyColor( "Color4DFieldEx", LAYER_FIELDS );
+    migrateLegacyColor( "Color4DGLabelEx", LAYER_GLOBLABEL );
+    migrateLegacyColor( "Color4DGridEx", LAYER_SCHEMATIC_GRID );
+    migrateLegacyColor( "Color4DHLabelEx", LAYER_HIERLABEL );
+    migrateLegacyColor( "Color4DHiddenEx", LAYER_HIDDEN );
+    migrateLegacyColor( "Color4DLLabelEx", LAYER_LOCLABEL );
+    migrateLegacyColor( "Color4DNoConnectEx", LAYER_NOCONNECT );
+    migrateLegacyColor( "Color4DNoteEx", LAYER_NOTES );
+    migrateLegacyColor( "Color4DPinEx", LAYER_PIN );
+    migrateLegacyColor( "Color4DPinNameEx", LAYER_PINNAM );
+    migrateLegacyColor( "Color4DPinNumEx", LAYER_PINNUM );
+    migrateLegacyColor( "Color4DReferenceEx", LAYER_REFERENCEPART );
+    migrateLegacyColor( "Color4DShadowEx", LAYER_SELECTION_SHADOWS );
+    migrateLegacyColor( "Color4DSheetEx", LAYER_SHEET );
+    migrateLegacyColor( "Color4DSheetFileNameEx", LAYER_SHEETFILENAME );
+    migrateLegacyColor( "Color4DSheetLabelEx", LAYER_SHEETLABEL );
+    migrateLegacyColor( "Color4DSheetNameEx", LAYER_SHEETNAME );
+    migrateLegacyColor( "Color4DValueEx", LAYER_VALUEPART );
+    migrateLegacyColor( "Color4DWireEx", LAYER_WIRE );
+    migrateLegacyColor( "Color4DWorksheetEx", LAYER_SCHEMATIC_DRAWINGSHEET );
 
     mgr.SaveColorSettings( cs, "schematic" );
 
@@ -1066,8 +988,8 @@ class BOM_CFG_PARSER : public DIALOG_BOM_CFG_LEXER
     std::vector<EESCHEMA_SETTINGS::BOM_PLUGIN_SETTINGS>* m_pluginList;
 
 public:
-    BOM_CFG_PARSER( std::vector<EESCHEMA_SETTINGS::BOM_PLUGIN_SETTINGS>* aPluginList,
-                    const char* aData, const wxString& aSource );
+    BOM_CFG_PARSER( std::vector<EESCHEMA_SETTINGS::BOM_PLUGIN_SETTINGS>* aPluginList, const char* aData,
+                    const wxString& aSource );
 
     void Parse();
 
@@ -1115,8 +1037,8 @@ nlohmann::json EESCHEMA_SETTINGS::bomSettingsToJson() const
     {
         nlohmann::json pluginJson;
 
-        pluginJson["name"]    = plugin.name.ToUTF8();
-        pluginJson["path"]    = plugin.path.ToUTF8();
+        pluginJson["name"] = plugin.name.ToUTF8();
+        pluginJson["path"] = plugin.path.ToUTF8();
         pluginJson["command"] = plugin.command.ToUTF8();
 
         js.push_back( pluginJson );
@@ -1126,8 +1048,7 @@ nlohmann::json EESCHEMA_SETTINGS::bomSettingsToJson() const
 }
 
 
-std::vector<EESCHEMA_SETTINGS::BOM_PLUGIN_SETTINGS> EESCHEMA_SETTINGS::bomSettingsFromJson(
-        const nlohmann::json& aObj )
+std::vector<EESCHEMA_SETTINGS::BOM_PLUGIN_SETTINGS> EESCHEMA_SETTINGS::bomSettingsFromJson( const nlohmann::json& aObj )
 {
     std::vector<EESCHEMA_SETTINGS::BOM_PLUGIN_SETTINGS> ret;
 
@@ -1141,8 +1062,7 @@ std::vector<EESCHEMA_SETTINGS::BOM_PLUGIN_SETTINGS> EESCHEMA_SETTINGS::bomSettin
         if( !entry.contains( "name" ) || !entry.contains( "path" ) )
             continue;
 
-        BOM_PLUGIN_SETTINGS plugin( entry.at( "name" ).get<wxString>(),
-                                    entry.at( "path" ).get<wxString>() );
+        BOM_PLUGIN_SETTINGS plugin( entry.at( "name" ).get<wxString>(), entry.at( "path" ).get<wxString>() );
 
         if( entry.contains( "command" ) )
             plugin.command = entry.at( "command" ).get<wxString>();
@@ -1162,8 +1082,8 @@ nlohmann::json EESCHEMA_SETTINGS::netlistSettingsToJson() const
     {
         nlohmann::json pluginJson;
 
-        pluginJson["name"]    = plugin.name.ToUTF8();
-        pluginJson["path"]    = plugin.path.ToUTF8();
+        pluginJson["name"] = plugin.name.ToUTF8();
+        pluginJson["path"] = plugin.path.ToUTF8();
         pluginJson["command"] = plugin.command.ToUTF8();
 
         js.push_back( pluginJson );
@@ -1173,8 +1093,8 @@ nlohmann::json EESCHEMA_SETTINGS::netlistSettingsToJson() const
 }
 
 
-std::vector<EESCHEMA_SETTINGS::NETLIST_PLUGIN_SETTINGS> EESCHEMA_SETTINGS::netlistSettingsFromJson(
-        const nlohmann::json& aObj )
+std::vector<EESCHEMA_SETTINGS::NETLIST_PLUGIN_SETTINGS>
+EESCHEMA_SETTINGS::netlistSettingsFromJson( const nlohmann::json& aObj )
 {
     std::vector<EESCHEMA_SETTINGS::NETLIST_PLUGIN_SETTINGS> ret;
 
@@ -1188,8 +1108,7 @@ std::vector<EESCHEMA_SETTINGS::NETLIST_PLUGIN_SETTINGS> EESCHEMA_SETTINGS::netli
         if( !entry.contains( "name" ) || !entry.contains( "path" ) )
             continue;
 
-        NETLIST_PLUGIN_SETTINGS plugin( entry.at( "name" ).get<wxString>(),
-                                    entry.at( "path" ).get<wxString>() );
+        NETLIST_PLUGIN_SETTINGS plugin( entry.at( "name" ).get<wxString>(), entry.at( "path" ).get<wxString>() );
 
         if( entry.contains( "command" ) )
             plugin.command = entry.at( "command" ).get<wxString>();
@@ -1201,8 +1120,8 @@ std::vector<EESCHEMA_SETTINGS::NETLIST_PLUGIN_SETTINGS> EESCHEMA_SETTINGS::netli
 }
 
 
-BOM_CFG_PARSER::BOM_CFG_PARSER( std::vector<EESCHEMA_SETTINGS::BOM_PLUGIN_SETTINGS>* aPluginList,
-                                const char* aLine, const wxString& aSource ) :
+BOM_CFG_PARSER::BOM_CFG_PARSER( std::vector<EESCHEMA_SETTINGS::BOM_PLUGIN_SETTINGS>* aPluginList, const char* aLine,
+                                const wxString& aSource ) :
         DIALOG_BOM_CFG_LEXER( aLine, aSource )
 {
     wxASSERT( aPluginList );
@@ -1216,7 +1135,7 @@ void BOM_CFG_PARSER::Parse()
 
     while( ( token = NextTok() ) != T_RIGHT )
     {
-        if( token == T_EOF)
+        if( token == T_EOF )
             break;
 
         if( token == T_LEFT )
@@ -1227,12 +1146,12 @@ void BOM_CFG_PARSER::Parse()
 
         switch( token )
         {
-        case T_plugin:   // Defines a new plugin
+        case T_plugin: // Defines a new plugin
             parseGenerator();
             break;
 
         default:
-//            Unexpected( CurText() );
+            //            Unexpected( CurText() );
             break;
         }
     }
@@ -1241,7 +1160,7 @@ void BOM_CFG_PARSER::Parse()
 
 void BOM_CFG_PARSER::parseGenerator()
 {
-    wxString str;
+    wxString                               str;
     EESCHEMA_SETTINGS::BOM_PLUGIN_SETTINGS settings;
 
     NeedSYMBOLorNUMBER();
@@ -1251,13 +1170,12 @@ void BOM_CFG_PARSER::parseGenerator()
 
     while( ( token = NextTok() ) != T_RIGHT )
     {
-        if( token == T_EOF)
+        if( token == T_EOF )
             break;
 
         switch( token )
         {
-        case T_LEFT:
-            break;
+        case T_LEFT: break;
 
         case T_cmd:
             NeedSYMBOLorNUMBER();
@@ -1280,9 +1198,7 @@ void BOM_CFG_PARSER::parseGenerator()
             break;
         }
 
-        default:
-            Unexpected( CurText() );
-            break;
+        default: Unexpected( CurText() ); break;
         }
     }
 

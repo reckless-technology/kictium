@@ -79,7 +79,7 @@ bool IsLowIntegrityProcess()
     DWORD size = 0;
     GetTokenInformation( token.value, TokenIntegrityLevel, nullptr, 0, &size );
     std::vector<BYTE> buffer( size );
-    bool lowIntegrity = false;
+    bool              lowIntegrity = false;
 
     if( size > 0 && GetTokenInformation( token.value, TokenIntegrityLevel, buffer.data(), size, &size ) )
     {
@@ -112,8 +112,7 @@ wxString CreateModelImportTempFileName( const wxString& aPrefix )
     wxFileName directory( localLowPath.value, wxEmptyString );
     directory.AppendDir( wxS( "KiCadPreview" ) );
 
-    if( !directory.DirExists() && !directory.Mkdir( wxS_DIR_DEFAULT, wxPATH_MKDIR_FULL )
-        && !directory.DirExists() )
+    if( !directory.DirExists() && !directory.Mkdir( wxS_DIR_DEFAULT, wxPATH_MKDIR_FULL ) && !directory.DirExists() )
         return {};
 
     return wxFileName::CreateTempFileName( wxFileName( directory.GetFullPath(), aPrefix ).GetFullPath() );
@@ -122,8 +121,8 @@ wxString CreateModelImportTempFileName( const wxString& aPrefix )
 #endif
 }
 
-MODEL_IMPORT_GZIP_RESULT DecompressBoundedModel( const char* aData, std::size_t aSize,
-                                                 std::uint64_t aMaxExpandedBytes, std::string& aExpanded )
+MODEL_IMPORT_GZIP_RESULT DecompressBoundedModel( const char* aData, std::size_t aSize, std::uint64_t aMaxExpandedBytes,
+                                                 std::string& aExpanded )
 {
     const std::size_t cap = static_cast<std::size_t>(
             std::min<std::uint64_t>( aMaxExpandedBytes, std::numeric_limits<std::size_t>::max() ) );
@@ -349,7 +348,7 @@ S3D::MODEL_IMPORT_RESULT S3D::ImportModel( const std::string& aFileName, const M
         MODEL_IMPORT_NUMERIC_LOCALE numericLocale;
 
         // Preview imports must not reach wxWidgets' GUI log target.
-        wxLogNull                   logGuard;
+        wxLogNull logGuard;
 
         if( aOptions.IsCanceled() )
         {

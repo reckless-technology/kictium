@@ -30,15 +30,15 @@
 /// enum used in RotationMiroir()
 enum SYMBOL_ORIENTATION_T
 {
-    SYM_NORMAL,                     // Normal orientation, no rotation or mirror
-    SYM_ROTATE_CLOCKWISE,           // Rotate -90
-    SYM_ROTATE_COUNTERCLOCKWISE,    // Rotate +90
-    SYM_ORIENT_0,                   // No rotation and no mirror id SYM_NORMAL
-    SYM_ORIENT_90,                  // Rotate 90, no mirror
-    SYM_ORIENT_180,                 // Rotate 180, no mirror
-    SYM_ORIENT_270,                 // Rotate -90, no mirror
-    SYM_MIRROR_X = 0x100,           // Mirror around X axis
-    SYM_MIRROR_Y = 0x200            // Mirror around Y axis
+    SYM_NORMAL,                  // Normal orientation, no rotation or mirror
+    SYM_ROTATE_CLOCKWISE,        // Rotate -90
+    SYM_ROTATE_COUNTERCLOCKWISE, // Rotate +90
+    SYM_ORIENT_0,                // No rotation and no mirror id SYM_NORMAL
+    SYM_ORIENT_90,               // Rotate 90, no mirror
+    SYM_ORIENT_180,              // Rotate 180, no mirror
+    SYM_ORIENT_270,              // Rotate -90, no mirror
+    SYM_MIRROR_X = 0x100,        // Mirror around X axis
+    SYM_MIRROR_Y = 0x200         // Mirror around Y axis
 };
 
 
@@ -46,8 +46,8 @@ enum SYMBOL_ORIENTATION_T
 // SYMBOL_ORIENTATION_T's values).
 enum SYMBOL_ORIENTATION_PROP
 {
-    SYMBOL_ANGLE_0   = SYMBOL_ORIENTATION_T::SYM_ORIENT_0,
-    SYMBOL_ANGLE_90  = SYMBOL_ORIENTATION_T::SYM_ORIENT_90,
+    SYMBOL_ANGLE_0 = SYMBOL_ORIENTATION_T::SYM_ORIENT_0,
+    SYMBOL_ANGLE_90 = SYMBOL_ORIENTATION_T::SYM_ORIENT_90,
     SYMBOL_ANGLE_180 = SYMBOL_ORIENTATION_T::SYM_ORIENT_180,
     SYMBOL_ANGLE_270 = SYMBOL_ORIENTATION_T::SYM_ORIENT_270
 };
@@ -61,7 +61,8 @@ class SYMBOL : public SCH_ITEM
 public:
     SYMBOL( KICAD_T idType ) :
             SYMBOL( nullptr, idType )
-    { }
+    {
+    }
 
     SYMBOL( EDA_ITEM* aParent, KICAD_T idType ) :
             SCH_ITEM( aParent, idType ),
@@ -73,7 +74,8 @@ public:
             m_excludedFromBoard( false ),
             m_excludedFromPosFiles( false ),
             m_DNP( false )
-    { }
+    {
+    }
 
     SYMBOL( const SYMBOL& base ) :
             SCH_ITEM( base ),
@@ -85,21 +87,22 @@ public:
             m_excludedFromBoard( base.m_excludedFromBoard ),
             m_excludedFromPosFiles( base.m_excludedFromPosFiles ),
             m_DNP( base.m_DNP )
-    { }
+    {
+    }
 
     SYMBOL& operator=( const SYMBOL& aItem )
     {
         SCH_ITEM::operator=( aItem );
 
-        m_pinNameOffset       = aItem.m_pinNameOffset;
-        m_showPinNames        = aItem.m_showPinNames;
-        m_showPinNumbers      = aItem.m_showPinNumbers;
+        m_pinNameOffset = aItem.m_pinNameOffset;
+        m_showPinNames = aItem.m_showPinNames;
+        m_showPinNumbers = aItem.m_showPinNumbers;
 
-        m_excludedFromSim     = aItem.m_excludedFromSim;
-        m_excludedFromBOM     = aItem.m_excludedFromBOM;
-        m_excludedFromBoard   = aItem.m_excludedFromBoard;
+        m_excludedFromSim = aItem.m_excludedFromSim;
+        m_excludedFromBOM = aItem.m_excludedFromBOM;
+        m_excludedFromBoard = aItem.m_excludedFromBoard;
         m_excludedFromPosFiles = aItem.m_excludedFromPosFiles;
-        m_DNP                 = aItem.m_DNP;
+        m_DNP = aItem.m_DNP;
 
         return *this;
     };
@@ -107,10 +110,10 @@ public:
     ~SYMBOL() override = default;
 
     virtual const LIB_ID& GetLibId() const = 0;
-    virtual wxString GetDescription() const = 0;
-    virtual wxString GetShownDescription( RESOLUTION_CONTEXT aContext, int aDepth = 0 ) const = 0;
-    virtual wxString GetKeyWords() const = 0;
-    virtual wxString GetShownKeyWords( RESOLUTION_CONTEXT aContext, int aDepth = 0 ) const = 0;
+    virtual wxString      GetDescription() const = 0;
+    virtual wxString      GetShownDescription( RESOLUTION_CONTEXT aContext, int aDepth = 0 ) const = 0;
+    virtual wxString      GetKeyWords() const = 0;
+    virtual wxString      GetShownKeyWords( RESOLUTION_CONTEXT aContext, int aDepth = 0 ) const = 0;
 
     virtual bool IsGlobalPower() const = 0;
     virtual bool IsLocalPower() const = 0;
@@ -139,8 +142,7 @@ public:
 
     virtual bool HasDeMorganBodyStyles() const = 0;
 
-    virtual const wxString GetRef( const SCH_SHEET_PATH* aSheet,
-                                   bool aIncludeUnit = false ) const = 0;
+    virtual const wxString GetRef( const SCH_SHEET_PATH* aSheet, bool aIncludeUnit = false ) const = 0;
 
     virtual const wxString GetValue( const SCH_SHEET_PATH* aPath, RESOLUTION_CONTEXT aContext,
                                      const wxString& aVaraintName = wxEmptyString ) const = 0;
@@ -160,7 +162,7 @@ public:
      * @param aOffset - The offset in mils.
      */
     void SetPinNameOffset( int aOffset ) { m_pinNameOffset = aOffset; }
-    int GetPinNameOffset() const { return m_pinNameOffset; }
+    int  GetPinNameOffset() const { return m_pinNameOffset; }
 
     /**
      * Set or clear the pin name visibility flag.
@@ -214,7 +216,7 @@ public:
     }
 
     bool GetExcludedFromBoard( const SCH_SHEET_PATH* aInstance [[maybe_unused]] = nullptr,
-                               const wxString& aVariantName [[maybe_unused]] = wxEmptyString ) const override
+                               const wxString&       aVariantName [[maybe_unused]] = wxEmptyString ) const override
     {
         return m_excludedFromBoard;
     }
@@ -229,7 +231,7 @@ public:
     }
 
     bool GetExcludedFromPosFiles( const SCH_SHEET_PATH* aInstance [[maybe_unused]] = nullptr,
-                                  const wxString& aVariantName [[maybe_unused]] = wxEmptyString ) const override
+                                  const wxString&       aVariantName [[maybe_unused]] = wxEmptyString ) const override
     {
         return m_excludedFromPosFiles;
     }
@@ -238,15 +240,21 @@ public:
      * Set or clear the 'Do Not Populate' flag.
      */
     virtual bool GetDNP( const SCH_SHEET_PATH* aInstance [[maybe_unused]] = nullptr,
-                         const wxString& aVariantName [[maybe_unused]] = wxEmptyString ) const override { return m_DNP; }
+                         const wxString&       aVariantName [[maybe_unused]] = wxEmptyString ) const override
+    {
+        return m_DNP;
+    }
     virtual void SetDNP( bool aDNP, const SCH_SHEET_PATH* aInstance [[maybe_unused]] = nullptr,
-                         const wxString& aVariantName [[maybe_unused]] = wxEmptyString ) override { m_DNP = aDNP; }
+                         const wxString& aVariantName [[maybe_unused]] = wxEmptyString ) override
+    {
+        m_DNP = aDNP;
+    }
 
     virtual int GetOrientation() const { return SYM_NORMAL; }
 
     const TRANSFORM& GetTransform() const { return m_transform; }
-    TRANSFORM& GetTransform() { return m_transform; }
-    void SetTransform( const TRANSFORM& aTransform ) { m_transform = aTransform; }
+    TRANSFORM&       GetTransform() { return m_transform; }
+    void             SetTransform( const TRANSFORM& aTransform ) { m_transform = aTransform; }
 
     void SetPreviewUnit( int aUnit ) { m_previewUnit = aUnit; }
     void SetPreviewBodyStyle( int aBodyStyle ) { m_previewBodyStyle = aBodyStyle; }
@@ -264,21 +272,21 @@ public:
     std::vector<int> ViewGetLayers() const override;
 
 protected:
-    TRANSFORM     m_transform;             ///< The rotation/mirror transformation.
+    TRANSFORM m_transform; ///< The rotation/mirror transformation.
 
-    int           m_pinNameOffset;         ///< The offset in mils to draw the pin name.  Set to
-                                           ///<   0 to draw the pin name above the pin.
-    bool          m_showPinNames;
-    bool          m_showPinNumbers;
+    int m_pinNameOffset; ///< The offset in mils to draw the pin name.  Set to
+                         ///<   0 to draw the pin name above the pin.
+    bool m_showPinNames;
+    bool m_showPinNumbers;
 
-    bool          m_excludedFromSim;
-    bool          m_excludedFromBOM;
-    bool          m_excludedFromBoard;
-    bool          m_excludedFromPosFiles;
-    bool          m_DNP;                   ///< True if symbol is set to 'Do Not Populate'.
+    bool m_excludedFromSim;
+    bool m_excludedFromBOM;
+    bool m_excludedFromBoard;
+    bool m_excludedFromPosFiles;
+    bool m_DNP; ///< True if symbol is set to 'Do Not Populate'.
 
-    int           m_previewUnit = 1;
-    int           m_previewBodyStyle = 1;
+    int m_previewUnit = 1;
+    int m_previewBodyStyle = 1;
 };
 
-#endif  //  SYMBOL_H
+#endif //  SYMBOL_H

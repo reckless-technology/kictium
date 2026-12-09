@@ -38,9 +38,9 @@ namespace SIM_SIGNAL
 enum class PART
 {
     VALUE,
-    GAIN,       ///< AC magnitude, plotted in dB
+    GAIN, ///< AC magnitude, plotted in dB
     PHASE,
-    AMPLITUDE   ///< S-parameter magnitude, plotted linear
+    AMPLITUDE ///< S-parameter magnitude, plotted linear
 };
 
 /// Vector name prefix for the voltage across a component, "kicad_vdev3".

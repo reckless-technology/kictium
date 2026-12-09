@@ -29,133 +29,139 @@ namespace SCH_CONNECTIVITY
 {
 namespace
 {
-struct NC_SOURCE
-{
-    KICAD_T  type = TYPE_NOT_INIT;
-    VECTOR2I position;
-    bool     pin = false;
-    bool     nc = false;
-    bool     powerFlag = false;
-};
-
-bool isLabel( KICAD_T aType )
-{
-    return aType == SCH_LABEL_T || aType == SCH_GLOBAL_LABEL_T || aType == SCH_HIER_LABEL_T;
-}
-
-bool isLabelOrSheetPin( KICAD_T aType )
-{
-    return isLabel( aType ) || aType == SCH_SHEET_PIN_T;
-}
-
-// Screen item facts are sorted by id
-const ITEM_FACT* findFact( const std::vector<ITEM_FACT>& aFacts, const KIID& aId )
-{
-    const auto it = std::ranges::lower_bound( aFacts, aId, []( const KIID& a, const KIID& b ) { return a < b; },
-                                              &ITEM_FACT::id );
-    return it != aFacts.end() && it->id == aId ? &*it : nullptr;
-}
-
-template <typename MAP, typename BUILD>
-const typename MAP::mapped_type& cached( MAP& aCache, const typename MAP::key_type& aKey, BUILD&& aBuild )
-{
-    if( const auto it = aCache.find( aKey ); it != aCache.end() )
-        return it->second;
-
-    return aCache.emplace( aKey, aBuild() ).first->second;
-}
-
-template <typename MAP>
-std::vector<typename MAP::mapped_type> moveValues( MAP& aMap )
-{
-    std::vector<typename MAP::mapped_type> result;
-    result.reserve( aMap.size() );
-
-    for( auto& [key, value] : aMap )
-        result.push_back( std::move( value ) );
-
-    return result;
-}
-
-std::vector<INST_ID> islandInstances( const AUXILIARY::ISLANDS& aIslands )
-{
-    std::set<INST_ID> seen;
-    std::vector<INST_ID> result;
-
-    for( const auto& [key, island] : aIslands )
+    struct NC_SOURCE
     {
-        if( seen.insert( key.inst ).second )
-            result.push_back( key.inst );
+        KICAD_T  type = TYPE_NOT_INIT;
+        VECTOR2I position;
+        bool     pin = false;
+        bool     nc = false;
+        bool     powerFlag = false;
+    };
+
+    bool isLabel( KICAD_T aType )
+    {
+        return aType == SCH_LABEL_T || aType == SCH_GLOBAL_LABEL_T || aType == SCH_HIER_LABEL_T;
     }
 
-    return result;
-}
-
-std::map<KIID, VECTOR2I> itemPositions( const SCREEN_FACTS& aFacts )
-{
-    std::map<KIID, VECTOR2I> result;
-
-    for( const ITEM_FACT& fact : aFacts.items )
+    bool isLabelOrSheetPin( KICAD_T aType )
     {
-        if( !fact.ports.empty() )
-            result.emplace( fact.id, fact.ports.front().position );
-
-        for( const PIN_FACT& pin : fact.pins )
-            result.emplace( pin.id, pin.position );
+        return isLabel( aType ) || aType == SCH_SHEET_PIN_T;
     }
 
-    return result;
-}
-
-// Pins are inserted before their group fact, which shares the smallest pin id
-std::map<KIID, NC_SOURCE> noConnectSources( const SCREEN_FACTS& aFacts )
-{
-    std::map<KIID, NC_SOURCE> result;
-
-    for( const ITEM_FACT& fact : aFacts.items )
+    // Screen item facts are sorted by id
+    const ITEM_FACT* findFact( const std::vector<ITEM_FACT>& aFacts, const KIID& aId )
     {
-        for( const PIN_FACT& pin : fact.pins )
+        const auto it = std::ranges::lower_bound(
+                aFacts, aId,
+                []( const KIID& a, const KIID& b )
+                {
+                    return a < b;
+                },
+                &ITEM_FACT::id );
+        return it != aFacts.end() && it->id == aId ? &*it : nullptr;
+    }
+
+    template <typename MAP, typename BUILD>
+    const typename MAP::mapped_type& cached( MAP& aCache, const typename MAP::key_type& aKey, BUILD&& aBuild )
+    {
+        if( const auto it = aCache.find( aKey ); it != aCache.end() )
+            return it->second;
+
+        return aCache.emplace( aKey, aBuild() ).first->second;
+    }
+
+    template <typename MAP>
+    std::vector<typename MAP::mapped_type> moveValues( MAP& aMap )
+    {
+        std::vector<typename MAP::mapped_type> result;
+        result.reserve( aMap.size() );
+
+        for( auto& [key, value] : aMap )
+            result.push_back( std::move( value ) );
+
+        return result;
+    }
+
+    std::vector<INST_ID> islandInstances( const AUXILIARY::ISLANDS& aIslands )
+    {
+        std::set<INST_ID>    seen;
+        std::vector<INST_ID> result;
+
+        for( const auto& [key, island] : aIslands )
         {
-            result.emplace( pin.id, NC_SOURCE{ SCH_PIN_T, pin.position, true, pin.type == ELECTRICAL_PINTYPE::PT_NC,
-                                               ( pin.globalPowerParent || pin.localPowerParent )
-                                                       && pin.type == ELECTRICAL_PINTYPE::PT_POWER_OUT } );
+            if( seen.insert( key.inst ).second )
+                result.push_back( key.inst );
         }
 
-        if( !fact.ports.empty() )
-            result.emplace( fact.id, NC_SOURCE{ fact.type, fact.ports.front().position } );
+        return result;
     }
 
-    return result;
-}
-
-std::set<std::pair<NODE_ID, INST_ID>> busNoConnectMembers( const PUBLICATION& aPublished )
-{
-    std::set<std::pair<NODE_ID, INST_ID>> result;
-
-    for( const auto& [key, island] : aPublished.Auxiliary().Islands() )
+    std::map<KIID, VECTOR2I> itemPositions( const SCREEN_FACTS& aFacts )
     {
-        if( !island.value.atoms.busNoConnect )
-            continue;
+        std::map<KIID, VECTOR2I> result;
 
-        const auto& row = aPublished.Rows().at( { *island.value.atoms.noConnect, key.inst } );
-        const auto& bundle = *aPublished.Components().at( row.component ).content;
+        for( const ITEM_FACT& fact : aFacts.items )
+        {
+            if( !fact.ports.empty() )
+                result.emplace( fact.id, fact.ports.front().position );
 
-        for( const SLOT_KEY& slot : bundle.slots )
-            result.emplace( aPublished.SlotComponents().at( slot ), key.inst );
+            for( const PIN_FACT& pin : fact.pins )
+                result.emplace( pin.id, pin.position );
+        }
+
+        return result;
     }
 
-    return result;
-}
+    // Pins are inserted before their group fact, which shares the smallest pin id
+    std::map<KIID, NC_SOURCE> noConnectSources( const SCREEN_FACTS& aFacts )
+    {
+        std::map<KIID, NC_SOURCE> result;
+
+        for( const ITEM_FACT& fact : aFacts.items )
+        {
+            for( const PIN_FACT& pin : fact.pins )
+            {
+                result.emplace( pin.id, NC_SOURCE{ SCH_PIN_T, pin.position, true, pin.type == ELECTRICAL_PINTYPE::PT_NC,
+                                                   ( pin.globalPowerParent || pin.localPowerParent )
+                                                           && pin.type == ELECTRICAL_PINTYPE::PT_POWER_OUT } );
+            }
+
+            if( !fact.ports.empty() )
+                result.emplace( fact.id, NC_SOURCE{ fact.type, fact.ports.front().position } );
+        }
+
+        return result;
+    }
+
+    std::set<std::pair<NODE_ID, INST_ID>> busNoConnectMembers( const PUBLICATION& aPublished )
+    {
+        std::set<std::pair<NODE_ID, INST_ID>> result;
+
+        for( const auto& [key, island] : aPublished.Auxiliary().Islands() )
+        {
+            if( !island.value.atoms.busNoConnect )
+                continue;
+
+            const auto& row = aPublished.Rows().at( { *island.value.atoms.noConnect, key.inst } );
+            const auto& bundle = *aPublished.Components().at( row.component ).content;
+
+            for( const SLOT_KEY& slot : bundle.slots )
+                result.emplace( aPublished.SlotComponents().at( slot ), key.inst );
+        }
+
+        return result;
+    }
 } // namespace
 
 std::vector<INST_ID> ENGINE::instancesInPageOrder() const
 {
     std::vector<INST_ID> result;
     std::ranges::copy( std::views::keys( m_inputs.Instances().Entries() ), std::back_inserter( result ) );
-    std::ranges::sort( result, {}, [&]( INST_ID id )
-    {
-        return std::tie( m_inputs.FindInstance( id )->value.pageOrder, m_keys.Instance( id ) );
-    } );
+    std::ranges::sort( result, {},
+                       [&]( INST_ID id )
+                       {
+                           return std::tie( m_inputs.FindInstance( id )->value.pageOrder, m_keys.Instance( id ) );
+                       } );
     return result;
 }
 
@@ -167,7 +173,7 @@ std::set<RECORD_KEY, KEY_LESS> ENGINE::ercIslands() const
         rank.emplace( instance, rank.size() );
 
     std::map<std::pair<SCREEN_ID, KIID>, RECORD_KEY> driven;
-    std::set<RECORD_KEY, KEY_LESS> result( KEY_LESS{ m_keys } );
+    std::set<RECORD_KEY, KEY_LESS>                   result( KEY_LESS{ m_keys } );
 
     for( const auto& [key, island] : m_published.Auxiliary().Islands() )
     {
@@ -195,25 +201,31 @@ std::set<RECORD_KEY, KEY_LESS> ENGINE::ercIslands() const
 std::vector<DRIVER_CONFLICT> ENGINE::DriverConflicts() const
 {
     wxASSERT( wxThread::IsMain() );
-    std::vector<DRIVER_CONFLICT> result;
+    std::vector<DRIVER_CONFLICT>                result;
     std::map<INST_ID, std::map<KIID, VECTOR2I>> positions;
-    const auto reported = ercIslands();
+    const auto                                  reported = ercIslands();
 
     for( const auto& [key, island] : m_published.Auxiliary().Islands() )
     {
         if( island.value.atoms.strongNames.size() < 2 || !reported.contains( key ) )
             continue;
 
-        const auto& claims = m_records.Records().Entries().at( key )->value.claims;
+        const auto&  claims = m_records.Records().Entries().at( key )->value.claims;
         const CLAIM& first = claims.front();
-        const auto second = std::ranges::find_if( claims,
-                [&]( const CLAIM& claim ) { return claim.Strong() && claim.name != first.name; } );
+        const auto   second = std::ranges::find_if( claims,
+                                                    [&]( const CLAIM& claim )
+                                                    {
+                                                      return claim.Strong() && claim.name != first.name;
+                                                    } );
 
         if( second == claims.end() )
             continue;
 
         const auto& points = cached( positions, key.inst,
-                [&] { return itemPositions( m_inputs.InstanceScreenFacts( key.inst ) ); } );
+                                     [&]
+                                     {
+                                         return itemPositions( m_inputs.InstanceScreenFacts( key.inst ) );
+                                     } );
 
         result.push_back( { m_keys.Instance( key.inst ), first.source.item, second->source.item,
                             m_keys.Name( first.name ), m_keys.Name( second->name ),
@@ -227,7 +239,7 @@ std::vector<WIRE_ENDPOINT> ENGINE::DanglingWireEndpoints() const
 {
     wxASSERT( wxThread::IsMain() );
     std::vector<WIRE_ENDPOINT> result;
-    const auto reported = ercIslands();
+    const auto                 reported = ercIslands();
 
     for( const auto& [key, island] : m_published.Auxiliary().Islands() )
     {
@@ -244,8 +256,8 @@ std::vector<WIRE_ENDPOINT> ENGINE::DanglingWireEndpoints() const
                 continue;
 
             const bool entry = fact->type == SCH_BUS_WIRE_ENTRY_T;
-            const bool wire = fact->type == SCH_LINE_T && !fact->ports.empty()
-                              && fact->ports.front().kind == PORT_KIND::WIRE;
+            const bool wire =
+                    fact->type == SCH_LINE_T && !fact->ports.empty() && fact->ports.front().kind == PORT_KIND::WIRE;
 
             if( !entry && !wire )
                 continue;
@@ -282,7 +294,7 @@ std::vector<FLOATING_WIRE> ENGINE::FloatingWires() const
         if( m_published.Components().at( row.component ).content->best )
             continue;
 
-        const auto& facts = m_inputs.InstanceScreenFacts( key.inst ).items;
+        const auto&   facts = m_inputs.InstanceScreenFacts( key.inst ).items;
         FLOATING_WIRE group{ m_keys.Instance( key.inst ), {}, {} };
 
         for( const KIID& item : island.value.items )
@@ -317,15 +329,15 @@ std::vector<BUS_NET_CONFLICT> ENGINE::BusNetConflicts() const
 {
     wxASSERT( wxThread::IsMain() );
     std::vector<BUS_NET_CONFLICT> result;
-    const auto reported = ercIslands();
+    const auto                    reported = ercIslands();
 
     for( const auto& [key, island] : m_published.Auxiliary().Islands() )
     {
         if( !island.value.atoms.kindConflict || !reported.contains( key ) )
             continue;
 
-        const auto& facts = m_inputs.InstanceScreenFacts( key.inst ).items;
-        const auto& claims = m_records.Records().Entries().at( key )->value.claims;
+        const auto&      facts = m_inputs.InstanceScreenFacts( key.inst ).items;
+        const auto&      claims = m_records.Records().Entries().at( key )->value.claims;
         const ITEM_FACT* net = nullptr;
         const ITEM_FACT* bus = nullptr;
 
@@ -345,7 +357,10 @@ std::vector<BUS_NET_CONFLICT> ENGINE::BusNetConflicts() const
             else if( isLabelOrSheetPin( fact->type ) )
             {
                 const auto claim = std::ranges::find_if( claims,
-                        [&]( const CLAIM& candidate ) { return candidate.source.item == id; } );
+                                                         [&]( const CLAIM& candidate )
+                                                         {
+                                                             return candidate.source.item == id;
+                                                         } );
                 isBus = claim != claims.end() && bool( claim->schema );
             }
             else
@@ -372,9 +387,9 @@ std::vector<BUS_NET_CONFLICT> ENGINE::BusNetConflicts() const
 std::vector<BUS_BUS_CONFLICT> ENGINE::BusBusConflicts() const
 {
     wxASSERT( wxThread::IsMain() );
-    std::vector<BUS_BUS_CONFLICT> result;
+    std::vector<BUS_BUS_CONFLICT>               result;
     std::map<INST_ID, std::map<KIID, VECTOR2I>> positions;
-    const auto reported = ercIslands();
+    const auto                                  reported = ercIslands();
 
     for( const auto& [key, island] : m_published.Auxiliary().Islands() )
     {
@@ -386,15 +401,21 @@ std::vector<BUS_BUS_CONFLICT> ENGINE::BusBusConflicts() const
         if( record.atoms.mixedBusShapes )
         {
             const auto first = std::ranges::find_if( record.claims,
-                    []( const CLAIM& claim ) { return bool( claim.schema ); } );
+                                                     []( const CLAIM& claim )
+                                                     {
+                                                         return bool( claim.schema );
+                                                     } );
             const auto second = std::find_if( first, record.claims.end(),
-                    [&]( const CLAIM& claim )
-                    {
-                        return claim.schema && claim.schema->shape != first->schema->shape;
-                    } );
+                                              [&]( const CLAIM& claim )
+                                              {
+                                                  return claim.schema && claim.schema->shape != first->schema->shape;
+                                              } );
             wxCHECK2( first != record.claims.end() && second != record.claims.end(), continue );
             const auto& points = cached( positions, key.inst,
-                    [&] { return itemPositions( m_inputs.InstanceScreenFacts( key.inst ) ); } );
+                                         [&]
+                                         {
+                                             return itemPositions( m_inputs.InstanceScreenFacts( key.inst ) );
+                                         } );
 
             result.push_back( { m_keys.Instance( key.inst ), first->source.item, second->source.item,
                                 points.at( first->source.item ), true } );
@@ -404,9 +425,9 @@ std::vector<BUS_BUS_CONFLICT> ENGINE::BusBusConflicts() const
         if( record.kind != KIND::BUNDLE || record.claims.size() < 2 )
             continue;
 
-        const auto& facts = m_inputs.InstanceScreenFacts( key.inst ).items;
-        const CLAIM* canonical = nullptr;
-        VECTOR2I position;
+        const auto&        facts = m_inputs.InstanceScreenFacts( key.inst ).items;
+        const CLAIM*       canonical = nullptr;
+        VECTOR2I           position;
         std::set<wxString> leaves;
 
         for( const CLAIM& claim : record.claims )
@@ -428,7 +449,10 @@ std::vector<BUS_BUS_CONFLICT> ENGINE::BusBusConflicts() const
             }
 
             if( std::ranges::any_of( claim.schema->leaves,
-                                     [&]( const BUS_SCHEMA::LEAF& leaf ) { return leaves.contains( leaf.name ); } ) )
+                                     [&]( const BUS_SCHEMA::LEAF& leaf )
+                                     {
+                                         return leaves.contains( leaf.name );
+                                     } ) )
             {
                 continue;
             }
@@ -445,17 +469,20 @@ std::vector<BUS_ENTRY_CONFLICT> ENGINE::BusEntryConflicts() const
 {
     wxASSERT( wxThread::IsMain() );
     std::vector<BUS_ENTRY_CONFLICT> result;
-    const auto& rows = m_published.Rows();
-    const auto& islandOf = m_published.Auxiliary().IslandOf();
-    const auto reported = ercIslands();
-    const auto name = [&]( NAME_ID id ) { return id == INVALID_ID ? wxString() : m_keys.Name( id ); };
+    const auto&                     rows = m_published.Rows();
+    const auto&                     islandOf = m_published.Auxiliary().IslandOf();
+    const auto                      reported = ercIslands();
+    const auto                      name = [&]( NAME_ID id )
+    {
+        return id == INVALID_ID ? wxString() : m_keys.Name( id );
+    };
 
     for( const auto& [key, island] : m_published.Auxiliary().Islands() )
     {
         if( !reported.contains( key ) )
             continue;
 
-        KIID previous = niluuid;
+        KIID        previous = niluuid;
         const auto& facts = m_inputs.InstanceScreenFacts( key.inst ).items;
 
         for( const auto& [entry, bus] : island.value.busEntryLinks )
@@ -476,8 +503,8 @@ std::vector<BUS_ENTRY_CONFLICT> ENGINE::BusEntryConflicts() const
             const auto signalRow = rows.find( { entry, key.inst } );
             const auto busRow = rows.find( { bus, key.inst } );
 
-            if( signalRow == rows.end() || busRow == rows.end()
-                || signalRow->second.kind != KIND::SIGNAL || busRow->second.kind != KIND::BUNDLE )
+            if( signalRow == rows.end() || busRow == rows.end() || signalRow->second.kind != KIND::SIGNAL
+                || busRow->second.kind != KIND::BUNDLE )
             {
                 continue;
             }
@@ -490,10 +517,11 @@ std::vector<BUS_ENTRY_CONFLICT> ENGINE::BusEntryConflicts() const
 
             // Slot membership includes alternate strong names and hierarchy-renamed members
             const bool member = std::ranges::any_of( bundle.members,
-                    [&]( const SLOT_KEY& slot )
-                    {
-                        return m_published.SlotComponents().at( slot ) == signalRow->second.component;
-                    } );
+                                                     [&]( const SLOT_KEY& slot )
+                                                     {
+                                                         return m_published.SlotComponents().at( slot )
+                                                                == signalRow->second.component;
+                                                     } );
 
             if( member )
                 continue;
@@ -519,7 +547,7 @@ std::vector<NO_CONNECT_PIN_CONFLICT> ENGINE::NoConnectPinConflicts() const
         std::set<KIID> pins;
         std::set<KIID> others;
     };
-    std::map<INST_ID, std::map<KIID, NC_SOURCE>> sources;
+    std::map<INST_ID, std::map<KIID, NC_SOURCE>>                         sources;
     std::map<std::pair<KIID_PATH, VECTOR2I>, GROUP, SHEET_POSITION_LESS> groups;
 
     for( const auto& [key, island] : m_published.Auxiliary().Islands() )
@@ -528,7 +556,10 @@ std::vector<NO_CONNECT_PIN_CONFLICT> ENGINE::NoConnectPinConflicts() const
             continue;
 
         const auto& items = cached( sources, key.inst,
-                [&] { return noConnectSources( m_inputs.InstanceScreenFacts( key.inst ) ); } );
+                                    [&]
+                                    {
+                                        return noConnectSources( m_inputs.InstanceScreenFacts( key.inst ) );
+                                    } );
 
         for( const auto& [first, second] : island.value.ncContacts )
         {
@@ -554,8 +585,10 @@ std::vector<NO_CONNECT_PIN_CONFLICT> ENGINE::NoConnectPinConflicts() const
 
     for( const auto& [key, group] : groups )
     {
-        result.push_back( { key.first, { group.pins.begin(), group.pins.end() },
-                            { group.others.begin(), group.others.end() }, key.second } );
+        result.push_back( { key.first,
+                            { group.pins.begin(), group.pins.end() },
+                            { group.others.begin(), group.others.end() },
+                            key.second } );
     }
 
     return result;
@@ -570,15 +603,22 @@ std::vector<NO_CONNECT_FLAG_ERROR> ENGINE::NoConnectFlagErrors() const
         bool     label = false;
     };
     std::map<INST_ID, std::map<KIID, NC_SOURCE>> sources;
-    std::map<NODE_ID, NET> nets;
-    const auto source = [&]( INST_ID inst, const KIID& id ) -> const NC_SOURCE&
+    std::map<NODE_ID, NET>                       nets;
+    const auto                                   source = [&]( INST_ID inst, const KIID& id ) -> const NC_SOURCE&
     {
-        return cached( sources, inst, [&] { return noConnectSources( m_inputs.InstanceScreenFacts( inst ) ); } )
+        return cached( sources, inst,
+                       [&]
+                       {
+                           return noConnectSources( m_inputs.InstanceScreenFacts( inst ) );
+                       } )
                 .at( id );
     };
-    const auto pinWitness = []( const NC_SOURCE& item ) { return item.pin && !item.powerFlag; };
-    const auto& islands = m_published.Auxiliary().Islands();
-    const auto reported = ercIslands();
+    const auto pinWitness = []( const NC_SOURCE& item )
+    {
+        return item.pin && !item.powerFlag;
+    };
+    const auto&                        islands = m_published.Auxiliary().Islands();
+    const auto                         reported = ercIslands();
     std::vector<NO_CONNECT_FLAG_ERROR> result;
 
     for( const auto& [key, island] : islands )
@@ -586,17 +626,17 @@ std::vector<NO_CONNECT_FLAG_ERROR> ENGINE::NoConnectFlagErrors() const
         if( !island.value.atoms.noConnect || island.value.atoms.busNoConnect || !reported.contains( key ) )
             continue;
 
-        const KIID& flag = *island.value.atoms.noConnect;
+        const KIID&    flag = *island.value.atoms.noConnect;
         const VECTOR2I position = source( key.inst, flag ).position;
-        bool hierarchy = false;
-        bool clean = true;
-        bool attached = false;
-        KIID pin = niluuid;
+        bool           hierarchy = false;
+        bool           clean = true;
+        bool           attached = false;
+        KIID           pin = niluuid;
 
         for( const KIID& id : island.value.items )
         {
             const NC_SOURCE& item = source( key.inst, id );
-            const bool hier = item.type == SCH_SHEET_PIN_T || item.type == SCH_HIER_LABEL_T;
+            const bool       hier = item.type == SCH_SHEET_PIN_T || item.type == SCH_HIER_LABEL_T;
             hierarchy |= hier;
             attached |= hier && item.position == position;
             clean &= !pinWitness( item ) && item.type != SCH_LABEL_T && item.type != SCH_GLOBAL_LABEL_T
@@ -616,19 +656,20 @@ std::vector<NO_CONNECT_FLAG_ERROR> ENGINE::NoConnectFlagErrors() const
             continue;
 
         const auto& row = m_published.Rows().at( { flag, key.inst } );
-        const NET& net = cached( nets, row.component, [&]
-        {
-            NET value;
-            const auto& component = *m_published.Components().at( row.component ).content;
+        const NET&  net = cached( nets, row.component,
+                                  [&]
+                                  {
+                                     NET         value;
+                                     const auto& component = *m_published.Components().at( row.component ).content;
 
-            for( const RECORD_KEY& record : component.records )
-                value.pins += islands.at( record ).value.atoms.pinCount;
+                                     for( const RECORD_KEY& record : component.records )
+                                         value.pins += islands.at( record ).value.atoms.pinCount;
 
-            for( const ITEM_KEY& id : component.items )
-                value.label |= isLabel( source( id.inst, id.item ).type );
+                                     for( const ITEM_KEY& id : component.items )
+                                         value.label |= isLabel( source( id.inst, id.item ).type );
 
-            return value;
-        } );
+                                     return value;
+                                  } );
 
         const bool connected = net.pins > 1;
 
@@ -674,37 +715,43 @@ std::vector<UNCONNECTED_PIN> ENGINE::UnconnectedPins() const
         return a.pin->type == b.pin->type || passive( a.pin->type ) || passive( b.pin->type );
     };
     std::map<INST_ID, std::map<KIID, SOURCE>> sources;
-    std::map<NODE_ID, std::vector<CLAIM>> drivers;
-    std::map<NODE_ID, bool> powerConnections;
-    const auto source = [&]( INST_ID inst, const KIID& id ) -> const SOURCE&
+    std::map<NODE_ID, std::vector<CLAIM>>     drivers;
+    std::map<NODE_ID, bool>                   powerConnections;
+    const auto                                source = [&]( INST_ID inst, const KIID& id ) -> const SOURCE&
     {
-        return cached( sources, inst, [&]
-        {
-            std::map<KIID, SOURCE> items;
+        return cached( sources, inst,
+                       [&]
+                       {
+                           std::map<KIID, SOURCE> items;
 
-            for( const ITEM_FACT& fact : m_inputs.InstanceScreenFacts( inst ).items )
-            {
-                for( const PIN_FACT& pin : fact.pins )
-                    items.emplace( pin.id, SOURCE{ &pin, SCH_PIN_T, fact.owner, fact.id } );
+                           for( const ITEM_FACT& fact : m_inputs.InstanceScreenFacts( inst ).items )
+                           {
+                               for( const PIN_FACT& pin : fact.pins )
+                                   items.emplace( pin.id, SOURCE{ &pin, SCH_PIN_T, fact.owner, fact.id } );
 
-                if( !fact.ports.empty() )
-                {
-                    items.emplace( fact.id,
-                                   SOURCE{ nullptr, fact.type, fact.owner, fact.id, fact.ports.front().kind } );
-                }
-            }
+                               if( !fact.ports.empty() )
+                               {
+                                   items.emplace( fact.id, SOURCE{ nullptr, fact.type, fact.owner, fact.id,
+                                                                   fact.ports.front().kind } );
+                               }
+                           }
 
-            return items;
-        } ).at( id );
+                           return items;
+                       } )
+                .at( id );
     };
     const auto candidates = [&]( NODE_ID component ) -> const std::vector<CLAIM>&
     {
-        return cached( drivers, component, [&] { return DriverCandidates( component ); } );
+        return cached( drivers, component,
+                       [&]
+                       {
+                           return DriverCandidates( component );
+                       } );
     };
     const auto& auxiliary = m_published.Auxiliary();
-    const auto busNoConnect = busNoConnectMembers( m_published );
+    const auto  busNoConnect = busNoConnectMembers( m_published );
 
-    const auto reported = ercIslands();
+    const auto                   reported = ercIslands();
     std::vector<UNCONNECTED_PIN> result;
 
     for( const auto& [key, island] : auxiliary.Islands() )
@@ -718,7 +765,7 @@ std::vector<UNCONNECTED_PIN> ENGINE::UnconnectedPins() const
             continue;
 
         std::vector<const SOURCE*> pins;
-        bool connected = false;
+        bool                       connected = false;
 
         for( const KIID& id : island.value.items )
         {
@@ -741,15 +788,14 @@ std::vector<UNCONNECTED_PIN> ENGINE::UnconnectedPins() const
             if( !item->PowerSymbol() )
             {
                 if( !selected || ( selected->pin->invisible && !pin.invisible )
-                    || ( pin.invisible == selected->pin->invisible
-                         && pin.type == ELECTRICAL_PINTYPE::PT_POWER_IN
+                    || ( pin.invisible == selected->pin->invisible && pin.type == ELECTRICAL_PINTYPE::PT_POWER_IN
                          && selected->pin->type != ELECTRICAL_PINTYPE::PT_POWER_IN ) )
                     selected = item;
 
                 continue;
             }
 
-            bool attached = false;
+            bool       attached = false;
             const auto contact = [&]( const KIID& otherId )
             {
                 const SOURCE& other = source( key.inst, otherId );
@@ -775,22 +821,24 @@ std::vector<UNCONNECTED_PIN> ENGINE::UnconnectedPins() const
                 }
             }
 
-            const bool electrical = cached( powerConnections, row.component, [&]
-            {
-                bool value = false;
-                const auto& component = *m_published.Components().at( row.component ).content;
+            const bool electrical = cached( powerConnections, row.component,
+                                            [&]
+                                            {
+                                                bool        value = false;
+                                                const auto& component =
+                                                        *m_published.Components().at( row.component ).content;
 
-                for( const ITEM_KEY& member : component.items )
-                {
-                    const SOURCE& other = source( member.inst, member.item );
-                    value |= other.Label() || ( other.pin && !other.PowerSymbol() );
-                }
+                                                for( const ITEM_KEY& member : component.items )
+                                                {
+                                                    const SOURCE& other = source( member.inst, member.item );
+                                                    value |= other.Label() || ( other.pin && !other.PowerSymbol() );
+                                                }
 
-                for( const CLAIM& claim : candidates( row.component ) )
-                    value |= source( claim.source.inst, claim.source.item ).Label();
+                                                for( const CLAIM& claim : candidates( row.component ) )
+                                                    value |= source( claim.source.inst, claim.source.item ).Label();
 
-                return value;
-            } );
+                                                return value;
+                                            } );
 
             if( !attached || !electrical )
                 result.push_back( { m_keys.Instance( key.inst ), pin.id, pin.position } );
@@ -805,21 +853,25 @@ std::vector<UNCONNECTED_PIN> ENGINE::UnconnectedPins() const
                 continue;
 
             connected = std::any_of( pins.begin() + first + 1, pins.end(),
-                    [&]( const SOURCE* b ) { return !b->PowerSymbol() && !samePin( *pins[first], *b ); } );
+                                     [&]( const SOURCE* b )
+                                     {
+                                         return !b->PowerSymbol() && !samePin( *pins[first], *b );
+                                     } );
         }
 
         if( !connected )
         {
             connected = std::ranges::any_of( candidates( row.component ),
-                    [&]( const CLAIM& claim )
-                    {
-                        if( claim.priority < PRIORITY::HIER_LABEL )
-                            return false;
+                                             [&]( const CLAIM& claim )
+                                             {
+                                                 if( claim.priority < PRIORITY::HIER_LABEL )
+                                                     return false;
 
-                        const SOURCE& driver = source( claim.source.inst, claim.source.item );
-                        return !driver.PowerFlag()
-                               && ( claim.source.inst != key.inst || !samePin( driver, *selected ) );
-                    } );
+                                                 const SOURCE& driver = source( claim.source.inst, claim.source.item );
+                                                 return !driver.PowerFlag()
+                                                        && ( claim.source.inst != key.inst
+                                                             || !samePin( driver, *selected ) );
+                                             } );
         }
 
         if( !connected )
@@ -836,21 +888,21 @@ std::vector<LABEL_WIRE_CONFLICT> ENGINE::LabelWireConflicts() const
 
     for( const auto& [key, neighbors] : m_published.Auxiliary().NeighborsOf() )
     {
-        const auto& facts = m_inputs.InstanceScreenFacts( key.inst ).items;
+        const auto&      facts = m_inputs.InstanceScreenFacts( key.inst ).items;
         const ITEM_FACT* label = findFact( facts, key.item );
 
         if( !label || !isLabel( label->type ) || label->ports.empty() )
             continue;
 
-        const VECTOR2I position = label->ports.front().position;
+        const VECTOR2I    position = label->ports.front().position;
         std::vector<KIID> wires;
 
         for( const KIID& id : neighbors )
         {
             const ITEM_FACT* wire = findFact( facts, id );
 
-            if( wire && wire->type == SCH_LINE_T && wire->segment
-                && position != wire->segment->A && position != wire->segment->B )
+            if( wire && wire->type == SCH_LINE_T && wire->segment && position != wire->segment->A
+                && position != wire->segment->B )
             {
                 wires.push_back( id );
             }
@@ -861,8 +913,8 @@ std::vector<LABEL_WIRE_CONFLICT> ENGINE::LabelWireConflicts() const
 
         std::sort( wires.begin(), wires.end() );
         const KIID_PATH& sheet = m_keys.Instance( key.inst );
-        auto [entry, inserted] = locations.try_emplace( std::pair{ sheet, position },
-                LABEL_WIRE_CONFLICT{ sheet, key.item, position, std::move( wires ) } );
+        auto [entry, inserted] = locations.try_emplace(
+                std::pair{ sheet, position }, LABEL_WIRE_CONFLICT{ sheet, key.item, position, std::move( wires ) } );
 
         if( !inserted && key.item < entry->second.label )
             entry->second.label = key.item;
@@ -889,7 +941,7 @@ std::vector<FOUR_WAY_JUNCTION> ENGINE::FourWayJunctions() const
         if( !instance )
             throw std::logic_error( "Missing instance inputs in four-way connectivity query" );
 
-        const auto& units = instance->value.units;
+        const auto&                  units = instance->value.units;
         std::map<VECTOR2I, CONTACTS> locations;
 
         for( const ITEM_FACT& fact : m_inputs.InstanceScreenFacts( inst ).items )
@@ -897,7 +949,10 @@ std::vector<FOUR_WAY_JUNCTION> ENGINE::FourWayJunctions() const
             if( fact.type == SCH_PIN_T )
             {
                 const auto unit = std::lower_bound( units.begin(), units.end(), fact.owner,
-                        []( const auto& entry, const KIID& owner ) { return entry.first < owner; } );
+                                                    []( const auto& entry, const KIID& owner )
+                                                    {
+                                                        return entry.first < owner;
+                                                    } );
 
                 if( unit == units.end() || unit->first != fact.owner )
                     throw std::invalid_argument( "Missing symbol unit in connectivity geometry" );
@@ -911,8 +966,7 @@ std::vector<FOUR_WAY_JUNCTION> ENGINE::FourWayJunctions() const
                     contacts.members.push_back( pin.id );
                     auto& selected = contacts.pins[fact.owner];
 
-                    if( !selected || std::tie( pin.invisible, pin.id )
-                                         < std::tie( selected->invisible, selected->id ) )
+                    if( !selected || std::tie( pin.invisible, pin.id ) < std::tie( selected->invisible, selected->id ) )
                         selected = &pin;
                 }
             }
@@ -947,7 +1001,11 @@ std::vector<FOUR_WAY_JUNCTION> ENGINE::FourWayJunctions() const
         }
     }
 
-    std::ranges::sort( result, {}, []( const auto& e ) { return std::tie( e.sheet, e.position.x, e.position.y ); } );
+    std::ranges::sort( result, {},
+                       []( const auto& e )
+                       {
+                           return std::tie( e.sheet, e.position.x, e.position.y );
+                       } );
     return result;
 }
 
@@ -959,7 +1017,11 @@ std::vector<NETCLASS_REFERENCE> ENGINE::NetclassReferences() const
     for( const auto& [instance, entry] : m_inputs.Instances().Entries() )
         std::ranges::copy( entry->value.netclassReferences, std::back_inserter( result ) );
 
-    std::ranges::sort( result, {}, []( const auto& e ) { return std::tie( e.sheet, e.item, e.name ); } );
+    std::ranges::sort( result, {},
+                       []( const auto& e )
+                       {
+                           return std::tie( e.sheet, e.item, e.name );
+                       } );
     return result;
 }
 
@@ -967,7 +1029,7 @@ std::vector<UNMAPPED_PIN_CANDIDATE> ENGINE::UnmappedPinCandidates() const
 {
     wxASSERT( wxThread::IsMain() );
     std::vector<UNMAPPED_PIN_CANDIDATE> result;
-    const auto& auxiliary = m_published.Auxiliary();
+    const auto&                         auxiliary = m_published.Auxiliary();
 
     for( INST_ID inst : instancesInPageOrder() )
     {
@@ -1000,16 +1062,15 @@ std::vector<PIN_MAP_FACT> ENGINE::PinMapSymbols( SCREEN_ID aScreen ) const
 std::vector<LIBRARY_SYMBOL_FACT> ENGINE::LibrarySymbols( const KIID_PATH& aPath ) const
 {
     wxASSERT( wxThread::IsMain() );
-    const auto id = m_keys.FindInstance( aPath );
+    const auto  id = m_keys.FindInstance( aPath );
     const auto* entry = id ? m_inputs.Instances().Find( *id ) : nullptr;
-    return entry ? m_inputs.InstanceScreenFacts( *id ).LibrarySymbols()
-                 : std::vector<LIBRARY_SYMBOL_FACT>();
+    return entry ? m_inputs.InstanceScreenFacts( *id ).LibrarySymbols() : std::vector<LIBRARY_SYMBOL_FACT>();
 }
 
 std::vector<VARIANT_SYMBOL_FACT> ENGINE::VariantSymbols( const KIID_PATH& aPath ) const
 {
     wxASSERT( wxThread::IsMain() );
-    const auto id = m_keys.FindInstance( aPath );
+    const auto  id = m_keys.FindInstance( aPath );
     const auto* entry = id ? m_inputs.Instances().Find( *id ) : nullptr;
     return entry ? entry->value.variantSymbols : std::vector<VARIANT_SYMBOL_FACT>();
 }
@@ -1022,8 +1083,8 @@ std::vector<FOOTPRINT_SOURCE> ENGINE::FootprintSources() const
     for( INST_ID id : instancesInPageOrder() )
     {
         const auto*      entry = m_inputs.FindInstance( id );
-        const auto& sources = m_inputs.InstanceScreenFacts( id ).footprints;
-        const auto& footprints = entry->value.footprints;
+        const auto&      sources = m_inputs.InstanceScreenFacts( id ).footprints;
+        const auto&      footprints = entry->value.footprints;
         const KIID_PATH& sheet = m_keys.Instance( id );
 
         if( sources.size() != footprints.size() )
@@ -1070,8 +1131,8 @@ std::vector<MULTI_UNIT_GROUP> ENGINE::MultiUnitSymbols() const
                 group->second.units = source.units;
             }
 
-            group->second.instances.push_back( { m_keys.Instance( id ), source.id, source.position,
-                    reference.name, reference.footprint, reference.unit } );
+            group->second.instances.push_back( { m_keys.Instance( id ), source.id, source.position, reference.name,
+                                                 reference.footprint, reference.unit } );
         }
     }
 
@@ -1093,14 +1154,18 @@ std::vector<DUPLICATE_SHEET_ERROR> ENGINE::DuplicateSheetNames() const
             {
                 if( children[i].name.IsSameAs( children[j].name, false ) )
                 {
-                    result.push_back( { m_keys.Instance( instance ), children[i].id,
-                                        children[j].id, children[i].position } );
+                    result.push_back(
+                            { m_keys.Instance( instance ), children[i].id, children[j].id, children[i].position } );
                 }
             }
         }
     }
 
-    std::ranges::sort( result, {}, []( const auto& e ) { return std::tie( e.sheet, e.main, e.auxiliary ); } );
+    std::ranges::sort( result, {},
+                       []( const auto& e )
+                       {
+                           return std::tie( e.sheet, e.main, e.auxiliary );
+                       } );
     return result;
 }
 
@@ -1115,7 +1180,11 @@ std::vector<FIELD_NAME_ERROR> ENGINE::InvalidFieldNames() const
             result.push_back( { m_keys.Instance( instance ), field } );
     }
 
-    std::ranges::sort( result, {}, []( const auto& e ) { return std::tie( e.sheet, e.field.owner, e.field.field ); } );
+    std::ranges::sort( result, {},
+                       []( const auto& e )
+                       {
+                           return std::tie( e.sheet, e.field.owner, e.field.field );
+                       } );
     return result;
 }
 
@@ -1180,7 +1249,7 @@ std::vector<SOURCE_LOCATION> ENGINE::WiredImplicitPowerPins() const
 {
     wxASSERT( wxThread::IsMain() );
     std::vector<SOURCE_LOCATION> result;
-    const auto& auxiliary = m_published.Auxiliary();
+    const auto&                  auxiliary = m_published.Auxiliary();
 
     for( INST_ID instance : instancesInPageOrder() )
     {
@@ -1189,11 +1258,10 @@ std::vector<SOURCE_LOCATION> ENGINE::WiredImplicitPowerPins() const
             for( const PIN_FACT& pin : fact.pins )
             {
                 const ITEM_KEY key{ pin.id, instance };
-                const auto* text = m_inputs.Text( key );
+                const auto*    text = m_inputs.Text( key );
 
                 if( !text || !text->value.canDrive || !pin.globalPower || !pin.invisible
-                    || pin.type != ELECTRICAL_PINTYPE::PT_POWER_IN
-                    || pin.globalPowerParent || pin.localPowerParent )
+                    || pin.type != ELECTRICAL_PINTYPE::PT_POWER_IN || pin.globalPowerParent || pin.localPowerParent )
                     continue;
 
                 const auto& island = auxiliary.Islands().at( auxiliary.IslandOf().at( key ) );
@@ -1240,7 +1308,7 @@ std::vector<OFF_GRID_ENDPOINT> ENGINE::OffGridEndpoints( int aGrid ) const
 {
     wxASSERT( wxThread::IsMain() );
     std::vector<OFF_GRID_ENDPOINT> result;
-    const auto offGrid = [aGrid]( const VECTOR2I& point )
+    const auto                     offGrid = [aGrid]( const VECTOR2I& point )
     {
         return point.x % aGrid != 0 || point.y % aGrid != 0;
     };
@@ -1253,7 +1321,7 @@ std::vector<OFF_GRID_ENDPOINT> ENGINE::OffGridEndpoints( int aGrid ) const
         if( !screens.insert( m_inputs.InstanceScreen( instance ) ).second )
             continue;
 
-        const KIID_PATH& path = m_keys.Instance( instance );
+        const KIID_PATH&                  path = m_keys.Instance( instance );
         std::map<KIID, OFF_GRID_ENDPOINT> symbols;
 
         for( const ITEM_FACT& fact : m_inputs.InstanceScreenFacts( instance ).items )
@@ -1328,7 +1396,7 @@ std::vector<GROUND_PIN_ERROR> ENGINE::GroundPinErrors() const
                     || !m_inputs.Text( { pin.id, inst } ) )
                     continue;
 
-                wxString name;
+                wxString   name;
                 const auto row = m_published.Rows().find( { pin.id, inst } );
 
                 if( row != m_published.Rows().end() )
@@ -1344,7 +1412,7 @@ std::vector<GROUND_PIN_ERROR> ENGINE::GroundPinErrors() const
                     }
                 }
 
-                auto& symbol = symbols[fact.owner];
+                auto&      symbol = symbols[fact.owner];
                 const bool ground = isGround( name );
                 symbol.hasGroundNet |= ground;
 
@@ -1360,7 +1428,11 @@ std::vector<GROUND_PIN_ERROR> ENGINE::GroundPinErrors() const
         }
     }
 
-    std::ranges::sort( result, {}, []( const auto& e ) { return std::tie( e.sheet, e.pin ); } );
+    std::ranges::sort( result, {},
+                       []( const auto& e )
+                       {
+                           return std::tie( e.sheet, e.pin );
+                       } );
     return result;
 }
 
@@ -1378,102 +1450,104 @@ std::vector<LABEL_CONNECTION_ERROR> ENGINE::LabelConnectionErrors() const
         std::map<INST_ID, size_t> hierarchy;
         bool                      busMember = false;
     };
-    std::map<NODE_ID, CONNECTIONS> connections;
-    const auto& auxiliary = m_published.Auxiliary();
-    const auto busNoConnect = busNoConnectMembers( m_published );
+    std::map<NODE_ID, CONNECTIONS>      connections;
+    const auto&                         auxiliary = m_published.Auxiliary();
+    const auto                          busNoConnect = busNoConnectMembers( m_published );
     std::map<SCREEN_ID, std::set<KIID>> screenPinIds;
 
     const auto screenPins = [&]( INST_ID aInstance ) -> const std::set<KIID>&
     {
-        return cached( screenPinIds, m_inputs.InstanceScreen( aInstance ), [&]
-        {
-            std::set<KIID> ids;
+        return cached( screenPinIds, m_inputs.InstanceScreen( aInstance ),
+                       [&]
+                       {
+                           std::set<KIID> ids;
 
-            for( const ITEM_FACT& item : m_inputs.InstanceScreenFacts( aInstance ).items )
-            {
-                for( const PIN_FACT& pin : item.pins )
-                    ids.insert( pin.id );
-            }
+                           for( const ITEM_FACT& item : m_inputs.InstanceScreenFacts( aInstance ).items )
+                           {
+                               for( const PIN_FACT& pin : item.pins )
+                                   ids.insert( pin.id );
+                           }
 
-            return ids;
-        } );
+                           return ids;
+                       } );
     };
 
     const auto netConnections = [&]( NODE_ID id ) -> const CONNECTIONS&
     {
-        return cached( connections, id, [&]
-        {
-            CONNECTIONS net;
-            const auto& component = *m_published.Components().at( id ).content;
-            std::set<std::pair<INST_ID, wxString>> ports;
-            std::set<std::pair<INST_ID, wxString>> hierLabels;
-            net.busMember = !component.slots.empty();
+        return cached( connections, id,
+                       [&]
+                       {
+                           CONNECTIONS net;
+                           const auto& component = *m_published.Components().at( id ).content;
+                           std::set<std::pair<INST_ID, wxString>> ports;
+                           std::set<std::pair<INST_ID, wxString>> hierLabels;
+                           net.busMember = !component.slots.empty();
 
-            for( const RECORD_KEY& key : component.records )
-            {
-                const auto& island = auxiliary.Islands().at( key ).value;
-                const auto& facts = m_inputs.InstanceScreenFacts( key.inst ).items;
-                const auto& pins = screenPins( key.inst );
-                net.count += island.atoms.pinCount;
-                net.noConnect |= island.atoms.noConnect.has_value();
+                           for( const RECORD_KEY& key : component.records )
+                           {
+                               const auto& island = auxiliary.Islands().at( key ).value;
+                               const auto& facts = m_inputs.InstanceScreenFacts( key.inst ).items;
+                               const auto& pins = screenPins( key.inst );
+                               net.count += island.atoms.pinCount;
+                               net.noConnect |= island.atoms.noConnect.has_value();
 
-                for( const KIID& item : island.items )
-                {
-                    // Power symbol pins count here even though they are not naming witnesses
-                    if( pins.contains( item ) )
-                    {
-                        ++net.pins;
-                        ++net.localPins[key.inst];
-                        continue;
-                    }
+                               for( const KIID& item : island.items )
+                               {
+                                   // Power symbol pins count here even though they are not naming witnesses
+                                   if( pins.contains( item ) )
+                                   {
+                                       ++net.pins;
+                                       ++net.localPins[key.inst];
+                                       continue;
+                                   }
 
-                    const ITEM_FACT* source = findFact( facts, item );
+                                   const ITEM_FACT* source = findFact( facts, item );
 
-                    if( !source )
-                        continue;
+                                   if( !source )
+                                       continue;
 
-                    if( source->type == SCH_SHEET_PIN_T )
-                    {
-                        ++net.count;
-                        ++net.hierarchy[key.inst];
-                    }
-                    else if( source->type == SCH_HIER_LABEL_T )
-                    {
-                        const wxString& name = m_inputs.Text( { item, key.inst } )->value.name;
-                        hierLabels.emplace( key.inst, name );
+                                   if( source->type == SCH_SHEET_PIN_T )
+                                   {
+                                       ++net.count;
+                                       ++net.hierarchy[key.inst];
+                                   }
+                                   else if( source->type == SCH_HIER_LABEL_T )
+                                   {
+                                       const wxString& name = m_inputs.Text( { item, key.inst } )->value.name;
+                                       hierLabels.emplace( key.inst, name );
 
-                        if( m_keys.Instance( key.inst ).size() > 1 )
-                            ports.emplace( key.inst, name );
-                    }
-                }
-            }
+                                       if( m_keys.Instance( key.inst ).size() > 1 )
+                                           ports.emplace( key.inst, name );
+                                   }
+                               }
+                           }
 
-            net.count += ports.size();
+                           net.count += ports.size();
 
-            for( const auto& [instance, name] : hierLabels )
-                ++net.hierarchy[instance];
+                           for( const auto& [instance, name] : hierLabels )
+                               ++net.hierarchy[instance];
 
-            std::set<NAME_KEY, KEY_LESS> neighbors( KEY_LESS{ m_keys } );
+                           std::set<NAME_KEY, KEY_LESS> neighbors( KEY_LESS{ m_keys } );
 
-            for( const SLOT_KEY& slot : component.slots )
-            {
-                for( const NAME_KEY& edge : m_slots.Slots().Entries().at( slot )->value.edges )
-                {
-                    if( edge.scope == SCOPE::SHEET )
-                        neighbors.insert( edge );
-                }
-            }
+                           for( const SLOT_KEY& slot : component.slots )
+                           {
+                               for( const NAME_KEY& edge : m_slots.Slots().Entries().at( slot )->value.edges )
+                               {
+                                   if( edge.scope == SCOPE::SHEET )
+                                       neighbors.insert( edge );
+                               }
+                           }
 
-            for( const NAME_KEY& neighbor : neighbors )
-            {
-                ++net.slots[neighbor.inst];
-                ++net.slotCount;
-            }
+                           for( const NAME_KEY& neighbor : neighbors )
+                           {
+                               ++net.slots[neighbor.inst];
+                               ++net.slotCount;
+                           }
 
-            return net;
-        } );
+                           return net;
+                       } );
     };
-    const auto reported = ercIslands();
+    const auto                          reported = ercIslands();
     std::vector<LABEL_CONNECTION_ERROR> result;
 
     for( const auto& [key, island] : auxiliary.Islands() )
@@ -1496,15 +1570,14 @@ std::vector<LABEL_CONNECTION_ERROR> ENGINE::LabelConnectionErrors() const
                 continue;
 
             const CONNECTIONS& net = netConnections( row.component );
-            const auto localSlots = net.slots.find( key.inst );
-            const size_t count = net.count + net.slotCount
-                                 - ( localSlots == net.slots.end() ? 0 : localSlots->second );
-            const auto hierarchy = net.hierarchy.find( key.inst );
-            const bool busNc = busNoConnect.contains( { row.component, key.inst } );
+            const auto         localSlots = net.slots.find( key.inst );
+            const size_t count = net.count + net.slotCount - ( localSlots == net.slots.end() ? 0 : localSlots->second );
+            const auto   hierarchy = net.hierarchy.find( key.inst );
+            const bool   busNc = busNoConnect.contains( { row.component, key.inst } );
 
             // A local label without pins on its sheet may still route hierarchy or join a net flagged elsewhere
-            const bool routesHierarchy = hierarchy != net.hierarchy.end()
-                                         && hierarchy->second > ( net.busMember ? 0U : 1U );
+            const bool routesHierarchy =
+                    hierarchy != net.hierarchy.end() && hierarchy->second > ( net.busMember ? 0U : 1U );
             const bool orphan = label->type == SCH_LABEL_T && !net.localPins.contains( key.inst ) && net.pins > 1
                                 && !net.noConnect && !busNc && !routesHierarchy;
             const bool unconnected = island.value.dangling.at( id ) != 0 || count == 0 || orphan;
@@ -1546,7 +1619,7 @@ std::vector<ERC_PIN_NET> ENGINE::PinNets() const
 {
     wxASSERT( wxThread::IsMain() );
     std::map<NAME_ID, ERC_PIN_NET, NAME_LESS> nets( NAME_LESS{ &m_keys } );
-    const auto netFor = [&]( const ITEM_KEY& key ) -> ERC_PIN_NET*
+    const auto                                netFor = [&]( const ITEM_KEY& key ) -> ERC_PIN_NET*
     {
         // Active pins and no-connect flags are all island members and must have published rows
         const auto& row = m_published.Rows().at( key );
@@ -1575,7 +1648,7 @@ std::vector<ERC_PIN_NET> ENGINE::PinNets() const
             for( const PIN_FACT& pin : fact.pins )
             {
                 const auto* text = m_inputs.Text( { pin.id, inst } );
-                auto* net = text ? netFor( { pin.id, inst } ) : nullptr;
+                auto*       net = text ? netFor( { pin.id, inst } ) : nullptr;
 
                 if( !net )
                     continue;
@@ -1629,19 +1702,24 @@ std::vector<MULTI_UNIT_CONFLICT> ENGINE::MultiUnitPinConflicts() const
 
     for( auto& [key, pins] : groups )
     {
-        std::ranges::sort( pins, [&]( const PIN_ON_NET& a, const PIN_ON_NET& b )
-        {
-            if( a.net != b.net )
-                return m_keys.NameLess( a.net, b.net );
+        std::ranges::sort( pins,
+                           [&]( const PIN_ON_NET& a, const PIN_ON_NET& b )
+                           {
+                               if( a.net != b.net )
+                                   return m_keys.NameLess( a.net, b.net );
 
-            if( a.location.item != b.location.item )
-                return a.location.item < b.location.item;
+                               if( a.location.item != b.location.item )
+                                   return a.location.item < b.location.item;
 
-            // Tuple comparison would select vector's lexical ordering for KIID_PATH
-            return a.location.sheet < b.location.sheet;
-        } );
+                               // Tuple comparison would select vector's lexical ordering for KIID_PATH
+                               return a.location.sheet < b.location.sheet;
+                           } );
         const PIN_ON_NET& first = pins.front();
-        const auto other = std::ranges::find_if( pins, [&]( const PIN_ON_NET& pin ) { return pin.net != first.net; } );
+        const auto        other = std::ranges::find_if( pins,
+                                                        [&]( const PIN_ON_NET& pin )
+                                                        {
+                                                     return pin.net != first.net;
+                                                        } );
 
         if( other != pins.end() )
         {
@@ -1657,7 +1735,7 @@ std::vector<NAMED_ITEM> ENGINE::NamedItems() const
 {
     wxASSERT( wxThread::IsMain() );
     std::vector<NAMED_ITEM> result;
-    const auto unescapeNetName = []( wxString name )
+    const auto              unescapeNetName = []( wxString name )
     {
         // CTX_NETNAME only escapes slashes; other brace tokens are literal name text
         name.Replace( wxS( "{slash}" ), wxS( "/" ) );
@@ -1673,8 +1751,8 @@ std::vector<NAMED_ITEM> ENGINE::NamedItems() const
             if( isLabel( fact.type ) )
             {
                 const auto* text = m_inputs.Text( { fact.id, inst } );
-                result.push_back( { path, fact.id, fact.ports.front().position,
-                                    unescapeNetName( text->value.name ), fact.type, fact.type == SCH_GLOBAL_LABEL_T } );
+                result.push_back( { path, fact.id, fact.ports.front().position, unescapeNetName( text->value.name ),
+                                    fact.type, fact.type == SCH_GLOBAL_LABEL_T } );
             }
 
             for( const PIN_FACT& pin : fact.pins )
@@ -1685,8 +1763,8 @@ std::vector<NAMED_ITEM> ENGINE::NamedItems() const
                 // Pins from unselected units have no per-instance text entry
                 if( const auto* text = m_inputs.Text( { pin.id, inst } ) )
                 {
-                    result.push_back( { path, pin.id, pin.position, unescapeNetName( text->value.name ),
-                                        SCH_PIN_T, pin.globalPower } );
+                    result.push_back( { path, pin.id, pin.position, unescapeNetName( text->value.name ), SCH_PIN_T,
+                                        pin.globalPower } );
                 }
             }
         }
@@ -1708,8 +1786,9 @@ std::vector<LABEL_LOCATION> ENGINE::SingleGlobalLabels() const
                 continue;
 
             const wxString& name = m_inputs.Text( { fact.id, inst } )->value.name;
-            auto [entry, inserted] = labels.try_emplace( name.utf8_string(),
-                    LABEL_LOCATION{ m_keys.Instance( inst ), fact.id, fact.ports.front().position } );
+            auto [entry, inserted] =
+                    labels.try_emplace( name.utf8_string(), LABEL_LOCATION{ m_keys.Instance( inst ), fact.id,
+                                                                            fact.ports.front().position } );
 
             if( !inserted )
                 entry->second.reset();
@@ -1736,9 +1815,9 @@ std::vector<HIERARCHY_ERROR> ENGINE::HierarchyErrors() const
         std::map<wxString, std::vector<const ITEM_FACT*>>                  labels;
         std::map<std::pair<KIID, wxString>, std::vector<const ITEM_FACT*>> pins;
     };
-    std::map<INST_ID, PORTS> instances;
+    std::map<INST_ID, PORTS>     instances;
     std::vector<HIERARCHY_ERROR> result;
-    const auto& auxiliary = m_published.Auxiliary();
+    const auto&                  auxiliary = m_published.Auxiliary();
 
     for( INST_ID inst : islandInstances( auxiliary.Islands() ) )
     {
@@ -1762,18 +1841,22 @@ std::vector<HIERARCHY_ERROR> ENGINE::HierarchyErrors() const
 
                 if( auxiliary.Islands().at( record ).value.dangling.at( fact.id ) != 0 )
                 {
-                    result.push_back( { m_keys.Instance( inst ), fact.id, fact.ports.front().position,
-                                        name, ERROR_KIND::DANGLING_PIN, {} } );
+                    result.push_back( { m_keys.Instance( inst ),
+                                        fact.id,
+                                        fact.ports.front().position,
+                                        name,
+                                        ERROR_KIND::DANGLING_PIN,
+                                        {} } );
                 }
             }
         }
     }
 
-    const auto mismatch = [&]( const KIID_PATH& path, const std::vector<const ITEM_FACT*>& items,
-                               const wxString& name, ERROR_KIND kind )
+    const auto mismatch = [&]( const KIID_PATH& path, const std::vector<const ITEM_FACT*>& items, const wxString& name,
+                               ERROR_KIND kind )
     {
         const ITEM_FACT& first = *items.front();
-        HIERARCHY_ERROR error{ path, first.id, first.ports.front().position, name, kind, {} };
+        HIERARCHY_ERROR  error{ path, first.id, first.ports.front().position, name, kind, {} };
 
         for( const ITEM_FACT* item : items )
             error.equivalentItems.push_back( item->id );
@@ -1784,8 +1867,8 @@ std::vector<HIERARCHY_ERROR> ENGINE::HierarchyErrors() const
     for( const auto& [inst, ports] : instances )
     {
         const KIID_PATH& path = m_keys.Instance( inst );
-        KIID_PATH parentPath = path;
-        const KIID owner = parentPath.back();
+        KIID_PATH        parentPath = path;
+        const KIID       owner = parentPath.back();
         parentPath.pop_back();
         const auto parent = m_keys.FindInstance( parentPath );
         const bool hasParent = parent && m_inputs.FindInstance( *parent );
@@ -1798,8 +1881,8 @@ std::vector<HIERARCHY_ERROR> ENGINE::HierarchyErrors() const
             {
                 for( const ITEM_FACT* label : labels )
                 {
-                    result.push_back( { path, label->id, label->ports.front().position, name,
-                                        ERROR_KIND::ROOT_LABEL, {} } );
+                    result.push_back(
+                            { path, label->id, label->ports.front().position, name, ERROR_KIND::ROOT_LABEL, {} } );
                 }
             }
             else if( parentPorts == instances.end() || !parentPorts->second.pins.contains( { owner, name } ) )
@@ -1820,14 +1903,15 @@ std::vector<HIERARCHY_ERROR> ENGINE::HierarchyErrors() const
         }
     }
 
-    std::ranges::sort( result, []( const auto& a, const auto& b )
-    {
-        if( a.sheet != b.sheet )
-            return a.sheet < b.sheet;
+    std::ranges::sort( result,
+                       []( const auto& a, const auto& b )
+                       {
+                           if( a.sheet != b.sheet )
+                               return a.sheet < b.sheet;
 
-        // Keep KIID_PATH out of tuple comparisons, which select vector's lexical ordering
-        return std::tie( a.item, a.kind ) < std::tie( b.item, b.kind );
-    } );
+                           // Keep KIID_PATH out of tuple comparisons, which select vector's lexical ordering
+                           return std::tie( a.item, a.kind ) < std::tie( b.item, b.kind );
+                       } );
     return result;
 }
 } // namespace SCH_CONNECTIVITY

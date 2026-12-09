@@ -45,12 +45,10 @@ BOOST_AUTO_TEST_CASE( BasicConstruction )
     BOOST_CHECK_PREDICATE( KI_TEST::SexprIsDoubleWithValue, ( (SEXPR::SEXPR&) s_double )( 3.14 ) );
 
     SEXPR::SEXPR_STRING s_string{ "string" };
-    BOOST_CHECK_PREDICATE(
-            KI_TEST::SexprIsStringWithValue, ( (SEXPR::SEXPR&) s_string )( "string" ) );
+    BOOST_CHECK_PREDICATE( KI_TEST::SexprIsStringWithValue, ( (SEXPR::SEXPR&) s_string )( "string" ) );
 
     SEXPR::SEXPR_STRING s_symbol{ "symbol" };
-    BOOST_CHECK_PREDICATE(
-            KI_TEST::SexprIsStringWithValue, ( (SEXPR::SEXPR&) s_symbol )( "symbol" ) );
+    BOOST_CHECK_PREDICATE( KI_TEST::SexprIsStringWithValue, ( (SEXPR::SEXPR&) s_symbol )( "symbol" ) );
 }
 
 BOOST_AUTO_TEST_CASE( AsStringInt )
@@ -98,8 +96,8 @@ BOOST_AUTO_TEST_CASE( AsStringList )
 
     // REVIEW: should there be a space at the end of the "symbol"?
     BOOST_CHECK_PREDICATE( KI_TEST::SexprConvertsToString,
-            ( (SEXPR::SEXPR&) s_list )( "(symbol \n"
-                                        "  (2 42.42 \"substring\") 1 3.14 \"string\")" ) );
+                           ( (SEXPR::SEXPR&) s_list )( "(symbol \n"
+                                                       "  (2 42.42 \"substring\") 1 3.14 \"string\")" ) );
 }
 
 BOOST_AUTO_TEST_SUITE_END()

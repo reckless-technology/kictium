@@ -47,8 +47,8 @@ enum class REMOVE_MODE
 class BOARD_ITEM_CONTAINER : public BOARD_ITEM
 {
 public:
-    BOARD_ITEM_CONTAINER( BOARD_ITEM* aParent, KICAD_T aType )
-        : BOARD_ITEM( aParent, aType )
+    BOARD_ITEM_CONTAINER( BOARD_ITEM* aParent, KICAD_T aType ) :
+            BOARD_ITEM( aParent, aType )
     {
     }
 
@@ -59,8 +59,7 @@ public:
      * @param aSkipConnectivity skip connectivity update (useful for file loading, when
      * the connectivity is updated after end of loading).
      */
-    virtual void Add( BOARD_ITEM* aItem, ADD_MODE aMode = ADD_MODE::INSERT,
-                      bool aSkipConnectivity = false ) = 0;
+    virtual void Add( BOARD_ITEM* aItem, ADD_MODE aMode = ADD_MODE::INSERT, bool aSkipConnectivity = false ) = 0;
 
     /**
      * @brief Removes an item from the container.

@@ -65,15 +65,8 @@ namespace
  */
 const std::vector<wxString>& stepExtensions()
 {
-    static const std::vector<wxString> exts = {
-        wxS( "step" ),
-        wxS( "stp" ),
-        wxS( "stpz" ),
-        wxS( "step.gz" ),
-        wxS( "stp.gz" ),
-        wxS( "iges" ),
-        wxS( "igs" )
-    };
+    static const std::vector<wxString> exts = { wxS( "step" ),   wxS( "stp" ),  wxS( "stpz" ), wxS( "step.gz" ),
+                                                wxS( "stp.gz" ), wxS( "iges" ), wxS( "igs" ) };
     return exts;
 }
 
@@ -89,17 +82,9 @@ wxString normalizeStem( const wxString& aName )
 
     // Strip known extensions (case-insensitive), including doubled-up .gz
     // forms that don't round-trip through wxFileName::GetName.
-    static const wxString stripList[] = {
-        wxS( ".step.gz" ),
-        wxS( ".stp.gz" ),
-        wxS( ".wrl" ),
-        wxS( ".wrz" ),
-        wxS( ".step" ),
-        wxS( ".stp" ),
-        wxS( ".stpz" ),
-        wxS( ".iges" ),
-        wxS( ".igs" )
-    };
+    static const wxString stripList[] = { wxS( ".step.gz" ), wxS( ".stp.gz" ), wxS( ".wrl" ),
+                                          wxS( ".wrz" ),     wxS( ".step" ),   wxS( ".stp" ),
+                                          wxS( ".stpz" ),    wxS( ".iges" ),   wxS( ".igs" ) };
 
     for( const wxString& ext : stripList )
     {
@@ -160,7 +145,7 @@ int levenshtein( const wxString& a, const wxString& b )
 /// "/foo/Resistor_SMD.3dshapes/R_0603.wrl" -> "Resistor_SMD.3dshapes".
 wxString parentDirName( const wxString& aPath )
 {
-    wxFileName fn( aPath );
+    wxFileName           fn( aPath );
     const wxArrayString& dirs = fn.GetDirs();
     return dirs.empty() ? wxString() : dirs.Last();
 }
@@ -174,7 +159,7 @@ wxString parentDirFromFilename( const wxString& aFilename )
     return parentDirName( aFilename );
 }
 
-}  // anonymous namespace
+} // anonymous namespace
 
 
 DIALOG_MIGRATE_3D_MODELS::DIALOG_MIGRATE_3D_MODELS( PCB_EDIT_FRAME* aFrame ) :
@@ -212,32 +197,30 @@ DIALOG_MIGRATE_3D_MODELS::DIALOG_MIGRATE_3D_MODELS( PCB_EDIT_FRAME* aFrame ) :
     m_candidatesList->AppendColumn( wxEmptyString );
 
     // Keep the single column filling the visible width as the splitter sash moves.
-    auto fitColumn =
-            []( wxListCtrl* aList )
-            {
-                const int width = std::max( aList->GetClientSize().GetWidth() - 2, 20 );
-                aList->SetColumnWidth( 0, width );
-            };
+    auto fitColumn = []( wxListCtrl* aList )
+    {
+        const int width = std::max( aList->GetClientSize().GetWidth() - 2, 20 );
+        aList->SetColumnWidth( 0, width );
+    };
 
     m_missingList->Bind( wxEVT_SIZE,
-            [this, fitColumn]( wxSizeEvent& aEvt )
-            {
-                fitColumn( m_missingList );
-                aEvt.Skip();
-            } );
+                         [this, fitColumn]( wxSizeEvent& aEvt )
+                         {
+                             fitColumn( m_missingList );
+                             aEvt.Skip();
+                         } );
 
     m_candidatesList->Bind( wxEVT_SIZE,
-            [this, fitColumn]( wxSizeEvent& aEvt )
-            {
-                fitColumn( m_candidatesList );
-                aEvt.Skip();
-            } );
+                            [this, fitColumn]( wxSizeEvent& aEvt )
+                            {
+                                fitColumn( m_candidatesList );
+                                aEvt.Skip();
+                            } );
 
     // Build the throwaway board + footprint and the 3D canvas.
     initPreviewBoard();
 
-    SetupStandardButtons( { { wxID_OK,     _( "Replace Models" ) },
-                            { wxID_CANCEL, _( "Cancel" )         } } );
+    SetupStandardButtons( { { wxID_OK, _( "Replace Models" ) }, { wxID_CANCEL, _( "Cancel" ) } } );
 
     finishDialogSettings();
 }
@@ -246,7 +229,7 @@ DIALOG_MIGRATE_3D_MODELS::DIALOG_MIGRATE_3D_MODELS( PCB_EDIT_FRAME* aFrame ) :
 DIALOG_MIGRATE_3D_MODELS::~DIALOG_MIGRATE_3D_MODELS()
 {
     delete m_previewPane;
-    delete m_dummyBoard;   // owns m_dummyFootprint
+    delete m_dummyBoard; // owns m_dummyFootprint
 }
 
 
@@ -316,7 +299,7 @@ int DIALOG_MIGRATE_3D_MODELS::AutoMigrateByFilename( PCB_EDIT_FRAME* aFrame )
     if( missingModels.size() == 0 )
         return 0;
 
-    BOARD*                           board    = aFrame->GetBoard();
+    BOARD*                           board = aFrame->GetBoard();
     FILENAME_RESOLVER*               resolver = PROJECT_PCB::Get3DFilenameResolver( &aFrame->Prj() );
     const wxString                   projectPath = aFrame->Prj().GetProjectPath();
     MODEL_SUBSTITUTION::STEP_CATALOG catalog;
@@ -382,8 +365,8 @@ DIALOG_MIGRATE_3D_MODELS::collectMissingWrlModels( PCB_EDIT_FRAME* aFrame )
     if( !aFrame )
         return byName;
 
-    BOARD*             board       = aFrame->GetBoard();
-    FILENAME_RESOLVER* resolver    = PROJECT_PCB::Get3DFilenameResolver( &aFrame->Prj() );
+    BOARD*             board = aFrame->GetBoard();
+    FILENAME_RESOLVER* resolver = PROJECT_PCB::Get3DFilenameResolver( &aFrame->Prj() );
     const wxString     projectPath = aFrame->Prj().GetProjectPath();
 
     if( !board || !resolver )
@@ -410,10 +393,10 @@ DIALOG_MIGRATE_3D_MODELS::collectMissingWrlModels( PCB_EDIT_FRAME* aFrame )
 
             ENTRY& e = byName[fn];
             e.m_fp = fp;
-            e.m_xform.m_scale    = model.m_Scale;
+            e.m_xform.m_scale = model.m_Scale;
             e.m_xform.m_rotation = model.m_Rotation;
-            e.m_xform.m_offset   = model.m_Offset;
-            e.m_xform.m_opacity  = model.m_Opacity;
+            e.m_xform.m_offset = model.m_Offset;
+            e.m_xform.m_opacity = model.m_Opacity;
         }
     }
 
@@ -476,7 +459,7 @@ void DIALOG_MIGRATE_3D_MODELS::scanDirectory( const wxString& aDir )
     const wxString key = normFn.GetPath().Lower();
 
     if( !m_scannedDirs.insert( key ).second )
-        return;  // already scanned
+        return; // already scanned
 
     if( !wxDir::Exists( normFn.GetPath() ) )
         return;
@@ -495,12 +478,11 @@ void DIALOG_MIGRATE_3D_MODELS::scanDirectory( const wxString& aDir )
     for( const wxString& f : files )
     {
         const wxString lower = f.Lower();
-        bool acceptable = false;
+        bool           acceptable = false;
 
         for( const wxString& ext : stepExtensions() )
         {
-            if( lower.length() > ext.length() + 1
-                    && lower.Right( ext.length() + 1 ) == wxS( "." ) + ext )
+            if( lower.length() > ext.length() + 1 && lower.Right( ext.length() + 1 ) == wxS( "." ) + ext )
             {
                 acceptable = true;
                 break;
@@ -517,8 +499,8 @@ void DIALOG_MIGRATE_3D_MODELS::scanDirectory( const wxString& aDir )
 
         CATALOG_ENTRY entry;
         entry.m_absPath = f;
-        entry.m_stem    = normalizeStem( wxFileName( f ).GetFullName() );
-        entry.m_parent  = parentDirName( f );
+        entry.m_stem = normalizeStem( wxFileName( f ).GetFullName() );
+        entry.m_parent = parentDirName( f );
         m_catalog.push_back( entry );
     }
 }
@@ -527,7 +509,7 @@ void DIALOG_MIGRATE_3D_MODELS::scanDirectory( const wxString& aDir )
 std::vector<DIALOG_MIGRATE_3D_MODELS::MATCH_CANDIDATE>
 DIALOG_MIGRATE_3D_MODELS::rankCandidatesFor( const wxString& aWrlFilename ) const
 {
-    const wxString wrlStem   = normalizeStem( wxFileName( aWrlFilename ).GetFullName() );
+    const wxString wrlStem = normalizeStem( wxFileName( aWrlFilename ).GetFullName() );
     const wxString wrlParent = parentDirFromFilename( aWrlFilename );
 
     std::vector<MATCH_CANDIDATE> ranked;
@@ -539,14 +521,12 @@ DIALOG_MIGRATE_3D_MODELS::rankCandidatesFor( const wxString& aWrlFilename ) cons
 
         if( entry.m_stem == wrlStem )
         {
-            score = ( !wrlParent.IsEmpty() && entry.m_parent.CmpNoCase( wrlParent ) == 0 )
-                            ? 1000
-                            : 800;
+            score = ( !wrlParent.IsEmpty() && entry.m_parent.CmpNoCase( wrlParent ) == 0 ) ? 1000 : 800;
         }
         else
         {
-            const int dist     = levenshtein( entry.m_stem, wrlStem );
-            const int maxDist  = static_cast<int>( std::max<size_t>( 2, wrlStem.length() / 4 ) );
+            const int dist = levenshtein( entry.m_stem, wrlStem );
+            const int maxDist = static_cast<int>( std::max<size_t>( 2, wrlStem.length() / 4 ) );
 
             if( dist <= maxDist )
                 score = 500 - dist * 10;
@@ -557,7 +537,7 @@ DIALOG_MIGRATE_3D_MODELS::rankCandidatesFor( const wxString& aWrlFilename ) cons
             MATCH_CANDIDATE cand;
             cand.m_absPath = entry.m_absPath;
             cand.m_display = wxFileName( entry.m_absPath ).GetFullName() + wxS( "   \u2014   " ) + entry.m_parent;
-            cand.m_score   = score;
+            cand.m_score = score;
             ranked.push_back( cand );
         }
     }
@@ -581,7 +561,7 @@ DIALOG_MIGRATE_3D_MODELS::rankCandidatesFor( const wxString& aWrlFilename ) cons
     MATCH_CANDIDATE keep;
     keep.m_absPath = wxEmptyString;
     keep.m_display = _( "(keep existing reference)" );
-    keep.m_score   = 0;
+    keep.m_score = 0;
     ranked.push_back( keep );
 
     return ranked;
@@ -614,8 +594,7 @@ void DIALOG_MIGRATE_3D_MODELS::updateMissingItemStyle( int aMissingIndex )
         return;
 
     wxFont font = m_missingList->GetFont();
-    font.SetWeight( m_selectedPerMissing[aMissingIndex] < 0 ? wxFONTWEIGHT_BOLD
-                                                            : wxFONTWEIGHT_NORMAL );
+    font.SetWeight( m_selectedPerMissing[aMissingIndex] < 0 ? wxFONTWEIGHT_BOLD : wxFONTWEIGHT_NORMAL );
     m_missingList->SetItemFont( aMissingIndex, font );
 }
 
@@ -675,9 +654,9 @@ void DIALOG_MIGRATE_3D_MODELS::initPreviewBoard()
     if( EDA_3D_VIEWER_SETTINGS* cfg = GetAppSettings<EDA_3D_VIEWER_SETTINGS>( "3d_viewer" ) )
         m_boardAdapter.m_Cfg = cfg;
 
-    m_previewPane = new EDA_3D_CANVAS( m_previewPanel, OGL_ATT_LIST::GetAttributesList( ANTIALIASING_MODE::AA_8X ),
-                                       m_boardAdapter, m_trackBallCamera,
-                                       PROJECT_PCB::Get3DCacheManager( &m_frame->Prj() ) );
+    m_previewPane =
+            new EDA_3D_CANVAS( m_previewPanel, OGL_ATT_LIST::GetAttributesList( ANTIALIASING_MODE::AA_8X ),
+                               m_boardAdapter, m_trackBallCamera, PROJECT_PCB::Get3DCacheManager( &m_frame->Prj() ) );
 
     m_previewPanel->GetSizer()->Add( m_previewPane, 1, wxEXPAND, 0 );
     m_previewPanel->Layout();
@@ -726,11 +705,11 @@ void DIALOG_MIGRATE_3D_MODELS::showPreview( int aMissingIndex, const wxString& a
         {
             FP_3DMODEL replacement;
             replacement.m_Filename = aCandAbsPath;
-            replacement.m_Scale    = m_missingXform[aMissingIndex].m_scale;
+            replacement.m_Scale = m_missingXform[aMissingIndex].m_scale;
             replacement.m_Rotation = m_missingXform[aMissingIndex].m_rotation;
-            replacement.m_Offset   = m_missingXform[aMissingIndex].m_offset;
-            replacement.m_Opacity  = m_missingXform[aMissingIndex].m_opacity;
-            replacement.m_Show     = true;
+            replacement.m_Offset = m_missingXform[aMissingIndex].m_offset;
+            replacement.m_Opacity = m_missingXform[aMissingIndex].m_opacity;
+            replacement.m_Show = true;
             m_dummyFootprint->Models().push_back( replacement );
         }
 
@@ -756,7 +735,7 @@ void DIALOG_MIGRATE_3D_MODELS::OnMissingSelected( wxListEvent& aEvent )
 
 void DIALOG_MIGRATE_3D_MODELS::OnCandidateSelected( wxListEvent& aEvent )
 {
-    const int missingIdx   = getSelectedRow( m_missingList );
+    const int missingIdx = getSelectedRow( m_missingList );
     const int candidateIdx = static_cast<int>( aEvent.GetIndex() );
 
     if( missingIdx < 0 || missingIdx >= static_cast<int>( m_missing.size() ) )
@@ -855,8 +834,7 @@ void DIALOG_MIGRATE_3D_MODELS::updateAfterCatalogChange()
         // For rows with no prior pick (or whose pick disappeared), auto-select
         // the newly-best candidate so adding a directory immediately un-bolds
         // rows that just acquired a plausible match.
-        if( m_selectedPerMissing[i] == UNSPECIFIED && !candidates.empty()
-                                                   && !candidates.front().m_absPath.IsEmpty() )
+        if( m_selectedPerMissing[i] == UNSPECIFIED && !candidates.empty() && !candidates.front().m_absPath.IsEmpty() )
         {
             m_selectedPerMissing[i] = 0;
         }
@@ -869,7 +847,7 @@ void DIALOG_MIGRATE_3D_MODELS::updateAfterCatalogChange()
 }
 
 
-void DIALOG_MIGRATE_3D_MODELS::OnRemoveSearchDirectoryClick(wxCommandEvent& event [[maybe_unused]])
+void DIALOG_MIGRATE_3D_MODELS::OnRemoveSearchDirectoryClick( wxCommandEvent& event [[maybe_unused]] )
 {
     std::vector<wxString> deleted;
 
@@ -931,7 +909,7 @@ void DIALOG_MIGRATE_3D_MODELS::OnOpenExternalFileClick( wxCommandEvent& )
     MATCH_CANDIDATE injected;
     injected.m_absPath = chosenPath;
     injected.m_display = wxFileName( chosenPath ).GetFullName() + wxS( "   \u2014   " ) + _( "user-selected" );
-    injected.m_score   = 2000;
+    injected.m_score = 2000;
 
     std::vector<MATCH_CANDIDATE>& candidates = m_candidatesPerMissing[missingIdx];
 
@@ -964,7 +942,7 @@ void DIALOG_MIGRATE_3D_MODELS::OnReplaceClick( wxCommandEvent& )
     // Build the old->new filename map from the per-row selections.  We store
     // the new filename through FILENAME_RESOLVER::ShortenPath() so that
     // env-var aliases like ${KICAD10_3DMODEL_DIR} survive round-trip.
-    FILENAME_RESOLVER* resolver = PROJECT_PCB::Get3DFilenameResolver( &m_frame->Prj() );
+    FILENAME_RESOLVER*           resolver = PROJECT_PCB::Get3DFilenameResolver( &m_frame->Prj() );
     std::map<wxString, wxString> replacements;
 
     for( size_t i = 0; i < m_missing.size(); ++i )
@@ -977,7 +955,7 @@ void DIALOG_MIGRATE_3D_MODELS::OnReplaceClick( wxCommandEvent& )
         const MATCH_CANDIDATE& c = m_candidatesPerMissing[i][sel];
 
         if( c.m_absPath.IsEmpty() )
-            continue;  // "(keep existing)"
+            continue; // "(keep existing)"
 
         wxString stored = c.m_absPath;
 
@@ -994,7 +972,7 @@ void DIALOG_MIGRATE_3D_MODELS::OnReplaceClick( wxCommandEvent& )
         return;
     }
 
-    BOARD*       board  = m_frame->GetBoard();
+    BOARD*       board = m_frame->GetBoard();
     BOARD_COMMIT commit( m_frame );
 
     for( FOOTPRINT* fp : board->Footprints() )

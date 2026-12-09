@@ -54,12 +54,12 @@ class VARIANT
 {
 public:
     VARIANT( const wxString& aName = wxEmptyString ) :
-        m_Name( aName ),
-        m_ExcludedFromSim( false ),
-        m_ExcludedFromBOM( false ),
-        m_ExcludedFromBoard( false ),
-        m_ExcludedFromPosFiles( false ),
-        m_DNP( false )
+            m_Name( aName ),
+            m_ExcludedFromSim( false ),
+            m_ExcludedFromBOM( false ),
+            m_ExcludedFromBoard( false ),
+            m_ExcludedFromPosFiles( false ),
+            m_DNP( false )
     {
     }
 
@@ -88,8 +88,9 @@ class SCH_SYMBOL_VARIANT : public VARIANT
 {
 public:
     SCH_SYMBOL_VARIANT( const wxString& aName = wxEmptyString ) :
-        VARIANT( aName )
-    {}
+            VARIANT( aName )
+    {
+    }
 
     void InitializeAttributes( const SCH_SYMBOL& aSymbol );
 
@@ -115,25 +116,25 @@ struct SCH_SYMBOL_INSTANCE
     KIID_PATH m_Path;
 
     // Things that can be annotated:
-    wxString  m_Reference;
-    int       m_Unit = 1;
+    wxString m_Reference;
+    int      m_Unit = 1;
 
     // Do not use.  This is left over from the dubious decision to instantiate symbol value
     // and footprint fields.  This is now handle by variants.
-    wxString  m_Value;
-    wxString  m_Footprint;
+    wxString m_Value;
+    wxString m_Footprint;
 
     // The project name associated with this instance.
-    wxString  m_ProjectName;
+    wxString m_ProjectName;
 
-    bool      m_DNP = false;
-    bool      m_ExcludedFromBOM = false;
-    bool      m_ExcludedFromSim = false;
-    bool      m_ExcludedFromBoard = false;
-    bool      m_ExcludedFromPosFiles = false;
+    bool m_DNP = false;
+    bool m_ExcludedFromBOM = false;
+    bool m_ExcludedFromSim = false;
+    bool m_ExcludedFromBoard = false;
+    bool m_ExcludedFromPosFiles = false;
 
     /// Set at load when the saved reference lacked its sheet suffix, cleared when the reference changes.
-    bool      m_RefLacksSuffix = false;
+    bool m_RefLacksSuffix = false;
 
     /// A list of symbol variants.
     std::map<wxString, SCH_SYMBOL_VARIANT> m_Variants;
@@ -154,8 +155,9 @@ class SCH_SHEET_VARIANT : public VARIANT
 {
 public:
     SCH_SHEET_VARIANT( const wxString& aName = wxEmptyString ) :
-        VARIANT( aName )
-    {}
+            VARIANT( aName )
+    {
+    }
 
     virtual ~SCH_SHEET_VARIANT() = default;
 
@@ -173,10 +175,10 @@ struct SCH_SHEET_INSTANCE
 {
     KIID_PATH m_Path;
 
-    wxString  m_PageNumber;
+    wxString m_PageNumber;
 
     // The project name associated with this instance.
-    wxString  m_ProjectName;
+    wxString m_ProjectName;
 
     bool m_DNP = false;
     bool m_ExcludedFromBOM = false;
@@ -439,8 +441,7 @@ public:
      *                          net classes works correctly with sheets that have '/' in
      *                          their names.
      */
-    wxString PathHumanReadable( bool aUseShortRootName = true,
-                                bool aStripTrailingSeparator = false,
+    wxString PathHumanReadable( bool aUseShortRootName = true, bool aStripTrailingSeparator = false,
                                 bool aEscapeSheetNames = false ) const;
 
     /**
@@ -469,8 +470,8 @@ public:
      *                                   in lib.   The normal option is false, and set to true
      *                                   only to build the full list of symbols.
      */
-    void AppendSymbol( SCH_REFERENCE_LIST& aReferences, SCH_SYMBOL* aSymbol,
-                       SYMBOL_FILTER aSymbolFilter, bool aForceIncludeOrphanSymbols = false ) const;
+    void AppendSymbol( SCH_REFERENCE_LIST& aReferences, SCH_SYMBOL* aSymbol, SYMBOL_FILTER aSymbolFilter,
+                       bool aForceIncludeOrphanSymbols = false ) const;
 
     /**
      * Adds #SCH_REFERENCE object to \a aReferences for each symbol in the sheet.
@@ -506,8 +507,7 @@ public:
      * @param aRefList Map of reference designators to reference lists
      * @param aSymbolFilter controls which symbols are included.
      */
-    void GetMultiUnitSymbols( SCH_MULTI_UNIT_REFERENCE_MAP& aRefList,
-                              SYMBOL_FILTER                 aSymbolFilter ) const;
+    void GetMultiUnitSymbols( SCH_MULTI_UNIT_REFERENCE_MAP& aRefList, SYMBOL_FILTER aSymbolFilter ) const;
 
     /**
      * Test the SCH_SHEET_PATH file names to check adding the sheet stored in the file
@@ -579,7 +579,7 @@ public:
 
     bool operator==( const SCH_SHEET_PATH& d1 ) const;
 
-    bool operator!=( const SCH_SHEET_PATH& d1 ) const { return !( *this == d1 ) ; }
+    bool operator!=( const SCH_SHEET_PATH& d1 ) const { return !( *this == d1 ); }
 
     bool operator<( const SCH_SHEET_PATH& d1 ) const { return m_sheets < d1.m_sheets; }
 
@@ -589,13 +589,13 @@ private:
 protected:
     std::vector<SCH_SHEET*> m_sheets;
 
-    size_t                  m_current_hash;
-    mutable wxString        m_cached_page_number;
+    size_t           m_current_hash;
+    mutable wxString m_cached_page_number;
 
     /// The UUID path of m_sheets, kept in step with it by Rehash().
-    KIID_PATH               m_path;
+    KIID_PATH m_path;
 
-    int m_virtualPageNumber;           ///< Page numbers are maintained by the sheet load order.
+    int m_virtualPageNumber; ///< Page numbers are maintained by the sheet load order.
 
     std::map<std::pair<wxString, wxString>, bool> m_recursion_test_cache;
 };
@@ -603,18 +603,16 @@ protected:
 
 namespace std
 {
-    template<> struct hash<SCH_SHEET_PATH>
-    {
-        size_t operator()( const SCH_SHEET_PATH& path ) const;
-    };
-}
+template <>
+struct hash<SCH_SHEET_PATH>
+{
+    size_t operator()( const SCH_SHEET_PATH& path ) const;
+};
+} // namespace std
 
 struct SHEET_PATH_HASH
 {
-    size_t operator()( const SCH_SHEET_PATH& path ) const
-    {
-        return path.GetCurrentHash();
-    }
+    size_t operator()( const SCH_SHEET_PATH& path ) const { return path.GetCurrentHash(); }
 };
 
 struct SHEET_PATH_CMP
@@ -692,8 +690,7 @@ public:
      *                                   only to build the full list of symbols.
      */
     void GetSymbolsWithinPath( SCH_REFERENCE_LIST& aReferences, const SCH_SHEET_PATH& aSheetPath,
-                               SYMBOL_FILTER aSymbolFilter,
-                               bool          aForceIncludeOrphanSymbols = false ) const;
+                               SYMBOL_FILTER aSymbolFilter, bool aForceIncludeOrphanSymbols = false ) const;
 
     /**
      * Add a #SCH_SHEET_PATH object to \a aSheets for each sheet in the list that are
@@ -702,8 +699,7 @@ public:
      * @param aSheets List of sheets to populate.
      * @param aSheetPath Path to return sheets from
      */
-    void GetSheetsWithinPath( std::vector<SCH_SHEET_PATH>& aSheets,
-                              const SCH_SHEET_PATH& aSheetPath ) const;
+    void GetSheetsWithinPath( std::vector<SCH_SHEET_PATH>& aSheets, const SCH_SHEET_PATH& aSheetPath ) const;
 
 
     /**
@@ -712,8 +708,7 @@ public:
      * @param aPath The #KIID_PATH to search for.
      * @param aIncludeLastSheet includes the last sheet in path for comparison.
      */
-    std::optional<SCH_SHEET_PATH> GetSheetPathByKIIDPath( const KIID_PATH& aPath,
-                                                          bool aIncludeLastSheet = true ) const;
+    std::optional<SCH_SHEET_PATH> GetSheetPathByKIIDPath( const KIID_PATH& aPath, bool aIncludeLastSheet = true ) const;
 
 
     /**
@@ -724,8 +719,7 @@ public:
      * @param aRefList Map of reference designators to reference lists
      * @param aSymbolFilter controls which symbols are included.
      */
-    void GetMultiUnitSymbols( SCH_MULTI_UNIT_REFERENCE_MAP& aRefList,
-                              SYMBOL_FILTER                 aSymbolFilter ) const;
+    void GetMultiUnitSymbols( SCH_MULTI_UNIT_REFERENCE_MAP& aRefList, SYMBOL_FILTER aSymbolFilter ) const;
 
     /**
      * Test every #SCH_SHEET_PATH in this #SCH_SHEET_LIST to verify if adding the sheets stored
@@ -735,8 +729,7 @@ public:
      * @param aDestFileName is the file name of the destination sheet for \a aSrcFileName.
      * @return true if \a aFileName will cause recursion in the sheet path.  Otherwise false.
      */
-    bool TestForRecursion( const SCH_SHEET_LIST& aSrcSheetHierarchy,
-                           const wxString& aDestFileName );
+    bool TestForRecursion( const SCH_SHEET_LIST& aSrcSheetHierarchy, const wxString& aDestFileName );
 
     /**
      * Return a pointer to the first #SCH_SHEET_PATH object (not necessarily the only one)
@@ -883,8 +876,7 @@ public:
      */
     wxString SourceRefSuffix( const SCH_SYMBOL& aSymbol, const KIID_PATH& aInstancePath ) const;
 
-    void AddNewSheetInstances( const SCH_SHEET_PATH& aPrefixSheetPath,
-                               int aLastVirtualPageNumber );
+    void AddNewSheetInstances( const SCH_SHEET_PATH& aPrefixSheetPath, int aLastVirtualPageNumber );
 
     int GetLastVirtualPageNumber() const;
 
@@ -932,7 +924,7 @@ public:
     std::optional<SCH_SHEET_PATH> GetOrdinalPath( const SCH_SCREEN* aScreen ) const;
 
 private:
-    SCH_SHEET_PATH  m_currentSheetPath;
+    SCH_SHEET_PATH m_currentSheetPath;
 };
 
 #endif // CLASS_DRAWSHEET_PATH_H

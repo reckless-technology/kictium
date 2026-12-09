@@ -36,13 +36,14 @@ wxDECLARE_EVENT( EVT_PCB_SELECTION_FILTER_FLASH, PCB_SELECTION_FILTER_EVENT );
 class PCB_SELECTION_FILTER_EVENT : public wxCommandEvent
 {
 public:
-    PCB_SELECTION_FILTER_EVENT( const PCB_SELECTION_FILTER_OPTIONS& aOptions = PCB_SELECTION_FILTER_OPTIONS(), int id = 0 ) :
-            wxCommandEvent( EVT_PCB_SELECTION_FILTER_FLASH, id ), m_options( aOptions ) {}
-
-    wxEvent* Clone() const override
+    PCB_SELECTION_FILTER_EVENT( const PCB_SELECTION_FILTER_OPTIONS& aOptions = PCB_SELECTION_FILTER_OPTIONS(),
+                                int                                 id = 0 ) :
+            wxCommandEvent( EVT_PCB_SELECTION_FILTER_FLASH, id ),
+            m_options( aOptions )
     {
-        return new PCB_SELECTION_FILTER_EVENT( *this );
     }
+
+    wxEvent* Clone() const override { return new PCB_SELECTION_FILTER_EVENT( *this ); }
 
     PCB_SELECTION_FILTER_OPTIONS m_options;
 };
@@ -68,19 +69,19 @@ private:
 
     void onPopupSelection( wxCommandEvent& aEvent );
 
-    void flashCheckbox( wxCheckBox* aBox );
+    void     flashCheckbox( wxCheckBox* aBox );
     wxColour flashColour( int aStep ) const;
-    void onFlashTimer( wxTimerEvent& aEvent );
-    void OnFlashEvent( PCB_SELECTION_FILTER_EVENT& aEvent );
-    void onPanelPaint( wxPaintEvent& aEvent );
+    void     onFlashTimer( wxTimerEvent& aEvent );
+    void     OnFlashEvent( PCB_SELECTION_FILTER_EVENT& aEvent );
+    void     onPanelPaint( wxPaintEvent& aEvent );
 
 private:
-    PCB_BASE_EDIT_FRAME*                     m_frame;
-    PCB_SELECTION_TOOL*                      m_tool;
-    wxCheckBox*                              m_onlyCheckbox;
-    std::map<wxCheckBox*, int>               m_flashCounters;
-    wxTimer                                  m_flashTimer;
-    int                                      m_flashSteps;
+    PCB_BASE_EDIT_FRAME*       m_frame;
+    PCB_SELECTION_TOOL*        m_tool;
+    wxCheckBox*                m_onlyCheckbox;
+    std::map<wxCheckBox*, int> m_flashCounters;
+    wxTimer                    m_flashTimer;
+    int                        m_flashSteps;
 };
 
 

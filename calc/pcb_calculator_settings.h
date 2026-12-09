@@ -47,13 +47,13 @@ public:
 
     struct ATTENUATORS
     {
-        int type;
+        int                                         type;
         std::unordered_map<std::string, ATTENUATOR> attenuators;
     };
 
     struct ELECTRICAL
     {
-        int spacing_units;
+        int      spacing_units;
         wxString spacing_voltage;
 
         double iec60664_ratedVoltage;
@@ -81,17 +81,17 @@ public:
         wxString iadjMax;
         wxString data_file;
         wxString selected_regulator;
-        int type;
-        int last_param;
+        int      type;
+        int      last_param;
     };
 
     struct CABLE_SIZE
     {
-        int diameterUnit;
-        int linResUnit;
-        int frequencyUnit;
-        int lengthUnit;
-        int currentDensityChoice;
+        int      diameterUnit;
+        int      linResUnit;
+        int      frequencyUnit;
+        int      lengthUnit;
+        int      currentDensityChoice;
         wxString conductorMaterialResitivity;
         wxString conductorTemperature;
         wxString conductorThermalCoef;

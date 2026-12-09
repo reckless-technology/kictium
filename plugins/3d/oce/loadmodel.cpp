@@ -96,12 +96,11 @@ typedef std::pair<std::string, std::vector<SGNODE*>> NODEITEM;
 
 struct DATA;
 
-bool processLabel( const TDF_Label& aLabel, DATA& aData, SGNODE* aParent,
-                  std::vector< SGNODE* >* aItems );
+bool processLabel( const TDF_Label& aLabel, DATA& aData, SGNODE* aParent, std::vector<SGNODE*>* aItems );
 
 
-bool processFace( const TopoDS_Face& face, DATA& data, SGNODE* parent,
-                  std::vector< SGNODE* >* items, Quantity_ColorRGBA* color );
+bool processFace( const TopoDS_Face& face, DATA& data, SGNODE* parent, std::vector<SGNODE*>* items,
+                  Quantity_ColorRGBA* color );
 
 #if OCC_VERSION_HEX >= 0x070500
 #define OCC_COLOR_SPACE Quantity_TOC_sRGB
@@ -120,11 +119,11 @@ struct DATA
     /// Wrapper so the node clears it if a shape that took ownership is destroyed first
     IFSG_APPEARANCE defaultColor{ false };
 
-    NODEMAP  shapes;    // SGNODE lists representing a TopoDS_SOLID / COMPOUND
-    COLORMAP colors;    // SGAPPEARANCE nodes
-    FACEMAP  faces;     // SGSHAPE items representing a TopoDS_FACE
-    bool renderBoth;    // set TRUE if we're processing IGES
-    bool hasSolid;      // set TRUE if there is no parent SOLID
+    NODEMAP                   shapes;     // SGNODE lists representing a TopoDS_SOLID / COMPOUND
+    COLORMAP                  colors;     // SGAPPEARANCE nodes
+    FACEMAP                   faces;      // SGSHAPE items representing a TopoDS_FACE
+    bool                      renderBoth; // set TRUE if we're processing IGES
+    bool                      hasSolid;   // set TRUE if there is no parent SOLID
     S3D::MODEL_IMPORT_OPTIONS options;
     MODEL_IMPORT_STATUS*      status = nullptr;
 
@@ -200,8 +199,8 @@ struct DATA
 
             while( sS != eS )
             {
-                std::vector< SGNODE* >::iterator sV = sS->second.begin();
-                std::vector< SGNODE* >::iterator eV = sS->second.end();
+                std::vector<SGNODE*>::iterator sV = sS->second.begin();
+                std::vector<SGNODE*>::iterator eV = sS->second.end();
 
                 while( sV != eV )
                 {
@@ -219,14 +218,14 @@ struct DATA
         }
 
         if( scene )
-            S3D::DestroyNode(scene);
+            S3D::DestroyNode( scene );
 
         if( !m_app.IsNull() && !m_doc.IsNull() && m_app->CanClose( m_doc ) == CDM_CCS_OK )
             m_app->Close( m_doc );
     }
 
     // find collection of tagged nodes
-    bool GetShape( const std::string& id, std::vector< SGNODE* >*& listPtr )
+    bool GetShape( const std::string& id, std::vector<SGNODE*>*& listPtr )
     {
         listPtr = nullptr;
         NODEMAP::iterator item;
@@ -303,7 +302,7 @@ enum FormatType
 
 FormatType fileType( const char* aFileName )
 {
-    wxFileName fname( wxString::FromUTF8Unchecked( aFileName ) );
+    wxFileName         fname( wxString::FromUTF8Unchecked( aFileName ) );
     wxFFileInputStream ifile( fname.GetFullPath() );
 
     if( !ifile.IsOk() )
@@ -327,7 +326,7 @@ FormatType fileType( const char* aFileName )
     {
         memset( iline, 0, 82 );
         ifile.Read( iline, 82 );
-        iline[81] = 0;  // ensure NULL termination when string is too long
+        iline[81] = 0; // ensure NULL termination when string is too long
 
         // check for STEP in Part 21 format
         // (this can give false positives since Part 21 is not exclusively STEP)
@@ -351,8 +350,8 @@ FormatType fileType( const char* aFileName )
             return FMT_IGES;
 
         // Only a comment (starting by "/*") is allowed as header
-        if( strncmp( iline, "/*", 2 ) != 0 )    // not a comment
-             break;
+        if( strncmp( iline, "/*", 2 ) != 0 ) // not a comment
+            break;
     }
 
     return FMT_NONE;
@@ -386,7 +385,7 @@ void getTag( const TDF_Label& aLabel, std::string& aTag )
     }
 
     aTag = ostr.str();
-    aTag.pop_back();    // kill the last colon
+    aTag.pop_back(); // kill the last colon
 }
 
 
@@ -441,11 +440,8 @@ static inline std::ostream& operator<<( std::ostream& aOStream, const Quantity_C
 {
     Quantity_Color rgb = aColor.GetRGB();
 
-    return aOStream << "rgba(" << colorFloatToDecimal( rgb.Red() ) << ","
-                    << colorFloatToDecimal( rgb.Green() ) << ","
-                    << colorFloatToDecimal( rgb.Blue() ) << ","
-                    << colorFloatToDecimal( aColor.Alpha() )
-                    << ")";
+    return aOStream << "rgba(" << colorFloatToDecimal( rgb.Red() ) << "," << colorFloatToDecimal( rgb.Green() ) << ","
+                    << colorFloatToDecimal( rgb.Blue() ) << "," << colorFloatToDecimal( aColor.Alpha() ) << ")";
 }
 
 
@@ -469,10 +465,8 @@ static void printLabel( TDF_Label aLabel, Handle( XCAFDoc_ShapeTool ) aShapeTool
     TCollection_AsciiString entry;
     TDF_Tool::Entry( aLabel, entry );
     std::ostringstream ss;
-    ss << aPreMsg << entry << ", " << getLabelName( aLabel )
-       << ( aShapeTool->IsShape( aLabel ) ? ", shape" : "" )
-       << ( aShapeTool->IsTopLevel( aLabel ) ? ", topLevel" : "" )
-       << ( aShapeTool->IsFree( aLabel ) ? ", free" : "" )
+    ss << aPreMsg << entry << ", " << getLabelName( aLabel ) << ( aShapeTool->IsShape( aLabel ) ? ", shape" : "" )
+       << ( aShapeTool->IsTopLevel( aLabel ) ? ", topLevel" : "" ) << ( aShapeTool->IsFree( aLabel ) ? ", free" : "" )
        << ( aShapeTool->IsAssembly( aLabel ) ? ", assembly" : "" )
        << ( aShapeTool->IsSimpleShape( aLabel ) ? ", simple" : "" )
        << ( aShapeTool->IsCompound( aLabel ) ? ", compound" : "" )
@@ -542,14 +536,14 @@ bool getColor( DATA& data, TDF_Label label, Quantity_ColorRGBA& color )
 }
 
 
-void addItems( SGNODE* parent, std::vector< SGNODE* >* lp )
+void addItems( SGNODE* parent, std::vector<SGNODE*>* lp )
 {
     if( nullptr == lp )
         return;
 
-    std::vector< SGNODE* >::iterator sL = lp->begin();
-    std::vector< SGNODE* >::iterator eL = lp->end();
-    SGNODE* item;
+    std::vector<SGNODE*>::iterator sL = lp->begin();
+    std::vector<SGNODE*>::iterator eL = lp->end();
+    SGNODE*                        item;
 
     while( sL != eL )
     {
@@ -568,7 +562,7 @@ void addItems( SGNODE* parent, std::vector< SGNODE* >* lp )
 bool readIGES( Handle( TDocStd_Document ) & m_doc, const char* fname )
 {
     IGESCAFControl_Reader reader;
-    IFSelect_ReturnStatus stat  = reader.ReadFile( fname );
+    IFSelect_ReturnStatus stat = reader.ReadFile( fname );
     reader.PrintCheckLoad( false, IFSelect_ItemsByEntity );
 
     if( stat != IFSelect_RetDone )
@@ -579,9 +573,9 @@ bool readIGES( Handle( TDocStd_Document ) & m_doc, const char* fname )
         return false;
 
     // set other translation options
-    reader.SetColorMode(true);  // use model colors
-    reader.SetNameMode(false);  // don't use IGES label names
-    reader.SetLayerMode(false); // ignore LAYER data
+    reader.SetColorMode( true );  // use model colors
+    reader.SetNameMode( false );  // don't use IGES label names
+    reader.SetLayerMode( false ); // ignore LAYER data
 
     if( !reader.Transfer( m_doc ) )
         return false;
@@ -599,7 +593,7 @@ bool readSTEP( Handle( TDocStd_Document ) & m_doc, const char* fname, double aLi
     wxLogTrace( MASK_OCE, wxT( "Reading step file %s" ), fname );
 
     STEPCAFControl_Reader reader;
-    IFSelect_ReturnStatus stat  = reader.ReadFile( fname );
+    IFSelect_ReturnStatus stat = reader.ReadFile( fname );
 
     if( stat != IFSelect_RetDone )
         return false;
@@ -631,7 +625,7 @@ bool readSTEP( Handle( TDocStd_Document ) & m_doc, const char* fname, double aLi
 bool readSTEPZ( Handle( TDocStd_Document ) & m_doc, const char* aFileName, const S3D::MODEL_IMPORT_OPTIONS& aOptions,
                 MODEL_IMPORT_STATUS* aStatus )
 {
-    wxFileName fname( wxString::FromUTF8Unchecked( aFileName ) );
+    wxFileName         fname( wxString::FromUTF8Unchecked( aFileName ) );
     wxFFileInputStream ifile( fname.GetFullPath() );
 
     wxString   tempPath = CreateModelImportTempFileName( wxS( "kicad-step-" ) );
@@ -656,7 +650,7 @@ bool readSTEPZ( Handle( TDocStd_Document ) & m_doc, const char* aFileName, const
     }
 
     {
-        bool success = false;
+        bool                success = false;
         wxFFileOutputStream ofile( outFile.GetFullPath() );
 
         if( !ofile.IsOk() )
@@ -670,8 +664,8 @@ bool readSTEPZ( Handle( TDocStd_Document ) & m_doc, const char* aFileName, const
             return false;
 
         std::string                    expanded;
-        const MODEL_IMPORT_GZIP_RESULT gzipResult = DecompressBoundedModel(
-                buffer.data(), static_cast<size_t>( size ), aOptions.maxExpandedBytes, expanded );
+        const MODEL_IMPORT_GZIP_RESULT gzipResult = DecompressBoundedModel( buffer.data(), static_cast<size_t>( size ),
+                                                                            aOptions.maxExpandedBytes, expanded );
 
         if( gzipResult == MODEL_IMPORT_GZIP_RESULT::TOO_LARGE )
         {
@@ -694,7 +688,7 @@ bool readSTEPZ( Handle( TDocStd_Document ) & m_doc, const char* aFileName, const
 
             ifile.Reset();
             ifile.SeekI( 0 );
-            wxZipInputStream izipfile( ifile );
+            wxZipInputStream            izipfile( ifile );
             std::unique_ptr<wxZipEntry> zip_file( izipfile.GetNextEntry() );
 
             if( zip_file && !zip_file->IsDir() && izipfile.CanRead() )
@@ -785,8 +779,7 @@ SCENEGRAPH* LoadModel( char const* filename, const S3D::MODEL_IMPORT_OPTIONS* aO
         break;
 
 
-    default:
-        return nullptr;
+    default: return nullptr;
     }
 
     data.m_assy = XCAFDoc_DocumentTool::ShapeTool( data.m_doc->Main() );
@@ -830,14 +823,14 @@ SCENEGRAPH* LoadModel( char const* filename, const S3D::MODEL_IMPORT_OPTIONS* aO
         return nullptr;
     }
 
-    SCENEGRAPH* scene = (SCENEGRAPH*)data.scene;
+    SCENEGRAPH* scene = (SCENEGRAPH*) data.scene;
 
     // DEBUG: WRITE OUT VRML2 FILE TO CONFIRM STRUCTURE
 #if ( defined( DEBUG_OCE ) && DEBUG_OCE > 3 )
     if( data.scene )
     {
         wxFileName fn( wxString::FromUTF8Unchecked( filename ) );
-        wxString output;
+        wxString   output;
 
         if( FMT_STEP == modelFmt )
             output = wxT( "_step-" );
@@ -857,11 +850,11 @@ SCENEGRAPH* LoadModel( char const* filename, const S3D::MODEL_IMPORT_OPTIONS* aO
 }
 
 
-bool processShell( const TopoDS_Shape& shape, DATA& data, SGNODE* parent,
-                   std::vector<SGNODE*>* items, Quantity_ColorRGBA* color )
+bool processShell( const TopoDS_Shape& shape, DATA& data, SGNODE* parent, std::vector<SGNODE*>* items,
+                   Quantity_ColorRGBA* color )
 {
     TopoDS_Iterator it;
-    bool ret = false;
+    bool            ret = false;
 
     wxLogTrace( MASK_OCE, wxT( "Processing shell" ) );
     for( it.Initialize( shape, false, false ); it.More(); it.Next() )
@@ -879,12 +872,11 @@ bool processShell( const TopoDS_Shape& shape, DATA& data, SGNODE* parent,
 }
 
 
-bool processSolidOrShell( const TopoDS_Shape& shape, DATA& data, SGNODE* parent,
-                   std::vector< SGNODE* >* items )
+bool processSolidOrShell( const TopoDS_Shape& shape, DATA& data, SGNODE* parent, std::vector<SGNODE*>* items )
 {
-    TDF_Label label;
-    std::string partID;
-    Quantity_ColorRGBA col;
+    TDF_Label           label;
+    std::string         partID;
+    Quantity_ColorRGBA  col;
     Quantity_ColorRGBA* lcolor = nullptr;
 
     data.hasSolid = shape.ShapeType() == TopAbs_SOLID;
@@ -895,7 +887,7 @@ bool processSolidOrShell( const TopoDS_Shape& shape, DATA& data, SGNODE* parent,
     if( !data.m_assy->Search( shape, label ) )
     {
         static std::atomic_int i{ 0 };
-        std::ostringstream ostr;
+        std::ostringstream     ostr;
         ostr << "KMISC_" << i.fetch_add( 1, std::memory_order_relaxed );
         partID = ostr.str();
     }
@@ -912,8 +904,7 @@ bool processSolidOrShell( const TopoDS_Shape& shape, DATA& data, SGNODE* parent,
         // If the top-level label doesn't have the color information, search components
         if( !found_color )
         {
-            if( data.m_assy->Search( shape, label, false, true, true ) &&
-                getColor( data, label, col ) )
+            if( data.m_assy->Search( shape, label, false, true, true ) && getColor( data, label, col ) )
             {
                 found_color = true;
                 lcolor = &col;
@@ -923,9 +914,7 @@ bool processSolidOrShell( const TopoDS_Shape& shape, DATA& data, SGNODE* parent,
         // If the components do not have color information, search all components without location
         if( !found_color )
         {
-            if( data.m_assy->Search( shape, label, false, false,
-                                     true ) &&
-                getColor( data, label, col ) )
+            if( data.m_assy->Search( shape, label, false, false, true ) && getColor( data, label, col ) )
             {
                 found_color = true;
                 lcolor = &col;
@@ -936,9 +925,7 @@ bool processSolidOrShell( const TopoDS_Shape& shape, DATA& data, SGNODE* parent,
         // shapes.
         if( !found_color )
         {
-            if( data.m_assy->Search( shape, label, false, false,
-                                     false ) &&
-                getColor( data, label, col ) )
+            if( data.m_assy->Search( shape, label, false, false, false ) && getColor( data, label, col ) )
             {
                 found_color = true;
                 lcolor = &col;
@@ -949,12 +936,12 @@ bool processSolidOrShell( const TopoDS_Shape& shape, DATA& data, SGNODE* parent,
     }
 
     TopoDS_Iterator it;
-    IFSG_TRANSFORM childNode( parent );
-    SGNODE* pptr = childNode.GetRawPtr();
-    bool ret = false;
+    IFSG_TRANSFORM  childNode( parent );
+    SGNODE*         pptr = childNode.GetRawPtr();
+    bool            ret = false;
 
 
-    std::vector< SGNODE* >* component = nullptr;
+    std::vector<SGNODE*>* component = nullptr;
 
     if( !partID.empty() )
         data.GetShape( partID, component );
@@ -978,7 +965,6 @@ bool processSolidOrShell( const TopoDS_Shape& shape, DATA& data, SGNODE* parent,
     }
     else
     {
-
         for( it.Initialize( shape, false, false ); it.More(); it.Next() )
         {
             const TopoDS_Shape& subShape = it.Value();
@@ -1004,8 +990,7 @@ bool processSolidOrShell( const TopoDS_Shape& shape, DATA& data, SGNODE* parent,
 }
 
 
-bool processLabel( const TDF_Label& aLabel, DATA& aData, SGNODE* aParent,
-                   std::vector<SGNODE*>* aItems )
+bool processLabel( const TDF_Label& aLabel, DATA& aData, SGNODE* aParent, std::vector<SGNODE*>* aItems )
 {
     if( aData.IsCanceled() )
         return false;
@@ -1021,7 +1006,7 @@ bool processLabel( const TDF_Label& aLabel, DATA& aData, SGNODE* aParent,
     wxLogTrace( MASK_OCE, wxT( "Processing label %s" ), labelTag );
 
     TopoDS_Shape originalShape;
-    TDF_Label shapeLabel = aLabel;
+    TDF_Label    shapeLabel = aLabel;
 
     if( !aData.m_assy->GetShape( shapeLabel, originalShape ) )
     {
@@ -1032,8 +1017,7 @@ bool processLabel( const TDF_Label& aLabel, DATA& aData, SGNODE* aParent,
 
     if( aData.m_assy->IsReference( aLabel ) )
     {
-        wxLogTrace( MASK_OCE, wxT( "Label %s is ref, trying to pull up referred label" ),
-                    labelTag );
+        wxLogTrace( MASK_OCE, wxT( "Label %s is ref, trying to pull up referred label" ), labelTag );
 
         if( !aData.m_assy->GetReferredShape( aLabel, shapeLabel ) )
         {
@@ -1041,7 +1025,7 @@ bool processLabel( const TDF_Label& aLabel, DATA& aData, SGNODE* aParent,
         }
 
         labelTag = static_cast<int>( shapeLabel.Tag() );
-       // wxLogTrace( MASK_OCE, wxT( "Label %s referred" ), labelTag );
+        // wxLogTrace( MASK_OCE, wxT( "Label %s referred" ), labelTag );
 
         if( !aData.m_assy->GetShape( shapeLabel, shape ) )
         {
@@ -1062,14 +1046,13 @@ bool processLabel( const TDF_Label& aLabel, DATA& aData, SGNODE* aParent,
         gp_XYZ  coord = T.TranslationPart();
         childNode.SetTranslation( SGPOINT( coord.X(), coord.Y(), coord.Z() ) );
         wxLogTrace( MASK_OCE, wxT( "Translation %f, %f, %f" ), coord.X(), coord.Y(), coord.Z() );
-        gp_XYZ        axis;
+        gp_XYZ axis;
         double angle;
 
         if( T.GetRotation( axis, angle ) )
         {
             childNode.SetRotation( SGVECTOR( axis.X(), axis.Y(), axis.Z() ), angle );
-            wxLogTrace( MASK_OCE, wxT( "Rotation %f, %f, %f, angle %f" ),
-                        axis.X(), axis.Y(), axis.Z(), angle );
+            wxLogTrace( MASK_OCE, wxT( "Rotation %f, %f, %f, angle %f" ), axis.X(), axis.Y(), axis.Z(), angle );
         }
     }
 
@@ -1080,36 +1063,36 @@ bool processLabel( const TDF_Label& aLabel, DATA& aData, SGNODE* aParent,
     switch( stype )
     {
     case TopAbs_COMPOUND:
-        {
-            // assemblies will report a shape type of compound which isn't what we are after
+    {
+        // assemblies will report a shape type of compound which isn't what we are after
         // We still process assembly children, but they should only be label references to the actual shapes.
-            if( !aData.m_assy->IsAssembly( shapeLabel ) )
+        if( !aData.m_assy->IsAssembly( shapeLabel ) )
+        {
+            TopExp_Explorer xp;
+
+            for( xp.Init( shape, TopAbs_SOLID ); xp.More(); xp.Next() )
             {
-                TopExp_Explorer xp;
-
-                for( xp.Init( shape, TopAbs_SOLID ); xp.More(); xp.Next() )
-                {
                 processSolidOrShell( xp.Current(), aData, pptr, aItems );
-                    ret = true;
-                }
+                ret = true;
+            }
 
-                // Get all shells, avoid those that may be attached to solids
-                for( xp.Init( shape, TopAbs_SHELL, TopAbs_SOLID ); xp.More(); xp.Next() )
-                {
-                    processSolidOrShell( xp.Current(), aData, pptr, aItems );
-                    ret = true;
-                }
+            // Get all shells, avoid those that may be attached to solids
+            for( xp.Init( shape, TopAbs_SHELL, TopAbs_SOLID ); xp.More(); xp.Next() )
+            {
+                processSolidOrShell( xp.Current(), aData, pptr, aItems );
+                ret = true;
+            }
 
-                // Get all faces, avoid those that may be attached to shells
-                for( xp.Init( shape, TopAbs_FACE, TopAbs_SHELL ); xp.More(); xp.Next() )
-                {
-                    const TopoDS_Face& face = TopoDS::Face( xp.Current() );
-                    processFace( face, aData, pptr, aItems, nullptr );
-                    ret = true;
-                }
+            // Get all faces, avoid those that may be attached to shells
+            for( xp.Init( shape, TopAbs_FACE, TopAbs_SHELL ); xp.More(); xp.Next() )
+            {
+                const TopoDS_Face& face = TopoDS::Face( xp.Current() );
+                processFace( face, aData, pptr, aItems, nullptr );
+                ret = true;
             }
         }
-        break;
+    }
+    break;
 
     case TopAbs_SOLID:
         if( processSolidOrShell( shape, aData, pptr, aItems ) )
@@ -1129,8 +1112,7 @@ bool processLabel( const TDF_Label& aLabel, DATA& aData, SGNODE* aParent,
 
         break;
 
-    default:
-        break;
+    default: break;
     }
 
     if( nullptr != aItems )
@@ -1158,10 +1140,10 @@ bool processFace( const TopoDS_Face& face, DATA& data, SGNODE* parent, std::vect
     if( true == face.IsNull() )
         return false;
 
-    bool reverse = ( face.Orientation() == TopAbs_REVERSED );
-    SGNODE* ashape = nullptr;
+    bool        reverse = ( face.Orientation() == TopAbs_REVERSED );
+    SGNODE*     ashape = nullptr;
     std::string partID;
-    TDF_Label label;
+    TDF_Label   label;
 
     bool useBothSides = false;
 
@@ -1205,7 +1187,7 @@ bool processFace( const TopoDS_Face& face, DATA& data, SGNODE* parent, std::vect
     }
 
     TopLoc_Location loc;
-    bool isTessellate (false);
+    bool            isTessellate( false );
     Handle( Poly_Triangulation ) triangulation = BRep_Tool::Triangulation( face, loc );
     const double linDeflection = data.options.stepLinearDeflection;
 
@@ -1214,7 +1196,7 @@ bool processFace( const TopoDS_Face& face, DATA& data, SGNODE* parent, std::vect
 
     if( isTessellate )
     {
-        BRepMesh_IncrementalMesh IM(face, linDeflection, false,
+        BRepMesh_IncrementalMesh IM( face, linDeflection, false,
                                      glm::radians( data.options.stepAngularDeflectionDegrees ) );
         triangulation = BRep_Tool::Triangulation( face, loc );
     }
@@ -1235,21 +1217,21 @@ bool processFace( const TopoDS_Face& face, DATA& data, SGNODE* parent, std::vect
         color = &lcolor;
     }
 
-    std::vector< SGPOINT > vertices;
-    std::vector< int > indices;
-    std::vector< int > indices2;
+    std::vector<SGPOINT> vertices;
+    std::vector<int>     indices;
+    std::vector<int>     indices2;
 
     // The triangulation location transform converts local triangulation coordinates to face
     // coordinates. This must be applied to get correct vertex positions. Skip identity transforms.
-    bool applyTransform = !loc.IsIdentity();
+    bool    applyTransform = !loc.IsIdentity();
     gp_Trsf tx = applyTransform ? loc.Transformation() : gp_Trsf();
 
     for( int i = 1; i <= triangulation->NbNodes(); i++ )
     {
         if( ( i & 0x3FF ) == 0 && data.IsCanceled() )
             return false;
-        gp_XYZ v = applyTransform ? triangulation->Node( i ).Transformed( tx ).Coord()
-                                  : triangulation->Node( i ).Coord();
+        gp_XYZ v =
+                applyTransform ? triangulation->Node( i ).Transformed( tx ).Coord() : triangulation->Node( i ).Coord();
         vertices.emplace_back( v.X(), v.Y(), v.Z() );
     }
 
@@ -1259,7 +1241,7 @@ bool processFace( const TopoDS_Face& face, DATA& data, SGNODE* parent, std::vect
             return false;
 
         int a, b, c;
-        triangulation->Triangle(i).Get(a, b, c);
+        triangulation->Triangle( i ).Get( a, b, c );
         a--;
 
         if( reverse )
@@ -1293,9 +1275,9 @@ bool processFace( const TopoDS_Face& face, DATA& data, SGNODE* parent, std::vect
 
     // create a SHAPE and attach the color and data,
     // then attach the shape to the parent and return TRUE
-    IFSG_SHAPE vshape( true );
-    IFSG_FACESET vface( vshape );
-    IFSG_COORDS vcoords( vface );
+    IFSG_SHAPE      vshape( true );
+    IFSG_FACESET    vface( vshape );
+    IFSG_COORDS     vcoords( vface );
     IFSG_COORDINDEX coordIdx( vface );
 
     if( nullptr == S3D::GetSGNodeParent( ocolor ) )
@@ -1317,9 +1299,9 @@ bool processFace( const TopoDS_Face& face, DATA& data, SGNODE* parent, std::vect
     {
         std::string id2 = partID;
         id2.append( "b" );
-        IFSG_SHAPE vshape2( true );
-        IFSG_FACESET vface2( vshape2 );
-        IFSG_COORDS vcoords2( vface2 );
+        IFSG_SHAPE      vshape2( true );
+        IFSG_FACESET    vface2( vshape2 );
+        IFSG_COORDS     vcoords2( vface2 );
         IFSG_COORDINDEX coordIdx2( vface2 );
         S3D::AddSGNodeRef( vshape2.GetRawPtr(), ocolor );
 

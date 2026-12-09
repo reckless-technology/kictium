@@ -88,7 +88,7 @@ bool SCH_REFERENCE_LIST::sortByXPosition( const SCH_REFERENCE& item1, const SCH_
         ii = item1.m_symbolPos.y - item2.m_symbolPos.y;
 
     if( ii == 0 )
-        return item1.m_symbolUuid < item2.m_symbolUuid;     // ensure a deterministic sort
+        return item1.m_symbolUuid < item2.m_symbolUuid; // ensure a deterministic sort
     else
         return ii < 0;
 }
@@ -108,7 +108,7 @@ bool SCH_REFERENCE_LIST::sortByYPosition( const SCH_REFERENCE& item1, const SCH_
         ii = item1.m_symbolPos.x - item2.m_symbolPos.x;
 
     if( ii == 0 )
-        return item1.m_symbolUuid < item2.m_symbolUuid;     // ensure a deterministic sort
+        return item1.m_symbolUuid < item2.m_symbolUuid; // ensure a deterministic sort
     else
         return ii < 0;
 }
@@ -154,8 +154,7 @@ bool SCH_REFERENCE_LIST::sortByYPositionUp( const SCH_REFERENCE& item1, const SC
 }
 
 
-bool SCH_REFERENCE_LIST::sortByRefAndValue( const SCH_REFERENCE& item1,
-                                            const SCH_REFERENCE& item2 )
+bool SCH_REFERENCE_LIST::sortByRefAndValue( const SCH_REFERENCE& item1, const SCH_REFERENCE& item2 )
 {
     int ii = item1.CompareRef( item2 );
 
@@ -179,14 +178,13 @@ bool SCH_REFERENCE_LIST::sortByRefAndValue( const SCH_REFERENCE& item1,
         ii = item1.m_symbolPos.y - item2.m_symbolPos.y;
 
     if( ii == 0 )
-        return item1.m_symbolUuid < item2.m_symbolUuid;     // ensure a deterministic sort
+        return item1.m_symbolUuid < item2.m_symbolUuid; // ensure a deterministic sort
     else
         return ii < 0;
 }
 
 
-bool SCH_REFERENCE_LIST::sortByReferenceOnly( const SCH_REFERENCE& item1,
-                                              const SCH_REFERENCE& item2 )
+bool SCH_REFERENCE_LIST::sortByReferenceOnly( const SCH_REFERENCE& item1, const SCH_REFERENCE& item2 )
 {
     int ii = StrNumCmp( item1.GetRef(), item2.GetRef(), CMP_T::CASE_SENSITIVE );
 
@@ -194,19 +192,18 @@ bool SCH_REFERENCE_LIST::sortByReferenceOnly( const SCH_REFERENCE& item1,
         ii = item1.m_unit - item2.m_unit;
 
     if( ii == 0 )
-        return item1.m_symbolUuid < item2.m_symbolUuid;     // ensure a deterministic sort
+        return item1.m_symbolUuid < item2.m_symbolUuid; // ensure a deterministic sort
     else
         return ii < 0;
 }
 
 
-bool SCH_REFERENCE_LIST::sortByTimeStamp( const SCH_REFERENCE& item1,
-                                          const SCH_REFERENCE& item2 )
+bool SCH_REFERENCE_LIST::sortByTimeStamp( const SCH_REFERENCE& item1, const SCH_REFERENCE& item2 )
 {
     int ii = item1.m_sheetPath.Cmp( item2.m_sheetPath );
 
     if( ii == 0 )
-        return item1.m_symbolUuid < item2.m_symbolUuid;     // ensure a deterministic sort
+        return item1.m_symbolUuid < item2.m_symbolUuid; // ensure a deterministic sort
     else
         return ii < 0;
 }
@@ -242,8 +239,7 @@ int SCH_REFERENCE_LIST::FindRef( const wxString& aRef ) const
 }
 
 
-void SCH_REFERENCE_LIST::GetRefsInUse( int aIndex, std::vector< int >& aIdList,
-                                       int aMinRefId ) const
+void SCH_REFERENCE_LIST::GetRefsInUse( int aIndex, std::vector<int>& aIdList, int aMinRefId ) const
 {
     aIdList.clear();
 
@@ -351,14 +347,13 @@ SCH_REFERENCE_LIST::LockedForRepresentatives( const SCH_MULTI_UNIT_REFERENCE_MAP
         parent[i] = i;
     }
 
-    auto root =
-            [&]( size_t aIndex )
-            {
-                while( parent[aIndex] != aIndex )
-                    aIndex = parent[aIndex] = parent[parent[aIndex]];
+    auto root = [&]( size_t aIndex )
+    {
+        while( parent[aIndex] != aIndex )
+            aIndex = parent[aIndex] = parent[parent[aIndex]];
 
-                return aIndex;
-            };
+        return aIndex;
+    };
 
     for( const auto& [key, group] : aLocked )
     {
@@ -415,38 +410,35 @@ void SCH_REFERENCE_LIST::RenumberBasesUsedBy( const SCH_REFERENCE_LIST&         
         }
     }
 
-    auto packageFor =
-            [&]( const SCH_REFERENCE& aRef ) -> const wxString*
-            {
-                auto it = packageOf.find( packageMemberKey( aRef ) );
-                return it == packageOf.end() ? nullptr : &it->second;
-            };
+    auto packageFor = [&]( const SCH_REFERENCE& aRef ) -> const wxString*
+    {
+        auto it = packageOf.find( packageMemberKey( aRef ) );
+        return it == packageOf.end() ? nullptr : &it->second;
+    };
 
     // Another part's unit can only join a package where the package leaves that unit free
-    auto joins =
-            [&]( const SCH_REFERENCE& aRef, const SCH_REFERENCE& aOther )
-            {
-                if( aOther.CompareLibId( aRef ) != 0 || aOther.CompareValue( aRef ) != 0 )
-                    return false;
+    auto joins = [&]( const SCH_REFERENCE& aRef, const SCH_REFERENCE& aOther )
+    {
+        if( aOther.CompareLibId( aRef ) != 0 || aOther.CompareValue( aRef ) != 0 )
+            return false;
 
-                if( const wxString* package = packageFor( aRef ) )
-                    return !packageUnits[*package].contains( aOther.GetUnit() );
+        if( const wxString* package = packageFor( aRef ) )
+            return !packageUnits[*package].contains( aOther.GetUnit() );
 
-                return aOther.GetUnit() != aRef.GetUnit();
-            };
+        return aOther.GetUnit() != aRef.GetUnit();
+    };
 
-    auto samePackage =
-            [&]( const SCH_REFERENCE& aRef, const SCH_REFERENCE& aOther )
-            {
-                const wxString* ref = packageFor( aRef );
-                const wxString* other = packageFor( aOther );
+    auto samePackage = [&]( const SCH_REFERENCE& aRef, const SCH_REFERENCE& aOther )
+    {
+        const wxString* ref = packageFor( aRef );
+        const wxString* other = packageFor( aOther );
 
-                if( ref && other )
-                    return *ref == *other;
+        if( ref && other )
+            return *ref == *other;
 
-                return aOther.GetUnit() != aRef.GetUnit() && aOther.CompareLibId( aRef ) == 0
-                       && aOther.CompareValue( aRef ) == 0;
-            };
+        return aOther.GetUnit() != aRef.GetUnit() && aOther.CompareLibId( aRef ) == 0
+               && aOther.CompareValue( aRef ) == 0;
+    };
 
     std::multimap<wxString, const SCH_REFERENCE*>                   othersByBase;
     std::multimap<wxString, const SCH_REFERENCE*>                   othersByComposed;
@@ -463,61 +455,57 @@ void SCH_REFERENCE_LIST::RenumberBasesUsedBy( const SCH_REFERENCE_LIST&         
 
     // A shared base shows on every copy, while a copy keeping its own shows only there
     // A multi-unit symbol shows its package's suffix, which can be another sheet's
-    auto suffixesFor =
-            [&]( const SCH_REFERENCE& aRef ) -> std::vector<wxString>
-            {
-                const SCH_SYMBOL*     symbol = aRef.GetSymbol();
-                const SCHEMATIC*      schematic = symbol->Schematic();
-                std::vector<wxString> result;
+    auto suffixesFor = [&]( const SCH_REFERENCE& aRef ) -> std::vector<wxString>
+    {
+        const SCH_SYMBOL*     symbol = aRef.GetSymbol();
+        const SCHEMATIC*      schematic = symbol->Schematic();
+        std::vector<wxString> result;
 
-                auto add =
-                        [&]( const SCH_SHEET_PATH& aPath )
-                        {
-                            if( !schematic )
-                                result.emplace_back();
-                            else
-                                result.push_back( schematic->GetPackageRefSuffix( symbol, aPath ) );
-                        };
+        auto add = [&]( const SCH_SHEET_PATH& aPath )
+        {
+            if( !schematic )
+                result.emplace_back();
+            else
+                result.push_back( schematic->GetPackageRefSuffix( symbol, aPath ) );
+        };
 
-                if( !sharesReusedBase( aRef ) )
-                {
-                    add( aRef.GetSheetPath() );
-                    return result;
-                }
+        if( !sharesReusedBase( aRef ) )
+        {
+            add( aRef.GetSheetPath() );
+            return result;
+        }
 
-                for( const SCH_SHEET_PATH* path : pathsOf[aRef.GetSheetPath().LastScreen()] )
-                    add( *path );
+        for( const SCH_SHEET_PATH* path : pathsOf[aRef.GetSheetPath().LastScreen()] )
+            add( *path );
 
-                return result;
-            };
+        return result;
+    };
 
-    auto collides =
-            [&]( const SCH_REFERENCE& aRef, const std::vector<wxString>& aSuffixes )
-            {
-                auto blocks =
-                        [&]( const std::multimap<wxString, const SCH_REFERENCE*>& aIndex, const wxString& aKey )
-                        {
-                            auto [begin, end] = aIndex.equal_range( aKey );
+    auto collides = [&]( const SCH_REFERENCE& aRef, const std::vector<wxString>& aSuffixes )
+    {
+        auto blocks = [&]( const std::multimap<wxString, const SCH_REFERENCE*>& aIndex, const wxString& aKey )
+        {
+            auto [begin, end] = aIndex.equal_range( aKey );
 
-                            return std::any_of( begin, end,
-                                                [&]( const auto& aEntry )
-                                                {
-                                                    return !joins( aRef, *aEntry.second );
-                                                } );
-                        };
+            return std::any_of( begin, end,
+                                [&]( const auto& aEntry )
+                                {
+                                    return !joins( aRef, *aEntry.second );
+                                } );
+        };
 
-                if( blocks( othersByBase, aRef.GetRef() ) )
-                    return true;
+        if( blocks( othersByBase, aRef.GetRef() ) )
+            return true;
 
-                // The suffix need not separate cleanly from the base, so compare what each instance will show
-                for( const wxString& suffix : aSuffixes )
-                {
-                    if( blocks( othersByComposed, aRef.GetRef() + suffix ) )
-                        return true;
-                }
+        // The suffix need not separate cleanly from the base, so compare what each instance will show
+        for( const wxString& suffix : aSuffixes )
+        {
+            if( blocks( othersByComposed, aRef.GetRef() + suffix ) )
+                return true;
+        }
 
-                return false;
-            };
+        return false;
+    };
 
     std::set<const SCH_REFERENCE*>                        renumbered;
     std::map<wxString, std::vector<const SCH_REFERENCE*>> holders;
@@ -527,15 +515,14 @@ void SCH_REFERENCE_LIST::RenumberBasesUsedBy( const SCH_REFERENCE_LIST&         
     {
         const std::vector<wxString> suffixes = suffixesFor( ref );
 
-        auto clashes =
-                [&]( const std::vector<const SCH_REFERENCE*>& aHolders )
-                {
-                    return !std::all_of( aHolders.begin(), aHolders.end(),
-                                         [&]( const SCH_REFERENCE* aHolder )
-                                         {
-                                             return samePackage( ref, *aHolder );
-                                         } );
-                };
+        auto clashes = [&]( const std::vector<const SCH_REFERENCE*>& aHolders )
+        {
+            return !std::all_of( aHolders.begin(), aHolders.end(),
+                                 [&]( const SCH_REFERENCE* aHolder )
+                                 {
+                                     return samePackage( ref, *aHolder );
+                                 } );
+        };
 
         bool conflict = collides( ref, suffixes ) || clashes( holders[ref.GetRef()] )
                         || std::any_of( suffixes.begin(), suffixes.end(),
@@ -577,7 +564,11 @@ int SCH_REFERENCE_LIST::FindFirstUnusedReference(
     std::map<int, std::vector<SCH_REFERENCE>> refNumberMap;
 
     // Without required units the tracker only asks whether a number is taken, so skip the copies
-    const bool needUnits = std::ranges::any_of( aRequiredUnits, []( int aUnit ) { return aUnit >= 0; } );
+    const bool needUnits = std::ranges::any_of( aRequiredUnits,
+                                                []( int aUnit )
+                                                {
+                                                    return aUnit >= 0;
+                                                } );
 
     for( const SCH_REFERENCE& ref : m_flatList )
     {
@@ -684,12 +675,9 @@ wxString buildFullReference( const SCH_REFERENCE& aItem, int aUnitNumber = -1 )
 }
 
 
-void SCH_REFERENCE_LIST::ReannotateByOptions( ANNOTATE_ORDER_T             aSortOption,
-                                              ANNOTATE_ALGO_T              aAlgoOption,
-                                              int                          aStartNumber,
-                                              const SCH_REFERENCE_LIST&    aAdditionalRefs,
-                                              bool                         aStartAtCurrent,
-                                              SCH_SHEET_LIST*              aHierarchy )
+void SCH_REFERENCE_LIST::ReannotateByOptions( ANNOTATE_ORDER_T aSortOption, ANNOTATE_ALGO_T aAlgoOption,
+                                              int aStartNumber, const SCH_REFERENCE_LIST& aAdditionalRefs,
+                                              bool aStartAtCurrent, SCH_SHEET_LIST* aHierarchy )
 {
     SplitReferences();
 
@@ -723,12 +711,12 @@ void SCH_REFERENCE_LIST::ReannotateByOptions( ANNOTATE_ORDER_T             aSort
         lockedSymbols[refstr].AddItem( ref );
     }
 
-    AnnotateByOptions( aSortOption, aAlgoOption, aStartNumber, lockedSymbols, aAdditionalRefs,
-                       aStartAtCurrent );
+    AnnotateByOptions( aSortOption, aAlgoOption, aStartNumber, lockedSymbols, aAdditionalRefs, aStartAtCurrent );
 }
 
 
-void SCH_REFERENCE_LIST::ReannotateDuplicates( const SCH_REFERENCE_LIST& aAdditionalReferences, ANNOTATE_ALGO_T aAlgoOption )
+void SCH_REFERENCE_LIST::ReannotateDuplicates( const SCH_REFERENCE_LIST& aAdditionalReferences,
+                                               ANNOTATE_ALGO_T           aAlgoOption )
 {
     ReannotateByOptions( UNSORTED, aAlgoOption, 0, aAdditionalReferences, true, nullptr );
 }
@@ -787,7 +775,7 @@ void SCH_REFERENCE_LIST::Annotate( bool aUseSheetNum, int aSheetIntervalId, int 
         return;
     }
 
-    if ( m_flatList.size() == 0 )
+    if( m_flatList.size() == 0 )
         return;
 
     size_t originalSize = GetCount();
@@ -877,7 +865,7 @@ void SCH_REFERENCE_LIST::Annotate( bool aUseSheetNum, int aSheetIntervalId, int 
 
             for( unsigned thisRefI = 0; thisRefI < n_refs; ++thisRefI )
             {
-                const SCH_REFERENCE &thisRef = pair.second[thisRefI];
+                const SCH_REFERENCE& thisRef = pair.second[thisRefI];
 
                 if( thisRef.IsSameInstance( ref_unit ) )
                 {
@@ -890,8 +878,8 @@ void SCH_REFERENCE_LIST::Annotate( bool aUseSheetNum, int aSheetIntervalId, int 
                 break;
         }
 
-        if(  ( m_flatList[first].CompareRef( ref_unit ) != 0 )
-          || ( aUseSheetNum && ( m_flatList[first].m_sheetNum != ref_unit.m_sheetNum ) )  )
+        if( ( m_flatList[first].CompareRef( ref_unit ) != 0 )
+            || ( aUseSheetNum && ( m_flatList[first].m_sheetNum != ref_unit.m_sheetNum ) ) )
         {
             // New reference found: we need a new ref number for this reference
             first = ii;
@@ -919,7 +907,7 @@ void SCH_REFERENCE_LIST::Annotate( bool aUseSheetNum, int aSheetIntervalId, int 
                 ref_unit.m_numRefStr = ref_unit.formatRefStr( LastReferenceNumber );
             }
 
-            ref_unit.m_flag  = 1;
+            ref_unit.m_flag = 1;
             ref_unit.m_isNew = false;
             continue;
         }
@@ -928,7 +916,7 @@ void SCH_REFERENCE_LIST::Annotate( bool aUseSheetNum, int aSheetIntervalId, int 
         // symbols that are not it
         if( lockedList != nullptr )
         {
-            unsigned n_refs = lockedList->GetCount();
+            unsigned         n_refs = lockedList->GetCount();
             std::vector<int> units = lockedList->GetPackageUnits( ref_unit );
 
             if( ref_unit.m_isNew )
@@ -1011,10 +999,10 @@ void SCH_REFERENCE_LIST::Annotate( bool aUseSheetNum, int aSheetIntervalId, int 
 
 int SCH_REFERENCE_LIST::CheckAnnotation( ANNOTATION_ERROR_HANDLER aHandler )
 {
-    int            error = 0;
-    wxString       tmp;
-    wxString       tmp2;
-    wxString       msg;
+    int      error = 0;
+    wxString tmp;
+    wxString tmp2;
+    wxString msg;
 
     SortByRefAndValue();
 
@@ -1029,19 +1017,17 @@ int SCH_REFERENCE_LIST::CheckAnnotation( ANNOTATION_ERROR_HANDLER aHandler )
 
         LIB_SYMBOL* libSymbol = m_flatList[ii].GetLibPart();
 
-        if( m_flatList[ii].m_isNew )    // Not yet annotated
+        if( m_flatList[ii].m_isNew ) // Not yet annotated
         {
             if( m_flatList[ii].m_numRef >= 0 )
                 tmp << m_flatList[ii].m_numRefStr;
             else
                 tmp = wxT( "?" );
 
-            if( ( m_flatList[ii].m_unit > 0 ) && ( m_flatList[ii].m_unit < 0x7FFFFFFF )
-                && libSymbol && libSymbol->GetUnitCount() > 1 )
+            if( ( m_flatList[ii].m_unit > 0 ) && ( m_flatList[ii].m_unit < 0x7FFFFFFF ) && libSymbol
+                && libSymbol->GetUnitCount() > 1 )
             {
-                msg.Printf( _( "Item not annotated: %s%s (unit %d)" ),
-                            m_flatList[ii].GetRef(),
-                            tmp,
+                msg.Printf( _( "Item not annotated: %s%s (unit %d)" ), m_flatList[ii].GetRef(), tmp,
                             m_flatList[ii].m_unit );
             }
             else
@@ -1064,11 +1050,8 @@ int SCH_REFERENCE_LIST::CheckAnnotation( ANNOTATION_ERROR_HANDLER aHandler )
             else
                 tmp = wxT( "?" );
 
-            msg.Printf( _( "Error: symbol %s%s%s (unit %d) exceeds units defined (%d)" ),
-                        m_flatList[ii].GetRef(),
-                        tmp,
-                        m_flatList[ii].GetSymbol()->SubReference( m_flatList[ii].GetUnit() ),
-                        m_flatList[ii].m_unit,
+            msg.Printf( _( "Error: symbol %s%s%s (unit %d) exceeds units defined (%d)" ), m_flatList[ii].GetRef(), tmp,
+                        m_flatList[ii].GetSymbol()->SubReference( m_flatList[ii].GetUnit() ), m_flatList[ii].m_unit,
                         libSymbol->GetUnitCount() );
 
             aHandler( ERCE_EXTRA_UNITS, msg, &m_flatList[ii], nullptr );
@@ -1097,9 +1080,7 @@ int SCH_REFERENCE_LIST::CheckAnnotation( ANNOTATION_ERROR_HANDLER aHandler )
             else
                 tmp = wxT( "?" );
 
-            msg.Printf( _( "Duplicate items %s%s%s%s\n" ),
-                        first.GetRef(),
-                        tmp,
+            msg.Printf( _( "Duplicate items %s%s%s%s\n" ), first.GetRef(), tmp,
                         first.GetLibPart() && first.GetLibPart()->GetUnitCount() > 1
                                 ? first.GetSymbol()->SubReference( first.GetUnit() )
                                 : wxString( wxT( "" ) ),
@@ -1125,15 +1106,9 @@ int SCH_REFERENCE_LIST::CheckAnnotation( ANNOTATION_ERROR_HANDLER aHandler )
             else
                 tmp2 = wxT( "?" );
 
-            msg.Printf( _( "Differing unit counts for item %s%s%s%s and %s%s%s%s\n" ),
-                        first.GetRef(),
-                        tmp,
-                        first.GetSymbol()->SubReference( first.GetUnit() ),
-                        first.GetRefSuffix(),
-                        second.GetRef(),
-                        tmp2,
-                        first.GetSymbol()->SubReference( second.GetUnit() ),
-                        second.GetRefSuffix() );
+            msg.Printf( _( "Differing unit counts for item %s%s%s%s and %s%s%s%s\n" ), first.GetRef(), tmp,
+                        first.GetSymbol()->SubReference( first.GetUnit() ), first.GetRefSuffix(), second.GetRef(), tmp2,
+                        first.GetSymbol()->SubReference( second.GetUnit() ), second.GetRefSuffix() );
 
             aHandler( ERCE_DUPLICATE_REFERENCE, msg, &first, &second );
             error++;
@@ -1143,15 +1118,10 @@ int SCH_REFERENCE_LIST::CheckAnnotation( ANNOTATION_ERROR_HANDLER aHandler )
         // Error if values are different between units, for the same reference
         if( first.CompareValue( second ) != 0 )
         {
-            msg.Printf( _( "Different values for %s%d%s (%s) and %s%d%s (%s)" ),
-                        first.GetRef(),
-                        first.m_numRef,
-                        first.GetSymbol()->SubReference( first.GetUnit() ) + first.GetRefSuffix(),
-                        first.m_value,
-                        second.GetRef(),
-                        second.m_numRef,
-                        first.GetSymbol()->SubReference( second.GetUnit() ) + second.GetRefSuffix(),
-                        second.m_value );
+            msg.Printf( _( "Different values for %s%d%s (%s) and %s%d%s (%s)" ), first.GetRef(), first.m_numRef,
+                        first.GetSymbol()->SubReference( first.GetUnit() ) + first.GetRefSuffix(), first.m_value,
+                        second.GetRef(), second.m_numRef,
+                        first.GetSymbol()->SubReference( second.GetUnit() ) + second.GetRefSuffix(), second.m_value );
 
             aHandler( ERCE_DIFFERENT_UNIT_VALUE, msg, &first, &second );
             error++;
@@ -1213,14 +1183,14 @@ SCH_REFERENCE::SCH_REFERENCE( SCH_SYMBOL* aSymbol, const SCH_SHEET_PATH& aSheetP
         aSymbol->AddHierarchicalReference( instance );
     }
 
-    m_unit       = aSymbol->GetUnitSelection( &aSheetPath );
-    m_footprint  = aSymbol->GetFootprintFieldText( &aSheetPath, RESOLVED );
-    m_sheetPath  = aSheetPath;
-    m_isNew      = false;
-    m_flag       = 0;
+    m_unit = aSymbol->GetUnitSelection( &aSheetPath );
+    m_footprint = aSymbol->GetFootprintFieldText( &aSheetPath, RESOLVED );
+    m_sheetPath = aSheetPath;
+    m_isNew = false;
+    m_flag = 0;
     m_symbolUuid = aSymbol->m_Uuid;
-    m_symbolPos  = aSymbol->GetPosition();
-    m_sheetNum   = 0;
+    m_symbolPos = aSymbol->GetPosition();
+    m_sheetNum = 0;
 
     if( aSymbol->GetBaseRef( &aSheetPath ).IsEmpty() )
         aSymbol->SetRef( &aSheetPath, wxT( "DefRef?" ) );
@@ -1282,11 +1252,10 @@ void SCH_REFERENCE::Annotate()
 
 bool SCH_REFERENCE::AlwaysAnnotate() const
 {
-    wxCHECK( m_rootSymbol && m_rootSymbol->GetLibSymbolRef()
-          && !m_rootSymbol->GetRef( &m_sheetPath ).IsEmpty(), false );
+    wxCHECK( m_rootSymbol && m_rootSymbol->GetLibSymbolRef() && !m_rootSymbol->GetRef( &m_sheetPath ).IsEmpty(),
+             false );
 
-    return m_rootSymbol->GetLibSymbolRef()->IsPower()
-        || m_rootSymbol->GetRef( &m_sheetPath )[0] == wxUniChar( '#' );
+    return m_rootSymbol->GetLibSymbolRef()->IsPower() || m_rootSymbol->GetRef( &m_sheetPath )[0] == wxUniChar( '#' );
 }
 
 
@@ -1303,7 +1272,7 @@ void SCH_REFERENCE::Split()
     {
         m_isNew = true;
 
-        refText.erase( ll );  // delete last char
+        refText.erase( ll ); // delete last char
 
         SetRefStr( refText );
     }
@@ -1315,7 +1284,7 @@ void SCH_REFERENCE::Split()
     {
         while( ll >= 0 )
         {
-            if( (refText[ll] <= ' ' ) || isdigit( refText[ll] ) )
+            if( ( refText[ll] <= ' ' ) || isdigit( refText[ll] ) )
             {
                 ll--;
             }
@@ -1451,8 +1420,8 @@ void SCH_REFERENCE_LIST::Show( const char* aPrefix )
     {
         SCH_REFERENCE& schref = m_flatList[i];
 
-        printf( " [%-2d] ref:%-8s num:%-3d lib_part:%s\n", i, schref.m_ref.ToStdString().c_str(),
-                schref.m_numRef, TO_UTF8( schref.GetLibPart()->GetName() ) );
+        printf( " [%-2d] ref:%-8s num:%-3d lib_part:%s\n", i, schref.m_ref.ToStdString().c_str(), schref.m_numRef,
+                TO_UTF8( schref.GetLibPart()->GetName() ) );
     }
 }
 #endif
@@ -1489,31 +1458,29 @@ void AnnotateNewSymbol( SCH_SYMBOL* aSymbol, const std::vector<SCH_SHEET_PATH>& 
 
     // A free base can compose to a reference held elsewhere, as R1 on _M2 meets a root R1_M2
     // A free unit of the same part is no collision, since the allocator shares those on purpose
-    auto composesTaken =
-            [&]( const wxString& aBase, int aUnit )
+    auto composesTaken = [&]( const wxString& aBase, int aUnit )
+    {
+        for( size_t ii = 0; ii < aPaths.size(); ii++ )
+        {
+            // Values can resolve per path, so each destination compares its own
+            SCH_REFERENCE newRef( aSymbol, aPaths[ii] );
+            newRef.SetUnit( aUnit );
+
+            auto [begin, end] = composedInUse.equal_range( aBase + pathSuffixes[ii] );
+
+            for( auto it = begin; it != end; ++it )
             {
-                for( size_t ii = 0; ii < aPaths.size(); ii++ )
+                const SCH_REFERENCE& other = aExistingRefs[it->second];
+
+                if( other.GetUnit() == aUnit || other.CompareLibId( newRef ) != 0 || other.CompareValue( newRef ) != 0 )
                 {
-                    // Values can resolve per path, so each destination compares its own
-                    SCH_REFERENCE newRef( aSymbol, aPaths[ii] );
-                    newRef.SetUnit( aUnit );
-
-                    auto [begin, end] = composedInUse.equal_range( aBase + pathSuffixes[ii] );
-
-                    for( auto it = begin; it != end; ++it )
-                    {
-                        const SCH_REFERENCE& other = aExistingRefs[it->second];
-
-                        if( other.GetUnit() == aUnit || other.CompareLibId( newRef ) != 0
-                                || other.CompareValue( newRef ) != 0 )
-                        {
-                            return true;
-                        }
-                    }
+                    return true;
                 }
+            }
+        }
 
-                return false;
-            };
+        return false;
+    };
 
     for( const SCH_SHEET_PATH& path : aPaths )
     {
@@ -1680,7 +1647,7 @@ std::set<const SCH_SCREEN*> AnnotateReferences( SCH_REFERENCE_LIST& aRefs, SCH_M
         ref.Annotate();
 
         if( suffixMode && !splitCopies.contains( ref.GetSymbol()->m_Uuid )
-                && sheets.ShareReusedSheetRef( ref.GetSymbol(), ref.GetSheetPath() ) > 0 )
+            && sheets.ShareReusedSheetRef( ref.GetSymbol(), ref.GetSheetPath() ) > 0 )
         {
             sharedScreens.insert( ref.GetSheetPath().LastScreen() );
         }

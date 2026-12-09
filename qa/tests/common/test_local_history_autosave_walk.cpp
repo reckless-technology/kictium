@@ -96,7 +96,7 @@ bool anyEndsWith( const std::vector<std::pair<wxString, wxString>>& aPairs, cons
     return false;
 }
 
-}  // namespace
+} // namespace
 
 
 BOOST_AUTO_TEST_SUITE( LocalHistoryAutosaveWalk )
@@ -138,7 +138,7 @@ BOOST_AUTO_TEST_CASE( RootEscapeSymlinkIgnored )
     std::ofstream( scratch.path / "_autosave-inside.kicad_pcb" ) << "x";
     std::ofstream( outside.path / "_autosave-outside.kicad_pcb" ) << "x";
 
-    const fs::path dosdevices = scratch.path / "wineprefix" / "dosdevices";
+    const fs::path  dosdevices = scratch.path / "wineprefix" / "dosdevices";
     std::error_code ec;
     fs::create_directories( dosdevices, ec );
     BOOST_REQUIRE_MESSAGE( !ec, ec.message() );

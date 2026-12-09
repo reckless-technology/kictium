@@ -234,8 +234,7 @@ struct DB_WORKER_CORE
     }
 
     /// The thread body; owns aCore until the thread ends
-    static void Main( std::shared_ptr<DB_WORKER_CORE> aCore, std::function<bool()> aInit,
-                      std::function<void()> aExit );
+    static void Main( std::shared_ptr<DB_WORKER_CORE> aCore, std::function<bool()> aInit, std::function<void()> aExit );
 };
 
 
@@ -544,9 +543,9 @@ std::string DB_WORKER_THREAD::NormalizePath( const std::string& aPath, bool aWin
     std::replace( path.begin(), path.end(), '\\', '/' );
 
     auto startsWith = [&]( const char* aPrefix )
-                      {
-                          return path.rfind( aPrefix, 0 ) == 0;
-                      };
+    {
+        return path.rfind( aPrefix, 0 ) == 0;
+    };
 
     if( startsWith( "//?/UNC/" ) || startsWith( "//./UNC/" ) )
         return "//" + path.substr( 8 );
@@ -690,10 +689,10 @@ bool DB_WORKER_THREAD::runJob( std::function<void( DB_JOB_CONTEXT& )> aJob, std:
     }
 
     auto giveUpSlot = [&]()
-                      {
-                          if( slot )
-                              returnSlot( key );
-                      };
+    {
+        if( slot )
+            returnSlot( key );
+    };
 
     // Waiting for a slot spent the bound, so a job started now would be abandoned almost at once
     if( slot && deadline - std::chrono::steady_clock::now() < aBound / 2 )
@@ -841,8 +840,8 @@ bool DB_WORKER_THREAD::runJob( std::function<void( DB_JOB_CONTEXT& )> aJob, std:
             return false;
         }
 
-        if( core->cv.wait_until( lock, deadline ) == std::cv_status::timeout && core->queue.empty()
-            && !core->done && !core->initFailed )
+        if( core->cv.wait_until( lock, deadline ) == std::cv_status::timeout && core->queue.empty() && !core->done
+            && !core->initFailed )
         {
             core->abandon();
             *outcome = OUTCOME::TIMED_OUT;

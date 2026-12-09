@@ -34,8 +34,7 @@ struct HEADLESS_PCB_CONTEXT_TEST_FIXTURE
 {
     PROJECT* loadProject( const wxString& aBoardName )
     {
-        wxFileName projectFile( wxString::FromUTF8( KI_TEST::GetPcbnewTestDataDir() )
-                                + aBoardName + ".kicad_pro" );
+        wxFileName projectFile( wxString::FromUTF8( KI_TEST::GetPcbnewTestDataDir() ) + aBoardName + ".kicad_pro" );
 
         m_settingsManager.LoadProject( projectFile.GetFullPath() );
 
@@ -59,9 +58,7 @@ BOOST_FIXTURE_TEST_CASE( HeadlessBoardContextBasics, HEADLESS_PCB_CONTEXT_TEST_F
     PROJECT* project = loadProject( "reference_images_load_save" );
 
     std::unique_ptr<BOARD> board =
-            BOARD_LOADER::Load( boardPath( "reference_images_load_save" ),
-                                PCB_IO_MGR::KICAD_SEXP,
-                                project );
+            BOARD_LOADER::Load( boardPath( "reference_images_load_save" ), PCB_IO_MGR::KICAD_SEXP, project );
 
     BOOST_REQUIRE( board );
 

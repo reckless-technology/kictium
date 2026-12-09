@@ -50,8 +50,7 @@
 #include <wx/stattext.h>
 
 
-ACTION_TOOLBAR_CONTROL SCH_ACTION_TOOLBAR_CONTROLS::currentVariant( "control.currentVariant",
-                                                                    _( "Current variant" ),
+ACTION_TOOLBAR_CONTROL SCH_ACTION_TOOLBAR_CONTROLS::currentVariant( "control.currentVariant", _( "Current variant" ),
                                                                     _( "Selects the current schematic variant" ),
                                                                     { FRAME_SCH } );
 
@@ -275,39 +274,35 @@ void SCH_EDIT_FRAME::configureToolbars()
     SCH_BASE_FRAME::configureToolbars();
 
     // Variant selection drop down control on main tool bar.
-    auto variantSelectionCtrlFactory =
-            [this]( ACTION_TOOLBAR* aToolbar )
-            {
-                std::optional<wxString> currentVariantName = Schematic().GetCurrentVariant();
-                wxString tmp = currentVariantName ? *currentVariantName : GetDefaultVariantName();
+    auto variantSelectionCtrlFactory = [this]( ACTION_TOOLBAR* aToolbar )
+    {
+        std::optional<wxString> currentVariantName = Schematic().GetCurrentVariant();
+        wxString                tmp = currentVariantName ? *currentVariantName : GetDefaultVariantName();
 
-                m_currentVariantCtrl = new wxChoice( aToolbar, ID_TOOLBAR_SCH_SELECT_VARAIANT, wxDefaultPosition,
-                                                     wxDefaultSize, Schematic().GetVariantNamesForUI(), 0,
-                                                     wxDefaultValidator, tmp );
+        m_currentVariantCtrl = new wxChoice( aToolbar, ID_TOOLBAR_SCH_SELECT_VARAIANT, wxDefaultPosition, wxDefaultSize,
+                                             Schematic().GetVariantNamesForUI(), 0, wxDefaultValidator, tmp );
 
-                m_currentVariantCtrl->SetToolTip( _( "Select the current variant to display and edit." ) );
-                aToolbar->Add( m_currentVariantCtrl );
-                SyncVariantUI();
-            };
+        m_currentVariantCtrl->SetToolTip( _( "Select the current variant to display and edit." ) );
+        aToolbar->Add( m_currentVariantCtrl );
+        SyncVariantUI();
+    };
 
     RegisterCustomToolbarControlFactory( SCH_ACTION_TOOLBAR_CONTROLS::currentVariant, variantSelectionCtrlFactory );
 
     // IPC/Scripting plugin control
     // TODO (ISM): Clean this up to make IPC actions just normal tool actions to get rid of this entire
     // control
-    auto pluginControlFactory =
-            [this]( ACTION_TOOLBAR* aToolbar )
-            {
+    auto pluginControlFactory = [this]( ACTION_TOOLBAR* aToolbar )
+    {
+        bool haveApiPlugins = Pgm().GetCommonSettings()->m_Api.enable_server
+                              && !Pgm().GetPluginManager().GetActionsForScope( PluginActionScope() ).empty();
 
-                bool haveApiPlugins = Pgm().GetCommonSettings()->m_Api.enable_server
-                                        && !Pgm().GetPluginManager().GetActionsForScope( PluginActionScope() ).empty();
-
-                if( haveApiPlugins )
-                {
-                    aToolbar->AddScaledSeparator( aToolbar->GetParent() );
-                    AddApiPluginTools( aToolbar );
-                }
-            };
+        if( haveApiPlugins )
+        {
+            aToolbar->AddScaledSeparator( aToolbar->GetParent() );
+            AddApiPluginTools( aToolbar );
+        }
+    };
 
     RegisterCustomToolbarControlFactory( ACTION_TOOLBAR_CONTROLS::ipcScripting, pluginControlFactory );
 }
@@ -369,8 +364,7 @@ void SCH_EDIT_FRAME::onVariantSelected( wxCommandEvent& aEvent )
     {
         // Restore previous selection before showing dialog
         int previousSelection = m_currentVariantCtrl->FindString(
-                Schematic().GetCurrentVariant().IsEmpty() ? GetDefaultVariantName()
-                                                          : Schematic().GetCurrentVariant() );
+                Schematic().GetCurrentVariant().IsEmpty() ? GetDefaultVariantName() : Schematic().GetCurrentVariant() );
 
         if( previousSelection != wxNOT_FOUND )
             m_currentVariantCtrl->SetSelection( previousSelection );
@@ -383,8 +377,7 @@ void SCH_EDIT_FRAME::onVariantSelected( wxCommandEvent& aEvent )
     if( selection == count - 2 )
     {
         int previousSelection = m_currentVariantCtrl->FindString(
-                Schematic().GetCurrentVariant().IsEmpty() ? GetDefaultVariantName()
-                                                          : Schematic().GetCurrentVariant() );
+                Schematic().GetCurrentVariant().IsEmpty() ? GetDefaultVariantName() : Schematic().GetCurrentVariant() );
 
         if( previousSelection != wxNOT_FOUND )
             m_currentVariantCtrl->SetSelection( previousSelection );
@@ -439,8 +432,8 @@ bool SCH_EDIT_FRAME::ShowAddVariantDialog( wxWindow* aParent )
 
     mainSizer->AddSpacer( 3 );
 
-    wxTextCtrl* descCtrl = new wxTextCtrl( &dlg, wxID_ANY, wxEmptyString, wxDefaultPosition,
-                                           wxSize( 300, 60 ), wxTE_MULTILINE );
+    wxTextCtrl* descCtrl =
+            new wxTextCtrl( &dlg, wxID_ANY, wxEmptyString, wxDefaultPosition, wxSize( 300, 60 ), wxTE_MULTILINE );
     mainSizer->Add( descCtrl, 1, wxLEFT | wxRIGHT | wxBOTTOM | wxEXPAND, 10 );
 
     // Buttons

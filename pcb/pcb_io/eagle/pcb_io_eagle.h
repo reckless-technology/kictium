@@ -41,91 +41,92 @@ class ZONE;
 
 typedef std::map<wxString, FOOTPRINT*> FOOTPRINT_MAP;
 typedef std::vector<ZONE*>             ZONES;
-typedef std::map<wxString, ENET>        NET_MAP;
-typedef NET_MAP::const_iterator         NET_MAP_CITER;
+typedef std::map<wxString, ENET>       NET_MAP;
+typedef NET_MAP::const_iterator        NET_MAP_CITER;
 
 
 /// subset of eagle.drawing.board.designrules in the XML document
 struct ERULES
 {
     ERULES() :
-        psElongationLong    ( 100 ),
-        psElongationOffset  ( 0 ),
+            psElongationLong( 100 ),
+            psElongationOffset( 0 ),
 
-        mvStopFrame         ( 1.0 ),
-        mvCreamFrame        ( 0.0 ),
-        mlMinStopFrame      ( EDA_UNIT_UTILS::Mils2IU( pcbIUScale,  4.0 ) ),
-        mlMaxStopFrame      ( EDA_UNIT_UTILS::Mils2IU( pcbIUScale,  4.0 ) ),
-        mlMinCreamFrame     ( EDA_UNIT_UTILS::Mils2IU( pcbIUScale,  0.0 ) ),
-        mlMaxCreamFrame     ( EDA_UNIT_UTILS::Mils2IU( pcbIUScale,  0.0 ) ),
+            mvStopFrame( 1.0 ),
+            mvCreamFrame( 0.0 ),
+            mlMinStopFrame( EDA_UNIT_UTILS::Mils2IU( pcbIUScale, 4.0 ) ),
+            mlMaxStopFrame( EDA_UNIT_UTILS::Mils2IU( pcbIUScale, 4.0 ) ),
+            mlMinCreamFrame( EDA_UNIT_UTILS::Mils2IU( pcbIUScale, 0.0 ) ),
+            mlMaxCreamFrame( EDA_UNIT_UTILS::Mils2IU( pcbIUScale, 0.0 ) ),
 
-        psTop               ( EPAD::UNDEF ),
-        psBottom            ( EPAD::UNDEF ),
-        psFirst             ( EPAD::UNDEF ),
+            psTop( EPAD::UNDEF ),
+            psBottom( EPAD::UNDEF ),
+            psFirst( EPAD::UNDEF ),
 
-        srRoundness         ( 0.0 ),
-        srMinRoundness      ( EDA_UNIT_UTILS::Mils2IU( pcbIUScale,  0.0 ) ),
-        srMaxRoundness      ( EDA_UNIT_UTILS::Mils2IU( pcbIUScale,  0.0 ) ),
+            srRoundness( 0.0 ),
+            srMinRoundness( EDA_UNIT_UTILS::Mils2IU( pcbIUScale, 0.0 ) ),
+            srMaxRoundness( EDA_UNIT_UTILS::Mils2IU( pcbIUScale, 0.0 ) ),
 
-        rvPadTop            ( 0.25 ),
-        // rvPadBottom      ( 0.25 ),
-        rlMinPadTop         ( EDA_UNIT_UTILS::Mils2IU( pcbIUScale,  10 ) ),
-        rlMaxPadTop         ( EDA_UNIT_UTILS::Mils2IU( pcbIUScale,  20 ) ),
-        rlMinPadInner       ( 0.0 ),
-        rlMaxPadInner       ( 0.0 ),
-        rlMinPadBottom      ( 0.0 ),
-        rlMaxPadBottom      ( 0.0 ),
+            rvPadTop( 0.25 ),
+            // rvPadBottom      ( 0.25 ),
+            rlMinPadTop( EDA_UNIT_UTILS::Mils2IU( pcbIUScale, 10 ) ),
+            rlMaxPadTop( EDA_UNIT_UTILS::Mils2IU( pcbIUScale, 20 ) ),
+            rlMinPadInner( 0.0 ),
+            rlMaxPadInner( 0.0 ),
+            rlMinPadBottom( 0.0 ),
+            rlMaxPadBottom( 0.0 ),
 
-        rvViaOuter          ( 0.25 ),
-        rlMinViaOuter       ( EDA_UNIT_UTILS::Mils2IU( pcbIUScale,  10 ) ),
-        rlMaxViaOuter       ( EDA_UNIT_UTILS::Mils2IU( pcbIUScale,  20 ) ),
-        mdWireWire          ( 0 )
-    {}
+            rvViaOuter( 0.25 ),
+            rlMinViaOuter( EDA_UNIT_UTILS::Mils2IU( pcbIUScale, 10 ) ),
+            rlMaxViaOuter( EDA_UNIT_UTILS::Mils2IU( pcbIUScale, 20 ) ),
+            mdWireWire( 0 )
+    {
+    }
 
     void parse( wxXmlNode* aRules, std::function<void()> aCheckpoint );
 
     /// percent over 100%.  0-> not elongated, 100->twice as wide as is tall
     /// Goes into making a scaling factor for "long" pads.
-    int    psElongationLong;
+    int psElongationLong;
 
-    int    psElongationOffset;  ///< the offset of the hole within the "long" pad.
+    int psElongationOffset; ///< the offset of the hole within the "long" pad.
 
     /// solder mask, expressed as percentage of the smaller pad/via dimension
     double mvStopFrame;
 
     /// solderpaste mask, expressed as percentage of the smaller pad/via dimension
     double mvCreamFrame;
-    int    mlMinStopFrame;      ///< solder mask, minimum size (Eagle mils, here nanometers)
-    int    mlMaxStopFrame;      ///< solder mask, maximum size (Eagle mils, here nanometers)
-    int    mlMinCreamFrame;     ///< solder paste mask, minimum size (Eagle mils, here nanometers)
-    int    mlMaxCreamFrame;     ///< solder paste mask, maximum size (Eagle mils, here nanometers)
+    int    mlMinStopFrame;  ///< solder mask, minimum size (Eagle mils, here nanometers)
+    int    mlMaxStopFrame;  ///< solder mask, maximum size (Eagle mils, here nanometers)
+    int    mlMinCreamFrame; ///< solder paste mask, minimum size (Eagle mils, here nanometers)
+    int    mlMaxCreamFrame; ///< solder paste mask, maximum size (Eagle mils, here nanometers)
 
-    int    psTop;               ///< Shape of the top pads
-    int    psBottom;            ///< Shape of the bottom pads
-    int    psFirst;             ///< Shape of the first pads
+    int psTop;    ///< Shape of the top pads
+    int psBottom; ///< Shape of the bottom pads
+    int psFirst;  ///< Shape of the first pads
 
-    double srRoundness;         ///< corner rounding ratio for SMD pads (percentage)
+    double srRoundness; ///< corner rounding ratio for SMD pads (percentage)
 
     /// corner rounding radius, minimum size (Eagle mils, here nanometers)
-    int    srMinRoundness;
+    int srMinRoundness;
 
     /// corner rounding radius, maximum size (Eagle mils, here nanometers)
-    int    srMaxRoundness;
+    int srMaxRoundness;
 
-    double rvPadTop;            ///< top pad size as percent of drill size
+    double rvPadTop; ///< top pad size as percent of drill size
     // double   rvPadBottom;    ///< bottom pad size as percent of drill size
 
-    double rlMinPadTop;         ///< Minimum top layer copper annulus on through hole pads.
-    double rlMaxPadTop;         ///< Maximum top layer copper annulus on through hole pads
-    double rlMinPadInner;       ///< Minimum inner layer copper annulus on through hole pads.
-    double rlMaxPadInner;       ///< Maximum inner layer copper annulus on through hole pads.
-    double rlMinPadBottom;      ///< Minimum bottom layer copper annulus on through hole pads.
-    double rlMaxPadBottom;      ///< Maximum bottom layer copper annulus on through hole pads.
+    double rlMinPadTop;    ///< Minimum top layer copper annulus on through hole pads.
+    double rlMaxPadTop;    ///< Maximum top layer copper annulus on through hole pads
+    double rlMinPadInner;  ///< Minimum inner layer copper annulus on through hole pads.
+    double rlMaxPadInner;  ///< Maximum inner layer copper annulus on through hole pads.
+    double rlMinPadBottom; ///< Minimum bottom layer copper annulus on through hole pads.
+    double rlMaxPadBottom; ///< Maximum bottom layer copper annulus on through hole pads.
 
-    double rvViaOuter;          ///< copper annulus is this percent of via hole
-    double rlMinViaOuter;       ///< minimum copper annulus on via
-    double rlMaxViaOuter;       ///< maximum copper annulus on via
-    double mdWireWire;          ///< wire to wire spacing I presume.
+    double rvViaOuter;    ///< copper annulus is this percent of via hole
+    double rlMinViaOuter; ///< minimum copper annulus on via
+    double rlMaxViaOuter; ///< maximum copper annulus on via
+    double mdWireWire;    ///< wire to wire spacing I presume.
 };
 
 
@@ -138,8 +139,7 @@ class PCB_IO_EAGLE : public PCB_IO, public LAYER_MAPPABLE_PLUGIN
 public:
     const IO_BASE::IO_FILE_DESC GetBoardFileDesc() const override
     {
-        return IO_BASE::IO_FILE_DESC( _HKI( "Eagle PCB files (6.x XML and pre-v6 binary)" ),
-                                      { "brd" } );
+        return IO_BASE::IO_FILE_DESC( _HKI( "Eagle PCB files (6.x XML and pre-v6 binary)" ), { "brd" } );
     }
 
     const IO_BASE::IO_FILE_DESC GetLibraryDesc() const override
@@ -152,10 +152,10 @@ public:
     bool CanReadFootprint( const wxString& aFileName ) const override;
 
     std::vector<FOOTPRINT*> GetImportedCachedLibraryFootprints() override;
-    wxString GetImportedDesignRules() const override { return m_importedDesignRules; }
+    wxString                GetImportedDesignRules() const override { return m_importedDesignRules; }
 
-    void FootprintEnumerate( wxArrayString& aFootprintNames, const wxString& aLibraryPath,
-                             bool aBestEfforts, const std::map<std::string, UTF8>* aProperties = nullptr) override;
+    void FootprintEnumerate( wxArrayString& aFootprintNames, const wxString& aLibraryPath, bool aBestEfforts,
+                             const std::map<std::string, UTF8>* aProperties = nullptr ) override;
 
     std::unique_ptr<FOOTPRINT> FootprintLoad( const wxString& aLibraryPath, const wxString& aFootprintName,
                                               bool                               aKeepUUID = false,
@@ -165,7 +165,7 @@ public:
 
     bool IsLibraryWritable( const wxString& aLibraryPath [[maybe_unused]] ) override
     {
-        return false;   // until someone writes others like FootprintSave(), etc.
+        return false; // until someone writes others like FootprintSave(), etc.
     }
 
     typedef int BIU;
@@ -187,8 +187,8 @@ protected:
      * @param aInputLayerDescriptionVector
      * @return Auto-mapped layers
      */
-    std::map<wxString, PCB_LAYER_ID> DefaultLayerMappingCallback(
-            const std::vector<INPUT_LAYER_DESC>& aInputLayerDescriptionVector );
+    std::map<wxString, PCB_LAYER_ID>
+    DefaultLayerMappingCallback( const std::vector<INPUT_LAYER_DESC>& aInputLayerDescriptionVector );
 
 private:
     /// initialize PLUGIN like a constructor would, and futz with fresh BOARD if needed.
@@ -240,8 +240,7 @@ private:
      *                        library cache objects.
      * @return a tuple containing the mapped layer.
      */
-    std::tuple<PCB_LAYER_ID, LSET, bool> defaultKicadLayer( int aEagleLayer,
-                                                            bool aIsLibraryCache = false ) const;
+    std::tuple<PCB_LAYER_ID, LSET, bool> defaultKicadLayer( int aEagleLayer, bool aIsLibraryCache = false ) const;
 
     /// Get Eagle layer name by its number
     const wxString& eagle_layer_name( int aLayer ) const;
@@ -354,38 +353,38 @@ private:
     std::map<wxString, PCB_LAYER_ID> m_layer_map;      ///< Map of Eagle layers to KiCad layers
 
     /// Eagle class number to KiCad netclass
-    std::map<wxString, std::shared_ptr<NETCLASS>>  m_classMap;
-    std::map<wxString, wxString>     m_boardAttributes;   ///< Board attribute values by name
+    std::map<wxString, std::shared_ptr<NETCLASS>> m_classMap;
+    std::map<wxString, wxString>                  m_boardAttributes; ///< Board attribute values by name
 
-    wxString                         m_customRules;
-    wxString                         m_importedDesignRules;
+    wxString m_customRules;
+    wxString m_importedDesignRules;
 
-    ERULES*       m_rules;          ///< Eagle design rules.
-    XPATH*        m_xpath;          ///< keeps track of what we are working on within
-                                    ///< XML document during a Load().
+    ERULES* m_rules; ///< Eagle design rules.
+    XPATH*  m_xpath; ///< keeps track of what we are working on within
+                     ///< XML document during a Load().
 
-    int           m_hole_count;     ///< generates unique footprint names from eagle "hole"s.
+    int m_hole_count; ///< generates unique footprint names from eagle "hole"s.
 
-    NET_MAP       m_pads_to_nets;   ///< net list
+    NET_MAP m_pads_to_nets; ///< net list
 
-    std::map<wxString, FOOTPRINT*> m_templates;  ///< is part of a FOOTPRINT factory that operates
-                                                 ///< using copy construction.
-                                                 ///< lookup key is either libname.packagename or
-                                                 ///< simply packagename if FootprintLoad() or
-                                                 ///< FootprintEnumberate()
+    std::map<wxString, FOOTPRINT*> m_templates; ///< is part of a FOOTPRINT factory that operates
+                                                ///< using copy construction.
+                                                ///< lookup key is either libname.packagename or
+                                                ///< simply packagename if FootprintLoad() or
+                                                ///< FootprintEnumberate()
 
-    PROGRESS_REPORTER*  m_progressReporter;  ///< optional; may be nullptr
-    unsigned            m_doneCount;
-    unsigned            m_lastProgressCount;
-    unsigned            m_totalCount;         ///< for progress reporting
+    PROGRESS_REPORTER* m_progressReporter; ///< optional; may be nullptr
+    unsigned           m_doneCount;
+    unsigned           m_lastProgressCount;
+    unsigned           m_totalCount; ///< for progress reporting
 
-    int                 m_min_trace;        ///< smallest trace we find on Load(), in BIU.
-    int                 m_min_hole;         ///< smallest diameter hole we find on Load(), in BIU.
-    int                 m_min_via;          ///< smallest via we find on Load(), in BIU.
-    int                 m_min_annulus;      ///< smallest via annulus we find on Load(), in BIU.
+    int m_min_trace;   ///< smallest trace we find on Load(), in BIU.
+    int m_min_hole;    ///< smallest diameter hole we find on Load(), in BIU.
+    int m_min_via;     ///< smallest via we find on Load(), in BIU.
+    int m_min_annulus; ///< smallest via annulus we find on Load(), in BIU.
 
-    wxString            m_lib_path;
-    long long           m_timestamp;
+    wxString  m_lib_path;
+    long long m_timestamp;
 };
 
-#endif  // PCB_IO_EAGLE_H_
+#endif // PCB_IO_EAGLE_H_

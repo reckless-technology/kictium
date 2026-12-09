@@ -33,8 +33,7 @@
 #include <algorithm>
 #include <set>
 
-PANEL_TEMPLATE_FIELDNAMES::PANEL_TEMPLATE_FIELDNAMES( wxWindow* aWindow,
-                                                      TEMPLATES* aProjectTemplateMgr ) :
+PANEL_TEMPLATE_FIELDNAMES::PANEL_TEMPLATE_FIELDNAMES( wxWindow* aWindow, TEMPLATES* aProjectTemplateMgr ) :
         PANEL_TEMPLATE_FIELDNAMES_BASE( aWindow )
 {
     if( aProjectTemplateMgr )
@@ -57,10 +56,11 @@ PANEL_TEMPLATE_FIELDNAMES::PANEL_TEMPLATE_FIELDNAMES( wxWindow* aWindow,
 
     m_grid->SetUseNativeColLabels();
 
-    m_grid->PushEventHandler( new GRID_TRICKS( m_grid, [this]( wxCommandEvent& aEvent )
-                                                       {
-                                                           OnAddButtonClick( aEvent );
-                                                       } ) );
+    m_grid->PushEventHandler( new GRID_TRICKS( m_grid,
+                                               [this]( wxCommandEvent& aEvent )
+                                               {
+                                                   OnAddButtonClick( aEvent );
+                                               } ) );
     m_grid->SetupColumnAutosizer( 0 );
     m_grid->SetSelectionMode( wxGrid::wxGridSelectRows );
 }
@@ -156,18 +156,18 @@ bool PANEL_TEMPLATE_FIELDNAMES::TransferDataToGrid()
 
         // columns 1 and 2 show a boolean value (in a check box):
         m_grid->SetCellValue( row, 1, m_fields[row].m_Visible ? wxS( "1" ) : wxS( "0" ) );
-        m_grid->SetCellValue( row, 2, m_fields[row].m_URL     ? wxS( "1" ) : wxS( "0" ) );
+        m_grid->SetCellValue( row, 2, m_fields[row].m_URL ? wxS( "1" ) : wxS( "0" ) );
 
         // Set cell properties
         m_grid->SetCellAlignment( row, 0, wxALIGN_LEFT, wxALIGN_CENTRE );
 
         // Render the Visible and URL columns as check boxes
         m_grid->SetCellRenderer( row, 1, new wxGridCellBoolRenderer() );
-        m_grid->SetReadOnly( row, 1 );  // Not really; we delegate interactivity to GRID_TRICKS
+        m_grid->SetReadOnly( row, 1 ); // Not really; we delegate interactivity to GRID_TRICKS
         m_grid->SetCellAlignment( row, 1, wxALIGN_CENTRE, wxALIGN_CENTRE );
 
         m_grid->SetCellRenderer( row, 2, new wxGridCellBoolRenderer() );
-        m_grid->SetReadOnly( row, 2 );  // Not really; we delegate interactivity to GRID_TRICKS
+        m_grid->SetReadOnly( row, 2 ); // Not really; we delegate interactivity to GRID_TRICKS
         m_grid->SetCellAlignment( row, 2, wxALIGN_CENTRE, wxALIGN_CENTRE );
     }
 
@@ -184,9 +184,9 @@ bool PANEL_TEMPLATE_FIELDNAMES::TransferDataFromGrid()
 
     for( int row = 0; row < m_grid->GetNumberRows(); ++row )
     {
-        m_fields[row].m_Name    = m_grid->GetCellValue( row, 0 );
+        m_fields[row].m_Name = m_grid->GetCellValue( row, 0 );
         m_fields[row].m_Visible = m_grid->GetCellValue( row, 1 ) == wxS( "1" );
-        m_fields[row].m_URL     = m_grid->GetCellValue( row, 2 ) == wxS( "1" );
+        m_fields[row].m_URL = m_grid->GetCellValue( row, 2 ) == wxS( "1" );
     }
 
     return true;
@@ -216,8 +216,7 @@ bool PANEL_TEMPLATE_FIELDNAMES::TransferDataFromWindow()
             {
                 wxString msg;
 
-                msg.Printf( _( "The field name '%s' contains trailing and/or leading white space." ),
-                            field.m_Name );
+                msg.Printf( _( "The field name '%s' contains trailing and/or leading white space." ), field.m_Name );
 
                 KICAD_MESSAGE_DIALOG dlg( this, msg, _( "Warning" ), wxOK | wxCANCEL | wxCENTER | wxICON_WARNING );
 
@@ -241,9 +240,10 @@ bool PANEL_TEMPLATE_FIELDNAMES::TransferDataFromWindow()
             {
                 if( field.m_Name.CmpNoCase( GetDefaultFieldName( fieldId, UNTRANSLATED ) ) == 0 )
                 {
-                    DisplayErrorMessage( this, wxString::Format(
-                            _( "Field name template '%s' already exists as a mandatory field." ),
-                            field.m_Name ) );
+                    DisplayErrorMessage(
+                            this,
+                            wxString::Format( _( "Field name template '%s' already exists as a mandatory field." ),
+                                              field.m_Name ) );
                     m_grid->MakeCellVisible( row, 0 );
                     m_grid->SetGridCursor( row, 0 );
                     m_grid->SetFocus();
@@ -253,8 +253,8 @@ bool PANEL_TEMPLATE_FIELDNAMES::TransferDataFromWindow()
 
             if( !names.insert( field.m_Name ).second )
             {
-                DisplayErrorMessage( this, wxString::Format(
-                        _( "Field name template '%s' already exists." ), field.m_Name ) );
+                DisplayErrorMessage(
+                        this, wxString::Format( _( "Field name template '%s' already exists." ), field.m_Name ) );
                 m_grid->MakeCellVisible( row, 0 );
                 m_grid->SetGridCursor( row, 0 );
                 m_grid->SetFocus();

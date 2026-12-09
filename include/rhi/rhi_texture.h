@@ -35,7 +35,7 @@ enum class RHI_FILTER
 
 struct RHI_TEXTURE_DESC
 {
-    uint32_t           width  = 0;
+    uint32_t           width = 0;
     uint32_t           height = 0;
     RHI_TEXTURE_FORMAT format = RHI_TEXTURE_FORMAT::RGBA8;
     RHI_FILTER         filter = RHI_FILTER::BILINEAR;

@@ -27,29 +27,29 @@
 #ifndef IFSG_DEFS_H
 #define IFSG_DEFS_H
 
-#if defined(_WIN32)
-    #define APIEXPORT __declspec(dllexport)
-    #define APIIMPORT __declspec(dllimport)
-    #define APILOCAL
+#if defined( _WIN32 )
+#define APIEXPORT __declspec( dllexport )
+#define APIIMPORT __declspec( dllimport )
+#define APILOCAL
 
-#elif defined(__GNUC__) && __GNUC__ >= 4
-    // On ELF, we compile with hidden visibility, so unwrap that for specific symbols:
-    #define APIEXPORT __attribute__ ((visibility("default")))
-    #define APIIMPORT __attribute__ ((visibility("default")))
-    #define APILOCAL  __attribute__ ((visibility("hidden")))
+#elif defined( __GNUC__ ) && __GNUC__ >= 4
+// On ELF, we compile with hidden visibility, so unwrap that for specific symbols:
+#define APIEXPORT __attribute__( ( visibility( "default" ) ) )
+#define APIIMPORT __attribute__( ( visibility( "default" ) ) )
+#define APILOCAL __attribute__( ( visibility( "hidden" ) ) )
 
 #else
-    #pragma message ( "warning: a supported C++ compiler is required" )
-    #define APIEXPORT
-    #define APIIMPORT
-    #define APILOCAL
+#pragma message( "warning: a supported C++ compiler is required" )
+#define APIEXPORT
+#define APIIMPORT
+#define APILOCAL
 #endif
 
-#if defined (COMPILE_SGLIB)
-    #define SGLIB_API APIEXPORT
-    #define MASK_3D_SG "3D_SG"
+#if defined( COMPILE_SGLIB )
+#define SGLIB_API APIEXPORT
+#define MASK_3D_SG "3D_SG"
 #else
-    #define SGLIB_API APIIMPORT
+#define SGLIB_API APIIMPORT
 #endif
 
-#endif  // IFSG_DEFS_H
+#endif // IFSG_DEFS_H

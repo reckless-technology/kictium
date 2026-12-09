@@ -29,46 +29,47 @@
 //
 // NB: DO NOT ADD FLAGS ANYWHERE BUT AT THE END: THE FLAG-SET IS STORED AS AN INTEGER IN FILES.
 //
-#define IS_CHANGED              (1UL << 0)    ///< Item was edited, and modified
-#define IS_LINKED               (1UL << 1)    ///< Used in calculation to mark linked items (temporary use)
-#define IN_EDIT                 (1UL << 2)    ///< Item currently edited
-#define IS_MOVING               (1UL << 3)    ///< Item being moved
-#define IS_NEW                  (1UL << 4)    ///< New item, just created
-#define IS_BROKEN               (1UL << 5)    ///< Is a segment just broken by BreakSegment
+#define IS_CHANGED ( 1UL << 0 ) ///< Item was edited, and modified
+#define IS_LINKED ( 1UL << 1 )  ///< Used in calculation to mark linked items (temporary use)
+#define IN_EDIT ( 1UL << 2 )    ///< Item currently edited
+#define IS_MOVING ( 1UL << 3 )  ///< Item being moved
+#define IS_NEW ( 1UL << 4 )     ///< New item, just created
+#define IS_BROKEN ( 1UL << 5 )  ///< Is a segment just broken by BreakSegment
 
-#define IS_DELETED              (1UL << 7)
+#define IS_DELETED ( 1UL << 7 )
 
-#define STARTPOINT              (1UL << 9)    ///< When a line is selected, these flags indicate which
-#define ENDPOINT                (1UL << 10)   ///< ends.  (Used to support dragging.)
-#define SELECTED                (1UL << 11)   ///< Item was manually selected by the user
-#define SELECTED_BY_DRAG        (1UL << 12)   ///< Item was algorithmically selected as a dragged item
-#define STRUCT_DELETED          (1UL << 13)   ///< flag indication structures to be erased
-#define CANDIDATE               (1UL << 14)   ///< flag indicating that the structure is connected
-#define SKIP_STRUCT             (1UL << 15)   ///< flag indicating that the structure should be ignored
+#define STARTPOINT ( 1UL << 9 )        ///< When a line is selected, these flags indicate which
+#define ENDPOINT ( 1UL << 10 )         ///< ends.  (Used to support dragging.)
+#define SELECTED ( 1UL << 11 )         ///< Item was manually selected by the user
+#define SELECTED_BY_DRAG ( 1UL << 12 ) ///< Item was algorithmically selected as a dragged item
+#define STRUCT_DELETED ( 1UL << 13 )   ///< flag indication structures to be erased
+#define CANDIDATE ( 1UL << 14 )        ///< flag indicating that the structure is connected
+#define SKIP_STRUCT ( 1UL << 15 )      ///< flag indicating that the structure should be ignored
 
-#define IS_PASTED               (1UL << 17)   ///< Modifier on IS_NEW which indicates it came from clipboard
-#define IS_SHOWN_AS_BITMAP      (1UL << 18)
-#define COURTYARD_CONFLICT      (1UL << 19)   ///< temporary set when moving footprints
-                                              ///< having courtyard overlapping
-#define MALFORMED_F_COURTYARD   (1UL << 20)
-#define MALFORMED_B_COURTYARD   (1UL << 21)
-#define MALFORMED_COURTYARDS    ( MALFORMED_F_COURTYARD | MALFORMED_B_COURTYARD )
+#define IS_PASTED ( 1UL << 17 ) ///< Modifier on IS_NEW which indicates it came from clipboard
+#define IS_SHOWN_AS_BITMAP ( 1UL << 18 )
+#define COURTYARD_CONFLICT                                                                                             \
+    ( 1UL << 19 ) ///< temporary set when moving footprints
+                  ///< having courtyard overlapping
+#define MALFORMED_F_COURTYARD ( 1UL << 20 )
+#define MALFORMED_B_COURTYARD ( 1UL << 21 )
+#define MALFORMED_COURTYARDS ( MALFORMED_F_COURTYARD | MALFORMED_B_COURTYARD )
 
-#define ROUTER_TRANSIENT        (1UL << 22)   ///< transient items that should NOT be cached
+#define ROUTER_TRANSIENT ( 1UL << 22 ) ///< transient items that should NOT be cached
 
-#define CONNECTIVITY_CANDIDATE  (1UL << 23)   ///< flag indicating that the structure is connected for connectivity
+#define CONNECTIVITY_CANDIDATE ( 1UL << 23 ) ///< flag indicating that the structure is connected for connectivity
 
-#define HOLE_PROXY              (1UL << 24)   ///< Indicates the BOARD_ITEM is a proxy for its hole
-#define SHOW_ELEC_TYPE          (1UL << 25)   ///< Show pin electrical type
-#define BRIGHTENED              (1UL << 26)   ///< item is drawn with a bright contour
+#define HOLE_PROXY ( 1UL << 24 )     ///< Indicates the BOARD_ITEM is a proxy for its hole
+#define SHOW_ELEC_TYPE ( 1UL << 25 ) ///< Show pin electrical type
+#define BRIGHTENED ( 1UL << 26 )     ///< item is drawn with a bright contour
 
-#define MCT_SKIP_STRUCT (1 << 27)    ///< flag used by the multichannel tool to mark items that should be skipped
+#define MCT_SKIP_STRUCT ( 1 << 27 ) ///< flag used by the multichannel tool to mark items that should be skipped
 
-#define UR_TRANSIENT             (1UL << 28)   ///< indicates the item is owned by the undo/redo stack
+#define UR_TRANSIENT ( 1UL << 28 ) ///< indicates the item is owned by the undo/redo stack
 
-#define IS_DANGLING              (1UL << 29)   ///< indicates a pin is dangling
-#define ENTERED                  (1UL << 30)   ///< indicates a group has been entered
-#define SELECTION_CANDIDATE      (1UL << 31)   ///< indicates an item is a candidate for selection
+#define IS_DANGLING ( 1UL << 29 )         ///< indicates a pin is dangling
+#define ENTERED ( 1UL << 30 )             ///< indicates a group has been entered
+#define SELECTION_CANDIDATE ( 1UL << 31 ) ///< indicates an item is a candidate for selection
 
 // WARNING: if you add flags, you'll probably need to adjust the masks in GetEditFlags() and
 // ClearTempFlags().

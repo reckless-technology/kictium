@@ -46,11 +46,10 @@
 namespace PADS_SCH
 {
 
-PADS_SCH_SCHEMATIC_BUILDER::PADS_SCH_SCHEMATIC_BUILDER( const PARAMETERS& aParams,
-                                                        SCHEMATIC*        aSchematic ) :
-    m_params( aParams ),
-    m_schematic( aSchematic ),
-    m_pageHeightIU( schIUScale.MilsToIU( aParams.sheet_size.height ) )
+PADS_SCH_SCHEMATIC_BUILDER::PADS_SCH_SCHEMATIC_BUILDER( const PARAMETERS& aParams, SCHEMATIC* aSchematic ) :
+        m_params( aParams ),
+        m_schematic( aSchematic ),
+        m_pageHeightIU( schIUScale.MilsToIU( aParams.sheet_size.height ) )
 {
 }
 
@@ -80,8 +79,7 @@ wxString PADS_SCH_SCHEMATIC_BUILDER::convertNetName( const std::string& aName ) 
 }
 
 
-int PADS_SCH_SCHEMATIC_BUILDER::CreateWires( const std::vector<SCH_SIGNAL>& aSignals,
-                                             SCH_SCREEN*                    aScreen )
+int PADS_SCH_SCHEMATIC_BUILDER::CreateWires( const std::vector<SCH_SIGNAL>& aSignals, SCH_SCREEN* aScreen )
 {
     int wireCount = 0;
 
@@ -116,8 +114,7 @@ SCH_LINE* PADS_SCH_SCHEMATIC_BUILDER::CreateWire( const WIRE_SEGMENT& aWire )
 }
 
 
-int PADS_SCH_SCHEMATIC_BUILDER::CreateJunctions( const std::vector<SCH_SIGNAL>& aSignals,
-                                                 SCH_SCREEN*                    aScreen )
+int PADS_SCH_SCHEMATIC_BUILDER::CreateJunctions( const std::vector<SCH_SIGNAL>& aSignals, SCH_SCREEN* aScreen )
 {
     std::vector<VECTOR2I> junctionPoints = findJunctionPoints( aSignals );
 
@@ -163,8 +160,8 @@ std::vector<VECTOR2I> PADS_SCH_SCHEMATIC_BUILDER::findJunctionPoints( const std:
 
 
 int PADS_SCH_SCHEMATIC_BUILDER::CreateNetLabels( const std::vector<SCH_SIGNAL>& aSignals, SCH_SCREEN* aScreen,
-                                                 const std::set<std::string>& aSignalOpcIds,
-                                                 const std::set<std::string>& aSkipSignals,
+                                                 const std::set<std::string>&                aSignalOpcIds,
+                                                 const std::set<std::string>&                aSkipSignals,
                                                  const std::map<std::string, NETNAME_LABEL>& aNetNameLabels )
 {
     int labelCount = 0;
@@ -201,21 +198,17 @@ int PADS_SCH_SCHEMATIC_BUILDER::CreateNetLabels( const std::vector<SCH_SIGNAL>& 
             if( !wire.endpoint_a.empty() && wire.endpoint_a.substr( 0, 3 ) == "@@@"
                 && aSignalOpcIds.count( wire.endpoint_a ) )
             {
-                VECTOR2I labelPos( toKiCadUnits( wire.vertices.front().x ),
-                                   toKiCadY( wire.vertices.front().y ) );
-                VECTOR2I adjPos( toKiCadUnits( wire.vertices[1].x ),
-                                 toKiCadY( wire.vertices[1].y ) );
+                VECTOR2I labelPos( toKiCadUnits( wire.vertices.front().x ), toKiCadY( wire.vertices.front().y ) );
+                VECTOR2I adjPos( toKiCadUnits( wire.vertices[1].x ), toKiCadY( wire.vertices[1].y ) );
                 opcPlacements.push_back( { labelPos, adjPos, wire.endpoint_a } );
             }
 
             if( !wire.endpoint_b.empty() && wire.endpoint_b.substr( 0, 3 ) == "@@@"
                 && aSignalOpcIds.count( wire.endpoint_b ) )
             {
-                size_t last = wire.vertices.size() - 1;
-                VECTOR2I labelPos( toKiCadUnits( wire.vertices[last].x ),
-                                   toKiCadY( wire.vertices[last].y ) );
-                VECTOR2I adjPos( toKiCadUnits( wire.vertices[last - 1].x ),
-                                 toKiCadY( wire.vertices[last - 1].y ) );
+                size_t   last = wire.vertices.size() - 1;
+                VECTOR2I labelPos( toKiCadUnits( wire.vertices[last].x ), toKiCadY( wire.vertices[last].y ) );
+                VECTOR2I adjPos( toKiCadUnits( wire.vertices[last - 1].x ), toKiCadY( wire.vertices[last - 1].y ) );
                 opcPlacements.push_back( { labelPos, adjPos, wire.endpoint_b } );
             }
         }
@@ -227,9 +220,9 @@ int PADS_SCH_SCHEMATIC_BUILDER::CreateNetLabels( const std::vector<SCH_SIGNAL>& 
             // zero-length, so it is only used when no NETNAMES entry matches.
             auto nnIt = aNetNameLabels.find( placement.anchorRef );
 
-            SPIN_STYLE orient = ( nnIt != aNetNameLabels.end() ) ? SpinFromNetNameLabel( nnIt->second )
-                                                                 : computeLabelOrientation( placement.labelPos,
-                                                                                            placement.adjPos );
+            SPIN_STYLE orient = ( nnIt != aNetNameLabels.end() )
+                                        ? SpinFromNetNameLabel( nnIt->second )
+                                        : computeLabelOrientation( placement.labelPos, placement.adjPos );
 
             SCH_GLOBALLABEL* label = CreateNetLabel( signal, placement.labelPos, orient );
 
@@ -282,9 +275,8 @@ SPIN_STYLE PADS_SCH_SCHEMATIC_BUILDER::computeLabelOrientation( const VECTOR2I& 
 }
 
 
-SCH_GLOBALLABEL* PADS_SCH_SCHEMATIC_BUILDER::CreateNetLabel( const SCH_SIGNAL& aSignal,
-                                                             const VECTOR2I&   aPosition,
-                                                             SPIN_STYLE        aOrientation )
+SCH_GLOBALLABEL* PADS_SCH_SCHEMATIC_BUILDER::CreateNetLabel( const SCH_SIGNAL& aSignal, const VECTOR2I& aPosition,
+                                                             SPIN_STYLE aOrientation )
 {
     wxString labelName = convertNetName( aSignal.name );
 
@@ -389,8 +381,7 @@ VECTOR2I PADS_SCH_SCHEMATIC_BUILDER::chooseLabelPosition( const SCH_SIGNAL& aSig
 }
 
 
-int PADS_SCH_SCHEMATIC_BUILDER::CreateBusWires( const std::vector<SCH_SIGNAL>& aSignals,
-                                                SCH_SCREEN*                    aScreen )
+int PADS_SCH_SCHEMATIC_BUILDER::CreateBusWires( const std::vector<SCH_SIGNAL>& aSignals, SCH_SCREEN* aScreen )
 {
     int busCount = 0;
 
@@ -470,8 +461,7 @@ bool PADS_SCH_SCHEMATIC_BUILDER::IsBusSignal( const std::string& aName )
 }
 
 
-void PADS_SCH_SCHEMATIC_BUILDER::ApplyPartAttributes( SCH_SYMBOL*           aSymbol,
-                                                      const PART_PLACEMENT& aPlacement )
+void PADS_SCH_SCHEMATIC_BUILDER::ApplyPartAttributes( SCH_SYMBOL* aSymbol, const PART_PLACEMENT& aPlacement )
 {
     if( !aSymbol || !m_schematic )
         return;
@@ -480,14 +470,13 @@ void PADS_SCH_SCHEMATIC_BUILDER::ApplyPartAttributes( SCH_SYMBOL*           aSym
     if( !aPlacement.reference.empty() )
     {
         std::string ref = aPlacement.reference;
-        size_t sepPos = ref.rfind( '-' );
+        size_t      sepPos = ref.rfind( '-' );
 
         if( sepPos == std::string::npos )
             sepPos = ref.rfind( '.' );
 
-        if( sepPos != std::string::npos
-                && sepPos + 1 < ref.size()
-                && std::isalpha( static_cast<unsigned char>( ref[sepPos + 1] ) ) )
+        if( sepPos != std::string::npos && sepPos + 1 < ref.size()
+            && std::isalpha( static_cast<unsigned char>( ref[sepPos + 1] ) ) )
         {
             ref = ref.substr( 0, sepPos );
         }
@@ -517,8 +506,7 @@ void PADS_SCH_SCHEMATIC_BUILDER::ApplyPartAttributes( SCH_SYMBOL*           aSym
 }
 
 
-void PADS_SCH_SCHEMATIC_BUILDER::ApplyFieldSettings( SCH_SYMBOL*           aSymbol,
-                                                     const PART_PLACEMENT& aPlacement )
+void PADS_SCH_SCHEMATIC_BUILDER::ApplyFieldSettings( SCH_SYMBOL* aSymbol, const PART_PLACEMENT& aPlacement )
 {
     if( !aSymbol )
         return;
@@ -528,7 +516,7 @@ void PADS_SCH_SCHEMATIC_BUILDER::ApplyFieldSettings( SCH_SYMBOL*           aSymb
     for( const PART_ATTRIBUTE& attr : aPlacement.attributes )
     {
         SCH_FIELD* field = nullptr;
-        bool isRefOrValue = false;
+        bool       isRefOrValue = false;
 
         if( mapper.IsReferenceField( attr.name ) )
         {
@@ -570,10 +558,10 @@ void PADS_SCH_SCHEMATIC_BUILDER::ApplyFieldSettings( SCH_SYMBOL*           aSymb
 
             if( attr.height > 0 )
             {
-                int scaledH = KiROUND( schIUScale.MilsToIU( attr.height )
-                                        * ADVANCED_CFG::GetCfg().m_PadsSchTextHeightScale );
-                int scaledW = KiROUND( schIUScale.MilsToIU( attr.height )
-                                        * ADVANCED_CFG::GetCfg().m_PadsSchTextWidthScale );
+                int scaledH =
+                        KiROUND( schIUScale.MilsToIU( attr.height ) * ADVANCED_CFG::GetCfg().m_PadsSchTextHeightScale );
+                int scaledW =
+                        KiROUND( schIUScale.MilsToIU( attr.height ) * ADVANCED_CFG::GetCfg().m_PadsSchTextWidthScale );
                 field->SetTextSize( VECTOR2I( scaledW, scaledH ) );
             }
             else
@@ -604,13 +592,12 @@ void PADS_SCH_SCHEMATIC_BUILDER::ApplyFieldSettings( SCH_SYMBOL*           aSymb
 }
 
 
-int PADS_SCH_SCHEMATIC_BUILDER::CreateCustomFields( SCH_SYMBOL*           aSymbol,
-                                                    const PART_PLACEMENT& aPlacement )
+int PADS_SCH_SCHEMATIC_BUILDER::CreateCustomFields( SCH_SYMBOL* aSymbol, const PART_PLACEMENT& aPlacement )
 {
     if( !aSymbol )
         return 0;
 
-    int fieldsCreated = 0;
+    int                   fieldsCreated = 0;
     PADS_ATTRIBUTE_MAPPER mapper;
 
     std::set<std::string> processedNames;
@@ -676,7 +663,7 @@ int PADS_SCH_SCHEMATIC_BUILDER::CreateCustomFields( SCH_SYMBOL*           aSymbo
             continue;
 
         std::string fieldName = mapper.GetKiCadFieldName( name );
-        SCH_FIELD* existingField = aSymbol->GetField( wxString::FromUTF8( fieldName ) );
+        SCH_FIELD*  existingField = aSymbol->GetField( wxString::FromUTF8( fieldName ) );
 
         if( existingField )
         {
@@ -705,19 +692,18 @@ void PADS_SCH_SCHEMATIC_BUILDER::CreateTitleBlock( SCH_SCREEN* aScreen )
         return;
 
     // Look up the first non-empty value from a list of candidate field names
-    auto findField =
-            [this]( const std::initializer_list<const char*>& aCandidates ) -> std::string
-            {
-                for( const char* name : aCandidates )
-                {
-                    auto it = m_params.fields.find( name );
+    auto findField = [this]( const std::initializer_list<const char*>& aCandidates ) -> std::string
+    {
+        for( const char* name : aCandidates )
+        {
+            auto it = m_params.fields.find( name );
 
-                    if( it != m_params.fields.end() && !it->second.empty() )
-                        return it->second;
-                }
+            if( it != m_params.fields.end() && !it->second.empty() )
+                return it->second;
+        }
 
-                return {};
-            };
+        return {};
+    };
 
     TITLE_BLOCK tb;
 
@@ -769,8 +755,7 @@ void PADS_SCH_SCHEMATIC_BUILDER::CreateTitleBlock( SCH_SCREEN* aScreen )
 
 
 SCH_SHEET* PADS_SCH_SCHEMATIC_BUILDER::CreateHierarchicalSheet( int aSheetNumber, int aTotalSheets,
-                                                                 SCH_SHEET*      aParentSheet,
-                                                                 const wxString& aBaseFilename )
+                                                                SCH_SHEET* aParentSheet, const wxString& aBaseFilename )
 {
     if( !aParentSheet || !m_schematic )
         return nullptr;
@@ -786,10 +771,8 @@ SCH_SHEET* PADS_SCH_SCHEMATIC_BUILDER::CreateHierarchicalSheet( int aSheetNumber
 
     // Generate sheet filename based on base filename and sheet number
     wxFileName fn( aBaseFilename );
-    wxString sheetFilename = wxString::Format( wxT( "%s_sheet%d.%s" ),
-                                               fn.GetName(),
-                                               aSheetNumber,
-                                               FILEEXT::KiCadSchematicFileExtension );
+    wxString   sheetFilename = wxString::Format( wxT( "%s_sheet%d.%s" ), fn.GetName(), aSheetNumber,
+                                                 FILEEXT::KiCadSchematicFileExtension );
 
     // Set the sheet filename field
     sheet->GetField( FIELD_T::SHEET_FILENAME )->SetText( sheetFilename );
@@ -854,9 +837,8 @@ VECTOR2I PADS_SCH_SCHEMATIC_BUILDER::CalculateSheetPosition( int aSheetIndex, in
 }
 
 
-SCH_SHEET_PIN* PADS_SCH_SCHEMATIC_BUILDER::CreateSheetPin( SCH_SHEET*         aSheet,
-                                                           const std::string& aSignalName,
-                                                           int                aPinIndex )
+SCH_SHEET_PIN* PADS_SCH_SCHEMATIC_BUILDER::CreateSheetPin( SCH_SHEET* aSheet, const std::string& aSignalName,
+                                                           int aPinIndex )
 {
     if( !aSheet )
         return nullptr;
@@ -881,9 +863,8 @@ SCH_SHEET_PIN* PADS_SCH_SCHEMATIC_BUILDER::CreateSheetPin( SCH_SHEET*         aS
 }
 
 
-SCH_HIERLABEL* PADS_SCH_SCHEMATIC_BUILDER::CreateHierLabel( const std::string& aSignalName,
-                                                            const VECTOR2I&    aPosition,
-                                                            SCH_SCREEN*        aScreen )
+SCH_HIERLABEL* PADS_SCH_SCHEMATIC_BUILDER::CreateHierLabel( const std::string& aSignalName, const VECTOR2I& aPosition,
+                                                            SCH_SCREEN* aScreen )
 {
     if( !aScreen )
         return nullptr;
@@ -900,9 +881,7 @@ SCH_HIERLABEL* PADS_SCH_SCHEMATIC_BUILDER::CreateHierLabel( const std::string& a
 }
 
 
-
-bool PADS_SCH_SCHEMATIC_BUILDER::IsGlobalSignal( const std::string& aSignalName,
-                                                 const std::set<int>& aSheetNumbers )
+bool PADS_SCH_SCHEMATIC_BUILDER::IsGlobalSignal( const std::string& aSignalName, const std::set<int>& aSheetNumbers )
 {
     if( aSignalName.empty() )
         return false;
@@ -915,12 +894,10 @@ bool PADS_SCH_SCHEMATIC_BUILDER::IsGlobalSignal( const std::string& aSignalName,
     std::string upperName = aSignalName;
     std::transform( upperName.begin(), upperName.end(), upperName.begin(), ::toupper );
 
-    static const std::set<std::string> globalPatterns = {
-        "VCC", "VDD", "VEE", "VSS", "GND", "AGND", "DGND", "PGND",
-        "V+", "V-", "VBAT", "VBUS", "VIN", "VOUT",
-        "+5V", "+3V3", "+3.3V", "+12V", "-12V", "+24V",
-        "0V", "EARTH", "CHASSIS"
-    };
+    static const std::set<std::string> globalPatterns = { "VCC",  "VDD",  "VEE", "VSS",   "GND",    "AGND",
+                                                          "DGND", "PGND", "V+",  "V-",    "VBAT",   "VBUS",
+                                                          "VIN",  "VOUT", "+5V", "+3V3",  "+3.3V",  "+12V",
+                                                          "-12V", "+24V", "0V",  "EARTH", "CHASSIS" };
 
     if( globalPatterns.count( upperName ) > 0 )
         return true;

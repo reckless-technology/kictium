@@ -66,10 +66,9 @@ public:
 
         switch( aError.GetSeverity() )
         {
-        case RPT_SEVERITY_ERROR:   artId = wxART_ERROR;       break;
-        case RPT_SEVERITY_INFO:    artId = wxART_INFORMATION; break;
-        default:
-            break;
+        case RPT_SEVERITY_ERROR: artId = wxART_ERROR; break;
+        case RPT_SEVERITY_INFO: artId = wxART_INFORMATION; break;
+        default: break;
         }
 
         wxStaticBitmap* icon = new wxStaticBitmap(
@@ -110,11 +109,11 @@ public:
             wxWindow* paneWin = pane->GetPane();
             paneWin->SetBackgroundColour( bg );
             const wxString& text = aError.GetDebugText();
-            int paneHeight = GetCharHeight() * ( 2 + text.Freq( '\n' ) );
+            int             paneHeight = GetCharHeight() * ( 2 + text.Freq( '\n' ) );
 
-            wxTextCtrl* debugText = new wxTextCtrl( paneWin, wxID_ANY, text, wxDefaultPosition,
-                                                    FromDIP( wxSize( -1, paneHeight ) ),
-                                                    wxTE_MULTILINE | wxTE_READONLY | wxTE_DONTWRAP );
+            wxTextCtrl* debugText =
+                    new wxTextCtrl( paneWin, wxID_ANY, text, wxDefaultPosition, FromDIP( wxSize( -1, paneHeight ) ),
+                                    wxTE_MULTILINE | wxTE_READONLY | wxTE_DONTWRAP );
 
             wxFont monoFont = debugText->GetFont();
             monoFont.SetFamily( wxFONTFAMILY_TELETYPE );
@@ -206,7 +205,7 @@ public:
         if( wrapWidth < 100 )
             wrapWidth = FromDIP( 580 );
         else
-            wrapWidth -= FromDIP( 40 );  // Card borders/margins + severity icon + padding
+            wrapWidth -= FromDIP( 40 ); // Card borders/margins + severity icon + padding
 
         auto messages = m_statusBar->GetWarningMessages();
 
@@ -280,11 +279,11 @@ KISTATUSBAR::KISTATUSBAR( int aNumberFields, wxWindow* parent, wxWindowID id, ST
     if( showNotification )
         extraFields++;
 
-    m_backgroundTxt = new wxStaticText( this, wxID_ANY, wxT( "" ), wxDefaultPosition,
-                                        wxDefaultSize, wxALIGN_RIGHT | wxST_NO_AUTORESIZE );
+    m_backgroundTxt = new wxStaticText( this, wxID_ANY, wxT( "" ), wxDefaultPosition, wxDefaultSize,
+                                        wxALIGN_RIGHT | wxST_NO_AUTORESIZE );
 
-    m_backgroundProgressBar = new wxGauge( this, wxID_ANY, 100, wxDefaultPosition, wxDefaultSize,
-                                           wxGA_HORIZONTAL | wxGA_SMOOTH );
+    m_backgroundProgressBar =
+            new wxGauge( this, wxID_ANY, 100, wxDefaultPosition, wxDefaultSize, wxGA_HORIZONTAL | wxGA_SMOOTH );
 
     if( showCancel )
     {
@@ -293,8 +292,8 @@ KISTATUSBAR::KISTATUSBAR( int aNumberFields, wxWindow* parent, wxWindowID id, ST
 
     if( showNotification )
     {
-        m_notificationsButton = new BITMAP_BUTTON( this, wxID_ANY, wxNullBitmap, wxDefaultPosition,
-                                                   wxDefaultSize, wxBU_EXACTFIT );
+        m_notificationsButton =
+                new BITMAP_BUTTON( this, wxID_ANY, wxNullBitmap, wxDefaultPosition, wxDefaultSize, wxBU_EXACTFIT );
 
         m_notificationsButton->SetPadding( 0 );
         m_notificationsButton->SetBitmap( KiBitmapBundle( BITMAPS::notifications ) );
@@ -306,8 +305,8 @@ KISTATUSBAR::KISTATUSBAR( int aNumberFields, wxWindow* parent, wxWindowID id, ST
 
     if( showWarning )
     {
-        m_warningButton = new BITMAP_BUTTON( this, wxID_ANY, wxNullBitmap, wxDefaultPosition,
-                                             wxDefaultSize, wxBU_EXACTFIT );
+        m_warningButton =
+                new BITMAP_BUTTON( this, wxID_ANY, wxNullBitmap, wxDefaultPosition, wxDefaultSize, wxBU_EXACTFIT );
 
         m_warningButton->SetPadding( 0 );
         m_warningButton->SetBitmap( KiBitmapBundle( BITMAPS::small_warning ) );
@@ -351,8 +350,7 @@ KISTATUSBAR::~KISTATUSBAR()
     CloseWarningList();
 
     Unbind( wxEVT_SIZE, &KISTATUSBAR::onSize, this );
-    m_backgroundProgressBar->Unbind( wxEVT_LEFT_UP, &KISTATUSBAR::onBackgroundProgressClick,
-                                     this );
+    m_backgroundProgressBar->Unbind( wxEVT_LEFT_UP, &KISTATUSBAR::onBackgroundProgressClick, this );
 }
 
 
@@ -398,7 +396,7 @@ void KISTATUSBAR::layoutControls()
     constexpr int padding = 5;
 
     wxRect r;
-    int sbField = m_normalFieldsCount + *fieldIndex( FIELD::BGJOB_LABEL );
+    int    sbField = m_normalFieldsCount + *fieldIndex( FIELD::BGJOB_LABEL );
 
     if( sbField >= 0 && sbField < GetFieldsCount() )
     {
@@ -420,10 +418,10 @@ void KISTATUSBAR::layoutControls()
     if( sbField >= 0 && sbField < GetFieldsCount() )
     {
         GetFieldRect( m_normalFieldsCount + *fieldIndex( FIELD::BGJOB_GAUGE ), r );
-        int x = r.GetLeft();
-        int y = r.GetTop();
-        int w = r.GetWidth();
-        int h = r.GetHeight();
+        int    x = r.GetLeft();
+        int    y = r.GetTop();
+        int    w = r.GetWidth();
+        int    h = r.GetHeight();
         wxSize buttonSize( 0, 0 );
 
         if( m_backgroundStopButton )
@@ -461,9 +459,9 @@ void KISTATUSBAR::layoutControls()
         if( sbField >= 0 && sbField < GetFieldsCount() )
         {
             GetFieldRect( m_normalFieldsCount + *fieldIndex( FIELD::WARNING ), r );
-            int x = r.GetLeft();
-            int y = r.GetTop();
-            int h = r.GetHeight();
+            int    x = r.GetLeft();
+            int    y = r.GetTop();
+            int    h = r.GetHeight();
             wxSize buttonSize = m_warningButton->GetEffectiveMinSize();
             m_warningButton->SetPosition( { x, y } );
             m_warningButton->SetSize( buttonSize.GetWidth() + 6, h );
@@ -600,7 +598,7 @@ void KISTATUSBAR::updateBackgroundText()
     if( !text.empty() && r.GetWidth() > 4 )
     {
         wxClientDC dc( this );
-        int margin = KIUI::GetTextSize( wxT( "XX" ), this ).x;
+        int        margin = KIUI::GetTextSize( wxT( "XX" ), this ).x;
         text = wxControl::Ellipsize( text, dc, wxELLIPSIZE_END, std::max( 0, r.GetWidth() - margin ) );
     }
 
@@ -634,7 +632,7 @@ void KISTATUSBAR::AddWarningMessages( const wxString& aSource, const wxString& a
         {
             KI_ERROR msg;
             msg.SetTitle( tokenizer.GetNextToken() );
-            msg.SetSeverity( RPT_SEVERITY_WARNING );  // Default to warning for font substitutions
+            msg.SetSeverity( RPT_SEVERITY_WARNING ); // Default to warning for font substitutions
             m_warningMessages[aSource].push_back( msg );
         }
     }
@@ -645,8 +643,7 @@ void KISTATUSBAR::AddWarningMessages( const wxString& aSource, const wxString& a
 
 void KISTATUSBAR::AddWarningMessages( const wxString& aSource, const std::vector<KI_ERROR>& aMessages )
 {
-    wxLogTrace( traceLibraries, "KISTATUSBAR::AddWarningMessages: this=%p, count=%zu",
-                this, aMessages.size() );
+    wxLogTrace( traceLibraries, "KISTATUSBAR::AddWarningMessages: this=%p, count=%zu", this, aMessages.size() );
 
     if( aMessages.empty() )
         return;
@@ -665,7 +662,11 @@ void KISTATUSBAR::AddWarningMessages( const wxString& aSource, const std::vector
 
     // Update UI on main thread
     wxLogTrace( traceLibraries, "  -> calling CallAfter for updateWarningUI" );
-    CallAfter( [this]() { updateWarningUI(); } );
+    CallAfter(
+            [this]()
+            {
+                updateWarningUI();
+            } );
 }
 
 
@@ -694,8 +695,7 @@ std::map<wxString, std::vector<KI_ERROR>> KISTATUSBAR::GetWarningMessages() cons
 
 void KISTATUSBAR::updateWarningUI()
 {
-    wxLogTrace( traceLibraries, "KISTATUSBAR::updateWarningUI: this=%p, m_warningButton=%p",
-                this, m_warningButton );
+    wxLogTrace( traceLibraries, "KISTATUSBAR::updateWarningUI: this=%p, m_warningButton=%p", this, m_warningButton );
 
     if( !m_warningButton )
     {
@@ -713,8 +713,8 @@ void KISTATUSBAR::updateWarningUI()
             messageCount += messages.size();
     }
 
-    wxLogTrace( traceLibraries, "  -> message count=%zu, showing button=%s",
-                messageCount, messageCount > 0 ? "true" : "false" );
+    wxLogTrace( traceLibraries, "  -> message count=%zu, showing button=%s", messageCount,
+                messageCount > 0 ? "true" : "false" );
 
     m_warningButton->Show( messageCount > 0 );
     m_warningButton->SetShowBadge( messageCount > 0 );
@@ -725,9 +725,7 @@ void KISTATUSBAR::updateWarningUI()
         m_warningButton->SetToolTip( wxString::Format( _( "View %zu message(s)" ), messageCount ) );
 
         // Show count badge on the warning button
-        wxString badgeText = messageCount > 99
-                ? wxString( "99+" )
-                : wxString::Format( wxS( "%zu" ), messageCount );
+        wxString badgeText = messageCount > 99 ? wxString( "99+" ) : wxString::Format( wxS( "%zu" ), messageCount );
         m_warningButton->SetBadgeText( badgeText );
 
         wxLogTrace( traceLibraries, "  -> badge set to '%s'", badgeText );
@@ -759,7 +757,7 @@ void KISTATUSBAR::ClearWarningMessages( const wxString& aSource )
         if( aSource.IsEmpty() )
             m_warningMessages.clear();
         else if( auto it = m_warningMessages.find( aSource ); it != m_warningMessages.end() )
-                m_warningMessages.erase( it );
+            m_warningMessages.erase( it );
     }
 
     updateWarningUI();
@@ -803,13 +801,12 @@ void KISTATUSBAR::CloseWarningList()
 }
 
 
-
 std::optional<int> KISTATUSBAR::fieldIndex( FIELD aField ) const
 {
     switch( aField )
     {
-    case FIELD::BGJOB_LABEL:  return 0;
-    case FIELD::BGJOB_GAUGE:  return 1;
+    case FIELD::BGJOB_LABEL: return 0;
+    case FIELD::BGJOB_GAUGE: return 1;
     case FIELD::BGJOB_CANCEL:
     {
         if( m_styleFlags & CANCEL_BUTTON )

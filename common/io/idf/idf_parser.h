@@ -84,8 +84,8 @@ public:
      * @param aZoff is the board offset of this outline as per IDFv3 specification.
      * @param aAoff is the rotational offset of this outline in relation to its parent.
      */
-    IDF3_COMP_OUTLINE_DATA( IDF3_COMPONENT* aParent, IDF3_COMP_OUTLINE* aOutline,
-                            double aXoff, double aYoff, double aZoff, double aAngleOff );
+    IDF3_COMP_OUTLINE_DATA( IDF3_COMPONENT* aParent, IDF3_COMP_OUTLINE* aOutline, double aXoff, double aYoff,
+                            double aZoff, double aAngleOff );
 
     ~IDF3_COMP_OUTLINE_DATA();
 
@@ -131,18 +131,11 @@ public:
      *
      * @return the outline for this component.
      */
-    IDF3_COMP_OUTLINE* GetOutline( void )
-    {
-        return outline;
-    }
+    IDF3_COMP_OUTLINE* GetOutline( void ) { return outline; }
 
-    const std::string& GetError( void )
-    {
-        return errormsg;
-    }
+    const std::string& GetError( void ) { return errormsg; }
 
 private:
-
 #ifndef DISABLE_IDF_OWNERSHIP
     bool checkOwnership( int aSourceLine, const char* aSourceFunc );
 #endif
@@ -160,9 +153,8 @@ private:
      * data was encountered or an error occurred. if an error occurred then
      * an exception is thrown.
      */
-    bool readPlaceData( std::istream &aBoardFile, IDF3::FILE_STATE& aBoardState,
-                        IDF3_BOARD *aBoard, IDF3::IDF_VERSION aIdfVersion,
-                        bool aNoSubstituteOutlines );
+    bool readPlaceData( std::istream& aBoardFile, IDF3::FILE_STATE& aBoardState, IDF3_BOARD* aBoard,
+                        IDF3::IDF_VERSION aIdfVersion, bool aNoSubstituteOutlines );
 
     /**
      * Write RECORD 2 and RECORD 3 of a PLACEMENT section as per IDFv3 specification.
@@ -177,20 +169,19 @@ private:
      * @return true if data was successfully written, otherwise false.
      */
     void writePlaceData( std::ostream& aBoardFile, double aXpos, double aYpos, double aAngle,
-                         const std::string& aRefDes, IDF3::IDF_PLACEMENT aPlacement,
-                         IDF3::IDF_LAYER aSide );
+                         const std::string& aRefDes, IDF3::IDF_PLACEMENT aPlacement, IDF3::IDF_LAYER aSide );
 
     friend class IDF3_BOARD;
     friend class IDF3_COMPONENT;
 
-    double xoff;    // X offset from KiCad or X placement from IDF file
-    double yoff;    // Y offset from KiCad or Y placement from IDF file
-    double zoff;    // height offset (specified in IDFv3 spec, corresponds to KiCad Z offset)
-    double aoff;    // angular offset from KiCad or Rotation Angle from IDF file
+    double      xoff; // X offset from KiCad or X placement from IDF file
+    double      yoff; // Y offset from KiCad or Y placement from IDF file
+    double      zoff; // height offset (specified in IDFv3 spec, corresponds to KiCad Z offset)
+    double      aoff; // angular offset from KiCad or Rotation Angle from IDF file
     std::string errormsg;
 
     IDF3_COMP_OUTLINE* outline; // component outline to use
-    IDF3_COMPONENT* parent;     // associated component
+    IDF3_COMPONENT*    parent;  // associated component
 };
 
 
@@ -252,10 +243,8 @@ public:
      * @param aOwner owning CAD system (ECAD, MCAD, UNOWNED).
      * @return the newly created drill entry or NULL.
      */
-    IDF_DRILL_DATA* AddDrill( double aDia, double aXpos, double aYpos,
-                              IDF3::KEY_PLATING aPlating,
-                              const std::string& aHoleType,
-                              IDF3::KEY_OWNER aOwner );
+    IDF_DRILL_DATA* AddDrill( double aDia, double aXpos, double aYpos, IDF3::KEY_PLATING aPlating,
+                              const std::string& aHoleType, IDF3::KEY_OWNER aOwner );
 
     /**
      * Add the given drill entry to the component and returns the pointer to indicate success.
@@ -332,7 +321,7 @@ public:
     /**
      * @return the internal list of outline data.
      */
-    const std::list< IDF3_COMP_OUTLINE_DATA* >* GetOutlinesData( void );
+    const std::list<IDF3_COMP_OUTLINE_DATA*>* GetOutlinesData( void );
 
     /**
      * Retrieve the internal position parameters and returns true if the
@@ -373,10 +362,7 @@ public:
      */
     bool SetPlacement( IDF3::IDF_PLACEMENT aPlacementValue );
 
-    const std::string& GetError( void )
-    {
-        return errormsg;
-    }
+    const std::string& GetError( void ) { return errormsg; }
 
 private:
     friend class IDF3_BOARD;
@@ -401,16 +387,16 @@ private:
     bool checkOwnership( int aSourceLine, const char* aSourceFunc );
 #endif
 
-    std::list< IDF3_COMP_OUTLINE_DATA* > components;
-    std::list< IDF_DRILL_DATA* > drills;
+    std::list<IDF3_COMP_OUTLINE_DATA*> components;
+    std::list<IDF_DRILL_DATA*>         drills;
 
-    double xpos;
-    double ypos;
-    double angle;
+    double              xpos;
+    double              ypos;
+    double              angle;
     IDF3::IDF_PLACEMENT placement;
-    IDF3::IDF_LAYER     layer;          // [TOP/BOTTOM ONLY as per IDF spec]
-    bool                hasPosition;    ///< True after SetPosition is called once
-    std::string         refdes;         ///< Reference Description (MUST BE UNIQUE)
+    IDF3::IDF_LAYER     layer;       // [TOP/BOTTOM ONLY as per IDF spec]
+    bool                hasPosition; ///< True after SetPosition is called once
+    std::string         refdes;      ///< Reference Description (MUST BE UNIQUE)
     IDF3_BOARD*         parent;
     std::string         errormsg;
 };
@@ -433,41 +419,41 @@ public:
 
     const std::string& GetNewRefDes( void );
 
-    void SetBoardName( const std::string& aBoardName ) { m_boardName = aBoardName; }
+    void               SetBoardName( const std::string& aBoardName ) { m_boardName = aBoardName; }
     const std::string& GetBoardName( void ) const { return m_boardName; }
 
-    bool SetBoardThickness( double aBoardThickness );
+    bool   SetBoardThickness( double aBoardThickness );
     double GetBoardThickness( void );
 
     bool ReadFile( const wxString& aFullFileName, bool aNoSubstituteOutlines = false );
     bool WriteFile( const wxString& aFullFileName, IDF3::IDF_UNIT aUnits, REPORTER* aReporter = nullptr );
 
     const std::string& GetIDFSource( void ) const { return m_idfSource; }
-    void  SetIDFSource( const std::string& aIDFSource) { m_idfSource = aIDFSource; }
+    void               SetIDFSource( const std::string& aIDFSource ) { m_idfSource = aIDFSource; }
 
     const std::string& GetBoardSource( void ) const { return m_brdSource; }
     const std::string& GetLibrarySource( void ) const { return m_libSource; }
     const std::string& GetBoardDate( void ) const { return m_brdDate; }
     const std::string& GetLibraryDate( void ) const { return m_libDate; }
 
-    int   GetBoardVersion( void ) const { return m_brdFileVersion; }
-    bool  SetBoardVersion( int aVersion );
-    int   GetLibraryVersion( void ) const { return m_libFileVersion; }
-    bool  SetLibraryVersion( int aVersion );
+    int  GetBoardVersion( void ) const { return m_brdFileVersion; }
+    bool SetBoardVersion( int aVersion );
+    int  GetLibraryVersion( void ) const { return m_libFileVersion; }
+    bool SetLibraryVersion( int aVersion );
 
     double GetUserScale( void ) const { return m_userScale; }
-    bool SetUserScale( double aScaleFactor );
+    bool   SetUserScale( double aScaleFactor );
 
-    int GetUserPrecision( void ) const { return m_userPrec; }
+    int  GetUserPrecision( void ) const { return m_userPrec; }
     bool SetUserPrecision( int aPrecision );
 
     void GetUserOffset( double& aXoff, double& aYoff );
     void SetUserOffset( double aXoff, double aYoff );
 
-    bool AddBoardOutline( IDF_OUTLINE* aOutline );
-    bool DelBoardOutline( IDF_OUTLINE* aOutline );
-    bool DelBoardOutline( size_t aIndex );
-    size_t GetBoardOutlinesSize( void );
+    bool           AddBoardOutline( IDF_OUTLINE* aOutline );
+    bool           DelBoardOutline( IDF_OUTLINE* aOutline );
+    bool           DelBoardOutline( size_t aIndex );
+    size_t         GetBoardOutlinesSize( void );
     BOARD_OUTLINE* GetBoardOutline( void ) { return &m_boardOutline; }
 
     // Operations for OTHER OUTLINES
@@ -529,15 +515,10 @@ public:
     // bool DelGroupOutline( int aIndex )
     // bool DelGroupOutline( GROUP_OUTLINE* aGroupOutline )
 
-    std::list<IDF_DRILL_DATA*>& GetBoardDrills( void )
-    {
-        return m_drills;
-    }
+    std::list<IDF_DRILL_DATA*>& GetBoardDrills( void ) { return m_drills; }
 
-    IDF_DRILL_DATA* AddBoardDrill( double aDia, double aXpos, double aYpos,
-                                   IDF3::KEY_PLATING aPlating,
-                                   const std::string& aHoleType,
-                                   IDF3::KEY_OWNER aOwner );
+    IDF_DRILL_DATA* AddBoardDrill( double aDia, double aXpos, double aYpos, IDF3::KEY_PLATING aPlating,
+                                   const std::string& aHoleType, IDF3::KEY_OWNER aOwner );
 
     IDF_DRILL_DATA* AddDrill( IDF_DRILL_DATA* aDrilledHole );
 
@@ -548,12 +529,12 @@ public:
     // provide for such an association.
     bool AddSlot( double aWidth, double aLength, double aOrientation, double aX, double aY );
 
-    bool AddComponent( IDF3_COMPONENT* aComponent );
-    bool DelComponent( IDF3_COMPONENT* aComponent );
-    bool DelComponent( size_t aIndex );
-    size_t GetComponentsSize( void );
-    std::map< std::string, IDF3_COMPONENT* >* GetComponents( void );
-    IDF3_COMPONENT* FindComponent( const std::string& aRefDes );
+    bool                                    AddComponent( IDF3_COMPONENT* aComponent );
+    bool                                    DelComponent( IDF3_COMPONENT* aComponent );
+    bool                                    DelComponent( size_t aIndex );
+    size_t                                  GetComponentsSize( void );
+    std::map<std::string, IDF3_COMPONENT*>* GetComponents( void );
+    IDF3_COMPONENT*                         FindComponent( const std::string& aRefDes );
 
     // Return a pointer to a component outline object or NULL if the object doesn't exist.
     IDF3_COMP_OUTLINE* GetComponentOutline( const wxString& aFullFileName );
@@ -565,32 +546,24 @@ public:
     // GEOM_PART; if no such outline exists, create one, register it, and
     // return it. The component class, unit, and height must be set by the
     // caller; the outline has no file backing.
-    IDF3_COMP_OUTLINE* GetComponentOutline( const std::string& aGeomName,
-                                            const std::string& aPartName );
+    IDF3_COMP_OUTLINE* GetComponentOutline( const std::string& aGeomName, const std::string& aPartName );
 
     // returns a pointer to the outline "NOGEOM NOPART" which is substituted
     // whenever a true outline cannot be found or is defective
-    IDF3_COMP_OUTLINE* GetInvalidOutline( const std::string& aGeomName,
-                                          const std::string& aPartName );
+    IDF3_COMP_OUTLINE* GetInvalidOutline( const std::string& aGeomName, const std::string& aPartName );
 
     // clears all data
     void Clear( void );
 
     // return error string
-    const std::string& GetError( void )
-    {
-        return m_errormsg;
-    }
+    const std::string& GetError( void ) { return m_errormsg; }
 
 private:
     // Set the unit; this can only be done internally upon reading a file or saving.
     bool setUnit( IDF3::IDF_UNIT aUnit, bool convert = false );
 
-    IDF_DRILL_DATA* addCompDrill( double aDia, double aXpos, double aYpos,
-                                  IDF3::KEY_PLATING aPlating,
-                                  const std::string& aHoleType,
-                                  IDF3::KEY_OWNER aOwner,
-                                  const std::string& aRefDes );
+    IDF_DRILL_DATA* addCompDrill( double aDia, double aXpos, double aYpos, IDF3::KEY_PLATING aPlating,
+                                  const std::string& aHoleType, IDF3::KEY_OWNER aOwner, const std::string& aRefDes );
 
     IDF_DRILL_DATA* addCompDrill( IDF_DRILL_DATA* aDrilledHole );
 
@@ -603,8 +576,7 @@ private:
     void readBrdNotes( std::istream& aBoardFile, IDF3::FILE_STATE& aBoardState );
 
     // read the component placement section
-    void readBrdPlacement( std::istream& aBoardFile, IDF3::FILE_STATE& aBoardState,
-                           bool aNoSubstituteOutlines );
+    void readBrdPlacement( std::istream& aBoardFile, IDF3::FILE_STATE& aBoardState, bool aNoSubstituteOutlines );
 
     // read the board HEADER
     void readBrdHeader( std::istream& aBoardFile, IDF3::FILE_STATE& aBoardState );
@@ -612,8 +584,7 @@ private:
     // read individual board sections; pay attention to IDFv3 section specifications
     // exception thrown on unrecoverable errors. state flag set to FILE_PLACEMENT
     // upon reading the PLACEMENT file; according to IDFv3 this is the final section
-    void readBrdSection( std::istream& aBoardFile, IDF3::FILE_STATE& aBoardState,
-                         bool aNoSubstituteOutlines );
+    void readBrdSection( std::istream& aBoardFile, IDF3::FILE_STATE& aBoardState, bool aNoSubstituteOutlines );
     // read the board file data
     void readBoardFile( const std::string& aFileName, bool aNoSubstituteOutlines );
 
@@ -636,49 +607,49 @@ private:
     bool checkComponentOwnership( int aSourceLine, const char* aSourceFunc, IDF3_COMPONENT* aComponent );
 #endif
 
-    std::map<std::string, std::string>         m_uidFileList;        // map of files opened and UIDs
-    std::list<std::string>                     m_uidLibList;         // list of UIDs read from a library file
+    std::map<std::string, std::string> m_uidFileList; // map of files opened and UIDs
+    std::list<std::string>             m_uidLibList;  // list of UIDs read from a library file
 
     // string for passing error messages to user
-    std::string                                m_errormsg;
-    std::list< IDF_NOTE*>                      m_notes;              // IDF notes
-    std::list<std::string>                     m_noteComments;       // comment list for NOTES section
-    std::list<std::string>                     m_drillComments;      // comment list for DRILL section
-    std::list<std::string>                     m_placeComments;      // comment list for PLACEMENT section
-    std::list<IDF_DRILL_DATA*>                 m_drills;
-    std::map<std::string, IDF3_COMPONENT*>     m_components;         // drill and placement data for components
-    std::map<std::string, IDF3_COMP_OUTLINE*>  m_componentOutlines;  // component outlines (data for library file).
+    std::string                               m_errormsg;
+    std::list<IDF_NOTE*>                      m_notes;         // IDF notes
+    std::list<std::string>                    m_noteComments;  // comment list for NOTES section
+    std::list<std::string>                    m_drillComments; // comment list for DRILL section
+    std::list<std::string>                    m_placeComments; // comment list for PLACEMENT section
+    std::list<IDF_DRILL_DATA*>                m_drills;
+    std::map<std::string, IDF3_COMPONENT*>    m_components;        // drill and placement data for components
+    std::map<std::string, IDF3_COMP_OUTLINE*> m_componentOutlines; // component outlines (data for library file).
 
-    std::string          m_boardName;
-    IDF3::CAD_TYPE       m_cadType;
-    IDF3::IDF_UNIT       m_unit;
-    IDF3::IDF_VERSION    m_idfVer;             // IDF version of Board or Library
+    std::string       m_boardName;
+    IDF3::CAD_TYPE    m_cadType;
+    IDF3::IDF_UNIT    m_unit;
+    IDF3::IDF_VERSION m_idfVer; // IDF version of Board or Library
 
-    int                  m_refDesCounter;      // counter for automatically numbered NOREFDES items
-    std::string          m_refDesString;
+    int         m_refDesCounter; // counter for automatically numbered NOREFDES items
+    std::string m_refDesString;
 
-    std::string          m_idfSource;          // SOURCE string to use when writing BOARD and LIBRARY headers
-    std::string          m_brdSource;          // SOURCE string as retrieved from a BOARD file
-    std::string          m_libSource;          // SOURCE string as retrieved from a LIBRARY file
-    std::string          m_brdDate;            // DATE string from BOARD file
-    std::string          m_libDate;            // DATE string from LIBRARY file
-    int                  m_brdFileVersion;     // File Version from BOARD file
-    int                  m_libFileVersion;     // File Version from LIBRARY file
+    std::string m_idfSource;      // SOURCE string to use when writing BOARD and LIBRARY headers
+    std::string m_brdSource;      // SOURCE string as retrieved from a BOARD file
+    std::string m_libSource;      // SOURCE string as retrieved from a LIBRARY file
+    std::string m_brdDate;        // DATE string from BOARD file
+    std::string m_libDate;        // DATE string from LIBRARY file
+    int         m_brdFileVersion; // File Version from BOARD file
+    int         m_libFileVersion; // File Version from LIBRARY file
 
-    int                  m_userPrec;           // user may store any integer here
-    double               m_userScale;          // user may store a scale for translating to arbitrary units
-    double               m_userXoff;           // user may specify an arbitrary X/Y offset
-    double               m_userYoff;
+    int    m_userPrec;  // user may store any integer here
+    double m_userScale; // user may store a scale for translating to arbitrary units
+    double m_userXoff;  // user may specify an arbitrary X/Y offset
+    double m_userYoff;
 
-    BOARD_OUTLINE                              m_boardOutline;          // main board outline and cutouts
-    std::map<std::string, OTHER_OUTLINE*>      m_otherOutlines;         // OTHER outlines
-    std::list<ROUTE_OUTLINE*>                  m_routeOutlines;         // ROUTE outlines
-    std::list<PLACE_OUTLINE*>                  m_placeOutlines;         // PLACEMENT outlines
-    std::multimap<std::string, GROUP_OUTLINE*> m_groupOutlines;         // PLACEMENT GROUP outlines
+    BOARD_OUTLINE                              m_boardOutline;  // main board outline and cutouts
+    std::map<std::string, OTHER_OUTLINE*>      m_otherOutlines; // OTHER outlines
+    std::list<ROUTE_OUTLINE*>                  m_routeOutlines; // ROUTE outlines
+    std::list<PLACE_OUTLINE*>                  m_placeOutlines; // PLACEMENT outlines
+    std::multimap<std::string, GROUP_OUTLINE*> m_groupOutlines; // PLACEMENT GROUP outlines
 
-    std::list<ROUTE_KO_OUTLINE*>               m_routeKeepoutOutlines;  // ROUTE KEEPOUT outlines
-    std::list<VIA_KO_OUTLINE*>                 m_viaKeepoutOutlines;    // VIA KEEPOUT outlines
-    std::list<PLACE_KO_OUTLINE*>               m_placeKeepoutOutlines;  // PLACE KEEPOUT outlines
+    std::list<ROUTE_KO_OUTLINE*> m_routeKeepoutOutlines; // ROUTE KEEPOUT outlines
+    std::list<VIA_KO_OUTLINE*>   m_viaKeepoutOutlines;   // VIA KEEPOUT outlines
+    std::list<PLACE_KO_OUTLINE*> m_placeKeepoutOutlines; // PLACE KEEPOUT outlines
 };
 
 #endif // IDF_PARSER_H

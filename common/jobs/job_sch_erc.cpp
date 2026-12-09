@@ -23,7 +23,7 @@
 #include <i18n_utility.h>
 
 JOB_SCH_ERC::JOB_SCH_ERC() :
-    JOB_RC( "erc" )
+        JOB_RC( "erc" )
 {
 }
 

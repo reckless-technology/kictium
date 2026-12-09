@@ -40,9 +40,8 @@ using namespace std::placeholders;
 
 GERBVIEW_DRAW_PANEL_GAL::GERBVIEW_DRAW_PANEL_GAL( wxWindow* aParentWindow, wxWindowID aWindowId,
                                                   const wxPoint& aPosition, const wxSize& aSize,
-                                                  KIGFX::GAL_DISPLAY_OPTIONS& aOptions,
-                                                  GAL_TYPE aGalType ) :
-EDA_DRAW_PANEL_GAL( aParentWindow, aWindowId, aPosition, aSize, aOptions, aGalType )
+                                                  KIGFX::GAL_DISPLAY_OPTIONS& aOptions, GAL_TYPE aGalType ) :
+        EDA_DRAW_PANEL_GAL( aParentWindow, aWindowId, aPosition, aSize, aOptions, aGalType )
 {
     m_view = new KIGFX::VIEW();
     m_view->SetGAL( m_gal );
@@ -91,7 +90,7 @@ void GERBVIEW_DRAW_PANEL_GAL::SetHighContrastLayer( int aLayer )
 }
 
 
-void GERBVIEW_DRAW_PANEL_GAL::GetMsgPanelInfo( EDA_DRAW_FRAME* aFrame [[maybe_unused]],
+void GERBVIEW_DRAW_PANEL_GAL::GetMsgPanelInfo( EDA_DRAW_FRAME*              aFrame [[maybe_unused]],
                                                std::vector<MSG_PANEL_ITEM>& aList [[maybe_unused]] )
 {
 }
@@ -179,8 +178,7 @@ void GERBVIEW_DRAW_PANEL_GAL::SetTopLayer( int aLayer )
 
     for( int i = 0; i < GERBER_DRAWLAYERS_COUNT; ++i )
     {
-        m_view->SetLayerOrder( GERBER_DCODE_LAYER( GERBER_DRAW_LAYER( i ) ),
-                               GERBER_DRAW_LAYER( 2 * i ) );
+        m_view->SetLayerOrder( GERBER_DCODE_LAYER( GERBER_DRAW_LAYER( i ) ), GERBER_DRAW_LAYER( 2 * i ) );
         m_view->SetLayerOrder( GERBER_DRAW_LAYER( i ), GERBER_DRAW_LAYER( ( 2 * i ) + 1 ) );
     }
 

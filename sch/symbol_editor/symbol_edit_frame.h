@@ -59,10 +59,10 @@ class API_HANDLER_SYMBOL;
  */
 enum class SAVE_LIBRARY_AS
 {
-    ORIGINAL,              ///< Save to the original symbol library format.
-    NEW,                   ///< Save to a new library in the original symbol library format.
-    PACKED,                ///< Save an unpacked symbol library to the packed format.
-    UNPACKED               ///< Save a packed symbol library to the unpacked format.
+    ORIGINAL, ///< Save to the original symbol library format.
+    NEW,      ///< Save to a new library in the original symbol library format.
+    PACKED,   ///< Save an unpacked symbol library to the packed format.
+    UNPACKED  ///< Save a packed symbol library to the unpacked format.
 };
 
 
@@ -144,8 +144,7 @@ public:
      * save. A chained schematic edit finds the tree already auto-hidden and keeps the pending
      * restore; a tree hidden by an explicit user toggle carries no pending restore.
      */
-    static bool libTreeAutoHiddenForSchematicEdit( bool aWasFromSchematic, bool aRestorePending,
-                                                   bool aTreeShownNow );
+    static bool libTreeAutoHiddenForSchematicEdit( bool aWasFromSchematic, bool aRestorePending, bool aTreeShownNow );
 
     /**
      * Return the LIB_ID of the library or symbol selected in the symbol tree.
@@ -274,10 +273,7 @@ public:
     void LoadSettings( APP_SETTINGS_BASE* aCfg ) override;
     void SaveSettings( APP_SETTINGS_BASE* aCfg ) override;
 
-    SYMBOL_EDITOR_SETTINGS* GetSettings() const
-    {
-        return m_settings;
-    }
+    SYMBOL_EDITOR_SETTINGS* GetSettings() const { return m_settings; }
 
     APP_SETTINGS_BASE* config() const override;
 
@@ -301,7 +297,7 @@ public:
      */
     void OnModify() override;
 
-    int GetUnit() const { return m_unit; }
+    int  GetUnit() const { return m_unit; }
     void SetUnit( int aUnit );
 
     int  GetBodyStyle() const { return m_bodyStyle; }
@@ -316,15 +312,9 @@ public:
     bool GetShowInvisibleFields();
     bool GetShowInvisiblePins();
 
-    void ClearMsgPanel() override
-    {
-        UpdateSymbolMsgPanelInfo();
-    }
+    void ClearMsgPanel() override { UpdateSymbolMsgPanelInfo(); }
 
-    void UpdateMsgPanel() override
-    {
-        UpdateSymbolMsgPanelInfo();
-    }
+    void UpdateMsgPanel() override { UpdateSymbolMsgPanelInfo(); }
 
     /**
      * Update the main window title bar with the current library name and read only status
@@ -437,8 +427,7 @@ public:
 
     void RebuildView();
 
-    void UpdateItem( EDA_ITEM* aItem, bool isAddOrDelete = false,
-                     bool aUpdateRtree = false ) override;
+    void UpdateItem( EDA_ITEM* aItem, bool isAddOrDelete = false, bool aUpdateRtree = false ) override;
 
     /**
      * Rebuild the GAL and redraw the screen.  Call when something went wrong.
@@ -496,10 +485,7 @@ protected:
 
     void doReCreateMenuBar() override;
 
-    PLUGIN_ACTION_SCOPE PluginActionScope() const override
-    {
-        return PLUGIN_ACTION_SCOPE::SYMBOL;
-    }
+    PLUGIN_ACTION_SCOPE PluginActionScope() const override { return PLUGIN_ACTION_SCOPE::SYMBOL; }
 
     void updateSelectionFilterVisbility() override;
 
@@ -525,7 +511,7 @@ private:
      * @param aSaveType is the type library save to perform. @see LIBRARY_SAVE_AS
      * @return True if the library was successfully saved.
      */
-    bool saveLibrary( const wxString& aLibrary,  SAVE_LIBRARY_AS aSaveType = SAVE_LIBRARY_AS::ORIGINAL );
+    bool saveLibrary( const wxString& aLibrary, SAVE_LIBRARY_AS aSaveType = SAVE_LIBRARY_AS::ORIGINAL );
 
     /**
      * Load a symbol from a library, optionally setting the selected unit and body style.
@@ -536,7 +522,7 @@ private:
      * @param aBodyStyle Body style to be selected
      * @return true if the symbol loaded correctly.
      */
-    bool LoadSymbolFromLib( const wxString& aLibName, const wxString& aSymbolName, int aUnit = 0,  int aBodyStyle = 0 );
+    bool LoadSymbolFromLib( const wxString& aLibName, const wxString& aSymbolName, int aUnit = 0, int aBodyStyle = 0 );
 
     /**
      * Create a copy of \a aLibEntry into memory.
@@ -596,8 +582,7 @@ private:
      * @param aScope defines if \a aLibFile is added to the global or project library table.
      * @return true if successful or false if a failure occurs.
      */
-    bool addLibTableEntry( const wxString& aLibFile,
-                           LIBRARY_TABLE_SCOPE aScope = LIBRARY_TABLE_SCOPE::GLOBAL );
+    bool addLibTableEntry( const wxString& aLibFile, LIBRARY_TABLE_SCOPE aScope = LIBRARY_TABLE_SCOPE::GLOBAL );
 
     /**
      * Replace the file path of the symbol library table entry \a aLibNickname with \a aLibFile.
@@ -625,9 +610,8 @@ private:
     /**
      * Open aName from aLib in a tab, creating it when absent, and return the activated context.
      */
-    SYMBOL_EDITOR_TAB_CONTEXT* findOrCreateSymbolTab( const wxString& aLib, const wxString& aName,
-                                                      int aUnit, int aBodyStyle, bool aAsPreview,
-                                                      bool* aWasCreated = nullptr );
+    SYMBOL_EDITOR_TAB_CONTEXT* findOrCreateSymbolTab( const wxString& aLib, const wxString& aName, int aUnit,
+                                                      int aBodyStyle, bool aAsPreview, bool* aWasCreated = nullptr );
 
     /**
      * Find or create the instance tab for a placed schematic symbol and make it active.
@@ -639,8 +623,7 @@ private:
      */
     SYMBOL_EDITOR_TAB_CONTEXT* findOrCreateSymbolInstanceTab( LIB_SYMBOL* aSymbol, SCH_SCREEN* aScreen,
                                                               const KIID&     aSchematicSymbolUUID,
-                                                              const wxString& aReference, int aUnit,
-                                                              int aBodyStyle );
+                                                              const wxString& aReference, int aUnit, int aBodyStyle );
 
     /**
      * Open a new tab over a transient working symbol and screen and make it active.
@@ -735,16 +718,16 @@ private:
 public:
 private:
     /// Helper screen used when no symbol is loaded
-    SCH_SCREEN*         m_dummyScreen;
+    SCH_SCREEN* m_dummyScreen;
 
-    LIB_SYMBOL*         m_symbol;                // a symbol I own, it is not in any library, but a copy could be.
-    wxComboBox*         m_unitSelectBox;         // a ComboBox to select a unit to edit (if the
-                                                 //   symbol has multiple units)
-    wxComboBox*         m_bodyStyleSelectBox;    // a ComboBox to select a body style to edit (if the symbol has
-                                                 //   multiple body styles)
-    SYMBOL_TREE_PANE*           m_treePane;      // symbol search tree widget
-    LIB_SYMBOL_LIBRARY_MANAGER* m_libMgr;        // manager taking care of temporary modifications
-    SYMBOL_EDITOR_SETTINGS*     m_settings;      // Handle to the settings
+    LIB_SYMBOL* m_symbol;                   // a symbol I own, it is not in any library, but a copy could be.
+    wxComboBox* m_unitSelectBox;            // a ComboBox to select a unit to edit (if the
+                                            //   symbol has multiple units)
+    wxComboBox* m_bodyStyleSelectBox;       // a ComboBox to select a body style to edit (if the symbol has
+                                            //   multiple body styles)
+    SYMBOL_TREE_PANE*           m_treePane; // symbol search tree widget
+    LIB_SYMBOL_LIBRARY_MANAGER* m_libMgr;   // manager taking care of temporary modifications
+    SYMBOL_EDITOR_SETTINGS*     m_settings; // Handle to the settings
 
     // Tabbed editing. One context per open symbol, owning a working symbol/screen copy plus its
     // per-tab undo/redo and view/selection snapshot. The active tab lends its objects to the frame
@@ -760,30 +743,30 @@ private:
     /// While true, promptAndCloseSymbolTab() skips the unsaved-changes dialog.
     bool m_silentSymbolTabClose = false;
 
-    LIB_ID                      m_centerItemOnIdle;
+    LIB_ID m_centerItemOnIdle;
 
     /// The unit number to edit and show
-    int         m_unit;
+    int m_unit;
 
     /// Show the normal shape (m_bodyStyle <= 1) or the DeMorgan converted shape (m_bodyStyle > 1)
-    int         m_bodyStyle;
+    int m_bodyStyle;
 
     /// When editing a symbol: only apply new graphic items to the current unit.
-    bool        m_drawSpecificUnit;
+    bool m_drawSpecificUnit;
 
     /// When editing a symbol: only apply new graphic items to the current body style.
-    bool        m_drawSpecificBodyStyle;
+    bool m_drawSpecificBodyStyle;
 
     /// Flag if the symbol being edited was loaded directly from a schematic.
-    bool        m_isSymbolFromSchematic;
+    bool m_isSymbolFromSchematic;
 
     /// True while a schematic-edit auto-hide of the library tree still needs restoring on save.
-    bool        m_libTreeAutoHiddenForSchematicEdit;
+    bool m_libTreeAutoHiddenForSchematicEdit;
 
-    KIID        m_schematicSymbolUUID;
+    KIID m_schematicSymbolUUID;
 
     /// RefDes of the symbol (only valid if symbol was loaded from schematic)
-    wxString    m_reference;
+    wxString m_reference;
 
     // True to force DeMorgan/normal tools selection enabled.
     // They are enabled when the loaded symbol has graphic items for converted shape
@@ -794,11 +777,11 @@ private:
     // yields the event loop, which can dispatch queued UI events (e.g. menu clicks that
     // accumulated while the app was busy).  Without this guard, opening the symbol library
     // table dialog from within an active SyncLibraries call corrupts the library tree.
-    bool        m_syncLibrariesInProgress;
+    bool m_syncLibrariesInProgress;
 
     std::unique_ptr<API_HANDLER_SYMBOL>    m_apiHandler;
     std::unique_ptr<API_HANDLER_COMMON>    m_apiHandlerCommon;
     std::unique_ptr<API_HANDLER_LIBRARIES> m_apiLibrariesHandler;
 };
 
-#endif  // SYMBOL_EDIT_FRAME_H
+#endif // SYMBOL_EDIT_FRAME_H

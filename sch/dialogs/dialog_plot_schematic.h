@@ -81,7 +81,7 @@ private:
     wxString getOutputPath();
 
 private:
-    SCH_EDIT_FRAME*       m_editFrame;
-    UNIT_BINDER           m_defaultLineWidth;
-    JOB_EXPORT_SCH_PLOT*  m_job;
+    SCH_EDIT_FRAME*      m_editFrame;
+    UNIT_BINDER          m_defaultLineWidth;
+    JOB_EXPORT_SCH_PLOT* m_job;
 };

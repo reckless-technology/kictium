@@ -47,8 +47,7 @@ SHAPE_POLY_SET BuildPolyset( const std::vector<SHAPE_LINE_CHAIN>& aOutlines );
  * @param  aCentre    the centre point of both squares (default: origin)
  * @return            a SHAPE_POLY_SET of the desired shape
  */
-SHAPE_POLY_SET BuildHollowSquare(
-        int aOuterSize, int aInnerSize, const VECTOR2I& aCentre = { 0, 0 } );
+SHAPE_POLY_SET BuildHollowSquare( int aOuterSize, int aInnerSize, const VECTOR2I& aCentre = { 0, 0 } );
 
 } // namespace KI_TEST
 

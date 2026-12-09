@@ -31,7 +31,7 @@ public:
     explicit WX_AUI_JSON_SERIALIZER( wxAuiManager& aManager );
 
     nlohmann::json Serialize() const;
-    bool Deserialize( const nlohmann::json& aState ) const;
+    bool           Deserialize( const nlohmann::json& aState ) const;
 
 private:
     [[maybe_unused]] wxAuiManager& m_manager;

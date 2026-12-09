@@ -32,16 +32,16 @@ public:
         NETLIST test;
 
         {
-            std::unique_ptr<NETLIST_READER> netlistReader( NETLIST_READER::GetNetlistReader(
-                                                &golden, GetNetlistPath(), wxEmptyString ) );
+            std::unique_ptr<NETLIST_READER> netlistReader(
+                    NETLIST_READER::GetNetlistReader( &golden, GetNetlistPath(), wxEmptyString ) );
 
             BOOST_ASSERT( netlistReader );
             BOOST_REQUIRE_NO_THROW( netlistReader->LoadNetlist() );
         }
 
         {
-            std::unique_ptr<NETLIST_READER> netlistReader( NETLIST_READER::GetNetlistReader(
-                                                &test, GetNetlistPath( true ), wxEmptyString ) );
+            std::unique_ptr<NETLIST_READER> netlistReader(
+                    NETLIST_READER::GetNetlistReader( &test, GetNetlistPath( true ), wxEmptyString ) );
 
             BOOST_ASSERT( netlistReader );
             BOOST_REQUIRE_NO_THROW( netlistReader->LoadNetlist() );
@@ -53,7 +53,7 @@ public:
         for( unsigned i = 0; i < golden.GetCount(); i++ )
         {
             COMPONENT* goldenComp = golden.GetComponent( i );
-            COMPONENT* refComp    = test.GetComponentByReference( goldenComp->GetReference() );
+            COMPONENT* refComp = test.GetComponentByReference( goldenComp->GetReference() );
 
             // Retrieval by reference
             BOOST_REQUIRE_NE( refComp, nullptr );
@@ -77,7 +77,7 @@ public:
             for( unsigned net = 0; net < goldenComp->GetNetCount(); net++ )
             {
                 const COMPONENT_NET& goldenNet = goldenComp->GetNet( net );
-                const COMPONENT_NET& testNet   = refComp->GetNet( net );
+                const COMPONENT_NET& testNet = refComp->GetNet( net );
 
                 // The video test has a bunch of unconnected RESERVED pins which cause duplicate
                 // auto-generated netnames.  The connectivity algo disambiguates these with "_n"
@@ -93,8 +93,7 @@ public:
             }
 
             // And the resolved component class is the same
-            BOOST_REQUIRE( goldenComp->GetComponentClassNames()
-                           == refComp->GetComponentClassNames() );
+            BOOST_REQUIRE( goldenComp->GetComponentClassNames() == refComp->GetComponentClassNames() );
         }
     }
 };
@@ -135,7 +134,7 @@ BOOST_AUTO_TEST_CASE( ComplexHierarchy )
 
 BOOST_AUTO_TEST_CASE( WeakVectorBusDisambiguation )
 {
-    auto& enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
+    auto&            enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
     SCOPED_SET_RESET restore( enabled, enabled );
 
     for( bool useEngine : { false, true } )

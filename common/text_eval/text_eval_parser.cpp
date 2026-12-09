@@ -359,24 +359,20 @@ class ESERIES_UTILS
 {
 private:
     // E24 series values in 100-999 decade (2 significant figures)
-    static constexpr std::array<uint16_t, 24> s_e24 = {
-        100, 110, 120, 130, 150, 160, 180, 200, 220, 240, 270, 300,
-        330, 360, 390, 430, 470, 510, 560, 620, 680, 750, 820, 910
-    };
+    static constexpr std::array<uint16_t, 24> s_e24 = { 100, 110, 120, 130, 150, 160, 180, 200, 220, 240, 270, 300,
+                                                        330, 360, 390, 430, 470, 510, 560, 620, 680, 750, 820, 910 };
 
     // E192 series values in 100-999 decade (3 significant figures)
     static constexpr std::array<uint16_t, 192> s_e192 = {
-        100, 101, 102, 104, 105, 106, 107, 109, 110, 111, 113, 114, 115, 117, 118, 120, 121, 123,
-        124, 126, 127, 129, 130, 132, 133, 135, 137, 138, 140, 142, 143, 145, 147, 149, 150, 152,
-        154, 156, 158, 160, 162, 164, 165, 167, 169, 172, 174, 176, 178, 180, 182, 184, 187, 189,
-        191, 193, 196, 198, 200, 203, 205, 208, 210, 213, 215, 218, 221, 223, 226, 229, 232, 234,
-        237, 240, 243, 246, 249, 252, 255, 258, 261, 264, 267, 271, 274, 277, 280, 284, 287, 291,
-        294, 298, 301, 305, 309, 312, 316, 320, 324, 328, 332, 336, 340, 344, 348, 352, 357, 361,
-        365, 370, 374, 379, 383, 388, 392, 397, 402, 407, 412, 417, 422, 427, 432, 437, 442, 448,
-        453, 459, 464, 470, 475, 481, 487, 493, 499, 505, 511, 517, 523, 530, 536, 542, 549, 556,
-        562, 569, 576, 583, 590, 597, 604, 612, 619, 626, 634, 642, 649, 657, 665, 673, 681, 690,
-        698, 706, 715, 723, 732, 741, 750, 759, 768, 777, 787, 796, 806, 816, 825, 835, 845, 856,
-        866, 876, 887, 898, 909, 920, 931, 942, 953, 965, 976, 988
+        100, 101, 102, 104, 105, 106, 107, 109, 110, 111, 113, 114, 115, 117, 118, 120, 121, 123, 124, 126, 127, 129,
+        130, 132, 133, 135, 137, 138, 140, 142, 143, 145, 147, 149, 150, 152, 154, 156, 158, 160, 162, 164, 165, 167,
+        169, 172, 174, 176, 178, 180, 182, 184, 187, 189, 191, 193, 196, 198, 200, 203, 205, 208, 210, 213, 215, 218,
+        221, 223, 226, 229, 232, 234, 237, 240, 243, 246, 249, 252, 255, 258, 261, 264, 267, 271, 274, 277, 280, 284,
+        287, 291, 294, 298, 301, 305, 309, 312, 316, 320, 324, 328, 332, 336, 340, 344, 348, 352, 357, 361, 365, 370,
+        374, 379, 383, 388, 392, 397, 402, 407, 412, 417, 422, 427, 432, 437, 442, 448, 453, 459, 464, 470, 475, 481,
+        487, 493, 499, 505, 511, 517, 523, 530, 536, 542, 549, 556, 562, 569, 576, 583, 590, 597, 604, 612, 619, 626,
+        634, 642, 649, 657, 665, 673, 681, 690, 698, 706, 715, 723, 732, 741, 750, 759, 768, 777, 787, 796, 806, 816,
+        825, 835, 845, 856, 866, 876, 887, 898, 909, 920, 931, 942, 953, 965, 976, 988
     };
 
     static auto parseSeriesString( const std::string& aSeries ) -> int
@@ -415,10 +411,7 @@ private:
         }
     }
 
-    static auto getSeriesSize( int aSeries ) -> size_t
-    {
-        return static_cast<size_t>( aSeries );
-    }
+    static auto getSeriesSize( int aSeries ) -> size_t { return static_cast<size_t>( aSeries ); }
 
 public:
     static auto FindNearest( double aValue, const std::string& aSeries ) -> std::optional<double>
@@ -743,11 +736,10 @@ RESULT<VALUE> EVAL_VISITOR::evaluateFunction( const FUNC_DATA& aFunc ) const
 
     // VCS functions (return strings!)
     // Empty results from the VCS layer mean "not in a repository" or "no data available"
-    auto vcsResult =
-            []( const std::string& aResult ) -> std::string
-            {
-                return aResult.empty() ? "<unknown>" : aResult;
-            };
+    auto vcsResult = []( const std::string& aResult ) -> std::string
+    {
+        return aResult.empty() ? "<unknown>" : aResult;
+    };
 
     if( name == "vcsidentifier" && argc <= 1 )
     {
@@ -1126,17 +1118,15 @@ RESULT<VALUE> EVAL_VISITOR::evaluateFunction( const FUNC_DATA& aFunc ) const
 
 std::pair<std::string, bool> DOC_PROCESSOR::Process( const DOC& aDoc, VAR_CALLBACK aVariableCallback )
 {
-    std::string     result;
-    EVAL_VISITOR    evaluator{ std::move( aVariableCallback ) };
-    bool            hadErrors = aDoc.HasErrors();
+    std::string  result;
+    EVAL_VISITOR evaluator{ std::move( aVariableCallback ) };
+    bool         hadErrors = aDoc.HasErrors();
 
     for( const std::unique_ptr<NODE>& node : aDoc.GetNodes() )
     {
         switch( node->type )
         {
-        case NODE_TYPE::Text:
-            result += std::get<std::string>( node->data );
-            break;
+        case NODE_TYPE::Text: result += std::get<std::string>( node->data ); break;
 
         case NODE_TYPE::Calc:
         {
@@ -1168,7 +1158,7 @@ std::pair<std::string, bool> DOC_PROCESSOR::Process( const DOC& aDoc, VAR_CALLBA
 }
 
 
-std::tuple<std::string, std::vector<std::string>, bool> DOC_PROCESSOR::ProcessWithDetails( const DOC& aDoc,
+std::tuple<std::string, std::vector<std::string>, bool> DOC_PROCESSOR::ProcessWithDetails( const DOC&   aDoc,
                                                                                            VAR_CALLBACK aCallback )
 {
     auto [result, hadErrors] = Process( aDoc, std::move( aCallback ) );

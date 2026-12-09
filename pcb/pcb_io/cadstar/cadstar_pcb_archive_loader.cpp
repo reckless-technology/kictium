@@ -84,9 +84,7 @@ void CADSTAR_PCB_ARCHIVE_LOADER::Load( BOARD* aBoard, PROJECT* aProject )
                          (double) maxDesignSizekicad / PCB_IU_PER_MM, (double) maxDesignSizekicad / PCB_IU_PER_MM );
     }
 
-    m_designCenter =
-            ( Assignments.Technology.DesignArea.first + Assignments.Technology.DesignArea.second )
-            / 2;
+    m_designCenter = ( Assignments.Technology.DesignArea.first + Assignments.Technology.DesignArea.second ) / 2;
 
     if( Layout.NetSynch == NETSYNCH::WARNING )
     {
@@ -186,7 +184,7 @@ std::vector<std::unique_ptr<FOOTPRINT>> CADSTAR_PCB_ARCHIVE_LOADER::LoadFpLibrar
     if( m_progressReporter )
         m_progressReporter->SetNumPhases( 2 ); // (0) Read file, (1) Parse file
 
-    Parse( true /*aLibrary*/);
+    Parse( true /*aLibrary*/ );
 
     // Some memory handling
     for( std::pair<SYMDEF_ID, FOOTPRINT*> libItem : m_libraryMap )
@@ -226,7 +224,7 @@ std::vector<std::unique_ptr<FOOTPRINT>> CADSTAR_PCB_ARCHIVE_LOADER::LoadFpLibrar
 }
 
 
-void CADSTAR_PCB_ARCHIVE_LOADER::logBoardStackupWarning( const wxString& aCadstarLayerName,
+void CADSTAR_PCB_ARCHIVE_LOADER::logBoardStackupWarning( const wxString&     aCadstarLayerName,
                                                          const PCB_LAYER_ID& aKiCadLayer )
 {
     if( m_logLayerWarnings )
@@ -239,15 +237,14 @@ void CADSTAR_PCB_ARCHIVE_LOADER::logBoardStackupWarning( const wxString& aCadsta
 }
 
 
-void CADSTAR_PCB_ARCHIVE_LOADER::logBoardStackupMessage( const wxString& aCadstarLayerName,
+void CADSTAR_PCB_ARCHIVE_LOADER::logBoardStackupMessage( const wxString&     aCadstarLayerName,
                                                          const PCB_LAYER_ID& aKiCadLayer )
 {
     if( m_logLayerWarnings )
     {
         reportInfo( wxString::Format( _( "The CADSTAR layer '%s' has been assumed to be a technical layer. All "
                                          "elements on this layer have been mapped to KiCad layer '%s'." ),
-                                      aCadstarLayerName,
-                                      LSET::Name( aKiCadLayer ) ) );
+                                      aCadstarLayerName, LSET::Name( aKiCadLayer ) ) );
     }
 }
 
@@ -299,9 +296,8 @@ void CADSTAR_PCB_ARCHIVE_LOADER::loadBoardStackup()
     {
         LAYER cadstarLayer = Assignments.Layerdefs.Layers.at( cadstarLayerID );
 
-        if( cadstarLayer.Type == LAYER_TYPE::JUMPERLAYER ||
-            cadstarLayer.Type == LAYER_TYPE::POWER ||
-            cadstarLayer.Type == LAYER_TYPE::ELEC )
+        if( cadstarLayer.Type == LAYER_TYPE::JUMPERLAYER || cadstarLayer.Type == LAYER_TYPE::POWER
+            || cadstarLayer.Type == LAYER_TYPE::ELEC )
         {
             if( currentBlock.IsInitialised() )
             {
@@ -425,22 +421,16 @@ void CADSTAR_PCB_ARCHIVE_LOADER::loadBoardStackup()
 
                 switch( copperLayer.Type )
                 {
-                case LAYER_TYPE::JUMPERLAYER:
-                    copperType = LAYER_T::LT_JUMPER;
-                    break;
+                case LAYER_TYPE::JUMPERLAYER: copperType = LAYER_T::LT_JUMPER; break;
 
-                case LAYER_TYPE::ELEC:
-                    copperType = LAYER_T::LT_SIGNAL;
-                    break;
+                case LAYER_TYPE::ELEC: copperType = LAYER_T::LT_SIGNAL; break;
 
                 case LAYER_TYPE::POWER:
                     copperType = LAYER_T::LT_POWER;
                     m_powerPlaneLayers.push_back( copperLayer.ID ); //need to add a Copper zone
                     break;
 
-                default:
-                    wxFAIL_MSG( wxT( "Unexpected Layer type. Was expecting an electrical type" ) );
-                    break;
+                default: wxFAIL_MSG( wxT( "Unexpected Layer type. Was expecting an electrical type" ) ); break;
                 }
 
                 m_board->SetLayerType( item->GetBrdLayerId(), copperType );
@@ -485,8 +475,7 @@ void CADSTAR_PCB_ARCHIVE_LOADER::loadBoardStackup()
                 }
                 else
                 {
-                    LAYER copperLayerBelow =
-                            Assignments.Layerdefs.Layers.at( layerBlockBelow.ElecLayerID );
+                    LAYER copperLayerBelow = Assignments.Layerdefs.Layers.at( layerBlockBelow.ElecLayerID );
 
                     if( copperLayer.Embedding == EMBEDDING::ABOVE )
                     {
@@ -565,37 +554,31 @@ void CADSTAR_PCB_ARCHIVE_LOADER::loadBoardStackup()
             WARN
         };
 
-        auto selectLayerID =
-            [&]( PCB_LAYER_ID aFront, PCB_LAYER_ID aBack, LOG_LEVEL aLogType )
+        auto selectLayerID = [&]( PCB_LAYER_ID aFront, PCB_LAYER_ID aBack, LOG_LEVEL aLogType )
+        {
+            // Padding layers have no CADSTAR counterpart to count
+            bool isBack = numElecLayersProcessed >= sourceCopperLayers;
+
+            // Stack order is only a fallback, it says nothing about the side
+            if( curLayer.Type == LAYER_TYPE::NONELEC && curLayer.PhysicalLayer != UNDEFINED_PHYSICAL_LAYER )
             {
-                // Padding layers have no CADSTAR counterpart to count
-                bool isBack = numElecLayersProcessed >= sourceCopperLayers;
+                if( curLayer.PhysicalLayer <= 1 )
+                    isBack = false;
+                else if( curLayer.PhysicalLayer >= bottomPhysicalLayer )
+                    isBack = true;
+            }
 
-                // Stack order is only a fallback, it says nothing about the side
-                if( curLayer.Type == LAYER_TYPE::NONELEC && curLayer.PhysicalLayer != UNDEFINED_PHYSICAL_LAYER )
-                {
-                    if( curLayer.PhysicalLayer <= 1 )
-                        isBack = false;
-                    else if( curLayer.PhysicalLayer >= bottomPhysicalLayer )
-                        isBack = true;
-                }
+            kicadLayerID = isBack ? aBack : aFront;
 
-                kicadLayerID = isBack ? aBack : aFront;
+            switch( aLogType )
+            {
+            case LOG_LEVEL::NONE: break;
 
-                switch( aLogType )
-                {
-                case LOG_LEVEL::NONE:
-                    break;
+            case LOG_LEVEL::MSG_LOG: logBoardStackupMessage( curLayer.Name, kicadLayerID ); break;
 
-                case LOG_LEVEL::MSG_LOG:
-                    logBoardStackupMessage( curLayer.Name, kicadLayerID );
-                    break;
-
-                case LOG_LEVEL::WARN:
-                    logBoardStackupWarning( curLayer.Name, kicadLayerID );
-                    break;
-                }
-            };
+            case LOG_LEVEL::WARN: logBoardStackupWarning( curLayer.Name, kicadLayerID ); break;
+            }
+        };
 
         switch( curLayer.Type )
         {
@@ -610,9 +593,7 @@ void CADSTAR_PCB_ARCHIVE_LOADER::loadBoardStackup()
 
         case LAYER_TYPE::JUMPERLAYER:
         case LAYER_TYPE::ELEC:
-        case LAYER_TYPE::POWER:
-            ++numElecLayersProcessed;
-            KI_FALLTHROUGH;
+        case LAYER_TYPE::POWER: ++numElecLayersProcessed; KI_FALLTHROUGH;
         case LAYER_TYPE::CONSTRUCTION:
             //Already dealt with these when loading board stackup
             break;
@@ -685,15 +666,11 @@ void CADSTAR_PCB_ARCHIVE_LOADER::loadBoardStackup()
                 selectLayerID( PCB_LAYER_ID::Eco1_User, PCB_LAYER_ID::Eco2_User, LOG_LEVEL::WARN );
                 break;
 
-            default:
-                wxFAIL_MSG( wxT( "Unknown CADSTAR Layer Sub-type" ) );
-                break;
+            default: wxFAIL_MSG( wxT( "Unknown CADSTAR Layer Sub-type" ) ); break;
             }
             break;
 
-        default:
-            wxFAIL_MSG( wxT( "Unknown CADSTAR Layer Type" ) );
-            break;
+        default: wxFAIL_MSG( wxT( "Unknown CADSTAR Layer Type" ) ); break;
         }
 
         m_layermap.insert( { curLayer.ID, kicadLayerID } );
@@ -703,9 +680,9 @@ void CADSTAR_PCB_ARCHIVE_LOADER::loadBoardStackup()
 
 void CADSTAR_PCB_ARCHIVE_LOADER::remapUnsureLayers()
 {
-    LSET enabledLayers        = m_board->GetEnabledLayers();
-    LSET validRemappingLayers = enabledLayers    | LSET::AllBoardTechMask() |
-                                LSET::UserMask() | LSET::UserDefinedLayersMask();
+    LSET enabledLayers = m_board->GetEnabledLayers();
+    LSET validRemappingLayers =
+            enabledLayers | LSET::AllBoardTechMask() | LSET::UserMask() | LSET::UserDefinedLayersMask();
 
     std::vector<INPUT_LAYER_DESC> inputLayers;
     std::map<wxString, LAYER_ID>  cadstarLayerNameMap;
@@ -718,9 +695,9 @@ void CADSTAR_PCB_ARCHIVE_LOADER::remapUnsureLayers()
         if( curLayer->Type == LAYER_TYPE::NONELEC || curLayer->Type == LAYER_TYPE::DOC )
         {
             INPUT_LAYER_DESC iLdesc;
-            iLdesc.Name            = curLayer->Name;
+            iLdesc.Name = curLayer->Name;
             iLdesc.PermittedLayers = validRemappingLayers;
-            iLdesc.AutoMapLayer    = layerPair.second;
+            iLdesc.AutoMapLayer = layerPair.second;
 
             inputLayers.push_back( iLdesc );
             cadstarLayerNameMap.insert( { curLayer->Name, curLayer->ID } );
@@ -741,7 +718,7 @@ void CADSTAR_PCB_ARCHIVE_LOADER::remapUnsureLayers()
             continue;
         }
 
-        LAYER_ID cadstarLayerID        = cadstarLayerNameMap.at( layerPair.first );
+        LAYER_ID cadstarLayerID = cadstarLayerNameMap.at( layerPair.first );
         m_layermap.at( cadstarLayerID ) = layerPair.second;
         enabledLayers |= LSET( { layerPair.second } );
     }
@@ -753,17 +730,16 @@ void CADSTAR_PCB_ARCHIVE_LOADER::remapUnsureLayers()
 
 void CADSTAR_PCB_ARCHIVE_LOADER::loadDesignRules()
 {
-    BOARD_DESIGN_SETTINGS&                 bds          = m_board->GetDesignSettings();
+    BOARD_DESIGN_SETTINGS&                 bds = m_board->GetDesignSettings();
     std::map<SPACINGCODE_ID, SPACINGCODE>& spacingCodes = Assignments.Codedefs.SpacingCodes;
 
-    auto applyRule =
-            [&]( const wxString& aID, int* aVal )
-            {
-                if( spacingCodes.find( aID ) == spacingCodes.end() )
-                    reportWarning( wxString::Format( _( "Design rule %s was not found. This was ignored." ), aID ) );
-                else
-                    *aVal = getKiCadLength( spacingCodes.at( aID ).Spacing, UNDEFINED_VALUE );
-            };
+    auto applyRule = [&]( const wxString& aID, int* aVal )
+    {
+        if( spacingCodes.find( aID ) == spacingCodes.end() )
+            reportWarning( wxString::Format( _( "Design rule %s was not found. This was ignored." ), aID ) );
+        else
+            *aVal = getKiCadLength( spacingCodes.at( aID ).Spacing, UNDEFINED_VALUE );
+    };
 
     //Note: for details on the different spacing codes see SPACINGCODE::ID
 
@@ -772,21 +748,20 @@ void CADSTAR_PCB_ARCHIVE_LOADER::loadDesignRules()
     applyRule( "H_H", &bds.m_HoleToHoleMin );
 
     bds.m_TrackMinWidth = getKiCadLength( Assignments.Technology.MinRouteWidth, 0.2 );
-    bds.m_ViasMinSize = bds.m_TrackMinWidth; // Not specified, assumed same as track width
+    bds.m_ViasMinSize = bds.m_TrackMinWidth;             // Not specified, assumed same as track width
     bds.m_ViasMinAnnularWidth = bds.m_TrackMinWidth / 2; // Not specified, assumed half track width
-    bds.m_MinThroughDrill = PCB_IU_PER_MM * 0.0508; // CADSTAR does not specify a minimum hole size
-                                                    // so set to minimum permitted in KiCad (2 mils)
+    bds.m_MinThroughDrill = PCB_IU_PER_MM * 0.0508;      // CADSTAR does not specify a minimum hole size
+                                                         // so set to minimum permitted in KiCad (2 mils)
     bds.m_HoleClearance = 0; // Testing suggests cadstar might not have a copper-to-hole clearance
 
-    auto applyNetClassRule =
-            [&]( const wxString& aID, const std::shared_ptr<NETCLASS>& aNetClassPtr )
-            {
-                int value = UNDEFINED_VALUE;
-                applyRule( aID, &value );
+    auto applyNetClassRule = [&]( const wxString& aID, const std::shared_ptr<NETCLASS>& aNetClassPtr )
+    {
+        int value = UNDEFINED_VALUE;
+        applyRule( aID, &value );
 
-                if( value != UNDEFINED_VALUE )
-                    aNetClassPtr->SetClearance( value );
-            };
+        if( value != UNDEFINED_VALUE )
+            aNetClassPtr->SetClearance( value );
+    };
 
     applyNetClassRule( "T_T", bds.m_NetSettings->GetDefaultNetclass() );
 
@@ -844,8 +819,7 @@ void CADSTAR_PCB_ARCHIVE_LOADER::loadComponentLibrary()
 }
 
 
-void CADSTAR_PCB_ARCHIVE_LOADER::loadLibraryFigures( const SYMDEF_PCB& aComponent,
-                                                     FOOTPRINT* aFootprint )
+void CADSTAR_PCB_ARCHIVE_LOADER::loadLibraryFigures( const SYMDEF_PCB& aComponent, FOOTPRINT* aFootprint )
 {
     for( std::pair<FIGURE_ID, FIGURE> figPair : aComponent.Figures )
     {
@@ -854,10 +828,8 @@ void CADSTAR_PCB_ARCHIVE_LOADER::loadLibraryFigures( const SYMDEF_PCB& aComponen
         for( const PCB_LAYER_ID& layer : getKiCadLayerSet( fig.LayerID ).Seq() )
         {
             drawCadstarShape( fig.Shape, layer, getLineThickness( fig.LineCodeID ), getLineStyle( fig.LineCodeID ),
-                              wxString::Format( wxT( "Component %s:%s -> Figure %s" ),
-                                                aComponent.ReferenceName,
-                                                aComponent.Alternate,
-                                                fig.ID ),
+                              wxString::Format( wxT( "Component %s:%s -> Figure %s" ), aComponent.ReferenceName,
+                                                aComponent.Alternate, fig.ID ),
                               aFootprint );
         }
     }
@@ -868,14 +840,13 @@ void CADSTAR_PCB_ARCHIVE_LOADER::loadLibraryCoppers( const SYMDEF_PCB& aComponen
 {
     for( COMPONENT_COPPER compCopper : aComponent.ComponentCoppers )
     {
-        int lineThickness = getKiCadLength( getCopperCode( compCopper.CopperCodeID ).CopperWidth, 0.2 );
+        int  lineThickness = getKiCadLength( getCopperCode( compCopper.CopperCodeID ).CopperWidth, 0.2 );
         LSET layers = getKiCadLayerSet( compCopper.LayerID );
         LSET copperLayers = LSET::AllCuMask() & layers;
         LSET remainingLayers = layers;
 
-        if( compCopper.AssociatedPadIDs.size() > 0
-                && copperLayers.count() > 0
-                && compCopper.Shape.Type == SHAPE_TYPE::SOLID )
+        if( compCopper.AssociatedPadIDs.size() > 0 && copperLayers.count() > 0
+            && compCopper.Shape.Type == SHAPE_TYPE::SOLID )
         {
             // The copper is associated with pads and in an electrical layer which means it can
             // have a net associated with it. Load as a pad instead.
@@ -1001,8 +972,7 @@ void CADSTAR_PCB_ARCHIVE_LOADER::loadLibraryAreas( const SYMDEF_PCB& aComponent,
 }
 
 
-void CADSTAR_PCB_ARCHIVE_LOADER::loadLibraryPads( const SYMDEF_PCB& aComponent,
-                                                  FOOTPRINT* aFootprint )
+void CADSTAR_PCB_ARCHIVE_LOADER::loadLibraryPads( const SYMDEF_PCB& aComponent, FOOTPRINT* aFootprint )
 {
     for( std::pair<PAD_ID, COMPONENT_PAD> padPair : aComponent.ComponentPads )
     {
@@ -1015,42 +985,36 @@ void CADSTAR_PCB_ARCHIVE_LOADER::loadLibraryPads( const SYMDEF_PCB& aComponent,
 }
 
 
-VECTOR2I CADSTAR_PCB_ARCHIVE_LOADER::applyPadShape( PAD* aPad, PCB_LAYER_ID aPadLayer,
-                                                    const CADSTAR_PAD_SHAPE& aShape )
+VECTOR2I CADSTAR_PCB_ARCHIVE_LOADER::applyPadShape( PAD* aPad, PCB_LAYER_ID aPadLayer, const CADSTAR_PAD_SHAPE& aShape )
 {
     // CADSTAR grows some shapes by a left and a right length, moving the centre off the pad origin
     VECTOR2I offset = { 0, 0 };
 
-    auto elongatedSize =
-            [&]() -> VECTOR2I
-            {
-                return { getKiCadLength( aShape.Size, 0.6 ) + getKiCadLength( aShape.LeftLength, 0.0 )
-                                                            + getKiCadLength( aShape.RightLength, 0.0 ),
-                         getKiCadLength( aShape.Size, 0.6 ) };
-            };
+    auto elongatedSize = [&]() -> VECTOR2I
+    {
+        return { getKiCadLength( aShape.Size, 0.6 ) + getKiCadLength( aShape.LeftLength, 0.0 )
+                         + getKiCadLength( aShape.RightLength, 0.0 ),
+                 getKiCadLength( aShape.Size, 0.6 ) };
+    };
 
-    auto elongationOffset =
-            [&]()
-            {
-                offset.x = getKiCadOffset( ( (long long) aShape.LeftLength / 2 )
-                                           - ( (long long) aShape.RightLength / 2 ) );
-            };
+    auto elongationOffset = [&]()
+    {
+        offset.x = getKiCadOffset( ( (long long) aShape.LeftLength / 2 ) - ( (long long) aShape.RightLength / 2 ) );
+    };
 
     switch( aShape.ShapeType )
     {
     case PAD_SHAPE_TYPE::ANNULUS:
         //todo fix: use custom shape instead (Donught shape, i.e. a circle with a hole)
         aPad->SetShape( aPadLayer, PAD_SHAPE::CIRCLE );
-        aPad->SetSize( aPadLayer, { getKiCadLength( aShape.Size, 0.6 ),
-                                    getKiCadLength( aShape.Size, 0.6 ) } );
+        aPad->SetSize( aPadLayer, { getKiCadLength( aShape.Size, 0.6 ), getKiCadLength( aShape.Size, 0.6 ) } );
         break;
 
     case PAD_SHAPE_TYPE::BULLET:
         aPad->SetShape( aPadLayer, PAD_SHAPE::CHAMFERED_RECT );
         aPad->SetSize( aPadLayer, elongatedSize() );
-        aPad->SetChamferPositions( aPadLayer,
-                                   RECT_CHAMFER_POSITIONS::RECT_CHAMFER_BOTTOM_LEFT
-                                           | RECT_CHAMFER_POSITIONS::RECT_CHAMFER_TOP_LEFT );
+        aPad->SetChamferPositions( aPadLayer, RECT_CHAMFER_POSITIONS::RECT_CHAMFER_BOTTOM_LEFT
+                                                      | RECT_CHAMFER_POSITIONS::RECT_CHAMFER_TOP_LEFT );
         aPad->SetRoundRectRadiusRatio( aPadLayer, 0.5 );
         aPad->SetChamferRectRatio( aPadLayer, 0.0 );
 
@@ -1059,15 +1023,14 @@ VECTOR2I CADSTAR_PCB_ARCHIVE_LOADER::applyPadShape( PAD* aPad, PCB_LAYER_ID aPad
 
     case PAD_SHAPE_TYPE::CIRCLE:
         aPad->SetShape( aPadLayer, PAD_SHAPE::CIRCLE );
-        aPad->SetSize( aPadLayer, { getKiCadLength( aShape.Size, 0.6 ),
-                                    getKiCadLength( aShape.Size, 0.6 ) } );
+        aPad->SetSize( aPadLayer, { getKiCadLength( aShape.Size, 0.6 ), getKiCadLength( aShape.Size, 0.6 ) } );
         break;
 
     case PAD_SHAPE_TYPE::DIAMOND:
     {
         // Cadstar diamond shape is a square rotated 45 degrees
         // We convert it in KiCad to a square with chamfered edges
-        int sizeOfSquare = (double) getKiCadLength( aShape.Size, 0.6 ) * sqrt(2.0);
+        int sizeOfSquare = (double) getKiCadLength( aShape.Size, 0.6 ) * sqrt( 2.0 );
         aPad->SetShape( aPadLayer, PAD_SHAPE::RECTANGLE );
         aPad->SetChamferRectRatio( aPadLayer, 0.5 );
         aPad->SetSize( aPadLayer, { sizeOfSquare, sizeOfSquare } );
@@ -1087,8 +1050,7 @@ VECTOR2I CADSTAR_PCB_ARCHIVE_LOADER::applyPadShape( PAD* aPad, PCB_LAYER_ID aPad
         aPad->SetShape( aPadLayer, PAD_SHAPE::CHAMFERED_RECT );
         aPad->SetChamferPositions( aPadLayer, RECT_CHAMFER_POSITIONS::RECT_CHAMFER_ALL );
         aPad->SetChamferRectRatio( aPadLayer, 0.25 );
-        aPad->SetSize( aPadLayer, { getKiCadLength( aShape.Size, 0.6 ),
-                                    getKiCadLength( aShape.Size, 0.6 ) } );
+        aPad->SetSize( aPadLayer, { getKiCadLength( aShape.Size, 0.6 ), getKiCadLength( aShape.Size, 0.6 ) } );
         break;
 
     case PAD_SHAPE_TYPE::RECTANGLE:
@@ -1108,12 +1070,10 @@ VECTOR2I CADSTAR_PCB_ARCHIVE_LOADER::applyPadShape( PAD* aPad, PCB_LAYER_ID aPad
 
     case PAD_SHAPE_TYPE::SQUARE:
         aPad->SetShape( aPadLayer, PAD_SHAPE::RECTANGLE );
-        aPad->SetSize( aPadLayer, { getKiCadLength( aShape.Size, 0.6 ),
-                                    getKiCadLength( aShape.Size, 0.6 ) } );
+        aPad->SetSize( aPadLayer, { getKiCadLength( aShape.Size, 0.6 ), getKiCadLength( aShape.Size, 0.6 ) } );
         break;
 
-    default:
-        wxFAIL_MSG( wxT( "Unknown Pad Shape" ) );
+    default: wxFAIL_MSG( wxT( "Unknown Pad Shape" ) );
     }
 
     return offset;
@@ -1122,11 +1082,11 @@ VECTOR2I CADSTAR_PCB_ARCHIVE_LOADER::applyPadShape( PAD* aPad, PCB_LAYER_ID aPad
 
 PAD* CADSTAR_PCB_ARCHIVE_LOADER::getKiCadPad( const COMPONENT_PAD& aCadstarPad, FOOTPRINT* aParent )
 {
-    PADCODE csPadcode = getPadCode( aCadstarPad.PadCodeID );
+    PADCODE  csPadcode = getPadCode( aCadstarPad.PadCodeID );
     wxString errorMSG;
 
     std::unique_ptr<PAD> pad = std::make_unique<PAD>( aParent );
-    LSET padLayerSet;
+    LSET                 padLayerSet;
 
     switch( aCadstarPad.Side )
     {
@@ -1142,8 +1102,7 @@ PAD* CADSTAR_PCB_ARCHIVE_LOADER::getKiCadPad( const COMPONENT_PAD& aCadstarPad, 
         padLayerSet = LSET::AllCuMask( m_numCopperLayers ) | LSET( { F_Mask, B_Mask, F_Paste, B_Paste } );
         break;
 
-    default:
-        wxFAIL_MSG( wxT( "Unknown Pad type" ) );
+    default: wxFAIL_MSG( wxT( "Unknown Pad type" ) );
     }
 
     pad->SetAttribute( PAD_ATTRIB::SMD ); // assume SMD pad for now
@@ -1263,9 +1222,9 @@ PAD* CADSTAR_PCB_ARCHIVE_LOADER::getKiCadPad( const COMPONENT_PAD& aCadstarPad, 
         if( csPadcode.SlotLength != UNDEFINED_VALUE )
         {
             pad->SetDrillShape( PAD_DRILL_SHAPE::OBLONG );
-            pad->SetDrillSize( { getKiCadLength( csPadcode.DrillDiameter, 0.3 )
-                                     + getKiCadLength( csPadcode.SlotLength, 0.0 ),
-                                 getKiCadLength( csPadcode.DrillDiameter, 0.3 ) } );
+            pad->SetDrillSize(
+                    { getKiCadLength( csPadcode.DrillDiameter, 0.3 ) + getKiCadLength( csPadcode.SlotLength, 0.0 ),
+                      getKiCadLength( csPadcode.DrillDiameter, 0.3 ) } );
         }
         else
         {
@@ -1336,14 +1295,14 @@ PAD* CADSTAR_PCB_ARCHIVE_LOADER::getKiCadPad( const COMPONENT_PAD& aCadstarPad, 
                     pad->AddPrimitive( padLayer, padShape.release() );
                 }
 
-                padOffset   = { 0, 0 };
+                padOffset = { 0, 0 };
             }
             else
             {
                 // The CADSTAR pad has the hole shape outside the pad shape
                 // Lets just put the hole in the center of the pad instead
                 csPadcode.SlotOrientation = 0;
-                drillOffset               = { 0, 0 };
+                drillOffset = { 0, 0 };
 
                 errorMSG += wxT( "\n - " )
                             + wxString::Format( _( "The CADSTAR pad definition '%s' has the hole shape outside the "
@@ -1365,8 +1324,7 @@ PAD* CADSTAR_PCB_ARCHIVE_LOADER::getKiCadPad( const COMPONENT_PAD& aCadstarPad, 
             pad->SetOffset( padLayer, pad->GetOffset( padLayer ) + drillOffset );
     }
 
-    EDA_ANGLE padOrientation = getAngle( aCadstarPad.OrientAngle )
-                                    + getAngle( csPadcode.Shape.OrientAngle );
+    EDA_ANGLE padOrientation = getAngle( aCadstarPad.OrientAngle ) + getAngle( csPadcode.Shape.OrientAngle );
 
     RotatePoint( padOffset, padOrientation );
     RotatePoint( drillOffset, padOrientation );
@@ -1376,8 +1334,7 @@ PAD* CADSTAR_PCB_ARCHIVE_LOADER::getKiCadPad( const COMPONENT_PAD& aCadstarPad, 
     //log warnings:
     if( m_padcodesTested.find( csPadcode.ID ) == m_padcodesTested.end() && !errorMSG.IsEmpty() )
     {
-        reportError( wxString::Format( _( "The CADSTAR pad definition '%s' has import errors: %s" ),
-                                       csPadcode.Name,
+        reportError( wxString::Format( _( "The CADSTAR pad definition '%s' has import errors: %s" ), csPadcode.Name,
                                        errorMSG ) );
 
         m_padcodesTested.insert( csPadcode.ID );
@@ -1393,8 +1350,8 @@ PAD*& CADSTAR_PCB_ARCHIVE_LOADER::getPadReference( FOOTPRINT* aFootprint, const 
 
     if( !( index < aFootprint->Pads().size() ) )
     {
-        THROW_IO_ERRORF( _( "Unable to find pad index '%ld' in footprint '%s'." ),
-                         (long) aCadstarPadID, aFootprint->GetReference() );
+        THROW_IO_ERRORF( _( "Unable to find pad index '%ld' in footprint '%s'." ), (long) aCadstarPadID,
+                         aFootprint->GetReference() );
     }
 
     return aFootprint->Pads().at( index );
@@ -1430,13 +1387,11 @@ void CADSTAR_PCB_ARCHIVE_LOADER::loadGroups()
             else if( m_groupMap.find( csGroup.ID ) == m_groupMap.end() )
             {
                 THROW_IO_ERRORF( _( "Unable to find sub group %s in the group map (parent group ID=%s, Name=%s)." ),
-                                 csGroup.GroupID,
-                                 csGroup.ID,
-                                 csGroup.Name );
+                                 csGroup.GroupID, csGroup.ID, csGroup.Name );
             }
             else
             {
-                PCB_GROUP* kiCadGroup  = m_groupMap.at( csGroup.ID );
+                PCB_GROUP* kiCadGroup = m_groupMap.at( csGroup.ID );
                 PCB_GROUP* parentGroup = m_groupMap.at( csGroup.GroupID );
                 parentGroup->AddItem( kiCadGroup );
             }
@@ -1449,12 +1404,12 @@ void CADSTAR_PCB_ARCHIVE_LOADER::loadBoards()
 {
     for( std::pair<BOARD_ID, CADSTAR_BOARD> boardPair : Layout.Boards )
     {
-        CADSTAR_BOARD&   board      = boardPair.second;
-        GROUP_ID         boardGroup = createUniqueGroupID( wxT( "Board" ) );
+        CADSTAR_BOARD& board = boardPair.second;
+        GROUP_ID       boardGroup = createUniqueGroupID( wxT( "Board" ) );
 
         drawCadstarShape( board.Shape, PCB_LAYER_ID::Edge_Cuts, getLineThickness( board.LineCodeID ),
-                          getLineStyle( board.LineCodeID ), wxString::Format( wxT( "BOARD %s" ), board.ID ),
-                          m_board, boardGroup );
+                          getLineStyle( board.LineCodeID ), wxString::Format( wxT( "BOARD %s" ), board.ID ), m_board,
+                          boardGroup );
 
         if( !board.GroupID.IsEmpty() )
             addToGroup( board.GroupID, getKiCadGroup( boardGroup ) );
@@ -1647,7 +1602,7 @@ void CADSTAR_PCB_ARCHIVE_LOADER::loadDimensions()
                  * - If E.x > S.x - Orientation 2
                  * - If E.x < S.x - Orientation 1
                  */
-                double  angRad = DEG2RAD( getAngleDegrees( csDim.Line.LeaderAngle ) );
+                double angRad = DEG2RAD( getAngleDegrees( csDim.Line.LeaderAngle ) );
 
                 double orientX = 1;
                 double orientY = 1;
@@ -1687,8 +1642,7 @@ void CADSTAR_PCB_ARCHIVE_LOADER::loadDimensions()
                                     csDim.Line.LeaderLineLength * sin( angRad ) * orientY );
 
                 VECTOR2I endPoint = VECTOR2I( csDim.Line.End ) + endOffset;
-                VECTOR2I txtPoint( endPoint.x + ( csDim.Line.LeaderLineExtensionLength * orientX ),
-                                   endPoint.y );
+                VECTOR2I txtPoint( endPoint.x + ( csDim.Line.LeaderLineExtensionLength * orientX ), endPoint.y );
 
                 leaderDim->SetEnd( getKiCadPoint( endPoint ) );
                 leaderDim->SetTextPos( getKiCadPoint( txtPoint ) );
@@ -1785,8 +1739,7 @@ void CADSTAR_PCB_ARCHIVE_LOADER::loadComponents()
 
         if( fpIter == m_libraryMap.end() )
         {
-            THROW_IO_ERRORF( _( "Unable to find component '%s' in the library (Symdef ID: '%s')" ),
-                             comp.Name,
+            THROW_IO_ERRORF( _( "Unable to find component '%s' in the library (Symdef ID: '%s')" ), comp.Name,
                              comp.SymdefID );
         }
 
@@ -1895,7 +1848,7 @@ void CADSTAR_PCB_ARCHIVE_LOADER::loadComponents()
 
         if( comp.Mirror )
         {
-            EDA_ANGLE mirroredAngle = - getAngle( comp.OrientAngle );
+            EDA_ANGLE mirroredAngle = -getAngle( comp.OrientAngle );
             mirroredAngle.Normalize180();
             footprint->SetOrientation( mirroredAngle );
             footprint->Flip( getKiCadPoint( comp.Origin ), FLIP_DIRECTION::LEFT_RIGHT );
@@ -1930,11 +1883,11 @@ void CADSTAR_PCB_ARCHIVE_LOADER::loadDocumentationSymbols()
 
         SYMDEF_PCB& docSymDefinition = ( *docSymIter ).second;
         VECTOR2I    moveVector = getKiCadPoint( docSymInstance.Origin ) - getKiCadPoint( docSymDefinition.Origin );
-        double rotationAngle = getAngleTenthDegree( docSymInstance.OrientAngle );
-        double scalingFactor = (double) docSymInstance.ScaleRatioNumerator
-                               / (double) docSymInstance.ScaleRatioDenominator;
+        double      rotationAngle = getAngleTenthDegree( docSymInstance.OrientAngle );
+        double      scalingFactor =
+                (double) docSymInstance.ScaleRatioNumerator / (double) docSymInstance.ScaleRatioDenominator;
         VECTOR2I centreOfTransform = getKiCadPoint( docSymDefinition.Origin );
-        bool     mirrorInvert      = docSymInstance.Mirror;
+        bool     mirrorInvert = docSymInstance.Mirror;
 
         //create a group to store the items in
         wxString groupName = docSymDefinition.ReferenceName;
@@ -1953,18 +1906,17 @@ void CADSTAR_PCB_ARCHIVE_LOADER::loadDocumentationSymbols()
                 FIGURE fig = figPair.second;
                 drawCadstarShape( fig.Shape, layer, getLineThickness( fig.LineCodeID ), getLineStyle( fig.LineCodeID ),
                                   wxString::Format( wxT( "DOCUMENTATION SYMBOL %s, FIGURE %s" ),
-                                                    docSymDefinition.ReferenceName,
-                                                    fig.ID ),
-                                  m_board, groupID, moveVector, rotationAngle, scalingFactor,
-                                  centreOfTransform, mirrorInvert );
+                                                    docSymDefinition.ReferenceName, fig.ID ),
+                                  m_board, groupID, moveVector, rotationAngle, scalingFactor, centreOfTransform,
+                                  mirrorInvert );
             }
         }
 
         for( std::pair<TEXT_ID, TEXT> textPair : docSymDefinition.Texts )
         {
             TEXT txt = textPair.second;
-            drawCadstarText( txt, m_board, groupID, docSymInstance.LayerID, moveVector, rotationAngle,
-                             scalingFactor, centreOfTransform, mirrorInvert );
+            drawCadstarText( txt, m_board, groupID, docSymInstance.LayerID, moveVector, rotationAngle, scalingFactor,
+                             centreOfTransform, mirrorInvert );
         }
     }
 }
@@ -2079,8 +2031,7 @@ void CADSTAR_PCB_ARCHIVE_LOADER::loadTemplates()
         }
 
         if( csTemplate.Pouring.ThermalReliefOnPads != csTemplate.Pouring.ThermalReliefOnVias
-            || csTemplate.Pouring.ThermalReliefPadsAngle
-                       != csTemplate.Pouring.ThermalReliefViasAngle )
+            || csTemplate.Pouring.ThermalReliefPadsAngle != csTemplate.Pouring.ThermalReliefViasAngle )
         {
             reportWarning( wxString::Format(
                     _PRODUCT( "The CADSTAR template '%s' has different settings for thermal relief "
@@ -2131,7 +2082,7 @@ void CADSTAR_PCB_ARCHIVE_LOADER::loadTemplates()
 
         //The net name will equal the layer name
         wxString powerPlaneLayerName = Assignments.Layerdefs.Layers.at( layer ).Name;
-        NET_ID   netid               = wxEmptyString;
+        NET_ID   netid = wxEmptyString;
 
         for( std::pair<NET_ID, NET_PCB> netPair : Layout.Nets )
         {
@@ -2157,9 +2108,9 @@ void CADSTAR_PCB_ARCHIVE_LOADER::loadTemplates()
             {
                 //create a zone in each board shape
                 BOARD_DESIGN_SETTINGS& bds = m_board->GetDesignSettings();
-                CADSTAR_BOARD& board = boardPair.second;
-                int    defaultLineThicknesss = bds.GetLineThickness( PCB_LAYER_ID::Edge_Cuts );
-                ZONE*  zone = getZoneFromCadstarShape( board.Shape, defaultLineThicknesss, m_board );
+                CADSTAR_BOARD&         board = boardPair.second;
+                int                    defaultLineThicknesss = bds.GetLineThickness( PCB_LAYER_ID::Edge_Cuts );
+                ZONE*                  zone = getZoneFromCadstarShape( board.Shape, defaultLineThicknesss, m_board );
 
                 m_board->Add( zone, ADD_MODE::APPEND );
 
@@ -2188,7 +2139,7 @@ void CADSTAR_PCB_ARCHIVE_LOADER::loadCoppers()
 
         if( !csCopper.PouredTemplateID.IsEmpty() )
         {
-            ZONE* pouredZone = m_zonesMap.at( csCopper.PouredTemplateID );
+            ZONE*          pouredZone = m_zonesMap.at( csCopper.PouredTemplateID );
             SHAPE_POLY_SET fill;
 
             if( csCopper.Shape.Type == SHAPE_TYPE::OPENSHAPE )
@@ -2217,7 +2168,6 @@ void CADSTAR_PCB_ARCHIVE_LOADER::loadCoppers()
                     poly.ClearArcs();
                     fill.BooleanAdd( poly );
                 }
-
             }
             else
             {
@@ -2250,14 +2200,13 @@ void CADSTAR_PCB_ARCHIVE_LOADER::loadCoppers()
         }
 
 
-        if( csCopper.Shape.Type == SHAPE_TYPE::OPENSHAPE
-            || csCopper.Shape.Type == SHAPE_TYPE::OUTLINE )
+        if( csCopper.Shape.Type == SHAPE_TYPE::OPENSHAPE || csCopper.Shape.Type == SHAPE_TYPE::OUTLINE )
         {
             std::vector<PCB_SHAPE*> outlineShapes = getShapesFromVertices( csCopper.Shape.Vertices );
 
-            std::vector<PCB_TRACK*> outlineTracks = makeTracksFromShapes( outlineShapes, m_board,
-                                                      getKiCadNet( csCopper.NetRef.NetID ),
-                                                      getKiCadLayer( csCopper.LayerID ), copperWidth );
+            std::vector<PCB_TRACK*> outlineTracks =
+                    makeTracksFromShapes( outlineShapes, m_board, getKiCadNet( csCopper.NetRef.NetID ),
+                                          getKiCadLayer( csCopper.LayerID ), copperWidth );
 
             //cleanup
             for( PCB_SHAPE* shape : outlineShapes )
@@ -2267,9 +2216,9 @@ void CADSTAR_PCB_ARCHIVE_LOADER::loadCoppers()
             {
                 std::vector<PCB_SHAPE*> cutoutShapes = getShapesFromVertices( cutout.Vertices );
 
-                std::vector<PCB_TRACK*> cutoutTracks = makeTracksFromShapes( cutoutShapes, m_board,
-                                                         getKiCadNet( csCopper.NetRef.NetID ),
-                                                         getKiCadLayer( csCopper.LayerID ), copperWidth );
+                std::vector<PCB_TRACK*> cutoutTracks =
+                        makeTracksFromShapes( cutoutShapes, m_board, getKiCadNet( csCopper.NetRef.NetID ),
+                                              getKiCadLayer( csCopper.LayerID ), copperWidth );
 
                 //cleanup
                 for( PCB_SHAPE* shape : cutoutShapes )
@@ -2316,7 +2265,7 @@ void CADSTAR_PCB_ARCHIVE_LOADER::loadNets()
 {
     for( std::pair<NET_ID, NET_PCB> netPair : Layout.Nets )
     {
-        NET_PCB  net                      = netPair.second;
+        NET_PCB  net = netPair.second;
         wxString netnameForErrorReporting = net.Name;
 
         std::map<NETELEMENT_ID, long> netelementSizes;
@@ -2350,9 +2299,7 @@ void CADSTAR_PCB_ARCHIVE_LOADER::loadNets()
                 // else would throw out of getPadReference() and abort the whole import.
                 reportWarning( wxString::Format( _( "The net '%s' references non-existent pad index '%ld' in "
                                                     "component '%s'. This has been ignored." ),
-                                                 netnameForErrorReporting,
-                                                 pin.PadID,
-                                                 footprint->GetReference() ) );
+                                                 netnameForErrorReporting, pin.PadID, footprint->GetReference() ) );
             }
             else
             {
@@ -2394,78 +2341,75 @@ void CADSTAR_PCB_ARCHIVE_LOADER::loadNets()
         // route code is missing or specifies no usable width. Unlike getRouteCode() this tolerates
         // an absent route code silently, as expected for CADSTAR Revision 7 routes that omit
         // ROUTEWIDTH, and never yields a non-positive track width.
-        auto getRouteCodeWidth =
-                [&]( const ROUTECODE_ID& aRouteCodeID ) -> long
-                {
-                    auto rcIt = Assignments.Codedefs.RouteCodes.find( aRouteCodeID );
+        auto getRouteCodeWidth = [&]( const ROUTECODE_ID& aRouteCodeID ) -> long
+        {
+            auto rcIt = Assignments.Codedefs.RouteCodes.find( aRouteCodeID );
 
-                    if( rcIt != Assignments.Codedefs.RouteCodes.end() && rcIt->second.OptimalWidth > 0 )
-                        return rcIt->second.OptimalWidth;
+            if( rcIt != Assignments.Codedefs.RouteCodes.end() && rcIt->second.OptimalWidth > 0 )
+                return rcIt->second.OptimalWidth;
 
-                    long defaultWidth =
-                            m_board->GetDesignSettings().m_NetSettings->GetDefaultNetclass()->GetTrackWidth();
+            long defaultWidth = m_board->GetDesignSettings().m_NetSettings->GetDefaultNetclass()->GetTrackWidth();
 
-                    return defaultWidth / KiCadUnitMultiplier;
-                };
+            return defaultWidth / KiCadUnitMultiplier;
+        };
 
         // Resolve a vertex width, falling back to the connection's route code when the
         // ROUTEWIDTH node was omitted (CADSTAR Revision 7 format).
-        auto getVertexWidth =
-                [&]( const NET_PCB::ROUTE_VERTEX& aVertex, const ROUTECODE_ID& aRouteCodeID ) -> long
+        auto getVertexWidth = [&]( const NET_PCB::ROUTE_VERTEX& aVertex, const ROUTECODE_ID& aRouteCodeID ) -> long
+        {
+            if( aVertex.RouteWidthIsExplicit )
+                return aVertex.RouteWidth;
+
+            return getRouteCodeWidth( aRouteCodeID );
+        };
+
+        auto getJunctionSize = [&]( const NETELEMENT_ID&           aJptNetElemId,
+                                    const NET_PCB::CONNECTION_PCB& aConnectionToIgnore ) -> int
+        {
+            int jptsize = 0;
+
+            for( NET_PCB::CONNECTION_PCB connection : net.Connections )
+            {
+                if( connection.Route.RouteVertices.size() == 0 )
+                    continue;
+
+                if( connection.StartNode == aConnectionToIgnore.StartNode
+                    && connection.EndNode == aConnectionToIgnore.EndNode )
                 {
-                    if( aVertex.RouteWidthIsExplicit )
-                        return aVertex.RouteWidth;
+                    continue;
+                }
 
-                    return getRouteCodeWidth( aRouteCodeID );
-                };
-
-        auto getJunctionSize =
-                [&]( const NETELEMENT_ID& aJptNetElemId, const NET_PCB::CONNECTION_PCB& aConnectionToIgnore ) -> int
+                if( connection.StartNode == aJptNetElemId )
                 {
-                    int jptsize = 0;
+                    int s = getKiCadLength(
+                            getVertexWidth( connection.Route.RouteVertices.front(), connection.RouteCodeID ), 0.0 );
+                    jptsize = std::max( jptsize, s );
+                }
+                else if( connection.EndNode == aJptNetElemId )
+                {
+                    int s = getKiCadLength(
+                            getVertexWidth( connection.Route.RouteVertices.back(), connection.RouteCodeID ), 0.0 );
+                    jptsize = std::max( jptsize, s );
+                }
+            }
 
-                    for( NET_PCB::CONNECTION_PCB connection : net.Connections )
-                    {
-                        if( connection.Route.RouteVertices.size() == 0 )
-                            continue;
+            if( jptsize == 0 && !aConnectionToIgnore.Route.RouteVertices.empty() )
+            {
+                // aConnectionToIgnore is actually the only one that has a route, so lets use that
+                // to determine junction size
+                NET_PCB::ROUTE_VERTEX vertex = aConnectionToIgnore.Route.RouteVertices.front();
 
-                        if( connection.StartNode == aConnectionToIgnore.StartNode
-                            && connection.EndNode == aConnectionToIgnore.EndNode )
-                        {
-                            continue;
-                        }
+                if( aConnectionToIgnore.EndNode == aJptNetElemId )
+                    vertex = aConnectionToIgnore.Route.RouteVertices.back();
 
-                        if( connection.StartNode == aJptNetElemId )
-                        {
-                            int s = getKiCadLength( getVertexWidth( connection.Route.RouteVertices.front(),
-                                                                    connection.RouteCodeID ), 0.0 );
-                            jptsize = std::max( jptsize, s );
-                        }
-                        else if( connection.EndNode == aJptNetElemId )
-                        {
-                            int s = getKiCadLength( getVertexWidth( connection.Route.RouteVertices.back(),
-                                                                    connection.RouteCodeID ), 0.0 );
-                            jptsize = std::max( jptsize, s );
-                        }
-                    }
+                jptsize = getKiCadLength( getVertexWidth( vertex, aConnectionToIgnore.RouteCodeID ), 0.0 );
+            }
 
-                    if( jptsize == 0 && !aConnectionToIgnore.Route.RouteVertices.empty() )
-                    {
-                        // aConnectionToIgnore is actually the only one that has a route, so lets use that
-                        // to determine junction size
-                        NET_PCB::ROUTE_VERTEX vertex = aConnectionToIgnore.Route.RouteVertices.front();
+            if( jptsize == 0 )
+                jptsize = getKiCadLength( UNDEFINED_VALUE, 0.2 );
 
-                        if( aConnectionToIgnore.EndNode == aJptNetElemId )
-                            vertex = aConnectionToIgnore.Route.RouteVertices.back();
-
-                        jptsize = getKiCadLength( getVertexWidth( vertex, aConnectionToIgnore.RouteCodeID ), 0.0 );
-                    }
-
-                    if( jptsize == 0 )
-                        jptsize = getKiCadLength( UNDEFINED_VALUE, 0.2 );
-
-                    return jptsize;
-                };
+            return jptsize;
+        };
 
         for( const NET_PCB::CONNECTION_PCB& connection : net.Connections )
         {
@@ -2487,8 +2431,8 @@ void CADSTAR_PCB_ARCHIVE_LOADER::loadNets()
 
             if( !connection.Unrouted )
             {
-                loadNetTracks( net.ID, connection.Route, getRouteCodeWidth( connection.RouteCodeID ),
-                               startSize, endSize );
+                loadNetTracks( net.ID, connection.Route, getRouteCodeWidth( connection.RouteCodeID ), startSize,
+                               endSize );
             }
         }
     }
@@ -2497,25 +2441,24 @@ void CADSTAR_PCB_ARCHIVE_LOADER::loadNets()
 
 void CADSTAR_PCB_ARCHIVE_LOADER::loadTextVariables()
 {
-    auto findAndReplaceTextField =
-            [&]( TEXT_FIELD_NAME aField, const wxString& aValue )
+    auto findAndReplaceTextField = [&]( TEXT_FIELD_NAME aField, const wxString& aValue )
+    {
+        if( m_context.TextFieldToValuesMap.find( aField ) != m_context.TextFieldToValuesMap.end() )
+        {
+            if( m_context.TextFieldToValuesMap.at( aField ) != aValue )
             {
-                if( m_context.TextFieldToValuesMap.find( aField ) != m_context.TextFieldToValuesMap.end() )
-                {
-                    if( m_context.TextFieldToValuesMap.at( aField ) != aValue )
-                    {
-                        m_context.TextFieldToValuesMap.at( aField ) = aValue;
-                        m_context.InconsistentTextFields.insert( aField );
-                        return false;
-                    }
-                }
-                else
-                {
-                    m_context.TextFieldToValuesMap.insert( { aField, aValue } );
-                }
+                m_context.TextFieldToValuesMap.at( aField ) = aValue;
+                m_context.InconsistentTextFields.insert( aField );
+                return false;
+            }
+        }
+        else
+        {
+            m_context.TextFieldToValuesMap.insert( { aField, aValue } );
+        }
 
-                return true;
-            };
+        return true;
+    };
 
     if( m_project )
     {
@@ -2534,7 +2477,7 @@ void CADSTAR_PCB_ARCHIVE_LOADER::loadTextVariables()
 
         for( std::pair<TEXT_FIELD_NAME, wxString> txtvalue : m_context.TextFieldToValuesMap )
         {
-            wxString varName  = CADSTAR_TO_KICAD_FIELDS.at( txtvalue.first );
+            wxString varName = CADSTAR_TO_KICAD_FIELDS.at( txtvalue.first );
             wxString varValue = txtvalue.second;
 
             txtVars.insert( { varName, varValue } );
@@ -2542,7 +2485,7 @@ void CADSTAR_PCB_ARCHIVE_LOADER::loadTextVariables()
 
         for( std::pair<wxString, wxString> txtvalue : m_context.FilenamesToTextMap )
         {
-            wxString varName  = txtvalue.first;
+            wxString varName = txtvalue.first;
             wxString varValue = txtvalue.second;
 
             txtVars.insert( { varName, varValue } );
@@ -2555,8 +2498,7 @@ void CADSTAR_PCB_ARCHIVE_LOADER::loadTextVariables()
 }
 
 
-void CADSTAR_PCB_ARCHIVE_LOADER::loadComponentAttributes( const COMPONENT& aComponent,
-                                                          FOOTPRINT* aFootprint )
+void CADSTAR_PCB_ARCHIVE_LOADER::loadComponentAttributes( const COMPONENT& aComponent, FOOTPRINT* aFootprint )
 {
     for( std::pair<ATTRIBUTE_ID, ATTRIBUTE_VALUE> attrPair : aComponent.AttributeValues )
     {
@@ -2585,15 +2527,13 @@ void CADSTAR_PCB_ARCHIVE_LOADER::loadComponentAttributes( const COMPONENT& aComp
 }
 
 
-void CADSTAR_PCB_ARCHIVE_LOADER::loadNetTracks( const NET_ID&         aCadstarNetID,
-                                                const NET_PCB::ROUTE& aCadstarRoute,
-                                                long aDefaultRouteWidth,
-                                                long aStartWidth, long aEndWidth )
+void CADSTAR_PCB_ARCHIVE_LOADER::loadNetTracks( const NET_ID& aCadstarNetID, const NET_PCB::ROUTE& aCadstarRoute,
+                                                long aDefaultRouteWidth, long aStartWidth, long aEndWidth )
 {
     if( aCadstarRoute.RouteVertices.size() == 0 )
         return;
 
-    std::vector<PCB_SHAPE*> shapes;
+    std::vector<PCB_SHAPE*>            shapes;
     std::vector<NET_PCB::ROUTE_VERTEX> routeVertices = aCadstarRoute.RouteVertices;
 
     // Fill in default route width for vertices that don't have explicit widths (CADSTAR Revision 7)
@@ -2655,7 +2595,7 @@ int CADSTAR_PCB_ARCHIVE_LOADER::loadNetVia( const NET_ID& aCadstarNetID, const N
     PCB_VIA* via = new PCB_VIA( m_board );
     m_board->Add( via, ADD_MODE::APPEND );
 
-    VIACODE   csViaCode   = getViaCode( aCadstarVia.ViaCodeID );
+    VIACODE   csViaCode = getViaCode( aCadstarVia.ViaCodeID );
     LAYERPAIR csLayerPair = getLayerPair( aCadstarVia.LayerPairID );
 
     via->SetPadstackMode( PADSTACK::MODE::NORMAL );
@@ -2706,14 +2646,11 @@ int CADSTAR_PCB_ARCHIVE_LOADER::loadNetVia( const NET_ID& aCadstarNetID, const N
 }
 
 
-void CADSTAR_PCB_ARCHIVE_LOADER::drawCadstarText( const TEXT& aCadstarText,
-                                                  BOARD_ITEM_CONTAINER* aContainer,
+void CADSTAR_PCB_ARCHIVE_LOADER::drawCadstarText( const TEXT& aCadstarText, BOARD_ITEM_CONTAINER* aContainer,
                                                   const GROUP_ID& aCadstarGroupID,
-                                                  const LAYER_ID& aCadstarLayerOverride,
-                                                  const VECTOR2I& aMoveVector,
+                                                  const LAYER_ID& aCadstarLayerOverride, const VECTOR2I& aMoveVector,
                                                   double aRotationAngle, double aScalingFactor,
-                                                  const VECTOR2I& aTransformCentre,
-                                                  bool aMirrorInvert )
+                                                  const VECTOR2I& aTransformCentre, bool aMirrorInvert )
 {
     PCB_TEXT* txt = new PCB_TEXT( aContainer );
     aContainer->Add( txt );
@@ -2782,8 +2719,7 @@ void CADSTAR_PCB_ARCHIVE_LOADER::drawCadstarText( const TEXT& aCadstarText,
         txt->SetHorizJustify( GR_TEXT_H_ALIGN_RIGHT );
         break;
 
-    default:
-        wxFAIL_MSG( wxT( "Unknown Alignment - needs review!" ) );
+    default: wxFAIL_MSG( wxT( "Unknown Alignment - needs review!" ) );
     }
 
     if( aMirrorInvert )
@@ -2841,21 +2777,20 @@ void CADSTAR_PCB_ARCHIVE_LOADER::drawCadstarText( const TEXT& aCadstarText,
 
 void CADSTAR_PCB_ARCHIVE_LOADER::drawCadstarShape( const SHAPE& aCadstarShape, const PCB_LAYER_ID& aKiCadLayer,
                                                    int aLineThickness, LINE_STYLE aLineStyle,
-                                                   const wxString& aShapeName [[maybe_unused]], BOARD_ITEM_CONTAINER* aContainer,
-                                                   const GROUP_ID& aCadstarGroupID, const VECTOR2I& aMoveVector,
-                                                   double aRotationAngle, double aScalingFactor,
-                                                   const VECTOR2I& aTransformCentre, bool aMirrorInvert )
+                                                   const wxString&       aShapeName [[maybe_unused]],
+                                                   BOARD_ITEM_CONTAINER* aContainer, const GROUP_ID& aCadstarGroupID,
+                                                   const VECTOR2I& aMoveVector, double aRotationAngle,
+                                                   double aScalingFactor, const VECTOR2I& aTransformCentre,
+                                                   bool aMirrorInvert )
 {
-    auto drawAsOutline =
-            [&]()
-            {
-                drawCadstarVerticesAsShapes( aCadstarShape.Vertices, aKiCadLayer, aLineThickness, aLineStyle,
-                                             aContainer, aCadstarGroupID, aMoveVector, aRotationAngle,
-                                             aScalingFactor, aTransformCentre, aMirrorInvert );
-                drawCadstarCutoutsAsShapes( aCadstarShape.Cutouts, aKiCadLayer, aLineThickness, aContainer,
-                                            aCadstarGroupID, aMoveVector, aRotationAngle, aScalingFactor,
-                                            aTransformCentre, aMirrorInvert );
-            };
+    auto drawAsOutline = [&]()
+    {
+        drawCadstarVerticesAsShapes( aCadstarShape.Vertices, aKiCadLayer, aLineThickness, aLineStyle, aContainer,
+                                     aCadstarGroupID, aMoveVector, aRotationAngle, aScalingFactor, aTransformCentre,
+                                     aMirrorInvert );
+        drawCadstarCutoutsAsShapes( aCadstarShape.Cutouts, aKiCadLayer, aLineThickness, aContainer, aCadstarGroupID,
+                                    aMoveVector, aRotationAngle, aScalingFactor, aTransformCentre, aMirrorInvert );
+    };
 
     if( aCadstarShape.Type == SHAPE_TYPE::OPENSHAPE || aCadstarShape.Type == SHAPE_TYPE::OUTLINE )
     {
@@ -2879,9 +2814,8 @@ void CADSTAR_PCB_ARCHIVE_LOADER::drawCadstarShape( const SHAPE& aCadstarShape, c
     else
         shape->SetFillMode( FILL_T::HATCH );
 
-    SHAPE_POLY_SET shapePolys = getPolySetFromCadstarShape( aCadstarShape, -1, aContainer, aMoveVector,
-                                                            aRotationAngle, aScalingFactor, aTransformCentre,
-                                                            aMirrorInvert );
+    SHAPE_POLY_SET shapePolys = getPolySetFromCadstarShape( aCadstarShape, -1, aContainer, aMoveVector, aRotationAngle,
+                                                            aScalingFactor, aTransformCentre, aMirrorInvert );
 
     shapePolys.Fracture();
 
@@ -2895,16 +2829,10 @@ void CADSTAR_PCB_ARCHIVE_LOADER::drawCadstarShape( const SHAPE& aCadstarShape, c
 }
 
 
-void CADSTAR_PCB_ARCHIVE_LOADER::drawCadstarCutoutsAsShapes( const std::vector<CUTOUT>& aCutouts,
-                                                             const PCB_LAYER_ID& aKiCadLayer,
-                                                             int aLineThickness,
-                                                             BOARD_ITEM_CONTAINER* aContainer,
-                                                             const GROUP_ID& aCadstarGroupID,
-                                                             const VECTOR2I& aMoveVector,
-                                                             double aRotationAngle,
-                                                             double aScalingFactor,
-                                                             const VECTOR2I& aTransformCentre,
-                                                             bool aMirrorInvert )
+void CADSTAR_PCB_ARCHIVE_LOADER::drawCadstarCutoutsAsShapes(
+        const std::vector<CUTOUT>& aCutouts, const PCB_LAYER_ID& aKiCadLayer, int aLineThickness,
+        BOARD_ITEM_CONTAINER* aContainer, const GROUP_ID& aCadstarGroupID, const VECTOR2I& aMoveVector,
+        double aRotationAngle, double aScalingFactor, const VECTOR2I& aTransformCentre, bool aMirrorInvert )
 {
     for( const CUTOUT& cutout : aCutouts )
     {
@@ -2916,17 +2844,16 @@ void CADSTAR_PCB_ARCHIVE_LOADER::drawCadstarCutoutsAsShapes( const std::vector<C
 
 
 void CADSTAR_PCB_ARCHIVE_LOADER::drawCadstarVerticesAsShapes( const std::vector<VERTEX>& aCadstarVertices,
-                                                              const PCB_LAYER_ID& aKiCadLayer,
-                                                              int aLineThickness, LINE_STYLE aLineStyle,
-                                                              BOARD_ITEM_CONTAINER* aContainer,
+                                                              const PCB_LAYER_ID& aKiCadLayer, int aLineThickness,
+                                                              LINE_STYLE aLineStyle, BOARD_ITEM_CONTAINER* aContainer,
                                                               const GROUP_ID& aCadstarGroupID,
                                                               const VECTOR2I& aMoveVector, double aRotationAngle,
                                                               double aScalingFactor, const VECTOR2I& aTransformCentre,
                                                               bool aMirrorInvert )
 {
-    std::vector<PCB_SHAPE*> shapes = getShapesFromVertices( aCadstarVertices, aContainer, aCadstarGroupID,
-                                                            aMoveVector, aRotationAngle, aScalingFactor,
-                                                            aTransformCentre, aMirrorInvert );
+    std::vector<PCB_SHAPE*> shapes =
+            getShapesFromVertices( aCadstarVertices, aContainer, aCadstarGroupID, aMoveVector, aRotationAngle,
+                                   aScalingFactor, aTransformCentre, aMirrorInvert );
 
     for( PCB_SHAPE* shape : shapes )
     {
@@ -2938,14 +2865,10 @@ void CADSTAR_PCB_ARCHIVE_LOADER::drawCadstarVerticesAsShapes( const std::vector<
 }
 
 
-std::vector<PCB_SHAPE*>
-CADSTAR_PCB_ARCHIVE_LOADER::getShapesFromVertices( const std::vector<VERTEX>& aCadstarVertices,
-                                                   BOARD_ITEM_CONTAINER* aContainer,
-                                                   const GROUP_ID& aCadstarGroupID,
-                                                   const VECTOR2I& aMoveVector,
-                                                   double aRotationAngle, double aScalingFactor,
-                                                   const VECTOR2I& aTransformCentre,
-                                                   bool aMirrorInvert )
+std::vector<PCB_SHAPE*> CADSTAR_PCB_ARCHIVE_LOADER::getShapesFromVertices(
+        const std::vector<VERTEX>& aCadstarVertices, BOARD_ITEM_CONTAINER* aContainer, const GROUP_ID& aCadstarGroupID,
+        const VECTOR2I& aMoveVector, double aRotationAngle, double aScalingFactor, const VECTOR2I& aTransformCentre,
+        bool aMirrorInvert )
 {
     std::vector<PCB_SHAPE*> shapes;
 
@@ -2959,8 +2882,8 @@ CADSTAR_PCB_ARCHIVE_LOADER::getShapesFromVertices( const std::vector<VERTEX>& aC
     for( size_t i = 1; i < aCadstarVertices.size(); i++ )
     {
         cur = &aCadstarVertices.at( i );
-        shapes.push_back( getShapeFromVertex( prev->End, *cur, aContainer, aCadstarGroupID, aMoveVector,
-                                              aRotationAngle, aScalingFactor, aTransformCentre, aMirrorInvert ) );
+        shapes.push_back( getShapeFromVertex( prev->End, *cur, aContainer, aCadstarGroupID, aMoveVector, aRotationAngle,
+                                              aScalingFactor, aTransformCentre, aMirrorInvert ) );
         prev = cur;
     }
 
@@ -2968,15 +2891,12 @@ CADSTAR_PCB_ARCHIVE_LOADER::getShapesFromVertices( const std::vector<VERTEX>& aC
 }
 
 
-PCB_SHAPE* CADSTAR_PCB_ARCHIVE_LOADER::getShapeFromVertex( const POINT& aCadstarStartPoint,
-                                                           const VERTEX& aCadstarVertex,
+PCB_SHAPE* CADSTAR_PCB_ARCHIVE_LOADER::getShapeFromVertex( const POINT&          aCadstarStartPoint,
+                                                           const VERTEX&         aCadstarVertex,
                                                            BOARD_ITEM_CONTAINER* aContainer,
-                                                           const GROUP_ID& aCadstarGroupID,
-                                                           const VECTOR2I& aMoveVector,
-                                                           double aRotationAngle,
-                                                           double aScalingFactor,
-                                                           const VECTOR2I& aTransformCentre,
-                                                           bool aMirrorInvert )
+                                                           const GROUP_ID& aCadstarGroupID, const VECTOR2I& aMoveVector,
+                                                           double aRotationAngle, double aScalingFactor,
+                                                           const VECTOR2I& aTransformCentre, bool aMirrorInvert )
 {
     PCB_SHAPE* shape = nullptr;
     bool       cw = false;
@@ -2986,7 +2906,7 @@ PCB_SHAPE* CADSTAR_PCB_ARCHIVE_LOADER::getShapeFromVertex( const POINT& aCadstar
     VECTOR2I centerPoint;
 
     if( aCadstarVertex.Type == VERTEX_TYPE::ANTICLOCKWISE_SEMICIRCLE
-            || aCadstarVertex.Type == VERTEX_TYPE::CLOCKWISE_SEMICIRCLE )
+        || aCadstarVertex.Type == VERTEX_TYPE::CLOCKWISE_SEMICIRCLE )
     {
         centerPoint = ( startPoint + endPoint ) / 2;
     }
@@ -2997,7 +2917,6 @@ PCB_SHAPE* CADSTAR_PCB_ARCHIVE_LOADER::getShapeFromVertex( const POINT& aCadstar
 
     switch( aCadstarVertex.Type )
     {
-
     case VERTEX_TYPE::VT_POINT:
         shape = new PCB_SHAPE( aContainer, SHAPE_T::SEGMENT );
 
@@ -3006,9 +2925,7 @@ PCB_SHAPE* CADSTAR_PCB_ARCHIVE_LOADER::getShapeFromVertex( const POINT& aCadstar
         break;
 
     case VERTEX_TYPE::CLOCKWISE_SEMICIRCLE:
-    case VERTEX_TYPE::CLOCKWISE_ARC:
-        cw = true;
-        KI_FALLTHROUGH;
+    case VERTEX_TYPE::CLOCKWISE_ARC: cw = true; KI_FALLTHROUGH;
 
     case VERTEX_TYPE::ANTICLOCKWISE_SEMICIRCLE:
     case VERTEX_TYPE::ANTICLOCKWISE_ARC:
@@ -3039,7 +2956,7 @@ PCB_SHAPE* CADSTAR_PCB_ARCHIVE_LOADER::getShapeFromVertex( const POINT& aCadstar
 
     if( aScalingFactor != 1.0 )
     {
-        shape->Move( -1*aTransformCentre );
+        shape->Move( -1 * aTransformCentre );
         shape->Scale( aScalingFactor );
         shape->Move( aTransformCentre );
     }
@@ -3083,20 +3000,15 @@ ZONE* CADSTAR_PCB_ARCHIVE_LOADER::getZoneFromCadstarShape( const SHAPE& aCadstar
 }
 
 
-SHAPE_POLY_SET CADSTAR_PCB_ARCHIVE_LOADER::getPolySetFromCadstarShape( const SHAPE& aCadstarShape,
-                                                                       int aLineThickness,
-                                                                       BOARD_ITEM_CONTAINER* aContainer,
-                                                                       const VECTOR2I& aMoveVector,
-                                                                       double aRotationAngle,
-                                                                       double aScalingFactor,
-                                                                       const VECTOR2I& aTransformCentre,
-                                                                       bool aMirrorInvert )
+SHAPE_POLY_SET CADSTAR_PCB_ARCHIVE_LOADER::getPolySetFromCadstarShape(
+        const SHAPE& aCadstarShape, int aLineThickness, BOARD_ITEM_CONTAINER* aContainer, const VECTOR2I& aMoveVector,
+        double aRotationAngle, double aScalingFactor, const VECTOR2I& aTransformCentre, bool aMirrorInvert )
 {
     GROUP_ID noGroup = wxEmptyString;
 
-    std::vector<PCB_SHAPE*> outlineShapes = getShapesFromVertices( aCadstarShape.Vertices, aContainer, noGroup,
-                                                                   aMoveVector, aRotationAngle, aScalingFactor,
-                                                                   aTransformCentre, aMirrorInvert );
+    std::vector<PCB_SHAPE*> outlineShapes =
+            getShapesFromVertices( aCadstarShape.Vertices, aContainer, noGroup, aMoveVector, aRotationAngle,
+                                   aScalingFactor, aTransformCentre, aMirrorInvert );
 
     SHAPE_POLY_SET polySet( getLineChainFromShapes( outlineShapes ) );
 
@@ -3106,9 +3018,9 @@ SHAPE_POLY_SET CADSTAR_PCB_ARCHIVE_LOADER::getPolySetFromCadstarShape( const SHA
 
     for( const CUTOUT& cutout : aCadstarShape.Cutouts )
     {
-        std::vector<PCB_SHAPE*> cutoutShapes = getShapesFromVertices( cutout.Vertices, aContainer, noGroup,
-                                                                      aMoveVector, aRotationAngle, aScalingFactor,
-                                                                      aTransformCentre, aMirrorInvert );
+        std::vector<PCB_SHAPE*> cutoutShapes =
+                getShapesFromVertices( cutout.Vertices, aContainer, noGroup, aMoveVector, aRotationAngle,
+                                       aScalingFactor, aTransformCentre, aMirrorInvert );
 
         polySet.AddHole( getLineChainFromShapes( cutoutShapes ) );
 
@@ -3163,8 +3075,7 @@ SHAPE_LINE_CHAIN CADSTAR_PCB_ARCHIVE_LOADER::getLineChainFromShapes( const std::
             lineChain.Append( shape->GetEndX(), shape->GetEndY() );
             break;
 
-        default:
-            wxFAIL_MSG( wxT( "Drawsegment type is unexpected. Ignored." ) );
+        default: wxFAIL_MSG( wxT( "Drawsegment type is unexpected. Ignored." ) );
         }
     }
 
@@ -3183,32 +3094,31 @@ SHAPE_LINE_CHAIN CADSTAR_PCB_ARCHIVE_LOADER::getLineChainFromShapes( const std::
 
 std::vector<PCB_TRACK*> CADSTAR_PCB_ARCHIVE_LOADER::makeTracksFromShapes( const std::vector<PCB_SHAPE*>& aShapes,
                                                                           BOARD_ITEM_CONTAINER* aParentContainer,
-                                                                          NETINFO_ITEM* aNet,
-                                                                          PCB_LAYER_ID aLayerOverride,
-                                                                          int aWidthOverride )
+                                                                          NETINFO_ITEM*         aNet,
+                                                                          PCB_LAYER_ID          aLayerOverride,
+                                                                          int                   aWidthOverride )
 {
     std::vector<PCB_TRACK*> tracks;
     PCB_TRACK*              prevTrack = nullptr;
     PCB_TRACK*              track = nullptr;
 
-    auto addTrack =
-            [&]( PCB_TRACK* aTrack )
-            {
-                // Ignore zero length tracks in the same way as the CADSTAR postprocessor does
-                // when generating gerbers. Note that CADSTAR reports these as "Route offset
-                // errors" when running a DRC within CADSTAR, so we shouldn't be getting this in
-                // general, however it is used to remove any synthetic points added to
-                // aDrawSegments by the caller of this function.
-                if( aTrack->GetLength() != 0 )
-                {
-                    tracks.push_back( aTrack );
-                    aParentContainer->Add( aTrack, ADD_MODE::APPEND );
-                }
-                else
-                {
-                    delete aTrack;
-                }
-            };
+    auto addTrack = [&]( PCB_TRACK* aTrack )
+    {
+        // Ignore zero length tracks in the same way as the CADSTAR postprocessor does
+        // when generating gerbers. Note that CADSTAR reports these as "Route offset
+        // errors" when running a DRC within CADSTAR, so we shouldn't be getting this in
+        // general, however it is used to remove any synthetic points added to
+        // aDrawSegments by the caller of this function.
+        if( aTrack->GetLength() != 0 )
+        {
+            tracks.push_back( aTrack );
+            aParentContainer->Add( aTrack, ADD_MODE::APPEND );
+        }
+        else
+        {
+            delete aTrack;
+        }
+    };
 
     for( PCB_SHAPE* shape : aShapes )
     {
@@ -3231,9 +3141,7 @@ std::vector<PCB_TRACK*> CADSTAR_PCB_ARCHIVE_LOADER::makeTracksFromShapes( const 
             track->SetEnd( shape->GetEnd() );
             break;
 
-        default:
-            wxFAIL_MSG( wxT( "Drawsegment type is unexpected. Ignored." ) );
-            continue;
+        default: wxFAIL_MSG( wxT( "Drawsegment type is unexpected. Ignored." ) ); continue;
         }
 
         if( aWidthOverride == -1 )
@@ -3278,7 +3186,7 @@ std::vector<PCB_TRACK*> CADSTAR_PCB_ARCHIVE_LOADER::makeTracksFromShapes( const 
             // (KiCad expects tracks are contiguous segments)
             if( track->GetStart() != prevTrack->GetEnd() )
             {
-                int    minWidth = std::min( track->GetWidth(), prevTrack->GetWidth() );
+                int        minWidth = std::min( track->GetWidth(), prevTrack->GetWidth() );
                 PCB_TRACK* synthTrack = new PCB_TRACK( aParentContainer );
                 synthTrack->SetStart( prevTrack->GetEnd() );
                 synthTrack->SetEnd( track->GetStart() );
@@ -3304,8 +3212,8 @@ std::vector<PCB_TRACK*> CADSTAR_PCB_ARCHIVE_LOADER::makeTracksFromShapes( const 
 
 
 void CADSTAR_PCB_ARCHIVE_LOADER::addAttribute( const ATTRIBUTE_LOCATION& aCadstarAttrLoc,
-                                               const ATTRIBUTE_ID& aCadstarAttributeID,
-                                               FOOTPRINT* aFootprint, const wxString& aAttributeValue )
+                                               const ATTRIBUTE_ID& aCadstarAttributeID, FOOTPRINT* aFootprint,
+                                               const wxString& aAttributeValue )
 {
     PCB_FIELD* field;
 
@@ -3412,14 +3320,12 @@ void CADSTAR_PCB_ARCHIVE_LOADER::addAttribute( const ATTRIBUTE_LOCATION& aCadsta
         field->SetHorizJustify( GR_TEXT_H_ALIGN_RIGHT );
         break;
 
-    default:
-        wxFAIL_MSG( wxT( "Unknown Alignment - needs review!" ) );
+    default: wxFAIL_MSG( wxT( "Unknown Alignment - needs review!" ) );
     }
 }
 
 
-void CADSTAR_PCB_ARCHIVE_LOADER::applyRouteOffset( VECTOR2I*      aPointToOffset,
-                                                   const VECTOR2I& aRefPoint,
+void CADSTAR_PCB_ARCHIVE_LOADER::applyRouteOffset( VECTOR2I* aPointToOffset, const VECTOR2I& aRefPoint,
                                                    const long& aOffsetAmount )
 {
     VECTOR2I v( *aPointToOffset - aRefPoint );
@@ -3439,7 +3345,7 @@ void CADSTAR_PCB_ARCHIVE_LOADER::applyRouteOffset( VECTOR2I*      aPointToOffset
 }
 
 
-void CADSTAR_PCB_ARCHIVE_LOADER:: applyTextCode( EDA_TEXT* aKiCadText, const TEXTCODE_ID& aCadstarTextCodeID )
+void CADSTAR_PCB_ARCHIVE_LOADER::applyTextCode( EDA_TEXT* aKiCadText, const TEXTCODE_ID& aCadstarTextCodeID )
 {
     TEXTCODE tc = getTextCode( aCadstarTextCodeID );
 
@@ -3517,18 +3423,18 @@ LINE_STYLE CADSTAR_PCB_ARCHIVE_LOADER::getLineStyle( const LINECODE_ID& aCadstar
 
     switch( Assignments.Codedefs.LineCodes.at( aCadstarLineCodeID ).Style )
     {
-    case LINESTYLE::DASH:       return LINE_STYLE::DASH;
-    case LINESTYLE::DASHDOT:    return LINE_STYLE::DASHDOT;
+    case LINESTYLE::DASH: return LINE_STYLE::DASH;
+    case LINESTYLE::DASHDOT: return LINE_STYLE::DASHDOT;
     case LINESTYLE::DASHDOTDOT: return LINE_STYLE::DASHDOTDOT;
-    case LINESTYLE::DOT:        return LINE_STYLE::DOT;
-    case LINESTYLE::SOLID:      return LINE_STYLE::SOLID;
-    default:                    return LINE_STYLE::DEFAULT;
+    case LINESTYLE::DOT: return LINE_STYLE::DOT;
+    case LINESTYLE::SOLID: return LINE_STYLE::SOLID;
+    default: return LINE_STYLE::DEFAULT;
     }
 }
 
 
-CADSTAR_PCB_ARCHIVE_LOADER::COPPERCODE CADSTAR_PCB_ARCHIVE_LOADER::getCopperCode(
-        const COPPERCODE_ID& aCadstaCopperCodeID )
+CADSTAR_PCB_ARCHIVE_LOADER::COPPERCODE
+CADSTAR_PCB_ARCHIVE_LOADER::getCopperCode( const COPPERCODE_ID& aCadstaCopperCodeID )
 {
     wxCHECK( Assignments.Codedefs.CopperCodes.find( aCadstaCopperCodeID ) != Assignments.Codedefs.CopperCodes.end(),
              COPPERCODE() );
@@ -3564,7 +3470,8 @@ CADSTAR_PCB_ARCHIVE_LOADER::VIACODE CADSTAR_PCB_ARCHIVE_LOADER::getViaCode( cons
 }
 
 
-CADSTAR_PCB_ARCHIVE_LOADER::LAYERPAIR CADSTAR_PCB_ARCHIVE_LOADER::getLayerPair( const LAYERPAIR_ID& aCadstarLayerPairID )
+CADSTAR_PCB_ARCHIVE_LOADER::LAYERPAIR
+CADSTAR_PCB_ARCHIVE_LOADER::getLayerPair( const LAYERPAIR_ID& aCadstarLayerPairID )
 {
     wxCHECK( Assignments.Codedefs.LayerPairs.find( aCadstarLayerPairID ) != Assignments.Codedefs.LayerPairs.end(),
              LAYERPAIR() );
@@ -3577,7 +3484,7 @@ wxString CADSTAR_PCB_ARCHIVE_LOADER::getAttributeName( const ATTRIBUTE_ID& aCads
 {
     wxCHECK( Assignments.Codedefs.AttributeNames.find( aCadstarAttributeID )
                      != Assignments.Codedefs.AttributeNames.end(),
-            wxEmptyString );
+             wxEmptyString );
 
     return Assignments.Codedefs.AttributeNames.at( aCadstarAttributeID ).Name;
 }
@@ -3592,8 +3499,7 @@ wxString CADSTAR_PCB_ARCHIVE_LOADER::getAttributeValue( const ATTRIBUTE_ID& aCad
 }
 
 
-CADSTAR_PCB_ARCHIVE_LOADER::LAYER_TYPE
-CADSTAR_PCB_ARCHIVE_LOADER::getLayerType( const LAYER_ID aCadstarLayerID )
+CADSTAR_PCB_ARCHIVE_LOADER::LAYER_TYPE CADSTAR_PCB_ARCHIVE_LOADER::getLayerType( const LAYER_ID aCadstarLayerID )
 {
     if( Assignments.Layerdefs.Layers.find( aCadstarLayerID ) != Assignments.Layerdefs.Layers.end() )
         return Assignments.Layerdefs.Layers.at( aCadstarLayerID ).Type;
@@ -3610,8 +3516,8 @@ CADSTAR_PCB_ARCHIVE_LOADER::PART CADSTAR_PCB_ARCHIVE_LOADER::getPart( const PART
 }
 
 
-CADSTAR_PCB_ARCHIVE_LOADER::ROUTECODE CADSTAR_PCB_ARCHIVE_LOADER::getRouteCode(
-        const ROUTECODE_ID& aCadstarRouteCodeID )
+CADSTAR_PCB_ARCHIVE_LOADER::ROUTECODE
+CADSTAR_PCB_ARCHIVE_LOADER::getRouteCode( const ROUTECODE_ID& aCadstarRouteCodeID )
 {
     wxCHECK( Assignments.Codedefs.RouteCodes.find( aCadstarRouteCodeID ) != Assignments.Codedefs.RouteCodes.end(),
              ROUTECODE() );
@@ -3620,8 +3526,8 @@ CADSTAR_PCB_ARCHIVE_LOADER::ROUTECODE CADSTAR_PCB_ARCHIVE_LOADER::getRouteCode(
 }
 
 
-CADSTAR_PCB_ARCHIVE_LOADER::HATCHCODE CADSTAR_PCB_ARCHIVE_LOADER::getHatchCode(
-        const HATCHCODE_ID& aCadstarHatchcodeID )
+CADSTAR_PCB_ARCHIVE_LOADER::HATCHCODE
+CADSTAR_PCB_ARCHIVE_LOADER::getHatchCode( const HATCHCODE_ID& aCadstarHatchcodeID )
 {
     wxCHECK( Assignments.Codedefs.HatchCodes.find( aCadstarHatchcodeID ) != Assignments.Codedefs.HatchCodes.end(),
              HATCHCODE() );
@@ -3733,9 +3639,9 @@ void CADSTAR_PCB_ARCHIVE_LOADER::checkAndLogHatchCode( const HATCHCODE_ID& aCads
 }
 
 
-void CADSTAR_PCB_ARCHIVE_LOADER::applyDimensionSettings( const DIMENSION&  aCadstarDim, PCB_DIMENSION_BASE* aKiCadDim )
+void CADSTAR_PCB_ARCHIVE_LOADER::applyDimensionSettings( const DIMENSION& aCadstarDim, PCB_DIMENSION_BASE* aKiCadDim )
 {
-    UNITS dimensionUnits = aCadstarDim.LinearUnits;
+    UNITS    dimensionUnits = aCadstarDim.LinearUnits;
     LINECODE linecode = Assignments.Codedefs.LineCodes.at( aCadstarDim.Line.LineCodeID );
 
     aKiCadDim->SetLayer( getKiCadLayer( aCadstarDim.LayerID ) );
@@ -3791,21 +3697,13 @@ void CADSTAR_PCB_ARCHIVE_LOADER::applyDimensionSettings( const DIMENSION&  aCads
                                             "Millimeters were applied instead." ),
                                   aCadstarDim.ID ) );
         KI_FALLTHROUGH;
-    case UNITS::MM:
-        aKiCadDim->SetUnitsMode( DIM_UNITS_MODE::MM );
-        break;
+    case UNITS::MM: aKiCadDim->SetUnitsMode( DIM_UNITS_MODE::MM ); break;
 
-    case UNITS::INCH:
-        aKiCadDim->SetUnitsMode( DIM_UNITS_MODE::INCH );
-        break;
+    case UNITS::INCH: aKiCadDim->SetUnitsMode( DIM_UNITS_MODE::INCH ); break;
 
-    case UNITS::THOU:
-        aKiCadDim->SetUnitsMode( DIM_UNITS_MODE::MILS );
-        break;
+    case UNITS::THOU: aKiCadDim->SetUnitsMode( DIM_UNITS_MODE::MILS ); break;
 
-    case UNITS::DESIGN:
-        wxFAIL_MSG( wxT( "We should have handled design units before coming here!" ) );
-        break;
+    case UNITS::DESIGN: wxFAIL_MSG( wxT( "We should have handled design units before coming here!" ) ); break;
     }
 }
 
@@ -3814,61 +3712,55 @@ bool CADSTAR_PCB_ARCHIVE_LOADER::calculateZonePriorities( PCB_LAYER_ID& aLayer )
 {
     std::map<TEMPLATE_ID, std::set<TEMPLATE_ID>> winningOverlaps;
 
-    auto inflateValue =
-            [&]( ZONE* aZoneA, ZONE* aZoneB )
-            {
-                int extra = getKiCadLength( Assignments.Codedefs.SpacingCodes.at( wxT( "C_C" ) ).Spacing, 0.2 )
-                            - m_board->GetDesignSettings().m_MinClearance;
+    auto inflateValue = [&]( ZONE* aZoneA, ZONE* aZoneB )
+    {
+        int extra = getKiCadLength( Assignments.Codedefs.SpacingCodes.at( wxT( "C_C" ) ).Spacing, 0.2 )
+                    - m_board->GetDesignSettings().m_MinClearance;
 
-                int retval = std::max( aZoneA->GetLocalClearance().value(), aZoneB->GetLocalClearance().value() );
+        int retval = std::max( aZoneA->GetLocalClearance().value(), aZoneB->GetLocalClearance().value() );
 
-                retval += extra;
+        retval += extra;
 
-                return retval;
-            };
+        return retval;
+    };
 
     // Find the error in fill area when guessing that aHigherZone gets filled before aLowerZone
-    auto errorArea =
-            [&]( ZONE* aLowerZone, ZONE* aHigherZone ) -> double
-            {
-                SHAPE_POLY_SET intersectShape( *aHigherZone->Outline() );
-                intersectShape.Inflate( inflateValue( aLowerZone, aHigherZone ), CORNER_STRATEGY::ROUND_ALL_CORNERS,
-                                        aLowerZone->GetMaxError() );
+    auto errorArea = [&]( ZONE* aLowerZone, ZONE* aHigherZone ) -> double
+    {
+        SHAPE_POLY_SET intersectShape( *aHigherZone->Outline() );
+        intersectShape.Inflate( inflateValue( aLowerZone, aHigherZone ), CORNER_STRATEGY::ROUND_ALL_CORNERS,
+                                aLowerZone->GetMaxError() );
 
-                SHAPE_POLY_SET lowerZoneFill( *aLowerZone->GetFilledPolysList( aLayer ) );
-                SHAPE_POLY_SET lowerZoneOutline( *aLowerZone->Outline() );
+        SHAPE_POLY_SET lowerZoneFill( *aLowerZone->GetFilledPolysList( aLayer ) );
+        SHAPE_POLY_SET lowerZoneOutline( *aLowerZone->Outline() );
 
-                lowerZoneOutline.BooleanSubtract( intersectShape );
+        lowerZoneOutline.BooleanSubtract( intersectShape );
 
-                lowerZoneFill.BooleanSubtract( lowerZoneOutline );
+        lowerZoneFill.BooleanSubtract( lowerZoneOutline );
 
-                double leftOverArea = lowerZoneFill.Area();
+        double leftOverArea = lowerZoneFill.Area();
 
-                return leftOverArea;
-            };
+        return leftOverArea;
+    };
 
-    auto intersectionAreaOfZoneOutlines =
-            [&]( ZONE* aZoneA, ZONE* aZoneB ) -> double
-            {
-                SHAPE_POLY_SET outLineA( *aZoneA->Outline() );
-                outLineA.Inflate( inflateValue( aZoneA, aZoneB ), CORNER_STRATEGY::ROUND_ALL_CORNERS,
-                                  aZoneA->GetMaxError() );
+    auto intersectionAreaOfZoneOutlines = [&]( ZONE* aZoneA, ZONE* aZoneB ) -> double
+    {
+        SHAPE_POLY_SET outLineA( *aZoneA->Outline() );
+        outLineA.Inflate( inflateValue( aZoneA, aZoneB ), CORNER_STRATEGY::ROUND_ALL_CORNERS, aZoneA->GetMaxError() );
 
-                SHAPE_POLY_SET outLineB( *aZoneB->Outline() );
-                outLineB.Inflate( inflateValue( aZoneA, aZoneB ), CORNER_STRATEGY::ROUND_ALL_CORNERS,
-                                  aZoneA->GetMaxError() );
+        SHAPE_POLY_SET outLineB( *aZoneB->Outline() );
+        outLineB.Inflate( inflateValue( aZoneA, aZoneB ), CORNER_STRATEGY::ROUND_ALL_CORNERS, aZoneA->GetMaxError() );
 
-                outLineA.BooleanIntersection( outLineB );
+        outLineA.BooleanIntersection( outLineB );
 
-                return outLineA.Area();
-            };
+        return outLineA.Area();
+    };
 
     // Lambda to determine if the zone with template ID 'a' is lower priority than 'b'
-    auto isLowerPriority =
-            [&]( const TEMPLATE_ID& a, const TEMPLATE_ID& b ) -> bool
-            {
-                return winningOverlaps[b].count( a ) > 0;
-            };
+    auto isLowerPriority = [&]( const TEMPLATE_ID& a, const TEMPLATE_ID& b ) -> bool
+    {
+        return winningOverlaps[b].count( a ) > 0;
+    };
 
     for( std::map<TEMPLATE_ID, ZONE*>::iterator it1 = m_zonesMap.begin(); it1 != m_zonesMap.end(); ++it1 )
     {
@@ -3878,8 +3770,7 @@ bool CADSTAR_PCB_ARCHIVE_LOADER::calculateZonePriorities( PCB_LAYER_ID& aLayer )
         if( !thisZone->GetLayerSet().Contains( aLayer ) )
             continue;
 
-        for( std::map<TEMPLATE_ID, ZONE*>::iterator it2 = it1;
-            it2 != m_zonesMap.end(); ++it2 )
+        for( std::map<TEMPLATE_ID, ZONE*>::iterator it2 = it1; it2 != m_zonesMap.end(); ++it2 )
         {
             TEMPLATE& otherTemplate = Layout.Templates.at( it2->first );
             ZONE*     otherZone = it2->second;
@@ -4039,7 +3930,7 @@ NETINFO_ITEM* CADSTAR_PCB_ARCHIVE_LOADER::getKiCadNet( const NET_ID& aCadstarNet
     {
         wxCHECK( Layout.Nets.find( aCadstarNetID ) != Layout.Nets.end(), nullptr );
 
-        NET_PCB  csNet   = Layout.Nets.at( aCadstarNetID );
+        NET_PCB  csNet = Layout.Nets.at( aCadstarNetID );
         wxString newName = csNet.Name;
 
         if( csNet.Name.IsEmpty() )
@@ -4051,7 +3942,7 @@ NETINFO_ITEM* CADSTAR_PCB_ARCHIVE_LOADER::getKiCadNet( const NET_ID& aCadstarNet
                 NET_PCB::PIN firstPin = ( *csNet.Pins.begin() ).second;
                 //we should have already loaded the component with loadComponents() :
                 FOOTPRINT* m = getFootprintFromCadstarID( firstPin.ComponentID );
-                newName   = wxT( "Net-(" );
+                newName = wxT( "Net-(" );
                 newName << m->Reference().GetText();
                 newName << wxT( "-Pad" ) << wxString::Format( wxT( "%ld" ), firstPin.PadID );
                 newName << wxT( ")" );
@@ -4086,8 +3977,7 @@ NETINFO_ITEM* CADSTAR_PCB_ARCHIVE_LOADER::getKiCadNet( const NET_ID& aCadstarNet
         NETINFO_ITEM*                  netInfo = m_board->FindOrAddNet( newName, ++m_numNets, ADD_MODE::APPEND );
         std::shared_ptr<NETCLASS>      netclass;
 
-        std::tuple<ROUTECODE_ID, NETCLASS_ID, SPACING_CLASS_ID> key = { csNet.RouteCodeID,
-                                                                        csNet.NetClassID,
+        std::tuple<ROUTECODE_ID, NETCLASS_ID, SPACING_CLASS_ID> key = { csNet.RouteCodeID, csNet.NetClassID,
                                                                         csNet.SpacingClassID };
 
         if( m_netClassMap.find( key ) != m_netClassMap.end() )
@@ -4098,7 +3988,7 @@ NETINFO_ITEM* CADSTAR_PCB_ARCHIVE_LOADER::getKiCadNet( const NET_ID& aCadstarNet
                  !csNet.RouteCodeID.IsEmpty() && rcIt != Assignments.Codedefs.RouteCodes.end()
                  && rcIt->second.OptimalWidth > 0 )
         {
-            wxString  netClassName;
+            wxString netClassName;
 
             ROUTECODE rc = getRouteCode( csNet.RouteCodeID );
             netClassName += wxT( "Route code: " ) + rc.Name;
@@ -4143,38 +4033,38 @@ PCB_LAYER_ID CADSTAR_PCB_ARCHIVE_LOADER::getKiCadCopperLayerID( unsigned int aLa
 
     switch( aLayerNum )
     {
-    case 1:   return PCB_LAYER_ID::F_Cu;
-    case 2:   return PCB_LAYER_ID::In1_Cu;
-    case 3:   return PCB_LAYER_ID::In2_Cu;
-    case 4:   return PCB_LAYER_ID::In3_Cu;
-    case 5:   return PCB_LAYER_ID::In4_Cu;
-    case 6:   return PCB_LAYER_ID::In5_Cu;
-    case 7:   return PCB_LAYER_ID::In6_Cu;
-    case 8:   return PCB_LAYER_ID::In7_Cu;
-    case 9:   return PCB_LAYER_ID::In8_Cu;
-    case 10:  return PCB_LAYER_ID::In9_Cu;
-    case 11:  return PCB_LAYER_ID::In10_Cu;
-    case 12:  return PCB_LAYER_ID::In11_Cu;
-    case 13:  return PCB_LAYER_ID::In12_Cu;
-    case 14:  return PCB_LAYER_ID::In13_Cu;
-    case 15:  return PCB_LAYER_ID::In14_Cu;
-    case 16:  return PCB_LAYER_ID::In15_Cu;
-    case 17:  return PCB_LAYER_ID::In16_Cu;
-    case 18:  return PCB_LAYER_ID::In17_Cu;
-    case 19:  return PCB_LAYER_ID::In18_Cu;
-    case 20:  return PCB_LAYER_ID::In19_Cu;
-    case 21:  return PCB_LAYER_ID::In20_Cu;
-    case 22:  return PCB_LAYER_ID::In21_Cu;
-    case 23:  return PCB_LAYER_ID::In22_Cu;
-    case 24:  return PCB_LAYER_ID::In23_Cu;
-    case 25:  return PCB_LAYER_ID::In24_Cu;
-    case 26:  return PCB_LAYER_ID::In25_Cu;
-    case 27:  return PCB_LAYER_ID::In26_Cu;
-    case 28:  return PCB_LAYER_ID::In27_Cu;
-    case 29:  return PCB_LAYER_ID::In28_Cu;
-    case 30:  return PCB_LAYER_ID::In29_Cu;
-    case 31:  return PCB_LAYER_ID::In30_Cu;
-    case 32:  return PCB_LAYER_ID::B_Cu;
+    case 1: return PCB_LAYER_ID::F_Cu;
+    case 2: return PCB_LAYER_ID::In1_Cu;
+    case 3: return PCB_LAYER_ID::In2_Cu;
+    case 4: return PCB_LAYER_ID::In3_Cu;
+    case 5: return PCB_LAYER_ID::In4_Cu;
+    case 6: return PCB_LAYER_ID::In5_Cu;
+    case 7: return PCB_LAYER_ID::In6_Cu;
+    case 8: return PCB_LAYER_ID::In7_Cu;
+    case 9: return PCB_LAYER_ID::In8_Cu;
+    case 10: return PCB_LAYER_ID::In9_Cu;
+    case 11: return PCB_LAYER_ID::In10_Cu;
+    case 12: return PCB_LAYER_ID::In11_Cu;
+    case 13: return PCB_LAYER_ID::In12_Cu;
+    case 14: return PCB_LAYER_ID::In13_Cu;
+    case 15: return PCB_LAYER_ID::In14_Cu;
+    case 16: return PCB_LAYER_ID::In15_Cu;
+    case 17: return PCB_LAYER_ID::In16_Cu;
+    case 18: return PCB_LAYER_ID::In17_Cu;
+    case 19: return PCB_LAYER_ID::In18_Cu;
+    case 20: return PCB_LAYER_ID::In19_Cu;
+    case 21: return PCB_LAYER_ID::In20_Cu;
+    case 22: return PCB_LAYER_ID::In21_Cu;
+    case 23: return PCB_LAYER_ID::In22_Cu;
+    case 24: return PCB_LAYER_ID::In23_Cu;
+    case 25: return PCB_LAYER_ID::In24_Cu;
+    case 26: return PCB_LAYER_ID::In25_Cu;
+    case 27: return PCB_LAYER_ID::In26_Cu;
+    case 28: return PCB_LAYER_ID::In27_Cu;
+    case 29: return PCB_LAYER_ID::In28_Cu;
+    case 30: return PCB_LAYER_ID::In29_Cu;
+    case 31: return PCB_LAYER_ID::In30_Cu;
+    case 32: return PCB_LAYER_ID::B_Cu;
     }
 
     return PCB_LAYER_ID::UNDEFINED_LAYER;
@@ -4191,11 +4081,9 @@ bool CADSTAR_PCB_ARCHIVE_LOADER::isLayerSet( const LAYER_ID& aCadstarLayerID )
     {
     case LAYER_TYPE::ALLDOC:
     case LAYER_TYPE::ALLELEC:
-    case LAYER_TYPE::ALLLAYER:
-        return true;
+    case LAYER_TYPE::ALLLAYER: return true;
 
-    default:
-        return false;
+    default: return false;
     }
 }
 
@@ -4222,26 +4110,19 @@ LSET CADSTAR_PCB_ARCHIVE_LOADER::getKiCadLayerSet( const LAYER_ID& aCadstarLayer
     switch( layerType )
     {
     case LAYER_TYPE::ALLDOC:
-        return LSET( { PCB_LAYER_ID::Dwgs_User,
-                       PCB_LAYER_ID::Cmts_User,
-                       PCB_LAYER_ID::Eco1_User,
+        return LSET( { PCB_LAYER_ID::Dwgs_User, PCB_LAYER_ID::Cmts_User, PCB_LAYER_ID::Eco1_User,
                        PCB_LAYER_ID::Eco2_User } )
-                | LSET::UserDefinedLayersMask();
+               | LSET::UserDefinedLayersMask();
 
-    case LAYER_TYPE::ALLELEC:
-        return LSET::AllCuMask( m_numCopperLayers );
+    case LAYER_TYPE::ALLELEC: return LSET::AllCuMask( m_numCopperLayers );
 
     case LAYER_TYPE::ALLLAYER:
         return LSET::AllCuMask( m_numCopperLayers )
-                | LSET( { PCB_LAYER_ID::Dwgs_User,
-                          PCB_LAYER_ID::Cmts_User,
-                          PCB_LAYER_ID::Eco1_User,
-                          PCB_LAYER_ID::Eco2_User } )
-                | LSET::UserDefinedLayersMask()
-                | LSET::AllBoardTechMask();
+               | LSET( { PCB_LAYER_ID::Dwgs_User, PCB_LAYER_ID::Cmts_User, PCB_LAYER_ID::Eco1_User,
+                         PCB_LAYER_ID::Eco2_User } )
+               | LSET::UserDefinedLayersMask() | LSET::AllBoardTechMask();
 
-    default:
-        return LSET( { getKiCadLayer( aCadstarLayerID ) } );
+    default: return LSET( { getKiCadLayer( aCadstarLayerID ) } );
     }
 }
 
@@ -4258,7 +4139,7 @@ void CADSTAR_PCB_ARCHIVE_LOADER::addToGroup( const GROUP_ID& aCadstarGroupID, BO
 CADSTAR_PCB_ARCHIVE_LOADER::GROUP_ID CADSTAR_PCB_ARCHIVE_LOADER::createUniqueGroupID( const wxString& aName )
 {
     wxString groupName = aName;
-    int      num       = 0;
+    int      num = 0;
 
     while( m_groupMap.find( groupName ) != m_groupMap.end() )
         groupName = aName + wxT( "_" ) + wxString::Format( wxT( "%i" ), ++num );

@@ -134,11 +134,11 @@ enum class ERC_PIN_SORTING_METRIC
 };
 
 /// Types of drive on a net (used for legacy ERC)
-#define NPI    4  // Net with Pin isolated, this pin has type Not Connected and must be left N.C.
-#define DRV    3  // Net driven by a signal (a pin output for instance)
-#define NET_NC 2  // Net "connected" to a "NoConnect symbol"
-#define NOD    1  // Net not driven ( Such as 2 or more connected inputs )
-#define NOC    0  // initial state of a net: no connection
+#define NPI 4    // Net with Pin isolated, this pin has type Not Connected and must be left N.C.
+#define DRV 3    // Net driven by a signal (a pin output for instance)
+#define NET_NC 2 // Net "connected" to a "NoConnect symbol"
+#define NOD 1    // Net not driven ( Such as 2 or more connected inputs )
+#define NOC 0    // initial state of a net: no connection
 
 /**
  * Container for ERC settings
@@ -153,20 +153,11 @@ public:
 
     virtual ~ERC_SETTINGS();
 
-    bool operator==( const ERC_SETTINGS& other ) const
-    {
-        return ( other.m_ERCSeverities == m_ERCSeverities );
-    }
+    bool operator==( const ERC_SETTINGS& other ) const { return ( other.m_ERCSeverities == m_ERCSeverities ); }
 
-    bool operator!=( const ERC_SETTINGS& other ) const
-    {
-        return !( other == *this );
-    }
+    bool operator!=( const ERC_SETTINGS& other ) const { return !( other == *this ); }
 
-    bool IsTestEnabled( int aErrorCode ) const
-    {
-        return GetSeverity( aErrorCode ) != RPT_SEVERITY_IGNORE;
-    }
+    bool IsTestEnabled( int aErrorCode ) const { return GetSeverity( aErrorCode ) != RPT_SEVERITY_IGNORE; }
 
     SEVERITY GetSeverity( int aErrorCode ) const;
 
@@ -194,8 +185,7 @@ public:
 
     PIN_ERROR GetPinMapValue( int aFirstType, int aSecondType ) const
     {
-        wxASSERT( aFirstType < ELECTRICAL_PINTYPES_TOTAL
-                  && aSecondType < ELECTRICAL_PINTYPES_TOTAL );
+        wxASSERT( aFirstType < ELECTRICAL_PINTYPES_TOTAL && aSecondType < ELECTRICAL_PINTYPES_TOTAL );
         return m_PinMap[aFirstType][aSecondType];
     }
 
@@ -206,13 +196,11 @@ public:
 
     void SetPinMapValue( int aFirstType, int aSecondType, PIN_ERROR aValue )
     {
-        wxASSERT( aFirstType < ELECTRICAL_PINTYPES_TOTAL
-                  && aSecondType < ELECTRICAL_PINTYPES_TOTAL );
+        wxASSERT( aFirstType < ELECTRICAL_PINTYPES_TOTAL && aSecondType < ELECTRICAL_PINTYPES_TOTAL );
         m_PinMap[aFirstType][aSecondType] = aValue;
     }
 
-    void SetPinMapValue( ELECTRICAL_PINTYPE aFirstType, ELECTRICAL_PINTYPE aSecondType,
-                         PIN_ERROR aValue )
+    void SetPinMapValue( ELECTRICAL_PINTYPE aFirstType, ELECTRICAL_PINTYPE aSecondType, PIN_ERROR aValue )
     {
         m_PinMap[static_cast<int>( aFirstType )][static_cast<int>( aSecondType )] = aValue;
     }
@@ -227,8 +215,7 @@ private:
 
 
 public:
-
-    std::map<int, SEVERITY>      m_ERCSeverities;
+    std::map<int, SEVERITY>                        m_ERCSeverities;
     std::set<ERC_EXCLUSION, ERC_EXCLUSION_COMPARE> m_ErcExclusions;
 
     // Legacy pipe-delimited exclusions read from older settings files.  They are migrated into
@@ -240,7 +227,6 @@ public:
     static int m_PinMinDrive[ELECTRICAL_PINTYPES_TOTAL][ELECTRICAL_PINTYPES_TOTAL];
 
 private:
-
     static PIN_ERROR m_defaultPinMap[ELECTRICAL_PINTYPES_TOTAL][ELECTRICAL_PINTYPES_TOTAL];
 
     /**
@@ -269,9 +255,9 @@ private:
     int                      m_severities;
     std::vector<SCH_MARKER*> m_filteredMarkers;
 
-    int                      m_errorCount;
-    int                      m_warningCount;
-    int                      m_exclusionCount;
+    int m_errorCount;
+    int m_warningCount;
+    int m_exclusionCount;
 
 public:
     SHEETLIST_ERC_ITEMS_PROVIDER( SCHEMATIC* aSchematic ) :
@@ -280,7 +266,8 @@ public:
             m_errorCount( 0 ),
             m_warningCount( 0 ),
             m_exclusionCount( 0 )
-    { }
+    {
+    }
 
     // We own at least one list of raw pointers.  Don't let the compiler fill in copy c'tors that
     // will only land us in trouble.
@@ -306,11 +293,9 @@ public:
      * @param aExcluded true to exclude the marker, false to restore it.
      * @param aComment optional exclusion comment.
      */
-    void SetMarkerExcluded( SCH_MARKER* aMarker, bool aExcluded,
-                            const wxString& aComment = wxEmptyString );
+    void SetMarkerExcluded( SCH_MARKER* aMarker, bool aExcluded, const wxString& aComment = wxEmptyString );
 
 private:
-
     void visitMarkers( std::function<void( SCH_MARKER* )> aVisitor ) const;
 
     SEVERITY markerSeverity( SCH_MARKER* aMarker ) const;

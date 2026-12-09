@@ -60,7 +60,7 @@
 #include "widgets/dcode_selection_box.h"
 #include <dialog_draw_layers_settings.h>
 
-#if defined(__linux__) || defined(__FreeBSD__)
+#if defined( __linux__ ) || defined( __FreeBSD__ )
 #include <spacenav/spnav_2d_plugin.h>
 #else
 #include <navlib/nl_gerbview_plugin.h>
@@ -70,22 +70,21 @@
 #include <i18n_utility.h>
 
 GERBVIEW_FRAME::GERBVIEW_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
-        EDA_DRAW_FRAME( aKiway, aParent, FRAME_GERBER, wxT( "GerbView" ), wxDefaultPosition,
-                        wxDefaultSize, KICAD_DEFAULT_DRAWFRAME_STYLE, GERBVIEW_FRAME_NAME,
-                        gerbIUScale ),
+        EDA_DRAW_FRAME( aKiway, aParent, FRAME_GERBER, wxT( "GerbView" ), wxDefaultPosition, wxDefaultSize,
+                        KICAD_DEFAULT_DRAWFRAME_STYLE, GERBVIEW_FRAME_NAME, gerbIUScale ),
         m_TextInfo( nullptr ),
-        m_zipFileHistory( DEFAULT_FILE_HISTORY_SIZE, ID_GERBVIEW_ZIP_FILE1,
-                          ID_GERBVIEW_ZIP_FILE_LIST_CLEAR, _( "Clear Recent Zip Files" ) ),
-        m_drillFileHistory( DEFAULT_FILE_HISTORY_SIZE, ID_GERBVIEW_DRILL_FILE1,
-                            ID_GERBVIEW_DRILL_FILE_LIST_CLEAR, _( "Clear Recent Drill Files" ) ),
-        m_jobFileHistory( DEFAULT_FILE_HISTORY_SIZE, ID_GERBVIEW_JOB_FILE1,
-                          ID_GERBVIEW_JOB_FILE_LIST_CLEAR, _( "Clear Recent Job Files" ) ),
+        m_zipFileHistory( DEFAULT_FILE_HISTORY_SIZE, ID_GERBVIEW_ZIP_FILE1, ID_GERBVIEW_ZIP_FILE_LIST_CLEAR,
+                          _( "Clear Recent Zip Files" ) ),
+        m_drillFileHistory( DEFAULT_FILE_HISTORY_SIZE, ID_GERBVIEW_DRILL_FILE1, ID_GERBVIEW_DRILL_FILE_LIST_CLEAR,
+                            _( "Clear Recent Drill Files" ) ),
+        m_jobFileHistory( DEFAULT_FILE_HISTORY_SIZE, ID_GERBVIEW_JOB_FILE1, ID_GERBVIEW_JOB_FILE_LIST_CLEAR,
+                          _( "Clear Recent Job Files" ) ),
         m_activeLayer( 0 )
 {
     m_maximizeByDefault = true;
     m_gerberLayout = nullptr;
     m_show_layer_manager_tools = true;
-    m_showBorderAndTitleBlock = false;      // true for reference drawings.
+    m_showBorderAndTitleBlock = false; // true for reference drawings.
     m_SelLayerBox = nullptr;
     m_DCodeSelector = nullptr;
     m_SelComponentBox = nullptr;
@@ -97,16 +96,15 @@ GERBVIEW_FRAME::GERBVIEW_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
     m_dcodeText = nullptr;
     m_aboutTitle = _HKI( "{product} Gerber Viewer" );
 
-    SHAPE_POLY_SET dummy;   // A ugly trick to force the linker to include
-                            // some methods in code and avoid link errors
+    SHAPE_POLY_SET dummy; // A ugly trick to force the linker to include
+                          // some methods in code and avoid link errors
 
     int fileHistorySize = Pgm().GetCommonSettings()->m_System.file_history_size;
     m_drillFileHistory.SetMaxFiles( fileHistorySize );
     m_zipFileHistory.SetMaxFiles( fileHistorySize );
     m_jobFileHistory.SetMaxFiles( fileHistorySize );
 
-    auto* galCanvas = new GERBVIEW_DRAW_PANEL_GAL( this, -1, wxPoint( 0, 0 ), m_frameSize,
-                                                   GetGalDisplayOptions(),
+    auto* galCanvas = new GERBVIEW_DRAW_PANEL_GAL( this, -1, wxPoint( 0, 0 ), m_frameSize, GetGalDisplayOptions(),
                                                    EDA_DRAW_PANEL_GAL::GAL_TYPE_NONE );
 
     SetCanvas( galCanvas );
@@ -115,7 +113,7 @@ GERBVIEW_FRAME::GERBVIEW_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
     galCanvas->GetView()->UseDrawPriority( true );
 
     // Give an icon
-    wxIcon icon;
+    wxIcon       icon;
     wxIconBundle icon_bundle;
 
     icon.CopyFromBitmap( KiBitmap( BITMAPS::icon_gerbview, 48 ) );
@@ -136,7 +134,7 @@ GERBVIEW_FRAME::GERBVIEW_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
     SetLayout( new GBR_LAYOUT() );
     SetPageSettings( pageInfo );
 
-    SetVisibleLayers( LSET::AllLayersMask() );         // All draw layers visible.
+    SetVisibleLayers( LSET::AllLayersMask() ); // All draw layers visible.
 
     SetScreen( new BASE_SCREEN( GetPageSettings().GetSizeIU( gerbIUScale.IU_PER_MILS ) ) );
 
@@ -144,8 +142,7 @@ GERBVIEW_FRAME::GERBVIEW_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
     m_LayersManager = new GERBER_LAYER_WIDGET( this, GetCanvas() );
 
     // Update the minimum string length in the layer panel with the length of the last default layer
-    wxString lyrName = GetImagesList()->GetDisplayName( GetImagesList()->ImagesMaxCount(),
-                                                        false, true );
+    wxString lyrName = GetImagesList()->GetDisplayName( GetImagesList()->ImagesMaxCount(), false, true );
     m_LayersManager->SetSmallestLayerString( lyrName );
 
     // LoadSettings() *after* creating m_LayersManager, because LoadSettings()
@@ -165,18 +162,22 @@ GERBVIEW_FRAME::GERBVIEW_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
     CreateInfoBar();
 
     m_auimgr.AddPane( m_tbTopMain, EDA_PANE().HToolbar().Name( "TopMainToolbar" ).Top().Layer( 6 ) );
-    m_auimgr.AddPane( m_tbTopAux, EDA_PANE().HToolbar().Name( "TopAuxToolbar" ).Top().Layer(4) );
+    m_auimgr.AddPane( m_tbTopAux, EDA_PANE().HToolbar().Name( "TopAuxToolbar" ).Top().Layer( 4 ) );
     m_auimgr.AddPane( m_messagePanel, EDA_PANE().Messages().Name( "MsgPanel" ).Bottom().Layer( 6 ) );
     m_auimgr.AddPane( m_tbLeft, EDA_PANE().VToolbar().Name( "LeftToolbar" ).Left().Layer( 3 ) );
-    m_auimgr.AddPane( m_LayersManager,
-                      EDA_PANE().Palette().Name( "LayersManager" ).Right().Layer( 3 )
-                                .Caption( _( "Layers Manager" ) ).PaneBorder( false )
-                                .MinSize( FromDIP( 80 ), FromDIP( 80 ) )
-                                .BestSize( m_LayersManager->GetBestSize() ) );
+    m_auimgr.AddPane( m_LayersManager, EDA_PANE()
+                                               .Palette()
+                                               .Name( "LayersManager" )
+                                               .Right()
+                                               .Layer( 3 )
+                                               .Caption( _( "Layers Manager" ) )
+                                               .PaneBorder( false )
+                                               .MinSize( FromDIP( 80 ), FromDIP( 80 ) )
+                                               .BestSize( m_LayersManager->GetBestSize() ) );
 
     m_auimgr.AddPane( GetCanvas(), EDA_PANE().Canvas().Name( "DrawFrame" ).Center() );
 
-    ReFillLayerWidget();                // this is near end because contents establish size
+    ReFillLayerWidget(); // this is near end because contents establish size
     m_auimgr.Update();
 
     SetActiveLayer( 0, true );
@@ -192,7 +193,7 @@ GERBVIEW_FRAME::GERBVIEW_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
     galOptions.NotifyChanged();
 
     m_LayersManager->ReFill();
-    m_LayersManager->ReFillRender();    // Update colors in Render after the config is read
+    m_LayersManager->ReFillRender(); // Update colors in Render after the config is read
 
     // Drag and drop
     // Note that all gerber files are aliased as GerberFileExtension
@@ -208,11 +209,12 @@ GERBVIEW_FRAME::GERBVIEW_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
 
     // Register a call to update the toolbar sizes. It can't be done immediately because
     // it seems to require some sizes calculated that aren't yet (at least on GTK).
-    CallAfter( [this]()
-               {
-                   // Ensure the controls on the toolbars all are correctly sized
-                    UpdateToolbarControlSizes();
-               } );
+    CallAfter(
+            [this]()
+            {
+                // Ensure the controls on the toolbars all are correctly sized
+                UpdateToolbarControlSizes();
+            } );
 }
 
 
@@ -256,8 +258,7 @@ bool GERBVIEW_FRAME::OpenProjectFiles( const std::vector<wxString>& aFileSet, in
     if( !IsShownOnScreen() )
         Show();
 
-    const unsigned limit = std::min( unsigned( aFileSet.size() ),
-                                     unsigned( GERBER_DRAWLAYERS_COUNT ) );
+    const unsigned limit = std::min( unsigned( aFileSet.size() ), unsigned( GERBER_DRAWLAYERS_COUNT ) );
 
     for( unsigned i = 0; i < limit; ++i )
     {
@@ -289,24 +290,18 @@ bool GERBVIEW_FRAME::OpenProjectFiles( const std::vector<wxString>& aFileSet, in
             GERBER_ORDER_ENUM fnameLayer;
             wxString          fnameExtensionMatched;
 
-            GERBER_FILE_IMAGE_LIST::GetGerberLayerFromFilename( path, fnameLayer,
-                                                                fnameExtensionMatched );
+            GERBER_FILE_IMAGE_LIST::GetGerberLayerFromFilename( path, fnameLayer, fnameExtensionMatched );
 
             switch( fnameLayer )
             {
-            case GERBER_ORDER_ENUM::GERBER_DRILL:
-                LoadExcellonFiles( path );
-                break;
-            case GERBER_ORDER_ENUM::GERBER_LAYER_UNKNOWN:
-                LoadAutodetectedFiles( path );
-                break;
-            default:
-                LoadGerberFiles( path );
+            case GERBER_ORDER_ENUM::GERBER_DRILL: LoadExcellonFiles( path ); break;
+            case GERBER_ORDER_ENUM::GERBER_LAYER_UNKNOWN: LoadAutodetectedFiles( path ); break;
+            default: LoadGerberFiles( path );
             }
         }
     }
 
-    Zoom_Automatique( true );        // Zoom fit in frame
+    Zoom_Automatique( true ); // Zoom fit in frame
 
     return true;
 }
@@ -376,9 +371,9 @@ void GERBVIEW_FRAME::ReFillLayerWidget()
     // TODO: Could this be made more precise instead of just blowing away all the toolbars?
     RecreateToolbars();
 
-    wxAuiPaneInfo&  lyrs = m_auimgr.GetPane( m_LayersManager );
-    wxSize          bestz = m_LayersManager->GetBestSize();
-    bestz.x += 5;   // gives a little margin
+    wxAuiPaneInfo& lyrs = m_auimgr.GetPane( m_LayersManager );
+    wxSize         bestz = m_LayersManager->GetBestSize();
+    bestz.x += 5; // gives a little margin
 
     lyrs.MinSize( bestz );
     lyrs.BestSize( bestz );
@@ -415,13 +410,13 @@ void GERBVIEW_FRAME::SetElementVisibility( int aLayerID, bool aNewState )
         gvconfig()->m_Appearance.show_negative_objects = aNewState;
 
         view->UpdateAllItemsConditionally( KIGFX::REPAINT,
-                []( KIGFX::VIEW_ITEM* aItem )
-                {
-                    GERBER_DRAW_ITEM* item = dynamic_cast<GERBER_DRAW_ITEM*>( aItem );
+                                           []( KIGFX::VIEW_ITEM* aItem )
+                                           {
+                                               GERBER_DRAW_ITEM* item = dynamic_cast<GERBER_DRAW_ITEM*>( aItem );
 
-                    // GetLayerPolarity() returns true for negative items
-                    return ( item && item->GetLayerPolarity() );
-                } );
+                                               // GetLayerPolarity() returns true for negative items
+                                               return ( item && item->GetLayerPolarity() );
+                                           } );
 
         break;
 
@@ -435,18 +430,14 @@ void GERBVIEW_FRAME::SetElementVisibility( int aLayerID, bool aNewState )
         GetCanvas()->GetView()->SetLayerVisible( LAYER_DRAWINGSHEET, aNewState );
         break;
 
-    case LAYER_GERBVIEW_GRID:
-        SetGridVisibility( aNewState );
-        break;
+    case LAYER_GERBVIEW_GRID: SetGridVisibility( aNewState ); break;
 
     case LAYER_GERBVIEW_PAGE_LIMITS:
         gvconfig()->m_Display.m_DisplayPageLimits = aNewState;
         SetPageSettings( GetPageSettings() );
         break;
 
-    default:
-        wxFAIL_MSG( wxString::Format( wxT( "GERBVIEW_FRAME::SetElementVisibility(): bad arg %d" ),
-                                      aLayerID ) );
+    default: wxFAIL_MSG( wxString::Format( wxT( "GERBVIEW_FRAME::SetElementVisibility(): bad arg %d" ), aLayerID ) );
     }
 
     ApplyDisplaySettingsToGAL();
@@ -471,7 +462,7 @@ int GERBVIEW_FRAME::getNextAvailableLayer() const
     {
         const GERBER_FILE_IMAGE* gerber = GetGbrImage( i );
 
-        if( gerber == nullptr )    // this graphic layer is available: use it
+        if( gerber == nullptr ) // this graphic layer is available: use it
             return i;
     }
 
@@ -492,8 +483,8 @@ void GERBVIEW_FRAME::syncLayerBox( bool aRebuildLayerBox )
 
     m_SelLayerBox->SetSelection( GetActiveLayer() );
 
-    int dcodeSelected = -1;
-    GERBER_FILE_IMAGE*   gerber = GetGbrImage( GetActiveLayer() );
+    int                dcodeSelected = -1;
+    GERBER_FILE_IMAGE* gerber = GetGbrImage( GetActiveLayer() );
 
     if( gerber )
         dcodeSelected = gerber->m_Selected_Tool;
@@ -525,7 +516,7 @@ void GERBVIEW_FRAME::RemapLayers( const std::unordered_map<int, int>& remapping 
     // to restore this visibility after layer reorder.
     // Note: the visibility of other objects (D_CODE, negative objects ... )
     // must be not modified
-    for( int currlayer = GERBER_DRAWLAYERS_COUNT-1; currlayer >= 0; --currlayer )
+    for( int currlayer = GERBER_DRAWLAYERS_COUNT - 1; currlayer >= 0; --currlayer )
     {
         GERBER_FILE_IMAGE* gerber = GetImagesList()->GetGbrImage( currlayer );
 
@@ -536,7 +527,6 @@ void GERBVIEW_FRAME::RemapLayers( const std::unordered_map<int, int>& remapping 
             else
                 gerber->ClearFlags( CANDIDATE );
         }
-
     }
 
     std::unordered_map<int, int> view_remapping;
@@ -557,7 +547,7 @@ void GERBVIEW_FRAME::RemapLayers( const std::unordered_map<int, int>& remapping 
     // Restore visibility of gerber layers
     LSET newVisibility = GetVisibleLayers();
 
-    for( int currlayer = GERBER_DRAWLAYERS_COUNT-1; currlayer >= 0; --currlayer )
+    for( int currlayer = GERBER_DRAWLAYERS_COUNT - 1; currlayer >= 0; --currlayer )
     {
         GERBER_FILE_IMAGE* gerber = GetImagesList()->GetGbrImage( currlayer );
 
@@ -613,7 +603,7 @@ void GERBVIEW_FRAME::UpdateXORLayers()
 {
     // Cairo keeps cached groups in screen coordinates, so caching makes no sense for it
     EDA_DRAW_PANEL_GAL::GAL_TYPE backend = GetCanvas()->GetBackend();
-    auto target = EDA_DRAW_PANEL_GAL::IsAccelerated( backend ) ? KIGFX::TARGET_CACHED : KIGFX::TARGET_NONCACHED;
+    auto         target = EDA_DRAW_PANEL_GAL::IsAccelerated( backend ) ? KIGFX::TARGET_CACHED : KIGFX::TARGET_NONCACHED;
     KIGFX::VIEW* view = GetCanvas()->GetView();
 
     int lastVisibleLayer = -1;
@@ -666,7 +656,7 @@ void GERBVIEW_FRAME::UpdateTitleAndInfo()
     // Display the gerber filename
     if( gerber == nullptr )
     {
-        SetTitle( _("Gerber Viewer") );
+        SetTitle( _( "Gerber Viewer" ) );
 
         SetStatusText( wxEmptyString, 0 );
 
@@ -674,7 +664,7 @@ void GERBVIEW_FRAME::UpdateTitleAndInfo()
         m_TextInfo->SetValue( info );
 
         if( KIUI::EnsureTextCtrlWidth( m_TextInfo, &info ) ) // Resized
-           m_auimgr.Update();
+            m_auimgr.Update();
 
         ClearMsgPanel();
         return;
@@ -696,23 +686,19 @@ void GERBVIEW_FRAME::UpdateTitleAndInfo()
 
         // Display Image Name and Layer Name (from the current gerber data):
         wxString status;
-        status.Printf( _( "Image name: '%s'  Layer name: '%s'" ),
-                       gerber->m_ImageName,
+        status.Printf( _( "Image name: '%s'  Layer name: '%s'" ), gerber->m_ImageName,
                        gerber->GetLayerParams().m_LayerName );
         SetStatusText( status, 0 );
 
         // Display data format like fmt in X3.4Y3.4 no LZ or fmt mm X2.3 Y3.5 no TZ in main toolbar
         wxString info;
-        info.Printf( wxT( "fmt: %s X%d.%d Y%d.%d no %cZ" ),
-                     gerber->m_GerbMetric ? wxT( "mm" ) : wxT( "in" ),
-                     gerber->m_FmtLen.x - gerber->m_FmtScale.x,
-                     gerber->m_FmtScale.x,
-                     gerber->m_FmtLen.y - gerber->m_FmtScale.y,
-                     gerber->m_FmtScale.y,
+        info.Printf( wxT( "fmt: %s X%d.%d Y%d.%d no %cZ" ), gerber->m_GerbMetric ? wxT( "mm" ) : wxT( "in" ),
+                     gerber->m_FmtLen.x - gerber->m_FmtScale.x, gerber->m_FmtScale.x,
+                     gerber->m_FmtLen.y - gerber->m_FmtScale.y, gerber->m_FmtScale.y,
                      gerber->m_NoTrailingZeros ? 'T' : 'L' );
 
         if( gerber->m_IsX2_file )
-            info << wxT(" ") << _( "X2 attr" );
+            info << wxT( " " ) << _( "X2 attr" );
 
         m_TextInfo->SetValue( info );
 
@@ -726,15 +712,14 @@ bool GERBVIEW_FRAME::IsElementVisible( int aLayerID ) const
 {
     switch( aLayerID )
     {
-    case LAYER_DCODES:                return gvconfig()->m_Appearance.show_dcodes;
-    case LAYER_NEGATIVE_OBJECTS:      return gvconfig()->m_Appearance.show_negative_objects;
-    case LAYER_GERBVIEW_GRID:         return gvconfig()->m_Window.grid.show;
+    case LAYER_DCODES: return gvconfig()->m_Appearance.show_dcodes;
+    case LAYER_NEGATIVE_OBJECTS: return gvconfig()->m_Appearance.show_negative_objects;
+    case LAYER_GERBVIEW_GRID: return gvconfig()->m_Window.grid.show;
     case LAYER_GERBVIEW_DRAWINGSHEET: return gvconfig()->m_Appearance.show_border_and_titleblock;
-    case LAYER_GERBVIEW_PAGE_LIMITS:  return gvconfig()->m_Display.m_DisplayPageLimits;
-    case LAYER_GERBVIEW_BACKGROUND:   return true;
+    case LAYER_GERBVIEW_PAGE_LIMITS: return gvconfig()->m_Display.m_DisplayPageLimits;
+    case LAYER_GERBVIEW_BACKGROUND: return true;
 
-    default:
-        wxFAIL_MSG( wxString::Format( wxT( "GERBVIEW_FRAME::IsElementVisible(): bad arg %d" ), aLayerID ) );
+    default: wxFAIL_MSG( wxString::Format( wxT( "GERBVIEW_FRAME::IsElementVisible(): bad arg %d" ), aLayerID ) );
     }
 
     return true;
@@ -762,7 +747,7 @@ void GERBVIEW_FRAME::SetVisibleLayers( const LSET& aLayerMask )
         for( int i = 0; i < GERBER_DRAWLAYERS_COUNT; i++ )
         {
             bool v = aLayerMask[i];
-            int layer = GERBER_DRAW_LAYER( i );
+            int  layer = GERBER_DRAW_LAYER( i );
             GetCanvas()->GetView()->SetLayerVisible( layer, v );
             GetCanvas()->GetView()->SetLayerVisible( GERBER_DCODE_LAYER( layer ),
                                                      gvconfig()->m_Appearance.show_dcodes && v );
@@ -782,7 +767,7 @@ bool GERBVIEW_FRAME::IsLayerVisible( int aLayer ) const
 
 COLOR4D GERBVIEW_FRAME::GetVisibleElementColor( int aLayerID )
 {
-    COLOR4D color = COLOR4D::UNSPECIFIED;
+    COLOR4D         color = COLOR4D::UNSPECIFIED;
     COLOR_SETTINGS* settings = GetColorSettings();
 
     switch( aLayerID )
@@ -791,17 +776,11 @@ COLOR4D GERBVIEW_FRAME::GetVisibleElementColor( int aLayerID )
     case LAYER_DCODES:
     case LAYER_GERBVIEW_DRAWINGSHEET:
     case LAYER_GERBVIEW_PAGE_LIMITS:
-    case LAYER_GERBVIEW_BACKGROUND:
-        color = settings->GetColor( aLayerID );
-        break;
+    case LAYER_GERBVIEW_BACKGROUND: color = settings->GetColor( aLayerID ); break;
 
-    case LAYER_GERBVIEW_GRID:
-        color = GetGridColor();
-        break;
+    case LAYER_GERBVIEW_GRID: color = GetGridColor(); break;
 
-    default:
-        wxFAIL_MSG( wxString::Format( wxT( "GERBVIEW_FRAME::GetVisibleElementColor(): bad arg %d" ),
-                                      aLayerID ) );
+    default: wxFAIL_MSG( wxString::Format( wxT( "GERBVIEW_FRAME::GetVisibleElementColor(): bad arg %d" ), aLayerID ) );
     }
 
     return color;
@@ -824,20 +803,13 @@ void GERBVIEW_FRAME::SetVisibleElementColor( int aLayerID, const COLOR4D& aColor
     switch( aLayerID )
     {
     case LAYER_GERBVIEW_DRAWINGSHEET:
-    case LAYER_GERBVIEW_PAGE_LIMITS:
-        SetPageSettings( GetPageSettings() );
-        break;
+    case LAYER_GERBVIEW_PAGE_LIMITS: SetPageSettings( GetPageSettings() ); break;
 
-    case LAYER_GERBVIEW_GRID:
-        SetGridColor( aColor );
-        break;
+    case LAYER_GERBVIEW_GRID: SetGridColor( aColor ); break;
 
-    case LAYER_GERBVIEW_BACKGROUND:
-        SetDrawBgColor( aColor );
-        break;
+    case LAYER_GERBVIEW_BACKGROUND: SetDrawBgColor( aColor ); break;
 
-    default:
-        break;
+    default: break;
     }
 }
 
@@ -870,8 +842,8 @@ void GERBVIEW_FRAME::SetActiveLayer( int aLayer, bool doLayerWidgetUpdate )
 
     UpdateTitleAndInfo();
 
-    m_toolManager->PostAction( GERBVIEW_ACTIONS::layerChanged );       // notify other tools
-    GetCanvas()->SetFocus();                 // otherwise hotkeys are stuck somewhere
+    m_toolManager->PostAction( GERBVIEW_ACTIONS::layerChanged ); // notify other tools
+    GetCanvas()->SetFocus();                                     // otherwise hotkeys are stuck somewhere
 
     GetCanvas()->SetHighContrastLayer( GERBER_DRAW_LAYER( aLayer ) );
     GetCanvas()->Refresh();
@@ -888,8 +860,8 @@ void GERBVIEW_FRAME::SetPageSettings( const PAGE_INFO& aPageSettings )
     GERBVIEW_DRAW_PANEL_GAL* drawPanel = static_cast<GERBVIEW_DRAW_PANEL_GAL*>( GetCanvas() );
 
     // Prepare drawing-sheet template
-    DS_PROXY_VIEW_ITEM* drawingSheet = new DS_PROXY_VIEW_ITEM( gerbIUScale, &GetPageSettings(),
-                                                               &Prj(), &GetTitleBlock(), nullptr );
+    DS_PROXY_VIEW_ITEM* drawingSheet =
+            new DS_PROXY_VIEW_ITEM( gerbIUScale, &GetPageSettings(), &Prj(), &GetTitleBlock(), nullptr );
 
     if( GetScreen() )
     {
@@ -953,8 +925,7 @@ void GERBVIEW_FRAME::DisplayGridMsg()
     VECTOR2D gridSize = GetCanvas()->GetGAL()->GetGridSize();
     wxString line;
 
-    line.Printf( wxT( "grid X %s  Y %s" ),
-                 MessageTextFromValue( gridSize.x, false ),
+    line.Printf( wxT( "grid X %s  Y %s" ), MessageTextFromValue( gridSize.x, false ),
                  MessageTextFromValue( gridSize.y, false ) );
 
     SetStatusText( line, 4 );
@@ -972,22 +943,19 @@ void GERBVIEW_FRAME::UpdateStatusBar()
     wxString line;
     VECTOR2D cursorPos = GetCanvas()->GetViewControls()->GetCursorPosition();
 
-    if( GetShowPolarCoords() )  // display relative polar coordinates
+    if( GetShowPolarCoords() ) // display relative polar coordinates
     {
         VECTOR2D  v = cursorPos - GetScreen()->m_LocalOrigin;
         EDA_ANGLE theta( VECTOR2D( v.x, -v.y ) );
         double    ro = hypot( v.x, v.y );
 
-        line.Printf( wxT( "r %s  theta %s" ),
-                     MessageTextFromValue( ro, false ),
-                     MessageTextFromValue( theta, false ) );
+        line.Printf( wxT( "r %s  theta %s" ), MessageTextFromValue( ro, false ), MessageTextFromValue( theta, false ) );
 
         SetStatusText( line, 3 );
     }
 
     // Display absolute coordinates:
-    line.Printf( wxT( "X %s  Y %s" ),
-                 MessageTextFromValue( cursorPos.x, false ),
+    line.Printf( wxT( "X %s  Y %s" ), MessageTextFromValue( cursorPos.x, false ),
                  MessageTextFromValue( cursorPos.y, false ) );
     SetStatusText( line, 2 );
 
@@ -997,10 +965,8 @@ void GERBVIEW_FRAME::UpdateStatusBar()
         double dXpos = cursorPos.x - GetScreen()->m_LocalOrigin.x;
         double dYpos = cursorPos.y - GetScreen()->m_LocalOrigin.y;
 
-        line.Printf( wxT( "dx %s  dy %s  dist %s" ),
-                     MessageTextFromValue( dXpos, false ),
-                     MessageTextFromValue( dYpos,false ),
-                     MessageTextFromValue( hypot( dXpos, dYpos ), false ) );
+        line.Printf( wxT( "dx %s  dy %s  dist %s" ), MessageTextFromValue( dXpos, false ),
+                     MessageTextFromValue( dYpos, false ), MessageTextFromValue( hypot( dXpos, dYpos ), false ) );
         SetStatusText( line, 3 );
     }
 
@@ -1037,8 +1003,8 @@ void GERBVIEW_FRAME::ActivateGalCanvas()
 
     if( m_toolManager )
     {
-        m_toolManager->SetEnvironment( m_gerberLayout, GetCanvas()->GetView(),
-                                       GetCanvas()->GetViewControls(), config(), this );
+        m_toolManager->SetEnvironment( m_gerberLayout, GetCanvas()->GetView(), GetCanvas()->GetViewControls(), config(),
+                                       this );
         m_toolManager->ResetTools( TOOL_BASE::GAL_SWITCH );
     }
 
@@ -1060,7 +1026,7 @@ void GERBVIEW_FRAME::ActivateGalCanvas()
     {
         if( !m_spaceMouse )
         {
-#if defined(__linux__) || defined(__FreeBSD__)
+#if defined( __linux__ ) || defined( __FreeBSD__ )
             m_spaceMouse = std::make_unique<SPNAV_2D_PLUGIN>( galCanvas );
             m_spaceMouse->SetScale( gerbIUScale.IU_PER_MILS / pcbIUScale.IU_PER_MILS );
 #else
@@ -1076,8 +1042,7 @@ void GERBVIEW_FRAME::ActivateGalCanvas()
     }
     catch( ... )
     {
-        wxLogTrace( wxT( "KI_TRACE_NAVLIB" ),
-                    wxT( "Unknown exception during SpaceMouse initialization" ) );
+        wxLogTrace( wxT( "KI_TRACE_NAVLIB" ), wxT( "Unknown exception during SpaceMouse initialization" ) );
     }
 }
 
@@ -1086,8 +1051,8 @@ void GERBVIEW_FRAME::setupTools()
 {
     // Create the manager and dispatcher & route draw panel events to the dispatcher
     m_toolManager = new TOOL_MANAGER;
-    m_toolManager->SetEnvironment( m_gerberLayout, GetCanvas()->GetView(),
-                                   GetCanvas()->GetViewControls(), config(), this );
+    m_toolManager->SetEnvironment( m_gerberLayout, GetCanvas()->GetView(), GetCanvas()->GetViewControls(), config(),
+                                   this );
     m_actions = new GERBVIEW_ACTIONS();
     m_toolDispatcher = new TOOL_DISPATCHER( m_toolManager );
 
@@ -1115,109 +1080,96 @@ void GERBVIEW_FRAME::setupUIConditions()
     wxCHECK2( mgr, return );
 
 #define ENABLE( x ) ACTION_CONDITIONS().Enable( x )
-#define CHECK( x )  ACTION_CONDITIONS().Check( x )
+#define CHECK( x ) ACTION_CONDITIONS().Check( x )
 
-    mgr->SetConditions( ACTIONS::zoomTool,      CHECK( cond.CurrentTool( ACTIONS::zoomTool ) ) );
+    mgr->SetConditions( ACTIONS::zoomTool, CHECK( cond.CurrentTool( ACTIONS::zoomTool ) ) );
     mgr->SetConditions( ACTIONS::selectionTool, CHECK( cond.CurrentTool( ACTIONS::selectionTool ) ) );
-    mgr->SetConditions( ACTIONS::measureTool,   CHECK( cond.CurrentTool( ACTIONS::measureTool ) ) );
+    mgr->SetConditions( ACTIONS::measureTool, CHECK( cond.CurrentTool( ACTIONS::measureTool ) ) );
 
-    mgr->SetConditions( ACTIONS::toggleGrid,        CHECK( cond.GridVisible() ) );
+    mgr->SetConditions( ACTIONS::toggleGrid, CHECK( cond.GridVisible() ) );
     mgr->SetConditions( ACTIONS::togglePolarCoords, CHECK( cond.PolarCoordinates() ) );
     mgr->SetConditions( ACTIONS::cursorSmallCrosshairs, CHECK( cond.CursorSmallCrosshairs() ) );
-    mgr->SetConditions( ACTIONS::cursorFullCrosshairs,  CHECK( cond.CursorFullCrosshairs() ) );
-    mgr->SetConditions( ACTIONS::cursor45Crosshairs,    CHECK( cond.Cursor45Crosshairs() ) );
+    mgr->SetConditions( ACTIONS::cursorFullCrosshairs, CHECK( cond.CursorFullCrosshairs() ) );
+    mgr->SetConditions( ACTIONS::cursor45Crosshairs, CHECK( cond.Cursor45Crosshairs() ) );
 
-    auto flashedDisplayOutlinesCond =
-        [this] ( const SELECTION& )
-        {
-            return !gvconfig()->m_Display.m_DisplayFlashedItemsFill;
-        };
+    auto flashedDisplayOutlinesCond = [this]( const SELECTION& )
+    {
+        return !gvconfig()->m_Display.m_DisplayFlashedItemsFill;
+    };
 
-    auto linesFillCond =
-        [this] ( const SELECTION& )
-        {
-            return !gvconfig()->m_Display.m_DisplayLinesFill;
-        };
+    auto linesFillCond = [this]( const SELECTION& )
+    {
+        return !gvconfig()->m_Display.m_DisplayLinesFill;
+    };
 
-    auto polygonsFilledCond =
-        [this] ( const SELECTION& )
-        {
-            return !gvconfig()->m_Display.m_DisplayPolygonsFill;
-        };
+    auto polygonsFilledCond = [this]( const SELECTION& )
+    {
+        return !gvconfig()->m_Display.m_DisplayPolygonsFill;
+    };
 
-    auto negativeObjectsCond =
-        [this] ( const SELECTION& )
-        {
-            return gvconfig()->m_Appearance.show_negative_objects;
-        };
+    auto negativeObjectsCond = [this]( const SELECTION& )
+    {
+        return gvconfig()->m_Appearance.show_negative_objects;
+    };
 
-    auto dcodeCond =
-        [this] ( const SELECTION& )
-        {
-            return gvconfig()->m_Appearance.show_dcodes;
-        };
+    auto dcodeCond = [this]( const SELECTION& )
+    {
+        return gvconfig()->m_Appearance.show_dcodes;
+    };
 
-    auto forceOpacityModeCond =
-        [this] ( const SELECTION& )
-        {
-            return gvconfig()->m_Display.m_ForceOpacityMode;
-        };
+    auto forceOpacityModeCond = [this]( const SELECTION& )
+    {
+        return gvconfig()->m_Display.m_ForceOpacityMode;
+    };
 
-    auto xorModeCond =
-        [this] ( const SELECTION& )
-        {
-            return gvconfig()->m_Display.m_XORMode;
-        };
+    auto xorModeCond = [this]( const SELECTION& )
+    {
+        return gvconfig()->m_Display.m_XORMode;
+    };
 
-    auto highContrastModeCond =
-        [this] ( const SELECTION& )
-        {
-            return gvconfig()->m_Display.m_InactiveLayerMode != GBR_INACTIVE_LAYER_MODE::NORMAL;
-        };
+    auto highContrastModeCond = [this]( const SELECTION& )
+    {
+        return gvconfig()->m_Display.m_InactiveLayerMode != GBR_INACTIVE_LAYER_MODE::NORMAL;
+    };
 
-    auto showInactiveLayersCond =
-        [this] ( const SELECTION& )
-        {
-            return gvconfig()->m_Display.m_InactiveLayerMode == GBR_INACTIVE_LAYER_MODE::NORMAL;
-        };
+    auto showInactiveLayersCond = [this]( const SELECTION& )
+    {
+        return gvconfig()->m_Display.m_InactiveLayerMode == GBR_INACTIVE_LAYER_MODE::NORMAL;
+    };
 
-    auto dimInactiveLayersCond =
-        [this] ( const SELECTION& )
-        {
-            return gvconfig()->m_Display.m_InactiveLayerMode == GBR_INACTIVE_LAYER_MODE::DIMMED;
-        };
+    auto dimInactiveLayersCond = [this]( const SELECTION& )
+    {
+        return gvconfig()->m_Display.m_InactiveLayerMode == GBR_INACTIVE_LAYER_MODE::DIMMED;
+    };
 
-    auto hideInactiveLayersCond =
-        [this] ( const SELECTION& )
-        {
-            return gvconfig()->m_Display.m_InactiveLayerMode == GBR_INACTIVE_LAYER_MODE::HIDDEN;
-        };
+    auto hideInactiveLayersCond = [this]( const SELECTION& )
+    {
+        return gvconfig()->m_Display.m_InactiveLayerMode == GBR_INACTIVE_LAYER_MODE::HIDDEN;
+    };
 
-    auto flipGerberCond =
-        [this] ( const SELECTION& )
-        {
-            return gvconfig()->m_Display.m_FlipGerberView;
-        };
+    auto flipGerberCond = [this]( const SELECTION& )
+    {
+        return gvconfig()->m_Display.m_FlipGerberView;
+    };
 
-    auto layersManagerShownCondition =
-        [this] ( const SELECTION& aSel [[maybe_unused]] )
-        {
-            return m_show_layer_manager_tools;
-        };
+    auto layersManagerShownCondition = [this]( const SELECTION& aSel [[maybe_unused]] )
+    {
+        return m_show_layer_manager_tools;
+    };
 
-    mgr->SetConditions( GERBVIEW_ACTIONS::flashedDisplayOutlines,  CHECK( flashedDisplayOutlinesCond ) );
-    mgr->SetConditions( GERBVIEW_ACTIONS::linesDisplayOutlines,    CHECK( linesFillCond ) );
+    mgr->SetConditions( GERBVIEW_ACTIONS::flashedDisplayOutlines, CHECK( flashedDisplayOutlinesCond ) );
+    mgr->SetConditions( GERBVIEW_ACTIONS::linesDisplayOutlines, CHECK( linesFillCond ) );
     mgr->SetConditions( GERBVIEW_ACTIONS::polygonsDisplayOutlines, CHECK( polygonsFilledCond ) );
-    mgr->SetConditions( GERBVIEW_ACTIONS::negativeObjectDisplay,   CHECK( negativeObjectsCond ) );
-    mgr->SetConditions( GERBVIEW_ACTIONS::dcodeDisplay,            CHECK( dcodeCond ) );
-    mgr->SetConditions( GERBVIEW_ACTIONS::toggleForceOpacityMode,  CHECK( forceOpacityModeCond ) );
-    mgr->SetConditions( GERBVIEW_ACTIONS::toggleXORMode,           CHECK( xorModeCond ) );
-    mgr->SetConditions( GERBVIEW_ACTIONS::flipGerberView,          CHECK( flipGerberCond ) );
-    mgr->SetConditions( ACTIONS::highContrastMode,                 CHECK( highContrastModeCond ) );
-    mgr->SetConditions( GERBVIEW_ACTIONS::showInactiveLayers,      CHECK( showInactiveLayersCond ) );
-    mgr->SetConditions( GERBVIEW_ACTIONS::dimInactiveLayers,       CHECK( dimInactiveLayersCond ) );
-    mgr->SetConditions( GERBVIEW_ACTIONS::hideInactiveLayers,      CHECK( hideInactiveLayersCond ) );
-    mgr->SetConditions( GERBVIEW_ACTIONS::toggleLayerManager,      CHECK( layersManagerShownCondition ) );
+    mgr->SetConditions( GERBVIEW_ACTIONS::negativeObjectDisplay, CHECK( negativeObjectsCond ) );
+    mgr->SetConditions( GERBVIEW_ACTIONS::dcodeDisplay, CHECK( dcodeCond ) );
+    mgr->SetConditions( GERBVIEW_ACTIONS::toggleForceOpacityMode, CHECK( forceOpacityModeCond ) );
+    mgr->SetConditions( GERBVIEW_ACTIONS::toggleXORMode, CHECK( xorModeCond ) );
+    mgr->SetConditions( GERBVIEW_ACTIONS::flipGerberView, CHECK( flipGerberCond ) );
+    mgr->SetConditions( ACTIONS::highContrastMode, CHECK( highContrastModeCond ) );
+    mgr->SetConditions( GERBVIEW_ACTIONS::showInactiveLayers, CHECK( showInactiveLayersCond ) );
+    mgr->SetConditions( GERBVIEW_ACTIONS::dimInactiveLayers, CHECK( dimInactiveLayersCond ) );
+    mgr->SetConditions( GERBVIEW_ACTIONS::hideInactiveLayers, CHECK( hideInactiveLayersCond ) );
+    mgr->SetConditions( GERBVIEW_ACTIONS::toggleLayerManager, CHECK( layersManagerShownCondition ) );
 
 #undef CHECK
 #undef ENABLE
@@ -1247,8 +1199,8 @@ void GERBVIEW_FRAME::CommonSettingsChanged( int aFlags )
     GetCanvas()->ForceRefresh();
 
     RecreateToolbars();
-    ReFillLayerWidget();                // Update the layers list
-    m_LayersManager->ReFillRender();    // Update colors in Render after the config is read
+    ReFillLayerWidget();             // Update the layers list
+    m_LayersManager->ReFillRender(); // Update colors in Render after the config is read
 
     Layout();
     SendSizeEvent();
@@ -1272,7 +1224,7 @@ void GERBVIEW_FRAME::ToggleLayerManager()
 
 void GERBVIEW_FRAME::handleActivateEvent( wxActivateEvent& aEvent )
 {
-    EDA_DRAW_FRAME::handleActivateEvent(aEvent);
+    EDA_DRAW_FRAME::handleActivateEvent( aEvent );
 
     if( m_spaceMouse )
         m_spaceMouse->SetFocus( aEvent.GetActive() );
@@ -1280,7 +1232,7 @@ void GERBVIEW_FRAME::handleActivateEvent( wxActivateEvent& aEvent )
 
 void GERBVIEW_FRAME::handleIconizeEvent( wxIconizeEvent& aEvent )
 {
-    EDA_DRAW_FRAME::handleIconizeEvent(aEvent);
+    EDA_DRAW_FRAME::handleIconizeEvent( aEvent );
 
     if( m_spaceMouse )
         m_spaceMouse->SetFocus( false );

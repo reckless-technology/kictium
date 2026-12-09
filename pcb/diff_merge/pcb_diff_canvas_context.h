@@ -33,7 +33,7 @@ namespace KIGFX
 class GAL;
 class PAINTER;
 class VIEW_ITEM;
-}
+} // namespace KIGFX
 
 
 namespace KICAD_DIFF
@@ -42,8 +42,7 @@ namespace KICAD_DIFF
 std::vector<KIGFX::VIEW_ITEM*> CollectBoardDiffContextItems( BOARD& aBoard );
 std::vector<KIGFX::VIEW_ITEM*> CollectFootprintDiffContextItems( FOOTPRINT& aFootprint );
 
-void ConfigurePcbDiffContextRenderSettings( KIGFX::PCB_RENDER_SETTINGS& aSettings,
-                                            const KIGFX::COLOR4D& aColor );
+void ConfigurePcbDiffContextRenderSettings( KIGFX::PCB_RENDER_SETTINGS& aSettings, const KIGFX::COLOR4D& aColor );
 
 std::unique_ptr<KIGFX::PAINTER> MakePcbDiffContextPainter( KIGFX::GAL* aGal, const KIGFX::COLOR4D& aColor,
                                                            std::map<KIID, KIGFX::COLOR4D> aOverrides = {} );

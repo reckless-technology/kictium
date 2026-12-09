@@ -57,7 +57,7 @@ PCB_BOARD_OUTLINE::~PCB_BOARD_OUTLINE()
 
 std::vector<int> PCB_BOARD_OUTLINE::ViewGetLayers() const
 {
-    std::vector<int> layers { LAYER_BOARD_OUTLINE_AREA };
+    std::vector<int> layers{ LAYER_BOARD_OUTLINE_AREA };
     return layers;
 }
 

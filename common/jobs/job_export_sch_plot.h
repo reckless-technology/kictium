@@ -50,28 +50,28 @@ class KICOMMON_API JOB_EXPORT_SCH_PLOT : public JOB
 public:
     JOB_EXPORT_SCH_PLOT( bool aOutputIsDirectory );
 
-    SCH_PLOT_FORMAT       m_plotFormat;
-    wxString              m_filename;
-    wxString              m_drawingSheet;
-    wxString              m_defaultFont;
-    wxString              m_variant;
+    SCH_PLOT_FORMAT m_plotFormat;
+    wxString        m_filename;
+    wxString        m_drawingSheet;
+    wxString        m_defaultFont;
+    wxString        m_variant;
 
     bool                  m_plotAll;
     bool                  m_plotDrawingSheet;
     std::vector<wxString> m_plotPages;
 
     // KIID path of the sheet to plot in single-sheet mode; empty means the current sheet
-    wxString              m_sheetPath;
+    wxString m_sheetPath;
 
-    bool                  m_show_hop_over;
-    bool                  m_blackAndWhite;
-    JOB_PAGE_SIZE         m_pageSizeSelect;
-    bool                  m_useBackgroundColor;
-    int                   m_minPenWidth;
-    bool                  m_PDFPropertyPopups;
-    bool                  m_PDFHierarchicalLinks;
-    bool                  m_PDFMetadata;
-    wxString              m_theme;
+    bool          m_show_hop_over;
+    bool          m_blackAndWhite;
+    JOB_PAGE_SIZE m_pageSizeSelect;
+    bool          m_useBackgroundColor;
+    int           m_minPenWidth;
+    bool          m_PDFPropertyPopups;
+    bool          m_PDFHierarchicalLinks;
+    bool          m_PDFMetadata;
+    wxString      m_theme;
 
     // Variant names to export. Empty vector means default variant only.
     std::vector<wxString> m_variantNames;

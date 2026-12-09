@@ -28,7 +28,8 @@
 
 wxDEFINE_EVENT( EVT_FOOTPRINT_SELECTED, wxCommandEvent );
 
-FOOTPRINT_SELECT_WIDGET::FOOTPRINT_SELECT_WIDGET( EDA_DRAW_FRAME* aFrame [[maybe_unused]], wxWindow* aParent, int aMaxItems ) :
+FOOTPRINT_SELECT_WIDGET::FOOTPRINT_SELECT_WIDGET( EDA_DRAW_FRAME* aFrame [[maybe_unused]], wxWindow* aParent,
+                                                  int aMaxItems ) :
         wxPanel( aParent ),
         m_max_items( aMaxItems ),
         m_pin_count( 0 ),

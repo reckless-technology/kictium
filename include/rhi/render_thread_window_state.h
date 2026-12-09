@@ -42,17 +42,17 @@ namespace KIGFX
  */
 struct WINDOW_STATE
 {
-    RHI_WINDOW_ID            windowId   = 0;
+    RHI_WINDOW_ID            windowId = 0;
     RHI_NATIVE_WINDOW_HANDLE nativeHandle;
 
     RHI_SurfaceHandle   surface;
     RHI_SwapchainHandle swapchain;
 
-    uint32_t width    = 0;
-    uint32_t height   = 0;
+    uint32_t width = 0;
+    uint32_t height = 0;
     float    dpiScale = 1.0f;
 
-    uint32_t backingWidth  = 0;
+    uint32_t backingWidth = 0;
     uint32_t backingHeight = 0;
 
     /**
@@ -81,7 +81,7 @@ struct WINDOW_STATE
      * so the zoom does not clear and store an empty margin.
      */
     RHI_FramebufferHandle staticViewFBO;
-    bool                  staticInMargin = true;    /**< the content shown is in staticFBO */
+    bool                  staticInMargin = true; /**< the content shown is in staticFBO */
 
     RHI_FramebufferHandle ShownStaticFBO() const
     {
@@ -109,8 +109,8 @@ struct WINDOW_STATE
     /** How far the view has moved since overlayMarginFBO was drawn. */
     RHI_VIEW_SHIFT overlayShift;
 
-    uint32_t StaticWidth() const { return RenderWidth() + 2 * staticMargin * supersampleFactor; }
-    uint32_t StaticHeight() const { return RenderHeight() + 2 * staticMargin * supersampleFactor; }
+    uint32_t              StaticWidth() const { return RenderWidth() + 2 * staticMargin * supersampleFactor; }
+    uint32_t              StaticHeight() const { return RenderHeight() + 2 * staticMargin * supersampleFactor; }
     RHI_FramebufferHandle tempFBO;
 
     /**
@@ -181,10 +181,10 @@ struct WINDOW_STATE
      */
     FRAME_DRAW_DESC staticDrawDesc;
     FRAME_DRAW_DESC dynamicDrawDesc;
-    bool            staticChanged  = true;
+    bool            staticChanged = true;
     bool            dynamicChanged = true;
 
-    uint64_t staticEpoch  = 0;
+    uint64_t staticEpoch = 0;
     uint64_t dynamicEpoch = 0;
 
     /**
@@ -199,23 +199,23 @@ struct WINDOW_STATE
         uint64_t       epoch = 0;
         bool           valid = false;
         bool           drawGrid = false;
-        uint32_t       margin = 0;      /**< how much of the static target's margin was drawn */
+        uint32_t       margin = 0; /**< how much of the static target's margin was drawn */
     };
 
     RENDERED_CONTENT renderedStatic;
     RENDERED_CONTENT renderedDynamic;
-    RENDERED_CONTENT renderedOverlay;   /**< the overlay target keeps the static target's margin */
+    RENDERED_CONTENT renderedOverlay; /**< the overlay target keeps the static target's margin */
 
-    uint64_t staticPasses  = 0;     /**< times staticFBO was re-rendered */
-    uint64_t geometryRenderPasses = 0;  /**< render passes begun while drawing geometry */
-    uint64_t dynamicPasses = 0;     /**< times dynamicFBO was re-rendered */
+    uint64_t staticPasses = 0;         /**< times staticFBO was re-rendered */
+    uint64_t geometryRenderPasses = 0; /**< render passes begun while drawing geometry */
+    uint64_t dynamicPasses = 0;        /**< times dynamicFBO was re-rendered */
 
-    uint64_t requestedGeneration    = 0;
+    uint64_t requestedGeneration = 0;
     uint64_t lastRenderedGeneration = 0;
 
-    bool     needsStaticInvalidate = false;
-    bool     active = false;
-    bool     frameResultPending = false;
+    bool needsStaticInvalidate = false;
+    bool active = false;
+    bool frameResultPending = false;
 
     uint64_t framesProcessed = 0;
 
@@ -239,11 +239,11 @@ struct WINDOW_STATE
     Clock::time_point nextFrameAt;          /**< earliest time such a window may be drawn again */
     uint64_t          drawnInputSerial = 0; /**< FRAME_PACKET::inputSerial of the last packet loaded */
 
-    uint64_t          presentSuccessCount = 0;
-    uint64_t          presentFailureCount = 0;
-    uint32_t          consecutivePresentFailures = 0;
-    uint64_t          swapchainCreateAttempts = 0;
-    uint64_t          lastPresentedGeneration = 0;
+    uint64_t presentSuccessCount = 0;
+    uint64_t presentFailureCount = 0;
+    uint32_t consecutivePresentFailures = 0;
+    uint64_t swapchainCreateAttempts = 0;
+    uint64_t lastPresentedGeneration = 0;
 
     /** Owned by the panel. */
     FRAME_MAILBOX* mailbox = nullptr;

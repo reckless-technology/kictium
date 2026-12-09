@@ -29,15 +29,14 @@ template <std::uint8_t>
 class thread_pool;
 
 using priority_thread_pool = thread_pool<1>;
-}
+} // namespace BS
 
 class KICAD_SINGLETON
 {
 public:
     KICAD_SINGLETON() :
             m_ThreadPool( nullptr ),
-            m_GLContextManager( nullptr )
-    {};
+            m_GLContextManager( nullptr ) {};
 
     ~KICAD_SINGLETON();
 
@@ -56,7 +55,7 @@ public:
 
 public:
     BS::priority_thread_pool* m_ThreadPool;
-    GL_CONTEXT_MANAGER* m_GLContextManager;
+    GL_CONTEXT_MANAGER*       m_GLContextManager;
 };
 
 

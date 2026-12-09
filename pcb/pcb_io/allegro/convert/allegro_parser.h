@@ -113,8 +113,8 @@ class PARSER
 {
 public:
     PARSER( FILE_STREAM& aStream, PROGRESS_REPORTER* aProgressReporter ) :
-        m_stream( aStream ),
-        m_progressReporter( aProgressReporter )
+            m_stream( aStream ),
+            m_progressReporter( aProgressReporter )
     {
     }
 
@@ -126,10 +126,7 @@ public:
      * and see what they are. But in real life, this would result in a very incomplete
      * board state.
      */
-    void EndAtUnknownBlock( bool aEndAtUnknownBlock )
-    {
-        m_endAtUnknownBlock = aEndAtUnknownBlock;
-    }
+    void EndAtUnknownBlock( bool aEndAtUnknownBlock ) { m_endAtUnknownBlock = aEndAtUnknownBlock; }
 
     std::unique_ptr<BRD_DB> Parse();
 

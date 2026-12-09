@@ -27,7 +27,7 @@
 struct RAYSEG2D;
 
 #define CSGITEM_EMPTY 0
-#define CSGITEM_FULL (OBJECT_2D*) ( ( size_t )( -1 ) )
+#define CSGITEM_FULL (OBJECT_2D*) ( (size_t) ( -1 ) )
 
 /**
  *  Make solid geometry for objects on layers.
@@ -70,8 +70,8 @@ struct RAYSEG2D;
 class LAYER_ITEM_2D : public OBJECT_2D
 {
 public:
-    LAYER_ITEM_2D( const OBJECT_2D* aObjectA, std::vector<const OBJECT_2D*>* aObjectB,
-                   const OBJECT_2D* aObjectC, const BOARD_ITEM& aBoardItem );
+    LAYER_ITEM_2D( const OBJECT_2D* aObjectA, std::vector<const OBJECT_2D*>* aObjectB, const OBJECT_2D* aObjectC,
+                   const BOARD_ITEM& aBoardItem );
 
     ~LAYER_ITEM_2D();
 
@@ -81,14 +81,13 @@ public:
     LAYER_ITEM_2D& operator=( const LAYER_ITEM_2D& ) = delete;
 
     // Imported from OBJECT_2D
-    bool Overlaps( const BBOX_2D& aBBox ) const override;
-    bool Intersects( const BBOX_2D& aBBox ) const override;
-    bool Intersect( const RAYSEG2D& aSegRay, float* aOutT, SFVEC2F* aNormalOut ) const override;
+    bool                Overlaps( const BBOX_2D& aBBox ) const override;
+    bool                Intersects( const BBOX_2D& aBBox ) const override;
+    bool                Intersect( const RAYSEG2D& aSegRay, float* aOutT, SFVEC2F* aNormalOut ) const override;
     INTERSECTION_RESULT IsBBoxInside( const BBOX_2D& aBBox ) const override;
-    bool IsPointInside( const SFVEC2F& aPoint ) const override;
+    bool                IsPointInside( const SFVEC2F& aPoint ) const override;
 
 private:
-    const OBJECT_2D*                m_objectA;
-    std::vector<const OBJECT_2D*>*  m_objectB;
+    const OBJECT_2D*               m_objectA;
+    std::vector<const OBJECT_2D*>* m_objectB;
 };
-

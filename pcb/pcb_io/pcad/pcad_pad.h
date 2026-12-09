@@ -29,7 +29,8 @@ class FOOTPRINT;
 class wxString;
 class XNODE;
 
-namespace PCAD2KICAD {
+namespace PCAD2KICAD
+{
 
 class PCAD_PAD : public PCAD_PCB_COMPONENT
 {
@@ -37,8 +38,7 @@ public:
     PCAD_PAD( PCAD_CALLBACKS* aCallbacks, BOARD* aBoard );
     ~PCAD_PAD();
 
-    virtual void Parse( XNODE* aNode, const wxString& aDefaultUnits,
-                        const wxString& aActualConversion );
+    virtual void Parse( XNODE* aNode, const wxString& aDefaultUnits, const wxString& aActualConversion );
 
     virtual void Flip() override;
 
@@ -58,4 +58,4 @@ private:
 
 } // namespace PCAD2KICAD
 
-#endif    // PCAD_PAD_H
+#endif // PCAD_PAD_H

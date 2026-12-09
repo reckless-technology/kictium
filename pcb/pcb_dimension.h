@@ -30,37 +30,37 @@
 class LINE_READER;
 class MSG_PANEL_ITEM;
 
-enum class DIM_VALUE_MODE : int;   // defined in constraints/constraint_builder.h
+enum class DIM_VALUE_MODE : int; // defined in constraints/constraint_builder.h
 
 
 /// How to display the units in a dimension's text
 enum class DIM_UNITS_FORMAT
 {
-    NO_SUFFIX,      // 1234.0
-    BARE_SUFFIX,    // 1234.0 mm
-    PAREN_SUFFIX    // 1234.0 (mm)
+    NO_SUFFIX,   // 1234.0
+    BARE_SUFFIX, // 1234.0 mm
+    PAREN_SUFFIX // 1234.0 (mm)
 };
 
 enum class DIM_PRECISION
 {
-    X = 0,          // 0
-    X_X,            // 0.0
-    X_XX,           // 0.00
-    X_XXX,          // 0.000
-    X_XXXX,         // 0.0000
-    X_XXXXX,        // 0.00000
-    V_VV,           // 0.00 / 0 / 0.0
-    V_VVV,          // 0.000 / 0 / 0.00
-    V_VVVV,         // 0.0000 / 0.0 / 0.000
-    V_VVVVV         // 0.00000 / 0.00 / 0.0000
+    X = 0,   // 0
+    X_X,     // 0.0
+    X_XX,    // 0.00
+    X_XXX,   // 0.000
+    X_XXXX,  // 0.0000
+    X_XXXXX, // 0.00000
+    V_VV,    // 0.00 / 0 / 0.0
+    V_VVV,   // 0.000 / 0 / 0.00
+    V_VVVV,  // 0.0000 / 0.0 / 0.000
+    V_VVVVV  // 0.00000 / 0.00 / 0.0000
 };
 
 /// Where to place the text on a dimension
 enum class DIM_TEXT_POSITION
 {
-    OUTSIDE,    ///< Text appears outside the dimension line (default)
-    INLINE,     ///< Text appears in line with the dimension line
-    MANUAL      ///< Text placement is manually set by the user
+    OUTSIDE, ///< Text appears outside the dimension line (default)
+    INLINE,  ///< Text appears in line with the dimension line
+    MANUAL   ///< Text placement is manually set by the user
 };
 
 /**
@@ -68,7 +68,7 @@ enum class DIM_TEXT_POSITION
  */
 enum class DIM_UNITS_MODE
 {
-    INCH,       // Do not use IN: it conflicts with a Windows header
+    INCH, // Do not use IN: it conflicts with a Windows header
     MILS,
     MM,
     AUTOMATIC
@@ -118,8 +118,8 @@ class PCB_DIMENSION_BASE : public PCB_TEXT
 public:
     PCB_DIMENSION_BASE( BOARD_ITEM* aParent, KICAD_T aType = PCB_DIMENSION_T );
 
-    void Serialize( google::protobuf::Any &aContainer ) const override;
-    bool Deserialize( const google::protobuf::Any &aContainer ) override;
+    void Serialize( google::protobuf::Any& aContainer ) const override;
+    bool Deserialize( const google::protobuf::Any& aContainer ) override;
 
     /**
      * The dimension's origin is the first feature point for the dimension.  Every dimension has
@@ -147,7 +147,7 @@ public:
     void SetOverrideTextEnabled( bool aOverride ) { m_overrideTextEnabled = aOverride; }
 
     wxString GetOverrideText() const { return m_valueString; }
-    void SetOverrideText( const wxString& aValue ) { m_valueString = aValue; }
+    void     SetOverrideText( const wxString& aValue ) { m_valueString = aValue; }
 
     void ChangeOverrideText( const wxString& aValue )
     {
@@ -207,7 +207,7 @@ public:
     }
 
     wxString GetPrefix() const { return m_prefix; }
-    void SetPrefix( const wxString& aPrefix );
+    void     SetPrefix( const wxString& aPrefix );
 
     void ChangePrefix( const wxString& aPrefix )
     {
@@ -216,7 +216,7 @@ public:
     }
 
     wxString GetSuffix() const { return m_suffix; }
-    void SetSuffix( const wxString& aSuffix );
+    void     SetSuffix( const wxString& aSuffix );
 
     void ChangeSuffix( const wxString& aSuffix )
     {
@@ -225,10 +225,7 @@ public:
     }
 
     DIM_ARROW_DIRECTION GetArrowDirection() const { return m_arrowDirection; }
-    void                SetArrowDirection( const DIM_ARROW_DIRECTION& aDirection )
-    {
-        m_arrowDirection = aDirection;
-    }
+    void                SetArrowDirection( const DIM_ARROW_DIRECTION& aDirection ) { m_arrowDirection = aDirection; }
 
     void ChangeArrowDirection( const DIM_ARROW_DIRECTION& aDirection )
     {
@@ -238,10 +235,10 @@ public:
     }
 
     EDA_UNITS GetUnits() const { return m_units; }
-    void SetUnits( EDA_UNITS aUnits );
+    void      SetUnits( EDA_UNITS aUnits );
 
     DIM_UNITS_MODE GetUnitsMode() const;
-    void SetUnitsMode( DIM_UNITS_MODE aMode );
+    void           SetUnitsMode( DIM_UNITS_MODE aMode );
 
     void ChangeUnitsMode( DIM_UNITS_MODE aMode )
     {
@@ -252,7 +249,7 @@ public:
     void SetAutoUnits( bool aAuto = true ) { m_autoUnits = aAuto; }
 
     DIM_UNITS_FORMAT GetUnitsFormat() const { return m_unitsFormat; }
-    void SetUnitsFormat( const DIM_UNITS_FORMAT aFormat ) { m_unitsFormat = aFormat; }
+    void             SetUnitsFormat( const DIM_UNITS_FORMAT aFormat ) { m_unitsFormat = aFormat; }
 
     void ChangeUnitsFormat( const DIM_UNITS_FORMAT aFormat )
     {
@@ -261,7 +258,7 @@ public:
     }
 
     DIM_PRECISION GetPrecision() const { return m_precision; }
-    void SetPrecision( DIM_PRECISION aPrecision ) { m_precision = aPrecision; }
+    void          SetPrecision( DIM_PRECISION aPrecision ) { m_precision = aPrecision; }
 
     void ChangePrecision( DIM_PRECISION aPrecision )
     {
@@ -282,10 +279,10 @@ public:
     void SetKeepTextAligned( bool aKeepAligned ) { m_keepTextAligned = aKeepAligned; }
 
     double GetTextAngleDegreesProp() const { return GetTextAngleDegrees(); }
-    void ChangeTextAngleDegrees( double aDegrees );
-    void ChangeKeepTextAligned( bool aKeepAligned );
+    void   ChangeTextAngleDegrees( double aDegrees );
+    void   ChangeKeepTextAligned( bool aKeepAligned );
 
-    void SetTextPositionMode( DIM_TEXT_POSITION aMode ) { m_textPosition = aMode; }
+    void              SetTextPositionMode( DIM_TEXT_POSITION aMode ) { m_textPosition = aMode; }
     DIM_TEXT_POSITION GetTextPositionMode() const { return m_textPosition; }
 
     void ChangeTextPositionMode( DIM_TEXT_POSITION aMode )
@@ -294,7 +291,7 @@ public:
         Update();
     }
 
-    int GetArrowLength() const { return m_arrowLength; }
+    int  GetArrowLength() const { return m_arrowLength; }
     void SetArrowLength( int aLength ) { m_arrowLength = aLength; }
 
     void ChangeArrowLength( int aLength )
@@ -304,7 +301,7 @@ public:
     }
 
     void SetExtensionOffset( int aOffset ) { m_extensionOffset = aOffset; }
-    int GetExtensionOffset() const { return m_extensionOffset; }
+    int  GetExtensionOffset() const { return m_extensionOffset; }
 
     void ChangeExtensionOffset( int aOffset )
     {
@@ -312,7 +309,7 @@ public:
         Update();
     }
 
-    int GetLineThickness() const        { return m_lineThickness; }
+    int  GetLineThickness() const { return m_lineThickness; }
     void SetLineThickness( int aWidth ) { m_lineThickness = aWidth; }
 
     void ChangeLineThickness( int aWidth )
@@ -353,8 +350,8 @@ public:
 
     const BOX2I GetBoundingBox() const override;
 
-    std::shared_ptr<SHAPE> GetEffectiveShape( PCB_LAYER_ID aLayer = UNDEFINED_LAYER,
-                                              FLASHING aFlash = FLASHING::DEFAULT,
+    std::shared_ptr<SHAPE> GetEffectiveShape( PCB_LAYER_ID     aLayer = UNDEFINED_LAYER,
+                                              FLASHING         aFlash = FLASHING::DEFAULT,
                                               DRC_CONSTRAINT_T aUsage = NULL_CONSTRAINT ) const override;
 
     wxString GetItemDescription( UNITS_PROVIDER* aUnitsProvider, bool aFull ) const override;
@@ -369,21 +366,19 @@ public:
 
     double GetCoverageArea( int aTextMargin ) const override;
 
-    void TransformShapeToPolygon( SHAPE_POLY_SET& aBuffer, PCB_LAYER_ID aLayer, int aClearance,
-                                  int aError, ERROR_LOC aErrorLoc,
-                                  bool aIgnoreLineWidth = false ) const override;
+    void TransformShapeToPolygon( SHAPE_POLY_SET& aBuffer, PCB_LAYER_ID aLayer, int aClearance, int aError,
+                                  ERROR_LOC aErrorLoc, bool aIgnoreLineWidth = false ) const override;
 
     double Similarity( const BOARD_ITEM& aOther ) const override;
 
     bool operator==( const PCB_DIMENSION_BASE& aOther ) const;
     bool operator==( const BOARD_ITEM& aBoardItem ) const override;
 
-#if defined(DEBUG)
+#if defined( DEBUG )
     virtual void Show( int nestLevel, std::ostream& os ) const override { ShowDummy( os ); }
 #endif
 
 protected:
-
     /**
      * Update the cached geometry of the dimension after changing any of its properties.
      */
@@ -397,7 +392,7 @@ protected:
      */
     virtual void updateText();
 
-    template<typename ShapeType>
+    template <typename ShapeType>
     void addShape( const ShapeType& aShape );
 
     /**
@@ -411,23 +406,23 @@ protected:
     void drawAnArrow( VECTOR2I aStartPoint, EDA_ANGLE anAngle, int aLength );
 
     // Value format
-    bool                    m_overrideTextEnabled;   ///< Manually specify the displayed measurement value
-    wxString                m_valueString;     ///< Displayed value when m_overrideValue = true
-    wxString                m_prefix;          ///< String prepended to the value
-    wxString                m_suffix;          ///< String appended to the value
-    EDA_UNITS               m_units;           ///< 0 = inches, 1 = mm
-    bool                    m_autoUnits;       ///< If true, follow the currently selected UI units
-    DIM_UNITS_FORMAT        m_unitsFormat;     ///< How to render the units suffix
-    DIM_ARROW_DIRECTION     m_arrowDirection;  ///< direction of dimension arrow.
-    DIM_PRECISION           m_precision;       ///< Number of digits to display after decimal
-    bool                    m_suppressZeroes;  ///< Suppress trailing zeroes
+    bool                m_overrideTextEnabled; ///< Manually specify the displayed measurement value
+    wxString            m_valueString;         ///< Displayed value when m_overrideValue = true
+    wxString            m_prefix;              ///< String prepended to the value
+    wxString            m_suffix;              ///< String appended to the value
+    EDA_UNITS           m_units;               ///< 0 = inches, 1 = mm
+    bool                m_autoUnits;           ///< If true, follow the currently selected UI units
+    DIM_UNITS_FORMAT    m_unitsFormat;         ///< How to render the units suffix
+    DIM_ARROW_DIRECTION m_arrowDirection;      ///< direction of dimension arrow.
+    DIM_PRECISION       m_precision;           ///< Number of digits to display after decimal
+    bool                m_suppressZeroes;      ///< Suppress trailing zeroes
 
     // Geometry
-    int                     m_lineThickness;    ///< Thickness used for all graphics in the dimension
-    int                     m_arrowLength;      ///< Length of arrow shapes
-    int                     m_extensionOffset;  ///< Distance from feature points to extension line start
-    DIM_TEXT_POSITION       m_textPosition;     ///< How to position the text
-    bool                    m_keepTextAligned;  ///< Calculate text orientation to match dimension
+    int               m_lineThickness;   ///< Thickness used for all graphics in the dimension
+    int               m_arrowLength;     ///< Length of arrow shapes
+    int               m_extensionOffset; ///< Distance from feature points to extension line start
+    DIM_TEXT_POSITION m_textPosition;    ///< How to position the text
+    bool              m_keepTextAligned; ///< Calculate text orientation to match dimension
 
     // Internal
     int m_measuredValue; ///< value of PCB dimensions
@@ -438,7 +433,7 @@ protected:
     /// Internal cache of drawn shapes
     std::vector<std::shared_ptr<SHAPE>> m_shapes;
 
-    bool       m_inClearRenderCache;      ///< re-entrancy guard
+    bool m_inClearRenderCache; ///< re-entrancy guard
 
     // a flag to protect against reentrance
     bool m_busy;
@@ -483,13 +478,10 @@ public:
     ~PCB_DIM_ALIGNED() = default;
 
     void CopyFrom( const BOARD_ITEM* aOther ) override;
-    void Serialize( google::protobuf::Any &aContainer ) const override;
-    bool Deserialize( const google::protobuf::Any &aContainer ) override;
+    void Serialize( google::protobuf::Any& aContainer ) const override;
+    bool Deserialize( const google::protobuf::Any& aContainer ) override;
 
-    static inline bool ClassOf( const EDA_ITEM* aItem )
-    {
-        return aItem && aItem->Type() == PCB_DIM_ALIGNED_T;
-    }
+    static inline bool ClassOf( const EDA_ITEM* aItem ) { return aItem && aItem->Type() == PCB_DIM_ALIGNED_T; }
 
     EDA_ITEM* Clone() const override;
 
@@ -507,7 +499,7 @@ public:
      * @param aHeight is the new height.
      */
     void SetHeight( int aHeight ) { m_height = aHeight; }
-    int GetHeight() const {  return m_height; }
+    int  GetHeight() const { return m_height; }
 
     void ChangeHeight( int aHeight )
     {
@@ -524,7 +516,7 @@ public:
     void UpdateHeight( const VECTOR2I& aCrossbarStart, const VECTOR2I& aCrossbarEnd );
 
     void SetExtensionHeight( int aHeight ) { m_extensionHeight = aHeight; }
-    int GetExtensionHeight() const { return m_extensionHeight; }
+    int  GetExtensionHeight() const { return m_extensionHeight; }
 
     void ChangeExtensionHeight( int aHeight )
     {
@@ -541,13 +533,10 @@ public:
     {
         VECTOR2I delta( GetEnd() - GetStart() );
 
-        return atan2( (double)delta.y, (double)delta.x );
+        return atan2( (double) delta.y, (double) delta.x );
     }
 
-    wxString GetClass() const override
-    {
-        return wxT( "PCB_DIM_ALIGNED" );
-    }
+    wxString GetClass() const override { return wxT( "PCB_DIM_ALIGNED" ); }
 
     void GetMsgPanelInfo( EDA_DRAW_FRAME* aFrame, std::vector<MSG_PANEL_ITEM>& aList ) override;
 
@@ -559,12 +548,11 @@ protected:
     void updateText() override;
 
     // Geometry
-    int          m_height;           ///< Perpendicular distance from features to crossbar
-    int          m_extensionHeight;  ///< Length of extension lines past the crossbar
+    int m_height;          ///< Perpendicular distance from features to crossbar
+    int m_extensionHeight; ///< Length of extension lines past the crossbar
 
     VECTOR2I m_crossBarStart; ///< Crossbar start control point
     VECTOR2I m_crossBarEnd;   ///< Crossbar end control point
-
 };
 
 
@@ -586,13 +574,10 @@ public:
     ~PCB_DIM_ORTHOGONAL() = default;
 
     void CopyFrom( const BOARD_ITEM* aOther ) override;
-    void Serialize( google::protobuf::Any &aContainer ) const override;
-    bool Deserialize( const google::protobuf::Any &aContainer ) override;
+    void Serialize( google::protobuf::Any& aContainer ) const override;
+    bool Deserialize( const google::protobuf::Any& aContainer ) override;
 
-    static inline bool ClassOf( const EDA_ITEM* aItem )
-    {
-        return aItem && aItem->Type() == PCB_DIM_ORTHOGONAL_T;
-    }
+    static inline bool ClassOf( const EDA_ITEM* aItem ) { return aItem && aItem->Type() == PCB_DIM_ORTHOGONAL_T; }
 
     EDA_ITEM* Clone() const override;
 
@@ -606,12 +591,9 @@ public:
      * @param aOrientation is the orientation the dimension should take.
      */
     void SetOrientation( DIR aOrientation ) { m_orientation = aOrientation; }
-    DIR GetOrientation() const { return m_orientation; }
+    DIR  GetOrientation() const { return m_orientation; }
 
-    wxString GetClass() const override
-    {
-        return wxT( "PCB_DIM_ORTHOGONAL" );
-    }
+    wxString GetClass() const override { return wxT( "PCB_DIM_ORTHOGONAL" ); }
     void     Rotate( const VECTOR2I& aRotCentre, const EDA_ANGLE& aAngle ) override;
 
 protected:
@@ -623,8 +605,7 @@ protected:
 
 private:
     // Geometry
-    DIR      m_orientation;     ///< What axis to lock the dimension line to.
-
+    DIR m_orientation; ///< What axis to lock the dimension line to.
 };
 
 
@@ -654,18 +635,15 @@ public:
     PCB_DIM_RADIAL( BOARD_ITEM* aParent );
 
     void CopyFrom( const BOARD_ITEM* aOther ) override;
-    void Serialize( google::protobuf::Any &aContainer ) const override;
-    bool Deserialize( const google::protobuf::Any &aContainer ) override;
+    void Serialize( google::protobuf::Any& aContainer ) const override;
+    bool Deserialize( const google::protobuf::Any& aContainer ) override;
 
-    static inline bool ClassOf( const EDA_ITEM* aItem )
-    {
-        return aItem && aItem->Type() == PCB_DIM_RADIAL_T;
-    }
+    static inline bool ClassOf( const EDA_ITEM* aItem ) { return aItem && aItem->Type() == PCB_DIM_RADIAL_T; }
 
     EDA_ITEM* Clone() const override;
 
     void SetLeaderLength( int aLength ) { m_leaderLength = aLength; }
-    int GetLeaderLength() const { return m_leaderLength; }
+    int  GetLeaderLength() const { return m_leaderLength; }
 
     void ChangeLeaderLength( int aLength )
     {
@@ -678,10 +656,7 @@ public:
 
     BITMAPS GetMenuImage() const override;
 
-    wxString GetClass() const override
-    {
-        return wxT( "PCB_DIM_RADIAL" );
-    }
+    wxString GetClass() const override { return wxT( "PCB_DIM_RADIAL" ); }
 
 protected:
     virtual void swapData( BOARD_ITEM* aImage ) override;
@@ -690,7 +665,7 @@ protected:
     void updateGeometry() override;
 
 private:
-    int  m_leaderLength;
+    int m_leaderLength;
 };
 
 
@@ -713,24 +688,18 @@ public:
     PCB_DIM_LEADER( BOARD_ITEM* aParent );
 
     void CopyFrom( const BOARD_ITEM* aOther ) override;
-    void Serialize( google::protobuf::Any &aContainer ) const override;
-    bool Deserialize( const google::protobuf::Any &aContainer ) override;
+    void Serialize( google::protobuf::Any& aContainer ) const override;
+    bool Deserialize( const google::protobuf::Any& aContainer ) override;
 
-    static inline bool ClassOf( const EDA_ITEM* aItem )
-    {
-        return aItem && aItem->Type() == PCB_DIM_LEADER_T;
-    }
+    static inline bool ClassOf( const EDA_ITEM* aItem ) { return aItem && aItem->Type() == PCB_DIM_LEADER_T; }
 
     EDA_ITEM* Clone() const override;
 
     BITMAPS GetMenuImage() const override;
 
-    wxString GetClass() const override
-    {
-        return wxT( "PCB_DIM_LEADER" );
-    }
+    wxString GetClass() const override { return wxT( "PCB_DIM_LEADER" ); }
 
-    void SetTextBorder( DIM_TEXT_BORDER aBorder ) { m_textBorder = aBorder; }
+    void            SetTextBorder( DIM_TEXT_BORDER aBorder ) { m_textBorder = aBorder; }
     DIM_TEXT_BORDER GetTextBorder() const { return m_textBorder; }
 
     void ChangeTextBorder( DIM_TEXT_BORDER aBorder )
@@ -764,22 +733,16 @@ public:
     PCB_DIM_CENTER( BOARD_ITEM* aParent );
 
     void CopyFrom( const BOARD_ITEM* aOther ) override;
-    void Serialize( google::protobuf::Any &aContainer ) const override;
-    bool Deserialize( const google::protobuf::Any &aContainer ) override;
+    void Serialize( google::protobuf::Any& aContainer ) const override;
+    bool Deserialize( const google::protobuf::Any& aContainer ) override;
 
-    static inline bool ClassOf( const EDA_ITEM* aItem )
-    {
-        return aItem && aItem->Type() == PCB_DIM_CENTER_T;
-    }
+    static inline bool ClassOf( const EDA_ITEM* aItem ) { return aItem && aItem->Type() == PCB_DIM_CENTER_T; }
 
     EDA_ITEM* Clone() const override;
 
     BITMAPS GetMenuImage() const override;
 
-    wxString GetClass() const override
-    {
-        return wxT( "PCB_DIM_CENTER" );
-    }
+    wxString GetClass() const override { return wxT( "PCB_DIM_CENTER" ); }
 
     const BOX2I GetBoundingBox() const override;
 
@@ -792,4 +755,4 @@ protected:
     void updateGeometry() override;
 };
 
-#endif    // DIMENSION_H
+#endif // DIMENSION_H

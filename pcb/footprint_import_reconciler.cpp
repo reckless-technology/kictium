@@ -47,8 +47,7 @@
 
 
 FOOTPRINT_IMPORT_RECONCILER::FOOTPRINT_IMPORT_RECONCILER( FOOTPRINT_LIBRARY_ADAPTER& aAdapter,
-                                                         const wxString& aProjectPath,
-                                                         REPORTER&       aReporter ) :
+                                                          const wxString& aProjectPath, REPORTER& aReporter ) :
         m_adapter( aAdapter ),
         m_projectPath( aProjectPath ),
         m_reporter( aReporter )
@@ -67,8 +66,7 @@ bool sameCopperOverrides( const PADSTACK& aLhs, const PADSTACK& aRhs, PCB_LAYER_
     return lhs.zone_connection.value_or( ZONE_CONNECTION::INHERITED )
                    == rhs.zone_connection.value_or( ZONE_CONNECTION::INHERITED )
            && lhs.thermal_spoke_width == rhs.thermal_spoke_width
-           && aLhs.ThermalSpokeAngle( aLayer ) == aRhs.ThermalSpokeAngle( aLayer )
-           && lhs.thermal_gap == rhs.thermal_gap
+           && aLhs.ThermalSpokeAngle( aLayer ) == aRhs.ThermalSpokeAngle( aLayer ) && lhs.thermal_gap == rhs.thermal_gap
            && lhs.clearance == rhs.clearance
            && ( aLhs.Shape( aLayer ) != PAD_SHAPE::CUSTOM || aLhs.AnchorShape( aLayer ) == aRhs.AnchorShape( aLayer ) );
 }
@@ -112,11 +110,10 @@ bool samePadOverrides( FOOTPRINT& aInstance, const FOOTPRINT& aDef )
                                 bool layersMatch = true;
 
                                 // the stacks may group layers differently, so walk the layers of both
-                                auto check =
-                                        [&]( PCB_LAYER_ID aLayer )
-                                        {
-                                            layersMatch &= sameCopperOverrides( lhsStack, rhsStack, aLayer );
-                                        };
+                                auto check = [&]( PCB_LAYER_ID aLayer )
+                                {
+                                    layersMatch &= sameCopperOverrides( lhsStack, rhsStack, aLayer );
+                                };
 
                                 lhsStack.ForEachUniqueLayer( check );
                                 rhsStack.ForEachUniqueLayer( check );
@@ -164,13 +161,12 @@ bool isManagedCache( const LIBRARY_TABLE_ROW* aRow )
 {
     return aRow && aRow->GetOptionsMap().count( IMPORT_PROJ_PROPS::MANAGED_CACHE_KEY ) > 0;
 }
-}
+} // namespace
 
 
 FOOTPRINT_IMPORT_RECONCILE_RESULT
-FOOTPRINT_IMPORT_RECONCILER::Reconcile( BOARD* aBoard,
-                                        std::vector<std::unique_ptr<FOOTPRINT>> aDefinitions,
-                                        const wxString& aCacheNickname,
+FOOTPRINT_IMPORT_RECONCILER::Reconcile( BOARD* aBoard, std::vector<std::unique_ptr<FOOTPRINT>> aDefinitions,
+                                        const wxString&              aCacheNickname,
                                         const std::vector<wxString>& aSourceLibNicknames )
 {
     FOOTPRINT_IMPORT_RECONCILE_RESULT result;
@@ -322,7 +318,7 @@ FOOTPRINT_IMPORT_RECONCILER::Reconcile( BOARD* aBoard,
 
     auto uniqueName = [&takenFiles]( const wxString& aName )
     {
-        for( int suffix = 0; ; ++suffix )
+        for( int suffix = 0;; ++suffix )
         {
             wxString candidate = suffix ? wxString::Format( wxS( "%s_%d" ), aName, suffix ) : aName;
 
@@ -372,8 +368,8 @@ FOOTPRINT_IMPORT_RECONCILER::Reconcile( BOARD* aBoard,
                                        [&]( const ITEM& aItem )
                                        {
                                            return aItem.m_Signature == signature
-                                                  && !instance->FootprintNeedsUpdate(
-                                                          aItem.m_Def, BOARD_ITEM::COMPARE_FLAGS::DRC )
+                                                  && !instance->FootprintNeedsUpdate( aItem.m_Def,
+                                                                                      BOARD_ITEM::COMPARE_FLAGS::DRC )
                                                   && samePadOverrides( *instance, *aItem.m_Def );
                                        } );
 
@@ -430,9 +426,9 @@ FOOTPRINT_IMPORT_RECONCILER::Reconcile( BOARD* aBoard,
 
         if( cacheNameByKey.count( key ) && cacheNameByKey[key] != name )
         {
-            renameReports.push_back(
-                    wxString::Format( _( "Imported footprint '%s' from '%s' was renamed to '%s' "
-                                         "in the import cache." ), name, key.first, cacheNameByKey[key] ) );
+            renameReports.push_back( wxString::Format( _( "Imported footprint '%s' from '%s' was renamed to '%s' "
+                                                          "in the import cache." ),
+                                                       name, key.first, cacheNameByKey[key] ) );
         }
     }
 
@@ -501,9 +497,9 @@ FOOTPRINT_IMPORT_RECONCILER::Reconcile( BOARD* aBoard,
 }
 
 
-void FOOTPRINT_IMPORT_RECONCILER::writeAndRegisterCache(
-        const wxString& aCacheNickname, const std::map<wxString, FOOTPRINT*>& aCacheDefs,
-        FOOTPRINT_IMPORT_RECONCILE_RESULT& aResult )
+void FOOTPRINT_IMPORT_RECONCILER::writeAndRegisterCache( const wxString&                       aCacheNickname,
+                                                         const std::map<wxString, FOOTPRINT*>& aCacheDefs,
+                                                         FOOTPRINT_IMPORT_RECONCILE_RESULT&    aResult )
 {
     wxFileName finalFn( m_projectPath, aCacheNickname, FILEEXT::KiCadFootprintLibPathExtension );
     wxString   finalPath = finalFn.GetFullPath();
@@ -516,7 +512,8 @@ void FOOTPRINT_IMPORT_RECONCILER::writeAndRegisterCache(
     {
         m_reporter.Report( wxString::Format( _( "A footprint library named '%s' is already "
                                                 "registered; leaving imported footprints "
-                                                "unresolved." ), aCacheNickname ),
+                                                "unresolved." ),
+                                             aCacheNickname ),
                            RPT_SEVERITY_ERROR );
         return;
     }
@@ -526,7 +523,8 @@ void FOOTPRINT_IMPORT_RECONCILER::writeAndRegisterCache(
     if( !pi )
     {
         m_reporter.Report( _( "Cannot reconcile imported footprints: no KiCad footprint "
-                              "writer." ), RPT_SEVERITY_ERROR );
+                              "writer." ),
+                           RPT_SEVERITY_ERROR );
         return;
     }
 
@@ -552,7 +550,7 @@ void FOOTPRINT_IMPORT_RECONCILER::writeAndRegisterCache(
         pi->CreateLibrary( tempPath );
 
         // without this every save re-parses the whole library written so far
-        std::map<std::string, UTF8> properties { { "skip_cache_validation", "" } };
+        std::map<std::string, UTF8> properties{ { "skip_cache_validation", "" } };
 
         // the definitions are ours to consume and FootprintSave copies what it keeps
         for( const auto& [name, def] : aCacheDefs )
@@ -571,7 +569,8 @@ void FOOTPRINT_IMPORT_RECONCILER::writeAndRegisterCache(
     catch( const IO_ERROR& ioe )
     {
         m_reporter.Report( wxString::Format( _( "Error writing imported footprint cache "
-                                                "'%s': %s" ), aCacheNickname, ioe.What() ),
+                                                "'%s': %s" ),
+                                             aCacheNickname, ioe.What() ),
                            RPT_SEVERITY_ERROR );
     }
 
@@ -604,7 +603,8 @@ void FOOTPRINT_IMPORT_RECONCILER::writeAndRegisterCache(
     if( !wxRenameFile( tempPath, finalPath, false ) )
     {
         m_reporter.Report( wxString::Format( _( "Could not publish imported footprint cache to "
-                                                "'%s'." ), finalPath ),
+                                                "'%s'." ),
+                                             finalPath ),
                            RPT_SEVERITY_ERROR );
         safeDelete( tempPath );
         return;
@@ -626,17 +626,16 @@ bool FOOTPRINT_IMPORT_RECONCILER::registerCacheRow( const wxString& aCacheNickna
     if( !tableOpt || !*tableOpt )
     {
         m_reporter.Report( _( "Cannot register imported footprint cache: no project library "
-                              "table." ), RPT_SEVERITY_ERROR );
+                              "table." ),
+                           RPT_SEVERITY_ERROR );
         return false;
     }
 
     LIBRARY_TABLE*     table = *tableOpt;
-    wxString           cacheFile = aCacheNickname + wxS( "." )
-                                   + wxString( FILEEXT::KiCadFootprintLibPathExtension );
+    wxString           cacheFile = aCacheNickname + wxS( "." ) + wxString( FILEEXT::KiCadFootprintLibPathExtension );
     wxString           uri = wxS( "${KIPRJMOD}/" ) + cacheFile;
-    LIBRARY_TABLE_ROW* row = table->HasRow( aCacheNickname )
-                                     ? table->Row( aCacheNickname ).value_or( nullptr )
-                                     : &table->InsertRow();
+    LIBRARY_TABLE_ROW* row =
+            table->HasRow( aCacheNickname ) ? table->Row( aCacheNickname ).value_or( nullptr ) : &table->InsertRow();
 
     if( !row )
         return false;
@@ -651,7 +650,8 @@ bool FOOTPRINT_IMPORT_RECONCILER::registerCacheRow( const wxString& aCacheNickna
     if( !table->Save() )
     {
         m_reporter.Report( _( "Error saving project footprint library table; imported footprints "
-                              "left unresolved." ), RPT_SEVERITY_ERROR );
+                              "left unresolved." ),
+                           RPT_SEVERITY_ERROR );
         return false;
     }
 
@@ -662,9 +662,9 @@ bool FOOTPRINT_IMPORT_RECONCILER::registerCacheRow( const wxString& aCacheNickna
 
 
 FOOTPRINT_IMPORT_RECONCILE_RESULT
-ReconcileImportedFootprints( std::vector<std::unique_ptr<FOOTPRINT>> aDefinitions, BOARD& aBoard,
-                             PROJECT& aProject, const wxString& aBoardPath,
-                             const std::map<std::string, UTF8>* aProperties, REPORTER& aReporter )
+ReconcileImportedFootprints( std::vector<std::unique_ptr<FOOTPRINT>> aDefinitions, BOARD& aBoard, PROJECT& aProject,
+                             const wxString& aBoardPath, const std::map<std::string, UTF8>* aProperties,
+                             REPORTER& aReporter )
 {
     FOOTPRINT_IMPORT_RECONCILE_RESULT result;
 
@@ -692,7 +692,9 @@ ReconcileImportedFootprints( std::vector<std::unique_ptr<FOOTPRINT>> aDefinition
     catch( const IO_ERROR& ioe )
     {
         aReporter.Report( wxString::Format( _( "Could not reconcile imported footprint libraries: "
-                                               "%s" ), ioe.What() ), RPT_SEVERITY_ERROR );
+                                               "%s" ),
+                                            ioe.What() ),
+                          RPT_SEVERITY_ERROR );
     }
 
     return result;
@@ -700,8 +702,7 @@ ReconcileImportedFootprints( std::vector<std::unique_ptr<FOOTPRINT>> aDefinition
 
 
 FOOTPRINT_IMPORT_RECONCILE_RESULT
-ReconcileImportedFootprints( PCB_IO& aPlugin, BOARD& aBoard, PROJECT& aProject,
-                             const wxString& aBoardPath,
+ReconcileImportedFootprints( PCB_IO& aPlugin, BOARD& aBoard, PROJECT& aProject, const wxString& aBoardPath,
                              const std::map<std::string, UTF8>* aProperties, REPORTER& aReporter )
 {
     std::vector<std::unique_ptr<FOOTPRINT>> definitions;
@@ -716,8 +717,8 @@ ReconcileImportedFootprints( PCB_IO& aPlugin, BOARD& aBoard, PROJECT& aProject,
         // importer retains no definitions, the placed footprints are the fallback
     }
 
-    return ReconcileImportedFootprints( std::move( definitions ), aBoard, aProject, aBoardPath,
-                                        aProperties, aReporter );
+    return ReconcileImportedFootprints( std::move( definitions ), aBoard, aProject, aBoardPath, aProperties,
+                                        aReporter );
 }
 
 

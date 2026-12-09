@@ -58,44 +58,35 @@ public:
         return it == m_layerColors.end() ? COLOR4D::BLACK : it->second;
     }
 
-    void SetBackgroundColor( const COLOR4D& aColor ) override
-    {
-        m_layerColors[ LAYER_SCHEMATIC_BACKGROUND ] = aColor;
-    }
+    void SetBackgroundColor( const COLOR4D& aColor ) override { m_layerColors[LAYER_SCHEMATIC_BACKGROUND] = aColor; }
 
-    float GetDanglingIndicatorThickness() const
-    {
-        return (float) m_defaultPenWidth / 3.0F;
-    }
+    float GetDanglingIndicatorThickness() const { return (float) m_defaultPenWidth / 3.0F; }
 
-    const COLOR4D& GetGridColor() override { return m_layerColors[ LAYER_SCHEMATIC_GRID ]; }
-    const COLOR4D& GetCursorColor() override { return m_layerColors[ LAYER_SCHEMATIC_CURSOR ]; }
+    const COLOR4D& GetGridColor() override { return m_layerColors[LAYER_SCHEMATIC_GRID]; }
+    const COLOR4D& GetCursorColor() override { return m_layerColors[LAYER_SCHEMATIC_CURSOR]; }
 
     bool GetShowPageLimits() const override;
 
-    VECTOR2I TransformCoordinate( const VECTOR2I& aPoint ) const
-    {
-        return m_Transform.TransformCoordinate( aPoint );
-    }
+    VECTOR2I TransformCoordinate( const VECTOR2I& aPoint ) const { return m_Transform.TransformCoordinate( aPoint ); }
 
 public:
-    bool   m_IsSymbolEditor;
+    bool m_IsSymbolEditor;
 
-    int    m_ShowUnit;               // Show all units if 0
-    int    m_ShowBodyStyle;          // Show all body styles if 0
+    int m_ShowUnit;      // Show all units if 0
+    int m_ShowBodyStyle; // Show all body styles if 0
 
-    bool   m_ShowPinsElectricalType;
-    bool   m_ShowHiddenPins;
-    bool   m_ShowHiddenFields;
-    bool   m_ShowVisibleFields;
-    bool   m_ShowPinNumbers;         // Force showing of pin numbers (normally symbol-specific)
-    bool   m_ShowPinNames;           // Force showing of pin names (normally symbol-specific)
-    bool   m_ShowPinAltIcons;
-    bool   m_ShowRemappedPinNumbers; // Append the original pin number when a pin is remapped to a pad
-    bool   m_ShowDNPMarkers;
-    bool   m_ShowDisabled;
-    bool   m_ShowGraphicsDisabled;
-    bool   m_ShowConnectionPoints;
+    bool m_ShowPinsElectricalType;
+    bool m_ShowHiddenPins;
+    bool m_ShowHiddenFields;
+    bool m_ShowVisibleFields;
+    bool m_ShowPinNumbers; // Force showing of pin numbers (normally symbol-specific)
+    bool m_ShowPinNames;   // Force showing of pin names (normally symbol-specific)
+    bool m_ShowPinAltIcons;
+    bool m_ShowRemappedPinNumbers; // Append the original pin number when a pin is remapped to a pad
+    bool m_ShowDNPMarkers;
+    bool m_ShowDisabled;
+    bool m_ShowGraphicsDisabled;
+    bool m_ShowConnectionPoints;
 
     /// Selection memory Mask: while true, everything not in m_MaskedItems is drawn dimmed.
     bool                     m_IsItemMaskActive = false;
@@ -104,13 +95,13 @@ public:
     /// The share of its color an item masked out keeps; the rest is mixed into the sheet's color
     double m_ItemMaskKeep = DEFAULT_ITEM_MASK_KEEP;
 
-    bool   m_OverrideItemColors;
+    bool m_OverrideItemColors;
 
-    double m_LabelSizeRatio;         // Proportion of font size to label box
-    double m_TextOffsetRatio;        // Proportion of font size to offset text above/below
-                                     // wires, buses, etc.
-    int    m_PinSymbolSize;
-    int    m_SymbolLineWidth;        ///< Override line widths for symbol drawing objects set to default line width.
+    double m_LabelSizeRatio;  // Proportion of font size to label box
+    double m_TextOffsetRatio; // Proportion of font size to offset text above/below
+                              // wires, buses, etc.
+    int m_PinSymbolSize;
+    int m_SymbolLineWidth; ///< Override line widths for symbol drawing objects set to default line width.
 
     TRANSFORM m_Transform;
 };

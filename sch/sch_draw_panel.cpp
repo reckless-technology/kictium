@@ -47,10 +47,9 @@
 #include <zoom_defines.h>
 
 
-SCH_DRAW_PANEL::SCH_DRAW_PANEL( wxWindow* aParentWindow, wxWindowID aWindowId,
-                                const wxPoint& aPosition, const wxSize& aSize,
-                                KIGFX::GAL_DISPLAY_OPTIONS& aOptions, GAL_TYPE aGalType )
-        : EDA_DRAW_PANEL_GAL( aParentWindow, aWindowId, aPosition, aSize, aOptions, aGalType )
+SCH_DRAW_PANEL::SCH_DRAW_PANEL( wxWindow* aParentWindow, wxWindowID aWindowId, const wxPoint& aPosition,
+                                const wxSize& aSize, KIGFX::GAL_DISPLAY_OPTIONS& aOptions, GAL_TYPE aGalType ) :
+        EDA_DRAW_PANEL_GAL( aParentWindow, aWindowId, aPosition, aSize, aOptions, aGalType )
 {
     m_view = new KIGFX::SCH_VIEW( dynamic_cast<SCH_BASE_FRAME*>( GetParentEDAFrame() ) );
     m_view->SetGAL( m_gal );
@@ -106,7 +105,7 @@ void SCH_DRAW_PANEL::DisplaySymbol( LIB_SYMBOL* aSymbol )
 }
 
 
-void SCH_DRAW_PANEL::DisplaySheet( SCH_SCREEN *aScreen )
+void SCH_DRAW_PANEL::DisplaySheet( SCH_SCREEN* aScreen )
 {
     GetView()->Clear();
 
@@ -139,11 +138,12 @@ bool SCH_DRAW_PANEL::SwitchBackend( GAL_TYPE aGalType )
     // events to settle, since a partial redraw would clobber the GPU buffers.
     if( rv && aGalType == GAL_TYPE_MODERN )
     {
-        CallAfter( [this]()
-        {
-            if( EDA_DRAW_FRAME* frame = GetParentEDAFrame() )
-                frame->HardRedraw();
-        } );
+        CallAfter(
+                [this]()
+                {
+                    if( EDA_DRAW_FRAME* frame = GetParentEDAFrame() )
+                        frame->HardRedraw();
+                } );
     }
 
     Refresh();
@@ -164,18 +164,18 @@ void SCH_DRAW_PANEL::setDefaultLayerDeps()
     m_view->SetLayerDisplayOnly( LAYER_SCHEMATIC_ANCHOR );
 
     // A retained scene draws cached bitmaps in their layer's place rather than above everything
-    m_view->SetLayerTarget( LAYER_DRAW_BITMAPS, ( m_gal && m_gal->HasRetainedScene() ) ? KIGFX::TARGET_CACHED
-                                                                                      : KIGFX::TARGET_NONCACHED );
+    m_view->SetLayerTarget( LAYER_DRAW_BITMAPS,
+                            ( m_gal && m_gal->HasRetainedScene() ) ? KIGFX::TARGET_CACHED : KIGFX::TARGET_NONCACHED );
 
     // Some draw layers need specific settings
     m_view->SetLayerTarget( LAYER_GP_OVERLAY, KIGFX::TARGET_OVERLAY );
-    m_view->SetLayerDisplayOnly( LAYER_GP_OVERLAY ) ;
+    m_view->SetLayerDisplayOnly( LAYER_GP_OVERLAY );
 
     m_view->SetLayerTarget( LAYER_SELECT_OVERLAY, KIGFX::TARGET_OVERLAY );
-    m_view->SetLayerDisplayOnly( LAYER_SELECT_OVERLAY ) ;
+    m_view->SetLayerDisplayOnly( LAYER_SELECT_OVERLAY );
 
     m_view->SetLayerTarget( LAYER_DRAWINGSHEET, KIGFX::TARGET_NONCACHED );
-    m_view->SetLayerDisplayOnly( LAYER_DRAWINGSHEET ) ;
+    m_view->SetLayerDisplayOnly( LAYER_DRAWINGSHEET );
 
     m_view->SetLayerTarget( LAYER_OP_VOLTAGES, KIGFX::TARGET_OVERLAY );
     m_view->SetLayerDisplayOnly( LAYER_OP_VOLTAGES );
@@ -183,7 +183,7 @@ void SCH_DRAW_PANEL::setDefaultLayerDeps()
     m_view->SetLayerDisplayOnly( LAYER_OP_CURRENTS );
 
     m_view->SetLayerTarget( LAYER_SELECTION_SHADOWS, KIGFX::TARGET_OVERLAY );
-    m_view->SetLayerDisplayOnly( LAYER_SELECTION_SHADOWS ) ;
+    m_view->SetLayerDisplayOnly( LAYER_SELECTION_SHADOWS );
 
     m_view->SetLayerDisplayOnly( LAYER_NET_COLOR_HIGHLIGHT );
     m_view->SetLayerDisplayOnly( LAYER_DANGLING );

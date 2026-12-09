@@ -96,4 +96,3 @@ bool DIALOG_SIM_FORMAT_VALUE::TransferDataFromWindow()
 
     return true;
 }
-

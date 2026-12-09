@@ -28,8 +28,7 @@
 #include <project_pcb.h>
 
 
-DIALOG_FOOTPRINT_ASSOCIATIONS::DIALOG_FOOTPRINT_ASSOCIATIONS( PCB_BASE_FRAME* aFrame,
-                                                              FOOTPRINT* aFootprint ) :
+DIALOG_FOOTPRINT_ASSOCIATIONS::DIALOG_FOOTPRINT_ASSOCIATIONS( PCB_BASE_FRAME* aFrame, FOOTPRINT* aFootprint ) :
         DIALOG_FOOTPRINT_ASSOCIATIONS_BASE( aFrame ),
         m_frame( aFrame ),
         m_footprint( aFootprint )
@@ -54,7 +53,7 @@ bool DIALOG_FOOTPRINT_ASSOCIATIONS::TransferDataToWindow()
     wxString libDesc;
     wxString fpDesc;
 
-    PROJECT* project = m_footprint->GetBoard()->GetProject();
+    PROJECT*                   project = m_footprint->GetBoard()->GetProject();
     FOOTPRINT_LIBRARY_ADAPTER* adapter = PROJECT_PCB::FootprintLibAdapter( project );
 
     if( std::optional<LIBRARY_TABLE_ROW*> row = adapter->GetRow( libName ); row )
@@ -86,8 +85,7 @@ bool DIALOG_FOOTPRINT_ASSOCIATIONS::TransferDataToWindow()
     for( int ii = 0; ii < (int) symbolPath.size(); ++ii )
     {
         m_gridSymbol->AppendRows();
-        m_gridSymbol->SetCellValue( ii, 0, ii == (int) symbolPath.size() - 1 ? _( "Symbol:" )
-                                                                             : _( "Sheet: " ) );
+        m_gridSymbol->SetCellValue( ii, 0, ii == (int) symbolPath.size() - 1 ? _( "Symbol:" ) : _( "Sheet: " ) );
         m_gridSymbol->SetCellValue( ii, 1, symbolPath[ii].AsString() );
 
         if( !Kiface().IsSingle() && m_frame->Kiway().Player( FRAME_SCH, false ) )
@@ -102,5 +100,3 @@ bool DIALOG_FOOTPRINT_ASSOCIATIONS::TransferDataToWindow()
 
     return true;
 }
-
-

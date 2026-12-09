@@ -63,14 +63,11 @@ struct V3_DOC_RAW
 
 // v3 JSON accessor utilities — type-safe extraction from nlohmann::json objects.
 
-wxString V3JsonToString( const nlohmann::json& aValue,
-                         const wxString& aDefault = wxEmptyString );
+wxString V3JsonToString( const nlohmann::json& aValue, const wxString& aDefault = wxEmptyString );
 
-wxString V3GetString( const nlohmann::json& aObj, const char* aKey,
-                      const wxString& aDefault = wxEmptyString );
+wxString V3GetString( const nlohmann::json& aObj, const char* aKey, const wxString& aDefault = wxEmptyString );
 
-wxString V3GetString( const nlohmann::json& aObj, const wxString& aKey,
-                      const wxString& aDefault = wxEmptyString );
+wxString V3GetString( const nlohmann::json& aObj, const wxString& aKey, const wxString& aDefault = wxEmptyString );
 
 double V3GetDouble( const nlohmann::json& aObj, const char* aKey, double aDefault = 0.0 );
 
@@ -137,11 +134,11 @@ public:
     int GetSkippedCount() const { return m_skippedCount; }
 
 private:
-    wxString m_fileName;
-    nlohmann::json m_project2;
-    nlohmann::json m_libraryIndex;
+    wxString                                           m_fileName;
+    nlohmann::json                                     m_project2;
+    nlohmann::json                                     m_libraryIndex;
     std::map<wxString, std::map<wxString, V3_DOC_RAW>> m_rawDocs;
-    int m_skippedCount = 0;
+    int                                                m_skippedCount = 0;
 };
 
 } // namespace EASYEDAPRO

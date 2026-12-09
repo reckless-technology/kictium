@@ -57,7 +57,7 @@ BOOST_AUTO_TEST_CASE( OneDisplacementReachesEveryPickedHandle )
 {
     // These handles have no drag rule, so the grid is here only to be passed along
     GRID_HELPER testGrid;
-    BOARD board;
+    BOARD       board;
 
     ZONE*      zone = new ZONE( &board );
     PCB_SHAPE* poly = new PCB_SHAPE( &board, SHAPE_T::POLY );
@@ -245,8 +245,8 @@ BOOST_AUTO_TEST_CASE( PickedLineExpandsWithoutDoubleMove )
 {
     // These handles have no drag rule, so the grid is here only to be passed along
     GRID_HELPER testGrid;
-    BOARD board;
-    ZONE* zone = new ZONE( &board );
+    BOARD       board;
+    ZONE*       zone = new ZONE( &board );
     board.Add( zone );
 
     std::shared_ptr<EDIT_POINTS> points = makeTriangle( zone );
@@ -285,8 +285,8 @@ BOOST_AUTO_TEST_CASE( MissingIdentityInvalidatesGesture )
 {
     // These handles have no drag rule, so the grid is here only to be passed along
     GRID_HELPER testGrid;
-    BOARD board;
-    ZONE* zone = new ZONE( &board );
+    BOARD       board;
+    ZONE*       zone = new ZONE( &board );
     board.Add( zone );
 
     std::shared_ptr<EDIT_POINTS> before = makeTriangle( zone );

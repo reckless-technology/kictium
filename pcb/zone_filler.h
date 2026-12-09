@@ -43,7 +43,7 @@ public:
     ZONE_FILLER( BOARD* aBoard, COMMIT* aCommit );
     ~ZONE_FILLER();
 
-    void SetProgressReporter( PROGRESS_REPORTER* aReporter );
+    void               SetProgressReporter( PROGRESS_REPORTER* aReporter );
     PROGRESS_REPORTER* GetProgressReporter() const { return m_progressReporter; }
 
     /**
@@ -61,11 +61,9 @@ public:
     bool IsDebug() const { return m_debugZoneFiller; }
 
 private:
-
     void addKnockout( BOARD_ITEM* aItem, PCB_LAYER_ID aLayer, int aGap, SHAPE_POLY_SET& aHoles );
 
-    void addKnockout( BOARD_ITEM* aItem, PCB_LAYER_ID aLayer, int aGap, bool aIgnoreLineWidth,
-                      SHAPE_POLY_SET& aHoles );
+    void addKnockout( BOARD_ITEM* aItem, PCB_LAYER_ID aLayer, int aGap, bool aIgnoreLineWidth, SHAPE_POLY_SET& aHoles );
 
     void addHoleKnockout( PAD* aPad, int aGap, SHAPE_POLY_SET& aHoles );
 
@@ -73,17 +71,14 @@ private:
                                  std::vector<BOARD_ITEM*>& aThermalConnectionPads, std::vector<PAD*>& aNoConnectionPads,
                                  std::vector<BOARD_ITEM*>& aSolidConnectionItems );
 
-    void buildCopperItemClearances( const ZONE* aZone, PCB_LAYER_ID aLayer,
-                                    const std::vector<PAD*>& aNoConnectionPads,
-                                    SHAPE_POLY_SET& aHoles,
-                                    bool aIncludeZoneClearances = true );
+    void buildCopperItemClearances( const ZONE* aZone, PCB_LAYER_ID aLayer, const std::vector<PAD*>& aNoConnectionPads,
+                                    SHAPE_POLY_SET& aHoles, bool aIncludeZoneClearances = true );
 
     /**
      * Build clearance knockout holes for higher-priority zones on different nets.
      * Separated from buildCopperItemClearances to allow caching before zone knockouts.
      */
-    void buildDifferentNetZoneClearances( const ZONE* aZone, PCB_LAYER_ID aLayer,
-                                          SHAPE_POLY_SET& aHoles );
+    void buildDifferentNetZoneClearances( const ZONE* aZone, PCB_LAYER_ID aLayer, SHAPE_POLY_SET& aHoles );
 
     /**
      * Test whether aKnockout's fill can knock out any part of aZone's fill.  Every reader of
@@ -102,8 +97,7 @@ private:
      */
     bool mayHoldOutOfBoardCopper( const ZONE* aZone ) const;
 
-    void subtractHigherPriorityZones( const ZONE* aZone, PCB_LAYER_ID aLayer,
-                                      SHAPE_POLY_SET& aRawFill );
+    void subtractHigherPriorityZones( const ZONE* aZone, PCB_LAYER_ID aLayer, SHAPE_POLY_SET& aRawFill );
 
     /**
      * Add non copper areas polygons (pads and tracks with clearance)
@@ -115,16 +109,15 @@ private:
      *  filled copper area polygon (without clearance areas
      */
     bool fillCopperZone( const ZONE* aZone, PCB_LAYER_ID aLayer, PCB_LAYER_ID aDebugLayer,
-                         const SHAPE_POLY_SET& aSmoothedOutline,
-                         const SHAPE_POLY_SET& aMaxExtents, SHAPE_POLY_SET& aFillPolys );
+                         const SHAPE_POLY_SET& aSmoothedOutline, const SHAPE_POLY_SET& aMaxExtents,
+                         SHAPE_POLY_SET& aFillPolys );
 
-    bool fillNonCopperZone( const ZONE* candidate, PCB_LAYER_ID aLayer,
-                            const SHAPE_POLY_SET& aSmoothedOutline, SHAPE_POLY_SET& aFillPolys );
+    bool fillNonCopperZone( const ZONE* candidate, PCB_LAYER_ID aLayer, const SHAPE_POLY_SET& aSmoothedOutline,
+                            SHAPE_POLY_SET& aFillPolys );
     /**
      * Constructs a list of all thermal spokes for the given zone.
      */
-    void buildThermalSpokes( const ZONE* box, PCB_LAYER_ID aLayer,
-                             const std::vector<BOARD_ITEM*>& aSpokedPadsList,
+    void buildThermalSpokes( const ZONE* box, PCB_LAYER_ID aLayer, const std::vector<BOARD_ITEM*>& aSpokedPadsList,
                              std::deque<SHAPE_LINE_CHAIN>& aSpokes );
 
     /**
@@ -140,10 +133,8 @@ private:
      * @param aThermalRings Output parameter to collect the thermal ring geometry. Used later
      *                      to drop hatch holes that would isolate the thermal relief.
      */
-    void buildHatchZoneThermalRings( const ZONE* aZone, PCB_LAYER_ID aLayer,
-                                     const SHAPE_POLY_SET& aSmoothedOutline,
-                                     const std::vector<BOARD_ITEM*>& aThermalConnectionPads,
-                                     SHAPE_POLY_SET& aFillPolys,
+    void buildHatchZoneThermalRings( const ZONE* aZone, PCB_LAYER_ID aLayer, const SHAPE_POLY_SET& aSmoothedOutline,
+                                     const std::vector<BOARD_ITEM*>& aThermalConnectionPads, SHAPE_POLY_SET& aFillPolys,
                                      SHAPE_POLY_SET& aThermalRings );
 
     /**
@@ -180,8 +171,7 @@ private:
      *                       thermal reliefs from the zone fill.
      */
     bool addHatchFillTypeOnZone( const ZONE* aZone, PCB_LAYER_ID aLayer, PCB_LAYER_ID aDebugLayer,
-                                 SHAPE_POLY_SET& aFillPolys,
-                                 const SHAPE_POLY_SET& aThermalRings );
+                                 SHAPE_POLY_SET& aFillPolys, const SHAPE_POLY_SET& aThermalRings );
 
     /**
      * Stamp a regular grid of pattern shapes onto a zone's filled area for
@@ -198,8 +188,7 @@ private:
      * @param aLayer the copper layer.
      * @param[in] aFillPolys pre-cleared valid fill region.  OUT: stamped pattern.
      */
-    bool addCopperThievingPattern( const ZONE* aZone, PCB_LAYER_ID aLayer,
-                                   SHAPE_POLY_SET& aFillPolys );
+    bool addCopperThievingPattern( const ZONE* aZone, PCB_LAYER_ID aLayer, SHAPE_POLY_SET& aFillPolys );
 
     /**
      * Remove minimum-width violations introduced by zone-to-zone knockouts.
@@ -242,42 +231,41 @@ private:
     struct INDEXED_ITEM
     {
         BOARD_ITEM* m_item;
-        FOOTPRINT*  m_owner;    // the footprint that owns a graphic item, else nullptr
+        FOOTPRINT*  m_owner; // the footprint that owns a graphic item, else nullptr
         int         m_seq;
     };
 
     using ITEM_RTREE = KIRTREE::PACKED_RTREE<INDEXED_ITEM, int, 2>;
 
     /// Collect the items whose bounding box overlaps aBBox, in board order.
-    static void queryIndex( const ITEM_RTREE& aIndex, const BOX2I& aBBox,
-                            std::vector<INDEXED_ITEM>& aResult );
+    static void queryIndex( const ITEM_RTREE& aIndex, const BOX2I& aBBox, std::vector<INDEXED_ITEM>& aResult );
 
     /// Index the static board items once per fill.
     void buildItemIndexes();
 
-    BOARD*                m_board;
-    SHAPE_POLY_SET        m_boardOutline;       // the board outlines, if exists
-    bool                  m_brdOutlinesValid;   // true if m_boardOutline is well-formed
-    COMMIT*               m_commit;
-    PROGRESS_REPORTER*    m_progressReporter;
+    BOARD*             m_board;
+    SHAPE_POLY_SET     m_boardOutline;     // the board outlines, if exists
+    bool               m_brdOutlinesValid; // true if m_boardOutline is well-formed
+    COMMIT*            m_commit;
+    PROGRESS_REPORTER* m_progressReporter;
 
     // Rebuilt per fill, then read-only, so the fill workers can share them.
-    ITEM_RTREE                         m_graphicIndex;    // fp reference/value/graphics + drawings
-    ITEM_RTREE                         m_footprintIndex;  // footprints, for the courtyard knockout
+    ITEM_RTREE                         m_graphicIndex;   // fp reference/value/graphics + drawings
+    ITEM_RTREE                         m_footprintIndex; // footprints, for the courtyard knockout
     ITEM_RTREE                         m_padIndex;
     std::map<PCB_LAYER_ID, ITEM_RTREE> m_trackIndex;
     std::map<PCB_LAYER_ID, ITEM_RTREE> m_zoneIndex;
 
-    int                   m_maxError;
-    int                   m_worstClearance;
+    int m_maxError;
+    int m_worstClearance;
 
     // ExtraClearance plus max approximation error, part of the knockout reach
-    int                   m_zoneKnockoutSlack;
+    int m_zoneKnockoutSlack;
 
     // Largest corner radius on the board. Widens the knockout query window.
-    int                   m_maxZoneCornerRadius;
+    int m_maxZoneCornerRadius;
 
-    bool                  m_debugZoneFiller;
+    bool m_debugZoneFiller;
 
     // Cache of pre-knockout fills for iterative refill optimization (issue 21746)
     // Key: (zone pointer, layer), Value: fill polygon before higher-priority zone knockout
@@ -292,9 +280,8 @@ private:
 
     // Refill result keyed by (zone, layer); value is the knockout-geometry hash + cached fill.
     // Hit lets an unchanged-knockout zone skip the refill subtract + prune.  Cleared each Fill().
-    std::map<std::pair<const ZONE*, PCB_LAYER_ID>, std::pair<HASH_128, SHAPE_POLY_SET>>
-                                                                   m_refillResultCache;
-    mutable std::mutex                                             m_cacheMutex;
+    std::map<std::pair<const ZONE*, PCB_LAYER_ID>, std::pair<HASH_128, SHAPE_POLY_SET>> m_refillResultCache;
+    mutable std::mutex                                                                  m_cacheMutex;
 };
 
 #endif

@@ -32,9 +32,9 @@
 
 enum class ZONE_MODE
 {
-    ADD,             ///< Add a new zone/keepout with fresh settings
-    CUTOUT,          ///< Make a cutout to an existing zone
-    SIMILAR,         ///< Add a new zone with the same settings as an existing one
+    ADD,     ///< Add a new zone/keepout with fresh settings
+    CUTOUT,  ///< Make a cutout to an existing zone
+    SIMILAR, ///< Add a new zone with the same settings as an existing one
     GRAPHIC_POLYGON,
     STITCH
 };
@@ -266,42 +266,42 @@ public:
 
     /// Tool action that starts the arc tool in the given mode.
     static const TOOL_ACTION& DrawArcForMode( ARC_DRAW_MODE aMode );
-    static TOOL_ACTION drawBezier;
-    static TOOL_ACTION placePoint;
-    static TOOL_ACTION placeReferenceImage;
-    static TOOL_ACTION convertImageToOutlines;
-    static TOOL_ACTION placeText;
-    static TOOL_ACTION drawTextBox;
-    static TOOL_ACTION drawTable;
-    static TOOL_ACTION spacingIncrease;
-    static TOOL_ACTION spacingDecrease;
-    static TOOL_ACTION amplIncrease;
-    static TOOL_ACTION amplDecrease;
+    static TOOL_ACTION        drawBezier;
+    static TOOL_ACTION        placePoint;
+    static TOOL_ACTION        placeReferenceImage;
+    static TOOL_ACTION        convertImageToOutlines;
+    static TOOL_ACTION        placeText;
+    static TOOL_ACTION        drawTextBox;
+    static TOOL_ACTION        drawTable;
+    static TOOL_ACTION        spacingIncrease;
+    static TOOL_ACTION        spacingDecrease;
+    static TOOL_ACTION        amplIncrease;
+    static TOOL_ACTION        amplDecrease;
     static TOOL_ACTION        miterIncrease;
     static TOOL_ACTION        miterDecrease;
-    static TOOL_ACTION lengthTunerSettings;
-    static TOOL_ACTION drawAlignedDimension;
-    static TOOL_ACTION drawCenterDimension;
-    static TOOL_ACTION drawRadialDimension;
-    static TOOL_ACTION drawOrthogonalDimension;
-    static TOOL_ACTION drawLeader;
-    static TOOL_ACTION placeBarcode;
-    static TOOL_ACTION drawZone;
-    static TOOL_ACTION drawCopperThievingZone;
-    static TOOL_ACTION drawVia;
-    static TOOL_ACTION placeViaStack;
-    static TOOL_ACTION makeViaStack;
-    static TOOL_ACTION drawRuleArea;
-    static TOOL_ACTION drawZoneCutout;
-    static TOOL_ACTION drawSimilarZone;
-    static TOOL_ACTION placeCharacteristics;
-    static TOOL_ACTION placeStackup;
-    static TOOL_ACTION placeDrillChart;
-    static TOOL_ACTION placeDrillMap;
-    static TOOL_ACTION showDrillGroups;
-    static TOOL_ACTION placeFootprint;
-    static TOOL_ACTION placeImportedGraphics;
-    static TOOL_ACTION setAnchor;
+    static TOOL_ACTION        lengthTunerSettings;
+    static TOOL_ACTION        drawAlignedDimension;
+    static TOOL_ACTION        drawCenterDimension;
+    static TOOL_ACTION        drawRadialDimension;
+    static TOOL_ACTION        drawOrthogonalDimension;
+    static TOOL_ACTION        drawLeader;
+    static TOOL_ACTION        placeBarcode;
+    static TOOL_ACTION        drawZone;
+    static TOOL_ACTION        drawCopperThievingZone;
+    static TOOL_ACTION        drawVia;
+    static TOOL_ACTION        placeViaStack;
+    static TOOL_ACTION        makeViaStack;
+    static TOOL_ACTION        drawRuleArea;
+    static TOOL_ACTION        drawZoneCutout;
+    static TOOL_ACTION        drawSimilarZone;
+    static TOOL_ACTION        placeCharacteristics;
+    static TOOL_ACTION        placeStackup;
+    static TOOL_ACTION        placeDrillChart;
+    static TOOL_ACTION        placeDrillMap;
+    static TOOL_ACTION        showDrillGroups;
+    static TOOL_ACTION        placeFootprint;
+    static TOOL_ACTION        placeImportedGraphics;
+    static TOOL_ACTION        setAnchor;
 
     // Line mode grouping and events
     static TOOL_ACTION lineModeFree;         ///< Unconstrained angle mode (icon lines_any)
@@ -536,7 +536,7 @@ public:
     // Group to link all actions that directly select layers
     static TOOL_ACTION_GROUP layerDirectSwitchActions();
 
-    static TOOL_ACTION layerChanged;        // notification
+    static TOOL_ACTION layerChanged; // notification
 
     static TOOL_ACTION flipBoard;
 
@@ -550,7 +550,7 @@ public:
 
     static TOOL_ACTION autoTrackWidth;
 
-    static TOOL_ACTION trackViaSizeChanged;   // notification
+    static TOOL_ACTION trackViaSizeChanged; // notification
 
     static TOOL_ACTION assignNetClass;
 
@@ -806,13 +806,13 @@ public:
     static TOOL_ACTION collect3DModels;
 
     // Appearance controls
-    static TOOL_ACTION clearHighlight;          // Turns off highlight and resets previous highlight
-    static TOOL_ACTION highlightNet;            // Highlights a net by code (cross-probe highlight)
-    static TOOL_ACTION highlightNetAdd;         // Adds the net under the cursor to the highlighted ones
-    static TOOL_ACTION toggleLastNetHighlight;  // Toggles between current and previous highlight
-    static TOOL_ACTION toggleNetHighlight;      // Toggles between highlight off and highlight on
-    static TOOL_ACTION highlightNetSelection;   // Turns on highlight and takes net from selection
-    static TOOL_ACTION highlightItem;           // Select component via cross-probe
+    static TOOL_ACTION clearHighlight;         // Turns off highlight and resets previous highlight
+    static TOOL_ACTION highlightNet;           // Highlights a net by code (cross-probe highlight)
+    static TOOL_ACTION highlightNetAdd;        // Adds the net under the cursor to the highlighted ones
+    static TOOL_ACTION toggleLastNetHighlight; // Toggles between current and previous highlight
+    static TOOL_ACTION toggleNetHighlight;     // Toggles between highlight off and highlight on
+    static TOOL_ACTION highlightNetSelection;  // Turns on highlight and takes net from selection
+    static TOOL_ACTION highlightItem;          // Select component via cross-probe
     static TOOL_ACTION highlightNetChain;
     static TOOL_ACTION setTerminalPad;
 
@@ -885,14 +885,14 @@ public:
     static TOOL_ACTION addConstraintPointOnLine;
     static TOOL_ACTION addConstraintMidpoint;
     static TOOL_ACTION addConstraintSymmetric;
-    static TOOL_ACTION addConstraintFixedPosition;   ///< Ground a point, and the cluster holding it.
+    static TOOL_ACTION addConstraintFixedPosition; ///< Ground a point, and the cluster holding it.
     static TOOL_ACTION removeConstraints;
-    static TOOL_ACTION showConstraints;     ///< Toggle the constraint diagnostics overlay.
-    static TOOL_ACTION hideConstraints;     ///< Same toggle, shown while the overlay is visible.
-    static TOOL_ACTION manageConstraints;      ///< Open the constraint list dialog.
-    static TOOL_ACTION showMessagesPanel;      ///< Toggle the docked Messages pane (DRC violations).
-    static TOOL_ACTION showConstraintsPanel;   ///< Toggle the docked constraints pane (board editor).
-    static TOOL_ACTION toggleAutoConstraints;  ///< Toggle authoring constraints automatically while drawing.
+    static TOOL_ACTION showConstraints;       ///< Toggle the constraint diagnostics overlay.
+    static TOOL_ACTION hideConstraints;       ///< Same toggle, shown while the overlay is visible.
+    static TOOL_ACTION manageConstraints;     ///< Open the constraint list dialog.
+    static TOOL_ACTION showMessagesPanel;     ///< Toggle the docked Messages pane (DRC violations).
+    static TOOL_ACTION showConstraintsPanel;  ///< Toggle the docked constraints pane (board editor).
+    static TOOL_ACTION toggleAutoConstraints; ///< Toggle authoring constraints automatically while drawing.
 
     /// Canonical ordered list of the geometric-constraint "add" actions, shared by the context
     /// submenu (gated per selection) and the Place menu (ungated) so the two cannot drift.

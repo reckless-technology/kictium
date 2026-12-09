@@ -45,10 +45,8 @@ EDA_REORDERABLE_LIST_DIALOG::EDA_REORDERABLE_LIST_DIALOG( wxWindow* aParent, con
     // columns, different column names, and column widths.
     m_hash_key = TO_UTF8( aTitle );
 
-    m_availableListBox->InsertColumn( 0, wxEmptyString, wxLIST_FORMAT_LEFT,
-                                      DEFAULT_SINGLE_COL_WIDTH );
-    m_enabledListBox->InsertColumn( 0, wxEmptyString, wxLIST_FORMAT_LEFT,
-                                    DEFAULT_SINGLE_COL_WIDTH );
+    m_availableListBox->InsertColumn( 0, wxEmptyString, wxLIST_FORMAT_LEFT, DEFAULT_SINGLE_COL_WIDTH );
+    m_enabledListBox->InsertColumn( 0, wxEmptyString, wxLIST_FORMAT_LEFT, DEFAULT_SINGLE_COL_WIDTH );
 
     updateItems();
 
@@ -56,7 +54,7 @@ EDA_REORDERABLE_LIST_DIALOG::EDA_REORDERABLE_LIST_DIALOG( wxWindow* aParent, con
 
     // this line fixes an issue on Linux Ubuntu using Unity (dialog not shown),
     // and works fine on all systems
-    GetSizer()->Fit(  this );
+    GetSizer()->Fit( this );
 
     Centre();
 }
@@ -73,10 +71,10 @@ void EDA_REORDERABLE_LIST_DIALOG::updateItems()
     {
         wxListItem info;
         info.m_itemId = idx;
-        info.m_col    = 0;
-        info.m_text   = m_enabledItems[idx];
-        info.m_width  = DEFAULT_SINGLE_COL_WIDTH;
-        info.m_mask   = wxLIST_MASK_TEXT | wxLIST_MASK_WIDTH;
+        info.m_col = 0;
+        info.m_text = m_enabledItems[idx];
+        info.m_width = DEFAULT_SINGLE_COL_WIDTH;
+        info.m_mask = wxLIST_MASK_TEXT | wxLIST_MASK_WIDTH;
 
         m_enabledListBox->InsertItem( info );
 
@@ -97,10 +95,10 @@ void EDA_REORDERABLE_LIST_DIALOG::updateItems()
     {
         wxListItem info;
         info.m_itemId = idx;
-        info.m_col    = 0;
-        info.m_text   = m_availableItems[idx];
-        info.m_width  = DEFAULT_SINGLE_COL_WIDTH;
-        info.m_mask   = wxLIST_MASK_TEXT | wxLIST_MASK_WIDTH;
+        info.m_col = 0;
+        info.m_text = m_availableItems[idx];
+        info.m_width = DEFAULT_SINGLE_COL_WIDTH;
+        info.m_mask = wxLIST_MASK_TEXT | wxLIST_MASK_WIDTH;
 
         m_availableListBox->InsertItem( info );
 
@@ -135,7 +133,7 @@ void EDA_REORDERABLE_LIST_DIALOG::onAddItem( wxCommandEvent& aEvent [[maybe_unus
     long pos = std::min( m_selectedEnabled + 1, static_cast<long>( m_enabledItems.size() ) );
 
     info.m_itemId = pos;
-    info.m_mask   = wxLIST_MASK_TEXT;
+    info.m_mask = wxLIST_MASK_TEXT;
 
     m_enabledItems.insert( m_enabledItems.begin() + pos, info.m_text );
     m_enabledListBox->InsertItem( info );
@@ -155,11 +153,9 @@ void EDA_REORDERABLE_LIST_DIALOG::onRemoveItem( wxCommandEvent& aEvent [[maybe_u
     m_enabledItems.erase( m_enabledItems.begin() + info.m_itemId );
     m_enabledListBox->DeleteItem( m_selectedEnabled );
 
-    m_selectedEnabled = std::min( m_selectedEnabled,
-                                  static_cast<long>( m_enabledItems.size() - 1 ) );
+    m_selectedEnabled = std::min( m_selectedEnabled, static_cast<long>( m_enabledItems.size() - 1 ) );
 
-    m_enabledListBox->SetItemState( m_selectedEnabled, wxLIST_STATE_SELECTED,
-                                    wxLIST_STATE_SELECTED );
+    m_enabledListBox->SetItemState( m_selectedEnabled, wxLIST_STATE_SELECTED, wxLIST_STATE_SELECTED );
 
     long pos = std::max( long( 0 ), m_selectedAvailable );
     info.m_itemId = pos;
@@ -180,7 +176,7 @@ void EDA_REORDERABLE_LIST_DIALOG::onMoveUp( wxCommandEvent& aEvent [[maybe_unuse
     }
 
     auto current = m_enabledItems.begin() + info.m_itemId;
-    auto prev    = m_enabledItems.begin() + info.m_itemId - 1;
+    auto prev = m_enabledItems.begin() + info.m_itemId - 1;
 
     std::iter_swap( current, prev );
 
@@ -194,15 +190,14 @@ void EDA_REORDERABLE_LIST_DIALOG::onMoveDown( wxCommandEvent& aEvent [[maybe_unu
 {
     wxListItem info;
 
-    if( !getSelectedItem( m_enabledListBox, info )
-        || info.m_itemId == static_cast<long>( m_enabledItems.size() ) - 1 )
+    if( !getSelectedItem( m_enabledListBox, info ) || info.m_itemId == static_cast<long>( m_enabledItems.size() ) - 1 )
     {
         wxBell();
         return;
     }
 
     auto current = m_enabledItems.begin() + info.m_itemId;
-    auto prev    = m_enabledItems.begin() + info.m_itemId + 1;
+    auto prev = m_enabledItems.begin() + info.m_itemId + 1;
 
     std::iter_swap( current, prev );
 
@@ -219,9 +214,9 @@ bool EDA_REORDERABLE_LIST_DIALOG::getSelectedItem( wxListCtrl* aList, wxListItem
     if( item < 0 )
         return false;
 
-    aInfo.m_mask   = wxLIST_MASK_DATA | wxLIST_MASK_STATE | wxLIST_MASK_TEXT;
+    aInfo.m_mask = wxLIST_MASK_DATA | wxLIST_MASK_STATE | wxLIST_MASK_TEXT;
     aInfo.m_itemId = item;
-    aInfo.m_col    = 0;
+    aInfo.m_col = 0;
 
     if( !aList->GetItem( aInfo ) )
         return false;
@@ -256,4 +251,3 @@ void EDA_REORDERABLE_LIST_DIALOG::onAvailableListItemSelected( wxListEvent& even
 
     m_selectedAvailable = info.m_itemId;
 }
-

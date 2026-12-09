@@ -35,8 +35,8 @@ public:
     ~UPDATE_MANAGER();
 
     void CheckForUpdate( wxWindow* aNoticeParent );
-    int PostRequest( const wxString& aUrl, std::string aRequestBody, std::ostream* aOutput,
-                                           PROGRESS_REPORTER* aReporter, const size_t aSizeLimit );
+    int  PostRequest( const wxString& aUrl, std::string aRequestBody, std::ostream* aOutput,
+                      PROGRESS_REPORTER* aReporter, const size_t aSizeLimit );
 
 private:
     std::atomic<bool>               m_working;

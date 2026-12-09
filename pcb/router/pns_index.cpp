@@ -25,7 +25,8 @@
 #include "pns_index.h"
 #include "pns_router.h"
 
-namespace PNS {
+namespace PNS
+{
 
 
 void INDEX::Add( ITEM* aItem )
@@ -130,4 +131,4 @@ INDEX::NET_ITEMS_LIST* INDEX::GetItemsForNet( NET_HANDLE aNet )
     return &m_netMap[aNet];
 }
 
-};
+}; // namespace PNS

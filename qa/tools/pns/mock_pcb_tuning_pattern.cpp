@@ -75,8 +75,7 @@
 #include <properties/property_mgr.h>
 
 
-PCB_TUNING_PATTERN::PCB_TUNING_PATTERN( BOARD_ITEM* aParent, PCB_LAYER_ID aLayer,
-                                        LENGTH_TUNING_MODE aMode ) :
+PCB_TUNING_PATTERN::PCB_TUNING_PATTERN( BOARD_ITEM* aParent, PCB_LAYER_ID aLayer, LENGTH_TUNING_MODE aMode ) :
         PCB_GENERATOR( aParent, aLayer ),
         m_trackWidth( 0 ),
         m_diffPairGap( 0 ),
@@ -124,14 +123,12 @@ bool PCB_TUNING_PATTERN::initBaseLines( PNS::ROUTER*, int, BOARD* )
 
 bool PCB_TUNING_PATTERN::removeToBaseline( PNS::ROUTER*, int, SHAPE_LINE_CHAIN& )
 {
- 
     return true;
 }
 
 
 void PCB_TUNING_PATTERN::Remove( GENERATOR_TOOL*, BOARD*, BOARD_COMMIT* )
 {
-    
 }
 
 
@@ -171,14 +168,12 @@ bool PCB_TUNING_PATTERN::MakeEditPoints( EDIT_POINTS& ) const
 
 bool PCB_TUNING_PATTERN::UpdateFromEditPoints( EDIT_POINTS& )
 {
- 
     return true;
 }
 
 
 bool PCB_TUNING_PATTERN::UpdateEditPoints( EDIT_POINTS& )
 {
- 
     return true;
 }
 
@@ -202,7 +197,6 @@ const STRING_ANY_MAP PCB_TUNING_PATTERN::GetProperties() const
 
 void PCB_TUNING_PATTERN::SetProperties( const STRING_ANY_MAP& )
 {
-    
 }
 
 

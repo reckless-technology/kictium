@@ -105,21 +105,21 @@ private:
     void updateDisplayedCounts();
 
 private:
-    SCH_EDIT_FRAME*    m_parent;
-    SCHEMATIC*         m_currentSchematic;
+    SCH_EDIT_FRAME* m_parent;
+    SCHEMATIC*      m_currentSchematic;
 
-    wxString           m_violationsTitleTemplate;
-    wxString           m_ignoredTitleTemplate;
+    wxString m_violationsTitleTemplate;
+    wxString m_ignoredTitleTemplate;
 
     std::shared_ptr<RC_ITEMS_PROVIDER> m_markerProvider;
-    RC_TREE_MODEL*                     m_markerTreeModel;   // wx reference-counted ptr
+    RC_TREE_MODEL*                     m_markerTreeModel; // wx reference-counted ptr
 
-    bool               m_running;
-    bool               m_ercRun;
+    bool m_running;
+    bool m_ercRun;
 
-    const SCH_MARKER*  m_centerMarkerOnIdle;
+    const SCH_MARKER* m_centerMarkerOnIdle;
 
-    bool               m_crossprobe;
-    bool               m_scroll_on_crossprobe;
-    bool               m_showAllErrors;
+    bool m_crossprobe;
+    bool m_scroll_on_crossprobe;
+    bool m_showAllErrors;
 };

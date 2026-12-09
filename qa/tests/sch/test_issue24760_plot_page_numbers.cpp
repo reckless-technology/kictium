@@ -42,8 +42,8 @@ BOOST_AUTO_TEST_CASE( Issue24760PlotPageNumbers )
 {
     LOCALE_IO dummy;
 
-    wxString schPath = wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir() ) +
-                       wxS( "issue24760/issue24760.kicad_sch" );
+    wxString schPath =
+            wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir() ) + wxS( "issue24760/issue24760.kicad_sch" );
 
     std::unique_ptr<SCHEMATIC> sch( EESCHEMA_HELPERS::LoadSchematic( schPath, true, false ) );
     BOOST_REQUIRE( sch != nullptr );
@@ -59,16 +59,14 @@ BOOST_AUTO_TEST_CASE( Issue24760PlotPageNumbers )
     {
         wxString pageNumber = sheet.GetPageNumber();
         BOOST_CHECK_MESSAGE( !pageNumber.IsEmpty(),
-                             "Sheet " << sheet.PathHumanReadable().ToStdString()
-                                      << " has no page number" );
+                             "Sheet " << sheet.PathHumanReadable().ToStdString() << " has no page number" );
         pageCounts[pageNumber]++;
     }
 
     for( const auto& [pageNumber, count] : pageCounts )
     {
         BOOST_CHECK_MESSAGE( count == 1,
-                             "Page number " << pageNumber.ToStdString() << " is shared by "
-                                            << count << " sheets" );
+                             "Page number " << pageNumber.ToStdString() << " is shared by " << count << " sheets" );
     }
 
     BOOST_CHECK_EQUAL( pageCounts.size(), sheets.size() );

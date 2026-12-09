@@ -32,7 +32,7 @@ class LAYER_SELECTOR
 public:
     LAYER_SELECTOR();
 
-    virtual ~LAYER_SELECTOR() { }
+    virtual ~LAYER_SELECTOR() {}
 
     bool SetLayersHotkeys( bool value );
 
@@ -51,12 +51,11 @@ class LAYER_BOX_SELECTOR : public wxBitmapComboBox, public LAYER_SELECTOR
 {
 public:
     LAYER_BOX_SELECTOR( wxWindow* parent, wxWindowID id, const wxPoint& pos = wxDefaultPosition,
-                        const wxSize& size = wxDefaultSize, int n = 0,
-                        const wxString choices[] = nullptr );
+                        const wxSize& size = wxDefaultSize, int n = 0, const wxString choices[] = nullptr );
 
     ~LAYER_BOX_SELECTOR() override;
 
-    int GetLayerSelection() const;
+    int          GetLayerSelection() const;
     PCB_LAYER_ID GetLayerIDSelection() const;
 
     int SetLayerSelection( int layer );
@@ -68,7 +67,6 @@ public:
 private:
 #ifdef __WXMAC__
     void onKeyDown( wxKeyEvent& aEvent );
-    void OnDrawBackground( wxDC& dc, const wxRect& rect, int item, int flags) const override;
+    void OnDrawBackground( wxDC& dc, const wxRect& rect, int item, int flags ) const override;
 #endif
 };
-

@@ -28,7 +28,7 @@
 #include <pcb_edit_frame.h>
 #include <pcbnew_settings.h>
 #include <tools/board_editor_control.h>
-#include <project/project_file.h>  // LAST_PATH_TYPE
+#include <project/project_file.h> // LAST_PATH_TYPE
 #include <wx/msgdlg.h>
 
 #include <dialog_export_vrml.h>
@@ -100,7 +100,7 @@ int BOARD_EDITOR_CONTROL::ExportVRML( const TOOL_EVENT& aEvent [[maybe_unused]] 
     else
     {
         // Origin = board center:
-        BOX2I  bbox = board->ComputeBoundingBox( true, true );
+        BOX2I bbox = board->ComputeBoundingBox( true, true );
         aXRef = pcbIUScale.IUTomm( bbox.GetCenter().x );
         aYRef = pcbIUScale.IUTomm( bbox.GetCenter().y );
     }
@@ -117,19 +117,14 @@ int BOARD_EDITOR_CONTROL::ExportVRML( const TOOL_EVENT& aEvent [[maybe_unused]] 
     {
         if( !modelPath.Mkdir() )
         {
-            DisplayErrorMessage( m_frame, wxString::Format( _( "Failed to create folder '%s'." ),
-                                                            modelPath.GetPath() ) );
+            DisplayErrorMessage( m_frame,
+                                 wxString::Format( _( "Failed to create folder '%s'." ), modelPath.GetPath() ) );
             return 0;
         }
     }
 
-    if( !m_frame->ExportVRML_File( path,
-                                   dlg.GetScale(),
-                                   !dlg.GetNoUnspecifiedOption(),
-                                   !dlg.GetNoDNPOption(),
-                                   dlg.GetCopyFilesOption(),
-                                   dlg.GetUseRelativePathsOption(),
-                                   modelPath.GetPath(),
+    if( !m_frame->ExportVRML_File( path, dlg.GetScale(), !dlg.GetNoUnspecifiedOption(), !dlg.GetNoDNPOption(),
+                                   dlg.GetCopyFilesOption(), dlg.GetUseRelativePathsOption(), modelPath.GetPath(),
                                    aXRef, aYRef ) )
     {
         DisplayErrorMessage( m_frame, wxString::Format( _( "Failed to create file '%s'." ), path ) );

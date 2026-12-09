@@ -59,16 +59,15 @@
 ACTION_GROUP::ACTION_GROUP( const std::string_view& aName )
 {
     m_name = aName;
-    m_id   = ACTION_MANAGER::MakeActionId( m_name );
+    m_id = ACTION_MANAGER::MakeActionId( m_name );
     m_defaultAction = nullptr;
 }
 
 
-ACTION_GROUP::ACTION_GROUP( const std::string_view& aName,
-                            const std::vector<const TOOL_ACTION*>& aActions )
+ACTION_GROUP::ACTION_GROUP( const std::string_view& aName, const std::vector<const TOOL_ACTION*>& aActions )
 {
     m_name = aName;
-    m_id   = ACTION_MANAGER::MakeActionId( m_name );
+    m_id = ACTION_MANAGER::MakeActionId( m_name );
 
     SetActions( aActions );
 }
@@ -79,7 +78,7 @@ void ACTION_GROUP::SetActions( const std::vector<const TOOL_ACTION*>& aActions )
     wxASSERT_MSG( aActions.size() > 0, wxS( "Action groups must have at least one action" ) );
 
     // The default action is just the first action in the vector
-    m_actions       = aActions;
+    m_actions = aActions;
     m_defaultAction = m_actions[0];
 }
 
@@ -104,7 +103,7 @@ void ACTION_GROUP::SetDefaultAction( const TOOL_ACTION& aDefault )
 
 
 #define PALETTE_BORDER FromDIP( 4 ) // The border around the palette buttons on all sides
-#define BUTTON_BORDER  FromDIP( 1 ) // The border on the sides of the buttons that touch other buttons
+#define BUTTON_BORDER FromDIP( 1 )  // The border on the sides of the buttons that touch other buttons
 
 
 ACTION_TOOLBAR_PALETTE::ACTION_TOOLBAR_PALETTE( wxWindow* aParent, bool aVertical ) :
@@ -204,8 +203,7 @@ void ACTION_TOOLBAR_PALETTE::onCharHook( wxKeyEvent& aEvent )
 
 
 #ifdef __WXMSW__
-bool ACTION_TOOLBAR_PALETTE::MSWHandleMessage( WXLRESULT* aResult, WXUINT aMessage,
-                                               WXWPARAM aWParam, WXLPARAM aLParam )
+bool ACTION_TOOLBAR_PALETTE::MSWHandleMessage( WXLRESULT* aResult, WXUINT aMessage, WXWPARAM aWParam, WXLPARAM aLParam )
 {
     // The Windows "Activate on hover" option (active window tracking) activates whatever
     // top-level window the pointer is over. As the pointer travels from the toolbar button
@@ -224,8 +222,7 @@ bool ACTION_TOOLBAR_PALETTE::MSWHandleMessage( WXLRESULT* aResult, WXUINT aMessa
             wxWindow* owner = MSWGetOwner();
 
             if( activated && owner && ::GetAncestor( activated, GA_ROOT ) == owner->GetHWND() )
-                return wxPopupTransientWindowBase::MSWHandleMessage( aResult, aMessage, aWParam,
-                                                                     aLParam );
+                return wxPopupTransientWindowBase::MSWHandleMessage( aResult, aMessage, aWParam, aLParam );
         }
     }
 
@@ -353,13 +350,9 @@ void ACTION_TOOLBAR::ApplyConfiguration( const TOOLBAR_CONFIGURATION& aConfig )
     {
         switch( item.m_Type )
         {
-        case TOOLBAR_ITEM_TYPE::SEPARATOR:
-            AddScaledSeparator( GetParent() );
-            break;
+        case TOOLBAR_ITEM_TYPE::SEPARATOR: AddScaledSeparator( GetParent() ); break;
 
-        case TOOLBAR_ITEM_TYPE::SPACER:
-            AddSpacer( item.m_Size );
-            break;
+        case TOOLBAR_ITEM_TYPE::SPACER: AddSpacer( item.m_Size ); break;
 
         case TOOLBAR_ITEM_TYPE::TB_GROUP:
         {
@@ -375,9 +368,7 @@ void ACTION_TOOLBAR::ApplyConfiguration( const TOOLBAR_CONFIGURATION& aConfig )
                 case TOOLBAR_ITEM_TYPE::SEPARATOR:
                 case TOOLBAR_ITEM_TYPE::SPACER:
                 case TOOLBAR_ITEM_TYPE::TB_GROUP:
-                case TOOLBAR_ITEM_TYPE::CONTROL:
-                    wxFAIL_MSG( wxT( "Unsupported group item type" ) );
-                    continue;
+                case TOOLBAR_ITEM_TYPE::CONTROL: wxFAIL_MSG( wxT( "Unsupported group item type" ) ); continue;
 
                 case TOOLBAR_ITEM_TYPE::TOOL:
                     TOOL_ACTION* grpAction = m_toolManager->GetActionManager()->FindAction( groupItem.m_ActionName );
@@ -422,7 +413,7 @@ void ACTION_TOOLBAR::ApplyConfiguration( const TOOLBAR_CONFIGURATION& aConfig )
         case TOOLBAR_ITEM_TYPE::CONTROL:
         {
             // Add a custom control to the toolbar
-            EDA_BASE_FRAME* frame = static_cast<EDA_BASE_FRAME*>( GetParent() );
+            EDA_BASE_FRAME*                 frame = static_cast<EDA_BASE_FRAME*>( GetParent() );
             ACTION_TOOLBAR_CONTROL_FACTORY* factory = frame->GetCustomToolbarControlFactory( item.m_ControlName );
 
             if( !factory )
@@ -432,7 +423,7 @@ void ACTION_TOOLBAR::ApplyConfiguration( const TOOLBAR_CONFIGURATION& aConfig )
             }
 
             // The factory functions are responsible for adding the controls to the toolbar themselves
-            (*factory)( this );
+            ( *factory )( this );
             break;
         }
 
@@ -490,21 +481,18 @@ void ACTION_TOOLBAR::Add( const TOOL_ACTION& aAction )
 void ACTION_TOOLBAR::Add( const TOOL_ACTION& aAction, bool aIsToggleEntry, bool aIsCancellable )
 {
     wxCHECK2( GetParent(), return );
-    wxASSERT_MSG( !( aIsCancellable && !aIsToggleEntry ),
-                  wxS( "aIsCancellable requires aIsToggleEntry" ) );
+    wxASSERT_MSG( !( aIsCancellable && !aIsToggleEntry ), wxS( "aIsCancellable requires aIsToggleEntry" ) );
 
     int toolId = aAction.GetUIId();
     int iconSize = Pgm().GetCommonSettings()->m_Appearance.toolbar_icon_size;
 
-    AddTool( toolId, wxEmptyString,
-             KiBitmapBundleDef( aAction.GetIcon(), iconSize ),
-             KiDisabledBitmapBundleDef( aAction.GetIcon(), iconSize ),
-             aIsToggleEntry ? wxITEM_CHECK : wxITEM_NORMAL,
+    AddTool( toolId, wxEmptyString, KiBitmapBundleDef( aAction.GetIcon(), iconSize ),
+             KiDisabledBitmapBundleDef( aAction.GetIcon(), iconSize ), aIsToggleEntry ? wxITEM_CHECK : wxITEM_NORMAL,
              aAction.GetButtonTooltip(), wxEmptyString, nullptr );
 
-    m_toolKinds[ toolId ]       = aIsToggleEntry;
-    m_toolActions[ toolId ]     = &aAction;
-    m_toolCancellable[ toolId ] = aIsCancellable;
+    m_toolKinds[toolId] = aIsToggleEntry;
+    m_toolActions[toolId] = &aAction;
+    m_toolCancellable[toolId] = aIsCancellable;
 }
 
 
@@ -513,13 +501,12 @@ void ACTION_TOOLBAR::AddButton( const TOOL_ACTION& aAction )
     int toolId = aAction.GetUIId();
     int iconSize = Pgm().GetCommonSettings()->m_Appearance.toolbar_icon_size;
 
-    AddTool( toolId, wxEmptyString,
-             KiBitmapBundleDef( aAction.GetIcon(), iconSize ),
-             KiDisabledBitmapBundleDef( aAction.GetIcon(), iconSize ),
-             wxITEM_NORMAL, aAction.GetButtonTooltip(), wxEmptyString, nullptr );
+    AddTool( toolId, wxEmptyString, KiBitmapBundleDef( aAction.GetIcon(), iconSize ),
+             KiDisabledBitmapBundleDef( aAction.GetIcon(), iconSize ), wxITEM_NORMAL, aAction.GetButtonTooltip(),
+             wxEmptyString, nullptr );
 
-    m_toolKinds[ toolId ] = false;
-    m_toolActions[ toolId ] = &aAction;
+    m_toolKinds[toolId] = false;
+    m_toolActions[toolId] = &aAction;
 }
 
 
@@ -568,18 +555,17 @@ void ACTION_TOOLBAR::AddGroup( std::unique_ptr<ACTION_GROUP> aGroup )
     for( const auto& act : aGroup->GetActions() )
         isToggleEntry |= act->CheckToolbarState( TOOLBAR_STATE::TOGGLE );
 
-    m_toolKinds[ groupId ]    = isToggleEntry;
-    m_toolActions[ groupId ]  = defaultAction;
-    m_actionGroups[ groupId ] = std::move( aGroup );
+    m_toolKinds[groupId] = isToggleEntry;
+    m_toolActions[groupId] = defaultAction;
+    m_actionGroups[groupId] = std::move( aGroup );
 
     // Add the main toolbar item representing the group
-    AddTool( groupId, wxEmptyString,
-             KiBitmapBundleDef( defaultAction->GetIcon(), iconSize ),
+    AddTool( groupId, wxEmptyString, KiBitmapBundleDef( defaultAction->GetIcon(), iconSize ),
              KiDisabledBitmapBundleDef( defaultAction->GetIcon(), iconSize ),
              isToggleEntry ? wxITEM_CHECK : wxITEM_NORMAL, wxEmptyString, wxEmptyString, nullptr );
 
     // Select the default action
-    doSelectAction( m_actionGroups[ groupId ].get(), *defaultAction );
+    doSelectAction( m_actionGroups[groupId].get(), *defaultAction );
 }
 
 
@@ -605,10 +591,10 @@ void ACTION_TOOLBAR::SelectAction( const TOOL_ACTION& aAction )
         ACTION_GROUP* group = groupPtr.get();
 
         bool inGroup = std::any_of( group->m_actions.begin(), group->m_actions.end(),
-                                     [&]( const TOOL_ACTION* action2 )
-                                     {
-                                         return aAction.GetId() == action2->GetId();
-                                     } );
+                                    [&]( const TOOL_ACTION* action2 )
+                                    {
+                                        return aAction.GetId() == action2->GetId();
+                                    } );
 
         if( inGroup )
         {
@@ -625,7 +611,7 @@ void ACTION_TOOLBAR::doSelectAction( ACTION_GROUP* aGroup, const TOOL_ACTION& aA
 
     int groupId = aGroup->GetUIId();
 
-    wxAuiToolBarItem* item   = FindTool( groupId );
+    wxAuiToolBarItem* item = FindTool( groupId );
 
     if( !item )
         return;
@@ -651,13 +637,12 @@ void ACTION_TOOLBAR::doSelectAction( ACTION_GROUP* aGroup, const TOOL_ACTION& aA
         }
         else
         {
-            wxLogTrace( kicadTraceToolStack, wxString::Format( "No UI condition for action %s",
-                                                               aAction.GetName() ) );
+            wxLogTrace( kicadTraceToolStack, wxString::Format( "No UI condition for action %s", aAction.GetName() ) );
         }
     }
 
     // Update the currently selected action
-    m_toolActions[ groupId ] = &aAction;
+    m_toolActions[groupId] = &aAction;
     m_groupSelections[aGroup->GetName()] = aAction.GetName();
 
     Refresh();
@@ -756,7 +741,7 @@ void ACTION_TOOLBAR::Toggle( const TOOL_ACTION& aAction, bool aState )
 {
     int toolId = aAction.GetUIId();
 
-    if( m_toolKinds[ toolId ] )
+    if( m_toolKinds[toolId] )
         ToggleTool( toolId, aState );
     else
         EnableTool( toolId, aState );
@@ -774,7 +759,7 @@ void ACTION_TOOLBAR::Toggle( const TOOL_ACTION& aAction, bool aEnabled, bool aCh
 
 void ACTION_TOOLBAR::onToolEvent( wxAuiToolBarEvent& aEvent )
 {
-    int            id   = aEvent.GetId();
+    int            id = aEvent.GetId();
     wxEventType    type = aEvent.GetEventType();
     OPT_TOOL_EVENT evt;
 
@@ -784,7 +769,7 @@ void ACTION_TOOLBAR::onToolEvent( wxAuiToolBarEvent& aEvent )
     {
         const auto actionIt = m_toolActions.find( id );
         const auto cancelIt = m_toolCancellable.find( id );
-        const auto groupIt  = m_actionGroups.find( id );
+        const auto groupIt = m_actionGroups.find( id );
 
         // Determine if the tool is actually cancellable
         bool isCancellable = ( cancelIt != m_toolCancellable.end() ) ? cancelIt->second : false;
@@ -798,8 +783,7 @@ void ACTION_TOOLBAR::onToolEvent( wxAuiToolBarEvent& aEvent )
             handled = true;
         }
         else if( groupIt != m_actionGroups.end()
-                 && std::none_of( groupIt->second->GetActions().begin(),
-                                  groupIt->second->GetActions().end(),
+                 && std::none_of( groupIt->second->GetActions().begin(), groupIt->second->GetActions().end(),
                                   []( const TOOL_ACTION* a )
                                   {
                                       return a->IsActivation();
@@ -808,7 +792,7 @@ void ACTION_TOOLBAR::onToolEvent( wxAuiToolBarEvent& aEvent )
             // For non-tool toggle groups (units, crosshair, line modes), cycle to the next
             // action on click. Tool groups (route track, etc.) fall through and just dispatch
             // the currently displayed action.
-            ACTION_GROUP*                          group   = groupIt->second.get();
+            ACTION_GROUP*                          group = groupIt->second.get();
             const std::vector<const TOOL_ACTION*>& actions = group->GetActions();
             const TOOL_ACTION*                     current = actionIt->second;
 
@@ -1071,38 +1055,38 @@ void ACTION_TOOLBAR::popupPalette( wxAuiToolBarItem* aItem )
     // Determine the position of the top left corner of the palette window
     switch( pane.dock_direction )
     {
-        case wxAUI_DOCK_TOP:
-            // Top toolbars need to shift the palette window down by the toolbar padding
-            pos = ClientToScreen( toolRect.GetBottomLeft() );
-            pos += wxPoint( -PALETTE_BORDER,            // Shift left to align the button edges
-                            m_bottomPadding );          // Shift down to move away from the toolbar
-            break;
+    case wxAUI_DOCK_TOP:
+        // Top toolbars need to shift the palette window down by the toolbar padding
+        pos = ClientToScreen( toolRect.GetBottomLeft() );
+        pos += wxPoint( -PALETTE_BORDER,   // Shift left to align the button edges
+                        m_bottomPadding ); // Shift down to move away from the toolbar
+        break;
 
-        case wxAUI_DOCK_BOTTOM:
-            // Bottom toolbars need to shift the palette window up by its height (all buttons +
-            // border + toolbar padding)
-            pos = ClientToScreen( toolRect.GetTopLeft() );
-            pos += wxPoint( -PALETTE_BORDER, // Shift left to align the button
-                            // Shift up by the entire length of the palette.
-                            -( paletteSize.GetHeight() + m_topPadding ) );
-            break;
+    case wxAUI_DOCK_BOTTOM:
+        // Bottom toolbars need to shift the palette window up by its height (all buttons +
+        // border + toolbar padding)
+        pos = ClientToScreen( toolRect.GetTopLeft() );
+        pos += wxPoint( -PALETTE_BORDER, // Shift left to align the button
+                        // Shift up by the entire length of the palette.
+                        -( paletteSize.GetHeight() + m_topPadding ) );
+        break;
 
-        case wxAUI_DOCK_LEFT:
-            // Left toolbars open the palette to the right, with a small extra nudge so it does not
-            // paint over the toolbar icon that opened it.
-            pos = ClientToScreen( toolRect.GetTopRight() );
-            pos += wxPoint( m_rightPadding + PALETTE_BORDER, 0 );
-            break;
+    case wxAUI_DOCK_LEFT:
+        // Left toolbars open the palette to the right, with a small extra nudge so it does not
+        // paint over the toolbar icon that opened it.
+        pos = ClientToScreen( toolRect.GetTopRight() );
+        pos += wxPoint( m_rightPadding + PALETTE_BORDER, 0 );
+        break;
 
-        case wxAUI_DOCK_RIGHT:
-            // Right toolbars need to shift the palette window left by its width (all buttons +
-            // border + toolbar padding)
-            pos = ClientToScreen( toolRect.GetTopLeft() );
+    case wxAUI_DOCK_RIGHT:
+        // Right toolbars need to shift the palette window left by its width (all buttons +
+        // border + toolbar padding)
+        pos = ClientToScreen( toolRect.GetTopLeft() );
 
-            // Shift left by the palette length, with a small extra nudge so it does not paint over
-            // the toolbar icon that opened it.
-            pos += wxPoint( -( paletteSize.GetWidth() + m_leftPadding + PALETTE_BORDER ), 0 );
-            break;
+        // Shift left by the palette length, with a small extra nudge so it does not paint over
+        // the toolbar icon that opened it.
+        pos += wxPoint( -( paletteSize.GetWidth() + m_leftPadding + PALETTE_BORDER ), 0 );
+        break;
     }
 
     // Release the mouse to ensure the first click will be recognized in the palette
@@ -1119,14 +1103,14 @@ void ACTION_TOOLBAR::popupPalette( wxAuiToolBarItem* aItem )
     SetHoverItem( nullptr );
     SetPressedItem( nullptr );
 
-    m_dragging   = false;
-    m_tipItem    = nullptr;
-    m_actionPos  = wxPoint( -1, -1 );
+    m_dragging = false;
+    m_tipItem = nullptr;
+    m_actionPos = wxPoint( -1, -1 );
     m_actionItem = nullptr;
 }
 
 
-void ACTION_TOOLBAR::OnCustomRender(wxDC& aDc, const wxAuiToolBarItem& aItem, const wxRect& aRect )
+void ACTION_TOOLBAR::OnCustomRender( wxDC& aDc, const wxAuiToolBarItem& aItem, const wxRect& aRect )
 {
     auto it = m_actionGroups.find( aItem.GetId() );
 
@@ -1151,8 +1135,8 @@ void ACTION_TOOLBAR::OnCustomRender(wxDC& aDc, const wxAuiToolBarItem& aItem, co
     // This will create a triangle with its point at the bottom right corner,
     // and its other two corners along the right and bottom sides
     wxPoint btmRight = aRect.GetBottomRight();
-    wxPoint topCorner( btmRight.x,              btmRight.y - sideLength );
-    wxPoint btmCorner( btmRight.x - sideLength, btmRight.y  );
+    wxPoint topCorner( btmRight.x, btmRight.y - sideLength );
+    wxPoint btmCorner( btmRight.x - sideLength, btmRight.y );
 
     wxPointList points;
     points.Append( &btmRight );
@@ -1187,7 +1171,7 @@ bool ACTION_TOOLBAR::KiRealize()
         if( !( GetWindowStyle() & wxAUI_TB_HORIZONTAL ) )
         {
             m_vertHintSize = GetSize();
-            retval         = RealizeHelper( dc, false );
+            retval = RealizeHelper( dc, false );
         }
 
         if( retval && RealizeHelper( dc, true ) )
@@ -1200,7 +1184,7 @@ bool ACTION_TOOLBAR::KiRealize()
         if( !( GetWindowStyle() & wxAUI_TB_VERTICAL ) )
         {
             m_horzHintSize = GetSize();
-            retval         = RealizeHelper( dc, true );
+            retval = RealizeHelper( dc, true );
         }
 
         if( retval && RealizeHelper( dc, false ) )
@@ -1217,7 +1201,7 @@ bool ACTION_TOOLBAR::KiRealize()
 }
 
 
-void ACTION_TOOLBAR::onThemeChanged( wxSysColourChangedEvent &aEvent )
+void ACTION_TOOLBAR::onThemeChanged( wxSysColourChangedEvent& aEvent )
 {
     RefreshBitmaps();
 
@@ -1243,61 +1227,37 @@ void ACTION_TOOLBAR::RefreshBitmaps()
 /*
  * Common controls for the toolbar
  */
-ACTION_TOOLBAR_CONTROL ACTION_TOOLBAR_CONTROLS::gridSelect( "control.GridSelector",
-                                                            _( "Grid selector" ),
+ACTION_TOOLBAR_CONTROL ACTION_TOOLBAR_CONTROLS::gridSelect( "control.GridSelector", _( "Grid selector" ),
                                                             _( "Grid Selection box" ),
-                                                            { FRAME_SCH,
-                                                              FRAME_SCH_SYMBOL_EDITOR,
-                                                              FRAME_SCH_VIEWER,
-                                                              FRAME_PCB_EDITOR,
-                                                              FRAME_FOOTPRINT_EDITOR,
-                                                              FRAME_FOOTPRINT_VIEWER,
-                                                              FRAME_GERBER,
-                                                              FRAME_PL_EDITOR } );
+                                                            { FRAME_SCH, FRAME_SCH_SYMBOL_EDITOR, FRAME_SCH_VIEWER,
+                                                              FRAME_PCB_EDITOR, FRAME_FOOTPRINT_EDITOR,
+                                                              FRAME_FOOTPRINT_VIEWER, FRAME_GERBER, FRAME_PL_EDITOR } );
 
 
-ACTION_TOOLBAR_CONTROL ACTION_TOOLBAR_CONTROLS::zoomSelect( "control.ZoomSelector",
-                                                            _( "Zoom selector" ),
-                                                            _( "Zoom Selection box" ),
-                                                            { FRAME_SCH,
-                                                              FRAME_SCH_SYMBOL_EDITOR,
-                                                              FRAME_SCH_VIEWER,
-                                                              FRAME_PCB_EDITOR,
-                                                              FRAME_PCB_DISPLAY3D,
-                                                              FRAME_FOOTPRINT_EDITOR,
-                                                              FRAME_FOOTPRINT_VIEWER,
-                                                              FRAME_GERBER,
-                                                              FRAME_PL_EDITOR } );
+ACTION_TOOLBAR_CONTROL ACTION_TOOLBAR_CONTROLS::zoomSelect(
+        "control.ZoomSelector", _( "Zoom selector" ), _( "Zoom Selection box" ),
+        { FRAME_SCH, FRAME_SCH_SYMBOL_EDITOR, FRAME_SCH_VIEWER, FRAME_PCB_EDITOR, FRAME_PCB_DISPLAY3D,
+          FRAME_FOOTPRINT_EDITOR, FRAME_FOOTPRINT_VIEWER, FRAME_GERBER, FRAME_PL_EDITOR } );
 
-ACTION_TOOLBAR_CONTROL ACTION_TOOLBAR_CONTROLS::ipcScripting( "control.IPCPlugin",
-                                                              _( "IPC/Scripting plugins" ),
+ACTION_TOOLBAR_CONTROL ACTION_TOOLBAR_CONTROLS::ipcScripting( "control.IPCPlugin", _( "IPC/Scripting plugins" ),
                                                               _( "Region to hold the IPC/Scripting action buttons" ),
-                                                              { FRAME_SCH,
-                                                                FRAME_SCH_SYMBOL_EDITOR,
-                                                                FRAME_PCB_EDITOR,
+                                                              { FRAME_SCH, FRAME_SCH_SYMBOL_EDITOR, FRAME_PCB_EDITOR,
                                                                 FRAME_FOOTPRINT_EDITOR } );
 
-ACTION_TOOLBAR_CONTROL ACTION_TOOLBAR_CONTROLS::layerSelector( "control.LayerSelector",
-                                                               _( "Layer selector" ),
+ACTION_TOOLBAR_CONTROL ACTION_TOOLBAR_CONTROLS::layerSelector( "control.LayerSelector", _( "Layer selector" ),
                                                                _( "Control to select the layer" ),
-                                                               { FRAME_PCB_EDITOR,
-                                                                 FRAME_FOOTPRINT_EDITOR,
-                                                                 FRAME_FOOTPRINT_VIEWER,
-                                                                 FRAME_GERBER } );
+                                                               { FRAME_PCB_EDITOR, FRAME_FOOTPRINT_EDITOR,
+                                                                 FRAME_FOOTPRINT_VIEWER, FRAME_GERBER } );
 
-ACTION_TOOLBAR_CONTROL ACTION_TOOLBAR_CONTROLS::unitSelector( "control.UnitSelector",
-                                                              _( "Symbol unit selector" ),
+ACTION_TOOLBAR_CONTROL ACTION_TOOLBAR_CONTROLS::unitSelector( "control.UnitSelector", _( "Symbol unit selector" ),
                                                               _( "Displays the current unit" ),
-                                                              { FRAME_SCH_SYMBOL_EDITOR,
-                                                                FRAME_SCH_VIEWER } );
+                                                              { FRAME_SCH_SYMBOL_EDITOR, FRAME_SCH_VIEWER } );
 
 ACTION_TOOLBAR_CONTROL ACTION_TOOLBAR_CONTROLS::bodyStyleSelector( "control.BodyStyleSelector",
                                                                    _( "Symbol body style selector" ),
                                                                    _( "Displays the current body style" ),
-                                                                   { FRAME_SCH_SYMBOL_EDITOR,
-                                                                     FRAME_SCH_VIEWER } );
+                                                                   { FRAME_SCH_SYMBOL_EDITOR, FRAME_SCH_VIEWER } );
 
-ACTION_TOOLBAR_CONTROL ACTION_TOOLBAR_CONTROLS::overrideLocks( "control.OverrideLocks",
-                                                               _( "Override locks" ),
+ACTION_TOOLBAR_CONTROL ACTION_TOOLBAR_CONTROLS::overrideLocks( "control.OverrideLocks", _( "Override locks" ),
                                                                _( "Allow moving of locked items with the mouse" ),
                                                                { FRAME_PCB_EDITOR, FRAME_SCH } );

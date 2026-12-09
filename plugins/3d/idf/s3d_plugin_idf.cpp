@@ -76,7 +76,7 @@ static bool makeOtherOutlines( IDF3_BOARD& brd, SGNODE* aParent );
 
 
 // convert the IDF outline to VRML intermediate data
-static bool getOutlineModel( VRML_LAYER& model, const std::list< IDF_OUTLINE* >* items );
+static bool getOutlineModel( VRML_LAYER& model, const std::list<IDF_OUTLINE*>* items );
 
 
 // convert IDF segment data to VRML segment data
@@ -84,22 +84,15 @@ static bool addSegment( VRML_LAYER& model, IDF_SEGMENT* seg, int icont, int iseg
 
 
 // convert the VRML intermediate data into SG* data
-static SCENEGRAPH* vrmlToSG( VRML_LAYER& vpcb, int idxColor, SGNODE* aParent, double top,
-                             double bottom );
+static SCENEGRAPH* vrmlToSG( VRML_LAYER& vpcb, int idxColor, SGNODE* aParent, double top, double bottom );
 
 
 class LOCALESWITCH
 {
 public:
-    LOCALESWITCH()
-    {
-        setlocale( LC_NUMERIC, "C" );
-    }
+    LOCALESWITCH() { setlocale( LC_NUMERIC, "C" ); }
 
-    ~LOCALESWITCH()
-    {
-        setlocale( LC_NUMERIC, "" );
-    }
+    ~LOCALESWITCH() { setlocale( LC_NUMERIC, "" ); }
 };
 
 
@@ -108,7 +101,7 @@ static SGNODE* getColor( IFSG_SHAPE& shape, int colorIdx )
     IFSG_APPEARANCE material( shape );
 
     static int cidx = 1;
-    int idx;
+    int        idx;
 
     if( colorIdx == -1 )
         idx = cidx;
@@ -194,8 +187,7 @@ const char* GetKicadPluginName( void )
 }
 
 
-void GetPluginVersion( unsigned char* Major, unsigned char* Minor, unsigned char* Patch,
-                       unsigned char* Revision )
+void GetPluginVersion( unsigned char* Major, unsigned char* Minor, unsigned char* Patch, unsigned char* Revision )
 {
     if( Major )
         *Major = PLUGIN_3D_IDF_MAJOR;
@@ -213,9 +205,9 @@ void GetPluginVersion( unsigned char* Major, unsigned char* Minor, unsigned char
 
 // number of extensions supported
 #ifdef _WIN32
-    #define NEXTS 2
+#define NEXTS 2
 #else
-    #define NEXTS 4
+#define NEXTS 4
 #endif
 
 
@@ -228,13 +220,13 @@ static char ext1[] = "emn";
 
 
 #ifdef _WIN32
-    static char fil0[] = "IDF (*.idf)|*.idf";
-    static char fil1[] = "IDF BRD v2/v3 (*.emn)|*.emn";
+static char fil0[] = "IDF (*.idf)|*.idf";
+static char fil1[] = "IDF BRD v2/v3 (*.emn)|*.emn";
 #else
-    static char ext2[] = "IDF";
-    static char ext3[] = "EMN";
-    static char fil0[] = "IDF (*.idf;*.IDF)|*.idf;*.IDF";
-    static char fil1[] = "IDF BRD (*.emn;*.EMN)|*.emn;*.EMN";
+static char ext2[] = "IDF";
+static char ext3[] = "EMN";
+static char fil0[] = "IDF (*.idf;*.IDF)|*.idf;*.IDF";
+static char fil1[] = "IDF BRD (*.emn;*.EMN)|*.emn;*.EMN";
 #endif
 
 static struct FILE_DATA
@@ -322,7 +314,7 @@ SCENEGRAPH* Load( char const* aFileName )
     if( data )
     {
         wxFileName fn( aFileName );
-        wxString output = wxT( "_idf-" );
+        wxString   output = wxT( "_idf-" );
         output.append( fn.GetName() );
         output.append( wxT( ".wrl" ) );
         S3D::WriteVRML( output.ToUTF8(), true, (SGNODE*) ( data ), true, true );
@@ -333,19 +325,19 @@ SCENEGRAPH* Load( char const* aFileName )
 }
 
 
-static bool getOutlineModel( VRML_LAYER& model, const std::list< IDF_OUTLINE* >* items )
+static bool getOutlineModel( VRML_LAYER& model, const std::list<IDF_OUTLINE*>* items )
 {
     // empty outlines are not unusual so we fail quietly
     if( items->size() < 1 )
         return false;
 
     int nvcont = 0;
-    int iseg   = 0;
+    int iseg = 0;
 
-    std::list< IDF_OUTLINE* >::const_iterator scont = items->begin();
-    std::list< IDF_OUTLINE* >::const_iterator econt = items->end();
-    std::list<IDF_SEGMENT*>::iterator sseg;
-    std::list<IDF_SEGMENT*>::iterator eseg;
+    std::list<IDF_OUTLINE*>::const_iterator scont = items->begin();
+    std::list<IDF_OUTLINE*>::const_iterator econt = items->end();
+    std::list<IDF_SEGMENT*>::iterator       sseg;
+    std::list<IDF_SEGMENT*>::iterator       eseg;
 
     IDF_SEGMENT lseg;
 
@@ -355,24 +347,26 @@ static bool getOutlineModel( VRML_LAYER& model, const std::list< IDF_OUTLINE* >*
 
         if( nvcont < 0 )
         {
-            wxLogTrace( traceIdfPlugin, wxT( "%s:%s:%s\n"
-                                             "* [INFO] cannot create an outline" ),
+            wxLogTrace( traceIdfPlugin,
+                        wxT( "%s:%s:%s\n"
+                             "* [INFO] cannot create an outline" ),
                         __FILE__, __FUNCTION__, __LINE__ );
 
             return false;
         }
 
-        if( (*scont)->size() < 1 )
+        if( ( *scont )->size() < 1 )
         {
-            wxLogTrace( traceIdfPlugin, wxT( "%s:%s:%s\n "
-                                             "* [INFO] invalid contour: no vertices" ),
+            wxLogTrace( traceIdfPlugin,
+                        wxT( "%s:%s:%s\n "
+                             "* [INFO] invalid contour: no vertices" ),
                         __FILE__, __FUNCTION__, __LINE__ );
 
             return false;
         }
 
-        sseg = (*scont)->begin();
-        eseg = (*scont)->end();
+        sseg = ( *scont )->begin();
+        eseg = ( *scont )->end();
 
         iseg = 0;
 
@@ -382,8 +376,9 @@ static bool getOutlineModel( VRML_LAYER& model, const std::list< IDF_OUTLINE* >*
 
             if( !addSegment( model, &lseg, nvcont, iseg ) )
             {
-                wxLogTrace( traceIdfPlugin, wxT( "%s:%s:%s\n"
-                                                 "* [BUG] cannot add segment" ),
+                wxLogTrace( traceIdfPlugin,
+                            wxT( "%s:%s:%s\n"
+                                 "* [BUG] cannot add segment" ),
                             __FILE__, __FUNCTION__, __LINE__ );
 
                 return false;
@@ -423,8 +418,7 @@ static bool addSegment( VRML_LAYER& model, IDF_SEGMENT* seg, int icont, int iseg
         }
         else
         {
-            return model.AppendArc( seg->center.x, seg->center.y, seg->radius,
-                                    seg->offsetAngle, seg->angle, icont );
+            return model.AppendArc( seg->center.x, seg->center.y, seg->radius, seg->offsetAngle, seg->angle, icont );
         }
     }
 
@@ -435,13 +429,12 @@ static bool addSegment( VRML_LAYER& model, IDF_SEGMENT* seg, int icont, int iseg
 }
 
 
-static SCENEGRAPH* vrmlToSG( VRML_LAYER& vpcb, int idxColor, SGNODE* aParent, double top,
-                             double bottom )
+static SCENEGRAPH* vrmlToSG( VRML_LAYER& vpcb, int idxColor, SGNODE* aParent, double top, double bottom )
 {
     vpcb.Tesselate( nullptr );
-    std::vector< double > vertices;
-    std::vector< int > idxPlane;
-    std::vector< int > idxSide;
+    std::vector<double> vertices;
+    std::vector<int>    idxPlane;
+    std::vector<int>    idxSide;
 
     if( top < bottom )
     {
@@ -452,8 +445,9 @@ static SCENEGRAPH* vrmlToSG( VRML_LAYER& vpcb, int idxColor, SGNODE* aParent, do
 
     if( !vpcb.Get3DTriangles( vertices, idxPlane, idxSide, top, bottom ) )
     {
-        wxLogTrace( traceIdfPlugin, wxT( "%s:%s:%s\n"
-                                         "* [INFO] no vertex data" ),
+        wxLogTrace( traceIdfPlugin,
+                    wxT( "%s:%s:%s\n"
+                         "* [INFO] no vertex data" ),
                     __FILE__, __FUNCTION__, __LINE__ );
 
         return nullptr;
@@ -469,15 +463,15 @@ static SCENEGRAPH* vrmlToSG( VRML_LAYER& vpcb, int idxColor, SGNODE* aParent, do
         return nullptr;
     }
 
-    std::vector< SGPOINT > vlist;
-    size_t nvert = vertices.size() / 3;
-    size_t j = 0;
+    std::vector<SGPOINT> vlist;
+    size_t               nvert = vertices.size() / 3;
+    size_t               j = 0;
 
-    for( size_t i = 0; i < nvert; ++i, j+= 3 )
-        vlist.emplace_back( vertices[j], vertices[j+1], vertices[j+2] );
+    for( size_t i = 0; i < nvert; ++i, j += 3 )
+        vlist.emplace_back( vertices[j], vertices[j + 1], vertices[j + 2] );
 
     // create the intermediate scenegraph
-    IFSG_TRANSFORM* tx0 = new IFSG_TRANSFORM( aParent );   // tx0 = Transform for this outline
+    IFSG_TRANSFORM* tx0 = new IFSG_TRANSFORM( aParent ); // tx0 = Transform for this outline
 
     // shape will hold (a) all vertices and (b) a local list of normals
     IFSG_SHAPE* shape = new IFSG_SHAPE( *tx0 );
@@ -513,18 +507,18 @@ static SCENEGRAPH* vrmlToSG( VRML_LAYER& vpcb, int idxColor, SGNODE* aParent, do
     // create a second shape describing the vertical walls of the IDF extrusion
     // using per-vertex-per-face-normals
     shape->NewNode( *tx0 );
-    shape->AddRefNode( modelColor );    // set the color to be the same as the top/bottom
+    shape->AddRefNode( modelColor ); // set the color to be the same as the top/bottom
     face->NewNode( *shape );
-    cp->NewNode( *face );               // new vertex list
-    norms->NewNode( *face );            // new normals list
-    coordIdx->NewNode( *face );         // new index list
+    cp->NewNode( *face );       // new vertex list
+    norms->NewNode( *face );    // new normals list
+    coordIdx->NewNode( *face ); // new index list
 
     // populate the new per-face vertex list and its indices and normals
-    std::vector< int >::iterator sI = idxSide.begin();
-    std::vector< int >::iterator eI = idxSide.end();
+    std::vector<int>::iterator sI = idxSide.begin();
+    std::vector<int>::iterator eI = idxSide.end();
 
-    size_t sidx = 0;    // index to the new coord set
-    SGPOINT p1, p2, p3;
+    size_t   sidx = 0; // index to the new coord set
+    SGPOINT  p1, p2, p3;
     SGVECTOR vnorm;
 
     while( sI != eI )
@@ -546,15 +540,15 @@ static SCENEGRAPH* vrmlToSG( VRML_LAYER& vpcb, int idxColor, SGNODE* aParent, do
         norms->AddNormal( vnorm );
         norms->AddNormal( vnorm );
 
-        coordIdx->AddIndex( (int)sidx );
+        coordIdx->AddIndex( (int) sidx );
         ++sidx;
-        coordIdx->AddIndex( (int)sidx );
+        coordIdx->AddIndex( (int) sidx );
         ++sidx;
-        coordIdx->AddIndex( (int)sidx );
+        coordIdx->AddIndex( (int) sidx );
         ++sidx;
     }
 
-    SCENEGRAPH* data = (SCENEGRAPH*)tx0->GetRawPtr();
+    SCENEGRAPH* data = (SCENEGRAPH*) tx0->GetRawPtr();
 
     // delete the API wrappers
     delete shape;
@@ -573,8 +567,9 @@ static SCENEGRAPH* addOutline( IDF3_COMP_OUTLINE* outline, int idxColor, SGNODE*
 
     if( !getOutlineModel( vpcb, outline->GetOutlines() ) )
     {
-        wxLogTrace( traceIdfPlugin, wxT( "%s:%s:%s\n"
-                                         "* [INFO] no valid outline data" ),
+        wxLogTrace( traceIdfPlugin,
+                    wxT( "%s:%s:%s\n"
+                         "* [INFO] no valid outline data" ),
                     __FILE__, __FUNCTION__, __LINE__ );
 
         return nullptr;
@@ -600,21 +595,20 @@ static SCENEGRAPH* addOutline( IDF3_COMP_OUTLINE* outline, int idxColor, SGNODE*
 
 static SCENEGRAPH* loadIDFOutline( const wxString& aFileName )
 {
-    LOCALESWITCH switcher;
-    IDF3_BOARD brd( IDF3::CAD_TYPE::CAD_ELEC );
+    LOCALESWITCH       switcher;
+    IDF3_BOARD         brd( IDF3::CAD_TYPE::CAD_ELEC );
     IDF3_COMP_OUTLINE* outline = nullptr;
 
     outline = brd.GetComponentOutline( aFileName );
 
     if( nullptr == outline )
     {
-        wxLogTrace( traceIdfPlugin, wxT( "%s:%s:%s\n"
-                                         "* [INFO] Failed to read IDF data:\n"
-                                         "%s\n"
-                                         "* [INFO] no outline for file '%s'" ),
-                    __FILE__, __FUNCTION__, __LINE__,
-                    brd.GetError(),
-                    aFileName );
+        wxLogTrace( traceIdfPlugin,
+                    wxT( "%s:%s:%s\n"
+                         "* [INFO] Failed to read IDF data:\n"
+                         "%s\n"
+                         "* [INFO] no outline for file '%s'" ),
+                    __FILE__, __FUNCTION__, __LINE__, brd.GetError(), aFileName );
 
         return nullptr;
     }
@@ -628,22 +622,21 @@ static SCENEGRAPH* loadIDFOutline( const wxString& aFileName )
 static SCENEGRAPH* loadIDFBoard( const wxString& aFileName )
 {
     LOCALESWITCH switcher;
-    IDF3_BOARD brd( IDF3::CAD_TYPE::CAD_ELEC );
+    IDF3_BOARD   brd( IDF3::CAD_TYPE::CAD_ELEC );
 
     // note: if the IDF model is defective no outline substitutes shall be made
     if( !brd.ReadFile( aFileName, true ) )
     {
-        wxLogTrace( traceIdfPlugin, wxT( "%s:%s:%s\n"
-                                         "* [INFO] Error '%s' occurred reading IDF file: %s" ),
-                    __FILE__, __FUNCTION__, __LINE__,
-                    brd.GetError(),
-                    aFileName );
+        wxLogTrace( traceIdfPlugin,
+                    wxT( "%s:%s:%s\n"
+                         "* [INFO] Error '%s' occurred reading IDF file: %s" ),
+                    __FILE__, __FUNCTION__, __LINE__, brd.GetError(), aFileName );
 
         return nullptr;
     }
 
     IFSG_TRANSFORM tx0( true );
-    SGNODE* topNode = tx0.GetRawPtr();
+    SGNODE*        topNode = tx0.GetRawPtr();
 
     bool noBoard = false;
     bool noComp = false;
@@ -698,14 +691,13 @@ static SCENEGRAPH* makeBoard( IDF3_BOARD& brd, SGNODE* aParent )
 
     while( sd != ed )
     {
-        vpcb.AddCircle( (*sd)->GetDrillXPos(), (*sd)->GetDrillYPos(),
-            (*sd)->GetDrillDia() / 2.0, true );
+        vpcb.AddCircle( ( *sd )->GetDrillXPos(), ( *sd )->GetDrillYPos(), ( *sd )->GetDrillDia() / 2.0, true );
         ++sd;
     }
 
-    std::map< std::string, IDF3_COMPONENT* >*const comp = brd.GetComponents();
-    std::map< std::string, IDF3_COMPONENT* >::const_iterator sc = comp->begin();
-    std::map< std::string, IDF3_COMPONENT* >::const_iterator ec = comp->end();
+    std::map<std::string, IDF3_COMPONENT*>* const          comp = brd.GetComponents();
+    std::map<std::string, IDF3_COMPONENT*>::const_iterator sc = comp->begin();
+    std::map<std::string, IDF3_COMPONENT*>::const_iterator ec = comp->end();
 
     while( sc != ec )
     {
@@ -715,8 +707,7 @@ static SCENEGRAPH* makeBoard( IDF3_BOARD& brd, SGNODE* aParent )
 
         while( sd != ed )
         {
-            vpcb.AddCircle( (*sd)->GetDrillXPos(), (*sd)->GetDrillYPos(),
-                (*sd)->GetDrillDia() / 2.0, true );
+            vpcb.AddCircle( ( *sd )->GetDrillXPos(), ( *sd )->GetDrillYPos(), ( *sd )->GetDrillDia() / 2.0, true );
             ++sd;
         }
 
@@ -741,21 +732,21 @@ static bool makeComponents( IDF3_BOARD& brd, SGNODE* aParent )
     double brdTop = brd.GetBoardThickness();
 
     // Add the component outlines
-    const std::map< std::string, IDF3_COMPONENT* >*const comp = brd.GetComponents();
-    std::map< std::string, IDF3_COMPONENT* >::const_iterator sc = comp->begin();
-    std::map< std::string, IDF3_COMPONENT* >::const_iterator ec = comp->end();
+    const std::map<std::string, IDF3_COMPONENT*>* const    comp = brd.GetComponents();
+    std::map<std::string, IDF3_COMPONENT*>::const_iterator sc = comp->begin();
+    std::map<std::string, IDF3_COMPONENT*>::const_iterator ec = comp->end();
 
-    std::list< IDF3_COMP_OUTLINE_DATA* >::const_iterator so;
-    std::list< IDF3_COMP_OUTLINE_DATA* >::const_iterator eo;
+    std::list<IDF3_COMP_OUTLINE_DATA*>::const_iterator so;
+    std::list<IDF3_COMP_OUTLINE_DATA*>::const_iterator eo;
 
-    double vX, vY, vA;
-    double tX, tY, tZ, tA;
-    bool   bottom;
+    double          vX, vY, vA;
+    double          tX, tY, tZ, tA;
+    bool            bottom;
     IDF3::IDF_LAYER lyr;
 
-    std::map< std::string, SGNODE* > dataMap;    // map data by UID
-    std::map< std::string, SGNODE* >::iterator dataItem;
-    IDF3_COMP_OUTLINE* pout;
+    std::map<std::string, SGNODE*>           dataMap; // map data by UID
+    std::map<std::string, SGNODE*>::iterator dataItem;
+    IDF3_COMP_OUTLINE*                       pout;
 
     while( sc != ec )
     {
@@ -804,7 +795,7 @@ static bool makeComponents( IDF3_BOARD& brd, SGNODE* aParent )
                 }
 
                 ++ncomponents;
-                dataMap.insert( std::pair< std::string, SGNODE* >( pout->GetUID(), (SGNODE*)sg ) );
+                dataMap.insert( std::pair<std::string, SGNODE*>( pout->GetUID(), (SGNODE*) sg ) );
             }
             else
             {
@@ -813,7 +804,7 @@ static bool makeComponents( IDF3_BOARD& brd, SGNODE* aParent )
 
             IFSG_TRANSFORM tx0( aParent );
             IFSG_TRANSFORM txN( false );
-            txN.Attach( (SGNODE*)sg );
+            txN.Attach( (SGNODE*) sg );
 
             if( nullptr == txN.GetParent() )
                 tx0.AddChildNode( txN );
@@ -831,7 +822,7 @@ static bool makeComponents( IDF3_BOARD& brd, SGNODE* aParent )
                 double ang = -tA * M_PI / 360.0;
                 double sinA = sin( ang );
                 double cosA = cos( ang );
-                tx0.SetRotation( SGVECTOR( -sinA, cosA , 0 ), M_PI );
+                tx0.SetRotation( SGVECTOR( -sinA, cosA, 0 ), M_PI );
             }
             else
             {
@@ -858,15 +849,15 @@ static bool makeOtherOutlines( IDF3_BOARD& brd, SGNODE* aParent )
         return false;
 
     VRML_LAYER vpcb;
-    int ncomponents = 0;
+    int        ncomponents = 0;
 
     double brdTop = brd.GetBoardThickness();
     double top, bot;
 
     // Add the component outlines
-    const std::map< std::string, OTHER_OUTLINE* >*const comp = brd.GetOtherOutlines();
-    std::map< std::string, OTHER_OUTLINE* >::const_iterator sc = comp->begin();
-    std::map< std::string, OTHER_OUTLINE* >::const_iterator ec = comp->end();
+    const std::map<std::string, OTHER_OUTLINE*>* const    comp = brd.GetOtherOutlines();
+    std::map<std::string, OTHER_OUTLINE*>::const_iterator sc = comp->begin();
+    std::map<std::string, OTHER_OUTLINE*>::const_iterator ec = comp->end();
 
     int nvcont;
 

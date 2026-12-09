@@ -28,8 +28,7 @@ class SIM_MODEL_SPICE_FALLBACK : public SIM_MODEL_SPICE
 public:
     SIM_MODEL_SPICE_FALLBACK( TYPE aType, const std::string& aRawSpiceCode = "" );
 
-    void AssignSymbolPinNumberToModelPin( const std::string& aModelPinName,
-                                          const wxString& aSymbolPinNumber ) override;
+    void AssignSymbolPinNumberToModelPin( const std::string& aModelPinName, const wxString& aSymbolPinNumber ) override;
 
     std::vector<std::string> GetPinNames() const override;
 
@@ -37,7 +36,6 @@ public:
 
 protected:
     int doFindParam( const std::string& aParamName ) const override;
-
 };
 
 #endif // SIM_MODEL_SPICE_FALLBACK_H

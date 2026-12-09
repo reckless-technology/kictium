@@ -41,8 +41,14 @@ HOTKEY_CYCLE_POPUP::HOTKEY_CYCLE_POPUP( EDA_DRAW_FRAME* aParent ) :
         m_drawFrame( aParent )
 {
     m_showTimer = new wxTimer( this );
-    Bind( wxEVT_TIMER, [&]( wxTimerEvent& ) { Show( false ); m_drawFrame->GetCanvas()->SetFocus(); },
-          m_showTimer->GetId() );
+    Bind(
+            wxEVT_TIMER,
+            [&]( wxTimerEvent& )
+            {
+                Show( false );
+                m_drawFrame->GetCanvas()->SetFocus();
+            },
+            m_showTimer->GetId() );
 
     // On macOS, we can't change focus to the canvas before sending the event, so the key events
     // just get discarded via the "don't steal from an input control" logic.  So, set this input
@@ -67,14 +73,12 @@ HOTKEY_CYCLE_POPUP::~HOTKEY_CYCLE_POPUP()
 }
 
 
-void HOTKEY_CYCLE_POPUP::Popup( const wxString& aTitle, const wxArrayString& aItems,
-                                int aSelection )
+void HOTKEY_CYCLE_POPUP::Popup( const wxString& aTitle, const wxArrayString& aItems, int aSelection )
 {
     m_stTitle->SetLabel( aTitle );
     m_listBox->Clear();
     m_listBox->InsertItems( aItems, 0 );
-    m_listBox->SetSelection( std::min( aSelection,
-                                       static_cast<int>( m_listBox->GetCount() ) - 1 ) );
+    m_listBox->SetSelection( std::min( aSelection, static_cast<int>( m_listBox->GetCount() ) - 1 ) );
 
     int width = m_stTitle->GetTextExtent( aTitle ).x;
     int height = 0;
@@ -86,8 +90,7 @@ void HOTKEY_CYCLE_POPUP::Popup( const wxString& aTitle, const wxArrayString& aIt
         height += extents.y + LIST_BOX_V_PADDING;
     }
 
-    m_listBox->SetMinSize( wxSize( width + LIST_BOX_H_PADDING,
-                                   height + ( LIST_BOX_V_PADDING * 2 ) ) );
+    m_listBox->SetMinSize( wxSize( width + LIST_BOX_H_PADDING, height + ( LIST_BOX_V_PADDING * 2 ) ) );
 
     // this line fixes an issue on Linux Ubuntu using Unity (dialog not shown),
     // and works fine on all systems

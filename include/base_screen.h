@@ -24,8 +24,8 @@
  * @brief BASE_SCREEN class implementation.
  */
 
-#ifndef  BASE_SCREEN_H
-#define  BASE_SCREEN_H
+#ifndef BASE_SCREEN_H
+#define BASE_SCREEN_H
 
 #include <eda_item.h>
 
@@ -46,54 +46,52 @@ public:
 
     BASE_SCREEN( KICAD_T aType = SCREEN_T ) :
             BASE_SCREEN( nullptr, aType )
-    {}
+    {
+    }
 
-    ~BASE_SCREEN() override { }
+    ~BASE_SCREEN() override {}
 
     void InitDataPoints( const VECTOR2I& aPageSizeInternalUnits );
 
-    void SetContentModified( bool aModified = true )    { m_flagModified = aModified; }
-    bool IsContentModified() const                      { return m_flagModified; }
+    void SetContentModified( bool aModified = true ) { m_flagModified = aModified; }
+    bool IsContentModified() const { return m_flagModified; }
 
     /**
      * Return the class name.
      *
      * @return wxString
      */
-    virtual wxString GetClass() const override
-    {
-        return wxT( "BASE_SCREEN" );
-    }
+    virtual wxString GetClass() const override { return wxT( "BASE_SCREEN" ); }
 
-    int GetPageCount() const { return m_pageCount; }
+    int  GetPageCount() const { return m_pageCount; }
     void SetPageCount( int aPageCount );
 
-    int GetVirtualPageNumber() const { return m_virtualPageNumber; }
+    int  GetVirtualPageNumber() const { return m_virtualPageNumber; }
     void SetVirtualPageNumber( int aPageNumber ) { m_virtualPageNumber = aPageNumber; }
 
     const wxString& GetPageNumber() const;
-    void SetPageNumber( const wxString& aPageNumber ) { m_pageNumber = aPageNumber; }
+    void            SetPageNumber( const wxString& aPageNumber ) { m_pageNumber = aPageNumber; }
 
-#if defined(DEBUG)
+#if defined( DEBUG )
     void Show( int nestLevel, std::ostream& os ) const override;
 #endif
 
-    static wxString m_DrawingSheetFileName;  ///< the name of the drawing sheet file, or empty
-                                             ///< to use the default drawing sheet
+    static wxString m_DrawingSheetFileName; ///< the name of the drawing sheet file, or empty
+                                            ///< to use the default drawing sheet
 
-    VECTOR2I    m_DrawOrg;          ///< offsets for drawing the circuit on the screen
+    VECTOR2I m_DrawOrg; ///< offsets for drawing the circuit on the screen
 
-    VECTOR2D    m_LocalOrigin;      ///< Relative Screen cursor coordinate (on grid)
-                                    ///< in user units. (coordinates from last reset position)
+    VECTOR2D m_LocalOrigin; ///< Relative Screen cursor coordinate (on grid)
+                            ///< in user units. (coordinates from last reset position)
 
-    VECTOR2I    m_StartVisu;        ///< Coordinates in drawing units of the current
-                                    ///< view position (upper left corner of device)
+    VECTOR2I m_StartVisu; ///< Coordinates in drawing units of the current
+                          ///< view position (upper left corner of device)
 
-    bool        m_Center;           ///< Center on screen.  If true (0.0) is centered on screen
-                                    ///< coordinates can be < 0 and > 0 except for schematics.
-                                    ///< false: when coordinates can only be >= 0 (schematics).
+    bool m_Center; ///< Center on screen.  If true (0.0) is centered on screen
+                   ///< coordinates can be < 0 and > 0 except for schematics.
+                   ///< false: when coordinates can only be >= 0 (schematics).
 
-    VECTOR2D    m_ScrollCenter;     ///< Current scroll center point in logical units.
+    VECTOR2D m_ScrollCenter; ///< Current scroll center point in logical units.
 
 protected:
     /**
@@ -104,7 +102,7 @@ protected:
      * used more than once so the screen (page) count can be more than the number of screen
      * objects.
      */
-    int         m_pageCount;
+    int m_pageCount;
 
     /**
      * An integer based page number used for printing a range of pages.
@@ -112,7 +110,7 @@ protected:
      * This page number is set before printing and plotting because page numbering does not
      * reflect the actual page number in complex hiearachies in #SCH_SCREEN objects.
      */
-    int         m_virtualPageNumber;
+    int m_virtualPageNumber;
 
     /**
      * A user defined string page number used for printing and plotting.
@@ -122,10 +120,10 @@ protected:
      * plotting the current sheet.  If empty, the #m_virtualPageNumber value is converted
      * to a string.
      */
-    wxString    m_pageNumber;
+    wxString m_pageNumber;
 
 private:
-    bool        m_flagModified;     ///< Indicates current drawing has been modified.
+    bool m_flagModified; ///< Indicates current drawing has been modified.
 };
 
-#endif  // BASE_SCREEN_H
+#endif // BASE_SCREEN_H

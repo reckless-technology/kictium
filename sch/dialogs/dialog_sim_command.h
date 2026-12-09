@@ -43,14 +43,10 @@ class SIM_TAB;
 class DIALOG_SIM_COMMAND : public DIALOG_SIM_COMMAND_BASE
 {
 public:
-    DIALOG_SIM_COMMAND( SIMULATOR_FRAME* aParent,
-                        std::shared_ptr<SPICE_CIRCUIT_MODEL> aCircuitModel,
+    DIALOG_SIM_COMMAND( SIMULATOR_FRAME* aParent, std::shared_ptr<SPICE_CIRCUIT_MODEL> aCircuitModel,
                         std::shared_ptr<SPICE_SETTINGS>& aSettings );
 
-    const wxString& GetSimCommand() const
-    {
-        return m_simCommand;
-    }
+    const wxString& GetSimCommand() const { return m_simCommand; }
 
     void SetSimCommand( const wxString& aCommand )
     {
@@ -61,12 +57,10 @@ public:
 
     void SetSimOptions( int aOptions )
     {
-        m_fixIncludePaths->SetValue( aOptions &
-                                     NETLIST_EXPORTER_SPICE::OPTION_ADJUST_INCLUDE_PATHS );
+        m_fixIncludePaths->SetValue( aOptions & NETLIST_EXPORTER_SPICE::OPTION_ADJUST_INCLUDE_PATHS );
         m_saveAllVoltages->SetValue( aOptions & NETLIST_EXPORTER_SPICE::OPTION_SAVE_ALL_VOLTAGES );
         m_saveAllCurrents->SetValue( aOptions & NETLIST_EXPORTER_SPICE::OPTION_SAVE_ALL_CURRENTS );
-        m_saveAllDissipations->SetValue( aOptions &
-                                         NETLIST_EXPORTER_SPICE::OPTION_SAVE_ALL_DISSIPATIONS );
+        m_saveAllDissipations->SetValue( aOptions & NETLIST_EXPORTER_SPICE::OPTION_SAVE_ALL_DISSIPATIONS );
         m_saveAllEvents->SetValue( aOptions & NETLIST_EXPORTER_SPICE::OPTION_SAVE_ALL_EVENTS );
     }
 
@@ -79,10 +73,7 @@ public:
     // This is not what we want; We want only validators of the selected page
     // of the notebooks. So disable the wxDialog::Validate(), and let our
     // TransferDataFromWindow doing the job.
-    virtual bool Validate() override
-    {
-        return true;
-    }
+    virtual bool Validate() override { return true; }
 
     void ApplySettings( SIM_TAB* aTab );
 
@@ -108,8 +99,7 @@ private:
      *
      * @return string of four SPICE values if values are correct, empty string upon error.
      */
-    wxString evaluateDCControls( wxChoice* aDcSource, wxTextCtrl* aDcStart, wxTextCtrl* aDcStop,
-                                 wxTextCtrl* aDcIncr );
+    wxString evaluateDCControls( wxChoice* aDcSource, wxTextCtrl* aDcStart, wxTextCtrl* aDcStop, wxTextCtrl* aDcIncr );
 
     /**
      * Update DC sweep source with symbols from schematic.
@@ -119,8 +109,7 @@ private:
     /**
      * Update units on labels depending on selected source.
      */
-    void updateDCUnits( wxChar aType, wxStaticText* aStartValUnit, wxStaticText* aEndValUnit,
-                        wxStaticText* aStepUnit );
+    void updateDCUnits( wxChar aType, wxStaticText* aStartValUnit, wxStaticText* aEndValUnit, wxStaticText* aStepUnit );
 
     virtual void onInitDlg( wxInitDialogEvent& event [[maybe_unused]] ) override
     {
@@ -145,10 +134,7 @@ private:
      */
     void parseCommand( const wxString& aCommand );
 
-    void onLoadDirectives( wxCommandEvent& event [[maybe_unused]] ) override
-    {
-        loadDirectives();
-    }
+    void onLoadDirectives( wxCommandEvent& event [[maybe_unused]] ) override { loadDirectives(); }
 
     void onDCEnableSecondSource( wxCommandEvent& event ) override;
     void onSwapDCSources( wxCommandEvent& event ) override;
@@ -166,7 +152,7 @@ private:
         case DECADE: return wxString( "dec" );
         case OCTAVE: return wxString( "oct" );
         case LINEAR: return wxString( "lin" );
-        default:     wxFAIL_MSG( "Unhandled scale type" ); return wxEmptyString;
+        default: wxFAIL_MSG( "Unhandled scale type" ); return wxEmptyString;
         }
     }
 

@@ -50,9 +50,8 @@ public:
      *
      * The found or created attribute is returned
      */
-    static Handle( KICAD3D_INFO ) Set( const TDF_Label& aLabel,
-                                       KICAD3D_MODEL_TYPE aModelType,
-                                       std::string aDisplayName = "" );
+    static Handle( KICAD3D_INFO )
+            Set( const TDF_Label& aLabel, KICAD3D_MODEL_TYPE aModelType, std::string aDisplayName = "" );
 
 public:
     KICAD3D_INFO();
@@ -65,10 +64,10 @@ public:
 
     // Overridden methods from TDF_Attribute
     const Standard_GUID& ID() const override;
-    void Restore( const Handle( TDF_Attribute ) & aAttribute ) override;
+    void                 Restore( const Handle( TDF_Attribute ) & aAttribute ) override;
     Handle( TDF_Attribute ) NewEmpty() const override;
-    void Paste( const Handle( TDF_Attribute ) & aAttribute,
-                const Handle( TDF_RelocationTable ) & aRelocationTable ) const override;
+    void              Paste( const Handle( TDF_Attribute ) & aAttribute,
+                             const Handle( TDF_RelocationTable ) & aRelocationTable ) const override;
     Standard_OStream& Dump( Standard_OStream& aOS ) const override;
 
 private:

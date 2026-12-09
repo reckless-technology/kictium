@@ -47,7 +47,7 @@ public:
      *
      * @return a pointer to the internal filter list.
      */
-    std::list< wxString > const* GetFileFilters( void ) const noexcept;
+    std::list<wxString> const* GetFileFilters( void ) const noexcept;
 
     SCENEGRAPH* Load3DModel( const wxString& aFileName, std::string& aPluginInfo );
 
@@ -70,13 +70,13 @@ private:
     void loadPlugins( void );
 
     /// list potential plugins
-    void listPlugins( const wxString& aPath, std::list< wxString >& aPluginList );
+    void listPlugins( const wxString& aPath, std::list<wxString>& aPluginList );
 
     /// check the existence of a plugin name and add it to the list
-    void checkPluginName( const wxString& aPath, std::list< wxString >& aPluginList );
+    void checkPluginName( const wxString& aPath, std::list<wxString>& aPluginList );
 
     /// check the existence of a path and add it to the path search list
-    void checkPluginPath( const wxString& aPath, std::list< wxString >& aSearchList );
+    void checkPluginPath( const wxString& aPath, std::list<wxString>& aSearchList );
 
     /// add an entry to the file filter list
     void addFilterString( const wxString& aFilterString );
@@ -85,13 +85,13 @@ private:
     void addExtensionMap( KICAD_PLUGIN_LDR_3D* aPlugin );
 
     /// list of discovered plugins
-    std::list< KICAD_PLUGIN_LDR_3D* > m_Plugins;
+    std::list<KICAD_PLUGIN_LDR_3D*> m_Plugins;
 
     /// mapping of extensions to available plugins
-    std::multimap< const wxString, KICAD_PLUGIN_LDR_3D* > m_ExtMap;
+    std::multimap<const wxString, KICAD_PLUGIN_LDR_3D*> m_ExtMap;
 
     /// list of file filters
-    std::list< wxString > m_FileFilters;
+    std::list<wxString> m_FileFilters;
 };
 
-#endif  // PLUGIN_MANAGER_3D_H
+#endif // PLUGIN_MANAGER_3D_H

@@ -39,8 +39,7 @@ class SCH_COMMIT;
 class DIALOG_FIELD_PROPERTIES : public DIALOG_FIELD_PROPERTIES_BASE
 {
 public:
-    DIALOG_FIELD_PROPERTIES( SCH_BASE_FRAME* aParent, const wxString& aTitle,
-                             const SCH_FIELD* aField );
+    DIALOG_FIELD_PROPERTIES( SCH_BASE_FRAME* aParent, const wxString& aTitle, const SCH_FIELD* aField );
 
     ~DIALOG_FIELD_PROPERTIES() override;
 
@@ -60,7 +59,7 @@ protected:
 
     void updateText( SCH_FIELD* aField );
 
-    void onScintillaCharAdded( wxStyledTextEvent &aEvent );
+    void onScintillaCharAdded( wxStyledTextEvent& aEvent );
 
     /**
      * Handle the select button next to the text value field. The current assumption
@@ -78,14 +77,14 @@ protected:
      */
     void OnSetFocusText( wxFocusEvent& event ) override;
 
-    void onOrientButton( wxCommandEvent &aEvent );
-    void onHAlignButton( wxCommandEvent &aEvent );
-    void onVAlignButton( wxCommandEvent &aEvent );
+    void onOrientButton( wxCommandEvent& aEvent );
+    void onHAlignButton( wxCommandEvent& aEvent );
+    void onVAlignButton( wxCommandEvent& aEvent );
 
 protected:
-    UNIT_BINDER       m_posX;
-    UNIT_BINDER       m_posY;
-    UNIT_BINDER       m_textSize;
+    UNIT_BINDER m_posX;
+    UNIT_BINDER m_posY;
+    UNIT_BINDER m_textSize;
 
     FIELD_T           m_fieldId;
     wxString          m_text;
@@ -102,13 +101,13 @@ protected:
     bool              m_isNameVisible;
     bool              m_allowAutoplace;
 
-    bool              m_firstFocus;
+    bool m_firstFocus;
 
     SCINTILLA_TRICKS* m_scintillaTricks;
     std::string       m_netlist;
 
-    const SCH_FIELD*  m_field;
-    bool              m_isSheetFilename;
+    const SCH_FIELD* m_field;
+    bool             m_isSheetFilename;
 };
 
-#endif    // DIALOG_FIELD_PROPERTIES_H
+#endif // DIALOG_FIELD_PROPERTIES_H

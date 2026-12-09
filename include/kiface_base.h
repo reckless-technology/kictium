@@ -45,10 +45,9 @@ public:
         end_common();
     }
 
-    virtual  wxWindow* CreateKiWindow( wxWindow* aParent, int aClassId, KIWAY* aKIWAY,
-                                       int aCtlBits = 0 ) override = 0;
+    virtual wxWindow* CreateKiWindow( wxWindow* aParent, int aClassId, KIWAY* aKIWAY, int aCtlBits = 0 ) override = 0;
 
-    virtual void Reset() override{};
+    virtual void Reset() override {};
 
     virtual void* IfaceOrAddress( int aDataId ) override = 0;
 
@@ -62,16 +61,15 @@ public:
      *            #KIWAY::FACE_BMP2CMP )
      */
     KIFACE_BASE( const char* aKifaceName, KIWAY::FACE_T aId ) :
-        m_start_flags( 0 ),
-        m_id( aId ),
-        m_bm( aKifaceName )
+            m_start_flags( 0 ),
+            m_id( aId ),
+            m_bm( aKifaceName )
     {
     }
 
     // ~KIFACE_BASE();
 
 protected:
-
     /// Common things to do for a top program module, during OnKifaceStart().
     bool start_common( int aCtlBits );
 
@@ -83,34 +81,30 @@ protected:
     // so its a questionable choice to put non KIWAY client code in this class.
 
 public:
+    const wxString Name() { return wxString::FromUTF8( m_bm.m_name ); }
 
-    const wxString Name()
-    {
-        return wxString::FromUTF8( m_bm.m_name );
-    }
-
-    APP_SETTINGS_BASE* KifaceSettings() const         { return m_bm.m_config; }
+    APP_SETTINGS_BASE* KifaceSettings() const { return m_bm.m_config; }
 
     void InitSettings( APP_SETTINGS_BASE* aSettings ) { m_bm.InitSettings( aSettings ); }
 
     /**
      * Return whatever was passed as @a aCtlBits to OnKifaceStart().
      */
-    int StartFlags() const                            { return m_start_flags; }
+    int StartFlags() const { return m_start_flags; }
 
     /**
      * Is this KIFACE running under single_top?
      */
-    bool IsSingle() const                             { return m_start_flags & KFCTL_STANDALONE; }
+    bool IsSingle() const { return m_start_flags & KFCTL_STANDALONE; }
 
     /**
      * Return just the basename portion of the current help file.
      */
-    const wxString& GetHelpFileName() const           { return m_bm.m_help_file; }
+    const wxString& GetHelpFileName() const { return m_bm.m_help_file; }
 
     /// Only for DSO specific 'non-library' files.
     /// (The library search path is in the PROJECT class.)
-    SEARCH_STACK&       KifaceSearch()                { return m_bm.m_search; }
+    SEARCH_STACK& KifaceSearch() { return m_bm.m_search; }
 
     void GetActions( std::vector<TOOL_ACTION*>& aActions ) const override
     {
@@ -119,7 +113,7 @@ public:
     }
 
 protected:
-    int m_start_flags;      ///< flags provided in OnKifaceStart()
+    int m_start_flags; ///< flags provided in OnKifaceStart()
 
 private:
     KIWAY::FACE_T m_id;

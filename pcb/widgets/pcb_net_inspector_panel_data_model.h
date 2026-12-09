@@ -67,10 +67,7 @@ public:
         m_column_changed.resize( COLUMN_LAST_STATIC_COL + 1 + 2, 0 );
     }
 
-    LIST_ITEM()
-    {
-        m_column_changed.resize( COLUMN_LAST_STATIC_COL + 1 + 2, 0 );
-    }
+    LIST_ITEM() { m_column_changed.resize( COLUMN_LAST_STATIC_COL + 1 + 2, 0 ); }
 
     LIST_ITEM& operator=( const LIST_ITEM& ) = delete;
 
@@ -83,26 +80,17 @@ public:
     auto         ChildrenEnd() const { return m_children.end(); }
     unsigned int ChildrenCount() const { return m_children.size(); }
 
-    void SetLayerCount( unsigned int aValue )
-    {
-        m_column_changed.resize( COLUMN_LAST_STATIC_COL + 1 + aValue, 0 );
-    }
+    void SetLayerCount( unsigned int aValue ) { m_column_changed.resize( COLUMN_LAST_STATIC_COL + 1 + aValue, 0 ); }
 
     NETINFO_ITEM* GetNet() const { return m_net; }
 
-    int GetNetCode() const
-    {
-        return GetIsGroup() ? ( 0 - int( m_group_number ) - 1 ) : m_net->GetNetCode();
-    }
+    int GetNetCode() const { return GetIsGroup() ? ( 0 - int( m_group_number ) - 1 ) : m_net->GetNetCode(); }
 
     const wxString& GetNetName() const { return m_net_name; }
     const wxString& GetNetclassName() const { return m_net_class; }
     const wxString& GetNetChainName() const { return m_netChainName; }
 
-    void ResetColumnChangedBits()
-    {
-        std::fill( m_column_changed.begin(), m_column_changed.end(), 0 );
-    }
+    void ResetColumnChangedBits() { std::fill( m_column_changed.begin(), m_column_changed.end(), 0 ); }
 
     unsigned int GetPadCount() const { return m_pad_count; }
 
@@ -278,8 +266,7 @@ public:
 
         if( m_parent )
         {
-            m_parent->SetLayerWireLength( m_parent->GetBoardWireLength() - length + aValue,
-                                           aLayer );
+            m_parent->SetLayerWireLength( m_parent->GetBoardWireLength() - length + aValue, aLayer );
         }
 
         m_column_changed[COLUMN_BOARD_LENGTH] |= ( length != aValue );
@@ -464,17 +451,11 @@ public:
     }
 
     // the total length column is always computed, never stored.
-    unsigned long long int GetTotalLength() const
-    {
-        return GetBoardWireLength() + GetViaLength() + GetPadDieLength();
-    }
+    unsigned long long int GetTotalLength() const { return GetBoardWireLength() + GetViaLength() + GetPadDieLength(); }
 
     unsigned long long int GetTotalDelay() const { return GetBoardWireDelay() + GetViaDelay() + GetPadDieDelay(); }
 
-    bool TotalLengthChanged() const
-    {
-        return BoardWireLengthChanged() || ViaLengthChanged() || PadDieLengthChanged();
-    }
+    bool TotalLengthChanged() const { return BoardWireLengthChanged() || ViaLengthChanged() || PadDieLengthChanged(); }
 
     LIST_ITEM* Parent() const { return m_parent; }
 
@@ -500,8 +481,7 @@ public:
             m_parent->SubPadDieDelay( GetPadDieDelay() );
             m_parent->SubUnroutedLength( GetUnroutedLength() );
 
-            m_parent->m_children.erase( std::find( m_parent->m_children.begin(),
-                                                   m_parent->m_children.end(), this ) );
+            m_parent->m_children.erase( std::find( m_parent->m_children.begin(), m_parent->m_children.end(), this ) );
         }
 
         m_parent = aParent;
@@ -613,7 +593,8 @@ class PCB_NET_INSPECTOR_PANEL::DATA_MODEL : public wxDataViewModel
 public:
     DATA_MODEL( PCB_NET_INSPECTOR_PANEL& parent ) :
             m_parent( parent )
-    {}
+    {
+    }
 
     unsigned int columnCount() const { return m_parent.m_columns.size(); }
 
@@ -650,8 +631,7 @@ public:
 
     std::optional<LIST_ITEM_ITER> findItem( int aNetCode )
     {
-        auto i = std::lower_bound( m_items.begin(), m_items.end(), aNetCode,
-                                   LIST_ITEM_NETCODE_CMP_LESS() );
+        auto i = std::lower_bound( m_items.begin(), m_items.end(), aNetCode, LIST_ITEM_NETCODE_CMP_LESS() );
 
         if( i == m_items.end() || ( *i )->GetNetCode() != aNetCode )
             return std::nullopt;
@@ -669,8 +649,7 @@ public:
 
     std::optional<LIST_ITEM_ITER> findGroupItem( int aGroupNumber )
     {
-        auto i = std::lower_bound( m_items.begin(), m_items.end(), aGroupNumber,
-                                   LIST_ITEM_GROUP_NUMBER_CMP_LESS() );
+        auto i = std::lower_bound( m_items.begin(), m_items.end(), aGroupNumber, LIST_ITEM_GROUP_NUMBER_CMP_LESS() );
 
         if( i == m_items.end() || ( *i )->GetGroupNumber() != aGroupNumber )
             return std::nullopt;
@@ -678,15 +657,15 @@ public:
         return { i };
     }
 
-    LIST_ITEM* addGroup( LIST_ITEM_ITER groupsBegin, LIST_ITEM_ITER groupsEnd,
-                         wxString groupName, LIST_ITEM::GROUP_TYPE groupType )
+    LIST_ITEM* addGroup( LIST_ITEM_ITER groupsBegin, LIST_ITEM_ITER groupsEnd, wxString groupName,
+                         LIST_ITEM::GROUP_TYPE groupType )
     {
-        LIST_ITEM_ITER group = std::find_if( groupsBegin, groupsEnd,
-                                             [&]( const std::unique_ptr<LIST_ITEM>& x )
-                                             {
-                                                 return x->GetGroupName() == groupName
-                                                        && x->GetGroupType() == groupType;
-                                             } );
+        LIST_ITEM_ITER group =
+                std::find_if( groupsBegin, groupsEnd,
+                              [&]( const std::unique_ptr<LIST_ITEM>& x )
+                              {
+                                  return x->GetGroupName() == groupName && x->GetGroupType() == groupType;
+                              } );
 
         if( group == groupsEnd )
         {
@@ -716,7 +695,7 @@ public:
             {
                 if( rule->Find( searchName ) )
                 {
-                    aItem->SetParent( m_custom_group_map[ rule->GetPattern() ] );
+                    aItem->SetParent( m_custom_group_map[rule->GetPattern()] );
                     groupMatched = true;
                     break;
                 }
@@ -733,9 +712,8 @@ public:
                                                               return x->GetIsGroup();
                                                           } );
 
-            wxString match_str = aItem->GetNetChainName();
-            LIST_ITEM* group = addGroup( groups_begin, groups_end, match_str,
-                                         LIST_ITEM::GROUP_TYPE::NET_CHAIN );
+            wxString   match_str = aItem->GetNetChainName();
+            LIST_ITEM* group = addGroup( groups_begin, groups_end, match_str, LIST_ITEM::GROUP_TYPE::NET_CHAIN );
             aItem->SetParent( group );
             groupMatched = true;
         }
@@ -750,7 +728,7 @@ public:
                                                               return x->GetIsGroup();
                                                           } );
 
-            wxString match_str = aItem->GetNetclassName();
+            wxString   match_str = aItem->GetNetclassName();
             LIST_ITEM* group = addGroup( groups_begin, groups_end, match_str, LIST_ITEM::GROUP_TYPE::NETCLASS );
             aItem->SetParent( group );
             groupMatched = true;
@@ -760,8 +738,8 @@ public:
         // they always get a higher netcode number than the already existing ones.
         // however, if we've got filtering enabled, we might not have all the nets in
         // our list, so do a sorted insertion.
-        auto new_iter = std::lower_bound( m_items.begin(), m_items.end(), aItem->GetNetCode(),
-                                          LIST_ITEM_NETCODE_CMP_LESS() );
+        auto new_iter =
+                std::lower_bound( m_items.begin(), m_items.end(), aItem->GetNetCode(), LIST_ITEM_NETCODE_CMP_LESS() );
 
         new_iter = m_items.insert( new_iter, std::move( aItem ) );
         const std::unique_ptr<LIST_ITEM>& new_item = *new_iter;
@@ -834,9 +812,9 @@ public:
 
         for( const std::unique_ptr<EDA_COMBINED_MATCHER>& rule : m_parent.m_custom_group_rules )
         {
-            std::unique_ptr<LIST_ITEM>& group = m_items.emplace_back( std::make_unique<LIST_ITEM>(
-                    groupId, rule->GetPattern(), LIST_ITEM::GROUP_TYPE::USER_DEFINED ) );
-            m_custom_group_map[ rule->GetPattern() ] = group.get();
+            std::unique_ptr<LIST_ITEM>& group = m_items.emplace_back(
+                    std::make_unique<LIST_ITEM>( groupId, rule->GetPattern(), LIST_ITEM::GROUP_TYPE::USER_DEFINED ) );
+            m_custom_group_map[rule->GetPattern()] = group.get();
             group->SetLayerCount( m_parent.m_board->GetCopperLayerCount() );
             ItemAdded( wxDataViewItem( group->Parent() ), wxDataViewItem( group.get() ) );
             ++groupId;
@@ -930,8 +908,7 @@ public:
     // use the public functions above.
 
 protected:
-    void GetValue( wxVariant& aOutValue, const wxDataViewItem& aItem,
-                   unsigned int aCol ) const override
+    void GetValue( wxVariant& aOutValue, const wxDataViewItem& aItem, unsigned int aCol ) const override
     {
         if( LIST_ITEM* i = static_cast<LIST_ITEM*>( aItem.GetID() ) )
         {
@@ -941,15 +918,11 @@ protected:
                 {
                     switch( i->GetGroupType() )
                     {
-                    case LIST_ITEM::GROUP_TYPE::NETCLASS:
-                        aOutValue = _( "Netclass" ) + ": " + i->GetGroupName();
-                        break;
+                    case LIST_ITEM::GROUP_TYPE::NETCLASS: aOutValue = _( "Netclass" ) + ": " + i->GetGroupName(); break;
                     case LIST_ITEM::GROUP_TYPE::USER_DEFINED:
                         aOutValue = _( "Custom" ) + ": " + i->GetGroupName();
                         break;
-                    default:
-                        aOutValue = i->GetGroupName();
-                        break;
+                    default: aOutValue = i->GetGroupName(); break;
                     }
                 }
                 else
@@ -1073,14 +1046,13 @@ protected:
     int Compare( const wxDataViewItem& aItem1, const wxDataViewItem& aItem2, unsigned int aCol,
                  bool aAsc ) const override
     {
-        const auto compareNetNames =
-                [&]( const LIST_ITEM& i1, const LIST_ITEM& i2)
-                {
-                    const wxString& s1 = i1.GetNetName();
-                    const wxString& s2 = i2.GetNetName();
+        const auto compareNetNames = [&]( const LIST_ITEM& i1, const LIST_ITEM& i2 )
+        {
+            const wxString& s1 = i1.GetNetName();
+            const wxString& s2 = i2.GetNetName();
 
-                    return aAsc ? ValueStringCompare( s1, s2 ) : ValueStringCompare( s2, s1 );
-                };
+            return aAsc ? ValueStringCompare( s1, s2 ) : ValueStringCompare( s2, s1 );
+        };
 
         const LIST_ITEM& i1 = *static_cast<const LIST_ITEM*>( aItem1.GetID() );
         const LIST_ITEM& i2 = *static_cast<const LIST_ITEM*>( aItem2.GetID() );
@@ -1229,13 +1201,9 @@ protected:
         return static_cast<const LIST_ITEM*>( aItem.GetID() )->GetIsGroup();
     }
 
-    bool HasContainerColumns( const wxDataViewItem& aItem ) const override
-    {
-        return IsContainer( aItem );
-    }
+    bool HasContainerColumns( const wxDataViewItem& aItem ) const override { return IsContainer( aItem ); }
 
-    unsigned int GetChildren( const wxDataViewItem& aParent,
-                              wxDataViewItemArray&  aChildren ) const override
+    unsigned int GetChildren( const wxDataViewItem& aParent, wxDataViewItemArray& aChildren ) const override
     {
         const LIST_ITEM* p = static_cast<const LIST_ITEM*>( aParent.GetID() );
 
@@ -1292,21 +1260,16 @@ private:
     {
         switch( aCol )
         {
-        case COLUMN_PAD_COUNT:
-            return aItem.GetPadCount() == 0;
-        case COLUMN_VIA_COUNT:
-            return aItem.GetViaCount() == 0;
-        default:
-            break;
+        case COLUMN_PAD_COUNT: return aItem.GetPadCount() == 0;
+        case COLUMN_VIA_COUNT: return aItem.GetViaCount() == 0;
+        default: break;
         }
 
         // Always-length columns
         switch( aCol )
         {
-        case COLUMN_UNROUTED_LENGTH:
-            return aItem.GetUnroutedLength() == 0;
-        default:
-            break;
+        case COLUMN_UNROUTED_LENGTH: return aItem.GetUnroutedLength() == 0;
+        default: break;
         }
 
         if( !m_show_time_domain_details )
@@ -1314,20 +1277,13 @@ private:
             // In length-mode, these are the lengths
             switch( aCol )
             {
-            case COLUMN_TOTAL_LENGTH:
-                return aItem.GetTotalLength() == 0;
-            case COLUMN_NET_CHAIN_LENGTH:
-                return aItem.GetNetChainLength() == 0;
-            case COLUMN_VIA_LENGTH:
-                return aItem.GetViaLength() == 0;
-            case COLUMN_BOARD_LENGTH:
-                return aItem.GetBoardWireLength() == 0;
-            case COLUMN_PAD_DIE_LENGTH:
-                return aItem.GetPadDieLength() == 0;
-            case COLUMN_UNROUTED_LENGTH:
-                return aItem.GetUnroutedLength() == 0;
-            default:
-                break;
+            case COLUMN_TOTAL_LENGTH: return aItem.GetTotalLength() == 0;
+            case COLUMN_NET_CHAIN_LENGTH: return aItem.GetNetChainLength() == 0;
+            case COLUMN_VIA_LENGTH: return aItem.GetViaLength() == 0;
+            case COLUMN_BOARD_LENGTH: return aItem.GetBoardWireLength() == 0;
+            case COLUMN_PAD_DIE_LENGTH: return aItem.GetPadDieLength() == 0;
+            case COLUMN_UNROUTED_LENGTH: return aItem.GetUnroutedLength() == 0;
+            default: break;
             }
 
             // Lengths per-layer
@@ -1342,18 +1298,12 @@ private:
             // In time-domain mode, these are the delays
             switch( aCol )
             {
-            case COLUMN_TOTAL_LENGTH:
-                return aItem.GetTotalDelay() == 0;
-            case COLUMN_NET_CHAIN_LENGTH:
-                return aItem.GetNetChainDelay() == 0;
-            case COLUMN_VIA_LENGTH:
-                return aItem.GetViaDelay() == 0;
-            case COLUMN_BOARD_LENGTH:
-                return aItem.GetBoardWireDelay() == 0;
-            case COLUMN_PAD_DIE_LENGTH:
-                return aItem.GetPadDieDelay() == 0;
-            default:
-                break;
+            case COLUMN_TOTAL_LENGTH: return aItem.GetTotalDelay() == 0;
+            case COLUMN_NET_CHAIN_LENGTH: return aItem.GetNetChainDelay() == 0;
+            case COLUMN_VIA_LENGTH: return aItem.GetViaDelay() == 0;
+            case COLUMN_BOARD_LENGTH: return aItem.GetBoardWireDelay() == 0;
+            case COLUMN_PAD_DIE_LENGTH: return aItem.GetPadDieDelay() == 0;
+            default: break;
             }
 
             // Delays per-layer

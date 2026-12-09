@@ -37,15 +37,18 @@ class SCH_NETNAME_VALIDATOR : public NETNAME_VALIDATOR
 public:
     SCH_NETNAME_VALIDATOR( wxString* aVal = nullptr ) :
             NETNAME_VALIDATOR( aVal )
-    { }
+    {
+    }
 
     SCH_NETNAME_VALIDATOR( bool aAllowSpaces ) :
             NETNAME_VALIDATOR( aAllowSpaces )
-    { }
+    {
+    }
 
     SCH_NETNAME_VALIDATOR( const SCH_NETNAME_VALIDATOR& aValidator ) :
             NETNAME_VALIDATOR( aValidator )
-    { }
+    {
+    }
 
     virtual wxObject* Clone() const override { return new SCH_NETNAME_VALIDATOR( *this ); }
 

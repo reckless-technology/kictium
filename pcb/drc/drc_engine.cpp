@@ -73,7 +73,7 @@
 static const wxChar* traceDrcProfile = wxT( "KICAD_DRC_PROFILE" );
 
 
-void drcPrintDebugMessage( int level, const wxString& msg, const char *function, int line )
+void drcPrintDebugMessage( int level, const wxString& msg, const char* function, int line )
 {
     wxString valueStr;
 
@@ -82,7 +82,7 @@ void drcPrintDebugMessage( int level, const wxString& msg, const char *function,
         int setLevel = wxAtoi( valueStr );
 
         if( level <= setLevel )
-            printf( "%-30s:%d | %s\n", function, line, (const char *) msg.c_str() );
+            printf( "%-30s:%d | %s\n", function, line, (const char*) msg.c_str() );
     }
 }
 
@@ -137,9 +137,9 @@ bool DRC_ITEM_SCOPE::Involves( const DRC_ITEM& aViolation ) const
 }
 
 
-DRC_ENGINE::DRC_ENGINE( BOARD* aBoard, BOARD_DESIGN_SETTINGS *aSettings ) :
+DRC_ENGINE::DRC_ENGINE( BOARD* aBoard, BOARD_DESIGN_SETTINGS* aSettings ) :
         UNITS_PROVIDER( pcbIUScale, EDA_UNITS::MM ),
-        m_designSettings ( aSettings ),
+        m_designSettings( aSettings ),
         m_board( aBoard ),
         m_drawingSheet( nullptr ),
         m_schematicNetlist( nullptr ),
@@ -213,11 +213,8 @@ static bool isKeepoutZone( const BOARD_ITEM* aItem, bool aCheckFlags )
 
     if( aCheckFlags )
     {
-        if(    !zone->GetDoNotAllowTracks()
-            && !zone->GetDoNotAllowVias()
-            && !zone->GetDoNotAllowPads()
-            && !zone->GetDoNotAllowZoneFills()
-            && !zone->GetDoNotAllowFootprints() )
+        if( !zone->GetDoNotAllowTracks() && !zone->GetDoNotAllowVias() && !zone->GetDoNotAllowPads()
+            && !zone->GetDoNotAllowZoneFills() && !zone->GetDoNotAllowFootprints() )
         {
             return false;
         }
@@ -267,8 +264,8 @@ void DRC_ENGINE::loadImplicitRules()
 
     // 1) global defaults
 
-    std::shared_ptr<DRC_RULE> rule = createImplicitRule( _( "board setup constraints" ),
-                                                         DRC_IMPLICIT_SOURCE::BOARD_SETUP_CONSTRAINT );
+    std::shared_ptr<DRC_RULE> rule =
+            createImplicitRule( _( "board setup constraints" ), DRC_IMPLICIT_SOURCE::BOARD_SETUP_CONSTRAINT );
 
     DRC_CONSTRAINT widthConstraint( TRACK_WIDTH_CONSTRAINT );
     widthConstraint.Value().SetMin( bds.m_TrackMinWidth );
@@ -337,8 +334,8 @@ void DRC_ENGINE::loadImplicitRules()
 
     // 2a) micro-via specific defaults (new DRC doesn't treat microvias in any special way)
 
-    std::shared_ptr<DRC_RULE> uViaRule = createImplicitRule( _( "board setup constraints micro-via" ),
-                                                             DRC_IMPLICIT_SOURCE::BOARD_SETUP_CONSTRAINT );
+    std::shared_ptr<DRC_RULE> uViaRule =
+            createImplicitRule( _( "board setup constraints micro-via" ), DRC_IMPLICIT_SOURCE::BOARD_SETUP_CONSTRAINT );
 
     uViaRule->m_Condition = new DRC_RULE_CONDITION( wxT( "A.Via_Type == 'Micro'" ) );
 
@@ -352,8 +349,8 @@ void DRC_ENGINE::loadImplicitRules()
 
     // 2b) barcode-specific defaults
 
-    std::shared_ptr<DRC_RULE> barcodeRule = createImplicitRule( _( "barcode visual separation default" ),
-                                                                DRC_IMPLICIT_SOURCE::BARCODE_DEFAULTS );
+    std::shared_ptr<DRC_RULE> barcodeRule =
+            createImplicitRule( _( "barcode visual separation default" ), DRC_IMPLICIT_SOURCE::BARCODE_DEFAULTS );
     DRC_CONSTRAINT barcodeSeparationConstraint( PHYSICAL_CLEARANCE_CONSTRAINT );
     barcodeSeparationConstraint.Value().SetMin( GetIuScale().mmToIU( 1.0 ) );
     barcodeRule->AddConstraint( barcodeSeparationConstraint );
@@ -364,185 +361,184 @@ void DRC_ENGINE::loadImplicitRules()
     std::vector<std::shared_ptr<DRC_RULE>> netclassClearanceRules;
     std::vector<std::shared_ptr<DRC_RULE>> netclassItemSpecificRules;
 
-    auto makeNetclassRules =
-            [&]( const std::shared_ptr<NETCLASS>& nc, bool isDefault [[maybe_unused]] )
+    auto makeNetclassRules = [&]( const std::shared_ptr<NETCLASS>& nc, bool isDefault [[maybe_unused]] )
+    {
+        std::optional<wxString> literal = LIBEVAL::EscapeStringLiteral( nc->GetName() );
+
+        // DRC_TEST_PROVIDER_MISC reports the class, since a rule here cannot be compiled
+        if( !literal )
+            return;
+
+        ncName = *literal;
+
+        if( nc->HasClearance() )
+        {
+            std::shared_ptr<DRC_RULE> netclassRule = std::make_shared<DRC_RULE>();
+            netclassRule->m_Name =
+                    wxString::Format( _( "netclass '%s'" ), nc->GetClearanceParent()->GetHumanReadableName() );
+            netclassRule->SetImplicitSource( DRC_IMPLICIT_SOURCE::NET_CLASS );
+
+            expr = wxString::Format( wxT( "A.hasExactNetclass('%s')" ), ncName );
+            netclassRule->m_Condition = new DRC_RULE_CONDITION( expr );
+            netclassRule->m_ImplicitNetclass = nc->GetName();
+            netclassClearanceRules.push_back( netclassRule );
+
+            DRC_CONSTRAINT constraint( CLEARANCE_CONSTRAINT );
+            constraint.Value().SetMin( nc->GetClearance() );
+            netclassRule->AddConstraint( constraint );
+
             {
-                std::optional<wxString> literal = LIBEVAL::EscapeStringLiteral( nc->GetName() );
+                std::unique_lock<std::shared_mutex> writeLock( m_clearanceCacheMutex );
+                m_netclassClearances[nc->GetName()] = netclassRule.get();
+            }
+        }
 
-                // DRC_TEST_PROVIDER_MISC reports the class, since a rule here cannot be compiled
-                if( !literal )
-                    return;
+        if( nc->HasTrackWidth() )
+        {
+            std::shared_ptr<DRC_RULE> netclassRule = std::make_shared<DRC_RULE>();
+            netclassRule->m_Name =
+                    wxString::Format( _( "netclass '%s'" ), nc->GetTrackWidthParent()->GetHumanReadableName() );
+            netclassRule->SetImplicitSource( DRC_IMPLICIT_SOURCE::NET_CLASS );
 
-                ncName = *literal;
+            expr = wxString::Format( wxT( "A.hasExactNetclass('%s')" ), ncName );
+            netclassRule->m_Condition = new DRC_RULE_CONDITION( expr );
+            netclassRule->m_ImplicitNetclass = nc->GetName();
+            netclassClearanceRules.push_back( netclassRule );
 
-                if( nc->HasClearance() )
-                {
-                    std::shared_ptr<DRC_RULE> netclassRule = std::make_shared<DRC_RULE>();
-                    netclassRule->m_Name = wxString::Format( _( "netclass '%s'" ),
-                                                             nc->GetClearanceParent()->GetHumanReadableName() );
-                    netclassRule->SetImplicitSource( DRC_IMPLICIT_SOURCE::NET_CLASS );
+            DRC_CONSTRAINT constraint( TRACK_WIDTH_CONSTRAINT );
+            constraint.Value().SetMin( bds.m_TrackMinWidth );
+            constraint.Value().SetOpt( nc->GetTrackWidth() );
+            netclassRule->AddConstraint( constraint );
+        }
 
-                    expr = wxString::Format( wxT( "A.hasExactNetclass('%s')" ), ncName );
-                    netclassRule->m_Condition = new DRC_RULE_CONDITION( expr );
-                    netclassRule->m_ImplicitNetclass = nc->GetName();
-                    netclassClearanceRules.push_back( netclassRule );
+        if( nc->HasDiffPairWidth() )
+        {
+            std::shared_ptr<DRC_RULE> netclassRule = std::make_shared<DRC_RULE>();
+            netclassRule->m_Name = wxString::Format( _( "netclass '%s' diff pair" ),
+                                                     nc->GetDiffPairWidthParent()->GetHumanReadableName() );
+            netclassRule->SetImplicitSource( DRC_IMPLICIT_SOURCE::NET_CLASS );
 
-                    DRC_CONSTRAINT constraint( CLEARANCE_CONSTRAINT );
-                    constraint.Value().SetMin( nc->GetClearance() );
-                    netclassRule->AddConstraint( constraint );
+            expr = wxString::Format( wxT( "A.hasExactNetclass('%s') && A.inDiffPair('*')" ), ncName );
+            netclassRule->m_Condition = new DRC_RULE_CONDITION( expr );
+            netclassRule->m_ImplicitNetclass = nc->GetName();
+            netclassItemSpecificRules.push_back( netclassRule );
 
-                    {
-                        std::unique_lock<std::shared_mutex> writeLock( m_clearanceCacheMutex );
-                        m_netclassClearances[nc->GetName()] = netclassRule.get();
-                    }
-                }
+            DRC_CONSTRAINT constraint( TRACK_WIDTH_CONSTRAINT );
+            constraint.Value().SetMin( bds.m_TrackMinWidth );
+            constraint.Value().SetOpt( nc->GetDiffPairWidth() );
+            netclassRule->AddConstraint( constraint );
+        }
 
-                if( nc->HasTrackWidth() )
-                {
-                    std::shared_ptr<DRC_RULE> netclassRule = std::make_shared<DRC_RULE>();
-                    netclassRule->m_Name = wxString::Format( _( "netclass '%s'" ),
-                                                             nc->GetTrackWidthParent()->GetHumanReadableName() );
-                    netclassRule->SetImplicitSource( DRC_IMPLICIT_SOURCE::NET_CLASS );
+        if( nc->HasDiffPairGap() )
+        {
+            std::shared_ptr<DRC_RULE> netclassRule = std::make_shared<DRC_RULE>();
+            netclassRule->m_Name =
+                    wxString::Format( _( "netclass '%s'" ), nc->GetDiffPairGapParent()->GetHumanReadableName() );
+            netclassRule->SetImplicitSource( DRC_IMPLICIT_SOURCE::NET_CLASS );
 
-                    expr = wxString::Format( wxT( "A.hasExactNetclass('%s')" ), ncName );
-                    netclassRule->m_Condition = new DRC_RULE_CONDITION( expr );
-                    netclassRule->m_ImplicitNetclass = nc->GetName();
-                    netclassClearanceRules.push_back( netclassRule );
+            expr = wxString::Format( wxT( "A.hasExactNetclass('%s')" ), ncName );
+            netclassRule->m_Condition = new DRC_RULE_CONDITION( expr );
+            netclassRule->m_ImplicitNetclass = nc->GetName();
+            netclassItemSpecificRules.push_back( netclassRule );
 
-                    DRC_CONSTRAINT constraint( TRACK_WIDTH_CONSTRAINT );
-                    constraint.Value().SetMin( bds.m_TrackMinWidth );
-                    constraint.Value().SetOpt( nc->GetTrackWidth() );
-                    netclassRule->AddConstraint( constraint );
-                }
+            DRC_CONSTRAINT constraint( DIFF_PAIR_GAP_CONSTRAINT );
+            constraint.Value().SetMin( bds.m_MinClearance );
+            constraint.Value().SetOpt( nc->GetDiffPairGap() );
+            netclassRule->AddConstraint( constraint );
 
-                if( nc->HasDiffPairWidth() )
-                {
-                    std::shared_ptr<DRC_RULE> netclassRule = std::make_shared<DRC_RULE>();
-                    netclassRule->m_Name = wxString::Format( _( "netclass '%s' diff pair" ),
-                                                             nc->GetDiffPairWidthParent()->GetHumanReadableName() );
-                    netclassRule->SetImplicitSource( DRC_IMPLICIT_SOURCE::NET_CLASS );
+            // A narrower diffpair gap overrides the netclass min clearance
+            if( nc->HasClearance() && nc->GetDiffPairGap() < nc->GetClearance() )
+            {
+                netclassRule = std::make_shared<DRC_RULE>();
+                netclassRule->m_Name = wxString::Format( _( "netclass '%s' diff pair" ),
+                                                         nc->GetDiffPairGapParent()->GetHumanReadableName() );
+                netclassRule->SetImplicitSource( DRC_IMPLICIT_SOURCE::NET_CLASS );
 
-                    expr = wxString::Format( wxT( "A.hasExactNetclass('%s') && A.inDiffPair('*')" ), ncName );
-                    netclassRule->m_Condition = new DRC_RULE_CONDITION( expr );
-                    netclassRule->m_ImplicitNetclass = nc->GetName();
-                    netclassItemSpecificRules.push_back( netclassRule );
+                expr = wxString::Format( wxT( "A.hasExactNetclass('%s') && AB.isCoupledDiffPair()" ), ncName );
+                netclassRule->m_Condition = new DRC_RULE_CONDITION( expr );
+                netclassRule->m_ImplicitNetclass = nc->GetName();
+                netclassItemSpecificRules.push_back( netclassRule );
 
-                    DRC_CONSTRAINT constraint( TRACK_WIDTH_CONSTRAINT );
-                    constraint.Value().SetMin( bds.m_TrackMinWidth );
-                    constraint.Value().SetOpt( nc->GetDiffPairWidth() );
-                    netclassRule->AddConstraint( constraint );
-                }
+                DRC_CONSTRAINT min_clearanceConstraint( CLEARANCE_CONSTRAINT );
+                min_clearanceConstraint.Value().SetMin( nc->GetDiffPairGap() );
+                netclassRule->AddConstraint( min_clearanceConstraint );
 
-                if( nc->HasDiffPairGap() )
-                {
-                    std::shared_ptr<DRC_RULE> netclassRule = std::make_shared<DRC_RULE>();
-                    netclassRule->m_Name = wxString::Format( _( "netclass '%s'" ),
-                                                             nc->GetDiffPairGapParent()->GetHumanReadableName() );
-                    netclassRule->SetImplicitSource( DRC_IMPLICIT_SOURCE::NET_CLASS );
+                m_hasDiffPairClearanceOverrides = true;
+            }
+        }
 
-                    expr = wxString::Format( wxT( "A.hasExactNetclass('%s')" ), ncName );
-                    netclassRule->m_Condition = new DRC_RULE_CONDITION( expr );
-                    netclassRule->m_ImplicitNetclass = nc->GetName();
-                    netclassItemSpecificRules.push_back( netclassRule );
+        if( nc->HasViaDiameter() )
+        {
+            std::shared_ptr<DRC_RULE> netclassRule = std::make_shared<DRC_RULE>();
+            netclassRule->m_Name =
+                    wxString::Format( _( "netclass '%s'" ), nc->GetViaDiameterParent()->GetHumanReadableName() );
+            netclassRule->SetImplicitSource( DRC_IMPLICIT_SOURCE::NET_CLASS );
 
-                    DRC_CONSTRAINT constraint( DIFF_PAIR_GAP_CONSTRAINT );
-                    constraint.Value().SetMin( bds.m_MinClearance );
-                    constraint.Value().SetOpt( nc->GetDiffPairGap() );
-                    netclassRule->AddConstraint( constraint );
+            expr = wxString::Format( wxT( "A.hasExactNetclass('%s') && A.Via_Type != 'Micro'" ), ncName );
+            netclassRule->m_Condition = new DRC_RULE_CONDITION( expr );
+            netclassRule->m_ImplicitNetclass = nc->GetName();
+            netclassItemSpecificRules.push_back( netclassRule );
 
-                    // A narrower diffpair gap overrides the netclass min clearance
-                    if( nc->HasClearance() && nc->GetDiffPairGap() < nc->GetClearance() )
-                    {
-                        netclassRule = std::make_shared<DRC_RULE>();
-                        netclassRule->m_Name = wxString::Format( _( "netclass '%s' diff pair" ),
-                                                                 nc->GetDiffPairGapParent()->GetHumanReadableName() );
-                        netclassRule->SetImplicitSource( DRC_IMPLICIT_SOURCE::NET_CLASS );
+            DRC_CONSTRAINT constraint( VIA_DIAMETER_CONSTRAINT );
+            constraint.Value().SetMin( bds.m_ViasMinSize );
+            constraint.Value().SetOpt( nc->GetViaDiameter() );
+            netclassRule->AddConstraint( constraint );
+        }
 
-                        expr = wxString::Format( wxT( "A.hasExactNetclass('%s') && AB.isCoupledDiffPair()" ), ncName );
-                        netclassRule->m_Condition = new DRC_RULE_CONDITION( expr );
-                        netclassRule->m_ImplicitNetclass = nc->GetName();
-                        netclassItemSpecificRules.push_back( netclassRule );
+        if( nc->HasViaDrill() )
+        {
+            std::shared_ptr<DRC_RULE> netclassRule = std::make_shared<DRC_RULE>();
+            netclassRule->m_Name =
+                    wxString::Format( _( "netclass '%s'" ), nc->GetViaDrillParent()->GetHumanReadableName() );
+            netclassRule->SetImplicitSource( DRC_IMPLICIT_SOURCE::NET_CLASS );
 
-                        DRC_CONSTRAINT min_clearanceConstraint( CLEARANCE_CONSTRAINT );
-                        min_clearanceConstraint.Value().SetMin( nc->GetDiffPairGap() );
-                        netclassRule->AddConstraint( min_clearanceConstraint );
+            expr = wxString::Format( wxT( "A.hasExactNetclass('%s') && A.Via_Type != 'Micro'" ), ncName );
+            netclassRule->m_Condition = new DRC_RULE_CONDITION( expr );
+            netclassRule->m_ImplicitNetclass = nc->GetName();
+            netclassItemSpecificRules.push_back( netclassRule );
 
-                        m_hasDiffPairClearanceOverrides = true;
-                    }
-                }
+            DRC_CONSTRAINT constraint( HOLE_SIZE_CONSTRAINT );
+            constraint.Value().SetMin( bds.m_MinThroughDrill );
+            constraint.Value().SetOpt( nc->GetViaDrill() );
+            netclassRule->AddConstraint( constraint );
+        }
 
-                if( nc->HasViaDiameter() )
-                {
-                    std::shared_ptr<DRC_RULE> netclassRule = std::make_shared<DRC_RULE>();
-                    netclassRule->m_Name = wxString::Format( _( "netclass '%s'" ),
-                                                             nc->GetViaDiameterParent()->GetHumanReadableName() );
-                    netclassRule->SetImplicitSource( DRC_IMPLICIT_SOURCE::NET_CLASS );
+        if( nc->HasuViaDiameter() )
+        {
+            std::shared_ptr<DRC_RULE> netclassRule = std::make_shared<DRC_RULE>();
+            netclassRule->m_Name =
+                    wxString::Format( _( "netclass '%s' uvia" ), nc->GetuViaDiameterParent()->GetHumanReadableName() );
+            netclassRule->SetImplicitSource( DRC_IMPLICIT_SOURCE::NET_CLASS );
 
-                    expr = wxString::Format( wxT( "A.hasExactNetclass('%s') && A.Via_Type != 'Micro'" ), ncName );
-                    netclassRule->m_Condition = new DRC_RULE_CONDITION( expr );
-                    netclassRule->m_ImplicitNetclass = nc->GetName();
-                    netclassItemSpecificRules.push_back( netclassRule );
+            expr = wxString::Format( wxT( "A.hasExactNetclass('%s') && A.Via_Type == 'Micro'" ), ncName );
+            netclassRule->m_Condition = new DRC_RULE_CONDITION( expr );
+            netclassRule->m_ImplicitNetclass = nc->GetName();
+            netclassItemSpecificRules.push_back( netclassRule );
 
-                    DRC_CONSTRAINT constraint( VIA_DIAMETER_CONSTRAINT );
-                    constraint.Value().SetMin( bds.m_ViasMinSize );
-                    constraint.Value().SetOpt( nc->GetViaDiameter() );
-                    netclassRule->AddConstraint( constraint );
-                }
+            DRC_CONSTRAINT constraint( VIA_DIAMETER_CONSTRAINT );
+            constraint.Value().SetMin( bds.m_MicroViasMinSize );
+            constraint.Value().SetOpt( nc->GetuViaDiameter() );
+            netclassRule->AddConstraint( constraint );
+        }
 
-                if( nc->HasViaDrill() )
-                {
-                    std::shared_ptr<DRC_RULE> netclassRule = std::make_shared<DRC_RULE>();
-                    netclassRule->m_Name = wxString::Format( _( "netclass '%s'" ),
-                                                             nc->GetViaDrillParent()->GetHumanReadableName() );
-                    netclassRule->SetImplicitSource( DRC_IMPLICIT_SOURCE::NET_CLASS );
+        if( nc->HasuViaDrill() )
+        {
+            std::shared_ptr<DRC_RULE> netclassRule = std::make_shared<DRC_RULE>();
+            netclassRule->m_Name =
+                    wxString::Format( _( "netclass '%s' uvia" ), nc->GetuViaDrillParent()->GetHumanReadableName() );
+            netclassRule->SetImplicitSource( DRC_IMPLICIT_SOURCE::NET_CLASS );
 
-                    expr = wxString::Format( wxT( "A.hasExactNetclass('%s') && A.Via_Type != 'Micro'" ), ncName );
-                    netclassRule->m_Condition = new DRC_RULE_CONDITION( expr );
-                    netclassRule->m_ImplicitNetclass = nc->GetName();
-                    netclassItemSpecificRules.push_back( netclassRule );
+            expr = wxString::Format( wxT( "A.hasExactNetclass('%s') && A.Via_Type == 'Micro'" ), ncName );
+            netclassRule->m_Condition = new DRC_RULE_CONDITION( expr );
+            netclassRule->m_ImplicitNetclass = nc->GetName();
+            netclassItemSpecificRules.push_back( netclassRule );
 
-                    DRC_CONSTRAINT constraint( HOLE_SIZE_CONSTRAINT );
-                    constraint.Value().SetMin( bds.m_MinThroughDrill );
-                    constraint.Value().SetOpt( nc->GetViaDrill() );
-                    netclassRule->AddConstraint( constraint );
-                }
-
-                if( nc->HasuViaDiameter() )
-                {
-                    std::shared_ptr<DRC_RULE> netclassRule = std::make_shared<DRC_RULE>();
-                    netclassRule->m_Name = wxString::Format( _( "netclass '%s' uvia" ),
-                                                             nc->GetuViaDiameterParent()->GetHumanReadableName() );
-                    netclassRule->SetImplicitSource( DRC_IMPLICIT_SOURCE::NET_CLASS );
-
-                    expr = wxString::Format( wxT( "A.hasExactNetclass('%s') && A.Via_Type == 'Micro'" ), ncName );
-                    netclassRule->m_Condition = new DRC_RULE_CONDITION( expr );
-                    netclassRule->m_ImplicitNetclass = nc->GetName();
-                    netclassItemSpecificRules.push_back( netclassRule );
-
-                    DRC_CONSTRAINT constraint( VIA_DIAMETER_CONSTRAINT );
-                    constraint.Value().SetMin( bds.m_MicroViasMinSize );
-                    constraint.Value().SetOpt( nc->GetuViaDiameter() );
-                    netclassRule->AddConstraint( constraint );
-                }
-
-                if( nc->HasuViaDrill() )
-                {
-                    std::shared_ptr<DRC_RULE> netclassRule = std::make_shared<DRC_RULE>();
-                    netclassRule->m_Name = wxString::Format( _( "netclass '%s' uvia" ),
-                                                             nc->GetuViaDrillParent()->GetHumanReadableName() );
-                    netclassRule->SetImplicitSource( DRC_IMPLICIT_SOURCE::NET_CLASS );
-
-                    expr = wxString::Format( wxT( "A.hasExactNetclass('%s') && A.Via_Type == 'Micro'" ), ncName );
-                    netclassRule->m_Condition = new DRC_RULE_CONDITION( expr );
-                    netclassRule->m_ImplicitNetclass = nc->GetName();
-                    netclassItemSpecificRules.push_back( netclassRule );
-
-                    DRC_CONSTRAINT constraint( HOLE_SIZE_CONSTRAINT );
-                    constraint.Value().SetMin( bds.m_MicroViasMinDrill );
-                    constraint.Value().SetOpt( nc->GetuViaDrill() );
-                    netclassRule->AddConstraint( constraint );
-                }
-            };
+            DRC_CONSTRAINT constraint( HOLE_SIZE_CONSTRAINT );
+            constraint.Value().SetMin( bds.m_MicroViasMinDrill );
+            constraint.Value().SetOpt( nc->GetuViaDrill() );
+            netclassRule->AddConstraint( constraint );
+        }
+    };
 
     m_board->SynchronizeNetsAndNetClasses( false );
     makeNetclassRules( bds.m_NetSettings->GetDefaultNetclass(), true );
@@ -571,95 +567,90 @@ void DRC_ENGINE::loadImplicitRules()
         addRule( ncRule );
 
     // 4) tuning profile rules
-    auto addTuningSingleRule =
-            [&]( const DELAY_PROFILE_TRACK_PROPAGATION_ENTRY& aLayerEntry, const wxString& aProfileName,
-                 const wxString& aNetclassName )
-            {
-                if( aLayerEntry.GetWidth() <= 0 )
-                    return;
+    auto addTuningSingleRule = [&]( const DELAY_PROFILE_TRACK_PROPAGATION_ENTRY& aLayerEntry,
+                                    const wxString& aProfileName, const wxString& aNetclassName )
+    {
+        if( aLayerEntry.GetWidth() <= 0 )
+            return;
 
-                std::shared_ptr<DRC_RULE> tuningRule = std::make_shared<DRC_RULE>();
-                tuningRule->m_Severity = bds.m_DRCSeverities[DRCE_TUNING_PROFILE_IMPLICIT_RULES];
-                tuningRule->m_Name = wxString::Format( _( "tuning profile '%s'" ), aProfileName );
-                tuningRule->SetImplicitSource( DRC_IMPLICIT_SOURCE::TUNING_PROFILE );
+        std::shared_ptr<DRC_RULE> tuningRule = std::make_shared<DRC_RULE>();
+        tuningRule->m_Severity = bds.m_DRCSeverities[DRCE_TUNING_PROFILE_IMPLICIT_RULES];
+        tuningRule->m_Name = wxString::Format( _( "tuning profile '%s'" ), aProfileName );
+        tuningRule->SetImplicitSource( DRC_IMPLICIT_SOURCE::TUNING_PROFILE );
 
-                expr = wxString::Format( wxT( "A.hasExactNetclass('%s') && A.Layer == '%s'" ),
-                                         aNetclassName,
-                                         LSET::Name( aLayerEntry.GetSignalLayer() ) );
-                tuningRule->m_Condition = new DRC_RULE_CONDITION( expr );
+        expr = wxString::Format( wxT( "A.hasExactNetclass('%s') && A.Layer == '%s'" ), aNetclassName,
+                                 LSET::Name( aLayerEntry.GetSignalLayer() ) );
+        tuningRule->m_Condition = new DRC_RULE_CONDITION( expr );
 
-                DRC_CONSTRAINT constraint( TRACK_WIDTH_CONSTRAINT );
-                constraint.Value().SetMin( std::max( bds.m_TrackMinWidth, aLayerEntry.GetWidth() ) );
-                constraint.Value().SetOpt( aLayerEntry.GetWidth() );
-                constraint.Value().SetMax( aLayerEntry.GetWidth() );
-                tuningRule->AddConstraint( constraint );
+        DRC_CONSTRAINT constraint( TRACK_WIDTH_CONSTRAINT );
+        constraint.Value().SetMin( std::max( bds.m_TrackMinWidth, aLayerEntry.GetWidth() ) );
+        constraint.Value().SetOpt( aLayerEntry.GetWidth() );
+        constraint.Value().SetMax( aLayerEntry.GetWidth() );
+        tuningRule->AddConstraint( constraint );
 
-                addRule( tuningRule );
-            };
+        addRule( tuningRule );
+    };
 
-    auto addTuningDifferentialRules =
-            [&]( const DELAY_PROFILE_TRACK_PROPAGATION_ENTRY& aLayerEntry, const wxString& aProfileName,
-                 const NETCLASS* aNetclass, const wxString& aNetclassName )
-            {
-                if( aLayerEntry.GetWidth() <= 0 || aLayerEntry.GetDiffPairGap() <= 0 )
-                    return;
+    auto addTuningDifferentialRules = [&]( const DELAY_PROFILE_TRACK_PROPAGATION_ENTRY& aLayerEntry,
+                                           const wxString& aProfileName, const NETCLASS* aNetclass,
+                                           const wxString& aNetclassName )
+    {
+        if( aLayerEntry.GetWidth() <= 0 || aLayerEntry.GetDiffPairGap() <= 0 )
+            return;
 
-                std::shared_ptr<DRC_RULE> tuningRule = std::make_shared<DRC_RULE>();
-                tuningRule->m_Severity = bds.m_DRCSeverities[DRCE_TUNING_PROFILE_IMPLICIT_RULES];
-                tuningRule->m_Name = wxString::Format( _( "tuning profile '%s'" ), aProfileName );
-                tuningRule->SetImplicitSource( DRC_IMPLICIT_SOURCE::TUNING_PROFILE );
+        std::shared_ptr<DRC_RULE> tuningRule = std::make_shared<DRC_RULE>();
+        tuningRule->m_Severity = bds.m_DRCSeverities[DRCE_TUNING_PROFILE_IMPLICIT_RULES];
+        tuningRule->m_Name = wxString::Format( _( "tuning profile '%s'" ), aProfileName );
+        tuningRule->SetImplicitSource( DRC_IMPLICIT_SOURCE::TUNING_PROFILE );
 
-                expr = wxString::Format( wxT( "A.hasExactNetclass('%s') && A.Layer == '%s' && A.inDiffPair('*')" ),
-                                         aNetclassName,
-                                         LSET::Name( aLayerEntry.GetSignalLayer() ) );
-                tuningRule->m_Condition = new DRC_RULE_CONDITION( expr );
+        expr = wxString::Format( wxT( "A.hasExactNetclass('%s') && A.Layer == '%s' && A.inDiffPair('*')" ),
+                                 aNetclassName, LSET::Name( aLayerEntry.GetSignalLayer() ) );
+        tuningRule->m_Condition = new DRC_RULE_CONDITION( expr );
 
-                DRC_CONSTRAINT constraint( TRACK_WIDTH_CONSTRAINT );
-                constraint.Value().SetMin( std::max( bds.m_TrackMinWidth, aLayerEntry.GetWidth() ) );
-                constraint.Value().SetOpt( aLayerEntry.GetWidth() );
-                constraint.Value().SetMax( aLayerEntry.GetWidth() );
-                tuningRule->AddConstraint( constraint );
+        DRC_CONSTRAINT constraint( TRACK_WIDTH_CONSTRAINT );
+        constraint.Value().SetMin( std::max( bds.m_TrackMinWidth, aLayerEntry.GetWidth() ) );
+        constraint.Value().SetOpt( aLayerEntry.GetWidth() );
+        constraint.Value().SetMax( aLayerEntry.GetWidth() );
+        tuningRule->AddConstraint( constraint );
 
-                addRule( tuningRule );
+        addRule( tuningRule );
 
-                std::shared_ptr<DRC_RULE> tuningRule2 = std::make_shared<DRC_RULE>();
-                tuningRule2->m_Severity = bds.m_DRCSeverities[DRCE_TUNING_PROFILE_IMPLICIT_RULES];
-                tuningRule2->m_Name = wxString::Format( _( "tuning profile '%s'" ), aProfileName );
-                tuningRule2->SetImplicitSource( DRC_IMPLICIT_SOURCE::TUNING_PROFILE );
+        std::shared_ptr<DRC_RULE> tuningRule2 = std::make_shared<DRC_RULE>();
+        tuningRule2->m_Severity = bds.m_DRCSeverities[DRCE_TUNING_PROFILE_IMPLICIT_RULES];
+        tuningRule2->m_Name = wxString::Format( _( "tuning profile '%s'" ), aProfileName );
+        tuningRule2->SetImplicitSource( DRC_IMPLICIT_SOURCE::TUNING_PROFILE );
 
-                expr2 = wxString::Format( wxT( "A.hasExactNetclass('%s') && A.Layer == '%s' && A.inDiffPair('*')" ),
-                                          aNetclassName,
-                                          LSET::Name( aLayerEntry.GetSignalLayer() ) );
-                tuningRule2->m_Condition = new DRC_RULE_CONDITION( expr2 );
+        expr2 = wxString::Format( wxT( "A.hasExactNetclass('%s') && A.Layer == '%s' && A.inDiffPair('*')" ),
+                                  aNetclassName, LSET::Name( aLayerEntry.GetSignalLayer() ) );
+        tuningRule2->m_Condition = new DRC_RULE_CONDITION( expr2 );
 
-                DRC_CONSTRAINT constraint2( DIFF_PAIR_GAP_CONSTRAINT );
-                constraint2.Value().SetMin( std::max( bds.m_MinClearance, aLayerEntry.GetDiffPairGap() ) );
-                constraint2.Value().SetOpt( aLayerEntry.GetDiffPairGap() );
-                constraint2.Value().SetMax( aLayerEntry.GetDiffPairGap() );
-                tuningRule2->AddConstraint( constraint2 );
+        DRC_CONSTRAINT constraint2( DIFF_PAIR_GAP_CONSTRAINT );
+        constraint2.Value().SetMin( std::max( bds.m_MinClearance, aLayerEntry.GetDiffPairGap() ) );
+        constraint2.Value().SetOpt( aLayerEntry.GetDiffPairGap() );
+        constraint2.Value().SetMax( aLayerEntry.GetDiffPairGap() );
+        tuningRule2->AddConstraint( constraint2 );
 
-                addRule( tuningRule2 );
+        addRule( tuningRule2 );
 
-                // A narrower diffpair gap overrides the netclass min clearance
-                if( aNetclass->HasClearance() && aLayerEntry.GetDiffPairGap() < aNetclass->GetClearance() )
-                {
-                    std::shared_ptr<DRC_RULE> diffPairClearanceRule = std::make_shared<DRC_RULE>();
-                    diffPairClearanceRule->m_Severity = bds.m_DRCSeverities[DRCE_TUNING_PROFILE_IMPLICIT_RULES];
-                    diffPairClearanceRule->m_Name = wxString::Format( _( "tuning profile '%s'" ), aProfileName );
-                    diffPairClearanceRule->SetImplicitSource( DRC_IMPLICIT_SOURCE::TUNING_PROFILE );
+        // A narrower diffpair gap overrides the netclass min clearance
+        if( aNetclass->HasClearance() && aLayerEntry.GetDiffPairGap() < aNetclass->GetClearance() )
+        {
+            std::shared_ptr<DRC_RULE> diffPairClearanceRule = std::make_shared<DRC_RULE>();
+            diffPairClearanceRule->m_Severity = bds.m_DRCSeverities[DRCE_TUNING_PROFILE_IMPLICIT_RULES];
+            diffPairClearanceRule->m_Name = wxString::Format( _( "tuning profile '%s'" ), aProfileName );
+            diffPairClearanceRule->SetImplicitSource( DRC_IMPLICIT_SOURCE::TUNING_PROFILE );
 
-                    expr = wxString::Format(
-                            wxT( "A.hasExactNetclass('%s') && A.Layer == '%s' && AB.isCoupledDiffPair()" ),
-                            aNetclassName, LSET::Name( aLayerEntry.GetSignalLayer() ) );
-                    diffPairClearanceRule->m_Condition = new DRC_RULE_CONDITION( expr );
+            expr = wxString::Format( wxT( "A.hasExactNetclass('%s') && A.Layer == '%s' && AB.isCoupledDiffPair()" ),
+                                     aNetclassName, LSET::Name( aLayerEntry.GetSignalLayer() ) );
+            diffPairClearanceRule->m_Condition = new DRC_RULE_CONDITION( expr );
 
-                    DRC_CONSTRAINT min_clearanceConstraint( CLEARANCE_CONSTRAINT );
-                    min_clearanceConstraint.Value().SetMin( aLayerEntry.GetDiffPairGap() );
-                    diffPairClearanceRule->AddConstraint( min_clearanceConstraint );
+            DRC_CONSTRAINT min_clearanceConstraint( CLEARANCE_CONSTRAINT );
+            min_clearanceConstraint.Value().SetMin( aLayerEntry.GetDiffPairGap() );
+            diffPairClearanceRule->AddConstraint( min_clearanceConstraint );
 
-                    addRule( diffPairClearanceRule );
-                }
-            };
+            addRule( diffPairClearanceRule );
+        }
+    };
 
     if( PROJECT* project = m_board->GetProject() )
     {
@@ -667,26 +658,26 @@ void DRC_ENGINE::loadImplicitRules()
 
         auto addNetclassTuningProfileRules =
                 [&tuningParams, &addTuningSingleRule, &addTuningDifferentialRules]( NETCLASS* aNetclass )
+        {
+            std::optional<wxString> literal = LIBEVAL::EscapeStringLiteral( aNetclass->GetName() );
+
+            if( aNetclass->HasTuningProfile() && literal )
+            {
+                const wxString        delayProfileName = aNetclass->GetTuningProfile();
+                const TUNING_PROFILE& profile = tuningParams->GetTuningProfile( delayProfileName );
+
+                for( const DELAY_PROFILE_TRACK_PROPAGATION_ENTRY& entry : profile.m_TrackPropagationEntries )
                 {
-                    std::optional<wxString> literal = LIBEVAL::EscapeStringLiteral( aNetclass->GetName() );
+                    if( entry.GetWidth() <= 0 )
+                        continue;
 
-                    if( aNetclass->HasTuningProfile() && literal )
-                    {
-                        const wxString        delayProfileName = aNetclass->GetTuningProfile();
-                        const TUNING_PROFILE& profile = tuningParams->GetTuningProfile( delayProfileName );
-
-                        for( const DELAY_PROFILE_TRACK_PROPAGATION_ENTRY& entry : profile.m_TrackPropagationEntries )
-                        {
-                            if( entry.GetWidth() <= 0 )
-                                continue;
-
-                            if( profile.m_Type == TUNING_PROFILE::PROFILE_TYPE::SINGLE )
-                                addTuningSingleRule( entry, delayProfileName, *literal );
-                            else
-                                addTuningDifferentialRules( entry, delayProfileName, aNetclass, *literal );
-                        }
-                    }
-                };
+                    if( profile.m_Type == TUNING_PROFILE::PROFILE_TYPE::SINGLE )
+                        addTuningSingleRule( entry, delayProfileName, *literal );
+                    else
+                        addTuningDifferentialRules( entry, delayProfileName, aNetclass, *literal );
+                }
+            }
+        };
 
         addNetclassTuningProfileRules( bds.m_NetSettings->GetDefaultNetclass().get() );
 
@@ -698,69 +689,67 @@ void DRC_ENGINE::loadImplicitRules()
     }
 
     // 5) keepout area rules
-    auto addKeepoutZoneRule =
-            [&]( ZONE* zone, FOOTPRINT* parentFP )
+    auto addKeepoutZoneRule = [&]( ZONE* zone, FOOTPRINT* parentFP )
+    {
+        const wxString& name = zone->GetZoneName();
+
+        if( name.IsEmpty() )
+        {
+            if( parentFP )
             {
-                const wxString& name = zone->GetZoneName();
+                rule = createImplicitRule(
+                        wxString::Format( _( "keepout area of %s" ), DescribeRef( parentFP->GetReference() ) ),
+                        DRC_IMPLICIT_SOURCE::KEEPOUT );
+            }
+            else
+            {
+                rule = createImplicitRule( _( "keepout area" ), DRC_IMPLICIT_SOURCE::KEEPOUT );
+            }
+        }
+        else
+        {
+            if( parentFP )
+            {
+                rule = createImplicitRule( wxString::Format( _( "keepout area '%s' of %s" ), name,
+                                                             DescribeRef( parentFP->GetReference() ) ),
+                                           DRC_IMPLICIT_SOURCE::KEEPOUT );
+            }
+            else
+            {
+                rule = createImplicitRule( wxString::Format( _( "keepout area '%s'" ), name ),
+                                           DRC_IMPLICIT_SOURCE::KEEPOUT );
+            }
+        }
 
-                if( name.IsEmpty() )
-                {
-                    if( parentFP )
-                    {
-                        rule = createImplicitRule(
-                                wxString::Format( _( "keepout area of %s" ), DescribeRef( parentFP->GetReference() ) ),
-                                DRC_IMPLICIT_SOURCE::KEEPOUT );
-                    }
-                    else
-                    {
-                        rule = createImplicitRule( _( "keepout area" ), DRC_IMPLICIT_SOURCE::KEEPOUT );
-                    }
+        rule->m_ImplicitItemId = zone->m_Uuid;
+        rule->m_ImplicitItem = zone;
 
-                }
-                else
-                {
-                    if( parentFP )
-                    {
-                        rule = createImplicitRule( wxString::Format( _( "keepout area '%s' of %s" ), name,
-                                                                     DescribeRef( parentFP->GetReference() ) ),
-                                                   DRC_IMPLICIT_SOURCE::KEEPOUT );
-                    }
-                    else
-                    {
-                        rule = createImplicitRule( wxString::Format( _( "keepout area '%s'" ), name ),
-                                                   DRC_IMPLICIT_SOURCE::KEEPOUT );
-                    }
-                }
+        rule->m_Condition = new DRC_RULE_CONDITION(
+                wxString::Format( wxT( "A.intersectsKeepout('%s')" ), zone->m_Uuid.AsString() ) );
 
-                rule->m_ImplicitItemId = zone->m_Uuid;
-                rule->m_ImplicitItem = zone;
+        rule->m_LayerCondition = zone->GetLayerSet();
 
-                rule->m_Condition = new DRC_RULE_CONDITION( wxString::Format( wxT( "A.intersectsKeepout('%s')" ),
-                                                                              zone->m_Uuid.AsString() ) );
+        int disallowFlags = 0;
 
-                rule->m_LayerCondition = zone->GetLayerSet();
+        if( zone->GetDoNotAllowTracks() )
+            disallowFlags |= DRC_DISALLOW_TRACKS;
 
-                int disallowFlags = 0;
+        if( zone->GetDoNotAllowVias() )
+            disallowFlags |= DRC_DISALLOW_VIAS;
 
-                if( zone->GetDoNotAllowTracks() )
-                    disallowFlags |= DRC_DISALLOW_TRACKS;
+        if( zone->GetDoNotAllowPads() )
+            disallowFlags |= DRC_DISALLOW_PADS;
 
-                if( zone->GetDoNotAllowVias() )
-                    disallowFlags |= DRC_DISALLOW_VIAS;
+        if( zone->GetDoNotAllowZoneFills() )
+            disallowFlags |= DRC_DISALLOW_ZONES;
 
-                if( zone->GetDoNotAllowPads() )
-                    disallowFlags |= DRC_DISALLOW_PADS;
+        if( zone->GetDoNotAllowFootprints() )
+            disallowFlags |= DRC_DISALLOW_FOOTPRINTS;
 
-                if( zone->GetDoNotAllowZoneFills() )
-                    disallowFlags |= DRC_DISALLOW_ZONES;
-
-                if( zone->GetDoNotAllowFootprints() )
-                    disallowFlags |= DRC_DISALLOW_FOOTPRINTS;
-
-                DRC_CONSTRAINT disallowConstraint( DISALLOW_CONSTRAINT );
-                disallowConstraint.m_DisallowFlags = disallowFlags;
-                rule->AddConstraint( disallowConstraint );
-            };
+        DRC_CONSTRAINT disallowConstraint( DISALLOW_CONSTRAINT );
+        disallowConstraint.m_DisallowFlags = disallowFlags;
+        rule->AddConstraint( disallowConstraint );
+    };
 
     for( ZONE* zone : m_board->Zones() )
     {
@@ -787,17 +776,16 @@ void DRC_ENGINE::loadRules( const wxFileName& aPath )
 
         if( FILE* fp = wxFopen( aPath.GetFullPath(), wxT( "rt" ) ) )
         {
-            FILE_LINE_READER lineReader( fp, aPath.GetFullPath() );  // Will close rules file
+            FILE_LINE_READER lineReader( fp, aPath.GetFullPath() ); // Will close rules file
             wxString         rulesText;
 
-            std::function<bool( wxString* )> resolver =
-                    [&]( wxString* token ) -> bool
-                    {
-                        if( IsComponentClassSelector( *token ) )
-                            return false;
+            std::function<bool( wxString* )> resolver = [&]( wxString* token ) -> bool
+            {
+                if( IsComponentClassSelector( *token ) )
+                    return false;
 
-                        return m_board->ResolveTextVar( token, 0 );
-                    };
+                return m_board->ResolveTextVar( token, 0 );
+            };
 
             while( char* line = lineReader.ReadLine() )
             {
@@ -855,11 +843,12 @@ void DRC_ENGINE::compileRules()
         }
 
         if( error_semaphore.HasMessageOfSeverity( RPT_SEVERITY_ERROR ) )
-            THROW_PARSE_ERROR( wxT( "Parse error" ), rule->m_Name, TO_UTF8( rule->m_Condition->GetExpression() ), 0, 0 );
+            THROW_PARSE_ERROR( wxT( "Parse error" ), rule->m_Name, TO_UTF8( rule->m_Condition->GetExpression() ), 0,
+                               0 );
 
         for( const DRC_CONSTRAINT& constraint : rule->m_Constraints )
         {
-            auto& ruleVec = m_constraintMap[ constraint.m_Type ];
+            auto& ruleVec = m_constraintMap[constraint.m_Type];
 
             if( !ruleVec )
                 ruleVec = new std::vector<DRC_ENGINE_CONSTRAINT*>();
@@ -871,8 +860,8 @@ void DRC_ENGINE::compileRules()
             engineConstraint->constraint = constraint;
             engineConstraint->parentRule = rule;
 
-            if( rule->IsImplicit() && constraint.m_Type == DISALLOW_CONSTRAINT
-                && rule->m_ImplicitItem && rule->m_ImplicitItem->Type() == PCB_ZONE_T )
+            if( rule->IsImplicit() && constraint.m_Type == DISALLOW_CONSTRAINT && rule->m_ImplicitItem
+                && rule->m_ImplicitItem->Type() == PCB_ZONE_T )
             {
                 // Duplicate zone UUIDs make an item-by-id lookup return the wrong same-UUID
                 // zone and defeat self-exclusion, so use the rule's own zone pointer
@@ -911,9 +900,7 @@ void DRC_ENGINE::compileRules()
                 if( constraintType == CLEARANCE_CONSTRAINT )
                     m_hasExplicitClearanceRules = true;
 
-                if( !m_hasGeometryDependentRules
-                    && c->condition
-                    && c->condition->HasGeometryDependentFunctions() )
+                if( !m_hasGeometryDependentRules && c->condition && c->condition->HasGeometryDependentFunctions() )
                 {
                     m_hasGeometryDependentRules = true;
                 }
@@ -1056,9 +1043,9 @@ void DRC_ENGINE::InitEngine( const wxFileName& aRulePath )
     m_hasDiffPairClearanceOverrides = false;
     m_explicitConstraints.clear();
 
-    m_board->IncrementTimeStamp();  // Clear board-level caches
+    m_board->IncrementTimeStamp(); // Clear board-level caches
 
-    try         // attempt to load full set of rules (implicit + user rules)
+    try // attempt to load full set of rules (implicit + user rules)
     {
         loadImplicitRules();
         loadRules( aRulePath );
@@ -1068,7 +1055,7 @@ void DRC_ENGINE::InitEngine( const wxFileName& aRulePath )
     {
         m_rules.clear();
 
-        try     // try again with just our implicit rules
+        try // try again with just our implicit rules
         {
             loadImplicitRules();
             compileRules();
@@ -1088,7 +1075,8 @@ void DRC_ENGINE::InitEngine( const wxFileName& aRulePath )
 }
 
 
-void DRC_ENGINE::RunTests( EDA_UNITS aUnits, bool aReportAllTrackErrors, bool aTestFootprints, BOARD_COMMIT* aCommit [[maybe_unused]] )
+void DRC_ENGINE::RunTests( EDA_UNITS aUnits, bool aReportAllTrackErrors, bool aTestFootprints,
+                           BOARD_COMMIT* aCommit [[maybe_unused]] )
 {
     PROF_TIMER timer;
 
@@ -1146,7 +1134,7 @@ void DRC_ENGINE::resetErrorLimits()
     for( int ii = DRCE_FIRST; ii <= DRCE_LAST; ++ii )
     {
         if( m_designSettings->Ignore( ii ) || ( m_onlyCodes && !m_onlyCodes->contains( ii ) ) )
-            m_errorLimits[ ii ] = 0;
+            m_errorLimits[ii] = 0;
         else if( ii == DRCE_CLEARANCE || ii == DRCE_UNCONNECTED_ITEMS )
             m_errorLimits[ii] = m_violationLimit.value_or( EXTENDED_ERROR_LIMIT );
         else
@@ -1262,7 +1250,13 @@ void DRC_ENGINE::runScopedProviders( EDA_UNITS aUnits, const std::vector<BOARD_I
 }
 
 
-#define REPORT( s ) { if( aReporter ) { aReporter->Report( s ); } }
+#define REPORT( s )                                                                                                    \
+    {                                                                                                                  \
+        if( aReporter )                                                                                                \
+        {                                                                                                              \
+            aReporter->Report( s );                                                                                    \
+        }                                                                                                              \
+    }
 
 DRC_CONSTRAINT DRC_ENGINE::EvalZoneConnection( const BOARD_ITEM* a, const BOARD_ITEM* b, PCB_LAYER_ID aLayer,
                                                REPORTER* aReporter )
@@ -1314,14 +1308,12 @@ DRC_CONSTRAINT DRC_ENGINE::EvalRules( DRC_CONSTRAINT_T aConstraintType, const BO
     bool a_is_non_copper = a && ( !a->IsOnCopperLayer() || isKeepoutZone( a, false ) );
     bool b_is_non_copper = b && ( !b->IsOnCopperLayer() || isKeepoutZone( b, false ) );
 
-    const PAD*       pad  = nullptr;
+    const PAD*       pad = nullptr;
     const ZONE*      zone = nullptr;
     const FOOTPRINT* parentFootprint = nullptr;
 
-    if(    aConstraintType == ZONE_CONNECTION_CONSTRAINT
-        || aConstraintType == THERMAL_RELIEF_GAP_CONSTRAINT
-        || aConstraintType == THERMAL_SPOKE_WIDTH_CONSTRAINT
-        || aConstraintType == SOLDER_MASK_EXPANSION_CONSTRAINT
+    if( aConstraintType == ZONE_CONNECTION_CONSTRAINT || aConstraintType == THERMAL_RELIEF_GAP_CONSTRAINT
+        || aConstraintType == THERMAL_SPOKE_WIDTH_CONSTRAINT || aConstraintType == SOLDER_MASK_EXPANSION_CONSTRAINT
         || aConstraintType == SOLDER_PASTE_ABS_MARGIN_CONSTRAINT
         || aConstraintType == SOLDER_PASTE_REL_MARGIN_CONSTRAINT )
     {
@@ -1342,85 +1334,83 @@ DRC_CONSTRAINT DRC_ENGINE::EvalRules( DRC_CONSTRAINT_T aConstraintType, const BO
     DRC_CONSTRAINT constraint;
     constraint.m_Type = aConstraintType;
 
-    auto applyConstraint =
-            [&]( const DRC_ENGINE_CONSTRAINT* c )
-            {
-                DRC_RULE* rule = c->constraint.GetParentRule();
-                DRC_RULE* minRule = constraint.GetMinRule();
-                DRC_RULE* optRule = constraint.GetOptRule();
-                DRC_RULE* maxRule = constraint.GetMaxRule();
+    auto applyConstraint = [&]( const DRC_ENGINE_CONSTRAINT* c )
+    {
+        DRC_RULE* rule = c->constraint.GetParentRule();
+        DRC_RULE* minRule = constraint.GetMinRule();
+        DRC_RULE* optRule = constraint.GetOptRule();
+        DRC_RULE* maxRule = constraint.GetMaxRule();
 
-                if( c->constraint.m_Value.HasMin() )
-                {
-                    if( c->parentRule && c->parentRule->IsImplicit() )
-                        constraint.m_ImplicitMin = true;
-                    else
-                        constraint.m_ImplicitMin = false;
+        if( c->constraint.m_Value.HasMin() )
+        {
+            if( c->parentRule && c->parentRule->IsImplicit() )
+                constraint.m_ImplicitMin = true;
+            else
+                constraint.m_ImplicitMin = false;
 
-                    constraint.m_Value.SetMin( c->constraint.m_Value.Min() );
-                    minRule = rule;
-                }
+            constraint.m_Value.SetMin( c->constraint.m_Value.Min() );
+            minRule = rule;
+        }
 
-                if( c->constraint.m_Value.HasOpt() )
-                {
-                    constraint.m_Value.SetOpt( c->constraint.m_Value.Opt() );
-                    optRule = rule;
-                }
+        if( c->constraint.m_Value.HasOpt() )
+        {
+            constraint.m_Value.SetOpt( c->constraint.m_Value.Opt() );
+            optRule = rule;
+        }
 
-                if( c->constraint.m_Value.HasMax() )
-                {
-                    constraint.m_Value.SetMax( c->constraint.m_Value.Max() );
-                    maxRule = rule;
-                }
+        if( c->constraint.m_Value.HasMax() )
+        {
+            constraint.m_Value.SetMax( c->constraint.m_Value.Max() );
+            maxRule = rule;
+        }
 
-                switch( c->constraint.m_Type )
-                {
-                case CLEARANCE_CONSTRAINT:
-                case COURTYARD_CLEARANCE_CONSTRAINT:
-                case SILK_CLEARANCE_CONSTRAINT:
-                case HOLE_CLEARANCE_CONSTRAINT:
-                case EDGE_CLEARANCE_CONSTRAINT:
-                case PHYSICAL_CLEARANCE_CONSTRAINT:
-                case PHYSICAL_HOLE_CLEARANCE_CONSTRAINT:
-                    if( constraint.m_Value.Min() > MAXIMUM_CLEARANCE )
-                        constraint.m_Value.SetMin( MAXIMUM_CLEARANCE );
+        switch( c->constraint.m_Type )
+        {
+        case CLEARANCE_CONSTRAINT:
+        case COURTYARD_CLEARANCE_CONSTRAINT:
+        case SILK_CLEARANCE_CONSTRAINT:
+        case HOLE_CLEARANCE_CONSTRAINT:
+        case EDGE_CLEARANCE_CONSTRAINT:
+        case PHYSICAL_CLEARANCE_CONSTRAINT:
+        case PHYSICAL_HOLE_CLEARANCE_CONSTRAINT:
+            if( constraint.m_Value.Min() > MAXIMUM_CLEARANCE )
+                constraint.m_Value.SetMin( MAXIMUM_CLEARANCE );
 
-                    break;
+            break;
 
-                default:
-                    break;
-                }
+        default: break;
+        }
 
-                // While the expectation would be to OR the disallow flags, we've already
-                // masked them down to aItem's type -- so we're really only looking for a
-                // boolean here.
-                constraint.m_DisallowFlags = c->constraint.m_DisallowFlags;
+        // While the expectation would be to OR the disallow flags, we've already
+        // masked them down to aItem's type -- so we're really only looking for a
+        // boolean here.
+        constraint.m_DisallowFlags = c->constraint.m_DisallowFlags;
 
-                constraint.m_ZoneConnection = c->constraint.m_ZoneConnection;
+        constraint.m_ZoneConnection = c->constraint.m_ZoneConnection;
 
-                constraint.SetParentRule( rule );
-                constraint.SetValueRules( minRule, optRule, maxRule );
+        constraint.SetParentRule( rule );
+        constraint.SetValueRules( minRule, optRule, maxRule );
 
-                constraint.SetOptionsFromOther( c->constraint );
-            };
+        constraint.SetOptionsFromOther( c->constraint );
+    };
 
-    const FOOTPRINT* footprints[2] = { a ? a->GetParentFootprint() : nullptr,
-                                       b ? b->GetParentFootprint() : nullptr };
+    const FOOTPRINT* footprints[2] = { a ? a->GetParentFootprint() : nullptr, b ? b->GetParentFootprint() : nullptr };
 
     // Handle Footprint net ties, which will zero out the clearance for footprint objects
     if( aConstraintType == CLEARANCE_CONSTRAINT // Only zero clearance, other constraints still apply
-        && ( ( ( !ac ) ^ ( !bc ) )// Only apply to cases where we are comparing a connected item to a non-connected item
-                                  // and not both connected.  Connected items of different nets still need to be checked
-                                  // for their standard clearance value
-            || ( ( footprints[0] == footprints[1] )  // Unless both items are in the same footprint
-                   && footprints[0] ) )              // And that footprint exists
-        && !a_is_non_copper       // Also, both elements need to be on copper layers
+        && ( ( ( !ac )
+               ^ ( !bc ) ) // Only apply to cases where we are comparing a connected item to a non-connected item
+                           // and not both connected.  Connected items of different nets still need to be checked
+                           // for their standard clearance value
+             || ( ( footprints[0] == footprints[1] ) // Unless both items are in the same footprint
+                  && footprints[0] ) )               // And that footprint exists
+        && !a_is_non_copper                          // Also, both elements need to be on copper layers
         && !b_is_non_copper )
     {
-        const BOARD_ITEM* child_items[2] = {a, b};
+        const BOARD_ITEM* child_items[2] = { a, b };
 
         // These are the items being compared against, so the order is reversed
-        const BOARD_CONNECTED_ITEM* alt_items[2] = {bc, ac};
+        const BOARD_CONNECTED_ITEM* alt_items[2] = { bc, ac };
 
         for( int ii = 0; ii < 2; ++ii )
         {
@@ -1520,7 +1510,7 @@ DRC_CONSTRAINT DRC_ENGINE::EvalRules( DRC_CONSTRAINT_T aConstraintType, const BO
     {
         if( pad && pad->GetLocalZoneConnection( aLayer ) != ZONE_CONNECTION::INHERITED )
         {
-            wxString msg;
+            wxString        msg;
             ZONE_CONNECTION override = pad->GetZoneConnectionOverrides( aLayer, &msg );
 
             REPORT( "" )
@@ -1538,7 +1528,7 @@ DRC_CONSTRAINT DRC_ENGINE::EvalRules( DRC_CONSTRAINT_T aConstraintType, const BO
         if( pad && pad->GetLocalThermalGapOverride( aLayer, nullptr ) > 0 )
         {
             wxString msg;
-            int gap_override = pad->GetLocalThermalGapOverride( aLayer, &msg );
+            int      gap_override = pad->GetLocalThermalGapOverride( aLayer, &msg );
 
             REPORT( "" )
             REPORT( wxString::Format( _( "Local override on %s; thermal relief gap: %s." ),
@@ -1555,7 +1545,7 @@ DRC_CONSTRAINT DRC_ENGINE::EvalRules( DRC_CONSTRAINT_T aConstraintType, const BO
         if( pad && pad->GetLocalSpokeWidthOverride( aLayer, nullptr ) > 0 )
         {
             wxString msg;
-            int spoke_override = pad->GetLocalSpokeWidthOverride( aLayer, &msg );
+            int      spoke_override = pad->GetLocalSpokeWidthOverride( aLayer, &msg );
 
             REPORT( "" )
             REPORT( wxString::Format( _( "Local override on %s; thermal spoke width: %s." ),
@@ -1580,7 +1570,7 @@ DRC_CONSTRAINT DRC_ENGINE::EvalRules( DRC_CONSTRAINT_T aConstraintType, const BO
     else if( aConstraintType == SOLDER_MASK_EXPANSION_CONSTRAINT )
     {
         std::optional<int> override;
-        const BOARD_ITEM* overrideItem = a;
+        const BOARD_ITEM*  overrideItem = a;
 
         if( pad )
             override = pad->GetLocalSolderMaskMargin();
@@ -1612,7 +1602,7 @@ DRC_CONSTRAINT DRC_ENGINE::EvalRules( DRC_CONSTRAINT_T aConstraintType, const BO
     else if( aConstraintType == SOLDER_PASTE_ABS_MARGIN_CONSTRAINT )
     {
         std::optional<int> override;
-        const BOARD_ITEM* overrideItem = a;
+        const BOARD_ITEM*  overrideItem = a;
 
         if( pad )
             override = pad->GetLocalSolderPasteMargin();
@@ -1640,7 +1630,7 @@ DRC_CONSTRAINT DRC_ENGINE::EvalRules( DRC_CONSTRAINT_T aConstraintType, const BO
     else if( aConstraintType == SOLDER_PASTE_REL_MARGIN_CONSTRAINT )
     {
         std::optional<double> overrideRatio;
-        const BOARD_ITEM* overrideItem = a;
+        const BOARD_ITEM*     overrideItem = a;
 
         if( pad )
             overrideRatio = pad->GetLocalSolderPasteMarginRatio();
@@ -1666,17 +1656,16 @@ DRC_CONSTRAINT DRC_ENGINE::EvalRules( DRC_CONSTRAINT_T aConstraintType, const BO
         }
     }
 
-    auto testAssertion =
-            [&]( const DRC_ENGINE_CONSTRAINT* c )
-            {
-                REPORT( wxString::Format( _( "Checking assertion '%s'." ),
-                                          EscapeHTML( c->constraint.m_Test->GetExpression() ) ) )
+    auto testAssertion = [&]( const DRC_ENGINE_CONSTRAINT* c )
+    {
+        REPORT( wxString::Format( _( "Checking assertion '%s'." ),
+                                  EscapeHTML( c->constraint.m_Test->GetExpression() ) ) )
 
-                if( c->constraint.m_Test->EvaluateFor( a, b, c->constraint.m_Type, aLayer, aReporter ) )
-                    REPORT( _( "Assertion passed." ) )
-                else
-                    REPORT( EscapeHTML( _( "--> Assertion failed. <--" ) ) )
-            };
+        if( c->constraint.m_Test->EvaluateFor( a, b, c->constraint.m_Type, aLayer, aReporter ) )
+            REPORT( _( "Assertion passed." ) )
+        else
+            REPORT( EscapeHTML( _( "--> Assertion failed. <--" ) ) )
+    };
 
     // Within a single EvalRules call a, b, aLayer and the constraint type are fixed, so a rule
     // condition's result depends only on its expression. Large rule sets contain many rules with
@@ -1685,521 +1674,500 @@ DRC_CONSTRAINT DRC_ENGINE::EvalRules( DRC_CONSTRAINT_T aConstraintType, const BO
     // with no reporter, since the reporter path has reporting side effects.
     std::unordered_map<wxString, bool> conditionCache;
 
-    auto reportConstraintHeader =
-            [&]( const DRC_ENGINE_CONSTRAINT* c )
+    auto reportConstraintHeader = [&]( const DRC_ENGINE_CONSTRAINT* c )
+    {
+        REPORT( "" )
+
+        bool implicit = c->parentRule && c->parentRule->IsImplicit();
+
+        switch( c->constraint.m_Type )
+        {
+        case CLEARANCE_CONSTRAINT:
+        case COURTYARD_CLEARANCE_CONSTRAINT:
+        case SILK_CLEARANCE_CONSTRAINT:
+        case HOLE_CLEARANCE_CONSTRAINT:
+        case EDGE_CLEARANCE_CONSTRAINT:
+        case PHYSICAL_CLEARANCE_CONSTRAINT:
+        case PHYSICAL_HOLE_CLEARANCE_CONSTRAINT:
+            REPORT( wxString::Format( _( "Checking %s clearance: %s." ), DRC_RULE_LINK::NameHtml( c->constraint ),
+                                      MessageTextFromValue( c->constraint.m_Value.Min() ) ) )
+            break;
+        case CREEPAGE_CONSTRAINT:
+            REPORT( wxString::Format( _( "Checking %s creepage: %s." ), DRC_RULE_LINK::NameHtml( c->constraint ),
+                                      MessageTextFromValue( c->constraint.m_Value.Min() ) ) )
+            break;
+        case MAX_UNCOUPLED_CONSTRAINT:
+            REPORT( wxString::Format( _( "Checking %s max uncoupled length: %s." ),
+                                      DRC_RULE_LINK::NameHtml( c->constraint ),
+                                      MessageTextFromValue( c->constraint.m_Value.Max() ) ) )
+            break;
+
+        case SKEW_CONSTRAINT:
+            REPORT( wxString::Format( _( "Checking %s max skew: %s." ), DRC_RULE_LINK::NameHtml( c->constraint ),
+                                      MessageTextFromValue( c->constraint.m_Value.Max() ) ) )
+            break;
+
+        case THERMAL_RELIEF_GAP_CONSTRAINT:
+            REPORT( wxString::Format( _( "Checking %s gap: %s." ), DRC_RULE_LINK::NameHtml( c->constraint ),
+                                      MessageTextFromValue( c->constraint.m_Value.Min() ) ) )
+            break;
+
+        case THERMAL_SPOKE_WIDTH_CONSTRAINT:
+            REPORT( wxString::Format( _( "Checking %s thermal spoke width: %s." ),
+                                      DRC_RULE_LINK::NameHtml( c->constraint ),
+                                      MessageTextFromValue( c->constraint.m_Value.Opt() ) ) )
+            break;
+
+        case SOLDER_MASK_EXPANSION_CONSTRAINT:
+            REPORT( wxString::Format( _( "Checking %s solder mask expansion: %s." ),
+                                      DRC_RULE_LINK::NameHtml( c->constraint ),
+                                      MessageTextFromValue( c->constraint.m_Value.Opt() ) ) )
+            break;
+
+        case SOLDER_PASTE_ABS_MARGIN_CONSTRAINT:
+            REPORT( wxString::Format( _( "Checking %s solder paste absolute clearance: %s." ),
+                                      DRC_RULE_LINK::NameHtml( c->constraint ),
+                                      MessageTextFromValue( c->constraint.m_Value.Opt() ) ) )
+            break;
+
+        case SOLDER_PASTE_REL_MARGIN_CONSTRAINT:
+            REPORT( wxString::Format( _( "Checking %s solder paste relative clearance: %s." ),
+                                      DRC_RULE_LINK::NameHtml( c->constraint ),
+                                      MessageTextFromValue( c->constraint.m_Value.Opt() ) ) )
+            break;
+
+        case MIN_RESOLVED_SPOKES_CONSTRAINT:
+            REPORT( wxString::Format( _( "Checking %s min spoke count: %s." ), DRC_RULE_LINK::NameHtml( c->constraint ),
+                                      MessageTextFromUnscaledValue( c->constraint.m_Value.Min() ) ) )
+            break;
+
+        case MICROVIA_STACK_DEPTH_CONSTRAINT:
+            REPORT( wxString::Format( _( "Checking %s max microvia stack depth: %s." ),
+                                      DRC_RULE_LINK::NameHtml( c->constraint ),
+                                      MessageTextFromUnscaledValue( c->constraint.m_Value.Max() ) ) )
+            break;
+
+        case HOLE_ASPECT_RATIO_CONSTRAINT:
+            REPORT( wxString::Format( _( "Checking %s max hole aspect ratio: %.3f." ),
+                                      DRC_RULE_LINK::NameHtml( c->constraint ), c->constraint.m_Value.Max() / 1000.0 ) )
+            break;
+
+        case ZONE_CONNECTION_CONSTRAINT:
+            REPORT( wxString::Format( _( "Checking %s zone connection: %s." ), DRC_RULE_LINK::NameHtml( c->constraint ),
+                                      PrintZoneConnection( c->constraint.m_ZoneConnection ) ) )
+            break;
+
+        case TRACK_WIDTH_CONSTRAINT:
+        case ANNULAR_WIDTH_CONSTRAINT:
+        case VIA_DIAMETER_CONSTRAINT:
+        case HOLE_SIZE_CONSTRAINT:
+        case TEXT_HEIGHT_CONSTRAINT:
+        case DIFF_PAIR_GAP_CONSTRAINT:
+        case LENGTH_CONSTRAINT:
+        case NET_CHAIN_LENGTH_CONSTRAINT:
+        case NET_CHAIN_STUB_LENGTH_CONSTRAINT:
+        case NET_CHAIN_RETURN_PATH_CONSTRAINT:
+        case LINE_WIDTH_CONSTRAINT:
+        case CONNECTION_WIDTH_CONSTRAINT:
+        case HOLE_TO_HOLE_CONSTRAINT:
+        {
+            if( implicit )
             {
-                REPORT( "" )
-
-                bool implicit = c->parentRule && c->parentRule->IsImplicit();
-
                 switch( c->constraint.m_Type )
                 {
-                case CLEARANCE_CONSTRAINT:
-                case COURTYARD_CLEARANCE_CONSTRAINT:
-                case SILK_CLEARANCE_CONSTRAINT:
-                case HOLE_CLEARANCE_CONSTRAINT:
-                case EDGE_CLEARANCE_CONSTRAINT:
-                case PHYSICAL_CLEARANCE_CONSTRAINT:
-                case PHYSICAL_HOLE_CLEARANCE_CONSTRAINT:
-                    REPORT( wxString::Format( _( "Checking %s clearance: %s." ),
-                                              DRC_RULE_LINK::NameHtml( c->constraint ),
-                                              MessageTextFromValue( c->constraint.m_Value.Min() ) ) )
-                    break;
-                case CREEPAGE_CONSTRAINT:
-                    REPORT( wxString::Format( _( "Checking %s creepage: %s." ),
-                                              DRC_RULE_LINK::NameHtml( c->constraint ),
-                                              MessageTextFromValue( c->constraint.m_Value.Min() ) ) )
-                    break;
-                case MAX_UNCOUPLED_CONSTRAINT:
-                    REPORT( wxString::Format( _( "Checking %s max uncoupled length: %s." ),
-                                              DRC_RULE_LINK::NameHtml( c->constraint ),
-                                              MessageTextFromValue( c->constraint.m_Value.Max() ) ) )
-                    break;
-
-                case SKEW_CONSTRAINT:
-                    REPORT( wxString::Format( _( "Checking %s max skew: %s." ),
-                                              DRC_RULE_LINK::NameHtml( c->constraint ),
-                                              MessageTextFromValue( c->constraint.m_Value.Max() ) ) )
-                    break;
-
-                case THERMAL_RELIEF_GAP_CONSTRAINT:
-                    REPORT( wxString::Format( _( "Checking %s gap: %s." ), DRC_RULE_LINK::NameHtml( c->constraint ),
-                                              MessageTextFromValue( c->constraint.m_Value.Min() ) ) )
-                    break;
-
-                case THERMAL_SPOKE_WIDTH_CONSTRAINT:
-                    REPORT( wxString::Format( _( "Checking %s thermal spoke width: %s." ),
-                                              DRC_RULE_LINK::NameHtml( c->constraint ),
-                                              MessageTextFromValue( c->constraint.m_Value.Opt() ) ) )
-                    break;
-
-                case SOLDER_MASK_EXPANSION_CONSTRAINT:
-                    REPORT( wxString::Format( _( "Checking %s solder mask expansion: %s." ),
-                                              DRC_RULE_LINK::NameHtml( c->constraint ),
-                                              MessageTextFromValue( c->constraint.m_Value.Opt() ) ) )
-                    break;
-
-                case SOLDER_PASTE_ABS_MARGIN_CONSTRAINT:
-                    REPORT( wxString::Format( _( "Checking %s solder paste absolute clearance: %s." ),
-                                              DRC_RULE_LINK::NameHtml( c->constraint ),
-                                              MessageTextFromValue( c->constraint.m_Value.Opt() ) ) )
-                    break;
-
-                case SOLDER_PASTE_REL_MARGIN_CONSTRAINT:
-                    REPORT( wxString::Format( _( "Checking %s solder paste relative clearance: %s." ),
-                                              DRC_RULE_LINK::NameHtml( c->constraint ),
-                                              MessageTextFromValue( c->constraint.m_Value.Opt() ) ) )
-                    break;
-
-                case MIN_RESOLVED_SPOKES_CONSTRAINT:
-                    REPORT( wxString::Format( _( "Checking %s min spoke count: %s." ),
-                                              DRC_RULE_LINK::NameHtml( c->constraint ),
-                                              MessageTextFromUnscaledValue( c->constraint.m_Value.Min() ) ) )
-                    break;
-
-                case MICROVIA_STACK_DEPTH_CONSTRAINT:
-                    REPORT( wxString::Format( _( "Checking %s max microvia stack depth: %s." ),
-                                              DRC_RULE_LINK::NameHtml( c->constraint ),
-                                              MessageTextFromUnscaledValue( c->constraint.m_Value.Max() ) ) )
-                    break;
-
-                case HOLE_ASPECT_RATIO_CONSTRAINT:
-                    REPORT( wxString::Format( _( "Checking %s max hole aspect ratio: %.3f." ),
-                                              DRC_RULE_LINK::NameHtml( c->constraint ),
-                                              c->constraint.m_Value.Max() / 1000.0 ) )
-                    break;
-
-                case ZONE_CONNECTION_CONSTRAINT:
-                    REPORT( wxString::Format( _( "Checking %s zone connection: %s." ),
-                                              DRC_RULE_LINK::NameHtml( c->constraint ),
-                                              PrintZoneConnection( c->constraint.m_ZoneConnection ) ) )
-                    break;
-
                 case TRACK_WIDTH_CONSTRAINT:
+                    if( c->constraint.m_Value.HasOpt() )
+                    {
+                        REPORT( wxString::Format( _( "Checking %s track width: opt %s." ),
+                                                  DRC_RULE_LINK::NameHtml( c->constraint ),
+                                                  MessageTextFromValue( c->constraint.m_Value.Opt() ) ) )
+                    }
+                    else if( c->constraint.m_Value.HasMin() )
+                    {
+                        REPORT( wxString::Format( _( "Checking %s track width: min %s." ),
+                                                  DRC_RULE_LINK::NameHtml( c->constraint ),
+                                                  MessageTextFromValue( c->constraint.m_Value.Min() ) ) )
+                    }
+
+                    break;
+
                 case ANNULAR_WIDTH_CONSTRAINT:
+                    REPORT( wxString::Format( _( "Checking %s annular width: min %s." ),
+                                              DRC_RULE_LINK::NameHtml( c->constraint ),
+                                              MessageTextFromValue( c->constraint.m_Value.Opt() ) ) )
+                    break;
+
                 case VIA_DIAMETER_CONSTRAINT:
+                    if( c->constraint.m_Value.HasOpt() )
+                    {
+                        REPORT( wxString::Format( _( "Checking %s via diameter: opt %s." ),
+                                                  DRC_RULE_LINK::NameHtml( c->constraint ),
+                                                  MessageTextFromValue( c->constraint.m_Value.Opt() ) ) )
+                    }
+                    else if( c->constraint.m_Value.HasMin() )
+                    {
+                        REPORT( wxString::Format( _( "Checking %s via diameter: min %s." ),
+                                                  DRC_RULE_LINK::NameHtml( c->constraint ),
+                                                  MessageTextFromValue( c->constraint.m_Value.Min() ) ) )
+                    }
+                    break;
+
                 case HOLE_SIZE_CONSTRAINT:
+                    if( c->constraint.m_Value.HasOpt() )
+                    {
+                        REPORT( wxString::Format( _( "Checking %s hole size: opt %s." ),
+                                                  DRC_RULE_LINK::NameHtml( c->constraint ),
+                                                  MessageTextFromValue( c->constraint.m_Value.Opt() ) ) )
+                    }
+                    else if( c->constraint.m_Value.HasMin() )
+                    {
+                        REPORT( wxString::Format( _( "Checking %s hole size: min %s." ),
+                                                  DRC_RULE_LINK::NameHtml( c->constraint ),
+                                                  MessageTextFromValue( c->constraint.m_Value.Min() ) ) )
+                    }
+
+                    break;
+
                 case TEXT_HEIGHT_CONSTRAINT:
-                case DIFF_PAIR_GAP_CONSTRAINT:
-                case LENGTH_CONSTRAINT:
-                case NET_CHAIN_LENGTH_CONSTRAINT:
-                case NET_CHAIN_STUB_LENGTH_CONSTRAINT:
-                case NET_CHAIN_RETURN_PATH_CONSTRAINT:
                 case LINE_WIDTH_CONSTRAINT:
                 case CONNECTION_WIDTH_CONSTRAINT:
-                case HOLE_TO_HOLE_CONSTRAINT:
-                {
-                    if( implicit )
-                    {
-                        switch( c->constraint.m_Type )
-                        {
-                        case TRACK_WIDTH_CONSTRAINT:
-                            if( c->constraint.m_Value.HasOpt() )
-                            {
-                                REPORT( wxString::Format( _( "Checking %s track width: opt %s." ),
-                                                          DRC_RULE_LINK::NameHtml( c->constraint ),
-                                                          MessageTextFromValue( c->constraint.m_Value.Opt() ) ) )
-                            }
-                            else if( c->constraint.m_Value.HasMin() )
-                            {
-                                REPORT( wxString::Format( _( "Checking %s track width: min %s." ),
-                                                          DRC_RULE_LINK::NameHtml( c->constraint ),
-                                                          MessageTextFromValue( c->constraint.m_Value.Min() ) ) )
-                            }
-
-                            break;
-
-                        case ANNULAR_WIDTH_CONSTRAINT:
-                            REPORT( wxString::Format( _( "Checking %s annular width: min %s." ),
-                                                      DRC_RULE_LINK::NameHtml( c->constraint ),
-                                                      MessageTextFromValue( c->constraint.m_Value.Opt() ) ) )
-                            break;
-
-                        case VIA_DIAMETER_CONSTRAINT:
-                            if( c->constraint.m_Value.HasOpt() )
-                            {
-                                REPORT( wxString::Format( _( "Checking %s via diameter: opt %s." ),
-                                                          DRC_RULE_LINK::NameHtml( c->constraint ),
-                                                          MessageTextFromValue( c->constraint.m_Value.Opt() ) ) )
-                            }
-                            else if( c->constraint.m_Value.HasMin() )
-                            {
-                                REPORT( wxString::Format( _( "Checking %s via diameter: min %s." ),
-                                                          DRC_RULE_LINK::NameHtml( c->constraint ),
-                                                          MessageTextFromValue( c->constraint.m_Value.Min() ) ) )
-                            }
-                            break;
-
-                        case HOLE_SIZE_CONSTRAINT:
-                            if( c->constraint.m_Value.HasOpt() )
-                            {
-                                REPORT( wxString::Format( _( "Checking %s hole size: opt %s." ),
-                                                          DRC_RULE_LINK::NameHtml( c->constraint ),
-                                                          MessageTextFromValue( c->constraint.m_Value.Opt() ) ) )
-                            }
-                            else if( c->constraint.m_Value.HasMin() )
-                            {
-                                REPORT( wxString::Format( _( "Checking %s hole size: min %s." ),
-                                                          DRC_RULE_LINK::NameHtml( c->constraint ),
-                                                          MessageTextFromValue( c->constraint.m_Value.Min() ) ) )
-                            }
-
-                            break;
-
-                        case TEXT_HEIGHT_CONSTRAINT:
-                        case LINE_WIDTH_CONSTRAINT:
-                        case CONNECTION_WIDTH_CONSTRAINT:
-                            REPORT( wxString::Format( _( "Checking %s: min %s." ),
-                                                      DRC_RULE_LINK::NameHtml( c->constraint ),
-                                                      MessageTextFromValue( c->constraint.m_Value.Min() ) ) )
-                            break;
-
-                        case DIFF_PAIR_GAP_CONSTRAINT:
-                            if( c->constraint.m_Value.HasOpt() )
-                            {
-                                REPORT( wxString::Format( _( "Checking %s diff pair gap: opt %s." ),
-                                                          DRC_RULE_LINK::NameHtml( c->constraint ),
-                                                          MessageTextFromValue( c->constraint.m_Value.Opt() ) ) )
-                            }
-                            else if( c->constraint.m_Value.HasMin() )
-                            {
-                                REPORT( wxString::Format( _( "Checking %s clearance: min %s." ),
-                                                          DRC_RULE_LINK::NameHtml( c->constraint ),
-                                                          MessageTextFromValue( c->constraint.m_Value.Min() ) ) )
-                            }
-
-                            break;
-
-                        case HOLE_TO_HOLE_CONSTRAINT:
-                            REPORT( wxString::Format( _( "Checking %s hole to hole: min %s." ),
-                                                      DRC_RULE_LINK::NameHtml( c->constraint ),
-                                                      MessageTextFromValue( c->constraint.m_Value.Min() ) ) )
-                            break;
-
-                        default:
-                            REPORT( wxString::Format( _( "Checking %s." ), DRC_RULE_LINK::NameHtml( c->constraint ) ) )
-                        }
-                    }
-                    else
-                    {
-                        REPORT( wxString::Format(
-                                _( "Checking %s: min %s; opt %s; max %s." ), DRC_RULE_LINK::NameHtml( c->constraint ),
-                                c->constraint.m_Value.HasMin() ? MessageTextFromValue( c->constraint.m_Value.Min() )
-                                                               : wxT( "<i>" ) + _( "undefined" ) + wxT( "</i>" ),
-                                c->constraint.m_Value.HasOpt() ? MessageTextFromValue( c->constraint.m_Value.Opt() )
-                                                               : wxT( "<i>" ) + _( "undefined" ) + wxT( "</i>" ),
-                                c->constraint.m_Value.HasMax() ? MessageTextFromValue( c->constraint.m_Value.Max() )
-                                                               : wxT( "<i>" ) + _( "undefined" ) + wxT( "</i>" ) ) )
-                    }
+                    REPORT( wxString::Format( _( "Checking %s: min %s." ), DRC_RULE_LINK::NameHtml( c->constraint ),
+                                              MessageTextFromValue( c->constraint.m_Value.Min() ) ) )
                     break;
-                }
+
+                case DIFF_PAIR_GAP_CONSTRAINT:
+                    if( c->constraint.m_Value.HasOpt() )
+                    {
+                        REPORT( wxString::Format( _( "Checking %s diff pair gap: opt %s." ),
+                                                  DRC_RULE_LINK::NameHtml( c->constraint ),
+                                                  MessageTextFromValue( c->constraint.m_Value.Opt() ) ) )
+                    }
+                    else if( c->constraint.m_Value.HasMin() )
+                    {
+                        REPORT( wxString::Format( _( "Checking %s clearance: min %s." ),
+                                                  DRC_RULE_LINK::NameHtml( c->constraint ),
+                                                  MessageTextFromValue( c->constraint.m_Value.Min() ) ) )
+                    }
+
+                    break;
+
+                case HOLE_TO_HOLE_CONSTRAINT:
+                    REPORT( wxString::Format( _( "Checking %s hole to hole: min %s." ),
+                                              DRC_RULE_LINK::NameHtml( c->constraint ),
+                                              MessageTextFromValue( c->constraint.m_Value.Min() ) ) )
+                    break;
 
                 default: REPORT( wxString::Format( _( "Checking %s." ), DRC_RULE_LINK::NameHtml( c->constraint ) ) )
                 }
-            };
-
-    auto checkCondition =
-            [&]( const DRC_ENGINE_CONSTRAINT* c, REPORTER* r )
+            }
+            else
             {
-                bool condMatched = false;
+                REPORT( wxString::Format(
+                        _( "Checking %s: min %s; opt %s; max %s." ), DRC_RULE_LINK::NameHtml( c->constraint ),
+                        c->constraint.m_Value.HasMin() ? MessageTextFromValue( c->constraint.m_Value.Min() )
+                                                       : wxT( "<i>" ) + _( "undefined" ) + wxT( "</i>" ),
+                        c->constraint.m_Value.HasOpt() ? MessageTextFromValue( c->constraint.m_Value.Opt() )
+                                                       : wxT( "<i>" ) + _( "undefined" ) + wxT( "</i>" ),
+                        c->constraint.m_Value.HasMax() ? MessageTextFromValue( c->constraint.m_Value.Max() )
+                                                       : wxT( "<i>" ) + _( "undefined" ) + wxT( "</i>" ) ) )
+            }
+            break;
+        }
 
-                if( r )
+        default: REPORT( wxString::Format( _( "Checking %s." ), DRC_RULE_LINK::NameHtml( c->constraint ) ) )
+        }
+    };
+
+    auto checkCondition = [&]( const DRC_ENGINE_CONSTRAINT* c, REPORTER* r )
+    {
+        bool condMatched = false;
+
+        if( r )
+        {
+            condMatched = c->condition->EvaluateFor( a, b, c->constraint.m_Type, aLayer, r );
+        }
+        else
+        {
+            const wxString& expr = c->condition->GetExpression();
+            auto            it = conditionCache.find( expr );
+
+            if( it != conditionCache.end() )
+            {
+                condMatched = it->second;
+            }
+            else
+            {
+                condMatched = c->condition->EvaluateFor( a, b, c->constraint.m_Type, aLayer, r );
+                conditionCache[expr] = condMatched;
+            }
+        }
+
+        return condMatched;
+    };
+
+    auto processConstraint = [&]( const DRC_ENGINE_CONSTRAINT* c )
+    {
+        bool implicit = c->parentRule && c->parentRule->IsImplicit();
+
+        if( implicit && c->parentRule->GetImplicitSource() == DRC_IMPLICIT_SOURCE::NET_CLASS )
+        {
+            if( c->constraint.m_Type == CLEARANCE_CONSTRAINT )
+            {
+                if( a_is_non_copper || b_is_non_copper )
                 {
-                    condMatched = c->condition->EvaluateFor( a, b, c->constraint.m_Type, aLayer, r );
+                    reportConstraintHeader( c );
+                    REPORT( _( "Netclass clearances apply only between copper items." ) )
+                    return;
+                }
+            }
+
+            // The condition starts with A.hasExactNetclass( tag ) and is tried both ways round, so
+            // it cannot match unless one of the items is in that netclass
+            const wxString& netclassName = c->parentRule->m_ImplicitNetclass;
+
+            if( !netclassName.empty() && !( acNetclass && acNetclass->NameEquals( netclassName ) )
+                && !( bcNetclass && bcNetclass->NameEquals( netclassName ) ) )
+            {
+                return;
+            }
+
+            if( !checkCondition( c, nullptr ) )
+                return;
+        }
+
+        reportConstraintHeader( c );
+
+        if( c->constraint.m_Type == CLEARANCE_CONSTRAINT )
+        {
+            if( a_is_non_copper )
+            {
+                REPORT( wxString::Format( _( "%s contains no copper.  Constraint ignored." ),
+                                          EscapeHTML( a->GetItemDescription( this, true ) ) ) )
+                return;
+            }
+            else if( b_is_non_copper )
+            {
+                REPORT( wxString::Format( _( "%s contains no copper.  Constraint ignored." ),
+                                          EscapeHTML( b->GetItemDescription( this, true ) ) ) )
+                return;
+            }
+        }
+        else if( c->constraint.m_Type == DISALLOW_CONSTRAINT )
+        {
+            // A footprint's own keepout never applies to that footprint; decide
+            // ownership from the rule's zone so a hijacked UUID cache can't defeat it
+            if( c->implicitKeepoutZone && a == c->implicitKeepoutZone->GetParentFootprint() )
+            {
+                REPORT( _( "Keepout belongs to the footprint under test; constraint ignored." ) )
+                return;
+            }
+
+            int mask;
+
+            if( a->GetFlags() & HOLE_PROXY )
+            {
+                mask = DRC_DISALLOW_HOLES;
+            }
+            else if( a->Type() == PCB_VIA_T )
+            {
+                const PCB_VIA* via = static_cast<const PCB_VIA*>( a );
+
+                if( via->IsMicroVia() )
+                    mask = DRC_DISALLOW_MICRO_VIAS;
+                else if( via->IsBlindVia() )
+                    mask = DRC_DISALLOW_BLIND_VIAS;
+                else if( via->IsBuriedVia() )
+                    mask = DRC_DISALLOW_BURIED_VIAS;
+                else
+                    mask = DRC_DISALLOW_THROUGH_VIAS;
+            }
+            else
+            {
+                switch( a->Type() )
+                {
+                case PCB_TRACE_T: mask = DRC_DISALLOW_TRACKS; break;
+                case PCB_ARC_T: mask = DRC_DISALLOW_TRACKS; break;
+                case PCB_PAD_T: mask = DRC_DISALLOW_PADS; break;
+                case PCB_FOOTPRINT_T: mask = DRC_DISALLOW_FOOTPRINTS; break;
+                case PCB_SHAPE_T: mask = DRC_DISALLOW_GRAPHICS; break;
+                case PCB_BARCODE_T: mask = DRC_DISALLOW_GRAPHICS; break;
+                case PCB_FIELD_T: mask = DRC_DISALLOW_TEXTS; break;
+                case PCB_TEXT_T: mask = DRC_DISALLOW_TEXTS; break;
+                case PCB_TEXTBOX_T: mask = DRC_DISALLOW_TEXTS; break;
+                case PCB_TABLE_T:
+                case PCB_DRILL_CHART_T:
+                case PCB_STACKUP_TABLE_T: mask = DRC_DISALLOW_TEXTS; break;
+
+                case PCB_ZONE_T:
+                    // Treat teardrop areas as tracks for DRC purposes
+                    if( static_cast<const ZONE*>( a )->IsTeardropArea() )
+                        mask = DRC_DISALLOW_TRACKS;
+                    else
+                        mask = DRC_DISALLOW_ZONES;
+
+                    break;
+
+                case PCB_LOCATE_HOLE_T: mask = DRC_DISALLOW_HOLES; break;
+
+                default: mask = 0; break;
+                }
+            }
+
+            if( ( c->constraint.m_DisallowFlags & mask ) == 0 )
+            {
+                if( implicit )
+                    REPORT( _( "Keepout constraint not met." ) )
+                else
+                    REPORT( _( "Disallow constraint not met." ) )
+
+                return;
+            }
+
+            LSET itemLayers = a->GetLayerSet();
+
+            if( a->Type() == PCB_FOOTPRINT_T )
+            {
+                const FOOTPRINT* footprint = static_cast<const FOOTPRINT*>( a );
+
+                if( !footprint->GetCourtyard( F_CrtYd ).IsEmpty() )
+                    itemLayers |= LSET::FrontMask();
+
+                if( !footprint->GetCourtyard( B_CrtYd ).IsEmpty() )
+                    itemLayers |= LSET::BackMask();
+            }
+
+            if( !( c->layerTest & itemLayers ).any() )
+            {
+                if( implicit )
+                {
+                    REPORT( _( "Keepout layer(s) not matched." ) )
+                }
+                else if( c->parentRule )
+                {
+                    REPORT( wxString::Format( _( "Rule layer '%s' not matched; rule ignored." ),
+                                              EscapeHTML( c->parentRule->m_LayerSource ) ) )
                 }
                 else
                 {
-                    const wxString& expr = c->condition->GetExpression();
-                    auto            it = conditionCache.find( expr );
-
-                    if( it != conditionCache.end() )
-                    {
-                        condMatched = it->second;
-                    }
-                    else
-                    {
-                        condMatched = c->condition->EvaluateFor( a, b, c->constraint.m_Type, aLayer, r );
-                        conditionCache[expr] = condMatched;
-                    }
+                    REPORT( _( "Rule layer not matched; rule ignored." ) )
                 }
 
-                return condMatched;
-            };
+                return;
+            }
+        }
 
-    auto processConstraint =
-            [&]( const DRC_ENGINE_CONSTRAINT* c )
+        if( ( IsPcbLayer( aLayer ) && !c->layerTest.test( aLayer ) )
+            || ( m_board->GetEnabledLayers() & c->layerTest ).count() == 0 )
+        {
+            if( implicit )
             {
-                bool implicit = c->parentRule && c->parentRule->IsImplicit();
+                REPORT( _( "Constraint layer not matched." ) )
+            }
+            else if( c->parentRule )
+            {
+                REPORT( wxString::Format( _( "Rule layer '%s' not matched; rule ignored." ),
+                                          EscapeHTML( c->parentRule->m_LayerSource ) ) )
+            }
+            else
+            {
+                REPORT( _( "Rule layer not matched; rule ignored." ) )
+            }
+        }
+        else if( c->constraint.m_Type == HOLE_TO_HOLE_CONSTRAINT && ( !a->HasHole() || !b->HasHole() ) )
+        {
+            // Hole-to-hole only applies between two mechanical holes; this covers both
+            // round drilled holes and milled (oval) slots, but not a hole paired with
+            // a non-hole item.
+            const BOARD_ITEM* nonHole = a->HasHole() ? b : a;
 
-                if( implicit && c->parentRule->GetImplicitSource() == DRC_IMPLICIT_SOURCE::NET_CLASS )
+            REPORT( wxString::Format( _( "%s does not have a hole; rule ignored." ),
+                                      nonHole->GetItemDescription( this, true ) ) )
+        }
+        else if( !c->condition || c->condition->GetExpression().IsEmpty() )
+        {
+            if( aReporter )
+            {
+                if( implicit )
                 {
-                    if( c->constraint.m_Type == CLEARANCE_CONSTRAINT )
-                    {
-                        if( a_is_non_copper || b_is_non_copper )
-                        {
-                            reportConstraintHeader( c );
-                            REPORT( _( "Netclass clearances apply only between copper items." ) )
-                            return;
-                        }
-                    }
-
-                    // The condition starts with A.hasExactNetclass( tag ) and is tried both ways round, so
-                    // it cannot match unless one of the items is in that netclass
-                    const wxString& netclassName = c->parentRule->m_ImplicitNetclass;
-
-                    if( !netclassName.empty()
-                        && !( acNetclass && acNetclass->NameEquals( netclassName ) )
-                        && !( bcNetclass && bcNetclass->NameEquals( netclassName ) ) )
-                    {
-                        return;
-                    }
-
-                    if( !checkCondition( c, nullptr ) )
-                        return;
+                    REPORT( _( "Unconditional constraint applied." ) )
                 }
-
-                reportConstraintHeader( c );
-
-                if( c->constraint.m_Type == CLEARANCE_CONSTRAINT )
+                else if( constraint.m_Type == ASSERTION_CONSTRAINT )
                 {
-                    if( a_is_non_copper )
-                    {
-                        REPORT( wxString::Format( _( "%s contains no copper.  Constraint ignored." ),
-                                                  EscapeHTML( a->GetItemDescription( this, true ) ) ) )
-                        return;
-                    }
-                    else if( b_is_non_copper )
-                    {
-                        REPORT( wxString::Format( _( "%s contains no copper.  Constraint ignored." ),
-                                                  EscapeHTML( b->GetItemDescription( this, true ) ) ) )
-                        return;
-                    }
-                }
-                else if( c->constraint.m_Type == DISALLOW_CONSTRAINT )
-                {
-                    // A footprint's own keepout never applies to that footprint; decide
-                    // ownership from the rule's zone so a hijacked UUID cache can't defeat it
-                    if( c->implicitKeepoutZone && a == c->implicitKeepoutZone->GetParentFootprint() )
-                    {
-                        REPORT( _( "Keepout belongs to the footprint under test; constraint ignored." ) )
-                        return;
-                    }
-
-                    int mask;
-
-                    if( a->GetFlags() & HOLE_PROXY )
-                    {
-                        mask = DRC_DISALLOW_HOLES;
-                    }
-                    else if( a->Type() == PCB_VIA_T )
-                    {
-                        const PCB_VIA* via = static_cast<const PCB_VIA*>( a );
-
-                        if( via->IsMicroVia() )
-                            mask = DRC_DISALLOW_MICRO_VIAS;
-                        else if( via->IsBlindVia() )
-                            mask = DRC_DISALLOW_BLIND_VIAS;
-                        else if( via->IsBuriedVia() )
-                            mask = DRC_DISALLOW_BURIED_VIAS;
-                        else
-                            mask = DRC_DISALLOW_THROUGH_VIAS;
-                    }
-                    else
-                    {
-                        switch( a->Type() )
-                        {
-                        case PCB_TRACE_T:         mask = DRC_DISALLOW_TRACKS;     break;
-                        case PCB_ARC_T:           mask = DRC_DISALLOW_TRACKS;     break;
-                        case PCB_PAD_T:           mask = DRC_DISALLOW_PADS;       break;
-                        case PCB_FOOTPRINT_T:     mask = DRC_DISALLOW_FOOTPRINTS; break;
-                        case PCB_SHAPE_T:         mask = DRC_DISALLOW_GRAPHICS;   break;
-                        case PCB_BARCODE_T:       mask = DRC_DISALLOW_GRAPHICS;   break;
-                        case PCB_FIELD_T:         mask = DRC_DISALLOW_TEXTS;      break;
-                        case PCB_TEXT_T:          mask = DRC_DISALLOW_TEXTS;      break;
-                        case PCB_TEXTBOX_T:       mask = DRC_DISALLOW_TEXTS;      break;
-                        case PCB_TABLE_T:
-                        case PCB_DRILL_CHART_T:
-                        case PCB_STACKUP_TABLE_T: mask = DRC_DISALLOW_TEXTS;      break;
-
-                        case PCB_ZONE_T:
-                            // Treat teardrop areas as tracks for DRC purposes
-                            if( static_cast<const ZONE*>( a )->IsTeardropArea() )
-                                mask = DRC_DISALLOW_TRACKS;
-                            else
-                                mask = DRC_DISALLOW_ZONES;
-
-                            break;
-
-                        case PCB_LOCATE_HOLE_T:
-                            mask = DRC_DISALLOW_HOLES;
-                            break;
-
-                        default:
-                            mask = 0;
-                            break;
-                        }
-                    }
-
-                    if( ( c->constraint.m_DisallowFlags & mask ) == 0 )
-                    {
-                        if( implicit )
-                            REPORT( _( "Keepout constraint not met." ) )
-                        else
-                            REPORT( _( "Disallow constraint not met." ) )
-
-                        return;
-                    }
-
-                    LSET itemLayers = a->GetLayerSet();
-
-                    if( a->Type() == PCB_FOOTPRINT_T )
-                    {
-                        const FOOTPRINT* footprint = static_cast<const FOOTPRINT*>( a );
-
-                        if( !footprint->GetCourtyard( F_CrtYd ).IsEmpty() )
-                            itemLayers |= LSET::FrontMask();
-
-                        if( !footprint->GetCourtyard( B_CrtYd ).IsEmpty() )
-                            itemLayers |= LSET::BackMask();
-                    }
-
-                    if( !( c->layerTest & itemLayers ).any() )
-                    {
-                        if( implicit )
-                        {
-                            REPORT( _( "Keepout layer(s) not matched." ) )
-                        }
-                        else if( c->parentRule )
-                        {
-                            REPORT( wxString::Format( _( "Rule layer '%s' not matched; rule ignored." ),
-                                                      EscapeHTML( c->parentRule->m_LayerSource ) ) )
-                        }
-                        else
-                        {
-                            REPORT( _( "Rule layer not matched; rule ignored." ) )
-                        }
-
-                        return;
-                    }
-                }
-
-                if( ( IsPcbLayer( aLayer ) && !c->layerTest.test( aLayer ) )
-                    || ( m_board->GetEnabledLayers() & c->layerTest ).count() == 0 )
-                {
-                    if( implicit )
-                    {
-                        REPORT( _( "Constraint layer not matched." ) )
-                    }
-                    else if( c->parentRule )
-                    {
-                        REPORT( wxString::Format( _( "Rule layer '%s' not matched; rule ignored." ),
-                                                  EscapeHTML( c->parentRule->m_LayerSource ) ) )
-                    }
-                    else
-                    {
-                        REPORT( _( "Rule layer not matched; rule ignored." ) )
-                    }
-                }
-                else if( c->constraint.m_Type == HOLE_TO_HOLE_CONSTRAINT
-                        && ( !a->HasHole() || !b->HasHole() ) )
-                {
-                    // Hole-to-hole only applies between two mechanical holes; this covers both
-                    // round drilled holes and milled (oval) slots, but not a hole paired with
-                    // a non-hole item.
-                    const BOARD_ITEM* nonHole = a->HasHole() ? b : a;
-
-                    REPORT( wxString::Format( _( "%s does not have a hole; rule ignored." ),
-                                              nonHole->GetItemDescription( this, true ) ) )
-                }
-                else if( !c->condition || c->condition->GetExpression().IsEmpty() )
-                {
-                    if( aReporter )
-                    {
-                        if( implicit )
-                        {
-                            REPORT( _( "Unconditional constraint applied." ) )
-                        }
-                        else if( constraint.m_Type == ASSERTION_CONSTRAINT )
-                        {
-                            REPORT( _( "Unconditional rule applied." ) )
-                            testAssertion( c );
-                        }
-                        else
-                        {
-                            REPORT( _( "Unconditional rule applied; overrides previous constraints." ) )
-                        }
-                    }
-
-                    applyConstraint( c );
+                    REPORT( _( "Unconditional rule applied." ) )
+                    testAssertion( c );
                 }
                 else
                 {
-                    // For implicit keepout rules with a pre-resolved zone pointer, skip the
-                    // expensive expression evaluation when the item doesn't overlap the
-                    // zone's bounding box. This avoids UUID string parsing and cache lock
-                    // contention for the vast majority of item-keepout pairs.
-                    if( c->implicitKeepoutZone && !aReporter )
-                    {
-                        BOX2I itemBBox = a->GetBoundingBox();
-                        BOX2I zoneBBox = c->implicitKeepoutZone->GetBoundingBox();
+                    REPORT( _( "Unconditional rule applied; overrides previous constraints." ) )
+                }
+            }
 
-                        if( !itemBBox.Intersects( zoneBBox ) )
-                            return;
-                    }
+            applyConstraint( c );
+        }
+        else
+        {
+            // For implicit keepout rules with a pre-resolved zone pointer, skip the
+            // expensive expression evaluation when the item doesn't overlap the
+            // zone's bounding box. This avoids UUID string parsing and cache lock
+            // contention for the vast majority of item-keepout pairs.
+            if( c->implicitKeepoutZone && !aReporter )
+            {
+                BOX2I itemBBox = a->GetBoundingBox();
+                BOX2I zoneBBox = c->implicitKeepoutZone->GetBoundingBox();
 
+                if( !itemBBox.Intersects( zoneBBox ) )
+                    return;
+            }
+
+            if( implicit )
+            {
+                // Don't report on implicit rule conditions; they're synthetic.
+            }
+            else
+            {
+                REPORT( wxString::Format( _( "Checking rule condition '%s'." ),
+                                          EscapeHTML( c->condition->GetExpression() ) ) )
+            }
+
+            bool condMatched;
+
+            if( implicit && c->parentRule->GetImplicitSource() == DRC_IMPLICIT_SOURCE::NET_CLASS )
+                condMatched = true;
+            else
+                condMatched = checkCondition( c, aReporter );
+
+            if( condMatched )
+            {
+                if( aReporter )
+                {
                     if( implicit )
                     {
-                        // Don't report on implicit rule conditions; they're synthetic.
+                        REPORT( _( "Constraint applied." ) )
+                    }
+                    else if( constraint.m_Type == ASSERTION_CONSTRAINT )
+                    {
+                        REPORT( _( "Rule applied." ) )
+                        testAssertion( c );
                     }
                     else
                     {
-                        REPORT( wxString::Format( _( "Checking rule condition '%s'." ),
-                                                  EscapeHTML( c->condition->GetExpression() ) ) )
-                    }
-
-                    bool condMatched;
-
-                    if( implicit && c->parentRule->GetImplicitSource() == DRC_IMPLICIT_SOURCE::NET_CLASS )
-                        condMatched = true;
-                    else
-                        condMatched = checkCondition( c, aReporter );
-
-                    if( condMatched )
-                    {
-                        if( aReporter )
-                        {
-                            if( implicit )
-                            {
-                                REPORT( _( "Constraint applied." ) )
-                            }
-                            else if( constraint.m_Type == ASSERTION_CONSTRAINT )
-                            {
-                                REPORT( _( "Rule applied." ) )
-                                testAssertion( c );
-                            }
-                            else
-                            {
-                                REPORT( _( "Rule applied; overrides previous constraints." ) )
-                            }
-                        }
-
-                        applyConstraint( c );
-                    }
-                    else
-                    {
-                        REPORT( implicit ? _( "Membership not satisfied; constraint ignored." )
-                                         : _( "Condition not satisfied; rule ignored." ) )
+                        REPORT( _( "Rule applied; overrides previous constraints." ) )
                     }
                 }
-            };
+
+                applyConstraint( c );
+            }
+            else
+            {
+                REPORT( implicit ? _( "Membership not satisfied; constraint ignored." )
+                                 : _( "Condition not satisfied; rule ignored." ) )
+            }
+        }
+    };
 
     // Fast-path for netclass clearance when no explicit or diff pair override rules exist
-    if( aConstraintType == CLEARANCE_CONSTRAINT
-        && !m_hasExplicitClearanceRules
-        && !m_hasDiffPairClearanceOverrides
-        && !aReporter
-        && !a_is_non_copper
-        && ( !b || !b_is_non_copper ) )
+    if( aConstraintType == CLEARANCE_CONSTRAINT && !m_hasExplicitClearanceRules && !m_hasDiffPairClearanceOverrides
+        && !aReporter && !a_is_non_copper && ( !b || !b_is_non_copper ) )
     {
         DRC_RULE* netclassRule = nullptr;
         int       clearance = 0;
@@ -2295,12 +2263,11 @@ DRC_CONSTRAINT DRC_ENGINE::EvalRules( DRC_CONSTRAINT_T aConstraintType, const BO
     // Special case for properties which can be inherited from parent footprints.  We've already
     // checked for local overrides, and there were no rules targetting the item itself, so we know
     // we're inheriting and need to see if there are any rules targetting the parent footprint.
-    if( pad && parentFootprint && (   aConstraintType == ZONE_CONNECTION_CONSTRAINT
-                                   || aConstraintType == THERMAL_RELIEF_GAP_CONSTRAINT
-                                   || aConstraintType == THERMAL_SPOKE_WIDTH_CONSTRAINT
-                                   || aConstraintType == SOLDER_MASK_EXPANSION_CONSTRAINT
-                                   || aConstraintType == SOLDER_PASTE_ABS_MARGIN_CONSTRAINT
-                                   || aConstraintType == SOLDER_PASTE_REL_MARGIN_CONSTRAINT ) )
+    if( pad && parentFootprint
+        && ( aConstraintType == ZONE_CONNECTION_CONSTRAINT || aConstraintType == THERMAL_RELIEF_GAP_CONSTRAINT
+             || aConstraintType == THERMAL_SPOKE_WIDTH_CONSTRAINT || aConstraintType == SOLDER_MASK_EXPANSION_CONSTRAINT
+             || aConstraintType == SOLDER_PASTE_ABS_MARGIN_CONSTRAINT
+             || aConstraintType == SOLDER_PASTE_REL_MARGIN_CONSTRAINT ) )
     {
         REPORT( "" )
         REPORT( wxString::Format( _( "Inheriting from parent: %s." ),
@@ -2511,7 +2478,7 @@ DRC_CONSTRAINT DRC_ENGINE::EvalRules( DRC_CONSTRAINT_T aConstraintType, const BO
 DRC_CLEARANCE_BATCH DRC_ENGINE::EvalClearanceBatch( const BOARD_ITEM* a, const BOARD_ITEM* b, PCB_LAYER_ID aLayer )
 {
     DRC_CLEARANCE_BATCH result;
-    DRC_CONSTRAINT c;
+    DRC_CONSTRAINT      c;
 
     c = EvalRules( CLEARANCE_CONSTRAINT, a, b, aLayer );
 
@@ -2550,56 +2517,54 @@ void DRC_ENGINE::ProcessAssertions( const BOARD_ITEM* a, std::function<void( con
      * kills performance when running bulk DRC tests (where aReporter is nullptr).
      */
 
-    auto testAssertion =
-            [&]( const DRC_ENGINE_CONSTRAINT* c )
+    auto testAssertion = [&]( const DRC_ENGINE_CONSTRAINT* c )
+    {
+        REPORT( wxString::Format( _( "Checking rule assertion '%s'." ),
+                                  EscapeHTML( c->constraint.m_Test->GetExpression() ) ) )
+
+        if( c->constraint.m_Test->EvaluateFor( a, nullptr, c->constraint.m_Type, a->GetLayer(), aReporter ) )
+        {
+            REPORT( _( "Assertion passed." ) )
+        }
+        else
+        {
+            REPORT( EscapeHTML( _( "--> Assertion failed. <--" ) ) )
+            aFailureHandler( &c->constraint );
+        }
+    };
+
+    auto processConstraint = [&]( const DRC_ENGINE_CONSTRAINT* c )
+    {
+        REPORT( "" )
+        REPORT( wxString::Format( _( "Checking %s." ), c->constraint.GetName() ) )
+
+        if( !( a->GetLayerSet() & c->layerTest ).any() )
+        {
+            REPORT( wxString::Format( _( "Rule layer '%s' not matched; rule ignored." ),
+                                      EscapeHTML( c->parentRule->m_LayerSource ) ) )
+        }
+
+        if( !c->condition || c->condition->GetExpression().IsEmpty() )
+        {
+            REPORT( _( "Unconditional rule applied." ) )
+            testAssertion( c );
+        }
+        else
+        {
+            REPORT( wxString::Format( _( "Checking rule condition '%s'." ),
+                                      EscapeHTML( c->condition->GetExpression() ) ) )
+
+            if( c->condition->EvaluateFor( a, nullptr, c->constraint.m_Type, a->GetLayer(), aReporter ) )
             {
-                REPORT( wxString::Format( _( "Checking rule assertion '%s'." ),
-                                          EscapeHTML( c->constraint.m_Test->GetExpression() ) ) )
-
-                if( c->constraint.m_Test->EvaluateFor( a, nullptr, c->constraint.m_Type, a->GetLayer(), aReporter ) )
-                {
-                    REPORT( _( "Assertion passed." ) )
-                }
-                else
-                {
-                    REPORT( EscapeHTML( _( "--> Assertion failed. <--" ) ) )
-                    aFailureHandler( &c->constraint );
-                }
-            };
-
-    auto processConstraint =
-            [&]( const DRC_ENGINE_CONSTRAINT* c )
+                REPORT( _( "Rule applied." ) )
+                testAssertion( c );
+            }
+            else
             {
-                REPORT( "" )
-                REPORT( wxString::Format( _( "Checking %s." ), c->constraint.GetName() ) )
-
-                if( !( a->GetLayerSet() & c->layerTest ).any() )
-                {
-                    REPORT( wxString::Format( _( "Rule layer '%s' not matched; rule ignored." ),
-                                              EscapeHTML( c->parentRule->m_LayerSource ) ) )
-                }
-
-                if( !c->condition || c->condition->GetExpression().IsEmpty() )
-                {
-                    REPORT( _( "Unconditional rule applied." ) )
-                    testAssertion( c );
-                }
-                else
-                {
-                    REPORT( wxString::Format( _( "Checking rule condition '%s'." ),
-                                              EscapeHTML( c->condition->GetExpression() ) ) )
-
-                    if( c->condition->EvaluateFor( a, nullptr, c->constraint.m_Type, a->GetLayer(), aReporter ) )
-                    {
-                        REPORT( _( "Rule applied." ) )
-                        testAssertion( c );
-                    }
-                    else
-                    {
-                        REPORT( _( "Condition not satisfied; rule ignored." ) )
-                    }
-                }
-            };
+                REPORT( _( "Condition not satisfied; rule ignored." ) )
+            }
+        }
+    };
 
     auto it = m_constraintMap.find( ASSERTION_CONSTRAINT );
 
@@ -2618,7 +2583,7 @@ bool DRC_ENGINE::IsErrorLimitExceeded( int error_code )
 {
     assert( error_code >= 0 && error_code <= DRCE_LAST );
     std::lock_guard<std::mutex> lock( m_errorLimitsMutex );
-    return m_errorLimits[ error_code ] <= 0;
+    return m_errorLimits[error_code] <= 0;
 }
 
 
@@ -2626,7 +2591,7 @@ int DRC_ENGINE::GetErrorLimit( int error_code )
 {
     assert( error_code >= 0 && error_code <= DRCE_LAST );
     std::lock_guard<std::mutex> lock( m_errorLimitsMutex );
-    return std::max( 0, m_errorLimits[ error_code ] );
+    return std::max( 0, m_errorLimits[error_code] );
 }
 
 
@@ -2700,8 +2665,8 @@ void DRC_ENGINE::flushPendingViolations()
 }
 
 
-void DRC_ENGINE::ReportViolation( const std::shared_ptr<DRC_ITEM>& aItem, const VECTOR2I& aPos,
-                                  int aMarkerLayer, const std::function<void( PCB_MARKER* )>& aPathGenerator )
+void DRC_ENGINE::ReportViolation( const std::shared_ptr<DRC_ITEM>& aItem, const VECTOR2I& aPos, int aMarkerLayer,
+                                  const std::function<void( PCB_MARKER* )>& aPathGenerator )
 {
     // A scoped run tests the items near its scope as well as the scope's own, and reports only
     // what involves the scope.  Dropped before the limit, which counts reported violations only.
@@ -2766,17 +2731,15 @@ void DRC_ENGINE::deliverViolation( const std::shared_ptr<DRC_ITEM>& aItem, const
 {
     if( m_violationHandler )
     {
-        static std::mutex handlerLock;
+        static std::mutex           handlerLock;
         std::lock_guard<std::mutex> guard( handlerLock );
         m_violationHandler( aItem, aPos, aMarkerLayer, aPathGenerator );
     }
 
     if( m_logReporter )
     {
-        wxString msg = wxString::Format( wxT( "Test '%s': %s (code %d)" ),
-                                         aItem->GetViolatingTest()->GetName(),
-                                         aItem->GetErrorMessage( false ),
-                                         aItem->GetErrorCode() );
+        wxString msg = wxString::Format( wxT( "Test '%s': %s (code %d)" ), aItem->GetViolatingTest()->GetName(),
+                                         aItem->GetErrorMessage( false ), aItem->GetErrorCode() );
 
         DRC_RULE* rule = aItem->GetViolatingRule();
 
@@ -2785,9 +2748,7 @@ void DRC_ENGINE::deliverViolation( const std::shared_ptr<DRC_ITEM>& aItem, const
 
         m_logReporter->Report( msg );
 
-        m_logReporter->Report( wxString::Format( wxT( "  |- violating position (%d, %d)" ),
-                                              aPos.x,
-                                              aPos.y ) );
+        m_logReporter->Report( wxString::Format( wxT( "  |- violating position (%d, %d)" ), aPos.x, aPos.y ) );
     }
 }
 
@@ -2979,7 +2940,7 @@ int DRC_ENGINE::MatchDpSuffix( const wxString& aNetName, wxString& aComplementNe
             aComplementNet = wxT( "P" );
             rv = -1;
         }
-        else if ( ch == 'P' )
+        else if( ch == 'P' )
         {
             aComplementNet = wxT( "N" );
             rv = 1;
@@ -3034,8 +2995,8 @@ bool DRC_ENGINE::IsNetADiffPair( BOARD* aBoard, const NETINFO_ITEM* aNet, int& a
  * Check if the given collision between a track and another item occurs during the track's entry
  * into a net-tie pad.
  */
-bool DRC_ENGINE::IsNetTieExclusion( int aTrackNetCode, PCB_LAYER_ID aTrackLayer,
-                                    const VECTOR2I& aCollisionPos, BOARD_ITEM* aCollidingItem )
+bool DRC_ENGINE::IsNetTieExclusion( int aTrackNetCode, PCB_LAYER_ID aTrackLayer, const VECTOR2I& aCollisionPos,
+                                    BOARD_ITEM* aCollidingItem )
 {
     FOOTPRINT* parentFootprint = aCollidingItem->GetParentFootprint();
 
@@ -3046,7 +3007,7 @@ bool DRC_ENGINE::IsNetTieExclusion( int aTrackNetCode, PCB_LAYER_ID aTrackLayer,
 
         for( PAD* pad : parentFootprint->Pads() )
         {
-            if( padToNetTieGroupMap[ pad->GetNumber() ] >= 0 && aTrackNetCode == pad->GetNetCode() )
+            if( padToNetTieGroupMap[pad->GetNumber()] >= 0 && aTrackNetCode == pad->GetNetCode() )
             {
                 if( pad->GetEffectiveShape( aTrackLayer )->Collide( aCollisionPos, epsilon ) )
                     return true;
@@ -3096,11 +3057,9 @@ bool isShowMatchSkippable( const BOARD_ITEM* aItem )
     {
     case PCB_NETINFO_T:
     case PCB_GENERATOR_T:
-    case PCB_GROUP_T:
-        return true;
+    case PCB_GROUP_T: return true;
 
-    default:
-        return false;
+    default: return false;
     }
 }
 
@@ -3112,11 +3071,9 @@ bool matchesShowMatchDomain( const BOARD_ITEM* aItem, SHOWMATCH_DOMAIN aDomain )
 
     switch( aDomain )
     {
-    case SHOWMATCH_DOMAIN::ALL_ITEMS:
-        return true;
+    case SHOWMATCH_DOMAIN::ALL_ITEMS: return true;
 
-    case SHOWMATCH_DOMAIN::COPPER_ITEMS:
-        return aItem->IsOnCopperLayer();
+    case SHOWMATCH_DOMAIN::COPPER_ITEMS: return aItem->IsOnCopperLayer();
 
     case SHOWMATCH_DOMAIN::EDGE_ITEMS:
         if( aItem->IsOnLayer( Edge_Cuts ) || aItem->IsOnLayer( Margin ) )
@@ -3130,11 +3087,9 @@ bool matchesShowMatchDomain( const BOARD_ITEM* aItem, SHOWMATCH_DOMAIN aDomain )
 
         return false;
 
-    case SHOWMATCH_DOMAIN::FOOTPRINTS:
-        return aItem->Type() == PCB_FOOTPRINT_T;
+    case SHOWMATCH_DOMAIN::FOOTPRINTS: return aItem->Type() == PCB_FOOTPRINT_T;
 
-    case SHOWMATCH_DOMAIN::HOLE_ITEMS:
-        return aItem->HasHole();
+    case SHOWMATCH_DOMAIN::HOLE_ITEMS: return aItem->HasHole();
 
     case SHOWMATCH_DOMAIN::LINE_WIDTH_ITEMS:
         if( aItem->Type() == PCB_SHAPE_T )
@@ -3150,24 +3105,18 @@ bool matchesShowMatchDomain( const BOARD_ITEM* aItem, SHOWMATCH_DOMAIN aDomain )
         case PCB_ARC_T:
         case PCB_VIA_T:
         case PCB_SHAPE_T:
-        case PCB_ZONE_T:
-            return true;
+        case PCB_ZONE_T: return true;
 
-        default:
-            return false;
+        default: return false;
         }
 
-    case SHOWMATCH_DOMAIN::MASK_ITEMS:
-        return aItem->IsOnLayer( F_Mask ) || aItem->IsOnLayer( B_Mask );
+    case SHOWMATCH_DOMAIN::MASK_ITEMS: return aItem->IsOnLayer( F_Mask ) || aItem->IsOnLayer( B_Mask );
 
-    case SHOWMATCH_DOMAIN::PADS:
-        return aItem->Type() == PCB_PAD_T;
+    case SHOWMATCH_DOMAIN::PADS: return aItem->Type() == PCB_PAD_T;
 
-    case SHOWMATCH_DOMAIN::PADS_AND_VIAS:
-        return aItem->Type() == PCB_PAD_T || aItem->Type() == PCB_VIA_T;
+    case SHOWMATCH_DOMAIN::PADS_AND_VIAS: return aItem->Type() == PCB_PAD_T || aItem->Type() == PCB_VIA_T;
 
-    case SHOWMATCH_DOMAIN::PASTE_ITEMS:
-        return aItem->IsOnLayer( F_Paste ) || aItem->IsOnLayer( B_Paste );
+    case SHOWMATCH_DOMAIN::PASTE_ITEMS: return aItem->IsOnLayer( F_Paste ) || aItem->IsOnLayer( B_Paste );
 
     case SHOWMATCH_DOMAIN::ROUTING_ITEMS:
         switch( aItem->Type() )
@@ -3175,15 +3124,12 @@ bool matchesShowMatchDomain( const BOARD_ITEM* aItem, SHOWMATCH_DOMAIN aDomain )
         case PCB_TRACE_T:
         case PCB_ARC_T:
         case PCB_VIA_T:
-        case PCB_PAD_T:
-            return true;
+        case PCB_PAD_T: return true;
 
-        default:
-            return false;
+        default: return false;
         }
 
-    case SHOWMATCH_DOMAIN::SILK_ITEMS:
-        return aItem->IsOnLayer( F_SilkS ) || aItem->IsOnLayer( B_SilkS );
+    case SHOWMATCH_DOMAIN::SILK_ITEMS: return aItem->IsOnLayer( F_SilkS ) || aItem->IsOnLayer( B_SilkS );
 
     case SHOWMATCH_DOMAIN::SILK_TARGET_ITEMS:
         return aItem->IsOnLayer( F_SilkS ) || aItem->IsOnLayer( B_SilkS ) || aItem->IsOnLayer( F_Mask )
@@ -3196,8 +3142,7 @@ bool matchesShowMatchDomain( const BOARD_ITEM* aItem, SHOWMATCH_DOMAIN aDomain )
         return aItem->Type() == PCB_FIELD_T || aItem->Type() == PCB_TEXT_T || aItem->Type() == PCB_TEXTBOX_T
                || aItem->Type() == PCB_TABLECELL_T || BaseType( aItem->Type() ) == PCB_DIMENSION_T;
 
-    case SHOWMATCH_DOMAIN::VIAS:
-        return aItem->Type() == PCB_VIA_T;
+    case SHOWMATCH_DOMAIN::VIAS: return aItem->Type() == PCB_VIA_T;
     }
 
     return false;
@@ -3208,31 +3153,24 @@ SHOWMATCH_DOMAIN_SPEC getShowMatchDomainSpec( DRC_CONSTRAINT_T aConstraint )
 {
     switch( aConstraint )
     {
-    case CLEARANCE_CONSTRAINT:
-        return { SHOWMATCH_DOMAIN::COPPER_ITEMS };
+    case CLEARANCE_CONSTRAINT: return { SHOWMATCH_DOMAIN::COPPER_ITEMS };
 
-    case EDGE_CLEARANCE_CONSTRAINT:
-        return { SHOWMATCH_DOMAIN::COPPER_ITEMS, SHOWMATCH_DOMAIN::EDGE_ITEMS, true, true };
+    case EDGE_CLEARANCE_CONSTRAINT: return { SHOWMATCH_DOMAIN::COPPER_ITEMS, SHOWMATCH_DOMAIN::EDGE_ITEMS, true, true };
 
-    case HOLE_CLEARANCE_CONSTRAINT:
-        return { SHOWMATCH_DOMAIN::HOLE_ITEMS, SHOWMATCH_DOMAIN::ALL_ITEMS, true, false };
+    case HOLE_CLEARANCE_CONSTRAINT: return { SHOWMATCH_DOMAIN::HOLE_ITEMS, SHOWMATCH_DOMAIN::ALL_ITEMS, true, false };
 
-    case HOLE_TO_HOLE_CONSTRAINT:
-        return { SHOWMATCH_DOMAIN::HOLE_ITEMS };
+    case HOLE_TO_HOLE_CONSTRAINT: return { SHOWMATCH_DOMAIN::HOLE_ITEMS };
 
-    case COURTYARD_CLEARANCE_CONSTRAINT:
-        return { SHOWMATCH_DOMAIN::FOOTPRINTS };
+    case COURTYARD_CLEARANCE_CONSTRAINT: return { SHOWMATCH_DOMAIN::FOOTPRINTS };
 
     case PHYSICAL_CLEARANCE_CONSTRAINT:
     case PHYSICAL_HOLE_CLEARANCE_CONSTRAINT:
-    case CREEPAGE_CONSTRAINT:
-        return { SHOWMATCH_DOMAIN::ALL_ITEMS };
+    case CREEPAGE_CONSTRAINT: return { SHOWMATCH_DOMAIN::ALL_ITEMS };
 
     case SILK_CLEARANCE_CONSTRAINT:
         return { SHOWMATCH_DOMAIN::SILK_ITEMS, SHOWMATCH_DOMAIN::SILK_TARGET_ITEMS, true, false };
 
-    case SOLDER_MASK_SLIVER_CONSTRAINT:
-        return { SHOWMATCH_DOMAIN::MASK_ITEMS };
+    case SOLDER_MASK_SLIVER_CONSTRAINT: return { SHOWMATCH_DOMAIN::MASK_ITEMS };
 
     case TRACK_WIDTH_CONSTRAINT:
     case TRACK_ANGLE_CONSTRAINT:
@@ -3241,41 +3179,31 @@ SHOWMATCH_DOMAIN_SPEC getShowMatchDomainSpec( DRC_CONSTRAINT_T aConstraint )
     case DIFF_PAIR_GAP_CONSTRAINT:
     case MAX_UNCOUPLED_CONSTRAINT:
     case LENGTH_CONSTRAINT:
-    case SKEW_CONSTRAINT:
-        return { SHOWMATCH_DOMAIN::ROUTING_ITEMS };
+    case SKEW_CONSTRAINT: return { SHOWMATCH_DOMAIN::ROUTING_ITEMS };
 
     case VIA_DIAMETER_CONSTRAINT:
     case VIA_COUNT_CONSTRAINT:
     case MICROVIA_STACK_DEPTH_CONSTRAINT:
-    case HOLE_ASPECT_RATIO_CONSTRAINT:
-        return { SHOWMATCH_DOMAIN::HOLE_ITEMS };
+    case HOLE_ASPECT_RATIO_CONSTRAINT: return { SHOWMATCH_DOMAIN::HOLE_ITEMS };
 
-    case HOLE_SIZE_CONSTRAINT:
-        return { SHOWMATCH_DOMAIN::HOLE_ITEMS };
+    case HOLE_SIZE_CONSTRAINT: return { SHOWMATCH_DOMAIN::HOLE_ITEMS };
 
-    case ANNULAR_WIDTH_CONSTRAINT:
-        return { SHOWMATCH_DOMAIN::PADS_AND_VIAS };
+    case ANNULAR_WIDTH_CONSTRAINT: return { SHOWMATCH_DOMAIN::PADS_AND_VIAS };
 
-    case MIN_RESOLVED_SPOKES_CONSTRAINT:
-        return { SHOWMATCH_DOMAIN::PADS };
+    case MIN_RESOLVED_SPOKES_CONSTRAINT: return { SHOWMATCH_DOMAIN::PADS };
 
-    case TEXT_HEIGHT_CONSTRAINT:
-        return { SHOWMATCH_DOMAIN::TEXT_ITEMS };
+    case TEXT_HEIGHT_CONSTRAINT: return { SHOWMATCH_DOMAIN::TEXT_ITEMS };
 
-    case LINE_WIDTH_CONSTRAINT:
-        return { SHOWMATCH_DOMAIN::LINE_WIDTH_ITEMS };
+    case LINE_WIDTH_CONSTRAINT: return { SHOWMATCH_DOMAIN::LINE_WIDTH_ITEMS };
 
-    case SOLDER_MASK_EXPANSION_CONSTRAINT:
-        return { SHOWMATCH_DOMAIN::MASK_EXPANSION_ITEMS };
+    case SOLDER_MASK_EXPANSION_CONSTRAINT: return { SHOWMATCH_DOMAIN::MASK_EXPANSION_ITEMS };
 
     case SOLDER_PASTE_ABS_MARGIN_CONSTRAINT:
-    case SOLDER_PASTE_REL_MARGIN_CONSTRAINT:
-        return { SHOWMATCH_DOMAIN::PASTE_ITEMS };
+    case SOLDER_PASTE_REL_MARGIN_CONSTRAINT: return { SHOWMATCH_DOMAIN::PASTE_ITEMS };
 
     case ASSERTION_CONSTRAINT:
     case DISALLOW_CONSTRAINT:
-    default:
-        return { SHOWMATCH_DOMAIN::ALL_ITEMS };
+    default: return { SHOWMATCH_DOMAIN::ALL_ITEMS };
     }
 }
 
@@ -3305,11 +3233,9 @@ std::vector<PCB_LAYER_ID> getShowMatchLayers( const BOARD_ITEM* aItem )
 
     switch( aItem->Type() )
     {
-    case PCB_PAD_T:
-        layers = static_cast<const PAD*>( aItem )->Padstack().UniqueLayers(); break;
+    case PCB_PAD_T: layers = static_cast<const PAD*>( aItem )->Padstack().UniqueLayers(); break;
 
-    case PCB_VIA_T:
-        layers = static_cast<const PCB_VIA*>( aItem )->Padstack().UniqueLayers(); break;
+    case PCB_VIA_T: layers = static_cast<const PCB_VIA*>( aItem )->Padstack().UniqueLayers(); break;
 
     default:
         for( PCB_LAYER_ID layer : aItem->GetLayerSet() )
@@ -3361,15 +3287,14 @@ std::vector<PCB_LAYER_ID> getShowMatchPairLayers( const DRC_RULE& aRule, const B
     std::vector<PCB_LAYER_ID> layers;
     std::set<int>             seenLayers;
 
-    auto addLayer =
-            [&]( PCB_LAYER_ID aLayer )
-            {
-                if( aLayer != UNDEFINED_LAYER && !aRule.m_LayerCondition.test( aLayer ) )
-                    return;
+    auto addLayer = [&]( PCB_LAYER_ID aLayer )
+    {
+        if( aLayer != UNDEFINED_LAYER && !aRule.m_LayerCondition.test( aLayer ) )
+            return;
 
-                if( seenLayers.insert( static_cast<int>( aLayer ) ).second )
-                    layers.push_back( aLayer );
-            };
+        if( seenLayers.insert( static_cast<int>( aLayer ) ).second )
+            layers.push_back( aLayer );
+    };
 
     switch( aConstraint )
     {
@@ -3379,9 +3304,7 @@ std::vector<PCB_LAYER_ID> getShowMatchPairLayers( const DRC_RULE& aRule, const B
 
         break;
 
-    case COURTYARD_CLEARANCE_CONSTRAINT:
-        addLayer( UNDEFINED_LAYER );
-        break;
+    case COURTYARD_CLEARANCE_CONSTRAINT: addLayer( UNDEFINED_LAYER ); break;
 
     default:
         for( PCB_LAYER_ID layer : getShowMatchLayers( aItemA ) )
@@ -3429,9 +3352,8 @@ DRC_TEST_PROVIDER* DRC_ENGINE::GetTestProvider( const wxString& name ) const
 }
 
 
-std::vector<BOARD_ITEM*> DRC_ENGINE::GetItemsMatchingCondition( const wxString& aExpression,
-                                                                DRC_CONSTRAINT_T aConstraint,
-                                                                REPORTER* aReporter )
+std::vector<BOARD_ITEM*> DRC_ENGINE::GetItemsMatchingCondition( const wxString&  aExpression,
+                                                                DRC_CONSTRAINT_T aConstraint, REPORTER* aReporter )
 {
     wxLogTrace( wxS( "KI_TRACE_DRC_RULE_EDITOR" ), wxS( "[ShowMatches] engine enter: expr='%s', constraint=%d" ),
                 aExpression, (int) aConstraint );
@@ -3463,64 +3385,60 @@ std::vector<BOARD_ITEM*> DRC_ENGINE::GetItemsMatchingCondition( const wxString& 
     size_t noLayerItems = 0;
     size_t checkedItems = 0;
 
-    const auto applyConditionToItemFunc =
-            [&]( BOARD_ITEM* aItem )
+    const auto applyConditionToItemFunc = [&]( BOARD_ITEM* aItem )
+    {
+        totalItems++;
+
+        // Skip items that don't have visible geometry or can't be meaningfully matched
+        switch( aItem->Type() )
+        {
+        case PCB_NETINFO_T:
+        case PCB_GENERATOR_T:
+        case PCB_GROUP_T:
+        case PCB_CONSTRAINT_T: skippedItems++; return;
+
+        default: break;
+        }
+
+        LSET itemLayers = aItem->GetLayerSet();
+
+        if( itemLayers.none() )
+        {
+            noLayerItems++;
+            return;
+        }
+
+        checkedItems++;
+        bool matched = false;
+
+        for( PCB_LAYER_ID layer : itemLayers )
+        {
+            if( condition.EvaluateFor( aItem, nullptr, static_cast<int>( aConstraint ), layer,
+                                       aReporter ? aReporter : m_logReporter ) )
             {
-                totalItems++;
+                matches.push_back( aItem );
+                wxLogTrace( wxS( "KI_TRACE_DRC_RULE_EDITOR" ),
+                            wxS( "[ShowMatches] engine: match type=%d kiid=%s layer=%d" ), (int) aItem->Type(),
+                            aItem->m_Uuid.AsString(), (int) layer );
+                matched = true;
+                break; // No need to check other layers
+            }
+        }
 
-                // Skip items that don't have visible geometry or can't be meaningfully matched
-                switch( aItem->Type() )
-                {
-                case PCB_NETINFO_T:
-                case PCB_GENERATOR_T:
-                case PCB_GROUP_T:
-                case PCB_CONSTRAINT_T:
-                    skippedItems++;
-                    return;
-
-                default:
-                    break;
-                }
-
-                LSET itemLayers = aItem->GetLayerSet();
-
-                if( itemLayers.none() )
-                {
-                    noLayerItems++;
-                    return;
-                }
-
-                checkedItems++;
-                bool matched = false;
-
-                for( PCB_LAYER_ID layer : itemLayers )
-                {
-                    if( condition.EvaluateFor( aItem, nullptr, static_cast<int>( aConstraint ), layer,
-                                               aReporter ? aReporter : m_logReporter ) )
-                    {
-                        matches.push_back( aItem );
-                        wxLogTrace( wxS( "KI_TRACE_DRC_RULE_EDITOR" ),
-                                    wxS( "[ShowMatches] engine: match type=%d kiid=%s layer=%d" ),
-                                    (int) aItem->Type(), aItem->m_Uuid.AsString(), (int) layer );
-                        matched = true;
-                        break; // No need to check other layers
-                    }
-                }
-
-                // Log a few non-matching items to help debug condition issues
-                if( !matched && matches.size() == 0 && checkedItems <= 5 )
-                {
-                    wxLogTrace( wxS( "KI_TRACE_DRC_RULE_EDITOR" ),
-                                wxS( "[ShowMatches] engine: no-match sample type=%d kiid=%s layers=%s" ),
-                                (int) aItem->Type(), aItem->m_Uuid.AsString(), itemLayers.FmtHex() );
-                }
-            };
+        // Log a few non-matching items to help debug condition issues
+        if( !matched && matches.size() == 0 && checkedItems <= 5 )
+        {
+            wxLogTrace( wxS( "KI_TRACE_DRC_RULE_EDITOR" ),
+                        wxS( "[ShowMatches] engine: no-match sample type=%d kiid=%s layers=%s" ), (int) aItem->Type(),
+                        aItem->m_Uuid.AsString(), itemLayers.FmtHex() );
+        }
+    };
 
     m_board->RunOnChildren( applyConditionToItemFunc, RECURSE_MODE::RECURSE );
 
     wxLogTrace( wxS( "KI_TRACE_DRC_RULE_EDITOR" ),
-                wxS( "[ShowMatches] engine stats: total=%zu skipped=%zu noLayer=%zu checked=%zu" ),
-                totalItems, skippedItems, noLayerItems, checkedItems );
+                wxS( "[ShowMatches] engine stats: total=%zu skipped=%zu noLayer=%zu checked=%zu" ), totalItems,
+                skippedItems, noLayerItems, checkedItems );
 
     wxLogTrace( wxS( "KI_TRACE_DRC_RULE_EDITOR" ), wxS( "[ShowMatches] engine exit: total=%zu" ), matches.size() );
     return matches;
@@ -3534,7 +3452,7 @@ std::vector<BOARD_ITEM*> DRC_ENGINE::GetItemsMatchingRule( const std::shared_ptr
     if( !m_board || !aRule )
         return matches;
 
-    const bool requiresPairwise = aRule->m_Condition && aRule->m_Condition->RequiresPairItems();
+    const bool            requiresPairwise = aRule->m_Condition && aRule->m_Condition->RequiresPairItems();
     std::set<BOARD_ITEM*> matchedItems;
 
     if( std::shared_ptr<CONNECTIVITY_DATA> connectivity = m_board->GetConnectivity() )
@@ -3719,7 +3637,7 @@ void DRC_ENGINE::InitializeClearanceCache()
     // Build flat list of (item, layer) pairs to process.
     // Estimate size based on tracks + pads * average layers (2 for typical TH pads).
     std::vector<std::pair<const BOARD_ITEM*, PCB_LAYER_ID>> itemsToProcess;
-    size_t estimatedPads = 0;
+    size_t                                                  estimatedPads = 0;
 
     for( FOOTPRINT* footprint : m_board->Footprints() )
         estimatedPads += footprint->Pads().size();
@@ -3758,39 +3676,38 @@ void DRC_ENGINE::InitializeClearanceCache()
 
     thread_pool& tp = GetThreadPool();
 
-    auto processItems =
-            [this]( size_t aStart, size_t aEnd, const std::vector<std::pair<const BOARD_ITEM*, PCB_LAYER_ID>>& aItems )
-                                -> CLEARANCE_MAP
+    auto processItems = [this]( size_t aStart, size_t aEnd,
+                                const std::vector<std::pair<const BOARD_ITEM*, PCB_LAYER_ID>>& aItems ) -> CLEARANCE_MAP
+    {
+        CLEARANCE_MAP localCache;
+
+        for( size_t i = aStart; i < aEnd; ++i )
+        {
+            const BOARD_ITEM* item = aItems[i].first;
+            PCB_LAYER_ID      layer = aItems[i].second;
+
+            DRC_CONSTRAINT_T constraintType = CLEARANCE_CONSTRAINT;
+
+            if( item->Type() == PCB_PAD_T )
             {
-                CLEARANCE_MAP localCache;
+                const PAD* pad = static_cast<const PAD*>( item );
 
-                for( size_t i = aStart; i < aEnd; ++i )
-                {
-                    const BOARD_ITEM* item = aItems[i].first;
-                    PCB_LAYER_ID layer = aItems[i].second;
+                if( pad->GetAttribute() == PAD_ATTRIB::NPTH )
+                    constraintType = HOLE_CLEARANCE_CONSTRAINT;
+            }
 
-                    DRC_CONSTRAINT_T constraintType = CLEARANCE_CONSTRAINT;
+            DRC_CONSTRAINT constraint = EvalRules( constraintType, item, nullptr, layer );
 
-                    if( item->Type() == PCB_PAD_T )
-                    {
-                        const PAD* pad = static_cast<const PAD*>( item );
+            int clearance = 0;
 
-                        if( pad->GetAttribute() == PAD_ATTRIB::NPTH )
-                            constraintType = HOLE_CLEARANCE_CONSTRAINT;
-                    }
+            if( constraint.Value().HasMin() )
+                clearance = constraint.Value().Min();
 
-                    DRC_CONSTRAINT constraint = EvalRules( constraintType, item, nullptr, layer );
+            localCache[{ item->m_Uuid, layer }] = clearance;
+        }
 
-                    int clearance = 0;
-
-                    if( constraint.Value().HasMin() )
-                        clearance = constraint.Value().Min();
-
-                    localCache[{ item->m_Uuid, layer }] = clearance;
-                }
-
-                return localCache;
-            };
+        return localCache;
+    };
 
     auto results = tp.submit_blocks(
             0, itemsToProcess.size(),

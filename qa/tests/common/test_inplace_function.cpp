@@ -34,19 +34,31 @@ BOOST_AUTO_TEST_CASE( MoveAssignAndInvoke )
     INPLACE_FUNCTION<int()> slot;
     BOOST_CHECK( !slot );
 
-    slot = INPLACE_FUNCTION<int()>( [&a, &b, &c]() { return a + b + c; } );
+    slot = INPLACE_FUNCTION<int()>(
+            [&a, &b, &c]()
+            {
+                return a + b + c;
+            } );
     BOOST_CHECK( bool( slot ) );
     BOOST_CHECK_EQUAL( slot(), 6 );
 
     // Reassigning a live slot replaces the target rather than leaking the old one.
-    slot = INPLACE_FUNCTION<int()>( [&a]() { return a * 10; } );
+    slot = INPLACE_FUNCTION<int()>(
+            [&a]()
+            {
+                return a * 10;
+            } );
     BOOST_CHECK_EQUAL( slot(), 10 );
 }
 
 BOOST_AUTO_TEST_CASE( CopyKeepsSourceLive )
 {
-    int v = 7;
-    INPLACE_FUNCTION<int()> src( [&v]() { return v; } );
+    int                     v = 7;
+    INPLACE_FUNCTION<int()> src(
+            [&v]()
+            {
+                return v;
+            } );
 
     INPLACE_FUNCTION<int()> copy = src;
     BOOST_CHECK_EQUAL( copy(), 7 );
@@ -55,8 +67,12 @@ BOOST_AUTO_TEST_CASE( CopyKeepsSourceLive )
 
 BOOST_AUTO_TEST_CASE( MoveLeavesSourceEmpty )
 {
-    int v = 9;
-    INPLACE_FUNCTION<int()> src( [&v]() { return v; } );
+    int                     v = 9;
+    INPLACE_FUNCTION<int()> src(
+            [&v]()
+            {
+                return v;
+            } );
 
     INPLACE_FUNCTION<int()> dst = std::move( src );
     BOOST_CHECK_EQUAL( dst(), 9 );
@@ -65,8 +81,12 @@ BOOST_AUTO_TEST_CASE( MoveLeavesSourceEmpty )
 
 BOOST_AUTO_TEST_CASE( SelfAssignmentIsSafe )
 {
-    int v = 11;
-    INPLACE_FUNCTION<int()> fn( [&v]() { return v; } );
+    int                     v = 11;
+    INPLACE_FUNCTION<int()> fn(
+            [&v]()
+            {
+                return v;
+            } );
 
     // Assign through a reference so the self-assignment is deliberate and not a typo
     INPLACE_FUNCTION<int()>& self = fn;
@@ -83,7 +103,11 @@ BOOST_AUTO_TEST_CASE( EmptyInvocationThrows )
 
 BOOST_AUTO_TEST_CASE( StringReturnType )
 {
-    INPLACE_FUNCTION<std::string()> fn( []() { return std::string( "ok" ); } );
+    INPLACE_FUNCTION<std::string()> fn(
+            []()
+            {
+                return std::string( "ok" );
+            } );
     BOOST_CHECK_EQUAL( fn(), "ok" );
 }
 

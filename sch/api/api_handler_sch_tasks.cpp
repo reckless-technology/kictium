@@ -82,9 +82,8 @@ public:
         ERC_TESTER ercTester( m_schematic );
 
         DS_PROXY_VIEW_ITEM* drawingSheetRaw = new DS_PROXY_VIEW_ITEM(
-                schIUScale, &m_schematic->RootScreen()->GetPageSettings(),
-                &m_schematic->Project(), &m_schematic->RootScreen()->GetTitleBlock(),
-                m_schematic->GetProperties() );
+                schIUScale, &m_schematic->RootScreen()->GetPageSettings(), &m_schematic->Project(),
+                &m_schematic->RootScreen()->GetTitleBlock(), m_schematic->GetProperties() );
         drawingSheetRaw->SetPageNumber( TO_UTF8( m_schematic->RootScreen()->GetPageNumber() ) );
         drawingSheetRaw->SetSheetCount( m_schematic->RootScreen()->GetPageCount() );
         drawingSheetRaw->SetFileName( TO_UTF8( m_schematic->RootScreen()->GetFileName() ) );
@@ -107,8 +106,7 @@ public:
         if( frame )
             reporter = std::make_unique<API_TASK_GUI_PROGRESS_REPORTER>( frame, _( "Running ERC" ), 1, 0 );
 
-        ercTester.RunTests( drawingSheet.get(), frame,
-                            kiway ? kiway->KiFACE( KIWAY::FACE_CVPCB ) : nullptr,
+        ercTester.RunTests( drawingSheet.get(), frame, kiway ? kiway->KiFACE( KIWAY::FACE_CVPCB ) : nullptr,
                             &m_schematic->Project(), reporter.get() );
 
         reporter.reset();
@@ -128,10 +126,7 @@ public:
             aStatus.set_error_message( m_errorMessage );
     }
 
-    ErcTaskResult Result() const
-    {
-        return m_result;
-    }
+    ErcTaskResult Result() const { return m_result; }
 
 private:
     void buildResult()
@@ -156,10 +151,9 @@ private:
                           {
                               auto rank = []( SEVERITY aSeverity )
                               {
-                                  return aSeverity == RPT_SEVERITY_IGNORE
-                                                 || aSeverity == RPT_SEVERITY_DEBUG
-                                         ? 0
-                                         : static_cast<int>( aSeverity );
+                                  return aSeverity == RPT_SEVERITY_IGNORE || aSeverity == RPT_SEVERITY_DEBUG
+                                                 ? 0
+                                                 : static_cast<int>( aSeverity );
                               };
 
                               return rank( a->GetSeverity() ) > rank( b->GetSeverity() );
@@ -190,7 +184,7 @@ private:
     TaskState   m_state = TS_UNKNOWN;
     std::string m_errorMessage;
 
-    ErcTaskResult      m_result;
+    ErcTaskResult m_result;
 };
 
 

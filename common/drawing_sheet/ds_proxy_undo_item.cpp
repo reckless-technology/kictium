@@ -46,7 +46,7 @@ DS_PROXY_UNDO_ITEM::DS_PROXY_UNDO_ITEM( const EDA_DRAW_FRAME* aFrame ) :
 
         for( size_t jj = 0; jj < dataItem->GetDrawItems().size(); ++jj )
         {
-            DS_DRAW_ITEM_BASE* drawItem = dataItem->GetDrawItems()[ jj ];
+            DS_DRAW_ITEM_BASE* drawItem = dataItem->GetDrawItems()[jj];
 
             if( drawItem->IsSelected() )
             {
@@ -73,19 +73,17 @@ void DS_PROXY_UNDO_ITEM::Restore( EDA_DRAW_FRAME* aFrame, KIGFX::VIEW* aView )
     {
         aView->Clear();
 
-        for( int ii = 0; ii < (int)DS_DATA_MODEL::GetTheInstance().GetItems().size(); ++ii )
+        for( int ii = 0; ii < (int) DS_DATA_MODEL::GetTheInstance().GetItems().size(); ++ii )
         {
             DS_DATA_ITEM* dataItem = DS_DATA_MODEL::GetTheInstance().GetItem( ii );
 
             dataItem->SyncDrawItems( nullptr, aView );
 
-            if( ii == m_selectedDataItem
-              && m_selectedDrawItem < (int)dataItem->GetDrawItems().size() )
+            if( ii == m_selectedDataItem && m_selectedDrawItem < (int) dataItem->GetDrawItems().size() )
             {
-                DS_DRAW_ITEM_BASE* drawItem = dataItem->GetDrawItems()[ m_selectedDrawItem ];
+                DS_DRAW_ITEM_BASE* drawItem = dataItem->GetDrawItems()[m_selectedDrawItem];
                 drawItem->SetSelected();
             }
         }
     }
 }
-

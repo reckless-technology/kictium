@@ -47,8 +47,7 @@
 
 struct BUS_NET_NAME_DETERMINISM_FIXTURE
 {
-    BUS_NET_NAME_DETERMINISM_FIXTURE()
-    { }
+    BUS_NET_NAME_DETERMINISM_FIXTURE() {}
 
     SETTINGS_MANAGER           m_settingsManager;
     std::unique_ptr<SCHEMATIC> m_schematic;
@@ -117,10 +116,10 @@ BOOST_FIXTURE_TEST_CASE( ShortedBusNetsHaveDeterministicName, BUS_NET_NAME_DETER
         // when A0, A1, A2, A3 are shorted together.
         // The path is "/" (not "/test/") because the net name is inherited from the
         // parent sheet's bus A[0..3] during hierarchical propagation.
-        BOOST_CHECK_MESSAGE( foundNetName == "/A0",
-                             "Net name should be '/A0' (alphabetically first bus member), "
-                             "but got '" << foundNetName.ToStdString() << "' on iteration "
-                             << iteration );
+        BOOST_CHECK_MESSAGE( foundNetName == "/A0", "Net name should be '/A0' (alphabetically first bus member), "
+                                                    "but got '"
+                                                            << foundNetName.ToStdString() << "' on iteration "
+                                                            << iteration );
     }
 }
 
@@ -132,11 +131,10 @@ BOOST_FIXTURE_TEST_CASE( WeakPinNetNameSuffixesSurviveReload, BUS_NET_NAME_DETER
     if( !corpus || !*corpus )
         return;
 
-    for( const char* relativePath : { "PADS/adi-eval/DC1366B/DC1366B-2.DSN",
-                                     "OrCAD/_zulip-dm/S-593487-REV-B.DSN" } )
+    for( const char* relativePath : { "PADS/adi-eval/DC1366B/DC1366B-2.DSN", "OrCAD/_zulip-dm/S-593487-REV-B.DSN" } )
     {
         std::filesystem::path source = std::filesystem::path( corpus ) / relativePath;
-        bool equivalentDrivers = source.filename() == "S-593487-REV-B.DSN";
+        bool                  equivalentDrivers = source.filename() == "S-593487-REV-B.DSN";
 
         if( !std::filesystem::exists( source ) )
         {
@@ -161,10 +159,10 @@ BOOST_FIXTURE_TEST_CASE( WeakPinNetNameSuffixesSurviveReload, BUS_NET_NAME_DETER
                 for( SCH_ITEM* item : sheet.LastScreen()->Items().OfType( SCH_SYMBOL_T ) )
                 {
                     SCH_SYMBOL* symbol = static_cast<SCH_SYMBOL*>( item );
-                    wxString reference = symbol->GetRef( &sheet, false );
+                    wxString    reference = symbol->GetRef( &sheet, false );
 
-                    if( reference != wxS( "J4" ) && reference != wxS( "T2" )
-                        && reference != wxS( "T3" ) && reference != wxS( "T4" ) && reference != wxS( "U9" ) )
+                    if( reference != wxS( "J4" ) && reference != wxS( "T2" ) && reference != wxS( "T3" )
+                        && reference != wxS( "T4" ) && reference != wxS( "U9" ) )
                     {
                         continue;
                     }
@@ -199,8 +197,7 @@ BOOST_FIXTURE_TEST_CASE( WeakPinNetNameSuffixesSurviveReload, BUS_NET_NAME_DETER
             }
 
             for( const auto& [number, transformer] :
-                 { std::pair{ wxString( "9" ), wxString( "T2" ) },
-                   std::pair{ wxString( "17" ), wxString( "T3" ) },
+                 { std::pair{ wxString( "9" ), wxString( "T2" ) }, std::pair{ wxString( "17" ), wxString( "T3" ) },
                    std::pair{ wxString( "25" ), wxString( "T4" ) } } )
             {
                 auto connector = terminals.find( { wxS( "J4" ), number } );
@@ -221,9 +218,9 @@ BOOST_FIXTURE_TEST_CASE( WeakPinNetNameSuffixesSurviveReload, BUS_NET_NAME_DETER
             return result;
         };
 
-        auto before = names();
-        SCH_IO_KICAD_SEXPR io;
-        std::vector<wxString> files;
+        auto                                   before = names();
+        SCH_IO_KICAD_SEXPR                     io;
+        std::vector<wxString>                  files;
         std::vector<std::pair<KIID, wxString>> identities;
 
         for( SCH_SHEET* sheet : m_schematic->GetTopLevelSheets() )

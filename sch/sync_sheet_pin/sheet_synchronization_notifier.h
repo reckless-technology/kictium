@@ -58,8 +58,7 @@ private:
 class SHEET_FILE_CHANGE_NOTIFIER : public SHEET_SYNCHRONIZATION_NOTIFIER
 {
 public:
-    SHEET_FILE_CHANGE_NOTIFIER( SHEET_SYNCHRONIZATION_MODEL* aOwner,
-                                PANEL_SYNC_SHEET_PINS*       aPanel );
+    SHEET_FILE_CHANGE_NOTIFIER( SHEET_SYNCHRONIZATION_MODEL* aOwner, PANEL_SYNC_SHEET_PINS* aPanel );
 
 protected:
     bool ShouldIgnore() const override;

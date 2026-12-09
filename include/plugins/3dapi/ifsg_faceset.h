@@ -46,4 +46,4 @@ public:
     bool CalcNormals( SGNODE** aPtr );
 };
 
-#endif  // IFSG_FACESET_H
+#endif // IFSG_FACESET_H

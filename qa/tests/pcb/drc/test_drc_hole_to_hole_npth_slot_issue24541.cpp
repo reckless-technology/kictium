@@ -98,16 +98,14 @@ BOOST_FIXTURE_TEST_CASE( HoleToHoleNpthSlotIssue24541, DRC_HOLE_TO_HOLE_NPTH_SLO
     {
         for( PAD* pad : fp->Pads() )
         {
-            if( pad->GetAttribute() == PAD_ATTRIB::NPTH
-                    && pad->GetDrillSize().x != pad->GetDrillSize().y )
+            if( pad->GetAttribute() == PAD_ATTRIB::NPTH && pad->GetDrillSize().x != pad->GetDrillSize().y )
             {
                 ++npthSlotCount;
             }
         }
     }
 
-    BOOST_REQUIRE_MESSAGE( npthSlotCount == 2,
-                           "Fixture changed: expected two NPTH oval slots." );
+    BOOST_REQUIRE_MESSAGE( npthSlotCount == 2, "Fixture changed: expected two NPTH oval slots." );
 
     BOARD_DESIGN_SETTINGS& bds = m_board->GetDesignSettings();
 
@@ -125,14 +123,12 @@ BOOST_FIXTURE_TEST_CASE( HoleToHoleNpthSlotIssue24541, DRC_HOLE_TO_HOLE_NPTH_SLO
     int                             holeToHoleCount = 0;
     std::set<std::pair<KIID, KIID>> npthSlotPairs;
 
-    auto isNpthSlot =
-            []( const BOARD_ITEM* aItem ) -> bool
-            {
-                const PAD* pad = dynamic_cast<const PAD*>( aItem );
+    auto isNpthSlot = []( const BOARD_ITEM* aItem ) -> bool
+    {
+        const PAD* pad = dynamic_cast<const PAD*>( aItem );
 
-                return pad && pad->GetAttribute() == PAD_ATTRIB::NPTH
-                        && pad->GetDrillSize().x != pad->GetDrillSize().y;
-            };
+        return pad && pad->GetAttribute() == PAD_ATTRIB::NPTH && pad->GetDrillSize().x != pad->GetDrillSize().y;
+    };
 
     bds.m_DRCEngine->SetViolationHandler(
             [&]( const std::shared_ptr<DRC_ITEM>& aItem, const VECTOR2I& /*aPos*/, int /*aLayer*/,
@@ -156,8 +152,8 @@ BOOST_FIXTURE_TEST_CASE( HoleToHoleNpthSlotIssue24541, DRC_HOLE_TO_HOLE_NPTH_SLO
 
     bds.m_DRCEngine->ClearViolationHandler();
 
-    BOOST_TEST_MESSAGE( wxString::Format( "Hole-to-hole violations: %d; NPTH slot pairs: %d",
-                                          holeToHoleCount, (int) npthSlotPairs.size() ) );
+    BOOST_TEST_MESSAGE( wxString::Format( "Hole-to-hole violations: %d; NPTH slot pairs: %d", holeToHoleCount,
+                                          (int) npthSlotPairs.size() ) );
 
     // The two overlapping NPTH slots must produce exactly one distinct hole-to-hole violation.
     BOOST_CHECK_EQUAL( npthSlotPairs.size(), 1 );

@@ -27,7 +27,7 @@
 
 JSON_SCHEMA_VALIDATOR::JSON_SCHEMA_VALIDATOR( const wxFileName& aSchemaFile )
 {
-    std::ifstream schema_stream( aSchemaFile.GetFullPath().fn_str() );
+    std::ifstream  schema_stream( aSchemaFile.GetFullPath().fn_str() );
     nlohmann::json schema;
 
     try
@@ -39,8 +39,7 @@ JSON_SCHEMA_VALIDATOR::JSON_SCHEMA_VALIDATOR( const wxFileName& aSchemaFile )
     {
         if( !aSchemaFile.FileExists() )
         {
-            wxLogError( wxString::Format( _( "schema file '%s' not found" ),
-                                          aSchemaFile.GetFullPath() ) );
+            wxLogError( wxString::Format( _( "schema file '%s' not found" ), aSchemaFile.GetFullPath() ) );
         }
         else
         {
@@ -67,7 +66,7 @@ void JSON_SCHEMA_VALIDATOR::setRootSchema( const nlohmann::json& aSchema )
 {
     // For some obscure reason on MINGW, using UCRT option,
     // m_schema_validator.set_root_schema() hangs without switching to locale "C"
-#if defined(__MINGW32__) && defined(_UCRT)
+#if defined( __MINGW32__ ) && defined( _UCRT )
     LOCALE_IO dummy;
 #endif
 
@@ -75,9 +74,9 @@ void JSON_SCHEMA_VALIDATOR::setRootSchema( const nlohmann::json& aSchema )
 }
 
 
-nlohmann::json JSON_SCHEMA_VALIDATOR::Validate( const nlohmann::json& aJson,
-                             nlohmann::json_schema::error_handler& aErrorHandler,
-                             const nlohmann::json_uri& aInitialUri ) const
+nlohmann::json JSON_SCHEMA_VALIDATOR::Validate( const nlohmann::json&                 aJson,
+                                                nlohmann::json_schema::error_handler& aErrorHandler,
+                                                const nlohmann::json_uri&             aInitialUri ) const
 {
     return m_validator.validate( aJson, aErrorHandler, aInitialUri );
 }

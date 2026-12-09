@@ -43,39 +43,38 @@ void DIALOG_LINE_PROPERTIES::createLineEndingControls( SCH_EDIT_FRAME* aParent )
     gbSizerEndings->SetEmptyCellSize( wxSize( 20, -1 ) );
 
     m_startShapeLabel = new wxStaticText( this, wxID_ANY, _( "Start Shape:" ) );
-    gbSizerEndings->Add( m_startShapeLabel, wxGBPosition( 0, 0 ), wxGBSpan( 1, 1 ),
-                         wxALIGN_CENTER_VERTICAL | wxRIGHT, 5 );
+    gbSizerEndings->Add( m_startShapeLabel, wxGBPosition( 0, 0 ), wxGBSpan( 1, 1 ), wxALIGN_CENTER_VERTICAL | wxRIGHT,
+                         5 );
 
     m_startShapeChoice = new wxBitmapComboBox( this, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, 0,
                                                nullptr, wxCB_READONLY );
-    gbSizerEndings->Add( m_startShapeChoice, wxGBPosition( 0, 1 ), wxGBSpan( 1, 2 ),
-                         wxALIGN_CENTER_VERTICAL | wxEXPAND, 5 );
+    gbSizerEndings->Add( m_startShapeChoice, wxGBPosition( 0, 1 ), wxGBSpan( 1, 2 ), wxALIGN_CENTER_VERTICAL | wxEXPAND,
+                         5 );
 
     m_endShapeLabel = new wxStaticText( this, wxID_ANY, _( "End Shape:" ) );
-    gbSizerEndings->Add( m_endShapeLabel, wxGBPosition( 0, 4 ), wxGBSpan( 1, 1 ),
-                         wxALIGN_CENTER_VERTICAL | wxRIGHT, 5 );
+    gbSizerEndings->Add( m_endShapeLabel, wxGBPosition( 0, 4 ), wxGBSpan( 1, 1 ), wxALIGN_CENTER_VERTICAL | wxRIGHT,
+                         5 );
 
     m_endShapeChoice = new wxBitmapComboBox( this, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, 0,
                                              nullptr, wxCB_READONLY );
-    gbSizerEndings->Add( m_endShapeChoice, wxGBPosition( 0, 5 ), wxGBSpan( 1, 2 ),
-                         wxALIGN_CENTER_VERTICAL | wxEXPAND, 5 );
+    gbSizerEndings->Add( m_endShapeChoice, wxGBPosition( 0, 5 ), wxGBSpan( 1, 2 ), wxALIGN_CENTER_VERTICAL | wxEXPAND,
+                         5 );
 
-    auto addEndingValue =
-            [&]( int aRow, int aCol, const wxString& aLabel, wxStaticText*& aLabelCtrl, wxTextCtrl*& aValueCtrl,
-                 wxStaticText*& aUnitsCtrl, int aFlags )
-            {
-                aLabelCtrl = new wxStaticText( this, wxID_ANY, aLabel );
-                gbSizerEndings->Add( aLabelCtrl, wxGBPosition( aRow, aCol ), wxGBSpan( 1, 1 ),
-                                     wxALIGN_CENTER_VERTICAL | wxLEFT | aFlags, 15 );
+    auto addEndingValue = [&]( int aRow, int aCol, const wxString& aLabel, wxStaticText*& aLabelCtrl,
+                               wxTextCtrl*& aValueCtrl, wxStaticText*& aUnitsCtrl, int aFlags )
+    {
+        aLabelCtrl = new wxStaticText( this, wxID_ANY, aLabel );
+        gbSizerEndings->Add( aLabelCtrl, wxGBPosition( aRow, aCol ), wxGBSpan( 1, 1 ),
+                             wxALIGN_CENTER_VERTICAL | wxLEFT | aFlags, 15 );
 
-                aValueCtrl = new wxTextCtrl( this, wxID_ANY, wxEmptyString, wxDefaultPosition, wxSize( -1, -1 ), 0 );
-                gbSizerEndings->Add( aValueCtrl, wxGBPosition( aRow, aCol + 1 ), wxGBSpan( 1, 1 ),
-                                     wxALIGN_CENTER_VERTICAL | wxLEFT | wxEXPAND, 15 );
+        aValueCtrl = new wxTextCtrl( this, wxID_ANY, wxEmptyString, wxDefaultPosition, wxSize( -1, -1 ), 0 );
+        gbSizerEndings->Add( aValueCtrl, wxGBPosition( aRow, aCol + 1 ), wxGBSpan( 1, 1 ),
+                             wxALIGN_CENTER_VERTICAL | wxLEFT | wxEXPAND, 15 );
 
-                aUnitsCtrl = new wxStaticText( this, wxID_ANY, _( "unit" ) );
-                gbSizerEndings->Add( aUnitsCtrl, wxGBPosition( aRow, aCol + 2 ), wxGBSpan( 1, 1 ),
-                                     wxALIGN_CENTER_VERTICAL | wxLEFT, 3 );
-            };
+        aUnitsCtrl = new wxStaticText( this, wxID_ANY, _( "unit" ) );
+        gbSizerEndings->Add( aUnitsCtrl, wxGBPosition( aRow, aCol + 2 ), wxGBSpan( 1, 1 ),
+                             wxALIGN_CENTER_VERTICAL | wxLEFT, 3 );
+    };
 
     addEndingValue( 1, 0, _( "Length:" ), m_startLengthLabel, m_startLengthCtrl, m_startLengthUnits, wxRIGHT );
     addEndingValue( 1, 4, _( "Length:" ), m_endLengthLabel, m_endLengthCtrl, m_endLengthUnits, wxLEFT | wxRIGHT );
@@ -102,11 +101,11 @@ void DIALOG_LINE_PROPERTIES::createLineEndingControls( SCH_EDIT_FRAME* aParent )
         wxString          name;
         LINE_ENDING_STYLE style;
     } shapeItems[] = {
-        { _( "None" ),       LINE_ENDING_STYLE::NONE       },
-        { _( "Arrow" ),      LINE_ENDING_STYLE::ARROW      },
+        { _( "None" ), LINE_ENDING_STYLE::NONE },
+        { _( "Arrow" ), LINE_ENDING_STYLE::ARROW },
         { _( "Open Arrow" ), LINE_ENDING_STYLE::ARROW_OPEN },
-        { _( "Circle" ),     LINE_ENDING_STYLE::CIRCLE     },
-        { _( "Square" ),     LINE_ENDING_STYLE::SQUARE     },
+        { _( "Circle" ), LINE_ENDING_STYLE::CIRCLE },
+        { _( "Square" ), LINE_ENDING_STYLE::SQUARE },
     };
 
     for( const auto& item : shapeItems )
@@ -120,10 +119,10 @@ void DIALOG_LINE_PROPERTIES::createLineEndingControls( SCH_EDIT_FRAME* aParent )
     m_startShapeChoice->SetSelection( 0 );
     m_endShapeChoice->SetSelection( 0 );
 
-    m_startLength = std::make_unique<UNIT_BINDER>( aParent, m_startLengthLabel, m_startLengthCtrl, m_startLengthUnits,
-                                                   true );
-    m_startWidth = std::make_unique<UNIT_BINDER>( aParent, m_startWidthLabel, m_startWidthCtrl, m_startWidthUnits,
-                                                  true );
+    m_startLength =
+            std::make_unique<UNIT_BINDER>( aParent, m_startLengthLabel, m_startLengthCtrl, m_startLengthUnits, true );
+    m_startWidth =
+            std::make_unique<UNIT_BINDER>( aParent, m_startWidthLabel, m_startWidthCtrl, m_startWidthUnits, true );
     m_startThickness = std::make_unique<UNIT_BINDER>( aParent, m_startThicknessLabel, m_startThicknessCtrl,
                                                       m_startThicknessUnits, true );
     m_endLength = std::make_unique<UNIT_BINDER>( aParent, m_endLengthLabel, m_endLengthCtrl, m_endLengthUnits, true );
@@ -150,12 +149,13 @@ DIALOG_LINE_PROPERTIES::DIALOG_LINE_PROPERTIES( SCH_EDIT_FRAME* aParent, std::de
     m_helpLabel2->SetFont( KIUI::GetInfoFont( this ).Italic() );
 
     m_endingsHelpLabel->SetFont( KIUI::GetInfoFont( this ).Italic() );
-    m_endingsHelpLabel->SetLabel( wxString::Format( _( "Set line ending sizes to 0 for automatic (%g\u00d7 line width)." ),
-                                                    LINE_ENDING::DEFAULT_RATIO_LENGTH ) );
+    m_endingsHelpLabel->SetLabel(
+            wxString::Format( _( "Set line ending sizes to 0 for automatic (%g\u00d7 line width)." ),
+                              LINE_ENDING::DEFAULT_RATIO_LENGTH ) );
 
     SetInitialFocus( m_lineWidth );
 
-    for( const auto& [ lineStyle, lineStyleDesc ] : lineTypeNames )
+    for( const auto& [lineStyle, lineStyleDesc] : lineTypeNames )
         m_typeCombo->Append( lineStyleDesc.name, KiBitmapBundle( lineStyleDesc.bitmap ) );
 
     SetupStandardButtons();
@@ -170,10 +170,10 @@ bool DIALOG_LINE_PROPERTIES::TransferDataToWindow()
     SCH_LINE* first_stroke_item = m_lines.front();
 
     if( std::all_of( m_lines.begin() + 1, m_lines.end(),
-            [&]( const SCH_LINE* r )
-            {
-                return r->GetStroke().GetWidth() == first_stroke_item->GetStroke().GetWidth();
-            } ) )
+                     [&]( const SCH_LINE* r )
+                     {
+                         return r->GetStroke().GetWidth() == first_stroke_item->GetStroke().GetWidth();
+                     } ) )
     {
         m_width.SetValue( first_stroke_item->GetStroke().GetWidth() );
     }
@@ -183,10 +183,10 @@ bool DIALOG_LINE_PROPERTIES::TransferDataToWindow()
     }
 
     if( std::all_of( m_lines.begin() + 1, m_lines.end(),
-            [&]( const SCH_LINE* r )
-            {
-                return r->GetStroke().GetColor() == first_stroke_item->GetStroke().GetColor();
-            } ) )
+                     [&]( const SCH_LINE* r )
+                     {
+                         return r->GetStroke().GetColor() == first_stroke_item->GetStroke().GetColor();
+                     } ) )
     {
         m_colorSwatch->SetSwatchColor( first_stroke_item->GetStroke().GetColor(), false );
     }
@@ -196,10 +196,10 @@ bool DIALOG_LINE_PROPERTIES::TransferDataToWindow()
     }
 
     if( std::all_of( m_lines.begin() + 1, m_lines.end(),
-            [&]( const SCH_LINE* r )
-            {
-                return r->GetStroke().GetLineStyle() == first_stroke_item->GetStroke().GetLineStyle();
-            } ) )
+                     [&]( const SCH_LINE* r )
+                     {
+                         return r->GetStroke().GetLineStyle() == first_stroke_item->GetStroke().GetLineStyle();
+                     } ) )
     {
         int style = static_cast<int>( first_stroke_item->GetStroke().GetLineStyle() );
 

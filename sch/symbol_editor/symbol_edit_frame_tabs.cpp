@@ -77,8 +77,7 @@ std::vector<KIID> SYMBOL_EDIT_FRAME::captureSymbolSelectionKiids() const
 {
     std::vector<KIID> kiids;
 
-    SCH_SELECTION_TOOL* selTool = m_toolManager ? m_toolManager->GetTool<SCH_SELECTION_TOOL>()
-                                                : nullptr;
+    SCH_SELECTION_TOOL* selTool = m_toolManager ? m_toolManager->GetTool<SCH_SELECTION_TOOL>() : nullptr;
 
     if( !selTool )
         return kiids;
@@ -98,8 +97,7 @@ void SYMBOL_EDIT_FRAME::restoreSymbolSelectionKiids( const std::vector<KIID>& aK
     if( aKiids.empty() )
         return;
 
-    SCH_SELECTION_TOOL* selTool = m_toolManager ? m_toolManager->GetTool<SCH_SELECTION_TOOL>()
-                                                : nullptr;
+    SCH_SELECTION_TOOL* selTool = m_toolManager ? m_toolManager->GetTool<SCH_SELECTION_TOOL>() : nullptr;
     SCH_SCREEN*         screen = GetScreen();
 
     if( !selTool || !screen )
@@ -197,8 +195,8 @@ void SYMBOL_EDIT_FRAME::activateSymbolTab( SYMBOL_EDITOR_TAB_CONTEXT* aContext )
     LIB_ID watched = m_symbol && !IsSymbolFromSchematic() ? m_symbol->GetLibId() : LIB_ID();
     setSymWatcher( watched.IsValid() ? &watched : nullptr );
 
-    m_toolManager->SetEnvironment( GetScreen(), GetCanvas()->GetView(), GetCanvas()->GetViewControls(),
-                                   GetSettings(), this );
+    m_toolManager->SetEnvironment( GetScreen(), GetCanvas()->GetView(), GetCanvas()->GetViewControls(), GetSettings(),
+                                   this );
 
     GetRenderSettings()->m_ShowUnit = m_unit;
     GetRenderSettings()->m_ShowBodyStyle = m_bodyStyle;
@@ -244,8 +242,7 @@ void SYMBOL_EDIT_FRAME::OnTabCharHook( wxKeyEvent& aEvent )
     // Ctrl+W closes the active tab while tabs are open, else falls through to close-window.  The
     // keycode arrives as 'W' or the control char 0x17 depending on platform, so accept both.
     const int  keyCode = aEvent.GetKeyCode();
-    const bool isCtrlW = ctrlOnly && !aEvent.ShiftDown()
-                         && ( keyCode == 'W' || keyCode == ( 'W' - '@' ) );
+    const bool isCtrlW = ctrlOnly && !aEvent.ShiftDown() && ( keyCode == 'W' || keyCode == ( 'W' - '@' ) );
 
     if( isCtrlW && m_tabsPanel->Model().Entries().size() >= 1 )
     {
@@ -266,8 +263,7 @@ void SYMBOL_EDIT_FRAME::OnTabCharHook( wxKeyEvent& aEvent )
 }
 
 
-void SYMBOL_EDIT_FRAME::freeTransientUndoCommands( UNDO_REDO_CONTAINER& aList,
-                                                   const LIB_SYMBOL*    aLiveSymbol )
+void SYMBOL_EDIT_FRAME::freeTransientUndoCommands( UNDO_REDO_CONTAINER& aList, const LIB_SYMBOL* aLiveSymbol )
 {
     for( PICKED_ITEMS_LIST* cmd : aList.m_CommandsList )
     {
@@ -304,8 +300,7 @@ void SYMBOL_EDIT_FRAME::clearSymbolTabUndoRedo( SYMBOL_EDITOR_TAB_CONTEXT& aCont
 }
 
 
-void SYMBOL_EDIT_FRAME::clearTabModifiedState( SYMBOL_EDITOR_TAB_CONTEXT& aContext,
-                                               EDITOR_TABS_MODEL&         aModel )
+void SYMBOL_EDIT_FRAME::clearTabModifiedState( SYMBOL_EDITOR_TAB_CONTEXT& aContext, EDITOR_TABS_MODEL& aModel )
 {
     // An active tab's screen aliases the frame's current screen, so this clears the live flag too.
     if( SCH_SCREEN* screen = aContext.GetScreen() )
@@ -412,7 +407,7 @@ SYMBOL_EDITOR_TAB_CONTEXT* SYMBOL_EDIT_FRAME::findOrCreateSymbolTab( const wxStr
     if( aAsPreview )
     {
         const std::vector<EDITOR_TABS_MODEL::ENTRY>& entries = m_tabsPanel->Model().Entries();
-        const int previewIdx = m_tabsPanel->Model().PreviewIndex();
+        const int                                    previewIdx = m_tabsPanel->Model().PreviewIndex();
 
         if( previewIdx >= 0 && previewIdx < static_cast<int>( entries.size() ) && entries[previewIdx].key != key )
             replacedKey = entries[previewIdx].key;
@@ -427,10 +422,10 @@ SYMBOL_EDITOR_TAB_CONTEXT* SYMBOL_EDIT_FRAME::findOrCreateSymbolTab( const wxStr
 }
 
 
-SYMBOL_EDITOR_TAB_CONTEXT*
-SYMBOL_EDIT_FRAME::findOrCreateSymbolInstanceTab( LIB_SYMBOL* aSymbol, SCH_SCREEN* aScreen,
-                                                  const KIID& aSchematicSymbolUUID, const wxString& aReference,
-                                                  int aUnit, int aBodyStyle )
+SYMBOL_EDITOR_TAB_CONTEXT* SYMBOL_EDIT_FRAME::findOrCreateSymbolInstanceTab( LIB_SYMBOL* aSymbol, SCH_SCREEN* aScreen,
+                                                                             const KIID&     aSchematicSymbolUUID,
+                                                                             const wxString& aReference, int aUnit,
+                                                                             int aBodyStyle )
 {
     const wxString key = SYMBOL_EDITOR_TAB_CONTEXT::MakeInstanceTabKey( aSchematicSymbolUUID );
     const int      unit = aUnit > 0 ? aUnit : 1;
@@ -450,8 +445,8 @@ SYMBOL_EDIT_FRAME::findOrCreateSymbolInstanceTab( LIB_SYMBOL* aSymbol, SCH_SCREE
         return existing;
     }
 
-    m_tabContexts.push_back( std::make_unique<SYMBOL_EDITOR_TAB_CONTEXT>( aSymbol, aScreen, aSchematicSymbolUUID,
-                                                                          aReference ) );
+    m_tabContexts.push_back(
+            std::make_unique<SYMBOL_EDITOR_TAB_CONTEXT>( aSymbol, aScreen, aSchematicSymbolUUID, aReference ) );
     SYMBOL_EDITOR_TAB_CONTEXT* ctx = m_tabContexts.back().get();
 
     ctx->SetUnit( unit );
@@ -522,8 +517,7 @@ bool SYMBOL_EDIT_FRAME::promptAndCloseSymbolTab( int aIdx )
 
             break;
 
-        default:
-            return false;
+        default: return false;
         }
     }
 

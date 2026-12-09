@@ -69,7 +69,7 @@
 /**
  * @brief Concept for types that can be used as property values
  */
-template<typename T>
+template <typename T>
 concept PropertyValueType = std::copy_constructible<T> && std::destructible<T>;
 
 class PROPERTY_HOLDER
@@ -271,13 +271,13 @@ public:
      * @param aDefaultValue The value to return if property doesn't exist or type mismatch
      * @return The property value or the default value
      */
-    template<typename T>
-    T GetPropertyOr(const std::string& aKey, T&& aDefaultValue) const
+    template <typename T>
+    T GetPropertyOr( const std::string& aKey, T&& aDefaultValue ) const
     {
         if( auto aValue = GetProperty<T>( aKey ) )
             return *aValue;
 
-        return std::forward<T>(aDefaultValue);
+        return std::forward<T>( aDefaultValue );
     }
 
     /**
@@ -400,10 +400,10 @@ public:
     /**
      * @brief Type-safe property setter that only accepts valid property types
      */
-    template<PropertyValueType T>
-    bool SetTypedProperty(const std::string& aKey, T&& aValue)
+    template <PropertyValueType T>
+    bool SetTypedProperty( const std::string& aKey, T&& aValue )
     {
-        return SetProperty(aKey, std::forward<T>(aValue));
+        return SetProperty( aKey, std::forward<T>( aValue ) );
     }
 
 private:
@@ -443,42 +443,36 @@ public:
      * @brief Get the property holder for this object.
      * @return Reference to the property holder
      */
-    PROPERTY_HOLDER& GetPropertyHolder() { return m_propertyHolder; }
+    PROPERTY_HOLDER&       GetPropertyHolder() { return m_propertyHolder; }
     const PROPERTY_HOLDER& GetPropertyHolder() const { return m_propertyHolder; }
 
     // Convenience methods that delegate to the property holder
-    template<typename T>
-    void SetProperty(const std::string& aKey, T&& aValue)
+    template <typename T>
+    void SetProperty( const std::string& aKey, T&& aValue )
     {
-        m_propertyHolder.SetProperty(aKey, std::forward<T>(aValue));
+        m_propertyHolder.SetProperty( aKey, std::forward<T>( aValue ) );
     }
 
-    template<typename T>
-    std::optional<T> GetProperty(const std::string& aKey) const
+    template <typename T>
+    std::optional<T> GetProperty( const std::string& aKey ) const
     {
-        return m_propertyHolder.GetProperty<T>(aKey);
+        return m_propertyHolder.GetProperty<T>( aKey );
     }
 
-    template<typename T>
-    T GetPropertyOr(const std::string& aKey, T&& aDefaultValue) const
+    template <typename T>
+    T GetPropertyOr( const std::string& aKey, T&& aDefaultValue ) const
     {
-        return m_propertyHolder.GetPropertyOr(aKey, std::forward<T>(aDefaultValue));
+        return m_propertyHolder.GetPropertyOr( aKey, std::forward<T>( aDefaultValue ) );
     }
 
-    bool HasProperty(const std::string& aKey) const
-    {
-        return m_propertyHolder.HasProperty(aKey);
-    }
+    bool HasProperty( const std::string& aKey ) const { return m_propertyHolder.HasProperty( aKey ); }
 
-    bool RemoveProperty(const std::string& aKey)
-    {
-        return m_propertyHolder.RemoveProperty(aKey);
-    }
+    bool RemoveProperty( const std::string& aKey ) { return m_propertyHolder.RemoveProperty( aKey ); }
 
-    template<typename T>
-    bool HasPropertyOfType(const std::string& aKey) const
+    template <typename T>
+    bool HasPropertyOfType( const std::string& aKey ) const
     {
-        return m_propertyHolder.HasPropertyOfType<T>(aKey);
+        return m_propertyHolder.HasPropertyOfType<T>( aKey );
     }
 
 private:

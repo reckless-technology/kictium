@@ -71,9 +71,7 @@ CLI::EXPORT_BOM_COMMAND::EXPORT_BOM_COMMAND( KIWAY::FACE_T aFaceId ) :
             .default_value( std::string( "Reference" ) )
             .metavar( "SORT_BY" );
 
-    m_argParser.add_argument( ARG_SORT_ASC )
-            .help( UTF8STDSTR( _( ARG_SORT_ASC_DESC ) ) )
-            .default_value( true );
+    m_argParser.add_argument( ARG_SORT_ASC ).help( UTF8STDSTR( _( ARG_SORT_ASC_DESC ) ) ).default_value( true );
 
     m_argParser.add_argument( ARG_FILTER )
             .help( UTF8STDSTR( _( ARG_FILTER_DESC ) ) )
@@ -85,9 +83,7 @@ CLI::EXPORT_BOM_COMMAND::EXPORT_BOM_COMMAND( KIWAY::FACE_T aFaceId ) :
             .default_value( std::string( "reference" ) )
             .choices( "reference", "visible", "all" );
 
-    m_argParser.add_argument( ARG_EXCLUDE_DNP )
-            .help( UTF8STDSTR( _( ARG_EXCLUDE_DNP_DESC ) ) )
-            .flag();
+    m_argParser.add_argument( ARG_EXCLUDE_DNP ).help( UTF8STDSTR( _( ARG_EXCLUDE_DNP_DESC ) ) ).flag();
 
     m_argParser.add_argument( DEPRECATED_ARG_INCLUDE_EXCLUDED_FROM_BOM )
             .help( UTF8STDSTR( _( DEPRECATED_ARG_INCLUDE_EXCLUDED_FROM_BOM_DESC ) ) )
@@ -114,13 +110,9 @@ CLI::EXPORT_BOM_COMMAND::EXPORT_BOM_COMMAND( KIWAY::FACE_T aFaceId ) :
             .default_value( std::string( "-" ) )
             .metavar( "REF_RANGE_DELIM" );
 
-    m_argParser.add_argument( ARG_KEEP_TABS )
-            .help( UTF8STDSTR( _( ARG_KEEP_TABS_DESC ) ) )
-            .flag();
+    m_argParser.add_argument( ARG_KEEP_TABS ).help( UTF8STDSTR( _( ARG_KEEP_TABS_DESC ) ) ).flag();
 
-    m_argParser.add_argument( ARG_KEEP_LINE_BREAKS )
-            .help( UTF8STDSTR( _( ARG_KEEP_LINE_BREAKS_DESC ) ) )
-            .flag();
+    m_argParser.add_argument( ARG_KEEP_LINE_BREAKS ).help( UTF8STDSTR( _( ARG_KEEP_LINE_BREAKS_DESC ) ) ).flag();
 
     m_argParser.add_argument( ARG_INCLUDE_BYTE_ORDER_MARK )
             .help( UTF8STDSTR( _( ARG_INCLUDE_BYTE_ORDER_MARK_DESC ) ) )

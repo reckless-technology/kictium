@@ -49,7 +49,7 @@ namespace
 // Raising priority may need privileges, so a failure is only logged.
 void ApplyRenderThreadPriority( const wxString& aPriority )
 {
-    const bool low  = aPriority.CmpNoCase( wxS( "low" ) ) == 0;
+    const bool low = aPriority.CmpNoCase( wxS( "low" ) ) == 0;
     const bool high = aPriority.CmpNoCase( wxS( "high" ) ) == 0;
 
     if( !low && !high )
@@ -67,8 +67,7 @@ static long long WindowStateAgeMs( KIGFX::WINDOW_STATE::Clock::time_point aThen,
     if( aThen.time_since_epoch().count() == 0 )
         return -1;
 
-    return static_cast<long long>(
-            std::chrono::duration_cast<std::chrono::milliseconds>( aNow - aThen ).count() );
+    return static_cast<long long>( std::chrono::duration_cast<std::chrono::milliseconds>( aNow - aThen ).count() );
 }
 
 
@@ -86,7 +85,7 @@ static double WindowStateDurationMs( KIGFX::WINDOW_STATE::Clock::time_point aSta
 static RHI_FRAMEBUFFER_DESC layerFramebufferDesc( const KIGFX::WINDOW_STATE& aWS )
 {
     RHI_FRAMEBUFFER_DESC desc;
-    desc.width  = aWS.RenderWidth();
+    desc.width = aWS.RenderWidth();
     desc.height = aWS.RenderHeight();
     desc.colorFormats.push_back( RHI_TEXTURE_FORMAT::RGBA8 );
     desc.hasDepthStencil = true;
@@ -107,9 +106,8 @@ static uint32_t staticMarginFor( const KIGFX::WINDOW_STATE& aWS, uint32_t aMaxTe
         return 0;
 
     const uint32_t renderSize = std::max( aWS.RenderWidth(), aWS.RenderHeight() );
-    const uint32_t room = renderSize < aMaxTextureSize
-                                  ? ( aMaxTextureSize - renderSize ) / ( 2 * aWS.supersampleFactor )
-                                  : 0;
+    const uint32_t room =
+            renderSize < aMaxTextureSize ? ( aMaxTextureSize - renderSize ) / ( 2 * aWS.supersampleFactor ) : 0;
 
     // A quarter of the view lets a drag pan for several frames per redraw. The caps bound a
     // supersampled target's size and keep it within the device's texture limit.
@@ -118,8 +116,7 @@ static uint32_t staticMarginFor( const KIGFX::WINDOW_STATE& aWS, uint32_t aMaxTe
 
 
 // The largest factor up to aRequested, from 1 to 4, whose layer targets fit the device's texture size
-static uint32_t fitSupersampleFactor( uint32_t aRequested, const KIGFX::WINDOW_STATE& aWS,
-                                      uint32_t aMaxTextureSize )
+static uint32_t fitSupersampleFactor( uint32_t aRequested, const KIGFX::WINDOW_STATE& aWS, uint32_t aMaxTextureSize )
 {
     uint32_t factor = std::clamp<uint32_t>( aRequested, 1, 4 );
 
@@ -133,9 +130,9 @@ static uint32_t fitSupersampleFactor( uint32_t aRequested, const KIGFX::WINDOW_S
 // How a target with a margin serves the current view, see WINDOW_STATE::staticMargin
 struct MARGIN_PLAN
 {
-    bool                       reuse = false;  // show what the target holds, shifted by shift
-    KIGFX::RHI_VIEW_SHIFT      shift;
-    uint32_t                   drawMargin = 0; // how much of the margin a redraw covers
+    bool                  reuse = false; // show what the target holds, shifted by shift
+    KIGFX::RHI_VIEW_SHIFT shift;
+    uint32_t              drawMargin = 0; // how much of the margin a redraw covers
 };
 
 
@@ -171,7 +168,7 @@ static MARGIN_PLAN planMarginTarget( const KIGFX::WINDOW_STATE::RENDERED_CONTENT
 
 // Sample only the part of a margin target the view sits in
 static COMPOSITOR_LAYER marginLayer( const KIGFX::WINDOW_STATE& aWS, RHI_FramebufferHandle aFBO,
-                                            const KIGFX::RHI_VIEW_SHIFT& aShift )
+                                     const KIGFX::RHI_VIEW_SHIFT& aShift )
 {
     COMPOSITOR_LAYER layer{ aFBO, 1.0f };
 
@@ -200,16 +197,14 @@ static RHI_FRAMEBUFFER_DESC marginFramebufferDesc( const KIGFX::WINDOW_STATE& aW
 }
 
 
-static bool ShouldRetrySwapchainCreate( const KIGFX::WINDOW_STATE& aWS,
-                                        KIGFX::WINDOW_STATE::Clock::time_point aNow,
-                                        std::chrono::milliseconds aBackoff =
-                                                std::chrono::milliseconds( 250 ) )
+static bool ShouldRetrySwapchainCreate( const KIGFX::WINDOW_STATE& aWS, KIGFX::WINDOW_STATE::Clock::time_point aNow,
+                                        std::chrono::milliseconds aBackoff = std::chrono::milliseconds( 250 ) )
 {
     if( aWS.lastSwapchainCreateAttemptTime.time_since_epoch().count() == 0 )
         return true;
 
-    return std::chrono::duration_cast<std::chrono::milliseconds>(
-                   aNow - aWS.lastSwapchainCreateAttemptTime ) >= aBackoff;
+    return std::chrono::duration_cast<std::chrono::milliseconds>( aNow - aWS.lastSwapchainCreateAttemptTime )
+           >= aBackoff;
 }
 
 
@@ -233,8 +228,7 @@ void RENDER_THREAD::recreateSwapchainAfterOutOfDate( WINDOW_STATE& aWS, bool aSu
 
 bool RENDER_THREAD::EnsureSwapchain( WINDOW_STATE& aWS, const char* aReason [[maybe_unused]] )
 {
-    if( !m_device || aWS.swapchain
-        || aWS.backingWidth == 0 || aWS.backingHeight == 0 )
+    if( !m_device || aWS.swapchain || aWS.backingWidth == 0 || aWS.backingHeight == 0 )
     {
         return static_cast<bool>( aWS.swapchain );
     }
@@ -250,11 +244,11 @@ bool RENDER_THREAD::EnsureSwapchain( WINDOW_STATE& aWS, const char* aReason [[ma
     {
         if( aWS.surface )
         {
-            wxLogTrace( traceRhi, wxS( "RenderThread: refreshing surface before "
-                                        "swapchain retry windowId=%u reason=%s "
-                                        "attempt=%llu native=%p" ),
-                        aWS.windowId, aReason,
-                        static_cast<unsigned long long>( aWS.swapchainCreateAttempts ) + 1,
+            wxLogTrace( traceRhi,
+                        wxS( "RenderThread: refreshing surface before "
+                             "swapchain retry windowId=%u reason=%s "
+                             "attempt=%llu native=%p" ),
+                        aWS.windowId, aReason, static_cast<unsigned long long>( aWS.swapchainCreateAttempts ) + 1,
                         aWS.nativeHandle.nativeHandle );
             m_device->DestroySurface( aWS.surface );
             aWS.surface = {};
@@ -267,8 +261,8 @@ bool RENDER_THREAD::EnsureSwapchain( WINDOW_STATE& aWS, const char* aReason [[ma
             aWS.surface = m_device->CreateSurface( surfDesc );
         }
 
-        wxLogTrace( traceRhi, wxS( "RenderThread: refreshed surface windowId=%u -> %s" ),
-                    aWS.windowId, aWS.surface ? "OK" : "FAILED" );
+        wxLogTrace( traceRhi, wxS( "RenderThread: refreshed surface windowId=%u -> %s" ), aWS.windowId,
+                    aWS.surface ? "OK" : "FAILED" );
     }
 
     if( !aWS.surface )
@@ -282,18 +276,17 @@ bool RENDER_THREAD::EnsureSwapchain( WINDOW_STATE& aWS, const char* aReason [[ma
     aWS.swapchainCreateAttempts++;
 
     RHI_SWAPCHAIN_DESC scDesc;
-    scDesc.surface  = aWS.surface;
-    scDesc.width    = aWS.backingWidth;
-    scDesc.height   = aWS.backingHeight;
+    scDesc.surface = aWS.surface;
+    scDesc.width = aWS.backingWidth;
+    scDesc.height = aWS.backingHeight;
     scDesc.dpiScale = aWS.dpiScale;
     aWS.swapchain = m_device->CreateSwapchain( scDesc );
 
-    wxLogTrace( traceRhi, wxS( "RenderThread: EnsureSwapchain reason=%s windowId=%u "
-                                "attempt=%llu %ux%u -> %s" ),
-                aReason, aWS.windowId,
-                static_cast<unsigned long long>( aWS.swapchainCreateAttempts ),
-                aWS.backingWidth, aWS.backingHeight,
-                aWS.swapchain ? "OK" : "FAILED" );
+    wxLogTrace( traceRhi,
+                wxS( "RenderThread: EnsureSwapchain reason=%s windowId=%u "
+                     "attempt=%llu %ux%u -> %s" ),
+                aReason, aWS.windowId, static_cast<unsigned long long>( aWS.swapchainCreateAttempts ), aWS.backingWidth,
+                aWS.backingHeight, aWS.swapchain ? "OK" : "FAILED" );
 
     if( aWS.swapchain )
     {
@@ -485,10 +478,9 @@ bool RENDER_THREAD::ReadbackWindowPixels( RHI_WINDOW_ID aWindowId, wxImage& aIma
 
         std::vector<uint8_t> renderPixels( static_cast<size_t>( rw ) * rh * 4 );
 
-        const bool read = picture
-                          && m_compositor->Composite( picture, rw, rh, layers, ws.drawDesc.backgroundColor )
-                          && m_device->ReadbackFramebufferPixels( picture, 0, renderPixels.data(),
-                                                                  renderPixels.size() );
+        const bool read =
+                picture && m_compositor->Composite( picture, rw, rh, layers, ws.drawDesc.backgroundColor )
+                && m_device->ReadbackFramebufferPixels( picture, 0, renderPixels.data(), renderPixels.size() );
 
         if( picture )
             m_device->DestroyFramebuffer( picture );
@@ -653,8 +645,8 @@ void RENDER_THREAD::ThreadMain( std::promise<bool> aStarted )
             for( const auto& [id, ws] : m_windows )
                 needsTick = needsTick || !ws.swapchain;
 
-            std::chrono::microseconds tick = needsTick ? std::chrono::milliseconds( 16 )
-                                                       : std::chrono::milliseconds( 500 );
+            std::chrono::microseconds tick =
+                    needsTick ? std::chrono::milliseconds( 16 ) : std::chrono::milliseconds( 500 );
 
             if( m_deferredFrameDue )
             {
@@ -671,11 +663,9 @@ void RENDER_THREAD::ThreadMain( std::promise<bool> aStarted )
                 m_workCV.wait_for( lock, tick,
                                    [this]()
                                    {
-                                       return m_shutdownRequested.load(
-                                                      std::memory_order_acquire )
+                                       return m_shutdownRequested.load( std::memory_order_acquire )
                                               || !m_controlQueue.empty()
-                                              || m_uploadsPending.load(
-                                                         std::memory_order_acquire );
+                                              || m_uploadsPending.load( std::memory_order_acquire );
                                    } );
             }
         }
@@ -686,8 +676,9 @@ void RENDER_THREAD::ThreadMain( std::promise<bool> aStarted )
         }
         catch( ... )
         {
-            wxLogTrace( traceRhi, wxS( "RenderThread: UNKNOWN EXCEPTION in main loop "
-                                        "phase=%d" ),
+            wxLogTrace( traceRhi,
+                        wxS( "RenderThread: UNKNOWN EXCEPTION in main loop "
+                             "phase=%d" ),
                         m_loopPhase.load( std::memory_order_relaxed ) );
         }
     }
@@ -783,8 +774,8 @@ void RENDER_THREAD::DrainUploadQueue()
                     {
                         if( arg.targetBuffer && arg.HasStaging() )
                         {
-                            m_device->UpdateBuffer( arg.targetBuffer, arg.stagingData,
-                                                    arg.stagingSize, arg.targetOffset );
+                            m_device->UpdateBuffer( arg.targetBuffer, arg.stagingData, arg.stagingSize,
+                                                    arg.targetOffset );
                         }
                     }
                     else if constexpr( std::is_same_v<T, RHI_TEXTURE_UPLOAD> )
@@ -844,16 +835,16 @@ bool RENDER_THREAD::InitRenderInfrastructure()
     };
 
     setVert( unitQuad[0], -1.0f, -1.0f, 0.0f, 0.0f );
-    setVert( unitQuad[1],  1.0f, -1.0f, 1.0f, 0.0f );
-    setVert( unitQuad[2],  1.0f,  1.0f, 1.0f, 1.0f );
+    setVert( unitQuad[1], 1.0f, -1.0f, 1.0f, 0.0f );
+    setVert( unitQuad[2], 1.0f, 1.0f, 1.0f, 1.0f );
     setVert( unitQuad[3], -1.0f, -1.0f, 0.0f, 0.0f );
-    setVert( unitQuad[4],  1.0f,  1.0f, 1.0f, 1.0f );
-    setVert( unitQuad[5], -1.0f,  1.0f, 0.0f, 1.0f );
+    setVert( unitQuad[4], 1.0f, 1.0f, 1.0f, 1.0f );
+    setVert( unitQuad[5], -1.0f, 1.0f, 0.0f, 1.0f );
 
     auto makeBuffer = [&]( RHI_BUFFER_TYPE aType, const void* aData, size_t aSize )
     {
         RHI_BUFFER_DESC desc;
-        desc.type      = aType;
+        desc.type = aType;
         desc.sizeBytes = aSize;
 
         RHI_BufferHandle buffer = m_device->CreateBuffer( desc );
@@ -872,11 +863,11 @@ bool RENDER_THREAD::InitRenderInfrastructure()
     m_quadCornerBuffer = makeBuffer( RHI_BUFFER_TYPE::VERTEX, corners, sizeof( corners ) );
     m_quadIndexBuffer = makeBuffer( RHI_BUFFER_TYPE::INDEX, quadIndices, sizeof( quadIndices ) );
 
-    RHI_RENDER_PASS_DESC rpDesc;
+    RHI_RENDER_PASS_DESC      rpDesc;
     RHI_COLOR_ATTACHMENT_DESC colorAttach;
     colorAttach.clearColor[3] = 0.0f;
     rpDesc.colorAttachments.push_back( colorAttach );
-    rpDesc.depthStencilAttachment.enabled     = true;
+    rpDesc.depthStencilAttachment.enabled = true;
     rpDesc.depthStencilAttachment.depthLoadOp = RHI_LOAD_OP::CLEAR;
     rpDesc.depthStencilAttachment.depthStoreOp = RHI_STORE_OP::STORE;
     rpDesc.depthStencilAttachment.stencilLoadOp = RHI_LOAD_OP::DONT_CARE;
@@ -921,9 +912,9 @@ void RENDER_THREAD::DestroyRenderInfrastructure()
 
     if( m_device )
     {
-        for( RHI_RenderPassHandle* pass : { &m_geometryRenderPass, &m_geometryLoadRenderPass,
-                                            &m_geometryDepthDiscardRenderPass, &m_geometryDepthLoadDiscardRenderPass,
-                                            &m_geometryDepthLoadRenderPass } )
+        for( RHI_RenderPassHandle* pass :
+             { &m_geometryRenderPass, &m_geometryLoadRenderPass, &m_geometryDepthDiscardRenderPass,
+               &m_geometryDepthLoadDiscardRenderPass, &m_geometryDepthLoadRenderPass } )
         {
             m_device->Release( *pass );
         }
@@ -1023,8 +1014,7 @@ void RENDER_THREAD::HandleFrameRequest( const RHI_CMD_FRAME_REQUEST& aCmd )
 
     if( it == m_windows.end() )
     {
-        wxLogTrace( traceRhi, wxS( "RenderThread: FrameRequest windowId=%u UNKNOWN" ),
-                    aCmd.windowId );
+        wxLogTrace( traceRhi, wxS( "RenderThread: FrameRequest windowId=%u UNKNOWN" ), aCmd.windowId );
         return;
     }
 
@@ -1089,8 +1079,7 @@ void RENDER_THREAD::ProcessActiveWindows( bool aIgnorePacing )
 
                 continue;
 
-            case RHI_SURFACE_EXTENT_POLL_RESULT::IDLE:
-                break;
+            case RHI_SURFACE_EXTENT_POLL_RESULT::IDLE: break;
             }
         }
 
@@ -1137,8 +1126,7 @@ void RENDER_THREAD::ProcessActiveWindows( bool aIgnorePacing )
         // A present that does not wait for the display would draw unseen frames, so such a window is held to one
         // per refresh. New input is never held back, and a MAILBOX swapchain drops unseen frames itself.
         const bool newInput = frameMailbox && frameMailbox->PendingInputSerial() > ws->drawnInputSerial;
-        const bool capped = ws->swapchain && ws->refreshHz > 0.0f
-                            && !m_device->PresentWaitsForDisplay( ws->swapchain )
+        const bool capped = ws->swapchain && ws->refreshHz > 0.0f && !m_device->PresentWaitsForDisplay( ws->swapchain )
                             && !m_device->PresentReplacesQueued( ws->swapchain );
         const WINDOW_STATE::Clock::time_point frameStart = WINDOW_STATE::Clock::now();
 
@@ -1171,19 +1159,19 @@ void RENDER_THREAD::ProcessActiveWindows( bool aIgnorePacing )
                 // thread drew other windows, after the loop's drain. Its buffers must exist before it is drawn.
                 DrainUploadQueue();
 
-                ws->drawDesc        = std::move( packet->drawDesc );
-                ws->staticDrawDesc  = std::move( packet->staticDrawDesc );
+                ws->drawDesc = std::move( packet->drawDesc );
+                ws->staticDrawDesc = std::move( packet->staticDrawDesc );
                 ws->dynamicDrawDesc = std::move( packet->dynamicDrawDesc );
-                ws->staticChanged   = packet->staticChanged;
-                ws->dynamicChanged  = packet->dynamicChanged;
-                ws->staticEpoch     = packet->staticEpoch;
-                ws->dynamicEpoch    = packet->dynamicEpoch;
+                ws->staticChanged = packet->staticChanged;
+                ws->dynamicChanged = packet->dynamicChanged;
+                ws->staticEpoch = packet->staticEpoch;
+                ws->dynamicEpoch = packet->dynamicEpoch;
                 ws->drawnInputSerial = packet->inputSerial;
 
                 // Supersampling resizes the layer targets but not the swapchain. The fit keeps a bad
                 // factor from requesting a huge allocation.
-                uint32_t factor = fitSupersampleFactor( ws->drawDesc.supersampleFactor, *ws,
-                                                        m_device->MaxTextureSize() );
+                uint32_t factor =
+                        fitSupersampleFactor( ws->drawDesc.supersampleFactor, *ws, m_device->MaxTextureSize() );
 
                 if( factor != ws->supersampleFactor )
                 {
@@ -1204,12 +1192,12 @@ void RENDER_THREAD::ProcessActiveWindows( bool aIgnorePacing )
                     if( !ownCameras )
                     {
                         aDst.frameUBO = ws->drawDesc.frameUBO;
-                        aDst.gridUBO  = ws->drawDesc.gridUBO;
+                        aDst.gridUBO = ws->drawDesc.gridUBO;
                         aDst.drawGrid = aDst.drawGrid || ws->drawDesc.drawGrid;
                     }
 
-                    aDst.cursorUBO       = ws->drawDesc.cursorUBO;
-                    aDst.drawCursor      = aDst.drawCursor || ws->drawDesc.drawCursor;
+                    aDst.cursorUBO = ws->drawDesc.cursorUBO;
+                    aDst.drawCursor = aDst.drawCursor || ws->drawDesc.drawCursor;
                     aDst.linePipelineKind = ws->drawDesc.linePipelineKind;
 
                     for( int c = 0; c < 4; ++c )
@@ -1226,16 +1214,15 @@ void RENDER_THREAD::ProcessActiveWindows( bool aIgnorePacing )
                                               ? ws->requestedGeneration - ws->lastRenderedGeneration
                                               : 0;
 
-        if( pendingGenerations >= 60
-            && WindowStateAgeMs( ws->lastRenderCompleteTime, now ) >= 1000
+        if( pendingGenerations >= 60 && WindowStateAgeMs( ws->lastRenderCompleteTime, now ) >= 1000
             && ( ws->lastLagLogTime.time_since_epoch().count() == 0
                  || WindowStateAgeMs( ws->lastLagLogTime, now ) >= 1000 ) )
         {
-            wxLogTrace( traceRhi, wxS( "RenderThread: window backlog windowId=%u pending=%llu "
-                                        "reqGen=%llu rendGen=%llu reqAge=%lldms "
-                                        "renderAge=%lldms phase=%d" ),
-                        ws->windowId,
-                        static_cast<unsigned long long>( pendingGenerations ),
+            wxLogTrace( traceRhi,
+                        wxS( "RenderThread: window backlog windowId=%u pending=%llu "
+                             "reqGen=%llu rendGen=%llu reqAge=%lldms "
+                             "renderAge=%lldms phase=%d" ),
+                        ws->windowId, static_cast<unsigned long long>( pendingGenerations ),
                         static_cast<unsigned long long>( ws->requestedGeneration ),
                         static_cast<unsigned long long>( ws->lastRenderedGeneration ),
                         WindowStateAgeMs( ws->lastFrameRequestTime, now ),
@@ -1244,17 +1231,16 @@ void RENDER_THREAD::ProcessActiveWindows( bool aIgnorePacing )
             ws->lastLagLogTime = now;
         }
 
-        const uint64_t attemptedGeneration   = ws->requestedGeneration;
+        const uint64_t attemptedGeneration = ws->requestedGeneration;
         const uint64_t presentFailuresBefore = ws->presentFailureCount;
-        const bool     presented             = RenderWindow( *ws );
+        const bool     presented = RenderWindow( *ws );
 
         if( presented )
         {
             ws->consecutivePresentFailures = 0;
             ws->nextPresentRetryAt = {};
         }
-        else if( ws->frameResultPending && ws->swapchain
-                 && ws->presentFailureCount > presentFailuresBefore )
+        else if( ws->frameResultPending && ws->swapchain && ws->presentFailureCount > presentFailuresBefore )
         {
             ws->consecutivePresentFailures = std::min( ws->consecutivePresentFailures + 1, 5u );
             auto delay = std::chrono::milliseconds( 50u << ( ws->consecutivePresentFailures - 1 ) );
@@ -1293,8 +1279,9 @@ bool RENDER_THREAD::RenderWindow( WINDOW_STATE& aWS )
 
     if( aWS.backingWidth == 0 || aWS.backingHeight == 0 )
     {
-        wxLogTrace( traceRhi, wxS( "RenderThread: RenderWindow windowId=%u SKIP "
-                                    "(backing %ux%u)" ),
+        wxLogTrace( traceRhi,
+                    wxS( "RenderThread: RenderWindow windowId=%u SKIP "
+                         "(backing %ux%u)" ),
                     aWS.windowId, aWS.backingWidth, aWS.backingHeight );
         return false;
     }
@@ -1320,30 +1307,29 @@ bool RENDER_THREAD::RenderWindow( WINDOW_STATE& aWS )
             aWS.renderedOverlay.valid = false;
         }
 
-        auto holds = []( const WINDOW_STATE::RENDERED_CONTENT& aRendered, uint64_t aEpoch,
-                         const FRAME_DRAW_DESC& aDesc )
+        auto holds =
+                []( const WINDOW_STATE::RENDERED_CONTENT& aRendered, uint64_t aEpoch, const FRAME_DRAW_DESC& aDesc )
         {
             return aRendered.valid && aRendered.epoch == aEpoch && aRendered.drawGrid == aDesc.drawGrid
                    && aRendered.frameUBO == aDesc.frameUBO && ( !aDesc.drawGrid || aRendered.gridUBO == aDesc.gridUBO );
         };
 
-        auto record = []( WINDOW_STATE::RENDERED_CONTENT& aRendered, uint64_t aEpoch,
-                          const FRAME_DRAW_DESC& aDesc )
+        auto record = []( WINDOW_STATE::RENDERED_CONTENT& aRendered, uint64_t aEpoch, const FRAME_DRAW_DESC& aDesc )
         {
-            aRendered.valid    = true;
-            aRendered.epoch    = aEpoch;
+            aRendered.valid = true;
+            aRendered.epoch = aEpoch;
             aRendered.drawGrid = aDesc.drawGrid;
             aRendered.frameUBO = aDesc.frameUBO;
-            aRendered.gridUBO  = aDesc.gridUBO;
+            aRendered.gridUBO = aDesc.gridUBO;
         };
 
         // A producer that numbers its content is judged on what the FBO holds, since the packet
         // that carried a change flag may have been displaced before it was read
-        bool renderStatic = aWS.staticFBO
-                            && ( aWS.staticEpoch != 0
-                                         ? !holds( aWS.renderedStatic, aWS.staticEpoch, aWS.staticDrawDesc )
-                                         : ( !aWS.staticDrawDesc.reuseStaticFBO
-                                             && ( aWS.staticChanged || aWS.needsStaticInvalidate ) ) );
+        bool renderStatic =
+                aWS.staticFBO
+                && ( aWS.staticEpoch != 0 ? !holds( aWS.renderedStatic, aWS.staticEpoch, aWS.staticDrawDesc )
+                                          : ( !aWS.staticDrawDesc.reuseStaticFBO
+                                              && ( aWS.staticChanged || aWS.needsStaticInvalidate ) ) );
 
         // The target holds the current view exactly
         if( !renderStatic )
@@ -1366,10 +1352,10 @@ bool RENDER_THREAD::RenderWindow( WINDOW_STATE& aWS )
             staticDrawMargin = plan.drawMargin;
         }
 
-        bool renderDynamic = aWS.dynamicFBO
-                             && ( aWS.dynamicEpoch != 0
-                                          ? !holds( aWS.renderedDynamic, aWS.dynamicEpoch, aWS.dynamicDrawDesc )
-                                          : ( !aWS.dynamicDrawDesc.reuseDynamicFBO && aWS.dynamicChanged ) );
+        bool renderDynamic =
+                aWS.dynamicFBO
+                && ( aWS.dynamicEpoch != 0 ? !holds( aWS.renderedDynamic, aWS.dynamicEpoch, aWS.dynamicDrawDesc )
+                                           : ( !aWS.dynamicDrawDesc.reuseDynamicFBO && aWS.dynamicChanged ) );
 
         // Cleared only after the decision above so an invalidation queued by HandleSwapchainResize is not lost
         aWS.needsStaticInvalidate = false;
@@ -1463,12 +1449,9 @@ bool RENDER_THREAD::RenderWindow( WINDOW_STATE& aWS )
 
         // A packet that fills only drawDesc is drawn into staticFBO. The change flags can be set with
         // empty split descs, so this gates on real geometry.
-        const bool splitDescsEmpty = !aWS.staticDrawDesc.HasGeometry()
-                                     && !aWS.dynamicDrawDesc.HasGeometry();
+        const bool splitDescsEmpty = !aWS.staticDrawDesc.HasGeometry() && !aWS.dynamicDrawDesc.HasGeometry();
 
-        if( splitDescsEmpty && aWS.staticFBO
-            && !aWS.drawDesc.reuseStaticFBO
-            && aWS.drawDesc.HasGeometry() )
+        if( splitDescsEmpty && aWS.staticFBO && !aWS.drawDesc.reuseStaticFBO && aWS.drawDesc.HasGeometry() )
         {
             RenderGeometry( aWS );
         }
@@ -1499,8 +1482,7 @@ bool RENDER_THREAD::RenderWindow( WINDOW_STATE& aWS )
 
     RHI_FramebufferHandle compositorOutput;
 
-    if( m_compositor && m_compositor->IsInitialized()
-        && aWS.accumulationFBO )
+    if( m_compositor && m_compositor->IsInitialized() && aWS.accumulationFBO )
     {
         std::vector<COMPOSITOR_LAYER> layers;
 
@@ -1519,13 +1501,13 @@ bool RENDER_THREAD::RenderWindow( WINDOW_STATE& aWS )
 
         m_loopPhase.store( 5, std::memory_order_relaxed );
         PROF_TIMER compositeTimer;
-        compositorOutput = m_compositor->Composite(
-                aWS.accumulationFBO, aWS.RenderWidth(), aWS.RenderHeight(), layers, aWS.drawDesc.backgroundColor,
-                [&]()
-                {
-                    if( cursor )
-                        drawCursor( aWS );
-                } );
+        compositorOutput = m_compositor->Composite( aWS.accumulationFBO, aWS.RenderWidth(), aWS.RenderHeight(), layers,
+                                                    aWS.drawDesc.backgroundColor,
+                                                    [&]()
+                                                    {
+                                                        if( cursor )
+                                                            drawCursor( aWS );
+                                                    } );
         compositeMs = compositeTimer.msecs();
     }
 
@@ -1552,7 +1534,7 @@ bool RENDER_THREAD::RenderWindow( WINDOW_STATE& aWS )
     {
         m_loopPhase.store( 6, std::memory_order_relaxed );
         aWS.lastPresentAttemptTime = WINDOW_STATE::Clock::now();
-        PROF_TIMER presentTimer;
+        PROF_TIMER          presentTimer;
         RHI_FRAME_OP_RESULT presentResult = m_device->Present( aWS.swapchain, presentFBO, presentRect );
         presentMs = presentTimer.msecs();
 
@@ -1585,17 +1567,15 @@ bool RENDER_THREAD::RenderWindow( WINDOW_STATE& aWS )
         {
             aWS.lastPresentFailureTime = WINDOW_STATE::Clock::now();
             aWS.presentFailureCount++;
-            wxLogTrace( traceRhi, wxS( "RenderThread: Present FAILED windowId=%u "
-                                        "srcFBO=%s reqGen=%llu presentFail=%llu "
-                                        "result=%d reqAge=%lldms renderAge=%lldms" ),
+            wxLogTrace( traceRhi,
+                        wxS( "RenderThread: Present FAILED windowId=%u "
+                             "srcFBO=%s reqGen=%llu presentFail=%llu "
+                             "result=%d reqAge=%lldms renderAge=%lldms" ),
                         aWS.windowId, compositorOutput ? "valid" : "null",
                         static_cast<unsigned long long>( aWS.requestedGeneration ),
-                        static_cast<unsigned long long>( aWS.presentFailureCount ),
-                        static_cast<int>( presentResult ),
-                        WindowStateAgeMs( aWS.lastFrameRequestTime,
-                                          aWS.lastPresentFailureTime ),
-                        WindowStateAgeMs( aWS.lastRenderCompleteTime,
-                                          aWS.lastPresentFailureTime ) );
+                        static_cast<unsigned long long>( aWS.presentFailureCount ), static_cast<int>( presentResult ),
+                        WindowStateAgeMs( aWS.lastFrameRequestTime, aWS.lastPresentFailureTime ),
+                        WindowStateAgeMs( aWS.lastRenderCompleteTime, aWS.lastPresentFailureTime ) );
         }
         else
         {
@@ -1614,15 +1594,14 @@ bool RENDER_THREAD::RenderWindow( WINDOW_STATE& aWS )
 
     aWS.lastRenderCompleteTime = WINDOW_STATE::Clock::now();
 
-    wxLogTrace( traceRhi, wxS( "Perf: RenderWindow windowId=%u gen=%llu total=%.3f "
-                                "queue=%.3f geometry=%.3f overlay=%.3f composite=%.3f "
-                                "present=%.3f reuseStatic=%d tracks=%u arcs=%u "
-                                "pads=%u polys=%u bitmaps=%llu layers=%llu passes=%llu" ),
-                aWS.windowId,
-                static_cast<unsigned long long>( aWS.requestedGeneration ),
-                WindowStateDurationMs( renderStart, aWS.lastRenderCompleteTime ),
-                queueWaitMs, geometryMs, overlayMs, compositeMs, presentMs,
-                aWS.drawDesc.reuseStaticFBO ? 1 : 0,
+    wxLogTrace( traceRhi,
+                wxS( "Perf: RenderWindow windowId=%u gen=%llu total=%.3f "
+                     "queue=%.3f geometry=%.3f overlay=%.3f composite=%.3f "
+                     "present=%.3f reuseStatic=%d tracks=%u arcs=%u "
+                     "pads=%u polys=%u bitmaps=%llu layers=%llu passes=%llu" ),
+                aWS.windowId, static_cast<unsigned long long>( aWS.requestedGeneration ),
+                WindowStateDurationMs( renderStart, aWS.lastRenderCompleteTime ), queueWaitMs, geometryMs, overlayMs,
+                compositeMs, presentMs, aWS.drawDesc.reuseStaticFBO ? 1 : 0,
                 aWS.drawDesc.count[RHI_SHAPE_TRACK] + aWS.drawDesc.negCount[RHI_SHAPE_TRACK],
                 aWS.drawDesc.count[RHI_SHAPE_ARC] + aWS.drawDesc.negCount[RHI_SHAPE_ARC],
                 aWS.drawDesc.count[RHI_SHAPE_PAD] + aWS.drawDesc.negCount[RHI_SHAPE_PAD],
@@ -1679,49 +1658,43 @@ void RENDER_THREAD::RenderGeometryInto( WINDOW_STATE& aWS, const FRAME_DRAW_DESC
 
     if( aLogSummary && aWS.framesProcessed < 5 )
     {
-        wxLogTrace( traceRhi, wxS( "RenderThread: RenderGeometry windowId=%u "
-                                    "tracks=%u/%u arcs=%u/%u pads=%u/%u polys=%u bitmaps=%zu "
-                                    "grid=%d cursor=%d layers=%zu" ),
-                    aWS.windowId,
-                    dd.count[RHI_SHAPE_TRACK], dd.negCount[RHI_SHAPE_TRACK],
-                    dd.count[RHI_SHAPE_ARC], dd.negCount[RHI_SHAPE_ARC],
-                    dd.count[RHI_SHAPE_PAD], dd.negCount[RHI_SHAPE_PAD],
-                    dd.count[RHI_SHAPE_POLYGON],
-                    dd.bitmapDraws.size(),
-                    dd.drawGrid ? 1 : 0,
-                    dd.drawCursor ? 1 : 0,
+        wxLogTrace( traceRhi,
+                    wxS( "RenderThread: RenderGeometry windowId=%u "
+                         "tracks=%u/%u arcs=%u/%u pads=%u/%u polys=%u bitmaps=%zu "
+                         "grid=%d cursor=%d layers=%zu" ),
+                    aWS.windowId, dd.count[RHI_SHAPE_TRACK], dd.negCount[RHI_SHAPE_TRACK], dd.count[RHI_SHAPE_ARC],
+                    dd.negCount[RHI_SHAPE_ARC], dd.count[RHI_SHAPE_PAD], dd.negCount[RHI_SHAPE_PAD],
+                    dd.count[RHI_SHAPE_POLYGON], dd.bitmapDraws.size(), dd.drawGrid ? 1 : 0, dd.drawCursor ? 1 : 0,
                     dd.layerRanges.size() );
     }
 
     // The static and overlay targets are larger than the view by a margin, see WINDOW_STATE::staticMargin.
     // Without the margin drawn, the view goes in its middle.
-    const bool     staticTarget = ( aTargetFBO == aWS.staticFBO || aTargetFBO == aWS.overlayMarginFBO )
-                                  && aWS.staticMargin > 0;
+    const bool staticTarget =
+            ( aTargetFBO == aWS.staticFBO || aTargetFBO == aWS.overlayMarginFBO ) && aWS.staticMargin > 0;
     const bool     drawsMargin = staticTarget && aStaticDrawMargin > 0;
     const uint32_t targetWidth = staticTarget ? aWS.StaticWidth() : aWS.RenderWidth();
     const uint32_t targetHeight = staticTarget ? aWS.StaticHeight() : aWS.RenderHeight();
     const uint32_t inset = staticTarget && !drawsMargin ? aWS.staticMargin * aWS.supersampleFactor : 0;
 
     RHI_VIEWPORT viewport;
-    viewport.x      = static_cast<float>( inset );
-    viewport.y      = static_cast<float>( inset );
-    viewport.width  = static_cast<float>( drawsMargin ? targetWidth : aWS.RenderWidth() );
+    viewport.x = static_cast<float>( inset );
+    viewport.y = static_cast<float>( inset );
+    viewport.width = static_cast<float>( drawsMargin ? targetWidth : aWS.RenderWidth() );
     viewport.height = static_cast<float>( drawsMargin ? targetHeight : aWS.RenderHeight() );
 
     RHI_SCISSOR_RECT scissor;
-    scissor.x      = static_cast<int32_t>( inset );
-    scissor.y      = static_cast<int32_t>( inset );
-    scissor.width  = static_cast<uint32_t>( viewport.width );
+    scissor.x = static_cast<int32_t>( inset );
+    scissor.y = static_cast<int32_t>( inset );
+    scissor.width = static_cast<uint32_t>( viewport.width );
     scissor.height = static_cast<uint32_t>( viewport.height );
 
-    const FRAME_UBO_DATA frameData =
-            RhiSupersampleFrame( drawsMargin ? RhiWidenFrame( dd.frameUBO, aStaticDrawMargin ) : dd.frameUBO,
-                                 aWS.supersampleFactor );
+    const FRAME_UBO_DATA frameData = RhiSupersampleFrame(
+            drawsMargin ? RhiWidenFrame( dd.frameUBO, aStaticDrawMargin ) : dd.frameUBO, aWS.supersampleFactor );
 
     const RHI_CULL_VIEW cullView = RhiCullView( frameData );
-    const GRID_UBO_DATA  gridData =
-            RhiSupersampleGrid( drawsMargin ? RhiWidenGrid( dd.gridUBO, aStaticDrawMargin ) : dd.gridUBO,
-                                aWS.supersampleFactor );
+    const GRID_UBO_DATA gridData = RhiSupersampleGrid(
+            drawsMargin ? RhiWidenGrid( dd.gridUBO, aStaticDrawMargin ) : dd.gridUBO, aWS.supersampleFactor );
 
     // A temp target is composited texel for texel, so the static target needs one of its own size.
     // Made before any pass begins, as creating a target can submit work of its own.
@@ -1763,11 +1736,11 @@ void RENDER_THREAD::RenderGeometryInto( WINDOW_STATE& aWS, const FRAME_DRAW_DESC
                                             : aTargetFBO == aWS.dynamicFBO ? aWS.Uniforms().dynamicUniforms
                                                                            : aWS.Uniforms().staticUniforms;
 
-    const RHI_BindGroupHandle frameBG = writeUniform( uniforms.frameUBO, uniforms.frameBG,
-                                                      m_pipelines->GetFrameUBOLayout(), &frameData,
-                                                      sizeof( FRAME_UBO_DATA ) )
-                                                ? uniforms.frameBG
-                                                : RHI_BindGroupHandle{};
+    const RHI_BindGroupHandle frameBG =
+            writeUniform( uniforms.frameUBO, uniforms.frameBG, m_pipelines->GetFrameUBOLayout(), &frameData,
+                          sizeof( FRAME_UBO_DATA ) )
+                    ? uniforms.frameBG
+                    : RHI_BindGroupHandle{};
 
     // The font atlas is uploaded before a pass, as a copy cannot be recorded inside one
     glyphBindGroup();
@@ -1812,8 +1785,7 @@ void RENDER_THREAD::RenderGeometryInto( WINDOW_STATE& aWS, const FRAME_DRAW_DESC
 
     auto drawBitmap = [&]( const BITMAP_DRAW_DESC& aBitmap )
     {
-        if( !frameBG || !m_pipelines->GetBitmapPipeline()
-            || !aBitmap.vertexBuffer || !aBitmap.texture )
+        if( !frameBG || !m_pipelines->GetBitmapPipeline() || !aBitmap.vertexBuffer || !aBitmap.texture )
         {
             return;
         }
@@ -1843,8 +1815,7 @@ void RENDER_THREAD::RenderGeometryInto( WINDOW_STATE& aWS, const FRAME_DRAW_DESC
     {
         if( wires && aShape == RHI_SHAPE_TRACK && aMode != LAYER_DRAW_MODE::MARK )
         {
-            return aMode == LAYER_DRAW_MODE::ONCE ? m_pipelines->GetWireOncePipeline()
-                                                  : m_pipelines->GetWirePipeline();
+            return aMode == LAYER_DRAW_MODE::ONCE ? m_pipelines->GetWireOncePipeline() : m_pipelines->GetWirePipeline();
         }
 
         return m_pipelines->GetShapePipeline( aShape, aMode );
@@ -1944,7 +1915,7 @@ void RENDER_THREAD::RenderGeometryInto( WINDOW_STATE& aWS, const FRAME_DRAW_DESC
             return false;
 
         RHI_RENDER_PASS_BEGIN_DESC rpBegin;
-        rpBegin.renderPass  = aRenderPass;
+        rpBegin.renderPass = aRenderPass;
         rpBegin.framebuffer = aFBO;
 
         if( !m_device->BeginRenderPass( rpBegin ) )
@@ -2086,8 +2057,7 @@ void RENDER_THREAD::RenderGeometryInto( WINDOW_STATE& aWS, const FRAME_DRAW_DESC
         // testing against the depth the static target was drawn with
         const bool overStatic = dd.testAgainstStatic && !overlayPass && aWS.staticFBO && !drawsStatic
                                 && m_geometryDepthLoadRenderPass
-                                && m_device->CopyFramebufferDepth( aWS.ShownStaticFBO(), aTargetFBO, staticX,
-                                                                   staticY );
+                                && m_device->CopyFramebufferDepth( aWS.ShownStaticFBO(), aTargetFBO, staticX, staticY );
 
         auto usesTemp = [&]( const LAYER_RANGE& aRange )
         {
@@ -2205,22 +2175,22 @@ bool RENDER_THREAD::prepareCursor( WINDOW_STATE& aWS )
 
     WINDOW_STATE::FRAME_UNIFORMS& uniforms = aWS.Uniforms();
 
-    return writeUniform( uniforms.cursorUBO, uniforms.cursorBG, m_pipelines->GetFullscreenUBOLayout(),
-                         &dd.cursorUBO, sizeof( CURSOR_UBO_DATA ) )
+    return writeUniform( uniforms.cursorUBO, uniforms.cursorBG, m_pipelines->GetFullscreenUBOLayout(), &dd.cursorUBO,
+                         sizeof( CURSOR_UBO_DATA ) )
            && m_unitQuadBuffer;
 }
 
 
-bool RENDER_THREAD::writeUniform( RHI_BufferHandle& aUBO, RHI_BindGroupHandle& aBG,
-                                  RHI_BindGroupLayoutHandle aLayout, const void* aData, size_t aSize )
+bool RENDER_THREAD::writeUniform( RHI_BufferHandle& aUBO, RHI_BindGroupHandle& aBG, RHI_BindGroupLayoutHandle aLayout,
+                                  const void* aData, size_t aSize )
 {
     if( !aUBO )
     {
         // Host visible, so the per-frame update is a copy and not a staged GPU upload
         RHI_BUFFER_DESC desc;
-        desc.type      = RHI_BUFFER_TYPE::UNIFORM;
+        desc.type = RHI_BUFFER_TYPE::UNIFORM;
         desc.sizeBytes = aSize;
-        desc.mappable  = true;
+        desc.mappable = true;
         aUBO = m_device->CreateBuffer( desc );
 
         if( !aUBO )
@@ -2252,37 +2222,34 @@ void RENDER_THREAD::drawCursor( WINDOW_STATE& aWS )
 
 void RENDER_THREAD::HandleSwapchainCreate( const RHI_CMD_SWAPCHAIN_CREATE& aCmd )
 {
-    wxLogTrace( traceRhi, wxS( "RenderThread: SwapchainCreate windowId=%u %ux%u dpi=%.1f "
-                                "native=%p" ),
-                aCmd.windowId, aCmd.width, aCmd.height, aCmd.dpiScale,
-                aCmd.nativeHandle.nativeHandle );
+    wxLogTrace( traceRhi,
+                wxS( "RenderThread: SwapchainCreate windowId=%u %ux%u dpi=%.1f "
+                     "native=%p" ),
+                aCmd.windowId, aCmd.width, aCmd.height, aCmd.dpiScale, aCmd.nativeHandle.nativeHandle );
 
     if( m_windows.count( aCmd.windowId ) )
     {
         wxLogTrace( traceRhi, wxS( "RenderThread: SwapchainCreate SKIPPED (window already "
-                                    "exists)" ) );
+                                   "exists)" ) );
         return;
     }
 
     WINDOW_STATE ws;
-    ws.windowId     = aCmd.windowId;
+    ws.windowId = aCmd.windowId;
     ws.nativeHandle = aCmd.nativeHandle;
-    ws.width        = aCmd.width;
-    ws.height       = aCmd.height;
-    ws.dpiScale     = aCmd.dpiScale;
+    ws.width = aCmd.width;
+    ws.height = aCmd.height;
+    ws.dpiScale = aCmd.dpiScale;
 
-    ComputeBackingResolution( aCmd.width, aCmd.height, aCmd.dpiScale,
-                              ws.backingWidth, ws.backingHeight );
+    ComputeBackingResolution( aCmd.width, aCmd.height, aCmd.dpiScale, ws.backingWidth, ws.backingHeight );
 
-    wxLogTrace( traceRhi, wxS( "RenderThread: backing resolution %ux%u" ),
-                ws.backingWidth, ws.backingHeight );
+    wxLogTrace( traceRhi, wxS( "RenderThread: backing resolution %ux%u" ), ws.backingWidth, ws.backingHeight );
 
     RHI_SURFACE_DESC surfDesc;
     surfDesc.window = aCmd.nativeHandle;
     ws.surface = m_device->CreateSurface( surfDesc );
 
-    wxLogTrace( traceRhi, wxS( "RenderThread: surface=%s" ),
-                ws.surface ? "OK" : "FAILED" );
+    wxLogTrace( traceRhi, wxS( "RenderThread: surface=%s" ), ws.surface ? "OK" : "FAILED" );
 
     if( ws.surface )
         EnsureSwapchain( ws, "create" );
@@ -2294,10 +2261,8 @@ void RENDER_THREAD::HandleSwapchainCreate( const RHI_CMD_SWAPCHAIN_CREATE& aCmd 
     auto it = m_windows.find( aCmd.windowId );
     CreateWindowFBOs( it->second );
 
-    wxLogTrace( traceRhi, wxS( "RenderThread: window %u created (FBOs: static=%s dynamic=%s)" ),
-                aCmd.windowId,
-                it->second.staticFBO ? "OK" : "null",
-                it->second.dynamicFBO ? "OK" : "null" );
+    wxLogTrace( traceRhi, wxS( "RenderThread: window %u created (FBOs: static=%s dynamic=%s)" ), aCmd.windowId,
+                it->second.staticFBO ? "OK" : "null", it->second.dynamicFBO ? "OK" : "null" );
 }
 
 
@@ -2307,15 +2272,14 @@ void RENDER_THREAD::HandleSwapchainResize( const RHI_CMD_SWAPCHAIN_RESIZE& aCmd 
 
     if( it == m_windows.end() )
     {
-        wxLogTrace( traceRhi, wxS( "RenderThread: SwapchainResize windowId=%u NOT FOUND" ),
-                    aCmd.windowId );
+        wxLogTrace( traceRhi, wxS( "RenderThread: SwapchainResize windowId=%u NOT FOUND" ), aCmd.windowId );
         return;
     }
 
     WINDOW_STATE& ws = it->second;
     ws.nextPresentRetryAt = {};
-    ws.width    = aCmd.width;
-    ws.height   = aCmd.height;
+    ws.width = aCmd.width;
+    ws.height = aCmd.height;
     ws.dpiScale = aCmd.dpiScale;
 
     uint32_t newBackingW = 0;
@@ -2324,23 +2288,21 @@ void RENDER_THREAD::HandleSwapchainResize( const RHI_CMD_SWAPCHAIN_RESIZE& aCmd 
 
     bool backingChanged = ( newBackingW != ws.backingWidth || newBackingH != ws.backingHeight );
 
-    wxLogTrace( traceRhi, wxS( "RenderThread: SwapchainResize windowId=%u %ux%u -> %ux%u "
-                                "(backing %ux%u -> %ux%u, changed=%s)" ),
-                aCmd.windowId, ws.backingWidth, ws.backingHeight,
-                aCmd.width, aCmd.height, ws.backingWidth, ws.backingHeight,
-                newBackingW, newBackingH, backingChanged ? "yes" : "no" );
+    wxLogTrace( traceRhi,
+                wxS( "RenderThread: SwapchainResize windowId=%u %ux%u -> %ux%u "
+                     "(backing %ux%u -> %ux%u, changed=%s)" ),
+                aCmd.windowId, ws.backingWidth, ws.backingHeight, aCmd.width, aCmd.height, ws.backingWidth,
+                ws.backingHeight, newBackingW, newBackingH, backingChanged ? "yes" : "no" );
 
-    ws.backingWidth  = newBackingW;
+    ws.backingWidth = newBackingW;
     ws.backingHeight = newBackingH;
 
     if( ws.swapchain )
     {
-        bool resizeOk = m_device->ResizeSwapchain( ws.swapchain, newBackingW, newBackingH,
-                                                    aCmd.dpiScale );
+        bool resizeOk = m_device->ResizeSwapchain( ws.swapchain, newBackingW, newBackingH, aCmd.dpiScale );
 
-        wxLogTrace( traceRhi, wxS( "RenderThread: ResizeSwapchain windowId=%u %ux%u -> %s" ),
-                    aCmd.windowId, newBackingW, newBackingH,
-                    resizeOk ? "OK" : "FAILED" );
+        wxLogTrace( traceRhi, wxS( "RenderThread: ResizeSwapchain windowId=%u %ux%u -> %s" ), aCmd.windowId,
+                    newBackingW, newBackingH, resizeOk ? "OK" : "FAILED" );
 
         if( !resizeOk )
         {
@@ -2392,7 +2354,11 @@ void RENDER_THREAD::HandleFence( const RHI_CMD_FENCE& aCmd )
     // Refresh pacing would hold them back, so it does not apply here. A plain fence skips this, so closing
     // one canvas does not wait on drawing the others that share the thread.
     if( aCmd.flushFrames
-        && std::ranges::any_of( m_windows, []( const auto& aEntry ) { return aEntry.second.active; } ) )
+        && std::ranges::any_of( m_windows,
+                                []( const auto& aEntry )
+                                {
+                                    return aEntry.second.active;
+                                } ) )
     {
         ProcessActiveWindows( true );
     }
@@ -2442,12 +2408,12 @@ void RENDER_THREAD::CreateWindowFBOs( WINDOW_STATE& aWS )
 
     const RHI_FRAMEBUFFER_DESC staticDesc = marginFramebufferDesc( aWS );
 
-    aWS.staticFBO  = m_device->CreateFramebuffer( staticDesc );
+    aWS.staticFBO = m_device->CreateFramebuffer( staticDesc );
     aWS.dynamicFBO = m_device->CreateFramebuffer( fbDesc );
-    aWS.tempFBO    = m_device->CreateFramebuffer( fbDesc );
+    aWS.tempFBO = m_device->CreateFramebuffer( fbDesc );
 
     RHI_FRAMEBUFFER_DESC compFBDesc;
-    compFBDesc.width  = aWS.RenderWidth();
+    compFBDesc.width = aWS.RenderWidth();
     compFBDesc.height = aWS.RenderHeight();
     compFBDesc.colorFormats.push_back( RHI_TEXTURE_FORMAT::RGBA8 );
     compFBDesc.hasDepthStencil = false;
@@ -2462,9 +2428,9 @@ void RENDER_THREAD::DestroyWindowFBOs( WINDOW_STATE& aWS )
     if( m_compositor )
         m_compositor->InvalidateCachedBindGroups();
 
-    for( RHI_FramebufferHandle* fbo : { &aWS.staticViewFBO, &aWS.staticFBO, &aWS.dynamicFBO, &aWS.tempFBO,
-                                        &aWS.staticTempFBO, &aWS.overlayGeometryFBO, &aWS.overlayMarginFBO,
-                                        &aWS.accumulationFBO } )
+    for( RHI_FramebufferHandle* fbo :
+         { &aWS.staticViewFBO, &aWS.staticFBO, &aWS.dynamicFBO, &aWS.tempFBO, &aWS.staticTempFBO,
+           &aWS.overlayGeometryFBO, &aWS.overlayMarginFBO, &aWS.accumulationFBO } )
     {
         m_device->Release( *fbo );
     }
@@ -2496,9 +2462,8 @@ void RENDER_THREAD::DestroyWindowUniforms( WINDOW_STATE& aWS )
 }
 
 
-void RENDER_THREAD::ComputeBackingResolution( uint32_t aLogicalW, uint32_t aLogicalH,
-                                               float aDpiScale,
-                                               uint32_t& aBackingW, uint32_t& aBackingH )
+void RENDER_THREAD::ComputeBackingResolution( uint32_t aLogicalW, uint32_t aLogicalH, float aDpiScale,
+                                              uint32_t& aBackingW, uint32_t& aBackingH )
 {
     aBackingW = static_cast<uint32_t>( std::floor( static_cast<float>( aLogicalW ) * aDpiScale ) );
     aBackingH = static_cast<uint32_t>( std::floor( static_cast<float>( aLogicalH ) * aDpiScale ) );

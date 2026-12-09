@@ -32,8 +32,8 @@
 #include <tool/tool_manager.h>
 #include <tools/pad_tool.h>
 
-GRAPHICS_CLEANER::GRAPHICS_CLEANER( const DRAWINGS& aDrawings, FOOTPRINT* aParentFootprint,
-                                    BOARD_COMMIT& aCommit, TOOL_MANAGER* aToolMgr ) :
+GRAPHICS_CLEANER::GRAPHICS_CLEANER( const DRAWINGS& aDrawings, FOOTPRINT* aParentFootprint, BOARD_COMMIT& aCommit,
+                                    TOOL_MANAGER* aToolMgr ) :
         m_drawings( aDrawings ),
         m_parentFootprint( aParentFootprint ),
         m_commit( aCommit ),
@@ -47,10 +47,9 @@ GRAPHICS_CLEANER::GRAPHICS_CLEANER( const DRAWINGS& aDrawings, FOOTPRINT* aParen
 }
 
 
-void GRAPHICS_CLEANER::CleanupBoard( bool                                        aDryRun,
-                                     std::vector<std::shared_ptr<CLEANUP_ITEM>>* aItemsList,
-                                     bool aMergeRects, bool aDeleteRedundant, bool aMergePads,
-                                     bool aFixBoardOutlines, int aTolerance )
+void GRAPHICS_CLEANER::CleanupBoard( bool aDryRun, std::vector<std::shared_ptr<CLEANUP_ITEM>>* aItemsList,
+                                     bool aMergeRects, bool aDeleteRedundant, bool aMergePads, bool aFixBoardOutlines,
+                                     int aTolerance )
 {
     m_dryRun = aDryRun;
     m_itemsList = aItemsList;
@@ -93,17 +92,14 @@ bool GRAPHICS_CLEANER::isNullShape( PCB_SHAPE* aShape )
     {
     case SHAPE_T::SEGMENT:
     case SHAPE_T::RECTANGLE:
-    case SHAPE_T::ARC:
-        return equivalent( aShape->GetStart(), aShape->GetEnd(), m_epsilon );
+    case SHAPE_T::ARC: return equivalent( aShape->GetStart(), aShape->GetEnd(), m_epsilon );
 
-    case SHAPE_T::CIRCLE:
-        return aShape->GetRadius() == 0;
+    case SHAPE_T::CIRCLE: return aShape->GetRadius() == 0;
 
     case SHAPE_T::ELLIPSE:
     case SHAPE_T::ELLIPSE_ARC: return aShape->GetEllipseMajorRadius() == 0 || aShape->GetEllipseMinorRadius() == 0;
 
-    case SHAPE_T::POLY:
-        return aShape->GetPointCount() == 0;
+    case SHAPE_T::POLY: return aShape->GetPointCount() == 0;
 
     case SHAPE_T::BEZIER:
         aShape->RebuildBezierToSegmentsPointsList( m_maxError );
@@ -115,18 +111,15 @@ bool GRAPHICS_CLEANER::isNullShape( PCB_SHAPE* aShape )
         // If the Bezier points list contains 1 points, it is equivalent to a point
         return aShape->GetBezierPoints().size() < 2;
 
-    default:
-        UNIMPLEMENTED_FOR( aShape->SHAPE_T_asString() );
-        return false;
+    default: UNIMPLEMENTED_FOR( aShape->SHAPE_T_asString() ); return false;
     }
 }
 
 
 bool GRAPHICS_CLEANER::areEquivalent( PCB_SHAPE* aShape1, PCB_SHAPE* aShape2 )
 {
-    if( aShape1->GetShape() != aShape2->GetShape()
-            || aShape1->GetLayer() != aShape2->GetLayer()
-            || aShape1->GetWidth() != aShape2->GetWidth() )
+    if( aShape1->GetShape() != aShape2->GetShape() || aShape1->GetLayer() != aShape2->GetLayer()
+        || aShape1->GetWidth() != aShape2->GetWidth() )
     {
         return false;
     }
@@ -137,12 +130,12 @@ bool GRAPHICS_CLEANER::areEquivalent( PCB_SHAPE* aShape1, PCB_SHAPE* aShape2 )
     case SHAPE_T::RECTANGLE:
     case SHAPE_T::CIRCLE:
         return equivalent( aShape1->GetStart(), aShape2->GetStart(), m_epsilon )
-                && equivalent( aShape1->GetEnd(), aShape2->GetEnd(), m_epsilon );
+               && equivalent( aShape1->GetEnd(), aShape2->GetEnd(), m_epsilon );
 
     case SHAPE_T::ARC:
         return equivalent( aShape1->GetCenter(), aShape2->GetCenter(), m_epsilon )
-                && equivalent( aShape1->GetStart(), aShape2->GetStart(), m_epsilon )
-                && equivalent( aShape1->GetEnd(), aShape2->GetEnd(), m_epsilon );
+               && equivalent( aShape1->GetStart(), aShape2->GetStart(), m_epsilon )
+               && equivalent( aShape1->GetEnd(), aShape2->GetEnd(), m_epsilon );
 
     case SHAPE_T::POLY:
         // TODO
@@ -150,9 +143,9 @@ bool GRAPHICS_CLEANER::areEquivalent( PCB_SHAPE* aShape1, PCB_SHAPE* aShape2 )
 
     case SHAPE_T::BEZIER:
         return equivalent( aShape1->GetStart(), aShape2->GetStart(), m_epsilon )
-                && equivalent( aShape1->GetEnd(), aShape2->GetEnd(), m_epsilon )
-                && equivalent( aShape1->GetBezierC1(), aShape2->GetBezierC1(), m_epsilon )
-                && equivalent( aShape1->GetBezierC2(), aShape2->GetBezierC2(), m_epsilon );
+               && equivalent( aShape1->GetEnd(), aShape2->GetEnd(), m_epsilon )
+               && equivalent( aShape1->GetBezierC1(), aShape2->GetBezierC1(), m_epsilon )
+               && equivalent( aShape1->GetBezierC2(), aShape2->GetBezierC2(), m_epsilon );
 
     case SHAPE_T::ELLIPSE:
     case SHAPE_T::ELLIPSE_ARC:
@@ -165,8 +158,7 @@ bool GRAPHICS_CLEANER::areEquivalent( PCB_SHAPE* aShape1, PCB_SHAPE* aShape2 )
                          && aShape1->GetEllipseEndAngle() == aShape2->GetEllipseEndAngle() ) );
 
     default:
-        wxFAIL_MSG( wxT( "GRAPHICS_CLEANER::areEquivalent unimplemented for " )
-                    + aShape1->SHAPE_T_asString() );
+        wxFAIL_MSG( wxT( "GRAPHICS_CLEANER::areEquivalent unimplemented for " ) + aShape1->SHAPE_T_asString() );
         return false;
     }
 }
@@ -207,7 +199,7 @@ void GRAPHICS_CLEANER::cleanupShapes()
                 item->SetItems( shape2 );
                 m_itemsList->push_back( item );
 
-                shape2->SetFlags(IS_DELETED );
+                shape2->SetFlags( IS_DELETED );
 
                 if( !m_dryRun )
                     m_commit.Remove( shape2 );
@@ -222,7 +214,7 @@ void GRAPHICS_CLEANER::fixBoardOutlines()
     if( m_dryRun )
         return;
 
-    std::vector<PCB_SHAPE*>                 shapeList;
+    std::vector<PCB_SHAPE*> shapeList;
 
     for( BOARD_ITEM* item : m_drawings )
     {
@@ -248,9 +240,9 @@ void GRAPHICS_CLEANER::mergeRects()
     struct SIDE_CANDIDATE
     {
         SIDE_CANDIDATE( PCB_SHAPE* aShape ) :
-            start( aShape->GetStart() ),
-            end( aShape->GetEnd() ),
-            shape( aShape )
+                start( aShape->GetStart() ),
+                end( aShape->GetEnd() ),
+                shape( aShape )
         {
             if( start.x > end.x || start.y > end.y )
                 std::swap( start, end );
@@ -261,7 +253,7 @@ void GRAPHICS_CLEANER::mergeRects()
         PCB_SHAPE* shape;
     };
 
-    std::vector<SIDE_CANDIDATE*> sides;
+    std::vector<SIDE_CANDIDATE*>                     sides;
     std::map<VECTOR2I, std::vector<SIDE_CANDIDATE*>> ptMap;
 
     // First load all the candidates into the side vector and layer maps
@@ -275,7 +267,7 @@ void GRAPHICS_CLEANER::mergeRects()
         if( shape->GetStart().x == shape->GetEnd().x || shape->GetStart().y == shape->GetEnd().y )
         {
             sides.emplace_back( new SIDE_CANDIDATE( shape ) );
-            ptMap[ sides.back()->start ].push_back( sides.back() );
+            ptMap[sides.back()->start].push_back( sides.back() );
         }
     }
 
@@ -291,11 +283,11 @@ void GRAPHICS_CLEANER::mergeRects()
         SIDE_CANDIDATE* bottom = nullptr;
 
         auto viable = [&]( SIDE_CANDIDATE* aCandidate ) -> bool
-                      {
-                          return aCandidate->shape->GetLayer() == side->shape->GetLayer()
-                              && aCandidate->shape->GetWidth() == side->shape->GetWidth()
-                              && !aCandidate->shape->HasFlag( IS_DELETED );
-                      };
+        {
+            return aCandidate->shape->GetLayer() == side->shape->GetLayer()
+                   && aCandidate->shape->GetWidth() == side->shape->GetWidth()
+                   && !aCandidate->shape->HasFlag( IS_DELETED );
+        };
 
         if( side->start.x == side->end.x )
         {
@@ -303,7 +295,7 @@ void GRAPHICS_CLEANER::mergeRects()
             //
             left = side;
 
-            for( SIDE_CANDIDATE* candidate : ptMap[ left->start ] )
+            for( SIDE_CANDIDATE* candidate : ptMap[left->start] )
             {
                 if( candidate != left && viable( candidate ) )
                 {
@@ -318,7 +310,7 @@ void GRAPHICS_CLEANER::mergeRects()
             //
             top = side;
 
-            for( SIDE_CANDIDATE* candidate : ptMap[ top->start ] )
+            for( SIDE_CANDIDATE* candidate : ptMap[top->start] )
             {
                 if( candidate != top && viable( candidate ) )
                 {
@@ -332,7 +324,7 @@ void GRAPHICS_CLEANER::mergeRects()
         {
             // See if we can fill in the other two sides
             //
-            for( SIDE_CANDIDATE* candidate : ptMap[ top->end ] )
+            for( SIDE_CANDIDATE* candidate : ptMap[top->end] )
             {
                 if( candidate != top && candidate != left && viable( candidate ) )
                 {
@@ -341,7 +333,7 @@ void GRAPHICS_CLEANER::mergeRects()
                 }
             }
 
-            for( SIDE_CANDIDATE* candidate : ptMap[ left->end ] )
+            for( SIDE_CANDIDATE* candidate : ptMap[left->end] )
             {
                 if( candidate != top && candidate != left && viable( candidate ) )
                 {
@@ -397,7 +389,7 @@ void GRAPHICS_CLEANER::mergePads()
     for( PAD* pad : m_parentFootprint->Pads() )
     {
         // Don't merge a pad that's in a net-tie pad group.  (We don't care which group.)
-        if( padToNetTieGroupMap[ pad->GetNumber() ] >= 0 )
+        if( padToNetTieGroupMap[pad->GetNumber()] >= 0 )
             continue;
 
         if( m_commit.GetStatus( m_parentFootprint ) == 0 )

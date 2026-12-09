@@ -50,11 +50,11 @@ bool DRC_TEST_PROVIDER_VIA_STITCH::Run()
     if( m_drcEngine->IsErrorLimitExceeded( DRCE_VIA_STITCH_OVERLAP ) )
     {
         REPORT_AUX( wxT( "Via-stitch overlap tests not run." ) );
-        return true;        // continue with other tests
+        return true; // continue with other tests
     }
 
     if( !reportPhase( _( "Checking via-stitch zone overlaps..." ) ) )
-        return false;       // DRC cancelled
+        return false; // DRC cancelled
 
     // Collect the stitch generators present on the board.
     std::vector<PCB_VIA_STITCH*> stitches;

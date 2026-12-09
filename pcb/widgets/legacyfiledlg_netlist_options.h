@@ -30,12 +30,12 @@
 class LEGACYFILEDLG_NETLIST_OPTIONS : public wxPanel
 {
 public:
-    LEGACYFILEDLG_NETLIST_OPTIONS( wxWindow* aParent ) : wxPanel( aParent )
+    LEGACYFILEDLG_NETLIST_OPTIONS( wxWindow* aParent ) :
+            wxPanel( aParent )
     {
         m_cbOmitExtras = new wxCheckBox( this, wxID_ANY, _( "Omit extra information" ) );
         m_cbOmitNets = new wxCheckBox( this, wxID_ANY, _( "Omit nets" ) );
-        m_cbOmitFpUuids =
-                new wxCheckBox( this, wxID_ANY, _( "Do not prefix path with footprint UUID." ) );
+        m_cbOmitFpUuids = new wxCheckBox( this, wxID_ANY, _( "Do not prefix path with footprint UUID." ) );
 
         wxBoxSizer* sizer = new wxBoxSizer( wxHORIZONTAL );
         sizer->Add( m_cbOmitExtras, 0, wxALL, 5 );
@@ -61,10 +61,7 @@ public:
         return options;
     }
 
-    static wxWindow* Create( wxWindow* aParent )
-    {
-        return new LEGACYFILEDLG_NETLIST_OPTIONS( aParent );
-    }
+    static wxWindow* Create( wxWindow* aParent ) { return new LEGACYFILEDLG_NETLIST_OPTIONS( aParent ); }
 
 protected:
     wxCheckBox* m_cbOmitExtras;

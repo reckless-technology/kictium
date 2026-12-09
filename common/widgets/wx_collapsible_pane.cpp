@@ -69,8 +69,8 @@ bool WX_COLLAPSIBLE_PANE::Create( wxWindow* aParent, wxWindowID aId, const wxStr
 
 void WX_COLLAPSIBLE_PANE::init()
 {
-    m_pane   = nullptr;
-    m_sizer  = nullptr;
+    m_pane = nullptr;
+    m_sizer = nullptr;
     m_header = nullptr;
 }
 
@@ -224,7 +224,7 @@ WX_COLLAPSIBLE_PANE_HEADER::WX_COLLAPSIBLE_PANE_HEADER( WX_COLLAPSIBLE_PANE* aPa
 void WX_COLLAPSIBLE_PANE_HEADER::init()
 {
     m_collapsed = true;
-    m_inWindow  = false;
+    m_inWindow = false;
 }
 
 
@@ -241,8 +241,8 @@ bool WX_COLLAPSIBLE_PANE_HEADER::Create( wxWindow* aParent, wxWindowID aId, cons
     Bind( wxEVT_PAINT, &WX_COLLAPSIBLE_PANE_HEADER::onPaint, this );
     Bind( wxEVT_SET_FOCUS, &WX_COLLAPSIBLE_PANE_HEADER::onFocus, this );
     Bind( wxEVT_KILL_FOCUS, &WX_COLLAPSIBLE_PANE_HEADER::onFocus, this );
-    Bind( wxEVT_ENTER_WINDOW, &WX_COLLAPSIBLE_PANE_HEADER::onEnterWindow, this);
-    Bind( wxEVT_LEAVE_WINDOW, &WX_COLLAPSIBLE_PANE_HEADER::onLeaveWindow, this);
+    Bind( wxEVT_ENTER_WINDOW, &WX_COLLAPSIBLE_PANE_HEADER::onEnterWindow, this );
+    Bind( wxEVT_LEAVE_WINDOW, &WX_COLLAPSIBLE_PANE_HEADER::onLeaveWindow, this );
     Bind( wxEVT_LEFT_UP, &WX_COLLAPSIBLE_PANE_HEADER::onLeftUp, this );
     Bind( wxEVT_CHAR, &WX_COLLAPSIBLE_PANE_HEADER::onChar, this );
 
@@ -307,7 +307,7 @@ void WX_COLLAPSIBLE_PANE_HEADER::onPaint( wxPaintEvent& aEvent [[maybe_unused]] 
     // Make the background look like an AUI toolbar button when the pointer is over it
     if( m_inWindow )
     {
-        bool    darkMode       = KIPLATFORM::UI::IsDarkTheme();
+        bool    darkMode = KIPLATFORM::UI::IsDarkTheme();
         wxColor highlightColor = wxSystemSettings::GetColour( wxSYS_COLOUR_HIGHLIGHT );
 
         dc.SetPen( wxPen( highlightColor ) );
@@ -319,16 +319,16 @@ void WX_COLLAPSIBLE_PANE_HEADER::onPaint( wxPaintEvent& aEvent [[maybe_unused]] 
     int      indexAccel = wxControl::FindAccelIndex( GetLabel(), &text );
 
     // Compute all the sizes
-    wxSize  textSize = dc.GetTextExtent( text );
-    wxRect  arrowRect( 0, 0, textSize.GetHeight(), textSize.GetHeight() );
-    wxRect  textRect( arrowRect.GetRight() + m_parent->GetMargin(), 0, textSize.GetWidth(), textSize.GetHeight() );
+    wxSize textSize = dc.GetTextExtent( text );
+    wxRect arrowRect( 0, 0, textSize.GetHeight(), textSize.GetHeight() );
+    wxRect textRect( arrowRect.GetRight() + m_parent->GetMargin(), 0, textSize.GetWidth(), textSize.GetHeight() );
 
     arrowRect = arrowRect.CenterIn( rect, wxVERTICAL );
     textRect = textRect.CenterIn( rect, wxVERTICAL );
 
     // Find out if the window we are in is active or not
     bool              isActive = true;
-    wxTopLevelWindow* tlw      = dynamic_cast<wxTopLevelWindow*>( wxGetTopLevelParent( this ) );
+    wxTopLevelWindow* tlw = dynamic_cast<wxTopLevelWindow*>( wxGetTopLevelParent( this ) );
 
     if( tlw && !tlw->IsActive() )
         isActive = false;
@@ -393,13 +393,9 @@ void WX_COLLAPSIBLE_PANE_HEADER::onChar( wxKeyEvent& aEvent )
     {
     case WXK_SPACE:
     case WXK_RETURN:
-    case WXK_NUMPAD_ENTER:
-        doSetCollapsed( !m_collapsed );
-        break;
+    case WXK_NUMPAD_ENTER: doSetCollapsed( !m_collapsed ); break;
 
-    default:
-        aEvent.Skip();
-        break;
+    default: aEvent.Skip(); break;
     }
 }
 
@@ -419,7 +415,7 @@ void WX_COLLAPSIBLE_PANE_HEADER::drawArrow( wxDC& aDC, wxRect aRect, bool aIsAct
     if( m_collapsed )
         otherCorner = wxPoint( aRect.GetLeft() + aRect.GetWidth() / 2, aRect.GetTop() + aRect.GetHeight() / 4 );
     else
-        otherCorner = wxPoint( aRect.GetLeft() + aRect.GetWidth() / 4,  aRect.GetTop() + aRect.GetHeight() / 2 );
+        otherCorner = wxPoint( aRect.GetLeft() + aRect.GetWidth() / 4, aRect.GetTop() + aRect.GetHeight() / 2 );
 
     // Because it looks better
     if( !m_collapsed )

@@ -236,19 +236,17 @@ void PANEL_DESIGN_BLOCK_CHOOSER::FinishSetup()
 {
     if( APP_SETTINGS_BASE* cfg = m_frame->config() )
     {
-        auto horizPixelsFromDU =
-                [&]( int x ) -> int
-                {
-                    wxSize sz( x, 0 );
-                    return GetParent()->ConvertDialogToPixels( sz ).x;
-                };
+        auto horizPixelsFromDU = [&]( int x ) -> int
+        {
+            wxSize sz( x, 0 );
+            return GetParent()->ConvertDialogToPixels( sz ).x;
+        };
 
-        auto vertPixelsFromDU =
-                [&]( int y ) -> int
-                {
-                    wxSize sz( 0, y );
-                    return GetParent()->ConvertDialogToPixels( sz ).y;
-                };
+        auto vertPixelsFromDU = [&]( int y ) -> int
+        {
+            wxSize sz( 0, y );
+            return GetParent()->ConvertDialogToPixels( sz ).y;
+        };
 
         APP_SETTINGS_BASE::PANEL_DESIGN_BLOCK_CHOOSER& panelCfg = cfg->m_DesignBlockChooserPanel;
 
@@ -459,8 +457,9 @@ void PANEL_DESIGN_BLOCK_CHOOSER::rebuildHistoryNode()
             historyInfos.push_back( info );
     }
 
-    m_adapter->DoAddLibrary( wxT( "-- " ) + _( "Recently Used" ) + wxT( " --" ), wxEmptyString,
-                             historyInfos, false, true )
+    m_adapter
+            ->DoAddLibrary( wxT( "-- " ) + _( "Recently Used" ) + wxT( " --" ), wxEmptyString, historyInfos, false,
+                            true )
             .m_IsRecentlyUsedGroup = true;
 }
 

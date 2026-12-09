@@ -149,9 +149,9 @@ BOOST_AUTO_TEST_CASE( CoupledMicrostripWidthRoundTrip )
     calc.SetParameter( TCP::ANG_L, 0.0 );
 
     calc.Analyse();
-    auto& results = calc.GetAnalysisResults();
-    const double Z0_E_orig = results.at(TCP::Z0_E).first;
-    const double Z0_O_orig = results.at(TCP::Z0_O).first;
+    auto&        results = calc.GetAnalysisResults();
+    const double Z0_E_orig = results.at( TCP::Z0_E ).first;
+    const double Z0_O_orig = results.at( TCP::Z0_O ).first;
 
     // FIX_SPACING path only drives Z0_O; we'll verify Z0_O recovers after solving W.
     calc.SetParameter( TCP::Z0_E, Z0_E_orig );
@@ -191,9 +191,9 @@ BOOST_AUTO_TEST_CASE( CoupledStriplineWidthRoundTrip )
     calc.SetParameter( TCP::ANG_L, 0.0 );
 
     calc.Analyse();
-    auto& results = calc.GetAnalysisResults();
-    const double Z0_E_orig = results.at(TCP::Z0_E).first;
-    const double Z0_O_orig = results.at(TCP::Z0_O).first;
+    auto&        results = calc.GetAnalysisResults();
+    const double Z0_E_orig = results.at( TCP::Z0_E ).first;
+    const double Z0_O_orig = results.at( TCP::Z0_O ).first;
 
     calc.SetParameter( TCP::Z0_E, Z0_E_orig );
     calc.SetParameter( TCP::Z0_O, Z0_O_orig );

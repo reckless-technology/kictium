@@ -58,9 +58,8 @@ public:
     };
 
 public:
-    PDF_STROKE_FONT_SUBSET( const KIFONT::STROKE_FONT* aFont, double aUnitsPerEm,
-                            unsigned aSubsetIndex, bool aBold, bool aItalic,
-                            double aStrokeWidthFactor, double aAspectRatio );
+    PDF_STROKE_FONT_SUBSET( const KIFONT::STROKE_FONT* aFont, double aUnitsPerEm, unsigned aSubsetIndex, bool aBold,
+                            bool aItalic, double aStrokeWidthFactor, double aAspectRatio );
 
     bool Contains( wxUniChar aCode ) const;
 
@@ -85,10 +84,10 @@ public:
 
     const std::string& ResourceName() const { return m_resourceName; }
     const std::string& CMapName() const { return m_cmapName; }
-    bool IsBold() const { return m_isBold; }
-    bool IsItalic() const { return m_isItalic; }
+    bool               IsBold() const { return m_isBold; }
+    bool               IsItalic() const { return m_isItalic; }
 
-    std::vector<GLYPH>& Glyphs() { return m_glyphs; }
+    std::vector<GLYPH>&       Glyphs() { return m_glyphs; }
     const std::vector<GLYPH>& Glyphs() const { return m_glyphs; }
 
     const std::vector<double>& Widths() const { return m_widths; }
@@ -98,13 +97,13 @@ public:
     std::string BuildToUnicodeCMap() const;
 
     void SetCharProcsHandle( int aHandle ) { m_charProcsHandle = aHandle; }
-    int CharProcsHandle() const { return m_charProcsHandle; }
+    int  CharProcsHandle() const { return m_charProcsHandle; }
 
     void SetFontHandle( int aHandle ) { m_fontHandle = aHandle; }
-    int FontHandle() const { return m_fontHandle; }
+    int  FontHandle() const { return m_fontHandle; }
 
     void SetToUnicodeHandle( int aHandle ) { m_toUnicodeHandle = aHandle; }
-    int ToUnicodeHandle() const { return m_toUnicodeHandle; }
+    int  ToUnicodeHandle() const { return m_toUnicodeHandle; }
 
 private:
     int glyphIndexForUnicode( wxUniChar aCode ) const;
@@ -116,26 +115,26 @@ private:
     std::string buildGlyphStream( const KIFONT::STROKE_GLYPH* aGlyph ) const;
 
 private:
-    const KIFONT::STROKE_FONT*           m_font;
-    double                               m_unitsPerEm;
-    std::string                          m_resourceName;
-    std::string                          m_cmapName;
-    std::map<wxUniChar, int>             m_unicodeToCode;
-    std::vector<GLYPH>                   m_glyphs;
-    std::vector<double>                  m_widths;
-    int                                  m_nextCode;
-    int                                  m_lastCode;
-    double                               m_bboxMinX;
-    double                               m_bboxMinY;
-    double                               m_bboxMaxX;
-    double                               m_bboxMaxY;
-    int                                  m_charProcsHandle;
-    int                                  m_fontHandle;
-    int                                  m_toUnicodeHandle;
-    bool                                 m_isBold;
-    bool                                 m_isItalic;
-    double                               m_strokeWidthFactor;
-    double                               m_aspectRatio;
+    const KIFONT::STROKE_FONT* m_font;
+    double                     m_unitsPerEm;
+    std::string                m_resourceName;
+    std::string                m_cmapName;
+    std::map<wxUniChar, int>   m_unicodeToCode;
+    std::vector<GLYPH>         m_glyphs;
+    std::vector<double>        m_widths;
+    int                        m_nextCode;
+    int                        m_lastCode;
+    double                     m_bboxMinX;
+    double                     m_bboxMinY;
+    double                     m_bboxMaxX;
+    double                     m_bboxMaxY;
+    int                        m_charProcsHandle;
+    int                        m_fontHandle;
+    int                        m_toUnicodeHandle;
+    bool                       m_isBold;
+    bool                       m_isItalic;
+    double                     m_strokeWidthFactor;
+    double                     m_aspectRatio;
 };
 
 class PDF_STROKE_FONT_MANAGER
@@ -166,9 +165,8 @@ private:
     };
 
 private:
-    std::unique_ptr<KIFONT::STROKE_FONT>               m_font;
-    double                                             m_unitsPerEm;
-    unsigned                                           m_nextSubsetIndex; // global counter for unique resource names
-    std::map<STYLE_KEY, STYLE_GROUP>                     m_styleGroups; // all style groups including default
+    std::unique_ptr<KIFONT::STROKE_FONT> m_font;
+    double                               m_unitsPerEm;
+    unsigned                             m_nextSubsetIndex; // global counter for unique resource names
+    std::map<STYLE_KEY, STYLE_GROUP>     m_styleGroups;     // all style groups including default
 };
-

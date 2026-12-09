@@ -39,8 +39,8 @@
 #include "dialog_global_edit_teardrops_base.h"
 
 // Globals to remember filters during a session
-static wxString     g_netclassFilter;
-static wxString     g_netFilter;
+static wxString g_netclassFilter;
+static wxString g_netFilter;
 
 
 class DIALOG_GLOBAL_EDIT_TEARDROPS : public DIALOG_GLOBAL_EDIT_TEARDROPS_BASE
@@ -53,15 +53,9 @@ public:
     bool TransferDataFromWindow() override;
 
 protected:
-    void onSpecifiedValuesUpdateUi( wxUpdateUIEvent& event ) override
-    {
-        event.Enable( m_specifiedValues->GetValue() );
-    }
+    void onSpecifiedValuesUpdateUi( wxUpdateUIEvent& event ) override { event.Enable( m_specifiedValues->GetValue() ); }
 
-    void onFilterUpdateUi( wxUpdateUIEvent& event ) override
-    {
-        event.Enable( !m_trackToTrack->GetValue() );
-    }
+    void onFilterUpdateUi( wxUpdateUIEvent& event ) override { event.Enable( !m_trackToTrack->GetValue() ); }
 
     // Track-to-track teardrops always follow the document-wide settings (there are no teardrop
     // properties on individual track segments as they're too ephemeral).  Therefore we disable
@@ -81,15 +75,9 @@ protected:
         m_netclassFilterOpt->SetValue( true );
     }
 
-    void OnLayerFilterSelect( wxCommandEvent& event [[maybe_unused]] ) override
-    {
-        m_layerFilterOpt->SetValue( true );
-    }
+    void OnLayerFilterSelect( wxCommandEvent& event [[maybe_unused]] ) override { m_layerFilterOpt->SetValue( true ); }
 
-    void OnNetFilterSelect( wxCommandEvent& event [[maybe_unused]] )
-    {
-        m_netFilterOpt->SetValue( true );
-    }
+    void OnNetFilterSelect( wxCommandEvent& event [[maybe_unused]] ) { m_netFilterOpt->SetValue( true ); }
 
     // Remove "add" terminology when updating only existing teardrops.
     void OnExistingFilterSelect( wxCommandEvent& event ) override
@@ -107,7 +95,7 @@ protected:
     }
 
     void setSpecifiedParams( TEARDROP_PARAMETERS* targetParams );
-    void visitItem( BOARD_COMMIT* aCommit, BOARD_CONNECTED_ITEM* aItem,bool aSelectAlways );
+    void visitItem( BOARD_COMMIT* aCommit, BOARD_CONNECTED_ITEM* aItem, bool aSelectAlways );
     void processItem( BOARD_COMMIT* aCommit, BOARD_CONNECTED_ITEM* aItem );
 
     void onShowBoardSetup( wxHyperlinkEvent& event [[maybe_unused]] ) override
@@ -122,11 +110,11 @@ private:
     PCB_EDIT_FRAME* m_parent;
     BOARD*          m_brd;
 
-    UNIT_BINDER     m_teardropHDPercent;
-    UNIT_BINDER     m_teardropLenPercent;
-    UNIT_BINDER     m_teardropMaxLen;
-    UNIT_BINDER     m_teardropHeightPercent;
-    UNIT_BINDER     m_teardropMaxHeight;
+    UNIT_BINDER m_teardropHDPercent;
+    UNIT_BINDER m_teardropLenPercent;
+    UNIT_BINDER m_teardropMaxLen;
+    UNIT_BINDER m_teardropHeightPercent;
+    UNIT_BINDER m_teardropMaxHeight;
 };
 
 
@@ -151,12 +139,10 @@ DIALOG_GLOBAL_EDIT_TEARDROPS::DIALOG_GLOBAL_EDIT_TEARDROPS( PCB_EDIT_FRAME* aPar
 
     buildFilterLists();
 
-    SetupStandardButtons( { { wxID_OK, _( "Apply and Close" ) },
-                            { wxID_CANCEL, _( "Close" ) } } );
+    SetupStandardButtons( { { wxID_OK, _( "Apply and Close" ) }, { wxID_CANCEL, _( "Close" ) } } );
 
     m_netFilter->Connect( FILTERED_ITEM_SELECTED,
-                          wxCommandEventHandler( DIALOG_GLOBAL_EDIT_TEARDROPS::OnNetFilterSelect ),
-                          nullptr, this );
+                          wxCommandEventHandler( DIALOG_GLOBAL_EDIT_TEARDROPS::OnNetFilterSelect ), nullptr, this );
 
     finishDialogSettings();
 }
@@ -168,8 +154,7 @@ DIALOG_GLOBAL_EDIT_TEARDROPS::~DIALOG_GLOBAL_EDIT_TEARDROPS()
     g_netFilter = m_netFilter->GetSelectedNetname();
 
     m_netFilter->Disconnect( FILTERED_ITEM_SELECTED,
-                             wxCommandEventHandler( DIALOG_GLOBAL_EDIT_TEARDROPS::OnNetFilterSelect ),
-                             nullptr, this );
+                             wxCommandEventHandler( DIALOG_GLOBAL_EDIT_TEARDROPS::OnNetFilterSelect ), nullptr, this );
 }
 
 
@@ -285,8 +270,7 @@ void DIALOG_GLOBAL_EDIT_TEARDROPS::processItem( BOARD_COMMIT* aCommit, BOARD_CON
 }
 
 
-void DIALOG_GLOBAL_EDIT_TEARDROPS::visitItem( BOARD_COMMIT* aCommit, BOARD_CONNECTED_ITEM* aItem,
-                                              bool aSelectAlways )
+void DIALOG_GLOBAL_EDIT_TEARDROPS::visitItem( BOARD_COMMIT* aCommit, BOARD_CONNECTED_ITEM* aItem, bool aSelectAlways )
 {
     if( m_selectedItemsFilter->GetValue() )
     {
@@ -356,7 +340,8 @@ bool DIALOG_GLOBAL_EDIT_TEARDROPS::TransferDataFromWindow()
     BOARD_DESIGN_SETTINGS& bds = m_brd->GetDesignSettings();
 
     bds.m_TeardropParamsList.m_TargetVias = m_vias->GetValue();
-    bds.m_TeardropParamsList.m_TargetPTHPads = m_pthPads->GetValue();;
+    bds.m_TeardropParamsList.m_TargetPTHPads = m_pthPads->GetValue();
+    ;
     bds.m_TeardropParamsList.m_TargetSMDPads = m_smdPads->GetValue();
     bds.m_TeardropParamsList.m_TargetTrack2Track = m_trackToTrack->GetValue();
     bds.m_TeardropParamsList.m_UseRoundShapesOnly = m_roundPadsFilter->GetValue();
@@ -367,7 +352,7 @@ bool DIALOG_GLOBAL_EDIT_TEARDROPS::TransferDataFromWindow()
     {
         for( PCB_TRACK* track : m_brd->Tracks() )
         {
-            if ( track->Type() == PCB_VIA_T )
+            if( track->Type() == PCB_VIA_T )
                 visitItem( &commit, track, remove_all );
         }
     }
@@ -386,10 +371,9 @@ bool DIALOG_GLOBAL_EDIT_TEARDROPS::TransferDataFromWindow()
             {
                 visitItem( &commit, pad, false );
             }
-            else if( m_smdPads->GetValue() && ( pad->GetAttribute() == PAD_ATTRIB::SMD
-                                                || pad->GetAttribute() == PAD_ATTRIB::CONN
-                                                || pad->GetAttribute() == PAD_ATTRIB::NON_COMPONENT
-                                             ) )
+            else if( m_smdPads->GetValue()
+                     && ( pad->GetAttribute() == PAD_ATTRIB::SMD || pad->GetAttribute() == PAD_ATTRIB::CONN
+                          || pad->GetAttribute() == PAD_ATTRIB::NON_COMPONENT ) )
             {
                 visitItem( &commit, pad, false );
             }
@@ -418,12 +402,8 @@ bool DIALOG_GLOBAL_EDIT_TEARDROPS::TransferDataFromWindow()
     }
 
     // If there are no filters then a force-full-update is equivalent, and will be faster.
-    if( !m_netFilterOpt->GetValue()
-            && !m_netclassFilterOpt->GetValue()
-            && !m_layerFilterOpt->GetValue()
-            && !m_roundPadsFilter->GetValue()
-            && !m_existingFilter->GetValue()
-            && !m_selectedItemsFilter->GetValue() )
+    if( !m_netFilterOpt->GetValue() && !m_netclassFilterOpt->GetValue() && !m_layerFilterOpt->GetValue()
+        && !m_roundPadsFilter->GetValue() && !m_existingFilter->GetValue() && !m_selectedItemsFilter->GetValue() )
     {
         commit.Push( _( "Edit Teardrops" ), SKIP_TEARDROPS );
 
@@ -485,9 +465,9 @@ bool DIALOG_GLOBAL_EDIT_TEARDROPS::TransferDataFromWindow()
 
 int GLOBAL_EDIT_TOOL::EditTeardrops( const TOOL_EVENT& aEvent [[maybe_unused]] )
 {
-    PCB_EDIT_FRAME* editFrame = getEditFrame<PCB_EDIT_FRAME>();
+    PCB_EDIT_FRAME*              editFrame = getEditFrame<PCB_EDIT_FRAME>();
     DIALOG_GLOBAL_EDIT_TEARDROPS dlg( editFrame );
 
-    dlg.ShowQuasiModal();       // QuasiModal required for NET_SELECTOR
+    dlg.ShowQuasiModal(); // QuasiModal required for NET_SELECTOR
     return 0;
 }

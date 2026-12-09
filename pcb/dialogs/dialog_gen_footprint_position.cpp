@@ -72,8 +72,7 @@ DIALOG_GEN_FOOTPRINT_POSITION::DIALOG_GEN_FOOTPRINT_POSITION( PCB_EDIT_FRAME* aE
         m_variantChoiceCtrl->SetSelection( 0 );
     }
 
-    SetupStandardButtons( { { wxID_OK, _( "Generate Position File" ) },
-                            { wxID_CANCEL, _( "Close" ) } } );
+    SetupStandardButtons( { { wxID_OK, _( "Generate Position File" ) }, { wxID_CANCEL, _( "Close" ) } } );
 
     // DIALOG_SHIM needs a unique hash_key because classname will be the same for both job and
     // non-job versions.
@@ -84,9 +83,8 @@ DIALOG_GEN_FOOTPRINT_POSITION::DIALOG_GEN_FOOTPRINT_POSITION( PCB_EDIT_FRAME* aE
 }
 
 
-DIALOG_GEN_FOOTPRINT_POSITION::DIALOG_GEN_FOOTPRINT_POSITION( JOB_EXPORT_PCB_POS* aJob,
-                                                              PCB_EDIT_FRAME*     aEditFrame,
-                                                              wxWindow*           aParent ) :
+DIALOG_GEN_FOOTPRINT_POSITION::DIALOG_GEN_FOOTPRINT_POSITION( JOB_EXPORT_PCB_POS* aJob, PCB_EDIT_FRAME* aEditFrame,
+                                                              wxWindow* aParent ) :
         DIALOG_GEN_FOOTPRINT_POSITION_BASE( aParent ),
         m_editFrame( aEditFrame ),
         m_job( aJob )
@@ -243,7 +241,7 @@ void DIALOG_GEN_FOOTPRINT_POSITION::onGenerate( wxCommandEvent& event )
 {
     if( !m_job )
     {
-        m_units  = m_unitsCtrl->GetSelection() == 0 ? EDA_UNITS::INCH : EDA_UNITS::MM;
+        m_units = m_unitsCtrl->GetSelection() == 0 ? EDA_UNITS::INCH : EDA_UNITS::MM;
 
         m_outputDirectory = m_outputDirectoryName->GetValue();
         // Keep unix directory format convention in cfg files
@@ -257,8 +255,8 @@ void DIALOG_GEN_FOOTPRINT_POSITION::onGenerate( wxCommandEvent& event )
     else
     {
         m_job->SetConfiguredOutputPath( m_outputDirectoryName->GetValue() );
-        m_job->m_units = m_unitsCtrl->GetSelection() == 0 ? JOB_EXPORT_PCB_POS::UNITS::INCH
-                                                          : JOB_EXPORT_PCB_POS::UNITS::MM;
+        m_job->m_units =
+                m_unitsCtrl->GetSelection() == 0 ? JOB_EXPORT_PCB_POS::UNITS::INCH : JOB_EXPORT_PCB_POS::UNITS::MM;
         m_job->m_format = selectedFormat();
         m_job->m_side = JOB_EXPORT_PCB_POS::SIDE::BOTH;
         m_job->m_singleFile = m_singleFile->GetValue();
@@ -271,26 +269,25 @@ void DIALOG_GEN_FOOTPRINT_POSITION::onGenerate( wxCommandEvent& event )
         m_job->m_excludeBOM = m_excludeBOM->GetValue();
         m_job->m_variant = getSelectedVariant();
 
-        event.Skip();   // Allow normal close action
+        event.Skip(); // Allow normal close action
     }
 }
 
 
 bool DIALOG_GEN_FOOTPRINT_POSITION::CreateGerberFiles()
 {
-    BOARD*     brd = m_editFrame->GetBoard();
-    wxString   msg;
-    int        fullcount = 0;
+    BOARD*   brd = m_editFrame->GetBoard();
+    wxString msg;
+    int      fullcount = 0;
 
     // Create output directory if it does not exist (also transform it in absolute form).
     // Bail if it fails.
 
-    std::function<bool( wxString* )> textResolver =
-            [&]( wxString* token ) -> bool
-            {
-                // Handles board->GetTitleBlock() *and* board->GetProject()
-                return m_editFrame->GetBoard()->ResolveTextVar( token, 0 );
-            };
+    std::function<bool( wxString* )> textResolver = [&]( wxString* token ) -> bool
+    {
+        // Handles board->GetTitleBlock() *and* board->GetProject()
+        return m_editFrame->GetBoard()->ResolveTextVar( token, 0 );
+    };
 
     wxString path = m_outputDirectory;
     path = ExpandTextVars( path, &textResolver, INTERNAL );
@@ -317,10 +314,10 @@ bool DIALOG_GEN_FOOTPRINT_POSITION::CreateGerberFiles()
     // Set the selected variant for variant-aware DNP/BOM/position file filtering
     exporter.SetVariant( getSelectedVariant() );
 
-    wxString                filename = exporter.GetPlaceFileName( fn.GetFullPath(), F_Cu );
+    wxString filename = exporter.GetPlaceFileName( fn.GetFullPath(), F_Cu );
 
-    int fpcount = exporter.CreatePlaceFile( filename, F_Cu, m_cbIncludeBoardEdge->GetValue(),
-                                            ExcludeDNP(), ExcludeBOM() );
+    int fpcount =
+            exporter.CreatePlaceFile( filename, F_Cu, m_cbIncludeBoardEdge->GetValue(), ExcludeDNP(), ExcludeBOM() );
 
     if( fpcount < 0 )
     {
@@ -341,8 +338,7 @@ bool DIALOG_GEN_FOOTPRINT_POSITION::CreateGerberFiles()
 
     filename = exporter.GetPlaceFileName( fn.GetFullPath(), B_Cu );
 
-    fpcount = exporter.CreatePlaceFile( filename, B_Cu, m_cbIncludeBoardEdge->GetValue(),
-                                        ExcludeDNP(), ExcludeBOM() );
+    fpcount = exporter.CreatePlaceFile( filename, B_Cu, m_cbIncludeBoardEdge->GetValue(), ExcludeDNP(), ExcludeBOM() );
 
     if( fpcount < 0 )
     {
@@ -371,21 +367,20 @@ bool DIALOG_GEN_FOOTPRINT_POSITION::CreateGerberFiles()
 
 bool DIALOG_GEN_FOOTPRINT_POSITION::CreateAsciiFiles()
 {
-    BOARD*     brd = m_editFrame->GetBoard();
-    wxString   msg;
-    bool       singleFile = OneFileOnly();
-    bool       useCSVfmt = selectedFormat() == JOB_EXPORT_PCB_POS::FORMAT::CSV;
-    bool       useAuxOrigin = m_useDrillPlaceOrigin->GetValue();
-    int        fullcount = 0;
-    int        topSide = true;
-    int        bottomSide = true;
-    bool       negateBottomX = m_negateXcb->GetValue();
+    BOARD*   brd = m_editFrame->GetBoard();
+    wxString msg;
+    bool     singleFile = OneFileOnly();
+    bool     useCSVfmt = selectedFormat() == JOB_EXPORT_PCB_POS::FORMAT::CSV;
+    bool     useAuxOrigin = m_useDrillPlaceOrigin->GetValue();
+    int      fullcount = 0;
+    int      topSide = true;
+    int      bottomSide = true;
+    bool     negateBottomX = m_negateXcb->GetValue();
 
     // Test for any footprint candidate in list.
     {
-        PLACE_FILE_EXPORTER exporter( brd, UnitsMM(), OnlySMD(), ExcludeAllTH(), ExcludeDNP(),
-                                      ExcludeBOM(), topSide, bottomSide, useCSVfmt, useAuxOrigin,
-                                      negateBottomX );
+        PLACE_FILE_EXPORTER exporter( brd, UnitsMM(), OnlySMD(), ExcludeAllTH(), ExcludeDNP(), ExcludeBOM(), topSide,
+                                      bottomSide, useCSVfmt, useAuxOrigin, negateBottomX );
 
         // Set the selected variant for variant-aware DNP/BOM/position file filtering
         exporter.SetVariant( getSelectedVariant() );
@@ -402,12 +397,11 @@ bool DIALOG_GEN_FOOTPRINT_POSITION::CreateAsciiFiles()
     // Create output directory if it does not exist (also transform it in absolute form).
     // Bail if it fails.
 
-    std::function<bool( wxString* )> textResolver =
-            [&]( wxString* token ) -> bool
-            {
-                // Handles board->GetTitleBlock() *and* board->GetProject()
-                return m_editFrame->GetBoard()->ResolveTextVar( token, 0 );
-            };
+    std::function<bool( wxString* )> textResolver = [&]( wxString* token ) -> bool
+    {
+        // Handles board->GetTitleBlock() *and* board->GetProject()
+        return m_editFrame->GetBoard()->ResolveTextVar( token, 0 );
+    };
 
     wxString path = m_outputDirectory;
     path = ExpandTextVars( path, &textResolver, INTERNAL );
@@ -440,9 +434,9 @@ bool DIALOG_GEN_FOOTPRINT_POSITION::CreateAsciiFiles()
         fn.SetExt( wxT( "csv" ) );
     }
 
-    int fpcount = m_editFrame->DoGenFootprintsPositionFile( fn.GetFullPath(), UnitsMM(), OnlySMD(),
-                                                            ExcludeAllTH(), ExcludeDNP(), ExcludeBOM(), topSide,
-                                                            bottomSide, useCSVfmt, useAuxOrigin, negateBottomX );
+    int fpcount = m_editFrame->DoGenFootprintsPositionFile( fn.GetFullPath(), UnitsMM(), OnlySMD(), ExcludeAllTH(),
+                                                            ExcludeDNP(), ExcludeBOM(), topSide, bottomSide, useCSVfmt,
+                                                            useAuxOrigin, negateBottomX );
     if( fpcount < 0 )
     {
         msg.Printf( _( "Failed to create file '%s'." ), fn.GetFullPath() );
@@ -451,7 +445,7 @@ bool DIALOG_GEN_FOOTPRINT_POSITION::CreateAsciiFiles()
         return false;
     }
 
-    if( singleFile  )
+    if( singleFile )
         msg.Printf( _( "Placement file: '%s'." ), fn.GetFullPath() );
     else
         msg.Printf( _( "Front (top side) placement file: '%s'." ), fn.GetFullPath() );
@@ -461,7 +455,7 @@ bool DIALOG_GEN_FOOTPRINT_POSITION::CreateAsciiFiles()
     msg.Printf( _( "Component count: %d." ), fpcount );
     reporter->Report( msg, RPT_SEVERITY_INFO );
 
-    if( singleFile  )
+    if( singleFile )
     {
         reporter->Report( _( "Done." ), RPT_SEVERITY_INFO );
         return true;
@@ -482,9 +476,9 @@ bool DIALOG_GEN_FOOTPRINT_POSITION::CreateAsciiFiles()
         fn.SetExt( wxT( "csv" ) );
     }
 
-    fpcount = m_editFrame->DoGenFootprintsPositionFile( fn.GetFullPath(), UnitsMM(), OnlySMD(),
-                                                        ExcludeAllTH(), ExcludeDNP(), ExcludeBOM(), topSide,
-                                                        bottomSide, useCSVfmt, useAuxOrigin, negateBottomX );
+    fpcount = m_editFrame->DoGenFootprintsPositionFile( fn.GetFullPath(), UnitsMM(), OnlySMD(), ExcludeAllTH(),
+                                                        ExcludeDNP(), ExcludeBOM(), topSide, bottomSide, useCSVfmt,
+                                                        useAuxOrigin, negateBottomX );
 
     if( fpcount < 0 )
     {
@@ -537,12 +531,12 @@ int BOARD_EDITOR_CONTROL::GeneratePosFile( const TOOL_EVENT& aEvent [[maybe_unus
 }
 
 
-int PCB_EDIT_FRAME::DoGenFootprintsPositionFile( const wxString& aFullFileName, bool aUnitsMM,
-                                                 bool aOnlySMD, bool aNoTHItems, bool aExcludeDNP,
-                                                 bool aExcludeBOM, bool aTopSide, bool aBottomSide,
-                                                 bool aFormatCSV, bool aUseAuxOrigin, bool aNegateBottomX )
+int PCB_EDIT_FRAME::DoGenFootprintsPositionFile( const wxString& aFullFileName, bool aUnitsMM, bool aOnlySMD,
+                                                 bool aNoTHItems, bool aExcludeDNP, bool aExcludeBOM, bool aTopSide,
+                                                 bool aBottomSide, bool aFormatCSV, bool aUseAuxOrigin,
+                                                 bool aNegateBottomX )
 {
-    FILE * file = nullptr;
+    FILE* file = nullptr;
 
     if( !aFullFileName.IsEmpty() )
     {
@@ -552,10 +546,9 @@ int PCB_EDIT_FRAME::DoGenFootprintsPositionFile( const wxString& aFullFileName, 
             return -1;
     }
 
-    std::string data;
-    PLACE_FILE_EXPORTER exporter( GetBoard(), aUnitsMM, aOnlySMD, aNoTHItems, aExcludeDNP,
-                                  aExcludeBOM, aTopSide, aBottomSide, aFormatCSV, aUseAuxOrigin,
-                                  aNegateBottomX );
+    std::string         data;
+    PLACE_FILE_EXPORTER exporter( GetBoard(), aUnitsMM, aOnlySMD, aNoTHItems, aExcludeDNP, aExcludeBOM, aTopSide,
+                                  aBottomSide, aFormatCSV, aUseAuxOrigin, aNegateBottomX );
 
     // Set the current variant for variant-aware DNP/BOM/position file filtering
     exporter.SetVariant( GetBoard()->GetCurrentVariant() );
@@ -603,16 +596,16 @@ int BOARD_EDITOR_CONTROL::GenFootprintsReport( const TOOL_EVENT& aEvent [[maybe_
         return 0;
     }
 
-    std::string data;
+    std::string         data;
     PLACE_FILE_EXPORTER exporter( board, m_frame->GetUserUnits() == EDA_UNITS::MM,
-                                  false,        // aOnlySMD
-                                  false,        // aNoTHItems
-                                  false,        // aExcludeDNP
-                                  false,        // aExcludeBOM
-                                  true, true,   // aTopSide, aBottomSide
-                                  false,        // aFormatCSV
-                                  true,         // aUseAuxOrigin
-                                  false );      // aNegateBottomX
+                                  false,      // aOnlySMD
+                                  false,      // aNoTHItems
+                                  false,      // aExcludeDNP
+                                  false,      // aExcludeBOM
+                                  true, true, // aTopSide, aBottomSide
+                                  false,      // aFormatCSV
+                                  true,       // aUseAuxOrigin
+                                  false );    // aNegateBottomX
 
     // Set the current variant for variant-aware filtering
     exporter.SetVariant( board->GetCurrentVariant() );

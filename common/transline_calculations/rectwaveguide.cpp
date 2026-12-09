@@ -76,7 +76,7 @@ double RECTWAVEGUIDE::AlphaC() const
     const double sigma = GetParameter( TCP::SIGMA );
 
     const double Rs = std::sqrt( M_PI * f * murc * TC::MU0 / sigma );
-    double ac = 0.0;
+    double       ac = 0.0;
 
     const int mmax = static_cast<int>( std::floor( f / Fc( 1, 0 ) ) );
     const int nmax = mmax;
@@ -152,10 +152,10 @@ void RECTWAVEGUIDE::UpdateModeStrings()
     // operating frequency.  Buffer length caps the display string; excess modes collapse to
     // an ellipsis.  Format matches the legacy pcb_calculator output: H(m,n) for TE, E(m,n)
     // for TM.
-    constexpr int MAX_INDEX = 6;
+    constexpr int         MAX_INDEX = 6;
     constexpr std::size_t MAX_STR = 128;
-    char buf[MAX_STR];
-    char token[32];
+    char                  buf[MAX_STR];
+    char                  token[32];
 
     const double freq = GetParameter( TCP::FREQUENCY );
 
@@ -251,9 +251,8 @@ void RECTWAVEGUIDE::Analyse()
         // i.e. ZF0 * sqrt(mur/epsr) / sqrt(1 - (fc/f)^2).  This is the definition the
         // pcb_calculator UI has always reported as the analysis output.
         const double fc10 = Fc( 1, 0 );
-        SetParameter( TCP::Z0,
-                      TC::ZF0 * std::sqrt( GetParameter( TCP::MUR ) / GetParameter( TCP::EPSILONR ) )
-                              / std::sqrt( 1.0 - std::pow( fc10 / freq, 2.0 ) ) );
+        SetParameter( TCP::Z0, TC::ZF0 * std::sqrt( GetParameter( TCP::MUR ) / GetParameter( TCP::EPSILONR ) )
+                                       / std::sqrt( 1.0 - std::pow( fc10 / freq, 2.0 ) ) );
 
         const double lambda_g = 2.0 * M_PI / std::sqrt( k_square - kc10_square );
         SetParameter( TCP::ANG_L, 2.0 * M_PI * len / lambda_g );

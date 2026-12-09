@@ -36,7 +36,7 @@
  *
  * @return a vector of n deltas, the first and last will be 0.
  */
-std::vector<int> GetDeltasForDistributeByGaps( const std::vector<std::pair<int, int>>& aItemExtents);
+std::vector<int> GetDeltasForDistributeByGaps( const std::vector<std::pair<int, int>>& aItemExtents );
 
 std::vector<int> GetDeltasForDistributeByPoints( const std::vector<int>& aItemPositions );
 

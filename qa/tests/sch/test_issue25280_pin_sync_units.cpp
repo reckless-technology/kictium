@@ -85,11 +85,9 @@ static int countMatchingPins( LIB_SYMBOL& aSymbol, const SCH_PIN& aPin )
 
     for( SCH_PIN* pin : aSymbol.GetGraphicalPins( ALL_UNITS, ALL_BODY_STYLES ) )
     {
-        if( pin != &aPin && pin->GetUnit() != aPin.GetUnit()
-            && pin->GetPosition() == aPin.GetPosition()
-            && pin->GetOrientation() == aPin.GetOrientation()
-            && pin->GetType() == aPin.GetType() && pin->IsVisible() == aPin.IsVisible()
-            && pin->GetName() == aPin.GetName() )
+        if( pin != &aPin && pin->GetUnit() != aPin.GetUnit() && pin->GetPosition() == aPin.GetPosition()
+            && pin->GetOrientation() == aPin.GetOrientation() && pin->GetType() == aPin.GetType()
+            && pin->IsVisible() == aPin.IsVisible() && pin->GetName() == aPin.GetName() )
         {
             count++;
         }

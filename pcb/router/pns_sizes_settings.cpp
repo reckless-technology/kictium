@@ -24,7 +24,8 @@
 #include "pns_item.h"
 #include "pns_sizes_settings.h"
 
-namespace PNS {
+namespace PNS
+{
 
 
 void SIZES_SETTINGS::ClearLayerPairs()
@@ -60,4 +61,4 @@ int SIZES_SETTINGS::GetLayerBottom() const
         return m_layerPairs.begin()->second;
 }
 
-}
+} // namespace PNS

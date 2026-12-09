@@ -42,17 +42,12 @@ nlohmann::json validMetadata()
         { "api_base_url", "https://provider.example.test/api" },
         { "panel_url", "https://provider.example.test/app" },
         { "session_bootstrap_url", "https://provider.example.test/session/bootstrap" },
-        { "auth", {
-            { "type", "oauth2" },
+        { "auth",
+          { { "type", "oauth2" },
             { "metadata_url", "https://provider.example.test/.well-known/oauth-authorization-server" },
             { "client_id", "kicad-desktop" },
-            { "scopes", nlohmann::json::array( { "openid", "profile", "parts.read" } ) }
-        } },
-        { "capabilities", {
-            { "web_ui_v1", true },
-            { "direct_downloads_v1", true },
-            { "inline_payloads_v1", true }
-        } },
+            { "scopes", nlohmann::json::array( { "openid", "profile", "parts.read" } ) } } },
+        { "capabilities", { { "web_ui_v1", true }, { "direct_downloads_v1", true }, { "inline_payloads_v1", true } } },
         { "max_download_bytes", 10485760 },
         { "supported_asset_types", nlohmann::json::array( { "symbol", "footprint", "3dmodel" } ) },
         { "parts", { { "endpoint_template", "/v1/parts/{part_id}" } } },
@@ -68,15 +63,14 @@ BOOST_AUTO_TEST_SUITE( RemoteProviderMetadataTests )
 
 BOOST_AUTO_TEST_CASE( ValidMetadataParses )
 {
-    wxString error;
+    wxString                                error;
     std::optional<REMOTE_PROVIDER_METADATA> metadata =
             REMOTE_PROVIDER_METADATA::FromJson( validMetadata(), schemaPath(), error );
 
     BOOST_REQUIRE_MESSAGE( metadata.has_value(), error );
     BOOST_CHECK_EQUAL( metadata->provider_name, wxString( "Acme Parts" ) );
     BOOST_CHECK_EQUAL( metadata->panel_url, wxString( "https://provider.example.test/app" ) );
-    BOOST_CHECK_EQUAL( metadata->session_bootstrap_url,
-                       wxString( "https://provider.example.test/session/bootstrap" ) );
+    BOOST_CHECK_EQUAL( metadata->session_bootstrap_url, wxString( "https://provider.example.test/session/bootstrap" ) );
     BOOST_CHECK( metadata->web_ui_v1 );
     BOOST_CHECK( metadata->direct_downloads_v1 );
     BOOST_CHECK( metadata->inline_payloads_v1 );
@@ -94,9 +88,8 @@ BOOST_AUTO_TEST_CASE( DefaultSchemaPathParsesWhenSchemaIsStaged )
         return;
     }
 
-    wxString error;
-    std::optional<REMOTE_PROVIDER_METADATA> metadata =
-            REMOTE_PROVIDER_METADATA::FromJson( validMetadata(), error );
+    wxString                                error;
+    std::optional<REMOTE_PROVIDER_METADATA> metadata = REMOTE_PROVIDER_METADATA::FromJson( validMetadata(), error );
 
     BOOST_REQUIRE_MESSAGE( metadata.has_value(), error );
 }
@@ -106,7 +99,7 @@ BOOST_AUTO_TEST_CASE( MissingAuthMetadataRejected )
     nlohmann::json metadata = validMetadata();
     metadata["auth"].erase( "metadata_url" );
 
-    wxString error;
+    wxString                                error;
     std::optional<REMOTE_PROVIDER_METADATA> parsed =
             REMOTE_PROVIDER_METADATA::FromJson( metadata, schemaPath(), error );
 
@@ -120,7 +113,7 @@ BOOST_AUTO_TEST_CASE( InsecureProviderUrlRejectedUnlessLoopbackExplicitlyAllowed
     nlohmann::json metadata = validMetadata();
     metadata["api_base_url"] = "http://provider.example.test/api";
 
-    wxString error;
+    wxString                                error;
     std::optional<REMOTE_PROVIDER_METADATA> parsed =
             REMOTE_PROVIDER_METADATA::FromJson( metadata, schemaPath(), error );
 
@@ -140,7 +133,7 @@ BOOST_AUTO_TEST_CASE( UnsupportedCapabilityRejectedCleanly )
     nlohmann::json metadata = validMetadata();
     metadata["capabilities"]["future_magic_v9"] = true;
 
-    wxString error;
+    wxString                                error;
     std::optional<REMOTE_PROVIDER_METADATA> parsed =
             REMOTE_PROVIDER_METADATA::FromJson( metadata, schemaPath(), error );
 
@@ -154,7 +147,7 @@ BOOST_AUTO_TEST_CASE( MissingPanelUrlRejected )
     nlohmann::json metadata = validMetadata();
     metadata.erase( "panel_url" );
 
-    wxString error;
+    wxString                                error;
     std::optional<REMOTE_PROVIDER_METADATA> parsed =
             REMOTE_PROVIDER_METADATA::FromJson( metadata, schemaPath(), error );
 
@@ -167,7 +160,7 @@ BOOST_AUTO_TEST_CASE( OAuthProviderRequiresSessionBootstrapUrl )
     nlohmann::json metadata = validMetadata();
     metadata.erase( "session_bootstrap_url" );
 
-    wxString error;
+    wxString                                error;
     std::optional<REMOTE_PROVIDER_METADATA> parsed =
             REMOTE_PROVIDER_METADATA::FromJson( metadata, schemaPath(), error );
 
@@ -180,7 +173,7 @@ BOOST_AUTO_TEST_CASE( SessionBootstrapUrlMustShareOriginWithPanelUrl )
     nlohmann::json metadata = validMetadata();
     metadata["session_bootstrap_url"] = "https://tokens.example.test/session/bootstrap";
 
-    wxString error;
+    wxString                                error;
     std::optional<REMOTE_PROVIDER_METADATA> parsed =
             REMOTE_PROVIDER_METADATA::FromJson( metadata, schemaPath(), error );
 

@@ -87,9 +87,7 @@ inline int SubtractBridgingClamped( int aValue, long long aDelta )
 {
     long long adjusted = static_cast<long long>( aValue ) - aDelta;
 
-    return static_cast<int>( std::clamp( adjusted,
-                                         0LL,
-                                         static_cast<long long>( std::numeric_limits<int>::max() ) ) );
+    return static_cast<int>( std::clamp( adjusted, 0LL, static_cast<long long>( std::numeric_limits<int>::max() ) ) );
 }
 
 
@@ -127,12 +125,12 @@ std::vector<CHAIN_BRIDGE> EnumerateChainBridges( const BOARD* aBoard, const wxSt
 enum class NET_CHAIN_PARTITION_STATUS
 {
     OK,
-    INVALID_INPUT,            // null board, equal pads, etc.
-    QUERY_NET_NOT_IN_CHAIN,   // aQueryNet has no chain assignment
-    START_PAD_NOT_ON_QUERY,   // aStartPad's netcode != aQueryNet
+    INVALID_INPUT,          // null board, equal pads, etc.
+    QUERY_NET_NOT_IN_CHAIN, // aQueryNet has no chain assignment
+    START_PAD_NOT_ON_QUERY, // aStartPad's netcode != aQueryNet
     END_PAD_NOT_ON_QUERY,
-    NO_CHAIN_BRIDGES,         // the query net has no series-passive bridge in the chain
-    AMBIGUOUS_OVERLAP         // the two sides share at least one netcode (cycle)
+    NO_CHAIN_BRIDGES, // the query net has no series-passive bridge in the chain
+    AMBIGUOUS_OVERLAP // the two sides share at least one netcode (cycle)
 };
 
 
@@ -171,8 +169,8 @@ struct NET_CHAIN_PARTITION
  * nets through one footprint the resulting clique is treated as fully connected, which
  * is consistent with how the DRC trunk-length topology consumes the same edges.
  */
-NET_CHAIN_PARTITION PartitionNetChainAroundNet( const BOARD* aBoard, int aQueryNet,
-                                                const PAD* aStartPad, const PAD* aEndPad );
+NET_CHAIN_PARTITION PartitionNetChainAroundNet( const BOARD* aBoard, int aQueryNet, const PAD* aStartPad,
+                                                const PAD* aEndPad );
 
 
 #endif // PCBNEW_NET_CHAIN_BRIDGING_H

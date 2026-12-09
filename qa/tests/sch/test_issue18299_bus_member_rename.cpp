@@ -49,8 +49,7 @@
 
 struct ISSUE18299_FIXTURE
 {
-    ISSUE18299_FIXTURE()
-    { }
+    ISSUE18299_FIXTURE() {}
 
     SETTINGS_MANAGER           m_settingsManager;
     std::unique_ptr<SCHEMATIC> m_schematic;
@@ -72,11 +71,11 @@ BOOST_FIXTURE_TEST_CASE( Issue18299BusMemberRename, ISSUE18299_FIXTURE )
     KI_TEST::LoadSchematic( m_settingsManager, "issue18299/issue18299", m_schematic );
 
     SCH_SHEET_LIST    sheets = m_schematic->BuildSheetListSortedByPageNumbers();
-    CONNECTION_GRAPH* graph  = m_schematic->ConnectionGraph();
+    CONNECTION_GRAPH* graph = m_schematic->ConnectionGraph();
 
     // Find the "b" label net codes in each sub-sheet instance
     // We're looking for local labels named "b" in the sub-sheets
-    std::map<wxString, int> labelNetCodes;  // "sheetname:labelname" -> net code
+    std::map<wxString, int> labelNetCodes; // "sheetname:labelname" -> net code
 
     for( const auto& [key, subgraphs] : graph->GetNetMap() )
     {
@@ -114,10 +113,8 @@ BOOST_FIXTURE_TEST_CASE( Issue18299BusMemberRename, ISSUE18299_FIXTURE )
     }
 
     // Verify we found "b" labels in both sub-sheet instances
-    BOOST_REQUIRE_MESSAGE( labelNetCodes.count( "test1:b" ),
-                           "Label 'b' should be found in test1 sub-sheet" );
-    BOOST_REQUIRE_MESSAGE( labelNetCodes.count( "test2:b" ),
-                           "Label 'b' should be found in test2 sub-sheet" );
+    BOOST_REQUIRE_MESSAGE( labelNetCodes.count( "test1:b" ), "Label 'b' should be found in test1 sub-sheet" );
+    BOOST_REQUIRE_MESSAGE( labelNetCodes.count( "test2:b" ), "Label 'b' should be found in test2 sub-sheet" );
 
     // The main test: "b" in test1 and "b" in test2 should be on the same net
     // because they are both members of bus {a} which connects the two sheets.

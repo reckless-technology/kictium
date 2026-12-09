@@ -96,11 +96,10 @@ public:
         {
             fpPads.assign( aFootprint->Pads().begin(), aFootprint->Pads().end() );
 
-            const auto reverseNumberSorter =
-                    []( const PAD* a, const PAD* b )
-                    {
-                        return StrNumCmp( a->GetNumber(), b->GetNumber() ) > 0;
-                    };
+            const auto reverseNumberSorter = []( const PAD* a, const PAD* b )
+            {
+                return StrNumCmp( a->GetNumber(), b->GetNumber() ) > 0;
+            };
 
             // Sort the pads in reverse number order (we want to avoid choosing pin 1, usually)
             std::sort( fpPads.begin(), fpPads.end(), reverseNumberSorter );
@@ -439,48 +438,46 @@ bool PAD_TOOL::Init()
         CONDITIONAL_MENU& menu = selTool->GetToolMenu().GetMenu();
 
         SELECTION_CONDITION padSel = SELECTION_CONDITIONS::HasType( PCB_PAD_T );
-        SELECTION_CONDITION singlePadSel = SELECTION_CONDITIONS::Count( 1 )
-                                            && SELECTION_CONDITIONS::OnlyTypes( padTypes );
+        SELECTION_CONDITION singlePadSel =
+                SELECTION_CONDITIONS::Count( 1 ) && SELECTION_CONDITIONS::OnlyTypes( padTypes );
 
-        auto explodeCondition =
-                [this]( const SELECTION& aSel )
-                {
-                    return m_editPad == niluuid && aSel.Size() == 1 && aSel[0]->Type() == PCB_PAD_T;
-                };
+        auto explodeCondition = [this]( const SELECTION& aSel )
+        {
+            return m_editPad == niluuid && aSel.Size() == 1 && aSel[0]->Type() == PCB_PAD_T;
+        };
 
-        auto recombineCondition =
-                [this]( const SELECTION& aSel [[maybe_unused]] )
-                {
-                    return m_editPad != niluuid;
-                };
+        auto recombineCondition = [this]( const SELECTION& aSel [[maybe_unused]] )
+        {
+            return m_editPad != niluuid;
+        };
 
         menu.AddSeparator( 400 );
 
         if( m_isFootprintEditor )
         {
-            menu.AddItem( PCB_ACTIONS::padTable,           SELECTION_CONDITIONS::ShowAlways, 400 );
-            menu.AddItem( PCB_ACTIONS::enumeratePads,      SELECTION_CONDITIONS::ShowAlways, 400 );
-            menu.AddItem( PCB_ACTIONS::recombinePad,       recombineCondition, 400 );
-            menu.AddItem( PCB_ACTIONS::explodePad,         explodeCondition, 400 );
+            menu.AddItem( PCB_ACTIONS::padTable, SELECTION_CONDITIONS::ShowAlways, 400 );
+            menu.AddItem( PCB_ACTIONS::enumeratePads, SELECTION_CONDITIONS::ShowAlways, 400 );
+            menu.AddItem( PCB_ACTIONS::recombinePad, recombineCondition, 400 );
+            menu.AddItem( PCB_ACTIONS::explodePad, explodeCondition, 400 );
         }
 
-        menu.AddItem( PCB_ACTIONS::copyPadSettings,        singlePadSel, 400 );
-        menu.AddItem( PCB_ACTIONS::applyPadSettings,       padSel, 400 );
-        menu.AddItem( PCB_ACTIONS::pushPadSettings,        singlePadSel, 400 );
+        menu.AddItem( PCB_ACTIONS::copyPadSettings, singlePadSel, 400 );
+        menu.AddItem( PCB_ACTIONS::applyPadSettings, padSel, 400 );
+        menu.AddItem( PCB_ACTIONS::pushPadSettings, singlePadSel, 400 );
     }
 
     auto& ctxMenu = m_menu->GetMenu();
 
     // cancel current tool goes in main context menu at the top if present
-    ctxMenu.AddItem( ACTIONS::cancelInteractive,           SELECTION_CONDITIONS::ShowAlways, 1 );
+    ctxMenu.AddItem( ACTIONS::cancelInteractive, SELECTION_CONDITIONS::ShowAlways, 1 );
     ctxMenu.AddSeparator( 1 );
 
-    ctxMenu.AddItem( PCB_ACTIONS::rotateCcw,               SELECTION_CONDITIONS::ShowAlways );
-    ctxMenu.AddItem( PCB_ACTIONS::rotateCw,                SELECTION_CONDITIONS::ShowAlways );
-    ctxMenu.AddItem( PCB_ACTIONS::flip,                    SELECTION_CONDITIONS::ShowAlways );
-    ctxMenu.AddItem( PCB_ACTIONS::mirrorH,                 SELECTION_CONDITIONS::ShowAlways );
-    ctxMenu.AddItem( PCB_ACTIONS::mirrorV,                 SELECTION_CONDITIONS::ShowAlways );
-    ctxMenu.AddItem( PCB_ACTIONS::properties,              SELECTION_CONDITIONS::ShowAlways );
+    ctxMenu.AddItem( PCB_ACTIONS::rotateCcw, SELECTION_CONDITIONS::ShowAlways );
+    ctxMenu.AddItem( PCB_ACTIONS::rotateCw, SELECTION_CONDITIONS::ShowAlways );
+    ctxMenu.AddItem( PCB_ACTIONS::flip, SELECTION_CONDITIONS::ShowAlways );
+    ctxMenu.AddItem( PCB_ACTIONS::mirrorH, SELECTION_CONDITIONS::ShowAlways );
+    ctxMenu.AddItem( PCB_ACTIONS::mirrorV, SELECTION_CONDITIONS::ShowAlways );
+    ctxMenu.AddItem( PCB_ACTIONS::properties, SELECTION_CONDITIONS::ShowAlways );
 
     // Finally, add the standard zoom/grid items
     getEditFrame<PCB_BASE_FRAME>()->AddStandardSubMenus( *m_menu.get() );
@@ -644,12 +641,12 @@ int PAD_TOOL::pushPadSettings( const TOOL_EVENT& aEvent [[maybe_unused]] )
             frame()->SetMsgPanel( footprint );
 
             DIALOG_PUSH_PAD_PROPERTIES dlg( frame() );
-            int dialogRet = dlg.ShowModal();
+            int                        dialogRet = dlg.ShowModal();
 
             if( dialogRet == wxID_CANCEL )
                 return 0;
 
-            const bool edit_Same_Modules = (dialogRet == 1);
+            const bool edit_Same_Modules = ( dialogRet == 1 );
 
             BOARD_COMMIT commit( frame() );
 
@@ -718,10 +715,10 @@ int PAD_TOOL::EnumeratePads( const TOOL_EVENT& aEvent )
 
     SCOPED_TOOL_PUSHER raii( frame(), aEvent );
 
-    VECTOR2I          oldMousePos;  // store the previous mouse cursor position, during mouse drag
+    VECTOR2I          oldMousePos; // store the previous mouse cursor position, during mouse drag
     std::list<PAD*>   selectedPads;
     BOARD_COMMIT      commit( frame() );
-    bool              isFirstPoint = true;   // make sure oldMousePos is initialized at least once
+    bool              isFirstPoint = true; // make sure oldMousePos is initialized at least once
     std::deque<PAD*>  pads = board()->GetFirstFootprint()->Pads();
     MAGNETIC_SETTINGS mag_settings;
 
@@ -734,36 +731,34 @@ int PAD_TOOL::EnumeratePads( const TOOL_EVENT& aEvent )
     grid.SetSnap( true );
     grid.SetUseGrid( false );
 
-    auto setCursor =
-            [&]()
-            {
-                canvas()->SetCurrentCursor( KICURSOR::BULLSEYE );
-            };
+    auto setCursor = [&]()
+    {
+        canvas()->SetCurrentCursor( KICURSOR::BULLSEYE );
+    };
 
     KIGFX::VIEW*         view = m_toolMgr->GetView();
     RENDER_SETTINGS*     settings = view->GetPainter()->GetSettings();
     const std::set<int>& activeLayers = settings->GetHighContrastLayers();
     bool                 isHighContrast = settings->GetHighContrast();
 
-    view->SyncLayerVisibilityCache();   // Required for ViewGetLOD() calls.
+    view->SyncLayerVisibilityCache(); // Required for ViewGetLOD() calls.
 
-    auto checkVisibility =
-            [&]( BOARD_ITEM* item )
+    auto checkVisibility = [&]( BOARD_ITEM* item )
+    {
+        if( !view->IsVisible( item ) )
+            return false;
+
+        for( PCB_LAYER_ID layer : item->GetLayerSet() )
+        {
+            if( ( isHighContrast && activeLayers.count( layer ) ) || view->IsLayerVisible( layer ) )
             {
-                if( !view->IsVisible( item ) )
-                    return false;
+                if( item->ViewGetLOD( layer, view ) < view->GetScale() )
+                    return true;
+            }
+        }
 
-                for( PCB_LAYER_ID layer : item->GetLayerSet() )
-                {
-                    if( ( isHighContrast && activeLayers.count( layer ) ) || view->IsLayerVisible( layer ) )
-                    {
-                        if( item->ViewGetLOD( layer, view ) < view->GetScale() )
-                            return true;
-                    }
-                }
-
-                return false;
-            };
+        return false;
+    };
 
     for( PAD* pad : board()->GetFirstFootprint()->Pads() )
     {
@@ -781,20 +776,18 @@ int PAD_TOOL::EnumeratePads( const TOOL_EVENT& aEvent )
     STATUS_TEXT_POPUP statusPopup( frame() );
 
     // Callable lambda to construct the pad number string for the given value
-    const auto constructPadNumber =
-            [&]( int aValue )
-            {
-                return wxString::Format( wxT( "%s%d" ), params->m_prefix.value_or( "" ), aValue );
-            };
+    const auto constructPadNumber = [&]( int aValue )
+    {
+        return wxString::Format( wxT( "%s%d" ), params->m_prefix.value_or( "" ), aValue );
+    };
 
     // Callable lambda to set the popup text for the given pad value
-    const auto setPopupTextForValue =
-            [&]( int aValue )
-            {
-                const wxString msg = _( "Click on pad %s\n"
-                                        "Press <esc> to cancel all; double-click to finish" );
-                statusPopup.SetText( wxString::Format( msg, constructPadNumber( aValue ) ) );
-            };
+    const auto setPopupTextForValue = [&]( int aValue )
+    {
+        const wxString msg = _( "Click on pad %s\n"
+                                "Press <esc> to cancel all; double-click to finish" );
+        statusPopup.SetText( wxString::Format( msg, constructPadNumber( aValue ) ) );
+    };
 
     setPopupTextForValue( seqPadNum );
     statusPopup.Popup();
@@ -1010,7 +1003,7 @@ int PAD_TOOL::PlacePad( const TOOL_EVENT& aEvent )
             return pad;
         }
 
-        bool PlaceItem( BOARD_ITEM *aItem, BOARD_COMMIT& aCommit ) override
+        bool PlaceItem( BOARD_ITEM* aItem, BOARD_COMMIT& aCommit ) override
         {
             PAD* pad = dynamic_cast<PAD*>( aItem );
             // We are using this pad number.
@@ -1027,7 +1020,7 @@ int PAD_TOOL::PlacePad( const TOOL_EVENT& aEvent )
             return false;
         }
 
-        void SnapItem( BOARD_ITEM *aItem ) override
+        void SnapItem( BOARD_ITEM* aItem ) override
         {
             m_gridHelper.SetSnap( !( m_modifiers & MD_SHIFT ) );
             m_gridHelper.SetUseGrid( !( m_modifiers & MD_CTRL ) );
@@ -1053,8 +1046,8 @@ int PAD_TOOL::PlacePad( const TOOL_EVENT& aEvent )
                 ignored_items.insert( ignored_items.end(), graphics.begin(), graphics.end() );
             }
 
-            VECTOR2I cursorPos = m_gridHelper.ResolveSnap( position, LSET::AllLayersMask(),
-                                                           GRID_CURRENT, ignored_items      ).position;
+            VECTOR2I cursorPos =
+                    m_gridHelper.ResolveSnap( position, LSET::AllLayersMask(), GRID_CURRENT, ignored_items ).position;
             viewControls->ForceCursorPosition( true, cursorPos );
             aItem->SetPosition( cursorPos );
         }
@@ -1187,10 +1180,10 @@ void PAD_TOOL::enterPadEditMode()
     wxString            msg;
 
     canvas()->GetView()->UpdateAllItemsConditionally( KIGFX::REPAINT,
-            [&]( KIGFX::VIEW_ITEM* aItem ) -> bool
-            {
-                return dynamic_cast<PAD*>( aItem ) != nullptr;
-            } );
+                                                      [&]( KIGFX::VIEW_ITEM* aItem ) -> bool
+                                                      {
+                                                          return dynamic_cast<PAD*>( aItem ) != nullptr;
+                                                      } );
 
     m_previousHighContrastMode = opts.m_ContrastModeDisplay;
 
@@ -1233,10 +1226,10 @@ void PAD_TOOL::ExitPadEditMode()
     // Note: KIGFX::REPAINT isn't enough for things that go from invisible to visible as
     // they won't be found in the view layer's itemset for re-painting.
     canvas()->GetView()->UpdateAllItemsConditionally( KIGFX::ALL,
-            [&]( KIGFX::VIEW_ITEM* aItem ) -> bool
-            {
-                return dynamic_cast<PAD*>( aItem ) != nullptr;
-            } );
+                                                      [&]( KIGFX::VIEW_ITEM* aItem ) -> bool
+                                                      {
+                                                          return dynamic_cast<PAD*>( aItem ) != nullptr;
+                                                      } );
 
     // Refresh now (otherwise there's an uncomfortably long pause while the infoBar
     // closes before refresh).
@@ -1248,35 +1241,34 @@ void PAD_TOOL::ExitPadEditMode()
 
 void PAD_TOOL::explodePad( PAD* aPad, BOARD_COMMIT& aCommit )
 {
-    auto explodePrimitives =
-            [&]( PCB_LAYER_ID padstackStorageLayer, PCB_LAYER_ID targetBoardLayer )
+    auto explodePrimitives = [&]( PCB_LAYER_ID padstackStorageLayer, PCB_LAYER_ID targetBoardLayer )
+    {
+        if( aPad->GetShape( padstackStorageLayer ) == PAD_SHAPE::CUSTOM )
+        {
+            for( const std::shared_ptr<PCB_SHAPE>& primitive : aPad->GetPrimitives( padstackStorageLayer ) )
             {
-                if( aPad->GetShape( padstackStorageLayer ) == PAD_SHAPE::CUSTOM )
+                PCB_SHAPE* shape = static_cast<PCB_SHAPE*>( primitive->Duplicate( true, &aCommit ) );
+
+                shape->SetParent( board()->GetFirstFootprint() );
+                shape->Rotate( VECTOR2I( 0, 0 ), aPad->GetOrientation() );
+                shape->Move( aPad->ShapePos( padstackStorageLayer ) );
+                shape->SetLayer( targetBoardLayer );
+
+                if( shape->IsProxyItem() && shape->GetShape() == SHAPE_T::SEGMENT )
                 {
-                    for( const std::shared_ptr<PCB_SHAPE>& primitive : aPad->GetPrimitives( padstackStorageLayer ) )
-                    {
-                        PCB_SHAPE* shape = static_cast<PCB_SHAPE*>( primitive->Duplicate( true, &aCommit ) );
-
-                        shape->SetParent( board()->GetFirstFootprint() );
-                        shape->Rotate( VECTOR2I( 0, 0 ), aPad->GetOrientation() );
-                        shape->Move( aPad->ShapePos( padstackStorageLayer ) );
-                        shape->SetLayer( targetBoardLayer );
-
-                        if( shape->IsProxyItem() && shape->GetShape() == SHAPE_T::SEGMENT )
-                        {
-                            if( aPad->Padstack().ThermalSpokeWidth( padstackStorageLayer ).has_value() )
-                                shape->SetWidth( aPad->Padstack().ThermalSpokeWidth( padstackStorageLayer ).value() );
-                            else
-                                shape->SetWidth( pcbIUScale.mmToIU( ZONE_THERMAL_RELIEF_COPPER_WIDTH_MM ) );
-                        }
-
-                        aCommit.Add( shape );
-                    }
-
-                    aPad->SetShape( padstackStorageLayer, aPad->GetAnchorPadShape( padstackStorageLayer ) );
-                    aPad->DeletePrimitivesList( padstackStorageLayer );
+                    if( aPad->Padstack().ThermalSpokeWidth( padstackStorageLayer ).has_value() )
+                        shape->SetWidth( aPad->Padstack().ThermalSpokeWidth( padstackStorageLayer ).value() );
+                    else
+                        shape->SetWidth( pcbIUScale.mmToIU( ZONE_THERMAL_RELIEF_COPPER_WIDTH_MM ) );
                 }
-            };
+
+                aCommit.Add( shape );
+            }
+
+            aPad->SetShape( padstackStorageLayer, aPad->GetAnchorPadShape( padstackStorageLayer ) );
+            aPad->DeletePrimitivesList( padstackStorageLayer );
+        }
+    };
 
     if( aPad->Padstack().Mode() == PADSTACK::MODE::NORMAL )
     {
@@ -1326,21 +1318,21 @@ int PAD_TOOL::PadTable( const TOOL_EVENT& aEvent [[maybe_unused]] )
 
 void PAD_TOOL::setTransitions()
 {
-    Go( &PAD_TOOL::pastePadProperties,      PCB_ACTIONS::applyPadSettings.MakeEvent() );
-    Go( &PAD_TOOL::copyPadSettings,         PCB_ACTIONS::copyPadSettings.MakeEvent() );
-    Go( &PAD_TOOL::pushPadSettings,         PCB_ACTIONS::pushPadSettings.MakeEvent() );
+    Go( &PAD_TOOL::pastePadProperties, PCB_ACTIONS::applyPadSettings.MakeEvent() );
+    Go( &PAD_TOOL::copyPadSettings, PCB_ACTIONS::copyPadSettings.MakeEvent() );
+    Go( &PAD_TOOL::pushPadSettings, PCB_ACTIONS::pushPadSettings.MakeEvent() );
 
-    Go( &PAD_TOOL::PlacePad,                PCB_ACTIONS::placePad.MakeEvent() );
-    Go( &PAD_TOOL::PlacePad,                PCB_ACTIONS::placeThtPad.MakeEvent() );
-    Go( &PAD_TOOL::PlacePad,                PCB_ACTIONS::placeSmdPad.MakeEvent() );
-    Go( &PAD_TOOL::PlacePad,                PCB_ACTIONS::placeNpthPad.MakeEvent() );
-    Go( &PAD_TOOL::PlacePad,                PCB_ACTIONS::placePasteAperturePad.MakeEvent() );
+    Go( &PAD_TOOL::PlacePad, PCB_ACTIONS::placePad.MakeEvent() );
+    Go( &PAD_TOOL::PlacePad, PCB_ACTIONS::placeThtPad.MakeEvent() );
+    Go( &PAD_TOOL::PlacePad, PCB_ACTIONS::placeSmdPad.MakeEvent() );
+    Go( &PAD_TOOL::PlacePad, PCB_ACTIONS::placeNpthPad.MakeEvent() );
+    Go( &PAD_TOOL::PlacePad, PCB_ACTIONS::placePasteAperturePad.MakeEvent() );
 
-    Go( &PAD_TOOL::EnumeratePads,           PCB_ACTIONS::enumeratePads.MakeEvent() );
-    Go( &PAD_TOOL::PadTable,                PCB_ACTIONS::padTable.MakeEvent() );
+    Go( &PAD_TOOL::EnumeratePads, PCB_ACTIONS::enumeratePads.MakeEvent() );
+    Go( &PAD_TOOL::PadTable, PCB_ACTIONS::padTable.MakeEvent() );
 
-    Go( &PAD_TOOL::EditPad,                 PCB_ACTIONS::explodePad.MakeEvent() );
-    Go( &PAD_TOOL::EditPad,                 PCB_ACTIONS::recombinePad.MakeEvent() );
+    Go( &PAD_TOOL::EditPad, PCB_ACTIONS::explodePad.MakeEvent() );
+    Go( &PAD_TOOL::EditPad, PCB_ACTIONS::recombinePad.MakeEvent() );
 
-    Go( &PAD_TOOL::OnUndoRedo,              EVENTS::UndoRedoPostEvent );
+    Go( &PAD_TOOL::OnUndoRedo, EVENTS::UndoRedoPostEvent );
 }

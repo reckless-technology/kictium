@@ -50,7 +50,6 @@ class PROGRESS_REPORTER;
 class SCH_IO_MGR : public IO_MGR
 {
 public:
-
     /**
      * A set of file types that the #SCH_IO_MGR knows about, and for which there
      * has been a plugin written, in alphabetical order.

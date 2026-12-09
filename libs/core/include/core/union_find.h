@@ -114,8 +114,7 @@ public:
                 uint32_t grandparent = m_parent[pu].load( std::memory_order_relaxed );
                 uint32_t expected = pu;
 
-                m_parent[u].compare_exchange_strong( expected, grandparent,
-                                                     std::memory_order_acq_rel,
+                m_parent[u].compare_exchange_strong( expected, grandparent, std::memory_order_acq_rel,
                                                      std::memory_order_relaxed );
 
                 u = pu;

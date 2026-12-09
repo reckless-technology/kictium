@@ -51,8 +51,8 @@ SCH_RENDER_SETTINGS::SCH_RENDER_SETTINGS() :
         m_Transform()
 {
     SetDefaultPenWidth( DEFAULT_LINE_WIDTH_MILS * schIUScale.IU_PER_MILS );
-    SetDashLengthRatio( 12 );       // From ISO 128-2
-    SetGapLengthRatio( 3 );         // From ISO 128-2
+    SetDashLengthRatio( 12 ); // From ISO 128-2
+    SetGapLengthRatio( 3 );   // From ISO 128-2
 
     m_minPenWidth = KiROUND( ADVANCED_CFG::GetCfg().m_MinPlotPenWidth * schIUScale.IU_PER_MM );
 }
@@ -60,11 +60,11 @@ SCH_RENDER_SETTINGS::SCH_RENDER_SETTINGS() :
 
 void SCH_RENDER_SETTINGS::LoadColors( const COLOR_SETTINGS* aSettings )
 {
-    for( int layer = SCH_LAYER_ID_START; layer < SCH_LAYER_ID_END; layer ++)
-        m_layerColors[ layer ] = aSettings->GetColor( layer );
+    for( int layer = SCH_LAYER_ID_START; layer < SCH_LAYER_ID_END; layer++ )
+        m_layerColors[layer] = aSettings->GetColor( layer );
 
-    for( int layer = GAL_LAYER_ID_START; layer < GAL_LAYER_ID_END; layer ++)
-        m_layerColors[ layer ] = aSettings->GetColor( layer );
+    for( int layer = GAL_LAYER_ID_START; layer < GAL_LAYER_ID_END; layer++ )
+        m_layerColors[layer] = aSettings->GetColor( layer );
 
     m_backgroundColor = aSettings->GetColor( LAYER_SCHEMATIC_BACKGROUND );
 

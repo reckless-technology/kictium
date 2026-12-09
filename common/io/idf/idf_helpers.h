@@ -54,8 +54,7 @@ namespace IDF3
  * @param[out] aFilePosis set to the beginning of the line in case the file needs to be rewound.
  * @return true if a line was read and was not empty; otherwise false.
  */
-bool FetchIDFLine( std::istream& aModel, std::string& aLine, bool& isComment,
-                   std::streampos& aFilePos );
+bool FetchIDFLine( std::istream& aModel, std::string& aLine, bool& isComment, std::streampos& aFilePos );
 
 
 /**
@@ -68,8 +67,7 @@ bool FetchIDFLine( std::istream& aModel, std::string& aLine, bool& isComment,
  * @param[in,out] aIndex is the index into the input line.
  * @return true if a string was retrieved, otherwise false.
  */
-bool GetIDFString( const std::string& aLine, std::string& aIDFString, bool& hasQuotes,
-                   int& aIndex );
+bool GetIDFString( const std::string& aLine, std::string& aIDFString, bool& hasQuotes, int& aIndex );
 
 /**
  * Perform a case-insensitive comparison of a token string and an input string.
@@ -129,6 +127,6 @@ std::string GetPlacementString( IDF3::IDF_PLACEMENT aPlacement );
 std::string GetLayerString( IDF3::IDF_LAYER aLayer );
 
 std::string GetOwnerString( IDF3::KEY_OWNER aOwner );
-}
+} // namespace IDF3
 
 #endif // IDF_HELPERS_H

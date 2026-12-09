@@ -58,9 +58,9 @@ void ANGLE_ITEM::drawPreviewShape( KIGFX::VIEW* aView ) const
     KIGFX::RENDER_SETTINGS* settings = aView->GetPainter()->GetSettings();
     KIGFX::COLOR4D          drawColor = settings->GetLayerColor( LAYER_AUX_ITEMS );
 
-    double size       = aView->ToWorld( EDIT_POINT::POINT_SIZE ) / 2.0;
+    double size = aView->ToWorld( EDIT_POINT::POINT_SIZE ) / 2.0;
     double borderSize = aView->ToWorld( EDIT_POINT::BORDER_SIZE );
-    double radius     = size * 10.0;
+    double radius = size * 10.0;
 
     gal->SetStrokeColor( drawColor );
     gal->SetFillColor( drawColor );
@@ -96,17 +96,17 @@ void ANGLE_ITEM::drawPreviewShape( KIGFX::VIEW* aView ) const
     struct AngleInfo
     {
         const EDIT_POINT* point;
-        EDA_ANGLE angle;
-        VECTOR2D center;
-        VECTOR2D v1, v2;
-        EDA_ANGLE start;
-        EDA_ANGLE sweep;
-        EDA_ANGLE mid;
-        bool isRightAngle;
+        EDA_ANGLE         angle;
+        VECTOR2D          center;
+        VECTOR2D          v1, v2;
+        EDA_ANGLE         start;
+        EDA_ANGLE         sweep;
+        EDA_ANGLE         mid;
+        bool              isRightAngle;
     };
 
     std::vector<AngleInfo> angles;
-    std::map<int, int> angleCount; // Map angle (in tenths of degree) to count
+    std::map<int, int>     angleCount; // Map angle (in tenths of degree) to count
 
     for( const EDIT_POINT* pt : anglePoints )
     {
@@ -120,15 +120,15 @@ void ANGLE_ITEM::drawPreviewShape( KIGFX::VIEW* aView ) const
         SEG seg2( pt->GetPosition(), next->GetPosition() );
 
         // Calculate the interior angle (0-180 degrees) instead of the smallest angle
-        VECTOR2I c = pt->GetPosition();
-        VECTOR2I v1 = prev->GetPosition() - c;
-        VECTOR2I v2 = next->GetPosition() - c;
+        VECTOR2I  c = pt->GetPosition();
+        VECTOR2I  v1 = prev->GetPosition() - c;
+        VECTOR2I  v2 = next->GetPosition() - c;
         EDA_ANGLE angle = seg2.Angle( seg1 );
 
         EDA_ANGLE start = EDA_ANGLE( VECTOR2D( v1 ) );
         EDA_ANGLE sweep = ( EDA_ANGLE( VECTOR2D( v2 ) ) - start ).Normalize180();
         EDA_ANGLE mid = start + sweep / 2.0;
-        VECTOR2D center( c );
+        VECTOR2D  center( c );
 
         AngleInfo info;
         info.point = pt;
@@ -165,7 +165,7 @@ void ANGLE_ITEM::drawPreviewShape( KIGFX::VIEW* aView ) const
             // Draw congruence marking for right angles
             if( isCongruent )
             {
-                double innerRadius = radius * 0.6;
+                double   innerRadius = radius * 0.6;
                 VECTOR2D u1_inner = VECTOR2D( angleInfo.v1 ).Resize( innerRadius );
                 VECTOR2D u2_inner = VECTOR2D( angleInfo.v2 ).Resize( innerRadius );
                 VECTOR2D p1_inner = angleInfo.center + u1_inner;
@@ -194,14 +194,14 @@ void ANGLE_ITEM::drawPreviewShape( KIGFX::VIEW* aView ) const
 
         // Calculate actual text dimensions to ensure proper clearance
         KIFONT::FONT* font = KIFONT::FONT::GetFont();
-        VECTOR2I textSize = font->StringBoundaryLimits( label, gal->GetGlyphSize(), 0, false, false,
-                                                        KIFONT::METRICS::Default() );
+        VECTOR2I      textSize =
+                font->StringBoundaryLimits( label, gal->GetGlyphSize(), 0, false, false, KIFONT::METRICS::Default() );
 
         // Calculate offset based on text direction - use width for horizontal, height for vertical
-        double absX = std::abs( textDir.x );
-        double absY = std::abs( textDir.y );
-        double textClearance = ( absX * textSize.x + absY * textSize.y ) / 2.0;
-        double textOffset = radius + borderSize + textClearance;
+        double   absX = std::abs( textDir.x );
+        double   absY = std::abs( textDir.y );
+        double   textClearance = ( absX * textSize.x + absY * textSize.y ) / 2.0;
+        double   textOffset = radius + borderSize + textClearance;
         VECTOR2I textPos = angleInfo.center + VECTOR2I( textDir * textOffset );
         gal->BitmapText( label, textPos, ANGLE_HORIZONTAL );
     }

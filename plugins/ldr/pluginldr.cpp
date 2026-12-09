@@ -72,15 +72,14 @@ bool KICAD_PLUGIN_LDR::open( const wxString& aFullFileName, const char* aPluginC
 
     if( !m_PluginLoader.IsLoaded() )
     {
-        wxLogTrace( tracePluginLoader, wxT( " * could not open file: '%s'" ),
-                    aFullFileName.ToUTF8() );
+        wxLogTrace( tracePluginLoader, wxT( " * could not open file: '%s'" ), aFullFileName.ToUTF8() );
 
         return false;
     }
 
     LINK_ITEM( m_getPluginClass, GET_PLUGIN_CLASS, "GetKicadPluginClass" );
     LINK_ITEM( m_getClassVersion, GET_CLASS_VERSION, "GetClassVersion" );
-    LINK_ITEM( m_checkClassVersion, CHECK_CLASS_VERSION , "CheckClassVersion" );
+    LINK_ITEM( m_checkClassVersion, CHECK_CLASS_VERSION, "CheckClassVersion" );
     LINK_ITEM( m_getPluginName, GET_PLUGIN_NAME, "GetKicadPluginName" );
     LINK_ITEM( m_getVersion, GET_VERSION, "GetPluginVersion" );
 
@@ -164,8 +163,7 @@ bool KICAD_PLUGIN_LDR::open( const wxString& aFullFileName, const char* aPluginC
 
 #endif
 
-    if( !m_getPluginClass || !m_getClassVersion || !m_checkClassVersion
-        || !m_getPluginName || !m_getVersion )
+    if( !m_getPluginClass || !m_getClassVersion || !m_checkClassVersion || !m_getPluginName || !m_getVersion )
     {
         m_error = "incompatible plugin interface (missing functions)";
         close();
@@ -244,10 +242,10 @@ bool KICAD_PLUGIN_LDR::open( const wxString& aFullFileName, const char* aPluginC
     // set the plugin info string
     m_pluginInfo = GetKicadPluginName();
     std::ostringstream ostr;
-    unsigned char r0, r1, r2, r3;
+    unsigned char      r0, r1, r2, r3;
     GetVersion( &r0, &r1, &r2, &r3 );
-    ostr << ":" << (unsigned int)r0 << "." << (unsigned int)r1;
-    ostr << "." << (unsigned int)r2 << "." << (unsigned int)r3;
+    ostr << ":" << (unsigned int) r0 << "." << (unsigned int) r1;
+    ostr << "." << (unsigned int) r2 << "." << (unsigned int) r3;
     m_pluginInfo.append( ostr.str() );
 
     return true;
@@ -303,9 +301,11 @@ char const* KICAD_PLUGIN_LDR::GetKicadPluginClass( void )
     {
         m_error = "[BUG] GetPluginClass is not linked";
 
-        wxLogTrace( tracePluginLoader, wxT( "%s:%s:%d\n"
-                                            "%s" ),
-                    __FILE__, __FUNCTION__, __LINE__, m_error );;
+        wxLogTrace( tracePluginLoader,
+                    wxT( "%s:%s:%d\n"
+                         "%s" ),
+                    __FILE__, __FUNCTION__, __LINE__, m_error );
+        ;
 
         return nullptr;
     }
@@ -314,8 +314,8 @@ char const* KICAD_PLUGIN_LDR::GetKicadPluginClass( void )
 }
 
 
-bool KICAD_PLUGIN_LDR::GetClassVersion( unsigned char* Major, unsigned char* Minor,
-                                        unsigned char* Patch, unsigned char* Revision )
+bool KICAD_PLUGIN_LDR::GetClassVersion( unsigned char* Major, unsigned char* Minor, unsigned char* Patch,
+                                        unsigned char* Revision )
 {
     m_error.clear();
 
@@ -348,9 +348,11 @@ bool KICAD_PLUGIN_LDR::GetClassVersion( unsigned char* Major, unsigned char* Min
     {
         m_error = "[BUG] CheckClassVersion is not linked";
 
-        wxLogTrace( tracePluginLoader, wxT( "%s:%s:%d\n"
-                                            "%s" ),
-                    __FILE__, __FUNCTION__, __LINE__, m_error );;
+        wxLogTrace( tracePluginLoader,
+                    wxT( "%s:%s:%d\n"
+                         "%s" ),
+                    __FILE__, __FUNCTION__, __LINE__, m_error );
+        ;
 
         return false;
     }
@@ -373,8 +375,8 @@ bool KICAD_PLUGIN_LDR::GetClassVersion( unsigned char* Major, unsigned char* Min
 }
 
 
-bool KICAD_PLUGIN_LDR::CheckClassVersion( unsigned char Major, unsigned char Minor,
-                                          unsigned char Patch, unsigned char Revision )
+bool KICAD_PLUGIN_LDR::CheckClassVersion( unsigned char Major, unsigned char Minor, unsigned char Patch,
+                                          unsigned char Revision )
 {
     m_error.clear();
 
@@ -390,9 +392,11 @@ bool KICAD_PLUGIN_LDR::CheckClassVersion( unsigned char Major, unsigned char Min
     {
         m_error = "[BUG] CheckClassVersion is not linked";
 
-        wxLogTrace( tracePluginLoader, wxT( "%s:%s:%d\n"
-                                            "%s" ),
-                    __FILE__, __FUNCTION__, __LINE__, m_error );;
+        wxLogTrace( tracePluginLoader,
+                    wxT( "%s:%s:%d\n"
+                         "%s" ),
+                    __FILE__, __FUNCTION__, __LINE__, m_error );
+        ;
 
         return false;
     }
@@ -417,9 +421,11 @@ const char* KICAD_PLUGIN_LDR::GetKicadPluginName( void )
     {
         m_error = "[BUG] GetKicadPluginName is not linked";
 
-        wxLogTrace( tracePluginLoader, wxT( "%s:%s:%d\n"
-                                            "%s" ),
-                    __FILE__, __FUNCTION__, __LINE__, m_error );;
+        wxLogTrace( tracePluginLoader,
+                    wxT( "%s:%s:%d\n"
+                         "%s" ),
+                    __FILE__, __FUNCTION__, __LINE__, m_error );
+        ;
 
         return nullptr;
     }
@@ -428,8 +434,8 @@ const char* KICAD_PLUGIN_LDR::GetKicadPluginName( void )
 }
 
 
-bool KICAD_PLUGIN_LDR::GetVersion( unsigned char* Major, unsigned char* Minor,
-                                   unsigned char* Patch, unsigned char* Revision )
+bool KICAD_PLUGIN_LDR::GetVersion( unsigned char* Major, unsigned char* Minor, unsigned char* Patch,
+                                   unsigned char* Revision )
 {
     m_error.clear();
 
@@ -445,9 +451,11 @@ bool KICAD_PLUGIN_LDR::GetVersion( unsigned char* Major, unsigned char* Minor,
     {
         m_error = "[BUG] GetKicadPluginName is not linked";
 
-        wxLogTrace( tracePluginLoader, wxT( "%s:%s:%d\n"
-                                            "%s" ),
-                    __FILE__, __FUNCTION__, __LINE__, m_error );;
+        wxLogTrace( tracePluginLoader,
+                    wxT( "%s:%s:%d\n"
+                         "%s" ),
+                    __FILE__, __FUNCTION__, __LINE__, m_error );
+        ;
 
         return false;
     }

@@ -39,7 +39,7 @@ enum COL_ORDER
     COL_OPTIONS,
     COL_DESCR,
 
-    COL_COUNT       // keep as last
+    COL_COUNT // keep as last
 };
 
 /**
@@ -62,7 +62,7 @@ public:
     int GetNumberRows() override { return (int) size(); }
     int GetNumberCols() override { return COL_COUNT; }
 
-    wxString GetValue( int aRow, int aCol ) override;
+    wxString        GetValue( int aRow, int aCol ) override;
     wxGridCellAttr* GetAttr( int aRow, int aCol, wxGridCellAttr::wxAttrKind aKind ) override;
 
     bool CanGetValueAs( int aRow, int aCol, const wxString& aTypeName ) override;
@@ -73,10 +73,7 @@ public:
 
     void SetValueAsBool( int aRow, int aCol, bool aValue ) override;
 
-    bool IsEmptyCell( int aRow, int aCol ) override
-    {
-        return !GetValue( aRow, aCol );
-    }
+    bool IsEmptyCell( int aRow, int aCol ) override { return !GetValue( aRow, aCol ); }
 
     bool InsertRows( size_t aPos = 0, size_t aNumRows = 1 ) override;
 
@@ -88,10 +85,7 @@ public:
 
     bool ContainsNickname( const wxString& aNickname );
 
-    LIBRARY_TABLE_ROW& At( size_t aIndex )
-    {
-        return at( aIndex );
-    }
+    LIBRARY_TABLE_ROW& At( size_t aIndex ) { return at( aIndex ); }
 
     LIBRARY_TABLE& Table() { return m_table; }
 

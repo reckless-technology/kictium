@@ -40,8 +40,7 @@ namespace
 {
 struct DRC_REGRESSION_TEST_FIXTURE
 {
-    DRC_REGRESSION_TEST_FIXTURE()
-    { }
+    DRC_REGRESSION_TEST_FIXTURE() {}
 
     SETTINGS_MANAGER       m_settingsManager;
     std::unique_ptr<BOARD> m_board;
@@ -53,11 +52,8 @@ BOOST_FIXTURE_TEST_CASE( DRCSkew, DRC_REGRESSION_TEST_FIXTURE )
 {
     // Check for minimum copper connection errors
 
-    std::vector<std::pair<wxString, int>> tests =
-    {
-        { "skew_within_diff_pairs_drc", 2 },
-        { "skew_group_matched_drc", 5 }
-    };
+    std::vector<std::pair<wxString, int>> tests = { { "skew_within_diff_pairs_drc", 2 },
+                                                    { "skew_group_matched_drc", 5 } };
 
     for( const std::pair<wxString, int>& test : tests )
     {
@@ -68,22 +64,23 @@ BOOST_FIXTURE_TEST_CASE( DRCSkew, DRC_REGRESSION_TEST_FIXTURE )
         BOARD_DESIGN_SETTINGS& bds = m_board->GetDesignSettings();
 
         // Disable DRC tests not useful or not handled in this testcase
-        bds.m_DRCSeverities[ DRCE_INVALID_OUTLINE ] = SEVERITY::RPT_SEVERITY_IGNORE;
-        bds.m_DRCSeverities[ DRCE_UNCONNECTED_ITEMS ] = SEVERITY::RPT_SEVERITY_IGNORE;
-        bds.m_DRCSeverities[ DRCE_COPPER_SLIVER ] = SEVERITY::RPT_SEVERITY_IGNORE;
-        bds.m_DRCSeverities[ DRCE_STARVED_THERMAL ] = SEVERITY::RPT_SEVERITY_IGNORE;
-        bds.m_DRCSeverities[ DRCE_DRILL_OUT_OF_RANGE ] = SEVERITY::RPT_SEVERITY_IGNORE;
-        bds.m_DRCSeverities[ DRCE_VIA_DIAMETER ] = SEVERITY::RPT_SEVERITY_IGNORE;
+        bds.m_DRCSeverities[DRCE_INVALID_OUTLINE] = SEVERITY::RPT_SEVERITY_IGNORE;
+        bds.m_DRCSeverities[DRCE_UNCONNECTED_ITEMS] = SEVERITY::RPT_SEVERITY_IGNORE;
+        bds.m_DRCSeverities[DRCE_COPPER_SLIVER] = SEVERITY::RPT_SEVERITY_IGNORE;
+        bds.m_DRCSeverities[DRCE_STARVED_THERMAL] = SEVERITY::RPT_SEVERITY_IGNORE;
+        bds.m_DRCSeverities[DRCE_DRILL_OUT_OF_RANGE] = SEVERITY::RPT_SEVERITY_IGNORE;
+        bds.m_DRCSeverities[DRCE_VIA_DIAMETER] = SEVERITY::RPT_SEVERITY_IGNORE;
         // These DRC tests are not useful and do not work because they need a footprint library
         // associated to the board
-        bds.m_DRCSeverities[ DRCE_LIB_FOOTPRINT_ISSUES ] = SEVERITY::RPT_SEVERITY_IGNORE;
-        bds.m_DRCSeverities[ DRCE_LIB_FOOTPRINT_MISMATCH ] = SEVERITY::RPT_SEVERITY_IGNORE;
+        bds.m_DRCSeverities[DRCE_LIB_FOOTPRINT_ISSUES] = SEVERITY::RPT_SEVERITY_IGNORE;
+        bds.m_DRCSeverities[DRCE_LIB_FOOTPRINT_MISMATCH] = SEVERITY::RPT_SEVERITY_IGNORE;
 
         // Ensure that our desired error is fired
-        bds.m_DRCSeverities[ DRCE_SKEW_OUT_OF_RANGE ] = SEVERITY::RPT_SEVERITY_ERROR;
+        bds.m_DRCSeverities[DRCE_SKEW_OUT_OF_RANGE] = SEVERITY::RPT_SEVERITY_ERROR;
 
         bds.m_DRCEngine->SetViolationHandler(
-                [&]( const std::shared_ptr<DRC_ITEM>& aItem, const VECTOR2I& aPos [[maybe_unused]], int aLayer [[maybe_unused]],
+                [&]( const std::shared_ptr<DRC_ITEM>& aItem, const VECTOR2I& aPos [[maybe_unused]],
+                     int                                       aLayer [[maybe_unused]],
                      const std::function<void( PCB_MARKER* )>& aPathGenerator [[maybe_unused]] )
                 {
                     if( bds.GetSeverity( aItem->GetErrorCode() ) == SEVERITY::RPT_SEVERITY_ERROR )
@@ -94,7 +91,7 @@ BOOST_FIXTURE_TEST_CASE( DRCSkew, DRC_REGRESSION_TEST_FIXTURE )
 
         if( std::cmp_equal( violations.size(), test.second ) )
         {
-            BOOST_CHECK_EQUAL( 1, 1 );  // quiet "did not check any assertions" warning
+            BOOST_CHECK_EQUAL( 1, 1 ); // quiet "did not check any assertions" warning
             BOOST_TEST_MESSAGE( wxString::Format( "DRC skew: %s, passed", test.first ) );
         }
         else
@@ -105,12 +102,11 @@ BOOST_FIXTURE_TEST_CASE( DRCSkew, DRC_REGRESSION_TEST_FIXTURE )
 
             for( const DRC_ITEM& item : violations )
             {
-                BOOST_TEST_MESSAGE( item.ShowReport( &unitsProvider, RPT_SEVERITY_ERROR,
-                                                     resolver ) );
+                BOOST_TEST_MESSAGE( item.ShowReport( &unitsProvider, RPT_SEVERITY_ERROR, resolver ) );
             }
 
-            BOOST_ERROR( wxString::Format( "DRC skew: %s, failed (violations found %d expected %d)",
-                                            test.first, (int)violations.size(), test.second ) );
+            BOOST_ERROR( wxString::Format( "DRC skew: %s, failed (violations found %d expected %d)", test.first,
+                                           (int) violations.size(), test.second ) );
         }
     }
 }

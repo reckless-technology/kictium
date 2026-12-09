@@ -59,8 +59,8 @@ static void AddFootprintToHistory( const wxString& aName )
     // Remove duplicates
     for( int ii = s_FootprintHistoryList.GetCount() - 1; ii >= 0; --ii )
     {
-        if( s_FootprintHistoryList[ ii ] == aName )
-            s_FootprintHistoryList.RemoveAt((size_t) ii );
+        if( s_FootprintHistoryList[ii] == aName )
+            s_FootprintHistoryList.RemoveAt( (size_t) ii );
     }
 
     // Add the new name at the beginning of the history list
@@ -80,7 +80,7 @@ bool FOOTPRINT_EDIT_FRAME::LoadFootprintFromBoard( FOOTPRINT* aFootprint )
     FOOTPRINT*      newFootprint = nullptr;
     PCB_EDIT_FRAME* frame = (PCB_EDIT_FRAME*) Kiway().Player( FRAME_PCB_EDITOR, false );
 
-    if( frame == nullptr )     // happens if no board editor opened
+    if( frame == nullptr ) // happens if no board editor opened
         return false;
 
     if( aFootprint == nullptr )
@@ -155,7 +155,7 @@ bool FOOTPRINT_EDIT_FRAME::LoadFootprintFromBoard( FOOTPRINT* aFootprint )
     Update3DView( true, true );
     UpdateView();
     GetCanvas()->Refresh();
-    m_treePane->GetLibTree()->RefreshLibTree();    // update any previously-highlighted items
+    m_treePane->GetLibTree()->RefreshLibTree(); // update any previously-highlighted items
 
     return true;
 }
@@ -163,9 +163,9 @@ bool FOOTPRINT_EDIT_FRAME::LoadFootprintFromBoard( FOOTPRINT* aFootprint )
 
 FOOTPRINT* PCB_BASE_FRAME::SelectFootprintFromLibrary( LIB_ID aPreselect )
 {
-    wxString        footprintName = aPreselect.Format().wx_str();
-    LIB_ID          fpid;
-    FOOTPRINT*      footprint = nullptr;
+    wxString   footprintName = aPreselect.Format().wx_str();
+    LIB_ID     fpid;
+    FOOTPRINT* footprint = nullptr;
 
     if( KIWAY_PLAYER* frame = Kiway().Player( FRAME_FOOTPRINT_CHOOSER, true, this ) )
     {
@@ -199,9 +199,9 @@ FOOTPRINT* PCB_BASE_FRAME::LoadFootprint( const LIB_ID& aFootprintId )
 
 FOOTPRINT* FOOTPRINT_EDIT_FRAME::SelectFootprintFromBoard( BOARD* aPcb )
 {
-    wxString        fpname;
-    wxString        msg;
-    wxArrayString   listnames;
+    wxString      fpname;
+    wxString      msg;
+    wxArrayString listnames;
 
     for( FOOTPRINT* footprint : aPcb->Footprints() )
         listnames.Add( footprint->GetReference() );
@@ -246,10 +246,10 @@ bool FOOTPRINT_EDIT_FRAME::SaveLibraryAs( const wxString& aLibraryPath )
     wxString        dstLibPath = CreateNewLibrary( _( "Save Footprint Library As" ), aLibraryPath );
 
     if( !dstLibPath )
-        return false;             // user aborted in CreateNewLibrary()
+        return false; // user aborted in CreateNewLibrary()
 
     wxBusyCursor dummy;
-    wxString msg;
+    wxString     msg;
 
     LOCALE_IO              toggle_locale;
     PCB_IO_MGR::PCB_FILE_T dstType = PCB_IO_MGR::GuessPluginTypeFromLibPath( dstLibPath );
@@ -296,9 +296,7 @@ bool FOOTPRINT_EDIT_FRAME::SaveLibraryAs( const wxString& aLibraryPath )
         return false;
     }
 
-    msg = wxString::Format( _( "Footprint library '%s' saved as '%s'." ),
-                            curLibPath,
-                            dstLibPath );
+    msg = wxString::Format( _( "Footprint library '%s' saved as '%s'." ), curLibPath, dstLibPath );
 
     DisplayInfoMessage( this, msg );
 
@@ -307,10 +305,10 @@ bool FOOTPRINT_EDIT_FRAME::SaveLibraryAs( const wxString& aLibraryPath )
 }
 
 
-static FOOTPRINT* s_FootprintInitialCopy = nullptr;    // Copy of footprint for abort/undo command
+static FOOTPRINT* s_FootprintInitialCopy = nullptr; // Copy of footprint for abort/undo command
 
-static PICKED_ITEMS_LIST s_PickedList;              // A pick-list to save initial footprint
-                                                    //   and dragged tracks
+static PICKED_ITEMS_LIST s_PickedList; // A pick-list to save initial footprint
+                                       //   and dragged tracks
 
 void PCB_BASE_FRAME::PlaceFootprint( FOOTPRINT* aFootprint, bool aRecreateRatsnest, std::optional<VECTOR2I> aPosition )
 {
@@ -328,7 +326,7 @@ void PCB_BASE_FRAME::PlaceFootprint( FOOTPRINT* aFootprint, bool aRecreateRatsne
         ITEM_PICKER picker( nullptr, aFootprint, UNDO_REDO::CHANGED );
         picker.SetLink( s_FootprintInitialCopy );
         s_PickedList.PushItem( picker );
-        s_FootprintInitialCopy = nullptr;     // the picker is now owner of s_ModuleInitialCopy.
+        s_FootprintInitialCopy = nullptr; // the picker is now owner of s_ModuleInitialCopy.
     }
 
     if( s_PickedList.GetCount() )
@@ -358,4 +356,3 @@ void PCB_BASE_FRAME::PlaceFootprint( FOOTPRINT* aFootprint, bool aRecreateRatsne
 
     SetMsgPanel( aFootprint );
 }
-

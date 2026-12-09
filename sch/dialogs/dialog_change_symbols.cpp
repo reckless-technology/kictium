@@ -25,7 +25,7 @@
 
 #include <bitmaps.h>
 #include <connection_graph.h>
-#include <string_utils.h>   // WildCompareString
+#include <string_utils.h> // WildCompareString
 #include <kiway.h>
 #include <refdes_utils.h>
 #include <core/kicad_algo.h>
@@ -42,7 +42,7 @@
 
 DIALOG_CHANGE_SYMBOLS::DIALOG_CHANGE_SYMBOLS( SCH_EDIT_FRAME* aParent, SCH_SYMBOL* aSymbol, MODE aMode ) :
         DIALOG_CHANGE_SYMBOLS_BASE( aParent ),
-        m_symbol( aSymbol),
+        m_symbol( aSymbol ),
         m_mode( aMode )
 {
     wxASSERT( aParent );
@@ -117,12 +117,12 @@ DIALOG_CHANGE_SYMBOLS::DIALOG_CHANGE_SYMBOLS( SCH_EDIT_FRAME* aParent, SCH_SYMBO
     m_resetEmptyFields->SetValue( false );
     m_resetFieldText->SetValue( true );
     m_resetCustomPower->SetValue( false );
-    m_resetFieldVisibilities->SetValue( ( m_mode == MODE::CHANGE ) ? true  : false );
-    m_resetFieldEffects->SetValue(      ( m_mode == MODE::CHANGE ) ? true  : false );
-    m_resetFieldPositions->SetValue(    ( m_mode == MODE::CHANGE ) ? true  : false );
-    m_resetAttributes->SetValue(        ( m_mode == MODE::CHANGE ) ? true  : false );
-    m_resetPinTextVisibility->SetValue( ( m_mode == MODE::CHANGE ) ? true  : false );
-    m_resetAlternatePin->SetValue(      ( m_mode == MODE::CHANGE ) ? true  : false );
+    m_resetFieldVisibilities->SetValue( ( m_mode == MODE::CHANGE ) ? true : false );
+    m_resetFieldEffects->SetValue( ( m_mode == MODE::CHANGE ) ? true : false );
+    m_resetFieldPositions->SetValue( ( m_mode == MODE::CHANGE ) ? true : false );
+    m_resetAttributes->SetValue( ( m_mode == MODE::CHANGE ) ? true : false );
+    m_resetPinTextVisibility->SetValue( ( m_mode == MODE::CHANGE ) ? true : false );
+    m_resetAlternatePin->SetValue( ( m_mode == MODE::CHANGE ) ? true : false );
     m_resetPinMapOverrides->SetValue( ( m_mode == MODE::CHANGE ) ? true : false );
 
     m_messagePanel->SetLazyUpdate( true );
@@ -134,8 +134,7 @@ DIALOG_CHANGE_SYMBOLS::DIALOG_CHANGE_SYMBOLS( SCH_EDIT_FRAME* aParent, SCH_SYMBO
 
     wxString okLabel = m_mode == MODE::CHANGE ? _( "Change" ) : _( "Update" );
 
-    SetupStandardButtons( { { wxID_OK,     okLabel      },
-                            { wxID_CANCEL, _( "Close" ) } } );
+    SetupStandardButtons( { { wxID_OK, okLabel }, { wxID_CANCEL, _( "Close" ) } } );
 
     // Now all widgets have the size fixed, call FinishDialogSettings
     finishDialogSettings();
@@ -202,21 +201,21 @@ void DIALOG_CHANGE_SYMBOLS::onMatchById( wxCommandEvent& aEvent [[maybe_unused]]
 void DIALOG_CHANGE_SYMBOLS::onMatchTextKillFocus( wxFocusEvent& event )
 {
     updateFieldsList();
-    event.Skip();       // Mandatory in wxFocusEvent
+    event.Skip(); // Mandatory in wxFocusEvent
 }
 
 
 void DIALOG_CHANGE_SYMBOLS::onMatchIDKillFocus( wxFocusEvent& event )
 {
     updateFieldsList();
-    event.Skip();       // Mandatory in wxFocusEvent
+    event.Skip(); // Mandatory in wxFocusEvent
 }
 
 
 void DIALOG_CHANGE_SYMBOLS::onNewLibIDKillFocus( wxFocusEvent& event )
 {
     updateFieldsList();
-    event.Skip();       // Mandatory in wxFocusEvent
+    event.Skip(); // Mandatory in wxFocusEvent
 }
 
 
@@ -368,25 +367,23 @@ void DIALOG_CHANGE_SYMBOLS::updateFieldsList()
 
     for( int ii = 0; ii < (int) m_fieldsBox->GetCount(); ++ii )
     {
-        if( !m_fieldsBox->IsChecked( ii )
-                && ii != m_mandatoryFieldListIndexes[FIELD_T::REFERENCE]
-                && ii != m_mandatoryFieldListIndexes[FIELD_T::VALUE] )
+        if( !m_fieldsBox->IsChecked( ii ) && ii != m_mandatoryFieldListIndexes[FIELD_T::REFERENCE]
+            && ii != m_mandatoryFieldListIndexes[FIELD_T::VALUE] )
         {
             allChecked = false;
         }
     }
 
-    auto isMandatoryField =
-            [&]( int listbox_idx )
-            {
-                for( FIELD_T fieldId : MANDATORY_FIELDS )
-                {
-                    if( m_mandatoryFieldListIndexes[fieldId] == listbox_idx )
-                        return true;
-                }
+    auto isMandatoryField = [&]( int listbox_idx )
+    {
+        for( FIELD_T fieldId : MANDATORY_FIELDS )
+        {
+            if( m_mandatoryFieldListIndexes[fieldId] == listbox_idx )
+                return true;
+        }
 
-                return false;
-            };
+        return false;
+    };
 
     for( int ii = (int) m_fieldsBox->GetCount() - 1; ii >= 0; --ii )
     {
@@ -435,8 +432,8 @@ void DIALOG_CHANGE_SYMBOLS::onOkButtonClicked( wxCommandEvent& aEvent [[maybe_un
 
     wxCHECK( parent, /* void */ );
 
-    wxBusyCursor    dummy;
-    SCH_COMMIT      commit( parent );
+    wxBusyCursor dummy;
+    SCH_COMMIT   commit( parent );
 
     m_messagePanel->Clear();
     m_messagePanel->Flush( false );
@@ -456,7 +453,7 @@ void DIALOG_CHANGE_SYMBOLS::onOkButtonClicked( wxCommandEvent& aEvent [[maybe_un
             m_updateFields.insert( GetDefaultFieldName( fieldId, UNTRANSLATED ) );
     }
 
-    if( processMatchingSymbols( &commit) )
+    if( processMatchingSymbols( &commit ) )
         commit.Push( m_mode == MODE::CHANGE ? _( "Change Symbols" ) : _( "Update Symbols" ) );
 
     m_messagePanel->Flush( false );
@@ -483,14 +480,12 @@ bool DIALOG_CHANGE_SYMBOLS::isMatch( SCH_SYMBOL* aSymbol, SCH_SHEET_PATH* aInsta
     else if( m_matchByReference->GetValue() )
     {
         return WildCompareString( m_specifiedReference->GetValue(),
-                                  UnescapeString( aSymbol->GetRef( aInstance, false ) ),
-                                  false );
+                                  UnescapeString( aSymbol->GetRef( aInstance, false ) ), false );
     }
     else if( m_matchByValue->GetValue() )
     {
         return WildCompareString( m_specifiedValue->GetValue(),
-                                  UnescapeString( aSymbol->GetField( FIELD_T::VALUE )->GetText() ),
-                                  false );
+                                  UnescapeString( aSymbol->GetField( FIELD_T::VALUE )->GetText() ), false );
     }
     else if( m_matchById )
     {
@@ -571,8 +566,8 @@ int DIALOG_CHANGE_SYMBOLS::processMatchingSymbols( SCH_COMMIT* aCommit )
 }
 
 
-int DIALOG_CHANGE_SYMBOLS::processSymbols( SCH_COMMIT* aCommit, const std::map<SCH_SYMBOL*,
-                                           SYMBOL_CHANGE_INFO>& aSymbols )
+int DIALOG_CHANGE_SYMBOLS::processSymbols( SCH_COMMIT*                                      aCommit,
+                                           const std::map<SCH_SYMBOL*, SYMBOL_CHANGE_INFO>& aSymbols )
 {
     wxCHECK( !aSymbols.empty(), 0 );
 
@@ -644,7 +639,7 @@ int DIALOG_CHANGE_SYMBOLS::processSymbols( SCH_COMMIT* aCommit, const std::map<S
 
     // Removing the symbol needs to be done before the LIB_SYMBOL is changed to prevent stale
     // library symbols in the schematic file.
-    for( const auto& [ symbol, symbol_change_info ] : symbols )
+    for( const auto& [symbol, symbol_change_info] : symbols )
     {
         wxCHECK( symbol && !symbol_change_info.m_Instances.empty(), 0 );
 
@@ -657,7 +652,7 @@ int DIALOG_CHANGE_SYMBOLS::processSymbols( SCH_COMMIT* aCommit, const std::map<S
         aCommit->Modified( symbol, symbol_copy, screen );
     }
 
-    for( const auto& [ symbol, symbol_change_info ] : symbols )
+    for( const auto& [symbol, symbol_change_info] : symbols )
     {
         // Remember initial link before changing for diags purpose
         wxString initialLibLinkName = UnescapeString( symbol->GetLibId().Format() );
@@ -737,8 +732,8 @@ int DIALOG_CHANGE_SYMBOLS::processSymbols( SCH_COMMIT* aCommit, const std::map<S
             {
                 field.SetPrivate( libField->IsPrivate() );
 
-                bool resetText = libField->GetText().IsEmpty() ? m_resetEmptyFields->GetValue()
-                                                               : m_resetFieldText->GetValue();
+                bool resetText =
+                        libField->GetText().IsEmpty() ? m_resetEmptyFields->GetValue() : m_resetFieldText->GetValue();
 
                 if( resetText )
                 {
@@ -871,8 +866,7 @@ int DIALOG_CHANGE_SYMBOLS::processSymbols( SCH_COMMIT* aCommit, const std::map<S
                     // name which causes library symbol comparison errors.  Clear the alternate pin
                     // name in this case even if the reset option is not checked.  Also clear the
                     // alternate pin name if it no longer exists in the alternate pin map.
-                    if( m_resetAlternatePin->IsChecked()
-                        || ( pin->GetAlt() == pin->GetBaseName() )
+                    if( m_resetAlternatePin->IsChecked() || ( pin->GetAlt() == pin->GetBaseName() )
                         || ( pin->GetAlternates().count( pin->GetAlt() ) == 0 ) )
                     {
                         pin->SetAlt( wxEmptyString );
@@ -892,7 +886,7 @@ int DIALOG_CHANGE_SYMBOLS::processSymbols( SCH_COMMIT* aCommit, const std::map<S
         msg = getSymbolReferences( *symbol, symbol_change_info.m_LibId, &initialLibLinkName );
         msg += wxS( ": OK" );
         m_messagePanel->Report( msg, RPT_SEVERITY_ACTION );
-        matchesProcessed +=1;
+        matchesProcessed += 1;
     }
 
     return matchesProcessed;
@@ -905,14 +899,14 @@ wxString DIALOG_CHANGE_SYMBOLS::getSymbolReferences( SCH_SYMBOL& aSymbol, const 
     wxString      msg;
     wxString      references;
     const LIB_ID& oldId = aSymbol.GetLibId();
-    wxString      oldLibLinkName;    // For report
+    wxString      oldLibLinkName; // For report
 
     if( aOldLibLinkName )
         oldLibLinkName = *aOldLibLinkName;
     else
         oldLibLinkName = UnescapeString( oldId.Format() );
 
-    SCH_EDIT_FRAME* parent = dynamic_cast< SCH_EDIT_FRAME* >( GetParent() );
+    SCH_EDIT_FRAME* parent = dynamic_cast<SCH_EDIT_FRAME*>( GetParent() );
 
     wxCHECK( parent, msg );
 
@@ -934,33 +928,25 @@ wxString DIALOG_CHANGE_SYMBOLS::getSymbolReferences( SCH_SYMBOL& aSymbol, const 
     {
         if( aSymbol.GetInstances().size() == 1 )
         {
-            msg.Printf( _( "Update symbol %s from '%s' to '%s'" ),
-                        references,
-                        oldLibLinkName,
+            msg.Printf( _( "Update symbol %s from '%s' to '%s'" ), references, oldLibLinkName,
                         UnescapeString( aNewId.Format() ) );
         }
         else
         {
-            msg.Printf( _( "Update symbols %s from '%s' to '%s'" ),
-                        references,
-                        oldLibLinkName,
+            msg.Printf( _( "Update symbols %s from '%s' to '%s'" ), references, oldLibLinkName,
                         UnescapeString( aNewId.Format() ) );
         }
     }
-    else    // mode is MODE::CHANGE
+    else // mode is MODE::CHANGE
     {
         if( aSymbol.GetInstances().size() == 1 )
         {
-            msg.Printf( _( "Change symbol %s from '%s' to '%s'" ),
-                        references,
-                        oldLibLinkName,
+            msg.Printf( _( "Change symbol %s from '%s' to '%s'" ), references, oldLibLinkName,
                         UnescapeString( aNewId.Format() ) );
         }
         else
         {
-            msg.Printf( _( "Change symbols %s from '%s' to '%s'" ),
-                        references,
-                        oldLibLinkName,
+            msg.Printf( _( "Change symbols %s from '%s' to '%s'" ), references, oldLibLinkName,
                         UnescapeString( aNewId.Format() ) );
         }
     }

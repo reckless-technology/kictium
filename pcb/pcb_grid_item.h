@@ -102,7 +102,7 @@ public:
     // so extents are stored as magnitudes - a negative input describes the same box.
     void     SetExtent( const VECTOR2I& aExtent ) { m_extent = { std::abs( aExtent.x ), std::abs( aExtent.y ) }; }
     VECTOR2I GetExtent() const { return m_extent; }
-    void SetSpacing( const VECTOR2I& aSpacing )
+    void     SetSpacing( const VECTOR2I& aSpacing )
     {
         m_spacing = { std::max( aSpacing.x, 1 ), std::max( aSpacing.y, 1 ) };
     }
@@ -131,8 +131,8 @@ public:
     {
         m_phiExtent = EDA_ANGLE( std::max( std::abs( aDeg ), 0.001 ), DEGREES_T );
     }
-    double    GetPhiSpacingDegrees() const { return m_phiSpacing.AsDegrees(); }
-    void      SetPhiSpacingDegrees( double aDeg )
+    double GetPhiSpacingDegrees() const { return m_phiSpacing.AsDegrees(); }
+    void   SetPhiSpacingDegrees( double aDeg )
     {
         m_phiSpacing = EDA_ANGLE( std::max( std::abs( aDeg ), 0.001 ), DEGREES_T );
     }
@@ -192,15 +192,17 @@ public:
     bool HitTest( const BOX2I& aRect, bool aContained, int aAccuracy = 0 ) const override;
 
     // Grid items have no physical footprint on any layer - silence the base-class warning.
-    void TransformShapeToPolygon( SHAPE_POLY_SET& aBuffer [[maybe_unused]], PCB_LAYER_ID aLayer [[maybe_unused]], int aClearance [[maybe_unused]], int aError [[maybe_unused]],
-                                  ERROR_LOC aErrorLoc [[maybe_unused]], bool ignoreLineWidth [[maybe_unused]] = false ) const override
+    void TransformShapeToPolygon( SHAPE_POLY_SET& aBuffer [[maybe_unused]], PCB_LAYER_ID aLayer [[maybe_unused]],
+                                  int aClearance [[maybe_unused]], int aError [[maybe_unused]],
+                                  ERROR_LOC aErrorLoc [[maybe_unused]],
+                                  bool      ignoreLineWidth [[maybe_unused]] = false ) const override
     {
     }
 
     const BOX2I GetBoundingBox() const override;
 
-    std::shared_ptr<SHAPE> GetEffectiveShape( PCB_LAYER_ID aLayer = UNDEFINED_LAYER,
-                                              FLASHING aFlash = FLASHING::DEFAULT,
+    std::shared_ptr<SHAPE> GetEffectiveShape( PCB_LAYER_ID     aLayer = UNDEFINED_LAYER,
+                                              FLASHING         aFlash = FLASHING::DEFAULT,
                                               DRC_CONSTRAINT_T aUsage = NULL_CONSTRAINT ) const override;
 
     wxString  GetItemDescription( UNITS_PROVIDER* aUnitsProvider, bool aFull ) const override;
@@ -224,15 +226,15 @@ private:
     /// HitTest(BOX2I) and GetBoundingBox(); polar arc is sampled at 32 segments.
     SHAPE_LINE_CHAIN buildOutlineWorld() const;
 
-    PCB_GRID_TYPE    m_type;
-    VECTOR2I         m_pos;
-    VECTOR2I         m_extent;  // cartesian half (x, y); polar (rMax, unused)
-    VECTOR2I         m_spacing; // cartesian (dx, dy);    polar (dr,   unused)
+    PCB_GRID_TYPE m_type;
+    VECTOR2I      m_pos;
+    VECTOR2I      m_extent;  // cartesian half (x, y); polar (rMax, unused)
+    VECTOR2I      m_spacing; // cartesian (dx, dy);    polar (dr,   unused)
 
-    EDA_ORIENTATION  m_orientation;
+    EDA_ORIENTATION m_orientation;
 
-    EDA_ANGLE        m_phiExtent;  // polar only
-    EDA_ANGLE        m_phiSpacing; // polar only
+    EDA_ANGLE m_phiExtent;  // polar only
+    EDA_ANGLE m_phiSpacing; // polar only
 
     KIGFX::COLOR4D   m_color;
     unsigned         m_priority = 1;     ///< Higher wins in overlap resolution; 0 reserved for global grid.

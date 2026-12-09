@@ -19,27 +19,28 @@
 
 #include <kiplatform/sysinfo.h>
 
-namespace KIPLATFORM {
-    SYSINFO::SYSINFO()
-    {
-    }
-
-    SYSINFO::~SYSINFO()
-    {
-    }
-
-    bool SYSINFO::GetMemoryInfo( MEMORY_INFO& aMemoryInfo [[maybe_unused]] )
-    {
-        return false;
-    }
-
-    bool SYSINFO::GetCPUInfo( std::vector<CPU_INFO>& aCpuInfos [[maybe_unused]] )
-    {
-        return false;
-    }
-
-    bool SYSINFO::GetGPUInfo( std::vector<GPU_INFO>& aGpuInfos [[maybe_unused]] )
-    {
-        return false;
-    }
+namespace KIPLATFORM
+{
+SYSINFO::SYSINFO()
+{
 }
+
+SYSINFO::~SYSINFO()
+{
+}
+
+bool SYSINFO::GetMemoryInfo( MEMORY_INFO& aMemoryInfo [[maybe_unused]] )
+{
+    return false;
+}
+
+bool SYSINFO::GetCPUInfo( std::vector<CPU_INFO>& aCpuInfos [[maybe_unused]] )
+{
+    return false;
+}
+
+bool SYSINFO::GetGPUInfo( std::vector<GPU_INFO>& aGpuInfos [[maybe_unused]] )
+{
+    return false;
+}
+} // namespace KIPLATFORM

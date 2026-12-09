@@ -88,8 +88,7 @@ int ParseInt( const std::string& aStr, int aDefault = 0, const std::string& aCon
  * Parse double from string with error context.
  * Returns aDefault on failure and logs a trace warning.
  */
-double ParseDouble( const std::string& aStr, double aDefault = 0.0,
-                    const std::string& aContext = {} );
+double ParseDouble( const std::string& aStr, double aDefault = 0.0, const std::string& aContext = {} );
 
 /**
  * Convert a PADS net name to KiCad notation. PADS marks inverted signals with a
@@ -133,8 +132,7 @@ LINE_STYLE PadsLineStyleToKiCad( int aPadsStyle );
  * @param aHJustify Receives the decoded horizontal alignment.
  * @param aVJustify Receives the decoded vertical alignment.
  */
-void DecodeJustification( int aJustification, GR_TEXT_H_ALIGN_T& aHJustify,
-                          GR_TEXT_V_ALIGN_T& aVJustify );
+void DecodeJustification( int aJustification, GR_TEXT_H_ALIGN_T& aHJustify, GR_TEXT_V_ALIGN_T& aVJustify );
 
 /**
  * Map a PADS board coordinate to a KiCad internal coordinate.

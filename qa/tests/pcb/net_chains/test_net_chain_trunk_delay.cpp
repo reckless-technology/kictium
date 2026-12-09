@@ -121,7 +121,7 @@ std::set<BOARD_CONNECTED_ITEM*> collectChainItems( BOARD* aBoard, const wxString
     return items;
 }
 
-}  // namespace
+} // namespace
 
 
 BOOST_AUTO_TEST_SUITE( NetChainTrunkDelay )

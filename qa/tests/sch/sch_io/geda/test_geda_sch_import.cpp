@@ -54,10 +54,7 @@ struct GEDA_SCH_IMPORT_FIXTURE
         m_schematic->CurrentSheet().push_back( &m_schematic->Root() );
     }
 
-    ~GEDA_SCH_IMPORT_FIXTURE()
-    {
-        m_schematic.reset();
-    }
+    ~GEDA_SCH_IMPORT_FIXTURE() { m_schematic.reset(); }
 
     SCH_SHEET* LoadGedaSchematic( const std::string& aRelPath )
     {
@@ -65,16 +62,15 @@ struct GEDA_SCH_IMPORT_FIXTURE
         return m_plugin.LoadSchematicFile( dataPath, m_schematic.get() );
     }
 
-    SCH_SHEET* LoadGedaSchematicWithProperties( const std::string& aRelPath,
-                                                 const std::map<std::string, UTF8>& aProps )
+    SCH_SHEET* LoadGedaSchematicWithProperties( const std::string& aRelPath, const std::map<std::string, UTF8>& aProps )
     {
         std::string dataPath = KI_TEST::GetEeschemaTestDataDir() + aRelPath;
         return m_plugin.LoadSchematicFile( dataPath, m_schematic.get(), nullptr, &aProps );
     }
 
-    SCH_IO_GEDA                  m_plugin;
-    std::unique_ptr<SCHEMATIC>   m_schematic;
-    SETTINGS_MANAGER             m_manager;
+    SCH_IO_GEDA                m_plugin;
+    std::unique_ptr<SCHEMATIC> m_schematic;
+    SETTINGS_MANAGER           m_manager;
 };
 
 
@@ -274,8 +270,7 @@ BOOST_AUTO_TEST_CASE( AyabSchematicLoad )
     {
         if( item->Type() == SCH_SYMBOL_T )
             symbolCount++;
-        else if( item->Type() == SCH_LINE_T
-                 && static_cast<SCH_LINE*>( item )->GetLayer() == LAYER_WIRE )
+        else if( item->Type() == SCH_LINE_T && static_cast<SCH_LINE*>( item )->GetLayer() == LAYER_WIRE )
             wireCount++;
     }
 
@@ -295,21 +290,21 @@ BOOST_AUTO_TEST_CASE( AyabSymbolAttributes )
     SCH_SCREEN* screen = sheet->GetScreen();
 
     std::map<wxString, wxString> expectedValues = {
-        { wxT( "U1" ),  wxT( "METROMINI" ) },
-        { wxT( "U4" ),  wxT( "" ) },           // ULN2803A has no value= attr
-        { wxT( "U2" ),  wxT( "" ) },           // PCF8574T has no value= attr
-        { wxT( "R1" ),  wxT( "5k" ) },
-        { wxT( "R2" ),  wxT( "62" ) },
-        { wxT( "R3" ),  wxT( "320" ) },
-        { wxT( "C1" ),  wxT( "1 uF" ) },
-        { wxT( "C2" ),  wxT( "0.1 uF" ) },
-        { wxT( "C3" ),  wxT( "22 uF 16V" ) },
-        { wxT( "D1" ),  wxT( "" ) },           // diode has device= but no value=
-        { wxT( "L1" ),  wxT( "AT-1224-TWT-5V-2-R" ) },
-        { wxT( "Q1" ),  wxT( "" ) },
-        { wxT( "S1" ),  wxT( "" ) },
+        { wxT( "U1" ), wxT( "METROMINI" ) },
+        { wxT( "U4" ), wxT( "" ) }, // ULN2803A has no value= attr
+        { wxT( "U2" ), wxT( "" ) }, // PCF8574T has no value= attr
+        { wxT( "R1" ), wxT( "5k" ) },
+        { wxT( "R2" ), wxT( "62" ) },
+        { wxT( "R3" ), wxT( "320" ) },
+        { wxT( "C1" ), wxT( "1 uF" ) },
+        { wxT( "C2" ), wxT( "0.1 uF" ) },
+        { wxT( "C3" ), wxT( "22 uF 16V" ) },
+        { wxT( "D1" ), wxT( "" ) }, // diode has device= but no value=
+        { wxT( "L1" ), wxT( "AT-1224-TWT-5V-2-R" ) },
+        { wxT( "Q1" ), wxT( "" ) },
+        { wxT( "S1" ), wxT( "" ) },
         { wxT( "RN1" ), wxT( "1k" ) },
-        { wxT( "J1" ),  wxT( "" ) },
+        { wxT( "J1" ), wxT( "" ) },
     };
 
     std::set<wxString> foundRefs;
@@ -329,10 +324,9 @@ BOOST_AUTO_TEST_CASE( AyabSymbolAttributes )
 
             if( !expectedVal.IsEmpty() )
             {
-                BOOST_CHECK_MESSAGE(
-                        sym->GetField( FIELD_T::VALUE )->GetText() == expectedVal,
-                        ref + " value mismatch: expected '" + expectedVal + "' got '"
-                                + sym->GetField( FIELD_T::VALUE )->GetText() + "'" );
+                BOOST_CHECK_MESSAGE( sym->GetField( FIELD_T::VALUE )->GetText() == expectedVal,
+                                     ref + " value mismatch: expected '" + expectedVal + "' got '"
+                                             + sym->GetField( FIELD_T::VALUE )->GetText() + "'" );
             }
         }
     }
@@ -353,13 +347,13 @@ BOOST_AUTO_TEST_CASE( AyabFootprintAttributes )
     SCH_SCREEN* screen = sheet->GetScreen();
 
     std::map<wxString, wxString> expectedFootprints = {
-        { wxT( "U1" ),  wxT( "MetroMini" ) },
-        { wxT( "R1" ),  wxT( "0805_reflow_solder_2" ) },
-        { wxT( "C2" ),  wxT( "0603_reflow_solder" ) },
-        { wxT( "D1" ),  wxT( "DO214AA_HSMB" ) },
-        { wxT( "S1" ),  wxT( "TYCO_FSMJSM" ) },
-        { wxT( "L1" ),  wxT( "buzzer.fp" ) },
-        { wxT( "Q1" ),  wxT( "SOT23_3" ) },
+        { wxT( "U1" ), wxT( "MetroMini" ) },
+        { wxT( "R1" ), wxT( "0805_reflow_solder_2" ) },
+        { wxT( "C2" ), wxT( "0603_reflow_solder" ) },
+        { wxT( "D1" ), wxT( "DO214AA_HSMB" ) },
+        { wxT( "S1" ), wxT( "TYCO_FSMJSM" ) },
+        { wxT( "L1" ), wxT( "buzzer.fp" ) },
+        { wxT( "Q1" ), wxT( "SOT23_3" ) },
         { wxT( "RN1" ), wxT( "ResArray_1206x4_YC164" ) },
     };
 
@@ -375,10 +369,9 @@ BOOST_AUTO_TEST_CASE( AyabFootprintAttributes )
 
         if( it != expectedFootprints.end() )
         {
-            BOOST_CHECK_MESSAGE(
-                    sym->GetField( FIELD_T::FOOTPRINT )->GetText() == it->second,
-                    ref + " footprint mismatch: expected '" + it->second + "' got '"
-                            + sym->GetField( FIELD_T::FOOTPRINT )->GetText() + "'" );
+            BOOST_CHECK_MESSAGE( sym->GetField( FIELD_T::FOOTPRINT )->GetText() == it->second,
+                                 ref + " footprint mismatch: expected '" + it->second + "' got '"
+                                         + sym->GetField( FIELD_T::FOOTPRINT )->GetText() + "'" );
         }
     }
 }
@@ -395,12 +388,12 @@ BOOST_AUTO_TEST_CASE( AyabCustomSymbolsLoaded )
     // These custom symbols from gschem-symbols/ should be loaded with actual pin
     // definitions (not fallback rectangles which have 0 pins).
     std::map<wxString, int> expectedPinCounts = {
-        { wxT( "U1" ),  28 },  // MetroMini.sym has 28 pins
-        { wxT( "D3" ),  2 },   // led-small.sym has 2 pins
-        { wxT( "D1" ),  2 },   // diode-3a.sym has 2 pins
-        { wxT( "S1" ),  4 },   // switch-tact_sq.sym has 4 pins
-        { wxT( "Q1" ),  3 },   // trans_BEC_NPN.sym has 3 pins
-        { wxT( "J1" ),  3 },   // connector3-1B.sym has 3 pins
+        { wxT( "U1" ), 28 }, // MetroMini.sym has 28 pins
+        { wxT( "D3" ), 2 },  // led-small.sym has 2 pins
+        { wxT( "D1" ), 2 },  // diode-3a.sym has 2 pins
+        { wxT( "S1" ), 4 },  // switch-tact_sq.sym has 4 pins
+        { wxT( "Q1" ), 3 },  // trans_BEC_NPN.sym has 3 pins
+        { wxT( "J1" ), 3 },  // connector3-1B.sym has 3 pins
     };
 
     for( SCH_ITEM* item : screen->Items() )
@@ -417,11 +410,10 @@ BOOST_AUTO_TEST_CASE( AyabCustomSymbolsLoaded )
         {
             int pinCount = static_cast<int>( sym->GetLibPins().size() );
 
-            BOOST_CHECK_MESSAGE(
-                    pinCount == it->second,
-                    ref + " pin count mismatch: expected " + std::to_string( it->second )
-                            + " got " + std::to_string( pinCount )
-                            + " (symbol may not have loaded from gschem-symbols/)" );
+            BOOST_CHECK_MESSAGE( pinCount == it->second,
+                                 ref + " pin count mismatch: expected " + std::to_string( it->second ) + " got "
+                                         + std::to_string( pinCount )
+                                         + " (symbol may not have loaded from gschem-symbols/)" );
         }
     }
 }
@@ -437,9 +429,9 @@ BOOST_AUTO_TEST_CASE( AyabStdlibSymbolsLoaded )
 
     // Standard symbols from our stdlib/ stubs should also have pins
     std::map<wxString, int> expectedPinCounts = {
-        { wxT( "R1" ),  2 },   // resistor-1.sym has 2 pins
-        { wxT( "C1" ),  2 },   // capacitor-1.sym has 2 pins
-        { wxT( "C3" ),  2 },   // capacitor-2.sym has 2 pins
+        { wxT( "R1" ), 2 }, // resistor-1.sym has 2 pins
+        { wxT( "C1" ), 2 }, // capacitor-1.sym has 2 pins
+        { wxT( "C3" ), 2 }, // capacitor-2.sym has 2 pins
     };
 
     for( SCH_ITEM* item : screen->Items() )
@@ -456,11 +448,10 @@ BOOST_AUTO_TEST_CASE( AyabStdlibSymbolsLoaded )
         {
             int pinCount = static_cast<int>( sym->GetLibPins().size() );
 
-            BOOST_CHECK_MESSAGE(
-                    pinCount == it->second,
-                    ref + " pin count mismatch: expected " + std::to_string( it->second )
-                            + " got " + std::to_string( pinCount )
-                            + " (stdlib stub may not have been found via gafrc)" );
+            BOOST_CHECK_MESSAGE( pinCount == it->second, ref + " pin count mismatch: expected "
+                                                                 + std::to_string( it->second ) + " got "
+                                                                 + std::to_string( pinCount )
+                                                                 + " (stdlib stub may not have been found via gafrc)" );
         }
     }
 }
@@ -486,9 +477,8 @@ BOOST_AUTO_TEST_CASE( ProjectSymbolOverridesSystem )
         SCH_SYMBOL* sym = static_cast<SCH_SYMBOL*>( item );
         int         pinCount = static_cast<int>( sym->GetLibPins().size() );
 
-        BOOST_CHECK_MESSAGE( pinCount == 3,
-                             "Expected 3-pin local override, got " + std::to_string( pinCount )
-                                     + " pins (project symbol should override system)" );
+        BOOST_CHECK_MESSAGE( pinCount == 3, "Expected 3-pin local override, got " + std::to_string( pinCount )
+                                                    + " pins (project symbol should override system)" );
         return;
     }
 
@@ -508,9 +498,8 @@ BOOST_AUTO_TEST_CASE( AyabGlobalLabelsFromNetAttributes )
     // Power symbols (generic-power.sym, gnd-1.sym) use power pins instead.
     // 9V is only on generic-power.sym instances so appears as power, not label.
     std::set<wxString> expectedNets = {
-        wxT( "5V" ), wxT( "GND" ), wxT( "SDA" ), wxT( "SCL" ),
-        wxT( "RST" ), wxT( "BUZZ" ), wxT( "D5" ), wxT( "D6" ), wxT( "AREF" ),
-        wxT( "ENCA" ), wxT( "ENCB" ), wxT( "ENCC" ), wxT( "EOLR" ), wxT( "EOLL" ),
+        wxT( "5V" ), wxT( "GND" ),  wxT( "SDA" ),  wxT( "SCL" ),  wxT( "RST" ),  wxT( "BUZZ" ), wxT( "D5" ),
+        wxT( "D6" ), wxT( "AREF" ), wxT( "ENCA" ), wxT( "ENCB" ), wxT( "ENCC" ), wxT( "EOLR" ), wxT( "EOLL" ),
     };
 
     std::set<wxString> foundNets;
@@ -526,8 +515,7 @@ BOOST_AUTO_TEST_CASE( AyabGlobalLabelsFromNetAttributes )
 
     for( const wxString& net : expectedNets )
     {
-        BOOST_CHECK_MESSAGE( foundNets.count( net ),
-                             "Global label for net '" + net + "' not found" );
+        BOOST_CHECK_MESSAGE( foundNets.count( net ), "Global label for net '" + net + "' not found" );
     }
 }
 
@@ -573,14 +561,14 @@ BOOST_AUTO_TEST_CASE( AyabPowerSymbols )
     // gEDA power symbols (gnd-1.sym, generic-power.sym) should be imported
     // as KiCad power symbols with #PWR references and net name as value.
     std::map<wxString, int> powerCounts;
-    int totalPower = 0;
+    int                     totalPower = 0;
 
     for( SCH_ITEM* item : screen->Items() )
     {
         if( item->Type() != SCH_SYMBOL_T )
             continue;
 
-        SCH_SYMBOL* sym = static_cast<SCH_SYMBOL*>( item );
+        SCH_SYMBOL*       sym = static_cast<SCH_SYMBOL*>( item );
         const LIB_SYMBOL* libSym = sym->GetLibSymbolRef().get();
 
         if( !libSym || !libSym->IsPower() )
@@ -653,8 +641,7 @@ BOOST_AUTO_TEST_CASE( AyabAllRefdesUnique )
     for( const auto& [ref, count] : refCounts )
     {
         BOOST_CHECK_MESSAGE( count == 1,
-                             "Refdes '" + ref + "' appears " + std::to_string( count )
-                                     + " times (expected 1)" );
+                             "Refdes '" + ref + "' appears " + std::to_string( count ) + " times (expected 1)" );
     }
 }
 
@@ -681,14 +668,10 @@ BOOST_AUTO_TEST_CASE( AyabWireEndpointsInPositiveSpace )
         VECTOR2I end = line->GetEndPoint();
 
         // After Y-flip, all coordinates should be in positive space
-        BOOST_CHECK_MESSAGE( start.x >= 0 && start.y >= 0,
-                             "Wire start in negative space: ("
-                                     + std::to_string( start.x ) + ", "
-                                     + std::to_string( start.y ) + ")" );
-        BOOST_CHECK_MESSAGE( end.x >= 0 && end.y >= 0,
-                             "Wire end in negative space: ("
-                                     + std::to_string( end.x ) + ", "
-                                     + std::to_string( end.y ) + ")" );
+        BOOST_CHECK_MESSAGE( start.x >= 0 && start.y >= 0, "Wire start in negative space: (" + std::to_string( start.x )
+                                                                   + ", " + std::to_string( start.y ) + ")" );
+        BOOST_CHECK_MESSAGE( end.x >= 0 && end.y >= 0, "Wire end in negative space: (" + std::to_string( end.x ) + ", "
+                                                               + std::to_string( end.y ) + ")" );
     }
 }
 
@@ -709,10 +692,8 @@ BOOST_AUTO_TEST_CASE( AyabSymbolPositionsInPositiveSpace )
         SCH_SYMBOL* sym = static_cast<SCH_SYMBOL*>( item );
         VECTOR2I    pos = sym->GetPosition();
 
-        BOOST_CHECK_MESSAGE( pos.x >= 0 && pos.y >= 0,
-                             "Symbol at negative position: ("
-                                     + std::to_string( pos.x ) + ", "
-                                     + std::to_string( pos.y ) + ")" );
+        BOOST_CHECK_MESSAGE( pos.x >= 0 && pos.y >= 0, "Symbol at negative position: (" + std::to_string( pos.x ) + ", "
+                                                               + std::to_string( pos.y ) + ")" );
     }
 }
 
@@ -745,10 +726,8 @@ BOOST_AUTO_TEST_CASE( AyabComponentOrientations )
 
     // The ayab schematic has 48 rotated and 38 mirrored components in gEDA source.
     // Verify the importer preserves orientation diversity.
-    BOOST_CHECK_MESSAGE( rotatedCount > 0,
-                         "Expected rotated components but found none" );
-    BOOST_CHECK_MESSAGE( mirroredCount > 0,
-                         "Expected mirrored components but found none" );
+    BOOST_CHECK_MESSAGE( rotatedCount > 0, "Expected rotated components but found none" );
+    BOOST_CHECK_MESSAGE( mirroredCount > 0, "Expected mirrored components but found none" );
 }
 
 
@@ -760,9 +739,9 @@ BOOST_AUTO_TEST_CASE( AyabTextAnnotations )
 
     SCH_SCREEN* screen = sheet->GetScreen();
 
-    int       textCount = 0;
-    bool      foundTitle = false;
-    bool      foundAuthor = false;
+    int  textCount = 0;
+    bool foundTitle = false;
+    bool foundAuthor = false;
 
     for( SCH_ITEM* item : screen->Items() )
     {
@@ -810,8 +789,8 @@ BOOST_AUTO_TEST_CASE( AyabWireConnectivity )
 
         VECTOR2I start = line->GetStartPoint();
         VECTOR2I end = line->GetEndPoint();
-        endpointCounts[{start.x, start.y}]++;
-        endpointCounts[{end.x, end.y}]++;
+        endpointCounts[{ start.x, start.y }]++;
+        endpointCounts[{ end.x, end.y }]++;
     }
 
     int sharedPoints = 0;
@@ -824,9 +803,8 @@ BOOST_AUTO_TEST_CASE( AyabWireConnectivity )
 
     // In a well-connected schematic, many wire endpoints overlap.
     // The ayab schematic has 101 such shared points (from 355 wires).
-    BOOST_CHECK_MESSAGE( sharedPoints > 50,
-                         "Expected at least 50 shared wire endpoints for connectivity, got "
-                                 + std::to_string( sharedPoints ) );
+    BOOST_CHECK_MESSAGE( sharedPoints > 50, "Expected at least 50 shared wire endpoints for connectivity, got "
+                                                    + std::to_string( sharedPoints ) );
 }
 
 
@@ -846,11 +824,9 @@ BOOST_AUTO_TEST_CASE( AyabGlobalLabelPositionsPositive )
         SCH_GLOBALLABEL* label = static_cast<SCH_GLOBALLABEL*>( item );
         VECTOR2I         pos = label->GetPosition();
 
-        BOOST_CHECK_MESSAGE( pos.x >= 0 && pos.y >= 0,
-                             "Global label '" + label->GetText()
-                                     + "' at negative position: ("
-                                     + std::to_string( pos.x ) + ", "
-                                     + std::to_string( pos.y ) + ")" );
+        BOOST_CHECK_MESSAGE( pos.x >= 0 && pos.y >= 0, "Global label '" + label->GetText() + "' at negative position: ("
+                                                               + std::to_string( pos.x ) + ", "
+                                                               + std::to_string( pos.y ) + ")" );
     }
 }
 
@@ -893,8 +869,7 @@ BOOST_AUTO_TEST_CASE( RealWorldSchematicLoad )
     {
         if( item->Type() == SCH_SYMBOL_T )
             symbolCount++;
-        else if( item->Type() == SCH_LINE_T
-                 && static_cast<SCH_LINE*>( item )->GetLayer() == LAYER_WIRE )
+        else if( item->Type() == SCH_LINE_T && static_cast<SCH_LINE*>( item )->GetLayer() == LAYER_WIRE )
             wireCount++;
     }
 
@@ -923,8 +898,7 @@ BOOST_AUTO_TEST_CASE( CommentLinesIgnored )
     {
         if( item->Type() == SCH_SYMBOL_T )
             symbolCount++;
-        else if( item->Type() == SCH_LINE_T
-                 && static_cast<SCH_LINE*>( item )->GetLayer() == LAYER_WIRE )
+        else if( item->Type() == SCH_LINE_T && static_cast<SCH_LINE*>( item )->GetLayer() == LAYER_WIRE )
             wireCount++;
     }
 
@@ -1010,7 +984,7 @@ BOOST_AUTO_TEST_CASE( OldFormatTextParse )
 
     SCH_SCREEN* screen = sheet->GetScreen();
 
-    int textCount = 0;
+    int  textCount = 0;
     bool foundHello = false;
 
     for( SCH_ITEM* item : screen->Items() )
@@ -1039,7 +1013,7 @@ BOOST_AUTO_TEST_CASE( VeryOldFormatTextParse )
 
     SCH_SCREEN* screen = sheet->GetScreen();
 
-    int textCount = 0;
+    int  textCount = 0;
     bool foundOldText = false;
 
     for( SCH_ITEM* item : screen->Items() )
@@ -1158,12 +1132,11 @@ BOOST_AUTO_TEST_CASE( NoConnectAtPinPosition )
             continue;
 
         SCH_NO_CONNECT* nc = static_cast<SCH_NO_CONNECT*>( item );
-        VECTOR2I pos = nc->GetPosition();
+        VECTOR2I        pos = nc->GetPosition();
 
         // The NC must NOT be at the component origin. If pin offset was applied
         // correctly, the Y coordinate will differ from the origin.
-        BOOST_CHECK_MESSAGE( pos.x != 0 && pos.y != 0,
-                             "NC position should be non-zero after coordinate transform" );
+        BOOST_CHECK_MESSAGE( pos.x != 0 && pos.y != 0, "NC position should be non-zero after coordinate transform" );
     }
 }
 
@@ -1185,14 +1158,13 @@ BOOST_AUTO_TEST_CASE( DocumentationToDatasheet )
             continue;
 
         SCH_SYMBOL* sym = static_cast<SCH_SYMBOL*>( item );
-        SCH_FIELD* dsField = sym->GetField( FIELD_T::DATASHEET );
+        SCH_FIELD*  dsField = sym->GetField( FIELD_T::DATASHEET );
 
         if( dsField && dsField->GetText() == wxT( "http://www.example.com/datasheet.pdf" ) )
             foundDatasheet = true;
     }
 
-    BOOST_CHECK_MESSAGE( foundDatasheet,
-                         "DATASHEET field with documentation URL not found" );
+    BOOST_CHECK_MESSAGE( foundDatasheet, "DATASHEET field with documentation URL not found" );
 }
 
 
@@ -1212,7 +1184,7 @@ BOOST_AUTO_TEST_CASE( AyabDescriptionFieldVisibility )
             continue;
 
         SCH_SYMBOL* sym = static_cast<SCH_SYMBOL*>( item );
-        wxString ref = sym->GetField( FIELD_T::REFERENCE )->GetText();
+        wxString    ref = sym->GetField( FIELD_T::REFERENCE )->GetText();
 
         if( ref != wxT( "D3" ) )
             continue;
@@ -1311,18 +1283,12 @@ BOOST_AUTO_TEST_CASE( TextOverbarConversion )
             foundMultiOverbar = true;
     }
 
-    BOOST_CHECK_MESSAGE( foundFullOverbar,
-                         "Full overbar \\_ACTIVE\\_ -> ~{ACTIVE} not found" );
-    BOOST_CHECK_MESSAGE( foundTrailingOverbar,
-                         "Trailing overbar DATA\\_LOW\\_ -> DATA~{LOW} not found" );
-    BOOST_CHECK_MESSAGE( foundPartialOverbar,
-                         "Partial overbar ACTIVE \\_HIGH\\_ -> ACTIVE ~{HIGH} not found" );
-    BOOST_CHECK_MESSAGE( foundBackslash,
-                         "Escaped backslash \\\\\\\\ -> \\ not found" );
-    BOOST_CHECK_MESSAGE( foundNoOverbar,
-                         "Plain text 'No overbar here' not found" );
-    BOOST_CHECK_MESSAGE( foundMultiOverbar,
-                         "Multiple overbars \\_CS\\_ and \\_WR\\_ -> ~{CS} and ~{WR} not found" );
+    BOOST_CHECK_MESSAGE( foundFullOverbar, "Full overbar \\_ACTIVE\\_ -> ~{ACTIVE} not found" );
+    BOOST_CHECK_MESSAGE( foundTrailingOverbar, "Trailing overbar DATA\\_LOW\\_ -> DATA~{LOW} not found" );
+    BOOST_CHECK_MESSAGE( foundPartialOverbar, "Partial overbar ACTIVE \\_HIGH\\_ -> ACTIVE ~{HIGH} not found" );
+    BOOST_CHECK_MESSAGE( foundBackslash, "Escaped backslash \\\\\\\\ -> \\ not found" );
+    BOOST_CHECK_MESSAGE( foundNoOverbar, "Plain text 'No overbar here' not found" );
+    BOOST_CHECK_MESSAGE( foundMultiOverbar, "Multiple overbars \\_CS\\_ and \\_WR\\_ -> ~{CS} and ~{WR} not found" );
 }
 
 
@@ -1456,9 +1422,9 @@ BOOST_AUTO_TEST_CASE( TextAngleNormalization )
 
     // 45->90, 135->90, 200->180, 315->0, 90->90
     // So we should see angles 0, 90, 180 in tenths: 0, 900, 1800
-    BOOST_CHECK( angles.count( 900 ) > 0 );   // 90 degrees
-    BOOST_CHECK( angles.count( 0 ) > 0 );      // 0 degrees (315 snaps to 0)
-    BOOST_CHECK( angles.count( 1800 ) > 0 );   // 180 degrees (200 snaps to 180)
+    BOOST_CHECK( angles.count( 900 ) > 0 );  // 90 degrees
+    BOOST_CHECK( angles.count( 0 ) > 0 );    // 0 degrees (315 snaps to 0)
+    BOOST_CHECK( angles.count( 1800 ) > 0 ); // 180 degrees (200 snaps to 180)
 }
 
 
@@ -1486,7 +1452,7 @@ BOOST_AUTO_TEST_CASE( RelativePathCommands )
                 lineCount++;
                 VECTOR2I start = line->GetStartPoint();
                 VECTOR2I end = line->GetEndPoint();
-                int dx = std::abs( end.x - start.x );
+                int      dx = std::abs( end.x - start.x );
 
                 // Both paths draw a horizontal 500-mil segment = 500*254 = 127000 IU
                 BOOST_CHECK_EQUAL( dx, 500 * 254 );
@@ -1515,7 +1481,7 @@ BOOST_AUTO_TEST_CASE( EmbeddedPrefixStripped )
         if( item->Type() == SCH_SYMBOL_T )
         {
             SCH_SYMBOL* sym = static_cast<SCH_SYMBOL*>( item );
-            wxString name = sym->GetLibId().GetLibItemName();
+            wxString    name = sym->GetLibId().GetLibItemName();
 
             // The EMBEDDED prefix should have been stripped
             BOOST_CHECK_MESSAGE( !name.StartsWith( wxT( "EMBEDDED" ) ),
@@ -1560,10 +1526,8 @@ BOOST_AUTO_TEST_CASE( LeptonConfLibraryDiscovery )
             foundR1 = true;
             int pinCount = static_cast<int>( sym->GetLibPins().size() );
 
-            BOOST_CHECK_MESSAGE( pinCount == 2,
-                                 "R1 pin count mismatch: expected 2 got "
-                                         + std::to_string( pinCount )
-                                         + " (lepton.conf library discovery may have failed)" );
+            BOOST_CHECK_MESSAGE( pinCount == 2, "R1 pin count mismatch: expected 2 got " + std::to_string( pinCount )
+                                                        + " (lepton.conf library discovery may have failed)" );
             BOOST_CHECK_EQUAL( sym->GetField( FIELD_T::VALUE )->GetText(), wxT( "4.7k" ) );
         }
     }
@@ -1597,10 +1561,8 @@ BOOST_AUTO_TEST_CASE( GschemrcLibraryDiscovery )
         {
             int pinCount = static_cast<int>( sym->GetLibPins().size() );
 
-            BOOST_CHECK_MESSAGE( pinCount == 2,
-                                 "R1 pin count mismatch: expected 2 got "
-                                         + std::to_string( pinCount )
-                                         + " (gschemrc library discovery may have failed)" );
+            BOOST_CHECK_MESSAGE( pinCount == 2, "R1 pin count mismatch: expected 2 got " + std::to_string( pinCount )
+                                                        + " (gschemrc library discovery may have failed)" );
             return;
         }
     }
@@ -1636,11 +1598,10 @@ BOOST_AUTO_TEST_CASE( BusRipperCreation )
             busEntryCount++;
 
             SCH_BUS_WIRE_ENTRY* entry = static_cast<SCH_BUS_WIRE_ENTRY*>( item );
-            VECTOR2I size = entry->GetSize();
+            VECTOR2I            size = entry->GetSize();
 
             // The wire goes left from the bus, so the entry x-size should point left (negative)
-            BOOST_CHECK_MESSAGE( size.x < 0,
-                                 "Bus entry x-size should be negative (wire goes left)" );
+            BOOST_CHECK_MESSAGE( size.x < 0, "Bus entry x-size should be negative (wire goes left)" );
         }
         else if( item->Type() == SCH_LINE_T )
         {
@@ -1679,8 +1640,7 @@ BOOST_AUTO_TEST_CASE( SymversionMismatchWarning )
     wxString messages = reporter.GetMessages();
 
     BOOST_CHECK_MESSAGE( messages.Contains( wxT( "version mismatch" ) ),
-                         "Expected symversion mismatch warning in reporter output, got: "
-                                 + messages );
+                         "Expected symversion mismatch warning in reporter output, got: " + messages );
     BOOST_CHECK_MESSAGE( messages.Contains( wxT( "R1" ) ),
                          "Expected R1 reference in warning message, got: " + messages );
 }
@@ -1698,8 +1658,7 @@ BOOST_AUTO_TEST_CASE( FuzzyMatchSuggestion )
     wxString messages = reporter.GetMessages();
 
     BOOST_CHECK_MESSAGE( messages.Contains( wxT( "Did you mean" ) ),
-                         "Expected fuzzy match suggestion in reporter output, got: "
-                                 + messages );
+                         "Expected fuzzy match suggestion in reporter output, got: " + messages );
     BOOST_CHECK_MESSAGE( messages.Contains( wxT( "resistor-1.sym" ) ),
                          "Expected 'resistor-1.sym' as suggestion, got: " + messages );
 }
@@ -1720,8 +1679,8 @@ BOOST_AUTO_TEST_CASE( HierarchicalSheetCreation )
 
     SCH_SCREEN* screen = sheet->GetScreen();
 
-    int sheetCount = 0;
-    int wireCount = 0;
+    int  sheetCount = 0;
+    int  wireCount = 0;
     bool foundS1 = false;
 
     for( SCH_ITEM* item : screen->Items() )
@@ -1730,7 +1689,7 @@ BOOST_AUTO_TEST_CASE( HierarchicalSheetCreation )
         {
             sheetCount++;
             SCH_SHEET* subSheet = static_cast<SCH_SHEET*>( item );
-            wxString name = subSheet->GetField( FIELD_T::SHEET_NAME )->GetText();
+            wxString   name = subSheet->GetField( FIELD_T::SHEET_NAME )->GetText();
 
             if( name == wxT( "S1" ) )
             {
@@ -1757,8 +1716,7 @@ BOOST_AUTO_TEST_CASE( HierarchicalSheetCreation )
                     }
                 }
 
-                BOOST_CHECK_MESSAGE( subWireCount > 0,
-                                     "Sub-schematic should contain wires" );
+                BOOST_CHECK_MESSAGE( subWireCount > 0, "Sub-schematic should contain wires" );
             }
         }
         else if( item->Type() == SCH_LINE_T )
@@ -1914,8 +1872,8 @@ BOOST_AUTO_TEST_CASE( MultiPageSchematicImport )
 
     SCH_SCREEN* screen = sheet->GetScreen();
 
-    int wireCount = 0;
-    int sheetCount = 0;
+    int        wireCount = 0;
+    int        sheetCount = 0;
     SCH_SHEET* subSheet = nullptr;
 
     for( SCH_ITEM* item : screen->Items() )
@@ -1942,8 +1900,7 @@ BOOST_AUTO_TEST_CASE( MultiPageSchematicImport )
 
     BOOST_REQUIRE( subSheet );
     BOOST_CHECK_EQUAL( subSheet->GetField( FIELD_T::SHEET_NAME )->GetText(), wxT( "Page 2" ) );
-    BOOST_CHECK_EQUAL( subSheet->GetField( FIELD_T::SHEET_FILENAME )->GetText(),
-                        wxT( "multipage_page2.sch" ) );
+    BOOST_CHECK_EQUAL( subSheet->GetField( FIELD_T::SHEET_FILENAME )->GetText(), wxT( "multipage_page2.sch" ) );
 
     // The sub-sheet should have a loaded screen with wires from page 2
     SCH_SCREEN* subScreen = subSheet->GetScreen();
@@ -1969,36 +1926,23 @@ BOOST_AUTO_TEST_CASE( MultiPageSchematicImport )
 BOOST_AUTO_TEST_CASE( BuiltinSymbolsLoad )
 {
     std::vector<wxString> builtinNames = {
-        wxT( "resistor-1.sym" ),    wxT( "resistor-2.sym" ),
-        wxT( "capacitor-1.sym" ),   wxT( "capacitor-2.sym" ),
-        wxT( "gnd-1.sym" ),         wxT( "gnd-2.sym" ),
-        wxT( "generic-power.sym" ),
-        wxT( "input-1.sym" ),       wxT( "output-1.sym" ),
-        wxT( "nc-right-1.sym" ),    wxT( "nc-left-1.sym" ),
-        wxT( "terminal-1.sym" ),
-        wxT( "vcc-1.sym" ),         wxT( "vcc-2.sym" ),
-        wxT( "vdd-1.sym" ),         wxT( "vss-1.sym" ),
-        wxT( "vee-1.sym" ),
-        wxT( "5V-plus-1.sym" ),     wxT( "3.3V-plus-1.sym" ),
-        wxT( "12V-plus-1.sym" ),
-        wxT( "diode-1.sym" ),       wxT( "zener-1.sym" ),
-        wxT( "schottky-1.sym" ),    wxT( "led-1.sym" ),
-        wxT( "npn-1.sym" ),         wxT( "pnp-1.sym" ),
-        wxT( "nmos-1.sym" ),        wxT( "pmos-1.sym" ),
-        wxT( "opamp-1.sym" ),       wxT( "inductor-1.sym" ),
-        wxT( "7400-1.sym" ),        wxT( "7402-1.sym" ),
-        wxT( "7404-1.sym" ),        wxT( "7408-1.sym" ),
-        wxT( "7432-1.sym" ),        wxT( "7486-1.sym" ),
-        wxT( "busripper-1.sym" ),   wxT( "busripper-2.sym" ),
-        wxT( "title-B.sym" ),
+        wxT( "resistor-1.sym" ),  wxT( "resistor-2.sym" ),  wxT( "capacitor-1.sym" ),   wxT( "capacitor-2.sym" ),
+        wxT( "gnd-1.sym" ),       wxT( "gnd-2.sym" ),       wxT( "generic-power.sym" ), wxT( "input-1.sym" ),
+        wxT( "output-1.sym" ),    wxT( "nc-right-1.sym" ),  wxT( "nc-left-1.sym" ),     wxT( "terminal-1.sym" ),
+        wxT( "vcc-1.sym" ),       wxT( "vcc-2.sym" ),       wxT( "vdd-1.sym" ),         wxT( "vss-1.sym" ),
+        wxT( "vee-1.sym" ),       wxT( "5V-plus-1.sym" ),   wxT( "3.3V-plus-1.sym" ),   wxT( "12V-plus-1.sym" ),
+        wxT( "diode-1.sym" ),     wxT( "zener-1.sym" ),     wxT( "schottky-1.sym" ),    wxT( "led-1.sym" ),
+        wxT( "npn-1.sym" ),       wxT( "pnp-1.sym" ),       wxT( "nmos-1.sym" ),        wxT( "pmos-1.sym" ),
+        wxT( "opamp-1.sym" ),     wxT( "inductor-1.sym" ),  wxT( "7400-1.sym" ),        wxT( "7402-1.sym" ),
+        wxT( "7404-1.sym" ),      wxT( "7408-1.sym" ),      wxT( "7432-1.sym" ),        wxT( "7486-1.sym" ),
+        wxT( "busripper-1.sym" ), wxT( "busripper-2.sym" ), wxT( "title-B.sym" ),
     };
 
     const auto& symbols = SCH_IO_GEDA::getBuiltinSymbols();
 
     for( const wxString& name : builtinNames )
     {
-        BOOST_CHECK_MESSAGE( symbols.find( name ) != symbols.end(),
-                             "Builtin symbol should exist: " + name );
+        BOOST_CHECK_MESSAGE( symbols.find( name ) != symbols.end(), "Builtin symbol should exist: " + name );
 
         if( symbols.find( name ) != symbols.end() )
         {
@@ -2061,11 +2005,11 @@ BOOST_AUTO_TEST_CASE( PinOrientationCorrect )
         temp.Write( it->second );
     }
 
-    SCH_IO_GEDA         loader;
+    SCH_IO_GEDA                 loader;
     std::unique_ptr<LIB_SYMBOL> sym;
 
     // Use a known .sym file from test data instead
-    wxString symPath( KI_TEST::GetEeschemaTestDataDir() + "/io/geda/7400-1.sym" );
+    wxString   symPath( KI_TEST::GetEeschemaTestDataDir() + "/io/geda/7400-1.sym" );
     wxTextFile file;
 
     BOOST_REQUIRE( file.Open( symPath ) );
@@ -2114,8 +2058,7 @@ BOOST_AUTO_TEST_CASE( PinOrientationCorrect )
                 hasLeft = true;
         }
 
-        BOOST_CHECK_MESSAGE( hasRight && hasLeft,
-                             "Resistor should have both PIN_RIGHT and PIN_LEFT pins" );
+        BOOST_CHECK_MESSAGE( hasRight && hasLeft, "Resistor should have both PIN_RIGHT and PIN_LEFT pins" );
         break;
     }
 }
@@ -2196,9 +2139,8 @@ BOOST_AUTO_TEST_CASE( PowerDetectionWithProjectOverride )
         }
     }
 
-    BOOST_CHECK_MESSAGE( foundPower,
-                         "gnd-1.sym without net= attribute should still be detected as power "
-                         "symbol when builtin has net=GND:1" );
+    BOOST_CHECK_MESSAGE( foundPower, "gnd-1.sym without net= attribute should still be detected as power "
+                                     "symbol when builtin has net=GND:1" );
 }
 
 
@@ -2222,11 +2164,10 @@ BOOST_AUTO_TEST_CASE( PropertiesSearchPaths )
             continue;
 
         SCH_SYMBOL* sym = static_cast<SCH_SYMBOL*>( item );
-        int pinCount = static_cast<int>( sym->GetLibPins().size() );
+        int         pinCount = static_cast<int>( sym->GetLibPins().size() );
 
         BOOST_CHECK_MESSAGE( pinCount == 2,
-                             "Expected 2-pin symbol from extra-syms, got "
-                                     + std::to_string( pinCount ) );
+                             "Expected 2-pin symbol from extra-syms, got " + std::to_string( pinCount ) );
         return;
     }
 

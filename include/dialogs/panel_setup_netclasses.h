@@ -36,8 +36,7 @@ class NETCLASS;
 class PANEL_SETUP_NETCLASSES : public PANEL_SETUP_NETCLASSES_BASE
 {
 public:
-    PANEL_SETUP_NETCLASSES( wxWindow* aParentWindow, EDA_DRAW_FRAME* aFrame,
-                            std::shared_ptr<NET_SETTINGS> aSettings,
+    PANEL_SETUP_NETCLASSES( wxWindow* aParentWindow, EDA_DRAW_FRAME* aFrame, std::shared_ptr<NET_SETTINGS> aSettings,
                             const std::set<wxString>& aNetNames, bool isEEschema );
     ~PANEL_SETUP_NETCLASSES() override;
 
@@ -59,18 +58,17 @@ private:
     void OnMoveNetclassDownClick( wxCommandEvent& event ) override;
     void OnImportColorsClick( wxCommandEvent& event ) override;
     void OnSizeNetclassGrid( wxSizeEvent& event ) override;
-	void OnSizeAssignmentGrid( wxSizeEvent& event ) override;
+    void OnSizeAssignmentGrid( wxSizeEvent& event ) override;
     void OnAddAssignmentClick( wxCommandEvent& event ) override;
     void OnRemoveAssignmentClick( wxCommandEvent& event ) override;
-    void OnUpdateUI( wxUpdateUIEvent &event ) override;
+    void OnUpdateUI( wxUpdateUIEvent& event ) override;
     void OnNetclassGridCellChanging( wxGridEvent& event );
     void OnNetclassGridMouseEvent( wxMouseEvent& event );
     void OnNetclassAssignmentSort( wxGridEvent& event );
 
     void onUnitsChanged( wxCommandEvent& aEvent );
 
-    bool validateNetclassName( int aRow, const wxString& aName, bool focusFirst = true,
-                               bool aDeferError = false );
+    bool validateNetclassName( int aRow, const wxString& aName, bool focusFirst = true, bool aDeferError = false );
     bool validateNetclassClearance( int aRow );
 
     void rebuildNetclassDropdowns();
@@ -84,10 +82,10 @@ private:
     void setNetclassRowNullableEditors( int aRowId, bool aIsDefault );
 
 private:
-    EDA_DRAW_FRAME*                 m_frame;
-    bool                            m_isEEschema;
-    std::shared_ptr<NET_SETTINGS>   m_netSettings;
-    std::set<wxString>              m_netNames;
+    EDA_DRAW_FRAME*               m_frame;
+    bool                          m_isEEschema;
+    std::shared_ptr<NET_SETTINGS> m_netSettings;
+    std::set<wxString>            m_netNames;
 
     std::unique_ptr<UNITS_PROVIDER> m_schUnitsProvider;
     std::unique_ptr<UNITS_PROVIDER> m_pcbUnitsProvider;
@@ -95,16 +93,16 @@ private:
     std::map<wxString, std::shared_ptr<NETCLASS>> m_lastLoaded;
     int                                           m_lastCheckedTicker;
 
-    std::map<int, int>    m_originalColWidths;  // Map col-number : orig-col-width
-    bool                  m_netclassesDirty;    // The netclass drop-down menus need rebuilding
-    int                   m_hoveredCol;         // Column being hovered over, for tooltips
-    wxString              m_lastPattern;
+    std::map<int, int> m_originalColWidths; // Map col-number : orig-col-width
+    bool               m_netclassesDirty;   // The netclass drop-down menus need rebuilding
+    int                m_hoveredCol;        // Column being hovered over, for tooltips
+    wxString           m_lastPattern;
 
-    std::bitset<64>       m_shownColumns;
-    int                   m_lastNetclassGridWidth;
+    std::bitset<64> m_shownColumns;
+    int             m_lastNetclassGridWidth;
 
-    bool                  m_sortAsc;
-    int                   m_sortCol;
+    bool m_sortAsc;
+    int  m_sortCol;
 };
 
 #endif //PANEL_SETUP_NETCLASSES_H

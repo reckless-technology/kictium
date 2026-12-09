@@ -48,7 +48,11 @@ struct SYMBOL_CHANGE_INFO
 class DIALOG_CHANGE_SYMBOLS : public DIALOG_CHANGE_SYMBOLS_BASE
 {
 public:
-    enum class MODE { CHANGE = 0, UPDATE };
+    enum class MODE
+    {
+        CHANGE = 0,
+        UPDATE
+    };
 
     DIALOG_CHANGE_SYMBOLS( SCH_EDIT_FRAME* aParent, SCH_SYMBOL* aSymbol, MODE aMode = MODE::UPDATE );
     ~DIALOG_CHANGE_SYMBOLS() override;
@@ -68,25 +72,13 @@ protected:
     void onMatchByValue( wxCommandEvent& aEvent ) override;
     void onMatchById( wxCommandEvent& aEvent ) override;
 
-    void onSelectAll( wxCommandEvent& event [[maybe_unused]] ) override
-    {
-        selectAll( true );
-    }
+    void onSelectAll( wxCommandEvent& event [[maybe_unused]] ) override { selectAll( true ); }
 
-    void onSelectNone( wxCommandEvent& event [[maybe_unused]] ) override
-    {
-        selectAll( false );
-    }
+    void onSelectNone( wxCommandEvent& event [[maybe_unused]] ) override { selectAll( false ); }
 
-    void onCheckAll( wxCommandEvent& aEvent [[maybe_unused]] ) override
-    {
-        checkAll( true );
-    }
+    void onCheckAll( wxCommandEvent& aEvent [[maybe_unused]] ) override { checkAll( true ); }
 
-    void onUncheckAll( wxCommandEvent& aEvent [[maybe_unused]] ) override
-    {
-        checkAll( false );
-    }
+    void onUncheckAll( wxCommandEvent& aEvent [[maybe_unused]] ) override { checkAll( false ); }
 
     /// Select or deselect all fields in the listbox widget.
     void selectAll( bool aSelect );
@@ -94,9 +86,9 @@ protected:
 
     void updateFieldsList();
 
-    bool isMatch( SCH_SYMBOL* aSymbol, SCH_SHEET_PATH* aInstance );
-    int processMatchingSymbols( SCH_COMMIT* aCommit );
-    int processSymbols( SCH_COMMIT* aCommit, const std::map<SCH_SYMBOL*, SYMBOL_CHANGE_INFO>& aSymbols );
+    bool     isMatch( SCH_SYMBOL* aSymbol, SCH_SHEET_PATH* aInstance );
+    int      processMatchingSymbols( SCH_COMMIT* aCommit );
+    int      processSymbols( SCH_COMMIT* aCommit, const std::map<SCH_SYMBOL*, SYMBOL_CHANGE_INFO>& aSymbols );
     wxString getSymbolReferences( SCH_SYMBOL& aSymbol, const LIB_ID& aNewId,
                                   const wxString* aOldLibLinkName = nullptr );
 
@@ -105,8 +97,8 @@ private:
     MODE        m_mode;
 
     /// Set of field names that should have values updated.
-    std::set<wxString>       m_updateFields;
+    std::set<wxString> m_updateFields;
 
     /// Index in the list control for each mandatory FIELD_T type
-    std::map<FIELD_T, int>   m_mandatoryFieldListIndexes;
+    std::map<FIELD_T, int> m_mandatoryFieldListIndexes;
 };

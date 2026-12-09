@@ -42,9 +42,9 @@
 #include <wx/utils.h>
 
 
-static const char* TEST_AUTHOR_NAME  = "Test Author";
+static const char* TEST_AUTHOR_NAME = "Test Author";
 static const char* TEST_AUTHOR_EMAIL = "test@kicad.example";
-static const char* TEST_COMMIT_MSG   = "Initial test commit";
+static const char* TEST_COMMIT_MSG = "Initial test commit";
 
 
 /**
@@ -86,15 +86,10 @@ BOOST_AUTO_TEST_CASE( VcsIdentifierFormatting )
     };
 
     const std::vector<TestCase> cases = {
-        { "@{vcsidentifier()}", 40 },
-        { "@{vcsidentifier(40)}", 40 },
-        { "@{vcsidentifier(7)}", 7 },
-        { "@{vcsidentifier(8)}", 8 },
-        { "@{vcsidentifier(12)}", 12 },
-        { "@{vcsidentifier(4)}", 4 },
+        { "@{vcsidentifier()}", 40 },          { "@{vcsidentifier(40)}", 40 },          { "@{vcsidentifier(7)}", 7 },
+        { "@{vcsidentifier(8)}", 8 },          { "@{vcsidentifier(12)}", 12 },          { "@{vcsidentifier(4)}", 4 },
 
-        { "@{vcsfileidentifier(\".\")}", 40 },
-        { "@{vcsfileidentifier(\".\", 8)}", 8 },
+        { "@{vcsfileidentifier(\".\")}", 40 }, { "@{vcsfileidentifier(\".\", 8)}", 8 },
     };
 
     std::regex hexPattern( "^[0-9a-f]+$" );
@@ -103,9 +98,8 @@ BOOST_AUTO_TEST_CASE( VcsIdentifierFormatting )
     {
         auto result = evaluator.Evaluate( wxString::FromUTF8( testCase.expression ) );
 
-        BOOST_CHECK_MESSAGE( !evaluator.HasErrors(),
-                             "Error in expression: " + testCase.expression + " Errors: "
-                                     + evaluator.GetErrorSummary().ToStdString() );
+        BOOST_CHECK_MESSAGE( !evaluator.HasErrors(), "Error in expression: " + testCase.expression + " Errors: "
+                                                             + evaluator.GetErrorSummary().ToStdString() );
 
         BOOST_CHECK_EQUAL( result.Length(), testCase.expectedLength );
         BOOST_CHECK( std::regex_match( result.ToStdString(), hexPattern ) );
@@ -204,15 +198,10 @@ BOOST_AUTO_TEST_CASE( VcsLabelsAndDistance )
     EXPRESSION_EVALUATOR evaluator;
 
     const std::vector<std::string> cases = {
-        "@{vcsnearestlabel()}",
-        "@{vcsnearestlabel(\"\")}",
-        "@{vcsnearestlabel(\"v*\")}",
-        "@{vcsnearestlabel(\"\", 0)}",
-        "@{vcsnearestlabel(\"\", 1)}",
+        "@{vcsnearestlabel()}",        "@{vcsnearestlabel(\"\")}",    "@{vcsnearestlabel(\"v*\")}",
+        "@{vcsnearestlabel(\"\", 0)}", "@{vcsnearestlabel(\"\", 1)}",
 
-        "@{vcslabeldistance()}",
-        "@{vcslabeldistance(\"v*\")}",
-        "@{vcslabeldistance(\"\", 1)}",
+        "@{vcslabeldistance()}",       "@{vcslabeldistance(\"v*\")}", "@{vcslabeldistance(\"\", 1)}",
     };
 
     std::regex numberPattern( "^[0-9]+$" );
@@ -255,13 +244,11 @@ BOOST_AUTO_TEST_CASE( VcsCommitDate )
     {
         auto result = evaluator.Evaluate( wxString::FromUTF8( testCase.expression ) );
 
-        BOOST_CHECK_MESSAGE( !evaluator.HasErrors(),
-                             "Error in expression: " + testCase.expression + " Errors: "
-                                     + evaluator.GetErrorSummary().ToStdString() );
+        BOOST_CHECK_MESSAGE( !evaluator.HasErrors(), "Error in expression: " + testCase.expression + " Errors: "
+                                                             + evaluator.GetErrorSummary().ToStdString() );
 
         BOOST_CHECK_MESSAGE( std::regex_match( result.ToStdString(), testCase.pattern ),
-                             "Bad date format for " + testCase.expression + ": "
-                                     + result.ToStdString() );
+                             "Bad date format for " + testCase.expression + ": " + result.ToStdString() );
     }
 }
 
@@ -405,8 +392,7 @@ BOOST_AUTO_TEST_CASE( VcsContextPathSetByLoadProject )
 
     // Drop a minimal .kicad_pro inside the git fixture so SETTINGS_MANAGER has something
     // real to load. The content does not matter for VCS resolution.
-    wxString projectFile = tempDir() + wxFileName::GetPathSeparator()
-                           + wxT( "issue23959.kicad_pro" );
+    wxString projectFile = tempDir() + wxFileName::GetPathSeparator() + wxT( "issue23959.kicad_pro" );
 
     {
         std::ofstream f( projectFile.ToStdString() );

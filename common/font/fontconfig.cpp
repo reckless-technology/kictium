@@ -40,7 +40,7 @@ using namespace fontconfig;
 static FONTCONFIG* g_config = nullptr;
 static bool        g_fcInitSuccess = false;
 
-REPORTER* FONTCONFIG::s_reporter = nullptr;
+REPORTER*         FONTCONFIG::s_reporter = nullptr;
 static std::mutex g_fontConfigMutex;
 
 /**
@@ -58,9 +58,7 @@ wxString FONTCONFIG::Version()
 }
 
 
-FONTCONFIG::FONTCONFIG()
-{
-};
+FONTCONFIG::FONTCONFIG() {};
 
 
 void fontconfig::FONTCONFIG::SetReporter( REPORTER* aReporter )
@@ -95,8 +93,7 @@ static void bootstrapFc()
         g_fcInitSuccess = true;
 #if defined( _MSC_VER )
     }
-    __except( GetExceptionCode() == STATUS_IN_PAGE_ERROR ? EXCEPTION_EXECUTE_HANDLER
-                                                         : EXCEPTION_CONTINUE_SEARCH )
+    __except( GetExceptionCode() == STATUS_IN_PAGE_ERROR ? EXCEPTION_EXECUTE_HANDLER : EXCEPTION_CONTINUE_SEARCH )
     {
         g_fcInitSuccess = false;
 
@@ -179,7 +176,7 @@ std::string FONTCONFIG::getFcString( FONTCONFIG_PAT& aPat, const char* aObj, int
 }
 
 
-void FONTCONFIG::getAllFamilyStrings( FONTCONFIG_PAT& aPat,
+void FONTCONFIG::getAllFamilyStrings( FONTCONFIG_PAT&                               aPat,
                                       std::unordered_map<std::string, std::string>& aFamStringMap )
 {
     std::string famLang;
@@ -225,9 +222,8 @@ std::string FONTCONFIG::getFamilyStringByLang( FONTCONFIG_PAT& aPat, const wxStr
 }
 
 
-FONTCONFIG::FF_RESULT FONTCONFIG::FindFont( const wxString& aFontName, wxString& aFontFile,
-                                            int& aFaceIndex, bool aBold, bool aItalic,
-                                            const std::vector<wxString>* aEmbeddedFiles )
+FONTCONFIG::FF_RESULT FONTCONFIG::FindFont( const wxString& aFontName, wxString& aFontFile, int& aFaceIndex, bool aBold,
+                                            bool aItalic, const std::vector<wxString>* aEmbeddedFiles )
 {
     FF_RESULT retval = FF_RESULT::FF_ERROR;
 
@@ -236,11 +232,10 @@ FONTCONFIG::FF_RESULT FONTCONFIG::FindFont( const wxString& aFontName, wxString&
 
     // If the original font name contains any of these, then it is bold, regardless
     // of whether we are looking for bold or not
-    if( aFontName.Lower().Contains( wxS( "bold" ) )       // also catches ultrabold
+    if( aFontName.Lower().Contains( wxS( "bold" ) ) // also catches ultrabold
         || aFontName.Lower().Contains( wxS( "heavy" ) )
-        || aFontName.Lower().Contains( wxS( "black" ) )   // also catches extrablack
-        || aFontName.Lower().Contains( wxS( "thick" ) )
-        || aFontName.Lower().Contains( wxS( "dark" ) ) )
+        || aFontName.Lower().Contains( wxS( "black" ) ) // also catches extrablack
+        || aFontName.Lower().Contains( wxS( "thick" ) ) || aFontName.Lower().Contains( wxS( "dark" ) ) )
     {
         aBold = true;
     }
@@ -313,36 +308,32 @@ FONTCONFIG::FF_RESULT FONTCONFIG::FindFont( const wxString& aFontName, wxString&
                     }
                 }
 
-                bool has_bold = false;
-                bool has_ital = false;
+                bool     has_bold = false;
+                bool     has_ital = false;
                 wxString lower_style = styleStr.Lower();
 
                 if( lower_style.Contains( wxS( "thin" ) )
-                         || lower_style.Contains( wxS( "light" ) )   // catches ultra & extra light
-                         || lower_style.Contains( wxS( "regular" ) )
-                         || lower_style.Contains( wxS( "roman" ) )
-                         || lower_style.Contains( wxS( "book" ) ) )
+                    || lower_style.Contains( wxS( "light" ) ) // catches ultra & extra light
+                    || lower_style.Contains( wxS( "regular" ) ) || lower_style.Contains( wxS( "roman" ) )
+                    || lower_style.Contains( wxS( "book" ) ) )
                 {
                     has_bold = false;
                 }
-                else if( lower_style.Contains( wxS( "medium" ) )
-                         || lower_style.Contains( wxS( "semibold" ) )
+                else if( lower_style.Contains( wxS( "medium" ) ) || lower_style.Contains( wxS( "semibold" ) )
                          || lower_style.Contains( wxS( "demibold" ) ) )
                 {
                     has_bold = aBold;
                 }
-                else if( lower_style.Contains( wxS( "bold" ) )       // also catches ultrabold
+                else if( lower_style.Contains( wxS( "bold" ) ) // also catches ultrabold
                          || lower_style.Contains( wxS( "heavy" ) )
-                         || lower_style.Contains( wxS( "black" ) )   // also catches extrablack
-                         || lower_style.Contains( wxS( "thick" ) )
-                         || lower_style.Contains( wxS( "dark" ) ) )
+                         || lower_style.Contains( wxS( "black" ) ) // also catches extrablack
+                         || lower_style.Contains( wxS( "thick" ) ) || lower_style.Contains( wxS( "dark" ) ) )
                 {
                     has_bold = true;
                 }
 
-                if( lower_style.Contains( wxS( "italic" ) )
-                        || lower_style.Contains( wxS( "oblique" ) )
-                        || lower_style.Contains( wxS( "slant" ) ) )
+                if( lower_style.Contains( wxS( "italic" ) ) || lower_style.Contains( wxS( "oblique" ) )
+                    || lower_style.Contains( wxS( "slant" ) ) )
                 {
                     has_ital = true;
                 }
@@ -396,9 +387,8 @@ FONTCONFIG::FF_RESULT FONTCONFIG::FindFont( const wxString& aFontName, wxString&
         }
         else if( s_reporter )
         {
-            s_reporter->Report( wxString::Format( _( "Font '%s' not found; substituting '%s'." ),
-                                                  qualifiedFontName,
-                                                  fontName ) );
+            s_reporter->Report(
+                    wxString::Format( _( "Font '%s' not found; substituting '%s'." ), qualifiedFontName, fontName ) );
         }
     }
 
@@ -467,31 +457,32 @@ void FONTCONFIG::ListFonts( std::vector<std::string>& aFonts, const std::string&
                     // Symbol fonts (Wingdings, etc.) have no language
                     langSupported = true;
                 }
-                else while( langStr )
-                {
-                    wxString langWxStr( reinterpret_cast<char *>( langStr ) );
-
-                    if( availableLanguages.find( langWxStr ) == availableLanguages.end() )
+                else
+                    while( langStr )
                     {
-                        const wxLanguageInfo* langInfo = wxLocale::FindLanguageInfo( langWxStr );
-                        bool  available = langInfo && wxLocale::IsAvailable( langInfo->Language );
+                        wxString langWxStr( reinterpret_cast<char*>( langStr ) );
 
-                        availableLanguages[ langWxStr ] = available;
-                    }
+                        if( availableLanguages.find( langWxStr ) == availableLanguages.end() )
+                        {
+                            const wxLanguageInfo* langInfo = wxLocale::FindLanguageInfo( langWxStr );
+                            bool                  available = langInfo && wxLocale::IsAvailable( langInfo->Language );
 
-                    if( availableLanguages[ langWxStr ] )
-                    {
-                        langSupported = true;
-                        break;
-                    }
-                    else
-                    {
-                        wxLogTrace( traceFonts, wxS( "Font '%s' language '%s' not supported by OS." ),
-                                    theFamily, langWxStr );
-                    }
+                            availableLanguages[langWxStr] = available;
+                        }
 
-                    langStr = FcStrListNext( langStrList );
-                }
+                        if( availableLanguages[langWxStr] )
+                        {
+                            langSupported = true;
+                            break;
+                        }
+                        else
+                        {
+                            wxLogTrace( traceFonts, wxS( "Font '%s' language '%s' not supported by OS." ), theFamily,
+                                        langWxStr );
+                        }
+
+                        langStr = FcStrListNext( langStrList );
+                    }
 
                 FcStrListDone( langStrList );
                 FcStrSetDestroy( langStrSet );
@@ -500,8 +491,8 @@ void FONTCONFIG::ListFonts( std::vector<std::string>& aFonts, const std::string&
                     continue;
 #endif
 
-                std::string theFile( reinterpret_cast<char *>( file ) );
-                std::string theStyle( reinterpret_cast<char *>( style ) );
+                std::string theFile( reinterpret_cast<char*>( file ) );
+                std::string theStyle( reinterpret_cast<char*>( style ) );
                 FONTINFO    fontInfo( std::move( theFile ), std::move( theStyle ), theFamily );
 
                 if( theFamily.length() > 0 && theFamily.front() == '.' )

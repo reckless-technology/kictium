@@ -53,9 +53,8 @@ static wxString buildDialogFields( LIB_SYMBOL& aSymbol, std::vector<SCH_FIELD>& 
     wxString modelParams;
     wxString pinMap;
 
-    BOOST_REQUIRE( SIM_MODEL::InferSimModel( aSymbol, &aFields, false, 0,
-                                             SIM_VALUE_GRAMMAR::NOTATION::SI, &deviceType, &modelType,
-                                             &modelParams, &pinMap ) );
+    BOOST_REQUIRE( SIM_MODEL::InferSimModel( aSymbol, &aFields, false, 0, SIM_VALUE_GRAMMAR::NOTATION::SI, &deviceType,
+                                             &modelType, &modelParams, &pinMap ) );
 
     SetFieldValue( aFields, SIM_DEVICE_FIELD, deviceType.ToStdString() );
 

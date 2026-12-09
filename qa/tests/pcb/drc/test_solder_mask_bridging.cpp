@@ -35,8 +35,7 @@
 
 struct DRC_SOLDER_MASK_BRIDGING_TEST_FIXTURE
 {
-    DRC_SOLDER_MASK_BRIDGING_TEST_FIXTURE()
-    { }
+    DRC_SOLDER_MASK_BRIDGING_TEST_FIXTURE() {}
 
     SETTINGS_MANAGER       m_settingsManager;
     std::unique_ptr<BOARD> m_board;
@@ -53,11 +52,11 @@ BOOST_FIXTURE_TEST_CASE( DRCSolderMaskBridgingTest, DRC_SOLDER_MASK_BRIDGING_TES
     BOARD_DESIGN_SETTINGS& bds = m_board->GetDesignSettings();
 
     // Disable some DRC tests not useful in this testcase (and time consuming)
-    bds.m_DRCSeverities[ DRCE_LIB_FOOTPRINT_ISSUES ] = SEVERITY::RPT_SEVERITY_IGNORE;
-    bds.m_DRCSeverities[ DRCE_LIB_FOOTPRINT_MISMATCH ] = SEVERITY::RPT_SEVERITY_IGNORE;
-    bds.m_DRCSeverities[ DRCE_COPPER_SLIVER ] = SEVERITY::RPT_SEVERITY_IGNORE;
-    bds.m_DRCSeverities[ DRCE_STARVED_THERMAL ] = SEVERITY::RPT_SEVERITY_IGNORE;
-    bds.m_DRCSeverities[ DRCE_SILK_MASK_CLEARANCE ] = SEVERITY::RPT_SEVERITY_IGNORE;
+    bds.m_DRCSeverities[DRCE_LIB_FOOTPRINT_ISSUES] = SEVERITY::RPT_SEVERITY_IGNORE;
+    bds.m_DRCSeverities[DRCE_LIB_FOOTPRINT_MISMATCH] = SEVERITY::RPT_SEVERITY_IGNORE;
+    bds.m_DRCSeverities[DRCE_COPPER_SLIVER] = SEVERITY::RPT_SEVERITY_IGNORE;
+    bds.m_DRCSeverities[DRCE_STARVED_THERMAL] = SEVERITY::RPT_SEVERITY_IGNORE;
+    bds.m_DRCSeverities[DRCE_SILK_MASK_CLEARANCE] = SEVERITY::RPT_SEVERITY_IGNORE;
 
     bds.m_DRCEngine->SetViolationHandler(
             [&]( const std::shared_ptr<DRC_ITEM>& aItem, const VECTOR2I& aPos, int aLayer [[maybe_unused]],
@@ -77,7 +76,7 @@ BOOST_FIXTURE_TEST_CASE( DRCSolderMaskBridgingTest, DRC_SOLDER_MASK_BRIDGING_TES
 
     if( violations.size() == expected_err_cnt )
     {
-        BOOST_CHECK_EQUAL( 1, 1 );  // quiet "did not check any assertions" warning
+        BOOST_CHECK_EQUAL( 1, 1 ); // quiet "did not check any assertions" warning
         BOOST_TEST_MESSAGE( "DRC solder mask bridge test passed" );
     }
     else
@@ -117,30 +116,27 @@ BOOST_FIXTURE_TEST_CASE( DRCSolderMaskBridgeDeterminismTest, DRC_SOLDER_MASK_BRI
                     return;
 
                 sig.push_back( wxString::Format( "%d,%d,%d,%s,%s,%s", aLayer, aPos.x, aPos.y,
-                                                 aItem->GetMainItemID().AsString(),
-                                                 aItem->GetAuxItemID().AsString(),
+                                                 aItem->GetMainItemID().AsString(), aItem->GetAuxItemID().AsString(),
                                                  aItem->GetAuxItem2ID().AsString() ) );
 
                 // Mirror of the provider's reporting order: layer, then the UUIDs of the
                 // participating items.  Only the populated ids are sorted, so the unused third slot
                 // of a two-item violation stays trailing exactly as the provider leaves it.
-                std::array<KIID, 3> ids = { aItem->GetMainItemID(), aItem->GetAuxItemID(),
-                                            aItem->GetAuxItem2ID() };
+                std::array<KIID, 3> ids = { aItem->GetMainItemID(), aItem->GetAuxItemID(), aItem->GetAuxItem2ID() };
 
                 std::sort( ids.begin(), ids.end() - ( ids[2] == niluuid ? 1 : 0 ) );
 
                 emissionKeys.push_back( { aLayer, ids } );
             } );
 
-    auto runDrc =
-            [&]() -> std::vector<wxString>
-            {
-                KI_TEST::FillZones( m_board.get() );
-                sig.clear();
-                emissionKeys.clear();
-                bds.m_DRCEngine->RunTests( EDA_UNITS::MM, true, false );
-                return sig;
-            };
+    auto runDrc = [&]() -> std::vector<wxString>
+    {
+        KI_TEST::FillZones( m_board.get() );
+        sig.clear();
+        emissionKeys.clear();
+        bds.m_DRCEngine->RunTests( EDA_UNITS::MM, true, false );
+        return sig;
+    };
 
     std::vector<wxString> ref = runDrc();
 
@@ -171,9 +167,8 @@ BOOST_FIXTURE_TEST_CASE( DRCSolderMaskBridgeDeterminismTest, DRC_SOLDER_MASK_BRI
     {
         std::vector<wxString> cur = runDrc();
 
-        BOOST_CHECK_MESSAGE( cur == ref,
-                             wxString::Format( "solder_mask_bridge report differs on run %d "
-                                               "(%zu vs %zu violations)",
-                                               run, cur.size(), ref.size() ) );
+        BOOST_CHECK_MESSAGE( cur == ref, wxString::Format( "solder_mask_bridge report differs on run %d "
+                                                           "(%zu vs %zu violations)",
+                                                           run, cur.size(), ref.size() ) );
     }
 }

@@ -41,12 +41,12 @@ public:
 
     static void AnnounceToPrimary( FRAME_T aFrameType );
 
-    static void RegisterPeer( FRAME_T aFrameType, const std::string&  aSocketPath );
+    static void RegisterPeer( FRAME_T aFrameType, const std::string& aSocketPath );
 
     static bool IsOnStandardSocketPath();
 
 private:
-    static std::mutex  s_mutex;
+    static std::mutex                     s_mutex;
     static std::map<FRAME_T, std::string> s_peers;
 };
 

@@ -125,10 +125,7 @@ private:
     /**
      * Timer expiry callback in the UI thread.
      */
-    void onTimerExpiry( wxTimerEvent& aEvent [[maybe_unused]] )
-    {
-        acceptPendingProposal();
-    }
+    void onTimerExpiry( wxTimerEvent& aEvent [[maybe_unused]] ) { acceptPendingProposal(); }
 
     void acceptPendingProposal()
     {
@@ -184,8 +181,7 @@ CONSTRUCTION_MANAGER::CONSTRUCTION_MANAGER( CONSTRUCTION_VIEW_HANDLER& aHelper )
         m_involvedItems(),
         m_batchesMutex()
 {
-    const std::chrono::milliseconds acceptanceTimeout(
-            ADVANCED_CFG::GetCfg().m_ExtensionSnapTimeoutMs );
+    const std::chrono::milliseconds acceptanceTimeout( ADVANCED_CFG::GetCfg().m_ExtensionSnapTimeoutMs );
 
     m_activationHelper = std::make_unique<ACTIVATION_HELPER<std::unique_ptr<PENDING_BATCH>>>(
             acceptanceTimeout,
@@ -208,9 +204,8 @@ CONSTRUCTION_MANAGER::~CONSTRUCTION_MANAGER()
 /**
  * Construct a hash based on the sources of the items in the batch.
  */
-static std::size_t
-HashConstructionBatchSources( const CONSTRUCTION_MANAGER::CONSTRUCTION_ITEM_BATCH& aBatch,
-                              bool                                                 aIsPersistent )
+static std::size_t HashConstructionBatchSources( const CONSTRUCTION_MANAGER::CONSTRUCTION_ITEM_BATCH& aBatch,
+                                                 bool                                                 aIsPersistent )
 {
     std::size_t hash = hash_val( aIsPersistent );
 
@@ -222,8 +217,8 @@ HashConstructionBatchSources( const CONSTRUCTION_MANAGER::CONSTRUCTION_ITEM_BATC
 }
 
 
-void CONSTRUCTION_MANAGER::ProposeConstructionItems(
-        std::unique_ptr<CONSTRUCTION_ITEM_BATCH> aBatch, bool aIsPersistent )
+void CONSTRUCTION_MANAGER::ProposeConstructionItems( std::unique_ptr<CONSTRUCTION_ITEM_BATCH> aBatch,
+                                                     bool                                     aIsPersistent )
 {
     if( aBatch->empty() )
     {
@@ -232,8 +227,7 @@ void CONSTRUCTION_MANAGER::ProposeConstructionItems(
         return;
     }
 
-    auto pendingBatch =
-            std::make_unique<PENDING_BATCH>( PENDING_BATCH{ std::move( *aBatch ), aIsPersistent } );
+    auto pendingBatch = std::make_unique<PENDING_BATCH>( PENDING_BATCH{ std::move( *aBatch ), aIsPersistent } );
     const std::size_t hash = HashConstructionBatchSources( pendingBatch->Batch, aIsPersistent );
 
     // Immediate or not, propose the batch via the activation helper as this handles duplicates
@@ -325,8 +319,7 @@ void CONSTRUCTION_MANAGER::acceptConstructionItems( std::unique_ptr<PENDING_BATC
     KIGFX::CONSTRUCTION_GEOM& geom = m_viewHandler.GetViewItem();
     geom.ClearDrawables();
 
-    const auto addDrawables =
-            [&]( const std::vector<CONSTRUCTION_ITEM_BATCH>& aBatches, bool aIsPersistent )
+    const auto addDrawables = [&]( const std::vector<CONSTRUCTION_ITEM_BATCH>& aBatches, bool aIsPersistent )
     {
         for( const CONSTRUCTION_ITEM_BATCH& batch : aBatches )
         {
@@ -362,8 +355,7 @@ bool CONSTRUCTION_MANAGER::InvolvesAllGivenRealItems( const std::vector<EDA_ITEM
 }
 
 
-void CONSTRUCTION_MANAGER::GetConstructionItems(
-        std::vector<CONSTRUCTION_ITEM_BATCH>& aToExtend ) const
+void CONSTRUCTION_MANAGER::GetConstructionItems( std::vector<CONSTRUCTION_ITEM_BATCH>& aToExtend ) const
 {
     std::lock_guard<std::mutex> lock( m_batchesMutex );
     if( m_persistentConstructionBatch )
@@ -397,7 +389,8 @@ bool CONSTRUCTION_MANAGER::HasActiveConstruction() const
 
 
 SNAP_LINE_MANAGER::SNAP_LINE_MANAGER( CONSTRUCTION_VIEW_HANDLER& aViewHandler ) :
-        m_viewHandler( aViewHandler ), m_snapManager( static_cast<SNAP_MANAGER*>( &aViewHandler ) )
+        m_viewHandler( aViewHandler ),
+        m_snapManager( static_cast<SNAP_MANAGER*>( &aViewHandler ) )
 {
     wxASSERT( m_snapManager );
     SetDirections( { VECTOR2I( 1, 0 ), VECTOR2I( 0, 1 ) } );
@@ -430,8 +423,7 @@ static VECTOR2I normalizeDirection( const VECTOR2I& aDir )
 }
 
 
-static std::optional<int> findDirectionIndex( const std::vector<VECTOR2I>& aDirections,
-                                              const VECTOR2I&               aDelta )
+static std::optional<int> findDirectionIndex( const std::vector<VECTOR2I>& aDirections, const VECTOR2I& aDelta )
 {
     VECTOR2I normalized = normalizeDirection( aDelta );
 
@@ -460,8 +452,7 @@ void SNAP_LINE_MANAGER::SetDirections( const std::vector<VECTOR2I>& aDirections 
         if( normalized.x == 0 && normalized.y == 0 )
             continue;
 
-        if( std::find( uniqueDirections.begin(), uniqueDirections.end(), normalized )
-                == uniqueDirections.end() )
+        if( std::find( uniqueDirections.begin(), uniqueDirections.end(), normalized ) == uniqueDirections.end() )
         {
             uniqueDirections.push_back( normalized );
         }
@@ -559,14 +550,12 @@ void SNAP_LINE_MANAGER::SetSnappedAnchor( const VECTOR2I& aAnchorPos )
 }
 
 
-OPT_VECTOR2I SNAP_LINE_MANAGER::GetNearestSnapLinePoint( const VECTOR2I&    aCursor,
-                                                        const VECTOR2I&    aNearestGrid,
-                                                        std::optional<int> aDistToNearest,
-                                                        int                aSnapRange,
-                                                        const VECTOR2D&    aGridSize,
-                                                        const VECTOR2I&    aGridOrigin ) const
+OPT_VECTOR2I SNAP_LINE_MANAGER::GetNearestSnapLinePoint( const VECTOR2I& aCursor, const VECTOR2I& aNearestGrid,
+                                                         std::optional<int> aDistToNearest, int aSnapRange,
+                                                         const VECTOR2D& aGridSize, const VECTOR2I& aGridOrigin ) const
 {
-    wxLogTrace( traceSnap, "GetNearestSnapLinePoint: cursor=(%d, %d), nearestGrid=(%d, %d), distToNearest=%s, snapRange=%d",
+    wxLogTrace( traceSnap,
+                "GetNearestSnapLinePoint: cursor=(%d, %d), nearestGrid=(%d, %d), distToNearest=%s, snapRange=%d",
                 aCursor.x, aCursor.y, aNearestGrid.x, aNearestGrid.y,
                 aDistToNearest ? wxString::Format( "%d", *aDistToNearest ) : wxString( "none" ), aSnapRange );
 
@@ -591,21 +580,21 @@ OPT_VECTOR2I SNAP_LINE_MANAGER::GetNearestSnapLinePoint( const VECTOR2I&    aCur
     const int       escapeRange = 2 * aSnapRange;
     const EDA_ANGLE longRangeEscapeAngle( 4, DEGREES_T );
 
-    wxLogTrace( traceSnap, "  escapeRange=%d, longRangeEscapeAngle=%.1f deg",
-                escapeRange, longRangeEscapeAngle.AsDegrees() );
+    wxLogTrace( traceSnap, "  escapeRange=%d, longRangeEscapeAngle=%.1f deg", escapeRange,
+                longRangeEscapeAngle.AsDegrees() );
 
     const VECTOR2D origin( *m_snapLineOrigin );
     const VECTOR2D cursor( aCursor );
     const VECTOR2D delta = cursor - origin;
 
-    double                        bestPerpDistance = std::numeric_limits<double>::max();
-    std::optional<VECTOR2I>       bestSnapPoint;
+    double                  bestPerpDistance = std::numeric_limits<double>::max();
+    std::optional<VECTOR2I> bestSnapPoint;
 
     for( size_t ii = 0; ii < m_directions.size(); ++ii )
     {
         const VECTOR2I& direction = m_directions[ii];
-        VECTOR2D dirVector( direction );
-        double   dirLength = dirVector.EuclideanNorm();
+        VECTOR2D        dirVector( direction );
+        double          dirLength = dirVector.EuclideanNorm();
 
         if( dirLength == 0.0 )
         {
@@ -615,13 +604,13 @@ OPT_VECTOR2I SNAP_LINE_MANAGER::GetNearestSnapLinePoint( const VECTOR2I&    aCur
 
         VECTOR2D dirUnit = dirVector / dirLength;
 
-        double    distanceAlong = delta.Dot( dirUnit );
-        VECTOR2D  projection = origin + dirUnit * distanceAlong;
-        VECTOR2D  offset = delta - dirUnit * distanceAlong;
-        double    perpDistance = offset.EuclideanNorm();
+        double   distanceAlong = delta.Dot( dirUnit );
+        VECTOR2D projection = origin + dirUnit * distanceAlong;
+        VECTOR2D offset = delta - dirUnit * distanceAlong;
+        double   perpDistance = offset.EuclideanNorm();
 
-        wxLogTrace( traceSnap, "    Direction %zu: dir=(%d, %d), perpDist=%.1f, distAlong=%.1f",
-                    ii, direction.x, direction.y, perpDistance, distanceAlong );
+        wxLogTrace( traceSnap, "    Direction %zu: dir=(%d, %d), perpDist=%.1f, distAlong=%.1f", ii, direction.x,
+                    direction.y, perpDistance, distanceAlong );
 
         if( perpDistance > aSnapRange )
         {
@@ -664,16 +653,16 @@ OPT_VECTOR2I SNAP_LINE_MANAGER::GetNearestSnapLinePoint( const VECTOR2I&    aCur
                 // Vertical line: keep origin X, snap Y to grid
                 snapPoint.x = origin.x;
                 snapPoint.y = aNearestGrid.y;
-                wxLogTrace( traceSnap, "      Vertical line: snapping to grid Y, snapPoint=(%.1f, %.1f)",
-                            snapPoint.x, snapPoint.y );
+                wxLogTrace( traceSnap, "      Vertical line: snapping to grid Y, snapPoint=(%.1f, %.1f)", snapPoint.x,
+                            snapPoint.y );
             }
             else if( direction.y == 0 && direction.x != 0 )
             {
                 // Horizontal line: snap X to grid, keep origin Y
                 snapPoint.x = aNearestGrid.x;
                 snapPoint.y = origin.y;
-                wxLogTrace( traceSnap, "      Horizontal line: snapping to grid X, snapPoint=(%.1f, %.1f)",
-                            snapPoint.x, snapPoint.y );
+                wxLogTrace( traceSnap, "      Horizontal line: snapping to grid X, snapPoint=(%.1f, %.1f)", snapPoint.x,
+                            snapPoint.y );
             }
             else
             {
@@ -689,8 +678,8 @@ OPT_VECTOR2I SNAP_LINE_MANAGER::GetNearestSnapLinePoint( const VECTOR2I&    aCur
                 {
                     for( int dy = -1; dy <= 1; ++dy )
                     {
-                        double gridX = std::round( relProjection.x / aGridSize.x ) * aGridSize.x + dx * aGridSize.x;
-                        double gridY = std::round( relProjection.y / aGridSize.y ) * aGridSize.y + dy * aGridSize.y;
+                        double   gridX = std::round( relProjection.x / aGridSize.x ) * aGridSize.x + dx * aGridSize.x;
+                        double   gridY = std::round( relProjection.y / aGridSize.y ) * aGridSize.y + dy * aGridSize.y;
                         VECTOR2D gridPt( gridX + gridOriginD.x, gridY + gridOriginD.y );
 
                         // Calculate perpendicular distance from grid point to construction line
@@ -707,7 +696,7 @@ OPT_VECTOR2I SNAP_LINE_MANAGER::GetNearestSnapLinePoint( const VECTOR2I&    aCur
 
                         if( score < bestGridScore )
                         {
-                        bestGridScore = score;
+                            bestGridScore = score;
                             bestGridPoint = gridPt;
                         }
                     }
@@ -727,13 +716,13 @@ OPT_VECTOR2I SNAP_LINE_MANAGER::GetNearestSnapLinePoint( const VECTOR2I&    aCur
         {
             bestPerpDistance = perpDistance;
             bestSnapPoint = KiROUND( snapPoint );
-            wxLogTrace( traceSnap, "      NEW BEST: perpDist=%.1f, snapPoint=(%d, %d)",
-                        bestPerpDistance, bestSnapPoint->x, bestSnapPoint->y );
+            wxLogTrace( traceSnap, "      NEW BEST: perpDist=%.1f, snapPoint=(%d, %d)", bestPerpDistance,
+                        bestSnapPoint->x, bestSnapPoint->y );
         }
         else
         {
-            wxLogTrace( traceSnap, "      Not updating (perpDist=%.1f >= bestPerp=%.1f)",
-                        perpDistance, bestPerpDistance );
+            wxLogTrace( traceSnap, "      Not updating (perpDist=%.1f >= bestPerp=%.1f)", perpDistance,
+                        bestPerpDistance );
         }
     }
 
@@ -749,8 +738,10 @@ OPT_VECTOR2I SNAP_LINE_MANAGER::GetNearestSnapLinePoint( const VECTOR2I&    aCur
 
 
 SNAP_MANAGER::SNAP_MANAGER( KIGFX::CONSTRUCTION_GEOM& aHelper ) :
-        CONSTRUCTION_VIEW_HANDLER( aHelper ), m_snapLineManager( *this ),
-        m_constructionManager( *this ), m_snapGuideColor( KIGFX::COLOR4D::WHITE ),
+        CONSTRUCTION_VIEW_HANDLER( aHelper ),
+        m_snapLineManager( *this ),
+        m_constructionManager( *this ),
+        m_snapGuideColor( KIGFX::COLOR4D::WHITE ),
         m_snapGuideHighlightColor( KIGFX::COLOR4D::WHITE )
 {
 }
@@ -760,11 +751,9 @@ void SNAP_MANAGER::updateView()
 {
     if( m_updateCallback )
     {
-        bool showAnything = m_constructionManager.HasActiveConstruction()
-                            || m_snapLineManager.HasCompleteSnapLine()
+        bool showAnything = m_constructionManager.HasActiveConstruction() || m_snapLineManager.HasCompleteSnapLine()
                             || GetViewItem().HasDimensionBrackets()
-                            || ( m_snapLineManager.GetSnapLineOrigin()
-                                 && !m_snapLineManager.GetDirections().empty() );
+                            || ( m_snapLineManager.GetSnapLineOrigin() && !m_snapLineManager.GetDirections().empty() );
 
         m_updateCallback( showAnything );
     }
@@ -794,13 +783,13 @@ void SNAP_MANAGER::UpdateSnapGuides()
 {
     std::vector<KIGFX::CONSTRUCTION_GEOM::SNAP_GUIDE> guides;
 
-    const OPT_VECTOR2I& origin = m_snapLineManager.GetSnapLineOrigin();
+    const OPT_VECTOR2I&          origin = m_snapLineManager.GetSnapLineOrigin();
     const std::vector<VECTOR2I>& directions = m_snapLineManager.GetDirections();
 
     if( origin && !directions.empty() )
     {
         const std::optional<int> activeDirection = m_snapLineManager.GetActiveDirection();
-        const int                 guideLength = 500000;
+        const int                guideLength = 500000;
 
         for( size_t ii = 0; ii < directions.size(); ++ii )
         {
@@ -841,15 +830,13 @@ void SNAP_LINE_MANAGER::notifyGuideChange()
 }
 
 
-std::vector<CONSTRUCTION_MANAGER::CONSTRUCTION_ITEM_BATCH>
-SNAP_MANAGER::GetConstructionItems() const
+std::vector<CONSTRUCTION_MANAGER::CONSTRUCTION_ITEM_BATCH> SNAP_MANAGER::GetConstructionItems() const
 {
     std::vector<CONSTRUCTION_MANAGER::CONSTRUCTION_ITEM_BATCH> batches;
 
     m_constructionManager.GetConstructionItems( batches );
 
-    if( const OPT_VECTOR2I& snapLineOrigin = m_snapLineManager.GetSnapLineOrigin();
-        snapLineOrigin.has_value() )
+    if( const OPT_VECTOR2I& snapLineOrigin = m_snapLineManager.GetSnapLineOrigin(); snapLineOrigin.has_value() )
     {
         CONSTRUCTION_MANAGER::CONSTRUCTION_ITEM_BATCH batch;
 

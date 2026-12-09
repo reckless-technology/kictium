@@ -38,8 +38,7 @@ namespace
 {
 struct ERC_REGRESSION_TEST_FIXTURE
 {
-    ERC_REGRESSION_TEST_FIXTURE()
-    { }
+    ERC_REGRESSION_TEST_FIXTURE() {}
 
     SETTINGS_MANAGER           m_settingsManager;
     std::unique_ptr<SCHEMATIC> m_schematic;
@@ -49,8 +48,8 @@ struct ERC_REGRESSION_TEST_FIXTURE
 
 BOOST_FIXTURE_TEST_CASE( ERCNoConnect, ERC_REGRESSION_TEST_FIXTURE )
 {
-    LOCALE_IO dummy;
-    auto& enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
+    LOCALE_IO        dummy;
+    auto&            enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
     SCOPED_SET_RESET restore( enabled, enabled );
 
     // Check for Errors related to no connect flag
@@ -77,7 +76,7 @@ BOOST_FIXTURE_TEST_CASE( ERCNoConnect, ERC_REGRESSION_TEST_FIXTURE )
             {
                 KI_TEST::LoadSchematic( m_settingsManager, test.first, m_schematic );
 
-                ERC_SETTINGS& settings = m_schematic->ErcSettings();
+                ERC_SETTINGS&                settings = m_schematic->ErcSettings();
                 SHEETLIST_ERC_ITEMS_PROVIDER errors( m_schematic.get() );
 
                 // Skip the "Modified symbol" warning
@@ -98,7 +97,7 @@ BOOST_FIXTURE_TEST_CASE( ERCNoConnect, ERC_REGRESSION_TEST_FIXTURE )
                 ERC_REPORT reportWriter( m_schematic.get(), EDA_UNITS::MM );
 
                 BOOST_CHECK_MESSAGE( errors.GetCount() == test.second,
-                                     "Expected " << test.second << " errors in " <<  test.first.ToStdString()
+                                     "Expected " << test.second << " errors in " << test.first.ToStdString()
                                                  << " but got " << errors.GetCount() << "\n"
                                                  << reportWriter.GetTextReport() );
             }
@@ -109,16 +108,20 @@ BOOST_FIXTURE_TEST_CASE( ERCNoConnect, ERC_REGRESSION_TEST_FIXTURE )
 
 BOOST_AUTO_TEST_CASE( ERCNoConnectFlagsUsePublishedNets )
 {
-    LOCALE_IO locale;
-    auto& enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
+    LOCALE_IO        locale;
+    auto&            enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
     SCOPED_SET_RESET restore( enabled, enabled );
 
-    const std::vector<wxString> fixtures = {
-        "NoConnectOnPin", "NoConnectOnLine", "NoConnectOnLineWithLabel",
-        "NoConnectOnLineWithGlobalLabel", "NoConnectOnLineWithHierarchicalLabel",
-        "NoConnectPinsConnectedByLine", "NoConnectPinsConnectedByLabel",
-        "issue24201/issue24201", "issue24201_label/issue24201", "NoConnectOnPin"
-    };
+    const std::vector<wxString> fixtures = { "NoConnectOnPin",
+                                             "NoConnectOnLine",
+                                             "NoConnectOnLineWithLabel",
+                                             "NoConnectOnLineWithGlobalLabel",
+                                             "NoConnectOnLineWithHierarchicalLabel",
+                                             "NoConnectPinsConnectedByLine",
+                                             "NoConnectPinsConnectedByLabel",
+                                             "issue24201/issue24201",
+                                             "issue24201_label/issue24201",
+                                             "NoConnectOnPin" };
 
     // The repeated NoConnectOnPin entry moves its flag off the pin to exercise the unconnected-flag check
     const size_t movedFlagVariant = fixtures.size() - 1;
@@ -130,7 +133,7 @@ BOOST_AUTO_TEST_CASE( ERCNoConnectFlagsUsePublishedNets )
         BOOST_TEST_CONTEXT( fixture.ToStdString() << " variant=" << variant )
         {
             enabled = false;
-            SETTINGS_MANAGER settings;
+            SETTINGS_MANAGER           settings;
             std::unique_ptr<SCHEMATIC> schematic;
             KI_TEST::LoadSchematic( settings, fixture, schematic );
 
@@ -167,7 +170,7 @@ BOOST_AUTO_TEST_CASE( ERCNoConnectFlagsUsePublishedNets )
             const auto collect = [&]()
             {
                 std::vector<DIAGNOSTIC> result;
-                std::set<SCH_SCREEN*> screens;
+                std::set<SCH_SCREEN*>   screens;
 
                 for( const SCH_SHEET_PATH& path : schematic->Hierarchy() )
                     screens.insert( path.LastScreen() );
@@ -178,7 +181,7 @@ BOOST_AUTO_TEST_CASE( ERCNoConnectFlagsUsePublishedNets )
 
                     for( SCH_ITEM* item : screen->Items().OfType( SCH_MARKER_T ) )
                     {
-                        auto* marker = static_cast<SCH_MARKER*>( item );
+                        auto*      marker = static_cast<SCH_MARKER*>( item );
                         const auto error = std::static_pointer_cast<ERC_ITEM>( marker->GetRCItem() );
                         BOOST_CHECK( marker->IsExcluded() );
                         BOOST_CHECK_EQUAL( marker->GetComment(), wxString( "Retained NC flag" ) );

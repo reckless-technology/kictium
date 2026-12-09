@@ -159,12 +159,10 @@ void DS_DATA_MODEL::SaveInString( std::vector<DS_DATA_ITEM*>& aItemsList, wxStri
 
 void DS_DATA_MODEL_IO::Format( DS_DATA_MODEL* aModel, std::vector<DS_DATA_ITEM*>& aItemsList ) const
 {
-    LOCALE_IO   toggle;     // switch on/off the locale "C" notation
+    LOCALE_IO toggle; // switch on/off the locale "C" notation
 
-    m_out->Print( "(kicad_wks (version %d) (generator %s) (generator_version %s)",
-                  SEXPR_WORKSHEET_FILE_VERSION,
-                  m_out->Quotew( aModel->GetGenerator() ).c_str(),
-                  m_out->Quotew( GetMajorMinorVersion() ).c_str() );
+    m_out->Print( "(kicad_wks (version %d) (generator %s) (generator_version %s)", SEXPR_WORKSHEET_FILE_VERSION,
+                  m_out->Quotew( aModel->GetGenerator() ).c_str(), m_out->Quotew( GetMajorMinorVersion() ).c_str() );
 
     for( DS_DATA_ITEM* item : aItemsList )
         Format( aModel, item );
@@ -177,48 +175,35 @@ void DS_DATA_MODEL_IO::Format( DS_DATA_MODEL* aModel, DS_DATA_ITEM* aItem ) cons
 {
     switch( aItem->GetType() )
     {
-    case DS_DATA_ITEM::DS_TEXT:
-        format( (DS_DATA_ITEM_TEXT*) aItem );
-        break;
+    case DS_DATA_ITEM::DS_TEXT: format( (DS_DATA_ITEM_TEXT*) aItem ); break;
 
     case DS_DATA_ITEM::DS_SEGMENT:
-    case DS_DATA_ITEM::DS_RECT:
-        format( aModel, aItem );
-        break;
+    case DS_DATA_ITEM::DS_RECT: format( aModel, aItem ); break;
 
-    case DS_DATA_ITEM::DS_POLYPOLYGON:
-        format( (DS_DATA_ITEM_POLYGONS*) aItem );
-        break;
+    case DS_DATA_ITEM::DS_POLYPOLYGON: format( (DS_DATA_ITEM_POLYGONS*) aItem ); break;
 
-    case DS_DATA_ITEM::DS_BITMAP:
-        format( (DS_DATA_ITEM_BITMAP*) aItem );
-        break;
+    case DS_DATA_ITEM::DS_BITMAP: format( (DS_DATA_ITEM_BITMAP*) aItem ); break;
 
-    default:
-        wxFAIL_MSG( wxT( "Cannot format item" ) );
+    default: wxFAIL_MSG( wxT( "Cannot format item" ) );
     }
 }
 
 
 void DS_DATA_MODEL_IO::Format( DS_DATA_MODEL* aSheet ) const
 {
-    LOCALE_IO   toggle;     // switch on/off the locale "C" notation
+    LOCALE_IO toggle; // switch on/off the locale "C" notation
 
-    m_out->Print( "(kicad_wks (version %d) (generator %s) (generator_version %s)",
-                  SEXPR_WORKSHEET_FILE_VERSION,
-                  m_out->Quotew( aSheet->GetGenerator() ).c_str(),
-                  m_out->Quotew( GetMajorMinorVersion() ).c_str() );
+    m_out->Print( "(kicad_wks (version %d) (generator %s) (generator_version %s)", SEXPR_WORKSHEET_FILE_VERSION,
+                  m_out->Quotew( aSheet->GetGenerator() ).c_str(), m_out->Quotew( GetMajorMinorVersion() ).c_str() );
 
     // Setup
 
     // Write default values:
     m_out->Print( "(setup" );
-    m_out->Print( "(textsize %s %s)",
-                  FormatDouble2Str( aSheet->m_DefaultTextSize.x ).c_str(),
+    m_out->Print( "(textsize %s %s)", FormatDouble2Str( aSheet->m_DefaultTextSize.x ).c_str(),
                   FormatDouble2Str( aSheet->m_DefaultTextSize.y ).c_str() );
     m_out->Print( "(linewidth %s)", FormatDouble2Str( aSheet->m_DefaultLineWidth ).c_str() );
-    m_out->Print( "(textlinewidth %s)",
-                  FormatDouble2Str( aSheet->m_DefaultTextThickness ).c_str() );
+    m_out->Print( "(textlinewidth %s)", FormatDouble2Str( aSheet->m_DefaultTextThickness ).c_str() );
 
     // Write margin values
     m_out->Print( "(left_margin %s)", FormatDouble2Str( aSheet->GetLeftMargin() ).c_str() );
@@ -255,8 +240,8 @@ void DS_DATA_MODEL_IO::format( DS_DATA_ITEM_TEXT* aItem ) const
     bool write_thickness = aItem->m_LineWidth != 0.0;
     bool write_face = aItem->m_Font && !aItem->m_Font->GetName().IsEmpty();
 
-    if( write_thickness || write_size || aItem->m_Bold || aItem->m_Italic
-        || write_face || aItem->m_TextColor != COLOR4D::UNSPECIFIED )
+    if( write_thickness || write_size || aItem->m_Bold || aItem->m_Italic || write_face
+        || aItem->m_TextColor != COLOR4D::UNSPECIFIED )
     {
         m_out->Print( "(font" );
 
@@ -268,8 +253,7 @@ void DS_DATA_MODEL_IO::format( DS_DATA_ITEM_TEXT* aItem ) const
 
         if( write_size )
         {
-            m_out->Print( "(size %s %s)",
-                          FormatDouble2Str( aItem->m_TextSize.x ).c_str(),
+            m_out->Print( "(size %s %s)", FormatDouble2Str( aItem->m_TextSize.x ).c_str(),
                           FormatDouble2Str( aItem->m_TextSize.y ).c_str() );
         }
 
@@ -281,10 +265,8 @@ void DS_DATA_MODEL_IO::format( DS_DATA_ITEM_TEXT* aItem ) const
 
         if( aItem->m_TextColor != COLOR4D::UNSPECIFIED )
         {
-            m_out->Print( "(color %d %d %d %s)",
-                          KiROUND( aItem->m_TextColor.r * 255.0 ),
-                          KiROUND( aItem->m_TextColor.g * 255.0 ),
-                          KiROUND( aItem->m_TextColor.b * 255.0 ),
+            m_out->Print( "(color %d %d %d %s)", KiROUND( aItem->m_TextColor.r * 255.0 ),
+                          KiROUND( aItem->m_TextColor.g * 255.0 ), KiROUND( aItem->m_TextColor.b * 255.0 ),
                           FormatDouble2Str( aItem->m_TextColor.a ).c_str() );
         }
 
@@ -316,7 +298,7 @@ void DS_DATA_MODEL_IO::format( DS_DATA_ITEM_TEXT* aItem ) const
         m_out->Print( "(maxlen %s)", FormatDouble2Str( aItem->m_BoundingBoxSize.x ).c_str() );
 
     if( aItem->m_BoundingBoxSize.y )
-        m_out->Print( "(maxheight %s)", FormatDouble2Str(aItem->m_BoundingBoxSize.y ).c_str() );
+        m_out->Print( "(maxheight %s)", FormatDouble2Str( aItem->m_BoundingBoxSize.y ).c_str() );
 
     formatRepeatParameters( aItem );
 
@@ -382,9 +364,7 @@ void DS_DATA_MODEL_IO::format( DS_DATA_ITEM_POLYGONS* aItem ) const
         while( ist <= iend )
         {
             VECTOR2D pos = aItem->m_Corners[ist++];
-            m_out->Print( "(xy %s %s)",
-                          FormatDouble2Str( pos.x ).c_str(),
-                          FormatDouble2Str( pos.y ).c_str() );
+            m_out->Print( "(xy %s %s)", FormatDouble2Str( pos.x ).c_str(), FormatDouble2Str( pos.y ).c_str() );
         }
 
         m_out->Print( ")" );
@@ -418,14 +398,13 @@ void DS_DATA_MODEL_IO::format( DS_DATA_ITEM_BITMAP* aItem ) const
 
     KICAD_FORMAT::FormatStreamData( *m_out, *stream.GetOutputStreamBuffer() );
 
-    m_out->Print( ")" );  // Closes bitmap token.
+    m_out->Print( ")" ); // Closes bitmap token.
 }
 
 
-void DS_DATA_MODEL_IO::formatCoordinate( const char * aToken, POINT_COORD & aCoord ) const
+void DS_DATA_MODEL_IO::formatCoordinate( const char* aToken, POINT_COORD& aCoord ) const
 {
-    m_out->Print( "(%s %s %s", aToken,
-                  FormatDouble2Str( aCoord.m_Pos.x ).c_str(),
+    m_out->Print( "(%s %s %s", aToken, FormatDouble2Str( aCoord.m_Pos.x ).c_str(),
                   FormatDouble2Str( aCoord.m_Pos.y ).c_str() );
 
     switch( aCoord.m_Anchor )

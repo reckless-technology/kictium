@@ -57,7 +57,8 @@
 
 #include "router_preview_item.h"
 
-namespace PNS {
+namespace PNS
+{
 
 // an ugly singleton for drawing debug items within the router context.
 // To be fixed sometime in the future.
@@ -219,7 +220,7 @@ const ITEM_SET ROUTER::QueryHoverItems( const VECTOR2I& aP, int aSlopRadius )
 
         opts.m_differentNetsOnly = false;
         opts.SetFixedClearanceOverride( aSlopRadius );
-        
+
         node->QueryColliding( &test, obs, opts );
 
         for( const OBSTACLE& obstacle : obs )
@@ -252,9 +253,10 @@ bool ROUTER::hasDiffPairMembers( const ITEM_SET& aItems ) const
 
             if( coupledNet )
             {
-                PNS_DBG( dbg(), Message, wxString::Format( wxT("found DP in itemset: %s/%s"),
-                GetInterface()->GetNetName( item->Net() ),
-                GetInterface()->GetNetName( coupledNet ) ) );
+                PNS_DBG( dbg(), Message,
+                         wxString::Format( wxT( "found DP in itemset: %s/%s" ),
+                                           GetInterface()->GetNetName( item->Net() ),
+                                           GetInterface()->GetNetName( coupledNet ) ) );
                 return true;
             }
         }
@@ -280,8 +282,9 @@ bool ROUTER::StartDragging( const VECTOR2I& aP, ITEM_SET aStartItems, int aDragM
 
     bool useMultidragger = aStartItems.Count( ITEM::SEGMENT_T | ITEM::ARC_T ) > 1;
 
-    PNS_DBG( dbg, Message, wxString::Format(wxT("start-drag items %d usemulti %d"),
-    aStartItems.Count( ITEM::SEGMENT_T | ITEM::ARC_T ), useMultidragger?1:0 ));
+    PNS_DBG( dbg, Message,
+             wxString::Format( wxT( "start-drag items %d usemulti %d" ),
+                               aStartItems.Count( ITEM::SEGMENT_T | ITEM::ARC_T ), useMultidragger ? 1 : 0 ) );
 
     // we use MULTI_DRAGGER also for differential pairs (with somewhat different optimization strategy)
     if( !useMultidragger && Settings().GetKeepDPCouplingWhenDragging() )
@@ -384,7 +387,7 @@ bool ROUTER::isStartingPointRoutable( const VECTOR2I& aWhere, ITEM* aStartItem, 
                 if( pad->GetAttribute() == PAD_ATTRIB::NPTH )
                     failureReason = _( "Cannot start routing from a non-plated hole." );
             }
-                break;
+            break;
 
             case PCB_ZONE_T:
             {
@@ -395,24 +398,20 @@ bool ROUTER::isStartingPointRoutable( const VECTOR2I& aWhere, ITEM* aStartItem, 
 
                 if( !zone->GetZoneName().IsEmpty() )
                 {
-                    failureReason = wxString::Format( _( "Rule area '%s' disallows tracks." ),
-                                                      zone->GetZoneName() );
+                    failureReason = wxString::Format( _( "Rule area '%s' disallows tracks." ), zone->GetZoneName() );
                 }
                 else
                 {
                     failureReason = _( "Rule area disallows tracks." );
                 }
             }
-                break;
+            break;
 
             case PCB_FIELD_T:
             case PCB_TEXT_T:
-            case PCB_TEXTBOX_T:
-                failureReason = _( "Cannot start routing from a text item." );
-                break;
+            case PCB_TEXTBOX_T: failureReason = _( "Cannot start routing from a text item." ); break;
 
-            default:
-                break;
+            default: break;
             }
         }
     }
@@ -446,7 +445,7 @@ bool ROUTER::isStartingPointRoutable( const VECTOR2I& aWhere, ITEM* aStartItem, 
 
             if( m_world->CheckColliding( &dummyStartLine, ITEM::ANY_T ) )
             {
-                ITEM_SET dummyStartSet( &dummyStartLine );
+                ITEM_SET          dummyStartSet( &dummyStartLine );
                 NODE::ITEM_VECTOR highlightedItems;
 
                 markViolations( m_world.get(), dummyStartSet, highlightedItems );
@@ -471,13 +470,12 @@ bool ROUTER::isStartingPointRoutable( const VECTOR2I& aWhere, ITEM* aStartItem, 
         DIFF_PAIR_PLACER  dpPlacer( this );
         wxString          errorMsg;
 
-        
+
         if( !dpPlacer.FindDpPrimitivePair( m_world.get(), startPoint, aStartItem, dpPair, &errorMsg ) )
         {
             SetFailureReason( errorMsg );
             return false;
         }
-
     }
 
     return true;
@@ -504,34 +502,23 @@ bool ROUTER::StartRouting( const VECTOR2I& aP, ITEM* aStartItem, int aLayer, con
 
     switch( m_mode )
     {
-    case PNS_MODE_ROUTE_SINGLE:
-        m_placer = std::make_unique<LINE_PLACER>( this );
-        break;
+    case PNS_MODE_ROUTE_SINGLE: m_placer = std::make_unique<LINE_PLACER>( this ); break;
 
-    case PNS_MODE_ROUTE_DIFF_PAIR:
-        m_placer = std::make_unique<DIFF_PAIR_PLACER>( this );
-        break;
+    case PNS_MODE_ROUTE_DIFF_PAIR: m_placer = std::make_unique<DIFF_PAIR_PLACER>( this ); break;
 
-    case PNS_MODE_TUNE_SINGLE:
-        m_placer = std::make_unique<MEANDER_PLACER>( this );
-        break;
+    case PNS_MODE_TUNE_SINGLE: m_placer = std::make_unique<MEANDER_PLACER>( this ); break;
 
-    case PNS_MODE_TUNE_DIFF_PAIR:
-        m_placer = std::make_unique<DP_MEANDER_PLACER>( this );
-        break;
+    case PNS_MODE_TUNE_DIFF_PAIR: m_placer = std::make_unique<DP_MEANDER_PLACER>( this ); break;
 
-    case PNS_MODE_TUNE_DIFF_PAIR_SKEW:
-        m_placer = std::make_unique<MEANDER_SKEW_PLACER>( this );
-        break;
+    case PNS_MODE_TUNE_DIFF_PAIR_SKEW: m_placer = std::make_unique<MEANDER_SKEW_PLACER>( this ); break;
 
     case PNS_MODE_SPREAD_TRACKS:
         m_placer = std::make_unique<TRACKS_SPREADER>( this );
-	// fixme: ugly cast
+        // fixme: ugly cast
         static_cast<TRACKS_SPREADER*>( m_placer.get() )->SetSpreadableItems( aAuxItems );
         break;
 
-    default:
-        return false;
+    default: return false;
     }
 
     m_placer->UpdateSizes( m_sizes );
@@ -581,15 +568,12 @@ bool ROUTER::Move( const VECTOR2I& aP, ITEM* endItem )
 
     switch( m_state )
     {
-    case ROUTE_TRACK:
-        return movePlacing( aP, endItem );
+    case ROUTE_TRACK: return movePlacing( aP, endItem );
 
     case DRAG_SEGMENT:
-    case DRAG_COMPONENT:
-        return moveDragging( aP, endItem );
+    case DRAG_COMPONENT: return moveDragging( aP, endItem );
 
-    default:
-        break;
+    default: break;
     }
 
     GetRuleResolver()->ClearTemporaryCaches();
@@ -661,9 +645,9 @@ bool ROUTER::Finish()
         return false;
 
     // Get our current line and position and nearest ratsnest to them if it exists
-    VECTOR2I    otherEnd;
+    VECTOR2I        otherEnd;
     PNS_LAYER_RANGE otherEndLayers;
-    ITEM*       otherEndItem = nullptr;
+    ITEM*           otherEndItem = nullptr;
 
     // Get the anchor nearest to the end of the trace the user is routing
     if( !GetNearestRatnestAnchor( otherEnd, otherEndLayers, otherEndItem ) )
@@ -705,11 +689,11 @@ bool ROUTER::ContinueFromEnd( ITEM** aNewStartItem )
     if( current == nullptr )
         return false;
 
-    int         currentLayer = GetCurrentLayer();
-    VECTOR2I    currentEnd = placer->CurrentEnd();
-    VECTOR2I    otherEnd;
+    int             currentLayer = GetCurrentLayer();
+    VECTOR2I        currentEnd = placer->CurrentEnd();
+    VECTOR2I        otherEnd;
     PNS_LAYER_RANGE otherEndLayers;
-    ITEM*       otherEndItem = nullptr;
+    ITEM*           otherEndItem = nullptr;
 
     // Get the anchor nearest to the end of the trace the user is routing
     if( !GetNearestRatnestAnchor( otherEnd, otherEndLayers, otherEndItem ) )
@@ -736,7 +720,7 @@ bool ROUTER::moveDragging( const VECTOR2I& aP, ITEM* aEndItem [[maybe_unused]] )
 {
     m_iface->EraseView();
 
-    bool ret = m_dragger->Drag( aP );
+    bool     ret = m_dragger->Drag( aP );
     ITEM_SET dragged = m_dragger->Traces();
 
     m_leaderSegments = m_dragger->GetLastCommittedLeaderSegments();
@@ -748,34 +732,33 @@ bool ROUTER::moveDragging( const VECTOR2I& aP, ITEM* aEndItem [[maybe_unused]] )
 
 void ROUTER::markViolations( NODE* aNode, ITEM_SET& aCurrent, NODE::ITEM_VECTOR& aRemoved )
 {
-    auto updateItem =
-            [&]( ITEM* currentItem, ITEM* itemToMark )
-            {
-                std::unique_ptr<ITEM> tmp( itemToMark->Clone() );
+    auto updateItem = [&]( ITEM* currentItem, ITEM* itemToMark )
+    {
+        std::unique_ptr<ITEM> tmp( itemToMark->Clone() );
 
-                int  clearance;
-                bool removeOriginal = true;
+        int  clearance;
+        bool removeOriginal = true;
 
-                clearance = aNode->GetClearance( currentItem, itemToMark );
+        clearance = aNode->GetClearance( currentItem, itemToMark );
 
-                if( itemToMark->Layers().IsMultilayer() && !currentItem->Layers().IsMultilayer()
-                    && !itemToMark->HasUniqueShapeLayers() )
-                {
-                    tmp->SetLayer( currentItem->Layer() );
-                }
+        if( itemToMark->Layers().IsMultilayer() && !currentItem->Layers().IsMultilayer()
+            && !itemToMark->HasUniqueShapeLayers() )
+        {
+            tmp->SetLayer( currentItem->Layer() );
+        }
 
-                if( itemToMark->IsCompoundShapePrimitive() )
-                {
-                    // We're only highlighting one (or more) of several primitives so we don't
-                    // want all the other parts of the object to disappear
-                    removeOriginal = false;
-                }
+        if( itemToMark->IsCompoundShapePrimitive() )
+        {
+            // We're only highlighting one (or more) of several primitives so we don't
+            // want all the other parts of the object to disappear
+            removeOriginal = false;
+        }
 
-                m_iface->DisplayItem( tmp.get(), clearance );
+        m_iface->DisplayItem( tmp.get(), clearance );
 
-                if( removeOriginal )
-                    aRemoved.push_back( itemToMark );
-            };
+        if( removeOriginal )
+            aRemoved.push_back( itemToMark );
+    };
 
     for( ITEM* item : aCurrent.Items() )
     {
@@ -836,7 +819,7 @@ bool ROUTER::areWeLengthTuning() const
 void ROUTER::updateView( NODE* aNode, ITEM_SET& aCurrent, bool aDragging )
 {
     NODE::ITEM_VECTOR removed, added;
-    NODE::OBSTACLES obstacles;
+    NODE::OBSTACLES   obstacles;
 
     if( !aNode )
         return;
@@ -882,7 +865,7 @@ bool ROUTER::movePlacing( const VECTOR2I& aP, ITEM* aEndItem )
 {
     m_iface->EraseView();
 
-    bool ret = m_placer->Move( aP, aEndItem );
+    bool     ret = m_placer->Move( aP, aEndItem );
     ITEM_SET current = m_placer->Traces();
 
     for( const ITEM* item : current.CItems() )
@@ -891,7 +874,7 @@ bool ROUTER::movePlacing( const VECTOR2I& aP, ITEM* aEndItem )
             continue;
 
         const LINE* l = static_cast<const LINE*>( item );
-        int clearance = GetRuleResolver()->Clearance( item, nullptr );
+        int         clearance = GetRuleResolver()->Clearance( item, nullptr );
 
         m_iface->DisplayItem( l, clearance, false, PNS_HEAD_TRACE );
 
@@ -925,7 +908,7 @@ bool ROUTER::movePlacing( const VECTOR2I& aP, ITEM* aEndItem )
 void ROUTER::GetUpdatedItems( std::vector<PNS::ITEM*>& aRemoved, std::vector<PNS::ITEM*>& aAdded,
                               std::vector<PNS::ITEM*>& aHeads )
 {
-    NODE *node = nullptr;
+    NODE*    node = nullptr;
     ITEM_SET current;
 
     if( m_state == ROUTE_TRACK )
@@ -933,7 +916,7 @@ void ROUTER::GetUpdatedItems( std::vector<PNS::ITEM*>& aRemoved, std::vector<PNS
         node = m_placer->CurrentNode( true );
         current = m_placer->Traces();
     }
-    else if ( m_state == DRAG_SEGMENT )
+    else if( m_state == DRAG_SEGMENT )
     {
         node = m_dragger->CurrentNode();
         current = m_dragger->Traces();
@@ -970,8 +953,7 @@ void ROUTER::CommitRouting( NODE* aNode )
         // We move them to the updated vector to preserve attributes such as UUID and pad data
         if( item->Parent() )
         {
-            for( NODE::ITEM_VECTOR::iterator added_it = added.begin();
-                    added_it != added.end(); ++added_it )
+            for( NODE::ITEM_VECTOR::iterator added_it = added.begin(); added_it != added.end(); ++added_it )
             {
                 if( ( *added_it )->Parent() && ( *added_it )->Parent() == item->Parent() )
                 {
@@ -1015,17 +997,12 @@ bool ROUTER::FixRoute( const VECTOR2I& aP, ITEM* aEndItem, bool aForceFinish, bo
 
     switch( m_state )
     {
-    case ROUTE_TRACK:
-        rv = m_placer->FixRoute( aP, aEndItem, aForceFinish );
-        break;
+    case ROUTE_TRACK: rv = m_placer->FixRoute( aP, aEndItem, aForceFinish ); break;
 
     case DRAG_SEGMENT:
-    case DRAG_COMPONENT:
-        rv = m_dragger->FixRoute( aForceCommit );
-        break;
+    case DRAG_COMPONENT: rv = m_dragger->FixRoute( aForceCommit ); break;
 
-    default:
-        break;
+    default: break;
     }
 
     return rv;
@@ -1199,15 +1176,15 @@ void ROUTER::SetMode( ROUTER_MODE aMode )
 }
 
 
-void ROUTER::SetInterface( ROUTER_IFACE *aIface )
+void ROUTER::SetInterface( ROUTER_IFACE* aIface )
 {
     m_iface = aIface;
 }
 
 
-void ROUTER::BreakSegmentOrArc( ITEM *aItem, const VECTOR2I& aP )
+void ROUTER::BreakSegmentOrArc( ITEM* aItem, const VECTOR2I& aP )
 {
-    NODE *node = m_world->Branch();
+    NODE* node = m_world->Branch();
 
     bool ret = false;
 
@@ -1233,4 +1210,4 @@ void ROUTER::AbortPlacement()
         m_placer->AbortPlacement();
 }
 
-}
+} // namespace PNS

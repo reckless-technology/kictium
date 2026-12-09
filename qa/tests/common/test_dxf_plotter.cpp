@@ -77,8 +77,7 @@ BOOST_AUTO_TEST_CASE( R2000HandlesAndTableSkeleton )
     // R2000+ readers.
     BOOST_CHECK_MESSAGE( buffer.find( "$ACADVER\n  1\nAC1018\n" ) != std::string::npos,
                          "Expected $ACADVER = AC1018 in DXF header" );
-    BOOST_CHECK_MESSAGE( buffer.find( "$HANDSEED\n" ) != std::string::npos,
-                         "Expected $HANDSEED in DXF header" );
+    BOOST_CHECK_MESSAGE( buffer.find( "$HANDSEED\n" ) != std::string::npos, "Expected $HANDSEED in DXF header" );
 
     // APPID/ACAD is required by R2000+.
     BOOST_CHECK_MESSAGE( buffer.find( "TABLE\n  2\nAPPID\n" ) != std::string::npos,
@@ -90,15 +89,12 @@ BOOST_AUTO_TEST_CASE( R2000HandlesAndTableSkeleton )
     // Canonical *Model_Space BLOCK_RECORD plus the BLOCKS section that backs it.
     BOOST_CHECK_MESSAGE( buffer.find( "TABLE\n  2\nBLOCK_RECORD\n" ) != std::string::npos,
                          "Expected BLOCK_RECORD table" );
-    BOOST_CHECK_MESSAGE( buffer.find( "*Model_Space" ) != std::string::npos,
-                         "Expected *Model_Space layout block" );
-    BOOST_CHECK_MESSAGE( buffer.find( "SECTION\n  2\nBLOCKS\n" ) != std::string::npos,
-                         "Expected BLOCKS section" );
+    BOOST_CHECK_MESSAGE( buffer.find( "*Model_Space" ) != std::string::npos, "Expected *Model_Space layout block" );
+    BOOST_CHECK_MESSAGE( buffer.find( "SECTION\n  2\nBLOCKS\n" ) != std::string::npos, "Expected BLOCKS section" );
 
     // Every entity carries handle (5), owner (330) and AcDbEntity.  LINE additionally
     // has the AcDbLine subclass and a 6/linetype inside the AcDbEntity scope.
-    BOOST_CHECK_MESSAGE( buffer.find( "0\nLINE\n" ) != std::string::npos,
-                         "Expected LINE entity in output" );
+    BOOST_CHECK_MESSAGE( buffer.find( "0\nLINE\n" ) != std::string::npos, "Expected LINE entity in output" );
     BOOST_CHECK_MESSAGE( buffer.find( "100\nAcDbEntity\n" ) != std::string::npos,
                          "Expected AcDbEntity subclass marker on entities" );
     BOOST_CHECK_MESSAGE( buffer.find( "100\nAcDbLine\n" ) != std::string::npos,
@@ -114,14 +110,12 @@ BOOST_AUTO_TEST_CASE( R2000HandlesAndTableSkeleton )
     // *Paper_Space0); each BLOCK_RECORD entry has a 340 pointer to its LAYOUT.
     BOOST_CHECK_MESSAGE( buffer.find( "\n*Paper_Space0\n" ) != std::string::npos,
                          "Expected *Paper_Space0 layout (spec mandates three empty blocks)" );
-    BOOST_CHECK_MESSAGE( buffer.find( "100\nAcDbBlockTableRecord\n  2\n*Paper_Space0\n340\n" )
-                                 != std::string::npos,
+    BOOST_CHECK_MESSAGE( buffer.find( "100\nAcDbBlockTableRecord\n  2\n*Paper_Space0\n340\n" ) != std::string::npos,
                          "Expected 340 LAYOUT pointer in *Paper_Space0 BLOCK_RECORD" );
 
     // OBJECTS section with the root NOD, ACAD_LAYOUT/ACAD_GROUP and three LAYOUT
     // objects that close the 330 back-loop to each BLOCK_RECORD.
-    BOOST_CHECK_MESSAGE( buffer.find( "SECTION\n  2\nOBJECTS\n" ) != std::string::npos,
-                         "Expected OBJECTS section" );
+    BOOST_CHECK_MESSAGE( buffer.find( "SECTION\n  2\nOBJECTS\n" ) != std::string::npos, "Expected OBJECTS section" );
     BOOST_CHECK_MESSAGE( buffer.find( "ACAD_LAYOUT\n350\n" ) != std::string::npos,
                          "Expected ACAD_LAYOUT entry in root dictionary" );
     BOOST_CHECK_MESSAGE( buffer.find( "ACAD_GROUP\n350\n" ) != std::string::npos,
@@ -148,18 +142,13 @@ BOOST_AUTO_TEST_CASE( R2000HandlesAndTableSkeleton )
 
     // VPORT/VIEW/UCS must exist (empty is OK).  DIMSTYLE needs a Standard entry
     // whose handle uses group code 105 instead of 5 (spec page 35).
-    BOOST_CHECK_MESSAGE( buffer.find( "TABLE\n  2\nVPORT\n" ) != std::string::npos,
-                         "Expected VPORT table" );
-    BOOST_CHECK_MESSAGE( buffer.find( "TABLE\n  2\nVIEW\n" ) != std::string::npos,
-                         "Expected VIEW table" );
-    BOOST_CHECK_MESSAGE( buffer.find( "TABLE\n  2\nUCS\n" ) != std::string::npos,
-                         "Expected UCS table" );
-    BOOST_CHECK_MESSAGE( buffer.find( "TABLE\n  2\nDIMSTYLE\n" ) != std::string::npos,
-                         "Expected DIMSTYLE table" );
+    BOOST_CHECK_MESSAGE( buffer.find( "TABLE\n  2\nVPORT\n" ) != std::string::npos, "Expected VPORT table" );
+    BOOST_CHECK_MESSAGE( buffer.find( "TABLE\n  2\nVIEW\n" ) != std::string::npos, "Expected VIEW table" );
+    BOOST_CHECK_MESSAGE( buffer.find( "TABLE\n  2\nUCS\n" ) != std::string::npos, "Expected UCS table" );
+    BOOST_CHECK_MESSAGE( buffer.find( "TABLE\n  2\nDIMSTYLE\n" ) != std::string::npos, "Expected DIMSTYLE table" );
     BOOST_CHECK_MESSAGE( buffer.find( "  0\nDIMSTYLE\n105\n" ) != std::string::npos,
                          "Expected DIMSTYLE record handle on group code 105 (not 5)" );
-    BOOST_CHECK_MESSAGE( buffer.find( "AcDbDimStyleTableRecord\n  2\nStandard\n" )
-                                 != std::string::npos,
+    BOOST_CHECK_MESSAGE( buffer.find( "AcDbDimStyleTableRecord\n  2\nStandard\n" ) != std::string::npos,
                          "Expected Standard DIMSTYLE entry" );
 
     // Default layer "0" must exist in the LAYER table even if no entity uses it.
@@ -167,17 +156,14 @@ BOOST_AUTO_TEST_CASE( R2000HandlesAndTableSkeleton )
                          "Expected default layer \"0\" entry in LAYER table" );
 
     // ByBlock and ByLayer are required LTYPE entries.
-    BOOST_CHECK_MESSAGE( buffer.find( "AcDbLinetypeTableRecord\n  2\nByBlock\n" )
-                                 != std::string::npos,
+    BOOST_CHECK_MESSAGE( buffer.find( "AcDbLinetypeTableRecord\n  2\nByBlock\n" ) != std::string::npos,
                          "Expected ByBlock linetype entry" );
-    BOOST_CHECK_MESSAGE( buffer.find( "AcDbLinetypeTableRecord\n  2\nByLayer\n" )
-                                 != std::string::npos,
+    BOOST_CHECK_MESSAGE( buffer.find( "AcDbLinetypeTableRecord\n  2\nByLayer\n" ) != std::string::npos,
                          "Expected ByLayer linetype entry" );
 
     // AutoCAD requires group 2 (printer name) in AcDbPlotSettings.  ODA File
     // Converter inserts "none_device" on load when it's missing.
-    BOOST_CHECK_MESSAGE( buffer.find( "AcDbPlotSettings\n  1\n\n  2\nnone_device\n" )
-                                 != std::string::npos,
+    BOOST_CHECK_MESSAGE( buffer.find( "AcDbPlotSettings\n  1\n\n  2\nnone_device\n" ) != std::string::npos,
                          "Expected group 2 (none_device) in AcDbPlotSettings" );
 
     // ModelType (1024) in AcDbPlotSettings 70 is only valid on the Model layout.

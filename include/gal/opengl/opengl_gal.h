@@ -121,8 +121,7 @@ public:
     void DrawLine( const VECTOR2D& aStartPoint, const VECTOR2D& aEndPoint ) override;
 
     /// @copydoc GAL::DrawSegment()
-    void DrawSegment( const VECTOR2D& aStartPoint, const VECTOR2D& aEndPoint,
-                              double aWidth ) override;
+    void DrawSegment( const VECTOR2D& aStartPoint, const VECTOR2D& aEndPoint, double aWidth ) override;
 
     /// @copydoc GAL::DrawSegmentChain()
     void DrawSegmentChain( const std::vector<VECTOR2D>& aPointList, double aWidth ) override;
@@ -132,8 +131,7 @@ public:
     void DrawCircle( const VECTOR2D& aCenterPoint, double aRadius ) override;
 
     /// @copydoc GAL::DrawHoleWall()
-    void DrawHoleWall( const VECTOR2D& aCenterPoint, double aHoleRadius,
-                       double aWallWidth ) override;
+    void DrawHoleWall( const VECTOR2D& aCenterPoint, double aHoleRadius, double aWallWidth ) override;
 
     /// @copydoc GAL::DrawArc()
     void DrawArc( const VECTOR2D& aCenterPoint, double aRadius, const EDA_ANGLE& aStartAngle,
@@ -177,16 +175,14 @@ public:
     virtual void DrawGlyphs( const std::vector<std::unique_ptr<KIFONT::GLYPH>>& aGlyphs ) override;
 
     /// @copydoc GAL::DrawCurve()
-    void DrawCurve( const VECTOR2D& startPoint, const VECTOR2D& controlPointA,
-                            const VECTOR2D& controlPointB, const VECTOR2D& endPoint,
-                            double aFilterValue = 0.0 ) override;
+    void DrawCurve( const VECTOR2D& startPoint, const VECTOR2D& controlPointA, const VECTOR2D& controlPointB,
+                    const VECTOR2D& endPoint, double aFilterValue = 0.0 ) override;
 
     /// @copydoc GAL::DrawBitmap()
     void DrawBitmap( const BITMAP_BASE& aBitmap, double alphaBlend = 1.0 ) override;
 
     /// @copydoc GAL::BitmapText()
-    void BitmapText( const wxString& aText, const VECTOR2I& aPosition,
-                     const EDA_ANGLE& aAngle ) override;
+    void BitmapText( const wxString& aText, const VECTOR2I& aPosition, const EDA_ANGLE& aAngle ) override;
 
     /// @copydoc GAL::DrawGrid()
     void DrawGrid() override;
@@ -300,27 +296,15 @@ public:
      */
     void PostPaint( wxPaintEvent& aEvent );
 
-    void SetMouseListener( wxEvtHandler* aMouseListener )
-    {
-        m_mouseListener = aMouseListener;
-    }
+    void SetMouseListener( wxEvtHandler* aMouseListener ) { m_mouseListener = aMouseListener; }
 
-    void SetPaintListener( wxEvtHandler* aPaintListener )
-    {
-        m_paintListener = aPaintListener;
-    }
+    void SetPaintListener( wxEvtHandler* aPaintListener ) { m_paintListener = aPaintListener; }
 
     void EnableDepthTest( bool aEnabled = false ) override;
 
-    bool IsContextLocked() override
-    {
-        return m_isContextLocked;
-    }
+    bool IsContextLocked() override { return m_isContextLocked; }
 
-    bool IsContextValid() const override
-    {
-        return m_isContextValid;
-    }
+    bool IsContextValid() const override { return m_isContextValid; }
 
     GAL_CONTEXT_LOSS GetContextLoss() const override;
 
@@ -352,73 +336,73 @@ private:
     /// Super class definition
     typedef GAL super;
 
-    static wxGLContext*     m_glMainContext;    ///< Parent OpenGL context
-    wxGLContext*            m_glPrivContext;    ///< Canvas-specific OpenGL context
-    int                     m_swapInterval;     ///< Used to store swap interval information
-    static int              m_instanceCounter;  ///< GL GAL instance counter
-    static int              m_contextGroupId;   ///< Changes each time a reset kills the shared group
-    static bool             m_resetBudgetExhausted; ///< Resets came too often to keep using OpenGL
-    static GL_RESET_BUDGET  m_resetBudget;      ///< Rate of resets tolerated before falling back
-    static bool             m_glLoaded;         ///< GL entry points are loaded, so resets can be queried
-    static std::set<OPENGL_GAL*> m_instances;   ///< Canvases to repaint after a reset
-    static bool             m_resetSettled;     ///< Driver finished the last reset
+    static wxGLContext*          m_glMainContext;        ///< Parent OpenGL context
+    wxGLContext*                 m_glPrivContext;        ///< Canvas-specific OpenGL context
+    int                          m_swapInterval;         ///< Used to store swap interval information
+    static int                   m_instanceCounter;      ///< GL GAL instance counter
+    static int                   m_contextGroupId;       ///< Changes each time a reset kills the shared group
+    static bool                  m_resetBudgetExhausted; ///< Resets came too often to keep using OpenGL
+    static GL_RESET_BUDGET       m_resetBudget;          ///< Rate of resets tolerated before falling back
+    static bool                  m_glLoaded;             ///< GL entry points are loaded, so resets can be queried
+    static std::set<OPENGL_GAL*> m_instances;            ///< Canvases to repaint after a reset
+    static bool                  m_resetSettled;         ///< Driver finished the last reset
 
     /// When the last reset was detected, to stop waiting on a driver that never reports completion
     static GL_RESET_BUDGET::CLOCK::time_point m_resetDetectedAt;
 
-    int                     m_ownContextGroupId; ///< Group this canvas' contexts were created in
-    wxEvtHandler*           m_mouseListener;
-    wxEvtHandler*           m_paintListener;
+    int           m_ownContextGroupId; ///< Group this canvas' contexts were created in
+    wxEvtHandler* m_mouseListener;
+    wxEvtHandler* m_paintListener;
 
-    static GLuint           g_fontTexture;      ///< Bitmap font texture handle (shared)
+    static GLuint g_fontTexture; ///< Bitmap font texture handle (shared)
 
     // Vertex buffer objects related fields
-    typedef std::unordered_map< unsigned int, std::shared_ptr<VERTEX_ITEM> > GROUPS_MAP;
+    typedef std::unordered_map<unsigned int, std::shared_ptr<VERTEX_ITEM>> GROUPS_MAP;
 
-    GROUPS_MAP              m_groups;           ///< Stores information about VBO objects (groups)
-    unsigned int            m_groupCounter;     ///< Counter used for generating keys for groups
-    VERTEX_MANAGER*         m_currentManager;   ///< Currently used VERTEX_MANAGER (for storing
-                                                ///< VERTEX_ITEMs).
-    VERTEX_MANAGER*         m_cachedManager;    ///< Container for storing cached VERTEX_ITEMs
-    VERTEX_MANAGER*         m_nonCachedManager; ///< Container for storing non-cached VERTEX_ITEMs
-    VERTEX_MANAGER*         m_overlayManager;   ///< Container for storing overlaid VERTEX_ITEMs
+    GROUPS_MAP      m_groups;           ///< Stores information about VBO objects (groups)
+    unsigned int    m_groupCounter;     ///< Counter used for generating keys for groups
+    VERTEX_MANAGER* m_currentManager;   ///< Currently used VERTEX_MANAGER (for storing
+                                        ///< VERTEX_ITEMs).
+    VERTEX_MANAGER* m_cachedManager;    ///< Container for storing cached VERTEX_ITEMs
+    VERTEX_MANAGER* m_nonCachedManager; ///< Container for storing non-cached VERTEX_ITEMs
+    VERTEX_MANAGER* m_overlayManager;   ///< Container for storing overlaid VERTEX_ITEMs
 
     /// Container for storing temp (diff mode) VERTEX_ITEMs
-    VERTEX_MANAGER*         m_tempManager;
+    VERTEX_MANAGER* m_tempManager;
 
     // Framebuffer & compositing
-    OPENGL_COMPOSITOR*      m_compositor;       ///< Handles multiple rendering targets
-    unsigned int            m_mainBuffer;       ///< Main rendering target
-    unsigned int            m_overlayBuffer;    ///< Auxiliary rendering target (for menus etc.)
-    unsigned int            m_tempBuffer;       ///< Temporary rendering target (for diffing etc.)
-    RENDER_TARGET           m_currentTarget;    ///< Current rendering target
+    OPENGL_COMPOSITOR* m_compositor;    ///< Handles multiple rendering targets
+    unsigned int       m_mainBuffer;    ///< Main rendering target
+    unsigned int       m_overlayBuffer; ///< Auxiliary rendering target (for menus etc.)
+    unsigned int       m_tempBuffer;    ///< Temporary rendering target (for diffing etc.)
+    RENDER_TARGET      m_currentTarget; ///< Current rendering target
 
     // Shader
     /// There is only one shader used for different objects.
-    SHADER*                 m_shader;
+    SHADER* m_shader;
 
     // Internal flags
-    bool                    m_isFramebufferInitialized; ///< Are the framebuffers initialized?
-    static bool             m_isBitmapFontLoaded;       ///< Is the bitmap font texture loaded?
-    bool                    m_isBitmapFontInitialized;  ///< Is the shader set to use bitmap fonts?
-    bool                    m_isInitialized;            ///< Basic initialization flag, has to be
-                                                        ///< done when the window is visible
-    bool                    m_isGrouping;               ///< Was a group started?
-    bool                    m_isContextLocked;          ///< Used for assertion checking
-    bool                    m_isContextValid;           ///< Did the last lock make us current?
-    int                     m_lockClientCookie;
-    GLint                   ufm_worldPixelSize;
-    GLint                   ufm_screenPixelSize;
-    GLint                   ufm_pixelSizeMultiplier;
-    GLint                   ufm_antialiasingOffset;
-    GLint                   ufm_minLinePixelWidth;
-    GLint                   ufm_fontTexture;
-    GLint                   ufm_fontTextureWidth;
+    bool        m_isFramebufferInitialized; ///< Are the framebuffers initialized?
+    static bool m_isBitmapFontLoaded;       ///< Is the bitmap font texture loaded?
+    bool        m_isBitmapFontInitialized;  ///< Is the shader set to use bitmap fonts?
+    bool        m_isInitialized;            ///< Basic initialization flag, has to be
+                                            ///< done when the window is visible
+    bool  m_isGrouping;                     ///< Was a group started?
+    bool  m_isContextLocked;                ///< Used for assertion checking
+    bool  m_isContextValid;                 ///< Did the last lock make us current?
+    int   m_lockClientCookie;
+    GLint ufm_worldPixelSize;
+    GLint ufm_screenPixelSize;
+    GLint ufm_pixelSizeMultiplier;
+    GLint ufm_antialiasingOffset;
+    GLint ufm_minLinePixelWidth;
+    GLint ufm_fontTexture;
+    GLint ufm_fontTextureWidth;
 
     /// wx cursor showing the current native cursor.
-    WX_CURSOR_TYPE          m_currentwxCursor;
+    WX_CURSOR_TYPE m_currentwxCursor;
 
-    std::unique_ptr<GL_BITMAP_CACHE>            m_bitmapCache;
+    std::unique_ptr<GL_BITMAP_CACHE> m_bitmapCache;
 
     // Polygon tesselation
     GLUtesselator*                        m_tesselator;
@@ -439,8 +423,7 @@ private:
      * @param aReserve if set to false, call reserveLineQuads beforehand
      * to reserve the right amount of vertices.
      */
-    void drawLineQuad( const VECTOR2D& aStartPoint, const VECTOR2D& aEndPoint,
-                       bool aReserve = true );
+    void drawLineQuad( const VECTOR2D& aStartPoint, const VECTOR2D& aEndPoint, bool aReserve = true );
 
     /**
      * Reserve specified number of line quads.
@@ -481,8 +464,7 @@ private:
      * @param aReserve if set to false, reserve 3 vertices for each semicircle.
      *
      */
-    void drawStrokedSemiCircle( const VECTOR2D& aCenterPoint, double aRadius, double aAngle,
-                                bool aReserve = true );
+    void drawStrokedSemiCircle( const VECTOR2D& aCenterPoint, double aRadius, double aAngle, bool aReserve = true );
 
     /**
      * Internal method for circle drawing.
@@ -500,8 +482,7 @@ private:
      * @param aPointCount is the number of points to be drawn.
      * @param aReserve if set to false, reserve aPointCount - 1 line quads.
      */
-    void drawPolyline( const std::function<VECTOR2D( int )>& aPointGetter, int aPointCount,
-                       bool aReserve = true );
+    void drawPolyline( const std::function<VECTOR2D( int )>& aPointGetter, int aPointCount, bool aReserve = true );
 
     /**
      * Generic way of drawing a chain of segments stored in different containers.
@@ -511,14 +492,13 @@ private:
      * @param aWidth is the width of the segments.
      * @param aReserve if set to false, do not reserve vertices internally.
      */
-    void drawSegmentChain( const std::function<VECTOR2D( int )>& aPointGetter, int aPointCount,
-                           double aWidth, bool aReserve = true );
+    void drawSegmentChain( const std::function<VECTOR2D( int )>& aPointGetter, int aPointCount, double aWidth,
+                           bool aReserve = true );
 
     /**
      * Internal method for segment drawing
      */
-    void drawSegment( const VECTOR2D& aStartPoint, const VECTOR2D& aEndPoint, double aWidth,
-                      bool aReserve = true );
+    void drawSegment( const VECTOR2D& aStartPoint, const VECTOR2D& aEndPoint, double aWidth, bool aReserve = true );
 
     /**
      * Draw a filled polygon. It does not need the last point to have the same coordinates
@@ -646,4 +626,4 @@ private:
 };
 } // namespace KIGFX
 
-#endif  // OPENGLGAL_H_
+#endif // OPENGLGAL_H_

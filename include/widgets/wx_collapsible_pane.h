@@ -101,10 +101,7 @@ public:
 
     void Collapse( bool aCollapse = true );
 
-    void Expand()
-    {
-        Collapse( false );
-    }
+    void Expand() { Collapse( false ); }
 
     bool IsCollapsed() const;
 
@@ -114,10 +111,7 @@ public:
 
     int GetMargin() const;
 
-    wxString GetLabel() const override
-    {
-        return m_header->GetLabel();
-    }
+    wxString GetLabel() const override { return m_header->GetLabel(); }
 
     void SetLabel( const wxString& aLabel ) override;
 

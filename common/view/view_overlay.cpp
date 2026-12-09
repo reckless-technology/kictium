@@ -30,7 +30,8 @@
 #include <geometry/shape_poly_set.h>
 
 
-namespace KIGFX {
+namespace KIGFX
+{
 
 struct VIEW_OVERLAY::COMMAND
 {
@@ -42,13 +43,12 @@ struct VIEW_OVERLAY::COMMAND
 struct VIEW_OVERLAY::COMMAND_LINE : public VIEW_OVERLAY::COMMAND
 {
     COMMAND_LINE( const VECTOR2D& aP0, const VECTOR2D& aP1 ) :
-        m_p0( aP0 ),
-        m_p1( aP1 ) {}
-
-    virtual void Execute( VIEW* aView ) const override
+            m_p0( aP0 ),
+            m_p1( aP1 )
     {
-        aView->GetGAL()->DrawLine( m_p0, m_p1 );
     }
+
+    virtual void Execute( VIEW* aView ) const override { aView->GetGAL()->DrawLine( m_p0, m_p1 ); }
 
     VECTOR2D m_p0;
     VECTOR2D m_p1;
@@ -58,14 +58,12 @@ struct VIEW_OVERLAY::COMMAND_LINE : public VIEW_OVERLAY::COMMAND
 struct VIEW_OVERLAY::COMMAND_RECTANGLE : public VIEW_OVERLAY::COMMAND
 {
     COMMAND_RECTANGLE( const VECTOR2D& aP0, const VECTOR2D& aP1 ) :
-        m_p0( aP0 ),
-        m_p1( aP1 )
-    { }
-
-    virtual void Execute( VIEW* aView ) const override
+            m_p0( aP0 ),
+            m_p1( aP1 )
     {
-        aView->GetGAL()->DrawRectangle( m_p0, m_p1 );
     }
+
+    virtual void Execute( VIEW* aView ) const override { aView->GetGAL()->DrawRectangle( m_p0, m_p1 ); }
 
     VECTOR2D m_p0;
     VECTOR2D m_p1;
@@ -75,29 +73,27 @@ struct VIEW_OVERLAY::COMMAND_RECTANGLE : public VIEW_OVERLAY::COMMAND
 struct VIEW_OVERLAY::COMMAND_CIRCLE : public VIEW_OVERLAY::COMMAND
 {
     COMMAND_CIRCLE( const VECTOR2D& aCenter, double aRadius ) :
-        m_center(aCenter),
-        m_radius(aRadius)
-    { }
-
-    virtual void Execute( VIEW* aView ) const override
+            m_center( aCenter ),
+            m_radius( aRadius )
     {
-        aView->GetGAL()->DrawCircle( m_center, m_radius );
     }
 
+    virtual void Execute( VIEW* aView ) const override { aView->GetGAL()->DrawCircle( m_center, m_radius ); }
+
     VECTOR2D m_center;
-    double m_radius;
+    double   m_radius;
 };
 
 
 struct VIEW_OVERLAY::COMMAND_ARC : public VIEW_OVERLAY::COMMAND
 {
-    COMMAND_ARC( const VECTOR2D& aCenter, double aRadius, const EDA_ANGLE& aStartAngle,
-                 const EDA_ANGLE& aEndAngle ) :
-        m_center( aCenter ),
-        m_radius( aRadius ),
-        m_startAngle( aStartAngle ),
-        m_endAngle( aEndAngle )
-    { }
+    COMMAND_ARC( const VECTOR2D& aCenter, double aRadius, const EDA_ANGLE& aStartAngle, const EDA_ANGLE& aEndAngle ) :
+            m_center( aCenter ),
+            m_radius( aRadius ),
+            m_startAngle( aStartAngle ),
+            m_endAngle( aEndAngle )
+    {
+    }
 
     virtual void Execute( VIEW* aView ) const override
     {
@@ -114,13 +110,11 @@ struct VIEW_OVERLAY::COMMAND_ARC : public VIEW_OVERLAY::COMMAND
 struct VIEW_OVERLAY::COMMAND_POLYGON : public VIEW_OVERLAY::COMMAND
 {
     COMMAND_POLYGON( const std::deque<VECTOR2D>& aPointList ) :
-        m_pointList( aPointList )
-    { }
-
-    virtual void Execute( VIEW* aView ) const override
+            m_pointList( aPointList )
     {
-        aView->GetGAL()->DrawPolygon( m_pointList );
     }
+
+    virtual void Execute( VIEW* aView ) const override { aView->GetGAL()->DrawPolygon( m_pointList ); }
 
     std::deque<VECTOR2D> m_pointList;
 };
@@ -129,13 +123,11 @@ struct VIEW_OVERLAY::COMMAND_POLYGON : public VIEW_OVERLAY::COMMAND
 struct VIEW_OVERLAY::COMMAND_POLY_POLYGON : public VIEW_OVERLAY::COMMAND
 {
     COMMAND_POLY_POLYGON( const SHAPE_POLY_SET& aPolySet ) :
-        m_polySet( aPolySet )
-    { }
-
-    virtual void Execute( VIEW* aView ) const override
+            m_polySet( aPolySet )
     {
-        aView->GetGAL()->DrawPolygon( m_polySet );
     }
+
+    virtual void Execute( VIEW* aView ) const override { aView->GetGAL()->DrawPolygon( m_polySet ); }
 
     SHAPE_POLY_SET m_polySet;
 };
@@ -153,7 +145,7 @@ struct VIEW_OVERLAY::COMMAND_POINT_POLYGON : public VIEW_OVERLAY::COMMAND
 
     virtual void Execute( VIEW* aView ) const override
     {
-        aView->GetGAL()->DrawPolygon( &m_pointList[0], (int)m_pointList.size() );
+        aView->GetGAL()->DrawPolygon( &m_pointList[0], (int) m_pointList.size() );
     }
 
     std::vector<VECTOR2D> m_pointList;
@@ -163,13 +155,11 @@ struct VIEW_OVERLAY::COMMAND_POINT_POLYGON : public VIEW_OVERLAY::COMMAND
 struct VIEW_OVERLAY::COMMAND_SET_STROKE : public VIEW_OVERLAY::COMMAND
 {
     COMMAND_SET_STROKE( bool aIsStroke ) :
-        m_isStroke( aIsStroke )
-    { }
-
-    virtual void Execute( VIEW* aView ) const override
+            m_isStroke( aIsStroke )
     {
-        aView->GetGAL()->SetIsStroke( m_isStroke );
     }
+
+    virtual void Execute( VIEW* aView ) const override { aView->GetGAL()->SetIsStroke( m_isStroke ); }
 
     bool m_isStroke;
 };
@@ -178,13 +168,11 @@ struct VIEW_OVERLAY::COMMAND_SET_STROKE : public VIEW_OVERLAY::COMMAND
 struct VIEW_OVERLAY::COMMAND_SET_FILL : public VIEW_OVERLAY::COMMAND
 {
     COMMAND_SET_FILL( bool aIsFill ) :
-        m_isFill(  aIsFill )
-    { }
-
-    virtual void Execute( VIEW* aView ) const override
+            m_isFill( aIsFill )
     {
-        aView->GetGAL()->SetIsFill( m_isFill );
     }
+
+    virtual void Execute( VIEW* aView ) const override { aView->GetGAL()->SetIsFill( m_isFill ); }
 
     bool m_isFill;
 };
@@ -193,9 +181,10 @@ struct VIEW_OVERLAY::COMMAND_SET_FILL : public VIEW_OVERLAY::COMMAND
 struct VIEW_OVERLAY::COMMAND_SET_COLOR : public VIEW_OVERLAY::COMMAND
 {
     COMMAND_SET_COLOR( bool aIsStroke, const COLOR4D& aColor ) :
-        m_isStroke( aIsStroke ),
-        m_color( aColor )
-    { }
+            m_isStroke( aIsStroke ),
+            m_color( aColor )
+    {
+    }
 
     virtual void Execute( VIEW* aView ) const override
     {
@@ -205,21 +194,19 @@ struct VIEW_OVERLAY::COMMAND_SET_COLOR : public VIEW_OVERLAY::COMMAND
             aView->GetGAL()->SetFillColor( m_color );
     }
 
-    bool     m_isStroke;
-    COLOR4D  m_color;
+    bool    m_isStroke;
+    COLOR4D m_color;
 };
 
 
 struct VIEW_OVERLAY::COMMAND_SET_WIDTH : public VIEW_OVERLAY::COMMAND
 {
     COMMAND_SET_WIDTH( double aWidth ) :
-        m_width( aWidth )
-    { }
-
-    virtual void Execute( VIEW* aView ) const override
+            m_width( aWidth )
     {
-        aView->GetGAL()->SetLineWidth( m_width );
     }
+
+    virtual void Execute( VIEW* aView ) const override { aView->GetGAL()->SetLineWidth( m_width ); }
 
     double m_width;
 };
@@ -228,13 +215,9 @@ struct VIEW_OVERLAY::COMMAND_SET_WIDTH : public VIEW_OVERLAY::COMMAND
 struct VIEW_OVERLAY::COMMAND_GLYPH_SIZE : public VIEW_OVERLAY::COMMAND
 {
     COMMAND_GLYPH_SIZE( const VECTOR2I aSize ) :
-        m_size( aSize )
-    { };
+            m_size( aSize ) {};
 
-    virtual void Execute( VIEW* aView ) const override
-    {
-        aView->GetGAL()->SetGlyphSize( m_size );
-    }
+    virtual void Execute( VIEW* aView ) const override { aView->GetGAL()->SetGlyphSize( m_size ); }
 
     VECTOR2I m_size;
 };
@@ -242,17 +225,14 @@ struct VIEW_OVERLAY::COMMAND_GLYPH_SIZE : public VIEW_OVERLAY::COMMAND
 
 struct VIEW_OVERLAY::COMMAND_BITMAP_TEXT : public VIEW_OVERLAY::COMMAND
 {
-    COMMAND_BITMAP_TEXT( const wxString& aText, const VECTOR2I& aPosition,
-                         const EDA_ANGLE& aAngle ) :
-        m_text( aText ),
-        m_pos( aPosition ),
-        m_angle( aAngle )
-    { }
-
-    virtual void Execute( VIEW* aView ) const override
+    COMMAND_BITMAP_TEXT( const wxString& aText, const VECTOR2I& aPosition, const EDA_ANGLE& aAngle ) :
+            m_text( aText ),
+            m_pos( aPosition ),
+            m_angle( aAngle )
     {
-        aView->GetGAL()->BitmapText( m_text, m_pos, m_angle );
     }
+
+    virtual void Execute( VIEW* aView ) const override { aView->GetGAL()->BitmapText( m_text, m_pos, m_angle ); }
 
     wxString  m_text;
     VECTOR2I  m_pos;
@@ -397,8 +377,7 @@ void VIEW_OVERLAY::SetGlyphSize( const VECTOR2I& aSize )
 }
 
 
-void VIEW_OVERLAY::BitmapText( const wxString& aText, const VECTOR2I& aPosition,
-                               const EDA_ANGLE& aAngle )
+void VIEW_OVERLAY::BitmapText( const wxString& aText, const VECTOR2I& aPosition, const EDA_ANGLE& aAngle )
 {
     m_commands.push_back( new COMMAND_BITMAP_TEXT( aText, aPosition, aAngle ) );
 }
@@ -432,9 +411,9 @@ void VIEW_OVERLAY::SetLineWidth( double aLineWidth )
 
 void VIEW_OVERLAY::Cross( const VECTOR2D& aP, int aSize )
 {
-    Line( aP + VECTOR2D( -aSize, -aSize ),  aP + VECTOR2D( aSize, aSize ) );
-    Line( aP + VECTOR2D( aSize, -aSize ),  aP + VECTOR2D( -aSize, aSize ) );
+    Line( aP + VECTOR2D( -aSize, -aSize ), aP + VECTOR2D( aSize, aSize ) );
+    Line( aP + VECTOR2D( aSize, -aSize ), aP + VECTOR2D( -aSize, aSize ) );
 }
 
 
-} // namespace
+} // namespace KIGFX

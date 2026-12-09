@@ -104,7 +104,7 @@ BOOST_FIXTURE_TEST_SUITE( NetClassesDiffMerge, NET_CLASSES_DIFF_MERGE_FIXTURE )
 // NET_SETTINGS content is identical.
 BOOST_AUTO_TEST_CASE( NoChangeEmitsNoNetClassesDelta )
 {
-    PCB_DIFFER differ( m_ancestor.get(), m_ours.get(), wxS( "complex_hierarchy.kicad_pcb" ) );
+    PCB_DIFFER    differ( m_ancestor.get(), m_ours.get(), wxS( "complex_hierarchy.kicad_pcb" ) );
     DOCUMENT_DIFF result = differ.Diff();
 
     if( const ITEM_CHANGE* docChange = findDocLevelChange( result ) )
@@ -120,7 +120,7 @@ BOOST_AUTO_TEST_CASE( DefaultClearanceEditEmitsDelta )
 {
     m_ours->GetDesignSettings().m_NetSettings->GetDefaultNetclass()->SetClearance( 350000 );
 
-    PCB_DIFFER differ( m_ancestor.get(), m_ours.get(), wxS( "complex_hierarchy.kicad_pcb" ) );
+    PCB_DIFFER    differ( m_ancestor.get(), m_ours.get(), wxS( "complex_hierarchy.kicad_pcb" ) );
     DOCUMENT_DIFF result = differ.Diff();
 
     const ITEM_CHANGE* docChange = findDocLevelChange( result );
@@ -140,12 +140,11 @@ BOOST_AUTO_TEST_CASE( NewNamedNetclassEmitsDelta )
     hs->SetClearance( 150000 );
     hs->SetTrackWidth( 127000 );
 
-    std::map<wxString, std::shared_ptr<NETCLASS>> classes =
-            m_ours->GetDesignSettings().m_NetSettings->GetNetclasses();
+    std::map<wxString, std::shared_ptr<NETCLASS>> classes = m_ours->GetDesignSettings().m_NetSettings->GetNetclasses();
     classes[wxS( "HighSpeed" )] = hs;
     m_ours->GetDesignSettings().m_NetSettings->SetNetclasses( classes );
 
-    PCB_DIFFER differ( m_ancestor.get(), m_ours.get(), wxS( "complex_hierarchy.kicad_pcb" ) );
+    PCB_DIFFER    differ( m_ancestor.get(), m_ours.get(), wxS( "complex_hierarchy.kicad_pcb" ) );
     DOCUMENT_DIFF result = differ.Diff();
 
     const ITEM_CHANGE* docChange = findDocLevelChange( result );
@@ -165,37 +164,31 @@ BOOST_AUTO_TEST_CASE( ApplierTakeOursCopiesWithoutAliasing )
 {
     m_ours->GetDesignSettings().m_NetSettings->GetDefaultNetclass()->SetClearance( 350000 );
 
-    PCB_DIFFER diffAO( m_ancestor.get(), m_ours.get(), wxS( "complex_hierarchy.kicad_pcb" ) );
-    PCB_DIFFER diffAT( m_ancestor.get(), m_theirs.get(), wxS( "complex_hierarchy.kicad_pcb" ) );
+    PCB_DIFFER    diffAO( m_ancestor.get(), m_ours.get(), wxS( "complex_hierarchy.kicad_pcb" ) );
+    PCB_DIFFER    diffAT( m_ancestor.get(), m_theirs.get(), wxS( "complex_hierarchy.kicad_pcb" ) );
     DOCUMENT_DIFF docAO = diffAO.Diff();
     DOCUMENT_DIFF docAT = diffAT.Diff();
 
     KICAD_MERGE_ENGINE engine;
     MERGE_PLAN         plan = engine.Plan( docAO, docAT );
 
-    PCB_MERGE_APPLIER      applier( m_ancestor.get(), m_ours.get(), m_theirs.get(),
-                                    std::move( plan ) );
+    PCB_MERGE_APPLIER      applier( m_ancestor.get(), m_ours.get(), m_theirs.get(), std::move( plan ) );
     std::unique_ptr<BOARD> merged = applier.Apply();
 
     BOOST_REQUIRE( merged );
     BOOST_REQUIRE( merged->GetDesignSettings().m_NetSettings );
     BOOST_CHECK( applier.GetReport().projectFileTouched );
 
-    BOOST_CHECK_EQUAL(
-            merged->GetDesignSettings().m_NetSettings->GetDefaultNetclass()->GetClearance(),
-            350000 );
+    BOOST_CHECK_EQUAL( merged->GetDesignSettings().m_NetSettings->GetDefaultNetclass()->GetClearance(), 350000 );
 
     // Pointer-distinct from ours: detach + CopyFrom path must produce a
     // standalone NET_SETTINGS instance.
-    BOOST_CHECK( merged->GetDesignSettings().m_NetSettings.get()
-                 != m_ours->GetDesignSettings().m_NetSettings.get() );
+    BOOST_CHECK( merged->GetDesignSettings().m_NetSettings.get() != m_ours->GetDesignSettings().m_NetSettings.get() );
 
     // Mutating ours after Apply must not affect merged.
     m_ours->GetDesignSettings().m_NetSettings->GetDefaultNetclass()->SetClearance( 999999 );
 
-    BOOST_CHECK_EQUAL(
-            merged->GetDesignSettings().m_NetSettings->GetDefaultNetclass()->GetClearance(),
-            350000 );
+    BOOST_CHECK_EQUAL( merged->GetDesignSettings().m_NetSettings->GetDefaultNetclass()->GetClearance(), 350000 );
 }
 
 
@@ -206,23 +199,20 @@ BOOST_AUTO_TEST_CASE( ApplierTakeTheirsCopiesTheirsSettings )
 {
     m_theirs->GetDesignSettings().m_NetSettings->GetDefaultNetclass()->SetTrackWidth( 300000 );
 
-    PCB_DIFFER diffAO( m_ancestor.get(), m_ours.get(), wxS( "complex_hierarchy.kicad_pcb" ) );
-    PCB_DIFFER diffAT( m_ancestor.get(), m_theirs.get(), wxS( "complex_hierarchy.kicad_pcb" ) );
+    PCB_DIFFER    diffAO( m_ancestor.get(), m_ours.get(), wxS( "complex_hierarchy.kicad_pcb" ) );
+    PCB_DIFFER    diffAT( m_ancestor.get(), m_theirs.get(), wxS( "complex_hierarchy.kicad_pcb" ) );
     DOCUMENT_DIFF docAO = diffAO.Diff();
     DOCUMENT_DIFF docAT = diffAT.Diff();
 
     KICAD_MERGE_ENGINE engine;
     MERGE_PLAN         plan = engine.Plan( docAO, docAT );
 
-    PCB_MERGE_APPLIER      applier( m_ancestor.get(), m_ours.get(), m_theirs.get(),
-                                    std::move( plan ) );
+    PCB_MERGE_APPLIER      applier( m_ancestor.get(), m_ours.get(), m_theirs.get(), std::move( plan ) );
     std::unique_ptr<BOARD> merged = applier.Apply();
 
     BOOST_REQUIRE( merged );
     BOOST_CHECK( applier.GetReport().projectFileTouched );
-    BOOST_CHECK_EQUAL(
-            merged->GetDesignSettings().m_NetSettings->GetDefaultNetclass()->GetTrackWidth(),
-            300000 );
+    BOOST_CHECK_EQUAL( merged->GetDesignSettings().m_NetSettings->GetDefaultNetclass()->GetTrackWidth(), 300000 );
 }
 
 

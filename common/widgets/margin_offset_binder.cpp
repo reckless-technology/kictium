@@ -53,12 +53,10 @@ MARGIN_OFFSET_BINDER::MARGIN_OFFSET_BINDER( UNITS_PROVIDER* aUnitsProvider, wxWi
 {
     if( m_valueCtrl )
     {
-        m_valueCtrl->Connect( wxEVT_SET_FOCUS, wxFocusEventHandler( MARGIN_OFFSET_BINDER::onSetFocus ),
-                              nullptr, this );
-        m_valueCtrl->Connect( wxEVT_KILL_FOCUS, wxFocusEventHandler( MARGIN_OFFSET_BINDER::onKillFocus ),
-                              nullptr, this );
-        m_valueCtrl->Connect( wxEVT_TEXT, wxCommandEventHandler( MARGIN_OFFSET_BINDER::onTextChanged ),
-                              nullptr, this );
+        m_valueCtrl->Connect( wxEVT_SET_FOCUS, wxFocusEventHandler( MARGIN_OFFSET_BINDER::onSetFocus ), nullptr, this );
+        m_valueCtrl->Connect( wxEVT_KILL_FOCUS, wxFocusEventHandler( MARGIN_OFFSET_BINDER::onKillFocus ), nullptr,
+                              this );
+        m_valueCtrl->Connect( wxEVT_TEXT, wxCommandEventHandler( MARGIN_OFFSET_BINDER::onTextChanged ), nullptr, this );
     }
 
     if( m_eventSource )
@@ -90,12 +88,12 @@ MARGIN_OFFSET_BINDER::~MARGIN_OFFSET_BINDER()
 {
     if( m_valueCtrl )
     {
-        m_valueCtrl->Disconnect( wxEVT_SET_FOCUS, wxFocusEventHandler( MARGIN_OFFSET_BINDER::onSetFocus ),
-                                 nullptr, this );
-        m_valueCtrl->Disconnect( wxEVT_KILL_FOCUS, wxFocusEventHandler( MARGIN_OFFSET_BINDER::onKillFocus ),
-                                 nullptr, this );
-        m_valueCtrl->Disconnect( wxEVT_TEXT, wxCommandEventHandler( MARGIN_OFFSET_BINDER::onTextChanged ),
-                                 nullptr, this );
+        m_valueCtrl->Disconnect( wxEVT_SET_FOCUS, wxFocusEventHandler( MARGIN_OFFSET_BINDER::onSetFocus ), nullptr,
+                                 this );
+        m_valueCtrl->Disconnect( wxEVT_KILL_FOCUS, wxFocusEventHandler( MARGIN_OFFSET_BINDER::onKillFocus ), nullptr,
+                                 this );
+        m_valueCtrl->Disconnect( wxEVT_TEXT, wxCommandEventHandler( MARGIN_OFFSET_BINDER::onTextChanged ), nullptr,
+                                 this );
     }
 
     if( m_eventSource )
@@ -239,7 +237,7 @@ static wxString valueDescriptionFromLabel( wxStaticText* aLabel )
 
 wxString MARGIN_OFFSET_BINDER::Validate()
 {
-    std::optional<int> offset;
+    std::optional<int>    offset;
     std::optional<double> ratio;
 
     if( !parseInput( getTextValue(), offset, ratio ) )
@@ -255,8 +253,8 @@ wxString MARGIN_OFFSET_BINDER::Validate()
 void MARGIN_OFFSET_BINDER::onKillFocus( wxFocusEvent& aEvent )
 {
     // Parse and reformat the value on focus loss
-    wxString input = getTextValue();
-    std::optional<int> offset;
+    wxString              input = getTextValue();
+    std::optional<int>    offset;
     std::optional<double> ratio;
 
     if( parseInput( input, offset, ratio ) )
@@ -276,7 +274,7 @@ void MARGIN_OFFSET_BINDER::onUnitsChanged( wxCommandEvent& aEvent )
     if( EDA_BASE_FRAME* provider = static_cast<EDA_BASE_FRAME*>( aEvent.GetClientData() ) )
     {
         // Preserve current values
-        std::optional<int> offset = GetOffsetValue();
+        std::optional<int>    offset = GetOffsetValue();
         std::optional<double> ratio = GetRatioValue();
 
         // Update units
@@ -293,7 +291,7 @@ void MARGIN_OFFSET_BINDER::onUnitsChanged( wxCommandEvent& aEvent )
 
 
 bool MARGIN_OFFSET_BINDER::parseInput( const wxString& aInput, std::optional<int>& aOffset,
-                                        std::optional<double>& aRatio ) const
+                                       std::optional<double>& aRatio ) const
 {
     aOffset = std::nullopt;
     aRatio = std::nullopt;
@@ -309,7 +307,7 @@ bool MARGIN_OFFSET_BINDER::parseInput( const wxString& aInput, std::optional<int
 
     // First, normalize the input by adding spaces around operators
     wxString normalized;
-    bool     lastWasOperator = true;  // Start as true to handle leading negative
+    bool     lastWasOperator = true; // Start as true to handle leading negative
 
     for( size_t i = 0; i < input.Length(); ++i )
     {
@@ -403,7 +401,7 @@ bool MARGIN_OFFSET_BINDER::parseInput( const wxString& aInput, std::optional<int
             if( eval.Process( term ) )
             {
                 wxString result = eval.Result();
-                double value;
+                double   value;
 
                 if( result.ToDouble( &value ) )
                 {
@@ -419,7 +417,7 @@ bool MARGIN_OFFSET_BINDER::parseInput( const wxString& aInput, std::optional<int
         if( invalidTerm )
             return false;
 
-        sign = 1.0;  // Reset sign for next term
+        sign = 1.0; // Reset sign for next term
     }
 
     // Clamp rather than wrap, so a range check still sees an oversized value as one

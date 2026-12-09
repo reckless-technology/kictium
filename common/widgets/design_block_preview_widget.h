@@ -42,7 +42,10 @@ public:
      *
      * @param aParent - parent window
      */
-    DESIGN_BLOCK_PREVIEW_WIDGET( wxWindow* aParent ) : wxPanel( aParent ) {}
+    DESIGN_BLOCK_PREVIEW_WIDGET( wxWindow* aParent ) :
+            wxPanel( aParent )
+    {
+    }
     ~DESIGN_BLOCK_PREVIEW_WIDGET() = default;
 
     /**

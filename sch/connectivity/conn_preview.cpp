@@ -28,20 +28,20 @@ namespace SCH_CONNECTIVITY
 PREVIEW_NET_CODES CapturePreviewNetCodes( const FACADE& aFacade, const SCH_SHEET_PATH& aPath )
 {
     PREVIEW_NET_CODES result;
-    SCH_SCREEN* screen = aPath.LastScreen();
+    SCH_SCREEN*       screen = aPath.LastScreen();
 
     if( !screen )
         return result;
 
     result.reserve( screen->Items().size() );
     const KIID_PATH& path = aPath.PathRef();
-    const auto capture = [&]( SCH_ITEM* item )
+    const auto       capture = [&]( SCH_ITEM* item )
     {
         if( !item->IsConnectable() )
             return;
 
         const auto connection = aFacade.Connection( item->m_Uuid, path );
-        const int code = connection && connection->IsNet() && !connection->IsUnconnected() ? connection->NetCode() : 0;
+        const int  code = connection && connection->IsNet() && !connection->IsUnconnected() ? connection->NetCode() : 0;
         result.emplace( item, code > 0 ? std::optional<int>( code ) : std::nullopt );
     };
 

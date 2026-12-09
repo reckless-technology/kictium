@@ -50,7 +50,7 @@ struct SAVE_LOAD_FIXTURE
     {
         // Create a temporary project file so we have a valid project name
         wxString tempDir = wxStandardPaths::Get().GetTempDir();
-        wxString projectPath = tempDir + wxFileName::GetPathSeparator() + wxT("test_project.kicad_pro");
+        wxString projectPath = tempDir + wxFileName::GetPathSeparator() + wxT( "test_project.kicad_pro" );
         m_tempFiles.push_back( projectPath );
 
         m_settingsManager.LoadProject( projectPath.ToStdString() );
@@ -79,10 +79,10 @@ struct SAVE_LOAD_FIXTURE
         return fileName;
     }
 
-    SETTINGS_MANAGER m_settingsManager;
+    SETTINGS_MANAGER           m_settingsManager;
     std::unique_ptr<SCHEMATIC> m_schematic;
-    PROJECT* m_project;
-    std::vector<wxString> m_tempFiles;
+    PROJECT*                   m_project;
+    std::vector<wxString>      m_tempFiles;
 };
 
 
@@ -348,7 +348,7 @@ BOOST_AUTO_TEST_CASE( TestLoadLegacyHierarchicalSchematic )
     BOOST_REQUIRE( wxFileExists( mainFile ) );
 
     SCH_IO_KICAD_SEXPR io;
-    SCH_SHEET* loadedSheet = nullptr;
+    SCH_SHEET*         loadedSheet = nullptr;
 
     // Load the schematic
     BOOST_CHECK_NO_THROW( loadedSheet = io.LoadSchematicFile( mainFile, m_schematic.get() ) );
@@ -376,9 +376,10 @@ BOOST_AUTO_TEST_CASE( TestLoadLegacyHierarchicalSchematic )
     for( size_t i = 0; i < hierarchy.size(); i++ )
     {
         const SCH_SHEET_PATH& path = hierarchy[i];
-        BOOST_TEST_MESSAGE( "\nSheet path [" + std::to_string(i) + "]: " + path.PathHumanReadable( false ).ToStdString() );
+        BOOST_TEST_MESSAGE( "\nSheet path [" + std::to_string( i )
+                            + "]: " + path.PathHumanReadable( false ).ToStdString() );
         BOOST_TEST_MESSAGE( "  Path KIID: " + path.Path().AsString().ToStdString() );
-        BOOST_TEST_MESSAGE( std::string("  Last screen: ") + (path.LastScreen() ? "YES" : "NO") );
+        BOOST_TEST_MESSAGE( std::string( "  Last screen: " ) + ( path.LastScreen() ? "YES" : "NO" ) );
         BOOST_TEST_MESSAGE( "  Path size: " + std::to_string( path.size() ) );
 
         // Verify path has a screen
@@ -399,8 +400,8 @@ BOOST_AUTO_TEST_CASE( TestLoadLegacyHierarchicalSchematic )
 
     // Now verify that symbols have proper instance data
     std::map<wxString, int> referenceCount;
-    int totalInstances = 0;
-    int emptyPaths = 0;
+    int                     totalInstances = 0;
+    int                     emptyPaths = 0;
 
     for( const SCH_SHEET_PATH& path : hierarchy )
     {
@@ -411,7 +412,7 @@ BOOST_AUTO_TEST_CASE( TestLoadLegacyHierarchicalSchematic )
 
         for( SCH_ITEM* item : path.LastScreen()->Items().OfType( SCH_SYMBOL_T ) )
         {
-            SCH_SYMBOL* symbol = static_cast<SCH_SYMBOL*>( item );
+            SCH_SYMBOL*         symbol = static_cast<SCH_SYMBOL*>( item );
             SCH_SYMBOL_INSTANCE symbolInstance;
 
             // Check if symbol has instance for this path
@@ -425,21 +426,21 @@ BOOST_AUTO_TEST_CASE( TestLoadLegacyHierarchicalSchematic )
                 if( symbolInstance.m_Path.empty() )
                 {
                     emptyPaths++;
-                    BOOST_TEST_MESSAGE( "  ERROR: Symbol " + symbol->m_Uuid.AsString().ToStdString() +
-                                      " has EMPTY instance path!" );
+                    BOOST_TEST_MESSAGE( "  ERROR: Symbol " + symbol->m_Uuid.AsString().ToStdString()
+                                        + " has EMPTY instance path!" );
                 }
                 else
                 {
                     referenceCount[symbolInstance.m_Reference]++;
-                    BOOST_TEST_MESSAGE( "  Symbol " + symbol->m_Uuid.AsString().ToStdString() +
-                                      " -> " + symbolInstance.m_Reference.ToStdString() +
-                                      " (path: " + symbolInstance.m_Path.AsString().ToStdString() + ")" );
+                    BOOST_TEST_MESSAGE( "  Symbol " + symbol->m_Uuid.AsString().ToStdString() + " -> "
+                                        + symbolInstance.m_Reference.ToStdString()
+                                        + " (path: " + symbolInstance.m_Path.AsString().ToStdString() + ")" );
                 }
             }
             else
             {
-                BOOST_TEST_MESSAGE( "  WARNING: Symbol " + symbol->m_Uuid.AsString().ToStdString() +
-                                  " has NO instance for path " + path.Path().AsString().ToStdString() );
+                BOOST_TEST_MESSAGE( "  WARNING: Symbol " + symbol->m_Uuid.AsString().ToStdString()
+                                    + " has NO instance for path " + path.Path().AsString().ToStdString() );
             }
         }
     }
@@ -492,11 +493,11 @@ BOOST_AUTO_TEST_CASE( TestEmbeddedFilesPersistedInHierarchy )
     std::vector<SCH_SHEET*> topSheets = m_schematic->GetTopLevelSheets();
     BOOST_REQUIRE( !topSheets.empty() );
 
-    SCH_SHEET*  topSheet  = topSheets[0];
+    SCH_SHEET*  topSheet = topSheets[0];
     SCH_SCREEN* topScreen = topSheet->GetScreen();
     BOOST_REQUIRE( topScreen );
 
-    SCH_SHEET*  subSheet  = new SCH_SHEET( m_schematic.get() );
+    SCH_SHEET*  subSheet = new SCH_SHEET( m_schematic.get() );
     SCH_SCREEN* subScreen = new SCH_SCREEN( m_schematic.get() );
     subSheet->SetName( "SubSheet" );
     subSheet->SetScreen( subScreen );
@@ -519,8 +520,7 @@ BOOST_AUTO_TEST_CASE( TestEmbeddedFilesPersistedInHierarchy )
         BOOST_REQUIRE( wksFile.Write( wksBody ) );
     }
 
-    BOOST_REQUIRE( m_schematic->GetEmbeddedFiles()->AddFile( wxFileName( wksPath ), false )
-                   != nullptr );
+    BOOST_REQUIRE( m_schematic->GetEmbeddedFiles()->AddFile( wxFileName( wksPath ), false ) != nullptr );
     BOOST_REQUIRE( !m_schematic->GetEmbeddedFiles()->IsEmpty() );
 
     wxString topFileName = GetTempFileName( "embed_main" );

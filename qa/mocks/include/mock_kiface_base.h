@@ -26,11 +26,12 @@
 
 MOCK_BASE_CLASS( MOCK_KIFACE_BASE, KIFACE_BASE )
 {
-    MOCK_KIFACE_BASE() : KIFACE_BASE( "common_test", KIWAY::KIWAY_FACE_COUNT ) {};
-    virtual ~MOCK_KIFACE_BASE() {};
+    MOCK_KIFACE_BASE() :
+            KIFACE_BASE( "common_test", KIWAY::KIWAY_FACE_COUNT ){};
+    virtual ~MOCK_KIFACE_BASE(){};
 
     KI_MOCK_METHOD_OVERRIDE( OnKifaceStart, 3, bool( PGM_BASE*, int, KIWAY* ) );
     KI_MOCK_METHOD_OVERRIDE( OnKifaceEnd, 0, void() );
-    KI_MOCK_METHOD_OVERRIDE( CreateKiWindow, 4, wxWindow*( wxWindow*, int, KIWAY*, int ) );
-    KI_MOCK_METHOD_OVERRIDE( IfaceOrAddress, 1, void*( int ) );
+    KI_MOCK_METHOD_OVERRIDE( CreateKiWindow, 4, wxWindow * (wxWindow*, int, KIWAY*, int) );
+    KI_MOCK_METHOD_OVERRIDE( IfaceOrAddress, 1, void*(int) );
 };

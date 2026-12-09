@@ -27,7 +27,7 @@
 /**
  * Array containing strokes for unicode glyphs
  */
-extern KICOMMON_API const char* const newstroke_font[];        //The font
+extern KICOMMON_API const char* const newstroke_font[];       //The font
 extern KICOMMON_API const int         newstroke_font_bufsize; //font buffer size
 
 #endif /* __NEWSTROKE_FONT_H__ */

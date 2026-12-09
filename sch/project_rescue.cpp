@@ -83,7 +83,7 @@ static void getSymbols( SCHEMATIC* aSchematic, std::vector<SCH_SYMBOL*>& aSymbol
  */
 static LIB_SYMBOL* findSymbol( const wxString& aName, LEGACY_SYMBOL_LIBS* aLibs, bool aCached )
 {
-    LIB_SYMBOL *symbol = nullptr;
+    LIB_SYMBOL* symbol = nullptr;
 
     for( LEGACY_SYMBOL_LIB& each_lib : *aLibs )
     {
@@ -115,7 +115,8 @@ static wxFileName GetRescueLibraryFileName( SCHEMATIC* aSchematic )
 RESCUE_CASE_CANDIDATE::RESCUE_CASE_CANDIDATE( const wxString& aRequestedName, const wxString& aNewName,
                                               LIB_SYMBOL* aLibCandidate, int aUnit, int aBodyStyle ) :
         RESCUE_CANDIDATE( aRequestedName, aNewName, aLibCandidate, aUnit, aBodyStyle )
-{}
+{
+}
 
 
 void RESCUE_CASE_CANDIDATE::FindRescues( RESCUER& aRescuer, boost::ptr_vector<RESCUE_CANDIDATE>& aCandidates )
@@ -124,7 +125,7 @@ void RESCUE_CASE_CANDIDATE::FindRescues( RESCUER& aRescuer, boost::ptr_vector<RE
 
     // Remember the list of symbols is sorted by symbol name.
     // So a search in libraries is made only once by group
-    LIB_SYMBOL* case_sensitive_match = nullptr;
+    LIB_SYMBOL*              case_sensitive_match = nullptr;
     std::vector<LIB_SYMBOL*> case_insensitive_matches;
 
     wxString symbol_name;
@@ -150,7 +151,7 @@ void RESCUE_CASE_CANDIDATE::FindRescues( RESCUER& aRescuer, boost::ptr_vector<RE
 
             // If the case sensitive match failed, try a case insensitive match.
             PROJECT_SCH::LegacySchLibs( aRescuer.GetPrj() )
-                            ->FindLibraryNearEntries( case_insensitive_matches, symbol_name );
+                    ->FindLibraryNearEntries( case_insensitive_matches, symbol_name );
 
             // If there are not case insensitive matches either, the symbol cannot be rescued.
             if( !case_insensitive_matches.size() )
@@ -165,7 +166,7 @@ void RESCUE_CASE_CANDIDATE::FindRescues( RESCUER& aRescuer, boost::ptr_vector<RE
     }
 
     // Now, dump the map into aCandidates
-    for( const auto& [ name, candidate ] : candidate_map )
+    for( const auto& [name, candidate] : candidate_map )
         aCandidates.push_back( new RESCUE_CASE_CANDIDATE( candidate ) );
 }
 
@@ -211,8 +212,8 @@ void RESCUE_CACHE_CANDIDATE::FindRescues( RESCUER& aRescuer, boost::ptr_vector<R
     // So a search in libraries is made only once by group
     LIB_SYMBOL* cache_match = nullptr;
     LIB_SYMBOL* lib_match = nullptr;
-    wxString symbol_name;
-    wxString old_symbol_name;
+    wxString    symbol_name;
+    wxString    old_symbol_name;
 
     for( SCH_SYMBOL* eachSymbol : *( aRescuer.GetSymbols() ) )
     {
@@ -231,17 +232,15 @@ void RESCUE_CACHE_CANDIDATE::FindRescues( RESCUER& aRescuer, boost::ptr_vector<R
             // the LIB_NICKNAME_LIB_SYMBOL_NAME case.
             if( !cache_match && eachSymbol->GetLibId().IsValid() )
             {
-                wxString tmp = wxString::Format( wxT( "%s-%s" ),
-                                                 eachSymbol->GetLibId().GetLibNickname().wx_str(),
+                wxString tmp = wxString::Format( wxT( "%s-%s" ), eachSymbol->GetLibId().GetLibNickname().wx_str(),
                                                  eachSymbol->GetLibId().GetLibItemName().wx_str() );
-                cache_match = findSymbol( tmp, PROJECT_SCH::LegacySchLibs( aRescuer.GetPrj() ),
-                                          true );
+                cache_match = findSymbol( tmp, PROJECT_SCH::LegacySchLibs( aRescuer.GetPrj() ), true );
             }
 
             // Test whether there is a conflict or if the symbol can only be found in the cache
             // and the symbol name does not have any illegal characters.
             if( cache_match && lib_match
-                    && !cache_match->PinsConflictWith( *lib_match, true, true, true, true, false ) )
+                && !cache_match->PinsConflictWith( *lib_match, true, true, true, true, false ) )
             {
                 continue;
             }
@@ -250,8 +249,8 @@ void RESCUE_CACHE_CANDIDATE::FindRescues( RESCUER& aRescuer, boost::ptr_vector<R
                 continue;
 
             // Check if the symbol has already been rescued.
-            RESCUE_CACHE_CANDIDATE candidate( symbol_name, symbol_name, cache_match, lib_match,
-                                              eachSymbol->GetUnit(), eachSymbol->GetBodyStyle() );
+            RESCUE_CACHE_CANDIDATE candidate( symbol_name, symbol_name, cache_match, lib_match, eachSymbol->GetUnit(),
+                                              eachSymbol->GetBodyStyle() );
 
             candidate_map[symbol_name] = candidate;
         }
@@ -274,15 +273,11 @@ wxString RESCUE_CACHE_CANDIDATE::GetActionDescription() const
     }
     else if( m_cache_candidate && !m_lib_candidate )
     {
-        action.Printf( _( "Rescue symbol %s found only in cache library to %s." ),
-                       m_requested_name,
-                       m_new_name );
+        action.Printf( _( "Rescue symbol %s found only in cache library to %s." ), m_requested_name, m_new_name );
     }
     else
     {
-        action.Printf( _( "Rescue modified symbol %s to %s" ),
-                       m_requested_name,
-                       m_new_name );
+        action.Printf( _( "Rescue modified symbol %s to %s" ), m_requested_name, m_new_name );
     }
 
     return action;
@@ -318,16 +313,16 @@ bool RESCUE_CACHE_CANDIDATE::PerformAction( RESCUER* aRescuer )
 }
 
 
-RESCUE_SYMBOL_LIB_TABLE_CANDIDATE::RESCUE_SYMBOL_LIB_TABLE_CANDIDATE( const LIB_ID& aRequestedId,
-                                                                      const LIB_ID& aNewId,
+RESCUE_SYMBOL_LIB_TABLE_CANDIDATE::RESCUE_SYMBOL_LIB_TABLE_CANDIDATE( const LIB_ID& aRequestedId, const LIB_ID& aNewId,
                                                                       LIB_SYMBOL* aCacheCandidate,
-                                                                      LIB_SYMBOL* aLibCandidate,
-                                                                      int aUnit, int aBodyStyle ) :
+                                                                      LIB_SYMBOL* aLibCandidate, int aUnit,
+                                                                      int aBodyStyle ) :
         RESCUE_CANDIDATE( aRequestedId.Format().wx_str(), wxEmptyString, aLibCandidate, aUnit, aBodyStyle ),
         m_requested_id( aRequestedId ),
         m_new_id( aNewId ),
         m_cache_candidate( aCacheCandidate )
-{}
+{
+}
 
 
 RESCUE_SYMBOL_LIB_TABLE_CANDIDATE::RESCUE_SYMBOL_LIB_TABLE_CANDIDATE() :
@@ -335,10 +330,11 @@ RESCUE_SYMBOL_LIB_TABLE_CANDIDATE::RESCUE_SYMBOL_LIB_TABLE_CANDIDATE() :
         m_requested_id(),
         m_new_id(),
         m_cache_candidate( nullptr )
-{}
+{
+}
 
 
-void RESCUE_SYMBOL_LIB_TABLE_CANDIDATE::FindRescues( RESCUER& aRescuer,
+void RESCUE_SYMBOL_LIB_TABLE_CANDIDATE::FindRescues( RESCUER&                             aRescuer,
                                                      boost::ptr_vector<RESCUE_CANDIDATE>& aCandidates )
 {
     std::map<LIB_ID, RESCUE_SYMBOL_LIB_TABLE_CANDIDATE> candidate_map;
@@ -347,7 +343,7 @@ void RESCUE_SYMBOL_LIB_TABLE_CANDIDATE::FindRescues( RESCUER& aRescuer,
     // So a search in libraries is made only once by group
     LIB_SYMBOL* cache_match = nullptr;
     LIB_SYMBOL* lib_match = nullptr;
-    LIB_ID old_symbol_id;
+    LIB_ID      old_symbol_id;
 
     wxString symbolName;
 
@@ -372,8 +368,7 @@ void RESCUE_SYMBOL_LIB_TABLE_CANDIDATE::FindRescues( RESCUER& aRescuer,
             // the LIB_NICKNAME_LIB_SYMBOL_NAME case.
             if( !cache_match )
             {
-                symbolName.Printf( wxT( "%s-%s" ),
-                                   symbol_id.GetLibNickname().wx_str(),
+                symbolName.Printf( wxT( "%s-%s" ), symbol_id.GetLibNickname().wx_str(),
                                    symbol_id.GetLibItemName().wx_str() );
                 cache_match = findSymbol( symbolName, PROJECT_SCH::LegacySchLibs( aRescuer.GetPrj() ), true );
             }
@@ -418,13 +413,11 @@ void RESCUE_SYMBOL_LIB_TABLE_CANDIDATE::FindRescues( RESCUER& aRescuer,
             // library.
             wxString libNickname = GetRescueLibraryFileName( aRescuer.Schematic() ).GetName();
 
-            LIB_ID new_id( libNickname, wxString::Format( wxT( "%s-%s" ),
-                                                          new_name,
-                                                          symbol_id.GetLibNickname().wx_str() ) );
+            LIB_ID new_id( libNickname,
+                           wxString::Format( wxT( "%s-%s" ), new_name, symbol_id.GetLibNickname().wx_str() ) );
 
             RESCUE_SYMBOL_LIB_TABLE_CANDIDATE candidate( symbol_id, new_id, cache_match, lib_match,
-                                                         eachSymbol->GetUnit(),
-                                                         eachSymbol->GetBodyStyle() );
+                                                         eachSymbol->GetUnit(), eachSymbol->GetBodyStyle() );
 
             candidate_map[symbol_id] = candidate;
         }
@@ -453,8 +446,7 @@ wxString RESCUE_SYMBOL_LIB_TABLE_CANDIDATE::GetActionDescription() const
     }
     else
     {
-        action.Printf( _( "Rescue modified symbol %s to %s" ),
-                       UnescapeString( m_requested_id.Format().wx_str() ),
+        action.Printf( _( "Rescue modified symbol %s to %s" ), UnescapeString( m_requested_id.Format().wx_str() ),
                        UnescapeString( m_new_id.Format().wx_str() ) );
     }
 
@@ -503,7 +495,7 @@ RESCUER::RESCUER( PROJECT& aProject, SCHEMATIC* aSchematic, SCH_SHEET_PATH* aCur
 }
 
 
-void RESCUER::LogRescue( SCH_SYMBOL* aSymbol, const wxString &aOldName, const wxString &aNewName )
+void RESCUER::LogRescue( SCH_SYMBOL* aSymbol, const wxString& aOldName, const wxString& aNewName )
 {
     RESCUE_LOG logitem;
     logitem.symbol = aSymbol;
@@ -517,7 +509,7 @@ bool RESCUER::DoRescues()
 {
     for( RESCUE_CANDIDATE* each_candidate : m_chosen_candidates )
     {
-        if( ! each_candidate->PerformAction( this ) )
+        if( !each_candidate->PerformAction( this ) )
             return false;
     }
 
@@ -561,8 +553,7 @@ bool RESCUER::RescueProject( wxWindow* aParent, RESCUER& aRescuer, bool aRunning
     // have clicked cancel by mistake, and should have some indication of that.
     if( !aRescuer.GetChosenCandidateCount() )
     {
-        KICAD_MESSAGE_DIALOG dlg( aParent, _( "No symbols were rescued." ),
-                                  _( "Project Rescue Helper" ) );
+        KICAD_MESSAGE_DIALOG dlg( aParent, _( "No symbols were rescued." ), _( "Project Rescue Helper" ) );
         dlg.ShowModal();
 
         // Set the modified flag even on Cancel. Many users seem to instinctively want to Save at
@@ -588,8 +579,7 @@ void RESCUER::RemoveDuplicates()
 {
     std::vector<wxString> names_seen;
 
-    for( boost::ptr_vector<RESCUE_CANDIDATE>::iterator it = m_all_candidates.begin();
-         it != m_all_candidates.end(); )
+    for( boost::ptr_vector<RESCUE_CANDIDATE>::iterator it = m_all_candidates.begin(); it != m_all_candidates.end(); )
     {
         bool seen_already = false;
 
@@ -624,8 +614,7 @@ void LEGACY_RESCUER::FindCandidates()
 
 void LEGACY_RESCUER::InvokeDialog( wxWindow* aParent, bool aAskShowAgain )
 {
-    InvokeDialogRescueEach( aParent, static_cast< RESCUER& >( *this ), m_currentSheet,
-                            m_galBackEndType, aAskShowAgain );
+    InvokeDialogRescueEach( aParent, static_cast<RESCUER&>( *this ), m_currentSheet, m_galBackEndType, aAskShowAgain );
 }
 
 
@@ -646,7 +635,7 @@ void LEGACY_RESCUER::OpenRescueLibrary()
     if( rescueLib )
     {
         // For items in the rescue library, aliases are the root symbol.
-        std::vector< LIB_SYMBOL* > symbols;
+        std::vector<LIB_SYMBOL*> symbols;
 
         rescueLib->GetSymbols( symbols );
 
@@ -659,7 +648,7 @@ void LEGACY_RESCUER::OpenRescueLibrary()
 }
 
 
-bool LEGACY_RESCUER::WriteRescueLibrary( wxWindow *aParent )
+bool LEGACY_RESCUER::WriteRescueLibrary( wxWindow* aParent )
 {
     try
     {
@@ -673,9 +662,9 @@ bool LEGACY_RESCUER::WriteRescueLibrary( wxWindow *aParent )
     }
 
     wxArrayString libNames;
-    wxString libPaths;
+    wxString      libPaths;
 
-    wxString libName = m_rescue_lib->GetName();
+    wxString            libName = m_rescue_lib->GetName();
     LEGACY_SYMBOL_LIBS* libs = dynamic_cast<LEGACY_SYMBOL_LIBS*>( m_prj->GetElem( PROJECT::ELEM::LEGACY_SYMBOL_LIBS ) );
 
     if( !libs )
@@ -747,9 +736,9 @@ void LEGACY_RESCUER::AddSymbol( LIB_SYMBOL* aNewSymbol )
 
 
 SYMBOL_LIB_TABLE_RESCUER::SYMBOL_LIB_TABLE_RESCUER( PROJECT& aProject, SCHEMATIC* aSchematic,
-                                                    SCH_SHEET_PATH* aCurrentSheet,
+                                                    SCH_SHEET_PATH*              aCurrentSheet,
                                                     EDA_DRAW_PANEL_GAL::GAL_TYPE aGalBackEndType ) :
-    RESCUER( aProject, aSchematic, aCurrentSheet, aGalBackEndType )
+        RESCUER( aProject, aSchematic, aCurrentSheet, aGalBackEndType )
 {
     m_properties = std::make_unique<std::map<std::string, UTF8>>();
 }
@@ -763,24 +752,22 @@ void SYMBOL_LIB_TABLE_RESCUER::FindCandidates()
 
 void SYMBOL_LIB_TABLE_RESCUER::InvokeDialog( wxWindow* aParent, bool aAskShowAgain )
 {
-    InvokeDialogRescueEach( aParent, static_cast< RESCUER& >( *this ), m_currentSheet,
-                            m_galBackEndType, aAskShowAgain );
+    InvokeDialogRescueEach( aParent, static_cast<RESCUER&>( *this ), m_currentSheet, m_galBackEndType, aAskShowAgain );
 }
 
 
 void SYMBOL_LIB_TABLE_RESCUER::OpenRescueLibrary()
 {
-    (*m_properties)[ SCH_IO_KICAD_LEGACY::PropBuffering ] = "";
+    ( *m_properties )[SCH_IO_KICAD_LEGACY::PropBuffering] = "";
 
     wxFileName fn = GetRescueLibraryFileName( m_schematic );
 
-    LIBRARY_MANAGER& manager = Pgm().GetLibraryManager();
+    LIBRARY_MANAGER&        manager = Pgm().GetLibraryManager();
     SYMBOL_LIBRARY_ADAPTER* adapter = PROJECT_SCH::SymbolLibAdapter( m_prj );
 
     // If a rescue library already exists copy the contents of that library so we do not
     // lose any previous rescues.
-    if( std::optional<const LIBRARY_TABLE_ROW*> optRow =
-            manager.GetRow( LIBRARY_TABLE_TYPE::SYMBOL, fn.GetName() ) )
+    if( std::optional<const LIBRARY_TABLE_ROW*> optRow = manager.GetRow( LIBRARY_TABLE_TYPE::SYMBOL, fn.GetName() ) )
     {
         const LIBRARY_TABLE_ROW* row = *optRow;
 
@@ -793,7 +780,7 @@ void SYMBOL_LIB_TABLE_RESCUER::OpenRescueLibrary()
 }
 
 
-bool SYMBOL_LIB_TABLE_RESCUER::WriteRescueLibrary( wxWindow *aParent )
+bool SYMBOL_LIB_TABLE_RESCUER::WriteRescueLibrary( wxWindow* aParent )
 {
     LIBRARY_MANAGER& manager = Pgm().GetLibraryManager();
 
@@ -808,8 +795,7 @@ bool SYMBOL_LIB_TABLE_RESCUER::WriteRescueLibrary( wxWindow *aParent )
         IO_RELEASER<SCH_IO> pi( SCH_IO_MGR::FindPlugin( SCH_IO_MGR::SCH_KICAD ) );
 
         for( const std::unique_ptr<LIB_SYMBOL>& symbol : m_rescueLibSymbols )
-            pi->SaveSymbol( fn.GetFullPath(), std::make_unique<LIB_SYMBOL>( *symbol ),
-                            m_properties.get() );
+            pi->SaveSymbol( fn.GetFullPath(), std::make_unique<LIB_SYMBOL>( *symbol ), m_properties.get() );
 
         pi->SaveLibrary( fn.GetFullPath() );
     }
@@ -828,10 +814,10 @@ bool SYMBOL_LIB_TABLE_RESCUER::WriteRescueLibrary( wxWindow *aParent )
         wxString uri = wxS( "${KIPRJMOD}/" ) + fn.GetFullName();
         wxString libNickname = fn.GetName();
 
-        std::optional<LIBRARY_TABLE*> optTable = manager.Table( LIBRARY_TABLE_TYPE::SYMBOL,
-                                                                LIBRARY_TABLE_SCOPE::PROJECT );
+        std::optional<LIBRARY_TABLE*> optTable =
+                manager.Table( LIBRARY_TABLE_TYPE::SYMBOL, LIBRARY_TABLE_SCOPE::PROJECT );
         wxCHECK( optTable, false );
-        LIBRARY_TABLE* projectTable = *optTable;
+        LIBRARY_TABLE*     projectTable = *optTable;
         LIBRARY_TABLE_ROW* row = nullptr;
 
         if( std::optional<LIBRARY_TABLE_ROW*> oldRow = projectTable->Row( libNickname ); oldRow )
@@ -848,8 +834,8 @@ bool SYMBOL_LIB_TABLE_RESCUER::WriteRescueLibrary( wxWindow *aParent )
         projectTable->Save().map_error(
                 [&success]( const LIBRARY_ERROR& aError )
                 {
-                    wxMessageBox( _( "Error saving library table:\n\n" ) + aError.message,
-                                  _( "File Save Error" ), wxOK | wxICON_ERROR );
+                    wxMessageBox( _( "Error saving library table:\n\n" ) + aError.message, _( "File Save Error" ),
+                                  wxOK | wxICON_ERROR );
 
                     success = false;
                 } );

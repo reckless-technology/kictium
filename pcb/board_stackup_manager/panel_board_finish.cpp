@@ -59,7 +59,7 @@ PANEL_SETUP_BOARD_FINISH::PANEL_SETUP_BOARD_FINISH( wxWindow* aParentWindow, PCB
     // Get the translated list of choices and init m_choiceFinish
     wxArrayString finish_list = GetStandardCopperFinishes( true );
     m_choiceFinish->Append( finish_list );
-    m_choiceFinish->SetSelection( 0 );      // Will be correctly set later
+    m_choiceFinish->SetSelection( 0 ); // Will be correctly set later
 
     for( const VIA_PROTECTION_CONTROL& control : viaProtectionControls() )
         ( this->*control.m_CheckBox )->Bind( wxEVT_CHECKBOX, &PANEL_SETUP_BOARD_FINISH::onViaProtectionChanged, this );
@@ -82,17 +82,17 @@ void PANEL_SETUP_BOARD_FINISH::synchronizeWithBoard()
 
     // find the choice depending on the initial finish setting
     wxArrayString initial_finish_list = GetStandardCopperFinishes( false );
-    unsigned idx;
+    unsigned      idx;
 
     for( idx = 0; idx < initial_finish_list.GetCount(); idx++ )
     {
-        if( initial_finish_list[idx] ==  brd_stackup.m_FinishType )
+        if( initial_finish_list[idx] == brd_stackup.m_FinishType )
             break;
     }
 
     // Now init the choice (use last choice: "User defined" if not found )
     if( idx >= initial_finish_list.GetCount() )
-        idx = initial_finish_list.GetCount()-1;
+        idx = initial_finish_list.GetCount() - 1;
 
     m_choiceFinish->SetSelection( idx );
 
@@ -198,8 +198,8 @@ bool PANEL_SETUP_BOARD_FINISH::TransferDataFromWindow()
 bool PANEL_SETUP_BOARD_FINISH::TransferDataFromWindow( BOARD_STACKUP& aStackup )
 {
     wxArrayString finish_list = GetStandardCopperFinishes( false );
-    int finish = m_choiceFinish->GetSelection() >= 0 ? m_choiceFinish->GetSelection() : 0;
-    bool modified = aStackup.m_FinishType != finish_list[finish];
+    int           finish = m_choiceFinish->GetSelection() >= 0 ? m_choiceFinish->GetSelection() : 0;
+    bool          modified = aStackup.m_FinishType != finish_list[finish];
     aStackup.m_FinishType = finish_list[finish];
 
     int edge = m_choiceEdgeConn->GetSelection();

@@ -43,15 +43,14 @@ inline void normalise2PI( float& aAngle )
 /**
  * @ingroup trace_env_vars
  */
-const wxChar *CAMERA::m_logTrace = wxT( "KI_TRACE_CAMERA" );
+const wxChar* CAMERA::m_logTrace = wxT( "KI_TRACE_CAMERA" );
 
 const float CAMERA::DEFAULT_MIN_ZOOM = 0.020f;
 const float CAMERA::DEFAULT_MAX_ZOOM = 2.0f;
 
 
 CAMERA::CAMERA( float aInitialDistance ) :
-        CAMERA( SFVEC3F( 0.0f, 0.0f, -aInitialDistance ), SFVEC3F( 0.0f ),
-                PROJECTION_TYPE::PERSPECTIVE )
+        CAMERA( SFVEC3F( 0.0f, 0.0f, -aInitialDistance ), SFVEC3F( 0.0f ), PROJECTION_TYPE::PERSPECTIVE )
 {
 }
 
@@ -75,30 +74,30 @@ CAMERA::CAMERA( SFVEC3F aInitPos, SFVEC3F aLookat, PROJECTION_TYPE aProjectionTy
 
 void CAMERA::Reset()
 {
-    m_parametersChanged    = true;
-    m_projectionMatrix     = glm::mat4( 1.0f );
-    m_projectionMatrixInv  = glm::mat4( 1.0f );
-    m_rotationMatrix       = glm::mat4( 1.0f );
-    m_rotationMatrixAux    = glm::mat4( 1.0f );
-    m_lastPosition         = wxPoint( 0, 0 );
+    m_parametersChanged = true;
+    m_projectionMatrix = glm::mat4( 1.0f );
+    m_projectionMatrixInv = glm::mat4( 1.0f );
+    m_rotationMatrix = glm::mat4( 1.0f );
+    m_rotationMatrixAux = glm::mat4( 1.0f );
+    m_lastPosition = wxPoint( 0, 0 );
 
-    m_zoom                 = 1.0f;
-    m_zoom_t0              = 1.0f;
-    m_zoom_t1              = 1.0f;
-    m_camera_pos           = m_camera_pos_init;
-    m_camera_pos_t0        = m_camera_pos_init;
-    m_camera_pos_t1        = m_camera_pos_init;
-    m_lookat_pos           = m_board_lookat_pos_init;
-    m_lookat_pos_t0        = m_board_lookat_pos_init;
-    m_lookat_pos_t1        = m_board_lookat_pos_init;
+    m_zoom = 1.0f;
+    m_zoom_t0 = 1.0f;
+    m_zoom_t1 = 1.0f;
+    m_camera_pos = m_camera_pos_init;
+    m_camera_pos_t0 = m_camera_pos_init;
+    m_camera_pos_t1 = m_camera_pos_init;
+    m_lookat_pos = m_board_lookat_pos_init;
+    m_lookat_pos_t0 = m_board_lookat_pos_init;
+    m_lookat_pos_t1 = m_board_lookat_pos_init;
 
-    m_rotate_aux           = SFVEC3F( 0.0f );
-    m_rotate_aux_t0        = SFVEC3F( 0.0f );
-    m_rotate_aux_t1        = SFVEC3F( 0.0f );
+    m_rotate_aux = SFVEC3F( 0.0f );
+    m_rotate_aux_t0 = SFVEC3F( 0.0f );
+    m_rotate_aux_t1 = SFVEC3F( 0.0f );
 
     updateRotationMatrix();
     updateViewMatrix();
-    m_viewMatrixInverse    = glm::inverse( m_viewMatrix );
+    m_viewMatrixInverse = glm::inverse( m_viewMatrix );
     m_scr_nX.clear();
     m_scr_nY.clear();
     rebuildProjection();
@@ -118,7 +117,7 @@ bool CAMERA::ViewCommand_T1( VIEW3D_TYPE aRequestedView )
 
     case VIEW3D_TYPE::VIEW3D_LEFT:
         Reset_T1();
-        RotateZ_T1( glm::radians(  90.0f ) );
+        RotateZ_T1( glm::radians( 90.0f ) );
         RotateX_T1( glm::radians( -90.0f ) );
         return true;
 
@@ -137,18 +136,14 @@ bool CAMERA::ViewCommand_T1( VIEW3D_TYPE aRequestedView )
         RotateZ_T1( glm::radians( 179.999f ) );
         return true;
 
-    case VIEW3D_TYPE::VIEW3D_TOP:
-        Reset_T1();
-        return true;
+    case VIEW3D_TYPE::VIEW3D_TOP: Reset_T1(); return true;
 
     case VIEW3D_TYPE::VIEW3D_BOTTOM:
         Reset_T1();
-        RotateY_T1( glm::radians( 179.999f ) );    // Rotation = 180 - epsilon
+        RotateY_T1( glm::radians( 179.999f ) ); // Rotation = 180 - epsilon
         return true;
 
-    case VIEW3D_TYPE::VIEW3D_FLIP:
-        RotateY_T1( glm::radians( 179.999f ) );
-        return true;
+    case VIEW3D_TYPE::VIEW3D_FLIP: RotateY_T1( glm::radians( 179.999f ) ); return true;
 
     case VIEW3D_TYPE::VIEW3D_ISOMETRIC:
     {
@@ -164,8 +159,7 @@ bool CAMERA::ViewCommand_T1( VIEW3D_TYPE aRequestedView )
 
     case VIEW3D_TYPE::VIEW3D_ROTATE_Z_90: RotateZ_T1( QuarterTurnAboutZ() ); return true;
 
-    default:
-        return false;
+    default: return false;
     }
 }
 
@@ -188,10 +182,10 @@ SFVEC3F CAMERA::IsometricRotation()
 
 void CAMERA::Reset_T1()
 {
-    m_camera_pos_t1        = m_camera_pos_init;
-    m_zoom_t1              = 1.0f;
-    m_rotate_aux_t1        = SFVEC3F( 0.0f );
-    m_lookat_pos_t1        = m_board_lookat_pos_init;
+    m_camera_pos_t1 = m_camera_pos_init;
+    m_zoom_t1 = 1.0f;
+    m_rotate_aux_t1 = SFVEC3F( 0.0f );
+    m_lookat_pos_t1 = m_board_lookat_pos_init;
 
     // Since 0 = 2pi, we want to reset the angle to be the closest
     // one to where we currently are. That ensures that we rotate
@@ -239,24 +233,20 @@ void CAMERA::zoomChanged()
 
 void CAMERA::updateViewMatrix()
 {
-    m_viewMatrix = glm::translate( glm::mat4( 1.0f ), m_camera_pos ) *
-                   m_rotationMatrix * m_rotationMatrixAux *
-                   glm::translate( glm::mat4( 1.0f ), -m_lookat_pos );
+    m_viewMatrix = glm::translate( glm::mat4( 1.0f ), m_camera_pos ) * m_rotationMatrix * m_rotationMatrixAux
+                   * glm::translate( glm::mat4( 1.0f ), -m_lookat_pos );
 }
 
 
 void CAMERA::updateRotationMatrix()
 {
-    m_rotationMatrixAux = glm::rotate( glm::mat4( 1.0f ), m_rotate_aux.x,
-                                       SFVEC3F( 1.0f, 0.0f, 0.0f ) );
+    m_rotationMatrixAux = glm::rotate( glm::mat4( 1.0f ), m_rotate_aux.x, SFVEC3F( 1.0f, 0.0f, 0.0f ) );
     normalise2PI( m_rotate_aux.x );
 
-    m_rotationMatrixAux = glm::rotate( m_rotationMatrixAux, m_rotate_aux.y,
-                                       SFVEC3F( 0.0f, 1.0f, 0.0f ) );
+    m_rotationMatrixAux = glm::rotate( m_rotationMatrixAux, m_rotate_aux.y, SFVEC3F( 0.0f, 1.0f, 0.0f ) );
     normalise2PI( m_rotate_aux.y );
 
-    m_rotationMatrixAux = glm::rotate( m_rotationMatrixAux, m_rotate_aux.z,
-                                       SFVEC3F( 0.0f, 0.0f, 1.0f ) );
+    m_rotationMatrixAux = glm::rotate( m_rotationMatrixAux, m_rotate_aux.z, SFVEC3F( 0.0f, 0.0f, 1.0f ) );
     normalise2PI( m_rotate_aux.z );
 
     m_parametersChanged = true;
@@ -285,7 +275,7 @@ void CAMERA::rebuildProjection()
     if( ( m_windowSize.x == 0 ) || ( m_windowSize.y == 0 ) )
         return;
 
-    m_frustum.ratio = (float) m_windowSize.x / (float)m_windowSize.y;
+    m_frustum.ratio = (float) m_windowSize.x / (float) m_windowSize.y;
     m_frustum.farD = glm::length( m_camera_pos_init ) * m_maxZoom * 2.0f;
 
     switch( m_projectionType )
@@ -297,14 +287,14 @@ void CAMERA::rebuildProjection()
 
         m_frustum.angle = 45.0f;
 
-        m_projectionMatrix = glm::perspective( glm::radians( m_frustum.angle ), m_frustum.ratio,
-                                               m_frustum.nearD, m_frustum.farD );
+        m_projectionMatrix =
+                glm::perspective( glm::radians( m_frustum.angle ), m_frustum.ratio, m_frustum.nearD, m_frustum.farD );
 
         m_projectionMatrixInv = glm::inverse( m_projectionMatrix );
 
         m_frustum.tang = glm::tan( glm::radians( m_frustum.angle ) * 0.5f );
 
-        m_focalLen.x = ( (float)m_windowSize.y / (float)m_windowSize.x ) / m_frustum.tang;
+        m_focalLen.x = ( (float) m_windowSize.y / (float) m_windowSize.x ) / m_frustum.tang;
         m_focalLen.y = 1.0f / m_frustum.tang;
 
         m_frustum.nh = 2.0f * m_frustum.nearD * m_frustum.tang;
@@ -322,15 +312,12 @@ void CAMERA::rebuildProjection()
 
         m_frustum.nearD = -m_frustum.farD; // Use a symmetrical clip plane for ortho projection
 
-        const float orthoReductionFactor =
-                glm::length( m_camera_pos_init ) * m_zoom * m_frustum.tang;
+        const float orthoReductionFactor = glm::length( m_camera_pos_init ) * m_zoom * m_frustum.tang;
 
         // Initialize Projection Matrix for Orthographic View
-        m_projectionMatrix = glm::ortho( -m_frustum.ratio * orthoReductionFactor,
-                                          m_frustum.ratio * orthoReductionFactor,
-                                         -orthoReductionFactor,
-                                          orthoReductionFactor,
-                                          m_frustum.nearD, m_frustum.farD );
+        m_projectionMatrix =
+                glm::ortho( -m_frustum.ratio * orthoReductionFactor, m_frustum.ratio * orthoReductionFactor,
+                            -orthoReductionFactor, orthoReductionFactor, m_frustum.nearD, m_frustum.farD );
 
         m_projectionMatrixInv = glm::inverse( m_projectionMatrix );
 
@@ -348,22 +335,20 @@ void CAMERA::rebuildProjection()
         m_scr_nY.resize( m_windowSize.y + 1 );
 
         // Precalc X values for camera -> ray generation
-        for( unsigned int x = 0; x < (unsigned int)m_windowSize.x + 1; ++x )
+        for( unsigned int x = 0; x < (unsigned int) m_windowSize.x + 1; ++x )
         {
             // Converts 0.0 .. 1.0
-            const float xNormalizedDeviceCoordinates = ( ( (float)x + 0.5f ) /
-                                                         (m_windowSize.x - 0.0f) );
+            const float xNormalizedDeviceCoordinates = ( ( (float) x + 0.5f ) / ( m_windowSize.x - 0.0f ) );
 
             // Converts -1.0 .. 1.0
             m_scr_nX[x] = 2.0f * xNormalizedDeviceCoordinates - 1.0f;
         }
 
         // Precalc Y values for camera -> ray generation
-        for( unsigned int y = 0; y < (unsigned int)m_windowSize.y + 1 ; ++y )
+        for( unsigned int y = 0; y < (unsigned int) m_windowSize.y + 1; ++y )
         {
             // Converts 0.0 .. 1.0
-            const float yNormalizedDeviceCoordinates = ( ( (float)y + 0.5f ) /
-                                                         (m_windowSize.y - 0.0f) );
+            const float yNormalizedDeviceCoordinates = ( ( (float) y + 0.5f ) / ( m_windowSize.y - 0.0f ) );
 
             // Converts -1.0 .. 1.0
             m_scr_nY[y] = 2.0f * yNormalizedDeviceCoordinates - 1.0f;
@@ -379,16 +364,13 @@ void CAMERA::updateFrustum()
     // Update matrix and vectors
     m_viewMatrixInverse = glm::inverse( m_viewMatrix );
 
-    m_right = glm::normalize( SFVEC3F( m_viewMatrixInverse *
-                                       glm::vec4( SFVEC3F( 1.0, 0.0, 0.0 ), 0.0 ) ) );
+    m_right = glm::normalize( SFVEC3F( m_viewMatrixInverse * glm::vec4( SFVEC3F( 1.0, 0.0, 0.0 ), 0.0 ) ) );
 
-    m_up    = glm::normalize( SFVEC3F( m_viewMatrixInverse *
-                                       glm::vec4( SFVEC3F( 0.0, 1.0, 0.0 ), 0.0 ) ) );
+    m_up = glm::normalize( SFVEC3F( m_viewMatrixInverse * glm::vec4( SFVEC3F( 0.0, 1.0, 0.0 ), 0.0 ) ) );
 
-    m_dir   = glm::normalize( SFVEC3F( m_viewMatrixInverse *
-                                       glm::vec4( SFVEC3F( 0.0, 0.0, 1.0 ), 0.0 ) ) );
+    m_dir = glm::normalize( SFVEC3F( m_viewMatrixInverse * glm::vec4( SFVEC3F( 0.0, 0.0, 1.0 ), 0.0 ) ) );
 
-    m_pos   = SFVEC3F( m_viewMatrixInverse * glm::vec4( SFVEC3F( 0.0, 0.0, 0.0 ), 1.0 ) );
+    m_pos = SFVEC3F( m_viewMatrixInverse * glm::vec4( SFVEC3F( 0.0, 0.0, 0.0 ), 1.0 ) );
 
     /*
      * Frustum is a implementation based on a tutorial by
@@ -433,8 +415,7 @@ void CAMERA::updateFrustum()
 }
 
 
-void CAMERA::MakeRay( const SFVEC2I& aWindowPos, SFVEC3F& aOutOrigin,
-                       SFVEC3F& aOutDirection ) const
+void CAMERA::MakeRay( const SFVEC2I& aWindowPos, SFVEC3F& aOutOrigin, SFVEC3F& aOutDirection ) const
 {
     wxASSERT( aWindowPos.x < m_windowSize.x );
     wxASSERT( aWindowPos.y < m_windowSize.y );
@@ -444,45 +425,36 @@ void CAMERA::MakeRay( const SFVEC2I& aWindowPos, SFVEC3F& aOutOrigin,
     switch( m_projectionType )
     {
     default:
-    case PROJECTION_TYPE::PERSPECTIVE:
-        aOutDirection = glm::normalize( aOutOrigin - m_pos );
-        break;
+    case PROJECTION_TYPE::PERSPECTIVE: aOutDirection = glm::normalize( aOutOrigin - m_pos ); break;
 
-    case PROJECTION_TYPE::ORTHO:
-        aOutDirection = -m_dir + SFVEC3F( FLT_EPSILON );
-        break;
+    case PROJECTION_TYPE::ORTHO: aOutDirection = -m_dir + SFVEC3F( FLT_EPSILON ); break;
     }
 }
 
 
-void CAMERA::MakeRay( const SFVEC2F& aWindowPos, SFVEC3F& aOutOrigin,
-                       SFVEC3F& aOutDirection ) const
+void CAMERA::MakeRay( const SFVEC2F& aWindowPos, SFVEC3F& aOutOrigin, SFVEC3F& aOutDirection ) const
 {
-    wxASSERT( aWindowPos.x < (float)m_windowSize.x );
-    wxASSERT( aWindowPos.y < (float)m_windowSize.y );
+    wxASSERT( aWindowPos.x < (float) m_windowSize.x );
+    wxASSERT( aWindowPos.y < (float) m_windowSize.y );
 
     const SFVEC2F floorWinPos_f = glm::floor( aWindowPos );
-    const SFVEC2I floorWinPos_i = (SFVEC2I)floorWinPos_f;
+    const SFVEC2I floorWinPos_i = (SFVEC2I) floorWinPos_f;
     const SFVEC2F relativeWinPos = aWindowPos - floorWinPos_f;
 
     // Note: size of vectors m_up and m_right are m_windowSize + 1
-    const SFVEC3F up_plus_right = m_up_nY[floorWinPos_i.y] * (1.0f - relativeWinPos.y) +
-                                  m_up_nY[floorWinPos_i.y + 1] * relativeWinPos.y +
-                                  m_right_nX[floorWinPos_i.x] * (1.0f - relativeWinPos.x) +
-                                  m_right_nX[floorWinPos_i.x + 1] * relativeWinPos.x;
+    const SFVEC3F up_plus_right = m_up_nY[floorWinPos_i.y] * ( 1.0f - relativeWinPos.y )
+                                  + m_up_nY[floorWinPos_i.y + 1] * relativeWinPos.y
+                                  + m_right_nX[floorWinPos_i.x] * ( 1.0f - relativeWinPos.x )
+                                  + m_right_nX[floorWinPos_i.x + 1] * relativeWinPos.x;
 
     aOutOrigin = up_plus_right + m_frustum.nc;
 
     switch( m_projectionType )
     {
     default:
-    case PROJECTION_TYPE::PERSPECTIVE:
-        aOutDirection = glm::normalize( aOutOrigin - m_pos );
-        break;
+    case PROJECTION_TYPE::PERSPECTIVE: aOutDirection = glm::normalize( aOutOrigin - m_pos ); break;
 
-    case PROJECTION_TYPE::ORTHO:
-        aOutDirection = -m_dir + SFVEC3F( FLT_EPSILON );
-        break;
+    case PROJECTION_TYPE::ORTHO: aOutDirection = -m_dir + SFVEC3F( FLT_EPSILON ); break;
     }
 }
 
@@ -491,8 +463,8 @@ void CAMERA::MakeRayAtCurrentMousePosition( SFVEC3F& aOutOrigin, SFVEC3F& aOutDi
 {
     const SFVEC2I windowPos = SFVEC2I( m_lastPosition.x, m_windowSize.y - m_lastPosition.y );
 
-    if( ( 0 < windowPos.x ) && ( windowPos.x < m_windowSize.x ) &&
-        ( 0 < windowPos.y ) && ( windowPos.y < m_windowSize.y ) )
+    if( ( 0 < windowPos.x ) && ( windowPos.x < m_windowSize.x ) && ( 0 < windowPos.y )
+        && ( windowPos.y < m_windowSize.y ) )
     {
         MakeRay( windowPos, aOutOrigin, aOutDirection );
     }
@@ -625,8 +597,7 @@ void CAMERA::ZoomReset()
 
 bool CAMERA::Zoom( float aFactor )
 {
-    if( ( m_zoom <= m_minZoom && aFactor > 1 ) || ( m_zoom >= m_maxZoom && aFactor < 1 )
-        || aFactor == 1 )
+    if( ( m_zoom <= m_minZoom && aFactor > 1 ) || ( m_zoom >= m_maxZoom && aFactor < 1 ) || aFactor == 1 )
     {
         return false;
     }
@@ -656,8 +627,7 @@ bool CAMERA::Zoom( float aFactor )
 
 bool CAMERA::Zoom_T1( float aFactor )
 {
-    if( ( m_zoom <= m_minZoom && aFactor > 1 ) || ( m_zoom >= m_maxZoom && aFactor < 1 )
-        || aFactor == 1 )
+    if( ( m_zoom <= m_minZoom && aFactor > 1 ) || ( m_zoom >= m_maxZoom && aFactor < 1 ) || aFactor == 1 )
     {
         return false;
     }
@@ -728,12 +698,12 @@ void CAMERA::SetT0_and_T1_current_T()
     m_camera_pos_t0 = m_camera_pos;
     m_lookat_pos_t0 = m_lookat_pos;
     m_rotate_aux_t0 = m_rotate_aux;
-    m_zoom_t0       = m_zoom;
+    m_zoom_t0 = m_zoom;
 
     m_camera_pos_t1 = m_camera_pos;
     m_lookat_pos_t1 = m_lookat_pos;
     m_rotate_aux_t1 = m_rotate_aux;
-    m_zoom_t1       = m_zoom;
+    m_zoom_t1 = m_zoom;
 }
 
 
@@ -746,7 +716,7 @@ void CAMERA::Interpolate( float t )
     m_camera_pos = m_camera_pos_t0 * t0 + m_camera_pos_t1 * t;
     m_lookat_pos = m_lookat_pos_t0 * t0 + m_lookat_pos_t1 * t;
     m_rotate_aux = m_rotate_aux_t0 * t0 + m_rotate_aux_t1 * t;
-    m_zoom       = m_zoom_t0       * t0 + m_zoom_t1       * t;
+    m_zoom = m_zoom_t0 * t0 + m_zoom_t1 * t;
 
     m_parametersChanged = true;
 

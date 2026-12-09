@@ -42,8 +42,11 @@ class FILE_STREAM
 
 public:
     FILE_STREAM( const uint8_t* aData, size_t aSize ) :
-            m_data( aData ), m_size( aSize ), m_pos( 0 )
-    {}
+            m_data( aData ),
+            m_size( aSize ),
+            m_pos( 0 )
+    {
+    }
 
     size_t Position() const { return m_pos; }
 
@@ -53,8 +56,8 @@ public:
     {
         if( aPos > m_size )
         {
-            THROW_IO_ERROR( wxString::Format(
-                    "Seek past end of file: offset %zu exceeds file size %zu", aPos, m_size ) );
+            THROW_IO_ERROR(
+                    wxString::Format( "Seek past end of file: offset %zu exceeds file size %zu", aPos, m_size ) );
         }
 
         m_pos = aPos;
@@ -64,8 +67,7 @@ public:
     {
         if( aBytes > m_size - m_pos )
         {
-            THROW_IO_ERROR( wxString::Format(
-                    "Skip past end of file at offset %zu", m_pos ) );
+            THROW_IO_ERROR( wxString::Format( "Skip past end of file at offset %zu", m_pos ) );
         }
 
         m_pos += aBytes;
@@ -83,9 +85,8 @@ public:
     {
         if( aSize > m_size || m_pos > m_size - aSize )
         {
-            THROW_IO_ERROR( wxString::Format(
-                    "Failed to read requested %zu bytes at offset %zu (file size %zu)",
-                    aSize, m_pos, m_size ) );
+            THROW_IO_ERROR( wxString::Format( "Failed to read requested %zu bytes at offset %zu (file size %zu)", aSize,
+                                              m_pos, m_size ) );
         }
 
         std::memcpy( aDest, m_data + m_pos, aSize );
@@ -113,20 +114,18 @@ public:
     {
         if( m_pos > m_size )
         {
-            THROW_IO_ERROR( wxString::Format(
-                    "ReadString at invalid offset %zu (file size %zu)", m_pos, m_size ) );
+            THROW_IO_ERROR( wxString::Format( "ReadString at invalid offset %zu (file size %zu)", m_pos, m_size ) );
         }
 
         const void* found = std::memchr( m_data + m_pos, '\0', m_size - m_pos );
 
         if( !found )
         {
-            THROW_IO_ERROR( wxString::Format(
-                    "Unterminated string at offset %zu", m_pos ) );
+            THROW_IO_ERROR( wxString::Format( "Unterminated string at offset %zu", m_pos ) );
         }
 
         const uint8_t* end = static_cast<const uint8_t*>( found );
-        std::string str( reinterpret_cast<const char*>( m_data + m_pos ), end - ( m_data + m_pos ) );
+        std::string    str( reinterpret_cast<const char*>( m_data + m_pos ), end - ( m_data + m_pos ) );
         m_pos = static_cast<size_t>( end - m_data ) + 1;
 
         if( aRoundToNextU32 && m_pos % sizeof( uint32_t ) != 0 )
@@ -142,9 +141,8 @@ public:
     {
         if( aLen > m_size || m_pos > m_size - aLen )
         {
-            THROW_IO_ERROR( wxString::Format(
-                    "Failed to read fixed string of %zu bytes at offset %zu (file size %zu)",
-                    aLen, m_pos, m_size ) );
+            THROW_IO_ERROR( wxString::Format( "Failed to read fixed string of %zu bytes at offset %zu (file size %zu)",
+                                              aLen, m_pos, m_size ) );
         }
 
         const char* start = reinterpret_cast<const char*>( m_data + m_pos );

@@ -33,8 +33,7 @@
 
 struct FIELD_CASE_CONFLICT_FIXTURE
 {
-    SCH_SYMBOL makeSymbol( const wxString& aRef,
-                           std::initializer_list<std::pair<wxString, wxString>> aUserFields )
+    SCH_SYMBOL makeSymbol( const wxString& aRef, std::initializer_list<std::pair<wxString, wxString>> aUserFields )
     {
         SCH_SYMBOL sym;
 
@@ -105,8 +104,7 @@ BOOST_AUTO_TEST_CASE( DifferentSymbolsWithCaseVariantsYieldNoConflicts )
 BOOST_AUTO_TEST_CASE( SameSymbolWithBothCaseVariantsYieldsOneConflict )
 {
     std::vector<SCH_SYMBOL> symbols;
-    symbols.push_back( makeSymbol( "R1", { { "Manufacturer", "Vishay" },
-                                           { "MANUFACTURER", "Yageo" } } ) );
+    symbols.push_back( makeSymbol( "R1", { { "Manufacturer", "Vishay" }, { "MANUFACTURER", "Yageo" } } ) );
 
     SCH_REFERENCE_LIST list = buildList( symbols );
 
@@ -122,9 +120,8 @@ BOOST_AUTO_TEST_CASE( SameSymbolWithBothCaseVariantsYieldsOneConflict )
 BOOST_AUTO_TEST_CASE( ThreeCaseVariantsOnSameSymbolYieldOneConflictWithThreeMembers )
 {
     std::vector<SCH_SYMBOL> symbols;
-    symbols.push_back( makeSymbol( "R1", { { "Manufacturer", "A" },
-                                           { "MANUFACTURER", "B" },
-                                           { "manufacturer", "C" } } ) );
+    symbols.push_back(
+            makeSymbol( "R1", { { "Manufacturer", "A" }, { "MANUFACTURER", "B" }, { "manufacturer", "C" } } ) );
 
     SCH_REFERENCE_LIST list = buildList( symbols );
 
@@ -138,10 +135,8 @@ BOOST_AUTO_TEST_CASE( ThreeCaseVariantsOnSameSymbolYieldOneConflictWithThreeMemb
 BOOST_AUTO_TEST_CASE( MultipleSymbolsWithConflictsAreAllReported )
 {
     std::vector<SCH_SYMBOL> symbols;
-    symbols.push_back( makeSymbol( "R1", { { "Manufacturer", "A" },
-                                           { "MANUFACTURER", "B" } } ) );
-    symbols.push_back( makeSymbol( "R2", { { "Tolerance", "1%" },
-                                           { "tolerance", "5%" } } ) );
+    symbols.push_back( makeSymbol( "R1", { { "Manufacturer", "A" }, { "MANUFACTURER", "B" } } ) );
+    symbols.push_back( makeSymbol( "R2", { { "Tolerance", "1%" }, { "tolerance", "5%" } } ) );
     symbols.push_back( makeSymbol( "R3", { { "Manufacturer", "C" } } ) );
 
     SCH_REFERENCE_LIST list = buildList( symbols );
@@ -155,8 +150,7 @@ BOOST_AUTO_TEST_CASE( MultipleSymbolsWithConflictsAreAllReported )
 BOOST_AUTO_TEST_CASE( DistinctFieldNamesOnSameSymbolYieldNoConflict )
 {
     std::vector<SCH_SYMBOL> symbols;
-    symbols.push_back( makeSymbol( "R1", { { "Manufacturer", "A" },
-                                           { "PartNumber",   "B" } } ) );
+    symbols.push_back( makeSymbol( "R1", { { "Manufacturer", "A" }, { "PartNumber", "B" } } ) );
 
     SCH_REFERENCE_LIST list = buildList( symbols );
 

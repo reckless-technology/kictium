@@ -58,15 +58,13 @@ inline uint8_t getU8( const std::vector<uint8_t>& aData, size_t aOffset )
 
 inline uint16_t getU16LE( const std::vector<uint8_t>& aData, size_t aOffset )
 {
-    return static_cast<uint16_t>( aData[aOffset] )
-           | ( static_cast<uint16_t>( aData[aOffset + 1] ) << 8 );
+    return static_cast<uint16_t>( aData[aOffset] ) | ( static_cast<uint16_t>( aData[aOffset + 1] ) << 8 );
 }
 
 
 inline uint32_t getU32LE( const std::vector<uint8_t>& aData, size_t aOffset )
 {
-    return static_cast<uint32_t>( aData[aOffset] )
-           | ( static_cast<uint32_t>( aData[aOffset + 1] ) << 8 )
+    return static_cast<uint32_t>( aData[aOffset] ) | ( static_cast<uint32_t>( aData[aOffset + 1] ) << 8 )
            | ( static_cast<uint32_t>( aData[aOffset + 2] ) << 16 )
            | ( static_cast<uint32_t>( aData[aOffset + 3] ) << 24 );
 }
@@ -146,8 +144,7 @@ inline bool ReadFileToBuffer( const wxString& aFileName, std::vector<uint8_t>& a
  * legacy 8-bit code page; decode them with PADS_COMMON::ConvertText. Use this
  * where the field is compared byte-for-byte; use @ref readFixedString to trim.
  */
-inline std::string readFixedStringRaw( const std::vector<uint8_t>& aData, size_t aOffset,
-                                       size_t aMaxLen )
+inline std::string readFixedStringRaw( const std::vector<uint8_t>& aData, size_t aOffset, size_t aMaxLen )
 {
     if( aOffset >= aData.size() )
         return {};
@@ -220,8 +217,7 @@ std::optional<SDB_FOOTER_ERROR> CheckSdbFooter( const std::vector<uint8_t>& aDat
  * As @ref CheckSdbFooter, throwing a bare IO_ERROR on failure. For callers that
  * do not annotate their diagnostics with a file offset.
  */
-void ValidateSdbFooter( const std::vector<uint8_t>& aData, size_t aFooterStart, const char* aGuid,
-                        size_t aGuidLen );
+void ValidateSdbFooter( const std::vector<uint8_t>& aData, size_t aFooterStart, const char* aGuid, size_t aGuidLen );
 
 
 /**
@@ -236,7 +232,10 @@ void ValidateSdbFooter( const std::vector<uint8_t>& aData, size_t aFooterStart, 
 class BINARY_CURSOR
 {
 public:
-    explicit BINARY_CURSOR( const std::vector<uint8_t>& aData ) : m_data( aData ) {}
+    explicit BINARY_CURSOR( const std::vector<uint8_t>& aData ) :
+            m_data( aData )
+    {
+    }
 
     size_t Size() const { return m_data.size(); }
 
@@ -281,18 +280,15 @@ public:
     // Unlike the numeric accessors this does not throw out of range; aMaxLen is
     // clamped to the available bytes and the read returns empty past EOF, so a
     // short field abutting a boundary still reads cleanly.
-    std::string StringAt( size_t aOffset, size_t aMaxLen ) const
-    {
-        return readFixedString( m_data, aOffset, aMaxLen );
-    }
+    std::string StringAt( size_t aOffset, size_t aMaxLen ) const { return readFixedString( m_data, aOffset, aMaxLen ); }
 
 private:
     void check( size_t aOffset, size_t aCount ) const
     {
         if( !InBounds( aOffset, aCount ) )
         {
-            THROW_IO_ERROR( wxString::Format( "PADS binary read out of bounds at offset %zu (file size %zu)",
-                                              aOffset, m_data.size() ) );
+            THROW_IO_ERROR( wxString::Format( "PADS binary read out of bounds at offset %zu (file size %zu)", aOffset,
+                                              m_data.size() ) );
         }
     }
 
@@ -312,7 +308,9 @@ private:
 class SDB_RECORD
 {
 public:
-    SDB_RECORD( const BINARY_CURSOR& aCursor, size_t aBase ) : m_cursor( aCursor ), m_base( aBase )
+    SDB_RECORD( const BINARY_CURSOR& aCursor, size_t aBase ) :
+            m_cursor( aCursor ),
+            m_base( aBase )
     {
     }
 
@@ -321,10 +319,7 @@ public:
     uint32_t    U32( size_t aOffset ) const { return m_cursor.U32At( m_base + aOffset ); }
     int32_t     I32( size_t aOffset ) const { return m_cursor.I32At( m_base + aOffset ); }
     double      F64( size_t aOffset ) const { return m_cursor.F64At( m_base + aOffset ); }
-    std::string Str( size_t aOffset, size_t aMaxLen ) const
-    {
-        return m_cursor.StringAt( m_base + aOffset, aMaxLen );
-    }
+    std::string Str( size_t aOffset, size_t aMaxLen ) const { return m_cursor.StringAt( m_base + aOffset, aMaxLen ); }
 
     size_t Base() const { return m_base; }
 

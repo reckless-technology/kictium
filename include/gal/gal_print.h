@@ -24,7 +24,8 @@
 
 class wxDC;
 
-namespace KIGFX {
+namespace KIGFX
+{
 class GAL;
 class GAL_DISPLAY_OPTIONS;
 
@@ -34,7 +35,7 @@ class GAL_API PRINT_CONTEXT
 public:
     virtual ~PRINT_CONTEXT() {}
     virtual double GetNativeDPI() const = 0;
-    virtual bool HasNativeLandscapeRotation() const = 0;
+    virtual bool   HasNativeLandscapeRotation() const = 0;
 };
 
 

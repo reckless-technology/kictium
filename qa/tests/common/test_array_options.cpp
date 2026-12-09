@@ -47,8 +47,7 @@ std::ostream& boost_test_print_type( std::ostream& os, const ARRAY_OPTIONS::TRAN
 bool TransformIsClose( const ARRAY_OPTIONS::TRANSFORM& aL, const ARRAY_OPTIONS::TRANSFORM& aR )
 {
     return KI_TEST::IsVecWithinTol<VECTOR2I>( aL.m_offset, aR.m_offset, 1 )
-               && KI_TEST::IsWithin<double>( aL.m_rotation.AsDegrees(),
-                                             aR.m_rotation.AsDegrees(), 0.001 );
+           && KI_TEST::IsWithin<double>( aL.m_rotation.AsDegrees(), aR.m_rotation.AsDegrees(), 0.001 );
 }
 
 
@@ -60,7 +59,7 @@ bool TransformIsClose( const ARRAY_OPTIONS::TRANSFORM& aL, const ARRAY_OPTIONS::
  * @param aExp  expected transform list
  */
 void CheckArrayTransforms( const ARRAY_OPTIONS& aOpts, const VECTOR2I& aPos,
-        const std::vector<ARRAY_OPTIONS::TRANSFORM>& aExp )
+                           const std::vector<ARRAY_OPTIONS::TRANSFORM>& aExp )
 {
     std::vector<ARRAY_OPTIONS::TRANSFORM> transforms;
 

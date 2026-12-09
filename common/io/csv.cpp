@@ -8,8 +8,10 @@
 
 
 CSV_WRITER::CSV_WRITER( wxOutputStream& aStream ) :
-        m_stream( aStream ), m_delimiter( wxT( "," ) ),
-        m_quote( wxT( "\"" ) ), m_lineTerminator( wxT( "\n" ) ),
+        m_stream( aStream ),
+        m_delimiter( wxT( "," ) ),
+        m_quote( wxT( "\"" ) ),
+        m_lineTerminator( wxT( "\n" ) ),
         m_escape( wxEmptyString )
 {
 }

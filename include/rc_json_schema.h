@@ -45,8 +45,8 @@ NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE( COORDINATE, x, y )
 
 struct AFFECTED_ITEM
 {
-    wxString uuid;
-    wxString description;
+    wxString   uuid;
+    wxString   description;
     COORDINATE pos;
 };
 
@@ -62,7 +62,7 @@ struct VIOLATION
     std::optional<COORDINATE>  pos;
     wxString                   layer;
     bool                       excluded;
-    wxString                   comment;     // exclusion comment; if any
+    wxString                   comment; // exclusion comment; if any
 };
 
 inline void to_json( nlohmann::json& aJson, const VIOLATION& aViolation )
@@ -131,11 +131,11 @@ struct DRC_REPORT : REPORT_BASE
 {
     DRC_REPORT() { type = wxS( "drc" ); }
 
-    std::vector<VIOLATION>                 violations;
-    std::vector<VIOLATION>                 unconnected_items;
-    std::vector<VIOLATION>                 schematic_parity;
-    std::vector<wxString>                  included_severities;
-    std::vector<IGNORED_CHECK>             ignored_checks;
+    std::vector<VIOLATION>     violations;
+    std::vector<VIOLATION>     unconnected_items;
+    std::vector<VIOLATION>     schematic_parity;
+    std::vector<wxString>      included_severities;
+    std::vector<IGNORED_CHECK> ignored_checks;
 };
 
 // The member is named schema because $ is not valid in a C++ identifier; the JSON key stays "$schema".

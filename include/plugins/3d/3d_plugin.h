@@ -45,8 +45,8 @@ KICAD_PLUGIN_EXPORT char const* GetKicadPluginClass( void )
 }
 
 
-KICAD_PLUGIN_EXPORT void GetClassVersion( unsigned char* Major, unsigned char* Minor,
-                                          unsigned char* Patch, unsigned char* Revision )
+KICAD_PLUGIN_EXPORT void GetClassVersion( unsigned char* Major, unsigned char* Minor, unsigned char* Patch,
+                                          unsigned char* Revision )
 {
     if( Major )
         *Major = MAJOR;
@@ -64,7 +64,8 @@ KICAD_PLUGIN_EXPORT void GetClassVersion( unsigned char* Major, unsigned char* M
 }
 
 KICAD_PLUGIN_EXPORT bool CheckClassVersion( unsigned char Major, unsigned char Minor [[maybe_unused]],
-                                            unsigned char Patch [[maybe_unused]], unsigned char Revision [[maybe_unused]] )
+                                            unsigned char Patch [[maybe_unused]],
+                                            unsigned char Revision [[maybe_unused]] )
 {
     if( Major != MAJOR )
         return false;
@@ -112,4 +113,4 @@ KICAD_PLUGIN_EXPORT bool CanRender( void );
  */
 KICAD_PLUGIN_EXPORT SCENEGRAPH* Load( char const* aFileName );
 
-#endif  // PLUGIN_3D_H
+#endif // PLUGIN_3D_H

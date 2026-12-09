@@ -19,7 +19,7 @@
 
 #include "dialogs/dialog_position_relative.h"
 
-#include <math/util.h>      // for KiROUND
+#include <math/util.h> // for KiROUND
 #include <tools/pcb_actions.h>
 #include <pcb_edit_frame.h>
 #include <board_design_settings.h>
@@ -32,22 +32,17 @@ DIALOG_POSITION_RELATIVE::ANCHOR_TYPE DIALOG_POSITION_RELATIVE::s_anchorType = D
 
 
 DIALOG_POSITION_RELATIVE::DIALOG_POSITION_RELATIVE( PCB_BASE_FRAME* aParent ) :
-    DIALOG_POSITION_RELATIVE_BASE( aParent ),
-    m_toolMgr( aParent->GetToolManager() ),
-    m_xOffset( aParent, m_xLabel, m_xEntry, m_xUnit ),
-    m_yOffset( aParent, m_yLabel, m_yEntry, m_yUnit ),
-    m_stateX( 0.0 ),
-    m_stateY( 0.0 ),
-    m_stateRadius( 0.0 )
+        DIALOG_POSITION_RELATIVE_BASE( aParent ),
+        m_toolMgr( aParent->GetToolManager() ),
+        m_xOffset( aParent, m_xLabel, m_xEntry, m_xUnit ),
+        m_yOffset( aParent, m_yLabel, m_yEntry, m_yUnit ),
+        m_stateX( 0.0 ),
+        m_stateY( 0.0 ),
+        m_stateRadius( 0.0 )
 {
     // We can't set the tab order through wxWidgets due to shortcomings in their mnemonics
     // implementation on MSW
-    m_tabOrder = {
-        m_xEntry,
-        m_yEntry,
-        m_stdButtonsOK,
-        m_stdButtonsCancel
-    };
+    m_tabOrder = { m_xEntry, m_yEntry, m_stdButtonsOK, m_stdButtonsCancel };
 
     // Configure display origin transforms
     m_xOffset.SetCoordType( ORIGIN_TRANSFORMS::REL_X_COORD );
@@ -73,7 +68,7 @@ void DIALOG_POSITION_RELATIVE::ToPolarDeg( double x, double y, double& r, EDA_AN
     // convert to polar coordinates
     r = hypot( x, y );
 
-    q = ( r != 0) ? EDA_ANGLE( VECTOR2D( x, y ) ) : ANGLE_0;
+    q = ( r != 0 ) ? EDA_ANGLE( VECTOR2D( x, y ) ) : ANGLE_0;
 }
 
 
@@ -101,7 +96,7 @@ bool DIALOG_POSITION_RELATIVE::getTranslationInIU( VECTOR2I& val, bool polar )
 
 void DIALOG_POSITION_RELATIVE::OnPolarChanged( wxCommandEvent& event [[maybe_unused]] )
 {
-    bool newPolar = m_polarCoords->IsChecked();
+    bool   newPolar = m_polarCoords->IsChecked();
     double xOffset = m_xOffset.GetDoubleValue();
     double yOffset = m_yOffset.GetDoubleValue();
     updateDialogControls( newPolar );
@@ -152,8 +147,8 @@ void DIALOG_POSITION_RELATIVE::updateDialogControls( bool aPolar )
 {
     if( aPolar )
     {
-        m_xOffset.SetLabel( _( "Distance:" ) );     // Polar radius
-        m_yOffset.SetLabel( _( "Angle:" ) );        // Polar theta or angle
+        m_xOffset.SetLabel( _( "Distance:" ) ); // Polar radius
+        m_yOffset.SetLabel( _( "Angle:" ) );    // Polar theta or angle
         m_yOffset.SetUnits( EDA_UNITS::DEGREES );
         m_clearX->SetToolTip( _( "Reset to the current distance from the reference position." ) );
         m_clearY->SetToolTip( _( "Reset to the current angle from the reference position." ) );
@@ -171,7 +166,7 @@ void DIALOG_POSITION_RELATIVE::updateDialogControls( bool aPolar )
 
 void DIALOG_POSITION_RELATIVE::OnClear( wxCommandEvent& event )
 {
-    wxObject* obj = event.GetEventObject();
+    wxObject*               obj = event.GetEventObject();
     POSITION_RELATIVE_TOOL* posrelTool = m_toolMgr->GetTool<POSITION_RELATIVE_TOOL>();
     wxCHECK2( posrelTool, return );
 
@@ -230,7 +225,7 @@ void DIALOG_POSITION_RELATIVE::OnSelectPointClick( wxCommandEvent& event )
     Hide();
 
     m_toolMgr->RunAction( PCB_ACTIONS::selectPointInteractively,
-                          PCB_PICKER_TOOL::INTERACTIVE_PARAMS { this, _( "Select reference point..." ) } );
+                          PCB_PICKER_TOOL::INTERACTIVE_PARAMS{ this, _( "Select reference point..." ) } );
 }
 
 
@@ -238,13 +233,9 @@ void DIALOG_POSITION_RELATIVE::updateAnchorInfo( const BOARD_ITEM* aItem )
 {
     switch( s_anchorType )
     {
-    case ANCHOR_GRID_ORIGIN:
-        m_referenceInfo->SetLabel( _( "Reference location: grid origin" ) );
-        break;
+    case ANCHOR_GRID_ORIGIN: m_referenceInfo->SetLabel( _( "Reference location: grid origin" ) ); break;
 
-    case ANCHOR_USER_ORIGIN:
-        m_referenceInfo->SetLabel( _( "Reference location: local coordinates origin" ) );
-        break;
+    case ANCHOR_USER_ORIGIN: m_referenceInfo->SetLabel( _( "Reference location: local coordinates origin" ) ); break;
 
     case ANCHOR_ITEM:
     {
@@ -271,15 +262,13 @@ VECTOR2I DIALOG_POSITION_RELATIVE::getAnchorPos()
 {
     switch( s_anchorType )
     {
-    case ANCHOR_GRID_ORIGIN:
-        return static_cast<BOARD*>( m_toolMgr->GetModel() )->GetDesignSettings().GetGridOrigin();
+    case ANCHOR_GRID_ORIGIN: return static_cast<BOARD*>( m_toolMgr->GetModel() )->GetDesignSettings().GetGridOrigin();
 
     case ANCHOR_USER_ORIGIN:
         return static_cast<PCB_BASE_FRAME*>( m_toolMgr->GetToolHolder() )->GetScreen()->m_LocalOrigin;
 
     case ANCHOR_ITEM:
-    case ANCHOR_POINT:
-        return m_anchorItemPosition;
+    case ANCHOR_POINT: return m_anchorItemPosition;
     }
 
     // Needed by some compilers to avoid a fatal compil error (no return value).

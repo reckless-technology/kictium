@@ -25,4 +25,4 @@
 #include <bitmaps/bitmaps_list.h>
 #include <bitmaps/bitmap_types.h>
 
-#endif  // BITMAPS_H_
+#endif // BITMAPS_H_

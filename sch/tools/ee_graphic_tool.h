@@ -95,7 +95,7 @@ private:
     SHAPE_DRAW_RESULT drawManagedShape( const TOOL_EVENT& aTool, std::unique_ptr<SCH_SHAPE>& aShape,
                                         SHAPE_DRAW_BEHAVIOR& aBehavior, const std::vector<VECTOR2D>& aInitialPts,
                                         const std::optional<ARC_TANGENT_SEED>& aTangentSeed = std::nullopt,
-                                        VECTOR2I* aLastClick = nullptr );
+                                        VECTOR2I*                              aLastClick = nullptr );
 
     FILL_T        m_lastFillStyle;
     COLOR4D       m_lastFillColor;

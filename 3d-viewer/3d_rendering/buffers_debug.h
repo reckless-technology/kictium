@@ -18,7 +18,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
- /**
+/**
  * @file buffers_debug.h
  * @brief
  */
@@ -29,19 +29,16 @@
 #include <plugins/3dapi/xv3d_types.h>
 #include <wx/string.h>
 
-void DBG_SaveBuffer( const wxString& aFileName, const unsigned char *aInBuffer,
-                     unsigned int aXSize, unsigned int aYSize );
+void DBG_SaveBuffer( const wxString& aFileName, const unsigned char* aInBuffer, unsigned int aXSize,
+                     unsigned int aYSize );
 
-void DBG_SaveBuffer( const wxString& aFileName, const float *aInBuffer,
-                     unsigned int aXSize, unsigned int aYSize );
+void DBG_SaveBuffer( const wxString& aFileName, const float* aInBuffer, unsigned int aXSize, unsigned int aYSize );
 
-void DBG_SaveBuffer( const wxString& aFileName, const SFVEC3F *aInBuffer,
-                     unsigned int aXSize, unsigned int aYSize );
+void DBG_SaveBuffer( const wxString& aFileName, const SFVEC3F* aInBuffer, unsigned int aXSize, unsigned int aYSize );
 
-void DBG_SaveBuffer( const wxString& aFileName, const SFVEC4F *aInBuffer,
-                     unsigned int aXSize, unsigned int aYSize );
+void DBG_SaveBuffer( const wxString& aFileName, const SFVEC4F* aInBuffer, unsigned int aXSize, unsigned int aYSize );
 
-void DBG_SaveNormalsBuffer( const wxString& aFileName, const SFVEC3F *aInNormalsBuffer,
-                            unsigned int aXSize, unsigned int aYSize );
+void DBG_SaveNormalsBuffer( const wxString& aFileName, const SFVEC3F* aInNormalsBuffer, unsigned int aXSize,
+                            unsigned int aYSize );
 
-#endif   // BUFFER_DEBUG_H
+#endif // BUFFER_DEBUG_H

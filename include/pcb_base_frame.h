@@ -20,8 +20,8 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef  PCB_BASE_FRAME_H
-#define  PCB_BASE_FRAME_H
+#ifndef PCB_BASE_FRAME_H
+#define PCB_BASE_FRAME_H
 
 #include <eda_units.h>
 #include <eda_draw_frame.h>
@@ -59,7 +59,7 @@ struct MAGNETIC_SETTINGS;
 class PROGRESS_REPORTER;
 class PCB_LAYER_BOX_SELECTOR;
 
-#if defined(__linux__) || defined(__FreeBSD__)
+#if defined( __linux__ ) || defined( __FreeBSD__ )
 class SPNAV_2D_PLUGIN;
 #else
 class NL_PCBNEW_PLUGIN;
@@ -89,9 +89,8 @@ wxDECLARE_EVENT( EDA_EVT_BOARD_CHANGED, wxCommandEvent );
 class PCB_BASE_FRAME : public EDA_DRAW_FRAME
 {
 public:
-    PCB_BASE_FRAME( KIWAY* aKiway, wxWindow* aParent, FRAME_T aFrameType,
-                    const wxString& aTitle, const wxPoint& aPos, const wxSize& aSize,
-                    long aStyle, const wxString& aFrameName );
+    PCB_BASE_FRAME( KIWAY* aKiway, wxWindow* aParent, FRAME_T aFrameType, const wxString& aTitle, const wxPoint& aPos,
+                    const wxSize& aSize, long aStyle, const wxString& aFrameName );
 
     ~PCB_BASE_FRAME();
 
@@ -138,9 +137,9 @@ public:
 
     const BOX2I GetDocumentExtents( bool aIncludeAllVisible = true ) const override;
 
-    virtual void SetPageSettings( const PAGE_INFO& aPageSettings ) override;
+    virtual void     SetPageSettings( const PAGE_INFO& aPageSettings ) override;
     const PAGE_INFO& GetPageSettings() const override;
-    const VECTOR2I GetPageSizeIU() const override;
+    const VECTOR2I   GetPageSizeIU() const override;
 
     const VECTOR2I& GetGridOrigin() const override;
     void            SetGridOrigin( const VECTOR2I& aPoint ) override;
@@ -160,7 +159,7 @@ public:
     }
 
     const TITLE_BLOCK& GetTitleBlock() const override;
-    void SetTitleBlock( const TITLE_BLOCK& aTitleBlock ) override;
+    void               SetTitleBlock( const TITLE_BLOCK& aTitleBlock ) override;
 
     /**
      * Return the BOARD_DESIGN_SETTINGS for the open project.
@@ -197,14 +196,13 @@ public:
      * requires the GAL cache to be rebuilt.  Colour, opacity and high-contrast changes are handled
      * by a cheaper recolour and return false.
      */
-    static bool displayOptionsRequireRecache( const PCB_DISPLAY_OPTIONS& aOld,
-                                              const PCB_DISPLAY_OPTIONS& aNew );
+    static bool displayOptionsRequireRecache( const PCB_DISPLAY_OPTIONS& aOld, const PCB_DISPLAY_OPTIONS& aNew );
 
     /**
      * Return the #PCB_PLOT_PARAMS for the BOARD owned by this frame.
      */
     virtual const PCB_PLOT_PARAMS& GetPlotSettings() const;
-    virtual void SetPlotSettings( const PCB_PLOT_PARAMS& aSettings );
+    virtual void                   SetPlotSettings( const PCB_PLOT_PARAMS& aSettings );
 
     /**
      * Reload the footprint from the library.
@@ -222,10 +220,7 @@ public:
      */
     virtual void SetBoard( BOARD* aBoard, PROGRESS_REPORTER* aReporter = nullptr );
 
-    BOARD* GetBoard() const
-    {
-        return m_pcb;
-    }
+    BOARD* GetBoard() const { return m_pcb; }
 
     /**
      * @return the primary data model.
@@ -314,7 +309,8 @@ public:
      * @param aItemToCopy is the board item modified by the command to undo.
      * @param aTypeCommand is the command type (see enum #UNDO_REDO).
      */
-    virtual void SaveCopyInUndoList( EDA_ITEM* aItemToCopy [[maybe_unused]], UNDO_REDO aTypeCommand [[maybe_unused]] ) {};
+    virtual void SaveCopyInUndoList( EDA_ITEM* aItemToCopy [[maybe_unused]], UNDO_REDO aTypeCommand [[maybe_unused]] ) {
+    };
 
     /**
      * Create a new entry in undo list of commands.
@@ -323,13 +319,13 @@ public:
      * @param aTypeCommand is the command type (see enum #UNDO_REDO)
      */
     virtual void SaveCopyInUndoList( const PICKED_ITEMS_LIST& aItemsList [[maybe_unused]],
-                                     UNDO_REDO aTypeCommand [[maybe_unused]] ) {};
+                                     UNDO_REDO                aTypeCommand [[maybe_unused]] ) {};
 
     /**
      * As SaveCopyInUndoList, but appends the changes to the last undo item on the stack.
      */
     virtual void AppendCopyToUndoList( const PICKED_ITEMS_LIST& aItemsList [[maybe_unused]],
-                                       UNDO_REDO aTypeCommand [[maybe_unused]] ) {};
+                                       UNDO_REDO                aTypeCommand [[maybe_unused]] ) {};
 
 
     /**
@@ -342,8 +338,7 @@ public:
      * @param aDlgPosition is the position of dialog (default is centered).
      * @return the selected layer id.
      */
-    PCB_LAYER_ID SelectOneLayer( PCB_LAYER_ID aDefaultLayer,
-                                 const LSET& aNotAllowedLayersMask = LSET(),
+    PCB_LAYER_ID SelectOneLayer( PCB_LAYER_ID aDefaultLayer, const LSET& aNotAllowedLayersMask = LSET(),
                                  wxPoint aDlgPosition = wxDefaultPosition );
 
     /**
@@ -353,7 +348,7 @@ public:
      */
     virtual void SwitchLayer( PCB_LAYER_ID aLayer );
 
-    virtual void SetActiveLayer( PCB_LAYER_ID aLayer );
+    virtual void         SetActiveLayer( PCB_LAYER_ID aLayer );
     virtual PCB_LAYER_ID GetActiveLayer() const;
 
     SEVERITY GetSeverity( int aErrorCode ) const override;
@@ -403,8 +398,7 @@ public:
      */
     void OnFpChangeDebounceTimer( wxTimerEvent& aEvent );
 
-    void GetLibraryItemsForListDialog( wxArrayString& aHeaders,
-                                       std::vector<wxArrayString>& aItemsToDisplay );
+    void GetLibraryItemsForListDialog( wxArrayString& aHeaders, std::vector<wxArrayString>& aItemsToDisplay );
 
 protected:
     bool canCloseWindow( wxCloseEvent& aCloseEvent ) override;
@@ -427,15 +421,15 @@ protected:
     void setFPWatcher( FOOTPRINT* aFootprint );
 
 protected:
-    BOARD*                  m_pcb;
-    PCB_DISPLAY_OPTIONS     m_displayOptions;
-    PCB_ORIGIN_TRANSFORMS   m_originTransforms;
+    BOARD*                m_pcb;
+    PCB_DISPLAY_OPTIONS   m_displayOptions;
+    PCB_ORIGIN_TRANSFORMS m_originTransforms;
 
 private:
-#if defined(__linux__) || defined(__FreeBSD__)
-    std::unique_ptr<SPNAV_2D_PLUGIN>    m_spaceMouse;
+#if defined( __linux__ ) || defined( __FreeBSD__ )
+    std::unique_ptr<SPNAV_2D_PLUGIN> m_spaceMouse;
 #else
-    std::unique_ptr<NL_PCBNEW_PLUGIN>    m_spaceMouse;
+    std::unique_ptr<NL_PCBNEW_PLUGIN> m_spaceMouse;
 #endif
 
     std::unique_ptr<wxFileSystemWatcher> m_watcher;
@@ -445,4 +439,4 @@ private:
     bool                                 m_inFpChangeTimerEvent;
 };
 
-#endif  // PCB_BASE_FRAME_H
+#endif // PCB_BASE_FRAME_H

@@ -35,7 +35,8 @@
 #include "pns_via.h"
 #include "pns_link_holder.h"
 
-namespace PNS {
+namespace PNS
+{
 
 class LINKED_ITEM;
 class NODE;
@@ -65,10 +66,10 @@ public:
      * Makes an empty line.
      */
     LINE() :
-        LINK_HOLDER( LINE_T ),
-        m_blockingObstacle( nullptr )
+            LINK_HOLDER( LINE_T ),
+            m_blockingObstacle( nullptr )
     {
-        m_width = 1;        // Dummy value
+        m_width = 1; // Dummy value
         m_snapThreshhold = 0;
         m_via = nullptr;
         m_ownsVia = false;
@@ -80,11 +81,11 @@ public:
      * Copy properties (net, layers, etc.) from a base line and replaces the shape by another.
      */
     LINE( const LINE& aBase, const SHAPE_LINE_CHAIN& aLine ) :
-        LINK_HOLDER( aBase ),
-        m_line( aLine ),
-        m_width( aBase.m_width ),
-        m_snapThreshhold( aBase.m_snapThreshhold ),
-        m_blockingObstacle( nullptr )
+            LINK_HOLDER( aBase ),
+            m_line( aLine ),
+            m_width( aBase.m_width ),
+            m_snapThreshhold( aBase.m_snapThreshhold ),
+            m_blockingObstacle( nullptr )
     {
         m_net = aBase.m_net;
         m_layers = aBase.m_layers;
@@ -96,8 +97,8 @@ public:
      * Construct a LINE for a lone VIA (ie a stitching via).  The via stays with its owner.
      */
     LINE( VIA* aVia ) :
-        LINK_HOLDER( LINE_T ),
-        m_blockingObstacle( nullptr )
+            LINK_HOLDER( LINE_T ),
+            m_blockingObstacle( nullptr )
     {
         m_via = aVia;
         m_ownsVia = false;
@@ -111,10 +112,7 @@ public:
 
     ~LINE();
 
-    static inline bool ClassOf( const ITEM* aItem )
-    {
-        return aItem && LINE_T == aItem->Kind();
-    }
+    static inline bool ClassOf( const ITEM* aItem ) { return aItem && LINE_T == aItem->Kind(); }
 
     /// @copydoc ITEM::Clone()
     virtual LINE* Clone() const override;
@@ -125,10 +123,7 @@ public:
     // Move assignment operator
     LINE& operator=( LINE&& aOther ) noexcept;
 
-    bool IsLinkedChecked() const
-    {
-        return IsLinked() && LinkCount() == ShapeCount();
-    }
+    bool IsLinkedChecked() const { return IsLinked() && LinkCount() == ShapeCount(); }
 
     /// Finds a linked SEGMENT whose endpoints match aSeg (either direction)
     SEGMENT* FindLinkedSegment( const SEG& aSeg ) const;
@@ -145,7 +140,7 @@ public:
     const SHAPE* Shape( int aLayer [[maybe_unused]] ) const override { return &m_line; }
 
     /// Modifiable accessor to the underlying shape.
-    SHAPE_LINE_CHAIN& Line() { return m_line; }
+    SHAPE_LINE_CHAIN&       Line() { return m_line; }
     const SHAPE_LINE_CHAIN& CLine() const { return m_line; }
 
     int SegmentCount() const { return m_line.SegmentCount(); }
@@ -156,7 +151,7 @@ public:
     /// Return the \a aIdx-th point of the line.
     const VECTOR2I& CPoint( int aIdx ) const { return m_line.CPoint( aIdx ); }
     const VECTOR2I& CLastPoint() const { return m_line.CLastPoint(); }
-    const SEG CSegment( int aIdx ) const { return m_line.CSegment( aIdx ); }
+    const SEG       CSegment( int aIdx ) const { return m_line.CSegment( aIdx ); }
 
     /// Set line width.
     void SetWidth( int aWidth )
@@ -179,7 +174,7 @@ public:
     const LINE ClipToNearestObstacle( NODE* aNode ) const;
 
     /// Clip the line to a given range of vertices.
-    void ClipVertexRange ( int aStart, int aEnd );
+    void ClipVertexRange( int aStart, int aEnd );
 
     /// Return the number of corners of angles specified by mask aAngles.
     int CountCorners( int aAngles ) const;
@@ -209,23 +204,26 @@ public:
     void LinkVia( VIA* aVia );
     void RemoveVia();
 
-    VIA& Via() { return *m_via; }
+    VIA&       Via() { return *m_via; }
     const VIA& Via() const { return *m_via; }
 
     void SetViaDiameter( int aDiameter )
     {
         wxCHECK( m_via, /* void */ );
-        wxCHECK2_MSG( m_via->StackMode() == VIA::STACK_MODE::NORMAL,
-                      m_via->SetStackMode( VIA::STACK_MODE::NORMAL ),
+        wxCHECK2_MSG( m_via->StackMode() == VIA::STACK_MODE::NORMAL, m_via->SetStackMode( VIA::STACK_MODE::NORMAL ),
                       wxS( "Warning: converting a complex viastack to normal in PNS_LINE" ) );
 
         m_via->SetDiameter( VIA::ALL_LAYERS, aDiameter );
     }
-    void SetViaDrill( int aDrill ) { assert(m_via); m_via->SetDrill( aDrill ); }
+    void SetViaDrill( int aDrill )
+    {
+        assert( m_via );
+        m_via->SetDrill( aDrill );
+    }
 
     virtual void Mark( int aMarker ) const override;
     virtual void Unmark( int aMarker = -1 ) const override;
-    virtual int Marker() const override;
+    virtual int  Marker() const override;
 
     virtual VECTOR2I Anchor( int n ) const override
     {
@@ -235,12 +233,9 @@ public:
         return ( n == 0 ) ? m_line.CPoint( 0 ) : m_line.CPoint( -1 );
     }
 
-    virtual int AnchorCount() const override
-    {
-        return ( m_line.PointCount() >= 2 ) ? 2 : m_line.PointCount();
-    }
+    virtual int AnchorCount() const override { return ( m_line.PointCount() >= 2 ) ? 2 : m_line.PointCount(); }
 
-    void SetBlockingObstacle( ITEM* aObstacle ) { m_blockingObstacle = aObstacle; }
+    void  SetBlockingObstacle( ITEM* aObstacle ) { m_blockingObstacle = aObstacle; }
     ITEM* GetBlockingObstacle() const { return m_blockingObstacle; }
 
     void DragSegment( const VECTOR2I& aP, int aIndex, bool aFreeAngle = false );
@@ -250,7 +245,7 @@ public:
     void DragArc( const VECTOR2I& aP, int aIndex );
 
     void SetRank( int aRank ) override;
-    int Rank() const override;
+    int  Rank() const override;
 
     bool HasLoops() const;
     bool HasLockedSegments() const;
@@ -259,15 +254,9 @@ public:
 
     OPT_BOX2I ChangedArea( const LINE* aOther ) const;
 
-    void SetSnapThreshhold( int aThreshhold )
-    {
-        m_snapThreshhold = aThreshhold;
-    }
+    void SetSnapThreshhold( int aThreshhold ) { m_snapThreshhold = aThreshhold; }
 
-    int GetSnapThreshhold() const
-    {
-        return m_snapThreshhold;
-    }
+    int GetSnapThreshhold() const { return m_snapThreshhold; }
 
     SEGMENT* FindLinkContainingVertex( const VECTOR2I& aP ) const;
 
@@ -284,17 +273,15 @@ private:
      */
     void restoreUntouchedArcs( SHAPE_LINE_CHAIN& aPath, const SHAPE_LINE_CHAIN& aOriginal ) const;
 
-    VECTOR2I snapToNeighbourSegments( const SHAPE_LINE_CHAIN& aPath, const VECTOR2I& aP,
-                                      int aIndex ) const;
+    VECTOR2I snapToNeighbourSegments( const SHAPE_LINE_CHAIN& aPath, const VECTOR2I& aP, int aIndex ) const;
 
-    VECTOR2I snapDraggedCorner( const SHAPE_LINE_CHAIN& aPath, const VECTOR2I& aP,
-                                int aIndex ) const;
+    VECTOR2I snapDraggedCorner( const SHAPE_LINE_CHAIN& aPath, const VECTOR2I& aP, int aIndex ) const;
 
-    SHAPE_LINE_CHAIN m_line;                ///< The actual shape of the line.
-    int              m_width;               ///< Our width.
+    SHAPE_LINE_CHAIN m_line;  ///< The actual shape of the line.
+    int              m_width; ///< Our width.
 
 
-    int              m_snapThreshhold;      ///< Width to smooth out jagged segments.
+    int m_snapThreshhold; ///< Width to smooth out jagged segments.
 
     /// Take a copy of another line's via if it owns one, or share the via it borrows.
     void copyVia( const LINE& aOther );
@@ -302,15 +289,15 @@ private:
     /// Free a via this line owns and forget whichever via it had.
     void dropVia();
 
-    VIA*             m_via;
+    VIA* m_via;
 
     /// A via made by AppendVia() or copied from a line that owned its via is ours to free.  One
     /// given to LinkVia() belongs to a node and may be gone before this line is.
-    bool             m_ownsVia;
+    bool m_ownsVia;
 
-    ITEM*            m_blockingObstacle;    ///< For mark obstacle mode.
+    ITEM* m_blockingObstacle; ///< For mark obstacle mode.
 };
 
-}
+} // namespace PNS
 
-#endif    // __PNS_LINE_H
+#endif // __PNS_LINE_H

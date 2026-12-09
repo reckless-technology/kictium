@@ -29,7 +29,8 @@
 class wxString;
 class XNODE;
 
-namespace PCAD2KICAD {
+namespace PCAD2KICAD
+{
 
 wxString ConvertNetName( const wxString& aName );
 
@@ -40,8 +41,8 @@ public:
     ~PCAD_NET_NODE();
 
 public:
-    wxString    m_CompRef;
-    wxString    m_PinRef;
+    wxString m_CompRef;
+    wxString m_PinRef;
 };
 
 class PCAD_NET : public wxObject
@@ -60,4 +61,4 @@ public:
 
 } // namespace PCAD2KICAD
 
-#endif    // PCAD_NETS_H
+#endif // PCAD_NETS_H

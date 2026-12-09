@@ -36,8 +36,7 @@ class PAD;
  * board. Results come back in board order. Callers wanting the drill writers' ordering sort
  * afterwards.
  */
-std::vector<DRILL_OPERATION> EnumerateDrillOperations( const BOARD& aBoard,
-                                                       const DRILL_QUERY& aQuery );
+std::vector<DRILL_OPERATION> EnumerateDrillOperations( const BOARD& aBoard, const DRILL_QUERY& aQuery );
 
 /**
  * Every drill span present on the board, through-holes first.

@@ -33,8 +33,8 @@ class WX_COMBOBOX : public wxOwnerDrawnComboBox
 {
 public:
     WX_COMBOBOX( wxWindow* aParent, int aId = wxID_ANY, const wxString& aValue = wxEmptyString,
-                 const wxPoint& aPos = wxDefaultPosition, const wxSize& aSize = wxDefaultSize,
-                 int n = 0, const wxString choices[] = nullptr, long style = 0 );
+                 const wxPoint& aPos = wxDefaultPosition, const wxSize& aSize = wxDefaultSize, int n = 0,
+                 const wxString choices[] = nullptr, long style = 0 );
 
     virtual ~WX_COMBOBOX();
 
@@ -43,8 +43,8 @@ public:
     int GetCharHeight() const override;
 
 protected:
-    virtual void DoSetPopupControl( wxComboPopup* aPopup ) override;
-    virtual void OnDrawItem( wxDC& aDC, const wxRect& aRect, int aItem, int aFlags ) const override;
+    virtual void    DoSetPopupControl( wxComboPopup* aPopup ) override;
+    virtual void    OnDrawItem( wxDC& aDC, const wxRect& aRect, int aItem, int aFlags ) const override;
     virtual wxCoord OnMeasureItem( size_t aItem ) const override;
     virtual wxCoord OnMeasureItemWidth( size_t aItem ) const override;
 

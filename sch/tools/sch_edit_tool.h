@@ -105,7 +105,7 @@ public:
     void EditProperties( EDA_ITEM* aItem );
 
     wxString FixERCErrorMenuText( const std::shared_ptr<RC_ITEM>& aERCItem );
-    void FixERCError( const std::shared_ptr<RC_ITEM>& aERCItem );
+    void     FixERCError( const std::shared_ptr<RC_ITEM>& aERCItem );
 
 private:
     void editFieldText( SCH_FIELD* aField );
@@ -122,11 +122,16 @@ private:
     /// The text box on the canvas while an item's text is edited in place, else null or closed
     std::unique_ptr<SCH_IN_PLACE_EDITOR> m_inPlaceEditor;
 
-    void collectUnits( const SCH_SELECTION& aSelection,
+    void collectUnits( const SCH_SELECTION&                           aSelection,
                        std::set<std::pair<SCH_SYMBOL*, SCH_SCREEN*>>& aCollectedUnits );
 
     /// How to modify a property for selected items.
-    enum MODIFY_MODE { ON, OFF, TOGGLE };
+    enum MODIFY_MODE
+    {
+        ON,
+        OFF,
+        TOGGLE
+    };
 
     int modifyLockSelected( MODIFY_MODE aMode );
 

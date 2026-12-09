@@ -39,9 +39,9 @@ public:
 
     virtual bool SetParent( SGNODE* aParent, bool notify = true ) override;
 
-    SGNODE* FindNode(const char* aNodeName, const SGNODE* aCaller) noexcept override;
-    bool AddRefNode( SGNODE* aNode ) noexcept override;
-    bool AddChildNode( SGNODE* aNode ) noexcept override;
+    SGNODE* FindNode( const char* aNodeName, const SGNODE* aCaller ) noexcept override;
+    bool    AddRefNode( SGNODE* aNode ) noexcept override;
+    bool    AddChildNode( SGNODE* aNode ) noexcept override;
 
     void unlinkChildNode( const SGNODE* aCaller ) noexcept override;
     void unlinkRefNode( const SGNODE* aCaller ) noexcept override;
@@ -88,7 +88,7 @@ protected:
 
 public:
     // for internal SG consumption only
-    std::vector< int > index;
+    std::vector<int> index;
 };
 
-#endif  // SG_INDEX_H
+#endif // SG_INDEX_H

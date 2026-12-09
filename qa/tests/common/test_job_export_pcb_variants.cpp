@@ -47,8 +47,7 @@ BOOST_AUTO_TEST_CASE( OdbVariantFileTokenKeepsNamesAndRemovesSeparators )
     BOOST_CHECK_EQUAL( GetVariantFileToken( GetDefaultVariantName() ), wxString() );
     BOOST_CHECK_EQUAL( ExpandVariantOutputPath( wxS( "bom-${VARIANT}.csv" ), wxString() ),
                        wxString( wxS( "bom-.csv" ) ) );
-    BOOST_CHECK_EQUAL( ExpandVariantOutputPath( wxS( "out-${VARIANT}.zip" ),
-                                                GetVariantFileToken( wxS( "A/B" ) ) ),
+    BOOST_CHECK_EQUAL( ExpandVariantOutputPath( wxS( "out-${VARIANT}.zip" ), GetVariantFileToken( wxS( "A/B" ) ) ),
                        wxString( wxS( "out-A_B.zip" ) ) );
     BOOST_CHECK_EQUAL( ExpandVariantOutputPath( wxS( "bom-${VARIANT}.csv" ), wxS( "A/B" ) ),
                        wxString( wxS( "bom-A/B.csv" ) ) );
@@ -97,8 +96,8 @@ BOOST_AUTO_TEST_CASE( FabJobMissingKeysKeepDefaults )
 
     BOOST_CHECK_EQUAL( ipcJson.at( "variant" ).get<std::string>(), "" );
 
-    nlohmann::json emptyVariant = { { "variant", "" } };
-    JOB_EXPORT_PCB_ODB legacyOdb;
+    nlohmann::json         emptyVariant = { { "variant", "" } };
+    JOB_EXPORT_PCB_ODB     legacyOdb;
     JOB_EXPORT_PCB_IPC2581 legacyIpc;
     legacyOdb.FromJson( emptyVariant );
     legacyIpc.FromJson( emptyVariant );
@@ -110,8 +109,8 @@ BOOST_AUTO_TEST_CASE( FabJobMissingKeysKeepDefaults )
 BOOST_AUTO_TEST_CASE( FabV10JobsLoadUnchanged )
 {
     std::filesystem::path fixtureDir = std::filesystem::path( KI_TEST::GetTestDataRootDir() ) / "common" / "jobs";
-    std::ifstream odbFile( fixtureDir / "odb_job_v10.json" );
-    std::ifstream ipcFile( fixtureDir / "ipc2581_job_v10.json" );
+    std::ifstream         odbFile( fixtureDir / "odb_job_v10.json" );
+    std::ifstream         ipcFile( fixtureDir / "ipc2581_job_v10.json" );
     BOOST_REQUIRE( odbFile );
     BOOST_REQUIRE( ipcFile );
     nlohmann::json odbV10 = nlohmann::json::parse( odbFile );
@@ -159,10 +158,8 @@ BOOST_AUTO_TEST_CASE( Ipc2581NightlyContentKeysStillLoad )
     using DATA_SET = JOB_EXPORT_PCB_FAB::DATA_SET;
 
     JOB_EXPORT_PCB_IPC2581 job;
-    job.FromJson( nlohmann::json{ { "mode", "FABRICATION" },
-                                  { "sections", "KE" },
-                                  { "net_names", "anonymize" },
-                                  { "ref_des", "omit" } } );
+    job.FromJson( nlohmann::json{
+            { "mode", "FABRICATION" }, { "sections", "KE" }, { "net_names", "anonymize" }, { "ref_des", "omit" } } );
     BOOST_CHECK( job.m_dataSet == DATA_SET::FABRICATION );
     BOOST_REQUIRE( job.m_sections );
     BOOST_CHECK_EQUAL( *job.m_sections, wxString( wxS( "KE" ) ) );
@@ -285,7 +282,7 @@ BOOST_AUTO_TEST_CASE( OdbLayerOverrideUtf8IgnoresProcessLocale )
 BOOST_AUTO_TEST_CASE( Ipc2581CheckZonesOptionExists )
 {
     JOB_EXPORT_PCB_IPC2581 ipc;
-    nlohmann::json options = { { "check_zones", true } };
+    nlohmann::json         options = { { "check_zones", true } };
     ipc.FromJson( options );
     nlohmann::json roundTrip;
     ipc.ToJson( roundTrip );

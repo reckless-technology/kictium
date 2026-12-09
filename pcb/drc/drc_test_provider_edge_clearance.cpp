@@ -47,7 +47,8 @@
     - DRCE_COPPER_OUTSIDE_BOARD
 */
 
-enum SILK_DISPOSITION {
+enum SILK_DISPOSITION
+{
     UNKNOWN = 0,
     RESOLVING,
     ON_BOARD,
@@ -59,11 +60,12 @@ enum SILK_DISPOSITION {
 class DRC_TEST_PROVIDER_EDGE_CLEARANCE : public DRC_TEST_PROVIDER
 {
 public:
-    DRC_TEST_PROVIDER_EDGE_CLEARANCE () :
+    DRC_TEST_PROVIDER_EDGE_CLEARANCE() :
             DRC_TEST_PROVIDER(),
             m_largestEdgeClearance( 0 ),
             m_epsilon( 0 )
-    {}
+    {
+    }
 
     virtual ~DRC_TEST_PROVIDER_EDGE_CLEARANCE() = default;
 
@@ -92,7 +94,7 @@ private:
     bool testAgainstEdge( BOARD_ITEM* item, SHAPE* itemShape, PCB_LAYER_ID shapeLayer, BOARD_ITEM* other,
                           DRC_CONSTRAINT_T aConstraintType, PCB_DRC_CODE aErrorCode );
 
-    void testCopperOutsideBoard( const std::vector<WORK_UNIT>& aWorkUnits,
+    void testCopperOutsideBoard( const std::vector<WORK_UNIT>&         aWorkUnits,
                                  const std::vector<COPPER_ITEM_UNITS>& aCopperItems );
 
 private:
@@ -102,7 +104,7 @@ private:
     DRC_RTREE         m_edgesTree;
 
     std::map<BOARD_ITEM*, SILK_DISPOSITION> m_silkDisposition;
-    std::mutex                             m_silkMutex;
+    std::mutex                              m_silkMutex;
 
     // Pads/vias with non-uniform padstacks generate one work unit per unique
     // copper layer. For edge clearance, EvalRules is layer-agnostic
@@ -183,10 +185,8 @@ void DRC_TEST_PROVIDER_EDGE_CLEARANCE::resolveSilkDisposition( BOARD_ITEM* aItem
             // Report clearance info if there is any, even though crossing is just a straight-up collision
             if( minClearance > 0 )
             {
-                drcItem->SetErrorDetail( formatMsg( _( "(%s clearance %s; actual %s)" ),
-                                                    constraint.GetName(),
-                                                    minClearance,
-                                                    0 ) );
+                drcItem->SetErrorDetail(
+                        formatMsg( _( "(%s clearance %s; actual %s)" ), constraint.GetName(), minClearance, 0 ) );
                 drcItem->SetMeasurement( DRC_MEASUREMENT( minClearance, 0 ) );
             }
 
@@ -253,10 +253,8 @@ bool DRC_TEST_PROVIDER_EDGE_CLEARANCE::testAgainstEdge( BOARD_ITEM* item, SHAPE*
             // Only report clearance info if there is any; otherwise it's just a straight collision
             if( minClearance > 0 )
             {
-                drcItem->SetErrorDetail( formatMsg( _( "(%s clearance %s; actual %s)" ),
-                                                    constraint.GetName(),
-                                                    minClearance,
-                                                    actual ) );
+                drcItem->SetErrorDetail(
+                        formatMsg( _( "(%s clearance %s; actual %s)" ), constraint.GetName(), minClearance, actual ) );
                 drcItem->SetMeasurement( DRC_MEASUREMENT( minClearance, actual ) );
             }
 
@@ -273,7 +271,7 @@ bool DRC_TEST_PROVIDER_EDGE_CLEARANCE::testAgainstEdge( BOARD_ITEM* item, SHAPE*
             if( item->Type() == PCB_TRACE_T || item->Type() == PCB_ARC_T )
                 return m_drcEngine->GetReportAllTrackErrors();
             else
-                return false;   // don't report violations with multiple edges; one is enough
+                return false; // don't report violations with multiple edges; one is enough
         }
     }
 
@@ -281,7 +279,7 @@ bool DRC_TEST_PROVIDER_EDGE_CLEARANCE::testAgainstEdge( BOARD_ITEM* item, SHAPE*
 }
 
 
-void DRC_TEST_PROVIDER_EDGE_CLEARANCE::testCopperOutsideBoard( const std::vector<WORK_UNIT>& aWorkUnits,
+void DRC_TEST_PROVIDER_EDGE_CLEARANCE::testCopperOutsideBoard( const std::vector<WORK_UNIT>&         aWorkUnits,
                                                                const std::vector<COPPER_ITEM_UNITS>& aCopperItems )
 {
     // Rebuilt rather than read from BoardOutline(), which keeps partial contours of a malformed outline
@@ -296,31 +294,30 @@ void DRC_TEST_PROVIDER_EDGE_CLEARANCE::testCopperOutsideBoard( const std::vector
     // Collide() triangulates lazily, which would stall every worker behind the first one
     outline.CacheTriangulation( false, {}, true );
 
-    auto testItem =
-            [&]( const int idx ) -> size_t
-            {
-                if( m_drcEngine->IsCancelled() || m_drcEngine->IsErrorLimitExceeded( DRCE_COPPER_OUTSIDE_BOARD ) )
-                    return 0;
+    auto testItem = [&]( const int idx ) -> size_t
+    {
+        if( m_drcEngine->IsCancelled() || m_drcEngine->IsErrorLimitExceeded( DRCE_COPPER_OUTSIDE_BOARD ) )
+            return 0;
 
-                const COPPER_ITEM_UNITS& copperItem = aCopperItems[idx];
+        const COPPER_ITEM_UNITS& copperItem = aCopperItems[idx];
 
-                for( size_t ii = copperItem.first; ii < copperItem.last; ++ii )
-                {
-                    if( outline.Collide( aWorkUnits[ii].shape.get() ) )
-                        return 0;
-                }
+        for( size_t ii = copperItem.first; ii < copperItem.last; ++ii )
+        {
+            if( outline.Collide( aWorkUnits[ii].shape.get() ) )
+                return 0;
+        }
 
-                BOARD_ITEM*  item = copperItem.item;
-                PCB_LAYER_ID layer = aWorkUnits[copperItem.first].shapeLayer;
+        BOARD_ITEM*  item = copperItem.item;
+        PCB_LAYER_ID layer = aWorkUnits[copperItem.first].shapeLayer;
 
-                if( layer == UNDEFINED_LAYER )
-                    layer = item->GetLayer();
+        if( layer == UNDEFINED_LAYER )
+            layer = item->GetLayer();
 
-                std::shared_ptr<DRC_ITEM> drcItem = DRC_ITEM::Create( DRCE_COPPER_OUTSIDE_BOARD );
-                drcItem->SetItems( item );
-                reportViolation( drcItem, item->GetPosition(), layer );
-                return 1;
-            };
+        std::shared_ptr<DRC_ITEM> drcItem = DRC_ITEM::Create( DRCE_COPPER_OUTSIDE_BOARD );
+        drcItem->SetItems( item );
+        reportViolation( drcItem, item->GetPosition(), layer );
+        return 1;
+    };
 
     thread_pool& tp = m_drcEngine->GetThreadPool();
     auto         futures = tp.submit_loop( 0, aCopperItems.size(), testItem, 0, m_drcEngine->GetPoolPriority() );
@@ -335,17 +332,17 @@ bool DRC_TEST_PROVIDER_EDGE_CLEARANCE::Run()
         || !m_drcEngine->IsErrorLimitExceeded( DRCE_COPPER_OUTSIDE_BOARD ) )
     {
         if( !reportPhase( _( "Checking copper to board edge clearances..." ) ) )
-            return false;    // DRC cancelled
+            return false; // DRC cancelled
     }
     else if( !m_drcEngine->IsErrorLimitExceeded( DRCE_SILK_EDGE_CLEARANCE ) )
     {
         if( !reportPhase( _( "Checking silk to board edge clearances..." ) ) )
-            return false;    // DRC cancelled
+            return false; // DRC cancelled
     }
     else
     {
         REPORT_AUX( wxT( "Edge clearance violations ignored. Tests not run." ) );
-        return true;         // continue with other tests
+        return true; // continue with other tests
     }
 
     m_board = m_drcEngine->GetBoard();
@@ -365,8 +362,9 @@ bool DRC_TEST_PROVIDER_EDGE_CLEARANCE::Run()
      */
     std::vector<std::unique_ptr<PCB_SHAPE>> edges;
 
-    forEachGeometryItem( { PCB_SHAPE_T }, LSET( { Edge_Cuts, Margin } ),
-            [&]( BOARD_ITEM *item ) -> bool
+    forEachGeometryItem(
+            { PCB_SHAPE_T }, LSET( { Edge_Cuts, Margin } ),
+            [&]( BOARD_ITEM* item ) -> bool
             {
                 PCB_SHAPE*    shape = static_cast<PCB_SHAPE*>( item );
                 STROKE_PARAMS stroke = shape->GetStroke();
@@ -407,7 +405,7 @@ bool DRC_TEST_PROVIDER_EDGE_CLEARANCE::Run()
                     }
                     else
                     {
-                    edges.emplace_back( static_cast<PCB_SHAPE*>( shape->Clone() ) );
+                        edges.emplace_back( static_cast<PCB_SHAPE*>( shape->Clone() ) );
                         edges.back()->SetShape( SHAPE_T::SEGMENT );
                         edges.back()->SetEndX( shape->GetStartX() );
                         edges.back()->SetStroke( stroke );
@@ -425,9 +423,8 @@ bool DRC_TEST_PROVIDER_EDGE_CLEARANCE::Run()
                         edges.back()->SetStroke( stroke );
                     }
                 }
-                else if( shape->GetShape() == SHAPE_T::POLY
-                            && !shape->IsSolidFill()
-                            && !shape->GetPolyShape().IsEmpty() )
+                else if( shape->GetShape() == SHAPE_T::POLY && !shape->IsSolidFill()
+                         && !shape->GetPolyShape().IsEmpty() )
                 {
                     // A single polygon for the board would defeat the RTree, so convert to edges.
                     SHAPE_LINE_CHAIN poly = shape->GetPolyShape().Outline( 0 );
@@ -480,8 +477,9 @@ bool DRC_TEST_PROVIDER_EDGE_CLEARANCE::Run()
     std::vector<WORK_UNIT>         workUnits;
     std::vector<COPPER_ITEM_UNITS> copperItems;
 
-    forEachGeometryItem( s_allBasicItems, LSET::AllLayersMask(),
-            [&]( BOARD_ITEM *item ) -> bool
+    forEachGeometryItem(
+            s_allBasicItems, LSET::AllLayersMask(),
+            [&]( BOARD_ITEM* item ) -> bool
             {
                 if( isInvisibleText( item ) )
                     return true;
@@ -502,8 +500,7 @@ bool DRC_TEST_PROVIDER_EDGE_CLEARANCE::Run()
                 {
                     PAD* pad = static_cast<PAD*>( item );
 
-                    if( pad->GetProperty() == PAD_PROP::CASTELLATED
-                        || pad->GetAttribute() == PAD_ATTRIB::CONN )
+                    if( pad->GetProperty() == PAD_PROP::CASTELLATED || pad->GetAttribute() == PAD_ATTRIB::CONN )
                     {
                         return true;
                     }
@@ -513,13 +510,9 @@ bool DRC_TEST_PROVIDER_EDGE_CLEARANCE::Run()
 
                 switch( item->Type() )
                 {
-                case PCB_PAD_T:
-                    layersToTest = static_cast<PAD*>( item )->Padstack().UniqueLayers();
-                    break;
+                case PCB_PAD_T: layersToTest = static_cast<PAD*>( item )->Padstack().UniqueLayers(); break;
 
-                case PCB_VIA_T:
-                    layersToTest = static_cast<PCB_VIA*>( item )->Padstack().UniqueLayers();
-                    break;
+                case PCB_VIA_T: layersToTest = static_cast<PCB_VIA*>( item )->Padstack().UniqueLayers(); break;
 
                 case PCB_ZONE_T:
                     for( PCB_LAYER_ID layer : item->GetLayerSet() )
@@ -527,16 +520,14 @@ bool DRC_TEST_PROVIDER_EDGE_CLEARANCE::Run()
 
                     break;
 
-                default:
-                    layersToTest = { UNDEFINED_LAYER };
+                default: layersToTest = { UNDEFINED_LAYER };
                 }
 
                 size_t firstUnit = workUnits.size();
 
                 for( PCB_LAYER_ID layer : layersToTest )
                 {
-                    workUnits.push_back(
-                            { item, layer, item->GetEffectiveShape( layer ) } );
+                    workUnits.push_back( { item, layer, item->GetEffectiveShape( layer ) } );
                 }
 
                 // Zone fills are already clipped to the board outline
@@ -549,84 +540,77 @@ bool DRC_TEST_PROVIDER_EDGE_CLEARANCE::Run()
     std::atomic<size_t> done( 0 );
     size_t              count = workUnits.size();
 
-    auto processWorkUnit =
-            [&]( const int idx ) -> size_t
+    auto processWorkUnit = [&]( const int idx ) -> size_t
+    {
+        if( m_drcEngine->IsCancelled() )
+        {
+            done.fetch_add( 1 );
+            return 0;
+        }
+
+        bool testCopper = !m_drcEngine->IsErrorLimitExceeded( DRCE_EDGE_CLEARANCE );
+        bool testSilk = !m_drcEngine->IsErrorLimitExceeded( DRCE_SILK_EDGE_CLEARANCE );
+
+        if( !testCopper && !testSilk )
+        {
+            done.fetch_add( 1 );
+            return 0;
+        }
+
+        WORK_UNIT&  wu = workUnits[idx];
+        BOARD_ITEM* item = wu.item;
+
+        for( PCB_LAYER_ID testLayer : { Edge_Cuts, Margin } )
+        {
+            if( testCopper && item->IsOnCopperLayer() )
             {
-                if( m_drcEngine->IsCancelled() )
-                {
-                    done.fetch_add( 1 );
-                    return 0;
-                }
-
-                bool testCopper = !m_drcEngine->IsErrorLimitExceeded( DRCE_EDGE_CLEARANCE );
-                bool testSilk = !m_drcEngine->IsErrorLimitExceeded( DRCE_SILK_EDGE_CLEARANCE );
-
-                if( !testCopper && !testSilk )
-                {
-                    done.fetch_add( 1 );
-                    return 0;
-                }
-
-                WORK_UNIT&  wu = workUnits[idx];
-                BOARD_ITEM* item = wu.item;
-
-                for( PCB_LAYER_ID testLayer : { Edge_Cuts, Margin } )
-                {
-                    if( testCopper && item->IsOnCopperLayer() )
-                    {
-                        m_edgesTree.QueryColliding( item, wu.shapeLayer, testLayer, nullptr,
-                                [&]( BOARD_ITEM* edge ) -> bool
-                                {
-                                    return testAgainstEdge( item, wu.shape.get(),
-                                                           wu.shapeLayer, edge,
-                                                           EDGE_CLEARANCE_CONSTRAINT,
-                                                           DRCE_EDGE_CLEARANCE );
-                                },
-                                m_largestEdgeClearance );
-                    }
-
-                    if( testSilk
-                        && ( item->IsOnLayer( F_SilkS )
-                             || item->IsOnLayer( B_SilkS ) ) )
-                    {
-                        m_edgesTree.QueryColliding( item, wu.shapeLayer, testLayer, nullptr,
-                                [&]( BOARD_ITEM* edge ) -> bool
-                                {
-                                    return testAgainstEdge( item, wu.shape.get(),
-                                                           wu.shapeLayer, edge,
-                                                           SILK_CLEARANCE_CONSTRAINT,
-                                                           DRCE_SILK_EDGE_CLEARANCE );
-                                },
-                                m_largestEdgeClearance );
-                    }
-                }
-
-                if( testSilk
-                    && ( item->IsOnLayer( F_SilkS ) || item->IsOnLayer( B_SilkS ) ) )
-                {
-                    bool needsResolution = false;
-
-                    {
-                        std::lock_guard<std::mutex> lock( m_silkMutex );
-                        auto [it, inserted] = m_silkDisposition.try_emplace( item, RESOLVING );
-
-                        if( inserted || it->second == UNKNOWN )
+                m_edgesTree.QueryColliding(
+                        item, wu.shapeLayer, testLayer, nullptr,
+                        [&]( BOARD_ITEM* edge ) -> bool
                         {
-                            it->second = RESOLVING;
-                            needsResolution = true;
-                        }
-                    }
+                            return testAgainstEdge( item, wu.shape.get(), wu.shapeLayer, edge,
+                                                    EDGE_CLEARANCE_CONSTRAINT, DRCE_EDGE_CLEARANCE );
+                        },
+                        m_largestEdgeClearance );
+            }
 
-                    if( needsResolution && m_board->BoardOutline()->HasOutline() )
-                    {
-                        resolveSilkDisposition( item, wu.shape.get(),
-                                                m_board->BoardOutline()->GetOutline() );
-                    }
+            if( testSilk && ( item->IsOnLayer( F_SilkS ) || item->IsOnLayer( B_SilkS ) ) )
+            {
+                m_edgesTree.QueryColliding(
+                        item, wu.shapeLayer, testLayer, nullptr,
+                        [&]( BOARD_ITEM* edge ) -> bool
+                        {
+                            return testAgainstEdge( item, wu.shape.get(), wu.shapeLayer, edge,
+                                                    SILK_CLEARANCE_CONSTRAINT, DRCE_SILK_EDGE_CLEARANCE );
+                        },
+                        m_largestEdgeClearance );
+            }
+        }
+
+        if( testSilk && ( item->IsOnLayer( F_SilkS ) || item->IsOnLayer( B_SilkS ) ) )
+        {
+            bool needsResolution = false;
+
+            {
+                std::lock_guard<std::mutex> lock( m_silkMutex );
+                auto [it, inserted] = m_silkDisposition.try_emplace( item, RESOLVING );
+
+                if( inserted || it->second == UNKNOWN )
+                {
+                    it->second = RESOLVING;
+                    needsResolution = true;
                 }
+            }
 
-                done.fetch_add( 1 );
-                return 1;
-            };
+            if( needsResolution && m_board->BoardOutline()->HasOutline() )
+            {
+                resolveSilkDisposition( item, wu.shape.get(), m_board->BoardOutline()->GetOutline() );
+            }
+        }
+
+        done.fetch_add( 1 );
+        return 1;
+    };
 
     thread_pool& tp = m_drcEngine->GetThreadPool();
     size_t       numBlocks = count;
@@ -656,5 +640,5 @@ bool DRC_TEST_PROVIDER_EDGE_CLEARANCE::Run()
 
 namespace detail
 {
-    static DRC_REGISTER_TEST_PROVIDER<DRC_TEST_PROVIDER_EDGE_CLEARANCE> dummy;
+static DRC_REGISTER_TEST_PROVIDER<DRC_TEST_PROVIDER_EDGE_CLEARANCE> dummy;
 }

@@ -33,7 +33,7 @@
 
 struct SPICE_DC_PARAMS
 {
-    wxString m_source;
+    wxString    m_source;
     SPICE_VALUE m_vstart;
     SPICE_VALUE m_vend;
     SPICE_VALUE m_vincrement;
@@ -52,7 +52,8 @@ class SPICE_CIRCUIT_MODEL : public NETLIST_EXPORTER_SPICE, public SIMULATION_MOD
 public:
     SPICE_CIRCUIT_MODEL( SCHEMATIC* aSchematic, KIWAY* aKiway ) :
             NETLIST_EXPORTER_SPICE( aSchematic, aKiway )
-    {}
+    {
+    }
 
     virtual ~SPICE_CIRCUIT_MODEL() {}
 
@@ -65,8 +66,7 @@ public:
      */
     SIM_TRACE_TYPE VectorToSignal( const std::string& aVector, wxString& aSignal ) const;
 
-    bool GetNetlist( const wxString& aCommand, unsigned aOptions, OUTPUTFORMATTER* aFormatter,
-                     REPORTER& aReporter )
+    bool GetNetlist( const wxString& aCommand, unsigned aOptions, OUTPUTFORMATTER* aFormatter, REPORTER& aReporter )
     {
         return SPICE_CIRCUIT_MODEL::DoWriteNetlist( aCommand, aOptions, *aFormatter, aReporter );
     }
@@ -86,21 +86,17 @@ public:
      */
     bool ParseDCCommand( const wxString& aCmd, SPICE_DC_PARAMS* aSource1, SPICE_DC_PARAMS* aSource2 );
 
-    bool ParsePZCommand( const wxString& aCmd, wxString* transferFunction, wxString* input,
-                         wxString* inputRef, wxString* output, wxString* outputRef,
-                         SPICE_PZ_ANALYSES* analyses );
+    bool ParsePZCommand( const wxString& aCmd, wxString* transferFunction, wxString* input, wxString* inputRef,
+                         wxString* output, wxString* outputRef, SPICE_PZ_ANALYSES* analyses );
 
-    bool ParseNoiseCommand( const wxString& aCmd, wxString* aOutput, wxString* aRef,
-                            wxString* aSource, wxString* aScale, SPICE_VALUE* aPts,
-                            SPICE_VALUE* aFStart, SPICE_VALUE* aFStop, bool* aSaveAll );
+    bool ParseNoiseCommand( const wxString& aCmd, wxString* aOutput, wxString* aRef, wxString* aSource,
+                            wxString* aScale, SPICE_VALUE* aPts, SPICE_VALUE* aFStart, SPICE_VALUE* aFStop,
+                            bool* aSaveAll );
 
     /**
      * Determine if a directive is a simulation command.
      */
-    static bool IsSimCommand( const wxString& aCmd )
-    {
-        return CommandToSimType( aCmd ) != ST_UNKNOWN;
-    }
+    static bool IsSimCommand( const wxString& aCmd ) { return CommandToSimType( aCmd ) != ST_UNKNOWN; }
 
     /**
      * Return simulation type basing on a simulation command directive.

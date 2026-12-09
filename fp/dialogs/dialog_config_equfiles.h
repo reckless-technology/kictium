@@ -40,4 +40,4 @@ private:
     void OnButtonMoveDown( wxCommandEvent& event ) override;
 };
 
-#endif      // DIALOG_CONFIG_EQUFILES_H
+#endif // DIALOG_CONFIG_EQUFILES_H

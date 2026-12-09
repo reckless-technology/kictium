@@ -33,17 +33,17 @@
 #include <wx/debug.h>
 
 
-static ELECTRICAL_PINTYPE g_LastPinType            = ELECTRICAL_PINTYPE::PT_INPUT;
-static PIN_ORIENTATION    g_LastPinOrient          = PIN_ORIENTATION::PIN_RIGHT;
-static GRAPHIC_PINSHAPE   g_LastPinShape           = GRAPHIC_PINSHAPE::LINE;
+static ELECTRICAL_PINTYPE g_LastPinType = ELECTRICAL_PINTYPE::PT_INPUT;
+static PIN_ORIENTATION    g_LastPinOrient = PIN_ORIENTATION::PIN_RIGHT;
+static GRAPHIC_PINSHAPE   g_LastPinShape = GRAPHIC_PINSHAPE::LINE;
 static bool               g_LastPinCommonBodyStyle = false;
-static bool               g_LastPinCommonUnit      = false;
-static bool               g_LastPinVisible         = true;
+static bool               g_LastPinCommonUnit = false;
+static bool               g_LastPinVisible = true;
 
 // The -1 is a non-valid value to trigger delayed initialization
-static int                g_LastPinLength          = -1;
-static int                g_LastPinNameSize        = -1;
-static int                g_LastPinNumSize         = -1;
+static int g_LastPinLength = -1;
+static int g_LastPinNameSize = -1;
+static int g_LastPinNumSize = -1;
 
 static int GetLastPinLength()
 {
@@ -89,13 +89,12 @@ bool SYMBOL_EDITOR_PIN_TOOL::Init()
 {
     SCH_TOOL_BASE::Init();
 
-    auto canEdit =
-            [this]( const SELECTION& sel [[maybe_unused]] )
-            {
-                SYMBOL_EDIT_FRAME* editor = static_cast<SYMBOL_EDIT_FRAME*>( m_frame );
+    auto canEdit = [this]( const SELECTION& sel [[maybe_unused]] )
+    {
+        SYMBOL_EDIT_FRAME* editor = static_cast<SYMBOL_EDIT_FRAME*>( m_frame );
 
-                return editor && editor->IsSymbolGraphicallyEditable();
-            };
+        return editor && editor->IsSymbolGraphicallyEditable();
+    };
 
     static const std::vector<KICAD_T> pinTypes = { SCH_PIN_T };
 
@@ -104,34 +103,30 @@ bool SYMBOL_EDITOR_PIN_TOOL::Init()
     CONDITIONAL_MENU& selToolMenu = m_selectionTool->GetToolMenu().GetMenu();
 
     selToolMenu.AddSeparator( 250 );
-    selToolMenu.AddItem( SCH_ACTIONS::pushPinLength,    canEdit && singlePinCondition, 250 );
-    selToolMenu.AddItem( SCH_ACTIONS::pushPinNameSize,  canEdit && singlePinCondition, 250 );
-    selToolMenu.AddItem( SCH_ACTIONS::pushPinNumSize,   canEdit && singlePinCondition, 250 );
+    selToolMenu.AddItem( SCH_ACTIONS::pushPinLength, canEdit && singlePinCondition, 250 );
+    selToolMenu.AddItem( SCH_ACTIONS::pushPinNameSize, canEdit && singlePinCondition, 250 );
+    selToolMenu.AddItem( SCH_ACTIONS::pushPinNumSize, canEdit && singlePinCondition, 250 );
 
     return true;
 }
 
 
-int SYMBOL_EDITOR_PIN_TOOL::SynchronizeOtherUnits( LIB_SYMBOL* aSymbol, SCH_PIN* aPin,
-                                                   const SCH_PIN& aOriginalPin )
+int SYMBOL_EDITOR_PIN_TOOL::SynchronizeOtherUnits( LIB_SYMBOL* aSymbol, SCH_PIN* aPin, const SCH_PIN& aOriginalPin )
 {
     // A pin can have a unit id = 0 (common to all units) to unit count, so we need a buffer
     // size = GetUnitCount()+1 to store a value in a vector when using the unit id as index.
     std::vector<bool> got_unit( aSymbol->GetUnitCount() + 1 );
 
-    auto markUnit =
-            [&got_unit]( int aUnit )
-            {
-                if( aUnit >= 0 && static_cast<size_t>( aUnit ) < got_unit.size() )
-                    got_unit[static_cast<size_t>( aUnit )] = true;
-            };
+    auto markUnit = [&got_unit]( int aUnit )
+    {
+        if( aUnit >= 0 && static_cast<size_t>( aUnit ) < got_unit.size() )
+            got_unit[static_cast<size_t>( aUnit )] = true;
+    };
 
-    auto unitDone =
-            [&got_unit]( int aUnit )
-            {
-                return aUnit >= 0 && static_cast<size_t>( aUnit ) < got_unit.size()
-                       && got_unit[static_cast<size_t>( aUnit )];
-            };
+    auto unitDone = [&got_unit]( int aUnit )
+    {
+        return aUnit >= 0 && static_cast<size_t>( aUnit ) < got_unit.size() && got_unit[static_cast<size_t>( aUnit )];
+    };
 
     markUnit( aPin->GetUnit() );
 
@@ -149,10 +144,8 @@ int SYMBOL_EDITOR_PIN_TOOL::SynchronizeOtherUnits( LIB_SYMBOL* aSymbol, SCH_PIN*
             continue;
 
         if( other->GetPosition() != aOriginalPin.GetPosition()
-            || other->GetOrientation() != aOriginalPin.GetOrientation()
-            || other->GetType() != aOriginalPin.GetType()
-            || other->IsVisible() != aOriginalPin.IsVisible()
-            || other->GetName() != aOriginalPin.GetName() )
+            || other->GetOrientation() != aOriginalPin.GetOrientation() || other->GetType() != aOriginalPin.GetType()
+            || other->IsVisible() != aOriginalPin.IsVisible() || other->GetName() != aOriginalPin.GetName() )
         {
             continue;
         }
@@ -180,9 +173,9 @@ int SYMBOL_EDITOR_PIN_TOOL::SynchronizeOtherUnits( LIB_SYMBOL* aSymbol, SCH_PIN*
         // redundant.  Delete last, because RemoveDrawItem() frees the pin.
         bool coversBodyStyles = aPin->GetBodyStyle() == ALL_BODY_STYLES
                                 && ( aPin->GetUnit() == ALL_UNITS || other->GetUnit() == aPin->GetUnit() );
-        bool coversUnits = aPin->GetUnit() == ALL_UNITS
-                           && ( aPin->GetBodyStyle() == ALL_BODY_STYLES
-                                || other->GetBodyStyle() == aPin->GetBodyStyle() );
+        bool coversUnits =
+                aPin->GetUnit() == ALL_UNITS
+                && ( aPin->GetBodyStyle() == ALL_BODY_STYLES || other->GetBodyStyle() == aPin->GetBodyStyle() );
 
         if( coversBodyStyles || coversUnits )
         {
@@ -246,7 +239,7 @@ bool SYMBOL_EDITOR_PIN_TOOL::EditPinProperties( SCH_PIN* aPin, bool aFocusPinNum
 bool SYMBOL_EDITOR_PIN_TOOL::PlacePin( SCH_COMMIT* aCommit, SCH_PIN* aPin )
 {
     LIB_SYMBOL* symbol = m_frame->GetCurSymbol();
-    bool        ask_for_pin = true;   // Test for another pin in same position in other units
+    bool        ask_for_pin = true; // Test for another pin in same position in other units
 
     std::vector<SCH_PIN*> pins = symbol->GetGraphicalPins( ALL_UNITS, ALL_BODY_STYLES );
 
@@ -262,8 +255,7 @@ bool SYMBOL_EDITOR_PIN_TOOL::PlacePin( SCH_COMMIT* aCommit, SCH_PIN* aPin )
         if( ask_for_pin && m_frame->SynchronizePins() )
         {
             wxString msg;
-            msg.Printf( _( "This position is already occupied by another pin, in unit %d." ),
-                        test->GetUnit() );
+            msg.Printf( _( "This position is already occupied by another pin, in unit %d." ), test->GetUnit() );
 
             KIDIALOG dlg( m_frame, msg, _( "Confirmation" ), wxOK | wxCANCEL | wxICON_WARNING );
             dlg.SetExtendedMessage( _( "Disable the 'Synchronized Pins Mode' option to avoid this message." ) );
@@ -289,8 +281,8 @@ bool SYMBOL_EDITOR_PIN_TOOL::PlacePin( SCH_COMMIT* aCommit, SCH_PIN* aPin )
     if( aPin->IsNew() && !aPin->HasFlag( IS_PASTED ) )
     {
         g_LastPinOrient = aPin->GetOrientation();
-        g_LastPinType   = aPin->GetType();
-        g_LastPinShape  = aPin->GetShape();
+        g_LastPinType = aPin->GetType();
+        g_LastPinShape = aPin->GetShape();
 
         if( m_frame->SynchronizePins() )
             CreateImagePins( aCommit, aPin );
@@ -362,7 +354,7 @@ void SYMBOL_EDITOR_PIN_TOOL::CreateImagePins( SCH_COMMIT* aCommit [[maybe_unused
     if( !m_frame->SynchronizePins() )
         return;
 
-    if( aPin->GetUnit() == ALL_UNITS )  // Pin common to all units: no need to create similar pins.
+    if( aPin->GetUnit() == ALL_UNITS ) // Pin common to all units: no need to create similar pins.
         return;
 
     // When units are interchangeable, all units are expected to have similar pins
@@ -395,7 +387,7 @@ void SYMBOL_EDITOR_PIN_TOOL::CreateImagePins( SCH_COMMIT* aCommit [[maybe_unused
         }
         catch( const boost::bad_pointer& e )
         {
-            wxFAIL_MSG( wxString::Format( wxT( "Boost pointer exception occurred: %s" ), e.what() ));
+            wxFAIL_MSG( wxString::Format( wxT( "Boost pointer exception occurred: %s" ), e.what() ) );
             delete newPin;
             return;
         }
@@ -464,9 +456,9 @@ SCH_PIN* SYMBOL_EDITOR_PIN_TOOL::RepeatPin( const SCH_PIN* aSourcePin )
         {
         default:
         case PIN_ORIENTATION::PIN_RIGHT: step.y = schIUScale.MilsToIU( cfg->m_Repeat.pin_step ); break;
-        case PIN_ORIENTATION::PIN_UP:    step.x = schIUScale.MilsToIU( cfg->m_Repeat.pin_step ); break;
-        case PIN_ORIENTATION::PIN_DOWN:  step.x = schIUScale.MilsToIU( cfg->m_Repeat.pin_step) ; break;
-        case PIN_ORIENTATION::PIN_LEFT:  step.y = schIUScale.MilsToIU( cfg->m_Repeat.pin_step ); break;
+        case PIN_ORIENTATION::PIN_UP: step.x = schIUScale.MilsToIU( cfg->m_Repeat.pin_step ); break;
+        case PIN_ORIENTATION::PIN_DOWN: step.x = schIUScale.MilsToIU( cfg->m_Repeat.pin_step ); break;
+        case PIN_ORIENTATION::PIN_LEFT: step.y = schIUScale.MilsToIU( cfg->m_Repeat.pin_step ); break;
         }
 
         pin->Move( step );
@@ -495,7 +487,7 @@ SCH_PIN* SYMBOL_EDITOR_PIN_TOOL::RepeatPin( const SCH_PIN* aSourcePin )
 
 void SYMBOL_EDITOR_PIN_TOOL::setTransitions()
 {
-    Go( &SYMBOL_EDITOR_PIN_TOOL::PushPinProperties,    SCH_ACTIONS::pushPinLength.MakeEvent() );
-    Go( &SYMBOL_EDITOR_PIN_TOOL::PushPinProperties,    SCH_ACTIONS::pushPinNameSize.MakeEvent() );
-    Go( &SYMBOL_EDITOR_PIN_TOOL::PushPinProperties,    SCH_ACTIONS::pushPinNumSize.MakeEvent() );
+    Go( &SYMBOL_EDITOR_PIN_TOOL::PushPinProperties, SCH_ACTIONS::pushPinLength.MakeEvent() );
+    Go( &SYMBOL_EDITOR_PIN_TOOL::PushPinProperties, SCH_ACTIONS::pushPinNameSize.MakeEvent() );
+    Go( &SYMBOL_EDITOR_PIN_TOOL::PushPinProperties, SCH_ACTIONS::pushPinNumSize.MakeEvent() );
 }

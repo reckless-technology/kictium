@@ -56,8 +56,7 @@ struct GROUP_MOVE_ANCESTOR_FIXTURE
             m_settingsManager()
     {
         wxString tempDir = wxStandardPaths::Get().GetTempDir();
-        wxString projectPath = tempDir + wxFileName::GetPathSeparator()
-                               + wxT( "test_issue24335.kicad_pro" );
+        wxString projectPath = tempDir + wxFileName::GetPathSeparator() + wxT( "test_issue24335.kicad_pro" );
         m_tempFiles.push_back( projectPath );
 
         m_settingsManager.LoadProject( projectPath.ToStdString() );

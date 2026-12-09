@@ -25,11 +25,12 @@
 #include <geometry/shape_line_chain.h>
 
 
-POLYGON_GEOM_MANAGER::POLYGON_GEOM_MANAGER( CLIENT& aClient ):
-    m_client( aClient ),
-    m_leaderMode( LEADER_MODE::DIRECT ),
-    m_intersectionsAllowed( true )
-{}
+POLYGON_GEOM_MANAGER::POLYGON_GEOM_MANAGER( CLIENT& aClient ) :
+        m_client( aClient ),
+        m_leaderMode( LEADER_MODE::DIRECT ),
+        m_intersectionsAllowed( true )
+{
+}
 
 
 bool POLYGON_GEOM_MANAGER::AddPoint( const VECTOR2I& aPt )
@@ -44,7 +45,7 @@ bool POLYGON_GEOM_MANAGER::AddPoint( const VECTOR2I& aPt )
         // there are enough leader points - the next
         // locked-in point is the end of the last leader
         // segment
-        m_lockedPoints.Append( m_leaderPts.CPoints()[ m_leaderPts.PointCount() - 2 ] );
+        m_lockedPoints.Append( m_leaderPts.CPoints()[m_leaderPts.PointCount() - 2] );
         m_lockedPoints.Append( m_leaderPts.CLastPoint() );
     }
     else
@@ -70,7 +71,6 @@ bool POLYGON_GEOM_MANAGER::AddPoint( const VECTOR2I& aPt )
 
 void POLYGON_GEOM_MANAGER::SetFinished()
 {
-
     m_client.OnComplete( *this );
 }
 
@@ -166,11 +166,10 @@ static SHAPE_LINE_CHAIN build45DegLeader( const VECTOR2I& aEndPoint, const SHAPE
     const VECTOR2D lineVec = endpointD - lastPt;
 
     if( aLastPoints.SegmentCount() < 1 )
-        return SHAPE_LINE_CHAIN(
-                std::vector<VECTOR2I>{ lastPt, lastPt + GetVectorSnapped45( lineVec ) } );
+        return SHAPE_LINE_CHAIN( std::vector<VECTOR2I>{ lastPt, lastPt + GetVectorSnapped45( lineVec ) } );
 
     EDA_ANGLE lineA( lineVec );
-    EDA_ANGLE prevA( GetVectorSnapped45( lastPt - aLastPoints.CPoints()[ aLastPoints.PointCount() - 2 ] ) );
+    EDA_ANGLE prevA( GetVectorSnapped45( lastPt - aLastPoints.CPoints()[aLastPoints.PointCount() - 2] ) );
 
     bool vertical = std::abs( lineVec.y ) > std::abs( lineVec.x );
     bool horizontal = std::abs( lineVec.y ) < std::abs( lineVec.x );

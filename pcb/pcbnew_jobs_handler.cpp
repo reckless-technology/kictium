@@ -273,8 +273,7 @@ PCBNEW_JOBS_HANDLER::PCBNEW_JOBS_HANDLER( KIWAY* aKiway ) :
                   DIALOG_GENCAD_EXPORT_OPTIONS dlg( editFrame, gencadJob->GetSettingsDialogTitle(), gencadJob );
                   return dlg.ShowModal() == wxID_OK;
               } );
-    Register( "specctra_dsn",
-              std::bind( &PCBNEW_JOBS_HANDLER::JobExportSpecctraDsn, this, std::placeholders::_1 ),
+    Register( "specctra_dsn", std::bind( &PCBNEW_JOBS_HANDLER::JobExportSpecctraDsn, this, std::placeholders::_1 ),
               []( JOB* job [[maybe_unused]], wxWindow* aParent [[maybe_unused]] ) -> bool
               {
                   return true;
@@ -402,8 +401,8 @@ PCBNEW_JOBS_HANDLER::PCBNEW_JOBS_HANDLER( KIWAY* aKiway ) :
                       outputPath.SetExt( FILEEXT::HyperlynxFileExtension );
                   }
 
-                  wxFileName       configuredFile( configuredPath );
-                  wxString         initialDirectory = outputPath.GetPath();
+                  wxFileName configuredFile( configuredPath );
+                  wxString   initialDirectory = outputPath.GetPath();
 
                   if( !outputPath.IsAbsolute() )
                   {
@@ -413,9 +412,8 @@ PCBNEW_JOBS_HANDLER::PCBNEW_JOBS_HANDLER( KIWAY* aKiway ) :
                       initialDirectory = ResolveProjectPath( initialDirectory, &editFrame->Prj() );
                   }
 
-                  wxFileDialog dlg( parent, _( "Export Hyperlynx Layout" ), initialDirectory,
-                                    outputPath.GetFullName(), FILEEXT::HyperlynxFileWildcard(),
-                                    wxFD_SAVE | wxFD_OVERWRITE_PROMPT );
+                  wxFileDialog dlg( parent, _( "Export Hyperlynx Layout" ), initialDirectory, outputPath.GetFullName(),
+                                    FILEEXT::HyperlynxFileWildcard(), wxFD_SAVE | wxFD_OVERWRITE_PROMPT );
 
                   KIPLATFORM::UI::AllowNetworkFileSystems( &dlg );
 
@@ -633,7 +631,7 @@ BOARD* PCBNEW_JOBS_HANDLER::getBoard( const wxString& aPath )
 {
     BOARD*            brd = nullptr;
     SETTINGS_MANAGER& settingsManager = Pgm().GetSettingsManager();
-    wxString loadError;
+    wxString          loadError;
 
     auto getProjectForBoard = [&]( const wxString& aBoardPath ) -> PROJECT*
     {
@@ -830,8 +828,8 @@ int PCBNEW_JOBS_HANDLER::JobExportBom( JOB* aJob )
 
     // Mandatory fields first
     for( FIELD_T fieldId : MANDATORY_FIELDS )
-        dataModel.AddColumn( GetDefaultFieldName( fieldId, UNTRANSLATED ),
-                             GetDefaultFieldName( fieldId, TRANSLATED ), false );
+        dataModel.AddColumn( GetDefaultFieldName( fieldId, UNTRANSLATED ), GetDefaultFieldName( fieldId, TRANSLATED ),
+                             false );
 
     // Generated/virtual fields (e.g. ${QUANTITY}, ${ITEM_NUMBER}) present only in the fields table
     dataModel.AddColumn( FOOTPRINT_FIELDS_EDITOR_GRID_DATA_MODEL::QUANTITY_VARIABLE,
@@ -1470,7 +1468,10 @@ int PCBNEW_JOBS_HANDLER::JobExportRender( JOB* aJob )
     RENDER_3D_RAYTRACE_RAM raytrace( boardAdapter, camera );
     raytrace.SetCurWindowSize( windowSize );
 
-    std::shared_ptr<REPORTER> reporter( m_reporter, []( REPORTER* ) {} );
+    std::shared_ptr<REPORTER> reporter( m_reporter,
+                                        []( REPORTER* )
+                                        {
+                                        } );
     raytrace.SetReporters( reporter, reporter );
 
     for( bool first = true; raytrace.Redraw( false ); first = false )
@@ -1536,8 +1537,8 @@ int PCBNEW_JOBS_HANDLER::JobExportRender( JOB* aJob )
         image = image.Mirror( false );
 
         image.SetOption( wxIMAGE_OPTION_QUALITY, 90 );
-        image.SaveFile( outPath, aRenderJob->m_format == JOB_PCB_RENDER::FORMAT::PNG ? wxBITMAP_TYPE_PNG
-                                                                                     : wxBITMAP_TYPE_JPEG );
+        image.SaveFile( outPath,
+                        aRenderJob->m_format == JOB_PCB_RENDER::FORMAT::PNG ? wxBITMAP_TYPE_PNG : wxBITMAP_TYPE_JPEG );
     }
 
     if( success )
@@ -1553,8 +1554,8 @@ int PCBNEW_JOBS_HANDLER::JobExportRender( JOB* aJob )
 }
 
 
-bool PCBNEW_JOBS_HANDLER::preparePlotLayers( JOB_EXPORT_PCB_PLOT* aJob, BOARD* aBoard,
-                                             TOOL_MANAGER* aToolManager, LSEQ& aLayersToPlot )
+bool PCBNEW_JOBS_HANDLER::preparePlotLayers( JOB_EXPORT_PCB_PLOT* aJob, BOARD* aBoard, TOOL_MANAGER* aToolManager,
+                                             LSEQ& aLayersToPlot )
 {
     if( aJob->m_checkZonesBeforePlot )
     {
@@ -1582,8 +1583,8 @@ bool PCBNEW_JOBS_HANDLER::preparePlotLayers( JOB_EXPORT_PCB_PLOT* aJob, BOARD* a
 }
 
 
-wxString PCBNEW_JOBS_HANDLER::resolvePlotOutputPath( JOB_EXPORT_PCB_PLOT* aJob, BOARD* aBoard,
-                                                     PLOT_FORMAT aFormat, bool aSingleOutput )
+wxString PCBNEW_JOBS_HANDLER::resolvePlotOutputPath( JOB_EXPORT_PCB_PLOT* aJob, BOARD* aBoard, PLOT_FORMAT aFormat,
+                                                     bool aSingleOutput )
 {
     if( aSingleOutput && aJob->GetConfiguredOutputPath().IsEmpty() )
     {
@@ -1925,8 +1926,7 @@ int PCBNEW_JOBS_HANDLER::JobExportGerbers( JOB* aJob )
     {
         // default to the board enabled layers, but only if the user has not specifed a layer list
         // ( m_plotLayerSequence can be empty with a broken user layer list)
-        if( aGerberJob->m_plotLayerSequence.empty() && !hasLayerListSpecified
-            && !aGerberJob->m_plotAllCopperLayers )
+        if( aGerberJob->m_plotLayerSequence.empty() && !hasLayerListSpecified && !aGerberJob->m_plotAllCopperLayers )
         {
             aGerberJob->m_plotLayerSequence = brd->GetEnabledLayers().SeqStackupForPlotting();
         }
@@ -2120,8 +2120,7 @@ int PCBNEW_JOBS_HANDLER::JobExportSpecctraDsn( JOB* aJob )
     }
     catch( const IO_ERROR& ioe )
     {
-        m_reporter->Report( wxString::Format( _( "Export failed: %s\n" ), ioe.What() ),
-                            RPT_SEVERITY_ERROR );
+        m_reporter->Report( wxString::Format( _( "Export failed: %s\n" ), ioe.What() ), RPT_SEVERITY_ERROR );
         return CLI::EXIT_CODES::ERR_UNKNOWN;
     }
 
@@ -2418,8 +2417,8 @@ int PCBNEW_JOBS_HANDLER::JobExportStackup( JOB* aJob )
                 item->SetLayerName( brd->GetLayerName( item->GetBrdLayerId() ) );
         }
 
-        EDA_UNITS unitsForReport = stackupJob->m_units == JOB_EXPORT_PCB_STACKUP::UNITS::MM ? EDA_UNITS::MM
-                                                                                            : EDA_UNITS::INCH;
+        EDA_UNITS unitsForReport =
+                stackupJob->m_units == JOB_EXPORT_PCB_STACKUP::UNITS::MM ? EDA_UNITS::MM : EDA_UNITS::INCH;
 
         STACKUP_CSV_OPTIONS options;
         options.includeColor = stackupJob->m_includeColor;
@@ -3197,9 +3196,9 @@ int PCBNEW_JOBS_HANDLER::JobExportDrc( JOB* aJob )
         }
         catch( const PARSE_ERROR& error )
         {
-            m_reporter->Report( _( "DRC incomplete: could not compile custom design rules." )
-                                       + wxS( "\n" ) + error.What() + wxS( "\n" ),
-                               RPT_SEVERITY_ERROR );
+            m_reporter->Report( _( "DRC incomplete: could not compile custom design rules." ) + wxS( "\n" )
+                                        + error.What() + wxS( "\n" ),
+                                RPT_SEVERITY_ERROR );
             return CLI::EXIT_CODES::ERR_INVALID_INPUT_FILE;
         }
     }
@@ -4243,9 +4242,7 @@ int PCBNEW_JOBS_HANDLER::JobImport( JOB* aJob )
 
     switch( job->m_format )
     {
-    case JOB_PCB_IMPORT::FORMAT::AUTO:
-        fileType = PCB_IO_MGR::FindPluginTypeFromBoardPath( job->m_inputFile );
-        break;
+    case JOB_PCB_IMPORT::FORMAT::AUTO: fileType = PCB_IO_MGR::FindPluginTypeFromBoardPath( job->m_inputFile ); break;
 
     // "pads" names the vendor format, not the dialect: PADS writes both an ASCII export and a
     // binary PowerPCB database, and both use the .pcb extension. Resolve the dialect by content
@@ -4253,27 +4250,27 @@ int PCBNEW_JOBS_HANDLER::JobImport( JOB* aJob )
     // reader, which parses nothing and silently yields an empty board.
     case JOB_PCB_IMPORT::FORMAT::PADS_ASCII:
         fileType = PCB_IO_MGR::FindPluginTypeFromBoardPath( job->m_inputFile ) == PCB_IO_MGR::PADS_BINARY
-                                                                                           ? PCB_IO_MGR::PADS_BINARY
-                                                                                           : PCB_IO_MGR::PADS;
+                           ? PCB_IO_MGR::PADS_BINARY
+                           : PCB_IO_MGR::PADS;
         break;
 
-    case JOB_PCB_IMPORT::FORMAT::ALTIUM:     fileType = PCB_IO_MGR::ALTIUM_DESIGNER;     break;
-    case JOB_PCB_IMPORT::FORMAT::EAGLE:      fileType = PCB_IO_MGR::EAGLE;               break;
-    case JOB_PCB_IMPORT::FORMAT::CADSTAR:    fileType = PCB_IO_MGR::CADSTAR_PCB_ARCHIVE; break;
-    case JOB_PCB_IMPORT::FORMAT::FABMASTER:  fileType = PCB_IO_MGR::FABMASTER;           break;
-    case JOB_PCB_IMPORT::FORMAT::PCAD:       fileType = PCB_IO_MGR::PCAD;                break;
-    case JOB_PCB_IMPORT::FORMAT::SOLIDWORKS: fileType = PCB_IO_MGR::SOLIDWORKS_PCB;      break;
-    case JOB_PCB_IMPORT::FORMAT::EASYPC:     fileType = PCB_IO_MGR::EASYPC;              break;
-    case JOB_PCB_IMPORT::FORMAT::TARGET3001: fileType = PCB_IO_MGR::TARGET3001;          break;
+    case JOB_PCB_IMPORT::FORMAT::ALTIUM: fileType = PCB_IO_MGR::ALTIUM_DESIGNER; break;
+    case JOB_PCB_IMPORT::FORMAT::EAGLE: fileType = PCB_IO_MGR::EAGLE; break;
+    case JOB_PCB_IMPORT::FORMAT::CADSTAR: fileType = PCB_IO_MGR::CADSTAR_PCB_ARCHIVE; break;
+    case JOB_PCB_IMPORT::FORMAT::FABMASTER: fileType = PCB_IO_MGR::FABMASTER; break;
+    case JOB_PCB_IMPORT::FORMAT::PCAD: fileType = PCB_IO_MGR::PCAD; break;
+    case JOB_PCB_IMPORT::FORMAT::SOLIDWORKS: fileType = PCB_IO_MGR::SOLIDWORKS_PCB; break;
+    case JOB_PCB_IMPORT::FORMAT::EASYPC: fileType = PCB_IO_MGR::EASYPC; break;
+    case JOB_PCB_IMPORT::FORMAT::TARGET3001: fileType = PCB_IO_MGR::TARGET3001; break;
     }
 
     // FindPluginTypeFromBoardPath returns FILE_TYPE_NONE (not PCB_FILE_UNKNOWN) when no plugin
     // claims the file.  Quiet sentinel: lets the top-level `import` command try the schematic face.
     if( fileType == PCB_IO_MGR::PCB_FILE_UNKNOWN || fileType == PCB_IO_MGR::FILE_TYPE_NONE )
     {
-        m_reporter->Report( wxString::Format( _( "No PCB importer recognizes the file format of '%s'\n" ),
-                                              job->m_inputFile ),
-                            RPT_SEVERITY_INFO );
+        m_reporter->Report(
+                wxString::Format( _( "No PCB importer recognizes the file format of '%s'\n" ), job->m_inputFile ),
+                RPT_SEVERITY_INFO );
         return CLI::EXIT_CODES::ERR_UNKNOWN_FILE_FORMAT;
     }
 
@@ -4283,9 +4280,9 @@ int PCBNEW_JOBS_HANDLER::JobImport( JOB* aJob )
 
         if( !pi )
         {
-            m_reporter->Report( wxString::Format( _( "No plugin found for file type '%s'\n" ),
-                                                  PCB_IO_MGR::ShowType( fileType ) ),
-                                RPT_SEVERITY_ERROR );
+            m_reporter->Report(
+                    wxString::Format( _( "No plugin found for file type '%s'\n" ), PCB_IO_MGR::ShowType( fileType ) ),
+                    RPT_SEVERITY_ERROR );
             return CLI::EXIT_CODES::ERR_UNKNOWN;
         }
 
@@ -4368,8 +4365,8 @@ int PCBNEW_JOBS_HANDLER::JobImport( JOB* aJob )
         }
     } boardProjectGuard{ board };
 
-    wxString               formatName = PCB_IO_MGR::ShowType( fileType );
-    std::vector<wxString>  warnings;
+    wxString              formatName = PCB_IO_MGR::ShowType( fileType );
+    std::vector<wxString> warnings;
 
     // Real source-to-KiCad layer decisions, captured by our mapping callback so the report can
     // show them and so explicit overrides can be validated.
@@ -4408,8 +4405,7 @@ int PCBNEW_JOBS_HANDLER::JobImport( JOB* aJob )
             if( !job->m_layerMap.empty() || job->m_reportFormat != IMPORT_REPORT_FORMAT::NONE )
             {
                 mappable->RegisterCallback(
-                        [&]( const std::vector<INPUT_LAYER_DESC>& aDescs )
-                                -> std::map<wxString, PCB_LAYER_ID>
+                        [&]( const std::vector<INPUT_LAYER_DESC>& aDescs ) -> std::map<wxString, PCB_LAYER_ID>
                         {
                             std::map<wxString, PCB_LAYER_ID> result;
 
@@ -4418,25 +4414,24 @@ int PCBNEW_JOBS_HANDLER::JobImport( JOB* aJob )
                                 PCB_LAYER_ID target = desc.AutoMapLayer;
                                 wxString     method = wxS( "auto" );
 
-                                if( auto it = job->m_layerMap.find( desc.Name );
-                                    it != job->m_layerMap.end() )
+                                if( auto it = job->m_layerMap.find( desc.Name ); it != job->m_layerMap.end() )
                                 {
                                     PCB_LAYER_ID resolved = resolveKiCadLayerName( it->second );
 
                                     if( resolved == UNDEFINED_LAYER )
                                     {
-                                        warnings.push_back( wxString::Format(
-                                                _( "Layer map entry '%s' -> '%s' names an unknown "
-                                                   "KiCad layer; using automatic mapping instead" ),
-                                                desc.Name, it->second ) );
+                                        warnings.push_back(
+                                                wxString::Format( _( "Layer map entry '%s' -> '%s' names an unknown "
+                                                                     "KiCad layer; using automatic mapping instead" ),
+                                                                  desc.Name, it->second ) );
                                     }
                                     else if( !desc.PermittedLayers.Contains( resolved ) )
                                     {
-                                        warnings.push_back( wxString::Format(
-                                                _( "Layer map entry '%s' -> '%s' is not a permitted "
-                                                   "target for this layer; using automatic mapping "
-                                                   "instead" ),
-                                                desc.Name, it->second ) );
+                                        warnings.push_back(
+                                                wxString::Format( _( "Layer map entry '%s' -> '%s' is not a permitted "
+                                                                     "target for this layer; using automatic mapping "
+                                                                     "instead" ),
+                                                                  desc.Name, it->second ) );
                                     }
                                     else
                                     {
@@ -4447,10 +4442,10 @@ int PCBNEW_JOBS_HANDLER::JobImport( JOB* aJob )
 
                                 if( desc.Required && target == UNDEFINED_LAYER )
                                 {
-                                    warnings.push_back( wxString::Format(
-                                            _( "No KiCad layer mapping for required source layer "
-                                               "'%s'; its items will not be imported" ),
-                                            desc.Name ) );
+                                    warnings.push_back(
+                                            wxString::Format( _( "No KiCad layer mapping for required source layer "
+                                                                 "'%s'; its items will not be imported" ),
+                                                              desc.Name ) );
                                 }
 
                                 result.emplace( desc.Name, target );
@@ -4469,9 +4464,9 @@ int PCBNEW_JOBS_HANDLER::JobImport( JOB* aJob )
                                    "layer remapping; it will be ignored" ) );
         }
 
-        m_reporter->Report( wxString::Format( _( "Importing '%s' using %s format...\n" ),
-                                              job->m_inputFile, formatName ),
-                            RPT_SEVERITY_INFO );
+        m_reporter->Report(
+                wxString::Format( _( "Importing '%s' using %s format...\n" ), job->m_inputFile, formatName ),
+                RPT_SEVERITY_INFO );
 
         // LoadBoard reports load failures and user cancellations by throwing.
         try
@@ -4546,7 +4541,6 @@ int PCBNEW_JOBS_HANDLER::JobImport( JOB* aJob )
             ZONE_FILLER filler( board.get(), nullptr );
             filler.Fill( pi->GetZonesToFill() );
         }
-
 
 
         if( !ApplyImportedNetNameMap( *board, job->m_netNameMap, *m_reporter ) )
@@ -4666,12 +4660,10 @@ int PCBNEW_JOBS_HANDLER::JobImport( JOB* aJob )
                     trackCount++;
             }
 
-            reportData.m_statistics = {
-                { wxS( "footprints" ), board->Footprints().size() },
-                { wxS( "tracks" ), trackCount },
-                { wxS( "vias" ), viaCount },
-                { wxS( "zones" ), board->Zones().size() }
-            };
+            reportData.m_statistics = { { wxS( "footprints" ), board->Footprints().size() },
+                                        { wxS( "tracks" ), trackCount },
+                                        { wxS( "vias" ), viaCount },
+                                        { wxS( "zones" ), board->Zones().size() } };
 
             // Build layer mapping info, carried only in the JSON report.  Prefer the real
             // source-to-KiCad decisions captured during load; fall back to the imported board's
@@ -4686,10 +4678,8 @@ int PCBNEW_JOBS_HANDLER::JobImport( JOB* aJob )
                                                      ? std::string()
                                                      : LSET::Name( mapped.m_target ).ToStdString();
 
-                    layerMappings[mapped.m_source.ToStdString()] = {
-                        { "kicad_layer", kicadLayer },
-                        { "method", mapped.m_method.ToStdString() }
-                    };
+                    layerMappings[mapped.m_source.ToStdString()] = { { "kicad_layer", kicadLayer },
+                                                                     { "method", mapped.m_method.ToStdString() } };
                 }
             }
             else
@@ -4698,10 +4688,8 @@ int PCBNEW_JOBS_HANDLER::JobImport( JOB* aJob )
                 {
                     wxString layerName = board->GetLayerName( layer );
 
-                    layerMappings[layerName.ToStdString()] = {
-                        { "kicad_layer", LSET::Name( layer ).ToStdString() },
-                        { "method", "auto" }
-                    };
+                    layerMappings[layerName.ToStdString()] = { { "kicad_layer", LSET::Name( layer ).ToStdString() },
+                                                               { "method", "auto" } };
                 }
             }
 
@@ -4751,8 +4739,7 @@ static SCRATCH_DOC<BOARD> loadScratchBoard( SETTINGS_MANAGER& aMgr, const wxStri
             aMgr, aPath,
             [aPath, aInitializeAfterLoad]( PROJECT* aProject ) -> std::unique_ptr<BOARD>
             {
-                PCB_IO_MGR::PCB_FILE_T pluginType =
-                        PCB_IO_MGR::FindPluginTypeFromBoardPath( aPath, KICTL_KICAD_ONLY );
+                PCB_IO_MGR::PCB_FILE_T pluginType = PCB_IO_MGR::FindPluginTypeFromBoardPath( aPath, KICTL_KICAD_ONLY );
 
                 if( !aProject || pluginType == PCB_IO_MGR::FILE_TYPE_NONE )
                     return nullptr;
@@ -4820,11 +4807,15 @@ int PCBNEW_JOBS_HANDLER::JobDiff( JOB* aJob )
     // matches what the interactive dialog draws.
     KICAD_DIFF::DIFF_EMIT_OPTIONS emitOpts =
             KICAD_DIFF::MakeEmitOptions( *diffJob, diffJob->m_inputA, diffJob->m_inputB );
-    emitOpts.docKind            = KICAD_DIFF::DOC_KIND::PCB;
-    emitOpts.referenceGeometry  = [&]( const KIGFX::COLOR4D& aColor )
-                                  { return KICAD_DIFF::ExtractBoardGeometry( *boardA, aColor ); };
+    emitOpts.docKind = KICAD_DIFF::DOC_KIND::PCB;
+    emitOpts.referenceGeometry = [&]( const KIGFX::COLOR4D& aColor )
+    {
+        return KICAD_DIFF::ExtractBoardGeometry( *boardA, aColor );
+    };
     emitOpts.comparisonGeometry = [&]( const KIGFX::COLOR4D& aColor )
-                                  { return KICAD_DIFF::ExtractBoardGeometry( *boardB, aColor ); };
+    {
+        return KICAD_DIFF::ExtractBoardGeometry( *boardB, aColor );
+    };
 
     return KICAD_DIFF::EmitDiffResult( result, emitOpts, diffExitCode, *m_reporter );
 }
@@ -4842,15 +4833,13 @@ int PCBNEW_JOBS_HANDLER::JobDiff( JOB* aJob )
 #include <widgets/widget_diff_canvas.h>
 
 
-int PCBNEW_JOBS_HANDLER::RunMerge( KICAD_DIFF::DOC_KIND aKind, const wxString& aAncestor,
-                                   const wxString& aOurs, const wxString& aTheirs,
-                                   const wxString& aOutput, bool aInteractive, bool aSingleFile,
-                                   REPORTER* aReporter )
+int PCBNEW_JOBS_HANDLER::RunMerge( KICAD_DIFF::DOC_KIND aKind, const wxString& aAncestor, const wxString& aOurs,
+                                   const wxString& aTheirs, const wxString& aOutput, bool aInteractive,
+                                   bool aSingleFile, REPORTER* aReporter )
 {
     // Restore m_reporter on scope exit so a caller's transient (often
     // stack-local) reporter doesn't outlive this call as a dangling member.
-    SCOPED_SET_RESET<REPORTER*> reporterGuard( m_reporter,
-                                               aReporter ? aReporter : m_reporter );
+    SCOPED_SET_RESET<REPORTER*> reporterGuard( m_reporter, aReporter ? aReporter : m_reporter );
 
     if( aKind == KICAD_DIFF::DOC_KIND::FP_LIB || aKind == KICAD_DIFF::DOC_KIND::FOOTPRINT )
         return runFpLibMerge( aAncestor, aOurs, aTheirs, aOutput, aInteractive, aSingleFile );
@@ -4859,9 +4848,8 @@ int PCBNEW_JOBS_HANDLER::RunMerge( KICAD_DIFF::DOC_KIND aKind, const wxString& a
 }
 
 
-int PCBNEW_JOBS_HANDLER::runPcbMerge( const wxString& aAncestor, const wxString& aOurs,
-                                      const wxString& aTheirs, const wxString& aOutput,
-                                      bool aInteractive )
+int PCBNEW_JOBS_HANDLER::runPcbMerge( const wxString& aAncestor, const wxString& aOurs, const wxString& aTheirs,
+                                      const wxString& aOutput, bool aInteractive )
 {
     // Use SCRATCH_DOC<BOARD> so each input keeps its project attached for the
     // life of the merge — necessary for any doc-level resolution that mutates
@@ -5170,8 +5158,7 @@ int PCBNEW_JOBS_HANDLER::runPcbMerge( const wxString& aAncestor, const wxString&
 // Load one side of a footprint-library diff into its owner vector and name map.
 // When aAllowEmpty is set an empty path resolves to a clean (empty) side; the
 // non-interactive job path leaves it unset so a missing path is an input error.
-static int loadFootprintLibrarySide( const wxString& aPath,
-                                     std::vector<std::unique_ptr<FOOTPRINT>>& aOwners,
+static int loadFootprintLibrarySide( const wxString& aPath, std::vector<std::unique_ptr<FOOTPRINT>>& aOwners,
                                      KICAD_DIFF::FP_LIB_DIFFER::FOOTPRINT_MAP& aMap, bool aAllowEmpty,
                                      REPORTER& aReporter )
 {
@@ -5187,14 +5174,12 @@ static int loadFootprintLibrarySide( const wxString& aPath,
     }
     catch( const IO_ERROR& ioe )
     {
-        aReporter.Report( wxString::Format( _( "Failed to load %s: %s\n" ), aPath, ioe.What() ),
-                          RPT_SEVERITY_ERROR );
+        aReporter.Report( wxString::Format( _( "Failed to load %s: %s\n" ), aPath, ioe.What() ), RPT_SEVERITY_ERROR );
     }
     catch( const std::exception& e )
     {
-        aReporter.Report(
-                wxString::Format( _( "Failed to load %s: %s\n" ), aPath, wxString::FromUTF8( e.what() ) ),
-                RPT_SEVERITY_ERROR );
+        aReporter.Report( wxString::Format( _( "Failed to load %s: %s\n" ), aPath, wxString::FromUTF8( e.what() ) ),
+                          RPT_SEVERITY_ERROR );
     }
 
     return CLI::EXIT_CODES::ERR_INVALID_INPUT_FILE;
@@ -5240,11 +5225,15 @@ int PCBNEW_JOBS_HANDLER::JobFpDiff( JOB* aJob )
 
     KICAD_DIFF::DIFF_EMIT_OPTIONS emitOpts =
             KICAD_DIFF::MakeEmitOptions( *diffJob, diffJob->m_inputA, diffJob->m_inputB );
-    emitOpts.docKind            = KICAD_DIFF::DOC_KIND::FP_LIB;
-    emitOpts.referenceGeometry  = [&]( const KIGFX::COLOR4D& aColor )
-                                  { return KICAD_DIFF::ExtractFootprintGeometry( mapA, aColor ); };
+    emitOpts.docKind = KICAD_DIFF::DOC_KIND::FP_LIB;
+    emitOpts.referenceGeometry = [&]( const KIGFX::COLOR4D& aColor )
+    {
+        return KICAD_DIFF::ExtractFootprintGeometry( mapA, aColor );
+    };
     emitOpts.comparisonGeometry = [&]( const KIGFX::COLOR4D& aColor )
-                                  { return KICAD_DIFF::ExtractFootprintGeometry( mapB, aColor ); };
+    {
+        return KICAD_DIFF::ExtractFootprintGeometry( mapB, aColor );
+    };
 
     return KICAD_DIFF::EmitDiffResult( result, emitOpts, diffExitCode, *m_reporter );
 }
@@ -5357,15 +5346,13 @@ PCBNEW_JOBS_HANDLER::AttachDiffCanvases( KICAD_DIFF::DOC_KIND aKind, const wxStr
 }
 
 
-int PCBNEW_JOBS_HANDLER::OpenDiffDialog( KICAD_DIFF::DOC_KIND aKind, const wxString& aFileA,
-                                         const wxString& aFileB, const wxString& aLabelA,
-                                         const wxString& aLabelB, wxWindow* aParent,
+int PCBNEW_JOBS_HANDLER::OpenDiffDialog( KICAD_DIFF::DOC_KIND aKind, const wxString& aFileA, const wxString& aFileB,
+                                         const wxString& aLabelA, const wxString& aLabelB, wxWindow* aParent,
                                          REPORTER* aReporter )
 {
     // Restore m_reporter on scope exit so a caller's transient (often
     // stack-local) reporter doesn't outlive this call as a dangling member.
-    SCOPED_SET_RESET<REPORTER*> reporterGuard( m_reporter,
-                                               aReporter ? aReporter : m_reporter );
+    SCOPED_SET_RESET<REPORTER*> reporterGuard( m_reporter, aReporter ? aReporter : m_reporter );
 
     wxWindow* parent = aParent ? aParent : ( wxTheApp ? wxTheApp->GetTopWindow() : nullptr );
 
@@ -5497,9 +5484,8 @@ int PCBNEW_JOBS_HANDLER::OpenDiffDialog( KICAD_DIFF::DOC_KIND aKind, const wxStr
 #include <diff_merge/fp_lib_merge_applier.h>
 
 
-int PCBNEW_JOBS_HANDLER::runFpLibMerge( const wxString& aAncestor, const wxString& aOurs,
-                                        const wxString& aTheirs, const wxString& aOutput,
-                                        bool aInteractive, bool aSingleFile )
+int PCBNEW_JOBS_HANDLER::runFpLibMerge( const wxString& aAncestor, const wxString& aOurs, const wxString& aTheirs,
+                                        const wxString& aOutput, bool aInteractive, bool aSingleFile )
 {
     if( aOutput.IsEmpty() )
     {

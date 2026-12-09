@@ -39,7 +39,7 @@
  * @note Do we really need these defined?
  */
 #define UNIX_STRING_DIR_SEP wxT( "/" )
-#define WIN_STRING_DIR_SEP  wxT( "\\" )
+#define WIN_STRING_DIR_SEP wxT( "\\" )
 
 /* Forward class declarations. */
 class EDA_LIST_DIALOG;
@@ -83,13 +83,12 @@ private:
 using ARCHIVE_STREAM_FACTORY = std::function<std::unique_ptr<wxOutputStream>( wxFFile& )>;
 
 /** Write directory entries in sorted archive path order, using the archive root when aTopDir is empty. */
-KICOMMON_API bool WriteDirectoryArchive( const wxString& aSourceDir, wxOutputStream& aOut,
-                                         ARCHIVE_FORMAT aFormat, const wxString& aTopDir );
+KICOMMON_API bool WriteDirectoryArchive( const wxString& aSourceDir, wxOutputStream& aOut, ARCHIVE_FORMAT aFormat,
+                                         const wxString& aTopDir );
 
 /** Replace the archive atomically after writing and closing a sibling temporary file. */
-KICOMMON_API bool WriteDirectoryArchive( const wxString& aSourceDir, const wxString& aArchive,
-                                         ARCHIVE_FORMAT aFormat, const wxString& aTopDir,
-                                         wxString* aError = nullptr,
+KICOMMON_API bool WriteDirectoryArchive( const wxString& aSourceDir, const wxString& aArchive, ARCHIVE_FORMAT aFormat,
+                                         const wxString& aTopDir, wxString* aError = nullptr,
                                          const ARCHIVE_STREAM_FACTORY& aOpen = {} );
 
 
@@ -107,8 +106,7 @@ KICOMMON_API bool OpenPDF( const wxString& file );
  * @param[in] aDestPath is the full filename of the target.
  * @param[out] aErrors a wxString to *append* any errors to.
  */
-KICOMMON_API void KiCopyFile( const wxString& aSrcPath, const wxString& aDestPath,
-                              wxString& aErrors );
+KICOMMON_API void KiCopyFile( const wxString& aSrcPath, const wxString& aDestPath, wxString& aErrors );
 
 /**
  * @param aSrcPath is the full filename of the source.
@@ -119,7 +117,7 @@ KICOMMON_API void KiCopyFile( const wxString& aSrcPath, const wxString& aDestPat
  */
 KICOMMON_API void CopySexprFile( const wxString& aSrcPath, const wxString& aDestPath,
                                  std::function<bool( const std::string& token, wxString& value )> aCallback,
-                                 wxString& aErrors );
+                                 wxString&                                                        aErrors );
 
 /**
  * Call the executable file \a aEditorName with the parameter \a aFileName.
@@ -131,8 +129,7 @@ KICOMMON_API void CopySexprFile( const wxString& aSrcPath, const wxString& aDest
  * In this case aFileName is a shortname and FindKicadFile() is called to return the path.
  * In the other case, aFileName is a full file name (passed prefixed with the path).
  */
-KICOMMON_API int ExecuteFile( const wxString& aEditorName,
-                              const wxString& aFileName = wxEmptyString,
+KICOMMON_API int ExecuteFile( const wxString& aEditorName, const wxString& aFileName = wxEmptyString,
                               wxProcess* aCallback = nullptr, bool aFileForKicad = true );
 
 /**
@@ -229,8 +226,7 @@ KICOMMON_API bool AddDirectoryToZip( wxZipOutputStream& aZip, const wxString& aS
  *               recursion and file collection happen regardless.
  */
 KICOMMON_API void CollectFilesLoopSafe( const wxString& aRoot, wxArrayString& aFiles,
-                                        const wxString& aFileSpec = wxEmptyString,
-                                        int aFlags = wxDIR_DEFAULT );
+                                        const wxString& aFileSpec = wxEmptyString, int aFlags = wxDIR_DEFAULT );
 
 /**
  * Recursively collect every subdirectory under \a aRoot using the same loop
@@ -243,15 +239,14 @@ KICOMMON_API void CollectFilesLoopSafe( const wxString& aRoot, wxArrayString& aF
  *               directories excluded).  Pass `wxDIR_DIRS | wxDIR_HIDDEN` to include
  *               them.  wxDIR_DIRS is always implied.
  */
-KICOMMON_API void CollectSubdirsLoopSafe( const wxString& aRoot, wxArrayString& aDirs,
-                                          int aFlags = wxDIR_DIRS );
+KICOMMON_API void CollectSubdirsLoopSafe( const wxString& aRoot, wxArrayString& aDirs, int aFlags = wxDIR_DIRS );
 
 
 // how a symlink that resolves outside the scan root is treated
 enum class DIR_LOOP_POLICY
 {
-    CONFINE_TO_ROOT,    // descend only into targets that stay inside the root subtree
-    BLOCK_ROOT_ESCAPE   // descend anywhere except a link resolving to an ancestor of the root
+    CONFINE_TO_ROOT,  // descend only into targets that stay inside the root subtree
+    BLOCK_ROOT_ESCAPE // descend anywhere except a link resolving to an ancestor of the root
 };
 
 
@@ -260,8 +255,7 @@ enum class DIR_LOOP_POLICY
 class KICOMMON_API DIR_LOOP_GUARD
 {
 public:
-    explicit DIR_LOOP_GUARD( const wxString& aRoot,
-                             DIR_LOOP_POLICY aPolicy = DIR_LOOP_POLICY::CONFINE_TO_ROOT );
+    explicit DIR_LOOP_GUARD( const wxString& aRoot, DIR_LOOP_POLICY aPolicy = DIR_LOOP_POLICY::CONFINE_TO_ROOT );
 
     // false when the root itself would not resolve caller must not walk
     bool IsRooted() const { return !m_root.empty(); }

@@ -27,8 +27,8 @@
 #define SEPARATOR wxT( "---" )
 
 
-WX_COMBOBOX::WX_COMBOBOX( wxWindow* aParent, int aId, const wxString& aValue, const wxPoint& aPos,
-                          const wxSize& aSize, int n, const wxString choices[], long style ) :
+WX_COMBOBOX::WX_COMBOBOX( wxWindow* aParent, int aId, const wxString& aValue, const wxPoint& aPos, const wxSize& aSize,
+                          int n, const wxString choices[], long style ) :
         wxOwnerDrawnComboBox( aParent, aId, aValue, aPos, aSize, n, choices, style ),
         m_lastSelection( 0 )
 {
@@ -51,8 +51,7 @@ void WX_COMBOBOX::DoSetPopupControl( wxComboPopup* aPopup )
     GetVListBoxComboPopup()->Bind( wxEVT_LEFT_DOWN, &WX_COMBOBOX::TryVetoMouse, this );
     GetVListBoxComboPopup()->Bind( wxEVT_LEFT_UP, &WX_COMBOBOX::TryVetoMouse, this );
     GetVListBoxComboPopup()->Bind( wxEVT_LEFT_DCLICK, &WX_COMBOBOX::TryVetoMouse, this );
-    GetVListBoxComboPopup()->Bind( wxEVT_LISTBOX, std::bind( &WX_COMBOBOX::TryVetoSelect,
-                                                             this, _1, true ) );
+    GetVListBoxComboPopup()->Bind( wxEVT_LISTBOX, std::bind( &WX_COMBOBOX::TryVetoSelect, this, _1, true ) );
 
     Bind( wxEVT_COMBOBOX, std::bind( &WX_COMBOBOX::TryVetoSelect, this, _1, false ) );
 }
@@ -67,8 +66,7 @@ void WX_COMBOBOX::OnDrawItem( wxDC& aDC, wxRect const& aRect, int aItem, int aFl
         wxPen pen( wxSystemSettings::GetColour( wxSYS_COLOUR_GRAYTEXT ), 1 );
 
         aDC.SetPen( pen );
-        aDC.DrawLine( aRect.x, aRect.y + aRect.height / 2, aRect.x + aRect.width,
-                      aRect.y + aRect.height / 2 );
+        aDC.DrawLine( aRect.x, aRect.y + aRect.height / 2, aRect.x + aRect.width, aRect.y + aRect.height / 2 );
     }
     else
     {
@@ -147,7 +145,7 @@ void WX_COMBOBOX::TryVetoSelect( wxCommandEvent& aEvent, bool aInner )
 void WX_COMBOBOX::Append( const wxString& aText, const wxString& aMenuText )
 {
     if( !aMenuText.IsEmpty() )
-        m_menuText[ GetCount() ] = aMenuText;
+        m_menuText[GetCount()] = aMenuText;
 
     wxOwnerDrawnComboBox::Append( aText );
 }

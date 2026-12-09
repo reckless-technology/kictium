@@ -34,7 +34,8 @@
 #include "pns_utils.h"
 #include "pns_arc.h"
 
-namespace PNS {
+namespace PNS
+{
 
 class LINE;
 
@@ -55,7 +56,7 @@ void DP_PRIMITIVE_PAIR::SetAnchors( const VECTOR2I& aAnchorP, const VECTOR2I& aA
     m_anchorN = aAnchorN;
 }
 
-void  DP_PRIMITIVE_PAIR::SetPrimitives(ITEM* aPrimP, ITEM* aPrimN )
+void DP_PRIMITIVE_PAIR::SetPrimitives( ITEM* aPrimP, ITEM* aPrimN )
 {
     m_primP = aPrimP;
     m_primN = aPrimN;
@@ -182,7 +183,7 @@ DIRECTION_45 DP_PRIMITIVE_PAIR::DirN() const
 }
 
 
-static DIRECTION_45::AngleType angle( const VECTOR2I &a, const VECTOR2I &b )
+static DIRECTION_45::AngleType angle( const VECTOR2I& a, const VECTOR2I& b )
 {
     DIRECTION_45 dir_a( a );
     DIRECTION_45 dir_b( b );
@@ -220,10 +221,10 @@ bool DIFF_PAIR::BuildInitial( const DP_GATEWAY& aEntry, const DP_GATEWAY& aTarge
     SHAPE_LINE_CHAIN p = DIRECTION_45().BuildInitialTrace( aEntry.AnchorP(), aTarget.AnchorP(), aPrefDiagonal );
     SHAPE_LINE_CHAIN n = DIRECTION_45().BuildInitialTrace( aEntry.AnchorN(), aTarget.AnchorN(), aPrefDiagonal );
 
-    int              mask = aEntry.AllowedAngles() | DIRECTION_45::ANG_STRAIGHT | DIRECTION_45::ANG_OBTUSE;
-    auto             dbg = ROUTER::GetInstance()->GetInterface()->GetDebugDecorator();
+    int                       mask = aEntry.AllowedAngles() | DIRECTION_45::ANG_STRAIGHT | DIRECTION_45::ANG_OBTUSE;
+    auto                      dbg = ROUTER::GetInstance()->GetInterface()->GetDebugDecorator();
     [[maybe_unused]] wxString failReason; // read only under DIFF_PLACER_EXTRA_VERBOSE
-    bool             fail = false;
+    bool                      fail = false;
 
 #ifdef DIFF_PLACER_EXTRA_VERBOSE
     PNS_DBG( dbg, AddShape, &p, RED, 20000,
@@ -389,7 +390,7 @@ bool DIFF_PAIR::BuildInitial( const DP_GATEWAY& aEntry, const DP_GATEWAY& aTarge
 
 const wxString DP_GATEWAY::GetName() const
 {
-    wxString s = wxString::Format("%s [p:%d d:%s/%s]", m_name, m_priority, m_dirP.Format(), m_dirN.Format() );
+    wxString s = wxString::Format( "%s [p:%d d:%s/%s]", m_name, m_priority, m_dirP.Format(), m_dirN.Format() );
     return s;
 }
 
@@ -477,7 +478,8 @@ std::optional<DP_GATEWAY> DP_GATEWAY::Extend( int aLength )
 }
 
 
-std::optional<DP_GATEWAY> DP_GATEWAY::AddTurns( bool aSide [[maybe_unused]], bool a90Deg [[maybe_unused]], bool aLeft, bool aWiggle )
+std::optional<DP_GATEWAY> DP_GATEWAY::AddTurns( bool aSide [[maybe_unused]], bool a90Deg [[maybe_unused]], bool aLeft,
+                                                bool aWiggle )
 {
     DIRECTION_45 dP = m_dirP;
     DIRECTION_45 dN = m_dirN;
@@ -558,9 +560,9 @@ void DP_GATEWAYS::addGateway( DP_GATEWAY& aGw, const wxString& name, bool aAddTu
 
     if( aAddTurns )
     {
-        auto router = ROUTER::GetInstance();
-        const double widthToMiterRatio = router->Settings().DiffPairWidthToMiterRatio();
-        const int    extensionDist = (int) ( widthToMiterRatio * (double) aGw.Dimensions().Width() );
+        auto                      router = ROUTER::GetInstance();
+        const double              widthToMiterRatio = router->Settings().DiffPairWidthToMiterRatio();
+        const int                 extensionDist = (int) ( widthToMiterRatio * (double) aGw.Dimensions().Width() );
         std::optional<DP_GATEWAY> extend, turn45_l, turn45_r, turn45_lw, turn45_rw;
         std::optional<DP_GATEWAY> turn45_le, turn45_re;
 
@@ -599,15 +601,14 @@ void DP_GATEWAYS::addGateway( DP_GATEWAY& aGw, const wxString& name, bool aAddTu
 }
 
 
-void DP_GATEWAYS::BuildOrthoProjections( DP_GATEWAYS& aEntries, const VECTOR2I& aCursorPos,
-                                         int aOrthoScore )
+void DP_GATEWAYS::BuildOrthoProjections( DP_GATEWAYS& aEntries, const VECTOR2I& aCursorPos, int aOrthoScore )
 {
     int cnt = 0;
     for( const DP_GATEWAY& g : aEntries.Gateways() )
     {
         VECTOR2I midpoint( ( g.AnchorP() + g.AnchorN() ) / 2 );
-        SEG guide_s( midpoint, midpoint + VECTOR2I( 1, 0 ) );
-        SEG guide_d( midpoint, midpoint + VECTOR2I( 1, 1 ) );
+        SEG      guide_s( midpoint, midpoint + VECTOR2I( 1, 0 ) );
+        SEG      guide_d( midpoint, midpoint + VECTOR2I( 1, 1 ) );
 
         VECTOR2I proj_s = guide_s.LineProject( aCursorPos );
         VECTOR2I proj_d = guide_d.LineProject( aCursorPos );
@@ -625,7 +626,7 @@ void DP_GATEWAYS::BuildOrthoProjections( DP_GATEWAYS& aEntries, const VECTOR2I& 
         for( DP_GATEWAY t : targets.Gateways() )
         {
             t.SetPriority( aOrthoScore );
-            t.SetName( wxString::Format("ortho-%d", cnt).ToStdString() );
+            t.SetName( wxString::Format( "ortho-%d", cnt ).ToStdString() );
             m_gateways.push_back( t );
             cnt++;
         }
@@ -641,7 +642,7 @@ std::vector<DP_GATEWAYS::FIT_RESULT> DP_GATEWAYS::FitGateways( DP_GATEWAYS& aEnt
     auto dbg = ROUTER::GetInstance()->GetInterface()->GetDebugDecorator();
 
     PNS_DBG( dbg, BeginGroup, wxT( "fit-gateways" ), 0 );
-    
+
     for( bool diagonal : { true, false } )
     {
         for( const DP_GATEWAY& g_entry : aEntry.Gateways() )
@@ -691,14 +692,14 @@ void DP_GATEWAYS::FilterByOrientation( int aDirectionMask )
 
 static VECTOR2I makeGapVector( VECTOR2I dir, int length )
 {
-    int l = length / 2;
+    int      l = length / 2;
     VECTOR2I rv;
 
     if( dir.EuclideanNorm() == 0 )
         return dir;
 
     do
-	{
+    {
         rv = dir.Resize( l );
         l++;
     } while( ( rv * 2 ).EuclideanNorm() < length );
@@ -709,11 +710,11 @@ static VECTOR2I makeGapVector( VECTOR2I dir, int length )
 
 void DP_GATEWAYS::BuildFromPrimitivePair( const DP_PRIMITIVE_PAIR& aPair, bool aPreferDiagonal )
 {
-    VECTOR2I majorDirection;
-    VECTOR2I p0_p, p0_n;
-    int orthoFanDistance = 0;
-    int diagFanDistance = 0;
-    const int gap = m_dims.Gap() + m_dims.Width();
+    VECTOR2I     majorDirection;
+    VECTOR2I     p0_p, p0_n;
+    int          orthoFanDistance = 0;
+    int          diagFanDistance = 0;
+    const int    gap = m_dims.Gap() + m_dims.Width();
     const SHAPE* shP = nullptr;
 
     if( aPair.PrimP() == nullptr || aPair.PrimN() == nullptr )
@@ -749,9 +750,7 @@ void DP_GATEWAYS::BuildFromPrimitivePair( const DP_PRIMITIVE_PAIR& aPair, bool a
 
     switch( shP->Type() )
     {
-    case SH_CIRCLE:
-        BuildGeneric ( p0_p, p0_n, colinearityThreshold, true );
-        return;
+    case SH_CIRCLE: BuildGeneric( p0_p, p0_n, colinearityThreshold, true ); return;
 
     case SH_RECT:
     {
@@ -761,7 +760,7 @@ void DP_GATEWAYS::BuildFromPrimitivePair( const DP_PRIMITIVE_PAIR& aPair, bool a
         if( w < h )
             std::swap( w, h );
 
-        orthoFanDistance = ( w + 1 )* 3 / 2;
+        orthoFanDistance = ( w + 1 ) * 3 / 2;
         diagFanDistance = ( w - h );
         break;
     }
@@ -786,14 +785,13 @@ void DP_GATEWAYS::BuildFromPrimitivePair( const DP_PRIMITIVE_PAIR& aPair, bool a
         if( w < h )
             std::swap( w, h );
 
-        orthoFanDistance = ( w + 1 )* 3 / 2;
+        orthoFanDistance = ( w + 1 ) * 3 / 2;
         diagFanDistance = ( w - h );
         break;
     }
 
     default:
-        wxFAIL_MSG( wxString::Format( wxT( "Unsupported starting primitive: %d (%s)." ),
-                                      shP->Type(),
+        wxFAIL_MSG( wxString::Format( wxT( "Unsupported starting primitive: %d (%s)." ), shP->Type(),
                                       SHAPE_TYPE_asString( shP->Type() ) ) );
         break;
     }
@@ -849,7 +847,7 @@ void DP_GATEWAYS::BuildFromPrimitivePair( const DP_PRIMITIVE_PAIR& aPair, bool a
 }
 
 
-void DP_GATEWAYS::BuildForCursor( const VECTOR2I& aCursorPos, int aDirectionMask [[maybe_unused]]  )
+void DP_GATEWAYS::BuildForCursor( const VECTOR2I& aCursorPos, int aDirectionMask [[maybe_unused]] )
 {
     int gap = m_fitVias ? m_dims.ViaGap() + m_dims.ViaDiameter() : m_dims.Gap() + m_dims.Width();
 
@@ -871,10 +869,10 @@ void DP_GATEWAYS::BuildForCursor( const VECTOR2I& aCursorPos, int aDirectionMask
             }
             else
             {
-                if( i /2 == 0 )
-                    dir = VECTOR2I( (gap + 1) / 2 * ( ( i % 2 ) ? -1 : 1 ), 0 );
+                if( i / 2 == 0 )
+                    dir = VECTOR2I( ( gap + 1 ) / 2 * ( ( i % 2 ) ? -1 : 1 ), 0 );
                 else
-                    dir = VECTOR2I( 0, (gap + 1) / 2 * ( ( i % 2 ) ? -1 : 1 ) );
+                    dir = VECTOR2I( 0, ( gap + 1 ) / 2 * ( ( i % 2 ) ? -1 : 1 ) );
             }
 
             if( m_fitVias )
@@ -974,20 +972,20 @@ void DP_GATEWAYS::buildDpContinuation( const DP_PRIMITIVE_PAIR& aPair, bool aIsD
 }
 
 
-void DP_GATEWAYS::BuildGeneric( const VECTOR2I& p0_p, const VECTOR2I& p0_n, int aColinearityThreshold, bool aBuildEntries,
-                                bool aViaMode )
+void DP_GATEWAYS::BuildGeneric( const VECTOR2I& p0_p, const VECTOR2I& p0_n, int aColinearityThreshold,
+                                bool aBuildEntries, bool aViaMode )
 {
-    SEG st_p[2], st_n[2];
-    SEG d_n[2], d_p[2];
+    SEG       st_p[2], st_n[2];
+    SEG       d_n[2], d_p[2];
     const int gap = m_dims.Gap() + m_dims.Width();
 
     const int padToGapThreshold = 3;
-    int padDist = ( p0_n - p0_p ).EuclideanNorm();
+    int       padDist = ( p0_n - p0_p ).EuclideanNorm();
 
-    st_p[0] = SEG(p0_p + VECTOR2I( -100, 0 ), p0_p + VECTOR2I( 100, 0 ) );
-    st_n[0] = SEG(p0_n + VECTOR2I( -100, 0 ), p0_n + VECTOR2I( 100, 0 ) );
-    st_p[1] = SEG(p0_p + VECTOR2I( 0, -100 ), p0_p + VECTOR2I( 0, 100 ) );
-    st_n[1] = SEG(p0_n + VECTOR2I( 0, -100 ), p0_n + VECTOR2I( 0, 100 ) );
+    st_p[0] = SEG( p0_p + VECTOR2I( -100, 0 ), p0_p + VECTOR2I( 100, 0 ) );
+    st_n[0] = SEG( p0_n + VECTOR2I( -100, 0 ), p0_n + VECTOR2I( 100, 0 ) );
+    st_p[1] = SEG( p0_p + VECTOR2I( 0, -100 ), p0_p + VECTOR2I( 0, 100 ) );
+    st_n[1] = SEG( p0_n + VECTOR2I( 0, -100 ), p0_n + VECTOR2I( 0, 100 ) );
     d_p[0] = SEG( p0_p + VECTOR2I( -100, -100 ), p0_p + VECTOR2I( 100, 100 ) );
     d_p[1] = SEG( p0_p + VECTOR2I( 100, -100 ), p0_p + VECTOR2I( -100, 100 ) );
     d_n[0] = SEG( p0_n + VECTOR2I( -100, -100 ), p0_n + VECTOR2I( 100, 100 ) );
@@ -1002,7 +1000,7 @@ void DP_GATEWAYS::BuildGeneric( const VECTOR2I& p0_p, const VECTOR2I& p0_n, int 
     // midpoint exit & side-by exits
     for( int i = 0; i < 2; i++ )
     {
-        int threshold = aColinearityThreshold ? aColinearityThreshold : DIFF_PAIR::DP_PARALLELITY_THRESHOLD;
+        int  threshold = aColinearityThreshold ? aColinearityThreshold : DIFF_PAIR::DP_PARALLELITY_THRESHOLD;
         bool straightColl = st_p[i].ApproxCollinear( st_n[i], threshold );
         bool diagColl = d_p[i].ApproxCollinear( d_n[i], threshold );
 
@@ -1010,17 +1008,23 @@ void DP_GATEWAYS::BuildGeneric( const VECTOR2I& p0_p, const VECTOR2I& p0_n, int 
         {
             VECTOR2I dir = makeGapVector( p0_n - p0_p, gap + gap / 2 );
             VECTOR2I m = ( p0_p + p0_n ) / 2;
-            int prio = ( padDist > padToGapThreshold * gap ) ? 2 : 1;
+            int      prio = ( padDist > padToGapThreshold * gap ) ? 2 : 1;
 
             if( !aViaMode )
             {
-                m_gateways.emplace_back( m - dir, m + dir, diagColl, DIRECTION_45::ANG_OBTUSE, prio, DIRECTION_45::AllDirectionsMask(), wxString::Format( "gen-mp-gap %d", gap ).ToStdString() );
+                m_gateways.emplace_back( m - dir, m + dir, diagColl, DIRECTION_45::ANG_OBTUSE, prio,
+                                         DIRECTION_45::AllDirectionsMask(),
+                                         wxString::Format( "gen-mp-gap %d", gap ).ToStdString() );
 
                 dir = makeGapVector( p0_n - p0_p, 2 * gap );
-                m_gateways.emplace_back( p0_p - dir, p0_p - dir + dir.Perpendicular(), diagColl, DIRECTION_45::ANG_OBTUSE, 2, DIRECTION_45::AllDirectionsMask(), "gen-d1" );
-                m_gateways.emplace_back( p0_p - dir, p0_p - dir - dir.Perpendicular(), diagColl, DIRECTION_45::ANG_OBTUSE, 2, DIRECTION_45::AllDirectionsMask(), "gen-d2" );
-                m_gateways.emplace_back( p0_n + dir + dir.Perpendicular(), p0_n + dir, diagColl, DIRECTION_45::ANG_OBTUSE, 2, DIRECTION_45::AllDirectionsMask(), "gen-d3" );
-                m_gateways.emplace_back( p0_n + dir - dir.Perpendicular(), p0_n + dir, diagColl, DIRECTION_45::ANG_OBTUSE, 2, DIRECTION_45::AllDirectionsMask(), "gen-d4" );
+                m_gateways.emplace_back( p0_p - dir, p0_p - dir + dir.Perpendicular(), diagColl,
+                                         DIRECTION_45::ANG_OBTUSE, 2, DIRECTION_45::AllDirectionsMask(), "gen-d1" );
+                m_gateways.emplace_back( p0_p - dir, p0_p - dir - dir.Perpendicular(), diagColl,
+                                         DIRECTION_45::ANG_OBTUSE, 2, DIRECTION_45::AllDirectionsMask(), "gen-d2" );
+                m_gateways.emplace_back( p0_n + dir + dir.Perpendicular(), p0_n + dir, diagColl,
+                                         DIRECTION_45::ANG_OBTUSE, 2, DIRECTION_45::AllDirectionsMask(), "gen-d3" );
+                m_gateways.emplace_back( p0_n + dir - dir.Perpendicular(), p0_n + dir, diagColl,
+                                         DIRECTION_45::ANG_OBTUSE, 2, DIRECTION_45::AllDirectionsMask(), "gen-d4" );
             }
         }
     }
@@ -1110,10 +1114,9 @@ void DP_GATEWAYS::BuildGeneric( const VECTOR2I& p0_p, const VECTOR2I& p0_n, int 
 
     if( aBuildEntries )
     {
-        for( auto&gw : m_gateways )
-          buildEntries( gw, p0_p, p0_n );
+        for( auto& gw : m_gateways )
+            buildEntries( gw, p0_p, p0_n );
     }
-
 }
 
 
@@ -1173,7 +1176,7 @@ DP_PRIMITIVE_PAIR DIFF_PAIR::EndingPrimitives()
 }
 
 
-bool commonParallelProjection( SEG p, SEG n, SEG &pClip, SEG& nClip )
+bool commonParallelProjection( SEG p, SEG n, SEG& pClip, SEG& nClip )
 {
     SEG n_proj_p( p.LineProject( n.A ), p.LineProject( n.B ) );
 
@@ -1195,18 +1198,18 @@ bool commonParallelProjection( SEG p, SEG n, SEG &pClip, SEG& nClip )
     if( t_a >= tproj_b )
         return false;
 
-    int64_t t[4] = { 0, p.TCoef( p.B ), p.TCoef( n_proj_p.A ), p.TCoef( n_proj_p.B ) };
+    int64_t              t[4] = { 0, p.TCoef( p.B ), p.TCoef( n_proj_p.A ), p.TCoef( n_proj_p.B ) };
     std::vector<int64_t> tv( t, t + 4 );
     std::sort( tv.begin(), tv.end() ); // fixme: awful and disgusting way of finding 2 midpoints
 
     int64_t pLenSq = p.SquaredLength();
 
     VECTOR2I dp = p.B - p.A;
-    pClip.A.x = p.A.x + rescale( (int64_t)dp.x, tv[1], pLenSq );
-    pClip.A.y = p.A.y + rescale( (int64_t)dp.y, tv[1], pLenSq );
+    pClip.A.x = p.A.x + rescale( (int64_t) dp.x, tv[1], pLenSq );
+    pClip.A.y = p.A.y + rescale( (int64_t) dp.y, tv[1], pLenSq );
 
-    pClip.B.x = p.A.x + rescale( (int64_t)dp.x, tv[2], pLenSq );
-    pClip.B.y = p.A.y + rescale( (int64_t)dp.y, tv[2], pLenSq );
+    pClip.B.x = p.A.x + rescale( (int64_t) dp.x, tv[2], pLenSq );
+    pClip.B.y = p.A.y + rescale( (int64_t) dp.y, tv[2], pLenSq );
 
     nClip.A = n.LineProject( pClip.A );
     nClip.B = n.LineProject( pClip.B );
@@ -1221,25 +1224,24 @@ double DIFF_PAIR::Skew() const
 }
 
 
-void DIFF_PAIR::CoupledSegmentPairs( COUPLED_SEGMENTS_VEC& aPairs, 
-        bool aUseGapConstraint,
-        const std::optional<DP_GAP_CONSTRAINT>& aOverrideGapConstraint ) const
+void DIFF_PAIR::CoupledSegmentPairs( COUPLED_SEGMENTS_VEC& aPairs, bool aUseGapConstraint,
+                                     const std::optional<DP_GAP_CONSTRAINT>& aOverrideGapConstraint ) const
 {
-    SHAPE_LINE_CHAIN p (m_p);
-    SHAPE_LINE_CHAIN n (m_n);
+    SHAPE_LINE_CHAIN p( m_p );
+    SHAPE_LINE_CHAIN n( m_n );
 
     // Do not simplify the line chains here, otherwise the indices will be invalid
     double threshold = ROUTER::GetInstance()->Settings().DiffPairGapCouplingRecognitionThreshold();
 
     MINOPTMAX<int> gapConstraint;
     gapConstraint.SetMin( 0 );
-    gapConstraint.SetMax( (int) ( (double)m_dims.Width() * threshold ) );
- 
-    if ( aOverrideGapConstraint )
+    gapConstraint.SetMax( (int) ( (double) m_dims.Width() * threshold ) );
+
+    if( aOverrideGapConstraint )
         gapConstraint = aOverrideGapConstraint.value();
     else if( aUseGapConstraint )
         gapConstraint = m_dims.GapConstraint();
-    
+
     double opt = gapConstraint.Opt();
 
     if( !gapConstraint.HasMax() )
@@ -1261,7 +1263,7 @@ void DIFF_PAIR::CoupledSegmentPairs( COUPLED_SEGMENTS_VEC& aPairs,
         {
             if( n.IsArcSegment( j ) )
                 continue;
-            
+
             SEG sp = p.Segment( i );
             SEG sn = n.Segment( j );
 
@@ -1269,13 +1271,13 @@ void DIFF_PAIR::CoupledSegmentPairs( COUPLED_SEGMENTS_VEC& aPairs,
 
             int64_t dist = std::abs( sp.Distance( sn ) ) - m_dims.Width();
 
-            if( sp.ApproxParallel( sn, DIFF_PAIR::DP_PARALLELITY_THRESHOLD ) && gapConstraint.Matches( dist ) &&
-                commonParallelProjection( sp, sn, p_clip, n_clip ) )
+            if( sp.ApproxParallel( sn, DIFF_PAIR::DP_PARALLELITY_THRESHOLD ) && gapConstraint.Matches( dist )
+                && commonParallelProjection( sp, sn, p_clip, n_clip ) )
             {
-                SEG test0 ( p_clip.A, n_clip.A );
-                SEG test1 ( p_clip.B, n_clip.B );
+                SEG test0( p_clip.A, n_clip.A );
+                SEG test1( p_clip.B, n_clip.B );
 
-		// fixme: gives false negatives
+                // fixme: gives false negatives
                 /*if( m_p.Intersects( test0 ) )
                     continue;
                 if( m_n.Intersects( test0 ) )
@@ -1287,7 +1289,7 @@ void DIFF_PAIR::CoupledSegmentPairs( COUPLED_SEGMENTS_VEC& aPairs,
 
                 COUPLED_SEGMENTS spair( p_clip, sp, i, n_clip, sn, j );
 
-		        spair.linkP = m_line_p.FindLinkedSegment( sp );
+                spair.linkP = m_line_p.FindLinkedSegment( sp );
                 spair.linkN = m_line_n.FindLinkedSegment( sn );
 
                 aPairs.push_back( spair );
@@ -1356,7 +1358,7 @@ double DIFF_PAIR::TotalLength() const
     double lenP = m_p.Length();
     double lenN = m_n.Length();
 
-    return (lenN + lenP ) / 2.0;
+    return ( lenN + lenP ) / 2.0;
 }
 
 
@@ -1525,4 +1527,4 @@ const wxString DP_DIMENSIONS::Format() const
 
     return ret;
 }
-}
+} // namespace PNS

@@ -159,7 +159,8 @@ bool PCB_EDITOR_CONDITIONS::textFillDisplayFunc( const SELECTION& aSelection [[m
 }
 
 
-bool PCB_EDITOR_CONDITIONS::graphicsFillDisplayFunc( const SELECTION& aSelection [[maybe_unused]], PCB_BASE_FRAME* aFrame )
+bool PCB_EDITOR_CONDITIONS::graphicsFillDisplayFunc( const SELECTION& aSelection [[maybe_unused]],
+                                                     PCB_BASE_FRAME*  aFrame )
 {
     return aFrame->GetViewerSettingsBase()->m_ViewersDisplay.m_DisplayGraphicsFill;
 }
@@ -184,7 +185,8 @@ bool PCB_EDITOR_CONDITIONS::zoneDisplayModeFunc( const SELECTION& aSelection [[m
 }
 
 
-bool PCB_EDITOR_CONDITIONS::footprintViewerAutoZoom( const SELECTION& aSelection [[maybe_unused]], PCB_BASE_FRAME* aFrame )
+bool PCB_EDITOR_CONDITIONS::footprintViewerAutoZoom( const SELECTION& aSelection [[maybe_unused]],
+                                                     PCB_BASE_FRAME*  aFrame )
 {
     return static_cast<PCB_VIEWERS_SETTINGS_BASE*>( aFrame->config() )->m_FootprintViewerAutoZoomOnSelect;
 }

@@ -48,8 +48,8 @@ wxBitmap COLOR_SWATCH::MakeBitmap( const COLOR4D& aColor, const COLOR4D& aBackgr
 
 wxBitmap COLOR_SWATCH::makeBitmap()
 {
-    wxBitmap bitmap = COLOR_SWATCH::MakeBitmap( m_color, m_background, ToPhys( m_size ),
-                                                ToPhys( m_checkerboardSize ), m_checkerboardBg );
+    wxBitmap bitmap = COLOR_SWATCH::MakeBitmap( m_color, m_background, ToPhys( m_size ), ToPhys( m_checkerboardSize ),
+                                                m_checkerboardBg );
 
     bitmap.SetScaleFactor( GetDPIScaleFactor() );
     return bitmap;
@@ -112,7 +112,7 @@ void COLOR_SWATCH::RenderToDC( wxDC* aDC, const KIGFX::COLOR4D& aColor, const KI
             wxColor bg = colCycle ? black.ToColour() : white.ToColour();
 
             // Blend fg bg with the checkerboard
-            double alpha = (double)fg.Alpha() / 255.0;
+            double        alpha = (double) fg.Alpha() / 255.0;
             unsigned char r = wxColor::AlphaBlend( fg.Red(), bg.Red(), alpha );
             unsigned char g = wxColor::AlphaBlend( fg.Green(), bg.Green(), alpha );
             unsigned char b = wxColor::AlphaBlend( fg.Blue(), bg.Blue(), alpha );
@@ -154,15 +154,14 @@ COLOR_SWATCH::COLOR_SWATCH( wxWindow* aParent, const COLOR4D& aColor, int aID, c
         m_readOnly( false ),
         m_supportsOpacity( true )
 {
-    wxASSERT_MSG( aSwatchSize != SWATCH_EXPAND,
-                  wxS( "SWATCH_EXPAND not supported in COLOR_SWATCH" ) );
+    wxASSERT_MSG( aSwatchSize != SWATCH_EXPAND, wxS( "SWATCH_EXPAND not supported in COLOR_SWATCH" ) );
 
     switch( aSwatchSize )
     {
     case SWATCH_MEDIUM: m_size = ConvertDialogToPixels( SWATCH_SIZE_MEDIUM_DU ); break;
-    case SWATCH_SMALL:  m_size = ConvertDialogToPixels( SWATCH_SIZE_SMALL_DU );  break;
-    case SWATCH_LARGE:  m_size = ConvertDialogToPixels( SWATCH_SIZE_LARGE_DU );  break;
-    case SWATCH_EXPAND: m_size = ConvertDialogToPixels( SWATCH_SIZE_LARGE_DU );  break;
+    case SWATCH_SMALL: m_size = ConvertDialogToPixels( SWATCH_SIZE_SMALL_DU ); break;
+    case SWATCH_LARGE: m_size = ConvertDialogToPixels( SWATCH_SIZE_LARGE_DU ); break;
+    case SWATCH_EXPAND: m_size = ConvertDialogToPixels( SWATCH_SIZE_LARGE_DU ); break;
     }
 
     m_checkerboardSize = ConvertDialogToPixels( CHECKERBOARD_SIZE_DU );
@@ -179,8 +178,7 @@ COLOR_SWATCH::COLOR_SWATCH( wxWindow* aParent, const COLOR4D& aColor, int aID, c
 }
 
 
-COLOR_SWATCH::COLOR_SWATCH( wxWindow* aParent, wxWindowID aID, const wxPoint& aPos, const wxSize& aSize,
-                            long aStyle ) :
+COLOR_SWATCH::COLOR_SWATCH( wxWindow* aParent, wxWindowID aID, const wxPoint& aPos, const wxSize& aSize, long aStyle ) :
         wxPanel( aParent, aID, aPos, aSize, aStyle ),
         m_userColors( nullptr ),
         m_readOnly( false ),

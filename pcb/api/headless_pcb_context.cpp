@@ -42,8 +42,7 @@
 
 
 HEADLESS_PCB_CONTEXT::HEADLESS_PCB_CONTEXT( std::unique_ptr<BOARD> aBoard, PROJECT* aProject,
-                        APP_SETTINGS_BASE* aSettings,
-                        KIWAY* aKiway ) :
+                                            APP_SETTINGS_BASE* aSettings, KIWAY* aKiway ) :
         m_board( std::move( aBoard ) ),
         m_project( aProject ),
         m_kiway( aKiway ),
@@ -171,7 +170,8 @@ bool HEADLESS_PCB_CONTEXT::SaveBoardAs( const wxString& aFileName )
 }
 
 
-bool HEADLESS_PCB_CONTEXT::SavePcbCopy( const wxString& aFileName, bool aCreateProject, bool aHeadless [[maybe_unused]] )
+bool HEADLESS_PCB_CONTEXT::SavePcbCopy( const wxString& aFileName, bool aCreateProject,
+                                        bool aHeadless [[maybe_unused]] )
 {
     if( !m_board || aFileName.IsEmpty() )
         return false;

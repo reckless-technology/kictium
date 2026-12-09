@@ -34,38 +34,40 @@ std::vector<VECTOR2D> POISSON_DISK::ToroidalUnitTile( double aMinDist, uint32_t 
     std::vector<VECTOR2D> samples;
 
     if( aMinDist <= 0.0 || aMinDist > 0.5 )
-        return samples;  // unsupported / degenerate
+        return samples; // unsupported / degenerate
 
     // The cell count must tile the torus exactly: with a truncated seam cell the +-2 cell
     // neighborhood spans less than aMinDist of actual distance near the wrap seam, letting
     // cross-seam sample pairs slip under the minimum distance.  1/gridN <= aMinDist/sqrt(2)
     // keeps at most one sample per cell, and 2/gridN >= aMinDist holds for any aMinDist
     // <= 0.5, so the +-2 scan still covers the exclusion radius.
-    const int    gridN    = std::max( 3, (int) std::ceil( std::sqrt( 2.0 ) / aMinDist ) );
+    const int    gridN = std::max( 3, (int) std::ceil( std::sqrt( 2.0 ) / aMinDist ) );
     const double cellSize = 1.0 / gridN;
 
     std::vector<int> grid( (size_t) gridN * gridN, -1 );
     std::vector<int> active;
 
-    auto cellOf =
-            [&]( const VECTOR2D& p ) -> std::pair<int, int>
-            {
-                int gx = (int) std::floor( p.x / cellSize );
-                int gy = (int) std::floor( p.y / cellSize );
-                gx = ( ( gx % gridN ) + gridN ) % gridN;
-                gy = ( ( gy % gridN ) + gridN ) % gridN;
-                return { gx, gy };
-            };
+    auto cellOf = [&]( const VECTOR2D& p ) -> std::pair<int, int>
+    {
+        int gx = (int) std::floor( p.x / cellSize );
+        int gy = (int) std::floor( p.y / cellSize );
+        gx = ( ( gx % gridN ) + gridN ) % gridN;
+        gy = ( ( gy % gridN ) + gridN ) % gridN;
+        return { gx, gy };
+    };
 
-    auto torDistSq =
-            []( double dx, double dy ) -> double
-            {
-                if( dx >  0.5 ) dx -= 1.0;
-                if( dx < -0.5 ) dx += 1.0;
-                if( dy >  0.5 ) dy -= 1.0;
-                if( dy < -0.5 ) dy += 1.0;
-                return dx * dx + dy * dy;
-            };
+    auto torDistSq = []( double dx, double dy ) -> double
+    {
+        if( dx > 0.5 )
+            dx -= 1.0;
+        if( dx < -0.5 )
+            dx += 1.0;
+        if( dy > 0.5 )
+            dy -= 1.0;
+        if( dy < -0.5 )
+            dy += 1.0;
+        return dx * dx + dy * dy;
+    };
 
     boost::random::mt19937                           rng( aSeed );
     boost::random::uniform_real_distribution<double> uniform( 0.0, 1.0 );
@@ -77,27 +79,26 @@ std::vector<VECTOR2D> POISSON_DISK::ToroidalUnitTile( double aMinDist, uint32_t 
     grid[(size_t) gy * gridN + gx] = 0;
     active.push_back( 0 );
 
-    constexpr int K = 30;  // candidate attempts per active sample (Bridson default)
+    constexpr int K = 30; // candidate attempts per active sample (Bridson default)
 
     while( !active.empty() )
     {
         boost::random::uniform_int_distribution<size_t> pickIdx( 0, active.size() - 1 );
-        size_t   idx      = pickIdx( rng );
-        VECTOR2D base     = samples[active[idx]];
-        bool     accepted = false;
+        size_t                                          idx = pickIdx( rng );
+        VECTOR2D                                        base = samples[active[idx]];
+        bool                                            accepted = false;
 
         for( int k = 0; k < K; ++k )
         {
             double   theta = uniform( rng ) * 2.0 * M_PI;
-            double   rho   = aMinDist + uniform( rng ) * aMinDist;  // annulus [r, 2r)
-            VECTOR2D cand( base.x + rho * std::cos( theta ),
-                           base.y + rho * std::sin( theta ) );
+            double   rho = aMinDist + uniform( rng ) * aMinDist; // annulus [r, 2r)
+            VECTOR2D cand( base.x + rho * std::cos( theta ), base.y + rho * std::sin( theta ) );
 
             // Wrap into the unit square.
             cand.x -= std::floor( cand.x );
             cand.y -= std::floor( cand.y );
 
-            auto [cx, cy]  = cellOf( cand );
+            auto [cx, cy] = cellOf( cand );
             bool tooClose = false;
 
             // Any sample within aMinDist is within +-2 background cells, modulo
@@ -114,8 +115,7 @@ std::vector<VECTOR2D> POISSON_DISK::ToroidalUnitTile( double aMinDist, uint32_t 
                     if( idxN < 0 )
                         continue;
 
-                    if( torDistSq( samples[idxN].x - cand.x, samples[idxN].y - cand.y )
-                            < aMinDist * aMinDist )
+                    if( torDistSq( samples[idxN].x - cand.x, samples[idxN].y - cand.y ) < aMinDist * aMinDist )
                     {
                         tooClose = true;
                     }

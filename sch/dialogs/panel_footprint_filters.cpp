@@ -521,19 +521,14 @@ void PANEL_FOOTPRINT_FILTERS::onMatchingFootprintContextMenu( wxListEvent& aEven
 
     switch( GetPopupMenuSelectionFromUser( menu ) )
     {
-    case OPEN_IN_FOOTPRINT_EDITOR:
-        openFootprintInEditor( fpName );
-        break;
+    case OPEN_IN_FOOTPRINT_EDITOR: openFootprintInEditor( fpName ); break;
     case ASSIGN_TO_FOOTPRINT_FIELD:
         if( m_assignFootprint )
             m_assignFootprint( fpName );
 
         break;
-    case COPY_FOOTPRINT_NAME:
-        copyFootprintName( fpName );
-        break;
-    default:
-        break;
+    case COPY_FOOTPRINT_NAME: copyFootprintName( fpName ); break;
+    default: break;
     }
 }
 

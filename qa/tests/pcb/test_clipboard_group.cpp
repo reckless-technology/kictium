@@ -53,8 +53,16 @@ std::unique_ptr<BOARD> roundTripSelection( BOARD* aSourceBoard, const PCB_SELECT
 
     CLIPBOARD_IO io;
     io.SetBoard( aSourceBoard );
-    io.SetWriter( [&]( const wxString& aData ) { clipboardData = aData; } );
-    io.SetReader( [&]() { return clipboardData; } );
+    io.SetWriter(
+            [&]( const wxString& aData )
+            {
+                clipboardData = aData;
+            } );
+    io.SetReader(
+            [&]()
+            {
+                return clipboardData;
+            } );
 
     io.SaveSelection( aSelection, false );
 

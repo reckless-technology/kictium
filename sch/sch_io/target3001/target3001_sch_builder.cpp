@@ -87,9 +87,9 @@ PIN_ORIENTATION pinOrientation( float aDirection )
 
     switch( quadrant )
     {
-    case 1:  return PIN_ORIENTATION::PIN_UP;
-    case 2:  return PIN_ORIENTATION::PIN_LEFT;
-    case 3:  return PIN_ORIENTATION::PIN_DOWN;
+    case 1: return PIN_ORIENTATION::PIN_UP;
+    case 2: return PIN_ORIENTATION::PIN_LEFT;
+    case 3: return PIN_ORIENTATION::PIN_DOWN;
     default: return PIN_ORIENTATION::PIN_RIGHT;
     }
 }
@@ -103,14 +103,14 @@ ELECTRICAL_PINTYPE pinType( const ELEMENT& aPin )
     switch( aPin.pin.electricalType )
     {
     // An unconnected pin wired to a signal still joins it, which KiCad allows only when not internally connected
-    case 0:  return aPin.base.signal ? ELECTRICAL_PINTYPE::PT_NIC : ELECTRICAL_PINTYPE::PT_NC;
-    case 1:  return ELECTRICAL_PINTYPE::PT_INPUT;
-    case 2:  return ELECTRICAL_PINTYPE::PT_OUTPUT;
-    case 3:  return ELECTRICAL_PINTYPE::PT_BIDI;
-    case 4:  return ELECTRICAL_PINTYPE::PT_OPENCOLLECTOR;
-    case 5:  return ELECTRICAL_PINTYPE::PT_POWER_IN;
-    case 6:  return ELECTRICAL_PINTYPE::PT_PASSIVE;
-    case 7:  return ELECTRICAL_PINTYPE::PT_TRISTATE;
+    case 0: return aPin.base.signal ? ELECTRICAL_PINTYPE::PT_NIC : ELECTRICAL_PINTYPE::PT_NC;
+    case 1: return ELECTRICAL_PINTYPE::PT_INPUT;
+    case 2: return ELECTRICAL_PINTYPE::PT_OUTPUT;
+    case 3: return ELECTRICAL_PINTYPE::PT_BIDI;
+    case 4: return ELECTRICAL_PINTYPE::PT_OPENCOLLECTOR;
+    case 5: return ELECTRICAL_PINTYPE::PT_POWER_IN;
+    case 6: return ELECTRICAL_PINTYPE::PT_PASSIVE;
+    case 7: return ELECTRICAL_PINTYPE::PT_TRISTATE;
     default: return ELECTRICAL_PINTYPE::PT_UNSPECIFIED;
     }
 }
@@ -135,10 +135,10 @@ LINE_STYLE lineStyle( uint8_t aDash )
 {
     switch( aDash )
     {
-    case 1:  return LINE_STYLE::DASH;
-    case 2:  return LINE_STYLE::DASHDOT;
-    case 3:  return LINE_STYLE::DASHDOTDOT;
-    case 4:  return LINE_STYLE::DOT;
+    case 1: return LINE_STYLE::DASH;
+    case 2: return LINE_STYLE::DASHDOT;
+    case 3: return LINE_STYLE::DASHDOTDOT;
+    case 4: return LINE_STYLE::DOT;
     default: return LINE_STYLE::SOLID;
     }
 }
@@ -427,8 +427,10 @@ SCH_ITEM* TARGET3001_SCH_BUILDER::makeGraphic( const ELEMENT& aElem, const VECTO
         const TARGET3001::RECTANGLE& r = aElem.rectangle;
         EDA_ANGLE                    rot( double( r.direction ), DEGREES_T );
         SCH_SHAPE*                   shape = new SCH_SHAPE( SHAPE_T::POLY, layer, 0, FILL_T::FILLED_SHAPE );
-        VECTOR2D corners[4] = { { 0.0, 0.0 }, { double( r.width ), 0.0 },
-                                { double( r.width ), double( r.height ) }, { 0.0, double( r.height ) } };
+        VECTOR2D                     corners[4] = { { 0.0, 0.0 },
+                                                    { double( r.width ), 0.0 },
+                                                    { double( r.width ), double( r.height ) },
+                                                    { 0.0, double( r.height ) } };
 
         for( VECTOR2D c : corners )
         {
@@ -476,13 +478,13 @@ SCH_ITEM* TARGET3001_SCH_BUILDER::makeGraphic( const ELEMENT& aElem, const VECTO
 
         auto at = [&]( double aDeg )
         {
-            return center + VECTOR2I( KiROUND( radius * cos( DEG2RAD( aDeg ) ) ),
-                                      -KiROUND( radius * sin( DEG2RAD( aDeg ) ) ) );
+            return center
+                   + VECTOR2I( KiROUND( radius * cos( DEG2RAD( aDeg ) ) ),
+                               -KiROUND( radius * sin( DEG2RAD( aDeg ) ) ) );
         };
 
         SCH_SHAPE* shape = new SCH_SHAPE( SHAPE_T::ARC, layer, toSch( a.width ) );
-        shape->SetArcGeometry( at( a.startAngle ), at( a.startAngle + sweep / 2.0 ),
-                               at( a.startAngle + sweep ) );
+        shape->SetArcGeometry( at( a.startAngle ), at( a.startAngle + sweep / 2.0 ), at( a.startAngle + sweep ) );
         return shape;
     }
 
@@ -499,8 +501,7 @@ SCH_ITEM* TARGET3001_SCH_BUILDER::makeGraphic( const ELEMENT& aElem, const VECTO
         return text;
     }
 
-    default:
-        return nullptr;
+    default: return nullptr;
     }
 }
 
@@ -579,7 +580,10 @@ void TARGET3001_SCH_BUILDER::addComponent( const ELEMENT& aComponent )
                       } );
 
     bool hasPackage = std::any_of( comp.packageItems.begin(), comp.packageItems.end(),
-                                   []( const ELEMENT& e ) { return e.type == ELEMENT_TYPE::PACKAGE; } );
+                                   []( const ELEMENT& e )
+                                   {
+                                       return e.type == ELEMENT_TYPE::PACKAGE;
+                                   } );
     bool allSupply = true;
     int  supplySignal = 0;
 
@@ -653,8 +657,8 @@ void TARGET3001_SCH_BUILDER::addComponent( const ELEMENT& aComponent )
         SCH_SHEET_PATH path;
         path.push_back( m_sheets.at( sheetOf( gate ) ) );
 
-        SCH_SYMBOL* symbol = new SCH_SYMBOL( *lib, lib->GetLibId(), &path, int( g ) + 1, 0,
-                                             toSch( gate.base.x, gate.base.y ) );
+        SCH_SYMBOL* symbol =
+                new SCH_SYMBOL( *lib, lib->GetLibId(), &path, int( g ) + 1, 0, toSch( gate.base.x, gate.base.y ) );
         symbol->SetLibSymbol( new LIB_SYMBOL( *lib ) );
         symbol->SetRef( &path, reference );
         symbol->GetField( FIELD_T::REFERENCE )->SetText( reference );
@@ -668,7 +672,7 @@ void TARGET3001_SCH_BUILDER::addComponent( const ELEMENT& aComponent )
 
         auto placeField = [&]( FIELD_T aId, const ELEMENT& aText )
         {
-            SCH_FIELD* field = symbol->GetField( aId );
+            SCH_FIELD*                  field = symbol->GetField( aId );
             std::pair<int32_t, int32_t> pos = configureText( field, aText, m_fonts );
             field->SetPosition( toSch( pos.first, pos.second ) + TARGET3001::FONTS::BaselineShift( *field ) );
             field->SetVisible( !isHiddenText( aText ) );
@@ -742,7 +746,7 @@ void TARGET3001_SCH_BUILDER::addComponent( const ELEMENT& aComponent )
 
 
 void TARGET3001_SCH_BUILDER::addGateBodies( LIB_SYMBOL* aLib, const std::vector<const ELEMENT*>& aGates,
-                                           bool aFieldTexts, const std::map<uint16_t, wxString>& aPadNumbers ) const
+                                            bool aFieldTexts, const std::map<uint16_t, wxString>& aPadNumbers ) const
 {
     bool                  showNumbers = false;
     bool                  showNames = false;
@@ -774,7 +778,7 @@ void TARGET3001_SCH_BUILDER::addGateBodies( LIB_SYMBOL* aLib, const std::vector<
 
                 if( nameShown )
                 {
-                    SCH_TEXT probe( VECTOR2I( 0, 0 ), name );
+                    SCH_TEXT                    probe( VECTOR2I( 0, 0 ), name );
                     std::pair<int32_t, int32_t> pos = configureText( &probe, *nameText, m_fonts );
                     probe.SetPosition( toSch( pos.first, pos.second ) - origin );
                     pin->SetNameTextSize( probe.GetTextHeight() );
@@ -782,8 +786,7 @@ void TARGET3001_SCH_BUILDER::addGateBodies( LIB_SYMBOL* aLib, const std::vector<
                     // A name centred short of the pin root sits beside the pin, outside the body
                     VECTOR2I    pinVec = pin->GetPinRoot() - pin->GetPosition();
                     SEG::ecoord along = pinVec.Dot( probe.GetBoundingBox().Centre() - pin->GetPosition() );
-                    bool        parallel =
-                            textQuadrant( nameText->text.direction ) % 2 == textQuadrant( src.direction ) % 2;
+                    bool parallel = textQuadrant( nameText->text.direction ) % 2 == textQuadrant( src.direction ) % 2;
 
                     // KiCad turns a name written across its pin, so those vote only when no name runs along one
                     ( parallel ? alongVotes : acrossVotes ) += along < pinVec.SquaredEuclideanNorm() ? 1 : -1;
@@ -880,8 +883,7 @@ void TARGET3001_SCH_BUILDER::addConnections( const ELEMENT& aSignal )
         }
 
         case ELEMENT_TYPE::DISC:
-            addNetItem( sheet, new SCH_JUNCTION( toSch( b.x, b.y ), toSch( 2 * e.disc.radius ) ),
-                        aSignal.base.signal );
+            addNetItem( sheet, new SCH_JUNCTION( toSch( b.x, b.y ), toSch( 2 * e.disc.radius ) ), aSignal.base.signal );
             break;
 
         case ELEMENT_TYPE::TEXT:
@@ -918,9 +920,7 @@ void TARGET3001_SCH_BUILDER::addConnections( const ELEMENT& aSignal )
             break;
         }
 
-        default:
-            addToSheet( sheet, makeGraphic( e, VECTOR2I( 0, 0 ), false ) );
-            break;
+        default: addToSheet( sheet, makeGraphic( e, VECTOR2I( 0, 0 ), false ) ); break;
         }
     }
 }
@@ -1028,7 +1028,7 @@ void TARGET3001_SCH_BUILDER::joinPieces( int aSignal, const std::map<int, std::v
     struct PIECE
     {
         const PIN_END*                             pin;
-        std::vector<std::pair<VECTOR2I, VECTOR2I>> ends;   ///< open wire ends and their outward direction
+        std::vector<std::pair<VECTOR2I, VECTOR2I>> ends; ///< open wire ends and their outward direction
     };
 
     std::vector<PIECE> unnamed;
@@ -1255,10 +1255,10 @@ void TARGET3001_SCH_BUILDER::joinPieces( int aSignal, const std::map<int, std::v
         // Text on a pin runs away from the body
         switch( pinOrientation( piece.pin->direction ) )
         {
-        case PIN_ORIENTATION::PIN_RIGHT: spin = SPIN_STYLE::LEFT;   break;
-        case PIN_ORIENTATION::PIN_UP:    spin = SPIN_STYLE::BOTTOM; break;
-        case PIN_ORIENTATION::PIN_DOWN:  spin = SPIN_STYLE::UP;     break;
-        default:                         spin = SPIN_STYLE::RIGHT;  break;
+        case PIN_ORIENTATION::PIN_RIGHT: spin = SPIN_STYLE::LEFT; break;
+        case PIN_ORIENTATION::PIN_UP: spin = SPIN_STYLE::BOTTOM; break;
+        case PIN_ORIENTATION::PIN_DOWN: spin = SPIN_STYLE::UP; break;
+        default: spin = SPIN_STYLE::RIGHT; break;
         }
 
         for( const auto& [end, dir] : piece.ends )

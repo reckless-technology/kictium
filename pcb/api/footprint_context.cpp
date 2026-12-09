@@ -30,40 +30,19 @@ public:
     {
     }
 
-    BOARD* GetBoard() const override
-    {
-        return m_frame->GetBoard();
-    }
+    BOARD* GetBoard() const override { return m_frame->GetBoard(); }
 
-    PROJECT& Prj() const override
-    {
-        return m_frame->Prj();
-    }
+    PROJECT& Prj() const override { return m_frame->Prj(); }
 
-    TOOL_MANAGER* GetToolManager() const override
-    {
-        return m_frame->GetToolManager();
-    }
+    TOOL_MANAGER* GetToolManager() const override { return m_frame->GetToolManager(); }
 
-    KIWAY* GetKiway() const override
-    {
-        return &m_frame->Kiway();
-    }
+    KIWAY* GetKiway() const override { return &m_frame->Kiway(); }
 
-    bool CanAcceptApiCommands() const override
-    {
-        return m_frame->CanAcceptApiCommands();
-    }
+    bool CanAcceptApiCommands() const override { return m_frame->CanAcceptApiCommands(); }
 
-    LIB_ID GetLoadedFPID() const override
-    {
-        return m_frame->GetLoadedFPID();
-    }
+    LIB_ID GetLoadedFPID() const override { return m_frame->GetLoadedFPID(); }
 
-    bool SaveFootprint( FOOTPRINT* aFootprint ) override
-    {
-        return m_frame->SaveFootprint( aFootprint );
-    }
+    bool SaveFootprint( FOOTPRINT* aFootprint ) override { return m_frame->SaveFootprint( aFootprint ); }
 
     bool SaveFootprintInLibrary( FOOTPRINT* aFootprint, const wxString& aLibraryName ) override
     {

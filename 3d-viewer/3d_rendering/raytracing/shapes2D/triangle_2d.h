@@ -33,18 +33,17 @@
 class TRIANGLE_2D : public OBJECT_2D
 {
 public:
-    TRIANGLE_2D( const SFVEC2F& aV1, const SFVEC2F& aV2, const SFVEC2F& aV3,
-                 const BOARD_ITEM& aBoardItem );
+    TRIANGLE_2D( const SFVEC2F& aV1, const SFVEC2F& aV2, const SFVEC2F& aV3, const BOARD_ITEM& aBoardItem );
 
     const SFVEC2F& GetP1() const { return p1; }
     const SFVEC2F& GetP2() const { return p2; }
     const SFVEC2F& GetP3() const { return p3; }
 
-    bool Overlaps( const BBOX_2D& aBBox ) const override;
-    bool Intersects( const BBOX_2D& aBBox ) const override;
-    bool Intersect( const RAYSEG2D& aSegRay, float* aOutT, SFVEC2F* aNormalOut ) const override;
+    bool                Overlaps( const BBOX_2D& aBBox ) const override;
+    bool                Intersects( const BBOX_2D& aBBox ) const override;
+    bool                Intersect( const RAYSEG2D& aSegRay, float* aOutT, SFVEC2F* aNormalOut ) const override;
     INTERSECTION_RESULT IsBBoxInside( const BBOX_2D& aBBox ) const override;
-    bool IsPointInside( const SFVEC2F& aPoint ) const override;
+    bool                IsPointInside( const SFVEC2F& aPoint ) const override;
 
 private:
     SFVEC2F p1;

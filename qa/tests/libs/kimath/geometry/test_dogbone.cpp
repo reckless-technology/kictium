@@ -40,8 +40,8 @@ struct DOGBONE_TEST_CASE
 static void DoDogboneTestChecks( const DOGBONE_TEST_CASE& aTestCase )
 {
     // Actally do the chamfer
-    const std::optional<DOGBONE_RESULT> dogbone_result = ComputeDogbone(
-            aTestCase.m_seg_a, aTestCase.m_seg_b, aTestCase.m_radius, aTestCase.m_add_slots );
+    const std::optional<DOGBONE_RESULT> dogbone_result =
+            ComputeDogbone( aTestCase.m_seg_a, aTestCase.m_seg_b, aTestCase.m_radius, aTestCase.m_add_slots );
 
     BOOST_REQUIRE_EQUAL( dogbone_result.has_value(), aTestCase.m_expected_result.has_value() );
 
@@ -50,13 +50,10 @@ static void DoDogboneTestChecks( const DOGBONE_TEST_CASE& aTestCase )
         const DOGBONE_RESULT& expected_result = aTestCase.m_expected_result.value();
         const DOGBONE_RESULT& actual_result = dogbone_result.value();
 
-        const SEG expected_arc_chord =
-                SEG( expected_result.m_arc.GetP0(), expected_result.m_arc.GetP1() );
-        const SEG actual_arc_chord =
-                SEG( actual_result.m_arc.GetP0(), actual_result.m_arc.GetP1() );
+        const SEG expected_arc_chord = SEG( expected_result.m_arc.GetP0(), expected_result.m_arc.GetP1() );
+        const SEG actual_arc_chord = SEG( actual_result.m_arc.GetP0(), actual_result.m_arc.GetP1() );
 
-        BOOST_CHECK_PREDICATE( GEOM_TEST::SegmentsHaveSameEndPoints,
-                               (actual_arc_chord) ( expected_arc_chord ) );
+        BOOST_CHECK_PREDICATE( GEOM_TEST::SegmentsHaveSameEndPoints, (actual_arc_chord) ( expected_arc_chord ) );
         BOOST_CHECK_EQUAL( actual_result.m_arc.GetArcMid(), expected_result.m_arc.GetArcMid() );
 
         const auto check_updated_seg =
@@ -66,8 +63,7 @@ static void DoDogboneTestChecks( const DOGBONE_TEST_CASE& aTestCase )
 
             if( updated_seg.has_value() )
             {
-                BOOST_CHECK_PREDICATE( GEOM_TEST::SegmentsHaveSameEndPoints,
-                                       ( *updated_seg )( *expected_seg ) );
+                BOOST_CHECK_PREDICATE( GEOM_TEST::SegmentsHaveSameEndPoints, ( *updated_seg )( *expected_seg ) );
             }
         };
 

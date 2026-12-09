@@ -34,13 +34,13 @@
 #include "3d_rendering/track_ball.h"
 #include <kiway_player.h>
 #include <wx/colourdata.h>
-#include <dialogs/dialog_color_picker.h>  // for CUSTOM_COLORS_LIST definition
+#include <dialogs/dialog_color_picker.h> // for CUSTOM_COLORS_LIST definition
 
 
-#define KICAD_DEFAULT_3D_DRAWFRAME_STYLE    (wxDEFAULT_FRAME_STYLE | wxWANTS_CHARS)
+#define KICAD_DEFAULT_3D_DRAWFRAME_STYLE ( wxDEFAULT_FRAME_STYLE | wxWANTS_CHARS )
 
 // Forward declarations
-#if defined(__linux__) || defined(__FreeBSD__)
+#if defined( __linux__ ) || defined( __FreeBSD__ )
 class SPNAV_VIEWER_PLUGIN;
 #else
 class NL_3D_VIEWER_PLUGIN;
@@ -77,7 +77,7 @@ public:
 
     ~EDA_3D_VIEWER_FRAME();
 
-    PCB_BASE_FRAME* Parent() const { return (PCB_BASE_FRAME*)GetParent(); }
+    PCB_BASE_FRAME* Parent() const { return (PCB_BASE_FRAME*) GetParent(); }
 
     BOARD* GetBoard() { return Parent()->GetBoard(); }
 
@@ -113,9 +113,9 @@ public:
     void Redraw();
 
     BOARD_ADAPTER& GetAdapter() { return m_boardAdapter; }
-    CAMERA& GetCurrentCamera() { return m_currentCamera; }
+    CAMERA&        GetCurrentCamera() { return m_currentCamera; }
 
-    EDA_3D_CANVAS* GetCanvas()  { return m_canvas; }
+    EDA_3D_CANVAS* GetCanvas() { return m_canvas; }
 
     void SaveSettings( APP_SETTINGS_BASE* aCfg ) override;
     void LoadSettings( APP_SETTINGS_BASE* aCfg ) override;
@@ -195,7 +195,7 @@ private:
 
     void applySettings( EDA_3D_VIEWER_SETTINGS* aSettings );
 
-        /**
+    /**
      * Get export filename through file dialog
      * @param aFormat - [in/out] Export format to determine default file extension and wildcard.
      *                  Will be updated to the selected format.
@@ -263,7 +263,8 @@ private:
      * @param aFormat - Export format
      * @param fullFileName - Full path for file save (ignored for clipboard)
      */
-    void saveOrCopyImage( const wxImage& screenshotImage, EDA_3D_VIEWER_EXPORT_FORMAT aFormat, const wxString& fullFileName );
+    void saveOrCopyImage( const wxImage& screenshotImage, EDA_3D_VIEWER_EXPORT_FORMAT aFormat,
+                          const wxString& fullFileName );
 
     /**
      * Copy image to system clipboard
@@ -277,20 +278,21 @@ private:
      * @param aFormat - Export format (JPEG or PNG)
      * @param fullFileName - Full path of target file
      */
-    void saveImageToFile( const wxImage& screenshotImage, EDA_3D_VIEWER_EXPORT_FORMAT aFormat, const wxString& fullFileName );
+    void saveImageToFile( const wxImage& screenshotImage, EDA_3D_VIEWER_EXPORT_FORMAT aFormat,
+                          const wxString& fullFileName );
 
 private:
-    wxFileName                     m_defaultSaveScreenshotFileName;
+    wxFileName m_defaultSaveScreenshotFileName;
 
-    wxPanel*                       m_canvasHolder;
-    EDA_3D_CANVAS*                 m_canvas;
-    BOARD_ADAPTER                  m_boardAdapter;
-    CAMERA&                        m_currentCamera;
-    TRACK_BALL                     m_trackBallCamera;
+    wxPanel*       m_canvasHolder;
+    EDA_3D_CANVAS* m_canvas;
+    BOARD_ADAPTER  m_boardAdapter;
+    CAMERA&        m_currentCamera;
+    TRACK_BALL     m_trackBallCamera;
 
-    bool                           m_disable_ray_tracing;
+    bool m_disable_ray_tracing;
 
-#if defined(__linux__) || defined(__FreeBSD__)
+#if defined( __linux__ ) || defined( __FreeBSD__ )
     std::unique_ptr<SPNAV_VIEWER_PLUGIN> m_spaceMouse;
 #else
     std::unique_ptr<NL_3D_VIEWER_PLUGIN> m_spaceMouse;
@@ -302,8 +304,7 @@ private:
      *  "KI_TRACE_EDA_3D_VIEWER".  See the wxWidgets documentation on wxLogTrace for
      *  more information.
      */
-    static const wxChar *m_logTrace;
-
+    static const wxChar* m_logTrace;
 };
 
 #endif // EDA_3D_VIEWER_H

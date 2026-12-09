@@ -60,20 +60,21 @@ public:
         using pointer = void;
         using reference = bool;
 
-        iterator( BASE_SET* set, size_t pos ) : m_set( set ), m_pos( pos ) {}
-        bool operator*() const { return m_set->test( m_pos ); }
+        iterator( BASE_SET* set, size_t pos ) :
+                m_set( set ),
+                m_pos( pos )
+        {
+        }
+        bool      operator*() const { return m_set->test( m_pos ); }
         iterator& operator++()
         {
             ++m_pos;
             return *this;
         }
-        iterator operator+( difference_type n ) const
-        {
-            return iterator( m_set, m_pos + n );
-        }
+        iterator        operator+( difference_type n ) const { return iterator( m_set, m_pos + n ); }
         difference_type operator-( const iterator& other ) const
         {
-            return static_cast<difference_type>(m_pos) - static_cast<difference_type>(other.m_pos);
+            return static_cast<difference_type>( m_pos ) - static_cast<difference_type>( other.m_pos );
         }
         auto operator<=>( const iterator& ) const = default;
 
@@ -91,20 +92,21 @@ public:
         using pointer = void;
         using reference = bool;
 
-        const_iterator( const BASE_SET* set, size_t pos ) : m_set( set ), m_pos( pos ) {}
-        bool operator*() const { return m_set->test( m_pos ); }
+        const_iterator( const BASE_SET* set, size_t pos ) :
+                m_set( set ),
+                m_pos( pos )
+        {
+        }
+        bool            operator*() const { return m_set->test( m_pos ); }
         const_iterator& operator++()
         {
             ++m_pos;
             return *this;
         }
-        const_iterator operator+( difference_type n ) const
-        {
-            return const_iterator( m_set, m_pos + n );
-        }
+        const_iterator  operator+( difference_type n ) const { return const_iterator( m_set, m_pos + n ); }
         difference_type operator-( const const_iterator& other ) const
         {
-            return static_cast<difference_type>(m_pos) - static_cast<difference_type>(other.m_pos);
+            return static_cast<difference_type>( m_pos ) - static_cast<difference_type>( other.m_pos );
         }
         auto operator<=>( const const_iterator& ) const = default;
 
@@ -113,32 +115,35 @@ public:
         size_t          m_pos;
     };
 
-    iterator begin() { return iterator(this, 0); }
-    iterator end() { return iterator(this, size()); }
-    const_iterator begin() const { return const_iterator(this, 0); }
-    const_iterator end() const { return const_iterator(this, size()); }
+    iterator       begin() { return iterator( this, 0 ); }
+    iterator       end() { return iterator( this, size() ); }
+    const_iterator begin() const { return const_iterator( this, 0 ); }
+    const_iterator end() const { return const_iterator( this, size() ); }
 
-    BASE_SET( size_t size = 64 ) : sul::dynamic_bitset<uint64_t>( size ) {}
+    BASE_SET( size_t size = 64 ) :
+            sul::dynamic_bitset<uint64_t>( size )
+    {
+    }
 
     // Overloads for set, reset, and flip operations
 
     // Set a bit at the specified position
-    BASE_SET& set(size_t pos)
+    BASE_SET& set( size_t pos )
     {
         if( pos >= size() )
             sul::dynamic_bitset<uint64_t>::resize( pos + 1 );
 
-        sul::dynamic_bitset<uint64_t>::set(pos);
+        sul::dynamic_bitset<uint64_t>::set( pos );
         return *this;
     }
 
     // Set a bit at the specified position to a given value
-    BASE_SET& set(size_t pos, bool value)
+    BASE_SET& set( size_t pos, bool value )
     {
         if( pos >= size() )
             sul::dynamic_bitset<uint64_t>::resize( pos + 1 );
 
-        sul::dynamic_bitset<uint64_t>::set(pos, value);
+        sul::dynamic_bitset<uint64_t>::set( pos, value );
         return *this;
     }
 
@@ -150,12 +155,12 @@ public:
     }
 
     // Reset (clear) a bit at the specified position
-    BASE_SET& reset(size_t pos)
+    BASE_SET& reset( size_t pos )
     {
         if( pos >= size() )
             sul::dynamic_bitset<uint64_t>::resize( pos + 1 );
 
-        sul::dynamic_bitset<uint64_t>::reset(pos);
+        sul::dynamic_bitset<uint64_t>::reset( pos );
         return *this;
     }
 
@@ -167,12 +172,12 @@ public:
     }
 
     // Flip a bit at the specified position
-    BASE_SET& flip(size_t pos)
+    BASE_SET& flip( size_t pos )
     {
         if( pos >= size() )
             sul::dynamic_bitset<uint64_t>::resize( pos + 1 );
 
-        sul::dynamic_bitset<uint64_t>::flip(pos);
+        sul::dynamic_bitset<uint64_t>::flip( pos );
         return *this;
     }
 
@@ -188,20 +193,20 @@ public:
     // Bitwise NOT operator
     BASE_SET operator~() const
     {
-        BASE_SET result(*this);
+        BASE_SET result( *this );
         result.flip();
         return result;
     }
 
     // Compound assignment AND operator
-    BASE_SET& operator&=(const BASE_SET& other)
+    BASE_SET& operator&=( const BASE_SET& other )
     {
         size_t my_size = size();
         size_t other_size = other.size();
 
         if( my_size == other_size )
         {
-            sul::dynamic_bitset<uint64_t>::operator&=(other);
+            sul::dynamic_bitset<uint64_t>::operator&=( other );
         }
         else if( my_size < other_size )
         {
@@ -219,14 +224,14 @@ public:
     }
 
     // Compound assignment OR operator
-    BASE_SET& operator|=(const BASE_SET& other)
+    BASE_SET& operator|=( const BASE_SET& other )
     {
         size_t my_size = size();
         size_t other_size = other.size();
 
         if( my_size == other_size )
         {
-            sul::dynamic_bitset<uint64_t>::operator|=(other);
+            sul::dynamic_bitset<uint64_t>::operator|=( other );
         }
         else if( my_size < other_size )
         {
@@ -244,14 +249,14 @@ public:
     }
 
     // Compound assignment XOR operator
-    BASE_SET& operator^=(const BASE_SET& other)
+    BASE_SET& operator^=( const BASE_SET& other )
     {
         size_t my_size = size();
         size_t other_size = other.size();
 
         if( my_size == other_size )
         {
-            sul::dynamic_bitset<uint64_t>::operator^=(other);
+            sul::dynamic_bitset<uint64_t>::operator^=( other );
         }
         else if( my_size < other_size )
         {
@@ -276,8 +281,7 @@ public:
     // Define less-than operator for comparison
     bool operator<( const BASE_SET& other ) const
     {
-        return alg::lexicographical_compare_three_way( begin(), end(), other.begin(),
-                                                       other.end() ) < 0;
+        return alg::lexicographical_compare_three_way( begin(), end(), other.begin(), other.end() ) < 0;
     }
 
     /**
@@ -287,9 +291,9 @@ public:
     {
         std::string ret;
 
-        int     bit_count = static_cast<int>( size() );
+        int bit_count = static_cast<int>( size() );
 
-        for( int bit=0;  bit<bit_count;  ++bit )
+        for( int bit = 0; bit < bit_count; ++bit )
         {
             if( bit )
             {
@@ -299,7 +303,7 @@ public:
                     ret += '_';
             }
 
-            ret += (*this)[bit] ? '1' :  '0';
+            ret += ( *this )[bit] ? '1' : '0';
         }
 
         // reverse of string
@@ -355,10 +359,7 @@ public:
      *
      * @return the number of bytes consumed.
      */
-    int ParseHex( const std::string& str )
-    {
-        return ParseHex( str.c_str(), static_cast<int>( str.length() ) );
-    }
+    int ParseHex( const std::string& str ) { return ParseHex( str.c_str(), static_cast<int>( str.length() ) ); }
 
     /**
      * Convert the output of FmtHex() and replaces this set's values
@@ -371,10 +372,10 @@ public:
      */
     int ParseHex( const char* aStart, int aCount )
     {
-        BASE_SET tmp(size());
+        BASE_SET tmp( size() );
 
         const char* rstart = aStart + aCount - 1;
-        const char* rend   = aStart - 1;
+        const char* rend = aStart - 1;
 
         const int bitcount = static_cast<const int>( size() );
 
@@ -400,8 +401,8 @@ public:
 
             int bit = nibble_ndx * 4;
 
-            for( int ndx=0; bit<bitcount && ndx<4; ++bit, ++ndx )
-                if( nibble & (1<<ndx) )
+            for( int ndx = 0; bit < bitcount && ndx < 4; ++bit, ++ndx )
+                if( nibble & ( 1 << ndx ) )
                     tmp.set( bit );
 
             if( bit >= bitcount )
@@ -431,7 +432,8 @@ public:
         using reference = const size_t&;
 
         set_bits_iterator( const BASE_SET& baseSet, size_t index ) :
-                m_baseSet( baseSet ), m_index( index )
+                m_baseSet( baseSet ),
+                m_index( index )
         {
             advance_to_next_set_bit();
         }
@@ -471,7 +473,8 @@ public:
         using reference = const ssize_t&;
 
         set_bits_reverse_iterator( const BASE_SET& baseSet, ssize_t index ) :
-                m_baseSet( baseSet ), m_index( index )
+                m_baseSet( baseSet ),
+                m_index( index )
         {
             advance_to_previous_set_bit();
         }
@@ -485,15 +488,9 @@ public:
             return *this;
         }
 
-        bool operator!=( const set_bits_reverse_iterator& other ) const
-        {
-            return m_index != other.m_index;
-        }
+        bool operator!=( const set_bits_reverse_iterator& other ) const { return m_index != other.m_index; }
 
-        bool operator==( const set_bits_reverse_iterator& other ) const
-        {
-            return m_index == other.m_index;
-        }
+        bool operator==( const set_bits_reverse_iterator& other ) const { return m_index == other.m_index; }
 
     protected:
         void advance_to_previous_set_bit()
@@ -511,15 +508,8 @@ public:
     set_bits_iterator set_bits_begin() const { return set_bits_iterator( *this, 0 ); }
     set_bits_iterator set_bits_end() const { return set_bits_iterator( *this, size() ); }
 
-    set_bits_reverse_iterator set_bits_rbegin() const
-    {
-        return set_bits_reverse_iterator( *this, size() - 1 );
-    }
-    set_bits_reverse_iterator set_bits_rend() const
-    {
-        return set_bits_reverse_iterator( *this, -1 );
-    }
-
+    set_bits_reverse_iterator set_bits_rbegin() const { return set_bits_reverse_iterator( *this, size() - 1 ); }
+    set_bits_reverse_iterator set_bits_rend() const { return set_bits_reverse_iterator( *this, -1 ); }
 };
 
 inline BASE_SET operator&( const BASE_SET& lhs, const BASE_SET& rhs )

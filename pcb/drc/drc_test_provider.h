@@ -62,7 +62,8 @@ private:
     std::vector<FACTORY> m_factories;
 };
 
-template<class T> class DRC_REGISTER_TEST_PROVIDER
+template <class T>
+class DRC_REGISTER_TEST_PROVIDER
 {
 public:
     DRC_REGISTER_TEST_PROVIDER()
@@ -97,7 +98,8 @@ private:
     std::vector<FACTORY> m_factories;
 };
 
-template<class T> class DRC_REGISTER_SHOWMATCHES_PROVIDER
+template <class T>
+class DRC_REGISTER_SHOWMATCHES_PROVIDER
 {
 public:
     DRC_REGISTER_SHOWMATCHES_PROVIDER()
@@ -124,10 +126,7 @@ public:
     /// Fill the tables every provider shares. Safe to call from several threads and from every engine; fills once.
     static void Init();
 
-    void SetDRCEngine( DRC_ENGINE *engine )
-    {
-        m_drcEngine = engine;
-    }
+    void SetDRCEngine( DRC_ENGINE* engine ) { m_drcEngine = engine; }
 
     bool RunTests( EDA_UNITS aUnits )
     {
@@ -151,22 +150,26 @@ public:
 
 protected:
     int forEachGeometryItem( const std::vector<KICAD_T>& aTypes, const LSET& aLayers,
-                             const std::function<bool(BOARD_ITEM*)>& aFunc );
+                             const std::function<bool( BOARD_ITEM* )>& aFunc );
 
     REPORTER* getLogReporter() const { return m_drcEngine->GetLogReporter(); }
 
-#define REPORT_AUX( s ) if( getLogReporter() ) getLogReporter()->Report( s, RPT_SEVERITY_INFO )
+#define REPORT_AUX( s )                                                                                                \
+    if( getLogReporter() )                                                                                             \
+    getLogReporter()->Report( s, RPT_SEVERITY_INFO )
 
-    void reportViolation( std::shared_ptr<DRC_ITEM>& item, const VECTOR2I& aMarkerPos,
-                          int aMarkerLayer,
-                          const std::function<void( PCB_MARKER* )>& aPathGenerator = []( PCB_MARKER* ){} );
+    void reportViolation(
+            std::shared_ptr<DRC_ITEM>& item, const VECTOR2I& aMarkerPos, int aMarkerLayer,
+            const std::function<void( PCB_MARKER* )>& aPathGenerator =
+                    []( PCB_MARKER* )
+            {
+            } );
 
-    void reportTwoPointGeometry( std::shared_ptr<DRC_ITEM>& aDrcItem, const VECTOR2I& aMarkerPos,
-                                 const VECTOR2I& ptA, const VECTOR2I& ptB, PCB_LAYER_ID aLayer );
+    void reportTwoPointGeometry( std::shared_ptr<DRC_ITEM>& aDrcItem, const VECTOR2I& aMarkerPos, const VECTOR2I& ptA,
+                                 const VECTOR2I& ptB, PCB_LAYER_ID aLayer );
 
-    void reportTwoShapeGeometry( std::shared_ptr<DRC_ITEM>& aDrcItem, const VECTOR2I& aMarkerPos,
-                                 const SHAPE* aShape1, const SHAPE* aShape2, PCB_LAYER_ID aLayer,
-                                 int aDistance );
+    void reportTwoShapeGeometry( std::shared_ptr<DRC_ITEM>& aDrcItem, const VECTOR2I& aMarkerPos, const SHAPE* aShape1,
+                                 const SHAPE* aShape2, PCB_LAYER_ID aLayer, int aDistance );
 
     void reportTwoItemGeometry( std::shared_ptr<DRC_ITEM>& aDrcItem, const VECTOR2I& aMarkerPos,
                                 const BOARD_ITEM* aItem1, const BOARD_ITEM* aItem2, PCB_LAYER_ID aLayer,
@@ -191,13 +194,12 @@ protected:
         return !scope || scope->Contains( aItem );
     }
 
-    wxString formatMsg( const wxString& aFormatString, const wxString& aSource, double aConstraint,
-                        double aActual, EDA_DATA_TYPE aDataType = EDA_DATA_TYPE::DISTANCE );
-    wxString formatMsg( const wxString& aFormatString, const wxString& aSource, double aConstraint,
-                        double aActual, const wxString& aAdditionalParam,
+    wxString formatMsg( const wxString& aFormatString, const wxString& aSource, double aConstraint, double aActual,
                         EDA_DATA_TYPE aDataType = EDA_DATA_TYPE::DISTANCE );
-    wxString formatMsg( const wxString& aFormatString, const wxString& aSource,
-                        const EDA_ANGLE& aConstraint, const EDA_ANGLE& aActual );
+    wxString formatMsg( const wxString& aFormatString, const wxString& aSource, double aConstraint, double aActual,
+                        const wxString& aAdditionalParam, EDA_DATA_TYPE aDataType = EDA_DATA_TYPE::DISTANCE );
+    wxString formatMsg( const wxString& aFormatString, const wxString& aSource, const EDA_ANGLE& aConstraint,
+                        const EDA_ANGLE& aActual );
 
     // List of basic (ie: non-compound) geometry items
     static std::vector<KICAD_T> s_allBasicItems;

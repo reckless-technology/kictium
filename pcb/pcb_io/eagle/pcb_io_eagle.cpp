@@ -89,9 +89,8 @@ using namespace std;
 /// Return is in BIU.
 static int parseEagle( const wxString& aDistance )
 {
-    ECOORD::EAGLE_UNIT unit = ( aDistance.npos != aDistance.find( "mil" ) )
-                                    ? ECOORD::EAGLE_UNIT::EU_MIL
-                                    : ECOORD::EAGLE_UNIT::EU_MM;
+    ECOORD::EAGLE_UNIT unit =
+            ( aDistance.npos != aDistance.find( "mil" ) ) ? ECOORD::EAGLE_UNIT::EU_MIL : ECOORD::EAGLE_UNIT::EU_MM;
 
     ECOORD coord( aDistance, unit );
 
@@ -101,7 +100,7 @@ static int parseEagle( const wxString& aDistance )
 
 // In Eagle one can specify DRC rules where min value > max value,
 // in such case the max value has the priority
-template<typename T>
+template <typename T>
 static T eagleClamp( T aMin, T aValue, T aMax )
 {
     T ret = std::max( aMin, aValue );
@@ -113,7 +112,7 @@ static T eagleClamp( T aMin, T aValue, T aMax )
 /// using a separator.
 static wxString makeKey( const wxString& aFirst, const wxString& aSecond )
 {
-    wxString key = aFirst + '\x02' +  aSecond;
+    wxString key = aFirst + '\x02' + aSecond;
     return key;
 }
 
@@ -145,7 +144,7 @@ void PCB_IO_EAGLE::setKeepoutSettingsToZone( ZONE* aZone, int aLayer ) const
 
         aZone->SetLayerSet( LSET::AllCuMask() );
     }
-    else    // copper pour cutout
+    else // copper pour cutout
     {
         aZone->SetIsRuleArea( true );
         aZone->SetDoNotAllowVias( false );
@@ -279,7 +278,7 @@ bool PCB_IO_EAGLE::CanReadFootprint( const wxString& aFileName ) const
 }
 
 
-bool PCB_IO_EAGLE::checkHeader(const wxString& aFileName) const
+bool PCB_IO_EAGLE::checkHeader( const wxString& aFileName ) const
 {
     wxFileInputStream input( aFileName );
 
@@ -335,7 +334,7 @@ VECTOR2I inline PCB_IO_EAGLE::kicad_fontsize( const ECOORD& d, int aTextThicknes
 void PCB_IO_EAGLE::loadBoard( const wxString& aFileName, BOARD& aBoard, bool aIsNewLoad [[maybe_unused]],
                               const std::map<std::string, UTF8>* aProperties, PROJECT* aProject [[maybe_unused]] )
 {
-    wxXmlNode*      doc;
+    wxXmlNode* doc;
 
     // Collect the font substitution warnings (RAII - automatically reset on scope exit)
     FONTCONFIG_REPORTER_SCOPE fontconfigScope( &LOAD_INFO_REPORTER::GetInstance() );
@@ -392,10 +391,10 @@ void PCB_IO_EAGLE::loadBoard( const wxString& aFileName, BOARD& aBoard, bool aIs
             doc = xmlDocument.GetRoot();
         }
 
-        m_min_trace    = INT_MAX;
-        m_min_hole     = INT_MAX;
-        m_min_via      = INT_MAX;
-        m_min_annulus  = INT_MAX;
+        m_min_trace = INT_MAX;
+        m_min_hole = INT_MAX;
+        m_min_via = INT_MAX;
+        m_min_annulus = INT_MAX;
 
         loadAllSections( doc );
 
@@ -418,25 +417,24 @@ void PCB_IO_EAGLE::loadBoard( const wxString& aFileName, BOARD& aBoard, bool aIs
 
         NETCLASS defaults( wxT( "dummy" ) );
 
-        auto finishNetclass =
-                [&]( const std::shared_ptr<NETCLASS>& netclass )
-                {
-                    // If Eagle has a clearance matrix then we'll build custom rules from that.
-                    // For classes with a clearance-to-default, use that; otherwise use board minimum.
-                    if( !netclass->HasClearance() )
-                    {
-                        netclass->SetClearance( KiROUND( bds.m_MinClearance ) );
-                    }
+        auto finishNetclass = [&]( const std::shared_ptr<NETCLASS>& netclass )
+        {
+            // If Eagle has a clearance matrix then we'll build custom rules from that.
+            // For classes with a clearance-to-default, use that; otherwise use board minimum.
+            if( !netclass->HasClearance() )
+            {
+                netclass->SetClearance( KiROUND( bds.m_MinClearance ) );
+            }
 
-                    if( netclass->GetTrackWidth() == INT_MAX )
-                        netclass->SetTrackWidth( defaults.GetTrackWidth() );
+            if( netclass->GetTrackWidth() == INT_MAX )
+                netclass->SetTrackWidth( defaults.GetTrackWidth() );
 
-                    if( netclass->GetViaDiameter() == INT_MAX )
-                        netclass->SetViaDiameter( defaults.GetViaDiameter() );
+            if( netclass->GetViaDiameter() == INT_MAX )
+                netclass->SetViaDiameter( defaults.GetViaDiameter() );
 
-                    if( netclass->GetViaDrill() == INT_MAX )
-                        netclass->SetViaDrill( defaults.GetViaDrill() );
-                };
+            if( netclass->GetViaDrill() == INT_MAX )
+                netclass->SetViaDrill( defaults.GetViaDrill() );
+        };
 
         std::shared_ptr<NET_SETTINGS>& netSettings = bds.m_NetSettings;
 
@@ -456,7 +454,7 @@ void PCB_IO_EAGLE::loadBoard( const wxString& aFileName, BOARD& aBoard, bool aIs
         // should be empty, else missing m_xpath->pop()
         wxASSERT( m_xpath->Contents().size() == 0 );
     }
-    catch( const XML_PARSER_ERROR &exc )
+    catch( const XML_PARSER_ERROR& exc )
     {
         THROW_IO_ERRORF( wxT( "%s\n@ %s" ), exc.what(), m_xpath->Contents() );
     }
@@ -483,7 +481,7 @@ std::vector<FOOTPRINT*> PCB_IO_EAGLE::GetImportedCachedLibraryFootprints()
 {
     std::vector<FOOTPRINT*> retval;
 
-    for( const auto& [ name, footprint ] : m_templates )
+    for( const auto& [name, footprint] : m_templates )
         retval.push_back( static_cast<FOOTPRINT*>( footprint->Clone() ) );
 
     return retval;
@@ -492,10 +490,10 @@ std::vector<FOOTPRINT*> PCB_IO_EAGLE::GetImportedCachedLibraryFootprints()
 
 void PCB_IO_EAGLE::init( const std::map<std::string, UTF8>* aProperties )
 {
-    m_hole_count  = 0;
-    m_min_trace   = 0;
-    m_min_hole    = 0;
-    m_min_via     = 0;
+    m_hole_count = 0;
+    m_min_trace = 0;
+    m_min_hole = 0;
+    m_min_via = 0;
     m_min_annulus = 0;
     m_xpath->clear();
     m_pads_to_nets.clear();
@@ -513,33 +511,32 @@ void PCB_IO_EAGLE::clear_cu_map()
 {
     // All cu layers are invalid until we see them in the <layers> section while
     // loading either a board or library.  See loadLayerDefs().
-    for( unsigned i = 0;  i < arrayDim(m_cu_map);  ++i )
+    for( unsigned i = 0; i < arrayDim( m_cu_map ); ++i )
         m_cu_map[i] = -1;
 }
 
 
 void PCB_IO_EAGLE::loadAllSections( wxXmlNode* aDoc )
 {
-    wxXmlNode* drawing         = MapChildren( aDoc )["drawing"];
+    wxXmlNode* drawing = MapChildren( aDoc )["drawing"];
     NODE_MAP   drawingChildren = MapChildren( drawing );
 
-    wxXmlNode* board           = drawingChildren["board"];
-    NODE_MAP   boardChildren   = MapChildren( board );
+    wxXmlNode* board = drawingChildren["board"];
+    NODE_MAP   boardChildren = MapChildren( board );
 
-    auto count_children =
-            [this]( wxXmlNode* aNode )
+    auto count_children = [this]( wxXmlNode* aNode )
+    {
+        if( aNode )
+        {
+            wxXmlNode* child = aNode->GetChildren();
+
+            while( child )
             {
-                if( aNode )
-                {
-                    wxXmlNode* child = aNode->GetChildren();
-
-                    while( child )
-                    {
-                        m_totalCount++;
-                        child = child->GetNext();
-                    }
-                }
-            };
+                m_totalCount++;
+                child = child->GetNext();
+            }
+        }
+    };
 
     wxXmlNode* designrules = boardChildren["designrules"];
     wxXmlNode* layers = drawingChildren["layers"];
@@ -613,7 +610,7 @@ void PCB_IO_EAGLE::loadAllSections( wxXmlNode* aDoc )
         m_xpath->pop();
     }
 
-    m_xpath->pop();     // "eagle.drawing"
+    m_xpath->pop(); // "eagle.drawing"
 }
 
 
@@ -627,7 +624,7 @@ void PCB_IO_EAGLE::loadDesignRules( wxXmlNode* aDesignRules )
                         {
                             checkpoint();
                         } );
-        m_xpath->pop();     // "designrules"
+        m_xpath->pop(); // "designrules"
     }
 }
 
@@ -637,7 +634,7 @@ void PCB_IO_EAGLE::loadLayerDefs( wxXmlNode* aLayers )
     if( !aLayers )
         return;
 
-    ELAYERS cu;  // copper layers
+    ELAYERS cu; // copper layers
 
     // Get the first layer and iterate
     wxXmlNode* layerNode = aLayers->GetChildren();
@@ -661,13 +658,13 @@ void PCB_IO_EAGLE::loadLayerDefs( wxXmlNode* aLayers )
     // establish cu layer map:
     int ki_layer_count = 0;
 
-    for( EITER it = cu.begin();  it != cu.end();  ++it,  ++ki_layer_count )
+    for( EITER it = cu.begin(); it != cu.end(); ++it, ++ki_layer_count )
     {
         if( ki_layer_count == 0 )
         {
             m_cu_map[it->number] = F_Cu;
         }
-        else if( ki_layer_count == int( cu.size()-1 ) )
+        else if( ki_layer_count == int( cu.size() - 1 ) )
         {
             m_cu_map[it->number] = B_Cu;
         }
@@ -683,12 +680,12 @@ void PCB_IO_EAGLE::loadLayerDefs( wxXmlNode* aLayers )
     {
         m_board->SetCopperLayerCount( cu.size() );
 
-        for( EITER it = cu.begin();  it != cu.end();  ++it )
+        for( EITER it = cu.begin(); it != cu.end(); ++it )
         {
-            PCB_LAYER_ID layer =  kicad_layer( it->number );
+            PCB_LAYER_ID layer = kicad_layer( it->number );
 
             // these function provide their own protection against non enabled layers:
-            if( layer >= 0 && layer < PCB_LAYER_ID_COUNT )    // layer should be valid
+            if( layer >= 0 && layer < PCB_LAYER_ID_COUNT ) // layer should be valid
             {
                 m_board->SetLayerName( layer, it->name );
                 m_board->SetLayerType( layer, LT_SIGNAL );
@@ -819,7 +816,7 @@ void PCB_IO_EAGLE::loadPlain( wxXmlNode* aGraphics )
                     shape->SetShape( SHAPE_T::ARC );
                     shape->SetCenter( center );
                     shape->SetStart( start );
-                    shape->SetArcAngleAndEnd( -EDA_ANGLE( w.curve.value(), DEGREES_T ),  // KiCad rotates the other way
+                    shape->SetArcAngleAndEnd( -EDA_ANGLE( w.curve.value(), DEGREES_T ), // KiCad rotates the other way
                                               true );
                 }
                 else
@@ -851,8 +848,8 @@ void PCB_IO_EAGLE::loadPlain( wxXmlNode* aGraphics )
                 wxString kicadText = interpretText( t.text );
                 pcbtxt->SetText( kicadText );
 
-                double ratio = t.ratio.value_or( 8 );     // DTD says 8 is default
-                int textThickness = KiROUND( t.size.ToPcbUnits() * ratio / 100.0 );
+                double ratio = t.ratio.value_or( 8 ); // DTD says 8 is default
+                int    textThickness = KiROUND( t.size.ToPcbUnits() * ratio / 100.0 );
                 pcbtxt->SetTextThickness( textThickness );
                 pcbtxt->SetTextSize( kicad_fontsize( t.size, textThickness ) );
                 pcbtxt->SetKeepUpright( false );
@@ -874,13 +871,13 @@ void PCB_IO_EAGLE::loadPlain( wxXmlNode* aGraphics )
         {
             m_xpath->push( "circle" );
 
-            ECIRCLE      c( gr );
+            ECIRCLE c( gr );
 
-            int width  = c.width.ToPcbUnits();
+            int width = c.width.ToPcbUnits();
             int radius = c.radius.ToPcbUnits();
 
             if( c.layer == EAGLE_LAYER::TRESTRICT || c.layer == EAGLE_LAYER::BRESTRICT
-                    || c.layer == EAGLE_LAYER::VRESTRICT )
+                || c.layer == EAGLE_LAYER::VRESTRICT )
             {
                 ZONE* zone = new ZONE( m_board );
                 m_board->Add( zone, ADD_MODE::APPEND );
@@ -915,8 +912,8 @@ void PCB_IO_EAGLE::loadPlain( wxXmlNode* aGraphics )
                     }
                 }
 
-                zone->SetBorderDisplayStyle( ZONE_BORDER_DISPLAY_STYLE::DIAGONAL_EDGE,
-                                             ZONE::GetDefaultHatchPitch(), true );
+                zone->SetBorderDisplayStyle( ZONE_BORDER_DISPLAY_STYLE::DIAGONAL_EDGE, ZONE::GetDefaultHatchPitch(),
+                                             true );
             }
             else
             {
@@ -944,9 +941,8 @@ void PCB_IO_EAGLE::loadPlain( wxXmlNode* aGraphics )
 
             ERECT        r( gr );
             PCB_LAYER_ID layer = kicad_layer( r.layer );
-            bool         keepout = ( r.layer == EAGLE_LAYER::TRESTRICT
-                                  || r.layer == EAGLE_LAYER::BRESTRICT
-                                  || r.layer == EAGLE_LAYER::VRESTRICT );
+            bool         keepout = ( r.layer == EAGLE_LAYER::TRESTRICT || r.layer == EAGLE_LAYER::BRESTRICT
+                                     || r.layer == EAGLE_LAYER::VRESTRICT );
 
             // A rectangle on a restrict layer is a keepout area, the same as a circle
             // or polygon there; it takes its layer set from setKeepoutSettingsToZone(),
@@ -1016,7 +1012,7 @@ void PCB_IO_EAGLE::loadPlain( wxXmlNode* aGraphics )
         {
             m_xpath->push( "polygon" );
             loadPolygon( gr );
-            m_xpath->pop();     // "polygon"
+            m_xpath->pop(); // "polygon"
         }
         else if( grName == wxT( "dimension" ) )
         {
@@ -1032,7 +1028,7 @@ void PCB_IO_EAGLE::loadPlain( wxXmlNode* aGraphics )
 
             if( d.textsize.has_value() )
             {
-                double ratio = 8;     // DTD says 8 is default
+                double ratio = 8; // DTD says 8 is default
                 textThickness = KiROUND( d.textsize.value().ToPcbUnits() * ratio / 100.0 );
                 textSize = kicad_fontsize( d.textsize.value(), textThickness );
             }
@@ -1075,7 +1071,7 @@ void PCB_IO_EAGLE::loadPlain( wxXmlNode* aGraphics )
                     leader->SetOverrideText( wxEmptyString );
                     leader->SetLineThickness( designSettings.GetLineThickness( layer ) );
                 }
-                else    // horizontal, vertical, <default>, diameter
+                else // horizontal, vertical, <default>, diameter
                 {
                     PCB_DIM_ALIGNED* dimension = new PCB_DIM_ALIGNED( m_board, PCB_DIM_ALIGNED_T );
                     m_board->Add( dimension, ADD_MODE::APPEND );
@@ -1111,7 +1107,7 @@ void PCB_IO_EAGLE::loadPlain( wxXmlNode* aGraphics )
                     // because the "height" of the dimension is perpendicular to that axis
                     // Note the check is just if two axes are close enough to each other
                     // Eagle appears to have some rounding errors
-                    if( abs( pt1.x - pt2.x ) < 50000 )   // 50000 nm = 0.05 mm
+                    if( abs( pt1.x - pt2.x ) < 50000 ) // 50000 nm = 0.05 mm
                     {
                         int offset = pt3.x - pt1.x;
 
@@ -1218,8 +1214,7 @@ void PCB_IO_EAGLE::loadLibrary( wxXmlNode* aLib, const wxString* aLibName )
 
         if( !r.second /* && !( m_props && m_props->Value( "ignore_duplicates" ) ) */ )
         {
-            THROW_IO_ERRORF( _( "<package> '%s' duplicated in <library> '%s'" ),
-                             pack_ref,
+            THROW_IO_ERRORF( _( "<package> '%s' duplicated in <library> '%s'" ), pack_ref,
                              aLibName ? *aLibName : m_lib_path );
         }
 
@@ -1228,7 +1223,7 @@ void PCB_IO_EAGLE::loadLibrary( wxXmlNode* aLib, const wxString* aLibName )
         package = package->GetNext();
     }
 
-    m_xpath->pop();     // "packages"
+    m_xpath->pop(); // "packages"
 }
 
 
@@ -1262,10 +1257,10 @@ void PCB_IO_EAGLE::loadElements( wxXmlNode* aElements )
 
     m_xpath->push( "elements.element", "name" );
 
-    EATTR   name;
-    EATTR   value;
-    bool refanceNamePresetInPackageLayout;
-    bool valueNamePresetInPackageLayout;
+    EATTR name;
+    EATTR value;
+    bool  refanceNamePresetInPackageLayout;
+    bool  valueNamePresetInPackageLayout;
 
     // Get the first element and iterate
     wxXmlNode* element = aElements->GetChildren();
@@ -1281,11 +1276,11 @@ void PCB_IO_EAGLE::loadElements( wxXmlNode* aElements )
             continue;
         }
 
-        EELEMENT    e( element );
+        EELEMENT e( element );
 
         // use "NULL-ness" as an indication of presence of the attribute:
-        EATTR*      nameAttr  = nullptr;
-        EATTR*      valueAttr = nullptr;
+        EATTR* nameAttr = nullptr;
+        EATTR* valueAttr = nullptr;
 
         m_xpath->Value( e.name.c_str() );
 
@@ -1371,7 +1366,7 @@ void PCB_IO_EAGLE::loadElements( wxXmlNode* aElements )
         // Is >VALUE field set in package layout
         if( footprint->GetValue().size() == 0 )
         {
-            footprint->Value().SetVisible( false );     // No so no show
+            footprint->Value().SetVisible( false ); // No so no show
             valueNamePresetInPackageLayout = false;
         }
 
@@ -1390,7 +1385,7 @@ void PCB_IO_EAGLE::loadElements( wxXmlNode* aElements )
             reference.Prepend( "UNK" );
 
         // reference must end with a number but EAGLE does not enforce this
-        if( reference.find_last_not_of( "0123456789" ) == (reference.Length()-1) )
+        if( reference.find_last_not_of( "0123456789" ) == ( reference.Length() - 1 ) )
             reference.Append( "0" );
 
         footprint->SetReference( reference );
@@ -1400,7 +1395,7 @@ void PCB_IO_EAGLE::loadElements( wxXmlNode* aElements )
         {
             // Not smashed so show NAME & VALUE
             if( valueNamePresetInPackageLayout )
-                footprint->Value().SetVisible( true );  // Only if place holder in package layout
+                footprint->Value().SetVisible( true ); // Only if place holder in package layout
 
             if( refanceNamePresetInPackageLayout )
                 footprint->Reference().SetVisible( true ); // Only if place holder in package layout
@@ -1432,7 +1427,7 @@ void PCB_IO_EAGLE::loadElements( wxXmlNode* aElements )
                     continue;
                 }
 
-                EATTR   a( attribute );
+                EATTR a( attribute );
 
                 if( a.name == wxT( "NAME" ) )
                 {
@@ -1445,7 +1440,7 @@ void PCB_IO_EAGLE::loadElements( wxXmlNode* aElements )
                         // Yes!
                         switch( a.display.value() )
                         {
-                        case EATTR::VALUE :
+                        case EATTR::VALUE:
                         {
                             nameAttr->name = reference;
 
@@ -1455,7 +1450,7 @@ void PCB_IO_EAGLE::loadElements( wxXmlNode* aElements )
                             break;
                         }
 
-                        case EATTR::NAME :
+                        case EATTR::NAME:
                             if( refanceNamePresetInPackageLayout )
                             {
                                 footprint->SetReference( "NAME" );
@@ -1464,20 +1459,18 @@ void PCB_IO_EAGLE::loadElements( wxXmlNode* aElements )
 
                             break;
 
-                        case EATTR::BOTH :
+                        case EATTR::BOTH:
                             if( refanceNamePresetInPackageLayout )
                                 footprint->Reference().SetVisible( true );
 
-                            nameAttr->name =  nameAttr->name + wxT( " = " ) + e.name;
+                            nameAttr->name = nameAttr->name + wxT( " = " ) + e.name;
                             footprint->SetReference( wxT( "NAME = " ) + e.name );
                             break;
 
-                        case EATTR::Off :
-                            footprint->Reference().SetVisible( false );
-                            break;
+                        case EATTR::Off: footprint->Reference().SetVisible( false ); break;
 
                         default:
-                            nameAttr->name =  e.name;
+                            nameAttr->name = e.name;
 
                             if( refanceNamePresetInPackageLayout )
                                 footprint->Reference().SetVisible( true );
@@ -1499,7 +1492,7 @@ void PCB_IO_EAGLE::loadElements( wxXmlNode* aElements )
                         // Yes!
                         switch( a.display.value() )
                         {
-                        case EATTR::VALUE :
+                        case EATTR::VALUE:
                             valueAttr->value = e.value;
                             footprint->SetValue( e.value );
 
@@ -1508,14 +1501,14 @@ void PCB_IO_EAGLE::loadElements( wxXmlNode* aElements )
 
                             break;
 
-                        case EATTR::NAME :
+                        case EATTR::NAME:
                             if( valueNamePresetInPackageLayout )
                                 footprint->Value().SetVisible( true );
 
                             footprint->SetValue( wxT( "VALUE" ) );
                             break;
 
-                        case EATTR::BOTH :
+                        case EATTR::BOTH:
                             if( valueNamePresetInPackageLayout )
                                 footprint->Value().SetVisible( true );
 
@@ -1523,9 +1516,7 @@ void PCB_IO_EAGLE::loadElements( wxXmlNode* aElements )
                             footprint->SetValue( wxT( "VALUE = " ) + e.value );
                             break;
 
-                        case EATTR::Off :
-                            footprint->Value().SetVisible( false );
-                            break;
+                        case EATTR::Off: footprint->Value().SetVisible( false ); break;
 
                         default:
                             valueAttr->value = e.value;
@@ -1539,13 +1530,12 @@ void PCB_IO_EAGLE::loadElements( wxXmlNode* aElements )
                         // No display, so default is visible, and show value of NAME
                         footprint->Value().SetVisible( true );
                     }
-
                 }
 
                 attribute = attribute->GetNext();
             }
 
-            m_xpath->pop();     // "attribute"
+            m_xpath->pop(); // "attribute"
         }
 
         orientFootprintAndText( footprint, e, nameAttr, valueAttr );
@@ -1555,7 +1545,7 @@ void PCB_IO_EAGLE::loadElements( wxXmlNode* aElements )
         element = element->GetNext();
     }
 
-    m_xpath->pop();     // "elements.element"
+    m_xpath->pop(); // "elements.element"
 }
 
 
@@ -1563,9 +1553,8 @@ ZONE* PCB_IO_EAGLE::loadPolygon( wxXmlNode* aPolyNode )
 {
     EPOLYGON     p( aPolyNode );
     PCB_LAYER_ID layer = kicad_layer( p.layer );
-    bool         keepout = ( p.layer == EAGLE_LAYER::TRESTRICT
-                          || p.layer == EAGLE_LAYER::BRESTRICT
-                          || p.layer == EAGLE_LAYER::VRESTRICT );
+    bool         keepout = ( p.layer == EAGLE_LAYER::TRESTRICT || p.layer == EAGLE_LAYER::BRESTRICT
+                             || p.layer == EAGLE_LAYER::VRESTRICT );
 
     // Keepout polygons live on the restrict layers, which have no copper/graphic
     // KiCad target; they take their layer set from setKeepoutSettingsToZone(), so an
@@ -1573,8 +1562,8 @@ ZONE* PCB_IO_EAGLE::loadPolygon( wxXmlNode* aPolyNode )
     if( !keepout && layer == UNDEFINED_LAYER )
     {
         Report( wxString::Format( _( "Ignoring a polygon since Eagle layer '%s' (%d) was not mapped" ),
-                                  eagle_layer_name( p.layer ),
-                                  p.layer ) , RPT_SEVERITY_INFO );
+                                  eagle_layer_name( p.layer ), p.layer ),
+                RPT_SEVERITY_INFO );
         return nullptr;
     }
 
@@ -1587,7 +1576,7 @@ ZONE* PCB_IO_EAGLE::loadPolygon( wxXmlNode* aPolyNode )
         setKeepoutSettingsToZone( zone.get(), p.layer );
 
     // Get the first vertex and iterate
-    wxXmlNode* vertex = aPolyNode->GetChildren();
+    wxXmlNode*           vertex = aPolyNode->GetChildren();
     std::vector<EVERTEX> vertices;
 
     // Create a circular vector of vertices
@@ -1612,8 +1601,7 @@ ZONE* PCB_IO_EAGLE::loadPolygon( wxXmlNode* aPolyNode )
     if( vertices.size() < 3 )
     {
         Report( wxString::Format( _( "Skipping a polygon on layer '%s' (%d): less than 3 vertices" ),
-                                  eagle_layer_name( p.layer ),
-                                  p.layer ) ,
+                                  eagle_layer_name( p.layer ), p.layer ),
                 RPT_SEVERITY_INFO );
         return nullptr;
     }
@@ -1635,18 +1623,17 @@ ZONE* PCB_IO_EAGLE::loadPolygon( wxXmlNode* aPolyNode )
             EVERTEX  v2 = vertices[i + 1];
             VECTOR2I center = ConvertArcCenter( VECTOR2I( kicad_x( v1.x ), kicad_y( v1.y ) ),
                                                 VECTOR2I( kicad_x( v2.x ), kicad_y( v2.y ) ), v1.curve.value() );
-            double angle = DEG2RAD( v1.curve.value() );
-            double end_angle = atan2( kicad_y( v2.y ) - center.y, kicad_x( v2.x ) - center.x );
-            double radius = sqrt( pow( center.x - kicad_x( v1.x ), 2 ) + pow( center.y - kicad_y( v1.y ), 2 ) );
+            double   angle = DEG2RAD( v1.curve.value() );
+            double   end_angle = atan2( kicad_y( v2.y ) - center.y, kicad_x( v2.x ) - center.x );
+            double   radius = sqrt( pow( center.x - kicad_x( v1.x ), 2 ) + pow( center.y - kicad_y( v1.y ), 2 ) );
 
-            int    segCount = GetArcToSegmentCount( KiROUND( radius ), ARC_HIGH_DEF,
-                                                    EDA_ANGLE( v1.curve.value(), DEGREES_T ) );
+            int segCount =
+                    GetArcToSegmentCount( KiROUND( radius ), ARC_HIGH_DEF, EDA_ANGLE( v1.curve.value(), DEGREES_T ) );
             double delta_angle = angle / segCount;
 
             for( double a = end_angle + angle; fabs( a - end_angle ) > fabs( delta_angle ); a -= delta_angle )
             {
-                polygon.Append( KiROUND( radius * cos( a ) ) + center.x,
-                                KiROUND( radius * sin( a ) ) + center.y );
+                polygon.Append( KiROUND( radius * cos( a ) ) + center.x, KiROUND( radius * sin( a ) ) + center.y );
             }
         }
     }
@@ -1659,8 +1646,7 @@ ZONE* PCB_IO_EAGLE::loadPolygon( wxXmlNode* aPolyNode )
     if( polygon.OutlineCount() != 1 )
     {
         Report( wxString::Format( _( "Skipping a polygon on layer '%s' (%d): outline count is not 1" ),
-                                  eagle_layer_name( p.layer ),
-                                  p.layer ) ,
+                                  eagle_layer_name( p.layer ), p.layer ),
                 RPT_SEVERITY_INFO );
 
         return nullptr;
@@ -1691,8 +1677,8 @@ ZONE* PCB_IO_EAGLE::loadPolygon( wxXmlNode* aPolyNode )
 
     // We divide the thickness by half because we are tracing _inside_ the zone outline
     // This means the radius of curvature will be twice the size for an equivalent EAGLE zone
-    zone->SetMinThickness( std::max<int>( ZONE_THICKNESS_MIN_VALUE_MM * pcbIUScale.IU_PER_MM,
-                                          p.width.ToPcbUnits() / 2 ) );
+    zone->SetMinThickness(
+            std::max<int>( ZONE_THICKNESS_MIN_VALUE_MM * pcbIUScale.IU_PER_MM, p.width.ToPcbUnits() / 2 ) );
 
     if( p.isolate.has_value() )
         zone->SetLocalClearance( p.isolate.value().ToPcbUnits() );
@@ -1700,7 +1686,7 @@ ZONE* PCB_IO_EAGLE::loadPolygon( wxXmlNode* aPolyNode )
         zone->SetLocalClearance( 1 ); // @todo: set minimum clearance value based on board settings
 
 
-    bool thermals = p.thermals.value_or( true );    // missing == yes per DTD.
+    bool thermals = p.thermals.value_or( true ); // missing == yes per DTD.
     zone->SetPadConnection( thermals ? ZONE_CONNECTION::THERMAL : ZONE_CONNECTION::FULL );
 
     if( thermals )
@@ -1723,8 +1709,8 @@ ZONE* PCB_IO_EAGLE::loadPolygon( wxXmlNode* aPolyNode )
 }
 
 
-void PCB_IO_EAGLE::orientFootprintAndText( FOOTPRINT* aFootprint, const EELEMENT& e,
-                                           const EATTR* aNameAttr, const EATTR* aValueAttr )
+void PCB_IO_EAGLE::orientFootprintAndText( FOOTPRINT* aFootprint, const EELEMENT& e, const EATTR* aNameAttr,
+                                           const EATTR* aValueAttr )
 {
     std::vector<std::tuple<PCB_FIELD*, double, bool, bool, const EATTR*>> textRotDefs{};
 
@@ -1773,8 +1759,8 @@ void PCB_IO_EAGLE::orientFootprintAndText( FOOTPRINT* aFootprint, const EELEMENT
 }
 
 
-void PCB_IO_EAGLE::orientFPText( FOOTPRINT* aFootprint [[maybe_unused]], const EELEMENT& e, PCB_TEXT* aFPText, const EATTR* aAttr,
-                                 double aTextDefAngle, bool aTextDefMirror, bool aTextDefSpin )
+void PCB_IO_EAGLE::orientFPText( FOOTPRINT* aFootprint [[maybe_unused]], const EELEMENT& e, PCB_TEXT* aFPText,
+                                 const EATTR* aAttr, double aTextDefAngle, bool aTextDefMirror, bool aTextDefSpin )
 {
     // Smashed part ?
     if( aAttr )
@@ -1805,15 +1791,15 @@ void PCB_IO_EAGLE::orientFPText( FOOTPRINT* aFootprint [[maybe_unused]], const E
             aFPText->SetTextSize( fontSize );
         }
 
-        int align = a.align.value_or( ETEXT::BOTTOM_LEFT );     // bottom-left is eagle default
+        int align = a.align.value_or( ETEXT::BOTTOM_LEFT ); // bottom-left is eagle default
 
         // The "rot" in a EATTR seems to be assumed to be zero if it is not
         // present, and this zero rotation becomes an override to the
         // package's text field.  If they did not want zero, they specify
         // what they want explicitly.
-        double  degrees  = a.rot.has_value() ? a.rot.value().degrees : 0.0;
-        bool    mirror = a.rot.has_value() ? a.rot.value().mirror : false;
-        bool    spin = a.rot.has_value() ? a.rot.value().spin : false;
+        double degrees = a.rot.has_value() ? a.rot.value().degrees : 0.0;
+        bool   mirror = a.rot.has_value() ? a.rot.value().mirror : false;
+        bool   spin = a.rot.has_value() ? a.rot.value().spin : false;
 
         EaglePcbTextToKiCadAlignment( aFPText, align, degrees, mirror, spin );
     }
@@ -1849,14 +1835,14 @@ void PCB_IO_EAGLE::adjustFootprintForDesignRules( FOOTPRINT* aFootprint )
         if( !pad || !pad->HasDrilledHole() || ( pad->GetFrontShape() != PAD_SHAPE::CIRCLE ) )
             continue;
 
-        int adjustedPadDiameter = 0.0;
+        int       adjustedPadDiameter = 0.0;
         PADSTACK& padstack = pad->Padstack();
 
         if( m_rules->rlMinPadTop != 0.0 && padstack.LayerSet().test( F_Cu ) )
         {
             adjustedPadDiameter = padstack.Drill().size.x + ( m_rules->rlMinPadTop * 2 );
 
-            if(  ( padstack.Size( F_Cu ).x < adjustedPadDiameter ) )
+            if( ( padstack.Size( F_Cu ).x < adjustedPadDiameter ) )
                 padstack.SetSize( VECTOR2I( adjustedPadDiameter, adjustedPadDiameter ), F_Cu );
 
             // For normal pad stacks, the first layer defines the pad for all layers.
@@ -1889,7 +1875,6 @@ void PCB_IO_EAGLE::adjustFootprintForDesignRules( FOOTPRINT* aFootprint )
         }
     }
 }
-
 
 
 FOOTPRINT* PCB_IO_EAGLE::makeFootprint( wxXmlNode* aPackage, const wxString& aPkgName )
@@ -1952,8 +1937,8 @@ void PCB_IO_EAGLE::packageWire( FOOTPRINT* aFootprint, wxXmlNode* aTree ) const
     if( layer == UNDEFINED_LAYER )
     {
         Report( wxString::Format( _( "Ignoring a wire since Eagle layer '%s' (%d) was not mapped" ),
-                                  eagle_layer_name( w.layer ),
-                                  w.layer ) , RPT_SEVERITY_INFO );
+                                  eagle_layer_name( w.layer ), w.layer ),
+                RPT_SEVERITY_INFO );
         return;
     }
 
@@ -1972,15 +1957,15 @@ void PCB_IO_EAGLE::packageWire( FOOTPRINT* aFootprint, wxXmlNode* aTree ) const
             // line widths.
             switch( layer )
             {
-            case Edge_Cuts: width = pcbIUScale.mmToIU( DEFAULT_EDGE_WIDTH );      break;
+            case Edge_Cuts: width = pcbIUScale.mmToIU( DEFAULT_EDGE_WIDTH ); break;
 
             case F_SilkS:
-            case B_SilkS:   width = pcbIUScale.mmToIU( DEFAULT_SILK_LINE_WIDTH ); break;
+            case B_SilkS: width = pcbIUScale.mmToIU( DEFAULT_SILK_LINE_WIDTH ); break;
 
             case F_CrtYd:
-            case B_CrtYd:   width = pcbIUScale.mmToIU( DEFAULT_COURTYARD_WIDTH ); break;
+            case B_CrtYd: width = pcbIUScale.mmToIU( DEFAULT_COURTYARD_WIDTH ); break;
 
-            default:        width = pcbIUScale.mmToIU( DEFAULT_LINE_WIDTH );      break;
+            default: width = pcbIUScale.mmToIU( DEFAULT_LINE_WIDTH ); break;
             }
         }
     }
@@ -2038,7 +2023,7 @@ void PCB_IO_EAGLE::packagePad( FOOTPRINT* aFootprint, wxXmlNode* aTree )
         m_min_hole = drillSize;
 
     // Solder mask
-    if( e.stop.value_or( true ) )         // enabled by default
+    if( e.stop.value_or( true ) ) // enabled by default
         pad->SetLayerSet( pad->GetLayerSet().set( B_Mask ).set( F_Mask ) );
 
     if( shape == EPAD::ROUND || shape == EPAD::SQUARE || shape == EPAD::OCTAGON )
@@ -2048,27 +2033,19 @@ void PCB_IO_EAGLE::packagePad( FOOTPRINT* aFootprint, wxXmlNode* aTree )
     {
         switch( e.shape.value() )
         {
-        case EPAD::ROUND:
-            pad->SetShape( PADSTACK::TEMP_ALL_LAYERS, PAD_SHAPE::CIRCLE );
-            break;
+        case EPAD::ROUND: pad->SetShape( PADSTACK::TEMP_ALL_LAYERS, PAD_SHAPE::CIRCLE ); break;
 
         case EPAD::OCTAGON:
             pad->SetShape( PADSTACK::TEMP_ALL_LAYERS, PAD_SHAPE::CHAMFERED_RECT );
             pad->SetChamferPositions( PADSTACK::TEMP_ALL_LAYERS, RECT_CHAMFER_ALL );
-            pad->SetChamferRectRatio( PADSTACK::TEMP_ALL_LAYERS, 1 - M_SQRT1_2 );    // Regular polygon
+            pad->SetChamferRectRatio( PADSTACK::TEMP_ALL_LAYERS, 1 - M_SQRT1_2 ); // Regular polygon
             break;
 
-        case EPAD::LONG:
-            pad->SetShape( PADSTACK::TEMP_ALL_LAYERS, PAD_SHAPE::OVAL );
-            break;
+        case EPAD::LONG: pad->SetShape( PADSTACK::TEMP_ALL_LAYERS, PAD_SHAPE::OVAL ); break;
 
-        case EPAD::SQUARE:
-            pad->SetShape( PADSTACK::TEMP_ALL_LAYERS, PAD_SHAPE::RECTANGLE );
-            break;
+        case EPAD::SQUARE: pad->SetShape( PADSTACK::TEMP_ALL_LAYERS, PAD_SHAPE::RECTANGLE ); break;
 
-        case EPAD::OFFSET:
-            pad->SetShape( PADSTACK::TEMP_ALL_LAYERS, PAD_SHAPE::OVAL );
-            break;
+        case EPAD::OFFSET: pad->SetShape( PADSTACK::TEMP_ALL_LAYERS, PAD_SHAPE::OVAL ); break;
         }
     }
     else
@@ -2083,8 +2060,8 @@ void PCB_IO_EAGLE::packagePad( FOOTPRINT* aFootprint, wxXmlNode* aTree )
     }
     else
     {
-        double drillz  = pad->GetDrillSize().x;
-        double annulus = drillz * m_rules->rvPadTop;   // copper annulus, eagle "restring"
+        double drillz = pad->GetDrillSize().x;
+        double annulus = drillz * m_rules->rvPadTop; // copper annulus, eagle "restring"
         annulus = eagleClamp( m_rules->rlMinPadTop, annulus, m_rules->rlMaxPadTop );
         int diameter = KiROUND( drillz + 2 * annulus );
         pad->SetSize( PADSTACK::TEMP_ALL_LAYERS, VECTOR2I( diameter, diameter ) );
@@ -2129,16 +2106,14 @@ void PCB_IO_EAGLE::packagePad( FOOTPRINT* aFootprint, wxXmlNode* aTree )
     {
         wxFileName fileName( m_lib_path );
 
-        if( m_board)
+        if( m_board )
         {
-            Report( wxString::Format( _( "Invalid zero-sized pad ignored in\nfile: %s" ),
-                                      m_board->GetFileName() ),
+            Report( wxString::Format( _( "Invalid zero-sized pad ignored in\nfile: %s" ), m_board->GetFileName() ),
                     RPT_SEVERITY_ERROR );
         }
         else
         {
-            Report( wxString::Format( _( "Invalid zero-sized pad ignored in\nfile: %s" ),
-                                      fileName.GetFullName() ),
+            Report( wxString::Format( _( "Invalid zero-sized pad ignored in\nfile: %s" ), fileName.GetFullName() ),
                     RPT_SEVERITY_ERROR );
         }
     }
@@ -2157,8 +2132,8 @@ void PCB_IO_EAGLE::packageText( FOOTPRINT* aFootprint, wxXmlNode* aTree ) const
     if( layer == UNDEFINED_LAYER )
     {
         Report( wxString::Format( _( "Ignoring a text since Eagle layer '%s' (%d) was not mapped" ),
-                                  eagle_layer_name( t.layer ),
-                                  t.layer ) , RPT_SEVERITY_INFO );
+                                  eagle_layer_name( t.layer ), t.layer ),
+                RPT_SEVERITY_INFO );
         return;
     }
 
@@ -2189,13 +2164,13 @@ void PCB_IO_EAGLE::packageText( FOOTPRINT* aFootprint, wxXmlNode* aTree ) const
     textItem->SetPosition( pos );
     textItem->SetLayer( layer );
 
-    double ratio = t.ratio.value_or( 8 );  // DTD says 8 is default
+    double ratio = t.ratio.value_or( 8 ); // DTD says 8 is default
     int    textThickness = KiROUND( t.size.ToPcbUnits() * ratio / 100.0 );
 
     textItem->SetTextThickness( textThickness );
     textItem->SetTextSize( kicad_fontsize( t.size, textThickness ) );
 
-    int align = t.align.value_or( ETEXT::BOTTOM_LEFT );  // bottom-left is eagle default
+    int align = t.align.value_or( ETEXT::BOTTOM_LEFT ); // bottom-left is eagle default
 
     // An eagle package is never rotated, the DTD does not allow it.
     // angle -= aFootprint->GetOrienation();
@@ -2225,8 +2200,7 @@ void PCB_IO_EAGLE::packageRectangle( FOOTPRINT* aFootprint, wxXmlNode* aTree ) c
 {
     ERECT r( aTree );
 
-    if( r.layer == EAGLE_LAYER::TRESTRICT || r.layer == EAGLE_LAYER::BRESTRICT
-            || r.layer == EAGLE_LAYER::VRESTRICT )
+    if( r.layer == EAGLE_LAYER::TRESTRICT || r.layer == EAGLE_LAYER::BRESTRICT || r.layer == EAGLE_LAYER::VRESTRICT )
     {
         ZONE* zone = new ZONE( aFootprint );
         aFootprint->Add( zone, ADD_MODE::APPEND );
@@ -2241,13 +2215,11 @@ void PCB_IO_EAGLE::packageRectangle( FOOTPRINT* aFootprint, wxXmlNode* aTree ) c
 
         if( r.rot.has_value() )
         {
-            VECTOR2I center( ( kicad_x( r.x1 ) + kicad_x( r.x2 ) ) / 2,
-                             ( kicad_y( r.y1 ) + kicad_y( r.y2 ) ) / 2 );
+            VECTOR2I center( ( kicad_x( r.x1 ) + kicad_x( r.x2 ) ) / 2, ( kicad_y( r.y1 ) + kicad_y( r.y2 ) ) / 2 );
             zone->Rotate( center, EDA_ANGLE( r.rot.value().degrees, DEGREES_T ) );
         }
 
-        zone->SetBorderDisplayStyle( ZONE_BORDER_DISPLAY_STYLE::DIAGONAL_EDGE,
-                                     ZONE::GetDefaultHatchPitch(), true );
+        zone->SetBorderDisplayStyle( ZONE_BORDER_DISPLAY_STYLE::DIAGONAL_EDGE, ZONE::GetDefaultHatchPitch(), true );
     }
     else
     {
@@ -2256,8 +2228,8 @@ void PCB_IO_EAGLE::packageRectangle( FOOTPRINT* aFootprint, wxXmlNode* aTree ) c
         if( layer == UNDEFINED_LAYER )
         {
             Report( wxString::Format( _( "Ignoring a rectangle since Eagle layer '%s' (%d) was not mapped" ),
-                                      eagle_layer_name( r.layer ),
-                                      r.layer ) , RPT_SEVERITY_INFO );
+                                      eagle_layer_name( r.layer ), r.layer ),
+                    RPT_SEVERITY_INFO );
             return;
         }
 
@@ -2292,12 +2264,12 @@ void PCB_IO_EAGLE::packageRectangle( FOOTPRINT* aFootprint, wxXmlNode* aTree ) c
 
 void PCB_IO_EAGLE::packagePolygon( FOOTPRINT* aFootprint, wxXmlNode* aTree ) const
 {
-    EPOLYGON      p( aTree );
+    EPOLYGON p( aTree );
 
     std::vector<VECTOR2I> pts;
 
     // Get the first vertex and iterate
-    wxXmlNode* vertex = aTree->GetChildren();
+    wxXmlNode*           vertex = aTree->GetChildren();
     std::vector<EVERTEX> vertices;
 
     // Create a circular vector of vertices
@@ -2318,8 +2290,7 @@ void PCB_IO_EAGLE::packagePolygon( FOOTPRINT* aFootprint, wxXmlNode* aTree ) con
     if( vertices.size() < 3 )
     {
         Report( wxString::Format( _( "Skipping a polygon on layer '%s' (%d): less than 3 vertices" ),
-                                  eagle_layer_name( p.layer ),
-                                  p.layer ) ,
+                                  eagle_layer_name( p.layer ), p.layer ),
                 RPT_SEVERITY_INFO );
         return;
     }
@@ -2338,32 +2309,29 @@ void PCB_IO_EAGLE::packagePolygon( FOOTPRINT* aFootprint, wxXmlNode* aTree ) con
             EVERTEX  v2 = vertices[i + 1];
             VECTOR2I center = ConvertArcCenter( VECTOR2I( kicad_x( v1.x ), kicad_y( v1.y ) ),
                                                 VECTOR2I( kicad_x( v2.x ), kicad_y( v2.y ) ), v1.curve.value() );
-            double angle = DEG2RAD( v1.curve.value() );
-            double end_angle = atan2( kicad_y( v2.y ) - center.y, kicad_x( v2.x ) - center.x );
-            double radius = sqrt( pow( center.x - kicad_x( v1.x ), 2 ) + pow( center.y - kicad_y( v1.y ), 2 ) );
+            double   angle = DEG2RAD( v1.curve.value() );
+            double   end_angle = atan2( kicad_y( v2.y ) - center.y, kicad_x( v2.x ) - center.x );
+            double   radius = sqrt( pow( center.x - kicad_x( v1.x ), 2 ) + pow( center.y - kicad_y( v1.y ), 2 ) );
 
             // Don't allow a zero-radius curve
             if( KiROUND( radius ) == 0 )
                 radius = 1.0;
 
-            int segCount = GetArcToSegmentCount( KiROUND( radius ), ARC_HIGH_DEF,
-                                                 EDA_ANGLE( v1.curve.value(), DEGREES_T ) );
+            int segCount =
+                    GetArcToSegmentCount( KiROUND( radius ), ARC_HIGH_DEF, EDA_ANGLE( v1.curve.value(), DEGREES_T ) );
             double delta = angle / segCount;
 
             for( double a = end_angle + angle; fabs( a - end_angle ) > fabs( delta ); a -= delta )
             {
-                pts.push_back( VECTOR2I( KiROUND( radius * cos( a ) ),
-                                         KiROUND( radius * sin( a ) ) ) + center );
+                pts.push_back( VECTOR2I( KiROUND( radius * cos( a ) ), KiROUND( radius * sin( a ) ) ) + center );
             }
         }
     }
 
     PCB_LAYER_ID layer = kicad_layer( p.layer );
 
-    if( ( p.pour == EPOLYGON::ECUTOUT && layer != UNDEFINED_LAYER )
-        || p.layer == EAGLE_LAYER::TRESTRICT
-        || p.layer == EAGLE_LAYER::BRESTRICT
-        || p.layer == EAGLE_LAYER::VRESTRICT )
+    if( ( p.pour == EPOLYGON::ECUTOUT && layer != UNDEFINED_LAYER ) || p.layer == EAGLE_LAYER::TRESTRICT
+        || p.layer == EAGLE_LAYER::BRESTRICT || p.layer == EAGLE_LAYER::VRESTRICT )
     {
         ZONE* zone = new ZONE( aFootprint );
         aFootprint->Add( zone, ADD_MODE::APPEND );
@@ -2374,16 +2342,15 @@ void PCB_IO_EAGLE::packagePolygon( FOOTPRINT* aFootprint, wxXmlNode* aTree ) con
         outline.SetClosed( true );
         zone->Outline()->AddOutline( outline );
 
-        zone->SetBorderDisplayStyle( ZONE_BORDER_DISPLAY_STYLE::DIAGONAL_EDGE,
-                                     ZONE::GetDefaultHatchPitch(), true );
+        zone->SetBorderDisplayStyle( ZONE_BORDER_DISPLAY_STYLE::DIAGONAL_EDGE, ZONE::GetDefaultHatchPitch(), true );
     }
     else
     {
         if( layer == UNDEFINED_LAYER )
         {
             Report( wxString::Format( _( "Ignoring a polygon since Eagle layer '%s' (%d) was not mapped" ),
-                                      eagle_layer_name( p.layer ),
-                                      p.layer ) , RPT_SEVERITY_INFO );
+                                      eagle_layer_name( p.layer ), p.layer ),
+                    RPT_SEVERITY_INFO );
             return;
         }
 
@@ -2398,8 +2365,7 @@ void PCB_IO_EAGLE::packagePolygon( FOOTPRINT* aFootprint, wxXmlNode* aTree ) con
         dwg->SetPolyPoints( pts );
         dwg->Rotate( { 0, 0 }, aFootprint->GetOrientation() );
         dwg->Move( aFootprint->GetPosition() );
-        dwg->GetPolyShape().Inflate( p.width.ToPcbUnits() / 2, CORNER_STRATEGY::ALLOW_ACUTE_CORNERS,
-                                     ARC_HIGH_DEF );
+        dwg->GetPolyShape().Inflate( p.width.ToPcbUnits() / 2, CORNER_STRATEGY::ALLOW_ACUTE_CORNERS, ARC_HIGH_DEF );
     }
 }
 
@@ -2408,12 +2374,10 @@ void PCB_IO_EAGLE::packageCircle( FOOTPRINT* aFootprint, wxXmlNode* aTree ) cons
 {
     ECIRCLE e( aTree );
 
-    int width  = e.width.ToPcbUnits();
+    int width = e.width.ToPcbUnits();
     int radius = e.radius.ToPcbUnits();
 
-    if( e.layer == EAGLE_LAYER::TRESTRICT
-     || e.layer == EAGLE_LAYER::BRESTRICT
-     || e.layer == EAGLE_LAYER::VRESTRICT )
+    if( e.layer == EAGLE_LAYER::TRESTRICT || e.layer == EAGLE_LAYER::BRESTRICT || e.layer == EAGLE_LAYER::VRESTRICT )
     {
         ZONE* zone = new ZONE( aFootprint );
         aFootprint->Add( zone, ADD_MODE::APPEND );
@@ -2448,8 +2412,7 @@ void PCB_IO_EAGLE::packageCircle( FOOTPRINT* aFootprint, wxXmlNode* aTree ) cons
             }
         }
 
-        zone->SetBorderDisplayStyle( ZONE_BORDER_DISPLAY_STYLE::DIAGONAL_EDGE,
-                                     ZONE::GetDefaultHatchPitch(), true );
+        zone->SetBorderDisplayStyle( ZONE_BORDER_DISPLAY_STYLE::DIAGONAL_EDGE, ZONE::GetDefaultHatchPitch(), true );
     }
     else
     {
@@ -2458,8 +2421,8 @@ void PCB_IO_EAGLE::packageCircle( FOOTPRINT* aFootprint, wxXmlNode* aTree ) cons
         if( layer == UNDEFINED_LAYER )
         {
             Report( wxString::Format( _( "Ignoring a circle since Eagle layer '%s' (%d) was not mapped" ),
-                                      eagle_layer_name( e.layer ),
-                                      e.layer ) , RPT_SEVERITY_INFO );
+                                      eagle_layer_name( e.layer ), e.layer ),
+                    RPT_SEVERITY_INFO );
             return;
         }
 
@@ -2468,7 +2431,7 @@ void PCB_IO_EAGLE::packageCircle( FOOTPRINT* aFootprint, wxXmlNode* aTree ) cons
         // width == 0 means filled circle
         if( width <= 0 )
         {
-            width  = radius;
+            width = radius;
             radius = radius / 2;
             gr->SetFilled( true );
         }
@@ -2478,11 +2441,8 @@ void PCB_IO_EAGLE::packageCircle( FOOTPRINT* aFootprint, wxXmlNode* aTree ) cons
 
         switch( (int) layer )
         {
-        case UNDEFINED_LAYER:
-            layer = Cmts_User;
-            break;
-        default:
-            break;
+        case UNDEFINED_LAYER: layer = Cmts_User; break;
+        default: break;
         }
 
         gr->SetLayer( layer );
@@ -2496,7 +2456,7 @@ void PCB_IO_EAGLE::packageCircle( FOOTPRINT* aFootprint, wxXmlNode* aTree ) cons
 
 void PCB_IO_EAGLE::packageHole( FOOTPRINT* aFootprint, wxXmlNode* aTree, bool aCenter ) const
 {
-    EHOLE   e( aTree );
+    EHOLE e( aTree );
 
     if( e.drill.value == 0 )
         return;
@@ -2536,7 +2496,7 @@ void PCB_IO_EAGLE::packageHole( FOOTPRINT* aFootprint, wxXmlNode* aTree, bool aC
 
 void PCB_IO_EAGLE::packageSMD( FOOTPRINT* aFootprint, wxXmlNode* aTree ) const
 {
-    ESMD e( aTree );
+    ESMD         e( aTree );
     PCB_LAYER_ID layer = kicad_layer( e.layer );
 
     if( !IsCopperLayer( layer ) || e.dx.value == 0 || e.dy.value == 0 )
@@ -2564,8 +2524,7 @@ void PCB_IO_EAGLE::packageSMD( FOOTPRINT* aFootprint, wxXmlNode* aTree ) const
     int minPadSize = std::min( padSize.x, padSize.y );
 
     // Rounded rectangle pads
-    int roundRadius = eagleClamp( m_rules->srMinRoundness * 2,
-                                  (int) ( minPadSize * m_rules->srRoundness ),
+    int roundRadius = eagleClamp( m_rules->srMinRoundness * 2, (int) ( minPadSize * m_rules->srRoundness ),
                                   m_rules->srMaxRoundness * 2 );
 
     if( e.roundness.has_value() || roundRadius > 0 )
@@ -2590,12 +2549,11 @@ void PCB_IO_EAGLE::packageSMD( FOOTPRINT* aFootprint, wxXmlNode* aTree ) const
                 pad->SetThermalSpokeAngle( aLayer, ANGLE_0 );
             } );
 
-    pad->SetLocalSolderPasteMargin( -eagleClamp( m_rules->mlMinCreamFrame,
-                                                 (int) ( m_rules->mvCreamFrame * minPadSize ),
+    pad->SetLocalSolderPasteMargin( -eagleClamp( m_rules->mlMinCreamFrame, (int) ( m_rules->mvCreamFrame * minPadSize ),
                                                  m_rules->mlMaxCreamFrame ) );
 
     // Solder mask
-    if( e.stop.has_value() && e.stop.value() == false )         // enabled by default
+    if( e.stop.has_value() && e.stop.value() == false ) // enabled by default
     {
         if( layer == F_Cu )
             pad->SetLayerSet( pad->GetLayerSet().set( F_Mask, false ) );
@@ -2604,7 +2562,7 @@ void PCB_IO_EAGLE::packageSMD( FOOTPRINT* aFootprint, wxXmlNode* aTree ) const
     }
 
     // Solder paste (only for SMD pads)
-    if( e.cream.has_value() && e.cream.value() == false )         // enabled by default
+    if( e.cream.has_value() && e.cream.value() == false ) // enabled by default
     {
         if( layer == F_Cu )
             pad->SetLayerSet( pad->GetLayerSet().set( F_Paste, false ) );
@@ -2646,7 +2604,7 @@ void PCB_IO_EAGLE::transferPad( const EPAD_COMMON& aEaglePad, PAD* aPad ) const
 
 void PCB_IO_EAGLE::deleteTemplates()
 {
-    for( const auto& [ name, footprint ] : m_templates )
+    for( const auto& [name, footprint] : m_templates )
     {
         footprint->SetParent( nullptr );
         delete footprint;
@@ -2691,7 +2649,7 @@ void PCB_IO_EAGLE::loadClasses( wxXmlNode* aClasses )
         netclass->SetViaDrill( INT_MAX );
 
         eClasses.emplace_back( eClass );
-        m_classMap[ eClass.number ] = netclass;
+        m_classMap[eClass.number] = netclass;
 
         // Set netclass clearance to the clearance-to-default-class value
         auto clearanceToDefaultIt = eClass.clearanceMap.find( wxT( "0" ) );
@@ -2721,10 +2679,7 @@ void PCB_IO_EAGLE::loadClasses( wxXmlNode* aClasses )
                 rule.Printf( wxT( "(rule \"class %s:%s\"\n"
                                   "  (condition \"A.NetClass == '%s' && B.NetClass == '%s'\")\n"
                                   "  (constraint clearance (min %smm)))\n" ),
-                             eClass.number,
-                             className,
-                             eClass.name,
-                             m_classMap[className]->GetName(),
+                             eClass.number, className, eClass.name, m_classMap[className]->GetName(),
                              EDA_UNIT_UTILS::UI::StringFromValue( pcbIUScale, EDA_UNITS::MM, pt.ToPcbUnits() ) );
 
                 m_customRules += wxT( "\n" ) + rule;
@@ -2744,7 +2699,7 @@ void PCB_IO_EAGLE::loadSignals( wxXmlNode* aSignals )
 
     BOARD_DESIGN_SETTINGS& bds = m_board->GetDesignSettings();
 
-    int   netCode = 1;
+    int netCode = 1;
 
     // Eagle auto-named nets are stored without a name; we synthesize an N$<n>
     // fallback for them below. Collect the explicit names first so a fallback can
@@ -2768,7 +2723,7 @@ void PCB_IO_EAGLE::loadSignals( wxXmlNode* aSignals )
     {
         checkpoint();
 
-        wxString                  netName = escapeName( net->GetAttribute( "name" ) );
+        wxString netName = escapeName( net->GetAttribute( "name" ) );
 
         // Eagle leaves auto-generated nets unnamed in the binary stream. An empty
         // name collides with the board's reserved unconnected net (code 0), so
@@ -2840,13 +2795,13 @@ void PCB_IO_EAGLE::loadSignals( wxXmlNode* aSignals )
                     if( w.curve.has_value() )
                     {
                         VECTOR2I center = ConvertArcCenter( start, end, w.curve.value() );
-                        double   radius = sqrt( pow( center.x - kicad_x( w.x1 ), 2 ) +
-                                                pow( center.y - kicad_y( w.y1 ), 2 ) );
+                        double   radius =
+                                sqrt( pow( center.x - kicad_x( w.x1 ), 2 ) + pow( center.y - kicad_y( w.y1 ), 2 ) );
                         VECTOR2I mid = CalcArcMid( start, end, center, true );
                         VECTOR2I otherMid = CalcArcMid( start, end, center, false );
 
-                        double   radiusA = ( mid - center ).EuclideanNorm();
-                        double   radiusB = ( otherMid - center ).EuclideanNorm();
+                        double radiusA = ( mid - center ).EuclideanNorm();
+                        double radiusB = ( otherMid - center ).EuclideanNorm();
 
                         if( abs( radiusA - radius ) > abs( radiusB - radius ) )
                             std::swap( mid, otherMid );
@@ -2885,16 +2840,16 @@ void PCB_IO_EAGLE::loadSignals( wxXmlNode* aSignals )
             else if( itemName == wxT( "via" ) )
             {
                 m_xpath->push( "via" );
-                EVIA    v( netItem );
+                EVIA v( netItem );
 
                 if( v.layer_front_most > v.layer_back_most )
                     std::swap( v.layer_front_most, v.layer_back_most );
 
-                PCB_LAYER_ID  layer_front_most = kicad_layer( v.layer_front_most );
-                PCB_LAYER_ID  layer_back_most  = kicad_layer( v.layer_back_most );
+                PCB_LAYER_ID layer_front_most = kicad_layer( v.layer_front_most );
+                PCB_LAYER_ID layer_back_most = kicad_layer( v.layer_back_most );
 
                 if( IsCopperLayer( layer_front_most ) && IsCopperLayer( layer_back_most )
-                        && layer_front_most != layer_back_most )
+                    && layer_front_most != layer_back_most )
                 {
                     int      kidiam;
                     int      drillSize = v.drill.ToPcbUnits();
@@ -2908,7 +2863,7 @@ void PCB_IO_EAGLE::loadSignals( wxXmlNode* aSignals )
                     }
                     else
                     {
-                        double annulus = drillSize * m_rules->rvViaOuter;  // eagle "restring"
+                        double annulus = drillSize * m_rules->rvViaOuter; // eagle "restring"
                         annulus = eagleClamp( m_rules->rlMinViaOuter, annulus, m_rules->rlMaxViaOuter );
                         kidiam = KiROUND( drillSize + 2 * annulus );
                         via->SetWidth( PADSTACK::TEMP_ALL_LAYERS, kidiam );
@@ -2923,9 +2878,8 @@ void PCB_IO_EAGLE::loadSignals( wxXmlNode* aSignals )
                     if( !v.diam.has_value() || via_width <= via->GetDrill() )
                     {
                         double annular_width = ( via_width - via->GetDrill() ) / 2.0;
-                        double clamped_annular_width = eagleClamp( m_rules->rlMinViaOuter,
-                                                                   annular_width,
-                                                                   m_rules->rlMaxViaOuter );
+                        double clamped_annular_width =
+                                eagleClamp( m_rules->rlMinViaOuter, annular_width, m_rules->rlMaxViaOuter );
                         via->SetWidth( PADSTACK::TEMP_ALL_LAYERS, drillSize + 2 * clamped_annular_width );
                     }
 
@@ -2975,10 +2929,10 @@ void PCB_IO_EAGLE::loadSignals( wxXmlNode* aSignals )
                 // <contactref element="RN1" pad="7"/>
 
                 const wxString& reference = netItem->GetAttribute( "element" );
-                const wxString& pad       = netItem->GetAttribute( "pad" );
-                wxString key = makeKey( reference, pad ) ;
+                const wxString& pad = netItem->GetAttribute( "pad" );
+                wxString        key = makeKey( reference, pad );
 
-                m_pads_to_nets[ key ] = ENET( netCode, netName );
+                m_pads_to_nets[key] = ENET( netCode, netName );
 
                 m_xpath->pop();
             }
@@ -2991,7 +2945,7 @@ void PCB_IO_EAGLE::loadSignals( wxXmlNode* aSignals )
                 if( zone && !zone->GetIsRuleArea() )
                     zone->SetNetCode( netCode );
 
-                m_xpath->pop();     // "polygon"
+                m_xpath->pop(); // "polygon"
             }
 
             netItem = netItem->GetNext();
@@ -3004,16 +2958,16 @@ void PCB_IO_EAGLE::loadSignals( wxXmlNode* aSignals )
         net = net->GetNext();
     }
 
-    m_xpath->pop();     // "signals.signal"
+    m_xpath->pop(); // "signals.signal"
 }
 
 
-std::map<wxString, PCB_LAYER_ID> PCB_IO_EAGLE::DefaultLayerMappingCallback(
-            const std::vector<INPUT_LAYER_DESC>& aInputLayerDescriptionVector )
+std::map<wxString, PCB_LAYER_ID>
+PCB_IO_EAGLE::DefaultLayerMappingCallback( const std::vector<INPUT_LAYER_DESC>& aInputLayerDescriptionVector )
 {
     std::map<wxString, PCB_LAYER_ID> layer_map;
 
-    for ( const INPUT_LAYER_DESC& layer : aInputLayerDescriptionVector )
+    for( const INPUT_LAYER_DESC& layer : aInputLayerDescriptionVector )
     {
         PCB_LAYER_ID layerId = std::get<0>( defaultKicadLayer( eagle_layer_id( layer.Name ) ) );
         layer_map.emplace( layer.Name, layerId );
@@ -3027,7 +2981,7 @@ void PCB_IO_EAGLE::mapEagleLayersToKicad( bool aIsLibraryCache )
 {
     std::vector<INPUT_LAYER_DESC> inputDescs;
 
-    for ( const std::pair<const int, ELAYER>& layerPair : m_eagleLayers )
+    for( const std::pair<const int, ELAYER>& layerPair : m_eagleLayers )
     {
         const ELAYER& eLayer = layerPair.second;
 
@@ -3058,7 +3012,7 @@ void PCB_IO_EAGLE::mapEagleLayersToKicad( bool aIsLibraryCache )
             layer = UNDEFINED_LAYER;
     }
 
-    if( m_progressReporter && dynamic_cast<wxWindow*>( m_progressReporter ))
+    if( m_progressReporter && dynamic_cast<wxWindow*>( m_progressReporter ) )
         dynamic_cast<wxWindow*>( m_progressReporter )->Show();
 }
 
@@ -3070,8 +3024,7 @@ PCB_LAYER_ID PCB_IO_EAGLE::kicad_layer( int aEagleLayer ) const
 }
 
 
-std::tuple<PCB_LAYER_ID, LSET, bool> PCB_IO_EAGLE::defaultKicadLayer( int aEagleLayer,
-                                                                      bool aIsLibraryCache ) const
+std::tuple<PCB_LAYER_ID, LSET, bool> PCB_IO_EAGLE::defaultKicadLayer( int aEagleLayer, bool aIsLibraryCache ) const
 {
     // eagle copper layer:
     if( aEagleLayer >= 1 && aEagleLayer < int( arrayDim( m_cu_map ) ) )
@@ -3087,7 +3040,7 @@ std::tuple<PCB_LAYER_ID, LSET, bool> PCB_IO_EAGLE::defaultKicadLayer( int aEagle
         return { PCB_LAYER_ID( m_cu_map[aEagleLayer] ), copperLayers, true };
     }
 
-    int  kiLayer  = UNSELECTED_LAYER;
+    int  kiLayer = UNSELECTED_LAYER;
     bool required = false;
     LSET permittedLayers;
 
@@ -3098,129 +3051,59 @@ std::tuple<PCB_LAYER_ID, LSET, bool> PCB_IO_EAGLE::defaultKicadLayer( int aEagle
     {
     // Eagle says "Dimension" layer, but it's for board perimeter
     case EAGLE_LAYER::DIMENSION:
-        kiLayer         = Edge_Cuts;
-        required        = true;
+        kiLayer = Edge_Cuts;
+        required = true;
         permittedLayers = LSET( { Edge_Cuts } );
         break;
 
-    case EAGLE_LAYER::TPLACE:
-        kiLayer = F_SilkS;
-        break;
-    case EAGLE_LAYER::BPLACE:
-        kiLayer = B_SilkS;
-        break;
-    case EAGLE_LAYER::TNAMES:
-        kiLayer = F_SilkS;
-        break;
-    case EAGLE_LAYER::BNAMES:
-        kiLayer = B_SilkS;
-        break;
-    case EAGLE_LAYER::TVALUES:
-        kiLayer = F_Fab;
-        break;
-    case EAGLE_LAYER::BVALUES:
-        kiLayer = B_Fab;
-        break;
-    case EAGLE_LAYER::TSTOP:
-        kiLayer = F_Mask;
-        break;
-    case EAGLE_LAYER::BSTOP:
-        kiLayer = B_Mask;
-        break;
-    case EAGLE_LAYER::TCREAM:
-        kiLayer = F_Paste;
-        break;
-    case EAGLE_LAYER::BCREAM:
-        kiLayer = B_Paste;
-        break;
-    case EAGLE_LAYER::TFINISH:
-        kiLayer = F_Mask;
-        break;
-    case EAGLE_LAYER::BFINISH:
-        kiLayer = B_Mask;
-        break;
-    case EAGLE_LAYER::TGLUE:
-        kiLayer = F_Adhes;
-        break;
-    case EAGLE_LAYER::BGLUE:
-        kiLayer = B_Adhes;
-        break;
-    case EAGLE_LAYER::DOCUMENT:
-        kiLayer = Cmts_User;
-        break;
-    case EAGLE_LAYER::REFERENCELC:
-        kiLayer = Cmts_User;
-        break;
-    case EAGLE_LAYER::REFERENCELS:
-        kiLayer = Cmts_User;
-        break;
+    case EAGLE_LAYER::TPLACE: kiLayer = F_SilkS; break;
+    case EAGLE_LAYER::BPLACE: kiLayer = B_SilkS; break;
+    case EAGLE_LAYER::TNAMES: kiLayer = F_SilkS; break;
+    case EAGLE_LAYER::BNAMES: kiLayer = B_SilkS; break;
+    case EAGLE_LAYER::TVALUES: kiLayer = F_Fab; break;
+    case EAGLE_LAYER::BVALUES: kiLayer = B_Fab; break;
+    case EAGLE_LAYER::TSTOP: kiLayer = F_Mask; break;
+    case EAGLE_LAYER::BSTOP: kiLayer = B_Mask; break;
+    case EAGLE_LAYER::TCREAM: kiLayer = F_Paste; break;
+    case EAGLE_LAYER::BCREAM: kiLayer = B_Paste; break;
+    case EAGLE_LAYER::TFINISH: kiLayer = F_Mask; break;
+    case EAGLE_LAYER::BFINISH: kiLayer = B_Mask; break;
+    case EAGLE_LAYER::TGLUE: kiLayer = F_Adhes; break;
+    case EAGLE_LAYER::BGLUE: kiLayer = B_Adhes; break;
+    case EAGLE_LAYER::DOCUMENT: kiLayer = Cmts_User; break;
+    case EAGLE_LAYER::REFERENCELC: kiLayer = Cmts_User; break;
+    case EAGLE_LAYER::REFERENCELS: kiLayer = Cmts_User; break;
 
     // Packages show the future chip pins on SMD parts using layer 51.
     // This is an area slightly smaller than the PAD/SMD copper area.
     // Carry those visual aids into the FOOTPRINT on the fabrication layer,
     // not silkscreen. This is perhaps not perfect, but there is not a lot
     // of other suitable paired layers
-    case EAGLE_LAYER::TDOCU:
-        kiLayer = F_Fab;
-        break;
-    case EAGLE_LAYER::BDOCU:
-        kiLayer = B_Fab;
-        break;
+    case EAGLE_LAYER::TDOCU: kiLayer = F_Fab; break;
+    case EAGLE_LAYER::BDOCU: kiLayer = B_Fab; break;
 
     // these layers are defined as user layers. put them on ECO layers
-    case EAGLE_LAYER::USERLAYER1:
-        kiLayer = Eco1_User;
-        break;
-    case EAGLE_LAYER::USERLAYER2:
-        kiLayer = Eco2_User;
-        break;
+    case EAGLE_LAYER::USERLAYER1: kiLayer = Eco1_User; break;
+    case EAGLE_LAYER::USERLAYER2: kiLayer = Eco2_User; break;
 
-    case EAGLE_LAYER::USERDRAWINGS:
-        kiLayer = Dwgs_User;
-        break;
-    case EAGLE_LAYER::USERMARGIN:
-        kiLayer = Margin;
-        break;
+    case EAGLE_LAYER::USERDRAWINGS: kiLayer = Dwgs_User; break;
+    case EAGLE_LAYER::USERMARGIN: kiLayer = Margin; break;
 
-    case EAGLE_LAYER::USER1:
-        kiLayer = User_1;
-        break;
-    case EAGLE_LAYER::USER2:
-        kiLayer = User_2;
-        break;
-    case EAGLE_LAYER::USER3:
-        kiLayer = User_3;
-        break;
-    case EAGLE_LAYER::USER4:
-        kiLayer = User_4;
-        break;
-    case EAGLE_LAYER::USER5:
-        kiLayer = User_5;
-        break;
-    case EAGLE_LAYER::USER6:
-        kiLayer = User_6;
-        break;
-    case EAGLE_LAYER::USER7:
-        kiLayer = User_7;
-        break;
-    case EAGLE_LAYER::USER8:
-        kiLayer = User_8;
-        break;
-    case EAGLE_LAYER::USER9:
-        kiLayer = User_9;
-        break;
+    case EAGLE_LAYER::USER1: kiLayer = User_1; break;
+    case EAGLE_LAYER::USER2: kiLayer = User_2; break;
+    case EAGLE_LAYER::USER3: kiLayer = User_3; break;
+    case EAGLE_LAYER::USER4: kiLayer = User_4; break;
+    case EAGLE_LAYER::USER5: kiLayer = User_5; break;
+    case EAGLE_LAYER::USER6: kiLayer = User_6; break;
+    case EAGLE_LAYER::USER7: kiLayer = User_7; break;
+    case EAGLE_LAYER::USER8: kiLayer = User_8; break;
+    case EAGLE_LAYER::USER9: kiLayer = User_9; break;
 
     // these will also appear in the ratsnest, so there's no need for a warning
-    case EAGLE_LAYER::UNROUTED:
-        kiLayer = Dwgs_User;
-        break;
+    case EAGLE_LAYER::UNROUTED: kiLayer = Dwgs_User; break;
 
-    case EAGLE_LAYER::TKEEPOUT:
-        kiLayer = F_CrtYd;
-        break;
-    case EAGLE_LAYER::BKEEPOUT:
-        kiLayer = B_CrtYd;
-        break;
+    case EAGLE_LAYER::TKEEPOUT: kiLayer = F_CrtYd; break;
+    case EAGLE_LAYER::BKEEPOUT: kiLayer = B_CrtYd; break;
 
     case EAGLE_LAYER::MILLING:
     case EAGLE_LAYER::TTEST:
@@ -3242,7 +3125,7 @@ std::tuple<PCB_LAYER_ID, LSET, bool> PCB_IO_EAGLE::defaultKicadLayer( int aEagle
 const wxString& PCB_IO_EAGLE::eagle_layer_name( int aLayer ) const
 {
     static const wxString unknown( "unknown" );
-    auto it = m_eagleLayers.find( aLayer );
+    auto                  it = m_eagleLayers.find( aLayer );
     return it == m_eagleLayers.end() ? unknown : it->second.name;
 }
 
@@ -3250,7 +3133,7 @@ const wxString& PCB_IO_EAGLE::eagle_layer_name( int aLayer ) const
 int PCB_IO_EAGLE::eagle_layer_id( const wxString& aLayerName ) const
 {
     static const int unknown = -1;
-    auto it = m_eagleLayersIds.find( aLayerName );
+    auto             it = m_eagleLayersIds.find( aLayerName );
     return it == m_eagleLayersIds.end() ? unknown : it->second;
 }
 
@@ -3275,7 +3158,7 @@ void PCB_IO_EAGLE::centerBoard()
             int w = atoi( page_width.c_str() );
             int h = atoi( page_height.c_str() );
 
-            int desired_x = ( w - bbbox.GetWidth() )  / 2;
+            int desired_x = ( w - bbbox.GetWidth() ) / 2;
             int desired_y = ( h - bbbox.GetHeight() ) / 2;
 
             VECTOR2I movementVector{ desired_x - bbbox.GetX(), desired_y - bbbox.GetY() };
@@ -3297,7 +3180,7 @@ long long PCB_IO_EAGLE::GetLibraryTimestamp( const wxString& aPath ) const
     if( aPath.IsEmpty() )
         return wxDateTime::Now().GetValue().GetValue();
 
-    wxFileName  fn( aPath );
+    wxFileName fn( aPath );
 
     if( fn.IsFileReadable() && fn.GetModificationTime().IsValid() )
         return fn.GetModificationTime().GetValue().GetValue();
@@ -3317,7 +3200,7 @@ void PCB_IO_EAGLE::cacheLib( const wxString& aLibPath )
 
         if( aLibPath != m_lib_path || m_timestamp != timestamp )
         {
-            wxXmlNode*  doc;
+            wxXmlNode* doc;
 
             deleteTemplates();
 
@@ -3332,23 +3215,23 @@ void PCB_IO_EAGLE::cacheLib( const wxString& aLibPath )
             string filename = (const char*) aLibPath.char_str( wxConvFile );
 
             // Load the document
-            wxFileName fn( filename );
+            wxFileName         fn( filename );
             wxFFileInputStream stream( fn.GetFullPath() );
-            wxXmlDocument xmlDocument;
+            wxXmlDocument      xmlDocument;
 
             if( !stream.IsOk() || !xmlDocument.Load( stream ) )
                 THROW_IO_ERRORF( _( "Unable to read file '%s'." ), fn.GetFullPath() );
 
             doc = xmlDocument.GetRoot();
 
-            wxXmlNode* drawing       = MapChildren( doc )["drawing"];
-            NODE_MAP drawingChildren = MapChildren( drawing );
+            wxXmlNode* drawing = MapChildren( doc )["drawing"];
+            NODE_MAP   drawingChildren = MapChildren( drawing );
 
             // clear the cu map and then rebuild it.
             clear_cu_map();
 
             m_xpath->push( "eagle.drawing.layers" );
-            wxXmlNode* layers  = drawingChildren["layers"];
+            wxXmlNode* layers = drawingChildren["layers"];
             loadLayerDefs( layers );
             mapEagleLayersToKicad( true );
             m_xpath->pop();
@@ -3362,7 +3245,7 @@ void PCB_IO_EAGLE::cacheLib( const wxString& aLibPath )
             m_timestamp = timestamp;
         }
     }
-    catch(...)
+    catch( ... )
     {
     }
     // TODO: Handle exceptions
@@ -3387,8 +3270,8 @@ void PCB_IO_EAGLE::cacheLib( const wxString& aLibPath )
 }
 
 
-void PCB_IO_EAGLE::FootprintEnumerate( wxArrayString& aFootprintNames, const wxString& aLibraryPath,
-                                       bool aBestEfforts, const std::map<std::string, UTF8>* aProperties )
+void PCB_IO_EAGLE::FootprintEnumerate( wxArrayString& aFootprintNames, const wxString& aLibraryPath, bool aBestEfforts,
+                                       const std::map<std::string, UTF8>* aProperties )
 {
     wxString errorMsg;
 
@@ -3406,7 +3289,7 @@ void PCB_IO_EAGLE::FootprintEnumerate( wxArrayString& aFootprintNames, const wxS
     // Some of the files may have been parsed correctly so we want to add the valid files to
     // the library.
 
-    for( const auto& [ name, footprint ] : m_templates )
+    for( const auto& [name, footprint] : m_templates )
         aFootprintNames.Add( name );
 
     if( !errorMsg.IsEmpty() && !aBestEfforts )
@@ -3415,7 +3298,8 @@ void PCB_IO_EAGLE::FootprintEnumerate( wxArrayString& aFootprintNames, const wxS
 
 
 std::unique_ptr<FOOTPRINT> PCB_IO_EAGLE::FootprintLoad( const wxString& aLibraryPath, const wxString& aFootprintName,
-                                                        bool aKeepUUID [[maybe_unused]], const std::map<std::string, UTF8>* aProperties )
+                                                        bool                               aKeepUUID [[maybe_unused]],
+                                                        const std::map<std::string, UTF8>* aProperties )
 {
     init( aProperties );
     cacheLib( aLibraryPath );

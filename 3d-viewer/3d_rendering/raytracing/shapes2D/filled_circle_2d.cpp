@@ -28,8 +28,7 @@
 #include <wx/debug.h>
 
 
-FILLED_CIRCLE_2D::FILLED_CIRCLE_2D( const SFVEC2F& aCenter, float aRadius,
-                                    const BOARD_ITEM& aBoardItem ) :
+FILLED_CIRCLE_2D::FILLED_CIRCLE_2D( const SFVEC2F& aCenter, float aRadius, const BOARD_ITEM& aBoardItem ) :
         OBJECT_2D( OBJECT_2D_TYPE::FILLED_CIRCLE, aBoardItem )
 {
     wxASSERT( aRadius > 0.0f ); // If that happens, it should be handled before create this circle
@@ -39,8 +38,7 @@ FILLED_CIRCLE_2D::FILLED_CIRCLE_2D( const SFVEC2F& aCenter, float aRadius,
     m_radius_squared = aRadius * aRadius;
 
     m_bbox.Reset();
-    m_bbox.Set( m_center - SFVEC2F( aRadius, aRadius ),
-                m_center + SFVEC2F( aRadius, aRadius ) );
+    m_bbox.Set( m_center - SFVEC2F( aRadius, aRadius ), m_center + SFVEC2F( aRadius, aRadius ) );
     m_bbox.ScaleNextUp();
     m_centroid = m_bbox.GetCenter();
 
@@ -109,7 +107,7 @@ bool FILLED_CIRCLE_2D::Intersect( const RAYSEG2D& aSegRay, float* aOutT, SFVEC2F
     const SFVEC2F hitPoint = aSegRay.at( t );
 
     if( aNormalOut )
-        *aNormalOut = (hitPoint - m_center) / m_radius;
+        *aNormalOut = ( hitPoint - m_center ) / m_radius;
 
     return true;
 }

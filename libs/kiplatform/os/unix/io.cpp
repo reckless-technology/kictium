@@ -52,7 +52,7 @@ FILE* KIPLATFORM::IO::SeqFOpen( const wxString& aPath, const wxString& aMode )
     return fp;
 }
 
-bool KIPLATFORM::IO::DuplicatePermissions( const wxString &aSrc, const wxString &aDest )
+bool KIPLATFORM::IO::DuplicatePermissions( const wxString& aSrc, const wxString& aDest )
 {
     struct stat sourceStat;
     if( stat( aSrc.fn_str(), &sourceStat ) == 0 )
@@ -202,8 +202,7 @@ KIPLATFORM::IO::MAPPED_FILE::MAPPED_FILE( const wxString& aFileName )
 
     if( fd < 0 )
     {
-        throw std::runtime_error( std::string( "Cannot open file: " )
-                                  + aFileName.ToStdString() );
+        throw std::runtime_error( std::string( "Cannot open file: " ) + aFileName.ToStdString() );
     }
 
     struct stat st;
@@ -211,8 +210,7 @@ KIPLATFORM::IO::MAPPED_FILE::MAPPED_FILE( const wxString& aFileName )
     if( fstat( fd, &st ) != 0 )
     {
         close( fd );
-        throw std::runtime_error( std::string( "Cannot stat file: " )
-                                  + aFileName.ToStdString() );
+        throw std::runtime_error( std::string( "Cannot stat file: " ) + aFileName.ToStdString() );
     }
 
     m_size = static_cast<size_t>( st.st_size );

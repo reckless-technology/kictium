@@ -38,7 +38,7 @@ void SYMBOL_EDIT_FRAME::doReCreateMenuBar()
     // wxWidgets handles the Mac Application menu behind the scenes, but that means
     // we always have to start from scratch with a new wxMenuBar.
     wxMenuBar*  oldMenuBar = GetMenuBar();
-    WX_MENUBAR* menuBar    = new WX_MENUBAR();
+    WX_MENUBAR* menuBar = new WX_MENUBAR();
 
     //-- File menu -----------------------------------------------
     //
@@ -66,7 +66,7 @@ void SYMBOL_EDIT_FRAME::doReCreateMenuBar()
     submenuImport->SetTitle( _( "Import" ) );
     submenuImport->SetIcon( BITMAPS::import );
 
-    submenuImport->Add( SCH_ACTIONS::importSymbol,   ACTION_MENU::NORMAL, _( "Symbol..." ) );
+    submenuImport->Add( SCH_ACTIONS::importSymbol, ACTION_MENU::NORMAL, _( "Symbol..." ) );
     submenuImport->Add( SCH_ACTIONS::importGraphics, ACTION_MENU::NORMAL, _( "Graphics..." ) );
 
     fileMenu->Add( submenuImport );
@@ -75,8 +75,8 @@ void SYMBOL_EDIT_FRAME::doReCreateMenuBar()
     ACTION_MENU* submenuExport = new ACTION_MENU( false, selTool );
     submenuExport->SetTitle( _( "Export" ) );
     submenuExport->SetIcon( BITMAPS::export_file );
-    submenuExport->Add( SCH_ACTIONS::exportSymbol,      ACTION_MENU::NORMAL, _( "Symbol..." ) );
-    submenuExport->Add( SCH_ACTIONS::exportSymbolView,  ACTION_MENU::NORMAL, _( "View as PNG..." ) );
+    submenuExport->Add( SCH_ACTIONS::exportSymbol, ACTION_MENU::NORMAL, _( "Symbol..." ) );
+    submenuExport->Add( SCH_ACTIONS::exportSymbolView, ACTION_MENU::NORMAL, _( "View as PNG..." ) );
     submenuExport->Add( SCH_ACTIONS::exportSymbolAsSVG, ACTION_MENU::NORMAL, _( "Symbol as SVG..." ) );
     submenuExport->Add( ACTIONS::exportForOlderVersion, ACTION_MENU::NORMAL, _( "For Older KiCad Version..." ) );
     submenuExport->Add( ACTIONS::exportToAltium, ACTION_MENU::NORMAL, _( "Library as Altium..." ) );
@@ -127,7 +127,7 @@ void SYMBOL_EDIT_FRAME::doReCreateMenuBar()
 
     ACTION_MENU* showHidePanels = new ACTION_MENU( false, selTool );
     showHidePanels->SetTitle( _( "Panels" ) );
-    showHidePanels->Add( ACTIONS::showProperties,  ACTION_MENU::CHECK );
+    showHidePanels->Add( ACTIONS::showProperties, ACTION_MENU::CHECK );
     showHidePanels->Add( ACTIONS::showLibraryTree, ACTION_MENU::CHECK );
     viewMenu->Add( showHidePanels );
     viewMenu->AppendSeparator();
@@ -142,8 +142,8 @@ void SYMBOL_EDIT_FRAME::doReCreateMenuBar()
     viewMenu->Add( ACTIONS::zoomRedraw );
 
     viewMenu->AppendSeparator();
-    viewMenu->Add( SCH_ACTIONS::showHiddenPins,    ACTION_MENU::CHECK );
-    viewMenu->Add( SCH_ACTIONS::showHiddenFields,  ACTION_MENU::CHECK );
+    viewMenu->Add( SCH_ACTIONS::showHiddenPins, ACTION_MENU::CHECK );
+    viewMenu->Add( SCH_ACTIONS::showHiddenFields, ACTION_MENU::CHECK );
     viewMenu->Add( SCH_ACTIONS::togglePinAltIcons, ACTION_MENU::CHECK );
 
     viewMenu->AppendSeparator();
@@ -208,13 +208,13 @@ void SYMBOL_EDIT_FRAME::doReCreateMenuBar()
 
     //-- Menubar -------------------------------------------------------------
     //
-    menuBar->Append( fileMenu,    _( "&File" ) );
-    menuBar->Append( editMenu,    _( "&Edit" ) );
-    menuBar->Append( viewMenu,    _( "&View" ) );
-    menuBar->Append( placeMenu,   _( "&Place" ) );
-    menuBar->Append( toolsMenu,   _( "&Tools" ) );
+    menuBar->Append( fileMenu, _( "&File" ) );
+    menuBar->Append( editMenu, _( "&Edit" ) );
+    menuBar->Append( viewMenu, _( "&View" ) );
+    menuBar->Append( placeMenu, _( "&Place" ) );
+    menuBar->Append( toolsMenu, _( "&Tools" ) );
     menuBar->Append( inspectMenu, _( "&Inspect" ) );
-    menuBar->Append( prefsMenu,   _( "P&references" ) );
+    menuBar->Append( prefsMenu, _( "P&references" ) );
     AddStandardHelpMenu( menuBar );
 
     SetMenuBar( menuBar );

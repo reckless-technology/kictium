@@ -65,8 +65,7 @@ public:
         SCH_SHEET_LIST hierarchy = m_schematic->Hierarchy();
         KIID_PATH      path = hierarchy[0].Path();
 
-        auto& instances = const_cast<std::vector<SCH_SYMBOL_INSTANCE>&>(
-                aSymbol->GetInstances() );
+        auto& instances = const_cast<std::vector<SCH_SYMBOL_INSTANCE>&>( aSymbol->GetInstances() );
 
         for( SCH_SYMBOL_INSTANCE& inst : instances )
         {
@@ -77,20 +76,19 @@ public:
         return nullptr;
     }
 
-    void SetupVariantWithSymbolOverride( SCH_SYMBOL* aSymbol, const wxString& aVariantName,
-                                        const wxString& aLibIdStr )
+    void SetupVariantWithSymbolOverride( SCH_SYMBOL* aSymbol, const wxString& aVariantName, const wxString& aLibIdStr )
     {
         SCH_SYMBOL_INSTANCE* inst = GetMutableInstance( aSymbol );
         BOOST_REQUIRE( inst );
 
         SCH_SYMBOL_VARIANT& variant = inst->m_Variants[aVariantName];
-        LIB_ID               libId;
+        LIB_ID              libId;
         BOOST_REQUIRE( libId.Parse( aLibIdStr ) == -1 );
         variant.m_SymbolOverride = libId;
     }
 
-    void SetVariantField( SCH_SYMBOL* aSymbol, const wxString& aVariantName,
-                          const wxString& aFieldName, const wxString& aValue )
+    void SetVariantField( SCH_SYMBOL* aSymbol, const wxString& aVariantName, const wxString& aFieldName,
+                          const wxString& aValue )
     {
         SCH_SYMBOL_INSTANCE* inst = GetMutableInstance( aSymbol );
         BOOST_REQUIRE( inst );
@@ -119,8 +117,7 @@ BOOST_FIXTURE_TEST_CASE( VariantFieldResolution, TEST_VARIANT_FIELD_RESOLUTION_F
 
     // No variant returns base value
     {
-        wxString value =
-                r1->GetFieldText( wxS( "Value" ), &m_schematic->Hierarchy()[0], wxEmptyString );
+        wxString value = r1->GetFieldText( wxS( "Value" ), &m_schematic->Hierarchy()[0], wxEmptyString );
         BOOST_CHECK_EQUAL( value, wxS( "100R" ) );
     }
 
@@ -129,8 +126,7 @@ BOOST_FIXTURE_TEST_CASE( VariantFieldResolution, TEST_VARIANT_FIELD_RESOLUTION_F
         ClearVariants( r1 );
         SetVariantField( r1, wxS( "ExplicitOnly" ), wxS( "Value" ), wxS( "220R" ) );
 
-        wxString value = r1->GetFieldText( wxS( "Value" ), &m_schematic->Hierarchy()[0],
-                                           wxS( "ExplicitOnly" ) );
+        wxString value = r1->GetFieldText( wxS( "Value" ), &m_schematic->Hierarchy()[0], wxS( "ExplicitOnly" ) );
         BOOST_CHECK_EQUAL( value, wxS( "220R" ) );
     }
 
@@ -140,10 +136,8 @@ BOOST_FIXTURE_TEST_CASE( VariantFieldResolution, TEST_VARIANT_FIELD_RESOLUTION_F
         SetVariantField( r1, wxS( "Multi" ), wxS( "Value" ), wxS( "470R" ) );
         SetVariantField( r1, wxS( "Multi" ), wxS( "MPN" ), wxS( "CUSTOM-MPN-123" ) );
 
-        wxString value = r1->GetFieldText( wxS( "Value" ), &m_schematic->Hierarchy()[0],
-                                           wxS( "Multi" ) );
-        wxString mpn =
-                r1->GetFieldText( wxS( "MPN" ), &m_schematic->Hierarchy()[0], wxS( "Multi" ) );
+        wxString value = r1->GetFieldText( wxS( "Value" ), &m_schematic->Hierarchy()[0], wxS( "Multi" ) );
+        wxString mpn = r1->GetFieldText( wxS( "MPN" ), &m_schematic->Hierarchy()[0], wxS( "Multi" ) );
 
         BOOST_CHECK_EQUAL( value, wxS( "470R" ) );
         BOOST_CHECK_EQUAL( mpn, wxS( "CUSTOM-MPN-123" ) );
@@ -154,8 +148,7 @@ BOOST_FIXTURE_TEST_CASE( VariantFieldResolution, TEST_VARIANT_FIELD_RESOLUTION_F
         ClearVariants( r1 );
         SetVariantField( r1, wxS( "RefTest" ), wxS( "Value" ), wxS( "999R" ) );
 
-        wxString ref = r1->GetFieldText( wxS( "Reference" ), &m_schematic->Hierarchy()[0],
-                                         wxS( "RefTest" ) );
+        wxString ref = r1->GetFieldText( wxS( "Reference" ), &m_schematic->Hierarchy()[0], wxS( "RefTest" ) );
         BOOST_CHECK_EQUAL( ref, wxS( "R1" ) );
     }
 
@@ -163,11 +156,9 @@ BOOST_FIXTURE_TEST_CASE( VariantFieldResolution, TEST_VARIANT_FIELD_RESOLUTION_F
     // value.
     {
         ClearVariants( r1 );
-        SetupVariantWithSymbolOverride( r1, wxS( "BadAlt" ),
-                                       wxS( "nonexistent_lib:no_such_symbol" ) );
+        SetupVariantWithSymbolOverride( r1, wxS( "BadAlt" ), wxS( "nonexistent_lib:no_such_symbol" ) );
 
-        wxString value = r1->GetFieldText( wxS( "Value" ), &m_schematic->Hierarchy()[0],
-                                           wxS( "BadAlt" ) );
+        wxString value = r1->GetFieldText( wxS( "Value" ), &m_schematic->Hierarchy()[0], wxS( "BadAlt" ) );
         BOOST_CHECK_EQUAL( value, wxS( "100R" ) );
     }
 
@@ -175,19 +166,16 @@ BOOST_FIXTURE_TEST_CASE( VariantFieldResolution, TEST_VARIANT_FIELD_RESOLUTION_F
     {
         ClearVariants( r1 );
 
-        wxString value = r1->GetFieldText( wxS( "Value" ), &m_schematic->Hierarchy()[0],
-                                           wxS( "NoSuchVariant" ) );
+        wxString value = r1->GetFieldText( wxS( "Value" ), &m_schematic->Hierarchy()[0], wxS( "NoSuchVariant" ) );
         BOOST_CHECK_EQUAL( value, wxS( "100R" ) );
     }
 
     // Footprint explicit override
     {
         ClearVariants( r1 );
-        SetVariantField( r1, wxS( "FPTest" ), wxS( "Footprint" ),
-                         wxS( "Resistor_SMD:R_0805_2012Metric" ) );
+        SetVariantField( r1, wxS( "FPTest" ), wxS( "Footprint" ), wxS( "Resistor_SMD:R_0805_2012Metric" ) );
 
-        wxString fp = r1->GetFieldText( wxS( "Footprint" ), &m_schematic->Hierarchy()[0],
-                                        wxS( "FPTest" ) );
+        wxString fp = r1->GetFieldText( wxS( "Footprint" ), &m_schematic->Hierarchy()[0], wxS( "FPTest" ) );
         BOOST_CHECK_EQUAL( fp, wxS( "Resistor_SMD:R_0805_2012Metric" ) );
     }
 
@@ -196,8 +184,7 @@ BOOST_FIXTURE_TEST_CASE( VariantFieldResolution, TEST_VARIANT_FIELD_RESOLUTION_F
         ClearVariants( r1 );
         SetVariantField( r1, wxS( "NoFP" ), wxS( "Value" ), wxS( "330R" ) );
 
-        wxString fp = r1->GetFieldText( wxS( "Footprint" ), &m_schematic->Hierarchy()[0],
-                                        wxS( "NoFP" ) );
+        wxString fp = r1->GetFieldText( wxS( "Footprint" ), &m_schematic->Hierarchy()[0], wxS( "NoFP" ) );
         BOOST_CHECK_EQUAL( fp, wxS( "Resistor_SMD:R_0402_1005Metric" ) );
     }
 
@@ -207,10 +194,8 @@ BOOST_FIXTURE_TEST_CASE( VariantFieldResolution, TEST_VARIANT_FIELD_RESOLUTION_F
         SetVariantField( r1, wxS( "VarA" ), wxS( "Value" ), wxS( "1K" ) );
         SetVariantField( r1, wxS( "VarB" ), wxS( "Value" ), wxS( "10K" ) );
 
-        wxString valueA =
-                r1->GetFieldText( wxS( "Value" ), &m_schematic->Hierarchy()[0], wxS( "VarA" ) );
-        wxString valueB =
-                r1->GetFieldText( wxS( "Value" ), &m_schematic->Hierarchy()[0], wxS( "VarB" ) );
+        wxString valueA = r1->GetFieldText( wxS( "Value" ), &m_schematic->Hierarchy()[0], wxS( "VarA" ) );
+        wxString valueB = r1->GetFieldText( wxS( "Value" ), &m_schematic->Hierarchy()[0], wxS( "VarB" ) );
 
         BOOST_CHECK_EQUAL( valueA, wxS( "1K" ) );
         BOOST_CHECK_EQUAL( valueB, wxS( "10K" ) );
@@ -221,15 +206,13 @@ BOOST_FIXTURE_TEST_CASE( VariantFieldResolution, TEST_VARIANT_FIELD_RESOLUTION_F
         ClearVariants( r1 );
         SetVariantField( r1, wxS( "CacheA" ), wxS( "Value" ), wxS( "FIRST" ) );
 
-        wxString value1 = r1->GetFieldText( wxS( "Value" ), &m_schematic->Hierarchy()[0],
-                                            wxS( "CacheA" ) );
+        wxString value1 = r1->GetFieldText( wxS( "Value" ), &m_schematic->Hierarchy()[0], wxS( "CacheA" ) );
         BOOST_CHECK_EQUAL( value1, wxS( "FIRST" ) );
 
         ClearVariants( r1 );
         SetVariantField( r1, wxS( "CacheA" ), wxS( "Value" ), wxS( "SECOND" ) );
 
-        wxString value2 = r1->GetFieldText( wxS( "Value" ), &m_schematic->Hierarchy()[0],
-                                            wxS( "CacheA" ) );
+        wxString value2 = r1->GetFieldText( wxS( "Value" ), &m_schematic->Hierarchy()[0], wxS( "CacheA" ) );
         BOOST_CHECK_EQUAL( value2, wxS( "SECOND" ) );
     }
 }

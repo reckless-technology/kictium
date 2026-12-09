@@ -34,7 +34,7 @@ struct ARC_TANGENT_SEED
 {
     VECTOR2I m_start;
     VECTOR2D m_direction;
-    bool     m_directionIsAxis = false;   ///< True when only the tangent line is known, not its sign
+    bool     m_directionIsAxis = false; ///< True when only the tangent line is known, not its sign
 };
 
 

@@ -41,4 +41,4 @@ KICOMMON_API void SystemDirsAppend( SEARCH_STACK* aSearchStack );
  */
 KICOMMON_API void GlobalPathsAppend( SEARCH_STACK* aDst, KIWAY::FACE_T aId );
 
-#endif  // INCLUDE__SYSTEM_DIRS_APPEND_H_
+#endif // INCLUDE__SYSTEM_DIRS_APPEND_H_

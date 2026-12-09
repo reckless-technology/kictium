@@ -37,8 +37,7 @@
 struct FRUSTUM
 {
 public:
-    void GenerateFrustum( const RAY& topLeft, const RAY& topRight, const RAY& bottomLeft,
-                          const RAY& bottomRight );
+    void GenerateFrustum( const RAY& topLeft, const RAY& topRight, const RAY& bottomLeft, const RAY& bottomRight );
 
     /**
      * Intersect \a aBBox with this frustum.
@@ -49,8 +48,8 @@ public:
     bool Intersect( const BBOX_3D& aBBox ) const;
 
 private:
-        SFVEC3F m_normals[4];
-        SFVEC3F m_point[4];
+    SFVEC3F m_normals[4];
+    SFVEC3F m_point[4];
 };
 #endif
 

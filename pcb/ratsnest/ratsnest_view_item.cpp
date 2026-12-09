@@ -50,10 +50,8 @@ static constexpr double CURVE_BOW = 0.1;
 // A cross on an anchor near the coordinate limit overflows an int, so keep it in doubles
 static void drawCross( KIGFX::GAL* aGal, const VECTOR2D& aPos )
 {
-    aGal->DrawLine( aPos + VECTOR2D( -CROSS_SIZE, -CROSS_SIZE ),
-                    aPos + VECTOR2D( CROSS_SIZE, CROSS_SIZE ) );
-    aGal->DrawLine( aPos + VECTOR2D( -CROSS_SIZE, CROSS_SIZE ),
-                    aPos + VECTOR2D( CROSS_SIZE, -CROSS_SIZE ) );
+    aGal->DrawLine( aPos + VECTOR2D( -CROSS_SIZE, -CROSS_SIZE ), aPos + VECTOR2D( CROSS_SIZE, CROSS_SIZE ) );
+    aGal->DrawLine( aPos + VECTOR2D( -CROSS_SIZE, CROSS_SIZE ), aPos + VECTOR2D( CROSS_SIZE, -CROSS_SIZE ) );
 }
 
 
@@ -70,13 +68,12 @@ VECTOR2D RATSNEST_VIEW_ITEM::CurveControlPoint( const VECTOR2D& aSource, const V
     // Doubles throughout because the span between two board corners overflows an int
     VECTOR2D span = aTarget - aSource;
 
-    return aSource + VECTOR2D( 0.5 * span.x - CURVE_BOW * span.y,
-                               0.5 * span.y + CURVE_BOW * span.x );
+    return aSource + VECTOR2D( 0.5 * span.x - CURVE_BOW * span.y, 0.5 * span.y + CURVE_BOW * span.x );
 }
 
 
-bool RATSNEST_VIEW_ITEM::LineInViewport( const VECTOR2I& aSource, const VECTOR2I& aTarget,
-                                         const BOX2D& aViewport, bool aCurved )
+bool RATSNEST_VIEW_ITEM::LineInViewport( const VECTOR2I& aSource, const VECTOR2I& aTarget, const BOX2D& aViewport,
+                                         bool aCurved )
 {
     VECTOR2D source( aSource );
     VECTOR2D target( aTarget );
@@ -125,7 +122,7 @@ void RATSNEST_VIEW_ITEM::ViewDraw( int aLayer [[maybe_unused]], KIGFX::VIEW* aVi
     if( !cfg )
         return;
 
-    auto rs = static_cast<KIGFX::PCB_RENDER_SETTINGS*>( aView->GetPainter()->GetSettings() );
+    auto        rs = static_cast<KIGFX::PCB_RENDER_SETTINGS*>( aView->GetPainter()->GetSettings() );
     KIGFX::GAL* gal = aView->GetGAL();
     gal->SetIsStroke( true );
     gal->SetIsFill( false );
@@ -141,7 +138,7 @@ void RATSNEST_VIEW_ITEM::ViewDraw( int aLayer [[maybe_unused]], KIGFX::VIEW* aVi
     }
 
     std::set<int>        highlightedNets = rs->GetHighlightNetCodes();
-    const std::set<int>& hiddenNets      = rs->GetHiddenNets();
+    const std::set<int>& hiddenNets = rs->GetHiddenNets();
 
     COLOR4D    defaultColor = rs->GetColor( nullptr, LAYER_RATSNEST );
     COLOR4D    color = defaultColor;
@@ -169,14 +166,13 @@ void RATSNEST_VIEW_ITEM::ViewDraw( int aLayer [[maybe_unused]], KIGFX::VIEW* aVi
                 } );
     }
 
-    auto adjustColor =
-            [&]( COLOR4D& color_base, double brightnessDelta, double alpha )
-            {
-                if( rs->GetColor( nullptr, LAYER_PCB_BACKGROUND ).GetBrightness() < 0.5 )
-                    return color_base.Brightened( brightnessDelta ).WithAlpha( std::min( alpha, 1.0 ) );
-                else
-                    return color_base.Darkened( brightnessDelta ).WithAlpha( std::min( alpha, 1.0 ) );
-            };
+    auto adjustColor = [&]( COLOR4D& color_base, double brightnessDelta, double alpha )
+    {
+        if( rs->GetColor( nullptr, LAYER_PCB_BACKGROUND ).GetBrightness() < 0.5 )
+            return color_base.Brightened( brightnessDelta ).WithAlpha( std::min( alpha, 1.0 ) );
+        else
+            return color_base.Darkened( brightnessDelta ).WithAlpha( std::min( alpha, 1.0 ) );
+    };
 
     const bool curved_ratsnest = cfg->m_Display.m_DisplayRatsnestLinesCurved;
 
@@ -297,7 +293,7 @@ void RATSNEST_VIEW_ITEM::ViewDraw( int aLayer [[maybe_unused]], KIGFX::VIEW* aVi
         if( highlightedNets.count( i ) )
             gal->SetStrokeColor( adjustColor( color, 0.8, color.a + 0.4 ) );
         else
-            gal->SetStrokeColor( color );  // using the default ratsnest color for not highlighted
+            gal->SetStrokeColor( color ); // using the default ratsnest color for not highlighted
 
         // Every line of a net is stroked in one colour on one layer, so their order is not
         // observable and the sort in GetEdges() would be paid on every frame
@@ -318,7 +314,7 @@ void RATSNEST_VIEW_ITEM::ViewDraw( int aLayer [[maybe_unused]], KIGFX::VIEW* aVi
             if( cull && !LineInViewport( source, target, viewport, curved_ratsnest ) )
                 continue;
 
-            bool enable =  !sourceNode->GetNoLine() && !targetNode->GetNoLine();
+            bool enable = !sourceNode->GetNoLine() && !targetNode->GetNoLine();
             bool show;
 
             // If the global ratsnest is currently enabled, the local ratsnest should be easy to
@@ -327,13 +323,13 @@ void RATSNEST_VIEW_ITEM::ViewDraw( int aLayer [[maybe_unused]], KIGFX::VIEW* aVi
             // so either element can enable it.
             if( cfg->m_Display.m_ShowGlobalRatsnest )
             {
-                show = sourceNode->Parent()->GetLocalRatsnestVisible() &&
-                       targetNode->Parent()->GetLocalRatsnestVisible();
+                show = sourceNode->Parent()->GetLocalRatsnestVisible()
+                       && targetNode->Parent()->GetLocalRatsnestVisible();
             }
             else
             {
-                show = sourceNode->Parent()->GetLocalRatsnestVisible() ||
-                       targetNode->Parent()->GetLocalRatsnestVisible();
+                show = sourceNode->Parent()->GetLocalRatsnestVisible()
+                       || targetNode->Parent()->GetLocalRatsnestVisible();
             }
 
             if( onlyVisibleLayers && show )
@@ -341,16 +337,15 @@ void RATSNEST_VIEW_ITEM::ViewDraw( int aLayer [[maybe_unused]], KIGFX::VIEW* aVi
                 LSET sourceLayers = sourceNode->Parent()->GetLayerSet();
                 LSET targetLayers = targetNode->Parent()->GetLayerSet();
 
-                if( !( sourceLayers & visibleLayers ).any() ||
-                    !( targetLayers & visibleLayers ).any() )
+                if( !( sourceLayers & visibleLayers ).any() || !( targetLayers & visibleLayers ).any() )
                 {
                     show = false;
                 }
             }
 
-            if ( enable && show )
+            if( enable && show )
             {
-                if ( source == target )
+                if( source == target )
                 {
                     drawCross( gal, source );
                 }
@@ -413,4 +408,3 @@ bool RATSNEST_VIEW_ITEM::BoardInputsChanged( KIGFX::VIEW* aView )
 
     return std::exchange( m_boardInputs, seed ) != seed || skipped;
 }
-

@@ -107,7 +107,7 @@ BOOST_AUTO_TEST_CASE( ProjectLibraryIsConvertedToKiCad )
 namespace
 {
 /// The footprint field of every symbol of a converted library, empty fields left out
-std::vector<wxString> convertedFootprintFields( const wxString& aLibraryPath,
+std::vector<wxString> convertedFootprintFields( const wxString&                       aLibraryPath,
                                                 const SCH_IO_MGR::FOOTPRINT_RESOLVER& aResolver )
 {
     KI_TEST::SCOPED_TEMP_DIR outDir( wxS( "altium_schlib_footprints" ) );
@@ -148,16 +148,24 @@ BOOST_AUTO_TEST_CASE( ConvertedSchLibQualifiesFootprintFields )
     BOOST_REQUIRE_GT( plain.size(), 0 );
 
     // one names the source library, the other no library at all; neither is an installed library
-    BOOST_CHECK( std::any_of( plain.begin(), plain.end(), []( const wxString& f ) { return f.Contains( ':' ); } ) );
-    BOOST_CHECK( std::any_of( plain.begin(), plain.end(), []( const wxString& f ) { return !f.Contains( ':' ); } ) );
+    BOOST_CHECK( std::any_of( plain.begin(), plain.end(),
+                              []( const wxString& f )
+                              {
+                                  return f.Contains( ':' );
+                              } ) );
+    BOOST_CHECK( std::any_of( plain.begin(), plain.end(),
+                              []( const wxString& f )
+                              {
+                                  return !f.Contains( ':' );
+                              } ) );
 
     // with one, the installed library that holds the footprint is named
-    std::vector<wxString> qualified = convertedFootprintFields(
-            original,
-            []( const wxString& aFootprint )
-            {
-                return wxS( "InstalledLib:" ) + aFootprint.AfterLast( ':' );
-            } );
+    std::vector<wxString> qualified =
+            convertedFootprintFields( original,
+                                      []( const wxString& aFootprint )
+                                      {
+                                          return wxS( "InstalledLib:" ) + aFootprint.AfterLast( ':' );
+                                      } );
 
     BOOST_REQUIRE_EQUAL( qualified.size(), plain.size() );
 
@@ -165,8 +173,11 @@ BOOST_AUTO_TEST_CASE( ConvertedSchLibQualifiesFootprintFields )
         BOOST_CHECK_EQUAL( qualified[i], wxS( "InstalledLib:" ) + plain[i].AfterLast( ':' ) );
 
     // a footprint no installed library holds is left as the source named it
-    std::vector<wxString> unresolved =
-            convertedFootprintFields( original, []( const wxString& ) { return wxString(); } );
+    std::vector<wxString> unresolved = convertedFootprintFields( original,
+                                                                 []( const wxString& )
+                                                                 {
+                                                                     return wxString();
+                                                                 } );
     BOOST_CHECK( unresolved == plain );
 }
 

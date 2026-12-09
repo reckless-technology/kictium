@@ -28,7 +28,8 @@
 #include <algorithm>
 #include <optional>
 
-namespace text_eval_units {
+namespace text_eval_units
+{
 
 /**
  * @brief Enumeration of all supported units in the text evaluation system
@@ -37,28 +38,29 @@ namespace text_eval_units {
  * The order matters for parsing - longer unit strings should come first to ensure
  * proper matching (e.g., "ps/mm" before "ps", "thou" before "th").
  */
-enum class Unit {
+enum class Unit
+{
     // Multi-character composite units (longest first for proper parsing)
-    PS_PER_MM,      // "ps/mm" - picoseconds per millimeter
-    PS_PER_CM,      // "ps/cm" - picoseconds per centimeter
-    PS_PER_IN,      // "ps/in" - picoseconds per inch
+    PS_PER_MM, // "ps/mm" - picoseconds per millimeter
+    PS_PER_CM, // "ps/cm" - picoseconds per centimeter
+    PS_PER_IN, // "ps/in" - picoseconds per inch
 
     // Multi-character simple units
-    THOU,           // "thou" - thousandths of an inch (same as mil)
-    DEG,            // "deg" - degrees
+    THOU, // "thou" - thousandths of an inch (same as mil)
+    DEG,  // "deg" - degrees
 
     // Common single and double character units
-    MM,             // "mm" - millimeters
-    CM,             // "cm" - centimeters
-    INCH,           // "in" - inches
-    MIL,            // "mil" - mils (thousandths of an inch)
-    UM,             // "um" - micrometers
-    PS,             // "ps" - picoseconds
-    FS,             // "fs" - femtoseconds
+    MM,   // "mm" - millimeters
+    CM,   // "cm" - centimeters
+    INCH, // "in" - inches
+    MIL,  // "mil" - mils (thousandths of an inch)
+    UM,   // "um" - micrometers
+    PS,   // "ps" - picoseconds
+    FS,   // "fs" - femtoseconds
 
     // Single character units
-    INCH_QUOTE,     // "\"" - inches (using quote character)
-    DEGREE_SYMBOL,  // "°" - degrees (using degree symbol)
+    INCH_QUOTE,    // "\"" - inches (using quote character)
+    DEGREE_SYMBOL, // "°" - degrees (using degree symbol)
 
     // Invalid/unknown unit
     INVALID
@@ -71,47 +73,49 @@ enum class Unit {
  * runtime unit parsing/conversion capabilities. All unit-related operations
  * in the text evaluator should use this registry to ensure consistency.
  */
-class KICOMMON_API UnitRegistry {
+class KICOMMON_API UnitRegistry
+{
 public:
     /**
      * @brief Unit information structure
      */
-    struct UnitInfo {
-        Unit unit;
+    struct UnitInfo
+    {
+        Unit             unit;
         std::string_view unitString;
         std::string_view description;
-        double conversionToMM;  // Conversion factor to millimeters (base unit)
+        double           conversionToMM; // Conversion factor to millimeters (base unit)
     };
 
 private:
     // Static unit information table ordered by parsing priority (longest first)
-    static constexpr std::array<UnitInfo, 16> s_unitTable = {{
-        // Multi-character composite units first (longest matches)
-        {Unit::PS_PER_MM,     "ps/mm", "Picoseconds per millimeter", 1.0},
-        {Unit::PS_PER_CM,     "ps/cm", "Picoseconds per centimeter", 1.0},
-        {Unit::PS_PER_IN,     "ps/in", "Picoseconds per inch", 1.0},
+    static constexpr std::array<UnitInfo, 16> s_unitTable = {
+        { // Multi-character composite units first (longest matches)
+          { Unit::PS_PER_MM, "ps/mm", "Picoseconds per millimeter", 1.0 },
+          { Unit::PS_PER_CM, "ps/cm", "Picoseconds per centimeter", 1.0 },
+          { Unit::PS_PER_IN, "ps/in", "Picoseconds per inch", 1.0 },
 
-        // Multi-character simple units
-        {Unit::THOU,          "thou",  "Thousandths of an inch", 25.4 / 1000.0},
-        {Unit::DEG,           "deg",   "Degrees", 1.0},
+          // Multi-character simple units
+          { Unit::THOU, "thou", "Thousandths of an inch", 25.4 / 1000.0 },
+          { Unit::DEG, "deg", "Degrees", 1.0 },
 
-        // Common units
-        {Unit::MM,            "mm",    "Millimeters", 1.0},
-        {Unit::CM,            "cm",    "Centimeters", 10.0},
-        {Unit::INCH,          "in",    "Inches", 25.4},
-        {Unit::MIL,           "mil",   "Mils (thousandths of an inch)", 25.4 / 1000.0},
-        {Unit::MIL,           "mils",  "Mils (thousandths of an inch)", 25.4 / 1000.0},
-        {Unit::UM,            "um",    "Micrometers", 1.0 / 1000.0},
-        {Unit::PS,            "ps",    "Picoseconds", 1.0},
-        {Unit::FS,            "fs",    "Femtoseconds", 1.0},
+          // Common units
+          { Unit::MM, "mm", "Millimeters", 1.0 },
+          { Unit::CM, "cm", "Centimeters", 10.0 },
+          { Unit::INCH, "in", "Inches", 25.4 },
+          { Unit::MIL, "mil", "Mils (thousandths of an inch)", 25.4 / 1000.0 },
+          { Unit::MIL, "mils", "Mils (thousandths of an inch)", 25.4 / 1000.0 },
+          { Unit::UM, "um", "Micrometers", 1.0 / 1000.0 },
+          { Unit::PS, "ps", "Picoseconds", 1.0 },
+          { Unit::FS, "fs", "Femtoseconds", 1.0 },
 
-        // Single character units (must be last for proper parsing)
-        {Unit::INCH_QUOTE,    "\"",    "Inches (quote notation)", 25.4},
-        {Unit::DEGREE_SYMBOL, "°",     "Degrees (symbol)", 1.0},
+          // Single character units (must be last for proper parsing)
+          { Unit::INCH_QUOTE, "\"", "Inches (quote notation)", 25.4 },
+          { Unit::DEGREE_SYMBOL, "°", "Degrees (symbol)", 1.0 },
 
-        // Invalid marker
-        {Unit::INVALID,       "",      "Invalid/unknown unit", 1.0}
-    }};
+          // Invalid marker
+          { Unit::INVALID, "", "Invalid/unknown unit", 1.0 } }
+    };
 
 public:
     /**
@@ -119,14 +123,18 @@ public:
      * @param unitStr The unit string to parse
      * @return The Unit enum value, or Unit::INVALID if not recognized
      */
-    static constexpr Unit parseUnit(std::string_view unitStr) noexcept {
-        if (unitStr.empty()) {
+    static constexpr Unit parseUnit( std::string_view unitStr ) noexcept
+    {
+        if( unitStr.empty() )
+        {
             return Unit::INVALID;
         }
 
         // Search through unit table (ordered by priority)
-        for (const auto& info : s_unitTable) {
-            if (info.unit != Unit::INVALID && info.unitString == unitStr) {
+        for( const auto& info : s_unitTable )
+        {
+            if( info.unit != Unit::INVALID && info.unitString == unitStr )
+            {
                 return info.unit;
             }
         }
@@ -139,9 +147,12 @@ public:
      * @param unit The Unit enum value
      * @return The unit string, or empty string if invalid
      */
-    static constexpr std::string_view getUnitString(Unit unit) noexcept {
-        for (const auto& info : s_unitTable) {
-            if (info.unit == unit) {
+    static constexpr std::string_view getUnitString( Unit unit ) noexcept
+    {
+        for( const auto& info : s_unitTable )
+        {
+            if( info.unit == unit )
+            {
                 return info.unitString;
             }
         }
@@ -152,13 +163,16 @@ public:
      * @brief Get all unit strings in parsing order (longest first)
      * @return Vector of all supported unit strings
      */
-    static std::vector<std::string> getAllUnitStrings() {
+    static std::vector<std::string> getAllUnitStrings()
+    {
         std::vector<std::string> units;
-        units.reserve(s_unitTable.size() - 1); // Exclude INVALID
+        units.reserve( s_unitTable.size() - 1 ); // Exclude INVALID
 
-        for (const auto& info : s_unitTable) {
-            if (info.unit != Unit::INVALID && !info.unitString.empty()) {
-                units.emplace_back(info.unitString);
+        for( const auto& info : s_unitTable )
+        {
+            if( info.unit != Unit::INVALID && !info.unitString.empty() )
+            {
+                units.emplace_back( info.unitString );
             }
         }
 
@@ -171,8 +185,10 @@ public:
      * @param toUnit Target unit
      * @return Conversion factor, or 1.0 if conversion not supported
      */
-    static constexpr double getConversionFactor(Unit fromUnit, Unit toUnit) noexcept {
-        if (fromUnit == toUnit) {
+    static constexpr double getConversionFactor( Unit fromUnit, Unit toUnit ) noexcept
+    {
+        if( fromUnit == toUnit )
+        {
             return 1.0;
         }
 
@@ -180,10 +196,14 @@ public:
         double fromToMM = 1.0;
         double toFromMM = 1.0;
 
-        for (const auto& info : s_unitTable) {
-            if (info.unit == fromUnit) {
+        for( const auto& info : s_unitTable )
+        {
+            if( info.unit == fromUnit )
+            {
                 fromToMM = info.conversionToMM;
-            } else if (info.unit == toUnit) {
+            }
+            else if( info.unit == toUnit )
+            {
                 toFromMM = 1.0 / info.conversionToMM;
             }
         }
@@ -196,20 +216,22 @@ public:
      * @param edaUnits The EDA_UNITS value
      * @return Corresponding Unit enum value
      */
-    static constexpr Unit fromEdaUnits(EDA_UNITS edaUnits) noexcept {
-        switch (edaUnits) {
-            case EDA_UNITS::MM:          return Unit::MM;
-            case EDA_UNITS::CM:          return Unit::CM;
-            case EDA_UNITS::MILS:        return Unit::MIL;
-            case EDA_UNITS::INCH:        return Unit::INCH;
-            case EDA_UNITS::DEGREES:     return Unit::DEG;
-            case EDA_UNITS::FS:          return Unit::FS;
-            case EDA_UNITS::PS:          return Unit::PS;
-            case EDA_UNITS::PS_PER_INCH: return Unit::PS_PER_IN;
-            case EDA_UNITS::PS_PER_CM:   return Unit::PS_PER_CM;
-            case EDA_UNITS::PS_PER_MM:   return Unit::PS_PER_MM;
-            case EDA_UNITS::UM:          return Unit::UM;
-            default:                     return Unit::MM; // Default fallback
+    static constexpr Unit fromEdaUnits( EDA_UNITS edaUnits ) noexcept
+    {
+        switch( edaUnits )
+        {
+        case EDA_UNITS::MM: return Unit::MM;
+        case EDA_UNITS::CM: return Unit::CM;
+        case EDA_UNITS::MILS: return Unit::MIL;
+        case EDA_UNITS::INCH: return Unit::INCH;
+        case EDA_UNITS::DEGREES: return Unit::DEG;
+        case EDA_UNITS::FS: return Unit::FS;
+        case EDA_UNITS::PS: return Unit::PS;
+        case EDA_UNITS::PS_PER_INCH: return Unit::PS_PER_IN;
+        case EDA_UNITS::PS_PER_CM: return Unit::PS_PER_CM;
+        case EDA_UNITS::PS_PER_MM: return Unit::PS_PER_MM;
+        case EDA_UNITS::UM: return Unit::UM;
+        default: return Unit::MM; // Default fallback
         }
     }
 
@@ -220,8 +242,9 @@ public:
      * @param toUnit Target unit
      * @return Converted value
      */
-    static constexpr double convertValue(double value, Unit fromUnit, Unit toUnit) noexcept {
-        return value * getConversionFactor(fromUnit, toUnit);
+    static constexpr double convertValue( double value, Unit fromUnit, Unit toUnit ) noexcept
+    {
+        return value * getConversionFactor( fromUnit, toUnit );
     }
 
     /**
@@ -231,14 +254,16 @@ public:
      * @param targetUnits Target EDA_UNITS
      * @return Converted value
      */
-    static double convertToEdaUnits(double value, std::string_view unitStr, EDA_UNITS targetUnits) {
-        Unit fromUnit = parseUnit(unitStr);
-        if (fromUnit == Unit::INVALID) {
+    static double convertToEdaUnits( double value, std::string_view unitStr, EDA_UNITS targetUnits )
+    {
+        Unit fromUnit = parseUnit( unitStr );
+        if( fromUnit == Unit::INVALID )
+        {
             return value; // No conversion for invalid units
         }
 
-        Unit toUnit = fromEdaUnits(targetUnits);
-        return convertValue(value, fromUnit, toUnit);
+        Unit toUnit = fromEdaUnits( targetUnits );
+        return convertValue( value, fromUnit, toUnit );
     }
 
     /**
@@ -246,8 +271,9 @@ public:
      * @param unitStr The string to check
      * @return True if the string represents a valid unit
      */
-    static constexpr bool isValidUnit(std::string_view unitStr) noexcept {
-        return parseUnit(unitStr) != Unit::INVALID;
+    static constexpr bool isValidUnit( std::string_view unitStr ) noexcept
+    {
+        return parseUnit( unitStr ) != Unit::INVALID;
     }
 
     /**
@@ -255,9 +281,12 @@ public:
      * @param unit The unit to get information for
      * @return Optional UnitInfo structure, nullopt if unit is invalid
      */
-    static std::optional<UnitInfo> getUnitInfo(Unit unit) noexcept {
-        for (const auto& info : s_unitTable) {
-            if (info.unit == unit) {
+    static std::optional<UnitInfo> getUnitInfo( Unit unit ) noexcept
+    {
+        for( const auto& info : s_unitTable )
+        {
+            if( info.unit == unit )
+            {
                 return info;
             }
         }

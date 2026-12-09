@@ -69,22 +69,22 @@ SCH_ITEM::SCH_ITEM( EDA_ITEM* aParent, KICAD_T aType, int aUnit, int aBodyStyle 
         m_private( false ),
         m_isLocked( false )
 {
-    m_layer              = LAYER_WIRE;   // It's only a default, in fact
-    m_fieldsAutoplaced   = AUTOPLACE_NONE;
-    m_connectivity_dirty = false;        // Item is unconnected until it is placed, so it's clean
+    m_layer = LAYER_WIRE; // It's only a default, in fact
+    m_fieldsAutoplaced = AUTOPLACE_NONE;
+    m_connectivity_dirty = false; // Item is unconnected until it is placed, so it's clean
 }
 
 
 SCH_ITEM::SCH_ITEM( const SCH_ITEM& aItem ) :
-    EDA_ITEM( aItem )
+        EDA_ITEM( aItem )
 {
-    m_layer              = aItem.m_layer;
-    m_unit               = aItem.m_unit;
-    m_bodyStyle          = aItem.m_bodyStyle;
-    m_private            = aItem.m_private;
-    m_fieldsAutoplaced   = aItem.m_fieldsAutoplaced;
+    m_layer = aItem.m_layer;
+    m_unit = aItem.m_unit;
+    m_bodyStyle = aItem.m_bodyStyle;
+    m_private = aItem.m_private;
+    m_fieldsAutoplaced = aItem.m_fieldsAutoplaced;
     m_connectivity_dirty = aItem.m_connectivity_dirty;
-    m_isLocked           = aItem.m_isLocked;
+    m_isLocked = aItem.m_isLocked;
 }
 
 
@@ -93,14 +93,14 @@ SCH_ITEM& SCH_ITEM::operator=( const SCH_ITEM& aItem )
     if( SCH_SCREEN* screen = GetParentScreen() )
         screen->BumpConnectivityRevision( Type() );
 
-    m_customProperties   = aItem.m_customProperties;
-    m_layer              = aItem.m_layer;
-    m_unit               = aItem.m_unit;
-    m_bodyStyle          = aItem.m_bodyStyle;
-    m_private            = aItem.m_private;
-    m_fieldsAutoplaced   = aItem.m_fieldsAutoplaced;
+    m_customProperties = aItem.m_customProperties;
+    m_layer = aItem.m_layer;
+    m_unit = aItem.m_unit;
+    m_bodyStyle = aItem.m_bodyStyle;
+    m_private = aItem.m_private;
+    m_fieldsAutoplaced = aItem.m_fieldsAutoplaced;
     m_connectivity_dirty = aItem.m_connectivity_dirty;
-    m_isLocked           = aItem.m_isLocked;
+    m_isLocked = aItem.m_isLocked;
 
     return *this;
 }
@@ -164,14 +164,12 @@ bool SCH_ITEM::IsGroupableType() const
     case SCH_HIER_LABEL_T:
     case SCH_RULE_AREA_T:
     case SCH_DIRECTIVE_LABEL_T:
-    case SCH_SHEET_T:
-        return true;
+    case SCH_SHEET_T: return true;
 
     // Don't group sheet pins directly, they go along with an SCH_SHEET, and all operations
     // should be performed on that sheet.
     case SCH_SHEET_PIN_T:
-    default:
-        return false;
+    default: return false;
     }
 }
 
@@ -331,11 +329,12 @@ void SCH_ITEM::invalidateConnectivity( KICAD_T aChangedType )
     {
         // Plotting and property dialogs use child copies with a live parent pointer
         bool owned = false;
-        owner->RunOnChildren( [&]( SCH_ITEM* child )
-                              {
-                                  owned |= child == this;
-                              },
-                              RECURSE_MODE::NO_RECURSE );
+        owner->RunOnChildren(
+                [&]( SCH_ITEM* child )
+                {
+                    owned |= child == this;
+                },
+                RECURSE_MODE::NO_RECURSE );
 
         if( owned && screen->CheckIfOnDrawList( owner ) )
             screen->BumpConnectivityRevision( aChangedType );
@@ -474,81 +473,75 @@ wxString SCH_ITEM::ResolveText( const wxString& aText, const SCH_SHEET_PATH* aPa
     // Use aDepth to track recursion across nested GetShownText/ResolveText calls
     int depth = aDepth;
 
-    std::function<bool( wxString* )> libSymbolResolver =
-            [&]( wxString* token ) -> bool
-            {
-                LIB_SYMBOL* symbol = static_cast<LIB_SYMBOL*>( m_parent );
-                return symbol->ResolveTextVar( token, depth + 1 );
-            };
+    std::function<bool( wxString* )> libSymbolResolver = [&]( wxString* token ) -> bool
+    {
+        LIB_SYMBOL* symbol = static_cast<LIB_SYMBOL*>( m_parent );
+        return symbol->ResolveTextVar( token, depth + 1 );
+    };
 
-    std::function<bool( wxString* )> symbolResolver =
-            [&]( wxString* token ) -> bool
-            {
-                SCH_SYMBOL* symbol = static_cast<SCH_SYMBOL*>( m_parent );
-                return symbol->ResolveTextVar( aPath, token, aVariantName, depth + 1 );
-            };
+    std::function<bool( wxString* )> symbolResolver = [&]( wxString* token ) -> bool
+    {
+        SCH_SYMBOL* symbol = static_cast<SCH_SYMBOL*>( m_parent );
+        return symbol->ResolveTextVar( aPath, token, aVariantName, depth + 1 );
+    };
 
-    std::function<bool( wxString* )> schematicResolver =
-            [&]( wxString* token ) -> bool
-            {
-                if( !aPath )
-                    return false;
+    std::function<bool( wxString* )> schematicResolver = [&]( wxString* token ) -> bool
+    {
+        if( !aPath )
+            return false;
 
-                if( SCHEMATIC* schematic = Schematic() )
-                    return schematic->ResolveTextVar( aPath, token, depth + 1 );
+        if( SCHEMATIC* schematic = Schematic() )
+            return schematic->ResolveTextVar( aPath, token, depth + 1 );
 
-                return false;
-            };
+        return false;
+    };
 
-    std::function<bool( wxString* )> sheetResolver =
-            [&]( wxString* token ) -> bool
-            {
-                if( !aPath )
-                    return false;
+    std::function<bool( wxString* )> sheetResolver = [&]( wxString* token ) -> bool
+    {
+        if( !aPath )
+            return false;
 
-                SCH_SHEET*     sheet = static_cast<SCH_SHEET*>( m_parent );
-                SCH_SHEET_PATH path = *aPath;
+        SCH_SHEET*     sheet = static_cast<SCH_SHEET*>( m_parent );
+        SCH_SHEET_PATH path = *aPath;
 
-                if( path.Last() != sheet )
-                    path.push_back( sheet );
+        if( path.Last() != sheet )
+            path.push_back( sheet );
 
-                // Sheet resolver will recurse to ancestors, including the schematic itself
-                return sheet->ResolveTextVar( &path, token, depth + 1 );
-            };
+        // Sheet resolver will recurse to ancestors, including the schematic itself
+        return sheet->ResolveTextVar( &path, token, depth + 1 );
+    };
 
-    std::function<bool( wxString* )> labelResolver =
-            [&]( wxString* token ) -> bool
-            {
-                if( !aPath )
-                    return false;
+    std::function<bool( wxString* )> labelResolver = [&]( wxString* token ) -> bool
+    {
+        if( !aPath )
+            return false;
 
-                SCH_LABEL_BASE* label = static_cast<SCH_LABEL_BASE*>( m_parent );
-                return label->ResolveTextVar( aPath, token, depth + 1 );
-            };
+        SCH_LABEL_BASE* label = static_cast<SCH_LABEL_BASE*>( m_parent );
+        return label->ResolveTextVar( aPath, token, depth + 1 );
+    };
 
     // Create a unified resolver that delegates to the appropriate resolver based on parent type
-    std::function<bool( wxString* )> fieldResolver =
-            [&]( wxString* token ) -> bool
-            {
-                bool resolved = false;
+    std::function<bool( wxString* )> fieldResolver = [&]( wxString* token ) -> bool
+    {
+        bool resolved = false;
 
-                if( m_parent && m_parent->Type() == LIB_SYMBOL_T )
-                    resolved = libSymbolResolver( token );
-                else if( m_parent && m_parent->Type() == SCH_SYMBOL_T )
-                    resolved = symbolResolver( token );
-                else if( m_parent && m_parent->Type() == SCH_SHEET_T )
-                    resolved = sheetResolver( token );
-                else if( m_parent && m_parent->IsType( labelTypes ) )
-                    resolved = labelResolver( token );
-                else if( Schematic() )
-                {
-                    // Project-level and schematic-level variables
-                    resolved = Schematic()->Project().TextVarResolver( token );
-                    resolved |= schematicResolver( token );
-                }
+        if( m_parent && m_parent->Type() == LIB_SYMBOL_T )
+            resolved = libSymbolResolver( token );
+        else if( m_parent && m_parent->Type() == SCH_SYMBOL_T )
+            resolved = symbolResolver( token );
+        else if( m_parent && m_parent->Type() == SCH_SHEET_T )
+            resolved = sheetResolver( token );
+        else if( m_parent && m_parent->IsType( labelTypes ) )
+            resolved = labelResolver( token );
+        else if( Schematic() )
+        {
+            // Project-level and schematic-level variables
+            resolved = Schematic()->Project().TextVarResolver( token );
+            resolved |= schematicResolver( token );
+        }
 
-                return resolved;
-            };
+        return resolved;
+    };
 
     return ResolveTextVars( aText, &fieldResolver, depth );
 }
@@ -570,7 +563,7 @@ std::vector<int> SCH_ITEM::ViewGetLayers() const
 
 bool SCH_ITEM::IsConnected( const VECTOR2I& aPosition ) const
 {
-    if(( m_flags & STRUCT_DELETED ) || ( m_flags & SKIP_STRUCT ) )
+    if( ( m_flags & STRUCT_DELETED ) || ( m_flags & SKIP_STRUCT ) )
         return false;
 
     return doIsConnected( aPosition );
@@ -613,7 +606,7 @@ void SCH_ITEM::SetConnectionGraph( CONNECTION_GRAPH* aGraph )
 }
 
 
-static std::optional<SCH_CONNECTIVITY::ITEM_VIEW> publishedConnection( const SCH_ITEM& aItem,
+static std::optional<SCH_CONNECTIVITY::ITEM_VIEW> publishedConnection( const SCH_ITEM&       aItem,
                                                                        const SCH_SHEET_PATH* aSheet )
 {
     SCHEMATIC* schematic = aItem.Schematic();
@@ -766,14 +759,14 @@ void SCH_ITEM::ClearConnectedItems( const SCH_SHEET_PATH& aSheet )
 const std::vector<SCH_ITEM*>& SCH_ITEM::ConnectedItems( const SCH_SHEET_PATH& aSheet ) const
 {
     static const std::vector<SCH_ITEM*> empty;
-    const auto it = m_connected_items.find( aSheet );
+    const auto                          it = m_connected_items.find( aSheet );
     return it == m_connected_items.end() ? empty : it->second;
 }
 
 
 void SCH_ITEM::AddConnectionTo( const SCH_SHEET_PATH& aSheet, SCH_ITEM* aItem )
 {
-    std::vector<SCH_ITEM*>& vec = m_connected_items[ aSheet ];
+    std::vector<SCH_ITEM*>& vec = m_connected_items[aSheet];
 
     // The vector elements are small, so reserve 1k at a time to prevent re-allocations
     if( vec.size() == vec.capacity() )
@@ -890,17 +883,16 @@ void SCH_ITEM::SwapFlags( SCH_ITEM* aItem )
 
 void SCH_ITEM::ClearCaches()
 {
-    auto clearTextCaches =
-            []( SCH_ITEM* aItem )
-            {
-                EDA_TEXT* text = dynamic_cast<EDA_TEXT*>( aItem );
+    auto clearTextCaches = []( SCH_ITEM* aItem )
+    {
+        EDA_TEXT* text = dynamic_cast<EDA_TEXT*>( aItem );
 
-                if( text )
-                {
-                    text->ClearBoundingBoxCache();
-                    text->ClearRenderCache();
-                }
-            };
+        if( text )
+        {
+            text->ClearBoundingBoxCache();
+            text->ClearRenderCache();
+        }
+    };
 
     clearTextCaches( this );
 
@@ -1110,79 +1102,79 @@ static struct SCH_ITEM_DESC
         REGISTER_TYPE( SCH_ITEM );
         propMgr.InheritsAfter( TYPE_HASH( SCH_ITEM ), TYPE_HASH( EDA_ITEM ) );
 
-        propMgr.AddProperty( new PROPERTY<SCH_ITEM, bool>( _HKI( "Locked" ),
-                    &SCH_ITEM::SetLocked, &SCH_ITEM::IsLocked ) )
+        propMgr.AddProperty(
+                       new PROPERTY<SCH_ITEM, bool>( _HKI( "Locked" ), &SCH_ITEM::SetLocked, &SCH_ITEM::IsLocked ) )
                 .SetIsHiddenFromLibraryEditors();
 
-        auto multiUnit =
-                [=]( INSPECTABLE* aItem ) -> bool
-                {
-                    if( SCH_ITEM* schItem = dynamic_cast<SCH_ITEM*>( aItem ) )
-                    {
-                        if( const SYMBOL* symbol = schItem->GetParentSymbol() )
-                            return symbol->IsMultiUnit();
-                    }
+        auto multiUnit = [=]( INSPECTABLE* aItem ) -> bool
+        {
+            if( SCH_ITEM* schItem = dynamic_cast<SCH_ITEM*>( aItem ) )
+            {
+                if( const SYMBOL* symbol = schItem->GetParentSymbol() )
+                    return symbol->IsMultiUnit();
+            }
 
-                    return false;
-                };
+            return false;
+        };
 
-        auto multiBodyStyle =
-                [=]( INSPECTABLE* aItem ) -> bool
-                {
-                    if( SCH_ITEM* schItem = dynamic_cast<SCH_ITEM*>( aItem ) )
-                    {
-                        if( const SYMBOL* symbol = schItem->GetParentSymbol() )
-                            return symbol->IsMultiBodyStyle();
-                    }
+        auto multiBodyStyle = [=]( INSPECTABLE* aItem ) -> bool
+        {
+            if( SCH_ITEM* schItem = dynamic_cast<SCH_ITEM*>( aItem ) )
+            {
+                if( const SYMBOL* symbol = schItem->GetParentSymbol() )
+                    return symbol->IsMultiBodyStyle();
+            }
 
-                    return false;
-                };
+            return false;
+        };
 
-        propMgr.AddProperty( new PROPERTY<SCH_ITEM, wxString>( _HKI( "Unit" ),
-                    &SCH_ITEM::SetUnitString, &SCH_ITEM::GetUnitString ) )
+        propMgr.AddProperty( new PROPERTY<SCH_ITEM, wxString>( _HKI( "Unit" ), &SCH_ITEM::SetUnitString,
+                                                               &SCH_ITEM::GetUnitString ) )
                 .SetAvailableFunc( multiUnit )
                 .SetIsHiddenFromDesignEditors()
-                .SetChoicesFunc( []( INSPECTABLE* aItem )
-                                 {
-                                     wxPGChoices choices;
-                                     choices.Add( _HKI( "All units" ), 0 );
+                .SetChoicesFunc(
+                        []( INSPECTABLE* aItem )
+                        {
+                            wxPGChoices choices;
+                            choices.Add( _HKI( "All units" ), 0 );
 
-                                     if( SCH_ITEM* item = dynamic_cast<SCH_ITEM*>( aItem ) )
-                                     {
-                                         if( SYMBOL* symbol = item->GetParentSymbol() )
-                                         {
-                                             for( int ii = 1; ii <= symbol->GetUnitCount(); ii++ )
-                                                 choices.Add( symbol->GetUnitDisplayName( ii, false ), ii );
-                                         }
-                                     }
+                            if( SCH_ITEM* item = dynamic_cast<SCH_ITEM*>( aItem ) )
+                            {
+                                if( SYMBOL* symbol = item->GetParentSymbol() )
+                                {
+                                    for( int ii = 1; ii <= symbol->GetUnitCount(); ii++ )
+                                        choices.Add( symbol->GetUnitDisplayName( ii, false ), ii );
+                                }
+                            }
 
-                                     return choices;
-                                 } );
+                            return choices;
+                        } );
 
 
-        propMgr.AddProperty( new PROPERTY<SCH_ITEM, wxString>( _HKI( "Body Style" ),
-                    &SCH_ITEM::SetBodyStyleProp, &SCH_ITEM::GetBodyStyleProp ) )
+        propMgr.AddProperty( new PROPERTY<SCH_ITEM, wxString>( _HKI( "Body Style" ), &SCH_ITEM::SetBodyStyleProp,
+                                                               &SCH_ITEM::GetBodyStyleProp ) )
                 .SetAvailableFunc( multiBodyStyle )
                 .SetIsHiddenFromDesignEditors()
-                .SetChoicesFunc( []( INSPECTABLE* aItem )
-                                 {
-                                     wxPGChoices choices;
-                                     choices.Add( _HKI( "All body styles" ) );
+                .SetChoicesFunc(
+                        []( INSPECTABLE* aItem )
+                        {
+                            wxPGChoices choices;
+                            choices.Add( _HKI( "All body styles" ) );
 
-                                     if( SCH_ITEM* item = dynamic_cast<SCH_ITEM*>( aItem ) )
-                                     {
-                                         if( SYMBOL* symbol = item->GetParentSymbol() )
-                                         {
-                                             for( int ii : { BODY_STYLE::BASE, BODY_STYLE::DEMORGAN } )
-                                                 choices.Add( symbol->GetBodyStyleDescription( ii, false ) );
-                                         }
-                                     }
+                            if( SCH_ITEM* item = dynamic_cast<SCH_ITEM*>( aItem ) )
+                            {
+                                if( SYMBOL* symbol = item->GetParentSymbol() )
+                                {
+                                    for( int ii : { BODY_STYLE::BASE, BODY_STYLE::DEMORGAN } )
+                                        choices.Add( symbol->GetBodyStyleDescription( ii, false ) );
+                                }
+                            }
 
-                                     return choices;
-                                  } );
+                            return choices;
+                        } );
 
-        propMgr.AddProperty( new PROPERTY<SCH_ITEM, bool>( _HKI( "Private" ),
-                    &SCH_ITEM::SetPrivate, &SCH_ITEM::IsPrivate ) )
+        propMgr.AddProperty(
+                       new PROPERTY<SCH_ITEM, bool>( _HKI( "Private" ), &SCH_ITEM::SetPrivate, &SCH_ITEM::IsPrivate ) )
                 .SetIsHiddenFromDesignEditors();
     }
 } _SCH_ITEM_DESC;
@@ -1205,8 +1197,7 @@ static bool lessType( const DANGLING_END_ITEM& a, const DANGLING_END_ITEM& b )
 
 
 std::vector<DANGLING_END_ITEM>::iterator
-DANGLING_END_ITEM_HELPER::get_lower_pos( std::vector<DANGLING_END_ITEM>& aItemListByPos,
-                                         const VECTOR2I&                 aPos )
+DANGLING_END_ITEM_HELPER::get_lower_pos( std::vector<DANGLING_END_ITEM>& aItemListByPos, const VECTOR2I& aPos )
 {
     DANGLING_END_ITEM needle = DANGLING_END_ITEM( PIN_END, nullptr, aPos );
     auto              start = aItemListByPos.begin();
@@ -1216,8 +1207,7 @@ DANGLING_END_ITEM_HELPER::get_lower_pos( std::vector<DANGLING_END_ITEM>& aItemLi
 
 
 std::vector<DANGLING_END_ITEM>::iterator
-DANGLING_END_ITEM_HELPER::get_lower_type( std::vector<DANGLING_END_ITEM>& aItemListByType,
-                                          const DANGLING_END_T&           aType )
+DANGLING_END_ITEM_HELPER::get_lower_type( std::vector<DANGLING_END_ITEM>& aItemListByType, const DANGLING_END_T& aType )
 {
     DANGLING_END_ITEM needle = DANGLING_END_ITEM( aType, nullptr, VECTOR2I{} );
     auto              start = aItemListByType.begin();
@@ -1226,9 +1216,8 @@ DANGLING_END_ITEM_HELPER::get_lower_type( std::vector<DANGLING_END_ITEM>& aItemL
 }
 
 
-void DANGLING_END_ITEM_HELPER::sort_dangling_end_items(
-        std::vector<DANGLING_END_ITEM>& aItemListByType,
-        std::vector<DANGLING_END_ITEM>& aItemListByPos )
+void DANGLING_END_ITEM_HELPER::sort_dangling_end_items( std::vector<DANGLING_END_ITEM>& aItemListByType,
+                                                        std::vector<DANGLING_END_ITEM>& aItemListByPos )
 {
     // WIRE_END pairs must be kept together. Hence stable sort.
     std::stable_sort( aItemListByType.begin(), aItemListByType.end(), lessType );

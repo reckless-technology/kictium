@@ -30,7 +30,6 @@
 #include <string_utils.h>
 
 
-
 void LIB_TREE_NODE::RebuildSearchTerms( const std::vector<wxString>& aShownColumns )
 {
     m_SearchTerms.assign( m_sourceSearchTerms.begin(), m_sourceSearchTerms.end() );
@@ -45,7 +44,7 @@ void LIB_TREE_NODE::RebuildSearchTerms( const std::vector<wxString>& aShownColum
 
 void LIB_TREE_NODE::AssignIntrinsicRanks( const std::vector<wxString>& aShownColumns, bool presorted )
 {
-    for( std::unique_ptr<LIB_TREE_NODE>& child: m_Children )
+    for( std::unique_ptr<LIB_TREE_NODE>& child : m_Children )
         child->RebuildSearchTerms( aShownColumns );
 
     std::vector<LIB_TREE_NODE*> sort_buf;
@@ -59,14 +58,14 @@ void LIB_TREE_NODE::AssignIntrinsicRanks( const std::vector<wxString>& aShownCol
     }
     else
     {
-        for( std::unique_ptr<LIB_TREE_NODE>& child: m_Children )
+        for( std::unique_ptr<LIB_TREE_NODE>& child : m_Children )
             sort_buf.push_back( child.get() );
 
         std::sort( sort_buf.begin(), sort_buf.end(),
-                []( LIB_TREE_NODE* a, LIB_TREE_NODE* b ) -> bool
-                {
-                    return StrNumCmp( a->m_Name, b->m_Name, CMP_T::IGNORE_CASE ) > 0;
-                } );
+                   []( LIB_TREE_NODE* a, LIB_TREE_NODE* b ) -> bool
+                   {
+                       return StrNumCmp( a->m_Name, b->m_Name, CMP_T::IGNORE_CASE ) > 0;
+                   } );
 
         for( int i = 0; i < (int) sort_buf.size(); ++i )
             sort_buf[i]->m_IntrinsicRank = i;
@@ -77,12 +76,12 @@ void LIB_TREE_NODE::AssignIntrinsicRanks( const std::vector<wxString>& aShownCol
 void LIB_TREE_NODE::SortNodes( bool aUseScores )
 {
     std::sort( m_Children.begin(), m_Children.end(),
-            [&]( std::unique_ptr<LIB_TREE_NODE>& a, std::unique_ptr<LIB_TREE_NODE>& b )
-            {
-                return Compare( *a, *b, aUseScores );
-            } );
+               [&]( std::unique_ptr<LIB_TREE_NODE>& a, std::unique_ptr<LIB_TREE_NODE>& b )
+               {
+                   return Compare( *a, *b, aUseScores );
+               } );
 
-    for( std::unique_ptr<LIB_TREE_NODE>& node: m_Children )
+    for( std::unique_ptr<LIB_TREE_NODE>& node : m_Children )
         node->SortNodes( aUseScores );
 }
 
@@ -153,7 +152,8 @@ LIB_TREE_NODE::LIB_TREE_NODE() :
         m_IsPower( false ),
         m_IsRecentlyUsedGroup( false ),
         m_IsAlreadyPlacedGroup( false )
-{}
+{
+}
 
 
 LIB_TREE_NODE_UNIT::LIB_TREE_NODE_UNIT( LIB_TREE_NODE* aParent, LIB_TREE_ITEM* aItem, int aUnit )
@@ -170,7 +170,7 @@ LIB_TREE_NODE_UNIT::LIB_TREE_NODE_UNIT( LIB_TREE_NODE* aParent, LIB_TREE_ITEM* a
 
 
 void LIB_TREE_NODE_UNIT::UpdateScore( const std::vector<std::unique_ptr<EDA_COMBINED_MATCHER>>& aMatchers,
-                                      std::function<bool( LIB_TREE_NODE& aNode )>* aFilter )
+                                      std::function<bool( LIB_TREE_NODE& aNode )>*              aFilter )
 {
     m_Score = 1;
     m_ExactMatch = false;
@@ -182,7 +182,7 @@ void LIB_TREE_NODE_UNIT::UpdateScore( const std::vector<std::unique_ptr<EDA_COMB
         m_ExactMatch = m_Parent->m_ExactMatch;
     }
 
-    if( aFilter && !(*aFilter)(*this) )
+    if( aFilter && !( *aFilter )( *this ) )
         m_Score = 0;
 }
 
@@ -245,7 +245,7 @@ void LIB_TREE_NODE_ITEM::Update( LIB_TREE_ITEM* aItem )
 
 
 void LIB_TREE_NODE_ITEM::UpdateScore( const std::vector<std::unique_ptr<EDA_COMBINED_MATCHER>>& aMatchers,
-                                      std::function<bool( LIB_TREE_NODE& aNode )>* aFilter )
+                                      std::function<bool( LIB_TREE_NODE& aNode )>*              aFilter )
 {
     m_Score = 1;
     m_ExactMatch = false;
@@ -266,10 +266,10 @@ void LIB_TREE_NODE_ITEM::UpdateScore( const std::vector<std::unique_ptr<EDA_COMB
         m_ExactMatch |= exact;
     }
 
-    if( aFilter && !(*aFilter)(*this) )
+    if( aFilter && !( *aFilter )( *this ) )
         m_Score = 0;
 
-    for( std::unique_ptr<LIB_TREE_NODE>& child: m_Children )
+    for( std::unique_ptr<LIB_TREE_NODE>& child : m_Children )
         child->UpdateScore( aMatchers, aFilter );
 }
 
@@ -296,7 +296,7 @@ LIB_TREE_NODE_ITEM& LIB_TREE_NODE_LIBRARY::AddItem( LIB_TREE_ITEM* aItem )
 
 
 void LIB_TREE_NODE_LIBRARY::UpdateScore( const std::vector<std::unique_ptr<EDA_COMBINED_MATCHER>>& aMatchers,
-                                         std::function<bool( LIB_TREE_NODE& aNode )>* aFilter )
+                                         std::function<bool( LIB_TREE_NODE& aNode )>*              aFilter )
 {
     if( m_Children.empty() )
     {
@@ -324,7 +324,7 @@ void LIB_TREE_NODE_LIBRARY::UpdateScore( const std::vector<std::unique_ptr<EDA_C
         m_Score = 0;
         m_ExactMatch = false;
 
-        for( std::unique_ptr<LIB_TREE_NODE>& child: m_Children )
+        for( std::unique_ptr<LIB_TREE_NODE>& child : m_Children )
         {
             child->UpdateScore( aMatchers, aFilter );
             m_Score = std::max( m_Score, child->m_Score );
@@ -372,9 +372,8 @@ void LIB_TREE_NODE_ROOT::Clear()
 
 
 void LIB_TREE_NODE_ROOT::UpdateScore( const std::vector<std::unique_ptr<EDA_COMBINED_MATCHER>>& aMatchers,
-                                      std::function<bool( LIB_TREE_NODE& aNode )>* aFilter )
+                                      std::function<bool( LIB_TREE_NODE& aNode )>*              aFilter )
 {
-    for( std::unique_ptr<LIB_TREE_NODE>& child: m_Children )
+    for( std::unique_ptr<LIB_TREE_NODE>& child : m_Children )
         child->UpdateScore( aMatchers, aFilter );
 }
-

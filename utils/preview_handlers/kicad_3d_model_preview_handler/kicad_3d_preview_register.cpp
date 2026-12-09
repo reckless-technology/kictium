@@ -94,8 +94,7 @@ HRESULT RegisterInprocServer( PCWSTR aPszModule, const CLSID& aClsid, PCWSTR aPs
             return HRESULT_FROM_WIN32( mergedResult );
 
         wchar_t registeredModule[MAX_PATH];
-        HRESULT readResult =
-                GetPerUserClassValue( szSubkey, nullptr, registeredModule, sizeof( registeredModule ) );
+        HRESULT readResult = GetPerUserClassValue( szSubkey, nullptr, registeredModule, sizeof( registeredModule ) );
 
         if( SUCCEEDED( readResult ) && _wcsicmp( registeredModule, aPszModule ) != 0 )
             return HRESULT_FROM_WIN32( ERROR_ALREADY_EXISTS );
@@ -130,8 +129,8 @@ HRESULT RegisterInprocServer( PCWSTR aPszModule, const CLSID& aClsid, PCWSTR aPs
 
                 if( SUCCEEDED( hr ) )
                 {
-                    DWORD versionHandle = 0;
-                    DWORD versionSize = GetFileVersionInfoSizeW( aPszModule, &versionHandle );
+                    DWORD             versionHandle = 0;
+                    DWORD             versionSize = GetFileVersionInfoSizeW( aPszModule, &versionHandle );
                     std::vector<BYTE> versionData( versionSize );
                     VS_FIXEDFILEINFO* versionInfo = nullptr;
                     UINT              infoSize = 0;
@@ -142,11 +141,10 @@ HRESULT RegisterInprocServer( PCWSTR aPszModule, const CLSID& aClsid, PCWSTR aPs
                         && versionInfo )
                     {
                         wchar_t version[64];
-                        hr = StringCchPrintfW( version, ARRAYSIZE( version ), L"%u.%u.%u.%u",
-                                               HIWORD( versionInfo->dwFileVersionMS ),
-                                               LOWORD( versionInfo->dwFileVersionMS ),
-                                               HIWORD( versionInfo->dwFileVersionLS ),
-                                               LOWORD( versionInfo->dwFileVersionLS ) );
+                        hr = StringCchPrintfW(
+                                version, ARRAYSIZE( version ), L"%u.%u.%u.%u", HIWORD( versionInfo->dwFileVersionMS ),
+                                LOWORD( versionInfo->dwFileVersionMS ), HIWORD( versionInfo->dwFileVersionLS ),
+                                LOWORD( versionInfo->dwFileVersionLS ) );
 
                         if( SUCCEEDED( hr ) )
                             hr = SetPerUserClassValue( szSubkey, L"KictiumHandlerVersion", version );
@@ -169,7 +167,7 @@ HRESULT RegisterInprocServer( PCWSTR aPszModule, const CLSID& aClsid, PCWSTR aPs
         if( SUCCEEDED( hr ) )
         {
             hr = SetPerUserClassValue( szSubkey, L"DllSurrogate", L"%SystemRoot%\\system32\\prevhost.exe",
-                                             REG_EXPAND_SZ );
+                                       REG_EXPAND_SZ );
         }
     }
 
@@ -249,12 +247,12 @@ HRESULT RegisterShellExtPreviewHandler( PCWSTR aPszFileTypes[], size_t aPszFileT
 
     for( size_t i = 0; i < aPszFileTypesCount; ++i )
     {
-        std::wstring mergedKey = std::wstring( aPszFileTypes[i] )
-                                 + L"\\shellex\\{8895b1c6-b41f-4c1c-a562-0d564250836f}";
+        std::wstring mergedKey =
+                std::wstring( aPszFileTypes[i] ) + L"\\shellex\\{8895b1c6-b41f-4c1c-a562-0d564250836f}";
         wchar_t mergedClsid[MAX_PATH];
         DWORD   mergedSize = sizeof( mergedClsid );
-        LONG mergedResult = RegGetValueW( HKEY_CLASSES_ROOT, mergedKey.c_str(), nullptr, RRF_RT_REG_SZ, nullptr,
-                                          mergedClsid, &mergedSize );
+        LONG    mergedResult = RegGetValueW( HKEY_CLASSES_ROOT, mergedKey.c_str(), nullptr, RRF_RT_REG_SZ, nullptr,
+                                             mergedClsid, &mergedSize );
 
         if( mergedResult == ERROR_SUCCESS && _wcsicmp( mergedClsid, szCLSID ) != 0 )
             return HRESULT_FROM_WIN32( ERROR_ALREADY_EXISTS );
@@ -300,9 +298,8 @@ HRESULT RegisterShellExtPreviewHandler( PCWSTR aPszFileTypes[], size_t aPszFileT
 
         if( SUCCEEDED( hr ) )
         {
-            DWORD cbData = ( aPszDescription == NULL )
-                                   ? 0
-                                   : ( lstrlenW( aPszDescription ) + 1 ) * sizeof( *aPszDescription );
+            DWORD cbData =
+                    ( aPszDescription == NULL ) ? 0 : ( lstrlenW( aPszDescription ) + 1 ) * sizeof( *aPszDescription );
             hr = HRESULT_FROM_WIN32( RegSetValueExW( hKey, szCLSID, 0, REG_SZ,
                                                      reinterpret_cast<const BYTE*>( aPszDescription ), cbData ) );
 

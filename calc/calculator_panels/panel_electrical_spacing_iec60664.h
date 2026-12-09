@@ -29,9 +29,8 @@ class PANEL_ELECTRICAL_SPACING_IEC60664 : public PANEL_ELECTRICAL_SPACING_IEC606
 {
 public:
     PANEL_ELECTRICAL_SPACING_IEC60664( wxWindow* parent, wxWindowID id = wxID_ANY,
-                              const wxPoint& pos = wxDefaultPosition,
-                              const wxSize& size = wxDefaultSize,
-                              long style = wxTAB_TRAVERSAL, const wxString& name = wxEmptyString );
+                                       const wxPoint& pos = wxDefaultPosition, const wxSize& size = wxDefaultSize,
+                                       long style = wxTAB_TRAVERSAL, const wxString& name = wxEmptyString );
     ~PANEL_ELECTRICAL_SPACING_IEC60664();
 
     void UpdateTransientImpulse( wxCommandEvent& event ) override;

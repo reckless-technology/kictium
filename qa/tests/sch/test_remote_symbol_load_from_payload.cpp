@@ -40,8 +40,7 @@ namespace
 // LoadSymbol only reads, so the library is used in place from qa/data
 wxString symbolLibPath()
 {
-    return wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir() )
-           + wxS( "remote_symbol_lib.kicad_sym" );
+    return wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir() ) + wxS( "remote_symbol_lib.kicad_sym" );
 }
 } // namespace
 
@@ -51,7 +50,7 @@ BOOST_AUTO_TEST_SUITE( RemoteSymbolLoadFromPayload )
 
 BOOST_AUTO_TEST_CASE( CopiedSymbolSurvivesPluginDestruction )
 {
-    const wxString libPath = symbolLibPath();
+    const wxString              libPath = symbolLibPath();
     std::unique_ptr<LIB_SYMBOL> symbol;
 
     {

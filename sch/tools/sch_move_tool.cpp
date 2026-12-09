@@ -72,12 +72,9 @@ static bool isGraphicItemForDrop( const SCH_ITEM* aItem )
     case SCH_SHAPE_T:
     case SCH_BITMAP_T:
     case SCH_TEXT_T:
-    case SCH_TEXTBOX_T:
-        return true;
-    case SCH_LINE_T:
-        return static_cast<const SCH_LINE*>( aItem )->IsGraphicLine();
-    default:
-        return false;
+    case SCH_TEXTBOX_T: return true;
+    case SCH_LINE_T: return static_cast<const SCH_LINE*>( aItem )->IsGraphicLine();
+    default: return false;
     }
 }
 
@@ -156,7 +153,7 @@ static void cloneWireConnection( SCH_LINE* aNewLine, SCH_ITEM* aSource, SCH_EDIT
     if( !sourceLine )
         return;
 
-    SCH_SHEET_PATH sheetPath = aFrame->GetCurrentSheet();
+    SCH_SHEET_PATH  sheetPath = aFrame->GetCurrentSheet();
     SCH_CONNECTION* sourceConnection = sourceLine->Connection( &sheetPath );
 
     if( !sourceConnection )
@@ -185,17 +182,16 @@ bool SCH_MOVE_TOOL::Init()
 {
     SCH_TOOL_BASE::Init();
 
-    auto moveCondition =
-            []( const SELECTION& aSel )
-            {
-                if( aSel.Empty() || SELECTION_CONDITIONS::OnlyTypes( { SCH_MARKER_T } )( aSel ) )
-                    return false;
+    auto moveCondition = []( const SELECTION& aSel )
+    {
+        if( aSel.Empty() || SELECTION_CONDITIONS::OnlyTypes( { SCH_MARKER_T } )( aSel ) )
+            return false;
 
-                if( SCH_LINE_WIRE_BUS_TOOL::IsDrawingLineWireOrBus( aSel ) )
-                    return false;
+        if( SCH_LINE_WIRE_BUS_TOOL::IsDrawingLineWireOrBus( aSel ) )
+            return false;
 
-                return true;
-            };
+        return true;
+    };
 
     // Add move actions to the selection tool menu
     //
@@ -244,24 +240,22 @@ void SCH_MOVE_TOOL::Reset( RESET_REASON aReason )
 }
 
 
-void SCH_MOVE_TOOL::orthoLineDrag( SCH_COMMIT* aCommit, SCH_LINE* line, const VECTOR2I& splitDelta,
-                                   int& xBendCount, int& yBendCount, const EE_GRID_HELPER& grid )
+void SCH_MOVE_TOOL::orthoLineDrag( SCH_COMMIT* aCommit, SCH_LINE* line, const VECTOR2I& splitDelta, int& xBendCount,
+                                   int& yBendCount, const EE_GRID_HELPER& grid )
 {
     // If the move is not the same angle as this move,  then we need to do something special with
     // the unselected end to maintain orthogonality. Either drag some connected line that is the
     // same angle as the move or add two lines to make a 90 degree connection
     if( !EDA_ANGLE( splitDelta ).IsParallelTo( line->Angle() ) || line->GetLength() == 0 )
     {
-        VECTOR2I unselectedEnd = line->HasFlag( STARTPOINT ) ? line->GetEndPoint()
-                                                             : line->GetStartPoint();
-        VECTOR2I selectedEnd = line->HasFlag( STARTPOINT ) ? line->GetStartPoint()
-                                                           : line->GetEndPoint();
+        VECTOR2I unselectedEnd = line->HasFlag( STARTPOINT ) ? line->GetEndPoint() : line->GetStartPoint();
+        VECTOR2I selectedEnd = line->HasFlag( STARTPOINT ) ? line->GetStartPoint() : line->GetEndPoint();
 
         // Look for pre-existing lines we can drag with us instead of creating new ones
         bool      foundAttachment = false;
-        bool      foundJunction   = false;
-        bool      foundPin        = false;
-        SCH_LINE* foundLine       = nullptr;
+        bool      foundJunction = false;
+        bool      foundPin = false;
+        SCH_LINE* foundLine = nullptr;
 
         for( EDA_ITEM* cItem : m_lineConnectionCache[line] )
         {
@@ -276,8 +270,7 @@ void SCH_MOVE_TOOL::orthoLineDrag( SCH_COMMIT* aCommit, SCH_LINE* line, const VE
                 SCH_LINE* cLine = static_cast<SCH_LINE*>( cItem );
 
                 // A matching angle on a non-zero-length line means lengthen/shorten will work
-                if( EDA_ANGLE( splitDelta ).IsParallelTo( cLine->Angle() )
-                        && cLine->GetLength() != 0 )
+                if( EDA_ANGLE( splitDelta ).IsParallelTo( cLine->Angle() ) && cLine->GetLength() != 0 )
                 {
                     foundLine = cLine;
                 }
@@ -290,13 +283,9 @@ void SCH_MOVE_TOOL::orthoLineDrag( SCH_COMMIT* aCommit, SCH_LINE* line, const VE
 
                 break;
             }
-            case SCH_JUNCTION_T:
-                foundJunction = true;
-                break;
+            case SCH_JUNCTION_T: foundJunction = true; break;
 
-            case SCH_PIN_T:
-                foundPin = true;
-                break;
+            case SCH_PIN_T: foundPin = true; break;
 
             case SCH_SHEET_T:
                 for( const auto& pair : m_specialCaseSheetPins )
@@ -310,8 +299,7 @@ void SCH_MOVE_TOOL::orthoLineDrag( SCH_COMMIT* aCommit, SCH_LINE* line, const VE
 
                 break;
 
-            default:
-                break;
+            default: break;
             }
         }
 
@@ -323,10 +311,8 @@ void SCH_MOVE_TOOL::orthoLineDrag( SCH_COMMIT* aCommit, SCH_LINE* line, const VE
         // Otherwise we should lengthen the new wire.
         bool preferOriginalLine = false;
 
-        if( foundLine
-                && foundLine->GetLength() == 0
-                && line->GetLength() == 0
-                && EDA_ANGLE( splitDelta ).IsParallelTo( line->GetStoredAngle() ) )
+        if( foundLine && foundLine->GetLength() == 0 && line->GetLength() == 0
+            && EDA_ANGLE( splitDelta ).IsParallelTo( line->GetStoredAngle() ) )
         {
             preferOriginalLine = true;
         }
@@ -383,7 +369,7 @@ void SCH_MOVE_TOOL::orthoLineDrag( SCH_COMMIT* aCommit, SCH_LINE* line, const VE
             SCH_LINE* bendLine = nullptr;
 
             if( m_lineConnectionCache.count( foundLine ) == 1
-                    && m_lineConnectionCache[foundLine][0]->Type() == SCH_LINE_T )
+                && m_lineConnectionCache[foundLine][0]->Type() == SCH_LINE_T )
             {
                 bendLine = static_cast<SCH_LINE*>( m_lineConnectionCache[foundLine][0] );
             }
@@ -393,9 +379,7 @@ void SCH_MOVE_TOOL::orthoLineDrag( SCH_COMMIT* aCommit, SCH_LINE* line, const VE
             //
             // bendLine is first added segment at the original attachment point, foundLine is the
             // orthogonal line between bendLine and this line
-            if( foundLine->HasFlag( IS_NEW )
-                    && foundLine->GetLength() == 0
-                    && bendLine && bendLine->HasFlag( IS_NEW ) )
+            if( foundLine->HasFlag( IS_NEW ) && foundLine->GetLength() == 0 && bendLine && bendLine->HasFlag( IS_NEW ) )
             {
                 if( line->HasFlag( STARTPOINT ) )
                     line->SetEndPoint( bendLine->GetEndPoint() );
@@ -461,10 +445,8 @@ void SCH_MOVE_TOOL::orthoLineDrag( SCH_COMMIT* aCommit, SCH_LINE* line, const VE
             unsigned int yMoveBit = splitDelta.y != 0;
             int          xLength = abs( unselectedEnd.x - selectedEnd.x );
             int          yLength = abs( unselectedEnd.y - selectedEnd.y );
-            int          xMove = ( xLength - ( xBendCount * lineGrid.x ) )
-                                    * sign( selectedEnd.x - unselectedEnd.x );
-            int          yMove = ( yLength - ( yBendCount * lineGrid.y ) )
-                                    * sign( selectedEnd.y - unselectedEnd.y );
+            int          xMove = ( xLength - ( xBendCount * lineGrid.x ) ) * sign( selectedEnd.x - unselectedEnd.x );
+            int          yMove = ( yLength - ( yBendCount * lineGrid.y ) ) * sign( selectedEnd.y - unselectedEnd.y );
 
             // Create a new wire ending at the unselected end, we'll move the new wire's start
             // point to the unselected end
@@ -492,13 +474,11 @@ void SCH_MOVE_TOOL::orthoLineDrag( SCH_COMMIT* aCommit, SCH_LINE* line, const VE
             // Ok move the unselected end of our item
             if( line->HasFlag( STARTPOINT ) )
             {
-                line->MoveEnd( VECTOR2I( splitDelta.x ? splitDelta.x : xMove,
-                                         splitDelta.y ? splitDelta.y : yMove ) );
+                line->MoveEnd( VECTOR2I( splitDelta.x ? splitDelta.x : xMove, splitDelta.y ? splitDelta.y : yMove ) );
             }
             else
             {
-                line->MoveStart( VECTOR2I( splitDelta.x ? splitDelta.x : xMove,
-                                           splitDelta.y ? splitDelta.y : yMove ) );
+                line->MoveStart( VECTOR2I( splitDelta.x ? splitDelta.x : xMove, splitDelta.y ? splitDelta.y : yMove ) );
             }
 
             // Update our cache of the connected items. First, attach our drag labels to the line
@@ -596,8 +576,8 @@ int SCH_MOVE_TOOL::Main( const TOOL_EVENT& aEvent )
         {
             switch( m_mode )
             {
-            case MOVE:  localCommit.Push( _( "Move" ) );       break;
-            case DRAG:  localCommit.Push( _( "Drag" ) );       break;
+            case MOVE: localCommit.Push( _( "Move" ) ); break;
+            case DRAG: localCommit.Push( _( "Drag" ) ); break;
             case BREAK: localCommit.Push( _( "Break Wire" ) ); break;
             case SLICE: localCommit.Push( _( "Slice Wire" ) ); break;
             }
@@ -664,7 +644,7 @@ void SCH_MOVE_TOOL::preprocessBreakOrSliceSelection( SCH_COMMIT* aCommit, const 
 
     for( SCH_LINE* line : lines )
     {
-        VECTOR2I  breakPos = useCursorForSingleLine ? cursorPos : line->GetMidPoint();
+        VECTOR2I breakPos = useCursorForSingleLine ? cursorPos : line->GetMidPoint();
 
         if( m_mode == BREAK && !m_breakPos )
             m_breakPos = breakPos;
@@ -721,21 +701,20 @@ bool SCH_MOVE_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, SCH_COMMIT* aComm
 
     std::unique_ptr<SCH_DRAG_NET_COLLISION_MONITOR> netCollisionMonitor;
 
-    auto refreshTraits =
-            [&]()
-            {
-                refreshSelectionTraits( selection, selectionHasSheetPins, selectionHasGraphicItems,
-                                        selectionHasNonGraphicItems, selectionIsGraphicsOnly );
-            };
+    auto refreshTraits = [&]()
+    {
+        refreshSelectionTraits( selection, selectionHasSheetPins, selectionHasGraphicItems, selectionHasNonGraphicItems,
+                                selectionIsGraphicsOnly );
+    };
 
     refreshTraits();
 
     const bool graphicsOnly = ADVANCED_CFG::GetCfg().m_ConnectivityEngine
-            && std::all_of( selection.begin(), selection.end(),
-                            []( EDA_ITEM* item )
-                            {
-                                return isGraphicItemForDrop( static_cast<SCH_ITEM*>( item ) );
-                            } );
+                              && std::all_of( selection.begin(), selection.end(),
+                                              []( EDA_ITEM* item )
+                                              {
+                                                  return isGraphicItemForDrop( static_cast<SCH_ITEM*>( item ) );
+                                              } );
 
     if( !selection.Empty() && !graphicsOnly )
     {
@@ -777,17 +756,22 @@ bool SCH_MOVE_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, SCH_COMMIT* aComm
     if( selection.Empty() )
         return false;
 
-    bool        restore_state = false;
-    TOOL_EVENT  copy = aEvent;
-    TOOL_EVENT* evt = &copy;
-    VECTOR2I    prevPos = controls->GetCursorPosition();
+    bool              restore_state = false;
+    TOOL_EVENT        copy = aEvent;
+    TOOL_EVENT*       evt = &copy;
+    VECTOR2I          prevPos = controls->GetCursorPosition();
     GRID_HELPER_GRIDS snapLayer = GRID_CURRENT;
-    SCH_SHEET*  hoverSheet = nullptr;
-    KICURSOR    currentCursor = KICURSOR::MOVING;
+    SCH_SHEET*        hoverSheet = nullptr;
+    KICURSOR          currentCursor = KICURSOR::MOVING;
     m_cursor = controls->GetCursorPosition();
 
     // Axis locking for arrow key movement
-    enum class AXIS_LOCK { NONE, HORIZONTAL, VERTICAL };
+    enum class AXIS_LOCK
+    {
+        NONE,
+        HORIZONTAL,
+        VERTICAL
+    };
     AXIS_LOCK axisLock = AXIS_LOCK::NONE;
     long      lastArrowKeyAction = 0;
 
@@ -795,9 +779,10 @@ bool SCH_MOVE_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, SCH_COMMIT* aComm
     do
     {
         wxLogTrace( traceSchMove, "doMoveSelection: event loop iteration, evt=%s, action=%s",
-                    evt->Category() == TC_MOUSE ? "MOUSE" :
-                    evt->Category() == TC_KEYBOARD ? "KEYBOARD" :
-                    evt->Category() == TC_COMMAND ? "COMMAND" : "OTHER",
+                    evt->Category() == TC_MOUSE      ? "MOUSE"
+                    : evt->Category() == TC_KEYBOARD ? "KEYBOARD"
+                    : evt->Category() == TC_COMMAND  ? "COMMAND"
+                                                     : "OTHER",
                     evt->Format().c_str() );
 
         m_frame->GetCanvas()->SetCurrentCursor( currentCursor );
@@ -819,12 +804,9 @@ bool SCH_MOVE_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, SCH_COMMIT* aComm
 
         lastCtrlDown = ctrlDown;
 
-        if( evt->IsAction( &SCH_ACTIONS::restartMove )
-                || evt->IsAction( &SCH_ACTIONS::move )
-                || evt->IsAction( &SCH_ACTIONS::drag )
-                || evt->IsMotion()
-                || evt->IsDrag( BUT_LEFT )
-                || evt->IsAction( &ACTIONS::refreshPreview ) )
+        if( evt->IsAction( &SCH_ACTIONS::restartMove ) || evt->IsAction( &SCH_ACTIONS::move )
+            || evt->IsAction( &SCH_ACTIONS::drag ) || evt->IsMotion() || evt->IsDrag( BUT_LEFT )
+            || evt->IsAction( &ACTIONS::refreshPreview ) )
         {
             refreshTraits();
 
@@ -848,10 +830,11 @@ bool SCH_MOVE_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, SCH_COMMIT* aComm
 
             // We need to bypass refreshPreview action here because it is triggered by the move, so we were
             // getting double-key events that toggled the axis locking if you pressed them in a certain order.
-            if( controls->GetSettings().m_lastKeyboardCursorPositionValid && !evt->IsAction( &ACTIONS::refreshPreview ) )
+            if( controls->GetSettings().m_lastKeyboardCursorPositionValid
+                && !evt->IsAction( &ACTIONS::refreshPreview ) )
             {
                 VECTOR2I keyboardPos( controls->GetSettings().m_lastKeyboardCursorPosition );
-                long action = controls->GetSettings().m_lastKeyboardCursorCommand;
+                long     action = controls->GetSettings().m_lastKeyboardCursorCommand;
 
                 grid.SetSnap( false );
                 m_cursor = grid.Align( keyboardPos, snapLayer );
@@ -862,8 +845,8 @@ bool SCH_MOVE_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, SCH_COMMIT* aComm
                     if( axisLock == AXIS_LOCK::HORIZONTAL )
                     {
                         // Check if opposite horizontal key pressed to unlock
-                        if( ( lastArrowKeyAction == ACTIONS::CURSOR_LEFT && action == ACTIONS::CURSOR_RIGHT ) ||
-                            ( lastArrowKeyAction == ACTIONS::CURSOR_RIGHT && action == ACTIONS::CURSOR_LEFT ) )
+                        if( ( lastArrowKeyAction == ACTIONS::CURSOR_LEFT && action == ACTIONS::CURSOR_RIGHT )
+                            || ( lastArrowKeyAction == ACTIONS::CURSOR_RIGHT && action == ACTIONS::CURSOR_LEFT ) )
                         {
                             axisLock = AXIS_LOCK::NONE;
                         }
@@ -879,8 +862,8 @@ bool SCH_MOVE_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, SCH_COMMIT* aComm
                     if( axisLock == AXIS_LOCK::VERTICAL )
                     {
                         // Check if opposite vertical key pressed to unlock
-                        if( ( lastArrowKeyAction == ACTIONS::CURSOR_UP && action == ACTIONS::CURSOR_DOWN ) ||
-                            ( lastArrowKeyAction == ACTIONS::CURSOR_DOWN && action == ACTIONS::CURSOR_UP ) )
+                        if( ( lastArrowKeyAction == ACTIONS::CURSOR_UP && action == ACTIONS::CURSOR_DOWN )
+                            || ( lastArrowKeyAction == ACTIONS::CURSOR_DOWN && action == ACTIONS::CURSOR_UP ) )
                         {
                             axisLock = AXIS_LOCK::NONE;
                         }
@@ -897,7 +880,7 @@ bool SCH_MOVE_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, SCH_COMMIT* aComm
             else
             {
                 m_cursor = grid.ResolveSnap( controls->GetCursorPosition( false ), snapLayer, selection, prevPos )
-                                .position;
+                                   .position;
             }
 
             if( axisLock == AXIS_LOCK::HORIZONTAL )
@@ -972,9 +955,7 @@ bool SCH_MOVE_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, SCH_COMMIT* aComm
         //------------------------------------------------------------------------
         // Handle cancel
         //
-        else if( evt->IsCancelInteractive()
-                 || evt->IsActivate()
-                 || evt->IsAction( &ACTIONS::undo ) )
+        else if( evt->IsCancelInteractive() || evt->IsActivate() || evt->IsAction( &ACTIONS::undo ) )
         {
             if( evt->IsCancelInteractive() )
             {
@@ -995,8 +976,8 @@ bool SCH_MOVE_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, SCH_COMMIT* aComm
 
                     switch( m_mode )
                     {
-                    case MOVE:  m_frame->ShowInfoBarMsg( _( "Press <ESC> to cancel move." ) );  break;
-                    case DRAG:  m_frame->ShowInfoBarMsg( _( "Press <ESC> to cancel drag." ) );  break;
+                    case MOVE: m_frame->ShowInfoBarMsg( _( "Press <ESC> to cancel move." ) ); break;
+                    case DRAG: m_frame->ShowInfoBarMsg( _( "Press <ESC> to cancel drag." ) ); break;
                     case BREAK: m_frame->ShowInfoBarMsg( _( "Press <ESC> to cancel break." ) ); break;
                     case SLICE: m_frame->ShowInfoBarMsg( _( "Press <ESC> to cancel slice." ) ); break;
                     }
@@ -1031,7 +1012,7 @@ bool SCH_MOVE_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, SCH_COMMIT* aComm
         else if( !handleMoveToolActions( evt, aCommit, selection ) )
         {
             wxLogTrace( traceSchMove, "doMoveSelection: handleMoveToolActions returned false, exiting" );
-            break;  // Exit if told to by handler
+            break; // Exit if told to by handler
         }
         //------------------------------------------------------------------------
         // Handle context menu
@@ -1043,9 +1024,7 @@ bool SCH_MOVE_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, SCH_COMMIT* aComm
         //------------------------------------------------------------------------
         // Handle drop
         //
-        else if( evt->IsMouseUp( BUT_LEFT )
-                || evt->IsClick( BUT_LEFT )
-                || evt->IsAction( &ACTIONS::cursorClick ) )
+        else if( evt->IsMouseUp( BUT_LEFT ) || evt->IsClick( BUT_LEFT ) || evt->IsAction( &ACTIONS::cursorClick ) )
         {
             if( m_mode != BREAK )
             {
@@ -1070,27 +1049,19 @@ bool SCH_MOVE_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, SCH_COMMIT* aComm
                 }
             }
         }
-        else if( evt->IsDblClick( BUT_LEFT )
-                || evt->IsAction( &ACTIONS::cursorDblClick ) )
+        else if( evt->IsDblClick( BUT_LEFT ) || evt->IsAction( &ACTIONS::cursorDblClick ) )
         {
             // Double click always finishes, even breaks
             break;
         }
         // Don't call SetPassEvent() for events we've handled - let them be consumed
-        else if( evt->IsAction( &SCH_ACTIONS::rotateCW )
-                 || evt->IsAction( &SCH_ACTIONS::rotateCCW )
-                 || evt->IsAction( &ACTIONS::increment )
-                 || evt->IsAction( &SCH_ACTIONS::toDLabel )
-                 || evt->IsAction( &SCH_ACTIONS::toGLabel )
-                 || evt->IsAction( &SCH_ACTIONS::toHLabel )
-                 || evt->IsAction( &SCH_ACTIONS::toLabel )
-                 || evt->IsAction( &SCH_ACTIONS::toText )
-                 || evt->IsAction( &SCH_ACTIONS::toTextBox )
-                 || evt->IsAction( &SCH_ACTIONS::highlightNet )
-                 || evt->IsAction( &SCH_ACTIONS::selectOnPCB )
-                 || evt->IsAction( &ACTIONS::duplicate )
-                 || evt->IsAction( &SCH_ACTIONS::repeatDrawItem )
-                 || evt->IsAction( &ACTIONS::redo ) )
+        else if( evt->IsAction( &SCH_ACTIONS::rotateCW ) || evt->IsAction( &SCH_ACTIONS::rotateCCW )
+                 || evt->IsAction( &ACTIONS::increment ) || evt->IsAction( &SCH_ACTIONS::toDLabel )
+                 || evt->IsAction( &SCH_ACTIONS::toGLabel ) || evt->IsAction( &SCH_ACTIONS::toHLabel )
+                 || evt->IsAction( &SCH_ACTIONS::toLabel ) || evt->IsAction( &SCH_ACTIONS::toText )
+                 || evt->IsAction( &SCH_ACTIONS::toTextBox ) || evt->IsAction( &SCH_ACTIONS::highlightNet )
+                 || evt->IsAction( &SCH_ACTIONS::selectOnPCB ) || evt->IsAction( &ACTIONS::duplicate )
+                 || evt->IsAction( &SCH_ACTIONS::repeatDrawItem ) || evt->IsAction( &ACTIONS::redo ) )
         {
             // Event was already handled by handleMoveToolActions, don't pass it on
             wxLogTrace( traceSchMove, "doMoveSelection: event handled, not passing" );
@@ -1192,8 +1163,7 @@ SCH_SELECTION& SCH_MOVE_TOOL::prepareSelection( bool& aUnselect )
 
 
 void SCH_MOVE_TOOL::refreshSelectionTraits( const SCH_SELECTION& aSelection, bool& aHasSheetPins,
-                                            bool& aHasGraphicItems, bool& aHasNonGraphicItems,
-                                            bool& aIsGraphicsOnly )
+                                            bool& aHasGraphicItems, bool& aHasNonGraphicItems, bool& aIsGraphicsOnly )
 {
     aHasSheetPins = false;
     aHasGraphicItems = false;
@@ -1232,7 +1202,7 @@ void SCH_MOVE_TOOL::setupItemsForDrag( SCH_SELECTION& aSelection, SCH_COMMIT* aC
 
     for( EDA_ITEM* edaItem : aSelection )
     {
-        SCH_ITEM* item = static_cast<SCH_ITEM*>( edaItem );
+        SCH_ITEM*             item = static_cast<SCH_ITEM*>( edaItem );
         std::vector<VECTOR2I> connections;
 
         switch( item->Type() )
@@ -1240,16 +1210,11 @@ void SCH_MOVE_TOOL::setupItemsForDrag( SCH_SELECTION& aSelection, SCH_COMMIT* aC
         case SCH_LABEL_T:
         case SCH_HIER_LABEL_T:
         case SCH_GLOBAL_LABEL_T:
-        case SCH_DIRECTIVE_LABEL_T:
-            stageTwo.emplace_back( item );
-            break;
+        case SCH_DIRECTIVE_LABEL_T: stageTwo.emplace_back( item ); break;
 
-        case SCH_LINE_T:
-            static_cast<SCH_LINE*>( item )->GetSelectedPoints( connections );
-            break;
+        case SCH_LINE_T: static_cast<SCH_LINE*>( item )->GetSelectedPoints( connections ); break;
 
-        default:
-            connections = item->GetConnectionPoints();
+        default: connections = item->GetConnectionPoints();
         }
 
         for( const VECTOR2I& point : connections )
@@ -1531,7 +1496,7 @@ SCH_SHEET* SCH_MOVE_TOOL::findTargetSheet( const SCH_SELECTION& aSelection, cons
     SCH_SHEET* sheet = dynamic_cast<SCH_SHEET*>( m_frame->GetScreen()->GetItem( aCursorPos, 0, SCH_SHEET_T ) );
 
     if( sheet && ( sheet->IsSelected() || sheet->HasFlag( IS_MOVING ) ) )
-        sheet = nullptr;  // Never target a selected sheet
+        sheet = nullptr; // Never target a selected sheet
 
     if( !sheet )
     {
@@ -1546,8 +1511,7 @@ SCH_SHEET* SCH_MOVE_TOOL::findTargetSheet( const SCH_SELECTION& aSelection, cons
 
         if( selBBox.GetWidth() > 0 && selBBox.GetHeight() > 0 )
         {
-            VECTOR2I selCenter( selBBox.GetX() + selBBox.GetWidth() / 2,
-                                selBBox.GetY() + selBBox.GetHeight() / 2 );
+            VECTOR2I selCenter( selBBox.GetX() + selBBox.GetWidth() / 2, selBBox.GetY() + selBBox.GetHeight() / 2 );
 
             // Find first non-selected sheet whose body fully contains the selection or at
             // least contains its center point
@@ -1639,12 +1603,11 @@ bool SCH_MOVE_TOOL::dropWouldRecurse( const SCH_SELECTION& aSelection, const SCH
 }
 
 
-void SCH_MOVE_TOOL::performItemMove( SCH_SELECTION& aSelection, const VECTOR2I& aDelta,
-                                     SCH_COMMIT* aCommit, int& aXBendCount, int& aYBendCount,
-                                     const EE_GRID_HELPER& aGrid )
+void SCH_MOVE_TOOL::performItemMove( SCH_SELECTION& aSelection, const VECTOR2I& aDelta, SCH_COMMIT* aCommit,
+                                     int& aXBendCount, int& aYBendCount, const EE_GRID_HELPER& aGrid )
 {
-    wxLogTrace( traceSchMove, "performItemMove: delta=(%d,%d), moveOffset=(%d,%d), selection size=%u",
-                aDelta.x, aDelta.y, m_moveOffset.x, m_moveOffset.y, aSelection.GetSize() );
+    wxLogTrace( traceSchMove, "performItemMove: delta=(%d,%d), moveOffset=(%d,%d), selection size=%u", aDelta.x,
+                aDelta.y, m_moveOffset.x, m_moveOffset.y, aSelection.GetSize() );
 
     // We need to check if the movement will change the net offset direction on the X and Y
     // axes. This is because we remerge added bend lines in realtime, and we also account for
@@ -1681,8 +1644,7 @@ void SCH_MOVE_TOOL::performItemMove( SCH_SELECTION& aSelection, const VECTOR2I& 
         if( splitDelta == VECTOR2I( 0, 0 ) )
             continue;
 
-        for( EDA_ITEM* item : aSelection.GetItemsSortedByTypeAndXY( ( aDelta.x >= 0 ),
-                                                                    ( aDelta.y >= 0 ) ) )
+        for( EDA_ITEM* item : aSelection.GetItemsSortedByTypeAndXY( ( aDelta.x >= 0 ), ( aDelta.y >= 0 ) ) )
         {
             // Don't double move pins, fields, etc.
             if( item->GetParent() && item->GetParent()->IsSelected() )
@@ -1738,10 +1700,8 @@ void SCH_MOVE_TOOL::performItemMove( SCH_SELECTION& aSelection, const VECTOR2I& 
                 VECTOR2I start = info.attachedLine->GetStartPoint();
                 VECTOR2I end = info.attachedLine->GetEndPoint();
 
-                if( info.attachedLine->GetLength() > 0
-                    && info.attachedLine->HitTest( info.originalLabelPos, 1 )
-                    && info.originalLabelPos != start
-                    && info.originalLabelPos != end )
+                if( info.attachedLine->GetLength() > 0 && info.attachedLine->HitTest( info.originalLabelPos, 1 )
+                    && info.originalLabelPos != start && info.originalLabelPos != end )
                 {
                     info.trackMovingEnd = false;
                     label->SetPosition( info.originalLabelPos );
@@ -1877,19 +1837,17 @@ void SCH_MOVE_TOOL::spreadMovingSheetPinGroups( const SCH_SELECTION& aSelection 
 
 
 bool SCH_MOVE_TOOL::handleMoveToolActions( const TOOL_EVENT* aEvent, SCH_COMMIT* aCommit,
-                                            const SCH_SELECTION& aSelection )
+                                           const SCH_SELECTION& aSelection )
 {
-    wxLogTrace( traceSchMove, "handleMoveToolActions: received event, action=%s",
-                aEvent->Format().c_str() );
+    wxLogTrace( traceSchMove, "handleMoveToolActions: received event, action=%s", aEvent->Format().c_str() );
 
     if( aEvent->IsAction( &ACTIONS::doDelete ) )
     {
         wxLogTrace( traceSchMove, "handleMoveToolActions: doDelete, exiting move" );
         const_cast<TOOL_EVENT*>( aEvent )->SetPassEvent();
-        return false;  // Exit on delete; there will no longer be anything to drag
+        return false; // Exit on delete; there will no longer be anything to drag
     }
-    else if( aEvent->IsAction( &ACTIONS::duplicate )
-             || aEvent->IsAction( &SCH_ACTIONS::repeatDrawItem )
+    else if( aEvent->IsAction( &ACTIONS::duplicate ) || aEvent->IsAction( &SCH_ACTIONS::repeatDrawItem )
              || aEvent->IsAction( &ACTIONS::redo ) )
     {
         wxBell();
@@ -1966,7 +1924,7 @@ bool SCH_MOVE_TOOL::handleMoveToolActions( const TOOL_EVENT* aEvent, SCH_COMMIT*
             && *aEvent->GetCommandId() <= ID_POPUP_SCH_SELECT_UNIT_END )
         {
             SCH_SYMBOL* symbol = dynamic_cast<SCH_SYMBOL*>( m_selectionTool->GetSelection().Front() );
-            int unit = *aEvent->GetCommandId() - ID_POPUP_SCH_SELECT_UNIT;
+            int         unit = *aEvent->GetCommandId() - ID_POPUP_SCH_SELECT_UNIT;
 
             if( symbol )
             {
@@ -1978,7 +1936,7 @@ bool SCH_MOVE_TOOL::handleMoveToolActions( const TOOL_EVENT* aEvent, SCH_COMMIT*
                  && *aEvent->GetCommandId() <= ID_POPUP_SCH_SELECT_BODY_STYLE_END )
         {
             SCH_SYMBOL* symbol = dynamic_cast<SCH_SYMBOL*>( m_selectionTool->GetSelection().Front() );
-            int bodyStyle = ( *aEvent->GetCommandId() - ID_POPUP_SCH_SELECT_BODY_STYLE ) + 1;
+            int         bodyStyle = ( *aEvent->GetCommandId() - ID_POPUP_SCH_SELECT_BODY_STYLE ) + 1;
 
             if( symbol && symbol->GetBodyStyle() != bodyStyle )
             {
@@ -1987,24 +1945,22 @@ bool SCH_MOVE_TOOL::handleMoveToolActions( const TOOL_EVENT* aEvent, SCH_COMMIT*
             }
         }
     }
-    else if( aEvent->IsAction( &SCH_ACTIONS::highlightNet )
-             || aEvent->IsAction( &SCH_ACTIONS::selectOnPCB ) )
+    else if( aEvent->IsAction( &SCH_ACTIONS::highlightNet ) || aEvent->IsAction( &SCH_ACTIONS::selectOnPCB ) )
     {
         // These don't make any sense during a move. Eat them.
     }
     else
     {
-        return true;  // Continue processing
+        return true; // Continue processing
     }
 
-    return true;  // Continue processing
+    return true; // Continue processing
 }
 
 
 void SCH_MOVE_TOOL::updateStoredPositions( const SCH_SELECTION& aSelection )
 {
-    wxLogTrace( traceSchMove, "updateStoredPositions: start, selection size=%u",
-                aSelection.GetSize() );
+    wxLogTrace( traceSchMove, "updateStoredPositions: start, selection size=%u", aSelection.GetSize() );
 
     // After transformations like rotation during a move, we need to update the stored
     // positions that moveItem() uses, particularly for sheet pins which rely on them
@@ -2031,8 +1987,8 @@ void SCH_MOVE_TOOL::updateStoredPositions( const SCH_SELECTION& aSelection )
                 m_sheetPinDragArc[pin] = sheetBorderArc( pin->GetParent(), pin->GetSide(), pin->GetPosition() );
         }
 
-        wxLogTrace( traceSchMove, "  item[%d] type=%d: stored pos updated (%d,%d) -> (%d,%d)",
-                    itemCount++, (int) schItem->Type(), oldPos.x, oldPos.y, newPos.x, newPos.y );
+        wxLogTrace( traceSchMove, "  item[%d] type=%d: stored pos updated (%d,%d) -> (%d,%d)", itemCount++,
+                    (int) schItem->Type(), oldPos.x, oldPos.y, newPos.x, newPos.y );
 
         // Also update stored positions for sheet pins
         if( schItem->Type() == SCH_SHEET_T )
@@ -2043,8 +1999,8 @@ void SCH_MOVE_TOOL::updateStoredPositions( const SCH_SELECTION& aSelection )
                 VECTOR2I pinOldPos = pin->GetStoredPos();
                 VECTOR2I pinNewPos = pin->GetPosition();
                 pin->SetStoredPos( pinNewPos );
-                wxLogTrace( traceSchMove, "    sheet pin: stored pos updated (%d,%d) -> (%d,%d)",
-                            pinOldPos.x, pinOldPos.y, pinNewPos.x, pinNewPos.y );
+                wxLogTrace( traceSchMove, "    sheet pin: stored pos updated (%d,%d) -> (%d,%d)", pinOldPos.x,
+                            pinOldPos.y, pinNewPos.x, pinNewPos.y );
             }
         }
     }
@@ -2210,16 +2166,15 @@ void SCH_MOVE_TOOL::finalizeMoveOperation( SCH_SELECTION& aSelection, SCH_COMMIT
 
     // Mirror the IS_MOVING flag propagation done at the start of the move so that child items
     // (e.g. label fields, symbol pins/fields) don't keep their edit flags after the move ends.
-    auto clearChildEditFlags =
-            []( SCH_ITEM* aItem )
-            {
-                aItem->RunOnChildren(
-                        []( SCH_ITEM* aChild )
-                        {
-                            aChild->ClearEditFlags();
-                        },
-                        RECURSE_MODE::RECURSE );
-            };
+    auto clearChildEditFlags = []( SCH_ITEM* aItem )
+    {
+        aItem->RunOnChildren(
+                []( SCH_ITEM* aChild )
+                {
+                    aChild->ClearEditFlags();
+                },
+                RECURSE_MODE::RECURSE );
+    };
 
     for( EDA_ITEM* item : m_frame->GetScreen()->Items() )
     {
@@ -2245,12 +2200,11 @@ void SCH_MOVE_TOOL::finalizeMoveOperation( SCH_SELECTION& aSelection, SCH_COMMIT
     if( aUnselect )
         m_toolMgr->RunAction( ACTIONS::selectionClear );
     else
-        m_selectionTool->RebuildSelection();  // Schematic cleanup might have merged lines, etc.
+        m_selectionTool->RebuildSelection(); // Schematic cleanup might have merged lines, etc.
 }
 
 
-void SCH_MOVE_TOOL::moveSelectionToSheet( SCH_SELECTION& aSelection, SCH_SHEET* aTargetSheet,
-                                          SCH_COMMIT* aCommit )
+void SCH_MOVE_TOOL::moveSelectionToSheet( SCH_SELECTION& aSelection, SCH_SHEET* aTargetSheet, SCH_COMMIT* aCommit )
 {
     SCH_SCREEN* destScreen = aTargetSheet->GetScreen();
     SCH_SCREEN* srcScreen = m_frame->GetScreen();
@@ -2261,7 +2215,7 @@ void SCH_MOVE_TOOL::moveSelectionToSheet( SCH_SELECTION& aSelection, SCH_SHEET* 
         bbox.Merge( static_cast<SCH_ITEM*>( item )->GetBoundingBox() );
 
     VECTOR2I offset = VECTOR2I( 0, 0 ) - bbox.GetPosition();
-    int      step   = schIUScale.MilsToIU( 50 );
+    int      step = schIUScale.MilsToIU( 50 );
     bool     overlap = false;
 
     do
@@ -2310,34 +2264,33 @@ void SCH_MOVE_TOOL::trimDanglingLines( SCH_COMMIT* aCommit )
 
     std::set<SCH_ITEM*> danglers;
 
-    std::function<void( SCH_ITEM* )> changeHandler =
-            [&]( SCH_ITEM* aChangedItem ) -> void
-            {
-                m_toolMgr->GetView()->Update( aChangedItem, KIGFX::REPAINT );
+    std::function<void( SCH_ITEM* )> changeHandler = [&]( SCH_ITEM* aChangedItem ) -> void
+    {
+        m_toolMgr->GetView()->Update( aChangedItem, KIGFX::REPAINT );
 
-                if( aChangedItem->IsSelected() )
-                    return;
+        if( aChangedItem->IsSelected() )
+            return;
 
-                SCH_LINE* line = dynamic_cast<SCH_LINE*>( aChangedItem );
+        SCH_LINE* line = dynamic_cast<SCH_LINE*>( aChangedItem );
 
-                if( !line )
-                    return;
+        if( !line )
+            return;
 
-                // Split segments that are dangling get trimmed back since they extend
-                // past the break point.
-                if( line->HasFlag( IS_BROKEN ) && line->IsDangling() )
-                {
-                    danglers.insert( aChangedItem );
-                }
-                // Drag wires that are completely disconnected (both ends dangling) are
-                // stubs that should be removed. Wires with only one connected end are
-                // still providing connectivity and must be preserved.
-                else if( line->HasFlag( IS_NEW ) && !line->HasFlag( IS_BROKEN )
-                         && line->IsStartDangling() && line->IsEndDangling() )
-                {
-                    danglers.insert( aChangedItem );
-                }
-            };
+        // Split segments that are dangling get trimmed back since they extend
+        // past the break point.
+        if( line->HasFlag( IS_BROKEN ) && line->IsDangling() )
+        {
+            danglers.insert( aChangedItem );
+        }
+        // Drag wires that are completely disconnected (both ends dangling) are
+        // stubs that should be removed. Wires with only one connected end are
+        // still providing connectivity and must be preserved.
+        else if( line->HasFlag( IS_NEW ) && !line->HasFlag( IS_BROKEN ) && line->IsStartDangling()
+                 && line->IsEndDangling() )
+        {
+            danglers.insert( aChangedItem );
+        }
+    };
 
     m_frame->GetScreen()->TestDanglingEnds( nullptr, &changeHandler );
 
@@ -2356,7 +2309,7 @@ void SCH_MOVE_TOOL::getConnectedItems( SCH_ITEM* aOriginalItem, const VECTOR2I& 
     EE_RTREE&         items = m_frame->GetScreen()->Items();
     EE_RTREE::EE_TYPE itemsOverlapping = items.Overlapping( aOriginalItem->GetBoundingBox() );
     SCH_ITEM*         foundJunction = nullptr;
-    SCH_ITEM*         foundSymbol   = nullptr;
+    SCH_ITEM*         foundSymbol = nullptr;
 
     // If you're connected to a junction, you're only connected to the junction.
     //
@@ -2482,8 +2435,7 @@ void SCH_MOVE_TOOL::getConnectedItems( SCH_ITEM* aOriginalItem, const VECTOR2I& 
 
             break;
 
-        default:
-            break;
+        default: break;
         }
     }
 }
@@ -2508,71 +2460,69 @@ void SCH_MOVE_TOOL::getConnectedDragItems( SCH_COMMIT* aCommit, SCH_ITEM* aSelec
             connectableCandidates.insert( item );
     }
 
-    auto makeNewWire =
-            [this]( SCH_COMMIT* commit, SCH_ITEM* fixed, SCH_ITEM* selected, const VECTOR2I& start,
-                    const VECTOR2I& end )
-            {
-                SCH_LINE* newWire;
-                bool      isBusLabel = false;
+    auto makeNewWire = [this]( SCH_COMMIT* commit, SCH_ITEM* fixed, SCH_ITEM* selected, const VECTOR2I& start,
+                               const VECTOR2I& end )
+    {
+        SCH_LINE* newWire;
+        bool      isBusLabel = false;
 
-                if( SCH_LABEL_BASE* label = dynamic_cast<SCH_LABEL_BASE*>( fixed ) )
-                    isBusLabel |= SCH_CONNECTION::IsBusLabel( label->GetText() );
+        if( SCH_LABEL_BASE* label = dynamic_cast<SCH_LABEL_BASE*>( fixed ) )
+            isBusLabel |= SCH_CONNECTION::IsBusLabel( label->GetText() );
 
-                if( SCH_LABEL_BASE* label = dynamic_cast<SCH_LABEL_BASE*>( selected ) )
-                    isBusLabel |= SCH_CONNECTION::IsBusLabel( label->GetText() );
+        if( SCH_LABEL_BASE* label = dynamic_cast<SCH_LABEL_BASE*>( selected ) )
+            isBusLabel |= SCH_CONNECTION::IsBusLabel( label->GetText() );
 
-                // Add a new newWire between the fixed item and the selected item so the selected
-                // item can be dragged.
-                if( fixed->GetLayer() == LAYER_BUS_JUNCTION || fixed->GetLayer() == LAYER_BUS
-                    || selected->GetLayer() == LAYER_BUS || isBusLabel )
-                {
-                    newWire = new SCH_LINE( start, LAYER_BUS );
-                }
-                else
-                {
-                    newWire = new SCH_LINE( start, LAYER_WIRE );
-                }
+        // Add a new newWire between the fixed item and the selected item so the selected
+        // item can be dragged.
+        if( fixed->GetLayer() == LAYER_BUS_JUNCTION || fixed->GetLayer() == LAYER_BUS
+            || selected->GetLayer() == LAYER_BUS || isBusLabel )
+        {
+            newWire = new SCH_LINE( start, LAYER_BUS );
+        }
+        else
+        {
+            newWire = new SCH_LINE( start, LAYER_WIRE );
+        }
 
-                newWire->SetFlags( IS_NEW );
-                newWire->SetConnectivityDirty( true );
+        newWire->SetFlags( IS_NEW );
+        newWire->SetConnectivityDirty( true );
 
-                SCH_LINE* selectedLine = dynamic_cast<SCH_LINE*>( selected );
-                SCH_LINE* fixedLine = dynamic_cast<SCH_LINE*>( fixed );
+        SCH_LINE* selectedLine = dynamic_cast<SCH_LINE*>( selected );
+        SCH_LINE* fixedLine = dynamic_cast<SCH_LINE*>( fixed );
 
-                if( selectedLine )
-                {
-                    newWire->SetLastResolvedState( selected );
-                    cloneWireConnection( newWire, selectedLine, m_frame );
-                }
-                else if( fixedLine )
-                {
-                    newWire->SetLastResolvedState( fixed );
-                    cloneWireConnection( newWire, fixedLine, m_frame );
-                }
+        if( selectedLine )
+        {
+            newWire->SetLastResolvedState( selected );
+            cloneWireConnection( newWire, selectedLine, m_frame );
+        }
+        else if( fixedLine )
+        {
+            newWire->SetLastResolvedState( fixed );
+            cloneWireConnection( newWire, fixedLine, m_frame );
+        }
 
-                newWire->SetEndPoint( end );
-                m_frame->AddToScreen( newWire, m_frame->GetScreen() );
-                commit->Added( newWire, m_frame->GetScreen() );
+        newWire->SetEndPoint( end );
+        m_frame->AddToScreen( newWire, m_frame->GetScreen() );
+        commit->Added( newWire, m_frame->GetScreen() );
 
-                return newWire;
-            };
+        return newWire;
+    };
 
-    auto makeNewJunction =
-            [this]( SCH_COMMIT* commit, SCH_LINE* line, const VECTOR2I& pt )
-            {
-                SCH_JUNCTION* junction = new SCH_JUNCTION( pt );
-                junction->SetFlags( IS_NEW );
-                junction->SetConnectivityDirty( true );
-                junction->SetLastResolvedState( line );
+    auto makeNewJunction = [this]( SCH_COMMIT* commit, SCH_LINE* line, const VECTOR2I& pt )
+    {
+        SCH_JUNCTION* junction = new SCH_JUNCTION( pt );
+        junction->SetFlags( IS_NEW );
+        junction->SetConnectivityDirty( true );
+        junction->SetLastResolvedState( line );
 
-                if( line->IsBus() )
-                    junction->SetLayer( LAYER_BUS_JUNCTION );
+        if( line->IsBus() )
+            junction->SetLayer( LAYER_BUS_JUNCTION );
 
-                m_frame->AddToScreen( junction, m_frame->GetScreen() );
-                commit->Added( junction, m_frame->GetScreen() );
+        m_frame->AddToScreen( junction, m_frame->GetScreen() );
+        commit->Added( junction, m_frame->GetScreen() );
 
-                return junction;
-            };
+        return junction;
+    };
 
     for( SCH_ITEM* item : connectableCandidates )
     {
@@ -2587,9 +2537,7 @@ void SCH_MOVE_TOOL::getConnectedDragItems( SCH_COMMIT* aCommit, SCH_ITEM* aSelec
 
             for( SCH_SHEET_PIN* pin : sheet->GetPins() )
             {
-                if( !pin->IsSelected()
-                    && pin->GetPosition() == aPoint
-                    && pin->CanConnect( aSelectedItem ) )
+                if( !pin->IsSelected() && pin->GetPosition() == aPoint && pin->CanConnect( aSelectedItem ) )
                 {
                     itemsConnectable.push_back( pin );
                 }
@@ -2651,8 +2599,7 @@ void SCH_MOVE_TOOL::getConnectedDragItems( SCH_COMMIT* aCommit, SCH_ITEM* aSelec
                 if( !lineInSelectedGroup )
                     line->SetFlags( STARTPOINT );
 
-                if( line->HasFlag( SELECTED ) || line->HasFlag( SELECTED_BY_DRAG )
-                    || lineInSelectedGroup )
+                if( line->HasFlag( SELECTED ) || line->HasFlag( SELECTED_BY_DRAG ) || lineInSelectedGroup )
                 {
                     continue;
                 }
@@ -2667,8 +2614,7 @@ void SCH_MOVE_TOOL::getConnectedDragItems( SCH_COMMIT* aCommit, SCH_ITEM* aSelec
                 if( !lineInSelectedGroup )
                     line->SetFlags( ENDPOINT );
 
-                if( line->HasFlag( SELECTED ) || line->HasFlag( SELECTED_BY_DRAG )
-                    || lineInSelectedGroup )
+                if( line->HasFlag( SELECTED ) || line->HasFlag( SELECTED_BY_DRAG ) || lineInSelectedGroup )
                 {
                     continue;
                 }
@@ -2691,8 +2637,7 @@ void SCH_MOVE_TOOL::getConnectedDragItems( SCH_COMMIT* aCommit, SCH_ITEM* aSelec
                 case SCH_DIRECTIVE_LABEL_T:
                     // Only add a line if this line is unselected; if the label and line are both
                     // selected they'll move together
-                    if( line->HitTest( aPoint, 1 ) && !line->HasFlag( SELECTED )
-                        && !line->HasFlag( SELECTED_BY_DRAG ) )
+                    if( line->HitTest( aPoint, 1 ) && !line->HasFlag( SELECTED ) && !line->HasFlag( SELECTED_BY_DRAG ) )
                     {
                         newWire = makeNewWire( aCommit, line, aSelectedItem, aPoint, aPoint );
                         newWire->SetFlags( SELECTED_BY_DRAG | STARTPOINT );
@@ -2712,14 +2657,13 @@ void SCH_MOVE_TOOL::getConnectedDragItems( SCH_COMMIT* aCommit, SCH_ITEM* aSelec
                         }
                         else
                         {
-                            m_lineConnectionCache[ newWire ] = { line };
-                            m_lineConnectionCache[ line ] = { newWire };
+                            m_lineConnectionCache[newWire] = { line };
+                            m_lineConnectionCache[line] = { newWire };
                         }
                     }
                     break;
 
-                default:
-                    break;
+                default: break;
                 }
 
                 break;
@@ -2732,7 +2676,7 @@ void SCH_MOVE_TOOL::getConnectedDragItems( SCH_COMMIT* aCommit, SCH_ITEM* aSelec
                 SCH_LABEL_BASE* label = dynamic_cast<SCH_LABEL_BASE*>( item );
 
                 if( !label || label->IsSelected() )
-                    continue;   // These will be moved on their own because they're selected
+                    continue; // These will be moved on their own because they're selected
 
                 if( label->HasFlag( SELECTED_BY_DRAG ) )
                     continue;
@@ -2762,7 +2706,7 @@ void SCH_MOVE_TOOL::getConnectedDragItems( SCH_COMMIT* aCommit, SCH_ITEM* aSelec
                     if( pin->IsSelected() && aSelectedItem->Type() == SCH_LINE_T )
                     {
                         SCH_LINE* line = static_cast<SCH_LINE*>( aSelectedItem );
-                        m_specialCaseSheetPins[ pin ] = { line, line->GetStartPoint() == aPoint };
+                        m_specialCaseSheetPins[pin] = { line, line->GetStartPoint() == aPoint };
                     }
                     else if( !newWire )
                     {
@@ -2819,7 +2763,7 @@ void SCH_MOVE_TOOL::getConnectedDragItems( SCH_COMMIT* aCommit, SCH_ITEM* aSelec
 
                 if( line->HitTest( label->GetTextPos(), 1 ) )
                 {
-                    if(    ( !line->HasFlag( STARTPOINT ) && label->GetPosition() == line->GetStartPoint() )
+                    if( ( !line->HasFlag( STARTPOINT ) && label->GetPosition() == line->GetStartPoint() )
                         || ( !line->HasFlag( ENDPOINT ) && label->GetPosition() == line->GetEndPoint() ) )
                     {
                         //If we have a line selected at only one end, don't grab labels
@@ -2865,7 +2809,7 @@ void SCH_MOVE_TOOL::getConnectedDragItems( SCH_COMMIT* aCommit, SCH_ITEM* aSelec
             {
                 SCH_LINE* line = static_cast<SCH_LINE*>( aSelectedItem );
 
-                if(    ( !line->HasFlag( STARTPOINT ) && test->IsConnected( line->GetStartPoint() ) )
+                if( ( !line->HasFlag( STARTPOINT ) && test->IsConnected( line->GetStartPoint() ) )
                     || ( !line->HasFlag( ENDPOINT ) && test->IsConnected( line->GetEndPoint() ) ) )
                 {
                     // If we have a line selected at only one end, don't grab bus entries
@@ -2899,8 +2843,7 @@ void SCH_MOVE_TOOL::getConnectedDragItems( SCH_COMMIT* aCommit, SCH_ITEM* aSelec
 
             break;
 
-        default:
-            break;
+        default: break;
         }
     }
 }
@@ -2909,8 +2852,8 @@ void SCH_MOVE_TOOL::getConnectedDragItems( SCH_COMMIT* aCommit, SCH_ITEM* aSelec
 void SCH_MOVE_TOOL::moveItem( EDA_ITEM* aItem, const VECTOR2I& aDelta )
 {
     static int moveCallCount = 0;
-    wxLogTrace( traceSchMove, "moveItem[%d]: type=%d, delta=(%d,%d)",
-                ++moveCallCount, aItem->Type(), aDelta.x, aDelta.y );
+    wxLogTrace( traceSchMove, "moveItem[%d]: type=%d, delta=(%d,%d)", ++moveCallCount, aItem->Type(), aDelta.x,
+                aDelta.y );
 
     switch( aItem->Type() )
     {
@@ -2971,9 +2914,7 @@ void SCH_MOVE_TOOL::moveItem( EDA_ITEM* aItem, const VECTOR2I& aDelta )
         break;
     }
 
-    default:
-        static_cast<SCH_ITEM*>( aItem )->Move( aDelta );
-        break;
+    default: static_cast<SCH_ITEM*>( aItem )->Move( aDelta ); break;
     }
 
     aItem->SetFlags( IS_MOVING );
@@ -2982,29 +2923,28 @@ void SCH_MOVE_TOOL::moveItem( EDA_ITEM* aItem, const VECTOR2I& aDelta )
 
 int SCH_MOVE_TOOL::AlignToGrid( const TOOL_EVENT& aEvent [[maybe_unused]] )
 {
-    EE_GRID_HELPER    grid( m_toolMgr);
-    SCH_SELECTION&    selection = m_selectionTool->RequestSelection( SCH_COLLECTOR::MovableItems );
+    EE_GRID_HELPER grid( m_toolMgr );
+    SCH_SELECTION& selection = m_selectionTool->RequestSelection( SCH_COLLECTOR::MovableItems );
 
     m_selectionTool->FilterSelectionForLockedItems();
 
     GRID_HELPER_GRIDS selectionGrid = grid.GetSelectionGrid( selection );
     SCH_COMMIT        commit( m_toolMgr );
 
-    auto doMoveItem =
-            [&]( EDA_ITEM* item, const VECTOR2I& delta )
-            {
-                commit.Modify( item, m_frame->GetScreen(), RECURSE_MODE::RECURSE );
+    auto doMoveItem = [&]( EDA_ITEM* item, const VECTOR2I& delta )
+    {
+        commit.Modify( item, m_frame->GetScreen(), RECURSE_MODE::RECURSE );
 
-                // Ensure only one end is moved when calling moveItem
-                // i.e. we are in drag mode
-                MOVE_MODE tmpMode = m_mode;
-                m_mode = DRAG;
-                moveItem( item, delta );
-                m_mode = tmpMode;
+        // Ensure only one end is moved when calling moveItem
+        // i.e. we are in drag mode
+        MOVE_MODE tmpMode = m_mode;
+        m_mode = DRAG;
+        moveItem( item, delta );
+        m_mode = tmpMode;
 
-                item->ClearFlags( IS_MOVING );
-                updateItem( item, true );
-            };
+        item->ClearFlags( IS_MOVING );
+        updateItem( item, true );
+    };
 
     for( SCH_ITEM* it : m_frame->GetScreen()->Items() )
     {
@@ -3027,17 +2967,15 @@ int SCH_MOVE_TOOL::AlignToGrid( const TOOL_EVENT& aEvent [[maybe_unused]] )
 
     callbacks.m_doMoveItem = doMoveItem;
 
-    callbacks.m_getConnectedDragItems =
-            [&]( SCH_ITEM* aItem, const VECTOR2I& aPoint, EDA_ITEMS& aList )
-            {
-                getConnectedDragItems( &commit, aItem, aPoint, aList );
-            };
+    callbacks.m_getConnectedDragItems = [&]( SCH_ITEM* aItem, const VECTOR2I& aPoint, EDA_ITEMS& aList )
+    {
+        getConnectedDragItems( &commit, aItem, aPoint, aList );
+    };
 
-    callbacks.m_updateItem =
-            [&]( EDA_ITEM* aItem )
-            {
-                updateItem( aItem, true );
-            };
+    callbacks.m_updateItem = [&]( EDA_ITEM* aItem )
+    {
+        updateItem( aItem, true );
+    };
 
     recordRedundantJunctions( selection );
 
@@ -3129,11 +3067,11 @@ void SCH_MOVE_TOOL::clearNewDragLines()
 
 void SCH_MOVE_TOOL::setTransitions()
 {
-    Go( &SCH_MOVE_TOOL::Main,               SCH_ACTIONS::move.MakeEvent() );
-    Go( &SCH_MOVE_TOOL::Main,               SCH_ACTIONS::drag.MakeEvent() );
-    Go( &SCH_MOVE_TOOL::Main,               SCH_ACTIONS::breakWire.MakeEvent() );
-    Go( &SCH_MOVE_TOOL::Main,               SCH_ACTIONS::slice.MakeEvent() );
-    Go( &SCH_MOVE_TOOL::AlignToGrid,        SCH_ACTIONS::alignToGrid.MakeEvent() );
+    Go( &SCH_MOVE_TOOL::Main, SCH_ACTIONS::move.MakeEvent() );
+    Go( &SCH_MOVE_TOOL::Main, SCH_ACTIONS::drag.MakeEvent() );
+    Go( &SCH_MOVE_TOOL::Main, SCH_ACTIONS::breakWire.MakeEvent() );
+    Go( &SCH_MOVE_TOOL::Main, SCH_ACTIONS::slice.MakeEvent() );
+    Go( &SCH_MOVE_TOOL::AlignToGrid, SCH_ACTIONS::alignToGrid.MakeEvent() );
 
     Go( &SCH_MOVE_TOOL::Nudge, ACTIONS::nudgeUp.MakeEvent() );
     Go( &SCH_MOVE_TOOL::Nudge, ACTIONS::nudgeUpFast.MakeEvent() );

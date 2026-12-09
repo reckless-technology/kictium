@@ -229,7 +229,7 @@ SCH_PROPERTIES_PANEL::~SCH_PROPERTIES_PANEL()
 const SELECTION& SCH_PROPERTIES_PANEL::getSelection( SELECTION& aFallbackSelection )
 {
     SCH_SELECTION_TOOL* selectionTool = m_frame->GetToolManager()->GetTool<SCH_SELECTION_TOOL>();
-    const SELECTION& selection = selectionTool->GetSelection();
+    const SELECTION&    selection = selectionTool->GetSelection();
 
     if( selection.Empty() && m_frame->IsType( FRAME_SCH_SYMBOL_EDITOR ) )
     {
@@ -249,7 +249,7 @@ const SELECTION& SCH_PROPERTIES_PANEL::getSelection( SELECTION& aFallbackSelecti
 
 EDA_ITEM* SCH_PROPERTIES_PANEL::getFrontItem()
 {
-    SELECTION fallbackSelection;
+    SELECTION        fallbackSelection;
     const SELECTION& selection = getSelection( fallbackSelection );
 
     return selection.Empty() ? nullptr : selection.Front();
@@ -258,7 +258,7 @@ EDA_ITEM* SCH_PROPERTIES_PANEL::getFrontItem()
 
 void SCH_PROPERTIES_PANEL::UpdateData()
 {
-    SELECTION fallbackSelection;
+    SELECTION        fallbackSelection;
     const SELECTION& selection = getSelection( fallbackSelection );
 
     // Will actually just be updatePropertyValues() if selection hasn't changed
@@ -268,7 +268,7 @@ void SCH_PROPERTIES_PANEL::UpdateData()
 
 void SCH_PROPERTIES_PANEL::AfterCommit()
 {
-    SELECTION fallbackSelection;
+    SELECTION        fallbackSelection;
     const SELECTION& selection = getSelection( fallbackSelection );
 
     rebuildProperties( selection );
@@ -471,7 +471,7 @@ PROPERTY_BASE* SCH_PROPERTIES_PANEL::getPropertyFromEvent( const wxPropertyGridE
 
     SCH_ITEM* firstItem = static_cast<SCH_ITEM*>( item );
 
-    wxCHECK_MSG( firstItem, nullptr, wxT( "getPropertyFromEvent for a property with nothing selected!") );
+    wxCHECK_MSG( firstItem, nullptr, wxT( "getPropertyFromEvent for a property with nothing selected!" ) );
 
     PROPERTY_BASE* property = m_propMgr.GetProperty( firstItem, aEvent.GetPropertyName() );
     wxCHECK_MSG( property, nullptr, wxT( "getPropertyFromEvent for a property not found on the selected item!" ) );
@@ -546,7 +546,7 @@ void SCH_PROPERTIES_PANEL::valueChanged( wxPropertyGridEvent& aEvent )
     if( onDocumentValueChanged( aEvent ) )
         return;
 
-    SELECTION fallbackSelection;
+    SELECTION        fallbackSelection;
     const SELECTION& selection = getSelection( fallbackSelection );
 
     wxCHECK( getPropertyFromEvent( aEvent ), /* void */ );
@@ -562,15 +562,14 @@ void SCH_PROPERTIES_PANEL::valueChanged( wxPropertyGridEvent& aEvent )
         if( !edaItem->IsSCH_ITEM() )
             continue;
 
-        SCH_ITEM* item = static_cast<SCH_ITEM*>( edaItem );
+        SCH_ITEM*      item = static_cast<SCH_ITEM*>( edaItem );
         PROPERTY_BASE* property = m_propMgr.GetProperty( item, aEvent.GetPropertyName() );
         wxCHECK2( property, continue );
 
         // Editing reference text in the schematic must go through the parent symbol in order to handle
         // symbol instance data properly.
         if( item->Type() == SCH_FIELD_T && static_cast<SCH_FIELD*>( item )->GetId() == FIELD_T::REFERENCE
-                && m_frame->IsType( FRAME_SCH )
-                && property->Name() == wxT( "Text" ) )
+            && m_frame->IsType( FRAME_SCH ) && property->Name() == wxT( "Text" ) )
         {
             SCH_SYMBOL* symbol = dynamic_cast<SCH_SYMBOL*>( item->GetParentSymbol() );
             wxCHECK2( symbol, continue );
@@ -583,11 +582,9 @@ void SCH_PROPERTIES_PANEL::valueChanged( wxPropertyGridEvent& aEvent )
 
         // Editing field text in the schematic when a variant is active must use variant-aware
         // SetText to properly store the value as a variant override.
-        if( item->Type() == SCH_FIELD_T
-                && m_frame->IsType( FRAME_SCH )
-                && property->Name() == wxT( "Text" ) )
+        if( item->Type() == SCH_FIELD_T && m_frame->IsType( FRAME_SCH ) && property->Name() == wxT( "Text" ) )
         {
-            SCH_FIELD* field = static_cast<SCH_FIELD*>( item );
+            SCH_FIELD*  field = static_cast<SCH_FIELD*>( item );
             SCH_SYMBOL* symbol = dynamic_cast<SCH_SYMBOL*>( item->GetParentSymbol() );
 
             if( symbol && symbol->Schematic() )
@@ -605,9 +602,7 @@ void SCH_PROPERTIES_PANEL::valueChanged( wxPropertyGridEvent& aEvent )
         }
 
         // Changing a sheet's filename field requires file operations to match the dialog behavior.
-        if( item->Type() == SCH_FIELD_T
-                && m_frame->IsType( FRAME_SCH )
-                && property->Name() == wxT( "Text" ) )
+        if( item->Type() == SCH_FIELD_T && m_frame->IsType( FRAME_SCH ) && property->Name() == wxT( "Text" ) )
         {
             SCH_FIELD* field = static_cast<SCH_FIELD*>( item );
             SCH_SHEET* sheet = dynamic_cast<SCH_SHEET*>( item->GetParent() );
@@ -654,9 +649,8 @@ void SCH_PROPERTIES_PANEL::valueChanged( wxPropertyGridEvent& aEvent )
 }
 
 
-bool SCH_PROPERTIES_PANEL::handleSheetFilenameChange( SCH_EDIT_FRAME* aFrame, SCH_SHEET* aSheet,
-                                                       SCH_COMMIT& aChanges,
-                                                       const wxString& aNewFilename )
+bool SCH_PROPERTIES_PANEL::handleSheetFilenameChange( SCH_EDIT_FRAME* aFrame, SCH_SHEET* aSheet, SCH_COMMIT& aChanges,
+                                                      const wxString& aNewFilename )
 {
     wxString newFilename = EnsureFileExtension( aNewFilename, FILEEXT::KiCadSchematicFileExtension );
 
@@ -729,7 +723,7 @@ bool SCH_PROPERTIES_PANEL::isKeyNameInUse( const wxString& aName ) const
 
 void SCH_PROPERTIES_PANEL::onKeyRenamed( const wxString& aOldName, const wxString& aNewName )
 {
-    SELECTION fallbackSelection;
+    SELECTION        fallbackSelection;
     const SELECTION& selection = getSelection( fallbackSelection );
 
     // Renaming to the suffix name retypes the field, so its existing text must already be a valid suffix
@@ -756,8 +750,8 @@ void SCH_PROPERTIES_PANEL::onKeyRenamed( const wxString& aOldName, const wxStrin
         }
     }
 
-    SCH_COMMIT  changes( m_frame );
-    SCH_SCREEN* screen = m_frame->GetScreen();
+    SCH_COMMIT              changes( m_frame );
+    SCH_SCREEN*             screen = m_frame->GetScreen();
     PROPERTY_COMMIT_HANDLER handler( &changes );
 
     for( EDA_ITEM* edaItem : selection )
@@ -771,7 +765,7 @@ void SCH_PROPERTIES_PANEL::onKeyRenamed( const wxString& aOldName, const wxStrin
         if( item->Type() == SCH_SYMBOL_T )
         {
             SCH_SYMBOL* symbol = static_cast<SCH_SYMBOL*>( item );
-            SCH_FIELD*  field  = symbol->GetField( aOldName );
+            SCH_FIELD*  field = symbol->GetField( aOldName );
 
             if( field && !field->IsMandatory() )
             {
@@ -848,18 +842,18 @@ void SCH_PROPERTIES_PANEL::onContextMenu( wxCommandEvent& aEvent )
 {
     switch( aEvent.GetId() )
     {
-    case ID_CTX_ADD_FIELD:             addBlankField();                           break;
-    case ID_CTX_ADD_CUSTOM_PROPERTY:   addBlankCustomProperty();                 break;
-    case ID_CTX_REMOVE_FIELD:          removeField( m_contextMenuPropertyName ); break;
+    case ID_CTX_ADD_FIELD: addBlankField(); break;
+    case ID_CTX_ADD_CUSTOM_PROPERTY: addBlankCustomProperty(); break;
+    case ID_CTX_REMOVE_FIELD: removeField( m_contextMenuPropertyName ); break;
     case ID_CTX_REMOVE_CUSTOM_PROPERTY: removeCustomProperty( m_contextMenuPropertyName ); break;
-    default:                                                                     break;
+    default: break;
     }
 }
 
 
 void SCH_PROPERTIES_PANEL::addBlankField()
 {
-    SELECTION fallbackSelection;
+    SELECTION        fallbackSelection;
     const SELECTION& selection = getSelection( fallbackSelection );
 
     settlePendingLabelEdit();
@@ -869,9 +863,9 @@ void SCH_PROPERTIES_PANEL::addBlankField()
 
     wxString name;
 
-    for( int n = 0; ; ++n )
+    for( int n = 0;; ++n )
     {
-        name   = GetUserFieldName( n, UNTRANSLATED );
+        name = GetUserFieldName( n, UNTRANSLATED );
         bool used = false;
 
         for( EDA_ITEM* item : selection )
@@ -886,8 +880,8 @@ void SCH_PROPERTIES_PANEL::addBlankField()
             break;
     }
 
-    SCH_COMMIT  changes( m_frame );
-    SCH_SCREEN* screen = m_frame->GetScreen();
+    SCH_COMMIT              changes( m_frame );
+    SCH_SCREEN*             screen = m_frame->GetScreen();
     PROPERTY_COMMIT_HANDLER handler( &changes );
 
     for( EDA_ITEM* edaItem : selection )
@@ -924,7 +918,7 @@ void SCH_PROPERTIES_PANEL::addBlankField()
 
 void SCH_PROPERTIES_PANEL::addBlankCustomProperty()
 {
-    SELECTION fallbackSelection;
+    SELECTION        fallbackSelection;
     const SELECTION& selection = getSelection( fallbackSelection );
 
     settlePendingLabelEdit();
@@ -934,9 +928,9 @@ void SCH_PROPERTIES_PANEL::addBlankCustomProperty()
 
     wxString name;
 
-    for( int n = 0; ; ++n )
+    for( int n = 0;; ++n )
     {
-        name   = wxString::Format( wxS( "Property%d" ), n );
+        name = wxString::Format( wxS( "Property%d" ), n );
         bool used = false;
 
         for( EDA_ITEM* item : selection )
@@ -952,8 +946,8 @@ void SCH_PROPERTIES_PANEL::addBlankCustomProperty()
             break;
     }
 
-    SCH_COMMIT  changes( m_frame );
-    SCH_SCREEN* screen = m_frame->GetScreen();
+    SCH_COMMIT              changes( m_frame );
+    SCH_SCREEN*             screen = m_frame->GetScreen();
     PROPERTY_COMMIT_HANDLER handler( &changes );
 
     for( EDA_ITEM* edaItem : selection )
@@ -978,11 +972,11 @@ void SCH_PROPERTIES_PANEL::addBlankCustomProperty()
 
 void SCH_PROPERTIES_PANEL::removeField( const wxString& aName )
 {
-    SELECTION fallbackSelection;
+    SELECTION        fallbackSelection;
     const SELECTION& selection = getSelection( fallbackSelection );
 
-    SCH_COMMIT  changes( m_frame );
-    SCH_SCREEN* screen = m_frame->GetScreen();
+    SCH_COMMIT              changes( m_frame );
+    SCH_SCREEN*             screen = m_frame->GetScreen();
     PROPERTY_COMMIT_HANDLER handler( &changes );
 
     for( EDA_ITEM* edaItem : selection )
@@ -995,7 +989,7 @@ void SCH_PROPERTIES_PANEL::removeField( const wxString& aName )
         if( item->Type() == SCH_SYMBOL_T )
         {
             SCH_SYMBOL* symbol = static_cast<SCH_SYMBOL*>( item );
-            SCH_FIELD*  field  = symbol->GetField( aName );
+            SCH_FIELD*  field = symbol->GetField( aName );
 
             if( field && !field->IsMandatory() )
             {
@@ -1027,11 +1021,11 @@ void SCH_PROPERTIES_PANEL::removeField( const wxString& aName )
 
 void SCH_PROPERTIES_PANEL::removeCustomProperty( const wxString& aName )
 {
-    SELECTION fallbackSelection;
+    SELECTION        fallbackSelection;
     const SELECTION& selection = getSelection( fallbackSelection );
 
-    SCH_COMMIT  changes( m_frame );
-    SCH_SCREEN* screen = m_frame->GetScreen();
+    SCH_COMMIT              changes( m_frame );
+    SCH_SCREEN*             screen = m_frame->GetScreen();
     PROPERTY_COMMIT_HANDLER handler( &changes );
 
     for( EDA_ITEM* edaItem : selection )
@@ -1077,11 +1071,9 @@ void SCH_PROPERTIES_PANEL::OnLanguageChanged( wxCommandEvent& aEvent )
 bool SCH_PROPERTIES_PANEL::getItemValue( EDA_ITEM* aItem, PROPERTY_BASE* aProperty, wxVariant& aValue )
 {
     // For SCH_FIELD "Text" property, return the variant-aware value when a variant is active
-    if( aItem->Type() == SCH_FIELD_T
-            && m_frame->IsType( FRAME_SCH )
-            && aProperty->Name() == wxT( "Text" ) )
+    if( aItem->Type() == SCH_FIELD_T && m_frame->IsType( FRAME_SCH ) && aProperty->Name() == wxT( "Text" ) )
     {
-        SCH_FIELD* field = static_cast<SCH_FIELD*>( aItem );
+        SCH_FIELD*  field = static_cast<SCH_FIELD*>( aItem );
         SCH_SYMBOL* symbol = dynamic_cast<SCH_SYMBOL*>( field->GetParentSymbol() );
 
         if( symbol && symbol->Schematic() )

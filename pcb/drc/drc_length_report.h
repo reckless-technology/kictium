@@ -49,28 +49,15 @@ public:
         double                          totalDelay;
     };
 
-    DRC_LENGTH_REPORT()
-    {
-    }
+    DRC_LENGTH_REPORT() {}
 
-    ~DRC_LENGTH_REPORT()
-    {
-    }
+    ~DRC_LENGTH_REPORT() {}
 
-    void Clear()
-    {
-        m_report.clear();
-    }
+    void Clear() { m_report.clear(); }
 
-    void Add( const ENTRY& ent )
-    {
-        m_report.push_back( ent );
-    }
+    void Add( const ENTRY& ent ) { m_report.push_back( ent ); }
 
-    const std::vector<ENTRY>& GetEntries() const
-    {
-        return m_report;
-    }
+    const std::vector<ENTRY>& GetEntries() const { return m_report; }
 
 private:
     std::vector<ENTRY> m_report;

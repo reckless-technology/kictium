@@ -90,10 +90,10 @@ private:
     void OnCheckBox( wxCommandEvent& event ) override;
     void OnPageChanging( wxNotebookEvent& event ) override;
 
-    void OnEditSymbol( wxCommandEvent&  ) override;
-    void OnEditLibrarySymbol( wxCommandEvent&  ) override;
-    void OnUpdateSymbol( wxCommandEvent&  ) override;
-    void OnExchangeSymbol( wxCommandEvent&  ) override;
+    void OnEditSymbol( wxCommandEvent& ) override;
+    void OnEditLibrarySymbol( wxCommandEvent& ) override;
+    void OnUpdateSymbol( wxCommandEvent& ) override;
+    void OnExchangeSymbol( wxCommandEvent& ) override;
     void OnClearVariantSymbol( wxCommandEvent& ) override;
 
     void AdjustPinsGridColumns();
@@ -104,22 +104,22 @@ private:
     virtual void onUpdateEditLibrarySymbol( wxUpdateUIEvent& event ) override;
 
 private:
-    SCH_SYMBOL*                 m_symbol;
+    SCH_SYMBOL* m_symbol;
 
     // Owns a private copy of the schematic symbol's library part because the still-live schematic
     // could free the one pointed to my m_symbol while this quasi-modal dialog is open.
     std::unique_ptr<LIB_SYMBOL> m_part;
 
-    wxSize                      m_pinsSize;
-    wxSize                      m_lastRequestedPinsSize;
-    bool                        m_editorShown;
-    std::bitset<64>             m_shownColumns;
+    wxSize          m_pinsSize;
+    wxSize          m_lastRequestedPinsSize;
+    bool            m_editorShown;
+    std::bitset<64> m_shownColumns;
 
-    FIELDS_GRID_TABLE*          m_fields;
-    SCH_PIN_TABLE_DATA_MODEL*   m_dataModel;
-    PANEL_EMBEDDED_FILES*       m_embeddedFiles;
-    PANEL_SYMBOL_PIN_MAP*       m_pinMapPanel;
-    bool                        m_forcePinMapPage = false;
+    FIELDS_GRID_TABLE*        m_fields;
+    SCH_PIN_TABLE_DATA_MODEL* m_dataModel;
+    PANEL_EMBEDDED_FILES*     m_embeddedFiles;
+    PANEL_SYMBOL_PIN_MAP*     m_pinMapPanel;
+    bool                      m_forcePinMapPage = false;
 };
 
 #endif // DIALOG_SYMBOL_PROPERTIES_H

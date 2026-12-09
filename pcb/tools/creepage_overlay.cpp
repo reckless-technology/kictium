@@ -45,8 +45,7 @@
 #include <view/view_overlay.h>
 
 
-CREEPAGE_OVERLAY::CREEPAGE_OVERLAY( BOARD* aBoard, std::shared_ptr<DRC_ENGINE> aDrcEngine,
-                                    KIGFX::VIEW* aView ) :
+CREEPAGE_OVERLAY::CREEPAGE_OVERLAY( BOARD* aBoard, std::shared_ptr<DRC_ENGINE> aDrcEngine, KIGFX::VIEW* aView ) :
         m_board( aBoard ),
         m_drcEngine( std::move( aDrcEngine ) ),
         m_view( aView ),
@@ -197,9 +196,7 @@ void CREEPAGE_OVERLAY::Update()
         results.insert( results.end(), layerResults.begin(), layerResults.end() );
     }
 
-    double elapsedMs = std::chrono::duration<double, std::milli>(
-                               std::chrono::steady_clock::now() - t0 )
-                               .count();
+    double elapsedMs = std::chrono::duration<double, std::milli>( std::chrono::steady_clock::now() - t0 ).count();
 
     // Budget one 60 Hz frame; a heavier Update amortizes by skipping proportional motion frames
     constexpr double frameBudgetMs = 16.0;
@@ -221,8 +218,7 @@ void CREEPAGE_OVERLAY::Update()
             if( shape.GetShape() == SHAPE_T::ARC )
             {
                 EDA_ANGLE start( shape.GetStart() - shape.GetCenter() );
-                m_overlay->Arc( shape.GetCenter(), shape.GetRadius(), start,
-                                start + shape.GetArcAngle() );
+                m_overlay->Arc( shape.GetCenter(), shape.GetRadius(), start, start + shape.GetArcAngle() );
             }
             else
             {
@@ -231,8 +227,7 @@ void CREEPAGE_OVERLAY::Update()
         }
 
         m_overlay->SetGlyphSize( VECTOR2I( pcbIUScale.mmToIU( 0.6 ), pcbIUScale.mmToIU( 0.6 ) ) );
-        m_overlay->BitmapText( EDA_UNIT_UTILS::UI::MessageTextFromValue( pcbIUScale, EDA_UNITS::MM,
-                                                                         r.m_distance ),
+        m_overlay->BitmapText( EDA_UNIT_UTILS::UI::MessageTextFromValue( pcbIUScale, EDA_UNITS::MM, r.m_distance ),
                                r.m_start, ANGLE_0 );
     }
 

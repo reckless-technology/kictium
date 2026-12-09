@@ -73,7 +73,7 @@ struct GENERATED_TABLE_COLUMN
     int                   m_Id = 0;
     wxString              m_Heading;
     GENERATED_TABLE_ALIGN m_Align = GENERATED_TABLE_ALIGN::LEFT;
-    int                   m_Width = 0;    // minimum width, 0 = autosize
+    int                   m_Width = 0; // minimum width, 0 = autosize
     bool                  m_Visible = true;
 
     bool operator==( const GENERATED_TABLE_COLUMN& aOther ) const = default;
@@ -87,8 +87,8 @@ struct GENERATED_TABLE_COLUMN
 struct GENERATED_TABLE_COLUMN_DEF
 {
     int                   m_Id;
-    const char*           m_Token;           // file and JSON token, never translated
-    const wxChar*         m_Heading;         // _HKI() string, translated when used
+    const char*           m_Token;   // file and JSON token, never translated
+    const wxChar*         m_Heading; // _HKI() string, translated when used
     GENERATED_TABLE_ALIGN m_Align;
     bool                  m_DefaultShown;    // part of Defaults()
     const wxChar*         m_Label = nullptr; // _HKI() UI name, the heading when null
@@ -137,7 +137,7 @@ public:
 private:
     std::vector<GENERATED_TABLE_COLUMN_DEF> m_defs;
     GENERATED_TABLE_UNITS                   m_defaultUnits;
-    int                                      m_defaultPrecision;
+    int                                     m_defaultPrecision;
 };
 
 

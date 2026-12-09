@@ -106,8 +106,8 @@ private:
     static wxString formatNetCode( const NETINFO_ITEM* aNet );
     static wxString formatNetName( const NETINFO_ITEM* aNet );
     static wxString formatCount( unsigned int aValue );
-    wxString formatLength( int64_t aValue ) const;
-    wxString formatDelay( int64_t aValue ) const;
+    wxString        formatLength( int64_t aValue ) const;
+    wxString        formatDelay( int64_t aValue ) const;
 
     /// Generates a sub-menu for the show / hide columns submenu
     void generateShowHideColumnMenu( wxMenu* target );
@@ -220,7 +220,7 @@ private:
     void updateDisplayedRowValues( const std::optional<LIST_ITEM_ITER>& aRow ) const;
 
     /// Parent BOARD
-    BOARD*          m_board = nullptr;
+    BOARD* m_board = nullptr;
 
     /// Owning edit frame
     PCB_EDIT_FRAME* m_frame = nullptr;
@@ -281,10 +281,13 @@ private:
     /// Column metadata
     struct COLUMN_DESC
     {
-        COLUMN_DESC( unsigned aNum, PCB_LAYER_ID aLayer, const wxString& aDisp,
-                     const wxString& aCsv, CSV_COLUMN_DESC aFlags, bool aHasUnits ) :
+        COLUMN_DESC( unsigned aNum, PCB_LAYER_ID aLayer, const wxString& aDisp, const wxString& aCsv,
+                     CSV_COLUMN_DESC aFlags, bool aHasUnits ) :
                 num( aNum ),
-                layer( aLayer ), display_name( aDisp ), csv_name( aCsv ), csv_flags( aFlags ),
+                layer( aLayer ),
+                display_name( aDisp ),
+                csv_name( aCsv ),
+                csv_flags( aFlags ),
                 has_units( aHasUnits )
         {
         }

@@ -28,13 +28,15 @@
 #include "plugins/3dapi/ifsg_all.h"
 
 
-WRL2TRANSFORM::WRL2TRANSFORM() : WRL2NODE()
+WRL2TRANSFORM::WRL2TRANSFORM() :
+        WRL2NODE()
 {
     m_Type = WRL2NODES::WRL2_TRANSFORM;
 }
 
 
-WRL2TRANSFORM::WRL2TRANSFORM( WRL2NODE* aParent ) : WRL2NODE()
+WRL2TRANSFORM::WRL2TRANSFORM( WRL2NODE* aParent ) :
+        WRL2NODE()
 {
     m_Type = WRL2NODES::WRL2_TRANSFORM;
     m_Parent = aParent;
@@ -107,8 +109,9 @@ bool WRL2TRANSFORM::Read( WRLPROC& proc, WRL2BASE* aTopNode )
 
     if( proc.eof() )
     {
-        wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                          " * [INFO] bad file format; unexpected eof %s." ),
+        wxLogTrace( traceVrmlPlugin,
+                    wxT( "%s:%s:%d\n"
+                         " * [INFO] bad file format; unexpected eof %s." ),
                     __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition() );
 
         return false;
@@ -137,9 +140,10 @@ bool WRL2TRANSFORM::Read( WRLPROC& proc, WRL2BASE* aTopNode )
 
         if( !proc.ReadName( glob ) )
         {
-            wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                              "%s" ),
-                        __FILE__, __FUNCTION__, __LINE__ , proc.GetError() );
+            wxLogTrace( traceVrmlPlugin,
+                        wxT( "%s:%s:%d\n"
+                             "%s" ),
+                        __FILE__, __FUNCTION__, __LINE__, proc.GetError() );
 
             return false;
         }
@@ -155,12 +159,13 @@ bool WRL2TRANSFORM::Read( WRLPROC& proc, WRL2BASE* aTopNode )
         {
             if( !proc.ReadSFVec3f( center ) )
             {
-                wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                                  " * [INFO] invalid center %s\n"
-                                                  " * [INFO] file: '%s'\n"
-                                                  "%s" ),
-                            __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(),
-                            proc.GetFileName(), proc.GetError() );
+                wxLogTrace( traceVrmlPlugin,
+                            wxT( "%s:%s:%d\n"
+                                 " * [INFO] invalid center %s\n"
+                                 " * [INFO] file: '%s'\n"
+                                 "%s" ),
+                            __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(), proc.GetFileName(),
+                            proc.GetError() );
 
                 return false;
             }
@@ -178,12 +183,13 @@ bool WRL2TRANSFORM::Read( WRLPROC& proc, WRL2BASE* aTopNode )
         {
             if( !proc.ReadSFRotation( rotation ) )
             {
-                wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                                  " * [INFO] invalid rotation %s\n"
-                                                  " * [INFO] file: '%s'\n"
-                                                  "%s" ),
-                            __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(),
-                            proc.GetFileName(), proc.GetError() );
+                wxLogTrace( traceVrmlPlugin,
+                            wxT( "%s:%s:%d\n"
+                                 " * [INFO] invalid rotation %s\n"
+                                 " * [INFO] file: '%s'\n"
+                                 "%s" ),
+                            __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(), proc.GetFileName(),
+                            proc.GetError() );
 
                 return false;
             }
@@ -192,12 +198,13 @@ bool WRL2TRANSFORM::Read( WRLPROC& proc, WRL2BASE* aTopNode )
         {
             if( !proc.ReadSFVec3f( scale ) )
             {
-                wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                                  " * [INFO] invalid scale %s\n"
-                                                  " * [INFO] file: '%s'\n"
-                                                  "%s" ),
-                            __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(),
-                            proc.GetFileName(), proc.GetError() );
+                wxLogTrace( traceVrmlPlugin,
+                            wxT( "%s:%s:%d\n"
+                                 " * [INFO] invalid scale %s\n"
+                                 " * [INFO] file: '%s'\n"
+                                 "%s" ),
+                            __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(), proc.GetFileName(),
+                            proc.GetError() );
 
                 return false;
             }
@@ -205,26 +212,25 @@ bool WRL2TRANSFORM::Read( WRLPROC& proc, WRL2BASE* aTopNode )
             // If this is a top-level transform (parent is WRL2_BASE) with a non-unity scale,
             // disable unit conversion. This handles PCBnew-exported VRML which includes a
             // top-level scale factor, meaning coordinates are already properly scaled.
-            if( m_Parent != nullptr && m_Parent->GetNodeType() == WRL2NODES::WRL2_BASE
-                && HasNonUnityScale() )
+            if( m_Parent != nullptr && m_Parent->GetNodeType() == WRL2NODES::WRL2_BASE && HasNonUnityScale() )
             {
                 aTopNode->SetApplyUnitConversion( false );
 
-                wxLogTrace( traceVrmlPlugin,
-                            wxT( " * [INFO] Detected top-level scale in VRML file, "
-                                 "disabling unit conversion." ) );
+                wxLogTrace( traceVrmlPlugin, wxT( " * [INFO] Detected top-level scale in VRML file, "
+                                                  "disabling unit conversion." ) );
             }
         }
         else if( !glob.compare( "scaleOrientation" ) )
         {
             if( !proc.ReadSFRotation( scaleOrientation ) )
             {
-                wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                                  " * [INFO] invalid scaleOrientation %s\n"
-                                                  " * [INFO] file: '%s'\n"
-                                                  "%s" ),
-                            __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(),
-                            proc.GetFileName(), proc.GetError() );
+                wxLogTrace( traceVrmlPlugin,
+                            wxT( "%s:%s:%d\n"
+                                 " * [INFO] invalid scaleOrientation %s\n"
+                                 " * [INFO] file: '%s'\n"
+                                 "%s" ),
+                            __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(), proc.GetFileName(),
+                            proc.GetError() );
 
                 return false;
             }
@@ -233,12 +239,13 @@ bool WRL2TRANSFORM::Read( WRLPROC& proc, WRL2BASE* aTopNode )
         {
             if( !proc.ReadSFVec3f( translation ) )
             {
-                wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                                  " * [INFO] invalid translation %s\n"
-                                                  " * [INFO] file: '%s'\n"
-                                                  "%s" ),
-                            __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(),
-                            proc.GetFileName(), proc.GetError() );
+                wxLogTrace( traceVrmlPlugin,
+                            wxT( "%s:%s:%d\n"
+                                 " * [INFO] invalid translation %s\n"
+                                 " * [INFO] file: '%s'\n"
+                                 "%s" ),
+                            __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(), proc.GetFileName(),
+                            proc.GetError() );
 
                 return false;
             }
@@ -263,12 +270,11 @@ bool WRL2TRANSFORM::Read( WRLPROC& proc, WRL2BASE* aTopNode )
                         wxT( "%s:%s:%d\n"
                              " * [INFO] invalid Transform %s.\n"
                              " * [INFO] file: '%s'\n" ),
-                        __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(),
-                        proc.GetFileName() );
+                        __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(), proc.GetFileName() );
 
             return false;
         }
-    }   // while( true ) -- reading contents of Transform{}
+    } // while( true ) -- reading contents of Transform{}
 
     return true;
 }
@@ -279,9 +285,8 @@ bool WRL2TRANSFORM::HasNonUnityScale() const
     // Check if any scale component differs from 1.0 by more than a small tolerance
     const float tolerance = 0.001f;
 
-    return ( std::fabs( scale.x - 1.0f ) > tolerance )
-        || ( std::fabs( scale.y - 1.0f ) > tolerance )
-        || ( std::fabs( scale.z - 1.0f ) > tolerance );
+    return ( std::fabs( scale.x - 1.0f ) > tolerance ) || ( std::fabs( scale.y - 1.0f ) > tolerance )
+           || ( std::fabs( scale.z - 1.0f ) > tolerance );
 }
 
 
@@ -319,8 +324,9 @@ bool WRL2TRANSFORM::readChildren( WRLPROC& proc, WRL2BASE* aTopNode )
 
     if( proc.eof() )
     {
-        wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                          " * [INFO] bad file format; unexpected eof %s." ),
+        wxLogTrace( traceVrmlPlugin,
+                    wxT( "%s:%s:%d\n"
+                         " * [INFO] bad file format; unexpected eof %s." ),
                     __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition() );
 
         return false;
@@ -373,19 +379,18 @@ SGNODE* WRL2TRANSFORM::TranslateToSG( SGNODE* aParent )
 
     wxCHECK_MSG( aParent && ( ptype == S3D::SGTYPE_TRANSFORM ), nullptr,
                  wxString::Format( wxT( "Transform does not have a Transform parent (parent "
-                                        "ID: %d)." ), ptype ) );
+                                        "ID: %d)." ),
+                                   ptype ) );
 
     if( m_sgNode )
     {
         if( nullptr != aParent )
         {
-            if( nullptr == S3D::GetSGNodeParent( m_sgNode )
-                && !S3D::AddSGNodeChild( aParent, m_sgNode ) )
+            if( nullptr == S3D::GetSGNodeParent( m_sgNode ) && !S3D::AddSGNodeChild( aParent, m_sgNode ) )
             {
                 return nullptr;
             }
-            else if( aParent != S3D::GetSGNodeParent( m_sgNode )
-                     && !S3D::AddSGNodeRef( aParent, m_sgNode ) )
+            else if( aParent != S3D::GetSGNodeParent( m_sgNode ) && !S3D::AddSGNodeRef( aParent, m_sgNode ) )
             {
                 return nullptr;
             }
@@ -396,22 +401,22 @@ SGNODE* WRL2TRANSFORM::TranslateToSG( SGNODE* aParent )
 
     IFSG_TRANSFORM txNode( aParent );
 
-    std::list< WRL2NODE* >::iterator sC = m_Children.begin();
-    std::list< WRL2NODE* >::iterator eC = m_Children.end();
-    WRL2NODES type;
+    std::list<WRL2NODE*>::iterator sC = m_Children.begin();
+    std::list<WRL2NODE*>::iterator eC = m_Children.end();
+    WRL2NODES                      type;
 
     // Include only the following in a Transform node:
     // Shape
     // Switch
     // Transform
     // Inline
-    bool test = false;  // set to true if there are any subnodes for display
+    bool test = false; // set to true if there are any subnodes for display
 
     for( int i = 0; i < 2; ++i )
     {
         while( sC != eC )
         {
-            type = (*sC)->GetNodeType();
+            type = ( *sC )->GetNodeType();
 
             switch( type )
             {
@@ -420,16 +425,15 @@ SGNODE* WRL2TRANSFORM::TranslateToSG( SGNODE* aParent )
             case WRL2NODES::WRL2_INLINE:
             case WRL2NODES::WRL2_TRANSFORM:
 
-                if( nullptr != (*sC)->TranslateToSG( txNode.GetRawPtr() ) )
+                if( nullptr != ( *sC )->TranslateToSG( txNode.GetRawPtr() ) )
                     test = true;
 
                 break;
 
-            default:
-                break;
+            default: break;
             }
 
-            ++ sC;
+            ++sC;
         }
 
         sC = m_Refs.begin();
@@ -445,9 +449,9 @@ SGNODE* WRL2TRANSFORM::TranslateToSG( SGNODE* aParent )
     txNode.SetScale( SGPOINT( scale.x, scale.y, scale.z ) );
     txNode.SetCenter( SGPOINT( center.x, center.y, center.z ) );
     txNode.SetTranslation( SGPOINT( translation.x, translation.y, translation.z ) );
-    txNode.SetScaleOrientation( SGVECTOR( scaleOrientation.x, scaleOrientation.y,
-                                          scaleOrientation.z ), scaleOrientation.w );
-    txNode.SetRotation( SGVECTOR( rotation.x, rotation.y, rotation.z), rotation.w );
+    txNode.SetScaleOrientation( SGVECTOR( scaleOrientation.x, scaleOrientation.y, scaleOrientation.z ),
+                                scaleOrientation.w );
+    txNode.SetRotation( SGVECTOR( rotation.x, rotation.y, rotation.z ), rotation.w );
 
     m_sgNode = txNode.GetRawPtr();
 

@@ -37,7 +37,7 @@ BOOST_AUTO_TEST_SUITE( DocPropertyHelpers )
 BOOST_AUTO_TEST_CASE( AppendPaperDeltas_IdenticalProducesNoDeltas )
 {
     PAGE_INFO before( PAGE_SIZE_TYPE::A4, /*portrait*/ false );
-    PAGE_INFO after ( PAGE_SIZE_TYPE::A4, /*portrait*/ false );
+    PAGE_INFO after( PAGE_SIZE_TYPE::A4, /*portrait*/ false );
 
     std::vector<PROPERTY_DELTA> deltas;
     AppendPaperDeltas( deltas, before, after );
@@ -49,7 +49,7 @@ BOOST_AUTO_TEST_CASE( AppendPaperDeltas_IdenticalProducesNoDeltas )
 BOOST_AUTO_TEST_CASE( AppendPaperDeltas_FormatChangeOnly )
 {
     PAGE_INFO before( PAGE_SIZE_TYPE::A4, false );
-    PAGE_INFO after ( PAGE_SIZE_TYPE::A3, false );
+    PAGE_INFO after( PAGE_SIZE_TYPE::A3, false );
 
     std::vector<PROPERTY_DELTA> deltas;
     AppendPaperDeltas( deltas, before, after );
@@ -60,22 +60,18 @@ BOOST_AUTO_TEST_CASE( AppendPaperDeltas_FormatChangeOnly )
     // label string (GetTypeAsString). Pin both halves — a regression that
     // dropped the label would still pass an int-only check.
     BOOST_CHECK( deltas[0].before.GetType() == DIFF_VALUE::T::ENUM );
-    BOOST_CHECK( deltas[0].after.GetType()  == DIFF_VALUE::T::ENUM );
-    BOOST_CHECK_EQUAL( deltas[0].before.AsEnum().first,
-                       static_cast<int>( PAGE_SIZE_TYPE::A4 ) );
-    BOOST_CHECK_EQUAL( deltas[0].after.AsEnum().first,
-                       static_cast<int>( PAGE_SIZE_TYPE::A3 ) );
-    BOOST_CHECK_EQUAL( deltas[0].before.AsEnum().second,
-                       before.GetTypeAsString().ToStdString() );
-    BOOST_CHECK_EQUAL( deltas[0].after.AsEnum().second,
-                       after.GetTypeAsString().ToStdString() );
+    BOOST_CHECK( deltas[0].after.GetType() == DIFF_VALUE::T::ENUM );
+    BOOST_CHECK_EQUAL( deltas[0].before.AsEnum().first, static_cast<int>( PAGE_SIZE_TYPE::A4 ) );
+    BOOST_CHECK_EQUAL( deltas[0].after.AsEnum().first, static_cast<int>( PAGE_SIZE_TYPE::A3 ) );
+    BOOST_CHECK_EQUAL( deltas[0].before.AsEnum().second, before.GetTypeAsString().ToStdString() );
+    BOOST_CHECK_EQUAL( deltas[0].after.AsEnum().second, after.GetTypeAsString().ToStdString() );
 }
 
 
 BOOST_AUTO_TEST_CASE( AppendPaperDeltas_OrientationChangeOnly )
 {
     PAGE_INFO before( PAGE_SIZE_TYPE::A4, /*portrait*/ false );
-    PAGE_INFO after ( PAGE_SIZE_TYPE::A4, /*portrait*/ true );
+    PAGE_INFO after( PAGE_SIZE_TYPE::A4, /*portrait*/ true );
 
     std::vector<PROPERTY_DELTA> deltas;
     AppendPaperDeltas( deltas, before, after );
@@ -84,9 +80,9 @@ BOOST_AUTO_TEST_CASE( AppendPaperDeltas_OrientationChangeOnly )
     BOOST_CHECK( deltas[0].name == DOC_PROP_PAGE_ORIENTATION );
     // Orientation is encoded as BOOL (the IsPortrait flag).
     BOOST_CHECK( deltas[0].before.GetType() == DIFF_VALUE::T::BOOL );
-    BOOST_CHECK( deltas[0].after.GetType()  == DIFF_VALUE::T::BOOL );
+    BOOST_CHECK( deltas[0].after.GetType() == DIFF_VALUE::T::BOOL );
     BOOST_CHECK_EQUAL( deltas[0].before.AsBool(), false );
-    BOOST_CHECK_EQUAL( deltas[0].after.AsBool(),  true );
+    BOOST_CHECK_EQUAL( deltas[0].after.AsBool(), true );
 }
 
 
@@ -96,7 +92,7 @@ BOOST_AUTO_TEST_CASE( AppendPaperDeltas_BothChange_EmitsTwoInDocumentedOrder )
     // marker rendering expects this stable order, so a refactor that flips
     // them should trip the test.
     PAGE_INFO before( PAGE_SIZE_TYPE::A4, false );
-    PAGE_INFO after ( PAGE_SIZE_TYPE::A3, true );
+    PAGE_INFO after( PAGE_SIZE_TYPE::A3, true );
 
     std::vector<PROPERTY_DELTA> deltas;
     AppendPaperDeltas( deltas, before, after );
@@ -114,12 +110,12 @@ BOOST_AUTO_TEST_CASE( AppendPaperDeltas_AppendsToExistingVector )
     // thickness, drawing sheet, etc.) in the same vector before/after
     // calling AppendPaperDeltas.
     std::vector<PROPERTY_DELTA> deltas;
-    PROPERTY_DELTA preExisting;
+    PROPERTY_DELTA              preExisting;
     preExisting.name = wxS( "Sentinel" );
     deltas.push_back( preExisting );
 
     PAGE_INFO before( PAGE_SIZE_TYPE::A4, false );
-    PAGE_INFO after ( PAGE_SIZE_TYPE::A3, false );
+    PAGE_INFO after( PAGE_SIZE_TYPE::A3, false );
     AppendPaperDeltas( deltas, before, after );
 
     BOOST_REQUIRE_EQUAL( deltas.size(), 2u );

@@ -295,24 +295,23 @@ PANEL_SETUP_CONSTRAINTS::PANEL_SETUP_CONSTRAINTS( wxWindow* aParentWindow, PCB_E
 
     using BDS = BOARD_DESIGN_SETTINGS;
 
-    m_fields = {
-        { wxS( "min_clearance" ), m_clearanceCtrl, &m_minClearance, &BDS::m_MinClearance },
-        { wxS( "min_connection" ), m_MinConnCtrl, &m_minConn, &BDS::m_MinConn },
-        { wxS( "min_track_width" ), m_TrackMinWidthCtrl, &m_trackMinWidth, &BDS::m_TrackMinWidth },
-        { wxS( "min_via_annular_width" ), m_ViaMinAnnulusCtrl, &m_viaMinAnnulus, &BDS::m_ViasMinAnnularWidth },
-        { wxS( "min_via_diameter" ), m_SetViasMinSizeCtrl, &m_viaMinSize, &BDS::m_ViasMinSize },
-        { wxS( "min_through_hole_diameter" ), m_MinDrillCtrl, &m_throughHoleMin, &BDS::m_MinThroughDrill },
-        { wxS( "min_microvia_diameter" ), m_uviaMinSizeCtrl, &m_uviaMinSize, &BDS::m_MicroViasMinSize },
-        { wxS( "min_microvia_drill" ), m_uviaMinDrillCtrl, &m_uviaMinDrill, &BDS::m_MicroViasMinDrill },
-        { wxS( "min_hole_to_hole" ), m_SetHoleToHoleCtrl, &m_holeToHoleMin, &BDS::m_HoleToHoleMin },
-        { wxS( "min_hole_clearance" ), m_HoleClearanceCtrl, &m_holeClearance, &BDS::m_HoleClearance },
-        { wxS( "min_silk_clearance" ), m_silkClearanceCtrl, &m_silkClearance, &BDS::m_SilkClearance },
-        { wxS( "min_groove_width" ), m_minGrooveWidthCtrl, &m_minGrooveWidth, &BDS::m_MinGrooveWidth },
-        { wxS( "min_text_height" ), m_textHeightCtrl, &m_minTextHeight, &BDS::m_MinSilkTextHeight },
-        { wxS( "min_silk_line_width" ), m_lineWidthCtrl, &m_minLineWidth, &BDS::m_MinSilkLineWidth },
-        { wxS( "min_copper_edge_clearance" ), m_EdgeClearanceCtrl, &m_edgeClearance, &BDS::m_CopperEdgeClearance },
-        { wxS( "max_error" ), m_maxErrorCtrl, &m_maxError, &BDS::m_MaxError }
-    };
+    m_fields = { { wxS( "min_clearance" ), m_clearanceCtrl, &m_minClearance, &BDS::m_MinClearance },
+                 { wxS( "min_connection" ), m_MinConnCtrl, &m_minConn, &BDS::m_MinConn },
+                 { wxS( "min_track_width" ), m_TrackMinWidthCtrl, &m_trackMinWidth, &BDS::m_TrackMinWidth },
+                 { wxS( "min_via_annular_width" ), m_ViaMinAnnulusCtrl, &m_viaMinAnnulus, &BDS::m_ViasMinAnnularWidth },
+                 { wxS( "min_via_diameter" ), m_SetViasMinSizeCtrl, &m_viaMinSize, &BDS::m_ViasMinSize },
+                 { wxS( "min_through_hole_diameter" ), m_MinDrillCtrl, &m_throughHoleMin, &BDS::m_MinThroughDrill },
+                 { wxS( "min_microvia_diameter" ), m_uviaMinSizeCtrl, &m_uviaMinSize, &BDS::m_MicroViasMinSize },
+                 { wxS( "min_microvia_drill" ), m_uviaMinDrillCtrl, &m_uviaMinDrill, &BDS::m_MicroViasMinDrill },
+                 { wxS( "min_hole_to_hole" ), m_SetHoleToHoleCtrl, &m_holeToHoleMin, &BDS::m_HoleToHoleMin },
+                 { wxS( "min_hole_clearance" ), m_HoleClearanceCtrl, &m_holeClearance, &BDS::m_HoleClearance },
+                 { wxS( "min_silk_clearance" ), m_silkClearanceCtrl, &m_silkClearance, &BDS::m_SilkClearance },
+                 { wxS( "min_groove_width" ), m_minGrooveWidthCtrl, &m_minGrooveWidth, &BDS::m_MinGrooveWidth },
+                 { wxS( "min_text_height" ), m_textHeightCtrl, &m_minTextHeight, &BDS::m_MinSilkTextHeight },
+                 { wxS( "min_silk_line_width" ), m_lineWidthCtrl, &m_minLineWidth, &BDS::m_MinSilkLineWidth },
+                 { wxS( "min_copper_edge_clearance" ), m_EdgeClearanceCtrl, &m_edgeClearance,
+                   &BDS::m_CopperEdgeClearance },
+                 { wxS( "max_error" ), m_maxErrorCtrl, &m_maxError, &BDS::m_MaxError } };
 
     for( CONSTRAINT_FIELD& field : m_fields )
     {
@@ -378,12 +377,13 @@ PANEL_SETUP_CONSTRAINTS::PANEL_SETUP_CONSTRAINTS( wxWindow* aParentWindow, PCB_E
     if( !m_spokeCountPage.IsEmpty() )
         PANEL_SETUP_CONSTRAINT_RULES::LinkToPage( m_minResolvedSpokeCountCtrl, m_spokeCountPage, 0 );
 
-    Bind( wxEVT_TIMER,
-          [this]( wxTimerEvent& )
-          {
-              updateWarnings();
-          },
-          m_validationTimer.GetId() );
+    Bind(
+            wxEVT_TIMER,
+            [this]( wxTimerEvent& )
+            {
+                updateWarnings();
+            },
+            m_validationTimer.GetId() );
 
     Bind(
             wxEVT_TIMER,

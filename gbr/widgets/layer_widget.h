@@ -41,8 +41,8 @@
 #include <widgets/color_swatch.h>
 #include <widgets/indicator_icon.h>
 
-#define LYR_COLUMN_COUNT        5           ///< Layer tab column count
-#define RND_COLUMN_COUNT        2           ///< Rendering tab column count
+#define LYR_COLUMN_COUNT 5 ///< Layer tab column count
+#define RND_COLUMN_COUNT 2 ///< Rendering tab column count
 
 #define COLUMN_ICON_ACTIVE 0
 #define COLUMN_COLORBM 1
@@ -79,23 +79,23 @@ public:
      */
     struct ROW
     {
-        wxString    rowName;      ///< the prompt or layername
-        int         id;           ///< either a layer or "visible element" id
-        COLOR4D     color;        ///< COLOR4D::UNSPECIFIED if none.
-        bool        state;        ///< initial wxCheckBox state
-        wxString    tooltip;      ///< if not empty, use this tooltip on row
-        bool        changeable;   ///< if true, the state can be changed
-        bool        spacer;       ///< if true, this row is a spacer
-        COLOR4D     defaultColor; ///< The default color for the row
+        wxString rowName;      ///< the prompt or layername
+        int      id;           ///< either a layer or "visible element" id
+        COLOR4D  color;        ///< COLOR4D::UNSPECIFIED if none.
+        bool     state;        ///< initial wxCheckBox state
+        wxString tooltip;      ///< if not empty, use this tooltip on row
+        bool     changeable;   ///< if true, the state can be changed
+        bool     spacer;       ///< if true, this row is a spacer
+        COLOR4D  defaultColor; ///< The default color for the row
 
         ROW( const wxString& aRowName, int aId, const COLOR4D& aColor = COLOR4D::UNSPECIFIED,
-             const wxString& aTooltip = wxEmptyString, bool aState = true,
-             bool aChangeable = true, const COLOR4D& aDefaultColor = COLOR4D::UNSPECIFIED )
+             const wxString& aTooltip = wxEmptyString, bool aState = true, bool aChangeable = true,
+             const COLOR4D& aDefaultColor = COLOR4D::UNSPECIFIED )
         {
             rowName = aRowName;
-            id      = aId;
-            color   = aColor;
-            state   = aState;
+            id = aId;
+            color = aColor;
+            state = aState;
             tooltip = aTooltip;
             changeable = aChangeable;
             spacer = false;
@@ -116,7 +116,6 @@ public:
     static const wxEventType EVT_LAYER_COLOR_CHANGE;
 
 public:
-
     /**
      * @param aParent is the parent window.
      * @param aFocusOwner is the window that should be sent the focus after.
@@ -134,10 +133,7 @@ public:
     /**
      * Set the string that is used for determining the smallest string displayed in the layer's tab.
      */
-    void SetSmallestLayerString( const wxString& aString )
-    {
-        m_smallestLayerString = aString;
-    }
+    void SetSmallestLayerString( const wxString& aString ) { m_smallestLayerString = aString; }
 
     /**
      * Return the preferred minimum size, taking into consideration the dynamic content.
@@ -170,7 +166,7 @@ public:
      */
     void AppendLayerRows( const ROW* aRowsArray, int aRowCount )
     {
-        for( int row=0;  row<aRowCount;  ++row )
+        for( int row = 0; row < aRowCount; ++row )
             AppendLayerRow( aRowsArray[row] );
 
         UpdateLayouts();
@@ -195,7 +191,7 @@ public:
      */
     void AppendRenderRows( const ROW* aRowsArray, int aRowCount )
     {
-        for( int row=0;  row<aRowCount;  ++row )
+        for( int row = 0; row < aRowCount; ++row )
             AppendRenderRow( aRowsArray[row] );
 
         UpdateLayouts();
@@ -274,7 +270,7 @@ public:
      */
     void UpdateLayerIcons();
 
-/*  did not help:
+    /*  did not help:
     void Freeze()
     {
         LAYER_PANEL_BASE::Freeze();
@@ -356,7 +352,7 @@ protected:
      * but GerbView uses both bitmaps
      * (alternate bitmaps to show layers in use, normal for others)
      */
-    virtual bool useAlternateBitmap(int aRow [[maybe_unused]]) { return false; }
+    virtual bool useAlternateBitmap( int aRow [[maybe_unused]] ) { return false; }
 
     /**
      * Subclasses can override this to provide accurate representation
@@ -387,8 +383,7 @@ protected:
     /**
      * Called when user right-clicks a layer.
      */
-    void OnRightDownLayer( wxMouseEvent& event, COLOR_SWATCH* aColorSwatch,
-                           const wxString& aLayerName );
+    void OnRightDownLayer( wxMouseEvent& event, COLOR_SWATCH* aColorSwatch, const wxString& aLayerName );
 
     /**
      * Called when a user changes a swatch color.
@@ -404,8 +399,7 @@ protected:
     /**
      * Notify when user right-clicks a render option.
      */
-    void OnRightDownRender( wxMouseEvent& aEvent, COLOR_SWATCH* aColorSwatch,
-                            const wxString& aRenderName );
+    void OnRightDownRender( wxMouseEvent& aEvent, COLOR_SWATCH* aColorSwatch, const wxString& aRenderName );
 
     /**
      * Called when user has changed the swatch color of a render entry.
@@ -458,21 +452,21 @@ protected:
         ID_LAST_VALUE
     };
 
-    wxNotebook*         m_notebook;
-    wxPanel*            m_LayerPanel;
-    wxScrolledWindow*   m_LayerScrolledWindow;
-    wxFlexGridSizer*    m_LayersFlexGridSizer;
-    wxPanel*            m_RenderingPanel;
-    wxScrolledWindow*   m_RenderScrolledWindow;
-    wxFlexGridSizer*    m_RenderFlexGridSizer;
+    wxNotebook*       m_notebook;
+    wxPanel*          m_LayerPanel;
+    wxScrolledWindow* m_LayerScrolledWindow;
+    wxFlexGridSizer*  m_LayersFlexGridSizer;
+    wxPanel*          m_RenderingPanel;
+    wxScrolledWindow* m_RenderScrolledWindow;
+    wxFlexGridSizer*  m_RenderFlexGridSizer;
 
-    wxWindow*           m_FocusOwner;
-    int                 m_CurrentRow;           ///< selected row of layer list
-    int                 m_PointSize;
+    wxWindow* m_FocusOwner;
+    int       m_CurrentRow; ///< selected row of layer list
+    int       m_PointSize;
 
-    ROW_ICON_PROVIDER*  m_IconProvider;
+    ROW_ICON_PROVIDER* m_IconProvider;
 
-    wxString            m_smallestLayerString;
+    wxString m_smallestLayerString;
 };
 
 #endif // LAYERWIDGET_H_

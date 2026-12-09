@@ -33,13 +33,10 @@
 class KICOMMON_API PROGRESS_REPORTER_BASE : public PROGRESS_REPORTER
 {
 public:
-
     PROGRESS_REPORTER_BASE( int aNumPhases );
     PROGRESS_REPORTER_BASE( const PROGRESS_REPORTER_BASE& ) = delete;
 
-    virtual ~PROGRESS_REPORTER_BASE()
-    {
-    }
+    virtual ~PROGRESS_REPORTER_BASE() {}
 
     /**
      * Set the number of phases.
@@ -99,17 +96,16 @@ public:
      *
      * @warning This should only be called from the main thread.
      */
-    void SetTitle( const wxString& aTitle [[maybe_unused]] ) override { }
+    void SetTitle( const wxString& aTitle [[maybe_unused]] ) override {}
 
     bool IsCancelled() const override { return m_cancelled; }
 
     int CurrentProgress() const;
 
 protected:
-
     virtual bool updateUI() = 0;
 
-    wxString           m_rptMessage;
+    wxString m_rptMessage;
 
     mutable std::mutex m_mutex;
     std::atomic_int    m_phase;
@@ -120,7 +116,7 @@ protected:
 
     // True if the displayed message has changed,
     // so perhaps there is a need to resize the window
-    std::atomic_bool   m_messageChanged;
+    std::atomic_bool m_messageChanged;
 };
 
 

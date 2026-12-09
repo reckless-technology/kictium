@@ -37,13 +37,13 @@
 class GBR_LAYER_PRESENTATION : public LAYER_PRESENTATION
 {
 public:
-    GBR_LAYER_PRESENTATION( GERBVIEW_FRAME& aFrame ) : m_frame( aFrame ) {}
+    GBR_LAYER_PRESENTATION( GERBVIEW_FRAME& aFrame ) :
+            m_frame( aFrame )
+    {
+    }
 
     // Returns a color index from the layer id
-    COLOR4D getLayerColor( int aLayer ) const override
-    {
-        return m_frame.GetLayerColor( GERBER_DRAW_LAYER( aLayer ) );
-    }
+    COLOR4D getLayerColor( int aLayer ) const override { return m_frame.GetLayerColor( GERBER_DRAW_LAYER( aLayer ) ); }
 
     // Returns the name of the layer id
     wxString getLayerName( int aLayer ) const override
@@ -59,12 +59,11 @@ private:
 };
 
 
-GBR_LAYER_BOX_SELECTOR::GBR_LAYER_BOX_SELECTOR( wxWindow* parent, wxWindowID id, const wxPoint& pos,
-                                                const wxSize& size, int n,
-                                                const wxString choices[] ) :
+GBR_LAYER_BOX_SELECTOR::GBR_LAYER_BOX_SELECTOR( wxWindow* parent, wxWindowID id, const wxPoint& pos, const wxSize& size,
+                                                int n, const wxString choices[] ) :
         LAYER_BOX_SELECTOR( parent, id, pos, size, n, choices ),
-        m_layerPresentation( std::make_unique<GBR_LAYER_PRESENTATION>(
-                static_cast<GERBVIEW_FRAME&>( *parent->GetParent() ) ) )
+        m_layerPresentation(
+                std::make_unique<GBR_LAYER_PRESENTATION>( static_cast<GERBVIEW_FRAME&>( *parent->GetParent() ) ) )
 {
     m_layerhotkeys = false;
 }
@@ -84,7 +83,7 @@ void GBR_LAYER_BOX_SELECTOR::Resync()
             continue;
 
         // Don't show unused layers
-        if ( images.GetGbrImage( layerid ) == nullptr )
+        if( images.GetGbrImage( layerid ) == nullptr )
             continue;
 
         // Prepare Bitmaps
@@ -100,8 +99,8 @@ void GBR_LAYER_BOX_SELECTOR::Resync()
             bitmaps.push_back( bmp );
         }
 
-        Append( m_layerPresentation->getLayerName( layerid ),
-                wxBitmapBundle::FromBitmaps( bitmaps ), (void*) (intptr_t) layerid );
+        Append( m_layerPresentation->getLayerName( layerid ), wxBitmapBundle::FromBitmaps( bitmaps ),
+                (void*) (intptr_t) layerid );
     }
 
     // Ensure the size of the widget is enough to show the text and the icon

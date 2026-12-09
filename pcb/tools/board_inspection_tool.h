@@ -83,7 +83,7 @@ public:
     int ShowNetInRatsnest( const TOOL_EVENT& aEvent );
 
     wxString InspectDRCErrorMenuText( const std::shared_ptr<RC_ITEM>& aDRCItem );
-    void InspectDRCError( const std::shared_ptr<RC_ITEM>& aDRCItem );
+    void     InspectDRCError( const std::shared_ptr<RC_ITEM>& aDRCItem );
 
     /// Show the clearance resolution for two selected items.
     int InspectClearance( const TOOL_EVENT& aEvent );
@@ -95,7 +95,7 @@ public:
 
     int ShowFootprintLinks( const TOOL_EVENT& aEvent );
 
-    int DiffFootprint( const TOOL_EVENT& aEvent );
+    int  DiffFootprint( const TOOL_EVENT& aEvent );
     void DiffFootprint( FOOTPRINT* aFootprint, wxTopLevelWindow* aReparentTo = nullptr );
 
     /// Diff the current board against a user-selected .kicad_pcb file.
@@ -107,10 +107,7 @@ public:
     /**
      * @return true if a net or nets to highlight have been set
      */
-    bool IsNetHighlightSet() const
-    {
-        return !m_currentlyHighlighted.empty();
-    }
+    bool IsNetHighlightSet() const { return !m_currentlyHighlighted.empty(); }
 
 protected:
     /// Bind handlers to corresponding TOOL_ACTIONs.
@@ -155,11 +152,11 @@ private:
                                        const std::vector<KICAD_T>& aTypes, BOARD_ITEM* aLockedHighlight );
 
 private:
-    PCB_EDIT_FRAME*     m_frame;                // Pointer to the currently used edit frame.
+    PCB_EDIT_FRAME* m_frame; // Pointer to the currently used edit frame.
 
-    std::set<int>       m_currentlyHighlighted; // Active net being highlighted, or -1 when off
-    std::set<int>       m_lastHighlighted;      // For toggling between last two highlighted nets
-    wxString            m_highlightedNetChain;
+    std::set<int> m_currentlyHighlighted; // Active net being highlighted, or -1 when off
+    std::set<int> m_lastHighlighted;      // For toggling between last two highlighted nets
+    wxString      m_highlightedNetChain;
 
-    CONNECTIVITY_DATA*  m_dynamicData;          // Cached connectivity data from the selection
+    CONNECTIVITY_DATA* m_dynamicData; // Cached connectivity data from the selection
 };

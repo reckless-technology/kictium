@@ -22,17 +22,16 @@
 
 namespace KIPLATFORM
 {
-    class SYSINFO : SYSINFO_BASE
-    {
-    public:
-        SYSINFO();
-        ~SYSINFO();
+class SYSINFO : SYSINFO_BASE
+{
+public:
+    SYSINFO();
+    ~SYSINFO();
 
-        bool GetCPUInfo( std::vector<CPU_INFO>& aCpuInfos ) override;
-        bool GetGPUInfo( std::vector<GPU_INFO>& aGpuInfos ) override;
-        bool GetMemoryInfo( MEMORY_INFO& aRamInfo ) override;
-
-    };
-}
+    bool GetCPUInfo( std::vector<CPU_INFO>& aCpuInfos ) override;
+    bool GetGPUInfo( std::vector<GPU_INFO>& aGpuInfos ) override;
+    bool GetMemoryInfo( MEMORY_INFO& aRamInfo ) override;
+};
+} // namespace KIPLATFORM
 
 #endif // SYSINFO_GTK_H

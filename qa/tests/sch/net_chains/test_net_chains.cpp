@@ -41,7 +41,10 @@
 
 struct SIGNALS_TEST_FIXTURE
 {
-    SIGNALS_TEST_FIXTURE() : m_settingsManager() {}
+    SIGNALS_TEST_FIXTURE() :
+            m_settingsManager()
+    {
+    }
 
     SETTINGS_MANAGER           m_settingsManager;
     std::unique_ptr<SCHEMATIC> m_schematic;
@@ -51,12 +54,12 @@ BOOST_FIXTURE_TEST_CASE( RebuildSignals_GroupsFourNetsIntoOneSignal, SIGNALS_TES
 {
     LOCALE_IO dummy;
     KI_TEST::LoadSchematic( m_settingsManager, wxString( "net_chains_four_nets" ), m_schematic );
-    SCH_SHEET_LIST sheets = m_schematic->BuildSheetListSortedByPageNumbers();
+    SCH_SHEET_LIST    sheets = m_schematic->BuildSheetListSortedByPageNumbers();
     CONNECTION_GRAPH* graph = m_schematic->ConnectionGraph();
     graph->Recalculate( sheets, /*aUnconditional=*/true );
 
     const auto& netChains = graph->GetPotentialNetChains();
-    bool foundFourNetSignal = false;
+    bool        foundFourNetSignal = false;
     for( const auto& sig : netChains )
     {
         if( sig && sig->GetNets().size() == 4 )
@@ -66,20 +69,19 @@ BOOST_FIXTURE_TEST_CASE( RebuildSignals_GroupsFourNetsIntoOneSignal, SIGNALS_TES
         }
     }
 
-    BOOST_CHECK_MESSAGE( foundFourNetSignal,
-                         "Expected at least one signal composed of exactly 4 nets to be built" );
+    BOOST_CHECK_MESSAGE( foundFourNetSignal, "Expected at least one signal composed of exactly 4 nets to be built" );
 }
 
 BOOST_FIXTURE_TEST_CASE( RebuildSignals_RespectsSignalLabelAndKeepsGrouping, SIGNALS_TEST_FIXTURE )
 {
     LOCALE_IO dummy;
     KI_TEST::LoadSchematic( m_settingsManager, wxString( "net_chains_four_nets_labeled" ), m_schematic );
-    SCH_SHEET_LIST sheets = m_schematic->BuildSheetListSortedByPageNumbers();
+    SCH_SHEET_LIST    sheets = m_schematic->BuildSheetListSortedByPageNumbers();
     CONNECTION_GRAPH* graph = m_schematic->ConnectionGraph();
     graph->Recalculate( sheets, /*aUnconditional=*/true );
 
     const auto& netChains = graph->GetPotentialNetChains();
-    bool foundLabeled = false;
+    bool        foundLabeled = false;
     for( const auto& sig : netChains )
     {
         if( !sig )
@@ -96,15 +98,14 @@ BOOST_FIXTURE_TEST_CASE( RebuildSignals_RespectsSignalLabelAndKeepsGrouping, SIG
         }
     }
 
-    BOOST_CHECK_MESSAGE( foundLabeled,
-                         "Expected a 4-net signal named 'SIG' to be built from label" );
+    BOOST_CHECK_MESSAGE( foundLabeled, "Expected a 4-net signal named 'SIG' to be built from label" );
 }
 
 BOOST_FIXTURE_TEST_CASE( RebuildSignals_WithPullupBranch_ExcludesPowerBranch, SIGNALS_TEST_FIXTURE )
 {
     LOCALE_IO dummy;
     KI_TEST::LoadSchematic( m_settingsManager, wxString( "net_chains_with_pullup" ), m_schematic );
-    SCH_SHEET_LIST sheets = m_schematic->BuildSheetListSortedByPageNumbers();
+    SCH_SHEET_LIST    sheets = m_schematic->BuildSheetListSortedByPageNumbers();
     CONNECTION_GRAPH* graph = m_schematic->ConnectionGraph();
     graph->Recalculate( sheets, /*aUnconditional=*/true );
 
@@ -146,16 +147,15 @@ BOOST_FIXTURE_TEST_CASE( RebuildSignals_WithPullupBranch_ExcludesPowerBranch, SI
         }
     }
 
-    BOOST_CHECK_MESSAGE( mainSignalExcludesVCC,
-                         "Expected at least one multi-net signal that does not include VCC "
-                         "(power branch should not be merged into the main signal)" );
+    BOOST_CHECK_MESSAGE( mainSignalExcludesVCC, "Expected at least one multi-net signal that does not include VCC "
+                                                "(power branch should not be merged into the main signal)" );
 }
 
 BOOST_FIXTURE_TEST_CASE( RebuildSignals_WithBypassCap_ExcludesPowerBranch, SIGNALS_TEST_FIXTURE )
 {
     LOCALE_IO dummy;
     KI_TEST::LoadSchematic( m_settingsManager, wxString( "net_chains_with_bypass" ), m_schematic );
-    SCH_SHEET_LIST sheets = m_schematic->BuildSheetListSortedByPageNumbers();
+    SCH_SHEET_LIST    sheets = m_schematic->BuildSheetListSortedByPageNumbers();
     CONNECTION_GRAPH* graph = m_schematic->ConnectionGraph();
     graph->Recalculate( sheets, /*aUnconditional=*/true );
 
@@ -197,9 +197,8 @@ BOOST_FIXTURE_TEST_CASE( RebuildSignals_WithBypassCap_ExcludesPowerBranch, SIGNA
         }
     }
 
-    BOOST_CHECK_MESSAGE( mainSignalExcludesGND,
-                         "Expected at least one multi-net signal that does not include GND "
-                         "(power branch should not be merged into the main signal)" );
+    BOOST_CHECK_MESSAGE( mainSignalExcludesGND, "Expected at least one multi-net signal that does not include GND "
+                                                "(power branch should not be merged into the main signal)" );
 }
 
 BOOST_FIXTURE_TEST_CASE( NetChain_AppendAdoptionKeepsCommittedChains, SIGNALS_TEST_FIXTURE )
@@ -239,7 +238,6 @@ BOOST_FIXTURE_TEST_CASE( NetChain_AppendAdoptionKeepsCommittedChains, SIGNALS_TE
 }
 
 
-
 BOOST_FIXTURE_TEST_CASE( NetChain_TemporaryGraphPreservesProjectAssignments, SIGNALS_TEST_FIXTURE )
 {
     LOCALE_IO dummy;
@@ -271,7 +269,7 @@ BOOST_FIXTURE_TEST_CASE( RebuildSignals_SelectsLabelNameIndependentlyOfItemOrder
     LOCALE_IO locale;
     KI_TEST::LoadSchematic( m_settingsManager, "net_chains_four_nets_labeled", m_schematic );
     SCH_SCREEN* screen = m_schematic->GetTopLevelSheet()->GetScreen();
-    SCH_LABEL* original = nullptr;
+    SCH_LABEL*  original = nullptr;
 
     for( SCH_ITEM* item : screen->Items().OfType( SCH_LABEL_T ) )
     {
@@ -299,12 +297,12 @@ BOOST_FIXTURE_TEST_CASE( RebuildSignals_SelectsLabelNameIndependentlyOfItemOrder
 
 BOOST_FIXTURE_TEST_CASE( RebuildSignals_DistinguishesSharedScreenInstances, SIGNALS_TEST_FIXTURE )
 {
-    LOCALE_IO locale;
-    auto& enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
+    LOCALE_IO        locale;
+    auto&            enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
     SCOPED_SET_RESET restore( enabled, false );
     KI_TEST::LoadSchematic( m_settingsManager, "net_chains_four_nets_labeled", m_schematic );
     SCH_SHEET* original = m_schematic->GetTopLevelSheet();
-    auto copy = std::unique_ptr<SCH_SHEET>( static_cast<SCH_SHEET*>( original->Clone() ) );
+    auto       copy = std::unique_ptr<SCH_SHEET>( static_cast<SCH_SHEET*>( original->Clone() ) );
     const_cast<KIID&>( copy->m_Uuid ) = KIID();
     copy->SetName( "Second" );
     BOOST_REQUIRE( copy->GetScreen() == original->GetScreen() );
@@ -346,7 +344,7 @@ BOOST_FIXTURE_TEST_CASE( RebuildSignals_DistinguishesSharedScreenInstances, SIGN
                 BOOST_CHECK( !chains[1]->GetNets().contains( net ) );
 
             BOOST_REQUIRE( !chains[0]->GetSymbols().empty() );
-            auto* bridge = *chains[0]->GetSymbols().begin();
+            auto*      bridge = *chains[0]->GetSymbols().begin();
             const auto pins = bridge->GetPins( &sheets[0] );
             BOOST_REQUIRE_EQUAL( pins.size(), 2u );
             auto* first = manager.FindPotentialNetChainBetweenPins( pins[0], sheets[0], pins[1], sheets[0] );
@@ -364,9 +362,8 @@ BOOST_FIXTURE_TEST_CASE( RebuildSignals_DistinguishesSharedScreenInstances, SIGN
             BOOST_CHECK( !manager.FindPotentialNetChainBetweenPins( pins[0], sheets[0], pins[1], sheets[1] ) );
 
             auto* ambiguous = manager.CreateManualNetChain(
-                    "AMBIGUOUS_INSTANCE", first->GetSymbols(), first->GetNets(),
-                    first->GetTerminalPinA(), first->GetTerminalPinB(),
-                    first->GetTerminalRefDes( 0 ), first->GetTerminalPinNum( 0 ),
+                    "AMBIGUOUS_INSTANCE", first->GetSymbols(), first->GetNets(), first->GetTerminalPinA(),
+                    first->GetTerminalPinB(), first->GetTerminalRefDes( 0 ), first->GetTerminalPinNum( 0 ),
                     first->GetTerminalRefDes( 1 ), first->GetTerminalPinNum( 1 ) );
             BOOST_CHECK( !ambiguous );
 
@@ -379,13 +376,13 @@ BOOST_FIXTURE_TEST_CASE( RebuildSignals_DistinguishesSharedScreenInstances, SIGN
             BOOST_REQUIRE( secondCommitted );
             const auto firstNets = firstCommitted->GetNets();
             const auto secondNets = secondCommitted->GetNets();
-            BOOST_CHECK( !manager.ReplaceNetChainTerminalPin(
-                    { "FIRST_INSTANCE", 0, pins[0]->m_Uuid, sheets[1].Path() } ) );
+            BOOST_CHECK(
+                    !manager.ReplaceNetChainTerminalPin( { "FIRST_INSTANCE", 0, pins[0]->m_Uuid, sheets[1].Path() } ) );
             BOOST_CHECK( firstCommitted->GetTerminalPath( 0 ) == sheets[0].Path() );
-            BOOST_REQUIRE( manager.ReplaceNetChainTerminalPin(
-                    { "FIRST_INSTANCE", 0, pins[0]->m_Uuid, sheets[0].Path() } ) );
-            BOOST_REQUIRE( manager.ReplaceNetChainTerminalPin(
-                    { "SECOND_INSTANCE", 0, pins[0]->m_Uuid, sheets[1].Path() } ) );
+            BOOST_REQUIRE(
+                    manager.ReplaceNetChainTerminalPin( { "FIRST_INSTANCE", 0, pins[0]->m_Uuid, sheets[0].Path() } ) );
+            BOOST_REQUIRE(
+                    manager.ReplaceNetChainTerminalPin( { "SECOND_INSTANCE", 0, pins[0]->m_Uuid, sheets[1].Path() } ) );
             m_schematic->RebuildConnectivity();
             BOOST_CHECK( firstCommitted->GetTerminalPath( 0 ) == sheets[0].Path() );
             BOOST_CHECK( secondCommitted->GetTerminalPath( 0 ) == sheets[1].Path() );
@@ -399,14 +396,14 @@ BOOST_FIXTURE_TEST_CASE( RebuildSignals_DistinguishesSharedScreenInstances, SIGN
 
 BOOST_AUTO_TEST_CASE( WholeNetQueryIncludesSeparatedNativeLabelIsland )
 {
-    SETTINGS_MANAGER settings;
+    SETTINGS_MANAGER           settings;
     std::unique_ptr<SCHEMATIC> schematic;
     KI_TEST::LoadSchematic( settings, "net_chains_four_nets_labeled", schematic );
     const auto path = schematic->Hierarchy().front();
-    SCH_PIN* left = nullptr;
-    SCH_PIN* right = nullptr;
+    SCH_PIN*   left = nullptr;
+    SCH_PIN*   right = nullptr;
     SCH_LABEL* label = nullptr;
-    SCH_LINE* wire = nullptr;
+    SCH_LINE*  wire = nullptr;
 
     for( SCH_ITEM* item : path.LastScreen()->Items().OfType( SCH_SYMBOL_T ) )
     {
@@ -445,7 +442,7 @@ BOOST_AUTO_TEST_CASE( WholeNetQueryIncludesSeparatedNativeLabelIsland )
     path.LastScreen()->Append( copiedLabel );
     const std::set<SCH_ITEM*> expected{ left, right, wire, label, copiedWire, copiedLabel };
 
-    auto& enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
+    auto&            enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
     SCOPED_SET_RESET restore( enabled, enabled );
 
     for( bool useEngine : { false, true } )
@@ -459,7 +456,7 @@ BOOST_AUTO_TEST_CASE( WholeNetQueryIncludesSeparatedNativeLabelIsland )
                 schematic->ConnectionGraph()->Reset();
 
             const SCH_CONNECTIVITY::NAVIGATION_QUERY query( *schematic );
-            const auto items = query.WholeNetItems( { wire, wire, nullptr }, path );
+            const auto                               items = query.WholeNetItems( { wire, wire, nullptr }, path );
             BOOST_CHECK_EQUAL( items.size(), expected.size() );
             BOOST_CHECK( std::set<SCH_ITEM*>( items.begin(), items.end() ) == expected );
             BOOST_CHECK( query.WholeNetItems( {}, path ).empty() );

@@ -35,8 +35,8 @@ enum class STARTWIZARD_LIBRARIES_MODE
 struct STARTWIZARD_PROVIDER_LIBRARIES_MODEL
 {
     STARTWIZARD_LIBRARIES_MODE mode = STARTWIZARD_LIBRARIES_MODE::USE_DEFAULTS;
-    bool mode_initialized = false;
-    bool migrate_built_in_libraries = true;
+    bool                       mode_initialized = false;
+    bool                       migrate_built_in_libraries = true;
 
     std::vector<LIBRARY_TABLE_TYPE> missing_tables;
 };

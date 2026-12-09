@@ -34,8 +34,8 @@
  */
 struct KICOMMON_API KEYWORD
 {
-    const char* name;       ///< unique keyword.
-    int         token;      ///< a zero based index into an array of KEYWORDs
+    const char* name;  ///< unique keyword.
+    int         token; ///< a zero based index into an array of KEYWORDs
 };
 
 // something like this macro can be used to help initialize a KEYWORD table.
@@ -51,18 +51,18 @@ struct KICOMMON_API KEYWORD
  */
 enum DSN_SYNTAX_T
 {
-    DSN_NONE         = -12,
-    DSN_BAR          = -11, // Also called pipe '|'
-    DSN_COMMENT      = -10,
+    DSN_NONE = -12,
+    DSN_BAR = -11, // Also called pipe '|'
+    DSN_COMMENT = -10,
     DSN_STRING_QUOTE = -9,
-    DSN_QUOTE_DEF    = -8,
-    DSN_DASH         = -7,
-    DSN_SYMBOL       = -6,
-    DSN_NUMBER       = -5,
-    DSN_RIGHT        = -4,  // right bracket, ')'
-    DSN_LEFT         = -3,  // left bracket, '('
-    DSN_STRING       = -2,  // a quoted string, stripped of the quotes
-    DSN_EOF          = -1   // special case for end of file
+    DSN_QUOTE_DEF = -8,
+    DSN_DASH = -7,
+    DSN_SYMBOL = -6,
+    DSN_NUMBER = -5,
+    DSN_RIGHT = -4,  // right bracket, ')'
+    DSN_LEFT = -3,   // left bracket, '('
+    DSN_STRING = -2, // a quoted string, stripped of the quotes
+    DSN_EOF = -1     // special case for end of file
 };
 
 
@@ -85,8 +85,8 @@ public:
      * @param aFile is an open file, which will be closed when this is destructed.
      * @param aFileName is the name of the file
      */
-    DSNLEXER( const KEYWORD* aKeywordTable, unsigned aKeywordCount, const KEYWORD_MAP* aKeywordMap,
-              FILE* aFile, const wxString& aFileName );
+    DSNLEXER( const KEYWORD* aKeywordTable, unsigned aKeywordCount, const KEYWORD_MAP* aKeywordMap, FILE* aFile,
+              const wxString& aFileName );
 
     /**
      * Initialize a DSN lexer and prepares to read from @a aSExpression.
@@ -233,26 +233,17 @@ public:
     /**
      * Return whatever #NextTok() returned the last time it was called.
      */
-    int CurTok() const
-    {
-        return curTok;
-    }
+    int CurTok() const { return curTok; }
 
     /**
      * Return whatever NextTok() returned the 2nd to last time it was called.
      */
-    int PrevTok() const
-    {
-        return prevTok;
-    }
+    int PrevTok() const { return prevTok; }
 
     /**
      * Used to support "loose" matches (quoted tokens).
      */
-    int GetCurStrAsToken() const
-    {
-        return findToken( curText );
-    }
+    int GetCurStrAsToken() const { return findToken( curText ); }
 
     /**
      * Change the string delimiter from the default " to some other character and return
@@ -412,68 +403,44 @@ public:
     /**
      * Return a pointer to the current token's text.
      */
-    const char* CurText() const
-    {
-        return curText.c_str();
-    }
+    const char* CurText() const { return curText.c_str(); }
 
     /**
      * Return a reference to current token in std::string form.
      */
-    const std::string& CurStr() const
-    {
-        return curText;
-    }
+    const std::string& CurStr() const { return curText; }
 
-    const std::string& CurSeparator() const
-    {
-        return curSeparator;
-    }
+    const std::string& CurSeparator() const { return curSeparator; }
 
     /**
      * Return the current token text as a wxString, assuming that the input byte stream
      * is UTF8 encoded.
      */
-    wxString FromUTF8() const
-    {
-        return wxString::FromUTF8( curText );
-    }
+    wxString FromUTF8() const { return wxString::FromUTF8( curText ); }
 
     /**
      * Return the current line number within my #LINE_READER.
      */
-    int CurLineNumber() const
-    {
-        return reader->LineNumber();
-    }
+    int CurLineNumber() const { return reader->LineNumber(); }
 
     /**
      * Return the current line of text from which the #CurText() would return its token.
      */
-    const char* CurLine() const
-    {
-        return (const char*)(*reader);
-    }
+    const char* CurLine() const { return (const char*) ( *reader ); }
 
     /**
      * Return the current #LINE_READER source.
      *
      * @return source of the lines of text, e.g. a filename or "clipboard".
      */
-    const wxString& CurSource() const
-    {
-        return reader->GetSource();
-    }
+    const wxString& CurSource() const { return reader->GetSource(); }
 
     /**
      * Return the byte offset within the current line, using a 1 based index.
      *
      * @return a one based index into the current line.
      */
-    int CurOffset() const
-    {
-        return curOffset + 1;
-    }
+    int CurOffset() const { return curOffset + 1; }
 
 protected:
     friend class DRC_RE_BASE_CONSTRAINT_DATA;
@@ -506,7 +473,7 @@ protected:
             // relocate reader's line buffer.
             start = reader->Line();
 
-            next  = start;
+            next = start;
             limit = next + len;
 
             return len;
@@ -556,42 +523,42 @@ protected:
     }
 
 protected:
-    bool                iOwnReaders;            ///< On readerStack, should I delete them?
-    const char*         start;
-    const char*         next;
-    const char*         limit;
-    char                dummy[1];               ///< When there is no reader.
+    bool        iOwnReaders; ///< On readerStack, should I delete them?
+    const char* start;
+    const char* next;
+    const char* limit;
+    char        dummy[1]; ///< When there is no reader.
 
-    typedef std::vector<LINE_READER*>  READER_STACK;
+    typedef std::vector<LINE_READER*> READER_STACK;
 
-    READER_STACK        readerStack;            ///< all the LINE_READERs by pointer.
+    READER_STACK readerStack; ///< all the LINE_READERs by pointer.
 
     /// No ownership. ownership is via readerStack, maybe, if #iOwnReaders.
-    LINE_READER*        reader;
+    LINE_READER* reader;
 
-    bool                specctraMode;           ///< if true, then:
-                                                ///< 1) stringDelimiter can be changed
-                                                ///< 2) Kicad quoting protocol is not in effect
-                                                ///< 3) space_in_quoted_tokens is functional
-                                                ///< else not.
-    bool                m_knowsBar;             ///< True if the lexer knows about the bar token.
-                                                ///< This was introduced by 77797103f7eb1483e03660d3b7848537ebe7cb1f
+    bool specctraMode; ///< if true, then:
+                       ///< 1) stringDelimiter can be changed
+                       ///< 2) Kicad quoting protocol is not in effect
+                       ///< 3) space_in_quoted_tokens is functional
+                       ///< else not.
+    bool m_knowsBar;   ///< True if the lexer knows about the bar token.
+                       ///< This was introduced by 77797103f7eb1483e03660d3b7848537ebe7cb1f
 
-    char                stringDelimiter;
-    bool                space_in_quoted_tokens; ///< Blank spaces within quoted strings.
+    char stringDelimiter;
+    bool space_in_quoted_tokens; ///< Blank spaces within quoted strings.
 
-    bool                commentsAreTokens;      ///< True if should return comments as tokens.
+    bool commentsAreTokens; ///< True if should return comments as tokens.
 
-    int                 prevTok;                ///< #curTok from previous NextTok() call.
-    int                 curOffset;              ///< Offset within current line of the current token
+    int prevTok;   ///< #curTok from previous NextTok() call.
+    int curOffset; ///< Offset within current line of the current token
 
-    int                 curTok;                 ///< The current token obtained on last NextTok().
-    std::string         curText;                ///< The text of the current token.
-    std::string         curSeparator;           ///< The text of the separator preceeding the current text.
+    int         curTok;       ///< The current token obtained on last NextTok().
+    std::string curText;      ///< The text of the current token.
+    std::string curSeparator; ///< The text of the separator preceeding the current text.
 
-    const KEYWORD*      keywords;               ///< Table sorted by CMake for bsearch().
-    unsigned            keywordCount;           ///< Count of keywords table.
-    const KEYWORD_MAP*  keywordsLookup;         ///< Fast, specialized "C string" hashtable.
+    const KEYWORD*     keywords;       ///< Table sorted by CMake for bsearch().
+    unsigned           keywordCount;   ///< Count of keywords table.
+    const KEYWORD_MAP* keywordsLookup; ///< Fast, specialized "C string" hashtable.
 };
 
-#endif  // DSNLEXER_H_
+#endif // DSNLEXER_H_

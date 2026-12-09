@@ -78,7 +78,7 @@ LEAD_STYLE styleOf( const IPC_WIZARD_MODEL& aModel )
     return GullWingStyleForPitch( aModel.m_leaded.m_pitch );
 }
 
-}  // anonymous namespace
+} // anonymous namespace
 
 
 DIALOG_IPC_FOOTPRINT_WIZARD::DIALOG_IPC_FOOTPRINT_WIZARD( wxWindow* aParent ) :
@@ -324,9 +324,7 @@ void DIALOG_IPC_FOOTPRINT_WIZARD::enterPage( int aPage )
         break;
     }
 
-    case PAGE_DIMENSIONS:
-        rebuildDimensions();
-        break;
+    case PAGE_DIMENSIONS: rebuildDimensions(); break;
 
     case PAGE_OPTIONS:
     {
@@ -351,9 +349,7 @@ void DIALOG_IPC_FOOTPRINT_WIZARD::enterPage( int aPage )
         break;
     }
 
-    case PAGE_PREVIEW:
-        updatePreview();
-        break;
+    case PAGE_PREVIEW: updatePreview(); break;
 
     default: break;
     }
@@ -901,7 +897,8 @@ bool DIALOG_IPC_FOOTPRINT_WIZARD::transferDimensions( wxString& aError )
         spec.m_hasExposedPad = m_exposedPad->GetValue();
 
         if( spec.m_hasExposedPad
-            && ( !readNumber( m_exposedPadX, spec.m_exposedPadX ) || !readNumber( m_exposedPadY, spec.m_exposedPadY ) ) )
+            && ( !readNumber( m_exposedPadX, spec.m_exposedPadX )
+                 || !readNumber( m_exposedPadY, spec.m_exposedPadY ) ) )
         {
             aError = _( "Enter the size of the exposed pad, in millimeters." );
             return false;

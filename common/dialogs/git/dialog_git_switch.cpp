@@ -57,21 +57,19 @@ DIALOG_GIT_SWITCH::DIALOG_GIT_SWITCH( wxWindow* aParent, std::vector<KIGIT_BRANC
     wxBoxSizer* sizer = new wxBoxSizer( wxVERTICAL );
 
     // Add explanation text
-    wxStaticText* explanationText =
-            new wxStaticText( this, wxID_ANY, _( "Select or enter a branch name:" ) );
+    wxStaticText* explanationText = new wxStaticText( this, wxID_ANY, _( "Select or enter a branch name:" ) );
     sizer->Add( explanationText, 0, wxALL, 10 );
 
     // Add branch list with three columns
-    m_branchList = new wxListView( this, wxID_ANY, wxDefaultPosition, wxDefaultSize,
-                                   wxLC_REPORT | wxLC_SINGLE_SEL );
+    m_branchList = new wxListView( this, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxLC_REPORT | wxLC_SINGLE_SEL );
     m_branchList->InsertColumn( 0, _( "Branch" ) );
     m_branchList->InsertColumn( 1, _( "Last Commit" ) );
     m_branchList->InsertColumn( 2, _( "Last Updated" ) );
     sizer->Add( m_branchList, 1, wxALL | wxEXPAND, 10 );
 
     // Add branch name text box
-    m_branchNameText = new wxTextCtrl( this, wxID_ANY, wxEmptyString, wxDefaultPosition,
-                                       wxDefaultSize, wxTE_PROCESS_ENTER );
+    m_branchNameText =
+            new wxTextCtrl( this, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxTE_PROCESS_ENTER );
     sizer->Add( m_branchNameText, 0, wxALL | wxEXPAND, 10 );
 
     // Add buttons
@@ -184,9 +182,9 @@ void DIALOG_GIT_SWITCH::OnSwitchButton( wxCommandEvent& aEvent [[maybe_unused]] 
 }
 
 
-void DIALOG_GIT_SWITCH::OnCancelButton(wxCommandEvent& aEvent [[maybe_unused]])
+void DIALOG_GIT_SWITCH::OnCancelButton( wxCommandEvent& aEvent [[maybe_unused]] )
 {
-    EndModal(wxID_CANCEL); // Return Cancel code
+    EndModal( wxID_CANCEL ); // Return Cancel code
 }
 
 

@@ -85,8 +85,8 @@ private:
     bool                        m_suppressNotebookPageEvents;
     wxArrayString               m_pluginChoices;
 
-    wxString                    m_lastProjectLibDir;   //< Transient (unsaved) last browsed folder when adding a
-                                                       // project level library.
+    wxString m_lastProjectLibDir; //< Transient (unsaved) last browsed folder when adding a
+                                  // project level library.
 
     std::vector<std::shared_ptr<LIBRARY_TABLE>> m_nestedTables;
 
@@ -94,4 +94,4 @@ private:
 };
 
 
-void InvokeEditDesignBlockLibTable( KIWAY* aKiway, wxWindow *aParent );
+void InvokeEditDesignBlockLibTable( KIWAY* aKiway, wxWindow* aParent );

@@ -39,7 +39,10 @@
 
 struct NETCHAIN_ROLLBACK_FIXTURE
 {
-    NETCHAIN_ROLLBACK_FIXTURE() : m_settingsManager() {}
+    NETCHAIN_ROLLBACK_FIXTURE() :
+            m_settingsManager()
+    {
+    }
 
     ~NETCHAIN_ROLLBACK_FIXTURE()
     {
@@ -53,12 +56,10 @@ struct NETCHAIN_ROLLBACK_FIXTURE
 
 
 // A failed candidate must not publish newly committed chains or signal readiness.
-BOOST_FIXTURE_TEST_CASE( NetChain_RebuildFailureDiscardsCandidate,
-                         NETCHAIN_ROLLBACK_FIXTURE )
+BOOST_FIXTURE_TEST_CASE( NetChain_RebuildFailureDiscardsCandidate, NETCHAIN_ROLLBACK_FIXTURE )
 {
     LOCALE_IO dummy;
-    KI_TEST::LoadSchematic( m_settingsManager, wxString( "net_chains_four_nets" ),
-                            m_schematic );
+    KI_TEST::LoadSchematic( m_settingsManager, wxString( "net_chains_four_nets" ), m_schematic );
 
     CONNECTION_GRAPH* graph = m_schematic->ConnectionGraph();
     BOOST_REQUIRE( graph );
@@ -68,7 +69,7 @@ BOOST_FIXTURE_TEST_CASE( NetChain_RebuildFailureDiscardsCandidate,
     graph->Recalculate( sheets, /*aUnconditional=*/true );
     BOOST_REQUIRE( graph->NetChainsBuilt() );
 
-    const std::size_t baselineCount = graph->GetCommittedNetChains().size();
+    const std::size_t               baselineCount = graph->GetCommittedNetChains().size();
     std::map<SCH_SYMBOL*, wxString> symbolNames;
 
     for( const SCH_SHEET_PATH& path : sheets )
@@ -81,23 +82,25 @@ BOOST_FIXTURE_TEST_CASE( NetChain_RebuildFailureDiscardsCandidate,
     }
 
     BOOST_REQUIRE( std::any_of( symbolNames.begin(), symbolNames.end(),
-                               []( const auto& entry ) { return !entry.second.IsEmpty(); } ) );
+                                []( const auto& entry )
+                                {
+                                    return !entry.second.IsEmpty();
+                                } ) );
 
     bool hookFired = false;
-    CONNECTION_GRAPH::RebuildNetChainsTestHook() =
-            [&]( SCH_CONNECTIVITY::NETCHAIN_MANAGER& candidate )
-            {
-                hookFired = true;
-                BOOST_CHECK_THROW( candidate.Rebuild( {} ), std::logic_error );
+    CONNECTION_GRAPH::RebuildNetChainsTestHook() = [&]( SCH_CONNECTIVITY::NETCHAIN_MANAGER& candidate )
+    {
+        hookFired = true;
+        BOOST_CHECK_THROW( candidate.Rebuild( {} ), std::logic_error );
 
-                BOOST_REQUIRE( !candidate.GetPotentialNetChains().empty() );
-                SCH_NETCHAIN* stray = candidate.CreateNetChainFromPotential(
-                        candidate.GetPotentialNetChains().front().get(), "ROLLBACK_PARTIAL" );
-                BOOST_REQUIRE( stray );
-                BOOST_REQUIRE_GT( candidate.GetCommittedNetChains().size(), 0u );
+        BOOST_REQUIRE( !candidate.GetPotentialNetChains().empty() );
+        SCH_NETCHAIN* stray = candidate.CreateNetChainFromPotential( candidate.GetPotentialNetChains().front().get(),
+                                                                     "ROLLBACK_PARTIAL" );
+        BOOST_REQUIRE( stray );
+        BOOST_REQUIRE_GT( candidate.GetCommittedNetChains().size(), 0u );
 
-                throw std::runtime_error( "rollback test injected throw" );
-            };
+        throw std::runtime_error( "rollback test injected throw" );
+    };
 
     BOOST_CHECK_THROW( graph->Recalculate( sheets, true ), std::runtime_error );
 
@@ -116,12 +119,10 @@ BOOST_FIXTURE_TEST_CASE( NetChain_RebuildFailureDiscardsCandidate,
 
 
 // Unconditional graph reset leaves derived state empty until a rebuild succeeds.
-BOOST_FIXTURE_TEST_CASE( NetChain_RebuildFailureLeavesResetGraphUnbuilt,
-                         NETCHAIN_ROLLBACK_FIXTURE )
+BOOST_FIXTURE_TEST_CASE( NetChain_RebuildFailureLeavesResetGraphUnbuilt, NETCHAIN_ROLLBACK_FIXTURE )
 {
     LOCALE_IO dummy;
-    KI_TEST::LoadSchematic( m_settingsManager, wxString( "net_chains_four_nets" ),
-                            m_schematic );
+    KI_TEST::LoadSchematic( m_settingsManager, wxString( "net_chains_four_nets" ), m_schematic );
 
     CONNECTION_GRAPH* graph = m_schematic->ConnectionGraph();
     BOOST_REQUIRE( graph );
@@ -132,12 +133,11 @@ BOOST_FIXTURE_TEST_CASE( NetChain_RebuildFailureLeavesResetGraphUnbuilt,
     const std::size_t baselineCount = graph->GetCommittedNetChains().size();
 
     bool hookFired = false;
-    CONNECTION_GRAPH::RebuildNetChainsTestHook() =
-            [&]( SCH_CONNECTIVITY::NETCHAIN_MANAGER& )
-            {
-                hookFired = true;
-                throw std::runtime_error( "no-growth rollback test throw" );
-            };
+    CONNECTION_GRAPH::RebuildNetChainsTestHook() = [&]( SCH_CONNECTIVITY::NETCHAIN_MANAGER& )
+    {
+        hookFired = true;
+        throw std::runtime_error( "no-growth rollback test throw" );
+    };
 
     BOOST_CHECK_THROW( graph->Recalculate( sheets, true ), std::runtime_error );
 
@@ -151,21 +151,20 @@ BOOST_FIXTURE_TEST_CASE( NetChain_RebuildFailureLeavesResetGraphUnbuilt,
 }
 
 
-BOOST_FIXTURE_TEST_CASE( NetChain_FailedRefreshPreservesCommittedPayload,
-                         NETCHAIN_ROLLBACK_FIXTURE )
+BOOST_FIXTURE_TEST_CASE( NetChain_FailedRefreshPreservesCommittedPayload, NETCHAIN_ROLLBACK_FIXTURE )
 {
     LOCALE_IO locale;
     KI_TEST::LoadSchematic( m_settingsManager, "net_chains_four_nets_labeled", m_schematic );
     auto* graph = m_schematic->ConnectionGraph();
     auto& chains = m_schematic->NetChains();
     BOOST_REQUIRE( !chains.GetPotentialNetChains().empty() );
-    SCH_NETCHAIN* committed = chains.CreateNetChainFromPotential(
-            chains.GetPotentialNetChains().front().get(), "ATOMIC_CHAIN" );
+    SCH_NETCHAIN* committed =
+            chains.CreateNetChainFromPotential( chains.GetPotentialNetChains().front().get(), "ATOMIC_CHAIN" );
     BOOST_REQUIRE( committed );
-    const auto originalNets = committed->GetNets();
-    const auto originalMembers = chains.GetNetChainMemberNetOverrides();
+    const auto           originalNets = committed->GetNets();
+    const auto           originalMembers = chains.GetNetChainMemberNetOverrides();
     const SCH_SHEET_LIST sheets = m_schematic->Hierarchy();
-    SCH_LABEL* renamed = nullptr;
+    SCH_LABEL*           renamed = nullptr;
 
     for( const SCH_SHEET_PATH& path : sheets )
     {
@@ -188,12 +187,11 @@ BOOST_FIXTURE_TEST_CASE( NetChain_FailedRefreshPreservesCommittedPayload,
     BOOST_REQUIRE( renamed );
     renamed->SetText( "ATOMIC_RENAMED" );
     bool hookFired = false;
-    CONNECTION_GRAPH::RebuildNetChainsTestHook() =
-            [&]( SCH_CONNECTIVITY::NETCHAIN_MANAGER& )
-            {
-                hookFired = true;
-                throw std::runtime_error( "existing chain refresh failure" );
-            };
+    CONNECTION_GRAPH::RebuildNetChainsTestHook() = [&]( SCH_CONNECTIVITY::NETCHAIN_MANAGER& )
+    {
+        hookFired = true;
+        throw std::runtime_error( "existing chain refresh failure" );
+    };
 
     BOOST_CHECK_THROW( graph->Recalculate( sheets, true ), std::runtime_error );
 
@@ -216,8 +214,8 @@ BOOST_FIXTURE_TEST_CASE( NetChain_RebuildPublishesExistingAndNewChains, NETCHAIN
     KI_TEST::LoadSchematic( m_settingsManager, "net_chains_four_nets", m_schematic );
     auto& chains = m_schematic->NetChains();
     BOOST_REQUIRE( !chains.GetPotentialNetChains().empty() );
-    auto* original = chains.CreateNetChainFromPotential( chains.GetPotentialNetChains().front().get(),
-                                                       "ORIGINAL_CHAIN" );
+    auto* original =
+            chains.CreateNetChainFromPotential( chains.GetPotentialNetChains().front().get(), "ORIGINAL_CHAIN" );
     BOOST_REQUIRE( original );
     CONNECTION_GRAPH::RebuildNetChainsTestHook() = [&]( SCH_CONNECTIVITY::NETCHAIN_MANAGER& candidate )
     {

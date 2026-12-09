@@ -29,19 +29,21 @@
 #define USE_KICAD_WXPOINT_LESS_AND_HASH // for common.cpp
 namespace std
 {
-    template <> struct hash<wxPoint>
-    {
-        size_t operator() ( const wxPoint& k ) const = delete;
-    };
-}
+template <>
+struct hash<wxPoint>
+{
+    size_t operator()( const wxPoint& k ) const = delete;
+};
+} // namespace std
 
 namespace std
 {
-    template<> struct less<wxPoint>
-    {
-        bool operator()( const wxPoint& aA, const wxPoint& aB ) const;
-    };
-}
+template <>
+struct less<wxPoint>
+{
+    bool operator()( const wxPoint& aA, const wxPoint& aB ) const;
+};
+} // namespace std
 
 /***
  * Helper function to construct a wxString from a std::string_view.

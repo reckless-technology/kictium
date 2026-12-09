@@ -27,8 +27,7 @@
 
 NL_FOOTPRINT_PROPERTIES_PLUGIN::NL_FOOTPRINT_PROPERTIES_PLUGIN( EDA_3D_CANVAS* aViewport )
 {
-    if( ADVANCED_CFG::GetCfg().m_Use3DConnexionDriver
-        && KIPLATFORM::DRIVERS::Valid3DConnexionDriverVersion()
+    if( ADVANCED_CFG::GetCfg().m_Use3DConnexionDriver && KIPLATFORM::DRIVERS::Valid3DConnexionDriverVersion()
         && !NavlibDriverCrashed() )
     {
         m_impl = std::make_unique<NL_FOOTPRINT_PROPERTIES_PLUGIN_IMPL>( aViewport );

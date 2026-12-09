@@ -51,7 +51,7 @@ wxString AltiumPropertyToKiCadString( const wxString& aString )
     {
         char ch = 0;
 
-        if( (*it).GetAsChar( &ch ) )
+        if( ( *it ).GetAsChar( &ch ) )
         {
             if( ch == '\\' )
             {
@@ -193,9 +193,8 @@ wxString AltiumSchSpecialStringsToKiCadVariables( const wxString&               
 
 
 // https://www.altium.com/documentation/altium-designer/text-objects-pcb
-wxString AltiumPcbSpecialStringsToKiCadStrings( const wxString&                     aString,
-                                                const std::map<wxString, wxString>& aOverrides,
-                                                std::set<wxString>*                 aUnmapped )
+wxString AltiumPcbSpecialStringsToKiCadStrings( const wxString& aString, const std::map<wxString, wxString>& aOverrides,
+                                                std::set<wxString>* aUnmapped )
 {
     if( aString.IsEmpty() )
         return aString;
@@ -331,9 +330,7 @@ VECTOR2I AltiumGetEllipticalPos( double aMajor, double aMinor, double aAngleRadi
 
     double radius = numerator / denominator;
 
-    VECTOR2I retval( KiROUND( radius * cos( aAngleRadians ) ),
-                     KiROUND( radius * sin( aAngleRadians ) ) );
+    VECTOR2I retval( KiROUND( radius * cos( aAngleRadians ) ), KiROUND( radius * sin( aAngleRadians ) ) );
 
     return retval;
-
 }

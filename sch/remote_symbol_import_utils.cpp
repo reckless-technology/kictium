@@ -63,7 +63,7 @@ wxString SanitizeRemoteFileComponent( const wxString& aValue, const wxString& aD
 wxString RemoteLibraryPrefix()
 {
     EESCHEMA_SETTINGS* settings = GetAppSettings<EESCHEMA_SETTINGS>( "sch" );
-    wxString prefix = settings ? settings->m_RemoteSymbol.library_prefix : wxString();
+    wxString           prefix = settings ? settings->m_RemoteSymbol.library_prefix : wxString();
 
     if( prefix.IsEmpty() )
         prefix = REMOTE_PROVIDER_SETTINGS::DefaultLibraryPrefix();
@@ -146,12 +146,12 @@ bool EnsureRemoteDestinationRoot( wxFileName& aOutDir, wxString& aError )
 }
 
 
-bool EnsureRemoteLibraryEntry( LIBRARY_TABLE_TYPE aTableType, const wxFileName& aLibraryPath,
-                               const wxString& aNickname, bool aGlobalTable, bool aStrict, wxString& aError )
+bool EnsureRemoteLibraryEntry( LIBRARY_TABLE_TYPE aTableType, const wxFileName& aLibraryPath, const wxString& aNickname,
+                               bool aGlobalTable, bool aStrict, wxString& aError )
 {
     LIBRARY_MANAGER& manager = Pgm().GetLibraryManager();
-    auto             tableOpt = manager.Table( aTableType, aGlobalTable ? LIBRARY_TABLE_SCOPE::GLOBAL
-                                                                        : LIBRARY_TABLE_SCOPE::PROJECT );
+    auto             tableOpt =
+            manager.Table( aTableType, aGlobalTable ? LIBRARY_TABLE_SCOPE::GLOBAL : LIBRARY_TABLE_SCOPE::PROJECT );
 
     if( !tableOpt )
     {
@@ -204,11 +204,10 @@ bool EnsureRemoteLibraryEntry( LIBRARY_TABLE_TYPE aTableType, const wxFileName& 
 
 
 bool SaveRemoteSymbolToLibrary( SYMBOL_LIBRARY_ADAPTER& aAdapter, const wxFileName& aLibraryFile,
-                                const wxString& aNickname, bool aGlobalTable,
-                                std::unique_ptr<LIB_SYMBOL> aSymbol, wxString& aError )
+                                const wxString& aNickname, bool aGlobalTable, std::unique_ptr<LIB_SYMBOL> aSymbol,
+                                wxString& aError )
 {
-    if( !EnsureRemoteLibraryEntry( LIBRARY_TABLE_TYPE::SYMBOL, aLibraryFile, aNickname, aGlobalTable, true,
-                                   aError ) )
+    if( !EnsureRemoteLibraryEntry( LIBRARY_TABLE_TYPE::SYMBOL, aLibraryFile, aNickname, aGlobalTable, true, aError ) )
     {
         return false;
     }
@@ -271,15 +270,14 @@ bool PlaceRemoteDownloadedSymbol( SCH_EDIT_FRAME* aFrame, const wxString& aNickn
     }
 
     aFrame->Raise();
-    toolMgr->PostAction( SCH_ACTIONS::placeSymbol, SCH_ACTIONS::PLACE_SYMBOL_PARAMS{ symbol,
-                                                                                     true,
-                                                                                     symbol->IsMultiUnit() } );
+    toolMgr->PostAction( SCH_ACTIONS::placeSymbol,
+                         SCH_ACTIONS::PLACE_SYMBOL_PARAMS{ symbol, true, symbol->IsMultiUnit() } );
     return true;
 }
 
 
 std::unique_ptr<LIB_SYMBOL> LoadRemoteSymbolFromPayload( const std::vector<uint8_t>& aPayload,
-                                                        const wxString& aLibItemName, wxString& aError )
+                                                         const wxString& aLibItemName, wxString& aError )
 {
     if( aPayload.empty() )
     {
@@ -347,9 +345,8 @@ std::unique_ptr<LIB_SYMBOL> LoadRemoteSymbolFromPayload( const std::vector<uint8
 
 LIB_ID BuildRemoteLibId( const wxString& aResolvedLibrary, const wxString& aResolvedItemName )
 {
-    wxString nickname = RemoteLibraryPrefix()
-                               + wxS( "_" )
-                               + SanitizeRemoteFileComponent( aResolvedLibrary, wxS( "footprints" ), true );
+    wxString nickname = RemoteLibraryPrefix() + wxS( "_" )
+                        + SanitizeRemoteFileComponent( aResolvedLibrary, wxS( "footprints" ), true );
 
     if( nickname.EndsWith( wxT( ".pretty" ) ) )
         nickname = nickname.BeforeLast( '.' );

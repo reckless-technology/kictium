@@ -85,8 +85,7 @@ EDA_ANGLE ARC_CHORD_PARAMS::GetStartAngle() const
     double cos_half = m_centerOffset / m_radius;
 
     // Direction from center to start: -sin(half_angle) * u - cos(half_angle) * n
-    return EDA_ANGLE( VECTOR2D( -sin_half * m_ux - cos_half * m_nx,
-                                -sin_half * m_uy - cos_half * m_ny ) );
+    return EDA_ANGLE( VECTOR2D( -sin_half * m_ux - cos_half * m_nx, -sin_half * m_uy - cos_half * m_ny ) );
 }
 
 
@@ -96,8 +95,7 @@ EDA_ANGLE ARC_CHORD_PARAMS::GetEndAngle() const
     double cos_half = m_centerOffset / m_radius;
 
     // Direction from center to end: sin(half_angle) * u - cos(half_angle) * n
-    return EDA_ANGLE( VECTOR2D( sin_half * m_ux - cos_half * m_nx,
-                                sin_half * m_uy - cos_half * m_ny ) );
+    return EDA_ANGLE( VECTOR2D( sin_half * m_ux - cos_half * m_nx, sin_half * m_uy - cos_half * m_ny ) );
 }
 
 

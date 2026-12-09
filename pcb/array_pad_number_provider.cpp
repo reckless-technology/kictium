@@ -23,8 +23,8 @@
 
 
 ARRAY_PAD_NUMBER_PROVIDER::ARRAY_PAD_NUMBER_PROVIDER( const std::set<wxString>& aExistingPadNumbers,
-                                                      const ARRAY_OPTIONS& aArrayOpts )
-        : m_arrayOpts( aArrayOpts )
+                                                      const ARRAY_OPTIONS&      aArrayOpts ) :
+        m_arrayOpts( aArrayOpts )
 {
     // start by numbering the first new item
     m_current_pad_index = 0;
@@ -48,8 +48,7 @@ wxString ARRAY_PAD_NUMBER_PROVIDER::GetNextPadNumber()
 }
 
 
-wxString ARRAY_PAD_NUMBER_PROVIDER::getNextNumber( int& aIndex,
-                                                   const std::set<wxString>& aExisting )
+wxString ARRAY_PAD_NUMBER_PROVIDER::getNextNumber( int& aIndex, const std::set<wxString>& aExisting )
 {
     wxString next_number;
 

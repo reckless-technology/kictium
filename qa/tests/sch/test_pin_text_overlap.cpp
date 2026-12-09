@@ -85,10 +85,9 @@ static std::unique_ptr<LIB_SYMBOL> createAdjacentPinsSymbol()
  * For horizontal pins (PIN_LEFT/PIN_RIGHT), this is the Y distance.
  * For vertical pins (PIN_UP/PIN_DOWN), this is the X distance.
  */
-static int getPerpendicularDistance( const SCH_PIN* pin, const VECTOR2I& textPos,
-                                     const TRANSFORM& transform )
+static int getPerpendicularDistance( const SCH_PIN* pin, const VECTOR2I& textPos, const TRANSFORM& transform )
 {
-    VECTOR2I pinPos = pin->GetPosition();
+    VECTOR2I        pinPos = pin->GetPosition();
     PIN_ORIENTATION orient = pin->PinDrawOrient( transform );
 
     if( orient == PIN_ORIENTATION::PIN_LEFT || orient == PIN_ORIENTATION::PIN_RIGHT )
@@ -130,8 +129,8 @@ BOOST_AUTO_TEST_CASE( AdjacentPinTextNoOverlap )
 
     // Test at 0° (identity transform) and 90° rotation
     std::vector<TRANSFORM> rotations = {
-        TRANSFORM( 1, 0, 0, 1 ),   // 0° (identity) - pins are horizontal
-        TRANSFORM( 0, -1, 1, 0 ),  // 90° CCW - pins become vertical
+        TRANSFORM( 1, 0, 0, 1 ),  // 0° (identity) - pins are horizontal
+        TRANSFORM( 0, -1, 1, 0 ), // 90° CCW - pins become vertical
     };
 
     std::vector<wxString> rotationNames = { wxT( "0°" ), wxT( "90°" ) };
@@ -215,12 +214,10 @@ BOOST_AUTO_TEST_CASE( AdjacentPinTextNoOverlap )
                             !namesOverlap,
                             "At " << rotName << ": Pin " << pinA.pinNumber << " name overlaps with pin "
                                   << pinB.pinNumber << " name. "
-                                  << "BBoxA=(" << pinA.nameBBox.GetLeft() << ","
-                                  << pinA.nameBBox.GetTop() << ")-(" << pinA.nameBBox.GetRight()
-                                  << "," << pinA.nameBBox.GetBottom() << ") "
-                                  << "BBoxB=(" << pinB.nameBBox.GetLeft() << ","
-                                  << pinB.nameBBox.GetTop() << ")-(" << pinB.nameBBox.GetRight()
-                                  << "," << pinB.nameBBox.GetBottom() << ")" );
+                                  << "BBoxA=(" << pinA.nameBBox.GetLeft() << "," << pinA.nameBBox.GetTop() << ")-("
+                                  << pinA.nameBBox.GetRight() << "," << pinA.nameBBox.GetBottom() << ") "
+                                  << "BBoxB=(" << pinB.nameBBox.GetLeft() << "," << pinB.nameBBox.GetTop() << ")-("
+                                  << pinB.nameBBox.GetRight() << "," << pinB.nameBBox.GetBottom() << ")" );
                 }
 
                 // Check number-to-number overlap
@@ -229,35 +226,29 @@ BOOST_AUTO_TEST_CASE( AdjacentPinTextNoOverlap )
                     bool numbersOverlap = pinA.numberBBox.Intersects( pinB.numberBBox );
                     BOOST_CHECK_MESSAGE(
                             !numbersOverlap,
-                            "At " << rotName << ": Pin " << pinA.pinNumber
-                                  << " number overlaps with pin " << pinB.pinNumber << " number. "
-                                  << "BBoxA=(" << pinA.numberBBox.GetLeft() << ","
-                                  << pinA.numberBBox.GetTop() << ")-("
-                                  << pinA.numberBBox.GetRight() << ","
-                                  << pinA.numberBBox.GetBottom() << ") "
-                                  << "BBoxB=(" << pinB.numberBBox.GetLeft() << ","
-                                  << pinB.numberBBox.GetTop() << ")-("
-                                  << pinB.numberBBox.GetRight() << ","
-                                  << pinB.numberBBox.GetBottom() << ")" );
+                            "At " << rotName << ": Pin " << pinA.pinNumber << " number overlaps with pin "
+                                  << pinB.pinNumber << " number. "
+                                  << "BBoxA=(" << pinA.numberBBox.GetLeft() << "," << pinA.numberBBox.GetTop() << ")-("
+                                  << pinA.numberBBox.GetRight() << "," << pinA.numberBBox.GetBottom() << ") "
+                                  << "BBoxB=(" << pinB.numberBBox.GetLeft() << "," << pinB.numberBBox.GetTop() << ")-("
+                                  << pinB.numberBBox.GetRight() << "," << pinB.numberBBox.GetBottom() << ")" );
                 }
 
                 // Check name-to-number overlap between pins
                 if( pinA.hasName && pinB.hasNumber )
                 {
                     bool overlap = pinA.nameBBox.Intersects( pinB.numberBBox );
-                    BOOST_CHECK_MESSAGE(
-                            !overlap,
-                            "At " << rotName << ": Pin " << pinA.pinNumber
-                                  << " name overlaps with pin " << pinB.pinNumber << " number." );
+                    BOOST_CHECK_MESSAGE( !overlap, "At " << rotName << ": Pin " << pinA.pinNumber
+                                                         << " name overlaps with pin " << pinB.pinNumber
+                                                         << " number." );
                 }
 
                 if( pinA.hasNumber && pinB.hasName )
                 {
                     bool overlap = pinA.numberBBox.Intersects( pinB.nameBBox );
-                    BOOST_CHECK_MESSAGE(
-                            !overlap,
-                            "At " << rotName << ": Pin " << pinA.pinNumber
-                                  << " number overlaps with pin " << pinB.pinNumber << " name." );
+                    BOOST_CHECK_MESSAGE( !overlap, "At " << rotName << ": Pin " << pinA.pinNumber
+                                                         << " number overlaps with pin " << pinB.pinNumber
+                                                         << " name." );
                 }
             }
         }
@@ -295,14 +286,14 @@ BOOST_AUTO_TEST_CASE( PerpendicularDistanceConsistentAcrossRotations )
     BOOST_REQUIRE( testPin );
 
     // Transforms for 0° and 90°
-    TRANSFORM transform0( 1, 0, 0, 1 );    // 0° (identity)
-    TRANSFORM transform90( 0, -1, 1, 0 );  // 90° CCW
+    TRANSFORM transform0( 1, 0, 0, 1 );   // 0° (identity)
+    TRANSFORM transform90( 0, -1, 1, 0 ); // 90° CCW
 
     // Measure perpendicular distance at 0°
     TRANSFORM oldTransform = DefaultTransform;
     DefaultTransform = transform0;
 
-    PIN_LAYOUT_CACHE cache0( *testPin );
+    PIN_LAYOUT_CACHE                           cache0( *testPin );
     std::optional<PIN_LAYOUT_CACHE::TEXT_INFO> nameInfo0 = cache0.GetPinNameInfo( 0 );
     std::optional<PIN_LAYOUT_CACHE::TEXT_INFO> numberInfo0 = cache0.GetPinNumberInfo( 0 );
 
@@ -318,7 +309,7 @@ BOOST_AUTO_TEST_CASE( PerpendicularDistanceConsistentAcrossRotations )
     // Measure perpendicular distance at 90°
     DefaultTransform = transform90;
 
-    PIN_LAYOUT_CACHE cache90( *testPin );
+    PIN_LAYOUT_CACHE                           cache90( *testPin );
     std::optional<PIN_LAYOUT_CACHE::TEXT_INFO> nameInfo90 = cache90.GetPinNameInfo( 0 );
     std::optional<PIN_LAYOUT_CACHE::TEXT_INFO> numberInfo90 = cache90.GetPinNumberInfo( 0 );
 
@@ -335,28 +326,26 @@ BOOST_AUTO_TEST_CASE( PerpendicularDistanceConsistentAcrossRotations )
     DefaultTransform = oldTransform;
 
     // Allow some tolerance for rounding differences
-    const int tolerance = schIUScale.MilsToIU( 5 );  // 5 mils tolerance
+    const int tolerance = schIUScale.MilsToIU( 5 ); // 5 mils tolerance
 
     // Check that name distances are consistent
     if( nameInfo0.has_value() && nameInfo90.has_value() )
     {
         int nameDiff = std::abs( nameDistance0 - nameDistance90 );
-        BOOST_CHECK_MESSAGE(
-                nameDiff <= tolerance,
-                "Pin name perpendicular distance changed across rotation. "
-                        << "At 0°: " << nameDistance0 << ", at 90°: " << nameDistance90
-                        << ", difference: " << nameDiff << " (tolerance: " << tolerance << ")" );
+        BOOST_CHECK_MESSAGE( nameDiff <= tolerance,
+                             "Pin name perpendicular distance changed across rotation. "
+                                     << "At 0°: " << nameDistance0 << ", at 90°: " << nameDistance90
+                                     << ", difference: " << nameDiff << " (tolerance: " << tolerance << ")" );
     }
 
     // Check that number distances are consistent
     if( numberInfo0.has_value() && numberInfo90.has_value() )
     {
         int numberDiff = std::abs( numberDistance0 - numberDistance90 );
-        BOOST_CHECK_MESSAGE(
-                numberDiff <= tolerance,
-                "Pin number perpendicular distance changed across rotation. "
-                        << "At 0°: " << numberDistance0 << ", at 90°: " << numberDistance90
-                        << ", difference: " << numberDiff << " (tolerance: " << tolerance << ")" );
+        BOOST_CHECK_MESSAGE( numberDiff <= tolerance,
+                             "Pin number perpendicular distance changed across rotation. "
+                                     << "At 0°: " << numberDistance0 << ", at 90°: " << numberDistance90
+                                     << ", difference: " << numberDiff << " (tolerance: " << tolerance << ")" );
     }
 }
 
@@ -388,8 +377,8 @@ BOOST_AUTO_TEST_CASE( NameAndNumberOnOppositeSides )
     BOOST_REQUIRE( testPin );
 
     // Test at both 0° and 90°
-    std::vector<TRANSFORM>  rotations = { TRANSFORM( 1, 0, 0, 1 ), TRANSFORM( 0, -1, 1, 0 ) };
-    std::vector<wxString> rotationNames = { wxT( "0°" ), wxT( "90°" ) };
+    std::vector<TRANSFORM> rotations = { TRANSFORM( 1, 0, 0, 1 ), TRANSFORM( 0, -1, 1, 0 ) };
+    std::vector<wxString>  rotationNames = { wxT( "0°" ), wxT( "90°" ) };
 
     for( size_t r = 0; r < rotations.size(); r++ )
     {
@@ -406,7 +395,7 @@ BOOST_AUTO_TEST_CASE( NameAndNumberOnOppositeSides )
         BOOST_REQUIRE_MESSAGE( nameInfo.has_value(), "Pin should have name at " << rotName );
         BOOST_REQUIRE_MESSAGE( numberInfo.has_value(), "Pin should have number at " << rotName );
 
-        VECTOR2I          pinPos = testPin->GetPosition();
+        VECTOR2I        pinPos = testPin->GetPosition();
         PIN_ORIENTATION orient = testPin->PinDrawOrient( transform );
 
         if( orient == PIN_ORIENTATION::PIN_LEFT || orient == PIN_ORIENTATION::PIN_RIGHT )
@@ -415,12 +404,10 @@ BOOST_AUTO_TEST_CASE( NameAndNumberOnOppositeSides )
             bool nameAbove = nameInfo->m_TextPosition.y < pinPos.y;
             bool numberAbove = numberInfo->m_TextPosition.y < pinPos.y;
 
-            BOOST_CHECK_MESSAGE(
-                    nameAbove != numberAbove,
-                    "At " << rotName << " (horizontal pin): name and number should be on opposite "
-                          << "Y sides of pin. Name Y=" << nameInfo->m_TextPosition.y
-                          << ", Number Y=" << numberInfo->m_TextPosition.y
-                          << ", Pin Y=" << pinPos.y );
+            BOOST_CHECK_MESSAGE( nameAbove != numberAbove,
+                                 "At " << rotName << " (horizontal pin): name and number should be on opposite "
+                                       << "Y sides of pin. Name Y=" << nameInfo->m_TextPosition.y
+                                       << ", Number Y=" << numberInfo->m_TextPosition.y << ", Pin Y=" << pinPos.y );
         }
         else
         {
@@ -428,12 +415,10 @@ BOOST_AUTO_TEST_CASE( NameAndNumberOnOppositeSides )
             bool nameLeft = nameInfo->m_TextPosition.x < pinPos.x;
             bool numberLeft = numberInfo->m_TextPosition.x < pinPos.x;
 
-            BOOST_CHECK_MESSAGE(
-                    nameLeft != numberLeft,
-                    "At " << rotName << " (vertical pin): name and number should be on opposite "
-                          << "X sides of pin. Name X=" << nameInfo->m_TextPosition.x
-                          << ", Number X=" << numberInfo->m_TextPosition.x
-                          << ", Pin X=" << pinPos.x );
+            BOOST_CHECK_MESSAGE( nameLeft != numberLeft,
+                                 "At " << rotName << " (vertical pin): name and number should be on opposite "
+                                       << "X sides of pin. Name X=" << nameInfo->m_TextPosition.x
+                                       << ", Number X=" << numberInfo->m_TextPosition.x << ", Pin X=" << pinPos.x );
         }
 
         DefaultTransform = oldTransform;

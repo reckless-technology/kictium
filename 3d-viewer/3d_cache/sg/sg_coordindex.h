@@ -44,7 +44,7 @@ public:
     /**
      * Add all coordinate indices to the given list in preparation for a normals calculation.
      */
-    void GatherCoordIndices( std::vector< int >& aIndexList );
+    void GatherCoordIndices( std::vector<int>& aIndexList );
 };
 
-#endif  // SG_COORDINDEX_H
+#endif // SG_COORDINDEX_H

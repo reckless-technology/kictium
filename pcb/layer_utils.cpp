@@ -105,8 +105,7 @@ int LAYER_UTILS::MinimalCopperLayerCount( const LSET& aLayers )
 }
 
 
-LSET LAYER_UTILS::GetOrphanedFootprintLayers( const FOOTPRINT& aFootprint,
-                                              const LSET&      aCustomUserLayers )
+LSET LAYER_UTILS::GetOrphanedFootprintLayers( const FOOTPRINT& aFootprint, const LSET& aCustomUserLayers )
 {
     LSET usedLayers = GetUsedFootprintLayers( aFootprint );
 

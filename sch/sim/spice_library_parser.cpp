@@ -37,28 +37,54 @@
 
 namespace SIM_LIBRARY_SPICE_PARSER
 {
-    using namespace SPICE_GRAMMAR;
+using namespace SPICE_GRAMMAR;
 
-    // TODO: unknownLine is already handled in spiceUnit.
-    struct libraryGrammar : spiceSourceGrammar {};
-
-
-    template <typename Rule> struct librarySelector : std::false_type {};
-
-    template <> struct librarySelector<modelUnit> : std::true_type {};
-    template <> struct librarySelector<modelName> : std::true_type {};
-
-    template <> struct librarySelector<dotInclude> : std::true_type {};
-    template <> struct librarySelector<dotIncludePathWithoutQuotes> : std::true_type {};
-    template <> struct librarySelector<dotIncludePathWithoutApostrophes> : std::true_type {};
-    template <> struct librarySelector<dotIncludePath> : std::true_type {};
-
-    // For debugging.
-    template <> struct librarySelector<unknownLine> : std::true_type {};
+// TODO: unknownLine is already handled in spiceUnit.
+struct libraryGrammar : spiceSourceGrammar
+{
 };
 
 
-void SPICE_LIBRARY_PARSER::parseFile( const wxString &aFilePath, REPORTER& aReporter,
+template <typename Rule>
+struct librarySelector : std::false_type
+{
+};
+
+template <>
+struct librarySelector<modelUnit> : std::true_type
+{
+};
+template <>
+struct librarySelector<modelName> : std::true_type
+{
+};
+
+template <>
+struct librarySelector<dotInclude> : std::true_type
+{
+};
+template <>
+struct librarySelector<dotIncludePathWithoutQuotes> : std::true_type
+{
+};
+template <>
+struct librarySelector<dotIncludePathWithoutApostrophes> : std::true_type
+{
+};
+template <>
+struct librarySelector<dotIncludePath> : std::true_type
+{
+};
+
+// For debugging.
+template <>
+struct librarySelector<unknownLine> : std::true_type
+{
+};
+}; // namespace SIM_LIBRARY_SPICE_PARSER
+
+
+void SPICE_LIBRARY_PARSER::parseFile( const wxString& aFilePath, REPORTER& aReporter,
                                       std::vector<std::pair<std::string, std::string>>* aQueue )
 {
     try
@@ -68,9 +94,8 @@ void SPICE_LIBRARY_PARSER::parseFile( const wxString &aFilePath, REPORTER& aRepo
 
         tao::pegtl::string_input<> in( fileContents, filePath );
         auto root = tao::pegtl::parse_tree::parse<SIM_LIBRARY_SPICE_PARSER::libraryGrammar,
-                                                  SIM_LIBRARY_SPICE_PARSER::librarySelector,
-                                                  tao::pegtl::nothing,
-                                                  SIM_LIBRARY_SPICE_PARSER::control> ( in );
+                                                  SIM_LIBRARY_SPICE_PARSER::librarySelector, tao::pegtl::nothing,
+                                                  SIM_LIBRARY_SPICE_PARSER::control>( in );
 
         for( const auto& node : root->children )
         {
@@ -111,8 +136,7 @@ void SPICE_LIBRARY_PARSER::parseFile( const wxString &aFilePath, REPORTER& aRepo
     }
     catch( const std::out_of_range& e )
     {
-        aReporter.Report( wxString::Format( _( "Error parsing SPICE library '%s': %s" ),
-                                            aFilePath, e.what() ),
+        aReporter.Report( wxString::Format( _( "Error parsing SPICE library '%s': %s" ), aFilePath, e.what() ),
                           RPT_SEVERITY_ERROR );
     }
 }
@@ -136,21 +160,19 @@ void SPICE_LIBRARY_PARSER::ReadFile( const wxString& aFilePath, REPORTER& aRepor
         m_library.m_modelNames.emplace_back( name );
     }
 
-    auto createModel =
-            [&]( int ii, bool firstPass )
-            {
-                m_library.m_models[ii] = SIM_MODEL_SPICE::Create( m_library, modelQueue[ii].second,
-                                                                  firstPass, aReporter );
-            };
+    auto createModel = [&]( int ii, bool firstPass )
+    {
+        m_library.m_models[ii] = SIM_MODEL_SPICE::Create( m_library, modelQueue[ii].second, firstPass, aReporter );
+    };
 
     // Read all self-contained models in parallel
     thread_pool& tp = GetKiCadThreadPool();
 
     auto results = tp.submit_loop( 0, modelQueue.size(),
-                            [&]( const int ii )
-                            {
-                                createModel( ii, true );
-                            } );
+                                   [&]( const int ii )
+                                   {
+                                       createModel( ii, true );
+                                   } );
     results.wait();
 
     // Now read all models that might refer to other models in order.

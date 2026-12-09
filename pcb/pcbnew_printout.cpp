@@ -23,7 +23,7 @@
 
 #include "pcbnew_printout.h"
 #include <board.h>
-#include <math/util.h>      // for KiROUND
+#include <math/util.h> // for KiROUND
 #include <gal/graphics_abstraction_layer.h>
 #include <lset.h>
 #include <pcb_painter.h>
@@ -68,9 +68,10 @@ void PCBNEW_PRINTOUT_SETTINGS::Save( APP_SETTINGS_BASE* aConfig )
 }
 
 
-PCBNEW_PRINTOUT::PCBNEW_PRINTOUT( BOARD* aBoard, const PCBNEW_PRINTOUT_SETTINGS& aParams,
-                                  const KIGFX::VIEW* aView, const wxString& aTitle ) :
-        BOARD_PRINTOUT( aParams, aView, aTitle ), m_pcbnewSettings( aParams )
+PCBNEW_PRINTOUT::PCBNEW_PRINTOUT( BOARD* aBoard, const PCBNEW_PRINTOUT_SETTINGS& aParams, const KIGFX::VIEW* aView,
+                                  const wxString& aTitle ) :
+        BOARD_PRINTOUT( aParams, aView, aTitle ),
+        m_pcbnewSettings( aParams )
 {
     m_board = aBoard;
 }
@@ -147,14 +148,13 @@ void PCBNEW_PRINTOUT::setupViewLayers( KIGFX::VIEW& aView, const LSET& aLayerSet
 
     if( m_pcbnewSettings.m_AsItemCheckboxes )
     {
-        auto setVisibility =
-                [&]( GAL_LAYER_ID aLayer )
-                {
-                    if( m_board->IsElementVisible( aLayer ) )
-                        aView.SetLayerVisible( aLayer, true );
-                    else
-                        renderSettings->SetLayerColor( aLayer, invisible_color );
-                };
+        auto setVisibility = [&]( GAL_LAYER_ID aLayer )
+        {
+            if( m_board->IsElementVisible( aLayer ) )
+                aView.SetLayerVisible( aLayer, true );
+            else
+                renderSettings->SetLayerColor( aLayer, invisible_color );
+        };
 
         setVisibility( LAYER_FOOTPRINTS_FR );
         setVisibility( LAYER_FOOTPRINTS_BK );
@@ -185,7 +185,7 @@ void PCBNEW_PRINTOUT::setupViewLayers( KIGFX::VIEW& aView, const LSET& aLayerSet
         // Enable items on copper layers, but do not draw holes
         for( GAL_LAYER_ID layer : { LAYER_VIA_THROUGH, LAYER_VIA_MICROVIA, LAYER_VIA_BLIND, LAYER_VIA_BURIED } )
         {
-            if( ( aLayerSet & LSET::AllCuMask() ).any() )   // Items visible on any copper layer
+            if( ( aLayerSet & LSET::AllCuMask() ).any() ) // Items visible on any copper layer
                 aView.SetLayerVisible( layer, true );
             else
                 renderSettings->SetLayerColor( layer, invisible_color );
@@ -194,14 +194,9 @@ void PCBNEW_PRINTOUT::setupViewLayers( KIGFX::VIEW& aView, const LSET& aLayerSet
         // Keep certain items always enabled/disabled and just rely on the layer visibility
         // Note LAYER_PADS_SMD_FR, LAYER_PADS_SMD_BK, LAYER_PADS_TH are enabled here because paths must
         // be drawn on some other (technical) layers.
-        const int alwaysEnabled[] =
-                {
-                    LAYER_FP_TEXT, LAYER_FP_VALUES, LAYER_FP_REFERENCES,
-                    LAYER_FOOTPRINTS_FR, LAYER_FOOTPRINTS_BK,
-                    LAYER_TRACKS, LAYER_VIAS,
-                    LAYER_ZONES, LAYER_FILLED_SHAPES,
-                    LAYER_PADS
-                };
+        const int alwaysEnabled[] = { LAYER_FP_TEXT,       LAYER_FP_VALUES, LAYER_FP_REFERENCES, LAYER_FOOTPRINTS_FR,
+                                      LAYER_FOOTPRINTS_BK, LAYER_TRACKS,    LAYER_VIAS,          LAYER_ZONES,
+                                      LAYER_FILLED_SHAPES, LAYER_PADS };
 
         for( int layer : alwaysEnabled )
             aView.SetLayerVisible( layer, true );
@@ -216,8 +211,7 @@ void PCBNEW_PRINTOUT::setupViewLayers( KIGFX::VIEW& aView, const LSET& aLayerSet
             aView.SetTopLayer( layer, true );
         }
 
-        if( m_pcbnewSettings.m_DrillMarks == DRILL_MARKS::FULL_DRILL_SHAPE
-                && !m_settings.m_blackWhite )
+        if( m_pcbnewSettings.m_DrillMarks == DRILL_MARKS::FULL_DRILL_SHAPE && !m_settings.m_blackWhite )
         {
             for( int layer : { LAYER_PAD_HOLEWALLS, LAYER_VIA_HOLEWALLS } )
             {
@@ -237,9 +231,7 @@ void PCBNEW_PRINTOUT::setupPainter( KIGFX::PAINTER& aPainter )
 
     switch( m_pcbnewSettings.m_DrillMarks )
     {
-    case DRILL_MARKS::NO_DRILL_SHAPE:
-        painter.SetDrillMarks( false, 0 );
-        break;
+    case DRILL_MARKS::NO_DRILL_SHAPE: painter.SetDrillMarks( false, 0 ); break;
 
     case DRILL_MARKS::SMALL_DRILL_SHAPE:
         painter.SetDrillMarks( false, pcbIUScale.mmToIU( ADVANCED_CFG::GetCfg().m_SmallDrillMarkSize ) );
@@ -283,7 +275,8 @@ KIGFX::PCB_PRINT_PAINTER::PCB_PRINT_PAINTER( GAL* aGal ) :
         PCB_PAINTER( aGal, FRAME_PCB_EDITOR ),
         m_drillMarkReal( false ),
         m_drillMarkSize( 0 )
-{ }
+{
+}
 
 
 PAD_DRILL_SHAPE KIGFX::PCB_PRINT_PAINTER::getDrillShape( const PAD* aPad ) const

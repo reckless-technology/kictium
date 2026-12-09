@@ -25,18 +25,17 @@
 
 wxString UrlEncode( const wxString& aValue )
 {
-    wxString           encoded;
+    wxString                 encoded;
     const wxScopedCharBuffer utf8 = aValue.ToUTF8();
-    const char*        p = utf8.data();
-    size_t             len = utf8.length();
+    const char*              p = utf8.data();
+    size_t                   len = utf8.length();
 
     for( size_t i = 0; i < len; ++i )
     {
         unsigned char byte = static_cast<unsigned char>( p[i] );
 
-        if( ( byte >= 'A' && byte <= 'Z' ) || ( byte >= 'a' && byte <= 'z' )
-            || ( byte >= '0' && byte <= '9' ) || byte == '-' || byte == '_'
-            || byte == '.' || byte == '~' )
+        if( ( byte >= 'A' && byte <= 'Z' ) || ( byte >= 'a' && byte <= 'z' ) || ( byte >= '0' && byte <= '9' )
+            || byte == '-' || byte == '_' || byte == '.' || byte == '~' )
         {
             encoded.Append( static_cast<char>( byte ) );
         }
@@ -75,8 +74,8 @@ bool IsLoopbackHost( const wxString& aHost )
 }
 
 
-bool ValidateRemoteUrlSecurity( const wxString& aUrl, bool aAllowInsecureLocalhost,
-                                wxString& aError, const wxString& aLabel )
+bool ValidateRemoteUrlSecurity( const wxString& aUrl, bool aAllowInsecureLocalhost, wxString& aError,
+                                const wxString& aLabel )
 {
     if( aUrl.IsEmpty() )
         return true;
@@ -90,9 +89,8 @@ bool ValidateRemoteUrlSecurity( const wxString& aUrl, bool aAllowInsecureLocalho
     if( scheme == wxS( "http" ) && aAllowInsecureLocalhost && IsLoopbackHost( uri.GetServer() ) )
         return true;
 
-    aError = wxString::Format(
-            _( "%s must use HTTPS unless allow_insecure_localhost is enabled for a loopback URL." ),
-            aLabel );
+    aError = wxString::Format( _( "%s must use HTTPS unless allow_insecure_localhost is enabled for a loopback URL." ),
+                               aLabel );
     return false;
 }
 
@@ -124,12 +122,10 @@ wxString NormalizedUrlOrigin( const wxString& aUrl )
 
 
 void COLLECTING_JSON_ERROR_HANDLER::error( const nlohmann::json::json_pointer& aPointer,
-                                           const nlohmann::json&               aInstance,
-                                           const std::string&                  aMessage )
+                                           const nlohmann::json& aInstance, const std::string& aMessage )
 {
     wxUnusedVar( aInstance );
-    m_errors.emplace_back( wxString::Format( wxS( "%s: %s" ),
-                                             wxString::FromUTF8( aPointer.to_string().c_str() ),
+    m_errors.emplace_back( wxString::Format( wxS( "%s: %s" ), wxString::FromUTF8( aPointer.to_string().c_str() ),
                                              wxString::FromUTF8( aMessage.c_str() ) ) );
 }
 

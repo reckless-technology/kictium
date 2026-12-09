@@ -93,8 +93,7 @@ class IN_MEMORY_LOADER : public wxTranslationsLoader
 public:
     wxMsgCatalog* LoadCatalog( const wxString& aDomain, const wxString& aLang [[maybe_unused]] ) override
     {
-        return wxMsgCatalog::CreateFromData( MakeSingleEntryMo( ORIG_STRING, TRANSLATED_STRING ),
-                                             aDomain );
+        return wxMsgCatalog::CreateFromData( MakeSingleEntryMo( ORIG_STRING, TRANSLATED_STRING ), aDomain );
     }
 
     wxArrayString GetAvailableTranslations( const wxString& aDomain [[maybe_unused]] ) const override
@@ -148,8 +147,7 @@ BOOST_AUTO_TEST_CASE( ShowTypeIsLocaleIndependent )
     BOOST_REQUIRE_EQUAL( wxGetTranslation( wxString::FromUTF8( ORIG_STRING ) ),
                          wxString::FromUTF8( TRANSLATED_STRING ) );
 
-    BOOST_CHECK_EQUAL( DESIGN_BLOCK_IO_MGR::ShowType( DESIGN_BLOCK_IO_MGR::KICAD_SEXP ),
-                       wxString( wxT( "KiCad" ) ) );
+    BOOST_CHECK_EQUAL( DESIGN_BLOCK_IO_MGR::ShowType( DESIGN_BLOCK_IO_MGR::KICAD_SEXP ), wxString( wxT( "KiCad" ) ) );
 }
 
 
@@ -177,8 +175,7 @@ BOOST_AUTO_TEST_CASE( EnumFromStrAcceptsLegacyTranslatedToken )
 {
     BOOST_REQUIRE( m_active );
 
-    BOOST_CHECK_EQUAL( static_cast<int>(
-                               DESIGN_BLOCK_IO_MGR::EnumFromStr( wxString::FromUTF8( TRANSLATED_STRING ) ) ),
+    BOOST_CHECK_EQUAL( static_cast<int>( DESIGN_BLOCK_IO_MGR::EnumFromStr( wxString::FromUTF8( TRANSLATED_STRING ) ) ),
                        static_cast<int>( DESIGN_BLOCK_IO_MGR::KICAD_SEXP ) );
 }
 

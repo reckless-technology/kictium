@@ -24,8 +24,8 @@
 
 // Static member definitions
 std::mutex LIBSPNAV_DRIVER::s_mutex;
-int LIBSPNAV_DRIVER::s_connection_count = 0;
-bool LIBSPNAV_DRIVER::s_spnav_connected = false;
+int        LIBSPNAV_DRIVER::s_connection_count = 0;
+bool       LIBSPNAV_DRIVER::s_spnav_connected = false;
 
 LIBSPNAV_DRIVER::LIBSPNAV_DRIVER()
 {

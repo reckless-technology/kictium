@@ -37,23 +37,23 @@ GRID_CELL_COLOR_RENDERER::GRID_CELL_COLOR_RENDERER( wxWindow* aParent, SWATCH_SI
     switch( aSize )
     {
     case SWATCH_MEDIUM: m_size = m_parent->ConvertDialogToPixels( SWATCH_SIZE_MEDIUM_DU ); break;
-    case SWATCH_SMALL:  m_size = m_parent->ConvertDialogToPixels( SWATCH_SIZE_SMALL_DU );  break;
-    case SWATCH_LARGE:  m_size = m_parent->ConvertDialogToPixels( SWATCH_SIZE_LARGE_DU );  break;
+    case SWATCH_SMALL: m_size = m_parent->ConvertDialogToPixels( SWATCH_SIZE_SMALL_DU ); break;
+    case SWATCH_LARGE: m_size = m_parent->ConvertDialogToPixels( SWATCH_SIZE_LARGE_DU ); break;
     case SWATCH_EXPAND: m_size = wxDefaultSize; break;
     }
 
     m_checkerboardSize = m_parent->ConvertDialogToPixels( CHECKERBOARD_SIZE_DU );
-    m_checkerboardBg   = m_parent->GetBackgroundColour();
+    m_checkerboardBg = m_parent->GetBackgroundColour();
 }
 
 
 GRID_CELL_COLOR_RENDERER::GRID_CELL_COLOR_RENDERER( const GRID_CELL_COLOR_RENDERER& aOther )
 {
-    m_parent           = aOther.m_parent;
-    m_background       = aOther.m_background;
-    m_size             = aOther.m_size;
+    m_parent = aOther.m_parent;
+    m_background = aOther.m_background;
+    m_size = aOther.m_size;
     m_checkerboardSize = aOther.m_checkerboardSize;
-    m_checkerboardBg   = aOther.m_checkerboardBg;
+    m_checkerboardBg = aOther.m_checkerboardBg;
 }
 
 
@@ -83,8 +83,8 @@ wxSize GRID_CELL_COLOR_RENDERER::GetBestSize( wxGrid& grid [[maybe_unused]], wxG
 }
 
 
-void GRID_CELL_COLOR_RENDERER::Draw( wxGrid& aGrid, wxGridCellAttr& aAttr, wxDC& aDC,
-                                     const wxRect& aRect, int aRow, int aCol, bool isSelected )
+void GRID_CELL_COLOR_RENDERER::Draw( wxGrid& aGrid, wxGridCellAttr& aAttr, wxDC& aDC, const wxRect& aRect, int aRow,
+                                     int aCol, bool isSelected )
 {
     wxRect rect = aRect;
 
@@ -92,10 +92,9 @@ void GRID_CELL_COLOR_RENDERER::Draw( wxGrid& aGrid, wxGridCellAttr& aAttr, wxDC&
     wxGridCellRenderer::Draw( aGrid, aAttr, aDC, aRect, aRow, aCol, isSelected );
 
     // draw the swatch
-    COLOR4D color( aGrid.GetTable()->GetValue( aRow, aCol ) );
-    wxSize size = ( m_size == wxDefaultSize ) ? aRect.GetSize() : m_size;
-    wxBitmap bitmap = COLOR_SWATCH::MakeBitmap( color, m_background, size, m_checkerboardSize,
-                                                m_checkerboardBg );
+    COLOR4D  color( aGrid.GetTable()->GetValue( aRow, aCol ) );
+    wxSize   size = ( m_size == wxDefaultSize ) ? aRect.GetSize() : m_size;
+    wxBitmap bitmap = COLOR_SWATCH::MakeBitmap( color, m_background, size, m_checkerboardSize, m_checkerboardBg );
 
     wxPoint origin = rect.GetTopLeft();
 
@@ -135,8 +134,7 @@ wxGridCellEditor* GRID_CELL_COLOR_SELECTOR::Clone() const
 }
 
 
-void GRID_CELL_COLOR_SELECTOR::Create( wxWindow* aParent, wxWindowID aId,
-                                       wxEvtHandler* aEventHandler )
+void GRID_CELL_COLOR_SELECTOR::Create( wxWindow* aParent, wxWindowID aId, wxEvtHandler* aEventHandler )
 {
     // wxWidgets needs a control to hold on to the event handler
     m_control = new wxTextCtrl( aParent, wxID_ANY, wxEmptyString );
@@ -177,10 +175,11 @@ void GRID_CELL_COLOR_SELECTOR::BeginEdit( int row, int col, wxGrid* grid )
 }
 
 
-bool GRID_CELL_COLOR_SELECTOR::EndEdit( int row [[maybe_unused]], int col [[maybe_unused]], const wxGrid* grid [[maybe_unused]],
-                                        const wxString& oldval [[maybe_unused]], wxString *newval )
+bool GRID_CELL_COLOR_SELECTOR::EndEdit( int row [[maybe_unused]], int col [[maybe_unused]],
+                                        const wxGrid* grid [[maybe_unused]], const wxString& oldval [[maybe_unused]],
+                                        wxString* newval )
 {
-    if ( newval )
+    if( newval )
         *newval = GetValue();
 
     return true;
@@ -196,5 +195,3 @@ void GRID_CELL_COLOR_SELECTOR::ApplyEdit( int aRow, int aCol, wxGrid* aGrid )
 void GRID_CELL_COLOR_SELECTOR::Reset()
 {
 }
-
-

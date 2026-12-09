@@ -48,25 +48,25 @@ typedef std::pair<KIID, wxString> FILE_INFO_PAIR;
  */
 struct TOP_LEVEL_SHEET_INFO
 {
-    KIID     uuid;          ///< Unique identifier for the sheet
-    wxString name;          ///< Display name for the sheet
-    wxString filename;      ///< Relative path to the sheet file
+    KIID     uuid;     ///< Unique identifier for the sheet
+    wxString name;     ///< Display name for the sheet
+    wxString filename; ///< Relative path to the sheet file
 
     TOP_LEVEL_SHEET_INFO() = default;
 
-    TOP_LEVEL_SHEET_INFO( const KIID& aUuid, const wxString& aName, const wxString& aFilename )
-        : uuid( aUuid ), name( aName ), filename( aFilename )
-    {}
+    TOP_LEVEL_SHEET_INFO( const KIID& aUuid, const wxString& aName, const wxString& aFilename ) :
+            uuid( aUuid ),
+            name( aName ),
+            filename( aFilename )
+    {
+    }
 
     bool operator==( const TOP_LEVEL_SHEET_INFO& aOther ) const
     {
         return uuid == aOther.uuid && name == aOther.name && filename == aOther.filename;
     }
 
-    bool operator!=( const TOP_LEVEL_SHEET_INFO& aOther ) const
-    {
-        return !( *this == aOther );
-    }
+    bool operator!=( const TOP_LEVEL_SHEET_INFO& aOther ) const { return !( *this == aOther ); }
 };
 
 /**
@@ -118,35 +118,17 @@ public:
 
     bool SaveAs( const wxString& aDirectory, const wxString& aFile );
 
-    void SetProject( PROJECT* aProject )
-    {
-        m_project = aProject;
-    }
+    void SetProject( PROJECT* aProject ) { m_project = aProject; }
 
-    const PROJECT* GetOwningProject() const override
-    {
-        return m_project;
-    }
+    const PROJECT* GetOwningProject() const override { return m_project; }
 
-    std::vector<FILE_INFO_PAIR>& GetSheets()
-    {
-        return m_sheets;
-    }
+    std::vector<FILE_INFO_PAIR>& GetSheets() { return m_sheets; }
 
-    std::vector<FILE_INFO_PAIR>& GetBoards()
-    {
-        return m_boards;
-    }
+    std::vector<FILE_INFO_PAIR>& GetBoards() { return m_boards; }
 
-    std::vector<TOP_LEVEL_SHEET_INFO>& GetTopLevelSheets()
-    {
-        return m_topLevelSheets;
-    }
+    std::vector<TOP_LEVEL_SHEET_INFO>& GetTopLevelSheets() { return m_topLevelSheets; }
 
-    const std::vector<TOP_LEVEL_SHEET_INFO>& GetTopLevelSheets() const
-    {
-        return m_topLevelSheets;
-    }
+    const std::vector<TOP_LEVEL_SHEET_INFO>& GetTopLevelSheets() const { return m_topLevelSheets; }
 
     /// True when the last read of the file replaced a top-level sheet list held from before it
     bool TopLevelSheetsChangedOnLoad() const { return m_topLevelSheetsChanged; }
@@ -154,15 +136,9 @@ public:
     /// Settle a changed list once the schematic has been loaded from it
     void AcknowledgeTopLevelSheetChange() { m_topLevelSheetsChanged = false; }
 
-    std::shared_ptr<NET_SETTINGS>& NetSettings()
-    {
-        return m_NetSettings;
-    }
+    std::shared_ptr<NET_SETTINGS>& NetSettings() { return m_NetSettings; }
 
-    std::shared_ptr<COMPONENT_CLASS_SETTINGS>& ComponentClassSettings()
-    {
-        return m_ComponentClassSettings;
-    }
+    std::shared_ptr<COMPONENT_CLASS_SETTINGS>& ComponentClassSettings() { return m_ComponentClassSettings; }
 
     std::shared_ptr<TUNING_PROFILES>& TuningProfileParameters() { return m_tuningProfileParameters; }
 
@@ -256,7 +232,6 @@ public:
     std::shared_ptr<NET_SETTINGS> m_NetSettings;
 
 
-
     /**
      * Component class settings for the project (owned here)
      */
@@ -267,14 +242,14 @@ public:
      */
     std::shared_ptr<TUNING_PROFILES> m_tuningProfileParameters;
 
-    std::vector<LAYER_PRESET>     m_LayerPresets;   /// List of stored layer presets
-    std::vector<VIEWPORT>         m_Viewports;      /// List of stored viewports (pos + zoom)
-    std::vector<VIEWPORT3D>       m_Viewports3D;    /// List of stored 3D viewports (view matrixes)
-    std::vector<LAYER_PAIR_INFO>  m_LayerPairInfos; /// Layer pair list for the board
+    std::vector<LAYER_PRESET>    m_LayerPresets;   /// List of stored layer presets
+    std::vector<VIEWPORT>        m_Viewports;      /// List of stored viewports (pos + zoom)
+    std::vector<VIEWPORT3D>      m_Viewports3D;    /// List of stored 3D viewports (view matrixes)
+    std::vector<LAYER_PAIR_INFO> m_LayerPairInfos; /// Layer pair list for the board
 
-    struct IP2581_BOM             m_IP2581Bom;      /// IPC-2581 BOM settings
+    struct IP2581_BOM m_IP2581Bom; /// IPC-2581 BOM settings
 
-    IDF_EXPORT_SETTINGS           m_IdfExportSettings;
+    IDF_EXPORT_SETTINGS m_IdfExportSettings;
 
 private:
     /**

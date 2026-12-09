@@ -31,25 +31,25 @@ class wxWindow;
  * Useful because 356A must be sorted by net before outputting it */
 struct D356_RECORD
 {
-    bool       smd = false;
-    bool       hole = false;
-    wxString   netname;
-    wxString   refdes;
-    wxString   pin;
-    bool       midpoint = false;
-    int        drill = 0;
-    bool       mechanical = false;
-    int        access = 0;      // Access 0 is 'both sides'
-    int        soldermask = 0;
+    bool     smd = false;
+    bool     hole = false;
+    wxString netname;
+    wxString refdes;
+    wxString pin;
+    bool     midpoint = false;
+    int      drill = 0;
+    bool     mechanical = false;
+    int      access = 0; // Access 0 is 'both sides'
+    int      soldermask = 0;
     // Physical copper layers (1-based) spanned by a blind/buried via, 0 otherwise
-    int        start_layer = 0;
-    int        end_layer = 0;
+    int start_layer = 0;
+    int end_layer = 0;
     // All these in PCB units, will be output in decimils
-    int        x_location = 0;
-    int        y_location = 0;
-    int        x_size = 0;
-    int        y_size = 0;
-    int        rotation = 0;
+    int x_location = 0;
+    int y_location = 0;
+    int x_size = 0;
+    int y_size = 0;
+    int rotation = 0;
 };
 
 
@@ -66,7 +66,8 @@ public:
     IPC356D_WRITER( BOARD* aPcb ) :
             m_pcb( aPcb ),
             m_doNotExportUnconnectedPads( false )
-    {}
+    {
+    }
 
     virtual ~IPC356D_WRITER() {}
 
@@ -90,7 +91,7 @@ private:
     BOARD* m_pcb;
 
     /// Writes a list of records to the given output stream
-    void write_D356_records( std::vector<D356_RECORD> &aRecords, FILE* aFile );
+    void write_D356_records( std::vector<D356_RECORD>& aRecords, FILE* aFile );
 
     void appendPadRecords( BOARD* aPcb, const std::vector<FAB_TEST_POINT>& aPoints,
                            std::vector<D356_RECORD>& aRecords );

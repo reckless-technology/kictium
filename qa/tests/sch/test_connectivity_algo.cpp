@@ -36,8 +36,7 @@ namespace
 {
 struct CONNECTIVITY_TEST_FIXTURE
 {
-    CONNECTIVITY_TEST_FIXTURE()
-    { }
+    CONNECTIVITY_TEST_FIXTURE() {}
 
     SETTINGS_MANAGER           m_settingsManager;
     std::unique_ptr<SCHEMATIC> m_schematic;
@@ -48,20 +47,16 @@ BOOST_FIXTURE_TEST_CASE( CheckNetCounts, CONNECTIVITY_TEST_FIXTURE )
 {
     LOCALE_IO dummy;
 
-    std::vector<std::pair<wxString, int>> tests =
-    {
-        { "issue18092/issue18092",                   1  }
-    };
+    std::vector<std::pair<wxString, int>> tests = { { "issue18092/issue18092", 1 } };
 
-    for( auto&[ name, nets] : tests )
+    for( auto& [name, nets] : tests )
     {
         KI_TEST::LoadSchematic( m_settingsManager, name, m_schematic );
 
-        SCH_SHEET_LIST sheets = m_schematic->BuildSheetListSortedByPageNumbers();
+        SCH_SHEET_LIST    sheets = m_schematic->BuildSheetListSortedByPageNumbers();
         CONNECTION_GRAPH* graph = m_schematic->ConnectionGraph();
 
         BOOST_CHECK( std::cmp_equal( nets, graph->GetNetMap().size() ) );
-
     }
 }
 
@@ -83,13 +78,13 @@ BOOST_FIXTURE_TEST_CASE( Issue17771, CONNECTIVITY_TEST_FIXTURE )
 
     KI_TEST::LoadSchematic( m_settingsManager, "issue17771/issue1771", m_schematic );
 
-    SCH_SHEET_LIST sheets = m_schematic->BuildSheetListSortedByPageNumbers();
+    SCH_SHEET_LIST    sheets = m_schematic->BuildSheetListSortedByPageNumbers();
     CONNECTION_GRAPH* graph = m_schematic->ConnectionGraph();
 
     // Find test points and their net connections
     // TP101 and TP401 should be on the same net (m.X.Y.Z1)
     // TP102 and TP402 should be on the same net (m.X.Y.Z2)
-    std::map<wxString, int> tpNetCodes;  // Test point reference -> net code
+    std::map<wxString, int> tpNetCodes; // Test point reference -> net code
 
     for( const auto& [key, subgraphs] : graph->GetNetMap() )
     {
@@ -99,15 +94,14 @@ BOOST_FIXTURE_TEST_CASE( Issue17771, CONNECTIVITY_TEST_FIXTURE )
             {
                 if( item->Type() == SCH_PIN_T )
                 {
-                    SCH_PIN* pin = static_cast<SCH_PIN*>( item );
+                    SCH_PIN*    pin = static_cast<SCH_PIN*>( item );
                     SCH_SYMBOL* symbol = dynamic_cast<SCH_SYMBOL*>( pin->GetParentSymbol() );
 
                     if( symbol )
                     {
                         wxString ref = symbol->GetRef( &subgraph->GetSheet() );
 
-                        if( ref == "TP101" || ref == "TP102" ||
-                            ref == "TP401" || ref == "TP402" )
+                        if( ref == "TP101" || ref == "TP102" || ref == "TP401" || ref == "TP402" )
                         {
                             tpNetCodes[ref] = key.Netcode;
                         }
@@ -118,14 +112,10 @@ BOOST_FIXTURE_TEST_CASE( Issue17771, CONNECTIVITY_TEST_FIXTURE )
     }
 
     // Verify we found all test points
-    BOOST_REQUIRE_MESSAGE( tpNetCodes.count( "TP101" ),
-                           "TP101 should be found in netlist" );
-    BOOST_REQUIRE_MESSAGE( tpNetCodes.count( "TP102" ),
-                           "TP102 should be found in netlist" );
-    BOOST_REQUIRE_MESSAGE( tpNetCodes.count( "TP401" ),
-                           "TP401 should be found in netlist" );
-    BOOST_REQUIRE_MESSAGE( tpNetCodes.count( "TP402" ),
-                           "TP402 should be found in netlist" );
+    BOOST_REQUIRE_MESSAGE( tpNetCodes.count( "TP101" ), "TP101 should be found in netlist" );
+    BOOST_REQUIRE_MESSAGE( tpNetCodes.count( "TP102" ), "TP102 should be found in netlist" );
+    BOOST_REQUIRE_MESSAGE( tpNetCodes.count( "TP401" ), "TP401 should be found in netlist" );
+    BOOST_REQUIRE_MESSAGE( tpNetCodes.count( "TP402" ), "TP402 should be found in netlist" );
 
     // TP101 and TP401 should be on the same net (m.X.Y.Z1 path)
     BOOST_CHECK_MESSAGE( tpNetCodes["TP101"] == tpNetCodes["TP401"],

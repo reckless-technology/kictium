@@ -26,8 +26,8 @@
 
 
 TOOL_MENU::TOOL_MENU( TOOL_INTERACTIVE& aTool ) :
-    m_menu( &aTool ),
-    m_tool( aTool )
+        m_menu( &aTool ),
+        m_tool( aTool )
 {
 }
 
@@ -73,5 +73,3 @@ void TOOL_MENU::ShowContextMenu()
     m_menu.SetDirty();
     m_tool.SetContextMenu( &m_menu, CMENU_NOW );
 }
-
-

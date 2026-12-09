@@ -30,7 +30,7 @@
 // specialized, but we don't translate on initialization and instead do it in the getters.
 
 #undef _
-#define _(s) s
+#define _( s ) s
 
 
 // GERBVIEW_CONTROL
@@ -228,13 +228,13 @@ TOOL_ACTION GERBVIEW_ACTIONS::dcodeDisplay( TOOL_ACTION_ARGS()
                                                     .Icon( BITMAPS::show_dcodenumber ) );
 
 TOOL_ACTION
-        GERBVIEW_ACTIONS::toggleForceOpacityMode( TOOL_ACTION_ARGS()
-                                                          .Name( "gbr.Control.toggleForceOpacityMode" )
-                                                          .Scope( AS_GLOBAL )
-                                                          .FriendlyName( _( "Show with Forced Opacity Mode" ) )
-                                                          .Tooltip( _( "Show layers using opacity color forced mode" ) )
-                                                          .ToolbarState( TOOLBAR_STATE::TOGGLE )
-                                                          .Icon( BITMAPS::gbr_select_mode1 ) );
+GERBVIEW_ACTIONS::toggleForceOpacityMode( TOOL_ACTION_ARGS()
+                                                  .Name( "gbr.Control.toggleForceOpacityMode" )
+                                                  .Scope( AS_GLOBAL )
+                                                  .FriendlyName( _( "Show with Forced Opacity Mode" ) )
+                                                  .Tooltip( _( "Show layers using opacity color forced mode" ) )
+                                                  .ToolbarState( TOOLBAR_STATE::TOGGLE )
+                                                  .Icon( BITMAPS::gbr_select_mode1 ) );
 
 TOOL_ACTION GERBVIEW_ACTIONS::toggleXORMode( TOOL_ACTION_ARGS()
                                                      .Name( "gbr.Control.toggleXORMode" )
@@ -276,4 +276,4 @@ TOOL_ACTION GERBVIEW_ACTIONS::hideInactiveLayers( TOOL_ACTION_ARGS()
 TOOL_ACTION GERBVIEW_ACTIONS::loadZipFile( TOOL_ACTION_ARGS().Name( "gbr.Control.loadZipFile" ).Scope( AS_GLOBAL ) );
 
 TOOL_ACTION
-        GERBVIEW_ACTIONS::loadGerbFiles( TOOL_ACTION_ARGS().Name( "gbr.Control.loadGerbFiles" ).Scope( AS_GLOBAL ) );
+GERBVIEW_ACTIONS::loadGerbFiles( TOOL_ACTION_ARGS().Name( "gbr.Control.loadGerbFiles" ).Scope( AS_GLOBAL ) );

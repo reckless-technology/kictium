@@ -43,8 +43,7 @@ public:
 
     const IO_BASE::IO_FILE_DESC GetSchematicFileDesc() const override
     {
-        return IO_BASE::IO_FILE_DESC( _HKI( "PADS Logic schematic files" ),
-                                      { "asc", "txt", "sch" } );
+        return IO_BASE::IO_FILE_DESC( _HKI( "PADS Logic schematic files" ), { "asc", "txt", "sch" } );
     }
 
     const IO_BASE::IO_FILE_DESC GetLibraryDesc() const override
@@ -57,8 +56,7 @@ public:
 
     int GetModifyHash() const override { return 0; }
 
-    SCH_SHEET* LoadSchematicFile( const wxString& aFileName, SCHEMATIC* aSchematic,
-                                  SCH_SHEET*             aAppendToMe = nullptr,
+    SCH_SHEET* LoadSchematicFile( const wxString& aFileName, SCHEMATIC* aSchematic, SCH_SHEET* aAppendToMe = nullptr,
                                   const std::map<std::string, UTF8>* aProperties = nullptr ) override;
 
     void EnumerateSymbolLib( wxArrayString& aSymbolNameList, const wxString& aLibraryPath,
@@ -81,8 +79,7 @@ private:
      */
     bool isBinarySchematicFile( const wxString& aFileName ) const;
 
-    SCH_SHEET* loadBinarySchematicFile( const wxString& aFileName, SCHEMATIC* aSchematic,
-                                        SCH_SHEET*                         aAppendToMe,
+    SCH_SHEET* loadBinarySchematicFile( const wxString& aFileName, SCHEMATIC* aSchematic, SCH_SHEET* aAppendToMe,
                                         const std::map<std::string, UTF8>* aProperties );
 
     /**
@@ -95,10 +92,10 @@ private:
 
     std::unordered_map<wxString, SEVERITY> m_errorMessages;
 
-    wxString                                            m_cachedLibraryPath;
-    long long                                           m_cachedLibraryTimestamp = 0;
-    bool                                                m_libraryCacheValid = false;
-    std::map<wxString, std::unique_ptr<LIB_SYMBOL>>     m_librarySymbols;
+    wxString                                        m_cachedLibraryPath;
+    long long                                       m_cachedLibraryTimestamp = 0;
+    bool                                            m_libraryCacheValid = false;
+    std::map<wxString, std::unique_ptr<LIB_SYMBOL>> m_librarySymbols;
 };
 
 #endif // SCH_IO_PADS_H_

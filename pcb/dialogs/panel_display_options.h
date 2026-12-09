@@ -60,7 +60,7 @@ private:
     void updateLayerDrawingOrderButtons();
 
 private:
-    bool               m_isPCBEdit;
+    bool m_isPCBEdit;
 
     // Board Insight's live net highlighting (#222), added to the board editor's page in the constructor
     wxCheckBox*        m_liveHighlightOn = nullptr;
@@ -74,4 +74,3 @@ private:
     wxButton*                        m_demoteButton = nullptr;
     wxButton*                        m_defaultOrderButton = nullptr;
 };
-

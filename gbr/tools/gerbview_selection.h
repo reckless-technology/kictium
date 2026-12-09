@@ -31,4 +31,4 @@ public:
     const BOX2I ViewBBox() const override;
 };
 
-#endif  //  GERBVIEW_SELECTION_H
+#endif //  GERBVIEW_SELECTION_H

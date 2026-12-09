@@ -57,11 +57,9 @@ inline std::optional<V> get_opt( const std::map<K, V>& aMap, const K& aKey )
 }
 
 
-inline wxString get_def( const std::map<wxString, wxString>& aMap, const char* aKey,
-                         const char* aDefval = "" )
+inline wxString get_def( const std::map<wxString, wxString>& aMap, const char* aKey, const char* aDefval = "" )
 {
-    typename std::map<wxString, wxString>::const_iterator it =
-            aMap.find( wxString::FromUTF8( aKey ) );
+    typename std::map<wxString, wxString>::const_iterator it = aMap.find( wxString::FromUTF8( aKey ) );
     if( it == aMap.end() )
     {
         return wxString::FromUTF8( aDefval );
@@ -76,8 +74,7 @@ inline wxString get_def( const std::map<wxString, wxString>& aMap, const char* a
 inline wxString get_def( const std::map<wxString, wxString>& aMap, const char* aKey,
                          const wxString& aDefval = wxString() )
 {
-    typename std::map<wxString, wxString>::const_iterator it =
-            aMap.find( wxString::FromUTF8( aKey ) );
+    typename std::map<wxString, wxString>::const_iterator it = aMap.find( wxString::FromUTF8( aKey ) );
     if( it == aMap.end() )
     {
         return aDefval;

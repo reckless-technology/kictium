@@ -75,7 +75,7 @@ void SetOpenGLBackendInfo( wxString aBackend )
 wxString GetPlatformGetBitnessName()
 {
     // wxPlatformInfo is not thread-safe, so protect it
-    std::unique_lock lock(s_platformInfoMutex);
+    std::unique_lock lock( s_platformInfoMutex );
 
     return wxPlatformInfo().GetBitnessName();
 }
@@ -229,7 +229,7 @@ wxString GetMajorMinorPatchVersion()
 }
 
 
-const std::tuple<int,int,int>& GetMajorMinorPatchTuple()
+const std::tuple<int, int, int>& GetMajorMinorPatchTuple()
 {
     static std::tuple<int, int, int> retval = KICAD_MAJOR_MINOR_PATCH_TUPLE;
 
@@ -272,21 +272,21 @@ wxString GetVersionInfoData( const wxString& aTitle, bool aHtml, bool aBrief )
     aMsg << indent4 << wxGetLibraryVersionInfo().GetVersionString() << " ";
 
 #ifdef __WXGTK__
-    #if wxCHECK_VERSION( 3, 3, 2 )
-        #if wxHAS_EGL && wxHAS_GLX
-            aMsg << "EGL/GLX";
-        #elif wxHAS_EGL
-            aMsg << "EGL";
-        #elif wxHAS_GLX
-            aMsg << "GLX";
-        #endif
-    #else
-        #if wxUSE_GLCANVAS_EGL
-            aMsg << "EGL";
-        #else
-            aMsg << "GLX";
-        #endif
-    #endif
+#if wxCHECK_VERSION( 3, 3, 2 )
+#if wxHAS_EGL && wxHAS_GLX
+    aMsg << "EGL/GLX";
+#elif wxHAS_EGL
+    aMsg << "EGL";
+#elif wxHAS_GLX
+    aMsg << "GLX";
+#endif
+#else
+#if wxUSE_GLCANVAS_EGL
+    aMsg << "EGL";
+#else
+    aMsg << "GLX";
+#endif
+#endif
 #endif
 
     aMsg << eol;
@@ -316,11 +316,8 @@ wxString GetVersionInfoData( const wxString& aTitle, bool aHtml, bool aBrief )
         // wxPlatformInfo is not thread-safe, so protect it
         std::unique_lock lock( s_platformInfoMutex );
 
-        aMsg << "Platform: "
-            << osDescription << ", "
-            << GetPlatformGetBitnessName() << ", "
-            << wxPlatformInfo().GetEndiannessName() << ", "
-            << wxPlatformInfo().GetPortIdName();
+        aMsg << "Platform: " << osDescription << ", " << GetPlatformGetBitnessName() << ", "
+             << wxPlatformInfo().GetEndiannessName() << ", " << wxPlatformInfo().GetPortIdName();
     }
 
 #ifdef __WXGTK__
@@ -330,16 +327,15 @@ wxString GetVersionInfoData( const wxString& aTitle, bool aHtml, bool aBrief )
 
         switch( wxGetDisplayInfo().type )
         {
-        case wxDisplayX11:     aMsg << "X11"; break;
+        case wxDisplayX11: aMsg << "X11"; break;
         case wxDisplayWayland: aMsg << "Wayland"; break;
-        case wxDisplayNone:    aMsg << "None"; break;
-        default:               aMsg << "Unknown";
+        case wxDisplayNone: aMsg << "None"; break;
+        default: aMsg << "Unknown";
         }
     }
 
-    aMsg << ", " << wxGetenv( "XDG_SESSION_TYPE" )
-         << ", " << wxGetenv( "XDG_CURRENT_DESKTOP" )
-         << ", " << wxGetenv( "XDG_SESSION_DESKTOP" );
+    aMsg << ", " << wxGetenv( "XDG_SESSION_TYPE" ) << ", " << wxGetenv( "XDG_CURRENT_DESKTOP" ) << ", "
+         << wxGetenv( "XDG_SESSION_DESKTOP" );
 #endif
 
     wxString glMsg;
@@ -391,9 +387,8 @@ wxString GetVersionInfoData( const wxString& aTitle, bool aHtml, bool aBrief )
 
     aMsg << eol;
 
-    aMsg << indent4 << "Boost: " << ( BOOST_VERSION / 100000 ) << wxT( "." )
-         << ( BOOST_VERSION / 100 % 1000 ) << wxT( "." )
-         << ( BOOST_VERSION % 100 ) << eol;
+    aMsg << indent4 << "Boost: " << ( BOOST_VERSION / 100000 ) << wxT( "." ) << ( BOOST_VERSION / 100 % 1000 )
+         << wxT( "." ) << ( BOOST_VERSION % 100 ) << eol;
 
     aMsg << indent4 << "OCC: " << OCC_VERSION_COMPLETE << eol;
     aMsg << indent4 << "Curl: " << GetCurlLibVersion() << eol;
@@ -401,8 +396,8 @@ wxString GetVersionInfoData( const wxString& aTitle, bool aHtml, bool aBrief )
 #if defined( NGSPICE_BUILD_VERSION )
     aMsg << indent4 << "ngspice: " << NGSPICE_BUILD_VERSION << eol;
 #elif defined( NGSPICE_HAVE_CONFIG_H )
-    #undef HAVE_STRNCASECMP     /* is redefined in ngspice/config.h */
-    #include <ngspice/config.h>
+#undef HAVE_STRNCASECMP /* is redefined in ngspice/config.h */
+#include <ngspice/config.h>
     aMsg << indent4 << "ngspice: " << PACKAGE_VERSION << eol;
 #elif defined( NGSPICE_PACKAGE_VERSION )
     aMsg << indent4 << "ngspice: " << NGSPICE_PACKAGE_VERSION << eol;
@@ -411,19 +406,19 @@ wxString GetVersionInfoData( const wxString& aTitle, bool aHtml, bool aBrief )
 #endif
 
     aMsg << indent4 << "Compiler: ";
-#if defined(__clang__)
+#if defined( __clang__ )
     aMsg << "Clang " << __clang_major__ << "." << __clang_minor__ << "." << __clang_patchlevel__;
-#elif defined(__GNUG__)
+#elif defined( __GNUG__ )
     aMsg << "GCC " << __GNUC__ << "." << __GNUC_MINOR__ << "." << __GNUC_PATCHLEVEL__;
-#elif defined(_MSC_VER)
+#elif defined( _MSC_VER )
     aMsg << "Visual C++ " << _MSC_VER;
-#elif defined(__INTEL_COMPILER)
+#elif defined( __INTEL_COMPILER )
     aMsg << "Intel C++ " << __INTEL_COMPILER;
 #else
     aMsg << "Other Compiler ";
 #endif
 
-#if defined(__GXX_ABI_VERSION)
+#if defined( __GXX_ABI_VERSION )
     aMsg << " with C++ ABI " << __GXX_ABI_VERSION << eol;
 #else
     aMsg << " without C++ ABI" << eol;
@@ -480,8 +475,7 @@ wxString GetVersionInfoData( const wxString& aTitle, bool aHtml, bool aBrief )
         aMsg << indent4 << "Lang: " << locale->GetCanonicalName() << eol;
         aMsg << indent4 << "Enc: " << locale->GetSystemEncodingName() << eol;
         aMsg << indent4 << "Num: "
-             << wxString::Format( "%d%s%.1f", 1,
-                                  locale->GetInfo( wxLocaleInfo::wxLOCALE_THOUSANDS_SEP ), 234.5 )
+             << wxString::Format( "%d%s%.1f", 1, locale->GetInfo( wxLocaleInfo::wxLOCALE_THOUSANDS_SEP ), 234.5 )
              << eol;
 
         wxString testStr( wxS( "кΩ丈" ) );
@@ -502,14 +496,12 @@ wxString GetVersionInfoData( const wxString& aTitle, bool aHtml, bool aBrief )
                 utf8Hex << wxString::Format( "%02X", (unsigned int) (uint8_t) asChar[i] );
         }
 
-        aMsg << indent4 << "Encoded " << testStr << ": " << sysHex << " (sys), " << utf8Hex
-             << " (utf8)" << eol;
+        aMsg << indent4 << "Encoded " << testStr << ": " << sysHex << " (sys), " << utf8Hex << " (utf8)" << eol;
 
         wxASSERT_MSG( utf8Hex == expectedUtf8Hex,
                       wxString::Format( "utf8_str string %s encoding bad result: %s, expected "
                                         "%s, system enc %s, lang %s",
-                                        testStr, utf8Hex, expectedUtf8Hex,
-                                        locale->GetSystemEncodingName(),
+                                        testStr, utf8Hex, expectedUtf8Hex, locale->GetSystemEncodingName(),
                                         locale->GetCanonicalName() ) );
     }
 

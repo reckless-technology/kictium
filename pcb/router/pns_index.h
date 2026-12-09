@@ -33,7 +33,8 @@
 #include "pns_item.h"
 #include "pns_node.h"
 
-namespace PNS {
+namespace PNS
+{
 
 
 /**
@@ -46,11 +47,12 @@ namespace PNS {
 class INDEX
 {
 public:
-    typedef std::list<ITEM*>            NET_ITEMS_LIST;
-    typedef SHAPE_INDEX<ITEM*>          ITEM_SHAPE_INDEX;
-    typedef std::unordered_set<ITEM*>   ITEM_SET;
+    typedef std::list<ITEM*>          NET_ITEMS_LIST;
+    typedef SHAPE_INDEX<ITEM*>        ITEM_SHAPE_INDEX;
+    typedef std::unordered_set<ITEM*> ITEM_SET;
 
-    INDEX() : m_deferred( false ) {};
+    INDEX() :
+            m_deferred( false ) {};
 
     /**
      * When deferred, Add() registers items in metadata but skips spatial index
@@ -106,7 +108,7 @@ public:
               false from the visitor to stop searching.
      * @return number of items found.
      */
-    template<class Visitor>
+    template <class Visitor>
     int Query( const ITEM* aItem, int aMinDistance, Visitor& aVisitor ) const;
 
     /**
@@ -120,7 +122,7 @@ public:
               false from the visitor to stop searching.
      * @return number of items found.
      */
-    template<class Visitor>
+    template <class Visitor>
     int Query( const SHAPE* aShape, int aMinDistance, Visitor& aVisitor ) const;
 
     /**
@@ -133,10 +135,7 @@ public:
      *
      * Returns true if item aItem exists in the index.
      */
-    bool Contains( ITEM* aItem ) const
-    {
-        return m_allItems.find( aItem ) != m_allItems.end();
-    }
+    bool Contains( ITEM* aItem ) const { return m_allItems.find( aItem ) != m_allItems.end(); }
 
     /**
      * Returns number of items stored in the index.
@@ -152,23 +151,23 @@ private:
 
 private:
     std::deque<std::unique_ptr<ITEM_SHAPE_INDEX>> m_subIndices;
-    std::map<NET_HANDLE, NET_ITEMS_LIST> m_netMap;
-    ITEM_SET                             m_allItems;
-    bool                                 m_deferred;
+    std::map<NET_HANDLE, NET_ITEMS_LIST>          m_netMap;
+    ITEM_SET                                      m_allItems;
+    bool                                          m_deferred;
 };
 
 
-template<class Visitor>
+template <class Visitor>
 int INDEX::querySingle( std::size_t aIndex, const SHAPE* aShape, int aMinDistance, Visitor& aVisitor ) const
 {
     if( aIndex >= m_subIndices.size() )
         return 0;
 
     LAYER_CONTEXT_SETTER layerContext( aVisitor, aIndex );
-    return m_subIndices[aIndex]->Query( aShape, aMinDistance, aVisitor);
+    return m_subIndices[aIndex]->Query( aShape, aMinDistance, aVisitor );
 }
 
-template<class Visitor>
+template <class Visitor>
 int INDEX::Query( const ITEM* aItem, int aMinDistance, Visitor& aVisitor ) const
 {
     int total = 0;
@@ -188,7 +187,7 @@ int INDEX::Query( const ITEM* aItem, int aMinDistance, Visitor& aVisitor ) const
     return total;
 }
 
-template<class Visitor>
+template <class Visitor>
 int INDEX::Query( const SHAPE* aShape, int aMinDistance, Visitor& aVisitor ) const
 {
     int total = 0;
@@ -199,6 +198,6 @@ int INDEX::Query( const SHAPE* aShape, int aMinDistance, Visitor& aVisitor ) con
     return total;
 }
 
-};
+}; // namespace PNS
 
 #endif

@@ -33,7 +33,7 @@ class DIALOG_ASSIGN_NETCLASS : public DIALOG_ASSIGN_NETCLASS_BASE
 {
 public:
     DIALOG_ASSIGN_NETCLASS( EDA_BASE_FRAME* aParent, const std::set<wxString>& aNetNames,
-                            const std::set<wxString> aCandidateNetNames,
+                            const std::set<wxString>                                   aCandidateNetNames,
                             const std::function<void( const std::vector<wxString>& )>& aPreviewer );
     ~DIALOG_ASSIGN_NETCLASS() override {}
 
@@ -44,14 +44,14 @@ private:
     bool TransferDataFromWindow() override;
 
 private:
-    EDA_BASE_FRAME*    m_frame;
+    EDA_BASE_FRAME* m_frame;
 
     const std::set<wxString> m_selectedNetNames;
     std::set<wxString>       m_netCandidates;
 
     std::function<void( const std::vector<wxString>& )> m_previewer;
 
-    wxString           m_lastPattern;
+    wxString m_lastPattern;
 };
 
-#endif  //DIALOG_ASSIGN_NETCLASS_H
+#endif //DIALOG_ASSIGN_NETCLASS_H

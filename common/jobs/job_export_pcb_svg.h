@@ -28,9 +28,9 @@
 #include "job.h"
 
 
-#define SVG_PRECISION_MIN         3U
-#define SVG_PRECISION_MAX         6U
-#define SVG_PRECISION_DEFAULT     4
+#define SVG_PRECISION_MIN 3U
+#define SVG_PRECISION_MAX 6U
+#define SVG_PRECISION_DEFAULT 4
 
 
 class KICOMMON_API JOB_EXPORT_PCB_SVG : public JOB_EXPORT_PCB_PLOT

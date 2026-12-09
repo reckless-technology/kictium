@@ -92,7 +92,7 @@ BOOST_AUTO_TEST_CASE( CollectTopLevelIdsIncludesItemsButNotChildren )
         }
     }
 
-    BOOST_REQUIRE( checkedAChild );   // fixture must actually contain a footprint pad
+    BOOST_REQUIRE( checkedAChild ); // fixture must actually contain a footprint pad
 }
 
 

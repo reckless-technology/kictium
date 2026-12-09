@@ -23,10 +23,9 @@
 #include <i18n_utility.h>
 #include <wildcards_and_files_ext.h>
 
-static std::map<JOB_RC::OUTPUT_FORMAT, wxString> outputFormatMap = {
-    { JOB_RC::OUTPUT_FORMAT::REPORT, _HKI( "Report" ) },
-    { JOB_RC::OUTPUT_FORMAT::JSON, _HKI( "JSON" ) }
-};
+static std::map<JOB_RC::OUTPUT_FORMAT, wxString> outputFormatMap = { { JOB_RC::OUTPUT_FORMAT::REPORT,
+                                                                       _HKI( "Report" ) },
+                                                                     { JOB_RC::OUTPUT_FORMAT::JSON, _HKI( "JSON" ) } };
 
 
 DIALOG_RC_JOB::DIALOG_RC_JOB( wxWindow* parent, JOB_RC* aJob, const wxString& aTitle ) :
@@ -42,7 +41,7 @@ DIALOG_RC_JOB::DIALOG_RC_JOB( wxWindow* parent, JOB_RC* aJob, const wxString& aT
 
 JOB_RC::OUTPUT_FORMAT DIALOG_RC_JOB::getSelectedFormat()
 {
-    int selIndx = m_choiceFormat->GetSelection();
+    int  selIndx = m_choiceFormat->GetSelection();
     auto it = outputFormatMap.begin();
     std::advance( it, selIndx );
     return it->first;
@@ -71,7 +70,7 @@ void DIALOG_RC_JOB::OnFormatChoice( wxCommandEvent& event [[maybe_unused]] )
         switch( selectedFormat )
         {
         case JOB_RC::OUTPUT_FORMAT::REPORT: fn.SetExt( FILEEXT::ReportFileExtension ); break;
-        case JOB_RC::OUTPUT_FORMAT::JSON:   fn.SetExt( FILEEXT::JsonFileExtension );   break;
+        case JOB_RC::OUTPUT_FORMAT::JSON: fn.SetExt( FILEEXT::JsonFileExtension ); break;
         }
 
         m_textCtrlOutputPath->SetValue( fn.GetFullPath() );

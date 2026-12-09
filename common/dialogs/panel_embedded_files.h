@@ -64,16 +64,13 @@ public:
     bool TransferDataFromWindow() override;
     bool TransferDataToWindow() override;
 
-    bool CommitPendingChanges()
-    {
-        return m_files_grid->CommitPendingChanges();
-    }
+    bool CommitPendingChanges() { return m_files_grid->CommitPendingChanges(); }
 
     bool GetEmbedFonts() const { return m_cbEmbedFonts->GetValue(); }
 
-    EMBEDDED_FILES* GetLocalFiles() { return m_localFiles; }
+    EMBEDDED_FILES*                GetLocalFiles() { return m_localFiles; }
     EMBEDDED_FILES::EMBEDDED_FILE* AddEmbeddedFile( const wxString& aFileName );
-    bool RemoveEmbeddedFile( const wxString& aFileName );
+    bool                           RemoveEmbeddedFile( const wxString& aFileName );
 
 protected:
     void onFontEmbedClick( wxCommandEvent& event ) override;

@@ -277,7 +277,7 @@ std::vector<wxString> UniqueNames( const std::vector<wxString>& aBases, const st
         {
             size_t& suffixNumber = nextSuffix.try_emplace( base, 2 ).first->second;
 
-            for( ; ; ++suffixNumber )
+            for( ;; ++suffixNumber )
             {
                 wxString suffix = wxString::Format( wxS( "_%zu" ), suffixNumber );
                 legal = base.Left( aMaxLength - suffix.length() ) + suffix;
@@ -297,7 +297,7 @@ std::vector<wxString> UniqueNames( const std::vector<wxString>& aBases, const st
 
 VARIANT_NAMES VARIANT_NAMES::Build( const std::vector<wxString>& aNames )
 {
-    VARIANT_NAMES result;
+    VARIANT_NAMES         result;
     std::vector<wxString> bases;
     std::vector<bool>     unnamed;
     bases.reserve( aNames.size() );
@@ -418,8 +418,7 @@ std::pair<wxString, wxString> AddXY( const ODB_FORMAT& aFormat, const VECTOR2I& 
 
 std::pair<wxString, wxString> AddRelativeXY( const ODB_FORMAT& aFormat, const VECTOR2I& aVec )
 {
-    return { Double2String( aFormat, aFormat.m_scale * aVec.x ),
-             Double2String( aFormat, -aFormat.m_scale * aVec.y ) };
+    return { Double2String( aFormat, aFormat.m_scale * aVec.x ), Double2String( aFormat, -aFormat.m_scale * aVec.y ) };
 }
 
 
@@ -431,8 +430,7 @@ VECTOR2I GetShapePosition( const PCB_SHAPE& aShape )
     {
     // Rectangles in KiCad are mapped by their corner while ODBPP uses the center
     case SHAPE_T::RECTANGLE:
-        pos = aShape.GetPosition()
-              + VECTOR2I( aShape.GetRectangleWidth() / 2.0, aShape.GetRectangleHeight() / 2.0 );
+        pos = aShape.GetPosition() + VECTOR2I( aShape.GetRectangleWidth() / 2.0, aShape.GetRectangleHeight() / 2.0 );
         break;
     // Both KiCad and ODBPP use the center of the circle
     case SHAPE_T::CIRCLE:
@@ -443,9 +441,7 @@ VECTOR2I GetShapePosition( const PCB_SHAPE& aShape )
     case SHAPE_T::ARC:
     case SHAPE_T::ELLIPSE:
     case SHAPE_T::ELLIPSE_ARC:
-    case SHAPE_T::UNDEFINED:
-        pos = aShape.GetPosition();
-        break;
+    case SHAPE_T::UNDEFINED: pos = aShape.GetPosition(); break;
     }
 
     return pos;
@@ -453,8 +449,7 @@ VECTOR2I GetShapePosition( const PCB_SHAPE& aShape )
 } // namespace ODB
 
 
-void ODB_TREE_WRITER::CreateEntityDirectory( const wxString& aPareDir,
-                                             const wxString& aSubDir /*= wxEmptyString*/ )
+void ODB_TREE_WRITER::CreateEntityDirectory( const wxString& aPareDir, const wxString& aSubDir /*= wxEmptyString*/ )
 {
     wxFileName path = wxFileName::DirName( aPareDir );
 
@@ -510,8 +505,7 @@ void ODB_FILE_WRITER::CreateODBFile( const wxString& aFileName )
     m_ostream.open( std::filesystem::path( std::wstring( fn.GetFullPath().wc_str() ) ),
                     std::ios_base::out | std::ios_base::trunc | std::ios_base::binary );
 #else
-    m_ostream.open( TO_UTF8( fn.GetFullPath() ),
-                    std::ios_base::out | std::ios_base::trunc | std::ios_base::binary );
+    m_ostream.open( TO_UTF8( fn.GetFullPath() ), std::ios_base::out | std::ios_base::trunc | std::ios_base::binary );
 #endif
 
     m_ostream.imbue( std::locale::classic() );
@@ -587,9 +581,10 @@ ODB_TEXT_WRITER::ARRAY_PROXY::~ARRAY_PROXY()
 }
 
 
-ODB_DRILL_TOOLS::ODB_DRILL_TOOLS( const wxString& aUnits, const wxString& aThickness,
-                                  const wxString& aUserParams ) :
-        m_units( aUnits ), m_thickness( aThickness ), m_userParams( aUserParams )
+ODB_DRILL_TOOLS::ODB_DRILL_TOOLS( const wxString& aUnits, const wxString& aThickness, const wxString& aUserParams ) :
+        m_units( aUnits ),
+        m_thickness( aThickness ),
+        m_userParams( aUserParams )
 {
 }
 
@@ -603,8 +598,7 @@ void ODB_DRILL_TOOLS::AddDrillTool( const ODB_FORMAT& aFormat, const wxString& a
     // NUM names a physical drill bit, so a size that recurs across holes reuses its tool
     for( const TOOLS& existing : m_tools )
     {
-        if( existing.m_type == aType && existing.m_type2 == aType2
-            && existing.m_drillSize == size )
+        if( existing.m_type == aType && existing.m_type2 == aType2 && existing.m_drillSize == size )
         {
             return;
         }

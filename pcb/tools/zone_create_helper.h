@@ -122,7 +122,6 @@ public:
     void commitZone( std::unique_ptr<ZONE> aZone );
 
 private:
-
     /**
      * Choose a new priority for @a aZoneInfo.  This will be the lowest unused zone priority number.
      *

@@ -18,31 +18,31 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#include <algorithm>                    // for max, min
-#include <bitset>                       // for bitset::count
-#include <climits>                      // for INT_MAX
-#include <limits>                       // for numeric_limits
-#include <cmath>                        // for isfinite
-#include <cstdint>                      // for int64_t
-#include <math.h>                       // for atan2
+#include <algorithm> // for max, min
+#include <bitset>    // for bitset::count
+#include <climits>   // for INT_MAX
+#include <limits>    // for numeric_limits
+#include <cmath>     // for isfinite
+#include <cstdint>   // for int64_t
+#include <math.h>    // for atan2
 
 #include <convert_basic_shapes_to_polygon.h>
 #include <geometry/arc_chord_params.h>
 #include <geometry/geometry_utils.h>
-#include <geometry/shape_arc.h>         // for SHAPE_ARC
-#include <geometry/shape_line_chain.h>  // for SHAPE_LINE_CHAIN
-#include <geometry/shape_poly_set.h>    // for SHAPE_POLY_SET, SHAPE_POLY_SE...
+#include <geometry/shape_arc.h>        // for SHAPE_ARC
+#include <geometry/shape_line_chain.h> // for SHAPE_LINE_CHAIN
+#include <geometry/shape_poly_set.h>   // for SHAPE_POLY_SET, SHAPE_POLY_SE...
 #include <math/util.h>
-#include <math/vector2d.h>              // for VECTOR2I
+#include <math/vector2d.h> // for VECTOR2I
 #include <trigo.h>
 
 #include <wx/log.h>
 
-void TransformCircleToPolygon( SHAPE_LINE_CHAIN& aBuffer, const VECTOR2I& aCenter, int aRadius,
-                               int aError, ERROR_LOC aErrorLoc, int aMinSegCount )
+void TransformCircleToPolygon( SHAPE_LINE_CHAIN& aBuffer, const VECTOR2I& aCenter, int aRadius, int aError,
+                               ERROR_LOC aErrorLoc, int aMinSegCount )
 {
     VECTOR2I corner_position;
-    int     numSegs = GetArcToSegmentCount( aRadius, aError, FULL_CIRCLE );
+    int      numSegs = GetArcToSegmentCount( aRadius, aError, FULL_CIRCLE );
     numSegs = std::max( aMinSegCount, numSegs );
 
     // Round up to 8 to make segment approximations align properly at 45-degrees
@@ -73,8 +73,8 @@ void TransformCircleToPolygon( SHAPE_LINE_CHAIN& aBuffer, const VECTOR2I& aCente
 }
 
 
-void TransformCircleToPolygon( SHAPE_POLY_SET& aBuffer, const VECTOR2I& aCenter, int aRadius,
-                               int aError, ERROR_LOC aErrorLoc, int aMinSegCount )
+void TransformCircleToPolygon( SHAPE_POLY_SET& aBuffer, const VECTOR2I& aCenter, int aRadius, int aError,
+                               ERROR_LOC aErrorLoc, int aMinSegCount )
 {
     VECTOR2I corner_position;
     int      numSegs = GetArcToSegmentCount( aRadius, aError, FULL_CIRCLE );
@@ -115,15 +115,15 @@ void TransformCircleToPolygon( SHAPE_POLY_SET& aBuffer, const VECTOR2I& aCenter,
 }
 
 
-void TransformOvalToPolygon( SHAPE_POLY_SET& aBuffer, const VECTOR2I& aStart, const VECTOR2I& aEnd,
-                             int aWidth, int aError, ERROR_LOC aErrorLoc, int aMinSegCount )
+void TransformOvalToPolygon( SHAPE_POLY_SET& aBuffer, const VECTOR2I& aStart, const VECTOR2I& aEnd, int aWidth,
+                             int aError, ERROR_LOC aErrorLoc, int aMinSegCount )
 {
     // To build the polygonal shape outside the actual shape, we use a bigger
     // radius to build rounded ends.
     // However, the width of the segment is too big.
     // so, later, we will clamp the polygonal shape with the bounding box
     // of the segment.
-    int radius  = aWidth / 2;
+    int radius = aWidth / 2;
     int numSegs = GetArcToSegmentCount( radius, aError, FULL_CIRCLE );
     numSegs = std::max( aMinSegCount, numSegs );
 
@@ -154,8 +154,8 @@ void TransformOvalToPolygon( SHAPE_POLY_SET& aBuffer, const VECTOR2I& aStart, co
     // it makes calculations more easy to understand
     if( endp.x < 0 )
     {
-        endp    = aStart - aEnd;
-        startp  = aEnd;
+        endp = aStart - aEnd;
+        startp = aEnd;
     }
 
     EDA_ANGLE delta_angle( endp );
@@ -204,9 +204,9 @@ void TransformOvalToPolygon( SHAPE_POLY_SET& aBuffer, const VECTOR2I& aStart, co
     SHAPE_POLY_SET bbox;
     bbox.NewOutline();
     // Build the bbox (a horizontal rectangle).
-    int halfwidth = aWidth / 2;     // Use the exact segment width for the bbox height
-    corner.x = -radius - 2;         // use a bbox width slightly bigger to avoid
-                                    // creating useless corner at segment ends
+    int halfwidth = aWidth / 2; // Use the exact segment width for the bbox height
+    corner.x = -radius - 2;     // use a bbox width slightly bigger to avoid
+                                // creating useless corner at segment ends
     corner.y = halfwidth;
     bbox.Append( corner.x, corner.y );
     corner.y = -halfwidth;
@@ -225,7 +225,7 @@ void TransformOvalToPolygon( SHAPE_POLY_SET& aBuffer, const VECTOR2I& aStart, co
     polyshape.Rotate( -delta_angle );
     polyshape.Move( startp );
 
-    aBuffer.Append( polyshape);
+    aBuffer.Append( polyshape );
 }
 
 
@@ -233,14 +233,22 @@ struct ROUNDED_CORNER
 {
     VECTOR2I m_position;
     int      m_radius;
-    ROUNDED_CORNER( int x, int y ) : m_position( VECTOR2I( x, y ) ), m_radius( 0 ) {}
-    ROUNDED_CORNER( int x, int y, int radius ) : m_position( VECTOR2I( x, y ) ), m_radius( radius ) {}
+    ROUNDED_CORNER( int x, int y ) :
+            m_position( VECTOR2I( x, y ) ),
+            m_radius( 0 )
+    {
+    }
+    ROUNDED_CORNER( int x, int y, int radius ) :
+            m_position( VECTOR2I( x, y ) ),
+            m_radius( radius )
+    {
+    }
 };
 
 
 // Corner List requirements: no concave shape, corners in clockwise order, no duplicate corners
-void CornerListToPolygon( SHAPE_POLY_SET& outline, std::vector<ROUNDED_CORNER>& aCorners,
-                          int aInflate, int aError, ERROR_LOC aErrorLoc )
+void CornerListToPolygon( SHAPE_POLY_SET& outline, std::vector<ROUNDED_CORNER>& aCorners, int aInflate, int aError,
+                          ERROR_LOC aErrorLoc )
 {
     assert( aInflate >= 0 );
     outline.NewOutline();
@@ -280,8 +288,8 @@ void CornerListToPolygon( SHAPE_POLY_SET& outline, std::vector<ROUNDED_CORNER>& 
             if( aInflate && tanAngle2 )
             {
                 radius += aInflate;
-                cornerPosition += incoming.Resize( aInflate / tanAngle2 )
-                                + incoming.Perpendicular().Resize( -aInflate );
+                cornerPosition +=
+                        incoming.Resize( aInflate / tanAngle2 ) + incoming.Perpendicular().Resize( -aInflate );
             }
 
             // Ensure 16+ segments per 360deg and ensure first & last segment are the same size
@@ -379,9 +387,9 @@ void CornerListRemoveDuplicates( std::vector<ROUNDED_CORNER>& aCorners )
 }
 
 
-void TransformTrapezoidToPolygon( SHAPE_POLY_SET& aBuffer, const VECTOR2I& aPosition,
-                                  const VECTOR2I& aSize, const EDA_ANGLE& aRotation, int aDeltaX,
-                                  int aDeltaY, int aInflate, int aError, ERROR_LOC aErrorLoc )
+void TransformTrapezoidToPolygon( SHAPE_POLY_SET& aBuffer, const VECTOR2I& aPosition, const VECTOR2I& aSize,
+                                  const EDA_ANGLE& aRotation, int aDeltaX, int aDeltaY, int aInflate, int aError,
+                                  ERROR_LOC aErrorLoc )
 {
     SHAPE_POLY_SET              outline;
     VECTOR2I                    size( aSize / 2 );
@@ -452,11 +460,9 @@ void TransformTrapezoidToPolygon( SHAPE_POLY_SET& aBuffer, const VECTOR2I& aPosi
 }
 
 
-void TransformRoundChamferedRectToPolygon( SHAPE_POLY_SET& aBuffer, const VECTOR2I& aPosition,
-                                           const VECTOR2I& aSize, const EDA_ANGLE& aRotation,
-                                           int aCornerRadius, double aChamferRatio,
-                                           int aChamferCorners, int aInflate, int aError,
-                                           ERROR_LOC aErrorLoc )
+void TransformRoundChamferedRectToPolygon( SHAPE_POLY_SET& aBuffer, const VECTOR2I& aPosition, const VECTOR2I& aSize,
+                                           const EDA_ANGLE& aRotation, int aCornerRadius, double aChamferRatio,
+                                           int aChamferCorners, int aInflate, int aError, ERROR_LOC aErrorLoc )
 {
     SHAPE_POLY_SET outline;
     VECTOR2I       size( aSize / 2 );
@@ -483,8 +489,8 @@ void TransformRoundChamferedRectToPolygon( SHAPE_POLY_SET& aBuffer, const VECTOR
     {
         int shorterSide = std::min( aSize.x, aSize.y );
         int chamfer = std::max( 0, KiROUND( aChamferRatio * shorterSide + chamferDeduct ) );
-        int chamId[4] = { RECT_CHAMFER_TOP_LEFT, RECT_CHAMFER_TOP_RIGHT,
-                          RECT_CHAMFER_BOTTOM_RIGHT, RECT_CHAMFER_BOTTOM_LEFT };
+        int chamId[4] = { RECT_CHAMFER_TOP_LEFT, RECT_CHAMFER_TOP_RIGHT, RECT_CHAMFER_BOTTOM_RIGHT,
+                          RECT_CHAMFER_BOTTOM_LEFT };
         int sign[8] = { 0, 1, -1, 0, 0, -1, 1, 0 };
 
         for( int cc = 0, pos = 0; cc < 4; cc++, pos++ )
@@ -520,8 +526,7 @@ void TransformRoundChamferedRectToPolygon( SHAPE_POLY_SET& aBuffer, const VECTOR
 
 
 int ConvertArcToPolyline( SHAPE_LINE_CHAIN& aPolyline, const VECTOR2I& aStart, const VECTOR2I& aMid,
-                          const VECTOR2I& aEnd, double aAccuracy, ERROR_LOC aErrorLoc,
-                          double aRadialOffset )
+                          const VECTOR2I& aEnd, double aAccuracy, ERROR_LOC aErrorLoc, double aRadialOffset )
 {
     ARC_CHORD_PARAMS params;
 
@@ -554,8 +559,7 @@ int ConvertArcToPolyline( SHAPE_LINE_CHAIN& aPolyline, const VECTOR2I& aStart, c
         const double x = params.GetMidX() + params.GetUx() * u_offset + params.GetNx() * n_offset;
         const double y = params.GetMidY() + params.GetUy() * u_offset + params.GetNy() * n_offset;
 
-        if( !std::isfinite( x ) || !std::isfinite( y )
-            || std::abs( x ) > max_coord || std::abs( y ) > max_coord )
+        if( !std::isfinite( x ) || !std::isfinite( y ) || std::abs( x ) > max_coord || std::abs( y ) > max_coord )
         {
             aPolyline.Clear();
             aPolyline.Append( aStart );
@@ -622,9 +626,8 @@ int ConvertArcToPolyline( SHAPE_LINE_CHAIN& aPolyline, const VECTOR2I& aStart, c
 }
 
 
-int ConvertArcToPolyline( SHAPE_LINE_CHAIN& aPolyline, VECTOR2I aCenter, int aRadius,
-                          const EDA_ANGLE& aStartAngle, const EDA_ANGLE& aArcAngle,
-                          double aAccuracy, ERROR_LOC aErrorLoc )
+int ConvertArcToPolyline( SHAPE_LINE_CHAIN& aPolyline, VECTOR2I aCenter, int aRadius, const EDA_ANGLE& aStartAngle,
+                          const EDA_ANGLE& aArcAngle, double aAccuracy, ERROR_LOC aErrorLoc )
 {
     int n = 2;
 
@@ -683,8 +686,8 @@ int ConvertArcToPolyline( SHAPE_LINE_CHAIN& aPolyline, VECTOR2I aCenter, int aRa
 }
 
 
-void TransformArcToPolygon( SHAPE_POLY_SET& aBuffer, const VECTOR2I& aStart, const VECTOR2I& aMid,
-                            const VECTOR2I& aEnd, int aWidth, int aError, ERROR_LOC aErrorLoc )
+void TransformArcToPolygon( SHAPE_POLY_SET& aBuffer, const VECTOR2I& aStart, const VECTOR2I& aMid, const VECTOR2I& aEnd,
+                            int aWidth, int aError, ERROR_LOC aErrorLoc )
 {
     SEG startToEnd( aStart, aEnd );
     int distanceToMid = startToEnd.Distance( aMid );
@@ -700,8 +703,7 @@ void TransformArcToPolygon( SHAPE_POLY_SET& aBuffer, const VECTOR2I& aStart, con
     // ensure we always process a CCW arc by swapping endpoints if needed.
     VECTOR2I startToMid = aMid - aStart;
     VECTOR2I startToEndVec = aEnd - aStart;
-    int64_t  cross = (int64_t) startToMid.x * startToEndVec.y
-                     - (int64_t) startToMid.y * startToEndVec.x;
+    int64_t  cross = (int64_t) startToMid.x * startToEndVec.y - (int64_t) startToMid.y * startToEndVec.x;
 
     VECTOR2I p0 = aStart;
     VECTOR2I p1 = aEnd;
@@ -731,8 +733,7 @@ void TransformArcToPolygon( SHAPE_POLY_SET& aBuffer, const VECTOR2I& aStart, con
     SHAPE_LINE_CHAIN& outline = polyshape.Outline( 0 );
 
     // Starting end cap (semicircle at p0)
-    ConvertArcToPolyline( outline, p0, radial_offset, startAngle - ANGLE_180, ANGLE_180, aError,
-                          aErrorLoc );
+    ConvertArcToPolyline( outline, p0, radial_offset, startAngle - ANGLE_180, ANGLE_180, aError, aErrorLoc );
 
     // Outside edge
     ConvertArcToPolyline( outline, p0, aMid, p1, aError, errorLocOuter, radial_offset );
@@ -748,8 +749,8 @@ void TransformArcToPolygon( SHAPE_POLY_SET& aBuffer, const VECTOR2I& aStart, con
 }
 
 
-void TransformRingToPolygon( SHAPE_POLY_SET& aBuffer, const VECTOR2I& aCentre, int aRadius,
-                             int aWidth, int aError, ERROR_LOC aErrorLoc )
+void TransformRingToPolygon( SHAPE_POLY_SET& aBuffer, const VECTOR2I& aCentre, int aRadius, int aWidth, int aError,
+                             ERROR_LOC aErrorLoc )
 {
     int inner_radius = aRadius - ( aWidth / 2 );
     int outer_radius = inner_radius + aWidth;
@@ -769,8 +770,7 @@ void TransformRingToPolygon( SHAPE_POLY_SET& aBuffer, const VECTOR2I& aCentre, i
     buffer.NewHole();
     // The circle is the hole, so the approximation error location is the opposite of aErrorLoc
     ERROR_LOC inner_err_loc = aErrorLoc == ERROR_OUTSIDE ? ERROR_INSIDE : ERROR_OUTSIDE;
-    TransformCircleToPolygon( buffer.Hole( 0, 0 ), aCentre, inner_radius,
-                              aError, inner_err_loc );
+    TransformCircleToPolygon( buffer.Hole( 0, 0 ), aCentre, inner_radius, aError, inner_err_loc );
 
     buffer.Fracture();
     aBuffer.Append( buffer );

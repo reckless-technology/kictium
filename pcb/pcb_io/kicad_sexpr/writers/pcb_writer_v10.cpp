@@ -1122,12 +1122,12 @@ void PCB_WRITER_V10::format( const FOOTPRINT* aFootprint ) const
     Format( &aFootprint->Reference() );
     Format( &aFootprint->Value() );
 
-    std::set<PAD*, FOOTPRINT::cmp_pads>            sorted_pads( aFootprint->Pads().begin(), aFootprint->Pads().end() );
+    std::set<PAD*, FOOTPRINT::cmp_pads> sorted_pads( aFootprint->Pads().begin(), aFootprint->Pads().end() );
     std::set<BOARD_ITEM*, KICAD_FORMAT::LEGACY::FP_DRAWING_ORDER_V10> sorted_drawings(
             aFootprint->GraphicalItems().begin(), aFootprint->GraphicalItems().end() );
-    std::set<PCB_POINT*, PCB_POINT::cmp_points>    sorted_points( aFootprint->Points().begin(),
-                                                                  aFootprint->Points().end() );
-    std::set<ZONE*, FOOTPRINT::cmp_zones>     sorted_zones( aFootprint->Zones().begin(), aFootprint->Zones().end() );
+    std::set<PCB_POINT*, PCB_POINT::cmp_points> sorted_points( aFootprint->Points().begin(),
+                                                               aFootprint->Points().end() );
+    std::set<ZONE*, FOOTPRINT::cmp_zones>       sorted_zones( aFootprint->Zones().begin(), aFootprint->Zones().end() );
     std::set<BOARD_ITEM*, PCB_GROUP::ptr_cmp> sorted_groups( aFootprint->Groups().begin(), aFootprint->Groups().end() );
 
     // Save drawing elements.
@@ -2124,8 +2124,7 @@ void PCB_WRITER_V10::format( const PCB_GROUP* aGroup ) const
 
     for( EDA_ITEM* member : aGroup->GetItems() )
     {
-        if( !validateAgainstBoard
-                || m_board->IsItemIndexedById( static_cast<const BOARD_ITEM*>( member ) ) )
+        if( !validateAgainstBoard || m_board->IsItemIndexedById( static_cast<const BOARD_ITEM*>( member ) ) )
         {
             memberIds.Add( member->m_Uuid.AsString() );
         }

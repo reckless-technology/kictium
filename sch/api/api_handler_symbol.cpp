@@ -184,7 +184,7 @@ API_HANDLER_SYMBOL::handleGetOpenDocuments( const HANDLER_CONTEXT<commands::GetO
         return response;
 
     types::DocumentSpecifier doc;
-    LIB_ID libId = context()->GetCurSymbol()->GetLibId();
+    LIB_ID                   libId = context()->GetCurSymbol()->GetLibId();
 
     doc.set_type( DocumentType::DOCTYPE_SYMBOL );
     doc.mutable_lib_id()->set_library_nickname( libId.GetUniStringLibNickname().ToStdString() );
@@ -229,8 +229,7 @@ API_HANDLER_SYMBOL::handleOpenLibraryItem( const HANDLER_CONTEXT<commands::OpenL
     {
         ApiResponseStatus e;
         e.set_status( ApiStatusCode::AS_BAD_REQUEST );
-        e.set_error_message( fmt::format( "could not open symbol {}.{}",
-                                          aCtx.Request.identifier().library_nickname(),
+        e.set_error_message( fmt::format( "could not open symbol {}.{}", aCtx.Request.identifier().library_nickname(),
                                           aCtx.Request.identifier().entry_name() ) );
         return tl::unexpected( e );
     }
@@ -671,7 +670,7 @@ HANDLER_RESULT<types::ItemRequestStatus> API_HANDLER_SYMBOL::handleCreateUpdateI
 
 
 void API_HANDLER_SYMBOL::deleteItemsInternal( std::map<KIID, ItemDeletionStatus>& aItemsToDelete,
-                                              const std::string& aClientName )
+                                              const std::string&                  aClientName )
 {
     LIB_SYMBOL* symbol = context()->GetCurSymbol();
 

@@ -278,7 +278,7 @@ void SENTRY::LogException( const wxString& aMsg [[maybe_unused]], bool aUnhandle
 static std::string GetSentryBreadCrumbType( BREADCRUMB_TYPE aType )
 {
     // the only special case due to collisions with defines
-    if( aType ==  BREADCRUMB_TYPE::DBG )
+    if( aType == BREADCRUMB_TYPE::DBG )
         return "debug";
 
     if( aType == BREADCRUMB_TYPE::ERR )
@@ -337,7 +337,8 @@ bool operator<( const ASSERT_CACHE_KEY& aKey1, const ASSERT_CACHE_KEY& aKey2 )
 }
 
 
-void AddBreadcrumb( BREADCRUMB_TYPE aType [[maybe_unused]], const wxString& aMsg [[maybe_unused]], const wxString& aCategory [[maybe_unused]], BREADCRUMB_LEVEL aLevel [[maybe_unused]] )
+void AddBreadcrumb( BREADCRUMB_TYPE aType [[maybe_unused]], const wxString& aMsg [[maybe_unused]],
+                    const wxString& aCategory [[maybe_unused]], BREADCRUMB_LEVEL aLevel [[maybe_unused]] )
 {
 #ifdef KICAD_USE_SENTRY
     if( !SENTRY::Instance()->IsOptedIn() )
@@ -385,16 +386,14 @@ public:
         m_ctx = sentry_transaction_context_new( aName.c_str(), aOperation.c_str() );
     }
 
-    ~TRANSACTION_IMPL() {
+    ~TRANSACTION_IMPL()
+    {
         Finish();
 
         // note m_ctx is handled by sentry
     }
 
-    void Start()
-    {
-        m_tx = sentry_transaction_start( m_ctx, sentry_value_new_null() );
-    }
+    void Start() { m_tx = sentry_transaction_start( m_ctx, sentry_value_new_null() ); }
 
     void Finish()
     {
@@ -433,7 +432,7 @@ private:
     sentry_span_t*                m_span = nullptr;
 };
 #endif
-}
+} // namespace APP_MONITOR
 
 
 TRANSACTION::TRANSACTION( const std::string& aName [[maybe_unused]], const std::string& aOperation [[maybe_unused]] )
@@ -466,7 +465,8 @@ void TRANSACTION::Start()
 }
 
 
-void TRANSACTION::StartSpan( const std::string& aOperation [[maybe_unused]], const std::string& aDescription [[maybe_unused]] )
+void TRANSACTION::StartSpan( const std::string& aOperation [[maybe_unused]],
+                             const std::string& aDescription [[maybe_unused]] )
 {
 #ifdef KICAD_USE_SENTRY
     if( m_impl )

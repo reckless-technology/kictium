@@ -44,7 +44,7 @@ static COLOR4D getPixelColor( cairo_surface_t* surface, int x, int y )
 {
     cairo_surface_flush( surface );
 
-    int stride = cairo_image_surface_get_stride( surface );
+    int            stride = cairo_image_surface_get_stride( surface );
     unsigned char* data = cairo_image_surface_get_data( surface );
 
     unsigned char* pixel = data + y * stride + x * 4;
@@ -64,9 +64,7 @@ static COLOR4D getPixelColor( cairo_surface_t* surface, int x, int y )
  */
 static bool colorsApproxEqual( const COLOR4D& a, const COLOR4D& b, double tolerance = 0.02 )
 {
-    return std::abs( a.r - b.r ) < tolerance &&
-           std::abs( a.g - b.g ) < tolerance &&
-           std::abs( a.b - b.b ) < tolerance;
+    return std::abs( a.r - b.r ) < tolerance && std::abs( a.g - b.g ) < tolerance && std::abs( a.b - b.b ) < tolerance;
 }
 
 
@@ -81,7 +79,7 @@ BOOST_AUTO_TEST_CASE( CairoDifferenceIdenticalColors )
 
     // Create destination surface (red background)
     cairo_surface_t* destSurface = cairo_image_surface_create( CAIRO_FORMAT_ARGB32, width, height );
-    cairo_t* destCtx = cairo_create( destSurface );
+    cairo_t*         destCtx = cairo_create( destSurface );
 
     // Fill with solid red
     cairo_set_source_rgba( destCtx, 1.0, 0.0, 0.0, 1.0 );
@@ -89,7 +87,7 @@ BOOST_AUTO_TEST_CASE( CairoDifferenceIdenticalColors )
 
     // Create source surface (also red)
     cairo_surface_t* srcSurface = cairo_image_surface_create( CAIRO_FORMAT_ARGB32, width, height );
-    cairo_t* srcCtx = cairo_create( srcSurface );
+    cairo_t*         srcCtx = cairo_create( srcSurface );
 
     // Fill with solid red (same as destination)
     cairo_set_source_rgba( srcCtx, 1.0, 0.0, 0.0, 1.0 );
@@ -104,9 +102,9 @@ BOOST_AUTO_TEST_CASE( CairoDifferenceIdenticalColors )
     COLOR4D result = getPixelColor( destSurface, 50, 50 );
     COLOR4D expected( 0.0, 0.0, 0.0, 1.0 );
 
-    BOOST_CHECK_MESSAGE( colorsApproxEqual( result, expected ),
-                         "Identical colors should cancel to black. Got: ("
-                         << result.r << ", " << result.g << ", " << result.b << ")" );
+    BOOST_CHECK_MESSAGE( colorsApproxEqual( result, expected ), "Identical colors should cancel to black. Got: ("
+                                                                        << result.r << ", " << result.g << ", "
+                                                                        << result.b << ")" );
 
     // Cleanup
     cairo_destroy( srcCtx );
@@ -126,16 +124,16 @@ BOOST_AUTO_TEST_CASE( CairoDifferenceDifferentColors )
 
     // Create destination surface (red)
     cairo_surface_t* destSurface = cairo_image_surface_create( CAIRO_FORMAT_ARGB32, width, height );
-    cairo_t* destCtx = cairo_create( destSurface );
+    cairo_t*         destCtx = cairo_create( destSurface );
 
-    cairo_set_source_rgba( destCtx, 1.0, 0.0, 0.0, 1.0 );  // Red
+    cairo_set_source_rgba( destCtx, 1.0, 0.0, 0.0, 1.0 ); // Red
     cairo_paint( destCtx );
 
     // Create source surface (green)
     cairo_surface_t* srcSurface = cairo_image_surface_create( CAIRO_FORMAT_ARGB32, width, height );
-    cairo_t* srcCtx = cairo_create( srcSurface );
+    cairo_t*         srcCtx = cairo_create( srcSurface );
 
-    cairo_set_source_rgba( srcCtx, 0.0, 1.0, 0.0, 1.0 );  // Green
+    cairo_set_source_rgba( srcCtx, 0.0, 1.0, 0.0, 1.0 ); // Green
     cairo_paint( srcCtx );
 
     // Apply CAIRO_OPERATOR_DIFFERENCE: |green - red| = (|0-1|, |1-0|, 0) = (1, 1, 0) = yellow
@@ -145,11 +143,11 @@ BOOST_AUTO_TEST_CASE( CairoDifferenceDifferentColors )
 
     // Check that the result is yellow (difference of red and green)
     COLOR4D result = getPixelColor( destSurface, 50, 50 );
-    COLOR4D expected( 1.0, 1.0, 0.0, 1.0 );  // Yellow
+    COLOR4D expected( 1.0, 1.0, 0.0, 1.0 ); // Yellow
 
-    BOOST_CHECK_MESSAGE( colorsApproxEqual( result, expected ),
-                         "Red - Green difference should be yellow. Got: ("
-                         << result.r << ", " << result.g << ", " << result.b << ")" );
+    BOOST_CHECK_MESSAGE( colorsApproxEqual( result, expected ), "Red - Green difference should be yellow. Got: ("
+                                                                        << result.r << ", " << result.g << ", "
+                                                                        << result.b << ")" );
 
     // Cleanup
     cairo_destroy( srcCtx );
@@ -169,7 +167,7 @@ BOOST_AUTO_TEST_CASE( CairoDifferenceNonOverlapping )
 
     // Create destination surface (transparent/black)
     cairo_surface_t* destSurface = cairo_image_surface_create( CAIRO_FORMAT_ARGB32, width, height );
-    cairo_t* destCtx = cairo_create( destSurface );
+    cairo_t*         destCtx = cairo_create( destSurface );
 
     // Clear to black (no content)
     cairo_set_source_rgba( destCtx, 0.0, 0.0, 0.0, 1.0 );
@@ -177,9 +175,9 @@ BOOST_AUTO_TEST_CASE( CairoDifferenceNonOverlapping )
 
     // Create source surface (blue)
     cairo_surface_t* srcSurface = cairo_image_surface_create( CAIRO_FORMAT_ARGB32, width, height );
-    cairo_t* srcCtx = cairo_create( srcSurface );
+    cairo_t*         srcCtx = cairo_create( srcSurface );
 
-    cairo_set_source_rgba( srcCtx, 0.0, 0.0, 1.0, 1.0 );  // Blue
+    cairo_set_source_rgba( srcCtx, 0.0, 0.0, 1.0, 1.0 ); // Blue
     cairo_paint( srcCtx );
 
     // Apply CAIRO_OPERATOR_DIFFERENCE: |blue - black| = blue
@@ -189,11 +187,11 @@ BOOST_AUTO_TEST_CASE( CairoDifferenceNonOverlapping )
 
     // Check that the result is blue (source on empty shows source)
     COLOR4D result = getPixelColor( destSurface, 50, 50 );
-    COLOR4D expected( 0.0, 0.0, 1.0, 1.0 );  // Blue
+    COLOR4D expected( 0.0, 0.0, 1.0, 1.0 ); // Blue
 
-    BOOST_CHECK_MESSAGE( colorsApproxEqual( result, expected ),
-                         "Blue on black should show blue. Got: ("
-                         << result.r << ", " << result.g << ", " << result.b << ")" );
+    BOOST_CHECK_MESSAGE( colorsApproxEqual( result, expected ), "Blue on black should show blue. Got: ("
+                                                                        << result.r << ", " << result.g << ", "
+                                                                        << result.b << ")" );
 
     // Cleanup
     cairo_destroy( srcCtx );
@@ -213,7 +211,7 @@ BOOST_AUTO_TEST_CASE( CairoDifferencePartialOverlap )
 
     // Create destination surface with a red rectangle on the left half
     cairo_surface_t* destSurface = cairo_image_surface_create( CAIRO_FORMAT_ARGB32, width, height );
-    cairo_t* destCtx = cairo_create( destSurface );
+    cairo_t*         destCtx = cairo_create( destSurface );
 
     // Clear to black
     cairo_set_source_rgba( destCtx, 0.0, 0.0, 0.0, 1.0 );
@@ -226,7 +224,7 @@ BOOST_AUTO_TEST_CASE( CairoDifferencePartialOverlap )
 
     // Create source surface with a red rectangle on the right half (partially overlapping)
     cairo_surface_t* srcSurface = cairo_image_surface_create( CAIRO_FORMAT_ARGB32, width, height );
-    cairo_t* srcCtx = cairo_create( srcSurface );
+    cairo_t*         srcCtx = cairo_create( srcSurface );
 
     // Clear to black
     cairo_set_source_rgba( srcCtx, 0.0, 0.0, 0.0, 1.0 );
@@ -254,17 +252,17 @@ BOOST_AUTO_TEST_CASE( CairoDifferencePartialOverlap )
     COLOR4D expectedRed( 1.0, 0.0, 0.0, 1.0 );
     COLOR4D expectedBlack( 0.0, 0.0, 0.0, 1.0 );
 
-    BOOST_CHECK_MESSAGE( colorsApproxEqual( leftOnly, expectedRed ),
-                         "Left-only region should be red. Got: ("
-                         << leftOnly.r << ", " << leftOnly.g << ", " << leftOnly.b << ")" );
+    BOOST_CHECK_MESSAGE( colorsApproxEqual( leftOnly, expectedRed ), "Left-only region should be red. Got: ("
+                                                                             << leftOnly.r << ", " << leftOnly.g << ", "
+                                                                             << leftOnly.b << ")" );
 
     BOOST_CHECK_MESSAGE( colorsApproxEqual( overlap, expectedBlack ),
-                         "Overlap region should be black (canceled). Got: ("
-                         << overlap.r << ", " << overlap.g << ", " << overlap.b << ")" );
+                         "Overlap region should be black (canceled). Got: (" << overlap.r << ", " << overlap.g << ", "
+                                                                             << overlap.b << ")" );
 
-    BOOST_CHECK_MESSAGE( colorsApproxEqual( rightOnly, expectedRed ),
-                         "Right-only region should be red. Got: ("
-                         << rightOnly.r << ", " << rightOnly.g << ", " << rightOnly.b << ")" );
+    BOOST_CHECK_MESSAGE( colorsApproxEqual( rightOnly, expectedRed ), "Right-only region should be red. Got: ("
+                                                                              << rightOnly.r << ", " << rightOnly.g
+                                                                              << ", " << rightOnly.b << ")" );
 
     // Cleanup
     cairo_destroy( srcCtx );

@@ -39,4 +39,4 @@ private:
 };
 
 
-#endif  // PANEL_3D_RAYTRACING_OPTIONS_H
+#endif // PANEL_3D_RAYTRACING_OPTIONS_H

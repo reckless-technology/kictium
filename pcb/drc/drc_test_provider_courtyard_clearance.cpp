@@ -38,14 +38,14 @@
 class DRC_TEST_PROVIDER_COURTYARD_CLEARANCE : public DRC_TEST_PROVIDER
 {
 public:
-    DRC_TEST_PROVIDER_COURTYARD_CLEARANCE () :
+    DRC_TEST_PROVIDER_COURTYARD_CLEARANCE() :
             DRC_TEST_PROVIDER(),
             m_largestCourtyardClearance( 0 )
     {
         m_isRuleDriven = false;
     }
 
-    virtual ~DRC_TEST_PROVIDER_COURTYARD_CLEARANCE () = default;
+    virtual ~DRC_TEST_PROVIDER_COURTYARD_CLEARANCE() = default;
 
     virtual bool Run() override;
 
@@ -57,28 +57,28 @@ private:
     bool testCourtyardClearances();
 
 private:
-    int  m_largestCourtyardClearance;
+    int m_largestCourtyardClearance;
 };
 
 
 bool DRC_TEST_PROVIDER_COURTYARD_CLEARANCE::testFootprintCourtyardDefinitions()
 {
     // Detects missing (or malformed) footprint courtyards
-    if( !m_drcEngine->IsErrorLimitExceeded( DRCE_MALFORMED_COURTYARD)
-            || !m_drcEngine->IsErrorLimitExceeded( DRCE_MISSING_COURTYARD) )
+    if( !m_drcEngine->IsErrorLimitExceeded( DRCE_MALFORMED_COURTYARD )
+        || !m_drcEngine->IsErrorLimitExceeded( DRCE_MISSING_COURTYARD ) )
     {
         if( !reportPhase( _( "Checking footprint courtyard definitions..." ) ) )
-            return false;   // DRC cancelled
+            return false; // DRC cancelled
     }
-    else if( !m_drcEngine->IsErrorLimitExceeded( DRCE_OVERLAPPING_FOOTPRINTS) )
+    else if( !m_drcEngine->IsErrorLimitExceeded( DRCE_OVERLAPPING_FOOTPRINTS ) )
     {
         if( !reportPhase( _( "Gathering footprint courtyards..." ) ) )
-            return false;   // DRC cancelled
+            return false; // DRC cancelled
     }
     else
     {
         REPORT_AUX( wxT( "All courtyard violations ignored. Tests not run." ) );
-        return true;        // continue with other tests
+        return true; // continue with other tests
     }
 
     const int progressDelta = 500;
@@ -87,27 +87,27 @@ bool DRC_TEST_PROVIDER_COURTYARD_CLEARANCE::testFootprintCourtyardDefinitions()
     for( FOOTPRINT* footprint : m_board->Footprints() )
     {
         if( !reportProgress( ii++, m_board->Footprints().size(), progressDelta ) )
-            return false;   // DRC cancelled
+            return false; // DRC cancelled
 
         if( ( footprint->GetFlags() & MALFORMED_COURTYARDS ) != 0 )
         {
-            if( m_drcEngine->IsErrorLimitExceeded( DRCE_MALFORMED_COURTYARD) )
+            if( m_drcEngine->IsErrorLimitExceeded( DRCE_MALFORMED_COURTYARD ) )
                 continue;
 
             OUTLINE_ERROR_HANDLER errorHandler =
                     [&]( const wxString& msg, BOARD_ITEM*, BOARD_ITEM*, const VECTOR2I& pt )
-                    {
-                        std::shared_ptr<DRC_ITEM> drcItem = DRC_ITEM::Create( DRCE_MALFORMED_COURTYARD );
-                        drcItem->SetErrorDetail( msg );
-                        drcItem->SetItems( footprint );
-                        reportViolation( drcItem, pt, UNDEFINED_LAYER );
-                    };
+            {
+                std::shared_ptr<DRC_ITEM> drcItem = DRC_ITEM::Create( DRCE_MALFORMED_COURTYARD );
+                drcItem->SetErrorDetail( msg );
+                drcItem->SetItems( footprint );
+                reportViolation( drcItem, pt, UNDEFINED_LAYER );
+            };
 
             // Re-run courtyard tests to generate DRC_ITEMs
             footprint->BuildCourtyardCaches( &errorHandler );
         }
         else if( footprint->GetCourtyard( F_CrtYd ).OutlineCount() == 0
-                && footprint->GetCourtyard( B_CrtYd ).OutlineCount() == 0 )
+                 && footprint->GetCourtyard( B_CrtYd ).OutlineCount() == 0 )
         {
             if( m_drcEngine->IsErrorLimitExceeded( DRCE_MISSING_COURTYARD ) )
                 continue;
@@ -133,7 +133,7 @@ bool DRC_TEST_PROVIDER_COURTYARD_CLEARANCE::testFootprintCourtyardDefinitions()
 bool DRC_TEST_PROVIDER_COURTYARD_CLEARANCE::testCourtyardClearances()
 {
     if( !reportPhase( _( "Checking footprints for overlapping courtyards..." ) ) )
-        return false;   // DRC cancelled
+        return false; // DRC cancelled
 
     const int progressDelta = 100;
     int       ii = 0;
@@ -142,8 +142,7 @@ bool DRC_TEST_PROVIDER_COURTYARD_CLEARANCE::testCourtyardClearances()
     // generated violations for exclusion checking).
     std::vector<FOOTPRINT*> footprints;
 
-    footprints.insert( footprints.begin(), m_board->Footprints().begin(),
-                       m_board->Footprints().end() );
+    footprints.insert( footprints.begin(), m_board->Footprints().begin(), m_board->Footprints().end() );
 
     std::sort( footprints.begin(), footprints.end(),
                []( const FOOTPRINT* a, const FOOTPRINT* b )
@@ -154,14 +153,14 @@ bool DRC_TEST_PROVIDER_COURTYARD_CLEARANCE::testCourtyardClearances()
     for( auto itA = footprints.begin(); itA != footprints.end(); itA++ )
     {
         if( !reportProgress( ii++, footprints.size(), progressDelta ) )
-            return false;   // DRC cancelled
+            return false; // DRC cancelled
 
         // Ensure tests realted to courtyard constraints are not fully disabled:
-        if( m_drcEngine->IsErrorLimitExceeded( DRCE_OVERLAPPING_FOOTPRINTS)
+        if( m_drcEngine->IsErrorLimitExceeded( DRCE_OVERLAPPING_FOOTPRINTS )
             && m_drcEngine->IsErrorLimitExceeded( DRCE_PTH_IN_COURTYARD )
             && m_drcEngine->IsErrorLimitExceeded( DRCE_NPTH_IN_COURTYARD ) )
         {
-            return true;   // continue with other tests
+            return true; // continue with other tests
         }
 
         FOOTPRINT*            fpA = *itA;
@@ -169,8 +168,8 @@ bool DRC_TEST_PROVIDER_COURTYARD_CLEARANCE::testCourtyardClearances()
         const SHAPE_POLY_SET& backA = fpA->GetCourtyard( B_CrtYd );
 
         if( frontA.OutlineCount() == 0 && backA.OutlineCount() == 0
-             && m_drcEngine->IsErrorLimitExceeded( DRCE_PTH_IN_COURTYARD )
-             && m_drcEngine->IsErrorLimitExceeded( DRCE_NPTH_IN_COURTYARD ) )
+            && m_drcEngine->IsErrorLimitExceeded( DRCE_PTH_IN_COURTYARD )
+            && m_drcEngine->IsErrorLimitExceeded( DRCE_NPTH_IN_COURTYARD ) )
         {
             // No courtyards defined and no hole testing against other footprint's courtyards
             continue;
@@ -191,8 +190,8 @@ bool DRC_TEST_PROVIDER_COURTYARD_CLEARANCE::testCourtyardClearances()
             const SHAPE_POLY_SET& backB = fpB->GetCourtyard( B_CrtYd );
 
             if( frontB.OutlineCount() == 0 && backB.OutlineCount() == 0
-                 && m_drcEngine->IsErrorLimitExceeded( DRCE_PTH_IN_COURTYARD )
-                 && m_drcEngine->IsErrorLimitExceeded( DRCE_NPTH_IN_COURTYARD ) )
+                && m_drcEngine->IsErrorLimitExceeded( DRCE_PTH_IN_COURTYARD )
+                && m_drcEngine->IsErrorLimitExceeded( DRCE_NPTH_IN_COURTYARD ) )
             {
                 // No courtyards defined and no hole testing against other footprint's courtyards
                 continue;
@@ -213,8 +212,8 @@ bool DRC_TEST_PROVIDER_COURTYARD_CLEARANCE::testCourtyardClearances()
             // Check courtyard-to-courtyard collisions on front of board,
             // if DRCE_OVERLAPPING_FOOTPRINTS is not diasbled
             if( frontA.OutlineCount() > 0 && frontB.OutlineCount() > 0
-                    && frontA_worstCaseBBox.Intersects( frontB.BBoxFromCaches() )
-                    && !m_drcEngine->IsErrorLimitExceeded( DRCE_OVERLAPPING_FOOTPRINTS ) )
+                && frontA_worstCaseBBox.Intersects( frontB.BBoxFromCaches() )
+                && !m_drcEngine->IsErrorLimitExceeded( DRCE_OVERLAPPING_FOOTPRINTS ) )
             {
                 constraint = m_drcEngine->EvalRules( COURTYARD_CLEARANCE_CONSTRAINT, fpA, fpB, F_Cu );
                 clearance = constraint.GetValue().Min();
@@ -228,9 +227,7 @@ bool DRC_TEST_PROVIDER_COURTYARD_CLEARANCE::testCourtyardClearances()
                         if( clearance > 0 )
                         {
                             drcItem->SetErrorDetail( formatMsg( _( "(%s clearance %s; actual %s)" ),
-                                                                constraint.GetName(),
-                                                                clearance,
-                                                                actual ) );
+                                                                constraint.GetName(), clearance, actual ) );
                             drcItem->SetMeasurement( DRC_MEASUREMENT( clearance, actual ) );
                         }
 
@@ -244,8 +241,8 @@ bool DRC_TEST_PROVIDER_COURTYARD_CLEARANCE::testCourtyardClearances()
             // Check courtyard-to-courtyard collisions on back of board,
             // if DRCE_OVERLAPPING_FOOTPRINTS is not disabled
             if( backA.OutlineCount() > 0 && backB.OutlineCount() > 0
-                    && backA_worstCaseBBox.Intersects( backB.BBoxFromCaches() )
-                    && !m_drcEngine->IsErrorLimitExceeded( DRCE_OVERLAPPING_FOOTPRINTS ) )
+                && backA_worstCaseBBox.Intersects( backB.BBoxFromCaches() )
+                && !m_drcEngine->IsErrorLimitExceeded( DRCE_OVERLAPPING_FOOTPRINTS ) )
             {
                 constraint = m_drcEngine->EvalRules( COURTYARD_CLEARANCE_CONSTRAINT, fpA, fpB, B_Cu );
                 clearance = constraint.GetValue().Min();
@@ -259,9 +256,7 @@ bool DRC_TEST_PROVIDER_COURTYARD_CLEARANCE::testCourtyardClearances()
                         if( clearance > 0 )
                         {
                             drcItem->SetErrorDetail( formatMsg( _( "(%s clearance %s; actual %s)" ),
-                                                                constraint.GetName(),
-                                                                clearance,
-                                                                actual ) );
+                                                                constraint.GetName(), clearance, actual ) );
                             drcItem->SetMeasurement( DRC_MEASUREMENT( clearance, actual ) );
                         }
 
@@ -285,11 +280,10 @@ bool DRC_TEST_PROVIDER_COURTYARD_CLEARANCE::testCourtyardClearances()
             // only when a footprint bbox overlaps the other's inflated courtyard. Evaluating the
             // courtyard-clearance rule for every pair up front is the dominant cost on dense
             // boards, so gate it behind the same bbox test and skip it for far-apart pairs.
-            bool padCheckPossible =
-                    ( frontA.OutlineCount() > 0 && frontA_worstCaseBBox.Intersects( fpB_bbox ) )
-                    || ( backA.OutlineCount() > 0 && backA_worstCaseBBox.Intersects( fpB_bbox ) )
-                    || ( frontB.OutlineCount() > 0 && frontB.BBoxFromCaches().Intersects( fpA_bbox ) )
-                    || ( backB.OutlineCount() > 0 && backB.BBoxFromCaches().Intersects( fpA_bbox ) );
+            bool padCheckPossible = ( frontA.OutlineCount() > 0 && frontA_worstCaseBBox.Intersects( fpB_bbox ) )
+                                    || ( backA.OutlineCount() > 0 && backA_worstCaseBBox.Intersects( fpB_bbox ) )
+                                    || ( frontB.OutlineCount() > 0 && frontB.BBoxFromCaches().Intersects( fpA_bbox ) )
+                                    || ( backB.OutlineCount() > 0 && backB.BBoxFromCaches().Intersects( fpA_bbox ) );
 
             if( padCheckPossible )
             {
@@ -318,43 +312,42 @@ bool DRC_TEST_PROVIDER_COURTYARD_CLEARANCE::testCourtyardClearances()
                     checkBack = true;
             }
 
-            auto testPadAgainstCourtyards =
-                    [&]( const PAD* pad, const FOOTPRINT* fp )
+            auto testPadAgainstCourtyards = [&]( const PAD* pad, const FOOTPRINT* fp )
+            {
+                int errorCode = 0;
+
+                if( pad->GetProperty() == PAD_PROP::HEATSINK )
+                    return;
+                else if( pad->GetAttribute() == PAD_ATTRIB::PTH )
+                    errorCode = DRCE_PTH_IN_COURTYARD;
+                else if( pad->GetAttribute() == PAD_ATTRIB::NPTH )
+                    errorCode = DRCE_NPTH_IN_COURTYARD;
+                else
+                    return;
+
+                if( m_drcEngine->IsErrorLimitExceeded( errorCode ) )
+                    return;
+
+                if( pad->HasHole() )
+                {
+                    std::shared_ptr<SHAPE> hole = pad->GetEffectiveHoleShape();
+                    const SHAPE_POLY_SET&  front = fp->GetCourtyard( F_CrtYd );
+                    const SHAPE_POLY_SET&  back = fp->GetCourtyard( B_CrtYd );
+
+                    if( checkFront && front.OutlineCount() > 0 && front.Collide( hole.get(), 0 ) )
                     {
-                        int errorCode = 0;
-
-                        if( pad->GetProperty() == PAD_PROP::HEATSINK )
-                            return;
-                        else if( pad->GetAttribute() == PAD_ATTRIB::PTH )
-                            errorCode = DRCE_PTH_IN_COURTYARD;
-                        else if( pad->GetAttribute() == PAD_ATTRIB::NPTH )
-                            errorCode = DRCE_NPTH_IN_COURTYARD;
-                        else
-                            return;
-
-                        if( m_drcEngine->IsErrorLimitExceeded( errorCode ) )
-                            return;
-
-                        if( pad->HasHole() )
-                        {
-                            std::shared_ptr<SHAPE>         hole = pad->GetEffectiveHoleShape();
-                            const SHAPE_POLY_SET&          front = fp->GetCourtyard( F_CrtYd );
-                            const SHAPE_POLY_SET&          back = fp->GetCourtyard( B_CrtYd );
-
-                            if( checkFront && front.OutlineCount() > 0 && front.Collide( hole.get(), 0 ) )
-                            {
-                                std::shared_ptr<DRC_ITEM> drce = DRC_ITEM::Create( errorCode );
-                                drce->SetItems( pad, fp );
-                                reportViolation( drce, pad->GetPosition(), F_CrtYd );
-                            }
-                            else if( checkBack && back.OutlineCount() > 0 && back.Collide( hole.get(), 0 ) )
-                            {
-                                std::shared_ptr<DRC_ITEM> drce = DRC_ITEM::Create( errorCode );
-                                drce->SetItems( pad, fp );
-                                reportViolation( drce, pad->GetPosition(), B_CrtYd );
-                            }
-                        }
-                    };
+                        std::shared_ptr<DRC_ITEM> drce = DRC_ITEM::Create( errorCode );
+                        drce->SetItems( pad, fp );
+                        reportViolation( drce, pad->GetPosition(), F_CrtYd );
+                    }
+                    else if( checkBack && back.OutlineCount() > 0 && back.Collide( hole.get(), 0 ) )
+                    {
+                        std::shared_ptr<DRC_ITEM> drce = DRC_ITEM::Create( errorCode );
+                        drce->SetItems( pad, fp );
+                        reportViolation( drce, pad->GetPosition(), B_CrtYd );
+                    }
+                }
+            };
 
             if( ( frontA.OutlineCount() > 0 && frontA_worstCaseBBox.Intersects( fpB_bbox ) )
                 || ( backA.OutlineCount() > 0 && backA_worstCaseBBox.Intersects( fpB_bbox ) ) )
@@ -390,8 +383,8 @@ bool DRC_TEST_PROVIDER_COURTYARD_CLEARANCE::Run()
     if( !testFootprintCourtyardDefinitions() )
         return false;
 
-   if( !testCourtyardClearances() )
-       return false;
+    if( !testCourtyardClearances() )
+        return false;
 
     return true;
 }
@@ -399,5 +392,5 @@ bool DRC_TEST_PROVIDER_COURTYARD_CLEARANCE::Run()
 
 namespace detail
 {
-    static DRC_REGISTER_TEST_PROVIDER<DRC_TEST_PROVIDER_COURTYARD_CLEARANCE> dummy;
+static DRC_REGISTER_TEST_PROVIDER<DRC_TEST_PROVIDER_COURTYARD_CLEARANCE> dummy;
 }

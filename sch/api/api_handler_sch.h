@@ -67,21 +67,17 @@ protected:
 
     std::optional<SCH_ITEM*> getItemById( const KIID& aId, SCH_SHEET_PATH* aPathOut = nullptr ) const;
 
-    HANDLER_RESULT<std::unique_ptr<EDA_ITEM>> createItemForType( KICAD_T aType,
-                                                                 EDA_ITEM* aContainer );
+    HANDLER_RESULT<std::unique_ptr<EDA_ITEM>> createItemForType( KICAD_T aType, EDA_ITEM* aContainer );
 
-    HANDLER_RESULT<types::ItemRequestStatus> handleCreateUpdateItemsInternal( bool aCreate,
-            const std::string& aClientName,
-            const types::ItemHeader &aHeader,
-            const google::protobuf::RepeatedPtrField<google::protobuf::Any>& aItems,
-            std::function<void(commands::ItemStatus, google::protobuf::Any)> aItemHandler )
-            override;
+    HANDLER_RESULT<types::ItemRequestStatus> handleCreateUpdateItemsInternal(
+            bool aCreate, const std::string& aClientName, const types::ItemHeader& aHeader,
+            const google::protobuf::RepeatedPtrField<google::protobuf::Any>&   aItems,
+            std::function<void( commands::ItemStatus, google::protobuf::Any )> aItemHandler ) override;
 
     void deleteItemsInternal( std::map<KIID, ItemDeletionStatus>& aItemsToDelete,
-                              const std::string& aClientName ) override;
+                              const std::string&                  aClientName ) override;
 
-    std::optional<EDA_ITEM*> getItemFromDocument( const DocumentSpecifier& aDocument,
-                                                  const KIID& aId ) override;
+    std::optional<EDA_ITEM*> getItemFromDocument( const DocumentSpecifier& aDocument, const KIID& aId ) override;
 
     std::optional<TITLE_BLOCK*> getTitleBlock( const DocumentSpecifier& aDocument ) override;
 
@@ -104,13 +100,12 @@ protected:
     PROJECT& project() const { return context()->Prj(); }
 
 private:
-    HANDLER_RESULT<google::protobuf::Empty> handleSaveDocument(
-            const HANDLER_CONTEXT<commands::SaveDocument>& aCtx );
-    HANDLER_RESULT<google::protobuf::Empty> handleSaveDocumentAs(
-            const HANDLER_CONTEXT<commands::SaveDocumentAs>& aCtx );
+    HANDLER_RESULT<google::protobuf::Empty> handleSaveDocument( const HANDLER_CONTEXT<commands::SaveDocument>& aCtx );
+    HANDLER_RESULT<google::protobuf::Empty>
+    handleSaveDocumentAs( const HANDLER_CONTEXT<commands::SaveDocumentAs>& aCtx );
 
-    HANDLER_RESULT<google::protobuf::Empty> handleSaveCopyOfDocument(
-            const HANDLER_CONTEXT<commands::SaveCopyOfDocument>& aCtx );
+    HANDLER_RESULT<google::protobuf::Empty>
+    handleSaveCopyOfDocument( const HANDLER_CONTEXT<commands::SaveCopyOfDocument>& aCtx );
 
     HANDLER_RESULT<google::protobuf::Empty>
     handleRevertDocument( const HANDLER_CONTEXT<commands::RevertDocument>& aCtx );
@@ -122,8 +117,7 @@ private:
     handleSaveSelectionToString( const HANDLER_CONTEXT<commands::SaveSelectionToString>& aCtx );
 
     HANDLER_RESULT<commands::CreateItemsResponse>
-    handleParseAndCreateItemsFromString(
-            const HANDLER_CONTEXT<commands::ParseAndCreateItemsFromString>& aCtx );
+    handleParseAndCreateItemsFromString( const HANDLER_CONTEXT<commands::ParseAndCreateItemsFromString>& aCtx );
 
     HANDLER_RESULT<commands::GetOpenDocumentsResponse>
     handleGetOpenDocuments( const HANDLER_CONTEXT<commands::GetOpenDocuments>& aCtx );
@@ -186,11 +180,11 @@ private:
     HANDLER_RESULT<commands::SyncSelectionResponse>
     handleSyncSelection( const HANDLER_CONTEXT<commands::SyncSelection>& aCtx );
 
-    HANDLER_RESULT<commands::HighlightNetsResponse> handleHighlightNets(
-            const HANDLER_CONTEXT<commands::HighlightNets>& aCtx );
+    HANDLER_RESULT<commands::HighlightNetsResponse>
+    handleHighlightNets( const HANDLER_CONTEXT<commands::HighlightNets>& aCtx );
 
     HANDLER_RESULT<commands::VariantsResponse> handleGetVariants( const HANDLER_CONTEXT<commands::GetVariants>& aCtx );
-    HANDLER_RESULT<Empty> handleAddVariant( const HANDLER_CONTEXT<commands::AddVariant>& aCtx );
+    HANDLER_RESULT<Empty>                      handleAddVariant( const HANDLER_CONTEXT<commands::AddVariant>& aCtx );
     HANDLER_RESULT<Empty> handleDeleteVariant( const HANDLER_CONTEXT<commands::DeleteVariant>& aCtx );
     HANDLER_RESULT<Empty> handleRenameVariant( const HANDLER_CONTEXT<commands::RenameVariant>& aCtx );
     HANDLER_RESULT<Empty> handleCopyVariant( const HANDLER_CONTEXT<commands::CopyVariant>& aCtx );
@@ -201,13 +195,13 @@ private:
     HANDLER_RESULT<commands::ExpandTextVariablesResponse>
     handleExpandTextVariables( const HANDLER_CONTEXT<commands::ExpandTextVariables>& aCtx );
 
-    HANDLER_RESULT<kiapi::common::commands::PlaceFromLibraryResponse> handlePlaceSymbolFromLibrary(
-            const HANDLER_CONTEXT<kiapi::schematic::commands::PlaceSymbolFromLibrary>& aCtx );
-    HANDLER_RESULT<kiapi::common::tasks::StartTaskResponse> handleStartErcTask(
-            const HANDLER_CONTEXT<kiapi::schematic::tasks::StartErcTask>& aCtx );
+    HANDLER_RESULT<kiapi::common::commands::PlaceFromLibraryResponse>
+    handlePlaceSymbolFromLibrary( const HANDLER_CONTEXT<kiapi::schematic::commands::PlaceSymbolFromLibrary>& aCtx );
+    HANDLER_RESULT<kiapi::common::tasks::StartTaskResponse>
+    handleStartErcTask( const HANDLER_CONTEXT<kiapi::schematic::tasks::StartErcTask>& aCtx );
 
-    HANDLER_RESULT<kiapi::schematic::tasks::ErcTaskResult> handleGetErcTaskResult(
-            const HANDLER_CONTEXT<kiapi::schematic::tasks::GetErcTaskResult>& aCtx );
+    HANDLER_RESULT<kiapi::schematic::tasks::ErcTaskResult>
+    handleGetErcTaskResult( const HANDLER_CONTEXT<kiapi::schematic::tasks::GetErcTaskResult>& aCtx );
 
     class ERC_TASK;
 
@@ -222,12 +216,10 @@ private:
     SCH_SCREEN* resolveScreenFromDocument( const DocumentSpecifier& aDocument ) const;
 
 protected:
-
     HANDLER_RESULT<commands::GetDocumentModifiedStateResponse>
     handleGetDocumentModifiedState( const HANDLER_CONTEXT<commands::GetDocumentModifiedState>& aCtx ) override;
 
 private:
-
     std::shared_ptr<SCH_CONTEXT> m_context;
     static std::set<KICAD_T>     s_allowedTypes;
 };

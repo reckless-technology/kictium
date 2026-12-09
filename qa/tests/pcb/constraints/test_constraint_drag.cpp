@@ -142,9 +142,8 @@ struct DRAG_FIXTURE
 
 // Mirrors PCB_POINT_EDITOR updateItem staging dragged shape moving it then rederiving constrained cluster
 // staging each neighbor before it changes
-void simulateDrag( BOARD_COMMIT& aCommit, BOARD* aBoard, PCB_SHAPE* aShape,
-                   CONSTRAINT_ANCHOR aAnchor, const VECTOR2I& aCursor,
-                   std::vector<PCB_SHAPE*>* aModified )
+void simulateDrag( BOARD_COMMIT& aCommit, BOARD* aBoard, PCB_SHAPE* aShape, CONSTRAINT_ANCHOR aAnchor,
+                   const VECTOR2I& aCursor, std::vector<PCB_SHAPE*>* aModified )
 {
     aCommit.Modify( aShape );
 
@@ -798,7 +797,7 @@ BOOST_FIXTURE_TEST_CASE( DeleteShapeLeavesConstraintInErrorState, DRAG_FIXTURE )
     }
 
     BOOST_CHECK( referencesDeleted );
-    BOOST_CHECK( board.ResolveItem( aId, true ) == nullptr );   // the shape is gone
+    BOOST_CHECK( board.ResolveItem( aId, true ) == nullptr ); // the shape is gone
 }
 
 
@@ -859,7 +858,10 @@ BOOST_FIXTURE_TEST_CASE( MoveReSolveStagesNeighborsRevertRestores, DRAG_FIXTURE 
     a->Move( { 0, 4 * MM } );
 
     ReSolveShapeClusters( &board, { a }, &modified,
-                          [&]( BOARD_ITEM* aItem ) { commit.Modify( aItem ); } );
+                          [&]( BOARD_ITEM* aItem )
+                          {
+                              commit.Modify( aItem );
+                          } );
 
     // The neighbor followed the moved corner.
     BOOST_CHECK_LE( ( a->GetEnd() - b->GetStart() ).EuclideanNorm(), 100 );
@@ -921,7 +923,10 @@ BOOST_FIXTURE_TEST_CASE( MoveEmptyShapesStagesNoNeighbor, DRAG_FIXTURE )
     int                     staged = 0;
 
     ReSolveShapeClusters( &board, {}, &modified,
-                          [&]( BOARD_ITEM* ) { staged++; } );
+                          [&]( BOARD_ITEM* )
+                          {
+                              staged++;
+                          } );
 
     BOOST_CHECK_EQUAL( staged, 0 );
     BOOST_CHECK( modified.empty() );
@@ -993,7 +998,7 @@ BOOST_FIXTURE_TEST_CASE( FixedLengthDragOffCircleHoldsFarEnd, DRAG_FIXTURE )
 // endpoint, so only the dragged endpoint sweeps -- the arc does not drift or balloon.
 BOOST_FIXTURE_TEST_CASE( ArcEndpointDragHoldsCircleAndFarEnd, DRAG_FIXTURE )
 {
-    PCB_SHAPE* arc = addArc( { 10 * MM, 0 }, { 7071068, 7071068 }, { 0, 10 * MM } );   // 90 deg, r 10
+    PCB_SHAPE* arc = addArc( { 10 * MM, 0 }, { 7071068, 7071068 }, { 0, 10 * MM } ); // 90 deg, r 10
     PCB_SHAPE* seg = addSegment( { 0, 10 * MM }, { 5 * MM, 15 * MM } );
     addCoincident( arc, CONSTRAINT_ANCHOR::END, seg, CONSTRAINT_ANCHOR::START );
 
@@ -1006,7 +1011,10 @@ BOOST_FIXTURE_TEST_CASE( ArcEndpointDragHoldsCircleAndFarEnd, DRAG_FIXTURE )
     std::vector<PCB_SHAPE*> modified;
     BOARD_COMMIT            commit( tool );
     SolveCluster( &board, { arc->m_Uuid, CONSTRAINT_ANCHOR::START }, { 12 * MM, 3 * MM }, &modified,
-                  [&]( BOARD_ITEM* aItem ) { commit.Modify( aItem ); } );
+                  [&]( BOARD_ITEM* aItem )
+                  {
+                      commit.Modify( aItem );
+                  } );
 
     BOOST_CHECK_LE( ( arc->GetCenter() - center0 ).EuclideanNorm(), 20000.0 );
     BOOST_CHECK_LE( std::abs( arc->GetRadius() - radius0 ), 20000 );
@@ -1019,17 +1027,20 @@ BOOST_FIXTURE_TEST_CASE( ArcEndpointDragHoldsCircleAndFarEnd, DRAG_FIXTURE )
 // Dragging endpoint keeps driven radius so far end moves off old spot to stay on the now larger circle
 BOOST_FIXTURE_TEST_CASE( ArcEndpointDragYieldsToFixedRadius, DRAG_FIXTURE )
 {
-    PCB_SHAPE* arc = addArc( { 10 * MM, 0 }, { 7071068, 7071068 }, { 0, 10 * MM } );   // r 10
+    PCB_SHAPE* arc = addArc( { 10 * MM, 0 }, { 7071068, 7071068 }, { 0, 10 * MM } ); // r 10
 
     PCB_CONSTRAINT* r = new PCB_CONSTRAINT( &board, PCB_CONSTRAINT_TYPE::FIXED_RADIUS );
     r->AddMember( arc->m_Uuid, CONSTRAINT_ANCHOR::WHOLE );
-    r->SetValue( 12.0 * MM );   // drive the radius larger than the current 10 mm
+    r->SetValue( 12.0 * MM ); // drive the radius larger than the current 10 mm
     board.Add( r );
 
     std::vector<PCB_SHAPE*> modified;
     BOARD_COMMIT            commit( tool );
     SolveCluster( &board, { arc->m_Uuid, CONSTRAINT_ANCHOR::START }, { 12 * MM, 0 }, &modified,
-                  [&]( BOARD_ITEM* aItem ) { commit.Modify( aItem ); } );
+                  [&]( BOARD_ITEM* aItem )
+                  {
+                      commit.Modify( aItem );
+                  } );
 
     // The driving radius wins over the temporary hold.
     BOOST_CHECK_LE( std::abs( arc->GetRadius() - 12 * MM ), 20000 );
@@ -1041,7 +1052,7 @@ BOOST_FIXTURE_TEST_CASE( ArcEndpointDragYieldsToFixedRadius, DRAG_FIXTURE )
 // broken canonical corner-role mapping would drive or hold the wrong corner and fail both checks.
 BOOST_FIXTURE_TEST_CASE( RectCornerDragHoldsOppositeCorner, DRAG_FIXTURE )
 {
-    PCB_SHAPE* rect = addRect( { 10 * MM, 10 * MM }, { 0, 0 } );   // swapped storage
+    PCB_SHAPE* rect = addRect( { 10 * MM, 10 * MM }, { 0, 0 } ); // swapped storage
     PCB_SHAPE* seg = addSegment( { 10 * MM, 0 }, { 15 * MM, -5 * MM } );
 
     // Tie the dragged corner (canonical index 1, the corner at (10mm, 0)) to a segment end so the
@@ -1056,12 +1067,13 @@ BOOST_FIXTURE_TEST_CASE( RectCornerDragHoldsOppositeCorner, DRAG_FIXTURE )
     std::vector<PCB_SHAPE*> modified;
     BOARD_COMMIT            commit( tool );
     SolveCluster( &board, { rect->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 1 }, cursor, &modified,
-                  [&]( BOARD_ITEM* aItem ) { commit.Modify( aItem ); } );
+                  [&]( BOARD_ITEM* aItem )
+                  {
+                      commit.Modify( aItem );
+                  } );
 
-    VECTOR2I tl( std::min( rect->GetStart().x, rect->GetEnd().x ),
-                 std::min( rect->GetStart().y, rect->GetEnd().y ) );
-    VECTOR2I br( std::max( rect->GetStart().x, rect->GetEnd().x ),
-                 std::max( rect->GetStart().y, rect->GetEnd().y ) );
+    VECTOR2I tl( std::min( rect->GetStart().x, rect->GetEnd().x ), std::min( rect->GetStart().y, rect->GetEnd().y ) );
+    VECTOR2I br( std::max( rect->GetStart().x, rect->GetEnd().x ), std::max( rect->GetStart().y, rect->GetEnd().y ) );
 
     // The dragged top-right corner landed on the cursor and pulled the coincident segment along.
     BOOST_CHECK_LE( ( VECTOR2I( br.x, tl.y ) - cursor ).EuclideanNorm(), 5000.0 );
@@ -1076,11 +1088,9 @@ BOOST_FIXTURE_TEST_CASE( RectCornerDragHoldsOppositeCorner, DRAG_FIXTURE )
 // so the rest of the outline does not drift.
 BOOST_FIXTURE_TEST_CASE( PolyVertexDragHoldsOtherVertices, DRAG_FIXTURE )
 {
-    const std::vector<VECTOR2I> points{ { 0, 0 },
-                                        { 10 * MM, 0 },
-                                        { 13 * MM, 8 * MM },
-                                        { 5 * MM, 14 * MM },
-                                        { -3 * MM, 8 * MM } };
+    const std::vector<VECTOR2I> points{
+        { 0, 0 }, { 10 * MM, 0 }, { 13 * MM, 8 * MM }, { 5 * MM, 14 * MM }, { -3 * MM, 8 * MM }
+    };
 
     PCB_SHAPE* poly = addPoly( points );
     PCB_SHAPE* seg = addSegment( { 0, 0 }, { -5 * MM, -5 * MM } );
@@ -1096,7 +1106,10 @@ BOOST_FIXTURE_TEST_CASE( PolyVertexDragHoldsOtherVertices, DRAG_FIXTURE )
     std::vector<PCB_SHAPE*> modified;
     BOARD_COMMIT            commit( tool );
     SolveCluster( &board, { poly->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 2 }, cursor, &modified,
-                  [&]( BOARD_ITEM* aItem ) { commit.Modify( aItem ); } );
+                  [&]( BOARD_ITEM* aItem )
+                  {
+                      commit.Modify( aItem );
+                  } );
 
     const SHAPE_LINE_CHAIN& outline = poly->GetPolyShape().COutline( 0 );
 
@@ -1114,14 +1127,11 @@ BOOST_FIXTURE_TEST_CASE( PolyVertexDragHoldsOtherVertices, DRAG_FIXTURE )
 BOOST_FIXTURE_TEST_CASE( VertexForRectCornerMapsCanonicalIndex, DRAG_FIXTURE )
 {
     PCB_SHAPE* rect = addRect( { 0, 0 }, { 10 * MM, 10 * MM } );
-    PCB_SHAPE* swapped = addRect( { 10 * MM, 10 * MM }, { 0, 0 } );   // swapped storage
+    PCB_SHAPE* swapped = addRect( { 10 * MM, 10 * MM }, { 0, 0 } ); // swapped storage
 
     for( PCB_SHAPE* shape : { rect, swapped } )
     {
-        const std::vector<VECTOR2I> corners{ { 0, 0 },
-                                             { 10 * MM, 0 },
-                                             { 10 * MM, 10 * MM },
-                                             { 0, 10 * MM } };
+        const std::vector<VECTOR2I> corners{ { 0, 0 }, { 10 * MM, 0 }, { 10 * MM, 10 * MM }, { 0, 10 * MM } };
 
         for( size_t i = 0; i < corners.size(); ++i )
         {
@@ -1147,11 +1157,9 @@ BOOST_FIXTURE_TEST_CASE( VertexForRectCornerMapsCanonicalIndex, DRAG_FIXTURE )
 // past the outline, or any ordinal on an arc-bearing polygon, maps to nothing.
 BOOST_FIXTURE_TEST_CASE( VertexForPolyMapsOrdinal, DRAG_FIXTURE )
 {
-    const std::vector<VECTOR2I> points{ { 0, 0 },
-                                        { 10 * MM, 0 },
-                                        { 13 * MM, 8 * MM },
-                                        { 5 * MM, 14 * MM },
-                                        { -3 * MM, 8 * MM } };
+    const std::vector<VECTOR2I> points{
+        { 0, 0 }, { 10 * MM, 0 }, { 13 * MM, 8 * MM }, { 5 * MM, 14 * MM }, { -3 * MM, 8 * MM }
+    };
 
     PCB_SHAPE* poly = addPoly( points );
 
@@ -1211,7 +1219,10 @@ BOOST_FIXTURE_TEST_CASE( RectCornerDragMapsThenSolves, DRAG_FIXTURE )
     std::vector<PCB_SHAPE*> modified;
     BOARD_COMMIT            commit( tool );
     SolveCluster( &board, { rect->m_Uuid, vertex->anchor, vertex->index }, vertex->pos, &modified,
-                  [&]( BOARD_ITEM* aItem ) { commit.Modify( aItem ); } );
+                  [&]( BOARD_ITEM* aItem )
+                  {
+                      commit.Modify( aItem );
+                  } );
 
     BOOST_CHECK_LE( ( seg->GetStart() - cursor ).EuclideanNorm(), 5000.0 );
 }
@@ -1232,7 +1243,7 @@ BOOST_FIXTURE_TEST_CASE( ClampedRectCornerDragSolvesToClampedCorner, DRAG_FIXTUR
     // Drag the top-right corner far past the left edge; the behavior clamps x to the minimum
     // width while y follows the cursor, so the shape corner and the raw cursor diverge.
     const VECTOR2I rawCursor( -5 * MM, -2 * MM );
-    const int      minWidth = 25400;   // 1 mil floor applied by PinEditedCorner
+    const int      minWidth = 25400; // 1 mil floor applied by PinEditedCorner
     const VECTOR2I clamped( minWidth, rawCursor.y );
 
     rect->SetTop( clamped.y );
@@ -1247,7 +1258,10 @@ BOOST_FIXTURE_TEST_CASE( ClampedRectCornerDragSolvesToClampedCorner, DRAG_FIXTUR
     std::vector<PCB_SHAPE*> modified;
     BOARD_COMMIT            commit( tool );
     SolveCluster( &board, { rect->m_Uuid, vertex->anchor, vertex->index }, vertex->pos, &modified,
-                  [&]( BOARD_ITEM* aItem ) { commit.Modify( aItem ); } );
+                  [&]( BOARD_ITEM* aItem )
+                  {
+                      commit.Modify( aItem );
+                  } );
 
     BOOST_CHECK_LE( ( seg->GetStart() - clamped ).EuclideanNorm(), 5000.0 );
 }
@@ -1269,8 +1283,7 @@ VECTOR2I dragRectBotRight( const PCB_SHAPE* aRect )
 }
 
 
-PCB_CONSTRAINT* addDrivingVertexLength( BOARD& aBoard, PCB_SHAPE* aShape, int aIndexA, int aIndexB,
-                                        double aLengthIU )
+PCB_CONSTRAINT* addDrivingVertexLength( BOARD& aBoard, PCB_SHAPE* aShape, int aIndexA, int aIndexB, double aLengthIU )
 {
     PCB_CONSTRAINT* c = new PCB_CONSTRAINT( &aBoard, PCB_CONSTRAINT_TYPE::FIXED_LENGTH );
     c->AddMember( aShape->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, aIndexA );
@@ -1289,7 +1302,7 @@ BOOST_FIXTURE_TEST_CASE( RectSideDragEnforcesDrivingWidth, DRAG_FIXTURE )
 {
     PCB_SHAPE* rect = addRect( { 0, 0 }, { 10 * MM, 10 * MM } );
 
-    addDrivingVertexLength( board, rect, 0, 1, 10.0 * MM );   // TL-TR width
+    addDrivingVertexLength( board, rect, 0, 1, 10.0 * MM ); // TL-TR width
 
     // Drag the right side 5 mm out, as RECTANGLE_POINT_EDIT_BEHAVIOR::UpdateItem would.
     rect->SetRight( 15 * MM );
@@ -1303,7 +1316,10 @@ BOOST_FIXTURE_TEST_CASE( RectSideDragEnforcesDrivingWidth, DRAG_FIXTURE )
     std::vector<PCB_SHAPE*> modified;
     BOARD_COMMIT            commit( tool );
     SolveCluster( &board, { rect->m_Uuid, corner->anchor, corner->index }, corner->pos, &modified,
-                  [&]( BOARD_ITEM* aItem ) { commit.Modify( aItem ); } );
+                  [&]( BOARD_ITEM* aItem )
+                  {
+                      commit.Modify( aItem );
+                  } );
 
     const VECTOR2I tl = dragRectTopLeft( rect );
     const VECTOR2I br = dragRectBotRight( rect );
@@ -1333,7 +1349,7 @@ BOOST_FIXTURE_TEST_CASE( RectSideDragOffConstrainedAxisResizes, DRAG_FIXTURE )
 {
     PCB_SHAPE* rect = addRect( { 0, 0 }, { 10 * MM, 10 * MM } );
 
-    addDrivingVertexLength( board, rect, 0, 1, 10.0 * MM );   // TL-TR width
+    addDrivingVertexLength( board, rect, 0, 1, 10.0 * MM ); // TL-TR width
 
     // Drag the bottom side 5 mm down; side RECT_BOT (2) maps to canonical corner 2 (BR).
     rect->SetBottom( 15 * MM );
@@ -1346,7 +1362,10 @@ BOOST_FIXTURE_TEST_CASE( RectSideDragOffConstrainedAxisResizes, DRAG_FIXTURE )
     std::vector<PCB_SHAPE*> modified;
     BOARD_COMMIT            commit( tool );
     SolveCluster( &board, { rect->m_Uuid, corner->anchor, corner->index }, corner->pos, &modified,
-                  [&]( BOARD_ITEM* aItem ) { commit.Modify( aItem ); } );
+                  [&]( BOARD_ITEM* aItem )
+                  {
+                      commit.Modify( aItem );
+                  } );
 
     const VECTOR2I tl = dragRectTopLeft( rect );
     const VECTOR2I br = dragRectBotRight( rect );
@@ -1378,7 +1397,10 @@ BOOST_FIXTURE_TEST_CASE( UnconstrainedRectSideDragResizesExactly, DRAG_FIXTURE )
     std::vector<PCB_SHAPE*> modified;
     BOARD_COMMIT            commit( tool );
     SolveCluster( &board, { rect->m_Uuid, corner->anchor, corner->index }, corner->pos, &modified,
-                  [&]( BOARD_ITEM* aItem ) { commit.Modify( aItem ); } );
+                  [&]( BOARD_ITEM* aItem )
+                  {
+                      commit.Modify( aItem );
+                  } );
 
     BOOST_CHECK_LE( dragRectTopLeft( rect ).EuclideanNorm(), 5000.0 );
     BOOST_CHECK_LE( ( dragRectBotRight( rect ) - VECTOR2I( 15 * MM, 10 * MM ) ).EuclideanNorm(), 5000.0 );
@@ -1390,14 +1412,12 @@ BOOST_FIXTURE_TEST_CASE( UnconstrainedRectSideDragResizesExactly, DRAG_FIXTURE )
 // Both endpoints ride co dragged pins that yield to hard length so edge lands at driven length and unbound vertices hold
 BOOST_FIXTURE_TEST_CASE( PolyEdgeDragEnforcesDrivingLength, DRAG_FIXTURE )
 {
-    const std::vector<VECTOR2I> points{ { 0, 0 },
-                                        { 10 * MM, 0 },
-                                        { 13 * MM, 8 * MM },
-                                        { 5 * MM, 14 * MM },
-                                        { -3 * MM, 8 * MM } };
+    const std::vector<VECTOR2I> points{
+        { 0, 0 }, { 10 * MM, 0 }, { 13 * MM, 8 * MM }, { 5 * MM, 14 * MM }, { -3 * MM, 8 * MM }
+    };
 
     PCB_SHAPE*   poly = addPoly( points );
-    const double edgeLen = std::hypot( 3.0, 8.0 ) * MM;   // the 1-2 edge's current length
+    const double edgeLen = std::hypot( 3.0, 8.0 ) * MM; // the 1-2 edge's current length
 
     addDrivingVertexLength( board, poly, 1, 2, edgeLen );
 
@@ -1409,10 +1429,14 @@ BOOST_FIXTURE_TEST_CASE( PolyEdgeDragEnforcesDrivingLength, DRAG_FIXTURE )
 
     std::vector<PCB_SHAPE*> modified;
     BOARD_COMMIT            commit( tool );
-    SolveCluster( &board, { poly->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 1 }, dragged[1], &modified,
-                  [&]( BOARD_ITEM* aItem ) { commit.Modify( aItem ); },
-                  /* aIncludeDragged */ false, /* aStabilize */ false, {},
-                  std::pair{ CONSTRAINT_MEMBER( poly->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 2 ), dragged[2] } );
+    SolveCluster(
+            &board, { poly->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 1 }, dragged[1], &modified,
+            [&]( BOARD_ITEM* aItem )
+            {
+                commit.Modify( aItem );
+            },
+            /* aIncludeDragged */ false, /* aStabilize */ false, {},
+            std::pair{ CONSTRAINT_MEMBER( poly->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 2 ), dragged[2] } );
 
     const SHAPE_LINE_CHAIN& outline = poly->GetPolyShape().COutline( 0 );
 
@@ -1438,11 +1462,9 @@ BOOST_FIXTURE_TEST_CASE( PolyEdgeDragEnforcesDrivingLength, DRAG_FIXTURE )
 // vertex-bound segment follows and the unbound vertices hold.
 BOOST_FIXTURE_TEST_CASE( UnconstrainedPolyEdgeDragMovesBothVertices, DRAG_FIXTURE )
 {
-    const std::vector<VECTOR2I> points{ { 0, 0 },
-                                        { 10 * MM, 0 },
-                                        { 13 * MM, 8 * MM },
-                                        { 5 * MM, 14 * MM },
-                                        { -3 * MM, 8 * MM } };
+    const std::vector<VECTOR2I> points{
+        { 0, 0 }, { 10 * MM, 0 }, { 13 * MM, 8 * MM }, { 5 * MM, 14 * MM }, { -3 * MM, 8 * MM }
+    };
 
     PCB_SHAPE* poly = addPoly( points );
     PCB_SHAPE* seg = addSegment( points[1], { 25 * MM, -5 * MM } );
@@ -1460,10 +1482,14 @@ BOOST_FIXTURE_TEST_CASE( UnconstrainedPolyEdgeDragMovesBothVertices, DRAG_FIXTUR
 
     std::vector<PCB_SHAPE*> modified;
     BOARD_COMMIT            commit( tool );
-    SolveCluster( &board, { poly->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 1 }, dragged[1], &modified,
-                  [&]( BOARD_ITEM* aItem ) { commit.Modify( aItem ); },
-                  /* aIncludeDragged */ false, /* aStabilize */ false, {},
-                  std::pair{ CONSTRAINT_MEMBER( poly->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 2 ), dragged[2] } );
+    SolveCluster(
+            &board, { poly->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 1 }, dragged[1], &modified,
+            [&]( BOARD_ITEM* aItem )
+            {
+                commit.Modify( aItem );
+            },
+            /* aIncludeDragged */ false, /* aStabilize */ false, {},
+            std::pair{ CONSTRAINT_MEMBER( poly->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 2 ), dragged[2] } );
 
     const SHAPE_LINE_CHAIN& outline = poly->GetPolyShape().COutline( 0 );
 

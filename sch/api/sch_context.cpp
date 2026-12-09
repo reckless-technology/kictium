@@ -32,55 +32,27 @@ public:
     {
     }
 
-    SCHEMATIC* GetSchematic() const override
-    {
-        return &m_frame->Schematic();
-    }
+    SCHEMATIC* GetSchematic() const override { return &m_frame->Schematic(); }
 
-    PROJECT& Prj() const override
-    {
-        return m_frame->Prj();
-    }
+    PROJECT& Prj() const override { return m_frame->Prj(); }
 
-    TOOL_MANAGER* GetToolManager() const override
-    {
-        return m_frame->GetToolManager();
-    }
+    TOOL_MANAGER* GetToolManager() const override { return m_frame->GetToolManager(); }
 
-    KIWAY* GetKiway() const override
-    {
-        return &m_frame->Kiway();
-    }
+    KIWAY* GetKiway() const override { return &m_frame->Kiway(); }
 
-    wxString GetCurrentFileName() const override
-    {
-        return m_frame->GetCurrentFileName();
-    }
+    wxString GetCurrentFileName() const override { return m_frame->GetCurrentFileName(); }
 
-    bool CanAcceptApiCommands() const override
-    {
-        return m_frame->CanAcceptApiCommands();
-    }
+    bool CanAcceptApiCommands() const override { return m_frame->CanAcceptApiCommands(); }
 
-    std::optional<SCH_SHEET_PATH> GetCurrentSheet() const override
-    {
-        return m_frame->GetCurrentSheet();
-    }
+    std::optional<SCH_SHEET_PATH> GetCurrentSheet() const override { return m_frame->GetCurrentSheet(); }
 
-    bool SaveSchematic() override
-    {
-        return SCH_API_SAVE::SaveSchematic( m_frame->Schematic(), m_frame->Prj() );
-    }
+    bool SaveSchematic() override { return SCH_API_SAVE::SaveSchematic( m_frame->Schematic(), m_frame->Prj() ); }
 
-    bool SaveSchematicAs( const wxString& aFileName [[maybe_unused]] ) override
-    {
-        return false;
-    }
+    bool SaveSchematicAs( const wxString& aFileName [[maybe_unused]] ) override { return false; }
 
     bool SaveSchematicCopy( const wxString& aFileName, bool aCreateProject ) override
     {
-        return SCH_API_SAVE::SaveSchematicCopy( m_frame->Schematic(), m_frame->Prj(), aFileName,
-                                                aCreateProject );
+        return SCH_API_SAVE::SaveSchematicCopy( m_frame->Schematic(), m_frame->Prj(), aFileName, aCreateProject );
     }
 
     bool RevertToSaved() override

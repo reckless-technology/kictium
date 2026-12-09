@@ -319,12 +319,12 @@ void CACHED_CONTAINER::defragment( VERTEX* aTarget )
     [&]()
     {
 #ifdef __WIN32__
-    #ifdef __MINGW32__
-        // currently, because SEH (Structured Exception Handling) is not documented on msys
-        // (for instance __try or __try1 exists without doc) or is not supported, do nothing
-    #else
+#ifdef __MINGW32__
+    // currently, because SEH (Structured Exception Handling) is not documented on msys
+    // (for instance __try or __try1 exists without doc) or is not supported, do nothing
+#else
         __try
-    #endif
+#endif
 #endif
         {
             for( VERTEX_ITEM* item : m_items )
@@ -351,18 +351,17 @@ void CACHED_CONTAINER::defragment( VERTEX* aTarget )
             }
         }
 #ifdef __WIN32__
-    #ifdef __MINGW32__
+#ifdef __MINGW32__
         // currently, because SEH (Structured Exception Handling) is not documented on msys
         // (for instance __except1 exists without doc) or is not supported, do nothing
-    #else
+#else
         __except( GetExceptionCode() == EXCEPTION_ACCESS_VIOLATION ? EXCEPTION_EXECUTE_HANDLER
-                                                                  : EXCEPTION_CONTINUE_SEARCH )
+                                                                   : EXCEPTION_CONTINUE_SEARCH )
         {
-            throw std::runtime_error(
-                    "Access violation in defragment. This is usually an indicator of "
-                    "system or GPU memory running low." );
+            throw std::runtime_error( "Access violation in defragment. This is usually an indicator of "
+                                      "system or GPU memory running low." );
         };
-    #endif
+#endif
 #endif
     }();
 

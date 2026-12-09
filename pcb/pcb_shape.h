@@ -47,18 +47,12 @@ public:
 
     void CopyFrom( const BOARD_ITEM* aOther ) override;
 
-    static bool ClassOf( const EDA_ITEM* aItem )
-    {
-        return aItem && PCB_SHAPE_T == aItem->Type();
-    }
+    static bool ClassOf( const EDA_ITEM* aItem ) { return aItem && PCB_SHAPE_T == aItem->Type(); }
 
-    wxString GetClass() const override
-    {
-        return wxT( "PCB_SHAPE" );
-    }
+    wxString GetClass() const override { return wxT( "PCB_SHAPE" ); }
 
-    void Serialize( google::protobuf::Any &aContainer ) const override;
-    bool Deserialize( const google::protobuf::Any &aContainer ) override;
+    void Serialize( google::protobuf::Any& aContainer ) const override;
+    bool Deserialize( const google::protobuf::Any& aContainer ) override;
 
     bool IsConnected() const override;
 
@@ -66,7 +60,7 @@ public:
 
     bool IsType( const std::vector<KICAD_T>& aScanTypes ) const override;
 
-    void SetLayer( PCB_LAYER_ID aLayer ) override;
+    void         SetLayer( PCB_LAYER_ID aLayer ) override;
     PCB_LAYER_ID GetLayer() const override { return m_layer; }
 
     bool IsOnLayer( PCB_LAYER_ID aLayer ) const override;
@@ -74,7 +68,7 @@ public:
     virtual LSET GetLayerSet() const override;
     virtual void SetLayerSet( const LSET& aLayers ) override;
 
-    void SetPosition( const VECTOR2I& aPos ) override { setPosition( aPos ); }
+    void     SetPosition( const VECTOR2I& aPos ) override { setPosition( aPos ); }
     VECTOR2I GetPosition() const override { return getPosition(); }
 
     VECTOR2I GetCenter() const override { return getCenter(); }
@@ -148,8 +142,8 @@ public:
     /**
      * Make a set of SHAPE objects representing the PCB_SHAPE.  Caller owns the objects.
      */
-    std::shared_ptr<SHAPE> GetEffectiveShape( PCB_LAYER_ID aLayer = UNDEFINED_LAYER,
-                                              FLASHING aFlash = FLASHING::DEFAULT,
+    std::shared_ptr<SHAPE> GetEffectiveShape( PCB_LAYER_ID     aLayer = UNDEFINED_LAYER,
+                                              FLASHING         aFlash = FLASHING::DEFAULT,
                                               DRC_CONSTRAINT_T aUsage = NULL_CONSTRAINT ) const override;
 
     bool IsProxyItem() const override { return m_proxyItem; }
@@ -236,12 +230,12 @@ public:
     SHAPE_T  GetLibraryShape() const { return m_libShape; }
     int      GetLibraryCornerRadius() const { return m_libCornerRadius; }
 
-    VECTOR2I  GetLibraryEllipseCenter() const      { return m_libEllipseCenter; }
+    VECTOR2I  GetLibraryEllipseCenter() const { return m_libEllipseCenter; }
     int       GetLibraryEllipseMajorRadius() const { return m_libEllipseMajorRadius; }
     int       GetLibraryEllipseMinorRadius() const { return m_libEllipseMinorRadius; }
-    EDA_ANGLE GetLibraryEllipseRotation() const    { return m_libEllipseRotation; }
-    EDA_ANGLE GetLibraryEllipseStartAngle() const  { return m_libEllipseStartAngle; }
-    EDA_ANGLE GetLibraryEllipseEndAngle() const    { return m_libEllipseEndAngle; }
+    EDA_ANGLE GetLibraryEllipseRotation() const { return m_libEllipseRotation; }
+    EDA_ANGLE GetLibraryEllipseStartAngle() const { return m_libEllipseStartAngle; }
+    EDA_ANGLE GetLibraryEllipseEndAngle() const { return m_libEllipseEndAngle; }
 
     void SetLibraryEllipse( const VECTOR2I& aCenter, int aMajor, int aMinor, const EDA_ANGLE& aRotation,
                             const EDA_ANGLE& aStartAngle, const EDA_ANGLE& aEndAngle )
@@ -308,9 +302,8 @@ public:
      * @param ignoreLineWidth is used for edge cut items where the line width is only for
      *                        visualization
      */
-    void TransformShapeToPolygon( SHAPE_POLY_SET& aBuffer, PCB_LAYER_ID aLayer, int aClearance,
-                                  int aError, ERROR_LOC aErrorLoc,
-                                  bool ignoreLineWidth = false ) const override;
+    void TransformShapeToPolygon( SHAPE_POLY_SET& aBuffer, PCB_LAYER_ID aLayer, int aClearance, int aError,
+                                  ERROR_LOC aErrorLoc, bool ignoreLineWidth = false ) const override;
 
     /**
      * Convert the item shape to a polyset. Circles and arcs are approximated by segments; hatched
@@ -324,8 +317,8 @@ public:
      * @param aRenderSettings used to plot outlines with not solid segments like dashed lines.
      * So it is not used by all BOARD_ITEMS. If null lines like dashed will be converted as SOLID
      */
-    void TransformShapeToPolySet( SHAPE_POLY_SET& aBuffer, PCB_LAYER_ID aLayer,
-                                  int aClearance, int aError, ERROR_LOC aErrorLoc,
+    void TransformShapeToPolySet( SHAPE_POLY_SET& aBuffer, PCB_LAYER_ID aLayer, int aClearance, int aError,
+                                  ERROR_LOC               aErrorLoc,
                                   KIGFX::RENDER_SETTINGS* aRenderSettings = nullptr ) const override;
 
     wxString GetItemDescription( UNITS_PROVIDER* aUnitsProvider, bool aFull ) const override;
@@ -346,14 +339,14 @@ public:
     bool operator==( const BOARD_ITEM& aBoardItem ) const override;
 
     void SetHasSolderMask( bool aVal ) { m_hasSolderMask = aVal; }
-    bool HasSolderMask() const         { return m_hasSolderMask; }
+    bool HasSolderMask() const { return m_hasSolderMask; }
 
-    void SetLocalSolderMaskMargin( std::optional<int> aMargin ) { m_solderMaskMargin = aMargin; }
-    std::optional<int> GetLocalSolderMaskMargin() const         { return m_solderMaskMargin; }
+    void               SetLocalSolderMaskMargin( std::optional<int> aMargin ) { m_solderMaskMargin = aMargin; }
+    std::optional<int> GetLocalSolderMaskMargin() const { return m_solderMaskMargin; }
 
     int GetSolderMaskExpansion() const;
 
-#if defined(DEBUG)
+#if defined( DEBUG )
     void Show( int nestLevel, std::ostream& os ) const override { ShowDummy( os ); }
 #endif
 
@@ -384,24 +377,24 @@ protected:
     bool               m_hasSolderMask;
     std::optional<int> m_solderMaskMargin;
 
-    VECTOR2I           m_libStart;
-    VECTOR2I           m_libEnd;
+    VECTOR2I m_libStart;
+    VECTOR2I m_libEnd;
 
-    int                m_libCornerRadius;
+    int m_libCornerRadius;
 
-    VECTOR2I           m_libArcMid;
+    VECTOR2I m_libArcMid;
 
-    VECTOR2I           m_libBezierC1;
-    VECTOR2I           m_libBezierC2;
+    VECTOR2I m_libBezierC1;
+    VECTOR2I m_libBezierC2;
 
-    SHAPE_POLY_SET     m_libPoly;
+    SHAPE_POLY_SET m_libPoly;
 
-    VECTOR2I           m_libEllipseCenter;
-    int                m_libEllipseMajorRadius;
-    int                m_libEllipseMinorRadius;
-    EDA_ANGLE          m_libEllipseRotation;
-    EDA_ANGLE          m_libEllipseStartAngle;
-    EDA_ANGLE          m_libEllipseEndAngle;
+    VECTOR2I  m_libEllipseCenter;
+    int       m_libEllipseMajorRadius;
+    int       m_libEllipseMinorRadius;
+    EDA_ANGLE m_libEllipseRotation;
+    EDA_ANGLE m_libEllipseStartAngle;
+    EDA_ANGLE m_libEllipseEndAngle;
 
-    SHAPE_T            m_libShape;
+    SHAPE_T m_libShape;
 };

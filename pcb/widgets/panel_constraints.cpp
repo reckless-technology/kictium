@@ -101,8 +101,7 @@ long PANEL_CONSTRAINTS::columnAt( long aRow, const wxPoint& aPos ) const
     {
         wxRect rect;
 
-        if( m_list->GetSubItemRect( aRow, col, rect ) && aPos.x >= rect.GetLeft()
-            && aPos.x <= rect.GetRight() )
+        if( m_list->GetSubItemRect( aRow, col, rect ) && aPos.x >= rect.GetLeft() && aPos.x <= rect.GetRight() )
         {
             return col;
         }

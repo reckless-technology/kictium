@@ -37,26 +37,26 @@ struct SELECTION_COLORS
     COLOR4D outline_r2l;
 };
 
-static const SELECTION_COLORS selectionColorScheme[2] = {
-    { // dark background
-        COLOR4D( 0.3, 0.3, 0.7, 0.3 ), // Slight blue
-        COLOR4D( 0.3, 0.7, 0.3, 0.3 ), // Slight green
-        COLOR4D( 0.7, 0.3, 0.3, 0.3 ), // Slight red
-        COLOR4D( 0.7, 0.3, 0.3, 0.3 ), // Slight red
+static const SELECTION_COLORS selectionColorScheme[2] = { {
+                                                                  // dark background
+                                                                  COLOR4D( 0.3, 0.3, 0.7, 0.3 ), // Slight blue
+                                                                  COLOR4D( 0.3, 0.7, 0.3, 0.3 ), // Slight green
+                                                                  COLOR4D( 0.7, 0.3, 0.3, 0.3 ), // Slight red
+                                                                  COLOR4D( 0.7, 0.3, 0.3, 0.3 ), // Slight red
 
-        COLOR4D( 1.0, 1.0, 0.4, 1.0 ), // yellow
-        COLOR4D( 0.4, 0.4, 1.0, 1.0 ) // blue
-    },
-    { // bright background
-        COLOR4D( 0.5, 0.3, 1.0, 0.5 ), // Slight blue
-        COLOR4D( 0.5, 1.0, 0.5, 0.5 ), // Slight green
-        COLOR4D( 1.0, 0.5, 0.5, 0.5 ), // Slight red
-        COLOR4D( 1.0, 0.5, 0.5, 0.5 ), // Slight red
+                                                                  COLOR4D( 1.0, 1.0, 0.4, 1.0 ), // yellow
+                                                                  COLOR4D( 0.4, 0.4, 1.0, 1.0 )  // blue
+                                                          },
+                                                          {
+                                                                  // bright background
+                                                                  COLOR4D( 0.5, 0.3, 1.0, 0.5 ), // Slight blue
+                                                                  COLOR4D( 0.5, 1.0, 0.5, 0.5 ), // Slight green
+                                                                  COLOR4D( 1.0, 0.5, 0.5, 0.5 ), // Slight red
+                                                                  COLOR4D( 1.0, 0.5, 0.5, 0.5 ), // Slight red
 
-        COLOR4D( 0.7, 0.7, 0.0, 1.0 ), // yellow
-        COLOR4D( 0.1, 0.1, 1.0, 1.0 ) // blue
-    }
-};
+                                                                  COLOR4D( 0.7, 0.7, 0.0, 1.0 ), // yellow
+                                                                  COLOR4D( 0.1, 0.1, 1.0, 1.0 )  // blue
+                                                          } };
 
 
 SELECTION_AREA::SELECTION_AREA() :
@@ -65,7 +65,6 @@ SELECTION_AREA::SELECTION_AREA() :
         m_exclusiveOr( false ),
         m_mode( SELECTION_MODE::INSIDE_RECTANGLE )
 {
-
 }
 
 
@@ -82,9 +81,7 @@ const BOX2I SELECTION_AREA::ViewBBox() const
         tmp.SetEnd( m_end );
         break;
     case SELECTION_MODE::INSIDE_LASSO:
-    case SELECTION_MODE::TOUCHING_LASSO:
-        tmp = m_shape_poly.BBox();
-        break;
+    case SELECTION_MODE::TOUCHING_LASSO: tmp = m_shape_poly.BBox(); break;
     }
 
     tmp.Normalize();
@@ -98,8 +95,7 @@ void SELECTION_AREA::ViewDraw( int aLayer [[maybe_unused]], KIGFX::VIEW* aView )
     KIGFX::GAL&      gal = *aView->GetGAL();
     RENDER_SETTINGS* settings = aView->GetPainter()->GetSettings();
 
-    const SELECTION_COLORS& scheme = settings->IsBackgroundDark() ? selectionColorScheme[0]
-                                                                  : selectionColorScheme[1];
+    const SELECTION_COLORS& scheme = settings->IsBackgroundDark() ? selectionColorScheme[0] : selectionColorScheme[1];
 
     // Set the colors of the selection shape based on the selection mode
     if( m_additive )
@@ -116,23 +112,20 @@ void SELECTION_AREA::ViewDraw( int aLayer [[maybe_unused]], KIGFX::VIEW* aView )
     else
         gal.SetStrokeColor( scheme.outline_r2l );
 
-    auto drawSelectionShape =
-            [&]()
-            {
-                switch( m_mode )
-                {
-                default:
-                case SELECTION_MODE::INSIDE_RECTANGLE:
-                case SELECTION_MODE::TOUCHING_RECTANGLE:
-                    gal.DrawRectangle( m_origin, m_end );
-                    break;
-                case SELECTION_MODE::INSIDE_LASSO:
-                case SELECTION_MODE::TOUCHING_LASSO:
-                    if( m_shape_poly.PointCount() > 1 )
-                        gal.DrawPolygon( m_shape_poly );
-                    break;
-                }
-            };
+    auto drawSelectionShape = [&]()
+    {
+        switch( m_mode )
+        {
+        default:
+        case SELECTION_MODE::INSIDE_RECTANGLE:
+        case SELECTION_MODE::TOUCHING_RECTANGLE: gal.DrawRectangle( m_origin, m_end ); break;
+        case SELECTION_MODE::INSIDE_LASSO:
+        case SELECTION_MODE::TOUCHING_LASSO:
+            if( m_shape_poly.PointCount() > 1 )
+                gal.DrawPolygon( m_shape_poly );
+            break;
+        }
+    };
 
     gal.SetIsStroke( true );
     gal.SetIsFill( false );

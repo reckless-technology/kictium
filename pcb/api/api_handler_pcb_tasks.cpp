@@ -177,8 +177,7 @@ private:
 class API_HANDLER_PCB::DRC_TASK : public API_TASK
 {
 public:
-    DRC_TASK( API_HANDLER_PCB* aHandler, bool aReportAllTrackErrors, bool aTestFootprints,
-              bool aRequireZonesFilled ) :
+    DRC_TASK( API_HANDLER_PCB* aHandler, bool aReportAllTrackErrors, bool aTestFootprints, bool aRequireZonesFilled ) :
             m_handler( aHandler ),
             m_board( aHandler->board() ),
             m_reportAllTrackErrors( aReportAllTrackErrors ),
@@ -208,7 +207,7 @@ public:
         if( m_testFootprints && !fetchNetlist() )
             return;
 
-        EDA_UNITS units = EDA_UNITS::MM;
+        EDA_UNITS       units = EDA_UNITS::MM;
         PCB_EDIT_FRAME* frame = m_handler->frame();
 
         if( frame )
@@ -261,8 +260,7 @@ public:
 
         if( frame )
         {
-            reporter = std::make_unique<API_TASK_GUI_PROGRESS_REPORTER>( frame, _( "Running DRC" ), 1,
-                                                                        PR_CAN_ABORT );
+            reporter = std::make_unique<API_TASK_GUI_PROGRESS_REPORTER>( frame, _( "Running DRC" ), 1, PR_CAN_ABORT );
             drcEngine->SetProgressReporter( reporter.get() );
         }
 
@@ -389,10 +387,7 @@ public:
             aStatus.set_error_message( m_errorMessage );
     }
 
-    DrcTaskResult Result() const
-    {
-        return m_result;
-    }
+    DrcTaskResult Result() const { return m_result; }
 
 private:
     bool checkZonesFilled()
@@ -420,8 +415,8 @@ private:
 
         if( PCB_EDIT_FRAME* frame = m_handler->frame() )
         {
-            if( !frame->FetchNetlistFromSchematic( *m_netlist,
-                                                   _( "Schematic parity tests require a fully annotated schematic." ) ) )
+            if( !frame->FetchNetlistFromSchematic(
+                        *m_netlist, _( "Schematic parity tests require a fully annotated schematic." ) ) )
             {
                 m_state = TS_FAILED;
                 m_errorMessage = "could not fetch schematic netlist for parity tests";
@@ -465,8 +460,8 @@ private:
 
         std::string netlistStr;
 
-        if( !( *netlister )( schematicPath.GetFullPath(), netlistStr, kiway )
-            || netlistStr.empty() || netlistStr == MAIL_SCH_GET_NETLIST_CANCELLED )
+        if( !( *netlister )( schematicPath.GetFullPath(), netlistStr, kiway ) || netlistStr.empty()
+            || netlistStr == MAIL_SCH_GET_NETLIST_CANCELLED )
         {
             m_state = TS_FAILED;
             m_errorMessage = "could not fetch schematic netlist for parity tests";
@@ -499,10 +494,9 @@ private:
                           {
                               auto rank = []( SEVERITY aSeverity )
                               {
-                                  return aSeverity == RPT_SEVERITY_IGNORE
-                                                 || aSeverity == RPT_SEVERITY_DEBUG
-                                         ? 0
-                                         : static_cast<int>( aSeverity );
+                                  return aSeverity == RPT_SEVERITY_IGNORE || aSeverity == RPT_SEVERITY_DEBUG
+                                                 ? 0
+                                                 : static_cast<int>( aSeverity );
                               };
 
                               return rank( a->GetSeverity() ) > rank( b->GetSeverity() );
@@ -522,8 +516,7 @@ private:
         {
             int code = item.get().GetErrorCode();
 
-            if( code > 0
-                && m_board->GetDesignSettings().GetSeverity( code ) == RPT_SEVERITY_IGNORE )
+            if( code > 0 && m_board->GetDesignSettings().GetSeverity( code ) == RPT_SEVERITY_IGNORE )
             {
                 m_result.set_ignored_count( m_result.ignored_count() + 1 );
             }
@@ -536,8 +529,8 @@ private:
     bool             m_testFootprints;
     bool             m_requireZonesFilled;
 
-    TaskState         m_state = TS_UNKNOWN;
-    std::string       m_errorMessage;
+    TaskState   m_state = TS_UNKNOWN;
+    std::string m_errorMessage;
 
     std::unique_ptr<NETLIST>      m_netlist;
     std::unique_ptr<BOARD_COMMIT> m_commit;
@@ -590,8 +583,7 @@ HANDLER_RESULT<StartTaskResponse> API_HANDLER_PCB::handleStartDrcTask( const HAN
     if( std::optional<ApiResponseStatus> busy = checkForBusy() )
         return tl::unexpected( *busy );
 
-    auto task = std::make_shared<API_HANDLER_PCB::DRC_TASK>( this,
-                                                             aCtx.Request.report_all_track_errors(),
+    auto task = std::make_shared<API_HANDLER_PCB::DRC_TASK>( this, aCtx.Request.report_all_track_errors(),
                                                              aCtx.Request.test_schematic_parity(),
                                                              aCtx.Request.require_zones_filled() );
 
@@ -621,8 +613,7 @@ HANDLER_RESULT<DrcTaskResult> API_HANDLER_PCB::handleGetDrcTaskResult( const HAN
         return tl::unexpected( e );
     }
 
-    std::optional<TaskStatusResponse> status =
-            API_TASK_SCHEDULER::Instance().GetStatus( aCtx.Request.token().value() );
+    std::optional<TaskStatusResponse> status = API_TASK_SCHEDULER::Instance().GetStatus( aCtx.Request.token().value() );
 
     if( !status )
     {
@@ -649,8 +640,7 @@ HANDLER_RESULT<DrcTaskResult> API_HANDLER_PCB::handleGetDrcTaskResult( const HAN
         return tl::unexpected( e );
     }
 
-    std::shared_ptr<API_TASK> task =
-            API_TASK_SCHEDULER::Instance().GetFinishedTask( aCtx.Request.token().value() );
+    std::shared_ptr<API_TASK> task = API_TASK_SCHEDULER::Instance().GetFinishedTask( aCtx.Request.token().value() );
 
     if( !task )
     {

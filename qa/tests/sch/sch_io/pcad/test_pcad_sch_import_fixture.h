@@ -50,7 +50,8 @@
 
 struct PCAD_SCH_IMPORT_FIXTURE
 {
-    PCAD_SCH_IMPORT_FIXTURE() : m_schematic( new SCHEMATIC( nullptr ) )
+    PCAD_SCH_IMPORT_FIXTURE() :
+            m_schematic( new SCHEMATIC( nullptr ) )
     {
         m_manager.LoadProject( "" );
         m_schematic->SetProject( &m_manager.Prj() );
@@ -111,11 +112,11 @@ struct PCAD_SCH_IMPORT_FIXTURE
         int count = 0;
 
         forEachItemOfType( SCH_LINE_T,
-                [&count]( SCH_ITEM* item, const SCH_SHEET_PATH& )
-                {
-                    if( static_cast<SCH_LINE*>( item )->GetLayer() == LAYER_WIRE )
-                        count++;
-                } );
+                           [&count]( SCH_ITEM* item, const SCH_SHEET_PATH& )
+                           {
+                               if( static_cast<SCH_LINE*>( item )->GetLayer() == LAYER_WIRE )
+                                   count++;
+                           } );
 
         return count;
     }
@@ -125,11 +126,11 @@ struct PCAD_SCH_IMPORT_FIXTURE
         int count = 0;
 
         forEachItemOfType( SCH_LINE_T,
-                [&count]( SCH_ITEM* item, const SCH_SHEET_PATH& )
-                {
-                    if( static_cast<SCH_LINE*>( item )->GetLayer() == LAYER_BUS )
-                        count++;
-                } );
+                           [&count]( SCH_ITEM* item, const SCH_SHEET_PATH& )
+                           {
+                               if( static_cast<SCH_LINE*>( item )->GetLayer() == LAYER_BUS )
+                                   count++;
+                           } );
 
         return count;
     }
@@ -140,13 +141,13 @@ struct PCAD_SCH_IMPORT_FIXTURE
         LIB_SYMBOL* result = nullptr;
 
         forEachItemOfType( SCH_SYMBOL_T,
-                [&]( SCH_ITEM* item, const SCH_SHEET_PATH& sheetPath )
-                {
-                    SCH_SYMBOL* symbol = static_cast<SCH_SYMBOL*>( item );
+                           [&]( SCH_ITEM* item, const SCH_SHEET_PATH& sheetPath )
+                           {
+                               SCH_SYMBOL* symbol = static_cast<SCH_SYMBOL*>( item );
 
-                    if( !result && symbol->GetRef( &sheetPath, false ) == aRefdes )
-                        result = symbol->GetLibSymbolRef().get();
-                } );
+                               if( !result && symbol->GetRef( &sheetPath, false ) == aRefdes )
+                                   result = symbol->GetLibSymbolRef().get();
+                           } );
 
         return result;
     }
@@ -156,16 +157,16 @@ struct PCAD_SCH_IMPORT_FIXTURE
         SCH_SYMBOL* result = nullptr;
 
         forEachItemOfType( SCH_SYMBOL_T,
-                [&]( SCH_ITEM* item, const SCH_SHEET_PATH& sheetPath )
-                {
-                    SCH_SYMBOL* symbol = static_cast<SCH_SYMBOL*>( item );
+                           [&]( SCH_ITEM* item, const SCH_SHEET_PATH& sheetPath )
+                           {
+                               SCH_SYMBOL* symbol = static_cast<SCH_SYMBOL*>( item );
 
-                    if( !result && symbol->GetRef( &sheetPath, false ) == aRefdes
-                        && symbol->GetUnit() == aUnit )
-                    {
-                        result = symbol;
-                    }
-                } );
+                               if( !result && symbol->GetRef( &sheetPath, false ) == aRefdes
+                                   && symbol->GetUnit() == aUnit )
+                               {
+                                   result = symbol;
+                               }
+                           } );
 
         return result;
     }
@@ -190,11 +191,11 @@ struct PCAD_SCH_IMPORT_FIXTURE
         bool found = false;
 
         forEachItemOfType( aType,
-                [&]( SCH_ITEM* item, const SCH_SHEET_PATH& )
-                {
-                    if( static_cast<SCH_LABEL_BASE*>( item )->GetText() == aText )
-                        found = true;
-                } );
+                           [&]( SCH_ITEM* item, const SCH_SHEET_PATH& )
+                           {
+                               if( static_cast<SCH_LABEL_BASE*>( item )->GetText() == aText )
+                                   found = true;
+                           } );
 
         return found;
     }
@@ -204,11 +205,11 @@ struct PCAD_SCH_IMPORT_FIXTURE
         SCH_TEXT* result = nullptr;
 
         forEachItemOfType( SCH_TEXT_T,
-                [&]( SCH_ITEM* item, const SCH_SHEET_PATH& )
-                {
-                    if( !result && static_cast<SCH_TEXT*>( item )->GetText() == aText )
-                        result = static_cast<SCH_TEXT*>( item );
-                } );
+                           [&]( SCH_ITEM* item, const SCH_SHEET_PATH& )
+                           {
+                               if( !result && static_cast<SCH_TEXT*>( item )->GetText() == aText )
+                                   result = static_cast<SCH_TEXT*>( item );
+                           } );
 
         return result;
     }
@@ -219,11 +220,11 @@ struct PCAD_SCH_IMPORT_FIXTURE
         int count = 0;
 
         forEachItemOfType( SCH_SHAPE_T,
-                [&]( SCH_ITEM* item, const SCH_SHEET_PATH& )
-                {
-                    if( static_cast<SCH_SHAPE*>( item )->GetStroke().GetLineStyle() == aStyle )
-                        count++;
-                } );
+                           [&]( SCH_ITEM* item, const SCH_SHEET_PATH& )
+                           {
+                               if( static_cast<SCH_SHAPE*>( item )->GetStroke().GetLineStyle() == aStyle )
+                                   count++;
+                           } );
 
         return count;
     }

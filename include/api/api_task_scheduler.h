@@ -113,9 +113,9 @@ private:
     void onTaskRunEvent( wxCommandEvent& aEvent );
     void runTask( const std::string& aToken );
 
-    mutable std::mutex m_mutex;
+    mutable std::mutex                                 m_mutex;
     std::map<std::string, std::shared_ptr<TASK_ENTRY>> m_tasks;
-    std::deque<std::string> m_finishedTokens;
+    std::deque<std::string>                            m_finishedTokens;
 };
 
 #endif //KICAD_API_TASK_SCHEDULER_H

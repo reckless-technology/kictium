@@ -23,8 +23,8 @@
 
 #include <sch_item.h>
 #include <line_ending.h>
-#include <wx/pen.h>     // for wxPenStyle
-#include <list>         // for std::list
+#include <wx/pen.h> // for wxPenStyle
+#include <list>     // for std::list
 #include <geometry/seg.h>
 #include <math/vector3.h>
 
@@ -44,24 +44,19 @@ public:
 
     SCH_LINE( const VECTOR2D& pos, int layer = LAYER_NOTES ) :
             SCH_LINE( VECTOR2I( pos.x, pos.y ), layer )
-    {}
+    {
+    }
 
     SCH_LINE( const SCH_LINE& aLine );
 
-    ~SCH_LINE() { }
+    ~SCH_LINE() {}
 
-    void Serialize( google::protobuf::Any &aContainer ) const override;
-    bool Deserialize( const google::protobuf::Any &aContainer ) override;
+    void Serialize( google::protobuf::Any& aContainer ) const override;
+    bool Deserialize( const google::protobuf::Any& aContainer ) override;
 
-    static inline bool ClassOf( const EDA_ITEM* aItem )
-    {
-        return aItem && SCH_LINE_T == aItem->Type();
-    }
+    static inline bool ClassOf( const EDA_ITEM* aItem ) { return aItem && SCH_LINE_T == aItem->Type(); }
 
-    wxString GetClass() const override
-    {
-        return wxT( "SCH_LINE" );
-    }
+    wxString GetClass() const override { return wxT( "SCH_LINE" ); }
 
     wxString GetFriendlyName() const override;
 
@@ -70,25 +65,22 @@ public:
         if( SCH_ITEM::IsType( aScanTypes ) )
             return true;
 
-        for( KICAD_T scanType : aScanTypes  )
+        for( KICAD_T scanType : aScanTypes )
         {
             if( scanType == SCH_ITEM_LOCATE_WIRE_T && m_layer == LAYER_WIRE )
                 return true;
 
-            if ( scanType == SCH_ITEM_LOCATE_BUS_T && m_layer == LAYER_BUS )
+            if( scanType == SCH_ITEM_LOCATE_BUS_T && m_layer == LAYER_BUS )
                 return true;
 
-            if ( scanType == SCH_ITEM_LOCATE_GRAPHIC_LINE_T && m_layer == LAYER_NOTES )
+            if( scanType == SCH_ITEM_LOCATE_GRAPHIC_LINE_T && m_layer == LAYER_NOTES )
                 return true;
         }
 
         return false;
     }
 
-    bool IsEndPoint( const VECTOR2I& aPoint ) const override
-    {
-        return aPoint == m_start || aPoint == m_end;
-    }
+    bool IsEndPoint( const VECTOR2I& aPoint ) const override { return aPoint == m_start || aPoint == m_end; }
 
     int GetAngleFrom( const VECTOR2I& aPoint ) const;
     int GetReverseAngleFrom( const VECTOR2I& aPoint ) const;
@@ -98,10 +90,7 @@ public:
      *
      * @return Line angle in radians.
      */
-    inline EDA_ANGLE Angle() const
-    {
-        return ( EDA_ANGLE( (VECTOR2I) m_end - (VECTOR2I) m_start ) );
-    }
+    inline EDA_ANGLE Angle() const { return ( EDA_ANGLE( (VECTOR2I) m_end - (VECTOR2I) m_start ) ); }
 
     /**
      * Save the current line angle.
@@ -152,10 +141,7 @@ public:
     /**
      * Get the geometric aspect of the wire as a SEG
      */
-    SEG GetSeg() const
-    {
-        return SEG{ m_start, m_end };
-    }
+    SEG GetSeg() const { return SEG{ m_start, m_end }; }
 
     void SetLastResolvedState( const SCH_ITEM* aItem ) override
     {
@@ -192,11 +178,11 @@ public:
     KIGFX::COLOR4D GetLineColor() const;
 
     void SetLineWidth( const int aSize );
-    int GetLineWidth() const { return m_stroke.GetWidth(); }
+    int  GetLineWidth() const { return m_stroke.GetWidth(); }
 
-    virtual bool HasLineStroke() const override { return true; }
+    virtual bool          HasLineStroke() const override { return true; }
     virtual STROKE_PARAMS GetStroke() const override { return m_stroke; }
-    virtual void SetStroke( const STROKE_PARAMS& aStroke ) override { m_stroke = aStroke; }
+    virtual void          SetStroke( const STROKE_PARAMS& aStroke ) override { m_stroke = aStroke; }
 
     const LINE_ENDING& GetStartEnding() const { return m_startEnding; }
     void               SetStartEnding( const LINE_ENDING& aEnding ) { m_startEnding = aEnding; }
@@ -236,9 +222,8 @@ public:
         LINE_STYLE style_a = m_stroke.GetLineStyle();
         LINE_STYLE style_b = aLine->GetStroke().GetLineStyle();
 
-        return style_a == style_b
-               || ( style_a == LINE_STYLE::DEFAULT && style_b == LINE_STYLE::SOLID )
-               || ( style_a == LINE_STYLE::SOLID   && style_b == LINE_STYLE::DEFAULT );
+        return style_a == style_b || ( style_a == LINE_STYLE::DEFAULT && style_b == LINE_STYLE::SOLID )
+               || ( style_a == LINE_STYLE::SOLID && style_b == LINE_STYLE::DEFAULT );
     }
 
     std::vector<int> ViewGetLayers() const override;
@@ -337,8 +322,7 @@ public:
 
     bool IsConnectable() const override;
 
-    bool HasConnectivityChanges( const SCH_ITEM* aItem,
-                                 const SCH_SHEET_PATH* aInstance = nullptr ) const override;
+    bool HasConnectivityChanges( const SCH_ITEM* aItem, const SCH_SHEET_PATH* aInstance = nullptr ) const override;
 
     std::vector<VECTOR2I> GetConnectionPoints() const override;
 
@@ -352,7 +336,7 @@ public:
 
     BITMAPS GetMenuImage() const override;
 
-    bool operator <( const SCH_ITEM& aItem ) const override;
+    bool operator<( const SCH_ITEM& aItem ) const override;
 
     VECTOR2I GetPosition() const override { return m_start; }
     void     SetPosition( const VECTOR2I& aPosition ) override;
@@ -360,25 +344,24 @@ public:
 
     bool IsPointClickableAnchor( const VECTOR2I& aPos ) const override
     {
-        return ( GetStartPoint() == aPos && IsStartDangling() )
-               || ( GetEndPoint() == aPos && IsEndDangling() );
+        return ( GetStartPoint() == aPos && IsStartDangling() ) || ( GetEndPoint() == aPos && IsEndDangling() );
     }
 
     bool HitTest( const VECTOR2I& aPosition, int aAccuracy = 0 ) const override;
     bool HitTest( const BOX2I& aRect, bool aContained, int aAccuracy = 0 ) const override;
     bool HitTest( const SHAPE_LINE_CHAIN& aPoly, bool aContained ) const override;
 
-    void Plot( PLOTTER* aPlotter, bool aBackground, const SCH_PLOT_OPTS& aPlotOpts,
-               int aUnit, int aBodyStyle, const VECTOR2I& aOffset, bool aDimmed ) override;
+    void Plot( PLOTTER* aPlotter, bool aBackground, const SCH_PLOT_OPTS& aPlotOpts, int aUnit, int aBodyStyle,
+               const VECTOR2I& aOffset, bool aDimmed ) override;
 
     EDA_ITEM* Clone() const override;
 
     void GetMsgPanelInfo( EDA_DRAW_FRAME* aFrame, std::vector<MSG_PANEL_ITEM>& aList ) override;
 
     const wxString& GetOperatingPoint() const { return m_operatingPoint; }
-    void SetOperatingPoint( const wxString& aText ) { m_operatingPoint = aText; }
+    void            SetOperatingPoint( const wxString& aText ) { m_operatingPoint = aText; }
 
-#if defined(DEBUG)
+#if defined( DEBUG )
     void Show( int nestLevel, std::ostream& os ) const override;
 #endif
 
@@ -414,27 +397,27 @@ private:
     bool doIsConnected( const VECTOR2I& aPosition ) const override;
 
 private:
-    bool               m_startIsDangling;  ///< True if start point is not connected.
-    bool               m_endIsDangling;    ///< True if end point is not connected.
-    VECTOR2I           m_start;            ///< Line start point
-    VECTOR2I           m_end;              ///< Line end point
-    EDA_ANGLE          m_storedAngle;      ///< Stored angle
-    STROKE_PARAMS      m_stroke;           ///< Line stroke properties.
-    LINE_ENDING        m_startEnding;      ///< Line ending at start point.
-    LINE_ENDING        m_endEnding;        ///< Line ending at end point.
+    bool          m_startIsDangling; ///< True if start point is not connected.
+    bool          m_endIsDangling;   ///< True if end point is not connected.
+    VECTOR2I      m_start;           ///< Line start point
+    VECTOR2I      m_end;             ///< Line end point
+    EDA_ANGLE     m_storedAngle;     ///< Stored angle
+    STROKE_PARAMS m_stroke;          ///< Line stroke properties.
+    LINE_ENDING   m_startEnding;     ///< Line ending at start point.
+    LINE_ENDING   m_endEnding;       ///< Line ending at end point.
 
     // If real-time connectivity gets disabled (due to being too slow on a particular
     // design), we can no longer rely on getting the NetClass to find netclass-specific
     // linestyles, linewidths and colors.
-    mutable LINE_STYLE m_lastResolvedLineStyle;
-    mutable int        m_lastResolvedWidth;
-    mutable KIGFX::COLOR4D    m_lastResolvedColor;
+    mutable LINE_STYLE     m_lastResolvedLineStyle;
+    mutable int            m_lastResolvedWidth;
+    mutable KIGFX::COLOR4D m_lastResolvedColor;
 
-    wxString           m_operatingPoint;
+    wxString m_operatingPoint;
 };
 
 
 DECLARE_ENUM_TO_WXANY( WIRE_STYLE );
 
 
-#endif    // _SCH_LINE_H_
+#endif // _SCH_LINE_H_

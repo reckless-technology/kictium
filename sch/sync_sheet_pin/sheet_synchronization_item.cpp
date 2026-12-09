@@ -52,8 +52,7 @@ int SCH_HIERLABEL_SYNCHRONIZATION_ITEM::GetShape() const
 
 wxBitmap& SCH_HIERLABEL_SYNCHRONIZATION_ITEM::GetBitmap() const
 {
-    static wxBitmap bitMap =
-            KiBitmap( BITMAPS::add_hierarchical_label, SYNC_SHEET_PIN_PREFERENCE::NORMAL_HEIGHT );
+    static wxBitmap bitMap = KiBitmap( BITMAPS::add_hierarchical_label, SYNC_SHEET_PIN_PREFERENCE::NORMAL_HEIGHT );
     return bitMap;
 }
 
@@ -91,8 +90,7 @@ int SCH_SHEET_PIN_SYNCHRONIZATION_ITEM::GetShape() const
 
 wxBitmap& SCH_SHEET_PIN_SYNCHRONIZATION_ITEM::GetBitmap() const
 {
-    static wxBitmap bitMap =
-            KiBitmap( BITMAPS::add_hierar_pin, SYNC_SHEET_PIN_PREFERENCE::NORMAL_HEIGHT );
+    static wxBitmap bitMap = KiBitmap( BITMAPS::add_hierar_pin, SYNC_SHEET_PIN_PREFERENCE::NORMAL_HEIGHT );
     return bitMap;
 }
 
@@ -110,7 +108,8 @@ SHEET_SYNCHRONIZATION_ITEM_KIND SCH_SHEET_PIN_SYNCHRONIZATION_ITEM::GetKind() co
 
 
 ASSOCIATED_SCH_LABEL_PIN::ASSOCIATED_SCH_LABEL_PIN( SCH_HIERLABEL* aLabel, SCH_SHEET_PIN* aPin ) :
-        m_label( aLabel ), m_pin( aPin )
+        m_label( aLabel ),
+        m_pin( aPin )
 {
 }
 

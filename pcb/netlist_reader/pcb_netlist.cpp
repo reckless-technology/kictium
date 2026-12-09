@@ -34,25 +34,21 @@
 
 int COMPONENT_NET::Format( OUTPUTFORMATTER* aOut, int aNestLevel, int aCtl [[maybe_unused]] )
 {
-    return aOut->Print( aNestLevel, "(pin_net %s %s)",
-                        aOut->Quotew( m_pinName ).c_str(),
+    return aOut->Print( aNestLevel, "(pin_net %s %s)", aOut->Quotew( m_pinName ).c_str(),
                         aOut->Quotew( m_netName ).c_str() );
 }
 
-COMPONENT::COMPONENT( const LIB_ID&            aFPID,
-                      const wxString&          aReference,
-                      const wxString&          aValue,
-                      const KIID_PATH&         aPath,
+COMPONENT::COMPONENT( const LIB_ID& aFPID, const wxString& aReference, const wxString& aValue, const KIID_PATH& aPath,
                       const std::vector<KIID>& aKiids )
 {
-    m_fpid             = aFPID;
-    m_reference        = aReference;
-    m_value            = aValue;
-    m_pinCount         = 0;
-    m_path             = aPath;
-    m_kiids            = aKiids;
+    m_fpid = aFPID;
+    m_reference = aReference;
+    m_value = aValue;
+    m_pinCount = 0;
+    m_path = aPath;
+    m_kiids = aKiids;
     m_duplicatePadNumbersAreJumpers = false;
-    m_group            = nullptr;
+    m_group = nullptr;
 }
 
 
@@ -94,8 +90,6 @@ void COMPONENT::SetFootprint( FOOTPRINT* aFootprint )
 
 
 COMPONENT_NET COMPONENT::m_emptyNet;
-
-
 
 
 const COMPONENT_NET& COMPONENT::GetNet( const wxString& aPinName ) const
@@ -236,14 +230,14 @@ void COMPONENT::Format( OUTPUTFORMATTER* aOut, int aNestLevel, int aCtl )
 {
     int nl = aNestLevel;
 
-    aOut->Print( nl, "(ref %s ",      aOut->Quotew( m_reference ).c_str() );
-    aOut->Print( 0, "(fpid %s)\n",    aOut->Quotew( m_fpid.Format() ).c_str() );
+    aOut->Print( nl, "(ref %s ", aOut->Quotew( m_reference ).c_str() );
+    aOut->Print( 0, "(fpid %s)\n", aOut->Quotew( m_fpid.Format() ).c_str() );
 
     if( !( aCtl & CTL_OMIT_EXTRA ) )
     {
-        aOut->Print( nl+1, "(value %s)\n",    aOut->Quotew( m_value ).c_str() );
-        aOut->Print( nl+1, "(name %s)\n",     aOut->Quotew( m_name ).c_str() );
-        aOut->Print( nl+1, "(library %s)\n",  aOut->Quotew( m_library ).c_str() );
+        aOut->Print( nl + 1, "(value %s)\n", aOut->Quotew( m_value ).c_str() );
+        aOut->Print( nl + 1, "(name %s)\n", aOut->Quotew( m_name ).c_str() );
+        aOut->Print( nl + 1, "(library %s)\n", aOut->Quotew( m_library ).c_str() );
 
         wxString path;
 
@@ -253,7 +247,7 @@ void COMPONENT::Format( OUTPUTFORMATTER* aOut, int aNestLevel, int aCtl )
         if( !( aCtl & CTL_OMIT_FP_UUID ) && !m_kiids.empty() )
             path += '/' + m_kiids.front().AsString();
 
-        aOut->Print( nl+1, "(timestamp %s)\n", aOut->Quotew( path ).c_str() );
+        aOut->Print( nl + 1, "(timestamp %s)\n", aOut->Quotew( path ).c_str() );
 
         // Add all fields as a (field) under a (fields) node
         aOut->Print( nl + 1, "(fields" );
@@ -283,8 +277,7 @@ void COMPONENT::Format( OUTPUTFORMATTER* aOut, int aNestLevel, int aCtl )
 
             for( const auto& [variantName, variant] : m_variants )
             {
-                aOut->Print( nl + 2, "\n(variant (name %s)",
-                             aOut->Quotew( variantName ).c_str() );
+                aOut->Print( nl + 2, "\n(variant (name %s)", aOut->Quotew( variantName ).c_str() );
 
                 if( variant.m_hasDnp )
                 {
@@ -317,8 +310,7 @@ void COMPONENT::Format( OUTPUTFORMATTER* aOut, int aNestLevel, int aCtl )
 
                     for( const auto& [fieldName, fieldValue] : variant.m_fields )
                     {
-                        aOut->Print( nl + 4, "\n(field (name %s) %s)",
-                                     aOut->Quotew( fieldName ).c_str(),
+                        aOut->Print( nl + 4, "\n(field (name %s) %s)", aOut->Quotew( fieldName ).c_str(),
                                      aOut->Quotew( fieldValue ).c_str() );
                     }
 
@@ -334,9 +326,9 @@ void COMPONENT::Format( OUTPUTFORMATTER* aOut, int aNestLevel, int aCtl )
 
     if( !( aCtl & CTL_OMIT_FILTERS ) && m_footprintFilters.GetCount() )
     {
-        aOut->Print( nl+1, "(fp_filters" );
+        aOut->Print( nl + 1, "(fp_filters" );
 
-        for( unsigned i = 0;  i < m_footprintFilters.GetCount();  ++i )
+        for( unsigned i = 0; i < m_footprintFilters.GetCount(); ++i )
             aOut->Print( 0, " %s", aOut->Quotew( m_footprintFilters[i] ).c_str() );
 
         aOut->Print( 0, ")\n" );
@@ -344,14 +336,14 @@ void COMPONENT::Format( OUTPUTFORMATTER* aOut, int aNestLevel, int aCtl )
 
     if( !( aCtl & CTL_OMIT_NETS ) && m_nets.size() )
     {
-        int llen = aOut->Print( nl+1, "(nets " );
+        int llen = aOut->Print( nl + 1, "(nets " );
 
-        for( unsigned i = 0;  i < m_nets.size();  ++i )
+        for( unsigned i = 0; i < m_nets.size(); ++i )
         {
             if( llen > 80 )
             {
                 aOut->Print( 0, "\n" );
-                llen = aOut->Print( nl+1, "  " );
+                llen = aOut->Print( nl + 1, "  " );
             }
 
             llen += m_nets[i].Format( aOut, 0, aCtl );
@@ -360,7 +352,7 @@ void COMPONENT::Format( OUTPUTFORMATTER* aOut, int aNestLevel, int aCtl )
         aOut->Print( 0, ")\n" );
     }
 
-    aOut->Print( nl, ")\n" );    // </ref>
+    aOut->Print( nl, ")\n" ); // </ref>
 }
 
 
@@ -370,9 +362,9 @@ void NETLIST::Format( const char* aDocName, OUTPUTFORMATTER* aOut, int aNestLeve
 
     aOut->Print( nl, "(%s\n", aDocName );
 
-    for( unsigned i = 0;  i < m_components.size();  i++ )
+    for( unsigned i = 0; i < m_components.size(); i++ )
     {
-        m_components[i].Format( aOut, nl+1, aCtl );
+        m_components[i].Format( aOut, nl + 1, aCtl );
     }
 
     aOut->Print( nl, ")\n" );
@@ -458,7 +450,7 @@ COMPONENT* NETLIST::GetComponentByReference( const wxString& aReference )
 {
     COMPONENT* component = nullptr;
 
-    for( unsigned i = 0;  i < m_components.size();  i++ )
+    for( unsigned i = 0; i < m_components.size(); i++ )
     {
         if( m_components[i].GetReference() == aReference )
         {
@@ -476,7 +468,7 @@ COMPONENT* NETLIST::GetComponentByPath( const KIID_PATH& aUuidPath )
     if( aUuidPath.empty() )
         return nullptr;
 
-    KIID comp_uuid = aUuidPath.back();
+    KIID      comp_uuid = aUuidPath.back();
     KIID_PATH base = aUuidPath;
 
     if( !base.empty() )
@@ -497,7 +489,7 @@ COMPONENT* NETLIST::GetComponentByPath( const KIID_PATH& aUuidPath )
 }
 
 
-COMPONENT* NETLIST::GetComponentByUuid( const KIID& aUuid)
+COMPONENT* NETLIST::GetComponentByUuid( const KIID& aUuid )
 {
     if( aUuid == 0 )
         return nullptr;
@@ -533,7 +525,7 @@ void NETLIST::SortByFPID()
 /**
  * Compare two #COMPONENT objects by reference designator.
  */
-bool operator < ( const COMPONENT& item1, const COMPONENT& item2 )
+bool operator<( const COMPONENT& item1, const COMPONENT& item2 )
 {
     return StrNumCmp( item1.GetReference(), item2.GetReference(), CMP_T::IGNORE_CASE ) < 0;
 }
@@ -547,7 +539,7 @@ void NETLIST::SortByReference()
 
 bool NETLIST::AnyFootprintsLinked() const
 {
-    for( unsigned i = 0;  i < m_components.size();  i++ )
+    for( unsigned i = 0; i < m_components.size(); i++ )
     {
         if( !m_components[i].GetFPID().empty() )
             return true;

@@ -39,7 +39,7 @@ namespace KIGFX
 {
 class VIEW_CONTROLS;
 struct VC_SETTINGS;
-}
+} // namespace KIGFX
 
 class COMMIT;
 class KEY_SEQUENCE_CONTROLLER;
@@ -67,10 +67,10 @@ public:
     ~TOOL_MANAGER();
 
     // Helper typedefs
-    typedef std::map<TOOL_BASE*, TOOL_STATE*> TOOL_STATE_MAP;
+    typedef std::map<TOOL_BASE*, TOOL_STATE*>  TOOL_STATE_MAP;
     typedef std::map<std::string, TOOL_STATE*> NAME_STATE_MAP;
-    typedef std::map<TOOL_ID, TOOL_STATE*> ID_STATE_MAP;
-    typedef std::list<TOOL_ID> ID_LIST;
+    typedef std::map<TOOL_ID, TOOL_STATE*>     ID_STATE_MAP;
+    typedef std::list<TOOL_ID>                 ID_LIST;
 
     /**
      * Generate a unique ID from for a tool with given name.
@@ -144,7 +144,7 @@ public:
      *               depends on the action.
      * @return False if the action was not found.
      */
-    template<typename T, std::enable_if_t<!std::is_convertible_v<T*, COMMIT*>>* = nullptr>
+    template <typename T, std::enable_if_t<!std::is_convertible_v<T*, COMMIT*>>* = nullptr>
     bool RunAction( const std::string& aActionName, T aParam )
     {
         // Use a cast to ensure the proper type is stored inside the parameter
@@ -172,7 +172,7 @@ public:
      *               depends on the action.
      * @return True if the action was handled immediately.
      */
-    template<typename T, std::enable_if_t<!std::is_convertible_v<T, COMMIT*>>* = nullptr>
+    template <typename T, std::enable_if_t<!std::is_convertible_v<T, COMMIT*>>* = nullptr>
     bool RunAction( const TOOL_ACTION& aAction, T aParam )
     {
         // Use a cast to ensure the proper type is stored inside the parameter
@@ -192,7 +192,7 @@ public:
      * @param aParam
      * @return True if the action was handled immediately
      */
-    template<typename T>
+    template <typename T>
     bool RunSynchronousAction( const TOOL_ACTION& aAction, COMMIT* aCommit, T aParam )
     {
         // Use a cast to ensure the proper type is stored inside the parameter
@@ -230,7 +230,7 @@ public:
      *               depends on the action.
      * @return False if the action was not found.
      */
-    template<typename T>
+    template <typename T>
     bool PostAction( const std::string& aActionName, T aParam )
     {
         // Use a cast to ensure the proper type is stored inside the parameter
@@ -258,7 +258,7 @@ public:
      *               depends on the action.  The parameter is not allowed to be a COMMIT as we have
      *               no way of guaranteeing the lifetime of the COMMIT object.
      */
-    template<typename T, std::enable_if_t<!std::is_convertible_v<T, COMMIT*>>* = nullptr>
+    template <typename T, std::enable_if_t<!std::is_convertible_v<T, COMMIT*>>* = nullptr>
     bool PostAction( const TOOL_ACTION& aAction, T aParam )
     {
         // Use a cast to ensure the proper type is stored inside the parameter
@@ -323,7 +323,7 @@ public:
     /**
      * Return the tool of given type or nullptr if there is no such tool registered.
      */
-    template<typename T>
+    template <typename T>
     T* GetTool()
     {
         std::map<const char*, TOOL_BASE*>::iterator tool = m_toolTypes.find( typeid( T ).name() );
@@ -348,7 +348,7 @@ public:
     /**
      * Return true if a tool with given id is active (executing)
      */
-     bool IsToolActive( TOOL_ID aId ) const;
+    bool IsToolActive( TOOL_ID aId ) const;
 
 
     /**
@@ -384,9 +384,8 @@ public:
      *
      * These are made available to the tool. Called by the parent frame when it is set up.
      */
-    void SetEnvironment( EDA_ITEM* aModel, KIGFX::VIEW* aView,
-                         KIGFX::VIEW_CONTROLS* aViewControls, APP_SETTINGS_BASE* aSettings,
-                         TOOLS_HOLDER* aFrame );
+    void SetEnvironment( EDA_ITEM* aModel, KIGFX::VIEW* aView, KIGFX::VIEW_CONTROLS* aViewControls,
+                         APP_SETTINGS_BASE* aSettings, TOOLS_HOLDER* aFrame );
 
     /*
      * Accessors for the environment objects (view, model, etc.)
@@ -411,10 +410,7 @@ public:
      *
      * @return Id of the currently used tool.
      */
-    inline int GetCurrentToolId() const
-    {
-        return m_activeTools.empty() ? -1 : m_activeTools.front();
-    }
+    inline int GetCurrentToolId() const { return m_activeTools.empty() ? -1 : m_activeTools.front(); }
 
     /**
      * Return the tool that is on the top of the active tools stack (was invoked the most
@@ -422,10 +418,7 @@ public:
      *
      * @return Pointer to the currently used tool.
      */
-    inline TOOL_BASE* GetCurrentTool() const
-    {
-        return FindTool( GetCurrentToolId() );
-    }
+    inline TOOL_BASE* GetCurrentTool() const { return FindTool( GetCurrentToolId() ); }
 
     /**
      * Return the #TOOL_STATE object representing the state of the active tool. If there are no
@@ -455,8 +448,7 @@ public:
      * The events that cause a given handler method in the tool to be called. Called by
      * TOOL_INTERACTIVE::Go(). May be called from a coroutine context.
      */
-    void ScheduleNextState( TOOL_BASE* aTool, TOOL_STATE_FUNC& aHandler,
-                            const TOOL_EVENT_LIST& aConditions );
+    void ScheduleNextState( TOOL_BASE* aTool, TOOL_STATE_FUNC& aHandler, const TOOL_EVENT_LIST& aConditions );
 
     /**
      * Clear the state transition map for a tool.
@@ -501,10 +493,7 @@ public:
     /**
      * True while processing a context menu.
      */
-    bool IsContextMenuActive() const
-    {
-        return m_menuActive;
-    }
+    bool IsContextMenuActive() const { return m_menuActive; }
 
     /**
      * Disable mouse warping after the current context menu is closed.
@@ -512,10 +501,7 @@ public:
      * This must be called before invoking each context menu.  It's a good idea to call this
      * from non-modal dialogs (e.g. DRC window).
      */
-    void VetoContextMenuMouseWarp()
-    {
-        m_warpMouseAfterContextMenu = false;
-    }
+    void VetoContextMenuMouseWarp() { m_warpMouseAfterContextMenu = false; }
 
     /**
      * Normally we warp the mouse after the context menu action runs.  This works fine for
@@ -549,10 +535,7 @@ public:
     /// The controller of the key sequences, or null while none has been started (always, with the stock profile).
     KEY_SEQUENCE_CONTROLLER* GetKeySequenceController() const { return m_keySequence.get(); }
 
-    VECTOR2D GetMenuCursorPos() const
-    {
-        return m_menuCursor;
-    }
+    VECTOR2D GetMenuCursorPos() const { return m_menuCursor; }
 
 private:
     typedef std::pair<TOOL_EVENT_LIST, TOOL_STATE_FUNC> TRANSITION;
@@ -560,10 +543,9 @@ private:
     /**
      * Helper function to actually run an action.
      */
-    bool doRunAction( const TOOL_ACTION& aAction, bool aNow, const ki::any& aParam,
-                      COMMIT* aCommit, bool aFromAPI = false );
-    bool doRunAction( const std::string& aActionName, bool aNow, const ki::any& aParam,
-                      COMMIT* aCommit );
+    bool doRunAction( const TOOL_ACTION& aAction, bool aNow, const ki::any& aParam, COMMIT* aCommit,
+                      bool aFromAPI = false );
+    bool doRunAction( const std::string& aActionName, bool aNow, const ki::any& aParam, COMMIT* aCommit );
 
     /**
      * Pass an event at first to the active tools, then to all others.
@@ -612,10 +594,7 @@ private:
      * @param aTool is the tool to be checked.
      * @return true if the tool is in the registered tools list, false otherwise.
      */
-    bool isRegistered( TOOL_BASE* aTool ) const
-    {
-        return m_toolState.count( aTool ) > 0;
-    }
+    bool isRegistered( TOOL_BASE* aTool ) const { return m_toolState.count( aTool ) > 0; }
 
     /**
      * Return information about a tool activation status.

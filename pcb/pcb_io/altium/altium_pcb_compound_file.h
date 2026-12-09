@@ -29,7 +29,10 @@
 class ALTIUM_PCB_COMPOUND_FILE : public ALTIUM_COMPOUND_FILE
 {
 public:
-    ALTIUM_PCB_COMPOUND_FILE() : ALTIUM_COMPOUND_FILE() {}
+    ALTIUM_PCB_COMPOUND_FILE() :
+            ALTIUM_COMPOUND_FILE()
+    {
+    }
 
     ALTIUM_PCB_COMPOUND_FILE( const wxString& aFilePath );
     ALTIUM_PCB_COMPOUND_FILE( const void* aBuffer, size_t aLen );
@@ -42,8 +45,8 @@ public:
     const std::pair<AMODEL, std::vector<char>>* GetLibModel( const wxString& aModelID ) const;
 
     bool CacheLibModels();
-private:
 
+private:
     void cacheLibFootprintNames();
 
     CASE_INSENSITIVE_MAP<const CFB::COMPOUND_FILE_ENTRY*>      m_libFootprintNameCache;

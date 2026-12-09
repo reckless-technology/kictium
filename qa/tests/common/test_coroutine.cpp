@@ -54,10 +54,7 @@ struct COROUTINE_TEST_EVENT
         return m_type == aOther.m_type && m_value == aOther.m_value;
     }
 
-    bool operator!=( const COROUTINE_TEST_EVENT& aOther ) const
-    {
-        return !operator==( aOther );
-    }
+    bool operator!=( const COROUTINE_TEST_EVENT& aOther ) const { return !operator==( aOther ); }
 };
 
 
@@ -66,8 +63,7 @@ struct COROUTINE_TEST_EVENT
  */
 std::ostream& boost_test_print_type( std::ostream& os, const COROUTINE_TEST_EVENT& aObj )
 {
-    os << "COROUTINE_TEST_EVENT[ type: " << (int) aObj.m_type << ", value: " << aObj.m_value
-       << " ]";
+    os << "COROUTINE_TEST_EVENT[ type: " << (int) aObj.m_type << ", value: " << aObj.m_value << " ]";
     return os;
 }
 
@@ -88,8 +84,9 @@ public:
 
     using EVT_HANDLER = std::function<void( const COROUTINE_TEST_EVENT& )>;
 
-    COROUTINE_INCREMENTING_HARNESS( EVT_HANDLER aHandler, int aCount )
-            : m_handler( aHandler ), m_count( aCount )
+    COROUTINE_INCREMENTING_HARNESS( EVT_HANDLER aHandler, int aCount ) :
+            m_handler( aHandler ),
+            m_count( aCount )
     {
     }
 
@@ -108,8 +105,7 @@ public:
 
     void Run()
     {
-        m_cofunc =
-                std::make_unique<TEST_COROUTINE>( this, &COROUTINE_INCREMENTING_HARNESS::CountTo );
+        m_cofunc = std::make_unique<TEST_COROUTINE>( this, &COROUTINE_INCREMENTING_HARNESS::CountTo );
         m_handler( { COROUTINE_TEST_EVENT::TYPE::CALL, m_count } );
         m_cofunc->Call( m_count );
 
@@ -145,18 +141,16 @@ BOOST_AUTO_TEST_CASE( Increment )
     const int count = 2;
 
     const std::vector<COROUTINE_TEST_EVENT> exp_events = {
-        { COROUTINE_TEST_EVENT::TYPE::CALL, count },
-        { COROUTINE_TEST_EVENT::TYPE::START, 0 },
-        { COROUTINE_TEST_EVENT::TYPE::YIELD, 1 },
-        { COROUTINE_TEST_EVENT::TYPE::RETURNED, 1 },
-        { COROUTINE_TEST_EVENT::TYPE::YIELD, 2 },
-        { COROUTINE_TEST_EVENT::TYPE::RETURNED, 2 },
+        { COROUTINE_TEST_EVENT::TYPE::CALL, count }, { COROUTINE_TEST_EVENT::TYPE::START, 0 },
+        { COROUTINE_TEST_EVENT::TYPE::YIELD, 1 },    { COROUTINE_TEST_EVENT::TYPE::RETURNED, 1 },
+        { COROUTINE_TEST_EVENT::TYPE::YIELD, 2 },    { COROUTINE_TEST_EVENT::TYPE::RETURNED, 2 },
         { COROUTINE_TEST_EVENT::TYPE::END, 2 },
     };
 
     std::vector<COROUTINE_TEST_EVENT> received_events;
 
-    auto handler = [&]( const COROUTINE_TEST_EVENT& aEvent ) {
+    auto handler = [&]( const COROUTINE_TEST_EVENT& aEvent )
+    {
         received_events.push_back( aEvent );
     };
 
@@ -164,8 +158,8 @@ BOOST_AUTO_TEST_CASE( Increment )
 
     harness.Run();
 
-    BOOST_CHECK_EQUAL_COLLECTIONS(
-            received_events.begin(), received_events.end(), exp_events.begin(), exp_events.end() );
+    BOOST_CHECK_EQUAL_COLLECTIONS( received_events.begin(), received_events.end(), exp_events.begin(),
+                                   exp_events.end() );
 }
 
 BOOST_AUTO_TEST_SUITE_END()

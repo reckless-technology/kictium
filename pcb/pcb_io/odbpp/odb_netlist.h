@@ -37,10 +37,10 @@ struct ODB_NET_RECORD
     */
     enum class SIDE
     {
-        TOP,    ///< T
-        DOWN,   ///< D (i.e. bottom)
-        BOTH,   ///< B
-        INNER,  ///< I
+        TOP,   ///< T
+        DOWN,  ///< D (i.e. bottom)
+        BOTH,  ///< B
+        INNER, ///< I
     };
 
     bool        smd;
@@ -75,7 +75,11 @@ struct ODB_FORMAT;
 class ODB_NET_LIST
 {
 public:
-    ODB_NET_LIST( BOARD* aBoard, PCB_IO_ODBPP* aPlugin ) : m_board( aBoard ), m_plugin( aPlugin ) {}
+    ODB_NET_LIST( BOARD* aBoard, PCB_IO_ODBPP* aPlugin ) :
+            m_board( aBoard ),
+            m_plugin( aPlugin )
+    {
+    }
 
     virtual ~ODB_NET_LIST() {}
 
@@ -87,7 +91,6 @@ private:
 
     void InitNetPoints( std::map<size_t, std::vector<ODB_NET_RECORD>>& aRecords );
     /// Writes a list of records to the given output stream
-    void WriteNetPointRecords( std::map<size_t, std::vector<ODB_NET_RECORD>>& aRecords,
-                               std::ostream&                                  aStream,
-                               const ODB_FORMAT&                              aFormat );
+    void WriteNetPointRecords( std::map<size_t, std::vector<ODB_NET_RECORD>>& aRecords, std::ostream& aStream,
+                               const ODB_FORMAT& aFormat );
 };

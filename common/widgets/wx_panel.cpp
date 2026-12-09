@@ -21,8 +21,8 @@
 #include <wx/dcclient.h>
 #include <wx/settings.h>
 
-WX_PANEL::WX_PANEL( wxWindow* parent, wxWindowID id, const wxPoint& pos, const wxSize& size,
-                    long style, const wxString& name ) :
+WX_PANEL::WX_PANEL( wxWindow* parent, wxWindowID id, const wxPoint& pos, const wxSize& size, long style,
+                    const wxString& name ) :
         wxPanel( parent, id, pos, size, style, name ),
         m_leftBorder( false ),
         m_rightBorder( false ),
@@ -36,7 +36,7 @@ WX_PANEL::WX_PANEL( wxWindow* parent, wxWindowID id, const wxPoint& pos, const w
 
 WX_PANEL::~WX_PANEL()
 {
-	this->Disconnect( wxEVT_PAINT, wxPaintEventHandler( WX_PANEL::OnPaint ) );
+    this->Disconnect( wxEVT_PAINT, wxPaintEventHandler( WX_PANEL::OnPaint ) );
 }
 
 
@@ -68,5 +68,3 @@ void WX_PANEL::OnPaint( wxPaintEvent& event [[maybe_unused]] )
     if( m_bottomBorder )
         dc.DrawLine( rect.GetLeft(), rect.GetBottom(), rect.GetRight(), rect.GetBottom() );
 }
-
-

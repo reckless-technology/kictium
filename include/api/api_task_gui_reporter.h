@@ -29,10 +29,10 @@
 class API_TASK_GUI_PROGRESS_REPORTER : public WX_PROGRESS_REPORTER
 {
 public:
-    API_TASK_GUI_PROGRESS_REPORTER( wxWindow* aParent, const wxString& aTitle, int aNumPhases,
-                                    int aCanAbort ) :
+    API_TASK_GUI_PROGRESS_REPORTER( wxWindow* aParent, const wxString& aTitle, int aNumPhases, int aCanAbort ) :
             WX_PROGRESS_REPORTER( aParent, aTitle, aNumPhases, aCanAbort )
-    {}
+    {
+    }
 
     bool updateUI() override;
 };

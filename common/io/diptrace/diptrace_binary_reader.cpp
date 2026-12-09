@@ -129,9 +129,7 @@ int BINARY_READER::ReadInt3()
         ThrowEOFError( 3 );
 
     const uint8_t* p = &m_data[m_offset];
-    int raw = ( static_cast<int>( p[0] ) << 16 )
-            | ( static_cast<int>( p[1] ) << 8 )
-            | ( static_cast<int>( p[2] ) );
+    int raw = ( static_cast<int>( p[0] ) << 16 ) | ( static_cast<int>( p[1] ) << 8 ) | ( static_cast<int>( p[2] ) );
     m_offset += 3;
     return raw - INT3_BIAS;
 }
@@ -143,10 +141,8 @@ int BINARY_READER::ReadInt4()
         ThrowEOFError( 4 );
 
     const uint8_t* p = &m_data[m_offset];
-    unsigned int raw = ( static_cast<unsigned int>( p[0] ) << 24 )
-                     | ( static_cast<unsigned int>( p[1] ) << 16 )
-                     | ( static_cast<unsigned int>( p[2] ) << 8 )
-                     | ( static_cast<unsigned int>( p[3] ) );
+    unsigned int   raw = ( static_cast<unsigned int>( p[0] ) << 24 ) | ( static_cast<unsigned int>( p[1] ) << 16 )
+                         | ( static_cast<unsigned int>( p[2] ) << 8 ) | ( static_cast<unsigned int>( p[3] ) );
     m_offset += 4;
 
     // Subtract in int64 so a raw value with the high bit set (>= 2^31) cannot overflow the
@@ -160,8 +156,7 @@ wxString BINARY_READER::ReadString()
     if( m_stringEncoding == STRING_ENCODING::UTF16_BE )
         return ReadStringUTF16();
 
-    if( m_stringEncoding == STRING_ENCODING::LEGACY_ASCII
-        || m_version <= LEGACY_STRING_VERSION )
+    if( m_stringEncoding == STRING_ENCODING::LEGACY_ASCII || m_version <= LEGACY_STRING_VERSION )
     {
         return ReadStringASCII();
     }
@@ -197,14 +192,11 @@ int BINARY_READER::PeekInt3() const
     if( m_offset + 3 > m_data.size() )
     {
         THROW_IO_ERRORF( _( "Unexpected end of file at offset 0x%06zX: need 3 bytes for int3, have %zu remaining." ),
-                         m_offset,
-                         m_data.size() - m_offset );
+                         m_offset, m_data.size() - m_offset );
     }
 
     const uint8_t* p = &m_data[m_offset];
-    int raw = ( static_cast<int>( p[0] ) << 16 )
-            | ( static_cast<int>( p[1] ) << 8 )
-            | ( static_cast<int>( p[2] ) );
+    int raw = ( static_cast<int>( p[0] ) << 16 ) | ( static_cast<int>( p[1] ) << 8 ) | ( static_cast<int>( p[2] ) );
     return raw - INT3_BIAS;
 }
 
@@ -214,15 +206,12 @@ int BINARY_READER::PeekInt4() const
     if( m_offset + 4 > m_data.size() )
     {
         THROW_IO_ERRORF( _( "Unexpected end of file at offset 0x%06zX: need 4 bytes for int4, have %zu remaining." ),
-                         m_offset,
-                         m_data.size() - m_offset );
+                         m_offset, m_data.size() - m_offset );
     }
 
     const uint8_t* p = &m_data[m_offset];
-    unsigned int raw = ( static_cast<unsigned int>( p[0] ) << 24 )
-                     | ( static_cast<unsigned int>( p[1] ) << 16 )
-                     | ( static_cast<unsigned int>( p[2] ) << 8 )
-                     | ( static_cast<unsigned int>( p[3] ) );
+    unsigned int   raw = ( static_cast<unsigned int>( p[0] ) << 24 ) | ( static_cast<unsigned int>( p[1] ) << 16 )
+                         | ( static_cast<unsigned int>( p[2] ) << 8 ) | ( static_cast<unsigned int>( p[3] ) );
 
     // Subtract in int64 so a raw value with the high bit set cannot overflow the intermediate int.
     return static_cast<int>( static_cast<int64_t>( raw ) - INT4_BIAS );
@@ -256,8 +245,7 @@ double BINARY_READER::DipTraceToMM( int aDipTraceCoord )
 // --- Search helpers ---------------------------------------------------------
 
 
-size_t BINARY_READER::FindPattern( const uint8_t* aPattern, size_t aPatternLen,
-                                   size_t aStart, size_t aEnd ) const
+size_t BINARY_READER::FindPattern( const uint8_t* aPattern, size_t aPatternLen, size_t aStart, size_t aEnd ) const
 {
     if( aEnd == 0 || aEnd > m_data.size() )
         aEnd = m_data.size();
@@ -265,10 +253,7 @@ size_t BINARY_READER::FindPattern( const uint8_t* aPattern, size_t aPatternLen,
     if( aStart >= aEnd || aPatternLen == 0 || aPatternLen > ( aEnd - aStart ) )
         return std::string::npos;
 
-    auto it = std::search( m_data.begin() + aStart,
-                           m_data.begin() + aEnd,
-                           aPattern,
-                           aPattern + aPatternLen );
+    auto it = std::search( m_data.begin() + aStart, m_data.begin() + aEnd, aPattern, aPattern + aPatternLen );
 
     if( it == m_data.begin() + aEnd )
         return std::string::npos;
@@ -288,13 +273,13 @@ size_t BINARY_READER::FindString( const wxString& aStr, size_t aStart, size_t aE
 
     // wxMBConvUTF16BE::FromWChar includes a BOM; we must skip it.
     // We encode manually: each wxChar becomes 2 bytes in UTF-16-BE.
-    size_t charCount = aStr.length();
+    size_t               charCount = aStr.length();
     std::vector<uint8_t> encoded( charCount * 2 );
 
     for( size_t i = 0; i < charCount; i++ )
     {
         wxChar ch = aStr[i];
-        encoded[i * 2]     = static_cast<uint8_t>( ( ch >> 8 ) & 0xFF );
+        encoded[i * 2] = static_cast<uint8_t>( ( ch >> 8 ) & 0xFF );
         encoded[i * 2 + 1] = static_cast<uint8_t>( ch & 0xFF );
     }
 
@@ -320,8 +305,7 @@ bool BINARY_READER::TryReadString( wxString& aResult )
     if( m_stringEncoding == STRING_ENCODING::UTF16_BE )
         return TryReadStringUTF16( aResult );
 
-    if( m_stringEncoding == STRING_ENCODING::LEGACY_ASCII
-        || m_version <= LEGACY_STRING_VERSION )
+    if( m_stringEncoding == STRING_ENCODING::LEGACY_ASCII || m_version <= LEGACY_STRING_VERSION )
     {
         return TryReadStringASCII( aResult );
     }
@@ -367,7 +351,7 @@ wxString BINARY_READER::ReadStringUTF16()
         ThrowEOFError( 2 );
 
     const uint8_t* p = &m_data[m_offset];
-    int charCount = ( static_cast<int>( p[0] ) << 8 ) | static_cast<int>( p[1] );
+    int            charCount = ( static_cast<int>( p[0] ) << 8 ) | static_cast<int>( p[1] );
     m_offset += 2;
 
     if( charCount == 0 )
@@ -383,8 +367,7 @@ wxString BINARY_READER::ReadStringUTF16()
 
     // wxMBConvUTF16BE converts from a big-endian byte stream.
     wxMBConvUTF16BE conv;
-    wxString result = wxString( reinterpret_cast<const char*>( &m_data[m_offset] ),
-                                conv, byteCount );
+    wxString        result = wxString( reinterpret_cast<const char*>( &m_data[m_offset] ), conv, byteCount );
 
     m_offset += byteCount;
     return result;
@@ -406,8 +389,7 @@ wxString BINARY_READER::ReadStringASCII()
     if( m_offset + count > m_data.size() )
         ThrowEOFError( count );
 
-    wxString result = wxString::From8BitData(
-            reinterpret_cast<const char*>( &m_data[m_offset] ), count );
+    wxString result = wxString::From8BitData( reinterpret_cast<const char*>( &m_data[m_offset] ), count );
     m_offset += count;
     return result;
 }
@@ -421,7 +403,7 @@ bool BINARY_READER::TryReadStringUTF16( wxString& aResult )
         return false;
 
     const uint8_t* p = &m_data[m_offset];
-    int charCount = ( static_cast<int>( p[0] ) << 8 ) | static_cast<int>( p[1] );
+    int            charCount = ( static_cast<int>( p[0] ) << 8 ) | static_cast<int>( p[1] );
     m_offset += 2;
 
     if( charCount == 0 )
@@ -445,8 +427,7 @@ bool BINARY_READER::TryReadStringUTF16( wxString& aResult )
     }
 
     wxMBConvUTF16BE conv;
-    wxString candidate = wxString( reinterpret_cast<const char*>( &m_data[m_offset] ),
-                                   conv, byteCount );
+    wxString        candidate = wxString( reinterpret_cast<const char*>( &m_data[m_offset] ), conv, byteCount );
 
     if( !IsPrintableString( candidate ) )
     {
@@ -468,9 +449,8 @@ bool BINARY_READER::TryReadStringASCII( wxString& aResult )
         return false;
 
     const uint8_t* p = &m_data[m_offset];
-    int byteCount = ( static_cast<int>( p[0] ) << 16 )
-                  | ( static_cast<int>( p[1] ) << 8 )
-                  | ( static_cast<int>( p[2] ) );
+    int            byteCount =
+            ( static_cast<int>( p[0] ) << 16 ) | ( static_cast<int>( p[1] ) << 8 ) | ( static_cast<int>( p[2] ) );
     byteCount -= INT3_BIAS;
     m_offset += 3;
 
@@ -494,8 +474,7 @@ bool BINARY_READER::TryReadStringASCII( wxString& aResult )
         return false;
     }
 
-    wxString candidate = wxString::From8BitData(
-            reinterpret_cast<const char*>( &m_data[m_offset] ), count );
+    wxString candidate = wxString::From8BitData( reinterpret_cast<const char*>( &m_data[m_offset] ), count );
 
     if( !IsPrintableString( candidate ) )
     {
@@ -530,8 +509,6 @@ void BINARY_READER::ThrowEOFError( size_t aBytesNeeded ) const
 {
     size_t remaining = ( m_offset < m_data.size() ) ? ( m_data.size() - m_offset ) : 0;
 
-    THROW_IO_ERRORF( _( "Unexpected end of file at offset 0x%06zX: need %zu bytes, have %zu remaining." ),
-                     m_offset,
-                     aBytesNeeded,
-                     remaining );
+    THROW_IO_ERRORF( _( "Unexpected end of file at offset 0x%06zX: need %zu bytes, have %zu remaining." ), m_offset,
+                     aBytesNeeded, remaining );
 }

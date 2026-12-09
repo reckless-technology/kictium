@@ -32,8 +32,7 @@ std::optional<SDB_FOOTER_ERROR> CheckSdbFooter( const std::vector<uint8_t>& aDat
                                                 const char* aGuid, size_t aGuidLen )
 {
     // Subtract rather than add so a near-SIZE_MAX offset cannot wrap past the check
-    if( aData.size() < 4 || aGuidLen > aData.size() - 4
-        || aFooterStart > aData.size() - aGuidLen - 4 )
+    if( aData.size() < 4 || aGuidLen > aData.size() - 4 || aFooterStart > aData.size() - aGuidLen - 4 )
     {
         return SDB_FOOTER_ERROR{ aData.size(), "PADS binary file too small for the footer" };
     }
@@ -51,8 +50,7 @@ std::optional<SDB_FOOTER_ERROR> CheckSdbFooter( const std::vector<uint8_t>& aDat
 }
 
 
-void ValidateSdbFooter( const std::vector<uint8_t>& aData, size_t aFooterStart, const char* aGuid,
-                        size_t aGuidLen )
+void ValidateSdbFooter( const std::vector<uint8_t>& aData, size_t aFooterStart, const char* aGuid, size_t aGuidLen )
 {
     if( std::optional<SDB_FOOTER_ERROR> error = CheckSdbFooter( aData, aFooterStart, aGuid, aGuidLen ) )
         THROW_IO_ERROR( error->detail );

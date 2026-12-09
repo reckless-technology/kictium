@@ -32,9 +32,8 @@
 class KICOMMON_API WX_HTML_REPORT_BOX : public HTML_WINDOW, public REPORTER
 {
 public:
-    WX_HTML_REPORT_BOX( wxWindow* parent, wxWindowID id = wxID_ANY,
-                        const wxPoint& pos = wxDefaultPosition,
-                        const wxSize& size = wxSize( 500,300 ), long style = wxTAB_TRAVERSAL );
+    WX_HTML_REPORT_BOX( wxWindow* parent, wxWindowID id = wxID_ANY, const wxPoint& pos = wxDefaultPosition,
+                        const wxSize& size = wxSize( 500, 300 ), long style = wxTAB_TRAVERSAL );
 
     ~WX_HTML_REPORT_BOX();
 
@@ -43,7 +42,7 @@ public:
 
     bool HasMessage() const override { return !m_messages.empty(); }
 
-    void SetUnits( EDA_UNITS aUnits ) { m_units = aUnits; }
+    void      SetUnits( EDA_UNITS aUnits ) { m_units = aUnits; }
     EDA_UNITS GetUnits() const override { return m_units; }
 
     /**
@@ -66,17 +65,17 @@ public:
     void Clear() override;
 
 private:
-    void onThemeChanged( wxSysColourChangedEvent &aEvent );
+    void onThemeChanged( wxSysColourChangedEvent& aEvent );
 
     wxString generateHtml( const wxString& aLine );
     wxString generateHtml( const KI_ERROR& aError );
 
 private:
-    EDA_UNITS             m_units;
+    EDA_UNITS m_units;
 
     /// Indicates messages should be flushed as they are added.  Required for progress-related
     /// reports, but can be very slow for larger reports.
-    bool                  m_immediateMode;
+    bool m_immediateMode;
 
     /// copy of the report, stored for filtering.
     std::vector<KI_ERROR> m_messages;

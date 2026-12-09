@@ -28,8 +28,7 @@ class DRC_RE_ROUTING_DIFF_PAIR_CONSTRAINT_DATA : public DRC_RE_BASE_CONSTRAINT_D
 public:
     DRC_RE_ROUTING_DIFF_PAIR_CONSTRAINT_DATA() = default;
 
-    explicit DRC_RE_ROUTING_DIFF_PAIR_CONSTRAINT_DATA(
-            const DRC_RE_BASE_CONSTRAINT_DATA& aBaseData ) :
+    explicit DRC_RE_ROUTING_DIFF_PAIR_CONSTRAINT_DATA( const DRC_RE_BASE_CONSTRAINT_DATA& aBaseData ) :
             DRC_RE_BASE_CONSTRAINT_DATA( aBaseData )
     {
     }
@@ -110,7 +109,8 @@ public:
         return result;
     }
 
-    std::vector<wxString> GetConstraintClauses( const RULE_GENERATION_CONTEXT& aContext [[maybe_unused]] ) const override
+    std::vector<wxString> GetConstraintClauses( const RULE_GENERATION_CONTEXT& aContext
+                                                [[maybe_unused]] ) const override
     {
         auto formatDistance = []( double aValue )
         {
@@ -170,8 +170,7 @@ public:
 
     void CopyFrom( const ICopyable& aSource ) override
     {
-        const auto& source =
-                dynamic_cast<const DRC_RE_ROUTING_DIFF_PAIR_CONSTRAINT_DATA&>( aSource );
+        const auto& source = dynamic_cast<const DRC_RE_ROUTING_DIFF_PAIR_CONSTRAINT_DATA&>( aSource );
 
         DRC_RE_BASE_CONSTRAINT_DATA::CopyFrom( source );
 

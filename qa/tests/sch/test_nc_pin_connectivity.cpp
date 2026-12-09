@@ -41,7 +41,7 @@ struct NC_PIN_CONNECTIVITY_FIXTURE
         m_schematic->Reset();
         SCH_SHEET* defaultSheet = m_schematic->GetTopLevelSheet( 0 );
 
-        SCH_SHEET* root = new SCH_SHEET( m_schematic.get() );
+        SCH_SHEET*  root = new SCH_SHEET( m_schematic.get() );
         SCH_SCREEN* screen = new SCH_SCREEN( m_schematic.get() );
         root->SetScreen( screen );
 
@@ -56,13 +56,13 @@ struct NC_PIN_CONNECTIVITY_FIXTURE
 
 BOOST_FIXTURE_TEST_CASE( StackedNCPins, NC_PIN_CONNECTIVITY_FIXTURE )
 {
-    SCH_SCREEN* screen = m_schematic->RootScreen();
+    SCH_SCREEN*    screen = m_schematic->RootScreen();
     SCH_SHEET_PATH path;
     path.push_back( &m_schematic->Root() );
 
     // Create first symbol with NC pin
     LIB_SYMBOL* libSym1 = new LIB_SYMBOL( "sym1", nullptr );
-    SCH_PIN* libPin1 = new SCH_PIN( libSym1 );
+    SCH_PIN*    libPin1 = new SCH_PIN( libSym1 );
     libPin1->SetNumber( "1" );
     libPin1->SetType( ELECTRICAL_PINTYPE::PT_NC );
     libPin1->SetPosition( VECTOR2I( 0, 0 ) );
@@ -74,7 +74,7 @@ BOOST_FIXTURE_TEST_CASE( StackedNCPins, NC_PIN_CONNECTIVITY_FIXTURE )
 
     // Create second symbol with NC pin at same position
     LIB_SYMBOL* libSym2 = new LIB_SYMBOL( "sym2", nullptr );
-    SCH_PIN* libPin2 = new SCH_PIN( libSym2 );
+    SCH_PIN*    libPin2 = new SCH_PIN( libSym2 );
     libPin2->SetNumber( "1" );
     libPin2->SetType( ELECTRICAL_PINTYPE::PT_NC );
     libPin2->SetPosition( VECTOR2I( 0, 0 ) );
@@ -116,7 +116,8 @@ BOOST_FIXTURE_TEST_CASE( StackedNCPins, NC_PIN_CONNECTIVITY_FIXTURE )
 
     if( conn1 && conn2 )
     {
-        BOOST_CHECK_MESSAGE( conn1->SubgraphCode() != conn2->SubgraphCode(), "Stacked NC pins should be in different subgraphs" );
+        BOOST_CHECK_MESSAGE( conn1->SubgraphCode() != conn2->SubgraphCode(),
+                             "Stacked NC pins should be in different subgraphs" );
     }
 
     delete libSym1;
@@ -125,13 +126,13 @@ BOOST_FIXTURE_TEST_CASE( StackedNCPins, NC_PIN_CONNECTIVITY_FIXTURE )
 
 BOOST_FIXTURE_TEST_CASE( NCPinStackedWithNormalPin, NC_PIN_CONNECTIVITY_FIXTURE )
 {
-    SCH_SCREEN* screen = m_schematic->RootScreen();
+    SCH_SCREEN*    screen = m_schematic->RootScreen();
     SCH_SHEET_PATH path;
     path.push_back( &m_schematic->Root() );
 
     // Create NC pin
     LIB_SYMBOL* libSym1 = new LIB_SYMBOL( "sym1", nullptr );
-    SCH_PIN* libPin1 = new SCH_PIN( libSym1 );
+    SCH_PIN*    libPin1 = new SCH_PIN( libSym1 );
     libPin1->SetNumber( "1" );
     libPin1->SetType( ELECTRICAL_PINTYPE::PT_NC );
     libPin1->SetPosition( VECTOR2I( 0, 0 ) );
@@ -143,7 +144,7 @@ BOOST_FIXTURE_TEST_CASE( NCPinStackedWithNormalPin, NC_PIN_CONNECTIVITY_FIXTURE 
 
     // Create normal pin at same position
     LIB_SYMBOL* libSym2 = new LIB_SYMBOL( "sym2", nullptr );
-    SCH_PIN* libPin2 = new SCH_PIN( libSym2 );
+    SCH_PIN*    libPin2 = new SCH_PIN( libSym2 );
     libPin2->SetNumber( "1" );
     libPin2->SetType( ELECTRICAL_PINTYPE::PT_PASSIVE );
     libPin2->SetPosition( VECTOR2I( 0, 0 ) );
@@ -171,7 +172,8 @@ BOOST_FIXTURE_TEST_CASE( NCPinStackedWithNormalPin, NC_PIN_CONNECTIVITY_FIXTURE 
 
     if( conn1 && conn2 )
     {
-        BOOST_CHECK_MESSAGE( conn1->SubgraphCode() != conn2->SubgraphCode(), "NC pin should not connect to normal pin" );
+        BOOST_CHECK_MESSAGE( conn1->SubgraphCode() != conn2->SubgraphCode(),
+                             "NC pin should not connect to normal pin" );
     }
 
     delete libSym1;
@@ -180,7 +182,7 @@ BOOST_FIXTURE_TEST_CASE( NCPinStackedWithNormalPin, NC_PIN_CONNECTIVITY_FIXTURE 
 
 BOOST_FIXTURE_TEST_CASE( StackedNCPinsOnSameSymbol, NC_PIN_CONNECTIVITY_FIXTURE )
 {
-    SCH_SCREEN* screen = m_schematic->RootScreen();
+    SCH_SCREEN*    screen = m_schematic->RootScreen();
     SCH_SHEET_PATH path;
     path.push_back( &m_schematic->Root() );
 
@@ -211,8 +213,8 @@ BOOST_FIXTURE_TEST_CASE( StackedNCPinsOnSameSymbol, NC_PIN_CONNECTIVITY_FIXTURE 
 
     // Check connectivity
     std::vector<SCH_PIN*> pins = sym1->GetPins( &path );
-    SCH_PIN* pin1 = pins[0];
-    SCH_PIN* pin2 = pins[1];
+    SCH_PIN*              pin1 = pins[0];
+    SCH_PIN*              pin2 = pins[1];
 
     SCH_CONNECTION* conn1 = pin1->Connection( &path );
     SCH_CONNECTION* conn2 = pin2->Connection( &path );
@@ -222,7 +224,8 @@ BOOST_FIXTURE_TEST_CASE( StackedNCPinsOnSameSymbol, NC_PIN_CONNECTIVITY_FIXTURE 
 
     if( conn1 && conn2 )
     {
-        BOOST_CHECK_MESSAGE( conn1->SubgraphCode() != conn2->SubgraphCode(), "Stacked NC pins on same symbol should not be connected" );
+        BOOST_CHECK_MESSAGE( conn1->SubgraphCode() != conn2->SubgraphCode(),
+                             "Stacked NC pins on same symbol should not be connected" );
     }
 
     delete libSym1;
@@ -230,13 +233,13 @@ BOOST_FIXTURE_TEST_CASE( StackedNCPinsOnSameSymbol, NC_PIN_CONNECTIVITY_FIXTURE 
 
 BOOST_FIXTURE_TEST_CASE( StackedNCPinsERC, NC_PIN_CONNECTIVITY_FIXTURE )
 {
-    SCH_SCREEN* screen = m_schematic->RootScreen();
+    SCH_SCREEN*    screen = m_schematic->RootScreen();
     SCH_SHEET_PATH path;
     path.push_back( &m_schematic->Root() );
 
     // Create first symbol with NC pin
     LIB_SYMBOL* libSym1 = new LIB_SYMBOL( "sym1", nullptr );
-    SCH_PIN* libPin1 = new SCH_PIN( libSym1 );
+    SCH_PIN*    libPin1 = new SCH_PIN( libSym1 );
     libPin1->SetNumber( "1" );
     libPin1->SetType( ELECTRICAL_PINTYPE::PT_NC );
     libPin1->SetPosition( VECTOR2I( 0, 0 ) );
@@ -248,7 +251,7 @@ BOOST_FIXTURE_TEST_CASE( StackedNCPinsERC, NC_PIN_CONNECTIVITY_FIXTURE )
 
     // Create second symbol with NC pin at same position
     LIB_SYMBOL* libSym2 = new LIB_SYMBOL( "sym2", nullptr );
-    SCH_PIN* libPin2 = new SCH_PIN( libSym2 );
+    SCH_PIN*    libPin2 = new SCH_PIN( libSym2 );
     libPin2->SetNumber( "1" );
     libPin2->SetType( ELECTRICAL_PINTYPE::PT_NC );
     libPin2->SetPosition( VECTOR2I( 0, 0 ) );
@@ -259,7 +262,7 @@ BOOST_FIXTURE_TEST_CASE( StackedNCPinsERC, NC_PIN_CONNECTIVITY_FIXTURE )
     screen->Append( sym2 );
 
     // Run ERC
-    ERC_SETTINGS& settings = m_schematic->ErcSettings();
+    ERC_SETTINGS&                settings = m_schematic->ErcSettings();
     SHEETLIST_ERC_ITEMS_PROVIDER errors( m_schematic.get() );
 
     // Enable all errors
@@ -282,7 +285,7 @@ BOOST_FIXTURE_TEST_CASE( StackedNCPinsERC, NC_PIN_CONNECTIVITY_FIXTURE )
 
 BOOST_FIXTURE_TEST_CASE( StackedNCPinsOnSameSymbolERC, NC_PIN_CONNECTIVITY_FIXTURE )
 {
-    SCH_SCREEN* screen = m_schematic->RootScreen();
+    SCH_SCREEN*    screen = m_schematic->RootScreen();
     SCH_SHEET_PATH path;
     path.push_back( &m_schematic->Root() );
 
@@ -306,7 +309,7 @@ BOOST_FIXTURE_TEST_CASE( StackedNCPinsOnSameSymbolERC, NC_PIN_CONNECTIVITY_FIXTU
     screen->Append( sym1 );
 
     // Run ERC
-    ERC_SETTINGS& settings = m_schematic->ErcSettings();
+    ERC_SETTINGS&                settings = m_schematic->ErcSettings();
     SHEETLIST_ERC_ITEMS_PROVIDER errors( m_schematic.get() );
 
     // Enable all errors
@@ -330,13 +333,13 @@ BOOST_FIXTURE_TEST_CASE( StackedNCPinsOnSameSymbolERC, NC_PIN_CONNECTIVITY_FIXTU
 
 BOOST_FIXTURE_TEST_CASE( NCPinStackedWithNormalPinERC, NC_PIN_CONNECTIVITY_FIXTURE )
 {
-    SCH_SCREEN* screen = m_schematic->RootScreen();
+    SCH_SCREEN*    screen = m_schematic->RootScreen();
     SCH_SHEET_PATH path;
     path.push_back( &m_schematic->Root() );
 
     // Create NC pin
     LIB_SYMBOL* libSym1 = new LIB_SYMBOL( "sym1", nullptr );
-    SCH_PIN* libPin1 = new SCH_PIN( libSym1 );
+    SCH_PIN*    libPin1 = new SCH_PIN( libSym1 );
     libPin1->SetNumber( "1" );
     libPin1->SetType( ELECTRICAL_PINTYPE::PT_NC );
     libPin1->SetPosition( VECTOR2I( 0, 0 ) );
@@ -348,7 +351,7 @@ BOOST_FIXTURE_TEST_CASE( NCPinStackedWithNormalPinERC, NC_PIN_CONNECTIVITY_FIXTU
 
     // Create normal pin at same position
     LIB_SYMBOL* libSym2 = new LIB_SYMBOL( "sym2", nullptr );
-    SCH_PIN* libPin2 = new SCH_PIN( libSym2 );
+    SCH_PIN*    libPin2 = new SCH_PIN( libSym2 );
     libPin2->SetNumber( "1" );
     libPin2->SetType( ELECTRICAL_PINTYPE::PT_PASSIVE );
     libPin2->SetPosition( VECTOR2I( 0, 0 ) );
@@ -370,7 +373,7 @@ BOOST_FIXTURE_TEST_CASE( NCPinStackedWithNormalPinERC, NC_PIN_CONNECTIVITY_FIXTU
     m_schematic->ConnectionGraph()->RunERC();
 
     ERC_TESTER tester( m_schematic.get() );
-    int ncErrors = tester.TestNoConnectPins();
+    int        ncErrors = tester.TestNoConnectPins();
 
     BOOST_CHECK_EQUAL( ncErrors, 1 );
 }
@@ -381,7 +384,7 @@ BOOST_FIXTURE_TEST_CASE( Test1243, NC_PIN_CONNECTIVITY_FIXTURE )
     KI_TEST::LoadSchematic( m_settingsManager, "test1243/test1243", m_schematic );
 
     // Run ERC
-    ERC_SETTINGS& settings = m_schematic->ErcSettings();
+    ERC_SETTINGS&                settings = m_schematic->ErcSettings();
     SHEETLIST_ERC_ITEMS_PROVIDER errors( m_schematic.get() );
 
     // Enable all errors
@@ -393,7 +396,7 @@ BOOST_FIXTURE_TEST_CASE( Test1243, NC_PIN_CONNECTIVITY_FIXTURE )
     m_schematic->ConnectionGraph()->RunERC();
 
     ERC_TESTER tester( m_schematic.get() );
-    int ncErrors = tester.TestNoConnectPins();
+    int        ncErrors = tester.TestNoConnectPins();
 
     // We expect NO errors
     BOOST_CHECK_EQUAL( ncErrors, 0 );

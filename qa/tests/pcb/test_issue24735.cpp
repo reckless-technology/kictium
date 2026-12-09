@@ -52,16 +52,14 @@ BOOST_AUTO_TEST_CASE( EmbeddedZoneHatchFollowsFootprint )
             BOX2I zoneBBox = zone->GetBoundingBox();
 
             BOOST_CHECK_MESSAGE( fp->GetBoundingBox().Intersects( zoneBBox ),
-                                 "Embedded zone of " << fp->GetReference()
-                                 << " is separated from its footprint" );
+                                 "Embedded zone of " << fp->GetReference() << " is separated from its footprint" );
 
             for( const SEG& hatch : zone->GetHatchLines() )
             {
                 checkedHatches++;
 
                 BOOST_CHECK_MESSAGE( zoneBBox.Contains( hatch.A ) && zoneBBox.Contains( hatch.B ),
-                                     "Hatch line of " << fp->GetReference()
-                                     << " lies outside the zone outline" );
+                                     "Hatch line of " << fp->GetReference() << " lies outside the zone outline" );
             }
 
             checkedZones++;

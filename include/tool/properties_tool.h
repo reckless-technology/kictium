@@ -30,8 +30,8 @@
 class PROPERTIES_TOOL : public TOOL_INTERACTIVE
 {
 public:
-    PROPERTIES_TOOL()
-        : TOOL_INTERACTIVE( "common.Properties" )
+    PROPERTIES_TOOL() :
+            TOOL_INTERACTIVE( "common.Properties" )
     {
     }
 

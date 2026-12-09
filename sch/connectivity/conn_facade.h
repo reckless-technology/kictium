@@ -57,8 +57,10 @@ public:
 private:
     friend class FACADE;
     ITEM_VIEW( std::weak_ptr<const FACADE_STATE> aState, ITEM_KEY aItem ) :
-            m_state( std::move( aState ) ), m_item( aItem )
-    {}
+            m_state( std::move( aState ) ),
+            m_item( aItem )
+    {
+    }
 
     std::weak_ptr<const FACADE_STATE> m_state;
     ITEM_KEY                          m_item;
@@ -68,7 +70,7 @@ private:
 class NET_VIEW
 {
 public:
-    NODE_ID Component() const { return m_component; }
+    NODE_ID   Component() const { return m_component; }
     KIID_PATH Instance() const;
     wxString  Name( bool aIgnoreSheet = false ) const;
     bool      IsBus() const;
@@ -85,8 +87,11 @@ private:
     friend class FACADE;
     friend struct FACADE_STATE;
     NET_VIEW( std::weak_ptr<const FACADE_STATE> aState, NODE_ID aComponent, INST_ID aInstance ) :
-            m_state( std::move( aState ) ), m_component( aComponent ), m_instance( aInstance )
-    {}
+            m_state( std::move( aState ) ),
+            m_component( aComponent ),
+            m_instance( aInstance )
+    {
+    }
 
     std::weak_ptr<const FACADE_STATE> m_state;
     NODE_ID                           m_component;
@@ -142,7 +147,7 @@ public:
     bool UpdateShadow( SCHEMATIC& aSchematic, const SCH_SHEET_LIST& aPaths, bool aRebuild = false );
     void Update( const SCH_SHEET_LIST& aPaths, uint64_t aTextEpoch, const BUS_ALIASES& aAliases,
                  bool aRebuild = false );
-    void              Clear();
+    void Clear();
     /**
      * Replace label-derived assignments from a complete publication; invalidate changed net caches.
      * Call after Update for authoritative model application. Shadow updates never call this.

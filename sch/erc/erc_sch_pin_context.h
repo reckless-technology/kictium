@@ -40,7 +40,8 @@ public:
     ERC_SCH_PIN_CONTEXT( SCH_PIN* pin, const SCH_SHEET_PATH& sheet ) :
             m_pin( pin ),
             m_sheet( sheet )
-    {}
+    {
+    }
 
     ERC_SCH_PIN_CONTEXT( const ERC_SCH_PIN_CONTEXT& other ) = default;
 

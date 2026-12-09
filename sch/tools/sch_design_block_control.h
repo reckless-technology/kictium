@@ -53,7 +53,7 @@ private:
 
     DESIGN_BLOCK_PANE* getDesignBlockPane() override;
 
-    SCH_EDIT_FRAME*    m_editFrame = nullptr;
+    SCH_EDIT_FRAME* m_editFrame = nullptr;
 };
 
 

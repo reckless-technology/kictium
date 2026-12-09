@@ -423,7 +423,7 @@ std::vector<ITEM_CHANGE> PCB_DIFFER::diffFootprintChildren( const FOOTPRINT* aBe
         if( isLibraryUuidNoise( a ) )
             continue;
 
-        ITEM_CHANGE       c;
+        ITEM_CHANGE c;
         c.id = idA;
         c.typeName = itemTypeName( a );
         c.typeLabel = itemTypeLabel( a );
@@ -446,7 +446,7 @@ std::vector<ITEM_CHANGE> PCB_DIFFER::diffFootprintChildren( const FOOTPRINT* aBe
         if( isLibraryUuidNoise( b ) )
             continue;
 
-        ITEM_CHANGE       c;
+        ITEM_CHANGE c;
         c.id = idB;
         c.typeName = itemTypeName( b );
         c.typeLabel = itemTypeLabel( b );
@@ -720,8 +720,7 @@ DOCUMENT_DIFF PCB_DIFFER::Diff()
     {
         STRING_FORMATTER formatter;
         aParams.Format( &formatter );
-        return wxString::Format( wxS( "hash %zx" ), std::hash<std::string>{}( formatter.GetString() ) )
-                .ToStdString();
+        return wxString::Format( wxS( "hash %zx" ), std::hash<std::string>{}( formatter.GetString() ) ).ToStdString();
     };
 
     const std::string beforePlot = summarizePlotOptions( m_before->GetPlotOptions() );
@@ -746,43 +745,42 @@ DOCUMENT_DIFF PCB_DIFFER::Diff()
     }
 
     // Board properties and variants get one property each, so edits to different entries merge cleanly
-    auto appendKeyedDeltas =
-            [&]( const wxString& aPrefix, const std::map<wxString, wxString>& aBefore,
-                 const std::map<wxString, wxString>& aAfter )
+    auto appendKeyedDeltas = [&]( const wxString& aPrefix, const std::map<wxString, wxString>& aBefore,
+                                  const std::map<wxString, wxString>& aAfter )
+    {
+        std::set<wxString> names;
+
+        for( const auto& [name, value] : aBefore )
+            names.insert( name );
+
+        for( const auto& [name, value] : aAfter )
+            names.insert( name );
+
+        auto render = []( const std::map<wxString, wxString>& aMap, const wxString& aName )
+        {
+            auto it = aMap.find( aName );
+
+            if( it == aMap.end() )
+                return wxString( wxS( "(none)" ) );
+
+            return wxS( "\"" ) + it->second + wxS( "\"" );
+        };
+
+        for( const wxString& name : names )
+        {
+            const wxString before = render( aBefore, name );
+            const wxString after = render( aAfter, name );
+
+            if( before != after )
             {
-                std::set<wxString> names;
-
-                for( const auto& [name, value] : aBefore )
-                    names.insert( name );
-
-                for( const auto& [name, value] : aAfter )
-                    names.insert( name );
-
-                auto render = []( const std::map<wxString, wxString>& aMap, const wxString& aName )
-                {
-                    auto it = aMap.find( aName );
-
-                    if( it == aMap.end() )
-                        return wxString( wxS( "(none)" ) );
-
-                    return wxS( "\"" ) + it->second + wxS( "\"" );
-                };
-
-                for( const wxString& name : names )
-                {
-                    const wxString before = render( aBefore, name );
-                    const wxString after = render( aAfter, name );
-
-                    if( before != after )
-                    {
-                        PROPERTY_DELTA d;
-                        d.name = aPrefix + name;
-                        d.before = DIFF_VALUE::FromString( before );
-                        d.after = DIFF_VALUE::FromString( after );
-                        docDeltas.push_back( std::move( d ) );
-                    }
-                }
-            };
+                PROPERTY_DELTA d;
+                d.name = aPrefix + name;
+                d.before = DIFF_VALUE::FromString( before );
+                d.after = DIFF_VALUE::FromString( after );
+                docDeltas.push_back( std::move( d ) );
+            }
+        }
+    };
 
     auto boardVariants = []( const BOARD* aBoard )
     {

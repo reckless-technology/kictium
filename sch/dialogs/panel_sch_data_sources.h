@@ -46,12 +46,12 @@ private:
     void OnManageDataSources( wxCommandEvent& aEvent );
 
 private:
-    EDA_BASE_FRAME*                              m_frame;
-    std::shared_ptr<PLUGIN_CONTENT_MANAGER>      m_pcm;
-    wxStaticText*                                m_description;
-    wxStaticText*                                m_status;
-    wxListBox*                                   m_sourcesList;
-    wxButton*                                    m_manageButton;
+    EDA_BASE_FRAME*                         m_frame;
+    std::shared_ptr<PLUGIN_CONTENT_MANAGER> m_pcm;
+    wxStaticText*                           m_description;
+    wxStaticText*                           m_status;
+    wxListBox*                              m_sourcesList;
+    wxButton*                               m_manageButton;
 };
 
 

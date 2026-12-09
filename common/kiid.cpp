@@ -50,8 +50,8 @@ static thread_local boost::mt19937                                       rng;
 static thread_local boost::uuids::basic_random_generator<boost::mt19937> randomGenerator;
 
 // These don't have the same performance penalty, but we might as well be consistent
-static boost::uuids::string_generator                       stringGenerator;
-static boost::uuids::nil_generator                          nilGenerator;
+static boost::uuids::string_generator stringGenerator;
+static boost::uuids::nil_generator    nilGenerator;
 
 
 // Global nil reference
@@ -91,8 +91,7 @@ KIID::KIID()
     }
     catch( const boost::uuids::entropy_error& )
     {
-        wxLogFatalError( "A Boost UUID entropy exception was thrown in %s:%s.",
-                         __FILE__, __FUNCTION__ );
+        wxLogFatalError( "A Boost UUID entropy exception was thrown in %s:%s.", __FILE__, __FUNCTION__ );
     }
 #endif
 }
@@ -151,8 +150,7 @@ KIID::KIID( const std::string& aString ) :
             }
             catch( const boost::uuids::entropy_error& )
             {
-                wxLogFatalError( "A Boost UUID entropy exception was thrown in %s:%s.",
-                                 __FILE__, __FUNCTION__ );
+                wxLogFatalError( "A Boost UUID entropy exception was thrown in %s:%s.", __FILE__, __FUNCTION__ );
             }
 #endif
         }
@@ -337,16 +335,13 @@ KIID KIID::FromDeterministicString( const wxString& aName )
         h1 ^= static_cast<std::uint64_t>( c );
         h1 *= 0x100000001b3ULL;
         h2 ^= static_cast<std::uint64_t>( c ) * 0x9E3779B97F4A7C15ULL;
-        h2  = ( h2 << 13 ) | ( h2 >> 51 );
+        h2 = ( h2 << 13 ) | ( h2 >> 51 );
     }
 
-    const wxString uuid = wxString::Format(
-            wxS( "%08x-%04x-%04x-%04x-%012llx" ),
-            static_cast<unsigned>( h1 >> 32 ),
-            static_cast<unsigned>( ( h1 >> 16 ) & 0xffff ),
-            static_cast<unsigned>( h1 & 0xffff ),
-            static_cast<unsigned>( h2 & 0xffff ),
-            static_cast<unsigned long long>( h2 >> 16 ) & 0xffffffffffffULL );
+    const wxString uuid = wxString::Format( wxS( "%08x-%04x-%04x-%04x-%012llx" ), static_cast<unsigned>( h1 >> 32 ),
+                                            static_cast<unsigned>( ( h1 >> 16 ) & 0xffff ),
+                                            static_cast<unsigned>( h1 & 0xffff ), static_cast<unsigned>( h2 & 0xffff ),
+                                            static_cast<unsigned long long>( h2 >> 16 ) & 0xffffffffffffULL );
 
     return KIID( uuid );
 }
@@ -388,7 +383,7 @@ bool KIID_PATH::MakeRelativeTo( const KIID_PATH& aPath )
 bool KIID_PATH::EndsWith( const KIID_PATH& aPath ) const
 {
     if( aPath.size() > size() )
-        return false;                      // this path can not end aPath
+        return false; // this path can not end aPath
 
     KIID_PATH copyThis = *this;
     KIID_PATH copyThat = aPath;

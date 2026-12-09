@@ -44,8 +44,7 @@ public:
     /**
      * Unfortunately we need to re-implement this to actually be able to control the size
      */
-    void DrawButton( wxDC& aDc, wxWindow* aWindow, const wxAuiToolBarItem& aItem,
-                     const wxRect& aRect ) override;
+    void DrawButton( wxDC& aDc, wxWindow* aWindow, const wxAuiToolBarItem& aItem, const wxRect& aRect ) override;
 
     void UpdateColoursFromSystem() override;
 
@@ -71,10 +70,7 @@ public:
     {
     }
 
-    wxAuiTabArt* Clone() override
-    {
-        return new WX_AUI_TAB_ART();
-    }
+    wxAuiTabArt* Clone() override { return new WX_AUI_TAB_ART(); }
 
     void SetSizingInfo( const wxSize& tabCtrlSize, size_t tabCount, wxWindow* wnd = nullptr ) override;
 };
@@ -87,12 +83,9 @@ public:
     {
     }
 
-    wxAuiTabArt* Clone() override
-    {
-        return new WX_AUI_TAB_ART();
-    }
+    wxAuiTabArt* Clone() override { return new WX_AUI_TAB_ART(); }
 
-    void DrawTab( wxDC& dc, wxWindow* wnd, const wxAuiNotebookPage& page, const wxRect& in_rect,
-                  int close_button_state, wxRect* out_tab_rect, wxRect* out_button_rect, int* x_extent ) override;
+    void DrawTab( wxDC& dc, wxWindow* wnd, const wxAuiNotebookPage& page, const wxRect& in_rect, int close_button_state,
+                  wxRect* out_tab_rect, wxRect* out_button_rect, int* x_extent ) override;
 };
 #endif

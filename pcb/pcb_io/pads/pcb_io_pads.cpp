@@ -55,7 +55,8 @@
 #include <advanced_config.h>
 #include <locale_io.h>
 
-PCB_IO_PADS::PCB_IO_PADS() : PCB_IO( "PADS ASCII" )
+PCB_IO_PADS::PCB_IO_PADS() :
+        PCB_IO( "PADS ASCII" )
 {
     LAYER_MAPPABLE_PLUGIN::RegisterCallback(
             std::bind( &PCB_IO_PADS::DefaultLayerMappingCallback, this, std::placeholders::_1 ) );
@@ -113,7 +114,8 @@ bool PCB_IO_PADS::CanReadBoard( const wxString& aFileName ) const
 
 
 void PCB_IO_PADS::loadBoard( const wxString& aFileName, BOARD& aBoard, bool aIsNewLoad [[maybe_unused]],
-                             const std::map<std::string, UTF8>* aProperties [[maybe_unused]], PROJECT* aProject [[maybe_unused]] )
+                             const std::map<std::string, UTF8>* aProperties [[maybe_unused]],
+                             PROJECT*                           aProject [[maybe_unused]] )
 {
     LOCALE_IO setlocale;
 
@@ -247,7 +249,7 @@ void PCB_IO_PADS::loadFootprints()
 
         // Generate deterministic UUID for cross-probe linking between schematic and PCB.
         // The schematic importer uses the same algorithm, enabling selection sync.
-        KIID symbolUuid = PADS_COMMON::GenerateDeterministicUuid( pads_part.name );
+        KIID      symbolUuid = PADS_COMMON::GenerateDeterministicUuid( pads_part.name );
         KIID_PATH path;
         path.push_back( symbolUuid );
         footprint->SetPath( path );
@@ -269,8 +271,8 @@ void PCB_IO_PADS::loadFootprints()
 
         // Handle Alternate Decals (separated by :)
         // The part's alt_decal_index specifies which alternate to use (0-based).
-        std::stringstream ss( decal_name );
-        std::string segment;
+        std::stringstream        ss( decal_name );
+        std::string              segment;
         std::vector<std::string> decal_list;
 
         while( std::getline( ss, segment, ':' ) )
@@ -279,10 +281,9 @@ void PCB_IO_PADS::loadFootprints()
         }
 
         std::string actual_decal_name;
-        bool found_valid_decal = false;
+        bool        found_valid_decal = false;
 
-        if( pads_part.alt_decal_index >= 0
-            && static_cast<size_t>( pads_part.alt_decal_index ) < decal_list.size() )
+        if( pads_part.alt_decal_index >= 0 && static_cast<size_t>( pads_part.alt_decal_index ) < decal_list.size() )
         {
             const std::string& alt_decal = decal_list[pads_part.alt_decal_index];
 
@@ -336,35 +337,37 @@ void PCB_IO_PADS::loadFootprints()
             footprint->Add( field );
         }
 
-        auto partCoordScaler =
-                [&]( double val, bool is_x )
-                {
-                    double origin = is_x ? m_converter->GetOriginX() : m_converter->GetOriginY();
+        auto partCoordScaler = [&]( double val, bool is_x )
+        {
+            double origin = is_x ? m_converter->GetOriginX() : m_converter->GetOriginY();
 
-                    double part_factor = m_converter->GetScaleFactor();
+            double part_factor = m_converter->GetScaleFactor();
 
-                    if( !m_parser->IsBasicUnits() )
-                    {
-                        if( pads_part.units == "M" ) part_factor = PADS_UNIT_CONVERTER::MILS_TO_NM;
-                        else if( pads_part.units == "MM" ) part_factor = PADS_UNIT_CONVERTER::MM_TO_NM;
-                        else if( pads_part.units == "I" ) part_factor = PADS_UNIT_CONVERTER::INCHES_TO_NM;
-                        else if( pads_part.units == "D" ) part_factor = PADS_UNIT_CONVERTER::MILS_TO_NM;
-                    }
+            if( !m_parser->IsBasicUnits() )
+            {
+                if( pads_part.units == "M" )
+                    part_factor = PADS_UNIT_CONVERTER::MILS_TO_NM;
+                else if( pads_part.units == "MM" )
+                    part_factor = PADS_UNIT_CONVERTER::MM_TO_NM;
+                else if( pads_part.units == "I" )
+                    part_factor = PADS_UNIT_CONVERTER::INCHES_TO_NM;
+                else if( pads_part.units == "D" )
+                    part_factor = PADS_UNIT_CONVERTER::MILS_TO_NM;
+            }
 
-                    long long origin_nm =
-                            static_cast<long long>( std::round( origin * m_converter->GetScaleFactor() ) );
-                    long long val_nm = static_cast<long long>( std::round( val * part_factor ) );
+            long long origin_nm = static_cast<long long>( std::round( origin * m_converter->GetScaleFactor() ) );
+            long long val_nm = static_cast<long long>( std::round( val * part_factor ) );
 
-                    long long res_nm = val_nm - origin_nm;
+            long long res_nm = val_nm - origin_nm;
 
-                    if( !is_x )
-                        res_nm = -res_nm;
+            if( !is_x )
+                res_nm = -res_nm;
 
-                    return static_cast<int>( std::clamp<long long>( res_nm, INT_MIN, INT_MAX ) );
-                };
+            return static_cast<int>( std::clamp<long long>( res_nm, INT_MIN, INT_MAX ) );
+        };
 
         footprint->SetPosition( VECTOR2I( partCoordScaler( pads_part.location.x, true ),
-                                           partCoordScaler( pads_part.location.y, false ) ) );
+                                          partCoordScaler( pads_part.location.y, false ) ) );
 
         // Both PADS and KiCad use counter-clockwise positive rotation convention.
         // The Y-axis flip (PADS Y-up vs KiCad Y-down) does not affect rotation direction,
@@ -378,133 +381,127 @@ void PCB_IO_PADS::loadFootprints()
         // Look up custom attribute values from part type and per-instance overrides.
         // Per-instance attributes (from PART <refdes> {...} in *PARTTYPE*) take priority.
         const PADS_IO::PART_TYPE* partType = nullptr;
-        auto ptIt = part_types.find( pads_part.decal );
+        auto                      ptIt = part_types.find( pads_part.decal );
 
         if( ptIt != part_types.end() )
             partType = &ptIt->second;
 
         const std::map<std::string, std::string>* instanceAttrs = nullptr;
-        auto iaIt = partInstanceAttrs.find( pads_part.name );
+        auto                                      iaIt = partInstanceAttrs.find( pads_part.name );
 
         if( iaIt != partInstanceAttrs.end() )
             instanceAttrs = &iaIt->second;
 
-        auto applyAttributes =
-                [&]( const std::vector<PADS_IO::ATTRIBUTE>& attrs, std::function<int(double)> scaler )
+        auto applyAttributes = [&]( const std::vector<PADS_IO::ATTRIBUTE>& attrs, std::function<int( double )> scaler )
+        {
+            for( const auto& attr : attrs )
+            {
+                PCB_FIELD* field = nullptr;
+                bool       ownsField = false;
+
+                if( attr.name == "Ref.Des." )
                 {
-                    for( const auto& attr : attrs )
+                    field = &footprint->Reference();
+                }
+                else if( attr.name == "Part Type" || attr.name == "VALUE" )
+                {
+                    field = &footprint->Value();
+                }
+                else
+                {
+                    std::string attrValue;
+
+                    if( instanceAttrs )
                     {
-                        PCB_FIELD* field = nullptr;
-                        bool ownsField = false;
+                        auto valIt = instanceAttrs->find( attr.name );
 
-                        if( attr.name == "Ref.Des." )
-                        {
-                            field = &footprint->Reference();
-                        }
-                        else if( attr.name == "Part Type" || attr.name == "VALUE" )
-                        {
-                            field = &footprint->Value();
-                        }
-                        else
-                        {
-                            std::string attrValue;
-
-                            if( instanceAttrs )
-                            {
-                                auto valIt = instanceAttrs->find( attr.name );
-
-                                if( valIt != instanceAttrs->end() )
-                                    attrValue = valIt->second;
-                            }
-
-                            if( attrValue.empty() && partType )
-                            {
-                                auto valIt = partType->attributes.find( attr.name );
-
-                                if( valIt != partType->attributes.end() )
-                                    attrValue = valIt->second;
-                            }
-
-                            if( !attrValue.empty() )
-                            {
-                                field = new PCB_FIELD( footprint, FIELD_T::USER,
-                                                       PADS_COMMON::ConvertText( attr.name ) );
-                                field->SetText( PADS_COMMON::ConvertText( attrValue ) );
-
-                                // Footprint text fields on copper layers are almost always documentation
-                                // labels. Redirect to the corresponding silkscreen layer.
-                                PCB_LAYER_ID fieldLayer = getMappedLayer( attr.level );
-
-                                if( fieldLayer == UNDEFINED_LAYER )
-                                    fieldLayer = Cmts_User;
-                                else if( IsCopperLayer( fieldLayer ) )
-                                    fieldLayer = IsBackLayer( fieldLayer ) ? B_SilkS : F_SilkS;
-
-                                field->SetLayer( fieldLayer );
-                                ownsField = true;
-                            }
-                        }
-
-                        if( !field )
-                            continue;
-
-                        int scaledSize = scaler( attr.height );
-                        int charHeight =
-                                static_cast<int>( scaledSize * ADVANCED_CFG::GetCfg().m_PadsPcbTextHeightScale );
-                        int charWidth =
-                                static_cast<int>( scaledSize * ADVANCED_CFG::GetCfg().m_PadsPcbTextWidthScale );
-                        field->SetTextSize( VECTOR2I( charWidth, charHeight ) );
-
-                        if( attr.width > 0 )
-                            field->SetTextThickness( scaler( attr.width ) );
-
-                        // Position is relative to part origin, rotated by part orientation.
-                        // Y is negated for coordinate system conversion.
-                        VECTOR2I offset( scaler( attr.x ), -scaler( attr.y ) );
-                        EDA_ANGLE part_orient( pads_part.rotation, DEGREES_T );
-                        RotatePoint( offset, part_orient );
-
-                        // PADS text anchor differs from KiCad by a small offset along the
-                        // reading direction. Shift left (toward text start) to compensate.
-                        EDA_ANGLE textAngle = EDA_ANGLE( attr.orientation, DEGREES_T ) + part_orient;
-                        VECTOR2I textShift( -ADVANCED_CFG::GetCfg().m_PadsTextAnchorOffsetNm, 0 );
-                        RotatePoint( textShift, textAngle );
-                        offset += textShift;
-
-                        field->SetPosition( footprint->GetPosition() + offset );
-                        field->SetTextAngle( textAngle );
-                        field->SetKeepUpright( false );
-                        field->SetVisible( attr.visible );
-
-                        if( attr.hjust == "LEFT" )
-                            field->SetHorizJustify( GR_TEXT_H_ALIGN_LEFT );
-                        else if( attr.hjust == "RIGHT" )
-                            field->SetHorizJustify( GR_TEXT_H_ALIGN_RIGHT );
-                        else
-                            field->SetHorizJustify( GR_TEXT_H_ALIGN_CENTER );
-
-                        if( attr.vjust == "UP" )
-                            field->SetVertJustify( GR_TEXT_V_ALIGN_BOTTOM );
-                        else if( attr.vjust == "DOWN" )
-                            field->SetVertJustify( GR_TEXT_V_ALIGN_TOP );
-                        else
-                            field->SetVertJustify( GR_TEXT_V_ALIGN_CENTER );
-
-                        if( ownsField )
-                            footprint->Add( field );
+                        if( valIt != instanceAttrs->end() )
+                            attrValue = valIt->second;
                     }
-                };
+
+                    if( attrValue.empty() && partType )
+                    {
+                        auto valIt = partType->attributes.find( attr.name );
+
+                        if( valIt != partType->attributes.end() )
+                            attrValue = valIt->second;
+                    }
+
+                    if( !attrValue.empty() )
+                    {
+                        field = new PCB_FIELD( footprint, FIELD_T::USER, PADS_COMMON::ConvertText( attr.name ) );
+                        field->SetText( PADS_COMMON::ConvertText( attrValue ) );
+
+                        // Footprint text fields on copper layers are almost always documentation
+                        // labels. Redirect to the corresponding silkscreen layer.
+                        PCB_LAYER_ID fieldLayer = getMappedLayer( attr.level );
+
+                        if( fieldLayer == UNDEFINED_LAYER )
+                            fieldLayer = Cmts_User;
+                        else if( IsCopperLayer( fieldLayer ) )
+                            fieldLayer = IsBackLayer( fieldLayer ) ? B_SilkS : F_SilkS;
+
+                        field->SetLayer( fieldLayer );
+                        ownsField = true;
+                    }
+                }
+
+                if( !field )
+                    continue;
+
+                int scaledSize = scaler( attr.height );
+                int charHeight = static_cast<int>( scaledSize * ADVANCED_CFG::GetCfg().m_PadsPcbTextHeightScale );
+                int charWidth = static_cast<int>( scaledSize * ADVANCED_CFG::GetCfg().m_PadsPcbTextWidthScale );
+                field->SetTextSize( VECTOR2I( charWidth, charHeight ) );
+
+                if( attr.width > 0 )
+                    field->SetTextThickness( scaler( attr.width ) );
+
+                // Position is relative to part origin, rotated by part orientation.
+                // Y is negated for coordinate system conversion.
+                VECTOR2I  offset( scaler( attr.x ), -scaler( attr.y ) );
+                EDA_ANGLE part_orient( pads_part.rotation, DEGREES_T );
+                RotatePoint( offset, part_orient );
+
+                // PADS text anchor differs from KiCad by a small offset along the
+                // reading direction. Shift left (toward text start) to compensate.
+                EDA_ANGLE textAngle = EDA_ANGLE( attr.orientation, DEGREES_T ) + part_orient;
+                VECTOR2I  textShift( -ADVANCED_CFG::GetCfg().m_PadsTextAnchorOffsetNm, 0 );
+                RotatePoint( textShift, textAngle );
+                offset += textShift;
+
+                field->SetPosition( footprint->GetPosition() + offset );
+                field->SetTextAngle( textAngle );
+                field->SetKeepUpright( false );
+                field->SetVisible( attr.visible );
+
+                if( attr.hjust == "LEFT" )
+                    field->SetHorizJustify( GR_TEXT_H_ALIGN_LEFT );
+                else if( attr.hjust == "RIGHT" )
+                    field->SetHorizJustify( GR_TEXT_H_ALIGN_RIGHT );
+                else
+                    field->SetHorizJustify( GR_TEXT_H_ALIGN_CENTER );
+
+                if( attr.vjust == "UP" )
+                    field->SetVertJustify( GR_TEXT_V_ALIGN_BOTTOM );
+                else if( attr.vjust == "DOWN" )
+                    field->SetVertJustify( GR_TEXT_V_ALIGN_TOP );
+                else
+                    field->SetVertJustify( GR_TEXT_V_ALIGN_CENTER );
+
+                if( ownsField )
+                    footprint->Add( field );
+            }
+        };
 
         auto decal_it = decals.find( decal_name );
 
-        double decalScale = ( decal_it != decals.end() ) ? decalUnitScale( decal_it->second.units )
-                                                         : 0.0;
+        double decalScale = ( decal_it != decals.end() ) ? decalUnitScale( decal_it->second.units ) : 0.0;
 
-        auto decalScaler =
-                [&, decalScale]( double val )
-                {
-                    return decalScale > 0.0 ? KiROUND( val * decalScale ) : scaleSize( val );
-                };
+        auto decalScaler = [&, decalScale]( double val )
+        {
+            return decalScale > 0.0 ? KiROUND( val * decalScale ) : scaleSize( val );
+        };
 
         if( decal_it != decals.end() )
         {
@@ -512,28 +509,27 @@ void PCB_IO_PADS::loadFootprints()
         }
         else
         {
-             if( m_reporter )
-             {
-                 m_reporter->Report( wxString::Format( _( "Footprint '%s' not found in decal list, part skipped" ),
-                                                       decal_name ),
-                                     RPT_SEVERITY_WARNING );
-             }
+            if( m_reporter )
+            {
+                m_reporter->Report(
+                        wxString::Format( _( "Footprint '%s' not found in decal list, part skipped" ), decal_name ),
+                        RPT_SEVERITY_WARNING );
+            }
         }
 
-        auto partScaler =
-                [&]( double val )
-                {
-                    if( !m_parser->IsBasicUnits() )
-                    {
-                        if( pads_part.units == "M" )
-                            return KiROUND( val * PADS_UNIT_CONVERTER::MILS_TO_NM );
-                    }
+        auto partScaler = [&]( double val )
+        {
+            if( !m_parser->IsBasicUnits() )
+            {
+                if( pads_part.units == "M" )
+                    return KiROUND( val * PADS_UNIT_CONVERTER::MILS_TO_NM );
+            }
 
-                    if( pads_part.units == "M" )
-                        return KiROUND( val );
+            if( pads_part.units == "M" )
+                return KiROUND( val );
 
-                    return scaleSize( val );
-                };
+            return scaleSize( val );
+        };
 
         applyAttributes( pads_part.attributes, partScaler );
 
@@ -564,102 +560,100 @@ void PCB_IO_PADS::loadFootprints()
             // Turn a rectangular pad into a roundrect or chamfered rect from the PADS corner
             // radius.  aDefaultRound keeps the shape rounded (0.25 ratio) when the decal gives
             // no radius, as PADS RC/OC pads are rounded by definition; S and RF stay square.
-            auto applyCornerRadius =
-                    [&]( const PADS_IO::PAD_STACK_LAYER& layer_def, PAD* pad, PCB_LAYER_ID kicad_layer,
-                         const VECTOR2I& aSize, bool aDefaultRound )
+            auto applyCornerRadius = [&]( const PADS_IO::PAD_STACK_LAYER& layer_def, PAD* pad, PCB_LAYER_ID kicad_layer,
+                                          const VECTOR2I& aSize, bool aDefaultRound )
+            {
+                if( layer_def.corner_radius > 0 )
+                {
+                    int    min_dim = std::min( aSize.x, aSize.y );
+                    double radius = decalScaler( layer_def.corner_radius );
+                    double ratio = ( min_dim > 0 ) ? std::min( radius / min_dim, 0.5 ) : 0.25;
+
+                    if( layer_def.chamfered )
                     {
-                        if( layer_def.corner_radius > 0 )
-                        {
-                            int    min_dim = std::min( aSize.x, aSize.y );
-                            double radius = decalScaler( layer_def.corner_radius );
-                            double ratio = ( min_dim > 0 ) ? std::min( radius / min_dim, 0.5 ) : 0.25;
-
-                            if( layer_def.chamfered )
-                            {
-                                pad->SetShape( kicad_layer, PAD_SHAPE::CHAMFERED_RECT );
-                                pad->SetRoundRectRadiusRatio( kicad_layer, 0.0 );
-                                pad->SetChamferRectRatio( kicad_layer, ratio );
-                                pad->SetChamferPositions( kicad_layer, RECT_CHAMFER_ALL );
-                            }
-                            else
-                            {
-                                pad->SetShape( kicad_layer, PAD_SHAPE::ROUNDRECT );
-                                pad->SetRoundRectRadiusRatio( kicad_layer, ratio );
-                            }
-                        }
-                        else if( aDefaultRound )
-                        {
-                            pad->SetShape( kicad_layer, PAD_SHAPE::ROUNDRECT );
-                            pad->SetRoundRectRadiusRatio( kicad_layer, 0.25 );
-                        }
-                        else
-                        {
-                            pad->SetShape( kicad_layer, PAD_SHAPE::RECTANGLE );
-                        }
-                    };
-
-            auto convertPadShape =
-                    [&]( const PADS_IO::PAD_STACK_LAYER& layer_def, PAD* pad, PCB_LAYER_ID kicad_layer )
+                        pad->SetShape( kicad_layer, PAD_SHAPE::CHAMFERED_RECT );
+                        pad->SetRoundRectRadiusRatio( kicad_layer, 0.0 );
+                        pad->SetChamferRectRatio( kicad_layer, ratio );
+                        pad->SetChamferPositions( kicad_layer, RECT_CHAMFER_ALL );
+                    }
+                    else
                     {
-                        const std::string& shape = layer_def.shape;
-                        // In PADS, sizeA is height (Y) and sizeB is width (X), opposite of KiCad convention
-                        VECTOR2I size( std::max( decalScaler( layer_def.sizeB ), m_minObjectSize ),
-                                       std::max( decalScaler( layer_def.sizeA ), m_minObjectSize ) );
+                        pad->SetShape( kicad_layer, PAD_SHAPE::ROUNDRECT );
+                        pad->SetRoundRectRadiusRatio( kicad_layer, ratio );
+                    }
+                }
+                else if( aDefaultRound )
+                {
+                    pad->SetShape( kicad_layer, PAD_SHAPE::ROUNDRECT );
+                    pad->SetRoundRectRadiusRatio( kicad_layer, 0.25 );
+                }
+                else
+                {
+                    pad->SetShape( kicad_layer, PAD_SHAPE::RECTANGLE );
+                }
+            };
 
-                        pad->SetShape( kicad_layer, PADS_PCB::PadsShapeToKiCad( shape ) );
+            auto convertPadShape = [&]( const PADS_IO::PAD_STACK_LAYER& layer_def, PAD* pad, PCB_LAYER_ID kicad_layer )
+            {
+                const std::string& shape = layer_def.shape;
+                // In PADS, sizeA is height (Y) and sizeB is width (X), opposite of KiCad convention
+                VECTOR2I size( std::max( decalScaler( layer_def.sizeB ), m_minObjectSize ),
+                               std::max( decalScaler( layer_def.sizeA ), m_minObjectSize ) );
 
-                        if( shape == "R" || shape == "C" || shape == "A" || shape == "RT" )
-                        {
-                            pad->SetSize( kicad_layer, VECTOR2I( size.x, size.x ) );
-                        }
-                        else if( shape == "S" || shape == "ST" )
-                        {
-                            // The via pad-stack parser leaves sizeB unset for square pads, so take
-                            // the single populated dimension for both sides of the square.
-                            int      side = ( layer_def.sizeB > 0 ) ? size.x : size.y;
-                            VECTOR2I sq_size( side, side );
-                            applyCornerRadius( layer_def, pad, kicad_layer, sq_size, false );
-                            pad->SetSize( kicad_layer, sq_size );
-                        }
-                        else if( shape == "O" || shape == "OT" )
-                        {
-                            pad->SetSize( kicad_layer, size );
-                        }
-                        else if( shape == "RF" )
-                        {
-                            applyCornerRadius( layer_def, pad, kicad_layer, size, false );
-                            pad->SetSize( kicad_layer, size );
-                        }
-                        else if( shape == "OF" )
-                        {
-                            pad->SetSize( kicad_layer, size );
-                        }
-                        else if( shape == "RC" || shape == "OC" )
-                        {
-                            applyCornerRadius( layer_def, pad, kicad_layer, size, true );
-                            pad->SetSize( kicad_layer, size );
-                        }
-                        else
-                        {
-                            pad->SetSize( kicad_layer, VECTOR2I( size.x, size.x ) );
-                        }
+                pad->SetShape( kicad_layer, PADS_PCB::PadsShapeToKiCad( shape ) );
 
-                        if( layer_def.finger_offset != 0 )
-                        {
-                            // finger_offset runs along the finger's long axis (pad-local X before
-                            // rotation).  PAD::ShapePos() rotates the offset by GetOrientation(), so
-                            // store it unrotated; pre-rotating by layer_def.rotation here would
-                            // double-apply the rotation.
-                            pad->SetOffset( kicad_layer, VECTOR2I( decalScaler( layer_def.finger_offset ), 0 ) );
-                        }
-                    };
+                if( shape == "R" || shape == "C" || shape == "A" || shape == "RT" )
+                {
+                    pad->SetSize( kicad_layer, VECTOR2I( size.x, size.x ) );
+                }
+                else if( shape == "S" || shape == "ST" )
+                {
+                    // The via pad-stack parser leaves sizeB unset for square pads, so take
+                    // the single populated dimension for both sides of the square.
+                    int      side = ( layer_def.sizeB > 0 ) ? size.x : size.y;
+                    VECTOR2I sq_size( side, side );
+                    applyCornerRadius( layer_def, pad, kicad_layer, sq_size, false );
+                    pad->SetSize( kicad_layer, sq_size );
+                }
+                else if( shape == "O" || shape == "OT" )
+                {
+                    pad->SetSize( kicad_layer, size );
+                }
+                else if( shape == "RF" )
+                {
+                    applyCornerRadius( layer_def, pad, kicad_layer, size, false );
+                    pad->SetSize( kicad_layer, size );
+                }
+                else if( shape == "OF" )
+                {
+                    pad->SetSize( kicad_layer, size );
+                }
+                else if( shape == "RC" || shape == "OC" )
+                {
+                    applyCornerRadius( layer_def, pad, kicad_layer, size, true );
+                    pad->SetSize( kicad_layer, size );
+                }
+                else
+                {
+                    pad->SetSize( kicad_layer, VECTOR2I( size.x, size.x ) );
+                }
+
+                if( layer_def.finger_offset != 0 )
+                {
+                    // finger_offset runs along the finger's long axis (pad-local X before
+                    // rotation).  PAD::ShapePos() rotates the offset by GetOrientation(), so
+                    // store it unrotated; pre-rotating by layer_def.rotation here would
+                    // double-apply the rotation.
+                    pad->SetOffset( kicad_layer, VECTOR2I( decalScaler( layer_def.finger_offset ), 0 ) );
+                }
+            };
 
             EDA_ANGLE part_orient( pads_part.rotation, DEGREES_T );
 
             for( size_t term_idx = 0; term_idx < decal.terminals.size(); ++term_idx )
             {
                 const auto& term = decal.terminals[term_idx];
-                PAD* pad = new PAD( footprint );
+                PAD*        pad = new PAD( footprint );
                 footprint->Add( pad );
 
                 pad->SetNumber( term.name );
@@ -702,34 +696,32 @@ void PCB_IO_PADS::loadFootprints()
 
                     LSET layer_set;
 
-                    auto mapPadsLayer =
-                            [&]( int pads_layer ) -> PCB_LAYER_ID
-                            {
-                                if( pads_layer == -2 || pads_layer == 1 )
-                                {
-                                    return F_Cu;
-                                }
-                                else if( pads_layer == -1 || pads_layer == m_parser->GetParameters().layer_count )
-                                {
-                                    return B_Cu;
-                                }
-                                else if( pads_layer > 1 && pads_layer < m_parser->GetParameters().layer_count )
-                                {
-                                    int inner_idx = pads_layer - 2;
+                    auto mapPadsLayer = [&]( int pads_layer ) -> PCB_LAYER_ID
+                    {
+                        if( pads_layer == -2 || pads_layer == 1 )
+                        {
+                            return F_Cu;
+                        }
+                        else if( pads_layer == -1 || pads_layer == m_parser->GetParameters().layer_count )
+                        {
+                            return B_Cu;
+                        }
+                        else if( pads_layer > 1 && pads_layer < m_parser->GetParameters().layer_count )
+                        {
+                            int inner_idx = pads_layer - 2;
 
-                                    if( inner_idx >= 0 && inner_idx < 30 )
-                                        return static_cast<PCB_LAYER_ID>( In1_Cu + inner_idx * 2 );
-                                }
+                            if( inner_idx >= 0 && inner_idx < 30 )
+                                return static_cast<PCB_LAYER_ID>( In1_Cu + inner_idx * 2 );
+                        }
 
-                                return UNDEFINED_LAYER;
-                            };
+                        return UNDEFINED_LAYER;
+                    };
 
                     bool has_explicit_layers = false;
 
                     for( const PADS_IO::PAD_STACK_LAYER& layer_def : stack )
                     {
-                        if( layer_def.layer == -2 || layer_def.layer == -1
-                            || layer_def.layer == 1
+                        if( layer_def.layer == -2 || layer_def.layer == -1 || layer_def.layer == 1
                             || layer_def.layer == m_parser->GetParameters().layer_count )
                         {
                             has_explicit_layers = true;
@@ -743,17 +735,16 @@ void PCB_IO_PADS::loadFootprints()
                     double shape_rotation = 0.0;
                     bool   shape_rotation_set = false;
 
-                    auto convertGeometry =
-                            [&]( const PADS_IO::PAD_STACK_LAYER& aLayerDef, PCB_LAYER_ID aKicadLayer )
-                            {
-                                convertPadShape( aLayerDef, pad, aKicadLayer );
+                    auto convertGeometry = [&]( const PADS_IO::PAD_STACK_LAYER& aLayerDef, PCB_LAYER_ID aKicadLayer )
+                    {
+                        convertPadShape( aLayerDef, pad, aKicadLayer );
 
-                                if( !shape_rotation_set )
-                                {
-                                    shape_rotation = aLayerDef.rotation;
-                                    shape_rotation_set = true;
-                                }
-                            };
+                        if( !shape_rotation_set )
+                        {
+                            shape_rotation = aLayerDef.rotation;
+                            shape_rotation_set = true;
+                        }
+                    };
 
                     // Track mask/paste layers explicitly present in the stack regardless
                     // of size. A zero-size entry means "intentionally no pad on this layer"
@@ -784,12 +775,11 @@ void PCB_IO_PADS::loadFootprints()
                         // shape, so fold them into the comparison key; otherwise two
                         // same-code entries differing only in corner would stay NORMAL and
                         // leak the front rounding onto the back copper.
-                        auto shapeKey =
-                                []( const PADS_IO::PAD_STACK_LAYER& aLayerDef )
-                                {
-                                    return aLayerDef.shape + "|" + std::to_string( aLayerDef.corner_radius )
-                                           + "|" + std::to_string( aLayerDef.chamfered );
-                                };
+                        auto shapeKey = []( const PADS_IO::PAD_STACK_LAYER& aLayerDef )
+                        {
+                            return aLayerDef.shape + "|" + std::to_string( aLayerDef.corner_radius ) + "|"
+                                   + std::to_string( aLayerDef.chamfered );
+                        };
 
                         std::string front_shape;
                         std::string back_shape;
@@ -831,8 +821,7 @@ void PCB_IO_PADS::loadFootprints()
                         {
                             if( !has_explicit_layers )
                             {
-                                layer_set = ( drill > 0 ) ? LSET::AllCuMask()
-                                                          : LSET( { F_Cu, B_Cu } );
+                                layer_set = ( drill > 0 ) ? LSET::AllCuMask() : LSET( { F_Cu, B_Cu } );
                                 convertGeometry( layer_def, F_Cu );
 
                                 if( drill == 0 )
@@ -907,8 +896,8 @@ void PCB_IO_PADS::loadFootprints()
                             // and -1 (bottom), which mapPadsLayer already resolved above.
                             PCB_LAYER_ID tech_layer = getMappedLayer( layer_def.layer );
 
-                            if( tech_layer == F_Mask || tech_layer == B_Mask
-                                || tech_layer == F_Paste || tech_layer == B_Paste )
+                            if( tech_layer == F_Mask || tech_layer == B_Mask || tech_layer == F_Paste
+                                || tech_layer == B_Paste )
                             {
                                 layer_set.set( tech_layer );
                             }
@@ -923,9 +912,7 @@ void PCB_IO_PADS::loadFootprints()
                             // do not overwrite the primary size.
                             bool is_copper = IsCopperLayer( kicad_layer );
 
-                            if( is_copper
-                                && normal_copper_set
-                                && pad->Padstack().Mode() == PADSTACK::MODE::NORMAL )
+                            if( is_copper && normal_copper_set && pad->Padstack().Mode() == PADSTACK::MODE::NORMAL )
                             {
                                 continue;
                             }
@@ -995,8 +982,8 @@ void PCB_IO_PADS::loadFootprints()
                         if( relAngle < 0 )
                             relAngle += 360.0;
 
-                        bool vertical = ( relAngle > 45.0 && relAngle < 135.0 )
-                                        || ( relAngle > 225.0 && relAngle < 315.0 );
+                        bool vertical =
+                                ( relAngle > 45.0 && relAngle < 135.0 ) || ( relAngle > 225.0 && relAngle < 315.0 );
 
                         if( vertical )
                             pad->SetDrillSize( VECTOR2I( drillMinor, drillMajor ) );
@@ -1095,9 +1082,9 @@ void PCB_IO_PADS::loadFootprints()
                 {
                     if( m_reporter )
                     {
-                        m_reporter->Report( wxString::Format( _( "Skipping decal item on unmapped layer %d" ),
-                                                              item.layer ),
-                                            RPT_SEVERITY_WARNING );
+                        m_reporter->Report(
+                                wxString::Format( _( "Skipping decal item on unmapped layer %d" ), item.layer ),
+                                RPT_SEVERITY_WARNING );
                     }
                     continue;
                 }
@@ -1120,11 +1107,9 @@ void PCB_IO_PADS::loadFootprints()
                     double cx = ( x1 + x2 ) / 2.0;
                     double cy = ( y1 + y2 ) / 2.0;
 
-                    double radius = std::sqrt( ( x2 - x1 ) * ( x2 - x1 )
-                                               + ( y2 - y1 ) * ( y2 - y1 ) )
-                                    / 2.0;
+                    double radius = std::sqrt( ( x2 - x1 ) * ( x2 - x1 ) + ( y2 - y1 ) * ( y2 - y1 ) ) / 2.0;
 
-                    int scaledRadius = std::max( decalScaler( radius ), m_minObjectSize );
+                    int      scaledRadius = std::max( decalScaler( radius ), m_minObjectSize );
                     VECTOR2I center( decalScaler( cx ), -decalScaler( cy ) );
                     VECTOR2I pt_on_circle( center.x + scaledRadius, center.y );
 
@@ -1270,7 +1255,7 @@ void PCB_IO_PADS::loadReuseBlockGroups()
             if( field->GetName() == wxT( "PADS_Reuse_Block" ) )
             {
                 std::string blockName = field->GetText().ToStdString();
-                auto groupIt = blockGroups.find( blockName );
+                auto        groupIt = blockGroups.find( blockName );
 
                 if( groupIt != blockGroups.end() )
                     groupIt->second->AddItem( fp );
@@ -1328,7 +1313,7 @@ void PCB_IO_PADS::loadTestPoints()
 
         // Default layer and size; refined below from the via definition.
         PCB_LAYER_ID layer = ( tp.side == 2 ) ? B_Cu : F_Cu;
-        int tpSize = std::max( scaleSize( 50.0 ), m_minObjectSize );
+        int          tpSize = std::max( scaleSize( 50.0 ), m_minObjectSize );
 
         auto it = via_defs.find( tp.symbol_name );
 
@@ -1342,24 +1327,22 @@ void PCB_IO_PADS::loadTestPoints()
             // in-circuit test point) the soldermask layers (25=top, 28=bottom)
             // indicate the side instead.  The pad size falls back to the largest
             // stack entry when the via definition carries no explicit size.
-            double stackSize    = def.size;
-            bool   hasTopPad    = false;
+            double stackSize = def.size;
+            bool   hasTopPad = false;
             bool   hasBottomPad = false;
-            bool   hasMaskTop   = false;
-            bool   hasMaskBot   = false;
+            bool   hasMaskTop = false;
+            bool   hasMaskBot = false;
 
             for( const PADS_IO::PAD_STACK_LAYER& stackLayer : def.stack )
             {
                 if( def.size <= 0.0 && stackLayer.sizeA > stackSize )
                     stackSize = stackLayer.sizeA;
 
-                if( stackLayer.layer == PADS_LAYER_MAPPER::LAYER_PAD_STACK_TOP
-                    && stackLayer.sizeA > 0.0 )
+                if( stackLayer.layer == PADS_LAYER_MAPPER::LAYER_PAD_STACK_TOP && stackLayer.sizeA > 0.0 )
                 {
                     hasTopPad = true;
                 }
-                else if( stackLayer.layer == PADS_LAYER_MAPPER::LAYER_PAD_STACK_BOTTOM
-                         && stackLayer.sizeA > 0.0 )
+                else if( stackLayer.layer == PADS_LAYER_MAPPER::LAYER_PAD_STACK_BOTTOM && stackLayer.sizeA > 0.0 )
                 {
                     hasBottomPad = true;
                 }
@@ -1456,9 +1439,9 @@ void PCB_IO_PADS::loadTracksAndVias()
             {
                 if( m_reporter )
                 {
-                    m_reporter->Report( wxString::Format( _( "Skipping track on non-copper layer %d" ),
-                                                          track_def.layer ),
-                                        RPT_SEVERITY_WARNING );
+                    m_reporter->Report(
+                            wxString::Format( _( "Skipping track on non-copper layer %d" ), track_def.layer ),
+                            RPT_SEVERITY_WARNING );
                 }
 
                 continue;
@@ -1517,15 +1500,15 @@ void PCB_IO_PADS::loadTracksAndVias()
                 continue;
 
             VIATYPE viaType = VIATYPE::THROUGH;
-            auto it = m_parser->GetViaDefs().find( via_def.name );
+            auto    it = m_parser->GetViaDefs().find( via_def.name );
 
             if( it != m_parser->GetViaDefs().end() )
             {
                 switch( it->second.via_type )
                 {
-                case PADS_IO::VIA_TYPE::THROUGH:  viaType = VIATYPE::THROUGH;  break;
-                case PADS_IO::VIA_TYPE::BLIND:    viaType = VIATYPE::BLIND;    break;
-                case PADS_IO::VIA_TYPE::BURIED:   viaType = VIATYPE::BURIED;   break;
+                case PADS_IO::VIA_TYPE::THROUGH: viaType = VIATYPE::THROUGH; break;
+                case PADS_IO::VIA_TYPE::BLIND: viaType = VIATYPE::BLIND; break;
+                case PADS_IO::VIA_TYPE::BURIED: viaType = VIATYPE::BURIED; break;
                 case PADS_IO::VIA_TYPE::MICROVIA: viaType = VIATYPE::MICROVIA; break;
                 }
             }
@@ -1555,10 +1538,8 @@ void PCB_IO_PADS::loadTracksAndVias()
                 via->SetWidth( PADSTACK::ALL_LAYERS, std::max( scaleSize( def.size ), m_minObjectSize ) );
                 via->SetDrill( std::max( scaleSize( def.drill ), m_minObjectSize ) );
 
-                PCB_LAYER_ID startLayer = ( def.start_layer > 0 ) ? getMappedLayer( def.start_layer )
-                                                                  : UNDEFINED_LAYER;
-                PCB_LAYER_ID endLayer = ( def.end_layer > 0 ) ? getMappedLayer( def.end_layer )
-                                                              : UNDEFINED_LAYER;
+                PCB_LAYER_ID startLayer = ( def.start_layer > 0 ) ? getMappedLayer( def.start_layer ) : UNDEFINED_LAYER;
+                PCB_LAYER_ID endLayer = ( def.end_layer > 0 ) ? getMappedLayer( def.end_layer ) : UNDEFINED_LAYER;
 
                 if( startLayer != UNDEFINED_LAYER && endLayer != UNDEFINED_LAYER )
                 {
@@ -1597,88 +1578,84 @@ void PCB_IO_PADS::loadCopperShapes()
 
     // Check if a COPPER_SHAPE is a non-copper straight-line segment suitable for
     // rectangle grouping (2 outline points, no arcs, not filled, not cutout).
-    auto isRectCandidate =
-            []( const PADS_IO::COPPER_SHAPE& cs )
-            {
-                return cs.outline.size() == 2 && !cs.outline[1].is_arc
-                       && !cs.filled && !cs.is_cutout;
-            };
+    auto isRectCandidate = []( const PADS_IO::COPPER_SHAPE& cs )
+    {
+        return cs.outline.size() == 2 && !cs.outline[1].is_arc && !cs.filled && !cs.is_cutout;
+    };
 
     // Check if 4 consecutive entries at idx form a closed axis-aligned rectangle.
     // Each entry must have the same net_name and layer, and consecutive segment
     // endpoints must connect to form a closed cycle with only horizontal/vertical edges.
-    auto tryFormRectangle =
-            [&]( size_t idx, VECTOR2I& minCorner, VECTOR2I& maxCorner ) -> bool
-            {
-                if( idx + 3 >= copperShapes.size() )
-                    return false;
+    auto tryFormRectangle = [&]( size_t idx, VECTOR2I& minCorner, VECTOR2I& maxCorner ) -> bool
+    {
+        if( idx + 3 >= copperShapes.size() )
+            return false;
 
-                const PADS_IO::COPPER_SHAPE& c0 = copperShapes[idx];
-                const PADS_IO::COPPER_SHAPE& c1 = copperShapes[idx + 1];
-                const PADS_IO::COPPER_SHAPE& c2 = copperShapes[idx + 2];
-                const PADS_IO::COPPER_SHAPE& c3 = copperShapes[idx + 3];
+        const PADS_IO::COPPER_SHAPE& c0 = copperShapes[idx];
+        const PADS_IO::COPPER_SHAPE& c1 = copperShapes[idx + 1];
+        const PADS_IO::COPPER_SHAPE& c2 = copperShapes[idx + 2];
+        const PADS_IO::COPPER_SHAPE& c3 = copperShapes[idx + 3];
 
-                if( !isRectCandidate( c0 ) || !isRectCandidate( c1 )
-                    || !isRectCandidate( c2 ) || !isRectCandidate( c3 ) )
-                {
-                    return false;
-                }
+        if( !isRectCandidate( c0 ) || !isRectCandidate( c1 ) || !isRectCandidate( c2 ) || !isRectCandidate( c3 ) )
+        {
+            return false;
+        }
 
-                if( c1.net_name != c0.net_name || c2.net_name != c0.net_name || c3.net_name != c0.net_name )
-                    return false;
+        if( c1.net_name != c0.net_name || c2.net_name != c0.net_name || c3.net_name != c0.net_name )
+            return false;
 
-                if( c1.layer != c0.layer || c2.layer != c0.layer || c3.layer != c0.layer )
-                    return false;
+        if( c1.layer != c0.layer || c2.layer != c0.layer || c3.layer != c0.layer )
+            return false;
 
-                // Get the 4 segment start/end pairs in scaled coordinates
-                VECTOR2I pts[8];
-                const PADS_IO::COPPER_SHAPE* segs[4] = { &c0, &c1, &c2, &c3 };
+        // Get the 4 segment start/end pairs in scaled coordinates
+        VECTOR2I                     pts[8];
+        const PADS_IO::COPPER_SHAPE* segs[4] = { &c0, &c1, &c2, &c3 };
 
-                for( int i = 0; i < 4; ++i )
-                {
-                    pts[i * 2] = VECTOR2I( scaleCoord( segs[i]->outline[0].x, true ),
-                                           scaleCoord( segs[i]->outline[0].y, false ) );
-                    pts[i * 2 + 1] = VECTOR2I( scaleCoord( segs[i]->outline[1].x, true ),
-                                               scaleCoord( segs[i]->outline[1].y, false ) );
-                }
+        for( int i = 0; i < 4; ++i )
+        {
+            pts[i * 2] =
+                    VECTOR2I( scaleCoord( segs[i]->outline[0].x, true ), scaleCoord( segs[i]->outline[0].y, false ) );
+            pts[i * 2 + 1] =
+                    VECTOR2I( scaleCoord( segs[i]->outline[1].x, true ), scaleCoord( segs[i]->outline[1].y, false ) );
+        }
 
-                // Each segment must be axis-aligned
-                for( int i = 0; i < 4; ++i )
-                {
-                    VECTOR2I s = pts[i * 2];
-                    VECTOR2I e = pts[i * 2 + 1];
+        // Each segment must be axis-aligned
+        for( int i = 0; i < 4; ++i )
+        {
+            VECTOR2I s = pts[i * 2];
+            VECTOR2I e = pts[i * 2 + 1];
 
-                    if( s.x != e.x && s.y != e.y )
-                        return false;
-                }
+            if( s.x != e.x && s.y != e.y )
+                return false;
+        }
 
-                // Consecutive segments must connect (end of N == start of N+1)
-                for( int i = 0; i < 3; ++i )
-                {
-                    if( pts[i * 2 + 1] != pts[( i + 1 ) * 2] )
-                        return false;
-                }
+        // Consecutive segments must connect (end of N == start of N+1)
+        for( int i = 0; i < 3; ++i )
+        {
+            if( pts[i * 2 + 1] != pts[( i + 1 ) * 2] )
+                return false;
+        }
 
-                // Cycle must close (end of last == start of first)
-                if( pts[7] != pts[0] )
-                    return false;
+        // Cycle must close (end of last == start of first)
+        if( pts[7] != pts[0] )
+            return false;
 
-                // Compute bounding box from the 4 corner points
-                int minX = pts[0].x, maxX = pts[0].x;
-                int minY = pts[0].y, maxY = pts[0].y;
+        // Compute bounding box from the 4 corner points
+        int minX = pts[0].x, maxX = pts[0].x;
+        int minY = pts[0].y, maxY = pts[0].y;
 
-                for( int i = 0; i < 8; ++i )
-                {
-                    minX = std::min( minX, pts[i].x );
-                    maxX = std::max( maxX, pts[i].x );
-                    minY = std::min( minY, pts[i].y );
-                    maxY = std::max( maxY, pts[i].y );
-                }
+        for( int i = 0; i < 8; ++i )
+        {
+            minX = std::min( minX, pts[i].x );
+            maxX = std::max( maxX, pts[i].x );
+            minY = std::min( minY, pts[i].y );
+            maxY = std::max( maxY, pts[i].y );
+        }
 
-                minCorner = VECTOR2I( minX, minY );
-                maxCorner = VECTOR2I( maxX, maxY );
-                return true;
-            };
+        minCorner = VECTOR2I( minX, minY );
+        maxCorner = VECTOR2I( maxX, maxY );
+        return true;
+    };
 
     for( size_t idx = 0; idx < copperShapes.size(); ++idx )
     {
@@ -1696,9 +1673,9 @@ void PCB_IO_PADS::loadCopperShapes()
         {
             if( m_reporter )
             {
-                m_reporter->Report( wxString::Format( _( "COPPER item on unmapped layer %d defaulting to F.Cu" ),
-                                                      copper.layer ),
-                                    RPT_SEVERITY_WARNING );
+                m_reporter->Report(
+                        wxString::Format( _( "COPPER item on unmapped layer %d defaulting to F.Cu" ), copper.layer ),
+                        RPT_SEVERITY_WARNING );
             }
 
             layer = F_Cu;
@@ -1865,11 +1842,11 @@ void PCB_IO_PADS::loadClusterGroups()
         if( net )
         {
             std::string netName = net->GetNetname().ToStdString();
-            auto clusterIt = netToClusterMap.find( netName );
+            auto        clusterIt = netToClusterMap.find( netName );
 
             if( clusterIt != netToClusterMap.end() )
             {
-                int clusterId = clusterIt->second->id;
+                int  clusterId = clusterIt->second->id;
                 auto groupIt = clusterGroups.find( clusterId );
 
                 if( groupIt != clusterGroups.end() )
@@ -1887,17 +1864,16 @@ void PCB_IO_PADS::loadZones()
 
     // Returns true if the points can produce a valid polygon (at least 3 vertices
     // for a regular polygon, or a single full-circle point).
-    auto isValidPoly =
-            []( const std::vector<PADS_IO::ARC_POINT>& pts )
-            {
-                if( pts.size() >= 3 )
-                    return true;
+    auto isValidPoly = []( const std::vector<PADS_IO::ARC_POINT>& pts )
+    {
+        if( pts.size() >= 3 )
+            return true;
 
-                if( pts.size() == 1 && pts[0].is_arc && std::abs( pts[0].arc.delta_angle ) >= 359.0 )
-                    return true;
+        if( pts.size() == 1 && pts[0].is_arc && std::abs( pts[0].arc.delta_angle ) >= 359.0 )
+            return true;
 
-                return false;
-            };
+        return false;
+    };
 
     // PADS uses lower numbers = higher priority (priority 1 fills on top),
     // while KiCad uses higher numbers = higher priority.
@@ -1924,8 +1900,7 @@ void PCB_IO_PADS::loadZones()
             continue;
         }
 
-        if( pour_def.style == PADS_IO::POUR_STYLE::VOIDOUT
-            || pour_def.thermal_type != PADS_IO::THERMAL_TYPE::NONE )
+        if( pour_def.style == PADS_IO::POUR_STYLE::VOIDOUT || pour_def.thermal_type != PADS_IO::THERMAL_TYPE::NONE )
         {
             continue;
         }
@@ -1973,7 +1948,7 @@ void PCB_IO_PADS::loadZones()
         if( zoneIt == pourZoneMap.end() )
             continue;
 
-        ZONE* zone = zoneIt->second;
+        ZONE*        zone = zoneIt->second;
         PCB_LAYER_ID pourLayer = zone->GetLayer();
 
         SHAPE_POLY_SET fillPoly;
@@ -2074,8 +2049,7 @@ void PCB_IO_PADS::loadBoardOutline()
             const PADS_IO::ARC_POINT& pLast = pts.back();
             const PADS_IO::ARC_POINT& pFirst = pts.front();
 
-            bool needsClosing = ( std::abs( pLast.x - pFirst.x ) > 0.001
-                                  || std::abs( pLast.y - pFirst.y ) > 0.001 );
+            bool needsClosing = ( std::abs( pLast.x - pFirst.x ) > 0.001 || std::abs( pLast.y - pFirst.y ) > 0.001 );
 
             if( needsClosing )
             {
@@ -2117,7 +2091,7 @@ void PCB_IO_PADS::loadGraphicLines()
             PCB_SHAPE* shape = new PCB_SHAPE( m_loadBoard );
             shape->SetShape( SHAPE_T::CIRCLE );
             VECTOR2I center( scaleCoord( pts[0].arc.cx, true ), scaleCoord( pts[0].arc.cy, false ) );
-            int radius = std::max( scaleSize( pts[0].arc.radius ), m_minObjectSize );
+            int      radius = std::max( scaleSize( pts[0].arc.radius ), m_minObjectSize );
             shape->SetCenter( center );
             shape->SetEnd( VECTOR2I( center.x + radius, center.y ) );
             shape->SetWidth( scaleSize( graphic.width ) );
@@ -2160,8 +2134,7 @@ void PCB_IO_PADS::loadGraphicLines()
             const PADS_IO::ARC_POINT& pLast = pts.back();
             const PADS_IO::ARC_POINT& pFirst = pts.front();
 
-            bool needsClosing = ( std::abs( pLast.x - pFirst.x ) > 0.001
-                                  || std::abs( pLast.y - pFirst.y ) > 0.001 );
+            bool needsClosing = ( std::abs( pLast.x - pFirst.x ) > 0.001 || std::abs( pLast.y - pFirst.y ) > 0.001 );
 
             if( needsClosing )
             {
@@ -2187,8 +2160,8 @@ void PCB_IO_PADS::loadGraphicLines()
 }
 
 
-std::map<wxString, PCB_LAYER_ID> PCB_IO_PADS::DefaultLayerMappingCallback(
-        const std::vector<INPUT_LAYER_DESC>& aInputLayerDescriptionVector )
+std::map<wxString, PCB_LAYER_ID>
+PCB_IO_PADS::DefaultLayerMappingCallback( const std::vector<INPUT_LAYER_DESC>& aInputLayerDescriptionVector )
 {
     std::map<wxString, PCB_LAYER_ID> layer_map;
 
@@ -2228,8 +2201,7 @@ void PCB_IO_PADS::clearLoadingState()
 }
 
 
-void PCB_IO_PADS::setPcbShapeArc( PCB_SHAPE* aShape, const PADS_IO::ARC_POINT& aPrev,
-                                  const PADS_IO::ARC_POINT& aCurr )
+void PCB_IO_PADS::setPcbShapeArc( PCB_SHAPE* aShape, const PADS_IO::ARC_POINT& aPrev, const PADS_IO::ARC_POINT& aCurr )
 {
     aShape->SetShape( SHAPE_T::ARC );
 
@@ -2263,22 +2235,22 @@ void PCB_IO_PADS::loadBoardSetup()
     {
         switch( m_parser->GetParameters().units )
         {
-        case PADS_IO::UNIT_TYPE::MILS:   m_converter->UnitConverter().SetBaseUnits( PADS_UNIT_TYPE::MILS );   break;
+        case PADS_IO::UNIT_TYPE::MILS: m_converter->UnitConverter().SetBaseUnits( PADS_UNIT_TYPE::MILS ); break;
         case PADS_IO::UNIT_TYPE::METRIC: m_converter->UnitConverter().SetBaseUnits( PADS_UNIT_TYPE::METRIC ); break;
         case PADS_IO::UNIT_TYPE::INCHES: m_converter->UnitConverter().SetBaseUnits( PADS_UNIT_TYPE::INCHES ); break;
         }
     }
 
     m_converter->SetScaleFactor( m_parser->IsBasicUnits()
-            ? PADS_UNIT_CONVERTER::BASIC_TO_NM
-            : ( m_parser->GetParameters().units == PADS_IO::UNIT_TYPE::MILS
-                    ? PADS_UNIT_CONVERTER::MILS_TO_NM
-                    : m_parser->GetParameters().units == PADS_IO::UNIT_TYPE::METRIC
-                            ? PADS_UNIT_CONVERTER::MM_TO_NM
-                            : PADS_UNIT_CONVERTER::INCHES_TO_NM ) );
+                                         ? PADS_UNIT_CONVERTER::BASIC_TO_NM
+                                         : ( m_parser->GetParameters().units == PADS_IO::UNIT_TYPE::MILS
+                                                     ? PADS_UNIT_CONVERTER::MILS_TO_NM
+                                             : m_parser->GetParameters().units == PADS_IO::UNIT_TYPE::METRIC
+                                                     ? PADS_UNIT_CONVERTER::MM_TO_NM
+                                                     : PADS_UNIT_CONVERTER::INCHES_TO_NM ) );
 
     const PADS_IO::DESIGN_RULES& designRules = m_parser->GetDesignRules();
-    BOARD_DESIGN_SETTINGS& bds = m_loadBoard->GetDesignSettings();
+    BOARD_DESIGN_SETTINGS&       bds = m_loadBoard->GetDesignSettings();
 
     // Without these flags BOARD::SetProject replaces the imported rules with project defaults
     m_loadBoard->m_LegacyDesignSettingsLoaded = true;
@@ -2292,15 +2264,46 @@ void PCB_IO_PADS::loadBoardSetup()
             aSetter( scaleSize( aValue ) );
     };
 
-    apply( FIELD::MIN_CLEARANCE, designRules.min_clearance, [&]( int v ) { bds.m_MinClearance = v; } );
-    apply( FIELD::MIN_TRACK_WIDTH, designRules.min_track_width, [&]( int v ) { bds.m_TrackMinWidth = v; } );
-    apply( FIELD::MIN_VIA_SIZE, designRules.min_via_size, [&]( int v ) { bds.m_ViasMinSize = v; } );
-    apply( FIELD::MIN_VIA_DRILL, designRules.min_via_drill, [&]( int v ) { bds.m_MinThroughDrill = v; } );
-    apply( FIELD::HOLE_TO_HOLE, designRules.hole_to_hole, [&]( int v ) { bds.m_HoleToHoleMin = v; } );
-    apply( FIELD::SILK_CLEARANCE, designRules.silk_clearance, [&]( int v ) { bds.m_SilkClearance = v; } );
-    apply( FIELD::MASK_CLEARANCE, designRules.mask_clearance, [&]( int v ) { bds.m_SolderMaskExpansion = v; } );
+    apply( FIELD::MIN_CLEARANCE, designRules.min_clearance,
+           [&]( int v )
+           {
+               bds.m_MinClearance = v;
+           } );
+    apply( FIELD::MIN_TRACK_WIDTH, designRules.min_track_width,
+           [&]( int v )
+           {
+               bds.m_TrackMinWidth = v;
+           } );
+    apply( FIELD::MIN_VIA_SIZE, designRules.min_via_size,
+           [&]( int v )
+           {
+               bds.m_ViasMinSize = v;
+           } );
+    apply( FIELD::MIN_VIA_DRILL, designRules.min_via_drill,
+           [&]( int v )
+           {
+               bds.m_MinThroughDrill = v;
+           } );
+    apply( FIELD::HOLE_TO_HOLE, designRules.hole_to_hole,
+           [&]( int v )
+           {
+               bds.m_HoleToHoleMin = v;
+           } );
+    apply( FIELD::SILK_CLEARANCE, designRules.silk_clearance,
+           [&]( int v )
+           {
+               bds.m_SilkClearance = v;
+           } );
+    apply( FIELD::MASK_CLEARANCE, designRules.mask_clearance,
+           [&]( int v )
+           {
+               bds.m_SolderMaskExpansion = v;
+           } );
     apply( FIELD::COPPER_EDGE_CLEARANCE, designRules.copper_edge_clearance,
-           [&]( int v ) { bds.m_CopperEdgeClearance = v; } );
+           [&]( int v )
+           {
+               bds.m_CopperEdgeClearance = v;
+           } );
 
     // Do not set the default zone clearance from the PADS design rules.  In PADS,
     // zone (copper pour) clearance is resolved through the net/netclass clearance
@@ -2347,7 +2350,7 @@ void PCB_IO_PADS::loadBoardSetup()
         // Use the file's designated default signal via, falling back to the first
         // definition if no explicit default was specified
         const std::string& defaultViaName = m_parser->GetParameters().default_signal_via;
-        auto defaultIt = viaDefs.find( defaultViaName );
+        auto               defaultIt = viaDefs.find( defaultViaName );
 
         if( defaultIt == viaDefs.end() )
             defaultIt = viaDefs.begin();
@@ -2375,7 +2378,7 @@ void PCB_IO_PADS::loadBoardSetup()
         if( nc.name.empty() )
             continue;
 
-        wxString ncName = PADS_COMMON::ConvertText( nc.name );
+        wxString                  ncName = PADS_COMMON::ConvertText( nc.name );
         std::shared_ptr<NETCLASS> netclass = std::make_shared<NETCLASS>( ncName );
 
         if( nc.clearance > 0 )

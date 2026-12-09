@@ -73,13 +73,12 @@ BOOST_AUTO_TEST_CASE( ScreenIndexTracksSymbolPinReplacementAndUndo )
     schematic->RebuildConnectivity();
     SCH_CONNECTIVITY::FACADE rebuilt;
 
-    const auto verify =
-            [&]()
-            {
-                const std::string incremental = SCH_CONNECTIVITY::Dump( *schematic, schematic->Connectivity() );
-                rebuilt.Update( *schematic, true );
-                BOOST_CHECK_EQUAL( incremental, SCH_CONNECTIVITY::Dump( *schematic, rebuilt ) );
-            };
+    const auto verify = [&]()
+    {
+        const std::string incremental = SCH_CONNECTIVITY::Dump( *schematic, schematic->Connectivity() );
+        rebuilt.Update( *schematic, true );
+        BOOST_CHECK_EQUAL( incremental, SCH_CONNECTIVITY::Dump( *schematic, rebuilt ) );
+    };
 
     verify();
 
@@ -143,9 +142,9 @@ BOOST_AUTO_TEST_CASE( AssigningSymbolPreservesAlternatePinDefinitions )
     }
 
     BOOST_REQUIRE( symbol );
-    const KIID id = pin->m_Uuid;
+    const KIID     id = pin->m_Uuid;
     const wxString alternate = pin->GetAlt();
-    const auto type = pin->GetType();
+    const auto     type = pin->GetType();
     BOOST_REQUIRE( screen->GetConnectivityItem( id ) == pin );
     auto copy = std::make_unique<SCH_SYMBOL>( *symbol );
     *symbol = *copy;

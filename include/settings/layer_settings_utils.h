@@ -43,7 +43,7 @@ enum class VISIBILITY_LAYER
     FOOTPRINT_REFERENCES,
     FOOTPRINT_TEXT,
     FOOTPRINT_ANCHORS,
-    LY_POINTS,              // Do not use POINTS: it collide with a Windows header define
+    LY_POINTS, // Do not use POINTS: it collide with a Windows header define
     VIA_STITCHING,
     RATSNEST,
     DRC_WARNINGS,
@@ -63,11 +63,11 @@ enum class VISIBILITY_LAYER
  */
 GAL_SET UserVisbilityLayers();
 
-GAL_LAYER_ID RenderLayerFromVisibilityLayer( VISIBILITY_LAYER aLayer );
+GAL_LAYER_ID                    RenderLayerFromVisibilityLayer( VISIBILITY_LAYER aLayer );
 std::optional<VISIBILITY_LAYER> VisibilityLayerFromRenderLayer( GAL_LAYER_ID aLayerId );
 
 std::optional<GAL_LAYER_ID> RenderLayerFromVisbilityString( const std::string& aLayer );
-std::string VisibilityLayerToString( VISIBILITY_LAYER aLayerId );
+std::string                 VisibilityLayerToString( VISIBILITY_LAYER aLayerId );
 
 
 #endif //LAYER_SETTINGS_UTILS_H

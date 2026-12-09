@@ -46,11 +46,9 @@ bool supportsMergetoolKind( KICAD_DIFF::DOC_KIND aKind )
     case KICAD_DIFF::DOC_KIND::PCB:
     case KICAD_DIFF::DOC_KIND::SCH:
     case KICAD_DIFF::DOC_KIND::SYM_LIB:
-    case KICAD_DIFF::DOC_KIND::FOOTPRINT:
-        return true;
+    case KICAD_DIFF::DOC_KIND::FOOTPRINT: return true;
 
-    default:
-        return false;
+    default: return false;
     }
 }
 } // namespace
@@ -92,10 +90,8 @@ int MERGETOOL_FRAME::RunMerge()
     // Interactive: the merge opens DIALOG_KICAD_MERGE_3WAY for unresolved conflicts.
     WX_STRING_REPORTER reporter;
     const bool         singleFile = kind == KICAD_DIFF::DOC_KIND::FOOTPRINT;
-    int                exitCode = KICAD_DIFF::DispatchMerge( Kiway(), kind, m_paths.ancestor,
-                                                            m_paths.ours, m_paths.theirs,
-                                                            m_paths.output, /* interactive */ true,
-                                                            singleFile, &reporter );
+    int exitCode = KICAD_DIFF::DispatchMerge( Kiway(), kind, m_paths.ancestor, m_paths.ours, m_paths.theirs,
+                                              m_paths.output, /* interactive */ true, singleFile, &reporter );
 
     if( exitCode != CLI::EXIT_CODES::ERR_CANCELLED && reporter.HasMessage() )
     {
@@ -106,4 +102,3 @@ int MERGETOOL_FRAME::RunMerge()
 
     return exitCode;
 }
-

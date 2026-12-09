@@ -55,7 +55,7 @@ BOOST_FIXTURE_TEST_CASE( StackedPinNomenclature_ExpandsCorrectly, STACKED_PIN_FI
 
     SCH_SHEET_LIST sheets = m_schematic->BuildSheetListSortedByPageNumbers();
     BOOST_REQUIRE( sheets.size() >= 1 );
-    SCH_SCREEN*    screen = sheets.at( 0 ).LastScreen();
+    SCH_SCREEN* screen = sheets.at( 0 ).LastScreen();
 
     // Find the Device:R symbol on the sheet
     SCH_SYMBOL* resistor = nullptr;
@@ -76,19 +76,21 @@ BOOST_FIXTURE_TEST_CASE( StackedPinNomenclature_ExpandsCorrectly, STACKED_PIN_FI
     BOOST_REQUIRE_EQUAL( rpins.size(), 2 );
 
     // For determinism, sort by local Y position
-    std::sort( rpins.begin(), rpins.end(), []( SCH_PIN* a, SCH_PIN* b ) {
-        return a->GetLocalPosition().y < b->GetLocalPosition().y;
-    } );
+    std::sort( rpins.begin(), rpins.end(),
+               []( SCH_PIN* a, SCH_PIN* b )
+               {
+                   return a->GetLocalPosition().y < b->GetLocalPosition().y;
+               } );
 
     // Top pin is [1-5]
-    bool validTop = false;
+    bool                  validTop = false;
     std::vector<wxString> top = rpins[0]->GetStackedPinNumbers( &validTop );
     BOOST_CHECK( validTop );
     std::vector<wxString> expectedTop = ToVector( { "1", "2", "3", "4", "5" } );
     BOOST_CHECK_EQUAL_COLLECTIONS( top.begin(), top.end(), expectedTop.begin(), expectedTop.end() );
 
     // Bottom pin is [6,7,9-11]
-    bool validBot = false;
+    bool                  validBot = false;
     std::vector<wxString> bot = rpins[1]->GetStackedPinNumbers( &validBot );
     BOOST_CHECK( validBot );
     std::vector<wxString> expectedBot = ToVector( { "6", "7", "9", "10", "11" } );

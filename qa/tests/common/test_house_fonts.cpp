@@ -139,7 +139,8 @@ BOOST_AUTO_TEST_CASE( DialogControlsTakeTheInterfaceFont )
 
     struct TEST_DIALOG : public DIALOG_SHIM
     {
-        TEST_DIALOG() : DIALOG_SHIM( nullptr, wxID_ANY, wxS( "House font" ) )
+        TEST_DIALOG() :
+                DIALOG_SHIM( nullptr, wxID_ANY, wxS( "House font" ) )
         {
             m_label = new wxStaticText( this, wxID_ANY, wxS( "Label" ) );
             m_text = new wxTextCtrl( this, wxID_ANY );

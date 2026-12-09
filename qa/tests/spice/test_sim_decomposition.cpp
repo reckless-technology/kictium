@@ -38,7 +38,7 @@ BOOST_AUTO_TEST_CASE( ParseRepeatWithShared )
 BOOST_AUTO_TEST_CASE( FormatRepeatWithShared )
 {
     SIM_DECOMPOSITION dec;
-    dec.mode            = SIM_DECOMPOSITION::MODE::REPEAT_PER_UNIT;
+    dec.mode = SIM_DECOMPOSITION::MODE::REPEAT_PER_UNIT;
     dec.sharedModelPins = { wxS( "VCC" ), wxS( "VEE" ) };
 
     BOOST_CHECK_EQUAL( dec.Format(), wxS( "mode=repeat shared=VCC,VEE" ) );

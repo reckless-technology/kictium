@@ -507,8 +507,7 @@ bool FIELDS_TABLE_DATA_MODEL_BASE::CanClearCell( int aRow, int aCol )
     wxCHECK( aRow >= 0 && aRow < GetNumberRows(), false );
     wxCHECK( aCol >= 0 && aCol < static_cast<int>( m_cols.size() ), false );
 
-    if( IsCellReadOnly( aRow, aCol ) || IsCellClear( aRow, aCol )
-        || IsGeneratedField( m_cols[aCol].m_fieldName ) )
+    if( IsCellReadOnly( aRow, aCol ) || IsCellClear( aRow, aCol ) || IsGeneratedField( m_cols[aCol].m_fieldName ) )
     {
         return false;
     }
@@ -914,9 +913,10 @@ void FIELDS_TABLE_DATA_MODEL_BASE::RestoreUndoState( const wxString& aState )
 
             for( const auto& [variant, state] : j_field_it.value().at( "variants" ).items() )
             {
-                field.m_variants[wxString::FromUTF8( variant )] =
-                                                            { wxString::FromUTF8( state.at( 0 ).get<std::string>() ),
-                                                              wxString::FromUTF8( state.at( 1 ).get<std::string>() ) };
+                field.m_variants[wxString::FromUTF8( variant )] = {
+                    wxString::FromUTF8( state.at( 0 ).get<std::string>() ),
+                    wxString::FromUTF8( state.at( 1 ).get<std::string>() )
+                };
             }
         }
     }

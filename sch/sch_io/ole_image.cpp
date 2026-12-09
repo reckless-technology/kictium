@@ -114,11 +114,10 @@ OLE_IMAGE_PAYLOAD classifyContents( std::vector<uint8_t> aData, std::string aNam
         uint16_t planes = readU16( aData.data() + 12 );
         uint16_t bitCount = readU16( aData.data() + 14 );
 
-        bool depthIsValid = bitCount == 1 || bitCount == 4 || bitCount == 8 || bitCount == 16
-                            || bitCount == 24 || bitCount == 32;
+        bool depthIsValid =
+                bitCount == 1 || bitCount == 4 || bitCount == 8 || bitCount == 16 || bitCount == 24 || bitCount == 32;
 
-        if( headerSize >= 40 && headerSize <= 200 && planes == 1 && depthIsValid && width != 0
-            && height != 0 )
+        if( headerSize >= 40 && headerSize <= 200 && planes == 1 && depthIsValid && width != 0 && height != 0 )
         {
             return { OLE_IMAGE_TYPE::DIB, std::move( aData ), std::move( aName ) };
         }
@@ -447,8 +446,7 @@ std::vector<uint8_t> OleExtractEmbeddedEmf( const std::vector<uint8_t>& aWmf )
                 return {};
             }
 
-            if( chunkSize > expectedEmfSize - emf.size()
-                || remaining != expectedEmfSize - emf.size() - chunkSize )
+            if( chunkSize > expectedEmfSize - emf.size() || remaining != expectedEmfSize - emf.size() - chunkSize )
                 return {};
 
             emf.insert( emf.end(), header + c_COMMENT_HEADER_SIZE, header + c_COMMENT_HEADER_SIZE + chunkSize );
@@ -549,8 +547,7 @@ std::vector<uint8_t> OleExtractCiImage( const std::vector<uint8_t>& aPayload )
 }
 
 
-VECTOR2I OleWmfRenderSize( int aNaturalWidth, int aNaturalHeight, int aMaxWidth, int aMaxHeight,
-                             double aTargetAspect )
+VECTOR2I OleWmfRenderSize( int aNaturalWidth, int aNaturalHeight, int aMaxWidth, int aMaxHeight, double aTargetAspect )
 {
     if( aNaturalWidth <= 0 || aNaturalHeight <= 0 || aMaxWidth <= 0 || aMaxHeight <= 0 )
         return VECTOR2I( 0, 0 );
@@ -580,7 +577,7 @@ VECTOR2I OleWmfRenderSize( int aNaturalWidth, int aNaturalHeight, int aMaxWidth,
 }
 
 bool OleRenderWmf( const std::vector<uint8_t>& aWmf, int aMaxWidth, int aMaxHeight, wxImage& aImage,
-                     double aTargetAspect )
+                   double aTargetAspect )
 {
     if( aWmf.empty() || aWmf.size() > MAX_STREAM_BYTES
         || aWmf.size() > static_cast<size_t>( std::numeric_limits<long>::max() ) )
@@ -606,8 +603,8 @@ bool OleRenderWmf( const std::vector<uint8_t>& aWmf, int aMaxWidth, int aMaxHeig
     options.function = wmf_gd_function;
     options.fontdirs = fontDirs;
 
-    constexpr unsigned long flags = WMF_OPT_FUNCTION | WMF_OPT_FONTDIRS | WMF_OPT_SYS_FONTS
-                                    | WMF_OPT_IGNORE_NONFATAL | WMF_OPT_NO_DEBUG | WMF_OPT_NO_ERROR;
+    constexpr unsigned long flags = WMF_OPT_FUNCTION | WMF_OPT_FONTDIRS | WMF_OPT_SYS_FONTS | WMF_OPT_IGNORE_NONFATAL
+                                    | WMF_OPT_NO_DEBUG | WMF_OPT_NO_ERROR;
 
     if( wmf_api_create( &api, flags, &options ) != wmf_E_None )
         return false;
@@ -638,8 +635,8 @@ bool OleRenderWmf( const std::vector<uint8_t>& aWmf, int aMaxWidth, int aMaxHeig
         return false;
     }
 
-    VECTOR2I renderSize = OleWmfRenderSize( naturalWidth, naturalHeight, std::max( 1, aMaxWidth ),
-                                              std::max( 1, aMaxHeight ), aTargetAspect );
+    VECTOR2I     renderSize = OleWmfRenderSize( naturalWidth, naturalHeight, std::max( 1, aMaxWidth ),
+                                                std::max( 1, aMaxHeight ), aTargetAspect );
     unsigned int width = static_cast<unsigned int>( renderSize.x );
     unsigned int height = static_cast<unsigned int>( renderSize.y );
 
@@ -672,8 +669,8 @@ bool OleRenderWmf( const std::vector<uint8_t>& aWmf, int aMaxWidth, int aMaxHeig
 }
 
 
-bool OleRenderMetafilePreview( const std::vector<uint8_t>& aWmf, int aMaxWidth, int aMaxHeight,
-                                 wxImage& aImage, double aTargetAspect, bool* aUsedEmbeddedEmf )
+bool OleRenderMetafilePreview( const std::vector<uint8_t>& aWmf, int aMaxWidth, int aMaxHeight, wxImage& aImage,
+                               double aTargetAspect, bool* aUsedEmbeddedEmf )
 {
     if( aUsedEmbeddedEmf )
         *aUsedEmbeddedEmf = false;

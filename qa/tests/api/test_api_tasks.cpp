@@ -60,8 +60,7 @@ public:
 
         switch( m_behavior )
         {
-        case BEHAVIOR::COMPLETE:
-            break;
+        case BEHAVIOR::COMPLETE: break;
 
         case BEHAVIOR::REPORT_FAILED:
             m_state = kiapi::common::tasks::TS_FAILED;
@@ -73,11 +72,9 @@ public:
             m_errorMessage = "reported cancellation";
             break;
 
-        case BEHAVIOR::THROW_STD:
-            throw std::runtime_error( "boom" );
+        case BEHAVIOR::THROW_STD: throw std::runtime_error( "boom" );
 
-        case BEHAVIOR::THROW_UNKNOWN:
-            throw 42;
+        case BEHAVIOR::THROW_UNKNOWN: throw 42;
         }
     }
 
@@ -93,10 +90,10 @@ public:
     int RunCount() const { return m_runCount; }
 
 private:
-    BEHAVIOR                          m_behavior;
-    int                               m_runCount = 0;
-    kiapi::common::tasks::TaskState   m_state = kiapi::common::tasks::TS_UNKNOWN;
-    std::string                       m_errorMessage;
+    BEHAVIOR                        m_behavior;
+    int                             m_runCount = 0;
+    kiapi::common::tasks::TaskState m_state = kiapi::common::tasks::TS_UNKNOWN;
+    std::string                     m_errorMessage;
 };
 
 
@@ -125,7 +122,7 @@ BOOST_AUTO_TEST_CASE( StartTaskEnforcesSingleFlight )
     // Run anything left over by an earlier test so the first StartTask cannot be rejected
     scheduler.Pump();
 
-    auto first = std::make_shared<TEST_TASK>( TEST_TASK::BEHAVIOR::COMPLETE );
+    auto                       first = std::make_shared<TEST_TASK>( TEST_TASK::BEHAVIOR::COMPLETE );
     std::optional<std::string> firstToken = scheduler.StartTask( first, "first" );
     BOOST_REQUIRE( firstToken.has_value() );
     BOOST_CHECK( scheduler.AnyTaskRunning() );
@@ -149,7 +146,7 @@ BOOST_AUTO_TEST_CASE( TaskExceptionIsReportedAndDoesNotBlockScheduler )
     API_TASK_SCHEDULER& scheduler = API_TASK_SCHEDULER::Instance();
     scheduler.Pump();
 
-    auto throwing = std::make_shared<TEST_TASK>( TEST_TASK::BEHAVIOR::THROW_STD );
+    auto                       throwing = std::make_shared<TEST_TASK>( TEST_TASK::BEHAVIOR::THROW_STD );
     std::optional<std::string> token = scheduler.StartTask( throwing, "throwing" );
     BOOST_REQUIRE( token.has_value() );
 
@@ -163,7 +160,7 @@ BOOST_AUTO_TEST_CASE( TaskExceptionIsReportedAndDoesNotBlockScheduler )
     BOOST_CHECK( !scheduler.AnyTaskRunning() );
 
     // A failed task must not leave the scheduler permanently busy
-    auto following = std::make_shared<TEST_TASK>( TEST_TASK::BEHAVIOR::COMPLETE );
+    auto                       following = std::make_shared<TEST_TASK>( TEST_TASK::BEHAVIOR::COMPLETE );
     std::optional<std::string> followingToken = scheduler.StartTask( following, "following" );
     BOOST_REQUIRE( followingToken.has_value() );
 
@@ -180,7 +177,7 @@ BOOST_AUTO_TEST_CASE( TaskUnknownExceptionIsReportedAsFailure )
     API_TASK_SCHEDULER& scheduler = API_TASK_SCHEDULER::Instance();
     scheduler.Pump();
 
-    auto throwing = std::make_shared<TEST_TASK>( TEST_TASK::BEHAVIOR::THROW_UNKNOWN );
+    auto                       throwing = std::make_shared<TEST_TASK>( TEST_TASK::BEHAVIOR::THROW_UNKNOWN );
     std::optional<std::string> token = scheduler.StartTask( throwing, "throwing" );
     BOOST_REQUIRE( token.has_value() );
 
@@ -198,7 +195,7 @@ BOOST_AUTO_TEST_CASE( TaskReportedFailureIsPreserved )
     API_TASK_SCHEDULER& scheduler = API_TASK_SCHEDULER::Instance();
     scheduler.Pump();
 
-    auto task = std::make_shared<TEST_TASK>( TEST_TASK::BEHAVIOR::REPORT_FAILED );
+    auto                       task = std::make_shared<TEST_TASK>( TEST_TASK::BEHAVIOR::REPORT_FAILED );
     std::optional<std::string> token = scheduler.StartTask( task, "reported" );
     BOOST_REQUIRE( token.has_value() );
 
@@ -216,7 +213,7 @@ BOOST_AUTO_TEST_CASE( TaskReportedCancellationIsPreserved )
     API_TASK_SCHEDULER& scheduler = API_TASK_SCHEDULER::Instance();
     scheduler.Pump();
 
-    auto task = std::make_shared<TEST_TASK>( TEST_TASK::BEHAVIOR::REPORT_CANCELLED );
+    auto                       task = std::make_shared<TEST_TASK>( TEST_TASK::BEHAVIOR::REPORT_CANCELLED );
     std::optional<std::string> token = scheduler.StartTask( task, "cancelled" );
     BOOST_REQUIRE( token.has_value() );
 
@@ -239,7 +236,7 @@ BOOST_AUTO_TEST_CASE( FinishedTaskRecordsAreEvicted )
 
     for( size_t i = 0; i < API_TASK_SCHEDULER::MAX_FINISHED_TASKS + 1; ++i )
     {
-        auto task = std::make_shared<TEST_TASK>( TEST_TASK::BEHAVIOR::COMPLETE );
+        auto                       task = std::make_shared<TEST_TASK>( TEST_TASK::BEHAVIOR::COMPLETE );
         std::optional<std::string> token = scheduler.StartTask( task, "eviction" );
         BOOST_REQUIRE( token.has_value() );
 
@@ -269,12 +266,12 @@ BOOST_AUTO_TEST_CASE( GetTaskStatusHandlerReportsLifecycle )
     API_HANDLER_COMMON handler;
     BOOST_REQUIRE( handler.CanHandle( std::string( kiapi::common::tasks::GetTaskStatus().GetTypeName() ) ) );
 
-    auto task = std::make_shared<TEST_TASK>( TEST_TASK::BEHAVIOR::COMPLETE );
+    auto                       task = std::make_shared<TEST_TASK>( TEST_TASK::BEHAVIOR::COMPLETE );
     std::optional<std::string> token = scheduler.StartTask( task, "status" );
     BOOST_REQUIRE( token.has_value() );
 
     kiapi::common::ApiRequest runningRequest = makeGetTaskStatusRequest( *token );
-    API_RESULT runningResult = handler.Handle( runningRequest );
+    API_RESULT                runningResult = handler.Handle( runningRequest );
     BOOST_REQUIRE( runningResult.has_value() );
 
     kiapi::common::tasks::TaskStatusResponse runningStatus;
@@ -284,7 +281,7 @@ BOOST_AUTO_TEST_CASE( GetTaskStatusHandlerReportsLifecycle )
     scheduler.Pump();
 
     kiapi::common::ApiRequest completedRequest = makeGetTaskStatusRequest( *token );
-    API_RESULT completedResult = handler.Handle( completedRequest );
+    API_RESULT                completedResult = handler.Handle( completedRequest );
     BOOST_REQUIRE( completedResult.has_value() );
 
     kiapi::common::tasks::TaskStatusResponse completedStatus;
@@ -297,9 +294,8 @@ BOOST_AUTO_TEST_CASE( GetTaskStatusHandlerRejectsUnknownToken )
 {
     API_HANDLER_COMMON handler;
 
-    kiapi::common::ApiRequest request =
-            makeGetTaskStatusRequest( "deadbeef-0000-0000-0000-000000000000" );
-    API_RESULT result = handler.Handle( request );
+    kiapi::common::ApiRequest request = makeGetTaskStatusRequest( "deadbeef-0000-0000-0000-000000000000" );
+    API_RESULT                result = handler.Handle( request );
 
     BOOST_REQUIRE( !result.has_value() );
     BOOST_CHECK_EQUAL( result.error().status(), kiapi::common::ApiStatusCode::AS_BAD_REQUEST );

@@ -25,7 +25,7 @@
 
 #include <mutex>
 #include <atomic>
-#include <ki_exception.h>   // THROW_IO_ERROR
+#include <ki_exception.h> // THROW_IO_ERROR
 
 
 static std::shared_mutex s_curlMutex;

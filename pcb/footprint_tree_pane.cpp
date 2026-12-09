@@ -23,18 +23,17 @@
 #include <footprint_edit_frame.h>
 
 
-FOOTPRINT_TREE_PANE::FOOTPRINT_TREE_PANE( FOOTPRINT_EDIT_FRAME* aParent )
-        : wxPanel( aParent ),
-          m_frame( aParent ),
-          m_tree( nullptr )
+FOOTPRINT_TREE_PANE::FOOTPRINT_TREE_PANE( FOOTPRINT_EDIT_FRAME* aParent ) :
+        wxPanel( aParent ),
+        m_frame( aParent ),
+        m_tree( nullptr )
 {
     // Create widgets
     wxBoxSizer* boxSizer = new wxBoxSizer( wxVERTICAL );
-    m_tree = new LIB_TREE( this, wxT( "footprints" ),
-                           m_frame->GetLibTreeAdapter(), LIB_TREE::SEARCH );
+    m_tree = new LIB_TREE( this, wxT( "footprints" ), m_frame->GetLibTreeAdapter(), LIB_TREE::SEARCH );
     boxSizer->Add( m_tree, 1, wxEXPAND, 5 );
 
-    SetSizer( boxSizer );      // should remove the previous sizer according to wxWidgets docs
+    SetSizer( boxSizer ); // should remove the previous sizer according to wxWidgets docs
     Layout();
     boxSizer->Fit( this );
 

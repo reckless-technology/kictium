@@ -51,15 +51,17 @@
 // afterwards.
 struct NETCHAIN_RECALC_REFRESH_FIXTURE
 {
-    NETCHAIN_RECALC_REFRESH_FIXTURE() : m_settingsManager() {}
+    NETCHAIN_RECALC_REFRESH_FIXTURE() :
+            m_settingsManager()
+    {
+    }
 
     SETTINGS_MANAGER           m_settingsManager;
     std::unique_ptr<SCHEMATIC> m_schematic;
 };
 
 
-BOOST_FIXTURE_TEST_CASE( NetChain_RefreshCommittedChainAcrossUnconditionalRecalc,
-                         NETCHAIN_RECALC_REFRESH_FIXTURE )
+BOOST_FIXTURE_TEST_CASE( NetChain_RefreshCommittedChainAcrossUnconditionalRecalc, NETCHAIN_RECALC_REFRESH_FIXTURE )
 {
     LOCALE_IO dummy;
     KI_TEST::LoadSchematic( m_settingsManager, wxString( "net_chains_four_nets" ), m_schematic );
@@ -76,9 +78,9 @@ BOOST_FIXTURE_TEST_CASE( NetChain_RefreshCommittedChainAcrossUnconditionalRecalc
     SCH_NETCHAIN* potential = potentials.front().get();
     BOOST_REQUIRE( potential );
 
-    const std::set<wxString> originalNets    = potential->GetNets();
-    const std::size_t        originalNetCnt  = originalNets.size();
-    const std::size_t        originalSymCnt  = potential->GetSymbols().size();
+    const std::set<wxString> originalNets = potential->GetNets();
+    const std::size_t        originalNetCnt = originalNets.size();
+    const std::size_t        originalSymCnt = potential->GetSymbols().size();
 
     BOOST_REQUIRE_GT( originalNetCnt, 0u );
     BOOST_REQUIRE_GT( originalSymCnt, 0u );
@@ -94,8 +96,7 @@ BOOST_FIXTURE_TEST_CASE( NetChain_RefreshCommittedChainAcrossUnconditionalRecalc
     graph->Recalculate( sheets, /*aUnconditional=*/true );
 
     SCH_NETCHAIN* refreshed = graph->GetNetChainByName( wxT( "REFRESH_TEST" ) );
-    BOOST_REQUIRE_MESSAGE( refreshed,
-                           "Committed chain disappeared across unconditional Recalculate" );
+    BOOST_REQUIRE_MESSAGE( refreshed, "Committed chain disappeared across unconditional Recalculate" );
 
     BOOST_CHECK_MESSAGE( !refreshed->GetSymbols().empty(),
                          "Committed chain has empty m_symbols after unconditional Recalculate; "
@@ -127,8 +128,7 @@ BOOST_FIXTURE_TEST_CASE( NetChain_RefreshCommittedChainAcrossUnconditionalRecalc
 // Companion check.  User-set netclass and color overrides live on the SCH_NETCHAIN itself
 // (not in the override map) once the chain is committed.  The in-place refresh must NOT
 // reset them.
-BOOST_FIXTURE_TEST_CASE( NetChain_RefreshPreservesOverridesOnCommittedChain,
-                         NETCHAIN_RECALC_REFRESH_FIXTURE )
+BOOST_FIXTURE_TEST_CASE( NetChain_RefreshPreservesOverridesOnCommittedChain, NETCHAIN_RECALC_REFRESH_FIXTURE )
 {
     LOCALE_IO dummy;
     KI_TEST::LoadSchematic( m_settingsManager, wxString( "net_chains_four_nets" ), m_schematic );
@@ -142,8 +142,7 @@ BOOST_FIXTURE_TEST_CASE( NetChain_RefreshPreservesOverridesOnCommittedChain,
     const auto& potentials = graph->GetPotentialNetChains();
     BOOST_REQUIRE( !potentials.empty() );
 
-    SCH_NETCHAIN* committed = graph->CreateNetChainFromPotential( potentials.front().get(),
-                                                                  wxT( "OVERRIDE_TEST" ) );
+    SCH_NETCHAIN* committed = graph->CreateNetChainFromPotential( potentials.front().get(), wxT( "OVERRIDE_TEST" ) );
     BOOST_REQUIRE( committed );
 
     committed->SetNetClass( wxT( "DDR_DATA" ) );
@@ -164,7 +163,7 @@ BOOST_FIXTURE_TEST_CASE( NetChain_RefreshPreservesOverridesOnCommittedChain,
 
 BOOST_FIXTURE_TEST_CASE( NetChain_RefreshPreservesTerminalPinOverride, NETCHAIN_RECALC_REFRESH_FIXTURE )
 {
-    auto& enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
+    auto&            enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
     SCOPED_SET_RESET restore( enabled, enabled );
 
     for( bool backend : { false, true } )
@@ -172,22 +171,22 @@ BOOST_FIXTURE_TEST_CASE( NetChain_RefreshPreservesTerminalPinOverride, NETCHAIN_
         BOOST_TEST_CONTEXT( "ConnectivityEngine=" << backend )
         {
             enabled = backend;
-            SETTINGS_MANAGER settingsManager;
+            SETTINGS_MANAGER           settingsManager;
             std::unique_ptr<SCHEMATIC> schematic;
-            LOCALE_IO locale;
+            LOCALE_IO                  locale;
             KI_TEST::LoadSchematic( settingsManager, "net_chains_four_nets", schematic );
             schematic->RebuildConnectivity();
-            auto& chains = schematic->NetChains();
+            auto&      chains = schematic->NetChains();
             const auto sheets = schematic->BuildSheetListSortedByPageNumbers();
             BOOST_REQUIRE_EQUAL( sheets.size(), 1u );
             const auto& path = sheets.front();
             BOOST_REQUIRE( !chains.GetPotentialNetChains().empty() );
-            auto* chain = chains.CreateNetChainFromPotential( chains.GetPotentialNetChains().front().get(),
-                                                             "TERM_OVERRIDE" );
+            auto* chain =
+                    chains.CreateNetChainFromPotential( chains.GetPotentialNetChains().front().get(), "TERM_OVERRIDE" );
             BOOST_REQUIRE( chain );
             const KIID originalA = chain->GetTerminalPinA();
             const KIID originalB = chain->GetTerminalPinB();
-            auto* original = dynamic_cast<SCH_PIN*>( schematic->ResolveItem( originalA, nullptr, true ) );
+            auto*      original = dynamic_cast<SCH_PIN*>( schematic->ResolveItem( originalA, nullptr, true ) );
             BOOST_REQUIRE( original );
             const auto connection = original->GetConnectionName( &path );
             BOOST_REQUIRE( connection );
@@ -199,8 +198,7 @@ BOOST_FIXTURE_TEST_CASE( NetChain_RefreshPreservesTerminalPinOverride, NETCHAIN_
                 {
                     const auto net = pin->GetConnectionName( &path );
 
-                    if( pin->m_Uuid != originalA && pin->m_Uuid != originalB
-                        && net && *net == *connection )
+                    if( pin->m_Uuid != originalA && pin->m_Uuid != originalB && net && *net == *connection )
                     {
                         replacement = pin;
                         break;
@@ -212,8 +210,8 @@ BOOST_FIXTURE_TEST_CASE( NetChain_RefreshPreservesTerminalPinOverride, NETCHAIN_
             }
 
             BOOST_REQUIRE( replacement );
-            const KIID replacementId = replacement->m_Uuid;
-            wxString replacementRef = replacement->GetParentSymbol()->GetRef( &path );
+            const KIID     replacementId = replacement->m_Uuid;
+            wxString       replacementRef = replacement->GetParentSymbol()->GetRef( &path );
             const wxString replacementNumber = replacement->GetNumber();
             BOOST_CHECK( !chains.ReplaceNetChainTerminalPin( { "TERM_OVERRIDE", 1, originalA, path.Path() } ) );
             BOOST_REQUIRE( chains.ReplaceNetChainTerminalPin( { "TERM_OVERRIDE", 1, replacementId, path.Path() } ) );
@@ -237,7 +235,7 @@ BOOST_FIXTURE_TEST_CASE( NetChain_RefreshPreservesTerminalPinOverride, NETCHAIN_
             }
 
             auto* replacementSymbol = static_cast<SCH_SYMBOL*>( replacement->GetParentSymbol() );
-            auto library = replacementSymbol->GetLibSymbolRef()->Flatten();
+            auto  library = replacementSymbol->GetLibSymbolRef()->Flatten();
             replacementSymbol->SetLibSymbol( library.release() );
             schematic->RebuildConnectivity();
             BOOST_CHECK( chain->GetTerminalPinA() == replacementId );

@@ -35,16 +35,16 @@ public:
     ~DIALOG_ITEMS_LIST();
 
     void AddItems( const std::vector<wxString>& aItems );
-    void SetSelectionCallback( std::function<void(int)> aCallback );
+    void SetSelectionCallback( std::function<void( int )> aCallback );
 
 private:
     void onSelectionChanged( wxListEvent& aEvent );
     void onCollapse( wxCollapsiblePaneEvent& aEvent );
 
-    wxStaticText* m_message;
-    wxCollapsiblePane* m_collapsiblePane;
-    wxListCtrl* m_listCtrl;
-    std::function<void(int)> m_callback;
+    wxStaticText*              m_message;
+    wxCollapsiblePane*         m_collapsiblePane;
+    wxListCtrl*                m_listCtrl;
+    std::function<void( int )> m_callback;
 };
 
 #endif // DIALOG_ITEMS_LIST_H

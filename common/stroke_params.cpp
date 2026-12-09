@@ -49,7 +49,7 @@ const std::map<LINE_STYLE, struct LINE_STYLE_DESC> lineTypeNames = {
 
 
 void STROKE_PARAMS::Stroke( const SHAPE* aShape, LINE_STYLE aLineStyle, int aWidth,
-                            const KIGFX::RENDER_SETTINGS* aRenderSettings,
+                            const KIGFX::RENDER_SETTINGS*                                      aRenderSettings,
                             const std::function<void( const VECTOR2I& a, const VECTOR2I& b )>& aStroker )
 {
     double strokes[6] = { aWidth * 1.0, aWidth * 1.0, aWidth * 1.0, aWidth * 1.0, aWidth * 1.0, aWidth * 1.0 };
@@ -83,8 +83,7 @@ void STROKE_PARAMS::Stroke( const SHAPE* aShape, LINE_STYLE aLineStyle, int aWid
         strokes[5] = aRenderSettings->GetGapLength( aWidth );
         wrapAround = 6;
         break;
-    default:
-        UNIMPLEMENTED_FOR( lineTypeNames.at( aLineStyle ).name );
+    default: UNIMPLEMENTED_FOR( lineTypeNames.at( aLineStyle ).name );
     }
 
     switch( aShape->Type() )
@@ -109,7 +108,7 @@ void STROKE_PARAMS::Stroke( const SHAPE* aShape, LINE_STYLE aLineStyle, int aWid
             }
             else
             {
-                const SEG& seg = outline.GetSegment( ii );
+                const SEG&    seg = outline.GetSegment( ii );
                 SHAPE_SEGMENT line( seg.A, seg.B );
                 STROKE_PARAMS::Stroke( &line, aLineStyle, aWidth, aRenderSettings, aStroker );
             }
@@ -130,7 +129,7 @@ void STROKE_PARAMS::Stroke( const SHAPE* aShape, LINE_STYLE aLineStyle, int aWid
 
         for( size_t ii = 0; ii < poly->GetSegmentCount(); ++ii )
         {
-            SEG seg = poly->GetSegment( (int) ii );
+            SEG           seg = poly->GetSegment( (int) ii );
             SHAPE_SEGMENT line( seg.A, seg.B );
             STROKE_PARAMS::Stroke( &line, aLineStyle, aWidth, aRenderSettings, aStroker );
         }
@@ -207,8 +206,8 @@ void STROKE_PARAMS::Stroke( const SHAPE* aShape, LINE_STYLE aLineStyle, int aWid
         {
             // Calculations MUST be done in doubles to keep from accumulating rounding
             // errors as we go.
-            VECTOR2D next( start.x + strokes[ i % wrapAround ] * cos( theta ),
-                           start.y + strokes[ i % wrapAround ] * sin( theta ) );
+            VECTOR2D next( start.x + strokes[i % wrapAround] * cos( theta ),
+                           start.y + strokes[i % wrapAround] * sin( theta ) );
 
             // Drawing each segment can be done rounded to ints.
             VECTOR2I a = KiROUND( start );
@@ -238,7 +237,7 @@ void STROKE_PARAMS::Stroke( const SHAPE* aShape, LINE_STYLE aLineStyle, int aWid
         EDA_ANGLE arcEndAngle( endRadial );
 
         if( arcEndAngle == startAngle )
-            arcEndAngle = startAngle + ANGLE_360;   // ring, not null
+            arcEndAngle = startAngle + ANGLE_360; // ring, not null
 
         if( startAngle > arcEndAngle )
         {
@@ -254,17 +253,16 @@ void STROKE_PARAMS::Stroke( const SHAPE* aShape, LINE_STYLE aLineStyle, int aWid
 
         for( size_t i = 0; i < 10000 && startAngle < arcEndAngle; ++i )
         {
-            EDA_ANGLE theta = ANGLE_360 * strokes[ i % wrapAround ] / C;
+            EDA_ANGLE theta = ANGLE_360 * strokes[i % wrapAround] / C;
             EDA_ANGLE endAngle = std::min( startAngle + theta, arcEndAngle );
 
             if( i % 2 == 0 )
             {
                 if( ( ( aLineStyle == LINE_STYLE::DASHDOT || aLineStyle == LINE_STYLE::DASHDOTDOT )
-                        && i % wrapAround == 0 )
+                      && i % wrapAround == 0 )
                     || aLineStyle == LINE_STYLE::DASH )
                 {
-                    for( EDA_ANGLE currentAngle = startAngle; currentAngle < endAngle;
-                         currentAngle += angleIncrement )
+                    for( EDA_ANGLE currentAngle = startAngle; currentAngle < endAngle; currentAngle += angleIncrement )
                     {
                         VECTOR2I a( center.x + KiROUND( r * currentAngle.Cos() ),
                                     center.y + KiROUND( r * currentAngle.Sin() ) );
@@ -287,8 +285,7 @@ void STROKE_PARAMS::Stroke( const SHAPE* aShape, LINE_STYLE aLineStyle, int aWid
                 {
                     VECTOR2I a( center.x + KiROUND( r * startAngle.Cos() ),
                                 center.y + KiROUND( r * startAngle.Sin() ) );
-                    VECTOR2I b( center.x + KiROUND( r * endAngle.Cos() ),
-                                center.y + KiROUND( r * endAngle.Sin() ) );
+                    VECTOR2I b( center.x + KiROUND( r * endAngle.Cos() ), center.y + KiROUND( r * endAngle.Sin() ) );
 
                     aStroker( a, b );
                 }
@@ -409,8 +406,7 @@ void STROKE_PARAMS::Stroke( const SHAPE* aShape, LINE_STYLE aLineStyle, int aWid
         // A circle is always filled. A ring is represented by a 360° arc.
         KI_FALLTHROUGH;
 
-    default:
-        UNIMPLEMENTED_FOR( SHAPE_TYPE_asString( aShape->Type() ) );
+    default: UNIMPLEMENTED_FOR( SHAPE_TYPE_asString( aShape->Type() ) );
     }
 }
 
@@ -421,27 +417,26 @@ wxString STROKE_PARAMS::GetLineStyleToken( LINE_STYLE aStyle )
 
     switch( aStyle )
     {
-    case LINE_STYLE::DASH:       token = wxT( "dash" );         break;
-    case LINE_STYLE::DOT:        token = wxT( "dot" );          break;
-    case LINE_STYLE::DASHDOT:    token = wxT( "dash_dot" );     break;
+    case LINE_STYLE::DASH: token = wxT( "dash" ); break;
+    case LINE_STYLE::DOT: token = wxT( "dot" ); break;
+    case LINE_STYLE::DASHDOT: token = wxT( "dash_dot" ); break;
     case LINE_STYLE::DASHDOTDOT: token = wxT( "dash_dot_dot" ); break;
-    case LINE_STYLE::SOLID:      token = wxT( "solid" );        break;
-    case LINE_STYLE::DEFAULT:    token = wxT( "default" );      break;
+    case LINE_STYLE::SOLID: token = wxT( "solid" ); break;
+    case LINE_STYLE::DEFAULT: token = wxT( "default" ); break;
     }
 
     return token;
 }
 
 
-void STROKE_PARAMS::GetMsgPanelInfo( UNITS_PROVIDER* aUnitsProvider,
-                                     std::vector<MSG_PANEL_ITEM>& aList,
+void STROKE_PARAMS::GetMsgPanelInfo( UNITS_PROVIDER* aUnitsProvider, std::vector<MSG_PANEL_ITEM>& aList,
                                      bool aIncludeStyle, bool aIncludeWidth )
 {
     if( aIncludeStyle )
     {
         wxString msg = _( "Default" );
 
-        for( const auto& [ lineStyle, lineStyleDesc ] : lineTypeNames )
+        for( const auto& [lineStyle, lineStyleDesc] : lineTypeNames )
         {
             if( lineStyle == GetLineStyle() )
             {
@@ -458,7 +453,7 @@ void STROKE_PARAMS::GetMsgPanelInfo( UNITS_PROVIDER* aUnitsProvider,
 }
 
 
-bool STROKE_PARAMS::operator<(const STROKE_PARAMS& aOther) const
+bool STROKE_PARAMS::operator<( const STROKE_PARAMS& aOther ) const
 {
     if( m_width != aOther.m_width )
         return m_width < aOther.m_width;
@@ -484,10 +479,8 @@ void STROKE_PARAMS::Format( OUTPUTFORMATTER* aFormatter, const EDA_IU_SCALE& aIu
     {
         aFormatter->Print( "(stroke (width %s) (type %s) (color %d %d %d %s))",
                            EDA_UNIT_UTILS::FormatInternalUnits( aIuScale, GetWidth() ).c_str(),
-                           TO_UTF8( GetLineStyleToken( GetLineStyle() ) ),
-                           KiROUND( GetColor().r * 255.0 ),
-                           KiROUND( GetColor().g * 255.0 ),
-                           KiROUND( GetColor().b * 255.0 ),
+                           TO_UTF8( GetLineStyleToken( GetLineStyle() ) ), KiROUND( GetColor().r * 255.0 ),
+                           KiROUND( GetColor().g * 255.0 ), KiROUND( GetColor().b * 255.0 ),
                            FormatDouble2Str( GetColor().a ).c_str() );
     }
 }
@@ -515,14 +508,13 @@ void STROKE_PARAMS_PARSER::ParseStroke( STROKE_PARAMS& aStroke )
 
             switch( token )
             {
-            case T_dash:         aStroke.SetLineStyle( LINE_STYLE::DASH );       break;
-            case T_dot:          aStroke.SetLineStyle( LINE_STYLE::DOT );        break;
-            case T_dash_dot:     aStroke.SetLineStyle( LINE_STYLE::DASHDOT );    break;
+            case T_dash: aStroke.SetLineStyle( LINE_STYLE::DASH ); break;
+            case T_dot: aStroke.SetLineStyle( LINE_STYLE::DOT ); break;
+            case T_dash_dot: aStroke.SetLineStyle( LINE_STYLE::DASHDOT ); break;
             case T_dash_dot_dot: aStroke.SetLineStyle( LINE_STYLE::DASHDOTDOT ); break;
-            case T_solid:        aStroke.SetLineStyle( LINE_STYLE::SOLID );      break;
-            case T_default:      aStroke.SetLineStyle( LINE_STYLE::DEFAULT );    break;
-            default:
-                Expecting( "solid, dash, dash_dot, dash_dot_dot, dot or default" );
+            case T_solid: aStroke.SetLineStyle( LINE_STYLE::SOLID ); break;
+            case T_default: aStroke.SetLineStyle( LINE_STYLE::DEFAULT ); break;
+            default: Expecting( "solid, dash, dash_dot, dash_dot_dot, dot or default" );
             }
 
             NeedRIGHT();
@@ -543,8 +535,7 @@ void STROKE_PARAMS_PARSER::ParseStroke( STROKE_PARAMS& aStroke )
             break;
         }
 
-        default:
-            Expecting( "width, type, or color" );
+        default: Expecting( "width, type, or color" );
         }
     }
 }

@@ -36,16 +36,16 @@
 wxString r_calculator_help =
 #include "r_calculator_help.h"
 
-/* RES_EQUIV_CALC class considers resistor values from a limited range
+        /* RES_EQUIV_CALC class considers resistor values from a limited range
  * and only combinations of up to 4 resistors, so target values less than
  * parallel combination of minimum resistors or greater than serial combination
  * of maximum resistors cannot be reasonably looked for
  */
-static const double min_target_value = static_cast<double>(RES_EQUIV_CALC_FIRST_VALUE) / 4;
-static const double max_target_value = static_cast<double>(RES_EQUIV_CALC_LAST_VALUE) * 4;
+        static const double min_target_value = static_cast<double>( RES_EQUIV_CALC_FIRST_VALUE ) / 4;
+static const double         max_target_value = static_cast<double>( RES_EQUIV_CALC_LAST_VALUE ) * 4;
 
-PANEL_R_CALCULATOR::PANEL_R_CALCULATOR( wxWindow* parent, wxWindowID id, const wxPoint& pos,
-                                        const wxSize& size, long style, const wxString& name ) :
+PANEL_R_CALCULATOR::PANEL_R_CALCULATOR( wxWindow* parent, wxWindowID id, const wxPoint& pos, const wxSize& size,
+                                        long style, const wxString& name ) :
         PANEL_R_CALCULATOR_BASE( parent, id, pos, size, style, name )
 {
     m_reqResUnits->SetLabel( wxT( "kΩ" ) );
@@ -104,8 +104,7 @@ void PANEL_R_CALCULATOR::OnCalculateESeries( wxCommandEvent& event [[maybe_unuse
 
     if( std::isnan( reqr ) || reqr < min_target_value || reqr > max_target_value )
     {
-        wxMessageBox( wxString::Format( _( "Incorrect required resistance value: %s" ),
-                                        m_ResRequired->GetValue() ) );
+        wxMessageBox( wxString::Format( _( "Incorrect required resistance value: %s" ), m_ResRequired->GetValue() ) );
         return;
     }
 
@@ -132,8 +131,8 @@ void PANEL_R_CALCULATOR::OnCalculateESeries( wxCommandEvent& event [[maybe_unuse
         return;
     }
 
-    auto showResult = [reqr]( const std::optional<RESISTANCE>& aResult, wxTextCtrl* aFormulaField,
-                              wxTextCtrl* aErrorField )
+    auto showResult =
+            [reqr]( const std::optional<RESISTANCE>& aResult, wxTextCtrl* aFormulaField, wxTextCtrl* aErrorField )
     {
         wxString fs, es; // formula and error string
 

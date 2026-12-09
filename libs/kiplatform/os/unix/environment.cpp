@@ -41,19 +41,19 @@ void KIPLATFORM::ENV::Init()
     bool forceX11 = false;
 
 #if wxCHECK_VERSION( 3, 3, 2 )
-    #if wxHAS_EGL
-        // Prefer GLX backend on X11 and EGL backend on Wayland.
-        if( !wxGetEnv( wxT( "WAYLAND_DISPLAY" ), nullptr ) )
-            wxSystemOptions::SetOption( "opengl.egl", 0 );
-    #else
-        // Forces GLX on X11 and XWayland
-        forceX11 = true;
-    #endif
+#if wxHAS_EGL
+    // Prefer GLX backend on X11 and EGL backend on Wayland.
+    if( !wxGetEnv( wxT( "WAYLAND_DISPLAY" ), nullptr ) )
+        wxSystemOptions::SetOption( "opengl.egl", 0 );
 #else
-    #if !wxUSE_GLCANVAS_EGL
-        // Forces GLX on X11 and XWayland
-        forceX11 = true;
-    #endif
+    // Forces GLX on X11 and XWayland
+    forceX11 = true;
+#endif
+#else
+#if !wxUSE_GLCANVAS_EGL
+    // Forces GLX on X11 and XWayland
+    forceX11 = true;
+#endif
 #endif
 
     if( forceX11 )
@@ -70,8 +70,8 @@ void KIPLATFORM::ENV::Init()
 
 bool KIPLATFORM::ENV::MoveToTrash( const wxString& aPath, wxString& aError )
 {
-    GError* err   = nullptr;
-    GFile*  file  = g_file_new_for_path( aPath.fn_str() );
+    GError* err = nullptr;
+    GFile*  file = g_file_new_for_path( aPath.fn_str() );
 
     bool retVal = g_file_trash( file, nullptr, &err );
 
@@ -111,7 +111,7 @@ bool KIPLATFORM::ENV::IsRemovablePath( const wxString& aPath )
 
     // A remote or virtual mount has no local hardware drive.
     GDrive* drive = g_mount_get_drive( mount );
-    bool removable = drive && g_drive_is_removable( drive );
+    bool    removable = drive && g_drive_is_removable( drive );
 
     if( drive )
         g_object_unref( drive );

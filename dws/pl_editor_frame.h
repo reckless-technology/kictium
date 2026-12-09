@@ -19,8 +19,8 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef  _PL_EDITOR_FRAME_H
-#define  _PL_EDITOR_FRAME_H
+#ifndef _PL_EDITOR_FRAME_H
+#define _PL_EDITOR_FRAME_H
 
 
 #include <eda_draw_frame.h>
@@ -35,7 +35,7 @@ class PL_PROPERTIES_PANEL;
 class DS_DATA_ITEM;
 class wxChoice;
 
-#if defined(__linux__) || defined(__FreeBSD__)
+#if defined( __linux__ ) || defined( __FreeBSD__ )
 class SPNAV_2D_PLUGIN;
 #else
 class NL_PL_EDITOR_PLUGIN;
@@ -100,12 +100,12 @@ public:
 
     void UpdateToolbarControlSizes() override;
 
-    void SetPageSettings(const PAGE_INFO&) override;
-    const PAGE_INFO& GetPageSettings () const override;
+    void             SetPageSettings( const PAGE_INFO& ) override;
+    const PAGE_INFO& GetPageSettings() const override;
     const VECTOR2I   GetPageSizeIU() const override;
 
     PL_DRAW_PANEL_GAL* GetCanvas() const override;
-    SELECTION& GetCurrentSelection() override;
+    SELECTION&         GetCurrentSelection() override;
 
     const VECTOR2I& GetGridOrigin() const override { return m_grid_origin; }
     void            SetGridOrigin( const VECTOR2I& aPoint ) override;
@@ -117,7 +117,7 @@ public:
     VECTOR2I ReturnCoordOriginCorner() const;
 
     const TITLE_BLOCK& GetTitleBlock() const override;
-    void SetTitleBlock( const TITLE_BLOCK& aTitleBlock ) override;
+    void               SetTitleBlock( const TITLE_BLOCK& aTitleBlock ) override;
 
     void CommonSettingsChanged( int aFlags ) override;
 
@@ -131,7 +131,7 @@ public:
     void OnNewDrawingSheet();
 
     const PL_EDITOR_LAYOUT& GetPageLayout() const { return m_pageLayout; }
-    PL_EDITOR_LAYOUT& GetPageLayout() { return m_pageLayout; }
+    PL_EDITOR_LAYOUT&       GetPageLayout() { return m_pageLayout; }
 
     const BOX2I GetDocumentExtents( bool aIncludeAllVisible = true ) const override;
 
@@ -265,32 +265,27 @@ protected:
     PL_PROPERTIES_PANEL* m_propertiesPagelayout;
 
 private:
-    PL_EDITOR_LAYOUT  m_pageLayout;
+    PL_EDITOR_LAYOUT m_pageLayout;
 
-    int               m_propertiesFrameWidth; // last width (in pixels) of m_propertiesPagelayout
+    int m_propertiesFrameWidth; // last width (in pixels) of m_propertiesPagelayout
 
-    wxChoice*         m_originSelectBox;      // Corner origin choice for coordinates
-    int               m_originSelectChoice;   // the last choice for m_originSelectBox
-    wxChoice*         m_pageSelectBox;        // The page number sel'ector (page 1 or other pages
-                                              // useful when there are some items which are
-    wxString          m_mruImagePath;         // Most recently used path for placing a new image
-                                              // only on page 1, not on page 1
-    VECTOR2I          m_grid_origin;
+    wxChoice* m_originSelectBox;    // Corner origin choice for coordinates
+    int       m_originSelectChoice; // the last choice for m_originSelectBox
+    wxChoice* m_pageSelectBox;      // The page number sel'ector (page 1 or other pages
+                                    // useful when there are some items which are
+    wxString m_mruImagePath;        // Most recently used path for placing a new image
+                                    // only on page 1, not on page 1
+    VECTOR2I m_grid_origin;
 
-#if defined(__linux__) || defined(__FreeBSD__)
+#if defined( __linux__ ) || defined( __FreeBSD__ )
     std::unique_ptr<SPNAV_2D_PLUGIN> m_spaceMouse;
 #else
     std::unique_ptr<NL_PL_EDITOR_PLUGIN> m_spaceMouse;
 #endif
 
-    wxString m_originChoiceList[5] =
-        {
-            _("Left Top paper corner"),
-            _("Right Bottom page corner"),
-            _("Left Bottom page corner"),
-            _("Right Top page corner"),
-            _("Left Top page corner")
-        };
+    wxString m_originChoiceList[5] = { _( "Left Top paper corner" ), _( "Right Bottom page corner" ),
+                                       _( "Left Bottom page corner" ), _( "Right Top page corner" ),
+                                       _( "Left Top page corner" ) };
 };
 
 #endif /* _PL_EDITOR_FRAME_H */

@@ -31,8 +31,7 @@
 #include <settings/settings_manager.h>
 #include <pgm_base.h>
 
-static SCH_SHEET* createTopLevelSheet( SCHEMATIC& aSchematic, const wxString& aName,
-                                       const wxString& aFileName )
+static SCH_SHEET* createTopLevelSheet( SCHEMATIC& aSchematic, const wxString& aName, const wxString& aFileName )
 {
     SCH_SHEET*  sheet = new SCH_SHEET( &aSchematic );
     SCH_SCREEN* screen = new SCH_SCREEN( &aSchematic );

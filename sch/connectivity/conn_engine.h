@@ -108,8 +108,8 @@ struct BUS_ENTRY_CONFLICT
 struct NO_CONNECT_PIN_CONFLICT
 {
     KIID_PATH         sheet;
-    std::vector<KIID> pins;     ///< No-connect pins at the position, sorted.
-    std::vector<KIID> others;   ///< Items that touch those pins, sorted.
+    std::vector<KIID> pins;   ///< No-connect pins at the position, sorted.
+    std::vector<KIID> others; ///< Items that touch those pins, sorted.
     VECTOR2I          position;
 };
 
@@ -121,9 +121,9 @@ struct NO_CONNECT_FLAG_ERROR
 {
     KIID_PATH sheet;
     KIID      flag;
-    KIID      pin;                 ///< If connected, the smallest pin that is not a power flag. Else niluuid.
-    VECTOR2I  position;            ///< The pin position if connected and a pin exists, else the flag.
-    bool      connected = false;   ///< True for more than one pin, false for an unused flag.
+    KIID      pin;               ///< If connected, the smallest pin that is not a power flag. Else niluuid.
+    VECTOR2I  position;          ///< The pin position if connected and a pin exists, else the flag.
+    bool      connected = false; ///< True for more than one pin, false for an unused flag.
 };
 
 /**
@@ -216,9 +216,9 @@ struct FIELD_NAME_ERROR
  */
 struct OFF_GRID_ENDPOINT
 {
-    KIID_PATH                              sheet;
-    KIID                                   item;
-    VECTOR2I                               position;
+    KIID_PATH sheet;
+    KIID      item;
+    VECTOR2I  position;
 
     /** All off-grid pins of the symbol. A saved exclusion on any of them still matches. */
     std::vector<std::pair<KIID, VECTOR2I>> equivalentPins;
@@ -317,7 +317,7 @@ struct FOUR_WAY_JUNCTION
 {
     KIID_PATH         sheet;
     VECTOR2I          position;
-    std::vector<KIID> items;           ///< One pin for each symbol, then the lines; ERC reports four.
+    std::vector<KIID> items; ///< One pin for each symbol, then the lines; ERC reports four.
 
     /** Every pin and line at the position, sorted. A saved exclusion may name any of them. */
     std::vector<KIID> equivalentItems;
@@ -329,12 +329,18 @@ struct FOUR_WAY_JUNCTION
  */
 struct HIERARCHY_ERROR
 {
-    enum class        KIND { ROOT_LABEL, DANGLING_PIN, MISSING_LABEL, MISSING_PIN };
-    KIID_PATH         sheet;
-    KIID              item;
-    VECTOR2I          position;
-    wxString          name;
-    KIND              kind = KIND::ROOT_LABEL;
+    enum class KIND
+    {
+        ROOT_LABEL,
+        DANGLING_PIN,
+        MISSING_LABEL,
+        MISSING_PIN
+    };
+    KIID_PATH sheet;
+    KIID      item;
+    VECTOR2I  position;
+    wxString  name;
+    KIND      kind = KIND::ROOT_LABEL;
 
     /** For a missing partner, all same-named labels or sheet pins. An exclusion may name any of them. */
     std::vector<KIID> equivalentItems;
@@ -381,7 +387,7 @@ public:
     void Clear();
 
     const SESSION_KEYS&                   Keys() const { return m_keys; }
-    const COMPONENT_CACHE<SIGNAL_RESULT>&  Signals() const { return m_signals; }
+    const COMPONENT_CACHE<SIGNAL_RESULT>& Signals() const { return m_signals; }
     const PUBLICATION&                    Published() const { return m_published; }
 
     /**
@@ -401,101 +407,101 @@ public:
      */
 
     /** Islands with two different strong names; one result for each reported island. */
-    std::vector<DRIVER_CONFLICT>         DriverConflicts() const;
+    std::vector<DRIVER_CONFLICT> DriverConflicts() const;
 
     /** Dangling ends of wires and bus wire entries on reported islands. */
-    std::vector<WIRE_ENDPOINT>           DanglingWireEndpoints() const;
+    std::vector<WIRE_ENDPOINT> DanglingWireEndpoints() const;
 
     /** Wires and bus entries of each island whose net has no driver, on every instance. */
-    std::vector<FLOATING_WIRE>           FloatingWires() const;
+    std::vector<FLOATING_WIRE> FloatingWires() const;
 
     /** Reported islands whose ERC_ATOMS::kindConflict is set and that hold both a net and a bus item. */
-    std::vector<BUS_NET_CONFLICT>        BusNetConflicts() const;
+    std::vector<BUS_NET_CONFLICT> BusNetConflicts() const;
 
     /** Reported bus islands with mixed bus shapes, or with two claims that share no member. */
-    std::vector<BUS_BUS_CONFLICT>        BusBusConflicts() const;
+    std::vector<BUS_BUS_CONFLICT> BusBusConflicts() const;
 
     /** Bus wire entries on reported islands whose net is not a member of the touched bus. */
-    std::vector<BUS_ENTRY_CONFLICT>      BusEntryConflicts() const;
+    std::vector<BUS_ENTRY_CONFLICT> BusEntryConflicts() const;
 
     /** No-connect pins that touch other items, grouped by instance and position. */
     std::vector<NO_CONNECT_PIN_CONFLICT> NoConnectPinConflicts() const;
 
     /** No-connect flags on reported islands that connect to many pins or to nothing. */
-    std::vector<NO_CONNECT_FLAG_ERROR>   NoConnectFlagErrors() const;
+    std::vector<NO_CONNECT_FLAG_ERROR> NoConnectFlagErrors() const;
 
     /** Unconnected symbol pins on reported islands; each power symbol pin reports on its own. */
-    std::vector<UNCONNECTED_PIN>         UnconnectedPins() const;
+    std::vector<UNCONNECTED_PIN> UnconnectedPins() const;
 
     /** Dangling directive labels on every instance. */
-    std::vector<LABEL_LOCATION>          DanglingDirectives() const;
+    std::vector<LABEL_LOCATION> DanglingDirectives() const;
 
     /** Global labels whose name occurs only once in the hierarchy. */
-    std::vector<LABEL_LOCATION>          SingleGlobalLabels() const;
+    std::vector<LABEL_LOCATION> SingleGlobalLabels() const;
 
     /** Every label and power pin with its resolved name, on every instance. */
-    std::vector<NAMED_ITEM>              NamedItems() const;
+    std::vector<NAMED_ITEM> NamedItems() const;
 
     /** One conflict for each multi-unit reference and pin number with more than one net. */
-    std::vector<MULTI_UNIT_CONFLICT>     MultiUnitPinConflicts() const;
+    std::vector<MULTI_UNIT_CONFLICT> MultiUnitPinConflicts() const;
 
     /** Active pins for each named net, in net name order. */
-    std::vector<ERC_PIN_NET>             PinNets() const;
+    std::vector<ERC_PIN_NET> PinNets() const;
 
     /** Unconnected and single-pin labels on reported islands. */
-    std::vector<LABEL_CONNECTION_ERROR>  LabelConnectionErrors() const;
+    std::vector<LABEL_CONNECTION_ERROR> LabelConnectionErrors() const;
 
     /** Labels that touch the interior of two or more wires; one result for each position. */
-    std::vector<LABEL_WIRE_CONFLICT>     LabelWireConflicts() const;
+    std::vector<LABEL_WIRE_CONFLICT> LabelWireConflicts() const;
 
     /** Positions with four or more contacts, sorted by instance and position. */
-    std::vector<FOUR_WAY_JUNCTION>       FourWayJunctions() const;
+    std::vector<FOUR_WAY_JUNCTION> FourWayJunctions() const;
 
     /** Labels whose raw text is empty or only white space, on every instance. */
-    std::vector<SOURCE_LOCATION>         EmptyLabels() const;
-    std::vector<SOURCE_LOCATION>         EmptyPowerValues() const;
+    std::vector<SOURCE_LOCATION> EmptyLabels() const;
+    std::vector<SOURCE_LOCATION> EmptyPowerValues() const;
 
     /** Field names with leading or trailing white space, sorted by instance, owner and field. */
-    std::vector<FIELD_NAME_ERROR>        InvalidFieldNames() const;
+    std::vector<FIELD_NAME_ERROR> InvalidFieldNames() const;
 
     /** Child sheet pairs whose names differ only in case, sorted by instance and pair. */
-    std::vector<DUPLICATE_SHEET_ERROR>   DuplicateSheetNames() const;
+    std::vector<DUPLICATE_SHEET_ERROR> DuplicateSheetNames() const;
 
     /** Captured library links of the symbols on the screen of one instance; empty for an unknown path. */
-    std::vector<LIBRARY_SYMBOL_FACT>     LibrarySymbols( const KIID_PATH& aPath ) const;
+    std::vector<LIBRARY_SYMBOL_FACT> LibrarySymbols( const KIID_PATH& aPath ) const;
 
     /** Captured variant symbol overrides of one instance; empty for an unknown path. */
-    std::vector<VARIANT_SYMBOL_FACT>     VariantSymbols( const KIID_PATH& aPath ) const;
+    std::vector<VARIANT_SYMBOL_FACT> VariantSymbols( const KIID_PATH& aPath ) const;
 
     /** Resolved footprint and filters of every symbol on every instance. */
-    std::vector<FOOTPRINT_SOURCE>        FootprintSources() const;
+    std::vector<FOOTPRINT_SOURCE> FootprintSources() const;
 
     /** Annotated multi-unit symbols grouped by reference, with instances in page order. */
-    std::vector<MULTI_UNIT_GROUP>        MultiUnitSymbols() const;
+    std::vector<MULTI_UNIT_GROUP> MultiUnitSymbols() const;
 
     /** Captured pin maps of one screen; empty for an unknown screen. */
-    std::vector<PIN_MAP_FACT>            PinMapSymbols( SCREEN_ID aScreen ) const;
+    std::vector<PIN_MAP_FACT> PinMapSymbols( SCREEN_ID aScreen ) const;
 
     /** Pins that need a pad check. See UNMAPPED_PIN_CANDIDATE. */
-    std::vector<UNMAPPED_PIN_CANDIDATE>  UnmappedPinCandidates() const;
+    std::vector<UNMAPPED_PIN_CANDIDATE> UnmappedPinCandidates() const;
 
     /** Pins whose shown number looks like stacked pin notation but does not parse. */
-    std::vector<SOURCE_LOCATION>         InvalidPinNotation() const;
+    std::vector<SOURCE_LOCATION> InvalidPinNotation() const;
 
     /** Hidden global power input pins that a wire also joins; one pin for each symbol. */
-    std::vector<SOURCE_LOCATION>         WiredImplicitPowerPins() const;
+    std::vector<SOURCE_LOCATION> WiredImplicitPowerPins() const;
 
     /** Off-grid endpoints on the first instance of each screen; one pin for each symbol. */
-    std::vector<OFF_GRID_ENDPOINT>       OffGridEndpoints( int aGrid ) const;
+    std::vector<OFF_GRID_ENDPOINT> OffGridEndpoints( int aGrid ) const;
 
     /** Ground-named power pins off a ground net, sorted by instance and pin. */
-    std::vector<GROUND_PIN_ERROR>        GroundPinErrors() const;
+    std::vector<GROUND_PIN_ERROR> GroundPinErrors() const;
 
     /** Netclass field references of every instance, sorted by instance, item and name. */
-    std::vector<NETCLASS_REFERENCE>      NetclassReferences() const;
+    std::vector<NETCLASS_REFERENCE> NetclassReferences() const;
 
     /** Hierarchical label and sheet pin mismatches, sorted by instance, item and kind. */
-    std::vector<HIERARCHY_ERROR>         HierarchyErrors() const;
+    std::vector<HIERARCHY_ERROR> HierarchyErrors() const;
 
     /** @} */
 

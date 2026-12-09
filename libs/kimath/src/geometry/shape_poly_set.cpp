@@ -25,11 +25,11 @@
  */
 
 #include <algorithm>
-#include <assert.h>                          // for assert
-#include <cmath>                             // for sqrt, cos, hypot, isinf
+#include <assert.h> // for assert
+#include <cmath>    // for sqrt, cos, hypot, isinf
 #include <cstdio>
-#include <istream>                           // for operator<<, operator>>
-#include <limits>                            // for numeric_limits
+#include <istream> // for operator<<, operator>>
+#include <limits>  // for numeric_limits
 #include <map>
 #include <memory>
 #include <set>
@@ -45,16 +45,16 @@
 #include <geometry/geometry_predicates.h>
 #include <geometry/geometry_utils.h>
 #include <geometry/polygon_triangulation.h>
-#include <geometry/seg.h>                    // for SEG, OPT_VECTOR2I
+#include <geometry/seg.h> // for SEG, OPT_VECTOR2I
 #include <geometry/shape.h>
 #include <geometry/shape_line_chain.h>
 #include <geometry/shape_poly_set.h>
 #include <geometry/rtree/dynamic_rtree.h>
 #include <geometry/shape_poly_tri_index.h>
 #include <geometry/segment_index.h>
-#include <math/box2.h>                       // for BOX2I
-#include <math/util.h>                       // for KiROUND, rescale
-#include <math/vector2d.h>                   // for VECTOR2I, VECTOR2D, VECTOR2
+#include <math/box2.h>     // for BOX2I
+#include <math/util.h>     // for KiROUND, rescale
+#include <math/vector2d.h> // for VECTOR2I, VECTOR2D, VECTOR2
 #include <hash.h>
 #include <mmh3_hash.h>
 #include <geometry/shape_segment.h>
@@ -66,13 +66,13 @@
 // ADVANCED_CFG::GetCfg() cannot be used on msys2/mingw builds (link failure)
 // So we use the ADVANCED_CFG default values
 #if defined( __MINGW32__ )
-    #define TRIANGULATESIMPLIFICATIONLEVEL 50
-    #define ENABLECACHEFRIENDLYFRACTURE true
-    #define ENABLEFRACTUREEDGEINDEX true
+#define TRIANGULATESIMPLIFICATIONLEVEL 50
+#define ENABLECACHEFRIENDLYFRACTURE true
+#define ENABLEFRACTUREEDGEINDEX true
 #else
-    #define TRIANGULATESIMPLIFICATIONLEVEL ADVANCED_CFG::GetCfg().m_TriangulateSimplificationLevel
-    #define ENABLECACHEFRIENDLYFRACTURE ADVANCED_CFG::GetCfg().m_EnableCacheFriendlyFracture
-    #define ENABLEFRACTUREEDGEINDEX ADVANCED_CFG::GetCfg().m_EnableFractureEdgeIndex
+#define TRIANGULATESIMPLIFICATIONLEVEL ADVANCED_CFG::GetCfg().m_TriangulateSimplificationLevel
+#define ENABLECACHEFRIENDLYFRACTURE ADVANCED_CFG::GetCfg().m_EnableCacheFriendlyFracture
+#define ENABLEFRACTUREEDGEINDEX ADVANCED_CFG::GetCfg().m_EnableFractureEdgeIndex
 #endif
 
 // Below this many elements a direct scan beats building and querying a spatial index.
@@ -80,40 +80,40 @@ static constexpr int RTREE_THRESHOLD = 32;
 
 
 SHAPE_POLY_SET::SHAPE_POLY_SET() :
-    SHAPE( SH_POLY_SET )
+        SHAPE( SH_POLY_SET )
 {
 }
 
 
 SHAPE_POLY_SET::SHAPE_POLY_SET( const BOX2D& aRect ) :
-    SHAPE( SH_POLY_SET )
+        SHAPE( SH_POLY_SET )
 {
     NewOutline();
-    Append( VECTOR2I( aRect.GetLeft(),  aRect.GetTop() ) );
+    Append( VECTOR2I( aRect.GetLeft(), aRect.GetTop() ) );
     Append( VECTOR2I( aRect.GetRight(), aRect.GetTop() ) );
     Append( VECTOR2I( aRect.GetRight(), aRect.GetBottom() ) );
-    Append( VECTOR2I( aRect.GetLeft(),  aRect.GetBottom() ) );
+    Append( VECTOR2I( aRect.GetLeft(), aRect.GetBottom() ) );
     Outline( 0 ).SetClosed( true );
 }
 
 
 SHAPE_POLY_SET::SHAPE_POLY_SET( const SHAPE_LINE_CHAIN& aOutline ) :
-    SHAPE( SH_POLY_SET )
+        SHAPE( SH_POLY_SET )
 {
     AddOutline( aOutline );
 }
 
 
 SHAPE_POLY_SET::SHAPE_POLY_SET( const POLYGON& aPolygon ) :
-    SHAPE( SH_POLY_SET )
+        SHAPE( SH_POLY_SET )
 {
     AddPolygon( aPolygon );
 }
 
 
 SHAPE_POLY_SET::SHAPE_POLY_SET( const SHAPE_POLY_SET& aOther ) :
-    SHAPE( aOther ),
-    m_polys( aOther.m_polys )
+        SHAPE( aOther ),
+        m_polys( aOther.m_polys )
 {
     if( aOther.IsTriangulationUpToDate() )
     {
@@ -142,8 +142,8 @@ SHAPE_POLY_SET::SHAPE_POLY_SET( const SHAPE_POLY_SET& aOther ) :
 
 
 SHAPE_POLY_SET::SHAPE_POLY_SET( const SHAPE_POLY_SET& aOther, DROP_TRIANGULATION_FLAG ) :
-    SHAPE( aOther ),
-    m_polys( aOther.m_polys )
+        SHAPE( aOther ),
+        m_polys( aOther.m_polys )
 {
     m_hash.Clear();
     m_hashValid = false;
@@ -168,12 +168,11 @@ SHAPE_POLY_SET SHAPE_POLY_SET::CloneDropTriangulation() const
 }
 
 
-bool SHAPE_POLY_SET::GetRelativeIndices( int aGlobalIdx,
-                                         SHAPE_POLY_SET::VERTEX_INDEX* aRelativeIndices ) const
+bool SHAPE_POLY_SET::GetRelativeIndices( int aGlobalIdx, SHAPE_POLY_SET::VERTEX_INDEX* aRelativeIndices ) const
 {
-    int polygonIdx = 0;
+    int          polygonIdx = 0;
     unsigned int contourIdx = 0;
-    int vertexIdx = 0;
+    int          vertexIdx = 0;
 
     int currentGlobalIdx = 0;
 
@@ -184,7 +183,7 @@ bool SHAPE_POLY_SET::GetRelativeIndices( int aGlobalIdx,
         for( contourIdx = 0; contourIdx < currentPolygon.size(); contourIdx++ )
         {
             const SHAPE_LINE_CHAIN& currentContour = currentPolygon[contourIdx];
-            int totalPoints = currentContour.PointCount();
+            int                     totalPoints = currentContour.PointCount();
 
             for( vertexIdx = 0; vertexIdx < totalPoints; vertexIdx++ )
             {
@@ -193,7 +192,7 @@ bool SHAPE_POLY_SET::GetRelativeIndices( int aGlobalIdx,
                 {
                     aRelativeIndices->m_polygon = polygonIdx;
                     aRelativeIndices->m_contour = contourIdx;
-                    aRelativeIndices->m_vertex  = vertexIdx;
+                    aRelativeIndices->m_vertex = vertexIdx;
 
                     return true;
                 }
@@ -208,8 +207,7 @@ bool SHAPE_POLY_SET::GetRelativeIndices( int aGlobalIdx,
 }
 
 
-bool SHAPE_POLY_SET::GetGlobalIndex( SHAPE_POLY_SET::VERTEX_INDEX aRelativeIndices,
-                                     int& aGlobalIdx ) const
+bool SHAPE_POLY_SET::GetGlobalIndex( SHAPE_POLY_SET::VERTEX_INDEX aRelativeIndices, int& aGlobalIdx ) const
 {
     int          selectedVertex = aRelativeIndices.m_vertex;
     unsigned int selectedContour = aRelativeIndices.m_contour;
@@ -299,8 +297,7 @@ int SHAPE_POLY_SET::Append( int x, int y, int aOutline, int aHole, bool aAllowDu
 }
 
 
-int SHAPE_POLY_SET::Append( const SHAPE_ARC& aArc, int aOutline, int aHole,
-                            std::optional<int> aMaxError )
+int SHAPE_POLY_SET::Append( const SHAPE_ARC& aArc, int aOutline, int aHole, std::optional<int> aMaxError )
 {
     assert( m_polys.size() );
 
@@ -348,7 +345,7 @@ void SHAPE_POLY_SET::InsertVertex( int aGlobalIndex, const VECTOR2I& aNewVertex 
 }
 
 
-int SHAPE_POLY_SET::VertexCount( int aOutline, int aHole  ) const
+int SHAPE_POLY_SET::VertexCount( int aOutline, int aHole ) const
 {
     if( m_polys.size() == 0 ) // Empty poly set
         return 0;
@@ -455,7 +452,7 @@ bool SHAPE_POLY_SET::GetNeighbourIndexes( int aGlobalIndex, int* aPrevious, int*
     // Calculate the previous and next index of aGlobalIndex, corresponding to
     // the same contour;
     VERTEX_INDEX inext = index;
-    int lastpoint = m_polys[index.m_polygon][index.m_contour].SegmentCount();
+    int          lastpoint = m_polys[index.m_polygon][index.m_contour].SegmentCount();
 
     if( index.m_vertex == 0 )
     {
@@ -509,15 +506,17 @@ bool SHAPE_POLY_SET::IsPolygonSelfIntersecting( int aPolygonIndex ) const
     for( CONST_SEGMENT_ITERATOR it = CIterateSegmentsWithHoles( aPolygonIndex ); it; it++ )
         segments.push_back( { *it, it.GetIndex().m_contour } );
 
-    std::sort( segments.begin(), segments.end(), []( const CONTOUR_SEG& aA, const CONTOUR_SEG& aB )
-            {
-                const SEG& a = aA.seg;
-                const SEG& b = aB.seg;
-                int min_a_x = std::min( a.A.x, a.B.x );
-                int min_b_x = std::min( b.A.x, b.B.x );
+    std::sort( segments.begin(), segments.end(),
+               []( const CONTOUR_SEG& aA, const CONTOUR_SEG& aB )
+               {
+                   const SEG& a = aA.seg;
+                   const SEG& b = aB.seg;
+                   int        min_a_x = std::min( a.A.x, a.B.x );
+                   int        min_b_x = std::min( b.A.x, b.B.x );
 
-                return min_a_x < min_b_x || ( min_a_x == min_b_x && std::min( a.A.y, a.B.y ) < std::min( b.A.y, b.B.y ) );
-            } );
+                   return min_a_x < min_b_x
+                          || ( min_a_x == min_b_x && std::min( a.A.y, a.B.y ) < std::min( b.A.y, b.B.y ) );
+               } );
 
     const POLYGON& polygon = m_polys[aPolygonIndex];
 
@@ -527,15 +526,15 @@ bool SHAPE_POLY_SET::IsPolygonSelfIntersecting( int aPolygonIndex ) const
 
         // Iterate through all remaining segments.
         auto innerIterator = it;
-        int max_x = std::max( firstSegment.A.x, firstSegment.B.x );
-        int max_y = std::max( firstSegment.A.y, firstSegment.B.y );
+        int  max_x = std::max( firstSegment.A.x, firstSegment.B.x );
+        int  max_y = std::max( firstSegment.A.y, firstSegment.B.y );
 
         // Start in the next segment, we don't want to check collision between a segment and itself
         for( innerIterator++; innerIterator != segments.end(); innerIterator++ )
         {
             SEG& secondSegment = innerIterator->seg;
-            int min_x = std::min( secondSegment.A.x, secondSegment.B.x );
-            int min_y = std::min( secondSegment.A.y, secondSegment.B.y );
+            int  min_x = std::min( secondSegment.A.x, secondSegment.B.x );
+            int  min_y = std::min( secondSegment.A.y, secondSegment.B.y );
 
             // We are ordered in minimum point order, so checking the static max (first segment) against
             // the ordered min will tell us if any of the following segments are withing the BBox
@@ -597,7 +596,7 @@ int SHAPE_POLY_SET::AddHole( const SHAPE_LINE_CHAIN& aHole, int aOutline )
     if( aOutline < 0 )
         aOutline += (int) m_polys.size();
 
-    assert( aOutline < (int)m_polys.size() );
+    assert( aOutline < (int) m_polys.size() );
 
     POLYGON& poly = m_polys[aOutline];
 
@@ -717,54 +716,53 @@ void SHAPE_POLY_SET::RebuildHolesFromContours()
 
     std::function<void( int, int, std::vector<int> )> process;
 
-    process =
-            [&]( int myId, int parentOutlineId, const std::vector<int>& path )
+    process = [&]( int myId, int parentOutlineId, const std::vector<int>& path )
+    {
+        std::set<int> relParents = childToParents[myId];
+
+        for( int pathId : path )
+        {
+            [[maybe_unused]] int erased = relParents.erase( pathId );
+            wxASSERT( erased > 0 );
+        }
+
+        wxASSERT( relParents.size() == 0 );
+
+        int myOutline = -1;
+
+        bool isOutline = path.size() % 2 == 0;
+
+        if( isOutline )
+        {
+            int outlineId = result.AddOutline( contours[myId] );
+            myOutline = outlineId;
+        }
+        else
+        {
+            wxASSERT( parentOutlineId != -1 );
+            result.AddHole( contours[myId], parentOutlineId );
+        }
+
+        auto it = parentToChildren.find( myId );
+        if( it != parentToChildren.end() )
+        {
+            std::vector<int> thisPath = path;
+            thisPath.emplace_back( myId );
+
+            std::set<int> thisPathSet;
+            thisPathSet.insert( thisPath.begin(), thisPath.end() );
+
+            for( int childId : it->second )
             {
-                std::set<int> relParents = childToParents[myId];
+                const std::set<int>& childPathSet = childToParents[childId];
 
-                for( int pathId : path )
-                {
-                    [[maybe_unused]] int erased = relParents.erase( pathId );
-                    wxASSERT( erased > 0 );
-                }
+                if( thisPathSet != childPathSet )
+                    continue; // Only interested in immediate children
 
-                wxASSERT( relParents.size() == 0 );
-
-                int myOutline = -1;
-
-                bool isOutline = path.size() % 2 == 0;
-
-                if( isOutline )
-                {
-                    int outlineId = result.AddOutline( contours[myId] );
-                    myOutline = outlineId;
-                }
-                else
-                {
-                    wxASSERT( parentOutlineId != -1 );
-                    result.AddHole( contours[myId], parentOutlineId );
-                }
-
-                auto it = parentToChildren.find( myId );
-                if( it != parentToChildren.end() )
-                {
-                    std::vector<int> thisPath = path;
-                    thisPath.emplace_back( myId );
-
-                    std::set<int> thisPathSet;
-                    thisPathSet.insert( thisPath.begin(), thisPath.end() );
-
-                    for( int childId : it->second )
-                    {
-                        const std::set<int>& childPathSet = childToParents[childId];
-
-                        if( thisPathSet != childPathSet )
-                            continue; // Only interested in immediate children
-
-                        process( childId, myOutline, thisPath );
-                    }
-                }
-            };
+                process( childId, myOutline, thisPath );
+            }
+        }
+    };
 
     for( int topParentId : topLevelParents )
     {
@@ -795,10 +793,7 @@ static bool splitAtBridges( const SHAPE_LINE_CHAIN& aChain, std::vector<SHAPE_LI
         VECTOR2I from;
         VECTOR2I to;
 
-        bool operator==( const DIRECTED_EDGE& aOther ) const
-        {
-            return from == aOther.from && to == aOther.to;
-        }
+        bool operator==( const DIRECTED_EDGE& aOther ) const { return from == aOther.from && to == aOther.to; }
     };
 
     struct DIRECTED_EDGE_HASH
@@ -816,8 +811,8 @@ static bool splitAtBridges( const SHAPE_LINE_CHAIN& aChain, std::vector<SHAPE_LI
 
     // A bucket per directed edge so repeated bridges along one line all find a partner
     std::unordered_map<DIRECTED_EDGE, std::vector<int>, DIRECTED_EDGE_HASH> unpaired;
-    std::vector<int> partner( count, -1 );
-    bool             hasBridge = false;
+    std::vector<int>                                                        partner( count, -1 );
+    bool                                                                    hasBridge = false;
 
     unpaired.reserve( count );
 
@@ -854,21 +849,20 @@ static bool splitAtBridges( const SHAPE_LINE_CHAIN& aChain, std::vector<SHAPE_LI
         return false;
 
     // The edge that continues from the end of aEdge once bridge pairs are skipped
-    auto nextEdge =
-            [&]( int aEdge ) -> int
-            {
-                int next = ( aEdge + 1 ) % count;
+    auto nextEdge = [&]( int aEdge ) -> int
+    {
+        int next = ( aEdge + 1 ) % count;
 
-                for( int guard = 0; partner[next] >= 0; ++guard )
-                {
-                    if( guard > count )
-                        return -1;
+        for( int guard = 0; partner[next] >= 0; ++guard )
+        {
+            if( guard > count )
+                return -1;
 
-                    next = ( partner[next] + 1 ) % count;
-                }
+            next = ( partner[next] + 1 ) % count;
+        }
 
-                return next;
-            };
+        return next;
+    };
 
     std::vector<bool> visited( count, false );
 
@@ -905,8 +899,7 @@ static bool splitAtBridges( const SHAPE_LINE_CHAIN& aChain, std::vector<SHAPE_LI
 
 
 bool SHAPE_POLY_SET::appendBridgeFreePaths( const SHAPE_LINE_CHAIN& aChain, Clipper2Lib::Paths64& aPaths,
-                                            std::vector<CLIPPER_Z_VALUE>& aZValues,
-                                            std::vector<SHAPE_ARC>& aArcBuffer )
+                                            std::vector<CLIPPER_Z_VALUE>& aZValues, std::vector<SHAPE_ARC>& aArcBuffer )
 {
     // Small rings are cheap for Clipper and dominate the boolean call count
     constexpr int kMinPoints = 1024;
@@ -942,8 +935,8 @@ void SHAPE_POLY_SET::booleanOp( Clipper2Lib::ClipType aType, const SHAPE_POLY_SE
 
     Clipper2Lib::Clipper64 c;
 
-    std::vector<CLIPPER_Z_VALUE> zValues;
-    std::vector<SHAPE_ARC> arcBuffer;
+    std::vector<CLIPPER_Z_VALUE>        zValues;
+    std::vector<SHAPE_ARC>              arcBuffer;
     std::map<VECTOR2I, CLIPPER_Z_VALUE> newIntersectPoints;
 
     Clipper2Lib::Paths64 paths;
@@ -976,64 +969,61 @@ void SHAPE_POLY_SET::booleanOp( Clipper2Lib::ClipType aType, const SHAPE_POLY_SE
 
     Clipper2Lib::PolyTree64 solution;
 
-    Clipper2Lib::ZCallback64 callback =
-            [&]( const Clipper2Lib::Point64 & e1bot, const Clipper2Lib::Point64 & e1top,
-                 const Clipper2Lib::Point64 & e2bot, const Clipper2Lib::Point64 & e2top,
-                 Clipper2Lib::Point64 & pt )
+    Clipper2Lib::ZCallback64 callback = [&]( const Clipper2Lib::Point64& e1bot, const Clipper2Lib::Point64& e1top,
+                                             const Clipper2Lib::Point64& e2bot, const Clipper2Lib::Point64& e2top,
+                                             Clipper2Lib::Point64& pt )
+    {
+        auto arcIndex = [&]( const ssize_t& aZvalue, const ssize_t& aCompareVal = -1 ) -> ssize_t
+        {
+            ssize_t retval;
+
+            retval = zValues.at( aZvalue ).m_SecondArcIdx;
+
+            if( retval == -1 || ( aCompareVal > 0 && retval != aCompareVal ) )
+                retval = zValues.at( aZvalue ).m_FirstArcIdx;
+
+            return retval;
+        };
+
+        auto arcSegment = [&]( const ssize_t& aBottomZ, const ssize_t aTopZ ) -> ssize_t
+        {
+            ssize_t retval = arcIndex( aBottomZ );
+
+            if( retval != -1 )
             {
-                auto arcIndex =
-                    [&]( const ssize_t& aZvalue, const ssize_t& aCompareVal = -1 ) -> ssize_t
-                    {
-                        ssize_t retval;
+                if( retval != arcIndex( aTopZ, retval ) )
+                    retval = -1; // Not an arc segment as the two indices do not match
+            }
 
-                        retval = zValues.at( aZvalue ).m_SecondArcIdx;
+            return retval;
+        };
 
-                        if( retval == -1 || ( aCompareVal > 0 && retval != aCompareVal ) )
-                            retval = zValues.at( aZvalue ).m_FirstArcIdx;
+        ssize_t e1ArcSegmentIndex = arcSegment( e1bot.z, e1top.z );
+        ssize_t e2ArcSegmentIndex = arcSegment( e2bot.z, e2top.z );
 
-                        return retval;
-                    };
+        CLIPPER_Z_VALUE newZval;
 
-                auto arcSegment =
-                    [&]( const ssize_t& aBottomZ, const ssize_t aTopZ ) -> ssize_t
-                    {
-                        ssize_t retval = arcIndex( aBottomZ );
+        if( e1ArcSegmentIndex != -1 )
+        {
+            newZval.m_FirstArcIdx = e1ArcSegmentIndex;
+            newZval.m_SecondArcIdx = e2ArcSegmentIndex;
+        }
+        else
+        {
+            newZval.m_FirstArcIdx = e2ArcSegmentIndex;
+            newZval.m_SecondArcIdx = -1;
+        }
 
-                        if( retval != -1 )
-                        {
-                            if( retval != arcIndex( aTopZ, retval ) )
-                                retval = -1; // Not an arc segment as the two indices do not match
-                        }
+        size_t z_value_ptr = zValues.size();
+        zValues.push_back( newZval );
 
-                        return retval;
-                    };
+        // Only worry about arc segments for later processing
+        if( newZval.m_FirstArcIdx != -1 )
+            newIntersectPoints.insert( { VECTOR2I( pt.x, pt.y ), newZval } );
 
-                ssize_t e1ArcSegmentIndex = arcSegment( e1bot.z, e1top.z );
-                ssize_t e2ArcSegmentIndex = arcSegment( e2bot.z, e2top.z );
-
-                CLIPPER_Z_VALUE newZval;
-
-                if( e1ArcSegmentIndex != -1 )
-                {
-                    newZval.m_FirstArcIdx = e1ArcSegmentIndex;
-                    newZval.m_SecondArcIdx = e2ArcSegmentIndex;
-                }
-                else
-                {
-                    newZval.m_FirstArcIdx = e2ArcSegmentIndex;
-                    newZval.m_SecondArcIdx = -1;
-                }
-
-                size_t z_value_ptr = zValues.size();
-                zValues.push_back( newZval );
-
-                // Only worry about arc segments for later processing
-                if( newZval.m_FirstArcIdx != -1 )
-                    newIntersectPoints.insert( { VECTOR2I( pt.x, pt.y ), newZval } );
-
-                pt.z = z_value_ptr;
-                //@todo amend X,Y values to true intersection between arcs or arc and segment
-            };
+        pt.z = z_value_ptr;
+        //@todo amend X,Y values to true intersection between arcs or arc and segment
+    };
 
     c.SetZCallback( std::move( callback ) ); // register callback
 
@@ -1092,8 +1082,7 @@ void SHAPE_POLY_SET::BooleanXor( const SHAPE_POLY_SET& a, const SHAPE_POLY_SET& 
 }
 
 
-void SHAPE_POLY_SET::InflateWithLinkedHoles( int aFactor, CORNER_STRATEGY aCornerStrategy,
-                                             int aMaxError )
+void SHAPE_POLY_SET::InflateWithLinkedHoles( int aFactor, CORNER_STRATEGY aCornerStrategy, int aMaxError )
 {
     Unfracture();
     Inflate( aFactor, aCornerStrategy, aMaxError );
@@ -1101,14 +1090,13 @@ void SHAPE_POLY_SET::InflateWithLinkedHoles( int aFactor, CORNER_STRATEGY aCorne
 }
 
 
-void SHAPE_POLY_SET::inflate2( int aAmount, int aCircleSegCount, CORNER_STRATEGY aCornerStrategy,
-        bool aSimplify )
+void SHAPE_POLY_SET::inflate2( int aAmount, int aCircleSegCount, CORNER_STRATEGY aCornerStrategy, bool aSimplify )
 {
     using namespace Clipper2Lib;
-    // A thread-local table to avoid repetitive calculations of the coefficient
-    // 1.0 - cos( M_PI / aCircleSegCount )
-    // aCircleSegCount is most of time <= 64 and usually 8, 12, 16, 32
-    #define SEG_CNT_MAX 64
+// A thread-local table to avoid repetitive calculations of the coefficient
+// 1.0 - cos( M_PI / aCircleSegCount )
+// aCircleSegCount is most of time <= 64 and usually 8, 12, 16, 32
+#define SEG_CNT_MAX 64
     static thread_local double arc_tolerance_factor[SEG_CNT_MAX + 1];
 
     ClipperOffset c;
@@ -1116,14 +1104,14 @@ void SHAPE_POLY_SET::inflate2( int aAmount, int aCircleSegCount, CORNER_STRATEGY
     // N.B. see the Clipper documentation for jtSquare/jtMiter/jtRound.  They are poorly named
     // and are not what you'd think they are.
     // http://www.angusj.com/delphi/clipper/documentation/Docs/Units/ClipperLib/Types/JoinType.htm
-    JoinType joinType = JoinType::Round;    // The way corners are offsetted
-    double   miterLimit = 2.0;      // Smaller value when using jtMiter for joinType
+    JoinType joinType = JoinType::Round; // The way corners are offsetted
+    double   miterLimit = 2.0;           // Smaller value when using jtMiter for joinType
 
     switch( aCornerStrategy )
     {
     case CORNER_STRATEGY::ALLOW_ACUTE_CORNERS:
         joinType = JoinType::Miter;
-        miterLimit = 10;        // Allows large spikes
+        miterLimit = 10; // Allows large spikes
         break;
 
     case CORNER_STRATEGY::CHAMFER_ACUTE_CORNERS: // Acute angles are chamfered
@@ -1193,7 +1181,7 @@ void SHAPE_POLY_SET::inflate2( int aAmount, int aCircleSegCount, CORNER_STRATEGY
         c2.PreserveCollinear( false );
         c2.ReverseSolution( false );
         c2.AddSubject( paths );
-        c2.Execute(ClipType::Union, FillRule::Positive, tree);
+        c2.Execute( ClipType::Union, FillRule::Positive, tree );
     }
     else
     {
@@ -1209,10 +1197,10 @@ void SHAPE_POLY_SET::inflateLine2( const SHAPE_LINE_CHAIN& aLine, int aAmount, i
                                    CORNER_STRATEGY aCornerStrategy, bool aSimplify )
 {
     using namespace Clipper2Lib;
-    // A thread-local table to avoid repetitive calculations of the coefficient
-    // 1.0 - cos( M_PI / aCircleSegCount )
-    // aCircleSegCount is most of time <= 64 and usually 8, 12, 16, 32
-    #define SEG_CNT_MAX 64
+// A thread-local table to avoid repetitive calculations of the coefficient
+// 1.0 - cos( M_PI / aCircleSegCount )
+// aCircleSegCount is most of time <= 64 and usually 8, 12, 16, 32
+#define SEG_CNT_MAX 64
     static thread_local double arc_tolerance_factor[SEG_CNT_MAX + 1];
 
     ClipperOffset c;
@@ -1302,8 +1290,7 @@ void SHAPE_POLY_SET::inflateLine2( const SHAPE_LINE_CHAIN& aLine, int aAmount, i
 }
 
 
-void SHAPE_POLY_SET::Inflate( int aAmount, CORNER_STRATEGY aCornerStrategy, int aMaxError,
-                              bool aSimplify )
+void SHAPE_POLY_SET::Inflate( int aAmount, CORNER_STRATEGY aCornerStrategy, int aMaxError, bool aSimplify )
 {
     int segCount = GetArcToSegmentCount( std::abs( aAmount ), aMaxError, FULL_CIRCLE );
 
@@ -1311,8 +1298,8 @@ void SHAPE_POLY_SET::Inflate( int aAmount, CORNER_STRATEGY aCornerStrategy, int 
 }
 
 
-void SHAPE_POLY_SET::OffsetLineChain( const SHAPE_LINE_CHAIN& aLine, int aAmount,
-                                  CORNER_STRATEGY aCornerStrategy, int aMaxError, bool aSimplify )
+void SHAPE_POLY_SET::OffsetLineChain( const SHAPE_LINE_CHAIN& aLine, int aAmount, CORNER_STRATEGY aCornerStrategy,
+                                      int aMaxError, bool aSimplify )
 {
     int segCount = GetArcToSegmentCount( std::abs( aAmount ), aMaxError, FULL_CIRCLE );
 
@@ -1343,9 +1330,8 @@ void SHAPE_POLY_SET::importPolyPath( const std::unique_ptr<Clipper2Lib::PolyPath
 }
 
 
-void SHAPE_POLY_SET::importTree( Clipper2Lib::PolyTree64&            tree,
-                                 const std::vector<CLIPPER_Z_VALUE>& aZValueBuffer,
-                                 const std::vector<SHAPE_ARC>&       aArcBuffer )
+void SHAPE_POLY_SET::importTree( Clipper2Lib::PolyTree64& tree, const std::vector<CLIPPER_Z_VALUE>& aZValueBuffer,
+                                 const std::vector<SHAPE_ARC>& aArcBuffer )
 {
     m_polys.clear();
 
@@ -1354,9 +1340,8 @@ void SHAPE_POLY_SET::importTree( Clipper2Lib::PolyTree64&            tree,
 }
 
 
-void SHAPE_POLY_SET::importPaths( Clipper2Lib::Paths64&              aPath,
-                                 const std::vector<CLIPPER_Z_VALUE>& aZValueBuffer,
-                                 const std::vector<SHAPE_ARC>&       aArcBuffer )
+void SHAPE_POLY_SET::importPaths( Clipper2Lib::Paths64& aPath, const std::vector<CLIPPER_Z_VALUE>& aZValueBuffer,
+                                  const std::vector<SHAPE_ARC>& aArcBuffer )
 {
     m_polys.clear();
     POLYGON path;
@@ -1396,10 +1381,7 @@ struct FractureEdge
     {
     }
 
-    bool matches( int y ) const
-    {
-        return ( y >= m_p1.y || y >= m_p2.y ) && ( y <= m_p1.y || y <= m_p2.y );
-    }
+    bool matches( int y ) const { return ( y >= m_p1.y || y >= m_p2.y ) && ( y <= m_p1.y || y <= m_p2.y ); }
 
     VECTOR2I m_p1;
     VECTOR2I m_p2;
@@ -1422,8 +1404,8 @@ public:
     };
 
     template <typename Originals>
-    FRACTURE_EDGE_INDEX( FractureEdgeSet& aEdges, Originals&& aOriginals, int aMinY, int aMaxY,
-                         uint32_t aStripeCount, size_t aHoleCount ) :
+    FRACTURE_EDGE_INDEX( FractureEdgeSet& aEdges, Originals&& aOriginals, int aMinY, int aMaxY, uint32_t aStripeCount,
+                         size_t aHoleCount ) :
             m_edges( aEdges ),
             m_minY( aMinY ),
             m_maxY( aMaxY ),
@@ -1499,10 +1481,9 @@ public:
         // The estimate prevents an over-budget allocation; this check catches allocator over-capacity.
         size_t allocated_bytes = 0;
 
-        if( !KIGEOM::FRACTURE_INDEX::ActualCapacityFits( m_bucketIds.capacity(), m_longIds.capacity(),
-                                                         m_offsets.capacity(), counts.capacity(), m_heads.capacity(),
-                                                         m_nodes.capacity(), sizeof( NODE ), m_budget,
-                                                         &allocated_bytes ) )
+        if( !KIGEOM::FRACTURE_INDEX::ActualCapacityFits(
+                    m_bucketIds.capacity(), m_longIds.capacity(), m_offsets.capacity(), counts.capacity(),
+                    m_heads.capacity(), m_nodes.capacity(), sizeof( NODE ), m_budget, &allocated_bytes ) )
         {
             return;
         }
@@ -1597,8 +1578,8 @@ private:
                              uint32_t aStripes [[maybe_unused]], size_t aBytes [[maybe_unused]] )
     {
         wxLogTrace( wxS( "KICAD_FRACTURE_INDEX" ),
-                    wxS( "Using fracture edge index: edges=%zu, holes=%zu, stripes=%u, allocated=%zu bytes" ),
-                    aEdges, aHoles, aStripes, aBytes );
+                    wxS( "Using fracture edge index: edges=%zu, holes=%zu, stripes=%u, allocated=%zu bytes" ), aEdges,
+                    aHoles, aStripes, aBytes );
     }
 
     FractureEdgeSet&      m_edges;
@@ -1622,8 +1603,7 @@ static inline int fractureIntersectX( const FractureEdge& aEdge, int aY )
     if( aEdge.m_p1.y == aEdge.m_p2.y )
         return std::max( aEdge.m_p1.x, aEdge.m_p2.x );
 
-    return aEdge.m_p1.x
-           + rescale( aEdge.m_p2.x - aEdge.m_p1.x, aY - aEdge.m_p1.y, aEdge.m_p2.y - aEdge.m_p1.y );
+    return aEdge.m_p1.x + rescale( aEdge.m_p2.x - aEdge.m_p1.x, aY - aEdge.m_p1.y, aEdge.m_p2.y - aEdge.m_p1.y );
 }
 
 
@@ -1700,11 +1680,9 @@ static FractureEdge* processHole( FractureEdgeSet& edges, FractureEdge::Index pr
         // Make an edge between the split outline edge and the hole...
         edges[outline2hole_index] = FractureEdge( VECTOR2I( x_nearest, y ), edge.m_p1, edgeIndex );
         // ...between the hole and the edge...
-        edges[hole2outline_index] =
-                FractureEdge( edge.m_p1, VECTOR2I( x_nearest, y ), split_index );
+        edges[hole2outline_index] = FractureEdge( edge.m_p1, VECTOR2I( x_nearest, y ), split_index );
         // ...and between the split outline edge and the rest.
-        edges[split_index] =
-                FractureEdge( VECTOR2I( x_nearest, y ), e_nearest->m_p2, e_nearest->m_next );
+        edges[split_index] = FractureEdge( VECTOR2I( x_nearest, y ), e_nearest->m_p2, e_nearest->m_next );
 
         // Perform the actual outline edge split
         // Existing stripe membership remains conservative because the selected y is inside the
@@ -1925,17 +1903,22 @@ static void fractureSingleCacheFriendly( SHAPE_POLY_SET::POLYGON& paths )
 
 struct FractureEdgeSlow
 {
-    FractureEdgeSlow( int y = 0 ) : m_connected( false ), m_next( nullptr ) { m_p1.x = m_p2.y = y; }
+    FractureEdgeSlow( int y = 0 ) :
+            m_connected( false ),
+            m_next( nullptr )
+    {
+        m_p1.x = m_p2.y = y;
+    }
 
     FractureEdgeSlow( bool connected, const VECTOR2I& p1, const VECTOR2I& p2 ) :
-            m_connected( connected ), m_p1( p1 ), m_p2( p2 ), m_next( nullptr )
+            m_connected( connected ),
+            m_p1( p1 ),
+            m_p2( p2 ),
+            m_next( nullptr )
     {
     }
 
-    bool matches( int y ) const
-    {
-        return ( y >= m_p1.y || y >= m_p2.y ) && ( y <= m_p1.y || y <= m_p2.y );
-    }
+    bool matches( int y ) const { return ( y >= m_p1.y || y >= m_p2.y ) && ( y <= m_p1.y || y <= m_p2.y ); }
 
     bool              m_connected;
     VECTOR2I          m_p1;
@@ -1969,8 +1952,7 @@ static int processEdge( FractureEdgeSetSlow& edges, FractureEdgeSlow* edge )
         }
         else
         {
-            x_intersect = e->m_p1.x
-                          + rescale( e->m_p2.x - e->m_p1.x, y - e->m_p1.y, e->m_p2.y - e->m_p1.y );
+            x_intersect = e->m_p1.x + rescale( e->m_p2.x - e->m_p1.x, y - e->m_p1.y, e->m_p2.y - e->m_p1.y );
         }
 
         int dist = ( x - x_intersect );
@@ -1987,12 +1969,9 @@ static int processEdge( FractureEdgeSetSlow& edges, FractureEdgeSlow* edge )
     {
         int count = 0;
 
-        FractureEdgeSlow* lead1 =
-                new FractureEdgeSlow( true, VECTOR2I( x_nearest, y ), VECTOR2I( x, y ) );
-        FractureEdgeSlow* lead2 =
-                new FractureEdgeSlow( true, VECTOR2I( x, y ), VECTOR2I( x_nearest, y ) );
-        FractureEdgeSlow* split_2 =
-                new FractureEdgeSlow( true, VECTOR2I( x_nearest, y ), e_nearest->m_p2 );
+        FractureEdgeSlow* lead1 = new FractureEdgeSlow( true, VECTOR2I( x_nearest, y ), VECTOR2I( x, y ) );
+        FractureEdgeSlow* lead2 = new FractureEdgeSlow( true, VECTOR2I( x, y ), VECTOR2I( x_nearest, y ) );
+        FractureEdgeSlow* split_2 = new FractureEdgeSlow( true, VECTOR2I( x_nearest, y ), e_nearest->m_p2 );
 
         edges.push_back( split_2 );
         edges.push_back( lead1 );
@@ -2053,8 +2032,7 @@ static void fractureSingleSlow( SHAPE_POLY_SET::POLYGON& paths )
 
             // Do not use path.CPoint() here; open-coding it using the local variables "points"
             // and "pointCount" gives a non-trivial performance boost to zone fill times.
-            FractureEdgeSlow* fe = new FractureEdgeSlow( first, points[i],
-                                                         points[i + 1 == pointCount ? 0 : i + 1] );
+            FractureEdgeSlow* fe = new FractureEdgeSlow( first, points[i], points[i + 1 == pointCount ? 0 : i + 1] );
 
             if( !root )
                 root = fe;
@@ -2151,7 +2129,7 @@ void SHAPE_POLY_SET::fractureSingle( POLYGON& paths )
 void SHAPE_POLY_SET::Fracture( bool aSimplify )
 {
     if( aSimplify )
-        Simplify();    // remove overlapping holes/degeneracy
+        Simplify(); // remove overlapping holes/degeneracy
 
     for( POLYGON& paths : m_polys )
         fractureSingle( paths );
@@ -2207,7 +2185,7 @@ void SHAPE_POLY_SET::Unfracture()
     for( POLYGON& path : m_polys )
         unfractureSingle( path );
 
-    Simplify();    // remove overlapping holes/degeneracy
+    Simplify(); // remove overlapping holes/degeneracy
 }
 
 
@@ -2217,15 +2195,16 @@ bool SHAPE_POLY_SET::isExteriorWaist( const SEG& aSegA, const SEG& aSegB ) const
 
     int axis = std::abs( da.x ) >= std::abs( da.y ) ? 0 : 1;
 
-    std::array<VECTOR2I,4> pts = { aSegA.A, aSegA.B, aSegB.A, aSegB.B };
+    std::array<VECTOR2I, 4> pts = { aSegA.A, aSegA.B, aSegB.A, aSegB.B };
 
-    std::sort( pts.begin(), pts.end(), [axis]( const VECTOR2I& p, const VECTOR2I& q )
-    {
-        if( axis == 0 )
-            return p.x < q.x || ( p.x == q.x && p.y < q.y );
-        else
-            return p.y < q.y || ( p.y == q.y && p.x < q.x );
-    } );
+    std::sort( pts.begin(), pts.end(),
+               [axis]( const VECTOR2I& p, const VECTOR2I& q )
+               {
+                   if( axis == 0 )
+                       return p.x < q.x || ( p.x == q.x && p.y < q.y );
+                   else
+                       return p.y < q.y || ( p.y == q.y && p.x < q.x );
+               } );
 
     VECTOR2I s = pts[1];
     VECTOR2I e = pts[2];
@@ -2246,8 +2225,7 @@ bool SHAPE_POLY_SET::isExteriorWaist( const SEG& aSegA, const SEG& aSegB ) const
         if( !PointInside( midpoint + perp ) && !PointInside( midpoint - perp ) )
         {
             wxLogTrace( wxT( "collinear" ), wxT( "Found exterior waist between (%d,%d)-(%d,%d) and (%d,%d)-(%d,%d)" ),
-                        aSegA.A.x, aSegA.A.y, aSegA.B.x, aSegA.B.y,
-                        aSegB.A.x, aSegB.A.y, aSegB.B.x, aSegB.B.y );
+                        aSegA.A.x, aSegA.A.y, aSegA.B.x, aSegA.B.y, aSegB.A.x, aSegB.A.y, aSegB.B.x, aSegB.B.y );
             return true;
         }
     }
@@ -2267,7 +2245,7 @@ void SHAPE_POLY_SET::splitCollinearOutlines()
             changed = false;
 
             SHAPE_LINE_CHAIN& outline = m_polys[polyIdx][0];
-            intptr_t count = outline.PointCount();
+            intptr_t          count = outline.PointCount();
 
             std::vector<SEG> segs;
             segs.reserve( count );
@@ -2278,43 +2256,42 @@ void SHAPE_POLY_SET::splitCollinearOutlines()
             SEGMENT_INDEX index( std::move( segs ) );
 
             bool found = false;
-            int segA = -1;
-            int segB = -1;
+            int  segA = -1;
+            int  segB = -1;
 
             for( intptr_t i = 0; i < count && !found; ++i )
             {
                 const VECTOR2I& a = outline.CPoint( i );
                 const VECTOR2I& b = outline.CPoint( ( i + 1 ) % count );
-                SEG seg( a, b );
+                SEG             seg( a, b );
 
-                auto visitor =
-                        [&]( int j ) -> bool
-                        {
-                            if( j == i || j == ( ( i + 1 ) % count ) || j == ( ( i + count - 1 ) % count ) )
-                                return true;
+                auto visitor = [&]( int j ) -> bool
+                {
+                    if( j == i || j == ( ( i + 1 ) % count ) || j == ( ( i + count - 1 ) % count ) )
+                        return true;
 
-                            VECTOR2I oa = outline.CPoint( j );
-                            VECTOR2I ob = outline.CPoint( ( j + 1 ) % count );
-                            SEG other( oa, ob );
+                    VECTOR2I oa = outline.CPoint( j );
+                    VECTOR2I ob = outline.CPoint( ( j + 1 ) % count );
+                    SEG      other( oa, ob );
 
-                            // Skip segments that share start/end points.  This is the case for
-                            // fractured segments
-                            if( oa == a && ob == b )
-                                return true;
+                    // Skip segments that share start/end points.  This is the case for
+                    // fractured segments
+                    if( oa == a && ob == b )
+                        return true;
 
-                            if( oa == b && ob == a )
-                                return true;
+                    if( oa == b && ob == a )
+                        return true;
 
-                            if( seg.ApproxCollinear( other, 10 ) && isExteriorWaist( seg, other ) )
-                            {
-                                segA = i;
-                                segB = j;
-                                found = true;
-                                return false;
-                            }
+                    if( seg.ApproxCollinear( other, 10 ) && isExteriorWaist( seg, other ) )
+                    {
+                        segA = i;
+                        segB = j;
+                        found = true;
+                        return false;
+                    }
 
-                            return true;
-                        };
+                    return true;
+                };
 
                 index.VisitCandidates( seg, 0, visitor );
             }
@@ -2328,7 +2305,7 @@ void SHAPE_POLY_SET::splitCollinearOutlines()
             int b1 = ( segB + 1 ) % outline.PointCount();
 
             SHAPE_LINE_CHAIN lc1;
-            int idx = a1;
+            int              idx = a1;
             lc1.Append( outline.CPoint( idx ) );
 
             while( idx != b0 )
@@ -2374,7 +2351,7 @@ void SHAPE_POLY_SET::splitSelfTouchingOutlines()
             changed = false;
 
             SHAPE_LINE_CHAIN& outline = m_polys[polyIdx][0];
-            const int count = outline.PointCount();
+            const int         count = outline.PointCount();
 
             if( count < 4 )
                 break;
@@ -2383,55 +2360,49 @@ void SHAPE_POLY_SET::splitSelfTouchingOutlines()
             // in O(1).  Built on demand; most outlines never produce a candidate.
             std::vector<double> prefix;
 
-            auto ringTerm =
-                    [&]( int aFrom, int aTo ) -> double
+            auto ringTerm = [&]( int aFrom, int aTo ) -> double
+            {
+                if( prefix.empty() )
+                {
+                    prefix.resize( count + 1, 0.0 );
+
+                    for( int ii = 0; ii < count; ++ii )
                     {
-                        if( prefix.empty() )
-                        {
-                            prefix.resize( count + 1, 0.0 );
+                        const VECTOR2I& a = outline.CPoint( ii );
+                        const VECTOR2I& b = outline.CPoint( ( ii + 1 ) % count );
 
-                            for( int ii = 0; ii < count; ++ii )
-                            {
-                                const VECTOR2I& a = outline.CPoint( ii );
-                                const VECTOR2I& b = outline.CPoint( ( ii + 1 ) % count );
+                        prefix[ii + 1] = prefix[ii] + ( (double) a.x + b.x ) * ( (double) a.y - b.y );
+                    }
+                }
 
-                                prefix[ii + 1] = prefix[ii]
-                                                 + ( (double) a.x + b.x ) * ( (double) a.y - b.y );
-                            }
-                        }
+                double term = aFrom <= aTo ? prefix[aTo] - prefix[aFrom] : prefix[count] - prefix[aFrom] + prefix[aTo];
 
-                        double term = aFrom <= aTo ? prefix[aTo] - prefix[aFrom]
-                                                   : prefix[count] - prefix[aFrom] + prefix[aTo];
+                const VECTOR2I& last = outline.CPoint( aTo );
+                const VECTOR2I& first = outline.CPoint( aFrom );
 
-                        const VECTOR2I& last = outline.CPoint( aTo );
-                        const VECTOR2I& first = outline.CPoint( aFrom );
+                return term + ( (double) last.x + first.x ) * ( (double) last.y - first.y );
+            };
 
-                        return term + ( (double) last.x + first.x ) * ( (double) last.y - first.y );
-                    };
-
-            auto ringSize =
-                    [&]( int aFrom, int aTo )
-                    {
-                        return aFrom <= aTo ? aTo - aFrom + 1 : count - aFrom + aTo + 1;
-                    };
+            auto ringSize = [&]( int aFrom, int aTo )
+            {
+                return aFrom <= aTo ? aTo - aFrom + 1 : count - aFrom + aTo + 1;
+            };
 
             // Both halves of a real self-touch keep the parent winding.  An inverted half is a
             // Fracture() corridor; splitting there returns the hole ring as an outline.
-            auto splittable =
-                    [&]( int aVertIdx, int aSegIdx )
-                    {
-                        const int start = ( aSegIdx + 1 ) % count;
+            auto splittable = [&]( int aVertIdx, int aSegIdx )
+            {
+                const int start = ( aSegIdx + 1 ) % count;
 
-                        if( ringSize( start, aVertIdx ) < 3 || ringSize( aVertIdx, aSegIdx ) < 3 )
-                            return false;
+                if( ringSize( start, aVertIdx ) < 3 || ringSize( aVertIdx, aSegIdx ) < 3 )
+                    return false;
 
-                        const bool   sign = ringTerm( 0, count - 1 ) > 0;
-                        const double term1 = ringTerm( start, aVertIdx );
-                        const double term2 = ringTerm( aVertIdx, aSegIdx );
+                const bool   sign = ringTerm( 0, count - 1 ) > 0;
+                const double term1 = ringTerm( start, aVertIdx );
+                const double term2 = ringTerm( aVertIdx, aSegIdx );
 
-                        return term1 != 0.0 && term2 != 0.0 && ( term1 > 0 ) == sign
-                               && ( term2 > 0 ) == sign;
-                    };
+                return term1 != 0.0 && term2 != 0.0 && ( term1 > 0 ) == sign && ( term2 > 0 ) == sign;
+            };
 
             int insertSegIdx = -1;
             int insertVertIdx = -1;
@@ -2441,7 +2412,7 @@ void SHAPE_POLY_SET::splitSelfTouchingOutlines()
                 for( int vertIdx = 0; vertIdx < count && insertSegIdx < 0; ++vertIdx )
                 {
                     const VECTOR2I& pt = outline.CPoint( vertIdx );
-                    const int prevSeg = ( vertIdx + count - 1 ) % count;
+                    const int       prevSeg = ( vertIdx + count - 1 ) % count;
 
                     for( int segIdx = 0; segIdx < count; ++segIdx )
                     {
@@ -2479,31 +2450,30 @@ void SHAPE_POLY_SET::splitSelfTouchingOutlines()
                 for( int vertIdx = 0; vertIdx < count && insertSegIdx < 0; ++vertIdx )
                 {
                     const VECTOR2I& pt = outline.CPoint( vertIdx );
-                    const int prevSeg = ( vertIdx + count - 1 ) % count;
+                    const int       prevSeg = ( vertIdx + count - 1 ) % count;
 
-                    auto pinchVisitor =
-                            [&]( int segIdx ) -> bool
-                            {
-                                if( segIdx == prevSeg || segIdx == vertIdx )
-                                    return true;
+                    auto pinchVisitor = [&]( int segIdx ) -> bool
+                    {
+                        if( segIdx == prevSeg || segIdx == vertIdx )
+                            return true;
 
-                                const VECTOR2I& a = outline.CPoint( segIdx );
-                                const VECTOR2I& b = outline.CPoint( ( segIdx + 1 ) % count );
+                        const VECTOR2I& a = outline.CPoint( segIdx );
+                        const VECTOR2I& b = outline.CPoint( ( segIdx + 1 ) % count );
 
-                                // SquaredDistance returns 0 only when pt lies exactly on the
-                                // segment.  Clipper2 rounds corridor-cut vertices to integer
-                                // coordinates; they can land within 1nm of an endpoint but
-                                // are not true pinch points.
-                                if( pt != a && pt != b && SEG( a, b ).SquaredDistance( pt ) == 0
-                                    && splittable( vertIdx, segIdx ) )
-                                {
-                                    insertSegIdx = segIdx;
-                                    insertVertIdx = vertIdx;
-                                    return false;
-                                }
+                        // SquaredDistance returns 0 only when pt lies exactly on the
+                        // segment.  Clipper2 rounds corridor-cut vertices to integer
+                        // coordinates; they can land within 1nm of an endpoint but
+                        // are not true pinch points.
+                        if( pt != a && pt != b && SEG( a, b ).SquaredDistance( pt ) == 0
+                            && splittable( vertIdx, segIdx ) )
+                        {
+                            insertSegIdx = segIdx;
+                            insertVertIdx = vertIdx;
+                            return false;
+                        }
 
-                                return true;
-                            };
+                        return true;
+                    };
 
                     index.VisitCandidates( SEG( pt, pt ), 0, pinchVisitor );
                 }
@@ -2587,7 +2557,7 @@ int SHAPE_POLY_SET::NormalizeAreaOutlines()
     // calculations, but it is not mandatory. It is used mainly
     // because there is usually only very few vertices in area outlines
     SHAPE_POLY_SET::POLYGON& outline = Polygon( 0 );
-    SHAPE_POLY_SET holesBuffer;
+    SHAPE_POLY_SET           holesBuffer;
 
     // Move holes stored in outline to holesBuffer:
     // The first SHAPE_LINE_CHAIN is the main outline, others are holes
@@ -2624,7 +2594,6 @@ const std::string SHAPE_POLY_SET::Format( bool aCplusPlus [[maybe_unused]] ) con
     {
         for( unsigned j = 0; j < m_polys[i].size(); j++ )
         {
-
             ss << "{ auto tmp = " << m_polys[i][j].Format() << ";\n";
 
             SHAPE_POLY_SET poly;
@@ -2637,7 +2606,6 @@ const std::string SHAPE_POLY_SET::Format( bool aCplusPlus [[maybe_unused]] ) con
             {
                 ss << " poly.AddHole(tmp); } \n";
             }
-
         }
     }
 
@@ -2689,8 +2657,10 @@ bool SHAPE_POLY_SET::Parse( std::stringstream& aStream )
             {
                 VECTOR2I p;
 
-                aStream >> tmp; p.x = atoi( tmp.c_str() );
-                aStream >> tmp; p.y = atoi( tmp.c_str() );
+                aStream >> tmp;
+                p.x = atoi( tmp.c_str() );
+                aStream >> tmp;
+                p.y = atoi( tmp.c_str() );
                 outline.Append( p );
             }
 
@@ -2754,11 +2724,10 @@ bool SHAPE_POLY_SET::PointOnEdge( const VECTOR2I& aP, int aAccuracy ) const
 }
 
 
-bool SHAPE_POLY_SET::Collide( const SEG& aSeg, int aClearance, int* aActual,
-                              VECTOR2I* aLocation ) const
+bool SHAPE_POLY_SET::Collide( const SEG& aSeg, int aClearance, int* aActual, VECTOR2I* aLocation ) const
 {
     VECTOR2I nearest;
-    ecoord dist_sq = SquaredDistanceToSeg( aSeg, aLocation ? &nearest : nullptr );
+    ecoord   dist_sq = SquaredDistanceToSeg( aSeg, aLocation ? &nearest : nullptr );
 
     if( dist_sq == 0 || dist_sq < SEG::Square( aClearance ) )
     {
@@ -2775,14 +2744,13 @@ bool SHAPE_POLY_SET::Collide( const SEG& aSeg, int aClearance, int* aActual,
 }
 
 
-bool SHAPE_POLY_SET::Collide( const VECTOR2I& aP, int aClearance, int* aActual,
-                              VECTOR2I* aLocation ) const
+bool SHAPE_POLY_SET::Collide( const VECTOR2I& aP, int aClearance, int* aActual, VECTOR2I* aLocation ) const
 {
     if( IsEmpty() || VertexCount() == 0 )
         return false;
 
     VECTOR2I nearest;
-    ecoord dist_sq = SquaredDistance( aP, false, aLocation ? &nearest : nullptr );
+    ecoord   dist_sq = SquaredDistance( aP, false, aLocation ? &nearest : nullptr );
 
     if( dist_sq == 0 || dist_sq < SEG::Square( aClearance ) )
     {
@@ -2799,8 +2767,7 @@ bool SHAPE_POLY_SET::Collide( const VECTOR2I& aP, int aClearance, int* aActual,
 }
 
 
-bool SHAPE_POLY_SET::Collide( const SHAPE* aShape, int aClearance, int* aActual,
-                              VECTOR2I* aLocation ) const
+bool SHAPE_POLY_SET::Collide( const SHAPE* aShape, int aClearance, int* aActual, VECTOR2I* aLocation ) const
 {
     // A couple of simple cases are worth trying before we fall back on triangulation.
 
@@ -2889,10 +2856,10 @@ int SHAPE_POLY_SET::RemoveNullSegments()
 
     ITERATOR iterator = IterateWithHoles();
 
-    VECTOR2I    contourStart = *iterator;
-    VECTOR2I    segmentStart, segmentEnd;
+    VECTOR2I contourStart = *iterator;
+    VECTOR2I segmentStart, segmentEnd;
 
-    VERTEX_INDEX indexStart;
+    VERTEX_INDEX              indexStart;
     std::vector<VERTEX_INDEX> indices_to_remove;
 
     while( iterator )
@@ -2920,7 +2887,8 @@ int SHAPE_POLY_SET::RemoveNullSegments()
             iterator++;
 
             // If we have reached the end of the SHAPE_POLY_SET, something is broken here
-            wxCHECK_MSG( iterator, removed, wxT( "Invalid polygon.  Reached end without noticing.  Please report this error" ) );
+            wxCHECK_MSG( iterator, removed,
+                         wxT( "Invalid polygon.  Reached end without noticing.  Please report this error" ) );
 
             segmentEnd = *iterator;
         }
@@ -2994,17 +2962,16 @@ void SHAPE_POLY_SET::Append( const VECTOR2I& aP, int aOutline, int aHole )
 }
 
 
-bool SHAPE_POLY_SET::CollideVertex( const VECTOR2I& aPoint,
-                                    SHAPE_POLY_SET::VERTEX_INDEX* aClosestVertex,
+bool SHAPE_POLY_SET::CollideVertex( const VECTOR2I& aPoint, SHAPE_POLY_SET::VERTEX_INDEX* aClosestVertex,
                                     int aClearance ) const
 {
     // Shows whether there was a collision
     bool collision = false;
 
     // Difference vector between each vertex and aPoint.
-    VECTOR2D    delta;
-    ecoord      distance_squared;
-    ecoord      clearance_squared = SEG::Square( aClearance );
+    VECTOR2D delta;
+    ecoord   distance_squared;
+    ecoord   clearance_squared = SEG::Square( aClearance );
 
     for( CONST_ITERATOR iterator = CIterateWithHoles(); iterator; iterator++ )
     {
@@ -3034,8 +3001,7 @@ bool SHAPE_POLY_SET::CollideVertex( const VECTOR2I& aPoint,
 }
 
 
-bool SHAPE_POLY_SET::CollideEdge( const VECTOR2I& aPoint,
-                                  SHAPE_POLY_SET::VERTEX_INDEX* aClosestVertex,
+bool SHAPE_POLY_SET::CollideEdge( const VECTOR2I& aPoint, SHAPE_POLY_SET::VERTEX_INDEX* aClosestVertex,
                                   int aClearance ) const
 {
     // Shows whether there was a collision
@@ -3079,8 +3045,7 @@ void SHAPE_POLY_SET::BuildBBoxCaches() const
 }
 
 
-bool SHAPE_POLY_SET::Contains( const VECTOR2I& aP, int aSubpolyIndex, int aAccuracy,
-                               bool aUseBBoxCaches ) const
+bool SHAPE_POLY_SET::Contains( const VECTOR2I& aP, int aSubpolyIndex, int aAccuracy, bool aUseBBoxCaches ) const
 {
     if( m_polys.empty() )
         return false;
@@ -3135,8 +3100,7 @@ void SHAPE_POLY_SET::SetVertex( const VERTEX_INDEX& aIndex, const VECTOR2I& aPos
 }
 
 
-bool SHAPE_POLY_SET::containsSingle( const VECTOR2I& aP, int aSubpolyIndex, int aAccuracy,
-                                     bool aUseBBoxCaches ) const
+bool SHAPE_POLY_SET::containsSingle( const VECTOR2I& aP, int aSubpolyIndex, int aAccuracy, bool aUseBBoxCaches ) const
 {
     // Check that the point is inside the outline
     if( m_polys[aSubpolyIndex][0].PointInside( aP, aAccuracy ) )
@@ -3237,15 +3201,13 @@ SHAPE_POLY_SET::POLYGON SHAPE_POLY_SET::ChamferPolygon( unsigned int aDistance, 
 }
 
 
-SHAPE_POLY_SET::POLYGON SHAPE_POLY_SET::FilletPolygon( unsigned int aRadius, int aErrorMax,
-                                                       int aIndex )
+SHAPE_POLY_SET::POLYGON SHAPE_POLY_SET::FilletPolygon( unsigned int aRadius, int aErrorMax, int aIndex )
 {
     return chamferFilletPolygon( FILLETED, aRadius, aIndex, aErrorMax );
 }
 
 
-SEG::ecoord SHAPE_POLY_SET::SquaredDistanceToPolygon( VECTOR2I aPoint, int aPolygonIndex,
-                                                      VECTOR2I* aNearest ) const
+SEG::ecoord SHAPE_POLY_SET::SquaredDistanceToPolygon( VECTOR2I aPoint, int aPolygonIndex, VECTOR2I* aNearest ) const
 {
     // We calculate the min dist between the segment and each outline segment.  However, if the
     // segment to test is inside the outline, and does not cross any edge, it can be seen outside
@@ -3261,19 +3223,19 @@ SEG::ecoord SHAPE_POLY_SET::SquaredDistanceToPolygon( VECTOR2I aPoint, int aPoly
 
     CONST_SEGMENT_ITERATOR iterator = CIterateSegmentsWithHoles( aPolygonIndex );
 
-    SEG::ecoord minDistance = (*iterator).SquaredDistance( aPoint );
+    SEG::ecoord minDistance = ( *iterator ).SquaredDistance( aPoint );
 
     if( aNearest )
         *aNearest = ( *iterator ).NearestPoint( aPoint );
 
     for( iterator++; iterator && minDistance > 0; iterator++ )
     {
-        SEG::ecoord currentDistance = (*iterator).SquaredDistance( aPoint );
+        SEG::ecoord currentDistance = ( *iterator ).SquaredDistance( aPoint );
 
         if( currentDistance < minDistance )
         {
             if( aNearest )
-                *aNearest = (*iterator).NearestPoint( aPoint );
+                *aNearest = ( *iterator ).NearestPoint( aPoint );
 
             minDistance = currentDistance;
         }
@@ -3283,12 +3245,10 @@ SEG::ecoord SHAPE_POLY_SET::SquaredDistanceToPolygon( VECTOR2I aPoint, int aPoly
 }
 
 
-SEG::ecoord SHAPE_POLY_SET::SquaredDistanceToPolygon( const SEG& aSegment, int aPolygonIndex,
-                                                      VECTOR2I* aNearest ) const
+SEG::ecoord SHAPE_POLY_SET::SquaredDistanceToPolygon( const SEG& aSegment, int aPolygonIndex, VECTOR2I* aNearest ) const
 {
     // Check if the segment is fully-contained.  If so, its midpoint is a good-enough nearest point.
-    if( containsSingle( aSegment.A, aPolygonIndex, 1 ) &&
-        containsSingle( aSegment.B, aPolygonIndex, 1 ) )
+    if( containsSingle( aSegment.A, aPolygonIndex, 1 ) && containsSingle( aSegment.B, aPolygonIndex, 1 ) )
     {
         if( aNearest )
             *aNearest = ( aSegment.A + aSegment.B ) / 2;
@@ -3297,19 +3257,19 @@ SEG::ecoord SHAPE_POLY_SET::SquaredDistanceToPolygon( const SEG& aSegment, int a
     }
 
     CONST_SEGMENT_ITERATOR iterator = CIterateSegmentsWithHoles( aPolygonIndex );
-    SEG::ecoord            minDistance = (*iterator).SquaredDistance( aSegment );
+    SEG::ecoord            minDistance = ( *iterator ).SquaredDistance( aSegment );
 
     if( aNearest )
         *aNearest = ( *iterator ).NearestPoint( aSegment );
 
     for( iterator++; iterator && minDistance > 0; iterator++ )
     {
-        SEG::ecoord currentDistance = (*iterator).SquaredDistance( aSegment );
+        SEG::ecoord currentDistance = ( *iterator ).SquaredDistance( aSegment );
 
         if( currentDistance < minDistance )
         {
             if( aNearest )
-                *aNearest = (*iterator).NearestPoint( aSegment );
+                *aNearest = ( *iterator ).NearestPoint( aSegment );
 
             minDistance = currentDistance;
         }
@@ -3333,8 +3293,7 @@ SEG::ecoord SHAPE_POLY_SET::SquaredDistance( const VECTOR2I& aPoint, bool aOutli
     // Iterate through all the polygons and get the minimum distance.
     for( unsigned int polygonIdx = 0; polygonIdx < m_polys.size(); polygonIdx++ )
     {
-        currentDistance_sq = SquaredDistanceToPolygon( aPoint, polygonIdx,
-                                                       aNearest ? &nearest : nullptr );
+        currentDistance_sq = SquaredDistanceToPolygon( aPoint, polygonIdx, aNearest ? &nearest : nullptr );
 
         if( currentDistance_sq < minDistance_sq )
         {
@@ -3358,8 +3317,7 @@ SEG::ecoord SHAPE_POLY_SET::SquaredDistanceToSeg( const SEG& aSegment, VECTOR2I*
     // Iterate through all the polygons and get the minimum distance.
     for( unsigned int polygonIdx = 0; polygonIdx < m_polys.size(); polygonIdx++ )
     {
-        currentDistance_sq = SquaredDistanceToPolygon( aSegment, polygonIdx,
-                                                       aNearest ? &nearest : nullptr );
+        currentDistance_sq = SquaredDistanceToPolygon( aSegment, polygonIdx, aNearest ? &nearest : nullptr );
 
         if( currentDistance_sq < minDistance_sq )
         {
@@ -3429,7 +3387,7 @@ SHAPE_POLY_SET& SHAPE_POLY_SET::operator=( SHAPE_POLY_SET&& aOther ) noexcept
 }
 
 
-SHAPE_POLY_SET &SHAPE_POLY_SET::operator=( const SHAPE_POLY_SET& aOther )
+SHAPE_POLY_SET& SHAPE_POLY_SET::operator=( const SHAPE_POLY_SET& aOther )
 {
     m_triIndex.reset();
 
@@ -3532,167 +3490,165 @@ void SHAPE_POLY_SET::cacheTriangulation( bool aSimplify, std::vector<std::unique
     m_failedHashValid = false;
 
     auto triangulate =
-            []( SHAPE_POLY_SET& polySet, int forOutline,
-                std::vector<std::unique_ptr<TRIANGULATED_POLYGON>>& dest,
-                std::vector<std::unique_ptr<TRIANGULATED_POLYGON>>* hintData,
-                const TASK_SUBMITTER& taskSubmitter )
+            []( SHAPE_POLY_SET& polySet, int forOutline, std::vector<std::unique_ptr<TRIANGULATED_POLYGON>>& dest,
+                std::vector<std::unique_ptr<TRIANGULATED_POLYGON>>* hintData, const TASK_SUBMITTER& taskSubmitter )
+    {
+        bool triangulationValid = false;
+        int  pass = 0;
+        int  index = 0;
+
+        if( hintData && hintData->size() != (unsigned) polySet.OutlineCount() )
+            hintData = nullptr;
+
+        while( polySet.OutlineCount() > 0 )
+        {
+            if( !dest.empty() && dest.back()->GetTriangleCount() == 0 )
+                dest.erase( dest.end() - 1 );
+
             {
-                bool triangulationValid = false;
-                int pass = 0;
-                int index = 0;
+                const SHAPE_LINE_CHAIN& outline = polySet.Polygon( 0 ).front();
+                TRIANGULATED_POLYGON    partitionScratch( forOutline );
+                POLYGON_TRIANGULATION   partitioner( partitionScratch );
+                size_t                  partitionLeaves = partitioner.suggestedPartitionLeafCount( outline );
 
-                if( hintData && hintData->size() != (unsigned) polySet.OutlineCount() )
-                    hintData = nullptr;
-
-                while( polySet.OutlineCount() > 0 )
+                if( partitionLeaves > 1 )
                 {
-                    if( !dest.empty() && dest.back()->GetTriangleCount() == 0 )
-                        dest.erase( dest.end() - 1 );
+                    std::vector<SHAPE_LINE_CHAIN> partitions =
+                            partitioner.partitionPolygonBalanced( outline, partitionLeaves );
 
+                    if( partitions.size() > 1 )
                     {
-                        const SHAPE_LINE_CHAIN& outline = polySet.Polygon( 0 ).front();
-                        TRIANGULATED_POLYGON    partitionScratch( forOutline );
-                        POLYGON_TRIANGULATION   partitioner( partitionScratch );
-                        size_t                  partitionLeaves = partitioner.suggestedPartitionLeafCount( outline );
+                        polySet.DeletePolygon( 0 );
 
-                        if( partitionLeaves > 1 )
+                        if( taskSubmitter && partitions.size() > 2 )
                         {
-                            std::vector<SHAPE_LINE_CHAIN> partitions =
-                                    partitioner.partitionPolygonBalanced( outline, partitionLeaves );
+                            size_t leafCount = partitions.size();
 
-                            if( partitions.size() > 1 )
+                            struct WorkStealState
                             {
-                                polySet.DeletePolygon( 0 );
+                                std::unique_ptr<std::atomic<bool>[]> claimed;
+                                std::unique_ptr<std::atomic<bool>[]> done;
+                                std::unique_ptr<std::atomic<bool>[]> ok;
 
-                                if( taskSubmitter && partitions.size() > 2 )
+                                explicit WorkStealState( size_t n ) :
+                                        claimed( new std::atomic<bool>[n] ),
+                                        done( new std::atomic<bool>[n] ),
+                                        ok( new std::atomic<bool>[n] )
                                 {
-                                    size_t leafCount = partitions.size();
-
-                                    struct WorkStealState
+                                    for( size_t i = 0; i < n; ++i )
                                     {
-                                        std::unique_ptr<std::atomic<bool>[]> claimed;
-                                        std::unique_ptr<std::atomic<bool>[]> done;
-                                        std::unique_ptr<std::atomic<bool>[]> ok;
+                                        claimed[i].store( false );
+                                        done[i].store( false );
+                                        ok[i].store( false );
+                                    }
+                                }
+                            };
 
-                                        explicit WorkStealState( size_t n ) :
-                                                claimed( new std::atomic<bool>[n] ),
-                                                done( new std::atomic<bool>[n] ),
-                                                ok( new std::atomic<bool>[n] )
+                            auto state = std::make_shared<WorkStealState>( leafCount );
+
+                            std::vector<std::unique_ptr<TRIANGULATED_POLYGON>> results( leafCount );
+
+                            for( size_t i = 0; i < leafCount; ++i )
+                            {
+                                results[i] = std::make_unique<TRIANGULATED_POLYGON>( forOutline );
+                            }
+
+                            for( size_t i = 0; i < leafCount; ++i )
+                            {
+                                auto* triPoly = results[i].get();
+                                auto* leaf = &partitions[i];
+
+                                taskSubmitter(
+                                        [state, i, triPoly, leaf]()
                                         {
-                                            for( size_t i = 0; i < n; ++i )
-                                            {
-                                                claimed[i].store( false );
-                                                done[i].store( false );
-                                                ok[i].store( false );
-                                            }
-                                        }
-                                    };
+                                            if( state->claimed[i].exchange( true ) )
+                                                return;
 
-                                    auto state = std::make_shared<WorkStealState>( leafCount );
+                                            POLYGON_TRIANGULATION tess( *triPoly );
+                                            state->ok[i].store( tess.TesselatePolygon( *leaf, nullptr ) );
+                                            state->done[i].store( true, std::memory_order_release );
+                                        } );
+                            }
 
-                                    std::vector<std::unique_ptr<TRIANGULATED_POLYGON>> results( leafCount );
+                            for( size_t i = 0; i < leafCount; ++i )
+                            {
+                                if( state->claimed[i].exchange( true ) )
+                                    continue;
 
-                                    for( size_t i = 0; i < leafCount; ++i )
-                                    {
-                                        results[i] = std::make_unique<TRIANGULATED_POLYGON>( forOutline );
-                                    }
+                                POLYGON_TRIANGULATION tess( *results[i] );
+                                state->ok[i].store( tess.TesselatePolygon( partitions[i], nullptr ) );
+                                state->done[i].store( true, std::memory_order_release );
+                            }
 
-                                    for( size_t i = 0; i < leafCount; ++i )
-                                    {
-                                        auto* triPoly = results[i].get();
-                                        auto* leaf = &partitions[i];
+                            for( size_t i = 0; i < leafCount; ++i )
+                            {
+                                while( !state->done[i].load( std::memory_order_acquire ) )
+                                {
+                                    std::this_thread::yield();
+                                }
+                            }
 
-                                        taskSubmitter( [state, i, triPoly, leaf]()
-                                            {
-                                                if( state->claimed[i].exchange( true ) )
-                                                    return;
+                            bool allOk = true;
 
-                                                POLYGON_TRIANGULATION tess( *triPoly );
-                                                state->ok[i].store( tess.TesselatePolygon( *leaf, nullptr ) );
-                                                state->done[i].store( true, std::memory_order_release );
-                                            } );
-                                    }
+                            for( size_t i = 0; i < leafCount; ++i )
+                                allOk = allOk && state->ok[i].load();
 
-                                    for( size_t i = 0; i < leafCount; ++i )
-                                    {
-                                        if( state->claimed[i].exchange( true ) )
-                                            continue;
-
-                                        POLYGON_TRIANGULATION tess( *results[i] );
-                                        state->ok[i].store( tess.TesselatePolygon( partitions[i], nullptr ) );
-                                        state->done[i].store( true, std::memory_order_release );
-                                    }
-
-                                    for( size_t i = 0; i < leafCount; ++i )
-                                    {
-                                        while( !state->done[i].load( std::memory_order_acquire ) )
-                                        {
-                                            std::this_thread::yield();
-                                        }
-                                    }
-
-                                    bool allOk = true;
-
-                                    for( size_t i = 0; i < leafCount; ++i )
-                                        allOk = allOk && state->ok[i].load();
-
-                                    if( allOk )
-                                    {
-                                        for( auto& r : results )
-                                        {
-                                            if( r->GetTriangleCount() > 0 )
-                                                dest.push_back( std::move( r ) );
-                                        }
-
-                                        triangulationValid = true;
-                                        hintData = nullptr;
-                                        continue;
-                                    }
-
+                            if( allOk )
+                            {
+                                for( auto& r : results )
+                                {
+                                    if( r->GetTriangleCount() > 0 )
+                                        dest.push_back( std::move( r ) );
                                 }
 
-                                for( auto it = partitions.rbegin(); it != partitions.rend(); ++it )
-                                    polySet.AddOutline( *it );
-
+                                triangulationValid = true;
                                 hintData = nullptr;
                                 continue;
                             }
                         }
-                    }
 
-                    dest.push_back( std::make_unique<TRIANGULATED_POLYGON>( forOutline ) );
-                    POLYGON_TRIANGULATION tess( *dest.back() );
+                        for( auto it = partitions.rbegin(); it != partitions.rend(); ++it )
+                            polySet.AddOutline( *it );
 
-                    // If the tessellation fails, we re-fracture the polygon, which will
-                    // first simplify the system before fracturing and removing the holes
-                    // This may result in multiple, disjoint polygons.
-                    if( !tess.TesselatePolygon( polySet.Polygon( 0 ).front(),
-                                                hintData ? hintData->at( index ).get() : nullptr ) )
-                    {
-                        ++pass;
-
-                        if( pass == 1 )
-                        {
-                            polySet.SimplifyOutlines( TRIANGULATESIMPLIFICATIONLEVEL );
-                        }
-                        // In Clipper2, there is only one type of simplification
-                        else
-                        {
-                            break;
-                        }
-
-                        triangulationValid = false;
                         hintData = nullptr;
                         continue;
                     }
+                }
+            }
 
-                    polySet.DeletePolygon( 0 );
-                    index++;
-                    triangulationValid = true;
+            dest.push_back( std::make_unique<TRIANGULATED_POLYGON>( forOutline ) );
+            POLYGON_TRIANGULATION tess( *dest.back() );
+
+            // If the tessellation fails, we re-fracture the polygon, which will
+            // first simplify the system before fracturing and removing the holes
+            // This may result in multiple, disjoint polygons.
+            if( !tess.TesselatePolygon( polySet.Polygon( 0 ).front(),
+                                        hintData ? hintData->at( index ).get() : nullptr ) )
+            {
+                ++pass;
+
+                if( pass == 1 )
+                {
+                    polySet.SimplifyOutlines( TRIANGULATESIMPLIFICATIONLEVEL );
+                }
+                // In Clipper2, there is only one type of simplification
+                else
+                {
+                    break;
                 }
 
-                return triangulationValid;
-            };
+                triangulationValid = false;
+                hintData = nullptr;
+                continue;
+            }
+
+            polySet.DeletePolygon( 0 );
+            index++;
+            triangulationValid = true;
+        }
+
+        return triangulationValid;
+    };
 
     m_triangulatedPolys.clear();
 
@@ -3879,7 +3835,6 @@ void SHAPE_POLY_SET::cacheTriangulation( bool aSimplify, std::vector<std::unique
 }
 
 
-
 HASH_128 SHAPE_POLY_SET::checksum() const
 {
     MMH3_HASH hash( 0x68AF835D ); // Arbitrary seed
@@ -4000,7 +3955,8 @@ SHAPE_POLY_SET::TRIANGULATED_POLYGON::TRIANGULATED_POLYGON( const TRIANGULATED_P
 }
 
 
-SHAPE_POLY_SET::TRIANGULATED_POLYGON& SHAPE_POLY_SET::TRIANGULATED_POLYGON::operator=( const TRIANGULATED_POLYGON& aOther )
+SHAPE_POLY_SET::TRIANGULATED_POLYGON&
+SHAPE_POLY_SET::TRIANGULATED_POLYGON::operator=( const TRIANGULATED_POLYGON& aOther )
 {
     m_sourceOutline = aOther.m_sourceOutline;
     m_vertices = aOther.m_vertices;
@@ -4033,7 +3989,10 @@ void SHAPE_POLY_SET::TRIANGULATED_POLYGON::Refine()
         heVertex[3 * k + 2] = m_triangles[k].c;
     }
 
-    auto nextInTriangle = []( int aEdge ) { return aEdge - aEdge % 3 + ( aEdge + 1 ) % 3; };
+    auto nextInTriangle = []( int aEdge )
+    {
+        return aEdge - aEdge % 3 + ( aEdge + 1 ) % 3;
+    };
 
     // An untwinned edge is a polygon boundary and must never flip. Slots are never tombstoned so
     // probe chains stay intact.
@@ -4044,8 +4003,8 @@ void SHAPE_POLY_SET::TRIANGULATED_POLYGON::Refine()
     while( tableSize < halfEdgeCount * 2 )
         tableSize <<= 1;
 
-    const uint32_t    tableMask = static_cast<uint32_t>( tableSize - 1 );
-    std::vector<int>  slotEdge( tableSize, -1 );
+    const uint32_t   tableMask = static_cast<uint32_t>( tableSize - 1 );
+    std::vector<int> slotEdge( tableSize, -1 );
 
     // A non-manifold edge (three or more triangles, e.g. a hole-bridge pinch) is retired so no
     // triangle straddling it can flip.
@@ -4055,19 +4014,19 @@ void SHAPE_POLY_SET::TRIANGULATED_POLYGON::Refine()
 
     for( int edge = 0; edge < halfEdgeCount; edge++ )
     {
-        int      from    = heVertex[edge];
-        int      to      = heVertex[nextInTriangle( edge )];
-        uint32_t keyLow  = static_cast<uint32_t>( from < to ? from : to );
+        int      from = heVertex[edge];
+        int      to = heVertex[nextInTriangle( edge )];
+        uint32_t keyLow = static_cast<uint32_t>( from < to ? from : to );
         uint32_t keyHigh = static_cast<uint32_t>( from < to ? to : from );
-        uint32_t slot    = ( ( keyLow * 0x9e3779b1u ) ^ ( keyHigh * 0x85ebca6bu ) ) & tableMask;
+        uint32_t slot = ( ( keyLow * 0x9e3779b1u ) ^ ( keyHigh * 0x85ebca6bu ) ) & tableMask;
         bool     handled = false;
 
         while( slotEdge[slot] != -1 )
         {
-            int      other     = slotEdge[slot];
+            int      other = slotEdge[slot];
             int      otherFrom = heVertex[other];
-            int      otherTo   = heVertex[nextInTriangle( other )];
-            uint32_t otherLow  = static_cast<uint32_t>( otherFrom < otherTo ? otherFrom : otherTo );
+            int      otherTo = heVertex[nextInTriangle( other )];
+            uint32_t otherLow = static_cast<uint32_t>( otherFrom < otherTo ? otherFrom : otherTo );
             uint32_t otherHigh = static_cast<uint32_t>( otherFrom < otherTo ? otherTo : otherFrom );
 
             if( otherLow == keyLow && otherHigh == keyHigh )
@@ -4078,17 +4037,17 @@ void SHAPE_POLY_SET::TRIANGULATED_POLYGON::Refine()
                 }
                 else if( twin[other] == -1 )
                 {
-                    twin[edge]    = other;
-                    twin[other]   = edge;
+                    twin[edge] = other;
+                    twin[other] = edge;
                     queued[other] = 1;
                     toVisit.push_back( other );
                 }
                 else
                 {
                     // Third half-edge here: retire the edge and unlink the pair already formed.
-                    int mate      = twin[other];
-                    twin[other]   = -1;
-                    twin[mate]    = -1;
+                    int mate = twin[other];
+                    twin[other] = -1;
+                    twin[mate] = -1;
                     retired[slot] = 1;
                 }
 
@@ -4114,23 +4073,23 @@ void SHAPE_POLY_SET::TRIANGULATED_POLYGON::Refine()
         if( twinEdge == -1 )
             continue;
 
-        int tri     = edge - edge % 3;
+        int tri = edge - edge % 3;
         int twinTri = twinEdge - twinEdge % 3;
 
-        int apexAEdge      = tri + ( edge + 2 ) % 3;
-        int sharedEndEdge  = tri + ( edge + 1 ) % 3;
-        int apexBEdge      = twinTri + ( twinEdge + 2 ) % 3;
+        int apexAEdge = tri + ( edge + 2 ) % 3;
+        int sharedEndEdge = tri + ( edge + 1 ) % 3;
+        int apexBEdge = twinTri + ( twinEdge + 2 ) % 3;
         int twinSharedEdge = twinTri + ( twinEdge + 1 ) % 3;
 
-        int apexA      = heVertex[apexAEdge];
+        int apexA = heVertex[apexAEdge];
         int sharedFrom = heVertex[edge];
-        int sharedTo   = heVertex[sharedEndEdge];
-        int apexB      = heVertex[apexBEdge];
+        int sharedTo = heVertex[sharedEndEdge];
+        int apexB = heVertex[apexBEdge];
 
-        const VECTOR2I& apexAPt      = m_vertices[apexA];
+        const VECTOR2I& apexAPt = m_vertices[apexA];
         const VECTOR2I& sharedFromPt = m_vertices[sharedFrom];
-        const VECTOR2I& sharedToPt   = m_vertices[sharedTo];
-        const VECTOR2I& apexBPt      = m_vertices[apexB];
+        const VECTOR2I& sharedToPt = m_vertices[sharedTo];
+        const VECTOR2I& apexBPt = m_vertices[apexB];
 
         // A non-convex quad would flip a triangle outside the polygon.
         if( KIGEOM::OrientationSign( apexAPt, sharedFromPt, apexBPt ) <= 0 )
@@ -4158,7 +4117,7 @@ void SHAPE_POLY_SET::TRIANGULATED_POLYGON::Refine()
         if( !doFlip )
             continue;
 
-        heVertex[edge]     = apexB;
+        heVertex[edge] = apexB;
         heVertex[twinEdge] = apexA;
 
         int apexBOuterTwin = twin[apexBEdge];
@@ -4232,13 +4191,11 @@ void SHAPE_POLY_SET::Scale( double aScaleFactorX, double aScaleFactorY, const VE
 }
 
 
-void
-SHAPE_POLY_SET::BuildPolysetFromOrientedPaths( const std::vector<SHAPE_LINE_CHAIN>& aPaths,
-                                               bool                                 aEvenOdd )
+void SHAPE_POLY_SET::BuildPolysetFromOrientedPaths( const std::vector<SHAPE_LINE_CHAIN>& aPaths, bool aEvenOdd )
 {
-    Clipper2Lib::Clipper64 clipper;
+    Clipper2Lib::Clipper64  clipper;
     Clipper2Lib::PolyTree64 tree;
-    Clipper2Lib::Paths64 paths;
+    Clipper2Lib::Paths64    paths;
 
     for( const SHAPE_LINE_CHAIN& path : aPaths )
     {
@@ -4252,11 +4209,11 @@ SHAPE_POLY_SET::BuildPolysetFromOrientedPaths( const std::vector<SHAPE_LINE_CHAI
     }
 
     clipper.AddSubject( paths );
-    clipper.Execute( Clipper2Lib::ClipType::Union, aEvenOdd ? Clipper2Lib::FillRule::EvenOdd
-                                                            : Clipper2Lib::FillRule::NonZero, tree );
+    clipper.Execute( Clipper2Lib::ClipType::Union,
+                     aEvenOdd ? Clipper2Lib::FillRule::EvenOdd : Clipper2Lib::FillRule::NonZero, tree );
 
     std::vector<CLIPPER_Z_VALUE> zValues;
-    std::vector<SHAPE_ARC> arcBuffer;
+    std::vector<SHAPE_ARC>       arcBuffer;
 
     importTree( tree, zValues, arcBuffer );
     tree.Clear(); // Free used memory (not done in dtor)
@@ -4275,8 +4232,8 @@ bool SHAPE_POLY_SET::PointInside( const VECTOR2I& aPt, int aAccuracy, bool aUseB
 }
 
 
-const std::vector<SEG> SHAPE_POLY_SET::GenerateHatchLines( const std::vector<double>& aSlopes,
-                                                           int aSpacing, int aLineLength ) const
+const std::vector<SEG> SHAPE_POLY_SET::GenerateHatchLines( const std::vector<double>& aSlopes, int aSpacing,
+                                                           int aLineLength ) const
 {
     std::vector<SEG> hatchLines;
 
@@ -4304,11 +4261,10 @@ const std::vector<SEG> SHAPE_POLY_SET::GenerateHatchLines( const std::vector<dou
             max_y = iterator->y;
     }
 
-    auto sortEndsByDescendingX =
-            []( const VECTOR2I& ref, const VECTOR2I& tst )
-            {
-                return tst.x < ref.x;
-            };
+    auto sortEndsByDescendingX = []( const VECTOR2I& ref, const VECTOR2I& tst )
+    {
+        return tst.x < ref.x;
+    };
 
     for( double slope : aSlopes )
     {

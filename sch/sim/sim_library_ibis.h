@@ -40,7 +40,7 @@ public:
     bool isPinDiff( const std::string& aComp, const std::string& aPinNumber ) const;
 
 protected:
-    mutable KIBIS m_kibis;
+    mutable KIBIS                                    m_kibis;
     std::vector<std::pair<std::string, std::string>> m_diffPins;
 };
 

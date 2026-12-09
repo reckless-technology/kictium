@@ -289,7 +289,7 @@ private:
      */
     void onFileSystemEvent( wxFileSystemWatcherEvent& event );
 
-    void onThemeChanged( wxSysColourChangedEvent &aEvent );
+    void onThemeChanged( wxSysColourChangedEvent& aEvent );
 
     void onGitSyncTimer( wxTimerEvent& event );
 
@@ -302,23 +302,23 @@ private:
     void reportGitSyncResult( bool aFetched, std::optional<KIGIT_FAILURE> aKind, const wxString& aSummary );
 
 public:
-    KICAD_MANAGER_FRAME*    m_Parent;
-    PROJECT_TREE*           m_TreeProject;
+    KICAD_MANAGER_FRAME* m_Parent;
+    PROJECT_TREE*        m_TreeProject;
 
 private:
-    bool                    m_isRenaming;       // Are we in the process of renaming a file
-    wxTreeItemId            m_root;
-    std::vector<wxString>   m_filters;
-    wxFileSystemWatcher*    m_watcher;          // file system watcher
-    PROJECT_TREE_ITEM*      m_selectedItem;
-    bool                    m_watcherNeedReset; // true if FileWatcherReset() must be called
-                                                // (during an idle time for instance) after
-                                                // the main loop event handler is started
-    wxString                m_gitCurrentBranchName;
-    wxTimer                 m_gitSyncTimer;
-    wxTimer                 m_gitStatusTimer;
-    std::future<void>       m_gitSyncTask;
-    std::future<void>       m_gitStatusIconTask;
+    bool                  m_isRenaming; // Are we in the process of renaming a file
+    wxTreeItemId          m_root;
+    std::vector<wxString> m_filters;
+    wxFileSystemWatcher*  m_watcher; // file system watcher
+    PROJECT_TREE_ITEM*    m_selectedItem;
+    bool                  m_watcherNeedReset; // true if FileWatcherReset() must be called
+                                              // (during an idle time for instance) after
+                                              // the main loop event handler is started
+    wxString          m_gitCurrentBranchName;
+    wxTimer           m_gitSyncTimer;
+    wxTimer           m_gitStatusTimer;
+    std::future<void> m_gitSyncTask;
+    std::future<void> m_gitStatusIconTask;
 
     std::weak_ptr<KIGIT_COMMON> m_gitListenerSession;
 
@@ -342,4 +342,4 @@ private:
     DECLARE_EVENT_TABLE()
 };
 
-#endif    // TREEPRJ_FRAME_H
+#endif // TREEPRJ_FRAME_H

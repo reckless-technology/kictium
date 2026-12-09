@@ -32,9 +32,9 @@ class EDA_SHAPE;
  */
 enum class SHAPE_DRAW_RESULT
 {
-    CANCELLED,   ///< The user cancelled; nothing to commit, stop drawing.
-    NEXT_SHAPE,  ///< Commit the shape, if any, and start drawing another.
-    FINISHED     ///< The user finished; commit the shape, if any, and stop drawing.
+    CANCELLED,  ///< The user cancelled; nothing to commit, stop drawing.
+    NEXT_SHAPE, ///< Commit the shape, if any, and start drawing another.
+    FINISHED    ///< The user finished; commit the shape, if any, and stop drawing.
 };
 
 
@@ -114,7 +114,9 @@ public:
      *                         ToggleClockwise() flips it.
      */
     virtual void SetTangentSeed( const VECTOR2I& aStart [[maybe_unused]], const VECTOR2D& aDirection [[maybe_unused]],
-                                 bool aDirectionIsAxis [[maybe_unused]] = false ) {}
+                                 bool aDirectionIsAxis [[maybe_unused]] = false )
+    {
+    }
 
     /**
      * Called when the user invokes the properties action mid-draw.

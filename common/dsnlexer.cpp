@@ -22,20 +22,20 @@
 #include <cstdarg>
 #include <memory>
 #include <cstdio>
-#include <cstdlib>         // bsearch()
+#include <cstdlib> // bsearch()
 #include <cctype>
 
 #include <dsnlexer.h>
 #include <wx/translation.h>
 
-#define FMT_CLIPBOARD       _( "clipboard" )
+#define FMT_CLIPBOARD _( "clipboard" )
 
 
 //-----<DSNLEXER>-------------------------------------------------------------
 
 void DSNLEXER::init()
 {
-    curTok  = DSN_NONE;
+    curTok = DSN_NONE;
     prevTok = DSN_NONE;
 
     stringDelimiter = '"';
@@ -43,25 +43,25 @@ void DSNLEXER::init()
     specctraMode = false;
     space_in_quoted_tokens = false;
     commentsAreTokens = false;
-    SetKnowsBar( true );    // default since version 20240706
+    SetKnowsBar( true ); // default since version 20240706
     curOffset = 0;
 }
 
 
-DSNLEXER::DSNLEXER( const KEYWORD* aKeywordTable, unsigned aKeywordCount, const KEYWORD_MAP* aKeywordMap,
-                    FILE* aFile, const wxString& aFilename ) :
-    iOwnReaders( true ),
-    start( nullptr ),
-    next( nullptr ),
-    limit( nullptr ),
-    reader( nullptr ),
-    specctraMode( false ),
-    m_knowsBar( false ),
-    space_in_quoted_tokens( false ),
-    commentsAreTokens( false ),
-    keywords( aKeywordTable ),
-    keywordCount( aKeywordCount ),
-    keywordsLookup( aKeywordMap )
+DSNLEXER::DSNLEXER( const KEYWORD* aKeywordTable, unsigned aKeywordCount, const KEYWORD_MAP* aKeywordMap, FILE* aFile,
+                    const wxString& aFilename ) :
+        iOwnReaders( true ),
+        start( nullptr ),
+        next( nullptr ),
+        limit( nullptr ),
+        reader( nullptr ),
+        specctraMode( false ),
+        m_knowsBar( false ),
+        space_in_quoted_tokens( false ),
+        commentsAreTokens( false ),
+        keywords( aKeywordTable ),
+        keywordCount( aKeywordCount ),
+        keywordsLookup( aKeywordMap )
 {
     PushReader( new FILE_LINE_READER( aFile, aFilename ) );
     init();
@@ -83,8 +83,7 @@ DSNLEXER::DSNLEXER( const KEYWORD* aKeywordTable, unsigned aKeywordCount, const 
         keywordCount( aKeywordCount ),
         keywordsLookup( aKeywordMap )
 {
-    PushReader( new STRING_LINE_READER( aClipboardTxt, aSource.IsEmpty() ? wxString( FMT_CLIPBOARD )
-                                                                         : aSource ) );
+    PushReader( new STRING_LINE_READER( aClipboardTxt, aSource.IsEmpty() ? wxString( FMT_CLIPBOARD ) : aSource ) );
     init();
 }
 
@@ -127,8 +126,7 @@ DSNLEXER::DSNLEXER( const std::string& aSExpression, const wxString& aSource ) :
         keywordCount( 0 ),
         keywordsLookup( nullptr )
 {
-    PushReader( new STRING_LINE_READER( aSExpression, aSource.IsEmpty() ? wxString( FMT_CLIPBOARD )
-                                                                        : aSource ) );
+    PushReader( new STRING_LINE_READER( aSExpression, aSource.IsEmpty() ? wxString( FMT_CLIPBOARD ) : aSource ) );
     init();
 }
 
@@ -138,7 +136,7 @@ DSNLEXER::~DSNLEXER()
     if( iOwnReaders )
     {
         // delete the LINE_READERs from the stack, since I own them.
-        for( READER_STACK::iterator it = readerStack.begin(); it!=readerStack.end();  ++it )
+        for( READER_STACK::iterator it = readerStack.begin(); it != readerStack.end(); ++it )
             delete *it;
     }
 }
@@ -163,7 +161,7 @@ void DSNLEXER::SetSpecctraMode( bool aMode )
 
 void DSNLEXER::InitParserState()
 {
-    curTok  = DSN_NONE;
+    curTok = DSN_NONE;
     prevTok = DSN_NONE;
     commentsAreTokens = false;
 
@@ -198,11 +196,11 @@ void DSNLEXER::PushReader( LINE_READER* aLineReader )
 {
     readerStack.push_back( aLineReader );
     reader = aLineReader;
-    start  = (const char*) (*reader);
+    start = (const char*) ( *reader );
 
     // force a new readLine() as first thing.
     limit = start;
-    next  = start;
+    next = start;
 }
 
 
@@ -218,17 +216,17 @@ LINE_READER* DSNLEXER::PopReader()
         if( readerStack.size() )
         {
             reader = readerStack.back();
-            start  = reader->Line();
+            start = reader->Line();
 
             // force a new readLine() as first thing.
             limit = start;
-            next  = start;
+            next = start;
         }
         else
         {
             reader = nullptr;
-            start  = dummy;
-            limit  = dummy;
+            start = dummy;
+            limit = dummy;
         }
     }
     return ret;
@@ -261,7 +259,7 @@ int DSNLEXER::findToken( const std::string& tok ) const
         }
     }
 
-    return DSN_SYMBOL;      // not a keyword, some arbitrary symbol.
+    return DSN_SYMBOL; // not a keyword, some arbitrary symbol.
 }
 
 
@@ -271,41 +269,20 @@ const char* DSNLEXER::Syntax( int aTok )
 
     switch( aTok )
     {
-    case DSN_NONE:
-        ret = "NONE";
-        break;
+    case DSN_NONE: ret = "NONE"; break;
     case DSN_STRING_QUOTE:
-        ret = "string_quote";   // a special DSN syntax token, see specctra spec.
+        ret = "string_quote"; // a special DSN syntax token, see specctra spec.
         break;
-    case DSN_QUOTE_DEF:
-        ret = "quoted text delimiter";
-        break;
-    case DSN_DASH:
-        ret = "-";
-        break;
-    case DSN_SYMBOL:
-        ret = "symbol";
-        break;
-    case DSN_NUMBER:
-        ret = "number";
-        break;
-    case DSN_RIGHT:
-        ret = ")";
-        break;
-    case DSN_LEFT:
-        ret = "(";
-        break;
-    case DSN_STRING:
-        ret = "quoted string";
-        break;
-    case DSN_EOF:
-        ret = "end of input";
-        break;
-    case DSN_BAR:
-        ret = "|";
-        break;
-    default:
-        ret = "???";
+    case DSN_QUOTE_DEF: ret = "quoted text delimiter"; break;
+    case DSN_DASH: ret = "-"; break;
+    case DSN_SYMBOL: ret = "symbol"; break;
+    case DSN_NUMBER: ret = "number"; break;
+    case DSN_RIGHT: ret = ")"; break;
+    case DSN_LEFT: ret = "("; break;
+    case DSN_STRING: ret = "quoted string"; break;
+    case DSN_EOF: ret = "end of input"; break;
+    case DSN_BAR: ret = "|"; break;
+    default: ret = "???";
     }
 
     return ret;
@@ -331,7 +308,7 @@ wxString DSNLEXER::GetTokenString( int aTok ) const
 {
     wxString ret;
 
-    ret << wxT("'") << wxString::FromUTF8( GetTokenText(aTok) ) << wxT("'");
+    ret << wxT( "'" ) << wxString::FromUTF8( GetTokenText( aTok ) ) << wxT( "'" );
 
     return ret;
 }
@@ -428,7 +405,7 @@ int DSNLEXER::NeedSYMBOL()
 
 int DSNLEXER::NeedSYMBOLorNUMBER()
 {
-    int  tok = NextTok();
+    int tok = NextTok();
 
     if( !IsSymbol( tok ) && !IsNumber( tok ) )
         Expecting( "a symbol or number" );
@@ -443,8 +420,8 @@ int DSNLEXER::NeedNUMBER( const char* aExpectation )
 
     if( !IsNumber( tok ) )
     {
-        wxString errText = wxString::Format( _( "need a number for '%s'" ),
-                                             wxString::FromUTF8( aExpectation ).GetData() );
+        wxString errText =
+                wxString::Format( _( "need a number for '%s'" ), wxString::FromUTF8( aExpectation ).GetData() );
         THROW_PARSE_ERROR( errText, CurSource(), CurLine(), CurLineNumber(), CurOffset() );
     }
 
@@ -470,7 +447,7 @@ static bool isSpace( char cc )
         case '\n':
         case '\r':
         case '\t':
-        case '\0':              // PCAD s-expression files have this.
+        case '\0': // PCAD s-expression files have this.
             return true;
         }
     }
@@ -499,7 +476,7 @@ bool DSNLEXER::isNumber( const char* cp, const char* limit )
 
     bool sawNumber = false;
 
-    if( cp < limit && ( *cp=='-' || *cp=='+' ) )
+    if( cp < limit && ( *cp == '-' || *cp == '+' ) )
         ++cp;
 
     while( cp < limit && isDigit( *cp ) )
@@ -521,13 +498,13 @@ bool DSNLEXER::isNumber( const char* cp, const char* limit )
 
     if( sawNumber )
     {
-        if( cp < limit && ( *cp=='E' || *cp=='e' ) )
+        if( cp < limit && ( *cp == 'E' || *cp == 'e' ) )
         {
             ++cp;
 
-            sawNumber = false;  // exponent mandates at least one digit thereafter.
+            sawNumber = false; // exponent mandates at least one digit thereafter.
 
-            if( cp < limit && ( *cp=='-' || *cp=='+' )  )
+            if( cp < limit && ( *cp == '-' || *cp == '+' ) )
                 ++cp;
 
             while( cp < limit && isDigit( *cp ) )
@@ -538,14 +515,14 @@ bool DSNLEXER::isNumber( const char* cp, const char* limit )
         }
     }
 
-    return sawNumber && cp==limit;
+    return sawNumber && cp == limit;
 }
 
 
 int DSNLEXER::NextTok()
 {
-    const char*   cur  = next;
-    const char*   head = cur;
+    const char* cur = next;
+    const char* head = cur;
 
     prevTok = curTok;
     curSeparator.clear();
@@ -555,19 +532,19 @@ int DSNLEXER::NextTok()
 
     if( cur >= limit )
     {
-L_read:
+    L_read:
         // blank lines are returned as "\n" and will have a len of 1.
         // EOF will have a len of 0 and so is detectable.
         int len = readLine();
 
         if( len == 0 )
         {
-            cur = start;        // after readLine(), since start can change, set cur offset to start
+            cur = start; // after readLine(), since start can change, set cur offset to start
             curTok = DSN_EOF;
             goto exit;
         }
 
-        cur = start;    // after readLine() since start can change.
+        cur = start; // after readLine() since start can change.
 
         // skip leading whitespace
         while( cur < limit && isSpace( *cur ) )
@@ -578,7 +555,7 @@ L_read:
 
         // If the first non-blank character is #, this line is a comment.
         // Comments cannot follow any other token on the same line.
-        if( cur<limit && *cur=='#' )
+        if( cur < limit && *cur == '#' )
         {
             if( commentsAreTokens )
             {
@@ -591,9 +568,9 @@ L_read:
                 curText.clear();
                 curText.append( start, limit );
 
-                cur     = start;        // ensure a good curOffset below
-                curTok  = DSN_COMMENT;
-                head    = limit;        // do a readLine() on next call in here.
+                cur = start; // ensure a good curOffset below
+                curTok = DSN_COMMENT;
+                head = limit; // do a readLine() on next call in here.
                 goto exit;
             }
             else
@@ -619,7 +596,7 @@ L_read:
     {
         curText = *cur;
         curTok = DSN_LEFT;
-        head = cur+1;
+        head = cur + 1;
         goto exit;
     }
 
@@ -627,7 +604,7 @@ L_read:
     {
         curText = *cur;
         curTok = DSN_RIGHT;
-        head = cur+1;
+        head = cur + 1;
         goto exit;
     }
 
@@ -635,7 +612,7 @@ L_read:
     {
         curText = *cur;
         curTok = DSN_BAR;
-        head = cur+1;
+        head = cur + 1;
         goto exit;
     }
 
@@ -649,35 +626,35 @@ L_read:
             // copy the token, character by character so we can remove doubled up quotes.
             curText.clear();
 
-            ++cur;  // skip over the leading delimiter, which is always " in non-specctraMode
+            ++cur; // skip over the leading delimiter, which is always " in non-specctraMode
 
             head = cur;
 
-            while( head<limit )
+            while( head < limit )
             {
                 // ESCAPE SEQUENCES:
-                if( *head =='\\' )
+                if( *head == '\\' )
                 {
-                    char    tbuf[8];
-                    char    c;
-                    int     i;
+                    char tbuf[8];
+                    char c;
+                    int  i;
 
                     if( ++head >= limit )
-                        break;  // throw exception at L_unterminated
+                        break; // throw exception at L_unterminated
 
                     switch( *head++ )
                     {
                     case '"':
-                    case '\\':  c = head[-1];   break;
-                    case 'a':   c = '\x07';     break;
-                    case 'b':   c = '\x08';     break;
-                    case 'f':   c = '\x0c';     break;
-                    case 'n':   c = '\n';       break;
-                    case 'r':   c = '\r';       break;
-                    case 't':   c = '\x09';     break;
-                    case 'v':   c = '\x0b';     break;
+                    case '\\': c = head[-1]; break;
+                    case 'a': c = '\x07'; break;
+                    case 'b': c = '\x08'; break;
+                    case 'f': c = '\x0c'; break;
+                    case 'n': c = '\n'; break;
+                    case 'r': c = '\r'; break;
+                    case 't': c = '\x09'; break;
+                    case 'v': c = '\x0b'; break;
 
-                    case 'x':   // 1 or 2 byte hex escape sequence
+                    case 'x': // 1 or 2 byte hex escape sequence
                         for( i = 0; i < 2; ++i )
                         {
                             if( !isxdigit( head[i] ) )
@@ -691,15 +668,15 @@ L_read:
                         if( i > 0 )
                             c = (char) strtoul( tbuf, nullptr, 16 );
                         else
-                            c = 'x';   // a goofed hex escape sequence, interpret as 'x'
+                            c = 'x'; // a goofed hex escape sequence, interpret as 'x'
 
                         head += i;
                         break;
 
-                    default:    // 1-3 byte octal escape sequence
+                    default: // 1-3 byte octal escape sequence
                         --head;
 
-                        for( i=0; i<3; ++i )
+                        for( i = 0; i < 3; ++i )
                         {
                             if( head[i] < '0' || head[i] > '7' )
                                 break;
@@ -712,7 +689,7 @@ L_read:
                         if( i > 0 )
                             c = (char) strtoul( tbuf, nullptr, 8 );
                         else
-                            c = '\\';   // a goofed octal escape sequence, interpret as '\'
+                            c = '\\'; // a goofed octal escape sequence, interpret as '\'
 
                         head += i;
                         break;
@@ -721,60 +698,57 @@ L_read:
                     curText += c;
                 }
 
-                else if( *head == '"' )     // end of the non-specctraMode DSN_STRING
+                else if( *head == '"' ) // end of the non-specctraMode DSN_STRING
                 {
                     curTok = DSN_STRING;
-                    ++head;                 // omit this trailing double quote
+                    ++head; // omit this trailing double quote
                     goto exit;
                 }
 
                 else
                     curText += *head++;
 
-            }   // while
+            } // while
 
             // L_unterminated:
             wxString errtxt( _( "Unterminated delimited string" ) );
-            THROW_PARSE_ERROR( errtxt, CurSource(), CurLine(), CurLineNumber(),
-                               cur - start + curText.length() );
+            THROW_PARSE_ERROR( errtxt, CurSource(), CurLine(), CurLineNumber(), cur - start + curText.length() );
         }
     }
-    else    // is specctraMode, tests in this block should not occur in KiCad mode.
+    else // is specctraMode, tests in this block should not occur in KiCad mode.
     {
         /*  get the dash out of a <pin_reference> which is embedded for example
             like:  U2-14 or "U2"-"14"
             This is detectable by a non-space immediately preceding the dash.
         */
-        if( *cur == '-' && cur>start && !isSpace( cur[-1] ) )
+        if( *cur == '-' && cur > start && !isSpace( cur[-1] ) )
         {
             curText = '-';
             curTok = DSN_DASH;
-            head = cur+1;
+            head = cur + 1;
             goto exit;
         }
 
         // switching the string_quote character
         if( prevTok == DSN_STRING_QUOTE )
         {
-            static const wxString errtxt( _("String delimiter must be a single character of "
-                                            "', \", or $") );
+            static const wxString errtxt( _( "String delimiter must be a single character of "
+                                             "', \", or $" ) );
 
             char cc = *cur;
             switch( cc )
             {
             case '\'':
             case '$':
-            case '"':
-                break;
-            default:
-                THROW_PARSE_ERROR( errtxt, CurSource(), CurLine(), CurLineNumber(), CurOffset() );
+            case '"': break;
+            default: THROW_PARSE_ERROR( errtxt, CurSource(), CurLine(), CurLineNumber(), CurOffset() );
             }
 
             curText = cc;
 
-            head = cur+1;
+            head = cur + 1;
 
-            if( head<limit && !isSep( *head ) )
+            if( head < limit && !isSep( *head ) )
             {
                 THROW_PARSE_ERROR( errtxt, CurSource(), CurLine(), CurLineNumber(), CurOffset() );
             }
@@ -786,11 +760,11 @@ L_read:
         // specctraMode DSN_STRING
         if( *cur == stringDelimiter )
         {
-            ++cur;  // skip over the leading delimiter: ",', or $
+            ++cur; // skip over the leading delimiter: ",', or $
 
             head = cur;
 
-            while( head<limit  &&  !isStringTerminator( *head ) )
+            while( head < limit && !isStringTerminator( *head ) )
                 ++head;
 
             if( head >= limit )
@@ -802,18 +776,18 @@ L_read:
             curText.clear();
             curText.append( cur, head );
 
-            ++head;     // skip over the trailing delimiter
+            ++head; // skip over the trailing delimiter
 
-            curTok  = DSN_STRING;
+            curTok = DSN_STRING;
             goto exit;
         }
-    }           // specctraMode
+    } // specctraMode
 
     // non-quoted token, read it into curText.
     curText.clear();
 
     head = cur;
-    while( head<limit && !isSep( *head ) )
+    while( head < limit && !isSep( *head ) )
         curText += *head++;
 
     if( isNumber( curText.c_str(), curText.c_str() + curText.size() ) )
@@ -830,7 +804,7 @@ L_read:
 
     curTok = findToken( curText );
 
-exit:   // single point of exit, no returns elsewhere please.
+exit: // single point of exit, no returns elsewhere please.
 
     curOffset = cur - start;
 
@@ -853,8 +827,7 @@ wxArrayString* DSNLEXER::ReadCommentLines()
         do
         {
             ret->Add( FromUTF8() );
-        }
-        while( ( tok = NextTok() ) == DSN_COMMENT );
+        } while( ( tok = NextTok() ) == DSN_COMMENT );
     }
 
     SetCommentsAreTokens( cmt_setting );
@@ -871,14 +844,13 @@ double DSNLEXER::parseDouble()
     // faster than strtod and std::from_chars
     const std::string& str = CurStr();
 
-    double                 dval{};
-    fast_float::from_chars_result res = fast_float::from_chars( str.data(), str.data() + str.size(), dval,
-                                                                FROM_CHARS_FLAGS );
+    double                        dval{};
+    fast_float::from_chars_result res =
+            fast_float::from_chars( str.data(), str.data() + str.size(), dval, FROM_CHARS_FLAGS );
 
     if( res.ec != std::errc() )
     {
-        THROW_PARSE_ERROR( _( "Invalid floating point number" ), CurSource(), CurLine(),
-                           CurLineNumber(), CurOffset() );
+        THROW_PARSE_ERROR( _( "Invalid floating point number" ), CurSource(), CurLine(), CurLineNumber(), CurOffset() );
     }
 
     return dval;

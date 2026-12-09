@@ -81,11 +81,12 @@ DB_LIB_PREVIEW_PANEL::DB_LIB_PREVIEW_PANEL( wxWindow* aParent, EDA_BASE_FRAME* a
         wxPanel( aParent ),
         m_footprintPreview( nullptr ),
         m_kiway( aKiway ),
-        m_footprintLoadRetry( [this]()
-                              {
-                                  showFootprint( m_footprintChoice->GetStringSelection() );
-                              },
-                              250 )
+        m_footprintLoadRetry(
+                [this]()
+                {
+                    showFootprint( m_footprintChoice->GetStringSelection() );
+                },
+                250 )
 {
     m_adapter = new DB_LIB_PREVIEW_TREE_ADAPTER( aFrame, m_treeSettings,
                                                  [this]( const LIB_ID& aLibId )
@@ -94,8 +95,8 @@ DB_LIB_PREVIEW_PANEL::DB_LIB_PREVIEW_PANEL( wxWindow* aParent, EDA_BASE_FRAME* a
                                                  } );
 
     wxBoxSizer*       sizer = new wxBoxSizer( wxVERTICAL );
-    wxSplitterWindow* splitter = new wxSplitterWindow( this, wxID_ANY, wxDefaultPosition, wxDefaultSize,
-                                                       wxSP_LIVE_UPDATE | wxSP_3D );
+    wxSplitterWindow* splitter =
+            new wxSplitterWindow( this, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxSP_LIVE_UPDATE | wxSP_3D );
 
     wxPanel*    treePanel = new wxPanel( splitter );
     wxBoxSizer* treeSizer = new wxBoxSizer( wxVERTICAL );
@@ -153,8 +154,7 @@ DB_LIB_PREVIEW_PANEL::~DB_LIB_PREVIEW_PANEL()
 }
 
 
-void DB_LIB_PREVIEW_PANEL::SetSymbols( const wxString& aLibNickname,
-                                       std::vector<std::unique_ptr<LIB_SYMBOL>> aSymbols )
+void DB_LIB_PREVIEW_PANEL::SetSymbols( const wxString& aLibNickname, std::vector<std::unique_ptr<LIB_SYMBOL>> aSymbols )
 {
     int    unit = 0;
     LIB_ID selected = m_tree->GetSelectedLibId( &unit );
@@ -162,7 +162,7 @@ void DB_LIB_PREVIEW_PANEL::SetSymbols( const wxString& aLibNickname,
     m_tree->Unselect();
 
     std::map<wxString, std::unique_ptr<LIB_SYMBOL>> symbols;
-    std::vector<LIB_TREE_ITEM*>                      items;
+    std::vector<LIB_TREE_ITEM*>                     items;
 
     for( std::unique_ptr<LIB_SYMBOL>& symbol : aSymbols )
     {

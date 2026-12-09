@@ -39,7 +39,7 @@ namespace KIGFX
 {
 class VIEW;
 class VIEW_OVERLAY;
-}
+} // namespace KIGFX
 
 
 /**
@@ -87,11 +87,11 @@ private:
         int                              m_nearMargin = 0;
     };
 
-    std::shared_ptr<KIGFX::VIEW_OVERLAY>     m_overlay;
-    std::map<PCB_LAYER_ID, LAYER_ENGINE>     m_engines;
+    std::shared_ptr<KIGFX::VIEW_OVERLAY> m_overlay;
+    std::map<PCB_LAYER_ID, LAYER_ENGINE> m_engines;
 
-    bool         m_enabled;
-    bool         m_active;
+    bool m_enabled;
+    bool m_active;
 
     // Frame-drop throttle: a heavy Update defers the next m_skipFrames motion frames so the drag
     // stays responsive rather than blocking. The overlay keeps showing the last result meanwhile.

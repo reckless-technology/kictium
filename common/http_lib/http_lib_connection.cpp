@@ -44,24 +44,24 @@ static HTTP_LIB_CONNECTION::RETRIEVER makeDefaultRetriever( const HTTP_LIB_SOURC
     curl->SetHeader( "Authorization", "Token " + aSource.token );
     curl->SetFollowRedirects( true );
 
-    return  [curl]( const std::string& aUrl, int& aStatusCode, std::string& aBody, std::string& aError )
-            {
-                if( !curl->SetURL( aUrl ) )
-                {
-                    aError = "Unable to set request URL.";
-                    return false;
-                }
+    return [curl]( const std::string& aUrl, int& aStatusCode, std::string& aBody, std::string& aError )
+    {
+        if( !curl->SetURL( aUrl ) )
+        {
+            aError = "Unable to set request URL.";
+            return false;
+        }
 
-                if( const int result = curl->Perform(); result != CURLE_OK )
-                {
-                    aError = curl->GetErrorText( result );
-                    return false;
-                }
+        if( const int result = curl->Perform(); result != CURLE_OK )
+        {
+            aError = curl->GetErrorText( result );
+            return false;
+        }
 
-                aStatusCode = curl->GetResponseStatusCode();
-                aBody = curl->GetBuffer();
-                return true;
-            };
+        aStatusCode = curl->GetResponseStatusCode();
+        aBody = curl->GetBuffer();
+        return true;
+    };
 }
 
 
@@ -113,8 +113,7 @@ bool HTTP_LIB_CONNECTION::validateHttpLibraryEndpoints()
     }
     catch( const std::exception& e )
     {
-        m_lastError += wxString::Format( _( "Error: %s" ) + "\n" + _( "API Response:  %s" ) + "\n",
-                                         e.what(), res );
+        m_lastError += wxString::Format( _( "Error: %s" ) + "\n" + _( "API Response:  %s" ) + "\n", e.what(), res );
 
         wxLogTrace( traceHTTPLib, wxT( "validateHttpLibraryEndpoints: Exception while testing API connection: %s" ),
                     m_lastError );
@@ -172,8 +171,7 @@ bool HTTP_LIB_CONNECTION::syncCategories()
     }
     catch( const std::exception& e )
     {
-        m_lastError += wxString::Format( _( "Error: %s" ) + "\n" + _( "API Response:  %s" ) + "\n",
-                                         e.what(), res );
+        m_lastError += wxString::Format( _( "Error: %s" ) + "\n" + _( "API Response:  %s" ) + "\n", e.what(), res );
 
         wxLogTrace( traceHTTPLib, wxT( "syncCategories: Exception while syncing categories: %s" ), m_lastError );
 
@@ -291,8 +289,7 @@ bool setPartExtendedData( const nlohmann::json& aPartJson, HTTP_LIB_PART& aPart 
     {
         const nlohmann::json& properties = field.value();
 
-        if( !properties.is_object() || !properties.contains( "value" )
-            || !properties.at( "value" ).is_string() )
+        if( !properties.is_object() || !properties.contains( "value" ) || !properties.at( "value" ).is_string() )
         {
             continue;
         }
@@ -368,8 +365,7 @@ bool HTTP_LIB_CONNECTION::SelectOne( const std::string& aPartID, HTTP_LIB_PART& 
     }
     catch( const std::exception& e )
     {
-        m_lastError += wxString::Format( _( "Error: %s" ) + "\n" + _( "API Response: %s" ) + "\n",
-                                         e.what(), res );
+        m_lastError += wxString::Format( _( "Error: %s" ) + "\n" + _( "API Response: %s" ) + "\n", e.what(), res );
 
         wxLogTrace( traceHTTPLib, wxT( "SelectOne: Exception while fetching part: %s" ), m_lastError );
 
@@ -427,8 +423,7 @@ bool HTTP_LIB_CONNECTION::SelectAll( const HTTP_LIB_CATEGORY& aCategory, std::ve
     }
     catch( const std::exception& e )
     {
-        m_lastError += wxString::Format( _( "Error: %s" ) + "\n" + _( "API Response: %s" ) + "\n",
-                                         e.what(), res );
+        m_lastError += wxString::Format( _( "Error: %s" ) + "\n" + _( "API Response: %s" ) + "\n", e.what(), res );
 
         wxLogTrace( traceHTTPLib, wxT( "Exception occurred while syncing parts: %s" ), m_lastError );
 
@@ -468,79 +463,78 @@ bool HTTP_LIB_CONNECTION::checkServerResponse( int aStatusCode )
 
 wxString HTTP_LIB_CONNECTION::httpErrorCodeDescription( uint16_t aHttpCode )
 {
-    auto codeDescription =
-            []( uint16_t aCode ) -> wxString
-            {
-                switch( aCode )
-                {
-                case 100: return wxS( "Continue" );
-                case 101: return wxS( "Switching Protocols" );
-                case 102: return wxS( "Processing" );
-                case 103: return wxS( "Early Hints" );
+    auto codeDescription = []( uint16_t aCode ) -> wxString
+    {
+        switch( aCode )
+        {
+        case 100: return wxS( "Continue" );
+        case 101: return wxS( "Switching Protocols" );
+        case 102: return wxS( "Processing" );
+        case 103: return wxS( "Early Hints" );
 
-                case 200: return wxS( "OK" );
-                case 201: return wxS( "Created" );
-                case 203: return wxS( "Non-Authoritative Information" );
-                case 204: return wxS( "No Content" );
-                case 205: return wxS( "Reset Content" );
-                case 206: return wxS( "Partial Content" );
-                case 207: return wxS( "Multi-Status" );
-                case 208: return wxS( "Already Reported" );
-                case 226: return wxS( "IM Used" );
+        case 200: return wxS( "OK" );
+        case 201: return wxS( "Created" );
+        case 203: return wxS( "Non-Authoritative Information" );
+        case 204: return wxS( "No Content" );
+        case 205: return wxS( "Reset Content" );
+        case 206: return wxS( "Partial Content" );
+        case 207: return wxS( "Multi-Status" );
+        case 208: return wxS( "Already Reported" );
+        case 226: return wxS( "IM Used" );
 
-                case 300: return wxS( "Multiple Choices" );
-                case 301: return wxS( "Moved Permanently" );
-                case 302: return wxS( "Found" );
-                case 303: return wxS( "See Other" );
-                case 304: return wxS( "Not Modified" );
-                case 305: return wxS( "Use Proxy (Deprecated)" );
-                case 306: return wxS( "Unused" );
-                case 307: return wxS( "Temporary Redirect" );
-                case 308: return wxS( "Permanent Redirect" );
+        case 300: return wxS( "Multiple Choices" );
+        case 301: return wxS( "Moved Permanently" );
+        case 302: return wxS( "Found" );
+        case 303: return wxS( "See Other" );
+        case 304: return wxS( "Not Modified" );
+        case 305: return wxS( "Use Proxy (Deprecated)" );
+        case 306: return wxS( "Unused" );
+        case 307: return wxS( "Temporary Redirect" );
+        case 308: return wxS( "Permanent Redirect" );
 
-                case 400: return wxS( "Bad Request" );
-                case 401: return wxS( "Unauthorized" );
-                case 402: return wxS( "Payment Required (Experimental)" );
-                case 403: return wxS( "Forbidden" );
-                case 404: return wxS( "Not Found" );
-                case 405: return wxS( "Method Not Allowed" );
-                case 406: return wxS( "Not Acceptable" );
-                case 407: return wxS( "Proxy Authentication Required" );
-                case 408: return wxS( "Request Timeout" );
-                case 409: return wxS( "Conflict" );
-                case 410: return wxS( "Gone" );
-                case 411: return wxS( "Length Required" );
-                case 412: return wxS( "Payload Too Large" );
-                case 414: return wxS( "URI Too Long" );
-                case 415: return wxS( "Unsupported Media Type" );
-                case 416: return wxS( "Range Not Satisfiable" );
-                case 417: return wxS( "Expectation Failed" );
-                case 418: return wxS( "I'm a teapot" );
-                case 421: return wxS( "Misdirected Request" );
-                case 422: return wxS( "Unprocessable Content" );
-                case 423: return wxS( "Locked" );
-                case 424: return wxS( "Failed Dependency" );
-                case 425: return wxS( "Too Early (Experimental)" );
-                case 426: return wxS( "Upgrade Required" );
-                case 428: return wxS( "Precondition Required" );
-                case 429: return wxS( "Too Many Requests" );
-                case 431: return wxS( "Request Header Fields Too Large" );
-                case 451: return wxS( "Unavailable For Legal Reasons" );
+        case 400: return wxS( "Bad Request" );
+        case 401: return wxS( "Unauthorized" );
+        case 402: return wxS( "Payment Required (Experimental)" );
+        case 403: return wxS( "Forbidden" );
+        case 404: return wxS( "Not Found" );
+        case 405: return wxS( "Method Not Allowed" );
+        case 406: return wxS( "Not Acceptable" );
+        case 407: return wxS( "Proxy Authentication Required" );
+        case 408: return wxS( "Request Timeout" );
+        case 409: return wxS( "Conflict" );
+        case 410: return wxS( "Gone" );
+        case 411: return wxS( "Length Required" );
+        case 412: return wxS( "Payload Too Large" );
+        case 414: return wxS( "URI Too Long" );
+        case 415: return wxS( "Unsupported Media Type" );
+        case 416: return wxS( "Range Not Satisfiable" );
+        case 417: return wxS( "Expectation Failed" );
+        case 418: return wxS( "I'm a teapot" );
+        case 421: return wxS( "Misdirected Request" );
+        case 422: return wxS( "Unprocessable Content" );
+        case 423: return wxS( "Locked" );
+        case 424: return wxS( "Failed Dependency" );
+        case 425: return wxS( "Too Early (Experimental)" );
+        case 426: return wxS( "Upgrade Required" );
+        case 428: return wxS( "Precondition Required" );
+        case 429: return wxS( "Too Many Requests" );
+        case 431: return wxS( "Request Header Fields Too Large" );
+        case 451: return wxS( "Unavailable For Legal Reasons" );
 
-                case 500: return wxS( "Internal Server Error" );
-                case 501: return wxS( "Not Implemented" );
-                case 502: return wxS( "Bad Gateway" );
-                case 503: return wxS( "Service Unavailable" );
-                case 504: return wxS( "Gateway Timeout" );
-                case 505: return wxS( "HTTP Version Not Supported" );
-                case 506: return wxS( "Variant Also Negotiates" );
-                case 507: return wxS( "Insufficient Storage" );
-                case 508: return wxS( "Loop Detected" );
-                case 510: return wxS( "Not Extended" );
-                case 511: return wxS( "Network Authentication Required" );
-                default:  return wxS( "Unknown" );
-                }
-            };
+        case 500: return wxS( "Internal Server Error" );
+        case 501: return wxS( "Not Implemented" );
+        case 502: return wxS( "Bad Gateway" );
+        case 503: return wxS( "Service Unavailable" );
+        case 504: return wxS( "Gateway Timeout" );
+        case 505: return wxS( "HTTP Version Not Supported" );
+        case 506: return wxS( "Variant Also Negotiates" );
+        case 507: return wxS( "Insufficient Storage" );
+        case 508: return wxS( "Loop Detected" );
+        case 510: return wxS( "Not Extended" );
+        case 511: return wxS( "Network Authentication Required" );
+        default: return wxS( "Unknown" );
+        }
+    };
 
     return wxString::Format( wxS( "%d: %s" ), aHttpCode, codeDescription( aHttpCode ) );
 }

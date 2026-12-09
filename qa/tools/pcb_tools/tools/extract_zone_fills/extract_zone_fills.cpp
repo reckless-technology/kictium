@@ -83,7 +83,7 @@ static void CollectBoardFiles( const fs::path& aPath, std::vector<fs::path>& aOu
 
 static int extract_zone_fills_main( int argc, char* argv[] )
 {
-    std::string outputDir = ".";
+    std::string              outputDir = ".";
     std::vector<std::string> inputs;
 
     for( int i = 1; i < argc; i++ )
@@ -140,8 +140,8 @@ static int extract_zone_fills_main( int argc, char* argv[] )
         }
 
         std::ostringstream fileContent;
-        int zonesInBoard = 0;
-        std::string boardName = boardPath.stem().string();
+        int                zonesInBoard = 0;
+        std::string        boardName = boardPath.stem().string();
 
         fileContent << "(zone_fills\n";
         fileContent << "  (source \"" << boardPath.filename().string() << "\")\n";
@@ -186,7 +186,7 @@ static int extract_zone_fills_main( int argc, char* argv[] )
 
         if( zonesInBoard > 0 )
         {
-            fs::path outPath = fs::path( outputDir ) / ( boardName + ".kicad_polys" );
+            fs::path      outPath = fs::path( outputDir ) / ( boardName + ".kicad_polys" );
             std::ofstream out( outPath );
             out << fileContent.str();
             out.close();
@@ -197,8 +197,7 @@ static int extract_zone_fills_main( int argc, char* argv[] )
         }
     }
 
-    std::cout << "\nExtracted " << totalZones << " zones from "
-              << boardsWithData << " boards\n";
+    std::cout << "\nExtracted " << totalZones << " zones from " << boardsWithData << " boards\n";
 
     return KI_TEST::RET_CODES::OK;
 }

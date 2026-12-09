@@ -35,7 +35,7 @@ public:
     bool TransferDataToWindow() override;
 
     PNS::LOGGER::TEST_CASE_TYPE getTestCaseType() const { return m_testCaseType; }
-    const wxString& getTestCaseName() const { return m_testCaseName; }
+    const wxString&             getTestCaseName() const { return m_testCaseName; }
 
 private:
     wxString m_testCaseDir;
@@ -45,4 +45,3 @@ private:
     /// dialog closes without TransferDataFromWindow() running.
     PNS::LOGGER::TEST_CASE_TYPE m_testCaseType = PNS::LOGGER::TCT_STRICT_GEOMETRY;
 };
-

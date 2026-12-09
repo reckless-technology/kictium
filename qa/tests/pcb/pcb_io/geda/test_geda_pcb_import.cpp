@@ -89,10 +89,8 @@ BOOST_AUTO_TEST_CASE( MinimalBoardPads )
     // Both R1 and C1 should have 2 pads each
     for( FOOTPRINT* fp : board->Footprints() )
     {
-        BOOST_CHECK_MESSAGE( fp->Pads().size() == 2,
-                             wxString::Format( "%s should have 2 pads, has %zu",
-                                               fp->GetReference(),
-                                               fp->Pads().size() ) );
+        BOOST_CHECK_MESSAGE( fp->Pads().size() == 2, wxString::Format( "%s should have 2 pads, has %zu",
+                                                                       fp->GetReference(), fp->Pads().size() ) );
     }
 }
 

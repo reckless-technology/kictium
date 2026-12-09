@@ -46,7 +46,7 @@ SUMMARY SUMMARY::Join( const SUMMARY& aLeft, const SUMMARY& aRight, const SESSIO
 {
     SUMMARY result;
     result.best = !aLeft.best || ( aRight.best && CLAIM_LESS{ aKeys }( *aLeft.best, *aRight.best ) ) ? aRight.best
-                                                                                                    : aLeft.best;
+                                                                                                     : aLeft.best;
 
     std::array<ITEM_KEY, 4> witnesses;
     auto                    end = witnesses.begin();

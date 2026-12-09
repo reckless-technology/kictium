@@ -71,10 +71,10 @@ enum BODY_STYLE : int
 
 enum AUTOPLACE_ALGO
 {
-    AUTOPLACE_NONE,      // No autoplacement
-    AUTOPLACE_AUTO,      // A minimalist placement algorithm.
-    AUTOPLACE_MANUAL     // A more involved routine that can be annoying if done from the get go.
-                         //   Initiated by a hotkey or menu item.
+    AUTOPLACE_NONE,  // No autoplacement
+    AUTOPLACE_AUTO,  // A minimalist placement algorithm.
+    AUTOPLACE_MANUAL // A more involved routine that can be annoying if done from the get go.
+                     //   Initiated by a hotkey or menu item.
 };
 
 
@@ -108,8 +108,7 @@ public:
         m_parent = aItem;
     }
 
-    DANGLING_END_ITEM( DANGLING_END_T aType, EDA_ITEM* aItem, const VECTOR2I& aPosition,
-                       const EDA_ITEM* aParent )
+    DANGLING_END_ITEM( DANGLING_END_T aType, EDA_ITEM* aItem, const VECTOR2I& aPosition, const EDA_ITEM* aParent )
     {
         m_item = aItem;
         m_type = aType;
@@ -119,39 +118,37 @@ public:
 
     bool operator==( const DANGLING_END_ITEM& aB ) const
     {
-        return GetItem() == aB.GetItem()
-            && GetPosition() == aB.GetPosition()
-            && GetType() == aB.GetType()
-            && GetParent() == aB.GetParent();
+        return GetItem() == aB.GetItem() && GetPosition() == aB.GetPosition() && GetType() == aB.GetType()
+               && GetParent() == aB.GetParent();
     }
 
     bool operator<( const DANGLING_END_ITEM& rhs ) const
     {
-        return( m_pos.x < rhs.m_pos.x || ( m_pos.x == rhs.m_pos.x && m_pos.y < rhs.m_pos.y )
-                || ( m_pos == rhs.m_pos && m_item < rhs.m_item ) );
+        return ( m_pos.x < rhs.m_pos.x || ( m_pos.x == rhs.m_pos.x && m_pos.y < rhs.m_pos.y )
+                 || ( m_pos == rhs.m_pos && m_item < rhs.m_item ) );
     }
 
-    VECTOR2I GetPosition() const { return m_pos; }
-    EDA_ITEM* GetItem() const { return m_item; }
+    VECTOR2I        GetPosition() const { return m_pos; }
+    EDA_ITEM*       GetItem() const { return m_item; }
     const EDA_ITEM* GetParent() const { return m_parent; }
-    DANGLING_END_T GetType() const { return m_type; }
+    DANGLING_END_T  GetType() const { return m_type; }
 
 private:
-    EDA_ITEM*       m_item;         ///< A pointer to the connectable object.
-    VECTOR2I        m_pos;          ///< The position of the connection point.
-    DANGLING_END_T  m_type;         ///< The type of connection of #m_item.
-    const EDA_ITEM* m_parent;       ///< A pointer to the parent object (in the case of pins).
+    EDA_ITEM*       m_item;   ///< A pointer to the connectable object.
+    VECTOR2I        m_pos;    ///< The position of the connection point.
+    DANGLING_END_T  m_type;   ///< The type of connection of #m_item.
+    const EDA_ITEM* m_parent; ///< A pointer to the parent object (in the case of pins).
 };
 
 
 class DANGLING_END_ITEM_HELPER
 {
 public:
-    static std::vector<DANGLING_END_ITEM>::iterator
-    get_lower_pos( std::vector<DANGLING_END_ITEM>& aItemListByPos, const VECTOR2I& aPos );
+    static std::vector<DANGLING_END_ITEM>::iterator get_lower_pos( std::vector<DANGLING_END_ITEM>& aItemListByPos,
+                                                                   const VECTOR2I&                 aPos );
 
-    static std::vector<DANGLING_END_ITEM>::iterator
-    get_lower_type( std::vector<DANGLING_END_ITEM>& aItemListByType, const DANGLING_END_T& aType );
+    static std::vector<DANGLING_END_ITEM>::iterator get_lower_type( std::vector<DANGLING_END_ITEM>& aItemListByType,
+                                                                    const DANGLING_END_T&           aType );
 
     // Both contain the same information
     static void sort_dangling_end_items( std::vector<DANGLING_END_ITEM>& aItemListByType,
@@ -177,10 +174,7 @@ public:
 
     virtual ~SCH_ITEM();
 
-    wxString GetClass() const override
-    {
-        return wxT( "SCH_ITEM" );
-    }
+    wxString GetClass() const override { return wxT( "SCH_ITEM" ); }
 
     bool IsType( const std::vector<KICAD_T>& aScanTypes ) const override
     {
@@ -192,11 +186,10 @@ public:
             if( scanType == SCH_ITEM_LOCATE_WIRE_T && m_layer == LAYER_WIRE )
                 return true;
 
-            if ( scanType == SCH_ITEM_LOCATE_BUS_T && m_layer == LAYER_BUS )
+            if( scanType == SCH_ITEM_LOCATE_BUS_T && m_layer == LAYER_BUS )
                 return true;
 
-            if ( scanType == SCH_ITEM_LOCATE_GRAPHIC_LINE_T
-                    && Type() == SCH_LINE_T && m_layer == LAYER_NOTES )
+            if( scanType == SCH_ITEM_LOCATE_GRAPHIC_LINE_T && Type() == SCH_LINE_T && m_layer == LAYER_NOTES )
             {
                 return true;
             }
@@ -240,9 +233,9 @@ public:
 
     // Note: 0 represents "All Units", NOT the first unit
     virtual void SetUnit( int aUnit ) { m_unit = aUnit; }
-    int GetUnit() const { return m_unit; }
+    int          GetUnit() const { return m_unit; }
 
-    virtual void SetUnitString( const wxString& aUnit );
+    virtual void     SetUnitString( const wxString& aUnit );
     virtual wxString GetUnitString() const;
 
     virtual wxString GetUnitDisplayName( int aUnit, bool aLabel ) const;
@@ -250,9 +243,9 @@ public:
 
     // Note: 0 represents "All Body Styles, NOT the first body style
     virtual void SetBodyStyle( int aBodyStyle ) { m_bodyStyle = aBodyStyle; }
-    int  GetBodyStyle() const { return m_bodyStyle; }
+    int          GetBodyStyle() const { return m_bodyStyle; }
 
-    virtual void SetBodyStyleProp( const wxString& aBodyStyle );
+    virtual void     SetBodyStyleProp( const wxString& aBodyStyle );
     virtual wxString GetBodyStyleProp() const;
 
     void SetPrivate( bool aPrivate ) { m_private = aPrivate; }
@@ -261,40 +254,68 @@ public:
     bool IsLocked() const override;
     void SetLocked( bool aLocked ) override { m_isLocked = aLocked; }
 
-    virtual void SetExcludedFromSim( bool aExclude [[maybe_unused]], const SCH_SHEET_PATH* aInstance [[maybe_unused]] = nullptr,
-                                     const wxString& aVariantName [[maybe_unused]] = wxEmptyString ) { }
+    virtual void SetExcludedFromSim( bool                  aExclude [[maybe_unused]],
+                                     const SCH_SHEET_PATH* aInstance [[maybe_unused]] = nullptr,
+                                     const wxString&       aVariantName [[maybe_unused]] = wxEmptyString )
+    {
+    }
     virtual bool GetExcludedFromSim( const SCH_SHEET_PATH* aInstance [[maybe_unused]] = nullptr,
-                                     const wxString& aVariantName [[maybe_unused]] = wxEmptyString ) const { return false; }
+                                     const wxString&       aVariantName [[maybe_unused]] = wxEmptyString ) const
+    {
+        return false;
+    }
     bool ResolveExcludedFromSim( const SCH_SHEET_PATH* aInstance = nullptr,
-                                 const wxString& aVariantName = wxEmptyString ) const;
+                                 const wxString&       aVariantName = wxEmptyString ) const;
 
-    virtual void SetExcludedFromBOM( bool aExcludeFromBOM [[maybe_unused]], const SCH_SHEET_PATH* aInstance [[maybe_unused]] = nullptr,
-                                     const wxString& aVariantName [[maybe_unused]] = wxEmptyString ) { }
+    virtual void SetExcludedFromBOM( bool                  aExcludeFromBOM [[maybe_unused]],
+                                     const SCH_SHEET_PATH* aInstance [[maybe_unused]] = nullptr,
+                                     const wxString&       aVariantName [[maybe_unused]] = wxEmptyString )
+    {
+    }
     virtual bool GetExcludedFromBOM( const SCH_SHEET_PATH* aInstance [[maybe_unused]] = nullptr,
-                                     const wxString& aVariantName [[maybe_unused]] = wxEmptyString ) const { return false; }
+                                     const wxString&       aVariantName [[maybe_unused]] = wxEmptyString ) const
+    {
+        return false;
+    }
     bool ResolveExcludedFromBOM( const SCH_SHEET_PATH* aInstance = nullptr,
-                                 const wxString& aVariantName = wxEmptyString ) const;
+                                 const wxString&       aVariantName = wxEmptyString ) const;
 
-    virtual void SetExcludedFromBoard( bool aExclude [[maybe_unused]], const SCH_SHEET_PATH* aInstance [[maybe_unused]] = nullptr,
-                                        const wxString& aVariantName [[maybe_unused]] = wxEmptyString ) { }
+    virtual void SetExcludedFromBoard( bool                  aExclude [[maybe_unused]],
+                                       const SCH_SHEET_PATH* aInstance [[maybe_unused]] = nullptr,
+                                       const wxString&       aVariantName [[maybe_unused]] = wxEmptyString )
+    {
+    }
     virtual bool GetExcludedFromBoard( const SCH_SHEET_PATH* aInstance [[maybe_unused]] = nullptr,
-                                       const wxString& aVariantName [[maybe_unused]] = wxEmptyString ) const { return false; }
+                                       const wxString&       aVariantName [[maybe_unused]] = wxEmptyString ) const
+    {
+        return false;
+    }
     bool ResolveExcludedFromBoard( const SCH_SHEET_PATH* aInstance = nullptr,
-                                   const wxString& aVariantName = wxEmptyString ) const;
+                                   const wxString&       aVariantName = wxEmptyString ) const;
 
-    virtual void SetExcludedFromPosFiles( bool aExclude [[maybe_unused]], const SCH_SHEET_PATH* aInstance [[maybe_unused]] = nullptr,
-                                          const wxString& aVariantName [[maybe_unused]] = wxEmptyString ) { }
+    virtual void SetExcludedFromPosFiles( bool                  aExclude [[maybe_unused]],
+                                          const SCH_SHEET_PATH* aInstance [[maybe_unused]] = nullptr,
+                                          const wxString&       aVariantName [[maybe_unused]] = wxEmptyString )
+    {
+    }
     virtual bool GetExcludedFromPosFiles( const SCH_SHEET_PATH* aInstance [[maybe_unused]] = nullptr,
-                                          const wxString& aVariantName [[maybe_unused]] = wxEmptyString ) const { return false; }
+                                          const wxString&       aVariantName [[maybe_unused]] = wxEmptyString ) const
+    {
+        return false;
+    }
     bool ResolveExcludedFromPosFiles( const SCH_SHEET_PATH* aInstance = nullptr,
-                                      const wxString& aVariantName = wxEmptyString ) const;
+                                      const wxString&       aVariantName = wxEmptyString ) const;
 
     virtual void SetDNP( bool aDNP [[maybe_unused]], const SCH_SHEET_PATH* aInstance [[maybe_unused]] = nullptr,
-                         const wxString& aVariantName [[maybe_unused]] = wxEmptyString ) { }
+                         const wxString& aVariantName [[maybe_unused]] = wxEmptyString )
+    {
+    }
     virtual bool GetDNP( const SCH_SHEET_PATH* aInstance [[maybe_unused]] = nullptr,
-                         const wxString& aVariantName [[maybe_unused]] = wxEmptyString ) const { return false; }
-    bool ResolveDNP( const SCH_SHEET_PATH* aInstance = nullptr,
-                     const wxString& aVariantName = wxEmptyString ) const;
+                         const wxString&       aVariantName [[maybe_unused]] = wxEmptyString ) const
+    {
+        return false;
+    }
+    bool ResolveDNP( const SCH_SHEET_PATH* aInstance = nullptr, const wxString& aVariantName = wxEmptyString ) const;
 
     wxString ResolveText( const wxString& aText, const SCH_SHEET_PATH* aPath, int aDepth = 0 ) const;
     wxString ResolveText( const wxString& aText, const SCH_SHEET_PATH* aPath, int aDepth,
@@ -331,7 +352,7 @@ public:
     SCH_SCREEN* GetParentScreen() const;
 
     const SYMBOL* GetParentSymbol() const;
-    SYMBOL* GetParentSymbol();
+    SYMBOL*       GetParentSymbol();
 
     /**
      * Indicates that the item has at least one hypertext action.  This could be a URL assigned to
@@ -345,13 +366,16 @@ public:
      */
     virtual bool HasHoveredHypertext() const { return HasHypertext() && IsRollover(); }
 
-    virtual void DoHypertextAction( EDA_DRAW_FRAME* aFrame [[maybe_unused]], const VECTOR2I& aMousePos [[maybe_unused]] ) const { }
+    virtual void DoHypertextAction( EDA_DRAW_FRAME* aFrame [[maybe_unused]],
+                                    const VECTOR2I& aMousePos [[maybe_unused]] ) const
+    {
+    }
 
     /**
      * Return the layer this item is on.
      */
     SCH_LAYER_ID GetLayer() const { return m_layer; }
-    void SetLayer( SCH_LAYER_ID aLayer ) { m_layer = aLayer; }
+    void         SetLayer( SCH_LAYER_ID aLayer ) { m_layer = aLayer; }
 
     /**
      * Return the layers the item is drawn on (which may be more than its "home" layer)
@@ -499,7 +523,7 @@ public:
      *
      * @param aItemList is the list of DANGLING_END_ITEMS to add to.
      */
-    virtual void GetEndPoints( std::vector< DANGLING_END_ITEM >& aItemList [[maybe_unused]] ) {}
+    virtual void GetEndPoints( std::vector<DANGLING_END_ITEM>& aItemList [[maybe_unused]] ) {}
 
     /**
      * Test the schematic item to \a aItemList to check if it's dangling state has changed.
@@ -581,8 +605,8 @@ public:
      * Return the active connection name; absent for missing or stale published rows.
      * aIgnoreSheet removes only the hierarchy prefix of the canonical name.
      */
-    std::optional<wxString> GetConnectionName( const SCH_SHEET_PATH* aSheet = nullptr,
-                                              bool aLocal = false, bool aIgnoreSheet = false ) const;
+    std::optional<wxString> GetConnectionName( const SCH_SHEET_PATH* aSheet = nullptr, bool aLocal = false,
+                                               bool aIgnoreSheet = false ) const;
 
     // Missing or stale published connections are not buses.
     bool HasBusConnection( const SCH_SHEET_PATH* aSheet = nullptr ) const;
@@ -656,7 +680,7 @@ public:
      *
      * @return true if there are connectivity changes otherwise false.
      */
-    virtual bool HasConnectivityChanges( const SCH_ITEM* aItem [[maybe_unused]],
+    virtual bool HasConnectivityChanges( const SCH_ITEM*       aItem [[maybe_unused]],
                                          const SCH_SHEET_PATH* aInstance [[maybe_unused]] = nullptr ) const
     {
         return false;
@@ -665,10 +689,10 @@ public:
     /// Update the connection graph for all connections in this item.
     void SetConnectionGraph( CONNECTION_GRAPH* aGraph );
 
-    virtual bool HasCachedDriverName() const { return false; }
+    virtual bool            HasCachedDriverName() const { return false; }
     virtual const wxString& GetCachedDriverName() const;
 
-    virtual void SetLastResolvedState( const SCH_ITEM* aItem [[maybe_unused]] ) { }
+    virtual void SetLastResolvedState( const SCH_ITEM* aItem [[maybe_unused]] ) {}
 
     std::shared_ptr<NETCLASS> GetEffectiveNetClass( const SCH_SHEET_PATH* aSheet = nullptr ) const;
 
@@ -676,11 +700,14 @@ public:
      * Return whether the fields have been automatically placed.
      */
     AUTOPLACE_ALGO GetFieldsAutoplaced() const { return m_fieldsAutoplaced; }
-    void SetFieldsAutoplaced( AUTOPLACE_ALGO aAlgo ) { m_fieldsAutoplaced = aAlgo; }
+    void           SetFieldsAutoplaced( AUTOPLACE_ALGO aAlgo ) { m_fieldsAutoplaced = aAlgo; }
 
-    virtual void AutoplaceFields( SCH_SCREEN* aScreen [[maybe_unused]], AUTOPLACE_ALGO aAlgo [[maybe_unused]] ) { }
+    virtual void AutoplaceFields( SCH_SCREEN* aScreen [[maybe_unused]], AUTOPLACE_ALGO aAlgo [[maybe_unused]] ) {}
 
-    virtual void RunOnChildren( const std::function<void( SCH_ITEM* )>& aFunction [[maybe_unused]], RECURSE_MODE aMode [[maybe_unused]] ) { }
+    virtual void RunOnChildren( const std::function<void( SCH_ITEM* )>& aFunction [[maybe_unused]],
+                                RECURSE_MODE                            aMode [[maybe_unused]] )
+    {
+    }
 
     virtual void ClearCaches();
 
@@ -711,8 +738,10 @@ public:
      * @param aOffset is a relative offset.
      * @param aDimmed to reduce brightness of item.
      */
-    virtual void Plot( PLOTTER* aPlotter [[maybe_unused]], bool aBackground [[maybe_unused]], const SCH_PLOT_OPTS& aPlotOpts [[maybe_unused]],
-                       int aUnit [[maybe_unused]], int aBodyStyle [[maybe_unused]], const VECTOR2I& aOffset [[maybe_unused]], bool aDimmed [[maybe_unused]])
+    virtual void Plot( PLOTTER* aPlotter [[maybe_unused]], bool aBackground [[maybe_unused]],
+                       const SCH_PLOT_OPTS& aPlotOpts [[maybe_unused]], int aUnit [[maybe_unused]],
+                       int aBodyStyle [[maybe_unused]], const VECTOR2I& aOffset [[maybe_unused]],
+                       bool aDimmed [[maybe_unused]] )
     {
         wxCHECK_MSG( false, /*void*/, wxT( "Plot not implemented in " ) + GetClass() );
     }
@@ -735,10 +764,7 @@ public:
     /**
      * Get the cache of rule areas enclosing this item.
      */
-    const std::unordered_set<SCH_RULE_AREA*>& GetRuleAreaCache() const
-    {
-        return m_rule_areas_cache;
-    }
+    const std::unordered_set<SCH_RULE_AREA*>& GetRuleAreaCache() const { return m_rule_areas_cache; }
 
     const std::vector<wxString>* GetEmbeddedFonts() override;
 
@@ -747,23 +773,23 @@ public:
      */
     enum COMPARE_FLAGS : int
     {
-        UNIT                   = 1 << 0,
-        POSITION               = 1 << 1,
-        UUID                   = 1 << 2,
-        MISSING_FIELDS         = 1 << 3,
-        EXTRA_FIELDS           = 1 << 4,
-        FIELD_TEXT             = 1 << 5,
-        FIELD_VISIBILITY       = 1 << 6,
-        FIELD_SIZE_AND_STYLE   = 1 << 7,
-        FIELD_POSITIONS        = 1 << 8,
-        PIN_VISIBILITIES       = 1 << 9,
-        PIN_ALT_DEFS           = 1 << 10,
-        EXCLUDE_FROM_SIM       = 1 << 11,
-        EXCLUDE_FROM_BOARD     = 1 << 12,
-        DNP                    = 1 << 13,
-        EXCLUDE_FROM_BOM       = 1 << 15,
+        UNIT = 1 << 0,
+        POSITION = 1 << 1,
+        UUID = 1 << 2,
+        MISSING_FIELDS = 1 << 3,
+        EXTRA_FIELDS = 1 << 4,
+        FIELD_TEXT = 1 << 5,
+        FIELD_VISIBILITY = 1 << 6,
+        FIELD_SIZE_AND_STYLE = 1 << 7,
+        FIELD_POSITIONS = 1 << 8,
+        PIN_VISIBILITIES = 1 << 9,
+        PIN_ALT_DEFS = 1 << 10,
+        EXCLUDE_FROM_SIM = 1 << 11,
+        EXCLUDE_FROM_BOARD = 1 << 12,
+        DNP = 1 << 13,
+        EXCLUDE_FROM_BOM = 1 << 15,
         EXCLUDE_FROM_POS_FILES = 1 << 16,
-        IDENTITY               = 1 << 17,
+        IDENTITY = 1 << 17,
     };
 
     virtual bool operator==( const SCH_ITEM& aOther ) const;
@@ -840,30 +866,30 @@ private:
     virtual bool doIsConnected( const VECTOR2I& aPosition [[maybe_unused]] ) const { return false; }
 
 protected:
-    SCH_LAYER_ID      m_layer;
-    int               m_unit;               // set to 0 if common to all units
-    int               m_bodyStyle;          // set to 0 if common to all body styles
-    bool              m_private;            // only shown in Symbol Editor
-    AUTOPLACE_ALGO    m_fieldsAutoplaced;   // indicates status of field autoplacement
-    VECTOR2I          m_storedPos;          // temp variable used in some move commands to store
-                                            // an initial position of the item or mouse cursor
+    SCH_LAYER_ID   m_layer;
+    int            m_unit;             // set to 0 if common to all units
+    int            m_bodyStyle;        // set to 0 if common to all body styles
+    bool           m_private;          // only shown in Symbol Editor
+    AUTOPLACE_ALGO m_fieldsAutoplaced; // indicates status of field autoplacement
+    VECTOR2I       m_storedPos;        // temp variable used in some move commands to store
+                                       // an initial position of the item or mouse cursor
 
     /// Store pointers to other items that are connected to this one, per sheet.
     std::map<SCH_SHEET_PATH, std::vector<SCH_ITEM*>, SHEET_PATH_CMP> m_connected_items;
 
     /// Store connectivity information, per sheet.
-    std::unordered_map<SCH_SHEET_PATH, SCH_CONNECTION*>              m_connection_map;
+    std::unordered_map<SCH_SHEET_PATH, SCH_CONNECTION*> m_connection_map;
 
-    bool                                                             m_connectivity_dirty;
+    bool m_connectivity_dirty;
 
     /// Store pointers to rule areas which this item is contained within
-    std::unordered_set<SCH_RULE_AREA*>                               m_rule_areas_cache;
+    std::unordered_set<SCH_RULE_AREA*> m_rule_areas_cache;
 
-    bool                                                             m_isLocked;
+    bool m_isLocked;
 
 private:
     /// An item may be indexed by multiple graphs, each with an independent lifetime.
-    std::vector<std::weak_ptr<CONNECTION_GRAPH_LIFETIME>>            m_connectivityOwners;
+    std::vector<std::weak_ptr<CONNECTION_GRAPH_LIFETIME>> m_connectivityOwners;
 };
 
 DECLARE_ENUM_TO_WXANY( SCH_LAYER_ID );

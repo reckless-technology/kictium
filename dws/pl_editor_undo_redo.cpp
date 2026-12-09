@@ -48,9 +48,9 @@ void PL_EDITOR_FRAME::SaveCopyInUndoList()
  */
 void PL_EDITOR_FRAME::GetLayoutFromRedoList()
 {
-    PL_SELECTION_TOOL*  selTool = GetToolManager()->GetTool<PL_SELECTION_TOOL>();
+    PL_SELECTION_TOOL* selTool = GetToolManager()->GetTool<PL_SELECTION_TOOL>();
 
-    if ( GetRedoCommandCount() <= 0 )
+    if( GetRedoCommandCount() <= 0 )
         return;
 
     ITEM_PICKER         redoWrapper = PopCommandFromRedoList()->PopItem();
@@ -71,7 +71,7 @@ void PL_EDITOR_FRAME::GetLayoutFromRedoList()
     delete redoItem;
 
     if( pageSettingsAndTitleBlock )
-        HardRedraw();   // items based off of corners will need re-calculating
+        HardRedraw(); // items based off of corners will need re-calculating
     else
         GetCanvas()->Refresh();
 
@@ -86,9 +86,9 @@ void PL_EDITOR_FRAME::GetLayoutFromRedoList()
  */
 void PL_EDITOR_FRAME::GetLayoutFromUndoList()
 {
-    PL_SELECTION_TOOL*  selTool = GetToolManager()->GetTool<PL_SELECTION_TOOL>();
+    PL_SELECTION_TOOL* selTool = GetToolManager()->GetTool<PL_SELECTION_TOOL>();
 
-    if ( GetUndoCommandCount() <= 0 )
+    if( GetUndoCommandCount() <= 0 )
         return;
 
     ITEM_PICKER         undoWrapper = PopCommandFromUndoList()->PopItem();
@@ -109,7 +109,7 @@ void PL_EDITOR_FRAME::GetLayoutFromUndoList()
     delete undoItem;
 
     if( pageSettingsAndTitleBlock )
-        HardRedraw();   // items based off of corners will need re-calculating
+        HardRedraw(); // items based off of corners will need re-calculating
     else
         GetCanvas()->Refresh();
 
@@ -123,9 +123,9 @@ void PL_EDITOR_FRAME::GetLayoutFromUndoList()
  */
 void PL_EDITOR_FRAME::RollbackFromUndo()
 {
-    PL_SELECTION_TOOL*  selTool = GetToolManager()->GetTool<PL_SELECTION_TOOL>();
+    PL_SELECTION_TOOL* selTool = GetToolManager()->GetTool<PL_SELECTION_TOOL>();
 
-    if ( GetUndoCommandCount() <= 0 )
+    if( GetUndoCommandCount() <= 0 )
         return;
 
     ITEM_PICKER         undoWrapper = PopCommandFromUndoList()->PopItem();
@@ -141,7 +141,7 @@ void PL_EDITOR_FRAME::RollbackFromUndo()
     if( pageSettingsAndTitleBlock )
     {
         GetToolManager()->RunAction( ACTIONS::zoomFitScreen );
-        HardRedraw();   // items based off of corners will need re-calculating
+        HardRedraw(); // items based off of corners will need re-calculating
     }
     else
         GetCanvas()->Refresh();

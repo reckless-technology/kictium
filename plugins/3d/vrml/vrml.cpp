@@ -92,12 +92,12 @@ SCENEGRAPH* LoadVRML( const wxString& aFileName, const S3D::MODEL_IMPORT_OPTIONS
         return nullptr;
     }
 
-    INLINE_LOAD_GUARD inlineGuard( canonicalPath );
-    MODEL_IMPORT_TEMP_FILE cleanup;
+    INLINE_LOAD_GUARD                 inlineGuard( canonicalPath );
+    MODEL_IMPORT_TEMP_FILE            cleanup;
     std::unique_ptr<VRML_LINE_READER> modelFile;
-    SCENEGRAPH* scene = nullptr;
-    wxString filename = aFileName;
-    wxFileName tmpfilename;
+    SCENEGRAPH*                       scene = nullptr;
+    wxString                          filename = aFileName;
+    wxFileName                        tmpfilename;
 
     if( aFileName.Upper().EndsWith( wxT( "WRZ" ) ) )
     {
@@ -142,11 +142,10 @@ SCENEGRAPH* LoadVRML( const wxString& aFileName, const S3D::MODEL_IMPORT_OPTIONS
 
             std::string expanded;
 
-            switch( DecompressBoundedModel( buffer.data(), static_cast<size_t>( size ),
-                                            aOptions.maxExpandedBytes, expanded ) )
+            switch( DecompressBoundedModel( buffer.data(), static_cast<size_t>( size ), aOptions.maxExpandedBytes,
+                                            expanded ) )
             {
-            case MODEL_IMPORT_GZIP_RESULT::OK:
-                break;
+            case MODEL_IMPORT_GZIP_RESULT::OK: break;
 
             case MODEL_IMPORT_GZIP_RESULT::TOO_LARGE:
                 if( aStatus )
@@ -203,7 +202,7 @@ SCENEGRAPH* LoadVRML( const wxString& aFileName, const S3D::MODEL_IMPORT_OPTIONS
         {
             wxLogTrace( traceVrmlPlugin, wxT( " * [INFO] load completed" ) );
 
-            scene = (SCENEGRAPH*)bp->TranslateToSG( nullptr, nullptr );
+            scene = (SCENEGRAPH*) bp->TranslateToSG( nullptr, nullptr );
         }
     }
     else if( proc.GetVRMLType() == WRLVERSION::VRML_V2 )
@@ -229,7 +228,7 @@ SCENEGRAPH* LoadVRML( const wxString& aFileName, const S3D::MODEL_IMPORT_OPTIONS
             wxLogTrace( traceVrmlPlugin, wxT( " * [INFO] load completed" ) );
 
             // for now we recalculate all normals per-vertex per-face
-            scene = (SCENEGRAPH*)bp->TranslateToSG( nullptr );
+            scene = (SCENEGRAPH*) bp->TranslateToSG( nullptr );
 
             if( bp->HadIncompleteInline() )
             {
@@ -248,12 +247,11 @@ SCENEGRAPH* LoadVRML( const wxString& aFileName, const S3D::MODEL_IMPORT_OPTIONS
     }
 
     // DEBUG: WRITE OUT VRML2 FILE TO CONFIRM STRUCTURE
-#if ( defined( DEBUG_VRML1 ) && DEBUG_VRML1 > 3 )           \
-    || ( defined( DEBUG_VRML2 ) && DEBUG_VRML2 > 3 )
+#if ( defined( DEBUG_VRML1 ) && DEBUG_VRML1 > 3 ) || ( defined( DEBUG_VRML2 ) && DEBUG_VRML2 > 3 )
     if( scene )
     {
         wxFileName fn( wxString::FromUTF8Unchecked( aFileName ) );
-        wxString output;
+        wxString   output;
 
         if( proc.GetVRMLType() == VRML_V1 )
             output = wxT( "_vrml1-" );
@@ -261,8 +259,8 @@ SCENEGRAPH* LoadVRML( const wxString& aFileName, const S3D::MODEL_IMPORT_OPTIONS
             output = wxT( "_vrml2-" );
 
         output.append( fn.GetName() );
-        output.append( wxT(".wrl") );
-        S3D::WriteVRML( output.ToUTF8(), true, (SGNODE*)(scene), true, true );
+        output.append( wxT( ".wrl" ) );
+        S3D::WriteVRML( output.ToUTF8(), true, (SGNODE*) ( scene ), true, true );
     }
 #endif
 
@@ -277,7 +275,7 @@ SCENEGRAPH* LoadX3D( const wxString& aFileName, const S3D::MODEL_IMPORT_OPTIONS&
         throw MODEL_IMPORT_CANCELED();
 
     SCENEGRAPH* scene = nullptr;
-    X3DPARSER model;
+    X3DPARSER   model;
     scene = model.Load( aFileName );
 
     if( aOptions.IsCanceled() )
@@ -312,7 +310,7 @@ SCENEGRAPH* LoadVRMLModel( const char* aFileName, const S3D::MODEL_IMPORT_OPTION
         options = *aOptions;
 
     SCENEGRAPH* scene = nullptr;
-    wxString ext = wxFileName( fname ).GetExt();
+    wxString    ext = wxFileName( fname ).GetExt();
 
     if( options.format == S3D::MODEL_IMPORT_FORMAT::X3D
         || ( options.format == S3D::MODEL_IMPORT_FORMAT::AUTO && ( ext == wxT( "x3d" ) || ext == wxT( "X3D" ) ) ) )

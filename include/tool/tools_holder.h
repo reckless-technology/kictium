@@ -44,7 +44,7 @@ class TOOLS_HOLDER
 public:
     TOOLS_HOLDER();
 
-    virtual ~TOOLS_HOLDER() { }
+    virtual ~TOOLS_HOLDER() {}
 
     /**
      * Return the MVC controller.
@@ -68,8 +68,10 @@ public:
      * @param aID is the control ID to register the handler for.
      * @param aConditions are the UI conditions to use for the control states.
      */
-    virtual void RegisterUIUpdateHandler( int aID [[maybe_unused]], const ACTION_CONDITIONS& aConditions [[maybe_unused]] )
-    {}
+    virtual void RegisterUIUpdateHandler( int                      aID [[maybe_unused]],
+                                          const ACTION_CONDITIONS& aConditions [[maybe_unused]] )
+    {
+    }
 
     /**
      * Unregister a UI handler for an action that was registered using @c RegisterUIUpdateHandler.
@@ -83,18 +85,14 @@ public:
      *
      * @param aID is the control ID to unregister the handler for.
      */
-    virtual void UnregisterUIUpdateHandler( int aID [[maybe_unused]] )
-    {}
+    virtual void UnregisterUIUpdateHandler( int aID [[maybe_unused]] ) {}
 
     /**
      * Get the current selection from the canvas area.
      *
      * @return the current selection.
      */
-    virtual SELECTION& GetCurrentSelection()
-    {
-        return m_dummySelection;
-    }
+    virtual SELECTION& GetCurrentSelection() { return m_dummySelection; }
 
     /**
      * NB: the definition of "tool" is different at the user level.
@@ -121,7 +119,7 @@ public:
     bool ToolStackIsEmpty() { return m_toolStack.empty(); }
 
     std::string CurrentToolName() const;
-    bool IsCurrentTool( const TOOL_ACTION& aAction ) const;
+    bool        IsCurrentTool( const TOOL_ACTION& aAction ) const;
 
     virtual void DisplayToolMsg( const wxString& msg [[maybe_unused]] ) {};
 
@@ -160,7 +158,7 @@ public:
      */
     bool GetMoveWarpsCursor() const { return m_moveWarpsCursor; }
 
-#define ENVVARS_CHANGED  0x0001
+#define ENVVARS_CHANGED 0x0001
 #define TEXTVARS_CHANGED 0x0002
 #define HOTKEYS_CHANGED 0x0004
 
@@ -174,31 +172,31 @@ public:
      * Canvas access.
      */
     virtual wxWindow* GetToolCanvas() const = 0;
-    virtual void RefreshCanvas() { }
+    virtual void      RefreshCanvas() {}
 
     virtual wxString ConfigBaseName() { return wxEmptyString; }
 
 protected:
-    TOOL_MANAGER*     m_toolManager;
-    ACTIONS*          m_actions;
-    TOOL_DISPATCHER*  m_toolDispatcher;
+    TOOL_MANAGER*    m_toolManager;
+    ACTIONS*         m_actions;
+    TOOL_DISPATCHER* m_toolDispatcher;
 
-    SELECTION         m_dummySelection;     // Empty dummy selection
+    SELECTION m_dummySelection; // Empty dummy selection
 
-    std::vector<std::string> m_toolStack;   // Stack of user-level "tools".  This is NOT a
-                                            // stack of TOOL instances, because somewhat
-                                            // confusingly most TOOLs implement more than one
-                                            // user-level tool.  A user-level tool actually
-                                            // equates to an ACTION handler, so this stack
-                                            // stores ACTION names.
+    std::vector<std::string> m_toolStack; // Stack of user-level "tools".  This is NOT a
+                                          // stack of TOOL instances, because somewhat
+                                          // confusingly most TOOLs implement more than one
+                                          // user-level tool.  A user-level tool actually
+                                          // equates to an ACTION handler, so this stack
+                                          // stores ACTION names.
 
-    bool              m_immediateActions;   // Preference for immediate actions.  If false,
-                                            // the first invocation of a hotkey will just
-                                            // select the relevant tool rather than executing
-                                            // the tool's action.
-    MOUSE_DRAG_ACTION m_dragAction;         // DRAG_ANY/DRAG_SELECTED/SELECT.
+    bool m_immediateActions;        // Preference for immediate actions.  If false,
+                                    // the first invocation of a hotkey will just
+                                    // select the relevant tool rather than executing
+                                    // the tool's action.
+    MOUSE_DRAG_ACTION m_dragAction; // DRAG_ANY/DRAG_SELECTED/SELECT.
 
-    bool              m_moveWarpsCursor;    // cursor is warped to move/drag origin
+    bool m_moveWarpsCursor; // cursor is warped to move/drag origin
 };
 
 
@@ -213,10 +211,7 @@ public:
         m_holder->PushTool( m_event );
     }
 
-    ~SCOPED_TOOL_PUSHER()
-    {
-        m_holder->PopTool( m_event );
-    }
+    ~SCOPED_TOOL_PUSHER() { m_holder->PopTool( m_event ); }
 
     // No copying or it can lead to double-popping of the tool stack.
     SCOPED_TOOL_PUSHER( const SCOPED_TOOL_PUSHER& ) = delete;

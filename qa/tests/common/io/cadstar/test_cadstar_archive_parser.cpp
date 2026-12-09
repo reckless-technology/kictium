@@ -40,69 +40,59 @@ BOOST_AUTO_TEST_SUITE( CadstartArchiveParser )
 
 struct VERTEX_APPEND_CASE
 {
-    std::string                              m_CaseName;
-    CADSTAR_ARCHIVE_PARSER::VERTEX           m_VertexToAppend;
-    BOX2I                                    m_ExpBBox;
-    int                                      m_ExpBBoxError;
+    std::string                    m_CaseName;
+    CADSTAR_ARCHIVE_PARSER::VERTEX m_VertexToAppend;
+    BOX2I                          m_ExpBBox;
+    int                            m_ExpBBoxError;
 };
 
-    std::function<wxPoint( const wxPoint& )> m_CadstarToKicadPointCallback;
+std::function<wxPoint( const wxPoint& )> m_CadstarToKicadPointCallback;
 
-using vt=CADSTAR_ARCHIVE_PARSER::VERTEX_TYPE;
+using vt = CADSTAR_ARCHIVE_PARSER::VERTEX_TYPE;
 
 
-static const std::vector<VERTEX_APPEND_CASE> appendToChainCases
-{
+static const std::vector<VERTEX_APPEND_CASE> appendToChainCases{
+    { "Append a point on x",
+      { vt::VT_POINT, { 500000, 0 } },
+      { /* BBOX Position: */ { 0, 0 }, /* Size:*/ { 500000, 0 } },
+      0 },
+    { "Append a point on y",
+      { vt::VT_POINT, { 0, 500000 } },
+      { /* BBOX Position: */ { 0, 0 }, /* Size:*/ { 0, 500000 } },
+      0 },
     {
-        "Append a point on x",
-        { vt::VT_POINT, { 500000, 0 } },
-        { /* BBOX Position: */ { 0, 0 }, /* Size:*/ { 500000, 0 } },
-        0
+            "Append a Semicircle (clockwise)",
+            { vt::CLOCKWISE_SEMICIRCLE, { 500000, 0 } },
+            { /* BBOX Position: */ { 0, 0 }, /* Size: */ { 500000, 250000 } },
+            int( SHAPE_ARC::DefaultAccuracyForPCB() ) // acceptable error when converting to line segments
     },
     {
-        "Append a point on y",
-        { vt::VT_POINT, { 0, 500000 } },
-        { /* BBOX Position: */ { 0, 0 }, /* Size:*/ { 0, 500000 } },
-        0
+            "Append a Semicircle (anticlockwise)",
+            { vt::ANTICLOCKWISE_SEMICIRCLE, { 500000, 0 } },
+            { /* BBOX Position: */ { 0, -250000 }, /* Size: */ { 500000, 250000 } },
+            int( SHAPE_ARC::DefaultAccuracyForPCB() ) // acceptable error when converting to line segments
     },
     {
-        "Append a Semicircle (clockwise)",
-        { vt::CLOCKWISE_SEMICIRCLE, { 500000, 0 } },
-        { /* BBOX Position: */ { 0, 0 }, /* Size: */ { 500000, 250000 } },
-        int( SHAPE_ARC::DefaultAccuracyForPCB() ) // acceptable error when converting to line segments
+            "Append a 90 degree Arc (clockwise)",
+            { vt::CLOCKWISE_ARC, { 250000, 250000 }, { 250000, 0 } },
+            { /* BBOX Position: */ { 0, 0 }, /* Size: */ { 250000, 250000 } },
+            int( SHAPE_ARC::DefaultAccuracyForPCB() ) // acceptable error when converting to line segments
     },
     {
-        "Append a Semicircle (anticlockwise)",
-        { vt::ANTICLOCKWISE_SEMICIRCLE, { 500000, 0 } },
-        { /* BBOX Position: */ { 0, -250000 }, /* Size: */ { 500000, 250000 } },
-        int( SHAPE_ARC::DefaultAccuracyForPCB() ) // acceptable error when converting to line segments
-    },
-    {
-        "Append a 90 degree Arc (clockwise)",
-        { vt::CLOCKWISE_ARC, { 250000, 250000 }, { 250000, 0 } },
-        { /* BBOX Position: */ { 0, 0 }, /* Size: */ { 250000, 250000 } },
-        int( SHAPE_ARC::DefaultAccuracyForPCB() ) // acceptable error when converting to line segments
-    },
-    {
-        "Append a 90 degree Arc (anticlockwise)",
-        { vt::ANTICLOCKWISE_ARC, { 250000, -250000 }, { 250000, 0 } },
-        { /* BBOX Position: */ { 0, -250000 }, /* Size: */ { 250000, 250000 } },
-        int( SHAPE_ARC::DefaultAccuracyForPCB() ) // acceptable error when converting to line segments
+            "Append a 90 degree Arc (anticlockwise)",
+            { vt::ANTICLOCKWISE_ARC, { 250000, -250000 }, { 250000, 0 } },
+            { /* BBOX Position: */ { 0, -250000 }, /* Size: */ { 250000, 250000 } },
+            int( SHAPE_ARC::DefaultAccuracyForPCB() ) // acceptable error when converting to line segments
     },
 };
-
 
 
 BOOST_AUTO_TEST_CASE( AppendToChain )
 {
-    static const std::vector<VECTOR2D> coordinateMultipliers =
-    {
-      { 0.1,  0.1 },
-      { 0.1, -0.1 }, // y inversion
-      {  1,    1  },
-      {  1,   -1  }, // y inversion
-      { 10,   10  },
-      { 10,  -10  }  // y inversion
+    static const std::vector<VECTOR2D> coordinateMultipliers = {
+        { 0.1, 0.1 }, { 0.1, -0.1 }, // y inversion
+        { 1, 1 },     { 1, -1 },     // y inversion
+        { 10, 10 },   { 10, -10 }    // y inversion
     };
 
 
@@ -116,13 +106,12 @@ BOOST_AUTO_TEST_CASE( AppendToChain )
 
             SHAPE_LINE_CHAIN chain( { 0, 0 } ); // starting chain contains a point at 0,0
 
-            auto transformCoord =
-                [&]( const VECTOR2I& aPt ) -> VECTOR2I
-                {
-                    int x = double( aPt.x ) * mult.x;
-                    int y = double( aPt.y ) * mult.y;
-                    return { x, y };
-                };
+            auto transformCoord = [&]( const VECTOR2I& aPt ) -> VECTOR2I
+            {
+                int x = double( aPt.x ) * mult.x;
+                int y = double( aPt.y ) * mult.y;
+                return { x, y };
+            };
 
             c.m_VertexToAppend.AppendToChain( &chain, transformCoord, SCH_IU_PER_MM * 0.01 );
 
@@ -132,15 +121,13 @@ BOOST_AUTO_TEST_CASE( AppendToChain )
             expBoxTransformed.Normalize();
 
             BOOST_CHECK_PREDICATE(
-                KI_TEST::IsVecWithinTol<VECTOR2I>,
-                    ( chain.BBox().GetPosition() )( expBoxTransformed.GetPosition() ) ( c.m_ExpBBoxError ) );
+                    KI_TEST::IsVecWithinTol<VECTOR2I>,
+                    ( chain.BBox().GetPosition() )( expBoxTransformed.GetPosition() )( c.m_ExpBBoxError ) );
 
-            BOOST_CHECK_PREDICATE(
-                KI_TEST::IsVecWithinTol<VECTOR2I>,
-                    ( chain.BBox().GetSize() )( expBoxTransformed.GetSize() ) ( c.m_ExpBBoxError ) );
+            BOOST_CHECK_PREDICATE( KI_TEST::IsVecWithinTol<VECTOR2I>,
+                                   ( chain.BBox().GetSize() )( expBoxTransformed.GetSize() )( c.m_ExpBBoxError ) );
         }
     }
-
 }
 
 /**
@@ -154,15 +141,13 @@ BOOST_AUTO_TEST_CASE( ParseChildErrorContext )
     // A "PT" node missing its required coordinate attributes triggers a parse failure.
     new XNODE( &parent, wxXML_ELEMENT_NODE, wxT( "PT" ) );
 
-    auto messageMentionsSection =
-            []( const IO_ERROR& aError ) -> bool
-            {
-                return aError.What().Contains( wxT( "VERTICES" ) );
-            };
+    auto messageMentionsSection = []( const IO_ERROR& aError ) -> bool
+    {
+        return aError.What().Contains( wxT( "VERTICES" ) );
+    };
 
-    BOOST_CHECK_EXCEPTION(
-            CADSTAR_ARCHIVE_PARSER::ParseAllChildPoints( &parent, nullptr, true ),
-            IO_ERROR, messageMentionsSection );
+    BOOST_CHECK_EXCEPTION( CADSTAR_ARCHIVE_PARSER::ParseAllChildPoints( &parent, nullptr, true ), IO_ERROR,
+                           messageMentionsSection );
 }
 
 /**
@@ -177,8 +162,7 @@ static void AddCadstarAttributes( XNODE* aNode, const std::vector<wxString>& aVa
         aNode->AddAttribute( attrName, aValues[i] );
     }
 
-    aNode->AddAttribute( wxT( "numAttributes" ),
-                         wxString::Format( wxT( "%zu" ), aValues.size() ) );
+    aNode->AddAttribute( wxT( "numAttributes" ), wxString::Format( wxT( "%zu" ), aValues.size() ) );
 }
 
 
@@ -197,7 +181,7 @@ BOOST_AUTO_TEST_CASE( UnknownNodeInHeaderDoesNotThrow )
     XNODE* unknownNode = new XNODE( wxXML_ELEMENT_NODE, wxT( "FUTURE_FEATURE" ) );
     headerNode.AddChild( unknownNode );
 
-    CADSTAR_ARCHIVE_PARSER::HEADER header;
+    CADSTAR_ARCHIVE_PARSER::HEADER         header;
     CADSTAR_ARCHIVE_PARSER::PARSER_CONTEXT ctx;
 
     BOOST_CHECK_NO_THROW( header.Parse( &headerNode, &ctx ) );
@@ -221,7 +205,7 @@ BOOST_AUTO_TEST_CASE( UnknownNodeInRouteCodeDoesNotThrow )
     XNODE* unknownNode = new XNODE( wxXML_ELEMENT_NODE, wxT( "NEWFEATURE_V25" ) );
     routeCodeNode.AddChild( unknownNode );
 
-    CADSTAR_ARCHIVE_PARSER::ROUTECODE routecode;
+    CADSTAR_ARCHIVE_PARSER::ROUTECODE      routecode;
     CADSTAR_ARCHIVE_PARSER::PARSER_CONTEXT ctx;
 
     BOOST_CHECK_NO_THROW( routecode.Parse( &routeCodeNode, &ctx ) );
@@ -269,7 +253,7 @@ BOOST_AUTO_TEST_CASE( UnknownReadabilityReturnsDefault )
  */
 BOOST_AUTO_TEST_CASE( CheckNoChildNodesWarnsInsteadOfThrowing )
 {
-    XNODE parentNode( wxXML_ELEMENT_NODE, wxT( "PARENT" ) );
+    XNODE  parentNode( wxXML_ELEMENT_NODE, wxT( "PARENT" ) );
     XNODE* childNode = new XNODE( wxXML_ELEMENT_NODE, wxT( "UNEXPECTED" ) );
     parentNode.AddChild( childNode );
 
@@ -279,7 +263,7 @@ BOOST_AUTO_TEST_CASE( CheckNoChildNodesWarnsInsteadOfThrowing )
 
 BOOST_AUTO_TEST_CASE( CheckNoNextNodesWarnsInsteadOfThrowing )
 {
-    XNODE parentNode( wxXML_ELEMENT_NODE, wxT( "PARENT" ) );
+    XNODE  parentNode( wxXML_ELEMENT_NODE, wxT( "PARENT" ) );
     XNODE* child1 = new XNODE( wxXML_ELEMENT_NODE, wxT( "CHILD1" ) );
     XNODE* child2 = new XNODE( wxXML_ELEMENT_NODE, wxT( "CHILD2" ) );
     parentNode.AddChild( child1 );
@@ -300,8 +284,7 @@ BOOST_AUTO_TEST_CASE( UnknownUnitsReturnsDefault )
     CADSTAR_ARCHIVE_PARSER::UNITS result{};
 
     BOOST_REQUIRE_NO_THROW( result = CADSTAR_ARCHIVE_PARSER::ParseUnits( &unitsNode ) );
-    BOOST_CHECK_EQUAL( static_cast<int>( result ),
-                       static_cast<int>( CADSTAR_ARCHIVE_PARSER::UNITS::DESIGN ) );
+    BOOST_CHECK_EQUAL( static_cast<int>( result ), static_cast<int>( CADSTAR_ARCHIVE_PARSER::UNITS::DESIGN ) );
 }
 
 
@@ -316,10 +299,8 @@ BOOST_AUTO_TEST_CASE( UnknownPinTypeReturnsDefault )
     CADSTAR_PIN_TYPE result{};
 
     BOOST_REQUIRE_NO_THROW( result = CADSTAR_ARCHIVE_PARSER::PART::GetPinType( &pinTypeNode ) );
-    BOOST_CHECK_EQUAL( static_cast<int>( result ),
-                       static_cast<int>( CADSTAR_PIN_TYPE::UNCOMMITTED ) );
+    BOOST_CHECK_EQUAL( static_cast<int>( result ), static_cast<int>( CADSTAR_PIN_TYPE::UNCOMMITTED ) );
 }
 
 
 BOOST_AUTO_TEST_SUITE_END()
-

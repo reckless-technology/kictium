@@ -32,9 +32,9 @@ enum class RHI_BUFFER_TYPE
 
 struct RHI_BUFFER_DESC
 {
-    RHI_BUFFER_TYPE type       = RHI_BUFFER_TYPE::VERTEX;
-    size_t          sizeBytes  = 0;
-    bool            mappable   = false;
+    RHI_BUFFER_TYPE type = RHI_BUFFER_TYPE::VERTEX;
+    size_t          sizeBytes = 0;
+    bool            mappable = false;
 };
 
 /**

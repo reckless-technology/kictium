@@ -43,10 +43,10 @@ static void GRSRect( wxDC* aDC, int x1, int y1, int x2, int y2, int aWidth, cons
 /**/
 
 static int     GRLastMoveToX, GRLastMoveToY;
-static bool    s_ForceBlackPen;   /* if true: draws in black instead of
+static bool    s_ForceBlackPen; /* if true: draws in black instead of
                                         * color for printing. */
 static COLOR4D s_DC_lastbrushcolor( 0, 0, 0, 0 );
-static bool    s_DC_lastbrushfill  = false;
+static bool    s_DC_lastbrushfill = false;
 static wxDC*   s_DC_lastDC = nullptr;
 
 
@@ -72,9 +72,9 @@ static void winDrawLine( wxDC* DC, int x1, int y1, int x2, int y2, int width [[m
 
 void GRResetPenAndBrush( wxDC* DC )
 {
-    GRSetBrush( DC, BLACK );  // Force no fill
+    GRSetBrush( DC, BLACK ); // Force no fill
     s_DC_lastbrushcolor = COLOR4D::UNSPECIFIED;
-    s_DC_lastDC    = nullptr;
+    s_DC_lastDC = nullptr;
 }
 
 
@@ -102,8 +102,8 @@ void GRSetColorPen( wxDC* DC, const COLOR4D& Color, int width, wxPenStyle style 
 
     const wxPen& curr_pen = DC->GetPen();
 
-    if( !curr_pen.IsOk() || curr_pen.GetColour() != color.ToColour()
-       || curr_pen.GetWidth() != width || curr_pen.GetStyle() != style )
+    if( !curr_pen.IsOk() || curr_pen.GetColour() != color.ToColour() || curr_pen.GetWidth() != width
+        || curr_pen.GetStyle() != style )
     {
         wxPen pen;
         pen.SetColour( color.ToColour() );
@@ -136,7 +136,7 @@ void GRSetBrush( wxDC* DC, const COLOR4D& Color, bool fill )
     if( s_ForceBlackPen )
         color = COLOR4D::BLACK;
 
-    if( s_DC_lastbrushcolor != color || s_DC_lastbrushfill  != fill || s_DC_lastDC != DC )
+    if( s_DC_lastbrushcolor != color || s_DC_lastbrushfill != fill || s_DC_lastDC != DC )
     {
         wxBrush brush;
 
@@ -150,7 +150,7 @@ void GRSetBrush( wxDC* DC, const COLOR4D& Color, bool fill )
         DC->SetBrush( brush );
 
         s_DC_lastbrushcolor = color;
-        s_DC_lastbrushfill  = fill;
+        s_DC_lastbrushfill = fill;
         s_DC_lastDC = DC;
     }
 }
@@ -168,8 +168,7 @@ bool GetGRForceBlackPenState( void )
 }
 
 
-void GRLine( wxDC* DC, int x1, int y1, int x2, int y2, int width, const COLOR4D& Color,
-             wxPenStyle aStyle)
+void GRLine( wxDC* DC, int x1, int y1, int x2, int y2, int width, const COLOR4D& Color, wxPenStyle aStyle )
 {
     GRSetColorPen( DC, Color, width, aStyle );
     winDrawLine( DC, x1, y1, x2, y2, width );
@@ -178,8 +177,8 @@ void GRLine( wxDC* DC, int x1, int y1, int x2, int y2, int width, const COLOR4D&
 }
 
 
-void GRLine( wxDC* aDC, const VECTOR2I& aStart, const VECTOR2I& aEnd, int aWidth,
-             const COLOR4D& aColor, wxPenStyle aStyle )
+void GRLine( wxDC* aDC, const VECTOR2I& aStart, const VECTOR2I& aEnd, int aWidth, const COLOR4D& aColor,
+             wxPenStyle aStyle )
 {
     GRLine( aDC, aStart.x, aStart.y, aEnd.x, aEnd.y, aWidth, aColor, aStyle );
 }
@@ -203,7 +202,7 @@ void GRCSegm( wxDC* DC, const VECTOR2I& A, const VECTOR2I& B, int width, const C
     GRLastMoveToX = B.x;
     GRLastMoveToY = B.y;
 
-    if( width <= 2 )   /*  single line or 2 pixels */
+    if( width <= 2 ) /*  single line or 2 pixels */
     {
         GRSetColorPen( DC, Color, width );
         DC->DrawLine( A.x, A.y, B.x, B.y );
@@ -213,9 +212,9 @@ void GRCSegm( wxDC* DC, const VECTOR2I& A, const VECTOR2I& B, int width, const C
     GRSetBrush( DC, Color, NOT_FILLED );
     GRSetColorPen( DC, Color, 0 );
 
-    int radius = ( width + 1 ) >> 1;
-    int dx = B.x - A.x;
-    int dy = B.y - A.y;
+    int       radius = ( width + 1 ) >> 1;
+    int       dx = B.x - A.x;
+    int       dy = B.y - A.y;
     EDA_ANGLE angle( VECTOR2I( dx, dy ) );
 
     angle = -angle;
@@ -223,11 +222,11 @@ void GRCSegm( wxDC* DC, const VECTOR2I& A, const VECTOR2I& B, int width, const C
     VECTOR2I start;
     VECTOR2I end;
     VECTOR2I org( A.x, A.y );
-    int len = (int) hypot( dx, dy );
+    int      len = (int) hypot( dx, dy );
 
     // We know if the DC is mirrored, to draw arcs
-    int slx = DC->DeviceToLogicalX( 1 ) - DC->DeviceToLogicalX( 0 );
-    int sly = DC->DeviceToLogicalY( 1 ) - DC->DeviceToLogicalY( 0 );
+    int  slx = DC->DeviceToLogicalX( 1 ) - DC->DeviceToLogicalX( 0 );
+    int  sly = DC->DeviceToLogicalY( 1 ) - DC->DeviceToLogicalY( 0 );
     bool mirrored = ( slx > 0 && sly < 0 ) || ( slx < 0 && sly > 0 );
 
     // first edge
@@ -250,9 +249,9 @@ void GRCSegm( wxDC* DC, const VECTOR2I& A, const VECTOR2I& B, int width, const C
     end += org;
 
     if( !mirrored )
-        DC->DrawArc( ToWxPoint(end ), ToWxPoint(start ), ToWxPoint(org ) );
+        DC->DrawArc( ToWxPoint( end ), ToWxPoint( start ), ToWxPoint( org ) );
     else
-        DC->DrawArc( ToWxPoint(start ), ToWxPoint(end ), ToWxPoint(org ) );
+        DC->DrawArc( ToWxPoint( start ), ToWxPoint( end ), ToWxPoint( org ) );
 
     // second edge
     start.x = len;
@@ -265,7 +264,7 @@ void GRCSegm( wxDC* DC, const VECTOR2I& A, const VECTOR2I& B, int width, const C
     // second rounded end
     end.x = len;
     end.y = radius;
-    RotatePoint( end, angle);
+    RotatePoint( end, angle );
     end += org;
 
     if( !mirrored )
@@ -275,16 +274,15 @@ void GRCSegm( wxDC* DC, const VECTOR2I& A, const VECTOR2I& B, int width, const C
 }
 
 
-void GRFilledSegment( wxDC* aDC, const VECTOR2I& aStart, const VECTOR2I& aEnd, int aWidth,
-                      const COLOR4D& aColor )
+void GRFilledSegment( wxDC* aDC, const VECTOR2I& aStart, const VECTOR2I& aEnd, int aWidth, const COLOR4D& aColor )
 {
     GRSetColorPen( aDC, aColor, aWidth );
     winDrawLine( aDC, aStart.x, aStart.y, aEnd.x, aEnd.y, aWidth );
 }
 
 
-static void GRSPoly( wxDC* DC, int n, const VECTOR2I* Points, bool Fill, int width,
-                     const COLOR4D& Color, const COLOR4D& BgColor )
+static void GRSPoly( wxDC* DC, int n, const VECTOR2I* Points, bool Fill, int width, const COLOR4D& Color,
+                     const COLOR4D& BgColor )
 {
     if( Fill && ( n > 2 ) )
     {
@@ -303,8 +301,8 @@ static void GRSPoly( wxDC* DC, int n, const VECTOR2I* Points, bool Fill, int wid
 }
 
 
-static void GRSClosedPoly( wxDC* aDC, int aPointCount, const VECTOR2I* aPoints, bool aFill,
-                           int aWidth, const COLOR4D& aColor, const COLOR4D& aBgColor )
+static void GRSClosedPoly( wxDC* aDC, int aPointCount, const VECTOR2I* aPoints, bool aFill, int aWidth,
+                           const COLOR4D& aColor, const COLOR4D& aBgColor )
 {
     if( aFill && ( aPointCount > 2 ) )
     {
@@ -350,13 +348,13 @@ void GRCircle( wxDC* aDC, const VECTOR2I& aPos, int aRadius, int aWidth, const C
 
     // Draw two arcs here to make a circle.  Unfortunately, the printerDC doesn't handle
     // transparent brushes when used with circles.  It does work for for arcs, however
-    aDC->DrawArc(aPos.x + aRadius, aPos.y, aPos.x - aRadius, aPos.y, aPos.x, aPos.y );
-    aDC->DrawArc(aPos.x - aRadius, aPos.y, aPos.x + aRadius, aPos.y, aPos.x, aPos.y );
+    aDC->DrawArc( aPos.x + aRadius, aPos.y, aPos.x - aRadius, aPos.y, aPos.x, aPos.y );
+    aDC->DrawArc( aPos.x - aRadius, aPos.y, aPos.x + aRadius, aPos.y, aPos.x, aPos.y );
 }
 
 
-void GRFilledCircle( wxDC* aDC, const VECTOR2I& aPos, int aRadius, int aWidth,
-                     const COLOR4D& aStrokeColor, const COLOR4D& aFillColor )
+void GRFilledCircle( wxDC* aDC, const VECTOR2I& aPos, int aRadius, int aWidth, const COLOR4D& aStrokeColor,
+                     const COLOR4D& aFillColor )
 {
     GRSetBrush( aDC, aFillColor, FILLED );
     GRSetColorPen( aDC, aStrokeColor, aWidth );
@@ -364,8 +362,8 @@ void GRFilledCircle( wxDC* aDC, const VECTOR2I& aPos, int aRadius, int aWidth,
 }
 
 
-void GRArc( wxDC* aDC, const VECTOR2I& aStart, const VECTOR2I& aEnd, const VECTOR2I& aCenter,
-            int aWidth, const COLOR4D& aColor )
+void GRArc( wxDC* aDC, const VECTOR2I& aStart, const VECTOR2I& aEnd, const VECTOR2I& aCenter, int aWidth,
+            const COLOR4D& aColor )
 {
     GRSetBrush( aDC, aColor );
     GRSetColorPen( aDC, aColor, aWidth );
@@ -373,8 +371,8 @@ void GRArc( wxDC* aDC, const VECTOR2I& aStart, const VECTOR2I& aEnd, const VECTO
 }
 
 
-void GRFilledArc( wxDC* DC, const VECTOR2I& aStart, const VECTOR2I& aEnd, const VECTOR2I& aCenter,
-                  int width, const COLOR4D& Color, const COLOR4D& BgColor )
+void GRFilledArc( wxDC* DC, const VECTOR2I& aStart, const VECTOR2I& aEnd, const VECTOR2I& aCenter, int width,
+                  const COLOR4D& Color, const COLOR4D& BgColor )
 {
     GRSetBrush( DC, BgColor, FILLED );
     GRSetColorPen( DC, Color, width );
@@ -382,15 +380,14 @@ void GRFilledArc( wxDC* DC, const VECTOR2I& aStart, const VECTOR2I& aEnd, const 
 }
 
 
-void GRRect( wxDC* DC, const VECTOR2I& aStart, const VECTOR2I& aEnd, int aWidth,
-             const COLOR4D& aColor )
+void GRRect( wxDC* DC, const VECTOR2I& aStart, const VECTOR2I& aEnd, int aWidth, const COLOR4D& aColor )
 {
     GRSRect( DC, aStart.x, aStart.y, aEnd.x, aEnd.y, aWidth, aColor );
 }
 
 
-void GRFilledRect( wxDC* DC, const VECTOR2I& aStart, const VECTOR2I& aEnd, int aWidth,
-                   const COLOR4D& aColor, const COLOR4D& aBgColor )
+void GRFilledRect( wxDC* DC, const VECTOR2I& aStart, const VECTOR2I& aEnd, int aWidth, const COLOR4D& aColor,
+                   const COLOR4D& aBgColor )
 {
     GRSFilledRect( DC, aStart.x, aStart.y, aEnd.x, aEnd.y, aWidth, aColor, aBgColor );
 }

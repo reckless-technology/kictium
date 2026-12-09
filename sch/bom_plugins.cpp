@@ -31,8 +31,8 @@
 const wxChar BOM_TRACE[] = wxT( "BOM_GENERATORS" );
 
 
-BOM_GENERATOR_HANDLER::BOM_GENERATOR_HANDLER( const wxString& aFile )
-    : m_storedPath( aFile )
+BOM_GENERATOR_HANDLER::BOM_GENERATOR_HANDLER( const wxString& aFile ) :
+        m_storedPath( aFile )
 {
     m_isOk = false;
     m_file = wxFileName( aFile );
@@ -42,7 +42,7 @@ BOM_GENERATOR_HANDLER::BOM_GENERATOR_HANDLER( const wxString& aFile )
 
     if( !wxFile::Exists( m_file.GetFullPath() ) )
     {
-        m_info.Printf( _("Script file:\n%s\nnot found. Script not available."), aFile );
+        m_info.Printf( _( "Script file:\n%s\nnot found. Script not available." ), aFile );
         return;
     }
 
@@ -61,8 +61,7 @@ BOM_GENERATOR_HANDLER::BOM_GENERATOR_HANDLER( const wxString& aFile )
     if( extension == wxS( "xsl" ) )
     {
         m_info = readHeader( wxS( "-->" ) );
-        m_cmd = wxString::Format( wxS( "xsltproc -o \"%%O%s\" \"%s\" \"%%I\"" ),
-                                  getOutputExtension( m_info ),
+        m_cmd = wxString::Format( wxS( "xsltproc -o \"%%O%s\" \"%s\" \"%%I\"" ), getOutputExtension( m_info ),
                                   m_file.GetFullPath() );
     }
     else if( extension == wxS( "py" ) )
@@ -70,10 +69,7 @@ BOM_GENERATOR_HANDLER::BOM_GENERATOR_HANDLER( const wxString& aFile )
         m_info = readHeader( wxS( "\"\"\"" ) );
 
 #ifdef __WINDOWS__
-        m_cmd = wxString::Format( "\"%s\" \"%s/%s\" \"%%I\" \"%%O%s\"",
-                                  python,
-                                  m_file.GetPath(),
-                                  m_file.GetFullName(),
+        m_cmd = wxString::Format( "\"%s\" \"%s/%s\" \"%%I\" \"%%O%s\"", python, m_file.GetPath(), m_file.GetFullName(),
                                   getOutputExtension( m_info ) );
 #else
         wxString interpreter = wxString::FromUTF8Unchecked( python );
@@ -81,9 +77,7 @@ BOM_GENERATOR_HANDLER::BOM_GENERATOR_HANDLER( const wxString& aFile )
         if( interpreter.IsEmpty() )
             interpreter = wxT( "python" );
 
-        m_cmd = wxString::Format( "%s \"%s\" \"%%I\" \"%%O%s\"",
-                                  interpreter,
-                                  m_file.GetFullPath(),
+        m_cmd = wxString::Format( "%s \"%s\" \"%%I\" \"%%O%s\"", interpreter, m_file.GetFullPath(),
                                   getOutputExtension( m_info ) );
 #endif
     }
@@ -92,13 +86,10 @@ BOM_GENERATOR_HANDLER::BOM_GENERATOR_HANDLER( const wxString& aFile )
     {
         python.Replace( "python.exe", "pythonw.exe" );
         m_info = readHeader( wxS( "\"\"\"" ) );
-        m_cmd = wxString::Format( wxS( "\"%s\" \"%s/%s\" \"%%I\" \"%%O%s\"" ),
-                                  python,
-                                  m_file.GetPath(),
-                                  m_file.GetFullName(),
-                                  getOutputExtension( m_info ) );
+        m_cmd = wxString::Format( wxS( "\"%s\" \"%s/%s\" \"%%I\" \"%%O%s\"" ), python, m_file.GetPath(),
+                                  m_file.GetFullName(), getOutputExtension( m_info ) );
     }
-#endif /* __WINDOWS__ */
+#endif   /* __WINDOWS__ */
     else // fallback
     {
         m_cmd = m_file.GetFullPath();
@@ -111,7 +102,7 @@ BOM_GENERATOR_HANDLER::BOM_GENERATOR_HANDLER( const wxString& aFile )
 bool BOM_GENERATOR_HANDLER::IsValidGenerator( const wxString& aFile )
 {
     wxFileName fn( aFile );
-    wxString ext = fn.GetExt().Lower();
+    wxString   ext = fn.GetExt().Lower();
 
     for( const auto& pluginExt : { wxS( "xsl" ), wxS( "py" ), wxS( "pyw" ) } )
     {
@@ -128,7 +119,7 @@ wxString BOM_GENERATOR_HANDLER::readHeader( const wxString& aEndSection )
     if( aEndSection.IsEmpty() )
         return wxEmptyString;
 
-    wxFFile fdata( m_file.GetFullPath(), wxS( "rb" ) );        // dtor will close the file
+    wxFFile  fdata( m_file.GetFullPath(), wxS( "rb" ) ); // dtor will close the file
     wxString data;
 
     if( !fdata.ReadAll( &data ) )
@@ -150,7 +141,7 @@ wxString BOM_GENERATOR_HANDLER::readHeader( const wxString& aEndSection )
 
     // Remove empty line if any
     while( data[strstart] < ' ' )
-            strstart++;
+        strstart++;
 
     return data.SubString( strstart, strend - 1 );
 }

@@ -64,7 +64,7 @@ void addLines( FOOTPRINT& aFootprint, const std::vector<LAND_LINE>& aLines, PCB_
     }
 }
 
-}  // anonymous namespace
+} // anonymous namespace
 
 
 void PopulateFootprintFromLandPattern( FOOTPRINT& aFootprint, const LAND_PATTERN& aPattern )

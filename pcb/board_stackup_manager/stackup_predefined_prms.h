@@ -31,13 +31,13 @@
 #include <wx/colour.h>
 
 #include <layer_ids.h>
-#include <i18n_utility.h>       // For _HKI definition
+#include <i18n_utility.h> // For _HKI definition
 #include <gal/color4d.h>
 
 #include <board_stackup_manager/board_stackup.h>
 
 // Keyword used in file to identify the dielectric layer type
-#define KEY_CORE wxT(  "core" )
+#define KEY_CORE wxT( "core" )
 #define KEY_PREPREG wxT( "prepreg" )
 
 #define KEY_COPPER wxT( "copper" )
@@ -74,18 +74,15 @@ bool IsPrmSpecified( const wxString& aPrmValue );
 class FAB_LAYER_COLOR
 {
 public:
-    FAB_LAYER_COLOR()
-    {}
+    FAB_LAYER_COLOR() {}
 
     FAB_LAYER_COLOR( const wxString& aColorName, const wxColor& aColor ) :
-        m_colorName( aColorName ),
-        m_color( aColor )
-    {}
-
-    const wxString& GetName() const
+            m_colorName( aColorName ),
+            m_color( aColor )
     {
-        return m_colorName;
     }
+
+    const wxString& GetName() const { return m_colorName; }
 
     KIGFX::COLOR4D GetColor( BOARD_STACKUP_ITEM_TYPE aItemType ) const
     {
@@ -103,10 +100,10 @@ public:
     const wxString GetColorAsString() const;
 
 private:
-    wxString        m_colorName;    // the name (in job file) of the color
-                                    // User values are the HTML encoded "#rrggbbaa"
-                                    // RGB hexa value.
-    KIGFX::COLOR4D  m_color;
+    wxString m_colorName; // the name (in job file) of the color
+                          // User values are the HTML encoded "#rrggbbaa"
+                          // RGB hexa value.
+    KIGFX::COLOR4D m_color;
 };
 
 
@@ -133,12 +130,12 @@ inline KIGFX::COLOR4D GetDefaultUserColor( BOARD_STACKUP_ITEM_TYPE aType )
 
 inline KIGFX::COLOR4D GetStandardColor( BOARD_STACKUP_ITEM_TYPE aType, int aIdx )
 {
-    return GetStandardColors( aType )[ aIdx ].GetColor( aType );
+    return GetStandardColors( aType )[aIdx].GetColor( aType );
 }
 
 inline const wxString& GetStandardColorName( BOARD_STACKUP_ITEM_TYPE aType, int aIdx )
 {
-    return GetStandardColors( aType )[ aIdx ].GetName();
+    return GetStandardColors( aType )[aIdx].GetName();
 }
 
 inline bool IsCustomColorIdx( BOARD_STACKUP_ITEM_TYPE aType, int aIdx )
@@ -153,4 +150,4 @@ inline bool IsCustomColorIdx( BOARD_STACKUP_ITEM_TYPE aType, int aIdx )
 bool IsColorNameNormalized( const wxString& aName );
 
 
-#endif      // #ifndef STACKUP_PREDEFINED_PRMS_H
+#endif // #ifndef STACKUP_PREDEFINED_PRMS_H

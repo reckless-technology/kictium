@@ -35,17 +35,17 @@
 wxDEFINE_EVENT( FILTERED_ITEM_SELECTED, wxCommandEvent );
 
 #if defined( __WXOSX_MAC__ )
-    #define POPUP_PADDING 2
-    #define LIST_ITEM_PADDING 2
-    #define LIST_PADDING 7
+#define POPUP_PADDING 2
+#define LIST_ITEM_PADDING 2
+#define LIST_PADDING 7
 #elif defined( __WXMSW__ )
-    #define POPUP_PADDING 0
-    #define LIST_ITEM_PADDING 2
-    #define LIST_PADDING 5
+#define POPUP_PADDING 0
+#define LIST_ITEM_PADDING 2
+#define LIST_PADDING 5
 #else
-    #define POPUP_PADDING 0
-    #define LIST_ITEM_PADDING 6
-    #define LIST_PADDING 5
+#define POPUP_PADDING 0
+#define LIST_ITEM_PADDING 6
+#define LIST_PADDING 5
 #endif
 
 
@@ -78,7 +78,7 @@ void FILTER_COMBOPOPUP_LISTBOX::OnDrawItem( wxDC& aDC, const wxRect& aRect, size
             font.SetWeight( wxFONTWEIGHT_BOLD );
     }
 
-    aDC.SetFont(font);
+    aDC.SetFont( font );
 
     if( IsSelected( aItem ) )
     {
@@ -90,7 +90,7 @@ void FILTER_COMBOPOPUP_LISTBOX::OnDrawItem( wxDC& aDC, const wxRect& aRect, size
     }
 
     // Draw the text inside the item bounds
-    aDC.DrawText( item, aRect.x + 2, aRect.y + 2);
+    aDC.DrawText( item, aRect.x + 2, aRect.y + 2 );
 }
 
 
@@ -118,7 +118,7 @@ void FILTER_COMBOPOPUP_LISTBOX::OnDrawBackground( wxDC& aDC, const wxRect& aRect
 }
 
 
-int FILTER_COMBOPOPUP_LISTBOX::HitTest(const wxPoint& aPoint) const
+int FILTER_COMBOPOPUP_LISTBOX::HitTest( const wxPoint& aPoint ) const
 {
     for( size_t ii = 0; ii < m_choices.size(); ++ii )
     {
@@ -138,11 +138,10 @@ FILTER_COMBOPOPUP::FILTER_COMBOPOPUP() :
         m_maxPopupHeight( 1000 ),
         m_focusHandler( nullptr )
 {
-    m_displayStyleCallback =
-            []( const wxString& aItem [[maybe_unused]] ) -> int
-            {
-                return 0;
-            };
+    m_displayStyleCallback = []( const wxString& aItem [[maybe_unused]] ) -> int
+    {
+        return 0;
+    };
 }
 
 
@@ -156,8 +155,8 @@ bool FILTER_COMBOPOPUP::Create( wxWindow* aParent )
     wxStaticText* filterLabel = new wxStaticText( this, wxID_ANY, _( "Filter:" ) );
     mainSizer->Add( filterLabel, 0, wxEXPAND, 0 );
 
-    m_filterCtrl = new wxTextCtrl( this, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize,
-                                   wxTE_PROCESS_ENTER );
+    m_filterCtrl =
+            new wxTextCtrl( this, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxTE_PROCESS_ENTER );
     m_filterValidator = new wxTextValidator( wxFILTER_EXCLUDE_CHAR_LIST );
     m_filterValidator->SetCharExcludes( " " );
     m_filterCtrl->SetValidator( *m_filterValidator );
@@ -324,7 +323,7 @@ wxString FILTER_COMBOPOPUP::getFilterValue() const
 
 wxSize FILTER_COMBOPOPUP::updateSize()
 {
-    int listTop    = m_listBox->GetRect().y;
+    int listTop = m_listBox->GetRect().y;
     int itemHeight = KIUI::GetTextSize( wxT( "Xy" ), this ).y + LIST_ITEM_PADDING;
     int listHeight = ( (int) m_listBox->GetCount() * itemHeight ) + ( LIST_PADDING * 3 );
 
@@ -342,8 +341,8 @@ wxSize FILTER_COMBOPOPUP::updateSize()
     wxSize listSize( listWidth, listHeight );
     wxSize popupSize( listWidth, listTop + listHeight );
 
-    SetSize( popupSize );               // us
-    GetParent()->SetSize( popupSize );  // the window that wxComboCtrl put us in
+    SetSize( popupSize );              // us
+    GetParent()->SetSize( popupSize ); // the window that wxComboCtrl put us in
 
     m_listBox->SetMinSize( listSize );
     m_listBox->SetSize( listSize );
@@ -362,7 +361,7 @@ void FILTER_COMBOPOPUP::onIdle( wxIdleEvent& aEvent [[maybe_unused]] )
 
     // Generate synthetic (but reliable) MouseMoved events
     static wxPoint lastPos;
-    wxPoint screenPos = KIPLATFORM::UI::GetMousePosition();
+    wxPoint        screenPos = KIPLATFORM::UI::GetMousePosition();
 
     if( screenPos != lastPos )
     {
@@ -434,25 +433,20 @@ void FILTER_COMBOPOPUP::onKeyDown( wxKeyEvent& aEvent )
     case WXK_TAB:
         Dismiss();
 
-        m_parent->NavigateIn( ( aEvent.ShiftDown() ? 0 : wxNavigationKeyEvent::IsForward ) |
-                                ( aEvent.ControlDown() ? wxNavigationKeyEvent::WinChange : 0 ) );
+        m_parent->NavigateIn( ( aEvent.ShiftDown() ? 0 : wxNavigationKeyEvent::IsForward )
+                              | ( aEvent.ControlDown() ? wxNavigationKeyEvent::WinChange : 0 ) );
         break;
 
-    case WXK_ESCAPE:
-        Dismiss();
-        break;
+    case WXK_ESCAPE: Dismiss(); break;
 
     case WXK_RETURN:
-    case WXK_NUMPAD_ENTER:
-        Accept();
-        break;
+    case WXK_NUMPAD_ENTER: Accept(); break;
 
     // Arrows go to the list box
     case WXK_DOWN:
     case WXK_NUMPAD_DOWN:
         doSetFocus( m_listBox );
-        m_listBox->SetSelection( std::min( m_listBox->GetSelection() + 1,
-                                           (int) m_listBox->GetCount() - 1 ) );
+        m_listBox->SetSelection( std::min( m_listBox->GetSelection() + 1, (int) m_listBox->GetCount() - 1 ) );
         break;
 
     case WXK_UP:
@@ -550,9 +544,9 @@ void FILTER_COMBOPOPUP::doSetFocus( wxWindow* aWindow [[maybe_unused]] )
 }
 
 
-FILTER_COMBOBOX::FILTER_COMBOBOX( wxWindow *parent, wxWindowID id, const wxPoint &pos,
-                                  const wxSize &size, long style ) :
-        wxComboCtrl( parent, id, wxEmptyString, pos, size, style|wxTE_PROCESS_ENTER ),
+FILTER_COMBOBOX::FILTER_COMBOBOX( wxWindow* parent, wxWindowID id, const wxPoint& pos, const wxSize& size,
+                                  long style ) :
+        wxComboCtrl( parent, id, wxEmptyString, pos, size, style | wxTE_PROCESS_ENTER ),
         m_filterPopup( nullptr )
 {
     UseAltPopupWindow();
@@ -564,13 +558,12 @@ FILTER_COMBOBOX::FILTER_COMBOBOX( wxWindow *parent, wxWindowID id, const wxPoint
         SetBackgroundColour( wxSystemSettings::GetColour( wxSYS_COLOUR_WINDOW ) );
     else
 #endif
-    SetBackgroundColour( wxSystemSettings::GetColour( wxSYS_COLOUR_LISTBOX ) );
+        SetBackgroundColour( wxSystemSettings::GetColour( wxSYS_COLOUR_LISTBOX ) );
 }
 
 
-FILTER_COMBOBOX::FILTER_COMBOBOX( wxWindow* parent, wxWindowID id, const wxString& value,
-                                  const wxPoint& pos, const wxSize& size,
-                                  int count, wxString strings[], long style ) :
+FILTER_COMBOBOX::FILTER_COMBOBOX( wxWindow* parent, wxWindowID id, const wxString& value, const wxPoint& pos,
+                                  const wxSize& size, int count, wxString strings[], long style ) :
         FILTER_COMBOBOX( parent, id, pos, size, style )
 {
     // These arguments are just to match wxFormBuilder's expected API; they are not supported
@@ -629,16 +622,14 @@ void FILTER_COMBOBOX::onKeyDown( wxKeyEvent& aEvt )
         wxPostEvent( m_parent, wxCommandEvent( wxEVT_COMMAND_BUTTON_CLICKED, wxID_OK ) );
     }
     // Return, arrow-down and space-bar all open popup
-    else if( key == WXK_RETURN || key == WXK_NUMPAD_ENTER || key == WXK_DOWN
-             || key == WXK_NUMPAD_DOWN || key == WXK_SPACE )
+    else if( key == WXK_RETURN || key == WXK_NUMPAD_ENTER || key == WXK_DOWN || key == WXK_NUMPAD_DOWN
+             || key == WXK_SPACE )
     {
         Popup();
     }
     // Non-control characters go to filterbox in popup for read-only controls
-    else if( key > WXK_SPACE
-                && key < WXK_START && ( GetWindowStyleFlag() & wxCB_READONLY )
-                && !aEvt.ControlDown()
-                && !aEvt.CmdDown() )
+    else if( key > WXK_SPACE && key < WXK_START && ( GetWindowStyleFlag() & wxCB_READONLY ) && !aEvt.ControlDown()
+             && !aEvt.CmdDown() )
     {
         Popup();
         m_filterPopup->OnStartingKey( aEvt );

@@ -39,9 +39,8 @@ public:
 
     ~JSON_SCHEMA_VALIDATOR() = default;
 
-    nlohmann::json Validate( const nlohmann::json& aJson,
-                             nlohmann::json_schema::error_handler& aErrorHandler,
-                             const nlohmann::json_uri& aInitialUri = nlohmann::json_uri("#") ) const;
+    nlohmann::json Validate( const nlohmann::json& aJson, nlohmann::json_schema::error_handler& aErrorHandler,
+                             const nlohmann::json_uri& aInitialUri = nlohmann::json_uri( "#" ) ) const;
 
 private:
     void setRootSchema( const nlohmann::json& aSchema );

@@ -52,7 +52,7 @@ class ALTIUM_COMPOUND_FILE;
  */
 
 static std::vector<LIB_SYMBOL*> nullsym;
-static std::vector<int> nullint;
+static std::vector<int>         nullint;
 
 struct HARNESS
 {
@@ -95,12 +95,10 @@ public:
 
     int GetModifyHash() const override;
 
-    SCH_SHEET* LoadSchematicFile( const wxString& aFileName, SCHEMATIC* aSchematic,
-                                  SCH_SHEET*             aAppendToMe = nullptr,
+    SCH_SHEET* LoadSchematicFile( const wxString& aFileName, SCHEMATIC* aSchematic, SCH_SHEET* aAppendToMe = nullptr,
                                   const std::map<std::string, UTF8>* aProperties = nullptr ) override;
 
-    SCH_SHEET* LoadSchematicProject( SCHEMATIC*                         aSchematic,
-                                     const std::map<std::string, UTF8>* aProperties );
+    SCH_SHEET* LoadSchematicProject( SCHEMATIC* aSchematic, const std::map<std::string, UTF8>* aProperties );
 
     // unimplemented functions. Will trigger a not_implemented IO error.
 
@@ -114,16 +112,13 @@ public:
                             const std::map<std::string, UTF8>* aProperties = nullptr ) override;
 
 
-    void EnumerateSymbolLib( wxArrayString&         aSymbolNameList,
-                             const wxString&        aLibraryPath,
+    void EnumerateSymbolLib( wxArrayString& aSymbolNameList, const wxString& aLibraryPath,
                              const std::map<std::string, UTF8>* aProperties = nullptr ) override;
 
-    void EnumerateSymbolLib( std::vector<LIB_SYMBOL*>& aSymbolList,
-                             const wxString&           aLibraryPath,
-                             const std::map<std::string, UTF8>*    aProperties = nullptr ) override;
+    void EnumerateSymbolLib( std::vector<LIB_SYMBOL*>& aSymbolList, const wxString& aLibraryPath,
+                             const std::map<std::string, UTF8>* aProperties = nullptr ) override;
 
-    LIB_SYMBOL* LoadSymbol( const wxString&        aLibraryPath,
-                            const wxString&        aAliasName,
+    LIB_SYMBOL* LoadSymbol( const wxString& aLibraryPath, const wxString& aAliasName,
                             const std::map<std::string, UTF8>* aProperties = nullptr ) override;
 
     /**
@@ -178,18 +173,17 @@ public:
 
     void ParseASCIISchematic( const wxString& aFileName );
 
-    void ParseRecord( int index, std::map<wxString, wxString>& properties,
-                      const wxString& aSectionName );
+    void ParseRecord( int index, std::map<wxString, wxString>& properties, const wxString& aSectionName );
 
 private:
     SCH_SCREEN* getCurrentScreen();
-    SCH_SHEET* getCurrentSheet();
+    SCH_SHEET*  getCurrentSheet();
 
-    bool ShouldPutItemOnSheet( int aOwnerindex );
+    bool                     ShouldPutItemOnSheet( int aOwnerindex );
     const ASCH_STORAGE_FILE* GetFileFromStorage( const wxString& aFilename ) const;
-    void CreateAliases();
-    void PostProcessBusLabels();
-    void EnsureSheetSymbolNames();
+    void                     CreateAliases();
+    void                     PostProcessBusLabels();
+    void                     EnsureSheetSymbolNames();
 
     /**
      * Add the junctions Altium draws without storing them.
@@ -202,7 +196,7 @@ private:
     void AddAutomaticJunctions();
 
     wxFileName ResolveSheetFileName( const wxString& aParentPath, const wxString& aSheetFileName ) const;
-    void NormalizeRepeatedSheetInstances();
+    void       NormalizeRepeatedSheetInstances();
 
     /**
      * Give every symbol an instance, with its reference, on each sheet path of the loaded hierarchy.
@@ -302,29 +296,31 @@ private:
 
     void ParseComponent( int aIndex, const std::map<wxString, wxString>& aProperties );
     void ParseTemplate( int aIndex, const std::map<wxString, wxString>& aProperties );
-    void ParsePin( const std::map<wxString, wxString>& aProperties, std::vector<LIB_SYMBOL*>& aSymbol = nullsym);
+    void ParsePin( const std::map<wxString, wxString>& aProperties, std::vector<LIB_SYMBOL*>& aSymbol = nullsym );
     void ParseLabel( const std::map<wxString, wxString>& aProperties, std::vector<LIB_SYMBOL*>& aSymbol = nullsym,
                      std::vector<int>& aFontSize = nullint );
     void ParseTextFrame( const std::map<wxString, wxString>& aProperties, std::vector<LIB_SYMBOL*>& aSymbol = nullsym,
                          std::vector<int>& aFontSize = nullint );
     void ParseNote( const std::map<wxString, wxString>& aProperties );
-    void ParseBezier( const std::map<wxString, wxString>& aProperties, std::vector<LIB_SYMBOL*>& aSymbol  = nullsym);
-    void ParsePolyline( const std::map<wxString, wxString>& aProperties, std::vector<LIB_SYMBOL*>& aSymbol  = nullsym);
-    void ParsePolygon( const std::map<wxString, wxString>& aProperties, std::vector<LIB_SYMBOL*>& aSymbol  = nullsym);
-    void ParseRoundRectangle( const std::map<wxString, wxString>& aProperties, std::vector<LIB_SYMBOL*>& aSymbol  = nullsym);
-    void ParseArc( const std::map<wxString, wxString>& aProperties, std::vector<LIB_SYMBOL*>& aSymbol  = nullsym);
-    void ParseEllipticalArc( const std::map<wxString, wxString>& aProperties, std::vector<LIB_SYMBOL*>& aSymbol  = nullsym);
-    void ParseEllipse( const std::map<wxString, wxString>& aProperties, std::vector<LIB_SYMBOL*>& aSymbol  = nullsym);
-    void ParseCircle( const std::map<wxString, wxString>& aProperties, std::vector<LIB_SYMBOL*>& aSymbol  = nullsym);
-    void ParseLine( const std::map<wxString, wxString>& aProperties, std::vector<LIB_SYMBOL*>& aSymbol  = nullsym);
+    void ParseBezier( const std::map<wxString, wxString>& aProperties, std::vector<LIB_SYMBOL*>& aSymbol = nullsym );
+    void ParsePolyline( const std::map<wxString, wxString>& aProperties, std::vector<LIB_SYMBOL*>& aSymbol = nullsym );
+    void ParsePolygon( const std::map<wxString, wxString>& aProperties, std::vector<LIB_SYMBOL*>& aSymbol = nullsym );
+    void ParseRoundRectangle( const std::map<wxString, wxString>& aProperties,
+                              std::vector<LIB_SYMBOL*>&           aSymbol = nullsym );
+    void ParseArc( const std::map<wxString, wxString>& aProperties, std::vector<LIB_SYMBOL*>& aSymbol = nullsym );
+    void ParseEllipticalArc( const std::map<wxString, wxString>& aProperties,
+                             std::vector<LIB_SYMBOL*>&           aSymbol = nullsym );
+    void ParseEllipse( const std::map<wxString, wxString>& aProperties, std::vector<LIB_SYMBOL*>& aSymbol = nullsym );
+    void ParseCircle( const std::map<wxString, wxString>& aProperties, std::vector<LIB_SYMBOL*>& aSymbol = nullsym );
+    void ParseLine( const std::map<wxString, wxString>& aProperties, std::vector<LIB_SYMBOL*>& aSymbol = nullsym );
     void ParseSignalHarness( const std::map<wxString, wxString>& aProperties );
     void ParseHarnessConnector( int aIndex, const std::map<wxString, wxString>& aProperties );
     void ParseHarnessEntry( const std::map<wxString, wxString>& aProperties );
     void ParseHarnessType( const std::map<wxString, wxString>& aProperties );
     void ParseHarnessPort( const ASCH_PORT& aElem );
-    void ParseHyperlink( const std::map<wxString, wxString>& aProperties, std::vector<LIB_SYMBOL*>& aSymbol  = nullsym);
-    void ParsePieChart( const std::map<wxString, wxString>& aProperties, std::vector<LIB_SYMBOL*>& aSymbol  = nullsym);
-    void ParseRectangle( const std::map<wxString, wxString>& aProperties, std::vector<LIB_SYMBOL*>& aSymbol  = nullsym);
+    void ParseHyperlink( const std::map<wxString, wxString>& aProperties, std::vector<LIB_SYMBOL*>& aSymbol = nullsym );
+    void ParsePieChart( const std::map<wxString, wxString>& aProperties, std::vector<LIB_SYMBOL*>& aSymbol = nullsym );
+    void ParseRectangle( const std::map<wxString, wxString>& aProperties, std::vector<LIB_SYMBOL*>& aSymbol = nullsym );
     void ParseSheetSymbol( int aIndex, const std::map<wxString, wxString>& aProperties );
     void ParseSheetEntry( const std::map<wxString, wxString>& aProperties );
     void ParsePowerPort( const std::map<wxString, wxString>& aProperties );
@@ -340,7 +336,8 @@ private:
     void ParseSheetName( const std::map<wxString, wxString>& aProperties );
     void ParseFileName( const std::map<wxString, wxString>& aProperties );
     void ParseDesignator( const std::map<wxString, wxString>& aProperties );
-    void ParseLibDesignator( const std::map<wxString, wxString>& aProperties, std::vector<LIB_SYMBOL*>& aSymbols  = nullsym, std::vector<int>& aFontSize = nullint );
+    void ParseLibDesignator( const std::map<wxString, wxString>& aProperties,
+                             std::vector<LIB_SYMBOL*>& aSymbols = nullsym, std::vector<int>& aFontSize = nullint );
     void ParseBusEntry( const std::map<wxString, wxString>& aProperties );
     void ParseParameter( const std::map<wxString, wxString>& aProperties );
 
@@ -393,9 +390,11 @@ private:
      * drawing sheet's special strings name.
      */
     void FillTitleBlocks( const std::map<wxString, wxString>& aProjectParameters );
-    void ParseLibParameter( const std::map<wxString, wxString>& aProperties, std::vector<LIB_SYMBOL*>& aSymbol  = nullsym, std::vector<int>& aFontSize = nullint );
+    void ParseLibParameter( const std::map<wxString, wxString>& aProperties,
+                            std::vector<LIB_SYMBOL*>& aSymbol = nullsym, std::vector<int>& aFontSize = nullint );
     void ParseImplementationList( int aIndex, const std::map<wxString, wxString>& aProperties );
-    void ParseImplementation( const std::map<wxString, wxString>& aProperties, std::vector<LIB_SYMBOL*>& aSymbol  = nullsym );
+    void ParseImplementation( const std::map<wxString, wxString>& aProperties,
+                              std::vector<LIB_SYMBOL*>&           aSymbol = nullsym );
 
     void ParseLibHeader( const ALTIUM_COMPOUND_FILE& aAltiumSchFile, std::vector<int>& aFontSizes );
     CASE_INSENSITIVE_MAP<LIB_SYMBOL*> ParseLibFile( const ALTIUM_COMPOUND_FILE& aAltiumSchFile );
@@ -417,7 +416,7 @@ private:
     void writeLibraryCache( const wxString& aLibraryPath, const wxString& aFileName );
 
     void doEnumerateSymbolLib( const wxString& aLibraryPath, const std::map<std::string, UTF8>* aProperties,
-                               std::function<void(const wxString&, LIB_SYMBOL*)> aInserter );
+                               std::function<void( const wxString&, LIB_SYMBOL* )> aInserter );
 
     void fixupSymbolPinNameNumbers( SYMBOL* aSymbol );
 
@@ -425,7 +424,7 @@ private:
     int pinTextSize() const;
 
     // Symbol caching
-    void ensureLoadedLibrary( const wxString& aLibraryPath, const std::map<std::string, UTF8>* aProperties );
+    void      ensureLoadedLibrary( const wxString& aLibraryPath, const std::map<std::string, UTF8>* aProperties );
     long long getLibraryTimestamp( const wxString& aLibraryPath ) const;
 
     static bool isBinaryFile( const wxString& aFileName );
@@ -433,22 +432,22 @@ private:
     static bool checkFileHeader( const wxString& aFileName );
 
 private:
-    wxString       m_rootFilepath;      // The file path of the root sheet being imported
-    SCH_SHEET*     m_rootSheet;         // The root sheet of the schematic being loaded..
-    SCH_SHEET_PATH m_sheetPath;
-    std::set<wxString> m_unsetSheetParams;   // Sheet parameters Altium leaves as "*"
-    SCHEMATIC*     m_schematic;         // Passed to Load(), the schematic object being loaded
-    wxString       m_libName;           // Library name to save symbols
-    bool           m_isIntLib;          // Flag to indicate Integrated Library
-    bool           m_hasPortsOrSheetEntries; // Any port or sheet entry in the sheets imported
+    wxString           m_rootFilepath; // The file path of the root sheet being imported
+    SCH_SHEET*         m_rootSheet;    // The root sheet of the schematic being loaded..
+    SCH_SHEET_PATH     m_sheetPath;
+    std::set<wxString> m_unsetSheetParams;       // Sheet parameters Altium leaves as "*"
+    SCHEMATIC*         m_schematic;              // Passed to Load(), the schematic object being loaded
+    wxString           m_libName;                // Library name to save symbols
+    bool               m_isIntLib;               // Flag to indicate Integrated Library
+    bool               m_hasPortsOrSheetEntries; // Any port or sheet entry in the sheets imported
 
-    std::unique_ptr<TITLE_BLOCK>       m_currentTitleBlock;   // Will be assigned at the end of parsing
-                                                              //   a sheet
+    std::unique_ptr<TITLE_BLOCK> m_currentTitleBlock; // Will be assigned at the end of parsing
+                                                      //   a sheet
 
-    VECTOR2I                           m_sheetOffset;
-    std::unique_ptr<ASCH_SHEET>        m_altiumSheet;
-    std::map<int, SCH_SYMBOL*>         m_symbols;
-    std::map<int, SCH_SHEET*>          m_sheets;
+    VECTOR2I                    m_sheetOffset;
+    std::unique_ptr<ASCH_SHEET> m_altiumSheet;
+    std::map<int, SCH_SYMBOL*>  m_symbols;
+    std::map<int, SCH_SHEET*>   m_sheets;
     /// A parameter set's flag, and the circle and "i" drawn beside it to look like Altium's
     struct PARAMETER_SET_ITEMS
     {
@@ -459,20 +458,20 @@ private:
     /// How many net labels use each font (face, bold, italic), for the label offset
     std::map<std::tuple<wxString, bool, bool>, int> m_netLabelFonts;
 
-    std::map<int, PARAMETER_SET_ITEMS>  m_parameterSets;          // the current sheet's, by record index
-    std::set<wxString>                  m_parameterSetNetClasses; // net classes they name
-    std::map<int, LIB_SYMBOL*>         m_libSymbols;        // every symbol has its unique lib_symbol
+    std::map<int, PARAMETER_SET_ITEMS> m_parameterSets;          // the current sheet's, by record index
+    std::set<wxString>                 m_parameterSetNetClasses; // net classes they name
+    std::map<int, LIB_SYMBOL*>         m_libSymbols;             // every symbol has its unique lib_symbol
 
-    std::map<wxString, LIB_SYMBOL*>    m_powerSymbols;
-    std::vector<ASCH_STORAGE_FILE>     m_altiumStorage;
-    std::vector<ASCH_ADDITIONAL_FILE>  m_altiumAdditional;
+    std::map<wxString, LIB_SYMBOL*>   m_powerSymbols;
+    std::vector<ASCH_STORAGE_FILE>    m_altiumStorage;
+    std::vector<ASCH_ADDITIONAL_FILE> m_altiumAdditional;
 
-    std::map<int, ASCH_SYMBOL>         m_altiumComponents;
-    std::map<int, ASCH_TEMPLATE>       m_altiumTemplates;
+    std::map<int, ASCH_SYMBOL>   m_altiumComponents;
+    std::map<int, ASCH_TEMPLATE> m_altiumTemplates;
 
     /// The drawing sheet of the sheet being parsed: its border, zones and template
-    std::unique_ptr<DS_DATA_MODEL>     m_drawingSheet;
-    wxString                           m_drawingSheetTemplate;   // its template's file name
+    std::unique_ptr<DS_DATA_MODEL> m_drawingSheet;
+    wxString                       m_drawingSheetTemplate; // its template's file name
 
     /// A drawing sheet as written, the name it is embedded under and how many sheets use it
     struct DRAWING_SHEET_USE
@@ -482,22 +481,22 @@ private:
         int      order = 0;
     };
 
-    std::map<wxString, DRAWING_SHEET_USE> m_drawingSheets;   // by content
+    std::map<wxString, DRAWING_SHEET_USE> m_drawingSheets; // by content
 
     /// Each sheet's own parameters, by upper-case name, for its title block
     std::map<SCH_SCREEN*, std::map<wxString, wxString>> m_sheetParameters;
-    std::map<int, int>                 m_altiumImplementationList;
-    std::vector<ASCH_PORT>             m_altiumPortsCurrentSheet; // we require all connections first
+    std::map<int, int>                                  m_altiumImplementationList;
+    std::vector<ASCH_PORT>                              m_altiumPortsCurrentSheet; // we require all connections first
 
     // parse harness ports after "FileHeader" was parsed, in 2nd run.
-    std::vector<ASCH_PORT>             m_altiumHarnessPortsCurrentSheet;
-    std::map<int, HARNESS>             m_altiumHarnesses;
+    std::vector<ASCH_PORT> m_altiumHarnessPortsCurrentSheet;
+    std::map<int, HARNESS> m_altiumHarnesses;
 
     // Add offset to all harness ownerIndex'es after parsing FileHeader.
     int m_harnessOwnerIndexOffset;
     int m_harnessEntryParent; // used to identify harness connector for harness entry element
 
-    std::map<wxString, long long> m_timestamps;
+    std::map<wxString, long long>                         m_timestamps;
     std::map<wxString, CASE_INSENSITIVE_MAP<LIB_SYMBOL*>> m_libCache;
 
     // List of available fonts with font name and font size in pt
@@ -523,7 +522,7 @@ private:
     std::map<wxString, bool> m_foreignSymbolLibs;
 
     // Cache the error messages to avoid duplicate messages
-    std::unordered_map<wxString, SEVERITY > m_errorMessages;
+    std::unordered_map<wxString, SEVERITY> m_errorMessages;
 
     // Canonical parse-stack paths, ref-counted so a multi-page block holds all sibling members at
     // once. Breaks cyclic OrCad sheet references. See PARSE_FILE_GUARD.

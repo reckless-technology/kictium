@@ -74,24 +74,24 @@ long helperStringToLong( std::string aString )
 // CONTENT TO NUMBER ACTIONS:
 // Take the current content string, convert it to a long and store it in StateVariable
 //
-#define DEFINE_CONTENT_TO_NUMBER_ACTION( Rule, StateVariable )                                   \
-template <>                                                                                      \
-struct CADSTAR_LIB_PARSER_ACTION<Rule>                                                           \
-{                                                                                                \
-    template <typename ActionInput>                                                              \
-    static void apply( const ActionInput& in [[maybe_unused]], CADSTAR_LIB_PARSER_STATE& s )                      \
-    {                                                                                            \
-        assert( s.m_CurrentString == "" && s.m_CurrentAttrName == "" );                          \
-        s.StateVariable = helperStringToLong( in.string() );                                     \
-    }                                                                                            \
-}
+#define DEFINE_CONTENT_TO_NUMBER_ACTION( Rule, StateVariable )                                                         \
+    template <>                                                                                                        \
+    struct CADSTAR_LIB_PARSER_ACTION<Rule>                                                                             \
+    {                                                                                                                  \
+        template <typename ActionInput>                                                                                \
+        static void apply( const ActionInput& in [[maybe_unused]], CADSTAR_LIB_PARSER_STATE& s )                       \
+        {                                                                                                              \
+            assert( s.m_CurrentString == "" && s.m_CurrentAttrName == "" );                                            \
+            s.StateVariable = helperStringToLong( in.string() );                                                       \
+        }                                                                                                              \
+    }
 
 DEFINE_CONTENT_TO_NUMBER_ACTION( CURRENT_FORMAT_NUMBER, m_ParsedModel.m_FormatNumber );
-DEFINE_CONTENT_TO_NUMBER_ACTION( PINNUM,                m_CurrentLong );
-DEFINE_CONTENT_TO_NUMBER_ACTION( MAX_PIN_COUNT,         m_CurrentPart.m_MaxPinCount );
-DEFINE_CONTENT_TO_NUMBER_ACTION( PIN_IDENTIFIER,        m_CurrentPin.m_Identifier );
-DEFINE_CONTENT_TO_NUMBER_ACTION( PIN_LOADING,           m_CurrentPin.m_Loading );
-DEFINE_CONTENT_TO_NUMBER_ACTION( HIERARCHY_NODE_INDEX,  m_CurrentLong );
+DEFINE_CONTENT_TO_NUMBER_ACTION( PINNUM, m_CurrentLong );
+DEFINE_CONTENT_TO_NUMBER_ACTION( MAX_PIN_COUNT, m_CurrentPart.m_MaxPinCount );
+DEFINE_CONTENT_TO_NUMBER_ACTION( PIN_IDENTIFIER, m_CurrentPin.m_Identifier );
+DEFINE_CONTENT_TO_NUMBER_ACTION( PIN_LOADING, m_CurrentPin.m_Loading );
+DEFINE_CONTENT_TO_NUMBER_ACTION( HIERARCHY_NODE_INDEX, m_CurrentLong );
 
 
 // unfortunately the one below needs to be defined separately
@@ -111,17 +111,17 @@ struct CADSTAR_LIB_PARSER_ACTION<EQUIVALENT_PIN>
 // CONTENT TO CURRENT STRING ACTIONS:
 // Take the current content string, store it in the state current string
 //
-#define DEFINE_CONTENT_TO_STRING_ACTION( Rule )                                                  \
-template <>                                                                                      \
-struct CADSTAR_LIB_PARSER_ACTION<Rule>                                                           \
-{                                                                                                \
-    template <typename ActionInput>                                                              \
-    static void apply( const ActionInput& in [[maybe_unused]], CADSTAR_LIB_PARSER_STATE& s )                      \
-    {                                                                                            \
-        assert( s.m_CurrentString == "" && s.m_CurrentAttrName == "" );                          \
-        s.m_CurrentString = in.string();                                                         \
-    }                                                                                            \
-}
+#define DEFINE_CONTENT_TO_STRING_ACTION( Rule )                                                                        \
+    template <>                                                                                                        \
+    struct CADSTAR_LIB_PARSER_ACTION<Rule>                                                                             \
+    {                                                                                                                  \
+        template <typename ActionInput>                                                                                \
+        static void apply( const ActionInput& in [[maybe_unused]], CADSTAR_LIB_PARSER_STATE& s )                       \
+        {                                                                                                              \
+            assert( s.m_CurrentString == "" && s.m_CurrentAttrName == "" );                                            \
+            s.m_CurrentString = in.string();                                                                           \
+        }                                                                                                              \
+    }
 
 DEFINE_CONTENT_TO_STRING_ACTION( PINNAME );
 
@@ -129,39 +129,39 @@ DEFINE_CONTENT_TO_STRING_ACTION( PINNAME );
 // STRING REPLACEMENT ACTIONS:
 // Take the current string in the parser state and store it in StateVariable
 //
-#define DEFINE_STRING_ACTION( Rule, StateVariable )                                              \
-template <>                                                                                      \
-struct CADSTAR_LIB_PARSER_ACTION<Rule>                                                           \
-{                                                                                                \
-    /* @todo : convert to use apply0 to improve performance( once fully tested ) */              \
-    template <typename ActionInput>                                                              \
-    static void apply( const ActionInput& in [[maybe_unused]], CADSTAR_LIB_PARSER_STATE& s )                      \
-    {                                                                                            \
-        assert( in.string().size() >= s.m_CurrentString.size() );                                \
-        s.StateVariable = s.m_CurrentString;                                                     \
-        s.m_CurrentString = "";                                                                  \
-    }                                                                                            \
-}                                                                                                \
+#define DEFINE_STRING_ACTION( Rule, StateVariable )                                                                    \
+    template <>                                                                                                        \
+    struct CADSTAR_LIB_PARSER_ACTION<Rule>                                                                             \
+    {                                                                                                                  \
+        /* @todo : convert to use apply0 to improve performance( once fully tested ) */                                \
+        template <typename ActionInput>                                                                                \
+        static void apply( const ActionInput& in [[maybe_unused]], CADSTAR_LIB_PARSER_STATE& s )                       \
+        {                                                                                                              \
+            assert( in.string().size() >= s.m_CurrentString.size() );                                                  \
+            s.StateVariable = s.m_CurrentString;                                                                       \
+            s.m_CurrentString = "";                                                                                    \
+        }                                                                                                              \
+    }
 
-DEFINE_STRING_ACTION( PART_NAME,                m_CurrentPart.m_Name );
-DEFINE_STRING_ACTION( PART_VERSION,             m_CurrentPart.m_Version );
-DEFINE_STRING_ACTION( PART_NUMBER,              m_CurrentPart.m_Number );
-DEFINE_STRING_ACTION( PART_DESCRIPTION,         m_CurrentPart.m_Description );
-DEFINE_STRING_ACTION( PCB_COMPONENT,            m_CurrentPart.m_Pcb_component );
-DEFINE_STRING_ACTION( PCB_ALTERNATE,            m_CurrentPart.m_Pcb_alternate );
-DEFINE_STRING_ACTION( VALUE,                    m_CurrentPart.m_Value );
-DEFINE_STRING_ACTION( DEFINITION_NAME,          m_CurrentPart.m_PartDefinitionName );
-DEFINE_STRING_ACTION( STEM,                     m_CurrentPart.m_ComponentStem );
-DEFINE_STRING_ACTION( SYM_ELEMENT_NAME,         m_CurrentSwapGroup.m_Name );
+DEFINE_STRING_ACTION( PART_NAME, m_CurrentPart.m_Name );
+DEFINE_STRING_ACTION( PART_VERSION, m_CurrentPart.m_Version );
+DEFINE_STRING_ACTION( PART_NUMBER, m_CurrentPart.m_Number );
+DEFINE_STRING_ACTION( PART_DESCRIPTION, m_CurrentPart.m_Description );
+DEFINE_STRING_ACTION( PCB_COMPONENT, m_CurrentPart.m_Pcb_component );
+DEFINE_STRING_ACTION( PCB_ALTERNATE, m_CurrentPart.m_Pcb_alternate );
+DEFINE_STRING_ACTION( VALUE, m_CurrentPart.m_Value );
+DEFINE_STRING_ACTION( DEFINITION_NAME, m_CurrentPart.m_PartDefinitionName );
+DEFINE_STRING_ACTION( STEM, m_CurrentPart.m_ComponentStem );
+DEFINE_STRING_ACTION( SYM_ELEMENT_NAME, m_CurrentSwapGroup.m_Name );
 DEFINE_STRING_ACTION( USER_PART_ATTRIBUTE_NAME, m_CurrentAttrName );
-DEFINE_STRING_ACTION( ATTRIBUTE_NAME,           m_CurrentAttrName );
-DEFINE_STRING_ACTION( PIN_SIGNAL_NAME,          m_CurrentSignalName );
-DEFINE_STRING_ACTION( ACCEPTANCE_PART_NAME,     m_CurrentPart.m_AcceptancePartName );
-DEFINE_STRING_ACTION( ACCEPTANCE_TEXT,          m_CurrentPart.m_AcceptanceText );
-DEFINE_STRING_ACTION( SPICE_PART_NAME,          m_CurrentPart.m_SpicePartName );
-DEFINE_STRING_ACTION( SPICE_MODEL,              m_CurrentPart.m_SpiceModel );
-DEFINE_STRING_ACTION( SCH_NAME,                 m_CurrentSymbol.m_SymbolName );
-DEFINE_STRING_ACTION( SCH_ALTERNATE,            m_CurrentSymbol.m_SymbolAlternateName );
+DEFINE_STRING_ACTION( ATTRIBUTE_NAME, m_CurrentAttrName );
+DEFINE_STRING_ACTION( PIN_SIGNAL_NAME, m_CurrentSignalName );
+DEFINE_STRING_ACTION( ACCEPTANCE_PART_NAME, m_CurrentPart.m_AcceptancePartName );
+DEFINE_STRING_ACTION( ACCEPTANCE_TEXT, m_CurrentPart.m_AcceptanceText );
+DEFINE_STRING_ACTION( SPICE_PART_NAME, m_CurrentPart.m_SpicePartName );
+DEFINE_STRING_ACTION( SPICE_MODEL, m_CurrentPart.m_SpiceModel );
+DEFINE_STRING_ACTION( SCH_NAME, m_CurrentSymbol.m_SymbolName );
+DEFINE_STRING_ACTION( SCH_ALTERNATE, m_CurrentSymbol.m_SymbolAlternateName );
 
 
 // STRING SEGMENT action
@@ -189,8 +189,7 @@ struct CADSTAR_LIB_PARSER_ACTION<HIERARCHY_NODE_ENTRY>
     static void apply0( CADSTAR_LIB_PARSER_STATE& s )
     {
         assert( s.m_CurrentString == "" && s.m_CurrentAttrName == "" );
-        s.m_ParsedModel.m_HierarchyNodes.insert(
-                { s.m_CurrentNodeIdx, std::move( s.m_CurrentNode ) } );
+        s.m_ParsedModel.m_HierarchyNodes.insert( { s.m_CurrentNodeIdx, std::move( s.m_CurrentNode ) } );
         s.m_CurrentNode = CADSTAR_PART_NODE();
     }
 };
@@ -275,26 +274,24 @@ struct CADSTAR_LIB_PARSER_ACTION<READONLY>
 // Make sure that this rule is only matched once per part and throw a parse error
 // when this is not the case.
 //
-#define DECLARE_SINGLE_MATCH_RULE( Rule, ExtraCode )                                             \
-template <>                                                                                      \
-struct CADSTAR_LIB_PARSER_ACTION<Rule>                                                           \
-{                                                                                                \
-    template <typename ActionInput>                                                              \
-    static void apply( const ActionInput& in [[maybe_unused]], CADSTAR_LIB_PARSER_STATE& s )                      \
-    {                                                                                            \
-        assert( s.m_CurrentString == "" && s.m_CurrentAttrName == "" );                          \
-                                                                                                 \
-        if( s.m_CurrentElementsParsed.count( #Rule ) )                                           \
-        {                                                                                        \
-            throw parse_error( #Rule                                                             \
-                               " was already defined for this part!",                            \
-                    in );                                                                        \
-        }                                                                                        \
-                                                                                                 \
-        s.m_CurrentElementsParsed.insert( #Rule );                                               \
-        ExtraCode;                                                                               \
-    }                                                                                            \
-}                                                                                                \
+#define DECLARE_SINGLE_MATCH_RULE( Rule, ExtraCode )                                                                   \
+    template <>                                                                                                        \
+    struct CADSTAR_LIB_PARSER_ACTION<Rule>                                                                             \
+    {                                                                                                                  \
+        template <typename ActionInput>                                                                                \
+        static void apply( const ActionInput& in [[maybe_unused]], CADSTAR_LIB_PARSER_STATE& s )                       \
+        {                                                                                                              \
+            assert( s.m_CurrentString == "" && s.m_CurrentAttrName == "" );                                            \
+                                                                                                                       \
+            if( s.m_CurrentElementsParsed.count( #Rule ) )                                                             \
+            {                                                                                                          \
+                throw parse_error( #Rule " was already defined for this part!", in );                                  \
+            }                                                                                                          \
+                                                                                                                       \
+            s.m_CurrentElementsParsed.insert( #Rule );                                                                 \
+            ExtraCode;                                                                                                 \
+        }                                                                                                              \
+    }
 
 DECLARE_SINGLE_MATCH_RULE( PART_VALUE, );
 DECLARE_SINGLE_MATCH_RULE( DFN_LINE, );
@@ -339,21 +336,21 @@ struct CADSTAR_LIB_PARSER_ACTION<PINLABEL_ENTRY>
 // then clear m_CurrentPinEquivalenceGroup.
 // Note that m_CurrentPinEquivalenceGroup should have been parsed as part of EQUIVALENT_PIN action
 //
-#define DEFINE_PIN_GROUP_ACTION( Rule, StateVariable )                                           \
-template <>                                                                                      \
-struct CADSTAR_LIB_PARSER_ACTION<Rule>                                                           \
-{                                                                                                \
-    static void apply0( CADSTAR_LIB_PARSER_STATE& s )                                            \
-    {                                                                                            \
-        assert( s.m_CurrentString == "" && s.m_CurrentAttrName == "" );                          \
-        s.StateVariable.push_back( s.m_CurrentPinEquivalenceGroup );                             \
-        s.m_CurrentPinEquivalenceGroup.clear();                                                  \
-    }                                                                                            \
-}                                                                                                \
+#define DEFINE_PIN_GROUP_ACTION( Rule, StateVariable )                                                                 \
+    template <>                                                                                                        \
+    struct CADSTAR_LIB_PARSER_ACTION<Rule>                                                                             \
+    {                                                                                                                  \
+        static void apply0( CADSTAR_LIB_PARSER_STATE& s )                                                              \
+        {                                                                                                              \
+            assert( s.m_CurrentString == "" && s.m_CurrentAttrName == "" );                                            \
+            s.StateVariable.push_back( s.m_CurrentPinEquivalenceGroup );                                               \
+            s.m_CurrentPinEquivalenceGroup.clear();                                                                    \
+        }                                                                                                              \
+    }
 
 DEFINE_PIN_GROUP_ACTION( EQUIVALENT_PINS_GROUP, m_CurrentPart.m_PinEquivalences );
-DEFINE_PIN_GROUP_ACTION( INTERNAL_SWAP_GATE,    m_CurrentSwapGroup.m_Gates );
-DEFINE_PIN_GROUP_ACTION( EXTERNAL_SWAP_GATE,    m_CurrentSwapGroup.m_Gates );
+DEFINE_PIN_GROUP_ACTION( INTERNAL_SWAP_GATE, m_CurrentSwapGroup.m_Gates );
+DEFINE_PIN_GROUP_ACTION( EXTERNAL_SWAP_GATE, m_CurrentSwapGroup.m_Gates );
 
 
 //
@@ -361,17 +358,17 @@ DEFINE_PIN_GROUP_ACTION( EXTERNAL_SWAP_GATE,    m_CurrentSwapGroup.m_Gates );
 // Take the current m_CurrentSwapGroup in the parser state and store it in StateVariable
 // then reset m_CurrentSwapGroup.
 //
-#define DEFINE_SWAP_GROUP_ACTION( Rule, StateVariable )                                          \
-template <>                                                                                      \
-struct CADSTAR_LIB_PARSER_ACTION<Rule>                                                           \
-{                                                                                                \
-    static void apply0( CADSTAR_LIB_PARSER_STATE& s )                                            \
-    {                                                                                            \
-        assert( s.m_CurrentString == "" && s.m_CurrentAttrName == "" );                          \
-        s.StateVariable.push_back( s.m_CurrentSwapGroup );                                       \
-        s.m_CurrentSwapGroup = CADSTAR_SWAP_GROUP();                                             \
-    }                                                                                            \
-}                                                                                                \
+#define DEFINE_SWAP_GROUP_ACTION( Rule, StateVariable )                                                                \
+    template <>                                                                                                        \
+    struct CADSTAR_LIB_PARSER_ACTION<Rule>                                                                             \
+    {                                                                                                                  \
+        static void apply0( CADSTAR_LIB_PARSER_STATE& s )                                                              \
+        {                                                                                                              \
+            assert( s.m_CurrentString == "" && s.m_CurrentAttrName == "" );                                            \
+            s.StateVariable.push_back( s.m_CurrentSwapGroup );                                                         \
+            s.m_CurrentSwapGroup = CADSTAR_SWAP_GROUP();                                                               \
+        }                                                                                                              \
+    }
 
 DEFINE_SWAP_GROUP_ACTION( INTERNAL_SWAP_GROUP, m_CurrentPart.m_InternalSwapGroup );
 DEFINE_SWAP_GROUP_ACTION( EXTERNAL_SWAP_GROUP, m_CurrentPart.m_ExternalSwapGroup );
@@ -385,25 +382,21 @@ struct CADSTAR_LIB_PARSER_ACTION<USER_PART_ATTRIBUTE>
     {
         // The format allows user defined "part" attrbutes, but the ones listed here are in-built
         // with special meaning
-        static const std::set<std::string> reservedWordsStarLines = { "VALUE", "PNM", "PLB", "EQU",
-                                                                      "SYM",   "INT", "EXT", "DFN",
-                                                                      "NGS",   "NPV", "STM", "MXP",
-                                                                      "SPI",   "PAC" };
+        static const std::set<std::string> reservedWordsStarLines = {
+            "VALUE", "PNM", "PLB", "EQU", "SYM", "INT", "EXT", "DFN", "NGS", "NPV", "STM", "MXP", "SPI", "PAC"
+        };
 
         if( s.m_CurrentPart.m_UserAttributes.count( s.m_CurrentAttrName ) )
         {
-            throw parse_error( fmt::format( "Duplicate attribute name '{}'", s.m_CurrentAttrName ),
-                               in );
+            throw parse_error( fmt::format( "Duplicate attribute name '{}'", s.m_CurrentAttrName ), in );
         }
 
         if( reservedWordsStarLines.count( s.m_CurrentAttrName ) )
         {
-            throw parse_error(
-                    fmt::format(
-                            "Invalid use of in-built attribute name '{}'. Either the attribute "
-                            "was already defined for this part or it has an unexpected syntax.",
-                            s.m_CurrentAttrName ),
-                    in );
+            throw parse_error( fmt::format( "Invalid use of in-built attribute name '{}'. Either the attribute "
+                                            "was already defined for this part or it has an unexpected syntax.",
+                                            s.m_CurrentAttrName ),
+                               in );
         }
 
         s.m_CurrentPart.m_UserAttributes.insert( { s.m_CurrentAttrName, s.m_CurrentString } );
@@ -412,30 +405,28 @@ struct CADSTAR_LIB_PARSER_ACTION<USER_PART_ATTRIBUTE>
     }
 };
 
-#define DEFINE_ATTRIBUTE_ACTION( Rule, StateVariable )                                           \
-template <>                                                                                      \
-struct CADSTAR_LIB_PARSER_ACTION<Rule>                                                           \
-{                                                                                                \
-    template <typename ActionInput>                                                              \
-    static void apply( const ActionInput& in [[maybe_unused]], CADSTAR_LIB_PARSER_STATE& s )                      \
-    {                                                                                            \
-        if( s.StateVariable.count( s.m_CurrentAttrName ) )                                       \
-        {                                                                                        \
-            throw parse_error(                                                                   \
-                    fmt::format( "Duplicate attribute name '{}'", s.m_CurrentAttrName ),         \
-                in );                                                                            \
-        }                                                                                        \
-                                                                                                 \
-        CADSTAR_ATTRIBUTE_VALUE val;                                                             \
-        val.m_ReadOnly = s.m_ReadOnly;                                                           \
-        val.m_Value = s.m_CurrentString;                                                         \
-                                                                                                 \
-        s.StateVariable.insert( { s.m_CurrentAttrName, val } );                                  \
-        s.m_CurrentAttrName = "";                                                                \
-        s.m_CurrentString = "";                                                                  \
-        s.m_ReadOnly = false;                                                                    \
-    }                                                                                            \
-}                                                                                                \
+#define DEFINE_ATTRIBUTE_ACTION( Rule, StateVariable )                                                                 \
+    template <>                                                                                                        \
+    struct CADSTAR_LIB_PARSER_ACTION<Rule>                                                                             \
+    {                                                                                                                  \
+        template <typename ActionInput>                                                                                \
+        static void apply( const ActionInput& in [[maybe_unused]], CADSTAR_LIB_PARSER_STATE& s )                       \
+        {                                                                                                              \
+            if( s.StateVariable.count( s.m_CurrentAttrName ) )                                                         \
+            {                                                                                                          \
+                throw parse_error( fmt::format( "Duplicate attribute name '{}'", s.m_CurrentAttrName ), in );          \
+            }                                                                                                          \
+                                                                                                                       \
+            CADSTAR_ATTRIBUTE_VALUE val;                                                                               \
+            val.m_ReadOnly = s.m_ReadOnly;                                                                             \
+            val.m_Value = s.m_CurrentString;                                                                           \
+                                                                                                                       \
+            s.StateVariable.insert( { s.m_CurrentAttrName, val } );                                                    \
+            s.m_CurrentAttrName = "";                                                                                  \
+            s.m_CurrentString = "";                                                                                    \
+            s.m_ReadOnly = false;                                                                                      \
+        }                                                                                                              \
+    }
 
 DEFINE_ATTRIBUTE_ACTION( SCM_ATTRIBUTE, m_CurrentPart.m_SchAttributes );
 DEFINE_ATTRIBUTE_ACTION( PCB_ATTRIBUTE, m_CurrentPart.m_PcbAttributes );
@@ -471,8 +462,7 @@ struct CADSTAR_LIB_PARSER_ACTION<HIDDEN_PIN_ENTRY>
 {
     static void apply0( CADSTAR_LIB_PARSER_STATE& s )
     {
-        s.m_CurrentPart.m_HiddenPins.insert(
-                { std::move( s.m_CurrentSignalName ), std::move( s.m_CurrentPinList ) } );
+        s.m_CurrentPart.m_HiddenPins.insert( { std::move( s.m_CurrentSignalName ), std::move( s.m_CurrentPinList ) } );
         s.m_CurrentPinList.clear();
     }
 };
@@ -549,7 +539,7 @@ bool CADSTAR_PARTS_LIB_PARSER::CheckFileHeader( const std::filesystem::path& aPa
 }
 
 
-template<typename INPUT_TYPE>
+template <typename INPUT_TYPE>
 CADSTAR_PARTS_LIB_MODEL readCadstarHelper( INPUT_TYPE& aInput )
 {
     CADSTAR_LIB_PARSER_STATE s;

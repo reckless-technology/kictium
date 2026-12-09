@@ -27,14 +27,15 @@
 #include "vrml1_coords.h"
 
 
-WRL1COORDS::WRL1COORDS( NAMEREGISTER* aDictionary ) : WRL1NODE( aDictionary )
+WRL1COORDS::WRL1COORDS( NAMEREGISTER* aDictionary ) :
+        WRL1NODE( aDictionary )
 {
     m_Type = WRL1NODES::WRL1_COORDINATE3;
 }
 
 
 WRL1COORDS::WRL1COORDS( NAMEREGISTER* aDictionary, WRL1NODE* aParent ) :
-    WRL1NODE( aDictionary )
+        WRL1NODE( aDictionary )
 {
     m_Type = WRL1NODES::WRL1_COORDINATE3;
     m_Parent = aParent;
@@ -99,8 +100,7 @@ bool WRL1COORDS::Read( WRLPROC& proc, WRL1BASE* aTopNode [[maybe_unused]] )
 
     if( !proc.ReadName( glob ) )
     {
-        wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n%s" ),
-                    __FILE__, __FUNCTION__, __LINE__, proc.GetError() );
+        wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n%s" ), __FILE__, __FUNCTION__, __LINE__, proc.GetError() );
 
         return false;
     }
@@ -115,17 +115,17 @@ bool WRL1COORDS::Read( WRLPROC& proc, WRL1BASE* aTopNode [[maybe_unused]] )
                              " * [INFO] invalid point set %s\n"
                              " * [INFO] file: '%s'\n"
                              "%s" ),
-                        __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(),
-                        proc.GetFileName(), proc.GetError() );
+                        __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(), proc.GetFileName(), proc.GetError() );
 
             return false;
         }
     }
     else
     {
-        wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                          "* [INFO] bad Coordinate %s.\n"
-                                          "* [INFO] file: '%s'." ),
+        wxLogTrace( traceVrmlPlugin,
+                    wxT( "%s:%s:%d\n"
+                         "* [INFO] bad Coordinate %s.\n"
+                         "* [INFO] file: '%s'." ),
                     __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(), proc.GetFileName() );
 
         return false;
@@ -133,8 +133,8 @@ bool WRL1COORDS::Read( WRLPROC& proc, WRL1BASE* aTopNode [[maybe_unused]] )
 
     // assuming legacy KiCad expectation of 1U = 0.1 inch,
     // convert to mm to meet the expectations of the SG structure
-    std::vector< WRLVEC3F >::iterator sP = points.begin();
-    std::vector< WRLVEC3F >::iterator eP = points.end();
+    std::vector<WRLVEC3F>::iterator sP = points.begin();
+    std::vector<WRLVEC3F>::iterator eP = points.end();
 
     while( sP != eP )
     {

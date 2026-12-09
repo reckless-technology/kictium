@@ -45,9 +45,7 @@ CLI::PCB_EXPORT_STATS_COMMAND::PCB_EXPORT_STATS_COMMAND() :
             .help( UTF8STDSTR( _( "Report units; valid options: in, mm" ) ) )
             .metavar( "UNITS" );
 
-    m_argParser.add_argument( ARG_EXCLUDE_NO_PADS )
-            .help( UTF8STDSTR( _( "Exclude footprints without pads" ) ) )
-            .flag();
+    m_argParser.add_argument( ARG_EXCLUDE_NO_PADS ).help( UTF8STDSTR( _( "Exclude footprints without pads" ) ) ).flag();
 
     m_argParser.add_argument( ARG_SUBTRACT_HOLES )
             .help( UTF8STDSTR( _( "Subtract holes from the board area" ) ) )
@@ -72,7 +70,7 @@ int CLI::PCB_EXPORT_STATS_COMMAND::doPerform( KIWAY& aKiway )
     }
 
     statsJob->m_excludeFootprintsWithoutPads = m_argParser.get<bool>( ARG_EXCLUDE_NO_PADS );
-    statsJob->m_subtractHolesFromBoardArea   = m_argParser.get<bool>( ARG_SUBTRACT_HOLES );
+    statsJob->m_subtractHolesFromBoardArea = m_argParser.get<bool>( ARG_SUBTRACT_HOLES );
     statsJob->m_subtractHolesFromCopperAreas = m_argParser.get<bool>( ARG_SUBTRACT_HOLES_COPPER );
 
     wxString format = From_UTF8( m_argParser.get<std::string>( ARG_FORMAT ).c_str() );

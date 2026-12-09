@@ -53,8 +53,7 @@ BOOST_AUTO_TEST_SUITE( ApiProto )
 
 struct PROTO_TEST_FIXTURE
 {
-    PROTO_TEST_FIXTURE()
-    { }
+    PROTO_TEST_FIXTURE() {}
 
     SETTINGS_MANAGER       m_settingsManager;
     std::unique_ptr<BOARD> m_board;
@@ -78,22 +77,17 @@ BOOST_FIXTURE_TEST_CASE( BoardTypes, PROTO_TEST_FIXTURE )
     {
         switch( track->Type() )
         {
-        case PCB_TRACE_T:
-            testProtoFromKiCadObject<kiapi::board::types::Track>( track, m_board.get() );
-            break;
+        case PCB_TRACE_T: testProtoFromKiCadObject<kiapi::board::types::Track>( track, m_board.get() ); break;
 
         case PCB_ARC_T:
-            testProtoFromKiCadObject<kiapi::board::types::Arc>( static_cast<PCB_ARC*>( track ),
-                                                                m_board.get() );
+            testProtoFromKiCadObject<kiapi::board::types::Arc>( static_cast<PCB_ARC*>( track ), m_board.get() );
             break;
 
         case PCB_VIA_T:
-            testProtoFromKiCadObject<kiapi::board::types::Via>( static_cast<PCB_VIA*>( track ),
-                                                                m_board.get() );
+            testProtoFromKiCadObject<kiapi::board::types::Via>( static_cast<PCB_VIA*>( track ), m_board.get() );
             break;
 
-        default:
-            wxFAIL;
+        default: wxFAIL;
         }
     }
 
@@ -108,51 +102,50 @@ BOOST_FIXTURE_TEST_CASE( BoardTypes, PROTO_TEST_FIXTURE )
         switch( item->Type() )
         {
         case PCB_DIM_ALIGNED_T:
-            testProtoFromKiCadObject<kiapi::board::types::Dimension>(
-                    static_cast<PCB_DIM_ALIGNED*>( item ), m_board.get() );
+            testProtoFromKiCadObject<kiapi::board::types::Dimension>( static_cast<PCB_DIM_ALIGNED*>( item ),
+                                                                      m_board.get() );
             break;
 
         case PCB_DIM_ORTHOGONAL_T:
-            testProtoFromKiCadObject<kiapi::board::types::Dimension>(
-                    static_cast<PCB_DIM_ORTHOGONAL*>( item ), m_board.get() );
+            testProtoFromKiCadObject<kiapi::board::types::Dimension>( static_cast<PCB_DIM_ORTHOGONAL*>( item ),
+                                                                      m_board.get() );
             break;
 
         case PCB_DIM_CENTER_T:
-            testProtoFromKiCadObject<kiapi::board::types::Dimension>(
-                    static_cast<PCB_DIM_CENTER*>( item ), m_board.get() );
+            testProtoFromKiCadObject<kiapi::board::types::Dimension>( static_cast<PCB_DIM_CENTER*>( item ),
+                                                                      m_board.get() );
             break;
 
         case PCB_DIM_LEADER_T:
-            testProtoFromKiCadObject<kiapi::board::types::Dimension>(
-                    static_cast<PCB_DIM_LEADER*>( item ), m_board.get() );
+            testProtoFromKiCadObject<kiapi::board::types::Dimension>( static_cast<PCB_DIM_LEADER*>( item ),
+                                                                      m_board.get() );
             break;
 
         case PCB_DIM_RADIAL_T:
-            testProtoFromKiCadObject<kiapi::board::types::Dimension>(
-                    static_cast<PCB_DIM_RADIAL*>( item ), m_board.get() );
+            testProtoFromKiCadObject<kiapi::board::types::Dimension>( static_cast<PCB_DIM_RADIAL*>( item ),
+                                                                      m_board.get() );
             break;
 
         case PCB_BARCODE_T:
-            testProtoFromKiCadObject<kiapi::board::types::Barcode>(
-                    static_cast<PCB_BARCODE*>( item ), m_board.get() );
+            testProtoFromKiCadObject<kiapi::board::types::Barcode>( static_cast<PCB_BARCODE*>( item ), m_board.get() );
             ++barcodeCount;
             break;
 
         case PCB_REFERENCE_IMAGE_T:
-            testProtoFromKiCadObject<kiapi::board::types::ReferenceImage>(
-                    static_cast<PCB_REFERENCE_IMAGE*>( item ), m_board.get() );
+            testProtoFromKiCadObject<kiapi::board::types::ReferenceImage>( static_cast<PCB_REFERENCE_IMAGE*>( item ),
+                                                                           m_board.get() );
             ++referenceImageCount;
             break;
 
         case PCB_DRILL_CHART_T:
-            testProtoFromKiCadObject<kiapi::board::types::DrillChart>(
-                    static_cast<PCB_DRILL_CHART*>( item ), m_board.get() );
+            testProtoFromKiCadObject<kiapi::board::types::DrillChart>( static_cast<PCB_DRILL_CHART*>( item ),
+                                                                       m_board.get() );
             ++drillChartCount;
             break;
 
         case PCB_DRILL_MAP_T:
-            testProtoFromKiCadObject<kiapi::board::types::DrillMap>(
-                    static_cast<PCB_DRILL_MAP*>( item ), m_board.get() );
+            testProtoFromKiCadObject<kiapi::board::types::DrillMap>( static_cast<PCB_DRILL_MAP*>( item ),
+                                                                     m_board.get() );
             ++drillMapCount;
             break;
 
@@ -162,20 +155,19 @@ BOOST_FIXTURE_TEST_CASE( BoardTypes, PROTO_TEST_FIXTURE )
             break;
 
         case PCB_TEXT_T:
-            testProtoFromKiCadObject<kiapi::board::types::BoardText>(
-                    static_cast<PCB_TEXT*>( item ), m_board.get() );
+            testProtoFromKiCadObject<kiapi::board::types::BoardText>( static_cast<PCB_TEXT*>( item ), m_board.get() );
             ++textCount;
             break;
 
         case PCB_TEXTBOX_T:
-            testProtoFromKiCadObject<kiapi::board::types::BoardTextBox>(
-                    static_cast<PCB_TEXTBOX*>( item ), m_board.get() );
+            testProtoFromKiCadObject<kiapi::board::types::BoardTextBox>( static_cast<PCB_TEXTBOX*>( item ),
+                                                                         m_board.get() );
             ++textBoxCount;
             break;
 
         case PCB_SHAPE_T:
-            testProtoFromKiCadObject<kiapi::board::types::BoardGraphicShape>(
-                    static_cast<PCB_SHAPE*>( item ), m_board.get() );
+            testProtoFromKiCadObject<kiapi::board::types::BoardGraphicShape>( static_cast<PCB_SHAPE*>( item ),
+                                                                              m_board.get() );
             ++shapeCount;
             break;
 
@@ -264,15 +256,14 @@ BOOST_FIXTURE_TEST_CASE( DrillChartColumnWidths, PROTO_TEST_FIXTURE )
         BOOST_CHECK_EQUAL( restored.Columns().front().m_Width, width );
     }
 
-    for( int64_t width : { int64_t( -1 ), int64_t( GENERATED_TABLE_MAX_COLUMN_WIDTH ) + 1,
-                          std::numeric_limits<int64_t>::max() } )
+    for( int64_t width :
+         { int64_t( -1 ), int64_t( GENERATED_TABLE_MAX_COLUMN_WIDTH ) + 1, std::numeric_limits<int64_t>::max() } )
     {
         proto.mutable_columns( 0 )->mutable_width()->set_value_nm( width );
         (void) any.PackFrom( proto );
         PCB_DRILL_CHART restored( m_board.get() );
         BOOST_REQUIRE( restored.Deserialize( any ) );
-        BOOST_CHECK_EQUAL( restored.Columns().front().m_Width,
-                           width < 0 ? 0 : GENERATED_TABLE_MAX_COLUMN_WIDTH );
+        BOOST_CHECK_EQUAL( restored.Columns().front().m_Width, width < 0 ? 0 : GENERATED_TABLE_MAX_COLUMN_WIDTH );
     }
 }
 
@@ -289,8 +280,7 @@ BOOST_FIXTURE_TEST_CASE( Padstacks, PROTO_TEST_FIXTURE )
             testProtoFromKiCadObject<kiapi::board::types::Via>( static_cast<PCB_VIA*>( track ), m_board.get() );
             break;
 
-        default:
-            wxFAIL;
+        default: wxFAIL;
         }
     }
 
@@ -327,7 +317,9 @@ BOOST_FIXTURE_TEST_CASE( EmbeddedFiles, PROTO_TEST_FIXTURE )
             for( const auto& [name, expected] : fp->EmbeddedFileMap() )
             {
                 const EMBEDDED_FILES::EMBEDDED_FILE* actual = roundTripped->GetEmbeddedFile( name );
-                BOOST_CHECK_MESSAGE( actual, wxString::Format( wxS( "Embedded file '%s' missing after round-trip" ), name ).c_str() );
+                BOOST_CHECK_MESSAGE(
+                        actual,
+                        wxString::Format( wxS( "Embedded file '%s' missing after round-trip" ), name ).c_str() );
                 BOOST_CHECK_EQUAL( magic_enum::enum_name( expected->type ), magic_enum::enum_name( actual->type ) );
                 BOOST_CHECK_EQUAL( expected->data_hash, actual->data_hash );
                 BOOST_CHECK_EQUAL( expected->compressedEncodedData, actual->compressedEncodedData );
@@ -356,12 +348,12 @@ BOOST_FIXTURE_TEST_CASE( CopperThievingZoneRoundTrip, PROTO_TEST_FIXTURE )
     zone->SetFillMode( ZONE_FILL_MODE::COPPER_THIEVING );
 
     THIEVING_SETTINGS thieving;
-    thieving.pattern      = THIEVING_PATTERN::SQUARES;
+    thieving.pattern = THIEVING_PATTERN::SQUARES;
     thieving.element_size = pcbIUScale.mmToIU( 0.75 );
-    thieving.gap        = pcbIUScale.mmToIU( 2.0 );
-    thieving.line_width   = pcbIUScale.mmToIU( 0.4 );
-    thieving.stagger      = true;
-    thieving.orientation     = EDA_ANGLE( 15.0, DEGREES_T );
+    thieving.gap = pcbIUScale.mmToIU( 2.0 );
+    thieving.line_width = pcbIUScale.mmToIU( 0.4 );
+    thieving.stagger = true;
+    thieving.orientation = EDA_ANGLE( 15.0, DEGREES_T );
     zone->SetThievingSettings( thieving );
 
     m_board->Add( zone );
@@ -394,11 +386,10 @@ BOOST_FIXTURE_TEST_CASE( CopperThievingZoneRoundTrip, PROTO_TEST_FIXTURE )
 
 BOOST_AUTO_TEST_CASE( GridItems )
 {
-    const auto makeGridItem =
-            []()
-            {
-                return std::make_unique<PCB_GRID_ITEM>( nullptr );
-            };
+    const auto makeGridItem = []()
+    {
+        return std::make_unique<PCB_GRID_ITEM>( nullptr );
+    };
 
     PCB_GRID_ITEM cartesian( nullptr );
     cartesian.SetGridItemType( PCB_GRID_TYPE::CARTESIAN );
@@ -447,14 +438,13 @@ BOOST_AUTO_TEST_CASE( GridItems )
 
 BOOST_AUTO_TEST_CASE( Body3D )
 {
-    const auto makeBody =
-            []()
-            {
-                return std::make_unique<PCB_3D_BODY>();
-            };
+    const auto makeBody = []()
+    {
+        return std::make_unique<PCB_3D_BODY>();
+    };
 
     // Populated body, including both layer sentinels
-    PCB_3D_BODY populated;
+    PCB_3D_BODY       populated;
     EXTRUDED_3D_BODY& extruded = *populated.MutableExtruded();
     extruded.m_height = pcbIUScale.mmToIU( 2.5 );
     extruded.m_standoff = pcbIUScale.mmToIU( 0.1 );
@@ -494,7 +484,7 @@ BOOST_AUTO_TEST_CASE( Body3D )
     BOOST_CHECK( !modelBody->Deserialize( any ) );
 
     // A body whose parent names a different footprint is still imported as a child
-    BOARD    board;
+    BOARD     board;
     FOOTPRINT target( &board );
 
     kiapi::board::types::Footprint definition;
@@ -510,7 +500,6 @@ BOOST_AUTO_TEST_CASE( Body3D )
     BOOST_CHECK( target.DeserializeDefinition( definition ) );
     BOOST_CHECK( target.HasBody() );
     BOOST_CHECK_EQUAL( target.GetBody()->GetParentFootprint(), &target );
-
 }
 
 BOOST_AUTO_TEST_CASE( PadCustomShapeProxyItems )

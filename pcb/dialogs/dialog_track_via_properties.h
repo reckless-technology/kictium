@@ -69,7 +69,7 @@ private:
     bool confirmShortingNets( int aNet, const std::set<int>& shortingNets );
     bool confirmPadChange( const std::set<PAD*>& connectedPads );
 
-    int getLayerDepth();
+    int  getLayerDepth();
     void afterPadstackModeChanged();
 
     /// Copper layers as ordinals, 0 for the front and the copper count minus one for the back
@@ -120,37 +120,37 @@ private:
     /// Used for standalone via mode to flow through the normal update logic
     PCB_SELECTION        m_viaStandaloneSelection;
     PCB_BASE_EDIT_FRAME* m_frame;
-    const PCB_SELECTION& m_items;       // List of items to be modified.
+    const PCB_SELECTION& m_items; // List of items to be modified.
 
     /// Dialog was constructed for a standalone via (via stitching
-    bool                 m_standalone = false;
+    bool m_standalone = false;
 
-    UNIT_BINDER          m_trackStartX, m_trackStartY;
-    UNIT_BINDER          m_trackEndX, m_trackEndY;
-    UNIT_BINDER          m_trackWidth;
-    UNIT_BINDER          m_trackMaskMargin;
+    UNIT_BINDER m_trackStartX, m_trackStartY;
+    UNIT_BINDER m_trackEndX, m_trackEndY;
+    UNIT_BINDER m_trackWidth;
+    UNIT_BINDER m_trackMaskMargin;
 
-    UNIT_BINDER          m_viaX, m_viaY;
-    UNIT_BINDER          m_viaDiameter, m_viaDrill;
+    UNIT_BINDER m_viaX, m_viaY;
+    UNIT_BINDER m_viaDiameter, m_viaDrill;
 
-    UNIT_BINDER          m_backdrillFrontSize;
-    UNIT_BINDER          m_backdrillBackSize;
-    UNIT_BINDER          m_topPostMachineSize1;
-    UNIT_BINDER          m_topPostMachineSize2;
-    UNIT_BINDER          m_bottomPostMachineSize1;
-    UNIT_BINDER          m_bottomPostMachineSize2;
+    UNIT_BINDER m_backdrillFrontSize;
+    UNIT_BINDER m_backdrillBackSize;
+    UNIT_BINDER m_topPostMachineSize1;
+    UNIT_BINDER m_topPostMachineSize2;
+    UNIT_BINDER m_bottomPostMachineSize1;
+    UNIT_BINDER m_bottomPostMachineSize2;
 
-    UNIT_BINDER          m_teardropHDPercent;
-    UNIT_BINDER          m_teardropLenPercent;
-    UNIT_BINDER          m_teardropMaxLen;
-    UNIT_BINDER          m_teardropWidthPercent;
-    UNIT_BINDER          m_teardropMaxWidth;
+    UNIT_BINDER m_teardropHDPercent;
+    UNIT_BINDER m_teardropLenPercent;
+    UNIT_BINDER m_teardropMaxLen;
+    UNIT_BINDER m_teardropWidthPercent;
+    UNIT_BINDER m_teardropMaxWidth;
 
-    bool                 m_tracks;     // True if dialog displays any track properties.
-    bool                 m_vias;       // True if dialog displays any via properties.
+    bool m_tracks; // True if dialog displays any track properties.
+    bool m_vias;   // True if dialog displays any via properties.
 
     /// Temporary padstack of the edited via(s)
-    std::unique_ptr<PADSTACK>   m_viaStack;
+    std::unique_ptr<PADSTACK> m_viaStack;
 
     /// The currently-shown copper layer of the edited via(s)
     PCB_LAYER_ID                m_editLayer;

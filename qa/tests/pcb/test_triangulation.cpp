@@ -31,30 +31,28 @@
 #include <settings/settings_manager.h>
 
 
-namespace {
+namespace
+{
 
 struct TRIANGULATE_TEST_FIXTURE
 {
-    TRIANGULATE_TEST_FIXTURE()
-    { }
+    TRIANGULATE_TEST_FIXTURE() {}
 
     SETTINGS_MANAGER       m_settingsManager;
     std::unique_ptr<BOARD> m_board;
 };
 
-const std::vector<wxString> RegressionTriangulationTests_tests = {
-        "issue2568",
-        "issue5313",
-        "issue5320",
-        "issue5567",
-        "issue5830",
-        "issue6039",
-        "issue6260",
-        "issue7086",
-        "issue14294",
-        "issue17559",
-        "bad_triangulation_case"
-};
+const std::vector<wxString> RegressionTriangulationTests_tests = { "issue2568",
+                                                                   "issue5313",
+                                                                   "issue5320",
+                                                                   "issue5567",
+                                                                   "issue5830",
+                                                                   "issue6039",
+                                                                   "issue6260",
+                                                                   "issue7086",
+                                                                   "issue14294",
+                                                                   "issue17559",
+                                                                   "bad_triangulation_case" };
 
 }; // namespace
 
@@ -69,20 +67,19 @@ BOOST_DATA_TEST_CASE_F( TRIANGULATE_TEST_FIXTURE, RegressionTriangulationTests,
         if( zone->GetIsRuleArea() )
             continue;
 
-        for( PCB_LAYER_ID layer : zone->GetLayerSet().Seq())
+        for( PCB_LAYER_ID layer : zone->GetLayerSet().Seq() )
         {
             auto poly = zone->GetFilledPolysList( layer );
 
             if( poly->OutlineCount() == 0 )
                 continue;
 
-            BOOST_CHECK_MESSAGE(
-                    poly->IsTriangulationUpToDate(),
-                    "Triangulation invalid for " + relPath + " layer " + LayerName( layer )
-                            + " zone " + zone->GetFriendlyName() + " net '" + zone->GetNetname()
-                            + "' with " + std::to_string( poly->OutlineCount() )
-                            + " polygons at position " + std::to_string( poly->BBox().Centre().x )
-                            + ", " + std::to_string( poly->BBox().Centre().y ) );
+            BOOST_CHECK_MESSAGE( poly->IsTriangulationUpToDate(),
+                                 "Triangulation invalid for " + relPath + " layer " + LayerName( layer ) + " zone "
+                                         + zone->GetFriendlyName() + " net '" + zone->GetNetname() + "' with "
+                                         + std::to_string( poly->OutlineCount() ) + " polygons at position "
+                                         + std::to_string( poly->BBox().Centre().x ) + ", "
+                                         + std::to_string( poly->BBox().Centre().y ) );
 
             double area = poly->Area();
             double tri_area = 0.0;
@@ -98,10 +95,8 @@ BOOST_DATA_TEST_CASE_F( TRIANGULATE_TEST_FIXTURE, RegressionTriangulationTests,
             double diff = std::abs( area - tri_area );
 
             // The difference should be less than 1e-3 square mm
-            BOOST_CHECK_MESSAGE( diff < 1e9,
-                                    "Triangulation area mismatch in " + relPath + " layer "
-                                            + LayerName( layer )
-                                            + " difference: " + std::to_string( diff ) );
+            BOOST_CHECK_MESSAGE( diff < 1e9, "Triangulation area mismatch in " + relPath + " layer "
+                                                     + LayerName( layer ) + " difference: " + std::to_string( diff ) );
         }
     }
 }

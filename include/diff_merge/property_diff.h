@@ -61,8 +61,7 @@ namespace KICAD_DIFF
  * Callers that need a property-resolution scope (e.g. a schematic sheet path)
  * must establish it around the call; this helper only reads the live items.
  */
-inline std::vector<PROPERTY_DELTA> DiffItemProperties( const INSPECTABLE* aBefore,
-                                                       const INSPECTABLE* aAfter )
+inline std::vector<PROPERTY_DELTA> DiffItemProperties( const INSPECTABLE* aBefore, const INSPECTABLE* aAfter )
 {
     std::vector<PROPERTY_DELTA> deltas;
 
@@ -87,7 +86,7 @@ inline std::vector<PROPERTY_DELTA> DiffItemProperties( const INSPECTABLE* aBefor
     // IsAvailableFor and Get take a non-const INSPECTABLE*; we treat both items
     // as read-only inspections.
     INSPECTABLE* mutBefore = const_cast<INSPECTABLE*>( aBefore );
-    INSPECTABLE* mutAfter  = const_cast<INSPECTABLE*>( aAfter );
+    INSPECTABLE* mutAfter = const_cast<INSPECTABLE*>( aAfter );
 
     for( PROPERTY_BASE* prop : props )
     {
@@ -103,13 +102,13 @@ inline std::vector<PROPERTY_DELTA> DiffItemProperties( const INSPECTABLE* aBefor
             continue;
 
         wxAny beforeVal = mutBefore->Get( prop );
-        wxAny afterVal  = mutAfter->Get( prop );
+        wxAny afterVal = mutAfter->Get( prop );
 
         if( KiWxAnyEquals( beforeVal, afterVal, prop ) )
             continue;
 
         DIFF_VALUE beforeDV = WxAnyToDiffValue( beforeVal, prop );
-        DIFF_VALUE afterDV  = WxAnyToDiffValue( afterVal, prop );
+        DIFF_VALUE afterDV = WxAnyToDiffValue( afterVal, prop );
 
         // Skip if conversion failed for both sides (unsupported type) — we can't
         // produce a meaningful delta. If only one side converted, we still emit
@@ -118,9 +117,9 @@ inline std::vector<PROPERTY_DELTA> DiffItemProperties( const INSPECTABLE* aBefor
             continue;
 
         PROPERTY_DELTA d;
-        d.name   = prop->Name();
+        d.name = prop->Name();
         d.before = beforeDV;
-        d.after  = afterDV;
+        d.after = afterDV;
         deltas.push_back( std::move( d ) );
     }
 
@@ -147,7 +146,7 @@ inline std::vector<PROPERTY_DELTA> ItemProperties( const INSPECTABLE* aItem, boo
     if( !aItem )
         return deltas;
 
-    PROPERTY_MANAGER& pm = PROPERTY_MANAGER::Instance();
+    PROPERTY_MANAGER&           pm = PROPERTY_MANAGER::Instance();
     std::vector<PROPERTY_BASE*> props = pm.GetProperties( aItem );
 
     INSPECTABLE* mutItem = const_cast<INSPECTABLE*>( aItem );
@@ -195,7 +194,7 @@ inline std::vector<PROPERTY_DELTA> ItemProperties( const INSPECTABLE* aItem, boo
 struct PROPERTY_APPLY_COUNTS
 {
     std::size_t applied = 0;
-    std::size_t failed  = 0;
+    std::size_t failed = 0;
 };
 
 
@@ -211,9 +210,10 @@ struct PROPERTY_APPLY_COUNTS
  * read-only, names a source side that wasn't supplied, carries a CUSTOM value
  * of DIFF_VALUE::T::NONE, or its Set() call is rejected by the target.
  */
-inline PROPERTY_APPLY_COUNTS ApplyPropertyResolutions(
-        INSPECTABLE* aTarget, const std::vector<PROPERTY_RESOLUTION>& aProps,
-        const INSPECTABLE* aOurs, const INSPECTABLE* aTheirs, const INSPECTABLE* aAncestor )
+inline PROPERTY_APPLY_COUNTS ApplyPropertyResolutions( INSPECTABLE*                            aTarget,
+                                                       const std::vector<PROPERTY_RESOLUTION>& aProps,
+                                                       const INSPECTABLE* aOurs, const INSPECTABLE* aTheirs,
+                                                       const INSPECTABLE* aAncestor )
 {
     PROPERTY_APPLY_COUNTS counts;
 
@@ -228,16 +228,14 @@ inline PROPERTY_APPLY_COUNTS ApplyPropertyResolutions(
 
         if( !prop )
         {
-            wxLogTrace( traceDiffMerge, wxT( "applier: property '%s' not found on target" ),
-                        res.name );
+            wxLogTrace( traceDiffMerge, wxT( "applier: property '%s' not found on target" ), res.name );
             ++counts.failed;
             continue;
         }
 
         if( !prop->Writeable( aTarget ) )
         {
-            wxLogTrace( traceDiffMerge, wxT( "applier: property '%s' is read-only on target" ),
-                        res.name );
+            wxLogTrace( traceDiffMerge, wxT( "applier: property '%s' is read-only on target" ), res.name );
             ++counts.failed;
             continue;
         }
@@ -263,10 +261,10 @@ inline PROPERTY_APPLY_COUNTS ApplyPropertyResolutions(
 
             switch( res.kind )
             {
-            case PROP_RES::OURS:     source = aOurs;     break;
-            case PROP_RES::THEIRS:   source = aTheirs;   break;
+            case PROP_RES::OURS: source = aOurs; break;
+            case PROP_RES::THEIRS: source = aTheirs; break;
             case PROP_RES::ANCESTOR: source = aAncestor; break;
-            case PROP_RES::CUSTOM:                       break;
+            case PROP_RES::CUSTOM: break;
             }
 
             if( !source )
@@ -280,8 +278,7 @@ inline PROPERTY_APPLY_COUNTS ApplyPropertyResolutions(
 
         if( !aTarget->Set( prop, value ) )
         {
-            wxLogTrace( traceDiffMerge, wxT( "applier: Set failed for property '%s'" ),
-                        res.name );
+            wxLogTrace( traceDiffMerge, wxT( "applier: Set failed for property '%s'" ), res.name );
             ++counts.failed;
             continue;
         }

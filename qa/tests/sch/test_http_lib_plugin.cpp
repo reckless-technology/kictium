@@ -48,25 +48,27 @@ static wxString httpLibSettingsPath()
 
 static void useFastCacheLifetimes( SCH_IO_HTTP_LIB& aPlugin )
 {
-    aPlugin.SetSourcePatcher( []( HTTP_LIB_SOURCE& aSource )
-                               {
-                                   aSource.timeout_parts = 1;
-                                   aSource.timeout_categories = 1;
-                               } );
+    aPlugin.SetSourcePatcher(
+            []( HTTP_LIB_SOURCE& aSource )
+            {
+                aSource.timeout_parts = 1;
+                aSource.timeout_categories = 1;
+            } );
 }
 
 
 struct HTTP_PLUGIN_HARNESS
 {
-    HTTP_PLUGIN_HARNESS() : adapter( manager )
+    HTTP_PLUGIN_HARNESS() :
+            adapter( manager )
     {
         plugin.SetLibraryManagerAdapter( &adapter );
         server.InstallStandardLibrary( RootUrl );
-        plugin.SetConnectionBuilder( [this]( const HTTP_LIB_SOURCE& aSource )
-                                     {
-                                         return std::make_unique<HTTP_LIB_CONNECTION>(
-                                                 aSource, true, server.MakeRetriever() );
-                                     } );
+        plugin.SetConnectionBuilder(
+                [this]( const HTTP_LIB_SOURCE& aSource )
+                {
+                    return std::make_unique<HTTP_LIB_CONNECTION>( aSource, true, server.MakeRetriever() );
+                } );
     }
 
     LIBRARY_MANAGER        manager;
@@ -79,7 +81,7 @@ struct HTTP_PLUGIN_HARNESS
 BOOST_AUTO_TEST_CASE( EnumerateSymbolLibListsAllParts )
 {
     HTTP_PLUGIN_HARNESS harness;
-    const wxString settingsPath = httpLibSettingsPath();
+    const wxString      settingsPath = httpLibSettingsPath();
 
     wxArrayString names;
     harness.plugin.EnumerateSymbolLib( names, settingsPath );
@@ -90,14 +92,13 @@ BOOST_AUTO_TEST_CASE( EnumerateSymbolLibListsAllParts )
 
     BOOST_CHECK( harness.server.RequestCount( RootUrl + "categories.json" ) >= 1 );
     BOOST_CHECK( harness.server.RequestCount( RootUrl + "parts/category/1.json" ) >= 1 );
-
 }
 
 
 BOOST_AUTO_TEST_CASE( EnumerateSymbolLibMaterializesFields )
 {
     HTTP_PLUGIN_HARNESS harness;
-    const wxString settingsPath = httpLibSettingsPath();
+    const wxString      settingsPath = httpLibSettingsPath();
 
     std::vector<LIB_SYMBOL*> symbols;
     harness.plugin.EnumerateSymbolLib( symbols, settingsPath );
@@ -113,18 +114,16 @@ BOOST_AUTO_TEST_CASE( EnumerateSymbolLibMaterializesFields )
     }
 
     BOOST_REQUIRE( r10k );
-    BOOST_CHECK_EQUAL( r10k->GetFootprintField().GetText(),
-                       wxString( wxS( "Resistor_SMD:R_0603_1608Metric" ) ) );
+    BOOST_CHECK_EQUAL( r10k->GetFootprintField().GetText(), wxString( wxS( "Resistor_SMD:R_0603_1608Metric" ) ) );
     BOOST_CHECK_EQUAL( r10k->GetValueField().GetText(), wxString( wxS( "10k" ) ) );
     BOOST_CHECK_EQUAL( r10k->GetDescription(), wxString( wxS( "10 kOhms resistor" ) ) );
-
 }
 
 
 BOOST_AUTO_TEST_CASE( SubLibrariesExposeCategories )
 {
     HTTP_PLUGIN_HARNESS harness;
-    const wxString settingsPath = httpLibSettingsPath();
+    const wxString      settingsPath = httpLibSettingsPath();
 
     // GetSubLibraryNames relies on settings established by an earlier connection.
     BOOST_REQUIRE_NO_THROW( harness.plugin.CheckLibrary( settingsPath ) );
@@ -136,23 +135,21 @@ BOOST_AUTO_TEST_CASE( SubLibrariesExposeCategories )
     BOOST_CHECK_EQUAL( names[0], wxString( wxS( "Resistors" ) ) );
     BOOST_CHECK_EQUAL( names[1], wxString( wxS( "Capacitors" ) ) );
 
-    BOOST_CHECK_EQUAL( harness.plugin.GetSubLibraryDescription( wxS( "Resistors" ) ),
-                       wxString( wxS( "Resistors" ) ) );
+    BOOST_CHECK_EQUAL( harness.plugin.GetSubLibraryDescription( wxS( "Resistors" ) ), wxString( wxS( "Resistors" ) ) );
 }
 
 
 BOOST_AUTO_TEST_CASE( LoadSymbolReturnsMaterializedPart )
 {
     HTTP_PLUGIN_HARNESS harness;
-    const wxString settingsPath = httpLibSettingsPath();
+    const wxString      settingsPath = httpLibSettingsPath();
 
     BOOST_REQUIRE_NO_THROW( harness.plugin.CheckLibrary( settingsPath ) );
 
     LIB_SYMBOL* symbol = harness.plugin.LoadSymbol( settingsPath, wxS( "R_10K" ) );
     BOOST_REQUIRE( symbol );
 
-    BOOST_CHECK_EQUAL( symbol->GetFootprintField().GetText(),
-                       wxString( wxS( "Resistor_SMD:R_0603_1608Metric" ) ) );
+    BOOST_CHECK_EQUAL( symbol->GetFootprintField().GetText(), wxString( wxS( "Resistor_SMD:R_0603_1608Metric" ) ) );
     BOOST_CHECK_EQUAL( symbol->GetValueField().GetText(), wxString( wxS( "10k" ) ) );
 
     delete symbol;
@@ -162,7 +159,7 @@ BOOST_AUTO_TEST_CASE( LoadSymbolReturnsMaterializedPart )
 BOOST_AUTO_TEST_CASE( CheckLibraryDoesNotEnumerateParts )
 {
     HTTP_PLUGIN_HARNESS harness;
-    const wxString settingsPath = httpLibSettingsPath();
+    const wxString      settingsPath = httpLibSettingsPath();
 
     BOOST_REQUIRE_NO_THROW( harness.plugin.CheckLibrary( settingsPath ) );
 
@@ -209,14 +206,12 @@ BOOST_AUTO_TEST_CASE( MetadataChangeRematerializes )
 
     const int hashBefore = harness.plugin.GetModifyHash();
 
-    harness.server.SetResponse( RootUrl + "parts/category/1.json",
-                                { 200, R"([
+    harness.server.SetResponse( RootUrl + "parts/category/1.json", { 200, R"([
   { "id": "res-20k",  "name": "R_20K",  "description": "20 kOhms resistor" },
   { "id": "res-100k", "name": "R_100K", "description": "100 kOhms resistor" }
 ])" } );
 
-    harness.server.SetResponse( RootUrl + "parts/res-20k.json",
-                                { 200, R"({
+    harness.server.SetResponse( RootUrl + "parts/res-20k.json", { 200, R"({
   "id": "res-20k",
   "name": "R_20K",
   "description": "20 kOhms resistor",
@@ -245,15 +240,13 @@ BOOST_AUTO_TEST_CASE( MetadataChangeRematerializes )
 BOOST_AUTO_TEST_CASE( ListingDescriptionSurvivesDetailWithoutDescription )
 {
     HTTP_PLUGIN_HARNESS harness;
-    const wxString settingsPath = httpLibSettingsPath();
+    const wxString      settingsPath = httpLibSettingsPath();
 
-    harness.server.SetResponse( RootUrl + "parts/category/1.json",
-                                { 200, R"([
+    harness.server.SetResponse( RootUrl + "parts/category/1.json", { 200, R"([
   { "id": "res-10k", "name": "R_10K", "description": "Listing description" }
 ])" } );
 
-    harness.server.SetResponse( RootUrl + "parts/res-10k.json",
-                                { 200, R"({
+    harness.server.SetResponse( RootUrl + "parts/res-10k.json", { 200, R"({
   "id": "res-10k",
   "name": "R_10K",
   "fields": {
@@ -282,15 +275,13 @@ BOOST_AUTO_TEST_CASE( ListingDescriptionSurvivesDetailWithoutDescription )
 BOOST_AUTO_TEST_CASE( DescriptionFieldNotClobberedByEmptySummary )
 {
     HTTP_PLUGIN_HARNESS harness;
-    const wxString settingsPath = httpLibSettingsPath();
+    const wxString      settingsPath = httpLibSettingsPath();
 
-    harness.server.SetResponse( RootUrl + "parts/category/1.json",
-                                { 200, R"([
+    harness.server.SetResponse( RootUrl + "parts/category/1.json", { 200, R"([
   { "id": "res-10k", "name": "R_10K" }
 ])" } );
 
-    harness.server.SetResponse( RootUrl + "parts/res-10k.json",
-                                { 200, R"({
+    harness.server.SetResponse( RootUrl + "parts/res-10k.json", { 200, R"({
   "id": "res-10k",
   "name": "R_10K",
   "fields": {

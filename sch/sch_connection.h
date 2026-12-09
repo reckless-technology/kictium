@@ -66,8 +66,7 @@ public:
 
     SCH_CONNECTION( CONNECTION_GRAPH* aGraph );
 
-    ~SCH_CONNECTION()
-    {}
+    ~SCH_CONNECTION() {}
 
     /**
      * Note: the equality operator for SCH_CONNECTION only tests the net
@@ -77,10 +76,7 @@ public:
 
     bool operator!=( const SCH_CONNECTION& aOther ) const;
 
-    void SetGraph( CONNECTION_GRAPH* aGraph )
-    {
-        m_graph = aGraph;
-    }
+    void SetGraph( CONNECTION_GRAPH* aGraph ) { m_graph = aGraph; }
 
     /**
      * Configures the connection given a label.
@@ -105,10 +101,10 @@ public:
     SCH_ITEM* Parent() const { return m_parent; }
 
     SCH_ITEM* Driver() const { return m_driver; }
-    void SetDriver( SCH_ITEM* aItem );
+    void      SetDriver( SCH_ITEM* aItem );
 
     SCH_SHEET_PATH Sheet() const { return m_sheet; }
-    void SetSheet( const SCH_SHEET_PATH& aSheet );
+    void           SetSheet( const SCH_SHEET_PATH& aSheet );
 
     SCH_SHEET_PATH LocalSheet() const { return m_local_sheet; }
 
@@ -120,15 +116,9 @@ public:
      */
     bool IsDriver() const;
 
-    bool IsBus() const
-    {
-        return ( m_type == CONNECTION_TYPE::BUS || m_type == CONNECTION_TYPE::BUS_GROUP );
-    }
+    bool IsBus() const { return ( m_type == CONNECTION_TYPE::BUS || m_type == CONNECTION_TYPE::BUS_GROUP ); }
 
-    bool IsNet() const
-    {
-        return ( m_type == CONNECTION_TYPE::NET );
-    }
+    bool IsNet() const { return ( m_type == CONNECTION_TYPE::NET ); }
 
     bool IsUnconnected() const { return ( m_type == CONNECTION_TYPE::NONE ); }
 
@@ -136,18 +126,15 @@ public:
     void SetDirty() { m_dirty = true; }
     void ClearDirty() { m_dirty = false; }
 
-    bool HasDriverChanged() const;
-    void ClearDriverChanged();
+    bool  HasDriverChanged() const;
+    void  ClearDriverChanged();
     void* GetLastDriver() const { return m_lastDriver; }
 
     wxString Name( bool aIgnoreSheet = false ) const;
 
     wxString LocalName() const { return m_local_name; }
 
-    wxString FullLocalName() const
-    {
-        return m_local_prefix + m_local_name + m_suffix;
-    }
+    wxString FullLocalName() const { return m_local_prefix + m_local_name + m_suffix; }
 
     void SetName( const wxString& aName )
     {
@@ -158,7 +145,7 @@ public:
     wxString GetNetName() const;
 
     wxString Prefix() const { return m_prefix; }
-    void SetPrefix( const wxString& aPrefix );
+    void     SetPrefix( const wxString& aPrefix );
 
     wxString BusPrefix() const { return m_bus_prefix; }
 
@@ -176,13 +163,13 @@ public:
         recacheName();
     }
 
-    int NetCode() const { return m_net_code; }
+    int  NetCode() const { return m_net_code; }
     void SetNetCode( int aCode ) { m_net_code = aCode; }
 
-    int BusCode() const { return m_bus_code; }
+    int  BusCode() const { return m_bus_code; }
     void SetBusCode( int aCode ) { m_bus_code = aCode; }
 
-    int SubgraphCode() const { return m_subgraph_code; }
+    int  SubgraphCode() const { return m_subgraph_code; }
     void SetSubgraphCode( int aCode ) { m_subgraph_code = aCode; }
 
     long VectorStart() const { return m_vector_start; }
@@ -192,12 +179,9 @@ public:
 
     wxString VectorPrefix() const { return m_vector_prefix; }
 
-    const std::vector< std::shared_ptr< SCH_CONNECTION > >& Members() const
-    {
-        return m_members;
-    }
+    const std::vector<std::shared_ptr<SCH_CONNECTION>>& Members() const { return m_members; }
 
-    const std::vector< std::shared_ptr< SCH_CONNECTION > > AllMembers() const;
+    const std::vector<std::shared_ptr<SCH_CONNECTION>> AllMembers() const;
 
     static wxString PrintBusForUI( const wxString& aString );
 
@@ -251,16 +235,16 @@ private:
      */
     SCH_SHEET_PATH m_local_sheet;
 
-    SCH_ITEM* m_parent;     ///< The SCH_ITEM this connection is owned by
+    SCH_ITEM* m_parent; ///< The SCH_ITEM this connection is owned by
 
-    void*     m_lastDriver; ///< WEAK POINTER (there is no guarantee it is still allocated)
-                            ///< Equality comparisons are OK, but that's pretty much it
+    void* m_lastDriver; ///< WEAK POINTER (there is no guarantee it is still allocated)
+                        ///< Equality comparisons are OK, but that's pretty much it
 
-    SCH_ITEM* m_driver;     ///< The SCH_ITEM that drives this connection's net
+    SCH_ITEM* m_driver; ///< The SCH_ITEM that drives this connection's net
 
     CONNECTION_TYPE m_type; ///< @see enum CONNECTION_TYPE
 
-    wxString m_name;        ///< Name of the connection.
+    wxString m_name; ///< Name of the connection.
 
     wxString m_cached_name; ///< Full name, including prefix and suffix
 
@@ -284,19 +268,19 @@ private:
     /// Optional prefix of a bus group (always empty for nets and vector buses)
     wxString m_bus_prefix;
 
-    wxString m_suffix;      ///< Name suffix (used only for disambiguation)
+    wxString m_suffix; ///< Name suffix (used only for disambiguation)
 
-    int m_net_code;         // TODO(JE) remove if unused
+    int m_net_code; // TODO(JE) remove if unused
 
-    int m_bus_code;         // TODO(JE) remove if unused
+    int m_bus_code; // TODO(JE) remove if unused
 
-    int m_subgraph_code;    ///< Groups directly-connected items
+    int m_subgraph_code; ///< Groups directly-connected items
 
-    long m_vector_index;    ///< Index of bus vector member nets
+    long m_vector_index; ///< Index of bus vector member nets
 
-    long m_vector_start;    ///< Highest member of a vector bus
+    long m_vector_start; ///< Highest member of a vector bus
 
-    long m_vector_end;      ///< Lowest member of a vector bus
+    long m_vector_end; ///< Lowest member of a vector bus
 
     /// Prefix name of the vector, if m_type == CONNECTION_BUS (or "" if not).
     wxString m_vector_prefix;
@@ -307,15 +291,13 @@ private:
      * NOTE: All connections that Clone() others share the list of member
      * pointers.  This seems fine at the moment.
      */
-    std::vector< std::shared_ptr< SCH_CONNECTION > > m_members;
+    std::vector<std::shared_ptr<SCH_CONNECTION>> m_members;
 
     /**
      * Pointer to the connection graph for the schematic this connection exists on.
      * Needed for bus alias lookups.
      */
     CONNECTION_GRAPH* m_graph;
-
 };
 
 #endif
-

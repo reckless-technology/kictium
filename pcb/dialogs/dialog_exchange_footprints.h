@@ -32,8 +32,7 @@ class LIB_ID;
 class DIALOG_EXCHANGE_FOOTPRINTS : public DIALOG_EXCHANGE_FOOTPRINTS_BASE
 {
 public:
-    DIALOG_EXCHANGE_FOOTPRINTS( PCB_EDIT_FRAME* aParent, FOOTPRINT* aFootprint, bool updateMode,
-                                bool selectedMode );
+    DIALOG_EXCHANGE_FOOTPRINTS( PCB_EDIT_FRAME* aParent, FOOTPRINT* aFootprint, bool updateMode, bool selectedMode );
     ~DIALOG_EXCHANGE_FOOTPRINTS() = default;
 
     bool TransferDataToWindow() override;
@@ -48,15 +47,9 @@ private:
     void OnOKClicked( wxCommandEvent& aEvent ) override;
     void ViewAndSelectFootprint( wxCommandEvent& aEvent ) override;
 
-    void onCheckAll( wxCommandEvent& aEvent [[maybe_unused]] ) override
-    {
-        checkAll( true );
-    }
+    void onCheckAll( wxCommandEvent& aEvent [[maybe_unused]] ) override { checkAll( true ); }
 
-    void onUncheckAll( wxCommandEvent& aEvent [[maybe_unused]] ) override
-    {
-        checkAll( false );
-    }
+    void onUncheckAll( wxCommandEvent& aEvent [[maybe_unused]] ) override { checkAll( false ); }
 
     void checkAll( bool aCheck );
 

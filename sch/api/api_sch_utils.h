@@ -69,8 +69,8 @@ bool ValidateSymbolInstance( kiapi::common::commands::ItemStatus* aStatus, const
  * @a aSymbol must already be in the schematic; the other placements of the symbol are untouched.
  */
 bool ApplySymbolInstance( kiapi::common::commands::ItemStatus* aStatus, SCH_SYMBOL* aSymbol,
-                          const kiapi::schematic::types::SchematicSymbolInstance& aInput,
-                          const SCH_SHEET_PATH& aPath, SCHEMATIC* aSchematic );
+                          const kiapi::schematic::types::SchematicSymbolInstance& aInput, const SCH_SHEET_PATH& aPath,
+                          SCHEMATIC* aSchematic );
 
 /// Pack/unpack a pin-to-pad map instance override to/from its protobuf form (issue #2282).
 void PackPinMapOverride( kiapi::schematic::types::PinMapInstanceOverride* aOutput,
@@ -78,13 +78,12 @@ void PackPinMapOverride( kiapi::schematic::types::PinMapInstanceOverride* aOutpu
 
 PIN_MAP_INSTANCE_OVERRIDE UnpackPinMapOverride( const kiapi::schematic::types::PinMapInstanceOverride& aInput );
 
-bool PackSheet( kiapi::schematic::types::SheetSymbol* aOutput, const SCH_SHEET* aInput,
-                const SCH_SHEET_PATH& aPath );
+bool PackSheet( kiapi::schematic::types::SheetSymbol* aOutput, const SCH_SHEET* aInput, const SCH_SHEET_PATH& aPath );
 
 /**
  * Unpack the every placement data from the input. Placement data is applied separately by #ApplySheetInstance.
  */
-tl::expected<bool, kiapi::common::ApiResponseStatus> UnpackSheet( SCH_SHEET* aOutput,
+tl::expected<bool, kiapi::common::ApiResponseStatus> UnpackSheet( SCH_SHEET*                                  aOutput,
                                                                   const kiapi::schematic::types::SheetSymbol& aInput );
 
 /// Validate sheet variant overrides before adding or modifying a live sheet.
@@ -99,8 +98,8 @@ bool ValidateSheetInstance( kiapi::common::commands::ItemStatus* aStatus, const 
  * placement records are keyed.
  */
 bool ApplySheetInstance( kiapi::common::commands::ItemStatus* aStatus, SCH_SHEET* aSheet,
-                         const kiapi::schematic::types::SheetSymbol& aInput,
-                         const SCH_SHEET_PATH& aParentPath, SCHEMATIC* aSchematic );
+                         const kiapi::schematic::types::SheetSymbol& aInput, const SCH_SHEET_PATH& aParentPath,
+                         SCHEMATIC* aSchematic );
 
 /// Specialization of PackSheetPath that includes the human-readable path
 void PackSheetPath( kiapi::common::types::SheetPath& aOutput, const SCH_SHEET_PATH& aInput );

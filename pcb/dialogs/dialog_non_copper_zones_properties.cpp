@@ -49,52 +49,52 @@ protected:
     void OnUpdateUI( wxUpdateUIEvent& ) override;
 
 private:
-    PCB_BASE_FRAME*   m_parent;
-    ZONE_SETTINGS*    m_ptr;
-    ZONE_SETTINGS     m_settings;     // working copy of zone settings
-    UNIT_BINDER       m_outlineHatchPitch;
-    UNIT_BINDER       m_minWidth;
-    UNIT_BINDER       m_hatchRotation;
-    UNIT_BINDER       m_hatchWidth;
-    UNIT_BINDER       m_hatchGap;
+    PCB_BASE_FRAME*                 m_parent;
+    ZONE_SETTINGS*                  m_ptr;
+    ZONE_SETTINGS                   m_settings; // working copy of zone settings
+    UNIT_BINDER                     m_outlineHatchPitch;
+    UNIT_BINDER                     m_minWidth;
+    UNIT_BINDER                     m_hatchRotation;
+    UNIT_BINDER                     m_hatchWidth;
+    UNIT_BINDER                     m_hatchGap;
     ZONE_SETTINGS::CORNER_SMOOTHING m_cornerSmoothingType;
-    UNIT_BINDER       m_cornerRadius;
-    PANEL_ZONE_CONVERSION* m_conversionControls = nullptr;
+    UNIT_BINDER                     m_cornerRadius;
+    PANEL_ZONE_CONVERSION*          m_conversionControls = nullptr;
 };
 
 
 int InvokeNonCopperZonesEditor( PCB_BASE_FRAME* aParent, ZONE_SETTINGS* aSettings, CONVERT_SETTINGS* aConvertSettings )
 {
-    DIALOG_NON_COPPER_ZONES_EDITOR  dlg( aParent, aSettings, aConvertSettings );
+    DIALOG_NON_COPPER_ZONES_EDITOR dlg( aParent, aSettings, aConvertSettings );
 
     return dlg.ShowModal();
 }
 
-#define MIN_THICKNESS 10*pcbIUScale.IU_PER_MILS
+#define MIN_THICKNESS 10 * pcbIUScale.IU_PER_MILS
 
 DIALOG_NON_COPPER_ZONES_EDITOR::DIALOG_NON_COPPER_ZONES_EDITOR( PCB_BASE_FRAME* aParent, ZONE_SETTINGS* aSettings,
                                                                 CONVERT_SETTINGS* aConvertSettings ) :
-    DIALOG_NONCOPPER_ZONES_PROPERTIES_BASE( aParent ),
-    m_outlineHatchPitch( aParent, m_stBorderHatchPitchText, m_outlineHatchPitchCtrl, m_outlineHatchUnits ),
-    m_minWidth( aParent, m_MinWidthLabel, m_MinWidthCtrl, m_MinWidthUnits ),
-    m_hatchRotation( aParent, m_hatchOrientLabel, m_hatchOrientCtrl, m_hatchOrientUnits ),
-    m_hatchWidth( aParent, m_hatchWidthLabel, m_hatchWidthCtrl, m_hatchWidthUnits),
-    m_hatchGap( aParent, m_hatchGapLabel, m_hatchGapCtrl, m_hatchGapUnits ),
-    m_cornerSmoothingType( ZONE_SETTINGS::CORNER_SMOOTHING::NO_SMOOTHING ),
-    m_cornerRadius( aParent, m_cornerRadiusLabel, m_cornerRadiusCtrl, m_cornerRadiusUnits )
+        DIALOG_NONCOPPER_ZONES_PROPERTIES_BASE( aParent ),
+        m_outlineHatchPitch( aParent, m_stBorderHatchPitchText, m_outlineHatchPitchCtrl, m_outlineHatchUnits ),
+        m_minWidth( aParent, m_MinWidthLabel, m_MinWidthCtrl, m_MinWidthUnits ),
+        m_hatchRotation( aParent, m_hatchOrientLabel, m_hatchOrientCtrl, m_hatchOrientUnits ),
+        m_hatchWidth( aParent, m_hatchWidthLabel, m_hatchWidthCtrl, m_hatchWidthUnits ),
+        m_hatchGap( aParent, m_hatchGapLabel, m_hatchGapCtrl, m_hatchGapUnits ),
+        m_cornerSmoothingType( ZONE_SETTINGS::CORNER_SMOOTHING::NO_SMOOTHING ),
+        m_cornerRadius( aParent, m_cornerRadiusLabel, m_cornerRadiusCtrl, m_cornerRadiusUnits )
 {
     m_parent = aParent;
 
-    m_ptr  = aSettings;
+    m_ptr = aSettings;
     m_settings = *aSettings;
 
     if( aConvertSettings )
     {
         m_conversionControls = new PANEL_ZONE_CONVERSION( this, aParent, *aConvertSettings );
-        GetSizer()->Insert( 0, m_conversionControls, 0, wxALL|wxEXPAND, 10 );
+        GetSizer()->Insert( 0, m_conversionControls, 0, wxALL | wxEXPAND, 10 );
 
-        wxStaticLine* line =  new wxStaticLine( this, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxLI_HORIZONTAL );
-        GetSizer()->Insert( 1, line, 0, wxLEFT|wxRIGHT|wxEXPAND, 10 );
+        wxStaticLine* line = new wxStaticLine( this, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxLI_HORIZONTAL );
+        GetSizer()->Insert( 1, line, 0, wxLEFT | wxRIGHT | wxEXPAND, 10 );
 
         SetTitle( _( "Convert to Non Copper Zone" ) );
     }
@@ -125,7 +125,7 @@ void DIALOG_NON_COPPER_ZONES_EDITOR::OnUpdateUI( wxUpdateUIEvent& )
             m_cornerRadiusLabel->SetLabel( _( "Fillet radius:" ) );
     }
 
-    m_cornerRadiusCtrl->Enable(m_cornerSmoothingType > ZONE_SETTINGS::CORNER_SMOOTHING::NO_SMOOTHING );
+    m_cornerRadiusCtrl->Enable( m_cornerSmoothingType > ZONE_SETTINGS::CORNER_SMOOTHING::NO_SMOOTHING );
 }
 
 
@@ -142,10 +142,10 @@ bool DIALOG_NON_COPPER_ZONES_EDITOR::TransferDataToWindow()
 
     switch( m_settings.m_ZoneBorderDisplayStyle )
     {
-    case ZONE_BORDER_DISPLAY_STYLE::NO_HATCH:         m_OutlineDisplayCtrl->SetSelection( 0 ); break;
-    case ZONE_BORDER_DISPLAY_STYLE::DIAGONAL_EDGE:    m_OutlineDisplayCtrl->SetSelection( 1 ); break;
-    case ZONE_BORDER_DISPLAY_STYLE::DIAGONAL_FULL:    m_OutlineDisplayCtrl->SetSelection( 2 ); break;
-    case ZONE_BORDER_DISPLAY_STYLE::INVISIBLE_BORDER:                                          break;  // Not used
+    case ZONE_BORDER_DISPLAY_STYLE::NO_HATCH: m_OutlineDisplayCtrl->SetSelection( 0 ); break;
+    case ZONE_BORDER_DISPLAY_STYLE::DIAGONAL_EDGE: m_OutlineDisplayCtrl->SetSelection( 1 ); break;
+    case ZONE_BORDER_DISPLAY_STYLE::DIAGONAL_FULL: m_OutlineDisplayCtrl->SetSelection( 2 ); break;
+    case ZONE_BORDER_DISPLAY_STYLE::INVISIBLE_BORDER: break; // Not used
     }
 
     m_outlineHatchPitch.SetValue( m_settings.m_BorderHatchPitch );
@@ -155,7 +155,7 @@ bool DIALOG_NON_COPPER_ZONES_EDITOR::TransferDataToWindow()
     switch( m_settings.m_FillMode )
     {
     case ZONE_FILL_MODE::HATCH_PATTERN: m_GridStyleCtrl->SetSelection( 1 ); break;
-    default:                            m_GridStyleCtrl->SetSelection( 0 ); break;
+    default: m_GridStyleCtrl->SetSelection( 0 ); break;
     }
 
     m_hatchRotation.SetUnits( EDA_UNITS::DEGREES );
@@ -169,14 +169,14 @@ bool DIALOG_NON_COPPER_ZONES_EDITOR::TransferDataToWindow()
     // or 1.5 mm
     int bestvalue = m_settings.m_HatchThickness;
 
-    if( bestvalue <= 0 )     // No defined value for m_hatchWidth
+    if( bestvalue <= 0 ) // No defined value for m_hatchWidth
         bestvalue = std::max( m_settings.m_ZoneMinThickness * 4, pcbIUScale.mmToIU( 1.0 ) );
 
     m_hatchWidth.SetValue( std::max( bestvalue, m_settings.m_ZoneMinThickness ) );
 
     bestvalue = m_settings.m_HatchGap;
 
-    if( bestvalue <= 0 )     // No defined value for m_hatchGap
+    if( bestvalue <= 0 ) // No defined value for m_hatchGap
         bestvalue = std::max( m_settings.m_ZoneMinThickness * 6, pcbIUScale.mmToIU( 1.5 ) );
 
     m_hatchGap.SetValue( std::max( bestvalue, m_settings.m_ZoneMinThickness ) );
@@ -210,7 +210,7 @@ void DIALOG_NON_COPPER_ZONES_EDITOR::OnLayerSelection( wxDataViewEvent& event )
     if( event.GetColumn() != 0 )
         return;
 
-    int row  = m_layers->ItemToRow( event.GetItem() );
+    int  row = m_layers->ItemToRow( event.GetItem() );
     bool val = m_layers->GetToggleValue( row, 0 );
 
     wxVariant layerID;
@@ -231,13 +231,14 @@ bool DIALOG_NON_COPPER_ZONES_EDITOR::TransferDataFromWindow()
     m_settings.SetCornerSmoothingType( smoothing );
 
     m_settings.SetCornerRadius( m_settings.GetCornerSmoothingType() == ZONE_SETTINGS::CORNER_SMOOTHING::NO_SMOOTHING
-                                ? 0 : m_cornerRadius.GetIntValue() );
+                                        ? 0
+                                        : m_cornerRadius.GetIntValue() );
 
     m_settings.m_ZoneMinThickness = m_minWidth.GetIntValue();
 
     switch( m_OutlineDisplayCtrl->GetSelection() )
     {
-    case 0: m_settings.m_ZoneBorderDisplayStyle = ZONE_BORDER_DISPLAY_STYLE::NO_HATCH;      break;
+    case 0: m_settings.m_ZoneBorderDisplayStyle = ZONE_BORDER_DISPLAY_STYLE::NO_HATCH; break;
     case 1: m_settings.m_ZoneBorderDisplayStyle = ZONE_BORDER_DISPLAY_STYLE::DIAGONAL_EDGE; break;
     case 2: m_settings.m_ZoneBorderDisplayStyle = ZONE_BORDER_DISPLAY_STYLE::DIAGONAL_FULL; break;
     }

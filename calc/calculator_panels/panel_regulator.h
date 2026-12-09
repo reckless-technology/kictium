@@ -22,14 +22,14 @@
 #include "panel_regulator_base.h"
 #include "class_regulator_data.h"
 
-class  PCB_CALCULATOR_SETTINGS;
+class PCB_CALCULATOR_SETTINGS;
 
 class PANEL_REGULATOR : public PANEL_REGULATOR_BASE
 {
 public:
-    PANEL_REGULATOR( wxWindow* parent, wxWindowID id = wxID_ANY,
-                     const wxPoint& pos = wxDefaultPosition, const wxSize& size = wxDefaultSize,
-                     long style = wxTAB_TRAVERSAL, const wxString& name = wxEmptyString );
+    PANEL_REGULATOR( wxWindow* parent, wxWindowID id = wxID_ANY, const wxPoint& pos = wxDefaultPosition,
+                     const wxSize& size = wxDefaultSize, long style = wxTAB_TRAVERSAL,
+                     const wxString& name = wxEmptyString );
     ~PANEL_REGULATOR();
 
 
@@ -83,11 +83,10 @@ public:
     static double round_to( double value, double precision = 0.001 );
 
 public:
-    REGULATOR_LIST  m_RegulatorList;        // the list of known regulators
-    wxString        m_lastSelectedRegulatorName;
-    bool            m_RegulatorListChanged; // Set when m_RegulatorList is modified
-                                            // and the corresponding file must be rewritten
-
+    REGULATOR_LIST m_RegulatorList; // the list of known regulators
+    wxString       m_lastSelectedRegulatorName;
+    bool           m_RegulatorListChanged; // Set when m_RegulatorList is modified
+                                           // and the corresponding file must be rewritten
 };
 
 #endif

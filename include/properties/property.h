@@ -33,8 +33,8 @@
 #include <wx/any.h>
 #include <wx/string.h>
 #include <wx/bitmap.h>
-#include <wx/font.h>        // required for propgrid
-#include <wx/validate.h>    // required for propgrid
+#include <wx/font.h>     // required for propgrid
+#include <wx/validate.h> // required for propgrid
 #include <wx/propgrid/property.h>
 
 #ifdef DEBUG
@@ -53,7 +53,7 @@ class wxPGProperty;
 class INSPECTABLE;
 class PROPERTY_BASE;
 
-template<typename T>
+template <typename T>
 class ENUM_MAP;
 
 /// Common property types
@@ -66,8 +66,8 @@ enum PROPERTY_DISPLAY
     PT_DEGREE,     ///< Angle expressed in degrees
     PT_DECIDEGREE, ///< Angle expressed in decidegrees
     PT_RATIO,
-    PT_TIME,       ///< Time expressed in ps
-    PT_NET,        ///< Net selection property
+    PT_TIME, ///< Time expressed in ps
+    PT_NET,  ///< Net selection property
 };
 
 /// Macro to generate unique identifier for a type
@@ -75,7 +75,7 @@ enum PROPERTY_DISPLAY
 #define TYPE_NAME( x ) typeid( x ).name()
 //#define TYPE_HASH( x ) typeid( std::decay<x>::type ).hash_code()
 
-template<typename Owner, typename T>
+template <typename Owner, typename T>
 class GETTER_BASE
 {
 public:
@@ -84,26 +84,23 @@ public:
     virtual T operator()( const Owner* aOwner ) const = 0;
 };
 
-template<typename Owner, typename T, typename FuncType>
+template <typename Owner, typename T, typename FuncType>
 class GETTER : public GETTER_BASE<Owner, T>
 {
 public:
-    GETTER( FuncType aFunc )
-        : m_func( aFunc )
+    GETTER( FuncType aFunc ) :
+            m_func( aFunc )
     {
         wxCHECK( m_func, /*void*/ );
     }
 
-    T operator()( const Owner* aOwner ) const override
-    {
-        return ( aOwner->*m_func )();
-    }
+    T operator()( const Owner* aOwner ) const override { return ( aOwner->*m_func )(); }
 
 private:
     FuncType m_func;
 };
 
-template<typename Owner, typename T>
+template <typename Owner, typename T>
 class SETTER_BASE
 {
 public:
@@ -112,20 +109,17 @@ public:
     virtual void operator()( Owner* aOwner, T aValue ) = 0;
 };
 
-template<typename Owner, typename T, typename FuncType>
+template <typename Owner, typename T, typename FuncType>
 class SETTER : public SETTER_BASE<Owner, T>
 {
 public:
-    SETTER( FuncType aFunc )
-        : m_func( aFunc )
+    SETTER( FuncType aFunc ) :
+            m_func( aFunc )
     {
         wxCHECK( m_func, /*void*/ );
     }
 
-    void operator()( Owner* aOwner, T aValue ) override
-    {
-        ( aOwner->*m_func )( aValue );
-    }
+    void operator()( Owner* aOwner, T aValue ) override { ( aOwner->*m_func )( aValue ); }
 
 private:
     FuncType m_func;
@@ -136,53 +130,53 @@ private:
 #pragma warning( disable : 5266 ) // 'const' qualifier on return type has no effect
 #endif
 
-template<typename Owner, typename T, typename Base = Owner>
+template <typename Owner, typename T, typename Base = Owner>
 class METHOD
 {
 public:
-    static GETTER_BASE<Owner, T>* Wrap( T (Base::*aFunc)() )
+    static GETTER_BASE<Owner, T>* Wrap( T ( Base::*aFunc )() )
     {
-        return new GETTER<Owner, T, T (Base::*)()>( aFunc );
+        return new GETTER<Owner, T, T ( Base::* )()>( aFunc );
     }
 
-    constexpr static GETTER_BASE<Owner, T>* Wrap( const T (Base::*aFunc)() )
+    constexpr static GETTER_BASE<Owner, T>* Wrap( const T ( Base::*aFunc )() )
     {
-        return new GETTER<Owner, T, T (Base::*)()>( aFunc );
+        return new GETTER<Owner, T, T ( Base::* )()>( aFunc );
     }
 
-    constexpr static GETTER_BASE<Owner, T>* Wrap( const T& (Base::*aFunc)() )
+    constexpr static GETTER_BASE<Owner, T>* Wrap( const T& ( Base::*aFunc )() )
     {
-        return new GETTER<Owner, T, const T& (Base::*)()>( aFunc );
+        return new GETTER<Owner, T, const T& ( Base::* )()>( aFunc );
     }
 
-    constexpr static GETTER_BASE<Owner, T>* Wrap( T (Base::*aFunc)() const )
+    constexpr static GETTER_BASE<Owner, T>* Wrap( T ( Base::*aFunc )() const )
     {
-        return new GETTER<Owner, T, T (Base::*)() const>( aFunc );
+        return new GETTER<Owner, T, T ( Base::* )() const>( aFunc );
     }
 
-    constexpr static GETTER_BASE<Owner, T>* Wrap( const T (Base::*aFunc)() const )
+    constexpr static GETTER_BASE<Owner, T>* Wrap( const T ( Base::*aFunc )() const )
     {
-        return new GETTER<Owner, T, T (Base::*)() const>( aFunc );
+        return new GETTER<Owner, T, T ( Base::* )() const>( aFunc );
     }
 
-    constexpr static GETTER_BASE<Owner, T>* Wrap( const T& (Base::*aFunc)() const )
+    constexpr static GETTER_BASE<Owner, T>* Wrap( const T& ( Base::*aFunc )() const )
     {
-        return new GETTER<Owner, T, const T& (Base::*)() const>( aFunc );
+        return new GETTER<Owner, T, const T& ( Base::* )() const>( aFunc );
     }
 
-    constexpr static SETTER_BASE<Owner, T>* Wrap( void (Base::*aFunc)( T ) )
+    constexpr static SETTER_BASE<Owner, T>* Wrap( void ( Base::*aFunc )( T ) )
     {
-        return aFunc ? new SETTER<Owner, T, void (Base::*)( T )>( aFunc ) : nullptr;
+        return aFunc ? new SETTER<Owner, T, void ( Base::* )( T )>( aFunc ) : nullptr;
     }
 
-    constexpr static SETTER_BASE<Owner, T>* Wrap( void (Base::*aFunc)( T& ) )
+    constexpr static SETTER_BASE<Owner, T>* Wrap( void ( Base::*aFunc )( T& ) )
     {
-        return aFunc ? new SETTER<Owner, T, void (Base::*)( T& )>( aFunc ) : nullptr;
+        return aFunc ? new SETTER<Owner, T, void ( Base::* )( T& )>( aFunc ) : nullptr;
     }
 
-    constexpr static SETTER_BASE<Owner, T>* Wrap( void (Base::*aFunc)( const T& ) )
+    constexpr static SETTER_BASE<Owner, T>* Wrap( void ( Base::*aFunc )( const T& ) )
     {
-        return aFunc ? new SETTER<Owner, T, void (Base::*)( const T& )>( aFunc ) : nullptr;
+        return aFunc ? new SETTER<Owner, T, void ( Base::* )( const T& )>( aFunc ) : nullptr;
     }
 
     METHOD() = delete;
@@ -208,15 +202,21 @@ public:
             m_hideFromDesignEditors( false ),
             m_hideFromRulesEditor( false ),
             m_copyable( false ),
-            m_availFunc( [](INSPECTABLE*)->bool { return true; } ),
-            m_writeableFunc( [](INSPECTABLE*)->bool { return true; } ),
+            m_availFunc(
+                    []( INSPECTABLE* ) -> bool
+                    {
+                        return true;
+                    } ),
+            m_writeableFunc(
+                    []( INSPECTABLE* ) -> bool
+                    {
+                        return true;
+                    } ),
             m_validator( NullValidator )
     {
     }
 
-    virtual ~PROPERTY_BASE()
-    {
-    }
+    virtual ~PROPERTY_BASE() {}
 
     const wxString& Name() const { return m_name; }
 
@@ -256,23 +256,17 @@ public:
      * Return true if this PROPERTY has a limited set of possible values.
      * @see PROPERTY_BASE::Choices()
      */
-    virtual bool HasChoices() const
-    {
-        return m_choicesFunc != nullptr;
-    }
+    virtual bool HasChoices() const { return m_choicesFunc != nullptr; }
 
     /**
      * Return true if aObject offers this PROPERTY.
      */
-    bool Available( INSPECTABLE* aObject ) const
-    {
-        return m_availFunc( aObject );
-    }
+    bool Available( INSPECTABLE* aObject ) const { return m_availFunc( aObject ); }
 
     /**
      * Set a callback function to determine whether an object provides this property.
      */
-    PROPERTY_BASE& SetAvailableFunc( std::function<bool(INSPECTABLE*)> aFunc )
+    PROPERTY_BASE& SetAvailableFunc( std::function<bool( INSPECTABLE* )> aFunc )
     {
         m_availFunc = std::move( aFunc );
         return *this;
@@ -286,23 +280,17 @@ public:
         return {};
     }
 
-    PROPERTY_BASE& SetChoicesFunc( std::function<wxPGChoices(INSPECTABLE*)> aFunc )
+    PROPERTY_BASE& SetChoicesFunc( std::function<wxPGChoices( INSPECTABLE* )> aFunc )
     {
         m_choicesFunc = std::move( aFunc );
         return *this;
     }
 
-    virtual bool IgnoreValue() const
-    {
-        return false;
-    }
+    virtual bool IgnoreValue() const { return false; }
 
-    virtual bool Writeable( INSPECTABLE* aObject ) const
-    {
-        return m_writeableFunc( aObject );
-    }
+    virtual bool Writeable( INSPECTABLE* aObject ) const { return m_writeableFunc( aObject ); }
 
-    PROPERTY_BASE& SetWriteableFunc( std::function<bool(INSPECTABLE*)> aFunc )
+    PROPERTY_BASE& SetWriteableFunc( std::function<bool( INSPECTABLE* )> aFunc )
     {
         m_writeableFunc = std::move( aFunc );
         return *this;
@@ -311,15 +299,12 @@ public:
     /**
      * Return true if aObject holds several values for this property, so it has no single value to show.
      */
-    bool IsIndeterminate( INSPECTABLE* aObject ) const
-    {
-        return m_indeterminateFunc && m_indeterminateFunc( aObject );
-    }
+    bool IsIndeterminate( INSPECTABLE* aObject ) const { return m_indeterminateFunc && m_indeterminateFunc( aObject ); }
 
     /**
      * Set a callback function to determine whether an object's value for this property is mixed.
      */
-    PROPERTY_BASE& SetIndeterminateFunc( std::function<bool(INSPECTABLE*)> aFunc )
+    PROPERTY_BASE& SetIndeterminateFunc( std::function<bool( INSPECTABLE* )> aFunc )
     {
         m_indeterminateFunc = std::move( aFunc );
         return *this;
@@ -341,37 +326,41 @@ public:
     virtual size_t TypeHash() const = 0;
 
     PROPERTY_DISPLAY Display() const { return m_display; }
-    PROPERTY_BASE& SetDisplay( PROPERTY_DISPLAY aDisplay ) { m_display = aDisplay; return *this; }
+    PROPERTY_BASE&   SetDisplay( PROPERTY_DISPLAY aDisplay )
+    {
+        m_display = aDisplay;
+        return *this;
+    }
 
     ORIGIN_TRANSFORMS::COORD_TYPES_T CoordType() const { return m_coordType; }
-    PROPERTY_BASE& SetCoordType( ORIGIN_TRANSFORMS::COORD_TYPES_T aType )
+    PROPERTY_BASE&                   SetCoordType( ORIGIN_TRANSFORMS::COORD_TYPES_T aType )
     {
         m_coordType = aType;
         return *this;
     }
 
-    bool IsHiddenFromPropertiesManager() const { return m_hideFromPropertiesManager; }
+    bool           IsHiddenFromPropertiesManager() const { return m_hideFromPropertiesManager; }
     PROPERTY_BASE& SetIsHiddenFromPropertiesManager( bool aHide = true )
     {
         m_hideFromPropertiesManager = aHide;
         return *this;
     }
 
-    bool IsHiddenFromRulesEditor() const { return m_hideFromRulesEditor; }
+    bool           IsHiddenFromRulesEditor() const { return m_hideFromRulesEditor; }
     PROPERTY_BASE& SetIsHiddenFromRulesEditor( bool aHide = true )
     {
         m_hideFromRulesEditor = aHide;
         return *this;
     }
 
-    bool IsHiddenFromLibraryEditors() const { return m_hideFromLibraryEditors; }
+    bool           IsHiddenFromLibraryEditors() const { return m_hideFromLibraryEditors; }
     PROPERTY_BASE& SetIsHiddenFromLibraryEditors( bool aIsHidden = true )
     {
         m_hideFromLibraryEditors = aIsHidden;
         return *this;
     }
 
-    bool IsHiddenFromDesignEditors() const { return m_hideFromDesignEditors; }
+    bool           IsHiddenFromDesignEditors() const { return m_hideFromDesignEditors; }
     PROPERTY_BASE& SetIsHiddenFromDesignEditors( bool aIsHidden = true )
     {
         m_hideFromDesignEditors = aIsHidden;
@@ -384,15 +373,19 @@ public:
      * Opt-in.  The safe answer for anything unexamined is no.  Identity, position, size and
      * connectivity stay off.  Copying those between items would move or rewire them.
      */
-    bool IsCopyable() const { return m_copyable; }
+    bool           IsCopyable() const { return m_copyable; }
     PROPERTY_BASE& SetIsCopyable( bool aIsCopyable = true )
     {
         m_copyable = aIsCopyable;
         return *this;
     }
 
-    wxString Group() const { return m_group; }
-    PROPERTY_BASE& SetGroup( const wxString& aGroup ) { m_group = aGroup; return *this; }
+    wxString       Group() const { return m_group; }
+    PROPERTY_BASE& SetGroup( const wxString& aGroup )
+    {
+        m_group = aGroup;
+        return *this;
+    }
 
     PROPERTY_BASE& SetValidator( PROPERTY_VALIDATOR_FN&& aValidator )
     {
@@ -411,7 +404,7 @@ public:
     }
 
 protected:
-    template<typename T>
+    template <typename T>
     void set( void* aObject, T aValue )
     {
         wxAny a = aValue;
@@ -422,7 +415,7 @@ protected:
         if( std::is_same<T, wxVariant>::value )
         {
             wxVariant var = static_cast<wxVariant>( aValue );
-            wxAny pv = getter( aObject );
+            wxAny     pv = getter( aObject );
 
             if( pv.CheckType<unsigned>() )
             {
@@ -455,7 +448,7 @@ protected:
         setter( aObject, a );
     }
 
-    template<typename T>
+    template <typename T>
     T get( const void* aObject ) const
     {
         wxAny a = getter( aObject );
@@ -469,14 +462,14 @@ protected:
                 a = a.RawAs<bool>() ? 1 : 0;
         }
 
-        if ( !( std::is_enum<T>::value && a.CheckType<int>() ) && !a.CheckType<T>() )
+        if( !( std::is_enum<T>::value && a.CheckType<int>() ) && !a.CheckType<T>() )
             throw std::invalid_argument( "Invalid requested type" );
 
         return wxANY_AS( a, T );
     }
 
 private:
-    virtual void setter( void* aObject, wxAny& aValue ) = 0;
+    virtual void  setter( void* aObject, wxAny& aValue ) = 0;
     virtual wxAny getter( const void* aObject ) const = 0;
 
 private:
@@ -496,24 +489,24 @@ private:
     /// The coordinate type controls how distances are mapped to the user coordinate system
     ORIGIN_TRANSFORMS::COORD_TYPES_T m_coordType;
 
-    bool m_hideFromPropertiesManager;   // Do not show in Properties Manager
-    bool m_hideFromLibraryEditors;      // Do not show in Properties Manager of symbol or
-                                        //   footprint editors
-    bool m_hideFromDesignEditors;       // Do not show in Properties Manager of schematic or
-                                        //   board editors
-    bool m_hideFromRulesEditor;         // Do not show in Custom Rules editor autocomplete
-    bool m_copyable;                    // May be copied from one item to another
+    bool m_hideFromPropertiesManager; // Do not show in Properties Manager
+    bool m_hideFromLibraryEditors;    // Do not show in Properties Manager of symbol or
+                                      //   footprint editors
+    bool m_hideFromDesignEditors;     // Do not show in Properties Manager of schematic or
+                                      //   board editors
+    bool m_hideFromRulesEditor;       // Do not show in Custom Rules editor autocomplete
+    bool m_copyable;                  // May be copied from one item to another
 
     /// Optional group identifier
     wxString m_group;
 
-    std::function<bool(INSPECTABLE*)> m_availFunc;   ///< Eval to determine if prop is available
+    std::function<bool( INSPECTABLE* )> m_availFunc; ///< Eval to determine if prop is available
 
-    std::function<bool(INSPECTABLE*)> m_writeableFunc;   ///< Eval to determine if prop is read-only
+    std::function<bool( INSPECTABLE* )> m_writeableFunc; ///< Eval to determine if prop is read-only
 
-    std::function<wxPGChoices(INSPECTABLE*)> m_choicesFunc;
+    std::function<wxPGChoices( INSPECTABLE* )> m_choicesFunc;
 
-    std::function<bool(INSPECTABLE*)> m_indeterminateFunc;   ///< Eval to determine if the value is mixed
+    std::function<bool( INSPECTABLE* )> m_indeterminateFunc; ///< Eval to determine if the value is mixed
 
     PROPERTY_VALIDATOR_FN m_validator;
 
@@ -521,69 +514,47 @@ private:
 };
 
 
-template<typename Owner, typename T, typename Base = Owner>
+template <typename Owner, typename T, typename Base = Owner>
 class PROPERTY : public PROPERTY_BASE
 {
 public:
     using BASE_TYPE = typename std::decay<T>::type;
 
-    template<typename SetType, typename GetType>
-    PROPERTY( const wxString& aName,
-              void ( Base::*aSetter )( SetType ),
-              GetType( Base::*aGetter )(),
+    template <typename SetType, typename GetType>
+    PROPERTY( const wxString&                  aName, void ( Base::*aSetter )( SetType ), GetType ( Base::*aGetter )(),
+              PROPERTY_DISPLAY                 aDisplay = PT_DEFAULT,
+              ORIGIN_TRANSFORMS::COORD_TYPES_T aCoordType = ORIGIN_TRANSFORMS::NOT_A_COORD ) :
+            PROPERTY( aName, METHOD<Owner, T, Base>::Wrap( aSetter ), METHOD<Owner, T, Base>::Wrap( aGetter ), aDisplay,
+                      aCoordType )
+    {
+    }
+
+    template <typename SetType, typename GetType>
+    PROPERTY( const wxString&  aName, void ( Base::*aSetter )( SetType ), GetType ( Base::*aGetter )() const,
               PROPERTY_DISPLAY aDisplay = PT_DEFAULT,
               ORIGIN_TRANSFORMS::COORD_TYPES_T aCoordType = ORIGIN_TRANSFORMS::NOT_A_COORD ) :
-        PROPERTY( aName,
-                  METHOD<Owner, T, Base>::Wrap( aSetter ),
-                  METHOD<Owner, T, Base>::Wrap( aGetter ),
-                  aDisplay, aCoordType )
+            PROPERTY( aName, METHOD<Owner, T, Base>::Wrap( aSetter ), METHOD<Owner, T, Base>::Wrap( aGetter ), aDisplay,
+                      aCoordType )
     {
     }
 
-    template<typename SetType, typename GetType>
-    PROPERTY( const wxString& aName,
-              void ( Base::*aSetter )( SetType ),
-              GetType( Base::*aGetter )() const,
-              PROPERTY_DISPLAY aDisplay = PT_DEFAULT,
-              ORIGIN_TRANSFORMS::COORD_TYPES_T aCoordType = ORIGIN_TRANSFORMS::NOT_A_COORD ) :
-        PROPERTY( aName,
-                  METHOD<Owner, T, Base>::Wrap( aSetter ),
-                  METHOD<Owner, T, Base>::Wrap( aGetter ),
-                  aDisplay, aCoordType )
-    {
-    }
+    size_t OwnerHash() const override { return m_ownerHash; }
 
-    size_t OwnerHash() const override
-    {
-        return m_ownerHash;
-    }
+    size_t BaseHash() const override { return m_baseHash; }
 
-    size_t BaseHash() const override
-    {
-        return m_baseHash;
-    }
+    size_t TypeHash() const override { return m_typeHash; }
 
-    size_t TypeHash() const override
-    {
-        return m_typeHash;
-    }
-
-    bool Writeable( INSPECTABLE* aObject ) const override
-    {
-        return m_setter && PROPERTY_BASE::Writeable( aObject );
-    }
+    bool Writeable( INSPECTABLE* aObject ) const override { return m_setter && PROPERTY_BASE::Writeable( aObject ); }
 
 protected:
-    PROPERTY( const wxString& aName,
-              SETTER_BASE<Owner, T>* s,
-              GETTER_BASE<Owner, T>* g,
-              PROPERTY_DISPLAY aDisplay, ORIGIN_TRANSFORMS::COORD_TYPES_T aCoordType ) :
-        PROPERTY_BASE( aName, aDisplay, aCoordType ),
-        m_setter( s ),
-        m_getter( g ),
-        m_ownerHash( TYPE_HASH( Owner ) ),
-        m_baseHash( TYPE_HASH( Base ) ),
-        m_typeHash( TYPE_HASH( BASE_TYPE ) )
+    PROPERTY( const wxString& aName, SETTER_BASE<Owner, T>* s, GETTER_BASE<Owner, T>* g, PROPERTY_DISPLAY aDisplay,
+              ORIGIN_TRANSFORMS::COORD_TYPES_T aCoordType ) :
+            PROPERTY_BASE( aName, aDisplay, aCoordType ),
+            m_setter( s ),
+            m_getter( g ),
+            m_ownerHash( TYPE_HASH( Owner ) ),
+            m_baseHash( TYPE_HASH( Base ) ),
+            m_typeHash( TYPE_HASH( BASE_TYPE ) )
     {
     }
 
@@ -599,13 +570,13 @@ protected:
             throw std::invalid_argument( "Invalid type requested" );
 
         Owner* o = reinterpret_cast<Owner*>( obj );
-        (*m_setter)( o, value );
+        ( *m_setter )( o, value );
     }
 
     virtual wxAny getter( const void* obj ) const override
     {
         const Owner* o = reinterpret_cast<const Owner*>( obj );
-        wxAny res = (*m_getter)( o );
+        wxAny        res = ( *m_getter )( o );
         return res;
     }
 
@@ -626,7 +597,7 @@ protected:
 };
 
 
-template<typename Owner, typename T, typename Base = Owner>
+template <typename Owner, typename T, typename Base = Owner>
 class DUMMY_PROPERTY : public PROPERTY_BASE
 {
 public:
@@ -644,33 +615,24 @@ public:
     bool IgnoreValue() const override { return true; }
 
 protected:
-    void setter( void* obj [[maybe_unused]], wxAny& v [[maybe_unused]] ) override
-    {
-    }
+    void setter( void* obj [[maybe_unused]], wxAny& v [[maybe_unused]] ) override {}
 
-    wxAny getter( const void* obj [[maybe_unused]] ) const override
-    {
-        return wxAny();
-    }
+    wxAny getter( const void* obj [[maybe_unused]] ) const override { return wxAny(); }
 };
 
 
-template<typename Owner, typename T, typename Base = Owner>
+template <typename Owner, typename T, typename Base = Owner>
 class PROPERTY_ENUM : public PROPERTY<Owner, T, Base>
 {
 public:
-    template<typename SetType, typename GetType>
-    PROPERTY_ENUM( const wxString& aName,
-                   void ( Base::*aSetter )( SetType ),
-                   GetType( Base::*aGetter )(),
+    template <typename SetType, typename GetType>
+    PROPERTY_ENUM( const wxString&  aName, void ( Base::*aSetter )( SetType ), GetType ( Base::*aGetter )(),
                    PROPERTY_DISPLAY aDisplay = PT_DEFAULT ) :
-          PROPERTY<Owner, T, Base>( aName,
-                                    METHOD<Owner, T, Base>::Wrap( aSetter ),
-                                    METHOD<Owner, T, Base>::Wrap( aGetter ),
-                                    aDisplay ),
-          m_choicesFromENUM_MAP( false )
+            PROPERTY<Owner, T, Base>( aName, METHOD<Owner, T, Base>::Wrap( aSetter ),
+                                      METHOD<Owner, T, Base>::Wrap( aGetter ), aDisplay ),
+            m_choicesFromENUM_MAP( false )
     {
-        if ( std::is_enum<T>::value )
+        if( std::is_enum<T>::value )
         {
             m_choices = ENUM_MAP<T>::Instance().Choices();
             m_choicesFromENUM_MAP = true;
@@ -678,19 +640,15 @@ public:
         }
     }
 
-    template<typename SetType, typename GetType>
-    PROPERTY_ENUM( const wxString& aName,
-                   void ( Base::*aSetter )( SetType ),
-                   GetType( Base::*aGetter )() const,
+    template <typename SetType, typename GetType>
+    PROPERTY_ENUM( const wxString&  aName, void ( Base::*aSetter )( SetType ), GetType ( Base::*aGetter )() const,
                    PROPERTY_DISPLAY aDisplay = PT_DEFAULT,
                    ORIGIN_TRANSFORMS::COORD_TYPES_T aCoordType = ORIGIN_TRANSFORMS::NOT_A_COORD ) :
-            PROPERTY<Owner, T, Base>( aName,
-                                      METHOD<Owner, T, Base>::Wrap( aSetter ),
-                                      METHOD<Owner, T, Base>::Wrap( aGetter ),
-                                      aDisplay, aCoordType ),
-           m_choicesFromENUM_MAP( false )
+            PROPERTY<Owner, T, Base>( aName, METHOD<Owner, T, Base>::Wrap( aSetter ),
+                                      METHOD<Owner, T, Base>::Wrap( aGetter ), aDisplay, aCoordType ),
+            m_choicesFromENUM_MAP( false )
     {
-        if ( std::is_enum<T>::value )
+        if( std::is_enum<T>::value )
         {
             m_choices = ENUM_MAP<T>::Instance().Choices();
             m_choicesFromENUM_MAP = true;
@@ -705,13 +663,13 @@ public:
 
         if( v.CheckType<T>() )
         {
-            T value = wxANY_AS(v, T);
-            (*PROPERTY<Owner, T, Base>::m_setter)( o, value );
+            T value = wxANY_AS( v, T );
+            ( *PROPERTY<Owner, T, Base>::m_setter )( o, value );
         }
-        else if (v.CheckType<int>() )
+        else if( v.CheckType<int>() )
         {
-            int value = wxANY_AS(v, int);
-            (*PROPERTY<Owner, T, Base>::m_setter)( o, static_cast<T>( value ) );
+            int value = wxANY_AS( v, int );
+            ( *PROPERTY<Owner, T, Base>::m_setter )( o, static_cast<T>( value ) );
         }
         else
         {
@@ -722,7 +680,7 @@ public:
     wxAny getter( const void* obj ) const override
     {
         const Owner* o = reinterpret_cast<const Owner*>( obj );
-        wxAny res = static_cast<T>( (*PROPERTY<Owner, T, Base>::m_getter)( o ) );
+        wxAny        res = static_cast<T>( ( *PROPERTY<Owner, T, Base>::m_getter )( o ) );
         return res;
     }
 
@@ -750,10 +708,7 @@ public:
         m_choicesFromENUM_MAP = false;
     }
 
-    bool HasChoices() const override
-    {
-        return Choices().GetCount() > 0;
-    }
+    bool HasChoices() const override { return Choices().GetCount() > 0; }
 
 protected:
     bool        m_choicesFromENUM_MAP;
@@ -765,20 +720,18 @@ class TYPE_CAST_BASE
 {
 public:
     virtual ~TYPE_CAST_BASE() {}
-    virtual void* operator()( void* aPointer ) const = 0;
+    virtual void*       operator()( void* aPointer ) const = 0;
     virtual const void* operator()( const void* aPointer ) const = 0;
-    virtual size_t BaseHash() const = 0;
-    virtual size_t DerivedHash() const = 0;
+    virtual size_t      BaseHash() const = 0;
+    virtual size_t      DerivedHash() const = 0;
 };
 
 
-template<typename Base, typename Derived>
+template <typename Base, typename Derived>
 class TYPE_CAST : public TYPE_CAST_BASE
 {
 public:
-    TYPE_CAST()
-    {
-    }
+    TYPE_CAST() {}
 
     void* operator()( void* aPointer ) const override
     {
@@ -792,19 +745,13 @@ public:
         return static_cast<const Derived*>( base );
     }
 
-    size_t BaseHash() const override
-    {
-        return TYPE_HASH( Base );
-    }
+    size_t BaseHash() const override { return TYPE_HASH( Base ); }
 
-    size_t DerivedHash() const override
-    {
-        return TYPE_HASH( Derived );
-    }
+    size_t DerivedHash() const override { return TYPE_HASH( Derived ); }
 };
 
 
-template<typename T>
+template <typename T>
 class ENUM_MAP
 {
 public:
@@ -817,7 +764,7 @@ public:
     ENUM_MAP& Map( T aValue, const wxString& aName )
     {
         m_choices.Add( aName, static_cast<int>( aValue ) );
-        m_reverseMap[ aName ] = aValue;
+        m_reverseMap[aName] = aValue;
         return *this;
     }
 
@@ -854,24 +801,19 @@ public:
     T ToEnum( const wxString value )
     {
         if( m_reverseMap.count( value ) )
-            return m_reverseMap[ value ];
+            return m_reverseMap[value];
         else
             return m_undefined;
     }
 
-    wxPGChoices& Choices()
-    {
-        return m_choices;
-    }
+    wxPGChoices& Choices() { return m_choices; }
 
 private:
     wxPGChoices                     m_choices;
     std::unordered_map<wxString, T> m_reverseMap;
-    T                               m_undefined;      // Returned if the string is not recognized
+    T                               m_undefined; // Returned if the string is not recognized
 
-    ENUM_MAP()
-    {
-    }
+    ENUM_MAP() {}
 };
 
 
@@ -915,8 +857,8 @@ private:
 
 #define IMPLEMENT_ENUM_TO_WXANY( type ) WX_IMPLEMENT_ANY_VALUE_TYPE( wxAnyValueTypeImpl<type> )
 
-#define ENUM_TO_WXANY( type )                                                               \
-    DECLARE_ENUM_TO_WXANY( type )                                                           \
+#define ENUM_TO_WXANY( type )                                                                                          \
+    DECLARE_ENUM_TO_WXANY( type )                                                                                      \
     IMPLEMENT_ENUM_TO_WXANY( type )
 
 /// Macro to define read-only fields (no setter method available)

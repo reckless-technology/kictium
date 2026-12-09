@@ -59,7 +59,7 @@ private:
         if( !parent )
             return;
 
-        double value = parent->GetValue();
+        double                value = parent->GetValue();
         ZOOM_CORRECTION_UNITS units = static_cast<ZOOM_CORRECTION_UNITS>( parent->GetUnitsSelection() );
 
         double dpi = ADVANCED_CFG::GetCfg().m_ScreenDPI;
@@ -116,7 +116,7 @@ private:
                 // Major tick
                 dc.DrawLine( x, size.y - 1, x, size.y - 16 );
 
-                int labelNum = wxRound(tickCount / tickLabelDiv);
+                int labelNum = wxRound( tickCount / tickLabelDiv );
 
                 if( labelNum > 0 && x < size.x - 10 && ( x - lastLabelX ) >= minLabelSpacing )
                 {
@@ -148,8 +148,8 @@ ZOOM_CORRECTION_CTRL::ZOOM_CORRECTION_CTRL( wxWindow* aParent, double aValue, do
     m_label = new wxStaticText( this, wxID_ANY, _( "Display PPI: " ) );
     controlsSizer->Add( m_label, 0, wxALIGN_CENTER_VERTICAL | wxLEFT | wxRIGHT, KIUI::GetStdMargin() );
 
-    m_spinner = new wxSpinCtrl( this, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize,
-                                wxSP_ARROW_KEYS, 10, 1000, (int)( aValue * m_baseValue ) );
+    m_spinner = new wxSpinCtrl( this, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxSP_ARROW_KEYS, 10,
+                                1000, (int) ( aValue * m_baseValue ) );
     controlsSizer->Add( m_spinner, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, KIUI::GetStdMargin() );
 
     m_autoButton = new wxButton( this, wxID_ANY, _( "Detect" ) );
@@ -186,7 +186,7 @@ ZOOM_CORRECTION_CTRL::ZOOM_CORRECTION_CTRL( wxWindow* aParent, double aValue, do
 
 void ZOOM_CORRECTION_CTRL::SetDisplayedValue( double aValue )
 {
-    m_spinner->SetValue( (int)( aValue * m_baseValue ) );
+    m_spinner->SetValue( (int) ( aValue * m_baseValue ) );
     m_ruler->Refresh();
 }
 

@@ -46,10 +46,7 @@
 class DRC_TEST_PROVIDER_SCHEMATIC_PARITY : public DRC_TEST_PROVIDER
 {
 public:
-    DRC_TEST_PROVIDER_SCHEMATIC_PARITY()
-    {
-        m_isRuleDriven = false;
-    }
+    DRC_TEST_PROVIDER_SCHEMATIC_PARITY() { m_isRuleDriven = false; }
 
     virtual ~DRC_TEST_PROVIDER_SCHEMATIC_PARITY() = default;
 
@@ -68,9 +65,9 @@ void DRC_TEST_PROVIDER_SCHEMATIC_PARITY::testNetlist( NETLIST& aNetlist )
     const wxString& variant = board->GetCurrentVariant();
 
     auto compare = []( const FOOTPRINT* x, const FOOTPRINT* y )
-                   {
-                       return x->GetReference().CmpNoCase( y->GetReference() ) < 0;
-                   };
+    {
+        return x->GetReference().CmpNoCase( y->GetReference() ) < 0;
+    };
 
     auto footprints = std::set<FOOTPRINT*, decltype( compare )>( compare );
 
@@ -94,7 +91,7 @@ void DRC_TEST_PROVIDER_SCHEMATIC_PARITY::testNetlist( NETLIST& aNetlist )
     // Search for component footprints in the netlist but not on the board.
     for( unsigned ii = 0; ii < aNetlist.GetCount(); ii++ )
     {
-        COMPONENT* component = aNetlist.GetComponent( ii );
+        COMPONENT*   component = aNetlist.GetComponent( ii );
         FOOTPRINT*   footprint = nullptr;
         const LIB_ID componentFpid = component->GetFPID( variant );
 
@@ -150,8 +147,7 @@ void DRC_TEST_PROVIDER_SCHEMATIC_PARITY::testNetlist( NETLIST& aNetlist )
             {
                 wxString msg;
                 msg.Printf( _( "%s doesn't match footprint given by symbol (%s)" ),
-                            footprint->GetFPID().GetUniStringLibId(),
-                            componentFpid.GetUniStringLibId() );
+                            footprint->GetFPID().GetUniStringLibId(), componentFpid.GetUniStringLibId() );
 
                 std::shared_ptr<DRC_ITEM> drcItem = DRC_ITEM::Create( DRCE_SCHEMATIC_PARITY );
                 drcItem->SetErrorMessage( msg );
@@ -261,13 +257,12 @@ void DRC_TEST_PROVIDER_SCHEMATIC_PARITY::testNetlist( NETLIST& aNetlist )
                 const wxString datasheetName = GetDefaultFieldName( FIELD_T::DATASHEET, UNTRANSLATED );
 
                 // Boards from 9.0.3+ store a "~" datasheet that the 10.0 schematic loader reads as empty
-                auto isBlank =
-                        []( const wxString& aText )
-                        {
-                            return aText.IsEmpty() || aText == wxS( "~" );
-                        };
+                auto isBlank = []( const wxString& aText )
+                {
+                    return aText.IsEmpty() || aText == wxS( "~" );
+                };
 
-                bool fieldsMatch = true;
+                bool     fieldsMatch = true;
                 wxString mismatchDetail;
 
                 for( const auto& [name, value] : compFields )
@@ -287,8 +282,8 @@ void DRC_TEST_PROVIDER_SCHEMATIC_PARITY::testNetlist( NETLIST& aNetlist )
                     if( it->second != value )
                     {
                         fieldsMatch = false;
-                        mismatchDetail = wxString::Format( _( "Field '%s' differs (PCB: '%s', Schematic: '%s')" ),
-                                                           name, it->second, value );
+                        mismatchDetail = wxString::Format( _( "Field '%s' differs (PCB: '%s', Schematic: '%s')" ), name,
+                                                           it->second, value );
                         break;
                     }
                 }
@@ -327,8 +322,7 @@ void DRC_TEST_PROVIDER_SCHEMATIC_PARITY::testNetlist( NETLIST& aNetlist )
                 else if( pcb_netname.IsEmpty() && !sch_net.GetNetName().IsEmpty() )
                 {
                     wxString msg;
-                    msg.Printf( _( "Pad missing net given by schematic (%s)" ),
-                                sch_net.GetNetName() );
+                    msg.Printf( _( "Pad missing net given by schematic (%s)" ), sch_net.GetNetName() );
 
                     std::shared_ptr<DRC_ITEM> drcItem = DRC_ITEM::Create( DRCE_NET_CONFLICT );
                     drcItem->SetErrorMessage( msg );
@@ -336,15 +330,12 @@ void DRC_TEST_PROVIDER_SCHEMATIC_PARITY::testNetlist( NETLIST& aNetlist )
                     reportViolation( drcItem, footprint->GetPosition(), UNDEFINED_LAYER );
                 }
                 else if( pcb_netname != sch_net.GetNetName()
-                         && !( pcb_netname.starts_with(
-                                 wxT( "unconnected-" ) )
-                                 && pcb_netname.starts_with( sch_net.GetNetName() ) )
-                         && !( pad->IsNoConnectPad()
-                                 && pcb_netname.starts_with( sch_net.GetNetName() + wxT( "_" ) ) ))
+                         && !( pcb_netname.starts_with( wxT( "unconnected-" ) )
+                               && pcb_netname.starts_with( sch_net.GetNetName() ) )
+                         && !( pad->IsNoConnectPad() && pcb_netname.starts_with( sch_net.GetNetName() + wxT( "_" ) ) ) )
                 {
                     wxString msg;
-                    msg.Printf( _( "Pad net (%s) doesn't match net given by schematic (%s)" ),
-                                pcb_netname,
+                    msg.Printf( _( "Pad net (%s) doesn't match net given by schematic (%s)" ), pcb_netname,
                                 sch_net.GetNetName() );
 
                     std::shared_ptr<DRC_ITEM> drcItem = DRC_ITEM::Create( DRCE_NET_CONFLICT );
@@ -371,9 +362,7 @@ void DRC_TEST_PROVIDER_SCHEMATIC_PARITY::testNetlist( NETLIST& aNetlist )
                     }
                     else
                     {
-                        msg = wxString::Format( wxT( "%s (%s)" ),
-                                                sch_net.GetPinName(),
-                                                sch_net.GetNetName() );
+                        msg = wxString::Format( wxT( "%s (%s)" ), sch_net.GetPinName(), sch_net.GetNetName() );
                     }
 
                     msg.Printf( _( "No pad found for pin %s in schematic" ), msg );

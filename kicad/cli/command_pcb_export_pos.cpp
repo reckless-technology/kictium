@@ -63,7 +63,7 @@ CLI::PCB_EXPORT_POS_COMMAND::PCB_EXPORT_POS_COMMAND() :
 
     m_argParser.add_argument( ARG_NEGATE_BOTTOM_X )
             .help( UTF8STDSTR( _( "Use negative X coordinates for footprints on bottom layer "
-                                "(ascii or csv formats only)" ) ) )
+                                  "(ascii or csv formats only)" ) ) )
             .flag();
 
     m_argParser.add_argument( ARG_USE_DRILL_FILE_ORIGIN )
@@ -75,8 +75,7 @@ CLI::PCB_EXPORT_POS_COMMAND::PCB_EXPORT_POS_COMMAND() :
             .flag();
 
     m_argParser.add_argument( ARG_EXCLUDE_FOOTPRINTS_TH )
-            .help( UTF8STDSTR(
-                    _( "Exclude all footprints with through-hole pads (ascii or csv only)" ) ) )
+            .help( UTF8STDSTR( _( "Exclude all footprints with through-hole pads (ascii or csv only)" ) ) )
             .flag();
 
     m_argParser.add_argument( ARG_EXCLUDE_DNP )

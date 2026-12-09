@@ -49,8 +49,7 @@ void TWISTEDPAIR_UI::getProperties()
     m_calc.SetParameter( TRANSLINE_PARAMETERS::Z0, m_parameters[Z0_PRM] );
     m_calc.SetParameter( TRANSLINE_PARAMETERS::ANG_L, m_parameters[ANG_L_PRM] );
     m_calc.SetParameter( TRANSLINE_PARAMETERS::TWISTEDPAIR_TWIST, m_parameters[TWISTEDPAIR_TWIST_PRM] );
-    m_calc.SetParameter( TRANSLINE_PARAMETERS::TWISTEDPAIR_EPSILONR_ENV,
-                         m_parameters[TWISTEDPAIR_EPSILONR_ENV_PRM] );
+    m_calc.SetParameter( TRANSLINE_PARAMETERS::TWISTEDPAIR_EPSILONR_ENV, m_parameters[TWISTEDPAIR_EPSILONR_ENV_PRM] );
 
     if( isSelected( PHYS_DIAM_IN_PRM ) )
         m_calc.SetSynthesizeTarget( TRANSLINE_PARAMETERS::PHYS_DIAM_IN );
@@ -82,8 +81,7 @@ void TWISTEDPAIR_UI::showAnalyze()
     setErrorLevel( Z0_PRM, convertParameterStatusCode( results[TRANSLINE_PARAMETERS::Z0].second ) );
     setErrorLevel( ANG_L_PRM, convertParameterStatusCode( results[TRANSLINE_PARAMETERS::ANG_L].second ) );
     setErrorLevel( PHYS_LEN_PRM, convertParameterStatusCode( results[TRANSLINE_PARAMETERS::PHYS_LEN].second ) );
-    setErrorLevel( PHYS_DIAM_IN_PRM,
-                   convertParameterStatusCode( results[TRANSLINE_PARAMETERS::PHYS_DIAM_IN].second ) );
+    setErrorLevel( PHYS_DIAM_IN_PRM, convertParameterStatusCode( results[TRANSLINE_PARAMETERS::PHYS_DIAM_IN].second ) );
     setErrorLevel( PHYS_DIAM_OUT_PRM,
                    convertParameterStatusCode( results[TRANSLINE_PARAMETERS::PHYS_DIAM_OUT].second ) );
 }
@@ -104,8 +102,7 @@ void TWISTEDPAIR_UI::showSynthesize()
     setErrorLevel( Z0_PRM, convertParameterStatusCode( results[TRANSLINE_PARAMETERS::Z0].second ) );
     setErrorLevel( ANG_L_PRM, convertParameterStatusCode( results[TRANSLINE_PARAMETERS::ANG_L].second ) );
     setErrorLevel( PHYS_LEN_PRM, convertParameterStatusCode( results[TRANSLINE_PARAMETERS::PHYS_LEN].second ) );
-    setErrorLevel( PHYS_DIAM_IN_PRM,
-                   convertParameterStatusCode( results[TRANSLINE_PARAMETERS::PHYS_DIAM_IN].second ) );
+    setErrorLevel( PHYS_DIAM_IN_PRM, convertParameterStatusCode( results[TRANSLINE_PARAMETERS::PHYS_DIAM_IN].second ) );
     setErrorLevel( PHYS_DIAM_OUT_PRM,
                    convertParameterStatusCode( results[TRANSLINE_PARAMETERS::PHYS_DIAM_OUT].second ) );
 }

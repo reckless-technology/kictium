@@ -71,12 +71,12 @@ BOOST_AUTO_TEST_CASE( Cat5eReferenceAnalysis )
 
     auto& results = calc.GetAnalysisResults();
 
-    const double Z0 = results.at(TCP::Z0).first;
+    const double Z0 = results.at( TCP::Z0 ).first;
     BOOST_TEST( std::isfinite( Z0 ) );
     BOOST_TEST( Z0 > 0.0 );
     BOOST_TEST( Z0 == 131.16, boost::test_tools::tolerance( 0.01 ) );
 
-    const double epsEff = results.at(TCP::EPSILON_EFF).first;
+    const double epsEff = results.at( TCP::EPSILON_EFF ).first;
     BOOST_TEST( epsEff == 1.3947, boost::test_tools::tolerance( 0.01 ) );
 }
 
@@ -99,8 +99,8 @@ BOOST_AUTO_TEST_CASE( DegenerateAirSpacedParallelWires )
     const double Dout = 1.000e-3;
     const double expected = ( TC::ZF0 / M_PI ) * std::acosh( Dout / Din );
 
-    BOOST_TEST( results.at(TCP::Z0).first == expected, boost::test_tools::tolerance( 1e-9 ) );
-    BOOST_TEST( results.at(TCP::EPSILON_EFF).first == 1.0, boost::test_tools::tolerance( 1e-12 ) );
+    BOOST_TEST( results.at( TCP::Z0 ).first == expected, boost::test_tools::tolerance( 1e-9 ) );
+    BOOST_TEST( results.at( TCP::EPSILON_EFF ).first == 1.0, boost::test_tools::tolerance( 1e-12 ) );
 }
 
 

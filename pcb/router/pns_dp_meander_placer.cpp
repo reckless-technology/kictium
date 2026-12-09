@@ -36,12 +36,13 @@
 #include "pns_solid.h"
 
 
-namespace PNS {
+namespace PNS
+{
 
 DP_MEANDER_PLACER::DP_MEANDER_PLACER( ROUTER* aRouter ) :
-    MEANDER_PLACER_BASE( aRouter )
+        MEANDER_PLACER_BASE( aRouter )
 {
-    m_world       = nullptr;
+    m_world = nullptr;
     m_currentNode = nullptr;
 
     m_padToDieLengthP = 0;
@@ -52,9 +53,9 @@ DP_MEANDER_PLACER::DP_MEANDER_PLACER( ROUTER* aRouter ) :
 
     // Init temporary variables (do not leave uninitialized members)
     m_initialSegment = nullptr;
-    m_lastLength     = 0;
+    m_lastLength = 0;
     m_lastDelay = 0;
-    m_lastStatus     = TOO_SHORT;
+    m_lastStatus = TOO_SHORT;
 
     m_netClass = nullptr;
 }
@@ -95,7 +96,7 @@ bool DP_MEANDER_PLACER::Start( const VECTOR2I& aP, ITEM* aStartItem )
     }
 
     m_initialSegment = static_cast<LINKED_ITEM*>( aStartItem );
-    m_currentNode    = nullptr;
+    m_currentNode = nullptr;
     m_currentStart = PNS::HELPERS::GetSnappedStartPoint( m_initialSegment, aP );
 
     m_world = Router()->GetWorld()->Branch();
@@ -275,22 +276,21 @@ bool DP_MEANDER_PLACER::Move( const VECTOR2I& aP, ITEM* aEndItem [[maybe_unused]
     {
         m_finalShapeP = m_originPair.CP();
         m_finalShapeN = m_originPair.CN();
-        m_lastLength  = origPathLength();
-        m_lastStatus  = TOO_SHORT;
+        m_lastLength = origPathLength();
+        m_lastStatus = TOO_SHORT;
 
         return false;
     }
 
-    auto updateStatus =
-            [&]()
-            {
-                if( m_lastLength > m_settings.m_targetLength.Max() )
-                    m_lastStatus = TOO_LONG;
-                else if( m_lastLength < m_settings.m_targetLength.Min() )
-                    m_lastStatus = TOO_SHORT;
-                else
-                    m_lastStatus = TUNED;
-            };
+    auto updateStatus = [&]()
+    {
+        if( m_lastLength > m_settings.m_targetLength.Max() )
+            m_lastStatus = TOO_LONG;
+        else if( m_lastLength < m_settings.m_targetLength.Min() )
+            m_lastStatus = TOO_SHORT;
+        else
+            m_lastStatus = TUNED;
+    };
 
     DIFF_PAIR tuned( m_originPair );
 
@@ -305,7 +305,7 @@ bool DP_MEANDER_PLACER::Move( const VECTOR2I& aP, ITEM* aEndItem [[maybe_unused]
         // the length from being zero by just using the original.
         m_finalShapeP = m_originPair.CP();
         m_finalShapeN = m_originPair.CN();
-        m_lastLength  = origPathLength();
+        m_lastLength = origPathLength();
         updateStatus();
 
         return false;
@@ -491,11 +491,11 @@ bool DP_MEANDER_PLACER::Move( const VECTOR2I& aP, ITEM* aEndItem [[maybe_unused]
         if( m_settings.m_isTimeDomain )
         {
             int64_t tunedPDelay = m_router->GetInterface()->CalculateDelayForShapeLineChain(
-                    tunedP, GetOriginPair().Dimensions().Width(), true, GetOriginPair().Dimensions().Gap(), m_router->GetCurrentLayer(),
-                    m_netClass );
+                    tunedP, GetOriginPair().Dimensions().Width(), true, GetOriginPair().Dimensions().Gap(),
+                    m_router->GetCurrentLayer(), m_netClass );
             int64_t tunedNDelay = m_router->GetInterface()->CalculateDelayForShapeLineChain(
-                    tunedN, GetOriginPair().Dimensions().Width(), true, GetOriginPair().Dimensions().Gap(), m_router->GetCurrentLayer(),
-                    m_netClass );
+                    tunedN, GetOriginPair().Dimensions().Width(), true, GetOriginPair().Dimensions().Gap(),
+                    m_router->GetCurrentLayer(), m_netClass );
 
             m_lastDelay = dpDelay - std::max( tunedPDelay, tunedNDelay );
         }
@@ -523,11 +523,11 @@ bool DP_MEANDER_PLACER::Move( const VECTOR2I& aP, ITEM* aEndItem [[maybe_unused]
         if( m_settings.m_isTimeDomain )
         {
             int64_t tunedPDelay = m_router->GetInterface()->CalculateDelayForShapeLineChain(
-                    tunedP, GetOriginPair().Dimensions().Width(), true, GetOriginPair().Dimensions().Gap(), m_router->GetCurrentLayer(),
-                    m_netClass );
+                    tunedP, GetOriginPair().Dimensions().Width(), true, GetOriginPair().Dimensions().Gap(),
+                    m_router->GetCurrentLayer(), m_netClass );
             int64_t tunedNDelay = m_router->GetInterface()->CalculateDelayForShapeLineChain(
-                    tunedN, GetOriginPair().Dimensions().Width(), true, GetOriginPair().Dimensions().Gap(), m_router->GetCurrentLayer(),
-                    m_netClass );
+                    tunedN, GetOriginPair().Dimensions().Width(), true, GetOriginPair().Dimensions().Gap(),
+                    m_router->GetCurrentLayer(), m_netClass );
 
             m_lastDelay += std::max( tunedPDelay, tunedNDelay );
         }
@@ -573,7 +573,8 @@ bool DP_MEANDER_PLACER::Move( const VECTOR2I& aP, ITEM* aEndItem [[maybe_unused]
 }
 
 
-bool DP_MEANDER_PLACER::FixRoute( const VECTOR2I& aP [[maybe_unused]], ITEM* aEndItem [[maybe_unused]], bool aForceFinish [[maybe_unused]] )
+bool DP_MEANDER_PLACER::FixRoute( const VECTOR2I& aP [[maybe_unused]], ITEM* aEndItem [[maybe_unused]],
+                                  bool aForceFinish [[maybe_unused]] )
 {
     LINE lP( m_originPair.PLine(), m_finalShapeP );
     LINE lN( m_originPair.NLine(), m_finalShapeN );
@@ -596,7 +597,7 @@ bool DP_MEANDER_PLACER::AbortPlacement()
 
 bool DP_MEANDER_PLACER::HasPlacedAnything() const
 {
-     return m_originPair.CP().SegmentCount() > 0 || m_originPair.CN().SegmentCount() > 0;
+    return m_originPair.CP().SegmentCount() > 0 || m_originPair.CN().SegmentCount() > 0;
 }
 
 
@@ -716,8 +717,8 @@ void DP_MEANDER_PLACER::calculateTimeDomainTargets()
         const int64_t curDelayPair = curDelayChain - m_settings.m_signalExtraDelay; // subtract other nets
 
         bool useSignalTarget = ( m_settings.m_targetSignalLengthDelay.Opt() != MEANDER_SETTINGS::DELAY_UNCONSTRAINED );
-        const MINOPTMAX<long long int>& targetDelaySet = useSignalTarget ? m_settings.m_targetSignalLengthDelay
-                                                                         : m_settings.m_targetLengthDelay;
+        const MINOPTMAX<long long int>& targetDelaySet =
+                useSignalTarget ? m_settings.m_targetSignalLengthDelay : m_settings.m_targetLengthDelay;
 
         int64_t desiredDelayMin = targetDelaySet.Min();
         int64_t desiredDelayOpt = targetDelaySet.Opt();
@@ -736,14 +737,14 @@ void DP_MEANDER_PLACER::calculateTimeDomainTargets()
 
         const int64_t curLength = origPathLength();
         const int64_t lengthDiffMin = m_router->GetInterface()->CalculateLengthForDelay(
-                desiredDelayOpt - desiredDelayMin, GetOriginPair().Dimensions().Width(), true, GetOriginPair().Dimensions().Gap(),
-                m_router->GetCurrentLayer(), m_netClass );
+                desiredDelayOpt - desiredDelayMin, GetOriginPair().Dimensions().Width(), true,
+                GetOriginPair().Dimensions().Gap(), m_router->GetCurrentLayer(), m_netClass );
         int64_t lengthDiffOpt = m_router->GetInterface()->CalculateLengthForDelay(
-                std::abs( delayDifferenceOpt ), GetOriginPair().Dimensions().Width(), true, GetOriginPair().Dimensions().Gap(),
-                m_router->GetCurrentLayer(), m_netClass );
+                std::abs( delayDifferenceOpt ), GetOriginPair().Dimensions().Width(), true,
+                GetOriginPair().Dimensions().Gap(), m_router->GetCurrentLayer(), m_netClass );
         const int64_t lengthDiffMax = m_router->GetInterface()->CalculateLengthForDelay(
-                desiredDelayMax - desiredDelayOpt, GetOriginPair().Dimensions().Width(), true, GetOriginPair().Dimensions().Gap(),
-                m_router->GetCurrentLayer(), m_netClass );
+                desiredDelayMax - desiredDelayOpt, GetOriginPair().Dimensions().Width(), true,
+                GetOriginPair().Dimensions().Gap(), m_router->GetCurrentLayer(), m_netClass );
 
         lengthDiffOpt = delayDifferenceOpt > 0 ? lengthDiffOpt : -lengthDiffOpt;
 
@@ -752,4 +753,4 @@ void DP_MEANDER_PLACER::calculateTimeDomainTargets()
         m_settings.m_targetLength.SetMax( curLength + lengthDiffOpt + lengthDiffMax );
     }
 }
-}
+} // namespace PNS

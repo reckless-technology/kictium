@@ -54,19 +54,18 @@ struct DRC_OWN_CLEARANCE_CACHE_KEY
 
 namespace std
 {
-    template <>
-    struct hash<DRC_OWN_CLEARANCE_CACHE_KEY>
+template <>
+struct hash<DRC_OWN_CLEARANCE_CACHE_KEY>
+{
+    std::size_t operator()( const DRC_OWN_CLEARANCE_CACHE_KEY& aKey ) const
     {
-        std::size_t operator()( const DRC_OWN_CLEARANCE_CACHE_KEY& aKey ) const
-        {
-            std::size_t seed = 0xa82de1c0;
-            seed ^= std::hash<KIID>{}( aKey.m_uuid ) + 0x9e3779b9 + ( seed << 6 ) + ( seed >> 2 );
-            seed ^= std::hash<int>{}( static_cast<int>( aKey.m_layer ) ) + 0x9e3779b9
-                    + ( seed << 6 ) + ( seed >> 2 );
-            return seed;
-        }
-    };
-}
+        std::size_t seed = 0xa82de1c0;
+        seed ^= std::hash<KIID>{}( aKey.m_uuid ) + 0x9e3779b9 + ( seed << 6 ) + ( seed >> 2 );
+        seed ^= std::hash<int>{}( static_cast<int>( aKey.m_layer ) ) + 0x9e3779b9 + ( seed << 6 ) + ( seed >> 2 );
+        return seed;
+    }
+};
+} // namespace std
 
 
 class BOARD_COMMIT;
@@ -88,12 +87,12 @@ class wxFileName;
 
 namespace KIGFX
 {
-    class VIEW_OVERLAY;
+class VIEW_OVERLAY;
 };
 
-void drcPrintDebugMessage( int level, const wxString& msg, const char *function, int line );
+void drcPrintDebugMessage( int level, const wxString& msg, const char* function, int line );
 
-#define drc_dbg(level, fmt, ...) \
+#define drc_dbg( level, fmt, ... )                                                                                     \
     drcPrintDebugMessage( level, wxString::Format( fmt, __VA_ARGS__ ), __FUNCTION__, __LINE__ );
 
 class DRC_RULE_CONDITION;
@@ -102,9 +101,9 @@ class DRC_RULE;
 class DRC_CONSTRAINT;
 
 
-typedef std::function<void( const std::shared_ptr<DRC_ITEM>& aItem,
-                            const VECTOR2I& aPos, int aLayer,
-                            const std::function<void( PCB_MARKER* )>& aPathGenerator )> DRC_VIOLATION_HANDLER;
+typedef std::function<void( const std::shared_ptr<DRC_ITEM>& aItem, const VECTOR2I& aPos, int aLayer,
+                            const std::function<void( PCB_MARKER* )>& aPathGenerator )>
+        DRC_VIOLATION_HANDLER;
 
 
 /**
@@ -186,42 +185,33 @@ public:
     DRC_ENGINE( const DRC_ENGINE& ) = delete;
     DRC_ENGINE& operator=( const DRC_ENGINE& ) = delete;
 
-    void SetBoard( BOARD* aBoard ) { m_board = aBoard; }
+    void   SetBoard( BOARD* aBoard ) { m_board = aBoard; }
     BOARD* GetBoard() const { return m_board; }
 
-    void SetDesignSettings( BOARD_DESIGN_SETTINGS* aSettings ) { m_designSettings = aSettings; }
+    void                   SetDesignSettings( BOARD_DESIGN_SETTINGS* aSettings ) { m_designSettings = aSettings; }
     BOARD_DESIGN_SETTINGS* GetDesignSettings() const { return m_designSettings; }
 
-    void SetSchematicNetlist( NETLIST* aNetlist ) { m_schematicNetlist = aNetlist; }
+    void     SetSchematicNetlist( NETLIST* aNetlist ) { m_schematicNetlist = aNetlist; }
     NETLIST* GetSchematicNetlist() const { return m_schematicNetlist; }
 
-    void SetDrawingSheet( DS_PROXY_VIEW_ITEM* aDrawingSheet ) { m_drawingSheet = aDrawingSheet; }
+    void                SetDrawingSheet( DS_PROXY_VIEW_ITEM* aDrawingSheet ) { m_drawingSheet = aDrawingSheet; }
     DS_PROXY_VIEW_ITEM* GetDrawingSheet() const { return m_drawingSheet; }
 
-    void SetDebugOverlay( std::shared_ptr<KIGFX::VIEW_OVERLAY> aOverlay )
-    {
-        m_debugOverlay = aOverlay;
-    }
+    void SetDebugOverlay( std::shared_ptr<KIGFX::VIEW_OVERLAY> aOverlay ) { m_debugOverlay = aOverlay; }
 
     std::shared_ptr<KIGFX::VIEW_OVERLAY> GetDebugOverlay() const { return m_debugOverlay; }
 
     /**
      * Set an optional DRC violation handler (receives DRC_ITEMs and positions).
      */
-    void SetViolationHandler( DRC_VIOLATION_HANDLER aHandler )
-    {
-        m_violationHandler = std::move( aHandler );
-    }
+    void SetViolationHandler( DRC_VIOLATION_HANDLER aHandler ) { m_violationHandler = std::move( aHandler ); }
 
-    void ClearViolationHandler()
-    {
-        m_violationHandler = DRC_VIOLATION_HANDLER();
-    }
+    void ClearViolationHandler() { m_violationHandler = DRC_VIOLATION_HANDLER(); }
 
     /**
      * Set an optional reporter for user-level progress info.
      */
-    void SetProgressReporter( PROGRESS_REPORTER* aProgRep ) { m_progressReporter = aProgRep; }
+    void               SetProgressReporter( PROGRESS_REPORTER* aProgRep ) { m_progressReporter = aProgRep; }
     PROGRESS_REPORTER* GetProgressReporter() const { return m_progressReporter; }
 
     /**
@@ -331,12 +321,11 @@ public:
      */
     int GetErrorLimit( int error_code );
 
-    DRC_CONSTRAINT EvalRules( DRC_CONSTRAINT_T aConstraintType, const BOARD_ITEM* a,
-                              const BOARD_ITEM* b, PCB_LAYER_ID aLayer,
-                              REPORTER* aReporter = nullptr );
+    DRC_CONSTRAINT EvalRules( DRC_CONSTRAINT_T aConstraintType, const BOARD_ITEM* a, const BOARD_ITEM* b,
+                              PCB_LAYER_ID aLayer, REPORTER* aReporter = nullptr );
 
-    DRC_CONSTRAINT EvalZoneConnection( const BOARD_ITEM* a, const BOARD_ITEM* b,
-                                       PCB_LAYER_ID aLayer, REPORTER* aReporter = nullptr );
+    DRC_CONSTRAINT EvalZoneConnection( const BOARD_ITEM* a, const BOARD_ITEM* b, PCB_LAYER_ID aLayer,
+                                       REPORTER* aReporter = nullptr );
 
     /**
      * Evaluate all clearance-related constraints in a single batch call.
@@ -347,8 +336,7 @@ public:
      * @param aLayer Layer to evaluate constraints on
      * @return DRC_CLEARANCE_BATCH containing all clearance constraint values
      */
-    DRC_CLEARANCE_BATCH EvalClearanceBatch( const BOARD_ITEM* a, const BOARD_ITEM* b,
-                                            PCB_LAYER_ID aLayer );
+    DRC_CLEARANCE_BATCH EvalClearanceBatch( const BOARD_ITEM* a, const BOARD_ITEM* b, PCB_LAYER_ID aLayer );
 
     /**
      * Get the cached own clearance for an item on a specific layer.
@@ -361,8 +349,7 @@ public:
      * @param aSource optionally reports the source as a user-readable string.
      * @return the clearance in internal units.
      */
-    int GetCachedOwnClearance( const BOARD_ITEM* aItem, PCB_LAYER_ID aLayer,
-                               wxString* aSource = nullptr );
+    int GetCachedOwnClearance( const BOARD_ITEM* aItem, PCB_LAYER_ID aLayer, wxString* aSource = nullptr );
 
     /**
      * Invalidate the clearance cache for a specific item.
@@ -388,8 +375,7 @@ public:
      */
     void InitializeClearanceCache();
 
-    void ProcessAssertions( const BOARD_ITEM* a,
-                            std::function<void( const DRC_CONSTRAINT* )> aFailureHandler,
+    void ProcessAssertions( const BOARD_ITEM* a, std::function<void( const DRC_CONSTRAINT* )> aFailureHandler,
                             REPORTER* aReporter = nullptr );
 
     bool HasRulesForConstraintType( DRC_CONSTRAINT_T constraintID );
@@ -424,8 +410,8 @@ public:
      * more violations than its limit keeps the same ones on every run.  \a aPathGenerator is therefore called after
      * this function has returned: it must not refer to anything local to the caller.
      */
-    void ReportViolation( const std::shared_ptr<DRC_ITEM>& aItem, const VECTOR2I& aPos,
-                          int aMarkerLayer, const std::function<void( PCB_MARKER* )>& aPathGenerator = {} );
+    void ReportViolation( const std::shared_ptr<DRC_ITEM>& aItem, const VECTOR2I& aPos, int aMarkerLayer,
+                          const std::function<void( PCB_MARKER* )>& aPathGenerator = {} );
 
     bool KeepRefreshing( bool aWait = false );
     void AdvanceProgress();
@@ -463,9 +449,9 @@ public:
      * @param aConstraint Constraint context for expression evaluation
      * @param aReporter Reporter for compile or evaluation errors
      */
-    std::vector<BOARD_ITEM*> GetItemsMatchingCondition( const wxString& aExpression,
+    std::vector<BOARD_ITEM*> GetItemsMatchingCondition( const wxString&  aExpression,
                                                         DRC_CONSTRAINT_T aConstraint = ASSERTION_CONSTRAINT,
-                                                        REPORTER* aReporter = nullptr );
+                                                        REPORTER*        aReporter = nullptr );
 
     std::vector<BOARD_ITEM*> GetItemsMatchingRule( const std::shared_ptr<DRC_RULE>& aRule,
                                                    REPORTER*                        aReporter = nullptr );
@@ -479,15 +465,14 @@ public:
      * @param aBaseDpName will be filled with the base name, like DIFF
      * @return 1 if aNetName is the positive half of a pair, -1 if negative, 0 if not a diff pair
      */
-    static int MatchDpSuffix( const wxString& aNetName, wxString& aComplementNet,
-                              wxString& aBaseDpName );
+    static int MatchDpSuffix( const wxString& aNetName, wxString& aComplementNet, wxString& aBaseDpName );
 
     /**
      * Check if the given collision between a track and another item occurs during the track's
      * entry into a net-tie pad.
      */
-    bool IsNetTieExclusion( int aTrackNetCode, PCB_LAYER_ID aTrackLayer,
-                            const VECTOR2I& aCollisionPos, BOARD_ITEM* aCollidingItem );
+    bool IsNetTieExclusion( int aTrackNetCode, PCB_LAYER_ID aTrackLayer, const VECTOR2I& aCollisionPos,
+                            BOARD_ITEM* aCollidingItem );
 
 private:
     /// Destroy this engine's provider instances, first clearing the pointers to them in its board's markers
@@ -502,10 +487,7 @@ private:
     void deliverViolation( const std::shared_ptr<DRC_ITEM>& aItem, const VECTOR2I& aPos, int aMarkerLayer,
                            const std::function<void( PCB_MARKER* )>& aPathGenerator );
 
-    void addRule( std::shared_ptr<DRC_RULE>& rule )
-    {
-        m_rules.push_back(rule);
-    }
+    void addRule( std::shared_ptr<DRC_RULE>& rule ) { m_rules.push_back( rule ); }
 
     /**
      * Load and parse a rule set from an sexpr text file.
@@ -518,15 +500,15 @@ private:
 
     struct DRC_ENGINE_CONSTRAINT
     {
-        LSET                       layerTest;
-        DRC_RULE_CONDITION*        condition;
-        std::shared_ptr<DRC_RULE>  parentRule;
-        DRC_CONSTRAINT             constraint;
+        LSET                      layerTest;
+        DRC_RULE_CONDITION*       condition;
+        std::shared_ptr<DRC_RULE> parentRule;
+        DRC_CONSTRAINT            constraint;
 
         // Pre-resolved zone pointer for implicit keepout disallow rules. Allows the fast
         // path in processConstraint to skip UUID parsing and expression evaluation by
         // doing a direct bounding box pre-filter against the keepout zone.
-        ZONE*                      implicitKeepoutZone = nullptr;
+        ZONE* implicitKeepoutZone = nullptr;
     };
 
     void loadImplicitRules();
@@ -537,24 +519,24 @@ private:
     std::shared_ptr<DRC_RULE> createImplicitRule( const wxString& name, DRC_IMPLICIT_SOURCE aImplicitSource );
 
 protected:
-    BOARD_DESIGN_SETTINGS*     m_designSettings;
-    BOARD*                     m_board;
-    DS_PROXY_VIEW_ITEM*        m_drawingSheet;
-    NETLIST*                   m_schematicNetlist;
+    BOARD_DESIGN_SETTINGS* m_designSettings;
+    BOARD*                 m_board;
+    DS_PROXY_VIEW_ITEM*    m_drawingSheet;
+    NETLIST*               m_schematicNetlist;
 
-    std::vector<std::shared_ptr<DRC_RULE>>  m_rules;
-    std::vector<std::shared_ptr<DRC_RULE>>  m_rejectedRules;
-    bool                                    m_rulesValid;
+    std::vector<std::shared_ptr<DRC_RULE>> m_rules;
+    std::vector<std::shared_ptr<DRC_RULE>> m_rejectedRules;
+    bool                                   m_rulesValid;
     /// This engine's own provider instances (never shared with another engine), and the way they are listed
     std::vector<std::unique_ptr<DRC_TEST_PROVIDER>> m_ownedProviders;
     bool                                            m_ownedAreShowMatches = false;
-    std::vector<DRC_TEST_PROVIDER*>         m_testProviders;
+    std::vector<DRC_TEST_PROVIDER*>                 m_testProviders;
 
-    std::optional<int>         m_violationLimit;
-    std::vector<int>           m_errorLimits;
-    mutable std::mutex         m_errorLimitsMutex;
-    bool                       m_reportAllTrackErrors;
-    bool                       m_testFootprints;
+    std::optional<int> m_violationLimit;
+    std::vector<int>   m_errorLimits;
+    mutable std::mutex m_errorLimitsMutex;
+    bool               m_reportAllTrackErrors;
+    bool               m_testFootprints;
 
     /// Set for the length of a scoped run only
     std::unique_ptr<DRC_ITEM_SCOPE> m_itemScope;
@@ -565,7 +547,7 @@ protected:
     // constraint -> rule -> provider
     std::map<DRC_CONSTRAINT_T, std::vector<DRC_ENGINE_CONSTRAINT*>*> m_constraintMap;
 
-    DRC_VIOLATION_HANDLER      m_violationHandler;
+    DRC_VIOLATION_HANDLER m_violationHandler;
 
     /// A violation held back until its provider is done, with what it is ordered by
     struct PENDING_VIOLATION
@@ -585,8 +567,8 @@ protected:
     /// Guarded by m_errorLimitsMutex, as is m_isBufferingViolations.
     std::map<int, std::vector<PENDING_VIOLATION>> m_pendingViolations;
     bool                                          m_isBufferingViolations = false;
-    REPORTER*                  m_logReporter;
-    PROGRESS_REPORTER*         m_progressReporter;
+    REPORTER*                                     m_logReporter;
+    PROGRESS_REPORTER*                            m_progressReporter;
     std::int8_t                                   m_poolPriority = 0;     ///< The priority of this engine's pool tasks
     thread_pool*                                  m_threadPool = nullptr; ///< The engine's own pool, or null
 
@@ -610,10 +592,10 @@ protected:
 
     // Mutex protecting clearance caches for thread-safe access.
     // Uses shared_mutex for reader-writer pattern (many concurrent reads, exclusive writes).
-    mutable std::shared_mutex m_clearanceCacheMutex;
-    bool m_hasExplicitClearanceRules = false;
-    bool m_hasGeometryDependentRules = false;
-    bool m_hasDiffPairClearanceOverrides = false;
+    mutable std::shared_mutex                                       m_clearanceCacheMutex;
+    bool                                                            m_hasExplicitClearanceRules = false;
+    bool                                                            m_hasGeometryDependentRules = false;
+    bool                                                            m_hasDiffPairClearanceOverrides = false;
     std::map<DRC_CONSTRAINT_T, std::vector<DRC_ENGINE_CONSTRAINT*>> m_explicitConstraints;
 
     // Whether a clearance rule's condition can read an item's geometry; see DoClearanceRulesReadGeometry()

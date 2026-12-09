@@ -26,7 +26,8 @@
 #include <progress_reporter.h>
 
 
-PCB_IO_TARGET3001::PCB_IO_TARGET3001() : PCB_IO( wxS( "TARGET 3001!" ) )
+PCB_IO_TARGET3001::PCB_IO_TARGET3001() :
+        PCB_IO( wxS( "TARGET 3001!" ) )
 {
 }
 

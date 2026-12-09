@@ -75,8 +75,7 @@ inline SFVEC3F SphericalToCartesian( float aInclination, float aAzimuth )
 {
     float sinInc = glm::sin( aInclination );
 
-    return SFVEC3F( sinInc * glm::cos( aAzimuth ), sinInc * glm::sin( aAzimuth ),
-                    glm::cos( aInclination ) );
+    return SFVEC3F( sinInc * glm::cos( aAzimuth ), sinInc * glm::sin( aAzimuth ), glm::cos( aInclination ) );
 }
 
 
@@ -110,14 +109,14 @@ inline SFVEC3F CosWeightedRandomHemisphereDirection( const SFVEC3F& n )
     const float zs = sinf( theta ) * sinf( phi );
 
     const SFVEC3F y( n.x, n.y, n.z );
-    SFVEC3F h = y;
+    SFVEC3F       h = y;
 
     if( fabs( h.x ) <= fabs( h.y ) && fabs( h.x ) <= fabs( h.z ) )
-        h.x= 1.0f;
+        h.x = 1.0f;
     else if( fabs( h.y ) <= fabs( h.x ) && fabs( h.y ) <= fabs( h.z ) )
-        h.y= 1.0f;
+        h.y = 1.0f;
     else
-        h.z= 1.0f;
+        h.z = 1.0f;
 
 
     const SFVEC3F x = glm::normalize( glm::cross( h, y ) );
@@ -140,8 +139,7 @@ inline SFVEC3F CosWeightedRandomHemisphereDirection( const SFVEC3F& n )
  * @param aOutVector the refracted vector.
  * @return true
  */
-inline bool Refract( const SFVEC3F &aInVector, const SFVEC3F &aNormal, float aRin_over_Rout,
-                     SFVEC3F& aOutVector )
+inline bool Refract( const SFVEC3F& aInVector, const SFVEC3F& aNormal, float aRin_over_Rout, SFVEC3F& aOutVector )
 {
     float cosThetaI = -glm::dot( aNormal, aInVector );
     float sin2ThetaI = glm::max( 0.0f, 1.0f - cosThetaI * cosThetaI );
@@ -153,9 +151,7 @@ inline bool Refract( const SFVEC3F &aInVector, const SFVEC3F &aNormal, float aRi
 
     float cosThetaT = sqrtf( 1.0f - sin2ThetaT );
 
-    aOutVector = glm::normalize( aRin_over_Rout * aInVector +
-                                 ( aRin_over_Rout * cosThetaI - cosThetaT ) *
-                                 aNormal );
+    aOutVector = glm::normalize( aRin_over_Rout * aInVector + ( aRin_over_Rout * cosThetaI - cosThetaT ) * aNormal );
 
     return true;
 }
@@ -163,28 +159,24 @@ inline bool Refract( const SFVEC3F &aInVector, const SFVEC3F &aNormal, float aRi
 
 inline float mapf( float x, float in_min, float in_max, float out_min, float out_max )
 {
-  x = glm::clamp( x, in_min, in_max );
+    x = glm::clamp( x, in_min, in_max );
 
-  return (x - in_min) * (out_max - out_min) / (in_max - in_min) + out_min;
+    return ( x - in_min ) * ( out_max - out_min ) / ( in_max - in_min ) + out_min;
 }
 
-inline float RGBtoGray( const SFVEC3F &aColor )
+inline float RGBtoGray( const SFVEC3F& aColor )
 {
-    return (aColor.r * 0.2126f +
-            aColor.g * 0.7152f +
-            aColor.b * 0.0722f);
+    return ( aColor.r * 0.2126f + aColor.g * 0.7152f + aColor.b * 0.0722f );
 }
 
-inline SFVEC3F MaterialDiffuseToColorCAD( const SFVEC3F &aDiffuseColor )
+inline SFVEC3F MaterialDiffuseToColorCAD( const SFVEC3F& aDiffuseColor )
 {
     // convert to a discret scale of grays
     const float luminance = glm::min(
-            ( ( (float) ( (unsigned int) ( 4.0f * RGBtoGray( aDiffuseColor ) ) ) + 0.5f ) / 4.0f )
-                    * 1.0f,
-            1.0f );
+            ( ( (float) ( (unsigned int) ( 4.0f * RGBtoGray( aDiffuseColor ) ) ) + 0.5f ) / 4.0f ) * 1.0f, 1.0f );
 
-    const float maxValue = glm::max( glm::max( glm::max( aDiffuseColor.r, aDiffuseColor.g ),
-                                               aDiffuseColor.b ), FLT_EPSILON );
+    const float maxValue =
+            glm::max( glm::max( glm::max( aDiffuseColor.r, aDiffuseColor.g ), aDiffuseColor.b ), FLT_EPSILON );
 
     return ( aDiffuseColor / SFVEC3F( maxValue ) ) * 0.125f + luminance * 0.875f;
 }

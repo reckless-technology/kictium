@@ -51,8 +51,7 @@ void SYMBOL_EDIT_FRAME::PushSymbolToUndoList( const wxString& aDescription, LIB_
 }
 
 
-void SYMBOL_EDIT_FRAME::SaveCopyInUndoList( const wxString& aDescription, LIB_SYMBOL* aSymbol,
-                                            UNDO_REDO aUndoType )
+void SYMBOL_EDIT_FRAME::SaveCopyInUndoList( const wxString& aDescription, LIB_SYMBOL* aSymbol, UNDO_REDO aUndoType )
 {
     if( aSymbol )
         PushSymbolToUndoList( aDescription, new LIB_SYMBOL( *aSymbol ), aUndoType );
@@ -163,5 +162,3 @@ void SYMBOL_EDIT_FRAME::GetSymbolFromUndoList()
     RebuildView();
     OnModify();
 }
-
-

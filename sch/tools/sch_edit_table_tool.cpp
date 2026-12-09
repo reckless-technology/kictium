@@ -117,7 +117,7 @@ int SCH_EDIT_TABLE_TOOL::ExportTableToCSV( const TOOL_EVENT& aEvent [[maybe_unus
 
     // Show file save dialog
     wxFileDialog saveDialog( m_frame, _( "Export Table to CSV" ), wxEmptyString, wxEmptyString,
-                            _( "CSV files (*.csv)|*.csv" ), wxFD_SAVE | wxFD_OVERWRITE_PROMPT );
+                             _( "CSV files (*.csv)|*.csv" ), wxFD_SAVE | wxFD_OVERWRITE_PROMPT );
 
     KIPLATFORM::UI::AllowNetworkFileSystems( &saveDialog );
 
@@ -140,8 +140,8 @@ int SCH_EDIT_TABLE_TOOL::ExportTableToCSV( const TOOL_EVENT& aEvent [[maybe_unus
 
     if( !outFile.is_open() )
     {
-        wxMessageBox( wxString::Format( _( "Failed to open file:\n%s" ), filePath ),
-                      _( "Export Error" ), wxOK | wxICON_ERROR, m_frame );
+        wxMessageBox( wxString::Format( _( "Failed to open file:\n%s" ), filePath ), _( "Export Error" ),
+                      wxOK | wxICON_ERROR, m_frame );
 
         if( clearSelection )
             m_toolMgr->RunAction( ACTIONS::selectionClear );
@@ -150,20 +150,19 @@ int SCH_EDIT_TABLE_TOOL::ExportTableToCSV( const TOOL_EVENT& aEvent [[maybe_unus
     }
 
     // Helper function to escape CSV fields
-    auto escapeCSV =
-            []( const wxString& field ) -> wxString
-            {
-                wxString escaped = field;
+    auto escapeCSV = []( const wxString& field ) -> wxString
+    {
+        wxString escaped = field;
 
-                // If field contains comma, quote, or newline, wrap in quotes and escape quotes
-                if( escaped.Contains( ',' ) || escaped.Contains( '\"' ) || escaped.Contains( '\n' ) )
-                {
-                    escaped.Replace( "\"", "\"\"" );  // Escape quotes by doubling them
-                    escaped = "\"" + escaped + "\"";
-                }
+        // If field contains comma, quote, or newline, wrap in quotes and escape quotes
+        if( escaped.Contains( ',' ) || escaped.Contains( '\"' ) || escaped.Contains( '\n' ) )
+        {
+            escaped.Replace( "\"", "\"\"" ); // Escape quotes by doubling them
+            escaped = "\"" + escaped + "\"";
+        }
 
-                return escaped;
-            };
+        return escaped;
+    };
 
     // Export table data
     for( int row = 0; row < parentTable->GetRowCount(); ++row )

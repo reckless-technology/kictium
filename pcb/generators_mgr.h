@@ -56,8 +56,7 @@ public:
      * @param aName is the display name.
      * @param aCreateFunc is the create function.
      */
-    void Register( const wxString& aTypeStr, const wxString& aName,
-                   std::function<PCB_GENERATOR*( void )> aCreateFunc );
+    void Register( const wxString& aTypeStr, const wxString& aName, std::function<PCB_GENERATOR*( void )> aCreateFunc );
 
     PCB_GENERATOR* CreateFromType( const wxString& aTypeStr );
 

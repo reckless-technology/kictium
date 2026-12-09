@@ -62,11 +62,10 @@ FONT_CONFIG emfFontConfig()
         return FONT_CONFIG( nullptr, FcConfigDestroy );
 
     // Glyph indices belong to these font files, not other installed revisions of the same family.
-    const char* files[] = { "SourceSansPro-Regular.ttf", "SourceSansPro-Semibold.ttf",
-                            "SourceSans3-Regular.otf", "SourceSans3-Semibold.otf",
-                            "Carlito-Regular.ttf", "Carlito-Bold.ttf",
-                            "NimbusSans-Regular.t1", "NimbusSans-Bold.t1",
-                            "NimbusSans-Italic.t1", "NimbusSans-BoldItalic.t1" };
+    const char* files[] = { "SourceSansPro-Regular.ttf", "SourceSansPro-Semibold.ttf", "SourceSans3-Regular.otf",
+                            "SourceSans3-Semibold.otf",  "Carlito-Regular.ttf",        "Carlito-Bold.ttf",
+                            "NimbusSans-Regular.t1",     "NimbusSans-Bold.t1",         "NimbusSans-Italic.t1",
+                            "NimbusSans-BoldItalic.t1" };
 
     bool added = false;
 
@@ -121,12 +120,11 @@ bool containsRaster( std::string_view aSvg )
 bool OleRenderEmf( const std::vector<uint8_t>& aEmf, int aMaxWidth, int aMaxHeight, wxImage& aImage,
                    double aTargetAspect )
 {
-    using boost::endian::load_little_u32;
     using boost::endian::load_little_s32;
+    using boost::endian::load_little_u32;
 
     if( aEmf.size() < 108 || aEmf.size() > MAX_EMF_BYTES || load_little_u32( aEmf.data() ) != 1
-        || load_little_u32( aEmf.data() + 4 ) < 88
-        || load_little_u32( aEmf.data() + 40 ) != 0x464D4520
+        || load_little_u32( aEmf.data() + 4 ) < 88 || load_little_u32( aEmf.data() + 40 ) != 0x464D4520
         || load_little_u32( aEmf.data() + 48 ) != aEmf.size() || !std::isfinite( aTargetAspect ) )
     {
         return false;
@@ -157,8 +155,8 @@ bool OleRenderEmf( const std::vector<uint8_t>& aEmf, int aMaxWidth, int aMaxHeig
         offset += length;
     }
 
-    VECTOR2I size = OleWmfRenderSize( static_cast<int>( width ), static_cast<int>( height ),
-                                     aMaxWidth, aMaxHeight, aTargetAspect );
+    VECTOR2I size = OleWmfRenderSize( static_cast<int>( width ), static_cast<int>( height ), aMaxWidth, aMaxHeight,
+                                      aTargetAspect );
 
     if( size.x <= 0 || size.y <= 0 || size_t( size.x ) * size.y > MAX_RENDER_PIXELS )
         return false;
@@ -175,9 +173,9 @@ bool OleRenderEmf( const std::vector<uint8_t>& aEmf, int aMaxWidth, int aMaxHeig
     options.fontConfig = fonts.get();
 
     std::vector<char> input( aEmf.begin(), aEmf.end() );
-    char* svg = nullptr;
-    size_t svgLength = 0;
-    int converted = emf2svg( input.data(), input.size(), &svg, &svgLength, &options );
+    char*             svg = nullptr;
+    size_t            svgLength = 0;
+    int               converted = emf2svg( input.data(), input.size(), &svg, &svgLength, &options );
     std::unique_ptr<char, decltype( &free )> svgOwner( svg, free );
 
     if( !converted || !svg || svgLength == 0 || svgLength > MAX_EMF_BYTES )
@@ -187,8 +185,8 @@ bool OleRenderEmf( const std::vector<uint8_t>& aEmf, int aMaxWidth, int aMaxHeig
     if( containsRaster( std::string_view( svg, svgLength ) ) )
         return false;
 
-    std::unique_ptr<NSVGimage, decltype( &nsvgDelete )> drawing(
-            nsvgParseWithFontConfig( svg, "px", 96, fonts.get() ), nsvgDelete );
+    std::unique_ptr<NSVGimage, decltype( &nsvgDelete )> drawing( nsvgParseWithFontConfig( svg, "px", 96, fonts.get() ),
+                                                                 nsvgDelete );
 
     if( !drawing || !drawing->shapes || !std::isfinite( drawing->width ) || !std::isfinite( drawing->height )
         || drawing->width <= 0 || drawing->height <= 0 || drawing->width > aMaxWidth + 1.0
@@ -203,8 +201,8 @@ bool OleRenderEmf( const std::vector<uint8_t>& aEmf, int aMaxWidth, int aMaxHeig
     if( size_t( renderWidth ) * renderHeight > MAX_RENDER_PIXELS )
         return false;
 
-    std::unique_ptr<NSVGrasterizer, decltype( &nsvgDeleteRasterizer )> rasterizer(
-            nsvgCreateRasterizer(), nsvgDeleteRasterizer );
+    std::unique_ptr<NSVGrasterizer, decltype( &nsvgDeleteRasterizer )> rasterizer( nsvgCreateRasterizer(),
+                                                                                   nsvgDeleteRasterizer );
 
     if( !rasterizer )
         return false;

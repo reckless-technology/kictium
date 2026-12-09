@@ -50,17 +50,18 @@ namespace KIGFX
 {
 class COLOR4D;
 enum class CROSS_HAIR_MODE : int;
-};
+}; // namespace KIGFX
 
 #define traceSettings wxT( "KICAD_SETTINGS" )
 
-enum class SETTINGS_LOC {
-    USER,       ///< The main config directory (e.g. ~/.config/kicad/)
-    PROJECT,    ///< The settings directory inside a project folder
-    COLORS,     ///< The color scheme directory (e.g. ~/.config/kicad/colors/)
-    TOOLBARS,   ///< The toolbar directory (e.g. ~/.config/kicad/toolbars/)
-    NESTED,     ///< Not stored in a file, but inside another JSON_SETTINGS
-    NONE,       ///< No directory prepended, full path in filename (used for PROJECT_FILE)
+enum class SETTINGS_LOC
+{
+    USER,     ///< The main config directory (e.g. ~/.config/kicad/)
+    PROJECT,  ///< The settings directory inside a project folder
+    COLORS,   ///< The color scheme directory (e.g. ~/.config/kicad/colors/)
+    TOOLBARS, ///< The toolbar directory (e.g. ~/.config/kicad/toolbars/)
+    NESTED,   ///< Not stored in a file, but inside another JSON_SETTINGS
+    NONE,     ///< No directory prepended, full path in filename (used for PROJECT_FILE)
 };
 
 
@@ -74,10 +75,11 @@ public:
 
     JSON_SETTINGS( const wxString& aFilename, SETTINGS_LOC aLocation, int aSchemaVersion ) :
             JSON_SETTINGS( aFilename, aLocation, aSchemaVersion, true, true, true )
-    {}
+    {
+    }
 
-    JSON_SETTINGS( const wxString& aFilename, SETTINGS_LOC aLocation, int aSchemaVersion,
-                   bool aCreateIfMissing, bool aCreateIfDefault, bool aWriteFile );
+    JSON_SETTINGS( const wxString& aFilename, SETTINGS_LOC aLocation, int aSchemaVersion, bool aCreateIfMissing,
+                   bool aCreateIfDefault, bool aWriteFile );
 
     virtual ~JSON_SETTINGS();
 
@@ -92,7 +94,7 @@ public:
 
     void SetFilename( const wxString& aFilename ) { m_filename = aFilename; }
 
-    void SetLocation( SETTINGS_LOC aLocation ) { m_location = aLocation; }
+    void         SetLocation( SETTINGS_LOC aLocation ) { m_location = aLocation; }
     SETTINGS_LOC GetLocation() const { return m_location; }
 
     /**
@@ -120,7 +122,7 @@ public:
      */
 
     nlohmann::json& At( const std::string& aPath );
-    bool Contains( const std::string& aPath ) const;
+    bool            Contains( const std::string& aPath ) const;
 
     JSON_SETTINGS_INTERNALS* Internals();
 
@@ -208,7 +210,7 @@ public:
      * @param aPath is the path within the document to retrieve
      * @return a value from within this document
      */
-    template<typename ValueType>
+    template <typename ValueType>
     std::optional<ValueType> Get( const std::string& aPath ) const;
 
     /**
@@ -218,7 +220,7 @@ public:
      * @param aPath is a path to store in the form "key1.key2.key3"
      * @param aVal is the value to store
      */
-    template<typename ValueType>
+    template <typename ValueType>
     void Set( const std::string& aPath, ValueType aVal );
 
     virtual std::map<std::string, nlohmann::json> GetFileHistories();
@@ -257,10 +259,7 @@ public:
      */
     void ReleaseNestedSettings( NESTED_SETTINGS* aSettings );
 
-    void SetManager( SETTINGS_MANAGER* aManager )
-    {
-        m_manager = aManager;
-    }
+    void SetManager( SETTINGS_MANAGER* aManager ) { m_manager = aManager; }
 
     /**
      * Sets the given string if the given key/path is present
@@ -314,8 +313,7 @@ protected:
      * @param aNewSchemaVersion is the ending schema version for this migration
      * @param aMigrator is a function that performs the migration and returns true if successful
      */
-    void registerMigration( int aOldSchemaVersion, int aNewSchemaVersion,
-                            std::function<bool(void)> aMigrator );
+    void registerMigration( int aOldSchemaVersion, int aNewSchemaVersion, std::function<bool( void )> aMigrator );
 
     /**
      * Translates a legacy wxConfig value to a given JSON pointer value
@@ -324,7 +322,7 @@ protected:
      * @param aKey is the key (within the current path) to read
      * @param aDest is a string that will form a JSON pointer (key1.key2.key3) to write to
      */
-    template<typename ValueType>
+    template <typename ValueType>
     bool fromLegacy( wxConfigBase* aConfig, const std::string& aKey, const std::string& aDest );
 
     /**
@@ -333,8 +331,7 @@ protected:
      * @param aKey is the key (within the current path) to read
      * @param aDest is a string that will form a JSON pointer (key1.key2.key3) to write to
      */
-    bool fromLegacyString( wxConfigBase* aConfig, const std::string& aKey,
-                           const std::string& aDest );
+    bool fromLegacyString( wxConfigBase* aConfig, const std::string& aKey, const std::string& aDest );
 
     /**
      * Translates a legacy COLOR4D stored in a wxConfig string to a given JSON pointer value
@@ -342,8 +339,7 @@ protected:
      * @param aKey is the key (within the current path) to read
      * @param aDest is a string that will form a JSON pointer (key1.key2.key3) to write to
      */
-    bool fromLegacyColor( wxConfigBase* aConfig, const std::string& aKey,
-                          const std::string& aDest );
+    bool fromLegacyColor( wxConfigBase* aConfig, const std::string& aKey, const std::string& aDest );
 
     /**
      * Flushes nested settings and parameters into the JSON store.
@@ -357,15 +353,9 @@ protected:
      */
     std::string formatFileContents();
 
-    virtual wxString getFileExt() const
-    {
-        return wxT( "json" );
-    }
+    virtual wxString getFileExt() const { return wxT( "json" ); }
 
-    virtual wxString getLegacyFileExt() const
-    {
-        return wxEmptyString;
-    }
+    virtual wxString getLegacyFileExt() const { return wxEmptyString; }
 
     /**
      * Helper to retrieve a value from a JSON object (dictionary) as a certain result type
@@ -375,7 +365,7 @@ protected:
      * @param aDefault is the default result type.
      * @return the result, or aDefault if aKey is not found.
      */
-    template<typename ResultType>
+    template <typename ResultType>
     static ResultType fetchOrDefault( const nlohmann::json& aJson, const std::string& aKey,
                                       ResultType aDefault = ResultType() );
 
@@ -449,15 +439,16 @@ private:
      * @param aParseError is set when the document is not valid JSON
      * @return false if the document did not parse or its version could not be read
      */
-    bool parseAndMigrate( const std::function<bool( nlohmann::json& )>& aParse, bool& aMigrated,
-                          bool& aParseError );
+    bool parseAndMigrate( const std::function<bool( nlohmann::json& )>& aParse, bool& aMigrated, bool& aParseError );
 };
 
 // Specializations to allow conversion between wxString and std::string via JSON_SETTINGS API
 
-template<> KICOMMON_API std::optional<wxString> JSON_SETTINGS::Get( const std::string& aPath ) const;
+template <>
+KICOMMON_API std::optional<wxString> JSON_SETTINGS::Get( const std::string& aPath ) const;
 
-template<> KICOMMON_API void JSON_SETTINGS::Set<wxString>( const std::string& aPath, wxString aVal );
+template <>
+KICOMMON_API void JSON_SETTINGS::Set<wxString>( const std::string& aPath, wxString aVal );
 
 // Specializations to allow directly reading/writing wxStrings from JSON
 
@@ -465,23 +456,25 @@ KICOMMON_API void to_json( nlohmann::json& aJson, const wxString& aString );
 
 KICOMMON_API void from_json( const nlohmann::json& aJson, wxString& aString );
 
-extern template std::optional<bool>   JSON_SETTINGS::Get<bool>( const std::string& aPath ) const;
-extern template std::optional<double> JSON_SETTINGS::Get<double>( const std::string& aPath ) const;
-extern template std::optional<float>  JSON_SETTINGS::Get<float>( const std::string& aPath ) const;
-extern template std::optional<int>    JSON_SETTINGS::Get<int>( const std::string& aPath ) const;
+extern template std::optional<bool>         JSON_SETTINGS::Get<bool>( const std::string& aPath ) const;
+extern template std::optional<double>       JSON_SETTINGS::Get<double>( const std::string& aPath ) const;
+extern template std::optional<float>        JSON_SETTINGS::Get<float>( const std::string& aPath ) const;
+extern template std::optional<int>          JSON_SETTINGS::Get<int>( const std::string& aPath ) const;
 extern template std::optional<unsigned int> JSON_SETTINGS::Get<unsigned int>( const std::string& aPath ) const;
-extern template std::optional<unsigned long long> JSON_SETTINGS::Get<unsigned long long>( const std::string& aPath ) const;
-extern template std::optional<std::string> JSON_SETTINGS::Get<std::string>( const std::string& aPath ) const;
+extern template std::optional<unsigned long long>
+JSON_SETTINGS::Get<unsigned long long>( const std::string& aPath ) const;
+extern template std::optional<std::string>    JSON_SETTINGS::Get<std::string>( const std::string& aPath ) const;
 extern template std::optional<nlohmann::json> JSON_SETTINGS::Get<nlohmann::json>( const std::string& aPath ) const;
 extern template std::optional<KIGFX::COLOR4D> JSON_SETTINGS::Get<KIGFX::COLOR4D>( const std::string& aPath ) const;
-extern template std::optional<BOM_FIELD> JSON_SETTINGS::Get<BOM_FIELD>( const std::string& aPath ) const;
-extern template std::optional<BOM_PRESET> JSON_SETTINGS::Get<BOM_PRESET>( const std::string& aPath ) const;
+extern template std::optional<BOM_FIELD>      JSON_SETTINGS::Get<BOM_FIELD>( const std::string& aPath ) const;
+extern template std::optional<BOM_PRESET>     JSON_SETTINGS::Get<BOM_PRESET>( const std::string& aPath ) const;
 extern template std::optional<BOM_FMT_PRESET> JSON_SETTINGS::Get<BOM_FMT_PRESET>( const std::string& aPath ) const;
-extern template std::optional<GRID> JSON_SETTINGS::Get<GRID>( const std::string& aPath ) const;
-extern template std::optional<wxPoint> JSON_SETTINGS::Get<wxPoint>( const std::string& aPath ) const;
-extern template std::optional<wxSize> JSON_SETTINGS::Get<wxSize>( const std::string& aPath ) const;
-extern template std::optional<wxRect> JSON_SETTINGS::Get<wxRect>( const std::string& aPath ) const;
-extern template std::optional<wxAuiPaneInfo> JSON_SETTINGS::Get<wxAuiPaneInfo>( const std::string& aPath ) const;
-extern template std::optional<KIGFX::CROSS_HAIR_MODE> JSON_SETTINGS::Get<KIGFX::CROSS_HAIR_MODE>( const std::string& aPath ) const;
+extern template std::optional<GRID>           JSON_SETTINGS::Get<GRID>( const std::string& aPath ) const;
+extern template std::optional<wxPoint>        JSON_SETTINGS::Get<wxPoint>( const std::string& aPath ) const;
+extern template std::optional<wxSize>         JSON_SETTINGS::Get<wxSize>( const std::string& aPath ) const;
+extern template std::optional<wxRect>         JSON_SETTINGS::Get<wxRect>( const std::string& aPath ) const;
+extern template std::optional<wxAuiPaneInfo>  JSON_SETTINGS::Get<wxAuiPaneInfo>( const std::string& aPath ) const;
+extern template std::optional<KIGFX::CROSS_HAIR_MODE>
+JSON_SETTINGS::Get<KIGFX::CROSS_HAIR_MODE>( const std::string& aPath ) const;
 
 #endif

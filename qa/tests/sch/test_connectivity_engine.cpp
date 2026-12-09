@@ -42,7 +42,7 @@ BOOST_AUTO_TEST_SUITE( ConnectivityEngine )
 
 BOOST_AUTO_TEST_CASE( NativePublicationIsStableAcrossWorkerCounts )
 {
-    SETTINGS_MANAGER settings;
+    SETTINGS_MANAGER           settings;
     std::unique_ptr<SCHEMATIC> schematic;
     KI_TEST::LoadSchematic( settings, "issue9673/issue9673", schematic );
     auto& pool = GetKiCadThreadPool();
@@ -52,9 +52,9 @@ BOOST_AUTO_TEST_CASE( NativePublicationIsStableAcrossWorkerCounts )
         size_t       count;
         ~RESTORE_POOL() { pool.reset( count ); }
     } restore{ pool, pool.get_thread_count() };
-    FACADE facade;
-    std::string expected;
-    std::string expectedChanged;
+    FACADE                     facade;
+    std::string                expected;
+    std::string                expectedChanged;
     std::shared_ptr<BUS_ALIAS> alias;
 
     for( const auto& candidate : schematic->GetAllBusAliases() )

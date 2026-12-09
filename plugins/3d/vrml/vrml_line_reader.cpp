@@ -76,8 +76,8 @@ char* VRML_LINE_READER::ReadLine()
         if( m_bufferPos == m_bufferEnd && !fill() )
             break;
 
-        const char* start = m_buffer.data() + m_bufferPos;
-        const char* found = static_cast<const char*>( std::memchr( start, '\n', m_bufferEnd - m_bufferPos ) );
+        const char*       start = m_buffer.data() + m_bufferPos;
+        const char*       found = static_cast<const char*>( std::memchr( start, '\n', m_bufferEnd - m_bufferPos ) );
         const std::size_t span = found ? static_cast<std::size_t>( found - start ) + 1U : m_bufferEnd - m_bufferPos;
 
         if( m_line.size() + span > m_maxLineLength )

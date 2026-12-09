@@ -33,16 +33,13 @@
 class SVG_IMPORT_PLUGIN : public GRAPHICS_IMPORT_PLUGIN
 {
 public:
-    SVG_IMPORT_PLUGIN():
-        GRAPHICS_IMPORT_PLUGIN(),
-        m_parsedImage( nullptr )
+    SVG_IMPORT_PLUGIN() :
+            GRAPHICS_IMPORT_PLUGIN(),
+            m_parsedImage( nullptr )
     {
     }
 
-    const wxString GetName() const override
-    {
-        return "Scalable Vector Graphics";
-    }
+    const wxString GetName() const override { return "Scalable Vector Graphics"; }
 
     const std::vector<std::string> GetFileExtensions() const override
     {
@@ -53,10 +50,7 @@ public:
     /**
      * @return the list of messages in one string. Each message ends by '\n'
      */
-    const wxString& GetMessages() const override
-    {
-        return m_messages;
-    }
+    const wxString& GetMessages() const override { return m_messages; }
 
     void ReportMsg( const wxString& aMessage ) override;
 
@@ -66,14 +60,14 @@ public:
 
     virtual double GetImageHeight() const override;
     virtual double GetImageWidth() const override;
-    virtual BOX2D GetImageBBox() const override;
+    virtual BOX2D  GetImageBBox() const override;
 
 private:
-    void DrawPath( const float* aPoints, int aNumPoints, bool aClosedPath,
-                   const IMPORTED_STROKE& aStroke, bool aFilled, const COLOR4D& aFillColor );
+    void DrawPath( const float* aPoints, int aNumPoints, bool aClosedPath, const IMPORTED_STROKE& aStroke, bool aFilled,
+                   const COLOR4D& aFillColor );
 
-    void DrawPolygon( const std::vector<VECTOR2D>& aPoints, const IMPORTED_STROKE& aStroke,
-                      bool aFilled, const COLOR4D& aFillColor );
+    void DrawPolygon( const std::vector<VECTOR2D>& aPoints, const IMPORTED_STROKE& aStroke, bool aFilled,
+                      const COLOR4D& aFillColor );
 
     void DrawLineSegments( const std::vector<VECTOR2D>& aPoints, const IMPORTED_STROKE& aStroke );
 
@@ -85,7 +79,7 @@ private:
     struct NSVGimage* m_parsedImage;
 
     wxString m_messages; // messages generated during svg file parsing.
-                                // Each message ends by '\n'
+                         // Each message ends by '\n'
 
     GRAPHICS_IMPORTER_BUFFER m_internalImporter;
 };

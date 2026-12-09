@@ -81,9 +81,9 @@ public:
     }
 
 private:
-    ICON_PROVIDER&   m_iconProvider;   /// Object that delivers icons for the indicator
-    wxStaticBitmap*  m_bitmap;         /// Handle on the bitmap widget.
-    ICON_ID          m_currentId;      /// Is the icon currently "on".
+    ICON_PROVIDER&  m_iconProvider; /// Object that delivers icons for the indicator
+    wxStaticBitmap* m_bitmap;       /// Handle on the bitmap widget.
+    ICON_ID         m_currentId;    /// Is the icon currently "on".
 };
 
 
@@ -93,7 +93,6 @@ private:
 class KICOMMON_API ROW_ICON_PROVIDER : public INDICATOR_ICON::ICON_PROVIDER
 {
 public:
-
     /// State constants to select the right icons
     enum STATE
     {

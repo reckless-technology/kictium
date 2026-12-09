@@ -36,7 +36,7 @@ BOOST_AUTO_TEST_SUITE( ValidationPipeline )
 // both false, all schema versions zero) should pass cleanly.
 BOOST_AUTO_TEST_CASE( EmptyInputPasses )
 {
-    VALIDATION_INPUT input;
+    VALIDATION_INPUT  input;
     VALIDATION_REPORT report = RunPostApplyValidators( input );
 
     BOOST_CHECK( report.Passed() );
@@ -51,7 +51,7 @@ BOOST_AUTO_TEST_CASE( RefdesCollisionReportsRelatedItems )
     VALIDATION_INPUT input;
     KIID_PATH        idA;
     idA.push_back( KIID() );
-    KIID_PATH        idB;
+    KIID_PATH idB;
     idB.push_back( KIID() );
 
     input.refdesEntries.push_back( { wxS( "R1" ), idA } );
@@ -72,7 +72,7 @@ BOOST_AUTO_TEST_CASE( RefdesCollisionReportsRelatedItems )
 BOOST_AUTO_TEST_CASE( ConnectivityRebuildContractHonoured )
 {
     VALIDATION_INPUT input;
-    input.planRequiredRebuild    = true;
+    input.planRequiredRebuild = true;
     input.applierReportedRebuild = true;
 
     VALIDATION_REPORT report = RunPostApplyValidators( input );
@@ -85,7 +85,7 @@ BOOST_AUTO_TEST_CASE( ConnectivityRebuildContractHonoured )
 BOOST_AUTO_TEST_CASE( ConnectivityRebuildContractBroken )
 {
     VALIDATION_INPUT input;
-    input.planRequiredRebuild    = true;
+    input.planRequiredRebuild = true;
     input.applierReportedRebuild = false;
 
     VALIDATION_REPORT report = RunPostApplyValidators( input );
@@ -107,7 +107,7 @@ BOOST_AUTO_TEST_CASE( ConnectivityRebuildContractBroken )
 BOOST_AUTO_TEST_CASE( ExtraRebuildIsNotFlagged )
 {
     VALIDATION_INPUT input;
-    input.planRequiredRebuild    = false;
+    input.planRequiredRebuild = false;
     input.applierReportedRebuild = true;
 
     VALIDATION_REPORT report = RunPostApplyValidators( input );
@@ -120,8 +120,8 @@ BOOST_AUTO_TEST_CASE( SchemaVersionMatchPasses )
 {
     VALIDATION_INPUT input;
     input.ancestorSchemaVersion = 20240101;
-    input.oursSchemaVersion     = 20240101;
-    input.theirsSchemaVersion   = 20240101;
+    input.oursSchemaVersion = 20240101;
+    input.theirsSchemaVersion = 20240101;
 
     VALIDATION_REPORT report = RunPostApplyValidators( input );
     BOOST_CHECK( report.Passed() );
@@ -133,8 +133,8 @@ BOOST_AUTO_TEST_CASE( SchemaVersionMajorMismatchReportsError )
 {
     VALIDATION_INPUT input;
     input.ancestorSchemaVersion = 20240101;
-    input.oursSchemaVersion     = 20240101;
-    input.theirsSchemaVersion   = 20990101;   // 5-year jump
+    input.oursSchemaVersion = 20240101;
+    input.theirsSchemaVersion = 20990101; // 5-year jump
 
     VALIDATION_REPORT report = RunPostApplyValidators( input );
     BOOST_REQUIRE( !report.Passed() );
@@ -164,7 +164,7 @@ BOOST_AUTO_TEST_CASE( MultipleFailuresAggregate )
     input.refdesEntries.push_back( { wxS( "U1" ), idA } );
     input.refdesEntries.push_back( { wxS( "U1" ), idB } );
 
-    input.planRequiredRebuild    = true;
+    input.planRequiredRebuild = true;
     input.applierReportedRebuild = false;
 
     VALIDATION_REPORT report = RunPostApplyValidators( input );
@@ -180,7 +180,7 @@ BOOST_AUTO_TEST_CASE( MultipleFailuresAggregate )
 BOOST_AUTO_TEST_CASE( PassedAndHasErrorsAreDistinguishable )
 {
     VALIDATION_INPUT input;
-    input.planRequiredRebuild    = true;
+    input.planRequiredRebuild = true;
     input.applierReportedRebuild = false;
 
     VALIDATION_REPORT report = RunPostApplyValidators( input );

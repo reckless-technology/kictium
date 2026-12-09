@@ -64,18 +64,16 @@ wxString COMPONENT_CLASS::GetHumanReadableName() const
 
     if( m_constituentClasses.size() == 2 )
     {
-        name.Printf( _( "%s and %s" ), m_constituentClasses[0]->GetName(),
-                     m_constituentClasses[1]->GetName() );
+        name.Printf( _( "%s and %s" ), m_constituentClasses[0]->GetName(), m_constituentClasses[1]->GetName() );
     }
     else if( m_constituentClasses.size() == 3 )
     {
-        name.Printf( _( "%s, %s and %s" ), m_constituentClasses[0]->GetName(),
-                     m_constituentClasses[1]->GetName(), m_constituentClasses[2]->GetName() );
+        name.Printf( _( "%s, %s and %s" ), m_constituentClasses[0]->GetName(), m_constituentClasses[1]->GetName(),
+                     m_constituentClasses[2]->GetName() );
     }
     else if( m_constituentClasses.size() > 3 )
     {
-        name.Printf( _( "%s, %s and %d more" ), m_constituentClasses[0]->GetName(),
-                     m_constituentClasses[1]->GetName(),
+        name.Printf( _( "%s, %s and %d more" ), m_constituentClasses[0]->GetName(), m_constituentClasses[1]->GetName(),
                      static_cast<int>( m_constituentClasses.size() - 2 ) );
     }
 

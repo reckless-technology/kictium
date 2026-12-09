@@ -78,37 +78,34 @@ void X2_ATTRIBUTE::DbgListPrms()
 }
 
 
-bool X2_ATTRIBUTE::ParseAttribCmd( FILE* aFile, char *aBuffer, int aBuffSize, char* &aText,
-                                   int& aLineNum )
+bool X2_ATTRIBUTE::ParseAttribCmd( FILE* aFile, char* aBuffer, int aBuffSize, char*& aText, int& aLineNum )
 {
     // parse a TF, TA, TO ... command and fill m_Prms by the parameters found.
     // the "%TF" (start of command) is already read by the caller
 
-    bool ok = true;
+    bool        ok = true;
     std::string data;
 
-    for( ; ; )
+    for( ;; )
     {
         while( *aText )
         {
             switch( *aText )
             {
-            case '%':       // end of command
-                return ok;  // success completion
+            case '%':      // end of command
+                return ok; // success completion
 
             case ' ':
             case '\r':
-            case '\n':
-                aText++;
-                break;
+            case '\n': aText++; break;
 
-            case '*':       // End of block
+            case '*': // End of block
                 m_Prms.Add( From_UTF8( data.c_str() ) );
                 data.clear();
                 aText++;
                 break;
 
-            case ',':       // End of parameter (separator)
+            case ',': // End of parameter (separator)
                 aText++;
                 m_Prms.Add( From_UTF8( data.c_str() ) );
                 data.clear();
@@ -144,8 +141,8 @@ bool X2_ATTRIBUTE::ParseAttribCmd( FILE* aFile, char *aBuffer, int aBuffSize, ch
 }
 
 
-X2_ATTRIBUTE_FILEFUNCTION::X2_ATTRIBUTE_FILEFUNCTION( X2_ATTRIBUTE& aAttributeBase )
-    : X2_ATTRIBUTE()
+X2_ATTRIBUTE_FILEFUNCTION::X2_ATTRIBUTE_FILEFUNCTION( X2_ATTRIBUTE& aAttributeBase ) :
+        X2_ATTRIBUTE()
 {
     m_Prms = aAttributeBase.GetPrms();
     m_z_order = 0;
@@ -195,7 +192,7 @@ const wxString& X2_ATTRIBUTE_FILEFUNCTION::GetBrdLayerSide()
 const wxString& X2_ATTRIBUTE_FILEFUNCTION::GetLabel()
 {
     if( IsCopper() )
-       return m_Prms.Item( 4 );
+        return m_Prms.Item( 4 );
     else
         return m_Prms.Item( 3 );
 }
@@ -225,14 +222,13 @@ bool X2_ATTRIBUTE_FILEFUNCTION::IsCopper()
 bool X2_ATTRIBUTE_FILEFUNCTION::IsDrillFile()
 {
     // the filefunction label, if any
-    return GetFileType().IsSameAs( wxT( "Plated" ), false )
-           || GetFileType().IsSameAs( wxT( "NonPlated" ), false );
+    return GetFileType().IsSameAs( wxT( "Plated" ), false ) || GetFileType().IsSameAs( wxT( "NonPlated" ), false );
 }
 
 
 void X2_ATTRIBUTE_FILEFUNCTION::set_Z_Order()
 {
-    m_z_order = 100;     // high level
+    m_z_order = 100; // high level
     m_z_sub_order = 0;
 
     if( IsCopper() )
@@ -240,7 +236,7 @@ void X2_ATTRIBUTE_FILEFUNCTION::set_Z_Order()
         // Copper layer: the priority is the layer Id
         m_z_order = 0;
         wxString num = GetBrdLayerId().Mid( 1 );
-        long lnum;
+        long     lnum;
 
         if( num.ToLong( &lnum ) )
             m_z_sub_order = -lnum;
@@ -249,7 +245,7 @@ void X2_ATTRIBUTE_FILEFUNCTION::set_Z_Order()
     if( GetFileType().IsSameAs( wxT( "Soldermask" ), false ) )
     {
         // solder mask layer: the priority is top then bottom
-        m_z_order = 1;       // for top
+        m_z_order = 1; // for top
 
         if( GetBrdLayerId().IsSameAs( wxT( "Bot" ), false ) )
             m_z_order = -m_z_order;
@@ -258,7 +254,7 @@ void X2_ATTRIBUTE_FILEFUNCTION::set_Z_Order()
     if( GetFileType().IsSameAs( wxT( "Legend" ), false ) )
     {
         // Silk screen layer: the priority is top then bottom
-        m_z_order = 2;       // for top
+        m_z_order = 2; // for top
 
         if( GetBrdLayerId().IsSameAs( wxT( "Bot" ), false ) )
             m_z_order = -m_z_order;
@@ -267,7 +263,7 @@ void X2_ATTRIBUTE_FILEFUNCTION::set_Z_Order()
     if( GetFileType().IsSameAs( wxT( "Paste" ), false ) )
     {
         // solder paste layer: the priority is top then bottom
-        m_z_order = 3;       // for top
+        m_z_order = 3; // for top
 
         if( GetBrdLayerId().IsSameAs( wxT( "Bot" ), false ) )
             m_z_order = -m_z_order;
@@ -277,10 +273,9 @@ void X2_ATTRIBUTE_FILEFUNCTION::set_Z_Order()
     {
         // Glue spots used to fix components to the board prior to soldering:
         // the priority is top then bottom
-        m_z_order = 4;       // for top
+        m_z_order = 4; // for top
 
         if( GetBrdLayerId().IsSameAs( wxT( "Bot" ), false ) )
             m_z_order = -m_z_order;
     }
 }
-

@@ -52,8 +52,7 @@ IFSG_TRANSFORM::IFSG_TRANSFORM( SGNODE* aParent )
         delete m_node;
         m_node = nullptr;
 
-        wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d %s" ), __FILE__, __FUNCTION__, __LINE__,
-                    WrongParent );
+        wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d %s" ), __FILE__, __FUNCTION__, __LINE__, WrongParent );
 
         return;
     }
@@ -93,9 +92,8 @@ bool IFSG_TRANSFORM::NewNode( SGNODE* aParent )
 
     if( aParent != m_node->GetParent() )
     {
-        wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [BUG] invalid SGNODE parent (%s) to SCENEGRAPH" ),
-                    __FILE__, __FUNCTION__, __LINE__,
-                    aParent->GetNodeTypeName( aParent->GetNodeType() ) );
+        wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [BUG] invalid SGNODE parent (%s) to SCENEGRAPH" ), __FILE__,
+                    __FUNCTION__, __LINE__, aParent->GetNodeTypeName( aParent->GetNodeType() ) );
 
         delete m_node;
         m_node = nullptr;
@@ -122,7 +120,7 @@ bool IFSG_TRANSFORM::SetRotation( const SGVECTOR& aRotationAxis, double aAngle )
 {
     wxCHECK( m_node, false );
 
-    ( (SCENEGRAPH*) m_node )->rotation_axis  = aRotationAxis;
+    ( (SCENEGRAPH*) m_node )->rotation_axis = aRotationAxis;
     ( (SCENEGRAPH*) m_node )->rotation_angle = aAngle;
 
     return true;
@@ -145,8 +143,8 @@ bool IFSG_TRANSFORM::SetScale( double aScale )
 
     if( aScale < 1e-8 && aScale > -1e-8 )
     {
-        wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [BUG] |scale| is < 1e-8 - this seems strange" ),
-                    __FILE__, __FUNCTION__, __LINE__ );
+        wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [BUG] |scale| is < 1e-8 - this seems strange" ), __FILE__,
+                    __FUNCTION__, __LINE__ );
 
         return false;
     }
@@ -171,7 +169,7 @@ bool IFSG_TRANSFORM::SetScaleOrientation( const SGVECTOR& aScaleAxis, double aAn
 {
     wxCHECK( m_node, false );
 
-    ( (SCENEGRAPH*) m_node )->scale_axis  = aScaleAxis;
+    ( (SCENEGRAPH*) m_node )->scale_axis = aScaleAxis;
     ( (SCENEGRAPH*) m_node )->scale_angle = aAngle;
 
     return true;

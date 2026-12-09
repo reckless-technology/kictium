@@ -93,8 +93,8 @@ COMMON_SETTINGS::COMMON_SETTINGS() :
 #endif
 
 #if defined( __WXMSW__ ) || defined( KICAD_HOUSE_THEME )
-    m_params.emplace_back( new PARAM_ENUM<APP_THEME>( "appearance.app_theme", &m_Appearance.app_theme,
-                                                       defaultAppTheme, APP_THEME::LIGHT, APP_THEME::AUTO ) );
+    m_params.emplace_back( new PARAM_ENUM<APP_THEME>( "appearance.app_theme", &m_Appearance.app_theme, defaultAppTheme,
+                                                      APP_THEME::LIGHT, APP_THEME::AUTO ) );
 #else
     m_Appearance.app_theme = defaultAppTheme;
 #endif
@@ -109,11 +109,10 @@ COMMON_SETTINGS::COMMON_SETTINGS() :
      * Menu icons are off by default on OSX and on for all other platforms.
      */
 #ifdef __WXMAC__
-    m_params.emplace_back( new PARAM<bool>( "appearance.use_icons_in_menus",
-            &m_Appearance.use_icons_in_menus, false ) );
+    m_params.emplace_back(
+            new PARAM<bool>( "appearance.use_icons_in_menus", &m_Appearance.use_icons_in_menus, false ) );
 #else
-    m_params.emplace_back( new PARAM<bool>( "appearance.use_icons_in_menus",
-            &m_Appearance.use_icons_in_menus, true ) );
+    m_params.emplace_back( new PARAM<bool>( "appearance.use_icons_in_menus", &m_Appearance.use_icons_in_menus, true ) );
 #endif
 
     /*
@@ -121,27 +120,23 @@ COMMON_SETTINGS::COMMON_SETTINGS() :
      */
     m_Appearance.apply_icon_scale_to_fonts = false;
 
-    m_params.emplace_back( new PARAM<bool>( "appearance.show_scrollbars",
-            &m_Appearance.show_scrollbars, false ) );
+    m_params.emplace_back( new PARAM<bool>( "appearance.show_scrollbars", &m_Appearance.show_scrollbars, false ) );
 
     m_params.emplace_back( new PARAM<double>( "appearance.hicontrast_dimming_factor",
-            &m_Appearance.hicontrast_dimming_factor, 0.8f ) );
+                                              &m_Appearance.hicontrast_dimming_factor, 0.8f ) );
 
-    m_params.emplace_back( new PARAM<int>( "appearance.text_editor_zoom",
-            &m_Appearance.text_editor_zoom, 0 ) );
+    m_params.emplace_back( new PARAM<int>( "appearance.text_editor_zoom", &m_Appearance.text_editor_zoom, 0 ) );
 
-    m_params.emplace_back( new PARAM<int>( "appearance.toolbar_icon_size",
-            &m_Appearance.toolbar_icon_size, 24, 16, 64 ) );
+    m_params.emplace_back(
+            new PARAM<int>( "appearance.toolbar_icon_size", &m_Appearance.toolbar_icon_size, 24, 16, 64 ) );
 
-    m_params.emplace_back( new PARAM<bool>( "appearance.grid_striping",
-            &m_Appearance.grid_striping, false ) );
+    m_params.emplace_back( new PARAM<bool>( "appearance.grid_striping", &m_Appearance.grid_striping, false ) );
 
-    m_params.emplace_back( new PARAM<bool>( "appearance.use_custom_cursors",
-            &m_Appearance.use_custom_cursors, true ) );
+    m_params.emplace_back( new PARAM<bool>( "appearance.use_custom_cursors", &m_Appearance.use_custom_cursors, true ) );
 
     m_Appearance.zoom_correction_factor = 1.0;
-    m_params.emplace_back( new PARAM<double>( "appearance.zoom_correction_factor",
-            &m_Appearance.zoom_correction_factor, 1.0, 0.1, 10.0 ) );
+    m_params.emplace_back( new PARAM<double>( "appearance.zoom_correction_factor", &m_Appearance.zoom_correction_factor,
+                                              1.0, 0.1, 10.0 ) );
 
     m_params.emplace_back(
             new PARAM<wxString>( "appearance.overlay_font", &m_Appearance.overlay_font, KICAD_FONT_NAME ) );
@@ -149,16 +144,18 @@ COMMON_SETTINGS::COMMON_SETTINGS() :
     m_params.emplace_back( new PARAM<bool>( "auto_backup.enabled", &m_Backup.enabled, true ) );
 
     m_params.emplace_back( new PARAM_ENUM<BACKUP_FORMAT>( "auto_backup.format", &m_Backup.format,
-            BACKUP_FORMAT::INCREMENTAL, BACKUP_FORMAT::INCREMENTAL, BACKUP_FORMAT::ZIP ) );
+                                                          BACKUP_FORMAT::INCREMENTAL, BACKUP_FORMAT::INCREMENTAL,
+                                                          BACKUP_FORMAT::ZIP ) );
 
-    m_params.emplace_back( new PARAM_ENUM<BACKUP_LOCATION>( "auto_backup.location",
-            &m_Backup.location, BACKUP_LOCATION::PROJECT_DIR, BACKUP_LOCATION::PROJECT_DIR,
-            BACKUP_LOCATION::USER_DIR ) );
+    m_params.emplace_back( new PARAM_ENUM<BACKUP_LOCATION>( "auto_backup.location", &m_Backup.location,
+                                                            BACKUP_LOCATION::PROJECT_DIR, BACKUP_LOCATION::PROJECT_DIR,
+                                                            BACKUP_LOCATION::USER_DIR ) );
 
-    m_params.emplace_back( new PARAM<unsigned long long>( "auto_backup.limit_total_size",
-            &m_Backup.limit_total_size, 104857600 ) );
+    m_params.emplace_back(
+            new PARAM<unsigned long long>( "auto_backup.limit_total_size", &m_Backup.limit_total_size, 104857600 ) );
 
-    auto envVarsParam = m_params.emplace_back( new PARAM_LAMBDA<nlohmann::json>( "environment.vars",
+    auto envVarsParam = m_params.emplace_back( new PARAM_LAMBDA<nlohmann::json>(
+            "environment.vars",
             [&]() -> nlohmann::json
             {
                 nlohmann::json ret = nlohmann::json::object();
@@ -172,8 +169,7 @@ COMMON_SETTINGS::COMMON_SETTINGS() :
                     // Default values are never persisted
                     if( var.IsDefault() )
                     {
-                        wxLogTrace( traceEnvVars,
-                                    wxS( "COMMON_SETTINGS: Env var %s skipping save (default)" ),
+                        wxLogTrace( traceEnvVars, wxS( "COMMON_SETTINGS: Env var %s skipping save (default)" ),
                                     var.GetKey() );
                         continue;
                     }
@@ -204,12 +200,10 @@ COMMON_SETTINGS::COMMON_SETTINGS() :
                         }
                     }
 
-                    wxLogTrace( traceEnvVars,
-                                wxS( "COMMON_SETTINGS: Saving env var %s = %s" ),
-                                var.GetKey(), value);
+                    wxLogTrace( traceEnvVars, wxS( "COMMON_SETTINGS: Saving env var %s = %s" ), var.GetKey(), value );
 
                     std::string key( var.GetKey().Trim( true ).Trim( false ).ToUTF8() );
-                    ret[ std::move( key ) ] = value;
+                    ret[std::move( key )] = value;
                 }
 
                 return ret;
@@ -228,26 +222,21 @@ COMMON_SETTINGS::COMMON_SETTINGS() :
                     {
                         if( m_Env.vars[key].GetDefinedExternally() )
                         {
-                            wxLogTrace( traceEnvVars,
-                                        wxS( "COMMON_SETTINGS: %s is defined externally" ),
-                                        key );
+                            wxLogTrace( traceEnvVars, wxS( "COMMON_SETTINGS: %s is defined externally" ), key );
                             m_Env.vars[key].SetDefinedInSettings();
                             m_Env.vars[key].SetSettingsValue( val );
                             continue;
                         }
                         else
                         {
-                            wxLogTrace( traceEnvVars,
-                                        wxS( "COMMON_SETTINGS: Updating %s: %s -> %s"),
-                                        key, m_Env.vars[key].GetValue(), val );
+                            wxLogTrace( traceEnvVars, wxS( "COMMON_SETTINGS: Updating %s: %s -> %s" ), key,
+                                        m_Env.vars[key].GetValue(), val );
                             m_Env.vars[key].SetValue( val );
                         }
                     }
                     else
                     {
-                        wxLogTrace( traceEnvVars,
-                                    wxS( "COMMON_SETTINGS: Loaded new var: %s = %s" ),
-                                    key, val );
+                        wxLogTrace( traceEnvVars, wxS( "COMMON_SETTINGS: Loaded new var: %s = %s" ), key, val );
                         m_Env.vars[key] = ENV_VAR_ITEM( key, val );
                     }
 
@@ -258,8 +247,7 @@ COMMON_SETTINGS::COMMON_SETTINGS() :
             {} ) );
     envVarsParam->SetClearUnknownKeys();
 
-    m_params.emplace_back( new PARAM<bool>( "input.focus_follow_sch_pcb",
-            &m_Input.focus_follow_sch_pcb, false ) );
+    m_params.emplace_back( new PARAM<bool>( "input.focus_follow_sch_pcb", &m_Input.focus_follow_sch_pcb, false ) );
 
     // Altium's Autopan Options: on, Adaptive, 1200 pixels a second
     m_params.emplace_back( new PARAM<bool>( "input.auto_pan", &m_Input.auto_pan, true ) );
@@ -291,23 +279,17 @@ COMMON_SETTINGS::COMMON_SETTINGS() :
     m_params.emplace_back(
             new PARAM<bool>( "navigation.cross_select.pins", &m_Navigation.cross_select.kinds.pins, true ) );
 
-    m_params.emplace_back( new PARAM<bool>( "input.center_on_zoom",
-            &m_Input.center_on_zoom, true ) );
+    m_params.emplace_back( new PARAM<bool>( "input.center_on_zoom", &m_Input.center_on_zoom, true ) );
 
-    m_params.emplace_back( new PARAM<bool>( "input.immediate_actions",
-            &m_Input.immediate_actions, true ) );
+    m_params.emplace_back( new PARAM<bool>( "input.immediate_actions", &m_Input.immediate_actions, true ) );
 
-    m_params.emplace_back( new PARAM<bool>( "input.warp_mouse_on_move",
-            &m_Input.warp_mouse_on_move, true ) );
+    m_params.emplace_back( new PARAM<bool>( "input.warp_mouse_on_move", &m_Input.warp_mouse_on_move, true ) );
 
-    m_params.emplace_back( new PARAM<bool>( "input.horizontal_pan",
-            &m_Input.horizontal_pan, true ) );
+    m_params.emplace_back( new PARAM<bool>( "input.horizontal_pan", &m_Input.horizontal_pan, true ) );
 
-    m_params.emplace_back( new PARAM<bool>( "input.hotkey_feedback",
-            &m_Input.hotkey_feedback, true ) );
+    m_params.emplace_back( new PARAM<bool>( "input.hotkey_feedback", &m_Input.hotkey_feedback, true ) );
 
-    m_params.emplace_back( new PARAM<bool>( "input.zoom_acceleration",
-            &m_Input.zoom_acceleration, false ) );
+    m_params.emplace_back( new PARAM<bool>( "input.zoom_acceleration", &m_Input.zoom_acceleration, false ) );
 
 #ifdef __WXMAC__
     int default_zoom_speed = 5;
@@ -315,11 +297,9 @@ COMMON_SETTINGS::COMMON_SETTINGS() :
     int default_zoom_speed = 1;
 #endif
 
-    m_params.emplace_back( new PARAM<int>( "input.zoom_speed",
-            &m_Input.zoom_speed, default_zoom_speed ) );
+    m_params.emplace_back( new PARAM<int>( "input.zoom_speed", &m_Input.zoom_speed, default_zoom_speed ) );
 
-    m_params.emplace_back( new PARAM<bool>( "input.zoom_speed_auto",
-            &m_Input.zoom_speed_auto, true ) );
+    m_params.emplace_back( new PARAM<bool>( "input.zoom_speed_auto", &m_Input.zoom_speed_auto, true ) );
 
     // The defaults of the input settings are the Altium-style mouse preset (ApplyMousePresetOnce)
     m_params.emplace_back( new PARAM_ENUM<TOUCHPAD_MODE>(
@@ -341,105 +321,87 @@ COMMON_SETTINGS::COMMON_SETTINGS() :
 
     m_params.emplace_back( new PARAM<int>( "input.scroll_modifier_pan_v", &m_Input.scroll_modifier_pan_v, 0 ) );
 
-    m_params.emplace_back( new PARAM<int>( "input.motion_pan_modifier",
-            &m_Input.motion_pan_modifier, 0 ) );
+    m_params.emplace_back( new PARAM<int>( "input.motion_pan_modifier", &m_Input.motion_pan_modifier, 0 ) );
 
-    m_params.emplace_back( new PARAM<bool>( "input.reverse_scroll_zoom",
-            &m_Input.reverse_scroll_zoom, false ) );
+    m_params.emplace_back( new PARAM<bool>( "input.reverse_scroll_zoom", &m_Input.reverse_scroll_zoom, false ) );
 
-    m_params.emplace_back( new PARAM<bool>( "input.reverse_scroll_pan_h",
-            &m_Input.reverse_scroll_pan_h, false ) );
+    m_params.emplace_back( new PARAM<bool>( "input.reverse_scroll_pan_h", &m_Input.reverse_scroll_pan_h, false ) );
 
-    m_params.emplace_back( new PARAM_ENUM<MOUSE_DRAG_ACTION>( "input.mouse_left",
-            &m_Input.drag_left, MOUSE_DRAG_ACTION::DRAG_SELECTED, MOUSE_DRAG_ACTION::DRAG_ANY,
-            MOUSE_DRAG_ACTION::SELECT ) );
+    m_params.emplace_back(
+            new PARAM_ENUM<MOUSE_DRAG_ACTION>( "input.mouse_left", &m_Input.drag_left, MOUSE_DRAG_ACTION::DRAG_SELECTED,
+                                               MOUSE_DRAG_ACTION::DRAG_ANY, MOUSE_DRAG_ACTION::SELECT ) );
 
     m_params.emplace_back( new PARAM_ENUM<MOUSE_DRAG_ACTION>( "input.mouse_middle", &m_Input.drag_middle,
                                                               MOUSE_DRAG_ACTION::ZOOM, MOUSE_DRAG_ACTION::SELECT,
                                                               MOUSE_DRAG_ACTION::NONE ) );
 
-    m_params.emplace_back( new PARAM_ENUM<MOUSE_DRAG_ACTION>( "input.mouse_right",
-            &m_Input.drag_right, MOUSE_DRAG_ACTION::PAN, MOUSE_DRAG_ACTION::SELECT,
-            MOUSE_DRAG_ACTION::NONE ) );
+    m_params.emplace_back( new PARAM_ENUM<MOUSE_DRAG_ACTION>( "input.mouse_right", &m_Input.drag_right,
+                                                              MOUSE_DRAG_ACTION::PAN, MOUSE_DRAG_ACTION::SELECT,
+                                                              MOUSE_DRAG_ACTION::NONE ) );
 
-    m_params.emplace_back( new PARAM<int>( "spacemouse.rotate_speed",
-            &m_SpaceMouse.rotate_speed, 5, 1, 10 ) );
+    m_params.emplace_back( new PARAM<int>( "spacemouse.rotate_speed", &m_SpaceMouse.rotate_speed, 5, 1, 10 ) );
 
-    m_params.emplace_back( new PARAM<int>( "spacemouse.pan_speed",
-            &m_SpaceMouse.pan_speed, 5, 1, 10 ) );
+    m_params.emplace_back( new PARAM<int>( "spacemouse.pan_speed", &m_SpaceMouse.pan_speed, 5, 1, 10 ) );
 
-    m_params.emplace_back( new PARAM<bool>( "spacemouse.reverse_rotate",
-            &m_SpaceMouse.reverse_rotate, false ) );
+    m_params.emplace_back( new PARAM<bool>( "spacemouse.reverse_rotate", &m_SpaceMouse.reverse_rotate, false ) );
 
-    m_params.emplace_back( new PARAM<bool>( "spacemouse.reverse_pan_x",
-            &m_SpaceMouse.reverse_pan_x, false ) );
+    m_params.emplace_back( new PARAM<bool>( "spacemouse.reverse_pan_x", &m_SpaceMouse.reverse_pan_x, false ) );
 
-    m_params.emplace_back( new PARAM<bool>( "spacemouse.reverse_pan_y",
-            &m_SpaceMouse.reverse_pan_y, false ) );
+    m_params.emplace_back( new PARAM<bool>( "spacemouse.reverse_pan_y", &m_SpaceMouse.reverse_pan_y, false ) );
 
-    m_params.emplace_back( new PARAM<bool>( "spacemouse.reverse_zoom",
-            &m_SpaceMouse.reverse_zoom, false ) );
+    m_params.emplace_back( new PARAM<bool>( "spacemouse.reverse_zoom", &m_SpaceMouse.reverse_zoom, false ) );
 
-    m_params.emplace_back( new PARAM<int>( "graphics.canvas_type",
-            &m_Graphics.canvas_type, EDA_DRAW_PANEL_GAL::GAL_TYPE_OPENGL ) );
+    m_params.emplace_back(
+            new PARAM<int>( "graphics.canvas_type", &m_Graphics.canvas_type, EDA_DRAW_PANEL_GAL::GAL_TYPE_OPENGL ) );
 
-    m_params.emplace_back( new PARAM<int>( "graphics.antialiasing_mode",
-            &m_Graphics.aa_mode, 2, 0, 2 ) );
+    m_params.emplace_back( new PARAM<int>( "graphics.antialiasing_mode", &m_Graphics.aa_mode, 2, 0, 2 ) );
 
-    m_params.emplace_back( new PARAM<int>( "system.local_history_debounce",
-            &m_System.local_history_debounce, 5, 0, 100000 ) );
+    m_params.emplace_back(
+            new PARAM<int>( "system.local_history_debounce", &m_System.local_history_debounce, 5, 0, 100000 ) );
 
 #ifdef __WXMAC__
-    m_params.emplace_back( new PARAM<wxString>( "system.text_editor",
-            &m_System.text_editor, wxS( "/usr/bin/open -e" ) ) );
+    m_params.emplace_back(
+            new PARAM<wxString>( "system.text_editor", &m_System.text_editor, wxS( "/usr/bin/open -e" ) ) );
 #else
-    m_params.emplace_back( new PARAM<wxString>( "system.text_editor",
-            &m_System.text_editor, wxS( "" ) ) );
+    m_params.emplace_back( new PARAM<wxString>( "system.text_editor", &m_System.text_editor, wxS( "" ) ) );
 #endif
 
 #if defined( __WINDOWS__ )
-    m_params.emplace_back( new PARAM<wxString>( "system.file_explorer",
-            &m_System.file_explorer, wxS( "explorer.exe /n,/select,%F" ) ) );
+    m_params.emplace_back( new PARAM<wxString>( "system.file_explorer", &m_System.file_explorer,
+                                                wxS( "explorer.exe /n,/select,%F" ) ) );
 #else
-    m_params.emplace_back( new PARAM<wxString>( "system.file_explorer",
-            &m_System.file_explorer, wxS( "" ) ) );
+    m_params.emplace_back( new PARAM<wxString>( "system.file_explorer", &m_System.file_explorer, wxS( "" ) ) );
 #endif
 
-    m_params.emplace_back( new PARAM<int>( "system.file_history_size",
-            &m_System.file_history_size, 9 ) );
+    m_params.emplace_back( new PARAM<int>( "system.file_history_size", &m_System.file_history_size, 9 ) );
 
-    m_params.emplace_back( new PARAM<wxString>( "system.language",
-            &m_System.language, wxS( "Default" ) ) );
+    m_params.emplace_back( new PARAM<wxString>( "system.language", &m_System.language, wxS( "Default" ) ) );
 
-    m_params.emplace_back( new PARAM<wxString>( "system.pdf_viewer_name",
-            &m_System.pdf_viewer_name, wxS( "" ) ) );
+    m_params.emplace_back( new PARAM<wxString>( "system.pdf_viewer_name", &m_System.pdf_viewer_name, wxS( "" ) ) );
 
-    m_params.emplace_back( new PARAM<bool>( "system.use_system_pdf_viewer",
-            &m_System.use_system_pdf_viewer, true ) );
+    m_params.emplace_back( new PARAM<bool>( "system.use_system_pdf_viewer", &m_System.use_system_pdf_viewer, true ) );
 
-    m_params.emplace_back( new PARAM<wxString>( "system.working_dir",
-            &m_System.working_dir, wxS( "" ) ) );
+    m_params.emplace_back( new PARAM<wxString>( "system.working_dir", &m_System.working_dir, wxS( "" ) ) );
 
-    m_params.emplace_back( new PARAM<int>( "system.clear_3d_cache_interval",
-            &m_System.clear_3d_cache_interval, 30 ) );
+    m_params.emplace_back( new PARAM<int>( "system.clear_3d_cache_interval", &m_System.clear_3d_cache_interval, 30 ) );
 
-    m_params.emplace_back( new PARAM<bool>( "do_not_show_again.zone_fill_warning",
-            &m_DoNotShowAgain.zone_fill_warning, false ) );
+    m_params.emplace_back(
+            new PARAM<bool>( "do_not_show_again.zone_fill_warning", &m_DoNotShowAgain.zone_fill_warning, false ) );
 
     m_params.emplace_back( new PARAM<bool>( "do_not_show_again.env_var_overwrite_warning",
-            &m_DoNotShowAgain.env_var_overwrite_warning, false ) );
+                                            &m_DoNotShowAgain.env_var_overwrite_warning, false ) );
 
     m_params.emplace_back( new PARAM<bool>( "do_not_show_again.scaled_3d_models_warning",
-            &m_DoNotShowAgain.scaled_3d_models_warning, false ) );
+                                            &m_DoNotShowAgain.scaled_3d_models_warning, false ) );
 
     m_params.emplace_back( new PARAM<bool>( "do_not_show_again.data_collection_prompt",
-            &m_DoNotShowAgain.data_collection_prompt, false ) );
+                                            &m_DoNotShowAgain.data_collection_prompt, false ) );
 
-    m_params.emplace_back( new PARAM<bool>( "do_not_show_again.update_check_prompt",
-            &m_DoNotShowAgain.update_check_prompt, false ) );
+    m_params.emplace_back(
+            new PARAM<bool>( "do_not_show_again.update_check_prompt", &m_DoNotShowAgain.update_check_prompt, false ) );
 
-    m_params.emplace_back( new PARAM<bool>( "do_not_show_again.migrate_wrl_prompt",
-            &m_DoNotShowAgain.migrate_wrl_prompt, false ) );
+    m_params.emplace_back(
+            new PARAM<bool>( "do_not_show_again.migrate_wrl_prompt", &m_DoNotShowAgain.migrate_wrl_prompt, false ) );
 
     m_params.emplace_back( new PARAM<bool>( "embed_file_defaults.datasheet", &m_EmbedFileDefaults.datasheet, true ) );
 
@@ -450,8 +412,8 @@ COMMON_SETTINGS::COMMON_SETTINGS() :
 
     m_params.emplace_back( new PARAM<bool>( "embed_file_defaults.sim_model", &m_EmbedFileDefaults.sim_model, false ) );
 
-    m_params.emplace_back( new PARAM<bool>( "relative_path_defaults.drawing_sheet",
-                                            &m_RelativePathDefaults.drawing_sheet, false ) );
+    m_params.emplace_back(
+            new PARAM<bool>( "relative_path_defaults.drawing_sheet", &m_RelativePathDefaults.drawing_sheet, false ) );
 
     m_params.emplace_back( new PARAM<bool>( "relative_path_defaults.jobset_destination",
                                             &m_RelativePathDefaults.jobset_destination, false ) );
@@ -463,52 +425,50 @@ COMMON_SETTINGS::COMMON_SETTINGS() :
             new PARAM<int>( "project_defaults.board_opacity.profile_look", &m_BoardOpacityProfileLook, 1, -1, 1 ) );
 
     m_params.emplace_back( new PARAM<double>( "project_defaults.board_opacity.tracks",
-                                              &m_BoardOpacityDefaults.m_TrackOpacity,
-                                              defaultOpacity.m_TrackOpacity, 0.0, 1.0 ) );
+                                              &m_BoardOpacityDefaults.m_TrackOpacity, defaultOpacity.m_TrackOpacity,
+                                              0.0, 1.0 ) );
 
     m_params.emplace_back( new PARAM<double>( "project_defaults.board_opacity.vias",
-                                              &m_BoardOpacityDefaults.m_ViaOpacity,
-                                              defaultOpacity.m_ViaOpacity, 0.0, 1.0 ) );
+                                              &m_BoardOpacityDefaults.m_ViaOpacity, defaultOpacity.m_ViaOpacity, 0.0,
+                                              1.0 ) );
 
     m_params.emplace_back( new PARAM<double>( "project_defaults.board_opacity.pads",
-                                              &m_BoardOpacityDefaults.m_PadOpacity,
-                                              defaultOpacity.m_PadOpacity, 0.0, 1.0 ) );
+                                              &m_BoardOpacityDefaults.m_PadOpacity, defaultOpacity.m_PadOpacity, 0.0,
+                                              1.0 ) );
 
     m_params.emplace_back( new PARAM<double>( "project_defaults.board_opacity.zones",
-                                              &m_BoardOpacityDefaults.m_ZoneOpacity,
-                                              defaultOpacity.m_ZoneOpacity, 0.0, 1.0 ) );
+                                              &m_BoardOpacityDefaults.m_ZoneOpacity, defaultOpacity.m_ZoneOpacity, 0.0,
+                                              1.0 ) );
 
     m_params.emplace_back( new PARAM<double>( "project_defaults.board_opacity.images",
-                                              &m_BoardOpacityDefaults.m_ImageOpacity,
-                                              defaultOpacity.m_ImageOpacity, 0.0, 1.0 ) );
+                                              &m_BoardOpacityDefaults.m_ImageOpacity, defaultOpacity.m_ImageOpacity,
+                                              0.0, 1.0 ) );
 
     m_params.emplace_back( new PARAM<double>( "project_defaults.board_opacity.shapes",
-                                              &m_BoardOpacityDefaults.m_ShapeOpacity,
-                                              defaultOpacity.m_ShapeOpacity, 0.0, 1.0 ) );
+                                              &m_BoardOpacityDefaults.m_ShapeOpacity, defaultOpacity.m_ShapeOpacity,
+                                              0.0, 1.0 ) );
 
     m_params.emplace_back( new PARAM<double>( "project_defaults.board_opacity.outside_group",
                                               &m_BoardOpacityDefaults.m_OutsideGroupOpacity,
                                               defaultOpacity.m_OutsideGroupOpacity, 0.0, 1.0 ) );
 
-    m_params.emplace_back( new PARAM_LIST<wxString>( "system.extra_3d_search_dirs",
-            &m_Extra3DSearchDirs, {} ) );
+    m_params.emplace_back( new PARAM_LIST<wxString>( "system.extra_3d_search_dirs", &m_Extra3DSearchDirs, {} ) );
 
     m_params.emplace_back( new PARAM_LIST<wxString>( "system.declined_model_preview_requirements",
-            &m_DeclinedModelPreviewRequirements, {} ) );
+                                                     &m_DeclinedModelPreviewRequirements, {} ) );
 
-    m_params.emplace_back( new PARAM<bool>( "session.remember_open_files",
-            &m_Session.remember_open_files, false ) );
+    m_params.emplace_back( new PARAM<bool>( "session.remember_open_files", &m_Session.remember_open_files, false ) );
 
-    m_params.emplace_back( new PARAM_LIST<wxString>( "session.pinned_symbol_libs",
-            &m_Session.pinned_symbol_libs, {} ) );
+    m_params.emplace_back(
+            new PARAM_LIST<wxString>( "session.pinned_symbol_libs", &m_Session.pinned_symbol_libs, {} ) );
 
-    m_params.emplace_back( new PARAM_LIST<wxString>( "session.pinned_fp_libs",
-            &m_Session.pinned_fp_libs, {} ) );
+    m_params.emplace_back( new PARAM_LIST<wxString>( "session.pinned_fp_libs", &m_Session.pinned_fp_libs, {} ) );
 
-    m_params.emplace_back( new PARAM_LIST<wxString>( "session.pinned_design_block_libs",
-            &m_Session.pinned_design_block_libs, {} ) );
+    m_params.emplace_back(
+            new PARAM_LIST<wxString>( "session.pinned_design_block_libs", &m_Session.pinned_design_block_libs, {} ) );
 
-    m_params.emplace_back( new PARAM_LAMBDA<std::string>( "fields.template_field_names",
+    m_params.emplace_back( new PARAM_LAMBDA<std::string>(
+            "fields.template_field_names",
             [&]() -> std::string
             {
                 if( m_FieldNameTemplates.GetTemplateFieldNames( TEMPLATES::SCOPE::GLOBAL ).empty() )
@@ -524,15 +484,16 @@ COMMON_SETTINGS::COMMON_SETTINGS() :
 
                 if( !aSerializedTemplates.empty() )
                 {
-                    m_FieldNameTemplates.AddTemplateFieldNames(
-                            wxString::FromUTF8( aSerializedTemplates ), TEMPLATES::SCOPE::GLOBAL );
+                    m_FieldNameTemplates.AddTemplateFieldNames( wxString::FromUTF8( aSerializedTemplates ),
+                                                                TEMPLATES::SCOPE::GLOBAL );
                 }
-            }, {} ) );
+            },
+            {} ) );
 
-    m_params.emplace_back( new PARAM<int>( "package_manager.sash_pos",
-            &m_PackageManager.sash_pos, 380 ) );
+    m_params.emplace_back( new PARAM<int>( "package_manager.sash_pos", &m_PackageManager.sash_pos, 380 ) );
 
-    m_params.emplace_back( new PARAM_LAMBDA<nlohmann::json>( "git.repositories",
+    m_params.emplace_back( new PARAM_LAMBDA<nlohmann::json>(
+            "git.repositories",
             [&]() -> nlohmann::json
             {
                 nlohmann::json ret = nlohmann::json::array();
@@ -577,36 +538,30 @@ COMMON_SETTINGS::COMMON_SETTINGS() :
             },
             {} ) );
 
-    m_params.emplace_back( new PARAM<wxString>( "git.authorName",
-            &m_Git.authorName, wxS( "" ) ) );
+    m_params.emplace_back( new PARAM<wxString>( "git.authorName", &m_Git.authorName, wxS( "" ) ) );
 
-    m_params.emplace_back( new PARAM<wxString>( "git.authorEmail",
-            &m_Git.authorEmail, wxS( "" ) ) );
+    m_params.emplace_back( new PARAM<wxString>( "git.authorEmail", &m_Git.authorEmail, wxS( "" ) ) );
 
-    m_params.emplace_back( new PARAM<bool>( "git.useDefaultAuthor",
-            &m_Git.useDefaultAuthor, true ) );
+    m_params.emplace_back( new PARAM<bool>( "git.useDefaultAuthor", &m_Git.useDefaultAuthor, true ) );
 
-    m_params.emplace_back( new PARAM<bool>( "git.enableGit",
-            &m_Git.enableGit, true ) );
+    m_params.emplace_back( new PARAM<bool>( "git.enableGit", &m_Git.enableGit, true ) );
 
-    m_params.emplace_back( new PARAM<int>( "git.updatInterval",
-            &m_Git.updatInterval, 5 ) );
+    m_params.emplace_back( new PARAM<int>( "git.updatInterval", &m_Git.updatInterval, 5 ) );
 
     m_params.emplace_back( new PARAM<bool>( "git.showContributorAvatars", &m_Git.showContributorAvatars, false ) );
 
-    m_params.emplace_back( new PARAM<wxString>( "api.interpreter_path",
-            &m_Api.python_interpreter, wxS( "" ) ) );
+    m_params.emplace_back( new PARAM<wxString>( "api.interpreter_path", &m_Api.python_interpreter, wxS( "" ) ) );
 
-    m_params.emplace_back( new PARAM<bool>( "api.enable_server",
-            &m_Api.enable_server, false ) );
+    m_params.emplace_back( new PARAM<bool>( "api.enable_server", &m_Api.enable_server, false ) );
 
-    m_params.emplace_back( new PARAM_LAMBDA<nlohmann::json>( "dialog.controls",
+    m_params.emplace_back( new PARAM_LAMBDA<nlohmann::json>(
+            "dialog.controls",
             [&]() -> nlohmann::json
             {
                 nlohmann::json ret = nlohmann::json::object();
 
                 for( const auto& dlg : m_csInternals->m_dialogControlValues )
-                    ret[ dlg.first ] = dlg.second;
+                    ret[dlg.first] = dlg.second;
 
                 return ret;
             },
@@ -623,7 +578,7 @@ COMMON_SETTINGS::COMMON_SETTINGS() :
                         continue;
 
                     for( auto& [ctrlKey, ctrlVal] : dlgVal.items() )
-                        m_csInternals->m_dialogControlValues[ dlgKey ][ ctrlKey ] = ctrlVal;
+                        m_csInternals->m_dialogControlValues[dlgKey][ctrlKey] = ctrlVal;
                 }
             },
             nlohmann::json::object() ) );
@@ -660,8 +615,7 @@ bool COMMON_SETTINGS::migrateSchema0to1()
     }
     catch( ... )
     {
-        wxLogTrace( traceSettings,
-                    wxT( "COMMON_SETTINGS::Migrate 0->1: mousewheel_pan not found" ) );
+        wxLogTrace( traceSettings, wxT( "COMMON_SETTINGS::Migrate 0->1: mousewheel_pan not found" ) );
     }
 
     if( mwp )
@@ -724,7 +678,7 @@ bool COMMON_SETTINGS::migrateSchema2to3()
 
     for( const LEGACY_3D_SEARCH_PATH& path : legacyPaths )
     {
-        wxString key = path.m_Alias;
+        wxString        key = path.m_Alias;
         const wxString& val = path.m_Pathvar;
 
         // The 3d alias config didn't use the same naming restrictions as real env variables
@@ -839,8 +793,8 @@ bool COMMON_SETTINGS::migrateSchema4to5()
             int h = geom.value( "h", 0 );
 
             wxSize dipSize = wxWindow::ToDIP( wxSize( w, h ), nullptr );
-            geom[ "w" ] = dipSize.x;
-            geom[ "h" ] = dipSize.y;
+            geom["w"] = dipSize.x;
+            geom["h"] = dipSize.y;
 
             geom.erase( "dip" );
         }
@@ -891,14 +845,13 @@ bool COMMON_SETTINGS::migrateSchema6to7()
 
     try
     {
-        std::ifstream eeschemaFile( eeschemaPath.GetFullPath().fn_str() );
-        nlohmann::json eeschemaSettings = nlohmann::json::parse( eeschemaFile, nullptr, ALLOW_EXCEPTIONS,
-                                                                 IGNORE_COMMENTS );
+        std::ifstream  eeschemaFile( eeschemaPath.GetFullPath().fn_str() );
+        nlohmann::json eeschemaSettings =
+                nlohmann::json::parse( eeschemaFile, nullptr, ALLOW_EXCEPTIONS, IGNORE_COMMENTS );
 
         const nlohmann::json::json_pointer fieldNamesPointer( "/drawing/field_names"_json_pointer );
 
-        if( eeschemaSettings.contains( fieldNamesPointer )
-                && eeschemaSettings.at( fieldNamesPointer ).is_string() )
+        if( eeschemaSettings.contains( fieldNamesPointer ) && eeschemaSettings.at( fieldNamesPointer ).is_string() )
         {
             Set<std::string>( "fields.template_field_names",
                               eeschemaSettings.at( fieldNamesPointer ).get<std::string>() );
@@ -917,46 +870,43 @@ bool COMMON_SETTINGS::MigrateFromLegacy( wxConfigBase* aCfg )
 {
     bool ret = true;
 
-    ret &= fromLegacy<double>( aCfg, "CanvasScale",             "appearance.canvas_scale" );
-    ret &= fromLegacy<int>(    aCfg, "IconScale",               "appearance.icon_scale" );
-    ret &= fromLegacy<bool>(   aCfg, "UseIconsInMenus",         "appearance.use_icons_in_menus" );
-    ret &= fromLegacy<bool>(   aCfg, "ShowEnvVarWarningDialog", "environment.show_warning_dialog" );
+    ret &= fromLegacy<double>( aCfg, "CanvasScale", "appearance.canvas_scale" );
+    ret &= fromLegacy<int>( aCfg, "IconScale", "appearance.icon_scale" );
+    ret &= fromLegacy<bool>( aCfg, "UseIconsInMenus", "appearance.use_icons_in_menus" );
+    ret &= fromLegacy<bool>( aCfg, "ShowEnvVarWarningDialog", "environment.show_warning_dialog" );
 
-    auto load_env_vars =
-            [&]()
+    auto load_env_vars = [&]()
+    {
+        wxString                     key, value;
+        long                         index = 0;
+        nlohmann::json::json_pointer ptr = m_internals->PointerFromString( "environment.vars" );
+
+        aCfg->SetPath( "EnvironmentVariables" );
+        ( *m_internals )[ptr] = nlohmann::json( {} );
+
+        while( aCfg->GetNextEntry( key, index ) )
+        {
+            if( versionedEnvVarRegex.Matches( key ) )
             {
-                wxString key, value;
-                long index = 0;
-                nlohmann::json::json_pointer ptr = m_internals->PointerFromString( "environment.vars" );
+                wxLogTrace( traceSettings, wxT( "Migrate Env: %s is blacklisted; skipping." ), key );
+                continue;
+            }
 
-                aCfg->SetPath( "EnvironmentVariables" );
-                ( *m_internals )[ptr] = nlohmann::json( {} );
+            value = aCfg->Read( key, wxEmptyString );
 
-                while( aCfg->GetNextEntry( key, index ) )
-                {
-                    if( versionedEnvVarRegex.Matches( key ) )
-                    {
-                        wxLogTrace( traceSettings,
-                                    wxT( "Migrate Env: %s is blacklisted; skipping." ), key );
-                        continue;
-                    }
+            if( !value.IsEmpty() )
+            {
+                ptr.push_back( key.ToStdString() );
 
-                    value = aCfg->Read( key, wxEmptyString );
+                wxLogTrace( traceSettings, wxT( "Migrate Env: %s=%s" ), ptr.to_string(), value );
+                ( *m_internals )[ptr] = value.ToUTF8();
 
-                    if( !value.IsEmpty() )
-                    {
-                        ptr.push_back( key.ToStdString() );
+                ptr.pop_back();
+            }
+        }
 
-                        wxLogTrace( traceSettings, wxT( "Migrate Env: %s=%s" ),
-                                    ptr.to_string(), value );
-                        ( *m_internals )[ptr] = value.ToUTF8();
-
-                        ptr.pop_back();
-                    }
-                }
-
-                aCfg->SetPath( ".." );
-            };
+        aCfg->SetPath( ".." );
+    };
 
     load_env_vars();
 
@@ -967,31 +917,31 @@ bool COMMON_SETTINGS::MigrateFromLegacy( wxConfigBase* aCfg )
         Set( "input.horizontal_pan", true );
         Set( "input.scroll_modifier_pan_h", static_cast<int>( WXK_SHIFT ) );
         Set( "input.scroll_modifier_pan_v", 0 );
-        Set( "input.scroll_modifier_zoom",  static_cast<int>( WXK_CONTROL ) );
+        Set( "input.scroll_modifier_zoom", static_cast<int>( WXK_CONTROL ) );
     }
 
-    ret &= fromLegacy<bool>( aCfg, "AutoPAN",                   "input.auto_pan" );
-    ret &= fromLegacy<bool>( aCfg, "ImmediateActions",          "input.immediate_actions" );
+    ret &= fromLegacy<bool>( aCfg, "AutoPAN", "input.auto_pan" );
+    ret &= fromLegacy<bool>( aCfg, "ImmediateActions", "input.immediate_actions" );
     ret &= fromLegacy<bool>( aCfg, "PreferSelectionToDragging", "input.prefer_select_to_drag" );
-    ret &= fromLegacy<bool>( aCfg, "MoveWarpsCursor",           "input.warp_mouse_on_move" );
-    ret &= fromLegacy<bool>( aCfg, "ZoomNoCenter",              "input.center_on_zoom" );
+    ret &= fromLegacy<bool>( aCfg, "MoveWarpsCursor", "input.warp_mouse_on_move" );
+    ret &= fromLegacy<bool>( aCfg, "ZoomNoCenter", "input.center_on_zoom" );
 
     // This was stored inverted in legacy config
     if( std::optional<bool> value = Get<bool>( "input.center_on_zoom" ) )
         Set( "input.center_on_zoom", !( *value ) );
 
-    ret &= fromLegacy<int>( aCfg, "OpenGLAntialiasingMode",   "graphics.antialiasing_mode" );
+    ret &= fromLegacy<int>( aCfg, "OpenGLAntialiasingMode", "graphics.antialiasing_mode" );
 
     // Cairo anti-aliasing modes no longer supported
     //ret &= fromLegacy<int>( aCfg, "CairoAntialiasingMode",  "graphics.cairo_antialiasing_mode" );
 
-    ret &= fromLegacy<int>(  aCfg, "AutoSaveInterval",        "system.local_history_debounce" );
-    ret &= fromLegacyString( aCfg, "Editor",                  "system.text_editor" );
-    ret &= fromLegacy<int>(  aCfg, "FileHistorySize",         "system.file_history_size" );
-    ret &= fromLegacyString( aCfg, "LanguageID",              "system.language" );
-    ret &= fromLegacyString( aCfg, "PdfBrowserName",          "system.pdf_viewer_name" );
-    ret &= fromLegacy<bool>( aCfg, "UseSystemBrowser",        "system.use_system_pdf_viewer" );
-    ret &= fromLegacyString( aCfg, "WorkingDir",              "system.working_dir" );
+    ret &= fromLegacy<int>( aCfg, "AutoSaveInterval", "system.local_history_debounce" );
+    ret &= fromLegacyString( aCfg, "Editor", "system.text_editor" );
+    ret &= fromLegacy<int>( aCfg, "FileHistorySize", "system.file_history_size" );
+    ret &= fromLegacyString( aCfg, "LanguageID", "system.language" );
+    ret &= fromLegacyString( aCfg, "PdfBrowserName", "system.pdf_viewer_name" );
+    ret &= fromLegacy<bool>( aCfg, "UseSystemBrowser", "system.use_system_pdf_viewer" );
+    ret &= fromLegacyString( aCfg, "WorkingDir", "system.working_dir" );
 
     return ret;
 }
@@ -999,26 +949,24 @@ bool COMMON_SETTINGS::MigrateFromLegacy( wxConfigBase* aCfg )
 
 void COMMON_SETTINGS::InitializeEnvironment()
 {
-    auto addVar =
-            [&]( const wxString& aKey, const wxString& aDefault )
-            {
-                m_Env.vars[aKey] = ENV_VAR_ITEM( aKey, aDefault, aDefault );
+    auto addVar = [&]( const wxString& aKey, const wxString& aDefault )
+    {
+        m_Env.vars[aKey] = ENV_VAR_ITEM( aKey, aDefault, aDefault );
 
-                wxString envValue;
+        wxString envValue;
 
-                if( wxGetEnv( aKey, &envValue ) == true && !envValue.IsEmpty() )
-                {
-                    m_Env.vars[aKey].SetValue( envValue );
-                    m_Env.vars[aKey].SetDefinedExternally();
-                    wxLogTrace( traceEnvVars, wxS( "InitializeEnvironment: Entry %s defined externally as %s" ),
-                                aKey, envValue );
-                }
-                else
-                {
-                    wxLogTrace( traceEnvVars, wxS( "InitializeEnvironment: Setting entry %s to default %s" ),
-                                aKey, aDefault );
-                }
-            };
+        if( wxGetEnv( aKey, &envValue ) == true && !envValue.IsEmpty() )
+        {
+            m_Env.vars[aKey].SetValue( envValue );
+            m_Env.vars[aKey].SetDefinedExternally();
+            wxLogTrace( traceEnvVars, wxS( "InitializeEnvironment: Entry %s defined externally as %s" ), aKey,
+                        envValue );
+        }
+        else
+        {
+            wxLogTrace( traceEnvVars, wxS( "InitializeEnvironment: Setting entry %s to default %s" ), aKey, aDefault );
+        }
+    };
 
     addVar( ENV_VAR::GetVersionedEnvVarName( wxS( "FOOTPRINT_DIR" ) ), PATHS::GetStockFootprintsPath() );
     addVar( ENV_VAR::GetVersionedEnvVarName( wxS( "3DMODEL_DIR" ) ), PATHS::GetStock3dmodelsPath() );
@@ -1030,8 +978,7 @@ void COMMON_SETTINGS::InitializeEnvironment()
 }
 
 
-bool COMMON_SETTINGS::readLegacy3DResolverCfg( const wxString&                   path,
-                                               std::vector<LEGACY_3D_SEARCH_PATH>& aSearchPaths )
+bool COMMON_SETTINGS::readLegacy3DResolverCfg( const wxString& path, std::vector<LEGACY_3D_SEARCH_PATH>& aSearchPaths )
 {
     wxFileName cfgpath( path );
 
@@ -1067,10 +1014,10 @@ bool COMMON_SETTINGS::readLegacy3DResolverCfg( const wxString&                  
         return false;
     }
 
-    int         lineno = 0;
+    int                   lineno = 0;
     LEGACY_3D_SEARCH_PATH al;
-    size_t      idx;
-    int         vnum = 0; // version number
+    size_t                idx;
+    int                   vnum = 0; // version number
 
     while( cfgFile.good() )
     {
@@ -1106,14 +1053,11 @@ bool COMMON_SETTINGS::readLegacy3DResolverCfg( const wxString&                  
 
         // Don't add KICADn_3DMODEL_DIR, one of its legacy equivalents, or KIPRJMOD from a
         // config file.  They're system variables which are defined at runtime.
-        wxString versionedPath = wxString::Format( wxS( "${%s}" ),
-                                                   ENV_VAR::GetVersionedEnvVarName( wxS( "3DMODEL_DIR" ) ) );
+        wxString versionedPath =
+                wxString::Format( wxS( "${%s}" ), ENV_VAR::GetVersionedEnvVarName( wxS( "3DMODEL_DIR" ) ) );
 
-        if( al.m_Alias == versionedPath
-            || al.m_Alias == wxS( "${KIPRJMOD}" )
-            || al.m_Alias == wxS( "$(KIPRJMOD)" )
-            || al.m_Alias == wxS( "${KISYS3DMOD}" )
-            || al.m_Alias == wxS( "$(KISYS3DMOD)" ) )
+        if( al.m_Alias == versionedPath || al.m_Alias == wxS( "${KIPRJMOD}" ) || al.m_Alias == wxS( "$(KIPRJMOD)" )
+            || al.m_Alias == wxS( "${KISYS3DMOD}" ) || al.m_Alias == wxS( "$(KISYS3DMOD)" ) )
         {
             continue;
         }

@@ -742,7 +742,7 @@ void CONSTRAINT_RULES_LIST::showOverrideNote()
 }
 
 
-void CONSTRAINT_RULES_LIST::copyRuleData( DRC_RE_BASE_CONSTRAINT_DATA& aTarget,
+void CONSTRAINT_RULES_LIST::copyRuleData( DRC_RE_BASE_CONSTRAINT_DATA&       aTarget,
                                           const DRC_RE_BASE_CONSTRAINT_DATA& aSource )
 {
     // CopyFrom leaves the name alone so a duplicate can keep its own

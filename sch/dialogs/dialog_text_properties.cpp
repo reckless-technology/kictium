@@ -60,7 +60,7 @@ DIALOG_TEXT_PROPERTIES::DIALOG_TEXT_PROPERTIES( SCH_BASE_FRAME* aParent, SCH_ITE
         m_borderColorSwatch->SetDefaultColor( COLOR4D::UNSPECIFIED );
         m_borderColorSwatch->SetSwatchBackground( schematicBackground );
 
-        for( const auto& [ lineStyle, lineStyleDesc ] : lineTypeNames )
+        for( const auto& [lineStyle, lineStyleDesc] : lineTypeNames )
             m_borderStyleCombo->Append( lineStyleDesc.name, KiBitmapBundle( lineStyleDesc.bitmap ) );
 
         m_fillColorSwatch->SetDefaultColor( COLOR4D::UNSPECIFIED );
@@ -102,7 +102,8 @@ DIALOG_TEXT_PROPERTIES::DIALOG_TEXT_PROPERTIES( SCH_BASE_FRAME* aParent, SCH_ITE
     m_textCtrl->SetTechnology( wxSTC_TECHNOLOGY_DIRECTWRITE );
 #endif
 
-    m_scintillaTricks = new SCINTILLA_TRICKS( m_textCtrl, wxT( "{}" ), false,
+    m_scintillaTricks = new SCINTILLA_TRICKS(
+            m_textCtrl, wxT( "{}" ), false,
             // onAcceptFn
             [this]( wxKeyEvent& aEvent [[maybe_unused]] )
             {
@@ -175,13 +176,10 @@ DIALOG_TEXT_PROPERTIES::DIALOG_TEXT_PROPERTIES( SCH_BASE_FRAME* aParent, SCH_ITE
         for( const SCH_SHEET_PATH& sheet : schematic.Hierarchy() )
         {
             wxString sheetPageNum = sheet.GetPageNumber();
-            wxString sheetName = sheet.size() == 1 ? _( "<root sheet>" )
-                                                   : sheet.Last()->GetName();
+            wxString sheetName = sheet.size() == 1 ? _( "<root sheet>" ) : sheet.Last()->GetName();
 
             m_hyperlinkCombo->Append( wxT( "#" ) + sheetPageNum,
-                                      wxString::Format( _( "Page %s (%s)" ),
-                                                        sheetPageNum,
-                                                        sheetName ) );
+                                      wxString::Format( _( "Page %s (%s)" ), sheetPageNum, sheetName ) );
             m_pageNumbers.push_back( sheetPageNum );
         }
 
@@ -225,8 +223,7 @@ DIALOG_TEXT_PROPERTIES::~DIALOG_TEXT_PROPERTIES()
 }
 
 
-void DIALOG_TEXT_PROPERTIES::getContextualTextVars( const wxString& aCrossRef,
-                                                    wxArrayString*  aTokens )
+void DIALOG_TEXT_PROPERTIES::getContextualTextVars( const wxString& aCrossRef, wxArrayString* aTokens )
 {
     SCHEMATIC* schematic = m_currentItem->Schematic();
 
@@ -298,18 +295,18 @@ bool DIALOG_TEXT_PROPERTIES::TransferDataToWindow()
 
     switch( m_currentText->GetHorizJustify() )
     {
-    case GR_TEXT_H_ALIGN_LEFT:          m_hAlignLeft->Check();   break;
-    case GR_TEXT_H_ALIGN_CENTER:        m_hAlignCenter->Check(); break;
-    case GR_TEXT_H_ALIGN_RIGHT:         m_hAlignRight->Check();  break;
-    case GR_TEXT_H_ALIGN_INDETERMINATE:                          break;
+    case GR_TEXT_H_ALIGN_LEFT: m_hAlignLeft->Check(); break;
+    case GR_TEXT_H_ALIGN_CENTER: m_hAlignCenter->Check(); break;
+    case GR_TEXT_H_ALIGN_RIGHT: m_hAlignRight->Check(); break;
+    case GR_TEXT_H_ALIGN_INDETERMINATE: break;
     }
 
     switch( m_currentText->GetVertJustify() )
     {
-    case GR_TEXT_V_ALIGN_TOP:           m_vAlignTop->Check();    break;
-    case GR_TEXT_V_ALIGN_CENTER:        m_vAlignCenter->Check(); break;
-    case GR_TEXT_V_ALIGN_BOTTOM:        m_vAlignBottom->Check(); break;
-    case GR_TEXT_V_ALIGN_INDETERMINATE:                          break;
+    case GR_TEXT_V_ALIGN_TOP: m_vAlignTop->Check(); break;
+    case GR_TEXT_V_ALIGN_CENTER: m_vAlignCenter->Check(); break;
+    case GR_TEXT_V_ALIGN_BOTTOM: m_vAlignBottom->Check(); break;
+    case GR_TEXT_V_ALIGN_INDETERMINATE: break;
     }
 
     if( m_currentText->GetTextAngle() == ANGLE_VERTICAL )
@@ -355,7 +352,8 @@ bool DIALOG_TEXT_PROPERTIES::TransferDataToWindow()
         m_privateCheckbox->SetValue( m_currentItem->IsPrivate() );
         m_commonToAllUnits->SetValue( symbol->IsMultiUnit() && m_currentItem->GetUnit() == ALL_UNITS );
         m_commonToAllUnits->Enable( symbol->IsMultiUnit() );
-        m_commonToAllBodyStyles->SetValue( symbol->IsMultiBodyStyle() && m_currentItem->GetBodyStyle() == ALL_BODY_STYLES );
+        m_commonToAllBodyStyles->SetValue( symbol->IsMultiBodyStyle()
+                                           && m_currentItem->GetBodyStyle() == ALL_BODY_STYLES );
         m_commonToAllBodyStyles->Enable( symbol->IsMultiBodyStyle() );
     }
 
@@ -573,7 +571,7 @@ bool DIALOG_TEXT_PROPERTIES::TransferDataFromWindow()
         VECTOR2I minBoxSize = textBox->GetMinSize();
         VECTOR2I start = textBox->GetStart();
         VECTOR2I end = textBox->GetEnd();
-        bool expanded = false;
+        bool     expanded = false;
 
         if( minBoxSize.x > 0 && std::abs( end.x - start.x ) < minBoxSize.x )
         {

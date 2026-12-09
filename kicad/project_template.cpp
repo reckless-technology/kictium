@@ -93,8 +93,7 @@ public:
         if( IsIgnored( path, fn.GetFullName(), false ) )
             return wxDIR_CONTINUE;
 
-        bool exclude = fn.GetName().Contains( "fp-info-cache" )
-                       || fn.GetName().StartsWith( FILEEXT::LockFilePrefix );
+        bool exclude = fn.GetName().Contains( "fp-info-cache" ) || fn.GetName().StartsWith( FILEEXT::LockFilePrefix );
 
         if( !exclude )
             m_files.emplace_back( wxFileName( filename ) );

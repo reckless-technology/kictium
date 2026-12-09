@@ -109,7 +109,7 @@ PANEL_SETUP_RULES::PANEL_SETUP_RULES( wxWindow* aParentWindow, PCB_EDIT_FRAME* a
 }
 
 
-PANEL_SETUP_RULES::~PANEL_SETUP_RULES( )
+PANEL_SETUP_RULES::~PANEL_SETUP_RULES()
 {
     m_textEditor->Unbind( wxEVT_CHAR_HOOK, &PANEL_SETUP_RULES::onCharHook, this );
     Pgm().GetCommonSettings()->m_Appearance.text_editor_zoom = m_textEditor->GetZoom();
@@ -164,17 +164,17 @@ const DRC_RULE_DOCUMENT& PANEL_SETUP_RULES::GetSearchDocument() const
 }
 
 
-void PANEL_SETUP_RULES::OnContextMenu(wxMouseEvent &event [[maybe_unused]])
+void PANEL_SETUP_RULES::OnContextMenu( wxMouseEvent& event [[maybe_unused]] )
 {
-    wxMenu   menu;
+    wxMenu menu;
 
     menu.Append( wxID_UNDO, _( "Undo" ) );
     menu.Append( wxID_REDO, _( "Redo" ) );
 
     menu.AppendSeparator();
 
-    menu.Append( 1, _( "Cut" ) );       // Don't use wxID_CUT, wxID_COPY, etc.  On Mac (at least),
-    menu.Append( 2, _( "Copy" ) );      // wxWidgets never delivers them to us.
+    menu.Append( 1, _( "Cut" ) );  // Don't use wxID_CUT, wxID_COPY, etc.  On Mac (at least),
+    menu.Append( 2, _( "Copy" ) ); // wxWidgets never delivers them to us.
     menu.Append( 3, _( "Paste" ) );
     menu.Append( 4, _( "Delete" ) );
 
@@ -193,22 +193,12 @@ void PANEL_SETUP_RULES::OnContextMenu(wxMouseEvent &event [[maybe_unused]])
 
     switch( GetPopupMenuSelectionFromUser( menu ) )
     {
-    case wxID_UNDO:
-        m_textEditor->Undo();
-        break;
-    case wxID_REDO:
-        m_textEditor->Redo();
-        break;
+    case wxID_UNDO: m_textEditor->Undo(); break;
+    case wxID_REDO: m_textEditor->Redo(); break;
 
-    case 1:
-        m_textEditor->Cut();
-        break;
-    case 2:
-        m_textEditor->Copy();
-        break;
-    case 3:
-        m_textEditor->Paste();
-        break;
+    case 1: m_textEditor->Cut(); break;
+    case 2: m_textEditor->Copy(); break;
+    case 3: m_textEditor->Paste(); break;
     case 4:
     {
         long from, to;
@@ -220,16 +210,10 @@ void PANEL_SETUP_RULES::OnContextMenu(wxMouseEvent &event [[maybe_unused]])
         break;
     }
 
-    case 5:
-        m_textEditor->SelectAll();
-        break;
+    case 5: m_textEditor->SelectAll(); break;
 
-    case wxID_ZOOM_IN:
-        m_textEditor->ZoomIn();
-        break;
-    case wxID_ZOOM_OUT:
-        m_textEditor->ZoomOut();
-        break;
+    case wxID_ZOOM_IN: m_textEditor->ZoomIn(); break;
+    case wxID_ZOOM_OUT: m_textEditor->ZoomOut(); break;
 
     case 6: OnShowMatching(); break;
     }
@@ -256,14 +240,13 @@ void PANEL_SETUP_RULES::OnShowMatching()
 
     try
     {
-        std::function<bool( wxString* )> resolver =
-                [&]( wxString* token ) -> bool
-                {
-                    if( IsComponentClassSelector( *token ) )
-                        return false;
+        std::function<bool( wxString* )> resolver = [&]( wxString* token ) -> bool
+        {
+            if( IsComponentClassSelector( *token ) )
+                return false;
 
-                    return m_frame->GetBoard()->ResolveTextVar( token, 0 );
-                };
+            return m_frame->GetBoard()->ResolveTextVar( token, 0 );
+        };
 
         wxString rulesText = m_frame->GetBoard()->ConvertCrossReferencesToKIIDs( text );
         rulesText = ExpandTextVars( rulesText, &resolver, RESOLVED );
@@ -451,7 +434,7 @@ void PANEL_SETUP_RULES::OnShowMatching()
 }
 
 
-void PANEL_SETUP_RULES::onScintillaCharAdded( wxStyledTextEvent &aEvent )
+void PANEL_SETUP_RULES::onScintillaCharAdded( wxStyledTextEvent& aEvent )
 {
     if( aEvent.GetModifiers() == wxMOD_CONTROL && aEvent.GetKey() == ' ' )
     {
@@ -490,58 +473,31 @@ void PANEL_SETUP_RULES::onScintillaCharAdded( wxStyledTextEvent &aEvent )
         STRUCT_REF
     };
 
-    auto isDisallowToken =
-            []( const wxString& token ) -> bool
-            {
-                return token == wxT( "blind_via" )
-                    || token == wxT( "buried_via" )
-                    || token == wxT( "graphic" )
-                    || token == wxT( "hole" )
-                    || token == wxT( "micro_via" )
-                    || token == wxT( "pad" )
-                    || token == wxT( "text" )
-                    || token == wxT( "through_via" )
-                    || token == wxT( "track" )
-                    || token == wxT( "via" )
-                    || token == wxT( "zone" );
-            };
+    auto isDisallowToken = []( const wxString& token ) -> bool
+    {
+        return token == wxT( "blind_via" ) || token == wxT( "buried_via" ) || token == wxT( "graphic" )
+               || token == wxT( "hole" ) || token == wxT( "micro_via" ) || token == wxT( "pad" )
+               || token == wxT( "text" ) || token == wxT( "through_via" ) || token == wxT( "track" )
+               || token == wxT( "via" ) || token == wxT( "zone" );
+    };
 
-    auto isConstraintTypeToken =
-            []( const wxString& token ) -> bool
-            {
-                return token == wxT( "annular_width" )
-                    || token == wxT( "assertion" )
-                    || token == wxT( "clearance" )
-                    || token == wxT( "connection_width" )
-                    || token == wxT( "courtyard_clearance" )
-                    || token == wxT( "diff_pair_gap" )
-                    || token == wxT( "diff_pair_uncoupled" )
-                    || token == wxT( "disallow" )
-                    || token == wxT( "edge_clearance" )
-                    || token == wxT( "length" )
-                    || token == wxT( "line_width" )
-                    || token == wxT( "hole_clearance" )
-                    || token == wxT( "hole_size" )
-                    || token == wxT( "hole_to_hole" )
-                    || token == wxT( "min_resolved_spokes" )
-                    || token == wxT( "physical_clearance" )
-                    || token == wxT( "physical_hole_clearance" )
-                    || token == wxT( "silk_clearance" )
-                    || token == wxT( "skew" )
-                    || token == wxT( "solder_mask_expansion" )
-                    || token == wxT( "solder_paste_abs_margin" )
-                    || token == wxT( "solder_paste_rel_margin" )
-                    || token == wxT( "text_height" )
-                    || token == wxT( "text_thickness" )
-                    || token == wxT( "thermal_relief_gap" )
-                    || token == wxT( "thermal_spoke_width" )
-                    || token == wxT( "track_width" )
-                    || token == wxT( "track_angle" )
-                    || token == wxT( "track_segment_length" )
-                    || token == wxT( "via_count" )
-                    || token == wxT( "via_diameter" )
-                    || token == wxT( "zone_connection" );
-            };
+    auto isConstraintTypeToken = []( const wxString& token ) -> bool
+    {
+        return token == wxT( "annular_width" ) || token == wxT( "assertion" ) || token == wxT( "clearance" )
+               || token == wxT( "connection_width" ) || token == wxT( "courtyard_clearance" )
+               || token == wxT( "diff_pair_gap" ) || token == wxT( "diff_pair_uncoupled" ) || token == wxT( "disallow" )
+               || token == wxT( "edge_clearance" ) || token == wxT( "length" ) || token == wxT( "line_width" )
+               || token == wxT( "hole_clearance" ) || token == wxT( "hole_size" ) || token == wxT( "hole_to_hole" )
+               || token == wxT( "min_resolved_spokes" ) || token == wxT( "physical_clearance" )
+               || token == wxT( "physical_hole_clearance" ) || token == wxT( "silk_clearance" )
+               || token == wxT( "skew" ) || token == wxT( "solder_mask_expansion" )
+               || token == wxT( "solder_paste_abs_margin" ) || token == wxT( "solder_paste_rel_margin" )
+               || token == wxT( "text_height" ) || token == wxT( "text_thickness" )
+               || token == wxT( "thermal_relief_gap" ) || token == wxT( "thermal_spoke_width" )
+               || token == wxT( "track_width" ) || token == wxT( "track_angle" )
+               || token == wxT( "track_segment_length" ) || token == wxT( "via_count" )
+               || token == wxT( "via_diameter" ) || token == wxT( "zone_connection" );
+    };
 
     std::stack<wxString> sexprs;
     wxString             partial;
@@ -556,7 +512,7 @@ void PANEL_SETUP_RULES::onScintillaCharAdded( wxStyledTextEvent &aEvent )
 
         if( c == '\\' )
         {
-            i++;  // skip escaped char
+            i++; // skip escaped char
         }
         else if( context == STRING )
         {
@@ -609,11 +565,10 @@ void PANEL_SETUP_RULES::onScintillaCharAdded( wxStyledTextEvent &aEvent )
         }
         else if( c == ')' )
         {
-            while( !sexprs.empty() && ( sexprs.top() == wxT( "assertion" )
-                                     || sexprs.top() == wxT( "disallow" )
-                                     || isDisallowToken( sexprs.top() )
-                                     || sexprs.top() == wxT( "min_resolved_spokes" )
-                                     || sexprs.top() == wxT( "zone_connection" ) ) )
+            while( !sexprs.empty()
+                   && ( sexprs.top() == wxT( "assertion" ) || sexprs.top() == wxT( "disallow" )
+                        || isDisallowToken( sexprs.top() ) || sexprs.top() == wxT( "min_resolved_spokes" )
+                        || sexprs.top() == wxT( "zone_connection" ) ) )
             {
                 sexprs.pop();
             }
@@ -645,14 +600,11 @@ void PANEL_SETUP_RULES::onScintillaCharAdded( wxStyledTextEvent &aEvent )
                 m_textEditor->AutoCompCancel();
                 sexprs.push( partial );
 
-                if(    partial == wxT( "constraint" )
-                    || partial == wxT( "layer" )
-                    || partial == wxT( "severity" ) )
+                if( partial == wxT( "constraint" ) || partial == wxT( "layer" ) || partial == wxT( "severity" ) )
                 {
                     context = SEXPR_TOKEN;
                 }
-                else if( partial == wxT( "rule" )
-                      || partial == wxT( "condition" ) )
+                else if( partial == wxT( "rule" ) || partial == wxT( "condition" ) )
                 {
                     context = SEXPR_STRING;
                 }
@@ -664,10 +616,8 @@ void PANEL_SETUP_RULES::onScintillaCharAdded( wxStyledTextEvent &aEvent )
                 partial = wxEmptyString;
                 continue;
             }
-            else if( partial == wxT( "disallow" )
-                  || isDisallowToken( partial )
-                  || partial == wxT( "min_resolved_spokes" )
-                  || partial == wxT( "zone_connection" ) )
+            else if( partial == wxT( "disallow" ) || isDisallowToken( partial )
+                     || partial == wxT( "min_resolved_spokes" ) || partial == wxT( "zone_connection" ) )
             {
                 m_textEditor->AutoCompCancel();
                 sexprs.push( partial );
@@ -797,12 +747,12 @@ void PANEL_SETUP_RULES::onScintillaCharAdded( wxStyledTextEvent &aEvent )
         }
     }
     else if( context == SEXPR_STRING && !sexprs.empty()
-            && ( sexprs.top() == wxT( "condition" ) || sexprs.top() == wxT( "assertion" ) ) )
+             && ( sexprs.top() == wxT( "condition" ) || sexprs.top() == wxT( "assertion" ) ) )
     {
         m_textEditor->AddText( wxT( "\"" ) );
     }
     else if( context == STRING && !sexprs.empty()
-            && ( sexprs.top() == wxT( "condition" ) || sexprs.top() == wxT( "assertion" ) ) )
+             && ( sexprs.top() == wxT( "condition" ) || sexprs.top() == wxT( "assertion" ) ) )
     {
         if( expr_context == STRUCT_REF )
         {
@@ -980,14 +930,13 @@ void PANEL_SETUP_RULES::OnCompile( wxCommandEvent& event [[maybe_unused]] )
     {
         std::vector<std::shared_ptr<DRC_RULE>> dummyRules;
 
-        std::function<bool( wxString* )> resolver =
-                [&]( wxString* token ) -> bool
-                {
-                    if( IsComponentClassSelector( *token ) )
-                        return false;
+        std::function<bool( wxString* )> resolver = [&]( wxString* token ) -> bool
+        {
+            if( IsComponentClassSelector( *token ) )
+                return false;
 
-                    return m_frame->GetBoard()->ResolveTextVar( token, 0 );
-                };
+            return m_frame->GetBoard()->ResolveTextVar( token, 0 );
+        };
 
         wxString rulesText = m_textEditor->GetText();
         rulesText = m_frame->GetBoard()->ConvertCrossReferencesToKIIDs( rulesText );
@@ -1000,12 +949,8 @@ void PANEL_SETUP_RULES::OnCompile( wxCommandEvent& event [[maybe_unused]] )
     }
     catch( PARSE_ERROR& pe )
     {
-        m_errorsReport->Report( wxString::Format( wxT( "%s <a href='%d:%d'>%s</a>%s" ),
-                                                  _( "ERROR:" ),
-                                                  pe.lineNumber,
-                                                  pe.byteIndex,
-                                                  pe.ParseProblem(),
-                                                  wxEmptyString ),
+        m_errorsReport->Report( wxString::Format( wxT( "%s <a href='%d:%d'>%s</a>%s" ), _( "ERROR:" ), pe.lineNumber,
+                                                  pe.byteIndex, pe.ParseProblem(), wxEmptyString ),
                                 RPT_SEVERITY_ERROR );
     }
 
@@ -1020,7 +965,7 @@ void PANEL_SETUP_RULES::checkPlausibility( const std::vector<std::shared_ptr<DRC
 
     // Key by (condition, layerSource) so rules with different layer scopes are considered distinct
     std::map<std::pair<wxString, wxString>, wxString> seenConditions;
-    std::regex netclassPattern( "NetClass\\s*[!=]=\\s*'\"?([^\"\\s]+)'\"?" );
+    std::regex                                        netclassPattern( "NetClass\\s*[!=]=\\s*'\"?([^\"\\s]+)'\"?" );
 
     for( const auto& rule : aRules )
     {
@@ -1036,8 +981,7 @@ void PANEL_SETUP_RULES::checkPlausibility( const std::vector<std::shared_ptr<DRC
         if( seenConditions.count( key ) )
         {
             m_errorsReport->Report( wxString::Format( _( "Rules '%s' and '%s' share the same condition." ),
-                                                      rule->m_Name,
-                                                      seenConditions[key] ),
+                                                      rule->m_Name, seenConditions[key] ),
                                     RPT_SEVERITY_WARNING );
         }
         else
@@ -1055,10 +999,9 @@ void PANEL_SETUP_RULES::checkPlausibility( const std::vector<std::shared_ptr<DRC
 
             if( !board->GetDesignSettings().m_NetSettings->HasNetclass( ncName ) )
             {
-                m_errorsReport->Report( wxString::Format( _( "Rule '%s' references undefined netclass '%s'." ),
-                                                          rule->m_Name,
-                                                          ncName ),
-                                        RPT_SEVERITY_WARNING );
+                m_errorsReport->Report(
+                        wxString::Format( _( "Rule '%s' references undefined netclass '%s'." ), rule->m_Name, ncName ),
+                        RPT_SEVERITY_WARNING );
             }
         }
 
@@ -1082,8 +1025,7 @@ void PANEL_SETUP_RULES::checkPlausibility( const std::vector<std::shared_ptr<DRC
                 }
 
                 m_errorsReport->Report( wxString::Format( _( "Rule '%s' references undefined layer(s): %s." ),
-                                                          rule->m_Name,
-                                                          badLayers ),
+                                                          rule->m_Name, badLayers ),
                                         RPT_SEVERITY_WARNING );
             }
         }

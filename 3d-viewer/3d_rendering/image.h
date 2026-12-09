@@ -18,7 +18,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
- /**
+/**
  * @file image.h
  * @brief one 8bit-channel image definition.
  */
@@ -73,9 +73,9 @@ enum class IMAGE_FILTER
 /// 5x5 Filter struct parameters
 struct S_FILTER
 {
-    signed char    kernel[5][5];
-    unsigned int   div;
-    unsigned char  offset;
+    signed char   kernel[5][5];
+    unsigned int  div;
+    unsigned char offset;
 };
 
 
@@ -221,11 +221,11 @@ private:
 
     void plot8CircleLines( int aCx, int aCy, int aX, int aY, unsigned char aValue );
 
-    unsigned char*  m_pixels;           ///< buffer to store the image 8bit-channel
-    unsigned int    m_width;            ///< width of the image
-    unsigned int    m_height;           ///< height of the image
-    unsigned int    m_wxh;              ///< width * height precalc value
-    IMAGE_WRAP      m_wraping;          ///< current wrapping type
+    unsigned char* m_pixels;  ///< buffer to store the image 8bit-channel
+    unsigned int   m_width;   ///< width of the image
+    unsigned int   m_height;  ///< height of the image
+    unsigned int   m_wxh;     ///< width * height precalc value
+    IMAGE_WRAP     m_wraping; ///< current wrapping type
 };
 
-#endif   // IMAGE_H
+#endif // IMAGE_H

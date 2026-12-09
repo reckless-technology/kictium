@@ -42,26 +42,26 @@ class SGAPPEARANCE;
 
 namespace S3D
 {
-    /**
+/**
      * Return the name of the given type of node
      */
-    char const* GetNodeTypeName( S3D::SGTYPES aType ) noexcept;
+char const* GetNodeTypeName( S3D::SGTYPES aType ) noexcept;
 
-    struct MATLIST
-    {
-        std::vector< SGAPPEARANCE const* > matorder;    // materials in order of addition
-        std::map< SGAPPEARANCE const*, int > matmap;    // mapping from material to index
-    };
+struct MATLIST
+{
+    std::vector<SGAPPEARANCE const*>   matorder; // materials in order of addition
+    std::map<SGAPPEARANCE const*, int> matmap;   // mapping from material to index
+};
 
-    bool GetMatIndex( MATLIST& aList, SGNODE* aNode, int& aIndex );
+bool GetMatIndex( MATLIST& aList, SGNODE* aNode, int& aIndex );
 
-    void INIT_SMATERIAL( SMATERIAL& aMaterial );
-    void INIT_SMESH( SMESH& aMesh ) noexcept;
-    void INIT_S3DMODEL( S3DMODEL& aModel ) noexcept;
+void INIT_SMATERIAL( SMATERIAL& aMaterial );
+void INIT_SMESH( SMESH& aMesh ) noexcept;
+void INIT_S3DMODEL( S3DMODEL& aModel ) noexcept;
 
-    void FREE_SMESH( SMESH& aMesh) noexcept;
-    void FREE_S3DMODEL( S3DMODEL& aModel );
-}
+void FREE_SMESH( SMESH& aMesh ) noexcept;
+void FREE_S3DMODEL( S3DMODEL& aModel );
+} // namespace S3D
 
 
 /**
@@ -105,9 +105,9 @@ public:
     bool SwapParent( SGNODE* aNewParent );
 
     const char* GetName( void );
-    void SetName(const char *aName);
+    void        SetName( const char* aName );
 
-    const char * GetNodeTypeName( S3D::SGTYPES aNodeType ) const noexcept;
+    const char* GetNodeTypeName( S3D::SGTYPES aNodeType ) const noexcept;
 
     /**
      * Search the tree of linked nodes and return a reference to the first node found with
@@ -119,7 +119,7 @@ public:
      * @param aCaller is a pointer to the node invoking this function.
      * @return is a valid node pointer on success, otherwise NULL.
      */
-    virtual SGNODE* FindNode( const char *aNodeName, const SGNODE *aCaller ) = 0;
+    virtual SGNODE* FindNode( const char* aNodeName, const SGNODE* aCaller ) = 0;
 
     virtual bool AddRefNode( SGNODE* aNode ) = 0;
 
@@ -214,20 +214,17 @@ public:
      *
      * For internal use only.
      */
-    bool isWritten( void ) noexcept
-    {
-        return m_written;
-    }
+    bool isWritten( void ) noexcept { return m_written; }
 
 protected:
-    std::list< SGNODE* > m_BackPointers;    ///< nodes which hold a reference to this.
-    SGNODE* m_Parent;       ///< Pointer to parent node; may be NULL for top level transform.
-    S3D::SGTYPES m_SGtype;  ///< Type of Scene Graph node.
-    std::string m_Name;     ///< name to use for referencing the entity by name.
-    bool m_written;         ///< Set to true when the object has been written after a ReNameNodes().
+    std::list<SGNODE*> m_BackPointers; ///< nodes which hold a reference to this.
+    SGNODE*            m_Parent;       ///< Pointer to parent node; may be NULL for top level transform.
+    S3D::SGTYPES       m_SGtype;       ///< Type of Scene Graph node.
+    std::string        m_Name;         ///< name to use for referencing the entity by name.
+    bool               m_written;      ///< Set to true when the object has been written after a ReNameNodes().
 
 private:
     SGNODE** m_Association; ///< Handle to the instance held by a wrapper.
 };
 
-#endif  // SG_NODE_H
+#endif // SG_NODE_H

@@ -36,8 +36,8 @@
 // a footprint library. A few variants may have been used, and so we can only be
 // sure that the header contains "PCBNEW-LibModule-V", not "PCBNEW-LibModule-V1".
 
-#define FOOTPRINT_LIBRARY_HEADER       "PCBNEW-LibModule-V1"
-#define FOOTPRINT_LIBRARY_HEADER_CNT    18
+#define FOOTPRINT_LIBRARY_HEADER "PCBNEW-LibModule-V1"
+#define FOOTPRINT_LIBRARY_HEADER_CNT 18
 
 class PCB_TARGET;
 class FOOTPRINT;
@@ -76,15 +76,14 @@ public:
     bool CanReadBoard( const wxString& aFileName ) const override;
     bool CanReadFootprint( const wxString& aFileName ) const override;
 
-    void FootprintEnumerate( wxArrayString& aFootprintNames, const wxString& aLibraryPath,
-                             bool aBestEfforts,
+    void FootprintEnumerate( wxArrayString& aFootprintNames, const wxString& aLibraryPath, bool aBestEfforts,
                              const std::map<std::string, UTF8>* aProperties = nullptr ) override;
 
     std::unique_ptr<FOOTPRINT> FootprintLoad( const wxString& aLibraryPath, const wxString& aFootprintName,
                                               bool                               aKeepUUID = false,
                                               const std::map<std::string, UTF8>* aProperties = nullptr ) override;
 
-    bool DeleteLibrary( const wxString& aLibraryPath,
+    bool DeleteLibrary( const wxString&                    aLibraryPath,
                         const std::map<std::string, UTF8>* aProperties = nullptr ) override;
 
     long long GetLibraryTimestamp( const wxString& aLibraryPath ) const override;
@@ -93,7 +92,7 @@ public:
 
     typedef int BIU;
 
-    void SetReader( LINE_READER* aReader )      { m_reader = aReader; }
+    void SetReader( LINE_READER* aReader ) { m_reader = aReader; }
 
     // return the new .kicad_pcb layer id from the old (legacy) layer id
     static PCB_LAYER_ID leg_layer2new( int cu_count, int aLayerNum );
@@ -168,35 +167,35 @@ protected:
      */
     void loadTrackList( int aStructType );
 
-    void loadZONE_CONTAINER();      // "$CZONE_OUTLINE"
-    void loadDIMENSION();           // "$COTATION"
-    void loadPCB_TARGET();          // "$PCB_TARGET"
+    void loadZONE_CONTAINER(); // "$CZONE_OUTLINE"
+    void loadDIMENSION();      // "$COTATION"
+    void loadPCB_TARGET();     // "$PCB_TARGET"
 
     /// we only cache one footprint library for now, this determines which one.
     void cacheLib( const wxString& aLibraryPath );
 
 protected:
-    int                m_cu_count;
+    int m_cu_count;
 
-    wxString           m_error;                  ///< for throwing exceptions
-    PROGRESS_REPORTER* m_progressReporter;       ///< may be NULL, no ownership
+    wxString           m_error;            ///< for throwing exceptions
+    PROGRESS_REPORTER* m_progressReporter; ///< may be NULL, no ownership
     unsigned           m_lastProgressLine;
-    unsigned           m_lineCount;              ///< for progress reporting
+    unsigned           m_lineCount; ///< for progress reporting
 
-    LINE_READER*       m_reader;                 ///< no ownership here.
-    FILE*              m_fp;                     ///< no ownership here.
+    LINE_READER* m_reader; ///< no ownership here.
+    FILE*        m_fp;     ///< no ownership here.
 
-    wxString           m_field;                  ///< reused to stuff FOOTPRINT fields.
-    int                m_loading_format_version; ///< which BOARD_FORMAT_VERSION am I Load()ing?
-    LP_CACHE*          m_cache;
-    bool               m_showLegacySegmentZoneWarning;
+    wxString  m_field;                  ///< reused to stuff FOOTPRINT fields.
+    int       m_loading_format_version; ///< which BOARD_FORMAT_VERSION am I Load()ing?
+    LP_CACHE* m_cache;
+    bool      m_showLegacySegmentZoneWarning;
 
-    std::vector<int>   m_netCodes;               ///< net codes mapping for boards being loaded
+    std::vector<int> m_netCodes; ///< net codes mapping for boards being loaded
 
-    double  biuToDisk;              ///< convert from BIUs to disk engineering units
-                                    ///< with this scale factor
+    double biuToDisk; ///< convert from BIUs to disk engineering units
+                      ///< with this scale factor
 
-    double  diskToBiu;              ///< convert from disk engineering units to BIUs with this scale factor
+    double diskToBiu; ///< convert from disk engineering units to BIUs with this scale factor
 };
 
-#endif  // PCB_IO_KICAD_LEGACY_H_
+#endif // PCB_IO_KICAD_LEGACY_H_

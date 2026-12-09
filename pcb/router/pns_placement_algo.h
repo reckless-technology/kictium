@@ -28,7 +28,8 @@
 #include "pns_sizes_settings.h"
 #include "pns_itemset.h"
 
-namespace PNS {
+namespace PNS
+{
 
 class ROUTER;
 class ITEM;
@@ -44,9 +45,9 @@ class PLACEMENT_ALGO : public ALGO_BASE
 {
 public:
     PLACEMENT_ALGO( ROUTER* aRouter ) :
-        ALGO_BASE( aRouter ) {};
+            ALGO_BASE( aRouter ) {};
 
-    virtual ~PLACEMENT_ALGO () {};
+    virtual ~PLACEMENT_ALGO() {};
 
     /**
      * Start placement/drag operation at point aP, taking item aStartItem as anchor
@@ -81,26 +82,17 @@ public:
     /**
      * Enable/disable a via at the end of currently routed trace.
      */
-    virtual bool ToggleVia( bool aEnabled [[maybe_unused]] )
-    {
-        return false;
-    }
+    virtual bool ToggleVia( bool aEnabled [[maybe_unused]] ) { return false; }
 
     /**
      * Return true if the placer is placing a via (or more vias).
      */
-    virtual bool IsPlacingVia() const
-    {
-        return false;
-    }
+    virtual bool IsPlacingVia() const { return false; }
 
     /**
      * Set the current routing layer.
      */
-    virtual bool SetLayer( int aLayer [[maybe_unused]] )
-    {
-        return false;
-    }
+    virtual bool SetLayer( int aLayer [[maybe_unused]] ) { return false; }
 
     /**
      * Return all routed/tuned traces.
@@ -136,34 +128,26 @@ public:
     /**
      * Toggle the current posture (straight/diagonal) of the trace head.
      */
-    virtual void FlipPosture()
-    {
-    }
+    virtual void FlipPosture() {}
 
     /**
      * Perform on-the-fly update of the width, via diameter & drill size from
      * a settings class. Used to dynamically change these parameters as
      * the track is routed.
      */
-    virtual void UpdateSizes( const SIZES_SETTINGS& aSizes [[maybe_unused]] )
-    {
-    }
+    virtual void UpdateSizes( const SIZES_SETTINGS& aSizes [[maybe_unused]] ) {}
 
     /**
      * Force the router to place a straight 90/45 degree trace (with the end
      * as near to the cursor as possible) instead of a standard 135 degree
      * two-segment bend.
      */
-    virtual void SetOrthoMode ( bool aOrthoMode [[maybe_unused]] )
-    {
-    }
+    virtual void SetOrthoMode( bool aOrthoMode [[maybe_unused]] ) {}
 
     /**
      * Return the nets of all currently routed trace(s)
      */
-    virtual void GetModifiedNets( std::vector<NET_HANDLE> &aNets [[maybe_unused]] ) const
-    {
-    }
+    virtual void GetModifiedNets( std::vector<NET_HANDLE>& aNets [[maybe_unused]] ) const {}
 
 protected:
     virtual bool removeLoops( NODE* aNode, LINE& aLatest );
@@ -174,9 +158,8 @@ protected:
      * with the simplified one in \a aNode.
      */
     virtual bool simplifyNewLine( NODE* aNode, LINKED_ITEM* aLatest );
-
 };
 
-}
+} // namespace PNS
 
 #endif

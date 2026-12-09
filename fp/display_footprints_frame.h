@@ -93,4 +93,4 @@ private:
     COMPONENT* m_currentComp;
 };
 
-#endif   // DISPLAY_FOOTPRINTS_FRAME_H
+#endif // DISPLAY_FOOTPRINTS_FRAME_H

@@ -91,8 +91,7 @@ BOOST_FIXTURE_TEST_CASE( InvalidOutlineBezierSlotIssue24078, DRC_INVALID_OUTLINE
 
     bds.m_DRCEngine->ClearViolationHandler();
 
-    BOOST_TEST_MESSAGE( wxString::Format( "Found %d invalid-outline violations",
-                                          (int) violations.size() ) );
+    BOOST_TEST_MESSAGE( wxString::Format( "Found %d invalid-outline violations", (int) violations.size() ) );
 
     for( const auto& v : violations )
         BOOST_TEST_MESSAGE( wxString::Format( "  Violation: %s", v->GetErrorMessage( false ) ) );

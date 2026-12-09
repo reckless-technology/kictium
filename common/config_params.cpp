@@ -20,11 +20,11 @@
  */
 
 
-#include <config_params.h>       // for PARAM_CFG_INT_WITH_SCALE, PARAM_CFG_...
+#include <config_params.h> // for PARAM_CFG_INT_WITH_SCALE, PARAM_CFG_...
 #include <locale_io.h>
-#include <math/util.h>             // for KiROUND
-#include <wx/config.h>           // for wxConfigBase
-#include <wx/debug.h>            // for wxASSERT
+#include <math/util.h> // for KiROUND
+#include <wx/config.h> // for wxConfigBase
+#include <wx/debug.h>  // for wxASSERT
 
 void wxConfigLoadParams( wxConfigBase* aCfg, const std::vector<std::unique_ptr<PARAM_CFG>>& aList,
                          const wxString& aGroup )
@@ -75,7 +75,7 @@ void wxConfigSaveParams( wxConfigBase* aCfg, const std::vector<std::unique_ptr<P
         if( param->m_Setup )
             continue;
 
-        if( param->m_Type == PARAM_COMMAND_ERASE )       // Erase all data
+        if( param->m_Type == PARAM_COMMAND_ERASE ) // Erase all data
         {
             if( !!param->m_Ident )
                 aCfg->DeleteGroup( param->m_Ident );
@@ -97,7 +97,7 @@ void wxConfigSaveSetups( wxConfigBase* aCfg, const std::vector<std::unique_ptr<P
         if( !param->m_Setup )
             continue;
 
-        if( param->m_Type == PARAM_COMMAND_ERASE )       // Erase all data
+        if( param->m_Type == PARAM_COMMAND_ERASE ) // Erase all data
         {
             if( !!param->m_Ident )
                 aCfg->DeleteGroup( param->m_Ident );
@@ -115,18 +115,17 @@ void ConfigBaseWriteDouble( wxConfigBase* aConfig, const wxString& aKey, double 
     // Use a single strategy, regardless of wx version.
     // Want C locale float string.
 
-    LOCALE_IO   toggle;
-    wxString    tnumber = wxString::Format( wxT( "%.16g" ), aValue );
+    LOCALE_IO toggle;
+    wxString  tnumber = wxString::Format( wxT( "%.16g" ), aValue );
 
     aConfig->Write( aKey, tnumber );
 }
 
 
-PARAM_CFG::PARAM_CFG( const wxString& ident, const paramcfg_id type,
-                      const wxChar* group, const wxString& legacy )
+PARAM_CFG::PARAM_CFG( const wxString& ident, const paramcfg_id type, const wxChar* group, const wxString& legacy )
 {
     m_Ident = ident;
-    m_Type  = type;
+    m_Type = type;
     m_Group = group;
     m_Setup = false;
 
@@ -134,25 +133,25 @@ PARAM_CFG::PARAM_CFG( const wxString& ident, const paramcfg_id type,
 }
 
 
-PARAM_CFG_INT::PARAM_CFG_INT( const wxString& ident, int* ptparam, int default_val,
-                              int min, int max, const wxChar* group, const wxString& legacy ) :
+PARAM_CFG_INT::PARAM_CFG_INT( const wxString& ident, int* ptparam, int default_val, int min, int max,
+                              const wxChar* group, const wxString& legacy ) :
         PARAM_CFG( ident, PARAM_INT, group, legacy )
 {
     m_Pt_param = ptparam;
-    m_Default  = default_val;
+    m_Default = default_val;
     m_Min = min;
     m_Max = max;
 }
 
 
-PARAM_CFG_INT::PARAM_CFG_INT( bool setup, const wxString& ident, int* ptparam, int default_val,
-                              int min, int max, const wxChar* group, const wxString& legacy ) :
+PARAM_CFG_INT::PARAM_CFG_INT( bool setup, const wxString& ident, int* ptparam, int default_val, int min, int max,
+                              const wxChar* group, const wxString& legacy ) :
         PARAM_CFG( ident, PARAM_INT, group, legacy )
 {
     m_Pt_param = ptparam;
-    m_Default  = default_val;
-    m_Min   = min;
-    m_Max   = max;
+    m_Default = default_val;
+    m_Min = min;
+    m_Max = max;
     m_Setup = setup;
 }
 
@@ -167,7 +166,7 @@ void PARAM_CFG_INT::ReadParam( wxConfigBase* aConfig ) const
     if( !aConfig->Read( m_Ident, &itmp ) && m_Ident_legacy != wxEmptyString )
         aConfig->Read( m_Ident_legacy, &itmp );
 
-    if( (itmp < m_Min) || (itmp > m_Max) )
+    if( ( itmp < m_Min ) || ( itmp > m_Max ) )
         itmp = m_Default;
 
     *m_Pt_param = itmp;
@@ -183,22 +182,20 @@ void PARAM_CFG_INT::SaveParam( wxConfigBase* aConfig ) const
 }
 
 
-PARAM_CFG_INT_WITH_SCALE::PARAM_CFG_INT_WITH_SCALE( const wxString& ident, int* ptparam,
-                                                    int default_val, int min, int max,
-                                                    const wxChar* group, double aBiu2cfgunit,
+PARAM_CFG_INT_WITH_SCALE::PARAM_CFG_INT_WITH_SCALE( const wxString& ident, int* ptparam, int default_val, int min,
+                                                    int max, const wxChar* group, double aBiu2cfgunit,
                                                     const wxString& legacy_ident ) :
-    PARAM_CFG_INT( ident, ptparam, default_val, min, max, group, legacy_ident )
+        PARAM_CFG_INT( ident, ptparam, default_val, min, max, group, legacy_ident )
 {
     m_Type = PARAM_INT_WITH_SCALE;
     m_BIU_to_cfgunit = aBiu2cfgunit;
 }
 
 
-PARAM_CFG_INT_WITH_SCALE::PARAM_CFG_INT_WITH_SCALE( bool setup, const wxString& ident, int* ptparam,
-                                                    int default_val, int min, int max,
-                                                    const wxChar* group, double aBiu2cfgunit,
+PARAM_CFG_INT_WITH_SCALE::PARAM_CFG_INT_WITH_SCALE( bool setup, const wxString& ident, int* ptparam, int default_val,
+                                                    int min, int max, const wxChar* group, double aBiu2cfgunit,
                                                     const wxString& legacy_ident ) :
-    PARAM_CFG_INT( setup, ident, ptparam, default_val, min, max, group, legacy_ident )
+        PARAM_CFG_INT( setup, ident, ptparam, default_val, min, max, group, legacy_ident )
 {
     m_Type = PARAM_INT_WITH_SCALE;
     m_BIU_to_cfgunit = aBiu2cfgunit;
@@ -216,7 +213,7 @@ void PARAM_CFG_INT_WITH_SCALE::ReadParam( wxConfigBase* aConfig ) const
 
     int itmp = KiROUND( dtmp / m_BIU_to_cfgunit );
 
-    if( (itmp < m_Min) || (itmp > m_Max) )
+    if( ( itmp < m_Min ) || ( itmp > m_Max ) )
         itmp = m_Default;
 
     *m_Pt_param = itmp;
@@ -236,31 +233,25 @@ void PARAM_CFG_INT_WITH_SCALE::SaveParam( wxConfigBase* aConfig ) const
 }
 
 
-PARAM_CFG_DOUBLE::PARAM_CFG_DOUBLE( const wxString& ident, double* ptparam,
-                                    double default_val, double min, double max,
+PARAM_CFG_DOUBLE::PARAM_CFG_DOUBLE( const wxString& ident, double* ptparam, double default_val, double min, double max,
                                     const wxChar* group ) :
         PARAM_CFG( ident, PARAM_DOUBLE, group )
 {
     m_Pt_param = ptparam;
-    m_Default  = default_val;
+    m_Default = default_val;
     m_Min = min;
     m_Max = max;
 }
 
 
-PARAM_CFG_DOUBLE::PARAM_CFG_DOUBLE( bool          Insetup,
-                                    const wxString& ident,
-                                    double*       ptparam,
-                                    double        default_val,
-                                    double        min,
-                                    double        max,
-                                    const wxChar* group ) :
+PARAM_CFG_DOUBLE::PARAM_CFG_DOUBLE( bool Insetup, const wxString& ident, double* ptparam, double default_val,
+                                    double min, double max, const wxChar* group ) :
         PARAM_CFG( ident, PARAM_DOUBLE, group )
 {
     m_Pt_param = ptparam;
-    m_Default  = default_val;
-    m_Min   = min;
-    m_Max   = max;
+    m_Default = default_val;
+    m_Min = min;
+    m_Max = max;
     m_Setup = Insetup;
 }
 
@@ -273,7 +264,7 @@ void PARAM_CFG_DOUBLE::ReadParam( wxConfigBase* aConfig ) const
     double dtmp = m_Default;
     aConfig->Read( m_Ident, &dtmp );
 
-    if( (dtmp < m_Min) || (dtmp > m_Max) )
+    if( ( dtmp < m_Min ) || ( dtmp > m_Max ) )
         dtmp = m_Default;
 
     *m_Pt_param = dtmp;
@@ -293,22 +284,22 @@ void PARAM_CFG_DOUBLE::SaveParam( wxConfigBase* aConfig ) const
 }
 
 
-PARAM_CFG_BOOL::PARAM_CFG_BOOL( const wxString& ident, bool* ptparam, int default_val,
+PARAM_CFG_BOOL::PARAM_CFG_BOOL( const wxString& ident, bool* ptparam, int default_val, const wxChar* group,
+                                const wxString& legacy ) :
+        PARAM_CFG( ident, PARAM_BOOL, group, legacy )
+{
+    m_Pt_param = ptparam;
+    m_Default = default_val ? true : false;
+}
+
+
+PARAM_CFG_BOOL::PARAM_CFG_BOOL( bool Insetup, const wxString& ident, bool* ptparam, int default_val,
                                 const wxChar* group, const wxString& legacy ) :
         PARAM_CFG( ident, PARAM_BOOL, group, legacy )
 {
     m_Pt_param = ptparam;
-    m_Default  = default_val ? true : false;
-}
-
-
-PARAM_CFG_BOOL::PARAM_CFG_BOOL( bool Insetup, const wxString& ident, bool* ptparam,
-                                int default_val, const wxChar* group, const wxString& legacy ) :
-        PARAM_CFG( ident, PARAM_BOOL, group, legacy )
-{
-    m_Pt_param = ptparam;
-    m_Default  = default_val ? true : false;
-    m_Setup    = Insetup;
+    m_Default = default_val ? true : false;
+    m_Setup = Insetup;
 }
 
 
@@ -335,8 +326,7 @@ void PARAM_CFG_BOOL::SaveParam( wxConfigBase* aConfig ) const
 }
 
 
-PARAM_CFG_WXSTRING::PARAM_CFG_WXSTRING( const wxString& ident, wxString* ptparam,
-                                        const wxChar* group ) :
+PARAM_CFG_WXSTRING::PARAM_CFG_WXSTRING( const wxString& ident, wxString* ptparam, const wxChar* group ) :
         PARAM_CFG( ident, PARAM_WXSTRING, group )
 {
     m_Pt_param = ptparam;
@@ -348,8 +338,8 @@ PARAM_CFG_WXSTRING::PARAM_CFG_WXSTRING( bool Insetup, const wxString& ident, wxS
         PARAM_CFG( ident, PARAM_WXSTRING, group )
 {
     m_Pt_param = ptparam;
-    m_Setup    = Insetup;
-    m_default  = default_val;
+    m_Setup = Insetup;
+    m_default = default_val;
 }
 
 
@@ -379,12 +369,12 @@ PARAM_CFG_WXSTRING_SET::PARAM_CFG_WXSTRING_SET( const wxString& ident, std::set<
 }
 
 
-PARAM_CFG_WXSTRING_SET::PARAM_CFG_WXSTRING_SET( bool Insetup, const wxString& ident,
-                                                std::set<wxString>* ptparam, const wxChar* group ) :
+PARAM_CFG_WXSTRING_SET::PARAM_CFG_WXSTRING_SET( bool Insetup, const wxString& ident, std::set<wxString>* ptparam,
+                                                const wxChar* group ) :
         PARAM_CFG( ident, PARAM_WXSTRING, group )
 {
     m_Pt_param = ptparam;
-    m_Setup    = Insetup;
+    m_Setup = Insetup;
 }
 
 
@@ -428,9 +418,7 @@ void PARAM_CFG_WXSTRING_SET::SaveParam( wxConfigBase* aConfig ) const
 }
 
 
-PARAM_CFG_FILENAME::PARAM_CFG_FILENAME( const wxString& ident,
-                                        wxString*     ptparam,
-                                        const wxChar* group ) :
+PARAM_CFG_FILENAME::PARAM_CFG_FILENAME( const wxString& ident, wxString* ptparam, const wxChar* group ) :
         PARAM_CFG( ident, PARAM_FILENAME, group )
 {
     m_Pt_param = ptparam;
@@ -466,9 +454,7 @@ void PARAM_CFG_FILENAME::SaveParam( wxConfigBase* aConfig ) const
 }
 
 
-PARAM_CFG_LIBNAME_LIST::PARAM_CFG_LIBNAME_LIST( const wxChar*  ident,
-                                                wxArrayString* ptparam,
-                                                const wxChar*  group ) :
+PARAM_CFG_LIBNAME_LIST::PARAM_CFG_LIBNAME_LIST( const wxChar* ident, wxArrayString* ptparam, const wxChar* group ) :
         PARAM_CFG( ident, PARAM_LIBNAME_LIST, group )
 {
     m_Pt_param = ptparam;
@@ -480,8 +466,8 @@ void PARAM_CFG_LIBNAME_LIST::ReadParam( wxConfigBase* aConfig ) const
     if( !m_Pt_param || !aConfig )
         return;
 
-    int            indexlib = 1; // We start indexlib to 1 because first
-                                 // lib name is LibName1
+    int indexlib = 1; // We start indexlib to 1 because first
+                      // lib name is LibName1
     wxString       libname, id_lib;
     wxArrayString* libname_list = m_Pt_param;
 
@@ -513,10 +499,10 @@ void PARAM_CFG_LIBNAME_LIST::SaveParam( wxConfigBase* aConfig ) const
 
     wxArrayString* libname_list = m_Pt_param;
 
-    wxString       configkey;
-    wxString       libname;
+    wxString configkey;
+    wxString libname;
 
-    for( unsigned indexlib = 0;  indexlib < libname_list->GetCount();  indexlib++ )
+    for( unsigned indexlib = 0; indexlib < libname_list->GetCount(); indexlib++ )
     {
         configkey = m_Ident;
 

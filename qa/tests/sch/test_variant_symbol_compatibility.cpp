@@ -38,8 +38,7 @@ namespace
  * unit, and body style.
  */
 void AddPin( LIB_SYMBOL& aSymbol, const wxString& aNumber, const VECTOR2I& aPos,
-             ELECTRICAL_PINTYPE aType = ELECTRICAL_PINTYPE::PT_PASSIVE,
-             int aUnit = 1, int aBodyStyle = 1 )
+             ELECTRICAL_PINTYPE aType = ELECTRICAL_PINTYPE::PT_PASSIVE, int aUnit = 1, int aBodyStyle = 1 )
 {
     SCH_PIN* pin = new SCH_PIN( &aSymbol );
     pin->SetNumber( aNumber );

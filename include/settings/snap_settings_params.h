@@ -35,17 +35,17 @@ inline void AddSnapInferenceParams( std::vector<PARAM_BASE*>& aParams, SNAP_INFE
 {
     const SNAP_INFERENCE_SETTINGS defaults;
 
-    aParams.emplace_back( new PARAM<bool>( "editing.snap_object_geometry", &aSettings.objectGeometry,
-                                           defaults.objectGeometry ) );
+    aParams.emplace_back(
+            new PARAM<bool>( "editing.snap_object_geometry", &aSettings.objectGeometry, defaults.objectGeometry ) );
 
-    aParams.emplace_back( new PARAM<bool>( "editing.snap_construction_extensions",
-                                           &aSettings.constructionExtensions, defaults.constructionExtensions ) );
+    aParams.emplace_back( new PARAM<bool>( "editing.snap_construction_extensions", &aSettings.constructionExtensions,
+                                           defaults.constructionExtensions ) );
 
-    aParams.emplace_back( new PARAM<bool>( "editing.snap_tangent_normal", &aSettings.tangentNormal,
-                                           defaults.tangentNormal ) );
+    aParams.emplace_back(
+            new PARAM<bool>( "editing.snap_tangent_normal", &aSettings.tangentNormal, defaults.tangentNormal ) );
 
-    aParams.emplace_back( new PARAM<bool>( "editing.snap_alignment_distribution",
-                                           &aSettings.alignmentDistribution, defaults.alignmentDistribution ) );
+    aParams.emplace_back( new PARAM<bool>( "editing.snap_alignment_distribution", &aSettings.alignmentDistribution,
+                                           defaults.alignmentDistribution ) );
 }
 
 #endif

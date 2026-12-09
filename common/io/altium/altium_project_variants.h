@@ -37,13 +37,13 @@ class PROJECT;
  */
 struct ALTIUM_VARIANT_ENTRY
 {
-    wxString                         designator;
+    wxString designator;
 
     // Component's own unique id (final segment of the Altium path); the value used for matching.
-    wxString                         uniqueId;
+    wxString uniqueId;
 
-    int                              kind = 0;
-    std::map<wxString, wxString>     alternateFields;
+    int                          kind = 0;
+    std::map<wxString, wxString> alternateFields;
 };
 
 
@@ -54,9 +54,9 @@ struct ALTIUM_VARIANT_ENTRY
  */
 struct ALTIUM_PROJECT_VARIANT
 {
-    wxString                                 name;
-    wxString                                 description;
-    std::vector<ALTIUM_VARIANT_ENTRY>        variations;
+    wxString                          name;
+    wxString                          description;
+    std::vector<ALTIUM_VARIANT_ENTRY> variations;
 };
 
 
@@ -108,8 +108,7 @@ bool AltiumPowerPortNamesTakePriority( const wxString& aPrjPcbPath );
  * Existing project variables are not overwritten, and names that collide with KiCad's reserved
  * or contextually resolved variables are skipped to preserve native resolution.
  */
-void ApplyAltiumProjectParametersToProject( PROJECT* aProject,
-                                            const std::map<wxString, wxString>& aParameters );
+void ApplyAltiumProjectParametersToProject( PROJECT* aProject, const std::map<wxString, wxString>& aParameters );
 
 
 /**

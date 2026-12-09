@@ -70,8 +70,7 @@ struct PCB_SHAPE_ENDPOINTS_ADAPTOR
 };
 
 using KDTree = nanoflann::KDTreeSingleIndexAdaptor<nanoflann::L2_Simple_Adaptor<double, PCB_SHAPE_ENDPOINTS_ADAPTOR>,
-                                                   PCB_SHAPE_ENDPOINTS_ADAPTOR,
-                                                   2 /* dim */ >;
+                                                   PCB_SHAPE_ENDPOINTS_ADAPTOR, 2 /* dim */>;
 
 
 /**
@@ -90,7 +89,7 @@ static PCB_SHAPE* findNext( PCB_SHAPE* aShape, const VECTOR2I& aPoint, const KDT
     const double query_pt[2] = { static_cast<double>( aPoint.x ), static_cast<double>( aPoint.y ) };
 
     uint32_t indices[2];
-    double distances[2];
+    double   distances[2];
     kdTree.knnSearch( query_pt, 2, indices, distances );
 
     if( distances[0] == std::numeric_limits<double>::max() )
@@ -98,7 +97,7 @@ static PCB_SHAPE* findNext( PCB_SHAPE* aShape, const VECTOR2I& aPoint, const KDT
 
     // Find the closest valid candidate
     PCB_SHAPE* closest_graphic = nullptr;
-    double closest_dist_sq = aChainingEpsilon * aChainingEpsilon;
+    double     closest_dist_sq = aChainingEpsilon * aChainingEpsilon;
 
     for( size_t i = 0; i < 2; ++i )
     {
@@ -133,17 +132,14 @@ void ConnectBoardShapes( std::vector<PCB_SHAPE*>& aShapeList, int aChainingEpsil
     PCB_SHAPE_ENDPOINTS_ADAPTOR adaptor( aShapeList );
     KDTree                      kdTree( 2, adaptor );
 
-    auto closer_to_first = []( const VECTOR2I& aRef, const VECTOR2I& aFirst,
-                               const VECTOR2I& aSecond ) -> bool
+    auto closer_to_first = []( const VECTOR2I& aRef, const VECTOR2I& aFirst, const VECTOR2I& aSecond ) -> bool
     {
         return ( aRef - aFirst ).SquaredEuclideanNorm() < ( aRef - aSecond ).SquaredEuclideanNorm();
     };
 
-    auto min_distance_sq = []( const VECTOR2I& aRef, const VECTOR2I& aFirst,
-                               const VECTOR2I& aSecond ) -> SEG::ecoord
+    auto min_distance_sq = []( const VECTOR2I& aRef, const VECTOR2I& aFirst, const VECTOR2I& aSecond ) -> SEG::ecoord
     {
-        return std::min( ( aRef - aFirst ).SquaredEuclideanNorm(),
-                         ( aRef - aSecond ).SquaredEuclideanNorm() );
+        return std::min( ( aRef - aFirst ).SquaredEuclideanNorm(), ( aRef - aSecond ).SquaredEuclideanNorm() );
     };
 
     auto connectPair = [&]( PCB_SHAPE* aPrevShape, PCB_SHAPE* aShape )
@@ -155,8 +151,8 @@ void ConnectBoardShapes( std::vector<PCB_SHAPE*>& aShapeList, int aChainingEpsil
 
         if( shape0 == SHAPE_T::SEGMENT && shape1 == SHAPE_T::SEGMENT )
         {
-            SEG seg0( aPrevShape->GetStart(), aPrevShape->GetEnd() );
-            SEG seg1( aShape->GetStart(), aShape->GetEnd() );
+            SEG         seg0( aPrevShape->GetStart(), aPrevShape->GetEnd() );
+            SEG         seg1( aShape->GetStart(), aShape->GetEnd() );
             SEG::ecoord d[4];
             d[0] = ( seg0.A - seg1.A ).SquaredEuclideanNorm();
             d[1] = ( seg0.A - seg1.B ).SquaredEuclideanNorm();
@@ -225,8 +221,8 @@ void ConnectBoardShapes( std::vector<PCB_SHAPE*>& aShapeList, int aChainingEpsil
             {
             case 0: segShape->SetStart( arcPts[0] ); break;
             case 1: segShape->SetStart( arcPts[1] ); break;
-            case 2: segShape->SetEnd( arcPts[0] );   break;
-            case 3: segShape->SetEnd( arcPts[1] );   break;
+            case 2: segShape->SetEnd( arcPts[0] ); break;
+            case 3: segShape->SetEnd( arcPts[1] ); break;
             }
 
             success = true;
@@ -245,9 +241,9 @@ void ConnectBoardShapes( std::vector<PCB_SHAPE*>& aShapeList, int aChainingEpsil
             d[2] = ( pts0[1] - pts1[0] ).SquaredEuclideanNorm();
             d[3] = ( pts0[1] - pts1[1] ).SquaredEuclideanNorm();
 
-            int idx = std::min_element( d, d + 4 ) - d;
-            int i0 = idx / 2;
-            int i1 = idx % 2;
+            int      idx = std::min_element( d, d + 4 ) - d;
+            int      i0 = idx / 2;
+            int      i1 = idx % 2;
             VECTOR2I middle = ( pts0[i0] + pts1[i1] ) / 2;
 
             if( i0 == 0 )
@@ -334,13 +330,13 @@ void ConnectBoardShapes( std::vector<PCB_SHAPE*>& aShapeList, int aChainingEpsil
             {
             case 0: segShape->SetStart( bezPts[0] ); break;
             case 1: segShape->SetStart( bezPts[1] ); break;
-            case 2: segShape->SetEnd( bezPts[0] );   break;
-            case 3: segShape->SetEnd( bezPts[1] );   break;
+            case 2: segShape->SetEnd( bezPts[0] ); break;
+            case 3: segShape->SetEnd( bezPts[1] ); break;
             }
 
             success = true;
         }
-        else if( shape0 == SHAPE_T::BEZIER  && shape1 == SHAPE_T::BEZIER )
+        else if( shape0 == SHAPE_T::BEZIER && shape1 == SHAPE_T::BEZIER )
         {
             PCB_SHAPE* bez0 = aPrevShape;
             PCB_SHAPE* bez1 = aShape;
@@ -354,9 +350,9 @@ void ConnectBoardShapes( std::vector<PCB_SHAPE*>& aShapeList, int aChainingEpsil
             d[2] = ( pts0[1] - pts1[0] ).SquaredEuclideanNorm();
             d[3] = ( pts0[1] - pts1[1] ).SquaredEuclideanNorm();
 
-            int idx = std::min_element( d, d + 4 ) - d;
-            int i0 = idx / 2;
-            int i1 = idx % 2;
+            int      idx = std::min_element( d, d + 4 ) - d;
+            int      i0 = idx / 2;
+            int      i1 = idx % 2;
             VECTOR2I middle = ( pts0[i0] + pts1[i1] ) / 2;
 
             // Adjust first bezier curve
@@ -417,8 +413,7 @@ void ConnectBoardShapes( std::vector<PCB_SHAPE*>& aShapeList, int aChainingEpsil
             for( ;; )
             {
                 // Get next closest segment.
-                PCB_SHAPE* nextGraphic =
-                        findNext( curr_graphic, prevPt, kdTree, adaptor, aChainingEpsilon );
+                PCB_SHAPE* nextGraphic = findNext( curr_graphic, prevPt, kdTree, adaptor, aChainingEpsilon );
 
                 if( !nextGraphic )
                     break;
@@ -426,8 +421,8 @@ void ConnectBoardShapes( std::vector<PCB_SHAPE*>& aShapeList, int aChainingEpsil
                 connectPair( curr_graphic, nextGraphic );
 
                 prevPt = closer_to_first( prevPt, nextGraphic->GetStart(), nextGraphic->GetEnd() )
-                                                                ? nextGraphic->GetEnd()
-                                                                : nextGraphic->GetStart();
+                                 ? nextGraphic->GetEnd()
+                                 : nextGraphic->GetStart();
                 curr_graphic = nextGraphic;
                 curr_graphic->SetFlags( SKIP_STRUCT );
                 startCandidates.erase( curr_graphic );
@@ -447,8 +442,7 @@ void ConnectBoardShapes( std::vector<PCB_SHAPE*>& aShapeList, int aChainingEpsil
         {
             SEG::ecoord dAtEnd = min_distance_sq( ptEnd, grAtEnd->GetStart(), grAtEnd->GetEnd() );
 
-            SEG::ecoord dAtStart =
-                    min_distance_sq( ptStart, grAtStart->GetStart(), grAtStart->GetEnd() );
+            SEG::ecoord dAtStart = min_distance_sq( ptStart, grAtStart->GetStart(), grAtStart->GetEnd() );
 
             beginFromEndPt = dAtEnd <= dAtStart;
         }

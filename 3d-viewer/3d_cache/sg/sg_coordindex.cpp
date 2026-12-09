@@ -21,7 +21,8 @@
 #include "3d_cache/sg/sg_coordindex.h"
 
 
-SGCOORDINDEX::SGCOORDINDEX( SGNODE* aParent ) : SGINDEX( aParent )
+SGCOORDINDEX::SGCOORDINDEX( SGNODE* aParent ) :
+        SGINDEX( aParent )
 {
     m_SGtype = S3D::SGTYPE_COORDINDEX;
 
@@ -37,7 +38,7 @@ SGCOORDINDEX::~SGCOORDINDEX()
 }
 
 
-void SGCOORDINDEX::GatherCoordIndices( std::vector< int >& aIndexList )
+void SGCOORDINDEX::GatherCoordIndices( std::vector<int>& aIndexList )
 {
     if( index.empty() )
         return;

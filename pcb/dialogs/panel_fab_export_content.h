@@ -78,11 +78,11 @@ private:
     void updateVariantOutput();
     void changed();
 
-    FAB_CONTENT_FORMAT      m_format = FAB_CONTENT_FORMAT::IPC2581;
-    BOARD*                  m_board = nullptr;
-    IPC2581_BOM_FIELDS      m_bomFields;
-    std::vector<FAB::MODE>  m_modes;
-    std::vector<wxString>   m_selectedVariants;
+    FAB_CONTENT_FORMAT     m_format = FAB_CONTENT_FORMAT::IPC2581;
+    BOARD*                 m_board = nullptr;
+    IPC2581_BOM_FIELDS     m_bomFields;
+    std::vector<FAB::MODE> m_modes;
+    std::vector<wxString>  m_selectedVariants;
     /// Set after Customize  An empty IPC-2581 key is a true empty selection
     std::optional<wxString> m_sectionKey;
     bool                    m_boardMetadata = true;

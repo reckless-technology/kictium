@@ -276,8 +276,7 @@ SHAPE_ARC KIGEOM::MakeArcCw90( const VECTOR2I& aCenter, int aRadius, DIRECTION_4
 }
 
 
-SHAPE_ARC KIGEOM::MakeArcCw180( const VECTOR2I& aCenter, int aRadius,
-                                DIRECTION_45::Directions aDir )
+SHAPE_ARC KIGEOM::MakeArcCw180( const VECTOR2I& aCenter, int aRadius, DIRECTION_45::Directions aDir )
 {
     switch( aDir )
     {
@@ -412,8 +411,7 @@ bool KIGEOM::AddHoleIfValid( SHAPE_POLY_SET& aOutline, SHAPE_LINE_CHAIN&& aHole 
 }
 
 
-std::vector<VECTOR2I> KIGEOM::MakeRegularPolygonPoints( const VECTOR2I& aCenter, size_t aN,
-                                                        const VECTOR2I& aPt0 )
+std::vector<VECTOR2I> KIGEOM::MakeRegularPolygonPoints( const VECTOR2I& aCenter, size_t aN, const VECTOR2I& aPt0 )
 {
     VECTOR2D              pt0FromC = aPt0 - aCenter;
     std::vector<VECTOR2I> pts;
@@ -428,9 +426,8 @@ std::vector<VECTOR2I> KIGEOM::MakeRegularPolygonPoints( const VECTOR2I& aCenter,
 }
 
 
-std::vector<VECTOR2I> KIGEOM::MakeRegularPolygonPoints( const VECTOR2I& aCenter, size_t aN,
-                                                        int aRadius, bool aAcrossCorners,
-                                                        EDA_ANGLE aAngle )
+std::vector<VECTOR2I> KIGEOM::MakeRegularPolygonPoints( const VECTOR2I& aCenter, size_t aN, int aRadius,
+                                                        bool aAcrossCorners, EDA_ANGLE aAngle )
 {
     if( !aAcrossCorners )
     {
@@ -443,8 +440,7 @@ std::vector<VECTOR2I> KIGEOM::MakeRegularPolygonPoints( const VECTOR2I& aCenter,
 }
 
 
-std::vector<SEG> KIGEOM::MakeCrossSegments( const VECTOR2I& aCenter, const VECTOR2I& aSize,
-                                            EDA_ANGLE aAngle )
+std::vector<SEG> KIGEOM::MakeCrossSegments( const VECTOR2I& aCenter, const VECTOR2I& aSize, EDA_ANGLE aAngle )
 {
     std::vector<SEG> segs;
 

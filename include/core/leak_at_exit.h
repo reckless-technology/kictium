@@ -40,7 +40,7 @@
 #include <sanitizer/lsan_interface.h>
 #define LSAN_IGNORE( ptr ) __lsan_ignore_object( ptr )
 #else
-#define LSAN_IGNORE( ptr ) (void)( ptr )
+#define LSAN_IGNORE( ptr ) (void) ( ptr )
 #endif
 
 
@@ -67,7 +67,10 @@ template <typename T>
 class LEAK_AT_EXIT
 {
 public:
-    LEAK_AT_EXIT() : m_instance( nullptr ) {}
+    LEAK_AT_EXIT() :
+            m_instance( nullptr )
+    {
+    }
 
     // Non-copyable, non-movable
     LEAK_AT_EXIT( const LEAK_AT_EXIT& ) = delete;
@@ -81,11 +84,12 @@ public:
      */
     T& Get()
     {
-        std::call_once( m_initFlag, [this]()
-        {
-            m_instance = new T();
-            LSAN_IGNORE( m_instance );
-        } );
+        std::call_once( m_initFlag,
+                        [this]()
+                        {
+                            m_instance = new T();
+                            LSAN_IGNORE( m_instance );
+                        } );
 
         return *m_instance;
     }

@@ -46,9 +46,8 @@ struct NETCHAIN_SYNTHETIC_FILTER_FIXTURE
             m_settingsManager()
     {
         m_workDir.AssignDir( wxStandardPaths::Get().GetTempDir() );
-        m_workDir.AppendDir(
-                wxString::Format( wxT( "kicad_qa_netchain_synth_%lu" ),
-                                  static_cast<unsigned long>( wxGetProcessId() ) ) );
+        m_workDir.AppendDir( wxString::Format( wxT( "kicad_qa_netchain_synth_%lu" ),
+                                               static_cast<unsigned long>( wxGetProcessId() ) ) );
 
         wxFileName::Mkdir( m_workDir.GetFullPath(), 0755, wxPATH_MKDIR_FULL );
 
@@ -104,13 +103,12 @@ static wxXmlNode* find_child( wxXmlNode* parent, const wxString& name )
 
 
 // Keep native terminals and real nets while exercising transient member filtering.
-BOOST_FIXTURE_TEST_CASE( NetChainSyntheticNamesAreFilteredFromOutputs,
-                         NETCHAIN_SYNTHETIC_FILTER_FIXTURE )
+BOOST_FIXTURE_TEST_CASE( NetChainSyntheticNamesAreFilteredFromOutputs, NETCHAIN_SYNTHETIC_FILTER_FIXTURE )
 {
     LOCALE_IO dummy;
 
-    const wxString chainName = wxT( "TEST_SYNTH_FILTER_CHAIN" );
-    auto& enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
+    const wxString   chainName = wxT( "TEST_SYNTH_FILTER_CHAIN" );
+    auto&            enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
     SCOPED_SET_RESET restore( enabled, enabled );
 
     for( bool useEngine : { false, true } )
@@ -151,12 +149,12 @@ BOOST_FIXTURE_TEST_CASE( NetChainSyntheticNamesAreFilteredFromOutputs,
             const wxString realNetA = realNets[0];
             const wxString realNetB = realNets[1];
             const wxString synthName = syntheticNets.front();
-            SCH_NETCHAIN* committed = manager.CreateNetChainFromPotential( potential, chainName );
+            SCH_NETCHAIN*  committed = manager.CreateNetChainFromPotential( potential, chainName );
             BOOST_REQUIRE( committed );
             BOOST_REQUIRE_EQUAL( committed->GetNets().count( synthName ), 1u );
-            SCH_SHEET* topSheet = m_schematic->GetTopLevelSheet();
+            SCH_SHEET*  topSheet = m_schematic->GetTopLevelSheet();
             SCH_SCREEN* topScreen = topSheet->GetScreen();
-            wxString rootFileName = PathInWorkDir( wxT( "synth_filter.kicad_sch" ) );
+            wxString    rootFileName = PathInWorkDir( wxT( "synth_filter.kicad_sch" ) );
             topSheet->SetFileName( wxT( "synth_filter.kicad_sch" ) );
             topScreen->SetFileName( rootFileName );
 
@@ -186,8 +184,8 @@ BOOST_FIXTURE_TEST_CASE( NetChainSyntheticNamesAreFilteredFromOutputs,
                 };
 
                 WX_STRING_REPORTER               reporter;
-                std::unique_ptr<FILTER_EXPORTER> exporter = std::make_unique<FILTER_EXPORTER>( m_schematic.get(),
-                                                                                               nullptr );
+                std::unique_ptr<FILTER_EXPORTER> exporter =
+                        std::make_unique<FILTER_EXPORTER>( m_schematic.get(), nullptr );
                 exporter->transient = synthName;
 
                 BOOST_REQUIRE( exporter->WriteNetlist( xmlFile.GetFullPath(), GNL_OPT_KICAD, reporter ) );
@@ -291,14 +289,12 @@ BOOST_FIXTURE_TEST_CASE( NetChainSyntheticNamesAreFilteredFromOutputs,
                 reloaded.SetProject( m_project );
 
                 SCH_SHEET* loadedRoot = nullptr;
-                BOOST_REQUIRE_NO_THROW(
-                        loadedRoot = loader.LoadSchematicFile( rootFileName, &reloaded ) );
+                BOOST_REQUIRE_NO_THROW( loadedRoot = loader.LoadSchematicFile( rootFileName, &reloaded ) );
                 BOOST_REQUIRE( loadedRoot );
 
                 const auto& overrides = reloaded.ConnectionGraph()->GetNetChainMemberNetOverrides();
                 auto        it = overrides.find( chainName );
-                BOOST_REQUIRE_MESSAGE( it != overrides.end(),
-                                       "Reloaded schematic missing chain member-net override" );
+                BOOST_REQUIRE_MESSAGE( it != overrides.end(), "Reloaded schematic missing chain member-net override" );
 
                 const std::set<wxString>& reloadedNets = it->second;
                 BOOST_CHECK( !reloadedNets.empty() );

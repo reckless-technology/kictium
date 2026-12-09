@@ -39,7 +39,7 @@ private:
     BOM_GENERATOR_ARRAY m_generators;
     bool                m_initialized;
 
-    HTML_MESSAGE_BOX*   m_helpWindow;
+    HTML_MESSAGE_BOX* m_helpWindow;
 
 public:
     DIALOG_BOM( SCH_EDIT_FRAME* parent );
@@ -57,11 +57,10 @@ private:
     void OnShowConsoleChanged( wxCommandEvent& event ) override;
     void OnIdle( wxIdleEvent& event ) override;
 
-    void pluginInit();
-    void installGeneratorsList();
-    BOM_GENERATOR_HANDLER* addGenerator( const wxString& aPath,
-                                         const wxString& aName = wxEmptyString );
-    bool pluginExists( const wxString& aName );
+    void                   pluginInit();
+    void                   installGeneratorsList();
+    BOM_GENERATOR_HANDLER* addGenerator( const wxString& aPath, const wxString& aName = wxEmptyString );
+    bool                   pluginExists( const wxString& aName );
 
     BOM_GENERATOR_HANDLER* selectedGenerator();
 

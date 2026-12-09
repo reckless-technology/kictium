@@ -31,7 +31,7 @@
 class EDA_DRAW_PANEL_GAL;
 namespace KIGFX
 {
-    class VIEW;
+class VIEW;
 }
 
 class KICOMMON_API SPNAV_2D_PLUGIN : public wxEvtHandler, public SPACEMOUSE_HANDLER
@@ -44,10 +44,7 @@ public:
 
     void SetCanvas( EDA_DRAW_PANEL_GAL* aCanvas );
 
-    void SetScale( double aScale )
-    {
-        m_scale = aScale;
-    }
+    void SetScale( double aScale ) { m_scale = aScale; }
 
     void OnPan( double x, double y, double z ) override;
     void OnRotate( double rx, double ry, double rz ) override;

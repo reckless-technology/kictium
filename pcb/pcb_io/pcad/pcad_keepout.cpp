@@ -25,7 +25,8 @@
 
 #include <wx/string.h>
 
-namespace PCAD2KICAD {
+namespace PCAD2KICAD
+{
 
 PCAD_KEEPOUT::PCAD_KEEPOUT( PCAD_CALLBACKS* aCallbacks, BOARD* aBoard, int aPCadLayer ) :
         PCAD_POLYGON( aCallbacks, aBoard, aPCadLayer )
@@ -39,11 +40,9 @@ PCAD_KEEPOUT::~PCAD_KEEPOUT()
 }
 
 
-bool PCAD_KEEPOUT::Parse( XNODE*          aNode,
-                          const wxString& aDefaultMeasurementUnit,
-                          const wxString& aActualConversion )
+bool PCAD_KEEPOUT::Parse( XNODE* aNode, const wxString& aDefaultMeasurementUnit, const wxString& aActualConversion )
 {
-    XNODE*          lNode;
+    XNODE* lNode;
 
     lNode = FindNode( aNode, wxT( "pcbPoly" ) );
 

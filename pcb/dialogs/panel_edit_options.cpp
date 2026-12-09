@@ -28,12 +28,11 @@
 #include <geometry/geometry_utils.h>
 
 
-PANEL_EDIT_OPTIONS::PANEL_EDIT_OPTIONS( wxWindow* aParent, UNITS_PROVIDER* aUnitsProvider,
-                                        wxWindow* aEventSource, bool isFootprintEditor ) :
+PANEL_EDIT_OPTIONS::PANEL_EDIT_OPTIONS( wxWindow* aParent, UNITS_PROVIDER* aUnitsProvider, wxWindow* aEventSource,
+                                        bool isFootprintEditor ) :
         PANEL_EDIT_OPTIONS_BASE( aParent ),
         m_isFootprintEditor( isFootprintEditor ),
-        m_rotationAngle( aUnitsProvider, aEventSource, m_rotationAngleLabel, m_rotationAngleCtrl,
-                         m_rotationAngleUnits )
+        m_rotationAngle( aUnitsProvider, aEventSource, m_rotationAngleLabel, m_rotationAngleCtrl, m_rotationAngleUnits )
 {
     m_sizerBoardEdit->Show( !m_isFootprintEditor );
 
@@ -78,10 +77,10 @@ static int arcEditModeToComboIndex( ARC_EDIT_MODE aMode )
 {
     switch( aMode )
     {
-        case ARC_EDIT_MODE::KEEP_CENTER_ADJUST_ANGLE_RADIUS:   return 0;
-        case ARC_EDIT_MODE::KEEP_ENDPOINTS_OR_START_DIRECTION: return 1;
-        case ARC_EDIT_MODE::KEEP_CENTER_ENDS_ADJUST_ANGLE:     return 2;
-        default:    wxFAIL_MSG( "Invalid ARC_EDIT_MODE" );     return 0;
+    case ARC_EDIT_MODE::KEEP_CENTER_ADJUST_ANGLE_RADIUS: return 0;
+    case ARC_EDIT_MODE::KEEP_ENDPOINTS_OR_START_DIRECTION: return 1;
+    case ARC_EDIT_MODE::KEEP_CENTER_ENDS_ADJUST_ANGLE: return 2;
+    default: wxFAIL_MSG( "Invalid ARC_EDIT_MODE" ); return 0;
     }
 };
 
@@ -90,13 +89,13 @@ static ARC_EDIT_MODE arcEditModeToEnum( int aIndex )
 {
     switch( aIndex )
     {
-        case 0:  return ARC_EDIT_MODE::KEEP_CENTER_ADJUST_ANGLE_RADIUS;
-        case 1:  return ARC_EDIT_MODE::KEEP_ENDPOINTS_OR_START_DIRECTION;
-        case 2:  return ARC_EDIT_MODE::KEEP_CENTER_ENDS_ADJUST_ANGLE;
+    case 0: return ARC_EDIT_MODE::KEEP_CENTER_ADJUST_ANGLE_RADIUS;
+    case 1: return ARC_EDIT_MODE::KEEP_ENDPOINTS_OR_START_DIRECTION;
+    case 2: return ARC_EDIT_MODE::KEEP_CENTER_ENDS_ADJUST_ANGLE;
 
-        default:
-            wxFAIL_MSG( wxString::Format( "Invalid index for ARC_EDIT_MODE: %d", aIndex ) );
-            return ARC_EDIT_MODE::KEEP_CENTER_ADJUST_ANGLE_RADIUS;
+    default:
+        wxFAIL_MSG( wxString::Format( "Invalid index for ARC_EDIT_MODE: %d", aIndex ) );
+        return ARC_EDIT_MODE::KEEP_CENTER_ADJUST_ANGLE_RADIUS;
     }
 };
 
@@ -161,7 +160,7 @@ bool PANEL_EDIT_OPTIONS::TransferDataToWindow()
     else
         loadPCBSettings( GetAppSettings<PCBNEW_SETTINGS>( "pcb" ) );
 
-   return true;
+    return true;
 }
 
 
@@ -173,8 +172,7 @@ bool PANEL_EDIT_OPTIONS::TransferDataFromWindow()
         {
             cfg->m_RotationAngle = m_rotationAngle.GetAngleValue();
 
-            cfg->m_AngleSnapMode = m_cbConstrainHV45Mode->GetValue() ? LEADER_MODE::DEG45
-                                                                    : LEADER_MODE::DIRECT;
+            cfg->m_AngleSnapMode = m_cbConstrainHV45Mode->GetValue() ? LEADER_MODE::DEG45 : LEADER_MODE::DIRECT;
             cfg->m_ArcEditMode = arcEditModeToEnum( m_arcEditMode->GetSelection() );
         }
 
@@ -190,14 +188,13 @@ bool PANEL_EDIT_OPTIONS::TransferDataFromWindow()
             cfg->m_Display.m_ShowModuleRatsnest = m_showSelectedRatsnest->GetValue();
             cfg->m_Display.m_RatsnestThickness = m_ratsnestThickness->GetValue();
 
-            cfg->m_AngleSnapMode = m_cbConstrainHV45Mode->GetValue() ? LEADER_MODE::DEG45
-                                                                     : LEADER_MODE::DIRECT;
+            cfg->m_AngleSnapMode = m_cbConstrainHV45Mode->GetValue() ? LEADER_MODE::DEG45 : LEADER_MODE::DIRECT;
             cfg->m_RotationAngle = m_rotationAngle.GetAngleValue();
             cfg->m_ArcEditMode = arcEditModeToEnum( m_arcEditMode->GetSelection() );
             cfg->m_TrackDragAction = (TRACK_DRAG_ACTION) m_trackMouseDragCtrl->GetSelection();
 
-            cfg->m_FlipDirection = m_rbFlipLeftRight->GetValue() ? FLIP_DIRECTION::LEFT_RIGHT
-                                                                 : FLIP_DIRECTION::TOP_BOTTOM;
+            cfg->m_FlipDirection =
+                    m_rbFlipLeftRight->GetValue() ? FLIP_DIRECTION::LEFT_RIGHT : FLIP_DIRECTION::TOP_BOTTOM;
 
             cfg->m_AllowFreePads = m_allowFreePads->GetValue();
             cfg->m_AutoRefillZones = m_autoRefillZones->GetValue();
@@ -225,7 +222,7 @@ void PANEL_EDIT_OPTIONS::ResetPanel()
     if( m_isFootprintEditor )
     {
         FOOTPRINT_EDITOR_SETTINGS cfg;
-        cfg.Load();                     // Loading without a file will init to defaults
+        cfg.Load(); // Loading without a file will init to defaults
 
         loadFPSettings( &cfg );
 
@@ -238,7 +235,7 @@ void PANEL_EDIT_OPTIONS::ResetPanel()
     else
     {
         PCBNEW_SETTINGS cfg;
-        cfg.Load();           // Loading without a file will init to defaults
+        cfg.Load(); // Loading without a file will init to defaults
 
         loadPCBSettings( &cfg );
     }

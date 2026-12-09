@@ -32,8 +32,8 @@
 
 BOOST_AUTO_TEST_CASE( ERCStackedPinSyntaxUsesSharedInstanceUnits )
 {
-    LOCALE_IO locale;
-    auto& enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
+    LOCALE_IO        locale;
+    auto&            enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
     SCOPED_SET_RESET restore( enabled, enabled );
 
     for( bool backend : { false, true } )
@@ -41,7 +41,7 @@ BOOST_AUTO_TEST_CASE( ERCStackedPinSyntaxUsesSharedInstanceUnits )
         BOOST_TEST_CONTEXT( "new engine=" << backend )
         {
             enabled = backend;
-            SETTINGS_MANAGER settings;
+            SETTINGS_MANAGER           settings;
             std::unique_ptr<SCHEMATIC> schematic;
             KI_TEST::LoadSchematic( settings, "legacy_hierarchy/legacy_hierarchy", schematic );
             std::vector<SCH_SHEET_PATH> paths;
@@ -97,7 +97,7 @@ BOOST_AUTO_TEST_CASE( ERCStackedPinSyntaxUsesSharedInstanceUnits )
 
             for( SCH_ITEM* item : screen->Items().OfType( SCH_MARKER_T ) )
             {
-                auto* marker = static_cast<SCH_MARKER*>( item );
+                auto*      marker = static_cast<SCH_MARKER*>( item );
                 const auto error = std::static_pointer_cast<ERC_ITEM>( marker->GetRCItem() );
 
                 if( error->GetErrorCode() != ERCE_STACKED_PIN_SYNTAX || error->GetMainItemID() != pin->m_Uuid )

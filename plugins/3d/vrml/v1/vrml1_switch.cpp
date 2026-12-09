@@ -28,7 +28,8 @@
 #include "plugins/3dapi/ifsg_all.h"
 
 
-WRL1SWITCH::WRL1SWITCH( NAMEREGISTER* aDictionary ) : WRL1NODE( aDictionary )
+WRL1SWITCH::WRL1SWITCH( NAMEREGISTER* aDictionary ) :
+        WRL1NODE( aDictionary )
 {
     m_Type = WRL1NODES::WRL1_SWITCH;
     whichChild = -1;
@@ -36,7 +37,7 @@ WRL1SWITCH::WRL1SWITCH( NAMEREGISTER* aDictionary ) : WRL1NODE( aDictionary )
 
 
 WRL1SWITCH::WRL1SWITCH( NAMEREGISTER* aDictionary, WRL1NODE* aParent ) :
-    WRL1NODE( aDictionary )
+        WRL1NODE( aDictionary )
 {
     m_Type = WRL1NODES::WRL1_SWITCH;
     m_Parent = aParent;
@@ -73,8 +74,9 @@ bool WRL1SWITCH::Read( WRLPROC& proc, WRL1BASE* aTopNode )
 
     if( proc.eof() )
     {
-        wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                          " * [INFO] bad file format; unexpected eof %s." ),
+        wxLogTrace( traceVrmlPlugin,
+                    wxT( "%s:%s:%d\n"
+                         " * [INFO] bad file format; unexpected eof %s." ),
                     __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition() );
 
         return false;
@@ -86,8 +88,7 @@ bool WRL1SWITCH::Read( WRLPROC& proc, WRL1BASE* aTopNode )
                     wxT( "%s:%s:%d\n"
                          " * [INFO] bad file format; expecting '{' but got '%s' %s.\n"
                          "%s" ),
-                    __FILE__, __FUNCTION__, __LINE__, tok, proc.GetFilePosition(),
-                    proc.GetError() );
+                    __FILE__, __FUNCTION__, __LINE__, tok, proc.GetFilePosition(), proc.GetError() );
 
         return false;
     }
@@ -104,13 +105,14 @@ bool WRL1SWITCH::Read( WRLPROC& proc, WRL1BASE* aTopNode )
             proc.Pop();
             break;
         }
-        else if ( pchar == 'w' )
+        else if( pchar == 'w' )
         {
             if( !proc.ReadName( glob ) )
             {
-                wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                                  "%s" ),
-                            __FILE__, __FUNCTION__, __LINE__ , proc.GetError() );
+                wxLogTrace( traceVrmlPlugin,
+                            wxT( "%s:%s:%d\n"
+                                 "%s" ),
+                            __FILE__, __FUNCTION__, __LINE__, proc.GetError() );
 
                 return false;
             }
@@ -124,8 +126,8 @@ bool WRL1SWITCH::Read( WRLPROC& proc, WRL1BASE* aTopNode )
                                      " * [INFO] invalid whichChild %s (invalid value '%s')\n"
                                      " * [INFO] file: '%s'\n"
                                      "%s" ),
-                                __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(), glob,
-                                proc.GetFileName(), proc.GetError() );
+                                __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(), glob, proc.GetFileName(),
+                                proc.GetError() );
 
                     return false;
                 }
@@ -137,8 +139,7 @@ bool WRL1SWITCH::Read( WRLPROC& proc, WRL1BASE* aTopNode )
                         wxT( "%s:%s:%d\n"
                              " * [INFO] invalid Switch %s (unexpected 'whichChild')\n"
                              " * [INFO] file: '%s'" ),
-                        __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(),
-                        proc.GetFileName() );
+                        __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(), proc.GetFileName() );
 
             return false;
         }
@@ -147,7 +148,7 @@ bool WRL1SWITCH::Read( WRLPROC& proc, WRL1BASE* aTopNode )
         {
             wxLogTrace( traceVrmlPlugin,
                         wxT( "%s:%s:%d\n"
-                             " * [INFO] bad file format; unexpected eof %s."),
+                             " * [INFO] bad file format; unexpected eof %s." ),
                         __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition() );
 
             return false;
@@ -156,7 +157,7 @@ bool WRL1SWITCH::Read( WRLPROC& proc, WRL1BASE* aTopNode )
         if( proc.Peek() == ',' )
             proc.Pop();
 
-    }   // while( true ) -- reading contents of Switch{}
+    } // while( true ) -- reading contents of Switch{}
 
     return true;
 }
@@ -172,7 +173,7 @@ SGNODE* WRL1SWITCH::TranslateToSG( SGNODE* aParent, WRL1STATUS* sp )
     if( m_Items.empty() )
         return nullptr;
 
-    if( whichChild < 0 || whichChild >= (int)m_Items.size() )
+    if( whichChild < 0 || whichChild >= (int) m_Items.size() )
         return nullptr;
 
     if( sp == nullptr )
@@ -181,12 +182,12 @@ SGNODE* WRL1SWITCH::TranslateToSG( SGNODE* aParent, WRL1STATUS* sp )
         sp = &m_current;
     }
 
-    std::list< WRL1NODE* >::iterator ip = m_Items.begin();
+    std::list<WRL1NODE*>::iterator ip = m_Items.begin();
     std::advance( ip, whichChild );
 
     IFSG_TRANSFORM txNode( aParent );
 
-    SGNODE* np = (*ip)->TranslateToSG( aParent, sp );
+    SGNODE* np = ( *ip )->TranslateToSG( aParent, sp );
 
     return np;
 }

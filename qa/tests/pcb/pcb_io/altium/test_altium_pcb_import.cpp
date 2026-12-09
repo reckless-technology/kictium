@@ -146,8 +146,7 @@ BOOST_AUTO_TEST_CASE( NetCodeRejectsIdPastEnd )
 
     BOOST_CHECK_EQUAL( getNetCode( importer, netcodes, 2 ), 3 );
     BOOST_CHECK_THROW( getNetCode( importer, netcodes, 3 ), IO_ERROR );
-    BOOST_CHECK_EQUAL( getNetCode( importer, netcodes, ALTIUM_NET_UNCONNECTED ),
-                       NETINFO_LIST::UNCONNECTED );
+    BOOST_CHECK_EQUAL( getNetCode( importer, netcodes, ALTIUM_NET_UNCONNECTED ), NETINFO_LIST::UNCONNECTED );
 }
 
 
@@ -412,8 +411,8 @@ BOOST_AUTO_TEST_CASE( NegativeArcRadiusTurnsTheArc )
  */
 BOOST_AUTO_TEST_CASE( BoardLoadNoAssertions )
 {
-    std::string dataPath = KI_TEST::GetPcbnewTestDataDir()
-                           + "plugins/altium/eDP_adapter_dvt1_source/eDP_adapter_dvt1.PcbDoc";
+    std::string dataPath =
+            KI_TEST::GetPcbnewTestDataDir() + "plugins/altium/eDP_adapter_dvt1_source/eDP_adapter_dvt1.PcbDoc";
 
     // Load the board - should not trigger any assertions
     std::unique_ptr<BOARD> board = m_altiumPlugin.LoadBoard( dataPath, nullptr );
@@ -431,11 +430,12 @@ BOOST_AUTO_TEST_CASE( CourtyardsAreClosed )
 {
     int closed = 0;
 
-    for( const char* name : { "HiFive/HiFive1.B01.PcbDoc", "eDP_adapter_dvt1_source/eDP_adapter_dvt1.PcbDoc",
-                              "issue24456/Fastino_Ground_Isolator.PcbDoc", "issue25362/OpenRex_V1I1_PCB_reduced.PcbDoc" } )
+    for( const char* name :
+         { "HiFive/HiFive1.B01.PcbDoc", "eDP_adapter_dvt1_source/eDP_adapter_dvt1.PcbDoc",
+           "issue24456/Fastino_Ground_Isolator.PcbDoc", "issue25362/OpenRex_V1I1_PCB_reduced.PcbDoc" } )
     {
-        std::unique_ptr<BOARD> board = m_altiumPlugin.LoadBoard( KI_TEST::GetPcbnewTestDataDir() + "plugins/altium/" + name,
-                                                                  nullptr );
+        std::unique_ptr<BOARD> board =
+                m_altiumPlugin.LoadBoard( KI_TEST::GetPcbnewTestDataDir() + "plugins/altium/" + name, nullptr );
 
         BOOST_REQUIRE( board );
 
@@ -454,7 +454,10 @@ BOOST_AUTO_TEST_CASE( CourtyardsAreClosed )
             closed += footprint->GetCourtyard( B_CrtYd ).OutlineCount();
         }
 
-        BOOST_TEST_CONTEXT( name ) { BOOST_CHECK_EQUAL( open, 0 ); }
+        BOOST_TEST_CONTEXT( name )
+        {
+            BOOST_CHECK_EQUAL( open, 0 );
+        }
     }
 
     // An outline moved off the layer would also report no error, so closed outlines must remain
@@ -506,13 +509,13 @@ BOOST_AUTO_TEST_CASE( ImportedZonesReportFilledArea )
 // A board outline with jogs from rounding in the file must still build into one closed shape
 BOOST_AUTO_TEST_CASE( OutlineBuilds )
 {
-    for( const char* name : { "HiFive/HiFive1.B01.PcbDoc", "eDP_adapter_dvt1_source/eDP_adapter_dvt1.PcbDoc",
-                              "issue13750/altium2kicad_region_soldermask_expansion.PcbDoc",
-                              "issue24456/Fastino_Ground_Isolator.PcbDoc", "issue24654/PCB1.PcbDoc",
-                              "issue24847/PCB1.PcbDoc", "issue25362/OpenRex_V1I1_PCB_reduced.PcbDoc" } )
+    for( const char* name :
+         { "HiFive/HiFive1.B01.PcbDoc", "eDP_adapter_dvt1_source/eDP_adapter_dvt1.PcbDoc",
+           "issue13750/altium2kicad_region_soldermask_expansion.PcbDoc", "issue24456/Fastino_Ground_Isolator.PcbDoc",
+           "issue24654/PCB1.PcbDoc", "issue24847/PCB1.PcbDoc", "issue25362/OpenRex_V1I1_PCB_reduced.PcbDoc" } )
     {
-        std::unique_ptr<BOARD> board = m_altiumPlugin.LoadBoard( KI_TEST::GetPcbnewTestDataDir() + "plugins/altium/" + name,
-                                                                  nullptr );
+        std::unique_ptr<BOARD> board =
+                m_altiumPlugin.LoadBoard( KI_TEST::GetPcbnewTestDataDir() + "plugins/altium/" + name, nullptr );
 
         BOOST_REQUIRE( board );
 
@@ -542,8 +545,7 @@ BOOST_AUTO_TEST_CASE( OutlineBuilds )
 // aliasing would let the reconciler (takes ownership) double-free the board
 BOOST_AUTO_TEST_CASE( CachedLibraryFootprintsAreOwnedCopies )
 {
-    std::string dataPath =
-            KI_TEST::GetPcbnewTestDataDir() + "plugins/altium/HiFive/HiFive1.B01.PcbDoc";
+    std::string dataPath = KI_TEST::GetPcbnewTestDataDir() + "plugins/altium/HiFive/HiFive1.B01.PcbDoc";
 
     std::unique_ptr<BOARD> board = m_altiumPlugin.LoadBoard( dataPath, nullptr );
 
@@ -710,8 +712,7 @@ BOOST_AUTO_TEST_CASE( NetclassAssignment )
     auto& patternAssignments = netSettings->GetNetclassPatternAssignments();
 
     // The HiFive board should have netclass definitions - require this for the test to be meaningful
-    BOOST_REQUIRE_MESSAGE( patternAssignments.size() > 0,
-                           "Test file must have netclass pattern assignments" );
+    BOOST_REQUIRE_MESSAGE( patternAssignments.size() > 0, "Test file must have netclass pattern assignments" );
 
     // For each net that has a pattern assignment, verify that the NETINFO_ITEM
     // has a netclass directly assigned (not just through pattern resolution)
@@ -726,8 +727,7 @@ BOOST_AUTO_TEST_CASE( NetclassAssignment )
         NETCLASS* directNetclass = net->GetNetClass();
 
         // Get the effective netclass from pattern resolution
-        std::shared_ptr<NETCLASS> effectiveNetclass =
-                netSettings->GetEffectiveNetClass( net->GetNetname() );
+        std::shared_ptr<NETCLASS> effectiveNetclass = netSettings->GetEffectiveNetClass( net->GetNetname() );
 
         // If this net has a non-default effective netclass, the direct assignment
         // should also be non-default (this is what the fix ensures)
@@ -735,8 +735,7 @@ BOOST_AUTO_TEST_CASE( NetclassAssignment )
         {
             BOOST_CHECK_MESSAGE(
                     directNetclass != nullptr,
-                    wxString::Format( "Net '%s' should have a direct netclass assignment",
-                                      net->GetNetname() ) );
+                    wxString::Format( "Net '%s' should have a direct netclass assignment", net->GetNetname() ) );
 
             if( directNetclass )
             {
@@ -744,18 +743,16 @@ BOOST_AUTO_TEST_CASE( NetclassAssignment )
 
                 // The direct netclass should match what effective resolution returns
                 // (or be part of the effective class for multi-netclass scenarios)
-                BOOST_CHECK_MESSAGE(
-                        directNetclass->GetName() != NETCLASS::Default,
-                        wxString::Format( "Net '%s' should not have default netclass, "
-                                          "expected effective class or component",
-                                          net->GetNetname() ) );
+                BOOST_CHECK_MESSAGE( directNetclass->GetName() != NETCLASS::Default,
+                                     wxString::Format( "Net '%s' should not have default netclass, "
+                                                       "expected effective class or component",
+                                                       net->GetNetname() ) );
             }
         }
     }
 
     // If there were pattern assignments, we should have found at least one assigned net
-    BOOST_CHECK_MESSAGE( foundAssignedNet,
-                         "At least one net should have a non-default netclass assigned" );
+    BOOST_CHECK_MESSAGE( foundAssignedNet, "At least one net should have a non-default netclass assigned" );
 }
 
 
@@ -773,8 +770,7 @@ BOOST_AUTO_TEST_CASE( UnnamedNetPlaceholderAvoidsCollisions )
     BOOST_CHECK_EQUAL( first, wxT( "__ALTIUM_UNNAMED_NET_1" ) );
 
     board->Add( new NETINFO_ITEM( board.get(), first, -1 ), ADD_MODE::APPEND );
-    board->Add( new NETINFO_ITEM( board.get(), wxT( "__ALTIUM_UNNAMED_NET_2" ), -1 ),
-                ADD_MODE::APPEND );
+    board->Add( new NETINFO_ITEM( board.get(), wxT( "__ALTIUM_UNNAMED_NET_2" ), -1 ), ADD_MODE::APPEND );
 
     wxString second = AltiumUnnamedNetName( *board, counter );
     BOOST_CHECK_EQUAL( second, wxT( "__ALTIUM_UNNAMED_NET_3" ) );
@@ -794,8 +790,7 @@ BOOST_AUTO_TEST_CASE( UnnamedNetPlaceholderAvoidsCollisions )
  */
 BOOST_AUTO_TEST_CASE( RulesPopulateNetclasses )
 {
-    std::string dataPath =
-            KI_TEST::GetPcbnewTestDataDir() + "plugins/altium/issue24456/Fastino_Ground_Isolator.PcbDoc";
+    std::string dataPath = KI_TEST::GetPcbnewTestDataDir() + "plugins/altium/issue24456/Fastino_Ground_Isolator.PcbDoc";
 
     std::unique_ptr<BOARD> board = m_altiumPlugin.LoadBoard( dataPath, nullptr );
 
@@ -823,26 +818,25 @@ BOOST_AUTO_TEST_CASE( RulesPopulateNetclasses )
  */
 BOOST_AUTO_TEST_CASE( UnresolvedNetclassRulesAreReported )
 {
-    auto messagesFor =
-            [this]( const std::string& aRelativePath )
-            {
-                KI_TEST::CAPTURING_REPORTER reporter;
-                m_altiumPlugin.SetReporter( &reporter );
+    auto messagesFor = [this]( const std::string& aRelativePath )
+    {
+        KI_TEST::CAPTURING_REPORTER reporter;
+        m_altiumPlugin.SetReporter( &reporter );
 
-                std::unique_ptr<BOARD> board =
-                        m_altiumPlugin.LoadBoard( KI_TEST::GetPcbnewTestDataDir() + aRelativePath, nullptr );
-                m_altiumPlugin.SetReporter( nullptr );
+        std::unique_ptr<BOARD> board =
+                m_altiumPlugin.LoadBoard( KI_TEST::GetPcbnewTestDataDir() + aRelativePath, nullptr );
+        m_altiumPlugin.SetReporter( nullptr );
 
-                std::vector<wxString> hits;
+        std::vector<wxString> hits;
 
-                for( const KI_TEST::CAPTURING_REPORTER::MESSAGE& message : reporter.GetMessages() )
-                {
-                    if( message.text.Contains( wxS( "does not define" ) ) )
-                        hits.push_back( message.text );
-                }
+        for( const KI_TEST::CAPTURING_REPORTER::MESSAGE& message : reporter.GetMessages() )
+        {
+            if( message.text.Contains( wxS( "does not define" ) ) )
+                hits.push_back( message.text );
+        }
 
-                return hits;
-            };
+        return hits;
+    };
 
     std::vector<wxString> hiFive = messagesFor( "plugins/altium/HiFive/HiFive1.B01.PcbDoc" );
 
@@ -910,8 +904,7 @@ BOOST_AUTO_TEST_CASE( NetclassRulePriority )
  * derived from rules whose scope expressions match polygons.
  * Regression test for https://gitlab.com/kicad/code/kicad/-/issues/18408
  */
-static void checkAllCopperFillZonesHaveClearance( PCB_IO_ALTIUM_DESIGNER& aPlugin,
-                                                  const std::string& aRelativePath )
+static void checkAllCopperFillZonesHaveClearance( PCB_IO_ALTIUM_DESIGNER& aPlugin, const std::string& aRelativePath )
 {
     std::string dataPath = KI_TEST::GetPcbnewTestDataDir() + aRelativePath;
 
@@ -936,23 +929,21 @@ static void checkAllCopperFillZonesHaveClearance( PCB_IO_ALTIUM_DESIGNER& aPlugi
     BOOST_CHECK_GT( fillZoneCount, 0 );
 
     BOOST_CHECK_MESSAGE( fillZonesWithClearance == fillZoneCount,
-                         wxString::Format( "%s: %d/%d copper fill zones have clearance set",
-                                           aRelativePath, fillZonesWithClearance,
-                                           fillZoneCount ) );
+                         wxString::Format( "%s: %d/%d copper fill zones have clearance set", aRelativePath,
+                                           fillZonesWithClearance, fillZoneCount ) );
 }
 
 
 BOOST_AUTO_TEST_CASE( ZoneClearances_eDP )
 {
-    checkAllCopperFillZonesHaveClearance(
-            m_altiumPlugin, "plugins/altium/eDP_adapter_dvt1_source/eDP_adapter_dvt1.PcbDoc" );
+    checkAllCopperFillZonesHaveClearance( m_altiumPlugin,
+                                          "plugins/altium/eDP_adapter_dvt1_source/eDP_adapter_dvt1.PcbDoc" );
 }
 
 
 BOOST_AUTO_TEST_CASE( ZoneClearances_HiFive )
 {
-    checkAllCopperFillZonesHaveClearance( m_altiumPlugin,
-                                          "plugins/altium/HiFive/HiFive1.B01.PcbDoc" );
+    checkAllCopperFillZonesHaveClearance( m_altiumPlugin, "plugins/altium/HiFive/HiFive1.B01.PcbDoc" );
 }
 
 
@@ -997,8 +988,7 @@ BOOST_AUTO_TEST_CASE( ScopeExprMatchesPolygon )
  */
 BOOST_AUTO_TEST_CASE( SelectAltiumPolygonRule_PriorityOrder )
 {
-    auto makeRule = []( int aPriority, const wxString& aScope1, const wxString& aScope2,
-                        int aClearance )
+    auto makeRule = []( int aPriority, const wxString& aScope1, const wxString& aScope2, int aClearance )
     {
         ARULE6 rule;
         rule.priority = aPriority;
@@ -1057,8 +1047,7 @@ BOOST_AUTO_TEST_CASE( SelectAltiumPolygonRule_PriorityOrder )
  */
 BOOST_AUTO_TEST_CASE( Via_HoleReferencedMaskTenting )
 {
-    std::string dataPath = KI_TEST::GetPcbnewTestDataDir()
-                           + "plugins/altium/issue24456/Fastino_Ground_Isolator.PcbDoc";
+    std::string dataPath = KI_TEST::GetPcbnewTestDataDir() + "plugins/altium/issue24456/Fastino_Ground_Isolator.PcbDoc";
 
     std::unique_ptr<BOARD> board = m_altiumPlugin.LoadBoard( dataPath, nullptr );
 
@@ -1087,31 +1076,29 @@ BOOST_AUTO_TEST_CASE( Via_HoleReferencedMaskTenting )
 
     // Every via on this board carries a hole-referenced mask opening narrower than its land, so the
     // importer must tent both sides of all of them.
-    BOOST_CHECK_MESSAGE( frontExposed == 0,
-                         wxString::Format( "%d of %d vias left front-exposed despite a "
-                                           "hole-referenced mask",
-                                           frontExposed, viaCount ) );
-    BOOST_CHECK_MESSAGE( backExposed == 0,
-                         wxString::Format( "%d of %d vias left back-exposed despite a "
-                                           "hole-referenced mask",
-                                           backExposed, viaCount ) );
+    BOOST_CHECK_MESSAGE( frontExposed == 0, wxString::Format( "%d of %d vias left front-exposed despite a "
+                                                              "hole-referenced mask",
+                                                              frontExposed, viaCount ) );
+    BOOST_CHECK_MESSAGE( backExposed == 0, wxString::Format( "%d of %d vias left back-exposed despite a "
+                                                             "hole-referenced mask",
+                                                             backExposed, viaCount ) );
 
     // Guard the tenting heuristic's boundary cases directly.  A wide hole-referenced opening that
     // clears the land must NOT tent, a land-referenced via must NOT be silently tented, and an
     // explicit Altium tent flag must always tent regardless of expansion mode.
-    const uint32_t holeSize = 300000;     // 0.3mm
-    const int      landWidth = 600000;    // 0.6mm
+    const uint32_t holeSize = 300000;  // 0.3mm
+    const int      landWidth = 600000; // 0.6mm
 
-    BOOST_CHECK( !altiumViaSideIsTented( /*tentFlag*/ false, /*manual*/ true, /*fromHole*/ true,
-                                         holeSize, /*expansion*/ 500000, landWidth ) );
-    BOOST_CHECK( !altiumViaSideIsTented( /*tentFlag*/ false, /*manual*/ true, /*fromHole*/ false,
-                                         holeSize, /*expansion*/ 30000, landWidth ) );
-    BOOST_CHECK( altiumViaSideIsTented( /*tentFlag*/ true, /*manual*/ false, /*fromHole*/ false,
-                                        holeSize, /*expansion*/ 0, landWidth ) );
+    BOOST_CHECK( !altiumViaSideIsTented( /*tentFlag*/ false, /*manual*/ true, /*fromHole*/ true, holeSize,
+                                         /*expansion*/ 500000, landWidth ) );
+    BOOST_CHECK( !altiumViaSideIsTented( /*tentFlag*/ false, /*manual*/ true, /*fromHole*/ false, holeSize,
+                                         /*expansion*/ 30000, landWidth ) );
+    BOOST_CHECK( altiumViaSideIsTented( /*tentFlag*/ true, /*manual*/ false, /*fromHole*/ false, holeSize,
+                                        /*expansion*/ 0, landWidth ) );
 
     // A narrow hole-referenced opening (hole + 2 * expansion <= land) tents the side.
-    BOOST_CHECK( altiumViaSideIsTented( /*tentFlag*/ false, /*manual*/ true, /*fromHole*/ true,
-                                        holeSize, /*expansion*/ 30000, landWidth ) );
+    BOOST_CHECK( altiumViaSideIsTented( /*tentFlag*/ false, /*manual*/ true, /*fromHole*/ true, holeSize,
+                                        /*expansion*/ 30000, landWidth ) );
 }
 
 
@@ -1139,8 +1126,7 @@ BOOST_AUTO_TEST_CASE( SlotDrillDimensionsSurviveUnsupportedRotation )
  */
 BOOST_AUTO_TEST_CASE( StackupDielectricLossTangent )
 {
-    std::string dataPath = KI_TEST::GetPcbnewTestDataDir()
-                           + "plugins/altium/issue24456/Fastino_Ground_Isolator.PcbDoc";
+    std::string dataPath = KI_TEST::GetPcbnewTestDataDir() + "plugins/altium/issue24456/Fastino_Ground_Isolator.PcbDoc";
 
     std::unique_ptr<BOARD> board = m_altiumPlugin.LoadBoard( dataPath, nullptr );
 
@@ -1326,8 +1312,7 @@ BOOST_AUTO_TEST_CASE( InvertedTrueTypeTextImportsAsKnockout )
  */
 BOOST_AUTO_TEST_CASE( CopperAndMaskTextCoincide )
 {
-    std::string dataPath = KI_TEST::GetPcbnewTestDataDir()
-                           + "plugins/altium/issue24456/Fastino_Ground_Isolator.PcbDoc";
+    std::string dataPath = KI_TEST::GetPcbnewTestDataDir() + "plugins/altium/issue24456/Fastino_Ground_Isolator.PcbDoc";
 
     std::unique_ptr<BOARD> board = m_altiumPlugin.LoadBoard( dataPath, nullptr );
     BOOST_REQUIRE( board );
@@ -1361,8 +1346,7 @@ BOOST_AUTO_TEST_CASE( CopperAndMaskTextCoincide )
     {
         for( PCB_TEXT* mask : maskTexts )
         {
-            if( copper->GetText() != mask->GetText()
-                || copper->GetTextAngle() != mask->GetTextAngle()
+            if( copper->GetText() != mask->GetText() || copper->GetTextAngle() != mask->GetTextAngle()
                 || copper->IsMirrored() != mask->IsMirrored() )
             {
                 continue;
@@ -1382,18 +1366,16 @@ BOOST_AUTO_TEST_CASE( CopperAndMaskTextCoincide )
             // KiCad's stroke glyphs do not grow quite evenly with the pen, so within 20 microns.
             const int inkTolerance = 20000;
 
-            VECTOR2I inkDelta = copper->GetEffectiveTextShape()->BBox().Centre()
-                                - mask->GetEffectiveTextShape()->BBox().Centre();
+            VECTOR2I inkDelta =
+                    copper->GetEffectiveTextShape()->BBox().Centre() - mask->GetEffectiveTextShape()->BBox().Centre();
 
-            BOOST_CHECK_MESSAGE(
-                    std::abs( inkDelta.x ) <= inkTolerance && std::abs( inkDelta.y ) <= inkTolerance,
-                    wxString::Format( "Copper/mask copies of '%s' diverge by (%d, %d) IU",
-                                      copper->GetText(), inkDelta.x, inkDelta.y ) );
+            BOOST_CHECK_MESSAGE( std::abs( inkDelta.x ) <= inkTolerance && std::abs( inkDelta.y ) <= inkTolerance,
+                                 wxString::Format( "Copper/mask copies of '%s' diverge by (%d, %d) IU",
+                                                   copper->GetText(), inkDelta.x, inkDelta.y ) );
         }
     }
 
-    BOOST_CHECK_MESSAGE( matchedPairs > 0,
-                         "Expected at least one coincident copper/soldermask text pair" );
+    BOOST_CHECK_MESSAGE( matchedPairs > 0, "Expected at least one coincident copper/soldermask text pair" );
 }
 
 
@@ -1470,8 +1452,7 @@ BOOST_AUTO_TEST_CASE( SerifStrokeTextRunsAsLongAsAltiumInk )
  */
 BOOST_AUTO_TEST_CASE( LengthTuningPatterns )
 {
-    std::string dataPath =
-            KI_TEST::GetPcbnewTestDataDir() + "plugins/altium/issue24654/PCB1.PcbDoc";
+    std::string dataPath = KI_TEST::GetPcbnewTestDataDir() + "plugins/altium/issue24654/PCB1.PcbDoc";
 
     std::unique_ptr<BOARD> board = m_altiumPlugin.LoadBoard( dataPath, nullptr );
 
@@ -1494,8 +1475,7 @@ BOOST_AUTO_TEST_CASE( LengthTuningPatterns )
         patternNames.insert( pattern->GetName() );
 
         // Each pattern must wrap the real imported copper and carry Altium's meander parameters.
-        BOOST_CHECK_MESSAGE( !pattern->GetBoardItems().empty(),
-                             "Imported tuning pattern wraps no copper" );
+        BOOST_CHECK_MESSAGE( !pattern->GetBoardItems().empty(), "Imported tuning pattern wraps no copper" );
         BOOST_CHECK_GT( pattern->GetMaxAmplitude(), 0 );
         BOOST_CHECK_GT( pattern->GetSpacing(), 0 );
 
@@ -1557,8 +1537,7 @@ BOOST_AUTO_TEST_CASE( LengthTuningPatterns )
  */
 BOOST_AUTO_TEST_CASE( LengthTuningPatternsAreSelectable )
 {
-    std::string dataPath =
-            KI_TEST::GetPcbnewTestDataDir() + "plugins/altium/issue24654/PCB1.PcbDoc";
+    std::string dataPath = KI_TEST::GetPcbnewTestDataDir() + "plugins/altium/issue24654/PCB1.PcbDoc";
 
     std::unique_ptr<BOARD> board = m_altiumPlugin.LoadBoard( dataPath, nullptr );
 
@@ -1575,8 +1554,7 @@ BOOST_AUTO_TEST_CASE( LengthTuningPatternsAreSelectable )
 
         checked++;
 
-        BOOST_REQUIRE_MESSAGE( pattern->GetBaseLine().has_value(),
-                               "Imported tuning pattern has no baseline" );
+        BOOST_REQUIRE_MESSAGE( pattern->GetBaseLine().has_value(), "Imported tuning pattern has no baseline" );
         BOOST_REQUIRE_GT( pattern->GetBaseLine()->PointCount(), 1 );
 
         const SHAPE_LINE_CHAIN& baseLine = *pattern->GetBaseLine();
@@ -1625,8 +1603,7 @@ BOOST_AUTO_TEST_CASE( LengthTuningPatternsAreSelectable )
 // footprint origin, so the keepout zone lands far from the footprint that owns it.
 BOOST_AUTO_TEST_CASE( Issue24847_FootprintKeepoutPlacement )
 {
-    std::string dataPath = KI_TEST::GetPcbnewTestDataDir()
-                           + "plugins/altium/issue24847/PCB1.PcbDoc";
+    std::string dataPath = KI_TEST::GetPcbnewTestDataDir() + "plugins/altium/issue24847/PCB1.PcbDoc";
 
     std::unique_ptr<BOARD> board = m_altiumPlugin.LoadBoard( dataPath, nullptr );
 
@@ -1648,16 +1625,15 @@ BOOST_AUTO_TEST_CASE( Issue24847_FootprintKeepoutPlacement )
             const VECTOR2I zoneCenter = zone->GetBoundingBox().GetCenter();
             const double   distMm = ( zoneCenter - fpPos ).EuclideanNorm() / 1e6;
 
-            BOOST_TEST_MESSAGE( "footprint " << footprint->GetReference().ToStdString()
-                                             << " at (" << fpPos.x << "," << fpPos.y
-                                             << ") keepout center (" << zoneCenter.x << ","
-                                             << zoneCenter.y << ") dist " << distMm << " mm" );
+            BOOST_TEST_MESSAGE( "footprint " << footprint->GetReference().ToStdString() << " at (" << fpPos.x << ","
+                                             << fpPos.y << ") keepout center (" << zoneCenter.x << "," << zoneCenter.y
+                                             << ") dist " << distMm << " mm" );
 
             // A footprint-local keepout sits on its footprint anchor; the pre-fix regression put
             // it over 100mm away, so anything past a couple of mm is a placement failure.
-            BOOST_CHECK_MESSAGE( distMm < 2.0,
-                                 "Keepout in footprint " << footprint->GetReference().ToStdString()
-                                     << " is " << distMm << " mm from its footprint origin" );
+            BOOST_CHECK_MESSAGE( distMm < 2.0, "Keepout in footprint " << footprint->GetReference().ToStdString()
+                                                                       << " is " << distMm
+                                                                       << " mm from its footprint origin" );
         }
     }
 
@@ -1726,8 +1702,7 @@ BOOST_AUTO_TEST_CASE( RegionSolderMaskExpansion )
 // unconnected, breaking every connection the part makes through its own copper
 BOOST_AUTO_TEST_CASE( ComponentCopperRegionNets )
 {
-    std::string dataPath =
-            KI_TEST::GetPcbnewTestDataDir() + "plugins/altium/issue24456/Fastino_Ground_Isolator.PcbDoc";
+    std::string dataPath = KI_TEST::GetPcbnewTestDataDir() + "plugins/altium/issue24456/Fastino_Ground_Isolator.PcbDoc";
 
     std::unique_ptr<BOARD> board = m_altiumPlugin.LoadBoard( dataPath, nullptr );
 
@@ -1762,8 +1737,7 @@ BOOST_AUTO_TEST_CASE( ComponentCopperRegionNets )
 // Netted component copper must join the pad it touches, or it is left behind when the part moves
 BOOST_AUTO_TEST_CASE( ComponentCopperJoinsItsPad )
 {
-    std::string dataPath =
-            KI_TEST::GetPcbnewTestDataDir() + "plugins/altium/issue24456/Fastino_Ground_Isolator.PcbDoc";
+    std::string dataPath = KI_TEST::GetPcbnewTestDataDir() + "plugins/altium/issue24456/Fastino_Ground_Isolator.PcbDoc";
 
     std::unique_ptr<BOARD> board = m_altiumPlugin.LoadBoard( dataPath, nullptr );
 
@@ -1795,8 +1769,7 @@ BOOST_AUTO_TEST_CASE( ComponentCopperJoinsItsPad )
  */
 BOOST_AUTO_TEST_CASE( ComponentCopperRegionOrientation )
 {
-    std::string dataPath =
-            KI_TEST::GetPcbnewTestDataDir() + "plugins/altium/issue24456/Fastino_Ground_Isolator.PcbDoc";
+    std::string dataPath = KI_TEST::GetPcbnewTestDataDir() + "plugins/altium/issue24456/Fastino_Ground_Isolator.PcbDoc";
 
     std::unique_ptr<BOARD> board = m_altiumPlugin.LoadBoard( dataPath, nullptr );
 
@@ -1835,8 +1808,7 @@ BOOST_AUTO_TEST_CASE( ComponentCopperRegionOrientation )
 
 // The importer recentres the board on the page after parsing and shifts both origins by that same
 // vector, so only the origin's offset from the board outline survives the move
-static void checkImportedOriginOffset( PCB_IO_ALTIUM_DESIGNER& aPlugin,
-                                       const std::string& aRelativePath,
+static void checkImportedOriginOffset( PCB_IO_ALTIUM_DESIGNER& aPlugin, const std::string& aRelativePath,
                                        double aExpectedXmm, double aExpectedYmm )
 {
     std::string dataPath = KI_TEST::GetPcbnewTestDataDir() + aRelativePath;
@@ -1877,13 +1849,11 @@ static void checkImportedOriginOffset( PCB_IO_ALTIUM_DESIGNER& aPlugin,
 BOOST_AUTO_TEST_CASE( RelativeOriginNotSheetCorner )
 {
     // The sheet corner would land 186.600/142.375 mm from these offsets
-    checkImportedOriginOffset( m_altiumPlugin,
-                               "plugins/altium/eDP_adapter_dvt1_source/eDP_adapter_dvt1.PcbDoc",
-                               46.300, 7.400 );
+    checkImportedOriginOffset( m_altiumPlugin, "plugins/altium/eDP_adapter_dvt1_source/eDP_adapter_dvt1.PcbDoc", 46.300,
+                               7.400 );
 
     // Origin sits on the left edge; the sheet corner would land 51.308/50.165 mm away
-    checkImportedOriginOffset( m_altiumPlugin, "plugins/altium/issue24847/PCB1.PcbDoc", 0.000,
-                               15.000 );
+    checkImportedOriginOffset( m_altiumPlugin, "plugins/altium/issue24847/PCB1.PcbDoc", 0.000, 15.000 );
 }
 
 
@@ -1892,8 +1862,8 @@ BOOST_AUTO_TEST_CASE( RelativeOriginNotSheetCorner )
 // freed duplicate that AddFile() had already dropped
 BOOST_AUTO_TEST_CASE( SharedComponentBodyModelEmbeddedOnce )
 {
-    std::string dataPath = KI_TEST::GetPcbnewTestDataDir()
-                           + "plugins/altium/issue25362/OpenRex_V1I1_PCB_reduced.PcbDoc";
+    std::string dataPath =
+            KI_TEST::GetPcbnewTestDataDir() + "plugins/altium/issue25362/OpenRex_V1I1_PCB_reduced.PcbDoc";
 
     std::unique_ptr<BOARD> board = m_altiumPlugin.LoadBoard( dataPath, nullptr );
 
@@ -1904,8 +1874,7 @@ BOOST_AUTO_TEST_CASE( SharedComponentBodyModelEmbeddedOnce )
 
     BOOST_REQUIRE_EQUAL( files->EmbeddedFileMap().size(), 1 );
 
-    const std::shared_ptr<EMBEDDED_FILES::EMBEDDED_FILE>& file =
-            files->EmbeddedFileMap().begin()->second;
+    const std::shared_ptr<EMBEDDED_FILES::EMBEDDED_FILE>& file = files->EmbeddedFileMap().begin()->second;
 
     BOOST_CHECK_EQUAL( file->name, wxString( wxS( "C0603.step" ) ) );
     BOOST_CHECK( file->type == EMBEDDED_FILES::EMBEDDED_FILE::FILE_TYPE::MODEL );
@@ -1937,21 +1906,21 @@ BOOST_AUTO_TEST_CASE( SharedComponentBodyModelEmbeddedOnce )
 BOOST_AUTO_TEST_CASE( PolygonVertexOutsideCoordinateRangeIsDiscarded )
 {
     std::map<wxString, wxString> props = {
-        { wxT( "VX0" ), wxT( "3481.9999mil" ) },   { wxT( "VY0" ), wxT( "2818.9999mil" ) },
-        { wxT( "VX1" ), wxT( "3506.9999mil" ) },   { wxT( "VY1" ), wxT( "2843.9999mil" ) },
+        { wxT( "VX0" ), wxT( "3481.9999mil" ) },    { wxT( "VY0" ), wxT( "2818.9999mil" ) },
+        { wxT( "VX1" ), wxT( "3506.9999mil" ) },    { wxT( "VY1" ), wxT( "2843.9999mil" ) },
         { wxT( "VX2" ), wxT( "-111339.9634mil" ) }, { wxT( "VY2" ), wxT( "2834mil" ) },
-        { wxT( "VX3" ), wxT( "3756.9998mil" ) },   { wxT( "VY3" ), wxT( "2834mil" ) },
-        { wxT( "VX4" ), wxT( "3771.9999mil" ) },   { wxT( "VY4" ), wxT( "2818.9999mil" ) },
-        { wxT( "VX5" ), wxT( "3772mil" ) },        { wxT( "VY5" ), wxT( "2634mil" ) },
-        { wxT( "VX6" ), wxT( "3757mil" ) },        { wxT( "VY6" ), wxT( "2619mil" ) },
-        { wxT( "VX7" ), wxT( "3614.5mil" ) },      { wxT( "VY7" ), wxT( "2619.0001mil" ) },
-        { wxT( "VX8" ), wxT( "3583.0001mil" ) },   { wxT( "VY8" ), wxT( "2587.5mil" ) },
-        { wxT( "VX9" ), wxT( "3573.9998mil" ) },   { wxT( "VY9" ), wxT( "2587.4999mil" ) },
-        { wxT( "VX10" ), wxT( "3542.5005mil" ) },  { wxT( "VY10" ), wxT( "2619.0001mil" ) },
-        { wxT( "VX11" ), wxT( "3522mil" ) },       { wxT( "VY11" ), wxT( "2619mil" ) },
-        { wxT( "VX12" ), wxT( "3497mil" ) },       { wxT( "VY12" ), wxT( "2619mil" ) },
-        { wxT( "VX13" ), wxT( "3482mil" ) },       { wxT( "VY13" ), wxT( "2634mil" ) },
-        { wxT( "VX14" ), wxT( "3481.9999mil" ) },  { wxT( "VY14" ), wxT( "2818.9999mil" ) },
+        { wxT( "VX3" ), wxT( "3756.9998mil" ) },    { wxT( "VY3" ), wxT( "2834mil" ) },
+        { wxT( "VX4" ), wxT( "3771.9999mil" ) },    { wxT( "VY4" ), wxT( "2818.9999mil" ) },
+        { wxT( "VX5" ), wxT( "3772mil" ) },         { wxT( "VY5" ), wxT( "2634mil" ) },
+        { wxT( "VX6" ), wxT( "3757mil" ) },         { wxT( "VY6" ), wxT( "2619mil" ) },
+        { wxT( "VX7" ), wxT( "3614.5mil" ) },       { wxT( "VY7" ), wxT( "2619.0001mil" ) },
+        { wxT( "VX8" ), wxT( "3583.0001mil" ) },    { wxT( "VY8" ), wxT( "2587.5mil" ) },
+        { wxT( "VX9" ), wxT( "3573.9998mil" ) },    { wxT( "VY9" ), wxT( "2587.4999mil" ) },
+        { wxT( "VX10" ), wxT( "3542.5005mil" ) },   { wxT( "VY10" ), wxT( "2619.0001mil" ) },
+        { wxT( "VX11" ), wxT( "3522mil" ) },        { wxT( "VY11" ), wxT( "2619mil" ) },
+        { wxT( "VX12" ), wxT( "3497mil" ) },        { wxT( "VY12" ), wxT( "2619mil" ) },
+        { wxT( "VX13" ), wxT( "3482mil" ) },        { wxT( "VY13" ), wxT( "2634mil" ) },
+        { wxT( "VX14" ), wxT( "3481.9999mil" ) },   { wxT( "VY14" ), wxT( "2818.9999mil" ) },
     };
 
     std::vector<ALTIUM_VERTICE> vertices;
@@ -2020,12 +1989,10 @@ BOOST_AUTO_TEST_CASE( NetNamesTakeSchematicCase )
  */
 BOOST_AUTO_TEST_CASE( Issue26133_BinaryPcbExtension )
 {
-    std::string dataPath = KI_TEST::GetPcbnewTestDataDir()
-                           + "plugins/altium/issue26133/protel_binary.pcb";
+    std::string dataPath = KI_TEST::GetPcbnewTestDataDir() + "plugins/altium/issue26133/protel_binary.pcb";
 
     BOOST_CHECK( m_altiumPlugin.CanReadBoard( dataPath ) );
-    BOOST_CHECK_EQUAL( PCB_IO_MGR::FindPluginTypeFromBoardPath( dataPath ),
-                       PCB_IO_MGR::ALTIUM_DESIGNER );
+    BOOST_CHECK_EQUAL( PCB_IO_MGR::FindPluginTypeFromBoardPath( dataPath ), PCB_IO_MGR::ALTIUM_DESIGNER );
 
     std::unique_ptr<BOARD> board = m_altiumPlugin.LoadBoard( dataPath );
     BOOST_REQUIRE( board );
@@ -2044,84 +2011,79 @@ BOOST_AUTO_TEST_CASE( Issue26133_BinaryPcbExtension )
  */
 BOOST_AUTO_TEST_CASE( NpthPadCopperKeepsNumberAndNet )
 {
-    std::string dataPath = KI_TEST::GetPcbnewTestDataDir()
-                           + "plugins/altium/npth_copper/npth_copper.PcbDoc";
+    std::string dataPath = KI_TEST::GetPcbnewTestDataDir() + "plugins/altium/npth_copper/npth_copper.PcbDoc";
 
     std::unique_ptr<BOARD> board = m_altiumPlugin.LoadBoard( dataPath );
     BOOST_REQUIRE( board );
 
-    auto footprintByRef =
-            [&]( const wxString& aReference ) -> FOOTPRINT*
-            {
-                for( FOOTPRINT* footprint : board->Footprints() )
-                {
-                    if( footprint->GetReference() == aReference )
-                        return footprint;
-                }
+    auto footprintByRef = [&]( const wxString& aReference ) -> FOOTPRINT*
+    {
+        for( FOOTPRINT* footprint : board->Footprints() )
+        {
+            if( footprint->GetReference() == aReference )
+                return footprint;
+        }
 
-                return nullptr;
-            };
+        return nullptr;
+    };
 
     // The NPTH pad of the given drill and the pads sharing its position, hole first
-    auto holeAndCopper =
-            [&]( FOOTPRINT* aFootprint, int aDrill )
-            {
-                std::vector<PAD*> pads;
+    auto holeAndCopper = [&]( FOOTPRINT* aFootprint, int aDrill )
+    {
+        std::vector<PAD*> pads;
 
-                for( PAD* pad : aFootprint->Pads() )
-                {
-                    if( pad->GetAttribute() == PAD_ATTRIB::NPTH && pad->GetDrillSize().x == aDrill )
-                        pads.push_back( pad );
-                }
+        for( PAD* pad : aFootprint->Pads() )
+        {
+            if( pad->GetAttribute() == PAD_ATTRIB::NPTH && pad->GetDrillSize().x == aDrill )
+                pads.push_back( pad );
+        }
 
-                if( pads.size() != 1 )
-                    return pads;
+        if( pads.size() != 1 )
+            return pads;
 
-                for( PAD* pad : aFootprint->Pads() )
-                {
-                    if( pad != pads[0] && pad->GetPosition() == pads[0]->GetPosition() )
-                        pads.push_back( pad );
-                }
+        for( PAD* pad : aFootprint->Pads() )
+        {
+            if( pad != pads[0] && pad->GetPosition() == pads[0]->GetPosition() )
+                pads.push_back( pad );
+        }
 
-                return pads;
-            };
+        return pads;
+    };
 
     const VECTOR2I copperSize( pcbIUScale.mmToIU( 3.0 ), pcbIUScale.mmToIU( 3.0 ) );
     const VECTOR2I holeSize( pcbIUScale.mmToIU( 1.5 ), pcbIUScale.mmToIU( 1.5 ) );
 
-    auto checkHole =
-            [&]( PAD* aHole, const wxString& aNet )
-            {
-                BOOST_CHECK( aHole->GetAttribute() == PAD_ATTRIB::NPTH );
-                BOOST_CHECK( aHole->GetNumber().IsEmpty() );
-                BOOST_CHECK_EQUAL( aHole->GetNetname(), aNet );
-                BOOST_CHECK( aHole->GetDrillSize() == holeSize );
+    auto checkHole = [&]( PAD* aHole, const wxString& aNet )
+    {
+        BOOST_CHECK( aHole->GetAttribute() == PAD_ATTRIB::NPTH );
+        BOOST_CHECK( aHole->GetNumber().IsEmpty() );
+        BOOST_CHECK_EQUAL( aHole->GetNetname(), aNet );
+        BOOST_CHECK( aHole->GetDrillSize() == holeSize );
 
-                // No copper on the outer layers, and no zero-size layer anywhere
-                BOOST_CHECK( aHole->GetSize( F_Cu ) == holeSize );
-                BOOST_CHECK( aHole->GetSize( B_Cu ) == holeSize );
+        // No copper on the outer layers, and no zero-size layer anywhere
+        BOOST_CHECK( aHole->GetSize( F_Cu ) == holeSize );
+        BOOST_CHECK( aHole->GetSize( B_Cu ) == holeSize );
 
-                aHole->Padstack().ForEachUniqueLayer(
-                        [&]( PCB_LAYER_ID aLayer )
-                        {
-                            BOOST_CHECK( aHole->GetSize( aLayer ).x > 0 );
-                            BOOST_CHECK( aHole->GetSize( aLayer ).y > 0 );
-                        } );
+        aHole->Padstack().ForEachUniqueLayer(
+                [&]( PCB_LAYER_ID aLayer )
+                {
+                    BOOST_CHECK( aHole->GetSize( aLayer ).x > 0 );
+                    BOOST_CHECK( aHole->GetSize( aLayer ).y > 0 );
+                } );
 
-                BOOST_CHECK( !aHole->FlashLayer( F_Cu ) );
-                BOOST_CHECK( !aHole->FlashLayer( B_Cu ) );
-            };
+        BOOST_CHECK( !aHole->FlashLayer( F_Cu ) );
+        BOOST_CHECK( !aHole->FlashLayer( B_Cu ) );
+    };
 
-    auto checkCopper =
-            [&]( PAD* aCopper, PCB_LAYER_ID aLayer, PCB_LAYER_ID aMask, const wxString& aNet )
-            {
-                BOOST_CHECK( aCopper->GetAttribute() == PAD_ATTRIB::SMD );
-                BOOST_CHECK_EQUAL( aCopper->GetNumber(), wxT( "1" ) );
-                BOOST_CHECK_EQUAL( aCopper->GetNetname(), aNet );
-                BOOST_CHECK( aCopper->GetShape( aLayer ) == PAD_SHAPE::CIRCLE );
-                BOOST_CHECK( aCopper->GetSize( aLayer ) == copperSize );
-                BOOST_CHECK( aCopper->GetLayerSet() == LSET( { aLayer, aMask } ) );
-            };
+    auto checkCopper = [&]( PAD* aCopper, PCB_LAYER_ID aLayer, PCB_LAYER_ID aMask, const wxString& aNet )
+    {
+        BOOST_CHECK( aCopper->GetAttribute() == PAD_ATTRIB::SMD );
+        BOOST_CHECK_EQUAL( aCopper->GetNumber(), wxT( "1" ) );
+        BOOST_CHECK_EQUAL( aCopper->GetNetname(), aNet );
+        BOOST_CHECK( aCopper->GetShape( aLayer ) == PAD_SHAPE::CIRCLE );
+        BOOST_CHECK( aCopper->GetSize( aLayer ) == copperSize );
+        BOOST_CHECK( aCopper->GetLayerSet() == LSET( { aLayer, aMask } ) );
+    };
 
     // Copper on both sides: the hole and two numbered pads, joined as one pin
     FOOTPRINT* bothSides = footprintByRef( wxT( "R24" ) );
@@ -2165,8 +2127,8 @@ BOOST_AUTO_TEST_CASE( NpthPadCopperKeepsNumberAndNet )
  */
 BOOST_AUTO_TEST_CASE( DuplicatePadNumbersAreJumpers )
 {
-    std::string dataPath = KI_TEST::GetPcbnewTestDataDir()
-                           + "plugins/altium/duplicate_pad_numbers/duplicate_pad_numbers.PcbDoc";
+    std::string dataPath =
+            KI_TEST::GetPcbnewTestDataDir() + "plugins/altium/duplicate_pad_numbers/duplicate_pad_numbers.PcbDoc";
 
     std::unique_ptr<BOARD> board = m_altiumPlugin.LoadBoard( dataPath );
     BOOST_REQUIRE( board );
@@ -2177,9 +2139,9 @@ BOOST_AUTO_TEST_CASE( DuplicatePadNumbersAreJumpers )
         jumpers[footprint->GetReference()] = footprint->GetDuplicatePadNumbersAreJumpers();
 
     BOOST_REQUIRE_EQUAL( jumpers.size(), 3 );
-    BOOST_CHECK( jumpers[wxT( "R24" )] );   // two pads "1" on one net
-    BOOST_CHECK( !jumpers[wxT( "R23" )] );  // two pads "1" on different nets
-    BOOST_CHECK( jumpers[wxT( "R22" )] );   // two pads "1" on no net
+    BOOST_CHECK( jumpers[wxT( "R24" )] );  // two pads "1" on one net
+    BOOST_CHECK( !jumpers[wxT( "R23" )] ); // two pads "1" on different nets
+    BOOST_CHECK( jumpers[wxT( "R22" )] );  // two pads "1" on no net
 }
 
 
@@ -2190,8 +2152,7 @@ BOOST_AUTO_TEST_CASE( DuplicatePadNumbersAreJumpers )
  */
 BOOST_AUTO_TEST_CASE( RedundantTracksAreDropped )
 {
-    std::string dataPath = KI_TEST::GetPcbnewTestDataDir()
-                           + "plugins/altium/redundant_tracks/redundant_tracks.PcbDoc";
+    std::string dataPath = KI_TEST::GetPcbnewTestDataDir() + "plugins/altium/redundant_tracks/redundant_tracks.PcbDoc";
 
     std::unique_ptr<BOARD> board = m_altiumPlugin.LoadBoard( dataPath );
     BOOST_REQUIRE( board );
@@ -2280,8 +2241,7 @@ BOOST_AUTO_TEST_CASE( SubStepTracksAreDotsToo )
  */
 BOOST_AUTO_TEST_CASE( HatchWithoutGapIsSolid )
 {
-    std::string dataPath = KI_TEST::GetPcbnewTestDataDir()
-                           + "plugins/altium/hatch_gap_zero/hatch_gap_zero.PcbDoc";
+    std::string dataPath = KI_TEST::GetPcbnewTestDataDir() + "plugins/altium/hatch_gap_zero/hatch_gap_zero.PcbDoc";
 
     std::unique_ptr<BOARD> board = m_altiumPlugin.LoadBoard( dataPath );
     BOOST_REQUIRE( board );
@@ -2310,8 +2270,7 @@ BOOST_AUTO_TEST_CASE( HatchWithoutGapIsSolid )
  */
 BOOST_AUTO_TEST_CASE( OverlappingPoursFollowAltiumFill )
 {
-    std::string dataPath = KI_TEST::GetPcbnewTestDataDir()
-                           + "plugins/altium/zone_priorities/zone_priorities.PcbDoc";
+    std::string dataPath = KI_TEST::GetPcbnewTestDataDir() + "plugins/altium/zone_priorities/zone_priorities.PcbDoc";
 
     std::unique_ptr<BOARD> board = m_altiumPlugin.LoadBoard( dataPath );
     BOOST_REQUIRE( board );
@@ -2379,8 +2338,8 @@ BOOST_AUTO_TEST_CASE( InternalPlanesArePoured )
  */
 BOOST_AUTO_TEST_CASE( FootprintNameKeepsSlashes )
 {
-    std::string dataPath = KI_TEST::GetPcbnewTestDataDir()
-                           + "plugins/altium/footprint_name_slash/footprint_name_slash.PcbDoc";
+    std::string dataPath =
+            KI_TEST::GetPcbnewTestDataDir() + "plugins/altium/footprint_name_slash/footprint_name_slash.PcbDoc";
 
     std::unique_ptr<BOARD> board = m_altiumPlugin.LoadBoard( dataPath );
     BOOST_REQUIRE( board );
@@ -2394,8 +2353,7 @@ BOOST_AUTO_TEST_CASE( FootprintNameKeepsSlashes )
     BOOST_CHECK( std::any_of( names.begin(), names.end(),
                               []( const wxString& aName )
                               {
-                                  return aName.StartsWith( wxT( "SPDT" ) )
-                                         && aName.Contains( wxT( "TOGGLE" ) )
+                                  return aName.StartsWith( wxT( "SPDT" ) ) && aName.Contains( wxT( "TOGGLE" ) )
                                          && aName.EndsWith( wxT( "PCB" ) );
                               } ) );
     BOOST_CHECK( names.count( wxT( "SOT23" ) ) );
@@ -2409,8 +2367,7 @@ BOOST_AUTO_TEST_CASE( FootprintNameKeepsSlashes )
  */
 BOOST_AUTO_TEST_CASE( LinkedModelIsKept )
 {
-    std::string dataPath = KI_TEST::GetPcbnewTestDataDir()
-                           + "plugins/altium/linked_3d_model/linked_3d_model.PcbDoc";
+    std::string dataPath = KI_TEST::GetPcbnewTestDataDir() + "plugins/altium/linked_3d_model/linked_3d_model.PcbDoc";
 
     std::unique_ptr<BOARD> board = m_altiumPlugin.LoadBoard( dataPath );
     BOOST_REQUIRE( board );
@@ -2432,8 +2389,8 @@ BOOST_AUTO_TEST_CASE( LinkedModelIsKept )
  */
 BOOST_AUTO_TEST_CASE( DuplicateCourtyardIsDropped )
 {
-    std::string dataPath = KI_TEST::GetPcbnewTestDataDir()
-                           + "plugins/altium/duplicate_courtyard/duplicate_courtyard.PcbDoc";
+    std::string dataPath =
+            KI_TEST::GetPcbnewTestDataDir() + "plugins/altium/duplicate_courtyard/duplicate_courtyard.PcbDoc";
 
     std::unique_ptr<BOARD> board = m_altiumPlugin.LoadBoard( dataPath );
     BOOST_REQUIRE( board );
@@ -2490,7 +2447,7 @@ BOOST_AUTO_TEST_CASE( NetclassMergesIntoExistingClass )
 
     BOOST_REQUIRE_MESSAGE( !className.IsEmpty(), "Test file must define a net class" );
 
-    std::unique_ptr<BOARD> board = std::make_unique<BOARD>();
+    std::unique_ptr<BOARD>    board = std::make_unique<BOARD>();
     std::shared_ptr<NETCLASS> existing = std::make_shared<NETCLASS>( className, false );
     board->GetDesignSettings().m_NetSettings->SetNetclass( className, existing );
 

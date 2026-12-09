@@ -79,8 +79,7 @@
  *  handled by its destructor.
  */
 
-void SCH_EDIT_FRAME::SaveCopyInUndoList( SCH_SCREEN* aScreen, SCH_ITEM* aItem, UNDO_REDO aCommandType,
-                                         bool aAppend )
+void SCH_EDIT_FRAME::SaveCopyInUndoList( SCH_SCREEN* aScreen, SCH_ITEM* aItem, UNDO_REDO aCommandType, bool aAppend )
 {
     PICKED_ITEMS_LIST* commandToUndo = nullptr;
 
@@ -113,9 +112,7 @@ void SCH_EDIT_FRAME::SaveCopyInUndoList( SCH_SCREEN* aScreen, SCH_ITEM* aItem, U
         break;
 
     case UNDO_REDO::NEWITEM:
-    case UNDO_REDO::DELETED:
-        commandToUndo->PushItem( itemWrapper );
-        break;
+    case UNDO_REDO::DELETED: commandToUndo->PushItem( itemWrapper ); break;
 
     default:
         wxFAIL_MSG( wxString::Format( wxT( "SaveCopyInUndoList() error (unknown code %X)" ), aCommandType ) );
@@ -137,8 +134,7 @@ void SCH_EDIT_FRAME::SaveCopyInUndoList( SCH_SCREEN* aScreen, SCH_ITEM* aItem, U
 }
 
 
-void SCH_EDIT_FRAME::SaveCopyInUndoList( const PICKED_ITEMS_LIST& aItemsList, UNDO_REDO aTypeCommand,
-                                         bool aAppend )
+void SCH_EDIT_FRAME::SaveCopyInUndoList( const PICKED_ITEMS_LIST& aItemsList, UNDO_REDO aTypeCommand, bool aAppend )
 {
     PICKED_ITEMS_LIST* commandToUndo = nullptr;
 
@@ -180,7 +176,7 @@ void SCH_EDIT_FRAME::SaveCopyInUndoList( const PICKED_ITEMS_LIST& aItemsList, UN
     {
         // Unless we are appending, in which case, get the picker items
         for( unsigned ii = 0; ii < aItemsList.GetCount(); ii++ )
-            commandToUndo->PushItem( aItemsList.GetItemWrapper( ii) );
+            commandToUndo->PushItem( aItemsList.GetItemWrapper( ii ) );
     }
 
     // Verify list, and creates data if needed
@@ -218,12 +214,9 @@ void SCH_EDIT_FRAME::SaveCopyInUndoList( const PICKED_ITEMS_LIST& aItemsList, UN
         case UNDO_REDO::DELETED:
         case UNDO_REDO::PAGESETTINGS:
         case UNDO_REDO::REPEAT_ITEM:
-        case UNDO_REDO::VARIANTS:
-            break;
+        case UNDO_REDO::VARIANTS: break;
 
-        default:
-            wxFAIL_MSG( wxString::Format( wxT( "Unknown undo/redo command %d" ), command ) );
-            break;
+        default: wxFAIL_MSG( wxString::Format( wxT( "Unknown undo/redo command %d" ), command ) ); break;
         }
     }
 
@@ -235,7 +228,7 @@ void SCH_EDIT_FRAME::SaveCopyInUndoList( const PICKED_ITEMS_LIST& aItemsList, UN
         /* Clear redo list, because after new save there is no redo to do */
         ClearUndoORRedoList( REDO_LIST );
     }
-    else    // Should not occur
+    else // Should not occur
     {
         delete commandToUndo;
     }
@@ -254,7 +247,7 @@ void SCH_EDIT_FRAME::PutDataInPreviousState( PICKED_ITEMS_LIST* aList )
     bool                   refreshHierarchy = false;
     bool                   refSuffixChanged = false;
     SCH_CLEANUP_FLAGS      connectivityCleanUp = NO_CLEANUP;
-    SCH_SHEET_LIST         sheets= m_schematic->Hierarchy();
+    SCH_SHEET_LIST         sheets = m_schematic->Hierarchy();
     bool                   clearedRepeatItems = false;
 
     // Undo in the reverse order of list creation: (this can allow stacked changes like the
@@ -272,44 +265,43 @@ void SCH_EDIT_FRAME::PutDataInPreviousState( PICKED_ITEMS_LIST* aList )
         eda_item->ClearTempFlags();
 
         // Set connectable object connectivity status.
-        auto propagateConnectivityDamage =
-                [&]( SCH_ITEM* schItem, bool fullSheetUpdate = true )
+        auto propagateConnectivityDamage = [&]( SCH_ITEM* schItem, bool fullSheetUpdate = true )
+        {
+            if( schItem->IsConnectable() )
+            {
+                schItem->SetConnectivityDirty();
+
+                if( schItem->Type() == SCH_SYMBOL_T )
                 {
-                    if( schItem->IsConnectable() )
-                    {
-                        schItem->SetConnectivityDirty();
+                    SCH_SYMBOL* symbol = static_cast<SCH_SYMBOL*>( schItem );
 
-                        if( schItem->Type() == SCH_SYMBOL_T )
-                        {
-                            SCH_SYMBOL* symbol = static_cast<SCH_SYMBOL*>( schItem );
+                    for( SCH_PIN* pin : symbol->GetPins( &undoSheet ) )
+                        pin->SetConnectivityDirty();
+                }
+                else if( schItem->Type() == SCH_SHEET_T )
+                {
+                    SCH_SHEET* sheet = static_cast<SCH_SHEET*>( schItem );
 
-                            for( SCH_PIN* pin : symbol->GetPins( &undoSheet ) )
-                                pin->SetConnectivityDirty();
-                        }
-                        else if( schItem->Type() == SCH_SHEET_T )
-                        {
-                            SCH_SHEET* sheet = static_cast<SCH_SHEET*>( schItem );
+                    for( SCH_SHEET_PIN* pin : sheet->GetPins() )
+                        pin->SetConnectivityDirty();
+                }
 
-                            for( SCH_SHEET_PIN* pin : sheet->GetPins() )
-                                pin->SetConnectivityDirty();
-                        }
+                if( !ADVANCED_CFG::GetCfg().m_ConnectivityEngine )
+                    m_highlightedConnChanged = true;
+                dirtyConnectivity = true;
 
-                        if( !ADVANCED_CFG::GetCfg().m_ConnectivityEngine )
-                            m_highlightedConnChanged = true;
-                        dirtyConnectivity = true;
+                // Do a local clean up if there are any connectable objects in the commit
+                if( connectivityCleanUp == NO_CLEANUP )
+                    connectivityCleanUp = LOCAL_CLEANUP;
 
-                        // Do a local clean up if there are any connectable objects in the commit
-                        if( connectivityCleanUp == NO_CLEANUP )
-                            connectivityCleanUp = LOCAL_CLEANUP;
-
-                        if( schItem->Type() == SCH_SHEET_T && fullSheetUpdate )
-                            connectivityCleanUp = GLOBAL_CLEANUP;
-                    }
-                    else if( schItem->Type() == SCH_RULE_AREA_T )
-                    {
-                        dirtyConnectivity = true;
-                    }
-                };
+                if( schItem->Type() == SCH_SHEET_T && fullSheetUpdate )
+                    connectivityCleanUp = GLOBAL_CLEANUP;
+            }
+            else if( schItem->Type() == SCH_RULE_AREA_T )
+            {
+                dirtyConnectivity = true;
+            }
+        };
 
         SCH_ITEM* schItem = dynamic_cast<SCH_ITEM*>( eda_item );
 
@@ -411,7 +403,7 @@ void SCH_EDIT_FRAME::PutDataInPreviousState( PICKED_ITEMS_LIST* aList )
             {
                 const auto* originalSheet = static_cast<const SCH_SHEET*>( schItem );
                 const auto* modifiedSheet = static_cast<const SCH_SHEET*>( itemCopy );
-                const bool hierarchyChanged = originalSheet->HasHierarchyChanges( *modifiedSheet );
+                const bool  hierarchyChanged = originalSheet->HasHierarchyChanges( *modifiedSheet );
                 rebuildHierarchyNavigator |= hierarchyChanged;
                 refreshHierarchy |= hierarchyChanged;
 
@@ -423,10 +415,8 @@ void SCH_EDIT_FRAME::PutDataInPreviousState( PICKED_ITEMS_LIST* aList )
                 }
 
                 // Local undo cleanup only visits the displayed screen
-                fullSheetUpdate = !ADVANCED_CFG::GetCfg().m_ConnectivityEngine
-                                      || screen != GetScreen()
-                                      || hierarchyChanged
-                                      || originalSheet->HasPinIdentityChanges( *modifiedSheet );
+                fullSheetUpdate = !ADVANCED_CFG::GetCfg().m_ConnectivityEngine || screen != GetScreen()
+                                  || hierarchyChanged || originalSheet->HasPinIdentityChanges( *modifiedSheet );
             }
 
             if( schItem->HasConnectivityChanges( itemCopy, &undoSheet ) )
@@ -449,7 +439,7 @@ void SCH_EDIT_FRAME::PutDataInPreviousState( PICKED_ITEMS_LIST* aList )
 
                 // Special cases for items which have instance data
                 if( schItem->GetParent() && schItem->GetParent()->Type() == SCH_SYMBOL_T
-                  && schItem->Type() == SCH_FIELD_T )
+                    && schItem->Type() == SCH_FIELD_T )
                 {
                     SCH_FIELD*  field = static_cast<SCH_FIELD*>( schItem );
                     SCH_SYMBOL* symbol = static_cast<SCH_SYMBOL*>( schItem->GetParent() );
@@ -469,9 +459,7 @@ void SCH_EDIT_FRAME::PutDataInPreviousState( PICKED_ITEMS_LIST* aList )
 
                 break;
 
-            default:
-                wxFAIL_MSG( wxString::Format( wxT( "Unknown undo/redo command %d" ), status ) );
-                break;
+            default: wxFAIL_MSG( wxString::Format( wxT( "Unknown undo/redo command %d" ), status ) ); break;
             }
 
             if( schItem->Type() == SCH_SYMBOL_T )
@@ -599,10 +587,11 @@ void SCH_EDIT_FRAME::RollbackSchematicFromUndo()
     if( undo )
     {
         PutDataInPreviousState( undo );
-        undo->ClearListAndDeleteItems( []( EDA_ITEM* aItem )
-                                       {
-                                           delete aItem;
-                                       } );
+        undo->ClearListAndDeleteItems(
+                []( EDA_ITEM* aItem )
+                {
+                    delete aItem;
+                } );
 
         delete undo;
 
@@ -634,11 +623,12 @@ void SCH_EDIT_FRAME::ClearUndoORRedoList( UNDO_REDO_LIST whichList, int aItemCou
             PICKED_ITEMS_LIST* curr_cmd = list.m_CommandsList[0];
             list.m_CommandsList.erase( list.m_CommandsList.begin() );
 
-            curr_cmd->ClearListAndDeleteItems( []( EDA_ITEM* aItem )
-                                               {
-                                                   delete aItem;
-                                               } );
-            delete curr_cmd;    // Delete command
+            curr_cmd->ClearListAndDeleteItems(
+                    []( EDA_ITEM* aItem )
+                    {
+                        delete aItem;
+                    } );
+            delete curr_cmd; // Delete command
         }
     }
 }

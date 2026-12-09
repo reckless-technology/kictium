@@ -51,13 +51,7 @@
 #include <wx/msgdlg.h>
 
 
-std::set<int> g_excludedLayers =
-        {
-            LAYER_NOTES_BACKGROUND,
-            LAYER_DANGLING,
-            LAYER_NET_COLOR_HIGHLIGHT,
-            LAYER_GROUP
-        };
+std::set<int> g_excludedLayers = { LAYER_NOTES_BACKGROUND, LAYER_DANGLING, LAYER_NET_COLOR_HIGHLIGHT, LAYER_GROUP };
 
 
 PANEL_EESCHEMA_COLOR_SETTINGS::PANEL_EESCHEMA_COLOR_SETTINGS( wxWindow* aParent ) :
@@ -144,15 +138,14 @@ bool PANEL_EESCHEMA_COLOR_SETTINGS::validateSave( bool aQuiet [[maybe_unused]] )
 
     for( SCH_LAYER_ID layer = SCH_LAYER_ID_START; layer < SCH_LAYER_ID_END; ++layer )
     {
-        if( bgcolor == m_currentSettings->GetColor( layer )
-            && layer != LAYER_SCHEMATIC_BACKGROUND && layer != LAYER_SHEET_BACKGROUND )
+        if( bgcolor == m_currentSettings->GetColor( layer ) && layer != LAYER_SCHEMATIC_BACKGROUND
+            && layer != LAYER_SHEET_BACKGROUND )
         {
             wxString msg = _( "Some items have the same color as the background\n"
                               "and they will not be seen on the screen.  Are you\n"
                               "sure you want to use these colors?" );
 
-            if( wxMessageBox( msg, _( "Warning" ), wxYES_NO | wxICON_QUESTION,
-                              wxGetTopLevelParent( this ) ) == wxNO )
+            if( wxMessageBox( msg, _( "Warning" ), wxYES_NO | wxICON_QUESTION, wxGetTopLevelParent( this ) ) == wxNO )
                 return false;
 
             break;
@@ -163,7 +156,7 @@ bool PANEL_EESCHEMA_COLOR_SETTINGS::validateSave( bool aQuiet [[maybe_unused]] )
 }
 
 
-bool PANEL_EESCHEMA_COLOR_SETTINGS::saveCurrentTheme( bool aValidate)
+bool PANEL_EESCHEMA_COLOR_SETTINGS::saveCurrentTheme( bool aValidate )
 {
     for( int layer : m_validLayers )
     {
@@ -171,8 +164,7 @@ bool PANEL_EESCHEMA_COLOR_SETTINGS::saveCurrentTheme( bool aValidate)
 
         // Do not allow non-background layers to be completely white.
         // This ensures the BW printing recognizes that the colors should be printed black.
-        if( color == COLOR4D::WHITE && layer != LAYER_SCHEMATIC_BACKGROUND
-                && layer != LAYER_SHEET_BACKGROUND )
+        if( color == COLOR4D::WHITE && layer != LAYER_SCHEMATIC_BACKGROUND && layer != LAYER_SHEET_BACKGROUND )
         {
             color.Darken( 0.01 );
         }
@@ -214,12 +206,12 @@ void PANEL_EESCHEMA_COLOR_SETTINGS::createSwatches()
 
     // Give a minimal width to m_colorsListWindow, in order to always having
     // a full row shown
-    int min_width = m_colorsGridSizer->GetMinSize().x;
-    const int margin = 20;  // A margin around the sizer
+    int       min_width = m_colorsGridSizer->GetMinSize().x;
+    const int margin = 20; // A margin around the sizer
     m_colorsListWindow->SetMinSize( wxSize( min_width + margin, -1 ) );
 
-    m_preview = new SCH_PREVIEW_PANEL( m_panel1, wxID_ANY, wxDefaultPosition, wxSize( -1, -1 ),
-                                       m_galDisplayOptions, m_galType );
+    m_preview = new SCH_PREVIEW_PANEL( m_panel1, wxID_ANY, wxDefaultPosition, wxSize( -1, -1 ), m_galDisplayOptions,
+                                       m_galType );
     m_preview->SetStealsFocus( false );
     m_preview->ShowScrollbars( wxSHOW_SB_NEVER, wxSHOW_SB_NEVER );
     m_preview->GetGAL()->SetAxesEnabled( false );
@@ -251,7 +243,7 @@ void PANEL_EESCHEMA_COLOR_SETTINGS::createPreviewItems()
 
     std::vector<DANGLING_END_ITEM> endPointsByType;
 
-    m_page       = new PAGE_INFO( PAGE_SIZE_TYPE::User );
+    m_page = new PAGE_INFO( PAGE_SIZE_TYPE::User );
     m_titleBlock = new TITLE_BLOCK;
     m_titleBlock->SetTitle( _( "Color Preview" ) );
     m_titleBlock->SetDate( wxDateTime::Now().FormatDate() );
@@ -267,27 +259,20 @@ void PANEL_EESCHEMA_COLOR_SETTINGS::createPreviewItems()
     // TODO: It would be nice to parse a schematic file here.
 
     auto addItem = [&]( EDA_ITEM* aItem )
-                   {
-                       view->Add( aItem );
-                       m_previewItems.push_back( aItem );
-                   };
+    {
+        view->Add( aItem );
+        m_previewItems.push_back( aItem );
+    };
 
     std::vector<std::pair<SCH_LAYER_ID, std::pair<VECTOR2I, VECTOR2I>>> lines = {
-                { LAYER_WIRE,  { { 1950, 1500 }, { 2325, 1500 } } },
-                { LAYER_WIRE,  { { 1950, 2600 }, { 2350, 2600 } } },
-                { LAYER_WIRE,  { { 2150, 1700 }, { 2325, 1700 } } },
-                { LAYER_WIRE,  { { 2150, 2000 }, { 2150, 1700 } } },
-                { LAYER_WIRE,  { { 2925, 1600 }, { 3075, 1600 } } },
-                { LAYER_WIRE,  { { 3075, 1600 }, { 3075, 2000 } } },
-                { LAYER_WIRE,  { { 3075, 1600 }, { 3250, 1600 } } },
-                { LAYER_WIRE,  { { 3075, 2000 }, { 2150, 2000 } } },
-                { LAYER_BUS,   { { 1750, 1300 }, { 1850, 1300 } } },
-                { LAYER_BUS,   { { 1850, 2500 }, { 1850, 1300 } } },
-                { LAYER_NOTES, { { 2350, 2125 }, { 2350, 2300 } } },
-                { LAYER_NOTES, { { 2350, 2125 }, { 2950, 2125 } } },
-                { LAYER_NOTES, { { 2950, 2125 }, { 2950, 2300 } } },
-                { LAYER_NOTES, { { 2950, 2300 }, { 2350, 2300 } } }
-            };
+        { LAYER_WIRE, { { 1950, 1500 }, { 2325, 1500 } } },  { LAYER_WIRE, { { 1950, 2600 }, { 2350, 2600 } } },
+        { LAYER_WIRE, { { 2150, 1700 }, { 2325, 1700 } } },  { LAYER_WIRE, { { 2150, 2000 }, { 2150, 1700 } } },
+        { LAYER_WIRE, { { 2925, 1600 }, { 3075, 1600 } } },  { LAYER_WIRE, { { 3075, 1600 }, { 3075, 2000 } } },
+        { LAYER_WIRE, { { 3075, 1600 }, { 3250, 1600 } } },  { LAYER_WIRE, { { 3075, 2000 }, { 2150, 2000 } } },
+        { LAYER_BUS, { { 1750, 1300 }, { 1850, 1300 } } },   { LAYER_BUS, { { 1850, 2500 }, { 1850, 1300 } } },
+        { LAYER_NOTES, { { 2350, 2125 }, { 2350, 2300 } } }, { LAYER_NOTES, { { 2350, 2125 }, { 2950, 2125 } } },
+        { LAYER_NOTES, { { 2950, 2125 }, { 2950, 2300 } } }, { LAYER_NOTES, { { 2950, 2300 }, { 2350, 2300 } } }
+    };
 
     for( const std::pair<SCH_LAYER_ID, std::pair<VECTOR2I, VECTOR2I>>& line : lines )
     {
@@ -302,15 +287,14 @@ void PANEL_EESCHEMA_COLOR_SETTINGS::createPreviewItems()
 
             if( line.first == LAYER_BUS )
                 stroke.SetWidth( schIUScale.MilsToIU( 12 ) );
-
         }
 
         wire->SetStroke( stroke );
 
-        wire->SetStartPoint( VECTOR2I( schIUScale.MilsToIU( line.second.first.x ),
-                                       schIUScale.MilsToIU( line.second.first.y ) ) );
-        wire->SetEndPoint( VECTOR2I( schIUScale.MilsToIU( line.second.second.x ),
-                                     schIUScale.MilsToIU( line.second.second.y ) ) );
+        wire->SetStartPoint(
+                VECTOR2I( schIUScale.MilsToIU( line.second.first.x ), schIUScale.MilsToIU( line.second.first.y ) ) );
+        wire->SetEndPoint(
+                VECTOR2I( schIUScale.MilsToIU( line.second.second.x ), schIUScale.MilsToIU( line.second.second.y ) ) );
         addItem( wire );
     }
 
@@ -357,15 +341,14 @@ void PANEL_EESCHEMA_COLOR_SETTINGS::createPreviewItems()
     t2->SetSelected();
 
     {
-        auto mapLibItemPosition =
-                []( const VECTOR2I& aLibPosition ) -> VECTOR2I
-                {
-                    // Currently, the mapping is a no-op.
-                    return VECTOR2I( aLibPosition.x, aLibPosition.y );
-                };
+        auto mapLibItemPosition = []( const VECTOR2I& aLibPosition ) -> VECTOR2I
+        {
+            // Currently, the mapping is a no-op.
+            return VECTOR2I( aLibPosition.x, aLibPosition.y );
+        };
 
         LIB_SYMBOL* symbol = new LIB_SYMBOL( wxEmptyString );
-        VECTOR2I p( 2625, 1600 );
+        VECTOR2I    p( 2625, 1600 );
 
         SCH_FIELD& ref = symbol->GetReferenceField();
 
@@ -496,7 +479,7 @@ void PANEL_EESCHEMA_COLOR_SETTINGS::updatePreview()
         return;
 
     KIGFX::VIEW* view = m_preview->GetView();
-    auto settings = static_cast<SCH_RENDER_SETTINGS*>( view->GetPainter()->GetSettings() );
+    auto         settings = static_cast<SCH_RENDER_SETTINGS*>( view->GetPainter()->GetSettings() );
     settings->LoadColors( m_currentSettings );
 
     m_preview->GetGAL()->SetClearColor( settings->GetBackgroundColor() );
@@ -516,10 +499,8 @@ void PANEL_EESCHEMA_COLOR_SETTINGS::zoomFitPreview()
         view->SetScale( 1.0 );
         VECTOR2D screenSize = view->ToWorld( ToVECTOR2D( m_preview->GetClientSize() ), false );
 
-        VECTOR2I psize( m_page->GetWidthIU( schIUScale.IU_PER_MILS ),
-                        m_page->GetHeightIU( schIUScale.IU_PER_MILS ) );
-        double scale = view->GetScale() / std::max( fabs( psize.x / screenSize.x ),
-                                                    fabs( psize.y / screenSize.y ) );
+        VECTOR2I psize( m_page->GetWidthIU( schIUScale.IU_PER_MILS ), m_page->GetHeightIU( schIUScale.IU_PER_MILS ) );
+        double   scale = view->GetScale() / std::max( fabs( psize.x / screenSize.x ), fabs( psize.y / screenSize.y ) );
 
         view->SetScale( scale * m_galDisplayOptions.m_scaleFactor * 0.8 /* margin */ );
         view->SetCenter( m_drawingSheet->ViewBBox().Centre() );
@@ -541,16 +522,16 @@ void PANEL_EESCHEMA_COLOR_SETTINGS::updateAllowedSwatches()
     // the user doesn't get seduced into thinking they'll have some effect.
 
     if( m_labels.count( LAYER_SHEET ) )
-        m_labels[ LAYER_SHEET ]->Show( m_currentSettings->GetOverrideSchItemColors() );
+        m_labels[LAYER_SHEET]->Show( m_currentSettings->GetOverrideSchItemColors() );
 
     if( m_swatches.count( LAYER_SHEET ) )
-        m_swatches[ LAYER_SHEET ]->Show( m_currentSettings->GetOverrideSchItemColors() );
+        m_swatches[LAYER_SHEET]->Show( m_currentSettings->GetOverrideSchItemColors() );
 
     if( m_labels.count( LAYER_SHEET_BACKGROUND ) )
-        m_labels[ LAYER_SHEET_BACKGROUND ]->Show( m_currentSettings->GetOverrideSchItemColors() );
+        m_labels[LAYER_SHEET_BACKGROUND]->Show( m_currentSettings->GetOverrideSchItemColors() );
 
     if( m_swatches.count( LAYER_SHEET_BACKGROUND ) )
-        m_swatches[ LAYER_SHEET_BACKGROUND ]->Show( m_currentSettings->GetOverrideSchItemColors() );
+        m_swatches[LAYER_SHEET_BACKGROUND]->Show( m_currentSettings->GetOverrideSchItemColors() );
 
     m_colorsGridSizer->Layout();
     m_colorsListWindow->Layout();

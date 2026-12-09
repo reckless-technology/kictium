@@ -33,10 +33,10 @@ enum class InitResult
 
 struct RemoteConfig
 {
-    wxString url;
-    wxString username;
-    wxString password;
-    wxString sshKey;
+    wxString                    url;
+    wxString                    username;
+    wxString                    password;
+    wxString                    sshKey;
     KIGIT_COMMON::GIT_CONN_TYPE connType;
 };
 

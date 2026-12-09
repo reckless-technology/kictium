@@ -23,7 +23,7 @@
 #include <wx/regex.h>
 
 #include <build_version.h>
-#include <common.h>     // For ExpandEnvVarSubstitutions
+#include <common.h> // For ExpandEnvVarSubstitutions
 #include <dialogs/dialog_plugin_options.h>
 #include <project.h>
 #include <panel_sym_lib_table.h>
@@ -66,12 +66,12 @@
  */
 struct SUPPORTED_FILE_TYPE
 {
-    wxString m_Description;            ///< Description shown in the file picker dialog.
-    wxString m_FileFilter;             ///< Filter used for file pickers if m_IsFile is true.
+    wxString m_Description; ///< Description shown in the file picker dialog.
+    wxString m_FileFilter;  ///< Filter used for file pickers if m_IsFile is true.
 
     /// In case of folders it stands for extensions of files stored inside.
-    wxString m_FolderSearchExtension;
-    bool     m_IsFile;                 ///< Whether the library is a folder or a file.
+    wxString               m_FolderSearchExtension;
+    bool                   m_IsFile; ///< Whether the library is a folder or a file.
     SCH_IO_MGR::SCH_FILE_T m_Plugin;
 };
 
@@ -97,7 +97,7 @@ public:
     {
     }
 
-    void SetValue( int aRow, int aCol, const wxString &aValue ) override
+    void SetValue( int aRow, int aCol, const wxString& aValue ) override
     {
         wxCHECK( aRow < (int) size(), /* void */ );
 
@@ -106,8 +106,8 @@ public:
         // If setting a filepath, attempt to auto-detect the format
         if( aCol == COL_URI )
         {
-            LIBRARY_TABLE_ROW& row = at( static_cast<size_t>( aRow ) );
-            wxString uri = LIBRARY_MANAGER::ExpandURI( row.URI(), Pgm().GetSettingsManager().Prj() );
+            LIBRARY_TABLE_ROW&     row = at( static_cast<size_t>( aRow ) );
+            wxString               uri = LIBRARY_MANAGER::ExpandURI( row.URI(), Pgm().GetSettingsManager().Prj() );
             SCH_IO_MGR::SCH_FILE_T pluginType = SCH_IO_MGR::GuessPluginTypeFromLibPath( uri );
 
             if( pluginType != SCH_IO_MGR::SCH_FILE_UNKNOWN )
@@ -161,10 +161,7 @@ public:
         SetTooltipEnable( COL_STATUS );
     }
 
-    static bool SupportsVisibilityColumn()
-    {
-        return true;
-    }
+    static bool SupportsVisibilityColumn() { return true; }
 
 protected:
     void optionsEditor( int aRow ) override
@@ -198,9 +195,9 @@ protected:
 
     void openTable( const LIBRARY_TABLE_ROW& aRow ) override
     {
-        wxFileName fn( LIBRARY_MANAGER::ExpandURI( aRow.URI(), Pgm().GetSettingsManager().Prj() ) );
-        std::shared_ptr<LIBRARY_TABLE> child = std::make_shared<LIBRARY_TABLE>( fn, LIBRARY_TABLE_SCOPE::GLOBAL,
-                                                                                LIBRARY_TABLE_TYPE::SYMBOL );
+        wxFileName                     fn( LIBRARY_MANAGER::ExpandURI( aRow.URI(), Pgm().GetSettingsManager().Prj() ) );
+        std::shared_ptr<LIBRARY_TABLE> child =
+                std::make_shared<LIBRARY_TABLE>( fn, LIBRARY_TABLE_SCOPE::GLOBAL, LIBRARY_TABLE_TYPE::SYMBOL );
 
         if( !child->IsOk() )
         {
@@ -214,15 +211,9 @@ protected:
         }
     }
 
-    wxString getTablePreamble() override
-    {
-        return wxT( "(sym_lib_table" );
-    }
+    wxString getTablePreamble() override { return wxT( "(sym_lib_table" ); }
 
-    bool supportsVisibilityColumn() override
-    {
-        return SYMBOL_GRID_TRICKS::SupportsVisibilityColumn();
-    }
+    bool supportsVisibilityColumn() override { return SYMBOL_GRID_TRICKS::SupportsVisibilityColumn(); }
 
 protected:
     PANEL_SYM_LIB_TABLE* m_panel;
@@ -310,19 +301,18 @@ void PANEL_SYM_LIB_TABLE::AddTable( LIBRARY_TABLE* table, const wxString& aTitle
 
     // add Cut, Copy, and Paste to wxGrids
     grid->PushEventHandler( new SYMBOL_GRID_TRICKS( this, grid,
-            [this]( wxCommandEvent& event )
-            {
-                appendRowHandler( event );
-            } ) );
+                                                    [this]( wxCommandEvent& event )
+                                                    {
+                                                        appendRowHandler( event );
+                                                    } ) );
 
-    auto autoSizeCol =
-            [&]( int aCol )
-            {
-                int prevWidth = grid->GetColSize( aCol );
+    auto autoSizeCol = [&]( int aCol )
+    {
+        int prevWidth = grid->GetColSize( aCol );
 
-                grid->AutoSizeColumn( aCol, false );
-                grid->SetColSize( aCol, std::max( prevWidth, grid->GetColSize( aCol ) ) );
-            };
+        grid->AutoSizeColumn( aCol, false );
+        grid->SetColSize( aCol, std::max( prevWidth, grid->GetColSize( aCol ) ) );
+    };
 
     // all but COL_OPTIONS, which is edited with Option Editor anyways.
     autoSizeCol( COL_NICKNAME );
@@ -366,13 +356,13 @@ PANEL_SYM_LIB_TABLE::PANEL_SYM_LIB_TABLE( DIALOG_EDIT_LIBRARY_TABLES* aParent, P
 
     Pgm().GetLibraryManager().ReloadChangedTables( LIBRARY_TABLE_TYPE::SYMBOL );
 
-    std::optional<LIBRARY_TABLE*> table = Pgm().GetLibraryManager().Table( LIBRARY_TABLE_TYPE::SYMBOL,
-                                                                           LIBRARY_TABLE_SCOPE::GLOBAL );
+    std::optional<LIBRARY_TABLE*> table =
+            Pgm().GetLibraryManager().Table( LIBRARY_TABLE_TYPE::SYMBOL, LIBRARY_TABLE_SCOPE::GLOBAL );
     if( table.has_value() )
         AddTable( table.value(), _( "Global Libraries" ), false /* closable */ );
 
-    std::optional<LIBRARY_TABLE*> projectTable = Pgm().GetLibraryManager().Table( LIBRARY_TABLE_TYPE::SYMBOL,
-                                                                                  LIBRARY_TABLE_SCOPE::PROJECT );
+    std::optional<LIBRARY_TABLE*> projectTable =
+            Pgm().GetLibraryManager().Table( LIBRARY_TABLE_TYPE::SYMBOL, LIBRARY_TABLE_SCOPE::PROJECT );
 
     if( projectTable.has_value() )
         AddTable( projectTable.value(), _( "Project Specific Libraries" ), false /* closable */ );
@@ -402,21 +392,20 @@ PANEL_SYM_LIB_TABLE::PANEL_SYM_LIB_TABLE( DIALOG_EDIT_LIBRARY_TABLES* aParent, P
     // Populate the browse library options
     wxMenu* browseMenu = m_browseButton->GetSplitButtonMenu();
 
-    auto joinExtensions =
-            []( const std::vector<std::string>& aExts ) -> wxString
-            {
-                wxString result;
+    auto joinExtensions = []( const std::vector<std::string>& aExts ) -> wxString
+    {
+        wxString result;
 
-                for( const std::string& ext : aExts )
-                {
-                    if( !result.IsEmpty() )
-                        result << wxT( ", " );
+        for( const std::string& ext : aExts )
+        {
+            if( !result.IsEmpty() )
+                result << wxT( ", " );
 
-                    result << wxT( "." ) << ext;
-                }
+            result << wxT( "." ) << ext;
+        }
 
-                return result;
-            };
+        return result;
+    };
 
     for( auto& [type, desc] : m_supportedSymFiles )
     {
@@ -464,10 +453,10 @@ PANEL_SYM_LIB_TABLE::~PANEL_SYM_LIB_TABLE()
         browseMenu->Unbind( wxEVT_COMMAND_MENU_SELECTED, &PANEL_SYM_LIB_TABLE::browseLibrariesHandler, this,
                             type + FIRST_MENU_ID );
 
-    browseMenu->Unbind( wxEVT_COMMAND_MENU_SELECTED, &PANEL_SYM_LIB_TABLE::browseLibrariesHandler,
-                        this, ID_PANEL_SYM_LIB_KICAD_FOLDER );
-    browseMenu->Unbind( wxEVT_COMMAND_MENU_SELECTED, &PANEL_SYM_LIB_TABLE::newDatabaseLibraryHandler,
-                        this, ID_PANEL_SYM_LIB_NEW_DATABASE );
+    browseMenu->Unbind( wxEVT_COMMAND_MENU_SELECTED, &PANEL_SYM_LIB_TABLE::browseLibrariesHandler, this,
+                        ID_PANEL_SYM_LIB_KICAD_FOLDER );
+    browseMenu->Unbind( wxEVT_COMMAND_MENU_SELECTED, &PANEL_SYM_LIB_TABLE::newDatabaseLibraryHandler, this,
+                        ID_PANEL_SYM_LIB_NEW_DATABASE );
     m_browseButton->Unbind( wxEVT_BUTTON, &PANEL_SYM_LIB_TABLE::browseLibrariesHandler, this );
 
     // Delete the GRID_TRICKS.
@@ -520,20 +509,20 @@ bool PANEL_SYM_LIB_TABLE::TransferDataToWindow()
 
 bool PANEL_SYM_LIB_TABLE::verifyTables()
 {
-    for( int page = 0 ; page < (int) m_notebook->GetPageCount(); ++page )
+    for( int page = 0; page < (int) m_notebook->GetPageCount(); ++page )
     {
         WX_GRID* grid = get_grid( page );
 
         if( !SYMBOL_GRID_TRICKS::VerifyTable( grid, SYMBOL_GRID_TRICKS::SupportsVisibilityColumn(),
-                [&]( int aRow, int aCol )
-                {
-                    // show the tabbed panel holding the grid we have flunked:
-                    if( m_notebook->GetSelection() != page )
-                        m_notebook->SetSelection( page );
+                                              [&]( int aRow, int aCol )
+                                              {
+                                                  // show the tabbed panel holding the grid we have flunked:
+                                                  if( m_notebook->GetSelection() != page )
+                                                      m_notebook->SetSelection( page );
 
-                    grid->MakeCellVisible( aRow, 0 );
-                    grid->SetGridCursor( aRow, aCol );
-                } ) )
+                                                  grid->MakeCellVisible( aRow, 0 );
+                                                  grid->SetGridCursor( aRow, aCol );
+                                              } ) )
         {
             return false;
         }
@@ -580,9 +569,9 @@ void PANEL_SYM_LIB_TABLE::browseLibrariesHandler( wxCommandEvent& event )
     else
         lastDir = &m_lastProjectLibDir;
 
-    wxString       title = wxString::Format( _( "Select %s Library" ), SCH_IO_MGR::ShowType( fileType ) );
-    wxWindow*      topLevelParent = wxGetTopLevelParent( this );
-    wxArrayString  files;
+    wxString      title = wxString::Format( _( "Select %s Library" ), SCH_IO_MGR::ShowType( fileType ) );
+    wxWindow*     topLevelParent = wxGetTopLevelParent( this );
+    wxArrayString files;
 
     if( selectingFolder )
     {
@@ -621,25 +610,24 @@ void PANEL_SYM_LIB_TABLE::browseLibrariesHandler( wxCommandEvent& event )
     }
 
     bool     addDuplicates = false;
-    bool     applyToAll    = false;
-    wxString warning       = _( "Warning: Duplicate Nicknames" );
-    wxString msg           = _( "An item nicknamed '%s' already exists." );
-    wxString detailedMsg   = _( "One of the nicknames will need to be changed." );
+    bool     applyToAll = false;
+    wxString warning = _( "Warning: Duplicate Nicknames" );
+    wxString msg = _( "An item nicknamed '%s' already exists." );
+    wxString detailedMsg = _( "One of the nicknames will need to be changed." );
 
     for( const wxString& filePath : files )
     {
         wxFileName fn( filePath );
         wxString   nickname = LIB_ID::FixIllegalChars( fn.GetName(), true );
-        bool       doAdd    = true;
+        bool       doAdd = true;
 
         if( cur_model()->ContainsNickname( nickname ) )
         {
             if( !applyToAll )
             {
-                addDuplicates = OKOrCancelDialog( topLevelParent, warning,
-                                                  wxString::Format( msg, nickname ), detailedMsg,
-                                                  _( "Skip" ), _( "Add Anyway" ),
-                                                  &applyToAll ) == wxID_CANCEL;
+                addDuplicates = OKOrCancelDialog( topLevelParent, warning, wxString::Format( msg, nickname ),
+                                                  detailedMsg, _( "Skip" ), _( "Add Anyway" ), &applyToAll )
+                                == wxID_CANCEL;
             }
 
             doAdd = addDuplicates;
@@ -687,14 +675,13 @@ void PANEL_SYM_LIB_TABLE::newDatabaseLibraryHandler( wxCommandEvent& event [[may
 
     wxWindow*          topLevelParent = wxGetTopLevelParent( this );
     EESCHEMA_SETTINGS* cfg = GetAppSettings<EESCHEMA_SETTINGS>( "sch" );
-    wxString*          lastDir = m_notebook->GetSelection() == 0 && cfg ? &cfg->m_lastSymbolLibDir
-                                                                       : &m_lastProjectLibDir;
+    wxString* lastDir = m_notebook->GetSelection() == 0 && cfg ? &cfg->m_lastSymbolLibDir : &m_lastProjectLibDir;
 
     wxString defaultDir = m_project->IsNullProject() ? *lastDir : m_project->GetProjectPath();
 
     // The file is chosen when the user accepts the dialog
-    DIALOG_DATABASE_LIB_SETTINGS settingsDlg( topLevelParent, wxEmptyString,
-                                              PROJECT_SCH::SymbolLibAdapter( m_project ), defaultDir );
+    DIALOG_DATABASE_LIB_SETTINGS settingsDlg( topLevelParent, wxEmptyString, PROJECT_SCH::SymbolLibAdapter( m_project ),
+                                              defaultDir );
 
     if( settingsDlg.ShowModal() != wxID_OK )
         return;
@@ -751,8 +738,9 @@ void PANEL_SYM_LIB_TABLE::onReset( wxCommandEvent& event [[maybe_unused]] )
     WX_GRID* grid = get_grid( 0 );
 
     // No need to prompt to preserve an empty table
-    if( grid->GetNumberRows() > 0 && !IsOK( this, wxString::Format( _( "This action will reset your global library "
-                                                                       "table on disk and cannot be undone." ) ) ) )
+    if( grid->GetNumberRows() > 0
+        && !IsOK( this, wxString::Format( _( "This action will reset your global library "
+                                             "table on disk and cannot be undone." ) ) ) )
     {
         return;
     }
@@ -772,7 +760,7 @@ void PANEL_SYM_LIB_TABLE::onReset( wxCommandEvent& event [[maybe_unused]] )
     // Go ahead and reload here because this action takes place even if the dialog is canceled
     Pgm().GetLibraryManager().LoadGlobalTables( { LIBRARY_TABLE_TYPE::SYMBOL } );
 
-    if( KIFACE *schface = m_parent->Kiway().KiFACE( KIWAY::FACE_SCH ) )
+    if( KIFACE* schface = m_parent->Kiway().KiFACE( KIWAY::FACE_SCH ) )
         schface->PreloadLibraries( &m_parent->Kiway() );
 
     grid->Freeze();
@@ -780,8 +768,8 @@ void PANEL_SYM_LIB_TABLE::onReset( wxCommandEvent& event [[maybe_unused]] )
     wxGridTableBase* table = grid->GetTable();
     grid->DestroyTable( table );
 
-    std::optional<LIBRARY_TABLE*> newTable = Pgm().GetLibraryManager().Table( LIBRARY_TABLE_TYPE::SYMBOL,
-                                                                              LIBRARY_TABLE_SCOPE::GLOBAL );
+    std::optional<LIBRARY_TABLE*> newTable =
+            Pgm().GetLibraryManager().Table( LIBRARY_TABLE_TYPE::SYMBOL, LIBRARY_TABLE_SCOPE::GLOBAL );
     wxCHECK2( newTable, return );
 
     SYMBOL_LIBRARY_ADAPTER* adapter = PROJECT_SCH::SymbolLibAdapter( &m_parent->Kiway().Prj() );
@@ -793,11 +781,12 @@ void PANEL_SYM_LIB_TABLE::onReset( wxCommandEvent& event [[maybe_unused]] )
     LIB_TABLE_NOTEBOOK_PANEL* panel0 = static_cast<LIB_TABLE_NOTEBOOK_PANEL*>( m_notebook->GetPage( 0 ) );
     panel0->ClearDirty();
 
-    static_cast<LIB_TABLE_GRID_DATA_MODEL*>( grid->GetTable() )->SetChangeCallback(
-            [panel0]()
-            {
-                panel0->MarkDirty();
-            } );
+    static_cast<LIB_TABLE_GRID_DATA_MODEL*>( grid->GetTable() )
+            ->SetChangeCallback(
+                    [panel0]()
+                    {
+                        panel0->MarkDirty();
+                    } );
 
     m_parent->m_GlobalTableChanged = true;
 
@@ -919,8 +908,8 @@ void PANEL_SYM_LIB_TABLE::onConvertLegacyLibraries( wxCommandEvent& event [[mayb
 
             switch( wxMessageBox( msg, _( "Migrate Library" ), wxYES_NO | wxCANCEL | wxICON_QUESTION, m_parent ) )
             {
-            case wxYES:    break;
-            case wxNO:     continue;
+            case wxYES: break;
+            case wxNO: continue;
             case wxCANCEL: return;
             }
         }
@@ -956,8 +945,8 @@ bool PANEL_SYM_LIB_TABLE::TransferDataFromWindow()
     bool                          success = true;
     LIBRARY_MANAGER&              manager = Pgm().GetLibraryManager();
     int                           firstNestedTable = 1;
-    std::optional<LIBRARY_TABLE*> globalTable = manager.Table( LIBRARY_TABLE_TYPE::SYMBOL,
-                                                               LIBRARY_TABLE_SCOPE::GLOBAL );
+    std::optional<LIBRARY_TABLE*> globalTable =
+            manager.Table( LIBRARY_TABLE_TYPE::SYMBOL, LIBRARY_TABLE_SCOPE::GLOBAL );
 
     if( globalTable.has_value() && get_model( 0 )->Table() != *globalTable.value() )
     {
@@ -976,8 +965,8 @@ bool PANEL_SYM_LIB_TABLE::TransferDataFromWindow()
                 } );
     }
 
-    std::optional<LIBRARY_TABLE*> projectTable = manager.Table( LIBRARY_TABLE_TYPE::SYMBOL,
-                                                                LIBRARY_TABLE_SCOPE::PROJECT );
+    std::optional<LIBRARY_TABLE*> projectTable =
+            manager.Table( LIBRARY_TABLE_TYPE::SYMBOL, LIBRARY_TABLE_SCOPE::PROJECT );
 
     if( projectTable.has_value() && get_model( 1 )->Table().Path() == projectTable.value()->Path() )
     {
@@ -1022,14 +1011,14 @@ bool PANEL_SYM_LIB_TABLE::TransferDataFromWindow()
 void PANEL_SYM_LIB_TABLE::populateEnvironReadOnlyTable()
 {
     wxRegEx re( ".*?(\\$\\{(.+?)\\})|(\\$\\((.+?)\\)).*?", wxRE_ADVANCED );
-    wxASSERT( re.IsValid() );   // wxRE_ADVANCED is required.
+    wxASSERT( re.IsValid() ); // wxRE_ADVANCED is required.
 
-    std::set< wxString > unique;
+    std::set<wxString> unique;
 
     // clear the table
     m_path_subs_grid->ClearRows();
 
-    for( int page = 0 ; page < (int) m_notebook->GetPageCount(); ++page )
+    for( int page = 0; page < (int) m_notebook->GetPageCount(); ++page )
     {
         LIB_TABLE_GRID_DATA_MODEL* model = get_model( page );
 
@@ -1097,9 +1086,9 @@ void PANEL_SYM_LIB_TABLE::onSizeGrid( wxSizeEvent& event )
 }
 
 
-void InvokeSchEditSymbolLibTable( KIWAY* aKiway, wxWindow *aParent )
+void InvokeSchEditSymbolLibTable( KIWAY* aKiway, wxWindow* aParent )
 {
-    auto symbolEditor = static_cast<SYMBOL_EDIT_FRAME*>( aKiway->Player( FRAME_SCH_SYMBOL_EDITOR, false ) );
+    auto     symbolEditor = static_cast<SYMBOL_EDIT_FRAME*>( aKiway->Player( FRAME_SCH_SYMBOL_EDITOR, false ) );
     wxString msg;
 
     // Refuse to open the dialog re-entrantly while a library sync is running.  A
@@ -1108,10 +1097,11 @@ void InvokeSchEditSymbolLibTable( KIWAY* aKiway, wxWindow *aParent )
     // Opening the dialog mid-sync corrupts the library tree.  Reschedule instead.
     if( symbolEditor && symbolEditor->IsSyncLibrariesInProgress() )
     {
-        symbolEditor->CallAfter( [aKiway, aParent]()
-        {
-            InvokeSchEditSymbolLibTable( aKiway, aParent );
-        } );
+        symbolEditor->CallAfter(
+                [aKiway, aParent]()
+                {
+                    InvokeSchEditSymbolLibTable( aKiway, aParent );
+                } );
         return;
     }
 
@@ -1127,8 +1117,8 @@ void InvokeSchEditSymbolLibTable( KIWAY* aKiway, wxWindow *aParent )
 
             switch( UnsavedChangesDialog( aParent, msg ) )
             {
-            case wxID_YES:    symbolEditor->SaveAll();         break;
-            case wxID_NO:     symbolEditor->RevertAll();       break;
+            case wxID_YES: symbolEditor->SaveAll(); break;
+            case wxID_NO: symbolEditor->RevertAll(); break;
             default:
             case wxID_CANCEL: symbolEditor->ThawLibraryTree(); return;
             }
@@ -1154,7 +1144,7 @@ void InvokeSchEditSymbolLibTable( KIWAY* aKiway, wxWindow *aParent )
     }
 
     // Trigger a reload in case any libraries have been added or removed
-    if( KIFACE *schface = aKiway->KiFACE( KIWAY::FACE_SCH ) )
+    if( KIFACE* schface = aKiway->KiFACE( KIWAY::FACE_SCH ) )
         schface->PreloadLibraries( aKiway );
 
     if( symbolEditor )

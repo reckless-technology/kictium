@@ -17,8 +17,8 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef  HOTKEY_CYCLE_POPUP_H
-#define  HOTKEY_CYCLE_POPUP_H
+#ifndef HOTKEY_CYCLE_POPUP_H
+#define HOTKEY_CYCLE_POPUP_H
 
 #include <eda_view_switcher_base.h>
 
@@ -45,8 +45,8 @@ protected:
     bool TryBefore( wxEvent& aEvent ) override;
 
 private:
-    wxTimer* m_showTimer;
+    wxTimer*        m_showTimer;
     EDA_DRAW_FRAME* m_drawFrame;
 };
 
-#endif    // HOTKEY_CYCLE_POPUP_H
+#endif // HOTKEY_CYCLE_POPUP_H

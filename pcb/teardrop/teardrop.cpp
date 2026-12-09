@@ -55,8 +55,7 @@ TEARDROP_MANAGER::TEARDROP_MANAGER( BOARD* aBoard, TOOL_MANAGER* aToolManager ) 
 }
 
 
-KIID TEARDROP_MANAGER::teardropUuid( const PCB_TRACK* aTrack, const BOARD_ITEM* aCandidate,
-                                     int aSlot )
+KIID TEARDROP_MANAGER::teardropUuid( const PCB_TRACK* aTrack, const BOARD_ITEM* aCandidate, int aSlot )
 {
     // Deriving the UUID from the pair keeps teardrop ordering stable across save/load.  A
     // crossing track yields two from one pair, so each takes a slot, and a slot spans two UUIDs.
@@ -104,9 +103,8 @@ void TEARDROP_MANAGER::buildCrossingStub( PCB_TRACK& aStub, const PCB_TRACK* aTr
 }
 
 
-ZONE* TEARDROP_MANAGER::createTeardrop( TEARDROP_VARIANT aTeardropVariant,
-                                        std::vector<VECTOR2I>& aPoints, PCB_TRACK* aSourceTrack,
-                                        const KIID& aUuid ) const
+ZONE* TEARDROP_MANAGER::createTeardrop( TEARDROP_VARIANT aTeardropVariant, std::vector<VECTOR2I>& aPoints,
+                                        PCB_TRACK* aSourceTrack, const KIID& aUuid ) const
 {
     ZONE* teardrop = new ZONE( m_board );
 
@@ -122,7 +120,7 @@ ZONE* TEARDROP_MANAGER::createTeardrop( TEARDROP_VARIANT aTeardropVariant,
     teardrop->SetLayer( aSourceTrack->GetLayer() );
     teardrop->SetNetCode( aSourceTrack->GetNetCode(), /* aNoAssert */ true );
     teardrop->SetLocalClearance( 0 );
-    teardrop->SetMinThickness( pcbIUScale.mmToIU( 0.0254 ) );  // The minimum zone thickness
+    teardrop->SetMinThickness( pcbIUScale.mmToIU( 0.0254 ) ); // The minimum zone thickness
     teardrop->SetPadConnection( ZONE_CONNECTION::FULL );
     teardrop->SetIsFilled( false );
     teardrop->SetIslandRemovalMode( ISLAND_REMOVAL_MODE::NEVER );
@@ -131,7 +129,7 @@ ZONE* TEARDROP_MANAGER::createTeardrop( TEARDROP_VARIANT aTeardropVariant,
     SHAPE_POLY_SET* outline = teardrop->Outline();
     outline->NewOutline();
 
-    for( const VECTOR2I& pt: aPoints )
+    for( const VECTOR2I& pt : aPoints )
         outline->Append( pt.x, pt.y );
 
     // Until we know better (ie: pay for a potentially very expensive zone refill), the teardrop
@@ -146,8 +144,7 @@ ZONE* TEARDROP_MANAGER::createTeardrop( TEARDROP_VARIANT aTeardropVariant,
 }
 
 
-ZONE* TEARDROP_MANAGER::createTeardropMask( TEARDROP_VARIANT aTeardropVariant,
-                                            std::vector<VECTOR2I>& aPoints,
+ZONE* TEARDROP_MANAGER::createTeardropMask( TEARDROP_VARIANT aTeardropVariant, std::vector<VECTOR2I>& aPoints,
                                             PCB_TRACK* aSourceTrack, const KIID& aUuid ) const
 {
     ZONE* teardrop = new ZONE( m_board );
@@ -162,7 +159,7 @@ ZONE* TEARDROP_MANAGER::createTeardropMask( TEARDROP_VARIANT aTeardropVariant,
     teardrop->SetTeardropAreaType( aTeardropVariant == TD_TYPE_PADVIA ? TEARDROP_TYPE::TD_VIAPAD
                                                                       : TEARDROP_TYPE::TD_TRACKEND );
     teardrop->SetLayer( aSourceTrack->GetLayer() == F_Cu ? F_Mask : B_Mask );
-    teardrop->SetMinThickness( pcbIUScale.mmToIU( 0.0254 ) );  // The minimum zone thickness
+    teardrop->SetMinThickness( pcbIUScale.mmToIU( 0.0254 ) ); // The minimum zone thickness
     teardrop->SetIsFilled( false );
     teardrop->SetIslandRemovalMode( ISLAND_REMOVAL_MODE::NEVER );
     teardrop->SetBorderDisplayStyle( ZONE_BORDER_DISPLAY_STYLE::INVISIBLE_BORDER, 0, false );
@@ -170,7 +167,7 @@ ZONE* TEARDROP_MANAGER::createTeardropMask( TEARDROP_VARIANT aTeardropVariant,
     SHAPE_POLY_SET* outline = teardrop->Outline();
     outline->NewOutline();
 
-    for( const VECTOR2I& pt: aPoints )
+    for( const VECTOR2I& pt : aPoints )
         outline->Append( pt.x, pt.y );
 
     if( int expansion = aSourceTrack->GetSolderMaskExpansion() )
@@ -180,8 +177,7 @@ ZONE* TEARDROP_MANAGER::createTeardropMask( TEARDROP_VARIANT aTeardropVariant,
         // rounding to the deflate/reinflate.
         teardrop->SetMinThickness( std::max( teardrop->GetMinThickness(), expansion ) );
 
-        outline->Inflate( expansion, CORNER_STRATEGY::ALLOW_ACUTE_CORNERS,
-                          m_board->GetDesignSettings().m_MaxError );
+        outline->Inflate( expansion, CORNER_STRATEGY::ALLOW_ACUTE_CORNERS, m_board->GetDesignSettings().m_MaxError );
     }
 
     // Until we know better (ie: pay for a potentially very expensive zone refill), the teardrop
@@ -193,10 +189,9 @@ ZONE* TEARDROP_MANAGER::createTeardropMask( TEARDROP_VARIANT aTeardropVariant,
 }
 
 
-void TEARDROP_MANAGER::createAndAddTeardropWithMask( BOARD_COMMIT& aCommit,
-                                                     TEARDROP_VARIANT aTeardropVariant,
-                                                     std::vector<VECTOR2I>& aPoints,
-                                                     PCB_TRACK* aSourceTrack, const KIID& aUuid )
+void TEARDROP_MANAGER::createAndAddTeardropWithMask( BOARD_COMMIT& aCommit, TEARDROP_VARIANT aTeardropVariant,
+                                                     std::vector<VECTOR2I>& aPoints, PCB_TRACK* aSourceTrack,
+                                                     const KIID& aUuid )
 {
     ZONE* new_teardrop = createTeardrop( aTeardropVariant, aPoints, aSourceTrack, aUuid );
     m_board->Add( new_teardrop, ADD_MODE::BULK_INSERT );
@@ -213,19 +208,16 @@ void TEARDROP_MANAGER::createAndAddTeardropWithMask( BOARD_COMMIT& aCommit,
 
     if( aSourceTrack->HasSolderMask() && IsExternalCopperLayer( aSourceTrack->GetLayer() ) )
     {
-        ZONE* new_teardrop_mask = createTeardropMask( aTeardropVariant, aPoints, aSourceTrack,
-                                                      aUuid );
+        ZONE* new_teardrop_mask = createTeardropMask( aTeardropVariant, aPoints, aSourceTrack, aUuid );
         m_board->Add( new_teardrop_mask, ADD_MODE::BULK_INSERT );
         aCommit.Added( new_teardrop_mask );
     }
 }
 
 
-bool TEARDROP_MANAGER::tryCreateTrackTeardrop( BOARD_COMMIT& aCommit,
-                                               const TEARDROP_PARAMETERS& aParams,
-                                               TEARDROP_MANAGER::TEARDROP_VARIANT aTeardropVariant,
-                                               PCB_TRACK* aTrack, PCB_TRACK* aSourceTrack,
-                                               BOARD_ITEM* aCandidate, const VECTOR2I& aPos,
+bool TEARDROP_MANAGER::tryCreateTrackTeardrop( BOARD_COMMIT& aCommit, const TEARDROP_PARAMETERS& aParams,
+                                               TEARDROP_MANAGER::TEARDROP_VARIANT aTeardropVariant, PCB_TRACK* aTrack,
+                                               PCB_TRACK* aSourceTrack, BOARD_ITEM* aCandidate, const VECTOR2I& aPos,
                                                const KIID& aUuid )
 {
     std::vector<VECTOR2I> points;
@@ -240,10 +232,8 @@ bool TEARDROP_MANAGER::tryCreateTrackTeardrop( BOARD_COMMIT& aCommit,
 }
 
 
-void TEARDROP_MANAGER::RemoveTeardrops( BOARD_COMMIT& aCommit,
-                                        std::vector<BOARD_ITEM*>* dirtyPadsAndVias,
-                                        std::set<PCB_TRACK*>* dirtyTracks,
-                                        const std::vector<BOARD_ITEM*>* dirtyCopper )
+void TEARDROP_MANAGER::RemoveTeardrops( BOARD_COMMIT& aCommit, std::vector<BOARD_ITEM*>* dirtyPadsAndVias,
+                                        std::set<PCB_TRACK*>* dirtyTracks, const std::vector<BOARD_ITEM*>* dirtyCopper )
 {
     std::shared_ptr<CONNECTIVITY_DATA> connectivity = m_board->GetConnectivity();
 
@@ -304,56 +294,51 @@ void TEARDROP_MANAGER::RemoveTeardrops( BOARD_COMMIT& aCommit,
 
     // A width fitted to the neighbours goes stale when one of them moves, though the teardrop
     // anchors on neither.  Pre- and post-edit geometry both count, so moving away counts too.
-    auto foreignNeighbourMoved =
-            [&]( ZONE* zone ) -> bool
-            {
-                PCB_LAYER_ID layer = zone->GetFirstLayer();
+    auto foreignNeighbourMoved = [&]( ZONE* zone ) -> bool
+    {
+        PCB_LAYER_ID layer = zone->GetFirstLayer();
 
-                auto it = dirtyCopperByLayer.find( layer );
+        auto it = dirtyCopperByLayer.find( layer );
 
-                if( it == dirtyCopperByLayer.end() )
-                    return false;
+        if( it == dirtyCopperByLayer.end() )
+            return false;
 
-                // The fit resolves clearance per pair, so no one number bounds the neighbourhood.
-                // Take the widest anything can demand; over-retiring only costs a rebuild.
-                BOX2I reach = zone->GetBoundingBox();
+        // The fit resolves clearance per pair, so no one number bounds the neighbourhood.
+        // Take the widest anything can demand; over-retiring only costs a rebuild.
+        BOX2I reach = zone->GetBoundingBox();
 
-                reach.Inflate( maxClearance );
+        reach.Inflate( maxClearance );
 
-                for( const DIRTY_COPPER& item : it->second )
-                {
-                    // Net 0 is "no net", not a net that every unassigned item shares.
-                    if( zone->GetNetCode() > 0 && item.netcode == zone->GetNetCode() )
-                        continue;
+        for( const DIRTY_COPPER& item : it->second )
+        {
+            // Net 0 is "no net", not a net that every unassigned item shares.
+            if( zone->GetNetCode() > 0 && item.netcode == zone->GetNetCode() )
+                continue;
 
-                    if( reach.Intersects( item.bbox ) )
-                        return true;
-                }
+            if( reach.Intersects( item.bbox ) )
+                return true;
+        }
 
-                return false;
-            };
+        return false;
+    };
 
-    std::unordered_set<BOARD_ITEM*> dirtyPadViaSet( dirtyPadsAndVias->begin(),
-                                                    dirtyPadsAndVias->end() );
+    std::unordered_set<BOARD_ITEM*> dirtyPadViaSet( dirtyPadsAndVias->begin(), dirtyPadsAndVias->end() );
 
-    auto isStale =
-            [&]( const TEARDROP_ANCHORS& zoneAnchors )
-            {
-                auto anchorDirty = [&]( BOARD_ITEM* aItem )
-                                   {
-                                       return dirtyPadViaSet.count( aItem ) > 0;
-                                   };
+    auto isStale = [&]( const TEARDROP_ANCHORS& zoneAnchors )
+    {
+        auto anchorDirty = [&]( BOARD_ITEM* aItem )
+        {
+            return dirtyPadViaSet.count( aItem ) > 0;
+        };
 
-                return std::any_of( zoneAnchors.pads.begin(), zoneAnchors.pads.end(),
-                                    anchorDirty )
-                       || std::any_of( zoneAnchors.vias.begin(), zoneAnchors.vias.end(),
-                                       anchorDirty )
-                       || std::any_of( zoneAnchors.tracks.begin(), zoneAnchors.tracks.end(),
-                                       [&]( PCB_TRACK* aTrack )
-                                       {
-                                           return dirtyTracks->contains( aTrack );
-                                       } );
-            };
+        return std::any_of( zoneAnchors.pads.begin(), zoneAnchors.pads.end(), anchorDirty )
+               || std::any_of( zoneAnchors.vias.begin(), zoneAnchors.vias.end(), anchorDirty )
+               || std::any_of( zoneAnchors.tracks.begin(), zoneAnchors.tracks.end(),
+                               [&]( PCB_TRACK* aTrack )
+                               {
+                                   return dirtyTracks->contains( aTrack );
+                               } );
+    };
 
     // Dirty the anchors first, or the rebuild passes these teardrops by and they are lost.
     // Doing it here also lets the staleness pass below see the lists UpdateTeardrops() will.
@@ -417,8 +402,7 @@ void TEARDROP_MANAGER::RemoveTeardrops( BOARD_COMMIT& aCommit,
             {
                 BOX2I copperBBox = copper->GetBoundingBox();
 
-                if( maskBBox.Contains( copperBBox.GetCenter() )
-                    && copperBBox.Contains( maskBBox.GetCenter() ) )
+                if( maskBBox.Contains( copperBBox.GetCenter() ) && copperBBox.Contains( maskBBox.GetCenter() ) )
                 {
                     covers = true;
                     break;
@@ -434,10 +418,8 @@ void TEARDROP_MANAGER::RemoveTeardrops( BOARD_COMMIT& aCommit,
 }
 
 
-void TEARDROP_MANAGER::UpdateTeardrops( BOARD_COMMIT& aCommit,
-                                        const std::vector<BOARD_ITEM*>* dirtyPadsAndVias,
-                                        const std::set<PCB_TRACK*>* dirtyTracks,
-                                        bool aForceFullUpdate )
+void TEARDROP_MANAGER::UpdateTeardrops( BOARD_COMMIT& aCommit, const std::vector<BOARD_ITEM*>* dirtyPadsAndVias,
+                                        const std::set<PCB_TRACK*>* dirtyTracks, bool aForceFullUpdate )
 {
     if( m_board->LegacyTeardrops() )
         return;
@@ -468,7 +450,7 @@ void TEARDROP_MANAGER::UpdateTeardrops( BOARD_COMMIT& aCommit,
 
     for( PCB_TRACK* track : m_board->Tracks() )
     {
-        if( ! ( track->Type() == PCB_TRACE_T || track->Type() == PCB_ARC_T ) )
+        if( !( track->Type() == PCB_TRACE_T || track->Type() == PCB_ARC_T ) )
             continue;
 
         std::vector<PAD*>     connectedPads;
@@ -484,8 +466,8 @@ void TEARDROP_MANAGER::UpdateTeardrops( BOARD_COMMIT& aCommit,
                 continue;
 
             TEARDROP_PARAMETERS& tdParams = pad->GetTeardropParams();
-            VECTOR2I padSize = pad->GetSize( track->GetLayer() );
-            int annularWidth = std::min( padSize.x, padSize.y );
+            VECTOR2I             padSize = pad->GetSize( track->GetLayer() );
+            int                  annularWidth = std::min( padSize.x, padSize.y );
 
             if( !tdParams.m_Enabled )
                 continue;
@@ -528,19 +510,16 @@ void TEARDROP_MANAGER::UpdateTeardrops( BOARD_COMMIT& aCommit,
                 buildCrossingStub( stub, track, pad->GetPosition() );
 
                 stub.SetStart( track->GetEnd() );
-                tryCreateTrackTeardrop( aCommit, tdParams, TEARDROP_MANAGER::TD_TYPE_PADVIA, &stub,
-                                        track, pad, pad->GetPosition(),
-                                        teardropUuid( track, pad, 0 ) );
+                tryCreateTrackTeardrop( aCommit, tdParams, TEARDROP_MANAGER::TD_TYPE_PADVIA, &stub, track, pad,
+                                        pad->GetPosition(), teardropUuid( track, pad, 0 ) );
                 stub.SetStart( track->GetStart() );
-                tryCreateTrackTeardrop( aCommit, tdParams, TEARDROP_MANAGER::TD_TYPE_PADVIA, &stub,
-                                        track, pad, pad->GetPosition(),
-                                        teardropUuid( track, pad, 1 ) );
+                tryCreateTrackTeardrop( aCommit, tdParams, TEARDROP_MANAGER::TD_TYPE_PADVIA, &stub, track, pad,
+                                        pad->GetPosition(), teardropUuid( track, pad, 1 ) );
             }
             else
             {
-                tryCreateTrackTeardrop( aCommit, tdParams, TEARDROP_MANAGER::TD_TYPE_PADVIA, track,
-                                        track, pad, pad->GetPosition(),
-                                        teardropUuid( track, pad, 0 ) );
+                tryCreateTrackTeardrop( aCommit, tdParams, TEARDROP_MANAGER::TD_TYPE_PADVIA, track, track, pad,
+                                        pad->GetPosition(), teardropUuid( track, pad, 0 ) );
             }
         }
 
@@ -588,25 +567,21 @@ void TEARDROP_MANAGER::UpdateTeardrops( BOARD_COMMIT& aCommit,
                 buildCrossingStub( stub, track, via->GetPosition() );
 
                 stub.SetStart( track->GetEnd() );
-                tryCreateTrackTeardrop( aCommit, tdParams, TEARDROP_MANAGER::TD_TYPE_PADVIA, &stub,
-                                        track, via, via->GetPosition(),
-                                        teardropUuid( track, via, 0 ) );
+                tryCreateTrackTeardrop( aCommit, tdParams, TEARDROP_MANAGER::TD_TYPE_PADVIA, &stub, track, via,
+                                        via->GetPosition(), teardropUuid( track, via, 0 ) );
                 stub.SetStart( track->GetStart() );
-                tryCreateTrackTeardrop( aCommit, tdParams, TEARDROP_MANAGER::TD_TYPE_PADVIA, &stub,
-                                        track, via, via->GetPosition(),
-                                        teardropUuid( track, via, 1 ) );
+                tryCreateTrackTeardrop( aCommit, tdParams, TEARDROP_MANAGER::TD_TYPE_PADVIA, &stub, track, via,
+                                        via->GetPosition(), teardropUuid( track, via, 1 ) );
             }
             else
             {
-                tryCreateTrackTeardrop( aCommit, tdParams, TEARDROP_MANAGER::TD_TYPE_PADVIA, track,
-                                        track, via, via->GetPosition(),
-                                        teardropUuid( track, via, 0 ) );
+                tryCreateTrackTeardrop( aCommit, tdParams, TEARDROP_MANAGER::TD_TYPE_PADVIA, track, track, via,
+                                        via->GetPosition(), teardropUuid( track, via, 0 ) );
             }
         }
     }
 
-    if( ( aForceFullUpdate || !dirtyTracks->empty() )
-        && m_prmsList->GetParameters( TARGET_TRACK )->m_Enabled )
+    if( ( aForceFullUpdate || !dirtyTracks->empty() ) && m_prmsList->GetParameters( TARGET_TRACK )->m_Enabled )
     {
         AddTeardropsOnTracks( aCommit, dirtyTracks, aForceFullUpdate, false );
     }
@@ -639,20 +614,19 @@ void TEARDROP_MANAGER::setTeardropPriorities()
     // For same layers sort by decreasing areas
     struct
     {
-        bool operator()(ZONE* a, ZONE* b) const
+        bool operator()( ZONE* a, ZONE* b ) const
+        {
+            if( a->GetFirstLayer() == b->GetFirstLayer() )
             {
-                if( a->GetFirstLayer() == b->GetFirstLayer() )
-                {
-                    if( a->GetOutlineArea() != b->GetOutlineArea() )
-                        return a->GetOutlineArea() > b->GetOutlineArea();
-                    return a->m_Uuid < b->m_Uuid;  // stable tiebreak
-                }
-                return a->GetFirstLayer() < b->GetFirstLayer();
-
+                if( a->GetOutlineArea() != b->GetOutlineArea() )
+                    return a->GetOutlineArea() > b->GetOutlineArea();
+                return a->m_Uuid < b->m_Uuid; // stable tiebreak
             }
+            return a->GetFirstLayer() < b->GetFirstLayer();
+        }
     } compareLess;
 
-    for( ZONE* td: m_createdTdList )
+    for( ZONE* td : m_createdTdList )
         td->CalculateOutlineArea();
 
     std::sort( m_createdTdList.begin(), m_createdTdList.end(), compareLess );
@@ -670,7 +644,7 @@ void TEARDROP_MANAGER::setTeardropPriorities()
 
     int curr_layer = -1;
 
-    for( ZONE* td: m_createdTdList )
+    for( ZONE* td : m_createdTdList )
     {
         if( td->GetFirstLayer() != curr_layer )
         {
@@ -680,8 +654,7 @@ void TEARDROP_MANAGER::setTeardropPriorities()
 
         const std::set<unsigned>& layerTaken = taken[curr_layer];
 
-        while( layerTaken.count( priority_base )
-               && priority_base < std::numeric_limits<unsigned>::max() )
+        while( layerTaken.count( priority_base ) && priority_base < std::numeric_limits<unsigned>::max() )
         {
             priority_base++;
         }
@@ -694,8 +667,7 @@ void TEARDROP_MANAGER::setTeardropPriorities()
 }
 
 
-void TEARDROP_MANAGER::AddTeardropsOnTracks( BOARD_COMMIT& aCommit,
-                                             const std::set<PCB_TRACK*>* aTracks,
+void TEARDROP_MANAGER::AddTeardropsOnTracks( BOARD_COMMIT& aCommit, const std::set<PCB_TRACK*>* aTracks,
                                              bool aForceFullUpdate, bool aSetPriorities )
 {
     std::shared_ptr<CONNECTIVITY_DATA> connectivity = m_board->GetConnectivity();
@@ -709,14 +681,13 @@ void TEARDROP_MANAGER::AddTeardropsOnTracks( BOARD_COMMIT& aCommit,
 
         std::vector<PCB_TRACK*>* sublist = &grp.second;
 
-        if( sublist->size() <= 1 )  // We need at least 2 track segments
+        if( sublist->size() <= 1 ) // We need at least 2 track segments
             continue;
 
         // The sort function to sort by increasing track widths
         struct
         {
-            bool operator()(PCB_TRACK* a, PCB_TRACK* b) const
-                { return a->GetWidth() < b->GetWidth(); }
+            bool operator()( PCB_TRACK* a, PCB_TRACK* b ) const { return a->GetWidth() < b->GetWidth(); }
         } compareLess;
 
         std::sort( sublist->begin(), sublist->end(), compareLess );
@@ -727,9 +698,9 @@ void TEARDROP_MANAGER::AddTeardropsOnTracks( BOARD_COMMIT& aCommit,
         if( max_width == min_width )
             continue;
 
-        for( unsigned ii = 0; ii < sublist->size()-1; ii++ )
+        for( unsigned ii = 0; ii < sublist->size() - 1; ii++ )
         {
-            PCB_TRACK* track = (*sublist)[ii];
+            PCB_TRACK* track = ( *sublist )[ii];
             int        track_len = (int) track->GetLength();
             bool       track_needs_update = aForceFullUpdate || aTracks->contains( track );
             min_width = track->GetWidth();
@@ -739,22 +710,22 @@ void TEARDROP_MANAGER::AddTeardropsOnTracks( BOARD_COMMIT& aCommit,
             const double th = 1.0 / params.m_WidthtoSizeFilterRatio;
             min_width = KiROUND( min_width * th );
 
-            for( unsigned jj = ii+1; jj < sublist->size(); jj++ )
+            for( unsigned jj = ii + 1; jj < sublist->size(); jj++ )
             {
                 // Search candidates with thickness > curr thickness
-                PCB_TRACK* candidate = (*sublist)[jj];
+                PCB_TRACK* candidate = ( *sublist )[jj];
 
                 if( min_width >= candidate->GetWidth() )
                     continue;
 
                 // Cannot build a teardrop on a too short track segment.
                 // The min len is > candidate radius
-                if( track_len <= candidate->GetWidth() /2 )
+                if( track_len <= candidate->GetWidth() / 2 )
                     continue;
 
                 // Now test end to end connection:
-                EDA_ITEM_FLAGS match_points;    // to return the end point EDA_ITEM_FLAGS:
-                                                // 0, STARTPOINT, ENDPOINT
+                EDA_ITEM_FLAGS match_points; // to return the end point EDA_ITEM_FLAGS:
+                                             // 0, STARTPOINT, ENDPOINT
 
                 VECTOR2I pos = candidate->GetStart();
                 match_points = track->IsPointOnEnds( pos, m_tolerance );
@@ -795,9 +766,8 @@ void TEARDROP_MANAGER::AddTeardropsOnTracks( BOARD_COMMIT& aCommit,
                 if( existingPadOrVia )
                     continue;
 
-                tryCreateTrackTeardrop( aCommit, params, TEARDROP_MANAGER::TD_TYPE_TRACKEND, track,
-                                        track, candidate, pos,
-                                        teardropUuid( track, candidate, 0 ) );
+                tryCreateTrackTeardrop( aCommit, params, TEARDROP_MANAGER::TD_TYPE_TRACKEND, track, track, candidate,
+                                        pos, teardropUuid( track, candidate, 0 ) );
             }
         }
     }

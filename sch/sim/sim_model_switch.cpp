@@ -28,9 +28,7 @@ std::string SPICE_GENERATOR_SWITCH::ItemLine( const SPICE_ITEM& aItem ) const
 
     switch( m_model.GetType() )
     {
-    case SIM_MODEL::TYPE::SW_V:
-        result = SPICE_GENERATOR::ItemLine( aItem );
-        break;
+    case SIM_MODEL::TYPE::SW_V: result = SPICE_GENERATOR::ItemLine( aItem ); break;
 
     case SIM_MODEL::TYPE::SW_I:
     {
@@ -47,9 +45,7 @@ std::string SPICE_GENERATOR_SWITCH::ItemLine( const SPICE_ITEM& aItem ) const
         break;
     }
 
-    default:
-        wxFAIL_MSG( wxS( "Unhandled SIM_MODEL type in SIM_MODEL_SWITCH" ) );
-        break;
+    default: wxFAIL_MSG( wxS( "Unhandled SIM_MODEL type in SIM_MODEL_SWITCH" ) ); break;
     }
 
     return result;
@@ -85,12 +81,9 @@ std::vector<std::reference_wrapper<const SIM_MODEL_PIN>> SPICE_GENERATOR_SWITCH:
     case SIM_MODEL::TYPE::SW_V:
         return { m_model.GetPin( 2 ), m_model.GetPin( 3 ), m_model.GetPin( 0 ), m_model.GetPin( 1 ) };
 
-    case SIM_MODEL::TYPE::SW_I:
-        return { m_model.GetPin( 2 ), m_model.GetPin( 3 ) };
+    case SIM_MODEL::TYPE::SW_I: return { m_model.GetPin( 2 ), m_model.GetPin( 3 ) };
 
-    default:
-        wxFAIL_MSG( "Unhandled SIM_MODEL type in SIM_MODEL_SWITCH" );
-        return {};
+    default: wxFAIL_MSG( "Unhandled SIM_MODEL type in SIM_MODEL_SWITCH" ); return {};
     }
 }
 
@@ -115,9 +108,7 @@ SIM_MODEL_SWITCH::SIM_MODEL_SWITCH( TYPE aType ) :
 
         break;
 
-    default:
-        wxFAIL_MSG( wxS( "Unhandled SIM_MODEL type in SIM_MODEL_SWITCH" ) );
-        break;
+    default: wxFAIL_MSG( wxS( "Unhandled SIM_MODEL type in SIM_MODEL_SWITCH" ) ); break;
     }
 }
 
@@ -125,7 +116,7 @@ SIM_MODEL_SWITCH::SIM_MODEL_SWITCH( TYPE aType ) :
 const std::vector<SIM_MODEL::PARAM::INFO> SIM_MODEL_SWITCH::makeSwVParamInfos()
 {
     std::vector<PARAM::INFO> paramInfos;
-    PARAM::INFO paramInfo;
+    PARAM::INFO              paramInfo;
 
     paramInfo.name = "thr";
     paramInfo.type = SIM_VALUE::TYPE_FLOAT;
@@ -189,7 +180,7 @@ const std::vector<SIM_MODEL::PARAM::INFO> SIM_MODEL_SWITCH::makeSwVParamInfos()
 const std::vector<SIM_MODEL::PARAM::INFO> SIM_MODEL_SWITCH::makeSwIParamInfos()
 {
     std::vector<PARAM::INFO> paramInfos;
-    PARAM::INFO paramInfo;
+    PARAM::INFO              paramInfo;
 
     paramInfo.name = "thr";
     paramInfo.type = SIM_VALUE::TYPE_FLOAT;

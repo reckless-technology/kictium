@@ -33,14 +33,8 @@ std::vector<int> SYMBOL::ViewGetLayers() const
 
     // Library symbols must include LAYER_PRIVATE_NOTES
     if( Type() == LIB_SYMBOL_T )
-        return { LAYER_DEVICE,
-                 LAYER_REFERENCEPART,
-                 LAYER_VALUEPART,
-                 LAYER_FIELDS,
-                 LAYER_PRIVATE_NOTES,
-                 LAYER_DEVICE_BACKGROUND,
-                 LAYER_SHAPES_BACKGROUND,
-                 LAYER_NOTES_BACKGROUND,
+        return { LAYER_DEVICE,           LAYER_REFERENCEPART,     LAYER_VALUEPART,         LAYER_FIELDS,
+                 LAYER_PRIVATE_NOTES,    LAYER_DEVICE_BACKGROUND, LAYER_SHAPES_BACKGROUND, LAYER_NOTES_BACKGROUND,
                  LAYER_SELECTION_SHADOWS };
 
     // This should never happen but if it does, return a reasonable default

@@ -57,8 +57,6 @@
 #include <wx/filename.h>
 
 
-
-
 void FABMASTER::checkpoint()
 {
     const unsigned PROGRESS_DELTA = 250;
@@ -67,8 +65,7 @@ void FABMASTER::checkpoint()
     {
         if( ++m_doneCount > m_lastProgressCount + PROGRESS_DELTA )
         {
-            m_progressReporter->SetCurrentProgress( ( (double) m_doneCount )
-                                                            / std::max( 1U, m_totalCount ) );
+            m_progressReporter->SetCurrentProgress( ( (double) m_doneCount ) / std::max( 1U, m_totalCount ) );
 
             if( !m_progressReporter->KeepRefreshing() )
                 THROW_IO_CANCELLED();
@@ -124,7 +121,7 @@ bool FABMASTER::Read( const std::string& aFile )
 
     std::string buffer( std::istreambuf_iterator<char>{ ifs }, {} );
 
-    std::vector < std::string > row;
+    std::vector<std::string> row;
 
     // Reserve an estimate of the number of rows to prevent continual re-allocation
     // crashing (Looking at you MSVC)
@@ -138,7 +135,7 @@ bool FABMASTER::Read( const std::string& aFile )
     {
         switch( ch )
         {
-        case  '"':
+        case '"':
 
             if( cell.empty() || cell[0] == '"' )
                 quoted = !quoted;
@@ -169,11 +166,9 @@ bool FABMASTER::Read( const std::string& aFile )
             quoted = false;
             break;
 
-        case '\r':
-            break;
+        case '\r': break;
 
-        default:
-            cell += std::toupper( ch );
+        default: cell += std::toupper( ch );
         }
     }
 
@@ -215,13 +210,25 @@ FABMASTER::section_type FABMASTER::detectType( size_t aOffset )
 
     /// We strip the underscores from all column names as some export variants use them and
     // some do not
-    std::erase_if( row1, []( char c ){ return c == '_'; } );
-    std::erase_if( row2, []( char c ){ return c == '_'; } );
+    std::erase_if( row1,
+                   []( char c )
+                   {
+                       return c == '_';
+                   } );
+    std::erase_if( row2,
+                   []( char c )
+                   {
+                       return c == '_';
+                   } );
 
     if( row.size() > 3 )
     {
         row3 = row[3];
-        std::erase_if( row3, []( char c ){ return c == '_'; } );
+        std::erase_if( row3,
+                       []( char c )
+                       {
+                           return c == '_';
+                       } );
     }
 
     if( row1 == "REFDES" && row2 == "COMPCLASS" )
@@ -257,12 +264,8 @@ FABMASTER::section_type FABMASTER::detectType( size_t aOffset )
     if( row1 == "LAYERSORT" )
         return EXTRACT_FULL_LAYERS;
 
-    reportError( _( "Unknown FABMASTER section %s:%s at row %zu." ),
-                 row1.c_str(),
-                 row2.c_str(),
-                 aOffset );
+    reportError( _( "Unknown FABMASTER section %s:%s at row %zu." ), row1.c_str(), row2.c_str(), aOffset );
     return UNKNOWN_EXTRACT;
-
 }
 
 
@@ -275,8 +278,7 @@ double FABMASTER::processScaleFactor( size_t aRow )
 
     if( rows[aRow].size() < 11 )
     {
-        reportError( _( "Invalid row size in J row %zu. Expecting 11 elements but found %zu." ),
-                     aRow,
+        reportError( _( "Invalid row size in J row %zu. Expecting 11 elements but found %zu." ), aRow,
                      rows[aRow].size() );
         return -1.0;
     }
@@ -284,7 +286,7 @@ double FABMASTER::processScaleFactor( size_t aRow )
     for( int i = 7; i < 10 && retval < 1.0; ++i )
     {
         std::string units = rows[aRow][i];
-        std::transform(units.begin(), units.end(),units.begin(), ::toupper);
+        std::transform( units.begin(), units.end(), units.begin(), ::toupper );
 
         if( units == "MILS" )
             retval = pcbIUScale.IU_PER_MILS;
@@ -317,7 +319,11 @@ int FABMASTER::getColFromName( size_t aRow, const std::string& aStr )
     {
         /// Some Fabmaster headers include the underscores while others do not
         /// so we strip them uniformly before comparing
-        std::erase_if( header[i], []( const char c ) { return c == '_'; } );
+        std::erase_if( header[i],
+                       []( const char c )
+                       {
+                           return c == '_';
+                       } );
 
         if( header[i] == aStr )
             return i;
@@ -330,7 +336,7 @@ int FABMASTER::getColFromName( size_t aRow, const std::string& aStr )
 
 PCB_LAYER_ID FABMASTER::getLayer( const std::string& aLayerName )
 {
-    const auto& kicad_layer = layers.find( aLayerName);
+    const auto& kicad_layer = layers.find( aLayerName );
 
     if( kicad_layer == layers.end() )
         return UNDEFINED_LAYER;
@@ -357,10 +363,8 @@ size_t FABMASTER::processPadStackLayers( size_t aRow )
 
         if( row.size() != header.size() )
         {
-            reportError( _( "Invalid row size in row %zu. Expecting %zu elements but found %zu." ),
-                         rownum,
-                         header.size(),
-                         row.size() );
+            reportError( _( "Invalid row size in row %zu. Expecting %zu elements but found %zu." ), rownum,
+                         header.size(), row.size() );
             continue;
         }
 
@@ -375,7 +379,7 @@ size_t FABMASTER::processPadStackLayers( size_t aRow )
         if( pad_layer[0] == '~' )
             break;
 
-        auto result = layers.emplace( pad_layer, FABMASTER_LAYER{} );
+        auto             result = layers.emplace( pad_layer, FABMASTER_LAYER{} );
         FABMASTER_LAYER& layer = result.first->second;
 
         /// If the layer ids have not yet been assigned
@@ -405,33 +409,31 @@ size_t FABMASTER::processPadStacks( size_t aRow )
         return 0;
 
     const single_row& header = rows[aRow];
-    double scale_factor = processScaleFactor( aRow + 1 );
+    double            scale_factor = processScaleFactor( aRow + 1 );
 
     if( scale_factor <= 0.0 )
         return 0;
 
-    int pad_name_col       = getColFromName( aRow, "PADNAME" );
-    int pad_num_col        = getColFromName( aRow, "RECNUMBER" );
-    int pad_lay_col        = getColFromName( aRow, "LAYER" );
-    int pad_via_col        = getColFromName( aRow, "VIAFLAG" );
-    int pad_shape_col      = getColFromName( aRow, "PADSHAPE1" );
-    int pad_width_col      = getColFromName( aRow, "PADWIDTH" );
-    int pad_height_col     = getColFromName( aRow, "PADHGHT" );
-    int pad_xoff_col       = getColFromName( aRow, "PADXOFF" );
-    int pad_yoff_col       = getColFromName( aRow, "PADYOFF" );
+    int pad_name_col = getColFromName( aRow, "PADNAME" );
+    int pad_num_col = getColFromName( aRow, "RECNUMBER" );
+    int pad_lay_col = getColFromName( aRow, "LAYER" );
+    int pad_via_col = getColFromName( aRow, "VIAFLAG" );
+    int pad_shape_col = getColFromName( aRow, "PADSHAPE1" );
+    int pad_width_col = getColFromName( aRow, "PADWIDTH" );
+    int pad_height_col = getColFromName( aRow, "PADHGHT" );
+    int pad_xoff_col = getColFromName( aRow, "PADXOFF" );
+    int pad_yoff_col = getColFromName( aRow, "PADYOFF" );
     int pad_shape_name_col = getColFromName( aRow, "PADSHAPENAME" );
 
     for( ; rownum < rows.size() && rows[rownum].size() > 0 && rows[rownum][0] == "S"; ++rownum )
     {
         const single_row& row = rows[rownum];
-        FM_PAD* pad;
+        FM_PAD*           pad;
 
         if( row.size() != header.size() )
         {
-            reportError( _( "Invalid row size in row %zu. Expecting %zu elements but found %zu." ),
-                         rownum,
-                         header.size(),
-                         row.size() );
+            reportError( _( "Invalid row size in row %zu. Expecting %zu elements but found %zu." ), rownum,
+                         header.size(), row.size() );
             continue;
         }
 
@@ -478,11 +480,8 @@ size_t FABMASTER::processPadStacks( size_t aRow )
             }
             catch( ... )
             {
-                reportError( _( "Expecting drill size value but found %s!%s!%s in row %zu." ),
-                             pad_shape.c_str(),
-                             pad_width.c_str(),
-                             pad_height.c_str(),
-                             rownum );
+                reportError( _( "Expecting drill size value but found %s!%s!%s in row %zu." ), pad_shape.c_str(),
+                             pad_width.c_str(), pad_height.c_str(), rownum );
                 continue;
             }
 
@@ -526,10 +525,8 @@ size_t FABMASTER::processPadStacks( size_t aRow )
         }
         catch( ... )
         {
-            reportError( _( "Expecting pad size values but found %s : %s in row %zu." ),
-                         pad_width.c_str(),
-                         pad_height.c_str(),
-                         rownum );
+            reportError( _( "Expecting pad size values but found %s : %s in row %zu." ), pad_width.c_str(),
+                         pad_height.c_str(), rownum );
             continue;
         }
 
@@ -589,10 +586,8 @@ size_t FABMASTER::processPadStacks( size_t aRow )
         }
         catch( ... )
         {
-            reportError( _( "Expecting pad offset values but found %s:%s in row %zu." ),
-                         pad_xoff.c_str(),
-                         pad_yoff.c_str(),
-                         rownum );
+            reportError( _( "Expecting pad offset values but found %s:%s in row %zu." ), pad_xoff.c_str(),
+                         pad_yoff.c_str(), rownum );
             continue;
         }
 
@@ -628,8 +623,7 @@ size_t FABMASTER::processPadStacks( size_t aRow )
                 layer_data.shape = PAD_SHAPE::RECTANGLE;
                 layer_data.height = layer_data.width;
             }
-            else if( pad_shape == "OBLONG" || pad_shape == "OBLONG_X"
-                     || pad_shape == "OBLONG_Y" )
+            else if( pad_shape == "OBLONG" || pad_shape == "OBLONG_X" || pad_shape == "OBLONG_Y" )
             {
                 layer_data.shape = PAD_SHAPE::OVAL;
             }
@@ -645,10 +639,8 @@ size_t FABMASTER::processPadStacks( size_t aRow )
             }
             else
             {
-                reportError( _( "Unknown pad shape name '%s' on layer '%s' in row %zu." ),
-                             pad_shape.c_str(),
-                             pad_layer.c_str(),
-                             rownum );
+                reportError( _( "Unknown pad shape name '%s' on layer '%s' in row %zu." ), pad_shape.c_str(),
+                             pad_layer.c_str(), rownum );
                 continue;
             }
 
@@ -660,8 +652,7 @@ size_t FABMASTER::processPadStacks( size_t aRow )
                 pad->height = layer_data.height;
                 pad->shape = layer_data.shape;
                 pad->is_octogon = layer_data.is_octogon;
-                pad->via = pad_is_via.empty()
-                           || std::toupper( static_cast<unsigned char>( pad_is_via[0] ) ) != 'V';
+                pad->via = pad_is_via.empty() || std::toupper( static_cast<unsigned char>( pad_is_via[0] ) ) != 'V';
 
                 if( layer_data.shape == PAD_SHAPE::CUSTOM )
                     pad->custom_name = pad_shapename;
@@ -677,60 +668,57 @@ size_t FABMASTER::processSimpleLayers( size_t aRow )
 {
     size_t rownum = aRow + 2;
 
-     if( rownum >= rows.size() )
-         return 0;
+    if( rownum >= rows.size() )
+        return 0;
 
-     auto& header = rows[aRow];
-     double scale_factor = processScaleFactor( aRow + 1 );
+    auto&  header = rows[aRow];
+    double scale_factor = processScaleFactor( aRow + 1 );
 
-     if( scale_factor <= 0.0 )
-         return 0;
+    if( scale_factor <= 0.0 )
+        return 0;
 
-     int layer_class_col     = getColFromName( aRow, "CLASS" );
-     int layer_subclass_col  = getColFromName( aRow, "SUBCLASS" );
+    int layer_class_col = getColFromName( aRow, "CLASS" );
+    int layer_subclass_col = getColFromName( aRow, "SUBCLASS" );
 
-     if( layer_class_col < 0 || layer_subclass_col < 0 )
-         return 0;
+    if( layer_class_col < 0 || layer_subclass_col < 0 )
+        return 0;
 
-     for( ; rownum < rows.size() && rows[rownum].size() > 0 && rows[rownum][0] == "S"; ++rownum )
-     {
-         const single_row& row = rows[rownum];
+    for( ; rownum < rows.size() && rows[rownum].size() > 0 && rows[rownum][0] == "S"; ++rownum )
+    {
+        const single_row& row = rows[rownum];
 
-         if( row.size() != header.size() )
-         {
-             reportError( _( "Invalid row size in row %zu. Expecting %zu elements but found %zu." ),
-                          rownum,
-                          header.size(),
-                          row.size() );
-             continue;
-         }
+        if( row.size() != header.size() )
+        {
+            reportError( _( "Invalid row size in row %zu. Expecting %zu elements but found %zu." ), rownum,
+                         header.size(), row.size() );
+            continue;
+        }
 
-         auto result = layers.emplace( row[layer_subclass_col], FABMASTER_LAYER{} );
-         FABMASTER_LAYER& layer = result.first->second;
+        auto             result = layers.emplace( row[layer_subclass_col], FABMASTER_LAYER{} );
+        FABMASTER_LAYER& layer = result.first->second;
 
-         layer.name = row[layer_subclass_col];
-         layer.positive = true;
-         layer.conductive = false;
+        layer.name = row[layer_subclass_col];
+        layer.positive = true;
+        layer.conductive = false;
 
-         if( row[layer_class_col] == "ANTI ETCH" )
-         {
-             layer.positive = false;
-             layer.conductive = true;
-         }
-         else if( row[layer_class_col] == "ETCH" )
-         {
-             layer.conductive = true;
-         }
-     }
+        if( row[layer_class_col] == "ANTI ETCH" )
+        {
+            layer.positive = false;
+            layer.conductive = true;
+        }
+        else if( row[layer_class_col] == "ETCH" )
+        {
+            layer.conductive = true;
+        }
+    }
 
-     return rownum - aRow;
+    return rownum - aRow;
 }
 
 
 bool FABMASTER::assignLayers()
 {
-    std::vector<std::pair<std::string, int>> extra_layers
-    {
+    std::vector<std::pair<std::string, int>> extra_layers{
         { "ASSEMBLY_TOP", F_Fab },
         { "ASSEMBLY_BOTTOM", B_Fab },
         { "PLACE_BOUND_TOP", F_CrtYd },
@@ -751,8 +739,7 @@ bool FABMASTER::assignLayers()
             layer_order.push_back( &layer );
         }
         else if( ( layer.name.find( "SILK" ) != std::string::npos
-                   && layer.name.find( "AUTOSILK" )
-                              == std::string::npos ) // Skip the autosilk layer
+                   && layer.name.find( "AUTOSILK" ) == std::string::npos ) // Skip the autosilk layer
                  || layer.name.find( "DISPLAY" ) != std::string::npos )
         {
             if( layer.name.find( "B" ) != std::string::npos )
@@ -760,8 +747,7 @@ bool FABMASTER::assignLayers()
             else
                 layer.layerid = F_SilkS;
         }
-        else if( layer.name.find( "MASK" ) != std::string::npos ||
-                 layer.name.find( "MSK" ) != std::string::npos )
+        else if( layer.name.find( "MASK" ) != std::string::npos || layer.name.find( "MSK" ) != std::string::npos )
         {
             if( layer.name.find( "B" ) != std::string::npos )
                 layer.layerid = B_Mask;
@@ -836,8 +822,7 @@ bool FABMASTER::assignLayers()
 
     for( const auto& [layer_name, fabmaster_layer] : layers )
     {
-        wxLogTrace( traceFabmaster, wxT( "Layer %s -> KiCad layer %d" ), layer_name,
-                    fabmaster_layer.layerid );
+        wxLogTrace( traceFabmaster, wxT( "Layer %s -> KiCad layer %d" ), layer_name, fabmaster_layer.layerid );
     }
 
     return true;
@@ -856,23 +841,23 @@ size_t FABMASTER::processLayers( size_t aRow )
     if( rownum >= rows.size() )
         return 0;
 
-    auto& header = rows[aRow];
+    auto&  header = rows[aRow];
     double scale_factor = processScaleFactor( aRow + 1 );
 
     if( scale_factor <= 0.0 )
         return 0;
 
-    int layer_sort_col      = getColFromName( aRow, "LAYERSORT" );
-    int layer_subclass_col  = getColFromName( aRow, "LAYERSUBCLASS" );
-    int layer_art_col       = getColFromName( aRow, "LAYERARTWORK" );
-    int layer_use_col       = getColFromName( aRow, "LAYERUSE" );
-    int layer_cond_col      = getColFromName( aRow, "LAYERCONDUCTOR" );
-    int layer_er_col        = getColFromName( aRow, "LAYERDIELECTRICCONSTANT" );
-    int layer_rho_col       = getColFromName( aRow, "LAYERELECTRICALCONDUCTIVITY" );
-    int layer_mat_col       = getColFromName( aRow, "LAYERMATERIAL" );
+    int layer_sort_col = getColFromName( aRow, "LAYERSORT" );
+    int layer_subclass_col = getColFromName( aRow, "LAYERSUBCLASS" );
+    int layer_art_col = getColFromName( aRow, "LAYERARTWORK" );
+    int layer_use_col = getColFromName( aRow, "LAYERUSE" );
+    int layer_cond_col = getColFromName( aRow, "LAYERCONDUCTOR" );
+    int layer_er_col = getColFromName( aRow, "LAYERDIELECTRICCONSTANT" );
+    int layer_rho_col = getColFromName( aRow, "LAYERELECTRICALCONDUCTIVITY" );
+    int layer_mat_col = getColFromName( aRow, "LAYERMATERIAL" );
 
-    if( layer_sort_col < 0 || layer_subclass_col < 0 || layer_art_col < 0 || layer_use_col < 0
-            || layer_cond_col < 0 || layer_er_col < 0 || layer_rho_col < 0 || layer_mat_col < 0 )
+    if( layer_sort_col < 0 || layer_subclass_col < 0 || layer_art_col < 0 || layer_use_col < 0 || layer_cond_col < 0
+        || layer_er_col < 0 || layer_rho_col < 0 || layer_mat_col < 0 )
         return 0;
 
     for( ; rownum < rows.size() && rows[rownum].size() > 0 && rows[rownum][0] == "S"; ++rownum )
@@ -881,10 +866,8 @@ size_t FABMASTER::processLayers( size_t aRow )
 
         if( row.size() != header.size() )
         {
-            reportError( _( "Invalid row size in row %zu. Expecting %zu elements but found %zu." ),
-                         rownum,
-                         header.size(),
-                         row.size() );
+            reportError( _( "Invalid row size in row %zu. Expecting %zu elements but found %zu." ), rownum,
+                         header.size(), row.size() );
             continue;
         }
 
@@ -928,35 +911,34 @@ size_t FABMASTER::processCustomPads( size_t aRow )
     if( rownum >= rows.size() )
         return 0;
 
-    auto& header = rows[aRow];
+    auto&  header = rows[aRow];
     double scale_factor = processScaleFactor( aRow + 1 );
 
     if( scale_factor <= 0.0 )
         return 0;
 
-    int pad_subclass_col     = getColFromName( aRow, "SUBCLASS" );
-    int pad_shape_name_col   = getColFromName( aRow, "PADSHAPENAME" );
-    int pad_grdata_name_col  = getColFromName( aRow, "GRAPHICDATANAME" );
-    int pad_grdata_num_col   = getColFromName( aRow, "GRAPHICDATANUMBER" );
-    int pad_record_tag_col   = getColFromName( aRow, "RECORDTAG" );
-    int pad_grdata1_col      = getColFromName( aRow, "GRAPHICDATA1" );
-    int pad_grdata2_col      = getColFromName( aRow, "GRAPHICDATA2" );
-    int pad_grdata3_col      = getColFromName( aRow, "GRAPHICDATA3" );
-    int pad_grdata4_col      = getColFromName( aRow, "GRAPHICDATA4" );
-    int pad_grdata5_col      = getColFromName( aRow, "GRAPHICDATA5" );
-    int pad_grdata6_col      = getColFromName( aRow, "GRAPHICDATA6" );
-    int pad_grdata7_col      = getColFromName( aRow, "GRAPHICDATA7" );
-    int pad_grdata8_col      = getColFromName( aRow, "GRAPHICDATA8" );
-    int pad_grdata9_col      = getColFromName( aRow, "GRAPHICDATA9" );
-    int pad_stack_name_col   = getColFromName( aRow, "PADSTACKNAME" );
-    int pad_refdes_col       = getColFromName( aRow, "REFDES" );
-    int pad_pin_num_col      = getColFromName( aRow, "PINNUMBER" );
+    int pad_subclass_col = getColFromName( aRow, "SUBCLASS" );
+    int pad_shape_name_col = getColFromName( aRow, "PADSHAPENAME" );
+    int pad_grdata_name_col = getColFromName( aRow, "GRAPHICDATANAME" );
+    int pad_grdata_num_col = getColFromName( aRow, "GRAPHICDATANUMBER" );
+    int pad_record_tag_col = getColFromName( aRow, "RECORDTAG" );
+    int pad_grdata1_col = getColFromName( aRow, "GRAPHICDATA1" );
+    int pad_grdata2_col = getColFromName( aRow, "GRAPHICDATA2" );
+    int pad_grdata3_col = getColFromName( aRow, "GRAPHICDATA3" );
+    int pad_grdata4_col = getColFromName( aRow, "GRAPHICDATA4" );
+    int pad_grdata5_col = getColFromName( aRow, "GRAPHICDATA5" );
+    int pad_grdata6_col = getColFromName( aRow, "GRAPHICDATA6" );
+    int pad_grdata7_col = getColFromName( aRow, "GRAPHICDATA7" );
+    int pad_grdata8_col = getColFromName( aRow, "GRAPHICDATA8" );
+    int pad_grdata9_col = getColFromName( aRow, "GRAPHICDATA9" );
+    int pad_stack_name_col = getColFromName( aRow, "PADSTACKNAME" );
+    int pad_refdes_col = getColFromName( aRow, "REFDES" );
+    int pad_pin_num_col = getColFromName( aRow, "PINNUMBER" );
 
     if( pad_subclass_col < 0 || pad_shape_name_col < 0 || pad_grdata1_col < 0 || pad_grdata2_col < 0
-            || pad_grdata3_col < 0 || pad_grdata4_col < 0 || pad_grdata5_col < 0
-            || pad_grdata6_col < 0 || pad_grdata7_col < 0 || pad_grdata8_col < 0
-            || pad_grdata9_col < 0 || pad_stack_name_col < 0 || pad_refdes_col < 0
-            || pad_pin_num_col < 0 )
+        || pad_grdata3_col < 0 || pad_grdata4_col < 0 || pad_grdata5_col < 0 || pad_grdata6_col < 0
+        || pad_grdata7_col < 0 || pad_grdata8_col < 0 || pad_grdata9_col < 0 || pad_stack_name_col < 0
+        || pad_refdes_col < 0 || pad_pin_num_col < 0 )
         return 0;
 
     for( ; rownum < rows.size() && rows[rownum].size() > 0 && rows[rownum][0] == "S"; ++rownum )
@@ -965,17 +947,15 @@ size_t FABMASTER::processCustomPads( size_t aRow )
 
         if( row.size() != header.size() )
         {
-            reportError( _( "Invalid row size in row %zu. Expecting %zu elements but found %zu." ),
-                         rownum,
-                         header.size(),
-                         row.size() );
+            reportError( _( "Invalid row size in row %zu. Expecting %zu elements but found %zu." ), rownum,
+                         header.size(), row.size() );
 
             continue;
         }
 
-        auto& pad_layer         = row[pad_subclass_col];
-        auto pad_shape_name     = row[pad_shape_name_col];
-        auto& pad_record_tag    = row[pad_record_tag_col];
+        auto& pad_layer = row[pad_subclass_col];
+        auto  pad_shape_name = row[pad_shape_name_col];
+        auto& pad_record_tag = row[pad_record_tag_col];
 
         GRAPHIC_DATA gr_data;
         gr_data.graphic_dataname = row[pad_grdata_name_col];
@@ -990,29 +970,28 @@ size_t FABMASTER::processCustomPads( size_t aRow )
         gr_data.graphic_data8 = row[pad_grdata8_col];
         gr_data.graphic_data9 = row[pad_grdata9_col];
 
-        auto& pad_stack_name     = row[pad_stack_name_col];
-        auto& pad_refdes         = row[pad_refdes_col];
-        auto& pad_pin_num        = row[pad_pin_num_col];
+        auto& pad_stack_name = row[pad_stack_name_col];
+        auto& pad_refdes = row[pad_refdes_col];
+        auto& pad_pin_num = row[pad_pin_num_col];
 
         // N.B. We get the FIGSHAPE records as "FIG_SHAPE name".  We only want "name"
         // and we don't process other pad shape records
         std::string prefix( "FIG_SHAPE " );
 
         if( pad_shape_name.length() <= prefix.length()
-                || !std::equal( prefix.begin(), prefix.end(), pad_shape_name.begin() ) )
+            || !std::equal( prefix.begin(), prefix.end(), pad_shape_name.begin() ) )
         {
             continue;
         }
 
         // Custom pads are a series of records with the same record ID but incrementing
         // Sequence numbers.
-        int id          = -1;
-        int seq         = -1;
+        int id = -1;
+        int seq = -1;
 
         if( std::sscanf( pad_record_tag.c_str(), "%d %d", &id, &seq ) != 2 )
         {
-            reportError( _( "Invalid format for id string '%s' in custom pad row %zu." ),
-                         pad_record_tag.c_str(),
+            reportError( _( "Invalid format for id string '%s' in custom pad row %zu." ), pad_record_tag.c_str(),
                          rownum );
             continue;
         }
@@ -1049,20 +1028,17 @@ size_t FABMASTER::processCustomPads( size_t aRow )
             // emplace may fail here, in which case, it returns the correct position to use for
             // the existing map
             auto pad_it = custom_pad.elements.emplace( id, graphic_element{} );
-            auto retval = pad_it.first->second.insert( std::move(gr_item ) );
+            auto retval = pad_it.first->second.insert( std::move( gr_item ) );
 
             if( !retval.second )
             {
-                reportError( _( "Could not insert graphical item %d into padstack '%s'." ),
-                             seq,
+                reportError( _( "Could not insert graphical item %d into padstack '%s'." ), seq,
                              pad_stack_name.c_str() );
             }
         }
         else
         {
-            reportError( _( "Unrecognized pad shape primitive '%s' in row %zu." ),
-                         gr_data.graphic_dataname,
-                         rownum );
+            reportError( _( "Unrecognized pad shape primitive '%s' in row %zu." ), gr_data.graphic_dataname, rownum );
         }
     }
 
@@ -1070,17 +1046,16 @@ size_t FABMASTER::processCustomPads( size_t aRow )
 }
 
 
-FABMASTER::GRAPHIC_LINE* FABMASTER::processLine( const FABMASTER::GRAPHIC_DATA& aData,
-                                                 double aScale )
+FABMASTER::GRAPHIC_LINE* FABMASTER::processLine( const FABMASTER::GRAPHIC_DATA& aData, double aScale )
 {
-    GRAPHIC_LINE* new_line = new GRAPHIC_LINE ;
+    GRAPHIC_LINE* new_line = new GRAPHIC_LINE;
 
-    new_line->shape   = GR_SHAPE_LINE;
+    new_line->shape = GR_SHAPE_LINE;
     new_line->start_x = KiROUND( readDouble( aData.graphic_data1 ) * aScale );
     new_line->start_y = -KiROUND( readDouble( aData.graphic_data2 ) * aScale );
-    new_line->end_x   = KiROUND( readDouble( aData.graphic_data3 ) * aScale );
-    new_line->end_y   = -KiROUND( readDouble( aData.graphic_data4 ) * aScale );
-    new_line->width   = KiROUND( readDouble( aData.graphic_data5 ) * aScale );
+    new_line->end_x = KiROUND( readDouble( aData.graphic_data3 ) * aScale );
+    new_line->end_y = -KiROUND( readDouble( aData.graphic_data4 ) * aScale );
+    new_line->width = KiROUND( readDouble( aData.graphic_data5 ) * aScale );
 
     return new_line;
 }
@@ -1088,24 +1063,23 @@ FABMASTER::GRAPHIC_LINE* FABMASTER::processLine( const FABMASTER::GRAPHIC_DATA& 
 
 FABMASTER::GRAPHIC_ARC* FABMASTER::processArc( const FABMASTER::GRAPHIC_DATA& aData, double aScale )
 {
-    GRAPHIC_ARC* new_arc = new GRAPHIC_ARC ;
+    GRAPHIC_ARC* new_arc = new GRAPHIC_ARC;
 
-    new_arc->shape    = GR_SHAPE_ARC;
-    new_arc->start_x  = KiROUND( readDouble( aData.graphic_data1 ) * aScale );
-    new_arc->start_y  = -KiROUND( readDouble( aData.graphic_data2 ) * aScale );
-    new_arc->end_x    = KiROUND( readDouble( aData.graphic_data3 ) * aScale );
-    new_arc->end_y    = -KiROUND( readDouble( aData.graphic_data4 ) * aScale );
+    new_arc->shape = GR_SHAPE_ARC;
+    new_arc->start_x = KiROUND( readDouble( aData.graphic_data1 ) * aScale );
+    new_arc->start_y = -KiROUND( readDouble( aData.graphic_data2 ) * aScale );
+    new_arc->end_x = KiROUND( readDouble( aData.graphic_data3 ) * aScale );
+    new_arc->end_y = -KiROUND( readDouble( aData.graphic_data4 ) * aScale );
     new_arc->center_x = KiROUND( readDouble( aData.graphic_data5 ) * aScale );
     new_arc->center_y = -KiROUND( readDouble( aData.graphic_data6 ) * aScale );
-    new_arc->radius   = KiROUND( readDouble( aData.graphic_data7 ) * aScale );
-    new_arc->width    = KiROUND( readDouble( aData.graphic_data8 ) * aScale );
+    new_arc->radius = KiROUND( readDouble( aData.graphic_data7 ) * aScale );
+    new_arc->width = KiROUND( readDouble( aData.graphic_data8 ) * aScale );
 
     new_arc->clockwise = ( aData.graphic_data9 != "COUNTERCLOCKWISE" );
 
     EDA_ANGLE startangle( VECTOR2I( new_arc->start_x, new_arc->start_y )
-                            - VECTOR2I( new_arc->center_x, new_arc->center_y ) );
-    EDA_ANGLE endangle( VECTOR2I( new_arc->end_x, new_arc->end_y )
-                            - VECTOR2I( new_arc->center_x, new_arc->center_y ) );
+                          - VECTOR2I( new_arc->center_x, new_arc->center_y ) );
+    EDA_ANGLE endangle( VECTOR2I( new_arc->end_x, new_arc->end_y ) - VECTOR2I( new_arc->center_x, new_arc->center_y ) );
     EDA_ANGLE angle;
 
     startangle.Normalize();
@@ -1159,8 +1133,8 @@ FABMASTER::GRAPHIC_ARC* FABMASTER::processCircle( const GRAPHIC_DATA& aData, dou
         KiROUND( readDouble( aData.graphic_data1 ) * aScale ),
         -KiROUND( readDouble( aData.graphic_data2 ) * aScale ),
     };
-    const VECTOR2I size = KiROUND( readDouble( aData.graphic_data3 ) * aScale,
-                                   readDouble( aData.graphic_data4 ) * aScale );
+    const VECTOR2I size =
+            KiROUND( readDouble( aData.graphic_data3 ) * aScale, readDouble( aData.graphic_data4 ) * aScale );
 
     if( size.x != size.y )
     {
@@ -1193,8 +1167,7 @@ FABMASTER::GRAPHIC_ARC* FABMASTER::processCircle( const GRAPHIC_DATA& aData, dou
 }
 
 
-FABMASTER::GRAPHIC_RECTANGLE* FABMASTER::processRectangle( const FABMASTER::GRAPHIC_DATA& aData,
-                                                           double aScale )
+FABMASTER::GRAPHIC_RECTANGLE* FABMASTER::processRectangle( const FABMASTER::GRAPHIC_DATA& aData, double aScale )
 {
     /*
      * Examples:
@@ -1203,20 +1176,19 @@ FABMASTER::GRAPHIC_RECTANGLE* FABMASTER::processRectangle( const FABMASTER::GRAP
 
     GRAPHIC_RECTANGLE* new_rect = new GRAPHIC_RECTANGLE;
 
-    new_rect->shape   = GR_SHAPE_RECTANGLE;
+    new_rect->shape = GR_SHAPE_RECTANGLE;
     new_rect->start_x = KiROUND( readDouble( aData.graphic_data1 ) * aScale );
     new_rect->start_y = -KiROUND( readDouble( aData.graphic_data2 ) * aScale );
-    new_rect->end_x   = KiROUND( readDouble( aData.graphic_data3 ) * aScale );
-    new_rect->end_y   = -KiROUND( readDouble( aData.graphic_data4 ) * aScale );
-    new_rect->fill    = aData.graphic_data5 == "1";
-    new_rect->width   = 0;
+    new_rect->end_x = KiROUND( readDouble( aData.graphic_data3 ) * aScale );
+    new_rect->end_y = -KiROUND( readDouble( aData.graphic_data4 ) * aScale );
+    new_rect->fill = aData.graphic_data5 == "1";
+    new_rect->width = 0;
 
     return new_rect;
 }
 
 
-FABMASTER::GRAPHIC_RECTANGLE* FABMASTER::processFigRectangle( const FABMASTER::GRAPHIC_DATA& aData,
-                                                              double aScale )
+FABMASTER::GRAPHIC_RECTANGLE* FABMASTER::processFigRectangle( const FABMASTER::GRAPHIC_DATA& aData, double aScale )
 {
     /*
      * Examples:
@@ -1243,8 +1215,7 @@ FABMASTER::GRAPHIC_RECTANGLE* FABMASTER::processFigRectangle( const FABMASTER::G
 }
 
 
-FABMASTER::GRAPHIC_RECTANGLE* FABMASTER::processSquare( const FABMASTER::GRAPHIC_DATA& aData,
-                                                        double                         aScale )
+FABMASTER::GRAPHIC_RECTANGLE* FABMASTER::processSquare( const FABMASTER::GRAPHIC_DATA& aData, double aScale )
 {
     /*
      * Example:
@@ -1256,8 +1227,7 @@ FABMASTER::GRAPHIC_RECTANGLE* FABMASTER::processSquare( const FABMASTER::GRAPHIC
 }
 
 
-FABMASTER::GRAPHIC_OBLONG* FABMASTER::processOblong( const FABMASTER::GRAPHIC_DATA& aData,
-                                                     double                         aScale )
+FABMASTER::GRAPHIC_OBLONG* FABMASTER::processOblong( const FABMASTER::GRAPHIC_DATA& aData, double aScale )
 {
     /*
      * Examples:
@@ -1280,8 +1250,7 @@ FABMASTER::GRAPHIC_OBLONG* FABMASTER::processOblong( const FABMASTER::GRAPHIC_DA
 }
 
 
-FABMASTER::GRAPHIC_POLYGON* FABMASTER::processPolygon( const FABMASTER::GRAPHIC_DATA& aData,
-                                                       double                         aScale )
+FABMASTER::GRAPHIC_POLYGON* FABMASTER::processPolygon( const FABMASTER::GRAPHIC_DATA& aData, double aScale )
 {
     /*
      * Examples:
@@ -1351,18 +1320,15 @@ FABMASTER::GRAPHIC_POLYGON* FABMASTER::processPolygon( const FABMASTER::GRAPHIC_
     }
     else
     {
-        wxCHECK_MSG( false, nullptr,
-                     wxString::Format( "Unhandled polygon type: %s", aData.graphic_dataname ) );
+        wxCHECK_MSG( false, nullptr, wxString::Format( "Unhandled polygon type: %s", aData.graphic_dataname ) );
     }
 
-    new_poly->m_pts =
-            KIGEOM::MakeRegularPolygonPoints( c, n_pts, radius, across_corners, pt0_angle );
+    new_poly->m_pts = KIGEOM::MakeRegularPolygonPoints( c, n_pts, radius, across_corners, pt0_angle );
     return new_poly.release();
 }
 
 
-FABMASTER::GRAPHIC_CROSS* FABMASTER::processCross( const FABMASTER::GRAPHIC_DATA& aData,
-                                                   double                         aScale )
+FABMASTER::GRAPHIC_CROSS* FABMASTER::processCross( const FABMASTER::GRAPHIC_DATA& aData, double aScale )
 {
     /*
      * Examples:
@@ -1381,16 +1347,15 @@ FABMASTER::GRAPHIC_CROSS* FABMASTER::processCross( const FABMASTER::GRAPHIC_DATA
 }
 
 
-FABMASTER::GRAPHIC_TEXT* FABMASTER::processText( const FABMASTER::GRAPHIC_DATA& aData,
-                                                 double                         aScale )
+FABMASTER::GRAPHIC_TEXT* FABMASTER::processText( const FABMASTER::GRAPHIC_DATA& aData, double aScale )
 {
     GRAPHIC_TEXT* new_text = new GRAPHIC_TEXT;
 
-    new_text->shape    = GR_SHAPE_TEXT;
-    new_text->start_x  = KiROUND( readDouble( aData.graphic_data1 ) * aScale );
-    new_text->start_y  = -KiROUND( readDouble( aData.graphic_data2 ) * aScale );
+    new_text->shape = GR_SHAPE_TEXT;
+    new_text->start_x = KiROUND( readDouble( aData.graphic_data1 ) * aScale );
+    new_text->start_y = -KiROUND( readDouble( aData.graphic_data2 ) * aScale );
     new_text->rotation = KiROUND( readDouble( aData.graphic_data3 ) );
-    new_text->mirror   = ( aData.graphic_data4 == "YES" );
+    new_text->mirror = ( aData.graphic_data4 == "YES" );
 
     if( aData.graphic_data5 == "RIGHT" )
         new_text->orient = GR_TEXT_H_ALIGN_RIGHT;
@@ -1403,20 +1368,20 @@ FABMASTER::GRAPHIC_TEXT* FABMASTER::processText( const FABMASTER::GRAPHIC_DATA& 
 
     if( toks.size() < 8 )
     {
-            // We log the error here but continue in the case of too few tokens
-            reportError( _( "Invalid token count. Expected 8 but found %zu." ), toks.size() );
-            new_text->height = 0;
-            new_text->width  = 0;
-            new_text->ital   = false;
-            new_text->thickness = 0;
+        // We log the error here but continue in the case of too few tokens
+        reportError( _( "Invalid token count. Expected 8 but found %zu." ), toks.size() );
+        new_text->height = 0;
+        new_text->width = 0;
+        new_text->ital = false;
+        new_text->thickness = 0;
     }
     else
     {
         // 0 = size
         // 1 = font
         new_text->height = KiROUND( readDouble( toks[2] ) * aScale );
-        new_text->width  = KiROUND( readDouble( toks[3] ) * aScale );
-        new_text->ital   = readDouble( toks[4] ) != 0.0;
+        new_text->width = KiROUND( readDouble( toks[3] ) * aScale );
+        new_text->ital = readDouble( toks[4] ) != 0.0;
         // 5 = character spacing
         // 6 = line spacing
         new_text->thickness = KiROUND( readDouble( toks[7] ) * aScale );
@@ -1487,7 +1452,7 @@ size_t FABMASTER::processGeometry( size_t aRow )
         return 0;
 
     const single_row& header = rows[aRow];
-    double scale_factor = processScaleFactor( aRow + 1 );
+    double            scale_factor = processScaleFactor( aRow + 1 );
 
     if( scale_factor <= 0.0 )
         return 0;
@@ -1508,11 +1473,10 @@ size_t FABMASTER::processGeometry( size_t aRow )
     int geo_sym_name_col = getColFromName( aRow, "SYMNAME" );
     int geo_refdes_col = getColFromName( aRow, "REFDES" );
 
-    if( geo_name_col < 0 || geo_num_col < 0 || geo_grdata1_col < 0 || geo_grdata2_col < 0
-            || geo_grdata3_col < 0 || geo_grdata4_col < 0 || geo_grdata5_col < 0
-            || geo_grdata6_col < 0 || geo_grdata7_col < 0 || geo_grdata8_col < 0
-            || geo_grdata9_col < 0 || geo_subclass_col < 0 || geo_sym_name_col < 0
-            || geo_refdes_col < 0 )
+    if( geo_name_col < 0 || geo_num_col < 0 || geo_grdata1_col < 0 || geo_grdata2_col < 0 || geo_grdata3_col < 0
+        || geo_grdata4_col < 0 || geo_grdata5_col < 0 || geo_grdata6_col < 0 || geo_grdata7_col < 0
+        || geo_grdata8_col < 0 || geo_grdata9_col < 0 || geo_subclass_col < 0 || geo_sym_name_col < 0
+        || geo_refdes_col < 0 )
         return 0;
 
     for( ; rownum < rows.size() && rows[rownum].size() > 0 && rows[rownum][0] == "S"; ++rownum )
@@ -1521,10 +1485,8 @@ size_t FABMASTER::processGeometry( size_t aRow )
 
         if( row.size() != header.size() )
         {
-            reportError( _( "Invalid row size in row %zu. Expecting %zu elements but found %zu." ),
-                         rownum,
-                         header.size(),
-                         row.size() );
+            reportError( _( "Invalid row size in row %zu. Expecting %zu elements but found %zu." ), rownum,
+                         header.size(), row.size() );
             continue;
         }
 
@@ -1547,15 +1509,13 @@ size_t FABMASTER::processGeometry( size_t aRow )
 
         // Grouped graphics are a series of records with the same record ID but incrementing
         // Sequence numbers.
-        int id          = -1;
-        int seq         = -1;
-        int subseq      = 0;
+        int id = -1;
+        int seq = -1;
+        int subseq = 0;
 
         if( std::sscanf( geo_tag.c_str(), "%d %d %d", &id, &seq, &subseq ) < 2 )
         {
-            reportError( _( "Invalid format for record_tag string '%s' in row %zu." ),
-                         geo_tag.c_str(),
-                         rownum );
+            reportError( _( "Invalid format for record_tag string '%s' in row %zu." ), geo_tag.c_str(), rownum );
             continue;
         }
 
@@ -1574,9 +1534,9 @@ size_t FABMASTER::processGeometry( size_t aRow )
             {
                 GEOM_GRAPHIC new_gr;
                 new_gr.subclass = row[geo_subclass_col];
-                new_gr.refdes   = row[geo_refdes_col];
-                new_gr.name     = row[geo_sym_name_col];
-                new_gr.id       = id;
+                new_gr.refdes = row[geo_refdes_col];
+                new_gr.name = row[geo_sym_name_col];
+                new_gr.id = id;
                 new_gr.elements = std::make_unique<graphic_element>();
                 board_graphics.push_back( std::move( new_gr ) );
             }
@@ -1586,17 +1546,16 @@ size_t FABMASTER::processGeometry( size_t aRow )
         }
         else
         {
-            auto sym_gr_it = comp_graphics.emplace( geo_refdes,
-                    std::map<int, GEOM_GRAPHIC>{} );
-            auto map_it = sym_gr_it.first->second.emplace( id, GEOM_GRAPHIC{} );
+            auto  sym_gr_it = comp_graphics.emplace( geo_refdes, std::map<int, GEOM_GRAPHIC>{} );
+            auto  map_it = sym_gr_it.first->second.emplace( id, GEOM_GRAPHIC{} );
             auto& gr = map_it.first;
 
             if( map_it.second )
             {
                 gr->second.subclass = row[geo_subclass_col];
-                gr->second.refdes   = row[geo_refdes_col];
-                gr->second.name     = row[geo_sym_name_col];
-                gr->second.id       = id;
+                gr->second.refdes = row[geo_refdes_col];
+                gr->second.name = row[geo_sym_name_col];
+                gr->second.id = id;
                 gr->second.elements = std::make_unique<graphic_element>();
             }
 
@@ -1619,7 +1578,7 @@ size_t FABMASTER::processVias( size_t aRow )
         return 0;
 
     const single_row& header = rows[aRow];
-    double scale_factor = processScaleFactor( aRow + 1 );
+    double            scale_factor = processScaleFactor( aRow + 1 );
 
     if( scale_factor <= 0.0 )
         return 0;
@@ -1630,8 +1589,7 @@ size_t FABMASTER::processVias( size_t aRow )
     int net_name_col = getColFromName( aRow, "NETNAME" );
     int test_point_col = getColFromName( aRow, "TESTPOINT" );
 
-    if( viax_col < 0 || viay_col < 0 || padstack_name_col < 0 || net_name_col < 0
-            || test_point_col < 0 )
+    if( viax_col < 0 || viay_col < 0 || padstack_name_col < 0 || net_name_col < 0 || test_point_col < 0 )
         return 0;
 
     for( ; rownum < rows.size() && rows[rownum].size() > 0 && rows[rownum][0] == "S"; ++rownum )
@@ -1640,10 +1598,8 @@ size_t FABMASTER::processVias( size_t aRow )
 
         if( row.size() != header.size() )
         {
-            reportError( _( "Invalid row size in row %zu. Expecting %zu elements but found %zu." ),
-                         rownum,
-                         header.size(),
-                         row.size() );
+            reportError( _( "Invalid row size in row %zu. Expecting %zu elements but found %zu." ), rownum,
+                         header.size(), row.size() );
             continue;
         }
 
@@ -1674,7 +1630,7 @@ size_t FABMASTER::processTraces( size_t aRow )
         return 0;
 
     const single_row& header = rows[aRow];
-    double scale_factor = processScaleFactor( aRow + 1 );
+    double            scale_factor = processScaleFactor( aRow + 1 );
 
     if( scale_factor <= 0.0 )
         return 0;
@@ -1695,10 +1651,9 @@ size_t FABMASTER::processTraces( size_t aRow )
     int grdata9_col = getColFromName( aRow, "GRAPHICDATA9" );
     int netname_col = getColFromName( aRow, "NETNAME" );
 
-    if( class_col < 0 || layer_col < 0 || grdata_name_col < 0 || grdata_num_col < 0
-            || tag_col < 0 || grdata1_col < 0 || grdata2_col < 0 || grdata3_col < 0
-            || grdata4_col < 0 || grdata5_col < 0 || grdata6_col < 0 || grdata7_col < 0
-            || grdata8_col < 0 || grdata9_col < 0 || netname_col < 0 )
+    if( class_col < 0 || layer_col < 0 || grdata_name_col < 0 || grdata_num_col < 0 || tag_col < 0 || grdata1_col < 0
+        || grdata2_col < 0 || grdata3_col < 0 || grdata4_col < 0 || grdata5_col < 0 || grdata6_col < 0
+        || grdata7_col < 0 || grdata8_col < 0 || grdata9_col < 0 || netname_col < 0 )
         return 0;
 
     for( ; rownum < rows.size() && rows[rownum].size() > 0 && rows[rownum][0] == "S"; ++rownum )
@@ -1707,10 +1662,8 @@ size_t FABMASTER::processTraces( size_t aRow )
 
         if( row.size() != header.size() )
         {
-            reportError( _( "Invalid row size in row %zu.  Expecting %zu elements but found %zu." ),
-                         rownum,
-                         header.size(),
-                         row.size() );
+            reportError( _( "Invalid row size in row %zu.  Expecting %zu elements but found %zu." ), rownum,
+                         header.size(), row.size() );
             continue;
         }
 
@@ -1730,15 +1683,13 @@ size_t FABMASTER::processTraces( size_t aRow )
         const std::string& geo_tag = row[tag_col];
         // Grouped graphics are a series of records with the same record ID but incrementing
         // Sequence numbers.
-        int id          = -1;
-        int seq         = -1;
-        int subseq      = 0;
+        int id = -1;
+        int seq = -1;
+        int subseq = 0;
 
         if( std::sscanf( geo_tag.c_str(), "%d %d %d", &id, &seq, &subseq ) < 2 )
         {
-            reportError( _( "Invalid format for record_tag string '%s' in row %zu." ),
-                         geo_tag.c_str(),
-                         rownum );
+            reportError( _( "Invalid format for record_tag string '%s' in row %zu." ), geo_tag.c_str(), rownum );
             continue;
         }
 
@@ -1747,16 +1698,15 @@ size_t FABMASTER::processTraces( size_t aRow )
         if( !gr_item )
         {
             wxLogTrace( traceFabmaster, wxT( "Unhandled graphic item '%s' in row %zu." ),
-                        gr_data.graphic_dataname.c_str(),
-                        rownum );
+                        gr_data.graphic_dataname.c_str(), rownum );
             continue;
         }
 
         auto new_trace = std::make_unique<TRACE>();
-        new_trace->id      = id;
-        new_trace->layer   = row[layer_col];
+        new_trace->id = id;
+        new_trace->layer = row[layer_col];
         new_trace->netname = row[netname_col];
-        new_trace->lclass  = row[class_col];
+        new_trace->lclass = row[class_col];
 
         gr_item->layer = row[layer_col];
         gr_item->seq = seq;
@@ -1765,8 +1715,8 @@ size_t FABMASTER::processTraces( size_t aRow )
         // Collect the reference designator positions for the footprints later
         if( new_trace->lclass == "REF DES" )
         {
-            auto result = refdes.emplace( std::move( new_trace ) );
-            auto& ref   = *result.first;
+            auto  result = refdes.emplace( std::move( new_trace ) );
+            auto& ref = *result.first;
             ref->segment.emplace( std::move( gr_item ) );
         }
         else if( new_trace->lclass == "DEVICE TYPE" || new_trace->lclass == "COMPONENT VALUE"
@@ -1785,30 +1735,24 @@ size_t FABMASTER::processTraces( size_t aRow )
         }
         else if( gr_item->width == 0 )
         {
-            auto result = zones.emplace( std::move( new_trace ) );
-            auto& zone  = *result.first;
-            auto gr_result = zone->segment.emplace( std::move( gr_item ) );
+            auto  result = zones.emplace( std::move( new_trace ) );
+            auto& zone = *result.first;
+            auto  gr_result = zone->segment.emplace( std::move( gr_item ) );
 
             if( !gr_result.second )
             {
-                reportError( _( "Duplicate item for ID %d and sequence %d in row %zu." ),
-                             id,
-                             seq,
-                             rownum );
+                reportError( _( "Duplicate item for ID %d and sequence %d in row %zu." ), id, seq, rownum );
             }
         }
         else
         {
-            auto result = traces.emplace( std::move( new_trace ) );
-            auto& trace  = *result.first;
-            auto gr_result = trace->segment.emplace( std::move( gr_item ) );
+            auto  result = traces.emplace( std::move( new_trace ) );
+            auto& trace = *result.first;
+            auto  gr_result = trace->segment.emplace( std::move( gr_item ) );
 
             if( !gr_result.second )
             {
-                reportError( _( "Duplicate item for ID %d and sequence %d in row %zu." ),
-                             id,
-                             seq,
-                             rownum );
+                reportError( _( "Duplicate item for ID %d and sequence %d in row %zu." ), id, seq, rownum );
             }
         }
     }
@@ -1821,7 +1765,7 @@ FABMASTER::SYMTYPE FABMASTER::parseSymType( const std::string& aSymType )
 {
     if( aSymType == "PACKAGE" )
         return SYMTYPE_PACKAGE;
-    else if( aSymType == "DRAFTING")
+    else if( aSymType == "DRAFTING" )
         return SYMTYPE_DRAFTING;
     else if( aSymType == "MECHANICAL" )
         return SYMTYPE_MECH;
@@ -1857,7 +1801,7 @@ size_t FABMASTER::processFootprints( size_t aRow )
         return 0;
 
     const single_row& header = rows[aRow];
-    double scale_factor = processScaleFactor( aRow + 1 );
+    double            scale_factor = processScaleFactor( aRow + 1 );
 
     if( scale_factor <= 0.0 )
         return 0;
@@ -1878,10 +1822,9 @@ size_t FABMASTER::processFootprints( size_t aRow )
     int comptol_col = getColFromName( aRow, "COMPTOL" );
     int compvolt_col = getColFromName( aRow, "COMPVOLTAGE" );
 
-    if( refdes_col < 0 || compclass_col < 0 || comppartnum_col < 0 || compheight_col < 0
-            || compdevlabelcol < 0 || compinscode_col < 0 || symtype_col < 0 || symname_col < 0
-            || symmirror_col < 0 || symrotate_col < 0 || symx_col < 0 || symy_col < 0
-            || compvalue_col < 0 || comptol_col < 0 || compvolt_col < 0 )
+    if( refdes_col < 0 || compclass_col < 0 || comppartnum_col < 0 || compheight_col < 0 || compdevlabelcol < 0
+        || compinscode_col < 0 || symtype_col < 0 || symname_col < 0 || symmirror_col < 0 || symrotate_col < 0
+        || symx_col < 0 || symy_col < 0 || compvalue_col < 0 || comptol_col < 0 || compvolt_col < 0 )
         return 0;
 
     for( ; rownum < rows.size() && rows[rownum].size() > 0 && rows[rownum][0] == "S"; ++rownum )
@@ -1890,10 +1833,8 @@ size_t FABMASTER::processFootprints( size_t aRow )
 
         if( row.size() != header.size() )
         {
-            reportError( _( "Invalid row size in row %zu. Expecting %zu elements but found %zu." ),
-                         rownum,
-                         header.size(),
-                         row.size() );
+            reportError( _( "Invalid row size in row %zu. Expecting %zu elements but found %zu." ), rownum,
+                         header.size(), row.size() );
             continue;
         }
 
@@ -1953,7 +1894,7 @@ size_t FABMASTER::processPins( size_t aRow )
         return 0;
 
     const single_row& header = rows[aRow];
-    double scale_factor = processScaleFactor( aRow + 1 );
+    double            scale_factor = processScaleFactor( aRow + 1 );
 
     if( scale_factor <= 0.0 )
         return 0;
@@ -1969,9 +1910,8 @@ size_t FABMASTER::processPins( size_t aRow )
     int pinrot_col = getColFromName( aRow, "PINROTATION" );
     int testpoint_col = getColFromName( aRow, "TESTPOINT" );
 
-    if( symname_col < 0 ||symmirror_col < 0 || pinname_col < 0 || pinnum_col < 0 || pinx_col < 0
-            || piny_col < 0 || padstack_col < 0 || refdes_col < 0 || pinrot_col < 0
-            || testpoint_col < 0 )
+    if( symname_col < 0 || symmirror_col < 0 || pinname_col < 0 || pinnum_col < 0 || pinx_col < 0 || piny_col < 0
+        || padstack_col < 0 || refdes_col < 0 || pinrot_col < 0 || testpoint_col < 0 )
         return 0;
 
     for( ; rownum < rows.size() && rows[rownum].size() > 0 && rows[rownum][0] == "S"; ++rownum )
@@ -1980,10 +1920,8 @@ size_t FABMASTER::processPins( size_t aRow )
 
         if( row.size() != header.size() )
         {
-            reportError( _( "Invalid row size in row %zu. Expecting %zu elements but found %zu." ),
-                         rownum,
-                         header.size(),
-                         row.size() );
+            reportError( _( "Invalid row size in row %zu. Expecting %zu elements but found %zu." ), rownum,
+                         header.size(), row.size() );
             continue;
         }
 
@@ -2008,8 +1946,7 @@ size_t FABMASTER::processPins( size_t aRow )
 
         if( map_it == pins.end() )
         {
-            auto retval = pins.insert( std::make_pair( pin_key, std::set<std::unique_ptr<PIN>,
-                                                       PIN::BY_NUM>{} ) );
+            auto retval = pins.insert( std::make_pair( pin_key, std::set<std::unique_ptr<PIN>, PIN::BY_NUM>{} ) );
             map_it = retval.first;
         }
 
@@ -2031,7 +1968,7 @@ size_t FABMASTER::processNets( size_t aRow )
         return 0;
 
     const single_row& header = rows[aRow];
-    double scale_factor = processScaleFactor( aRow + 1 );
+    double            scale_factor = processScaleFactor( aRow + 1 );
 
     if( scale_factor <= 0.0 )
         return 0;
@@ -2043,8 +1980,7 @@ size_t FABMASTER::processNets( size_t aRow )
     int pingnd_col = getColFromName( aRow, "PINGROUND" );
     int pinpwr_col = getColFromName( aRow, "PINPOWER" );
 
-    if( netname_col < 0 || refdes_col < 0 || pinnum_col < 0 || pinname_col < 0 || pingnd_col < 0
-            || pinpwr_col < 0 )
+    if( netname_col < 0 || refdes_col < 0 || pinnum_col < 0 || pinname_col < 0 || pingnd_col < 0 || pinpwr_col < 0 )
         return 0;
 
     for( ; rownum < rows.size() && rows[rownum].size() > 0 && rows[rownum][0] == "S"; ++rownum )
@@ -2053,10 +1989,8 @@ size_t FABMASTER::processNets( size_t aRow )
 
         if( row.size() != header.size() )
         {
-            reportError( _( "Invalid row size in row %zu. Expecting %zu elements but found %zu." ),
-                         rownum,
-                         header.size(),
-                         row.size() );
+            reportError( _( "Invalid row size in row %zu. Expecting %zu elements but found %zu." ), rownum,
+                         header.size(), row.size() );
             continue;
         }
 
@@ -2078,7 +2012,6 @@ size_t FABMASTER::processNets( size_t aRow )
 
 bool FABMASTER::Process()
 {
-
     for( size_t i = 0; i < rows.size(); )
     {
         auto type = detectType( i );
@@ -2169,11 +2102,8 @@ bool FABMASTER::Process()
             break;
         }
 
-        default:
-            ++i;
-            break;
+        default: ++i; break;
         }
-
     }
 
     return true;
@@ -2187,8 +2117,7 @@ bool FABMASTER::Process()
 static bool isRuleAreaClass( const std::string& aClass )
 {
     return aClass == "ROUTE KEEPOUT" || aClass == "VIA KEEPOUT" || aClass == "PACKAGE KEEPOUT"
-           || aClass == "ROUTE KEEPIN" || aClass == "PACKAGE KEEPIN"
-           || aClass == "CONSTRAINT REGION";
+           || aClass == "ROUTE KEEPIN" || aClass == "PACKAGE KEEPIN" || aClass == "CONSTRAINT REGION";
 }
 
 
@@ -2198,8 +2127,7 @@ bool FABMASTER::loadZones( BOARD* aBoard )
     {
         checkpoint();
 
-        if( isRuleAreaClass( zone->lclass ) || IsCopperLayer( getLayer( zone->layer ) )
-            || zone->layer == "ALL" )
+        if( isRuleAreaClass( zone->lclass ) || IsCopperLayer( getLayer( zone->layer ) ) || zone->layer == "ALL" )
         {
             loadZone( aBoard, zone );
         }
@@ -2244,8 +2172,8 @@ bool FABMASTER::loadZones( BOARD* aBoard )
         if( zone1->GetIsRuleArea() )
             continue;
 
-        SHAPE_LINE_CHAIN& outline1 = zone1->Outline()->Outline( 0 );
-        std::vector<size_t> overlaps( aBoard->GetNetInfo().GetNetCount() + 1, 0 );
+        SHAPE_LINE_CHAIN&                 outline1 = zone1->Outline()->Outline( 0 );
+        std::vector<size_t>               overlaps( aBoard->GetNetInfo().GetNetCount() + 1, 0 );
         std::map<int, std::vector<ZONE*>> net_to_fills;
 
         for( auto zone2 : aBoard->Zones() )
@@ -2316,8 +2244,8 @@ bool FABMASTER::loadZones( BOARD* aBoard )
 }
 
 
-void FABMASTER::setupText( const FABMASTER::GRAPHIC_TEXT& aGText, PCB_LAYER_ID aLayer,
-                           PCB_TEXT& aText, const BOARD& aBoard, const OPT_VECTOR2I& aMirrorPoint )
+void FABMASTER::setupText( const FABMASTER::GRAPHIC_TEXT& aGText, PCB_LAYER_ID aLayer, PCB_TEXT& aText,
+                           const BOARD& aBoard, const OPT_VECTOR2I& aMirrorPoint )
 {
     aText.SetHorizJustify( aGText.orient );
 
@@ -2329,8 +2257,7 @@ void FABMASTER::setupText( const FABMASTER::GRAPHIC_TEXT& aGText, PCB_LAYER_ID a
     if( aMirrorPoint.has_value() )
     {
         aText.SetLayer( aBoard.FlipLayer( aLayer ) );
-        aText.SetTextPos( VECTOR2I(
-                aGText.start_x, 2 * aMirrorPoint->y - ( aGText.start_y - aGText.height / 2 ) ) );
+        aText.SetTextPos( VECTOR2I( aGText.start_x, 2 * aMirrorPoint->y - ( aGText.start_y - aGText.height / 2 ) ) );
         aText.SetMirrored( !aGText.mirror );
 
         aText.SetTextAngle( -angle + ANGLE_180 );
@@ -2455,8 +2382,7 @@ bool FABMASTER::loadFootprints( BOARD* aBoard )
 
             for( auto& ref : refdes )
             {
-                const GRAPHIC_TEXT& lsrc =
-                        static_cast<const GRAPHIC_TEXT&>( **ref->segment.begin() );
+                const GRAPHIC_TEXT& lsrc = static_cast<const GRAPHIC_TEXT&>( **ref->segment.begin() );
 
                 if( lsrc.text == src->refdes )
                 {
@@ -2497,175 +2423,174 @@ bool FABMASTER::loadFootprints( BOARD* aBoard )
             if( gr_it != comp_graphics.end() )
             {
                 for( auto& gr_ref : gr_it->second )
-            {
-                auto& graphic = gr_ref.second;
-
-                for( auto& seg : *graphic.elements )
                 {
-                    PCB_LAYER_ID layer = Dwgs_User;
+                    auto& graphic = gr_ref.second;
 
-                    if( IsPcbLayer( getLayer( seg->layer ) ) )
-                        layer = getLayer( seg->layer );
-
-                    STROKE_PARAMS defaultStroke( bds.GetLineThickness( layer ) );
-
-                    switch( seg->shape )
+                    for( auto& seg : *graphic.elements )
                     {
-                    case GR_SHAPE_LINE:
-                    {
-                        const GRAPHIC_LINE* lsrc = static_cast<const GRAPHIC_LINE*>( seg.get() );
+                        PCB_LAYER_ID layer = Dwgs_User;
 
-                        PCB_SHAPE* line = new PCB_SHAPE( fp, SHAPE_T::SEGMENT );
+                        if( IsPcbLayer( getLayer( seg->layer ) ) )
+                            layer = getLayer( seg->layer );
 
-                        if( src->mirror )
+                        STROKE_PARAMS defaultStroke( bds.GetLineThickness( layer ) );
+
+                        switch( seg->shape )
                         {
-                            line->SetLayer( aBoard->FlipLayer( layer ) );
-                            line->SetStart( VECTOR2I( lsrc->start_x, 2 * src->y - lsrc->start_y ) );
-                            line->SetEnd( VECTOR2I( lsrc->end_x, 2 * src->y - lsrc->end_y ) );
-                        }
-                        else
+                        case GR_SHAPE_LINE:
                         {
-                            line->SetLayer( layer );
-                            line->SetStart( VECTOR2I( lsrc->start_x, lsrc->start_y ) );
-                            line->SetEnd( VECTOR2I( lsrc->end_x, lsrc->end_y ) );
-                        }
+                            const GRAPHIC_LINE* lsrc = static_cast<const GRAPHIC_LINE*>( seg.get() );
 
-                        line->SetStroke( STROKE_PARAMS( lsrc->width, LINE_STYLE::SOLID ) );
+                            PCB_SHAPE* line = new PCB_SHAPE( fp, SHAPE_T::SEGMENT );
 
-                        if( lsrc->width == 0 )
-                            line->SetStroke( defaultStroke );
-
-                        fp->Add( line, ADD_MODE::APPEND );
-                        break;
-                    }
-
-                    case GR_SHAPE_CIRCLE:
-                    {
-                        const GRAPHIC_ARC& lsrc = static_cast<const GRAPHIC_ARC&>( *seg );
-
-                        PCB_SHAPE* circle = new PCB_SHAPE( fp, SHAPE_T::CIRCLE );
-
-                        circle->SetLayer( layer );
-                        circle->SetCenter( VECTOR2I( lsrc.center_x, lsrc.center_y ) );
-                        circle->SetEnd( VECTOR2I( lsrc.end_x, lsrc.end_y ) );
-                        circle->SetWidth( lsrc.width );
-
-                        if( IsBackLayer( layer ) )
-                        {
-                            // Circles seem to have a flip around the FP origin that lines don't have
-                            const VECTOR2I fp_orig = fp->GetPosition();
-                            circle->Mirror( fp_orig, FLIP_DIRECTION::TOP_BOTTOM );
-                        }
-
-                        if( lsrc.width == 0 )
-                        {
-                            // It seems that 0-width circles on DISPLAY_T/B layers are filled
-                            // (but not, say, SILKSCREEN_T/B).
-                            // There is an oblique reference to something like this here:
-                            // https://github.com/plusea/EAGLE/blob/master/ulp/fabmaster.ulp
-                            if( lsrc.layer == "DISPLAY_TOP" || lsrc.layer == "DISPLAY_BOTTOM" )
-                                circle->SetFilled( true );
+                            if( src->mirror )
+                            {
+                                line->SetLayer( aBoard->FlipLayer( layer ) );
+                                line->SetStart( VECTOR2I( lsrc->start_x, 2 * src->y - lsrc->start_y ) );
+                                line->SetEnd( VECTOR2I( lsrc->end_x, 2 * src->y - lsrc->end_y ) );
+                            }
                             else
-                                circle->SetWidth( bds.GetLineThickness( circle->GetLayer() ) );
+                            {
+                                line->SetLayer( layer );
+                                line->SetStart( VECTOR2I( lsrc->start_x, lsrc->start_y ) );
+                                line->SetEnd( VECTOR2I( lsrc->end_x, lsrc->end_y ) );
+                            }
+
+                            line->SetStroke( STROKE_PARAMS( lsrc->width, LINE_STYLE::SOLID ) );
+
+                            if( lsrc->width == 0 )
+                                line->SetStroke( defaultStroke );
+
+                            fp->Add( line, ADD_MODE::APPEND );
+                            break;
                         }
 
-                        if( src->mirror )
-                            circle->Flip( circle->GetCenter(), FLIP_DIRECTION::TOP_BOTTOM );
-
-                        fp->Add( circle, ADD_MODE::APPEND );
-                        break;
-                    }
-
-                    case GR_SHAPE_ARC:
-                    {
-                        const GRAPHIC_ARC* lsrc = static_cast<const GRAPHIC_ARC*>( seg.get() );
-
-                        std::unique_ptr<PCB_SHAPE> arc = std::make_unique<PCB_SHAPE>( fp, SHAPE_T::ARC );
-
-                        SHAPE_ARC sarc = lsrc->result;
-
-                        if( IsBackLayer( layer ) )
+                        case GR_SHAPE_CIRCLE:
                         {
-                            // Arcs seem to have a vertical flip around the FP origin that lines don't have
-                            // and are also flipped around their center (this is a best guess at the transformation)
-                            const VECTOR2I fp_orig = fp->GetPosition();
-                            sarc.Mirror( fp_orig, FLIP_DIRECTION::TOP_BOTTOM );
-                            sarc.Mirror( sarc.GetCenter(), FLIP_DIRECTION::TOP_BOTTOM );
+                            const GRAPHIC_ARC& lsrc = static_cast<const GRAPHIC_ARC&>( *seg );
+
+                            PCB_SHAPE* circle = new PCB_SHAPE( fp, SHAPE_T::CIRCLE );
+
+                            circle->SetLayer( layer );
+                            circle->SetCenter( VECTOR2I( lsrc.center_x, lsrc.center_y ) );
+                            circle->SetEnd( VECTOR2I( lsrc.end_x, lsrc.end_y ) );
+                            circle->SetWidth( lsrc.width );
+
+                            if( IsBackLayer( layer ) )
+                            {
+                                // Circles seem to have a flip around the FP origin that lines don't have
+                                const VECTOR2I fp_orig = fp->GetPosition();
+                                circle->Mirror( fp_orig, FLIP_DIRECTION::TOP_BOTTOM );
+                            }
+
+                            if( lsrc.width == 0 )
+                            {
+                                // It seems that 0-width circles on DISPLAY_T/B layers are filled
+                                // (but not, say, SILKSCREEN_T/B).
+                                // There is an oblique reference to something like this here:
+                                // https://github.com/plusea/EAGLE/blob/master/ulp/fabmaster.ulp
+                                if( lsrc.layer == "DISPLAY_TOP" || lsrc.layer == "DISPLAY_BOTTOM" )
+                                    circle->SetFilled( true );
+                                else
+                                    circle->SetWidth( bds.GetLineThickness( circle->GetLayer() ) );
+                            }
+
+                            if( src->mirror )
+                                circle->Flip( circle->GetCenter(), FLIP_DIRECTION::TOP_BOTTOM );
+
+                            fp->Add( circle, ADD_MODE::APPEND );
+                            break;
                         }
 
-                        arc->SetLayer( layer );
-                        arc->SetArcGeometry( sarc.GetP0(), sarc.GetArcMid(), sarc.GetP1() );
-                        arc->SetStroke( STROKE_PARAMS( lsrc->width, LINE_STYLE::SOLID ) );
-
-                        if( lsrc->width == 0 )
-                            arc->SetStroke( defaultStroke );
-
-                        if( src->mirror )
-                            arc->Flip( arc->GetCenter(), FLIP_DIRECTION::TOP_BOTTOM );
-
-                        fp->Add( arc.release(), ADD_MODE::APPEND );
-                        break;
-                    }
-
-                    case GR_SHAPE_RECTANGLE:
-                    {
-                        const GRAPHIC_RECTANGLE *lsrc = static_cast<const GRAPHIC_RECTANGLE*>( seg.get() );
-
-                        PCB_SHAPE* rect = new PCB_SHAPE( fp, SHAPE_T::RECTANGLE );
-
-                        if( src->mirror )
+                        case GR_SHAPE_ARC:
                         {
-                            rect->SetLayer( aBoard->FlipLayer( layer ) );
-                            rect->SetStart( VECTOR2I( lsrc->start_x, 2 * src->y - lsrc->start_y ) );
-                            rect->SetEnd( VECTOR2I( lsrc->end_x, 2 * src->y - lsrc->end_y ) );
+                            const GRAPHIC_ARC* lsrc = static_cast<const GRAPHIC_ARC*>( seg.get() );
+
+                            std::unique_ptr<PCB_SHAPE> arc = std::make_unique<PCB_SHAPE>( fp, SHAPE_T::ARC );
+
+                            SHAPE_ARC sarc = lsrc->result;
+
+                            if( IsBackLayer( layer ) )
+                            {
+                                // Arcs seem to have a vertical flip around the FP origin that lines don't have
+                                // and are also flipped around their center (this is a best guess at the transformation)
+                                const VECTOR2I fp_orig = fp->GetPosition();
+                                sarc.Mirror( fp_orig, FLIP_DIRECTION::TOP_BOTTOM );
+                                sarc.Mirror( sarc.GetCenter(), FLIP_DIRECTION::TOP_BOTTOM );
+                            }
+
+                            arc->SetLayer( layer );
+                            arc->SetArcGeometry( sarc.GetP0(), sarc.GetArcMid(), sarc.GetP1() );
+                            arc->SetStroke( STROKE_PARAMS( lsrc->width, LINE_STYLE::SOLID ) );
+
+                            if( lsrc->width == 0 )
+                                arc->SetStroke( defaultStroke );
+
+                            if( src->mirror )
+                                arc->Flip( arc->GetCenter(), FLIP_DIRECTION::TOP_BOTTOM );
+
+                            fp->Add( arc.release(), ADD_MODE::APPEND );
+                            break;
                         }
-                        else
+
+                        case GR_SHAPE_RECTANGLE:
                         {
-                            rect->SetLayer( layer );
-                            rect->SetStart( VECTOR2I( lsrc->start_x, lsrc->start_y ) );
-                            rect->SetEnd( VECTOR2I( lsrc->end_x, lsrc->end_y ) );
+                            const GRAPHIC_RECTANGLE* lsrc = static_cast<const GRAPHIC_RECTANGLE*>( seg.get() );
+
+                            PCB_SHAPE* rect = new PCB_SHAPE( fp, SHAPE_T::RECTANGLE );
+
+                            if( src->mirror )
+                            {
+                                rect->SetLayer( aBoard->FlipLayer( layer ) );
+                                rect->SetStart( VECTOR2I( lsrc->start_x, 2 * src->y - lsrc->start_y ) );
+                                rect->SetEnd( VECTOR2I( lsrc->end_x, 2 * src->y - lsrc->end_y ) );
+                            }
+                            else
+                            {
+                                rect->SetLayer( layer );
+                                rect->SetStart( VECTOR2I( lsrc->start_x, lsrc->start_y ) );
+                                rect->SetEnd( VECTOR2I( lsrc->end_x, lsrc->end_y ) );
+                            }
+
+                            rect->SetStroke( defaultStroke );
+
+                            fp->Add( rect, ADD_MODE::APPEND );
+                            break;
                         }
 
-                        rect->SetStroke( defaultStroke );
-
-                        fp->Add( rect, ADD_MODE::APPEND );
-                        break;
-                    }
-
-                    case GR_SHAPE_TEXT:
-                    {
-                        const GRAPHIC_TEXT& lsrc = static_cast<const GRAPHIC_TEXT&>( *seg );
-
-                        std::unique_ptr<PCB_TEXT> txt = std::make_unique<PCB_TEXT>( fp );
-
-                        OPT_VECTOR2I flip_point;
-
-                        if( src->mirror )
-                            flip_point = VECTOR2I( src->x, src->y );
-
-                        setupText( lsrc, layer, *txt, *aBoard, flip_point );
-
-                        // FABMASTER doesn't have visibility flags but layers that are not silk
-                        // should be hidden by default to prevent clutter.
-                        if( txt->GetLayer() != F_SilkS && txt->GetLayer() != B_SilkS )
+                        case GR_SHAPE_TEXT:
                         {
-                            PCB_FIELD* field = new PCB_FIELD( *txt, FIELD_T::USER );
-                            field->SetVisible( false );
-                            fp->Add( field, ADD_MODE::APPEND );
-                        }
-                        else
-                        {
-                            fp->Add( txt.release(), ADD_MODE::APPEND );
+                            const GRAPHIC_TEXT& lsrc = static_cast<const GRAPHIC_TEXT&>( *seg );
+
+                            std::unique_ptr<PCB_TEXT> txt = std::make_unique<PCB_TEXT>( fp );
+
+                            OPT_VECTOR2I flip_point;
+
+                            if( src->mirror )
+                                flip_point = VECTOR2I( src->x, src->y );
+
+                            setupText( lsrc, layer, *txt, *aBoard, flip_point );
+
+                            // FABMASTER doesn't have visibility flags but layers that are not silk
+                            // should be hidden by default to prevent clutter.
+                            if( txt->GetLayer() != F_SilkS && txt->GetLayer() != B_SilkS )
+                            {
+                                PCB_FIELD* field = new PCB_FIELD( *txt, FIELD_T::USER );
+                                field->SetVisible( false );
+                                fp->Add( field, ADD_MODE::APPEND );
+                            }
+                            else
+                            {
+                                fp->Add( txt.release(), ADD_MODE::APPEND );
+                            }
+
+                            break;
                         }
 
-                        break;
-                    }
-
-                    default:
-                        continue;
+                        default: continue;
+                        }
                     }
                 }
-            }
             }
 
             auto pin_it = pins.find( src->refdes );
@@ -2678,8 +2603,8 @@ bool FABMASTER::loadFootprints( BOARD* aBoard )
             {
                 for( auto& pin : pin_it->second )
                 {
-                    auto pin_net_it = pin_nets.find( std::make_pair( pin->refdes, pin->pin_number ) );
-                    auto padstack = pads.find( pin->padstack );
+                    auto        pin_net_it = pin_nets.find( std::make_pair( pin->refdes, pin->pin_number ) );
+                    auto        padstack = pads.find( pin->padstack );
                     std::string netname = "";
 
                     if( pin_net_it != pin_nets.end() )
@@ -2705,8 +2630,7 @@ bool FABMASTER::loadFootprints( BOARD* aBoard )
 
                     if( padstack == pads.end() )
                     {
-                        reportError( _( "Unable to locate padstack %s in file %s\n" ),
-                                     pin->padstack.c_str(),
+                        reportError( _( "Unable to locate padstack %s in file %s\n" ), pin->padstack.c_str(),
                                      aBoard->GetFileName().wc_str() );
                         continue;
                     }
@@ -2737,17 +2661,12 @@ bool FABMASTER::loadFootprints( BOARD* aBoard )
                                 inner_layer = &layer_data;
                         }
 
-                        auto layersDiffer =
-                                []( const FM_PAD_LAYER& aA, const FM_PAD_LAYER& aB )
-                                {
-                                    return aA.shape != aB.shape
-                                           || aA.width != aB.width
-                                           || aA.height != aB.height
-                                           || aA.x_offset != aB.x_offset
-                                           || aA.y_offset != aB.y_offset
-                                           || aA.is_octogon != aB.is_octogon
-                                           || aA.custom_name != aB.custom_name;
-                                };
+                        auto layersDiffer = []( const FM_PAD_LAYER& aA, const FM_PAD_LAYER& aB )
+                        {
+                            return aA.shape != aB.shape || aA.width != aB.width || aA.height != aB.height
+                                   || aA.x_offset != aB.x_offset || aA.y_offset != aB.y_offset
+                                   || aA.is_octogon != aB.is_octogon || aA.custom_name != aB.custom_name;
+                        };
 
                         std::vector<const FM_PAD_LAYER*> copper_defs;
 
@@ -2771,18 +2690,17 @@ bool FABMASTER::loadFootprints( BOARD* aBoard )
                         if( needs_padstack )
                             newpad->Padstack().SetMode( PADSTACK::MODE::FRONT_INNER_BACK );
 
-                        auto applyLayerShape =
-                                [&]( PCB_LAYER_ID aLayer, const FM_PAD_LAYER& aLayerData )
-                                {
-                                    newpad->SetShape( aLayer, aLayerData.shape );
+                        auto applyLayerShape = [&]( PCB_LAYER_ID aLayer, const FM_PAD_LAYER& aLayerData )
+                        {
+                            newpad->SetShape( aLayer, aLayerData.shape );
 
-                                    if( aLayerData.shape == PAD_SHAPE::CIRCLE )
-                                        newpad->SetSize( aLayer, VECTOR2I( aLayerData.width, aLayerData.width ) );
-                                    else
-                                        newpad->SetSize( aLayer, VECTOR2I( aLayerData.width, aLayerData.height ) );
+                            if( aLayerData.shape == PAD_SHAPE::CIRCLE )
+                                newpad->SetSize( aLayer, VECTOR2I( aLayerData.width, aLayerData.width ) );
+                            else
+                                newpad->SetSize( aLayer, VECTOR2I( aLayerData.width, aLayerData.height ) );
 
-                                    newpad->SetOffset( aLayer, VECTOR2I( aLayerData.x_offset, aLayerData.y_offset ) );
-                                };
+                            newpad->SetOffset( aLayer, VECTOR2I( aLayerData.x_offset, aLayerData.y_offset ) );
+                        };
 
                         if( needs_padstack )
                         {
@@ -2816,20 +2734,19 @@ bool FABMASTER::loadFootprints( BOARD* aBoard )
                             newpad->SetSize( PADSTACK::ALL_LAYERS, VECTOR2I( pad_size / 2, pad_size / 2 ) );
 
                             std::string custom_name = pad.custom_name + "_" + pin->refdes + "_" + pin->pin_number;
-                            auto custom_it = pad_shapes.find( custom_name );
+                            auto        custom_it = pad_shapes.find( custom_name );
 
                             if( custom_it != pad_shapes.end() )
                             {
-
                                 SHAPE_POLY_SET poly_outline;
-                                int last_subseq = 0;
-                                int hole_idx = -1;
+                                int            last_subseq = 0;
+                                int            hole_idx = -1;
 
                                 poly_outline.NewOutline();
 
                                 // Custom pad shapes have a group of elements
                                 // that are a list of graphical polygons
-                                for( const auto& el : (*custom_it).second.elements )
+                                for( const auto& el : ( *custom_it ).second.elements )
                                 {
                                     // For now, we are only processing the custom pad for the
                                     // top layer
@@ -2842,7 +2759,7 @@ bool FABMASTER::loadFootprints( BOARD* aBoard )
                                     {
                                         if( seg->subseq > 0 || seg->subseq != last_subseq )
                                         {
-                                            poly_outline.Polygon(0).back().SetClosed( true );
+                                            poly_outline.Polygon( 0 ).back().SetClosed( true );
                                             hole_idx = poly_outline.AddHole( SHAPE_LINE_CHAIN{} );
                                         }
 
@@ -2865,8 +2782,7 @@ bool FABMASTER::loadFootprints( BOARD* aBoard )
                                     }
                                 }
 
-                                if( poly_outline.OutlineCount() < 1
-                                        || poly_outline.Outline( 0 ).PointCount() < 3 )
+                                if( poly_outline.OutlineCount() < 1 || poly_outline.Outline( 0 ).PointCount() < 3 )
                                 {
                                     reportError( _( "Invalid custom pad '%s'. Replacing with circular pad." ),
                                                  custom_name.c_str() );
@@ -3133,7 +3049,7 @@ bool FABMASTER::loadNets( BOARD* aBoard )
 bool FABMASTER::loadEtch( BOARD* aBoard, const std::unique_ptr<FABMASTER::TRACE>& aLine )
 {
     const NETNAMES_MAP& netinfo = aBoard->GetNetInfo().NetsByName();
-    auto net_it = netinfo.find( aLine->netname );
+    auto                net_it = netinfo.find( aLine->netname );
 
     for( const auto& seg : aLine->segment )
     {
@@ -3198,8 +3114,8 @@ bool FABMASTER::loadEtch( BOARD* aBoard, const std::unique_ptr<FABMASTER::TRACE>
 SHAPE_POLY_SET FABMASTER::loadShapePolySet( const graphic_element& aElement )
 {
     SHAPE_POLY_SET poly_outline;
-    int last_subseq = 0;
-    int hole_idx = -1;
+    int            last_subseq = 0;
+    int            hole_idx = -1;
 
     poly_outline.NewOutline();
 
@@ -3329,22 +3245,21 @@ bool FABMASTER::traceIsOpen( const FABMASTER::TRACE& aLine )
 }
 
 
-std::vector<std::unique_ptr<BOARD_ITEM>>
-FABMASTER::createBoardItems( BOARD& aBoard, PCB_LAYER_ID aLayer, FABMASTER::GRAPHIC_ITEM& aGraphic )
+std::vector<std::unique_ptr<BOARD_ITEM>> FABMASTER::createBoardItems( BOARD& aBoard, PCB_LAYER_ID aLayer,
+                                                                      FABMASTER::GRAPHIC_ITEM& aGraphic )
 {
     std::vector<std::unique_ptr<BOARD_ITEM>> new_items;
 
     const BOARD_DESIGN_SETTINGS& boardSettings = aBoard.GetDesignSettings();
     const STROKE_PARAMS          defaultStroke( boardSettings.GetLineThickness( aLayer ) );
 
-    const auto setShapeParameters =
-            [&]( PCB_SHAPE& aShape )
-            {
-                aShape.SetStroke( STROKE_PARAMS( aGraphic.width, LINE_STYLE::SOLID ) );
+    const auto setShapeParameters = [&]( PCB_SHAPE& aShape )
+    {
+        aShape.SetStroke( STROKE_PARAMS( aGraphic.width, LINE_STYLE::SOLID ) );
 
-                if( aShape.GetWidth() == 0 )
-                    aShape.SetStroke( defaultStroke );
-            };
+        if( aShape.GetWidth() == 0 )
+            aShape.SetStroke( defaultStroke );
+    };
 
     switch( aGraphic.shape )
     {
@@ -3477,8 +3392,7 @@ FABMASTER::createBoardItems( BOARD& aBoard, PCB_LAYER_ID aLayer, FABMASTER::GRAP
         default:
             // Static context, so no reporter is reachable here. This is an internal dispatch
             // fallthrough rather than something the user can act on.
-            wxLogTrace( traceFabmaster,
-                        wxT( "Unhandled shape type %d in polygon on layer %s, seq %d %d" ),
+            wxLogTrace( traceFabmaster, wxT( "Unhandled shape type %d in polygon on layer %s, seq %d %d" ),
                         aGraphic.shape, aGraphic.layer, aGraphic.seq, aGraphic.subseq );
         }
 
@@ -3552,8 +3466,7 @@ bool FABMASTER::loadPolygon( BOARD* aBoard, const std::unique_ptr<FABMASTER::TRA
         }
         else
         {
-            new_poly->SetStroke(
-                    STROKE_PARAMS( ( *( aLine->segment.begin() ) )->width, LINE_STYLE::SOLID ) );
+            new_poly->SetStroke( STROKE_PARAMS( ( *( aLine->segment.begin() ) )->width, LINE_STYLE::SOLID ) );
 
             if( new_poly->GetWidth() == 0 )
                 new_poly->SetStroke( defaultStroke );
@@ -3573,12 +3486,12 @@ bool FABMASTER::loadZone( BOARD* aBoard, const std::unique_ptr<FABMASTER::TRACE>
         return false;
 
     SHAPE_POLY_SET* zone_outline = nullptr;
-    ZONE* zone = nullptr;
+    ZONE*           zone = nullptr;
 
     const NETNAMES_MAP& netinfo = aBoard->GetNetInfo().NetsByName();
-    auto net_it = netinfo.find( aLine->netname );
-    PCB_LAYER_ID layer = Cmts_User;
-    auto new_layer = getLayer( aLine->layer );
+    auto                net_it = netinfo.find( aLine->netname );
+    PCB_LAYER_ID        layer = Cmts_User;
+    auto                new_layer = getLayer( aLine->layer );
 
     if( IsPcbLayer( new_layer ) )
         layer = new_layer;
@@ -3656,8 +3569,7 @@ bool FABMASTER::loadZone( BOARD* aBoard, const std::unique_ptr<FABMASTER::TRACE>
             if( !KIGEOM::AddHoleIfValid( *zone_outline, std::move( *pending_hole ) ) )
             {
                 reportInfo( _( "Invalid hole with %d points in zone on layer %s with net %s" ),
-                            pending_hole->PointCount(), zone->GetLayerName(),
-                            zone->GetNetname() );
+                            pending_hole->PointCount(), zone->GetLayerName(), zone->GetNetname() );
             }
 
             pending_hole.reset();
@@ -3760,7 +3672,6 @@ bool FABMASTER::loadOutline( BOARD* aBoard, const std::unique_ptr<FABMASTER::TRA
 
 bool FABMASTER::loadGraphics( BOARD* aBoard )
 {
-
     for( auto& geom : board_graphics )
     {
         checkpoint();
@@ -3810,7 +3721,6 @@ bool FABMASTER::loadGraphics( BOARD* aBoard )
     }
 
     return true;
-
 }
 
 
@@ -3826,13 +3736,8 @@ bool FABMASTER::LoadBoard( BOARD* aBoard, PROGRESS_REPORTER* aProgressReporter )
     aBoard->SetFileName( m_filename.GetFullPath() );
     m_progressReporter = aProgressReporter;
 
-    m_totalCount = netnames.size()
-                    + layers.size()
-                    + vias.size()
-                    + components.size()
-                    + zones.size()
-                    + board_graphics.size()
-                    + traces.size();
+    m_totalCount = netnames.size() + layers.size() + vias.size() + components.size() + zones.size()
+                   + board_graphics.size() + traces.size();
     m_doneCount = 0;
 
     loadNets( aBoard );
@@ -3848,7 +3753,7 @@ bool FABMASTER::LoadBoard( BOARD* aBoard, PROGRESS_REPORTER* aProgressReporter )
         checkpoint();
 
         if( track->lclass == "ETCH" )
-            loadEtch( aBoard, track);
+            loadEtch( aBoard, track );
         else if( track->layer == "OUTLINE" || track->layer == "DIMENSION" )
             loadOutline( aBoard, track );
         else

@@ -27,8 +27,7 @@ const Standard_GUID& KICAD3D_INFO::GetID()
 }
 
 
-Handle( KICAD3D_INFO ) KICAD3D_INFO::Set( const TDF_Label&   aLabel,
-                                          KICAD3D_MODEL_TYPE aModelType,
+Handle( KICAD3D_INFO ) KICAD3D_INFO::Set( const TDF_Label& aLabel, KICAD3D_MODEL_TYPE aModelType,
                                           std::string aDisplayName )
 {
     Handle( KICAD3D_INFO ) T;
@@ -82,6 +81,7 @@ Standard_OStream& KICAD3D_INFO::Dump( Standard_OStream& aOS ) const
 }
 
 
-KICAD3D_INFO::KICAD3D_INFO() : m_modelType( KICAD3D_MODEL_TYPE::BOARD )
+KICAD3D_INFO::KICAD3D_INFO() :
+        m_modelType( KICAD3D_MODEL_TYPE::BOARD )
 {
 }

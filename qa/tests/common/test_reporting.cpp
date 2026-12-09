@@ -32,21 +32,22 @@
 class TEST_REPORTER : public REPORTER
 {
 public:
-    TEST_REPORTER() : m_hasMessage( false ), m_messageCount( 0 ) {}
+    TEST_REPORTER() :
+            m_hasMessage( false ),
+            m_messageCount( 0 )
+    {
+    }
 
     REPORTER& Report( const wxString& aText, SEVERITY aSeverity = RPT_SEVERITY_UNDEFINED ) override
     {
-        REPORTER::Report( aText, aSeverity );  // Call base to update severity mask
+        REPORTER::Report( aText, aSeverity ); // Call base to update severity mask
         m_messages.push_back( std::make_pair( aText, aSeverity ) );
         m_hasMessage = true;
         m_messageCount++;
         return *this;
     }
 
-    bool HasMessage() const override
-    {
-        return m_hasMessage;
-    }
+    bool HasMessage() const override { return m_hasMessage; }
 
     void Clear() override
     {
@@ -57,12 +58,12 @@ public:
     }
 
     const std::vector<std::pair<wxString, SEVERITY>>& GetMessages() const { return m_messages; }
-    int GetMessageCount() const { return m_messageCount; }
+    int                                               GetMessageCount() const { return m_messageCount; }
 
 private:
     std::vector<std::pair<wxString, SEVERITY>> m_messages;
-    bool m_hasMessage;
-    int m_messageCount;
+    bool                                       m_hasMessage;
+    int                                        m_messageCount;
 };
 
 // Mock wxTextCtrl for testing
@@ -70,11 +71,11 @@ class MockTextCtrl
 {
 public:
     MockTextCtrl() {}
-    void AppendText( const wxString& text ) { m_content += text; }
-    void SetValue( const wxString& text ) { m_content = text; }
+    void     AppendText( const wxString& text ) { m_content += text; }
+    void     SetValue( const wxString& text ) { m_content = text; }
     wxString GetValue() const { return m_content; }
-    bool IsEmpty() const { return m_content.IsEmpty(); }
-    void Clear() { m_content.Clear(); }
+    bool     IsEmpty() const { return m_content.IsEmpty(); }
+    void     Clear() { m_content.Clear(); }
 
 private:
     wxString m_content;
@@ -84,15 +85,15 @@ private:
 class MockStatusBar
 {
 public:
-    MockStatusBar() { m_fields.resize( 3 ); }  // Default 3 fields
+    MockStatusBar() { m_fields.resize( 3 ); } // Default 3 fields
     void SetStatusText( const wxString& text, int field = 0 )
     {
-        if( field >= 0 && field < (int)m_fields.size() )
+        if( field >= 0 && field < (int) m_fields.size() )
             m_fields[field] = text;
     }
     wxString GetStatusText( int field = 0 ) const
     {
-        if( field >= 0 && field < (int)m_fields.size() )
+        if( field >= 0 && field < (int) m_fields.size() )
             return m_fields[field];
         return wxEmptyString;
     }
@@ -116,7 +117,7 @@ BOOST_AUTO_TEST_CASE( BaseReporter_SingleReport )
 {
     TEST_REPORTER reporter;
 
-    reporter.Report( wxT("Test message"), RPT_SEVERITY_INFO );
+    reporter.Report( wxT( "Test message" ), RPT_SEVERITY_INFO );
 
     BOOST_CHECK( reporter.HasMessage() );
     BOOST_CHECK_EQUAL( reporter.GetMessageCount(), 1 );
@@ -124,7 +125,7 @@ BOOST_AUTO_TEST_CASE( BaseReporter_SingleReport )
 
     const auto& messages = reporter.GetMessages();
     BOOST_CHECK_EQUAL( messages.size(), 1 );
-    BOOST_CHECK_EQUAL( messages[0].first, wxString("Test message") );
+    BOOST_CHECK_EQUAL( messages[0].first, wxString( "Test message" ) );
     BOOST_CHECK_EQUAL( messages[0].second, RPT_SEVERITY_INFO );
 }
 
@@ -132,9 +133,9 @@ BOOST_AUTO_TEST_CASE( BaseReporter_MultipleReports )
 {
     TEST_REPORTER reporter;
 
-    reporter.Report( wxT("Info message"), RPT_SEVERITY_INFO );
-    reporter.Report( wxT("Warning message"), RPT_SEVERITY_WARNING );
-    reporter.Report( wxT("Error message"), RPT_SEVERITY_ERROR );
+    reporter.Report( wxT( "Info message" ), RPT_SEVERITY_INFO );
+    reporter.Report( wxT( "Warning message" ), RPT_SEVERITY_WARNING );
+    reporter.Report( wxT( "Error message" ), RPT_SEVERITY_ERROR );
 
     BOOST_CHECK( reporter.HasMessage() );
     BOOST_CHECK_EQUAL( reporter.GetMessageCount(), 3 );
@@ -149,13 +150,13 @@ BOOST_AUTO_TEST_CASE( BaseReporter_ReportTail )
 {
     TEST_REPORTER reporter;
 
-    reporter.ReportTail( wxT("Tail message"), RPT_SEVERITY_INFO );
+    reporter.ReportTail( wxT( "Tail message" ), RPT_SEVERITY_INFO );
 
     BOOST_CHECK( reporter.HasMessage() );
     BOOST_CHECK_EQUAL( reporter.GetMessageCount(), 1 );
 
     const auto& messages = reporter.GetMessages();
-    BOOST_CHECK_EQUAL( messages[0].first, wxString("Tail message") );
+    BOOST_CHECK_EQUAL( messages[0].first, wxString( "Tail message" ) );
     BOOST_CHECK_EQUAL( messages[0].second, RPT_SEVERITY_INFO );
 }
 
@@ -163,13 +164,13 @@ BOOST_AUTO_TEST_CASE( BaseReporter_ReportHead )
 {
     TEST_REPORTER reporter;
 
-    reporter.ReportHead( wxT("Head message"), RPT_SEVERITY_WARNING );
+    reporter.ReportHead( wxT( "Head message" ), RPT_SEVERITY_WARNING );
 
     BOOST_CHECK( reporter.HasMessage() );
     BOOST_CHECK_EQUAL( reporter.GetMessageCount(), 1 );
 
     const auto& messages = reporter.GetMessages();
-    BOOST_CHECK_EQUAL( messages[0].first, wxString("Head message") );
+    BOOST_CHECK_EQUAL( messages[0].first, wxString( "Head message" ) );
     BOOST_CHECK_EQUAL( messages[0].second, RPT_SEVERITY_WARNING );
 }
 
@@ -177,13 +178,13 @@ BOOST_AUTO_TEST_CASE( BaseReporter_OperatorLeftShift )
 {
     TEST_REPORTER reporter;
 
-    reporter << wxT("Stream message");
+    reporter << wxT( "Stream message" );
 
     BOOST_CHECK( reporter.HasMessage() );
     BOOST_CHECK_EQUAL( reporter.GetMessageCount(), 1 );
 
     const auto& messages = reporter.GetMessages();
-    BOOST_CHECK_EQUAL( messages[0].first, wxString("Stream message") );
+    BOOST_CHECK_EQUAL( messages[0].first, wxString( "Stream message" ) );
     BOOST_CHECK_EQUAL( messages[0].second, RPT_SEVERITY_UNDEFINED );
 }
 
@@ -202,8 +203,8 @@ BOOST_AUTO_TEST_CASE( BaseReporter_Clear )
 {
     TEST_REPORTER reporter;
 
-    reporter.Report( wxT("Message 1"), RPT_SEVERITY_INFO );
-    reporter.Report( wxT("Message 2"), RPT_SEVERITY_WARNING );
+    reporter.Report( wxT( "Message 1" ), RPT_SEVERITY_INFO );
+    reporter.Report( wxT( "Message 2" ), RPT_SEVERITY_WARNING );
 
     BOOST_CHECK( reporter.HasMessage() );
     BOOST_CHECK( reporter.HasMessageOfSeverity( RPT_SEVERITY_INFO ) );
@@ -222,11 +223,11 @@ BOOST_AUTO_TEST_CASE( BaseReporter_SeverityMask )
     TEST_REPORTER reporter;
 
     // Test individual severities
-    reporter.Report( wxT("Info"), RPT_SEVERITY_INFO );
+    reporter.Report( wxT( "Info" ), RPT_SEVERITY_INFO );
     BOOST_CHECK( reporter.HasMessageOfSeverity( RPT_SEVERITY_INFO ) );
     BOOST_CHECK( !reporter.HasMessageOfSeverity( RPT_SEVERITY_WARNING ) );
 
-    reporter.Report( wxT("Warning"), RPT_SEVERITY_WARNING );
+    reporter.Report( wxT( "Warning" ), RPT_SEVERITY_WARNING );
     BOOST_CHECK( reporter.HasMessageOfSeverity( RPT_SEVERITY_INFO ) );
     BOOST_CHECK( reporter.HasMessageOfSeverity( RPT_SEVERITY_WARNING ) );
     BOOST_CHECK( reporter.HasMessageOfSeverity( RPT_SEVERITY_INFO | RPT_SEVERITY_WARNING ) );
@@ -240,19 +241,19 @@ BOOST_AUTO_TEST_CASE( BaseReporter_EmptyMessage )
 {
     TEST_REPORTER reporter;
 
-    reporter.Report( wxT(""), RPT_SEVERITY_INFO );
+    reporter.Report( wxT( "" ), RPT_SEVERITY_INFO );
 
     BOOST_CHECK( reporter.HasMessage() );
     BOOST_CHECK_EQUAL( reporter.GetMessageCount(), 1 );
 
     const auto& messages = reporter.GetMessages();
-    BOOST_CHECK_EQUAL( messages[0].first, wxString("") );
+    BOOST_CHECK_EQUAL( messages[0].first, wxString( "" ) );
 }
 
 BOOST_AUTO_TEST_CASE( BaseReporter_LongMessage )
 {
     TEST_REPORTER reporter;
-    wxString longMessage( 10000, 'A' );
+    wxString      longMessage( 10000, 'A' );
 
     reporter.Report( longMessage, RPT_SEVERITY_INFO );
 
@@ -269,32 +270,32 @@ BOOST_AUTO_TEST_CASE( WxStringReporter_BasicFunctionality )
 
     BOOST_CHECK( !reporter.HasMessage() );
 
-    reporter.Report( wxT("Test message"), RPT_SEVERITY_INFO );
+    reporter.Report( wxT( "Test message" ), RPT_SEVERITY_INFO );
 
     BOOST_CHECK( reporter.HasMessage() );
     BOOST_CHECK( !reporter.GetMessages().IsEmpty() );
-    BOOST_CHECK( reporter.GetMessages().Contains( wxT("Test message") ) );
+    BOOST_CHECK( reporter.GetMessages().Contains( wxT( "Test message" ) ) );
 }
 
 BOOST_AUTO_TEST_CASE( WxStringReporter_MultipleMessages )
 {
     WX_STRING_REPORTER reporter;
 
-    reporter.Report( wxT("Message 1"), RPT_SEVERITY_INFO );
-    reporter.Report( wxT("Message 2"), RPT_SEVERITY_WARNING );
+    reporter.Report( wxT( "Message 1" ), RPT_SEVERITY_INFO );
+    reporter.Report( wxT( "Message 2" ), RPT_SEVERITY_WARNING );
 
     BOOST_CHECK( reporter.HasMessage() );
 
     const wxString& messages = reporter.GetMessages();
-    BOOST_CHECK( messages.Contains( wxT("Message 1") ) );
-    BOOST_CHECK( messages.Contains( wxT("Message 2") ) );
+    BOOST_CHECK( messages.Contains( wxT( "Message 1" ) ) );
+    BOOST_CHECK( messages.Contains( wxT( "Message 2" ) ) );
 }
 
 BOOST_AUTO_TEST_CASE( WxStringReporter_Clear )
 {
     WX_STRING_REPORTER reporter;
 
-    reporter.Report( wxT("Test message"), RPT_SEVERITY_INFO );
+    reporter.Report( wxT( "Test message" ), RPT_SEVERITY_INFO );
     BOOST_CHECK( reporter.HasMessage() );
 
     reporter.Clear();
@@ -307,8 +308,8 @@ BOOST_AUTO_TEST_CASE( WxStringReporter_SeverityMask )
 {
     WX_STRING_REPORTER reporter;
 
-    reporter.Report( wxT("Info"), RPT_SEVERITY_INFO );
-    reporter.Report( wxT("Warning"), RPT_SEVERITY_WARNING );
+    reporter.Report( wxT( "Info" ), RPT_SEVERITY_INFO );
+    reporter.Report( wxT( "Warning" ), RPT_SEVERITY_WARNING );
 
     BOOST_CHECK( reporter.HasMessageOfSeverity( RPT_SEVERITY_INFO ) );
     BOOST_CHECK( reporter.HasMessageOfSeverity( RPT_SEVERITY_WARNING ) );
@@ -320,15 +321,14 @@ BOOST_AUTO_TEST_CASE( WxStringReporter_OperatorChaining )
 {
     WX_STRING_REPORTER reporter;
 
-    reporter.Report( wxT("First"), RPT_SEVERITY_INFO )
-           .Report( wxT("Second"), RPT_SEVERITY_WARNING )
-           << wxT("Third");
+    reporter.Report( wxT( "First" ), RPT_SEVERITY_INFO ).Report( wxT( "Second" ), RPT_SEVERITY_WARNING )
+            << wxT( "Third" );
 
     BOOST_CHECK( reporter.HasMessage() );
     const wxString& messages = reporter.GetMessages();
-    BOOST_CHECK( messages.Contains( wxT("First") ) );
-    BOOST_CHECK( messages.Contains( wxT("Second") ) );
-    BOOST_CHECK( messages.Contains( wxT("Third") ) );
+    BOOST_CHECK( messages.Contains( wxT( "First" ) ) );
+    BOOST_CHECK( messages.Contains( wxT( "Second" ) ) );
+    BOOST_CHECK( messages.Contains( wxT( "Third" ) ) );
 }
 
 BOOST_AUTO_TEST_CASE( NullReporter_Singleton )
@@ -343,8 +343,8 @@ BOOST_AUTO_TEST_CASE( NullReporter_SeverityMask )
 {
     REPORTER& reporter = NULL_REPORTER::GetInstance();
 
-    reporter.Report( wxT("Info"), RPT_SEVERITY_INFO );
-    reporter.Report( wxT("Warning"), RPT_SEVERITY_WARNING );
+    reporter.Report( wxT( "Info" ), RPT_SEVERITY_INFO );
+    reporter.Report( wxT( "Warning" ), RPT_SEVERITY_WARNING );
 
     // NULL_REPORTER should track severity mask even though it doesn't store messages
     BOOST_CHECK( reporter.HasMessageOfSeverity( RPT_SEVERITY_INFO ) );
@@ -370,7 +370,7 @@ BOOST_AUTO_TEST_CASE( CliReporter_VerboseDefault )
 BOOST_AUTO_TEST_CASE( CliReporter_VerboseToggle )
 {
     CLI_REPORTER& reporter = CLI_REPORTER::GetInstance();
-    bool originalState = reporter.GetVerbose();
+    bool          originalState = reporter.GetVerbose();
 
     // Toggle verbose on
     reporter.SetVerbose( true );
@@ -422,17 +422,17 @@ BOOST_AUTO_TEST_CASE( ReporterInterface_ChainedOperations )
     WX_STRING_REPORTER reporter;
 
     // Test method chaining
-    REPORTER& result = reporter.Report( wxT("First"), RPT_SEVERITY_INFO )
-                              .ReportHead( wxT("Head"), RPT_SEVERITY_WARNING )
-                              .ReportTail( wxT("Tail"), RPT_SEVERITY_ERROR );
+    REPORTER& result = reporter.Report( wxT( "First" ), RPT_SEVERITY_INFO )
+                               .ReportHead( wxT( "Head" ), RPT_SEVERITY_WARNING )
+                               .ReportTail( wxT( "Tail" ), RPT_SEVERITY_ERROR );
 
-    BOOST_CHECK_EQUAL( &result, &reporter );  // Should return reference to self
+    BOOST_CHECK_EQUAL( &result, &reporter ); // Should return reference to self
     BOOST_CHECK( reporter.HasMessage() );
 
     const wxString& messages = reporter.GetMessages();
-    BOOST_CHECK( messages.Contains( wxT("First") ) );
-    BOOST_CHECK( messages.Contains( wxT("Head") ) );
-    BOOST_CHECK( messages.Contains( wxT("Tail") ) );
+    BOOST_CHECK( messages.Contains( wxT( "First" ) ) );
+    BOOST_CHECK( messages.Contains( wxT( "Head" ) ) );
+    BOOST_CHECK( messages.Contains( wxT( "Tail" ) ) );
 }
 
 BOOST_AUTO_TEST_CASE( ReporterInterface_DefaultSeverity )
@@ -440,7 +440,7 @@ BOOST_AUTO_TEST_CASE( ReporterInterface_DefaultSeverity )
     TEST_REPORTER reporter;
 
     // Test default severity parameter
-    reporter.Report( wxT("Default severity") );
+    reporter.Report( wxT( "Default severity" ) );
 
     const auto& messages = reporter.GetMessages();
     BOOST_CHECK_EQUAL( messages[0].second, RPT_SEVERITY_UNDEFINED );
@@ -472,7 +472,7 @@ BOOST_AUTO_TEST_CASE( CliProgressReporter_VerboseDefault )
 BOOST_AUTO_TEST_CASE( CliProgressReporter_VerboseToggle )
 {
     CLI_PROGRESS_REPORTER& reporter = CLI_PROGRESS_REPORTER::GetInstance();
-    bool originalState = reporter.GetVerbose();
+    bool                   originalState = reporter.GetVerbose();
 
     // Toggle verbose on
     reporter.SetVerbose( true );

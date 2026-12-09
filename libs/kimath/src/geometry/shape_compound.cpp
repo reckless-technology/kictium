@@ -36,24 +36,21 @@ const std::string SHAPE_COMPOUND::Format( bool aCplusPlus [[maybe_unused]] ) con
 }
 
 SHAPE_COMPOUND::SHAPE_COMPOUND( const std::vector<SHAPE*>& aShapes ) :
-         SHAPE( SH_COMPOUND ),
-         m_dirty( true ),
-         m_shapes( aShapes )
+        SHAPE( SH_COMPOUND ),
+        m_dirty( true ),
+        m_shapes( aShapes )
 {
-
 }
 
 
-SHAPE_COMPOUND::SHAPE_COMPOUND( const SHAPE_COMPOUND& aOther )
-    : SHAPE( SH_COMPOUND )
+SHAPE_COMPOUND::SHAPE_COMPOUND( const SHAPE_COMPOUND& aOther ) :
+        SHAPE( SH_COMPOUND )
 {
-    for ( const SHAPE* shape : aOther.Shapes() )
+    for( const SHAPE* shape : aOther.Shapes() )
         m_shapes.push_back( shape->Clone() );
 
     m_dirty = true;
 }
-
-
 
 
 SHAPE_COMPOUND::~SHAPE_COMPOUND()
@@ -73,7 +70,7 @@ const BOX2I SHAPE_COMPOUND::BBox( int aClearance [[maybe_unused]] ) const
 {
     BOX2I bb;
 
-    if ( m_shapes.size() < 1 )
+    if( m_shapes.size() < 1 )
         return bb;
 
     bb = m_shapes[0]->BBox();
@@ -84,17 +81,17 @@ const BOX2I SHAPE_COMPOUND::BBox( int aClearance [[maybe_unused]] ) const
     return bb;
 }
 
-void SHAPE_COMPOUND::Move ( const VECTOR2I& aVector )
+void SHAPE_COMPOUND::Move( const VECTOR2I& aVector )
 {
-         for( auto& item : m_shapes )
-            item->Move( aVector );
+    for( auto& item : m_shapes )
+        item->Move( aVector );
 }
 
 
 int SHAPE_COMPOUND::Distance( const SEG& aSeg [[maybe_unused]] ) const
 {
-    assert(false);
-    return 0;   // Make compiler happy
+    assert( false );
+    return 0; // Make compiler happy
 }
 
 
@@ -111,20 +108,17 @@ bool SHAPE_COMPOUND::IsSolid() const
 }
 
 
-bool SHAPE_COMPOUND::Collide( const SEG& aSeg, int aClearance, int* aActual,
-                              VECTOR2I* aLocation ) const
+bool SHAPE_COMPOUND::Collide( const SEG& aSeg, int aClearance, int* aActual, VECTOR2I* aLocation ) const
 {
-    int closest_dist = std::numeric_limits<int>::max();
+    int      closest_dist = std::numeric_limits<int>::max();
     VECTOR2I nearest;
 
     for( SHAPE* item : m_shapes )
     {
-        int actual = 0;
+        int      actual = 0;
         VECTOR2I pn;
 
-        if( item->Collide( aSeg, aClearance,
-                           aActual || aLocation ? &actual : nullptr,
-                           aLocation ? &pn : nullptr ) )
+        if( item->Collide( aSeg, aClearance, aActual || aLocation ? &actual : nullptr, aLocation ? &pn : nullptr ) )
         {
             if( actual < closest_dist )
             {
@@ -136,8 +130,7 @@ bool SHAPE_COMPOUND::Collide( const SEG& aSeg, int aClearance, int* aActual,
             }
             else if( aLocation && actual == closest_dist )
             {
-                if( ( pn - aSeg.A ).SquaredEuclideanNorm()
-                    < ( nearest - aSeg.A ).SquaredEuclideanNorm() )
+                if( ( pn - aSeg.A ).SquaredEuclideanNorm() < ( nearest - aSeg.A ).SquaredEuclideanNorm() )
                 {
                     nearest = pn;
                 }
@@ -160,8 +153,7 @@ bool SHAPE_COMPOUND::Collide( const SEG& aSeg, int aClearance, int* aActual,
 }
 
 
-void SHAPE_COMPOUND::TransformToPolygon( SHAPE_POLY_SET& aBuffer, int aError,
-                                         ERROR_LOC aErrorLoc ) const
+void SHAPE_COMPOUND::TransformToPolygon( SHAPE_POLY_SET& aBuffer, int aError, ERROR_LOC aErrorLoc ) const
 {
     for( SHAPE* item : m_shapes )
         item->TransformToPolygon( aBuffer, aError, aErrorLoc );

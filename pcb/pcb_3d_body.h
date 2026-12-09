@@ -100,10 +100,7 @@ public:
 
     explicit PCB_3D_BODY( BOARD_ITEM* aParent = nullptr );
 
-    static inline bool ClassOf( const EDA_ITEM* aItem )
-    {
-        return aItem && PCB_3D_BODY_T == aItem->Type();
-    }
+    static inline bool ClassOf( const EDA_ITEM* aItem ) { return aItem && PCB_3D_BODY_T == aItem->Type(); }
 
     wxString GetClass() const override { return wxT( "PCB_3D_BODY" ); }
 
@@ -136,20 +133,15 @@ public:
 
     void CopyFrom( const BOARD_ITEM* aOther ) override;
 
-    std::vector<int> ViewGetLayers() const override
-    {
-        return {};
-    }
+    std::vector<int> ViewGetLayers() const override { return {}; }
 
-    wxString GetItemDescription( UNITS_PROVIDER* aUnitsProvider [[maybe_unused]], bool aFull [[maybe_unused]] ) const override
+    wxString GetItemDescription( UNITS_PROVIDER* aUnitsProvider [[maybe_unused]],
+                                 bool            aFull [[maybe_unused]] ) const override
     {
         return _( "3D Body" );
     }
 
-    BITMAPS GetMenuImage() const override
-    {
-        return BITMAPS::dummy_item;
-    }
+    BITMAPS GetMenuImage() const override { return BITMAPS::dummy_item; }
 
     double Similarity( const BOARD_ITEM& aOther ) const override;
 

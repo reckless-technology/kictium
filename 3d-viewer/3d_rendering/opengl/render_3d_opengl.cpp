@@ -20,7 +20,7 @@
  */
 
 #include <cstdint>
-#include <kicad_gl/kiglad.h>    // Must be included first
+#include <kicad_gl/kiglad.h> // Must be included first
 
 #include "plugins/3dapi/xv3d_types.h"
 #include "render_3d_opengl.h"
@@ -36,7 +36,7 @@
 #include <glm/geometric.hpp>
 #include <lset.h>
 #include <pgm_base.h>
-#include <math/util.h>      // for KiROUND
+#include <math/util.h> // for KiROUND
 #include <base_units.h>
 
 #include <utility>
@@ -194,20 +194,19 @@ void RENDER_3D_OPENGL::setupMaterials()
 
     // Plated copper
     // Copper material mixed with the copper color
-    m_materials.m_Copper.m_Ambient  = SFVEC3F( m_boardAdapter.m_CopperColor.r * 0.1f,
-                                               m_boardAdapter.m_CopperColor.g * 0.1f,
-                                               m_boardAdapter.m_CopperColor.b * 0.1f);
+    m_materials.m_Copper.m_Ambient =
+            SFVEC3F( m_boardAdapter.m_CopperColor.r * 0.1f, m_boardAdapter.m_CopperColor.g * 0.1f,
+                     m_boardAdapter.m_CopperColor.b * 0.1f );
 
-    m_materials.m_Copper.m_Specular = SFVEC3F( m_boardAdapter.m_CopperColor.r * 0.75f + 0.25f,
-                                               m_boardAdapter.m_CopperColor.g * 0.75f + 0.25f,
-                                               m_boardAdapter.m_CopperColor.b * 0.75f + 0.25f );
+    m_materials.m_Copper.m_Specular =
+            SFVEC3F( m_boardAdapter.m_CopperColor.r * 0.75f + 0.25f, m_boardAdapter.m_CopperColor.g * 0.75f + 0.25f,
+                     m_boardAdapter.m_CopperColor.b * 0.75f + 0.25f );
 
     // This guess the material type(ex: copper vs gold) to determine the
     // shininess factor between 0.1 and 0.4
-    float shininessfactor = 0.40f - mapf( fabs( m_boardAdapter.m_CopperColor.r -
-                                                m_boardAdapter.m_CopperColor.g ),
-                                          0.15f, 1.00f,
-                                          0.00f, 0.30f );
+    float shininessfactor = 0.40f
+                            - mapf( fabs( m_boardAdapter.m_CopperColor.r - m_boardAdapter.m_CopperColor.g ), 0.15f,
+                                    1.00f, 0.00f, 0.30f );
 
     m_materials.m_Copper.m_Shininess = shininessfactor * 128.0f;
     m_materials.m_Copper.m_Emissive = SFVEC3F( 0.0f, 0.0f, 0.0f );
@@ -215,77 +214,67 @@ void RENDER_3D_OPENGL::setupMaterials()
 
     // Non plated copper (raw copper)
     m_materials.m_NonPlatedCopper.m_Ambient = SFVEC3F( 0.191f, 0.073f, 0.022f );
-    m_materials.m_NonPlatedCopper.m_Diffuse = SFVEC3F( 184.0f / 255.0f, 115.0f / 255.0f,
-                                                       50.0f / 255.0f );
+    m_materials.m_NonPlatedCopper.m_Diffuse = SFVEC3F( 184.0f / 255.0f, 115.0f / 255.0f, 50.0f / 255.0f );
     m_materials.m_NonPlatedCopper.m_Specular = SFVEC3F( 0.256f, 0.137f, 0.086f );
     m_materials.m_NonPlatedCopper.m_Shininess = 0.1f * 128.0f;
     m_materials.m_NonPlatedCopper.m_Emissive = SFVEC3F( 0.0f, 0.0f, 0.0f );
 
     // Paste material mixed with paste color
-    m_materials.m_Paste.m_Ambient = SFVEC3F( m_boardAdapter.m_SolderPasteColor.r,
-                                             m_boardAdapter.m_SolderPasteColor.g,
+    m_materials.m_Paste.m_Ambient = SFVEC3F( m_boardAdapter.m_SolderPasteColor.r, m_boardAdapter.m_SolderPasteColor.g,
                                              m_boardAdapter.m_SolderPasteColor.b );
 
-    m_materials.m_Paste.m_Specular = SFVEC3F( m_boardAdapter.m_SolderPasteColor.r *
-                                              m_boardAdapter.m_SolderPasteColor.r,
-                                              m_boardAdapter.m_SolderPasteColor.g *
-                                              m_boardAdapter.m_SolderPasteColor.g,
-                                              m_boardAdapter.m_SolderPasteColor.b *
-                                              m_boardAdapter.m_SolderPasteColor.b );
+    m_materials.m_Paste.m_Specular =
+            SFVEC3F( m_boardAdapter.m_SolderPasteColor.r * m_boardAdapter.m_SolderPasteColor.r,
+                     m_boardAdapter.m_SolderPasteColor.g * m_boardAdapter.m_SolderPasteColor.g,
+                     m_boardAdapter.m_SolderPasteColor.b * m_boardAdapter.m_SolderPasteColor.b );
 
     m_materials.m_Paste.m_Shininess = 0.1f * 128.0f;
     m_materials.m_Paste.m_Emissive = SFVEC3F( 0.0f, 0.0f, 0.0f );
 
-    m_materials.m_Adhesive.m_Ambient = SFVEC3F( m_boardAdapter.m_AdhesiveColor.r,
-                                                m_boardAdapter.m_AdhesiveColor.g,
+    m_materials.m_Adhesive.m_Ambient = SFVEC3F( m_boardAdapter.m_AdhesiveColor.r, m_boardAdapter.m_AdhesiveColor.g,
                                                 m_boardAdapter.m_AdhesiveColor.b );
 
-    m_materials.m_Adhesive.m_Specular = SFVEC3F( m_boardAdapter.m_AdhesiveColor.r *
-                                                 m_boardAdapter.m_AdhesiveColor.r,
-                                                 m_boardAdapter.m_AdhesiveColor.g *
-                                                 m_boardAdapter.m_AdhesiveColor.g,
-                                                 m_boardAdapter.m_AdhesiveColor.b *
-                                                 m_boardAdapter.m_AdhesiveColor.b );
+    m_materials.m_Adhesive.m_Specular = SFVEC3F( m_boardAdapter.m_AdhesiveColor.r * m_boardAdapter.m_AdhesiveColor.r,
+                                                 m_boardAdapter.m_AdhesiveColor.g * m_boardAdapter.m_AdhesiveColor.g,
+                                                 m_boardAdapter.m_AdhesiveColor.b * m_boardAdapter.m_AdhesiveColor.b );
 
     m_materials.m_Adhesive.m_Shininess = 0.1f * 128.0f;
     m_materials.m_Adhesive.m_Emissive = SFVEC3F( 0.0f, 0.0f, 0.0f );
 
 
     // Silk screen material mixed with silk screen color
-    m_materials.m_SilkSTop.m_Ambient = SFVEC3F( m_boardAdapter.m_SilkScreenColorTop.r,
-                                                m_boardAdapter.m_SilkScreenColorTop.g,
-                                                m_boardAdapter.m_SilkScreenColorTop.b );
+    m_materials.m_SilkSTop.m_Ambient =
+            SFVEC3F( m_boardAdapter.m_SilkScreenColorTop.r, m_boardAdapter.m_SilkScreenColorTop.g,
+                     m_boardAdapter.m_SilkScreenColorTop.b );
 
-    m_materials.m_SilkSTop.m_Specular = SFVEC3F(
-            m_boardAdapter.m_SilkScreenColorTop.r * m_boardAdapter.m_SilkScreenColorTop.r + 0.10f,
-            m_boardAdapter.m_SilkScreenColorTop.g * m_boardAdapter.m_SilkScreenColorTop.g + 0.10f,
-            m_boardAdapter.m_SilkScreenColorTop.b * m_boardAdapter.m_SilkScreenColorTop.b + 0.10f );
+    m_materials.m_SilkSTop.m_Specular =
+            SFVEC3F( m_boardAdapter.m_SilkScreenColorTop.r * m_boardAdapter.m_SilkScreenColorTop.r + 0.10f,
+                     m_boardAdapter.m_SilkScreenColorTop.g * m_boardAdapter.m_SilkScreenColorTop.g + 0.10f,
+                     m_boardAdapter.m_SilkScreenColorTop.b * m_boardAdapter.m_SilkScreenColorTop.b + 0.10f );
 
     m_materials.m_SilkSTop.m_Shininess = 0.078125f * 128.0f;
-    m_materials.m_SilkSTop.m_Emissive  = SFVEC3F( 0.0f, 0.0f, 0.0f );
+    m_materials.m_SilkSTop.m_Emissive = SFVEC3F( 0.0f, 0.0f, 0.0f );
 
     // Silk screen material mixed with silk screen color
-    m_materials.m_SilkSBot.m_Ambient = SFVEC3F( m_boardAdapter.m_SilkScreenColorBot.r,
-                                                m_boardAdapter.m_SilkScreenColorBot.g,
-                                                m_boardAdapter.m_SilkScreenColorBot.b );
+    m_materials.m_SilkSBot.m_Ambient =
+            SFVEC3F( m_boardAdapter.m_SilkScreenColorBot.r, m_boardAdapter.m_SilkScreenColorBot.g,
+                     m_boardAdapter.m_SilkScreenColorBot.b );
 
-    m_materials.m_SilkSBot.m_Specular = SFVEC3F(
-            m_boardAdapter.m_SilkScreenColorBot.r * m_boardAdapter.m_SilkScreenColorBot.r + 0.10f,
-            m_boardAdapter.m_SilkScreenColorBot.g * m_boardAdapter.m_SilkScreenColorBot.g + 0.10f,
-            m_boardAdapter.m_SilkScreenColorBot.b * m_boardAdapter.m_SilkScreenColorBot.b + 0.10f );
+    m_materials.m_SilkSBot.m_Specular =
+            SFVEC3F( m_boardAdapter.m_SilkScreenColorBot.r * m_boardAdapter.m_SilkScreenColorBot.r + 0.10f,
+                     m_boardAdapter.m_SilkScreenColorBot.g * m_boardAdapter.m_SilkScreenColorBot.g + 0.10f,
+                     m_boardAdapter.m_SilkScreenColorBot.b * m_boardAdapter.m_SilkScreenColorBot.b + 0.10f );
 
     m_materials.m_SilkSBot.m_Shininess = 0.078125f * 128.0f;
-    m_materials.m_SilkSBot.m_Emissive  = SFVEC3F( 0.0f, 0.0f, 0.0f );
+    m_materials.m_SilkSBot.m_Emissive = SFVEC3F( 0.0f, 0.0f, 0.0f );
 
-    m_materials.m_SolderMask.m_Shininess    = 0.8f * 128.0f;
-    m_materials.m_SolderMask.m_Emissive     = SFVEC3F( 0.0f, 0.0f, 0.0f );
+    m_materials.m_SolderMask.m_Shininess = 0.8f * 128.0f;
+    m_materials.m_SolderMask.m_Emissive = SFVEC3F( 0.0f, 0.0f, 0.0f );
 
     // Epoxy material
-    m_materials.m_EpoxyBoard.m_Ambient   = SFVEC3F( 117.0f / 255.0f, 97.0f / 255.0f,
-                                                     47.0f / 255.0f );
+    m_materials.m_EpoxyBoard.m_Ambient = SFVEC3F( 117.0f / 255.0f, 97.0f / 255.0f, 47.0f / 255.0f );
 
-    m_materials.m_EpoxyBoard.m_Specular  = SFVEC3F( 18.0f / 255.0f, 3.0f / 255.0f,
-                                                    20.0f / 255.0f );
+    m_materials.m_EpoxyBoard.m_Specular = SFVEC3F( 18.0f / 255.0f, 3.0f / 255.0f, 20.0f / 255.0f );
 
     m_materials.m_EpoxyBoard.m_Shininess = 0.1f * 128.0f;
     m_materials.m_EpoxyBoard.m_Emissive = SFVEC3F( 0.0f, 0.0f, 0.0f );
@@ -297,8 +286,7 @@ void RENDER_3D_OPENGL::setLayerMaterial( PCB_LAYER_ID aLayerID )
     if( m_boardAdapter.GetUseBoardEditorCopperLayerColors() && IsCopperLayer( aLayerID ) )
     {
         COLOR4D copper_color = m_boardAdapter.m_BoardEditorColors[aLayerID];
-        m_materials.m_Copper.m_Diffuse = SFVEC3F( copper_color.r, copper_color.g,
-                                                  copper_color.b );
+        m_materials.m_Copper.m_Diffuse = SFVEC3F( copper_color.r, copper_color.g, copper_color.b );
         OglSetMaterial( m_materials.m_Copper, 1.0f );
         m_materials.m_NonPlatedCopper.m_Diffuse = m_materials.m_Copper.m_Diffuse;
         OglSetMaterial( m_materials.m_NonPlatedCopper, 1.0f );
@@ -311,8 +299,8 @@ void RENDER_3D_OPENGL::setLayerMaterial( PCB_LAYER_ID aLayerID )
     case F_Mask:
     case B_Mask:
     {
-        const SFVEC4F layerColor = aLayerID == F_Mask ? m_boardAdapter.m_SolderMaskColorTop
-                                                      : m_boardAdapter.m_SolderMaskColorBot;
+        const SFVEC4F layerColor =
+                aLayerID == F_Mask ? m_boardAdapter.m_SolderMaskColorTop : m_boardAdapter.m_SolderMaskColorBot;
 
         m_materials.m_SolderMask.m_Diffuse = layerColor;
 
@@ -321,8 +309,7 @@ void RENDER_3D_OPENGL::setLayerMaterial( PCB_LAYER_ID aLayerID )
 
         m_materials.m_SolderMask.m_Ambient = m_materials.m_SolderMask.m_Diffuse * 0.3f;
 
-        m_materials.m_SolderMask.m_Specular = m_materials.m_SolderMask.m_Diffuse
-                                                * m_materials.m_SolderMask.m_Diffuse;
+        m_materials.m_SolderMask.m_Specular = m_materials.m_SolderMask.m_Diffuse * m_materials.m_SolderMask.m_Diffuse;
 
         OglSetMaterial( m_materials.m_SolderMask, 1.0f );
         break;
@@ -364,29 +351,27 @@ void RENDER_3D_OPENGL::setLayerMaterial( PCB_LAYER_ID aLayerID )
         {
         case Dwgs_User: m_materials.m_Plastic.m_Diffuse = m_boardAdapter.m_UserDrawingsColor; break;
         case Cmts_User: m_materials.m_Plastic.m_Diffuse = m_boardAdapter.m_UserCommentsColor; break;
-        case Eco1_User: m_materials.m_Plastic.m_Diffuse = m_boardAdapter.m_ECO1Color;         break;
-        case Eco2_User: m_materials.m_Plastic.m_Diffuse = m_boardAdapter.m_ECO2Color;         break;
+        case Eco1_User: m_materials.m_Plastic.m_Diffuse = m_boardAdapter.m_ECO1Color; break;
+        case Eco2_User: m_materials.m_Plastic.m_Diffuse = m_boardAdapter.m_ECO2Color; break;
         case Edge_Cuts: m_materials.m_Plastic.m_Diffuse = m_boardAdapter.m_UserDrawingsColor; break;
-        case Margin:    m_materials.m_Plastic.m_Diffuse = m_boardAdapter.m_UserDrawingsColor; break;
-        case F_Fab:     m_materials.m_Plastic.m_Diffuse = m_boardAdapter.m_FFabColor;         break;
-        case B_Fab:     m_materials.m_Plastic.m_Diffuse = m_boardAdapter.m_BFabColor;         break;
-        case F_CrtYd:   m_materials.m_Plastic.m_Diffuse = m_boardAdapter.m_FCourtyardColor;   break;
-        case B_CrtYd:   m_materials.m_Plastic.m_Diffuse = m_boardAdapter.m_BCourtyardColor;   break;
-        default:
-            m_materials.m_Plastic.m_Diffuse = m_boardAdapter.GetLayerColor( aLayerID );
-            break;
+        case Margin: m_materials.m_Plastic.m_Diffuse = m_boardAdapter.m_UserDrawingsColor; break;
+        case F_Fab: m_materials.m_Plastic.m_Diffuse = m_boardAdapter.m_FFabColor; break;
+        case B_Fab: m_materials.m_Plastic.m_Diffuse = m_boardAdapter.m_BFabColor; break;
+        case F_CrtYd: m_materials.m_Plastic.m_Diffuse = m_boardAdapter.m_FCourtyardColor; break;
+        case B_CrtYd: m_materials.m_Plastic.m_Diffuse = m_boardAdapter.m_BCourtyardColor; break;
+        default: m_materials.m_Plastic.m_Diffuse = m_boardAdapter.GetLayerColor( aLayerID ); break;
         }
 
-        m_materials.m_Plastic.m_Ambient = SFVEC3F( m_materials.m_Plastic.m_Diffuse.r * 0.05f,
-                                                   m_materials.m_Plastic.m_Diffuse.g * 0.05f,
-                                                   m_materials.m_Plastic.m_Diffuse.b * 0.05f );
+        m_materials.m_Plastic.m_Ambient =
+                SFVEC3F( m_materials.m_Plastic.m_Diffuse.r * 0.05f, m_materials.m_Plastic.m_Diffuse.g * 0.05f,
+                         m_materials.m_Plastic.m_Diffuse.b * 0.05f );
 
-        m_materials.m_Plastic.m_Specular = SFVEC3F( m_materials.m_Plastic.m_Diffuse.r * 0.7f,
-                                                    m_materials.m_Plastic.m_Diffuse.g * 0.7f,
-                                                    m_materials.m_Plastic.m_Diffuse.b * 0.7f );
+        m_materials.m_Plastic.m_Specular =
+                SFVEC3F( m_materials.m_Plastic.m_Diffuse.r * 0.7f, m_materials.m_Plastic.m_Diffuse.g * 0.7f,
+                         m_materials.m_Plastic.m_Diffuse.b * 0.7f );
 
         m_materials.m_Plastic.m_Shininess = 0.078125f * 128.0f;
-        m_materials.m_Plastic.m_Emissive  = SFVEC3F( 0.0f, 0.0f, 0.0f );
+        m_materials.m_Plastic.m_Emissive = SFVEC3F( 0.0f, 0.0f, 0.0f );
         OglSetMaterial( m_materials.m_Plastic, 1.0f );
         break;
 
@@ -399,17 +384,17 @@ void RENDER_3D_OPENGL::setLayerMaterial( PCB_LAYER_ID aLayerID )
         {
             int user_idx = layer3D - LAYER_3D_USER_1;
 
-            m_materials.m_Plastic.m_Diffuse = m_boardAdapter.m_UserDefinedLayerColor[ user_idx ];
-            m_materials.m_Plastic.m_Ambient = SFVEC3F( m_materials.m_Plastic.m_Diffuse.r * 0.05f,
-                                                       m_materials.m_Plastic.m_Diffuse.g * 0.05f,
-                                                       m_materials.m_Plastic.m_Diffuse.b * 0.05f );
+            m_materials.m_Plastic.m_Diffuse = m_boardAdapter.m_UserDefinedLayerColor[user_idx];
+            m_materials.m_Plastic.m_Ambient =
+                    SFVEC3F( m_materials.m_Plastic.m_Diffuse.r * 0.05f, m_materials.m_Plastic.m_Diffuse.g * 0.05f,
+                             m_materials.m_Plastic.m_Diffuse.b * 0.05f );
 
-            m_materials.m_Plastic.m_Specular = SFVEC3F( m_materials.m_Plastic.m_Diffuse.r * 0.7f,
-                                                        m_materials.m_Plastic.m_Diffuse.g * 0.7f,
-                                                        m_materials.m_Plastic.m_Diffuse.b * 0.7f );
+            m_materials.m_Plastic.m_Specular =
+                    SFVEC3F( m_materials.m_Plastic.m_Diffuse.r * 0.7f, m_materials.m_Plastic.m_Diffuse.g * 0.7f,
+                             m_materials.m_Plastic.m_Diffuse.b * 0.7f );
 
             m_materials.m_Plastic.m_Shininess = 0.078125f * 128.0f;
-            m_materials.m_Plastic.m_Emissive  = SFVEC3F( 0.0f, 0.0f, 0.0f );
+            m_materials.m_Plastic.m_Emissive = SFVEC3F( 0.0f, 0.0f, 0.0f );
             OglSetMaterial( m_materials.m_Plastic, 1.0f );
             break;
         }
@@ -426,38 +411,37 @@ void init_lights()
 {
     // Setup light
     // https://www.opengl.org/sdk/docs/man2/xhtml/glLight.xml
-    const GLfloat ambient[]   = { 0.084f, 0.084f, 0.084f, 1.0f };
-    const GLfloat diffuse0[]  = { 0.3f, 0.3f, 0.3f, 1.0f };
+    const GLfloat ambient[] = { 0.084f, 0.084f, 0.084f, 1.0f };
+    const GLfloat diffuse0[] = { 0.3f, 0.3f, 0.3f, 1.0f };
     const GLfloat specular0[] = { 0.5f, 0.5f, 0.5f, 1.0f };
 
-    glLightfv( GL_LIGHT0, GL_AMBIENT,  ambient );
-    glLightfv( GL_LIGHT0, GL_DIFFUSE,  diffuse0 );
+    glLightfv( GL_LIGHT0, GL_AMBIENT, ambient );
+    glLightfv( GL_LIGHT0, GL_DIFFUSE, diffuse0 );
     glLightfv( GL_LIGHT0, GL_SPECULAR, specular0 );
 
-    const GLfloat diffuse12[]  = { 0.7f, 0.7f, 0.7f, 1.0f };
+    const GLfloat diffuse12[] = { 0.7f, 0.7f, 0.7f, 1.0f };
     const GLfloat specular12[] = { 0.7f, 0.7f, 0.7f, 1.0f };
 
     // defines a directional light that points along the negative z-axis
-    GLfloat position[4]  = { 0.0f, 0.0f, 1.0f, 0.0f };
+    GLfloat position[4] = { 0.0f, 0.0f, 1.0f, 0.0f };
 
     // This makes a vector slight not perpendicular with XZ plane
-    const SFVEC3F vectorLight = SphericalToCartesian( glm::pi<float>() * 0.03f,
-                                                      glm::pi<float>() * 0.25f );
+    const SFVEC3F vectorLight = SphericalToCartesian( glm::pi<float>() * 0.03f, glm::pi<float>() * 0.25f );
 
     position[0] = vectorLight.x;
     position[1] = vectorLight.y;
     position[2] = vectorLight.z;
 
-    glLightfv( GL_LIGHT1, GL_AMBIENT,  ambient );
-    glLightfv( GL_LIGHT1, GL_DIFFUSE,  diffuse12 );
+    glLightfv( GL_LIGHT1, GL_AMBIENT, ambient );
+    glLightfv( GL_LIGHT1, GL_DIFFUSE, diffuse12 );
     glLightfv( GL_LIGHT1, GL_SPECULAR, specular12 );
     glLightfv( GL_LIGHT1, GL_POSITION, position );
 
     // defines a directional light that points along the positive z-axis
     position[2] = -position[2];
 
-    glLightfv( GL_LIGHT2, GL_AMBIENT,  ambient );
-    glLightfv( GL_LIGHT2, GL_DIFFUSE,  diffuse12 );
+    glLightfv( GL_LIGHT2, GL_AMBIENT, ambient );
+    glLightfv( GL_LIGHT2, GL_DIFFUSE, diffuse12 );
     glLightfv( GL_LIGHT2, GL_SPECULAR, specular12 );
     glLightfv( GL_LIGHT2, GL_POSITION, position );
 
@@ -491,7 +475,7 @@ void RENDER_3D_OPENGL::unsetDepthOffset()
 
 void RENDER_3D_OPENGL::renderBoardBody( bool aSkipRenderHoles )
 {
-    m_materials.m_EpoxyBoard.m_Diffuse   = m_boardAdapter.m_BoardBodyColor;
+    m_materials.m_EpoxyBoard.m_Diffuse = m_boardAdapter.m_BoardBodyColor;
 
     // opacity to transparency
     m_materials.m_EpoxyBoard.m_Transparency = 1.0f - m_boardAdapter.m_BoardBodyColor.a;
@@ -566,10 +550,11 @@ bool RENDER_3D_OPENGL::Redraw( bool aIsMoving )
         // reload() runs outside m_renderMutex: it stops/joins the previous
         // background worker, and that worker needs the mutex to publish
         // intermediate results before it can exit.
-        Pgm().GetGLContextManager()->RunWithoutCtxLock( [this]()
-        {
-            reload();
-        } );
+        Pgm().GetGLContextManager()->RunWithoutCtxLock(
+                [this]()
+                {
+                    reload();
+                } );
     }
 
     const GRID3D_TYPE gridType = static_cast<GRID3D_TYPE>( cfg.grid_type );
@@ -637,7 +622,7 @@ bool RENDER_3D_OPENGL::Redraw( bool aIsMoving )
         if( cameraPos.z > 0.0f )
             zpos = glm::max( cameraPos.z, 0.5f ) + cameraPos.z * cameraPos.z;
         else
-            zpos = glm::min( cameraPos.z,-0.5f ) - cameraPos.z * cameraPos.z;
+            zpos = glm::min( cameraPos.z, -0.5f ) - cameraPos.z * cameraPos.z;
 
         // This is a point light.
         const GLfloat headlight_pos[] = { cameraPos.x, cameraPos.y, zpos, 1.0f };
@@ -669,9 +654,9 @@ bool RENDER_3D_OPENGL::Redraw( bool aIsMoving )
     // Display copper and tech layers
     for( MAP_OGL_DISP_LISTS::const_iterator ii = m_layers.begin(); ii != m_layers.end(); ++ii )
     {
-        const PCB_LAYER_ID layer = ( PCB_LAYER_ID )( ii->first );
-        bool  isSilkLayer = layer == F_SilkS || layer == B_SilkS;
-        bool  isMaskLayer = layer == F_Mask || layer == B_Mask;
+        const PCB_LAYER_ID layer = (PCB_LAYER_ID) ( ii->first );
+        bool               isSilkLayer = layer == F_SilkS || layer == B_SilkS;
+        bool               isMaskLayer = layer == F_Mask || layer == B_Mask;
 
         // Mask layers are not processed here because they are a special case
         if( isMaskLayer )
@@ -875,8 +860,7 @@ bool RENDER_3D_OPENGL::Redraw( bool aIsMoving )
     }
 
     // Display transparent mask layers
-    if( layerFlags.test( LAYER_3D_SOLDERMASK_TOP )
-      || layerFlags.test( LAYER_3D_SOLDERMASK_BOTTOM ) )
+    if( layerFlags.test( LAYER_3D_SOLDERMASK_TOP ) || layerFlags.test( LAYER_3D_SOLDERMASK_BOTTOM ) )
     {
         // Make the soldermask appear closer to the screen
         // to avoid Z-fighting with copper items
@@ -887,28 +871,28 @@ bool RENDER_3D_OPENGL::Redraw( bool aIsMoving )
         {
             if( layerFlags.test( LAYER_3D_SOLDERMASK_BOTTOM ) )
             {
-                renderSolderMaskLayer( B_Mask, m_boardAdapter.GetLayerTopZPos( B_Mask ),
-                                       showThickness, skipRenderHoles );
+                renderSolderMaskLayer( B_Mask, m_boardAdapter.GetLayerTopZPos( B_Mask ), showThickness,
+                                       skipRenderHoles );
             }
 
             if( layerFlags.test( LAYER_3D_SOLDERMASK_TOP ) )
             {
-                renderSolderMaskLayer( F_Mask, m_boardAdapter.GetLayerBottomZPos( F_Mask ),
-                                       showThickness, skipRenderHoles );
+                renderSolderMaskLayer( F_Mask, m_boardAdapter.GetLayerBottomZPos( F_Mask ), showThickness,
+                                       skipRenderHoles );
             }
         }
         else
         {
             if( layerFlags.test( LAYER_3D_SOLDERMASK_TOP ) )
             {
-                renderSolderMaskLayer( F_Mask, m_boardAdapter.GetLayerBottomZPos( F_Mask ),
-                                       showThickness, skipRenderHoles );
+                renderSolderMaskLayer( F_Mask, m_boardAdapter.GetLayerBottomZPos( F_Mask ), showThickness,
+                                       skipRenderHoles );
             }
 
             if( layerFlags.test( LAYER_3D_SOLDERMASK_BOTTOM ) )
             {
-                renderSolderMaskLayer( B_Mask, m_boardAdapter.GetLayerTopZPos( B_Mask ),
-                                       showThickness, skipRenderHoles );
+                renderSolderMaskLayer( B_Mask, m_boardAdapter.GetLayerTopZPos( B_Mask ), showThickness,
+                                       skipRenderHoles );
             }
         }
 
@@ -998,9 +982,7 @@ bool RENDER_3D_OPENGL::initializeOpenGL()
 
     unsigned int circleRadius = ( SIZE_OF_CIRCLE_TEXTURE / 2 ) - 4;
 
-    circleImage->CircleFilled( ( SIZE_OF_CIRCLE_TEXTURE / 2 ) - 0,
-                               ( SIZE_OF_CIRCLE_TEXTURE / 2 ) - 0,
-                               circleRadius,
+    circleImage->CircleFilled( ( SIZE_OF_CIRCLE_TEXTURE / 2 ) - 0, ( SIZE_OF_CIRCLE_TEXTURE / 2 ) - 0, circleRadius,
                                0xFF );
 
     IMAGE* circleImageBlured = new IMAGE( circleImage->GetWidth(), circleImage->GetHeight() );
@@ -1030,33 +1012,33 @@ void RENDER_3D_OPENGL::setArrowMaterial()
     glEnable( GL_COLOR_MATERIAL );
     glColorMaterial( GL_FRONT_AND_BACK, GL_AMBIENT_AND_DIFFUSE );
 
-    const SFVEC4F ambient  = SFVEC4F( 0.0f, 0.0f, 0.0f, 1.0f );
-    const SFVEC4F diffuse  = SFVEC4F( 0.0f, 0.0f, 0.0f, 1.0f );
+    const SFVEC4F ambient = SFVEC4F( 0.0f, 0.0f, 0.0f, 1.0f );
+    const SFVEC4F diffuse = SFVEC4F( 0.0f, 0.0f, 0.0f, 1.0f );
     const SFVEC4F emissive = SFVEC4F( 0.0f, 0.0f, 0.0f, 1.0f );
     const SFVEC4F specular = SFVEC4F( 0.1f, 0.1f, 0.1f, 1.0f );
 
     glMaterialfv( GL_FRONT_AND_BACK, GL_SPECULAR, &specular.r );
     glMaterialf( GL_FRONT_AND_BACK, GL_SHININESS, 96.0f );
 
-    glMaterialfv( GL_FRONT_AND_BACK, GL_AMBIENT,  &ambient.r );
-    glMaterialfv( GL_FRONT_AND_BACK, GL_DIFFUSE,  &diffuse.r );
+    glMaterialfv( GL_FRONT_AND_BACK, GL_AMBIENT, &ambient.r );
+    glMaterialfv( GL_FRONT_AND_BACK, GL_DIFFUSE, &diffuse.r );
     glMaterialfv( GL_FRONT_AND_BACK, GL_EMISSION, &emissive.r );
 }
 
 
 void RENDER_3D_OPENGL::freeAllLists()
 {
-#define DELETE_AND_FREE( ptr ) \
-    {                          \
-        ptr.reset();           \
-    }                          \
+#define DELETE_AND_FREE( ptr )                                                                                         \
+    {                                                                                                                  \
+        ptr.reset();                                                                                                   \
+    }
 
-#define DELETE_AND_FREE_MAP( map )        \
-    {                                     \
-        for( auto& [ layer, ptr ] : map ) \
-            ptr.reset();                  \
-                                          \
-        map.clear();                      \
+#define DELETE_AND_FREE_MAP( map )                                                                                     \
+    {                                                                                                                  \
+        for( auto& [layer, ptr] : map )                                                                                \
+            ptr.reset();                                                                                               \
+                                                                                                                       \
+        map.clear();                                                                                                   \
     }
 
     if( m_canvasInitialized && !ORPHANED_GL_OBJECTS::Active() && glIsList( m_grid ) )
@@ -1115,16 +1097,16 @@ void RENDER_3D_OPENGL::releaseRetiredRenderPtrs()
 }
 
 
-void RENDER_3D_OPENGL::renderSolderMaskLayer( PCB_LAYER_ID aLayerID, float aZPos,
-                                              bool aShowThickness, bool aSkipRenderHoles )
+void RENDER_3D_OPENGL::renderSolderMaskLayer( PCB_LAYER_ID aLayerID, float aZPos, bool aShowThickness,
+                                              bool aSkipRenderHoles )
 {
-    wxASSERT( (aLayerID == B_Mask) || (aLayerID == F_Mask) );
+    wxASSERT( ( aLayerID == B_Mask ) || ( aLayerID == F_Mask ) );
 
     if( m_board )
     {
         std::shared_ptr<OPENGL_RENDER_LIST> board_list = m_board->MakeOrGet();
-        std::shared_ptr<OPENGL_RENDER_LIST> solder_mask = m_layers[aLayerID] ? m_layers[aLayerID]->MakeOrGet()
-                                                                             : nullptr;
+        std::shared_ptr<OPENGL_RENDER_LIST> solder_mask =
+                m_layers[aLayerID] ? m_layers[aLayerID]->MakeOrGet() : nullptr;
         std::shared_ptr<OPENGL_RENDER_LIST> via_holes;
 
         if( !aSkipRenderHoles )
@@ -1164,9 +1146,8 @@ void RENDER_3D_OPENGL::renderSolderMaskLayer( PCB_LAYER_ID aLayerID, float aZPos
 }
 
 
-void RENDER_3D_OPENGL::get3dModelsSelected( std::list<MODELTORENDER> &aDstRenderList, bool aGetTop,
-                                            bool aGetBot, bool aRenderTransparentOnly,
-                                            bool aRenderSelectedOnly )
+void RENDER_3D_OPENGL::get3dModelsSelected( std::list<MODELTORENDER>& aDstRenderList, bool aGetTop, bool aGetBot,
+                                            bool aRenderTransparentOnly, bool aRenderSelectedOnly )
 {
     wxASSERT( ( aGetTop == true ) || ( aGetBot == true ) );
 
@@ -1206,8 +1187,7 @@ void RENDER_3D_OPENGL::get3dModelsSelected( std::list<MODELTORENDER> &aDstRender
 }
 
 
-void RENDER_3D_OPENGL::get3dModelsFromFootprint( std::list<MODELTORENDER> &aDstRenderList,
-                                                 const FOOTPRINT* aFootprint,
+void RENDER_3D_OPENGL::get3dModelsFromFootprint( std::list<MODELTORENDER>& aDstRenderList, const FOOTPRINT* aFootprint,
                                                  bool aRenderTransparentOnly, bool aIsSelected )
 {
     if( !aFootprint->Models().empty() )
@@ -1247,19 +1227,17 @@ void RENDER_3D_OPENGL::get3dModelsFromFootprint( std::list<MODELTORENDER> &aDstR
 
                 bool opaque = sM.m_Opacity >= 1.0;
 
-                if( ( !aRenderTransparentOnly && modelPtr->HasOpaqueMeshes() && opaque ) ||
-                    ( aRenderTransparentOnly && ( modelPtr->HasTransparentMeshes() || !opaque ) ) )
+                if( ( !aRenderTransparentOnly && modelPtr->HasOpaqueMeshes() && opaque )
+                    || ( aRenderTransparentOnly && ( modelPtr->HasTransparentMeshes() || !opaque ) ) )
                 {
                     glm::mat4 modelworldMatrix = fpMatrix;
 
                     const SFVEC3F offset = SFVEC3F( sM.m_Offset.x, sM.m_Offset.y, sM.m_Offset.z );
-                    const SFVEC3F rotation = SFVEC3F( sM.m_Rotation.x, sM.m_Rotation.y,
-                                                      sM.m_Rotation.z );
+                    const SFVEC3F rotation = SFVEC3F( sM.m_Rotation.x, sM.m_Rotation.y, sM.m_Rotation.z );
                     const SFVEC3F scale = SFVEC3F( sM.m_Scale.x, sM.m_Scale.y, sM.m_Scale.z );
 
-                    std::vector<float> key = { offset.x, offset.y, offset.z,
-                                               rotation.x, rotation.y, rotation.z,
-                                               scale.x, scale.y, scale.z };
+                    std::vector<float> key = { offset.x,   offset.y, offset.z, rotation.x, rotation.y,
+                                               rotation.z, scale.x,  scale.y,  scale.z };
 
                     auto it = m_3dModelMatrixMap.find( key );
 
@@ -1270,14 +1248,13 @@ void RENDER_3D_OPENGL::get3dModelsFromFootprint( std::list<MODELTORENDER> &aDstR
                     else
                     {
                         glm::mat4 mtx = CalcModelMatrix( offset, rotation, scale );
-                        m_3dModelMatrixMap[ key ] = mtx;
+                        m_3dModelMatrixMap[key] = mtx;
 
                         modelworldMatrix *= mtx;
                     }
 
                     aDstRenderList.emplace_back( modelworldMatrix, modelPtr,
-                                                 aRenderTransparentOnly ? sM.m_Opacity : 1.0f,
-                                                 aRenderTransparentOnly,
+                                                 aRenderTransparentOnly ? sM.m_Opacity : 1.0f, aRenderTransparentOnly,
                                                  aFootprint->IsSelected() || aIsSelected );
                 }
             }
@@ -1336,7 +1313,7 @@ void RENDER_3D_OPENGL::renderPlaceholderForFootprint( std::list<MODELTORENDER>& 
 }
 
 
-void RENDER_3D_OPENGL::renderOpaqueModels( const glm::mat4 &aCameraViewMatrix )
+void RENDER_3D_OPENGL::renderOpaqueModels( const glm::mat4& aCameraViewMatrix )
 {
     EDA_3D_VIEWER_SETTINGS::RENDER_SETTINGS& cfg = m_boardAdapter.m_Cfg->m_Render;
 
@@ -1445,7 +1422,7 @@ void RENDER_3D_OPENGL::renderExtrudedBodies( bool aTransparentPass )
 }
 
 
-void RENDER_3D_OPENGL::renderTransparentModels( const glm::mat4 &aCameraViewMatrix )
+void RENDER_3D_OPENGL::renderTransparentModels( const glm::mat4& aCameraViewMatrix )
 {
     EDA_3D_VIEWER_SETTINGS::RENDER_SETTINGS& cfg = m_boardAdapter.m_Cfg->m_Render;
 
@@ -1465,18 +1442,18 @@ void RENDER_3D_OPENGL::renderTransparentModels( const glm::mat4 &aCameraViewMatr
     if( renderListModels.empty() )
         return;
 
-    std::vector<std::pair<const MODELTORENDER *, float>> transparentModelList;
+    std::vector<std::pair<const MODELTORENDER*, float>> transparentModelList;
 
     transparentModelList.reserve( renderListModels.size() );
 
     // Calculate the distance to the camera for each model
-    const SFVEC3F &cameraPos = m_camera.GetPos();
+    const SFVEC3F& cameraPos = m_camera.GetPos();
 
     for( const MODELTORENDER& mtr : renderListModels )
     {
         const BBOX_3D& bBox = mtr.m_model->GetBBox();
         const SFVEC3F& bBoxCenter = bBox.GetCenter();
-        const SFVEC3F bBoxWorld = mtr.m_modelWorldMat * glm::vec4( bBoxCenter, 1.0f );
+        const SFVEC3F  bBoxWorld = mtr.m_modelWorldMat * glm::vec4( bBoxCenter, 1.0f );
 
         const float distanceToCamera = glm::length( cameraPos - bBoxWorld );
 
@@ -1485,24 +1462,23 @@ void RENDER_3D_OPENGL::renderTransparentModels( const glm::mat4 &aCameraViewMatr
 
     // Sort from back to front
     std::sort( transparentModelList.begin(), transparentModelList.end(),
-            [&]( std::pair<const MODELTORENDER *, float>& a,
-                 std::pair<const MODELTORENDER *, float>& b )
-            {
-                if( a.second != b.second )
-                    return a.second > b.second;
+               [&]( std::pair<const MODELTORENDER*, float>& a, std::pair<const MODELTORENDER*, float>& b )
+               {
+                   if( a.second != b.second )
+                       return a.second > b.second;
 
-                return a.first > b.first;   // use pointers as a last resort
-            } );
+                   return a.first > b.first; // use pointers as a last resort
+               } );
 
     // Start rendering calls
     glPushMatrix();
 
-    bool isUsingColorInformation = !( transparentModelList.begin()->first->m_isSelected &&
-                                      m_boardAdapter.m_IsBoardView );
+    bool isUsingColorInformation =
+            !( transparentModelList.begin()->first->m_isSelected && m_boardAdapter.m_IsBoardView );
 
     MODEL_3D::BeginDrawMulti( isUsingColorInformation );
 
-    for( const std::pair<const MODELTORENDER *, float>& mtr : transparentModelList )
+    for( const std::pair<const MODELTORENDER*, float>& mtr : transparentModelList )
     {
         if( m_boardAdapter.m_IsBoardView )
         {
@@ -1536,9 +1512,8 @@ void RENDER_3D_OPENGL::renderTransparentModels( const glm::mat4 &aCameraViewMatr
 }
 
 
-void RENDER_3D_OPENGL::renderModel( const glm::mat4 &aCameraViewMatrix,
-                                    const MODELTORENDER &aModelToRender,
-                                    const SFVEC3F &aSelColor, const SFVEC3F *aCameraWorldPos )
+void RENDER_3D_OPENGL::renderModel( const glm::mat4& aCameraViewMatrix, const MODELTORENDER& aModelToRender,
+                                    const SFVEC3F& aSelColor, const SFVEC3F* aCameraWorldPos )
 {
     EDA_3D_VIEWER_SETTINGS::RENDER_SETTINGS& cfg = m_boardAdapter.m_Cfg->m_Render;
 
@@ -1546,9 +1521,8 @@ void RENDER_3D_OPENGL::renderModel( const glm::mat4 &aCameraViewMatrix,
 
     glLoadMatrixf( glm::value_ptr( modelviewMatrix ) );
 
-    aModelToRender.m_model->Draw( aModelToRender.m_isTransparent, aModelToRender.m_opacity,
-                                  aModelToRender.m_isSelected, aSelColor,
-                                  &aModelToRender.m_modelWorldMat, aCameraWorldPos );
+    aModelToRender.m_model->Draw( aModelToRender.m_isTransparent, aModelToRender.m_opacity, aModelToRender.m_isSelected,
+                                  aSelColor, &aModelToRender.m_modelWorldMat, aCameraWorldPos );
 
     if( cfg.show_model_bbox )
     {
@@ -1603,20 +1577,20 @@ void RENDER_3D_OPENGL::generate3dGrid( GRID3D_TYPE aGridType )
 
     // Color of grid lines every 5 lines
     const SFVEC3F gridColor_marker = m_boardAdapter.GetColor( LIGHTBLUE );
-    const double  scale            = m_boardAdapter.BiuTo3dUnits();
-    const GLfloat transparency     = 0.35f;
+    const double  scale = m_boardAdapter.BiuTo3dUnits();
+    const GLfloat transparency = 0.35f;
 
     double griSizeMM = 0.0;
 
     switch( aGridType )
     {
-    case GRID3D_TYPE::GRID_1MM:   griSizeMM = 1.0;  break;
-    case GRID3D_TYPE::GRID_2P5MM: griSizeMM = 2.5;  break;
-    case GRID3D_TYPE::GRID_5MM:   griSizeMM = 5.0;  break;
-    case GRID3D_TYPE::GRID_10MM:  griSizeMM = 10.0; break;
+    case GRID3D_TYPE::GRID_1MM: griSizeMM = 1.0; break;
+    case GRID3D_TYPE::GRID_2P5MM: griSizeMM = 2.5; break;
+    case GRID3D_TYPE::GRID_5MM: griSizeMM = 5.0; break;
+    case GRID3D_TYPE::GRID_10MM: griSizeMM = 10.0; break;
 
     default:
-    case GRID3D_TYPE::NONE:       return;
+    case GRID3D_TYPE::NONE: return;
     }
 
     glNormal3f( 0.0, 0.0, 1.0 );
@@ -1630,44 +1604,43 @@ void RENDER_3D_OPENGL::generate3dGrid( GRID3D_TYPE aGridType )
     const int ysize = std::max( brd_size.y, pcbIUScale.mmToIU( 100 ) ) * 1.2;
 
     // Grid limits, in 3D units
-    double  xmin = ( brd_center_pos.x - xsize / 2 ) * scale;
-    double  xmax = ( brd_center_pos.x + xsize / 2 ) * scale;
-    double  ymin = ( brd_center_pos.y - ysize / 2 ) * scale;
-    double  ymax = ( brd_center_pos.y + ysize / 2 ) * scale;
-    double  zmin = pcbIUScale.mmToIU( -50 ) * scale;
-    double  zmax = pcbIUScale.mmToIU( 100 ) * scale;
+    double xmin = ( brd_center_pos.x - xsize / 2 ) * scale;
+    double xmax = ( brd_center_pos.x + xsize / 2 ) * scale;
+    double ymin = ( brd_center_pos.y - ysize / 2 ) * scale;
+    double ymax = ( brd_center_pos.y + ysize / 2 ) * scale;
+    double zmin = pcbIUScale.mmToIU( -50 ) * scale;
+    double zmax = pcbIUScale.mmToIU( 100 ) * scale;
 
     // Set rasterised line width (min value = 1)
     glLineWidth( 1 );
 
     // Draw horizontal grid centered on 3D origin (center of the board)
-    for( int ii = 0; ; ii++ )
+    for( int ii = 0;; ii++ )
     {
-        if( (ii % 5) )
+        if( ( ii % 5 ) )
             glColor4f( gridColor.r, gridColor.g, gridColor.b, transparency );
         else
-            glColor4f( gridColor_marker.r, gridColor_marker.g, gridColor_marker.b,
-                       transparency );
+            glColor4f( gridColor_marker.r, gridColor_marker.g, gridColor_marker.b, transparency );
 
         const int delta = KiROUND( ii * griSizeMM * pcbIUScale.IU_PER_MM );
 
-        if( delta <= xsize / 2 )    // Draw grid lines parallel to X axis
+        if( delta <= xsize / 2 ) // Draw grid lines parallel to X axis
         {
             glBegin( GL_LINES );
-            glVertex3f( (brd_center_pos.x + delta) * scale, -ymin, zpos );
-            glVertex3f( (brd_center_pos.x + delta) * scale, -ymax, zpos );
+            glVertex3f( ( brd_center_pos.x + delta ) * scale, -ymin, zpos );
+            glVertex3f( ( brd_center_pos.x + delta ) * scale, -ymax, zpos );
             glEnd();
 
             if( ii != 0 )
             {
                 glBegin( GL_LINES );
-                glVertex3f( (brd_center_pos.x - delta) * scale, -ymin, zpos );
-                glVertex3f( (brd_center_pos.x - delta) * scale, -ymax, zpos );
+                glVertex3f( ( brd_center_pos.x - delta ) * scale, -ymin, zpos );
+                glVertex3f( ( brd_center_pos.x - delta ) * scale, -ymax, zpos );
                 glEnd();
             }
         }
 
-        if( delta <= ysize / 2 )    // Draw grid lines parallel to Y axis
+        if( delta <= ysize / 2 ) // Draw grid lines parallel to Y axis
         {
             glBegin( GL_LINES );
             glVertex3f( xmin, -( brd_center_pos.y + delta ) * scale, zpos );
@@ -1693,13 +1666,12 @@ void RENDER_3D_OPENGL::generate3dGrid( GRID3D_TYPE aGridType )
     // Draw vertical grid lines (parallel to Z axis)
     double posy = -brd_center_pos.y * scale;
 
-    for( int ii = 0; ; ii++ )
+    for( int ii = 0;; ii++ )
     {
-        if( (ii % 5) )
+        if( ( ii % 5 ) )
             glColor4f( gridColor.r, gridColor.g, gridColor.b, transparency );
         else
-            glColor4f( gridColor_marker.r, gridColor_marker.g, gridColor_marker.b,
-                       transparency );
+            glColor4f( gridColor_marker.r, gridColor_marker.g, gridColor_marker.b, transparency );
 
         const double delta = ii * griSizeMM * pcbIUScale.IU_PER_MM;
 
@@ -1724,7 +1696,7 @@ void RENDER_3D_OPENGL::generate3dGrid( GRID3D_TYPE aGridType )
     }
 
     // Draw horizontal grid lines on Z axis (parallel to X axis)
-    for( int ii = 0; ; ii++ )
+    for( int ii = 0;; ii++ )
     {
         if( ii % 5 )
             glColor4f( gridColor.r, gridColor.g, gridColor.b, transparency );

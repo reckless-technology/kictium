@@ -56,9 +56,10 @@ namespace CLI
 
 //Options for controlling the fields and the grouping
 #define ARG_FIELDS "--fields"
-#define ARG_FIELDS_DESC "An ordered list of fields to export. Generated fields such as " \
-                        "QUANTITY, ITEM_NUMBER, DNP, EXCLUDE_FROM_BOM, EXCLUDE_FROM_BOARD, " \
-                        "and EXCLUDE_FROM_SIM can be specified with or without ${} delimiters."
+#define ARG_FIELDS_DESC                                                                                                \
+    "An ordered list of fields to export. Generated fields such as "                                                   \
+    "QUANTITY, ITEM_NUMBER, DNP, EXCLUDE_FROM_BOM, EXCLUDE_FROM_BOARD, "                                               \
+    "and EXCLUDE_FROM_SIM can be specified with or without ${} delimiters."
 
 #define ARG_LABELS "--labels"
 #define ARG_LABELS_DESC "An ordered list of labels to apply the exported fields."
@@ -83,8 +84,9 @@ namespace CLI
 
 #define DEPRECATED_ARG_INCLUDE_EXCLUDED_FROM_BOM "--include-excluded-from-bom"
 #define DEPRECATED_ARG_INCLUDE_EXCLUDED_FROM_BOM_DESC "Deprecated.  Has no effect."
-#define DEPRECATED_ARG_INCLUDE_EXCLUDED_FROM_BOM_WARNING "--include-excluded-from-bom has been deprecated as of " \
-                                                         "KiCad 10.0.0.  It will have no effect."
+#define DEPRECATED_ARG_INCLUDE_EXCLUDED_FROM_BOM_WARNING                                                               \
+    "--include-excluded-from-bom has been deprecated as of "                                                           \
+    "KiCad 10.0.0.  It will have no effect."
 
 class EXPORT_BOM_COMMAND : public COMMAND
 {
@@ -94,7 +96,7 @@ public:
 protected:
     // Lets us track which editor, e.g. sch or pcb, we are exporting the BOM from
     KIWAY::FACE_T m_faceId;
-    int doPerform( KIWAY& aKiway ) override;
+    int           doPerform( KIWAY& aKiway ) override;
 
 private:
     std::vector<wxString> convertStringList( const wxString& aList );

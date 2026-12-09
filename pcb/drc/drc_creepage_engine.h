@@ -120,9 +120,9 @@ private:
     void connectChildren( CREEPAGE_GRAPH& aGraph );
 
     /// Extract a CREEPAGE_RESULT from a solved shortest path, or nullopt if not a violation.
-    std::optional<CREEPAGE_RESULT>
-    extractResult( const std::vector<std::shared_ptr<GRAPH_CONNECTION>>& aPath, double aDistance,
-                   int aNetA, int aNetB, double aConstraint, int aNearMargin );
+    std::optional<CREEPAGE_RESULT> extractResult( const std::vector<std::shared_ptr<GRAPH_CONNECTION>>& aPath,
+                                                  double aDistance, int aNetA, int aNetB, double aConstraint,
+                                                  int aNearMargin );
 
     /// Add net elements for the affected nets plus every other net whose bbox intersects aRegion.
     /// Returns the per-net virtual node keyed by net code.
@@ -138,8 +138,8 @@ private:
     bool movingItemsHaveNPTH() const;
 
 private:
-    BOARD&       m_board;
-    int          m_minGrooveWidth = 0;
+    BOARD& m_board;
+    int    m_minGrooveWidth = 0;
 
     bool         m_interactive = false;
     bool         m_dynamicEdges = false;

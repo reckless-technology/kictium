@@ -84,7 +84,7 @@ public:
      *
      * @return true if info was fetchable, false if failure to retrieve info
      */
-    virtual bool GetMemoryInfo( MEMORY_INFO& aMemoryInfo )      = 0;
+    virtual bool GetMemoryInfo( MEMORY_INFO& aMemoryInfo ) = 0;
 };
 } // namespace KIPLATFORM
 

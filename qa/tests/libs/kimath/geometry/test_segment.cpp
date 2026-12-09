@@ -48,8 +48,8 @@ bool SegCollideCorrect( const SEG& aSegA, const SEG& aSegB, int aClearance, bool
     if( AtoB != BtoA )
     {
         std::stringstream ss;
-        ss << "Segment collision is not the same in both directions: expected " << aExp << ", got "
-           << AtoB << " & " << BtoA;
+        ss << "Segment collision is not the same in both directions: expected " << aExp << ", got " << AtoB << " & "
+           << BtoA;
         BOOST_TEST_INFO( ss.str() );
     }
     else if( !ok )
@@ -80,8 +80,8 @@ bool SegDistanceCorrect( const SEG& aSegA, const SEG& aSegB, int aExp )
     if( AtoB != BtoA )
     {
         std::stringstream ss;
-        ss << "Segment distance is not the same in both directions: expected " << aExp << ", got "
-           << AtoB << " & " << BtoA;
+        ss << "Segment distance is not the same in both directions: expected " << aExp << ", got " << AtoB << " & "
+           << BtoA;
         BOOST_TEST_INFO( ss.str() );
     }
     else if( !ok )
@@ -140,8 +140,8 @@ bool SegCollinearCorrect( const SEG& aSegA, const SEG& aSegB, bool aExp )
     if( AtoB != BtoA )
     {
         std::stringstream ss;
-        ss << "Segment collinearity is not the same in both directions: expected " << aExp
-           << ", got " << AtoB << " & " << BtoA;
+        ss << "Segment collinearity is not the same in both directions: expected " << aExp << ", got " << AtoB << " & "
+           << BtoA;
         BOOST_TEST_INFO( ss.str() );
     }
     else if( !ok )
@@ -172,8 +172,8 @@ bool SegParallelCorrect( const SEG& aSegA, const SEG& aSegB, bool aExp )
     if( AtoB != BtoA )
     {
         std::stringstream ss;
-        ss << "Segment parallelism is not the same in both directions: expected " << aExp
-           << ", got AtoB: " << AtoB << " BtoA:" << BtoA;
+        ss << "Segment parallelism is not the same in both directions: expected " << aExp << ", got AtoB: " << AtoB
+           << " BtoA:" << BtoA;
         BOOST_TEST_INFO( ss.str() );
     }
     else if( !ok )
@@ -204,8 +204,8 @@ bool SegPerpendicularCorrect( const SEG& aSegA, const SEG& aSegB, bool aExp )
     if( AtoB != BtoA )
     {
         std::stringstream ss;
-        ss << "Segment perpendicularity is not the same in both directions: expected " << aExp
-           << ", got AtoB: " << AtoB << " BtoA:" << BtoA;
+        ss << "Segment perpendicularity is not the same in both directions: expected " << aExp << ", got AtoB: " << AtoB
+           << " BtoA:" << BtoA;
         BOOST_TEST_INFO( ss.str() );
     }
     else if( !ok )
@@ -248,9 +248,9 @@ BOOST_AUTO_TEST_CASE( EndpointCtorMod )
 
 struct SEG_SEG_DISTANCE_CASE : public KI_TEST::NAMED_CASE
 {
-    SEG         m_seg_a;
-    SEG         m_seg_b;
-    int         m_exp_dist;
+    SEG m_seg_a;
+    SEG m_seg_b;
+    int m_exp_dist;
 };
 
 
@@ -322,9 +322,9 @@ BOOST_DATA_TEST_CASE( SegSegDistance, boost::unit_test::data::make( seg_seg_dist
 
 struct SEG_VECTOR_DISTANCE_CASE : public KI_TEST::NAMED_CASE
 {
-    SEG         m_seg;
-    VECTOR2I    m_vec;
-    int         m_exp_dist;
+    SEG      m_seg;
+    VECTOR2I m_vec;
+    int      m_exp_dist;
 };
 
 
@@ -394,10 +394,10 @@ BOOST_DATA_TEST_CASE( SegVecDistance, boost::unit_test::data::make( seg_vec_dist
  */
 struct SEG_SEG_COLLIDE_CASE : public KI_TEST::NAMED_CASE
 {
-    SEG         m_seg_a;
-    SEG         m_seg_b;
-    int         m_clearance;
-    bool        m_exp_coll;
+    SEG  m_seg_a;
+    SEG  m_seg_b;
+    int  m_clearance;
+    bool m_exp_coll;
 };
 
 
@@ -528,8 +528,7 @@ static const std::vector<SEG_SEG_COLLIDE_CASE> seg_seg_coll_cases = {
 
 BOOST_DATA_TEST_CASE( SegSegCollision, boost::unit_test::data::make( seg_seg_coll_cases ), c )
 {
-    BOOST_CHECK_PREDICATE( SegCollideCorrect,
-                           ( c.m_seg_a )( c.m_seg_b )( c.m_clearance )( c.m_exp_coll ) );
+    BOOST_CHECK_PREDICATE( SegCollideCorrect, ( c.m_seg_a )( c.m_seg_b )( c.m_clearance )( c.m_exp_coll ) );
 }
 
 
@@ -538,9 +537,9 @@ BOOST_DATA_TEST_CASE( SegSegCollision, boost::unit_test::data::make( seg_seg_col
  */
 struct SEG_SEG_BOOLEAN_CASE : public KI_TEST::NAMED_CASE
 {
-    SEG         m_seg_a;
-    SEG         m_seg_b;
-    bool        m_exp_result;
+    SEG  m_seg_a;
+    SEG  m_seg_b;
+    bool m_exp_result;
 };
 
 // clang-format off
@@ -696,8 +695,7 @@ static const std::vector<SEG_SEG_BOOLEAN_CASE> seg_vec_perpendicular_cases = {
 // clang-format on
 
 
-BOOST_DATA_TEST_CASE( SegSegPerpendicular,
-                      boost::unit_test::data::make( seg_vec_perpendicular_cases ), c )
+BOOST_DATA_TEST_CASE( SegSegPerpendicular, boost::unit_test::data::make( seg_vec_perpendicular_cases ), c )
 {
     BOOST_CHECK_PREDICATE( SegPerpendicularCorrect, ( c.m_seg_a )( c.m_seg_b )( c.m_exp_result ) );
 }
@@ -708,8 +706,8 @@ BOOST_DATA_TEST_CASE( SegSegPerpendicular,
  */
 struct SEG_VEC_CASE : public KI_TEST::NAMED_CASE
 {
-    SEG         m_seg;
-    VECTOR2I    m_vec;
+    SEG      m_seg;
+    VECTOR2I m_vec;
 };
 
 
@@ -752,8 +750,7 @@ static const std::vector<SEG_VEC_CASE> segment_and_point_cases = {
 // clang-format on
 
 
-BOOST_DATA_TEST_CASE( SegCreateParallel, boost::unit_test::data::make( segment_and_point_cases ),
-                      c )
+BOOST_DATA_TEST_CASE( SegCreateParallel, boost::unit_test::data::make( segment_and_point_cases ), c )
 {
     const SEG perpendicular = c.m_seg.ParallelSeg( c.m_vec );
 
@@ -761,8 +758,7 @@ BOOST_DATA_TEST_CASE( SegCreateParallel, boost::unit_test::data::make( segment_a
     BOOST_CHECK_PREDICATE( SegVecDistanceCorrect, (perpendicular) ( c.m_vec )( 0 ) );
 }
 
-BOOST_DATA_TEST_CASE( SegCreatePerpendicular,
-                      boost::unit_test::data::make( segment_and_point_cases ), c )
+BOOST_DATA_TEST_CASE( SegCreatePerpendicular, boost::unit_test::data::make( segment_and_point_cases ), c )
 {
     const SEG perpendicular = c.m_seg.PerpendicularSeg( c.m_vec );
 
@@ -780,7 +776,7 @@ BOOST_AUTO_TEST_CASE( LineDistance )
 
 BOOST_AUTO_TEST_CASE( SquaredDistanceLongSegmentNoCancellation )
 {
-    SEG          seg( { 0, 0 }, { 700000000, 700000001 } );
+    SEG            seg( { 0, 0 }, { 700000000, 700000001 } );
     const VECTOR2I pt( 350001004, 350000992 );
 
     // True distance is 8.84 nm, the old |ap|^2 - e^2/f form returned 0
@@ -791,10 +787,10 @@ BOOST_AUTO_TEST_CASE( SquaredDistanceLongSegmentNoCancellation )
 
 BOOST_AUTO_TEST_CASE( SquaredDistanceLongSegmentRandom )
 {
-    std::mt19937                            rng( 12345 );
-    std::uniform_int_distribution<int64_t>  coord( -500000000, 500000000 );
-    std::uniform_int_distribution<int>      offs( -40, 40 );
-    std::uniform_real_distribution<double>  frac( 0.05, 0.95 );
+    std::mt19937                           rng( 12345 );
+    std::uniform_int_distribution<int64_t> coord( -500000000, 500000000 );
+    std::uniform_int_distribution<int>     offs( -40, 40 );
+    std::uniform_real_distribution<double> frac( 0.05, 0.95 );
 
     for( int i = 0; i < 2000; ++i )
     {
@@ -834,12 +830,12 @@ BOOST_AUTO_TEST_CASE( LineDistanceSided )
  */
 struct SEG_SEG_INTERSECT_CASE : public KI_TEST::NAMED_CASE
 {
-    SEG         m_seg_a;
-    SEG         m_seg_b;
-    bool        m_ignore_endpoints;
-    bool        m_lines;
-    bool        m_exp_intersect;
-    VECTOR2I    m_exp_point;
+    SEG      m_seg_a;
+    SEG      m_seg_b;
+    bool     m_ignore_endpoints;
+    bool     m_lines;
+    bool     m_exp_intersect;
+    VECTOR2I m_exp_point;
 };
 
 // clang-format off
@@ -1056,8 +1052,8 @@ bool SegIntersectCorrect( const SEG_SEG_INTERSECT_CASE& aCase )
     if( intersectsA != intersectsB )
     {
         std::stringstream ss;
-        ss << "Segment intersection is not the same in both directions: expected " << aCase.m_exp_intersect
-           << ", got " << intersectsA << " & " << intersectsB;
+        ss << "Segment intersection is not the same in both directions: expected " << aCase.m_exp_intersect << ", got "
+           << intersectsA << " & " << intersectsB;
         BOOST_TEST_INFO( ss.str() );
         ok = false;
     }
@@ -1086,16 +1082,16 @@ bool SegIntersectCorrect( const SEG_SEG_INTERSECT_CASE& aCase )
             const VECTOR2I pointA = *resultA;
             const VECTOR2I pointB = *resultB;
 
-            bool pointOk = ( std::abs( pointA.x - aCase.m_exp_point.x ) <= tolerance &&
-                            std::abs( pointA.y - aCase.m_exp_point.y ) <= tolerance &&
-                            std::abs( pointB.x - aCase.m_exp_point.x ) <= tolerance &&
-                            std::abs( pointB.y - aCase.m_exp_point.y ) <= tolerance );
+            bool pointOk = ( std::abs( pointA.x - aCase.m_exp_point.x ) <= tolerance
+                             && std::abs( pointA.y - aCase.m_exp_point.y ) <= tolerance
+                             && std::abs( pointB.x - aCase.m_exp_point.x ) <= tolerance
+                             && std::abs( pointB.y - aCase.m_exp_point.y ) <= tolerance );
 
             if( !pointOk )
             {
                 std::stringstream ss;
-                ss << "Intersection point incorrect: expected " << aCase.m_exp_point.Format()
-                   << ", got " << pointA.Format() << " & " << pointB.Format();
+                ss << "Intersection point incorrect: expected " << aCase.m_exp_point.Format() << ", got "
+                   << pointA.Format() << " & " << pointB.Format();
                 BOOST_TEST_INFO( ss.str() );
                 ok = false;
             }
@@ -1175,7 +1171,7 @@ BOOST_AUTO_TEST_CASE( IntersectIgnoreEndpointsEdgeCases )
     BOOST_CHECK_EQUAL( *intersection2, VECTOR2I( 5, 0 ) );
 
     // Test actual endpoint intersection
-    SEG segC( { 10, 0 }, { 20, 0 } );
+    SEG  segC( { 10, 0 }, { 20, 0 } );
     auto intersection3 = segA.Intersect( segC, false, false );
     BOOST_CHECK( intersection3.has_value() );
     BOOST_CHECK_EQUAL( *intersection3, VECTOR2I( 10, 0 ) );
@@ -1334,9 +1330,9 @@ BOOST_AUTO_TEST_CASE( IntersectZeroLengthSegments )
     VECTOR2I point1( 5, 5 );
     VECTOR2I point2( 10, 10 );
 
-    SEG pointSeg1( point1, point1 );  // Zero-length segment (point)
-    SEG pointSeg2( point2, point2 );  // Another zero-length segment
-    SEG normalSeg( { 0, 5 }, { 10, 5 } );  // Normal segment
+    SEG pointSeg1( point1, point1 );      // Zero-length segment (point)
+    SEG pointSeg2( point2, point2 );      // Another zero-length segment
+    SEG normalSeg( { 0, 5 }, { 10, 5 } ); // Normal segment
 
     // Point intersecting with normal segment
     auto intersection1 = pointSeg1.Intersect( normalSeg, false, false );
@@ -1348,7 +1344,7 @@ BOOST_AUTO_TEST_CASE( IntersectZeroLengthSegments )
     BOOST_CHECK( !intersection2.has_value() );
 
     // Two points at same location
-    SEG pointSeg3( point1, point1 );
+    SEG  pointSeg3( point1, point1 );
     auto intersection3 = pointSeg1.Intersect( pointSeg3, false, false );
     BOOST_CHECK( intersection3.has_value() );
     BOOST_CHECK_EQUAL( *intersection3, point1 );
@@ -1358,14 +1354,14 @@ BOOST_AUTO_TEST_CASE( IntersectZeroLengthSegments )
     BOOST_CHECK( !intersection4.has_value() );
 
     // Point on line (infinite mode)
-    SEG lineSeg( { 0, 0 }, { 1, 1 } );  // Diagonal line segment
-    SEG pointOnLine( { 100, 100 }, { 100, 100 } );  // Point on extended line
+    SEG lineSeg( { 0, 0 }, { 1, 1 } );             // Diagonal line segment
+    SEG pointOnLine( { 100, 100 }, { 100, 100 } ); // Point on extended line
 
     auto intersection5 = pointOnLine.Intersect( lineSeg, false, false );
-    BOOST_CHECK( !intersection5.has_value() );  // Point not on segment
+    BOOST_CHECK( !intersection5.has_value() ); // Point not on segment
 
     auto intersection6 = pointOnLine.Intersect( lineSeg, false, true );
-    BOOST_CHECK( intersection6.has_value() );  // Point on infinite line
+    BOOST_CHECK( intersection6.has_value() ); // Point on infinite line
     BOOST_CHECK_EQUAL( *intersection6, VECTOR2I( 100, 100 ) );
 }
 
@@ -1375,11 +1371,11 @@ BOOST_AUTO_TEST_CASE( IntersectZeroLengthSegments )
  */
 struct SEG_LINE_INTERSECT_CASE : public KI_TEST::NAMED_CASE
 {
-    SEG         m_seg;
-    double      m_slope;
-    double      m_offset;
-    bool        m_exp_intersect;
-    VECTOR2I    m_exp_point;
+    SEG      m_seg;
+    double   m_slope;
+    double   m_offset;
+    bool     m_exp_intersect;
+    VECTOR2I m_exp_point;
 };
 
 /**
@@ -1391,10 +1387,10 @@ struct SEG_LINE_INTERSECT_CASE : public KI_TEST::NAMED_CASE
  * @param  aExpPoint expected intersection point (if intersection occurs)
  * @return does the intersection calculated agree?
  */
-bool SegLineIntersectCorrect( const SEG& aSeg, double aSlope, double aOffset,
-                             bool aExpIntersect, const VECTOR2I& aExpPoint = VECTOR2I() )
+bool SegLineIntersectCorrect( const SEG& aSeg, double aSlope, double aOffset, bool aExpIntersect,
+                              const VECTOR2I& aExpPoint = VECTOR2I() )
 {
-    VECTOR2I intersection;
+    VECTOR2I   intersection;
     const bool intersects = aSeg.IntersectsLine( aSlope, aOffset, intersection );
 
     bool ok = ( intersects == aExpIntersect );
@@ -1412,14 +1408,13 @@ bool SegLineIntersectCorrect( const SEG& aSeg, double aSlope, double aOffset,
         // Allow some tolerance for intersection point calculation
         const int tolerance = 1;
 
-        bool pointOk = ( std::abs( intersection.x - aExpPoint.x ) <= tolerance &&
-                        std::abs( intersection.y - aExpPoint.y ) <= tolerance );
+        bool pointOk = ( std::abs( intersection.x - aExpPoint.x ) <= tolerance
+                         && std::abs( intersection.y - aExpPoint.y ) <= tolerance );
 
         if( !pointOk )
         {
             std::stringstream ss;
-            ss << "Intersection point incorrect: expected " << aExpPoint.Format()
-               << ", got " << intersection.Format();
+            ss << "Intersection point incorrect: expected " << aExpPoint.Format() << ", got " << intersection.Format();
             BOOST_TEST_INFO( ss.str() );
             ok = false;
         }
@@ -1600,14 +1595,15 @@ static const std::vector<SEG_LINE_INTERSECT_CASE> seg_line_intersect_cases = {
 
 BOOST_DATA_TEST_CASE( SegLineIntersection, boost::unit_test::data::make( seg_line_intersect_cases ), c )
 {
-    BOOST_CHECK_PREDICATE( SegLineIntersectCorrect, ( c.m_seg )( c.m_slope )( c.m_offset )( c.m_exp_intersect )( c.m_exp_point ) );
+    BOOST_CHECK_PREDICATE( SegLineIntersectCorrect,
+                           ( c.m_seg )( c.m_slope )( c.m_offset )( c.m_exp_intersect )( c.m_exp_point ) );
 }
 
 // Additional focused test cases for specific scenarios
 BOOST_AUTO_TEST_CASE( IntersectLineVerticalSegments )
 {
     // Test vertical segments with various line slopes
-    SEG verticalSeg( { 5, 0 }, { 5, 10 } );
+    SEG      verticalSeg( { 5, 0 }, { 5, 10 } );
     VECTOR2I intersection;
 
     // Horizontal line intersecting vertical segment
@@ -1616,29 +1612,29 @@ BOOST_AUTO_TEST_CASE( IntersectLineVerticalSegments )
     BOOST_CHECK_EQUAL( intersection, VECTOR2I( 5, 7 ) );
 
     // Diagonal line intersecting vertical segment
-    bool intersects2 = verticalSeg.IntersectsLine( 2.0, -5.0, intersection );  // y = 2x - 5
+    bool intersects2 = verticalSeg.IntersectsLine( 2.0, -5.0, intersection ); // y = 2x - 5
     BOOST_CHECK( intersects2 );
-    BOOST_CHECK_EQUAL( intersection, VECTOR2I( 5, 5 ) );  // At x=5: y = 2*5 - 5 = 5
+    BOOST_CHECK_EQUAL( intersection, VECTOR2I( 5, 5 ) ); // At x=5: y = 2*5 - 5 = 5
 
     // Line that misses vertical segment
-    bool intersects3 = verticalSeg.IntersectsLine( 1.0, 20.0, intersection );  // y = x + 20
+    bool intersects3 = verticalSeg.IntersectsLine( 1.0, 20.0, intersection ); // y = x + 20
     BOOST_CHECK( !intersects3 );
 }
 
 BOOST_AUTO_TEST_CASE( IntersectLineVerticalSegmentsCorrection )
 {
     // Corrected test for vertical segments
-    SEG verticalSeg( { 5, 0 }, { 5, 10 } );
+    SEG      verticalSeg( { 5, 0 }, { 5, 10 } );
     VECTOR2I intersection;
 
     // Line that misses vertical segment (intersection outside y-range)
-    bool intersects1 = verticalSeg.IntersectsLine( 1.0, 20.0, intersection );  // y = x + 20
-    BOOST_CHECK( !intersects1 );  // At x=5: y = 25, which is outside [0,10]
+    bool intersects1 = verticalSeg.IntersectsLine( 1.0, 20.0, intersection ); // y = x + 20
+    BOOST_CHECK( !intersects1 );                                              // At x=5: y = 25, which is outside [0,10]
 
     // Line that intersects within segment bounds
-    bool intersects2 = verticalSeg.IntersectsLine( 0.5, 2.0, intersection );  // y = 0.5x + 2
+    bool intersects2 = verticalSeg.IntersectsLine( 0.5, 2.0, intersection ); // y = 0.5x + 2
     BOOST_CHECK( intersects2 );
-    BOOST_CHECK_EQUAL( intersection, VECTOR2I( 5, 5 ) );  // At x=5: y = 0.5*5 + 2 = 4.5 ≈ 5 (round up)
+    BOOST_CHECK_EQUAL( intersection, VECTOR2I( 5, 5 ) ); // At x=5: y = 0.5*5 + 2 = 4.5 ≈ 5 (round up)
 }
 
 // The hatch generator sweeps unbounded lines past every segment, so most offsets miss by a wide
@@ -1674,29 +1670,29 @@ BOOST_AUTO_TEST_CASE( IntersectLineParallelDetection )
     // Test parallel line detection using cross products
 
     // Horizontal segment with horizontal line
-    SEG horizontalSeg( { 0, 5 }, { 10, 5 } );
+    SEG      horizontalSeg( { 0, 5 }, { 10, 5 } );
     VECTOR2I intersection;
 
     // Parallel but not collinear
-    bool intersects1 = horizontalSeg.IntersectsLine( 0.0, 8.0, intersection );  // y = 8
+    bool intersects1 = horizontalSeg.IntersectsLine( 0.0, 8.0, intersection ); // y = 8
     BOOST_CHECK( !intersects1 );
 
     // Collinear (segment lies on line)
-    bool intersects2 = horizontalSeg.IntersectsLine( 0.0, 5.0, intersection );  // y = 5
+    bool intersects2 = horizontalSeg.IntersectsLine( 0.0, 5.0, intersection ); // y = 5
     BOOST_CHECK( intersects2 );
-    BOOST_CHECK_EQUAL( intersection, VECTOR2I( 5, 5 ) );  // Midpoint
+    BOOST_CHECK_EQUAL( intersection, VECTOR2I( 5, 5 ) ); // Midpoint
 
     // Diagonal segment with parallel line
     SEG diagonalSeg( { 0, 0 }, { 10, 10 } );
 
     // Parallel but offset
-    bool intersects3 = diagonalSeg.IntersectsLine( 1.0, 3.0, intersection );  // y = x + 3
+    bool intersects3 = diagonalSeg.IntersectsLine( 1.0, 3.0, intersection ); // y = x + 3
     BOOST_CHECK( !intersects3 );
 
     // Collinear
-    bool intersects4 = diagonalSeg.IntersectsLine( 1.0, 0.0, intersection );  // y = x
+    bool intersects4 = diagonalSeg.IntersectsLine( 1.0, 0.0, intersection ); // y = x
     BOOST_CHECK( intersects4 );
-    BOOST_CHECK_EQUAL( intersection, VECTOR2I( 5, 5 ) );  // Midpoint
+    BOOST_CHECK_EQUAL( intersection, VECTOR2I( 5, 5 ) ); // Midpoint
 }
 
 BOOST_AUTO_TEST_CASE( IntersectLinePrecisionEdgeCases )
@@ -1704,7 +1700,7 @@ BOOST_AUTO_TEST_CASE( IntersectLinePrecisionEdgeCases )
     // Test precision-sensitive cases
 
     // Very shallow segment with steep line
-    SEG shallowSeg( { 0, 100 }, { 1000000, 101 } );  // Almost horizontal
+    SEG      shallowSeg( { 0, 100 }, { 1000000, 101 } ); // Almost horizontal
     VECTOR2I intersection;
 
     bool intersects = shallowSeg.IntersectsLine( 1000.0, -499900.0, intersection );
@@ -1718,10 +1714,10 @@ BOOST_AUTO_TEST_CASE( IntersectLinePrecisionEdgeCases )
     }
 
     // Test with very large coordinates
-    SEG largeSeg( { 1000000, 1000000 }, { 2000000, 2000000 } );
-    bool intersects2 = largeSeg.IntersectsLine( 1.0, 0.0, intersection );  // y = x
+    SEG  largeSeg( { 1000000, 1000000 }, { 2000000, 2000000 } );
+    bool intersects2 = largeSeg.IntersectsLine( 1.0, 0.0, intersection ); // y = x
     BOOST_CHECK( intersects2 );
-    BOOST_CHECK_EQUAL( intersection, VECTOR2I( 1500000, 1500000 ) );  // Midpoint
+    BOOST_CHECK_EQUAL( intersection, VECTOR2I( 1500000, 1500000 ) ); // Midpoint
 }
 
 BOOST_AUTO_TEST_CASE( IntersectLineZeroLengthSegments )
@@ -1729,20 +1725,20 @@ BOOST_AUTO_TEST_CASE( IntersectLineZeroLengthSegments )
     // Test with zero-length segments (points)
 
     VECTOR2I point( 10, 20 );
-    SEG pointSeg( point, point );
+    SEG      pointSeg( point, point );
     VECTOR2I intersection;
 
     // Point lies on line
-    bool intersects1 = pointSeg.IntersectsLine( 2.0, 0.0, intersection );  // y = 2x
-    BOOST_CHECK( intersects1 );  // Point (10, 20) is on line y = 2x
+    bool intersects1 = pointSeg.IntersectsLine( 2.0, 0.0, intersection ); // y = 2x
+    BOOST_CHECK( intersects1 );                                           // Point (10, 20) is on line y = 2x
     BOOST_CHECK_EQUAL( intersection, point );
 
     // Point does not lie on line
-    bool intersects2 = pointSeg.IntersectsLine( 3.0, 0.0, intersection );  // y = 3x
-    BOOST_CHECK( !intersects2 );  // Point (10, 20) not on line y = 3x (would be y = 30)
+    bool intersects2 = pointSeg.IntersectsLine( 3.0, 0.0, intersection ); // y = 3x
+    BOOST_CHECK( !intersects2 ); // Point (10, 20) not on line y = 3x (would be y = 30)
 
     // Point on horizontal line
-    bool intersects3 = pointSeg.IntersectsLine( 0.0, 20.0, intersection );  // y = 20
+    bool intersects3 = pointSeg.IntersectsLine( 0.0, 20.0, intersection ); // y = 20
     BOOST_CHECK( intersects3 );
     BOOST_CHECK_EQUAL( intersection, point );
 }

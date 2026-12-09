@@ -39,7 +39,8 @@
 #include "pns_debug_decorator.h"
 
 
-namespace PNS {
+namespace PNS
+{
 
 
 /**
@@ -58,12 +59,12 @@ int COST_ESTIMATOR::CornerCost( const SEG& aA, const SEG& aB )
 
     switch( dir_a.Angle( dir_b ) )
     {
-    case DIRECTION_45::ANG_OBTUSE:    return 10;
-    case DIRECTION_45::ANG_STRAIGHT:  return 5;
-    case DIRECTION_45::ANG_ACUTE:     return 50;
-    case DIRECTION_45::ANG_RIGHT:     return 30;
+    case DIRECTION_45::ANG_OBTUSE: return 10;
+    case DIRECTION_45::ANG_STRAIGHT: return 5;
+    case DIRECTION_45::ANG_ACUTE: return 50;
+    case DIRECTION_45::ANG_RIGHT: return 30;
     case DIRECTION_45::ANG_HALF_FULL: return 60;
-    default:                          return 100;
+    default: return 100;
     }
 }
 
@@ -108,13 +109,12 @@ void COST_ESTIMATOR::Replace( const LINE& aOldLine, const LINE& aNewLine )
 }
 
 
-bool COST_ESTIMATOR::IsBetter( const COST_ESTIMATOR& aOther, double aLengthTolerance,
-                               double aCornerTolerance ) const
+bool COST_ESTIMATOR::IsBetter( const COST_ESTIMATOR& aOther, double aLengthTolerance, double aCornerTolerance ) const
 {
     if( aOther.m_cornerCost < m_cornerCost && aOther.m_lengthCost < m_lengthCost )
         return true;
-    else if( aOther.m_cornerCost < m_cornerCost * aCornerTolerance &&
-             aOther.m_lengthCost < m_lengthCost * aLengthTolerance )
+    else if( aOther.m_cornerCost < m_cornerCost * aCornerTolerance
+             && aOther.m_lengthCost < m_lengthCost * aLengthTolerance )
         return true;
 
     return false;
@@ -122,10 +122,10 @@ bool COST_ESTIMATOR::IsBetter( const COST_ESTIMATOR& aOther, double aLengthToler
 
 
 OPTIMIZER::OPTIMIZER( NODE* aWorld ) :
-    m_world( aWorld ),
-    m_collisionKindMask( ITEM::ANY_T ),
-    m_effortLevel( MERGE_SEGMENTS ),
-    m_restrictAreaIsStrict( false )
+        m_world( aWorld ),
+        m_collisionKindMask( ITEM::ANY_T ),
+        m_effortLevel( MERGE_SEGMENTS ),
+        m_restrictAreaIsStrict( false )
 {
 }
 
@@ -142,11 +142,12 @@ OPTIMIZER::~OPTIMIZER()
 struct OPTIMIZER::CACHE_VISITOR
 {
     CACHE_VISITOR( const ITEM* aOurItem, NODE* aNode, int aMask ) :
-        m_ourItem( aOurItem ),
-        m_collidingItem( nullptr ),
-        m_node( aNode ),
-        m_mask( aMask )
-    {}
+            m_ourItem( aOurItem ),
+            m_collidingItem( nullptr ),
+            m_node( aNode ),
+            m_mask( aMask )
+    {
+    }
 
     bool operator()( ITEM* aOtherItem )
     {
@@ -162,9 +163,9 @@ struct OPTIMIZER::CACHE_VISITOR
     }
 
     const ITEM* m_ourItem;
-    ITEM* m_collidingItem;
-    NODE* m_node;
-    int m_mask;
+    ITEM*       m_collidingItem;
+    NODE*       m_node;
+    int         m_mask;
 };
 
 
@@ -229,8 +230,7 @@ void OPTIMIZER::ClearCache( bool aStaticOnly )
 
 
 bool AREA_CONSTRAINT::Check( int aVertex1, int aVertex2, const LINE* aOriginLine [[maybe_unused]],
-                             const SHAPE_LINE_CHAIN& aCurrentPath,
-                             const SHAPE_LINE_CHAIN& aReplacement )
+                             const SHAPE_LINE_CHAIN& aCurrentPath, const SHAPE_LINE_CHAIN& aReplacement )
 {
     const VECTOR2I& p1 = aCurrentPath.CPoint( aVertex1 );
     const VECTOR2I& p2 = aCurrentPath.CPoint( aVertex2 );
@@ -246,9 +246,7 @@ bool AREA_CONSTRAINT::Check( int aVertex1, int aVertex2, const LINE* aOriginLine
         return aReplacement.CSegment( 0 ).Angle( aCurrentPath.CSegment( aVertex1 ) ).IsHorizontal();
 
     if( p1_in && !p2_in && m_allowedArea.Contains( aCurrentPath.CPoint( aVertex2 - 1 ) ) )
-        return aReplacement.CSegment( -1 )
-                .Angle( aCurrentPath.CSegment( aVertex2 - 1 ) )
-                .IsHorizontal();
+        return aReplacement.CSegment( -1 ).Angle( aCurrentPath.CSegment( aVertex2 - 1 ) ).IsHorizontal();
 
     //PNS_DBG( dbg, AddShape, m_allowedArea, YELLOW, 10000, wxT( "drag-affected-area" ) );
     //PNS_DBG( dbg, AddPoint, p1, YELLOW, 1000000, wxT( "drag-p1" ) );
@@ -259,16 +257,15 @@ bool AREA_CONSTRAINT::Check( int aVertex1, int aVertex2, const LINE* aOriginLine
 
 
 bool PRESERVE_VERTEX_CONSTRAINT::Check( int aVertex1, int aVertex2, const LINE* aOriginLine [[maybe_unused]],
-                                        const SHAPE_LINE_CHAIN& aCurrentPath,
-                                        const SHAPE_LINE_CHAIN& aReplacement )
+                                        const SHAPE_LINE_CHAIN& aCurrentPath, const SHAPE_LINE_CHAIN& aReplacement )
 {
     bool cv = false;
 
     for( int i = aVertex1; i < aVertex2; i++ )
     {
-        SEG::ecoord dist = aCurrentPath.CSegment(i).SquaredDistance( m_v );
+        SEG::ecoord dist = aCurrentPath.CSegment( i ).SquaredDistance( m_v );
 
-        if ( dist <= 1 )
+        if( dist <= 1 )
         {
             cv = true;
             break;
@@ -280,9 +277,9 @@ bool PRESERVE_VERTEX_CONSTRAINT::Check( int aVertex1, int aVertex2, const LINE* 
 
     for( int i = 0; i < aReplacement.SegmentCount(); i++ )
     {
-        SEG::ecoord dist = aReplacement.CSegment(i).SquaredDistance( m_v );
+        SEG::ecoord dist = aReplacement.CSegment( i ).SquaredDistance( m_v );
 
-        if ( dist <= 1 )
+        if( dist <= 1 )
             return true;
     }
 
@@ -291,17 +288,16 @@ bool PRESERVE_VERTEX_CONSTRAINT::Check( int aVertex1, int aVertex2, const LINE* 
 
 
 bool PRESERVE_SEGMENTS_CONSTRAINT::Check( int aVertex1, int aVertex2, const LINE* aOriginLine [[maybe_unused]],
-                                        const SHAPE_LINE_CHAIN& aCurrentPath,
-                                        const SHAPE_LINE_CHAIN& aReplacement [[maybe_unused]] )
+                                          const SHAPE_LINE_CHAIN& aCurrentPath,
+                                          const SHAPE_LINE_CHAIN& aReplacement [[maybe_unused]] )
 {
-    
     /*
     auto             dbg = ROUTER::GetInstance()->GetInterface()->GetDebugDecorator();
     PNS_DBG( dbg, Message, wxString::Format("pre chk %d %d", aVertex1, aVertex2 ));
     */
     for( const SEG& rSeg : m_segs )
     {
-        for (int i = aVertex1; i < aVertex2; i++ )
+        for( int i = aVertex1; i < aVertex2; i++ )
         {
             const SEG& cSeg = aCurrentPath.CSegment( i );
 
@@ -320,8 +316,8 @@ bool PRESERVE_SEGMENTS_CONSTRAINT::Check( int aVertex1, int aVertex2, const LINE
 }
 
 
-
-bool RESTRICT_VERTEX_RANGE_CONSTRAINT::Check( int aVertex1 [[maybe_unused]], int aVertex2 [[maybe_unused]], const LINE* aOriginLine [[maybe_unused]],
+bool RESTRICT_VERTEX_RANGE_CONSTRAINT::Check( int aVertex1 [[maybe_unused]], int aVertex2 [[maybe_unused]],
+                                              const LINE*             aOriginLine [[maybe_unused]],
                                               const SHAPE_LINE_CHAIN& aCurrentPath [[maybe_unused]],
                                               const SHAPE_LINE_CHAIN& aReplacement [[maybe_unused]] )
 {
@@ -343,16 +339,14 @@ bool CORNER_COUNT_LIMIT_CONSTRAINT::Check( int aVertex1 [[maybe_unused]], int aV
 }
 
 bool OBTUSE_ONLY_CONSTRAINT::Check( int aVertex1, int aVertex2, const LINE* aOriginLine [[maybe_unused]],
-                                    const SHAPE_LINE_CHAIN& aCurrentPath,
-                                    const SHAPE_LINE_CHAIN& aReplacement )
+                                    const SHAPE_LINE_CHAIN& aCurrentPath, const SHAPE_LINE_CHAIN& aReplacement )
 {
-    auto isAngleOk =
-        []( const SEG& aS1, const SEG& aS2 ) -> bool
-        {
-            DIRECTION_45 d1( aS1 );
-            DIRECTION_45 d2( aS2 );
-            return d1.Angle( d2 ) & ( DIRECTION_45::ANG_OBTUSE | DIRECTION_45::ANG_STRAIGHT );
-        };
+    auto isAngleOk = []( const SEG& aS1, const SEG& aS2 ) -> bool
+    {
+        DIRECTION_45 d1( aS1 );
+        DIRECTION_45 d2( aS2 );
+        return d1.Angle( d2 ) & ( DIRECTION_45::ANG_OBTUSE | DIRECTION_45::ANG_STRAIGHT );
+    };
 
     int replSegs = aReplacement.SegmentCount();
 
@@ -402,8 +396,8 @@ static bool pointInside2( const SHAPE_LINE_CHAIN& aL, const VECTOR2I& aP )
     if( !aL.IsClosed() || aL.SegmentCount() < 3 )
         return false;
 
-    int result  = 0;
-    size_t cnt  = aL.PointCount();
+    int    result = 0;
+    size_t cnt = aL.PointCount();
 
     VECTOR2I ip = aL.CPoint( 0 );
 
@@ -413,28 +407,25 @@ static bool pointInside2( const SHAPE_LINE_CHAIN& aL, const VECTOR2I& aP )
 
         if( ipNext.y == aP.y )
         {
-            if( ( ipNext.x == aP.x )
-                || ( ip.y == aP.y && ( ( ipNext.x > aP.x ) == ( ip.x < aP.x ) ) ) )
+            if( ( ipNext.x == aP.x ) || ( ip.y == aP.y && ( ( ipNext.x > aP.x ) == ( ip.x < aP.x ) ) ) )
                 return true; // pt on polyground boundary
         }
 
         if( ( ip.y < aP.y ) != ( ipNext.y < aP.y ) )
         {
-            if( ip.x >=aP.x )
+            if( ip.x >= aP.x )
             {
-                if( ipNext.x >aP.x )
+                if( ipNext.x > aP.x )
                 {
                     result = 1 - result;
                 }
                 else
                 {
-                    double d = static_cast<double>( ip.x - aP.x ) *
-                               static_cast<double>( ipNext.y - aP.y ) -
-                               static_cast<double>( ipNext.x - aP.x ) *
-                               static_cast<double>( ip.y - aP.y );
+                    double d = static_cast<double>( ip.x - aP.x ) * static_cast<double>( ipNext.y - aP.y )
+                               - static_cast<double>( ipNext.x - aP.x ) * static_cast<double>( ip.y - aP.y );
 
                     if( !d )
-                        return true;  // pt on polyground boundary
+                        return true; // pt on polyground boundary
 
                     if( ( d > 0 ) == ( ipNext.y > ip.y ) )
                         result = 1 - result;
@@ -442,13 +433,13 @@ static bool pointInside2( const SHAPE_LINE_CHAIN& aL, const VECTOR2I& aP )
             }
             else
             {
-                if( ipNext.x >aP.x )
+                if( ipNext.x > aP.x )
                 {
                     double d = ( (double) ip.x - aP.x ) * ( (double) ipNext.y - aP.y )
                                - ( (double) ipNext.x - aP.x ) * ( (double) ip.y - aP.y );
 
                     if( !d )
-                        return true;  // pt on polyground boundary
+                        return true; // pt on polyground boundary
 
                     if( ( d > 0 ) == ( ipNext.y > ip.y ) )
                         result = 1 - result;
@@ -473,7 +464,7 @@ bool KEEP_TOPOLOGY_CONSTRAINT::Check( int aVertex1, int aVertex2, const LINE* aO
     encPoly.Append( aReplacement.Reverse() );
     encPoly.SetClosed( true );
 
-    BOX2I bb = encPoly.BBox();
+    BOX2I               bb = encPoly.BBox();
     std::vector<JOINT*> joints;
 
     int cnt = m_world->QueryJoints( bb, joints, aOriginLine->Layers(), ITEM::SOLID_T );
@@ -492,7 +483,7 @@ bool KEEP_TOPOLOGY_CONSTRAINT::Check( int aVertex1, int aVertex2, const LINE* aO
 
             for( int k = 0; k < encPoly.PointCount(); k++ )
             {
-                if( encPoly.CPoint(k) == j->Pos() )
+                if( encPoly.CPoint( k ) == j->Pos() )
                 {
                     falsePositive = true;
                     break;
@@ -517,14 +508,13 @@ bool OPTIMIZER::checkColliding( ITEM* aItem, bool aUpdateCache [[maybe_unused]] 
 }
 
 
-void OPTIMIZER::addConstraint ( OPT_CONSTRAINT *aConstraint )
+void OPTIMIZER::addConstraint( OPT_CONSTRAINT* aConstraint )
 {
     m_constraints.push_back( aConstraint );
 }
 
 
-bool OPTIMIZER::checkConstraints( int aVertex1, int aVertex2, LINE* aOriginLine,
-                                  const SHAPE_LINE_CHAIN& aCurrentPath,
+bool OPTIMIZER::checkConstraints( int aVertex1, int aVertex2, LINE* aOriginLine, const SHAPE_LINE_CHAIN& aCurrentPath,
                                   const SHAPE_LINE_CHAIN& aReplacement )
 {
     for( OPT_CONSTRAINT* c : m_constraints )
@@ -577,7 +567,7 @@ bool OPTIMIZER::mergeObtuse( LINE* aLine )
         {
             const SEG s1 = current_path.CSegment( n );
             const SEG s2 = current_path.CSegment( n + step );
-            SEG s1opt, s2opt;
+            SEG       s1opt, s2opt;
 
             if( DIRECTION_45( s1 ).IsObtuse( DIRECTION_45( s2 ) ) )
             {
@@ -606,7 +596,7 @@ bool OPTIMIZER::mergeObtuse( LINE* aLine )
                     }
                 }
             }
-         }
+        }
 
         if( !found_anything )
         {
@@ -625,7 +615,7 @@ bool OPTIMIZER::mergeObtuse( LINE* aLine )
 bool OPTIMIZER::mergeFull( LINE* aLine )
 {
     SHAPE_LINE_CHAIN& line = aLine->Line();
-    int step = line.SegmentCount() - 1;
+    int               step = line.SegmentCount() - 1;
 
     int segs_pre = line.SegmentCount();
 
@@ -664,7 +654,7 @@ bool OPTIMIZER::mergeFull( LINE* aLine )
 
 bool OPTIMIZER::mergeColinear( LINE* aLine )
 {
-    SHAPE_LINE_CHAIN&          line   = aLine->Line();
+    SHAPE_LINE_CHAIN& line = aLine->Line();
 
     int nSegs = line.SegmentCount();
 
@@ -698,15 +688,14 @@ bool OPTIMIZER::Optimize( const LINE* aLine, LINE* aResult, LINE* aRoot )
     bool hasArcs = aLine->ArcCount();
     bool rv = false;
 
-    if( (m_effortLevel & LIMIT_CORNER_COUNT) && aRoot )
+    if( ( m_effortLevel & LIMIT_CORNER_COUNT ) && aRoot )
     {
         const int angleMask = DIRECTION_45::ANG_OBTUSE;
-        int rootObtuseCorners = aRoot->CountCorners( angleMask );
-        auto c = new CORNER_COUNT_LIMIT_CONSTRAINT( m_world, rootObtuseCorners,
-                                                    aLine->SegmentCount(), angleMask );
+        int       rootObtuseCorners = aRoot->CountCorners( angleMask );
+        auto      c = new CORNER_COUNT_LIMIT_CONSTRAINT( m_world, rootObtuseCorners, aLine->SegmentCount(), angleMask );
         //PNS_DBG( dbg, Message,
-         //        wxString::Format( "opt limit-corner-count root %d maxc %d mask %x",
-           //                        rootObtuseCorners, aLine->SegmentCount(), angleMask ) );
+        //        wxString::Format( "opt limit-corner-count root %d maxc %d mask %x",
+        //                        rootObtuseCorners, aLine->SegmentCount(), angleMask ) );
 
         addConstraint( c );
     }
@@ -732,7 +721,7 @@ bool OPTIMIZER::Optimize( const LINE* aLine, LINE* aResult, LINE* aRoot )
 
     if( m_effortLevel & RESTRICT_AREA )
     {
-        auto c = new AREA_CONSTRAINT( m_world, m_restrictArea, m_restrictAreaIsStrict );
+        auto       c = new AREA_CONSTRAINT( m_world, m_restrictArea, m_restrictAreaIsStrict );
         SHAPE_RECT r( m_restrictArea );
         //PNS_DBG( dbg, AddShape, &r, YELLOW, 0, wxT( "area-constraint" ) );
         addConstraint( c );
@@ -853,7 +842,7 @@ bool OPTIMIZER::dragFixCorners( LINE* aLine )
     if( path.SegmentCount() == 0 )
         return false;
 
-    VECTOR2I          anchor = ( m_effortLevel & PRESERVE_VERTEX ) ? m_preservedVertex : path.CLastPoint();
+    VECTOR2I anchor = ( m_effortLevel & PRESERVE_VERTEX ) ? m_preservedVertex : path.CLastPoint();
 
     int anchorIdx = path.Find( anchor );
 
@@ -918,18 +907,17 @@ bool OPTIMIZER::mergeStep( LINE* aLine, SHAPE_LINE_CHAIN& aCurrentPath, int step
             return false;
 
         // Do not attempt to merge false segments that are part of an arc
-        if( aCurrentPath.IsArcSegment( n )
-            || aCurrentPath.IsArcSegment( static_cast<std::size_t>( n ) + step ) )
+        if( aCurrentPath.IsArcSegment( n ) || aCurrentPath.IsArcSegment( static_cast<std::size_t>( n ) + step ) )
         {
             continue;
         }
 
-        const SEG s1    = aCurrentPath.CSegment( n );
-        const SEG s2    = aCurrentPath.CSegment( n + step );
+        const SEG s1 = aCurrentPath.CSegment( n );
+        const SEG s2 = aCurrentPath.CSegment( n + step );
 
-        SHAPE_LINE_CHAIN path[2];
+        SHAPE_LINE_CHAIN  path[2];
         SHAPE_LINE_CHAIN* picked = nullptr;
-        int cost[2];
+        int               cost[2];
 
         for( int i = 0; i < 2; i++ )
         {
@@ -994,23 +982,23 @@ OPTIMIZER::BREAKOUT_LIST OPTIMIZER::circleBreakouts( int aWidth [[maybe_unused]]
 OPTIMIZER::BREAKOUT_LIST OPTIMIZER::customBreakouts( int aWidth [[maybe_unused]], const ITEM* aItem,
                                                      bool aPermitDiagonal ) const
 {
-    BREAKOUT_LIST breakouts;
+    BREAKOUT_LIST       breakouts;
     const SHAPE_SIMPLE* convex = static_cast<const SHAPE_SIMPLE*>( aItem->Shape( -1 ) );
 
-    BOX2I bbox = convex->BBox( 0 );
+    BOX2I    bbox = convex->BBox( 0 );
     VECTOR2I p0 = static_cast<const SOLID*>( aItem )->Pos();
     // must be large enough to guarantee intersecting the convex polygon
-    int length = std::max( bbox.GetWidth(), bbox.GetHeight() ) / 2 + 5;
+    int       length = std::max( bbox.GetWidth(), bbox.GetHeight() ) / 2 + 5;
     EDA_ANGLE increment = ( aPermitDiagonal ? ANGLE_45 : ANGLE_90 );
 
     for( EDA_ANGLE angle = ANGLE_0; angle < ANGLE_360; angle += increment )
     {
         SHAPE_LINE_CHAIN l;
-        VECTOR2I v0( p0 + VECTOR2I( length, 0 ) );
+        VECTOR2I         v0( p0 + VECTOR2I( length, 0 ) );
         RotatePoint( v0, p0, -angle );
 
         std::vector<SHAPE_LINE_CHAIN::INTERSECTION> intersections;
-        int n = convex->Vertices().Intersect( SEG( p0, v0 ), intersections );
+        int                                         n = convex->Vertices().Intersect( SEG( p0, v0 ), intersections );
 
         // if n == 1 intersected a segment
         // if n == 2 intersected the common point of 2 segments
@@ -1037,12 +1025,11 @@ OPTIMIZER::BREAKOUT_LIST OPTIMIZER::customBreakouts( int aWidth [[maybe_unused]]
 }
 
 
-OPTIMIZER::BREAKOUT_LIST OPTIMIZER::rectBreakouts( int aWidth, const SHAPE* aShape,
-                                                   bool aPermitDiagonal ) const
+OPTIMIZER::BREAKOUT_LIST OPTIMIZER::rectBreakouts( int aWidth, const SHAPE* aShape, bool aPermitDiagonal ) const
 {
-    const SHAPE_RECT* rect = static_cast<const SHAPE_RECT*>(aShape);
-    VECTOR2I s = rect->GetSize();
-    VECTOR2I c = rect->GetPosition() + VECTOR2I( s.x / 2, s.y / 2 );
+    const SHAPE_RECT* rect = static_cast<const SHAPE_RECT*>( aShape );
+    VECTOR2I          s = rect->GetSize();
+    VECTOR2I          c = rect->GetPosition() + VECTOR2I( s.x / 2, s.y / 2 );
 
     BREAKOUT_LIST breakouts;
     breakouts.reserve( 12 );
@@ -1052,7 +1039,7 @@ OPTIMIZER::BREAKOUT_LIST OPTIMIZER::rectBreakouts( int aWidth, const SHAPE* aSha
     d_offset.x = ( s.x > s.y ) ? ( s.x - s.y ) / 2 : 0;
     d_offset.y = ( s.x < s.y ) ? ( s.y - s.x ) / 2 : 0;
 
-    VECTOR2I d_vert  = VECTOR2I( 0, s.y / 2 + aWidth );
+    VECTOR2I d_vert = VECTOR2I( 0, s.y / 2 + aWidth );
     VECTOR2I d_horiz = VECTOR2I( s.x / 2 + aWidth, 0 );
 
     breakouts.emplace_back( SHAPE_LINE_CHAIN( { c, c + d_horiz } ) );
@@ -1066,26 +1053,18 @@ OPTIMIZER::BREAKOUT_LIST OPTIMIZER::rectBreakouts( int aWidth, const SHAPE* aSha
 
         if( s.x >= s.y )
         {
-            breakouts.emplace_back(
-                    SHAPE_LINE_CHAIN( { c, c + d_offset, c + d_offset + VECTOR2I( l, l ) } ) );
-            breakouts.emplace_back(
-                    SHAPE_LINE_CHAIN( { c, c + d_offset, c + d_offset - VECTOR2I( -l, l ) } ) );
-            breakouts.emplace_back(
-                    SHAPE_LINE_CHAIN( { c, c - d_offset, c - d_offset + VECTOR2I( -l, l ) } ) );
-            breakouts.emplace_back(
-                    SHAPE_LINE_CHAIN( { c, c - d_offset, c - d_offset - VECTOR2I( l, l ) } ) );
+            breakouts.emplace_back( SHAPE_LINE_CHAIN( { c, c + d_offset, c + d_offset + VECTOR2I( l, l ) } ) );
+            breakouts.emplace_back( SHAPE_LINE_CHAIN( { c, c + d_offset, c + d_offset - VECTOR2I( -l, l ) } ) );
+            breakouts.emplace_back( SHAPE_LINE_CHAIN( { c, c - d_offset, c - d_offset + VECTOR2I( -l, l ) } ) );
+            breakouts.emplace_back( SHAPE_LINE_CHAIN( { c, c - d_offset, c - d_offset - VECTOR2I( l, l ) } ) );
         }
         else
         {
             // fixme: this could be done more efficiently
-            breakouts.emplace_back(
-                    SHAPE_LINE_CHAIN( { c, c + d_offset, c + d_offset + VECTOR2I( l, l ) } ) );
-            breakouts.emplace_back(
-                    SHAPE_LINE_CHAIN( { c, c - d_offset, c - d_offset - VECTOR2I( -l, l ) } ) );
-            breakouts.emplace_back(
-                    SHAPE_LINE_CHAIN( { c, c + d_offset, c + d_offset + VECTOR2I( -l, l ) } ) );
-            breakouts.emplace_back(
-                    SHAPE_LINE_CHAIN( { c, c - d_offset, c - d_offset - VECTOR2I( l, l ) } ) );
+            breakouts.emplace_back( SHAPE_LINE_CHAIN( { c, c + d_offset, c + d_offset + VECTOR2I( l, l ) } ) );
+            breakouts.emplace_back( SHAPE_LINE_CHAIN( { c, c - d_offset, c - d_offset - VECTOR2I( -l, l ) } ) );
+            breakouts.emplace_back( SHAPE_LINE_CHAIN( { c, c + d_offset, c + d_offset + VECTOR2I( -l, l ) } ) );
+            breakouts.emplace_back( SHAPE_LINE_CHAIN( { c, c - d_offset, c - d_offset - VECTOR2I( l, l ) } ) );
         }
     }
 
@@ -1093,8 +1072,7 @@ OPTIMIZER::BREAKOUT_LIST OPTIMIZER::rectBreakouts( int aWidth, const SHAPE* aSha
 }
 
 
-OPTIMIZER::BREAKOUT_LIST OPTIMIZER::computeBreakouts( int aWidth, const ITEM* aItem,
-                                                      bool aPermitDiagonal ) const
+OPTIMIZER::BREAKOUT_LIST OPTIMIZER::computeBreakouts( int aWidth, const ITEM* aItem, bool aPermitDiagonal ) const
 {
     switch( aItem->Kind() )
     {
@@ -1111,31 +1089,26 @@ OPTIMIZER::BREAKOUT_LIST OPTIMIZER::computeBreakouts( int aWidth, const ITEM* aI
 
         switch( shape->Type() )
         {
-        case SH_RECT:
-            return rectBreakouts( aWidth, shape, aPermitDiagonal );
+        case SH_RECT: return rectBreakouts( aWidth, shape, aPermitDiagonal );
 
         case SH_SEGMENT:
         {
-            const SHAPE_SEGMENT* seg = static_cast<const SHAPE_SEGMENT*> (shape);
-            const SHAPE_RECT rect = ApproximateSegmentAsRect ( *seg );
+            const SHAPE_SEGMENT* seg = static_cast<const SHAPE_SEGMENT*>( shape );
+            const SHAPE_RECT     rect = ApproximateSegmentAsRect( *seg );
             return rectBreakouts( aWidth, &rect, aPermitDiagonal );
         }
 
-        case SH_CIRCLE:
-            return circleBreakouts( aWidth, shape, aPermitDiagonal );
+        case SH_CIRCLE: return circleBreakouts( aWidth, shape, aPermitDiagonal );
 
-        case SH_SIMPLE:
-            return customBreakouts( aWidth, aItem, aPermitDiagonal );
+        case SH_SIMPLE: return customBreakouts( aWidth, aItem, aPermitDiagonal );
 
-        default:
-            break;
+        default: break;
         }
 
         break;
     }
 
-    default:
-        break;
+    default: break;
     }
 
     return BREAKOUT_LIST();
@@ -1163,11 +1136,11 @@ int OPTIMIZER::smartPadsSingle( LINE* aLine, ITEM* aPad, bool aEnd, int aEndVert
 {
     DIRECTION_45 dir;
 
-    const int ForbiddenAngles = DIRECTION_45::ANG_ACUTE | DIRECTION_45::ANG_RIGHT |
-                                DIRECTION_45::ANG_HALF_FULL | DIRECTION_45::ANG_UNDEFINED;
+    const int ForbiddenAngles = DIRECTION_45::ANG_ACUTE | DIRECTION_45::ANG_RIGHT | DIRECTION_45::ANG_HALF_FULL
+                                | DIRECTION_45::ANG_UNDEFINED;
 
     typedef std::tuple<int, long long int, SHAPE_LINE_CHAIN> RtVariant;
-    std::vector<RtVariant> variants;
+    std::vector<RtVariant>                                   variants;
 
     SOLID* solid = dyn_cast<SOLID*>( aPad );
 
@@ -1188,19 +1161,18 @@ int OPTIMIZER::smartPadsSingle( LINE* aLine, ITEM* aPad, bool aEnd, int aEndVert
     for( int p = 1; p <= p_end; p++ )
     {
         // If the line is contained inside the pad, don't optimize
-        if( solid && solid->Shape( -1 ) && !solid->Shape( -1 )->Collide(
-                SEG( line.CPoint( 0 ), line.CPoint( p ) ), aLine->Width() / 2 ) )
+        if( solid && solid->Shape( -1 )
+            && !solid->Shape( -1 )->Collide( SEG( line.CPoint( 0 ), line.CPoint( p ) ), aLine->Width() / 2 ) )
         {
             continue;
         }
 
-        for( SHAPE_LINE_CHAIN & breakout : breakouts )
+        for( SHAPE_LINE_CHAIN& breakout : breakouts )
         {
             for( int diag = 0; diag < 2; diag++ )
             {
                 SHAPE_LINE_CHAIN v;
-                SHAPE_LINE_CHAIN connect = dir.BuildInitialTrace(
-                        breakout.CLastPoint(), line.CPoint( p ), diag == 0 );
+                SHAPE_LINE_CHAIN connect = dir.BuildInitialTrace( breakout.CLastPoint(), line.CPoint( p ), diag == 0 );
 
                 DIRECTION_45 dir_bkout( breakout.CSegment( -1 ) );
 
@@ -1222,7 +1194,7 @@ int OPTIMIZER::smartPadsSingle( LINE* aLine, ITEM* aPad, bool aEnd, int aEndVert
                     v.Append( line.CPoint( i ) );
 
                 LINE tmp( *aLine, v );
-                int cc = tmp.CountCorners( ForbiddenAngles );
+                int  cc = tmp.CountCorners( ForbiddenAngles );
 
                 if( cc == 0 )
                 {
@@ -1242,16 +1214,16 @@ int OPTIMIZER::smartPadsSingle( LINE* aLine, ITEM* aPad, bool aEnd, int aEndVert
     // here is that if the pad is oblong, the track should not exit the shorter side and parallel
     // the pad but should follow the pad's preferential direction before exiting.
     // The baseline guess is to start with the existing line the user has drawn.
-    int              min_cost   = COST_ESTIMATOR::CornerCost( *aLine );
+    int              min_cost = COST_ESTIMATOR::CornerCost( *aLine );
     long long int    max_length = 0;
-    bool             found      = false;
-    int              p_best     = -1;
+    bool             found = false;
+    int              p_best = -1;
     SHAPE_LINE_CHAIN l_best;
 
     for( RtVariant& vp : variants )
     {
-        LINE tmp( *aLine, std::get<2>( vp ) );
-        int cost = COST_ESTIMATOR::CornerCost( std::get<2>( vp ) );
+        LINE          tmp( *aLine, std::get<2>( vp ) );
+        int           cost = COST_ESTIMATOR::CornerCost( std::get<2>( vp ) );
         long long int len = std::get<1>( vp );
 
         if( !checkColliding( &tmp ) )
@@ -1260,7 +1232,7 @@ int OPTIMIZER::smartPadsSingle( LINE* aLine, ITEM* aPad, bool aEnd, int aEndVert
             {
                 l_best = std::get<2>( vp );
                 p_best = std::get<0>( vp );
-                found  = true;
+                found = true;
 
                 if( cost <= min_cost )
                     max_length = std::max<int>( len, max_length );
@@ -1298,8 +1270,7 @@ bool OPTIMIZER::runSmartPads( LINE* aLine )
         vtx = smartPadsSingle( aLine, startPad, false, 3 );
 
     if( endPad )
-        smartPadsSingle( aLine, endPad, true,
-                         vtx < 0 ? line.PointCount() - 1 : line.PointCount() - 1 - vtx );
+        smartPadsSingle( aLine, endPad, true, vtx < 0 ? line.PointCount() - 1 : line.PointCount() - 1 - vtx );
 
     aLine->Line().Simplify2();
 
@@ -1343,7 +1314,7 @@ bool OPTIMIZER::fanoutCleanup( LINE* aLine )
     bool startMatch = startPad->OfKind( ITEM::VIA_T | ITEM::SOLID_T );
     bool endMatch = false;
 
-    if(endPad)
+    if( endPad )
     {
         endMatch = endPad->OfKind( ITEM::VIA_T | ITEM::SOLID_T );
     }
@@ -1357,7 +1328,7 @@ bool OPTIMIZER::fanoutCleanup( LINE* aLine )
         for( int i = 0; i < 2; i++ )
         {
             SHAPE_LINE_CHAIN l2 = DIRECTION_45().BuildInitialTrace( p_start, p_end, i, cornerMode );
-            LINE repl;
+            LINE             repl;
             repl = LINE( *aLine, l2 );
 
             if( !m_world->CheckColliding( &repl ) )
@@ -1376,20 +1347,19 @@ int findCoupledVertices( const VECTOR2I& aVertex, const SEG& aOrigSeg, const SHA
 {
     int count = 0;
 
-    for ( int i = 0; i < aCoupled.SegmentCount(); i++ )
+    for( int i = 0; i < aCoupled.SegmentCount(); i++ )
     {
-        SEG s = aCoupled.CSegment( i );
-        VECTOR2I projOverCoupled = s.LineProject ( aVertex );
+        SEG      s = aCoupled.CSegment( i );
+        VECTOR2I projOverCoupled = s.LineProject( aVertex );
 
         if( s.ApproxParallel( aOrigSeg ) )
         {
-            int64_t dist =
-                    int64_t{ ( ( projOverCoupled - aVertex ).EuclideanNorm() ) } - aPair->Dimensions().Width();
+            int64_t dist = int64_t{ ( ( projOverCoupled - aVertex ).EuclideanNorm() ) } - aPair->Dimensions().Width();
 
             if( aPair->GapConstraint().Matches( dist ) )
             {
-               aIndices->push_back( i );
-               count++;
+                aIndices->push_back( i );
+                count++;
             }
         }
     }
@@ -1401,16 +1371,16 @@ int findCoupledVertices( const VECTOR2I& aVertex, const SEG& aOrigSeg, const SHA
 bool verifyDpBypass( NODE* aNode, DIFF_PAIR* aPair, bool aRefIsP, const SHAPE_LINE_CHAIN& aNewRef,
                      const SHAPE_LINE_CHAIN& aNewCoupled )
 {
-    LINE refLine ( aRefIsP ? aPair->PLine() : aPair->NLine(), aNewRef );
-    LINE coupledLine ( aRefIsP ? aPair->NLine() : aPair->PLine(), aNewCoupled );
+    LINE refLine( aRefIsP ? aPair->PLine() : aPair->NLine(), aNewRef );
+    LINE coupledLine( aRefIsP ? aPair->NLine() : aPair->PLine(), aNewCoupled );
 
     if( refLine.Collide( &coupledLine, aNode, refLine.Layer() ) )
         return false;
 
-    if( aNode->CheckColliding ( &refLine ) )
+    if( aNode->CheckColliding( &refLine ) )
         return false;
 
-    if( aNode->CheckColliding ( &coupledLine ) )
+    if( aNode->CheckColliding( &coupledLine ) )
         return false;
 
     return true;
@@ -1424,29 +1394,28 @@ bool coupledBypass( NODE* aNode, DIFF_PAIR* aPair, bool aRefIsP, const SHAPE_LIN
     std::vector<int> vStartIdx;
     vStartIdx.reserve( 1024 );
 
-    int              nStarts = findCoupledVertices( aRefBypass.CPoint( 0 ), aRefBypass.CSegment( 0 ), aCoupled,
-                                                    aPair, &vStartIdx );
-    DIRECTION_45     dir( aRefBypass.CSegment( 0 ) );
+    int nStarts = findCoupledVertices( aRefBypass.CPoint( 0 ), aRefBypass.CSegment( 0 ), aCoupled, aPair, &vStartIdx );
+    DIRECTION_45 dir( aRefBypass.CSegment( 0 ) );
 
     int64_t          bestLength = -1;
     bool             found = false;
     SHAPE_LINE_CHAIN bestBypass;
     int              si, ei;
 
-    for( int i=0; i< nStarts; i++ )
+    for( int i = 0; i < nStarts; i++ )
     {
         for( int j = 1; j < aCoupled.PointCount() - 1; j++ )
         {
-            int delta = std::abs ( vStartIdx[i] - j );
+            int delta = std::abs( vStartIdx[i] - j );
 
             if( delta > 1 )
             {
                 const VECTOR2I&  vs = aCoupled.CPoint( vStartIdx[i] );
-                SHAPE_LINE_CHAIN bypass = dir.BuildInitialTrace( vs, aCoupled.CPoint(j), dir.IsDiagonal() );
+                SHAPE_LINE_CHAIN bypass = dir.BuildInitialTrace( vs, aCoupled.CPoint( j ), dir.IsDiagonal() );
 
-                bool             tmp;
-                int64_t          coupledLength;
-                
+                bool    tmp;
+                int64_t coupledLength;
+
                 std::tie( coupledLength, tmp ) = aPair->CoupledLength( aRef, bypass );
 
                 SHAPE_LINE_CHAIN newCoupled = aCoupled;
@@ -1454,12 +1423,12 @@ bool coupledBypass( NODE* aNode, DIFF_PAIR* aPair, bool aRefIsP, const SHAPE_LIN
                 si = vStartIdx[i];
                 ei = j;
 
-                if(si < ei)
+                if( si < ei )
                     newCoupled.Replace( si, ei, bypass );
                 else
                     newCoupled.Replace( ei, si, bypass.Reverse() );
 
-                if( coupledLength > bestLength && verifyDpBypass( aNode, aPair, aRefIsP, aRef, newCoupled) )
+                if( coupledLength > bestLength && verifyDpBypass( aNode, aPair, aRefIsP, aRef, newCoupled ) )
                 {
                     bestBypass = std::move( newCoupled );
                     bestLength = coupledLength;
@@ -1478,7 +1447,7 @@ bool coupledBypass( NODE* aNode, DIFF_PAIR* aPair, bool aRefIsP, const SHAPE_LIN
 
 bool checkDpColliding( NODE* aNode, DIFF_PAIR* aPair, bool aIsP, const SHAPE_LINE_CHAIN& aPath )
 {
-    LINE tmp ( aIsP ? aPair->PLine() : aPair->NLine(), aPath );
+    LINE tmp( aIsP ? aPair->PLine() : aPair->NLine(), aPath );
 
     return static_cast<bool>( aNode->CheckColliding( &tmp ) );
 }
@@ -1493,37 +1462,36 @@ bool OPTIMIZER::mergeDpStep( DIFF_PAIR* aPair, bool aTryP, int step )
 
     int n_segs = currentPath.SegmentCount() - 1;
 
-    bool tmp;
+    bool    tmp;
     int64_t clenPre;
-    std::tie(clenPre, tmp) = aPair->CoupledLength( currentPath, coupledPath );
+    std::tie( clenPre, tmp ) = aPair->CoupledLength( currentPath, coupledPath );
     int64_t budget = clenPre / 10; // fixme: come up with something more intelligent here...
 
     while( n < n_segs - step )
     {
-        const SEG s1    = currentPath.CSegment( n );
-        const SEG s2    = currentPath.CSegment( n + step );
+        const SEG s1 = currentPath.CSegment( n );
+        const SEG s2 = currentPath.CSegment( n + step );
 
         DIRECTION_45 dir1( s1 );
         DIRECTION_45 dir2( s2 );
 
         if( dir1.IsObtuse( dir2 ) )
         {
-            SHAPE_LINE_CHAIN bypass = DIRECTION_45().BuildInitialTrace( s1.A, s2.B,
-                                                                        dir1.IsDiagonal() );
+            SHAPE_LINE_CHAIN bypass = DIRECTION_45().BuildInitialTrace( s1.A, s2.B, dir1.IsDiagonal() );
             SHAPE_LINE_CHAIN newRef;
             SHAPE_LINE_CHAIN newCoup;
-            int64_t deltaCoupled = -1, deltaUni = -1;
+            int64_t          deltaCoupled = -1, deltaUni = -1;
 
             newRef = currentPath;
             newRef.Replace( s1.Index(), s2.Index(), bypass );
             bool tmp2;
-            std::tie(deltaUni, tmp2) = aPair->CoupledLength ( newRef, coupledPath );
-            deltaUni += (- clenPre + budget);
+            std::tie( deltaUni, tmp2 ) = aPair->CoupledLength( newRef, coupledPath );
+            deltaUni += ( -clenPre + budget );
 
             if( coupledBypass( m_world, aPair, aTryP, newRef, bypass, coupledPath, newCoup ) )
             {
-                std::tie(deltaCoupled, tmp) = aPair->CoupledLength( newRef, newCoup );
-                deltaCoupled += (- clenPre + budget);
+                std::tie( deltaCoupled, tmp ) = aPair->CoupledLength( newRef, newCoup );
+                deltaCoupled += ( -clenPre + budget );
 
                 if( deltaCoupled >= 0 )
                 {
@@ -1600,19 +1568,17 @@ bool OPTIMIZER::Optimize( DIFF_PAIR* aPair )
 
 static int64_t shovedArea( const SHAPE_LINE_CHAIN& aOld, const SHAPE_LINE_CHAIN& aNew )
 {
-    int64_t area = 0;
+    int64_t   area = 0;
     const int oc = aOld.PointCount();
     const int nc = aNew.PointCount();
     const int total = oc + nc;
 
-    for(int i = 0; i < total; i++)
+    for( int i = 0; i < total; i++ )
     {
-        int i_next = (i + 1 == total ? 0 : i + 1);
+        int i_next = ( i + 1 == total ? 0 : i + 1 );
 
-        const VECTOR2I &v0 = i < oc ? aOld.CPoint(i)
-                                    : aNew.CPoint( nc - 1 - (i - oc) );
-        const VECTOR2I &v1 = i_next < oc ? aOld.CPoint ( i_next )
-                                         : aNew.CPoint( nc - 1 - (i_next - oc) );
+        const VECTOR2I& v0 = i < oc ? aOld.CPoint( i ) : aNew.CPoint( nc - 1 - ( i - oc ) );
+        const VECTOR2I& v1 = i_next < oc ? aOld.CPoint( i_next ) : aNew.CPoint( nc - 1 - ( i_next - oc ) );
         area += -(int64_t) v0.y * v1.x + (int64_t) v0.x * v1.y;
     }
 
@@ -1620,25 +1586,25 @@ static int64_t shovedArea( const SHAPE_LINE_CHAIN& aOld, const SHAPE_LINE_CHAIN&
 }
 
 
-bool tightenSegment( bool dir [[maybe_unused]], NODE *aNode, const LINE& cur, const SHAPE_LINE_CHAIN& in,
+bool tightenSegment( bool dir [[maybe_unused]], NODE* aNode, const LINE& cur, const SHAPE_LINE_CHAIN& in,
                      SHAPE_LINE_CHAIN& out )
 {
-    SEG a = in.CSegment(0);
-    SEG center = in.CSegment(1);
-    SEG b = in.CSegment(2);
+    SEG a = in.CSegment( 0 );
+    SEG center = in.CSegment( 1 );
+    SEG b = in.CSegment( 2 );
 
-    DIRECTION_45 dirA ( a );
-    DIRECTION_45 dirCenter ( center );
-    DIRECTION_45 dirB ( b );
+    DIRECTION_45 dirA( a );
+    DIRECTION_45 dirCenter( center );
+    DIRECTION_45 dirB( b );
 
-    if (!dirA.IsObtuse( dirCenter) || !dirCenter.IsObtuse(dirB))
+    if( !dirA.IsObtuse( dirCenter ) || !dirCenter.IsObtuse( dirB ) )
         return false;
 
     SEG guide;
     int initial;
 
     //auto dbg = ROUTER::GetInstance()->GetInterface()->GetDebugDecorator();
-    if ( dirA.Angle ( dirB ) != DIRECTION_45::ANG_RIGHT )
+    if( dirA.Angle( dirB ) != DIRECTION_45::ANG_RIGHT )
         return false;
 
     {
@@ -1675,8 +1641,8 @@ bool tightenSegment( bool dir [[maybe_unused]], NODE *aNode, const LINE& cur, co
 
     initial = guide.Length();
 
-    int step = initial;
-    int current = step;
+    int              step = initial;
+    int              current = step;
     SHAPE_LINE_CHAIN snew;
 
     while( step > 1 )
@@ -1691,11 +1657,11 @@ bool tightenSegment( bool dir [[maybe_unused]], NODE *aNode, const LINE& cur, co
 
         step /= 2;
 
-        l.SetShape(snew);
+        l.SetShape( snew );
 
-        if( aNode->CheckColliding(&l) )
+        if( aNode->CheckColliding( &l ) )
             current -= step;
-        else if ( current + step >= initial )
+        else if( current + step >= initial )
             current = initial;
         else
             current += step;
@@ -1704,7 +1670,7 @@ bool tightenSegment( bool dir [[maybe_unused]], NODE *aNode, const LINE& cur, co
         //dbg->AddSegment ( SEG( center.A ,  center.A + guideA  ), 3 );
         //dbg->AddSegment ( SEG( center.B , center.B + guideB ), 4 );
 
-        if ( current == initial )
+        if( current == initial )
             break;
     }
 
@@ -1714,15 +1680,14 @@ bool tightenSegment( bool dir [[maybe_unused]], NODE *aNode, const LINE& cur, co
     return true;
 }
 
-void Tighten( NODE *aNode, const SHAPE_LINE_CHAIN& aOldLine, const LINE& aNewLine,
-              LINE& aOptimized )
+void Tighten( NODE* aNode, const SHAPE_LINE_CHAIN& aOldLine, const LINE& aNewLine, LINE& aOptimized )
 {
     LINE tmp;
 
     if( aNewLine.SegmentCount() < 3 )
         return;
 
-    SHAPE_LINE_CHAIN current ( aNewLine.CLine() );
+    SHAPE_LINE_CHAIN current( aNewLine.CLine() );
 
     for( int step = 0; step < 3; step++ )
     {
@@ -1759,4 +1724,4 @@ void Tighten( NODE *aNode, const SHAPE_LINE_CHAIN& aOldLine, const LINE& aNewLin
 }
 
 
-}
+} // namespace PNS

@@ -98,7 +98,7 @@ using PAD_CHECK_HANDLER = std::function<void( const PAD&, const PAD_UTILS::PAD_C
  * @param aFootprint is the footprint to check.
  * @param aErrorHandler receives each finding message.
  */
-void CheckFootprintAttributes( const FOOTPRINT& aFootprint,
+void CheckFootprintAttributes( const FOOTPRINT&                              aFootprint,
                                const std::function<void( const wxString& )>& aErrorHandler );
 
 
@@ -117,33 +117,31 @@ void CheckPads( const FOOTPRINT& aFootprint, const UNITS_PROVIDER& aUnitsProvide
 /**
  * Check for overlapping, different-numbered, non-net-tie pads.
  */
-void CheckShortingPads( const FOOTPRINT& aFootprint,
-                        const std::function<void( const PAD*, const PAD*, int aErrorCode,
-                                                  const VECTOR2I& )>& aErrorHandler );
+void CheckShortingPads(
+        const FOOTPRINT&                                                                      aFootprint,
+        const std::function<void( const PAD*, const PAD*, int aErrorCode, const VECTOR2I& )>& aErrorHandler );
 
 
 /**
  * Check for un-allowed shorting of pads in net-tie footprints.  If two pads are shorted,
  * they must both appear in one of the allowed-shorting lists.
  */
-void CheckNetTies( const FOOTPRINT& aFootprint,
-                   const std::function<void( const BOARD_ITEM*, const BOARD_ITEM*,
-                                             const BOARD_ITEM*, const VECTOR2I& )>& aErrorHandler );
+void CheckNetTies( const FOOTPRINT&                              aFootprint,
+                   const std::function<void( const BOARD_ITEM*, const BOARD_ITEM*, const BOARD_ITEM*,
+                                             const VECTOR2I& )>& aErrorHandler );
 
 
 /**
  * Sanity check net-tie pad groups.  Pads cannot be listed more than once, and pad numbers
  * must correspond to a pad.
  */
-void CheckNetTiePadGroups( const FOOTPRINT& aFootprint,
-                           const std::function<void( const wxString& )>& aErrorHandler );
+void CheckNetTiePadGroups( const FOOTPRINT& aFootprint, const std::function<void( const wxString& )>& aErrorHandler );
 
 
 /**
  * Check for silkscreen graphics clipped by solder mask apertures.
  */
-void CheckClippedSilk( const FOOTPRINT& aFootprint,
-                       const std::function<void( BOARD_ITEM*, BOARD_ITEM*,
-                                                 const VECTOR2I& )>& aErrorHandler );
+void CheckClippedSilk( const FOOTPRINT&                                                        aFootprint,
+                       const std::function<void( BOARD_ITEM*, BOARD_ITEM*, const VECTOR2I& )>& aErrorHandler );
 
 } // namespace FOOTPRINT_UTILS

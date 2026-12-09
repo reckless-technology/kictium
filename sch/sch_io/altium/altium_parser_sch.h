@@ -53,73 +53,73 @@ struct ASCH_ADDITIONAL_FILE
 
 enum class ALTIUM_SCH_RECORD
 {
-    UNKNOWN             = -1,
+    UNKNOWN = -1,
 
-    HEADER              = 0,
-    COMPONENT           = 1,
-    PIN                 = 2,
-    IEEE_SYMBOL         = 3,
-    LABEL               = 4,
-    BEZIER              = 5,
-    POLYLINE            = 6,
-    POLYGON             = 7,
-    ELLIPSE             = 8,
-    PIECHART            = 9,
-    ROUND_RECTANGLE     = 10,
-    ELLIPTICAL_ARC      = 11,
-    ARC                 = 12,
-    LINE                = 13,
-    RECTANGLE           = 14,
-    SHEET_SYMBOL        = 15,
-    SHEET_ENTRY         = 16,
-    POWER_PORT          = 17,
-    PORT                = 18,
-    NO_ERC              = 22,
-    NET_LABEL           = 25,
-    BUS                 = 26,
-    WIRE                = 27,
-    TEXT_FRAME          = 28,
-    JUNCTION            = 29,
-    IMAGE               = 30,
-    SHEET               = 31,
-    SHEET_NAME          = 32,
-    FILE_NAME           = 33,
-    DESIGNATOR          = 34,
-    BUS_ENTRY           = 37,
-    TEMPLATE            = 39,
-    PARAMETER           = 41,
-    PARAMETER_SET       = 43,
+    HEADER = 0,
+    COMPONENT = 1,
+    PIN = 2,
+    IEEE_SYMBOL = 3,
+    LABEL = 4,
+    BEZIER = 5,
+    POLYLINE = 6,
+    POLYGON = 7,
+    ELLIPSE = 8,
+    PIECHART = 9,
+    ROUND_RECTANGLE = 10,
+    ELLIPTICAL_ARC = 11,
+    ARC = 12,
+    LINE = 13,
+    RECTANGLE = 14,
+    SHEET_SYMBOL = 15,
+    SHEET_ENTRY = 16,
+    POWER_PORT = 17,
+    PORT = 18,
+    NO_ERC = 22,
+    NET_LABEL = 25,
+    BUS = 26,
+    WIRE = 27,
+    TEXT_FRAME = 28,
+    JUNCTION = 29,
+    IMAGE = 30,
+    SHEET = 31,
+    SHEET_NAME = 32,
+    FILE_NAME = 33,
+    DESIGNATOR = 34,
+    BUS_ENTRY = 37,
+    TEMPLATE = 39,
+    PARAMETER = 41,
+    PARAMETER_SET = 43,
     IMPLEMENTATION_LIST = 44,
-    IMPLEMENTATION      = 45,
-    MAP_DEFINER_LIST    = 46,
-    MAP_DEFINER         = 47,
-    IMPL_PARAMS         = 48,
-    NOTE                = 209,
-    COMPILE_MASK        = 211,
-    HARNESS_CONNECTOR   = 215,
-    HARNESS_ENTRY       = 216,
-    HARNESS_TYPE        = 217,
-    SIGNAL_HARNESS      = 218,
-    BLANKET             = 225,
-    HYPERLINK           = 226,
+    IMPLEMENTATION = 45,
+    MAP_DEFINER_LIST = 46,
+    MAP_DEFINER = 47,
+    IMPL_PARAMS = 48,
+    NOTE = 209,
+    COMPILE_MASK = 211,
+    HARNESS_CONNECTOR = 215,
+    HARNESS_ENTRY = 216,
+    HARNESS_TYPE = 217,
+    SIGNAL_HARNESS = 218,
+    BLANKET = 225,
+    HYPERLINK = 226,
 };
 
 
 enum class ASCH_RECORD_ORIENTATION
 {
     RIGHTWARDS = 0, // 0
-    UPWARDS    = 1, // 90
-    LEFTWARDS  = 2, // 180
-    DOWNWARDS  = 3  // 270
+    UPWARDS = 1,    // 90
+    LEFTWARDS = 2,  // 180
+    DOWNWARDS = 3   // 270
 };
 
 
 struct ASCH_OWNER_INTERFACE
 {
-    int ownerindex;
-    int ownerpartid;
-    int ownerpartdisplaymode;
-    int indexinsheet;
+    int  ownerindex;
+    int  ownerpartid;
+    int  ownerpartdisplaymode;
+    int  indexinsheet;
     bool IsNotAccesible;
 
     explicit ASCH_OWNER_INTERFACE( const std::map<wxString, wxString>& aProps );
@@ -127,7 +127,7 @@ struct ASCH_OWNER_INTERFACE
 
 struct ASCH_FILL_INTERFACE
 {
-    int AreaColor;
+    int  AreaColor;
     bool IsSolid;
     bool IsTransparent;
 
@@ -174,34 +174,34 @@ struct ASCH_TEMPLATE : ASCH_OWNER_INTERFACE
 
 enum class ASCH_PIN_SYMBOL_EDGE
 {
-    UNKNOWN                = -1,
-    NO_SYMBOL              = 0,
-    NEGATED                = 1,
-    RIGHTLEFT              = 2,
-    CLOCK                  = 3,
-    LOW_INPUT              = 4,
-    ANALOG_IN              = 5,
-    NOLOGICCONNECT         = 6,
+    UNKNOWN = -1,
+    NO_SYMBOL = 0,
+    NEGATED = 1,
+    RIGHTLEFT = 2,
+    CLOCK = 3,
+    LOW_INPUT = 4,
+    ANALOG_IN = 5,
+    NOLOGICCONNECT = 6,
     // 7 is missing
-    POSTPONE_OUTPUT        = 8,
-    OPEN_COLLECTOR         = 9,
-    HIZ                    = 10,
-    HIGH_CURRENT           = 11,
-    PULSE                  = 12,
-    SCHMITT                = 13,
+    POSTPONE_OUTPUT = 8,
+    OPEN_COLLECTOR = 9,
+    HIZ = 10,
+    HIGH_CURRENT = 11,
+    PULSE = 12,
+    SCHMITT = 13,
     // 14-16 missing
-    LOW_OUTPUT             = 17,
+    LOW_OUTPUT = 17,
     // 18-21 missing
     OPEN_COLLECTOR_PULL_UP = 22,
-    OPEN_EMITTER           = 23,
-    OPEN_EMITTER_PULL_UP   = 24,
-    DIGITAL_IN             = 25,
+    OPEN_EMITTER = 23,
+    OPEN_EMITTER_PULL_UP = 24,
+    DIGITAL_IN = 25,
     // 26-29 missing
-    SHIFT_LEFT             = 30,
+    SHIFT_LEFT = 30,
     // 31 is missing
-    OPEN_OUTPUT            = 32,
-    LEFTRIGHT              = 33,
-    BIDI                   = 34
+    OPEN_OUTPUT = 32,
+    LEFTRIGHT = 33,
+    BIDI = 34
 };
 
 class ASCH_PIN_SYMBOL
@@ -209,86 +209,63 @@ class ASCH_PIN_SYMBOL
 public:
     enum PTYPE
     {
-        UNKNOWN                = -1,
-        NO_SYMBOL              = 0,
-        NEGATED                = 1,
-        RIGHTLEFT              = 2,
-        CLOCK                  = 3,
-        LOW_INPUT              = 4,
-        ANALOG_IN              = 5,
-        NOLOGICCONNECT         = 6,
+        UNKNOWN = -1,
+        NO_SYMBOL = 0,
+        NEGATED = 1,
+        RIGHTLEFT = 2,
+        CLOCK = 3,
+        LOW_INPUT = 4,
+        ANALOG_IN = 5,
+        NOLOGICCONNECT = 6,
         // 7 is missing
-        POSTPONE_OUTPUT        = 8,
-        OPEN_COLLECTOR         = 9,
-        HIZ                    = 10,
-        HIGH_CURRENT           = 11,
-        PULSE                  = 12,
-        SCHMITT                = 13,
+        POSTPONE_OUTPUT = 8,
+        OPEN_COLLECTOR = 9,
+        HIZ = 10,
+        HIGH_CURRENT = 11,
+        PULSE = 12,
+        SCHMITT = 13,
         // 14-16 missing
-        LOW_OUTPUT             = 17,
+        LOW_OUTPUT = 17,
         // 18-21 missing
         OPEN_COLLECTOR_PULL_UP = 22,
-        OPEN_EMITTER           = 23,
-        OPEN_EMITTER_PULL_UP   = 24,
-        DIGITAL_IN             = 25,
+        OPEN_EMITTER = 23,
+        OPEN_EMITTER_PULL_UP = 24,
+        DIGITAL_IN = 25,
         // 26-29 missing
-        SHIFT_LEFT             = 30,
+        SHIFT_LEFT = 30,
         // 31 is missing
-        OPEN_OUTPUT            = 32,
-        LEFTRIGHT              = 33,
-        BIDI                   = 34
+        OPEN_OUTPUT = 32,
+        LEFTRIGHT = 33,
+        BIDI = 34
     };
 
     static PTYPE FromInt( int aInt )
     {
         switch( aInt )
         {
-        case 0:
-            return NO_SYMBOL;
-        case 1:
-            return NEGATED;
-        case 2:
-            return RIGHTLEFT;
-        case 3:
-            return CLOCK;
-        case 4:
-            return LOW_INPUT;
-        case 5:
-            return ANALOG_IN;
-        case 6:
-            return NOLOGICCONNECT;
-        case 8:
-            return POSTPONE_OUTPUT;
-        case 9:
-            return OPEN_COLLECTOR;
-        case 10:
-            return HIZ;
-        case 11:
-            return HIGH_CURRENT;
-        case 12:
-            return PULSE;
-        case 13:
-            return SCHMITT;
-        case 17:
-            return LOW_OUTPUT;
-        case 22:
-            return OPEN_COLLECTOR_PULL_UP;
-        case 23:
-            return OPEN_EMITTER;
-        case 24:
-            return OPEN_EMITTER_PULL_UP;
-        case 25:
-            return DIGITAL_IN;
-        case 30:
-            return SHIFT_LEFT;
-        case 32:
-            return OPEN_OUTPUT;
-        case 33:
-            return LEFTRIGHT;
-        case 34:
-            return BIDI;
-        default:
-            return UNKNOWN;
+        case 0: return NO_SYMBOL;
+        case 1: return NEGATED;
+        case 2: return RIGHTLEFT;
+        case 3: return CLOCK;
+        case 4: return LOW_INPUT;
+        case 5: return ANALOG_IN;
+        case 6: return NOLOGICCONNECT;
+        case 8: return POSTPONE_OUTPUT;
+        case 9: return OPEN_COLLECTOR;
+        case 10: return HIZ;
+        case 11: return HIGH_CURRENT;
+        case 12: return PULSE;
+        case 13: return SCHMITT;
+        case 17: return LOW_OUTPUT;
+        case 22: return OPEN_COLLECTOR_PULL_UP;
+        case 23: return OPEN_EMITTER;
+        case 24: return OPEN_EMITTER_PULL_UP;
+        case 25: return DIGITAL_IN;
+        case 30: return SHIFT_LEFT;
+        case 32: return OPEN_OUTPUT;
+        case 33: return LEFTRIGHT;
+        case 34: return BIDI;
+        default: return UNKNOWN;
         }
     }
 };
@@ -296,16 +273,16 @@ public:
 
 enum class ASCH_PIN_ELECTRICAL
 {
-    UNKNOWN        = -1,
+    UNKNOWN = -1,
 
-    PIN_INPUT      = 0,
-    BIDI           = 1,
-    OUTPUT         = 2,
+    PIN_INPUT = 0,
+    BIDI = 1,
+    OUTPUT = 2,
     OPEN_COLLECTOR = 3,
-    PASSIVE        = 4,
-    TRISTATE       = 5,
-    OPEN_EMITTER   = 6,
-    POWER          = 7
+    PASSIVE = 4,
+    TRISTATE = 5,
+    OPEN_EMITTER = 6,
+    POWER = 7
 };
 
 
@@ -342,31 +319,31 @@ enum class ASCH_LABEL_JUSTIFICATION
 {
     UNKNOWN = -1,
 
-    BOTTOM_LEFT   = 0,
+    BOTTOM_LEFT = 0,
     BOTTOM_CENTER = 1,
-    BOTTOM_RIGHT  = 2,
-    CENTER_LEFT   = 3,
+    BOTTOM_RIGHT = 2,
+    CENTER_LEFT = 3,
     CENTER_CENTER = 4,
-    CENTER_RIGHT  = 5,
-    TOP_LEFT      = 6,
-    TOP_CENTER    = 7,
-    TOP_RIGHT     = 8
+    CENTER_RIGHT = 5,
+    TOP_LEFT = 6,
+    TOP_CENTER = 7,
+    TOP_RIGHT = 8
 };
 
 
 enum class ASCH_TEXT_FRAME_ALIGNMENT
 {
-    LEFT    = 1,
-    CENTER  = 2,
-    RIGHT   = 3
+    LEFT = 1,
+    CENTER = 2,
+    RIGHT = 3
 };
 
 
 enum class ASCH_PORT_ALIGNMENT
 {
     CENTER = 0,
-    RIGHT  = 1,
-    LEFT   = 2
+    RIGHT = 1,
+    LEFT = 2
 };
 
 
@@ -440,18 +417,18 @@ struct ASCH_BEZIER : ASCH_OWNER_INTERFACE, ASCH_BORDER_INTERFACE
 
 enum class ASCH_POLYLINE_LINESTYLE
 {
-    SOLID       = 0,
-    DASHED      = 1,
-    DOTTED      = 2,
+    SOLID = 0,
+    DASHED = 1,
+    DOTTED = 2,
     DASH_DOTTED = 3
 };
 
 
 enum class ASCH_SHEET_ENTRY_SIDE
 {
-    LEFT   = 0,
-    RIGHT  = 1,
-    TOP    = 2,
+    LEFT = 0,
+    RIGHT = 1,
+    TOP = 2,
     BOTTOM = 3
 };
 
@@ -544,10 +521,10 @@ struct ASCH_HARNESS_CONNECTOR : ASCH_OWNER_INTERFACE
     VECTOR2I m_location;
     VECTOR2I m_size;
 
-    int m_areaColor;
-    int m_color;
-    int m_lineWidth;
-    int m_primaryConnectionPosition;
+    int                   m_areaColor;
+    int                   m_color;
+    int                   m_lineWidth;
+    int                   m_primaryConnectionPosition;
     ASCH_SHEET_ENTRY_SIDE m_harnessConnectorSide;
 
     explicit ASCH_HARNESS_CONNECTOR( const std::map<wxString, wxString>& aProps );
@@ -565,7 +542,7 @@ struct ASCH_HARNESS_ENTRY : ASCH_OWNER_INTERFACE
 
     bool OwnerIndexAdditionalList; // what is that?
 
-    wxString Name;
+    wxString              Name;
     ASCH_SHEET_ENTRY_SIDE Side;
 
     explicit ASCH_HARNESS_ENTRY( const std::map<wxString, wxString>& aProps );
@@ -614,22 +591,22 @@ struct ASCH_SHEET_SYMBOL : ASCH_OWNER_INTERFACE
 enum class ASCH_PORT_IOTYPE
 {
     UNSPECIFIED = 0,
-    OUTPUT      = 1,
-    IO_INPUT    = 2,
-    BIDI        = 3,
+    OUTPUT = 1,
+    IO_INPUT = 2,
+    BIDI = 3,
 };
 
 
 enum class ASCH_PORT_STYLE
 {
     NONE_HORIZONTAL = 0,
-    LEFT            = 1,
-    RIGHT           = 2,
-    LEFT_RIGHT      = 3,
-    NONE_VERTICAL   = 4,
-    TOP             = 5,
-    BOTTOM          = 6,
-    TOP_BOTTOM      = 7
+    LEFT = 1,
+    RIGHT = 2,
+    LEFT_RIGHT = 3,
+    NONE_VERTICAL = 4,
+    TOP = 5,
+    BOTTOM = 6,
+    TOP_BOTTOM = 7
 };
 
 
@@ -655,17 +632,17 @@ enum class ASCH_POWER_PORT_STYLE
 {
     UNKNOWN = -1,
 
-    CIRCLE            = 0,
-    ARROW             = 1,
-    BAR               = 2,
-    WAVE              = 3,
-    POWER_GROUND      = 4,
-    SIGNAL_GROUND     = 5,
-    EARTH             = 6,
-    GOST_ARROW        = 7,
+    CIRCLE = 0,
+    ARROW = 1,
+    BAR = 2,
+    WAVE = 3,
+    POWER_GROUND = 4,
+    SIGNAL_GROUND = 5,
+    EARTH = 6,
+    GOST_ARROW = 7,
     GOST_POWER_GROUND = 8,
-    GOST_EARTH        = 9,
-    GOST_BAR          = 10
+    GOST_EARTH = 9,
+    GOST_BAR = 10
 };
 
 
@@ -724,7 +701,7 @@ struct ASCH_NET_LABEL : ASCH_OWNER_INTERFACE
     VECTOR2I location;
 
     ASCH_LABEL_JUSTIFICATION justification;
-    ASCH_RECORD_ORIENTATION orientation;
+    ASCH_RECORD_ORIENTATION  orientation;
 
     int fontId;
 
@@ -794,18 +771,18 @@ enum class ASCH_SHEET_SIZE
 {
     UNKNOWN = -1, // use A4
 
-    A4      = 0,  // 1150 × 760
-    A3      = 1,  // 1550 × 1110
-    A2      = 2,  // 2230 × 1570
-    A1      = 3,  // 3150 × 2230
-    A0      = 4,  // 4460 × 3150
-    A       = 5,  // 950 × 750
-    B       = 6,  // 1500 × 950
-    C       = 7,  // 2000 × 1500
-    D       = 8,  // 3200 × 2000
-    E       = 9,  // 4200 × 3200
-    LETTER  = 10, // 1100 × 850
-    LEGAL   = 11, // 1400 × 850
+    A4 = 0,       // 1150 × 760
+    A3 = 1,       // 1550 × 1110
+    A2 = 2,       // 2230 × 1570
+    A1 = 3,       // 3150 × 2230
+    A0 = 4,       // 4460 × 3150
+    A = 5,        // 950 × 750
+    B = 6,        // 1500 × 950
+    C = 7,        // 2000 × 1500
+    D = 8,        // 3200 × 2000
+    E = 9,        // 4200 × 3200
+    LETTER = 10,  // 1100 × 850
+    LEGAL = 11,   // 1400 × 850
     TABLOID = 12, // 1700 × 1100
     ORCAD_A = 13, // 990 × 790
     ORCAD_B = 14, // 1540 × 990
@@ -820,7 +797,7 @@ VECTOR2I ASchSheetGetSize( ASCH_SHEET_SIZE aSheetSize );
 enum class ASCH_SHEET_WORKSPACEORIENTATION
 {
     LANDSCAPE = 0,
-    PORTRAIT  = 1
+    PORTRAIT = 1
 };
 
 
@@ -896,7 +873,7 @@ struct ASCH_IMPLEMENTATION : ASCH_OWNER_INTERFACE
     wxString type;
     wxString libname;
     wxString description;
-    bool isCurrent;
+    bool     isCurrent;
 
     explicit ASCH_IMPLEMENTATION( const std::map<wxString, wxString>& aProps );
 };

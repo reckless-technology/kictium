@@ -81,9 +81,9 @@ bool SCH_ALIGN_TOOL::Init()
 }
 
 
-template< typename T >
-int SCH_ALIGN_TOOL::selectTarget( const std::vector<ITEM_BOX>& aItems,
-                                  const std::vector<ITEM_BOX>& aLocked, T aGetValue )
+template <typename T>
+int SCH_ALIGN_TOOL::selectTarget( const std::vector<ITEM_BOX>& aItems, const std::vector<ITEM_BOX>& aLocked,
+                                  T aGetValue )
 {
     VECTOR2I cursorPos = getViewControls()->GetCursorPosition();
 
@@ -108,9 +108,9 @@ int SCH_ALIGN_TOOL::selectTarget( const std::vector<ITEM_BOX>& aItems,
 }
 
 
-template< typename T >
-size_t SCH_ALIGN_TOOL::GetSelections( std::vector<ITEM_BOX>& aItemsToAlign,
-                                      std::vector<ITEM_BOX>& aLockedItems, T aCompare )
+template <typename T>
+size_t SCH_ALIGN_TOOL::GetSelections( std::vector<ITEM_BOX>& aItemsToAlign, std::vector<ITEM_BOX>& aLockedItems,
+                                      T aCompare )
 {
     SCH_SELECTION& selection = m_selectionTool->RequestSelection( SCH_COLLECTOR::MovableItems );
 
@@ -161,7 +161,7 @@ VECTOR2I SCH_ALIGN_TOOL::adjustDeltaForGrid( SCH_ITEM* aItem, const VECTOR2I& aD
     if( aDelta == VECTOR2I( 0, 0 ) )
         return aDelta;
 
-    EE_GRID_HELPER grid( m_toolMgr );
+    EE_GRID_HELPER    grid( m_toolMgr );
     GRID_HELPER_GRIDS gridType = grid.GetItemGrid( aItem );
 
     if( gridType != GRID_CONNECTABLE )
@@ -176,12 +176,12 @@ VECTOR2I SCH_ALIGN_TOOL::adjustDeltaForGrid( SCH_ITEM* aItem, const VECTOR2I& aD
 
 void SCH_ALIGN_TOOL::setTransitions()
 {
-    Go( &SCH_ALIGN_TOOL::AlignTop,      SCH_ACTIONS::alignTop.MakeEvent() );
-    Go( &SCH_ALIGN_TOOL::AlignBottom,   SCH_ACTIONS::alignBottom.MakeEvent() );
-    Go( &SCH_ALIGN_TOOL::AlignLeft,     SCH_ACTIONS::alignLeft.MakeEvent() );
-    Go( &SCH_ALIGN_TOOL::AlignRight,    SCH_ACTIONS::alignRight.MakeEvent() );
-    Go( &SCH_ALIGN_TOOL::AlignCenterX,  SCH_ACTIONS::alignCenterX.MakeEvent() );
-    Go( &SCH_ALIGN_TOOL::AlignCenterY,  SCH_ACTIONS::alignCenterY.MakeEvent() );
+    Go( &SCH_ALIGN_TOOL::AlignTop, SCH_ACTIONS::alignTop.MakeEvent() );
+    Go( &SCH_ALIGN_TOOL::AlignBottom, SCH_ACTIONS::alignBottom.MakeEvent() );
+    Go( &SCH_ALIGN_TOOL::AlignLeft, SCH_ACTIONS::alignLeft.MakeEvent() );
+    Go( &SCH_ALIGN_TOOL::AlignRight, SCH_ACTIONS::alignRight.MakeEvent() );
+    Go( &SCH_ALIGN_TOOL::AlignCenterX, SCH_ACTIONS::alignCenterX.MakeEvent() );
+    Go( &SCH_ALIGN_TOOL::AlignCenterY, SCH_ACTIONS::alignCenterY.MakeEvent() );
 }
 
 
@@ -191,10 +191,10 @@ int SCH_ALIGN_TOOL::AlignTop( const TOOL_EVENT& aEvent [[maybe_unused]] )
     std::vector<ITEM_BOX> lockedItems;
 
     if( !GetSelections( itemsToAlign, lockedItems,
-            []( const ITEM_BOX& lhs, const ITEM_BOX& rhs )
-            {
-                return lhs.second.GetTop() < rhs.second.GetTop();
-            } ) )
+                        []( const ITEM_BOX& lhs, const ITEM_BOX& rhs )
+                        {
+                            return lhs.second.GetTop() < rhs.second.GetTop();
+                        } ) )
     {
         return 0;
     }
@@ -202,10 +202,10 @@ int SCH_ALIGN_TOOL::AlignTop( const TOOL_EVENT& aEvent [[maybe_unused]] )
     SCH_COMMIT commit( m_toolMgr );
 
     int targetTop = selectTarget( itemsToAlign, lockedItems,
-            []( const ITEM_BOX& item )
-            {
-                return item.second.GetTop();
-            } );
+                                  []( const ITEM_BOX& item )
+                                  {
+                                      return item.second.GetTop();
+                                  } );
 
     for( const ITEM_BOX& item : itemsToAlign )
     {
@@ -226,10 +226,10 @@ int SCH_ALIGN_TOOL::AlignBottom( const TOOL_EVENT& aEvent [[maybe_unused]] )
     std::vector<ITEM_BOX> lockedItems;
 
     if( !GetSelections( itemsToAlign, lockedItems,
-            []( const ITEM_BOX& lhs, const ITEM_BOX& rhs )
-            {
-                return lhs.second.GetBottom() > rhs.second.GetBottom();
-            } ) )
+                        []( const ITEM_BOX& lhs, const ITEM_BOX& rhs )
+                        {
+                            return lhs.second.GetBottom() > rhs.second.GetBottom();
+                        } ) )
     {
         return 0;
     }
@@ -237,10 +237,10 @@ int SCH_ALIGN_TOOL::AlignBottom( const TOOL_EVENT& aEvent [[maybe_unused]] )
     SCH_COMMIT commit( m_toolMgr );
 
     int targetBottom = selectTarget( itemsToAlign, lockedItems,
-            []( const ITEM_BOX& item )
-            {
-                return item.second.GetBottom();
-            } );
+                                     []( const ITEM_BOX& item )
+                                     {
+                                         return item.second.GetBottom();
+                                     } );
 
     for( const ITEM_BOX& item : itemsToAlign )
     {
@@ -261,10 +261,10 @@ int SCH_ALIGN_TOOL::AlignLeft( const TOOL_EVENT& aEvent [[maybe_unused]] )
     std::vector<ITEM_BOX> lockedItems;
 
     if( !GetSelections( itemsToAlign, lockedItems,
-            []( const ITEM_BOX& lhs, const ITEM_BOX& rhs )
-            {
-                return lhs.second.GetLeft() < rhs.second.GetLeft();
-            } ) )
+                        []( const ITEM_BOX& lhs, const ITEM_BOX& rhs )
+                        {
+                            return lhs.second.GetLeft() < rhs.second.GetLeft();
+                        } ) )
     {
         return 0;
     }
@@ -272,10 +272,10 @@ int SCH_ALIGN_TOOL::AlignLeft( const TOOL_EVENT& aEvent [[maybe_unused]] )
     SCH_COMMIT commit( m_toolMgr );
 
     int targetLeft = selectTarget( itemsToAlign, lockedItems,
-            []( const ITEM_BOX& item )
-            {
-                return item.second.GetLeft();
-            } );
+                                   []( const ITEM_BOX& item )
+                                   {
+                                       return item.second.GetLeft();
+                                   } );
 
     for( const ITEM_BOX& item : itemsToAlign )
     {
@@ -296,10 +296,10 @@ int SCH_ALIGN_TOOL::AlignRight( const TOOL_EVENT& aEvent [[maybe_unused]] )
     std::vector<ITEM_BOX> lockedItems;
 
     if( !GetSelections( itemsToAlign, lockedItems,
-            []( const ITEM_BOX& lhs, const ITEM_BOX& rhs )
-            {
-                return lhs.second.GetRight() > rhs.second.GetRight();
-            } ) )
+                        []( const ITEM_BOX& lhs, const ITEM_BOX& rhs )
+                        {
+                            return lhs.second.GetRight() > rhs.second.GetRight();
+                        } ) )
     {
         return 0;
     }
@@ -307,10 +307,10 @@ int SCH_ALIGN_TOOL::AlignRight( const TOOL_EVENT& aEvent [[maybe_unused]] )
     SCH_COMMIT commit( m_toolMgr );
 
     int targetRight = selectTarget( itemsToAlign, lockedItems,
-            []( const ITEM_BOX& item )
-            {
-                return item.second.GetRight();
-            } );
+                                    []( const ITEM_BOX& item )
+                                    {
+                                        return item.second.GetRight();
+                                    } );
 
     for( const ITEM_BOX& item : itemsToAlign )
     {
@@ -331,10 +331,10 @@ int SCH_ALIGN_TOOL::AlignCenterX( const TOOL_EVENT& aEvent [[maybe_unused]] )
     std::vector<ITEM_BOX> lockedItems;
 
     if( !GetSelections( itemsToAlign, lockedItems,
-            []( const ITEM_BOX& lhs, const ITEM_BOX& rhs )
-            {
-                return lhs.second.Centre().x < rhs.second.Centre().x;
-            } ) )
+                        []( const ITEM_BOX& lhs, const ITEM_BOX& rhs )
+                        {
+                            return lhs.second.Centre().x < rhs.second.Centre().x;
+                        } ) )
     {
         return 0;
     }
@@ -342,10 +342,10 @@ int SCH_ALIGN_TOOL::AlignCenterX( const TOOL_EVENT& aEvent [[maybe_unused]] )
     SCH_COMMIT commit( m_toolMgr );
 
     int targetX = selectTarget( itemsToAlign, lockedItems,
-            []( const ITEM_BOX& item )
-            {
-                return item.second.Centre().x;
-            } );
+                                []( const ITEM_BOX& item )
+                                {
+                                    return item.second.Centre().x;
+                                } );
 
     for( const ITEM_BOX& item : itemsToAlign )
     {
@@ -366,10 +366,10 @@ int SCH_ALIGN_TOOL::AlignCenterY( const TOOL_EVENT& aEvent [[maybe_unused]] )
     std::vector<ITEM_BOX> lockedItems;
 
     if( !GetSelections( itemsToAlign, lockedItems,
-            []( const ITEM_BOX& lhs, const ITEM_BOX& rhs )
-            {
-                return lhs.second.Centre().y < rhs.second.Centre().y;
-            } ) )
+                        []( const ITEM_BOX& lhs, const ITEM_BOX& rhs )
+                        {
+                            return lhs.second.Centre().y < rhs.second.Centre().y;
+                        } ) )
     {
         return 0;
     }
@@ -377,10 +377,10 @@ int SCH_ALIGN_TOOL::AlignCenterY( const TOOL_EVENT& aEvent [[maybe_unused]] )
     SCH_COMMIT commit( m_toolMgr );
 
     int targetY = selectTarget( itemsToAlign, lockedItems,
-            []( const ITEM_BOX& item )
-            {
-                return item.second.Centre().y;
-            } );
+                                []( const ITEM_BOX& item )
+                                {
+                                    return item.second.Centre().y;
+                                } );
 
     for( const ITEM_BOX& item : itemsToAlign )
     {

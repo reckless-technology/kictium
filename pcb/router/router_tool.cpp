@@ -170,10 +170,7 @@ public:
         wxUpdateUIEvent::SetUpdateInterval( aNewInterval );
     }
 
-    ~UI_UPDATE_INTERVAL_GUARD()
-    {
-        wxUpdateUIEvent::SetUpdateInterval( m_saved );
-    }
+    ~UI_UPDATE_INTERVAL_GUARD() { wxUpdateUIEvent::SetUpdateInterval( m_saved ); }
 
 private:
     long m_saved;
@@ -207,7 +204,7 @@ enum VIA_ACTION_FLAGS
 // specialized, but we don't translate on initialization and instead do it in the getters.
 
 #undef _
-#define _(s) s
+#define _( s ) s
 
 // Pass all the parameters as int to allow combining flags
 static const TOOL_ACTION
@@ -394,7 +391,7 @@ static const TOOL_ACTION
                                            .Tooltip( _( "Switch to arc 90° corner when routing tracks." ) ) );
 
 #undef _
-#define _(s) wxGetTranslation((s))
+#define _( s ) wxGetTranslation( ( s ) )
 
 
 ROUTER_TOOL::ROUTER_TOOL() :
@@ -464,8 +461,7 @@ protected:
 
         Append( ID_POPUP_PCB_SELECT_AUTO_WIDTH, _( "Use Starting Track Width" ),
                 _( "Route using the width of the starting track." ), wxITEM_CHECK );
-        Check( ID_POPUP_PCB_SELECT_AUTO_WIDTH,
-               bds.m_UseConnectedTrackWidth && !bds.UseCustomTrackViaSize() );
+        Check( ID_POPUP_PCB_SELECT_AUTO_WIDTH, bds.m_UseConnectedTrackWidth && !bds.UseCustomTrackViaSize() );
 
         Append( ID_POPUP_PCB_SELECT_USE_NETCLASS_VALUES, _( "Use Net Class Values" ),
                 _( "Use track and via sizes from the net class" ), wxITEM_CHECK );
@@ -508,14 +504,12 @@ protected:
             {
                 if( via.m_Drill > 0 )
                 {
-                    msg.Printf( _("Via %s, hole %s" ),
-                                m_frame.MessageTextFromValue( via.m_Diameter ),
+                    msg.Printf( _( "Via %s, hole %s" ), m_frame.MessageTextFromValue( via.m_Diameter ),
                                 m_frame.MessageTextFromValue( via.m_Drill ) );
                 }
                 else
                 {
-                    msg.Printf( _( "Via %s" ),
-                                m_frame.MessageTextFromValue( via.m_Diameter ) );
+                    msg.Printf( _( "Via %s" ), m_frame.MessageTextFromValue( via.m_Diameter ) );
                 }
             }
 
@@ -585,10 +579,7 @@ public:
     }
 
 protected:
-    ACTION_MENU* create() const override
-    {
-        return new DIFF_PAIR_MENU( m_frame );
-    }
+    ACTION_MENU* create() const override { return new DIFF_PAIR_MENU( m_frame ); }
 
     void update() override
     {
@@ -619,13 +610,11 @@ protected:
             {
                 if( diffPair.m_ViaGap <= 0 )
                 {
-                    msg.Printf( _( "Width %s" ),
-                                m_frame.MessageTextFromValue( diffPair.m_Width ) );
+                    msg.Printf( _( "Width %s" ), m_frame.MessageTextFromValue( diffPair.m_Width ) );
                 }
                 else
                 {
-                    msg.Printf( _( "Width %s, via gap %s" ),
-                                m_frame.MessageTextFromValue( diffPair.m_Width ),
+                    msg.Printf( _( "Width %s, via gap %s" ), m_frame.MessageTextFromValue( diffPair.m_Width ),
                                 m_frame.MessageTextFromValue( diffPair.m_ViaGap ) );
                 }
             }
@@ -633,14 +622,12 @@ protected:
             {
                 if( diffPair.m_ViaGap <= 0 )
                 {
-                    msg.Printf( _( "Width %s, gap %s" ),
-                                m_frame.MessageTextFromValue( diffPair.m_Width ),
+                    msg.Printf( _( "Width %s, gap %s" ), m_frame.MessageTextFromValue( diffPair.m_Width ),
                                 m_frame.MessageTextFromValue( diffPair.m_Gap ) );
                 }
                 else
                 {
-                    msg.Printf( _( "Width %s, gap %s, via gap %s" ),
-                                m_frame.MessageTextFromValue( diffPair.m_Width ),
+                    msg.Printf( _( "Width %s, gap %s, via gap %s" ), m_frame.MessageTextFromValue( diffPair.m_Width ),
                                 m_frame.MessageTextFromValue( diffPair.m_Gap ),
                                 m_frame.MessageTextFromValue( diffPair.m_ViaGap ) );
                 }
@@ -712,62 +699,57 @@ bool ROUTER_TOOL::Init()
 
     ACTION_MANAGER* mgr = frame->GetToolManager()->GetActionManager();
 
-    auto haveHighlight =
-            [this]( const SELECTION& sel [[maybe_unused]] )
-            {
-                KIGFX::RENDER_SETTINGS* cfg = m_toolMgr->GetView()->GetPainter()->GetSettings();
+    auto haveHighlight = [this]( const SELECTION& sel [[maybe_unused]] )
+    {
+        KIGFX::RENDER_SETTINGS* cfg = m_toolMgr->GetView()->GetPainter()->GetSettings();
 
-                return !cfg->GetHighlightNetCodes().empty();
-            };
+        return !cfg->GetHighlightNetCodes().empty();
+    };
 
-    auto notRoutingCond =
-            [this]( const SELECTION& )
-            {
-                return !m_router->RoutingInProgress();
-            };
+    auto notRoutingCond = [this]( const SELECTION& )
+    {
+        return !m_router->RoutingInProgress();
+    };
 
-    auto spreadingTracksCond =
-            [this]( const SELECTION& )
-            {
-                return m_router->Mode() == PNS::PNS_MODE_SPREAD_TRACKS;
-            };
+    auto spreadingTracksCond = [this]( const SELECTION& )
+    {
+        return m_router->Mode() == PNS::PNS_MODE_SPREAD_TRACKS;
+    };
 
-    auto inRouteSelected =
-            [this]( const SELECTION& )
-            {
-                return m_inRouteSelected;
-            };
+    auto inRouteSelected = [this]( const SELECTION& )
+    {
+        return m_inRouteSelected;
+    };
 
-    auto hasOtherEnd =
-            [this]( const SELECTION& )
-            {
-                std::vector<PNS::NET_HANDLE> currentNets = m_router->GetCurrentNets();
+    auto hasOtherEnd = [this]( const SELECTION& )
+    {
+        std::vector<PNS::NET_HANDLE> currentNets = m_router->GetCurrentNets();
 
-                if( currentNets.empty() || currentNets[0] == nullptr )
-                    return false;
+        if( currentNets.empty() || currentNets[0] == nullptr )
+            return false;
 
-                // Need to have something unconnected to finish to
-                NETINFO_ITEM* netInfo = static_cast<NETINFO_ITEM*>( currentNets[0] );
-                int           currentNet = netInfo->GetNetCode();
-                BOARD*        board = getEditFrame<PCB_EDIT_FRAME>()->GetBoard();
-                RN_NET*       ratsnest = board->GetConnectivity()->GetRatsnestForNet( currentNet );
+        // Need to have something unconnected to finish to
+        NETINFO_ITEM* netInfo = static_cast<NETINFO_ITEM*>( currentNets[0] );
+        int           currentNet = netInfo->GetNetCode();
+        BOARD*        board = getEditFrame<PCB_EDIT_FRAME>()->GetBoard();
+        RN_NET*       ratsnest = board->GetConnectivity()->GetRatsnestForNet( currentNet );
 
-                return ratsnest && !ratsnest->GetEdges().empty();
-            };
+        return ratsnest && !ratsnest->GetEdges().empty();
+    };
 
-    menu.AddItem( ACTIONS::cancelInteractive,         SELECTION_CONDITIONS::ShowAlways, 1 );
-    menu.AddItem( PCB_ACTIONS::cancelCurrentItem,     inRouteSelected, 1 );
+    menu.AddItem( ACTIONS::cancelInteractive, SELECTION_CONDITIONS::ShowAlways, 1 );
+    menu.AddItem( PCB_ACTIONS::cancelCurrentItem, inRouteSelected, 1 );
     menu.AddSeparator( 1 );
 
-    menu.AddItem( PCB_ACTIONS::clearHighlight,        haveHighlight, 2 );
-    menu.AddSeparator(                                haveHighlight, 2 );
+    menu.AddItem( PCB_ACTIONS::clearHighlight, haveHighlight, 2 );
+    menu.AddSeparator( haveHighlight, 2 );
 
-    menu.AddItem( PCB_ACTIONS::routeSingleTrack,      notRoutingCond );
-    menu.AddItem( PCB_ACTIONS::routeDiffPair,         notRoutingCond );
-    menu.AddItem( ACTIONS::finishInteractive,         SELECTION_CONDITIONS::ShowAlways );
+    menu.AddItem( PCB_ACTIONS::routeSingleTrack, notRoutingCond );
+    menu.AddItem( PCB_ACTIONS::routeDiffPair, notRoutingCond );
+    menu.AddItem( ACTIONS::finishInteractive, SELECTION_CONDITIONS::ShowAlways );
     menu.AddItem( PCB_ACTIONS::routerUndoLastSegment, SELECTION_CONDITIONS::ShowAlways );
     menu.AddItem( PCB_ACTIONS::routerContinueFromEnd, hasOtherEnd );
-    menu.AddItem( PCB_ACTIONS::routerAttemptFinish,   hasOtherEnd );
+    menu.AddItem( PCB_ACTIONS::routerAttemptFinish, hasOtherEnd );
 
     auto routingCond = [this]( const SELECTION& )
     {
@@ -789,24 +771,22 @@ bool ROUTER_TOOL::Init()
                                                                          {
                                                                              return m_router->IsSubnetSwappingEnabled();
                                                                          } ) );
-    menu.AddItem( PCB_ACTIONS::routerAutorouteSelected, notRoutingCond
-                                                            && SELECTION_CONDITIONS::NotEmpty );
-    menu.AddItem( PCB_ACTIONS::routerOptimizeSelected, notRoutingCond
-                                                            && SELECTION_CONDITIONS::NotEmpty );
-    menu.AddItem( PCB_ACTIONS::breakTrack,            notRoutingCond );
+    menu.AddItem( PCB_ACTIONS::routerAutorouteSelected, notRoutingCond && SELECTION_CONDITIONS::NotEmpty );
+    menu.AddItem( PCB_ACTIONS::routerOptimizeSelected, notRoutingCond && SELECTION_CONDITIONS::NotEmpty );
+    menu.AddItem( PCB_ACTIONS::breakTrack, notRoutingCond );
 
-    menu.AddItem( PCB_ACTIONS::drag45Degree,          notRoutingCond );
-    menu.AddItem( PCB_ACTIONS::dragFreeAngle,         notRoutingCond );
+    menu.AddItem( PCB_ACTIONS::drag45Degree, notRoutingCond );
+    menu.AddItem( PCB_ACTIONS::dragFreeAngle, notRoutingCond );
 
-    menu.AddItem( ACT_PlaceThroughVia,                SELECTION_CONDITIONS::ShowAlways );
+    menu.AddItem( ACT_PlaceThroughVia, SELECTION_CONDITIONS::ShowAlways );
     menu.AddItem( ACT_PlaceThroughViaStayOnLayer, SELECTION_CONDITIONS::ShowAlways );
-    menu.AddItem( ACT_PlaceBlindVia,                  SELECTION_CONDITIONS::ShowAlways );
-    menu.AddItem( ACT_PlaceMicroVia,                  SELECTION_CONDITIONS::ShowAlways );
+    menu.AddItem( ACT_PlaceBlindVia, SELECTION_CONDITIONS::ShowAlways );
+    menu.AddItem( ACT_PlaceMicroVia, SELECTION_CONDITIONS::ShowAlways );
     menu.AddItem( ACT_PlaceViaStack, SELECTION_CONDITIONS::ShowAlways );
-    menu.AddItem( ACT_SelLayerAndPlaceThroughVia,     SELECTION_CONDITIONS::ShowAlways );
-    menu.AddItem( ACT_SelLayerAndPlaceBlindVia,       SELECTION_CONDITIONS::ShowAlways );
-    menu.AddItem( ACT_SelLayerAndPlaceMicroVia,       SELECTION_CONDITIONS::ShowAlways );
-    menu.AddItem( ACT_SwitchPosture,                  SELECTION_CONDITIONS::ShowAlways );
+    menu.AddItem( ACT_SelLayerAndPlaceThroughVia, SELECTION_CONDITIONS::ShowAlways );
+    menu.AddItem( ACT_SelLayerAndPlaceBlindVia, SELECTION_CONDITIONS::ShowAlways );
+    menu.AddItem( ACT_SelLayerAndPlaceMicroVia, SELECTION_CONDITIONS::ShowAlways );
+    menu.AddItem( ACT_SwitchPosture, SELECTION_CONDITIONS::ShowAlways );
 
     // Add submenu for track corner mode handling
     CONDITIONAL_MENU* submenuCornerMode = new CONDITIONAL_MENU( this );
@@ -823,35 +803,31 @@ bool ROUTER_TOOL::Init()
     menu.AddMenu( submenuCornerMode );
 
     // Manage check/uncheck marks in this submenu items
-    auto cornerMode45Cond =
-        [this]( const SELECTION& )
-        {
-            return m_router->Settings().GetCornerMode() == DIRECTION_45::CORNER_MODE::MITERED_45;
-        };
+    auto cornerMode45Cond = [this]( const SELECTION& )
+    {
+        return m_router->Settings().GetCornerMode() == DIRECTION_45::CORNER_MODE::MITERED_45;
+    };
 
-    auto cornerMode90Cond =
-        [this]( const SELECTION& )
-        {
-            return m_router->Settings().GetCornerMode() == DIRECTION_45::CORNER_MODE::MITERED_90;
-        };
+    auto cornerMode90Cond = [this]( const SELECTION& )
+    {
+        return m_router->Settings().GetCornerMode() == DIRECTION_45::CORNER_MODE::MITERED_90;
+    };
 
-    auto cornerModeArc45Cond =
-        [this]( const SELECTION& )
-        {
-            return m_router->Settings().GetCornerMode() == DIRECTION_45::CORNER_MODE::ROUNDED_45;
-        };
+    auto cornerModeArc45Cond = [this]( const SELECTION& )
+    {
+        return m_router->Settings().GetCornerMode() == DIRECTION_45::CORNER_MODE::ROUNDED_45;
+    };
 
-    auto cornerModeArc90Cond =
-        [this]( const SELECTION& )
-        {
-            return m_router->Settings().GetCornerMode() == DIRECTION_45::CORNER_MODE::ROUNDED_90;
-        };
+    auto cornerModeArc90Cond = [this]( const SELECTION& )
+    {
+        return m_router->Settings().GetCornerMode() == DIRECTION_45::CORNER_MODE::ROUNDED_90;
+    };
 
-#define CHECK( x )  ACTION_CONDITIONS().Check( x )
-    mgr->SetConditions( ACT_SwitchCornerMode45,       CHECK( cornerMode45Cond ) );
-    mgr->SetConditions( ACT_SwitchCornerMode90,       CHECK( cornerMode90Cond ) );
-    mgr->SetConditions( ACT_SwitchCornerModeArc45,    CHECK( cornerModeArc45Cond ) );
-    mgr->SetConditions( ACT_SwitchCornerModeArc90,    CHECK( cornerModeArc90Cond ) );
+#define CHECK( x ) ACTION_CONDITIONS().Check( x )
+    mgr->SetConditions( ACT_SwitchCornerMode45, CHECK( cornerMode45Cond ) );
+    mgr->SetConditions( ACT_SwitchCornerMode90, CHECK( cornerMode90Cond ) );
+    mgr->SetConditions( ACT_SwitchCornerModeArc45, CHECK( cornerModeArc45Cond ) );
+    mgr->SetConditions( ACT_SwitchCornerModeArc90, CHECK( cornerModeArc90Cond ) );
 
     // Claim the spreading keys in spread mode only, or E never reaches PCB_ACTIONS::properties
     // and the track and via size dialog stops opening while routing.
@@ -861,22 +837,21 @@ bool ROUTER_TOOL::Init()
     mgr->SetConditions( ACT_IncreaseSpreadingDistance, spreading );
     mgr->SetConditions( ACT_DecreaseSpreadingDistance, spreading );
 
-    auto diffPairCond =
-        [this]( const SELECTION& )
-        {
-            return m_router->Mode() == PNS::PNS_MODE_ROUTE_DIFF_PAIR;
-        };
+    auto diffPairCond = [this]( const SELECTION& )
+    {
+        return m_router->Mode() == PNS::PNS_MODE_ROUTE_DIFF_PAIR;
+    };
 
     menu.AddSeparator();
 
-    menu.AddMenu( m_trackViaMenu.get(),               SELECTION_CONDITIONS::ShowAlways );
-    menu.AddMenu( m_diffPairMenu.get(),               diffPairCond );
-    
-    menu.AddItem( ACT_IncreaseSpreadingDistance,      spreadingTracksCond );
-    menu.AddItem( ACT_DecreaseSpreadingDistance,      spreadingTracksCond );
-    menu.AddItem( ACT_SpreadTracksSetDistance,        spreadingTracksCond );
+    menu.AddMenu( m_trackViaMenu.get(), SELECTION_CONDITIONS::ShowAlways );
+    menu.AddMenu( m_diffPairMenu.get(), diffPairCond );
 
-    menu.AddItem( PCB_ACTIONS::routerSettingsDialog,  SELECTION_CONDITIONS::ShowAlways );
+    menu.AddItem( ACT_IncreaseSpreadingDistance, spreadingTracksCond );
+    menu.AddItem( ACT_DecreaseSpreadingDistance, spreadingTracksCond );
+    menu.AddItem( ACT_SpreadTracksSetDistance, spreadingTracksCond );
+
+    menu.AddItem( PCB_ACTIONS::routerSettingsDialog, SELECTION_CONDITIONS::ShowAlways );
 
     menu.AddSeparator();
 
@@ -897,16 +872,15 @@ void ROUTER_TOOL::Reset( RESET_REASON aReason )
 
 void ROUTER_TOOL::saveRouterDebugLog()
 {
-    wxString testCaseDir = ADVANCED_CFG::GetCfg().m_RouterTestCaseDirectory;
-    wxString logPath;
-    static size_t   lastLoggerSize = 0;
-    static wxString mruPath;
+    wxString              testCaseDir = ADVANCED_CFG::GetCfg().m_RouterTestCaseDirectory;
+    wxString              logPath;
+    static size_t         lastLoggerSize = 0;
+    static wxString       mruPath;
     PNS::LOGGER::LOG_DATA logData;
 
     auto logger = m_router->Logger();
 
-    if( !logger || logger->GetEvents().size() == 0
-        || logger->GetEvents().size() == lastLoggerSize )
+    if( !logger || logger->GetEvents().size() == 0 || logger->GetEvents().size() == lastLoggerSize )
     {
         return;
     }
@@ -914,7 +888,7 @@ void ROUTER_TOOL::saveRouterDebugLog()
     if( !testCaseDir.IsEmpty() )
     {
         DIALOG_ROUTER_SAVE_TEST_CASE saveDlg( frame(), testCaseDir );
-        bool doExit = false;
+        bool                         doExit = false;
 
         if( saveDlg.ShowModal() == wxID_OK )
         {
@@ -924,14 +898,15 @@ void ROUTER_TOOL::saveRouterDebugLog()
 
             if( path.DirExists() )
             {
-                doExit = !IsOK( frame(), wxString::Format( _("Test case in directory %s already exists. Overwrite?"), path.GetFullPath() ) );
+                doExit = !IsOK( frame(), wxString::Format( _( "Test case in directory %s already exists. Overwrite?" ),
+                                                           path.GetFullPath() ) );
             }
             else
             {
                 path.Mkdir( wxS_DIR_DEFAULT, wxPATH_MKDIR_FULL );
             }
 
-            path.SetName( wxT("pns") );
+            path.SetName( wxT( "pns" ) );
             logPath = path.GetFullPath();
         }
         else
@@ -947,22 +922,21 @@ void ROUTER_TOOL::saveRouterDebugLog()
     }
     else
     {
-        if ( mruPath.IsEmpty() )
+        if( mruPath.IsEmpty() )
         {
             mruPath = PATHS::MadeIfMissing( PATHS::GetDefaultUserProjectsPath() );
         }
 
-    wxFileDialog dlg( frame(), _( "Save router log" ), mruPath, "pns.log",
-                      "PNS log files" + AddFileExtListToFilter( { "log" } ),
-                      wxFD_OVERWRITE_PROMPT | wxFD_SAVE );
+        wxFileDialog dlg( frame(), _( "Save router log" ), mruPath, "pns.log",
+                          "PNS log files" + AddFileExtListToFilter( { "log" } ), wxFD_OVERWRITE_PROMPT | wxFD_SAVE );
 
-    KIPLATFORM::UI::AllowNetworkFileSystems( &dlg );
+        KIPLATFORM::UI::AllowNetworkFileSystems( &dlg );
 
-    if( dlg.ShowModal() != wxID_OK )
-    {
-        lastLoggerSize = logger->GetEvents().size(); // prevent re-entry
-        return;
-    }
+        if( dlg.ShowModal() != wxID_OK )
+        {
+            lastLoggerSize = logger->GetEvents().size(); // prevent re-entry
+            return;
+        }
 
         logPath = dlg.GetPath();
     }
@@ -994,7 +968,7 @@ void ROUTER_TOOL::saveRouterDebugLog()
     // Export as *.kicad_pcb format, using a strategy which is specifically chosen
     // as an example on how it could also be used to send it to the system clipboard.
 
-    PCB_IO_KICAD_SEXPR  pcb_io;
+    PCB_IO_KICAD_SEXPR pcb_io;
 
     pcb_io.SaveBoard( fname_dump.GetAbsolutePath(), *m_iface->GetBoard(), nullptr );
 
@@ -1044,8 +1018,7 @@ void ROUTER_TOOL::saveRouterDebugLog()
 
     if( !log_f )
     {
-        DisplayError( frame(), wxString::Format( _( "Unable to write '%s'." ),
-                                                 fname_log.GetAbsolutePath() ) );
+        DisplayError( frame(), wxString::Format( _( "Unable to write '%s'." ), fname_log.GetAbsolutePath() ) );
         return;
     }
 
@@ -1078,8 +1051,7 @@ void ROUTER_TOOL::handleCommonEvents( TOOL_EVENT& aEvent )
         aEvent.SetPassEvent( false );
         break;
 
-    default:
-        break;
+    default: break;
     }
 }
 
@@ -1134,7 +1106,7 @@ int ROUTER_TOOL::handlePnSCornerModeChange( const TOOL_EVENT& aEvent )
     {
         UpdateMessagePanel();
         updateEndItem( aEvent );
-        m_router->Move( m_endSnapPoint, m_endItem );        // refresh
+        m_router->Move( m_endSnapPoint, m_endItem ); // refresh
     }
 
     return 0;
@@ -1147,7 +1119,7 @@ PCB_LAYER_ID ROUTER_TOOL::getStartLayer( const PNS::ITEM* aItem [[maybe_unused]]
 
     if( m_startItem )
     {
-        int startLayer = m_iface->GetPNSLayerFromBoardLayer( tl );
+        int                    startLayer = m_iface->GetPNSLayerFromBoardLayer( tl );
         const PNS_LAYER_RANGE& ls = m_startItem->Layers();
 
         if( ls.Overlaps( startLayer ) )
@@ -1186,8 +1158,8 @@ void ROUTER_TOOL::updateSizesAfterRouterEvent( int aTargetLayer, const VECTOR2I&
 {
     std::vector<PNS::NET_HANDLE> nets = m_router->GetCurrentNets();
 
-    PNS::SIZES_SETTINGS          sizes     = m_router->Sizes();
-    BOARD_DESIGN_SETTINGS&       bds       = board()->GetDesignSettings();
+    PNS::SIZES_SETTINGS          sizes = m_router->Sizes();
+    BOARD_DESIGN_SETTINGS&       bds = board()->GetDesignSettings();
     std::shared_ptr<DRC_ENGINE>& drcEngine = bds.m_DRCEngine;
     DRC_CONSTRAINT               constraint;
     PCB_LAYER_ID                 targetLayer = m_iface->GetBoardLayerFromPNSLayer( aTargetLayer );
@@ -1195,7 +1167,7 @@ void ROUTER_TOOL::updateSizesAfterRouterEvent( int aTargetLayer, const VECTOR2I&
     PCB_TRACK dummyTrack( board() );
     dummyTrack.SetFlags( ROUTER_TRANSIENT );
     dummyTrack.SetLayer( targetLayer );
-    dummyTrack.SetNet( nets.empty() ? nullptr: static_cast<NETINFO_ITEM*>( nets[0] ) );
+    dummyTrack.SetNet( nets.empty() ? nullptr : static_cast<NETINFO_ITEM*>( nets[0] ) );
     dummyTrack.SetStart( aPos );
     dummyTrack.SetEnd( dummyTrack.GetStart() );
 
@@ -1223,10 +1195,8 @@ void ROUTER_TOOL::updateSizesAfterRouterEvent( int aTargetLayer, const VECTOR2I&
             // Only change the size if we're explicitly using the net class, or we're out of range
             // for our new constraints. Otherwise, just leave the track width alone so we don't
             // change for no reason.
-            if( bds.UseNetClassTrack()
-                    || ( width < bds.m_TrackMinWidth )
-                    || ( width < constraint.m_Value.Min() )
-                    || ( width > constraint.m_Value.Max() ) )
+            if( bds.UseNetClassTrack() || ( width < bds.m_TrackMinWidth ) || ( width < constraint.m_Value.Min() )
+                || ( width > constraint.m_Value.Max() ) )
             {
                 sizes.SetTrackWidth( std::max( bds.m_TrackMinWidth, constraint.m_Value.PinnedOpt() ) );
             }
@@ -1253,10 +1223,9 @@ void ROUTER_TOOL::updateSizesAfterRouterEvent( int aTargetLayer, const VECTOR2I&
 
         if( !constraint.IsNull() )
         {
-            if( bds.UseNetClassDiffPair()
-                    || ( sizes.DiffPairWidth() < bds.m_TrackMinWidth )
-                    || ( sizes.DiffPairWidth() < constraint.m_Value.Min() )
-                    || ( sizes.DiffPairWidth() > constraint.m_Value.Max() ) )
+            if( bds.UseNetClassDiffPair() || ( sizes.DiffPairWidth() < bds.m_TrackMinWidth )
+                || ( sizes.DiffPairWidth() < constraint.m_Value.Min() )
+                || ( sizes.DiffPairWidth() > constraint.m_Value.Max() ) )
             {
                 sizes.SetDiffPairWidth( std::max( bds.m_TrackMinWidth, constraint.m_Value.PinnedOpt() ) );
             }
@@ -1271,10 +1240,9 @@ void ROUTER_TOOL::updateSizesAfterRouterEvent( int aTargetLayer, const VECTOR2I&
 
         if( !constraint.IsNull() )
         {
-            if( bds.UseNetClassDiffPair()
-                    || ( sizes.DiffPairGap() < bds.m_MinClearance )
-                    || ( sizes.DiffPairGap() < constraint.m_Value.Min() )
-                    || ( sizes.DiffPairGap() > constraint.m_Value.Max() ) )
+            if( bds.UseNetClassDiffPair() || ( sizes.DiffPairGap() < bds.m_MinClearance )
+                || ( sizes.DiffPairGap() < constraint.m_Value.Min() )
+                || ( sizes.DiffPairGap() > constraint.m_Value.Max() ) )
             {
                 sizes.SetDiffPairGap( std::max( bds.m_MinClearance, constraint.m_Value.PinnedOpt() ) );
             }
@@ -1294,17 +1262,11 @@ static VIATYPE getViaTypeFromFlags( int aFlags )
 {
     switch( aFlags & VIA_ACTION_FLAGS::VIA_MASK )
     {
-    case VIA_ACTION_FLAGS::VIA:
-        return VIATYPE::THROUGH;
-    case VIA_ACTION_FLAGS::BLIND_VIA:
-        return VIATYPE::BLIND;
-    case VIA_ACTION_FLAGS::BURIED_VIA:
-        return VIATYPE::BURIED;
-    case VIA_ACTION_FLAGS::MICROVIA:
-        return VIATYPE::MICROVIA;
-    default:
-        wxASSERT_MSG( false, wxT( "Unhandled via type" ) );
-        return VIATYPE::THROUGH;
+    case VIA_ACTION_FLAGS::VIA: return VIATYPE::THROUGH;
+    case VIA_ACTION_FLAGS::BLIND_VIA: return VIATYPE::BLIND;
+    case VIA_ACTION_FLAGS::BURIED_VIA: return VIATYPE::BURIED;
+    case VIA_ACTION_FLAGS::MICROVIA: return VIATYPE::MICROVIA;
+    default: wxASSERT_MSG( false, wxT( "Unhandled via type" ) ); return VIATYPE::THROUGH;
     }
 }
 
@@ -1547,13 +1509,13 @@ int ROUTER_TOOL::handleLayerSwitch( const TOOL_EVENT& aEvent, bool aForceVia )
     m_iface->SetBoard( board() );
 
     // First see if this is one of the switch layer commands
-    BOARD*       brd           = board();
-    LSET         enabledLayers = LSET::AllCuMask( brd->GetDesignSettings().GetCopperLayerCount() );
-    LSEQ         layers        = enabledLayers.UIOrder();
+    BOARD* brd = board();
+    LSET   enabledLayers = LSET::AllCuMask( brd->GetDesignSettings().GetCopperLayerCount() );
+    LSEQ   layers = enabledLayers.UIOrder();
 
     // These layers are in Board Layer UI order not PNS layer order
     PCB_LAYER_ID currentLayer = m_iface->GetBoardLayerFromPNSLayer( m_router->GetCurrentLayer() );
-    PCB_LAYER_ID targetLayer  = UNDEFINED_LAYER;
+    PCB_LAYER_ID targetLayer = UNDEFINED_LAYER;
 
     if( aEvent.IsAction( &PCB_ACTIONS::layerNext ) )
     {
@@ -1655,14 +1617,14 @@ int ROUTER_TOOL::handleLayerSwitch( const TOOL_EVENT& aEvent, bool aForceVia )
         {
             updateEndItem( aEvent );
             updateSizesAfterRouterEvent( m_iface->GetPNSLayerFromBoardLayer( targetLayer ), m_endSnapPoint );
-            m_router->Move( m_endSnapPoint, m_endItem );        // refresh
+            m_router->Move( m_endSnapPoint, m_endItem ); // refresh
             return 0;
         }
     }
 
     BOARD_DESIGN_SETTINGS& bds = board()->GetDesignSettings();
 
-    PCB_LAYER_ID pairTop    = frame()->GetScreen()->m_Route_Layer_TOP;
+    PCB_LAYER_ID pairTop = frame()->GetScreen()->m_Route_Layer_TOP;
     PCB_LAYER_ID pairBottom = frame()->GetScreen()->m_Route_Layer_BOTTOM;
 
     PNS::SIZES_SETTINGS sizes = m_router->Sizes();
@@ -1675,7 +1637,7 @@ int ROUTER_TOOL::handleLayerSwitch( const TOOL_EVENT& aEvent, bool aForceVia )
     if( targetLayer == UNDEFINED_LAYER )
     {
         const int actViaFlags = aEvent.Parameter<int>();
-        selectLayer           = actViaFlags & VIA_ACTION_FLAGS::SELECT_LAYER;
+        selectLayer = actViaFlags & VIA_ACTION_FLAGS::SELECT_LAYER;
 
         viaType = getViaTypeFromFlags( actViaFlags );
         staysOnLayer = ( actViaFlags & VIA_ACTION_FLAGS::STAY_ON_LAYER ) && viaType == VIATYPE::THROUGH;
@@ -1698,13 +1660,13 @@ int ROUTER_TOOL::handleLayerSwitch( const TOOL_EVENT& aEvent, bool aForceVia )
             if( viaType != VIATYPE::THROUGH )
                 not_allowed_ly.set( currentLayer );
 
-            targetLayer = frame()->SelectOneLayer( static_cast<PCB_LAYER_ID>( currentLayer ),
-                                                   not_allowed_ly, endPoint );
+            targetLayer =
+                    frame()->SelectOneLayer( static_cast<PCB_LAYER_ID>( currentLayer ), not_allowed_ly, endPoint );
 
             // Reset the cursor to the end of the track
             controls()->SetCursorPosition( m_endSnapPoint );
 
-            if( targetLayer == UNDEFINED_LAYER )    // canceled by user
+            if( targetLayer == UNDEFINED_LAYER ) // canceled by user
                 return 0;
 
             // One cannot place a blind/buried via on only one layer:
@@ -1721,8 +1683,7 @@ int ROUTER_TOOL::handleLayerSwitch( const TOOL_EVENT& aEvent, bool aForceVia )
 
     // Convert blind/buried via to a through hole one, if it goes through all layers
     if( viaType != VIATYPE::THROUGH
-            && ( ( targetLayer == B_Cu && currentLayer == F_Cu )
-                       || ( targetLayer == F_Cu && currentLayer == B_Cu ) ) )
+        && ( ( targetLayer == B_Cu && currentLayer == F_Cu ) || ( targetLayer == F_Cu && currentLayer == B_Cu ) ) )
     {
         viaType = VIATYPE::THROUGH;
     }
@@ -1763,10 +1724,9 @@ int ROUTER_TOOL::handleLayerSwitch( const TOOL_EVENT& aEvent, bool aForceVia )
                 // A through anchor connects on every copper layer, so it names no single target.
                 // Test the hole rather than the copper range, which segmented padstacks
                 // (FRONT_INNER_BACK, custom) can report as a single layer.
-                const bool otherEndIsThrough =
-                        otherEndLayers == allCopperLayers
-                        || ( otherEndItem && otherEndItem->HasHole()
-                             && otherEndItem->Hole()->Layers() == allCopperLayers );
+                const bool otherEndIsThrough = otherEndLayers == allCopperLayers
+                                               || ( otherEndItem && otherEndItem->HasHole()
+                                                    && otherEndItem->Hole()->Layers() == allCopperLayers );
 
                 if( otherEndIsThrough )
                 {
@@ -1885,7 +1845,7 @@ bool ROUTER_TOOL::prepareInteractive( VECTOR2D aStartPosition )
         m_viaStackResumeLayer = UNDEFINED_LAYER;
     }
 
-    int             pnsLayer = m_iface->GetPNSLayerFromBoardLayer( pcbLayer );
+    int pnsLayer = m_iface->GetPNSLayerFromBoardLayer( pcbLayer );
 
     if( !::IsCopperLayer( pcbLayer ) )
     {
@@ -1999,7 +1959,7 @@ bool ROUTER_TOOL::finishInteractive()
     }
 
     m_startItem = nullptr;
-    m_endItem   = nullptr;
+    m_endItem = nullptr;
 
     frame()->SetActiveLayer( m_originalActiveLayer );
     UpdateMessagePanel();
@@ -2020,27 +1980,25 @@ void ROUTER_TOOL::performRouting( VECTOR2D aStartPosition )
     if( !prepareInteractive( aStartPosition ) )
         return;
 
-    auto setCursor =
-            [&]()
-            {
-                frame()->GetCanvas()->SetCurrentCursor( KICURSOR::PENCIL );
-            };
+    auto setCursor = [&]()
+    {
+        frame()->GetCanvas()->SetCurrentCursor( KICURSOR::PENCIL );
+    };
 
-    auto syncRouterAndFrameLayer =
-            [&]()
-            {
-                int             pnsLayer = m_router->GetCurrentLayer();
-                PCB_LAYER_ID    pcbLayer = m_iface->GetBoardLayerFromPNSLayer( pnsLayer );
-                PCB_EDIT_FRAME* editFrame = getEditFrame<PCB_EDIT_FRAME>();
+    auto syncRouterAndFrameLayer = [&]()
+    {
+        int             pnsLayer = m_router->GetCurrentLayer();
+        PCB_LAYER_ID    pcbLayer = m_iface->GetBoardLayerFromPNSLayer( pnsLayer );
+        PCB_EDIT_FRAME* editFrame = getEditFrame<PCB_EDIT_FRAME>();
 
-                editFrame->SetActiveLayer( pcbLayer );
+        editFrame->SetActiveLayer( pcbLayer );
 
-                if( !getView()->IsLayerVisible( pcbLayer ) )
-                {
-                    editFrame->GetAppearancePanel()->SetLayerVisible( pcbLayer, true );
-                    editFrame->GetCanvas()->Refresh();
-                }
-            };
+        if( !getView()->IsLayerVisible( pcbLayer ) )
+        {
+            editFrame->GetAppearancePanel()->SetLayerVisible( pcbLayer, true );
+            editFrame->GetCanvas()->Refresh();
+        }
+    };
 
     // Set initial cursor
     setCursor();
@@ -2076,9 +2034,8 @@ void ROUTER_TOOL::performRouting( VECTOR2D aStartPosition )
             m_router->Move( m_endSnapPoint, m_endItem );
             updateHeadsUpRoute();
         }
-        else if( evt->IsAction( &PCB_ACTIONS::routerUndoLastSegment )
-                    || evt->IsAction( &ACTIONS::doDelete )
-                    || evt->IsAction( &ACTIONS::undo ) )
+        else if( evt->IsAction( &PCB_ACTIONS::routerUndoLastSegment ) || evt->IsAction( &ACTIONS::doDelete )
+                 || evt->IsAction( &ACTIONS::undo ) )
         {
             if( std::optional<VECTOR2I> last = m_router->UndoLastSegment() )
             {
@@ -2151,15 +2108,13 @@ void ROUTER_TOOL::performRouting( VECTOR2D aStartPosition )
                 frame()->ShowInfoBarError( m_router->FailureReason(), true );
             }
         }
-        else if( evt->IsClick( BUT_LEFT )
-                     || evt->IsAction( &ACTIONS::cursorClick )
-                     || evt->IsDrag( BUT_LEFT )
-                     || evt->IsAction( &PCB_ACTIONS::routeSingleTrack ) )
+        else if( evt->IsClick( BUT_LEFT ) || evt->IsAction( &ACTIONS::cursorClick ) || evt->IsDrag( BUT_LEFT )
+                 || evt->IsAction( &PCB_ACTIONS::routeSingleTrack ) )
         {
             updateEndItem( *evt );
-            bool needLayerSwitch = m_router->IsPlacingVia();
+            bool       needLayerSwitch = m_router->IsPlacingVia();
             const bool staysOnLayer = needLayerSwitch && m_viaStaysOnLayer;
-            bool forceCommit = false;
+            bool       forceCommit = false;
 
             recordPendingStackViaPos();
 
@@ -2215,7 +2170,7 @@ void ROUTER_TOOL::performRouting( VECTOR2D aStartPosition )
         {
             m_router->FlipPosture();
             updateEndItem( *evt );
-            m_router->Move( m_endSnapPoint, m_endItem );        // refresh
+            m_router->Move( m_endSnapPoint, m_endItem ); // refresh
         }
         else if( evt->IsAction( &PCB_ACTIONS::properties ) )
         {
@@ -2228,9 +2183,8 @@ void ROUTER_TOOL::performRouting( VECTOR2D aStartPosition )
             setCursor();
             UpdateMessagePanel();
         }
-        else if( evt->IsAction( &ACTIONS::finishInteractive )
-                    || evt->IsDblClick( BUT_LEFT )
-                    || evt->IsAction( &ACTIONS::cursorDblClick ) )
+        else if( evt->IsAction( &ACTIONS::finishInteractive ) || evt->IsDblClick( BUT_LEFT )
+                 || evt->IsAction( &ACTIONS::cursorDblClick ) )
         {
             // Stop current routing:
             bool forceFinish = true;
@@ -2239,8 +2193,7 @@ void ROUTER_TOOL::performRouting( VECTOR2D aStartPosition )
             m_router->FixRoute( m_endSnapPoint, m_endItem, forceFinish, forceCommit );
             break;
         }
-        else if( evt->IsCancelInteractive() || evt->IsAction( &PCB_ACTIONS::cancelCurrentItem )
-                 || evt->IsActivate()
+        else if( evt->IsCancelInteractive() || evt->IsAction( &PCB_ACTIONS::cancelCurrentItem ) || evt->IsActivate()
                  || evt->IsAction( &PCB_ACTIONS::routerInlineDrag ) )
         {
             if( evt->IsCancelInteractive() && ( m_inRouteSelected || !m_router->RoutingInProgress() ) )
@@ -2298,7 +2251,7 @@ void ROUTER_TOOL::performRouting( VECTOR2D aStartPosition )
 
 int ROUTER_TOOL::DpDimensionsDialog( const TOOL_EVENT& aEvent [[maybe_unused]] )
 {
-    PNS::SIZES_SETTINGS sizes = m_router->Sizes();
+    PNS::SIZES_SETTINGS             sizes = m_router->Sizes();
     DIALOG_PNS_DIFF_PAIR_DIMENSIONS settingsDlg( frame(), sizes );
 
     if( settingsDlg.ShowModal() == wxID_OK )
@@ -2330,7 +2283,7 @@ int ROUTER_TOOL::SettingsDialog( const TOOL_EVENT& aEvent [[maybe_unused]] )
 
 int ROUTER_TOOL::ChangeRouterMode( const TOOL_EVENT& aEvent )
 {
-    PNS::PNS_MODE mode = aEvent.Parameter<PNS::PNS_MODE>();
+    PNS::PNS_MODE          mode = aEvent.Parameter<PNS::PNS_MODE>();
     PNS::ROUTING_SETTINGS& settings = m_router->Settings();
 
     settings.SetMode( mode );
@@ -2343,13 +2296,13 @@ int ROUTER_TOOL::ChangeRouterMode( const TOOL_EVENT& aEvent )
 int ROUTER_TOOL::CycleRouterMode( const TOOL_EVENT& aEvent [[maybe_unused]] )
 {
     PNS::ROUTING_SETTINGS& settings = m_router->Settings();
-    PNS::PNS_MODE mode = settings.Mode();
+    PNS::PNS_MODE          mode = settings.Mode();
 
     switch( mode )
     {
-    case PNS::RM_MarkObstacles: mode = PNS::RM_Shove;         break;
-    case PNS::RM_Shove:         mode = PNS::RM_Walkaround;    break;
-    case PNS::RM_Walkaround:    mode = PNS::RM_MarkObstacles; break;
+    case PNS::RM_MarkObstacles: mode = PNS::RM_Shove; break;
+    case PNS::RM_Shove: mode = PNS::RM_Walkaround; break;
+    case PNS::RM_Walkaround: mode = PNS::RM_MarkObstacles; break;
     }
 
     settings.SetMode( mode );
@@ -2550,7 +2503,7 @@ int ROUTER_TOOL::RouteSelected( const TOOL_EVENT& aEvent )
     VIEW_CONTROLS*   controls = getViewControls();
     PCB_LAYER_ID     originalLayer = frame->GetActiveLayer();
     bool             autoRoute = aEvent.Matches( PCB_ACTIONS::routerAutorouteSelected.MakeEvent() );
-    bool             otherEnd  = aEvent.Matches( PCB_ACTIONS::routerRouteSelectedFromEnd.MakeEvent() );
+    bool             otherEnd = aEvent.Matches( PCB_ACTIONS::routerRouteSelectedFromEnd.MakeEvent() );
 
     if( m_router->RoutingInProgress() )
         return 0;
@@ -2565,11 +2518,10 @@ int ROUTER_TOOL::RouteSelected( const TOOL_EVENT& aEvent )
 
     SCOPED_TOOL_PUSHER raii( frame, aEvent );
 
-    auto setCursor =
-            [&]()
-            {
-                frame->GetCanvas()->SetCurrentCursor( KICURSOR::PENCIL );
-            };
+    auto setCursor = [&]()
+    {
+        frame->GetCanvas()->SetCurrentCursor( KICURSOR::PENCIL );
+    };
 
     Activate();
     m_inRouteSelected = true;
@@ -2685,7 +2637,7 @@ int ROUTER_TOOL::RouteSelected( const TOOL_EVENT& aEvent )
 
 int ROUTER_TOOL::OptimizeSelected( const TOOL_EVENT& aEvent [[maybe_unused]] )
 {
-    PCB_EDIT_FRAME* frame = getEditFrame<PCB_EDIT_FRAME>();
+    PCB_EDIT_FRAME*      frame = getEditFrame<PCB_EDIT_FRAME>();
     const PCB_SELECTION& selection = m_toolMgr->GetTool<PCB_SELECTION_TOOL>()->GetSelection();
 
     if( selection.Size() == 0 )
@@ -2742,11 +2694,8 @@ int ROUTER_TOOL::OptimizeSelected( const TOOL_EVENT& aEvent [[maybe_unused]] )
         PNS::LINE optimizedLine( originalLine );
         optimizedLine.ClearLinks();
 
-        int effort = PNS::OPTIMIZER::MERGE_SEGMENTS
-                     | PNS::OPTIMIZER::MERGE_OBTUSE
-                     | PNS::OPTIMIZER::MERGE_COLINEAR
-                     | PNS::OPTIMIZER::SMART_PADS
-                     | PNS::OPTIMIZER::FANOUT_CLEANUP;
+        int effort = PNS::OPTIMIZER::MERGE_SEGMENTS | PNS::OPTIMIZER::MERGE_OBTUSE | PNS::OPTIMIZER::MERGE_COLINEAR
+                     | PNS::OPTIMIZER::SMART_PADS | PNS::OPTIMIZER::FANOUT_CLEANUP;
 
         if( m_router->Settings().GetRestrictAngles() )
             effort |= PNS::OPTIMIZER::REQUIRE_OBTUSE_ANGLES;
@@ -2854,21 +2803,20 @@ int ROUTER_TOOL::SpreadTracks( const TOOL_EVENT& aEvent )
 
     PNS::ITEM_SET trackItems;
 
-    auto loadTrackItems =
-            [&]()
+    auto loadTrackItems = [&]()
+    {
+        for( EDA_ITEM* item : curSelection.GetItemsSortedBySelectionOrder() )
+        {
+            if( item->Type() == PCB_TRACE_T || item->Type() == PCB_ARC_T )
             {
-                for( EDA_ITEM* item : curSelection.GetItemsSortedBySelectionOrder() )
-                {
-                    if( item->Type() == PCB_TRACE_T || item->Type() == PCB_ARC_T )
-                    {
-                        auto       bitem = static_cast<BOARD_CONNECTED_ITEM*>( item );
-                        PNS::ITEM* ritem = m_router->GetWorld()->FindItemByParent( bitem );
+                auto       bitem = static_cast<BOARD_CONNECTED_ITEM*>( item );
+                PNS::ITEM* ritem = m_router->GetWorld()->FindItemByParent( bitem );
 
-                        if( ritem )
-                            trackItems.Add( ritem );
-                    }
-                }
-            };
+                if( ritem )
+                    trackItems.Add( ritem );
+            }
+        }
+    };
 
     loadTrackItems();
 
@@ -3023,14 +2971,13 @@ int ROUTER_TOOL::MainLoop( const TOOL_EVENT& aEvent )
     // Deselect all items
     m_toolMgr->RunAction( ACTIONS::selectionClear );
 
-    TOOL_EVENT         originalEvent = aEvent;          // This can change out from under us when the event loop runs
+    TOOL_EVENT         originalEvent = aEvent; // This can change out from under us when the event loop runs
     SCOPED_TOOL_PUSHER raii( frame, originalEvent );
 
-    auto setCursor =
-            [&]()
-            {
-                frame->GetCanvas()->SetCurrentCursor( KICURSOR::PENCIL );
-            };
+    auto setCursor = [&]()
+    {
+        frame->GetCanvas()->SetCurrentCursor( KICURSOR::PENCIL );
+    };
 
     Activate();
     // Must be done after Activate() so that it gets set into the correct context
@@ -3094,13 +3041,11 @@ int ROUTER_TOOL::MainLoop( const TOOL_EVENT& aEvent )
         else if( evt->IsAction( &PCB_ACTIONS::breakTrack ) )
         {
             updateStartItem( *evt, true );
-            breakTrack( );
+            breakTrack();
             evt->SetPassEvent( false );
         }
-        else if( evt->IsClick( BUT_LEFT )
-              || evt->IsAction( &ACTIONS::cursorClick )
-              || evt->IsAction( &PCB_ACTIONS::routeSingleTrack )
-              || evt->IsAction( &PCB_ACTIONS::routeDiffPair ) )
+        else if( evt->IsClick( BUT_LEFT ) || evt->IsAction( &ACTIONS::cursorClick )
+                 || evt->IsAction( &PCB_ACTIONS::routeSingleTrack ) || evt->IsAction( &PCB_ACTIONS::routeDiffPair ) )
         {
             updateStartItem( *evt );
 
@@ -3119,7 +3064,8 @@ int ROUTER_TOOL::MainLoop( const TOOL_EVENT& aEvent )
         {
             m_router->SwitchLayer( m_iface->GetPNSLayerFromBoardLayer( frame->GetActiveLayer() ) );
             updateStartItem( *evt );
-            updateSizesAfterRouterEvent( m_iface->GetPNSLayerFromBoardLayer( frame->GetActiveLayer() ), m_startSnapPoint );
+            updateSizesAfterRouterEvent( m_iface->GetPNSLayerFromBoardLayer( frame->GetActiveLayer() ),
+                                         m_startSnapPoint );
         }
         else if( evt->IsKeyPressed() )
         {
@@ -3212,8 +3158,7 @@ void ROUTER_TOOL::performDragging( int aMode )
                     if( !dragStatus )
                     {
                         wxString hint;
-                        hint.Printf( _( "(%s to commit anyway.)" ),
-                                    KeyNameFromKeyCode( MD_CTRL + PSEUDO_WXK_CLICK ) );
+                        hint.Printf( _( "(%s to commit anyway.)" ), KeyNameFromKeyCode( MD_CTRL + PSEUDO_WXK_CLICK ) );
 
                         ROUTER_STATUS_VIEW_ITEM* statusItem = new ROUTER_STATUS_VIEW_ITEM();
                         statusItem->SetMessage( _( "Track violates DRC." ) );
@@ -3236,8 +3181,7 @@ void ROUTER_TOOL::performDragging( int aMode )
         {
             m_menu->ShowContextMenu( selection() );
         }
-        else if( evt->IsCancelInteractive() || evt->IsAction( &PCB_ACTIONS::cancelCurrentItem )
-                || evt->IsActivate() )
+        else if( evt->IsCancelInteractive() || evt->IsAction( &PCB_ACTIONS::cancelCurrentItem ) || evt->IsActivate() )
         {
             if( evt->IsCancelInteractive() && !m_startItem )
                 m_cancelled = true;
@@ -3257,11 +3201,8 @@ void ROUTER_TOOL::performDragging( int aMode )
         {
             // TODO: It'd be nice to be able to say "don't allow any non-trivial editing actions",
             // but we don't at present have that, so we just knock out some of the egregious ones.
-            if( evt->IsAction( &ACTIONS::cut )
-                || evt->IsAction( &ACTIONS::copy )
-                || evt->IsAction( &ACTIONS::paste )
-                || evt->IsAction( &ACTIONS::pasteSpecial )
-                || ZONE_FILLER_TOOL::IsZoneFillAction( evt ) )
+            if( evt->IsAction( &ACTIONS::cut ) || evt->IsAction( &ACTIONS::copy ) || evt->IsAction( &ACTIONS::paste )
+                || evt->IsAction( &ACTIONS::pasteSpecial ) || ZONE_FILLER_TOOL::IsZoneFillAction( evt ) )
             {
                 wxBell();
             }
@@ -3378,10 +3319,10 @@ void ROUTER_TOOL::NeighboringSegmentFilter( const VECTOR2I& aPt, GENERAL_COLLECT
 // Which drag a multi-item selection gets. CanInlineDrag() and InlineDrag() both use this.
 enum class DRAG_KIND
 {
-    INVALID,            // something in it the router cannot drag
-    FOOTPRINTS_KIND,    // footprints only
-    TRACKS_KIND,        // tracks only
-    BLOCK               // copper, pads and footprints mixed
+    INVALID,         // something in it the router cannot drag
+    FOOTPRINTS_KIND, // footprints only
+    TRACKS_KIND,     // tracks only
+    BLOCK            // copper, pads and footprints mixed
 };
 
 
@@ -3431,14 +3372,12 @@ bool ROUTER_TOOL::CanInlineDrag()
 
     switch( dragKindOf( selection ) )
     {
-    case DRAG_KIND::TRACKS_KIND:
-        return true;
+    case DRAG_KIND::TRACKS_KIND: return true;
 
     case DRAG_KIND::FOOTPRINTS_KIND:
     case DRAG_KIND::BLOCK: return true;
 
-    default:
-        return false;
+    default: return false;
     }
 }
 
@@ -3543,12 +3482,12 @@ int ROUTER_TOOL::InlineDrag( const TOOL_EVENT& aEvent )
     std::shared_ptr<DRC_ENGINE>         drcEngine = m_toolMgr->GetTool<DRC_TOOL>()->GetDRCEngine();
     DRC_INTERACTIVE_COURTYARD_CLEARANCE courtyardClearanceDRC( drcEngine );
 
-    std::shared_ptr<CONNECTIVITY_DATA>  connectivityData = board()->GetConnectivity();
-    std::vector<BOARD_ITEM*>            dynamicItems;
-    std::unique_ptr<CONNECTIVITY_DATA>  dynamicData = nullptr;
-    VECTOR2I                            lastOffset;
-    std::vector<PNS::ITEM*>             leaderSegments;
-    bool                                singleFootprintDrag = false;
+    std::shared_ptr<CONNECTIVITY_DATA> connectivityData = board()->GetConnectivity();
+    std::vector<BOARD_ITEM*>           dynamicItems;
+    std::unique_ptr<CONNECTIVITY_DATA> dynamicData = nullptr;
+    VECTOR2I                           lastOffset;
+    std::vector<PNS::ITEM*>            leaderSegments;
+    bool                               singleFootprintDrag = false;
 
     // A part rotated or flipped in the move that handed over is turned the same here, before the router reads the
     // board. It is put back as it was when this drag does not commit, and the undo step keeps how it was picked up.
@@ -3637,8 +3576,7 @@ int ROUTER_TOOL::InlineDrag( const TOOL_EVENT& aEvent )
 
             for( BOARD_ITEM* shape : footprint->GraphicalItems() )
             {
-                if( shape->GetLayer() == Edge_Cuts
-                    || shape->GetLayer() == Margin
+                if( shape->GetLayer() == Edge_Cuts || shape->GetLayer() == Margin
                     || IsCopperLayer( shape->GetLayer() ) )
                 {
                     for( PNS::ITEM* solid : m_router->GetWorld()->FindItemsByParent( shape ) )
@@ -3667,8 +3605,7 @@ int ROUTER_TOOL::InlineDrag( const TOOL_EVENT& aEvent )
             if( !pnsItem )
                 continue;
 
-            if( pnsItem->OfKind( PNS::ITEM::SEGMENT_T )
-                || pnsItem->OfKind( PNS::ITEM::VIA_T )
+            if( pnsItem->OfKind( PNS::ITEM::SEGMENT_T ) || pnsItem->OfKind( PNS::ITEM::VIA_T )
                 || pnsItem->OfKind( PNS::ITEM::ARC_T ) )
             {
                 itemsToDrag.Add( pnsItem );
@@ -3694,7 +3631,7 @@ int ROUTER_TOOL::InlineDrag( const TOOL_EVENT& aEvent )
     VECTOR2I p0 = GetClampedCoords( controls()->GetCursorPosition( false ), COORDS_PADDING );
     VECTOR2I p = p0;
 
-    m_gridHelper->SetUseGrid( gal->GetGridSnapping() && !aEvent.DisableGridSnapping()  );
+    m_gridHelper->SetUseGrid( gal->GetGridSnapping() && !aEvent.DisableGridSnapping() );
     m_gridHelper->SetSnap( !aEvent.Modifier( MD_SHIFT ) );
 
     if( itemsToDrag.Count() >= 1 )
@@ -3768,7 +3705,7 @@ int ROUTER_TOOL::InlineDrag( const TOOL_EVENT& aEvent )
     if( handOver )
         p = controls()->GetCursorPosition() - handOver->offset;
 
-    int dragMode = aEvent.Parameter<int> ();
+    int dragMode = aEvent.Parameter<int>();
 
     if( !footprints.empty() || !freePads.empty() || blockDrag )
         dragMode &= ~PNS::DM_FREE_ANGLE;
@@ -3826,11 +3763,10 @@ int ROUTER_TOOL::InlineDrag( const TOOL_EVENT& aEvent )
     view()->ClearPreview();
     view()->InitPreview();
 
-    auto setCursor =
-            [&]()
-            {
-                frame()->GetCanvas()->SetCurrentCursor( KICURSOR::ARROW );
-            };
+    auto setCursor = [&]()
+    {
+        frame()->GetCanvas()->SetCurrentCursor( KICURSOR::ARROW );
+    };
 
     // Set initial cursor
     setCursor();
@@ -3885,9 +3821,7 @@ int ROUTER_TOOL::InlineDrag( const TOOL_EVENT& aEvent )
 
         setCursor();
 
-        if( evt->IsCancelInteractive()
-                || evt->IsAction( &PCB_ACTIONS::cancelCurrentItem )
-                || evt->IsActivate() )
+        if( evt->IsCancelInteractive() || evt->IsAction( &PCB_ACTIONS::cancelCurrentItem ) || evt->IsActivate() )
         {
             if( wasLocked )
                 item->SetLocked( true );
@@ -3896,9 +3830,7 @@ int ROUTER_TOOL::InlineDrag( const TOOL_EVENT& aEvent )
 
             break;
         }
-        else if( evt->IsMotion()
-                || evt->IsAction( &ACTIONS::refreshPreview )
-                || evt->IsDrag( BUT_LEFT ) )
+        else if( evt->IsMotion() || evt->IsAction( &ACTIONS::refreshPreview ) || evt->IsDrag( BUT_LEFT ) )
         {
             if( !handOver || handOver->offset != VECTOR2I() || !evt->IsAction( &ACTIONS::refreshPreview ) )
                 hasMouseMoved = true;
@@ -3925,7 +3857,7 @@ int ROUTER_TOOL::InlineDrag( const TOOL_EVENT& aEvent )
 
             if( !footprints.empty() )
             {
-                VECTOR2I offset = m_endSnapPoint - p;
+                VECTOR2I    offset = m_endSnapPoint - p;
                 BOARD_ITEM* previewItem;
 
                 for( FOOTPRINT* footprint : footprints )
@@ -3941,8 +3873,7 @@ int ROUTER_TOOL::InlineDrag( const TOOL_EVENT& aEvent )
 
                     for( PAD* pad : footprint->Pads() )
                     {
-                        if( ( pad->GetLayerSet() & LSET::AllCuMask() ).none()
-                            && pad->GetDrillSize().x == 0 )
+                        if( ( pad->GetLayerSet() & LSET::AllCuMask() ).none() && pad->GetDrillSize().x == 0 )
                         {
                             previewItem = static_cast<BOARD_ITEM*>( pad->Clone() );
                             previewItem->Move( offset );
@@ -4009,9 +3940,9 @@ int ROUTER_TOOL::InlineDrag( const TOOL_EVENT& aEvent )
                 }
             }
         }
-        else if( hasMouseMoved && (   evt->IsMouseUp( BUT_LEFT )
-                                   || evt->IsClick( BUT_LEFT )
-                                   || evt->IsAction( &ACTIONS::cursorClick ) ) )
+        else if( hasMouseMoved
+                 && ( evt->IsMouseUp( BUT_LEFT ) || evt->IsClick( BUT_LEFT )
+                      || evt->IsAction( &ACTIONS::cursorClick ) ) )
         {
             bool forceFinish = false;
             // A move that Shift+R handed over commits as a plain move does, where it is: the rules it breaks are the
@@ -4070,11 +4001,8 @@ int ROUTER_TOOL::InlineDrag( const TOOL_EVENT& aEvent )
         {
             // TODO: It'd be nice to be able to say "don't allow any non-trivial editing actions",
             // but we don't at present have that, so we just knock out some of the egregious ones.
-            if( evt->IsAction( &ACTIONS::cut )
-                || evt->IsAction( &ACTIONS::copy )
-                || evt->IsAction( &ACTIONS::paste )
-                || evt->IsAction( &ACTIONS::pasteSpecial )
-                || ZONE_FILLER_TOOL::IsZoneFillAction( evt ) )
+            if( evt->IsAction( &ACTIONS::cut ) || evt->IsAction( &ACTIONS::copy ) || evt->IsAction( &ACTIONS::paste )
+                || evt->IsAction( &ACTIONS::pasteSpecial ) || ZONE_FILLER_TOOL::IsZoneFillAction( evt ) )
             {
                 wxBell();
             }
@@ -4240,7 +4168,7 @@ int ROUTER_TOOL::InlineBreakTrack( const TOOL_EVENT& aEvent )
     TOOL_MANAGER* toolManager = frame()->GetToolManager();
     GAL*          gal = toolManager->GetView()->GetGAL();
 
-    m_gridHelper->SetUseGrid( gal->GetGridSnapping() && !aEvent.DisableGridSnapping()  );
+    m_gridHelper->SetUseGrid( gal->GetGridSnapping() && !aEvent.DisableGridSnapping() );
     m_gridHelper->SetSnap( !aEvent.Modifier( MD_SHIFT ) );
 
     controls()->ForceCursorPosition( false );
@@ -4287,7 +4215,7 @@ int ROUTER_TOOL::InlineBreakTrack( const TOOL_EVENT& aEvent )
 int ROUTER_TOOL::CustomTrackWidthDialog( const TOOL_EVENT& aEvent [[maybe_unused]] )
 {
     BOARD_DESIGN_SETTINGS& bds = board()->GetDesignSettings();
-    DIALOG_TRACK_VIA_SIZE sizeDlg( frame(), bds );
+    DIALOG_TRACK_VIA_SIZE  sizeDlg( frame(), bds );
 
     if( sizeDlg.ShowModal() == wxID_OK )
     {
@@ -4414,22 +4342,18 @@ void ROUTER_TOOL::UpdateMessagePanel()
             if( *netclassA == *netclassB )
                 netclass = netclassA->GetHumanReadableName();
             else
-                netclass = netclassA->GetHumanReadableName() + wxT( ", " )
-                           + netclassB->GetHumanReadableName();
+                netclass = netclassA->GetHumanReadableName() + wxT( ", " ) + netclassB->GetHumanReadableName();
 
-            secondary = wxString::Format( _( "Resolved Netclass: %s" ),
-                                          UnescapeString( netclass ) );
+            secondary = wxString::Format( _( "Resolved Netclass: %s" ), UnescapeString( netclass ) );
         }
         else if( !nets.empty() && nets[0] )
         {
             NETINFO_ITEM* net = static_cast<NETINFO_ITEM*>( nets[0] );
 
-            description = wxString::Format( _( "Routing Track: %s" ),
-                                            net->GetNetname() );
+            description = wxString::Format( _( "Routing Track: %s" ), net->GetNetname() );
 
-            secondary = wxString::Format(
-                    _( "Resolved Netclass: %s" ),
-                    UnescapeString( net->GetNetClass()->GetHumanReadableName() ) );
+            secondary = wxString::Format( _( "Resolved Netclass: %s" ),
+                                          UnescapeString( net->GetNetClass()->GetHumanReadableName() ) );
         }
         else
         {
@@ -4449,9 +4373,9 @@ void ROUTER_TOOL::UpdateMessagePanel()
         {
             switch( m_router->Settings().GetCornerMode() )
             {
-            case DIRECTION_45::CORNER_MODE::MITERED_45: cornerMode = _( "45-degree" );         break;
+            case DIRECTION_45::CORNER_MODE::MITERED_45: cornerMode = _( "45-degree" ); break;
             case DIRECTION_45::CORNER_MODE::ROUNDED_45: cornerMode = _( "45-degree rounded" ); break;
-            case DIRECTION_45::CORNER_MODE::MITERED_90: cornerMode = _( "90-degree" );         break;
+            case DIRECTION_45::CORNER_MODE::MITERED_90: cornerMode = _( "90-degree" ); break;
             case DIRECTION_45::CORNER_MODE::ROUNDED_90: cornerMode = _( "90-degree rounded" ); break;
             default: break;
             }
@@ -4462,8 +4386,8 @@ void ROUTER_TOOL::UpdateMessagePanel()
         switch( m_router->Settings().Mode() )
         {
         case PNS::PNS_MODE::RM_MarkObstacles: mode = _( "Highlight collisions" ); break;
-        case PNS::PNS_MODE::RM_Walkaround:    mode = _( "Walk around" );          break;
-        case PNS::PNS_MODE::RM_Shove:         mode = _( "Shove" );                break;
+        case PNS::PNS_MODE::RM_Walkaround: mode = _( "Walk around" ); break;
+        case PNS::PNS_MODE::RM_Shove: mode = _( "Shove" ); break;
         default: break;
         }
 
@@ -4473,44 +4397,33 @@ void ROUTER_TOOL::UpdateMessagePanel()
 
         if( m_router->Mode() == PNS::ROUTER_MODE::PNS_MODE_ROUTE_DIFF_PAIR )
         {
-            items.emplace_back( wxString::Format( _( "Track Width: %s" ),
-                                                  FORMAT_VALUE( sizes.DiffPairWidth() ) ),
-                                wxString::Format( _( "(from %s)" ),
-                                                  sizes.GetDiffPairWidthSource() ) );
+            items.emplace_back( wxString::Format( _( "Track Width: %s" ), FORMAT_VALUE( sizes.DiffPairWidth() ) ),
+                                wxString::Format( _( "(from %s)" ), sizes.GetDiffPairWidthSource() ) );
 
-            items.emplace_back( wxString::Format( _( "Min Clearance: %s" ),
-                                                  FORMAT_VALUE( sizes.Clearance() ) ),
-                                wxString::Format( _( "(from %s)" ),
-                                                  sizes.GetClearanceSource() ) );
+            items.emplace_back( wxString::Format( _( "Min Clearance: %s" ), FORMAT_VALUE( sizes.Clearance() ) ),
+                                wxString::Format( _( "(from %s)" ), sizes.GetClearanceSource() ) );
 
-            items.emplace_back( wxString::Format( _( "Diff Pair Gap: %s" ),
-                                                  FORMAT_VALUE( sizes.DiffPairGap() ) ),
-                                wxString::Format( _( "(from %s)" ),
-                                                  sizes.GetDiffPairGapSource() ) );
+            items.emplace_back( wxString::Format( _( "Diff Pair Gap: %s" ), FORMAT_VALUE( sizes.DiffPairGap() ) ),
+                                wxString::Format( _( "(from %s)" ), sizes.GetDiffPairGapSource() ) );
 
             const PNS::ITEM_SET& traces = m_router->Placer()->Traces();
             wxASSERT( traces.Count() == 2 );
 
-            if( resolver->QueryConstraint( PNS::CONSTRAINT_TYPE::CT_MAX_UNCOUPLED, traces[0],
-                                           traces[1], m_router->GetCurrentLayer(), &constraint ) )
+            if( resolver->QueryConstraint( PNS::CONSTRAINT_TYPE::CT_MAX_UNCOUPLED, traces[0], traces[1],
+                                           m_router->GetCurrentLayer(), &constraint ) )
             {
                 items.emplace_back( wxString::Format( _( "DP Max Uncoupled-length: %s" ),
                                                       FORMAT_VALUE( constraint.m_Value.Max() ) ),
-                                    wxString::Format( _( "(from %s)" ),
-                                                      constraint.m_RuleName ) );
+                                    wxString::Format( _( "(from %s)" ), constraint.m_RuleName ) );
             }
         }
         else
         {
-            items.emplace_back( wxString::Format( _( "Track Width: %s" ),
-                                                  FORMAT_VALUE( sizes.TrackWidth() ) ),
-                                wxString::Format( _( "(from %s)" ),
-                                                  sizes.GetWidthSource() ) );
+            items.emplace_back( wxString::Format( _( "Track Width: %s" ), FORMAT_VALUE( sizes.TrackWidth() ) ),
+                                wxString::Format( _( "(from %s)" ), sizes.GetWidthSource() ) );
 
-            items.emplace_back( wxString::Format( _( "Min Clearance: %s" ),
-                                                  FORMAT_VALUE( sizes.Clearance() ) ),
-                                wxString::Format( _( "(from %s)" ),
-                                                  sizes.GetClearanceSource() ) );
+            items.emplace_back( wxString::Format( _( "Min Clearance: %s" ), FORMAT_VALUE( sizes.Clearance() ) ),
+                                wxString::Format( _( "(from %s)" ), sizes.GetClearanceSource() ) );
         }
 
 #undef FORMAT_VALUE
@@ -4527,20 +4440,20 @@ void ROUTER_TOOL::UpdateMessagePanel()
 
 void ROUTER_TOOL::setTransitions()
 {
-    Go( &ROUTER_TOOL::SelectCopperLayerPair,  PCB_ACTIONS::selectLayerPair.MakeEvent() );
+    Go( &ROUTER_TOOL::SelectCopperLayerPair, PCB_ACTIONS::selectLayerPair.MakeEvent() );
 
-    Go( &ROUTER_TOOL::MainLoop,               PCB_ACTIONS::routeSingleTrack.MakeEvent() );
-    Go( &ROUTER_TOOL::MainLoop,               PCB_ACTIONS::routeDiffPair.MakeEvent() );
-    Go( &ROUTER_TOOL::RouteSelected,          PCB_ACTIONS::routerRouteSelected.MakeEvent() );
-    Go( &ROUTER_TOOL::RouteSelected,          PCB_ACTIONS::routerRouteSelectedFromEnd.MakeEvent() );
-    Go( &ROUTER_TOOL::RouteSelected,          PCB_ACTIONS::routerAutorouteSelected.MakeEvent() );
-    Go( &ROUTER_TOOL::OptimizeSelected,       PCB_ACTIONS::routerOptimizeSelected.MakeEvent() );
-    Go( &ROUTER_TOOL::DpDimensionsDialog,     PCB_ACTIONS::routerDiffPairDialog.MakeEvent() );
-    Go( &ROUTER_TOOL::SettingsDialog,         PCB_ACTIONS::routerSettingsDialog.MakeEvent() );
-    Go( &ROUTER_TOOL::ChangeRouterMode,       PCB_ACTIONS::routerHighlightMode.MakeEvent() );
-    Go( &ROUTER_TOOL::ChangeRouterMode,       PCB_ACTIONS::routerShoveMode.MakeEvent() );
-    Go( &ROUTER_TOOL::ChangeRouterMode,       PCB_ACTIONS::routerWalkaroundMode.MakeEvent() );
-    Go( &ROUTER_TOOL::CycleRouterMode,        PCB_ACTIONS::cycleRouterMode.MakeEvent() );
+    Go( &ROUTER_TOOL::MainLoop, PCB_ACTIONS::routeSingleTrack.MakeEvent() );
+    Go( &ROUTER_TOOL::MainLoop, PCB_ACTIONS::routeDiffPair.MakeEvent() );
+    Go( &ROUTER_TOOL::RouteSelected, PCB_ACTIONS::routerRouteSelected.MakeEvent() );
+    Go( &ROUTER_TOOL::RouteSelected, PCB_ACTIONS::routerRouteSelectedFromEnd.MakeEvent() );
+    Go( &ROUTER_TOOL::RouteSelected, PCB_ACTIONS::routerAutorouteSelected.MakeEvent() );
+    Go( &ROUTER_TOOL::OptimizeSelected, PCB_ACTIONS::routerOptimizeSelected.MakeEvent() );
+    Go( &ROUTER_TOOL::DpDimensionsDialog, PCB_ACTIONS::routerDiffPairDialog.MakeEvent() );
+    Go( &ROUTER_TOOL::SettingsDialog, PCB_ACTIONS::routerSettingsDialog.MakeEvent() );
+    Go( &ROUTER_TOOL::ChangeRouterMode, PCB_ACTIONS::routerHighlightMode.MakeEvent() );
+    Go( &ROUTER_TOOL::ChangeRouterMode, PCB_ACTIONS::routerShoveMode.MakeEvent() );
+    Go( &ROUTER_TOOL::ChangeRouterMode, PCB_ACTIONS::routerWalkaroundMode.MakeEvent() );
+    Go( &ROUTER_TOOL::CycleRouterMode, PCB_ACTIONS::cycleRouterMode.MakeEvent() );
     Go( &ROUTER_TOOL::ToggleLookAhead, PCB_ACTIONS::routerToggleLookAhead.MakeEvent() );
     Go( &ROUTER_TOOL::ToggleLoopRemoval, PCB_ACTIONS::routerToggleLoopRemoval.MakeEvent() );
     Go( &ROUTER_TOOL::ToggleLengthGauge, PCB_ACTIONS::routerToggleLengthGauge.MakeEvent() );
@@ -4551,57 +4464,57 @@ void ROUTER_TOOL::setTransitions()
     Go( &ROUTER_TOOL::CycleDiffPairSizes, PCB_ACTIONS::routerCycleDiffPairSizes.MakeEvent() );
     Go( &ROUTER_TOOL::ShowTrackWidthMenu, PCB_ACTIONS::routerShowTrackWidthMenu.MakeEvent() );
     Go( &ROUTER_TOOL::ShowViaSizeMenu, PCB_ACTIONS::routerShowViaSizeMenu.MakeEvent() );
-    Go( &ROUTER_TOOL::InlineDrag,             PCB_ACTIONS::routerInlineDrag.MakeEvent() );
-    Go( &ROUTER_TOOL::InlineBreakTrack,       PCB_ACTIONS::breakTrack.MakeEvent() );
-    Go( &ROUTER_TOOL::SpreadTracks,           PCB_ACTIONS::routerSpreadTracks.MakeEvent() );
-    
-    Go( &ROUTER_TOOL::onViaCommand,           ACT_PlaceThroughVia.MakeEvent() );
-    Go( &ROUTER_TOOL::onViaCommand, ACT_PlaceThroughViaStayOnLayer.MakeEvent() );
-    Go( &ROUTER_TOOL::onViaCommand,           ACT_PlaceBlindVia.MakeEvent() );
-    Go( &ROUTER_TOOL::onViaCommand,           ACT_PlaceMicroVia.MakeEvent() );
-    Go( &ROUTER_TOOL::onViaStackCommand, ACT_PlaceViaStack.MakeEvent() );
-    Go( &ROUTER_TOOL::onViaCommand,           ACT_SelLayerAndPlaceThroughVia.MakeEvent() );
-    Go( &ROUTER_TOOL::onViaCommand,           ACT_SelLayerAndPlaceBlindVia.MakeEvent() );
-    Go( &ROUTER_TOOL::onViaCommand,           ACT_SelLayerAndPlaceMicroVia.MakeEvent() );
+    Go( &ROUTER_TOOL::InlineDrag, PCB_ACTIONS::routerInlineDrag.MakeEvent() );
+    Go( &ROUTER_TOOL::InlineBreakTrack, PCB_ACTIONS::breakTrack.MakeEvent() );
+    Go( &ROUTER_TOOL::SpreadTracks, PCB_ACTIONS::routerSpreadTracks.MakeEvent() );
 
-    Go( &ROUTER_TOOL::onLayerCommand,         PCB_ACTIONS::layerTop.MakeEvent() );
-    Go( &ROUTER_TOOL::onLayerCommand,         PCB_ACTIONS::layerInner1.MakeEvent() );
-    Go( &ROUTER_TOOL::onLayerCommand,         PCB_ACTIONS::layerInner2.MakeEvent() );
-    Go( &ROUTER_TOOL::onLayerCommand,         PCB_ACTIONS::layerInner3.MakeEvent() );
-    Go( &ROUTER_TOOL::onLayerCommand,         PCB_ACTIONS::layerInner4.MakeEvent() );
-    Go( &ROUTER_TOOL::onLayerCommand,         PCB_ACTIONS::layerInner5.MakeEvent() );
-    Go( &ROUTER_TOOL::onLayerCommand,         PCB_ACTIONS::layerInner6.MakeEvent() );
-    Go( &ROUTER_TOOL::onLayerCommand,         PCB_ACTIONS::layerInner7.MakeEvent() );
-    Go( &ROUTER_TOOL::onLayerCommand,         PCB_ACTIONS::layerInner8.MakeEvent() );
-    Go( &ROUTER_TOOL::onLayerCommand,         PCB_ACTIONS::layerInner9.MakeEvent() );
-    Go( &ROUTER_TOOL::onLayerCommand,         PCB_ACTIONS::layerInner10.MakeEvent() );
-    Go( &ROUTER_TOOL::onLayerCommand,         PCB_ACTIONS::layerInner11.MakeEvent() );
-    Go( &ROUTER_TOOL::onLayerCommand,         PCB_ACTIONS::layerInner12.MakeEvent() );
-    Go( &ROUTER_TOOL::onLayerCommand,         PCB_ACTIONS::layerInner13.MakeEvent() );
-    Go( &ROUTER_TOOL::onLayerCommand,         PCB_ACTIONS::layerInner14.MakeEvent() );
-    Go( &ROUTER_TOOL::onLayerCommand,         PCB_ACTIONS::layerInner15.MakeEvent() );
-    Go( &ROUTER_TOOL::onLayerCommand,         PCB_ACTIONS::layerInner16.MakeEvent() );
-    Go( &ROUTER_TOOL::onLayerCommand,         PCB_ACTIONS::layerInner17.MakeEvent() );
-    Go( &ROUTER_TOOL::onLayerCommand,         PCB_ACTIONS::layerInner18.MakeEvent() );
-    Go( &ROUTER_TOOL::onLayerCommand,         PCB_ACTIONS::layerInner19.MakeEvent() );
-    Go( &ROUTER_TOOL::onLayerCommand,         PCB_ACTIONS::layerInner20.MakeEvent() );
-    Go( &ROUTER_TOOL::onLayerCommand,         PCB_ACTIONS::layerInner21.MakeEvent() );
-    Go( &ROUTER_TOOL::onLayerCommand,         PCB_ACTIONS::layerInner22.MakeEvent() );
-    Go( &ROUTER_TOOL::onLayerCommand,         PCB_ACTIONS::layerInner23.MakeEvent() );
-    Go( &ROUTER_TOOL::onLayerCommand,         PCB_ACTIONS::layerInner24.MakeEvent() );
-    Go( &ROUTER_TOOL::onLayerCommand,         PCB_ACTIONS::layerInner25.MakeEvent() );
-    Go( &ROUTER_TOOL::onLayerCommand,         PCB_ACTIONS::layerInner26.MakeEvent() );
-    Go( &ROUTER_TOOL::onLayerCommand,         PCB_ACTIONS::layerInner27.MakeEvent() );
-    Go( &ROUTER_TOOL::onLayerCommand,         PCB_ACTIONS::layerInner28.MakeEvent() );
-    Go( &ROUTER_TOOL::onLayerCommand,         PCB_ACTIONS::layerInner29.MakeEvent() );
-    Go( &ROUTER_TOOL::onLayerCommand,         PCB_ACTIONS::layerInner30.MakeEvent() );
-    Go( &ROUTER_TOOL::onLayerCommand,         PCB_ACTIONS::layerBottom.MakeEvent() );
-    Go( &ROUTER_TOOL::onLayerCommand,         PCB_ACTIONS::layerNext.MakeEvent() );
-    Go( &ROUTER_TOOL::onLayerCommand,         PCB_ACTIONS::layerPrev.MakeEvent() );
-    Go( &ROUTER_TOOL::onLayerCommand,         PCB_ACTIONS::layerToggle.MakeEvent() );
+    Go( &ROUTER_TOOL::onViaCommand, ACT_PlaceThroughVia.MakeEvent() );
+    Go( &ROUTER_TOOL::onViaCommand, ACT_PlaceThroughViaStayOnLayer.MakeEvent() );
+    Go( &ROUTER_TOOL::onViaCommand, ACT_PlaceBlindVia.MakeEvent() );
+    Go( &ROUTER_TOOL::onViaCommand, ACT_PlaceMicroVia.MakeEvent() );
+    Go( &ROUTER_TOOL::onViaStackCommand, ACT_PlaceViaStack.MakeEvent() );
+    Go( &ROUTER_TOOL::onViaCommand, ACT_SelLayerAndPlaceThroughVia.MakeEvent() );
+    Go( &ROUTER_TOOL::onViaCommand, ACT_SelLayerAndPlaceBlindVia.MakeEvent() );
+    Go( &ROUTER_TOOL::onViaCommand, ACT_SelLayerAndPlaceMicroVia.MakeEvent() );
+
+    Go( &ROUTER_TOOL::onLayerCommand, PCB_ACTIONS::layerTop.MakeEvent() );
+    Go( &ROUTER_TOOL::onLayerCommand, PCB_ACTIONS::layerInner1.MakeEvent() );
+    Go( &ROUTER_TOOL::onLayerCommand, PCB_ACTIONS::layerInner2.MakeEvent() );
+    Go( &ROUTER_TOOL::onLayerCommand, PCB_ACTIONS::layerInner3.MakeEvent() );
+    Go( &ROUTER_TOOL::onLayerCommand, PCB_ACTIONS::layerInner4.MakeEvent() );
+    Go( &ROUTER_TOOL::onLayerCommand, PCB_ACTIONS::layerInner5.MakeEvent() );
+    Go( &ROUTER_TOOL::onLayerCommand, PCB_ACTIONS::layerInner6.MakeEvent() );
+    Go( &ROUTER_TOOL::onLayerCommand, PCB_ACTIONS::layerInner7.MakeEvent() );
+    Go( &ROUTER_TOOL::onLayerCommand, PCB_ACTIONS::layerInner8.MakeEvent() );
+    Go( &ROUTER_TOOL::onLayerCommand, PCB_ACTIONS::layerInner9.MakeEvent() );
+    Go( &ROUTER_TOOL::onLayerCommand, PCB_ACTIONS::layerInner10.MakeEvent() );
+    Go( &ROUTER_TOOL::onLayerCommand, PCB_ACTIONS::layerInner11.MakeEvent() );
+    Go( &ROUTER_TOOL::onLayerCommand, PCB_ACTIONS::layerInner12.MakeEvent() );
+    Go( &ROUTER_TOOL::onLayerCommand, PCB_ACTIONS::layerInner13.MakeEvent() );
+    Go( &ROUTER_TOOL::onLayerCommand, PCB_ACTIONS::layerInner14.MakeEvent() );
+    Go( &ROUTER_TOOL::onLayerCommand, PCB_ACTIONS::layerInner15.MakeEvent() );
+    Go( &ROUTER_TOOL::onLayerCommand, PCB_ACTIONS::layerInner16.MakeEvent() );
+    Go( &ROUTER_TOOL::onLayerCommand, PCB_ACTIONS::layerInner17.MakeEvent() );
+    Go( &ROUTER_TOOL::onLayerCommand, PCB_ACTIONS::layerInner18.MakeEvent() );
+    Go( &ROUTER_TOOL::onLayerCommand, PCB_ACTIONS::layerInner19.MakeEvent() );
+    Go( &ROUTER_TOOL::onLayerCommand, PCB_ACTIONS::layerInner20.MakeEvent() );
+    Go( &ROUTER_TOOL::onLayerCommand, PCB_ACTIONS::layerInner21.MakeEvent() );
+    Go( &ROUTER_TOOL::onLayerCommand, PCB_ACTIONS::layerInner22.MakeEvent() );
+    Go( &ROUTER_TOOL::onLayerCommand, PCB_ACTIONS::layerInner23.MakeEvent() );
+    Go( &ROUTER_TOOL::onLayerCommand, PCB_ACTIONS::layerInner24.MakeEvent() );
+    Go( &ROUTER_TOOL::onLayerCommand, PCB_ACTIONS::layerInner25.MakeEvent() );
+    Go( &ROUTER_TOOL::onLayerCommand, PCB_ACTIONS::layerInner26.MakeEvent() );
+    Go( &ROUTER_TOOL::onLayerCommand, PCB_ACTIONS::layerInner27.MakeEvent() );
+    Go( &ROUTER_TOOL::onLayerCommand, PCB_ACTIONS::layerInner28.MakeEvent() );
+    Go( &ROUTER_TOOL::onLayerCommand, PCB_ACTIONS::layerInner29.MakeEvent() );
+    Go( &ROUTER_TOOL::onLayerCommand, PCB_ACTIONS::layerInner30.MakeEvent() );
+    Go( &ROUTER_TOOL::onLayerCommand, PCB_ACTIONS::layerBottom.MakeEvent() );
+    Go( &ROUTER_TOOL::onLayerCommand, PCB_ACTIONS::layerNext.MakeEvent() );
+    Go( &ROUTER_TOOL::onLayerCommand, PCB_ACTIONS::layerPrev.MakeEvent() );
+    Go( &ROUTER_TOOL::onLayerCommand, PCB_ACTIONS::layerToggle.MakeEvent() );
 
     Go( &ROUTER_TOOL::CustomTrackWidthDialog, ACT_CustomTrackWidth.MakeEvent() );
-    Go( &ROUTER_TOOL::onTrackViaSizeChanged,  PCB_ACTIONS::trackViaSizeChanged.MakeEvent() );
+    Go( &ROUTER_TOOL::onTrackViaSizeChanged, PCB_ACTIONS::trackViaSizeChanged.MakeEvent() );
 
     Go( &ROUTER_TOOL::handlePnSCornerModeChange, ACT_SwitchCornerModeToNext.MakeEvent() );
     Go( &ROUTER_TOOL::handlePnSCornerModeChange, ACT_SwitchCornerMode45.MakeEvent() );

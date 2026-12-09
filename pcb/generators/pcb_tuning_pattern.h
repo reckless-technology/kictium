@@ -34,9 +34,9 @@
 
 namespace KIGFX
 {
-    class VIEW;
-    class RENDER_SETTINGS;
-}
+class VIEW;
+class RENDER_SETTINGS;
+} // namespace KIGFX
 
 enum LENGTH_TUNING_MODE
 {
@@ -53,7 +53,7 @@ public:
 
     wxString GetClass() const override;
 
-#if defined(DEBUG)
+#if defined( DEBUG )
     void Show( int nestLevel, std::ostream& os ) const override;
 #endif
 
@@ -82,8 +82,8 @@ protected:
     double          m_min;
     double          m_max;
     double          m_current;
-    wxString        m_currentLabel;   // Header line label ("current length" etc.)
-    wxString        m_currentText;    // (unused now for dual-line layout but kept for compatibility)
+    wxString        m_currentLabel; // Header line label ("current length" etc.)
+    wxString        m_currentText;  // (unused now for dual-line layout but kept for compatibility)
     wxString        m_minText;
     wxString        m_maxText;
     double          m_chainMin = 0.0;
@@ -95,6 +95,7 @@ protected:
     wxString        m_netValue;
     wxString        m_chainValue;
     bool            m_hasSignalValue = false;
+
 public:
     void SetScopeLine( const wxString& aLine ) { m_scopeLine = aLine; }
     void SetNetAndSignalValues( const wxString& aNetVal, const wxString& aSignalVal, bool aHasSignal )
@@ -117,41 +118,32 @@ public:
 
     wxString GetGeneratorType() const override { return GENERATOR_TYPE; }
 
-    wxString GetItemDescription( UNITS_PROVIDER* aUnitsProvider [[maybe_unused]], bool aFull [[maybe_unused]] ) const override
+    wxString GetItemDescription( UNITS_PROVIDER* aUnitsProvider [[maybe_unused]],
+                                 bool            aFull [[maybe_unused]] ) const override
     {
         return _( "Tuning Pattern" );
     }
 
-    wxString GetFriendlyName() const override
-    {
-        return _( "Tuning Pattern" );
-    }
+    wxString GetFriendlyName() const override { return _( "Tuning Pattern" ); }
 
-    wxString GetPluralName() const override
-    {
-        return _( "Tuning Patterns" );
-    }
+    wxString GetPluralName() const override { return _( "Tuning Patterns" ); }
 
-    wxString GetCommitMessage() const override
-    {
-        return _( "Edit Tuning Pattern" );
-    }
+    wxString GetCommitMessage() const override { return _( "Edit Tuning Pattern" ); }
 
     BITMAPS GetMenuImage() const override
     {
         switch( m_tuningMode )
         {
-        case SINGLE:         return BITMAPS::ps_tune_length;           break;
-        case DIFF_PAIR:      return BITMAPS::ps_diff_pair_tune_length; break;
-        case DIFF_PAIR_SKEW: return BITMAPS::ps_diff_pair_tune_phase;  break;
+        case SINGLE: return BITMAPS::ps_tune_length; break;
+        case DIFF_PAIR: return BITMAPS::ps_diff_pair_tune_length; break;
+        case DIFF_PAIR_SKEW: return BITMAPS::ps_diff_pair_tune_phase; break;
         }
 
         return BITMAPS::unknown;
     }
 
     static PCB_TUNING_PATTERN* CreateNew( GENERATOR_TOOL* aTool, PCB_BASE_EDIT_FRAME* aFrame,
-                                          BOARD_CONNECTED_ITEM* aStartItem,
-                                          LENGTH_TUNING_MODE aMode );
+                                          BOARD_CONNECTED_ITEM* aStartItem, LENGTH_TUNING_MODE aMode );
 
     void EditStart( GENERATOR_TOOL* aTool, BOARD* aBoard, BOARD_COMMIT* aCommit ) override;
     bool Update( GENERATOR_TOOL* aTool, BOARD* aBoard, BOARD_COMMIT* aCommit ) override;
@@ -255,10 +247,7 @@ public:
         return bbox;
     }
 
-    std::vector<int> ViewGetLayers() const override
-    {
-        return { LAYER_ANCHOR, GetLayer() };
-    }
+    std::vector<int> ViewGetLayers() const override { return { LAYER_ANCHOR, GetLayer() }; }
 
     bool HitTest( const VECTOR2I& aPosition, int aAccuracy = 0 ) const override
     {
@@ -304,14 +293,9 @@ public:
             sel.Inflate( aAccuracy );
 
         // Convert selection box to polygon for accurate hit testing against the actual outline
-        SHAPE_LINE_CHAIN selPoly(
-                {
-                    sel.GetOrigin(),
-                    VECTOR2I( sel.GetRight(), sel.GetTop() ),
-                    sel.GetEnd(),
-                    VECTOR2I( sel.GetLeft(), sel.GetBottom() )
-                },
-                true );
+        SHAPE_LINE_CHAIN selPoly( { sel.GetOrigin(), VECTOR2I( sel.GetRight(), sel.GetTop() ), sel.GetEnd(),
+                                    VECTOR2I( sel.GetLeft(), sel.GetBottom() ) },
+                                  true );
 
         return KIGEOM::ShapeHitTest( selPoly, getOutline(), aContained );
     }
@@ -371,10 +355,7 @@ public:
         return m_trackWidth;
     }
 
-    void SetWidth( int aValue )
-    {
-        m_trackWidth = aValue;
-    }
+    void SetWidth( int aValue ) { m_trackWidth = aValue; }
 
     int GetNetCode() const
     {
@@ -437,7 +418,7 @@ public:
 
     // The un-meandered route the pattern was placed over; the outline is derived from it.
     const std::optional<SHAPE_LINE_CHAIN>& GetBaseLine() const { return m_baseLine; }
-    void SetBaseLine( const SHAPE_LINE_CHAIN& aBaseLine ) { m_baseLine = aBaseLine; }
+    void                                   SetBaseLine( const SHAPE_LINE_CHAIN& aBaseLine ) { m_baseLine = aBaseLine; }
 
     const std::optional<SHAPE_LINE_CHAIN>& GetBaseLineCoupled() const { return m_baseLineCoupled; }
     void SetBaseLineCoupled( const SHAPE_LINE_CHAIN& aBaseLine ) { m_baseLineCoupled = aBaseLine; }
@@ -452,14 +433,14 @@ public:
     {
         switch( m_tuningMode )
         {
-        case LENGTH_TUNING_MODE::SINGLE:         return PNS::PNS_MODE_TUNE_SINGLE;
-        case LENGTH_TUNING_MODE::DIFF_PAIR:      return PNS::PNS_MODE_TUNE_DIFF_PAIR;
+        case LENGTH_TUNING_MODE::SINGLE: return PNS::PNS_MODE_TUNE_SINGLE;
+        case LENGTH_TUNING_MODE::DIFF_PAIR: return PNS::PNS_MODE_TUNE_DIFF_PAIR;
         case LENGTH_TUNING_MODE::DIFF_PAIR_SKEW: return PNS::PNS_MODE_TUNE_DIFF_PAIR_SKEW;
-        default:                                 return PNS::PNS_MODE_TUNE_SINGLE;
+        default: return PNS::PNS_MODE_TUNE_SINGLE;
         }
     }
 
-    PNS::MEANDER_SETTINGS& GetSettings() { return m_settings; }
+    PNS::MEANDER_SETTINGS&       GetSettings() { return m_settings; }
     const PNS::MEANDER_SETTINGS& GetSettings() const { return m_settings; }
 
     const wxString& GetTuningInfo() const { return m_tuningInfo; }
@@ -572,8 +553,10 @@ public:
     void SetSingleSided( bool aValue ) { m_settings.m_singleSided = aValue; }
 
     bool IsRounded() const { return m_settings.m_cornerStyle == PNS::MEANDER_STYLE_ROUND; }
-    void SetRounded( bool aFlag ) { m_settings.m_cornerStyle = aFlag ? PNS::MEANDER_STYLE_ROUND
-                                                                     : PNS::MEANDER_STYLE_CHAMFER; }
+    void SetRounded( bool aFlag )
+    {
+        m_settings.m_cornerStyle = aFlag ? PNS::MEANDER_STYLE_ROUND : PNS::MEANDER_STYLE_CHAMFER;
+    }
 
     std::vector<std::pair<wxString, wxVariant>> GetRowData() override
     {
@@ -584,7 +567,7 @@ public:
     }
 
     const STRING_ANY_MAP GetProperties() const override;
-    void SetProperties( const STRING_ANY_MAP& aProps ) override;
+    void                 SetProperties( const STRING_ANY_MAP& aProps ) override;
 
     void Serialize( google::protobuf::Any& aContainer ) const override;
     bool Deserialize( const google::protobuf::Any& aContainer ) override;
@@ -613,16 +596,14 @@ protected:
 
     bool baselineValid();
 
-    bool initBaseLine( PNS::ROUTER* aRouter, int aPNSLayer, BOARD* aBoard, VECTOR2I& aStart,
-                       VECTOR2I& aEnd, NETINFO_ITEM* aNet,
-                       std::optional<SHAPE_LINE_CHAIN>& aBaseLine );
+    bool initBaseLine( PNS::ROUTER* aRouter, int aPNSLayer, BOARD* aBoard, VECTOR2I& aStart, VECTOR2I& aEnd,
+                       NETINFO_ITEM* aNet, std::optional<SHAPE_LINE_CHAIN>& aBaseLine );
 
     bool initBaseLines( PNS::ROUTER* aRouter, int aPNSLayer, BOARD* aBoard );
 
     bool removeToBaseline( PNS::ROUTER* aRouter, int aPNSLayer, SHAPE_LINE_CHAIN& aBaseLine );
 
-    bool resetToBaseline( GENERATOR_TOOL* aTool, int aPNSLayer, SHAPE_LINE_CHAIN& aBaseLine,
-                          bool aPrimary );
+    bool resetToBaseline( GENERATOR_TOOL* aTool, int aPNSLayer, SHAPE_LINE_CHAIN& aBaseLine, bool aPrimary );
 
     SHAPE_LINE_CHAIN getOutline() const;
 
@@ -652,28 +633,28 @@ protected:
     }
 
 protected:
-    VECTOR2I              m_end;
+    VECTOR2I m_end;
 
     PNS::MEANDER_SETTINGS m_settings;
 
     std::optional<SHAPE_LINE_CHAIN> m_baseLine;
     std::optional<SHAPE_LINE_CHAIN> m_baseLineCoupled;
 
-    int                   m_trackWidth;
-    int                   m_assembledLineWidth;
-    int                   m_diffPairGap;
+    int m_trackWidth;
+    int m_assembledLineWidth;
+    int m_diffPairGap;
 
-    LENGTH_TUNING_MODE    m_tuningMode;
+    LENGTH_TUNING_MODE m_tuningMode;
 
-    wxString              m_lastNetName;
-    wxString              m_tuningInfo;
-    long long             m_tuningLength;
+    wxString  m_lastNetName;
+    wxString  m_tuningInfo;
+    long long m_tuningLength;
 
     PNS::MEANDER_PLACER_BASE::TUNING_STATUS m_tuningStatus;
 
-    bool                  m_updateSideFromEnd;
+    bool m_updateSideFromEnd;
 
-    bool                  m_hasRuleTarget = false;
+    bool m_hasRuleTarget = false;
 
     // Bridging cache (pad-to-pad gaps across 2-net series components in a chain)
 public:

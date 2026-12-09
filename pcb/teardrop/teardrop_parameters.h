@@ -30,7 +30,7 @@ enum TARGET_TD
 {
     TARGET_UNKNOWN = -1,
     TARGET_ROUND = 0,
-    TARGET_RECT =  1,
+    TARGET_RECT = 1,
     TARGET_TRACK = 2,
     TARGET_COUNT = 3
 };
@@ -43,10 +43,10 @@ enum TARGET_TD
 class TEARDROP_PARAMETERS
 {
 public:
-    TEARDROP_PARAMETERS():
+    TEARDROP_PARAMETERS() :
             m_TdMaxLen( pcbIUScale.mmToIU( 1.0 ) ),
             m_TdMaxWidth( pcbIUScale.mmToIU( 2.0 ) ),
-            m_BestLengthRatio( 0.5),
+            m_BestLengthRatio( 0.5 ),
             m_BestWidthRatio( 1.0 ),
             m_WidthtoSizeFilterRatio( 0.9 ),
             m_CurvedEdges( false ),
@@ -77,38 +77,31 @@ public:
         m_BestWidthRatio = aHeightRatio;
     }
 
-    bool operator== ( const TEARDROP_PARAMETERS& aOther ) const
+    bool operator==( const TEARDROP_PARAMETERS& aOther ) const
     {
-        return m_Enabled == aOther.m_Enabled &&
-               m_AllowUseTwoTracks == aOther.m_AllowUseTwoTracks &&
-               m_TdMaxLen == aOther.m_TdMaxLen &&
-               m_TdMaxWidth == aOther.m_TdMaxWidth &&
-               m_BestLengthRatio == aOther.m_BestLengthRatio &&
-               m_BestWidthRatio == aOther.m_BestWidthRatio &&
-               m_CurvedEdges == aOther.m_CurvedEdges &&
-               m_WidthtoSizeFilterRatio == aOther.m_WidthtoSizeFilterRatio &&
-               m_TdOnPadsInZones == aOther.m_TdOnPadsInZones;
+        return m_Enabled == aOther.m_Enabled && m_AllowUseTwoTracks == aOther.m_AllowUseTwoTracks
+               && m_TdMaxLen == aOther.m_TdMaxLen && m_TdMaxWidth == aOther.m_TdMaxWidth
+               && m_BestLengthRatio == aOther.m_BestLengthRatio && m_BestWidthRatio == aOther.m_BestWidthRatio
+               && m_CurvedEdges == aOther.m_CurvedEdges && m_WidthtoSizeFilterRatio == aOther.m_WidthtoSizeFilterRatio
+               && m_TdOnPadsInZones == aOther.m_TdOnPadsInZones;
     }
 
-    bool operator!= ( const TEARDROP_PARAMETERS& aOther ) const
-    {
-        return !( *this == aOther );
-    }
+    bool operator!=( const TEARDROP_PARAMETERS& aOther ) const { return !( *this == aOther ); }
 
 public:
     /// max allowed length for teardrops in IU. <= 0 to disable
-    int     m_TdMaxLen;
+    int m_TdMaxLen;
     /// max allowed height for teardrops in IU. <= 0 to disable
-    int     m_TdMaxWidth;
+    int m_TdMaxWidth;
     /// The length of a teardrop as ratio between length and size of pad/via
-    double  m_BestLengthRatio;
+    double m_BestLengthRatio;
     /// The height of a teardrop as ratio between height and size of pad/via
-    double  m_BestWidthRatio;
+    double m_BestWidthRatio;
     /// The ratio (H/D) between the via/pad size and the track width max value to create a teardrop
     /// 1.0 (100 %) always creates a teardrop, 0.0 (0%) never create a teardrop
-    double  m_WidthtoSizeFilterRatio;
+    double m_WidthtoSizeFilterRatio;
     /// True if the teardrop should be curved
-    bool    m_CurvedEdges;
+    bool m_CurvedEdges;
 
     /// Flag to enable teardrops
     bool m_Enabled;
@@ -117,7 +110,6 @@ public:
     /// A filter to exclude pads inside zone fills
     bool m_TdOnPadsInZones;
 };
-
 
 
 /**
@@ -130,16 +122,16 @@ class TEARDROP_PARAMETERS_LIST
 
 public:
     /// True to create teardrops for vias
-    bool     m_TargetVias;
+    bool m_TargetVias;
     /// True to create teardrops for pads with holes
-    bool     m_TargetPTHPads;
+    bool m_TargetPTHPads;
     /// True to create teardrops for pads SMD, edge connectors,
-    bool     m_TargetSMDPads;
+    bool m_TargetSMDPads;
     /// True to create teardrops at the end of a track connected to the end of
     /// another track having a different width
-    bool     m_TargetTrack2Track;
+    bool m_TargetTrack2Track;
     /// True to create teardrops for round shapes only
-    bool     m_UseRoundShapesOnly;
+    bool m_UseRoundShapesOnly;
 
 public:
     TEARDROP_PARAMETERS_LIST() :
@@ -149,26 +141,20 @@ public:
             m_TargetTrack2Track( false ),
             m_UseRoundShapesOnly( false )
     {
-        m_params_list.emplace_back();     // parameters for TARGET_ROUND
-        m_params_list.emplace_back();     // parameters for TARGET_RECT
-        m_params_list.emplace_back();     // parameters for TARGET_TRACK
+        m_params_list.emplace_back(); // parameters for TARGET_ROUND
+        m_params_list.emplace_back(); // parameters for TARGET_RECT
+        m_params_list.emplace_back(); // parameters for TARGET_TRACK
     }
 
     /**
      * @return the TEARDROP_PARAMETERS for aTdType target item
      */
-    TEARDROP_PARAMETERS* GetParameters( TARGET_TD aTdType )
-    {
-        return &m_params_list.at( aTdType );
-    }
+    TEARDROP_PARAMETERS* GetParameters( TARGET_TD aTdType ) { return &m_params_list.at( aTdType ); }
 
     /**
      * @return the number of TEARDROP_PARAMETERS item. Should be 3
      */
-    size_t GetParametersCount()
-    {
-        return m_params_list.size();
-    }
+    size_t GetParametersCount() { return m_params_list.size(); }
 };
 
 
@@ -184,4 +170,4 @@ std::string GetTeardropTargetCanonicalName( TARGET_TD aTdType );
  */
 TARGET_TD GetTeardropTargetTypeFromCanonicalName( const std::string& aTargetName );
 
-#endif  // ifndef TEARDROP_PARAMS_H
+#endif // ifndef TEARDROP_PARAMS_H

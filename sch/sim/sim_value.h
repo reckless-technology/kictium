@@ -29,26 +29,26 @@
 
 // Undef some annoying defines in windows headers added by pegtl.hpp
 // that can create issues in .cpp files, mainly on msys2
-#if defined (__MINGW32__)
-#if defined ( LoadLibrary )
-    #undef LoadLibrary
+#if defined( __MINGW32__ )
+#if defined( LoadLibrary )
+#undef LoadLibrary
 #endif
-#if defined ( GetClassInfo )
-    #undef GetClassInfo
+#if defined( GetClassInfo )
+#undef GetClassInfo
 #endif
 #endif
 
 
 namespace SIM_VALUE_GRAMMAR
 {
-    using namespace tao::pegtl;
+using namespace tao::pegtl;
 
-    enum class NOTATION
-    {
-        SI,
-        SPICE
-    };
-}
+enum class NOTATION
+{
+    SI,
+    SPICE
+};
+} // namespace SIM_VALUE_GRAMMAR
 
 
 class SIM_VALUE
@@ -72,8 +72,7 @@ public:
         TYPE_COMPLEX_VECTOR
     };
 
-    static std::string ConvertNotation( const std::string& aString, NOTATION aFromNotation,
-                                        NOTATION aToNotation );
+    static std::string ConvertNotation( const std::string& aString, NOTATION aFromNotation, NOTATION aToNotation );
 
     static std::string Normalize( double aValue );
 
@@ -89,86 +88,111 @@ public:
 
 namespace SIM_VALUE_GRAMMAR
 {
-    template <NOTATION Notation>
-    std::string allowedIntChars;
+template <NOTATION Notation>
+std::string allowedIntChars;
 
 
-    struct digits : plus<tao::pegtl::digit> {}; // For some reason it fails on just "digit".
+struct digits : plus<tao::pegtl::digit>
+{
+}; // For some reason it fails on just "digit".
 
-    struct sign : one<'+', '-'> {};
+struct sign : one<'+', '-'>
+{
+};
 
-    struct intPart : seq<opt<sign>, digits> {};
+struct intPart : seq<opt<sign>, digits>
+{
+};
 
-    //struct fracPartPrefix : one<'.'> {};
-    struct fracPart : digits {};
-    //struct fracPartWithPrefix : seq<fracPartPrefix, fracPart> {};
-
-
-    template <SIM_VALUE::TYPE ValueType>
-    struct significand;
-
-    template <> struct significand<SIM_VALUE::TYPE_FLOAT> :
-        sor<seq<intPart, one<'.'>, fracPart>,
-            seq<intPart, one<'.'>>,
-            intPart,
-            seq<one<'.'>, fracPart>,
-            one<'.'>,
-            one<'-'>> {};
-
-    template <> struct significand<SIM_VALUE::TYPE_INT> : intPart {};
+//struct fracPartPrefix : one<'.'> {};
+struct fracPart : digits
+{
+};
+//struct fracPartWithPrefix : seq<fracPartPrefix, fracPart> {};
 
 
-    struct exponentPrefix : one<'e', 'E'> {};
-    struct exponent : seq<opt<sign>, opt<digits>> {};
-    struct exponentWithPrefix : seq<exponentPrefix, exponent> {};
+template <SIM_VALUE::TYPE ValueType>
+struct significand;
+
+template <>
+struct significand<SIM_VALUE::TYPE_FLOAT> : sor<seq<intPart, one<'.'>, fracPart>, seq<intPart, one<'.'>>, intPart,
+                                                seq<one<'.'>, fracPart>, one<'.'>, one<'-'>>
+{
+};
+
+template <>
+struct significand<SIM_VALUE::TYPE_INT> : intPart
+{
+};
 
 
-    template <SIM_VALUE::TYPE ValueType, NOTATION Notation>
-    struct unitPrefix;
+struct exponentPrefix : one<'e', 'E'>
+{
+};
+struct exponent : seq<opt<sign>, opt<digits>>
+{
+};
+struct exponentWithPrefix : seq<exponentPrefix, exponent>
+{
+};
 
-    template <> struct unitPrefix<SIM_VALUE::TYPE_INT, NOTATION::SI>
-        : one<'k', 'K', 'M', 'G', 'T', 'P', 'E'> {};
-    template <> struct unitPrefix<SIM_VALUE::TYPE_INT, NOTATION::SPICE>
-        : sor<TAO_PEGTL_ISTRING( "k" ),
-              TAO_PEGTL_ISTRING( "Meg" ),
-              TAO_PEGTL_ISTRING( "G" ),
-              TAO_PEGTL_ISTRING( "T" )> {};
 
-    template <> struct unitPrefix<SIM_VALUE::TYPE_FLOAT, NOTATION::SI>
-        : one<'a', 'f', 'p', 'n', 'u', 'm', 'k', 'K', 'M', 'G', 'T', 'P', 'E'> {};
-    template <> struct unitPrefix<SIM_VALUE::TYPE_FLOAT, NOTATION::SPICE>
-        : sor<TAO_PEGTL_ISTRING( "f" ),
-              TAO_PEGTL_ISTRING( "p" ),
-              TAO_PEGTL_ISTRING( "n" ),
-              TAO_PEGTL_ISTRING( "u" ),
+template <SIM_VALUE::TYPE ValueType, NOTATION Notation>
+struct unitPrefix;
+
+template <>
+struct unitPrefix<SIM_VALUE::TYPE_INT, NOTATION::SI> : one<'k', 'K', 'M', 'G', 'T', 'P', 'E'>
+{
+};
+template <>
+struct unitPrefix<SIM_VALUE::TYPE_INT, NOTATION::SPICE>
+        : sor<TAO_PEGTL_ISTRING( "k" ), TAO_PEGTL_ISTRING( "Meg" ), TAO_PEGTL_ISTRING( "G" ), TAO_PEGTL_ISTRING( "T" )>
+{
+};
+
+template <>
+struct unitPrefix<SIM_VALUE::TYPE_FLOAT, NOTATION::SI>
+        : one<'a', 'f', 'p', 'n', 'u', 'm', 'k', 'K', 'M', 'G', 'T', 'P', 'E'>
+{
+};
+template <>
+struct unitPrefix<SIM_VALUE::TYPE_FLOAT, NOTATION::SPICE>
+        : sor<TAO_PEGTL_ISTRING( "f" ), TAO_PEGTL_ISTRING( "p" ), TAO_PEGTL_ISTRING( "n" ), TAO_PEGTL_ISTRING( "u" ),
               TAO_PEGTL_ISTRING( "Meg" ), // "Meg" must be before "m".
               TAO_PEGTL_ISTRING( "m" ),
               //TAO_PEGTL_ISTRING( "mil" ),
-              TAO_PEGTL_ISTRING( "k" ),
-              TAO_PEGTL_ISTRING( "G" ),
-              TAO_PEGTL_ISTRING( "T" )> {};
+              TAO_PEGTL_ISTRING( "k" ), TAO_PEGTL_ISTRING( "G" ), TAO_PEGTL_ISTRING( "T" )>
+{
+};
 
 
-    template <NOTATION Notation>
-    struct garbageSuffix;
+template <NOTATION Notation>
+struct garbageSuffix;
 
-    template <> struct garbageSuffix<NOTATION::SI> : seq<> {};
-    template <> struct garbageSuffix<NOTATION::SPICE> : star<alpha> {};
-
-
-    template <SIM_VALUE::TYPE ValueType, NOTATION Notation>
-    struct number : seq<opt<significand<ValueType>>,
-                        opt<exponentWithPrefix>,
-                        opt<unitPrefix<ValueType, Notation>>,
-                        garbageSuffix<Notation>> {};
-
-    template <SIM_VALUE::TYPE ValueType, NOTATION Notation>
-    struct numberGrammar : must<number<ValueType, Notation>, tao::pegtl::eof> {};
+template <>
+struct garbageSuffix<NOTATION::SI> : seq<>
+{
+};
+template <>
+struct garbageSuffix<NOTATION::SPICE> : star<alpha>
+{
+};
 
 
-    bool IsValid( const std::string& aString,
-                  SIM_VALUE::TYPE aValueType = SIM_VALUE::TYPE_FLOAT,
-                  NOTATION aNotation = NOTATION::SI );
-}
+template <SIM_VALUE::TYPE ValueType, NOTATION Notation>
+struct number : seq<opt<significand<ValueType>>, opt<exponentWithPrefix>, opt<unitPrefix<ValueType, Notation>>,
+                    garbageSuffix<Notation>>
+{
+};
+
+template <SIM_VALUE::TYPE ValueType, NOTATION Notation>
+struct numberGrammar : must<number<ValueType, Notation>, tao::pegtl::eof>
+{
+};
+
+
+bool IsValid( const std::string& aString, SIM_VALUE::TYPE aValueType = SIM_VALUE::TYPE_FLOAT,
+              NOTATION aNotation = NOTATION::SI );
+} // namespace SIM_VALUE_GRAMMAR
 
 #endif // SIM_VALUE_H

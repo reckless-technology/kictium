@@ -71,8 +71,8 @@ class XCAFApp_Application;
 class XCAFDoc_ColorTool;
 class XCAFDoc_ShapeTool;
 
-typedef std::pair< std::string, TDF_Label > MODEL_DATUM;
-typedef std::map< std::string, TDF_Label > MODEL_MAP;
+typedef std::pair<std::string, TDF_Label> MODEL_DATUM;
+typedef std::map<std::string, TDF_Label>  MODEL_MAP;
 
 
 enum class OUTPUT_FORMAT
@@ -102,20 +102,18 @@ public:
     // add a pad shape (must be in final position)
     // if aClipPolygon is not nullptr, the pad shape will be clipped by aClipPolygon
     // (usually aClipPolygon is the board outlines and use for castelleted pads)
-    bool AddPadShape( const PAD* aPad, const VECTOR2D& aOrigin, bool aVia,
-                      SHAPE_POLY_SET* aClipPolygon = nullptr );
+    bool AddPadShape( const PAD* aPad, const VECTOR2D& aOrigin, bool aVia, SHAPE_POLY_SET* aClipPolygon = nullptr );
 
     // add a pad hole or slot (must be in final position)
-    bool AddHole( const SHAPE_SEGMENT& aShape, int aPlatingThickness, PCB_LAYER_ID aLayerTop,
-                  PCB_LAYER_ID aLayerBot, bool aVia, const VECTOR2D& aOrigin, bool aCutCopper,
-                  bool aCutBody );
+    bool AddHole( const SHAPE_SEGMENT& aShape, int aPlatingThickness, PCB_LAYER_ID aLayerTop, PCB_LAYER_ID aLayerBot,
+                  bool aVia, const VECTOR2D& aOrigin, bool aCutCopper, bool aCutBody );
 
     // add a pad's rectangular hole, as prisms of its outline (must be in final position)
     bool AddHole( const PAD& aPad, int aPlatingThickness, const VECTOR2D& aOrigin );
 
     // add a plated hole shape (without the hole)
-    bool AddBarrel( const SHAPE_SEGMENT& aShape, PCB_LAYER_ID aLayerTop, PCB_LAYER_ID aLayerBot,
-                    bool aVia, const VECTOR2D& aOrigin, const wxString& aNetname );
+    bool AddBarrel( const SHAPE_SEGMENT& aShape, PCB_LAYER_ID aLayerTop, PCB_LAYER_ID aLayerBot, bool aVia,
+                    const VECTOR2D& aOrigin, const wxString& aNetname );
 
     /**
      * Add a backdrill hole shape to remove board material and copper plating.
@@ -130,8 +128,8 @@ public:
      * @param aOrigin The origin offset for coordinate transformation
      * @return true if successfully added
      */
-    bool AddBackdrill( const SHAPE_SEGMENT& aShape, PCB_LAYER_ID aLayerStart,
-                       PCB_LAYER_ID aLayerEnd, const VECTOR2D& aOrigin );
+    bool AddBackdrill( const SHAPE_SEGMENT& aShape, PCB_LAYER_ID aLayerStart, PCB_LAYER_ID aLayerEnd,
+                       const VECTOR2D& aOrigin );
 
     /**
      * Add a counterbore shape to remove board material from the top or bottom of a hole.
@@ -146,8 +144,8 @@ public:
      * @param aOrigin The origin offset for coordinate transformation
      * @return true if successfully added
      */
-    bool AddCounterbore( const VECTOR2I& aPosition, int aDiameter, int aDepth,
-                         bool aFrontSide, const VECTOR2D& aOrigin );
+    bool AddCounterbore( const VECTOR2I& aPosition, int aDiameter, int aDepth, bool aFrontSide,
+                         const VECTOR2D& aOrigin );
 
     /**
      * Add a countersink shape to remove board material from the top or bottom of a hole.
@@ -164,8 +162,8 @@ public:
      * @param aOrigin The origin offset for coordinate transformation
      * @return true if successfully added
      */
-    bool AddCountersink( const VECTOR2I& aPosition, int aDiameter, int aDepth, int aAngle,
-                         bool aFrontSide, const VECTOR2D& aOrigin );
+    bool AddCountersink( const VECTOR2I& aPosition, int aDiameter, int aDepth, int aAngle, bool aFrontSide,
+                         const VECTOR2D& aOrigin );
 
     /**
      * Get the knockout diameters for copper layers that a counterbore or countersink crosses.
@@ -180,17 +178,15 @@ public:
      * @param aFrontSide True if feature is on the front (top) side, false for back (bottom)
      * @return A map of PCB_LAYER_ID to knockout diameter (in IU) for each affected copper layer
      */
-    std::map<PCB_LAYER_ID, int> GetCopperLayerKnockouts( int aDiameter, int aDepth,
-                                                         int aAngle, bool aFrontSide );
+    std::map<PCB_LAYER_ID, int> GetCopperLayerKnockouts( int aDiameter, int aDepth, int aAngle, bool aFrontSide );
 
     // add a set of polygons (must be in final position)
-    bool AddPolygonShapes( const SHAPE_POLY_SET* aPolyShapes, PCB_LAYER_ID aLayer,
-                           const VECTOR2D& aOrigin, const wxString& aNetname );
+    bool AddPolygonShapes( const SHAPE_POLY_SET* aPolyShapes, PCB_LAYER_ID aLayer, const VECTOR2D& aOrigin,
+                           const wxString& aNetname );
 
     // add a component at the given position and orientation
-    bool AddComponent( const wxString& aBaseName, const wxString& aFileName,
-                       const std::vector<wxString>& aAltFilenames, const wxString& aRefDes,
-                       bool aBottom, VECTOR2D aPosition, double aRotation, VECTOR3D aOffset,
+    bool AddComponent( const wxString& aBaseName, const wxString& aFileName, const std::vector<wxString>& aAltFilenames,
+                       const wxString& aRefDes, bool aBottom, VECTOR2D aPosition, double aRotation, VECTOR3D aOffset,
                        VECTOR3D aOrientation, VECTOR3D aScale, bool aSubstituteModels = true );
 
     void SetCopperColor( double r, double g, double b );
@@ -221,8 +217,8 @@ public:
      * @param aOrigin is the origin of the coordinates.
      * @return true if success
      */
-    bool MakeShapes( std::vector<TopoDS_Shape>& aShapes, const SHAPE_POLY_SET& aPolySet,
-                     bool aConvertToArcs, double aThickness, double aZposition, const VECTOR2D& aOrigin );
+    bool MakeShapes( std::vector<TopoDS_Shape>& aShapes, const SHAPE_POLY_SET& aPolySet, bool aConvertToArcs,
+                     double aThickness, double aZposition, const VECTOR2D& aOrigin );
 
     /**
      * Add an extruded 3D body from a 2D outline polygon.
@@ -265,9 +261,8 @@ public:
      * @param aOrigin is the origin of the coordinates.
      * @return true if success
      */
-    bool MakeShapeAsThickSegment( TopoDS_Shape& aShape, const VECTOR2D& aStartPoint,
-                                  const VECTOR2D& aEndPoint, double aWidth, double aThickness,
-                                  double aZposition, const VECTOR2D& aOrigin );
+    bool MakeShapeAsThickSegment( TopoDS_Shape& aShape, const VECTOR2D& aStartPoint, const VECTOR2D& aEndPoint,
+                                  double aWidth, double aThickness, double aZposition, const VECTOR2D& aOrigin );
 
     /**
      * Make a polygonal shape to create a vertical wall.
@@ -279,8 +274,8 @@ public:
      * @param aOrigin is the origin of the coordinates
      * @return true if success
      */
-    bool MakePolygonAsWall( TopoDS_Shape& aShape, SHAPE_POLY_SET& aPolySet, double aHeight,
-                            double aZposition, const VECTOR2D& aOrigin );
+    bool MakePolygonAsWall( TopoDS_Shape& aShape, SHAPE_POLY_SET& aPolySet, double aHeight, double aZposition,
+                            const VECTOR2D& aOrigin );
 
 #ifdef SUPPORTS_IGES
     // write the assembly model in IGES format
@@ -323,6 +318,7 @@ public:
 
     // write the assembly in U3D format (mesh)
     bool WritePDF( const wxString& aFileName );
+
 private:
     /**
      * @return true if the board(s) outline is valid. False otherwise
@@ -356,9 +352,8 @@ private:
      * @return true if successfully loaded, false on error.
      */
     bool getModelLabel( const wxString& aBaseName, const wxString& aFileName,
-                        const std::vector<wxString>& aAltFilenames, VECTOR3D aScale,
-                        TDF_Label& aLabel, bool aSubstituteModels,
-                        wxString* aErrorMessage = nullptr );
+                        const std::vector<wxString>& aAltFilenames, VECTOR3D aScale, TDF_Label& aLabel,
+                        bool aSubstituteModels, wxString* aErrorMessage = nullptr );
 
     bool getModelLocation( bool aBottom, const VECTOR2D& aPosition, double aRotation, const VECTOR3D& aOffset,
                            const VECTOR3D& aOrientation, TopLoc_Location& aLocation );
@@ -369,33 +364,33 @@ private:
 
     bool performMeshing( Handle( XCAFDoc_ShapeTool ) & aShapeTool );
 
-    TDF_Label transferModel( Handle( TDocStd_Document )& source, Handle( TDocStd_Document ) & dest,
+    TDF_Label transferModel( Handle( TDocStd_Document ) & source, Handle( TDocStd_Document ) & dest,
                              const VECTOR3D& aScale );
 
     bool CompressSTEP( wxString& inputFile, wxString& outputFile );
 
-    Handle( XCAFApp_Application )   m_app;
-    Handle( TDocStd_Document )      m_doc;
-    Handle( XCAFDoc_ShapeTool )     m_assy;
-    TDF_Label                       m_assy_label;
-    bool                            m_hasPCB;           // set true if CreatePCB() has been invoked
-    bool                            m_simplifyShapes;   // convert parts of outlines to arcs where possible
-    bool                            m_fuseShapes;       // fuse geometry together
-    bool                            m_extraPadThickness; // add extra thickness to pads
-    std::vector<TDF_Label>          m_pcb_labels;       // labels for the PCB model (one by main outline)
-    MODEL_MAP                       m_models;           // map of file names to model labels
-    int                             m_components;       // number of successfully loaded components;
-    double                          m_precision;        // model (length unit) numeric precision
-    double                          m_angleprec;        // angle numeric precision
-    double                          m_copperColor[3];   // copper, RGB values
-    double                          m_padColor[3];      // pads, RGB values
-    BOARD_STACKUP                   m_stackup;          // board stackup
-    LSET                            m_enabledLayers;    // a set of layers enabled for export
-    wxString                        m_netFilter;        // remove nets not matching this wildcard
+    Handle( XCAFApp_Application ) m_app;
+    Handle( TDocStd_Document ) m_doc;
+    Handle( XCAFDoc_ShapeTool ) m_assy;
+    TDF_Label              m_assy_label;
+    bool                   m_hasPCB;            // set true if CreatePCB() has been invoked
+    bool                   m_simplifyShapes;    // convert parts of outlines to arcs where possible
+    bool                   m_fuseShapes;        // fuse geometry together
+    bool                   m_extraPadThickness; // add extra thickness to pads
+    std::vector<TDF_Label> m_pcb_labels;        // labels for the PCB model (one by main outline)
+    MODEL_MAP              m_models;            // map of file names to model labels
+    int                    m_components;        // number of successfully loaded components;
+    double                 m_precision;         // model (length unit) numeric precision
+    double                 m_angleprec;         // angle numeric precision
+    double                 m_copperColor[3];    // copper, RGB values
+    double                 m_padColor[3];       // pads, RGB values
+    BOARD_STACKUP          m_stackup;           // board stackup
+    LSET                   m_enabledLayers;     // a set of layers enabled for export
+    wxString               m_netFilter;         // remove nets not matching this wildcard
 
-    double                          m_minx;             // leftmost curve point
-    double                          m_mergeOCCMaxDist;  // minimum distance (mm) below which two
-                                                        // points are considered coincident by OCC
+    double m_minx;            // leftmost curve point
+    double m_mergeOCCMaxDist; // minimum distance (mm) below which two
+                              // points are considered coincident by OCC
 
     // Holes in copper and main outlines
     std::vector<TopoDS_Shape> m_copperCutouts;

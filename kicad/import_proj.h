@@ -36,8 +36,7 @@ class KICAD_MANAGER_FRAME;
 class IMPORT_PROJ_HELPER
 {
 public:
-    IMPORT_PROJ_HELPER( KICAD_MANAGER_FRAME*         aframe,
-                        const std::vector<wxString>& aSchFileExtensions,
+    IMPORT_PROJ_HELPER( KICAD_MANAGER_FRAME* aframe, const std::vector<wxString>& aSchFileExtensions,
                         const std::vector<wxString>& aPcbFileExtensions );
 
     /**

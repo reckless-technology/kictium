@@ -22,8 +22,7 @@
 #include <jobs/job_special_copyfiles.h>
 
 
-DIALOG_COPYFILES_JOB_SETTINGS::DIALOG_COPYFILES_JOB_SETTINGS( wxWindow* aParent,
-                                                              JOB_SPECIAL_COPYFILES* aJob ) :
+DIALOG_COPYFILES_JOB_SETTINGS::DIALOG_COPYFILES_JOB_SETTINGS( wxWindow* aParent, JOB_SPECIAL_COPYFILES* aJob ) :
         DIALOG_COPYFILES_JOB_SETTINGS_BASE( aParent ),
         m_job( aJob )
 {

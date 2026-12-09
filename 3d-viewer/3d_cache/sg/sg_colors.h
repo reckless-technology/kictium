@@ -42,9 +42,9 @@ public:
     void unlinkChildNode( const SGNODE* aNode ) noexcept override;
     void unlinkRefNode( const SGNODE* aNode ) noexcept override;
 
-    SGNODE* FindNode(const char *aNodeName, const SGNODE *aCaller) noexcept override;
-    bool AddRefNode( SGNODE* aNode ) noexcept override;
-    bool AddChildNode( SGNODE* aNode ) noexcept override;
+    SGNODE* FindNode( const char* aNodeName, const SGNODE* aCaller ) noexcept override;
+    bool    AddRefNode( SGNODE* aNode ) noexcept override;
+    bool    AddChildNode( SGNODE* aNode ) noexcept override;
 
     bool GetColorList( size_t& aListSize, SGCOLOR*& aColorList );
     void SetColorList( size_t aListSize, const SGCOLOR* aColorList );
@@ -57,7 +57,7 @@ public:
     bool WriteCache( std::ostream& aFile, SGNODE* parentNode ) override;
     bool ReadCache( std::istream& aFile, SGNODE* parentNode ) override;
 
-    std::vector< SGCOLOR > colors;
+    std::vector<SGCOLOR> colors;
 };
 
-#endif  // SG_COLORS_H
+#endif // SG_COLORS_H

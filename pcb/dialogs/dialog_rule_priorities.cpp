@@ -290,10 +290,11 @@ void DIALOG_RULE_PRIORITIES::onKindChoice( wxCommandEvent& aEvent [[maybe_unused
 void DIALOG_RULE_PRIORITIES::onSelection( wxGridEvent& aEvent )
 {
     m_grid->SelectRow( aEvent.GetRow() );
-    CallAfter( [this]()
-               {
-                   updateButtons();
-               } );
+    CallAfter(
+            [this]()
+            {
+                updateButtons();
+            } );
     aEvent.Skip();
 }
 

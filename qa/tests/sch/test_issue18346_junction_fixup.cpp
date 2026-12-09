@@ -40,8 +40,7 @@ BOOST_AUTO_TEST_CASE( Issue18346JunctionFixupOnLoad )
 {
     LOCALE_IO dummy;
 
-    wxString schPath = wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir() ) +
-                       wxS( "issue18346.kicad_sch" );
+    wxString schPath = wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir() ) + wxS( "issue18346.kicad_sch" );
 
     std::unique_ptr<SCHEMATIC> sch( EESCHEMA_HELPERS::LoadSchematic( schPath, true, true ) );
     BOOST_REQUIRE( sch != nullptr );
@@ -59,7 +58,7 @@ BOOST_AUTO_TEST_CASE( Issue18346JunctionFixupOnLoad )
         needed += static_cast<int>( screen->GetNeededJunctions( allItems ).size() );
     }
 
-    BOOST_CHECK_MESSAGE( needed == 0,
-                         "Normal load path left " << needed
-                         << " junction(s) missing; FixupJunctionsAfterImport did not run" );
+    BOOST_CHECK_MESSAGE( needed == 0, "Normal load path left "
+                                              << needed
+                                              << " junction(s) missing; FixupJunctionsAfterImport did not run" );
 }

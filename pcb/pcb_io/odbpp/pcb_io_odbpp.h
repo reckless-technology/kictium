@@ -55,7 +55,11 @@ class ZONE;
 class PCB_IO_ODBPP : public PCB_IO
 {
 public:
-    PCB_IO_ODBPP() : PCB_IO( wxS( "ODBPlusPlus" ) ) { m_board = nullptr; }
+    PCB_IO_ODBPP() :
+            PCB_IO( wxS( "ODBPlusPlus" ) )
+    {
+        m_board = nullptr;
+    }
 
     ~PCB_IO_ODBPP() override;
 
@@ -87,8 +91,8 @@ public:
     /// Highest sigfig accepted by the exporter, matching the export dialog's spin control.
     static int MaxPrecision() { return 16; }
 
-    const ODB_FORMAT& GetFormat() const { return m_format; }
-    const FAB_STACKUP& GetFabStackup() const { return *m_fabStackup; }
+    const ODB_FORMAT&      GetFormat() const { return m_format; }
+    const FAB_STACKUP&     GetFabStackup() const { return *m_fabStackup; }
     const FAB_DRILL_MODEL& GetFabDrillModel();
 
     uint32_t NewUid() { return ++m_maxUid; }
@@ -108,10 +112,7 @@ public:
 public:
     inline std::vector<ODB_LAYER_NAME>& GetLayerNameList() { return m_layer_name_list; }
 
-    inline std::vector<std::shared_ptr<FOOTPRINT>>& GetLoadedFootprintList()
-    {
-        return m_loaded_footprints;
-    }
+    inline std::vector<std::shared_ptr<FOOTPRINT>>& GetLoadedFootprintList() { return m_loaded_footprints; }
 
     inline std::map<DRILL_SPAN, std::vector<BOARD_ITEM*>>& GetDrillLayerItemsMap() { return m_drill_layers; }
 
@@ -120,43 +121,31 @@ public:
         return m_auxilliary_layers;
     }
 
-    inline std::map<std::pair<PCB_LAYER_ID, PCB_LAYER_ID>, std::vector<BOARD_ITEM*>>&
-    GetSlotHolesMap()
+    inline std::map<std::pair<PCB_LAYER_ID, PCB_LAYER_ID>, std::vector<BOARD_ITEM*>>& GetSlotHolesMap()
     {
         return m_slot_holes;
     }
 
-    inline std::map<const PAD*, EDA_DATA::SUB_NET_TOEPRINT*>& GetPadSubnetMap()
-    {
-        return m_topeprint_subnets;
-    }
+    inline std::map<const PAD*, EDA_DATA::SUB_NET_TOEPRINT*>& GetPadSubnetMap() { return m_topeprint_subnets; }
 
     inline std::map<std::pair<PCB_LAYER_ID, ZONE*>, EDA_DATA::SUB_NET_PLANE*>& GetPlaneSubnetMap()
     {
         return m_plane_subnets;
     }
 
-    inline std::map<PCB_TRACK*, EDA_DATA::SUB_NET*>& GetViaTraceSubnetMap()
-    {
-        return m_via_trace_subnets;
-    }
+    inline std::map<PCB_TRACK*, EDA_DATA::SUB_NET*>& GetViaTraceSubnetMap() { return m_via_trace_subnets; }
 
-    void RecordNetTieFeature( const BOARD_ITEM* aItem, PCB_LAYER_ID aLayer, const wxString& aLayerName,
-                              size_t aIndex )
+    void RecordNetTieFeature( const BOARD_ITEM* aItem, PCB_LAYER_ID aLayer, const wxString& aLayerName, size_t aIndex )
     {
         m_netTieFeatures.try_emplace( std::make_pair( aItem, aLayer ), aLayerName, aIndex );
     }
 
-    const std::map<std::pair<const BOARD_ITEM*, PCB_LAYER_ID>, std::pair<wxString, size_t>>&
-    GetNetTieFeatures() const
+    const std::map<std::pair<const BOARD_ITEM*, PCB_LAYER_ID>, std::pair<wxString, size_t>>& GetNetTieFeatures() const
     {
         return m_netTieFeatures;
     }
 
-    const wxString& GetLegalNetName( int aNetCode ) const
-    {
-        return m_netNames.at( aNetCode );
-    }
+    const wxString& GetLegalNetName( int aNetCode ) const { return m_netNames.at( aNetCode ); }
 
 
     std::shared_ptr<ODB_TREE_WRITER> m_writer;
@@ -174,14 +163,13 @@ private:
     template <typename T, typename... Args>
     void Make( Args&&... args )
     {
-        std::shared_ptr<ODB_ENTITY_BASE> entity =
-                std::make_shared<T>( std::forward<Args>( args )... );
+        std::shared_ptr<ODB_ENTITY_BASE> entity = std::make_shared<T>( std::forward<Args>( args )... );
 
         if( entity )
             m_entities.push_back( entity );
     }
 
-    BOARD* m_board;
+    BOARD*     m_board;
     ODB_FORMAT m_format;
     uint32_t   m_maxUid = 0;
 

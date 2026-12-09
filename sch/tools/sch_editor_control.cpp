@@ -128,8 +128,8 @@ static const wxChar traceSchPaste[] = wxT( "KICAD_SCH_PASTE" );
 
 namespace
 {
-constexpr int clipboardMaxBitmapSize = 4096;
-constexpr double clipboardBboxInflation = 0.02;  // Small padding around selection
+constexpr int    clipboardMaxBitmapSize = 4096;
+constexpr double clipboardBboxInflation = 0.02; // Small padding around selection
 
 
 std::vector<SCH_ITEM*> collectSelectionItems( const SCH_SELECTION& aSelection )
@@ -154,8 +154,7 @@ BOX2I expandedSelectionBox( const SCH_SELECTION& aSelection )
     BOX2I bbox = aSelection.GetBoundingBox();
 
     if( bbox.GetWidth() > 0 && bbox.GetHeight() > 0 )
-        bbox.Inflate( bbox.GetWidth() * clipboardBboxInflation,
-                      bbox.GetHeight() * clipboardBboxInflation );
+        bbox.Inflate( bbox.GetWidth() * clipboardBboxInflation, bbox.GetHeight() * clipboardBboxInflation );
 
     return bbox;
 }
@@ -235,7 +234,7 @@ bool plotSelectionToSvg( SCH_EDIT_FRAME* aFrame, const SCH_SELECTION& aSelection
  * @param aIncludeDrawingSheet If true, include the drawing sheet layer in the render
  */
 wxImage renderSelectionToBitmap( SCH_EDIT_FRAME* aFrame, const SCH_SELECTION& aSelection, const BOX2I& aBBox,
-                                  int aWidth, int aHeight, bool aUseAlpha, bool aIncludeDrawingSheet )
+                                 int aWidth, int aHeight, bool aUseAlpha, bool aIncludeDrawingSheet )
 {
     wxImage image( aWidth, aHeight, false );
     image.SetAlpha();
@@ -347,8 +346,8 @@ wxImage renderSelectionToBitmap( SCH_EDIT_FRAME* aFrame, const SCH_SELECTION& aS
 }
 
 
-wxImage renderSelectionToImageForClipboard( SCH_EDIT_FRAME* aFrame, const SCH_SELECTION& aSelection,
-                                             const BOX2I& aBBox, bool aUseAlpha, bool aIncludeDrawingSheet )
+wxImage renderSelectionToImageForClipboard( SCH_EDIT_FRAME* aFrame, const SCH_SELECTION& aSelection, const BOX2I& aBBox,
+                                            bool aUseAlpha, bool aIncludeDrawingSheet )
 {
     const double c_targetPPI = 300;
     const double c_targetPixelsPerMM = c_targetPPI / 25.4;
@@ -667,8 +666,7 @@ int SCH_EDITOR_CONTROL::ExportSymbolsToLibrary( const TOOL_EVENT& aEvent [[maybe
 
     targetLib = m_frame->SelectLibrary( _( "Export Symbols" ), _( "Export symbols to library:" ),
                                         { { _( "Include power symbols in export" ), &savePowerSymbols },
-                                          { _( "Update schematic symbols to link to exported symbols" ), &map }
-                                        } );
+                                          { _( "Update schematic symbols to link to exported symbols" ), &map } } );
 
     if( targetLib.empty() )
         return 0;
@@ -775,16 +773,14 @@ int SCH_EDITOR_CONTROL::ExportSymbolsToLibrary( const TOOL_EVENT& aEvent [[maybe
 
 int SCH_EDITOR_CONTROL::SimProbe( const TOOL_EVENT& aEvent )
 {
-    static const std::vector<KICAD_T> voltageProbeTypes = {
-        SCH_ITEM_LOCATE_WIRE_T, SCH_JUNCTION_T, SCH_LABEL_T,
-        SCH_GLOBAL_LABEL_T, SCH_HIER_LABEL_T, SCH_SHEET_PIN_T
-    };
+    static const std::vector<KICAD_T> voltageProbeTypes = { SCH_ITEM_LOCATE_WIRE_T, SCH_JUNCTION_T,   SCH_LABEL_T,
+                                                            SCH_GLOBAL_LABEL_T,     SCH_HIER_LABEL_T, SCH_SHEET_PIN_T };
 
     PICKER_TOOL*     picker = m_toolMgr->GetTool<PICKER_TOOL>();
     KIWAY_PLAYER*    sim_player = m_frame->Kiway().Player( FRAME_SIMULATOR, false );
     SIMULATOR_FRAME* sim_Frame = static_cast<SIMULATOR_FRAME*>( sim_player );
 
-    if( !sim_Frame )     // Defensive coding; shouldn't happen.
+    if( !sim_Frame ) // Defensive coding; shouldn't happen.
         return 0;
 
     if( wxWindow* blocking_win = sim_Frame->Kiway().GetBlockingDialog() )
@@ -886,8 +882,7 @@ int SCH_EDITOR_CONTROL::SimProbe( const TOOL_EVENT& aEvent )
                     if( schItem->HasBusConnection( &sheet ) )
                         return true;
 
-                    if( const auto name = schItem->GetConnectionName( &sheet );
-                        name && !name->IsEmpty() )
+                    if( const auto name = schItem->GetConnectionName( &sheet ); name && !name->IsEmpty() )
                     {
                         wxString spiceNet = *name;
                         NETLIST_EXPORTER_SPICE::ConvertToSpiceMarkup( &spiceNet );
@@ -904,12 +899,12 @@ int SCH_EDITOR_CONTROL::SimProbe( const TOOL_EVENT& aEvent )
             [this]( const VECTOR2D& aPos )
             {
                 SCH_SELECTION_TOOL* selectionTool = m_toolMgr->GetTool<SCH_SELECTION_TOOL>();
-                EDA_ITEM* item = selectionTool->GetNode( aPos );
-                wxString connectionName;
+                EDA_ITEM*           item = selectionTool->GetNode( aPos );
+                wxString            connectionName;
 
                 if( item && item->IsType( voltageProbeTypes ) )
                 {
-                    const SCH_ITEM* schItem = static_cast<const SCH_ITEM*>( item );
+                    const SCH_ITEM*       schItem = static_cast<const SCH_ITEM*>( item );
                     const SCH_SHEET_PATH& sheet = m_frame->GetCurrentSheet();
                     item = nullptr;
 
@@ -1093,12 +1088,12 @@ static bool highlightNet( TOOL_MANAGER* aToolMgr, const SCH_SHEET_PATH& aSheetPa
 {
     wxLogTrace( "KICAD_SCH_HIGHLIGHT", "highlightNet: pos=(%f,%f) clear=%d", aPosition.x, aPosition.y,
                 ( aPosition == CLEAR ) );
-    SCH_EDIT_FRAME*         editFrame     = static_cast<SCH_EDIT_FRAME*>( aToolMgr->GetToolHolder() );
-    SCH_SELECTION_TOOL*     selTool       = aToolMgr->GetTool<SCH_SELECTION_TOOL>();
+    SCH_EDIT_FRAME*         editFrame = static_cast<SCH_EDIT_FRAME*>( aToolMgr->GetToolHolder() );
+    SCH_SELECTION_TOOL*     selTool = aToolMgr->GetTool<SCH_SELECTION_TOOL>();
     SCH_EDITOR_CONTROL*     editorControl = aToolMgr->GetTool<SCH_EDITOR_CONTROL>();
     std::optional<wxString> connName;
-    SCH_ITEM*               item          = nullptr;
-    bool                    retVal        = true;
+    SCH_ITEM*               item = nullptr;
+    bool                    retVal = true;
 
     if( aPosition != CLEAR )
     {
@@ -1112,8 +1107,8 @@ static bool highlightNet( TOOL_MANAGER* aToolMgr, const SCH_SHEET_PATH& aSheetPa
         else
         {
             item = static_cast<SCH_ITEM*>( selTool->GetNode( aPosition ) );
-            wxLogTrace( "KICAD_SCH_HIGHLIGHT", "highlightNet: item=%p type=%d", (void*) item, item ? (int) item->Type()
-                                                                                                   : -1 );
+            wxLogTrace( "KICAD_SCH_HIGHLIGHT", "highlightNet: item=%p type=%d", (void*) item,
+                        item ? (int) item->Type() : -1 );
             SCH_SYMBOL* symbol = dynamic_cast<SCH_SYMBOL*>( item );
 
             if( item )
@@ -1205,16 +1200,16 @@ int SCH_EDITOR_CONTROL::HighlightNet( const TOOL_EVENT& aEvent )
 int SCH_EDITOR_CONTROL::HighlightNetChain( const TOOL_EVENT& aEvent )
 {
     KIGFX::VIEW_CONTROLS* controls = getViewControls();
-    const VECTOR2D cursorPos = controls->GetCursorPosition( !aEvent.DisableGridSnapping() );
-    SCH_SELECTION_TOOL* selTool = m_toolMgr->GetTool<SCH_SELECTION_TOOL>();
-    SCH_ITEM* item = static_cast<SCH_ITEM*>( selTool->GetNode( cursorPos ) );
-    auto& chains = m_frame->Schematic().NetChains();
+    const VECTOR2D        cursorPos = controls->GetCursorPosition( !aEvent.DisableGridSnapping() );
+    SCH_SELECTION_TOOL*   selTool = m_toolMgr->GetTool<SCH_SELECTION_TOOL>();
+    SCH_ITEM*             item = static_cast<SCH_ITEM*>( selTool->GetNode( cursorPos ) );
+    auto&                 chains = m_frame->Schematic().NetChains();
 
     recalculateIfStale( m_frame, item );
 
     const auto name = item ? item->GetConnectionName( &m_frame->GetCurrentSheet() ) : std::nullopt;
-    wxString newChain;
-    wxString newConnection;
+    wxString   newChain;
+    wxString   newConnection;
 
     if( name && !name->IsEmpty() )
     {
@@ -1247,12 +1242,12 @@ int SCH_EDITOR_CONTROL::HighlightNetChain( const TOOL_EVENT& aEvent )
 
 int SCH_EDITOR_CONTROL::RemoveFromNetChain( const TOOL_EVENT& aEvent )
 {
-    SCH_EDIT_FRAME*       editFrame = static_cast<SCH_EDIT_FRAME*>( m_toolMgr->GetToolHolder() );
+    SCH_EDIT_FRAME* editFrame = static_cast<SCH_EDIT_FRAME*>( m_toolMgr->GetToolHolder() );
     if( !editFrame )
         return 0;
 
-    SCH_SELECTION_TOOL*   selTool   = m_toolMgr->GetTool<SCH_SELECTION_TOOL>();
-    KIGFX::VIEW_CONTROLS* controls  = getViewControls();
+    SCH_SELECTION_TOOL*   selTool = m_toolMgr->GetTool<SCH_SELECTION_TOOL>();
+    KIGFX::VIEW_CONTROLS* controls = getViewControls();
     VECTOR2D              cursorPos = controls->GetCursorPosition( !aEvent.DisableGridSnapping() );
 
     SCH_ITEM* target = nullptr;
@@ -1304,43 +1299,43 @@ int SCH_EDITOR_CONTROL::ClearHighlight( const TOOL_EVENT& aEvent [[maybe_unused]
 
 int SCH_EDITOR_CONTROL::AssignNetclass( const TOOL_EVENT& aEvent [[maybe_unused]] )
 {
-    SCH_SELECTION_TOOL* selectionTool = m_toolMgr->GetTool<SCH_SELECTION_TOOL>();
-    SCHEMATIC&          schematic = m_frame->Schematic();
+    SCH_SELECTION_TOOL*  selectionTool = m_toolMgr->GetTool<SCH_SELECTION_TOOL>();
+    SCHEMATIC&           schematic = m_frame->Schematic();
     const SCH_SHEET_PATH path = m_frame->GetCurrentSheet();
-    SCH_SCREEN*         screen = path.LastScreen();
-    const bool usePublished = ADVANCED_CFG::GetCfg().m_ConnectivityEngine;
+    SCH_SCREEN*          screen = path.LastScreen();
+    const bool           usePublished = ADVANCED_CFG::GetCfg().m_ConnectivityEngine;
 
     if( usePublished && !m_frame->RecalculateConnections( nullptr, NO_CLEANUP ) )
         return 0;
 
-    const auto getNetNamePattern =
-            []( const auto& aConn ) -> std::optional<wxString>
-            {
-                wxString netName = aConn.Name();
+    const auto getNetNamePattern = []( const auto& aConn ) -> std::optional<wxString>
+    {
+        wxString netName = aConn.Name();
 
-                if( aConn.IsBus() )
-                {
-                    wxString prefix;
+        if( aConn.IsBus() )
+        {
+            wxString prefix;
 
-                    if( NET_SETTINGS::ParseBusVector( netName, &prefix, nullptr ) )
-                        return prefix + wxT( "*" );
-                    else if( NET_SETTINGS::ParseBusGroup( netName, &prefix, nullptr ) )
-                        return prefix + wxT( ".*" );
-                }
-                else if( !aConn.Driver() || CONNECTION_SUBGRAPH::GetDriverPriority( aConn.Driver() )
-                                                < CONNECTION_SUBGRAPH::PRIORITY::SHEET_PIN )
-                {
-                    return std::nullopt;
-                }
+            if( NET_SETTINGS::ParseBusVector( netName, &prefix, nullptr ) )
+                return prefix + wxT( "*" );
+            else if( NET_SETTINGS::ParseBusGroup( netName, &prefix, nullptr ) )
+                return prefix + wxT( ".*" );
+        }
+        else if( !aConn.Driver()
+                 || CONNECTION_SUBGRAPH::GetDriverPriority( aConn.Driver() )
+                            < CONNECTION_SUBGRAPH::PRIORITY::SHEET_PIN )
+        {
+            return std::nullopt;
+        }
 
-                return netName;
-            };
+        return netName;
+    };
 
     std::set<wxString> netNames;
 
     for( EDA_ITEM* item : selectionTool->GetSelection() )
     {
-        SCH_ITEM* schItem = static_cast<SCH_ITEM*>( item );
+        SCH_ITEM*               schItem = static_cast<SCH_ITEM*>( item );
         std::optional<wxString> netNamePattern;
 
         if( usePublished )
@@ -1381,31 +1376,31 @@ int SCH_EDITOR_CONTROL::AssignNetclass( const TOOL_EVENT& aEvent [[maybe_unused]
     selectionTool->ClearSelection();
 
     DIALOG_ASSIGN_NETCLASS dlg( m_frame, netNames, schematic.GetNetClassAssignmentCandidates(),
-            [&]( const std::vector<wxString>& aNetNames )
-            {
-                std::unordered_set<SCH_ITEM*> highlighted;
-                const SCH_CONNECTIVITY::NAVIGATION_QUERY query( schematic );
+                                [&]( const std::vector<wxString>& aNetNames )
+                                {
+                                    std::unordered_set<SCH_ITEM*>            highlighted;
+                                    const SCH_CONNECTIVITY::NAVIGATION_QUERY query( schematic );
 
-                for( const wxString& name : aNetNames )
-                    query.CollectNetItems( name, path, highlighted );
+                                    for( const wxString& name : aNetNames )
+                                        query.CollectNetItems( name, path, highlighted );
 
-                for( SCH_ITEM* item : screen->Items() )
-                {
-                    bool redraw = setNetHighlight( item, highlighted.contains( item ) );
+                                    for( SCH_ITEM* item : screen->Items() )
+                                    {
+                                        bool redraw = setNetHighlight( item, highlighted.contains( item ) );
 
-                    item->RunOnChildren(
-                            [&]( SCH_ITEM* aChild )
-                            {
-                                redraw |= setNetHighlight( aChild, highlighted.contains( aChild ) );
-                            },
-                            RECURSE_MODE::NO_RECURSE );
+                                        item->RunOnChildren(
+                                                [&]( SCH_ITEM* aChild )
+                                                {
+                                                    redraw |= setNetHighlight( aChild, highlighted.contains( aChild ) );
+                                                },
+                                                RECURSE_MODE::NO_RECURSE );
 
-                    if( redraw )
-                        getView()->Update( item, KIGFX::VIEW_UPDATE_FLAGS::REPAINT );
-                }
+                                        if( redraw )
+                                            getView()->Update( item, KIGFX::VIEW_UPDATE_FLAGS::REPAINT );
+                                    }
 
-                m_frame->GetCanvas()->ForceRefresh();
-            } );
+                                    m_frame->GetCanvas()->ForceRefresh();
+                                } );
 
     if( dlg.ShowModal() )
     {
@@ -1414,16 +1409,15 @@ int SCH_EDITOR_CONTROL::AssignNetclass( const TOOL_EVENT& aEvent [[maybe_unused]
                 {
                     int flags = 0;
 
-                    auto invalidateTextVars =
-                            [&flags]( EDA_TEXT* text )
-                            {
-                                if( text->HasTextVars() )
-                                {
-                                    text->ClearRenderCache();
-                                    text->ClearBoundingBoxCache();
-                                    flags |= KIGFX::GEOMETRY | KIGFX::REPAINT;
-                                }
-                            };
+                    auto invalidateTextVars = [&flags]( EDA_TEXT* text )
+                    {
+                        if( text->HasTextVars() )
+                        {
+                            text->ClearRenderCache();
+                            text->ClearBoundingBoxCache();
+                            flags |= KIGFX::GEOMETRY | KIGFX::REPAINT;
+                        }
+                    };
 
                     // Netclass coloured items
                     //
@@ -1628,7 +1622,7 @@ int SCH_EDITOR_CONTROL::FindNetInInspector( const TOOL_EVENT& aEvent [[maybe_unu
         return 0;
 
     const SCH_SHEET_PATH path = m_frame->GetCurrentSheet();
-    const bool usePublished = ADVANCED_CFG::GetCfg().m_ConnectivityEngine;
+    const bool           usePublished = ADVANCED_CFG::GetCfg().m_ConnectivityEngine;
 
     if( usePublished && !m_frame->RecalculateConnections( nullptr, NO_CLEANUP ) )
         return 0;
@@ -1641,8 +1635,8 @@ int SCH_EDITOR_CONTROL::FindNetInInspector( const TOOL_EVENT& aEvent [[maybe_unu
         {
             if( usePublished )
             {
-                const auto connection = m_frame->Schematic().Connectivity().Connection(
-                        schItem->m_Uuid, path.PathRef() );
+                const auto connection =
+                        m_frame->Schematic().Connectivity().Connection( schItem->m_Uuid, path.PathRef() );
 
                 if( connection && !connection->IsUnconnected() )
                     netName = connection->Name();
@@ -1682,8 +1676,8 @@ int SCH_EDITOR_CONTROL::UpdateNetHighlighting( const TOOL_EVENT& aEvent [[maybe_
 
     const wxString selectedName = m_frame->GetHighlightedConnection();
     const wxString chainName = m_frame->GetHighlightedNetChain();
-    SCH_NETCHAIN*  chain = chainName.IsEmpty() ? nullptr
-                                               : m_frame->Schematic().NetChains().GetNetChainByName( chainName );
+    SCH_NETCHAIN*  chain =
+            chainName.IsEmpty() ? nullptr : m_frame->Schematic().NetChains().GetNetChainByName( chainName );
     std::unordered_set<SCH_ITEM*> highlighted;
 
     if( !selectedName.IsEmpty() || chain )
@@ -1725,12 +1719,13 @@ int SCH_EDITOR_CONTROL::UpdateNetHighlighting( const TOOL_EVENT& aEvent [[maybe_
                     if( powerHighlight && child->Type() == SCH_FIELD_T )
                     {
                         const auto* field = static_cast<SCH_FIELD*>( child );
-                        highlight = field->IsVisible() && (   field->GetId() == FIELD_T::REFERENCE
-                                                           || field->GetId() == FIELD_T::VALUE );
+                        highlight = field->IsVisible()
+                                    && ( field->GetId() == FIELD_T::REFERENCE || field->GetId() == FIELD_T::VALUE );
                     }
 
                     redraw |= setNetHighlight( child, highlight );
-                }, RECURSE_MODE::NO_RECURSE );
+                },
+                RECURSE_MODE::NO_RECURSE );
 
         if( redraw )
         {
@@ -1772,7 +1767,7 @@ int SCH_EDITOR_CONTROL::HighlightNetCursor( const TOOL_EVENT& aEvent )
 int SCH_EDITOR_CONTROL::ReplaceTerminalPin( const TOOL_EVENT& aEvent )
 {
     SCH_EDIT_FRAME* editFrame = static_cast<SCH_EDIT_FRAME*>( m_toolMgr->GetToolHolder() );
-    const auto change = aEvent.Parameter<SCH_CONNECTIVITY::NETCHAIN_MANAGER::TERMINAL_CHANGE>();
+    const auto      change = aEvent.Parameter<SCH_CONNECTIVITY::NETCHAIN_MANAGER::TERMINAL_CHANGE>();
 
     if( editFrame->Schematic().NetChains().ReplaceNetChainTerminalPin( change ) )
     {
@@ -1791,15 +1786,15 @@ int SCH_EDITOR_CONTROL::ReplaceTerminalPin( const TOOL_EVENT& aEvent )
 int SCH_EDITOR_CONTROL::NameNetChain( const TOOL_EVENT& aEvent [[maybe_unused]] )
 {
     SCH_SELECTION_TOOL* selTool = m_toolMgr->GetTool<SCH_SELECTION_TOOL>();
-    SCH_ITEM* item = static_cast<SCH_ITEM*>( selTool->GetSelection().Front() );
-    SCH_PIN* pin = dynamic_cast<SCH_PIN*>( item );
+    SCH_ITEM*           item = static_cast<SCH_ITEM*>( selTool->GetSelection().Front() );
+    SCH_PIN*            pin = dynamic_cast<SCH_PIN*>( item );
 
     if( !pin )
         return 0;
 
     SCH_EDIT_FRAME* editFrame = static_cast<SCH_EDIT_FRAME*>( m_toolMgr->GetToolHolder() );
-    auto& chains = editFrame->Schematic().NetChains();
-    const auto netName = pin->GetConnectionName( &editFrame->GetCurrentSheet() );
+    auto&           chains = editFrame->Schematic().NetChains();
+    const auto      netName = pin->GetConnectionName( &editFrame->GetCurrentSheet() );
 
     if( !netName )
         return 0;
@@ -1820,8 +1815,8 @@ int SCH_EDITOR_CONTROL::NameNetChain( const TOOL_EVENT& aEvent [[maybe_unused]] 
 
         if( !chains.RenameCommittedNetChain( oldName, newName ) )
         {
-            DisplayError( editFrame, wxString::Format( _( "Unable to rename net chain '%s' to '%s'." ),
-                                                       oldName, newName ) );
+            DisplayError( editFrame,
+                          wxString::Format( _( "Unable to rename net chain '%s' to '%s'." ), oldName, newName ) );
             return 0;
         }
 
@@ -1838,7 +1833,7 @@ int SCH_EDITOR_CONTROL::NameNetChain( const TOOL_EVENT& aEvent [[maybe_unused]] 
 int SCH_EDITOR_CONTROL::CreateNetChainBetweenPins( const TOOL_EVENT& aEvent [[maybe_unused]] )
 {
     SCH_SELECTION_TOOL* selTool = m_toolMgr->GetTool<SCH_SELECTION_TOOL>();
-    auto& selection = selTool->GetSelection();
+    auto&               selection = selTool->GetSelection();
 
     if( selection.GetSize() != 2 )
         return 0;
@@ -1849,8 +1844,8 @@ int SCH_EDITOR_CONTROL::CreateNetChainBetweenPins( const TOOL_EVENT& aEvent [[ma
     if( !pinA || !pinB )
         return 0;
 
-    SCH_EDIT_FRAME* editFrame = static_cast<SCH_EDIT_FRAME*>( m_toolMgr->GetToolHolder() );
-    auto& chains = editFrame->Schematic().NetChains();
+    SCH_EDIT_FRAME*       editFrame = static_cast<SCH_EDIT_FRAME*>( m_toolMgr->GetToolHolder() );
+    auto&                 chains = editFrame->Schematic().NetChains();
     const SCH_SHEET_PATH& path = editFrame->GetCurrentSheet();
 
     SCH_NETCHAIN* potential = chains.FindPotentialNetChainBetweenPins( pinA, path, pinB, path );
@@ -1872,12 +1867,15 @@ int SCH_EDITOR_CONTROL::CreateNetChainBetweenPins( const TOOL_EVENT& aEvent [[ma
     }
 
     // Build default suggestion name
-    wxString suggestion = wxString::Format( wxS( "%s_%s" ), pinA->GetParentSymbol()->GetRef( &editFrame->GetCurrentSheet() ), pinB->GetParentSymbol()->GetRef( &editFrame->GetCurrentSheet() ) );
+    wxString suggestion =
+            wxString::Format( wxS( "%s_%s" ), pinA->GetParentSymbol()->GetRef( &editFrame->GetCurrentSheet() ),
+                              pinB->GetParentSymbol()->GetRef( &editFrame->GetCurrentSheet() ) );
 
     // Compose display text for dialog
-    wxString msg = wxString::Format( _( "Create Net Chain between %s:%s and %s:%s" ),
-                                     pinA->GetParentSymbol()->GetRef( &editFrame->GetCurrentSheet() ), pinA->GetNumber(),
-                                     pinB->GetParentSymbol()->GetRef( &editFrame->GetCurrentSheet() ), pinB->GetNumber() );
+    wxString msg =
+            wxString::Format( _( "Create Net Chain between %s:%s and %s:%s" ),
+                              pinA->GetParentSymbol()->GetRef( &editFrame->GetCurrentSheet() ), pinA->GetNumber(),
+                              pinB->GetParentSymbol()->GetRef( &editFrame->GetCurrentSheet() ), pinB->GetNumber() );
 
     // Temporary highlight preview: highlight all nets in potential (reuse SetHighlightedNetChain with temp name)
     // We use the potential's current name as a temporary highlight identifier
@@ -1894,8 +1892,12 @@ int SCH_EDITOR_CONTROL::CreateNetChainBetweenPins( const TOOL_EVENT& aEvent [[ma
     BOX2I bbox = pinA->GetBoundingBox();
     bbox.Merge( pinB->GetBoundingBox() );
     // Expand by 25% for context
-    int dx = bbox.GetWidth() / 4; if( dx < 100 ) dx = 100;
-    int dy = bbox.GetHeight() / 4; if( dy < 100 ) dy = 100;
+    int dx = bbox.GetWidth() / 4;
+    if( dx < 100 )
+        dx = 100;
+    int dy = bbox.GetHeight() / 4;
+    if( dy < 100 )
+        dy = 100;
     bbox.Inflate( dx, dy );
     if( auto canvas = editFrame->GetCanvas() )
     {
@@ -1904,7 +1906,7 @@ int SCH_EDITOR_CONTROL::CreateNetChainBetweenPins( const TOOL_EVENT& aEvent [[ma
         auto view = canvas->GetView();
         if( view )
         {
-            BOX2D viewBox = view->GetBoundary();
+            BOX2D  viewBox = view->GetBoundary();
             double scaleX = (double) viewBox.GetWidth() / (double) bbox.GetWidth();
             double scaleY = (double) viewBox.GetHeight() / (double) bbox.GetHeight();
             double scale = std::min( scaleX, scaleY );
@@ -1913,14 +1915,13 @@ int SCH_EDITOR_CONTROL::CreateNetChainBetweenPins( const TOOL_EVENT& aEvent [[ma
         }
     }
 
-    const auto restoreHighlight =
-            [&]()
-            {
-                editFrame->SetHighlightedNetChain( prevHighlightedChain );
-                editFrame->SetHighlightedConnection( prevHighlightedConn );
-                UpdateNetHighlighting( dummy );
-                editFrame->UpdateNetHighlightStatus();
-            };
+    const auto restoreHighlight = [&]()
+    {
+        editFrame->SetHighlightedNetChain( prevHighlightedChain );
+        editFrame->SetHighlightedConnection( prevHighlightedConn );
+        UpdateNetHighlighting( dummy );
+        editFrame->UpdateNetHighlightStatus();
+    };
 
     wxString name = wxGetTextFromUser( msg, _( "Create Net Chain" ), suggestion, editFrame );
 
@@ -2286,13 +2287,11 @@ void SCH_EDITOR_CONTROL::updatePastedSymbol( SCH_SYMBOL* aSymbol, const SCH_SHEE
             newInstance = tmp;
             instanceFound = true;
 
-            wxLogTrace( traceSchPaste, wxS( "Pasting found symbol instance with reference %s, unit %d:\n"
-                                            "\tClipboard path: %s\n"
-                                            "\tSymbol UUID: %s." ),
-                        tmp.m_Reference,
-                        tmp.m_Unit,
-                        aClipPath.AsString(),
-                        aSymbol->m_Uuid.AsString() );
+            wxLogTrace( traceSchPaste,
+                        wxS( "Pasting found symbol instance with reference %s, unit %d:\n"
+                             "\tClipboard path: %s\n"
+                             "\tSymbol UUID: %s." ),
+                        tmp.m_Reference, tmp.m_Unit, aClipPath.AsString(), aSymbol->m_Uuid.AsString() );
 
             break;
         }
@@ -2303,10 +2302,10 @@ void SCH_EDITOR_CONTROL::updatePastedSymbol( SCH_SYMBOL* aSymbol, const SCH_SHEE
 
     if( !instanceFound )
     {
-        wxLogTrace( traceSchPaste, wxS( "Clipboard symbol instance **not** found:\n\tClipboard path: %s\n"
-                                        "\tSymbol UUID: %s." ),
-                    aClipPath.AsString(),
-                    aSymbol->m_Uuid.AsString() );
+        wxLogTrace( traceSchPaste,
+                    wxS( "Clipboard symbol instance **not** found:\n\tClipboard path: %s\n"
+                         "\tSymbol UUID: %s." ),
+                    aClipPath.AsString(), aSymbol->m_Uuid.AsString() );
 
         // Some legacy versions saved value fields escaped.  While we still do in the symbol
         // editor, we don't anymore in the schematic, so be sure to unescape them.
@@ -2334,8 +2333,8 @@ void SCH_EDITOR_CONTROL::updatePastedSymbol( SCH_SYMBOL* aSymbol, const SCH_SHEE
 
 SCH_SHEET_PATH SCH_EDITOR_CONTROL::updatePastedSheet( SCH_SHEET* aSheet, const SCH_SHEET_PATH& aPastePath,
                                                       const KIID_PATH& aClipPath, bool aForceKeepAnnotations,
-                                                      SCH_SHEET_LIST* aPastedSheets, std::map<SCH_SHEET_PATH,
-                                                      SCH_REFERENCE_LIST>& aPastedSymbols )
+                                                      SCH_SHEET_LIST*                               aPastedSheets,
+                                                      std::map<SCH_SHEET_PATH, SCH_REFERENCE_LIST>& aPastedSymbols )
 {
     wxCHECK( aSheet && aPastedSheets, aPastePath );
 
@@ -2430,7 +2429,7 @@ void SCH_EDITOR_CONTROL::prunePastedSymbolInstances()
 }
 
 
-void SCH_EDITOR_CONTROL::updatePastedRuleArea( SCH_RULE_AREA* aRuleArea,
+void SCH_EDITOR_CONTROL::updatePastedRuleArea( SCH_RULE_AREA*                             aRuleArea,
                                                const std::vector<SCH_RULE_AREA_INSTANCE>& aClipInstances,
                                                const SCH_SHEET_PATH& aPastePath, const KIID_PATH& aClipPath )
 {
@@ -2765,8 +2764,8 @@ int SCH_EDITOR_CONTROL::Paste( const TOOL_EVENT& aEvent )
 
             wxCHECK2( currentScreen, continue );
 
-            const LIB_SYMBOL* source = ChoosePasteLibSymbol( tempScreen, currentScreen,
-                                                             symbol->GetSchSymbolLibraryName() );
+            const LIB_SYMBOL* source =
+                    ChoosePasteLibSymbol( tempScreen, currentScreen, symbol->GetSchSymbolLibraryName() );
 
             if( source )
                 symbol->SetLibSymbol( new LIB_SYMBOL( *source ) );
@@ -2901,46 +2900,44 @@ int SCH_EDITOR_CONTROL::Paste( const TOOL_EVENT& aEvent )
                 SCH_SHEET_LIST subtree( sheet );
 
                 // Suffixes concatenate, so the sheet or any child below it can compose to one in use
-                auto composedBelowPaste =
-                        [&]()
+                auto composedBelowPaste = [&]()
+                {
+                    std::vector<wxString> composed;
+
+                    for( const SCH_SHEET_PATH& parentPath : sheetPathsForScreen )
+                    {
+                        for( const SCH_SHEET_PATH& subPath : subtree )
                         {
-                            std::vector<wxString> composed;
+                            SCH_SHEET_PATH fullPath = parentPath;
 
-                            for( const SCH_SHEET_PATH& parentPath : sheetPathsForScreen )
-                            {
-                                for( const SCH_SHEET_PATH& subPath : subtree )
-                                {
-                                    SCH_SHEET_PATH fullPath = parentPath;
+                            for( size_t ii = 0; ii < subPath.size(); ++ii )
+                                fullPath.push_back( subPath.at( ii ) );
 
-                                    for( size_t ii = 0; ii < subPath.size(); ++ii )
-                                        fullPath.push_back( subPath.at( ii ) );
+                            composed.push_back( fullPath.ComposeRefSuffix() );
+                        }
+                    }
 
-                                    composed.push_back( fullPath.ComposeRefSuffix() );
-                                }
-                            }
+                    return composed;
+                };
 
-                            return composed;
-                        };
+                auto resolvesTaken = [&]( const wxString& aCandidate )
+                {
+                    suffixField->SetText( aCandidate );
 
-                auto resolvesTaken =
-                        [&]( const wxString& aCandidate )
-                        {
-                            suffixField->SetText( aCandidate );
+                    for( const SCH_SHEET_PATH& parentPath : sheetPathsForScreen )
+                    {
+                        if( existingSuffixes.contains( sheet->GetRefSuffix( parentPath ) ) )
+                            return true;
+                    }
 
-                            for( const SCH_SHEET_PATH& parentPath : sheetPathsForScreen )
-                            {
-                                if( existingSuffixes.contains( sheet->GetRefSuffix( parentPath ) ) )
-                                    return true;
-                            }
+                    for( const wxString& composed : composedBelowPaste() )
+                    {
+                        if( composedSuffixes.contains( composed ) )
+                            return true;
+                    }
 
-                            for( const wxString& composed : composedBelowPaste() )
-                            {
-                                if( composedSuffixes.contains( composed ) )
-                                    return true;
-                            }
-
-                            return false;
-                        };
+                    return false;
+                };
 
                 if( m_frame->Schematic().Settings().m_IncrementPastedSuffix )
                     pastedSuffix = SCH_SHEET::NextRefSuffix( pastedSuffix, existingSuffixes, resolvesTaken );
@@ -2972,9 +2969,9 @@ int SCH_EDITOR_CONTROL::Paste( const TOOL_EVENT& aEvent )
             // reset the annotations or copy "kept" annotations from the supplementary clipboard.
             for( SCH_SHEET_PATH& sheetPath : sheetPathsForScreen )
             {
-                SCH_SHEET_PATH subPath = updatePastedSheet( sheet, sheetPath, clipPath,
-                                                            ( forceKeepAnnotations && annotateAutomatic ),
-                                                            &pastedSheets[sheetPath], pastedSymbols );
+                SCH_SHEET_PATH subPath =
+                        updatePastedSheet( sheet, sheetPath, clipPath, ( forceKeepAnnotations && annotateAutomatic ),
+                                           &pastedSheets[sheetPath], pastedSymbols );
             }
         }
         else
@@ -3027,7 +3024,7 @@ int SCH_EDITOR_CONTROL::Paste( const TOOL_EVENT& aEvent )
 
         item->SetFlags( IS_NEW | IS_PASTED | IS_MOVING );
 
-        if( !m_frame->GetScreen()->CheckIfOnDrawList( (SCH_ITEM*) item ) )  // don't want a loop!
+        if( !m_frame->GetScreen()->CheckIfOnDrawList( (SCH_ITEM*) item ) ) // don't want a loop!
             m_frame->AddToScreen( item, m_frame->GetScreen() );
 
         commit.Added( (SCH_ITEM*) item, m_frame->GetScreen() );
@@ -3093,7 +3090,7 @@ int SCH_EDITOR_CONTROL::Paste( const TOOL_EVENT& aEvent )
 
                 // The sheet paths for the annotation code where copied in updatePastedSheets() when the virtual
                 // page number was still 1.  Set the virtual page number in the copied sheet paths.
-                for( auto&[path, refs] : pastedSymbols )
+                for( auto& [path, refs] : pastedSymbols )
                 {
                     for( SCH_REFERENCE& ref : refs )
                     {
@@ -3138,7 +3135,7 @@ int SCH_EDITOR_CONTROL::Paste( const TOOL_EVENT& aEvent )
     if( !annotatedSymbols.empty() )
     {
         ANNOTATE_ORDER_T annotateOrder = static_cast<ANNOTATE_ORDER_T>( schematicSettings.m_AnnotateSortOrder );
-        ANNOTATE_ALGO_T  annotateAlgo  = static_cast<ANNOTATE_ALGO_T>( schematicSettings.m_AnnotateMethod );
+        ANNOTATE_ALGO_T  annotateAlgo = static_cast<ANNOTATE_ALGO_T>( schematicSettings.m_AnnotateMethod );
 
         for( SCH_SHEET_PATH& path : sheetPathsForScreen )
         {
@@ -3151,8 +3148,8 @@ int SCH_EDITOR_CONTROL::Paste( const TOOL_EVENT& aEvent )
             }
             else
             {
-                annotatedSymbols[path].ReannotateByOptions( annotateOrder, annotateAlgo, annotateStartNum,
-                                                            existingRefs, false, &hierarchy );
+                annotatedSymbols[path].ReannotateByOptions( annotateOrder, annotateAlgo, annotateStartNum, existingRefs,
+                                                            false, &hierarchy );
             }
 
             annotatedSymbols[path].UpdateAnnotation();
@@ -3172,9 +3169,8 @@ int SCH_EDITOR_CONTROL::Paste( const TOOL_EVENT& aEvent )
                 }
                 else
                 {
-                    annotatedSymbols[pastedSheetPath].ReannotateByOptions( annotateOrder, annotateAlgo,
-                                                                           annotateStartNum, existingRefs,
-                                                                           false, &hierarchy );
+                    annotatedSymbols[pastedSheetPath].ReannotateByOptions(
+                            annotateOrder, annotateAlgo, annotateStartNum, existingRefs, false, &hierarchy );
                 }
 
                 annotatedSymbols[pastedSheetPath].UpdateAnnotation();
@@ -3209,11 +3205,10 @@ int SCH_EDITOR_CONTROL::Paste( const TOOL_EVENT& aEvent )
 
         m_toolMgr->RunAction( ACTIONS::selectionClear );
         m_toolMgr->RunAction<EDA_ITEMS*>( ACTIONS::selectItems, &loadedItems );
-        m_frame->AnnotateSymbols( &commit, ANNOTATE_SELECTION,
-                                  static_cast<ANNOTATE_ORDER_T>( schematicSettings.m_AnnotateSortOrder ),
-                                  static_cast<ANNOTATE_ALGO_T>( schematicSettings.m_AnnotateMethod ), true,
-                                  schematicSettings.m_AnnotateStartNum, false, false, false,
-                                  NULL_REPORTER::GetInstance() );
+        m_frame->AnnotateSymbols(
+                &commit, ANNOTATE_SELECTION, static_cast<ANNOTATE_ORDER_T>( schematicSettings.m_AnnotateSortOrder ),
+                static_cast<ANNOTATE_ALGO_T>( schematicSettings.m_AnnotateMethod ), true,
+                schematicSettings.m_AnnotateStartNum, false, false, false, NULL_REPORTER::GetInstance() );
 
         // The reset also leaves the entered group, which the pasted items must join
         if( enteredGroup && !selTool->GetEnteredGroup() )
@@ -3254,17 +3249,16 @@ int SCH_EDITOR_CONTROL::Paste( const TOOL_EVENT& aEvent )
         {
             int closest_dist = INT_MAX;
 
-            auto processPt =
-                    [&]( const VECTOR2I& pt )
-                    {
-                        int dist = ( eventPos - pt ).EuclideanNorm();
+            auto processPt = [&]( const VECTOR2I& pt )
+            {
+                int dist = ( eventPos - pt ).EuclideanNorm();
 
-                        if( dist < closest_dist )
-                        {
-                            selection.SetReferencePoint( pt );
-                            closest_dist = dist;
-                        }
-                    };
+                if( dist < closest_dist )
+                {
+                    selection.SetReferencePoint( pt );
+                    closest_dist = dist;
+                }
+            };
 
             std::vector<SCH_ITEM*> anchorCandidates = FlattenGroups( selection.Items() );
 
@@ -3317,9 +3311,7 @@ int SCH_EDITOR_CONTROL::Paste( const TOOL_EVENT& aEvent )
 
                             break;
 
-                        case SHAPE_T::CIRCLE:
-                            processPt( shape->GetCenter() );
-                            break;
+                        case SHAPE_T::CIRCLE: processPt( shape->GetCenter() ); break;
 
                         case SHAPE_T::POLY:
                             for( int ii = 0; ii < shape->GetPolyShape().TotalVertices(); ++ii )
@@ -3336,9 +3328,7 @@ int SCH_EDITOR_CONTROL::Paste( const TOOL_EVENT& aEvent )
                         break;
                     }
 
-                    default:
-                        processPt( item->GetPosition() );
-                        break;
+                    default: processPt( item->GetPosition() ); break;
                     }
                 }
             }
@@ -3576,9 +3566,8 @@ int SCH_EDITOR_CONTROL::EditSymbolLibraryLinks( const TOOL_EVENT& aEvent [[maybe
 {
     if( !m_frame->Schematic().GetCurrentVariant().IsEmpty() )
     {
-        DisplayInfoMessage( m_frame,
-                _( "Bulk Edit Symbol Library Links is not available when a design variant is "
-                   "active. Switch to the default variant first." ) );
+        DisplayInfoMessage( m_frame, _( "Bulk Edit Symbol Library Links is not available when a design variant is "
+                                        "active. Switch to the default variant first." ) );
         return 0;
     }
 
@@ -3654,7 +3643,7 @@ int SCH_EDITOR_CONTROL::DrawSheetOnClipboard( const TOOL_EVENT& aEvent [[maybe_u
 
     // Create a selection with all items from the current sheet
     SCH_SELECTION sheetSelection;
-    SCH_SCREEN* screen = m_frame->GetScreen();
+    SCH_SCREEN*   screen = m_frame->GetScreen();
 
     for( SCH_ITEM* item : screen->Items() )
     {
@@ -3825,16 +3814,15 @@ int SCH_EDITOR_CONTROL::MarkSimExclusions( const TOOL_EVENT& aEvent [[maybe_unus
             {
                 int flags = 0;
 
-                auto invalidateTextVars =
-                        [&flags]( EDA_TEXT* text )
-                        {
-                            if( text->HasTextVars() )
-                            {
-                                text->ClearRenderCache();
-                                text->ClearBoundingBoxCache();
-                                flags |= KIGFX::GEOMETRY | KIGFX::REPAINT;
-                            }
-                        };
+                auto invalidateTextVars = [&flags]( EDA_TEXT* text )
+                {
+                    if( text->HasTextVars() )
+                    {
+                        text->ClearRenderCache();
+                        text->ClearBoundingBoxCache();
+                        flags |= KIGFX::GEOMETRY | KIGFX::REPAINT;
+                    }
+                };
 
                 if( SCH_ITEM* item = dynamic_cast<SCH_ITEM*>( aItem ) )
                 {
@@ -3937,9 +3925,9 @@ int SCH_EDITOR_CONTROL::OnAngleSnapModeChanged( const TOOL_EVENT& aEvent [[maybe
     switch( static_cast<LINE_MODE>( m_frame->eeconfig()->m_Drawing.line_mode ) )
     {
     case LINE_MODE::LINE_MODE_FREE: m_frame->SelectToolbarAction( SCH_ACTIONS::lineModeFree ); break;
-    case LINE_MODE::LINE_MODE_90:   m_frame->SelectToolbarAction( SCH_ACTIONS::lineMode90 );   break;
+    case LINE_MODE::LINE_MODE_90: m_frame->SelectToolbarAction( SCH_ACTIONS::lineMode90 ); break;
     default:
-    case LINE_MODE::LINE_MODE_45:   m_frame->SelectToolbarAction( SCH_ACTIONS::lineMode45 );   break;
+    case LINE_MODE::LINE_MODE_45: m_frame->SelectToolbarAction( SCH_ACTIONS::lineMode45 ); break;
     }
 
     return 0;
@@ -3992,8 +3980,8 @@ int SCH_EDITOR_CONTROL::PlaceLinkedDesignBlock( const TOOL_EVENT& aEvent [[maybe
 
     // Get the associated design block
     DESIGN_BLOCK_PANE*            designBlockPane = editFrame->GetDesignBlockPane();
-    std::unique_ptr<DESIGN_BLOCK> designBlock( designBlockPane->GetDesignBlock( group->GetDesignBlockLibId(),
-                                                                                true, true ) );
+    std::unique_ptr<DESIGN_BLOCK> designBlock(
+            designBlockPane->GetDesignBlock( group->GetDesignBlockLibId(), true, true ) );
 
     if( !designBlock )
         return 1;
@@ -4034,8 +4022,8 @@ int SCH_EDITOR_CONTROL::SaveToLinkedDesignBlock( const TOOL_EVENT& aEvent [[mayb
 
     // Get the associated design block
     DESIGN_BLOCK_PANE*            designBlockPane = editFrame->GetDesignBlockPane();
-    std::unique_ptr<DESIGN_BLOCK> designBlock( designBlockPane->GetDesignBlock( group->GetDesignBlockLibId(),
-                                                                                true, true ) );
+    std::unique_ptr<DESIGN_BLOCK> designBlock(
+            designBlockPane->GetDesignBlock( group->GetDesignBlockLibId(), true, true ) );
 
     if( !designBlock )
         return 1;
@@ -4117,114 +4105,114 @@ int SCH_EDITOR_CONTROL::KeySequence( const TOOL_EVENT& aEvent [[maybe_unused]] )
 void SCH_EDITOR_CONTROL::setTransitions()
 {
     Go( &SCH_EDITOR_CONTROL::KeySequence, SCH_ACTIONS::sequenceZoom.MakeEvent() );
-    Go( &SCH_EDITOR_CONTROL::New,                     ACTIONS::doNew.MakeEvent() );
-    Go( &SCH_EDITOR_CONTROL::Open,                    ACTIONS::open.MakeEvent() );
-    Go( &SCH_EDITOR_CONTROL::Save,                    ACTIONS::save.MakeEvent() );
-    Go( &SCH_EDITOR_CONTROL::SaveAs,                  ACTIONS::saveAs.MakeEvent() );
-    Go( &SCH_EDITOR_CONTROL::SaveCurrSheetCopyAs,     SCH_ACTIONS::saveCurrSheetCopyAs.MakeEvent() );
-    Go( &SCH_EDITOR_CONTROL::Revert,                  ACTIONS::revert.MakeEvent() );
-    Go( &SCH_EDITOR_CONTROL::ShowSchematicSetup,      SCH_ACTIONS::schematicSetup.MakeEvent() );
-    Go( &SCH_EDITOR_CONTROL::PageSetup,               ACTIONS::pageSettings.MakeEvent() );
-    Go( &SCH_EDITOR_CONTROL::Print,                   ACTIONS::print.MakeEvent() );
-    Go( &SCH_EDITOR_CONTROL::Plot,                    ACTIONS::plot.MakeEvent() );
+    Go( &SCH_EDITOR_CONTROL::New, ACTIONS::doNew.MakeEvent() );
+    Go( &SCH_EDITOR_CONTROL::Open, ACTIONS::open.MakeEvent() );
+    Go( &SCH_EDITOR_CONTROL::Save, ACTIONS::save.MakeEvent() );
+    Go( &SCH_EDITOR_CONTROL::SaveAs, ACTIONS::saveAs.MakeEvent() );
+    Go( &SCH_EDITOR_CONTROL::SaveCurrSheetCopyAs, SCH_ACTIONS::saveCurrSheetCopyAs.MakeEvent() );
+    Go( &SCH_EDITOR_CONTROL::Revert, ACTIONS::revert.MakeEvent() );
+    Go( &SCH_EDITOR_CONTROL::ShowSchematicSetup, SCH_ACTIONS::schematicSetup.MakeEvent() );
+    Go( &SCH_EDITOR_CONTROL::PageSetup, ACTIONS::pageSettings.MakeEvent() );
+    Go( &SCH_EDITOR_CONTROL::Print, ACTIONS::print.MakeEvent() );
+    Go( &SCH_EDITOR_CONTROL::Plot, ACTIONS::plot.MakeEvent() );
 
-    Go( &SCH_EDITOR_CONTROL::RescueSymbols,           SCH_ACTIONS::rescueSymbols.MakeEvent() );
-    Go( &SCH_EDITOR_CONTROL::RemapSymbols,            SCH_ACTIONS::remapSymbols.MakeEvent() );
+    Go( &SCH_EDITOR_CONTROL::RescueSymbols, SCH_ACTIONS::rescueSymbols.MakeEvent() );
+    Go( &SCH_EDITOR_CONTROL::RemapSymbols, SCH_ACTIONS::remapSymbols.MakeEvent() );
 
-    Go( &SCH_EDITOR_CONTROL::CrossProbeToPcb,         EVENTS::PointSelectedEvent );
-    Go( &SCH_EDITOR_CONTROL::CrossProbeToPcb,         EVENTS::SelectedEvent );
-    Go( &SCH_EDITOR_CONTROL::CrossProbeToPcb,         EVENTS::UnselectedEvent );
-    Go( &SCH_EDITOR_CONTROL::CrossProbeToPcb,         EVENTS::ClearedEvent );
+    Go( &SCH_EDITOR_CONTROL::CrossProbeToPcb, EVENTS::PointSelectedEvent );
+    Go( &SCH_EDITOR_CONTROL::CrossProbeToPcb, EVENTS::SelectedEvent );
+    Go( &SCH_EDITOR_CONTROL::CrossProbeToPcb, EVENTS::UnselectedEvent );
+    Go( &SCH_EDITOR_CONTROL::CrossProbeToPcb, EVENTS::ClearedEvent );
     Go( &SCH_EDITOR_CONTROL::ExplicitCrossProbeToPcb, SCH_ACTIONS::selectOnPCB.MakeEvent() );
 
-    Go( &SCH_EDITOR_CONTROL::SimProbe,                SCH_ACTIONS::simProbe.MakeEvent() );
-    Go( &SCH_EDITOR_CONTROL::SimTune,                 SCH_ACTIONS::simTune.MakeEvent() );
+    Go( &SCH_EDITOR_CONTROL::SimProbe, SCH_ACTIONS::simProbe.MakeEvent() );
+    Go( &SCH_EDITOR_CONTROL::SimTune, SCH_ACTIONS::simTune.MakeEvent() );
 
-    Go( &SCH_EDITOR_CONTROL::HighlightNet,            SCH_ACTIONS::highlightNet.MakeEvent() );
+    Go( &SCH_EDITOR_CONTROL::HighlightNet, SCH_ACTIONS::highlightNet.MakeEvent() );
     Go( &SCH_EDITOR_CONTROL::CreateNetChainBetweenPins, SCH_ACTIONS::createNetChainBetweenPins.MakeEvent() );
     Go( &SCH_EDITOR_CONTROL::ShowCreateNetChain, SCH_ACTIONS::createNetChain.MakeEvent() );
-    Go( &SCH_EDITOR_CONTROL::ClearHighlight,          SCH_ACTIONS::clearHighlight.MakeEvent() );
-    Go( &SCH_EDITOR_CONTROL::HighlightNetCursor,      SCH_ACTIONS::highlightNetTool.MakeEvent() );
-    Go( &SCH_EDITOR_CONTROL::HighlightNetChain,         SCH_ACTIONS::highlightNetChain.MakeEvent() );
-    Go( &SCH_EDITOR_CONTROL::RemoveFromNetChain,        SCH_ACTIONS::removeFromNetChain.MakeEvent() );
-    Go( &SCH_EDITOR_CONTROL::ReplaceTerminalPin,      SCH_ACTIONS::replaceTerminalPin.MakeEvent() );
-    Go( &SCH_EDITOR_CONTROL::NameNetChain,              SCH_ACTIONS::nameNetChain.MakeEvent() );
-    Go( &SCH_EDITOR_CONTROL::UpdateNetHighlighting,   EVENTS::SelectedItemsModified );
-    Go( &SCH_EDITOR_CONTROL::UpdateNetHighlighting,   SCH_ACTIONS::updateNetHighlighting.MakeEvent() );
+    Go( &SCH_EDITOR_CONTROL::ClearHighlight, SCH_ACTIONS::clearHighlight.MakeEvent() );
+    Go( &SCH_EDITOR_CONTROL::HighlightNetCursor, SCH_ACTIONS::highlightNetTool.MakeEvent() );
+    Go( &SCH_EDITOR_CONTROL::HighlightNetChain, SCH_ACTIONS::highlightNetChain.MakeEvent() );
+    Go( &SCH_EDITOR_CONTROL::RemoveFromNetChain, SCH_ACTIONS::removeFromNetChain.MakeEvent() );
+    Go( &SCH_EDITOR_CONTROL::ReplaceTerminalPin, SCH_ACTIONS::replaceTerminalPin.MakeEvent() );
+    Go( &SCH_EDITOR_CONTROL::NameNetChain, SCH_ACTIONS::nameNetChain.MakeEvent() );
+    Go( &SCH_EDITOR_CONTROL::UpdateNetHighlighting, EVENTS::SelectedItemsModified );
+    Go( &SCH_EDITOR_CONTROL::UpdateNetHighlighting, SCH_ACTIONS::updateNetHighlighting.MakeEvent() );
 
-    Go( &SCH_EDITOR_CONTROL::AssignNetclass,          SCH_ACTIONS::assignNetclass.MakeEvent() );
-    Go( &SCH_EDITOR_CONTROL::FindNetInInspector,      SCH_ACTIONS::findNetInInspector.MakeEvent() );
+    Go( &SCH_EDITOR_CONTROL::AssignNetclass, SCH_ACTIONS::assignNetclass.MakeEvent() );
+    Go( &SCH_EDITOR_CONTROL::FindNetInInspector, SCH_ACTIONS::findNetInInspector.MakeEvent() );
     Go( &SCH_EDITOR_CONTROL::FindSimilar, SCH_ACTIONS::findSimilar.MakeEvent() );
     Go( &SCH_EDITOR_CONTROL::CrossProbe, SCH_ACTIONS::crossProbe.MakeEvent() );
     Go( &SCH_EDITOR_CONTROL::FindSimilar, SCH_ACTIONS::findSimilarFromSelection.MakeEvent() );
 
-    Go( &SCH_EDITOR_CONTROL::Undo,                    ACTIONS::undo.MakeEvent() );
-    Go( &SCH_EDITOR_CONTROL::Redo,                    ACTIONS::redo.MakeEvent() );
-    Go( &SCH_EDITOR_CONTROL::Cut,                     ACTIONS::cut.MakeEvent() );
-    Go( &SCH_EDITOR_CONTROL::Copy,                    ACTIONS::copy.MakeEvent() );
-    Go( &SCH_EDITOR_CONTROL::CopyAsText,              ACTIONS::copyAsText.MakeEvent() );
-    Go( &SCH_EDITOR_CONTROL::Paste,                   ACTIONS::paste.MakeEvent() );
-    Go( &SCH_EDITOR_CONTROL::Paste,                   ACTIONS::pasteSpecial.MakeEvent() );
-    Go( &SCH_EDITOR_CONTROL::Duplicate,               ACTIONS::duplicate.MakeEvent() );
+    Go( &SCH_EDITOR_CONTROL::Undo, ACTIONS::undo.MakeEvent() );
+    Go( &SCH_EDITOR_CONTROL::Redo, ACTIONS::redo.MakeEvent() );
+    Go( &SCH_EDITOR_CONTROL::Cut, ACTIONS::cut.MakeEvent() );
+    Go( &SCH_EDITOR_CONTROL::Copy, ACTIONS::copy.MakeEvent() );
+    Go( &SCH_EDITOR_CONTROL::CopyAsText, ACTIONS::copyAsText.MakeEvent() );
+    Go( &SCH_EDITOR_CONTROL::Paste, ACTIONS::paste.MakeEvent() );
+    Go( &SCH_EDITOR_CONTROL::Paste, ACTIONS::pasteSpecial.MakeEvent() );
+    Go( &SCH_EDITOR_CONTROL::Duplicate, ACTIONS::duplicate.MakeEvent() );
 
-    Go( &SCH_EDITOR_CONTROL::GridFeedback,            EVENTS::GridChangedByKeyEvent );
+    Go( &SCH_EDITOR_CONTROL::GridFeedback, EVENTS::GridChangedByKeyEvent );
 
-    Go( &SCH_EDITOR_CONTROL::EditWithSymbolEditor,    SCH_ACTIONS::editWithLibEdit.MakeEvent() );
-    Go( &SCH_EDITOR_CONTROL::EditWithSymbolEditor,    SCH_ACTIONS::editLibSymbolWithLibEdit.MakeEvent() );
-    Go( &SCH_EDITOR_CONTROL::ShowCvpcb,               SCH_ACTIONS::assignFootprints.MakeEvent() );
-    Go( &SCH_EDITOR_CONTROL::ImportFPAssignments,     SCH_ACTIONS::importFPAssignments.MakeEvent() );
+    Go( &SCH_EDITOR_CONTROL::EditWithSymbolEditor, SCH_ACTIONS::editWithLibEdit.MakeEvent() );
+    Go( &SCH_EDITOR_CONTROL::EditWithSymbolEditor, SCH_ACTIONS::editLibSymbolWithLibEdit.MakeEvent() );
+    Go( &SCH_EDITOR_CONTROL::ShowCvpcb, SCH_ACTIONS::assignFootprints.MakeEvent() );
+    Go( &SCH_EDITOR_CONTROL::ImportFPAssignments, SCH_ACTIONS::importFPAssignments.MakeEvent() );
     Go( &SCH_EDITOR_CONTROL::ImportNonKicadSchematic, SCH_ACTIONS::importNonKicadSchematic.MakeEvent() );
-    Go( &SCH_EDITOR_CONTROL::Annotate,                SCH_ACTIONS::annotate.MakeEvent() );
+    Go( &SCH_EDITOR_CONTROL::Annotate, SCH_ACTIONS::annotate.MakeEvent() );
     Go( &SCH_EDITOR_CONTROL::AnnotateQuietly, SCH_ACTIONS::annotateQuietly.MakeEvent() );
     Go( &SCH_EDITOR_CONTROL::ResetAnnotation, SCH_ACTIONS::resetAnnotation.MakeEvent() );
     Go( &SCH_EDITOR_CONTROL::ResetDuplicateAnnotation, SCH_ACTIONS::resetDuplicateAnnotation.MakeEvent() );
-    Go( &SCH_EDITOR_CONTROL::IncrementAnnotations,    SCH_ACTIONS::incrementAnnotations.MakeEvent() );
-    Go( &SCH_EDITOR_CONTROL::EditSymbolFields,        SCH_ACTIONS::editSymbolFields.MakeEvent() );
-    Go( &SCH_EDITOR_CONTROL::EditSymbolLibraryLinks,  SCH_ACTIONS::editSymbolLibraryLinks.MakeEvent() );
-    Go( &SCH_EDITOR_CONTROL::ShowPcbNew,              SCH_ACTIONS::showPcbNew.MakeEvent() );
-    Go( &SCH_EDITOR_CONTROL::UpdatePCB,               ACTIONS::updatePcbFromSchematic.MakeEvent() );
-    Go( &SCH_EDITOR_CONTROL::UpdateFromPCB,           ACTIONS::updateSchematicFromPcb.MakeEvent() );
-    Go( &SCH_EDITOR_CONTROL::ExportNetlist,           SCH_ACTIONS::exportNetlist.MakeEvent() );
-    Go( &SCH_EDITOR_CONTROL::GenerateBOM,             SCH_ACTIONS::generateBOM.MakeEvent() );
-    Go( &SCH_EDITOR_CONTROL::GenerateBOMLegacy,       SCH_ACTIONS::generateBOMLegacy.MakeEvent() );
-    Go( &SCH_EDITOR_CONTROL::DrawSheetOnClipboard,    SCH_ACTIONS::drawSheetOnClipboard.MakeEvent() );
+    Go( &SCH_EDITOR_CONTROL::IncrementAnnotations, SCH_ACTIONS::incrementAnnotations.MakeEvent() );
+    Go( &SCH_EDITOR_CONTROL::EditSymbolFields, SCH_ACTIONS::editSymbolFields.MakeEvent() );
+    Go( &SCH_EDITOR_CONTROL::EditSymbolLibraryLinks, SCH_ACTIONS::editSymbolLibraryLinks.MakeEvent() );
+    Go( &SCH_EDITOR_CONTROL::ShowPcbNew, SCH_ACTIONS::showPcbNew.MakeEvent() );
+    Go( &SCH_EDITOR_CONTROL::UpdatePCB, ACTIONS::updatePcbFromSchematic.MakeEvent() );
+    Go( &SCH_EDITOR_CONTROL::UpdateFromPCB, ACTIONS::updateSchematicFromPcb.MakeEvent() );
+    Go( &SCH_EDITOR_CONTROL::ExportNetlist, SCH_ACTIONS::exportNetlist.MakeEvent() );
+    Go( &SCH_EDITOR_CONTROL::GenerateBOM, SCH_ACTIONS::generateBOM.MakeEvent() );
+    Go( &SCH_EDITOR_CONTROL::GenerateBOMLegacy, SCH_ACTIONS::generateBOMLegacy.MakeEvent() );
+    Go( &SCH_EDITOR_CONTROL::DrawSheetOnClipboard, SCH_ACTIONS::drawSheetOnClipboard.MakeEvent() );
 
-    Go( &SCH_EDITOR_CONTROL::ShowSearch,              SCH_ACTIONS::showSearch.MakeEvent() );
-    Go( &SCH_EDITOR_CONTROL::ShowHierarchy,           SCH_ACTIONS::showHierarchy.MakeEvent() );
-    Go( &SCH_EDITOR_CONTROL::ShowNetNavigator,        SCH_ACTIONS::showNetNavigator.MakeEvent() );
-    Go( &SCH_EDITOR_CONTROL::ToggleProperties,        ACTIONS::showProperties.MakeEvent() );
+    Go( &SCH_EDITOR_CONTROL::ShowSearch, SCH_ACTIONS::showSearch.MakeEvent() );
+    Go( &SCH_EDITOR_CONTROL::ShowHierarchy, SCH_ACTIONS::showHierarchy.MakeEvent() );
+    Go( &SCH_EDITOR_CONTROL::ShowNetNavigator, SCH_ACTIONS::showNetNavigator.MakeEvent() );
+    Go( &SCH_EDITOR_CONTROL::ToggleProperties, ACTIONS::showProperties.MakeEvent() );
     Go( &SCH_EDITOR_CONTROL::ToggleGitCommitPane, ACTIONS::showGitCommitPane.MakeEvent() );
-    Go( &SCH_EDITOR_CONTROL::ToggleLibraryTree,       SCH_ACTIONS::showDesignBlockPanel.MakeEvent() );
-    Go( &SCH_EDITOR_CONTROL::ToggleLibraryTree,       SCH_ACTIONS::showDesignBlockPanel.MakeEvent() );
+    Go( &SCH_EDITOR_CONTROL::ToggleLibraryTree, SCH_ACTIONS::showDesignBlockPanel.MakeEvent() );
+    Go( &SCH_EDITOR_CONTROL::ToggleLibraryTree, SCH_ACTIONS::showDesignBlockPanel.MakeEvent() );
     Go( &SCH_EDITOR_CONTROL::ToggleRemoteSymbolPanel, SCH_ACTIONS::showRemoteSymbolPanel.MakeEvent() );
 
-    Go( &SCH_EDITOR_CONTROL::ToggleHiddenPins,        SCH_ACTIONS::toggleHiddenPins.MakeEvent() );
-    Go( &SCH_EDITOR_CONTROL::ToggleHiddenFields,      SCH_ACTIONS::toggleHiddenFields.MakeEvent() );
-    Go( &SCH_EDITOR_CONTROL::ToggleDirectiveLabels,   SCH_ACTIONS::toggleDirectiveLabels.MakeEvent() );
-    Go( &SCH_EDITOR_CONTROL::ToggleERCWarnings,       SCH_ACTIONS::toggleERCWarnings.MakeEvent() );
-    Go( &SCH_EDITOR_CONTROL::ToggleERCErrors,         SCH_ACTIONS::toggleERCErrors.MakeEvent() );
-    Go( &SCH_EDITOR_CONTROL::ToggleERCExclusions,     SCH_ACTIONS::toggleERCExclusions.MakeEvent() );
-    Go( &SCH_EDITOR_CONTROL::MarkSimExclusions,       SCH_ACTIONS::markSimExclusions.MakeEvent() );
-    Go( &SCH_EDITOR_CONTROL::ToggleOPVoltages,        SCH_ACTIONS::toggleOPVoltages.MakeEvent() );
-    Go( &SCH_EDITOR_CONTROL::ToggleOPCurrents,        SCH_ACTIONS::toggleOPCurrents.MakeEvent() );
-    Go( &SCH_EDITOR_CONTROL::TogglePinAltIcons,       SCH_ACTIONS::togglePinAltIcons.MakeEvent() );
-    Go( &SCH_EDITOR_CONTROL::ChangeLineMode,          SCH_ACTIONS::lineModeFree.MakeEvent() );
-    Go( &SCH_EDITOR_CONTROL::ChangeLineMode,          SCH_ACTIONS::lineMode90.MakeEvent() );
-    Go( &SCH_EDITOR_CONTROL::ChangeLineMode,          SCH_ACTIONS::lineMode45.MakeEvent() );
-    Go( &SCH_EDITOR_CONTROL::NextLineMode,            SCH_ACTIONS::lineModeNext.MakeEvent() );
-    Go( &SCH_EDITOR_CONTROL::OnAngleSnapModeChanged,  SCH_ACTIONS::angleSnapModeChanged.MakeEvent() );
-    Go( &SCH_EDITOR_CONTROL::ToggleAnnotateAuto,      SCH_ACTIONS::toggleAnnotateAuto.MakeEvent() );
+    Go( &SCH_EDITOR_CONTROL::ToggleHiddenPins, SCH_ACTIONS::toggleHiddenPins.MakeEvent() );
+    Go( &SCH_EDITOR_CONTROL::ToggleHiddenFields, SCH_ACTIONS::toggleHiddenFields.MakeEvent() );
+    Go( &SCH_EDITOR_CONTROL::ToggleDirectiveLabels, SCH_ACTIONS::toggleDirectiveLabels.MakeEvent() );
+    Go( &SCH_EDITOR_CONTROL::ToggleERCWarnings, SCH_ACTIONS::toggleERCWarnings.MakeEvent() );
+    Go( &SCH_EDITOR_CONTROL::ToggleERCErrors, SCH_ACTIONS::toggleERCErrors.MakeEvent() );
+    Go( &SCH_EDITOR_CONTROL::ToggleERCExclusions, SCH_ACTIONS::toggleERCExclusions.MakeEvent() );
+    Go( &SCH_EDITOR_CONTROL::MarkSimExclusions, SCH_ACTIONS::markSimExclusions.MakeEvent() );
+    Go( &SCH_EDITOR_CONTROL::ToggleOPVoltages, SCH_ACTIONS::toggleOPVoltages.MakeEvent() );
+    Go( &SCH_EDITOR_CONTROL::ToggleOPCurrents, SCH_ACTIONS::toggleOPCurrents.MakeEvent() );
+    Go( &SCH_EDITOR_CONTROL::TogglePinAltIcons, SCH_ACTIONS::togglePinAltIcons.MakeEvent() );
+    Go( &SCH_EDITOR_CONTROL::ChangeLineMode, SCH_ACTIONS::lineModeFree.MakeEvent() );
+    Go( &SCH_EDITOR_CONTROL::ChangeLineMode, SCH_ACTIONS::lineMode90.MakeEvent() );
+    Go( &SCH_EDITOR_CONTROL::ChangeLineMode, SCH_ACTIONS::lineMode45.MakeEvent() );
+    Go( &SCH_EDITOR_CONTROL::NextLineMode, SCH_ACTIONS::lineModeNext.MakeEvent() );
+    Go( &SCH_EDITOR_CONTROL::OnAngleSnapModeChanged, SCH_ACTIONS::angleSnapModeChanged.MakeEvent() );
+    Go( &SCH_EDITOR_CONTROL::ToggleAnnotateAuto, SCH_ACTIONS::toggleAnnotateAuto.MakeEvent() );
 
-    Go( &SCH_EDITOR_CONTROL::ExportSymbolsToLibrary,  SCH_ACTIONS::exportSymbolsToLibrary.MakeEvent() );
+    Go( &SCH_EDITOR_CONTROL::ExportSymbolsToLibrary, SCH_ACTIONS::exportSymbolsToLibrary.MakeEvent() );
     Go( &SCH_EDITOR_CONTROL::ExportForOlderVersion, ACTIONS::exportForOlderVersion.MakeEvent() );
     Go( &SCH_EDITOR_CONTROL::ExportToAltium, ACTIONS::exportToAltium.MakeEvent() );
 
-    Go( &SCH_EDITOR_CONTROL::PlaceLinkedDesignBlock,  SCH_ACTIONS::placeLinkedDesignBlock.MakeEvent() );
+    Go( &SCH_EDITOR_CONTROL::PlaceLinkedDesignBlock, SCH_ACTIONS::placeLinkedDesignBlock.MakeEvent() );
     Go( &SCH_EDITOR_CONTROL::SaveToLinkedDesignBlock, SCH_ACTIONS::saveToLinkedDesignBlock.MakeEvent() );
 
-    Go( &SCH_EDITOR_CONTROL::AddVariant,              SCH_ACTIONS::addVariant.MakeEvent() );
-    Go( &SCH_EDITOR_CONTROL::RemoveVariant,           SCH_ACTIONS::removeVariant.MakeEvent() );
+    Go( &SCH_EDITOR_CONTROL::AddVariant, SCH_ACTIONS::addVariant.MakeEvent() );
+    Go( &SCH_EDITOR_CONTROL::RemoveVariant, SCH_ACTIONS::removeVariant.MakeEvent() );
     Go( &SCH_EDITOR_CONTROL::EditVariantDescription, SCH_ACTIONS::editVariantDescription.MakeEvent() );
-    Go( &SCH_EDITOR_CONTROL::RenameVariant,           SCH_ACTIONS::renameVariant.MakeEvent() );
-    Go( &SCH_EDITOR_CONTROL::CopyVariant,             SCH_ACTIONS::copyVariant.MakeEvent() );
+    Go( &SCH_EDITOR_CONTROL::RenameVariant, SCH_ACTIONS::renameVariant.MakeEvent() );
+    Go( &SCH_EDITOR_CONTROL::CopyVariant, SCH_ACTIONS::copyVariant.MakeEvent() );
 }

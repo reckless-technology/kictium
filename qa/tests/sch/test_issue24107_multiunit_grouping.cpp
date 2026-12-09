@@ -52,16 +52,16 @@
 
 struct ISSUE24107_FIXTURE
 {
-    ISSUE24107_FIXTURE() : m_settingsManager()
+    ISSUE24107_FIXTURE() :
+            m_settingsManager()
     {
-        wxString tempDir     = wxStandardPaths::Get().GetTempDir();
-        wxString projectPath = tempDir + wxFileName::GetPathSeparator()
-                               + wxT( "test_issue24107.kicad_pro" );
+        wxString tempDir = wxStandardPaths::Get().GetTempDir();
+        wxString projectPath = tempDir + wxFileName::GetPathSeparator() + wxT( "test_issue24107.kicad_pro" );
         m_tempFiles.push_back( projectPath );
 
         m_settingsManager.LoadProject( projectPath.ToStdString() );
         m_schematic = std::make_unique<SCHEMATIC>( nullptr );
-        m_project   = &m_settingsManager.Prj();
+        m_project = &m_settingsManager.Prj();
         m_schematic->SetProject( m_project );
         m_schematic->CreateDefaultScreens();
     }
@@ -80,8 +80,7 @@ struct ISSUE24107_FIXTURE
     /**
      * Build a fresh multi-unit library symbol with the given lib name, value and unit count.
      */
-    std::shared_ptr<LIB_SYMBOL> makeMultiUnitLib( const wxString& aLibItemName, int aUnitCount,
-                                                  const wxString& aValue )
+    std::shared_ptr<LIB_SYMBOL> makeMultiUnitLib( const wxString& aLibItemName, int aUnitCount, const wxString& aValue )
     {
         auto lib = std::make_shared<LIB_SYMBOL>( aLibItemName );
         lib->SetUnitCount( aUnitCount, false );
@@ -100,15 +99,13 @@ struct ISSUE24107_FIXTURE
      * Place a single unit of a multi-unit symbol in the schematic.
      * The symbol is left in the unannotated ("U?") state.
      */
-    SCH_SYMBOL* placeUnit( const std::shared_ptr<LIB_SYMBOL>& aLib, int aUnit,
-                           const VECTOR2I& aPos )
+    SCH_SYMBOL* placeUnit( const std::shared_ptr<LIB_SYMBOL>& aLib, int aUnit, const VECTOR2I& aPos )
     {
-        SCH_SHEET*           rootSheet = m_schematic->GetTopLevelSheets()[0];
-        SCH_SHEET_PATH       sheetPath;
+        SCH_SHEET*     rootSheet = m_schematic->GetTopLevelSheets()[0];
+        SCH_SHEET_PATH sheetPath;
         sheetPath.push_back( rootSheet );
 
-        SCH_SYMBOL* symbol = new SCH_SYMBOL( *aLib, aLib->GetLibId(), &sheetPath, aUnit, 0,
-                                             aPos, m_schematic.get() );
+        SCH_SYMBOL* symbol = new SCH_SYMBOL( *aLib, aLib->GetLibId(), &sheetPath, aUnit, 0, aPos, m_schematic.get() );
         symbol->SetUnit( aUnit );
         symbol->SetUnitSelection( &sheetPath, aUnit );
 
@@ -141,7 +138,7 @@ BOOST_FIXTURE_TEST_SUITE( Issue24107MultiUnitGrouping, ISSUE24107_FIXTURE )
  */
 BOOST_AUTO_TEST_CASE( UnplacedUnitsAreScopedToLibraryIdentity )
 {
-    auto ad8620Lib  = makeMultiUnitLib( wxT( "AD8620" ), 3, wxT( "AD8620" ) );
+    auto ad8620Lib = makeMultiUnitLib( wxT( "AD8620" ), 3, wxT( "AD8620" ) );
     auto opa1664Lib = makeMultiUnitLib( wxT( "OPA1664" ), 4, wxT( "OPA1664" ) );
 
     placeUnit( ad8620Lib, 1, VECTOR2I( 0, 0 ) );
@@ -168,7 +165,7 @@ BOOST_AUTO_TEST_CASE( UnplacedUnitsAreScopedToLibraryIdentity )
  */
 BOOST_AUTO_TEST_CASE( UnannotatedUnitsFromOtherLibraryAreIgnored )
 {
-    auto ad8620Lib  = makeMultiUnitLib( wxT( "AD8620" ), 3, wxT( "AD8620" ) );
+    auto ad8620Lib = makeMultiUnitLib( wxT( "AD8620" ), 3, wxT( "AD8620" ) );
     auto opa1664Lib = makeMultiUnitLib( wxT( "OPA1664" ), 4, wxT( "OPA1664" ) );
 
     SCH_SYMBOL* opaA = placeUnit( opa1664Lib, 1, VECTOR2I( 0, 0 ) );
@@ -193,7 +190,7 @@ BOOST_AUTO_TEST_CASE( UnannotatedUnitsFromOtherLibraryAreIgnored )
  */
 BOOST_AUTO_TEST_CASE( SameLibraryUnitsStillCount )
 {
-    auto ad8620Lib  = makeMultiUnitLib( wxT( "AD8620" ), 3, wxT( "AD8620" ) );
+    auto ad8620Lib = makeMultiUnitLib( wxT( "AD8620" ), 3, wxT( "AD8620" ) );
     auto opa1664Lib = makeMultiUnitLib( wxT( "OPA1664" ), 4, wxT( "OPA1664" ) );
 
     SCH_SYMBOL* adA = placeUnit( ad8620Lib, 1, VECTOR2I( 0, 0 ) );
@@ -216,7 +213,7 @@ BOOST_AUTO_TEST_CASE( SameLibraryUnitsStillCount )
  */
 BOOST_AUTO_TEST_CASE( IsUnannotatedUnitOccupiedRespectsLibraryIdentity )
 {
-    auto ad8620Lib  = makeMultiUnitLib( wxT( "AD8620" ), 3, wxT( "AD8620" ) );
+    auto ad8620Lib = makeMultiUnitLib( wxT( "AD8620" ), 3, wxT( "AD8620" ) );
     auto opa1664Lib = makeMultiUnitLib( wxT( "OPA1664" ), 4, wxT( "OPA1664" ) );
 
     placeUnit( ad8620Lib, 1, VECTOR2I( 0, 0 ) );

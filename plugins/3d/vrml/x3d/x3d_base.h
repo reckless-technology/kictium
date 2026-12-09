@@ -37,24 +37,24 @@ class X3DNODE;
 class SGNODE;
 class wxXmlNode;
 
-typedef std::vector< wxXmlNode* > NODE_LIST;
+typedef std::vector<wxXmlNode*> NODE_LIST;
 
 
 // a class to hold the dictionary of node DEFs
 class X3D_DICT
 {
 public:
-    bool AddName( const wxString& aName, X3DNODE* aNode );
-    bool DelName( const wxString& aName, X3DNODE* aNode );
+    bool     AddName( const wxString& aName, X3DNODE* aNode );
+    bool     DelName( const wxString& aName, X3DNODE* aNode );
     X3DNODE* FindName( const wxString& aName );
 
 private:
-    std::map< wxString, X3DNODE* > reg;
+    std::map<wxString, X3DNODE*> reg;
 };
 
 enum X3DNODES
 {
-    X3D_TRANSFORM = 0,  // Transform or Group node
+    X3D_TRANSFORM = 0, // Transform or Group node
     X3D_SWITCH,
     X3D_SHAPE,
     X3D_APPEARANCE,
@@ -70,7 +70,6 @@ enum X3DNODES
 class X3DNODE
 {
 public:
-
     /**
      * Remove references to an owned child; it is invoked by the child upon destruction
      * to ensure that the parent has no invalid references.
@@ -152,17 +151,17 @@ public:
     virtual SGNODE* TranslateToSG( SGNODE* aParent ) = 0;
 
 protected:
-    X3DNODE* m_Parent;  // pointer to parent node; may be NULL for top level node
-    X3DNODES m_Type;    // type of node
+    X3DNODE*  m_Parent; // pointer to parent node; may be NULL for top level node
+    X3DNODES  m_Type;   // type of node
     X3D_DICT* m_Dict;   // reference to dictionary
 
-    std::list< X3DNODE* > m_BackPointers;   // nodes which hold a reference to this
-    std::list< X3DNODE* > m_Children;       // nodes owned by this node
-    std::list< X3DNODE* > m_Refs;           // nodes referenced by this node
-    std::string m_error;
+    std::list<X3DNODE*> m_BackPointers; // nodes which hold a reference to this
+    std::list<X3DNODE*> m_Children;     // nodes owned by this node
+    std::list<X3DNODE*> m_Refs;         // nodes referenced by this node
+    std::string         m_error;
 
-    wxString m_Name;    // name to use for referencing the node by name
-    SGNODE* m_sgNode;   // the SGNODE representation of the display data
+    wxString m_Name;   // name to use for referencing the node by name
+    SGNODE*  m_sgNode; // the SGNODE representation of the display data
 };
 
-#endif  // X3D_BASE_H
+#endif // X3D_BASE_H

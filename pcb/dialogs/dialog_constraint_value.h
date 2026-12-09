@@ -35,8 +35,7 @@ class UNIT_BINDER;
  * pushes).  Returns true if the user accepted a change; false for a valueless constraint or cancel.
  * Shared by the constraint panel and the on-canvas double-click edit.
  */
-bool EditConstraintValue( PCB_BASE_FRAME* aFrame, PCB_CONSTRAINT* aConstraint,
-                          BOARD_COMMIT& aCommit );
+bool EditConstraintValue( PCB_BASE_FRAME* aFrame, PCB_CONSTRAINT* aConstraint, BOARD_COMMIT& aCommit );
 
 
 /**
@@ -46,8 +45,7 @@ bool EditConstraintValue( PCB_BASE_FRAME* aFrame, PCB_CONSTRAINT* aConstraint,
 class DIALOG_CONSTRAINT_VALUE : public DIALOG_CONSTRAINT_VALUE_BASE
 {
 public:
-    DIALOG_CONSTRAINT_VALUE( PCB_BASE_FRAME* aParent, PCB_CONSTRAINT_TYPE aType, double aValue,
-                             bool aDriving );
+    DIALOG_CONSTRAINT_VALUE( PCB_BASE_FRAME* aParent, PCB_CONSTRAINT_TYPE aType, double aValue, bool aDriving );
     ~DIALOG_CONSTRAINT_VALUE() override;
 
     /// The entered value, in IU for a length/radius or in degrees for an angle.

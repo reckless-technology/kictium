@@ -36,13 +36,14 @@ wxDECLARE_EVENT( EVT_SCH_SELECTION_FILTER_FLASH, SCH_SELECTION_FILTER_EVENT );
 class SCH_SELECTION_FILTER_EVENT : public wxCommandEvent
 {
 public:
-    SCH_SELECTION_FILTER_EVENT( const SCH_SELECTION_FILTER_OPTIONS& aOptions = SCH_SELECTION_FILTER_OPTIONS(), int id = 0 ) :
-            wxCommandEvent( EVT_SCH_SELECTION_FILTER_FLASH, id ), m_options( aOptions ) {}
-
-    wxEvent* Clone() const override
+    SCH_SELECTION_FILTER_EVENT( const SCH_SELECTION_FILTER_OPTIONS& aOptions = SCH_SELECTION_FILTER_OPTIONS(),
+                                int                                 id = 0 ) :
+            wxCommandEvent( EVT_SCH_SELECTION_FILTER_FLASH, id ),
+            m_options( aOptions )
     {
-        return new SCH_SELECTION_FILTER_EVENT( *this );
     }
+
+    wxEvent* Clone() const override { return new SCH_SELECTION_FILTER_EVENT( *this ); }
 
     SCH_SELECTION_FILTER_OPTIONS m_options;
 };
@@ -68,19 +69,19 @@ private:
 
     void onPopupSelection( wxCommandEvent& aEvent );
 
-    void flashCheckbox( wxCheckBox* aBox );
+    void     flashCheckbox( wxCheckBox* aBox );
     wxColour flashColour( int aStep ) const;
-    void onFlashTimer( wxTimerEvent& aEvent );
-    void OnFlashEvent( SCH_SELECTION_FILTER_EVENT& aEvent );
-    void onPanelPaint( wxPaintEvent& aEvent );
+    void     onFlashTimer( wxTimerEvent& aEvent );
+    void     OnFlashEvent( SCH_SELECTION_FILTER_EVENT& aEvent );
+    void     onPanelPaint( wxPaintEvent& aEvent );
 
 private:
-    SCH_BASE_FRAME*                     m_frame;
-    SCH_SELECTION_TOOL*                 m_tool;
-    wxCheckBox*                         m_onlyCheckbox;
-    std::map<wxCheckBox*, int>          m_flashCounters;
-    wxTimer                             m_flashTimer;
-    int                                 m_flashSteps;
+    SCH_BASE_FRAME*            m_frame;
+    SCH_SELECTION_TOOL*        m_tool;
+    wxCheckBox*                m_onlyCheckbox;
+    std::map<wxCheckBox*, int> m_flashCounters;
+    wxTimer                    m_flashTimer;
+    int                        m_flashSteps;
 };
 
 #endif //KICAD_PANEL_SCH_SELECTION_FILTER_H

@@ -73,15 +73,15 @@ using namespace std;
  * Map of EAGLE pin type values to KiCad pin type values
  */
 static const std::map<wxString, ELECTRICAL_PINTYPE> pinDirectionsMap = {
-    { wxT( "sup" ),    ELECTRICAL_PINTYPE::PT_POWER_IN },
-    { wxT( "pas" ),    ELECTRICAL_PINTYPE::PT_PASSIVE },
-    { wxT( "out" ),    ELECTRICAL_PINTYPE::PT_OUTPUT },
-    { wxT( "in" ),     ELECTRICAL_PINTYPE::PT_INPUT },
-    { wxT( "nc" ),     ELECTRICAL_PINTYPE::PT_NC },
-    { wxT( "io" ),     ELECTRICAL_PINTYPE::PT_BIDI },
-    { wxT( "oc" ),     ELECTRICAL_PINTYPE::PT_OPENCOLLECTOR },
-    { wxT( "hiz" ),    ELECTRICAL_PINTYPE::PT_TRISTATE },
-    { wxT( "pwr" ),    ELECTRICAL_PINTYPE::PT_POWER_IN },
+    { wxT( "sup" ), ELECTRICAL_PINTYPE::PT_POWER_IN },
+    { wxT( "pas" ), ELECTRICAL_PINTYPE::PT_PASSIVE },
+    { wxT( "out" ), ELECTRICAL_PINTYPE::PT_OUTPUT },
+    { wxT( "in" ), ELECTRICAL_PINTYPE::PT_INPUT },
+    { wxT( "nc" ), ELECTRICAL_PINTYPE::PT_NC },
+    { wxT( "io" ), ELECTRICAL_PINTYPE::PT_BIDI },
+    { wxT( "oc" ), ELECTRICAL_PINTYPE::PT_OPENCOLLECTOR },
+    { wxT( "hiz" ), ELECTRICAL_PINTYPE::PT_TRISTATE },
+    { wxT( "pwr" ), ELECTRICAL_PINTYPE::PT_POWER_IN },
 };
 
 
@@ -157,8 +157,7 @@ wxFileName SCH_IO_EAGLE::getLibFileName()
 
     wxCHECK( m_schematic, fn );
 
-    fn.Assign( m_schematic->Project().GetProjectPath(), getLibName(),
-               FILEEXT::KiCadSymbolLibFileExtension );
+    fn.Assign( m_schematic->Project().GetProjectPath(), getLibName(), FILEEXT::KiCadSymbolLibFileExtension );
 
     return fn;
 }
@@ -186,21 +185,14 @@ void SCH_IO_EAGLE::loadLayerDefs( const std::vector<std::unique_ptr<ELAYER>>& aL
          * \</layers\>
          */
 
-        switch ( elayer->number)
+        switch( elayer->number )
         {
-        case 91:
-            m_layerMap[elayer->number] = LAYER_WIRE;
-            break;
-        case 92:
-            m_layerMap[elayer->number] = LAYER_BUS;
-            break;
+        case 91: m_layerMap[elayer->number] = LAYER_WIRE; break;
+        case 92: m_layerMap[elayer->number] = LAYER_BUS; break;
         case 97:
-        case 98:
-            m_layerMap[elayer->number] = LAYER_NOTES;
-            break;
+        case 98: m_layerMap[elayer->number] = LAYER_NOTES; break;
 
-        default:
-            break;
+        default: break;
         }
     }
 }
@@ -220,22 +212,21 @@ static SYMBOL_ORIENTATION_T kiCadComponentRotation( float eagleDegrees )
 
     switch( roti )
     {
-    case 0:   return SYM_ORIENT_0;
-    case 90:  return SYM_ORIENT_90;
+    case 0: return SYM_ORIENT_0;
+    case 90: return SYM_ORIENT_90;
     case 180: return SYM_ORIENT_180;
     case 270: return SYM_ORIENT_270;
 
     default:
-        wxASSERT_MSG( false, wxString::Format( wxT( "Unhandled orientation (%d degrees)" ),
-                                               roti ) );
+        wxASSERT_MSG( false, wxString::Format( wxT( "Unhandled orientation (%d degrees)" ), roti ) );
         return SYM_ORIENT_0;
     }
 }
 
 
 // Calculate text alignment based on the given Eagle text alignment parameters.
-static void eagleToKicadAlignment( EDA_TEXT* aText, int aEagleAlignment, int aRelDegress,
-                                   bool aMirror, bool aSpin [[maybe_unused]], int aAbsDegress )
+static void eagleToKicadAlignment( EDA_TEXT* aText, int aEagleAlignment, int aRelDegress, bool aMirror,
+                                   bool aSpin [[maybe_unused]], int aAbsDegress )
 {
     int align = aEagleAlignment;
 
@@ -338,10 +329,11 @@ static void eagleToKicadAlignment( EDA_TEXT* aText, int aEagleAlignment, int aRe
 }
 
 
-SCH_IO_EAGLE::SCH_IO_EAGLE() : SCH_IO( wxS( "EAGLE" ) ),
-    m_rootSheet( nullptr ),
-    m_schematic( nullptr ),
-    m_sheetIndex( 1 )
+SCH_IO_EAGLE::SCH_IO_EAGLE() :
+        SCH_IO( wxS( "EAGLE" ) ),
+        m_rootSheet( nullptr ),
+        m_schematic( nullptr ),
+        m_sheetIndex( 1 )
 {
 }
 
@@ -357,8 +349,7 @@ int SCH_IO_EAGLE::GetModifyHash() const
 }
 
 
-SCH_SHEET* SCH_IO_EAGLE::LoadSchematicFile( const wxString& aFileName, SCHEMATIC* aSchematic,
-                                            SCH_SHEET*             aAppendToMe,
+SCH_SHEET* SCH_IO_EAGLE::LoadSchematicFile( const wxString& aFileName, SCHEMATIC* aSchematic, SCH_SHEET* aAppendToMe,
                                             const std::map<std::string, UTF8>* aProperties [[maybe_unused]] )
 {
     wxASSERT( !aFileName || aSchematic != nullptr );
@@ -395,8 +386,7 @@ SCH_SHEET* SCH_IO_EAGLE::LoadSchematicFile( const wxString& aFileName, SCHEMATIC
 
     if( aAppendToMe )
     {
-        wxCHECK_MSG( aSchematic->IsValid(), nullptr,
-                     wxT( "Can't append to a schematic with no root!" ) );
+        wxCHECK_MSG( aSchematic->IsValid(), nullptr, wxT( "Can't append to a schematic with no root!" ) );
 
         m_rootSheet = &aSchematic->Root();
 
@@ -438,7 +428,7 @@ SCH_SHEET* SCH_IO_EAGLE::LoadSchematicFile( const wxString& aFileName, SCHEMATIC
     }
 
     SYMBOL_LIBRARY_ADAPTER* adapter = PROJECT_SCH::SymbolLibAdapter( &aSchematic->Project() );
-    LIBRARY_TABLE* table = adapter->ProjectTable().value_or( nullptr );
+    LIBRARY_TABLE*          table = adapter->ProjectTable().value_or( nullptr );
     wxCHECK_MSG( table, nullptr, "Could not load symbol lib table." );
 
     m_pi.reset( SCH_IO_MGR::FindPlugin( SCH_IO_MGR::SCH_KICAD ) );
@@ -490,14 +480,14 @@ SCH_SHEET* SCH_IO_EAGLE::LoadSchematicFile( const wxString& aFileName, SCHEMATIC
     adapter->ReloadLibraryEntry( getLibName(), LIBRARY_TABLE_SCOPE::PROJECT );
 
     SCH_SCREENS allSheets( m_rootSheet );
-    allSheets.UpdateSymbolLinks( &LOAD_INFO_REPORTER::GetInstance() ); // Update all symbol library links for all sheets.
+    allSheets.UpdateSymbolLinks(
+            &LOAD_INFO_REPORTER::GetInstance() ); // Update all symbol library links for all sheets.
 
     return m_rootSheet;
 }
 
 
-void SCH_IO_EAGLE::EnumerateSymbolLib( wxArrayString&         aSymbolNameList,
-                                       const wxString&        aLibraryPath,
+void SCH_IO_EAGLE::EnumerateSymbolLib( wxArrayString& aSymbolNameList, const wxString& aLibraryPath,
                                        const std::map<std::string, UTF8>* aProperties [[maybe_unused]] )
 {
     m_filename = aLibraryPath;
@@ -515,9 +505,8 @@ void SCH_IO_EAGLE::EnumerateSymbolLib( wxArrayString&         aSymbolNameList,
 }
 
 
-void SCH_IO_EAGLE::EnumerateSymbolLib( std::vector<LIB_SYMBOL*>& aSymbolList,
-                                       const wxString&           aLibraryPath,
-                                       const std::map<std::string, UTF8>*    aProperties [[maybe_unused]] )
+void SCH_IO_EAGLE::EnumerateSymbolLib( std::vector<LIB_SYMBOL*>& aSymbolList, const wxString& aLibraryPath,
+                                       const std::map<std::string, UTF8>* aProperties [[maybe_unused]] )
 {
     m_filename = aLibraryPath;
     m_libName = m_filename.GetName();
@@ -788,7 +777,7 @@ void SCH_IO_EAGLE::loadSchematic( const ESCHEMATIC& aSchematic )
         for( const auto& [libName, elibrary] : aSchematic.libraries )
         {
             EAGLE_LIBRARY* elib = &m_eagleLibs[elibrary->GetName()];
-            elib->name          = elibrary->GetName();
+            elib->name = elibrary->GetName();
 
             loadLibrary( elibrary.get(), &m_eagleLibs[elibrary->GetName()] );
         }
@@ -812,7 +801,7 @@ void SCH_IO_EAGLE::loadSchematic( const ESCHEMATIC& aSchematic )
         // Eagle schematics are never more than one sheet deep so the parent sheet is
         // always the root sheet.
         std::unique_ptr<SCH_SHEET> sheet = std::make_unique<SCH_SHEET>( m_rootSheet );
-        SCH_SCREEN* screen = new SCH_SCREEN( m_schematic );
+        SCH_SCREEN*                screen = new SCH_SCREEN( m_schematic );
         sheet->SetScreen( screen );
 
         wxCHECK2( sheet && screen, continue );
@@ -877,8 +866,8 @@ void SCH_IO_EAGLE::loadSchematic( const ESCHEMATIC& aSchematic )
                 continue; // unit has been already processed
 
             // Instantiate the missing symbol unit
-            int            unit      = unitEntry.first;
-            const wxString reference = origSymbol->GetField( FIELD_T::REFERENCE )->GetText();
+            int                         unit = unitEntry.first;
+            const wxString              reference = origSymbol->GetField( FIELD_T::REFERENCE )->GetText();
             std::unique_ptr<SCH_SYMBOL> symbol( (SCH_SYMBOL*) origSymbol->Duplicate( IGNORE_PARENT_GROUP ) );
 
             SCH_SCREEN* targetScreen = cmp.second.screen;
@@ -907,8 +896,7 @@ void SCH_IO_EAGLE::loadSchematic( const ESCHEMATIC& aSchematic )
                 if( targetSheet )
                     placement.sheetBbox = getSheetBbox( targetSheet );
 
-                placement.newCmpPosition = VECTOR2I( placement.sheetBbox.GetLeft(),
-                                                     placement.sheetBbox.GetBottom() );
+                placement.newCmpPosition = VECTOR2I( placement.sheetBbox.GetLeft(), placement.sheetBbox.GetBottom() );
                 placement.maxY = placement.sheetBbox.GetY();
                 placementIt = placements.emplace( targetScreen, placement ).first;
             }
@@ -922,12 +910,12 @@ void SCH_IO_EAGLE::loadSchematic( const ESCHEMATIC& aSchematic )
 
             // Calculate the placement position
             BOX2I cmpBbox = symbol->GetBoundingBox();
-            int   posY    = placement.newCmpPosition.y + cmpBbox.GetHeight();
+            int   posY = placement.newCmpPosition.y + cmpBbox.GetHeight();
             symbol->SetPosition( VECTOR2I( placement.newCmpPosition.x, posY ) );
             placement.newCmpPosition.x += cmpBbox.GetWidth();
             placement.maxY = std::max( placement.maxY, posY );
 
-            if( placement.newCmpPosition.x >= placement.pageSizeIU.x )            // reached the page boundary?
+            if( placement.newCmpPosition.x >= placement.pageSizeIU.x ) // reached the page boundary?
                 placement.newCmpPosition = VECTOR2I( placement.sheetBbox.GetLeft(),
                                                      placement.maxY ); // then start a new row
 
@@ -943,7 +931,7 @@ void SCH_IO_EAGLE::loadSchematic( const ESCHEMATIC& aSchematic )
 
 void SCH_IO_EAGLE::loadSheet( const std::unique_ptr<ESHEET>& aSheet )
 {
-    SCH_SHEET* sheet = getCurrentSheet();
+    SCH_SHEET*  sheet = getCurrentSheet();
     SCH_SCREEN* screen = getCurrentScreen();
 
     wxCHECK( sheet && screen, /* void */ );
@@ -1016,8 +1004,8 @@ void SCH_IO_EAGLE::loadSheet( const std::unique_ptr<ESHEET>& aSheet )
 
     for( const std::unique_ptr<EINSTANCE>& einstance : aSheet->instances )
     {
-        loadInstance( einstance, ( m_modules.size() ) ? m_modules.back()->parts
-                                                      : m_eagleDoc->drawing->schematic->parts );
+        loadInstance( einstance,
+                      ( m_modules.size() ) ? m_modules.back()->parts : m_eagleDoc->drawing->schematic->parts );
     }
 
     SHEET_WIRING wiring = collectSheetWiring( aSheet, screen );
@@ -1038,7 +1026,7 @@ void SCH_IO_EAGLE::loadSheet( const std::unique_ptr<ESHEET>& aSheet )
     for( const std::unique_ptr<ENET>& enet : aSheet->nets )
     {
         // Get the net name and class
-        wxString netName  = enet->netname;
+        wxString netName = enet->netname;
         wxString netClass = wxString::Format( wxS( "%i" ), enet->netcode );
 
         // Load segments of this net
@@ -1055,7 +1043,7 @@ void SCH_IO_EAGLE::loadSheet( const std::unique_ptr<ESHEET>& aSheet )
 
     // Get current Eeschema sheet size.
     VECTOR2I  pageSizeIU = screen->GetPageSettings().GetSizeIU( schIUScale.IU_PER_MILS );
-    PAGE_INFO pageInfo   = screen->GetPageSettings();
+    PAGE_INFO pageInfo = screen->GetPageSettings();
 
     // Increase if necessary
     if( pageSizeIU.x < targetSheetSize.x )
@@ -1073,8 +1061,8 @@ void SCH_IO_EAGLE::loadSheet( const std::unique_ptr<ESHEET>& aSheet )
 
     // round the translation to nearest 100mil to place it on the grid.
     VECTOR2I translation = sheetcentre - itemsCentre;
-    translation.x       = translation.x - translation.x % schIUScale.MilsToIU( 100 );
-    translation.y       = translation.y - translation.y % schIUScale.MilsToIU( 100 );
+    translation.x = translation.x - translation.x % schIUScale.MilsToIU( 100 );
+    translation.y = translation.y - translation.y % schIUScale.MilsToIU( 100 );
 
     // Add global net labels for the named power input pins in this sheet
     for( SCH_ITEM* item : screen->Items().OfType( SCH_SYMBOL_T ) )
@@ -1107,10 +1095,10 @@ void SCH_IO_EAGLE::loadSheet( const std::unique_ptr<ESHEET>& aSheet )
 
 void SCH_IO_EAGLE::loadModuleInstance( const std::unique_ptr<EMODULEINST>& aModuleInstance )
 {
-    SCH_SHEET* currentSheet = getCurrentSheet();
+    SCH_SHEET*  currentSheet = getCurrentSheet();
     SCH_SCREEN* currentScreen = getCurrentScreen();
 
-    wxCHECK( currentSheet &&currentScreen, /* void */ );
+    wxCHECK( currentSheet && currentScreen, /* void */ );
 
     m_sheetIndex++;
 
@@ -1121,8 +1109,8 @@ void SCH_IO_EAGLE::loadModuleInstance( const std::unique_ptr<EMODULEINST>& aModu
     // Find the module referenced by the module instance.
     if( it == m_eagleDoc->drawing->schematic->modules.end() )
     {
-        THROW_IO_ERRORF( _( "No module instance '%s' found in schematic file:\n%s" ),
-                         aModuleInstance->name, m_filename.GetFullPath() );
+        THROW_IO_ERRORF( _( "No module instance '%s' found in schematic file:\n%s" ), aModuleInstance->name,
+                         m_filename.GetFullPath() );
     }
 
     wxFileName fn = m_filename;
@@ -1132,11 +1120,10 @@ void SCH_IO_EAGLE::loadModuleInstance( const std::unique_ptr<EMODULEINST>& aModu
     VECTOR2I portExtWireEndpoint;
     VECTOR2I size( it->second->dx.ToSchUnits(), it->second->dy.ToSchUnits() );
 
-    int halfX = KiROUND( size.x / 2.0 );
-    int halfY = KiROUND( size.y / 2.0 );
-    int portExtWireLength = schIUScale.mmToIU( 5.08 );
-    VECTOR2I pos( aModuleInstance->x.ToSchUnits() - halfX,
-                  -aModuleInstance->y.ToSchUnits() - halfY );
+    int      halfX = KiROUND( size.x / 2.0 );
+    int      halfY = KiROUND( size.y / 2.0 );
+    int      portExtWireLength = schIUScale.mmToIU( 5.08 );
+    VECTOR2I pos( aModuleInstance->x.ToSchUnits() - halfX, -aModuleInstance->y.ToSchUnits() - halfY );
 
     std::unique_ptr<SCH_SHEET> newSheet = std::make_unique<SCH_SHEET>( currentSheet, pos, size );
 
@@ -1169,8 +1156,8 @@ void SCH_IO_EAGLE::loadModuleInstance( const std::unique_ptr<EMODULEINST>& aModu
 
     for( const auto& [portName, port] : it->second->ports )
     {
-        VECTOR2I pinPos( 0, 0 );
-        int pinOffset = port->coord.ToSchUnits();
+        VECTOR2I   pinPos( 0, 0 );
+        int        pinOffset = port->coord.ToSchUnits();
         SHEET_SIDE side = SHEET_SIDE::LEFT;
 
         if( port->side == "left" )
@@ -1206,7 +1193,7 @@ void SCH_IO_EAGLE::loadModuleInstance( const std::unique_ptr<EMODULEINST>& aModu
             portExtWireEndpoint.y += portExtWireLength;
         }
 
-        SCH_LINE* portExtWire =  new SCH_LINE( pinPos, LAYER_WIRE );
+        SCH_LINE* portExtWire = new SCH_LINE( pinPos, LAYER_WIRE );
         portExtWire->SetEndPoint( portExtWireEndpoint );
         currentScreen->Append( portExtWire );
 
@@ -1274,7 +1261,7 @@ void SCH_IO_EAGLE::loadModuleInstance( const std::unique_ptr<EMODULEINST>& aModu
                 wxCHECK2( symbol && !symbol->GetInstances().empty(), continue );
 
                 SCH_SYMBOL_INSTANCE inst = symbol->GetInstances().at( 0 );
-                wxString newReference = refPrefix + inst.m_Reference.AfterLast( ':' );
+                wxString            newReference = refPrefix + inst.m_Reference.AfterLast( ':' );
 
                 symbol->AddHierarchicalReference( m_sheetPath.Path(), newReference, inst.m_Unit );
             }
@@ -1316,11 +1303,11 @@ void SCH_IO_EAGLE::loadFrame( const std::unique_ptr<EFRAME>& aFrame, std::vector
         lines->AddPoint( VECTOR2I( xMin + schIUScale.MilsToIU( 150 ), yMax - schIUScale.MilsToIU( 150 ) ) );
         aItems.push_back( lines );
 
-        int i;
-        int height = yMax - yMin;
-        int x1 = xMin;
-        int x2 = x1 + schIUScale.MilsToIU( 150 );
-        int legendPosX = xMin + schIUScale.MilsToIU( 75 );
+        int    i;
+        int    height = yMax - yMin;
+        int    x1 = xMin;
+        int    x2 = x1 + schIUScale.MilsToIU( 150 );
+        int    legendPosX = xMin + schIUScale.MilsToIU( 75 );
         double rowSpacing = height / double( aFrame->rows );
         double legendPosY = yMin + ( rowSpacing / 2 );
 
@@ -1357,11 +1344,11 @@ void SCH_IO_EAGLE::loadFrame( const std::unique_ptr<EFRAME>& aFrame, std::vector
         lines->AddPoint( VECTOR2I( xMax - schIUScale.MilsToIU( 150 ), yMax - schIUScale.MilsToIU( 150 ) ) );
         aItems.push_back( lines );
 
-        int i;
-        int height = yMax - yMin;
-        int x1 = xMax - schIUScale.MilsToIU( 150 );
-        int x2 = xMax;
-        int legendPosX = xMax - schIUScale.MilsToIU( 75 );
+        int    i;
+        int    height = yMax - yMin;
+        int    x1 = xMax - schIUScale.MilsToIU( 150 );
+        int    x2 = xMax;
+        int    legendPosX = xMax - schIUScale.MilsToIU( 75 );
         double rowSpacing = height / double( aFrame->rows );
         double legendPosY = yMin + ( rowSpacing / 2 );
 
@@ -1398,11 +1385,11 @@ void SCH_IO_EAGLE::loadFrame( const std::unique_ptr<EFRAME>& aFrame, std::vector
         lines->AddPoint( VECTOR2I( xMin + schIUScale.MilsToIU( 150 ), yMin + schIUScale.MilsToIU( 150 ) ) );
         aItems.push_back( lines );
 
-        int i;
-        int width = xMax - xMin;
-        int y1 = yMin;
-        int y2 = yMin + schIUScale.MilsToIU( 150 );
-        int legendPosY = yMin + schIUScale.MilsToIU( 75 );
+        int    i;
+        int    width = xMax - xMin;
+        int    y1 = yMin;
+        int    y2 = yMin + schIUScale.MilsToIU( 150 );
+        int    legendPosY = yMin + schIUScale.MilsToIU( 75 );
         double columnSpacing = width / double( aFrame->columns );
         double legendPosX = xMin + ( columnSpacing / 2 );
 
@@ -1438,11 +1425,11 @@ void SCH_IO_EAGLE::loadFrame( const std::unique_ptr<EFRAME>& aFrame, std::vector
         lines->AddPoint( VECTOR2I( xMin + schIUScale.MilsToIU( 150 ), yMax - schIUScale.MilsToIU( 150 ) ) );
         aItems.push_back( lines );
 
-        int i;
-        int width = xMax - xMin;
-        int y1 = yMax - schIUScale.MilsToIU( 150 );
-        int y2 = yMax;
-        int legendPosY = yMax - schIUScale.MilsToIU( 75 );
+        int    i;
+        int    width = xMax - xMin;
+        int    y1 = yMax - schIUScale.MilsToIU( 150 );
+        int    y2 = yMax;
+        int    legendPosY = yMax - schIUScale.MilsToIU( 75 );
         double columnSpacing = width / double( aFrame->columns );
         double legendPosX = xMin + ( columnSpacing / 2 );
 
@@ -1474,10 +1461,10 @@ void SCH_IO_EAGLE::loadFrame( const std::unique_ptr<EFRAME>& aFrame, std::vector
 
 
 SCH_IO_EAGLE::SHEET_WIRING SCH_IO_EAGLE::collectSheetWiring( const std::unique_ptr<ESHEET>& aSheet,
-                                                              SCH_SCREEN* aScreen )
+                                                             SCH_SCREEN*                    aScreen )
 {
-    SHEET_WIRING             wiring;
-    std::map<VECTOR2I, int>  netAt;
+    SHEET_WIRING            wiring;
+    std::map<VECTOR2I, int> netAt;
 
     for( const std::unique_ptr<ENET>& enet : aSheet->nets )
     {
@@ -1549,9 +1536,8 @@ SCH_IO_EAGLE::SHEET_WIRING SCH_IO_EAGLE::collectSheetWiring( const std::unique_p
 }
 
 
-void SCH_IO_EAGLE::loadSegments( const std::vector<std::unique_ptr<ESEGMENT>>& aSegments,
-                                 const wxString& netName, const wxString& aNetClass [[maybe_unused]],
-                                 SHEET_WIRING& aWiring, bool aIsBus )
+void SCH_IO_EAGLE::loadSegments( const std::vector<std::unique_ptr<ESEGMENT>>& aSegments, const wxString& netName,
+                                 const wxString& aNetClass [[maybe_unused]], SHEET_WIRING& aWiring, bool aIsBus )
 {
     // Loop through all segments
     SCH_SCREEN* screen = getCurrentScreen();
@@ -1562,9 +1548,9 @@ void SCH_IO_EAGLE::loadSegments( const std::vector<std::unique_ptr<ESEGMENT>>& a
 
     for( const std::unique_ptr<ESEGMENT>& esegment : aSegments )
     {
-        bool      labelled = false; // has a label been added to this continuously connected segment
-        bool      firstWireFound  = false;
-        SEG       firstWire;
+        bool labelled = false; // has a label been added to this continuously connected segment
+        bool firstWireFound = false;
+        SEG  firstWire;
 
         m_segments.emplace_back();
         SEG_DESC& segDesc = m_segments.back();
@@ -1579,8 +1565,7 @@ void SCH_IO_EAGLE::loadSegments( const std::vector<std::unique_ptr<ESEGMENT>>& a
 
             if( !aIsBus && wire->GetLayer() == LAYER_WIRE )
             {
-                SCH_IO_WIRE_DETOUR::RESULT detour =
-                        aWiring.Detour.Route( eagleWire, aWiring.NetIds[netName] );
+                SCH_IO_WIRE_DETOUR::RESULT detour = aWiring.Detour.Route( eagleWire, aWiring.NetIds[netName] );
 
                 pieces = detour.Pieces;
 
@@ -1705,14 +1690,14 @@ void SCH_IO_EAGLE::loadSegments( const std::vector<std::unique_ptr<ESEGMENT>>& a
                 label->SetText( escapeName( netName ) );
                 label->SetTextSize( VECTOR2I( schIUScale.MilsToIU( 40 ), schIUScale.MilsToIU( 40 ) ) );
 
-                if( firstWire.A.y == firstWire.B.y )         // Horizontal wire.
+                if( firstWire.A.y == firstWire.B.y ) // Horizontal wire.
                 {
                     if( firstWire.B.x > firstWire.A.x )
                         label->SetSpinStyle( SPIN_STYLE::LEFT );
                     else
                         label->SetSpinStyle( SPIN_STYLE::RIGHT );
                 }
-                else if( firstWire.A.x == firstWire.B.x )    // Vertical wire.
+                else if( firstWire.A.x == firstWire.B.x ) // Vertical wire.
                 {
                     if( firstWire.B.y > firstWire.A.y )
                         label->SetSpinStyle( SPIN_STYLE::BOTTOM );
@@ -1735,8 +1720,8 @@ SCH_SHAPE* SCH_IO_EAGLE::loadPolyLine( const std::unique_ptr<EPOLYGON>& aPolygon
         return nullptr;
 
     std::unique_ptr<SCH_SHAPE> poly = std::make_unique<SCH_SHAPE>( SHAPE_T::POLY );
-    VECTOR2I   pt, prev_pt;
-    std::optional<double> prev_curve;
+    VECTOR2I                   pt, prev_pt;
+    std::optional<double>      prev_curve;
 
     for( const std::unique_ptr<EVERTEX>& evertex : aPolygon->vertices )
     {
@@ -1771,8 +1756,8 @@ SCH_ITEM* SCH_IO_EAGLE::loadWire( const std::unique_ptr<EWIRE>& aWire, SEG& endp
 
     start.x = aWire->x1.ToSchUnits();
     start.y = -aWire->y1.ToSchUnits();
-    end.x   = aWire->x2.ToSchUnits();
-    end.y   = -aWire->y2.ToSchUnits();
+    end.x = aWire->x2.ToSchUnits();
+    end.y = -aWire->y2.ToSchUnits();
 
     // For segment wires.
     endpoints = SEG( start, end );
@@ -1782,7 +1767,7 @@ SCH_ITEM* SCH_IO_EAGLE::loadWire( const std::unique_ptr<EWIRE>& aWire, SEG& endp
     // Don't process curved wires on an electrical layer into arcs, they aren't supported
     // in the rest of the code
     // TODO: When curved wires/buses are added, remove this restriction
-    if( (kicadLayer == LAYER_NOTES) && aWire->curve )
+    if( ( kicadLayer == LAYER_NOTES ) && aWire->curve )
     {
         std::unique_ptr<SCH_SHAPE> arc = std::make_unique<SCH_SHAPE>( SHAPE_T::ARC );
 
@@ -1814,7 +1799,7 @@ SCH_ITEM* SCH_IO_EAGLE::loadWire( const std::unique_ptr<EWIRE>& aWire, SEG& endp
 SCH_SHAPE* SCH_IO_EAGLE::loadCircle( const std::unique_ptr<ECIRCLE>& aCircle )
 {
     std::unique_ptr<SCH_SHAPE> circle = std::make_unique<SCH_SHAPE>( SHAPE_T::CIRCLE );
-    VECTOR2I center( aCircle->x.ToSchUnits(), -aCircle->y.ToSchUnits() );
+    VECTOR2I                   center( aCircle->x.ToSchUnits(), -aCircle->y.ToSchUnits() );
 
     circle->SetLayer( kiCadLayer( aCircle->layer ) );
     circle->SetPosition( center );
@@ -1853,7 +1838,7 @@ SCH_SHAPE* SCH_IO_EAGLE::loadRectangle( const std::unique_ptr<ERECT>& aRectangle
 }
 
 
-SCH_JUNCTION* SCH_IO_EAGLE::loadJunction( const std::unique_ptr<EJUNCTION>&  aJunction )
+SCH_JUNCTION* SCH_IO_EAGLE::loadJunction( const std::unique_ptr<EJUNCTION>& aJunction )
 {
     std::unique_ptr<SCH_JUNCTION> junction = std::make_unique<SCH_JUNCTION>();
 
@@ -1865,8 +1850,7 @@ SCH_JUNCTION* SCH_IO_EAGLE::loadJunction( const std::unique_ptr<EJUNCTION>&  aJu
 }
 
 
-SCH_LABEL_BASE* SCH_IO_EAGLE::loadLabel( const std::unique_ptr<ELABEL>& aLabel,
-                                         const wxString& aNetName, bool aIsBus )
+SCH_LABEL_BASE* SCH_IO_EAGLE::loadLabel( const std::unique_ptr<ELABEL>& aLabel, const wxString& aNetName, bool aIsBus )
 {
     VECTOR2I elabelpos( aLabel->x.ToSchUnits(), -aLabel->y.ToSchUnits() );
 
@@ -1877,16 +1861,15 @@ SCH_LABEL_BASE* SCH_IO_EAGLE::loadLabel( const std::unique_ptr<ELABEL>& aLabel,
 
     VECTOR2I textSize = KiROUND( aLabel->size.ToSchUnits() * 0.7, aLabel->size.ToSchUnits() * 0.7 );
 
-    auto findModulePort =
-            [&]() -> const EPORT*
-            {
-                if( m_modules.empty() )
-                    return nullptr;
+    auto findModulePort = [&]() -> const EPORT*
+    {
+        if( m_modules.empty() )
+            return nullptr;
 
-                const auto& ports = m_modules.back()->ports;
-                const auto  it    = ports.find( aNetName );
-                return it == ports.end() ? nullptr : it->second.get();
-            };
+        const auto& ports = m_modules.back()->ports;
+        const auto  it = ports.find( aNetName );
+        return it == ports.end() ? nullptr : it->second.get();
+    };
 
     const EPORT* port = findModulePort();
 
@@ -1932,10 +1915,10 @@ SCH_LABEL_BASE* SCH_IO_EAGLE::loadLabel( const std::unique_ptr<ELABEL>& aLabel,
 
         switch( angle )
         {
-        case 90:  label->SetSpinStyle( aLabel->rot.value().mirror ? SPIN_STYLE::BOTTOM : SPIN_STYLE::UP );     break;
-        case 180: label->SetSpinStyle( aLabel->rot.value().mirror ? SPIN_STYLE::RIGHT  : SPIN_STYLE::LEFT );   break;
-        case 270: label->SetSpinStyle( aLabel->rot.value().mirror ? SPIN_STYLE::UP     : SPIN_STYLE::BOTTOM ); break;
-        default:  label->SetSpinStyle( aLabel->rot.value().mirror ? SPIN_STYLE::LEFT   : SPIN_STYLE::RIGHT );  break;
+        case 90: label->SetSpinStyle( aLabel->rot.value().mirror ? SPIN_STYLE::BOTTOM : SPIN_STYLE::UP ); break;
+        case 180: label->SetSpinStyle( aLabel->rot.value().mirror ? SPIN_STYLE::RIGHT : SPIN_STYLE::LEFT ); break;
+        case 270: label->SetSpinStyle( aLabel->rot.value().mirror ? SPIN_STYLE::UP : SPIN_STYLE::BOTTOM ); break;
+        default: label->SetSpinStyle( aLabel->rot.value().mirror ? SPIN_STYLE::LEFT : SPIN_STYLE::RIGHT ); break;
         }
     }
 
@@ -1943,7 +1926,7 @@ SCH_LABEL_BASE* SCH_IO_EAGLE::loadLabel( const std::unique_ptr<ELABEL>& aLabel,
 }
 
 
-std::pair<VECTOR2I, const SEG*> SCH_IO_EAGLE::findNearestLinePoint( const VECTOR2I& aPoint,
+std::pair<VECTOR2I, const SEG*> SCH_IO_EAGLE::findNearestLinePoint( const VECTOR2I&         aPoint,
                                                                     const std::vector<SEG>& aLines ) const
 {
     VECTOR2I   nearestPoint;
@@ -1962,9 +1945,9 @@ std::pair<VECTOR2I, const SEG*> SCH_IO_EAGLE::findNearestLinePoint( const VECTOR
 
         if( d < mindistance )
         {
-            mindistance  = d;
+            mindistance = d;
             nearestPoint = testpoint;
-            nearestLine  = &line;
+            nearestLine = &line;
         }
     }
 
@@ -1972,7 +1955,7 @@ std::pair<VECTOR2I, const SEG*> SCH_IO_EAGLE::findNearestLinePoint( const VECTOR
 }
 
 
-void SCH_IO_EAGLE::loadInstance( const std::unique_ptr<EINSTANCE>& aInstance,
+void SCH_IO_EAGLE::loadInstance( const std::unique_ptr<EINSTANCE>&                 aInstance,
                                  const std::map<wxString, std::unique_ptr<EPART>>& aParts )
 {
     wxCHECK( aInstance, /* void */ );
@@ -2001,8 +1984,8 @@ void SCH_IO_EAGLE::loadInstance( const std::unique_ptr<EINSTANCE>& aInstance,
     if( epart->libraryUrn.has_value() )
         libName += wxS( "_" ) + epart->libraryUrn.value().assetId;
 
-    wxString gatename    = epart->deviceset + wxS( "_" ) + epart->device + wxS( "_" ) + aInstance->gate;
-    wxString symbolname  = wxString( epart->deviceset + epart->device );
+    wxString gatename = epart->deviceset + wxS( "_" ) + epart->device + wxS( "_" ) + aInstance->gate;
+    wxString symbolname = wxString( epart->deviceset + epart->device );
     wxString kiPackageName = epart->deviceset + epart->device;
 
     if( epart->technology.has_value() )
@@ -2029,7 +2012,8 @@ void SCH_IO_EAGLE::loadInstance( const std::unique_ptr<EINSTANCE>& aInstance,
     {
         Report( wxString::Format( wxS( "Eagle library '%s' not found while looking up symbol for "
                                        "deviceset '%s', device '%s', and gate '%s." ),
-                                  libName, epart->deviceset, epart->device, aInstance->gate ), RPT_SEVERITY_WARNING );
+                                  libName, epart->deviceset, epart->device, aInstance->gate ),
+                RPT_SEVERITY_WARNING );
         return;
     }
 
@@ -2039,7 +2023,8 @@ void SCH_IO_EAGLE::loadInstance( const std::unique_ptr<EINSTANCE>& aInstance,
     {
         Report( wxString::Format( wxS( "Symbol not found for deviceset '%s', device '%s', and "
                                        "gate '%s in library '%s'." ),
-                                  epart->deviceset, epart->device, aInstance->gate, libName ), RPT_SEVERITY_WARNING );
+                                  epart->deviceset, epart->device, aInstance->gate, libName ),
+                RPT_SEVERITY_WARNING );
         return;
     }
 
@@ -2076,8 +2061,7 @@ void SCH_IO_EAGLE::loadInstance( const std::unique_ptr<EINSTANCE>& aInstance,
 
     if( !part )
     {
-        Report( wxString::Format( _( "Could not find '%s' in the imported library." ),
-                                  UnescapeString( kisymbolname ) ),
+        Report( wxString::Format( _( "Could not find '%s' in the imported library." ), UnescapeString( kisymbolname ) ),
                 RPT_SEVERITY_ERROR );
         return;
     }
@@ -2144,7 +2128,7 @@ void SCH_IO_EAGLE::loadInstance( const std::unique_ptr<EINSTANCE>& aInstance,
         reference.Prepend( '#' );
 
     // reference must end with a number but EAGLE does not enforce this
-    if( reference.find_last_not_of( wxT( "0123456789" ) ) == ( reference.Length()-1 ) )
+    if( reference.find_last_not_of( wxT( "0123456789" ) ) == ( reference.Length() - 1 ) )
         reference.Append( wxT( "0" ) );
 
     // EAGLE allows references to be single digits.  This breaks KiCad netlisting, which requires
@@ -2183,7 +2167,7 @@ void SCH_IO_EAGLE::loadInstance( const std::unique_ptr<EINSTANCE>& aInstance,
             valueField->SetVisible( false );
     }
 
-    for( const auto& [ attrName, attr ] : epart->attributes )
+    for( const auto& [attrName, attr] : epart->attributes )
     {
         SCH_FIELD newField( symbol.get(), FIELD_T::USER );
 
@@ -2202,7 +2186,7 @@ void SCH_IO_EAGLE::loadInstance( const std::unique_ptr<EINSTANCE>& aInstance,
     }
 
     bool valueAttributeFound = false;
-    bool nameAttributeFound  = false;
+    bool nameAttributeFound = false;
 
     // Parse attributes for the instance
     for( auto& [name, eattr] : aInstance->attributes )
@@ -2211,12 +2195,12 @@ void SCH_IO_EAGLE::loadInstance( const std::unique_ptr<EINSTANCE>& aInstance,
 
         if( eattr->name.Lower() == wxT( "name" ) )
         {
-            field              = symbol->GetField( FIELD_T::REFERENCE );
+            field = symbol->GetField( FIELD_T::REFERENCE );
             nameAttributeFound = true;
         }
         else if( eattr->name.Lower() == wxT( "value" ) )
         {
-            field               = symbol->GetField( FIELD_T::VALUE );
+            field = symbol->GetField( FIELD_T::VALUE );
             valueAttributeFound = true;
         }
         else
@@ -2232,21 +2216,21 @@ void SCH_IO_EAGLE::loadInstance( const std::unique_ptr<EINSTANCE>& aInstance,
             if( eattr->size.has_value() )
                 field->SetTextSize( ConvertEagleTextSize( eattr->font, eattr->size.value() ) );
 
-            int  align      = eattr->align.value_or( ETEXT::BOTTOM_LEFT );
+            int  align = eattr->align.value_or( ETEXT::BOTTOM_LEFT );
             int  absdegrees = eattr->rot.has_value() ? KiROUND( eattr->rot.value().degrees ) : 0;
-            bool mirror     = eattr->rot.has_value() ? eattr->rot.value().mirror : false;
-            bool spin       = eattr->rot.has_value() ? eattr->rot.value().spin : false;
+            bool mirror = eattr->rot.has_value() ? eattr->rot.value().mirror : false;
+            bool spin = eattr->rot.has_value() ? eattr->rot.value().spin : false;
 
             if( aInstance->rot.has_value() && aInstance->rot.value().mirror )
                 mirror = !mirror;
 
-            if( eattr->display.has_value() && (    eattr->display.value() == EATTR::Off
-                                                || eattr->display.value() == EATTR::NAME ) )
+            if( eattr->display.has_value()
+                && ( eattr->display.value() == EATTR::Off || eattr->display.value() == EATTR::NAME ) )
             {
                 field->SetVisible( false );
             }
 
-            int rotation   = aInstance->rot.has_value() ? KiROUND( aInstance->rot.value().degrees ) : 0;
+            int rotation = aInstance->rot.has_value() ? KiROUND( aInstance->rot.value().degrees ) : 0;
             int reldegrees = KiROUND( absdegrees - rotation + 360.0 );
             reldegrees %= 360;
 
@@ -2307,9 +2291,9 @@ void SCH_IO_EAGLE::loadInstance( const std::unique_ptr<EINSTANCE>& aInstance,
 
             if( eDeviceSetIt == eLibIt->second->devicesets.end() )
             {
-                Report( wxString::Format( wxS( "Device set '%s' not found in library '%s'." ),
-                                          epart->deviceset,
-                                          epart->library ), RPT_SEVERITY_WARNING );
+                Report( wxString::Format( wxS( "Device set '%s' not found in library '%s'." ), epart->deviceset,
+                                          epart->library ),
+                        RPT_SEVERITY_WARNING );
                 continue;
             }
 
@@ -2318,9 +2302,8 @@ void SCH_IO_EAGLE::loadInstance( const std::unique_ptr<EINSTANCE>& aInstance,
             if( eDeviceIt == eDeviceSetIt->second->devices.end() )
             {
                 Report( wxString::Format( wxS( "Device '%s' not found in device set '%s' in library '%s'." ),
-                                          epart->device,
-                                          epart->deviceset,
-                                          epart->library ), RPT_SEVERITY_WARNING );
+                                          epart->device, epart->deviceset, epart->library ),
+                        RPT_SEVERITY_WARNING );
                 continue;
             }
 
@@ -2330,10 +2313,9 @@ void SCH_IO_EAGLE::loadInstance( const std::unique_ptr<EINSTANCE>& aInstance,
             {
                 Report( wxString::Format( wxS( "Technology '%s' not found in device '%s'  in device set '%s' "
                                                "in library '%s'." ),
-                                          variant->technology.value(),
-                                          epart->device,
-                                          epart->deviceset,
-                                          epart->library ), RPT_SEVERITY_WARNING );
+                                          variant->technology.value(), epart->device, epart->deviceset,
+                                          epart->library ),
+                        RPT_SEVERITY_WARNING );
                 continue;
             }
 
@@ -2355,7 +2337,7 @@ void SCH_IO_EAGLE::loadInstance( const std::unique_ptr<EINSTANCE>& aInstance,
         m_connPoints[symbol->GetPinPhysicalPosition( pin )].emplace( pin );
 
     if( part->IsGlobalPower() )
-        m_powerPorts[ reference ] = symbol->GetField( FIELD_T::VALUE )->GetText();
+        m_powerPorts[reference] = symbol->GetField( FIELD_T::VALUE )->GetText();
 
     symbol->ClearFlags();
 
@@ -2419,7 +2401,7 @@ EAGLE_LIBRARY* SCH_IO_EAGLE::loadLibrary( const ELIBRARY* aLibrary, EAGLE_LIBRAR
             libSymbol->GetValueField().SetVisible( true );
 
             int  gateindex = 1;
-            bool ispower   = false;
+            bool ispower = false;
 
             for( const auto& [gateName, egate] : edeviceset->gates )
             {
@@ -2427,9 +2409,9 @@ EAGLE_LIBRARY* SCH_IO_EAGLE::loadLibrary( const ELIBRARY* aLibrary, EAGLE_LIBRAR
 
                 if( it == aLibrary->symbols.end() )
                 {
-                    Report( wxString::Format( wxS( "Eagle symbol '%s' not found in library '%s'." ),
-                                              egate->symbol,
-                                              aLibrary->GetName() ), RPT_SEVERITY_WARNING );
+                    Report( wxString::Format( wxS( "Eagle symbol '%s' not found in library '%s'." ), egate->symbol,
+                                              aLibrary->GetName() ),
+                            RPT_SEVERITY_WARNING );
                     continue;
                 }
 
@@ -2446,10 +2428,10 @@ EAGLE_LIBRARY* SCH_IO_EAGLE::loadLibrary( const ELIBRARY* aLibrary, EAGLE_LIBRAR
             for( SCH_FIELD* field : fields )
                 field->SetCanAutoplace( canAutoplace );
 
-            for( const auto& [techname, technology ] : edevice->technologies )
+            for( const auto& [techname, technology] : edevice->technologies )
             {
                 std::unique_ptr<LIB_SYMBOL> derivedSymbol;
-                VECTOR2I nextFieldPosition = getLastSymbolFieldPosition( libSymbol.get() );
+                VECTOR2I                    nextFieldPosition = getLastSymbolFieldPosition( libSymbol.get() );
 
                 if( !technology->name.IsEmpty() )
                 {
@@ -2563,8 +2545,7 @@ EAGLE_LIBRARY* SCH_IO_EAGLE::loadLibrary( const ELIBRARY* aLibrary, EAGLE_LIBRAR
 
                     std::unique_ptr<LIB_SYMBOL> parentSymbol = std::make_unique<LIB_SYMBOL>( *libSymbol );
 
-                    m_pi->SaveSymbol( getLibFileName().GetFullPath(), std::move( parentSymbol ),
-                                      &properties );
+                    m_pi->SaveSymbol( getLibFileName().GetFullPath(), std::move( parentSymbol ), &properties );
 
                     // The plugin cache owns the parent symbol after the save, we cannot use it
                     // safely after handing it to the plugin.
@@ -2595,7 +2576,7 @@ EAGLE_LIBRARY* SCH_IO_EAGLE::loadLibrary( const ELIBRARY* aLibrary, EAGLE_LIBRAR
                         }
                     }
                 }
-                catch(...)
+                catch( ... )
                 {
                     // A library symbol cannot be loaded for some reason.
                     // Just skip this symbol creating an issue.
@@ -2603,7 +2584,7 @@ EAGLE_LIBRARY* SCH_IO_EAGLE::loadLibrary( const ELIBRARY* aLibrary, EAGLE_LIBRAR
                 }
             }
 
-            aEagleLibrary->KiCadSymbols[ libName ] = std::move( libSymbol );
+            aEagleLibrary->KiCadSymbols[libName] = std::move( libSymbol );
 
             // Store information on whether the value of FIELD_T::VALUE for a part should be
             // part/@value or part/@deviceset + part/@device.
@@ -2629,9 +2610,9 @@ bool SCH_IO_EAGLE::loadSymbol( const std::unique_ptr<ESYMBOL>& aEsymbol, std::un
     std::vector<SCH_ITEM*> items;
 
     bool showRefDes = false;
-    bool showValue  = false;
-    bool ispower    = false;
-    int  pincount   = 0;
+    bool showValue = false;
+    bool ispower = false;
+    int  pincount = 0;
 
     for( const std::unique_ptr<ECIRCLE>& ecircle : aEsymbol->circles )
         aSymbol->AddDrawItem( loadSymbolCircle( aSymbol, ecircle, aGateNumber ) );
@@ -2775,7 +2756,7 @@ bool SCH_IO_EAGLE::loadSymbol( const std::unique_ptr<ESYMBOL>& aEsymbol, std::un
 }
 
 
-SCH_SHAPE* SCH_IO_EAGLE::loadSymbolCircle( std::unique_ptr<LIB_SYMBOL>& aSymbol,
+SCH_SHAPE* SCH_IO_EAGLE::loadSymbolCircle( std::unique_ptr<LIB_SYMBOL>&    aSymbol,
                                            const std::unique_ptr<ECIRCLE>& aCircle, int aGateNumber )
 {
     wxCHECK( aSymbol && aCircle, nullptr );
@@ -2805,7 +2786,7 @@ SCH_SHAPE* SCH_IO_EAGLE::loadSymbolCircle( std::unique_ptr<LIB_SYMBOL>& aSymbol,
 }
 
 
-SCH_SHAPE* SCH_IO_EAGLE::loadSymbolRectangle( std::unique_ptr<LIB_SYMBOL>& aSymbol,
+SCH_SHAPE* SCH_IO_EAGLE::loadSymbolRectangle( std::unique_ptr<LIB_SYMBOL>&  aSymbol,
                                               const std::unique_ptr<ERECT>& aRectangle, int aGateNumber )
 {
     wxCHECK( aSymbol && aRectangle, nullptr );
@@ -2840,8 +2821,8 @@ SCH_SHAPE* SCH_IO_EAGLE::loadSymbolRectangle( std::unique_ptr<LIB_SYMBOL>& aSymb
 }
 
 
-SCH_ITEM* SCH_IO_EAGLE::loadSymbolWire( std::unique_ptr<LIB_SYMBOL>& aSymbol,
-                                        const std::unique_ptr<EWIRE>& aWire, int aGateNumber )
+SCH_ITEM* SCH_IO_EAGLE::loadSymbolWire( std::unique_ptr<LIB_SYMBOL>& aSymbol, const std::unique_ptr<EWIRE>& aWire,
+                                        int aGateNumber )
 {
     wxCHECK( aSymbol && aWire, nullptr );
 
@@ -2849,8 +2830,8 @@ SCH_ITEM* SCH_IO_EAGLE::loadSymbolWire( std::unique_ptr<LIB_SYMBOL>& aSymbol,
 
     begin.x = aWire->x1.ToSchUnits();
     begin.y = -aWire->y1.ToSchUnits();
-    end.x   = aWire->x2.ToSchUnits();
-    end.y   = -aWire->y2.ToSchUnits();
+    end.x = aWire->x2.ToSchUnits();
+    end.y = -aWire->y2.ToSchUnits();
 
     if( begin == end )
         return nullptr;
@@ -2860,8 +2841,8 @@ SCH_ITEM* SCH_IO_EAGLE::loadSymbolWire( std::unique_ptr<LIB_SYMBOL>& aSymbol,
     {
         SCH_SHAPE* arc = new SCH_SHAPE( SHAPE_T::ARC, LAYER_DEVICE );
         VECTOR2I   center = ConvertArcCenter( begin, end, *aWire->curve );
-        double     radius = sqrt( ( ( center.x - begin.x ) * ( center.x - begin.x ) ) +
-                                  ( ( center.y - begin.y ) * ( center.y - begin.y ) ) );
+        double     radius = sqrt( ( ( center.x - begin.x ) * ( center.x - begin.x ) )
+                                  + ( ( center.y - begin.y ) * ( center.y - begin.y ) ) );
 
         arc->SetParent( aSymbol.get() );
 
@@ -2907,7 +2888,7 @@ SCH_ITEM* SCH_IO_EAGLE::loadSymbolWire( std::unique_ptr<LIB_SYMBOL>& aSymbol,
 }
 
 
-SCH_SHAPE* SCH_IO_EAGLE::loadSymbolPolyLine( std::unique_ptr<LIB_SYMBOL>& aSymbol,
+SCH_SHAPE* SCH_IO_EAGLE::loadSymbolPolyLine( std::unique_ptr<LIB_SYMBOL>&     aSymbol,
                                              const std::unique_ptr<EPOLYGON>& aPolygon, int aGateNumber )
 {
     wxCHECK( aSymbol && aPolygon, nullptr );
@@ -2958,8 +2939,8 @@ SCH_SHAPE* SCH_IO_EAGLE::loadSymbolPolyLine( std::unique_ptr<LIB_SYMBOL>& aSymbo
 }
 
 
-SCH_PIN* SCH_IO_EAGLE::loadPin( std::unique_ptr<LIB_SYMBOL>& aSymbol,
-                                const std::unique_ptr<EPIN>& aPin, int aGateNumber )
+SCH_PIN* SCH_IO_EAGLE::loadPin( std::unique_ptr<LIB_SYMBOL>& aSymbol, const std::unique_ptr<EPIN>& aPin,
+                                int aGateNumber )
 {
     wxCHECK( aSymbol && aPin, nullptr );
 
@@ -2978,14 +2959,14 @@ SCH_PIN* SCH_IO_EAGLE::loadPin( std::unique_ptr<LIB_SYMBOL>& aSymbol,
 
     switch( roti )
     {
-    case 0:   pin->SetOrientation( PIN_ORIENTATION::PIN_RIGHT ); break;
-    case 90:  pin->SetOrientation( PIN_ORIENTATION::PIN_UP );    break;
-    case 180: pin->SetOrientation( PIN_ORIENTATION::PIN_LEFT );  break;
-    case 270: pin->SetOrientation( PIN_ORIENTATION::PIN_DOWN );  break;
-    default:  wxFAIL_MSG( wxString::Format( wxT( "Unhandled orientation (%d degrees)." ), roti ) );
+    case 0: pin->SetOrientation( PIN_ORIENTATION::PIN_RIGHT ); break;
+    case 90: pin->SetOrientation( PIN_ORIENTATION::PIN_UP ); break;
+    case 180: pin->SetOrientation( PIN_ORIENTATION::PIN_LEFT ); break;
+    case 270: pin->SetOrientation( PIN_ORIENTATION::PIN_DOWN ); break;
+    default: wxFAIL_MSG( wxString::Format( wxT( "Unhandled orientation (%d degrees)." ), roti ) );
     }
 
-    pin->SetLength( schIUScale.MilsToIU( 300 ) );  // Default pin length when not defined.
+    pin->SetLength( schIUScale.MilsToIU( 300 ) ); // Default pin length when not defined.
 
     if( aPin->length.has_value() )
     {
@@ -3041,8 +3022,8 @@ SCH_PIN* SCH_IO_EAGLE::loadPin( std::unique_ptr<LIB_SYMBOL>& aSymbol,
 }
 
 
-SCH_TEXT* SCH_IO_EAGLE::loadSymbolText( std::unique_ptr<LIB_SYMBOL>& aSymbol,
-                                        const std::unique_ptr<ETEXT>& aText, int aGateNumber )
+SCH_TEXT* SCH_IO_EAGLE::loadSymbolText( std::unique_ptr<LIB_SYMBOL>& aSymbol, const std::unique_ptr<ETEXT>& aText,
+                                        int aGateNumber )
 {
     wxCHECK( aSymbol && aText, nullptr );
 
@@ -3100,8 +3081,7 @@ SCH_TEXT* SCH_IO_EAGLE::loadPlainText( const std::unique_ptr<ETEXT>& aText )
         adjustedText += tmp;
     }
 
-    schtext->SetText( adjustedText.IsEmpty() ? wxString( wxS( "\" \"" ) )
-                                             : escapeName( adjustedText ) );
+    schtext->SetText( adjustedText.IsEmpty() ? wxString( wxS( "\" \"" ) ) : escapeName( adjustedText ) );
 
     schtext->SetPosition( VECTOR2I( aText->x.ToSchUnits(), -aText->y.ToSchUnits() ) );
     loadTextAttributes( schtext.get(), aText );
@@ -3121,10 +3101,10 @@ void SCH_IO_EAGLE::loadTextAttributes( EDA_TEXT* aText, const std::unique_ptr<ET
     if( aAttributes->ratio.value_or( 8 ) > 12 )
         aText->SetBold( true );
 
-    int  align   = aAttributes->align.value_or( ETEXT::BOTTOM_LEFT );
+    int  align = aAttributes->align.value_or( ETEXT::BOTTOM_LEFT );
     int  degrees = aAttributes->rot.has_value() ? KiROUND( aAttributes->rot.value().degrees ) : 0;
-    bool mirror  = aAttributes->rot.has_value() ? aAttributes->rot.value().mirror : false;
-    bool spin    = aAttributes->rot.has_value() ? aAttributes->rot.value().spin : false;
+    bool mirror = aAttributes->rot.has_value() ? aAttributes->rot.value().mirror : false;
+    bool spin = aAttributes->rot.has_value() ? aAttributes->rot.value().spin : false;
 
     eagleToKicadAlignment( aText, align, degrees, mirror, spin, 0 );
 }
@@ -3139,11 +3119,10 @@ void SCH_IO_EAGLE::adjustNetLabels()
     // Sort the intersection points to speed up the search process
     std::sort( m_wireIntersections.begin(), m_wireIntersections.end() );
 
-    auto onIntersection =
-            [&]( const VECTOR2I& aPos )
-            {
-                return std::binary_search( m_wireIntersections.begin(), m_wireIntersections.end(), aPos );
-            };
+    auto onIntersection = [&]( const VECTOR2I& aPos )
+    {
+        return std::binary_search( m_wireIntersections.begin(), m_wireIntersections.end(), aPos );
+    };
 
     for( SEG_DESC& segDesc : m_segments )
     {
@@ -3167,7 +3146,7 @@ void SCH_IO_EAGLE::adjustNetLabels()
             // Create a vector pointing in the direction of the wire, 50 mils long
             VECTOR2I wireDirection( segAttached->B - segAttached->A );
 
-            if( ( wireDirection.x == 0 ) && (wireDirection.y == 0 ) )
+            if( ( wireDirection.x == 0 ) && ( wireDirection.y == 0 ) )
                 continue;
 
             wireDirection = wireDirection.Resize( schIUScale.MilsToIU( 50 ) );
@@ -3203,14 +3182,14 @@ void SCH_IO_EAGLE::adjustNetLabels()
             {
                 label->SetPosition( VECTOR2I( labelPos ) );
 
-                if( wireDirection.x == 0 )        // Moved vertically
+                if( wireDirection.x == 0 ) // Moved vertically
                 {
                     if( wireDirection.y < 0 )
                         label->SetSpinStyle( SPIN_STYLE::UP );
                     else
                         label->SetSpinStyle( SPIN_STYLE::BOTTOM );
                 }
-                else if( wireDirection.y == 0 )   // Moved horizontally
+                else if( wireDirection.y == 0 ) // Moved horizontally
                 {
                     if( wireDirection.x < 0 )
                         label->SetSpinStyle( SPIN_STYLE::LEFT );
@@ -3324,18 +3303,16 @@ void SCH_IO_EAGLE::addBusEntries()
             VECTOR2I busStart = bus->GetStartPoint();
             VECTOR2I busEnd = bus->GetEndPoint();
 
-            auto entrySize =
-                    []( int signX, int signY ) -> VECTOR2I
-                    {
-                        return VECTOR2I( schIUScale.MilsToIU( DEFAULT_SCH_ENTRY_SIZE ) * signX,
-                                         schIUScale.MilsToIU( DEFAULT_SCH_ENTRY_SIZE ) * signY );
-                    };
+            auto entrySize = []( int signX, int signY ) -> VECTOR2I
+            {
+                return VECTOR2I( schIUScale.MilsToIU( DEFAULT_SCH_ENTRY_SIZE ) * signX,
+                                 schIUScale.MilsToIU( DEFAULT_SCH_ENTRY_SIZE ) * signY );
+            };
 
-            auto testBusHit =
-                    [&]( const VECTOR2I& aPt ) -> bool
-                    {
-                        return TestSegmentHit( aPt, busStart, busEnd, 0 );
-                    };
+            auto testBusHit = [&]( const VECTOR2I& aPt ) -> bool
+            {
+                return TestSegmentHit( aPt, busStart, busEnd, 0 );
+            };
 
             if( wireStart.y == wireEnd.y && busStart.x == busEnd.x )
             {
@@ -3354,7 +3331,7 @@ void SCH_IO_EAGLE::addBusEntries()
                          */
                         VECTOR2I p = wireStart + entrySize( -1, 0 );
 
-                        if( testBusHit( wireStart + entrySize( 0, -1 )  ) )
+                        if( testBusHit( wireStart + entrySize( 0, -1 ) ) )
                         {
                             /* there is room above the wire for the bus entry
                              *         ⎥⎢
@@ -3402,7 +3379,7 @@ void SCH_IO_EAGLE::addBusEntries()
                              *   ⎥⎢\_____
                              *   ⎥⎢
                              */
-                            SCH_BUS_WIRE_ENTRY* busEntry = new SCH_BUS_WIRE_ENTRY( p , 4 );
+                            SCH_BUS_WIRE_ENTRY* busEntry = new SCH_BUS_WIRE_ENTRY( p, 4 );
                             busEntry->SetFlags( IS_NEW );
                             screen->Append( busEntry );
                             moveLabels( wire, p );
@@ -3854,7 +3831,7 @@ bool SCH_IO_EAGLE::checkConnections( const SCH_SYMBOL* aSymbol, const SCH_PIN* a
     wxCHECK( aSymbol && aPin, false );
 
     VECTOR2I pinPosition = aSymbol->GetPinPhysicalPosition( aPin );
-    auto     pointIt     = m_connPoints.find( pinPosition );
+    auto     pointIt = m_connPoints.find( pinPosition );
 
     if( pointIt == m_connPoints.end() )
         return false;
@@ -3876,9 +3853,9 @@ void SCH_IO_EAGLE::addImplicitConnections( SCH_SYMBOL* aSymbol, SCH_SCREEN* aScr
     if( aSymbol->GetLibSymbolRef()->IsGlobalPower() )
         return;
 
-    int                   unit      = aSymbol->GetUnit();
+    int                   unit = aSymbol->GetUnit();
     const wxString        reference = aSymbol->GetField( FIELD_T::REFERENCE )->GetText();
-    std::vector<SCH_PIN*> pins      = aSymbol->GetLibSymbolRef()->GetGraphicalPins( 0, 0 );
+    std::vector<SCH_PIN*> pins = aSymbol->GetLibSymbolRef()->GetGraphicalPins( 0, 0 );
     std::set<int>         missingUnits;
 
     // Search all units for pins creating implicit connections
@@ -3902,10 +3879,10 @@ void SCH_IO_EAGLE::addImplicitConnections( SCH_SYMBOL* aSymbol, SCH_SCREEN* aScr
                     switch( pin->GetOrientation() )
                     {
                     default:
-                    case PIN_ORIENTATION::PIN_RIGHT: netLabel->SetSpinStyle( SPIN_STYLE::LEFT );   break;
-                    case PIN_ORIENTATION::PIN_LEFT:  netLabel->SetSpinStyle( SPIN_STYLE::RIGHT );  break;
-                    case PIN_ORIENTATION::PIN_UP:    netLabel->SetSpinStyle( SPIN_STYLE::BOTTOM ); break;
-                    case PIN_ORIENTATION::PIN_DOWN:  netLabel->SetSpinStyle( SPIN_STYLE::UP );     break;
+                    case PIN_ORIENTATION::PIN_RIGHT: netLabel->SetSpinStyle( SPIN_STYLE::LEFT ); break;
+                    case PIN_ORIENTATION::PIN_LEFT: netLabel->SetSpinStyle( SPIN_STYLE::RIGHT ); break;
+                    case PIN_ORIENTATION::PIN_UP: netLabel->SetSpinStyle( SPIN_STYLE::BOTTOM ); break;
+                    case PIN_ORIENTATION::PIN_DOWN: netLabel->SetSpinStyle( SPIN_STYLE::UP ); break;
                     }
 
                     aScreen->Append( netLabel );
@@ -3930,8 +3907,8 @@ void SCH_IO_EAGLE::addImplicitConnections( SCH_SYMBOL* aSymbol, SCH_SCREEN* aScr
         if( cmpIt == m_missingCmps.end() )
         {
             EAGLE_MISSING_CMP& entry = m_missingCmps[reference];
-            entry.cmp                = aSymbol;
-            entry.screen             = aScreen;
+            entry.cmp = aSymbol;
+            entry.screen = aScreen;
             entry.units.emplace( unit, false );
         }
         else
@@ -3940,11 +3917,11 @@ void SCH_IO_EAGLE::addImplicitConnections( SCH_SYMBOL* aSymbol, SCH_SCREEN* aScr
             cmpIt->second.units[unit] = false;
         }
 
-        if( !missingUnits.empty() )        // Save the units that need later processing
+        if( !missingUnits.empty() ) // Save the units that need later processing
         {
             EAGLE_MISSING_CMP& entry = m_missingCmps[reference];
-            entry.cmp                = aSymbol;
-            entry.screen             = aScreen;
+            entry.cmp = aSymbol;
+            entry.screen = aScreen;
 
             // Add units that haven't already been processed.
             for( int i : missingUnits )
@@ -4022,8 +3999,7 @@ const ESYMBOL* SCH_IO_EAGLE::getEagleSymbol( const std::unique_ptr<EINSTANCE>& a
 
 
 void SCH_IO_EAGLE::getEagleSymbolFieldAttributes( const std::unique_ptr<EINSTANCE>& aInstance,
-                                                  const wxString& aEagleFieldName,
-                                                  SCH_FIELD* aField )
+                                                  const wxString& aEagleFieldName, SCH_FIELD* aField )
 {
     wxCHECK( aField && !aEagleFieldName.IsEmpty(), /* void */ );
 

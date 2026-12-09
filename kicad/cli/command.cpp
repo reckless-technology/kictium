@@ -38,10 +38,7 @@ CLI::COMMAND::COMMAND( const std::string& aName ) :
         m_variantsRequireOutputToken( true )
 
 {
-    m_argParser.add_argument( ARG_HELP_SHORT, ARG_HELP )
-                .help( UTF8STDSTR( ARG_HELP_DESC ) )
-                .flag()
-                .nargs( 0 );
+    m_argParser.add_argument( ARG_HELP_SHORT, ARG_HELP ).help( UTF8STDSTR( ARG_HELP_DESC ) ).flag().nargs( 0 );
 }
 
 
@@ -55,14 +52,14 @@ void CLI::COMMAND::PrintHelp()
 
 int CLI::COMMAND::Perform( KIWAY& aKiway )
 {
-    if( m_argParser[ ARG_HELP ] == true )
+    if( m_argParser[ARG_HELP] == true )
     {
         PrintHelp();
 
         return 0;
     }
 
-    if ( m_hasInputArg )
+    if( m_hasInputArg )
     {
         m_argInput = From_UTF8( m_argParser.get<std::string>( ARG_INPUT ).c_str() );
     }
@@ -105,10 +102,7 @@ int CLI::COMMAND::Perform( KIWAY& aKiway )
         for( const std::string& name : variantNames )
             m_argVariantNames.push_back( From_UTF8( name ) );
 
-        if( m_variantsRequireOutputToken
-            && m_argVariantNames.size() > 1
-            && m_hasOutputArg
-            && !m_argOutput.IsEmpty() )
+        if( m_variantsRequireOutputToken && m_argVariantNames.size() > 1 && m_hasOutputArg && !m_argOutput.IsEmpty() )
         {
             if( !m_argOutput.Contains( wxS( "${VARIANT}" ) ) )
             {
@@ -141,29 +135,25 @@ void CLI::COMMAND::addCommonArgs( bool aInput, bool aOutput, IO_TYPE aInputType,
     {
         switch( aInputType )
         {
-            case IO_TYPE::FILE:
-            {
-                m_argParser.add_argument( ARG_INPUT )
-                        .help( UTF8STDSTR( _( "Input file" ) ) )
-                        .metavar( "INPUT_FILE" );
-                break;
-            }
-            case IO_TYPE::DIRECTORY:
-            {
-                m_argParser.add_argument( ARG_INPUT )
-                        .help( UTF8STDSTR( _( "Input directory" ) ) )
-                        .metavar( "INPUT_DIR" );
-                break;
-            }
-            case IO_TYPE::FILE_OR_DIRECTORY:
-            {
-                m_argParser.add_argument( ARG_INPUT )
-                        .help( UTF8STDSTR( _( "Input file or directory" ) ) )
-                        .metavar( "INPUT_FILE_OR_DIR" );
-                break;
-            }
+        case IO_TYPE::FILE:
+        {
+            m_argParser.add_argument( ARG_INPUT ).help( UTF8STDSTR( _( "Input file" ) ) ).metavar( "INPUT_FILE" );
+            break;
+        }
+        case IO_TYPE::DIRECTORY:
+        {
+            m_argParser.add_argument( ARG_INPUT ).help( UTF8STDSTR( _( "Input directory" ) ) ).metavar( "INPUT_DIR" );
+            break;
+        }
+        case IO_TYPE::FILE_OR_DIRECTORY:
+        {
+            m_argParser.add_argument( ARG_INPUT )
+                    .help( UTF8STDSTR( _( "Input file or directory" ) ) )
+                    .metavar( "INPUT_FILE_OR_DIR" );
+            break;
+        }
             // no default
-            }
+        }
     }
 
     if( aOutput )

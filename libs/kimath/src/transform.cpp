@@ -21,7 +21,7 @@
 #include <hash.h>
 #include <trigo.h>
 #include <transform.h>
-#include <math/util.h>      // for KiROUND
+#include <math/util.h> // for KiROUND
 #include <math/box2.h>
 
 // a transform matrix, to display symbols in lib editor
@@ -30,10 +30,7 @@ TRANSFORM DefaultTransform = TRANSFORM( 1, 0, 0, 1 );
 
 bool TRANSFORM::operator==( const TRANSFORM& aTransform ) const
 {
-    return ( x1 == aTransform.x1 &&
-             y1 == aTransform.y1 &&
-             x2 == aTransform.x2 &&
-             y2 == aTransform.y2 );
+    return ( x1 == aTransform.x1 && y1 == aTransform.y1 && x2 == aTransform.x2 && y2 == aTransform.y2 );
 }
 
 
@@ -63,11 +60,11 @@ TRANSFORM TRANSFORM::InverseTransform() const
      * for a matrix m{x1, x2, y1, y2}
      * the inverse matrix is 1/(x1*y2 -x2*y1) m{y2,-x2,-y1,x1)
      */
-    int det = x1*y2 -x2*y1; // Is never null, because the inverse matrix exists
-    invx1 = y2/det;
-    invx2 = -x2/det;
-    invy1 = -y1/det;
-    invy2 = x1/det;
+    int det = x1 * y2 - x2 * y1; // Is never null, because the inverse matrix exists
+    invx1 = y2 / det;
+    invx2 = -x2 / det;
+    invy1 = -y1 / det;
+    invy2 = x1 / det;
 
     TRANSFORM invtransform( invx1, invy1, invx2, invy2 );
     return invtransform;
@@ -78,8 +75,7 @@ bool TRANSFORM::MapAngles( EDA_ANGLE* aAngle1, EDA_ANGLE* aAngle2 ) const
 {
     static const EDA_ANGLE epsilon( 0.1, DEGREES_T );
 
-    wxCHECK_MSG( aAngle1 != nullptr && aAngle2 != nullptr, false,
-                 wxT( "Cannot map NULL point angles." ) );
+    wxCHECK_MSG( aAngle1 != nullptr && aAngle2 != nullptr, false, wxT( "Cannot map NULL point angles." ) );
 
     double   x, y;
     VECTOR2D v;

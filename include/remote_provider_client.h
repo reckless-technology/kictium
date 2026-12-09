@@ -78,21 +78,15 @@ public:
                                    REMOTE_PROVIDER_ERROR&                 aError ) const;
 
     bool ExchangeAuthorizationCode( const REMOTE_PROVIDER_OAUTH_SERVER_METADATA& aMetadata,
-                                    const OAUTH_SESSION&                         aSession,
-                                    const wxString&                             aCode,
-                                    OAUTH_TOKEN_SET&                            aTokens,
-                                    REMOTE_PROVIDER_ERROR&                      aError ) const;
+                                    const OAUTH_SESSION& aSession, const wxString& aCode, OAUTH_TOKEN_SET& aTokens,
+                                    REMOTE_PROVIDER_ERROR& aError ) const;
 
-    bool RefreshAccessToken( const REMOTE_PROVIDER_OAUTH_SERVER_METADATA& aMetadata,
-                             const wxString&                              aClientId,
-                             const wxString&                              aRefreshToken,
-                             OAUTH_TOKEN_SET&                             aTokens,
-                             REMOTE_PROVIDER_ERROR&                       aError ) const;
+    bool RefreshAccessToken( const REMOTE_PROVIDER_OAUTH_SERVER_METADATA& aMetadata, const wxString& aClientId,
+                             const wxString& aRefreshToken, OAUTH_TOKEN_SET& aTokens,
+                             REMOTE_PROVIDER_ERROR& aError ) const;
 
-    bool RevokeToken( const REMOTE_PROVIDER_OAUTH_SERVER_METADATA& aMetadata,
-                      const wxString&                              aClientId,
-                      const wxString&                              aToken,
-                      REMOTE_PROVIDER_ERROR&                       aError ) const;
+    bool RevokeToken( const REMOTE_PROVIDER_OAUTH_SERVER_METADATA& aMetadata, const wxString& aClientId,
+                      const wxString& aToken, REMOTE_PROVIDER_ERROR& aError ) const;
 
     REMOTE_PROVIDER_SIGNIN_STATE GetSignInState( const REMOTE_PROVIDER_METADATA& aProvider,
                                                  const wxString&                 aAccessToken ) const;
@@ -101,9 +95,8 @@ public:
                         const wxString& aAccessToken, REMOTE_PROVIDER_PART_MANIFEST& aManifest,
                         REMOTE_PROVIDER_ERROR& aError ) const;
 
-    bool ExchangeBootstrapNonce( const REMOTE_PROVIDER_METADATA& aMetadata,
-                                 const wxString& aAccessToken, wxString& aNonceUrl,
-                                 REMOTE_PROVIDER_ERROR& aError ) const;
+    bool ExchangeBootstrapNonce( const REMOTE_PROVIDER_METADATA& aMetadata, const wxString& aAccessToken,
+                                 wxString& aNonceUrl, REMOTE_PROVIDER_ERROR& aError ) const;
 
     static wxString MetadataDiscoveryUrl( const wxString& aProviderUrl );
 

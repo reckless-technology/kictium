@@ -46,7 +46,7 @@ class PROJECT;
  *         the path could not be normalized.
  */
 wxString KICOMMON_API NormalizePath( const wxFileName& aFilePath, const ENV_VAR_MAP* aEnvVars,
-                        const PROJECT* aProject );
+                                     const PROJECT* aProject );
 
 /**
  * Normalize a file path to an environmental variable, if possible.
@@ -58,7 +58,7 @@ wxString KICOMMON_API NormalizePath( const wxFileName& aFilePath, const ENV_VAR_
  *         the path could not be normalized.
  */
 wxString KICOMMON_API NormalizePath( const wxFileName& aFilePath, const ENV_VAR_MAP* aEnvVars,
-                        const wxString& aProjectPath );
+                                     const wxString& aProjectPath );
 
 /**
  * Express an absolute path relative to a base directory, stepping out with ".." when needed.
@@ -97,7 +97,6 @@ wxString KICOMMON_API NormalizePathForProject( const wxString& aPath, const ENV_
  * @return Full path (path and file name) if the file was found in one of the paths, otherwise
  *         an empty string.
  */
-wxString KICOMMON_API ResolveFile( const wxString& aFileName, const ENV_VAR_MAP* aEnvVars,
-                      const PROJECT* aProject );
+wxString KICOMMON_API ResolveFile( const wxString& aFileName, const ENV_VAR_MAP* aEnvVars, const PROJECT* aProject );
 
 #endif /* ENV_PATHS_H */

@@ -26,13 +26,13 @@
 class FOOTPRINT_WIZARD_FRAME;
 
 
-class DIALOG_FOOTPRINT_WIZARD_LIST: public DIALOG_FOOTPRINT_WIZARD_LIST_BASE
+class DIALOG_FOOTPRINT_WIZARD_LIST : public DIALOG_FOOTPRINT_WIZARD_LIST_BASE
 {
 public:
     DIALOG_FOOTPRINT_WIZARD_LIST( FOOTPRINT_WIZARD_FRAME* aParent );
     ~DIALOG_FOOTPRINT_WIZARD_LIST() = default;
 
-    const wxString& GetWizard();
+    const wxString&         GetWizard();
     FOOTPRINT_WIZARD_FRAME* ParentFrame();
 
 private:
@@ -41,5 +41,5 @@ private:
     void OnCellFpGeneratorDoubleClick( wxGridEvent& event ) override;
 
 private:
-    wxString m_selectedWizard;    ///< The selected footprint wizard identifier
+    wxString m_selectedWizard; ///< The selected footprint wizard identifier
 };

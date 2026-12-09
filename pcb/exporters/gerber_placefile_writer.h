@@ -41,9 +41,7 @@ class PLACEFILE_GERBER_WRITER
 public:
     PLACEFILE_GERBER_WRITER( BOARD* aPcb );
 
-    virtual ~PLACEFILE_GERBER_WRITER()
-    {
-    }
+    virtual ~PLACEFILE_GERBER_WRITER() {}
 
 
     /**
@@ -53,10 +51,7 @@ public:
      *
      * @param aOffset is the drill coordinates offset.
      */
-    void SetOptions( const VECTOR2I& aOffset )
-    {
-        m_offset = aOffset;
-    }
+    void SetOptions( const VECTOR2I& aOffset ) { m_offset = aOffset; }
 
     /**
      * Set the variant name for variant-aware filtering.
@@ -74,8 +69,8 @@ public:
      * @param aExcludeBOM determine if footprints in BOM should be excluded.
      * @return component count, or -1 if the file cannot be created.
      */
-    int CreatePlaceFile( const wxString& aFullFilename, PCB_LAYER_ID aLayer, bool aIncludeBrdEdges,
-                         bool aExcludeDNP, bool aExcludeBOM );
+    int CreatePlaceFile( const wxString& aFullFilename, PCB_LAYER_ID aLayer, bool aIncludeBrdEdges, bool aExcludeDNP,
+                         bool aExcludeBOM );
 
     /**
      * @param aFullBaseFilename = a full filename. it will be modified
@@ -83,8 +78,7 @@ public:
      * @param aLayer = layer (F_Cu or B_Cu) to generate
      * @return a filename which identify the drill file function.
      */
-    const wxString GetPlaceFileName( const wxString& aFullBaseFilename,
-                                     PCB_LAYER_ID aLayer ) const;
+    const wxString GetPlaceFileName( const wxString& aFullBaseFilename, PCB_LAYER_ID aLayer ) const;
 
 private:
     /**
@@ -108,14 +102,14 @@ private:
     void findPads1( std::vector<PAD*>& aPadList, FOOTPRINT* aFootprint ) const;
 
     BOARD*       m_pcb;
-    PCB_LAYER_ID m_layer;            // The board layer currently used (typically F_Cu or B_Cu)
-    VECTOR2I     m_offset;           // Drill offset coordinates
+    PCB_LAYER_ID m_layer;  // The board layer currently used (typically F_Cu or B_Cu)
+    VECTOR2I     m_offset; // Drill offset coordinates
 
-    bool         m_plotPad1Marker;       // True to plot a flashed marker shape at pad 1 position
-    bool         m_plotOtherPadsMarker;  // True to plot a marker shape at other pads position
-                                         // This is a flashed 0 sized round pad
+    bool m_plotPad1Marker;      // True to plot a flashed marker shape at pad 1 position
+    bool m_plotOtherPadsMarker; // True to plot a marker shape at other pads position
+                                // This is a flashed 0 sized round pad
 
-    wxString     m_variant;          // Variant name for variant-aware filtering
+    wxString m_variant; // Variant name for variant-aware filtering
 };
 
-#endif  //  #ifndef PLACEFILE_GERBER_WRITER_H
+#endif //  #ifndef PLACEFILE_GERBER_WRITER_H

@@ -132,8 +132,8 @@ struct DATA_MODEL_ROW
         return IsParentRow( m_state ) ? items.first( 1 ) : items;
     }
 
-    int                   m_itemNumber;
-    ROW_STATE             m_state;
+    int       m_itemNumber;
+    ROW_STATE m_state;
     // All group members; real-parent states require the parent to remain first.
     std::vector<ITEM_TYPE> m_items;
 };
@@ -313,7 +313,7 @@ protected:
     wxGridCellAttr* applyFieldPresenceRenderer( wxGridCellAttr* aAttr, int aRow, int aCol );
 
     // Column mutations invalidate the position-based coordinates held by an open wxGrid editor.
-    void            commitPendingGridChanges();
+    void commitPendingGridChanges();
 
 protected:
     wxGridCellRenderer* m_stripedRenderer;
@@ -332,8 +332,8 @@ protected:
     /// Items included by the user selection scope
     std::unordered_set<KIID_PATH> m_selectionItems;
 
-    wxString              m_currentVariant;  ///< Current variant name for highlighting
-    std::vector<wxString> m_variantNames;    ///< Variant names for multi-variant DNP filtering
+    wxString              m_currentVariant; ///< Current variant name for highlighting
+    std::vector<wxString> m_variantNames;   ///< Variant names for multi-variant DNP filtering
 
 
     std::vector<DATA_MODEL_COL> m_cols;
@@ -403,8 +403,7 @@ public:
         updateEditedState();
     }
 
-    void AddColumn( const wxString& aFieldName, const wxString& aLabel,
-                    bool aAddedByUser ) override
+    void AddColumn( const wxString& aFieldName, const wxString& aLabel, bool aAddedByUser ) override
     {
         // Don't add a field twice
         if( GetFieldNameCol( aFieldName ) != -1 )
@@ -590,8 +589,7 @@ public:
             return;
 
         std::sort( children.begin(), children.end(),
-                   [this]( const DATA_MODEL_ROW<ITEM_TYPE>& lhs,
-                           const DATA_MODEL_ROW<ITEM_TYPE>& rhs ) -> bool
+                   [this]( const DATA_MODEL_ROW<ITEM_TYPE>& lhs, const DATA_MODEL_ROW<ITEM_TYPE>& rhs ) -> bool
                    {
                        return cmpRows( lhs, rhs, m_sortColumn, m_sortAscending );
                    } );
@@ -746,16 +744,16 @@ public:
         {
             // Remove duplicates (other units of multi-unit parts)
             std::sort( items.begin(), items.end(),
-                    [this]( const ITEM_TYPE& lhs, const ITEM_TYPE& rhs ) -> bool
-                    {
-                        return cmpRowItems( lhs, rhs );
-                    } );
+                       [this]( const ITEM_TYPE& lhs, const ITEM_TYPE& rhs ) -> bool
+                       {
+                           return cmpRowItems( lhs, rhs );
+                       } );
 
             auto logicalEnd = std::unique( items.begin(), items.end(),
-                    [this]( const ITEM_TYPE& lhs, const ITEM_TYPE& rhs ) -> bool
-                    {
-                        return unitMatch( lhs, rhs );
-                    } );
+                                           [this]( const ITEM_TYPE& lhs, const ITEM_TYPE& rhs ) -> bool
+                                           {
+                                               return unitMatch( lhs, rhs );
+                                           } );
 
             items.erase( logicalEnd, items.end() );
         }
@@ -829,8 +827,7 @@ public:
 
 
 protected:
-    bool MatchesFilter( const ITEM_TYPE& aItem, const wxString& aReference,
-                        EDA_COMBINED_MATCHER& aMatcher )
+    bool MatchesFilter( const ITEM_TYPE& aItem, const wxString& aReference, EDA_COMBINED_MATCHER& aMatcher )
     {
         if( m_filter.IsEmpty() )
             return true;
@@ -898,8 +895,9 @@ protected:
         return attributeForcedOnBySheet( aItem, aAttributeName, m_currentVariant );
     }
 
-    virtual bool attributeForcedOnBySheet( const ITEM_TYPE& aItem [[maybe_unused]], const wxString& aAttributeName [[maybe_unused]],
-                                           const wxString& aVariantName [[maybe_unused]] ) const
+    virtual bool attributeForcedOnBySheet( const ITEM_TYPE& aItem [[maybe_unused]],
+                                           const wxString&  aAttributeName [[maybe_unused]],
+                                           const wxString&  aVariantName [[maybe_unused]] ) const
     {
         return false;
     }
@@ -921,8 +919,8 @@ protected:
         return true;
     }
 
-    bool cmpRows( const DATA_MODEL_ROW<ITEM_TYPE>& lhRow, const DATA_MODEL_ROW<ITEM_TYPE>& rhRow,
-                  int aSortCol, bool aAscending )
+    bool cmpRows( const DATA_MODEL_ROW<ITEM_TYPE>& lhRow, const DATA_MODEL_ROW<ITEM_TYPE>& rhRow, int aSortCol,
+                  bool aAscending )
     {
         // Empty rows always go to the bottom, whether ascending or descending
         if( lhRow.m_items.empty() )
@@ -932,25 +930,22 @@ protected:
 
         // N.B. To meet the iterator sort conditions, we cannot simply invert the truth
         // to get the opposite sort.  i.e. ~(a<b) != (a>b)
-        auto local_cmp =
-                [aAscending]( const auto a, const auto b )
-                {
-                    if( aAscending )
-                        return a < b;
-                    else
-                        return a > b;
-                };
+        auto local_cmp = [aAscending]( const auto a, const auto b )
+        {
+            if( aAscending )
+                return a < b;
+            else
+                return a > b;
+        };
 
         // Primary sort key is sortCol; secondary is always the item identifier.
         if( aSortCol < 0 || aSortCol >= this->GetNumberCols() )
             aSortCol = 0;
 
-        wxString lhs = this->GetGroupedValue( lhRow, aSortCol, wxT( ", " ), wxT( "-" ), true )
-                               .Trim( true )
-                               .Trim( false );
-        wxString rhs = this->GetGroupedValue( rhRow, aSortCol, wxT( ", " ), wxT( "-" ), true )
-                               .Trim( true )
-                               .Trim( false );
+        wxString lhs =
+                this->GetGroupedValue( lhRow, aSortCol, wxT( ", " ), wxT( "-" ), true ).Trim( true ).Trim( false );
+        wxString rhs =
+                this->GetGroupedValue( rhRow, aSortCol, wxT( ", " ), wxT( "-" ), true ).Trim( true ).Trim( false );
 
         if( lhs == rhs || this->ColIsItemIdentifier( aSortCol ) )
         {
@@ -1100,7 +1095,7 @@ protected:
     std::map<wxString, wxString> getStoredFields( const ITEM_TYPE& aItem, const wxString& aVariant ) const
     {
         std::map<wxString, wxString> fields;
-        auto itemIt = m_dataStore.find( getDataStoreKey( aItem ) );
+        auto                         itemIt = m_dataStore.find( getDataStoreKey( aItem ) );
 
         if( itemIt == m_dataStore.end() )
             return fields;
@@ -1204,8 +1199,7 @@ protected:
     /**
      * Creates or updates a field in the data store. Always marks the field present as a result.
      */
-    void setStoredFieldValue( const ITEM_TYPE& aItem, const wxString& aFieldName,
-                              const wxString& aValue )
+    void setStoredFieldValue( const ITEM_TYPE& aItem, const wxString& aFieldName, const wxString& aValue )
     {
         FIELD_STORE_VALUE& field = storedField( aItem, aFieldName );
         field.m_present = true;
@@ -1414,8 +1408,7 @@ protected:
     }
 
     // Display inherited values without turning them into locally stored overrides.
-    virtual void getEffectiveFieldValue( const ITEM_TYPE& aItem, const wxString& aFieldName,
-                                         wxString& aValue ) const
+    virtual void getEffectiveFieldValue( const ITEM_TYPE& aItem, const wxString& aFieldName, wxString& aValue ) const
     {
         getStoredFieldValue( aItem, aFieldName, aValue );
     }

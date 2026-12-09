@@ -20,16 +20,14 @@
 #include <tool/ui/toolbar_context_menu_registry.h>
 
 
-std::map<std::string, TOOLBAR_CONTEXT_MENU_REGISTRY::MENU_FACTORY>&
-TOOLBAR_CONTEXT_MENU_REGISTRY::getActionMenus()
+std::map<std::string, TOOLBAR_CONTEXT_MENU_REGISTRY::MENU_FACTORY>& TOOLBAR_CONTEXT_MENU_REGISTRY::getActionMenus()
 {
     static std::map<std::string, MENU_FACTORY> s_actionMenus;
     return s_actionMenus;
 }
 
 
-std::map<std::string, TOOLBAR_CONTEXT_MENU_REGISTRY::MENU_FACTORY>&
-TOOLBAR_CONTEXT_MENU_REGISTRY::getGroupMenus()
+std::map<std::string, TOOLBAR_CONTEXT_MENU_REGISTRY::MENU_FACTORY>& TOOLBAR_CONTEXT_MENU_REGISTRY::getGroupMenus()
 {
     static std::map<std::string, MENU_FACTORY> s_groupMenus;
     return s_groupMenus;
@@ -37,40 +35,41 @@ TOOLBAR_CONTEXT_MENU_REGISTRY::getGroupMenus()
 
 
 KICOMMON_API void TOOLBAR_CONTEXT_MENU_REGISTRY::RegisterMenuFactory( const std::string& aActionName,
-                                                                      MENU_FACTORY aFactory )
+                                                                      MENU_FACTORY       aFactory )
 {
     getActionMenus()[aActionName] = std::move( aFactory );
 }
 
 
 KICOMMON_API void TOOLBAR_CONTEXT_MENU_REGISTRY::RegisterGroupMenuFactory( const std::string& aGroupName,
-                                                                           MENU_FACTORY aFactory )
+                                                                           MENU_FACTORY       aFactory )
 {
     getGroupMenus()[aGroupName] = std::move( aFactory );
 }
 
 
 KICOMMON_API TOOLBAR_CONTEXT_MENU_REGISTRY::MENU_FACTORY
-TOOLBAR_CONTEXT_MENU_REGISTRY::GetMenuFactory( const std::string& aActionName )
-{
-    std::map<std::string, TOOLBAR_CONTEXT_MENU_REGISTRY::MENU_FACTORY>& menus = getActionMenus();
-    auto it = menus.find( aActionName );
+             TOOLBAR_CONTEXT_MENU_REGISTRY::GetMenuFactory( const std::string& aActionName )
+             {
+                 std::map<std::string, TOOLBAR_CONTEXT_MENU_REGISTRY::MENU_FACTORY>& menus = getActionMenus();
+                 auto                                                                it = menus.find( aActionName );
 
-    if( it != menus.end() )
-        return it->second;
+                 if( it != menus.end() )
+                     return it->second;
 
-    return nullptr;
-}
+                 return nullptr;
+             }
 
 
 KICOMMON_API TOOLBAR_CONTEXT_MENU_REGISTRY::MENU_FACTORY
-TOOLBAR_CONTEXT_MENU_REGISTRY::GetGroupMenuFactory( const std::string& aGroupName )
-{
-    std::map<std::string, TOOLBAR_CONTEXT_MENU_REGISTRY::MENU_FACTORY>& menus = getGroupMenus();
-    auto it = menus.find( aGroupName );
+             TOOLBAR_CONTEXT_MENU_REGISTRY::GetGroupMenuFactory( const std::string& aGroupName )
+             {
+                 std::map<std::string, TOOLBAR_CONTEXT_MENU_REGISTRY::MENU_FACTORY>& menus = getGroupMenus();
+                 auto                                                                it = menus.find( aGroupName );
 
-    if( it != menus.end() )
-        return it->second;
+                 if( it != menus.end() )
+                     return it->second;
 
-    return nullptr;
-}
+                 return nullptr;
+             }
+             

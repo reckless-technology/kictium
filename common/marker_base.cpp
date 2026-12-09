@@ -41,18 +41,9 @@
  * they are arbitrary units to make coding shape easy.
  * Internal units coordinates are these values scaled by .m_ScalingFactor
  */
-static const VECTOR2I MarkerShapeCorners[] =
-{
-    VECTOR2I( 0,  0 ),
-    VECTOR2I( 8,  1 ),
-    VECTOR2I( 4,  3 ),
-    VECTOR2I( 13, 8 ),
-    VECTOR2I( 9, 9 ),
-    VECTOR2I( 8,  13 ),
-    VECTOR2I( 3,  4 ),
-    VECTOR2I( 1,  8 ),
-    VECTOR2I( 0,  0 )
-};
+static const VECTOR2I MarkerShapeCorners[] = { VECTOR2I( 0, 0 ),  VECTOR2I( 8, 1 ), VECTOR2I( 4, 3 ),
+                                               VECTOR2I( 13, 8 ), VECTOR2I( 9, 9 ), VECTOR2I( 8, 13 ),
+                                               VECTOR2I( 3, 4 ),  VECTOR2I( 1, 8 ), VECTOR2I( 0, 0 ) };
 
 const unsigned CORNERS_COUNT = arrayDim( MarkerShapeCorners );
 
@@ -76,8 +67,8 @@ MARKER_BASE::MARKER_BASE( int aScalingFactor, std::shared_ptr<RC_ITEM> aItem, MA
         end.y = std::max( end.y, point_shape->y );
     }
 
-    m_shapeBoundingBox.SetOrigin( start);
-    m_shapeBoundingBox.SetEnd( end);
+    m_shapeBoundingBox.SetOrigin( start );
+    m_shapeBoundingBox.SetEnd( end );
 }
 
 
@@ -88,7 +79,7 @@ bool MARKER_BASE::HitTestMarker( const VECTOR2I& aHitPosition, int aAccuracy ) c
     // Fast hit test using boundary box. A finer test will be made if requested
     bool hit = bbox.Contains( aHitPosition );
 
-    if( hit )   // Fine test
+    if( hit ) // Fine test
     {
         SHAPE_LINE_CHAIN polygon;
         ShapeToPolygon( polygon );
@@ -143,5 +134,3 @@ BOX2I MARKER_BASE::GetBoundingBoxMarker() const
 
     return BOX2I( pos, bbox.GetSize() * m_scalingFactor );
 }
-
-

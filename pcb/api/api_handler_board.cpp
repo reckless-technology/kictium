@@ -61,8 +61,7 @@ using types::DocumentType;
 using types::ItemRequestStatus;
 
 
-API_HANDLER_BOARD::API_HANDLER_BOARD( std::shared_ptr<BOARD_CONTEXT> aContext,
-                                      EDA_BASE_FRAME* aFrame ) :
+API_HANDLER_BOARD::API_HANDLER_BOARD( std::shared_ptr<BOARD_CONTEXT> aContext, EDA_BASE_FRAME* aFrame ) :
         API_HANDLER_EDITOR( aFrame ),
         m_context( std::move( aContext ) )
 {
@@ -75,32 +74,25 @@ API_HANDLER_BOARD::API_HANDLER_BOARD( std::shared_ptr<BOARD_CONTEXT> aContext,
     registerHandler<GetSelection, SelectionResponse>( &API_HANDLER_BOARD::handleGetSelection );
     registerHandler<ClearSelection, Empty>( &API_HANDLER_BOARD::handleClearSelection );
     registerHandler<AddToSelection, SelectionResponse>( &API_HANDLER_BOARD::handleAddToSelection );
-    registerHandler<RemoveFromSelection, SelectionResponse>(
-            &API_HANDLER_BOARD::handleRemoveFromSelection );
+    registerHandler<RemoveFromSelection, SelectionResponse>( &API_HANDLER_BOARD::handleRemoveFromSelection );
     registerHandler<FocusOnItems, Empty>( &API_HANDLER_BOARD::handleFocusOnItems );
 
     registerHandler<GetBoardStackup, BoardStackupResponse>( &API_HANDLER_BOARD::handleGetStackup );
     registerHandler<GetBoardEnabledLayers, BoardEnabledLayersResponse>(
-        &API_HANDLER_BOARD::handleGetBoardEnabledLayers );
-    registerHandler<GetGraphicsDefaults, GraphicsDefaultsResponse>(
-            &API_HANDLER_BOARD::handleGetGraphicsDefaults );
+            &API_HANDLER_BOARD::handleGetBoardEnabledLayers );
+    registerHandler<GetGraphicsDefaults, GraphicsDefaultsResponse>( &API_HANDLER_BOARD::handleGetGraphicsDefaults );
     registerHandler<GetBoundingBox, GetBoundingBoxResponse>( &API_HANDLER_BOARD::handleGetBoundingBox );
-    registerHandler<GetBoardBoundingBox, BoardBoundingBoxResponse>(
-            &API_HANDLER_BOARD::handleGetBoardBoundingBox );
-    registerHandler<GetPadShapeAsPolygon, PadShapeAsPolygonResponse>(
-            &API_HANDLER_BOARD::handleGetPadShapeAsPolygon );
+    registerHandler<GetBoardBoundingBox, BoardBoundingBoxResponse>( &API_HANDLER_BOARD::handleGetBoardBoundingBox );
+    registerHandler<GetPadShapeAsPolygon, PadShapeAsPolygonResponse>( &API_HANDLER_BOARD::handleGetPadShapeAsPolygon );
     registerHandler<CheckPadstackPresenceOnLayers, PadstackPresenceResponse>(
             &API_HANDLER_BOARD::handleCheckPadstackPresenceOnLayers );
-    registerHandler<ExpandTextVariables, ExpandTextVariablesResponse>(
-            &API_HANDLER_BOARD::handleExpandTextVariables );
+    registerHandler<ExpandTextVariables, ExpandTextVariablesResponse>( &API_HANDLER_BOARD::handleExpandTextVariables );
 
     registerHandler<InteractiveMoveItems, Empty>( &API_HANDLER_BOARD::handleInteractiveMoveItems );
     registerHandler<FlipItems, FlipItemsResponse>( &API_HANDLER_BOARD::handleFlipItems );
 
-    registerHandler<SaveDocumentToString, SavedDocumentResponse>(
-            &API_HANDLER_BOARD::handleSaveDocumentToString );
-    registerHandler<SaveSelectionToString, SavedSelectionResponse>(
-            &API_HANDLER_BOARD::handleSaveSelectionToString );
+    registerHandler<SaveDocumentToString, SavedDocumentResponse>( &API_HANDLER_BOARD::handleSaveDocumentToString );
+    registerHandler<SaveSelectionToString, SavedSelectionResponse>( &API_HANDLER_BOARD::handleSaveSelectionToString );
     registerHandler<ParseAndCreateItemsFromString, CreateItemsResponse>(
             &API_HANDLER_BOARD::handleParseAndCreateItemsFromString );
     registerHandler<GetVisibleLayers, BoardLayers>( &API_HANDLER_BOARD::handleGetVisibleLayers );
@@ -110,8 +102,7 @@ API_HANDLER_BOARD::API_HANDLER_BOARD( std::shared_ptr<BOARD_CONTEXT> aContext,
 }
 
 
-std::optional<ApiResponseStatus> API_HANDLER_BOARD::checkForHeadless(
-        const std::string& aCommandName ) const
+std::optional<ApiResponseStatus> API_HANDLER_BOARD::checkForHeadless( const std::string& aCommandName ) const
 {
     if( m_frame )
         return std::nullopt;
@@ -129,8 +120,7 @@ BOARD_ITEM_CONTAINER* API_HANDLER_BOARD::getDefaultContainer()
 }
 
 
-void API_HANDLER_BOARD::pushCurrentCommit( const std::string& aClientName,
-                                            const wxString& aMessage )
+void API_HANDLER_BOARD::pushCurrentCommit( const std::string& aClientName, const wxString& aMessage )
 {
     // A request whose every item was refused leaves an empty commit, which must not dirty the board
     auto       it = m_commits.find( aClientName );
@@ -165,8 +155,8 @@ std::optional<BOARD_ITEM*> API_HANDLER_BOARD::getItemById( const KIID& aId ) con
 }
 
 
-HANDLER_RESULT<std::unique_ptr<BOARD_ITEM>> API_HANDLER_BOARD::createItemForType( KICAD_T aType,
-        BOARD_ITEM_CONTAINER* aContainer )
+HANDLER_RESULT<std::unique_ptr<BOARD_ITEM>> API_HANDLER_BOARD::createItemForType( KICAD_T               aType,
+                                                                                  BOARD_ITEM_CONTAINER* aContainer )
 {
     if( !aContainer )
     {
@@ -196,10 +186,10 @@ HANDLER_RESULT<std::unique_ptr<BOARD_ITEM>> API_HANDLER_BOARD::createItemForType
     if( dynamic_cast<FOOTPRINT*>( aContainer ) )
     {
         static const std::set<KICAD_T> s_footprintItemTypes = {
-            PCB_FIELD_T, PCB_BARCODE_T, PCB_TEXT_T, PCB_TEXTBOX_T, PCB_SHAPE_T,
-            PCB_REFERENCE_IMAGE_T, PCB_TABLE_T, PCB_PAD_T, PCB_ZONE_T, PCB_GROUP_T,
-            PCB_CONSTRAINT_T, PCB_POINT_T, PCB_DIM_ALIGNED_T, PCB_DIM_LEADER_T,
-            PCB_DIM_CENTER_T, PCB_DIM_RADIAL_T, PCB_DIM_ORTHOGONAL_T, PCB_3D_BODY_T
+            PCB_FIELD_T,           PCB_BARCODE_T,        PCB_TEXT_T,        PCB_TEXTBOX_T,    PCB_SHAPE_T,
+            PCB_REFERENCE_IMAGE_T, PCB_TABLE_T,          PCB_PAD_T,         PCB_ZONE_T,       PCB_GROUP_T,
+            PCB_CONSTRAINT_T,      PCB_POINT_T,          PCB_DIM_ALIGNED_T, PCB_DIM_LEADER_T, PCB_DIM_CENTER_T,
+            PCB_DIM_RADIAL_T,      PCB_DIM_ORTHOGONAL_T, PCB_3D_BODY_T
         };
 
         if( !s_footprintItemTypes.contains( aType ) )
@@ -228,9 +218,9 @@ HANDLER_RESULT<std::unique_ptr<BOARD_ITEM>> API_HANDLER_BOARD::createItemForType
 
 
 void API_HANDLER_BOARD::deleteItemsInternal( std::map<KIID, ItemDeletionStatus>& aItemsToDelete,
-                                              const std::string& aClientName )
+                                             const std::string&                  aClientName )
 {
-    BOARD* board = this->board();
+    BOARD*                   board = this->board();
     std::vector<BOARD_ITEM*> validatedItems;
 
     for( std::pair<const KIID, ItemDeletionStatus> pair : aItemsToDelete )
@@ -311,7 +301,7 @@ GENERATOR_TOOL* API_HANDLER_BOARD::ensureGeneratorTool() const
 
 
 void API_HANDLER_BOARD::regenerateGenerators( GENERATOR_TOOL* aTool, BOARD_COMMIT* aCommit,
-                                              const std::vector<PCB_GENERATOR*>& aGenerators,
+                                              const std::vector<PCB_GENERATOR*>&             aGenerators,
                                               std::function<void( const KIID&, ItemStatus )> aResultHandler ) const
 {
     BOARD* board = this->board();
@@ -343,8 +333,7 @@ void API_HANDLER_BOARD::regenerateGenerators( GENERATOR_TOOL* aTool, BOARD_COMMI
 }
 
 
-std::optional<EDA_ITEM*> API_HANDLER_BOARD::getItemFromDocument(
-        const DocumentSpecifier& aDocument, const KIID& aId )
+std::optional<EDA_ITEM*> API_HANDLER_BOARD::getItemFromDocument( const DocumentSpecifier& aDocument, const KIID& aId )
 {
     if( !validateDocument( aDocument ) )
         return std::nullopt;
@@ -353,11 +342,10 @@ std::optional<EDA_ITEM*> API_HANDLER_BOARD::getItemFromDocument(
 }
 
 
-HANDLER_RESULT<ItemRequestStatus> API_HANDLER_BOARD::handleCreateUpdateItemsInternal( bool aCreate,
-        const std::string& aClientName,
-        const types::ItemHeader &aHeader,
+HANDLER_RESULT<ItemRequestStatus> API_HANDLER_BOARD::handleCreateUpdateItemsInternal(
+        bool aCreate, const std::string& aClientName, const types::ItemHeader& aHeader,
         const google::protobuf::RepeatedPtrField<google::protobuf::Any>& aItems,
-        std::function<void( ItemStatus, google::protobuf::Any )> aItemHandler )
+        std::function<void( ItemStatus, google::protobuf::Any )>         aItemHandler )
 {
     ApiResponseStatus e;
 
@@ -375,12 +363,12 @@ HANDLER_RESULT<ItemRequestStatus> API_HANDLER_BOARD::handleCreateUpdateItemsInte
         return tl::unexpected( e );
     }
 
-    BOARD* board = this->board();
+    BOARD*                board = this->board();
     BOARD_ITEM_CONTAINER* container = getDefaultContainer();
 
     if( containerResult->has_value() )
     {
-        const KIID& containerId = **containerResult;
+        const KIID&                containerId = **containerResult;
         std::optional<BOARD_ITEM*> optItem = getItemById( containerId );
 
         if( optItem )
@@ -409,7 +397,7 @@ HANDLER_RESULT<ItemRequestStatus> API_HANDLER_BOARD::handleCreateUpdateItemsInte
 
     for( const google::protobuf::Any& anyItem : aItems )
     {
-        ItemStatus status;
+        ItemStatus             status;
         std::optional<KICAD_T> type = TypeNameFromAny( anyItem );
 
         if( !type )
@@ -434,12 +422,12 @@ HANDLER_RESULT<ItemRequestStatus> API_HANDLER_BOARD::handleCreateUpdateItemsInte
 
             switch( dimension.dimension_style_case() )
             {
-            case board::types::Dimension::kAligned:                type = PCB_DIM_ALIGNED_T;    break;
-            case board::types::Dimension::kOrthogonal:             type = PCB_DIM_ORTHOGONAL_T; break;
-            case board::types::Dimension::kRadial:                 type = PCB_DIM_RADIAL_T;     break;
-            case board::types::Dimension::kLeader:                 type = PCB_DIM_LEADER_T;     break;
-            case board::types::Dimension::kCenter:                 type = PCB_DIM_CENTER_T;     break;
-            case board::types::Dimension::DIMENSION_STYLE_NOT_SET:                              break;
+            case board::types::Dimension::kAligned: type = PCB_DIM_ALIGNED_T; break;
+            case board::types::Dimension::kOrthogonal: type = PCB_DIM_ORTHOGONAL_T; break;
+            case board::types::Dimension::kRadial: type = PCB_DIM_RADIAL_T; break;
+            case board::types::Dimension::kLeader: type = PCB_DIM_LEADER_T; break;
+            case board::types::Dimension::kCenter: type = PCB_DIM_CENTER_T; break;
+            case board::types::Dimension::DIMENSION_STYLE_NOT_SET: break;
             }
         }
 
@@ -447,7 +435,7 @@ HANDLER_RESULT<ItemRequestStatus> API_HANDLER_BOARD::handleCreateUpdateItemsInte
         {
             board::types::BoardGraphicShape shape;
 
-            if(! anyItem.UnpackTo( &shape ) )
+            if( !anyItem.UnpackTo( &shape ) )
             {
                 status.set_code( ItemStatusCode::ISC_INVALID_TYPE );
                 status.set_error_message( "Failed to unpack shape" );
@@ -467,38 +455,38 @@ HANDLER_RESULT<ItemRequestStatus> API_HANDLER_BOARD::handleCreateUpdateItemsInte
 
         HANDLER_RESULT<std::unique_ptr<BOARD_ITEM>> creationResult =
                 [&]() -> HANDLER_RESULT<std::unique_ptr<BOARD_ITEM>>
+        {
+            if( *type == PCB_GENERATOR_T )
+            {
+                std::optional<wxString> generatorType = GeneratorTypeFromAny( anyItem );
+
+                if( !generatorType )
                 {
-                    if( *type == PCB_GENERATOR_T )
-                    {
-                        std::optional<wxString> generatorType = GeneratorTypeFromAny( anyItem );
+                    ItemStatus genStatus;
+                    genStatus.set_code( ItemStatusCode::ISC_INVALID_TYPE );
+                    genStatus.set_error_message(
+                            fmt::format( "could not decode a generator from {}", anyItem.type_url() ) );
+                    aItemHandler( genStatus, anyItem );
+                    return HANDLER_RESULT<std::unique_ptr<BOARD_ITEM>>( std::unique_ptr<BOARD_ITEM>() );
+                }
 
-                        if( !generatorType )
-                        {
-                            ItemStatus genStatus;
-                            genStatus.set_code( ItemStatusCode::ISC_INVALID_TYPE );
-                            genStatus.set_error_message( fmt::format( "could not decode a generator from {}",
-                                                                      anyItem.type_url() ) );
-                            aItemHandler( genStatus, anyItem );
-                            return HANDLER_RESULT<std::unique_ptr<BOARD_ITEM>>( std::unique_ptr<BOARD_ITEM>() );
-                        }
+                std::unique_ptr<BOARD_ITEM> genItem = CreateGeneratorForType( *generatorType, container );
 
-                        std::unique_ptr<BOARD_ITEM> genItem = CreateGeneratorForType( *generatorType, container );
+                if( !genItem )
+                {
+                    ItemStatus genStatus;
+                    genStatus.set_code( ItemStatusCode::ISC_INVALID_TYPE );
+                    genStatus.set_error_message(
+                            fmt::format( "generator type {} is not registered", generatorType->ToStdString() ) );
+                    aItemHandler( genStatus, anyItem );
+                    return HANDLER_RESULT<std::unique_ptr<BOARD_ITEM>>( std::unique_ptr<BOARD_ITEM>() );
+                }
 
-                        if( !genItem )
-                        {
-                            ItemStatus genStatus;
-                            genStatus.set_code( ItemStatusCode::ISC_INVALID_TYPE );
-                            genStatus.set_error_message( fmt::format( "generator type {} is not registered",
-                                                                      generatorType->ToStdString() ) );
-                            aItemHandler( genStatus, anyItem );
-                            return HANDLER_RESULT<std::unique_ptr<BOARD_ITEM>>( std::unique_ptr<BOARD_ITEM>() );
-                        }
+                return HANDLER_RESULT<std::unique_ptr<BOARD_ITEM>>( std::move( genItem ) );
+            }
 
-                        return HANDLER_RESULT<std::unique_ptr<BOARD_ITEM>>( std::move( genItem ) );
-                    }
-
-                    return createItemForType( *type, container );
-                }();
+            return createItemForType( *type, container );
+        }();
 
         if( !creationResult || !creationResult.value() )
         {
@@ -528,8 +516,7 @@ HANDLER_RESULT<ItemRequestStatus> API_HANDLER_BOARD::handleCreateUpdateItemsInte
             commit->RevertToCheckpoint( commitCheckpoint );
 
             e.set_status( ApiStatusCode::AS_BAD_REQUEST );
-            e.set_error_message( fmt::format( "could not unpack {} from request",
-                                              item->GetClass().ToStdString() ) );
+            e.set_error_message( fmt::format( "could not unpack {} from request", item->GetClass().ToStdString() ) );
             return tl::unexpected( e );
         }
 
@@ -540,11 +527,10 @@ HANDLER_RESULT<ItemRequestStatus> API_HANDLER_BOARD::handleCreateUpdateItemsInte
 
         if( std::vector<wxString> removed = item->RemoveConflictingCustomProperties(); !removed.empty() )
         {
-            auto as_str =
-                    []( const wxString& aIn )
-                    {
-                        return std::string( aIn.ToUTF8() );
-                    };
+            auto as_str = []( const wxString& aIn )
+            {
+                return std::string( aIn.ToUTF8() );
+            };
 
             status.set_code( ItemStatusCode::ISC_INVALID_DATA );
             status.set_error_message( fmt::format( "Invalid custom properties for item {}: property name(s) '{}' "
@@ -561,16 +547,16 @@ HANDLER_RESULT<ItemRequestStatus> API_HANDLER_BOARD::handleCreateUpdateItemsInte
         if( aCreate && optItem )
         {
             status.set_code( ItemStatusCode::ISC_EXISTING );
-            status.set_error_message( fmt::format( "an item with UUID {} already exists",
-                                                   item->m_Uuid.AsStdString() ) );
+            status.set_error_message(
+                    fmt::format( "an item with UUID {} already exists", item->m_Uuid.AsStdString() ) );
             aItemHandler( status, anyItem );
             continue;
         }
         else if( !aCreate && !optItem )
         {
             status.set_code( ItemStatusCode::ISC_NONEXISTENT );
-            status.set_error_message( fmt::format( "an item with UUID {} does not exist",
-                                                   item->m_Uuid.AsStdString() ) );
+            status.set_error_message(
+                    fmt::format( "an item with UUID {} does not exist", item->m_Uuid.AsStdString() ) );
             aItemHandler( status, anyItem );
             continue;
         }
@@ -578,8 +564,7 @@ HANDLER_RESULT<ItemRequestStatus> API_HANDLER_BOARD::handleCreateUpdateItemsInte
         if( !aCreate && ( *optItem )->Type() != item->Type() )
         {
             status.set_code( ItemStatusCode::ISC_INVALID_TYPE );
-            status.set_error_message( fmt::format( "item {} is of type {}, not {}",
-                                                   item->m_Uuid.AsStdString(),
+            status.set_error_message( fmt::format( "item {} is of type {}, not {}", item->m_Uuid.AsStdString(),
                                                    magic_enum::enum_name( ( *optItem )->Type() ),
                                                    magic_enum::enum_name( item->Type() ) ) );
             aItemHandler( status, anyItem );
@@ -591,15 +576,14 @@ HANDLER_RESULT<ItemRequestStatus> API_HANDLER_BOARD::handleCreateUpdateItemsInte
             && ( aCreate ? IsGeneratedTableType( container->Type() ) : IsGeneratedTableCell( *optItem ) ) )
         {
             status.set_code( ItemStatusCode::ISC_IMMUTABLE );
-            status.set_error_message( fmt::format( "cells of generated table {} cannot be modified",
-                                                   ( aCreate ? container->m_Uuid : ( *optItem )->GetParent()->m_Uuid )
-                                                           .AsStdString() ) );
+            status.set_error_message(
+                    fmt::format( "cells of generated table {} cannot be modified",
+                                 ( aCreate ? container->m_Uuid : ( *optItem )->GetParent()->m_Uuid ).AsStdString() ) );
             aItemHandler( status, anyItem );
             continue;
         }
 
-        if( aCreate
-            && !item->FitsEnabledLayers( board->GetEnabledLayers(), board->GetCopperLayerCount() ) )
+        if( aCreate && !item->FitsEnabledLayers( board->GetEnabledLayers(), board->GetCopperLayerCount() ) )
         {
             status.set_code( ItemStatusCode::ISC_INVALID_DATA );
             status.set_error_message( "attempted to add item with no overlapping layers with the board" );
@@ -695,7 +679,7 @@ HANDLER_RESULT<ItemRequestStatus> API_HANDLER_BOARD::handleCreateUpdateItemsInte
             // cached geometry for footprint children updated when you move a footprint around.
             // And also, groups are special because they can contain any item type, so we
             // can't use CopyFrom on them either.
-            else if( boardItem->Type() == PCB_FOOTPRINT_T  || boardItem->Type() == PCB_GROUP_T )
+            else if( boardItem->Type() == PCB_FOOTPRINT_T || boardItem->Type() == PCB_GROUP_T )
             {
                 // Save group membership before removal, since Remove() severs the relationship
                 PCB_GROUP* parentGroup = dynamic_cast<PCB_GROUP*>( boardItem->GetParentGroup() );
@@ -733,22 +717,20 @@ HANDLER_RESULT<ItemRequestStatus> API_HANDLER_BOARD::handleCreateUpdateItemsInte
 
     if( !m_activeClients.count( aClientName ) )
     {
-        pushCurrentCommit( aClientName, aCreate ? _( "Created items via API" )
-                                                : _( "Modified items via API" ) );
+        pushCurrentCommit( aClientName, aCreate ? _( "Created items via API" ) : _( "Modified items via API" ) );
     }
 
     return ItemRequestStatus::IRS_OK;
 }
 
 
-std::vector<KICAD_T> API_HANDLER_BOARD::parseRequestedItemTypes(
-        const google::protobuf::RepeatedField<int>& aTypes )
+std::vector<KICAD_T> API_HANDLER_BOARD::parseRequestedItemTypes( const google::protobuf::RepeatedField<int>& aTypes )
 {
     std::vector<KICAD_T> types;
 
     for( int typeRaw : aTypes )
     {
-        auto typeMessage = static_cast<common::types::KiCadObjectType>( typeRaw );
+        auto    typeMessage = static_cast<common::types::KiCadObjectType>( typeRaw );
         KICAD_T type = FromProtoEnum<KICAD_T>( typeMessage );
 
         if( type != TYPE_NOT_INIT )
@@ -759,8 +741,7 @@ std::vector<KICAD_T> API_HANDLER_BOARD::parseRequestedItemTypes(
 }
 
 
-HANDLER_RESULT<RunActionResponse> API_HANDLER_BOARD::handleRunAction(
-        const HANDLER_CONTEXT<RunAction>& aCtx )
+HANDLER_RESULT<RunActionResponse> API_HANDLER_BOARD::handleRunAction( const HANDLER_CONTEXT<RunAction>& aCtx )
 {
     if( std::optional<ApiResponseStatus> headless = checkForHeadless( "RunAction" ) )
         return tl::unexpected( *headless );
@@ -779,8 +760,7 @@ HANDLER_RESULT<RunActionResponse> API_HANDLER_BOARD::handleRunAction(
 }
 
 
-HANDLER_RESULT<GetItemsResponse> API_HANDLER_BOARD::handleGetItemsById(
-        const HANDLER_CONTEXT<GetItemsById>& aCtx )
+HANDLER_RESULT<GetItemsResponse> API_HANDLER_BOARD::handleGetItemsById( const HANDLER_CONTEXT<GetItemsById>& aCtx )
 {
     if( !validateItemHeaderDocument( aCtx.Request.header() ) )
     {
@@ -822,8 +802,7 @@ HANDLER_RESULT<GetItemsResponse> API_HANDLER_BOARD::handleGetItemsById(
 }
 
 
-HANDLER_RESULT<SelectionResponse> API_HANDLER_BOARD::handleGetSelection(
-            const HANDLER_CONTEXT<GetSelection>& aCtx )
+HANDLER_RESULT<SelectionResponse> API_HANDLER_BOARD::handleGetSelection( const HANDLER_CONTEXT<GetSelection>& aCtx )
 {
     if( std::optional<ApiResponseStatus> headless = checkForHeadless( "GetSelection" ) )
         return tl::unexpected( *headless );
@@ -852,7 +831,7 @@ HANDLER_RESULT<SelectionResponse> API_HANDLER_BOARD::handleGetSelection(
         }
     }
 
-    TOOL_MANAGER* mgr = toolManager();
+    TOOL_MANAGER*       mgr = toolManager();
     PCB_SELECTION_TOOL* selectionTool = mgr->GetTool<PCB_SELECTION_TOOL>();
 
     SelectionResponse response;
@@ -867,8 +846,7 @@ HANDLER_RESULT<SelectionResponse> API_HANDLER_BOARD::handleGetSelection(
 }
 
 
-HANDLER_RESULT<Empty> API_HANDLER_BOARD::handleClearSelection(
-        const HANDLER_CONTEXT<ClearSelection>& aCtx )
+HANDLER_RESULT<Empty> API_HANDLER_BOARD::handleClearSelection( const HANDLER_CONTEXT<ClearSelection>& aCtx )
 {
     if( std::optional<ApiResponseStatus> headless = checkForHeadless( "ClearSelection" ) )
         return tl::unexpected( *headless );
@@ -892,8 +870,7 @@ HANDLER_RESULT<Empty> API_HANDLER_BOARD::handleClearSelection(
 }
 
 
-HANDLER_RESULT<SelectionResponse> API_HANDLER_BOARD::handleAddToSelection(
-        const HANDLER_CONTEXT<AddToSelection>& aCtx )
+HANDLER_RESULT<SelectionResponse> API_HANDLER_BOARD::handleAddToSelection( const HANDLER_CONTEXT<AddToSelection>& aCtx )
 {
     if( std::optional<ApiResponseStatus> headless = checkForHeadless( "AddToSelection" ) )
         return tl::unexpected( *headless );
@@ -909,7 +886,7 @@ HANDLER_RESULT<SelectionResponse> API_HANDLER_BOARD::handleAddToSelection(
     if( std::optional<ApiResponseStatus> busy = checkForBusy() )
         return tl::unexpected( *busy );
 
-    TOOL_MANAGER* mgr = toolManager();
+    TOOL_MANAGER*       mgr = toolManager();
     PCB_SELECTION_TOOL* selectionTool = mgr->GetTool<PCB_SELECTION_TOOL>();
 
     std::vector<EDA_ITEM*> toAdd;
@@ -981,8 +958,8 @@ HANDLER_RESULT<Empty> API_HANDLER_BOARD::handleFocusOnItems( const HANDLER_CONTE
 }
 
 
-HANDLER_RESULT<SelectionResponse> API_HANDLER_BOARD::handleRemoveFromSelection(
-        const HANDLER_CONTEXT<RemoveFromSelection>& aCtx )
+HANDLER_RESULT<SelectionResponse>
+API_HANDLER_BOARD::handleRemoveFromSelection( const HANDLER_CONTEXT<RemoveFromSelection>& aCtx )
 {
     if( std::optional<ApiResponseStatus> headless = checkForHeadless( "RemoveFromSelection" ) )
         return tl::unexpected( *headless );
@@ -998,7 +975,7 @@ HANDLER_RESULT<SelectionResponse> API_HANDLER_BOARD::handleRemoveFromSelection(
     if( std::optional<ApiResponseStatus> busy = checkForBusy() )
         return tl::unexpected( *busy );
 
-    TOOL_MANAGER* mgr = toolManager();
+    TOOL_MANAGER*       mgr = toolManager();
     PCB_SELECTION_TOOL* selectionTool = mgr->GetTool<PCB_SELECTION_TOOL>();
 
     std::vector<EDA_ITEM*> toRemove;
@@ -1021,8 +998,7 @@ HANDLER_RESULT<SelectionResponse> API_HANDLER_BOARD::handleRemoveFromSelection(
 }
 
 
-HANDLER_RESULT<BoardStackupResponse> API_HANDLER_BOARD::handleGetStackup(
-        const HANDLER_CONTEXT<GetBoardStackup>& aCtx )
+HANDLER_RESULT<BoardStackupResponse> API_HANDLER_BOARD::handleGetStackup( const HANDLER_CONTEXT<GetBoardStackup>& aCtx )
 {
     HANDLER_RESULT<bool> documentValidation = validateDocument( aCtx.Request.board() );
 
@@ -1037,8 +1013,8 @@ HANDLER_RESULT<BoardStackupResponse> API_HANDLER_BOARD::handleGetStackup(
 }
 
 
-HANDLER_RESULT<BoardEnabledLayersResponse> API_HANDLER_BOARD::handleGetBoardEnabledLayers(
-        const HANDLER_CONTEXT<GetBoardEnabledLayers>& aCtx )
+HANDLER_RESULT<BoardEnabledLayersResponse>
+API_HANDLER_BOARD::handleGetBoardEnabledLayers( const HANDLER_CONTEXT<GetBoardEnabledLayers>& aCtx )
 {
     HANDLER_RESULT<bool> documentValidation = validateDocument( aCtx.Request.board() );
 
@@ -1048,7 +1024,7 @@ HANDLER_RESULT<BoardEnabledLayersResponse> API_HANDLER_BOARD::handleGetBoardEnab
     BoardEnabledLayersResponse response;
 
     BOARD* board = this->board();
-    int copperLayerCount = board->GetCopperLayerCount();
+    int    copperLayerCount = board->GetCopperLayerCount();
 
     response.set_copper_layer_count( copperLayerCount );
 
@@ -1066,8 +1042,8 @@ HANDLER_RESULT<BoardEnabledLayersResponse> API_HANDLER_BOARD::handleGetBoardEnab
 }
 
 
-HANDLER_RESULT<GraphicsDefaultsResponse> API_HANDLER_BOARD::handleGetGraphicsDefaults(
-        const HANDLER_CONTEXT<GetGraphicsDefaults>& aCtx )
+HANDLER_RESULT<GraphicsDefaultsResponse>
+API_HANDLER_BOARD::handleGetGraphicsDefaults( const HANDLER_CONTEXT<GetGraphicsDefaults>& aCtx )
 {
     HANDLER_RESULT<bool> documentValidation = validateDocument( aCtx.Request.board() );
 
@@ -1075,16 +1051,12 @@ HANDLER_RESULT<GraphicsDefaultsResponse> API_HANDLER_BOARD::handleGetGraphicsDef
         return tl::unexpected( documentValidation.error() );
 
     const BOARD_DESIGN_SETTINGS& bds = board()->GetDesignSettings();
-    GraphicsDefaultsResponse response;
+    GraphicsDefaultsResponse     response;
 
     // TODO: This should change to be an enum class
     constexpr std::array<kiapi::board::BoardLayerClass, LAYER_CLASS_COUNT> classOrder = {
-        kiapi::board::BLC_SILKSCREEN,
-        kiapi::board::BLC_COPPER,
-        kiapi::board::BLC_EDGES,
-        kiapi::board::BLC_COURTYARD,
-        kiapi::board::BLC_FABRICATION,
-        kiapi::board::BLC_OTHER
+        kiapi::board::BLC_SILKSCREEN, kiapi::board::BLC_COPPER,      kiapi::board::BLC_EDGES,
+        kiapi::board::BLC_COURTYARD,  kiapi::board::BLC_FABRICATION, kiapi::board::BLC_OTHER
     };
 
     for( int i = 0; i < LAYER_CLASS_COUNT; ++i )
@@ -1106,8 +1078,8 @@ HANDLER_RESULT<GraphicsDefaultsResponse> API_HANDLER_BOARD::handleGetGraphicsDef
 }
 
 
-HANDLER_RESULT<GetBoundingBoxResponse> API_HANDLER_BOARD::handleGetBoundingBox(
-        const HANDLER_CONTEXT<GetBoundingBox>& aCtx )
+HANDLER_RESULT<GetBoundingBoxResponse>
+API_HANDLER_BOARD::handleGetBoundingBox( const HANDLER_CONTEXT<GetBoundingBox>& aCtx )
 {
     if( !validateItemHeaderDocument( aCtx.Request.header() ) )
     {
@@ -1121,18 +1093,18 @@ HANDLER_RESULT<GetBoundingBoxResponse> API_HANDLER_BOARD::handleGetBoundingBox(
         return tl::unexpected( *busy );
 
     GetBoundingBoxResponse response;
-    bool includeText = aCtx.Request.mode() == BoundingBoxMode::BBM_ITEM_AND_CHILD_TEXT;
+    bool                   includeText = aCtx.Request.mode() == BoundingBoxMode::BBM_ITEM_AND_CHILD_TEXT;
 
     for( const types::KIID& idMsg : aCtx.Request.items() )
     {
-        KIID id( idMsg.value() );
+        KIID                       id( idMsg.value() );
         std::optional<BOARD_ITEM*> optItem = getItemById( id );
 
         if( !optItem )
             continue;
 
         BOARD_ITEM* item = *optItem;
-        BOX2I bbox;
+        BOX2I       bbox;
 
         if( item->Type() == PCB_FOOTPRINT_T )
             bbox = static_cast<FOOTPRINT*>( item )->GetBoundingBox( includeText );
@@ -1161,11 +1133,10 @@ API_HANDLER_BOARD::handleGetBoardBoundingBox( const HANDLER_CONTEXT<GetBoardBoun
 
     switch( aCtx.Request.mode() )
     {
-    case BoardBoundingBoxMode::BBBM_ALL_ITEMS:            bbox = board()->ComputeBoundingBox( false, false ); break;
-    case BoardBoundingBoxMode::BBBM_PHYSICAL_LAYERS_ONLY: bbox = board()->ComputeBoundingBox( false, true );  break;
-    case BoardBoundingBoxMode::BBBM_BOARD_EDGES_ONLY:     bbox = board()->GetBoardEdgesBoundingBox();         break;
-    default:
-        return tl::unexpected( MakeResponseStatus( AS_BAD_REQUEST, "invalid bounding box mode requested" ) );
+    case BoardBoundingBoxMode::BBBM_ALL_ITEMS: bbox = board()->ComputeBoundingBox( false, false ); break;
+    case BoardBoundingBoxMode::BBBM_PHYSICAL_LAYERS_ONLY: bbox = board()->ComputeBoundingBox( false, true ); break;
+    case BoardBoundingBoxMode::BBBM_BOARD_EDGES_ONLY: bbox = board()->GetBoardEdgesBoundingBox(); break;
+    default: return tl::unexpected( MakeResponseStatus( AS_BAD_REQUEST, "invalid bounding box mode requested" ) );
     }
 
     PackBox2( *response.mutable_box(), bbox );
@@ -1174,21 +1145,20 @@ API_HANDLER_BOARD::handleGetBoardBoundingBox( const HANDLER_CONTEXT<GetBoardBoun
 }
 
 
-HANDLER_RESULT<PadShapeAsPolygonResponse> API_HANDLER_BOARD::handleGetPadShapeAsPolygon(
-        const HANDLER_CONTEXT<GetPadShapeAsPolygon>& aCtx )
+HANDLER_RESULT<PadShapeAsPolygonResponse>
+API_HANDLER_BOARD::handleGetPadShapeAsPolygon( const HANDLER_CONTEXT<GetPadShapeAsPolygon>& aCtx )
 {
-    if( HANDLER_RESULT<bool> documentValidation = validateDocument( aCtx.Request.board() );
-        !documentValidation )
+    if( HANDLER_RESULT<bool> documentValidation = validateDocument( aCtx.Request.board() ); !documentValidation )
     {
         return tl::unexpected( documentValidation.error() );
     }
 
     PadShapeAsPolygonResponse response;
-    PCB_LAYER_ID layer = FromProtoEnum<PCB_LAYER_ID, board::types::BoardLayer>( aCtx.Request.layer() );
+    PCB_LAYER_ID              layer = FromProtoEnum<PCB_LAYER_ID, board::types::BoardLayer>( aCtx.Request.layer() );
 
     for( const types::KIID& padRequest : aCtx.Request.pads() )
     {
-        KIID id( padRequest.value() );
+        KIID                       id( padRequest.value() );
         std::optional<BOARD_ITEM*> optPad = getItemById( id );
 
         if( !optPad || ( *optPad )->Type() != PCB_PAD_T )
@@ -1196,10 +1166,10 @@ HANDLER_RESULT<PadShapeAsPolygonResponse> API_HANDLER_BOARD::handleGetPadShapeAs
 
         response.add_pads()->set_value( padRequest.value() );
 
-        PAD* pad = static_cast<PAD*>( *optPad );
+        PAD*           pad = static_cast<PAD*>( *optPad );
         SHAPE_POLY_SET poly;
-        pad->TransformShapeToPolygon( poly, pad->Padstack().EffectiveLayerFor( layer ), 0,
-                                      pad->GetMaxError(), ERROR_INSIDE );
+        pad->TransformShapeToPolygon( poly, pad->Padstack().EffectiveLayerFor( layer ), 0, pad->GetMaxError(),
+                                      ERROR_INSIDE );
 
         types::PolygonWithHoles* polyMsg = response.mutable_polygons()->Add();
         PackPolyLine( *polyMsg->mutable_outline(), poly.COutline( 0 ) );
@@ -1209,13 +1179,12 @@ HANDLER_RESULT<PadShapeAsPolygonResponse> API_HANDLER_BOARD::handleGetPadShapeAs
 }
 
 
-HANDLER_RESULT<PadstackPresenceResponse> API_HANDLER_BOARD::handleCheckPadstackPresenceOnLayers(
-        const HANDLER_CONTEXT<CheckPadstackPresenceOnLayers>& aCtx )
+HANDLER_RESULT<PadstackPresenceResponse>
+API_HANDLER_BOARD::handleCheckPadstackPresenceOnLayers( const HANDLER_CONTEXT<CheckPadstackPresenceOnLayers>& aCtx )
 {
     using board::types::BoardLayer;
 
-    if( HANDLER_RESULT<bool> documentValidation = validateDocument( aCtx.Request.board() );
-        !documentValidation )
+    if( HANDLER_RESULT<bool> documentValidation = validateDocument( aCtx.Request.board() ); !documentValidation )
     {
         return tl::unexpected( documentValidation.error() );
     }
@@ -1236,7 +1205,7 @@ HANDLER_RESULT<PadstackPresenceResponse> API_HANDLER_BOARD::handleCheckPadstackP
 
     for( const types::KIID& padRequest : aCtx.Request.items() )
     {
-        KIID id( padRequest.value() );
+        KIID                       id( padRequest.value() );
         std::optional<BOARD_ITEM*> optItem = getItemById( id );
 
         if( !optItem )
@@ -1274,8 +1243,7 @@ HANDLER_RESULT<PadstackPresenceResponse> API_HANDLER_BOARD::handleCheckPadstackP
             break;
         }
 
-        default:
-            break;
+        default: break;
         }
     }
 
@@ -1283,8 +1251,8 @@ HANDLER_RESULT<PadstackPresenceResponse> API_HANDLER_BOARD::handleCheckPadstackP
 }
 
 
-HANDLER_RESULT<ExpandTextVariablesResponse> API_HANDLER_BOARD::handleExpandTextVariables(
-    const HANDLER_CONTEXT<ExpandTextVariables>& aCtx )
+HANDLER_RESULT<ExpandTextVariablesResponse>
+API_HANDLER_BOARD::handleExpandTextVariables( const HANDLER_CONTEXT<ExpandTextVariables>& aCtx )
 {
     HANDLER_RESULT<bool> documentValidation = validateDocument( aCtx.Request.document() );
 
@@ -1292,14 +1260,13 @@ HANDLER_RESULT<ExpandTextVariablesResponse> API_HANDLER_BOARD::handleExpandTextV
         return tl::unexpected( documentValidation.error() );
 
     ExpandTextVariablesResponse reply;
-    BOARD* board = this->board();
+    BOARD*                      board = this->board();
 
-    std::function<bool( wxString* )> textResolver =
-            [&]( wxString* token ) -> bool
-            {
-                // Handles m_board->GetTitleBlock() *and* m_board->GetProject()
-                return board->ResolveTextVar( token, 0 );
-            };
+    std::function<bool( wxString* )> textResolver = [&]( wxString* token ) -> bool
+    {
+        // Handles m_board->GetTitleBlock() *and* m_board->GetProject()
+        return board->ResolveTextVar( token, 0 );
+    };
 
     for( const std::string& textMsg : aCtx.Request.text() )
     {
@@ -1315,8 +1282,7 @@ HANDLER_RESULT<ExpandTextVariablesResponse> API_HANDLER_BOARD::handleExpandTextV
 }
 
 
-HANDLER_RESULT<Empty> API_HANDLER_BOARD::handleInteractiveMoveItems(
-        const HANDLER_CONTEXT<InteractiveMoveItems>& aCtx )
+HANDLER_RESULT<Empty> API_HANDLER_BOARD::handleInteractiveMoveItems( const HANDLER_CONTEXT<InteractiveMoveItems>& aCtx )
 {
     if( std::optional<ApiResponseStatus> headless = checkForHeadless( "InteractiveMoveItems" ) )
         return tl::unexpected( *headless );
@@ -1329,7 +1295,7 @@ HANDLER_RESULT<Empty> API_HANDLER_BOARD::handleInteractiveMoveItems(
     if( std::optional<ApiResponseStatus> busy = checkForBusy() )
         return tl::unexpected( *busy );
 
-    TOOL_MANAGER* mgr = toolManager();
+    TOOL_MANAGER*          mgr = toolManager();
     std::vector<EDA_ITEM*> toSelect;
 
     for( const kiapi::common::types::KIID& id : aCtx.Request.items() )
@@ -1342,8 +1308,8 @@ HANDLER_RESULT<Empty> API_HANDLER_BOARD::handleInteractiveMoveItems(
     {
         ApiResponseStatus e;
         e.set_status( ApiStatusCode::AS_BAD_REQUEST );
-        e.set_error_message( fmt::format( "None of the given items exist on the board",
-                                          aCtx.Request.board().board_filename() ) );
+        e.set_error_message(
+                fmt::format( "None of the given items exist on the board", aCtx.Request.board().board_filename() ) );
         return tl::unexpected( e );
     }
 
@@ -1360,8 +1326,7 @@ HANDLER_RESULT<Empty> API_HANDLER_BOARD::handleInteractiveMoveItems(
 }
 
 
-HANDLER_RESULT<FlipItemsResponse> API_HANDLER_BOARD::handleFlipItems(
-        const HANDLER_CONTEXT<FlipItems>& aCtx )
+HANDLER_RESULT<FlipItemsResponse> API_HANDLER_BOARD::handleFlipItems( const HANDLER_CONTEXT<FlipItems>& aCtx )
 {
     auto containerResult = validateItemHeaderDocument( aCtx.Request.header() );
 
@@ -1380,8 +1345,7 @@ HANDLER_RESULT<FlipItemsResponse> API_HANDLER_BOARD::handleFlipItems(
     if( std::optional<ApiResponseStatus> busy = checkForBusy() )
         return tl::unexpected( *busy );
 
-    FLIP_DIRECTION flipDirection = FromProtoEnum<FLIP_DIRECTION, BoardFlipDirection>(
-            aCtx.Request.direction() );
+    FLIP_DIRECTION flipDirection = FromProtoEnum<FLIP_DIRECTION, BoardFlipDirection>( aCtx.Request.direction() );
 
     FlipItemsResponse response;
     response.mutable_header()->CopyFrom( aCtx.Request.header() );
@@ -1442,8 +1406,7 @@ HANDLER_RESULT<FlipItemsResponse> API_HANDLER_BOARD::handleFlipItems(
         {
             result->mutable_status()->set_code( ItemStatusCode::ISC_INVALID_TYPE );
             result->mutable_status()->set_error_message(
-                    fmt::format( "items of type {} cannot be flipped",
-                                 magic_enum::enum_name( itemType ) ) );
+                    fmt::format( "items of type {} cannot be flipped", magic_enum::enum_name( itemType ) ) );
             continue;
         }
 
@@ -1473,8 +1436,8 @@ HANDLER_RESULT<FlipItemsResponse> API_HANDLER_BOARD::handleFlipItems(
 }
 
 
-HANDLER_RESULT<SavedDocumentResponse> API_HANDLER_BOARD::handleSaveDocumentToString(
-        const HANDLER_CONTEXT<SaveDocumentToString>& aCtx )
+HANDLER_RESULT<SavedDocumentResponse>
+API_HANDLER_BOARD::handleSaveDocumentToString( const HANDLER_CONTEXT<SaveDocumentToString>& aCtx )
 {
     HANDLER_RESULT<bool> documentValidation = validateDocument( aCtx.Request.document() );
 
@@ -1486,10 +1449,10 @@ HANDLER_RESULT<SavedDocumentResponse> API_HANDLER_BOARD::handleSaveDocumentToStr
 
     CLIPBOARD_IO io;
     io.SetWriter(
-        [&]( const wxString& aData )
-        {
-            response.set_contents( aData.ToUTF8() );
-        } );
+            [&]( const wxString& aData )
+            {
+                response.set_contents( aData.ToUTF8() );
+            } );
 
     io.SaveBoard( wxEmptyString, *board(), nullptr );
 
@@ -1497,8 +1460,8 @@ HANDLER_RESULT<SavedDocumentResponse> API_HANDLER_BOARD::handleSaveDocumentToStr
 }
 
 
-HANDLER_RESULT<SavedSelectionResponse> API_HANDLER_BOARD::handleSaveSelectionToString(
-        const HANDLER_CONTEXT<SaveSelectionToString>& aCtx [[maybe_unused]] )
+HANDLER_RESULT<SavedSelectionResponse>
+API_HANDLER_BOARD::handleSaveSelectionToString( const HANDLER_CONTEXT<SaveSelectionToString>& aCtx [[maybe_unused]] )
 {
     if( std::optional<ApiResponseStatus> headless = checkForHeadless( "SaveSelectionToString" ) )
         return tl::unexpected( *headless );
@@ -1507,16 +1470,16 @@ HANDLER_RESULT<SavedSelectionResponse> API_HANDLER_BOARD::handleSaveSelectionToS
 
     SavedSelectionResponse response;
 
-    TOOL_MANAGER* mgr = toolManager();
+    TOOL_MANAGER*       mgr = toolManager();
     PCB_SELECTION_TOOL* selectionTool = mgr->GetTool<PCB_SELECTION_TOOL>();
-    PCB_SELECTION& selection = selectionTool->GetSelection();
+    PCB_SELECTION&      selection = selectionTool->GetSelection();
 
     CLIPBOARD_IO io;
     io.SetWriter(
-        [&]( const wxString& aData )
-        {
-            response.set_contents( aData.ToUTF8() );
-        } );
+            [&]( const wxString& aData )
+            {
+                response.set_contents( aData.ToUTF8() );
+            } );
 
     io.SetBoard( board() );
     io.SaveSelection( selection, thisDocumentType() == kiapi::common::types::DOCTYPE_FOOTPRINT );
@@ -1525,8 +1488,8 @@ HANDLER_RESULT<SavedSelectionResponse> API_HANDLER_BOARD::handleSaveSelectionToS
 }
 
 
-HANDLER_RESULT<CreateItemsResponse> API_HANDLER_BOARD::handleParseAndCreateItemsFromString(
-        const HANDLER_CONTEXT<ParseAndCreateItemsFromString>& aCtx )
+HANDLER_RESULT<CreateItemsResponse>
+API_HANDLER_BOARD::handleParseAndCreateItemsFromString( const HANDLER_CONTEXT<ParseAndCreateItemsFromString>& aCtx )
 {
     HANDLER_RESULT<bool> documentValidation = validateDocument( aCtx.Request.document() );
 
@@ -1578,8 +1541,7 @@ HANDLER_RESULT<Empty> API_HANDLER_BOARD::handleSetVisibleLayers( const HANDLER_C
 
     for( int layerIdx : aCtx.Request.layers() )
     {
-        PCB_LAYER_ID layer =
-                FromProtoEnum<PCB_LAYER_ID>( static_cast<board::types::BoardLayer>( layerIdx ) );
+        PCB_LAYER_ID layer = FromProtoEnum<PCB_LAYER_ID>( static_cast<board::types::BoardLayer>( layerIdx ) );
 
         if( enabled.Contains( layer ) )
             visible.set( layer );
@@ -1595,8 +1557,8 @@ HANDLER_RESULT<Empty> API_HANDLER_BOARD::handleSetVisibleLayers( const HANDLER_C
 }
 
 
-HANDLER_RESULT<BoardLayerResponse> API_HANDLER_BOARD::handleGetActiveLayer(
-        const HANDLER_CONTEXT<GetActiveLayer>& aCtx )
+HANDLER_RESULT<BoardLayerResponse>
+API_HANDLER_BOARD::handleGetActiveLayer( const HANDLER_CONTEXT<GetActiveLayer>& aCtx )
 {
     if( std::optional<ApiResponseStatus> headless = checkForHeadless( "GetActiveLayer" ) )
         return tl::unexpected( *headless );
@@ -1609,15 +1571,13 @@ HANDLER_RESULT<BoardLayerResponse> API_HANDLER_BOARD::handleGetActiveLayer(
     PCB_BASE_EDIT_FRAME* editFrame = static_cast<PCB_BASE_EDIT_FRAME*>( m_frame );
 
     BoardLayerResponse response;
-    response.set_layer(
-            ToProtoEnum<PCB_LAYER_ID, board::types::BoardLayer>( editFrame->GetActiveLayer() ) );
+    response.set_layer( ToProtoEnum<PCB_LAYER_ID, board::types::BoardLayer>( editFrame->GetActiveLayer() ) );
 
     return response;
 }
 
 
-HANDLER_RESULT<Empty> API_HANDLER_BOARD::handleSetActiveLayer(
-        const HANDLER_CONTEXT<SetActiveLayer>& aCtx )
+HANDLER_RESULT<Empty> API_HANDLER_BOARD::handleSetActiveLayer( const HANDLER_CONTEXT<SetActiveLayer>& aCtx )
 {
     if( std::optional<ApiResponseStatus> headless = checkForHeadless( "SetActiveLayer" ) )
         return tl::unexpected( *headless );
@@ -1636,8 +1596,8 @@ HANDLER_RESULT<Empty> API_HANDLER_BOARD::handleSetActiveLayer(
     {
         ApiResponseStatus err;
         err.set_status( ApiStatusCode::AS_BAD_REQUEST );
-        err.set_error_message( fmt::format( "Layer {} is not a valid layer for the given board",
-                                            magic_enum::enum_name( layer ) ) );
+        err.set_error_message(
+                fmt::format( "Layer {} is not a valid layer for the given board", magic_enum::enum_name( layer ) ) );
         return tl::unexpected( err );
     }
 

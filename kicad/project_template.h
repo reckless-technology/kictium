@@ -115,7 +115,7 @@ class wxFileName;
  * copied. This define is the default filename for this directory
  *
  */
-#define METADIR             wxT( "meta" )
+#define METADIR wxT( "meta" )
 
 
 /**
@@ -123,7 +123,7 @@ class wxFileName;
  * This define is the default filename for this file
  *
  */
-#define METAFILE_INFO_HTML  wxT( "info.html" )
+#define METAFILE_INFO_HTML wxT( "info.html" )
 
 
 /**
@@ -131,7 +131,7 @@ class wxFileName;
  * present. This define is the default filename for this file
  *
  */
-#define METAFILE_ICON       wxT( "icon.png" )
+#define METAFILE_ICON wxT( "icon.png" )
 
 /**
  * A class which provides project template functionality.
@@ -148,7 +148,6 @@ protected:
     wxString   m_error;
 
 public:
-
     /**
      * Create a new project instance from \a aPath. \a aPath should be a directory that
      * conforms to the project template requirements
@@ -213,8 +212,7 @@ public:
      * @param aDestFiles is a container to place the list of destination files to be created.
      * @return the number of destination files added to the container.
      */
-    size_t GetDestinationFiles( const wxFileName& aNewProjectPath,
-                                std::vector< wxFileName >& aDestFiles );
+    size_t GetDestinationFiles( const wxFileName& aNewProjectPath, std::vector<wxFileName>& aDestFiles );
 };
 
 

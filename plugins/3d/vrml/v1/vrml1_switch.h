@@ -38,11 +38,11 @@ public:
     WRL1SWITCH( NAMEREGISTER* aDictionary, WRL1NODE* aNode );
     virtual ~WRL1SWITCH();
 
-    bool Read( WRLPROC& proc, WRL1BASE* aTopNode ) override;
+    bool    Read( WRLPROC& proc, WRL1BASE* aTopNode ) override;
     SGNODE* TranslateToSG( SGNODE* aParent, WRL1STATUS* sp ) override;
 
 private:
     int whichChild;
 };
 
-#endif  // VRML1_SWITCH_H
+#endif // VRML1_SWITCH_H

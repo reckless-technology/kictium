@@ -28,7 +28,8 @@
 #include "plugins/3dapi/ifsg_all.h"
 
 
-X3DSHAPE::X3DSHAPE() : X3DNODE()
+X3DSHAPE::X3DSHAPE() :
+        X3DNODE()
 {
     m_Type = X3D_SHAPE;
     appearance = nullptr;
@@ -36,7 +37,8 @@ X3DSHAPE::X3DSHAPE() : X3DNODE()
 }
 
 
-X3DSHAPE::X3DSHAPE( X3DNODE* aParent ) : X3DNODE()
+X3DSHAPE::X3DSHAPE( X3DNODE* aParent ) :
+        X3DNODE()
 {
     m_Type = X3D_SHAPE;
     appearance = nullptr;
@@ -141,8 +143,8 @@ bool X3DSHAPE::AddChildNode( X3DNODE* aNode )
     if( X3D_APPEARANCE != tchild && X3D_INDEXED_FACE_SET != tchild )
         return false;
 
-    std::list< X3DNODE* >::iterator sC = m_Children.begin();
-    std::list< X3DNODE* >::iterator eC = m_Children.end();
+    std::list<X3DNODE*>::iterator sC = m_Children.begin();
+    std::list<X3DNODE*>::iterator eC = m_Children.end();
 
     while( sC != eC )
     {
@@ -194,8 +196,8 @@ bool X3DSHAPE::AddRefNode( X3DNODE* aNode )
     if( X3D_APPEARANCE != tchild && X3D_INDEXED_FACE_SET != tchild )
         return false;
 
-    std::list< X3DNODE* >::iterator sR = m_Refs.begin();
-    std::list< X3DNODE* >::iterator eR = m_Refs.end();
+    std::list<X3DNODE*>::iterator sR = m_Refs.begin();
+    std::list<X3DNODE*>::iterator eR = m_Refs.end();
 
     while( sR != eR )
     {
@@ -250,9 +252,7 @@ SGNODE* X3DSHAPE::TranslateToSG( SGNODE* aParent )
 
     if( nullptr != aParent && ptype != S3D::SGTYPE_TRANSFORM )
     {
-        wxLogTrace( traceVrmlPlugin,
-                    wxT( " * [BUG] Shape does not have a Transform parent (parent ID: %d)" ),
-                    ptype );
+        wxLogTrace( traceVrmlPlugin, wxT( " * [BUG] Shape does not have a Transform parent (parent ID: %d)" ), ptype );
 
         return nullptr;
     }
@@ -261,13 +261,11 @@ SGNODE* X3DSHAPE::TranslateToSG( SGNODE* aParent )
     {
         if( nullptr != aParent )
         {
-            if( nullptr == S3D::GetSGNodeParent( m_sgNode )
-                && !S3D::AddSGNodeChild( aParent, m_sgNode ) )
+            if( nullptr == S3D::GetSGNodeParent( m_sgNode ) && !S3D::AddSGNodeChild( aParent, m_sgNode ) )
             {
                 return nullptr;
             }
-            else if( aParent != S3D::GetSGNodeParent( m_sgNode )
-                     && !S3D::AddSGNodeRef( aParent, m_sgNode ) )
+            else if( aParent != S3D::GetSGNodeParent( m_sgNode ) && !S3D::AddSGNodeRef( aParent, m_sgNode ) )
             {
                 return nullptr;
             }

@@ -150,8 +150,8 @@ int DIFF_PHASE_SKEW_TOOL::ShowDiffPhaseSkew( const TOOL_EVENT& aEvent )
     m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::TUNE );
 
     // Get the required tools and helpers
-    PCB_SELECTION_TOOL*         selectionTool = m_toolMgr->GetTool<PCB_SELECTION_TOOL>();
-    GENERAL_COLLECTORS_GUIDE    guide = m_frame->GetCollectorsGuide();
+    PCB_SELECTION_TOOL*      selectionTool = m_toolMgr->GetTool<PCB_SELECTION_TOOL>();
+    GENERAL_COLLECTORS_GUIDE guide = m_frame->GetCollectorsGuide();
 
     // Create the VIEW_OVERLAY
     getOverlay();
@@ -208,9 +208,8 @@ int DIFF_PHASE_SKEW_TOOL::ShowDiffPhaseSkew( const TOOL_EVENT& aEvent )
                 updateMessagePanel();
             }
         }
-        else if( ( evt->IsClick( BUT_LEFT ) || evt->IsAction( &ACTIONS::cursorClick ) )
-                && GetMode() == MODE::HOVER
-                && m_pickerItemFirst )
+        else if( ( evt->IsClick( BUT_LEFT ) || evt->IsAction( &ACTIONS::cursorClick ) ) && GetMode() == MODE::HOVER
+                 && m_pickerItemFirst )
         {
             m_originFirst = m_cursorPos;
 
@@ -227,8 +226,7 @@ int DIFF_PHASE_SKEW_TOOL::ShowDiffPhaseSkew( const TOOL_EVENT& aEvent )
             updateMessagePanel();
         }
         else if( ( evt->IsClick( BUT_LEFT ) || evt->IsAction( &ACTIONS::cursorClick ) )
-                && GetMode() == MODE::SELECTED_FIRST
-                && m_pickerItemSecond )
+                 && GetMode() == MODE::SELECTED_FIRST && m_pickerItemSecond )
         {
             // First click to select the diff pair for inspection
             SetMode( MODE::FIXED_MODE );

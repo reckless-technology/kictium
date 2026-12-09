@@ -45,8 +45,7 @@ void DrawSegment( FOOTPRINT& aFootprint, const SEG& aSeg, int aWidth, PCB_LAYER_
 }
 
 
-void DrawPolyline( FOOTPRINT& aFootprint, const std::vector<VECTOR2I>& aPts, int aWidth,
-                   PCB_LAYER_ID aLayer )
+void DrawPolyline( FOOTPRINT& aFootprint, const std::vector<VECTOR2I>& aPts, int aWidth, PCB_LAYER_ID aLayer )
 {
     for( unsigned i = 0; i < aPts.size() - 1; ++i )
     {
@@ -55,10 +54,10 @@ void DrawPolyline( FOOTPRINT& aFootprint, const std::vector<VECTOR2I>& aPts, int
 }
 
 
-void DrawArc( FOOTPRINT& aFootprint, const VECTOR2I& aCentre, const VECTOR2I& aStart,
-              const EDA_ANGLE& aAngle, int aWidth, PCB_LAYER_ID aLayer )
+void DrawArc( FOOTPRINT& aFootprint, const VECTOR2I& aCentre, const VECTOR2I& aStart, const EDA_ANGLE& aAngle,
+              int aWidth, PCB_LAYER_ID aLayer )
 {
-    std::unique_ptr<PCB_SHAPE>  arc = std::make_unique<PCB_SHAPE>( &aFootprint, SHAPE_T::ARC );
+    std::unique_ptr<PCB_SHAPE> arc = std::make_unique<PCB_SHAPE>( &aFootprint, SHAPE_T::ARC );
 
     arc->SetCenter( aCentre );
     arc->SetStart( aStart );
@@ -74,8 +73,8 @@ void DrawArc( FOOTPRINT& aFootprint, const VECTOR2I& aCentre, const VECTOR2I& aS
 }
 
 
-void DrawRect( FOOTPRINT& aFootprint, const VECTOR2I& aPos, const VECTOR2I& aSize, int aRadius,
-               int aWidth, PCB_LAYER_ID aLayer )
+void DrawRect( FOOTPRINT& aFootprint, const VECTOR2I& aPos, const VECTOR2I& aSize, int aRadius, int aWidth,
+               PCB_LAYER_ID aLayer )
 {
     const auto x_r = aPos.x + aSize.x / 2;
     const auto x_l = aPos.x - aSize.x / 2;

@@ -104,15 +104,15 @@ static void processTextItem( const PCB_TEXT& aSrc, PCB_TEXT& aDest, const VECTOR
 }
 
 
-template<typename T>
+template <typename T>
 static std::vector<std::pair<T*, T*>> matchItemsBySimilarity( const std::vector<T*>& aExisting,
                                                               const std::vector<T*>& aNew )
 {
     struct MATCH_CANDIDATE
     {
-        T*      existing;
-        T*      updated;
-        double  score;
+        T*     existing;
+        T*     updated;
+        double score;
     };
 
     std::vector<MATCH_CANDIDATE> candidates;
@@ -175,21 +175,13 @@ static std::vector<std::pair<T*, T*>> matchItemsBySimilarity( const std::vector<
 
 
 void BOARD::ExchangeFootprint( FOOTPRINT* aExisting, FOOTPRINT* aNew, BOARD_COMMIT& aCommit,
-                               FLIP_DIRECTION aFlipDirection,
-                               bool aMatchPadPositions,
-                               bool aDeleteExtraTexts,
-                               bool aResetTextLayers,
-                               bool aResetTextEffects,
-                               bool aResetTextPositions,
-                               bool aResetTextContent,
-                               bool aResetFabricationAttrs,
-                               bool aResetClearanceOverrides,
-                               bool aReset3DModels,
-                               bool aResetTransform,
-                               bool* aUpdated, bool* aShifted )
+                               FLIP_DIRECTION aFlipDirection, bool aMatchPadPositions, bool aDeleteExtraTexts,
+                               bool aResetTextLayers, bool aResetTextEffects, bool aResetTextPositions,
+                               bool aResetTextContent, bool aResetFabricationAttrs, bool aResetClearanceOverrides,
+                               bool aReset3DModels, bool aResetTransform, bool* aUpdated, bool* aShifted )
 {
     EDA_GROUP* parentGroup = aExisting->GetParentGroup();
-    bool       dummyBool   = false;
+    bool       dummyBool = false;
 
     if( !aUpdated )
         aUpdated = &dummyBool;
@@ -239,8 +231,7 @@ void BOARD::ExchangeFootprint( FOOTPRINT* aExisting, FOOTPRINT* aNew, BOARD_COMM
         const double existingScaleX = aExisting->GetTransform().GetScaleX();
         const double existingScaleY = aExisting->GetTransform().GetScaleY();
 
-        if( existingScaleX != aNew->GetTransform().GetScaleX()
-            || existingScaleY != aNew->GetTransform().GetScaleY() )
+        if( existingScaleX != aNew->GetTransform().GetScaleX() || existingScaleY != aNew->GetTransform().GetScaleY() )
         {
             aNew->SetTransformScale( existingScaleX, existingScaleY );
         }
@@ -266,7 +257,7 @@ void BOARD::ExchangeFootprint( FOOTPRINT* aExisting, FOOTPRINT* aNew, BOARD_COMM
         newPads.push_back( pad );
 
     std::vector<std::pair<PAD*, PAD*>> padMatches = matchItemsBySimilarity( oldPads, newPads );
-    std::unordered_set<PAD*> matchedNewPads;
+    std::unordered_set<PAD*>           matchedNewPads;
 
     for( const std::pair<PAD*, PAD*>& match : padMatches )
     {
@@ -323,16 +314,17 @@ void BOARD::ExchangeFootprint( FOOTPRINT* aExisting, FOOTPRINT* aNew, BOARD_COMM
     for( BOARD_ITEM* item : aNew->GraphicalItems() )
         newDrawings.push_back( item );
 
-    std::vector<std::pair<BOARD_ITEM*, BOARD_ITEM*>> drawingMatches = matchItemsBySimilarity( oldDrawings, newDrawings );
+    std::vector<std::pair<BOARD_ITEM*, BOARD_ITEM*>> drawingMatches =
+            matchItemsBySimilarity( oldDrawings, newDrawings );
     std::unordered_map<BOARD_ITEM*, BOARD_ITEM*> oldToNewDrawings;
-    std::unordered_set<BOARD_ITEM*> matchedNewDrawings;
+    std::unordered_set<BOARD_ITEM*>              matchedNewDrawings;
 
     for( const std::pair<BOARD_ITEM*, BOARD_ITEM*>& match : drawingMatches )
     {
         BOARD_ITEM* oldItem = match.first;
         BOARD_ITEM* newItem = match.second;
 
-        oldToNewDrawings[ oldItem ] = newItem;
+        oldToNewDrawings[oldItem] = newItem;
         matchedNewDrawings.insert( newItem );
         newItem->SetUuid( oldItem->m_Uuid );
     }
@@ -356,7 +348,7 @@ void BOARD::ExchangeFootprint( FOOTPRINT* aExisting, FOOTPRINT* aNew, BOARD_COMM
         newZones.push_back( zone );
 
     std::vector<std::pair<ZONE*, ZONE*>> zoneMatches = matchItemsBySimilarity( oldZones, newZones );
-    std::unordered_set<ZONE*> matchedNewZones;
+    std::unordered_set<ZONE*>            matchedNewZones;
 
     for( const std::pair<ZONE*, ZONE*>& match : zoneMatches )
     {
@@ -386,7 +378,7 @@ void BOARD::ExchangeFootprint( FOOTPRINT* aExisting, FOOTPRINT* aNew, BOARD_COMM
         newPoints.push_back( point );
 
     std::vector<std::pair<PCB_POINT*, PCB_POINT*>> pointMatches = matchItemsBySimilarity( oldPoints, newPoints );
-    std::unordered_set<PCB_POINT*> matchedNewPoints;
+    std::unordered_set<PCB_POINT*>                 matchedNewPoints;
 
     for( const std::pair<PCB_POINT*, PCB_POINT*>& match : pointMatches )
     {
@@ -416,7 +408,7 @@ void BOARD::ExchangeFootprint( FOOTPRINT* aExisting, FOOTPRINT* aNew, BOARD_COMM
         newGroups.push_back( group );
 
     std::vector<std::pair<PCB_GROUP*, PCB_GROUP*>> groupMatches = matchItemsBySimilarity( oldGroups, newGroups );
-    std::unordered_set<PCB_GROUP*> matchedNewGroups;
+    std::unordered_set<PCB_GROUP*>                 matchedNewGroups;
 
     for( const std::pair<PCB_GROUP*, PCB_GROUP*>& match : groupMatches )
     {
@@ -461,15 +453,15 @@ void BOARD::ExchangeFootprint( FOOTPRINT* aExisting, FOOTPRINT* aNew, BOARD_COMM
     }
 
     std::vector<std::pair<PCB_FIELD*, PCB_FIELD*>> fieldMatches = matchItemsBySimilarity( oldFields, newFields );
-    std::unordered_map<PCB_FIELD*, PCB_FIELD*> oldToNewFields;
-    std::unordered_set<PCB_FIELD*> matchedNewFields;
+    std::unordered_map<PCB_FIELD*, PCB_FIELD*>     oldToNewFields;
+    std::unordered_set<PCB_FIELD*>                 matchedNewFields;
 
     for( const std::pair<PCB_FIELD*, PCB_FIELD*>& match : fieldMatches )
     {
         PCB_FIELD* oldField = match.first;
         PCB_FIELD* newField = match.second;
 
-        oldToNewFields[ oldField ] = newField;
+        oldToNewFields[oldField] = newField;
         matchedNewFields.insert( newField );
         newField->SetUuid( oldField->m_Uuid );
     }
@@ -488,7 +480,7 @@ void BOARD::ExchangeFootprint( FOOTPRINT* aExisting, FOOTPRINT* aNew, BOARD_COMM
         PCB_TEXT* newText = dynamic_cast<PCB_TEXT*>( match.second );
 
         if( oldText && newText )
-            oldToNewTexts[ oldText ] = newText;
+            oldToNewTexts[oldText] = newText;
     }
 
     std::set<PCB_TEXT*> handledTextItems;
@@ -513,8 +505,8 @@ void BOARD::ExchangeFootprint( FOOTPRINT* aExisting, FOOTPRINT* aNew, BOARD_COMM
             if( newTextItem )
             {
                 handledTextItems.insert( newTextItem );
-                processTextItem( *oldTextItem, *newTextItem, posShift, angleShift, aResetTextContent,
-                                 aResetTextLayers, aResetTextEffects, aResetTextPositions, aUpdated );
+                processTextItem( *oldTextItem, *newTextItem, posShift, angleShift, aResetTextContent, aResetTextLayers,
+                                 aResetTextEffects, aResetTextPositions, aUpdated );
             }
             else if( aDeleteExtraTexts )
             {
@@ -556,8 +548,8 @@ void BOARD::ExchangeFootprint( FOOTPRINT* aExisting, FOOTPRINT* aNew, BOARD_COMM
     processTextItem( aExisting->Value(), aNew->Value(), posShift, angleShift,
                      // reset value text only when it is a proxy for the footprint ID
                      // (cf replacing value "MountingHole-2.5mm" with "MountingHole-4.0mm")
-                     aExisting->GetValue() == aExisting->GetFPID().GetLibItemName().wx_str(),
-                     aResetTextLayers, aResetTextEffects, aResetTextPositions, aUpdated );
+                     aExisting->GetValue() == aExisting->GetFPID().GetLibItemName().wx_str(), aResetTextLayers,
+                     aResetTextEffects, aResetTextPositions, aUpdated );
 
     std::set<PCB_FIELD*> handledFields;
 
@@ -631,10 +623,10 @@ void BOARD::ExchangeFootprint( FOOTPRINT* aExisting, FOOTPRINT* aNew, BOARD_COMM
             *aUpdated = true;
 
         if( ( aExisting->GetLocalClearance() != aNew->GetLocalClearance() )
-                || ( aExisting->GetLocalSolderMaskMargin() != aNew->GetLocalSolderMaskMargin() )
-                || ( aExisting->GetLocalSolderPasteMargin() != aNew->GetLocalSolderPasteMargin() )
-                || ( aExisting->GetLocalSolderPasteMarginRatio() != aNew->GetLocalSolderPasteMarginRatio() )
-                || ( aExisting->GetLocalZoneConnection() != aNew->GetLocalZoneConnection() ) )
+            || ( aExisting->GetLocalSolderMaskMargin() != aNew->GetLocalSolderMaskMargin() )
+            || ( aExisting->GetLocalSolderPasteMargin() != aNew->GetLocalSolderPasteMargin() )
+            || ( aExisting->GetLocalSolderPasteMarginRatio() != aNew->GetLocalSolderPasteMarginRatio() )
+            || ( aExisting->GetLocalZoneConnection() != aNew->GetLocalZoneConnection() ) )
         {
             *aUpdated = true;
         }

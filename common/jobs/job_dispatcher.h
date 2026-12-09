@@ -38,22 +38,20 @@ class KICOMMON_API JOB_DISPATCHER
 public:
     JOB_DISPATCHER( KIWAY* aKiway );
     void Register( const std::string& aJobTypeName, std::function<int( JOB* job )> aHandler,
-                         std::function<bool( JOB* job, wxWindow* aParent )> aConfigHandler );
+                   std::function<bool( JOB* job, wxWindow* aParent )> aConfigHandler );
     int  RunJob( JOB* aJob, REPORTER* aReporter, PROGRESS_REPORTER* aProgressReporter );
     bool HandleJobConfig( JOB* aJob, wxWindow* aParent );
     void SetReporter( REPORTER* aReporter );
     void SetProgressReporter( PROGRESS_REPORTER* aReporter );
 
 protected:
-    KIWAY*             m_kiway;             // non-owning
-    REPORTER*          m_reporter;          // non-owning
-    PROGRESS_REPORTER* m_progressReporter;  // non-owning
+    KIWAY*             m_kiway;            // non-owning
+    REPORTER*          m_reporter;         // non-owning
+    PROGRESS_REPORTER* m_progressReporter; // non-owning
 
 private:
-    std::map<std::string, std::function<int( JOB* job )>> m_jobHandlers;
-    std::map<std::string, std::function<bool( JOB* job, wxWindow* aParent )>>
-            m_jobConfigHandlers;
-
+    std::map<std::string, std::function<int( JOB* job )>>                     m_jobHandlers;
+    std::map<std::string, std::function<bool( JOB* job, wxWindow* aParent )>> m_jobConfigHandlers;
 };
 
 #endif

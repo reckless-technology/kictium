@@ -37,8 +37,7 @@ CLI::FP_UPGRADE_COMMAND::FP_UPGRADE_COMMAND() :
                                                 "kicad version format" ) ) );
 
     m_argParser.add_argument( ARG_FORCE )
-            .help( UTF8STDSTR(
-                    _( "Forces the footprint library to be resaved regardless of versioning" ) ) )
+            .help( UTF8STDSTR( _( "Forces the footprint library to be resaved regardless of versioning" ) ) )
             .flag();
 }
 

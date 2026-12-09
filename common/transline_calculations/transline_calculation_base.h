@@ -94,13 +94,13 @@ enum class TRANSLINE_PARAMETERS : int
     EPSILONR_SPEC_FREQ,   // Frequency at which EPSILONR and TAND are specified (Hz).
                           // Used only when DIELECTRIC_MODEL_SEL == DJORDJEVIC_SARKAR.
 
-    SOLDERMASK_PRESENT,   // 1.0 = mask enabled, 0.0 = disabled.  A zero here must leave the
-                          // un-coated Analyse() path bit-identical so every pre-mask regression
-                          // test continues to pass without tolerance widening.
-    SOLDERMASK_THICKNESS, // Mask layer thickness C, metres.  Zero also produces a bit-identical
-                          // un-coated result because tanh(0) = 0 kills the correction Q.
-    SOLDERMASK_EPSILONR,  // Mask relative permittivity.  Typical LPI 3.3 - 3.8.
-    SOLDERMASK_TAND,      // Mask loss tangent.  Typical LPI 0.025 - 0.035.
+    SOLDERMASK_PRESENT,    // 1.0 = mask enabled, 0.0 = disabled.  A zero here must leave the
+                           // un-coated Analyse() path bit-identical so every pre-mask regression
+                           // test continues to pass without tolerance widening.
+    SOLDERMASK_THICKNESS,  // Mask layer thickness C, metres.  Zero also produces a bit-identical
+                           // un-coated result because tanh(0) = 0 kills the correction Q.
+    SOLDERMASK_EPSILONR,   // Mask relative permittivity.  Typical LPI 3.3 - 3.8.
+    SOLDERMASK_TAND,       // Mask loss tangent.  Typical LPI 0.025 - 0.035.
     SOLDERMASK_FILLS_GAPS, // CPW / CBCPW only.  1.0 = mask fills the coplanar slots (default),
                            // 0.0 = mask over traces only, slots left air-filled.
 
@@ -111,12 +111,12 @@ enum class TRANSLINE_PARAMETERS : int
 /// Options for specifying synthesis inputs, targets, or strategies
 enum class SYNTHESIZE_OPTS
 {
-    DEFAULT,           // Use the default synthesis options for the calculation
-    FIX_WIDTH,         // Fixes the width of a differential pair
-    FIX_SPACING,       // Fixes the spacing of a differential pair
-    FROM_ZDIFF_ZCOMM   // Read Z_DIFF / Z_COMM as the design target instead of Z0_E / Z0_O.
-                       // Translates to (Z0_E, Z0_O) and runs the DEFAULT 2-D solver.  Only
-                       // honoured by calculators that can jointly optimise both modes.
+    DEFAULT,         // Use the default synthesis options for the calculation
+    FIX_WIDTH,       // Fixes the width of a differential pair
+    FIX_SPACING,     // Fixes the spacing of a differential pair
+    FROM_ZDIFF_ZCOMM // Read Z_DIFF / Z_COMM as the design target instead of Z0_E / Z0_O.
+                     // Translates to (Z0_E, Z0_O) and runs the DEFAULT 2-D solver.  Only
+                     // honoured by calculators that can jointly optimise both modes.
 };
 
 
@@ -133,7 +133,7 @@ enum class TRANSLINE_STATUS
 {
     OK,
     WARNING,
-    TS_ERROR        // ERROR name is colliding with a define on Windows
+    TS_ERROR // ERROR name is colliding with a define on Windows
 };
 
 
@@ -211,10 +211,7 @@ public:
      * override using the Wan-Hoorfar 2000 improved Svacina formula or a CPW-specific
      * empirical form.
      */
-    virtual double GetSoldermaskDeltaQ( double /*aWOverH*/, double /*aCOverH*/ ) const
-    {
-        return 0.0;
-    }
+    virtual double GetSoldermaskDeltaQ( double /*aWOverH*/, double /*aCOverH*/ ) const { return 0.0; }
 
     /**
      * Apply a three-layer (substrate / soldermask / air) correction to an un-coated
@@ -233,11 +230,8 @@ public:
      * parameters are non-physical, or the subclass reports Delta q_mask <= 0.  aF is
      * reserved for a future frequency-dependent mask model and currently unused.
      */
-    std::pair<double, double> ApplySoldermaskCorrection( double aEpsEffUncoated,
-                                                         double aTanDeltaSubstrate,
-                                                         double aEpsRSubstrate,
-                                                         double aWOverH,
-                                                         double aF ) const;
+    std::pair<double, double> ApplySoldermaskCorrection( double aEpsEffUncoated, double aTanDeltaSubstrate,
+                                                         double aEpsRSubstrate, double aWOverH, double aF ) const;
 
     /**
      * Filling factor q_2 for the second dielectric layer of a multilayer microstrip with

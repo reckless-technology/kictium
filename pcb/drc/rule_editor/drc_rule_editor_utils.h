@@ -38,7 +38,8 @@ class DRC_RE_NUMERIC_INPUT_CONSTRAINT_DATA;
 class DRC_RULE_EDITOR_UTILS
 {
 public:
-    using RuleConverter = std::function<std::shared_ptr<DRC_RE_BASE_CONSTRAINT_DATA>( const std::shared_ptr<DRC_RULE>& )>;
+    using RuleConverter =
+            std::function<std::shared_ptr<DRC_RE_BASE_CONSTRAINT_DATA>( const std::shared_ptr<DRC_RULE>& )>;
 
     static void RegisterRuleConverter( RuleConverter aConverter );
 
@@ -46,7 +47,8 @@ public:
 
     static bool IsNumericInputType( const DRC_RULE_EDITOR_CONSTRAINT_NAME& aConstraintType );
 
-    static std::shared_ptr<DRC_RE_NUMERIC_INPUT_CONSTRAINT_DATA> CreateNumericConstraintData( DRC_RULE_EDITOR_CONSTRAINT_NAME aType );
+    static std::shared_ptr<DRC_RE_NUMERIC_INPUT_CONSTRAINT_DATA>
+    CreateNumericConstraintData( DRC_RULE_EDITOR_CONSTRAINT_NAME aType );
 
     /**
      * Create the data object that holds a rule of the given constraint type, taking the
@@ -56,16 +58,15 @@ public:
     CreateConstraintData( DRC_RULE_EDITOR_CONSTRAINT_NAME aType, const DRC_RE_BASE_CONSTRAINT_DATA& aBase );
 
     static std::shared_ptr<DRC_RE_NUMERIC_INPUT_CONSTRAINT_DATA>
-                            CreateNumericConstraintData( DRC_RULE_EDITOR_CONSTRAINT_NAME aType,
-                            const DRC_RE_BASE_CONSTRAINT_DATA& aBase );
+    CreateNumericConstraintData( DRC_RULE_EDITOR_CONSTRAINT_NAME aType, const DRC_RE_BASE_CONSTRAINT_DATA& aBase );
 
     static wxString FormatErrorMessage( int aErrorCount, const wxString& aErrorMessage );
 
     static std::vector<std::shared_ptr<DRC_RE_BASE_CONSTRAINT_DATA>> ParseRules( const wxString& aRules );
 
-    static bool SaveRules( const wxString& aFilename,
+    static bool SaveRules( const wxString&                                                  aFilename,
                            const std::vector<std::shared_ptr<DRC_RE_BASE_CONSTRAINT_DATA>>& aRules,
-                           const BOARD* aBoard );
+                           const BOARD*                                                     aBoard );
 
     /**
      * Translate a rule tree node type into the keyword used by the rules
@@ -133,8 +134,7 @@ public:
      *
      * @return True if the control value is valid; otherwise, false.
      */
-    static bool ValidateComboCtrl( wxComboBox* aComboBox, const wxString& aLabel, int* aErrorCount,
-                                   wxString* aMsg );
+    static bool ValidateComboCtrl( wxComboBox* aComboBox, const wxString& aLabel, int* aErrorCount, wxString* aMsg );
 
     /**
      * Validates the minimum and maximum value controls, ensuring that the minimum value is not greater than the maximum value.
@@ -224,8 +224,8 @@ public:
      * @param aResult The validation result to update.
      * @return True if min <= max; otherwise, false.
      */
-    static bool ValidateMinMax( double aMin, double aMax, const wxString& aMinLabel,
-                                const wxString& aMaxLabel, VALIDATION_RESULT* aResult );
+    static bool ValidateMinMax( double aMin, double aMax, const wxString& aMinLabel, const wxString& aMaxLabel,
+                                VALIDATION_RESULT* aResult );
 
     /**
      * Validates that min <= preferred <= max.
@@ -239,9 +239,9 @@ public:
      * @param aResult The validation result to update.
      * @return True if min <= preferred <= max; otherwise, false.
      */
-    static bool ValidateMinPreferredMax( double aMin, double aPreferred, double aMax,
-                                         const wxString& aMinLabel, const wxString& aPrefLabel,
-                                         const wxString& aMaxLabel, VALIDATION_RESULT* aResult );
+    static bool ValidateMinPreferredMax( double aMin, double aPreferred, double aMax, const wxString& aMinLabel,
+                                         const wxString& aPrefLabel, const wxString& aMaxLabel,
+                                         VALIDATION_RESULT* aResult );
 
     /**
      * Validates that at least one option is selected.
@@ -262,8 +262,7 @@ public:
      * @param aResult The validation result to update.
      * @return True if a selection has been made; otherwise, false.
      */
-    static bool ValidateSelection( int aSelectionIndex, const wxString& aLabel,
-                                   VALIDATION_RESULT* aResult );
+    static bool ValidateSelection( int aSelectionIndex, const wxString& aLabel, VALIDATION_RESULT* aResult );
 
     // ==================== Layer Filtering ====================
 

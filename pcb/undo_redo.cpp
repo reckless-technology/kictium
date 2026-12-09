@@ -98,18 +98,17 @@ using namespace std::placeholders;
  */
 
 
-void PCB_BASE_EDIT_FRAME::saveCopyInUndoList( PICKED_ITEMS_LIST* commandToUndo,
-                                              const PICKED_ITEMS_LIST& aItemsList,
+void PCB_BASE_EDIT_FRAME::saveCopyInUndoList( PICKED_ITEMS_LIST* commandToUndo, const PICKED_ITEMS_LIST& aItemsList,
                                               UNDO_REDO aCommandType )
 {
     int preExisting = (int) commandToUndo->GetCount();
 
     for( unsigned ii = 0; ii < aItemsList.GetCount(); ii++ )
-        commandToUndo->PushItem( aItemsList.GetItemWrapper(ii) );
+        commandToUndo->PushItem( aItemsList.GetItemWrapper( ii ) );
 
     for( unsigned ii = preExisting; ii < commandToUndo->GetCount(); ii++ )
     {
-        EDA_ITEM* item    = commandToUndo->GetPickedItem( ii );
+        EDA_ITEM* item = commandToUndo->GetPickedItem( ii );
         UNDO_REDO command = commandToUndo->GetPickedItemStatus( ii );
 
         if( command == UNDO_REDO::UNSPECIFIED )
@@ -133,12 +132,9 @@ void PCB_BASE_EDIT_FRAME::saveCopyInUndoList( PICKED_ITEMS_LIST* commandToUndo,
 
         case UNDO_REDO::NEWITEM:
         case UNDO_REDO::DELETED:
-        case UNDO_REDO::PAGESETTINGS:
-            break;
+        case UNDO_REDO::PAGESETTINGS: break;
 
-        default:
-            wxFAIL_MSG( wxString::Format( wxT( "Unrecognized undo command: %X" ), command ) );
-            break;
+        default: wxFAIL_MSG( wxString::Format( wxT( "Unrecognized undo command: %X" ), command ) ); break;
         }
     }
 
@@ -169,8 +165,7 @@ void PCB_BASE_EDIT_FRAME::SaveCopyInUndoList( EDA_ITEM* aItem, UNDO_REDO aComman
 }
 
 
-void PCB_BASE_EDIT_FRAME::SaveCopyInUndoList( const PICKED_ITEMS_LIST& aItemsList,
-                                              UNDO_REDO aCommandType )
+void PCB_BASE_EDIT_FRAME::SaveCopyInUndoList( const PICKED_ITEMS_LIST& aItemsList, UNDO_REDO aCommandType )
 {
     PICKED_ITEMS_LIST* commandToUndo = new PICKED_ITEMS_LIST();
     commandToUndo->SetDescription( aItemsList.GetDescription() );
@@ -179,8 +174,7 @@ void PCB_BASE_EDIT_FRAME::SaveCopyInUndoList( const PICKED_ITEMS_LIST& aItemsLis
 }
 
 
-void PCB_BASE_EDIT_FRAME::AppendCopyToUndoList( const PICKED_ITEMS_LIST& aItemsList,
-                                                UNDO_REDO aCommandType )
+void PCB_BASE_EDIT_FRAME::AppendCopyToUndoList( const PICKED_ITEMS_LIST& aItemsList, UNDO_REDO aCommandType )
 {
     PICKED_ITEMS_LIST* commandToUndo = PopCommandFromUndoList();
 
@@ -208,11 +202,9 @@ static bool undoListContainsShapesOrFootprints( const PICKED_ITEMS_LIST* aList )
         case PCB_FOOTPRINT_T:
         case PCB_TEXT_T:
         case PCB_TEXTBOX_T:
-        case PCB_FIELD_T:
-            return true;
+        case PCB_FIELD_T: return true;
 
-        default:
-            break;
+        default: break;
         }
     }
 
@@ -337,17 +329,17 @@ void PCB_BASE_EDIT_FRAME::RestoreCopyFromRedoList( wxCommandEvent& aEvent [[mayb
 
 void PCB_BASE_EDIT_FRAME::PutDataInPreviousState( PICKED_ITEMS_LIST* aList, bool aRehatchShapes )
 {
-    bool not_found = false;
-    bool reBuild_ratsnest = false;
-    bool deep_reBuild_ratsnest = false;  // true later if pointers must be rebuilt
-    bool solder_mask_dirty = false;
-    bool current_show_ratsnest = GetPcbNewSettings()->m_Display.m_ShowGlobalRatsnest;
+    bool               not_found = false;
+    bool               reBuild_ratsnest = false;
+    bool               deep_reBuild_ratsnest = false; // true later if pointers must be rebuilt
+    bool               solder_mask_dirty = false;
+    bool               current_show_ratsnest = GetPcbNewSettings()->m_Display.m_ShowGlobalRatsnest;
     std::vector<BOX2I> dirty_rule_areas;
 
-    KIGFX::PCB_VIEW* view = GetCanvas()->GetView();
+    KIGFX::PCB_VIEW*                   view = GetCanvas()->GetView();
     std::shared_ptr<CONNECTIVITY_DATA> connectivity = GetBoard()->GetConnectivity();
 
-    GetBoard()->IncrementTimeStamp();   // clear caches
+    GetBoard()->IncrementTimeStamp(); // clear caches
 
     // Enum to track the modification type of items. Used to enable bulk BOARD_LISTENER
     // callbacks at the end of the undo / redo operation
@@ -360,85 +352,78 @@ void PCB_BASE_EDIT_FRAME::PutDataInPreviousState( PICKED_ITEMS_LIST* aList, bool
 
     std::unordered_map<EDA_ITEM*, ITEM_CHANGE_TYPE> item_changes;
 
-    auto clear_local_ratsnest_flags =
-            [&]( EDA_ITEM* item )
+    auto clear_local_ratsnest_flags = [&]( EDA_ITEM* item )
+    {
+        switch( item->Type() )
+        {
+        case PCB_TRACE_T:
+        case PCB_ARC_T:
+        case PCB_VIA_T: static_cast<PCB_TRACK*>( item )->SetLocalRatsnestVisible( current_show_ratsnest ); break;
+
+        case PCB_ZONE_T: static_cast<ZONE*>( item )->SetLocalRatsnestVisible( current_show_ratsnest ); break;
+
+        case PCB_FOOTPRINT_T:
+            for( PAD* pad : static_cast<FOOTPRINT*>( item )->Pads() )
+                pad->SetLocalRatsnestVisible( current_show_ratsnest );
+
+            break;
+
+        default: break;
+        }
+    };
+
+    auto update_item_change_state = [&]( EDA_ITEM* item, ITEM_CHANGE_TYPE change_type )
+    {
+        auto item_itr = item_changes.find( item );
+
+        if( item_itr == item_changes.end() )
+        {
+            // First time we've seen this item - tag the current change type
+            item_changes.insert( { item, change_type } );
+            return;
+        }
+
+        // Update the item state based on the current and next change type
+        switch( item_itr->second )
+        {
+        case ITEM_CHANGE_TYPE::ADDED:
+            if( change_type == ITEM_CHANGE_TYPE::DELETED )
             {
-                switch( item->Type() )
-                {
-                case PCB_TRACE_T:
-                case PCB_ARC_T:
-                case PCB_VIA_T:
-                    static_cast<PCB_TRACK*>( item )->SetLocalRatsnestVisible( current_show_ratsnest );
-                    break;
-
-                case PCB_ZONE_T:
-                    static_cast<ZONE*>( item )->SetLocalRatsnestVisible( current_show_ratsnest );
-                    break;
-
-                case PCB_FOOTPRINT_T:
-                    for( PAD* pad : static_cast<FOOTPRINT*>( item )->Pads() )
-                        pad->SetLocalRatsnestVisible( current_show_ratsnest );
-
-                    break;
-
-                default:
-                    break;
-                }
-            };
-
-    auto update_item_change_state =
-            [&]( EDA_ITEM* item, ITEM_CHANGE_TYPE change_type )
+                // The item was previously added, now deleted - as far as bulk callbacks
+                // are concerned, the item has never existed
+                item_changes.erase( item_itr );
+            }
+            else if( change_type == ITEM_CHANGE_TYPE::ADDED )
             {
-                auto item_itr = item_changes.find( item );
+                // Error condition - added an already added item
+                wxASSERT_MSG( false, wxT( "UndoRedo: should not add already added item" ) );
+            }
 
-                if( item_itr == item_changes.end() )
-                {
-                    // First time we've seen this item - tag the current change type
-                    item_changes.insert( { item, change_type } );
-                    return;
-                }
+            // For all other cases, the item remains as ADDED as seen by the bulk callbacks
+            break;
 
-                // Update the item state based on the current and next change type
-                switch( item_itr->second )
-                {
-                case ITEM_CHANGE_TYPE::ADDED:
-                    if( change_type == ITEM_CHANGE_TYPE::DELETED )
-                    {
-                        // The item was previously added, now deleted - as far as bulk callbacks
-                        // are concerned, the item has never existed
-                        item_changes.erase( item_itr );
-                    }
-                    else if( change_type == ITEM_CHANGE_TYPE::ADDED )
-                    {
-                        // Error condition - added an already added item
-                        wxASSERT_MSG( false, wxT( "UndoRedo: should not add already added item" ) );
-                    }
+        case ITEM_CHANGE_TYPE::DELETED:
+            // This is an error condition - item has already been deleted so should not
+            // be operated on further
+            wxASSERT_MSG( false, wxT( "UndoRedo: should not alter already deleted item" ) );
+            break;
 
-                    // For all other cases, the item remains as ADDED as seen by the bulk callbacks
-                    break;
+        case ITEM_CHANGE_TYPE::CHANGED:
+            if( change_type == ITEM_CHANGE_TYPE::DELETED )
+            {
+                item_itr->second = ITEM_CHANGE_TYPE::DELETED;
+            }
+            else if( change_type == ITEM_CHANGE_TYPE::ADDED )
+            {
+                // This is an error condition - item has already been changed so should not
+                // be added
+                wxASSERT_MSG( false, wxT( "UndoRedo: should not add already changed item" ) );
+            }
 
-                case ITEM_CHANGE_TYPE::DELETED:
-                    // This is an error condition - item has already been deleted so should not
-                    // be operated on further
-                    wxASSERT_MSG( false, wxT( "UndoRedo: should not alter already deleted item" ) );
-                    break;
-
-                case ITEM_CHANGE_TYPE::CHANGED:
-                    if( change_type == ITEM_CHANGE_TYPE::DELETED )
-                    {
-                        item_itr->second = ITEM_CHANGE_TYPE::DELETED;
-                    }
-                    else if( change_type == ITEM_CHANGE_TYPE::ADDED )
-                    {
-                        // This is an error condition - item has already been changed so should not
-                        // be added
-                        wxASSERT_MSG( false, wxT( "UndoRedo: should not add already changed item" ) );
-                    }
-
-                    // Otherwise, item remains CHANGED
-                    break;
-                }
-            };
+            // Otherwise, item remains CHANGED
+            break;
+        }
+    };
 
     UNDO_GROUP_STATE groupState( *GetBoard(), *aList );
 
@@ -446,7 +431,7 @@ void PCB_BASE_EDIT_FRAME::PutDataInPreviousState( PICKED_ITEMS_LIST* aList, bool
     // like the same item can be changes and deleted in the same complex command
 
     // Restore changes in reverse order
-    for( int ii = (int) aList->GetCount() - 1; ii >= 0 ; ii-- )
+    for( int ii = (int) aList->GetCount() - 1; ii >= 0; ii-- )
     {
         EDA_ITEM* eda_item = aList->GetPickedItem( (unsigned) ii );
 
@@ -459,10 +444,9 @@ void PCB_BASE_EDIT_FRAME::PutDataInPreviousState( PICKED_ITEMS_LIST* aList, bool
          */
         UNDO_REDO status = aList->GetPickedItemStatus( ii );
 
-        if( status != UNDO_REDO::DELETED
-                && status != UNDO_REDO::DRILLORIGIN     // origin markers never on board
-                && status != UNDO_REDO::GRIDORIGIN      // origin markers never on board
-                && status != UNDO_REDO::PAGESETTINGS )  // nor are page settings proxy items
+        if( status != UNDO_REDO::DELETED && status != UNDO_REDO::DRILLORIGIN // origin markers never on board
+            && status != UNDO_REDO::GRIDORIGIN                               // origin markers never on board
+            && status != UNDO_REDO::PAGESETTINGS )                           // nor are page settings proxy items
         {
             if( !GetBoard()->ResolveItem( eda_item->m_Uuid, true ) )
             {
@@ -481,35 +465,28 @@ void PCB_BASE_EDIT_FRAME::PutDataInPreviousState( PICKED_ITEMS_LIST* aList, bool
         switch( eda_item->Type() )
         {
         case PCB_FOOTPRINT_T:
-            deep_reBuild_ratsnest = true;   // Pointers on pads can be invalid
+            deep_reBuild_ratsnest = true; // Pointers on pads can be invalid
             KI_FALLTHROUGH;
 
         case PCB_ZONE_T:
         case PCB_TRACE_T:
         case PCB_ARC_T:
         case PCB_VIA_T:
-        case PCB_PAD_T:
-            reBuild_ratsnest = true;
-            break;
+        case PCB_PAD_T: reBuild_ratsnest = true; break;
 
         case PCB_NETINFO_T:
             reBuild_ratsnest = true;
             deep_reBuild_ratsnest = true;
             break;
 
-        default:
-            break;
+        default: break;
         }
 
         switch( eda_item->Type() )
         {
-        case PCB_FOOTPRINT_T:
-            solder_mask_dirty = true;
-            break;
+        case PCB_FOOTPRINT_T: solder_mask_dirty = true; break;
 
-        case PCB_VIA_T:
-            solder_mask_dirty = true;
-            break;
+        case PCB_VIA_T: solder_mask_dirty = true; break;
 
         case PCB_ZONE_T:
         case PCB_TRACE_T:
@@ -525,13 +502,12 @@ void PCB_BASE_EDIT_FRAME::PutDataInPreviousState( PICKED_ITEMS_LIST* aList, bool
             break;
         }
 
-        default:
-            break;
+        default: break;
         }
 
         switch( aList->GetPickedItemStatus( ii ) )
         {
-        case UNDO_REDO::CHANGED:    /* Exchange old and new data for each item */
+        case UNDO_REDO::CHANGED: /* Exchange old and new data for each item */
             if( eda_item->IsBOARD_ITEM() )
             {
                 BOARD_ITEM*           item = static_cast<BOARD_ITEM*>( eda_item );
@@ -573,7 +549,7 @@ void PCB_BASE_EDIT_FRAME::PutDataInPreviousState( PICKED_ITEMS_LIST* aList, bool
 
             break;
 
-        case UNDO_REDO::NEWITEM:        /* new items are deleted */
+        case UNDO_REDO::NEWITEM: /* new items are deleted */
             if( eda_item->IsBOARD_ITEM() )
             {
                 BOARD_ITEM* boardItem = static_cast<BOARD_ITEM*>( eda_item );
@@ -601,7 +577,7 @@ void PCB_BASE_EDIT_FRAME::PutDataInPreviousState( PICKED_ITEMS_LIST* aList, bool
 
             break;
 
-        case UNDO_REDO::DELETED:    /* deleted items are put in List, as new items */
+        case UNDO_REDO::DELETED: /* deleted items are put in List, as new items */
             if( eda_item->IsBOARD_ITEM() )
             {
                 BOARD_ITEM* boardItem = static_cast<BOARD_ITEM*>( eda_item );
@@ -633,7 +609,7 @@ void PCB_BASE_EDIT_FRAME::PutDataInPreviousState( PICKED_ITEMS_LIST* aList, bool
             // Warning: DRILLORIGIN and GRIDORIGIN undo/redo command create EDA_ITEMs
             // that cannot be casted to BOARD_ITEMs
             EDA_ITEM* image = aList->GetPickedItemLink( ii );
-            VECTOR2D origin = image->GetPosition();
+            VECTOR2D  origin = image->GetPosition();
             image->SetPosition( eda_item->GetPosition() );
 
             if( aList->GetPickedItemStatus( ii ) == UNDO_REDO::DRILLORIGIN )
@@ -677,8 +653,9 @@ void PCB_BASE_EDIT_FRAME::PutDataInPreviousState( PICKED_ITEMS_LIST* aList, bool
 
     if( IsType( FRAME_PCB_EDITOR ) )
     {
-        if( !dirty_rule_areas.empty() && (   GetPcbNewSettings()->m_Display.m_TrackClearance == SHOW_WITH_VIA_ALWAYS
-                                          || GetPcbNewSettings()->m_Display.m_PadClearance ) )
+        if( !dirty_rule_areas.empty()
+            && ( GetPcbNewSettings()->m_Display.m_TrackClearance == SHOW_WITH_VIA_ALWAYS
+                 || GetPcbNewSettings()->m_Display.m_PadClearance ) )
         {
             view->UpdateCollidingItems( dirty_rule_areas, { PCB_TRACE_T, PCB_ARC_T, PCB_VIA_T, PCB_PAD_T } );
         }
@@ -708,17 +685,11 @@ void PCB_BASE_EDIT_FRAME::PutDataInPreviousState( PICKED_ITEMS_LIST* aList, bool
     {
         switch( changeType )
         {
-        case ITEM_CHANGE_TYPE::ADDED:
-            added_items.push_back( static_cast<BOARD_ITEM*>( item ) );
-            break;
+        case ITEM_CHANGE_TYPE::ADDED: added_items.push_back( static_cast<BOARD_ITEM*>( item ) ); break;
 
-        case ITEM_CHANGE_TYPE::DELETED:
-            deleted_items.push_back( static_cast<BOARD_ITEM*>( item ) );
-            break;
+        case ITEM_CHANGE_TYPE::DELETED: deleted_items.push_back( static_cast<BOARD_ITEM*>( item ) ); break;
 
-        case ITEM_CHANGE_TYPE::CHANGED:
-            changed_items.push_back( static_cast<BOARD_ITEM*>( item ) );
-            break;
+        case ITEM_CHANGE_TYPE::CHANGED: changed_items.push_back( static_cast<BOARD_ITEM*>( item ) ); break;
         }
     }
 
@@ -757,7 +728,7 @@ void PCB_BASE_EDIT_FRAME::ClearUndoORRedoList( UNDO_REDO_LIST whichList, int aIt
             PICKED_ITEMS_LIST* curr_cmd = list.m_CommandsList[0];
             list.m_CommandsList.erase( list.m_CommandsList.begin() );
             ClearListAndDeleteItems( curr_cmd );
-            delete curr_cmd;    // Delete command
+            delete curr_cmd; // Delete command
         }
     }
 }
@@ -768,8 +739,7 @@ void PCB_BASE_EDIT_FRAME::ClearListAndDeleteItems( PICKED_ITEMS_LIST* aList )
     aList->ClearListAndDeleteItems(
             []( EDA_ITEM* item )
             {
-                wxASSERT_MSG( item->HasFlag( UR_TRANSIENT ),
-                              "Item on undo/redo list not owned by undo/redo!" );
+                wxASSERT_MSG( item->HasFlag( UR_TRANSIENT ), "Item on undo/redo list not owned by undo/redo!" );
 
                 delete item;
             } );

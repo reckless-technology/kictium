@@ -222,7 +222,7 @@ LOAD_TASK SOURCE_SHAPE_ITEM::Load( ARCHIVE& aAr )
 
 LOAD_TASK SOURCE_LAYERED_SHAPE_ITEM::Load( ARCHIVE& aAr )
 {
-    co_await         SOURCE_SHAPE_ITEM::Load( aAr );
+    co_await SOURCE_SHAPE_ITEM::Load( aAr );
     Layer = co_await aAr.Object();
 }
 
@@ -241,7 +241,7 @@ LOAD_TASK SOURCE_AREA::Load( ARCHIVE& aAr )
     else if( v >= 8000 )
     {
         Type = aAr.I32();
-        Net = co_await    aAr.Object();
+        Net = co_await aAr.Object();
         Copper = co_await aAr.Object();
 
         if( v > 11000 )
@@ -306,7 +306,7 @@ LOAD_TASK SOURCE_FREE_PAD::Load( ARCHIVE& aAr )
 
     if( v < 10003 )
     {
-        OldPinName = co_await   aAr.Object();
+        OldPinName = co_await aAr.Object();
         OldPinNumber = co_await aAr.Object();
     }
     else
@@ -383,7 +383,7 @@ LOAD_TASK SOURCE_FREE_TEXT::Load( ARCHIVE& aAr )
     Mirrored = aAr.InBool() && aAr.Kind() != DOC_KIND::SCHEMATIC;
     Rotation = aAr.I32();
     TextStyle = co_await aAr.Object();
-    Layer = co_await     aAr.Object();
+    Layer = co_await aAr.Object();
 
     if( ItemFormat( aAr ) > 5999 )
         aAr.InBool();
@@ -411,7 +411,7 @@ LOAD_TASK SOURCE_VALUE_POSITION::Load( ARCHIVE& aAr )
 
 LOAD_TASK SOURCE_TEXT_INSTANCE::Load( ARCHIVE& aAr )
 {
-    co_await        SOURCE_DESIGN_ITEM::Load( aAr );
+    co_await SOURCE_DESIGN_ITEM::Load( aAr );
     Text = co_await aAr.Object();
 }
 
@@ -428,7 +428,7 @@ LOAD_TASK SOURCE_GROUP::Load( ARCHIVE& aAr )
     {
         // A temporary design list serialized in place
         SOURCE_DESIGN_LIST list;
-        co_await           aAr.Embedded( list, "CDesignList" );
+        co_await aAr.Embedded( list, "CDesignList" );
         Members = list.Items;
         co_return;
     }
@@ -451,7 +451,7 @@ LOAD_TASK SOURCE_ORIGIN::Load( ARCHIVE& aAr )
 
     Position = ReadPoint( aAr );
     TextStyle = co_await aAr.Object();
-    Layer = co_await     aAr.Object();
+    Layer = co_await aAr.Object();
 
     if( ItemFormat( aAr ) > 2001 )
     {

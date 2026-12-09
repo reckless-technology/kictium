@@ -48,15 +48,15 @@ struct VARIANT_NAMES
 /// What a caller asks of one ODB++ export
 struct ODB_EXPORT_OPTIONS
 {
-    bool                            m_inch = false;
-    int                             m_precision = 6;
+    bool m_inch = false;
+    int  m_precision = 6;
     /// Unset exports the current variant of the board
-    std::optional<wxString>         m_variant;
-    wxString                        m_mpnField;
-    wxString                        m_productModelName;
-    JOB_EXPORT_PCB_ODB::ORIGIN      m_origin = JOB_EXPORT_PCB_ODB::ORIGIN::ABSOLUTE_COORDS;
-    bool                            m_anonymizeNets = false;
-    bool                            m_boardMetadata = true;
+    std::optional<wxString>    m_variant;
+    wxString                   m_mpnField;
+    wxString                   m_productModelName;
+    JOB_EXPORT_PCB_ODB::ORIGIN m_origin = JOB_EXPORT_PCB_ODB::ORIGIN::ABSOLUTE_COORDS;
+    bool                       m_anonymizeNets = false;
+    bool                       m_boardMetadata = true;
     /// Unset exports every section
     std::optional<FAB::SECTION_SET> m_sections;
     std::vector<ODB_LAYER_OVERRIDE> m_layerOverrides;
@@ -65,27 +65,24 @@ struct ODB_EXPORT_OPTIONS
 struct ODB_FORMAT
 {
     // Internal units to output units for data values
-    double      m_scale = 1.0 / PCB_IU_PER_MM;
+    double m_scale = 1.0 / PCB_IU_PER_MM;
     // Internal units to thousandths of output units for symbols and drills
     // This scale is 1000x m_scale
-    double      m_symbolScale = 1.0 / PL_IU_PER_MM;
-    int         m_sigfig = 6;
-    std::string m_unitsStr = "MM";
-    wxString    m_variantName;
-    wxString    m_productModelName;
-    wxString    m_mpnField;
-    VECTOR2I    m_originOffset{ 0, 0 };
-    bool        m_anonymizeNets = false;
-    bool        m_writeEdaNets = true;
-    bool        m_boardMetadata = true;
+    double                          m_symbolScale = 1.0 / PL_IU_PER_MM;
+    int                             m_sigfig = 6;
+    std::string                     m_unitsStr = "MM";
+    wxString                        m_variantName;
+    wxString                        m_productModelName;
+    wxString                        m_mpnField;
+    VECTOR2I                        m_originOffset{ 0, 0 };
+    bool                            m_anonymizeNets = false;
+    bool                            m_writeEdaNets = true;
+    bool                            m_boardMetadata = true;
     std::optional<FAB::SECTION_SET> m_sections;
     std::vector<ODB_LAYER_OVERRIDE> m_layerOverrides;
-    ODB::VARIANT_NAMES m_variantNames;
+    ODB::VARIANT_NAMES              m_variantNames;
 
-    bool Includes( FAB::SECTION aSection ) const
-    {
-        return !m_sections || m_sections->Contains( aSection );
-    }
+    bool Includes( FAB::SECTION aSection ) const { return !m_sections || m_sections->Contains( aSection ); }
 };
 
 enum class ODB_CONTEXT
@@ -167,7 +164,7 @@ struct DRILL_OPERATION;
 
 namespace ODB
 {
-int IpcViaType( const DRILL_OPERATION& aOperation, bool aTop );
+int  IpcViaType( const DRILL_OPERATION& aOperation, bool aTop );
 bool ViaInPad( const PCB_VIA& aVia );
 
 /// Matrix types a layer override may assign to @a aLayer
@@ -336,12 +333,12 @@ private:
 class ODB_TREE_WRITER
 {
 public:
-    ODB_TREE_WRITER( const wxString& aDir ) : m_currentPath( aDir ) {}
-
-    ODB_TREE_WRITER( const wxString& aPareDir, const wxString& aSubDir )
+    ODB_TREE_WRITER( const wxString& aDir ) :
+            m_currentPath( aDir )
     {
-        CreateEntityDirectory( aPareDir, aSubDir );
     }
+
+    ODB_TREE_WRITER( const wxString& aPareDir, const wxString& aSubDir ) { CreateEntityDirectory( aPareDir, aSubDir ); }
 
     virtual ~ODB_TREE_WRITER() {}
 
@@ -370,7 +367,10 @@ private:
 class ODB_TEXT_WRITER
 {
 public:
-    ODB_TEXT_WRITER( std::ostream& aStream ) : m_ostream( aStream ) {}
+    ODB_TEXT_WRITER( std::ostream& aStream ) :
+            m_ostream( aStream )
+    {
+    }
     virtual ~ODB_TEXT_WRITER() {}
 
     // void WriteEquationLine( const std::string &var, const std::string &value );
@@ -403,10 +403,7 @@ public:
         ARRAY_PROXY& operator=( ARRAY_PROXY const& ) = delete;
     };
 
-    [[nodiscard]] ARRAY_PROXY MakeArrayProxy( const std::string& aStr )
-    {
-        return ARRAY_PROXY( *this, aStr );
-    }
+    [[nodiscard]] ARRAY_PROXY MakeArrayProxy( const std::string& aStr ) { return ARRAY_PROXY( *this, aStr ); }
 
 private:
     void WriteIndent();
@@ -434,7 +431,12 @@ public:
         wxString m_finishSize;
         wxString m_drillSize;
 
-        TOOLS() : m_num( 0 ), m_minTol( 0 ), m_maxTol( 0 ) {}
+        TOOLS() :
+                m_num( 0 ),
+                m_minTol( 0 ),
+                m_maxTol( 0 )
+        {
+        }
     };
 
     ODB_DRILL_TOOLS( const wxString& aUnits, const wxString& aThickness = "0",
@@ -448,7 +450,7 @@ public:
      * @param aType2 is the ODB++ drilling method (STANDARD, LASER, BLIND, ...).
      */
     void AddDrillTool( const ODB_FORMAT& aFormat, const wxString& aType, int aDiameter,
-                        const wxString& aType2 = wxT( "STANDARD" ) );
+                       const wxString& aType2 = wxT( "STANDARD" ) );
 
     void GenerateFile( std::ostream& aStream );
 

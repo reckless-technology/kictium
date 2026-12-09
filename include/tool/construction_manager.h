@@ -141,7 +141,7 @@ private:
 
     // The view handler to update when the snap line changes
     CONSTRUCTION_VIEW_HANDLER& m_viewHandler;
-    SNAP_MANAGER*               m_snapManager;
+    SNAP_MANAGER*              m_snapManager;
 
     void notifyGuideChange();
 };
@@ -179,7 +179,7 @@ public:
         struct DRAWABLE_ENTRY
         {
             KIGFX::CONSTRUCTION_GEOM::DRAWABLE Drawable;
-            int                               LineWidth = 1;
+            int                                LineWidth = 1;
         };
 
         std::vector<DRAWABLE_ENTRY> Constructions;
@@ -203,8 +203,7 @@ public:
      *                      (and it will replace any previous persistent batch).
      *                      If false, the batch is temporary and may be pushed out by other batches.
      */
-    void ProposeConstructionItems( std::unique_ptr<CONSTRUCTION_ITEM_BATCH> aBatch,
-                                   bool                                     aIsPersistent );
+    void ProposeConstructionItems( std::unique_ptr<CONSTRUCTION_ITEM_BATCH> aBatch, bool aIsPersistent );
 
     /**
      * Cancel outstanding proposals for new geometry.
@@ -290,7 +289,7 @@ public:
      */
     void SetUpdateCallback( GFX_UPDATE_CALLBACK aCallback ) { m_updateCallback = aCallback; }
 
-    SNAP_LINE_MANAGER& GetSnapLineManager() { return m_snapLineManager; }
+    SNAP_LINE_MANAGER&       GetSnapLineManager() { return m_snapLineManager; }
     const SNAP_LINE_MANAGER& GetSnapLineManager() const { return m_snapLineManager; }
 
     CONSTRUCTION_MANAGER& GetConstructionManager() { return m_constructionManager; }
@@ -299,10 +298,7 @@ public:
      * Set the reference-only points - these are points that are not snapped to, but can still
      * be used for connection to the snap line.
      */
-    void SetReferenceOnlyPoints( std::vector<VECTOR2I> aPoints )
-    {
-        m_referenceOnlyPoints = std::move( aPoints );
-    }
+    void SetReferenceOnlyPoints( std::vector<VECTOR2I> aPoints ) { m_referenceOnlyPoints = std::move( aPoints ); }
 
     const std::vector<VECTOR2I>& GetReferenceOnlyPoints() const { return m_referenceOnlyPoints; }
 

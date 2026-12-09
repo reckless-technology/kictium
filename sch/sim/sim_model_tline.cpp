@@ -26,7 +26,7 @@ using SIMPARAM = SIM_MODEL::PARAM;
 
 std::string SPICE_GENERATOR_TLINE::ModelLine( const SPICE_ITEM& aItem ) const
 {
-    std::string r="0", l="0", g="0", c="0", len="1";
+    std::string r = "0", l = "0", g = "0", c = "0", len = "1";
 
     switch( m_model.GetType() )
     {
@@ -56,13 +56,10 @@ std::string SPICE_GENERATOR_TLINE::ModelLine( const SPICE_ITEM& aItem ) const
             len = SIM_VALUE::ToSpice( m_model.FindParam( "len" )->value );
         break;
     }
-    default:
-        wxFAIL_MSG( "Unhandled SIM_MODEL type in SIM_MODEL_TLINE" );
-        return "";
+    default: wxFAIL_MSG( "Unhandled SIM_MODEL type in SIM_MODEL_TLINE" ); return "";
     }
 
-    return fmt::format( ".model {} LTRA( r={} l={} g={} c={} len={} )\n",
-                        aItem.modelName, r, l, g, c, len );
+    return fmt::format( ".model {} LTRA( r={} l={} g={} c={} len={} )\n", aItem.modelName, r, l, g, c, len );
 }
 
 
@@ -84,9 +81,7 @@ SIM_MODEL_TLINE::SIM_MODEL_TLINE( TYPE aType ) :
             AddParam( paramInfo );
         break;
 
-    default:
-        wxFAIL_MSG( "Unhandled SIM_MODEL type in SIM_MODEL_TLINE" );
-        break;
+    default: wxFAIL_MSG( "Unhandled SIM_MODEL type in SIM_MODEL_TLINE" ); break;
     }
 }
 
@@ -94,7 +89,7 @@ SIM_MODEL_TLINE::SIM_MODEL_TLINE( TYPE aType ) :
 std::vector<SIMPARAM::INFO> SIM_MODEL_TLINE::makeZ0ParamInfos()
 {
     std::vector<SIMPARAM::INFO> paramInfos;
-    SIMPARAM::INFO paramInfo = {};
+    SIMPARAM::INFO              paramInfo = {};
 
     paramInfo.name = "z0";
     paramInfo.type = SIM_VALUE::TYPE_FLOAT;
@@ -123,7 +118,7 @@ std::vector<SIMPARAM::INFO> SIM_MODEL_TLINE::makeZ0ParamInfos()
 std::vector<SIMPARAM::INFO> SIM_MODEL_TLINE::makeRlgcParamInfos()
 {
     std::vector<SIMPARAM::INFO> paramInfos;
-    SIMPARAM::INFO paramInfo = {};
+    SIMPARAM::INFO              paramInfo = {};
 
     paramInfo.name = "len";
     paramInfo.type = SIM_VALUE::TYPE_FLOAT;

@@ -41,10 +41,8 @@ public:
      * @param aSeverities is a map of error code to severity
      * @param aPinMapSpecialCase is used to special-case the ERCE_PIN_TO_PIN_WARNING
      */
-    PANEL_SETUP_SEVERITIES( wxWindow* aParentWindow,
-                            std::vector<std::reference_wrapper<RC_ITEM>> aItems,
-                            std::map<int, SEVERITY>& aSeverities,
-                            RC_ITEM* aPinMapSpecialCase = nullptr );
+    PANEL_SETUP_SEVERITIES( wxWindow* aParentWindow, std::vector<std::reference_wrapper<RC_ITEM>> aItems,
+                            std::map<int, SEVERITY>& aSeverities, RC_ITEM* aPinMapSpecialCase = nullptr );
 
     void ImportSettingsFrom( std::map<int, SEVERITY>& aSettings );
 
@@ -63,7 +61,7 @@ private:
     /// For ERC settings; a pointer to ERC_ITEM::pinTableConflict
     RC_ITEM* m_pinMapSpecialCase;
 
-    std::map<int, wxRadioButton*[4]> m_buttonMap;   // map from DRC error code to button group
+    std::map<int, wxRadioButton* [4]> m_buttonMap; // map from DRC error code to button group
 
     std::map<int, SEVERITY> m_lastLoaded;
 };

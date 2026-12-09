@@ -46,7 +46,7 @@ public:
      */
     PANEL_SETUP_CONSTRAINTS( wxWindow* aParentWindow, PCB_EDIT_FRAME* aFrame, DRC_RULE_DOCUMENT* aDocument,
                              BOARD_DESIGN_SETTINGS& aSettings );
-    ~PANEL_SETUP_CONSTRAINTS( ) override { };
+    ~PANEL_SETUP_CONSTRAINTS() override {};
 
     /// Copies every value this page edits, which is what the Constraints import group carries
     static void CopySettings( const BOARD_DESIGN_SETTINGS& aFrom, BOARD_DESIGN_SETTINGS& aTo );
@@ -115,30 +115,30 @@ private:
     };
 
 public:
-    UNIT_BINDER             m_minClearance;
-    UNIT_BINDER             m_minConn;
-    UNIT_BINDER             m_trackMinWidth;
-    UNIT_BINDER             m_viaMinAnnulus;
-    UNIT_BINDER             m_viaMinSize;
-    UNIT_BINDER             m_throughHoleMin;
-    UNIT_BINDER             m_uviaMinSize;
-    UNIT_BINDER             m_uviaMinDrill;
-    UNIT_BINDER             m_holeToHoleMin;
-    UNIT_BINDER             m_holeClearance;
-    UNIT_BINDER             m_edgeClearance;
-    UNIT_BINDER             m_silkClearance;
-    UNIT_BINDER             m_minGrooveWidth;
-    UNIT_BINDER             m_minTextHeight;
-    UNIT_BINDER             m_minLineWidth;
-    UNIT_BINDER             m_maxError;
+    UNIT_BINDER m_minClearance;
+    UNIT_BINDER m_minConn;
+    UNIT_BINDER m_trackMinWidth;
+    UNIT_BINDER m_viaMinAnnulus;
+    UNIT_BINDER m_viaMinSize;
+    UNIT_BINDER m_throughHoleMin;
+    UNIT_BINDER m_uviaMinSize;
+    UNIT_BINDER m_uviaMinDrill;
+    UNIT_BINDER m_holeToHoleMin;
+    UNIT_BINDER m_holeClearance;
+    UNIT_BINDER m_edgeClearance;
+    UNIT_BINDER m_silkClearance;
+    UNIT_BINDER m_minGrooveWidth;
+    UNIT_BINDER m_minTextHeight;
+    UNIT_BINDER m_minLineWidth;
+    UNIT_BINDER m_maxError;
 
 private:
-    PCB_EDIT_FRAME*               m_Frame;
-    BOARD_DESIGN_SETTINGS*        m_BrdSettings;
-    DRC_RULE_DOCUMENT*            m_document;
+    PCB_EDIT_FRAME*        m_Frame;
+    BOARD_DESIGN_SETTINGS* m_BrdSettings;
+    DRC_RULE_DOCUMENT*     m_document;
 
     /// The rule page that also holds the spoke count, a spin control rather than a bound field
-    wxString                      m_spokeCountPage;
+    wxString m_spokeCountPage;
 
     /// The spoke count as this page last read it
     int                           m_spokeCountLoaded = 0;

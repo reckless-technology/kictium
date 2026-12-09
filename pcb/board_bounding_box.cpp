@@ -31,7 +31,8 @@ BOARD_BOUNDING_BOX::BOARD_BOUNDING_BOX( BOX2I const& aBoundingBox ) :
 }
 
 BOARD_BOUNDING_BOX::BOARD_BOUNDING_BOX( const BOARD_BOUNDING_BOX& aOther ) :
-        EDA_ITEM( KICAD_T::PCB_BOUNDING_BOX_T ), m_boundingBox( aOther.m_boundingBox )
+        EDA_ITEM( KICAD_T::PCB_BOUNDING_BOX_T ),
+        m_boundingBox( aOther.m_boundingBox )
 {
     SetFlags( SKIP_STRUCT );
 }
@@ -78,8 +79,7 @@ void BOARD_BOUNDING_BOX::ViewGetLayers( int aLayers[], int& aCount ) const
 
 void BOARD_BOUNDING_BOX::Show( int nestLevel, std::ostream& os ) const
 {
-    NestedSpace( nestLevel, os ) << '<' << GetClass().Lower().mb_str() << m_boundingBox->Format()
-                                 << "/>\n";
+    NestedSpace( nestLevel, os ) << '<' << GetClass().Lower().mb_str() << m_boundingBox->Format() << "/>\n";
 }
 
 #endif

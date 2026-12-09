@@ -55,31 +55,27 @@ void PADS_UNIT_CONVERTER::SetBasicUnitsScale( double aScale )
 
 bool PADS_UNIT_CONVERTER::ParseFileHeader( const std::string& aHeader )
 {
-    if( aHeader.find( "BASIC" ) != std::string::npos ||
-        aHeader.find( "basic" ) != std::string::npos )
+    if( aHeader.find( "BASIC" ) != std::string::npos || aHeader.find( "basic" ) != std::string::npos )
     {
         SetBasicUnitsMode( true );
         return true;
     }
 
-    if( aHeader.find( "MILS" ) != std::string::npos ||
-        aHeader.find( "mils" ) != std::string::npos )
+    if( aHeader.find( "MILS" ) != std::string::npos || aHeader.find( "mils" ) != std::string::npos )
     {
         SetBasicUnitsMode( false );
         SetBaseUnits( PADS_UNIT_TYPE::MILS );
         return true;
     }
 
-    if( aHeader.find( "METRIC" ) != std::string::npos ||
-        aHeader.find( "metric" ) != std::string::npos )
+    if( aHeader.find( "METRIC" ) != std::string::npos || aHeader.find( "metric" ) != std::string::npos )
     {
         SetBasicUnitsMode( false );
         SetBaseUnits( PADS_UNIT_TYPE::METRIC );
         return true;
     }
 
-    if( aHeader.find( "INCHES" ) != std::string::npos ||
-        aHeader.find( "inches" ) != std::string::npos )
+    if( aHeader.find( "INCHES" ) != std::string::npos || aHeader.find( "inches" ) != std::string::npos )
     {
         SetBasicUnitsMode( false );
         SetBaseUnits( PADS_UNIT_TYPE::INCHES );
@@ -96,20 +92,19 @@ std::optional<PADS_UNIT_TYPE> PADS_UNIT_CONVERTER::ParseUnitCode( const std::str
         return std::nullopt;
 
     // "D" is the PADS default code and means MILS.
-    if( aUnitCode == "M" || aUnitCode == "m" || aUnitCode == "D" || aUnitCode == "d" ||
-        aUnitCode == "MILS" || aUnitCode == "mils" || aUnitCode == "MIL" || aUnitCode == "mil" )
+    if( aUnitCode == "M" || aUnitCode == "m" || aUnitCode == "D" || aUnitCode == "d" || aUnitCode == "MILS"
+        || aUnitCode == "mils" || aUnitCode == "MIL" || aUnitCode == "mil" )
     {
         return PADS_UNIT_TYPE::MILS;
     }
 
-    if( aUnitCode == "MM" || aUnitCode == "mm" ||
-        aUnitCode == "METRIC" || aUnitCode == "metric" )
+    if( aUnitCode == "MM" || aUnitCode == "mm" || aUnitCode == "METRIC" || aUnitCode == "metric" )
     {
         return PADS_UNIT_TYPE::METRIC;
     }
 
-    if( aUnitCode == "I" || aUnitCode == "i" ||
-        aUnitCode == "INCHES" || aUnitCode == "inches" || aUnitCode == "INCH" || aUnitCode == "inch" )
+    if( aUnitCode == "I" || aUnitCode == "i" || aUnitCode == "INCHES" || aUnitCode == "inches" || aUnitCode == "INCH"
+        || aUnitCode == "inch" )
     {
         return PADS_UNIT_TYPE::INCHES;
     }
@@ -153,23 +148,15 @@ void PADS_UNIT_CONVERTER::updateScaleFactor()
         return;
     }
 
-    PADS_UNIT_TYPE effectiveType = m_unitOverrideStack.empty()
-                                           ? m_unitType
-                                           : m_unitOverrideStack.back();
+    PADS_UNIT_TYPE effectiveType = m_unitOverrideStack.empty() ? m_unitType : m_unitOverrideStack.back();
 
     switch( effectiveType )
     {
-    case PADS_UNIT_TYPE::MILS:
-        m_scaleFactor = MILS_TO_NM;
-        break;
+    case PADS_UNIT_TYPE::MILS: m_scaleFactor = MILS_TO_NM; break;
 
-    case PADS_UNIT_TYPE::METRIC:
-        m_scaleFactor = MM_TO_NM;
-        break;
+    case PADS_UNIT_TYPE::METRIC: m_scaleFactor = MM_TO_NM; break;
 
-    case PADS_UNIT_TYPE::INCHES:
-        m_scaleFactor = INCHES_TO_NM;
-        break;
+    case PADS_UNIT_TYPE::INCHES: m_scaleFactor = INCHES_TO_NM; break;
     }
 }
 

@@ -32,13 +32,13 @@ class SCH_SCREEN;
 class EDA_DRAW_FRAME;
 class TOOL_BASE;
 
-template<class T>
+template <class T>
 class SCH_TOOL_BASE;
 
-#define SKIP_UNDO          0x0001
-#define APPEND_UNDO        0x0002
-#define SKIP_SET_DIRTY     0x0004
-#define SKIP_CONNECTIVITY  0x0008
+#define SKIP_UNDO 0x0001
+#define APPEND_UNDO 0x0002
+#define SKIP_SET_DIRTY 0x0004
+#define SKIP_CONNECTIVITY 0x0008
 // With SKIP_UNDO (implicit headless), transfer ownership of removed items to the commit.
 #define DELETE_REMOVED_ITEMS 0x0010
 
@@ -65,10 +65,10 @@ public:
     void Revert() override;
     void RevertToCheckpoint( int aCheckpoint ) override;
 
-    COMMIT& Stage( EDA_ITEM *aItem, CHANGE_TYPE aChangeType, BASE_SCREEN *aScreen = nullptr,
+    COMMIT& Stage( EDA_ITEM* aItem, CHANGE_TYPE aChangeType, BASE_SCREEN* aScreen = nullptr,
                    RECURSE_MODE aRecurse = RECURSE_MODE::NO_RECURSE ) override;
-    COMMIT& Stage( std::vector<EDA_ITEM*> &container, CHANGE_TYPE aChangeType,
-                   BASE_SCREEN *aScreen = nullptr ) override;
+    COMMIT& Stage( std::vector<EDA_ITEM*>& container, CHANGE_TYPE aChangeType,
+                   BASE_SCREEN* aScreen = nullptr ) override;
 
     EDA_ITEM* ResolveItem( KIID& aID ) override;
 
@@ -81,12 +81,12 @@ protected:
     EDA_ITEM* makeImage( EDA_ITEM* aItem ) const override;
 
 private:
-    void pushLibEdit(  const wxString& aMessage, int aCommitFlags );
-    void pushSchEdit(  const wxString& aMessage, int aCommitFlags );
+    void pushLibEdit( const wxString& aMessage, int aCommitFlags );
+    void pushSchEdit( const wxString& aMessage, int aCommitFlags );
 
     void revertLibEdit();
 
 private:
-    TOOL_MANAGER*  m_toolMgr;
-    bool           m_isLibEditor;
+    TOOL_MANAGER* m_toolMgr;
+    bool          m_isLibEditor;
 };

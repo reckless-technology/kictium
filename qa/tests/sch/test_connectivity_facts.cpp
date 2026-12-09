@@ -71,7 +71,7 @@ BOOST_AUTO_TEST_CASE( InputTextDoesNotReadThePreviousNet )
                                                           [&]( const ITEM_TEXT_FACT& aText )
                                                           {
                                               return aText.id == label->m_Uuid;
-                                          } );
+                                                          } );
                 BOOST_REQUIRE( text != instance.items.end() );
                 BOOST_CHECK_EQUAL( text->name, wxString( "input_" ) );
             }
@@ -118,7 +118,7 @@ BOOST_AUTO_TEST_CASE( NestedLabelFieldsUseTheExplicitPath )
                                                           [&]( const ITEM_TEXT_FACT& aText )
                                                           {
                                               return aText.id == label->m_Uuid;
-                                          } );
+                                                          } );
                 BOOST_REQUIRE( text != instance.items.end() );
                 BOOST_CHECK_EQUAL( text->name, expected );
                 ++checked;

@@ -40,7 +40,10 @@ public:
      * Construct a ray from a segment - the ray will start at the segment's A point and
      * extend infinitely in the direction of the segment, passing through its B point.
      */
-    HALF_LINE( const SEG& aSeg ) : m_seg( aSeg ) {}
+    HALF_LINE( const SEG& aSeg ) :
+            m_seg( aSeg )
+    {
+    }
 
     HALF_LINE( const VECTOR2I& aStart, const VECTOR2I& aOtherContainedPoint ) :
             m_seg( aStart, aOtherContainedPoint )

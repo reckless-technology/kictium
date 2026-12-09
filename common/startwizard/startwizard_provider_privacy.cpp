@@ -31,8 +31,7 @@
 class PANEL_STARTWIZARD_PRIVACY : public PANEL_STARTWIZARD_PRIVACY_BASE
 {
 public:
-    PANEL_STARTWIZARD_PRIVACY( std::shared_ptr<STARTWIZARD_PROVIDER_PRIVACY_MODEL> aModel,
-                               wxWindow* aParent ) :
+    PANEL_STARTWIZARD_PRIVACY( std::shared_ptr<STARTWIZARD_PROVIDER_PRIVACY_MODEL> aModel, wxWindow* aParent ) :
             PANEL_STARTWIZARD_PRIVACY_BASE( aParent ),
             m_model( aModel )
     {
@@ -44,13 +43,13 @@ public:
     bool TransferDataFromWindow() override
     {
         m_model->m_autoUpdateKiCad = m_cbAutoUpdateKiCad->GetValue();
-        m_model->m_autoUpdatePCM   = m_cbAutoUpdatePCM->GetValue();
-        m_model->m_enableApi       = m_cbApi->GetValue();
+        m_model->m_autoUpdatePCM = m_cbAutoUpdatePCM->GetValue();
+        m_model->m_enableApi = m_cbApi->GetValue();
 
 #ifdef KICAD_USE_SENTRY
-        m_model->m_enableSentry    = m_cbDataCollection->GetValue();
+        m_model->m_enableSentry = m_cbDataCollection->GetValue();
 #else
-        m_model->m_enableSentry    = false;
+        m_model->m_enableSentry = false;
 #endif
 
         return true;
@@ -99,10 +98,10 @@ wxPanel* STARTWIZARD_PROVIDER_PRIVACY::GetWizardPanel( wxWindow* aParent, STARTW
 void STARTWIZARD_PROVIDER_PRIVACY::Finish()
 {
     COMMON_SETTINGS* commonSettings = Pgm().GetCommonSettings();
-    KICAD_SETTINGS* settings = Pgm().GetSettingsManager().GetAppSettings<KICAD_SETTINGS>( "kicad" );
+    KICAD_SETTINGS*  settings = Pgm().GetSettingsManager().GetAppSettings<KICAD_SETTINGS>( "kicad" );
 
     settings->m_KiCadUpdateCheck = m_model->m_autoUpdateKiCad;
-    settings->m_PcmUpdateCheck   = m_model->m_autoUpdatePCM;
+    settings->m_PcmUpdateCheck = m_model->m_autoUpdatePCM;
     commonSettings->m_DoNotShowAgain.update_check_prompt = true;
     commonSettings->m_Api.enable_server = m_model->m_enableApi;
 
@@ -116,10 +115,10 @@ void STARTWIZARD_PROVIDER_PRIVACY::Finish()
 void STARTWIZARD_PROVIDER_PRIVACY::ApplyDefaults()
 {
     COMMON_SETTINGS* commonSettings = Pgm().GetCommonSettings();
-    KICAD_SETTINGS* settings = Pgm().GetSettingsManager().GetAppSettings<KICAD_SETTINGS>( "kicad" );
+    KICAD_SETTINGS*  settings = Pgm().GetSettingsManager().GetAppSettings<KICAD_SETTINGS>( "kicad" );
 
     settings->m_KiCadUpdateCheck = true;
-    settings->m_PcmUpdateCheck   = true;
+    settings->m_PcmUpdateCheck = true;
     APP_MONITOR::SENTRY::Instance()->SetSentryOptIn( false );
 
     commonSettings->m_DoNotShowAgain.update_check_prompt = true;

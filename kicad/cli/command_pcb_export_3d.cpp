@@ -62,8 +62,7 @@
 #define REGEX_DELIMITER "(?:[\\s]*x)"
 #define REGEX_UNIT "([m]{2}|(?:in))"
 
-CLI::PCB_EXPORT_3D_COMMAND::PCB_EXPORT_3D_COMMAND( const std::string&        aName,
-                                                   const std::string&        aDescription,
+CLI::PCB_EXPORT_3D_COMMAND::PCB_EXPORT_3D_COMMAND( const std::string& aName, const std::string& aDescription,
                                                    JOB_EXPORT_PCB_3D::FORMAT aFormat ) :
         COMMAND( aName ),
         m_format( aFormat )
@@ -80,9 +79,7 @@ CLI::PCB_EXPORT_3D_COMMAND::PCB_EXPORT_3D_COMMAND( const std::string&        aNa
                                       "(binary glTF), ply, stl" ) ) );
     }
 
-    m_argParser.add_argument( ARG_FORCE, "-f" )
-            .help( UTF8STDSTR( _( "Overwrite output file" ) ) )
-            .flag();
+    m_argParser.add_argument( ARG_FORCE, "-f" ).help( UTF8STDSTR( _( "Overwrite output file" ) ) ).flag();
 
     m_argParser.add_argument( ARG_NO_UNSPECIFIED )
             .help( UTF8STDSTR( _( "Exclude 3D models for components with 'Unspecified' footprint "
@@ -96,8 +93,7 @@ CLI::PCB_EXPORT_3D_COMMAND::PCB_EXPORT_3D_COMMAND( const std::string&        aNa
 
     addVariantsArg();
 
-    if( m_format != JOB_EXPORT_PCB_3D::FORMAT::UNKNOWN
-        && m_format != JOB_EXPORT_PCB_3D::FORMAT::VRML )
+    if( m_format != JOB_EXPORT_PCB_3D::FORMAT::UNKNOWN && m_format != JOB_EXPORT_PCB_3D::FORMAT::VRML )
     {
         m_argParser.add_argument( ARG_GRID_ORIGIN )
                 .help( UTF8STDSTR( _( "Use Grid Origin for output origin" ) ) )
@@ -121,9 +117,7 @@ CLI::PCB_EXPORT_3D_COMMAND::PCB_EXPORT_3D_COMMAND( const std::string&        aNa
                                       "not exported." ) ) )
                 .flag();
 
-        m_argParser.add_argument( ARG_NO_BOARD_BODY )
-                .help( UTF8STDSTR( _( "Exclude board body" ) ) )
-                .flag();
+        m_argParser.add_argument( ARG_NO_BOARD_BODY ).help( UTF8STDSTR( _( "Exclude board body" ) ) ).flag();
 
         m_argParser.add_argument( ARG_NO_COMPONENTS )
                 .help( UTF8STDSTR( _( "Exclude 3D models for components" ) ) )
@@ -131,21 +125,14 @@ CLI::PCB_EXPORT_3D_COMMAND::PCB_EXPORT_3D_COMMAND( const std::string&        aNa
 
         m_argParser.add_argument( ARG_COMPONENT_FILTER )
                 .help( UTF8STDSTR( _( "Only include component 3D models matching this list of "
-                                      "reference designators (comma-separated, wildcards supported)"
-                                      ) ) )
+                                      "reference designators (comma-separated, wildcards supported)" ) ) )
                 .default_value( std::string() );
 
-        m_argParser.add_argument( ARG_INCLUDE_TRACKS )
-                .help( UTF8STDSTR( _( "Export tracks and vias" ) ) )
-                .flag();
+        m_argParser.add_argument( ARG_INCLUDE_TRACKS ).help( UTF8STDSTR( _( "Export tracks and vias" ) ) ).flag();
 
-        m_argParser.add_argument( ARG_INCLUDE_PADS )
-                .help( UTF8STDSTR( _( "Export pads" ) ) )
-                .flag();
+        m_argParser.add_argument( ARG_INCLUDE_PADS ).help( UTF8STDSTR( _( "Export pads" ) ) ).flag();
 
-        m_argParser.add_argument( ARG_INCLUDE_ZONES )
-                .help( UTF8STDSTR( _( "Export zones" ) ) )
-                .flag();
+        m_argParser.add_argument( ARG_INCLUDE_ZONES ).help( UTF8STDSTR( _( "Export zones" ) ) ).flag();
 
         m_argParser.add_argument( ARG_INCLUDE_INNER_COPPER )
                 .help( UTF8STDSTR( _( "Export elements on inner copper layers" ) ) )
@@ -218,10 +205,9 @@ CLI::PCB_EXPORT_3D_COMMAND::PCB_EXPORT_3D_COMMAND( const std::string&        aNa
 int CLI::PCB_EXPORT_3D_COMMAND::doPerform( KIWAY& aKiway )
 {
     std::unique_ptr<JOB_EXPORT_PCB_3D> step( new JOB_EXPORT_PCB_3D() );
-    EXPORTER_STEP_PARAMS& params = step->m_3dparams;
+    EXPORTER_STEP_PARAMS&              params = step->m_3dparams;
 
-    if( m_format != JOB_EXPORT_PCB_3D::FORMAT::UNKNOWN
-        && m_format != JOB_EXPORT_PCB_3D::FORMAT::VRML )
+    if( m_format != JOB_EXPORT_PCB_3D::FORMAT::UNKNOWN && m_format != JOB_EXPORT_PCB_3D::FORMAT::VRML )
     {
         params.m_UseDrillOrigin = m_argParser.get<bool>( ARG_DRILL_ORIGIN );
         params.m_UseGridOrigin = m_argParser.get<bool>( ARG_GRID_ORIGIN );
@@ -240,9 +226,7 @@ int CLI::PCB_EXPORT_3D_COMMAND::doPerform( KIWAY& aKiway )
         params.m_ExtraPadThickness = !m_argParser.get<bool>( ARG_NO_EXTRA_PAD_THICKNESS );
         params.m_BoardOnly = m_argParser.get<bool>( ARG_BOARD_ONLY );
         params.m_NetFilter = From_UTF8( m_argParser.get<std::string>( ARG_NET_FILTER ).c_str() );
-        params.m_ComponentFilter =
-                From_UTF8( m_argParser.get<std::string>( ARG_COMPONENT_FILTER ).c_str() );
-
+        params.m_ComponentFilter = From_UTF8( m_argParser.get<std::string>( ARG_COMPONENT_FILTER ).c_str() );
     }
 
     if( m_format == JOB_EXPORT_PCB_3D::FORMAT::STEP || m_format == JOB_EXPORT_PCB_3D::FORMAT::STEPZ )
@@ -317,12 +301,11 @@ int CLI::PCB_EXPORT_3D_COMMAND::doPerform( KIWAY& aKiway )
 
     wxString userOrigin = From_UTF8( m_argParser.get<std::string>( ARG_USER_ORIGIN ).c_str() );
 
-    LOCALE_IO dummy;    // Switch to "C" locale
+    LOCALE_IO dummy; // Switch to "C" locale
 
     if( !userOrigin.IsEmpty() )
     {
-        std::regex  re_pattern( REGEX_QUANTITY REGEX_DELIMITER REGEX_QUANTITY REGEX_UNIT,
-                                std::regex_constants::icase );
+        std::regex  re_pattern( REGEX_QUANTITY REGEX_DELIMITER REGEX_QUANTITY REGEX_UNIT, std::regex_constants::icase );
         std::smatch sm;
         std::string str( userOrigin.ToUTF8() );
         std::regex_search( str, sm, re_pattern );
@@ -338,8 +321,7 @@ int CLI::PCB_EXPORT_3D_COMMAND::doPerform( KIWAY& aKiway )
 
         if( tunit.size() > 0 ) // unit specified ( default = mm, but can be in, inch or mm )
         {
-            if( ( !sm.str( 1 ).compare( " " ) || !sm.str( 2 ).compare( " " ) )
-                || ( sm.size() != 4 ) )
+            if( ( !sm.str( 1 ).compare( " " ) || !sm.str( 2 ).compare( " " ) ) || ( sm.size() != 4 ) )
             {
                 std::cout << m_argParser;
                 return CLI::EXIT_CODES::ERR_ARGS;
@@ -360,11 +342,9 @@ int CLI::PCB_EXPORT_3D_COMMAND::doPerform( KIWAY& aKiway )
         step->m_hasUserOrigin = true;
     }
 
-    if( m_format != JOB_EXPORT_PCB_3D::FORMAT::UNKNOWN
-        && m_format != JOB_EXPORT_PCB_3D::FORMAT::VRML )
+    if( m_format != JOB_EXPORT_PCB_3D::FORMAT::UNKNOWN && m_format != JOB_EXPORT_PCB_3D::FORMAT::VRML )
     {
-        wxString minDistance =
-                From_UTF8( m_argParser.get<std::string>( ARG_MIN_DISTANCE ).c_str() );
+        wxString minDistance = From_UTF8( m_argParser.get<std::string>( ARG_MIN_DISTANCE ).c_str() );
 
         if( !minDistance.IsEmpty() )
         {

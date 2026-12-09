@@ -62,40 +62,40 @@ SIM_MODEL::DEVICE_INFO SIM_MODEL::DeviceInfo( DEVICE_T aDeviceType )
     //                             | fieldValue  | description              | showInMenu |
     //                             -------------------------------------------------------
     //
-    case DEVICE_T::NONE:      return { "",        "",                             true  };
-    case DEVICE_T::R:         return { "R",       "Resistor",                     true  };
-    case DEVICE_T::C:         return { "C",       "Capacitor",                    true  };
-    case DEVICE_T::L:         return { "L",       "Inductor",                     true  };
-    case DEVICE_T::K:         return { "K",       "Mutual Inductance Statement",  true  };
-    case DEVICE_T::TLINE:     return { "TLINE",   "Transmission Line",            true  };
-    case DEVICE_T::SW:        return { "SW",      "Switch",                       true  };
+    case DEVICE_T::NONE: return { "", "", true };
+    case DEVICE_T::R: return { "R", "Resistor", true };
+    case DEVICE_T::C: return { "C", "Capacitor", true };
+    case DEVICE_T::L: return { "L", "Inductor", true };
+    case DEVICE_T::K: return { "K", "Mutual Inductance Statement", true };
+    case DEVICE_T::TLINE: return { "TLINE", "Transmission Line", true };
+    case DEVICE_T::SW: return { "SW", "Switch", true };
 
-    case DEVICE_T::D:         return { "D",       "Diode",                        true  };
-    case DEVICE_T::NPN:       return { "NPN",     "NPN BJT",                      true  };
-    case DEVICE_T::PNP:       return { "PNP",     "PNP BJT",                      true  };
+    case DEVICE_T::D: return { "D", "Diode", true };
+    case DEVICE_T::NPN: return { "NPN", "NPN BJT", true };
+    case DEVICE_T::PNP: return { "PNP", "PNP BJT", true };
 
-    case DEVICE_T::NJFET:     return { "NJFET",   "N-channel JFET",               true  };
-    case DEVICE_T::PJFET:     return { "PJFET",   "P-channel JFET",               true  };
+    case DEVICE_T::NJFET: return { "NJFET", "N-channel JFET", true };
+    case DEVICE_T::PJFET: return { "PJFET", "P-channel JFET", true };
 
-    case DEVICE_T::NMOS:      return { "NMOS",    "N-channel MOSFET",             true  };
-    case DEVICE_T::PMOS:      return { "PMOS",    "P-channel MOSFET",             true  };
-    case DEVICE_T::NMES:      return { "NMES",    "N-channel MESFET",             true  };
-    case DEVICE_T::PMES:      return { "PMES",    "P-channel MESFET",             true  };
+    case DEVICE_T::NMOS: return { "NMOS", "N-channel MOSFET", true };
+    case DEVICE_T::PMOS: return { "PMOS", "P-channel MOSFET", true };
+    case DEVICE_T::NMES: return { "NMES", "N-channel MESFET", true };
+    case DEVICE_T::PMES: return { "PMES", "P-channel MESFET", true };
 
-    case DEVICE_T::V:         return { "V",       "Voltage Source",               true  };
-    case DEVICE_T::I:         return { "I",       "Current Source",               true  };
-    case DEVICE_T::E:         return { "E",       "Voltage Source",               false };
-    case DEVICE_T::F:         return { "F",       "Current Source",               false };
-    case DEVICE_T::G:         return { "G",       "Current Source",               false };
-    case DEVICE_T::H:         return { "H",       "Voltage Source",               false };
+    case DEVICE_T::V: return { "V", "Voltage Source", true };
+    case DEVICE_T::I: return { "I", "Current Source", true };
+    case DEVICE_T::E: return { "E", "Voltage Source", false };
+    case DEVICE_T::F: return { "F", "Current Source", false };
+    case DEVICE_T::G: return { "G", "Current Source", false };
+    case DEVICE_T::H: return { "H", "Voltage Source", false };
 
-    case DEVICE_T::KIBIS:     return { "IBIS",    "IBIS Model",                   false };
+    case DEVICE_T::KIBIS: return { "IBIS", "IBIS Model", false };
 
-    case DEVICE_T::SUBCKT:    return { "SUBCKT",  "Subcircuit",                   false };
-    case DEVICE_T::XSPICE:    return { "XSPICE",  "XSPICE Code Model",            true  };
-    case DEVICE_T::SPICE:     return { "SPICE",   "Raw SPICE Element",            true  };
+    case DEVICE_T::SUBCKT: return { "SUBCKT", "Subcircuit", false };
+    case DEVICE_T::XSPICE: return { "XSPICE", "XSPICE Code Model", true };
+    case DEVICE_T::SPICE: return { "SPICE", "Raw SPICE Element", true };
 
-    default:    wxFAIL;       return {};
+    default: wxFAIL; return {};
     }
 }
 
@@ -107,139 +107,153 @@ SIM_MODEL::INFO SIM_MODEL::TypeInfo( TYPE aType )
     //                                      | deviceType     |  fieldValue     |  description                   |
     //                                      ---------------------------------------------------------------------
     //
-    case TYPE::NONE:                 return { DEVICE_T::NONE,   "",               ""                            };
+    case TYPE::NONE: return { DEVICE_T::NONE, "", "" };
 
-    case TYPE::R:                    return { DEVICE_T::R,      "",               "Ideal"                       };
-    case TYPE::R_POT:                return { DEVICE_T::R,      "POT",            "Potentiometer"               };
-    case TYPE::R_BEHAVIORAL:         return { DEVICE_T::R,      "=",              "Behavioral"                  };
+    case TYPE::R: return { DEVICE_T::R, "", "Ideal" };
+    case TYPE::R_POT: return { DEVICE_T::R, "POT", "Potentiometer" };
+    case TYPE::R_BEHAVIORAL: return { DEVICE_T::R, "=", "Behavioral" };
 
-    case TYPE::C:                    return { DEVICE_T::C,      "",               "Ideal"                       };
-    case TYPE::C_BEHAVIORAL:         return { DEVICE_T::C,      "=",              "Behavioral"                  };
+    case TYPE::C: return { DEVICE_T::C, "", "Ideal" };
+    case TYPE::C_BEHAVIORAL: return { DEVICE_T::C, "=", "Behavioral" };
 
-    case TYPE::L:                    return { DEVICE_T::L,      "",               "Ideal"                       };
-    case TYPE::L_BEHAVIORAL:         return { DEVICE_T::L,      "=",              "Behavioral"                  };
+    case TYPE::L: return { DEVICE_T::L, "", "Ideal" };
+    case TYPE::L_BEHAVIORAL: return { DEVICE_T::L, "=", "Behavioral" };
 
-    case TYPE::K:                    return { DEVICE_T::K,      "",               "Mutual Inductance Statement" };
+    case TYPE::K: return { DEVICE_T::K, "", "Mutual Inductance Statement" };
 
-    case TYPE::TLINE_Z0:             return { DEVICE_T::TLINE,  "",               "Characteristic impedance"    };
-    case TYPE::TLINE_RLGC:           return { DEVICE_T::TLINE,  "RLGC",           "RLGC"                        };
+    case TYPE::TLINE_Z0: return { DEVICE_T::TLINE, "", "Characteristic impedance" };
+    case TYPE::TLINE_RLGC: return { DEVICE_T::TLINE, "RLGC", "RLGC" };
 
-    case TYPE::SW_V:                 return { DEVICE_T::SW,     "V",              "Voltage-controlled"          };
-    case TYPE::SW_I:                 return { DEVICE_T::SW,     "I",              "Current-controlled"          };
+    case TYPE::SW_V: return { DEVICE_T::SW, "V", "Voltage-controlled" };
+    case TYPE::SW_I: return { DEVICE_T::SW, "I", "Current-controlled" };
 
-    case TYPE::D:                    return { DEVICE_T::D,      "",               ""                            };
+    case TYPE::D: return { DEVICE_T::D, "", "" };
 
-    case TYPE::NPN_VBIC:             return { DEVICE_T::NPN,    "VBIC",           "VBIC"                        };
-    case TYPE::PNP_VBIC:             return { DEVICE_T::PNP,    "VBIC",           "VBIC"                        };
-    case TYPE::NPN_GUMMELPOON:       return { DEVICE_T::NPN,    "GUMMELPOON",     "Gummel-Poon"                 };
-    case TYPE::PNP_GUMMELPOON:       return { DEVICE_T::PNP,    "GUMMELPOON",     "Gummel-Poon"                 };
-  //case TYPE::BJT_MEXTRAM:          return {};
-    case TYPE::NPN_HICUM2:           return { DEVICE_T::NPN,    "HICUML2",        "HICUM level 2"               };
-    case TYPE::PNP_HICUM2:           return { DEVICE_T::PNP,    "HICUML2",        "HICUM level 2"               };
-  //case TYPE::BJT_HICUM_L0:         return {};
+    case TYPE::NPN_VBIC: return { DEVICE_T::NPN, "VBIC", "VBIC" };
+    case TYPE::PNP_VBIC: return { DEVICE_T::PNP, "VBIC", "VBIC" };
+    case TYPE::NPN_GUMMELPOON: return { DEVICE_T::NPN, "GUMMELPOON", "Gummel-Poon" };
+    case TYPE::PNP_GUMMELPOON:
+        return { DEVICE_T::PNP, "GUMMELPOON", "Gummel-Poon" };
+        //case TYPE::BJT_MEXTRAM:          return {};
+    case TYPE::NPN_HICUM2: return { DEVICE_T::NPN, "HICUML2", "HICUM level 2" };
+    case TYPE::PNP_HICUM2:
+        return { DEVICE_T::PNP, "HICUML2", "HICUM level 2" };
+        //case TYPE::BJT_HICUM_L0:         return {};
 
-    case TYPE::NJFET_SHICHMANHODGES: return { DEVICE_T::NJFET,  "SHICHMANHODGES", "Shichman-Hodges"             };
-    case TYPE::PJFET_SHICHMANHODGES: return { DEVICE_T::PJFET,  "SHICHMANHODGES", "Shichman-Hodges"             };
-    case TYPE::NJFET_PARKERSKELLERN: return { DEVICE_T::NJFET,  "PARKERSKELLERN", "Parker-Skellern"             };
-    case TYPE::PJFET_PARKERSKELLERN: return { DEVICE_T::PJFET,  "PARKERSKELLERN", "Parker-Skellern"             };
+    case TYPE::NJFET_SHICHMANHODGES: return { DEVICE_T::NJFET, "SHICHMANHODGES", "Shichman-Hodges" };
+    case TYPE::PJFET_SHICHMANHODGES: return { DEVICE_T::PJFET, "SHICHMANHODGES", "Shichman-Hodges" };
+    case TYPE::NJFET_PARKERSKELLERN: return { DEVICE_T::NJFET, "PARKERSKELLERN", "Parker-Skellern" };
+    case TYPE::PJFET_PARKERSKELLERN: return { DEVICE_T::PJFET, "PARKERSKELLERN", "Parker-Skellern" };
 
-    case TYPE::NMES_STATZ:           return { DEVICE_T::NMES,   "STATZ",          "Statz"                       };
-    case TYPE::PMES_STATZ:           return { DEVICE_T::PMES,   "STATZ",          "Statz"                       };
-    case TYPE::NMES_YTTERDAL:        return { DEVICE_T::NMES,   "YTTERDAL",       "Ytterdal"                    };
-    case TYPE::PMES_YTTERDAL:        return { DEVICE_T::PMES,   "YTTERDAL",       "Ytterdal"                    };
-    case TYPE::NMES_HFET1:           return { DEVICE_T::NMES,   "HFET1",          "HFET1"                       };
-    case TYPE::PMES_HFET1:           return { DEVICE_T::PMES,   "HFET1",          "HFET1"                       };
-    case TYPE::NMES_HFET2:           return { DEVICE_T::NMES,   "HFET2",          "HFET2"                       };
-    case TYPE::PMES_HFET2:           return { DEVICE_T::PMES,   "HFET2",          "HFET2"                       };
+    case TYPE::NMES_STATZ: return { DEVICE_T::NMES, "STATZ", "Statz" };
+    case TYPE::PMES_STATZ: return { DEVICE_T::PMES, "STATZ", "Statz" };
+    case TYPE::NMES_YTTERDAL: return { DEVICE_T::NMES, "YTTERDAL", "Ytterdal" };
+    case TYPE::PMES_YTTERDAL: return { DEVICE_T::PMES, "YTTERDAL", "Ytterdal" };
+    case TYPE::NMES_HFET1: return { DEVICE_T::NMES, "HFET1", "HFET1" };
+    case TYPE::PMES_HFET1: return { DEVICE_T::PMES, "HFET1", "HFET1" };
+    case TYPE::NMES_HFET2: return { DEVICE_T::NMES, "HFET2", "HFET2" };
+    case TYPE::PMES_HFET2: return { DEVICE_T::PMES, "HFET2", "HFET2" };
 
-    case TYPE::NMOS_VDMOS:           return { DEVICE_T::NMOS,   "VDMOS",          "VDMOS"                       };
-    case TYPE::PMOS_VDMOS:           return { DEVICE_T::PMOS,   "VDMOS",          "VDMOS"                       };
-    case TYPE::NMOS_MOS1:            return { DEVICE_T::NMOS,   "MOS1",           "Classical quadratic (MOS1)"  };
-    case TYPE::PMOS_MOS1:            return { DEVICE_T::PMOS,   "MOS1",           "Classical quadratic (MOS1)"  };
-    case TYPE::NMOS_MOS2:            return { DEVICE_T::NMOS,   "MOS2",           "Grove-Frohman (MOS2)"        };
-    case TYPE::PMOS_MOS2:            return { DEVICE_T::PMOS,   "MOS2",           "Grove-Frohman (MOS2)"        };
-    case TYPE::NMOS_MOS3:            return { DEVICE_T::NMOS,   "MOS3",           "MOS3"                        };
-    case TYPE::PMOS_MOS3:            return { DEVICE_T::PMOS,   "MOS3",           "MOS3"                        };
-    case TYPE::NMOS_BSIM1:           return { DEVICE_T::NMOS,   "BSIM1",          "BSIM1"                       };
-    case TYPE::PMOS_BSIM1:           return { DEVICE_T::PMOS,   "BSIM1",          "BSIM1"                       };
-    case TYPE::NMOS_BSIM2:           return { DEVICE_T::NMOS,   "BSIM2",          "BSIM2"                       };
-    case TYPE::PMOS_BSIM2:           return { DEVICE_T::PMOS,   "BSIM2",          "BSIM2"                       };
-    case TYPE::NMOS_MOS6:            return { DEVICE_T::NMOS,   "MOS6",           "MOS6"                        };
-    case TYPE::PMOS_MOS6:            return { DEVICE_T::PMOS,   "MOS6",           "MOS6"                        };
-    case TYPE::NMOS_BSIM3:           return { DEVICE_T::NMOS,   "BSIM3",          "BSIM3"                       };
-    case TYPE::PMOS_BSIM3:           return { DEVICE_T::PMOS,   "BSIM3",          "BSIM3"                       };
-    case TYPE::NMOS_MOS9:            return { DEVICE_T::NMOS,   "MOS9",           "MOS9"                        };
-    case TYPE::PMOS_MOS9:            return { DEVICE_T::PMOS,   "MOS9",           "MOS9"                        };
-    case TYPE::NMOS_B4SOI:           return { DEVICE_T::NMOS,   "B4SOI",          "BSIM4 SOI (B4SOI)"           };
-    case TYPE::PMOS_B4SOI:           return { DEVICE_T::PMOS,   "B4SOI",          "BSIM4 SOI (B4SOI)"           };
-    case TYPE::NMOS_BSIM4:           return { DEVICE_T::NMOS,   "BSIM4",          "BSIM4"                       };
-    case TYPE::PMOS_BSIM4:           return { DEVICE_T::PMOS,   "BSIM4",          "BSIM4"                       };
-  //case TYPE::NMOS_EKV2_6:          return {};
-  //case TYPE::PMOS_EKV2_6:          return {};
-  //case TYPE::NMOS_PSP:             return {};
-  //case TYPE::PMOS_PSP:             return {};
-    case TYPE::NMOS_B3SOIFD:         return { DEVICE_T::NMOS,   "B3SOIFD",        "B3SOIFD (BSIM3 FD-SOI)"      };
-    case TYPE::PMOS_B3SOIFD:         return { DEVICE_T::PMOS,   "B3SOIFD",        "B3SOIFD (BSIM3 FD-SOI)"      };
-    case TYPE::NMOS_B3SOIDD:         return { DEVICE_T::NMOS,   "B3SOIDD",        "B3SOIDD (BSIM3 SOI)"         };
-    case TYPE::PMOS_B3SOIDD:         return { DEVICE_T::PMOS,   "B3SOIDD",        "B3SOIDD (BSIM3 SOI)"         };
-    case TYPE::NMOS_B3SOIPD:         return { DEVICE_T::NMOS,   "B3SOIPD",        "B3SOIPD (BSIM3 PD-SOI)"      };
-    case TYPE::PMOS_B3SOIPD:         return { DEVICE_T::PMOS,   "B3SOIPD",        "B3SOIPD (BSIM3 PD-SOI)"      };
-  //case TYPE::NMOS_STAG:            return {};
-  //case TYPE::PMOS_STAG:            return {};
-    case TYPE::NMOS_HISIM2:          return { DEVICE_T::NMOS,   "HISIM2",         "HiSIM2"                      };
-    case TYPE::PMOS_HISIM2:          return { DEVICE_T::PMOS,   "HISIM2",         "HiSIM2"                      };
-    case TYPE::NMOS_HISIMHV1:        return { DEVICE_T::NMOS,   "HISIMHV1",       "HiSIM_HV1"                   };
-    case TYPE::PMOS_HISIMHV1:        return { DEVICE_T::PMOS,   "HISIMHV1",       "HiSIM_HV1"                   };
-    case TYPE::NMOS_HISIMHV2:        return { DEVICE_T::NMOS,   "HISIMHV2",       "HiSIM_HV2"                   };
-    case TYPE::PMOS_HISIMHV2:        return { DEVICE_T::PMOS,   "HISIMHV2",       "HiSIM_HV2"                   };
+    case TYPE::NMOS_VDMOS: return { DEVICE_T::NMOS, "VDMOS", "VDMOS" };
+    case TYPE::PMOS_VDMOS: return { DEVICE_T::PMOS, "VDMOS", "VDMOS" };
+    case TYPE::NMOS_MOS1: return { DEVICE_T::NMOS, "MOS1", "Classical quadratic (MOS1)" };
+    case TYPE::PMOS_MOS1: return { DEVICE_T::PMOS, "MOS1", "Classical quadratic (MOS1)" };
+    case TYPE::NMOS_MOS2: return { DEVICE_T::NMOS, "MOS2", "Grove-Frohman (MOS2)" };
+    case TYPE::PMOS_MOS2: return { DEVICE_T::PMOS, "MOS2", "Grove-Frohman (MOS2)" };
+    case TYPE::NMOS_MOS3: return { DEVICE_T::NMOS, "MOS3", "MOS3" };
+    case TYPE::PMOS_MOS3: return { DEVICE_T::PMOS, "MOS3", "MOS3" };
+    case TYPE::NMOS_BSIM1: return { DEVICE_T::NMOS, "BSIM1", "BSIM1" };
+    case TYPE::PMOS_BSIM1: return { DEVICE_T::PMOS, "BSIM1", "BSIM1" };
+    case TYPE::NMOS_BSIM2: return { DEVICE_T::NMOS, "BSIM2", "BSIM2" };
+    case TYPE::PMOS_BSIM2: return { DEVICE_T::PMOS, "BSIM2", "BSIM2" };
+    case TYPE::NMOS_MOS6: return { DEVICE_T::NMOS, "MOS6", "MOS6" };
+    case TYPE::PMOS_MOS6: return { DEVICE_T::PMOS, "MOS6", "MOS6" };
+    case TYPE::NMOS_BSIM3: return { DEVICE_T::NMOS, "BSIM3", "BSIM3" };
+    case TYPE::PMOS_BSIM3: return { DEVICE_T::PMOS, "BSIM3", "BSIM3" };
+    case TYPE::NMOS_MOS9: return { DEVICE_T::NMOS, "MOS9", "MOS9" };
+    case TYPE::PMOS_MOS9: return { DEVICE_T::PMOS, "MOS9", "MOS9" };
+    case TYPE::NMOS_B4SOI: return { DEVICE_T::NMOS, "B4SOI", "BSIM4 SOI (B4SOI)" };
+    case TYPE::PMOS_B4SOI: return { DEVICE_T::PMOS, "B4SOI", "BSIM4 SOI (B4SOI)" };
+    case TYPE::NMOS_BSIM4: return { DEVICE_T::NMOS, "BSIM4", "BSIM4" };
+    case TYPE::PMOS_BSIM4:
+        return { DEVICE_T::PMOS, "BSIM4", "BSIM4" };
+        //case TYPE::NMOS_EKV2_6:          return {};
+        //case TYPE::PMOS_EKV2_6:          return {};
+        //case TYPE::NMOS_PSP:             return {};
+        //case TYPE::PMOS_PSP:             return {};
+    case TYPE::NMOS_B3SOIFD: return { DEVICE_T::NMOS, "B3SOIFD", "B3SOIFD (BSIM3 FD-SOI)" };
+    case TYPE::PMOS_B3SOIFD: return { DEVICE_T::PMOS, "B3SOIFD", "B3SOIFD (BSIM3 FD-SOI)" };
+    case TYPE::NMOS_B3SOIDD: return { DEVICE_T::NMOS, "B3SOIDD", "B3SOIDD (BSIM3 SOI)" };
+    case TYPE::PMOS_B3SOIDD: return { DEVICE_T::PMOS, "B3SOIDD", "B3SOIDD (BSIM3 SOI)" };
+    case TYPE::NMOS_B3SOIPD: return { DEVICE_T::NMOS, "B3SOIPD", "B3SOIPD (BSIM3 PD-SOI)" };
+    case TYPE::PMOS_B3SOIPD:
+        return { DEVICE_T::PMOS, "B3SOIPD", "B3SOIPD (BSIM3 PD-SOI)" };
+        //case TYPE::NMOS_STAG:            return {};
+        //case TYPE::PMOS_STAG:            return {};
+    case TYPE::NMOS_HISIM2: return { DEVICE_T::NMOS, "HISIM2", "HiSIM2" };
+    case TYPE::PMOS_HISIM2: return { DEVICE_T::PMOS, "HISIM2", "HiSIM2" };
+    case TYPE::NMOS_HISIMHV1: return { DEVICE_T::NMOS, "HISIMHV1", "HiSIM_HV1" };
+    case TYPE::PMOS_HISIMHV1: return { DEVICE_T::PMOS, "HISIMHV1", "HiSIM_HV1" };
+    case TYPE::NMOS_HISIMHV2: return { DEVICE_T::NMOS, "HISIMHV2", "HiSIM_HV2" };
+    case TYPE::PMOS_HISIMHV2: return { DEVICE_T::PMOS, "HISIMHV2", "HiSIM_HV2" };
 
-    case TYPE::V:                    return { DEVICE_T::V,      "DC",             "DC",                         };
-    case TYPE::V_SIN:                return { DEVICE_T::V,      "SIN",            "Sine"                        };
-    case TYPE::V_PULSE:              return { DEVICE_T::V,      "PULSE",          "Pulse"                       };
-    case TYPE::V_EXP:                return { DEVICE_T::V,      "EXP",            "Exponential"                 };
-    case TYPE::V_AM:                 return { DEVICE_T::V,      "AM",             "Amplitude modulated"         };
-    case TYPE::V_SFFM:               return { DEVICE_T::V,      "SFFM",           "Single-frequency FM"         };
-    case TYPE::V_VCL:                return { DEVICE_T::E,      "",               "Voltage-controlled"          };
-    case TYPE::V_CCL:                return { DEVICE_T::H,      "",               "Current-controlled"          };
-    case TYPE::V_PWL:                return { DEVICE_T::V,      "PWL",            "Piecewise linear"            };
-    case TYPE::V_WHITENOISE:         return { DEVICE_T::V,      "WHITENOISE",     "White noise"                 };
-    case TYPE::V_PINKNOISE:          return { DEVICE_T::V,      "PINKNOISE",      "Pink noise (1/f)"            };
-    case TYPE::V_BURSTNOISE:         return { DEVICE_T::V,      "BURSTNOISE",     "Burst noise"                 };
-    case TYPE::V_RANDUNIFORM:        return { DEVICE_T::V,      "RANDUNIFORM",    "Random uniform"              };
-    case TYPE::V_RANDGAUSSIAN:       return { DEVICE_T::V,      "RANDGAUSSIAN",   "Random Gaussian"             };
-    case TYPE::V_RANDEXP:            return { DEVICE_T::V,      "RANDEXP",        "Random exponential"          };
-    case TYPE::V_RANDPOISSON:        return { DEVICE_T::V,      "RANDPOISSON",    "Random Poisson"              };
-    case TYPE::V_BEHAVIORAL:         return { DEVICE_T::V,      "=",              "Behavioral"                  };
+    case TYPE::V:
+        return {
+            DEVICE_T::V,
+            "DC",
+            "DC",
+        };
+    case TYPE::V_SIN: return { DEVICE_T::V, "SIN", "Sine" };
+    case TYPE::V_PULSE: return { DEVICE_T::V, "PULSE", "Pulse" };
+    case TYPE::V_EXP: return { DEVICE_T::V, "EXP", "Exponential" };
+    case TYPE::V_AM: return { DEVICE_T::V, "AM", "Amplitude modulated" };
+    case TYPE::V_SFFM: return { DEVICE_T::V, "SFFM", "Single-frequency FM" };
+    case TYPE::V_VCL: return { DEVICE_T::E, "", "Voltage-controlled" };
+    case TYPE::V_CCL: return { DEVICE_T::H, "", "Current-controlled" };
+    case TYPE::V_PWL: return { DEVICE_T::V, "PWL", "Piecewise linear" };
+    case TYPE::V_WHITENOISE: return { DEVICE_T::V, "WHITENOISE", "White noise" };
+    case TYPE::V_PINKNOISE: return { DEVICE_T::V, "PINKNOISE", "Pink noise (1/f)" };
+    case TYPE::V_BURSTNOISE: return { DEVICE_T::V, "BURSTNOISE", "Burst noise" };
+    case TYPE::V_RANDUNIFORM: return { DEVICE_T::V, "RANDUNIFORM", "Random uniform" };
+    case TYPE::V_RANDGAUSSIAN: return { DEVICE_T::V, "RANDGAUSSIAN", "Random Gaussian" };
+    case TYPE::V_RANDEXP: return { DEVICE_T::V, "RANDEXP", "Random exponential" };
+    case TYPE::V_RANDPOISSON: return { DEVICE_T::V, "RANDPOISSON", "Random Poisson" };
+    case TYPE::V_BEHAVIORAL: return { DEVICE_T::V, "=", "Behavioral" };
 
-    case TYPE::I:                    return { DEVICE_T::I,      "DC",             "DC",                         };
-    case TYPE::I_SIN:                return { DEVICE_T::I,      "SIN",            "Sine"                        };
-    case TYPE::I_PULSE:              return { DEVICE_T::I,      "PULSE",          "Pulse"                       };
-    case TYPE::I_EXP:                return { DEVICE_T::I,      "EXP",            "Exponential"                 };
-    case TYPE::I_AM:                 return { DEVICE_T::I,      "AM",             "Amplitude modulated"         };
-    case TYPE::I_SFFM:               return { DEVICE_T::I,      "SFFM",           "Single-frequency FM"         };
-    case TYPE::I_VCL:                return { DEVICE_T::G,      "",               "Voltage-controlled"          };
-    case TYPE::I_CCL:                return { DEVICE_T::F,      "",               "Current-controlled"          };
-    case TYPE::I_PWL:                return { DEVICE_T::I,      "PWL",            "Piecewise linear"            };
-    case TYPE::I_WHITENOISE:         return { DEVICE_T::I,      "WHITENOISE",     "White noise"                 };
-    case TYPE::I_PINKNOISE:          return { DEVICE_T::I,      "PINKNOISE",      "Pink noise (1/f)"            };
-    case TYPE::I_BURSTNOISE:         return { DEVICE_T::I,      "BURSTNOISE",     "Burst noise"                 };
-    case TYPE::I_RANDUNIFORM:        return { DEVICE_T::I,      "RANDUNIFORM",    "Random uniform"              };
-    case TYPE::I_RANDGAUSSIAN:       return { DEVICE_T::I,      "RANDGAUSSIAN",   "Random Gaussian"             };
-    case TYPE::I_RANDEXP:            return { DEVICE_T::I,      "RANDEXP",        "Random exponential"          };
-    case TYPE::I_RANDPOISSON:        return { DEVICE_T::I,      "RANDPOISSON",    "Random Poisson"              };
-    case TYPE::I_BEHAVIORAL:         return { DEVICE_T::I,      "=",              "Behavioral"                  };
+    case TYPE::I:
+        return {
+            DEVICE_T::I,
+            "DC",
+            "DC",
+        };
+    case TYPE::I_SIN: return { DEVICE_T::I, "SIN", "Sine" };
+    case TYPE::I_PULSE: return { DEVICE_T::I, "PULSE", "Pulse" };
+    case TYPE::I_EXP: return { DEVICE_T::I, "EXP", "Exponential" };
+    case TYPE::I_AM: return { DEVICE_T::I, "AM", "Amplitude modulated" };
+    case TYPE::I_SFFM: return { DEVICE_T::I, "SFFM", "Single-frequency FM" };
+    case TYPE::I_VCL: return { DEVICE_T::G, "", "Voltage-controlled" };
+    case TYPE::I_CCL: return { DEVICE_T::F, "", "Current-controlled" };
+    case TYPE::I_PWL: return { DEVICE_T::I, "PWL", "Piecewise linear" };
+    case TYPE::I_WHITENOISE: return { DEVICE_T::I, "WHITENOISE", "White noise" };
+    case TYPE::I_PINKNOISE: return { DEVICE_T::I, "PINKNOISE", "Pink noise (1/f)" };
+    case TYPE::I_BURSTNOISE: return { DEVICE_T::I, "BURSTNOISE", "Burst noise" };
+    case TYPE::I_RANDUNIFORM: return { DEVICE_T::I, "RANDUNIFORM", "Random uniform" };
+    case TYPE::I_RANDGAUSSIAN: return { DEVICE_T::I, "RANDGAUSSIAN", "Random Gaussian" };
+    case TYPE::I_RANDEXP: return { DEVICE_T::I, "RANDEXP", "Random exponential" };
+    case TYPE::I_RANDPOISSON: return { DEVICE_T::I, "RANDPOISSON", "Random Poisson" };
+    case TYPE::I_BEHAVIORAL: return { DEVICE_T::I, "=", "Behavioral" };
 
-    case TYPE::SUBCKT:               return { DEVICE_T::SUBCKT, "",               "Subcircuit"                  };
-    case TYPE::XSPICE:               return { DEVICE_T::XSPICE, "",               ""                            };
+    case TYPE::SUBCKT: return { DEVICE_T::SUBCKT, "", "Subcircuit" };
+    case TYPE::XSPICE: return { DEVICE_T::XSPICE, "", "" };
 
-    case TYPE::KIBIS_DEVICE:         return { DEVICE_T::KIBIS,  "DEVICE",         "Device"                      };
-    case TYPE::KIBIS_DRIVER_DC:      return { DEVICE_T::KIBIS,  "DCDRIVER",       "DC driver"                   };
-    case TYPE::KIBIS_DRIVER_RECT:    return { DEVICE_T::KIBIS,  "RECTDRIVER",     "Rectangular wave driver"     };
-    case TYPE::KIBIS_DRIVER_PRBS:    return { DEVICE_T::KIBIS,  "PRBSDRIVER",     "PRBS driver"                 };
+    case TYPE::KIBIS_DEVICE: return { DEVICE_T::KIBIS, "DEVICE", "Device" };
+    case TYPE::KIBIS_DRIVER_DC: return { DEVICE_T::KIBIS, "DCDRIVER", "DC driver" };
+    case TYPE::KIBIS_DRIVER_RECT: return { DEVICE_T::KIBIS, "RECTDRIVER", "Rectangular wave driver" };
+    case TYPE::KIBIS_DRIVER_PRBS: return { DEVICE_T::KIBIS, "PRBSDRIVER", "PRBS driver" };
 
-    case TYPE::RAWSPICE:             return { DEVICE_T::SPICE,  "",               ""                            };
+    case TYPE::RAWSPICE: return { DEVICE_T::SPICE, "", "" };
 
-    default:       wxFAIL;           return {};
+    default: wxFAIL; return {};
     }
 }
 
@@ -250,137 +264,139 @@ SIM_MODEL::SPICE_INFO SIM_MODEL::SpiceInfo( TYPE aType )
     {
         //                              | itemType | modelType | fnName    | level |isDefaultLvl|hasExpr|version|
         //                              -------------------------------------------------------------------------
-    case TYPE::R:                    return { "R",  ""                                                           };
-    case TYPE::R_POT:                return { "A",  ""                                                           };
-    case TYPE::R_BEHAVIORAL:         return { "R",  "",            "",        "0",    false,     true            };
+    case TYPE::R: return { "R", "" };
+    case TYPE::R_POT: return { "A", "" };
+    case TYPE::R_BEHAVIORAL: return { "R", "", "", "0", false, true };
 
-    case TYPE::C:                    return { "C",  ""                                                           };
-    case TYPE::C_BEHAVIORAL:         return { "C",  "",            "",        "0",    false,     true            };
+    case TYPE::C: return { "C", "" };
+    case TYPE::C_BEHAVIORAL: return { "C", "", "", "0", false, true };
 
-    case TYPE::L:                    return { "L",  ""                                                           };
-    case TYPE::L_BEHAVIORAL:         return { "L",  "",            "",        "0",    false,     true            };
+    case TYPE::L: return { "L", "" };
+    case TYPE::L_BEHAVIORAL: return { "L", "", "", "0", false, true };
 
-    case TYPE::K:                    return { "K",  ""                                                           };
+    case TYPE::K: return { "K", "" };
 
     //case TYPE::TLINE_Z0:           return { "T"  };
-    case TYPE::TLINE_Z0:             return { "O",  "LTRA"                                                       };
-    case TYPE::TLINE_RLGC:           return { "O",  "LTRA"                                                       };
+    case TYPE::TLINE_Z0: return { "O", "LTRA" };
+    case TYPE::TLINE_RLGC: return { "O", "LTRA" };
 
-    case TYPE::SW_V:                 return { "S",  "SW"                                                         };
-    case TYPE::SW_I:                 return { "W",  "CSW"                                                        };
+    case TYPE::SW_V: return { "S", "SW" };
+    case TYPE::SW_I: return { "W", "CSW" };
 
-    case TYPE::D:                    return { "D",  "D"                                                          };
+    case TYPE::D: return { "D", "D" };
 
-    case TYPE::NPN_VBIC:             return { "Q",  "NPN",         "",        "4"                                };
-    case TYPE::PNP_VBIC:             return { "Q",  "PNP",         "",        "4"                                };
-    case TYPE::NPN_GUMMELPOON:       return { "Q",  "NPN",         "",        "1",    true                       };
-    case TYPE::PNP_GUMMELPOON:       return { "Q",  "PNP",         "",        "1",    true                       };
-    case TYPE::NPN_HICUM2:           return { "Q",  "NPN",         "",        "8"                                };
-    case TYPE::PNP_HICUM2:           return { "Q",  "PNP",         "",        "8"                                };
+    case TYPE::NPN_VBIC: return { "Q", "NPN", "", "4" };
+    case TYPE::PNP_VBIC: return { "Q", "PNP", "", "4" };
+    case TYPE::NPN_GUMMELPOON: return { "Q", "NPN", "", "1", true };
+    case TYPE::PNP_GUMMELPOON: return { "Q", "PNP", "", "1", true };
+    case TYPE::NPN_HICUM2: return { "Q", "NPN", "", "8" };
+    case TYPE::PNP_HICUM2: return { "Q", "PNP", "", "8" };
 
-    case TYPE::NJFET_SHICHMANHODGES: return { "J",  "NJF",         "",        "1",    true                       };
-    case TYPE::PJFET_SHICHMANHODGES: return { "J",  "PJF",         "",        "1",    true                       };
-    case TYPE::NJFET_PARKERSKELLERN: return { "J",  "NJF",         "",        "2"                                };
-    case TYPE::PJFET_PARKERSKELLERN: return { "J",  "PJF",         "",        "2"                                };
+    case TYPE::NJFET_SHICHMANHODGES: return { "J", "NJF", "", "1", true };
+    case TYPE::PJFET_SHICHMANHODGES: return { "J", "PJF", "", "1", true };
+    case TYPE::NJFET_PARKERSKELLERN: return { "J", "NJF", "", "2" };
+    case TYPE::PJFET_PARKERSKELLERN: return { "J", "PJF", "", "2" };
 
-    case TYPE::NMES_STATZ:           return { "Z",  "NMF",         "",        "1",    true                       };
-    case TYPE::PMES_STATZ:           return { "Z",  "PMF",         "",        "1",    true                       };
-    case TYPE::NMES_YTTERDAL:        return { "Z",  "NMF",         "",        "2"                                };
-    case TYPE::PMES_YTTERDAL:        return { "Z",  "PMF",         "",        "2"                                };
-    case TYPE::NMES_HFET1:           return { "Z",  "NMF",         "",        "5"                                };
-    case TYPE::PMES_HFET1:           return { "Z",  "PMF",         "",        "5"                                };
-    case TYPE::NMES_HFET2:           return { "Z",  "NMF",         "",        "6"                                };
-    case TYPE::PMES_HFET2:           return { "Z",  "PMF",         "",        "6"                                };
+    case TYPE::NMES_STATZ: return { "Z", "NMF", "", "1", true };
+    case TYPE::PMES_STATZ: return { "Z", "PMF", "", "1", true };
+    case TYPE::NMES_YTTERDAL: return { "Z", "NMF", "", "2" };
+    case TYPE::PMES_YTTERDAL: return { "Z", "PMF", "", "2" };
+    case TYPE::NMES_HFET1: return { "Z", "NMF", "", "5" };
+    case TYPE::PMES_HFET1: return { "Z", "PMF", "", "5" };
+    case TYPE::NMES_HFET2: return { "Z", "NMF", "", "6" };
+    case TYPE::PMES_HFET2: return { "Z", "PMF", "", "6" };
 
-    case TYPE::NMOS_VDMOS:           return { "M",  "VDMOS NCHAN"                                                };
-    case TYPE::PMOS_VDMOS:           return { "M",  "VDMOS PCHAN"                                                };
-    case TYPE::NMOS_MOS1:            return { "M",  "NMOS",        "",        "1",    true                       };
-    case TYPE::PMOS_MOS1:            return { "M",  "PMOS",        "",        "1",    true                       };
-    case TYPE::NMOS_MOS2:            return { "M",  "NMOS",        "",        "2"                                };
-    case TYPE::PMOS_MOS2:            return { "M",  "PMOS",        "",        "2"                                };
-    case TYPE::NMOS_MOS3:            return { "M",  "NMOS",        "",        "3"                                };
-    case TYPE::PMOS_MOS3:            return { "M",  "PMOS",        "",        "3"                                };
-    case TYPE::NMOS_BSIM1:           return { "M",  "NMOS",        "",        "4"                                };
-    case TYPE::PMOS_BSIM1:           return { "M",  "PMOS",        "",        "4"                                };
-    case TYPE::NMOS_BSIM2:           return { "M",  "NMOS",        "",        "5"                                };
-    case TYPE::PMOS_BSIM2:           return { "M",  "PMOS",        "",        "5"                                };
-    case TYPE::NMOS_MOS6:            return { "M",  "NMOS",        "",        "6"                                };
-    case TYPE::PMOS_MOS6:            return { "M",  "PMOS",        "",        "6"                                };
-    case TYPE::NMOS_BSIM3:           return { "M",  "NMOS",        "",        "8"                                };
-    case TYPE::PMOS_BSIM3:           return { "M",  "PMOS",        "",        "8"                                };
-    case TYPE::NMOS_MOS9:            return { "M",  "NMOS",        "",        "9"                                };
-    case TYPE::PMOS_MOS9:            return { "M",  "PMOS",        "",        "9"                                };
-    case TYPE::NMOS_B4SOI:           return { "M",  "NMOS",        "",        "10"                               };
-    case TYPE::PMOS_B4SOI:           return { "M",  "PMOS",        "",        "10"                               };
-    case TYPE::NMOS_BSIM4:           return { "M",  "NMOS",        "",        "14"                               };
-    case TYPE::PMOS_BSIM4:           return { "M",  "PMOS",        "",        "14"                               };
-  //case TYPE::NMOS_EKV2_6:          return {};
-  //case TYPE::PMOS_EKV2_6:          return {};
-  //case TYPE::NMOS_PSP:             return {};
-  //case TYPE::PMOS_PSP:             return {};
-    case TYPE::NMOS_B3SOIFD:         return { "M",  "NMOS",        "",        "55"                               };
-    case TYPE::PMOS_B3SOIFD:         return { "M",  "PMOS",        "",        "55"                               };
-    case TYPE::NMOS_B3SOIDD:         return { "M",  "NMOS",        "",        "56"                               };
-    case TYPE::PMOS_B3SOIDD:         return { "M",  "PMOS",        "",        "56"                               };
-    case TYPE::NMOS_B3SOIPD:         return { "M",  "NMOS",        "",        "57"                               };
-    case TYPE::PMOS_B3SOIPD:         return { "M",  "PMOS",        "",        "57"                               };
-  //case TYPE::NMOS_STAG:            return {};
-  //case TYPE::PMOS_STAG:            return {};
-    case TYPE::NMOS_HISIM2:          return { "M",  "NMOS",        "",        "68"                               };
-    case TYPE::PMOS_HISIM2:          return { "M",  "PMOS",        "",        "68"                               };
-    case TYPE::NMOS_HISIMHV1:        return { "M",  "NMOS",        "",        "73",   false,     false,  "1.2.4" };
-    case TYPE::PMOS_HISIMHV1:        return { "M",  "PMOS",        "",        "73",   false,     false,  "1.2.4" };
-    case TYPE::NMOS_HISIMHV2:        return { "M",  "NMOS",        "",        "73",   false,     false,  "2.2.0" };
-    case TYPE::PMOS_HISIMHV2:        return { "M",  "PMOS",        "",        "73",   false,     false,  "2.2.0" };
+    case TYPE::NMOS_VDMOS: return { "M", "VDMOS NCHAN" };
+    case TYPE::PMOS_VDMOS: return { "M", "VDMOS PCHAN" };
+    case TYPE::NMOS_MOS1: return { "M", "NMOS", "", "1", true };
+    case TYPE::PMOS_MOS1: return { "M", "PMOS", "", "1", true };
+    case TYPE::NMOS_MOS2: return { "M", "NMOS", "", "2" };
+    case TYPE::PMOS_MOS2: return { "M", "PMOS", "", "2" };
+    case TYPE::NMOS_MOS3: return { "M", "NMOS", "", "3" };
+    case TYPE::PMOS_MOS3: return { "M", "PMOS", "", "3" };
+    case TYPE::NMOS_BSIM1: return { "M", "NMOS", "", "4" };
+    case TYPE::PMOS_BSIM1: return { "M", "PMOS", "", "4" };
+    case TYPE::NMOS_BSIM2: return { "M", "NMOS", "", "5" };
+    case TYPE::PMOS_BSIM2: return { "M", "PMOS", "", "5" };
+    case TYPE::NMOS_MOS6: return { "M", "NMOS", "", "6" };
+    case TYPE::PMOS_MOS6: return { "M", "PMOS", "", "6" };
+    case TYPE::NMOS_BSIM3: return { "M", "NMOS", "", "8" };
+    case TYPE::PMOS_BSIM3: return { "M", "PMOS", "", "8" };
+    case TYPE::NMOS_MOS9: return { "M", "NMOS", "", "9" };
+    case TYPE::PMOS_MOS9: return { "M", "PMOS", "", "9" };
+    case TYPE::NMOS_B4SOI: return { "M", "NMOS", "", "10" };
+    case TYPE::PMOS_B4SOI: return { "M", "PMOS", "", "10" };
+    case TYPE::NMOS_BSIM4: return { "M", "NMOS", "", "14" };
+    case TYPE::PMOS_BSIM4:
+        return { "M", "PMOS", "", "14" };
+        //case TYPE::NMOS_EKV2_6:          return {};
+        //case TYPE::PMOS_EKV2_6:          return {};
+        //case TYPE::NMOS_PSP:             return {};
+        //case TYPE::PMOS_PSP:             return {};
+    case TYPE::NMOS_B3SOIFD: return { "M", "NMOS", "", "55" };
+    case TYPE::PMOS_B3SOIFD: return { "M", "PMOS", "", "55" };
+    case TYPE::NMOS_B3SOIDD: return { "M", "NMOS", "", "56" };
+    case TYPE::PMOS_B3SOIDD: return { "M", "PMOS", "", "56" };
+    case TYPE::NMOS_B3SOIPD: return { "M", "NMOS", "", "57" };
+    case TYPE::PMOS_B3SOIPD:
+        return { "M", "PMOS", "", "57" };
+        //case TYPE::NMOS_STAG:            return {};
+        //case TYPE::PMOS_STAG:            return {};
+    case TYPE::NMOS_HISIM2: return { "M", "NMOS", "", "68" };
+    case TYPE::PMOS_HISIM2: return { "M", "PMOS", "", "68" };
+    case TYPE::NMOS_HISIMHV1: return { "M", "NMOS", "", "73", false, false, "1.2.4" };
+    case TYPE::PMOS_HISIMHV1: return { "M", "PMOS", "", "73", false, false, "1.2.4" };
+    case TYPE::NMOS_HISIMHV2: return { "M", "NMOS", "", "73", false, false, "2.2.0" };
+    case TYPE::PMOS_HISIMHV2: return { "M", "PMOS", "", "73", false, false, "2.2.0" };
 
-    case TYPE::V:                    return { "V",  "",            "DC"                                          };
-    case TYPE::V_SIN:                return { "V",  "",            "SIN"                                         };
-    case TYPE::V_PULSE:              return { "V",  "",            "PULSE"                                       };
-    case TYPE::V_EXP:                return { "V",  "",            "EXP"                                         };
-    case TYPE::V_AM:                 return { "V",  "",            "AM"                                          };
-    case TYPE::V_SFFM:               return { "V",  "",            "SFFM"                                        };
-    case TYPE::V_VCL:                return { "E",  "",            ""                                            };
-    case TYPE::V_CCL:                return { "H",  "",            ""                                            };
-    case TYPE::V_PWL:                return { "V",  "",            "PWL"                                         };
-    case TYPE::V_WHITENOISE:         return { "V",  "",            "TRNOISE"                                     };
-    case TYPE::V_PINKNOISE:          return { "V",  "",            "TRNOISE"                                     };
-    case TYPE::V_BURSTNOISE:         return { "V",  "",            "TRNOISE"                                     };
-    case TYPE::V_RANDUNIFORM:        return { "V",  "",            "TRRANDOM"                                    };
-    case TYPE::V_RANDGAUSSIAN:       return { "V",  "",            "TRRANDOM"                                    };
-    case TYPE::V_RANDEXP:            return { "V",  "",            "TRRANDOM"                                    };
-    case TYPE::V_RANDPOISSON:        return { "V",  "",            "TRRANDOM"                                    };
-    case TYPE::V_BEHAVIORAL:         return { "B"                                                                };
+    case TYPE::V: return { "V", "", "DC" };
+    case TYPE::V_SIN: return { "V", "", "SIN" };
+    case TYPE::V_PULSE: return { "V", "", "PULSE" };
+    case TYPE::V_EXP: return { "V", "", "EXP" };
+    case TYPE::V_AM: return { "V", "", "AM" };
+    case TYPE::V_SFFM: return { "V", "", "SFFM" };
+    case TYPE::V_VCL: return { "E", "", "" };
+    case TYPE::V_CCL: return { "H", "", "" };
+    case TYPE::V_PWL: return { "V", "", "PWL" };
+    case TYPE::V_WHITENOISE: return { "V", "", "TRNOISE" };
+    case TYPE::V_PINKNOISE: return { "V", "", "TRNOISE" };
+    case TYPE::V_BURSTNOISE: return { "V", "", "TRNOISE" };
+    case TYPE::V_RANDUNIFORM: return { "V", "", "TRRANDOM" };
+    case TYPE::V_RANDGAUSSIAN: return { "V", "", "TRRANDOM" };
+    case TYPE::V_RANDEXP: return { "V", "", "TRRANDOM" };
+    case TYPE::V_RANDPOISSON: return { "V", "", "TRRANDOM" };
+    case TYPE::V_BEHAVIORAL: return { "B" };
 
-    case TYPE::I:                    return { "I",  "",            "DC"                                          };
-    case TYPE::I_PULSE:              return { "I",  "",            "PULSE"                                       };
-    case TYPE::I_SIN:                return { "I",  "",            "SIN"                                         };
-    case TYPE::I_EXP:                return { "I",  "",            "EXP"                                         };
-    case TYPE::I_AM:                 return { "I",  "",            "AM"                                          };
-    case TYPE::I_SFFM:               return { "I",  "",            "SFFM"                                        };
-    case TYPE::I_VCL:                return { "G",  "",            ""                                            };
-    case TYPE::I_CCL:                return { "F",  "",            ""                                            };
-    case TYPE::I_PWL:                return { "I",  "",            "PWL"                                         };
-    case TYPE::I_WHITENOISE:         return { "I",  "",            "TRNOISE"                                     };
-    case TYPE::I_PINKNOISE:          return { "I",  "",            "TRNOISE"                                     };
-    case TYPE::I_BURSTNOISE:         return { "I",  "",            "TRNOISE"                                     };
-    case TYPE::I_RANDUNIFORM:        return { "I",  "",            "TRRANDOM"                                    };
-    case TYPE::I_RANDGAUSSIAN:       return { "I",  "",            "TRRANDOM"                                    };
-    case TYPE::I_RANDEXP:            return { "I",  "",            "TRRANDOM"                                    };
-    case TYPE::I_RANDPOISSON:        return { "I",  "",            "TRRANDOM"                                    };
-    case TYPE::I_BEHAVIORAL:         return { "B"                                                                };
+    case TYPE::I: return { "I", "", "DC" };
+    case TYPE::I_PULSE: return { "I", "", "PULSE" };
+    case TYPE::I_SIN: return { "I", "", "SIN" };
+    case TYPE::I_EXP: return { "I", "", "EXP" };
+    case TYPE::I_AM: return { "I", "", "AM" };
+    case TYPE::I_SFFM: return { "I", "", "SFFM" };
+    case TYPE::I_VCL: return { "G", "", "" };
+    case TYPE::I_CCL: return { "F", "", "" };
+    case TYPE::I_PWL: return { "I", "", "PWL" };
+    case TYPE::I_WHITENOISE: return { "I", "", "TRNOISE" };
+    case TYPE::I_PINKNOISE: return { "I", "", "TRNOISE" };
+    case TYPE::I_BURSTNOISE: return { "I", "", "TRNOISE" };
+    case TYPE::I_RANDUNIFORM: return { "I", "", "TRRANDOM" };
+    case TYPE::I_RANDGAUSSIAN: return { "I", "", "TRRANDOM" };
+    case TYPE::I_RANDEXP: return { "I", "", "TRRANDOM" };
+    case TYPE::I_RANDPOISSON: return { "I", "", "TRRANDOM" };
+    case TYPE::I_BEHAVIORAL: return { "B" };
 
-    case TYPE::SUBCKT:               return { "X"                                                                };
-    case TYPE::XSPICE:               return { "A"                                                                };
+    case TYPE::SUBCKT: return { "X" };
+    case TYPE::XSPICE: return { "A" };
 
-    case TYPE::KIBIS_DEVICE:         return { "X"                                                                };
-    case TYPE::KIBIS_DRIVER_DC:      return { "X"                                                                };
-    case TYPE::KIBIS_DRIVER_RECT:    return { "X"                                                                };
-    case TYPE::KIBIS_DRIVER_PRBS:    return { "X"                                                                };
+    case TYPE::KIBIS_DEVICE: return { "X" };
+    case TYPE::KIBIS_DRIVER_DC: return { "X" };
+    case TYPE::KIBIS_DRIVER_RECT: return { "X" };
+    case TYPE::KIBIS_DRIVER_PRBS: return { "X" };
 
     case TYPE::NONE:
-    case TYPE::RAWSPICE:             return {};
+    case TYPE::RAWSPICE: return {};
 
-    default:       wxFAIL;           return {};
+    default: wxFAIL; return {};
     }
 }
 
@@ -412,13 +428,12 @@ TYPE SIM_MODEL::ReadTypeFromFields( const std::vector<SCH_FIELD>& aFields, bool 
     {
         aReporter.Report( wxString::Format( _( "No simulation model definition found for "
                                                "symbol '%s'." ),
-                          reference ),
+                                            reference ),
                           RPT_SEVERITY_ERROR );
     }
     else
     {
-        aReporter.Report( _( "No simulation model definition found." ),
-                          RPT_SEVERITY_ERROR );
+        aReporter.Report( _( "No simulation model definition found." ), RPT_SEVERITY_ERROR );
     }
 
     return TYPE::NONE;
@@ -456,7 +471,7 @@ void SIM_MODEL::WriteFields( std::vector<SCH_FIELD>& aFields, const SCH_SHEET_PA
         auto fieldIt = std::find_if( aFields.begin(), end_candidate_list,
                                      [&]( const SCH_FIELD& f )
                                      {
-                                        return f.GetName() == currFieldName;
+                                         return f.GetName() == currFieldName;
                                      } );
 
         // If duplicate field found: remove current checked item
@@ -492,7 +507,8 @@ std::vector<wxString> SIM_MODEL::PinNumbers( std::span<const SCH_PIN* const> aPi
 }
 
 
-std::unique_ptr<SIM_MODEL> SIM_MODEL::Create( TYPE aType, std::span<const wxString> aPins, REPORTER& aReporter [[maybe_unused]] )
+std::unique_ptr<SIM_MODEL> SIM_MODEL::Create( TYPE aType, std::span<const wxString> aPins,
+                                              REPORTER& aReporter [[maybe_unused]] )
 {
     std::unique_ptr<SIM_MODEL> model = Create( aType );
 
@@ -521,14 +537,14 @@ std::unique_ptr<SIM_MODEL> SIM_MODEL::Create( const SIM_MODEL* aBaseModel, std::
 
         if( dynamic_cast<const SIM_MODEL_SPICE_FALLBACK*>( aBaseModel ) )
             model = std::make_unique<SIM_MODEL_SPICE_FALLBACK>( type );
-        else if( dynamic_cast< const SIM_MODEL_RAW_SPICE*>( aBaseModel ) )
+        else if( dynamic_cast<const SIM_MODEL_RAW_SPICE*>( aBaseModel ) )
             model = std::make_unique<SIM_MODEL_RAW_SPICE>();
         else
             model = Create( type );
 
         model->SetBaseModel( *aBaseModel );
     }
-    else  // No base model means the model wasn't found in the library, so create a fallback
+    else // No base model means the model wasn't found in the library, so create a fallback
     {
         model = std::make_unique<SIM_MODEL_SPICE_FALLBACK>( TYPE::NONE );
     }
@@ -565,14 +581,14 @@ std::unique_ptr<SIM_MODEL> SIM_MODEL::Create( const SIM_MODEL* aBaseModel, std::
 
         if( dynamic_cast<const SIM_MODEL_SPICE_FALLBACK*>( aBaseModel ) )
             model = std::make_unique<SIM_MODEL_SPICE_FALLBACK>( type );
-        else if( dynamic_cast< const SIM_MODEL_RAW_SPICE*>( aBaseModel ) )
+        else if( dynamic_cast<const SIM_MODEL_RAW_SPICE*>( aBaseModel ) )
             model = std::make_unique<SIM_MODEL_RAW_SPICE>();
         else
             model = Create( type );
 
         model->SetBaseModel( *aBaseModel );
     }
-    else  // No base model means the model wasn't found in the library, so create a fallback
+    else // No base model means the model wasn't found in the library, so create a fallback
     {
         TYPE type = ReadTypeFromFields( aFields, aResolve, aDepth, aReporter );
         model = std::make_unique<SIM_MODEL_SPICE_FALLBACK>( type );
@@ -585,8 +601,7 @@ std::unique_ptr<SIM_MODEL> SIM_MODEL::Create( const SIM_MODEL* aBaseModel, std::
     catch( IO_ERROR& err )
     {
         aReporter.Report( wxString::Format( _( "Error reading simulation model from symbol '%s':\n%s" ),
-                                            GetFieldValue( &aFields, FIELD_T::REFERENCE ),
-                                            err.Problem() ),
+                                            GetFieldValue( &aFields, FIELD_T::REFERENCE ), err.Problem() ),
                           RPT_SEVERITY_ERROR );
     }
 
@@ -605,7 +620,7 @@ std::unique_ptr<SIM_MODEL> SIM_MODEL::Create( const std::vector<SCH_FIELD>& aFie
                                               std::span<const wxString> aPins, REPORTER& aReporter,
                                               bool aAllowRawFallback )
 {
-    TYPE type = ReadTypeFromFields( aFields, aResolve, aDepth, aReporter );
+    TYPE                       type = ReadTypeFromFields( aFields, aResolve, aDepth, aReporter );
     std::unique_ptr<SIM_MODEL> model = SIM_MODEL::Create( type );
 
     try
@@ -639,8 +654,7 @@ std::unique_ptr<SIM_MODEL> SIM_MODEL::Create( const std::vector<SCH_FIELD>& aFie
         {
             // We own the pin syntax, so if we can't parse it then there's an error.
             aReporter.Report( wxString::Format( _( "Error reading simulation model from symbol '%s':\n%s" ),
-                                                GetFieldValue( &aFields, FIELD_T::REFERENCE ),
-                                                err.Problem() ),
+                                                GetFieldValue( &aFields, FIELD_T::REFERENCE ), err.Problem() ),
                               RPT_SEVERITY_ERROR );
         }
     }
@@ -730,7 +744,7 @@ void SIM_MODEL::AssignSymbolPinNumberToModelPin( const std::string& aModelPinNam
     if( pinIndex < 1 || pinIndex > (int) m_modelPins.size() )
         THROW_IO_ERRORF( _( "Unknown simulation model pin '%s'" ), aModelPinName );
 
-    m_modelPins[ --pinIndex /* convert to 0-based */ ].symbolPinNumber = aSymbolPinNumber;
+    m_modelPins[--pinIndex /* convert to 0-based */].symbolPinNumber = aSymbolPinNumber;
 }
 
 
@@ -794,17 +808,16 @@ void SIM_MODEL::SetParamValue( int aParamIndex, const std::string& aValue, SIM_V
 {
     // Notation conversion is very slow.  Avoid if possible.
 
-    auto plainNumber =
-            []( const std::string& aString )
-            {
-                for( char c : aString )
-                {
-                    if( c != '.' && ( c < '0' || c > '9' )  )
-                        return false;
-                }
+    auto plainNumber = []( const std::string& aString )
+    {
+        for( char c : aString )
+        {
+            if( c != '.' && ( c < '0' || c > '9' ) )
+                return false;
+        }
 
-                return true;
-            };
+        return true;
+    };
 
 
     if( aValue.find( ',' ) != std::string::npos )
@@ -816,8 +829,7 @@ void SIM_MODEL::SetParamValue( int aParamIndex, const std::string& aValue, SIM_V
 }
 
 
-void SIM_MODEL::SetParamValue( const std::string& aParamName, const std::string& aValue,
-                               SIM_VALUE::NOTATION aNotation )
+void SIM_MODEL::SetParamValue( const std::string& aParamName, const std::string& aValue, SIM_VALUE::NOTATION aNotation )
 {
     int idx = doFindParam( aParamName );
 
@@ -834,29 +846,23 @@ std::unique_ptr<SIM_MODEL> SIM_MODEL::Create( TYPE aType )
     {
     case TYPE::R:
     case TYPE::C:
-    case TYPE::L:
-        return std::make_unique<SIM_MODEL_IDEAL>( aType );
+    case TYPE::L: return std::make_unique<SIM_MODEL_IDEAL>( aType );
 
-    case TYPE::R_POT:
-        return std::make_unique<SIM_MODEL_R_POT>();
+    case TYPE::R_POT: return std::make_unique<SIM_MODEL_R_POT>();
 
-    case TYPE::K:
-        return std::make_unique<SIM_MODEL_L_MUTUAL>();
+    case TYPE::K: return std::make_unique<SIM_MODEL_L_MUTUAL>();
 
     case TYPE::R_BEHAVIORAL:
     case TYPE::C_BEHAVIORAL:
     case TYPE::L_BEHAVIORAL:
     case TYPE::V_BEHAVIORAL:
-    case TYPE::I_BEHAVIORAL:
-        return std::make_unique<SIM_MODEL_BEHAVIORAL>( aType );
+    case TYPE::I_BEHAVIORAL: return std::make_unique<SIM_MODEL_BEHAVIORAL>( aType );
 
     case TYPE::TLINE_Z0:
-    case TYPE::TLINE_RLGC:
-        return std::make_unique<SIM_MODEL_TLINE>( aType );
+    case TYPE::TLINE_RLGC: return std::make_unique<SIM_MODEL_TLINE>( aType );
 
     case TYPE::SW_V:
-    case TYPE::SW_I:
-        return std::make_unique<SIM_MODEL_SWITCH>( aType );
+    case TYPE::SW_I: return std::make_unique<SIM_MODEL_SWITCH>( aType );
 
     case TYPE::V:
     case TYPE::I:
@@ -889,40 +895,32 @@ std::unique_ptr<SIM_MODEL> SIM_MODEL::Create( TYPE aType )
     case TYPE::V_RANDEXP:
     case TYPE::I_RANDEXP:
     case TYPE::V_RANDPOISSON:
-    case TYPE::I_RANDPOISSON:
-        return std::make_unique<SIM_MODEL_SOURCE>( aType );
+    case TYPE::I_RANDPOISSON: return std::make_unique<SIM_MODEL_SOURCE>( aType );
 
-    case TYPE::SUBCKT:
-        return std::make_unique<SIM_MODEL_SUBCKT>();
+    case TYPE::SUBCKT: return std::make_unique<SIM_MODEL_SUBCKT>();
 
-    case TYPE::XSPICE:
-        return std::make_unique<SIM_MODEL_XSPICE>( aType );
+    case TYPE::XSPICE: return std::make_unique<SIM_MODEL_XSPICE>( aType );
 
     case TYPE::KIBIS_DEVICE:
     case TYPE::KIBIS_DRIVER_DC:
     case TYPE::KIBIS_DRIVER_RECT:
-    case TYPE::KIBIS_DRIVER_PRBS:
-        return std::make_unique<SIM_MODEL_IBIS>( aType );
+    case TYPE::KIBIS_DRIVER_PRBS: return std::make_unique<SIM_MODEL_IBIS>( aType );
 
-    case TYPE::RAWSPICE:
-        return std::make_unique<SIM_MODEL_RAW_SPICE>();
+    case TYPE::RAWSPICE: return std::make_unique<SIM_MODEL_RAW_SPICE>();
 
-    default:
-        return std::make_unique<SIM_MODEL_NGSPICE>( aType );
+    default: return std::make_unique<SIM_MODEL_NGSPICE>( aType );
     }
 }
 
 
 SIM_MODEL::SIM_MODEL( TYPE aType ) :
-        SIM_MODEL( aType, std::make_unique<SPICE_GENERATOR>( *this ),
-                   std::make_unique<SIM_MODEL_SERIALIZER>( *this ) )
+        SIM_MODEL( aType, std::make_unique<SPICE_GENERATOR>( *this ), std::make_unique<SIM_MODEL_SERIALIZER>( *this ) )
 {
 }
 
 
 SIM_MODEL::SIM_MODEL( TYPE aType, std::unique_ptr<SPICE_GENERATOR> aSpiceGenerator ) :
-        SIM_MODEL( aType, std::move( aSpiceGenerator ),
-                   std::make_unique<SIM_MODEL_SERIALIZER>( *this ) )
+        SIM_MODEL( aType, std::move( aSpiceGenerator ), std::make_unique<SIM_MODEL_SERIALIZER>( *this ) )
 {
 }
 
@@ -952,7 +950,7 @@ void SIM_MODEL::createPins( std::span<const wxString> aSymbolPins )
 
     for( unsigned modelPinIndex = 0; modelPinIndex < pinNames.size(); ++modelPinIndex )
     {
-        wxString pinName = pinNames[ modelPinIndex ];
+        wxString pinName = pinNames[modelPinIndex];
         bool     optional = false;
 
         if( pinName.StartsWith( '<' ) && pinName.EndsWith( '>' ) )
@@ -963,8 +961,7 @@ void SIM_MODEL::createPins( std::span<const wxString> aSymbolPins )
 
         if( modelPinIndex < aSymbolPins.size() )
         {
-            AddPin( { pinNames.at( modelPinIndex ),
-                      aSymbolPins[ modelPinIndex ].ToStdString() } );
+            AddPin( { pinNames.at( modelPinIndex ), aSymbolPins[modelPinIndex].ToStdString() } );
         }
         else if( !optional )
         {
@@ -993,7 +990,7 @@ bool SIM_MODEL::requiresSpiceModelLine( const SPICE_ITEM& aItem ) const
             continue;
 
         // Empty parameters are interpreted as default-value
-        if ( param.value == "" )
+        if( param.value == "" )
             continue;
 
         if( const SIM_MODEL* baseModel = dynamic_cast<const SIM_MODEL*>( m_baseModel ) )
@@ -1019,27 +1016,26 @@ bool SIM_MODEL::requiresSpiceModelLine( const SPICE_ITEM& aItem ) const
 
 template <class T>
 bool SIM_MODEL::InferSimModel( T& aSymbol, std::vector<SCH_FIELD>* aFields, bool aResolve, int aDepth,
-                               SIM_VALUE_GRAMMAR::NOTATION aNotation, wxString* aDeviceType,
-                               wxString* aModelType, wxString* aModelParams, wxString* aPinMap,
-                               const SCH_SHEET_PATH* aSheetPath )
+                               SIM_VALUE_GRAMMAR::NOTATION aNotation, wxString* aDeviceType, wxString* aModelType,
+                               wxString* aModelParams, wxString* aPinMap, const SCH_SHEET_PATH* aSheetPath )
 {
     std::vector<wxString> pins;
 
-    if constexpr (std::is_same_v<T, SCH_SYMBOL>)
+    if constexpr( std::is_same_v<T, SCH_SYMBOL> )
         pins = PinNumbers( aSymbol.GetPins( aSheetPath ) );
-    else if constexpr (std::is_same_v<T, LIB_SYMBOL>)
+    else if constexpr( std::is_same_v<T, LIB_SYMBOL> )
         pins = PinNumbers( aSymbol.GetGraphicalPins( 0, 0 ) );
 
     std::sort( pins.begin(), pins.end() );
-    return InferSimModel( aSymbol.GetPrefix(), pins, aFields, aResolve, aDepth, aNotation,
-                          aDeviceType, aModelType, aModelParams, aPinMap );
+    return InferSimModel( aSymbol.GetPrefix(), pins, aFields, aResolve, aDepth, aNotation, aDeviceType, aModelType,
+                          aModelParams, aPinMap );
 }
 
 
 bool SIM_MODEL::InferSimModel( const wxString& aPrefix, std::span<const wxString> aPins,
                                std::vector<SCH_FIELD>* aFields, bool aResolve, int aDepth,
-                               SIM_VALUE_GRAMMAR::NOTATION aNotation, wxString* aDeviceType,
-                               wxString* aModelType, wxString* aModelParams, wxString* aPinMap )
+                               SIM_VALUE_GRAMMAR::NOTATION aNotation, wxString* aDeviceType, wxString* aModelType,
+                               wxString* aModelParams, wxString* aPinMap )
 {
     // SPICE notation is case-insensitive and locale-insensitve.  This means it uses "Meg" for
     // mega (as both 'M' and 'm' must mean milli), and "." (always) for a decimal separator.
@@ -1068,139 +1064,137 @@ bool SIM_MODEL::InferSimModel( const wxString& aPrefix, std::span<const wxString
     // Or we could just say inferred values are locale-independent, with "." used as a decimal
     // separator and "," used as a thousands separator.  3,300uF works, but 3,3 does not.
 
-    auto convertNotation =
-            [&]( const wxString& units ) -> wxString
+    auto convertNotation = [&]( const wxString& units ) -> wxString
+    {
+        /// KiCad Spice PEGTL only handles ASCII
+        /// Although these two look the same, they are U+03BC and U+00B5
+        if( units == wxS( "µ" ) || units == wxS( "μ" ) )
+            return wxS( "u" );
+
+        if( aNotation == SIM_VALUE_GRAMMAR::NOTATION::SPICE )
+        {
+            if( units == wxT( "M" ) )
+                return wxT( "Meg" );
+        }
+        else if( aNotation == SIM_VALUE_GRAMMAR::NOTATION::SI )
+        {
+            if( units.Capitalize() == wxT( "Meg" ) )
+                return wxT( "M" );
+        }
+
+        return units;
+    };
+
+    auto convertSeparators = []( wxString* mantissa )
+    {
+        mantissa->Replace( wxS( " " ), wxEmptyString );
+
+        wxChar ambiguousSeparator = '?';
+        wxChar thousandsSeparator = '?';
+        bool   thousandsSeparatorFound = false;
+        wxChar decimalSeparator = '?';
+        bool   decimalSeparatorFound = false;
+        int    digits = 0;
+
+        for( int ii = (int) mantissa->length() - 1; ii >= 0; --ii )
+        {
+            wxChar c = mantissa->GetChar( ii );
+
+            if( c >= '0' && c <= '9' )
             {
-                /// KiCad Spice PEGTL only handles ASCII
-                /// Although these two look the same, they are U+03BC and U+00B5
-                if( units == wxS( "µ" ) || units == wxS( "μ" ) )
-                    return wxS( "u" );
-
-                if( aNotation == SIM_VALUE_GRAMMAR::NOTATION::SPICE )
-                {
-                    if( units == wxT( "M" ) )
-                        return wxT( "Meg" );
-                }
-                else if( aNotation == SIM_VALUE_GRAMMAR::NOTATION::SI )
-                {
-                    if( units.Capitalize() == wxT( "Meg" ) )
-                        return wxT( "M" );
-                }
-
-                return units;
-            };
-
-    auto convertSeparators =
-            []( wxString* mantissa )
+                digits += 1;
+            }
+            else if( c == '.' || c == ',' )
             {
-                mantissa->Replace( wxS( " " ), wxEmptyString );
-
-                wxChar ambiguousSeparator = '?';
-                wxChar thousandsSeparator = '?';
-                bool   thousandsSeparatorFound = false;
-                wxChar decimalSeparator = '?';
-                bool   decimalSeparatorFound = false;
-                int    digits = 0;
-
-                for( int ii = (int) mantissa->length() - 1; ii >= 0; --ii )
+                if( decimalSeparator != '?' || thousandsSeparator != '?' )
                 {
-                    wxChar c = mantissa->GetChar( ii );
+                    // We've previously found a non-ambiguous separator...
 
-                    if( c >= '0' && c <= '9' )
+                    if( c == decimalSeparator )
                     {
-                        digits += 1;
-                    }
-                    else if( c == '.' || c == ',' )
-                    {
-                        if( decimalSeparator != '?' || thousandsSeparator != '?' )
-                        {
-                            // We've previously found a non-ambiguous separator...
-
-                            if( c == decimalSeparator )
-                            {
-                                if( thousandsSeparatorFound )
-                                    return false;       // decimal before thousands
-                                else if( decimalSeparatorFound )
-                                    return false;       // more than one decimal
-                                else
-                                    decimalSeparatorFound = true;
-                            }
-                            else if( c == thousandsSeparator )
-                            {
-                                if( digits != 3 )
-                                    return false;       // thousands not followed by 3 digits
-                                else
-                                    thousandsSeparatorFound = true;
-                            }
-                        }
-                        else if( ambiguousSeparator != '?' )
-                        {
-                            // We've previously found a separator, but we don't know for sure
-                            // which...
-
-                            if( c == ambiguousSeparator )
-                            {
-                                // They both must be thousands separators
-                                thousandsSeparator = ambiguousSeparator;
-                                thousandsSeparatorFound = true;
-                                decimalSeparator = c == '.' ? ',' : '.';
-                            }
-                            else
-                            {
-                                // The first must have been a decimal, and this must be a
-                                // thousands.
-                                decimalSeparator = ambiguousSeparator;
-                                decimalSeparatorFound = true;
-                                thousandsSeparator = c;
-                                thousandsSeparatorFound = true;
-                            }
-                        }
+                        if( thousandsSeparatorFound )
+                            return false; // decimal before thousands
+                        else if( decimalSeparatorFound )
+                            return false; // more than one decimal
                         else
-                        {
-                            // This is the first separator...
+                            decimalSeparatorFound = true;
+                    }
+                    else if( c == thousandsSeparator )
+                    {
+                        if( digits != 3 )
+                            return false; // thousands not followed by 3 digits
+                        else
+                            thousandsSeparatorFound = true;
+                    }
+                }
+                else if( ambiguousSeparator != '?' )
+                {
+                    // We've previously found a separator, but we don't know for sure
+                    // which...
 
-                            // If it's preceeded by a '0' (only), or if it's followed by some
-                            // number of digits not equal to 3, then it -must- be a decimal
-                            // separator.
-                            //
-                            // In all other cases we don't really know what it is yet.
-
-                            if( ( ii == 1 && mantissa->GetChar( 0 ) == '0' ) || digits != 3 )
-                            {
-                                decimalSeparator = c;
-                                decimalSeparatorFound = true;
-                                thousandsSeparator = c == '.' ? ',' : '.';
-                            }
-                            else
-                            {
-                                ambiguousSeparator = c;
-                            }
-                        }
-
-                        digits = 0;
+                    if( c == ambiguousSeparator )
+                    {
+                        // They both must be thousands separators
+                        thousandsSeparator = ambiguousSeparator;
+                        thousandsSeparatorFound = true;
+                        decimalSeparator = c == '.' ? ',' : '.';
                     }
                     else
                     {
-                        digits = 0;
+                        // The first must have been a decimal, and this must be a
+                        // thousands.
+                        decimalSeparator = ambiguousSeparator;
+                        decimalSeparatorFound = true;
+                        thousandsSeparator = c;
+                        thousandsSeparatorFound = true;
+                    }
+                }
+                else
+                {
+                    // This is the first separator...
+
+                    // If it's preceeded by a '0' (only), or if it's followed by some
+                    // number of digits not equal to 3, then it -must- be a decimal
+                    // separator.
+                    //
+                    // In all other cases we don't really know what it is yet.
+
+                    if( ( ii == 1 && mantissa->GetChar( 0 ) == '0' ) || digits != 3 )
+                    {
+                        decimalSeparator = c;
+                        decimalSeparatorFound = true;
+                        thousandsSeparator = c == '.' ? ',' : '.';
+                    }
+                    else
+                    {
+                        ambiguousSeparator = c;
                     }
                 }
 
-                // If we found nothing difinitive then we have to assume SPICE-native syntax
-                if( decimalSeparator == '?' && thousandsSeparator == '?' )
-                {
-                    decimalSeparator = '.';
-                    thousandsSeparator = ',';
-                }
+                digits = 0;
+            }
+            else
+            {
+                digits = 0;
+            }
+        }
 
-                mantissa->Replace( thousandsSeparator, wxEmptyString );
-                mantissa->Replace( decimalSeparator, '.' );
+        // If we found nothing difinitive then we have to assume SPICE-native syntax
+        if( decimalSeparator == '?' && thousandsSeparator == '?' )
+        {
+            decimalSeparator = '.';
+            thousandsSeparator = ',';
+        }
 
-                return true;
-            };
+        mantissa->Replace( thousandsSeparator, wxEmptyString );
+        mantissa->Replace( decimalSeparator, '.' );
 
-    wxString              library = GetFieldValue( aFields, SIM_LIBRARY_FIELD, aResolve, aDepth );
-    wxString              modelName = GetFieldValue( aFields, SIM_NAME_FIELD, aResolve, aDepth );
-    wxString              value = GetFieldValue( aFields, SIM_VALUE_FIELD, aResolve, aDepth );
+        return true;
+    };
+
+    wxString library = GetFieldValue( aFields, SIM_LIBRARY_FIELD, aResolve, aDepth );
+    wxString modelName = GetFieldValue( aFields, SIM_NAME_FIELD, aResolve, aDepth );
+    wxString value = GetFieldValue( aFields, SIM_VALUE_FIELD, aResolve, aDepth );
     *aDeviceType = GetFieldValue( aFields, SIM_DEVICE_FIELD, aResolve, aDepth );
     *aModelType = GetFieldValue( aFields, SIM_DEVICE_SUBTYPE_FIELD, aResolve, aDepth );
     *aModelParams = GetFieldValue( aFields, SIM_PARAMS_FIELD, aResolve, aDepth );
@@ -1209,14 +1203,10 @@ bool SIM_MODEL::InferSimModel( const wxString& aPrefix, std::span<const wxString
     if( aPins.size() != 2 )
         return false;
 
-    if(   ( ( *aDeviceType == "R" || *aDeviceType == "L" || *aDeviceType == "C" )
-            && aModelType->IsEmpty() )
-       ||
-          ( library.IsEmpty() && modelName.IsEmpty()
-            && aDeviceType->IsEmpty()
-            && aModelType->IsEmpty()
-            && !value.IsEmpty()
-            && ( aPrefix.StartsWith( "R" ) || aPrefix.StartsWith( "L" ) || aPrefix.StartsWith( "C" ) ) ) )
+    if( ( ( *aDeviceType == "R" || *aDeviceType == "L" || *aDeviceType == "C" ) && aModelType->IsEmpty() )
+        || ( library.IsEmpty() && modelName.IsEmpty() && aDeviceType->IsEmpty() && aModelType->IsEmpty()
+             && !value.IsEmpty()
+             && ( aPrefix.StartsWith( "R" ) || aPrefix.StartsWith( "L" ) || aPrefix.StartsWith( "C" ) ) ) )
     {
         if( aModelParams->IsEmpty() )
         {
@@ -1228,7 +1218,7 @@ bool SIM_MODEL::InferSimModel( const wxString& aPrefix, std::span<const wxString
                                    "([fFhHΩΩ𝛀𝛺𝝮rR]|ohm)?"
                                    "$" ) );
 
-            if( idealVal.Matches( value ) )      // Ideal
+            if( idealVal.Matches( value ) ) // Ideal
             {
                 wxString valueMantissa( idealVal.GetMatch( value, 1 ) );
                 wxString valueExponent( idealVal.GetMatch( value, 2 ) );
@@ -1239,24 +1229,20 @@ bool SIM_MODEL::InferSimModel( const wxString& aPrefix, std::span<const wxString
 
                 if( valueMantissa.Contains( wxT( "." ) ) || valueFraction.IsEmpty() )
                 {
-                    aModelParams->Printf( wxT( "%s=\"%s%s\"" ),
-                                          aPrefix.Left(1).Lower(),
-                                          std::move( valueMantissa ),
+                    aModelParams->Printf( wxT( "%s=\"%s%s\"" ), aPrefix.Left( 1 ).Lower(), std::move( valueMantissa ),
                                           convertNotation( valueExponent ) );
                 }
                 else
                 {
-                    aModelParams->Printf( wxT( "%s=\"%s.%s%s\"" ),
-                                          aPrefix.Left(1).Lower(),
-                                          std::move( valueMantissa ),
-                                          std::move( valueFraction ),
+                    aModelParams->Printf( wxT( "%s=\"%s.%s%s\"" ), aPrefix.Left( 1 ).Lower(),
+                                          std::move( valueMantissa ), std::move( valueFraction ),
                                           convertNotation( valueExponent ) );
                 }
             }
-            else        // Behavioral
+            else // Behavioral
             {
                 *aModelType = wxT( "=" );
-                aModelParams->Printf( wxT( "%s=\"%s\"" ), aPrefix.Left(1).Lower(), std::move( value ) );
+                aModelParams->Printf( wxT( "%s=\"%s\"" ), aPrefix.Left( 1 ).Lower(), std::move( value ) );
             }
         }
 
@@ -1269,13 +1255,10 @@ bool SIM_MODEL::InferSimModel( const wxString& aPrefix, std::span<const wxString
         return true;
     }
 
-    if(   ( ( *aDeviceType == wxT( "V" ) || *aDeviceType == wxT( "I" ) )
-            && ( aModelType->IsEmpty() || *aModelType == wxT( "DC" ) ) )
-       ||
-          ( aDeviceType->IsEmpty()
-            && aModelType->IsEmpty()
-            && !value.IsEmpty()
-            && ( aPrefix.StartsWith( "V" ) || aPrefix.StartsWith( "I" ) ) )  )
+    if( ( ( *aDeviceType == wxT( "V" ) || *aDeviceType == wxT( "I" ) )
+          && ( aModelType->IsEmpty() || *aModelType == wxT( "DC" ) ) )
+        || ( aDeviceType->IsEmpty() && aModelType->IsEmpty() && !value.IsEmpty()
+             && ( aPrefix.StartsWith( "V" ) || aPrefix.StartsWith( "I" ) ) ) )
     {
         if( !value.IsEmpty() )
         {
@@ -1310,28 +1293,18 @@ bool SIM_MODEL::InferSimModel( const wxString& aPrefix, std::span<const wxString
 
                 if( valueMantissa.Contains( wxT( "." ) ) || valueFraction.IsEmpty() )
                 {
-                    aModelParams->Printf( wxT( "%s=\"%s%s\" %s" ),
-                                          std::move( param ),
-                                          std::move( valueMantissa ),
-                                          convertNotation( valueExponent ),
-                                          *aModelParams );
+                    aModelParams->Printf( wxT( "%s=\"%s%s\" %s" ), std::move( param ), std::move( valueMantissa ),
+                                          convertNotation( valueExponent ), *aModelParams );
                 }
                 else
                 {
-                    aModelParams->Printf( wxT( "%s=\"%s.%s%s\" %s" ),
-                                          std::move( param ),
-                                          std::move( valueMantissa ),
-                                          std::move( valueFraction ),
-                                          convertNotation( valueExponent ),
-                                          *aModelParams );
+                    aModelParams->Printf( wxT( "%s=\"%s.%s%s\" %s" ), std::move( param ), std::move( valueMantissa ),
+                                          std::move( valueFraction ), convertNotation( valueExponent ), *aModelParams );
                 }
             }
             else
             {
-                aModelParams->Printf( wxT( "%s=\"%s\" %s" ),
-                                      std::move( param ),
-                                      std::move( value ),
-                                      *aModelParams );
+                aModelParams->Printf( wxT( "%s=\"%s\" %s" ), std::move( param ), std::move( value ), *aModelParams );
             }
         }
 
@@ -1351,18 +1324,14 @@ bool SIM_MODEL::InferSimModel( const wxString& aPrefix, std::span<const wxString
 }
 
 
-template bool SIM_MODEL::InferSimModel<SCH_SYMBOL>( SCH_SYMBOL& aSymbol, std::vector<SCH_FIELD>* aFields,
-                                                    bool aResolve, int aDepth,
-                                                    SIM_VALUE_GRAMMAR::NOTATION aNotation,
-                                                    wxString* aDeviceType, wxString* aModelType,
-                                                    wxString* aModelParams, wxString* aPinMap,
-                                                    const SCH_SHEET_PATH* aSheetPath );
-template bool SIM_MODEL::InferSimModel<LIB_SYMBOL>( LIB_SYMBOL& aSymbol, std::vector<SCH_FIELD>* aFields,
-                                                    bool aResolve, int aDepth,
-                                                    SIM_VALUE_GRAMMAR::NOTATION aNotation,
-                                                    wxString* aDeviceType, wxString* aModelType,
-                                                    wxString* aModelParams, wxString* aPinMap,
-                                                    const SCH_SHEET_PATH* aSheetPath );
+template bool SIM_MODEL::InferSimModel<SCH_SYMBOL>( SCH_SYMBOL& aSymbol, std::vector<SCH_FIELD>* aFields, bool aResolve,
+                                                    int aDepth, SIM_VALUE_GRAMMAR::NOTATION aNotation,
+                                                    wxString* aDeviceType, wxString* aModelType, wxString* aModelParams,
+                                                    wxString* aPinMap, const SCH_SHEET_PATH* aSheetPath );
+template bool SIM_MODEL::InferSimModel<LIB_SYMBOL>( LIB_SYMBOL& aSymbol, std::vector<SCH_FIELD>* aFields, bool aResolve,
+                                                    int aDepth, SIM_VALUE_GRAMMAR::NOTATION aNotation,
+                                                    wxString* aDeviceType, wxString* aModelType, wxString* aModelParams,
+                                                    wxString* aPinMap, const SCH_SHEET_PATH* aSheetPath );
 
 
 template <typename T>
@@ -1374,8 +1343,8 @@ void SIM_MODEL::MigrateSimModel( T& aSymbol, const PROJECT* aProject )
         FIELD_INFO()
         {
             m_Visible = false;
-            m_Attributes.m_Size = VECTOR2I( DEFAULT_SIZE_TEXT * schIUScale.IU_PER_MILS,
-                                            DEFAULT_SIZE_TEXT * schIUScale.IU_PER_MILS );
+            m_Attributes.m_Size =
+                    VECTOR2I( DEFAULT_SIZE_TEXT * schIUScale.IU_PER_MILS, DEFAULT_SIZE_TEXT * schIUScale.IU_PER_MILS );
         };
 
         FIELD_INFO( const wxString& aText, SCH_FIELD* aField ) :
@@ -1383,7 +1352,8 @@ void SIM_MODEL::MigrateSimModel( T& aSymbol, const PROJECT* aProject )
                 m_Visible( aField->IsVisible() ),
                 m_Attributes( aField->GetAttributes() ),
                 m_Pos( aField->GetPosition() )
-        {}
+        {
+        }
 
         bool IsEmpty() const { return m_Text.IsEmpty(); }
 
@@ -1416,10 +1386,7 @@ void SIM_MODEL::MigrateSimModel( T& aSymbol, const PROJECT* aProject )
     if( existing_deviceSubtypeField )
         existing_deviceSubtype = existing_deviceSubtypeField->GetShownText( FOR_NETNAME ).Upper();
 
-    if( existing_deviceField
-        || existing_deviceSubtypeField
-        || existing_pinsField
-        || existing_paramsField )
+    if( existing_deviceField || existing_deviceSubtypeField || existing_pinsField || existing_paramsField )
     {
         // Has a current (V7+) model field.
 
@@ -1470,7 +1437,7 @@ void SIM_MODEL::MigrateSimModel( T& aSymbol, const PROJECT* aProject )
         // which is confusing because it doesn't represent a device at all.
         if( existing_deviceSubtype == wxS( "MUTUAL" ) )
         {
-            if( existing_deviceSubtypeField )   // Can't be null, but Coverity doesn't know that
+            if( existing_deviceSubtypeField ) // Can't be null, but Coverity doesn't know that
                 aSymbol.RemoveField( existing_deviceSubtypeField );
 
             if( existing_deviceField )
@@ -1490,61 +1457,56 @@ void SIM_MODEL::MigrateSimModel( T& aSymbol, const PROJECT* aProject )
         return;
     }
 
-    auto getSIValue =
-            []( SCH_FIELD* aField )
-            {
-                if( !aField )   // no, not really, but it keeps Coverity happy
-                    return wxString( wxEmptyString );
+    auto getSIValue = []( SCH_FIELD* aField )
+    {
+        if( !aField ) // no, not really, but it keeps Coverity happy
+            return wxString( wxEmptyString );
 
-                wxRegEx  regex( wxT( "([^a-z])(M)(e|E)(g|G)($|[^a-z])" ) );
-                wxString value = aField->GetText();
+        wxRegEx  regex( wxT( "([^a-z])(M)(e|E)(g|G)($|[^a-z])" ) );
+        wxString value = aField->GetText();
 
-                // Keep prefix, M, and suffix, but drop e|E and g|G
-                regex.ReplaceAll( &value, wxT( "\\1\\2\\5" ) );
+        // Keep prefix, M, and suffix, but drop e|E and g|G
+        regex.ReplaceAll( &value, wxT( "\\1\\2\\5" ) );
 
-                return value;
-            };
+        return value;
+    };
 
-    auto generateDefaultPinMapFromSymbol =
-            []( const std::vector<SCH_PIN*>& sourcePins )
-            {
-                wxString pinMap;
+    auto generateDefaultPinMapFromSymbol = []( const std::vector<SCH_PIN*>& sourcePins )
+    {
+        wxString pinMap;
 
-                // If we're creating the pinMap from the symbol it means we don't know what the
-                // SIM_MODEL's pin names are, so just use indexes.
+        // If we're creating the pinMap from the symbol it means we don't know what the
+        // SIM_MODEL's pin names are, so just use indexes.
 
-                for( unsigned ii = 0; ii < sourcePins.size(); ++ii )
-                {
-                    if( ii > 0 )
-                        pinMap.Append( wxS( " " ) );
+        for( unsigned ii = 0; ii < sourcePins.size(); ++ii )
+        {
+            if( ii > 0 )
+                pinMap.Append( wxS( " " ) );
 
-                    pinMap.Append( wxString::Format( wxT( "%s=%u" ),
-                                                     sourcePins[ii]->GetNumber(),
-                                                     ii + 1 ) );
-                }
+            pinMap.Append( wxString::Format( wxT( "%s=%u" ), sourcePins[ii]->GetNumber(), ii + 1 ) );
+        }
 
-                return pinMap;
-            };
+        return pinMap;
+    };
 
     wxString              prefix = aSymbol.GetPrefix();
     SCH_FIELD*            valueField = aSymbol.GetField( FIELD_T::VALUE );
     bool                  sourcePinsSorted = false;
     std::vector<SCH_PIN*> sourcePins = aSymbol.GetGraphicalPins( ALL_UNITS, ALL_BODY_STYLES );
 
-    auto lazySortSourcePins =
-            [&sourcePins, &sourcePinsSorted]()
-            {
-                if( !sourcePinsSorted )
-                {
-                    std::sort( sourcePins.begin(), sourcePins.end(),
-                               []( const SCH_PIN* lhs, const SCH_PIN* rhs )
-                               {
-                                   return StrNumCmp( lhs->GetNumber(), rhs->GetNumber(), CMP_T::IGNORE_CASE ) < 0;
-                               } );
-                }
+    auto lazySortSourcePins = [&sourcePins, &sourcePinsSorted]()
+    {
+        if( !sourcePinsSorted )
+        {
+            std::sort( sourcePins.begin(), sourcePins.end(),
+                       []( const SCH_PIN* lhs, const SCH_PIN* rhs )
+                       {
+                           return StrNumCmp( lhs->GetNumber(), rhs->GetNumber(), CMP_T::IGNORE_CASE ) < 0;
+                       } );
+        }
 
-                sourcePinsSorted = true;
-            };
+        sourcePinsSorted = true;
+    };
 
     FIELD_INFO deviceInfo;
     FIELD_INFO modelInfo;
@@ -1554,10 +1516,8 @@ void SIM_MODEL::MigrateSimModel( T& aSymbol, const PROJECT* aProject )
     FIELD_INFO pinMapInfo;
     bool       modelFromValueField = false;
 
-    if( aSymbol.GetField( SIM_LEGACY_PRIMITIVE_FIELD )
-        || aSymbol.GetField( SIM_LEGACY_PINS_FIELD )
-        || aSymbol.GetField( SIM_LEGACY_MODEL_FIELD )
-        || aSymbol.GetField( SIM_LEGACY_ENABLE_FIELD )
+    if( aSymbol.GetField( SIM_LEGACY_PRIMITIVE_FIELD ) || aSymbol.GetField( SIM_LEGACY_PINS_FIELD )
+        || aSymbol.GetField( SIM_LEGACY_MODEL_FIELD ) || aSymbol.GetField( SIM_LEGACY_ENABLE_FIELD )
         || aSymbol.GetField( SIM_LEGACY_LIBRARY_FIELD ) )
     {
         if( SCH_FIELD* primitiveField = aSymbol.GetField( SIM_LEGACY_PRIMITIVE_FIELD ) )
@@ -1625,9 +1585,8 @@ void SIM_MODEL::MigrateSimModel( T& aSymbol, const PROJECT* aProject )
 
         if( SCH_FIELD* legacyPins = aSymbol.GetField( wxT( "Sim_Pins" ) ) )
         {
-            bool isPassive =   prefix.StartsWith( wxT( "R" ) )
-                            || prefix.StartsWith( wxT( "L" ) )
-                            || prefix.StartsWith( wxT( "C" ) );
+            bool isPassive = prefix.StartsWith( wxT( "R" ) ) || prefix.StartsWith( wxT( "L" ) )
+                             || prefix.StartsWith( wxT( "C" ) );
 
             // Migrate pins from array of indexes to name-value-pairs
             wxString      pinMap;
@@ -1641,15 +1600,11 @@ void SIM_MODEL::MigrateSimModel( T& aSymbol, const PROJECT* aProject )
             {
                 if( pinIndexes[0] == wxT( "2" ) )
                 {
-                    pinMap.Printf( wxT( "%s=- %s=+" ),
-                                   sourcePins[0]->GetNumber(),
-                                   sourcePins[1]->GetNumber() );
+                    pinMap.Printf( wxT( "%s=- %s=+" ), sourcePins[0]->GetNumber(), sourcePins[1]->GetNumber() );
                 }
                 else
                 {
-                    pinMap.Printf( wxT( "%s=+ %s=-" ),
-                                   sourcePins[0]->GetNumber(),
-                                   sourcePins[1]->GetNumber() );
+                    pinMap.Printf( wxT( "%s=+ %s=-" ), sourcePins[0]->GetNumber(), sourcePins[1]->GetNumber() );
                 }
             }
             else
@@ -1659,9 +1614,7 @@ void SIM_MODEL::MigrateSimModel( T& aSymbol, const PROJECT* aProject )
                     if( ii > 0 )
                         pinMap.Append( wxS( " " ) );
 
-                    pinMap.Append( wxString::Format( wxT( "%s=%s" ),
-                                                     sourcePins[ii]->GetNumber(),
-                                                     pinIndexes[ ii ] ) );
+                    pinMap.Append( wxString::Format( wxT( "%s=%s" ), sourcePins[ii]->GetNumber(), pinIndexes[ii] ) );
                 }
             }
 
@@ -1693,7 +1646,7 @@ void SIM_MODEL::MigrateSimModel( T& aSymbol, const PROJECT* aProject )
         std::vector<SCH_FIELD>       emptyFields;
         std::vector<EMBEDDED_FILES*> embeddedFilesStack;
 
-        if constexpr (std::is_same_v<T, SCH_SYMBOL>)
+        if constexpr( std::is_same_v<T, SCH_SYMBOL> )
         {
             SCH_SYMBOL* symbol = static_cast<SCH_SYMBOL*>( &aSymbol );
             embeddedFilesStack.push_back( symbol->Schematic()->GetEmbeddedFiles() );
@@ -1701,7 +1654,7 @@ void SIM_MODEL::MigrateSimModel( T& aSymbol, const PROJECT* aProject )
             if( symbol->GetLibSymbolRef() )
                 symbol->GetLibSymbolRef()->AppendParentEmbeddedFiles( embeddedFilesStack );
         }
-        else if constexpr (std::is_same_v<T, LIB_SYMBOL>)
+        else if constexpr( std::is_same_v<T, LIB_SYMBOL> )
         {
             LIB_SYMBOL* symbol = static_cast<LIB_SYMBOL*>( &aSymbol );
             symbol->AppendParentEmbeddedFiles( embeddedFilesStack );
@@ -1722,7 +1675,7 @@ void SIM_MODEL::MigrateSimModel( T& aSymbol, const PROJECT* aProject )
                                                           PinNumbers( sourcePins ), reporter );
 
         if( reporter.HasMessage() )
-            libraryModel = false;    // Fall back to raw spice model
+            libraryModel = false; // Fall back to raw spice model
         else
             libraryModel = true;
 
@@ -1736,13 +1689,9 @@ void SIM_MODEL::MigrateSimModel( T& aSymbol, const PROJECT* aProject )
                 pinMapInfo.m_Text = generateDefaultPinMapFromSymbol( sourcePins );
         }
     }
-    else if( ( device == wxS( "R" )
-               || device == wxS( "L" )
-               || device == wxS( "C" )
-               || device == wxS( "V" )
+    else if( ( device == wxS( "R" ) || device == wxS( "L" ) || device == wxS( "C" ) || device == wxS( "V" )
                || device == wxS( "I" ) )
-            && prefix.StartsWith( device )
-            && modelFromValueField )
+             && prefix.StartsWith( device ) && modelFromValueField )
     {
         inferredModel = true;
     }
@@ -1761,7 +1710,7 @@ void SIM_MODEL::MigrateSimModel( T& aSymbol, const PROJECT* aProject )
             for( SIM_MODEL::TYPE type : SIM_MODEL::TYPE_ITERATOR() )
             {
                 if( device == SIM_MODEL::SpiceInfo( type ).itemType
-                        && deviceSubtypeInfo.m_Text == SIM_MODEL::SpiceInfo( type ).functionName )
+                    && deviceSubtypeInfo.m_Text == SIM_MODEL::SpiceInfo( type ).functionName )
                 {
                     try
                     {
@@ -1866,7 +1815,7 @@ void SIM_MODEL::MigrateSimModel( T& aSymbol, const PROJECT* aProject )
         if( modelFromValueField )
             valueField->SetText( wxT( "${SIM.PARAMS}" ) );
     }
-    else    // Insert a raw spice model as a substitute.
+    else // Insert a raw spice model as a substitute.
     {
         if( device.IsEmpty() && lib.IsEmpty() )
         {
@@ -1874,10 +1823,7 @@ void SIM_MODEL::MigrateSimModel( T& aSymbol, const PROJECT* aProject )
         }
         else
         {
-            spiceParamsInfo.m_Text.Printf( wxT( "type=\"%s\" model=\"%s\" lib=\"%s\"" ),
-                                           device,
-                                           model,
-                                           lib );
+            spiceParamsInfo.m_Text.Printf( wxT( "type=\"%s\" model=\"%s\" lib=\"%s\"" ), device, model, lib );
         }
 
         deviceInfo.m_Text = SIM_MODEL::DeviceInfo( SIM_MODEL::DEVICE_T::SPICE ).fieldValue;

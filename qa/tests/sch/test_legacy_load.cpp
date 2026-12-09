@@ -51,11 +51,11 @@ BOOST_AUTO_TEST_CASE( TestLoadWithLogging )
 
     // Create a temporary project
     wxString tempDir = wxStandardPaths::Get().GetTempDir();
-    wxString projectPath = tempDir + wxFileName::GetPathSeparator() + wxT("test_legacy.kicad_pro");
+    wxString projectPath = tempDir + wxFileName::GetPathSeparator() + wxT( "test_legacy.kicad_pro" );
 
     settingsManager.LoadProject( projectPath.ToStdString() );
     std::unique_ptr<SCHEMATIC> schematic = std::make_unique<SCHEMATIC>( nullptr );
-    PROJECT* project = &settingsManager.Prj();
+    PROJECT*                   project = &settingsManager.Prj();
     schematic->SetProject( project );
 
     // Load the legacy hierarchical schematic
@@ -69,7 +69,7 @@ BOOST_AUTO_TEST_CASE( TestLoadWithLogging )
     BOOST_REQUIRE( wxFileExists( mainFile ) );
 
     SCH_IO_KICAD_SEXPR io;
-    SCH_SHEET* loadedSheet = nullptr;
+    SCH_SHEET*         loadedSheet = nullptr;
 
     BOOST_CHECK_NO_THROW( loadedSheet = io.LoadSchematicFile( mainFile, schematic.get() ) );
     BOOST_REQUIRE( loadedSheet != nullptr );
@@ -103,13 +103,13 @@ BOOST_AUTO_TEST_CASE( TestLoadWithLogging )
             for( SCH_ITEM* item : subSheetPath.LastScreen()->Items().OfType( SCH_SYMBOL_T ) )
             {
                 SCH_SYMBOL* symbol = static_cast<SCH_SYMBOL*>( item );
-                wxString ref = symbol->GetRef( &subSheetPath, false );
+                wxString    ref = symbol->GetRef( &subSheetPath, false );
 
                 BOOST_TEST_MESSAGE( "  Symbol " << symbol->m_Uuid.AsString().ToStdString()
-                                   << " ref: " << ref.ToStdString() );
+                                                << " ref: " << ref.ToStdString() );
 
                 if( ++count >= 5 )
-                    break;  // Just test first 5 symbols
+                    break; // Just test first 5 symbols
             }
         }
     }

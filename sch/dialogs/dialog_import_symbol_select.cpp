@@ -53,8 +53,7 @@ constexpr unsigned int SYMBOL_COLUMN = 1;
 class IMPORT_SYMBOL_LIST_STORE : public wxDataViewListStore
 {
 public:
-    bool GetAttrByRow( unsigned int aRow, unsigned int aCol,
-                       wxDataViewItemAttr& aAttr ) const override
+    bool GetAttrByRow( unsigned int aRow, unsigned int aCol, wxDataViewItemAttr& aAttr ) const override
     {
         if( aCol == SYMBOL_COLUMN && GetItemData( GetItem( aRow ) ) == ROW_DATA_DERIVED )
         {
@@ -69,9 +68,8 @@ public:
 } // namespace
 
 
-DIALOG_IMPORT_SYMBOL_SELECT::DIALOG_IMPORT_SYMBOL_SELECT( SYMBOL_EDIT_FRAME* aParent,
-                                                          const wxString& aFilePath,
-                                                          const wxString& aDestLibrary,
+DIALOG_IMPORT_SYMBOL_SELECT::DIALOG_IMPORT_SYMBOL_SELECT( SYMBOL_EDIT_FRAME* aParent, const wxString& aFilePath,
+                                                          const wxString&        aDestLibrary,
                                                           SCH_IO_MGR::SCH_FILE_T aPluginType ) :
         DIALOG_IMPORT_SYMBOL_SELECT_BASE( aParent ),
         m_frame( aParent ),
@@ -97,11 +95,9 @@ DIALOG_IMPORT_SYMBOL_SELECT::DIALOG_IMPORT_SYMBOL_SELECT( SYMBOL_EDIT_FRAME* aPa
     m_symbolList->AppendIconTextColumn( _( "Symbol" ), wxDATAVIEW_CELL_INERT, 250 );
 
     m_symbolList->Connect( wxEVT_DATAVIEW_ITEM_VALUE_CHANGED,
-                           wxDataViewEventHandler( DIALOG_IMPORT_SYMBOL_SELECT::onItemChecked ),
-                           nullptr, this );
+                           wxDataViewEventHandler( DIALOG_IMPORT_SYMBOL_SELECT::onItemChecked ), nullptr, this );
 
-    m_preview = new SYMBOL_PREVIEW_WIDGET( m_previewPanel, &Kiway(), false,
-                                           m_frame->GetCanvas()->GetBackend() );
+    m_preview = new SYMBOL_PREVIEW_WIDGET( m_previewPanel, &Kiway(), false, m_frame->GetCanvas()->GetBackend() );
     m_previewSizer->Add( m_preview, 1, wxEXPAND, 0 );
     m_previewPanel->Layout();
     m_unitChoice->Enable( false );
@@ -117,8 +113,7 @@ DIALOG_IMPORT_SYMBOL_SELECT::DIALOG_IMPORT_SYMBOL_SELECT( SYMBOL_EDIT_FRAME* aPa
 DIALOG_IMPORT_SYMBOL_SELECT::~DIALOG_IMPORT_SYMBOL_SELECT()
 {
     m_symbolList->Disconnect( wxEVT_DATAVIEW_ITEM_VALUE_CHANGED,
-                              wxDataViewEventHandler( DIALOG_IMPORT_SYMBOL_SELECT::onItemChecked ),
-                              nullptr, this );
+                              wxDataViewEventHandler( DIALOG_IMPORT_SYMBOL_SELECT::onItemChecked ), nullptr, this );
 }
 
 
@@ -157,8 +152,7 @@ bool DIALOG_IMPORT_SYMBOL_SELECT::loadSymbols()
     }
     catch( const IO_ERROR& ioe )
     {
-        DisplayErrorMessage( this,
-                             wxString::Format( _( "Cannot read symbol library '%s'." ), m_filePath ),
+        DisplayErrorMessage( this, wxString::Format( _( "Cannot read symbol library '%s'." ), m_filePath ),
                              ioe.What() );
         return false;
     }
@@ -175,8 +169,8 @@ bool DIALOG_IMPORT_SYMBOL_SELECT::loadSymbols()
 
     for( const wxString& name : symbolNames )
     {
-        wxString parentName;
-        bool isPower = false;
+        wxString    parentName;
+        bool        isPower = false;
         LIB_SYMBOL* sym = nullptr;
 
         try
@@ -200,7 +194,8 @@ bool DIALOG_IMPORT_SYMBOL_SELECT::loadSymbols()
     }
 
     m_manager.CheckExistingSymbols(
-            [&libMgr, this]( const wxString& name ) {
+            [&libMgr, this]( const wxString& name )
+            {
                 return libMgr.SymbolExists( name, m_destLibrary );
             } );
 
@@ -307,9 +302,7 @@ void DIALOG_IMPORT_SYMBOL_SELECT::updatePreview()
         m_unitChoice->SetSelection( 0 );
     }
 
-    int selectedUnit = ( m_unitChoice->GetSelection() != wxNOT_FOUND )
-                               ? m_unitChoice->GetSelection() + 1
-                               : 1;
+    int selectedUnit = ( m_unitChoice->GetSelection() != wxNOT_FOUND ) ? m_unitChoice->GetSelection() + 1 : 1;
 
     // For derived symbols, we need to flatten to show properly
     std::unique_ptr<LIB_SYMBOL> flattenedSym;
@@ -343,8 +336,7 @@ void DIALOG_IMPORT_SYMBOL_SELECT::updateStatusLine()
 
     if( autoCount > 0 )
     {
-        status = wxString::Format( _( "%d symbols selected, %d parents auto-included" ),
-                                   manualCount, autoCount );
+        status = wxString::Format( _( "%d symbols selected, %d parents auto-included" ), manualCount, autoCount );
     }
     else
     {
@@ -468,7 +460,11 @@ bool DIALOG_IMPORT_SYMBOL_SELECT::matchesFilter( const wxString& aSymbolName ) c
 
 void DIALOG_IMPORT_SYMBOL_SELECT::OnSelectAll( wxCommandEvent& event [[maybe_unused]] )
 {
-    m_manager.SelectAll( [this]( const wxString& name ) { return matchesFilter( name ); } );
+    m_manager.SelectAll(
+            [this]( const wxString& name )
+            {
+                return matchesFilter( name );
+            } );
 
     refreshList();
     updateStatusLine();
@@ -478,7 +474,11 @@ void DIALOG_IMPORT_SYMBOL_SELECT::OnSelectAll( wxCommandEvent& event [[maybe_unu
 
 void DIALOG_IMPORT_SYMBOL_SELECT::OnSelectNone( wxCommandEvent& event [[maybe_unused]] )
 {
-    m_manager.DeselectAll( [this]( const wxString& name ) { return matchesFilter( name ); } );
+    m_manager.DeselectAll(
+            [this]( const wxString& name )
+            {
+                return matchesFilter( name );
+            } );
 
     refreshList();
     updateStatusLine();
@@ -491,9 +491,7 @@ void DIALOG_IMPORT_SYMBOL_SELECT::OnUnitChanged( wxCommandEvent& event [[maybe_u
     if( m_selectedSymbol.IsEmpty() )
         return;
 
-    int selectedUnit = ( m_unitChoice->GetSelection() != wxNOT_FOUND )
-                               ? m_unitChoice->GetSelection() + 1
-                               : 1;
+    int selectedUnit = ( m_unitChoice->GetSelection() != wxNOT_FOUND ) ? m_unitChoice->GetSelection() + 1 : 1;
 
     // Load symbol from plugin for preview (returns cached pointer)
     LIB_SYMBOL* sym = nullptr;
@@ -547,15 +545,14 @@ bool DIALOG_IMPORT_SYMBOL_SELECT::resolveConflicts()
     if( conflicts.empty() )
         return true;
 
-    wxDialog dlg( this, wxID_ANY, _( "Resolve Import Conflicts" ),
-                  wxDefaultPosition, wxSize( 500, 400 ),
+    wxDialog dlg( this, wxID_ANY, _( "Resolve Import Conflicts" ), wxDefaultPosition, wxSize( 500, 400 ),
                   wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER );
 
     wxBoxSizer* mainSizer = new wxBoxSizer( wxVERTICAL );
 
     wxStaticText* label = new wxStaticText( &dlg, wxID_ANY,
-            _( "The following symbols already exist in the destination library. "
-               "Choose how to handle each conflict:" ) );
+                                            _( "The following symbols already exist in the destination library. "
+                                               "Choose how to handle each conflict:" ) );
     label->Wrap( 450 );
     mainSizer->Add( label, 0, wxALL | wxEXPAND, 10 );
 
@@ -576,8 +573,8 @@ bool DIALOG_IMPORT_SYMBOL_SELECT::resolveConflicts()
     mainSizer->Add( conflictList, 1, wxALL | wxEXPAND, 10 );
 
     wxBoxSizer* actionSizer = new wxBoxSizer( wxHORIZONTAL );
-    wxButton* skipAllBtn = new wxButton( &dlg, wxID_ANY, _( "Skip All" ) );
-    wxButton* overwriteAllBtn = new wxButton( &dlg, wxID_ANY, _( "Overwrite All" ) );
+    wxButton*   skipAllBtn = new wxButton( &dlg, wxID_ANY, _( "Skip All" ) );
+    wxButton*   overwriteAllBtn = new wxButton( &dlg, wxID_ANY, _( "Overwrite All" ) );
     actionSizer->Add( skipAllBtn, 0, wxRIGHT, 5 );
     actionSizer->Add( overwriteAllBtn, 0 );
     mainSizer->Add( actionSizer, 0, wxLEFT | wxRIGHT | wxBOTTOM, 10 );
@@ -590,33 +587,39 @@ bool DIALOG_IMPORT_SYMBOL_SELECT::resolveConflicts()
 
     dlg.SetSizer( mainSizer );
 
-    skipAllBtn->Bind( wxEVT_BUTTON, [&]( wxCommandEvent& ) {
-        for( size_t i = 0; i < conflicts.size(); i++ )
-        {
-            conflictList->SetTextValue( _( "Skip" ), i, 1 );
-            m_conflictResolutions[conflicts[i]] = CONFLICT_RESOLUTION::SKIP;
-        }
-    } );
+    skipAllBtn->Bind( wxEVT_BUTTON,
+                      [&]( wxCommandEvent& )
+                      {
+                          for( size_t i = 0; i < conflicts.size(); i++ )
+                          {
+                              conflictList->SetTextValue( _( "Skip" ), i, 1 );
+                              m_conflictResolutions[conflicts[i]] = CONFLICT_RESOLUTION::SKIP;
+                          }
+                      } );
 
-    overwriteAllBtn->Bind( wxEVT_BUTTON, [&]( wxCommandEvent& ) {
-        for( size_t i = 0; i < conflicts.size(); i++ )
-        {
-            conflictList->SetTextValue( _( "Overwrite" ), i, 1 );
-            m_conflictResolutions[conflicts[i]] = CONFLICT_RESOLUTION::OVERWRITE;
-        }
-    } );
+    overwriteAllBtn->Bind( wxEVT_BUTTON,
+                           [&]( wxCommandEvent& )
+                           {
+                               for( size_t i = 0; i < conflicts.size(); i++ )
+                               {
+                                   conflictList->SetTextValue( _( "Overwrite" ), i, 1 );
+                                   m_conflictResolutions[conflicts[i]] = CONFLICT_RESOLUTION::OVERWRITE;
+                               }
+                           } );
 
-    conflictList->Bind( wxEVT_DATAVIEW_ITEM_VALUE_CHANGED, [&]( wxDataViewEvent& evt ) {
-        int row = conflictList->ItemToRow( evt.GetItem() );
+    conflictList->Bind( wxEVT_DATAVIEW_ITEM_VALUE_CHANGED,
+                        [&]( wxDataViewEvent& evt )
+                        {
+                            int row = conflictList->ItemToRow( evt.GetItem() );
 
-        if( row >= 0 && row < (int) conflicts.size() )
-        {
-            wxString action = conflictList->GetTextValue( row, 1 );
-            m_conflictResolutions[conflicts[row]] =
-                    ( action == _( "Skip" ) ) ? CONFLICT_RESOLUTION::SKIP
-                                              : CONFLICT_RESOLUTION::OVERWRITE;
-        }
-    } );
+                            if( row >= 0 && row < (int) conflicts.size() )
+                            {
+                                wxString action = conflictList->GetTextValue( row, 1 );
+                                m_conflictResolutions[conflicts[row]] = ( action == _( "Skip" ) )
+                                                                                ? CONFLICT_RESOLUTION::SKIP
+                                                                                : CONFLICT_RESOLUTION::OVERWRITE;
+                            }
+                        } );
 
     return dlg.ShowModal() == wxID_OK;
 }

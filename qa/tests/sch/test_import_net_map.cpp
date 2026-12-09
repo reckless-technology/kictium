@@ -26,7 +26,7 @@ BOOST_AUTO_TEST_SUITE( ImportNetMap )
 BOOST_AUTO_TEST_CASE( OnlyAnUnambiguousResolvedNetIsRenamedOnTheBoard )
 {
     IMPORT_NET_MAP map;
-    auto add = [&]( const wxString& generated, const wxString& target, IMPORT_NET_STATUS status )
+    auto           add = [&]( const wxString& generated, const wxString& target, IMPORT_NET_STATUS status )
     {
         IMPORT_NET_MAP_ENTRY entry;
         entry.originalName = generated;
@@ -53,7 +53,7 @@ BOOST_AUTO_TEST_CASE( OnlyAnUnambiguousResolvedNetIsRenamedOnTheBoard )
         add( wxS( "N6" ), wxS( "Net-(R6-Pad1)" ), status );
     }
 
-    WX_STRING_REPORTER reporter;
+    WX_STRING_REPORTER           reporter;
     std::map<wxString, wxString> names = GetBoardNetNameMap( map, reporter );
 
     BOOST_REQUIRE_EQUAL( names.size(), 1 );

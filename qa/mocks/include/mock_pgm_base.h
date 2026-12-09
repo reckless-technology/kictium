@@ -26,12 +26,13 @@
 
 MOCK_BASE_CLASS( MOCK_PGM_BASE, PGM_BASE )
 {
-    MOCK_PGM_BASE() : PGM_BASE() {};
-    virtual ~MOCK_PGM_BASE() {};
+    MOCK_PGM_BASE() :
+            PGM_BASE(){};
+    virtual ~MOCK_PGM_BASE(){};
 
     KI_MOCK_METHOD_OVERRIDE( MacOpenFile, 1, void( const wxString& ) );
     KI_MOCK_METHOD_OVERRIDE( SetTextEditor, 1, void( const wxString& ) );
-    KI_MOCK_METHOD_OVERRIDE( GetTextEditor, 1, wxString&( bool ) );
+    KI_MOCK_METHOD_OVERRIDE( GetTextEditor, 1, wxString & (bool) );
     KI_MOCK_METHOD_OVERRIDE( AskUserForPreferredEditor, 1, const wxString( const wxString& ) );
     KI_MOCK_CONST_METHOD_OVERRIDE( GetPdfBrowserName, 0, const wxString&() );
     KI_MOCK_METHOD_OVERRIDE( SetPdfBrowserName, 1, void( const wxString& ) );
@@ -50,10 +51,10 @@ MOCK_BASE_CLASS( MOCK_PGM_BASE, PGM_BASE )
     }
 
     // following functions will not be mocked in order to mimic old qa behavior
-//    MOCK_METHOD( App, 0, wxApp&() );
-//    MOCK_METHOD( GetLocale, 0, wxLocale*() );
-//    MOCK_METHOD( GetSettingsManager, 0, SETTINGS_MANAGER&() );
-//    MOCK_METHOD( SetLanguagePath, 0, void() );
-//    MOCK_CONST_METHOD( GetExecutablePath, 0, const wxString&() );
-//    MOCK_METHOD( GetSettingsManager, 0, SETTINGS_MANAGER&() );
+    //    MOCK_METHOD( App, 0, wxApp&() );
+    //    MOCK_METHOD( GetLocale, 0, wxLocale*() );
+    //    MOCK_METHOD( GetSettingsManager, 0, SETTINGS_MANAGER&() );
+    //    MOCK_METHOD( SetLanguagePath, 0, void() );
+    //    MOCK_CONST_METHOD( GetExecutablePath, 0, const wxString&() );
+    //    MOCK_METHOD( GetSettingsManager, 0, SETTINGS_MANAGER&() );
 };

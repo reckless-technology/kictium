@@ -97,19 +97,19 @@
 #include <wx/crt.h>
 
 // The main sheet of the project
-SCH_SHEET*  g_RootSheet = nullptr;
+SCH_SHEET* g_RootSheet = nullptr;
 
 
-namespace SCH {
+namespace SCH
+{
 
 // Non-job kiface exports for diff/merge (returned by IfaceOrAddress). Defined
 // after the kiface instance so they can route into its jobs handler.
-static int eeschemaMergeExport( int aKind, const wxString& aAncestor, const wxString& aOurs,
-                                const wxString& aTheirs, const wxString& aOutput, bool aInteractive,
-                                bool aSingleFile, REPORTER* aReporter );
+static int eeschemaMergeExport( int aKind, const wxString& aAncestor, const wxString& aOurs, const wxString& aTheirs,
+                                const wxString& aOutput, bool aInteractive, bool aSingleFile, REPORTER* aReporter );
 static int eeschemaOpenDiffDialogExport( int aKind, const wxString& aFileA, const wxString& aFileB,
-                                         const wxString& aLabelA, const wxString& aLabelB,
-                                         wxWindow* aParent, REPORTER* aReporter );
+                                         const wxString& aLabelA, const wxString& aLabelB, wxWindow* aParent,
+                                         REPORTER* aReporter );
 static KICAD_DIFF::DIFF_CANVAS_CONTEXT*
 eeschemaAttachDiffCanvasesExport( int aKind, const wxString& aFileA, const wxString& aFileB,
                                   WIDGET_DIFF_CANVAS* aBefore, WIDGET_DIFF_CANVAS* aAfter,
@@ -266,8 +266,7 @@ static bool symbolFootprintFieldNamesFootprint( const LIB_SYMBOL& aSymbol, const
 {
     LIB_ID fieldId;
 
-    if( fieldId.Parse( effectiveFootprintText( aSymbol ) ) == -1
-        && footprintReferenceMatches( fieldId, aFootprint ) )
+    if( fieldId.Parse( effectiveFootprintText( aSymbol ) ) == -1 && footprintReferenceMatches( fieldId, aFootprint ) )
     {
         aMatch.m_MatchesFootprintField = true;
         return true;
@@ -285,8 +284,7 @@ static bool symbolFootprintFieldNamesFootprint( const LIB_SYMBOL& aSymbol, const
  * way that applies, so that the caller can list a symbol for one of them and still say which
  * others it has.
  */
-static std::optional<FOOTPRINT_USER_MATCH> symbolUsesFootprint( const LIB_SYMBOL& aSymbol,
-                                                                const LIB_ID& aFootprint )
+static std::optional<FOOTPRINT_USER_MATCH> symbolUsesFootprint( const LIB_SYMBOL& aSymbol, const LIB_ID& aFootprint )
 {
     FOOTPRINT_USER_MATCH match;
     match.m_Symbol = aSymbol.GetLibId();
@@ -445,7 +443,8 @@ static struct IFACE : public KIFACE_BASE, public UNITS_PROVIDER
             KIFACE_BASE( aName, aType ),
             UNITS_PROVIDER( schIUScale, EDA_UNITS::MM ),
             m_libraryPreloadInProgress( false )
-    {}
+    {
+    }
 
     bool OnKifaceStart( PGM_BASE* aProgram, int aCtlBits, KIWAY* aKiway ) override;
 
@@ -453,7 +452,8 @@ static struct IFACE : public KIFACE_BASE, public UNITS_PROVIDER
 
     void OnKifaceEnd() override;
 
-    wxWindow* CreateKiWindow( wxWindow* aParent, int aClassId, KIWAY* aKiway, int aCtlBits [[maybe_unused]] = 0 ) override
+    wxWindow* CreateKiWindow( wxWindow* aParent, int aClassId, KIWAY* aKiway,
+                              int aCtlBits [[maybe_unused]] = 0 ) override
     {
         switch( aClassId )
         {
@@ -473,8 +473,7 @@ static struct IFACE : public KIFACE_BASE, public UNITS_PROVIDER
             return frame;
         }
 
-        case FRAME_SCH_SYMBOL_EDITOR:
-            return new SYMBOL_EDIT_FRAME( aKiway, aParent );
+        case FRAME_SCH_SYMBOL_EDITOR: return new SYMBOL_EDIT_FRAME( aKiway, aParent );
 
         case FRAME_SIMULATOR:
         {
@@ -491,12 +490,11 @@ static struct IFACE : public KIFACE_BASE, public UNITS_PROVIDER
             }
         }
 
-        case FRAME_SCH_VIEWER:
-            return new SYMBOL_VIEWER_FRAME( aKiway, aParent );
+        case FRAME_SCH_VIEWER: return new SYMBOL_VIEWER_FRAME( aKiway, aParent );
 
         case FRAME_SYMBOL_CHOOSER:
         {
-            bool cancelled = false;
+            bool                  cancelled = false;
             SYMBOL_CHOOSER_FRAME* chooser = new SYMBOL_CHOOSER_FRAME( aKiway, aParent, cancelled );
 
             if( cancelled )
@@ -561,7 +559,7 @@ static struct IFACE : public KIFACE_BASE, public UNITS_PROVIDER
         case PANEL_SYM_TOOLBARS:
         {
             APP_SETTINGS_BASE* cfg = GetAppSettings<SYMBOL_EDITOR_SETTINGS>( "sch_symbol" );
-            TOOLBAR_SETTINGS*  tb  = GetToolbarSettings<SYMBOL_EDIT_TOOLBAR_SETTINGS>( "symbol_editor-toolbars" );
+            TOOLBAR_SETTINGS*  tb = GetToolbarSettings<SYMBOL_EDIT_TOOLBAR_SETTINGS>( "symbol_editor-toolbars" );
 
             std::vector<TOOL_ACTION*>            actions;
             std::vector<ACTION_TOOLBAR_CONTROL*> controls;
@@ -575,8 +573,7 @@ static struct IFACE : public KIFACE_BASE, public UNITS_PROVIDER
             return new PANEL_TOOLBAR_CUSTOMIZATION( aParent, cfg, tb, FRAME_SCH_SYMBOL_EDITOR, actions, controls );
         }
 
-        case PANEL_SYM_COLORS:
-            return new PANEL_SYM_COLOR_SETTINGS( aParent );
+        case PANEL_SYM_COLORS: return new PANEL_SYM_COLOR_SETTINGS( aParent );
 
         case PANEL_SCH_DISP_OPTIONS:
             return new PANEL_EESCHEMA_DISPLAY_OPTIONS( aParent, GetAppSettings<EESCHEMA_SETTINGS>( "sch" ) );
@@ -621,7 +618,7 @@ static struct IFACE : public KIFACE_BASE, public UNITS_PROVIDER
         case PANEL_SCH_TOOLBARS:
         {
             APP_SETTINGS_BASE* cfg = GetAppSettings<EESCHEMA_SETTINGS>( "sch" );
-            TOOLBAR_SETTINGS*  tb  = GetToolbarSettings<SCH_EDIT_TOOLBAR_SETTINGS>( "eeschema-toolbars" );
+            TOOLBAR_SETTINGS*  tb = GetToolbarSettings<SCH_EDIT_TOOLBAR_SETTINGS>( "eeschema-toolbars" );
 
             std::vector<TOOL_ACTION*>            actions;
             std::vector<ACTION_TOOLBAR_CONTROL*> controls;
@@ -635,11 +632,9 @@ static struct IFACE : public KIFACE_BASE, public UNITS_PROVIDER
             return new PANEL_TOOLBAR_CUSTOMIZATION( aParent, cfg, tb, FRAME_SCH, actions, controls );
         }
 
-        case PANEL_SCH_COLORS:
-            return new PANEL_EESCHEMA_COLOR_SETTINGS( aParent );
+        case PANEL_SCH_COLORS: return new PANEL_EESCHEMA_COLOR_SETTINGS( aParent );
 
-        case PANEL_SCH_FIELD_NAME_TEMPLATES:
-            return new PANEL_TEMPLATE_FIELDNAMES( aParent, nullptr );
+        case PANEL_SCH_FIELD_NAME_TEMPLATES: return new PANEL_TEMPLATE_FIELDNAMES( aParent, nullptr );
 
         case PANEL_SCH_DATA_SOURCES:
         {
@@ -654,11 +649,9 @@ static struct IFACE : public KIFACE_BASE, public UNITS_PROVIDER
             return new class PANEL_SCH_DATA_SOURCES( aParent, frame );
         }
 
-        case PANEL_SCH_SIMULATOR:
-            return new PANEL_SIMULATOR_PREFERENCES( aParent );
+        case PANEL_SCH_SIMULATOR: return new PANEL_SIMULATOR_PREFERENCES( aParent );
 
-        default:
-            return nullptr;
+        default: return nullptr;
         }
     }
 
@@ -676,7 +669,7 @@ static struct IFACE : public KIFACE_BASE, public UNITS_PROVIDER
     {
         switch( aDataId )
         {
-            case KIFACE_NETLIST_SCHEMATIC:
+        case KIFACE_NETLIST_SCHEMATIC:
             return KifaceServiceAddress<KIFACE_NETLIST_SCHEMATIC_SERVICE>( &generateSchematicNetlist );
 
         case KIFACE_FILTER_FOOTPRINT_USERS:
@@ -709,24 +702,20 @@ static struct IFACE : public KIFACE_BASE, public UNITS_PROVIDER
      * paths in them that need updating).
      */
     void SaveFileAs( const wxString& aProjectBasePath, const wxString& aProjectName,
-                     const wxString& aNewProjectBasePath, const wxString& aNewProjectName,
-                     const wxString& aSrcFilePath, wxString& aErrors ) override;
+                     const wxString& aNewProjectBasePath, const wxString& aNewProjectName, const wxString& aSrcFilePath,
+                     wxString& aErrors ) override;
 
 
     int HandleJob( JOB* aJob, REPORTER* aReporter, PROGRESS_REPORTER* aProgressReporter ) override;
 
     bool HandleJobConfig( JOB* aJob, wxWindow* aParent ) override;
 
-    bool HandleApiOpenDocument( const DOCUMENT_SPEC& aSpec,
-                                KICAD_API_SERVER* aServer,
-                                wxString* aError ) override;
+    bool HandleApiOpenDocument( const DOCUMENT_SPEC& aSpec, KICAD_API_SERVER* aServer, wxString* aError ) override;
 
     bool handleCreateSchematic( const wxString& aPath, KICAD_API_SERVER* aServer, wxString* aError );
     bool handleOpenSymbol( const wxString& aProjectPath, const wxString& aLibIdStr, KICAD_API_SERVER* aServer,
                            wxString* aError );
-    bool HandleApiCloseDocument( const DOCUMENT_SPEC& aSpec,
-                                 KICAD_API_SERVER* aServer,
-                                 wxString* aError ) override;
+    bool HandleApiCloseDocument( const DOCUMENT_SPEC& aSpec, KICAD_API_SERVER* aServer, wxString* aError ) override;
 
     void PreloadLibraries( KIWAY* aKiway ) override;
     void CancelPreload( bool aBlock = true ) override;
@@ -745,33 +734,30 @@ private:
     void closeSchematic( KICAD_API_SERVER* aServer );
     void closeSymbol( KICAD_API_SERVER* aServer );
 
-    KIWAY*                                    m_kiway = nullptr;
-    SCHEMATIC*                                m_openSchematic = nullptr;
-    std::shared_ptr<HEADLESS_SCH_CONTEXT>     m_openContext;
+    KIWAY*                                          m_kiway = nullptr;
+    SCHEMATIC*                                      m_openSchematic = nullptr;
+    std::shared_ptr<HEADLESS_SCH_CONTEXT>           m_openContext;
     std::shared_ptr<HEADLESS_SYMBOL_EDITOR_CONTEXT> m_openSymbolContext;
     std::unique_ptr<API_HANDLER_SYMBOL>             m_openSymbolHandler;
-    std::unique_ptr<API_HANDLER_SCH>          m_openHandler;
-    std::unique_ptr<API_HANDLER_SCH_LIBRARIES> m_apiHandlerSchLibs;
+    std::unique_ptr<API_HANDLER_SCH>                m_openHandler;
+    std::unique_ptr<API_HANDLER_SCH_LIBRARIES>      m_apiHandlerSchLibs;
 
 } kiface( "eeschema", KIWAY::FACE_SCH );
 
 
-int eeschemaMergeExport( int aKind, const wxString& aAncestor, const wxString& aOurs,
-                         const wxString& aTheirs, const wxString& aOutput, bool aInteractive,
-                         bool aSingleFile, REPORTER* aReporter )
+int eeschemaMergeExport( int aKind, const wxString& aAncestor, const wxString& aOurs, const wxString& aTheirs,
+                         const wxString& aOutput, bool aInteractive, bool aSingleFile, REPORTER* aReporter )
 {
-    return kiface.JobHandler()->RunMerge( static_cast<KICAD_DIFF::DOC_KIND>( aKind ), aAncestor,
-                                          aOurs, aTheirs, aOutput, aInteractive, aSingleFile,
-                                          aReporter );
+    return kiface.JobHandler()->RunMerge( static_cast<KICAD_DIFF::DOC_KIND>( aKind ), aAncestor, aOurs, aTheirs,
+                                          aOutput, aInteractive, aSingleFile, aReporter );
 }
 
 
-int eeschemaOpenDiffDialogExport( int aKind, const wxString& aFileA, const wxString& aFileB,
-                                  const wxString& aLabelA, const wxString& aLabelB,
-                                  wxWindow* aParent, REPORTER* aReporter )
+int eeschemaOpenDiffDialogExport( int aKind, const wxString& aFileA, const wxString& aFileB, const wxString& aLabelA,
+                                  const wxString& aLabelB, wxWindow* aParent, REPORTER* aReporter )
 {
-    return kiface.JobHandler()->OpenDiffDialog( static_cast<KICAD_DIFF::DOC_KIND>( aKind ), aFileA,
-                                                aFileB, aLabelA, aLabelB, aParent, aReporter );
+    return kiface.JobHandler()->OpenDiffDialog( static_cast<KICAD_DIFF::DOC_KIND>( aKind ), aFileA, aFileB, aLabelA,
+                                                aLabelB, aParent, aReporter );
 }
 
 
@@ -785,17 +771,21 @@ KICAD_DIFF::DIFF_CANVAS_CONTEXT* eeschemaAttachDiffCanvasesExport( int aKind, co
                                                     aAfter, *aDiff, aReporter );
 }
 
-} // namespace
+} // namespace SCH
 
 using namespace SCH;
 
 
-KIFACE_BASE& Kiface() { return kiface; }
+KIFACE_BASE& Kiface()
+{
+    return kiface;
+}
 
 
 // KIFACE_GETTER's actual spelling is a substitution macro found in kiway.h.
 // KIFACE_GETTER will not have name mangling due to declaration in kiway.h.
-KIFACE_API KIFACE* KIFACE_GETTER(  int* aKIFACEversion [[maybe_unused]], int aKiwayVersion [[maybe_unused]], PGM_BASE* aProgram [[maybe_unused]] )
+KIFACE_API KIFACE* KIFACE_GETTER( int* aKIFACEversion [[maybe_unused]], int aKiwayVersion [[maybe_unused]],
+                                  PGM_BASE* aProgram [[maybe_unused]] )
 {
     return &kiface;
 }
@@ -839,7 +829,7 @@ bool IFACE::OnKifaceStart( PGM_BASE* aProgram, int aCtlBits, KIWAY* aKiway )
     // Register the schematic and symbol-library merge drivers with libgit2 so
     // `.gitattributes` entries `merge=kicad-sch` and `merge=kicad-sym-lib`
     // route through KiCad-aware merge logic.
-    KIGIT::RegisterMergeDriver( "kicad-sch",     &KIGIT_SCH_MERGE::Apply );
+    KIGIT::RegisterMergeDriver( "kicad-sch", &KIGIT_SCH_MERGE::Apply );
     KIGIT::RegisterMergeDriver( "kicad-sym-lib", &KIGIT_SYM_LIB_MERGE::Apply );
 
     return true;
@@ -870,49 +860,46 @@ void IFACE::PreloadLibraries( KIWAY* aKiway )
 
     Pgm().ClearLibraryLoadMessages();
 
-    m_libraryPreloadBackgroundJob =
-            Pgm().GetBackgroundJobMonitor().Create( _( "Loading Symbol Libraries" ) );
+    m_libraryPreloadBackgroundJob = Pgm().GetBackgroundJobMonitor().Create( _( "Loading Symbol Libraries" ) );
 
-    auto preload =
-        [this, aKiway]() -> void
+    auto preload = [this, aKiway]() -> void
+    {
+        std::shared_ptr<BACKGROUND_JOB_REPORTER> reporter = m_libraryPreloadBackgroundJob->m_reporter;
+
+        SYMBOL_LIBRARY_ADAPTER* adapter = PROJECT_SCH::SymbolLibAdapter( &aKiway->Prj() );
+
+        reporter->Report( _( "Loading Symbol Libraries" ) );
+        bool aborted = !adapter->RunPreload( *reporter, m_libraryPreloadAbort );
+
+        // If aborted, skip operations that use the adapter since the project may have changed
+        // and the adapter's project reference could be stale. This prevents use-after-free
+        // crashes when switching projects during library preload.
+        if( !aborted )
         {
-            std::shared_ptr<BACKGROUND_JOB_REPORTER> reporter =
-                    m_libraryPreloadBackgroundJob->m_reporter;
+            // Collect library load errors for async reporting
+            Pgm().AddLibraryLoadMessages( adapter->GetLibraryLoadErrors() );
+        }
+        else
+        {
+            wxLogTrace( traceLibraries, "eeschema PreloadLibraries: aborted, skipping symbol processing" );
+        }
 
-            SYMBOL_LIBRARY_ADAPTER* adapter = PROJECT_SCH::SymbolLibAdapter( &aKiway->Prj() );
+        Pgm().GetBackgroundJobMonitor().Remove( m_libraryPreloadBackgroundJob );
+        m_libraryPreloadBackgroundJob.reset();
 
-            reporter->Report( _( "Loading Symbol Libraries" ) );
-            bool aborted = !adapter->RunPreload( *reporter, m_libraryPreloadAbort );
+        // Only send reload notifications if we weren't aborted
+        if( !aborted )
+        {
+            std::string payload = "";
+            aKiway->ExpressMail( FRAME_SCH, MAIL_RELOAD_LIB, payload, nullptr, true );
+            aKiway->ExpressMail( FRAME_SCH_SYMBOL_EDITOR, MAIL_RELOAD_LIB, payload, nullptr, true );
+            aKiway->ExpressMail( FRAME_SCH_VIEWER, MAIL_RELOAD_LIB, payload, nullptr, true );
+        }
 
-            // If aborted, skip operations that use the adapter since the project may have changed
-            // and the adapter's project reference could be stale. This prevents use-after-free
-            // crashes when switching projects during library preload.
-            if( !aborted )
-            {
-                // Collect library load errors for async reporting
-                Pgm().AddLibraryLoadMessages( adapter->GetLibraryLoadErrors() );
-            }
-            else
-            {
-                wxLogTrace( traceLibraries, "eeschema PreloadLibraries: aborted, skipping symbol processing" );
-            }
-
-            Pgm().GetBackgroundJobMonitor().Remove( m_libraryPreloadBackgroundJob );
-            m_libraryPreloadBackgroundJob.reset();
-
-            // Only send reload notifications if we weren't aborted
-            if( !aborted )
-            {
-                std::string payload = "";
-                aKiway->ExpressMail( FRAME_SCH, MAIL_RELOAD_LIB, payload, nullptr, true );
-                aKiway->ExpressMail( FRAME_SCH_SYMBOL_EDITOR, MAIL_RELOAD_LIB, payload, nullptr, true );
-                aKiway->ExpressMail( FRAME_SCH_VIEWER, MAIL_RELOAD_LIB, payload, nullptr, true );
-            }
-
-            // A cancel that came after the loop left the flag set, and it would end the next preload at once
-            m_libraryPreloadAbort.store( false );
-            m_libraryPreloadInProgress.store( false );
-        };
+        // A cancel that came after the loop left the flag set, and it would end the next preload at once
+        m_libraryPreloadAbort.store( false );
+        m_libraryPreloadInProgress.store( false );
+    };
 
     std::future<void> preloadFuture = std::async( std::launch::async, preload );
     m_libraryPreloadReturn = std::move( preloadFuture );
@@ -985,7 +972,7 @@ void IFACE::SaveFileAs( const wxString& aProjectBasePath, const wxString& aProje
     {
         if( destFile.GetName() == aProjectName )
         {
-            destFile.SetName( aNewProjectName  );
+            destFile.SetName( aNewProjectName );
         }
         else if( destFile.GetName() == aNewProjectName )
         {
@@ -995,12 +982,14 @@ void IFACE::SaveFileAs( const wxString& aProjectBasePath, const wxString& aProje
                 aErrors += wxS( "\n" );
 
             msg.Printf( _( "Cannot copy file '%s' as it will be overwritten by the new root "
-                           "sheet file." ), destFile.GetFullPath() );
+                           "sheet file." ),
+                        destFile.GetFullPath() );
             aErrors += msg;
             return;
         }
 
-        CopySexprFile( aSrcFilePath, destFile.GetFullPath(),
+        CopySexprFile(
+                aSrcFilePath, destFile.GetFullPath(),
                 [&]( const std::string& token, wxString& value ) -> bool
                 {
                     if( token == "project" && value == aProjectName )
@@ -1018,8 +1007,7 @@ void IFACE::SaveFileAs( const wxString& aProjectBasePath, const wxString& aProje
         // Symbols are not project-specific.  Keep their source names.
         KiCopyFile( aSrcFilePath, destFile.GetFullPath(), aErrors );
     }
-    else if( ext == FILEEXT::LegacySymbolLibFileExtension
-             || ext == FILEEXT::LegacySymbolDocumentFileExtension
+    else if( ext == FILEEXT::LegacySymbolLibFileExtension || ext == FILEEXT::LegacySymbolDocumentFileExtension
              || ext == FILEEXT::KiCadSymbolLibFileExtension )
     {
         if( destFile.GetName() == aProjectName + wxS( "-cache" ) )
@@ -1035,12 +1023,14 @@ void IFACE::SaveFileAs( const wxString& aProjectBasePath, const wxString& aProje
         if( destFile.GetName() == aProjectName )
             destFile.SetName( aNewProjectName );
 
-        CopySexprFile( aSrcFilePath, destFile.GetFullPath(),
+        CopySexprFile(
+                aSrcFilePath, destFile.GetFullPath(),
                 [&]( const std::string& token, wxString& value ) -> bool
                 {
                     if( token == "source" )
                     {
-                        for( const wxString& extension : { wxString( wxT( ".sch" ) ), wxString( wxT( ".kicad_sch" ) ) } )
+                        for( const wxString& extension :
+                             { wxString( wxT( ".sch" ) ), wxString( wxT( ".kicad_sch" ) ) } )
                         {
                             if( value == aProjectName + extension )
                             {
@@ -1078,9 +1068,8 @@ void IFACE::SaveFileAs( const wxString& aProjectBasePath, const wxString& aProje
             uri.Replace( wxS( "/" ) + aProjectName + wxS( "-cache.lib" ),
                          wxS( "/" ) + aNewProjectName + wxS( "-cache.lib" ) );
             uri.Replace( wxS( "/" ) + aProjectName + wxS( "-rescue.lib" ),
-                         wxS( "/" ) + aNewProjectName +  wxS( "-rescue.lib" ) );
-            uri.Replace( wxS( "/" ) + aProjectName + wxS( ".lib" ),
-                         wxS( "/" ) + aNewProjectName + wxS( ".lib" ) );
+                         wxS( "/" ) + aNewProjectName + wxS( "-rescue.lib" ) );
+            uri.Replace( wxS( "/" ) + aProjectName + wxS( ".lib" ), wxS( "/" ) + aNewProjectName + wxS( ".lib" ) );
 
             row.SetURI( uri );
         }
@@ -1088,13 +1077,13 @@ void IFACE::SaveFileAs( const wxString& aProjectBasePath, const wxString& aProje
         libTable.Save().map_error(
                 [&]( const LIBRARY_ERROR& aError [[maybe_unused]] )
                 {
-                        wxString msg;
+                    wxString msg;
 
-                        if( !aErrors.empty() )
-                            aErrors += wxT( "\n" );
+                    if( !aErrors.empty() )
+                        aErrors += wxT( "\n" );
 
-                        msg.Printf( _( "Cannot copy file '%s'." ), destFile.GetFullPath() );
-                        aErrors += msg;
+                    msg.Printf( _( "Cannot copy file '%s'." ), destFile.GetFullPath() );
+                    aErrors += msg;
                 } );
     }
     else
@@ -1153,8 +1142,7 @@ void IFACE::closeSymbol( KICAD_API_SERVER* aServer )
 }
 
 
-bool IFACE::HandleApiOpenDocument( const DOCUMENT_SPEC& aSpec,
-                                   KICAD_API_SERVER* aServer, wxString* aError )
+bool IFACE::HandleApiOpenDocument( const DOCUMENT_SPEC& aSpec, KICAD_API_SERVER* aServer, wxString* aError )
 {
     wxCHECK( aServer, false );
 

@@ -80,17 +80,16 @@ public:
     std::unique_ptr<FOOTPRINT> ParseFootprint( const nlohmann::json& aProject, const wxString& aFpUuid,
                                                const std::vector<nlohmann::json>& aLines );
 
-    void ParseBoard( BOARD* aBoard, const nlohmann::json& aProject,
-                     std::map<wxString, std::unique_ptr<FOOTPRINT>>&    aFootprintMap,
-                     const std::map<wxString, EASYEDAPRO::BLOB>&        aBlobMap,
-                     const std::multimap<wxString, EASYEDAPRO::POURED>& aPouredMap,
-                     const std::vector<nlohmann::json>& aLines, const wxString& aFpLibName );
+    void     ParseBoard( BOARD* aBoard, const nlohmann::json& aProject,
+                         std::map<wxString, std::unique_ptr<FOOTPRINT>>&    aFootprintMap,
+                         const std::map<wxString, EASYEDAPRO::BLOB>&        aBlobMap,
+                         const std::multimap<wxString, EASYEDAPRO::POURED>& aPouredMap,
+                         const std::vector<nlohmann::json>& aLines, const wxString& aFpLibName );
     wxString GetSafeSpacingRules() const;
 
 
-    std::vector<std::unique_ptr<PCB_SHAPE>> ParsePoly( BOARD_ITEM_CONTAINER* aContainer,
-                                                       nlohmann::json polyData, bool aClosed,
-                                                       bool aInFill ) const;
+    std::vector<std::unique_ptr<PCB_SHAPE>> ParsePoly( BOARD_ITEM_CONTAINER* aContainer, nlohmann::json polyData,
+                                                       bool aClosed, bool aInFill ) const;
 
     SHAPE_LINE_CHAIN ParseContour( nlohmann::json polyData, bool aInFill,
                                    int aMaxError = SHAPE_ARC::DefaultAccuracyForPCB() ) const;
@@ -99,8 +98,8 @@ public:
                                  const wxString& modelTransform ) const;
 
 private:
-    BOARD*   m_board;
-    VECTOR2D m_relOrigin;
+    BOARD*         m_board;
+    VECTOR2D       m_relOrigin;
     nlohmann::json m_safeSpacing;
 
 

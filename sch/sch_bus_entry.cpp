@@ -45,9 +45,9 @@
 
 
 SCH_BUS_ENTRY_BASE::SCH_BUS_ENTRY_BASE( KICAD_T aType, const VECTOR2I& pos, bool aFlipY ) :
-    SCH_ITEM( nullptr, aType )
+        SCH_ITEM( nullptr, aType )
 {
-    m_pos    = pos;
+    m_pos = pos;
     m_size.x = schIUScale.MilsToIU( DEFAULT_SCH_ENTRY_SIZE );
     m_size.y = schIUScale.MilsToIU( DEFAULT_SCH_ENTRY_SIZE );
 
@@ -67,9 +67,9 @@ SCH_BUS_ENTRY_BASE::SCH_BUS_ENTRY_BASE( KICAD_T aType, const VECTOR2I& pos, bool
 
 
 SCH_BUS_WIRE_ENTRY::SCH_BUS_WIRE_ENTRY( const VECTOR2I& pos, bool aFlipY ) :
-    SCH_BUS_ENTRY_BASE( SCH_BUS_WIRE_ENTRY_T, pos, aFlipY )
+        SCH_BUS_ENTRY_BASE( SCH_BUS_WIRE_ENTRY_T, pos, aFlipY )
 {
-    m_layer  = LAYER_WIRE;
+    m_layer = LAYER_WIRE;
     m_connected_bus_item = nullptr;
 
     m_lastResolvedWidth = schIUScale.MilsToIU( DEFAULT_WIRE_WIDTH_MILS );
@@ -79,18 +79,30 @@ SCH_BUS_WIRE_ENTRY::SCH_BUS_WIRE_ENTRY( const VECTOR2I& pos, bool aFlipY ) :
 
 
 SCH_BUS_WIRE_ENTRY::SCH_BUS_WIRE_ENTRY( const VECTOR2I& pos, int aQuadrant ) :
-    SCH_BUS_ENTRY_BASE( SCH_BUS_WIRE_ENTRY_T, pos, false )
+        SCH_BUS_ENTRY_BASE( SCH_BUS_WIRE_ENTRY_T, pos, false )
 {
     switch( aQuadrant )
     {
-    case 1: m_size.x *=  1; m_size.y *= -1; break;
-    case 2: m_size.x *=  1; m_size.y *=  1; break;
-    case 3: m_size.x *= -1; m_size.y *=  1; break;
-    case 4: m_size.x *= -1; m_size.y *= -1; break;
+    case 1:
+        m_size.x *= 1;
+        m_size.y *= -1;
+        break;
+    case 2:
+        m_size.x *= 1;
+        m_size.y *= 1;
+        break;
+    case 3:
+        m_size.x *= -1;
+        m_size.y *= 1;
+        break;
+    case 4:
+        m_size.x *= -1;
+        m_size.y *= -1;
+        break;
     default: wxFAIL_MSG( wxS( "SCH_BUS_WIRE_ENTRY ctor: unexpected quadrant" ) );
     }
 
-    m_layer  = LAYER_WIRE;
+    m_layer = LAYER_WIRE;
     m_connected_bus_item = nullptr;
 
     m_lastResolvedWidth = schIUScale.MilsToIU( DEFAULT_WIRE_WIDTH_MILS );
@@ -100,7 +112,7 @@ SCH_BUS_WIRE_ENTRY::SCH_BUS_WIRE_ENTRY( const VECTOR2I& pos, int aQuadrant ) :
 
 
 SCH_BUS_BUS_ENTRY::SCH_BUS_BUS_ENTRY( const VECTOR2I& pos, bool aFlipY ) :
-    SCH_BUS_ENTRY_BASE( SCH_BUS_BUS_ENTRY_T, pos, aFlipY )
+        SCH_BUS_ENTRY_BASE( SCH_BUS_BUS_ENTRY_T, pos, aFlipY )
 {
     m_layer = LAYER_BUS;
     m_connected_bus_items[0] = nullptr;
@@ -117,7 +129,7 @@ void SCH_BUS_ENTRY_BASE::Serialize( google::protobuf::Any& aContainer ) const
     using namespace kiapi::common;
 
     kiapi::schematic::types::BusEntry entry;
-    types::StrokeAttributes* stroke = entry.mutable_stroke();
+    types::StrokeAttributes*          stroke = entry.mutable_stroke();
 
     entry.mutable_id()->set_value( m_Uuid.AsStdString() );
     PackVector2( *entry.mutable_position(), m_pos, schIUScale );
@@ -304,7 +316,7 @@ int SCH_BUS_BUS_ENTRY::GetPenWidth() const
 }
 
 
-void SCH_BUS_WIRE_ENTRY::GetEndPoints( std::vector< DANGLING_END_ITEM >& aItemList )
+void SCH_BUS_WIRE_ENTRY::GetEndPoints( std::vector<DANGLING_END_ITEM>& aItemList )
 {
     DANGLING_END_ITEM item( WIRE_ENTRY_END, this, m_pos );
     aItemList.push_back( item );
@@ -314,7 +326,7 @@ void SCH_BUS_WIRE_ENTRY::GetEndPoints( std::vector< DANGLING_END_ITEM >& aItemLi
 }
 
 
-void SCH_BUS_BUS_ENTRY::GetEndPoints( std::vector< DANGLING_END_ITEM >& aItemList )
+void SCH_BUS_BUS_ENTRY::GetEndPoints( std::vector<DANGLING_END_ITEM>& aItemList )
 {
     DANGLING_END_ITEM item( BUS_ENTRY_END, this, m_pos );
     aItemList.push_back( item );
@@ -385,10 +397,9 @@ bool SCH_BUS_WIRE_ENTRY::UpdateDanglingState( std::vector<DANGLING_END_ITEM>& aI
             else if( IsPointOnSegment( item.GetPosition(), nextItem.GetPosition(), GetEnd() ) )
                 has_bus[1] = true;
         }
-            break;
+        break;
 
-        default:
-            break;
+        default: break;
         }
     }
 
@@ -401,7 +412,7 @@ bool SCH_BUS_WIRE_ENTRY::UpdateDanglingState( std::vector<DANGLING_END_ITEM>& aI
     else if( has_wire[1] || has_bus[1] )
         m_isEndDangling = false;
 
-    return (previousStateStart != m_isStartDangling) || (previousStateEnd != m_isEndDangling);
+    return ( previousStateStart != m_isStartDangling ) || ( previousStateEnd != m_isEndDangling );
 }
 
 
@@ -435,14 +446,13 @@ bool SCH_BUS_BUS_ENTRY::UpdateDanglingState( std::vector<DANGLING_END_ITEM>& aIt
             if( IsPointOnSegment( item.GetPosition(), nextItem.GetPosition(), GetEnd() ) )
                 m_isEndDangling = false;
         }
-            break;
+        break;
 
-        default:
-            break;
+        default: break;
         }
     }
 
-    return (previousStateStart != m_isStartDangling) || (previousStateEnd != m_isEndDangling);
+    return ( previousStateStart != m_isStartDangling ) || ( previousStateEnd != m_isEndDangling );
 }
 
 
@@ -458,7 +468,7 @@ std::vector<VECTOR2I> SCH_BUS_ENTRY_BASE::GetConnectionPoints() const
 }
 
 
-bool SCH_BUS_ENTRY_BASE::HasConnectivityChanges( const SCH_ITEM* aItem,
+bool SCH_BUS_ENTRY_BASE::HasConnectivityChanges( const SCH_ITEM*       aItem,
                                                  const SCH_SHEET_PATH* aInstance [[maybe_unused]] ) const
 {
     // Do not compare to ourselves.
@@ -477,13 +487,15 @@ bool SCH_BUS_ENTRY_BASE::HasConnectivityChanges( const SCH_ITEM* aItem,
 }
 
 
-wxString SCH_BUS_WIRE_ENTRY::GetItemDescription( UNITS_PROVIDER* aUnitsProvider [[maybe_unused]], bool aFull [[maybe_unused]] ) const
+wxString SCH_BUS_WIRE_ENTRY::GetItemDescription( UNITS_PROVIDER* aUnitsProvider [[maybe_unused]],
+                                                 bool            aFull [[maybe_unused]] ) const
 {
     return wxString( _( "Bus to wire entry" ) );
 }
 
 
-wxString SCH_BUS_BUS_ENTRY::GetItemDescription( UNITS_PROVIDER* aUnitsProvider [[maybe_unused]], bool aFull [[maybe_unused]] ) const
+wxString SCH_BUS_BUS_ENTRY::GetItemDescription( UNITS_PROVIDER* aUnitsProvider [[maybe_unused]],
+                                                bool            aFull [[maybe_unused]] ) const
 {
     return wxString( _( "Bus to bus entry" ) );
 }
@@ -532,15 +544,16 @@ bool SCH_BUS_ENTRY_BASE::HitTest( const SHAPE_LINE_CHAIN& aPoly, bool aContained
 
 
 void SCH_BUS_ENTRY_BASE::Plot( PLOTTER* aPlotter, bool aBackground, const SCH_PLOT_OPTS& aPlotOpts [[maybe_unused]],
-                               int aUnit [[maybe_unused]], int aBodyStyle [[maybe_unused]], const VECTOR2I& aOffset [[maybe_unused]], bool aDimmed [[maybe_unused]] )
+                               int aUnit [[maybe_unused]], int aBodyStyle [[maybe_unused]],
+                               const VECTOR2I& aOffset [[maybe_unused]], bool aDimmed [[maybe_unused]] )
 {
     if( aBackground )
         return;
 
     SCH_RENDER_SETTINGS* renderSettings = getRenderSettings( aPlotter );
 
-    COLOR4D color = ( GetBusEntryColor() == COLOR4D::UNSPECIFIED )
-                            ? renderSettings->GetLayerColor( m_layer ) : GetBusEntryColor();
+    COLOR4D color = ( GetBusEntryColor() == COLOR4D::UNSPECIFIED ) ? renderSettings->GetLayerColor( m_layer )
+                                                                   : GetBusEntryColor();
 
     if( color.m_text && Schematic() )
         color = COLOR4D( ResolveText( *color.m_text, &Schematic()->CurrentSheet() ) );
@@ -559,8 +572,7 @@ void SCH_BUS_ENTRY_BASE::Plot( PLOTTER* aPlotter, bool aBackground, const SCH_PL
 }
 
 
-void SCH_BUS_ENTRY_BASE::GetMsgPanelInfo( EDA_DRAW_FRAME* aFrame,
-                                          std::vector<MSG_PANEL_ITEM>& aList )
+void SCH_BUS_ENTRY_BASE::GetMsgPanelInfo( EDA_DRAW_FRAME* aFrame, std::vector<MSG_PANEL_ITEM>& aList )
 {
     wxString msg;
 
@@ -568,7 +580,7 @@ void SCH_BUS_ENTRY_BASE::GetMsgPanelInfo( EDA_DRAW_FRAME* aFrame,
     {
     default:
     case LAYER_WIRE: msg = _( "Wire" ); break;
-    case LAYER_BUS:  msg = _( "Bus" );  break;
+    case LAYER_BUS: msg = _( "Bus" ); break;
     }
 
     aList.emplace_back( _( "Bus Entry Type" ), msg );
@@ -578,7 +590,7 @@ void SCH_BUS_ENTRY_BASE::GetMsgPanelInfo( EDA_DRAW_FRAME* aFrame,
 }
 
 
-bool SCH_BUS_ENTRY_BASE::operator <( const SCH_ITEM& aItem ) const
+bool SCH_BUS_ENTRY_BASE::operator<( const SCH_ITEM& aItem ) const
 {
     if( Type() != aItem.Type() )
         return Type() < aItem.Type();
@@ -605,23 +617,22 @@ bool SCH_BUS_WIRE_ENTRY::ConnectionPropagatesTo( const EDA_ITEM* aItem ) const
 {
     // Don't generate connections between bus entries and buses, since there is
     // a connectivity change at that point (e.g. A[7..0] to A7)
-    if( ( aItem->Type() == SCH_LINE_T ) &&
-        ( static_cast<const SCH_LINE*>( aItem )->GetLayer() == LAYER_BUS ) )
+    if( ( aItem->Type() == SCH_LINE_T ) && ( static_cast<const SCH_LINE*>( aItem )->GetLayer() == LAYER_BUS ) )
     {
         return false;
     }
 
     // Same for bus junctions
-    if( ( aItem->Type() == SCH_JUNCTION_T ) &&
-        ( static_cast<const SCH_JUNCTION*>( aItem )->GetLayer() == LAYER_BUS_JUNCTION ) )
+    if( ( aItem->Type() == SCH_JUNCTION_T )
+        && ( static_cast<const SCH_JUNCTION*>( aItem )->GetLayer() == LAYER_BUS_JUNCTION ) )
     {
         return false;
     }
 
     // Don't generate connections between bus entries and bus labels that happen
     // to land at the same point on the bus wire as this bus entry
-    if( ( aItem->Type() == SCH_LABEL_T ) &&
-        SCH_CONNECTION::IsBusLabel( static_cast<const SCH_LABEL*>( aItem )->GetText() ) )
+    if( ( aItem->Type() == SCH_LABEL_T )
+        && SCH_CONNECTION::IsBusLabel( static_cast<const SCH_LABEL*>( aItem )->GetText() ) )
     {
         return false;
     }
@@ -690,21 +701,21 @@ static struct SCH_BUS_ENTRY_DESC
         if( wireLineStyleEnum.Choices().GetCount() == 0 )
         {
             wireLineStyleEnum.Map( WIRE_STYLE::DEFAULT, _HKI( "Default" ) )
-                             .Map( WIRE_STYLE::SOLID, _HKI( "Solid" ) )
-                             .Map( WIRE_STYLE::DASH, _HKI( "Dashed" ) )
-                             .Map( WIRE_STYLE::DOT, _HKI( "Dotted" ) )
-                             .Map( WIRE_STYLE::DASHDOT, _HKI( "Dash-Dot" ) )
-                             .Map( WIRE_STYLE::DASHDOTDOT, _HKI( "Dash-Dot-Dot" ) );
+                    .Map( WIRE_STYLE::SOLID, _HKI( "Solid" ) )
+                    .Map( WIRE_STYLE::DASH, _HKI( "Dashed" ) )
+                    .Map( WIRE_STYLE::DOT, _HKI( "Dotted" ) )
+                    .Map( WIRE_STYLE::DASHDOT, _HKI( "Dash-Dot" ) )
+                    .Map( WIRE_STYLE::DASHDOTDOT, _HKI( "Dash-Dot-Dot" ) );
         }
 
-        propMgr.AddProperty( new PROPERTY_ENUM<SCH_BUS_ENTRY_BASE, WIRE_STYLE>( _HKI( "Wire Style" ),
-                        &SCH_BUS_ENTRY_BASE::SetWireStyle, &SCH_BUS_ENTRY_BASE::GetWireStyle ) );
+        propMgr.AddProperty( new PROPERTY_ENUM<SCH_BUS_ENTRY_BASE, WIRE_STYLE>(
+                _HKI( "Wire Style" ), &SCH_BUS_ENTRY_BASE::SetWireStyle, &SCH_BUS_ENTRY_BASE::GetWireStyle ) );
 
-        propMgr.AddProperty( new PROPERTY<SCH_BUS_ENTRY_BASE, int>( _HKI( "Line Width" ),
-                        &SCH_BUS_ENTRY_BASE::SetPenWidth, &SCH_BUS_ENTRY_BASE::GetPenWidth,
-                        PROPERTY_DISPLAY::PT_SIZE ) );
+        propMgr.AddProperty(
+                new PROPERTY<SCH_BUS_ENTRY_BASE, int>( _HKI( "Line Width" ), &SCH_BUS_ENTRY_BASE::SetPenWidth,
+                                                       &SCH_BUS_ENTRY_BASE::GetPenWidth, PROPERTY_DISPLAY::PT_SIZE ) );
 
-        propMgr.AddProperty( new PROPERTY<SCH_BUS_ENTRY_BASE, COLOR4D>( _HKI( "Color" ),
-                        &SCH_BUS_ENTRY_BASE::SetBusEntryColor, &SCH_BUS_ENTRY_BASE::GetBusEntryColor ) );
+        propMgr.AddProperty( new PROPERTY<SCH_BUS_ENTRY_BASE, COLOR4D>(
+                _HKI( "Color" ), &SCH_BUS_ENTRY_BASE::SetBusEntryColor, &SCH_BUS_ENTRY_BASE::GetBusEntryColor ) );
     }
 } _SCH_BUS_ENTRY_DESC;

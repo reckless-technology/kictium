@@ -33,7 +33,7 @@
 
 
 UTF8::UTF8( const wxString& o ) :
-    m_s( (const char*) o.utf8_str() )
+        m_s( (const char*) o.utf8_str() )
 {
 }
 
@@ -44,7 +44,7 @@ wxString UTF8::wx_str() const
 }
 
 
-UTF8::operator wxString () const
+UTF8::operator wxString() const
 {
     return wxString( c_str(), wxConvUTF8 );
 }
@@ -87,16 +87,15 @@ int UTF8::uni_forward( const unsigned char* aSequence, unsigned* aResult )
         1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, // 70-7F
         */
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // 80-8F
-        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // B0-BF
-        0, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, // C0-C1 + C2-CF
-        2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, // D0-DF
-        3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, // E0-EF
-        4, 4, 4, 4, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0  // F0-F4 + F5-FF
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // B0-BF
+        0, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,                         // C0-C1 + C2-CF
+        2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,                         // D0-DF
+        3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,                         // E0-EF
+        4, 4, 4, 4, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0                          // F0-F4 + F5-FF
     };
 
-    int len = utf8_len[ *s - 0x80  /* top half of table is missing */ ];
+    int len = utf8_len[*s - 0x80 /* top half of table is missing */];
 
     switch( len )
     {
@@ -117,16 +116,13 @@ int UTF8::uni_forward( const unsigned char* aSequence, unsigned* aResult )
             return 0;
         }
 
-        ch =    ((s[0] & 0x1f) << 6) +
-                ((s[1] & 0x3f) << 0);
+        ch = ( ( s[0] & 0x1f ) << 6 ) + ( ( s[1] & 0x3f ) << 0 );
 
         // assert( ch > 0x007F && ch <= 0x07FF );
         break;
 
     case 3:
-        if( (s[1] & 0xc0) != 0x80 ||
-            (s[2] & 0xc0) != 0x80 ||
-            (s[0] == 0xE0 && s[1] < 0xA0)
+        if( ( s[1] & 0xc0 ) != 0x80 || ( s[2] & 0xc0 ) != 0x80 || ( s[0] == 0xE0 && s[1] < 0xA0 )
             // || (s[0] == 0xED && s[1] > 0x9F)
         )
         {
@@ -136,19 +132,14 @@ int UTF8::uni_forward( const unsigned char* aSequence, unsigned* aResult )
             return 0;
         }
 
-        ch =    ((s[0] & 0x0f) << 12) +
-                ((s[1] & 0x3f) << 6 ) +
-                ((s[2] & 0x3f) << 0 );
+        ch = ( ( s[0] & 0x0f ) << 12 ) + ( ( s[1] & 0x3f ) << 6 ) + ( ( s[2] & 0x3f ) << 0 );
 
         // assert( ch > 0x07FF && ch <= 0xFFFF );
         break;
 
     case 4:
-        if( (s[1] & 0xc0) != 0x80 ||
-            (s[2] & 0xc0) != 0x80 ||
-            (s[3] & 0xc0) != 0x80 ||
-            (s[0] == 0xF0 && s[1] < 0x90) ||
-            (s[0] == 0xF4 && s[1] > 0x8F) )
+        if( ( s[1] & 0xc0 ) != 0x80 || ( s[2] & 0xc0 ) != 0x80 || ( s[3] & 0xc0 ) != 0x80
+            || ( s[0] == 0xF0 && s[1] < 0x90 ) || ( s[0] == 0xF4 && s[1] > 0x8F ) )
         {
             if( aResult )
                 wxFAIL_MSG( wxS( "uni_forward: invalid continuation byte" ) );
@@ -156,10 +147,7 @@ int UTF8::uni_forward( const unsigned char* aSequence, unsigned* aResult )
             return 0;
         }
 
-        ch =    ((s[0] & 0x7)  << 18) +
-                ((s[1] & 0x3f) << 12) +
-                ((s[2] & 0x3f) << 6 ) +
-                ((s[3] & 0x3f) << 0 );
+        ch = ( ( s[0] & 0x7 ) << 18 ) + ( ( s[1] & 0x3f ) << 12 ) + ( ( s[2] & 0x3f ) << 6 ) + ( ( s[3] & 0x3f ) << 0 );
 
         // assert( ch > 0xFFFF && ch <= 0x10ffff );
         break;
@@ -179,7 +167,7 @@ bool IsUTF8( const char* aString )
     if( len )
     {
         const unsigned char* next = (unsigned char*) aString;
-        const unsigned char* end  = next + len;
+        const unsigned char* end = next + len;
 
         while( next < end )
         {
@@ -204,11 +192,11 @@ UTF8::UTF8( const wchar_t* txt )
 {
     try
     {
-        std::vector< char > temp( wcslen( txt ) * 4 + 1 );
+        std::vector<char> temp( wcslen( txt ) * 4 + 1 );
         wxConvUTF8.WC2MB( temp.data(), txt, temp.size() );
         m_s.assign( temp.data() );
     }
-    catch(...)
+    catch( ... )
     {
         auto string = wxSafeConvertWX2MB( txt );
         m_s.assign( string );
@@ -226,7 +214,7 @@ UTF8& UTF8::operator+=( unsigned w_ch )
     }
     else
     {
-        wchar_t wide_chr[2];    // buffer to store wide chars (UTF16) read from aText
+        wchar_t wide_chr[2]; // buffer to store wide chars (UTF16) read from aText
         wide_chr[1] = 0;
         wide_chr[0] = w_ch;
         UTF8 substr( wide_chr );

@@ -40,16 +40,16 @@ class PCB_VIA;
 
 enum class PCB_VIA_STITCH_LAYOUT
 {
-    PLAIN,      ///< Regular row/column grid.
-    STAGGERED,  ///< Odd rows shifted by half the pitch.
-    POISSON     ///< Tiled poisson distribution
+    PLAIN,     ///< Regular row/column grid.
+    STAGGERED, ///< Odd rows shifted by half the pitch.
+    POISSON    ///< Tiled poisson distribution
 };
 
 
 enum class PCB_VIA_STITCH_MODE
 {
-    STITCH,     ///< Fill the outline with vias with a pattern
-    GUARD       ///< Place vias to guard a net contained within
+    STITCH, ///< Fill the outline with vias with a pattern
+    GUARD   ///< Place vias to guard a net contained within
 };
 
 
@@ -68,7 +68,8 @@ public:
 
     wxString GetGeneratorType() const override { return GENERATOR_TYPE; }
 
-    wxString GetItemDescription( UNITS_PROVIDER* aUnitsProvider [[maybe_unused]], bool aFull [[maybe_unused]] ) const override
+    wxString GetItemDescription( UNITS_PROVIDER* aUnitsProvider [[maybe_unused]],
+                                 bool            aFull [[maybe_unused]] ) const override
     {
         return wxString( _( "Via Stitching" ) );
     }
@@ -85,12 +86,9 @@ public:
     }
     int GetNetCode() const;
 
-    void        SetNetCode( int aNetCode );
+    void SetNetCode( int aNetCode );
 
-    const BOX2I GetBoundingBox() const override
-    {
-        return m_outline.BBox();
-    }
+    const BOX2I GetBoundingBox() const override { return m_outline.BBox(); }
 
     bool HitTest( const VECTOR2I& aPosition, int aAccuracy = 0 ) const override
     {
@@ -120,7 +118,7 @@ public:
     bool     Update( GENERATOR_TOOL*, BOARD*, BOARD_COMMIT* ) override; // generate vias
     void     EditFinish( GENERATOR_TOOL*, BOARD*, BOARD_COMMIT* ) override;
     void     EditCancel( GENERATOR_TOOL*, BOARD*, BOARD_COMMIT* ) override;
-    void Remove( GENERATOR_TOOL*, BOARD*, BOARD_COMMIT* ) override;
+    void     Remove( GENERATOR_TOOL*, BOARD*, BOARD_COMMIT* ) override;
     wxString GetCommitMessage() const override { return _( "Stitching Update" ); }
 
     // Properties
@@ -129,7 +127,11 @@ public:
     int  GetViaDrill() const;
     void SetViaDrill( int aVal );
     int  GetPitch() const { return m_pitch; }
-    void SetPitch( int aVal ) { m_pitch = aVal; MarkDirty(); }
+    void SetPitch( int aVal )
+    {
+        m_pitch = aVal;
+        MarkDirty();
+    }
     PCB_VIA_STITCH_LAYOUT GetLayout() const { return m_layout; }
 
     void SetLayout( PCB_VIA_STITCH_LAYOUT aVal )
@@ -160,8 +162,12 @@ public:
     int  GetGuardedNetCode() const;
     void SetGuardedNetCode( int aNetCode );
 
-    uint32_t  GetSeed() const { return m_seed; }
-    void SetSeed( uint32_t aVal ) { m_seed = aVal; MarkDirty(); }
+    uint32_t GetSeed() const { return m_seed; }
+    void     SetSeed( uint32_t aVal )
+    {
+        m_seed = aVal;
+        MarkDirty();
+    }
 
     PCB_VIA*       ViaTemplate() { return m_viaTemplate.get(); }
     const PCB_VIA* ViaTemplate() const { return m_viaTemplate.get(); }
@@ -188,7 +194,7 @@ public:
     bool HasExclusions() const { return !m_excludedCells.empty() || !m_excludedPositions.empty(); }
 
     const STRING_ANY_MAP GetProperties() const override;
-    void SetProperties( const STRING_ANY_MAP& aProps ) override;
+    void                 SetProperties( const STRING_ANY_MAP& aProps ) override;
 
     void Serialize( google::protobuf::Any& aContainer ) const override;
     bool Deserialize( const google::protobuf::Any& aContainer ) override;
@@ -257,7 +263,7 @@ public:
      * min-distance is 1 / POISSON_TILE_PITCHES, scaled by (pitch * POISSON_TILE_PITCHES)
      * at use time → physical min-distance of `pitch`.
      */
-    static constexpr int      POISSON_TILE_PITCHES = 8;
+    static constexpr int POISSON_TILE_PITCHES = 8;
 
     /**
       * Fixed seed for baking the toroidal Poisson pattern.
@@ -278,15 +284,15 @@ public:
      * @param aPitch    arc-length spacing between samples, in IU.
      * @param aIsValid  helper function to determine if location can be occucpied by via
      */
-    static std::vector<VECTOR2I>
-    SampleGuardEnvelope( const SHAPE_POLY_SET& aEnvelope, const SHAPE_POLY_SET& aGuarded,
-                         int aPitch, const std::function<bool( const VECTOR2I& )>& aIsValid );
+    static std::vector<VECTOR2I> SampleGuardEnvelope( const SHAPE_POLY_SET& aEnvelope, const SHAPE_POLY_SET& aGuarded,
+                                                      int                                           aPitch,
+                                                      const std::function<bool( const VECTOR2I& )>& aIsValid );
 
 private:
-    int                   m_pitch  = 0;                   // center-to-center spacing
+    int                   m_pitch = 0; // center-to-center spacing
     PCB_VIA_STITCH_LAYOUT m_layout = PCB_VIA_STITCH_LAYOUT::PLAIN;
-    PCB_VIA_STITCH_MODE   m_mode   = PCB_VIA_STITCH_MODE::STITCH;
-    uint32_t              m_seed   = 0;                   // Tile random shift seed
+    PCB_VIA_STITCH_MODE   m_mode = PCB_VIA_STITCH_MODE::STITCH;
+    uint32_t              m_seed = 0; // Tile random shift seed
 
     std::unique_ptr<PCB_VIA> m_viaTemplate;
 
@@ -308,8 +314,8 @@ private:
     struct GRID_CONFIG
     {
         PCB_VIA_STITCH_LAYOUT layout = PCB_VIA_STITCH_LAYOUT::PLAIN;
-        PCB_VIA_STITCH_MODE   mode   = PCB_VIA_STITCH_MODE::STITCH;
-        int                   pitch  = 0;
+        PCB_VIA_STITCH_MODE   mode = PCB_VIA_STITCH_MODE::STITCH;
+        int                   pitch = 0;
 
         bool operator==( const GRID_CONFIG& aOther ) const = default;
     };

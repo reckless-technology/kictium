@@ -28,8 +28,7 @@ class DRC_RE_MINIMUM_TEXT_HEIGHT_THICKNESS_CONSTRAINT_DATA : public DRC_RE_BASE_
 public:
     DRC_RE_MINIMUM_TEXT_HEIGHT_THICKNESS_CONSTRAINT_DATA() = default;
 
-    explicit DRC_RE_MINIMUM_TEXT_HEIGHT_THICKNESS_CONSTRAINT_DATA(
-            const DRC_RE_BASE_CONSTRAINT_DATA& aBaseData ) :
+    explicit DRC_RE_MINIMUM_TEXT_HEIGHT_THICKNESS_CONSTRAINT_DATA( const DRC_RE_BASE_CONSTRAINT_DATA& aBaseData ) :
             DRC_RE_BASE_CONSTRAINT_DATA( aBaseData )
     {
     }
@@ -44,10 +43,7 @@ public:
 
     virtual ~DRC_RE_MINIMUM_TEXT_HEIGHT_THICKNESS_CONSTRAINT_DATA() = default;
 
-    BITMAPS GetOverlayBitmap() const override
-    {
-        return BITMAPS::constraint_minimum_text_height_and_thickness;
-    }
+    BITMAPS GetOverlayBitmap() const override { return BITMAPS::constraint_minimum_text_height_and_thickness; }
 
     std::vector<DRC_RE_FIELD_POSITION> GetFieldPositions() const override
     {
@@ -79,7 +75,8 @@ public:
         return result;
     }
 
-    std::vector<wxString> GetConstraintClauses( const RULE_GENERATION_CONTEXT& aContext [[maybe_unused]] ) const override
+    std::vector<wxString> GetConstraintClauses( const RULE_GENERATION_CONTEXT& aContext
+                                                [[maybe_unused]] ) const override
     {
         auto formatDimension = []( double aValue )
         {
@@ -89,8 +86,8 @@ public:
         wxString heightClause =
                 wxString::Format( wxS( "(constraint text_height (min %s))" ), formatDimension( m_minTextHeight ) );
 
-        wxString thicknessClause = wxString::Format( wxS( "(constraint line_width (min %s))" ),
-                                                     formatDimension( m_minTextThickness ) );
+        wxString thicknessClause =
+                wxString::Format( wxS( "(constraint line_width (min %s))" ), formatDimension( m_minTextThickness ) );
 
         return { heightClause, thicknessClause };
     }
@@ -102,9 +99,7 @@ public:
 
     void CopyFrom( const ICopyable& aSource ) override
     {
-        const auto& source =
-                dynamic_cast<const DRC_RE_MINIMUM_TEXT_HEIGHT_THICKNESS_CONSTRAINT_DATA&>(
-                        aSource );
+        const auto& source = dynamic_cast<const DRC_RE_MINIMUM_TEXT_HEIGHT_THICKNESS_CONSTRAINT_DATA&>( aSource );
 
         DRC_RE_BASE_CONSTRAINT_DATA::CopyFrom( source );
 

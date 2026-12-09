@@ -45,10 +45,7 @@ public:
         return true;
     }
 
-    std::optional<int> OptValue() const
-    {
-        return m_value;
-    }
+    std::optional<int> OptValue() const { return m_value; }
 
     static wxVariantData* VariantDataFactory( const wxAny& aAny )
     {
@@ -77,10 +74,7 @@ public:
         return true;
     }
 
-    std::optional<double> OptValue() const
-    {
-        return m_value;
-    }
+    std::optional<double> OptValue() const { return m_value; }
 
     static wxVariantData* VariantDataFactory( const wxAny& aAny )
     {

@@ -108,10 +108,10 @@ void DIALOG_EXPORT_IDF3::ApplySettings( const IDF_EXPORT_SETTINGS& aSettings )
     switch( aSettings.originMode )
     {
     default:
-    case IDF_SETTINGS::COORD_ORIGIN::CENTER:  m_rbOriginBoardCenter->SetValue( true ); break;
-    case IDF_SETTINGS::COORD_ORIGIN::GRID:    m_rbOriginGrid->SetValue( true );        break;
-    case IDF_SETTINGS::COORD_ORIGIN::DRILL:   m_rbOriginDrill->SetValue( true );       break;
-    case IDF_SETTINGS::COORD_ORIGIN::USER:    m_rbOriginUser->SetValue( true );        break;
+    case IDF_SETTINGS::COORD_ORIGIN::CENTER: m_rbOriginBoardCenter->SetValue( true ); break;
+    case IDF_SETTINGS::COORD_ORIGIN::GRID: m_rbOriginGrid->SetValue( true ); break;
+    case IDF_SETTINGS::COORD_ORIGIN::DRILL: m_rbOriginDrill->SetValue( true ); break;
+    case IDF_SETTINGS::COORD_ORIGIN::USER: m_rbOriginUser->SetValue( true ); break;
     }
 
     m_xPos.SetValue( pcbIUScale.mmToIU( aSettings.userOriginX ) );
@@ -162,17 +162,17 @@ void DIALOG_EXPORT_IDF3::ApplyJobSettings( const JOB_EXPORT_PCB_IDF& aSettings )
     switch( aSettings.m_units )
     {
     default:
-    case IDF_SETTINGS::UNITS::MM:     settings.units = IDF_SETTINGS::UNITS::MM;     break;
-    case IDF_SETTINGS::UNITS::MILS:   settings.units = IDF_SETTINGS::UNITS::MILS;   break;
+    case IDF_SETTINGS::UNITS::MM: settings.units = IDF_SETTINGS::UNITS::MM; break;
+    case IDF_SETTINGS::UNITS::MILS: settings.units = IDF_SETTINGS::UNITS::MILS; break;
     }
 
     switch( aSettings.m_originMode )
     {
     default:
-    case IDF_SETTINGS::COORD_ORIGIN::CENTER:  settings.originMode = IDF_SETTINGS::COORD_ORIGIN::CENTER; break;
-    case IDF_SETTINGS::COORD_ORIGIN::GRID:    settings.originMode = IDF_SETTINGS::COORD_ORIGIN::GRID;   break;
-    case IDF_SETTINGS::COORD_ORIGIN::DRILL:   settings.originMode = IDF_SETTINGS::COORD_ORIGIN::DRILL;  break;
-    case IDF_SETTINGS::COORD_ORIGIN::USER:    settings.originMode = IDF_SETTINGS::COORD_ORIGIN::USER;   break;
+    case IDF_SETTINGS::COORD_ORIGIN::CENTER: settings.originMode = IDF_SETTINGS::COORD_ORIGIN::CENTER; break;
+    case IDF_SETTINGS::COORD_ORIGIN::GRID: settings.originMode = IDF_SETTINGS::COORD_ORIGIN::GRID; break;
+    case IDF_SETTINGS::COORD_ORIGIN::DRILL: settings.originMode = IDF_SETTINGS::COORD_ORIGIN::DRILL; break;
+    case IDF_SETTINGS::COORD_ORIGIN::USER: settings.originMode = IDF_SETTINGS::COORD_ORIGIN::USER; break;
     }
 
     // The job stores the origin in m_units; the project stores it in mm
@@ -198,18 +198,10 @@ void DIALOG_EXPORT_IDF3::GetJobSettings( JOB_EXPORT_PCB_IDF& aSettingsOut ) cons
     switch( settings.originMode )
     {
     default:
-    case IDF_SETTINGS::COORD_ORIGIN::CENTER:
-        aSettingsOut.m_originMode = IDF_SETTINGS::COORD_ORIGIN::CENTER;
-        break;
-    case IDF_SETTINGS::COORD_ORIGIN::GRID:
-        aSettingsOut.m_originMode = IDF_SETTINGS::COORD_ORIGIN::GRID;
-        break;
-    case IDF_SETTINGS::COORD_ORIGIN::DRILL:
-        aSettingsOut.m_originMode = IDF_SETTINGS::COORD_ORIGIN::DRILL;
-        break;
-    case IDF_SETTINGS::COORD_ORIGIN::USER:
-        aSettingsOut.m_originMode = IDF_SETTINGS::COORD_ORIGIN::USER;
-        break;
+    case IDF_SETTINGS::COORD_ORIGIN::CENTER: aSettingsOut.m_originMode = IDF_SETTINGS::COORD_ORIGIN::CENTER; break;
+    case IDF_SETTINGS::COORD_ORIGIN::GRID: aSettingsOut.m_originMode = IDF_SETTINGS::COORD_ORIGIN::GRID; break;
+    case IDF_SETTINGS::COORD_ORIGIN::DRILL: aSettingsOut.m_originMode = IDF_SETTINGS::COORD_ORIGIN::DRILL; break;
+    case IDF_SETTINGS::COORD_ORIGIN::USER: aSettingsOut.m_originMode = IDF_SETTINGS::COORD_ORIGIN::USER; break;
     }
 
     // The project stores the origin in mm; the job stores it in m_units
@@ -316,8 +308,7 @@ bool DIALOG_EXPORT_IDF3::checkFilenames()
     {
         if( fn.FileExists() && !fn.IsFileWritable() )
         {
-            wxMessageBox( wxString::Format( _( "Insufficient permissions to write file '%s'." ),
-                                            fn.GetFullPath() ),
+            wxMessageBox( wxString::Format( _( "Insufficient permissions to write file '%s'." ), fn.GetFullPath() ),
                           _( "IDF Export" ), wxOK | wxICON_ERROR );
 
             return false;
@@ -338,7 +329,7 @@ void DIALOG_EXPORT_IDF3::doExport()
 
     FILENAME_RESOLVER* resolver = PROJECT_PCB::Get3DCacheManager( &m_parent->Prj() )->GetResolver();
 
-    bool resetJob = false;
+    bool               resetJob = false;
     JOB_EXPORT_PCB_IDF job;
 
     if( !m_job )
@@ -371,10 +362,10 @@ void DIALOG_EXPORT_IDF3::doExport()
     switch( job.m_originMode )
     {
     default:
-    case IDF_SETTINGS::COORD_ORIGIN::CENTER:  projectSettings.originMode = IDF_SETTINGS::COORD_ORIGIN::CENTER; break;
-    case IDF_SETTINGS::COORD_ORIGIN::GRID:    projectSettings.originMode = IDF_SETTINGS::COORD_ORIGIN::GRID;   break;
-    case IDF_SETTINGS::COORD_ORIGIN::DRILL:   projectSettings.originMode = IDF_SETTINGS::COORD_ORIGIN::DRILL;  break;
-    case IDF_SETTINGS::COORD_ORIGIN::USER:    projectSettings.originMode = IDF_SETTINGS::COORD_ORIGIN::USER;   break;
+    case IDF_SETTINGS::COORD_ORIGIN::CENTER: projectSettings.originMode = IDF_SETTINGS::COORD_ORIGIN::CENTER; break;
+    case IDF_SETTINGS::COORD_ORIGIN::GRID: projectSettings.originMode = IDF_SETTINGS::COORD_ORIGIN::GRID; break;
+    case IDF_SETTINGS::COORD_ORIGIN::DRILL: projectSettings.originMode = IDF_SETTINGS::COORD_ORIGIN::DRILL; break;
+    case IDF_SETTINGS::COORD_ORIGIN::USER: projectSettings.originMode = IDF_SETTINGS::COORD_ORIGIN::USER; break;
     }
 
     // The job stores the origin in m_units; the project stores it in mm

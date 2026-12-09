@@ -45,10 +45,10 @@ namespace
     {
         switch( aItem->Type() )
         {
-        case SCH_SHAPE_T:   return _( "Graphic" );
-        case SCH_TEXT_T:    return _( "Text" );
+        case SCH_SHAPE_T: return _( "Graphic" );
+        case SCH_TEXT_T: return _( "Text" );
         case SCH_TEXTBOX_T: return _( "Text Box" );
-        default:            return _( "Item" );
+        default: return _( "Item" );
         }
     }
 
@@ -150,7 +150,11 @@ std::unique_ptr<LIB_SYMBOL> CombineSymbolEdits( const LIB_SYMBOL& aAncestor, con
     if( ourNames.contains( wxS( "Name" ) ) || theirNames.contains( wxS( "Name" ) ) )
         return nullptr;
 
-    if( std::ranges::any_of( ourNames, [&]( const wxString& aName ) { return theirNames.contains( aName ); } ) )
+    if( std::ranges::any_of( ourNames,
+                             [&]( const wxString& aName )
+                             {
+                                 return theirNames.contains( aName );
+                             } ) )
         return nullptr;
 
     const LIB_SYMBOL&  donor = theirsDonates ? aTheirs : aOurs;
@@ -234,8 +238,8 @@ std::unique_ptr<LIB_SYMBOL> CombineSymbolEdits( const LIB_SYMBOL& aAncestor, con
 
     // A donated property can undo the other side's edit, as a lower unit count drops its pins
     if( !merged
-        || !SYM_LIB_DIFFER::MergeKeepsBothSides( { { name, &aAncestor } }, { { name, &aOurs } },
-                                                 { { name, &aTheirs } }, { { name, merged.get() } } ) )
+        || !SYM_LIB_DIFFER::MergeKeepsBothSides( { { name, &aAncestor } }, { { name, &aOurs } }, { { name, &aTheirs } },
+                                                 { { name, merged.get() } } ) )
     {
         return nullptr;
     }

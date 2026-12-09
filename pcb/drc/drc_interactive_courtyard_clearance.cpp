@@ -43,7 +43,7 @@ void DRC_INTERACTIVE_COURTYARD_CLEARANCE::testCourtyardClearances()
 
     movingBBox.Inflate( m_largestCourtyardClearance );
 
-    for( FOOTPRINT* fpA: m_board->Footprints() )
+    for( FOOTPRINT* fpA : m_board->Footprints() )
     {
         if( fpA->IsSelected() )
             continue;
@@ -57,7 +57,7 @@ void DRC_INTERACTIVE_COURTYARD_CLEARANCE::testCourtyardClearances()
         const SHAPE_POLY_SET& backA = fpA->GetCourtyard( B_CrtYd );
 
         if( frontA.OutlineCount() == 0 && backA.OutlineCount() == 0 )
-             // No courtyards defined and no hole testing against other footprint's courtyards
+            // No courtyards defined and no hole testing against other footprint's courtyards
             continue;
 
         BOX2I frontABBox = frontA.BBoxFromCaches();
@@ -80,8 +80,7 @@ void DRC_INTERACTIVE_COURTYARD_CLEARANCE::testCourtyardClearances()
             int      actual;
             VECTOR2I pos;
 
-            if( frontA.OutlineCount() > 0 && frontB.OutlineCount() > 0
-                    && frontABBox.Intersects( frontBBBox ) )
+            if( frontA.OutlineCount() > 0 && frontB.OutlineCount() > 0 && frontABBox.Intersects( frontBBBox ) )
             {
                 // Currently, do not use DRC engine for calculation time reasons
                 // DRC_CONSTRAINT constraint = m_drcEngine->EvalRules( COURTYARD_CLEARANCE_CONSTRAINT, fpA, fpB, B_Cu );
@@ -92,11 +91,10 @@ void DRC_INTERACTIVE_COURTYARD_CLEARANCE::testCourtyardClearances()
                 {
                     m_itemsInConflict.insert( fpA );
                     m_itemsInConflict.insert( fpB );
-                 }
+                }
             }
 
-            if( backA.OutlineCount() > 0 && backB.OutlineCount() > 0
-                    && backABBox.Intersects( backBBBox ) )
+            if( backA.OutlineCount() > 0 && backB.OutlineCount() > 0 && backABBox.Intersects( backBBBox ) )
             {
                 // Currently, do not use DRC engine for calculation time reasons
                 // DRC_CONSTRAINT constraint = m_drcEngine->EvalRules( COURTYARD_CLEARANCE_CONSTRAINT, fpA, fpB, B_Cu );
@@ -112,23 +110,22 @@ void DRC_INTERACTIVE_COURTYARD_CLEARANCE::testCourtyardClearances()
 
             // Now test if a pad hole of some other footprint is inside the courtyard area
             // of the moved footprint
-            auto testPadAgainstCourtyards =
-                    [&]( const PAD* pad, FOOTPRINT* footprint ) -> bool
-                    {
-                        if( pad->HasHole() )
-                        {
-                            std::shared_ptr<SHAPE> hole = pad->GetEffectiveHoleShape();
-                            const SHAPE_POLY_SET& front = footprint->GetCachedCourtyard( F_CrtYd );
-                            const SHAPE_POLY_SET& back = footprint->GetCachedCourtyard( B_CrtYd );
+            auto testPadAgainstCourtyards = [&]( const PAD* pad, FOOTPRINT* footprint ) -> bool
+            {
+                if( pad->HasHole() )
+                {
+                    std::shared_ptr<SHAPE> hole = pad->GetEffectiveHoleShape();
+                    const SHAPE_POLY_SET&  front = footprint->GetCachedCourtyard( F_CrtYd );
+                    const SHAPE_POLY_SET&  back = footprint->GetCachedCourtyard( B_CrtYd );
 
-                            if( front.OutlineCount() > 0 && front.Collide( hole.get(), 0 ) )
-                                return true;
-                            else if( back.OutlineCount() > 0 && back.Collide( hole.get(), 0 ) )
-                                return true;
-                        }
+                    if( front.OutlineCount() > 0 && front.Collide( hole.get(), 0 ) )
+                        return true;
+                    else if( back.OutlineCount() > 0 && back.Collide( hole.get(), 0 ) )
+                        return true;
+                }
 
-                        return false;
-                    };
+                return false;
+            };
 
             bool skipNextCmp = false;
 
@@ -148,7 +145,7 @@ void DRC_INTERACTIVE_COURTYARD_CLEARANCE::testCourtyardClearances()
             }
 
             if( skipNextCmp )
-                continue;       // fpA and fpB are already in list
+                continue; // fpA and fpB are already in list
 
             if( ( frontB.OutlineCount() > 0 && frontBBBox.Intersects( fpABBox ) )
                 || ( backB.OutlineCount() > 0 && backBBBox.Intersects( fpABBox ) ) )
@@ -168,8 +165,7 @@ void DRC_INTERACTIVE_COURTYARD_CLEARANCE::testCourtyardClearances()
 
     for( ZONE* zone : m_board->Zones() )
     {
-        if( !zone->GetIsRuleArea() || !zone->HasKeepoutParametersSet()
-            || !zone->GetDoNotAllowFootprints() )
+        if( !zone->GetIsRuleArea() || !zone->HasKeepoutParametersSet() || !zone->GetDoNotAllowFootprints() )
         {
             continue;
         }
@@ -222,7 +218,7 @@ void DRC_INTERACTIVE_COURTYARD_CLEARANCE::Init( BOARD* aBoard )
     m_board = aBoard;
 
     // Update courtyard data and clear the COURTYARD_CONFLICT flag
-    for( FOOTPRINT* fp: m_board->Footprints() )
+    for( FOOTPRINT* fp : m_board->Footprints() )
     {
         fp->ClearFlags( COURTYARD_CONFLICT );
         fp->BuildCourtyardCaches();
@@ -246,20 +242,19 @@ bool DRC_INTERACTIVE_COURTYARD_CLEARANCE::Run()
 }
 
 
-void DRC_INTERACTIVE_COURTYARD_CLEARANCE::UpdateConflicts( KIGFX::VIEW* aView,
-                                                           bool aHighlightMoved )
+void DRC_INTERACTIVE_COURTYARD_CLEARANCE::UpdateConflicts( KIGFX::VIEW* aView, bool aHighlightMoved )
 {
     // Ensure the "old" conflicts are cleared
-    for( BOARD_ITEM* item: m_lastItemsInConflict )
+    for( BOARD_ITEM* item : m_lastItemsInConflict )
     {
-        item->ClearFlags(COURTYARD_CONFLICT );
+        item->ClearFlags( COURTYARD_CONFLICT );
         aView->Update( item, KIGFX::APPEARANCE );
         aView->MarkTargetDirty( KIGFX::TARGET_OVERLAY );
     }
 
     m_lastItemsInConflict.clear();
 
-    for( BOARD_ITEM* item: m_itemsInConflict )
+    for( BOARD_ITEM* item : m_itemsInConflict )
     {
         if( aHighlightMoved || !alg::contains( m_FpInMove, item ) )
         {
@@ -278,12 +273,10 @@ void DRC_INTERACTIVE_COURTYARD_CLEARANCE::UpdateConflicts( KIGFX::VIEW* aView,
 
 void DRC_INTERACTIVE_COURTYARD_CLEARANCE::ClearConflicts( KIGFX::VIEW* aView )
 {
-    for( BOARD_ITEM* item: m_lastItemsInConflict )
+    for( BOARD_ITEM* item : m_lastItemsInConflict )
     {
         item->ClearFlags( COURTYARD_CONFLICT );
         aView->Update( item );
         aView->MarkTargetDirty( KIGFX::TARGET_OVERLAY );
     }
 }
-
-

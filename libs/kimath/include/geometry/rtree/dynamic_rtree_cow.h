@@ -58,21 +58,19 @@ private:
     // Persistent immutable linked list of parent allocators.
     struct ALLOC_CHAIN
     {
-        std::shared_ptr<ALLOC>        allocator;
-        std::shared_ptr<ALLOC_CHAIN>  next;
+        std::shared_ptr<ALLOC>       allocator;
+        std::shared_ptr<ALLOC_CHAIN> next;
     };
 
 public:
-
-    COW_RTREE() : m_root( nullptr ), m_count( 0 ),
-                  m_allocator( std::make_shared<ALLOC>() )
+    COW_RTREE() :
+            m_root( nullptr ),
+            m_count( 0 ),
+            m_allocator( std::make_shared<ALLOC>() )
     {
     }
 
-    ~COW_RTREE()
-    {
-        releaseTree( m_root );
-    }
+    ~COW_RTREE() { releaseTree( m_root ); }
 
     // Move semantics
     COW_RTREE( COW_RTREE&& aOther ) noexcept :
@@ -124,8 +122,7 @@ public:
         clone.m_allocator = std::make_shared<ALLOC>();
 
         // Prepend our allocator to the parent chain (O(1), shared with siblings)
-        clone.m_parentChain = std::make_shared<ALLOC_CHAIN>(
-                ALLOC_CHAIN{ m_allocator, m_parentChain } );
+        clone.m_parentChain = std::make_shared<ALLOC_CHAIN>( ALLOC_CHAIN{ m_allocator, m_parentChain } );
 
         return clone;
     }
@@ -133,8 +130,7 @@ public:
     /**
      * Insert an item. If nodes along the path are shared, they are copied first.
      */
-    void Insert( const ELEMTYPE aMin[NUMDIMS], const ELEMTYPE aMax[NUMDIMS],
-                 const DATATYPE& aData )
+    void Insert( const ELEMTYPE aMin[NUMDIMS], const ELEMTYPE aMax[NUMDIMS], const DATATYPE& aData )
     {
         if( !m_root )
         {
@@ -154,8 +150,7 @@ public:
     /**
      * Remove an item. If nodes along the path are shared, they are copied first.
      */
-    bool Remove( const ELEMTYPE aMin[NUMDIMS], const ELEMTYPE aMax[NUMDIMS],
-                 const DATATYPE& aData )
+    bool Remove( const ELEMTYPE aMin[NUMDIMS], const ELEMTYPE aMax[NUMDIMS], const DATATYPE& aData )
     {
         if( !m_root )
             return false;
@@ -195,8 +190,7 @@ public:
      * Read-only, no CoW needed.
      */
     template <class VISITOR>
-    int Search( const ELEMTYPE aMin[NUMDIMS], const ELEMTYPE aMax[NUMDIMS],
-                VISITOR& aVisitor ) const
+    int Search( const ELEMTYPE aMin[NUMDIMS], const ELEMTYPE aMax[NUMDIMS], VISITOR& aVisitor ) const
     {
         int found = 0;
 
@@ -241,8 +235,10 @@ public:
         {
             for( int d = 0; d < NUMDIMS; ++d )
             {
-                if( e.min[d] < globalMin[d] ) globalMin[d] = e.min[d];
-                if( e.max[d] > globalMax[d] ) globalMax[d] = e.max[d];
+                if( e.min[d] < globalMin[d] )
+                    globalMin[d] = e.min[d];
+                if( e.max[d] > globalMax[d] )
+                    globalMax[d] = e.max[d];
             }
         }
 
@@ -266,10 +262,10 @@ public:
         for( size_t i = 0; i < aEntries.size(); ++i )
         {
             const auto& e = aEntries[i];
-            double cx = ( static_cast<double>( e.min[0] ) + e.max[0] ) * 0.5;
-            double cy = ( static_cast<double>( e.min[1] ) + e.max[1] ) * 0.5;
-            uint32_t hx = static_cast<uint32_t>( ( cx - globalMin[0] ) * scale[0] );
-            uint32_t hy = static_cast<uint32_t>( ( cy - globalMin[1] ) * scale[1] );
+            double      cx = ( static_cast<double>( e.min[0] ) + e.max[0] ) * 0.5;
+            double      cy = ( static_cast<double>( e.min[1] ) + e.max[1] ) * 0.5;
+            uint32_t    hx = static_cast<uint32_t>( ( cx - globalMin[0] ) * scale[0] );
+            uint32_t    hy = static_cast<uint32_t>( ( cy - globalMin[1] ) * scale[1] );
             sorted[i] = { KIRTREE::HilbertXY2D( 16, hx, hy ), i };
         }
 
@@ -290,15 +286,14 @@ public:
 
         // Pack into leaf nodes
         std::vector<NODE*> currentLevel;
-        size_t idx = 0;
+        size_t             idx = 0;
 
         while( idx < aEntries.size() )
         {
             NODE* leaf = m_allocator->Allocate();
             leaf->level = 0;
 
-            int fill = std::min( static_cast<int>( TMAXNODES ),
-                                 static_cast<int>( aEntries.size() - idx ) );
+            int fill = std::min( static_cast<int>( TMAXNODES ), static_cast<int>( aEntries.size() - idx ) );
 
             for( int i = 0; i < fill; ++i, ++idx )
             {
@@ -317,19 +312,18 @@ public:
         while( currentLevel.size() > 1 )
         {
             std::vector<NODE*> nextLevel;
-            size_t ci = 0;
+            size_t             ci = 0;
 
             while( ci < currentLevel.size() )
             {
                 NODE* parent = m_allocator->Allocate();
                 parent->level = level;
 
-                int fill = std::min( static_cast<int>( TMAXNODES ),
-                                     static_cast<int>( currentLevel.size() - ci ) );
+                int fill = std::min( static_cast<int>( TMAXNODES ), static_cast<int>( currentLevel.size() - ci ) );
 
                 for( int i = 0; i < fill; ++i, ++ci )
                 {
-                    NODE* child = currentLevel[ci];
+                    NODE*    child = currentLevel[ci];
                     ELEMTYPE cmin[NUMDIMS], cmax[NUMDIMS];
                     child->ComputeEnclosingBounds( cmin, cmax );
                     parent->SetChildBounds( i, cmin, cmax );
@@ -357,7 +351,10 @@ public:
     class Iterator
     {
     public:
-        Iterator() : m_atEnd( true ) {}
+        Iterator() :
+                m_atEnd( true )
+        {
+        }
 
         explicit Iterator( NODE* aRoot )
         {
@@ -380,15 +377,9 @@ public:
             return *this;
         }
 
-        bool operator==( const Iterator& aOther ) const
-        {
-            return m_atEnd == aOther.m_atEnd;
-        }
+        bool operator==( const Iterator& aOther ) const { return m_atEnd == aOther.m_atEnd; }
 
-        bool operator!=( const Iterator& aOther ) const
-        {
-            return !( *this == aOther );
-        }
+        bool operator!=( const Iterator& aOther ) const { return !( *this == aOther ); }
 
     private:
         struct STACK_ENTRY
@@ -434,8 +425,8 @@ public:
         }
 
         std::vector<STACK_ENTRY> m_stack;
-        DATATYPE                m_current = {};
-        bool                    m_atEnd = true;
+        DATATYPE                 m_current = {};
+        bool                     m_atEnd = true;
     };
 
     Iterator begin() const { return Iterator( m_root ); }
@@ -457,8 +448,7 @@ private:
             copy->count = aNode->count;
             copy->level = aNode->level;
             std::memcpy( copy->bounds, aNode->bounds, sizeof( aNode->bounds ) );
-            std::memcpy( copy->insertBounds, aNode->insertBounds,
-                         sizeof( aNode->insertBounds ) );
+            std::memcpy( copy->insertBounds, aNode->insertBounds, sizeof( aNode->insertBounds ) );
 
             if( aNode->IsLeaf() )
             {
@@ -474,8 +464,7 @@ private:
                     // Children are now shared between old and new node
                     if( copy->children[i] )
                     {
-                        copy->children[i]->refcount.fetch_add( 1,
-                                                                std::memory_order_relaxed );
+                        copy->children[i]->refcount.fetch_add( 1, std::memory_order_relaxed );
                     }
                 }
             }
@@ -537,17 +526,13 @@ private:
     /**
      * Release the entire tree rooted at aNode.
      */
-    void releaseTree( NODE* aNode )
-    {
-        releaseNode( aNode );
-    }
+    void releaseTree( NODE* aNode ) { releaseNode( aNode ); }
 
     /**
      * Simplified insertion (no forced reinsert, just split on overflow).
      * Sufficient for PNS router's incremental modifications to cloned trees.
      */
-    void insertSimple( NODE* aNode, const ELEMTYPE aMin[NUMDIMS],
-                       const ELEMTYPE aMax[NUMDIMS], const DATATYPE& aData )
+    void insertSimple( NODE* aNode, const ELEMTYPE aMin[NUMDIMS], const ELEMTYPE aMax[NUMDIMS], const DATATYPE& aData )
     {
         if( aNode->IsLeaf() )
         {
@@ -568,7 +553,7 @@ private:
         else
         {
             // Choose child with minimum area enlargement
-            int    bestIdx = 0;
+            int     bestIdx = 0;
             int64_t bestAreaInc = std::numeric_limits<int64_t>::max();
 
             for( int i = 0; i < aNode->count; ++i )
@@ -606,8 +591,7 @@ private:
     /**
      * Simple split for CoW insertion: median split along longest axis.
      */
-    void simpleSplit( NODE* aNode, const ELEMTYPE aMin[NUMDIMS],
-                      const ELEMTYPE aMax[NUMDIMS], const DATATYPE& aData )
+    void simpleSplit( NODE* aNode, const ELEMTYPE aMin[NUMDIMS], const ELEMTYPE aMax[NUMDIMS], const DATATYPE& aData )
     {
         struct ENTRY
         {
@@ -619,14 +603,14 @@ private:
             int64_t  sortKey;
         };
 
-        int total = aNode->count + 1;
+        int                total = aNode->count + 1;
         std::vector<ENTRY> entries( total );
 
         // Find longest axis
         ELEMTYPE nodeMin[NUMDIMS], nodeMax[NUMDIMS];
         aNode->ComputeEnclosingBounds( nodeMin, nodeMax );
 
-        int bestAxis = 0;
+        int      bestAxis = 0;
         ELEMTYPE bestExtent = 0;
 
         for( int d = 0; d < NUMDIMS; ++d )
@@ -648,8 +632,7 @@ private:
             aNode->GetChildBounds( i, entries[i].min, entries[i].max );
             aNode->GetInsertBounds( i, entries[i].insertMin, entries[i].insertMax );
             entries[i].data = aNode->data[i];
-            entries[i].sortKey = static_cast<int64_t>( entries[i].min[bestAxis] )
-                                 + entries[i].max[bestAxis];
+            entries[i].sortKey = static_cast<int64_t>( entries[i].min[bestAxis] ) + entries[i].max[bestAxis];
         }
 
         for( int d = 0; d < NUMDIMS; ++d )
@@ -661,8 +644,7 @@ private:
         }
 
         entries[aNode->count].data = aData;
-        entries[aNode->count].sortKey = static_cast<int64_t>( aMin[bestAxis] )
-                                        + aMax[bestAxis];
+        entries[aNode->count].sortKey = static_cast<int64_t>( aMin[bestAxis] ) + aMax[bestAxis];
 
         std::sort( entries.begin(), entries.end(),
                    []( const ENTRY& a, const ENTRY& b )
@@ -748,15 +730,13 @@ private:
         }
     }
 
-    bool removeImpl( NODE* aNode, const ELEMTYPE aMin[NUMDIMS],
-                     const ELEMTYPE aMax[NUMDIMS], const DATATYPE& aData )
+    bool removeImpl( NODE* aNode, const ELEMTYPE aMin[NUMDIMS], const ELEMTYPE aMax[NUMDIMS], const DATATYPE& aData )
     {
         if( aNode->IsLeaf() )
         {
             for( int i = 0; i < aNode->count; ++i )
             {
-                if( aNode->data[i] == aData
-                    && aNode->ChildOverlaps( i, aMin, aMax ) )
+                if( aNode->data[i] == aData && aNode->ChildOverlaps( i, aMin, aMax ) )
                 {
                     aNode->RemoveChild( i );
                     return true;
@@ -797,8 +777,8 @@ private:
     }
 
     template <class VISITOR>
-    void searchImpl( NODE* aNode, const ELEMTYPE aMin[NUMDIMS],
-                     const ELEMTYPE aMax[NUMDIMS], VISITOR& aVisitor, int& aFound ) const
+    void searchImpl( NODE* aNode, const ELEMTYPE aMin[NUMDIMS], const ELEMTYPE aMax[NUMDIMS], VISITOR& aVisitor,
+                     int& aFound ) const
     {
         if( aNode->IsLeaf() )
         {
@@ -823,10 +803,10 @@ private:
         }
     }
 
-    NODE*                              m_root = nullptr;
-    size_t                             m_count = 0;
-    std::shared_ptr<ALLOC>             m_allocator;
-    std::shared_ptr<ALLOC_CHAIN>       m_parentChain;
+    NODE*                        m_root = nullptr;
+    size_t                       m_count = 0;
+    std::shared_ptr<ALLOC>       m_allocator;
+    std::shared_ptr<ALLOC_CHAIN> m_parentChain;
 };
 
 } // namespace KIRTREE

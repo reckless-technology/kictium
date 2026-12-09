@@ -108,7 +108,7 @@ BOOST_AUTO_TEST_CASE( BASE_SETEqualityOperator )
 }
 
 // Test less-than operator
-BOOST_AUTO_TEST_CASE(BASE_SETComparisonOperator)
+BOOST_AUTO_TEST_CASE( BASE_SETComparisonOperator )
 {
     BASE_SET set1( 10 );
     BASE_SET set2( 10 );
@@ -126,7 +126,7 @@ BOOST_AUTO_TEST_CASE(BASE_SETComparisonOperator)
 }
 
 // Test compare function
-BOOST_AUTO_TEST_CASE(BASE_SETCompareFunction)
+BOOST_AUTO_TEST_CASE( BASE_SETCompareFunction )
 {
     BASE_SET set1( 10 );
     BASE_SET set2( 10 );
@@ -143,16 +143,16 @@ BOOST_AUTO_TEST_CASE(BASE_SETCompareFunction)
 
     set4.set( 2 );
 
-    BOOST_CHECK_EQUAL( set1.compare( set2 ), 0 ); // set1 and set2 are equal
-    BOOST_CHECK_EQUAL( set1.compare( set3 ), 1 ); // set1 is greater than set3
+    BOOST_CHECK_EQUAL( set1.compare( set2 ), 0 );  // set1 and set2 are equal
+    BOOST_CHECK_EQUAL( set1.compare( set3 ), 1 );  // set1 is greater than set3
     BOOST_CHECK_EQUAL( set3.compare( set1 ), -1 ); // set3 is less than set1
     BOOST_CHECK_EQUAL( set3.compare( set4 ), -1 ); // set3 is less than set4
-    BOOST_CHECK_EQUAL( set4.compare( set3 ), 1 ); // set4 is greater than set3
+    BOOST_CHECK_EQUAL( set4.compare( set3 ), 1 );  // set4 is greater than set3
 }
 
 
 // Test boolean operator&=
-BOOST_AUTO_TEST_CASE(BASE_SETAndAssignment)
+BOOST_AUTO_TEST_CASE( BASE_SETAndAssignment )
 {
     BASE_SET bs1( 10 );
     BASE_SET bs2( 10 );
@@ -168,7 +168,7 @@ BOOST_AUTO_TEST_CASE(BASE_SETAndAssignment)
 }
 
 // Test boolean operator|=
-BOOST_AUTO_TEST_CASE(BASE_SETOrAssignment)
+BOOST_AUTO_TEST_CASE( BASE_SETOrAssignment )
 {
     BASE_SET bs1( 10 );
     BASE_SET bs2( 10 );
@@ -183,7 +183,7 @@ BOOST_AUTO_TEST_CASE(BASE_SETOrAssignment)
 }
 
 // Test boolean operator^=
-BOOST_AUTO_TEST_CASE(BASE_SETXorAssignment)
+BOOST_AUTO_TEST_CASE( BASE_SETXorAssignment )
 {
     BASE_SET bs1( 10 );
     BASE_SET bs2( 10 );
@@ -199,7 +199,7 @@ BOOST_AUTO_TEST_CASE(BASE_SETXorAssignment)
 }
 
 // Test boolean operator~
-BOOST_AUTO_TEST_CASE(BASE_SETNotOperator)
+BOOST_AUTO_TEST_CASE( BASE_SETNotOperator )
 {
     BASE_SET bs1( 4 );
     bs1.set( 1 );
@@ -213,7 +213,7 @@ BOOST_AUTO_TEST_CASE(BASE_SETNotOperator)
 }
 
 // Test non-member operator&
-BOOST_AUTO_TEST_CASE(BASE_SETAndOperator)
+BOOST_AUTO_TEST_CASE( BASE_SETAndOperator )
 {
     BASE_SET bs1( 10 );
     BASE_SET bs2( 10 );
@@ -229,7 +229,7 @@ BOOST_AUTO_TEST_CASE(BASE_SETAndOperator)
 }
 
 // Test non-member operator|
-BOOST_AUTO_TEST_CASE(BASE_SETOrOperator)
+BOOST_AUTO_TEST_CASE( BASE_SETOrOperator )
 {
     BASE_SET bs1( 10 );
     BASE_SET bs2( 10 );
@@ -244,7 +244,7 @@ BOOST_AUTO_TEST_CASE(BASE_SETOrOperator)
 }
 
 // Test non-member operator^
-BOOST_AUTO_TEST_CASE(BASE_SETXorOperator)
+BOOST_AUTO_TEST_CASE( BASE_SETXorOperator )
 {
     BASE_SET bs1( 10 );
     BASE_SET bs2( 10 );

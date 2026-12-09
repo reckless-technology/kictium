@@ -59,32 +59,33 @@ static std::string genCADLayerName( int aCuCount [[maybe_unused]], PCB_LAYER_ID 
         switch( aId )
         {
         // Technicals
-        case B_Adhes:   txt = "B.Adhes";                break;
-        case F_Adhes:   txt = "F.Adhes";                break;
-        case B_Paste:   txt = "SOLDERPASTE_BOTTOM";     break;
-        case F_Paste:   txt = "SOLDERPASTE_TOP";        break;
-        case B_SilkS:   txt = "SILKSCREEN_BOTTOM";      break;
-        case F_SilkS:   txt = "SILKSCREEN_TOP";         break;
-        case B_Mask:    txt = "SOLDERMASK_BOTTOM";      break;
-        case F_Mask:    txt = "SOLDERMASK_TOP";         break;
+        case B_Adhes: txt = "B.Adhes"; break;
+        case F_Adhes: txt = "F.Adhes"; break;
+        case B_Paste: txt = "SOLDERPASTE_BOTTOM"; break;
+        case F_Paste: txt = "SOLDERPASTE_TOP"; break;
+        case B_SilkS: txt = "SILKSCREEN_BOTTOM"; break;
+        case F_SilkS: txt = "SILKSCREEN_TOP"; break;
+        case B_Mask: txt = "SOLDERMASK_BOTTOM"; break;
+        case F_Mask: txt = "SOLDERMASK_TOP"; break;
 
         // Users
-        case Dwgs_User: txt = "Dwgs.User";              break;
-        case Cmts_User: txt = "Cmts.User";              break;
-        case Eco1_User: txt = "Eco1.User";              break;
-        case Eco2_User: txt = "Eco2.User";              break;
-        case Edge_Cuts: txt = "Edge.Cuts";              break;
-        case Margin:    txt = "Margin";                 break;
+        case Dwgs_User: txt = "Dwgs.User"; break;
+        case Cmts_User: txt = "Cmts.User"; break;
+        case Eco1_User: txt = "Eco1.User"; break;
+        case Eco2_User: txt = "Eco2.User"; break;
+        case Edge_Cuts: txt = "Edge.Cuts"; break;
+        case Margin: txt = "Margin"; break;
 
         // Footprint
-        case F_CrtYd:   txt = "F_CrtYd";                break;
-        case B_CrtYd:   txt = "B_CrtYd";                break;
-        case F_Fab:     txt = "F_Fab";                  break;
-        case B_Fab:     txt = "B_Fab";                  break;
+        case F_CrtYd: txt = "F_CrtYd"; break;
+        case B_CrtYd: txt = "B_CrtYd"; break;
+        case F_Fab: txt = "F_Fab"; break;
+        case B_Fab: txt = "B_Fab"; break;
 
         default:
             wxASSERT_MSG( 0, wxT( "aId UNEXPECTED" ) );
-                        txt = "BAD-INDEX!";             break;
+            txt = "BAD-INDEX!";
+            break;
         }
 
         return txt;
@@ -121,7 +122,7 @@ static std::string fmt_mask( const LSET& aSet )
 
 /// Association between shape names (using shapeName index) and components.
 static std::map<FOOTPRINT*, int> componentShapes;
-static std::map<int, wxString> shapeNames;
+static std::map<int, wxString>   shapeNames;
 
 
 const wxString GENCAD_EXPORTER::getShapeName( FOOTPRINT* aFootprint )
@@ -167,7 +168,7 @@ bool GENCAD_EXPORTER::WriteFile( const wxString& aFullFileName )
     if( !m_file )
         return false;
 
-    BOARD*  pcb = m_board;
+    BOARD* pcb = m_board;
 
     // Update some board data, to ensure a reliable GenCAD export.
     pcb->ComputeBoundingBox( false, false );
@@ -197,11 +198,11 @@ bool GENCAD_EXPORTER::WriteFile( const wxString& aFullFileName )
          * need the padstack section (which is optional) anyway. Also the
          * order of the section *is* important */
 
-        createHeaderInfoData();         // GenCAD header
-        createBoardSection();           // Board perimeter
+        createHeaderInfoData(); // GenCAD header
+        createBoardSection();   // Board perimeter
 
-        createPadsShapesSection();      // Pads and padstacks
-        createArtworksSection();        // Empty but mandatory
+        createPadsShapesSection(); // Pads and padstacks
+        createArtworksSection();   // Empty but mandatory
 
         /* GenCAD splits a footprint information in shape, component and device.
          * We don't do any sharing (it would be difficult since each module is
@@ -314,8 +315,7 @@ static bool viaSort( const PCB_VIA* aPadref, const PCB_VIA* aPadcmp )
 
 
 /// A uniform padstack keeps the bare name, so it still reads as one shape and not as a stack.
-static std::string padShapeName( const std::string& aStem, const PADSTACK& aPadstack,
-                                 PCB_LAYER_ID aPadLayer )
+static std::string padShapeName( const std::string& aStem, const PADSTACK& aPadstack, PCB_LAYER_ID aPadLayer )
 {
     if( aPadstack.Mode() == PADSTACK::MODE::NORMAL )
         return aStem;
@@ -326,8 +326,7 @@ static std::string padShapeName( const std::string& aStem, const PADSTACK& aPads
 
 static std::string viaShapeStem( const PCB_VIA* aVia, PCB_LAYER_ID aViaLayer, const LSET& aMask )
 {
-    return fmt::format( "V{}.{}.{}", aVia->GetWidth( aViaLayer ), aVia->GetDrillValue(),
-                        fmt_mask( aMask ) );
+    return fmt::format( "V{}.{}.{}", aVia->GetWidth( aViaLayer ), aVia->GetDrillValue(), fmt_mask( aMask ) );
 }
 
 
@@ -380,37 +379,29 @@ void GENCAD_EXPORTER::writePadShape( const std::string& aName, PAD* aPad, PCB_LA
 
     switch( aPad->GetShape( aPadLayer ) )
     {
-    default:
-        UNIMPLEMENTED_FOR( aPad->ShowPadShape( aPadLayer ) );
-        KI_FALLTHROUGH;
+    default: UNIMPLEMENTED_FOR( aPad->ShowPadShape( aPadLayer ) ); KI_FALLTHROUGH;
 
     case PAD_SHAPE::CIRCLE:
-        fmt::print( m_file, " ROUND {}\n",
-                    aPad->GetDrillSize().x / SCALE_FACTOR );
+        fmt::print( m_file, " ROUND {}\n", aPad->GetDrillSize().x / SCALE_FACTOR );
 
         /* Circle is center, radius */
-        fmt::print( m_file, "CIRCLE {} {} {}\n",
-                    off.x / SCALE_FACTOR,
-                    -off.y / SCALE_FACTOR,
-                    aPad->GetSize( aPadLayer ).x / (SCALE_FACTOR * 2) );
+        fmt::print( m_file, "CIRCLE {} {} {}\n", off.x / SCALE_FACTOR, -off.y / SCALE_FACTOR,
+                    aPad->GetSize( aPadLayer ).x / ( SCALE_FACTOR * 2 ) );
         break;
 
     case PAD_SHAPE::RECTANGLE:
-        fmt::print( m_file, " RECTANGULAR {}\n",
-                    aPad->GetDrillSize().x / SCALE_FACTOR );
+        fmt::print( m_file, " RECTANGULAR {}\n", aPad->GetDrillSize().x / SCALE_FACTOR );
 
         // Rectangle is begin, size *not* begin, end!
-        fmt::print( m_file, "RECTANGLE {} {} {} {}\n",
-                    (-dx + off.x ) / SCALE_FACTOR,
-                    (-dy - off.y ) / SCALE_FACTOR,
-                    dx / (SCALE_FACTOR / 2), dy / (SCALE_FACTOR / 2) );
+        fmt::print( m_file, "RECTANGLE {} {} {} {}\n", ( -dx + off.x ) / SCALE_FACTOR, ( -dy - off.y ) / SCALE_FACTOR,
+                    dx / ( SCALE_FACTOR / 2 ), dy / ( SCALE_FACTOR / 2 ) );
         break;
 
     case PAD_SHAPE::ROUNDRECT:
     case PAD_SHAPE::OVAL:
     {
         const VECTOR2I& size = aPad->GetSize( aPadLayer );
-        int radius = std::min( size.x, size.y ) / 2;
+        int             radius = std::min( size.x, size.y ) / 2;
 
         if( aPad->GetShape( aPadLayer ) == PAD_SHAPE::ROUNDRECT )
             radius = aPad->GetRoundRectCornerRadius( aPadLayer );
@@ -421,78 +412,58 @@ void GENCAD_EXPORTER::writePadShape( const std::string& aName, PAD* aPad, PCB_LA
         fmt::print( m_file, " POLYGON {}\n", aPad->GetDrillSize().x / SCALE_FACTOR );
 
         // bottom left arc
-        fmt::print( m_file, "ARC {} {} {} {} {} {}\n",
-                    ( off.x - lineX - radius ) / SCALE_FACTOR,
-                    ( -off.y - lineY ) / SCALE_FACTOR,
-                    ( off.x - lineX ) / SCALE_FACTOR,
-                    ( -off.y - lineY - radius ) / SCALE_FACTOR,
-                    ( off.x - lineX ) / SCALE_FACTOR,
+        fmt::print( m_file, "ARC {} {} {} {} {} {}\n", ( off.x - lineX - radius ) / SCALE_FACTOR,
+                    ( -off.y - lineY ) / SCALE_FACTOR, ( off.x - lineX ) / SCALE_FACTOR,
+                    ( -off.y - lineY - radius ) / SCALE_FACTOR, ( off.x - lineX ) / SCALE_FACTOR,
                     ( -off.y - lineY ) / SCALE_FACTOR );
 
         // bottom line
         if( lineX > 0 )
         {
-            fmt::print( m_file, "LINE {} {} {} {}\n",
-                        ( off.x - lineX ) / SCALE_FACTOR,
-                        ( -off.y - lineY - radius ) / SCALE_FACTOR,
-                        ( off.x + lineX ) / SCALE_FACTOR,
+            fmt::print( m_file, "LINE {} {} {} {}\n", ( off.x - lineX ) / SCALE_FACTOR,
+                        ( -off.y - lineY - radius ) / SCALE_FACTOR, ( off.x + lineX ) / SCALE_FACTOR,
                         ( -off.y - lineY - radius ) / SCALE_FACTOR );
         }
 
         // bottom right arc
-        fmt::print( m_file, "ARC {} {} {} {} {} {}\n",
-                    ( off.x + lineX ) / SCALE_FACTOR,
-                    ( -off.y - lineY - radius ) / SCALE_FACTOR,
-                    ( off.x + lineX + radius ) / SCALE_FACTOR,
-                    ( -off.y - lineY ) / SCALE_FACTOR,
-                    ( off.x + lineX ) / SCALE_FACTOR,
+        fmt::print( m_file, "ARC {} {} {} {} {} {}\n", ( off.x + lineX ) / SCALE_FACTOR,
+                    ( -off.y - lineY - radius ) / SCALE_FACTOR, ( off.x + lineX + radius ) / SCALE_FACTOR,
+                    ( -off.y - lineY ) / SCALE_FACTOR, ( off.x + lineX ) / SCALE_FACTOR,
                     ( -off.y - lineY ) / SCALE_FACTOR );
 
         // right line
         if( lineY > 0 )
         {
-            fmt::print( m_file, "LINE {} {} {} {}\n",
-                        ( off.x + lineX + radius ) / SCALE_FACTOR,
-                        ( -off.y + lineY ) / SCALE_FACTOR,
-                        ( off.x + lineX + radius ) / SCALE_FACTOR,
+            fmt::print( m_file, "LINE {} {} {} {}\n", ( off.x + lineX + radius ) / SCALE_FACTOR,
+                        ( -off.y + lineY ) / SCALE_FACTOR, ( off.x + lineX + radius ) / SCALE_FACTOR,
                         ( -off.y - lineY ) / SCALE_FACTOR );
         }
 
         // top right arc
-        fmt::print( m_file, "ARC {} {} {} {} {} {}\n",
-                    ( off.x + lineX + radius ) / SCALE_FACTOR,
-                    ( -off.y + lineY ) / SCALE_FACTOR,
-                    ( off.x + lineX ) / SCALE_FACTOR,
-                    ( -off.y + lineY + radius ) / SCALE_FACTOR,
-                    ( off.x + lineX ) / SCALE_FACTOR,
+        fmt::print( m_file, "ARC {} {} {} {} {} {}\n", ( off.x + lineX + radius ) / SCALE_FACTOR,
+                    ( -off.y + lineY ) / SCALE_FACTOR, ( off.x + lineX ) / SCALE_FACTOR,
+                    ( -off.y + lineY + radius ) / SCALE_FACTOR, ( off.x + lineX ) / SCALE_FACTOR,
                     ( -off.y + lineY ) / SCALE_FACTOR );
 
         // top line
         if( lineX > 0 )
         {
-            fmt::print( m_file, "LINE {} {} {} {}\n",
-                        ( off.x - lineX ) / SCALE_FACTOR,
-                        ( -off.y + lineY + radius ) / SCALE_FACTOR,
-                        ( off.x + lineX ) / SCALE_FACTOR,
+            fmt::print( m_file, "LINE {} {} {} {}\n", ( off.x - lineX ) / SCALE_FACTOR,
+                        ( -off.y + lineY + radius ) / SCALE_FACTOR, ( off.x + lineX ) / SCALE_FACTOR,
                         ( -off.y + lineY + radius ) / SCALE_FACTOR );
         }
 
         // top left arc
-        fmt::print( m_file, "ARC {} {} {} {} {} {}\n",
-                    ( off.x - lineX ) / SCALE_FACTOR,
-                    ( -off.y + lineY + radius ) / SCALE_FACTOR,
-                    ( off.x - lineX - radius ) / SCALE_FACTOR,
-                    ( -off.y + lineY ) / SCALE_FACTOR,
-                    ( off.x - lineX ) / SCALE_FACTOR,
+        fmt::print( m_file, "ARC {} {} {} {} {} {}\n", ( off.x - lineX ) / SCALE_FACTOR,
+                    ( -off.y + lineY + radius ) / SCALE_FACTOR, ( off.x - lineX - radius ) / SCALE_FACTOR,
+                    ( -off.y + lineY ) / SCALE_FACTOR, ( off.x - lineX ) / SCALE_FACTOR,
                     ( -off.y + lineY ) / SCALE_FACTOR );
 
         // left line
         if( lineY > 0 )
         {
-            fmt::print( m_file, "LINE {} {} {} {}\n",
-                        ( off.x - lineX - radius ) / SCALE_FACTOR,
-                        ( -off.y - lineY ) / SCALE_FACTOR,
-                        ( off.x - lineX - radius ) / SCALE_FACTOR,
+            fmt::print( m_file, "LINE {} {} {} {}\n", ( off.x - lineX - radius ) / SCALE_FACTOR,
+                        ( -off.y - lineY ) / SCALE_FACTOR, ( off.x - lineX - radius ) / SCALE_FACTOR,
                         ( -off.y + lineY ) / SCALE_FACTOR );
         }
 
@@ -503,8 +474,8 @@ void GENCAD_EXPORTER::writePadShape( const std::string& aName, PAD* aPad, PCB_LA
     {
         fmt::print( m_file, " POLYGON {}\n", aPad->GetDrillSize().x / SCALE_FACTOR );
 
-        int  ddx = aPad->GetDelta( aPadLayer ).x / 2;
-        int  ddy = aPad->GetDelta( aPadLayer ).y / 2;
+        int ddx = aPad->GetDelta( aPadLayer ).x / 2;
+        int ddy = aPad->GetDelta( aPadLayer ).y / 2;
 
         VECTOR2I poly[4];
         poly[0] = VECTOR2I( -dx + ddy, dy + ddx );
@@ -515,10 +486,8 @@ void GENCAD_EXPORTER::writePadShape( const std::string& aName, PAD* aPad, PCB_LA
         for( int cur = 0; cur < 4; ++cur )
         {
             int next = ( cur + 1 ) % 4;
-            fmt::print( m_file, "LINE {} {} {} {}\n",
-                        ( off.x + poly[cur].x ) / SCALE_FACTOR,
-                        ( -off.y - poly[cur].y ) / SCALE_FACTOR,
-                        ( off.x + poly[next].x ) / SCALE_FACTOR,
+            fmt::print( m_file, "LINE {} {} {} {}\n", ( off.x + poly[cur].x ) / SCALE_FACTOR,
+                        ( -off.y - poly[cur].y ) / SCALE_FACTOR, ( off.x + poly[next].x ) / SCALE_FACTOR,
                         ( -off.y - poly[next].y ) / SCALE_FACTOR );
         }
 
@@ -532,26 +501,21 @@ void GENCAD_EXPORTER::writePadShape( const std::string& aName, PAD* aPad, PCB_LA
         SHAPE_POLY_SET outline;
         VECTOR2I       padOffset( 0, 0 );
 
-        TransformRoundChamferedRectToPolygon( outline, padOffset,
-                                              aPad->GetSize( aPadLayer ),
-                                              aPad->GetOrientation(),
-                                              aPad->GetRoundRectCornerRadius( aPadLayer ),
-                                              aPad->GetChamferRectRatio( aPadLayer ),
-                                              aPad->GetChamferPositions( aPadLayer ),
-                                              0, aPad->GetMaxError(), ERROR_INSIDE );
+        TransformRoundChamferedRectToPolygon(
+                outline, padOffset, aPad->GetSize( aPadLayer ), aPad->GetOrientation(),
+                aPad->GetRoundRectCornerRadius( aPadLayer ), aPad->GetChamferRectRatio( aPadLayer ),
+                aPad->GetChamferPositions( aPadLayer ), 0, aPad->GetMaxError(), ERROR_INSIDE );
 
         for( int jj = 0; jj < outline.OutlineCount(); ++jj )
         {
             const SHAPE_LINE_CHAIN& poly = outline.COutline( jj );
-            int pointCount = poly.PointCount();
+            int                     pointCount = poly.PointCount();
 
             for( int ii = 0; ii < pointCount; ii++ )
             {
                 int next = ( ii + 1 ) % pointCount;
-                fmt::print( m_file, "LINE {} {} {} {}\n",
-                            poly.CPoint( ii ).x / SCALE_FACTOR,
-                            -poly.CPoint( ii ).y / SCALE_FACTOR,
-                            poly.CPoint( next ).x / SCALE_FACTOR,
+                fmt::print( m_file, "LINE {} {} {} {}\n", poly.CPoint( ii ).x / SCALE_FACTOR,
+                            -poly.CPoint( ii ).y / SCALE_FACTOR, poly.CPoint( next ).x / SCALE_FACTOR,
                             -poly.CPoint( next ).y / SCALE_FACTOR );
             }
         }
@@ -569,13 +533,12 @@ void GENCAD_EXPORTER::writePadShape( const std::string& aName, PAD* aPad, PCB_LA
         for( int jj = 0; jj < outline.OutlineCount(); ++jj )
         {
             const SHAPE_LINE_CHAIN& poly = outline.COutline( jj );
-            int pointCount = poly.PointCount();
+            int                     pointCount = poly.PointCount();
 
             for( int ii = 0; ii < pointCount; ii++ )
             {
                 int next = ( ii + 1 ) % pointCount;
-                fmt::print( m_file, "LINE {} {} {} {}\n",
-                            ( off.x + poly.CPoint( ii ).x ) / SCALE_FACTOR,
+                fmt::print( m_file, "LINE {} {} {} {}\n", ( off.x + poly.CPoint( ii ).x ) / SCALE_FACTOR,
                             ( -off.y - poly.CPoint( ii ).y ) / SCALE_FACTOR,
                             ( off.x + poly.CPoint( next ).x ) / SCALE_FACTOR,
                             ( -off.y - poly.CPoint( next ).y ) / SCALE_FACTOR );
@@ -600,20 +563,21 @@ void GENCAD_EXPORTER::createPadsShapesSection()
     padstacks.resize( 1 ); // We count pads from 1
 
     LSEQ gc_seq = m_board->GetEnabledLayers().CuStack();
-    std::reverse(gc_seq.begin(), gc_seq.end());
+    std::reverse( gc_seq.begin(), gc_seq.end() );
 
     // The master layermask (i.e. the enabled layers) for padstack generation
-    LSET    master_layermask = m_board->GetDesignSettings().GetEnabledLayers();
-    int     cu_count = m_board->GetCopperLayerCount();
+    LSET master_layermask = m_board->GetDesignSettings().GetEnabledLayers();
+    int  cu_count = m_board->GetCopperLayerCount();
 
     fmt::print( m_file, "$PADS\n" );
 
     // Enumerate and sort the pads
     std::vector<PAD*> pads = m_board->GetPads();
-    std::sort( pads.begin(), pads.end(), []( const PAD* a, const PAD* b )
-                                         {
-                                             return PAD::Compare( a, b ) < 0;
-                                         } );
+    std::sort( pads.begin(), pads.end(),
+               []( const PAD* a, const PAD* b )
+               {
+                   return PAD::Compare( a, b ) < 0;
+               } );
 
     // The same for vias
     for( PCB_TRACK* track : m_board->Tracks() )
@@ -623,11 +587,12 @@ void GENCAD_EXPORTER::createPadsShapesSection()
     }
 
     std::sort( vias.begin(), vias.end(), viaSort );
-    vias.erase( std::unique( vias.begin(), vias.end(), []( const PCB_VIA* a, const PCB_VIA* b )
-                                                       {
-                                                           return viaSort( a, b ) == false;
-                                                       } ),
-                             vias.end() );
+    vias.erase( std::unique( vias.begin(), vias.end(),
+                             []( const PCB_VIA* a, const PCB_VIA* b )
+                             {
+                                 return viaSort( a, b ) == false;
+                             } ),
+                vias.end() );
 
     // Emit vias pads
     for( PCB_VIA* via : vias )
@@ -648,10 +613,8 @@ void GENCAD_EXPORTER::createPadsShapesSection()
                     if( !emitted.insert( stem ).second )
                         return;
 
-                    fmt::print( m_file, "PAD {} ROUND {}\nCIRCLE 0 0 {}\n",
-                                stem,
-                                via->GetDrillValue() / SCALE_FACTOR,
-                                via->GetWidth( aViaLayer ) / (SCALE_FACTOR * 2) );
+                    fmt::print( m_file, "PAD {} ROUND {}\nCIRCLE 0 0 {}\n", stem, via->GetDrillValue() / SCALE_FACTOR,
+                                via->GetWidth( aViaLayer ) / ( SCALE_FACTOR * 2 ) );
                 } );
     }
 
@@ -659,7 +622,7 @@ void GENCAD_EXPORTER::createPadsShapesSection()
     PAD* old_pad = nullptr;
     int  pad_name_number = 0;
 
-    for( unsigned i = 0; i<pads.size(); ++i )
+    for( unsigned i = 0; i < pads.size(); ++i )
     {
         PAD* pad = pads[i];
 
@@ -683,8 +646,7 @@ void GENCAD_EXPORTER::createPadsShapesSection()
         pad->Padstack().ForEachUniqueLayer(
                 [&]( PCB_LAYER_ID aPadLayer )
                 {
-                    writePadShape( padShapeName( stem, pad->Padstack(), aPadLayer ), pad,
-                                   aPadLayer );
+                    writePadShape( padShapeName( stem, pad->Padstack(), aPadLayer ), pad, aPadLayer );
                 } );
     }
 
@@ -700,9 +662,7 @@ void GENCAD_EXPORTER::createPadsShapesSection()
 
         LSET mask = via->GetLayerSet() & master_layermask;
 
-        fmt::print( m_file, "PADSTACK {} {}\n",
-                    viaStackName( via, mask ),
-                    via->GetDrillValue() / SCALE_FACTOR );
+        fmt::print( m_file, "PADSTACK {} {}\n", viaStackName( via, mask ), via->GetDrillValue() / SCALE_FACTOR );
 
         for( PCB_LAYER_ID layer : mask.Seq( gc_seq ) )
         {
@@ -722,9 +682,7 @@ void GENCAD_EXPORTER::createPadsShapesSection()
         PAD* pad = padstacks[i];
 
         // Straight padstack
-        fmt::print( m_file, "PADSTACK PAD{} {}\n",
-                    i,
-                    pad->GetDrillSize().x / SCALE_FACTOR );
+        fmt::print( m_file, "PADSTACK PAD{} {}\n", i, pad->GetDrillSize().x / SCALE_FACTOR );
 
         LSET        pad_set = pad->GetLayerSet() & master_layermask;
         std::string stem = fmt::format( "P{}", i );
@@ -733,24 +691,20 @@ void GENCAD_EXPORTER::createPadsShapesSection()
         for( PCB_LAYER_ID layer : pad_set.Seq( gc_seq ) )
         {
             fmt::print( m_file, "PAD {} {} 0 0\n",
-                        padShapeName( stem, pad->Padstack(),
-                                      pad->Padstack().EffectiveLayerFor( layer ) ),
+                        padShapeName( stem, pad->Padstack(), pad->Padstack().EffectiveLayerFor( layer ) ),
                         genCADLayerName( cu_count, layer ).c_str() );
         }
 
         // Flipped padstack
         if( m_flipBottomPads )
         {
-            fmt::print( m_file, "PADSTACK PAD{}F {}\n",
-                        i,
-                        pad->GetDrillSize().x / SCALE_FACTOR );
+            fmt::print( m_file, "PADSTACK PAD{}F {}\n", i, pad->GetDrillSize().x / SCALE_FACTOR );
 
             // the normal PCB_LAYER_ID sequence is inverted from gc_seq[]
             for( PCB_LAYER_ID layer : pad_set.Seq() )
             {
                 fmt::print( m_file, "PAD {} {} 0 0\n",
-                            padShapeName( stem, pad->Padstack(),
-                                          pad->Padstack().EffectiveLayerFor( layer ) ),
+                            padShapeName( stem, pad->Padstack(), pad->Padstack().EffectiveLayerFor( layer ) ),
                             genCADLayerNameFlipped( cu_count, layer ).c_str() );
             }
         }
@@ -763,9 +717,9 @@ void GENCAD_EXPORTER::createPadsShapesSection()
 /// Compute hashes for footprints without taking into account their position, rotation or layer.
 static size_t hashFootprint( const FOOTPRINT* aFootprint )
 {
-    size_t    ret = 0x11223344;
-    constexpr int flags = HASH_FLAGS::HASH_POS | HASH_FLAGS::RELATIVE_TO_PARENT_COORDS
-                            | HASH_FLAGS::HASH_ROT | HASH_FLAGS::HASH_LAYER;
+    size_t        ret = 0x11223344;
+    constexpr int flags = HASH_FLAGS::HASH_POS | HASH_FLAGS::RELATIVE_TO_PARENT_COORDS | HASH_FLAGS::HASH_ROT
+                          | HASH_FLAGS::HASH_LAYER;
 
     for( BOARD_ITEM* i : aFootprint->GraphicalItems() )
         ret += hash_fp_item( i, flags );
@@ -779,9 +733,9 @@ static size_t hashFootprint( const FOOTPRINT* aFootprint )
 
 void GENCAD_EXPORTER::createShapesSection()
 {
-    const char* layer;
-    wxString    pinname;
-    const char* mirror = "0";
+    const char*                layer;
+    wxString                   pinname;
+    const char*                mirror = "0";
     std::map<wxString, size_t> shapes;
 
     fmt::print( m_file, "$SHAPES\n" );
@@ -796,7 +750,7 @@ void GENCAD_EXPORTER::createShapesSection()
             // In such case the shape will be different despite the same LIB_ID.
             wxString shapeName = footprint->GetFPID().Format();
 
-            auto shapeIt = shapes.find( shapeName );
+            auto   shapeIt = shapes.find( shapeName );
             size_t fpHash = hashFootprint( footprint );
 
             if( shapeIt != shapes.end() )
@@ -806,7 +760,7 @@ void GENCAD_EXPORTER::createShapesSection()
                     // there is an entry for this footprint, but it has a modified shape,
                     // so we need to create a new entry
                     wxString newShapeName;
-                    int suffix = 0;
+                    int      suffix = 0;
 
                     // find an unused name or matching entry
                     do
@@ -814,8 +768,7 @@ void GENCAD_EXPORTER::createShapesSection()
                         newShapeName = wxString::Format( wxT( "%s_%d" ), shapeName, suffix );
                         shapeIt = shapes.find( newShapeName );
                         ++suffix;
-                    }
-                    while( shapeIt != shapes.end() && shapeIt->second != fpHash );
+                    } while( shapeIt != shapes.end() && shapeIt->second != fpHash );
 
                     shapeName = newShapeName;
                 }
@@ -855,7 +808,7 @@ void GENCAD_EXPORTER::createShapesSection()
 
             if( m_useUniquePins )
             {
-                int suffix = 0;
+                int      suffix = 0;
                 wxString origPinname( pinname );
 
                 auto it = pins.find( pinname );
@@ -878,16 +831,9 @@ void GENCAD_EXPORTER::createShapesSection()
             std::string flipStr = ( m_flipBottomPads && footprint->GetFlag() ) ? "F" : "";
 
             // Bottom side footprints use the flipped padstack
-            fmt::print( m_file,
-                        "PIN \"{}\" PAD{}{} {} {} {} {} {}\n",
-                        TO_UTF8( escapeString( pinname ) ),
-                        pad->GetSubRatsnest(),
-                        flipStr,
-                        padPos.x / SCALE_FACTOR,
-                        -padPos.y / SCALE_FACTOR,
-                        layer,
-                        orient.AsDegrees(),
-                        mirror );
+            fmt::print( m_file, "PIN \"{}\" PAD{}{} {} {} {} {} {}\n", TO_UTF8( escapeString( pinname ) ),
+                        pad->GetSubRatsnest(), flipStr, padPos.x / SCALE_FACTOR, -padPos.y / SCALE_FACTOR, layer,
+                        orient.AsDegrees(), mirror );
         }
     }
 
@@ -903,61 +849,48 @@ void GENCAD_EXPORTER::createComponentsSection()
 
     for( FOOTPRINT* footprint : m_board->Footprints() )
     {
-        const char*   mirror;
-        const char*   flip;
-        EDA_ANGLE     fp_orient = footprint->GetOrientation();
+        const char* mirror;
+        const char* flip;
+        EDA_ANGLE   fp_orient = footprint->GetOrientation();
 
         if( footprint->GetFlag() )
         {
             mirror = "MIRRORX";
-            flip   = "FLIP";
+            flip = "FLIP";
             fp_orient = fp_orient.Invert().Normalize();
         }
         else
         {
             mirror = "0";
-            flip   = "0";
+            flip = "0";
         }
 
-        fmt::print( m_file, "\nCOMPONENT \"{}\"\n",
-                    TO_UTF8( escapeString( footprint->GetReference() ) ) );
-        fmt::print( m_file, "DEVICE \"DEV_{}\"\n",
-                    TO_UTF8( escapeString( getShapeName( footprint ) ) ) );
-        fmt::print( m_file, "PLACE {} {}\n",
-                    mapXTo( footprint->GetPosition().x ),
+        fmt::print( m_file, "\nCOMPONENT \"{}\"\n", TO_UTF8( escapeString( footprint->GetReference() ) ) );
+        fmt::print( m_file, "DEVICE \"DEV_{}\"\n", TO_UTF8( escapeString( getShapeName( footprint ) ) ) );
+        fmt::print( m_file, "PLACE {} {}\n", mapXTo( footprint->GetPosition().x ),
                     mapYTo( footprint->GetPosition().y ) );
-        fmt::print( m_file, "LAYER {}\n",
-                    footprint->GetFlag() ? "BOTTOM" : "TOP" );
-        fmt::print( m_file, "ROTATION {}\n",
-                    fp_orient.AsDegrees() );
-        fmt::print( m_file, "SHAPE \"{}\" {} {}\n",
-                    TO_UTF8( escapeString( getShapeName( footprint ) ) ),
-                    mirror, flip );
+        fmt::print( m_file, "LAYER {}\n", footprint->GetFlag() ? "BOTTOM" : "TOP" );
+        fmt::print( m_file, "ROTATION {}\n", fp_orient.AsDegrees() );
+        fmt::print( m_file, "SHAPE \"{}\" {} {}\n", TO_UTF8( escapeString( getShapeName( footprint ) ) ), mirror,
+                    flip );
 
         // Text on silk layer: RefDes and value (are they actually useful?)
         for( PCB_TEXT* textItem : { &footprint->Reference(), &footprint->Value() } )
         {
             std::string layer = genCADLayerName( cu_count, footprint->GetFlag() ? B_SilkS : F_SilkS );
 
-            fmt::print( m_file, "TEXT {} {} {} {} {} {} \"{}\"",
-                        textItem->GetFPRelativePosition().x / SCALE_FACTOR,
-                        -textItem->GetFPRelativePosition().y / SCALE_FACTOR,
-                        textItem->GetTextWidth() / SCALE_FACTOR,
-                        textItem->GetTextAngle().AsDegrees(),
-                        mirror,
-                        layer.c_str(),
+            fmt::print( m_file, "TEXT {} {} {} {} {} {} \"{}\"", textItem->GetFPRelativePosition().x / SCALE_FACTOR,
+                        -textItem->GetFPRelativePosition().y / SCALE_FACTOR, textItem->GetTextWidth() / SCALE_FACTOR,
+                        textItem->GetTextAngle().AsDegrees(), mirror, layer.c_str(),
                         TO_UTF8( escapeString( textItem->GetText() ) ) );
 
             BOX2I textBox = textItem->GetTextBox( nullptr );
 
-            fmt::print( m_file, " 0 0 {} {}\n",
-                        textBox.GetWidth() / SCALE_FACTOR,
-                        textBox.GetHeight() / SCALE_FACTOR );
+            fmt::print( m_file, " 0 0 {} {}\n", textBox.GetWidth() / SCALE_FACTOR, textBox.GetHeight() / SCALE_FACTOR );
         }
 
         // The SHEET is a 'generic description' for referencing the component
-        fmt::print( m_file, "SHEET \"RefDes: {}, Value: {}\"\n",
-                    TO_UTF8( footprint->GetReference() ),
+        fmt::print( m_file, "SHEET \"RefDes: {}, Value: {}\"\n", TO_UTF8( footprint->GetReference() ),
                     TO_UTF8( footprint->GetValue() ) );
     }
 
@@ -992,7 +925,7 @@ void GENCAD_EXPORTER::createSignalsSection()
 
         if( net )
         {
-            if( net->GetNetCode() <= 0 )  // dummy netlist (no connection)
+            if( net->GetNetCode() <= 0 ) // dummy netlist (no connection)
                 continue;
 
             msg = wxT( "SIGNAL \"" ) + escapeString( net->GetNetname() ) + wxT( "\"" );
@@ -1007,8 +940,7 @@ void GENCAD_EXPORTER::createSignalsSection()
 
             for( const auto& [footprint, pad] : pads->second )
             {
-                msg.Printf( wxT( "NODE \"%s\" \"%s\"" ),
-                            escapeString( footprint->GetReference() ),
+                msg.Printf( wxT( "NODE \"%s\" \"%s\"" ), escapeString( footprint->GetReference() ),
                             escapeString( pad->GetNumber() ) );
 
                 fmt::print( m_file, "{}", TO_UTF8( msg ) );
@@ -1039,7 +971,7 @@ bool GENCAD_EXPORTER::createHeaderInfoData()
 
     // giving 0 as the argument to Map{X,Y}To returns the scaled origin point
     fmt::print( m_file, "ORIGIN {} {}\n", m_storeOriginCoords ? mapXTo( 0 ) : 0,
-                                          m_storeOriginCoords ? mapYTo( 0 ) : 0 );
+                m_storeOriginCoords ? mapYTo( 0 ) : 0 );
 
     fmt::print( m_file, "INTERTRACK 0\n" );
     fmt::print( m_file, "$ENDHEADER\n\n" );
@@ -1050,11 +982,11 @@ bool GENCAD_EXPORTER::createHeaderInfoData()
 
 void GENCAD_EXPORTER::createRoutesSection()
 {
-    int     vianum = 1;
-    int     old_netcode, old_width, old_layer;
-    LSET    master_layermask = m_board->GetDesignSettings().GetEnabledLayers();
-    int     cu_count = m_board->GetCopperLayerCount();
-    TRACKS  tracks( m_board->Tracks() );
+    int    vianum = 1;
+    int    old_netcode, old_width, old_layer;
+    LSET   master_layermask = m_board->GetDesignSettings().GetEnabledLayers();
+    int    cu_count = m_board->GetCopperLayerCount();
+    TRACKS tracks( m_board->Tracks() );
 
     std::sort( tracks.begin(), tracks.end(),
                []( const PCB_TRACK* a, const PCB_TRACK* b )
@@ -1097,7 +1029,7 @@ void GENCAD_EXPORTER::createRoutesSection()
             NETINFO_ITEM* net = track->GetNet();
             wxString      netname;
 
-            if( net && (net->GetNetname() != wxEmptyString) )
+            if( net && ( net->GetNetname() != wxEmptyString ) )
                 netname = net->GetNetname();
             else
                 netname = wxT( "_noname_" );
@@ -1123,12 +1055,10 @@ void GENCAD_EXPORTER::createRoutesSection()
             if( old_layer != track->GetLayer() )
             {
                 old_layer = track->GetLayer();
-                fmt::print( m_file, "LAYER {}\n",
-                            genCADLayerName( cu_count, track->GetLayer() ).c_str() );
+                fmt::print( m_file, "LAYER {}\n", genCADLayerName( cu_count, track->GetLayer() ).c_str() );
             }
 
-            fmt::print( m_file, "LINE {} {} {} {}\n",
-                        mapXTo( track->GetStart().x ), mapYTo( track->GetStart().y ),
+            fmt::print( m_file, "LINE {} {} {} {}\n", mapXTo( track->GetStart().x ), mapYTo( track->GetStart().y ),
                         mapXTo( track->GetEnd().x ), mapYTo( track->GetEnd().y ) );
         }
         else if( track->Type() == PCB_ARC_T )
@@ -1136,8 +1066,7 @@ void GENCAD_EXPORTER::createRoutesSection()
             if( old_layer != track->GetLayer() )
             {
                 old_layer = track->GetLayer();
-                fmt::print( m_file, "LAYER {}\n",
-                            genCADLayerName( cu_count, track->GetLayer() ).c_str() );
+                fmt::print( m_file, "LAYER {}\n", genCADLayerName( cu_count, track->GetLayer() ).c_str() );
             }
 
             VECTOR2I start = track->GetStart();
@@ -1151,10 +1080,8 @@ void GENCAD_EXPORTER::createRoutesSection()
 
             VECTOR2I center = arc->GetCenter();
 
-            fmt::print( m_file, "ARC {} {} {} {} {} {}\n",
-                        mapXTo( start.x ), mapYTo( start.y ),
-                        mapXTo( end.x ), mapYTo( end.y ),
-                        mapXTo( center.x ), mapYTo( center.y ) );
+            fmt::print( m_file, "ARC {} {} {} {} {} {}\n", mapXTo( start.x ), mapYTo( start.y ), mapXTo( end.x ),
+                        mapYTo( end.y ), mapXTo( center.x ), mapYTo( center.y ) );
         }
         else if( track->Type() == PCB_VIA_T )
         {
@@ -1162,11 +1089,8 @@ void GENCAD_EXPORTER::createRoutesSection()
 
             LSET vset = via->GetLayerSet() & master_layermask;
 
-            fmt::print( m_file, "VIA {} {} {} ALL {} via{}\n",
-                        viaStackName( via, vset ),
-                        mapXTo( via->GetStart().x ), mapYTo( via->GetStart().y ),
-                        via->GetDrillValue() / SCALE_FACTOR,
-                        vianum++ );
+            fmt::print( m_file, "VIA {} {} {} ALL {} via{}\n", viaStackName( via, vset ), mapXTo( via->GetStart().x ),
+                        mapYTo( via->GetStart().y ), via->GetDrillValue() / SCALE_FACTOR, vianum++ );
         }
     }
 
@@ -1190,10 +1114,10 @@ void GENCAD_EXPORTER::createDevicesSection()
     for( const auto& componentShape : componentShapes )
     {
         const wxString& shapeName = shapeNames[componentShape.second];
-        bool newDevice;
+        bool            newDevice;
         std::tie( std::ignore, newDevice ) = emitted.insert( shapeName );
 
-        if( !newDevice )        // do not repeat device definitions
+        if( !newDevice ) // do not repeat device definitions
             continue;
 
         const FOOTPRINT* footprint = componentShape.first;
@@ -1230,9 +1154,8 @@ void GENCAD_EXPORTER::createBoardSection()
     for( auto seg1 = outline.IterateSegmentsWithHoles(); seg1; seg1++ )
     {
         SEG seg = *seg1;
-        fmt::print( m_file, "LINE {} {} {} {}\n",
-                    mapXTo( seg.A.x ), mapYTo( seg.A.y ),
-                    mapXTo( seg.B.x ), mapYTo( seg.B.y ) );
+        fmt::print( m_file, "LINE {} {} {} {}\n", mapXTo( seg.A.x ), mapYTo( seg.A.y ), mapXTo( seg.B.x ),
+                    mapYTo( seg.B.y ) );
     }
 
     fmt::print( m_file, "$ENDBOARD\n\n" );
@@ -1292,43 +1215,26 @@ void GENCAD_EXPORTER::footprintWriteShape( FOOTPRINT* aFootprint, const wxString
             switch( shape->GetShape() )
             {
             case SHAPE_T::SEGMENT:
-                fmt::print( m_file, "LINE {} {} {} {}\n",
-                         start.x / SCALE_FACTOR,
-                         -start.y / SCALE_FACTOR,
-                         end.x / SCALE_FACTOR,
-                         -end.y / SCALE_FACTOR );
+                fmt::print( m_file, "LINE {} {} {} {}\n", start.x / SCALE_FACTOR, -start.y / SCALE_FACTOR,
+                            end.x / SCALE_FACTOR, -end.y / SCALE_FACTOR );
                 break;
 
             case SHAPE_T::RECTANGLE:
-                fmt::print( m_file, "LINE {} {} {} {}\n",
-                         start.x / SCALE_FACTOR,
-                         -start.y / SCALE_FACTOR,
-                         end.x / SCALE_FACTOR,
-                         -end.y / SCALE_FACTOR );
-                fmt::print( m_file, "LINE {} {} {} {}\n",
-                         end.x / SCALE_FACTOR,
-                         -start.y / SCALE_FACTOR,
-                         end.x / SCALE_FACTOR,
-                         -end.y / SCALE_FACTOR );
-                fmt::print( m_file, "LINE {} {} {} {}\n",
-                         end.x / SCALE_FACTOR,
-                         -end.y / SCALE_FACTOR,
-                         start.x / SCALE_FACTOR,
-                         -end.y / SCALE_FACTOR );
-                fmt::print( m_file, "LINE {} {} {} {}\n",
-                         start.x / SCALE_FACTOR,
-                         -end.y / SCALE_FACTOR,
-                         start.x / SCALE_FACTOR,
-                         -start.y / SCALE_FACTOR );
+                fmt::print( m_file, "LINE {} {} {} {}\n", start.x / SCALE_FACTOR, -start.y / SCALE_FACTOR,
+                            end.x / SCALE_FACTOR, -end.y / SCALE_FACTOR );
+                fmt::print( m_file, "LINE {} {} {} {}\n", end.x / SCALE_FACTOR, -start.y / SCALE_FACTOR,
+                            end.x / SCALE_FACTOR, -end.y / SCALE_FACTOR );
+                fmt::print( m_file, "LINE {} {} {} {}\n", end.x / SCALE_FACTOR, -end.y / SCALE_FACTOR,
+                            start.x / SCALE_FACTOR, -end.y / SCALE_FACTOR );
+                fmt::print( m_file, "LINE {} {} {} {}\n", start.x / SCALE_FACTOR, -end.y / SCALE_FACTOR,
+                            start.x / SCALE_FACTOR, -start.y / SCALE_FACTOR );
                 break;
 
             case SHAPE_T::CIRCLE:
             {
                 int radius = KiROUND( end.Distance( start ) );
 
-                fmt::print( m_file, "CIRCLE {} {} {}\n",
-                            start.x / SCALE_FACTOR,
-                            -start.y / SCALE_FACTOR,
+                fmt::print( m_file, "CIRCLE {} {} {}\n", start.x / SCALE_FACTOR, -start.y / SCALE_FACTOR,
                             radius / SCALE_FACTOR );
                 break;
             }
@@ -1337,12 +1243,8 @@ void GENCAD_EXPORTER::footprintWriteShape( FOOTPRINT* aFootprint, const wxString
                 if( shape->GetArcAngle() > ANGLE_0 )
                     std::swap( start, end );
 
-                fmt::print( m_file, "ARC {} {} {} {} {} {}\n",
-                            start.x / SCALE_FACTOR,
-                            -start.y / SCALE_FACTOR,
-                            end.x / SCALE_FACTOR,
-                            -end.y / SCALE_FACTOR,
-                            center.x / SCALE_FACTOR,
+                fmt::print( m_file, "ARC {} {} {} {} {} {}\n", start.x / SCALE_FACTOR, -start.y / SCALE_FACTOR,
+                            end.x / SCALE_FACTOR, -end.y / SCALE_FACTOR, center.x / SCALE_FACTOR,
                             -center.y / SCALE_FACTOR );
                 break;
 
@@ -1350,9 +1252,7 @@ void GENCAD_EXPORTER::footprintWriteShape( FOOTPRINT* aFootprint, const wxString
                 // Not exported (TODO)
                 break;
 
-            default:
-                wxFAIL_MSG( wxString::Format( wxT( "Shape type %d invalid." ), item->Type() ) );
-                break;
+            default: wxFAIL_MSG( wxString::Format( wxT( "Shape type %d invalid." ), item->Type() ) ); break;
             }
         }
     }

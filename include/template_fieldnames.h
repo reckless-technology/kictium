@@ -41,29 +41,25 @@ class TEMPLATE_FIELDNAMES_LEXER;
  */
 enum class FIELD_T : int
 {
-    USER,                   ///< The field ID hasn't been set yet; field is invalid
-    REFERENCE,              ///< Field Reference of part, i.e. "IC21"
-    VALUE,                  ///< Field Value of part, i.e. "3.3K"
-    FOOTPRINT,              ///< Field Name Module PCB, i.e. "16DIP300"
-    DATASHEET,              ///< name of datasheet
-    DESCRIPTION,            ///< Field Description of part, i.e. "1/4W 1% Metal Film Resistor"
-    INTERSHEET_REFS,        ///< Global label cross-reference page numbers
+    USER,            ///< The field ID hasn't been set yet; field is invalid
+    REFERENCE,       ///< Field Reference of part, i.e. "IC21"
+    VALUE,           ///< Field Value of part, i.e. "3.3K"
+    FOOTPRINT,       ///< Field Name Module PCB, i.e. "16DIP300"
+    DATASHEET,       ///< name of datasheet
+    DESCRIPTION,     ///< Field Description of part, i.e. "1/4W 1% Metal Film Resistor"
+    INTERSHEET_REFS, ///< Global label cross-reference page numbers
     SHEET_NAME,
     SHEET_FILENAME,
     SHEET_USER,
-    SHEET_REF_SUFFIX        ///< Optional sheet field appended to the references of the sheet's symbols
+    SHEET_REF_SUFFIX ///< Optional sheet field appended to the references of the sheet's symbols
 };
 
-#define MANDATORY_FIELDS { FIELD_T::REFERENCE,        \
-                           FIELD_T::VALUE,            \
-                           FIELD_T::FOOTPRINT,        \
-                           FIELD_T::DATASHEET,        \
-                           FIELD_T::DESCRIPTION }
+#define MANDATORY_FIELDS                                                                                               \
+    { FIELD_T::REFERENCE, FIELD_T::VALUE, FIELD_T::FOOTPRINT, FIELD_T::DATASHEET, FIELD_T::DESCRIPTION }
 
 #define GLOBALLABEL_MANDATORY_FIELDS { FIELD_T::INTERSHEET_REFS }
 
-#define SHEET_MANDATORY_FIELDS { FIELD_T::SHEET_NAME,        \
-                                 FIELD_T::SHEET_FILENAME }
+#define SHEET_MANDATORY_FIELDS { FIELD_T::SHEET_NAME, FIELD_T::SHEET_FILENAME }
 
 // Translation should be used only to display field names in dialogs
 enum TRANSLATION
@@ -140,7 +136,7 @@ struct KICOMMON_API TEMPLATE_FIELDNAME
     /**
      * Serialize this object out as text into the given #OUTPUTFORMATTER.
      */
-    void Format( OUTPUTFORMATTER* out ) const ;
+    void Format( OUTPUTFORMATTER* out ) const;
 
     /**
      * Fill this object from information in the input stream \a aSpec, which is a
@@ -156,9 +152,9 @@ struct KICOMMON_API TEMPLATE_FIELDNAME
      */
     void Parse( TEMPLATE_FIELDNAMES_LEXER* aSpec );
 
-    wxString    m_Name;         // The field name
-    bool        m_Visible;      // Field defaults to being visible in schematic.
-    bool        m_URL;          // If field should have a browse button
+    wxString m_Name;    // The field name
+    bool     m_Visible; // Field defaults to being visible in schematic.
+    bool     m_URL;     // If field should have a browse button
 };
 
 
@@ -173,7 +169,8 @@ public:
 
     TEMPLATES() :
             m_resolvedDirty( true )
-    { }
+    {
+    }
 
     /**
      * Serialize this object out as text into the given #OUTPUTFORMATTER.

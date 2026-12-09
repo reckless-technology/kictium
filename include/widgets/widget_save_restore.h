@@ -38,7 +38,7 @@ class WIDGET_SAVE_RESTORE
 {
 public:
     WIDGET_SAVE_RESTORE( const EDA_IU_SCALE& aIuScale [[maybe_unused]], bool& aValidFlag ) :
-        m_valid( aValidFlag )
+            m_valid( aValidFlag )
     {
     }
 
@@ -127,39 +127,40 @@ private:
         TAB
     };
 
-    union CONTROL {
+    union CONTROL
+    {
         CONTROL( wxCheckBox* aCtrl ) :
-            m_checkbox( aCtrl )
+                m_checkbox( aCtrl )
         {
         }
 
         CONTROL( wxRadioButton* aCtrl ) :
-            m_radiobutton( aCtrl )
+                m_radiobutton( aCtrl )
         {
         }
 
         CONTROL( wxChoice* aCtrl ) :
-            m_choice( aCtrl )
+                m_choice( aCtrl )
         {
         }
 
         CONTROL( wxNotebook* aCtrl ) :
-            m_notebook( aCtrl )
+                m_notebook( aCtrl )
         {
         }
 
         CONTROL( wxRadioBox* aCtrl ) :
-            m_radiobox( aCtrl )
+                m_radiobox( aCtrl )
         {
         }
 
         CONTROL( wxTextCtrl* aCtrl ) :
-            m_textctrl( aCtrl )
+                m_textctrl( aCtrl )
         {
         }
 
         CONTROL( UNIT_BINDER* aCtrl ) :
-            m_unit_binder( aCtrl )
+                m_unit_binder( aCtrl )
         {
         }
 
@@ -172,29 +173,30 @@ private:
         UNIT_BINDER*   m_unit_binder;
     };
 
-    union DATA {
+    union DATA
+    {
         DATA( long* aDest ) :
-            m_long( aDest )
+                m_long( aDest )
         {
         }
 
         DATA( bool* aDest ) :
-            m_bool( aDest )
+                m_bool( aDest )
         {
         }
 
         DATA( wxString* aDest ) :
-            m_str( aDest )
+                m_str( aDest )
         {
         }
 
         DATA( double* aDest ) :
-            m_double( aDest )
+                m_double( aDest )
         {
         }
 
         DATA( EDA_ANGLE* aDest ) :
-            m_angle( aDest )
+                m_angle( aDest )
         {
         }
 
@@ -212,9 +214,9 @@ private:
     {
         template <typename CTRL_T, typename DEST_T>
         WIDGET_CTRL_T( WIDGET_CTRL_TYPE_T aType, CTRL_T& aCtrl, DEST_T& aDest ) :
-            m_type( aType ),
-            m_control( &aCtrl ),
-            m_dest( &aDest )
+                m_type( aType ),
+                m_control( &aCtrl ),
+                m_dest( &aDest )
         {
         }
 

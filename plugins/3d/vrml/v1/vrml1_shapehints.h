@@ -39,14 +39,14 @@ public:
     WRL1SHAPEHINTS( NAMEREGISTER* aDictionary, WRL1NODE* aParent );
     virtual ~WRL1SHAPEHINTS();
 
-    bool Read( WRLPROC& proc, WRL1BASE* aTopNode ) override;
-    bool AddRefNode( WRL1NODE* aNode ) override;
-    bool AddChildNode( WRL1NODE* aNode ) override;
+    bool    Read( WRLPROC& proc, WRL1BASE* aTopNode ) override;
+    bool    AddRefNode( WRL1NODE* aNode ) override;
+    bool    AddChildNode( WRL1NODE* aNode ) override;
     SGNODE* TranslateToSG( SGNODE* aParent, WRL1STATUS* sp ) override;
 
 private:
-    WRL1_ORDER m_order;     // vertex order
-    float      m_crease;    // VRML creaseAngle
+    WRL1_ORDER m_order;  // vertex order
+    float      m_crease; // VRML creaseAngle
 };
 
-#endif  // VRML1_SHAPEHINTS_H
+#endif // VRML1_SHAPEHINTS_H

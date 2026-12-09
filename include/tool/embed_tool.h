@@ -45,8 +45,8 @@ public:
     int RemoveFile( const TOOL_EVENT& aEvent );
 
     std::vector<wxString> GetFileList();
-protected:
 
+protected:
     /// @copydoc TOOL_INTERACTIVE::setTransitions();
     void setTransitions() override;
 

@@ -80,8 +80,8 @@ public:
      * After highlighting/selecting the entry, a wxWidgets event is generated.
      */
     wxMenuItem* Add( const wxString& aLabel, int aId, BITMAPS aIcon );
-    wxMenuItem* Add( const wxString& aLabel, const wxString& aToolTip, int aId,
-                     BITMAPS aIcon,  bool aIsCheckmarkEntry = false );
+    wxMenuItem* Add( const wxString& aLabel, const wxString& aToolTip, int aId, BITMAPS aIcon,
+                     bool aIsCheckmarkEntry = false );
 
     /**
      * Add an entry to the menu based on the #TOOL_ACTION object.
@@ -157,10 +157,7 @@ public:
      *
      * @return The position of selected item in the action menu.
      */
-    inline int GetSelected() const
-    {
-        return m_selected;
-    }
+    inline int GetSelected() const { return m_selected; }
 
     /**
      * Run update handlers for the menu and its submenus.
@@ -207,7 +204,7 @@ public:
     virtual bool PassHelpTextToHandler() { return false; }
 
     static constexpr bool NORMAL = false;
-    static constexpr bool CHECK  = true;
+    static constexpr bool CHECK = true;
 
 protected:
     /// Return an instance of this class. It has to be overridden in inheriting classes.
@@ -222,9 +219,7 @@ protected:
      * It is called before a menu is shown, in order to update its state.  Here you can tick
      * current settings, enable/disable entries, etc.
      */
-    virtual void update()
-    {
-    }
+    virtual void update() {}
 
     /**
      * Event handler stub.
@@ -232,10 +227,7 @@ protected:
      * It should be used if you want to generate a #TOOL_EVENT from a wxMenuEvent.  It will be
      * called when a menu entry is clicked.
      */
-    virtual OPT_TOOL_EVENT eventHandler( const wxMenuEvent& )
-    {
-        return OPT_TOOL_EVENT();
-    }
+    virtual OPT_TOOL_EVENT eventHandler( const wxMenuEvent& ) { return OPT_TOOL_EVENT(); }
 
     /**
      * Copy another menus data to this instance.
@@ -261,7 +253,7 @@ protected:
     void runEventHandlers( const wxMenuEvent& aMenuEvent, OPT_TOOL_EVENT& aToolEvent );
 
     /// Run a function on the menu and all its submenus.
-    void runOnSubmenus( std::function<void(ACTION_MENU*)> aFunction );
+    void runOnSubmenus( std::function<void( ACTION_MENU* )> aFunction );
 
     /// Check if any of submenus contains a TOOL_ACTION with a specific ID.
     OPT_TOOL_EVENT findToolAction( int aId );
@@ -269,7 +261,7 @@ protected:
     bool    m_isForcedPosition;
     wxPoint m_forcedPosition;
 
-    bool m_dirty;               // Menu requires update before display
+    bool m_dirty; // Menu requires update before display
 
     bool m_titleDisplayed;
     bool m_isContextMenu;

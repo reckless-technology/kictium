@@ -31,25 +31,22 @@ namespace KIGFX
 namespace PREVIEW
 {
 
-class ANGLE_ITEM : public SIMPLE_OVERLAY_ITEM
-{
-public:
-    ANGLE_ITEM( const std::shared_ptr<EDIT_POINTS>& aPoints );
-
-    const BOX2I ViewBBox() const override;
-
-    void SetEditPoints( const std::shared_ptr<EDIT_POINTS>& aPoints )
+    class ANGLE_ITEM : public SIMPLE_OVERLAY_ITEM
     {
-        m_points = aPoints;
-    }
+    public:
+        ANGLE_ITEM( const std::shared_ptr<EDIT_POINTS>& aPoints );
 
-private:
-    void drawPreviewShape( KIGFX::VIEW* aView ) const override;
+        const BOX2I ViewBBox() const override;
 
-    std::weak_ptr<EDIT_POINTS> m_points;
-};
+        void SetEditPoints( const std::shared_ptr<EDIT_POINTS>& aPoints ) { m_points = aPoints; }
 
-} // PREVIEW
-} // KIGFX
+    private:
+        void drawPreviewShape( KIGFX::VIEW* aView ) const override;
+
+        std::weak_ptr<EDIT_POINTS> m_points;
+    };
+
+} // namespace PREVIEW
+} // namespace KIGFX
 
 #endif

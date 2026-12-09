@@ -23,11 +23,10 @@
 #include <i18n_utility.h>
 
 
-NLOHMANN_JSON_SERIALIZE_ENUM( JOB_EXPORT_PCB_PS::GEN_MODE,
-                              {
-                                      { JOB_EXPORT_PCB_PS::GEN_MODE::MULTI, "multi" },
-                                      { JOB_EXPORT_PCB_PS::GEN_MODE::SINGLE, "single" },
-                              } )
+NLOHMANN_JSON_SERIALIZE_ENUM( JOB_EXPORT_PCB_PS::GEN_MODE, {
+                                                                   { JOB_EXPORT_PCB_PS::GEN_MODE::MULTI, "multi" },
+                                                                   { JOB_EXPORT_PCB_PS::GEN_MODE::SINGLE, "single" },
+                                                           } )
 
 
 JOB_EXPORT_PCB_PS::JOB_EXPORT_PCB_PS() :
@@ -44,12 +43,12 @@ JOB_EXPORT_PCB_PS::JOB_EXPORT_PCB_PS() :
     m_params.emplace_back( new JOB_PARAM<double>( "scale", &m_scale, m_scale ) );
     m_params.emplace_back( new JOB_PARAM<wxString>( "color_theme", &m_colorTheme, m_colorTheme ) );
     m_params.emplace_back( new JOB_PARAM<GEN_MODE>( "gen_mode", &m_genMode, m_genMode ) );
-    m_params.emplace_back( new JOB_PARAM<double>( "track_width_correction",
-                                                  &m_trackWidthCorrection, m_trackWidthCorrection ) );
-    m_params.emplace_back( new JOB_PARAM<double>( "x_scale_factor", &m_XScaleAdjust, m_XScaleAdjust) );
-    m_params.emplace_back( new JOB_PARAM<double>( "y_scale_factor", &m_YScaleAdjust, m_YScaleAdjust) );
-    m_params.emplace_back( new JOB_PARAM<bool>( "force_a4", &m_forceA4, m_forceA4) );
-    m_params.emplace_back( new JOB_PARAM<bool>( "use_global_settings", &m_useGlobalSettings, m_useGlobalSettings) );
+    m_params.emplace_back(
+            new JOB_PARAM<double>( "track_width_correction", &m_trackWidthCorrection, m_trackWidthCorrection ) );
+    m_params.emplace_back( new JOB_PARAM<double>( "x_scale_factor", &m_XScaleAdjust, m_XScaleAdjust ) );
+    m_params.emplace_back( new JOB_PARAM<double>( "y_scale_factor", &m_YScaleAdjust, m_YScaleAdjust ) );
+    m_params.emplace_back( new JOB_PARAM<bool>( "force_a4", &m_forceA4, m_forceA4 ) );
+    m_params.emplace_back( new JOB_PARAM<bool>( "use_global_settings", &m_useGlobalSettings, m_useGlobalSettings ) );
 }
 
 

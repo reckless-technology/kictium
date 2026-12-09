@@ -64,9 +64,9 @@ private:
     void onViaProtectionChanged( wxCommandEvent& aEvent );
 
 private:
-    PCB_EDIT_FRAME*         m_frame;
-    BOARD*                  m_board;
-    BOARD_DESIGN_SETTINGS*  m_brdSettings;
-    BOARD_STACKUP           m_stackup;
-    int                     m_copperLayerCount;
+    PCB_EDIT_FRAME*        m_frame;
+    BOARD*                 m_board;
+    BOARD_DESIGN_SETTINGS* m_brdSettings;
+    BOARD_STACKUP          m_stackup;
+    int                    m_copperLayerCount;
 };

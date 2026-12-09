@@ -81,8 +81,8 @@ const ARULE6* selectAltiumPolygonRule( const std::vector<ARULE6>& aRulesByPriori
 }
 
 
-bool altiumViaSideIsTented( bool aTentFlag, bool aManual, bool aFromHole, uint32_t aHoleSize,
-                            int32_t aMaskExpansion, int aLandDiameter )
+bool altiumViaSideIsTented( bool aTentFlag, bool aManual, bool aFromHole, uint32_t aHoleSize, int32_t aMaskExpansion,
+                            int aLandDiameter )
 {
     if( aTentFlag )
         return true;
@@ -302,8 +302,8 @@ ALTIUM_MECHKIND altium_mechkind_from_name( const wxString& aName )
 }
 
 
-void altium_parse_polygons( std::map<wxString, wxString>& aProps,
-                            std::vector<ALTIUM_VERTICE>& aVertices, int* aDiscarded )
+void altium_parse_polygons( std::map<wxString, wxString>& aProps, std::vector<ALTIUM_VERTICE>& aVertices,
+                            int* aDiscarded )
 {
     for( size_t i = 0; i < std::numeric_limits<size_t>::max(); i++ )
     {
@@ -318,23 +318,20 @@ void altium_parse_polygons( std::map<wxString, wxString>& aProps,
         bool clamped = false;
         bool anyClamped = false;
 
-        auto readUnit =
-                [&]( const wxString& aKey ) -> int32_t
-                {
-                    int32_t v = ALTIUM_PROPS_UTILS::ReadKicadUnit( aProps, aKey, wxT( "0mil" ),
-                                                                   &clamped );
-                    anyClamped |= clamped;
+        auto readUnit = [&]( const wxString& aKey ) -> int32_t
+        {
+            int32_t v = ALTIUM_PROPS_UTILS::ReadKicadUnit( aProps, aKey, wxT( "0mil" ), &clamped );
+            anyClamped |= clamped;
 
-                    return v;
-                };
+            return v;
+        };
 
         const bool     isRound = ALTIUM_PROPS_UTILS::ReadInt( aProps, wxT( "KIND" ) + si, 0 ) != 0;
         const int32_t  radius = readUnit( wxT( "R" ) + si );
         const double   sa = ALTIUM_PROPS_UTILS::ReadDouble( aProps, wxT( "SA" ) + si, 0. );
         const double   ea = ALTIUM_PROPS_UTILS::ReadDouble( aProps, wxT( "EA" ) + si, 0. );
         const VECTOR2I vp = VECTOR2I( readUnit( vxi ), -readUnit( vyi ) );
-        const VECTOR2I cp = VECTOR2I( readUnit( wxT( "CX" ) + si ),
-                                      -readUnit( wxT( "CY" ) + si ) );
+        const VECTOR2I cp = VECTOR2I( readUnit( wxT( "CX" ) + si ), -readUnit( wxT( "CY" ) + si ) );
 
         // A clamped coordinate sits at the edge of the int range, so keeping it would stretch
         // the outline across metres and overflow everything that later measures the shape
@@ -351,8 +348,7 @@ void altium_parse_polygons( std::map<wxString, wxString>& aProps,
 }
 
 
-static ALTIUM_MODE ReadAltiumModeFromProperties( const std::map<wxString, wxString>& aProps,
-                                                 wxString                            aKey )
+static ALTIUM_MODE ReadAltiumModeFromProperties( const std::map<wxString, wxString>& aProps, wxString aKey )
 {
     wxString mode = ALTIUM_PROPS_UTILS::ReadString( aProps, aKey, wxT( "" ) );
 
@@ -368,8 +364,7 @@ static ALTIUM_MODE ReadAltiumModeFromProperties( const std::map<wxString, wxStri
 }
 
 
-static ALTIUM_RECORD ReadAltiumRecordFromProperties( const std::map<wxString, wxString>& aProps,
-                                                     wxString                            aKey )
+static ALTIUM_RECORD ReadAltiumRecordFromProperties( const std::map<wxString, wxString>& aProps, wxString aKey )
 {
     wxString record = ALTIUM_PROPS_UTILS::ReadString( aProps, aKey, wxT( "" ) );
 
@@ -396,8 +391,7 @@ static ALTIUM_RECORD ReadAltiumRecordFromProperties( const std::map<wxString, wx
 
 
 static AEXTENDED_PRIMITIVE_INFORMATION_TYPE
-ReadAltiumExtendedPrimitiveInformationTypeFromProperties(
-        const std::map<wxString, wxString>& aProps, wxString aKey )
+ReadAltiumExtendedPrimitiveInformationTypeFromProperties( const std::map<wxString, wxString>& aProps, wxString aKey )
 {
     wxString parsedType = ALTIUM_PROPS_UTILS::ReadString( aProps, aKey, wxT( "" ) );
 
@@ -417,17 +411,13 @@ ReadAltiumExtendedPrimitiveInformationTypeFromProperties(
  * @param aExpectedLength the expected length needed to parse the stream
  * @param aActualLength the actual length of the subrecord encountered
  */
-static void ExpectSubrecordLengthAtLeast( const std::string& aStreamType,
-                                          const std::string& aSubrecordName, size_t aExpectedLength,
-                                          size_t aActualLength )
+static void ExpectSubrecordLengthAtLeast( const std::string& aStreamType, const std::string& aSubrecordName,
+                                          size_t aExpectedLength, size_t aActualLength )
 {
     if( aActualLength < aExpectedLength )
     {
-        THROW_IO_ERRORF( wxT( "%s stream %s has length %d, which is unexpected (expected at least %d)" ),
-                         aStreamType,
-                         aSubrecordName,
-                         aActualLength,
-                         aExpectedLength );
+        THROW_IO_ERRORF( wxT( "%s stream %s has length %d, which is unexpected (expected at least %d)" ), aStreamType,
+                         aSubrecordName, aActualLength, aExpectedLength );
     }
 }
 
@@ -444,11 +434,11 @@ AEXTENDED_PRIMITIVE_INFORMATION::AEXTENDED_PRIMITIVE_INFORMATION( ALTIUM_BINARY_
     type = ReadAltiumExtendedPrimitiveInformationTypeFromProperties( props, wxT( "TYPE" ) );
 
     pastemaskexpansionmode = ReadAltiumModeFromProperties( props, wxT( "PASTEMASKEXPANSIONMODE" ) );
-    pastemaskexpansionmanual = ALTIUM_PROPS_UTILS::ReadKicadUnit( props, wxT( "PASTEMASKEXPANSION_MANUAL" ),
-                                                                  wxT( "0mil" ) );
+    pastemaskexpansionmanual =
+            ALTIUM_PROPS_UTILS::ReadKicadUnit( props, wxT( "PASTEMASKEXPANSION_MANUAL" ), wxT( "0mil" ) );
     soldermaskexpansionmode = ReadAltiumModeFromProperties( props, wxT( "SOLDERMASKEXPANSIONMODE" ) );
-    soldermaskexpansionmanual = ALTIUM_PROPS_UTILS::ReadKicadUnit( props, wxT( "SOLDERMASKEXPANSION_MANUAL" ),
-                                                                   wxT( "0mil" ) );
+    soldermaskexpansionmanual =
+            ALTIUM_PROPS_UTILS::ReadKicadUnit( props, wxT( "SOLDERMASKEXPANSION_MANUAL" ), wxT( "0mil" ) );
 }
 
 
@@ -513,13 +503,10 @@ static std::map<wxString, double> ReadAltiumDielectricLossTangents( const std::m
             if( aProps.find( prefix + wxT( "DIELLOSSTANGENT" ) ) == aProps.end() )
                 continue;
 
-            wxString material = ALTIUM_PROPS_UTILS::ReadString( aProps, prefix + wxT( "DIELMATERIAL" ),
-                                                                wxT( "" ) );
-            int32_t  height = ALTIUM_PROPS_UTILS::ReadKicadUnit( aProps, prefix + wxT( "DIELHEIGHT" ),
-                                                                 wxT( "0mil" ) );
+            wxString material = ALTIUM_PROPS_UTILS::ReadString( aProps, prefix + wxT( "DIELMATERIAL" ), wxT( "" ) );
+            int32_t  height = ALTIUM_PROPS_UTILS::ReadKicadUnit( aProps, prefix + wxT( "DIELHEIGHT" ), wxT( "0mil" ) );
             double   diconst = ALTIUM_PROPS_UTILS::ReadDouble( aProps, prefix + wxT( "DIELCONST" ), 0. );
-            double   tangent = ALTIUM_PROPS_UTILS::ReadDouble( aProps, prefix + wxT( "DIELLOSSTANGENT" ),
-                                                               0. );
+            double   tangent = ALTIUM_PROPS_UTILS::ReadDouble( aProps, prefix + wxT( "DIELLOSSTANGENT" ), 0. );
 
             wxString key = MakeAltiumDielectricKey( material, height, diconst );
 
@@ -583,8 +570,7 @@ static std::vector<ABOARD6_LAYER_STACKUP> ReadAltiumStackupFromProperties( const
     {
         for( ABOARD6_LAYER_STACKUP& l : stackup )
         {
-            wxString key = MakeAltiumDielectricKey( l.dielectricmaterial, l.dielectricthick,
-                                                    l.dielectricconst );
+            wxString key = MakeAltiumDielectricKey( l.dielectricmaterial, l.dielectricthick, l.dielectricconst );
 
             auto it = tangents.find( key );
 
@@ -629,10 +615,10 @@ ABOARD6::ABOARD6( ALTIUM_BINARY_PARSER& aReader )
     if( props.empty() )
         THROW_IO_ERROR( wxT( "Board6 stream has no properties!" ) );
 
-    origin    = VECTOR2I( ALTIUM_PROPS_UTILS::ReadKicadUnit( props, wxT( "ORIGINX" ), wxT( "0mil" ) ),
-                          -ALTIUM_PROPS_UTILS::ReadKicadUnit( props, wxT( "ORIGINY" ), wxT( "0mil" ) ) );
-    sheetpos  = VECTOR2I( ALTIUM_PROPS_UTILS::ReadKicadUnit( props, wxT( "SHEETX" ), wxT( "0mil" ) ),
-                          -ALTIUM_PROPS_UTILS::ReadKicadUnit( props, wxT( "SHEETY" ), wxT( "0mil" ) ) );
+    origin = VECTOR2I( ALTIUM_PROPS_UTILS::ReadKicadUnit( props, wxT( "ORIGINX" ), wxT( "0mil" ) ),
+                       -ALTIUM_PROPS_UTILS::ReadKicadUnit( props, wxT( "ORIGINY" ), wxT( "0mil" ) ) );
+    sheetpos = VECTOR2I( ALTIUM_PROPS_UTILS::ReadKicadUnit( props, wxT( "SHEETX" ), wxT( "0mil" ) ),
+                         -ALTIUM_PROPS_UTILS::ReadKicadUnit( props, wxT( "SHEETY" ), wxT( "0mil" ) ) );
     sheetsize = wxSize( ALTIUM_PROPS_UTILS::ReadKicadUnit( props, wxT( "SHEETWIDTH" ), wxT( "0mil" ) ),
                         ALTIUM_PROPS_UTILS::ReadKicadUnit( props, wxT( "SHEETHEIGHT" ), wxT( "0mil" ) ) );
 
@@ -669,11 +655,11 @@ ABOARD6::ABOARD6( ALTIUM_BINARY_PARSER& aReader )
 
         if( plane >= 1 && plane <= 16 )
         {
-            ALTIUM_LAYER layer = static_cast<ALTIUM_LAYER>(
-                    static_cast<int>( ALTIUM_LAYER::INTERNAL_PLANE_1 ) + plane - 1 );
+            ALTIUM_LAYER layer =
+                    static_cast<ALTIUM_LAYER>( static_cast<int>( ALTIUM_LAYER::INTERNAL_PLANE_1 ) + plane - 1 );
 
-            planePullbacks[layer] = ALTIUM_PROPS_UTILS::ReadKicadUnit(
-                    props, cache + wxT( "PULLBACKDISTANCE" ), wxT( "20mil" ) );
+            planePullbacks[layer] =
+                    ALTIUM_PROPS_UTILS::ReadKicadUnit( props, cache + wxT( "PULLBACKDISTANCE" ), wxT( "20mil" ) );
         }
     }
 
@@ -722,13 +708,13 @@ ACOMPONENT6::ACOMPONENT6( ALTIUM_BINARY_PARSER& aReader )
         THROW_IO_ERROR( wxT( "Components6 stream has no props" ) );
 
     layer = altium_layer_from_name( ALTIUM_PROPS_UTILS::ReadString( props, wxT( "LAYER" ), wxT( "" ) ) );
-    position         = VECTOR2I( ALTIUM_PROPS_UTILS::ReadKicadUnit( props, wxT( "X" ), wxT( "0mil" ) ),
-                                 -ALTIUM_PROPS_UTILS::ReadKicadUnit( props, wxT( "Y" ), wxT( "0mil" ) ) );
-    rotation         = ALTIUM_PROPS_UTILS::ReadDouble( props, wxT( "ROTATION" ), 0. );
-    locked           = ALTIUM_PROPS_UTILS::ReadBool( props, wxT( "LOCKED" ), false );
-    nameon           = ALTIUM_PROPS_UTILS::ReadBool( props, wxT( "NAMEON" ), true );
-    commenton        = ALTIUM_PROPS_UTILS::ReadBool( props, wxT( "COMMENTON" ), false );
-    height           = ALTIUM_PROPS_UTILS::ReadKicadUnit( props, wxT( "HEIGHT" ), wxT( "0mil" ) );
+    position = VECTOR2I( ALTIUM_PROPS_UTILS::ReadKicadUnit( props, wxT( "X" ), wxT( "0mil" ) ),
+                         -ALTIUM_PROPS_UTILS::ReadKicadUnit( props, wxT( "Y" ), wxT( "0mil" ) ) );
+    rotation = ALTIUM_PROPS_UTILS::ReadDouble( props, wxT( "ROTATION" ), 0. );
+    locked = ALTIUM_PROPS_UTILS::ReadBool( props, wxT( "LOCKED" ), false );
+    nameon = ALTIUM_PROPS_UTILS::ReadBool( props, wxT( "NAMEON" ), true );
+    commenton = ALTIUM_PROPS_UTILS::ReadBool( props, wxT( "COMMENTON" ), false );
+    height = ALTIUM_PROPS_UTILS::ReadKicadUnit( props, wxT( "HEIGHT" ), wxT( "0mil" ) );
     sourcedesignator = ALTIUM_PROPS_UTILS::ReadString( props, wxT( "SOURCEDESIGNATOR" ), wxT( "" ) );
 
     sourceUniqueID = ALTIUM_PROPS_UTILS::ReadString( props, wxT( "SOURCEUNIQUEID" ), wxT( "" ) );
@@ -738,17 +724,16 @@ ACOMPONENT6::ACOMPONENT6( ALTIUM_BINARY_PARSER& aReader )
         sourceUniqueID = sourceUniqueID.Mid( 1 );
 
     sourceHierachicalPath = ALTIUM_PROPS_UTILS::ReadString( props, wxT( "SOURCEHIERARCHICALPATH" ), wxT( "" ) );
-    sourcefootprintlibrary =
-            ALTIUM_PROPS_UTILS::ReadUnicodeString( props, wxT( "SOURCEFOOTPRINTLIBRARY" ), wxT( "" ) );
+    sourcefootprintlibrary = ALTIUM_PROPS_UTILS::ReadUnicodeString( props, wxT( "SOURCEFOOTPRINTLIBRARY" ), wxT( "" ) );
     pattern = ALTIUM_PROPS_UTILS::ReadUnicodeString( props, wxT( "PATTERN" ), wxT( "" ) );
 
     sourcecomponentlibrary = ALTIUM_PROPS_UTILS::ReadString( props, wxT( "SOURCECOMPONENTLIBRARY" ), wxT( "" ) );
     sourcelibreference = ALTIUM_PROPS_UTILS::ReadString( props, wxT( "SOURCELIBREFERENCE" ), wxT( "" ) );
 
-    nameautoposition = static_cast<ALTIUM_TEXT_POSITION>(
-                                        ALTIUM_PROPS_UTILS::ReadInt( props, wxT( "NAMEAUTOPOSITION" ), 0 ) );
-    commentautoposition = static_cast<ALTIUM_TEXT_POSITION>(
-                                        ALTIUM_PROPS_UTILS::ReadInt( props, wxT( "COMMENTAUTOPOSITION" ), 0 ) );
+    nameautoposition =
+            static_cast<ALTIUM_TEXT_POSITION>( ALTIUM_PROPS_UTILS::ReadInt( props, wxT( "NAMEAUTOPOSITION" ), 0 ) );
+    commentautoposition =
+            static_cast<ALTIUM_TEXT_POSITION>( ALTIUM_PROPS_UTILS::ReadInt( props, wxT( "COMMENTAUTOPOSITION" ), 0 ) );
 
     if( aReader.HasParsingError() )
         THROW_IO_ERROR( wxT( "Components6 stream was not parsed correctly" ) );
@@ -772,15 +757,15 @@ ADIMENSION6::ADIMENSION6( ALTIUM_BINARY_PARSER& aReader )
     textsuffix = ALTIUM_PROPS_UTILS::ReadString( props, wxT( "TEXTSUFFIX" ), wxT( "" ) );
 
     height = ALTIUM_PROPS_UTILS::ReadKicadUnit( props, wxT( "HEIGHT" ), wxT( "0mil" ) );
-    angle  = ALTIUM_PROPS_UTILS::ReadDouble( props, wxT( "ANGLE" ), 0. );
+    angle = ALTIUM_PROPS_UTILS::ReadDouble( props, wxT( "ANGLE" ), 0. );
 
-    linewidth      = ALTIUM_PROPS_UTILS::ReadKicadUnit( props, wxT( "LINEWIDTH" ), wxT( "10mil" ) );
-    textheight     = ALTIUM_PROPS_UTILS::ReadKicadUnit( props, wxT( "TEXTHEIGHT" ), wxT( "10mil" ) );
-    textlinewidth  = ALTIUM_PROPS_UTILS::ReadKicadUnit( props, wxT( "TEXTLINEWIDTH" ), wxT( "6mil" ) );
-    textprecision  = ALTIUM_PROPS_UTILS::ReadInt( props, wxT( "TEXTPRECISION" ), 2 );
+    linewidth = ALTIUM_PROPS_UTILS::ReadKicadUnit( props, wxT( "LINEWIDTH" ), wxT( "10mil" ) );
+    textheight = ALTIUM_PROPS_UTILS::ReadKicadUnit( props, wxT( "TEXTHEIGHT" ), wxT( "10mil" ) );
+    textlinewidth = ALTIUM_PROPS_UTILS::ReadKicadUnit( props, wxT( "TEXTLINEWIDTH" ), wxT( "6mil" ) );
+    textprecision = ALTIUM_PROPS_UTILS::ReadInt( props, wxT( "TEXTPRECISION" ), 2 );
     textbold = ALTIUM_PROPS_UTILS::ReadBool( props, wxT( "BOLD" ), false );
-    textitalic     = ALTIUM_PROPS_UTILS::ReadBool( props, wxT( "ITALIC" ), false );
-    textgap        = ALTIUM_PROPS_UTILS::ReadKicadUnit( props, wxT( "TEXTGAP" ), wxT( "10mil" ) );
+    textitalic = ALTIUM_PROPS_UTILS::ReadBool( props, wxT( "ITALIC" ), false );
+    textgap = ALTIUM_PROPS_UTILS::ReadKicadUnit( props, wxT( "TEXTGAP" ), wxT( "10mil" ) );
 
     arrowsize = ALTIUM_PROPS_UTILS::ReadKicadUnit( props, wxT( "ARROWSIZE" ), wxT( "60mil" ) );
 
@@ -792,14 +777,14 @@ ADIMENSION6::ADIMENSION6( ALTIUM_BINARY_PARSER& aReader )
     for( int i = 0; i < refcount; i++ )
     {
         const std::string refi = "REFERENCE" + std::to_string( i ) + "POINT";
-        const wxString ref( refi );
+        const wxString    ref( refi );
         referencePoint.emplace_back( ALTIUM_PROPS_UTILS::ReadKicadUnit( props, ref + wxT( "X" ), wxT( "0mil" ) ),
                                      -ALTIUM_PROPS_UTILS::ReadKicadUnit( props, ref + wxT( "Y" ), wxT( "0mil" ) ) );
     }
 
     for( size_t i = 1; i < std::numeric_limits<size_t>::max(); i++ )
     {
-        const std::string texti  = "TEXT" + std::to_string( i );
+        const std::string texti = "TEXT" + std::to_string( i );
         const std::string textix = texti + "X";
         const std::string textiy = texti + "Y";
 
@@ -812,11 +797,16 @@ ADIMENSION6::ADIMENSION6( ALTIUM_BINARY_PARSER& aReader )
 
     wxString dimensionunit = ALTIUM_PROPS_UTILS::ReadString( props, wxT( "TEXTDIMENSIONUNIT" ), wxT( "Millimeters" ) );
 
-    if(      dimensionunit == wxT( "Inches" ) )      textunit = ALTIUM_UNIT::INCH;
-    else if( dimensionunit == wxT( "Mils" ) )        textunit = ALTIUM_UNIT::MILS;
-    else if( dimensionunit == wxT( "Millimeters" ) ) textunit = ALTIUM_UNIT::MM;
-    else if( dimensionunit == wxT( "Centimeters" ) ) textunit = ALTIUM_UNIT::CM;
-    else                                             textunit = ALTIUM_UNIT::UNKNOWN;
+    if( dimensionunit == wxT( "Inches" ) )
+        textunit = ALTIUM_UNIT::INCH;
+    else if( dimensionunit == wxT( "Mils" ) )
+        textunit = ALTIUM_UNIT::MILS;
+    else if( dimensionunit == wxT( "Millimeters" ) )
+        textunit = ALTIUM_UNIT::MM;
+    else if( dimensionunit == wxT( "Centimeters" ) )
+        textunit = ALTIUM_UNIT::CM;
+    else
+        textunit = ALTIUM_UNIT::UNKNOWN;
 
     layer = altium_versioned_layer( layer_v6, layer_v7 );
 
@@ -831,8 +821,8 @@ AMODEL::AMODEL( ALTIUM_BINARY_PARSER& aReader )
     if( properties.empty() )
         THROW_IO_ERROR( wxT( "Model stream has no properties!" ) );
 
-    name       = ALTIUM_PROPS_UTILS::ReadString( properties, wxT( "NAME" ), wxT( "" ) );
-    id         = ALTIUM_PROPS_UTILS::ReadString( properties, wxT( "ID" ), wxT( "" ) );
+    name = ALTIUM_PROPS_UTILS::ReadString( properties, wxT( "NAME" ), wxT( "" ) );
+    id = ALTIUM_PROPS_UTILS::ReadString( properties, wxT( "ID" ), wxT( "" ) );
     isEmbedded = ALTIUM_PROPS_UTILS::ReadBool( properties, wxT( "EMBED" ), false );
 
     rotation.x = ALTIUM_PROPS_UTILS::ReadDouble( properties, wxT( "ROTX" ), 0. );
@@ -868,27 +858,34 @@ APOLYGON6::APOLYGON6( ALTIUM_BINARY_PARSER& aReader )
 
     layer_v6 = altium_layer_from_name( ALTIUM_PROPS_UTILS::ReadString( properties, wxT( "LAYER" ), wxT( "" ) ) );
     layer_v7 = altium_layer_from_name( ALTIUM_PROPS_UTILS::ReadString( properties, wxT( "LAYER_V7" ), wxT( "" ) ) );
-    net    = ALTIUM_PROPS_UTILS::ReadInt( properties, wxT( "NET" ), ALTIUM_NET_UNCONNECTED );
+    net = ALTIUM_PROPS_UTILS::ReadInt( properties, wxT( "NET" ), ALTIUM_NET_UNCONNECTED );
     locked = ALTIUM_PROPS_UTILS::ReadBool( properties, wxT( "LOCKED" ), false );
 
     // TODO: kind
 
-    gridsize      = ALTIUM_PROPS_UTILS::ReadKicadUnit( properties, wxT( "GRIDSIZE" ), wxT( "0mil" ) );
-    trackwidth    = ALTIUM_PROPS_UTILS::ReadKicadUnit( properties, wxT( "TRACKWIDTH" ), wxT( "0mil" ) );
+    gridsize = ALTIUM_PROPS_UTILS::ReadKicadUnit( properties, wxT( "GRIDSIZE" ), wxT( "0mil" ) );
+    trackwidth = ALTIUM_PROPS_UTILS::ReadKicadUnit( properties, wxT( "TRACKWIDTH" ), wxT( "0mil" ) );
     minprimlength = ALTIUM_PROPS_UTILS::ReadKicadUnit( properties, wxT( "MINPRIMLENGTH" ), wxT( "0mil" ) );
-    useoctagons   = ALTIUM_PROPS_UTILS::ReadBool( properties, wxT( "USEOCTAGONS" ), false );
+    useoctagons = ALTIUM_PROPS_UTILS::ReadBool( properties, wxT( "USEOCTAGONS" ), false );
 
     pourindex = ALTIUM_PROPS_UTILS::ReadInt( properties, wxT( "POURINDEX" ), 0 );
 
     wxString hatchstyleraw = ALTIUM_PROPS_UTILS::ReadString( properties, wxT( "HATCHSTYLE" ), wxT( "" ) );
 
-    if(      hatchstyleraw == wxT( "Solid" ) )      hatchstyle = ALTIUM_POLYGON_HATCHSTYLE::SOLID;
-    else if( hatchstyleraw == wxT( "45Degree" ) )   hatchstyle = ALTIUM_POLYGON_HATCHSTYLE::DEGREE_45;
-    else if( hatchstyleraw == wxT( "90Degree" ) )   hatchstyle = ALTIUM_POLYGON_HATCHSTYLE::DEGREE_90;
-    else if( hatchstyleraw == wxT( "Horizontal" ) ) hatchstyle = ALTIUM_POLYGON_HATCHSTYLE::HORIZONTAL;
-    else if( hatchstyleraw == wxT( "Vertical" ) )   hatchstyle = ALTIUM_POLYGON_HATCHSTYLE::VERTICAL;
-    else if( hatchstyleraw == wxT( "None" ) )       hatchstyle = ALTIUM_POLYGON_HATCHSTYLE::NONE;
-    else                                            hatchstyle = ALTIUM_POLYGON_HATCHSTYLE::UNKNOWN;
+    if( hatchstyleraw == wxT( "Solid" ) )
+        hatchstyle = ALTIUM_POLYGON_HATCHSTYLE::SOLID;
+    else if( hatchstyleraw == wxT( "45Degree" ) )
+        hatchstyle = ALTIUM_POLYGON_HATCHSTYLE::DEGREE_45;
+    else if( hatchstyleraw == wxT( "90Degree" ) )
+        hatchstyle = ALTIUM_POLYGON_HATCHSTYLE::DEGREE_90;
+    else if( hatchstyleraw == wxT( "Horizontal" ) )
+        hatchstyle = ALTIUM_POLYGON_HATCHSTYLE::HORIZONTAL;
+    else if( hatchstyleraw == wxT( "Vertical" ) )
+        hatchstyle = ALTIUM_POLYGON_HATCHSTYLE::VERTICAL;
+    else if( hatchstyleraw == wxT( "None" ) )
+        hatchstyle = ALTIUM_POLYGON_HATCHSTYLE::NONE;
+    else
+        hatchstyle = ALTIUM_POLYGON_HATCHSTYLE::UNKNOWN;
 
     altium_parse_polygons( properties, vertices, &discardedVertices );
 
@@ -917,9 +914,9 @@ ARULE6::ARULE6( const std::map<wxString, wxString>& aProps ) :
     if( props.empty() )
         THROW_IO_ERROR( wxT( "Rules6 stream has no props" ) );
 
-    name     = ALTIUM_PROPS_UTILS::ReadString( props, wxT( "NAME" ), wxT( "" ) );
+    name = ALTIUM_PROPS_UTILS::ReadString( props, wxT( "NAME" ), wxT( "" ) );
     priority = ALTIUM_PROPS_UTILS::ReadInt( props, wxT( "PRIORITY" ), 1 );
-    enabled  = ALTIUM_PROPS_UTILS::ReadBool( props, wxT( "ENABLED" ), true );
+    enabled = ALTIUM_PROPS_UTILS::ReadBool( props, wxT( "ENABLED" ), true );
 
     scope1expr = ALTIUM_PROPS_UTILS::ReadString( props, wxT( "SCOPE1EXPRESSION" ), wxT( "" ) );
     scope2expr = ALTIUM_PROPS_UTILS::ReadString( props, wxT( "SCOPE2EXPRESSION" ), wxT( "" ) );
@@ -927,7 +924,7 @@ ARULE6::ARULE6( const std::map<wxString, wxString>& aProps ) :
     wxString rulekind = ALTIUM_PROPS_UTILS::ReadString( props, wxT( "RULEKIND" ), wxT( "" ) );
     if( rulekind == wxT( "Clearance" ) )
     {
-        kind         = ALTIUM_RULE_KIND::CLEARANCE;
+        kind = ALTIUM_RULE_KIND::CLEARANCE;
         clearanceGap = ALTIUM_PROPS_UTILS::ReadKicadUnit( props, wxT( "GAP" ), wxT( "10mil" ) );
     }
     else if( rulekind == wxT( "BoardOutlineClearance" ) )
@@ -957,18 +954,18 @@ ARULE6::ARULE6( const std::map<wxString, wxString>& aProps ) :
     else if( rulekind == wxT( "RoutingVias" ) )
     {
         kind = ALTIUM_RULE_KIND::ROUTING_VIAS;
-        width        = ALTIUM_PROPS_UTILS::ReadKicadUnit( props, wxT( "WIDTH" ), wxT( "20mil" ) );
-        minWidth     = ALTIUM_PROPS_UTILS::ReadKicadUnit( props, wxT( "MINWIDTH" ), wxT( "20mil" ) );
-        maxWidth     = ALTIUM_PROPS_UTILS::ReadKicadUnit( props, wxT( "MAXWIDTH" ), wxT( "50mil" ) );
-        holeWidth    = ALTIUM_PROPS_UTILS::ReadKicadUnit( props, wxT( "HOLEWIDTH" ), wxT( "10mil" ) );
+        width = ALTIUM_PROPS_UTILS::ReadKicadUnit( props, wxT( "WIDTH" ), wxT( "20mil" ) );
+        minWidth = ALTIUM_PROPS_UTILS::ReadKicadUnit( props, wxT( "MINWIDTH" ), wxT( "20mil" ) );
+        maxWidth = ALTIUM_PROPS_UTILS::ReadKicadUnit( props, wxT( "MAXWIDTH" ), wxT( "50mil" ) );
+        holeWidth = ALTIUM_PROPS_UTILS::ReadKicadUnit( props, wxT( "HOLEWIDTH" ), wxT( "10mil" ) );
         minHoleWidth = ALTIUM_PROPS_UTILS::ReadKicadUnit( props, wxT( "MINHOLEWIDTH" ), wxT( "10mil" ) );
         maxHoleWidth = ALTIUM_PROPS_UTILS::ReadKicadUnit( props, wxT( "MAXHOLEWIDTH" ), wxT( "28mil" ) );
     }
     else if( rulekind == wxT( "Width" ) )
     {
         kind = ALTIUM_RULE_KIND::WIDTH;
-        minLimit       = ALTIUM_PROPS_UTILS::ReadKicadUnit( props, wxT( "MINLIMIT" ), wxT( "6mil" ) );
-        maxLimit       = ALTIUM_PROPS_UTILS::ReadKicadUnit( props, wxT( "MAXLIMIT" ), wxT( "40mil" ) );
+        minLimit = ALTIUM_PROPS_UTILS::ReadKicadUnit( props, wxT( "MINLIMIT" ), wxT( "6mil" ) );
+        maxLimit = ALTIUM_PROPS_UTILS::ReadKicadUnit( props, wxT( "MAXLIMIT" ), wxT( "40mil" ) );
         // Altium writes PREFEREDWIDTH; fall back to the correct spelling in case that ever changes
         preferredWidth = ALTIUM_PROPS_UTILS::ReadKicadUnit(
                 props, wxT( "PREFEREDWIDTH" ),
@@ -993,15 +990,20 @@ ARULE6::ARULE6( const std::map<wxString, wxString>& aProps ) :
     {
         kind = ALTIUM_RULE_KIND::POLYGON_CONNECT;
         polygonconnectAirgapwidth = ALTIUM_PROPS_UTILS::ReadKicadUnit( props, wxT( "AIRGAPWIDTH" ), wxT( "10mil" ) );
-        polygonconnectReliefconductorwidth = ALTIUM_PROPS_UTILS::ReadKicadUnit( props, wxT( "RELIEFCONDUCTORWIDTH" ), wxT( "10mil" ) );
+        polygonconnectReliefconductorwidth =
+                ALTIUM_PROPS_UTILS::ReadKicadUnit( props, wxT( "RELIEFCONDUCTORWIDTH" ), wxT( "10mil" ) );
         polygonconnectReliefentries = ALTIUM_PROPS_UTILS::ReadInt( props, wxT( "RELIEFENTRIES" ), 4 );
 
         wxString style = ALTIUM_PROPS_UTILS::ReadString( props, wxT( "CONNECTSTYLE" ), wxT( "" ) );
 
-        if(      style == wxT( "Direct" ) )    polygonconnectStyle = ALTIUM_CONNECT_STYLE::DIRECT;
-        else if( style == wxT( "Relief" ) )    polygonconnectStyle = ALTIUM_CONNECT_STYLE::RELIEF;
-        else if( style == wxT( "NoConnect" ) ) polygonconnectStyle = ALTIUM_CONNECT_STYLE::NONE;
-        else                                   polygonconnectStyle = ALTIUM_CONNECT_STYLE::UNKNOWN;
+        if( style == wxT( "Direct" ) )
+            polygonconnectStyle = ALTIUM_CONNECT_STYLE::DIRECT;
+        else if( style == wxT( "Relief" ) )
+            polygonconnectStyle = ALTIUM_CONNECT_STYLE::RELIEF;
+        else if( style == wxT( "NoConnect" ) )
+            polygonconnectStyle = ALTIUM_CONNECT_STYLE::NONE;
+        else
+            polygonconnectStyle = ALTIUM_CONNECT_STYLE::UNKNOWN;
     }
     else
     {
@@ -1017,18 +1019,17 @@ ASMARTUNION6::ASMARTUNION6( ALTIUM_BINARY_PARSER& aReader )
         THROW_IO_ERROR( wxT( "SmartUnions stream has no props" ) );
 
     unionindex = ALTIUM_PROPS_UTILS::ReadInt( props, wxT( "UNIONINDEX" ), 0 );
-    is_tuning  = ALTIUM_PROPS_UTILS::ReadBool( props, wxT( "TRACETUNINGVALID" ), false );
+    is_tuning = ALTIUM_PROPS_UTILS::ReadBool( props, wxT( "TRACETUNINGVALID" ), false );
 
     // A tuned differential pair names its pair here; single-track tuning leaves it empty.
-    is_diffpair = !ALTIUM_PROPS_UTILS::ReadString( props, wxT( "TUNEDOBJECTDIFFPAIR" ),
-                                                   wxT( "" ) ).IsEmpty();
+    is_diffpair = !ALTIUM_PROPS_UTILS::ReadString( props, wxT( "TUNEDOBJECTDIFFPAIR" ), wxT( "" ) ).IsEmpty();
 
-    style        = ALTIUM_PROPS_UTILS::ReadInt( props, wxT( "STYLE" ), 0 );
-    gap          = ALTIUM_PROPS_UTILS::ReadKicadUnit( props, wxT( "GAP" ), wxT( "0mil" ) );
-    amplitude    = ALTIUM_PROPS_UTILS::ReadKicadUnit( props, wxT( "AMPLITUDE" ), wxT( "0mil" ) );
+    style = ALTIUM_PROPS_UTILS::ReadInt( props, wxT( "STYLE" ), 0 );
+    gap = ALTIUM_PROPS_UTILS::ReadKicadUnit( props, wxT( "GAP" ), wxT( "0mil" ) );
+    amplitude = ALTIUM_PROPS_UTILS::ReadKicadUnit( props, wxT( "AMPLITUDE" ), wxT( "0mil" ) );
     minamplitude = ALTIUM_PROPS_UTILS::ReadKicadUnit( props, wxT( "MINAMPLITUDE" ), wxT( "0mil" ) );
     mitterradiusratio = ALTIUM_PROPS_UTILS::ReadDouble( props, wxT( "MITTERRADIUSRATIO" ), 0.0 );
-    singleside   = ALTIUM_PROPS_UTILS::ReadBool( props, wxT( "SINGLESIDE" ), false );
+    singleside = ALTIUM_PROPS_UTILS::ReadBool( props, wxT( "SINGLESIDE" ), false );
 
     // The un-meandered route the accordion replaced, as consecutive LINE<n> segments.  Nothing
     // else records it, so it is the only source for KiCad's tuning-pattern baseline
@@ -1075,24 +1076,24 @@ AARC6::AARC6( ALTIUM_BINARY_PARSER& aReader )
 
     layer_v6 = static_cast<ALTIUM_LAYER>( aReader.Read<uint8_t>() );
 
-    uint8_t flags1    = aReader.Read<uint8_t>();
-    is_locked         = ( flags1 & 0x04 ) == 0;
+    uint8_t flags1 = aReader.Read<uint8_t>();
+    is_locked = ( flags1 & 0x04 ) == 0;
     is_polygonoutline = ( flags1 & 0x02 ) != 0;
 
     uint8_t flags2 = aReader.Read<uint8_t>();
-    is_keepout     = flags2 == 2;
+    is_keepout = flags2 == 2;
 
-    net          = aReader.Read<uint16_t>();
-    polygon      = aReader.Read<uint16_t>();
-    component    = aReader.Read<uint16_t>();
+    net = aReader.Read<uint16_t>();
+    polygon = aReader.Read<uint16_t>();
+    component = aReader.Read<uint16_t>();
     aReader.Skip( 4 );
-    center     = aReader.ReadVector2IPos();
+    center = aReader.ReadVector2IPos();
 
     int32_t signedRadius = aReader.ReadKicadUnit();
 
     startangle = aReader.Read<double>();
-    endangle   = aReader.Read<double>();
-    width      = aReader.ReadKicadUnit();
+    endangle = aReader.Read<double>();
+    width = aReader.ReadKicadUnit();
     subpolyindex = aReader.Read<uint16_t>();
 
     // Altium keeps some arcs with a negative radius, which puts each point of the arc on the far
@@ -1147,8 +1148,8 @@ ACOMPONENTBODY6::ACOMPONENTBODY6( ALTIUM_BINARY_PARSER& aReader )
     if( properties.empty() )
         THROW_IO_ERROR( wxT( "ComponentsBodies6 stream has no properties" ) );
 
-    modelName       = ALTIUM_PROPS_UTILS::ReadString( properties, wxT( "MODEL.NAME" ), wxT( "" ) );
-    modelId         = ALTIUM_PROPS_UTILS::ReadString( properties, wxT( "MODELID" ), wxT( "" ) );
+    modelName = ALTIUM_PROPS_UTILS::ReadString( properties, wxT( "MODEL.NAME" ), wxT( "" ) );
+    modelId = ALTIUM_PROPS_UTILS::ReadString( properties, wxT( "MODELID" ), wxT( "" ) );
     modelIsEmbedded = ALTIUM_PROPS_UTILS::ReadBool( properties, wxT( "MODEL.EMBED" ), false );
 
     modelPosition.x = ALTIUM_PROPS_UTILS::ReadKicadUnit( properties, wxT( "MODEL.2D.X" ), wxT( "0mil" ) );
@@ -1211,13 +1212,13 @@ APAD6::APAD6( ALTIUM_BINARY_PARSER& aReader )
     tolayer = ALTIUM_LAYER::UNKNOWN;
     fromlayer = ALTIUM_LAYER::UNKNOWN;
 
-    uint8_t flags1  = aReader.Read<uint8_t>();
+    uint8_t flags1 = aReader.Read<uint8_t>();
     is_test_fab_top = ( flags1 & 0x80 ) != 0;
-    is_tent_bottom  = ( flags1 & 0x40 ) != 0;
-    is_tent_top     = ( flags1 & 0x20 ) != 0;
-    is_locked       = ( flags1 & 0x04 ) == 0;
+    is_tent_bottom = ( flags1 & 0x40 ) != 0;
+    is_tent_top = ( flags1 & 0x20 ) != 0;
+    is_locked = ( flags1 & 0x04 ) == 0;
 
-    uint8_t flags2     = aReader.Read<uint8_t>();
+    uint8_t flags2 = aReader.Read<uint8_t>();
     is_test_fab_bottom = ( flags2 & 0x01 ) != 0;
 
     net = aReader.Read<uint16_t>();
@@ -1226,9 +1227,9 @@ APAD6::APAD6( ALTIUM_BINARY_PARSER& aReader )
     aReader.Skip( 4 ); // to 13
 
     position = aReader.ReadVector2IPos();
-    topsize  = aReader.ReadVector2ISize();
-    midsize  = aReader.ReadVector2ISize();
-    botsize  = aReader.ReadVector2ISize();
+    topsize = aReader.ReadVector2ISize();
+    midsize = aReader.ReadVector2ISize();
+    botsize = aReader.ReadVector2ISize();
     holesize = aReader.ReadKicadUnit(); // to 49
 
     topshape = static_cast<ALTIUM_PAD_SHAPE>( aReader.Read<uint8_t>() );
@@ -1236,11 +1237,11 @@ APAD6::APAD6( ALTIUM_BINARY_PARSER& aReader )
     botshape = static_cast<ALTIUM_PAD_SHAPE>( aReader.Read<uint8_t>() );
 
     direction = aReader.Read<double>();
-    plated    = aReader.Read<uint8_t>() != 0;
+    plated = aReader.Read<uint8_t>() != 0;
     aReader.Skip( 1 );
     padmode = static_cast<ALTIUM_PAD_MODE>( aReader.Read<uint8_t>() );
     aReader.Skip( 23 );
-    pastemaskexpansionmanual  = aReader.ReadKicadUnit();
+    pastemaskexpansionmanual = aReader.ReadKicadUnit();
     soldermaskexpansionmanual = aReader.ReadKicadUnit();
     aReader.Skip( 7 );
     pastemaskexpansionmode = static_cast<ALTIUM_MODE>( aReader.Read<uint8_t>() );
@@ -1309,8 +1310,8 @@ APAD6::APAD6( ALTIUM_BINARY_PARSER& aReader )
 
         aReader.Skip( 1 );
 
-        sizeAndShape->holeshape    = static_cast<ALTIUM_PAD_HOLE_SHAPE>( aReader.Read<uint8_t>() );
-        sizeAndShape->slotsize     = aReader.ReadKicadUnit();
+        sizeAndShape->holeshape = static_cast<ALTIUM_PAD_HOLE_SHAPE>( aReader.Read<uint8_t>() );
+        sizeAndShape->slotsize = aReader.ReadKicadUnit();
         sizeAndShape->slotrotation = aReader.Read<double>();
 
         for( VECTOR2I& pt : sizeAndShape->holeoffset )
@@ -1351,13 +1352,13 @@ AVIA6::AVIA6( ALTIUM_BINARY_PARSER& aReader )
     size_t subrecord1 = aReader.ReadAndSetSubrecordLength();
 
     aReader.Skip( 1 );
-    uint8_t flags1  = aReader.Read<uint8_t>();
+    uint8_t flags1 = aReader.Read<uint8_t>();
     is_test_fab_top = ( flags1 & 0x80 ) != 0;
-    is_tent_bottom  = ( flags1 & 0x40 ) != 0;
-    is_tent_top     = ( flags1 & 0x20 ) != 0;
-    is_locked       = ( flags1 & 0x04 ) == 0;
+    is_tent_bottom = ( flags1 & 0x40 ) != 0;
+    is_tent_top = ( flags1 & 0x20 ) != 0;
+    is_locked = ( flags1 & 0x04 ) == 0;
 
-    uint8_t flags2     = aReader.Read<uint8_t>();
+    uint8_t flags2 = aReader.Read<uint8_t>();
     is_test_fab_bottom = ( flags2 & 0x01 ) != 0;
 
     net = aReader.Read<uint16_t>();
@@ -1369,7 +1370,7 @@ AVIA6::AVIA6( ALTIUM_BINARY_PARSER& aReader )
     holesize = aReader.ReadKicadUnit();
 
     layer_start = static_cast<ALTIUM_LAYER>( aReader.Read<uint8_t>() );
-    layer_end   = static_cast<ALTIUM_LAYER>( aReader.Read<uint8_t>() );
+    layer_end = static_cast<ALTIUM_LAYER>( aReader.Read<uint8_t>() );
 
     if( subrecord1 <= 74 )
     {
@@ -1447,19 +1448,19 @@ ATRACK6::ATRACK6( ALTIUM_BINARY_PARSER& aReader )
 
     layer_v6 = static_cast<ALTIUM_LAYER>( aReader.Read<uint8_t>() );
 
-    uint8_t flags1    = aReader.Read<uint8_t>();
-    is_locked         = ( flags1 & 0x04 ) == 0;
+    uint8_t flags1 = aReader.Read<uint8_t>();
+    is_locked = ( flags1 & 0x04 ) == 0;
     is_polygonoutline = ( flags1 & 0x02 ) != 0;
 
     uint8_t flags2 = aReader.Read<uint8_t>();
-    is_keepout     = flags2 == 2;
+    is_keepout = flags2 == 2;
 
-    net          = aReader.Read<uint16_t>();
-    polygon      = aReader.Read<uint16_t>();
-    component    = aReader.Read<uint16_t>();
+    net = aReader.Read<uint16_t>();
+    polygon = aReader.Read<uint16_t>();
+    component = aReader.Read<uint16_t>();
     aReader.Skip( 4 );
     start = aReader.ReadVector2IPos();
-    end   = aReader.ReadVector2IPos();
+    end = aReader.ReadVector2IPos();
     width = aReader.ReadKicadUnit();
     subpolyindex = aReader.Read<uint16_t>();
     aReader.Skip( 1 );
@@ -1501,13 +1502,13 @@ ATEXT6::ATEXT6( ALTIUM_BINARY_PARSER& aReader, std::map<uint32_t, wxString>& aSt
     component = aReader.Read<uint16_t>();
     aReader.Skip( 4 );
     position = aReader.ReadVector2IPos();
-    height   = aReader.ReadKicadUnit();
+    height = aReader.ReadKicadUnit();
     strokefonttype = static_cast<STROKE_FONT_TYPE>( aReader.Read<uint16_t>() );
     // TODO: The Serif font type doesn't match well with KiCad, we should replace it with a better match
 
-    rotation     = aReader.Read<double>();
-    isMirrored   = aReader.Read<uint8_t>() != 0;
-    strokewidth  = aReader.ReadKicadUnit();
+    rotation = aReader.Read<double>();
+    isMirrored = aReader.Read<uint8_t>() != 0;
+    strokewidth = aReader.ReadKicadUnit();
 
     if( subrecord1 < 123 )
     {
@@ -1516,11 +1517,11 @@ ATEXT6::ATEXT6( ALTIUM_BINARY_PARSER& aReader, std::map<uint32_t, wxString>& aSt
         return;
     }
 
-    isComment    = aReader.Read<uint8_t>() != 0;
+    isComment = aReader.Read<uint8_t>() != 0;
     isDesignator = aReader.Read<uint8_t>() != 0;
     aReader.Skip( 1 );
     fonttype = static_cast<ALTIUM_TEXT_TYPE>( aReader.Read<uint8_t>() );
-    isBold   = aReader.Read<uint8_t>() != 0;
+    isBold = aReader.Read<uint8_t>() != 0;
     isItalic = aReader.Read<uint8_t>() != 0;
 
     char fontData[64] = { 0 };
@@ -1579,7 +1580,7 @@ ATEXT6::ATEXT6( ALTIUM_BINARY_PARSER& aReader, std::map<uint32_t, wxString>& aSt
 
         for( size_t ii = 0; ii < 8; ++ii )
         {
-            uint8_t temp = aReader.Peek<uint8_t>();
+            uint8_t  temp = aReader.Peek<uint8_t>();
             uint32_t temp32 = ii < 3 ? ALTIUM_PROPS_UTILS::ConvertToKicadUnit( aReader.Peek<uint32_t>() ) : 0;
             wxLogTrace( traceAltiumImport, "3ATEXT6 %zu:\t Byte:%u, Kicad:%u\n", ii, temp, temp32 );
             aReader.Skip( 1 );
@@ -1645,17 +1646,17 @@ AFILL6::AFILL6( ALTIUM_BINARY_PARSER& aReader )
     layer_v6 = static_cast<ALTIUM_LAYER>( aReader.Read<uint8_t>() );
 
     uint8_t flags1 = aReader.Read<uint8_t>();
-    is_locked      = ( flags1 & 0x04 ) == 0;
+    is_locked = ( flags1 & 0x04 ) == 0;
 
     uint8_t flags2 = aReader.Read<uint8_t>();
-    is_keepout     = flags2 == 2;
+    is_keepout = flags2 == 2;
 
     net = aReader.Read<uint16_t>();
     aReader.Skip( 2 );
     component = aReader.Read<uint16_t>();
     aReader.Skip( 4 );
-    pos1     = aReader.ReadVector2IPos();
-    pos2     = aReader.ReadVector2IPos();
+    pos1 = aReader.ReadVector2IPos();
+    pos2 = aReader.ReadVector2IPos();
     rotation = aReader.Read<double>();
 
     int remaining = aReader.GetRemainingSubrecordBytes();
@@ -1692,11 +1693,11 @@ AREGION6::AREGION6( ALTIUM_BINARY_PARSER& aReader, bool aExtendedVertices )
     layer_v6 = static_cast<ALTIUM_LAYER>( aReader.Read<uint8_t>() );
 
     uint8_t flags1 = aReader.Read<uint8_t>();
-    is_locked      = ( flags1 & 0x04 ) == 0;
-    is_teardrop    = ( flags1 & 0x10 ) != 0;
+    is_locked = ( flags1 & 0x04 ) == 0;
+    is_teardrop = ( flags1 & 0x10 ) != 0;
 
     uint8_t flags2 = aReader.Read<uint8_t>();
-    is_keepout     = flags2 == 2;
+    is_keepout = flags2 == 2;
 
     net = aReader.Read<uint16_t>();
     polygon = aReader.Read<uint16_t>();
@@ -1712,7 +1713,7 @@ AREGION6::AREGION6( ALTIUM_BINARY_PARSER& aReader, bool aExtendedVertices )
 
     layer_v7 = altium_layer_from_name( ALTIUM_PROPS_UTILS::ReadString( properties, wxT( "V7_LAYER" ), "" ) );
 
-    int  pkind     = ALTIUM_PROPS_UTILS::ReadInt( properties, wxT( "KIND" ), 0 );
+    int  pkind = ALTIUM_PROPS_UTILS::ReadInt( properties, wxT( "KIND" ), 0 );
     bool is_cutout = ALTIUM_PROPS_UTILS::ReadBool( properties, wxT( "ISBOARDCUTOUT" ), false );
 
     is_shapebased = ALTIUM_PROPS_UTILS::ReadBool( properties, wxT( "ISSHAPEBASED" ), false );
@@ -1724,8 +1725,8 @@ AREGION6::AREGION6( ALTIUM_BINARY_PARSER& aReader, bool aExtendedVertices )
 
     // TODO: this can differ from the other subpolyindex?!
     // Note: "the other subpolyindex" is "polygon"
-    subpolyindex = static_cast<uint16_t>(
-            ALTIUM_PROPS_UTILS::ReadInt( properties, "SUBPOLYINDEX", ALTIUM_POLYGON_NONE ) );
+    subpolyindex =
+            static_cast<uint16_t>( ALTIUM_PROPS_UTILS::ReadInt( properties, "SUBPOLYINDEX", ALTIUM_POLYGON_NONE ) );
 
     switch( pkind )
     {
@@ -1741,25 +1742,17 @@ AREGION6::AREGION6( ALTIUM_BINARY_PARSER& aReader, bool aExtendedVertices )
 
         break;
 
-    case 1:
-        kind = ALTIUM_REGION_KIND::POLYGON_CUTOUT;
-        break;
+    case 1: kind = ALTIUM_REGION_KIND::POLYGON_CUTOUT; break;
 
-    case 2:
-        kind = ALTIUM_REGION_KIND::DASHED_OUTLINE;
-        break;
+    case 2: kind = ALTIUM_REGION_KIND::DASHED_OUTLINE; break;
 
     case 3:
         kind = ALTIUM_REGION_KIND::UNKNOWN_3; // TODO: what kind is this?
         break;
 
-    case 4:
-        kind = ALTIUM_REGION_KIND::CAVITY_DEFINITION;
-        break;
+    case 4: kind = ALTIUM_REGION_KIND::CAVITY_DEFINITION; break;
 
-    default:
-        kind = ALTIUM_REGION_KIND::UNKNOWN;
-        break;
+    default: kind = ALTIUM_REGION_KIND::UNKNOWN; break;
     }
 
     uint32_t num_outline_vertices = aReader.Read<uint32_t>();
@@ -1771,12 +1764,12 @@ AREGION6::AREGION6( ALTIUM_BINARY_PARSER& aReader, bool aExtendedVertices )
     {
         if( aExtendedVertices )
         {
-            bool     isRound  = aReader.Read<uint8_t>() != 0;
+            bool     isRound = aReader.Read<uint8_t>() != 0;
             VECTOR2I position = aReader.ReadVector2IPos();
-            VECTOR2I center   = aReader.ReadVector2IPos();
-            int32_t  radius   = aReader.ReadKicadUnit();
-            double   angle1   = aReader.Read<double>();
-            double   angle2   = aReader.Read<double>();
+            VECTOR2I center = aReader.ReadVector2IPos();
+            int32_t  radius = aReader.ReadKicadUnit();
+            double   angle1 = aReader.Read<double>();
+            double   angle2 = aReader.Read<double>();
             outline.emplace_back( isRound, radius, angle1, angle2, position, center );
         }
         else

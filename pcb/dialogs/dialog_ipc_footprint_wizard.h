@@ -86,13 +86,13 @@ private:
     bool leavePage( int aPage, bool aValidate );
     void enterPage( int aPage );
 
-    void rebuildDimensions();
-    void addDimensionRow( const wxString& aLabel, IPC7351::TOLERANCED_VALUE* aValue, bool aRange = true );
+    void        rebuildDimensions();
+    void        addDimensionRow( const wxString& aLabel, IPC7351::TOLERANCED_VALUE* aValue, bool aRange = true );
     wxTextCtrl* addNumberField( const wxString& aLabel, double aValue );
     wxTextCtrl* addTextField( const wxString& aLabel, const wxString& aValue );
-    bool readNumber( wxTextCtrl* aField, double& aValue ) const;
-    bool transferDimensions( wxString& aError );
-    void showChipSize( int aIndex );
+    bool        readNumber( wxTextCtrl* aField, double& aValue ) const;
+    bool        transferDimensions( wxString& aError );
+    void        showChipSize( int aIndex );
 
     void updateGoals();
     void updatePreview();
@@ -108,7 +108,7 @@ private:
     void onNameTyped( wxCommandEvent& aEvent );
     void updateAutomaticName();
 
-    int  m_page = PAGE_WELCOME;
+    int m_page = PAGE_WELCOME;
 
     IPC_WIZARD_MODEL      m_model;
     IPC7351::LAND_PATTERN m_pattern;

@@ -44,12 +44,11 @@ static std::vector<R_DIVIDER_LEG> legsNear( const std::vector<double>& aResistor
 {
     std::vector<R_DIVIDER_LEG> legs;
 
-    auto add =
-            [&]( const R_DIVIDER_LEG& aLeg )
-            {
-                if( aLeg.Value >= aIdeal / SEARCH_SPAN && aLeg.Value <= aIdeal * SEARCH_SPAN )
-                    legs.push_back( aLeg );
-            };
+    auto add = [&]( const R_DIVIDER_LEG& aLeg )
+    {
+        if( aLeg.Value >= aIdeal / SEARCH_SPAN && aLeg.Value <= aIdeal * SEARCH_SPAN )
+            legs.push_back( aLeg );
+    };
 
     for( auto a = aResistors.begin(); a != aResistors.end(); ++a )
     {
@@ -100,24 +99,23 @@ std::vector<R_DIVIDER> FindResistorDividers( double aRatio, double aImpedance, R
             return {};
     }
 
-    auto evaluate =
-            [&]( const R_DIVIDER_LEG& aTop, const R_DIVIDER_LEG& aBottom )
-            {
-                const double top = aTop.Value;
-                const double bottom = aBottom.Value;
+    auto evaluate = [&]( const R_DIVIDER_LEG& aTop, const R_DIVIDER_LEG& aBottom )
+    {
+        const double top = aTop.Value;
+        const double bottom = aBottom.Value;
 
-                R_DIVIDER divider{ aTop, aBottom };
+        R_DIVIDER divider{ aTop, aBottom };
 
-                divider.Impedance = parallel ? top * bottom / ( top + bottom ) : top + bottom;
-                divider.ImpedanceError = divider.Impedance / aImpedance - 1;
+        divider.Impedance = parallel ? top * bottom / ( top + bottom ) : top + bottom;
+        divider.ImpedanceError = divider.Impedance / aImpedance - 1;
 
-                if( aTarget == R_DIVIDER_TARGET::RESISTOR_RATIO )
-                    divider.TargetError = top / bottom / aRatio - 1;
-                else
-                    divider.TargetError = bottom * ( 1 + aRatio ) / ( top + bottom ) - 1;
+        if( aTarget == R_DIVIDER_TARGET::RESISTOR_RATIO )
+            divider.TargetError = top / bottom / aRatio - 1;
+        else
+            divider.TargetError = bottom * ( 1 + aRatio ) / ( top + bottom ) - 1;
 
-                return divider;
-            };
+        return divider;
+    };
 
     const std::vector<R_DIVIDER_LEG> topSingles = legsNear( aResistors, idealTop, false );
     const std::vector<R_DIVIDER_LEG> topPairs = legsNear( aResistors, idealTop, true );
@@ -131,46 +129,42 @@ std::vector<R_DIVIDER> FindResistorDividers( double aRatio, double aImpedance, R
         step = std::max( step, aResistors[i] / aResistors[i - 1] );
 
     // The leg that gives the impedance aZ along with the leg aFixed
-    auto partnerFor =
-            [&]( double aFixed, double aZ )
-            {
-                if( aZ <= 0 )
-                    return 0.0;
+    auto partnerFor = [&]( double aFixed, double aZ )
+    {
+        if( aZ <= 0 )
+            return 0.0;
 
-                if( !parallel )
-                    return std::max( aZ - aFixed, 0.0 );
+        if( !parallel )
+            return std::max( aZ - aFixed, 0.0 );
 
-                return aZ < aFixed ? aFixed * aZ / ( aFixed - aZ ) : std::numeric_limits<double>::infinity();
-            };
+        return aZ < aFixed ? aFixed * aZ / ( aFixed - aZ ) : std::numeric_limits<double>::infinity();
+    };
 
-    auto better =
-            []( const R_DIVIDER& aFirst, const R_DIVIDER& aSecond )
-            {
-                const double first = std::abs( aFirst.TargetError );
-                const double second = std::abs( aSecond.TargetError );
+    auto better = []( const R_DIVIDER& aFirst, const R_DIVIDER& aSecond )
+    {
+        const double first = std::abs( aFirst.TargetError );
+        const double second = std::abs( aSecond.TargetError );
 
-                if( std::abs( first - second ) > EPSILON )
-                    return first < second;
+        if( std::abs( first - second ) > EPSILON )
+            return first < second;
 
-                return std::abs( aFirst.ImpedanceError ) < std::abs( aSecond.ImpedanceError ) - EPSILON;
-            };
+        return std::abs( aFirst.ImpedanceError ) < std::abs( aSecond.ImpedanceError ) - EPSILON;
+    };
 
-    auto twoResistors =
-            []( const R_DIVIDER& aDivider )
-            {
-                return aDivider.Top.B == 0 && aDivider.Bottom.B == 0;
-            };
+    auto twoResistors = []( const R_DIVIDER& aDivider )
+    {
+        return aDivider.Top.B == 0 && aDivider.Bottom.B == 0;
+    };
 
     std::vector<R_DIVIDER> results;
 
-    auto keepBest =
-            [&]( auto&& aDividers )
-            {
-                auto best = std::ranges::min_element( aDividers, better );
+    auto keepBest = [&]( auto&& aDividers )
+    {
+        auto best = std::ranges::min_element( aDividers, better );
 
-                if( best != std::ranges::end( aDividers ) && std::ranges::find( results, *best ) == results.end() )
-                    results.push_back( *best );
-            };
+        if( best != std::ranges::end( aDividers ) && std::ranges::find( results, *best ) == results.end() )
+            results.push_back( *best );
+    };
 
     const std::pair<double, int> limits[] = {
         { std::numeric_limits<double>::infinity(), 0 }, { 0.3, 3 }, { 0.1, 2 }, { 0.01, 0 }
@@ -186,14 +180,14 @@ std::vector<R_DIVIDER> FindResistorDividers( double aRatio, double aImpedance, R
 
         auto addNearest =
                 [&]( const R_DIVIDER_LEG& aSingle, const std::vector<R_DIVIDER_LEG>& aLegs, bool aSingleOnTop )
-                {
-                    const double ideal = aSingleOnTop ? aSingle.Value / aRatio : aSingle.Value * aRatio;
-                    const double lowest = partnerFor( aSingle.Value, aImpedance * ( 1 - reach ) );
-                    const double highest = partnerFor( aSingle.Value, aImpedance * ( 1 + reach ) );
+        {
+            const double ideal = aSingleOnTop ? aSingle.Value / aRatio : aSingle.Value * aRatio;
+            const double lowest = partnerFor( aSingle.Value, aImpedance * ( 1 - reach ) );
+            const double highest = partnerFor( aSingle.Value, aImpedance * ( 1 + reach ) );
 
-                    for( const R_DIVIDER_LEG& leg : nearest( aLegs, std::clamp( ideal, lowest, highest ) ) )
-                        candidates.push_back( aSingleOnTop ? evaluate( aSingle, leg ) : evaluate( leg, aSingle ) );
-                };
+            for( const R_DIVIDER_LEG& leg : nearest( aLegs, std::clamp( ideal, lowest, highest ) ) )
+                candidates.push_back( aSingleOnTop ? evaluate( aSingle, leg ) : evaluate( leg, aSingle ) );
+        };
 
         for( const R_DIVIDER_LEG& top : topSingles )
         {

@@ -33,8 +33,8 @@ struct IPC_WIZARD_MODEL
 {
     IPC7351::PACKAGE_FAMILY m_family = IPC7351::PACKAGE_FAMILY::CHIP;
 
-    IPC7351::CHIP_SPEC    m_chip;
-    IPC7351::LEADED_SPEC  m_leaded;
+    IPC7351::CHIP_SPEC   m_chip;
+    IPC7351::LEADED_SPEC m_leaded;
 
     IPC7351::LAND_PATTERN_OPTIONS m_options;
 

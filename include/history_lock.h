@@ -153,15 +153,15 @@ public:
     git_repository* ReopenRepository();
 
 private:
-    wxString                      m_projectPath;
-    wxString                      m_historyPath;
-    std::unique_ptr<LOCKFILE>     m_fileLock;
-    git_repository*               m_repo;
-    git_index*                    m_index;
-    bool                          m_repoOwned;
-    bool                          m_indexOwned;
-    wxString                      m_lockError;
-    int                           m_staleTimeoutSec;
+    wxString                  m_projectPath;
+    wxString                  m_historyPath;
+    std::unique_ptr<LOCKFILE> m_fileLock;
+    git_repository*           m_repo;
+    git_index*                m_index;
+    bool                      m_repoOwned;
+    bool                      m_indexOwned;
+    wxString                  m_lockError;
+    int                       m_staleTimeoutSec;
 
     bool acquireFileLock();
     bool openRepository();

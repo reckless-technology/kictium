@@ -31,12 +31,11 @@
 #include <wx/choice.h>
 
 
-class UNIT_SELECTOR: public wxChoice
+class UNIT_SELECTOR : public wxChoice
 {
 public:
-    UNIT_SELECTOR( wxWindow *parent, wxWindowID id,
-                   const wxPoint& pos, const wxSize& size,
-                   const wxArrayString& choices, long style = 0 ):
+    UNIT_SELECTOR( wxWindow* parent, wxWindowID id, const wxPoint& pos, const wxSize& size,
+                   const wxArrayString& choices, long style = 0 ) :
             wxChoice( parent, id, pos, size, choices, style )
     {
     }
@@ -46,19 +45,15 @@ public:
      */
     virtual double GetUnitScale() = 0;
 
-    wxString GetUnitName()
-    {
-        return GetStringSelection();
-    }
+    wxString GetUnitName() { return GetStringSelection(); }
 };
 
 
-class UNIT_SELECTOR_LEN: public UNIT_SELECTOR
+class UNIT_SELECTOR_LEN : public UNIT_SELECTOR
 {
 public:
-    UNIT_SELECTOR_LEN( wxWindow *parent, wxWindowID id,
-                  const wxPoint& pos, const wxSize& size,
-                  const wxArrayString& choices, long style = 0 );
+    UNIT_SELECTOR_LEN( wxWindow* parent, wxWindowID id, const wxPoint& pos, const wxSize& size,
+                       const wxArrayString& choices, long style = 0 );
 
     /**
      * @return the scaling factor to convert users units to normalized units (meter).
@@ -67,12 +62,11 @@ public:
 };
 
 
-class UNIT_SELECTOR_THICKNESS: public UNIT_SELECTOR
+class UNIT_SELECTOR_THICKNESS : public UNIT_SELECTOR
 {
 public:
-    UNIT_SELECTOR_THICKNESS( wxWindow *parent, wxWindowID id,
-                  const wxPoint& pos, const wxSize& size,
-                  const wxArrayString& choices, long style = 0 );
+    UNIT_SELECTOR_THICKNESS( wxWindow* parent, wxWindowID id, const wxPoint& pos, const wxSize& size,
+                             const wxArrayString& choices, long style = 0 );
 
     /**
      * @return the scaling factor to convert users units to normalized units (meter) including oz/ft^2.
@@ -81,12 +75,11 @@ public:
 };
 
 
-class UNIT_SELECTOR_FREQUENCY: public UNIT_SELECTOR
+class UNIT_SELECTOR_FREQUENCY : public UNIT_SELECTOR
 {
 public:
-    UNIT_SELECTOR_FREQUENCY( wxWindow *parent, wxWindowID id,
-                  const wxPoint& pos, const wxSize& size,
-                  const wxArrayString& choices, long style = 0 );
+    UNIT_SELECTOR_FREQUENCY( wxWindow* parent, wxWindowID id, const wxPoint& pos, const wxSize& size,
+                             const wxArrayString& choices, long style = 0 );
 
     /**
      * @return the scaling factor to convert users units to normalized units (Hz).
@@ -95,12 +88,11 @@ public:
 };
 
 
-class UNIT_SELECTOR_ANGLE: public UNIT_SELECTOR
+class UNIT_SELECTOR_ANGLE : public UNIT_SELECTOR
 {
 public:
-    UNIT_SELECTOR_ANGLE( wxWindow *parent, wxWindowID id,
-                  const wxPoint& pos, const wxSize& size,
-                  const wxArrayString& choices, long style = 0 );
+    UNIT_SELECTOR_ANGLE( wxWindow* parent, wxWindowID id, const wxPoint& pos, const wxSize& size,
+                         const wxArrayString& choices, long style = 0 );
 
     /**
      * @return the scaling factor to convert users units to normalized units (Hz).
@@ -109,12 +101,11 @@ public:
 };
 
 
-class UNIT_SELECTOR_RESISTOR: public UNIT_SELECTOR
+class UNIT_SELECTOR_RESISTOR : public UNIT_SELECTOR
 {
 public:
-    UNIT_SELECTOR_RESISTOR( wxWindow *parent, wxWindowID id,
-                  const wxPoint& pos, const wxSize& size,
-                  const wxArrayString& choices, long style = 0 );
+    UNIT_SELECTOR_RESISTOR( wxWindow* parent, wxWindowID id, const wxPoint& pos, const wxSize& size,
+                            const wxArrayString& choices, long style = 0 );
 
     /**
      * @return the scaling factor to convert users units to normalized units (Hz).
@@ -126,9 +117,8 @@ public:
 class UNIT_SELECTOR_LINEAR_RESISTANCE : public UNIT_SELECTOR
 {
 public:
-    UNIT_SELECTOR_LINEAR_RESISTANCE( wxWindow *parent, wxWindowID id,
-                  const wxPoint& pos, const wxSize& size,
-                  const wxArrayString& choices, long style = 0 );
+    UNIT_SELECTOR_LINEAR_RESISTANCE( wxWindow* parent, wxWindowID id, const wxPoint& pos, const wxSize& size,
+                                     const wxArrayString& choices, long style = 0 );
 
     /**
      * @return the scaling factor to convert users units to normalized units ( ohm/m ).
@@ -140,9 +130,8 @@ public:
 class UNIT_SELECTOR_LEN_CABLE : public UNIT_SELECTOR
 {
 public:
-    UNIT_SELECTOR_LEN_CABLE( wxWindow *parent, wxWindowID id,
-                  const wxPoint& pos, const wxSize& size,
-                  const wxArrayString& choices, long style = 0 );
+    UNIT_SELECTOR_LEN_CABLE( wxWindow* parent, wxWindowID id, const wxPoint& pos, const wxSize& size,
+                             const wxArrayString& choices, long style = 0 );
 
     /**
      * @return the scaling factor to convert users units to normalized units ( m ).
@@ -202,5 +191,4 @@ public:
     double GetUnitScale() override;
 };
 
-#endif  // UNIT_SELECTOR_H
-
+#endif // UNIT_SELECTOR_H

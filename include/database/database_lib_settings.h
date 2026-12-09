@@ -65,20 +65,19 @@ struct KICOMMON_API DATABASE_SOURCE
 
 struct KICOMMON_API DATABASE_FIELD_MAPPING
 {
-    std::string column;             ///< Database column name
-    std::string name;               ///< KiCad field name
-    wxString    name_wx;            ///< KiCad field name (converted)
-    bool        visible_on_add;     ///< Whether to show the field when placing the symbol
-    bool        visible_in_chooser; ///< Whether the column is shown by default in the chooser
-    bool        show_name;   ///< Whether or not to show the field name as well as its value
-    bool        inherit_properties; ///< Whether or not to inherit properties from symbol field
-    nlohmann::json source;          ///< Raw JSON as loaded; untouched keys are written back verbatim
+    std::string    column;             ///< Database column name
+    std::string    name;               ///< KiCad field name
+    wxString       name_wx;            ///< KiCad field name (converted)
+    bool           visible_on_add;     ///< Whether to show the field when placing the symbol
+    bool           visible_in_chooser; ///< Whether the column is shown by default in the chooser
+    bool           show_name;          ///< Whether or not to show the field name as well as its value
+    bool           inherit_properties; ///< Whether or not to inherit properties from symbol field
+    nlohmann::json source;             ///< Raw JSON as loaded; untouched keys are written back verbatim
 
     DATABASE_FIELD_MAPPING();
 
-    explicit DATABASE_FIELD_MAPPING( const std::string& aColumn, const std::string& aName,
-                                     bool aVisibleOnAdd, bool aVisibleInChooser, bool aShowName,
-                                     bool aInheritProperties );
+    explicit DATABASE_FIELD_MAPPING( const std::string& aColumn, const std::string& aName, bool aVisibleOnAdd,
+                                     bool aVisibleInChooser, bool aShowName, bool aInheritProperties );
 
     void SetName( const std::string& aName );
 };
@@ -112,24 +111,24 @@ struct KICOMMON_API MAPPABLE_SYMBOL_PROPERTIES
  */
 struct KICOMMON_API DATABASE_LIB_TABLE
 {
-    std::string name;              ///< KiCad library nickname (will form part of the LIB_ID)
-    std::string table;             ///< Database table to pull content from
-    std::string key_col;           ///< Unique key column name (will form part of the LIB_ID)
-    std::string symbols_col;       ///< Column name containing KiCad symbol refs
-    std::string footprints_col;    ///< Column name containing KiCad footprint refs
-    std::string pins_col;          ///< Column name containing JSON pin assignments (optional)
+    std::string name;           ///< KiCad library nickname (will form part of the LIB_ID)
+    std::string table;          ///< Database table to pull content from
+    std::string key_col;        ///< Unique key column name (will form part of the LIB_ID)
+    std::string symbols_col;    ///< Column name containing KiCad symbol refs
+    std::string footprints_col; ///< Column name containing KiCad footprint refs
+    std::string pins_col;       ///< Column name containing JSON pin assignments (optional)
 
-    MAPPABLE_SYMBOL_PROPERTIES properties;
+    MAPPABLE_SYMBOL_PROPERTIES          properties;
     std::vector<DATABASE_FIELD_MAPPING> fields;
 
-    nlohmann::json source;         ///< Raw JSON as loaded; untouched keys are written back verbatim
+    nlohmann::json source; ///< Raw JSON as loaded; untouched keys are written back verbatim
 };
 
 
 struct KICOMMON_API DATABASE_CACHE_SETTINGS
 {
-    int max_size;    ///< Maximum number of tables to cache, each holding the rows read from it
-    int max_age;     ///< Max age of a cached table before it expires, in seconds
+    int max_size; ///< Maximum number of tables to cache, each holding the rows read from it
+    int max_age;  ///< Max age of a cached table before it expires, in seconds
 };
 
 
@@ -186,8 +185,8 @@ protected:
 private:
     static nlohmann::json tableToJson( const DATABASE_LIB_TABLE& aTable );
     /// Missing or mistyped keys load as defaults so one incomplete entry cannot stop the others
-    static DATABASE_LIB_TABLE tableFromJson( const nlohmann::json& aEntry );
-    static nlohmann::json fieldToJson( const DATABASE_FIELD_MAPPING& aField );
+    static DATABASE_LIB_TABLE     tableFromJson( const nlohmann::json& aEntry );
+    static nlohmann::json         fieldToJson( const DATABASE_FIELD_MAPPING& aField );
     static DATABASE_FIELD_MAPPING fieldFromJson( const nlohmann::json& aEntry );
 
     /// Scalar settings as parsed at load, so Store() can tell which ones the caller changed
@@ -265,8 +264,7 @@ KICOMMON_API bool GetDatabasePassword( const DATABASE_SOURCE& aSource, std::stri
 /**
  * Fills in the source password from the keyring, but only when the library file did not supply one.
  */
-KICOMMON_API void ResolveDatabasePassword( DATABASE_SOURCE& aSource,
-                                           const DATABASE_SECRET_LOOKUP& aLookup = nullptr );
+KICOMMON_API void ResolveDatabasePassword( DATABASE_SOURCE& aSource, const DATABASE_SECRET_LOOKUP& aLookup = nullptr );
 
 /**
  * Stores the password for the source's DSN login in the system keyring, or removes the entry when

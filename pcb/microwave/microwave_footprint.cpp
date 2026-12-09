@@ -36,7 +36,7 @@ FOOTPRINT* MICROWAVE_TOOL::createFootprint( MICROWAVE_FOOTPRINT_SHAPE aFootprint
     wxString   msg;
     wxString   cmp_name;
     int        pad_count = 2;
-    EDA_ANGLE  angle     = ANGLE_0;
+    EDA_ANGLE  angle = ANGLE_0;
 
     PCB_EDIT_FRAME* editFrame = getEditFrame<PCB_EDIT_FRAME>();
 
@@ -50,27 +50,25 @@ FOOTPRINT* MICROWAVE_TOOL::createFootprint( MICROWAVE_FOOTPRINT_SHAPE aFootprint
     switch( aFootprintShape )
     {
     case MICROWAVE_FOOTPRINT_SHAPE::GAP:
-        msg       = _( "Gap Size:" );
-        cmp_name  = wxT( "muwave_gap" );
+        msg = _( "Gap Size:" );
+        cmp_name = wxT( "muwave_gap" );
         text_size = gap_size;
         break;
 
     case MICROWAVE_FOOTPRINT_SHAPE::STUB:
-        msg       = _( "Stub Size:" );
-        cmp_name  = wxT( "muwave_stub" );
+        msg = _( "Stub Size:" );
+        cmp_name = wxT( "muwave_stub" );
         text_size = gap_size;
         pad_count = 2;
         break;
 
     case MICROWAVE_FOOTPRINT_SHAPE::STUB_ARC:
-        msg       = _( "Arc Stub Radius Value:" );
-        cmp_name  = wxT( "muwave_arcstub" );
+        msg = _( "Arc Stub Radius Value:" );
+        cmp_name = wxT( "muwave_arcstub" );
         pad_count = 1;
         break;
 
-    default:
-        msg = wxT( "???" );
-        break;
+    default: msg = wxT( "???" ); break;
     }
 
     wxString             value = editFrame->StringFromValue( gap_size );
@@ -80,7 +78,7 @@ FOOTPRINT* MICROWAVE_TOOL::createFootprint( MICROWAVE_FOOTPRINT_SHAPE aFootprint
     if( dlg.ShowQuasiModal() != wxID_OK )
         return nullptr; // canceled by user
 
-    value    = dlg.GetValue();
+    value = dlg.GetValue();
     gap_size = editFrame->ValueFromString( value );
 
     bool abort = false;
@@ -88,8 +86,7 @@ FOOTPRINT* MICROWAVE_TOOL::createFootprint( MICROWAVE_FOOTPRINT_SHAPE aFootprint
     if( aFootprintShape == MICROWAVE_FOOTPRINT_SHAPE::STUB_ARC )
     {
         msg = wxT( "0.0" );
-        WX_TEXT_ENTRY_DIALOG angledlg( editFrame, _( "Angle in degrees:" ),
-                                       _( "Create Microwave Footprint" ), msg );
+        WX_TEXT_ENTRY_DIALOG angledlg( editFrame, _( "Angle in degrees:" ), _( "Create Microwave Footprint" ), msg );
 
         // TODO: why is this QuasiModal?
         if( angledlg.ShowQuasiModal() != wxID_OK )
@@ -123,7 +120,7 @@ FOOTPRINT* MICROWAVE_TOOL::createFootprint( MICROWAVE_FOOTPRINT_SHAPE aFootprint
 
     switch( aFootprintShape )
     {
-    case MICROWAVE_FOOTPRINT_SHAPE::GAP:     //Gap :
+    case MICROWAVE_FOOTPRINT_SHAPE::GAP: //Gap :
         offsetX = -( gap_size + pad->GetSize( PADSTACK::ALL_LAYERS ).x ) / 2;
 
         pad->SetX( pad->GetPosition().x + offsetX );
@@ -133,7 +130,7 @@ FOOTPRINT* MICROWAVE_TOOL::createFootprint( MICROWAVE_FOOTPRINT_SHAPE aFootprint
         pad->SetX( pad->GetPosition().x + offsetX + gap_size + pad->GetSize( PADSTACK::ALL_LAYERS ).x );
         break;
 
-    case MICROWAVE_FOOTPRINT_SHAPE::STUB:     //Stub :
+    case MICROWAVE_FOOTPRINT_SHAPE::STUB: //Stub :
         pad->SetNumber( wxT( "1" ) );
         offsetY = -( gap_size + pad->GetSize( PADSTACK::ALL_LAYERS ).y ) / 2;
 
@@ -142,12 +139,12 @@ FOOTPRINT* MICROWAVE_TOOL::createFootprint( MICROWAVE_FOOTPRINT_SHAPE aFootprint
         pad->SetY( pad->GetPosition().y + offsetY );
         break;
 
-    case MICROWAVE_FOOTPRINT_SHAPE::STUB_ARC:     // Arc Stub created by a polygonal approach:
+    case MICROWAVE_FOOTPRINT_SHAPE::STUB_ARC: // Arc Stub created by a polygonal approach:
     {
         pad->SetShape( PADSTACK::ALL_LAYERS, PAD_SHAPE::CUSTOM );
         pad->SetAnchorPadShape( PADSTACK::ALL_LAYERS, PAD_SHAPE::RECTANGLE );
 
-        int numPoints = ( angle.AsDegrees() / 5.0 ) + 3;
+        int                   numPoints = ( angle.AsDegrees() / 5.0 ) + 3;
         std::vector<VECTOR2I> polyPoints;
         polyPoints.reserve( numPoints );
 
@@ -174,8 +171,7 @@ FOOTPRINT* MICROWAVE_TOOL::createFootprint( MICROWAVE_FOOTPRINT_SHAPE aFootprint
         break;
     }
 
-    default:
-        break;
+    default: break;
     }
 
     // Update the footprint and board

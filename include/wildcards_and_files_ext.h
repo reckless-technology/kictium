@@ -49,8 +49,8 @@
  *
  * @return if the extension matches any reference extensions
  */
-KICOMMON_API bool compareFileExtensions( const std::string&              aExtension,
-                                         const std::vector<std::string>& aReference, bool aCaseSensitive = false );
+KICOMMON_API bool compareFileExtensions( const std::string& aExtension, const std::vector<std::string>& aReference,
+                                         bool aCaseSensitive = false );
 
 /**
  * Build the wildcard extension file dialog wildcard filter to add to the base message dialog.
@@ -149,7 +149,7 @@ public:
     static const std::string EaglePcbFileExtension;
     static const std::string CadstarPcbFileExtension;
     static const std::string KiCadPcbFileExtension;
-    #define PcbFileExtension    KiCadPcbFileExtension       // symlink choice
+#define PcbFileExtension KiCadPcbFileExtension // symlink choice
     static const std::string KiCadSymbolLibFileExtension;
     static const std::string DrawingSheetFileExtension;
     static const std::string DesignRulesFileExtension;
@@ -227,7 +227,7 @@ public:
      */
 
 
-    static bool IsGerberFileExtension( const wxString& ext );
+    static bool     IsGerberFileExtension( const wxString& ext );
     static wxString AllFilesWildcard();
 
     static wxString FootprintAssignmentFileWildcard();
@@ -305,4 +305,4 @@ public:
 };
 
 
-#endif  // INCLUDE_WILDCARDS_AND_FILES_EXT_H_
+#endif // INCLUDE_WILDCARDS_AND_FILES_EXT_H_

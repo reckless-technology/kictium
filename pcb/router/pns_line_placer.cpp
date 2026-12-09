@@ -39,10 +39,11 @@
 #include "pns_utils.h"
 
 
-namespace PNS {
+namespace PNS
+{
 
 LINE_PLACER::LINE_PLACER( ROUTER* aRouter ) :
-    PLACEMENT_ALGO( aRouter )
+        PLACEMENT_ALGO( aRouter )
 {
     m_initial_direction = DIRECTION_45::N;
     m_world = nullptr;
@@ -99,15 +100,15 @@ void LINE_PLACER::setInitialDirection( const DIRECTION_45& aDirection )
     m_initial_direction = aDirection;
 
     if( m_tail.SegmentCount() == 0 )
-            m_direction = aDirection;
+        m_direction = aDirection;
 }
 
 
 bool LINE_PLACER::handleSelfIntersections()
 {
     std::vector<SHAPE_LINE_CHAIN::INTERSECTION> ips;
-    SHAPE_LINE_CHAIN& head = m_head.Line();
-    SHAPE_LINE_CHAIN& tail = m_tail.Line();
+    SHAPE_LINE_CHAIN&                           head = m_head.Line();
+    SHAPE_LINE_CHAIN&                           tail = m_tail.Line();
 
     // if there is no tail, there is nothing to intersect with
     if( tail.PointCount() < 2 )
@@ -117,7 +118,7 @@ bool LINE_PLACER::handleSelfIntersections()
         return false;
 
     // completely new head trace? chop off the tail
-    if( tail.CPoint(0) == head.CPoint(0) )
+    if( tail.CPoint( 0 ) == head.CPoint( 0 ) )
     {
         m_direction = m_initial_direction;
         tail.Clear();
@@ -130,7 +131,7 @@ bool LINE_PLACER::handleSelfIntersections()
     if( ips.empty() )
         return false;
 
-    int n = INT_MAX;
+    int      n = INT_MAX;
     VECTOR2I ipoint;
 
     // if there is more than one intersection, find the one that is
@@ -199,20 +200,20 @@ bool LINE_PLACER::handlePullback()
     if( !head.IsPtOnArc( 0 ) )
         first_head = DIRECTION_45( head.CSegment( 0 ) );
     else
-        first_head = DIRECTION_45( head.CArcs()[head.ArcIndex(0)] );
+        first_head = DIRECTION_45( head.CArcs()[head.ArcIndex( 0 )] );
 
     int lastSegIdx = tail.PointCount() - 2;
 
     if( !tail.IsPtOnArc( lastSegIdx ) )
         last_tail = DIRECTION_45( tail.CSegment( lastSegIdx ) );
     else
-        last_tail = DIRECTION_45( tail.CArcs()[tail.ArcIndex(lastSegIdx)] );
+        last_tail = DIRECTION_45( tail.CArcs()[tail.ArcIndex( lastSegIdx )] );
 
     DIRECTION_45::AngleType angle = first_head.Angle( last_tail );
 
     // case 1: we have a defined routing direction, and the currently computed
     // head goes in different one.
-    bool pullback_1 = false;    // (m_direction != DIRECTION_45::UNDEFINED && m_direction != first_head);
+    bool pullback_1 = false; // (m_direction != DIRECTION_45::UNDEFINED && m_direction != first_head);
 
     // case 2: regardless of the current routing direction, if the tail/head
     // extremities form an acute or right angle, reduce the tail by one segment
@@ -224,18 +225,18 @@ bool LINE_PLACER::handlePullback()
         if( !tail.IsArcSegment( lastSegIdx ) )
         {
             const SEG& seg = tail.CSegment( lastSegIdx );
-            m_direction    = DIRECTION_45( seg );
+            m_direction = DIRECTION_45( seg );
             PNS_DBG( Dbg(), AddPoint, m_p_start, WHITE, 10000, wxT( "new-pstart [pullback3]" ) );
-
         }
         else
         {
             const SHAPE_ARC& arc = tail.CArcs()[tail.ArcIndex( lastSegIdx )];
-            m_direction          = DIRECTION_45( arc );
+            m_direction = DIRECTION_45( arc );
         }
 
-        PNS_DBG( Dbg(), Message, wxString::Format( "Placer: pullback triggered [%d] [%s %s]",
-                    n, last_tail.Format(), first_head.Format() ) );
+        PNS_DBG( Dbg(), Message,
+                 wxString::Format( "Placer: pullback triggered [%d] [%s %s]", n, last_tail.Format(),
+                                   first_head.Format() ) );
 
         // erase the last point in the tail, hoping that the next iteration will
         // result with a head trace that starts with a segment following our
@@ -273,12 +274,12 @@ bool LINE_PLACER::reduceTail( const VECTOR2I& aEnd )
     // int start_index = std::max(n - 1 - ReductionDepth, 0);
 
     DIRECTION_45 new_direction;
-    VECTOR2I new_start;
-    int reduce_index = -1;
+    VECTOR2I     new_start;
+    int          reduce_index = -1;
 
     for( int i = tail.SegmentCount() - 1; i >= 0; i-- )
     {
-        const SEG s = tail.CSegment( i );
+        const SEG    s = tail.CSegment( i );
         DIRECTION_45 dir( s );
 
         // calculate a replacement route and check if it matches
@@ -303,7 +304,7 @@ bool LINE_PLACER::reduceTail( const VECTOR2I& aEnd )
 
     if( reduce_index >= 0 )
     {
-        PNS_DBG( Dbg(), Message, wxString::Format( "Placer: reducing tail: %d" , reduce_index ) );
+        PNS_DBG( Dbg(), Message, wxString::Format( "Placer: reducing tail: %d", reduce_index ) );
         SHAPE_LINE_CHAIN reducedLine = new_direction.BuildInitialTrace( new_start, aEnd );
 
         m_direction = new_direction;
@@ -324,15 +325,13 @@ bool LINE_PLACER::mergeHead()
     SHAPE_LINE_CHAIN& head = m_head.Line();
     SHAPE_LINE_CHAIN& tail = m_tail.Line();
 
-    const int ForbiddenAngles = DIRECTION_45::ANG_ACUTE
-                                    | DIRECTION_45::ANG_HALF_FULL
-                                    | DIRECTION_45::ANG_UNDEFINED;
+    const int ForbiddenAngles = DIRECTION_45::ANG_ACUTE | DIRECTION_45::ANG_HALF_FULL | DIRECTION_45::ANG_UNDEFINED;
 
     head.Simplify();
     tail.Simplify();
 
-    int n_head  = head.ShapeCount();
-    int n_tail  = tail.ShapeCount();
+    int n_head = head.ShapeCount();
+    int n_tail = tail.ShapeCount();
 
     if( n_head < 3 )
     {
@@ -383,8 +382,7 @@ bool LINE_PLACER::mergeHead()
 
     head.Remove( 0, -1 );
 
-    PNS_DBG( Dbg(), Message, wxString::Format( "Placer: merge %d, new direction: %s" , n_head,
-                m_direction.Format() ) );
+    PNS_DBG( Dbg(), Message, wxString::Format( "Placer: merge %d, new direction: %s", n_head, m_direction.Format() ) );
 
     head.Simplify();
     tail.Simplify();
@@ -393,19 +391,19 @@ bool LINE_PLACER::mergeHead()
 }
 
 
-bool LINE_PLACER::clipAndCheckCollisions( const VECTOR2I& aP, const SHAPE_LINE_CHAIN& aL,
-                                          SHAPE_LINE_CHAIN& aOut, int &thresholdDist )
+bool LINE_PLACER::clipAndCheckCollisions( const VECTOR2I& aP, const SHAPE_LINE_CHAIN& aL, SHAPE_LINE_CHAIN& aOut,
+                                          int& thresholdDist )
 {
     SHAPE_LINE_CHAIN l( aL );
-    int idx = l.Split( aP );
+    int              idx = l.Split( aP );
 
-    if( idx < 0)
+    if( idx < 0 )
         return false;
 
     bool rv = true;
 
     SHAPE_LINE_CHAIN l2 = l.Slice( 0, idx );
-    int dist = l2.Length();
+    int              dist = l2.Length();
 
     PNS_DBG( Dbg(), AddPoint, aP, BLUE, 500000, wxString::Format( "hug-target-check-%d", idx ) );
     PNS_DBG( Dbg(), AddShape, &l2, BLUE, 500000, wxT( "hug-target-line" ) );
@@ -428,8 +426,8 @@ bool LINE_PLACER::clipAndCheckCollisions( const VECTOR2I& aP, const SHAPE_LINE_C
 }
 
 
-bool LINE_PLACER::cursorDistMinimum( const SHAPE_LINE_CHAIN& aL, const VECTOR2I& aCursor,
-                                     double lengthThreshold, SHAPE_LINE_CHAIN &aOut )
+bool LINE_PLACER::cursorDistMinimum( const SHAPE_LINE_CHAIN& aL, const VECTOR2I& aCursor, double lengthThreshold,
+                                     SHAPE_LINE_CHAIN& aOut )
 {
     std::vector<int>      dists;
     std::vector<VECTOR2I> pts;
@@ -438,7 +436,7 @@ bool LINE_PLACER::cursorDistMinimum( const SHAPE_LINE_CHAIN& aL, const VECTOR2I&
         return false;
 
     VECTOR2I lastP = aL.CLastPoint();
-    int accumulatedDist = 0;
+    int      accumulatedDist = 0;
 
     dists.reserve( 2 * aL.PointCount() );
 
@@ -458,7 +456,7 @@ bool LINE_PLACER::cursorDistMinimum( const SHAPE_LINE_CHAIN& aL, const VECTOR2I&
 
         accumulatedDist += s.Length();
 
-        if ( accumulatedDist > lengthThreshold )
+        if( accumulatedDist > lengthThreshold )
         {
             lastP = s.B;
             break;
@@ -494,7 +492,7 @@ bool LINE_PLACER::cursorDistMinimum( const SHAPE_LINE_CHAIN& aL, const VECTOR2I&
                 if( d < minDistLoc )
                 {
                     minDistLoc = d;
-                    minPLoc    = i + 1;
+                    minPLoc = i + 1;
                 }
             }
         }
@@ -502,18 +500,18 @@ bool LINE_PLACER::cursorDistMinimum( const SHAPE_LINE_CHAIN& aL, const VECTOR2I&
         if( dists.back() < minDistLoc && minPLoc >= 0 )
         {
             minDistLoc = dists.back();
-            minPLoc    = dists.size() - 1;
+            minPLoc = dists.size() - 1;
         }
     }
     else
     {
         // Too few points: just use the global
         minDistLoc = minDistGlob;
-        minPLoc    = minPGlob;
+        minPLoc = minPGlob;
     }
 
-// fixme: I didn't make my mind yet if local or global minimum feels better. I'm leaving both
-// in the code, enabling the global one by default
+    // fixme: I didn't make my mind yet if local or global minimum feels better. I'm leaving both
+    // in the code, enabling the global one by default
     minPLoc = -1;
     int preferred;
 
@@ -537,7 +535,7 @@ bool LINE_PLACER::cursorDistMinimum( const SHAPE_LINE_CHAIN& aL, const VECTOR2I&
 
     bool ok = false;
 
-    for( int i = 0; i < (int) pts.size() ; i++)
+    for( int i = 0; i < (int) pts.size(); i++ )
     {
         //PNS_DBG( Dbg(), AddPoint, pts[i], BLUE, 500000, wxT( "hug-target-fallback" ) );
 
@@ -548,8 +546,8 @@ bool LINE_PLACER::cursorDistMinimum( const SHAPE_LINE_CHAIN& aL, const VECTOR2I&
 }
 
 
-bool LINE_PLACER::rhWalkBase( const VECTOR2I& aP, LINE& aWalkLine, int aCollisionMask,
-                              PNS::PNS_MODE aMode, bool& aViaOk )
+bool LINE_PLACER::rhWalkBase( const VECTOR2I& aP, LINE& aWalkLine, int aCollisionMask, PNS::PNS_MODE aMode,
+                              bool& aViaOk )
 {
     LINE walkFull( m_head );
     LINE l1( m_head );
@@ -590,10 +588,9 @@ bool LINE_PLACER::rhWalkBase( const VECTOR2I& aP, LINE& aWalkLine, int aCollisio
 
         double initialLength = initTrack.CLine().Length();
         double hugThresholdLength = initialLength * Settings().WalkaroundHugLengthThreshold();
-        double hugThresholdLengthComplete =
-                2.0 * initialLength * Settings().WalkaroundHugLengthThreshold();
+        double hugThresholdLengthComplete = 2.0 * initialLength * Settings().WalkaroundHugLengthThreshold();
 
-        WALKAROUND::RESULT wr = walkaround.Route( initTrack );
+        WALKAROUND::RESULT  wr = walkaround.Route( initTrack );
         std::optional<LINE> bestLine;
 
         OPTIMIZER optimizer( m_currentNode );
@@ -601,16 +598,16 @@ bool LINE_PLACER::rhWalkBase( const VECTOR2I& aP, LINE& aWalkLine, int aCollisio
         optimizer.SetEffortLevel( OPTIMIZER::MERGE_SEGMENTS );
         optimizer.SetCollisionMask( aCollisionMask );
 
-        using WALKAROUND::WP_CW;
         using WALKAROUND::WP_CCW;
+        using WALKAROUND::WP_CW;
 
         int len_cw = wr.status[WP_CW] != WALKAROUND::ST_STUCK ? wr.lines[WP_CW].CLine().Length()
-                                                      : std::numeric_limits<int>::max();
+                                                              : std::numeric_limits<int>::max();
         int len_ccw = wr.status[WP_CCW] != WALKAROUND::ST_STUCK ? wr.lines[WP_CCW].CLine().Length()
-                                                        : std::numeric_limits<int>::max();
+                                                                : std::numeric_limits<int>::max();
 
 
-        if( wr.status[ WP_CW ] == WALKAROUND::ST_DONE )
+        if( wr.status[WP_CW] == WALKAROUND::ST_DONE )
         {
             PNS_DBG( Dbg(), AddItem, &wr.lines[WP_CW], BLUE, 20000, wxT( "wf-result-cw-preopt" ) );
             LINE tmpHead, tmpTail;
@@ -621,8 +618,8 @@ bool LINE_PLACER::rhWalkBase( const VECTOR2I& aP, LINE& aWalkLine, int aCollisio
             if( splitHeadTail( wr.lines[WP_CW], m_tail, tmpHead, tmpTail ) )
             {
                 optimizer.Optimize( &tmpHead );
-                wr.lines[WP_CW].SetShape( tmpTail.CLine () );
-                wr.lines[WP_CW].Line().Append( tmpHead.CLine( ) );
+                wr.lines[WP_CW].SetShape( tmpTail.CLine() );
+                wr.lines[WP_CW].Line().Append( tmpHead.CLine() );
             }
 
             PNS_DBG( Dbg(), AddItem, &wr.lines[WP_CW], RED, 20000, wxT( "wf-result-cw-postopt" ) );
@@ -641,8 +638,8 @@ bool LINE_PLACER::rhWalkBase( const VECTOR2I& aP, LINE& aWalkLine, int aCollisio
             if( splitHeadTail( wr.lines[WP_CCW], m_tail, tmpHead, tmpTail ) )
             {
                 optimizer.Optimize( &tmpHead );
-                wr.lines[WP_CCW].SetShape( tmpTail.CLine () );
-                wr.lines[WP_CCW].Line().Append( tmpHead.CLine( ) );
+                wr.lines[WP_CCW].SetShape( tmpTail.CLine() );
+                wr.lines[WP_CCW].Line().Append( tmpHead.CLine() );
             }
 
             PNS_DBG( Dbg(), AddItem, &wr.lines[WP_CCW], RED, 20000, wxT( "wf-result-ccw-postopt" ) );
@@ -677,9 +674,8 @@ bool LINE_PLACER::rhWalkBase( const VECTOR2I& aP, LINE& aWalkLine, int aCollisio
             if( validCw )
                 distCw = ( aP - l_cw.CLastPoint() ).EuclideanNorm();
 
-            PNS_DBG( Dbg(), AddShape, &l_cw, MAGENTA, 200000, wxString::Format( "wh-result-cw %s",
-                                                                                 validCw ? "non-colliding"
-                                                                                         : "colliding" ) );
+            PNS_DBG( Dbg(), AddShape, &l_cw, MAGENTA, 200000,
+                     wxString::Format( "wh-result-cw %s", validCw ? "non-colliding" : "colliding" ) );
         }
 
         if( wr.status[WP_CCW] != WALKAROUND::ST_STUCK )
@@ -689,9 +685,8 @@ bool LINE_PLACER::rhWalkBase( const VECTOR2I& aP, LINE& aWalkLine, int aCollisio
             if( validCcw )
                 distCcw = ( aP - l_ccw.CLastPoint() ).EuclideanNorm();
 
-            PNS_DBG( Dbg(), AddShape, &l_ccw, MAGENTA, 200000, wxString::Format( "wh-result-ccw %s",
-                                                                                 validCcw ? "non-colliding"
-                                                                                          : "colliding" ) );
+            PNS_DBG( Dbg(), AddShape, &l_ccw, MAGENTA, 200000,
+                     wxString::Format( "wh-result-ccw %s", validCcw ? "non-colliding" : "colliding" ) );
         }
 
 
@@ -717,7 +712,7 @@ bool LINE_PLACER::rhWalkBase( const VECTOR2I& aP, LINE& aWalkLine, int aCollisio
 
     if( l1.EndsWithVia() )
     {
-        VIA v ( l1.Via() );
+        VIA v( l1.Via() );
         v.SetPos( walkFull.CLastPoint() );
         walkFull.AppendVia( v );
     }
@@ -740,30 +735,25 @@ bool LINE_PLACER::rhWalkOnly( const VECTOR2I& aP, LINE& aNewHead, LINE& aNewTail
 {
     LINE walkFull;
 
-    int effort = 0;
+    int  effort = 0;
     bool viaOk = false;
 
-    if( ! rhWalkBase( aP, walkFull, ITEM::ANY_T, RM_Walkaround, viaOk ) )
+    if( !rhWalkBase( aP, walkFull, ITEM::ANY_T, RM_Walkaround, viaOk ) )
         return false;
 
     switch( Settings().OptimizerEffort() )
     {
-    case OE_LOW:
-        effort = 0;
-        break;
+    case OE_LOW: effort = 0; break;
 
     case OE_MEDIUM:
-    case OE_FULL:
-        effort = OPTIMIZER::MERGE_SEGMENTS;
-        break;
+    case OE_FULL: effort = OPTIMIZER::MERGE_SEGMENTS; break;
     }
 
     DIRECTION_45::CORNER_MODE cornerMode = Settings().GetCornerMode();
 
     // Smart Pads is incompatible with 90-degree mode for now
-    if( Settings().SmartPads()
-            && ( cornerMode == DIRECTION_45::MITERED_45 || cornerMode == DIRECTION_45::ROUNDED_45 )
-            && !m_mouseTrailTracer.IsManuallyForced() )
+    if( Settings().SmartPads() && ( cornerMode == DIRECTION_45::MITERED_45 || cornerMode == DIRECTION_45::ROUNDED_45 )
+        && !m_mouseTrailTracer.IsManuallyForced() )
     {
         effort |= OPTIMIZER::SMART_PADS;
     }
@@ -788,7 +778,7 @@ bool LINE_PLACER::rhWalkOnly( const VECTOR2I& aP, LINE& aNewHead, LINE& aNewTail
     //
     // EXECUTIVE SUMMARY: asinine heuristic to make the router get stuck much less often.
 
-    if( ! splitHeadTail( walkFull, m_tail, aNewHead, aNewTail ) )
+    if( !splitHeadTail( walkFull, m_tail, aNewHead, aNewTail ) )
         return false;
 
     if( m_placingVia && viaOk )
@@ -819,9 +809,9 @@ bool LINE_PLACER::rhMarkObstacles( const VECTOR2I& aP, LINE& aNewHead, LINE& aNe
     // the shove/walk mode that certain users find too intrusive.
     if( obs )
     {
-        int clearance = m_currentNode->GetClearance( obs->m_item, &m_head, false );
-        const SHAPE_LINE_CHAIN& hull = m_currentNode->GetRuleResolver()->HullCache(
-                obs->m_item, clearance, m_head.Width(), m_head.Layer() );
+        int                     clearance = m_currentNode->GetClearance( obs->m_item, &m_head, false );
+        const SHAPE_LINE_CHAIN& hull =
+                m_currentNode->GetRuleResolver()->HullCache( obs->m_item, clearance, m_head.Width(), m_head.Layer() );
         VECTOR2I nearest;
 
         DIRECTION_45::CORNER_MODE cornerMode = Settings().GetCornerMode();
@@ -859,8 +849,7 @@ bool LINE_PLACER::rhMarkObstacles( const VECTOR2I& aP, LINE& aNewHead, LINE& aNe
 }
 
 
-bool LINE_PLACER::splitHeadTail( const LINE& aNewLine, const LINE& aOldTail, LINE& aNewHead,
-                                 LINE& aNewTail )
+bool LINE_PLACER::splitHeadTail( const LINE& aNewLine, const LINE& aOldTail, LINE& aNewHead, LINE& aNewTail )
 {
     LINE newTail( aOldTail );
     LINE newHead( aOldTail );
@@ -926,7 +915,7 @@ bool LINE_PLACER::rhShoveOnly( const VECTOR2I& aP, LINE& aNewHead, LINE& aNewTai
 
     bool viaOk = false;
 
-    if( ! rhWalkBase( aP, walkSolids, ITEM::SOLID_T, RM_Shove, viaOk ) )
+    if( !rhWalkBase( aP, walkSolids, ITEM::SOLID_T, RM_Shove, viaOk ) )
         return false;
 
     m_currentNode = m_shove->CurrentNode();
@@ -949,13 +938,12 @@ bool LINE_PLACER::rhShoveOnly( const VECTOR2I& aP, LINE& aNewHead, LINE& aNewTai
     LINE newHead( walkSolids );
 
     if( walkSolids.EndsWithVia() )
-        PNS_DBG( Dbg(), AddPoint, newHead.Via().Pos(), RED, 1000000, wxString::Format( "SVIA [%d]", viaOk?1:0 ) );
+        PNS_DBG( Dbg(), AddPoint, newHead.Via().Pos(), RED, 1000000, wxString::Format( "SVIA [%d]", viaOk ? 1 : 0 ) );
 
     if( m_placingVia && viaOk )
     {
         newHead.AppendVia( makeVia( newHead.CLastPoint() ) );
         PNS_DBG( Dbg(), AddPoint, newHead.Via().Pos(), GREEN, 1000000, "shove-new-via" );
-
     }
 
     m_shove->ClearHeads();
@@ -968,22 +956,17 @@ bool LINE_PLACER::rhShoveOnly( const VECTOR2I& aP, LINE& aNewHead, LINE& aNewTai
 
     switch( Settings().OptimizerEffort() )
     {
-    case OE_LOW:
-        effort = 0;
-        break;
+    case OE_LOW: effort = 0; break;
 
     case OE_MEDIUM:
-    case OE_FULL:
-        effort = OPTIMIZER::MERGE_SEGMENTS;
-        break;
+    case OE_FULL: effort = OPTIMIZER::MERGE_SEGMENTS; break;
     }
 
     DIRECTION_45::CORNER_MODE cornerMode = Settings().GetCornerMode();
 
     // Smart Pads is incompatible with 90-degree mode for now
-    if( Settings().SmartPads()
-            && ( cornerMode == DIRECTION_45::MITERED_45 || cornerMode == DIRECTION_45::ROUNDED_45 )
-            && !m_mouseTrailTracer.IsManuallyForced() )
+    if( Settings().SmartPads() && ( cornerMode == DIRECTION_45::MITERED_45 || cornerMode == DIRECTION_45::ROUNDED_45 )
+        && !m_mouseTrailTracer.IsManuallyForced() )
     {
         effort |= OPTIMIZER::SMART_PADS;
     }
@@ -999,7 +982,7 @@ bool LINE_PLACER::rhShoveOnly( const VECTOR2I& aP, LINE& aNewHead, LINE& aNewTai
             PNS_DBG( Dbg(), AddPoint, newHead.Via().Pos(), GREEN, 1000000, "shove-via-postopt" );
         }
 
-        if( ! splitHeadTail( newHead, m_tail, aNewHead, aNewTail ) )
+        if( !splitHeadTail( newHead, m_tail, aNewHead, aNewTail ) )
             return false;
 
         if( newHead.EndsWithVia() )
@@ -1023,14 +1006,10 @@ bool LINE_PLACER::routeHead( const VECTOR2I& aP, LINE& aNewHead, LINE& aNewTail 
 {
     switch( Settings().Mode() )
     {
-    case RM_MarkObstacles:
-        return rhMarkObstacles( aP, aNewHead, aNewTail );
-    case RM_Walkaround:
-        return rhWalkOnly( aP, aNewHead, aNewTail );
-    case RM_Shove:
-        return rhShoveOnly( aP, aNewHead, aNewTail );
-    default:
-        break;
+    case RM_MarkObstacles: return rhMarkObstacles( aP, aNewHead, aNewTail );
+    case RM_Walkaround: return rhWalkOnly( aP, aNewHead, aNewTail );
+    case RM_Shove: return rhShoveOnly( aP, aNewHead, aNewTail );
+    default: break;
     }
 
     return false;
@@ -1044,8 +1023,8 @@ bool LINE_PLACER::optimizeTailHeadTransition()
     PNS_DBG( Dbg(), Message, "optimize HT" );
 
     // NOTE: FANOUT_CLEANUP can override posture setting at the moment
-    if( !m_mouseTrailTracer.IsManuallyForced() &&
-        OPTIMIZER::Optimize( &linetmp, OPTIMIZER::FANOUT_CLEANUP, m_currentNode ) )
+    if( !m_mouseTrailTracer.IsManuallyForced()
+        && OPTIMIZER::Optimize( &linetmp, OPTIMIZER::FANOUT_CLEANUP, m_currentNode ) )
     {
         if( linetmp.SegmentCount() < 1 )
             return false;
@@ -1073,7 +1052,7 @@ bool LINE_PLACER::optimizeTailHeadTransition()
     // assemble TailLookbackSegments tail segments with the current head
     SHAPE_LINE_CHAIN opt_line = tail.Slice( -threshold, -1 );
 
-    int end = std::min(2, head.PointCount() - 1 );
+    int end = std::min( 2, head.PointCount() - 1 );
 
     opt_line.Append( head.Slice( 0, end ) );
 
@@ -1117,10 +1096,9 @@ void LINE_PLACER::routeStep( const VECTOR2I& aP )
     int i, n_iter = 1;
 
 
-    PNS_DBG( Dbg(), Message, wxString::Format( "routeStep: direction: %s head: %d, tail: %d shapes" ,
-                                               m_direction.Format(),
-                                               m_head.ShapeCount(),
-                                               m_tail.ShapeCount() ) );
+    PNS_DBG( Dbg(), Message,
+             wxString::Format( "routeStep: direction: %s head: %d, tail: %d shapes", m_direction.Format(),
+                               m_head.ShapeCount(), m_tail.ShapeCount() ) );
 
     PNS_DBG( Dbg(), BeginGroup, wxT( "route-step" ), 0 );
 
@@ -1162,12 +1140,14 @@ void LINE_PLACER::routeStep( const VECTOR2I& aP )
 
         updatePStart( m_tail );
 
-        PNS_DBG( Dbg(), AddItem, &newHead, LIGHTGREEN, 100000, wxString::Format( "new_head [fail: %d]", fail?1:0 ) );
+        PNS_DBG( Dbg(), AddItem, &newHead, LIGHTGREEN, 100000,
+                 wxString::Format( "new_head [fail: %d]", fail ? 1 : 0 ) );
 
         if( fail )
             break;
 
-        PNS_DBG( Dbg(), Message, wxString::Format( "N VIA H %d T %d\n", m_head.EndsWithVia() ? 1 : 0, m_tail.EndsWithVia() ? 1 : 0 ) );
+        PNS_DBG( Dbg(), Message,
+                 wxString::Format( "N VIA H %d T %d\n", m_head.EndsWithVia() ? 1 : 0, m_tail.EndsWithVia() ? 1 : 0 ) );
 
         m_head = std::move( newHead );
         m_tail = std::move( newTail );
@@ -1178,7 +1158,8 @@ void LINE_PLACER::routeStep( const VECTOR2I& aP )
             go_back = true;
         }
 
-        PNS_DBG( Dbg(), Message, wxString::Format( "SI VIA H %d T %d\n", m_head.EndsWithVia() ? 1 : 0, m_tail.EndsWithVia() ? 1 : 0 ) );
+        PNS_DBG( Dbg(), Message,
+                 wxString::Format( "SI VIA H %d T %d\n", m_head.EndsWithVia() ? 1 : 0, m_tail.EndsWithVia() ? 1 : 0 ) );
 
         PNS_DBG( Dbg(), AddItem, &m_tail, WHITE, 10000, wxT( "tail-after-si" ) );
         PNS_DBG( Dbg(), AddItem, &m_head, GREEN, 10000, wxT( "head-after-si" ) );
@@ -1190,7 +1171,8 @@ void LINE_PLACER::routeStep( const VECTOR2I& aP )
             go_back = true;
         }
 
-        PNS_DBG( Dbg(), Message, wxString::Format( "PB VIA H %d T %d\n", m_head.EndsWithVia() ? 1 : 0, m_tail.EndsWithVia() ? 1 : 0 ) );
+        PNS_DBG( Dbg(), Message,
+                 wxString::Format( "PB VIA H %d T %d\n", m_head.EndsWithVia() ? 1 : 0, m_tail.EndsWithVia() ? 1 : 0 ) );
 
         PNS_DBG( Dbg(), AddItem, &m_tail, WHITE, 100000, wxT( "tail-after-pb" ) );
         PNS_DBG( Dbg(), AddItem, &m_head, GREEN, 100000, wxT( "head-after-pb" ) );
@@ -1204,11 +1186,15 @@ void LINE_PLACER::routeStep( const VECTOR2I& aP )
 
         if( !optimizeTailHeadTransition() )
         {
-            PNS_DBG( Dbg(), Message, wxString::Format( "PreM VIA H %d T %d\n", m_head.EndsWithVia() ? 1 : 0, m_tail.EndsWithVia() ? 1 : 0 ) );
+            PNS_DBG( Dbg(), Message,
+                     wxString::Format( "PreM VIA H %d T %d\n", m_head.EndsWithVia() ? 1 : 0,
+                                       m_tail.EndsWithVia() ? 1 : 0 ) );
 
             mergeHead();
 
-            PNS_DBG( Dbg(), Message, wxString::Format( "PostM VIA H %d T %d\n", m_head.EndsWithVia() ? 1 : 0, m_tail.EndsWithVia() ? 1 : 0 ) );
+            PNS_DBG( Dbg(), Message,
+                     wxString::Format( "PostM VIA H %d T %d\n", m_head.EndsWithVia() ? 1 : 0,
+                                       m_tail.EndsWithVia() ? 1 : 0 ) );
         }
 
         PNS_DBG( Dbg(), AddItem, &m_tail, WHITE, 100000, wxT( "tail-post-merge" ) );
@@ -1300,9 +1286,8 @@ bool LINE_PLACER::SetLayer( int aLayer )
     {
         return false;
     }
-    else if( !m_startItem
-            || ( m_startItem->OfKind( ITEM::VIA_T ) && m_startItem->Layers().Overlaps( aLayer ) )
-            || ( m_startItem->OfKind( ITEM::SOLID_T ) && m_startItem->Layers().Overlaps( aLayer ) ) )
+    else if( !m_startItem || ( m_startItem->OfKind( ITEM::VIA_T ) && m_startItem->Layers().Overlaps( aLayer ) )
+             || ( m_startItem->OfKind( ITEM::SOLID_T ) && m_startItem->Layers().Overlaps( aLayer ) ) )
     {
         m_currentLayer = aLayer;
         m_p_start = m_currentStart;
@@ -1326,7 +1311,7 @@ bool LINE_PLACER::Start( const VECTOR2I& aP, ITEM* aStartItem )
 {
     m_placementCorrect = false;
     m_currentStart = VECTOR2I( aP );
-    m_fixStart =  VECTOR2I( aP );
+    m_fixStart = VECTOR2I( aP );
     m_currentEnd = VECTOR2I( aP );
     m_currentNet = aStartItem ? aStartItem->Net() : Router()->GetInterface()->GetOrphanedNetHandle();
     m_startItem = aStartItem;
@@ -1356,16 +1341,16 @@ bool LINE_PLACER::Start( const VECTOR2I& aP, ITEM* aStartItem )
         else if( aP == seg.B )
             lastSegDir = DIRECTION_45( seg );
     }
-    else if( aStartItem && aStartItem->Kind() == ITEM::SOLID_T &&
-             static_cast<SOLID*>( aStartItem )->Parent()->Type() == PCB_PAD_T )
+    else if( aStartItem && aStartItem->Kind() == ITEM::SOLID_T
+             && static_cast<SOLID*>( aStartItem )->Parent()->Type() == PCB_PAD_T )
     {
         double angle = static_cast<SOLID*>( aStartItem )->GetOrientation().AsDegrees();
-        angle        = ( angle + 22.5 ) / 45.0;
-        initialDir   = DIRECTION_45( static_cast<DIRECTION_45::Directions>( int( angle ) ) );
+        angle = ( angle + 22.5 ) / 45.0;
+        initialDir = DIRECTION_45( static_cast<DIRECTION_45::Directions>( int( angle ) ) );
     }
 
-    PNS_DBG( Dbg(), Message, wxString::Format( "Posture: init %s, last seg %s",
-                initialDir.Format(), lastSegDir.Format() ) );
+    PNS_DBG( Dbg(), Message,
+             wxString::Format( "Posture: init %s, last seg %s", initialDir.Format(), lastSegDir.Format() ) );
 
     m_mouseTrailTracer.Clear();
     m_mouseTrailTracer.AddTrailPoint( aP );
@@ -1373,9 +1358,9 @@ bool LINE_PLACER::Start( const VECTOR2I& aP, ITEM* aStartItem )
     m_mouseTrailTracer.SetDefaultDirections( m_initial_direction, DIRECTION_45::UNDEFINED );
     m_mouseTrailTracer.SetMouseDisabled( !Settings().GetAutoPosture() );
 
-    NODE *n;
+    NODE* n;
 
-    if ( Settings().Mode() == PNS::RM_Shove )
+    if( Settings().Mode() == PNS::RM_Shove )
         n = m_shove->CurrentNode();
     else
         n = m_currentNode;
@@ -1424,9 +1409,7 @@ void LINE_PLACER::initPlacement()
 
     setWorld( rootNode );
 
-    wxLogTrace( wxT( "PNS" ), wxT( "world %p, intitial-direction %s layer %d" ),
-                m_world,
-                m_direction.Format().c_str(),
+    wxLogTrace( wxT( "PNS" ), wxT( "world %p, intitial-direction %s layer %d" ), m_world, m_direction.Format().c_str(),
                 m_currentLayer );
 
     m_lastNode = nullptr;
@@ -1492,12 +1475,9 @@ bool LINE_PLACER::Move( const VECTOR2I& aP, ITEM* aEndItem )
     NODE* latestNode = m_currentNode;
     m_lastNode = latestNode->Branch();
 
-    if( reachesEnd
-            && eiDepth >= 0
-            && aEndItem && latestNode->Depth() >= eiDepth
-            && current.SegmentCount() )
+    if( reachesEnd && eiDepth >= 0 && aEndItem && latestNode->Depth() >= eiDepth && current.SegmentCount() )
     {
-        if ( aEndItem->Net() == m_currentNet )
+        if( aEndItem->Net() == m_currentNet )
             SplitAdjacentSegments( m_lastNode, aEndItem, splitPoint );
 
         if( Settings().RemoveLoops() )
@@ -1512,7 +1492,7 @@ bool LINE_PLACER::Move( const VECTOR2I& aP, ITEM* aEndItem )
 
 bool LINE_PLACER::FixRoute( const VECTOR2I& aP [[maybe_unused]], ITEM* aEndItem, bool aForceFinish )
 {
-    bool fixAll  = Settings().GetFixAllSegments();
+    bool fixAll = Settings().GetFixAllSegments();
     bool realEnd = false;
 
     LINE pl = Trace();
@@ -1544,7 +1524,7 @@ bool LINE_PLACER::FixRoute( const VECTOR2I& aP [[maybe_unused]], ITEM* aEndItem,
 
     if( !Settings().AllowDRCViolations() )
     {
-        NODE* checkNode = ( Settings().Mode() == RM_Shove ) ? m_shove->CurrentNode() : m_world;
+        NODE*                   checkNode = ( Settings().Mode() == RM_Shove ) ? m_shove->CurrentNode() : m_world;
         std::optional<OBSTACLE> obs = checkNode->CheckColliding( &pl );
 
         if( obs )
@@ -1591,11 +1571,11 @@ bool LINE_PLACER::FixRoute( const VECTOR2I& aP [[maybe_unused]], ITEM* aEndItem,
         return true;
     }
 
-    VECTOR2I p_pre_last = l.CLastPoint();
+    VECTOR2I       p_pre_last = l.CLastPoint();
     const VECTOR2I p_last = l.CLastPoint();
 
     if( l.PointCount() > 2 )
-        p_pre_last = l.CPoints()[ l.PointCount() - 2 ];
+        p_pre_last = l.CPoints()[l.PointCount() - 2];
 
     if( aEndItem && m_currentNet && m_currentNet == aEndItem->Net() )
         realEnd = true;
@@ -1609,7 +1589,7 @@ bool LINE_PLACER::FixRoute( const VECTOR2I& aP [[maybe_unused]], ITEM* aEndItem,
         fixAll = true;
 
     // TODO: lastDirSeg will be calculated incorrectly if we end on an arc
-    SEG lastDirSeg = ( !fixAll && l.SegmentCount() > 1 ) ? l.CSegment( -2 ) : l.CSegment( -1 );
+    SEG          lastDirSeg = ( !fixAll && l.SegmentCount() > 1 ) ? l.CSegment( -2 ) : l.CSegment( -1 );
     DIRECTION_45 d_last( lastDirSeg );
 
     int lastV;
@@ -1622,7 +1602,7 @@ bool LINE_PLACER::FixRoute( const VECTOR2I& aP [[maybe_unused]], ITEM* aEndItem,
     ARC          arc;
     SEGMENT      seg;
     LINKED_ITEM* lastItem = nullptr;
-    int          lastArc  = -1;
+    int          lastArc = -1;
 
     // Copied by hand, as the SEGMENT( LINE, SEG ) and ARC( LINE, SHAPE_ARC ) constructors would
     // also carry the head's marker into the fixed items
@@ -1659,7 +1639,7 @@ bool LINE_PLACER::FixRoute( const VECTOR2I& aP [[maybe_unused]], ITEM* aEndItem,
             if( !m_lastNode->Add( std::move( ap ) ) )
                 lastItem = nullptr;
 
-            lastArc  = arcIndex;
+            lastArc = arcIndex;
         }
     }
 
@@ -1729,7 +1709,7 @@ std::optional<VECTOR2I> LINE_PLACER::UnfixRoute()
     FIXED_TAIL::STAGE       st;
     std::optional<VECTOR2I> ret;
 
-    if ( !m_fixedTail.PopStage( st ) )
+    if( !m_fixedTail.PopStage( st ) )
         return ret;
 
     if( m_head.Line().PointCount() )
@@ -1771,7 +1751,7 @@ std::optional<VECTOR2I> LINE_PLACER::UnfixRoute()
 
 bool LINE_PLACER::HasPlacedAnything() const
 {
-     return m_placementCorrect || m_fixedTail.StageCount() > 1;
+    return m_placementCorrect || m_fixedTail.StageCount() > 1;
 }
 
 
@@ -1809,58 +1789,53 @@ bool PLACEMENT_ALGO::simplifyNewLine( NODE* aNode, LINKED_ITEM* aLatest )
 
     std::set<ITEM*> cleanup;
 
-    auto processJoint =
-            [&]( const JOINT* aJoint, ITEM* aItem )
+    auto processJoint = [&]( const JOINT* aJoint, ITEM* aItem )
+    {
+        if( !aJoint || aJoint->IsLineCorner() )
+            return;
+
+        SEG refSeg = static_cast<SEGMENT*>( aItem )->Seg();
+
+        NODE::ITEM_VECTOR toRemove;
+
+        for( ITEM* neighbor : aJoint->CLinks().CItems() )
+        {
+            if( neighbor == aItem || !neighbor->OfKind( ITEM::SEGMENT_T | ITEM::ARC_T )
+                || !neighbor->LayersOverlap( aItem ) )
             {
-                if( !aJoint || aJoint->IsLineCorner() )
-                    return;
+                continue;
+            }
 
-                SEG refSeg = static_cast<SEGMENT*>( aItem )->Seg();
+            if( static_cast<const SEGMENT*>( neighbor )->Width() != static_cast<const SEGMENT*>( aItem )->Width() )
+            {
+                continue;
+            }
 
-                NODE::ITEM_VECTOR toRemove;
+            const SEG& testSeg = static_cast<const SEGMENT*>( neighbor )->Seg();
 
-                for( ITEM* neighbor : aJoint->CLinks().CItems() )
+            if( refSeg.Contains( testSeg ) )
+            {
+                const JOINT* nA = aNode->FindJoint( neighbor->Anchor( 0 ), neighbor );
+                const JOINT* nB = aNode->FindJoint( neighbor->Anchor( 1 ), neighbor );
+
+                if( ( nA == aJoint && nB->LinkCount() == 1 ) || ( nB == aJoint && nA->LinkCount() == 1 ) )
                 {
-                    if( neighbor == aItem
-                        || !neighbor->OfKind( ITEM::SEGMENT_T | ITEM::ARC_T )
-                        || !neighbor->LayersOverlap( aItem ) )
-                    {
-                        continue;
-                    }
-
-                    if( static_cast<const SEGMENT*>( neighbor )->Width()
-                            != static_cast<const SEGMENT*>( aItem )->Width() )
-                    {
-                        continue;
-                    }
-
-                    const SEG& testSeg = static_cast<const SEGMENT*>( neighbor )->Seg();
-
-                    if( refSeg.Contains( testSeg ) )
-                    {
-                        const JOINT* nA = aNode->FindJoint( neighbor->Anchor( 0 ), neighbor );
-                        const JOINT* nB = aNode->FindJoint( neighbor->Anchor( 1 ), neighbor );
-
-                        if( ( nA == aJoint && nB->LinkCount() == 1 ) ||
-                            ( nB == aJoint && nA->LinkCount() == 1 ) )
-                        {
-                            cleanup.insert( neighbor );
-                        }
-                    }
-                    else if( testSeg.Contains( refSeg ) )
-                    {
-                        const JOINT* aA = aNode->FindJoint( aItem->Anchor( 0 ), aItem );
-                        const JOINT* aB = aNode->FindJoint( aItem->Anchor( 1 ), aItem );
-
-                        if( ( aA == aJoint && aB->LinkCount() == 1 ) ||
-                            ( aB == aJoint && aA->LinkCount() == 1 ) )
-                        {
-                            cleanup.insert( aItem );
-                            return;
-                        }
-                    }
+                    cleanup.insert( neighbor );
                 }
-            };
+            }
+            else if( testSeg.Contains( refSeg ) )
+            {
+                const JOINT* aA = aNode->FindJoint( aItem->Anchor( 0 ), aItem );
+                const JOINT* aB = aNode->FindJoint( aItem->Anchor( 1 ), aItem );
+
+                if( ( aA == aJoint && aB->LinkCount() == 1 ) || ( aB == aJoint && aA->LinkCount() == 1 ) )
+                {
+                    cleanup.insert( aItem );
+                    return;
+                }
+            }
+        }
+    };
 
     for( ITEM* item : added )
     {
@@ -1893,7 +1868,7 @@ bool PLACEMENT_ALGO::simplifyNewLine( NODE* aNode, LINKED_ITEM* aLatest )
         aNode->Remove( l_orig );
         l.SetShape( simplified );
         aNode->Add( l );
-        PNS_DBG( Dbg(), AddItem, &l, RED, 100000, wxT("simplified"));
+        PNS_DBG( Dbg(), AddItem, &l, RED, 100000, wxT( "simplified" ) );
     }
 
     return true;
@@ -1928,9 +1903,9 @@ void LINE_PLACER::UpdateSizes( const SIZES_SETTINGS& aSizes )
 
 void LINE_PLACER::updateLeadingRatLine()
 {
-    LINE current = Trace();
+    LINE             current = Trace();
     SHAPE_LINE_CHAIN ratLine;
-    TOPOLOGY topo( m_lastNode, m_router->GetInterface() );
+    TOPOLOGY         topo( m_lastNode, m_router->GetInterface() );
     topo.SetTargetRank( m_router->TargetSubnetRank() );
 
     if( topo.LeadingRatLine( &current, ratLine ) )
@@ -1947,10 +1922,11 @@ void LINE_PLACER::SetOrthoMode( bool aOrthoMode )
 bool LINE_PLACER::buildInitialLine( const VECTOR2I& aP, LINE& aHead, PNS::PNS_MODE aMode, bool aForceNoVia )
 {
     SHAPE_LINE_CHAIN l;
-    DIRECTION_45 guessedDir = m_mouseTrailTracer.GetPosture( aP );
+    DIRECTION_45     guessedDir = m_mouseTrailTracer.GetPosture( aP );
 
-    PNS_DBG( Dbg(), Message, wxString::Format( wxT( "buildInitialLine: m_direction %s, guessedDir %s, tail points %d" ),
-                                               m_direction.Format(), guessedDir.Format(), m_tail.PointCount() ) );
+    PNS_DBG( Dbg(), Message,
+             wxString::Format( wxT( "buildInitialLine: m_direction %s, guessedDir %s, tail points %d" ),
+                               m_direction.Format(), guessedDir.Format(), m_tail.PointCount() ) );
 
     DIRECTION_45::CORNER_MODE cornerMode = Settings().GetCornerMode();
     // Rounded corners don't make sense when routing orthogonally (single track at a time)
@@ -1960,13 +1936,13 @@ bool LINE_PLACER::buildInitialLine( const VECTOR2I& aP, LINE& aHead, PNS::PNS_MO
     PNS_DBG( Dbg(), AddPoint, m_p_start, WHITE, 10000, wxT( "pstart [buildInitial]" ) );
 
     if( m_mouseTrailTracer.IsManuallyForced() )
-    {    
+    {
         // If head+tail together forms a 'typical' obtuse initial track,
         // erase the tail instead of guessing the direction from it. This results in more deterministic
         // posture switching in walkaround & shove modes.
         if( m_tail.SegmentCount() == 1 && m_head.SegmentCount() > 0 )
         {
-            bool dirMatch = DIRECTION_45( m_tail.CSegment(0) ) == DIRECTION_45( m_head.CSegment( 0 ) );
+            bool dirMatch = DIRECTION_45( m_tail.CSegment( 0 ) ) == DIRECTION_45( m_head.CSegment( 0 ) );
             if( dirMatch || m_head.SegmentCount() == 1 )
             {
                 m_p_start = m_tail.CLine().CPoint( 0 );
@@ -2023,7 +1999,7 @@ bool LINE_PLACER::buildInitialLine( const VECTOR2I& aP, LINE& aHead, PNS::PNS_MO
     const int collMask = ( aMode == RM_Walkaround ) ? ITEM::ANY_T : ITEM::SOLID_T;
     const int iterLimit = Settings().ViaForcePropIterationLimit();
 
-    for( int attempt = 0; attempt < 2; attempt++)
+    for( int attempt = 0; attempt < 2; attempt++ )
     {
         VECTOR2I lead = aP - m_p_start;
         VECTOR2I force;
@@ -2067,13 +2043,11 @@ bool LINE_PLACER::AbortPlacement()
 
 FIXED_TAIL::FIXED_TAIL( int aLineCount [[maybe_unused]] )
 {
-
 }
 
 
 FIXED_TAIL::~FIXED_TAIL()
 {
-
 }
 
 
@@ -2083,10 +2057,9 @@ void FIXED_TAIL::Clear()
 }
 
 
-void FIXED_TAIL::AddStage( const VECTOR2I& aStart, int aLayer, bool placingVias,
-                           DIRECTION_45 direction, NODE* aNode )
+void FIXED_TAIL::AddStage( const VECTOR2I& aStart, int aLayer, bool placingVias, DIRECTION_45 direction, NODE* aNode )
 {
-    STAGE st;
+    STAGE     st;
     FIX_POINT pt;
 
     pt.p = aStart;
@@ -2094,7 +2067,7 @@ void FIXED_TAIL::AddStage( const VECTOR2I& aStart, int aLayer, bool placingVias,
     pt.direction = direction;
     pt.placingVias = placingVias;
 
-    st.pts.push_back(pt);
+    st.pts.push_back( pt );
     st.commit = aNode;
 
     m_stages.push_back( std::move( st ) );
@@ -2284,21 +2257,21 @@ void LINE_PLACER::removeAntennas( NODE* aNode, const ITEM* aEndItem, const VECTO
 
 bool PLACEMENT_ALGO::removeLoops( NODE* aNode, LINE& aLatest )
 {
-      if( !aLatest.SegmentCount() )
+    if( !aLatest.SegmentCount() )
         return false;
 
     if( aLatest.CLine().CPoint( 0 ) == aLatest.CLine().CLastPoint() )
         return false;
 
-    std::set<LINKED_ITEM *> toErase;
+    std::set<LINKED_ITEM*> toErase;
     aLatest.ClearLinks();
     aNode->Add( aLatest, true );
 
     for( int s = 0; s < aLatest.LinkCount(); s++ )
     {
-        LINKED_ITEM* seg = aLatest.GetLink(s);
-        LINE ourLine = aNode->AssembleLine( seg );
-        JOINT a, b;
+        LINKED_ITEM*      seg = aLatest.GetLink( s );
+        LINE              ourLine = aNode->AssembleLine( seg );
+        JOINT             a, b;
         std::vector<LINE> lines;
 
         aNode->FindLineEnds( ourLine, a, b );
@@ -2325,7 +2298,7 @@ bool PLACEMENT_ALGO::removeLoops( NODE* aNode, LINE& aLatest )
                     {
                         hasLockedSegment = true;
                         break;
-}
+                    }
                 }
 
                 if( !hasLockedSegment )
@@ -2351,4 +2324,4 @@ bool PLACEMENT_ALGO::removeLoops( NODE* aNode, LINE& aLatest )
 }
 
 
-}
+} // namespace PNS

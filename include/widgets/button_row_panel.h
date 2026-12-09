@@ -32,15 +32,14 @@ class wxBoxSizer;
 /**
  * A panel that contains buttons, arranged on the left and/or right sides.
  */
-class BUTTON_ROW_PANEL: public wxPanel
+class BUTTON_ROW_PANEL : public wxPanel
 {
 public:
-
     /**
      * Callback function definition. A callback of this type can be registered
      * to handle the button click event.
      */
-    using BTN_CALLBACK = std::function< void( wxCommandEvent& ) >;
+    using BTN_CALLBACK = std::function<void( wxCommandEvent& )>;
 
     /**
      * The information needed to instantiate a button on a BUTTON_ROW_PANEL.
@@ -51,23 +50,23 @@ public:
          * The button ID. Can be wxID_ANY, but should be unique if you
          * want to work out which button this was from an event handler.
          */
-        wxWindowID      m_id;
+        wxWindowID m_id;
 
         /**
          * The button display text.
          */
-        wxString        m_text;
+        wxString m_text;
 
         /**
          * Button tooltip text - empty string for no tooltip
          */
-        wxString        m_tooltip;
+        wxString m_tooltip;
 
         /**
          * The callback fired when the button is clicked. Can be nullptr,
          * but then the button is useless.
          */
-        BTN_CALLBACK    m_callback;
+        BTN_CALLBACK m_callback;
     };
 
     /**

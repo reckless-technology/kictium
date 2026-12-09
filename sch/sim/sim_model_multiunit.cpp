@@ -31,11 +31,11 @@
 
 SIM_DECOMPOSITION SIM_DECOMPOSITION::Parse( const wxString& aField )
 {
-    SIM_DECOMPOSITION     result;   // defaults to WHOLE_DEVICE
+    SIM_DECOMPOSITION     result; // defaults to WHOLE_DEVICE
     std::vector<wxString> shared;
     bool                  repeat = false;
 
-    wxStringTokenizer     tokenizer( aField, wxS( " \t\r\n" ), wxTOKEN_STRTOK );
+    wxStringTokenizer tokenizer( aField, wxS( " \t\r\n" ), wxTOKEN_STRTOK );
 
     while( tokenizer.HasMoreTokens() )
     {
@@ -60,7 +60,7 @@ SIM_DECOMPOSITION SIM_DECOMPOSITION::Parse( const wxString& aField )
     // it round-trips back to an empty field.
     if( repeat )
     {
-        result.mode            = MODE::REPEAT_PER_UNIT;
+        result.mode = MODE::REPEAT_PER_UNIT;
         result.sharedModelPins = std::move( shared );
     }
 
@@ -92,11 +92,10 @@ wxString SIM_DECOMPOSITION::Format() const
 }
 
 
-std::vector<std::pair<wxString, wxString>> ParseSimPinsTokens( const wxString& aPins,
-                                                               const wxString& aRef )
+std::vector<std::pair<wxString, wxString>> ParseSimPinsTokens( const wxString& aPins, const wxString& aRef )
 {
     std::vector<std::pair<wxString, wxString>> pairs;
-    std::map<wxString, wxString>               seen;   // symbolPin -> modelPin
+    std::map<wxString, wxString>               seen; // symbolPin -> modelPin
 
     wxStringTokenizer tokenizer( aPins, wxS( " \t\r\n" ), wxTOKEN_STRTOK );
 
@@ -109,7 +108,7 @@ std::vector<std::pair<wxString, wxString>> ParseSimPinsTokens( const wxString& a
             THROW_IO_ERRORF( _( "Symbol '%s' has a malformed Sim.Pins entry '%s'." ), aRef, token );
 
         wxString symbolPin = token.Left( pos );
-        wxString modelPin  = token.Mid( pos + 1 );
+        wxString modelPin = token.Mid( pos + 1 );
 
         auto [it, inserted] = seen.try_emplace( symbolPin, modelPin );
 
@@ -117,10 +116,7 @@ std::vector<std::pair<wxString, wxString>> ParseSimPinsTokens( const wxString& a
         {
             if( it->second != modelPin )
             {
-                THROW_IO_ERRORF( _( "Symbol '%s' maps pin '%s' to both '%s' and '%s'." ),
-                                 aRef,
-                                 symbolPin,
-                                 it->second,
+                THROW_IO_ERRORF( _( "Symbol '%s' maps pin '%s' to both '%s' and '%s'." ), aRef, symbolPin, it->second,
                                  modelPin );
             }
 
@@ -180,7 +176,7 @@ static uint64_t stableHash64( const std::string& aText )
 
 SIM_MODEL_MULTIUNIT::SIM_MODEL_MULTIUNIT( const SIM_MODEL& aBaseModel, const wxString& aBaseModelName,
                                           const std::vector<UNIT_PIN_MAP>& aUnitMaps,
-                                          const std::vector<wxString>& aSharedModelPins ) :
+                                          const std::vector<wxString>&     aSharedModelPins ) :
         SIM_MODEL_SPICE( TYPE::SUBCKT, std::make_unique<SPICE_GENERATOR_MULTIUNIT>( *this ) ),
         m_baseModelName( aBaseModelName )
 {
@@ -191,11 +187,12 @@ SIM_MODEL_MULTIUNIT::SIM_MODEL_MULTIUNIT( const SIM_MODEL& aBaseModel, const wxS
         if( aBaseModel.GetParam( ii ).info.isSpiceInstanceParam )
         {
             THROW_IO_ERRORF( _( "Repeat-per-unit decomposition does not support model '%s' because it has "
-                                "subcircuit parameters." ), aBaseModelName );
+                                "subcircuit parameters." ),
+                             aBaseModelName );
         }
     }
 
-    std::vector<wxString> basePinOrder;   // model-pin names in base header order
+    std::vector<wxString> basePinOrder; // model-pin names in base header order
     std::set<wxString>    basePinSet;
 
     for( const std::reference_wrapper<const SIM_MODEL_PIN>& pin : aBaseModel.GetPins() )
@@ -235,9 +232,7 @@ SIM_MODEL_MULTIUNIT::SIM_MODEL_MULTIUNIT( const SIM_MODEL& aBaseModel, const wxS
             // still counting the unit as an instance, so reject it.
             if( !basePinSet.count( modelPin ) )
             {
-                THROW_IO_ERRORF( _( "Unit %d maps to unknown pin '%s' of model '%s'." ),
-                                 unitMap.unit,
-                                 modelPin,
+                THROW_IO_ERRORF( _( "Unit %d maps to unknown pin '%s' of model '%s'." ), unitMap.unit, modelPin,
                                  aBaseModelName );
             }
 
@@ -245,28 +240,24 @@ SIM_MODEL_MULTIUNIT::SIM_MODEL_MULTIUNIT( const SIM_MODEL& aBaseModel, const wxS
 
             if( !inserted && it->second != symbolPin )
             {
-                THROW_IO_ERRORF( _( "Unit %d maps model pin '%s' to both symbol pins '%s' and '%s'." ),
-                                 unitMap.unit,
-                                 modelPin,
-                                 it->second,
-                                 symbolPin );
+                THROW_IO_ERRORF( _( "Unit %d maps model pin '%s' to both symbol pins '%s' and '%s'." ), unitMap.unit,
+                                 modelPin, it->second, symbolPin );
             }
         }
 
         units.push_back( std::move( info ) );
     }
 
-    auto mapsNonShared =
-            [&]( const UNIT_INFO& aUnit )
-            {
-                for( const auto& [modelPin, symbolPin] : aUnit.modelToSymbol )
-                {
-                    if( !sharedSet.count( modelPin ) )
-                        return true;
-                }
+    auto mapsNonShared = [&]( const UNIT_INFO& aUnit )
+    {
+        for( const auto& [modelPin, symbolPin] : aUnit.modelToSymbol )
+        {
+            if( !sharedSet.count( modelPin ) )
+                return true;
+        }
 
-                return false;
-            };
+        return false;
+    };
 
     // Resolve each shared model pin to exactly one node (taken from whichever unit maps it).
     std::map<wxString, wxString> sharedNode;
@@ -307,8 +298,7 @@ SIM_MODEL_MULTIUNIT::SIM_MODEL_MULTIUNIT( const SIM_MODEL& aBaseModel, const wxS
 
         if( !mapped )
         {
-            THROW_IO_ERRORF( _( "Model '%s' pin '%s' is neither shared nor assigned to any unit." ),
-                             aBaseModelName,
+            THROW_IO_ERRORF( _( "Model '%s' pin '%s' is neither shared nor assigned to any unit." ), aBaseModelName,
                              basePin );
         }
     }
@@ -336,9 +326,8 @@ SIM_MODEL_MULTIUNIT::SIM_MODEL_MULTIUNIT( const SIM_MODEL& aBaseModel, const wxS
             else
             {
                 // Per-instance pin not mapped for this instance: leave it not-connected.
-                instance.nodes.push_back( wxString::Format( wxS( "nc_%zu_%s" ),
-                                                            m_instances.size(),
-                                                            encodeIdentifier( basePin ) ) );
+                instance.nodes.push_back(
+                        wxString::Format( wxS( "nc_%zu_%s" ), m_instances.size(), encodeIdentifier( basePin ) ) );
             }
         }
 
@@ -353,12 +342,11 @@ SIM_MODEL_MULTIUNIT::SIM_MODEL_MULTIUNIT( const SIM_MODEL& aBaseModel, const wxS
     // symbol pin number to emit the outer net; the generator reads the node name for the header.
     std::set<wxString> addedNodes;
 
-    auto addOuterPin =
-            [&]( const wxString& aNode, const wxString& aSymbolPin )
-            {
-                if( addedNodes.insert( aNode ).second )
-                    AddPin( { aNode.ToStdString(), aSymbolPin } );
-            };
+    auto addOuterPin = [&]( const wxString& aNode, const wxString& aSymbolPin )
+    {
+        if( addedNodes.insert( aNode ).second )
+            AddPin( { aNode.ToStdString(), aSymbolPin } );
+    };
 
     for( const UNIT_INFO& unit : units )
     {
@@ -414,9 +402,7 @@ wxString SIM_MODEL_MULTIUNIT::computeSignature() const
 
     uint64_t hash = stableHash64( canon );
 
-    return wxString::Format( wxS( "kicad_mu_%s_%zuu_%016llx" ),
-                             encodeIdentifier( m_baseModelName ),
-                             m_instances.size(),
+    return wxString::Format( wxS( "kicad_mu_%s_%zuu_%016llx" ), encodeIdentifier( m_baseModelName ), m_instances.size(),
                              hash );
 }
 
@@ -474,9 +460,7 @@ std::vector<std::string> SPICE_GENERATOR_MULTIUNIT::CurrentNames( const SPICE_IT
     {
         for( const std::reference_wrapper<const SIM_MODEL_PIN>& pin : GetPins() )
         {
-            currentNames.push_back( fmt::format( "I({}:{})",
-                                                 ItemName( aItem ),
-                                                 pin.get().modelPinName ) );
+            currentNames.push_back( fmt::format( "I({}:{})", ItemName( aItem ), pin.get().modelPinName ) );
         }
     }
 

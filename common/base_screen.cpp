@@ -25,17 +25,17 @@
 #include <trace_helpers.h>
 
 
-wxString BASE_SCREEN::m_DrawingSheetFileName;   // the name of the drawing sheet file.
+wxString BASE_SCREEN::m_DrawingSheetFileName; // the name of the drawing sheet file.
 
 
 BASE_SCREEN::BASE_SCREEN( EDA_ITEM* aParent, KICAD_T aType ) :
-    EDA_ITEM( aParent, aType )
+        EDA_ITEM( aParent, aType )
 {
     m_virtualPageNumber = 1;
-    m_pageCount         = 1;         // Hierarchy: Root: ScreenNumber = 1
-    m_Center            = true;
+    m_pageCount = 1; // Hierarchy: Root: ScreenNumber = 1
+    m_Center = true;
 
-    m_flagModified      = false;     // Set when any change is made on board.
+    m_flagModified = false; // Set when any change is made on board.
 }
 
 
@@ -76,7 +76,7 @@ const wxString& BASE_SCREEN::GetPageNumber() const
 }
 
 
-#if defined(DEBUG)
+#if defined( DEBUG )
 
 void BASE_SCREEN::Show( int nestLevel, std::ostream& os ) const
 {

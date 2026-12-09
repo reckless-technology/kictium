@@ -75,28 +75,26 @@ struct testExtensions
 };
 
 const static std::vector<std::string>    extensionList = { "dxf", "svg", "SCH", "^g.*" };
-const static std::vector<testExtensions> testExtensionList = {
-    {
-            "dxf",
-            true, // Case insensitive comparison result
-            true  // Case sensitive comparison result
-    },
-    {
-            "sch",
-            true, // Case insensitive comparison result
-            false // Case sensitive comparison result
-    },
-    {
-            "gbr",
-            true, // Case insensitive comparison result
-            true  // Case sensitive comparison result
-    },
-    {
-            "pcb",
-            false, // Case insensitive comparison result
-            false  // Case sensitive comparison result
-    }
-};
+const static std::vector<testExtensions> testExtensionList = { {
+                                                                       "dxf",
+                                                                       true, // Case insensitive comparison result
+                                                                       true  // Case sensitive comparison result
+                                                               },
+                                                               {
+                                                                       "sch",
+                                                                       true, // Case insensitive comparison result
+                                                                       false // Case sensitive comparison result
+                                                               },
+                                                               {
+                                                                       "gbr",
+                                                                       true, // Case insensitive comparison result
+                                                                       true  // Case sensitive comparison result
+                                                               },
+                                                               {
+                                                                       "pcb",
+                                                                       false, // Case insensitive comparison result
+                                                                       false  // Case sensitive comparison result
+                                                               } };
 
 /**
  * Check correct comparison of file names
@@ -124,8 +122,7 @@ BOOST_AUTO_TEST_CASE( BasicFilter )
 {
     for( const auto& c : ext_wildcard_cases )
     {
-        const std::string exp_filter =
-                should_use_regex_filters() ? c.m_re_filter : c.m_filter_case_insenstive;
+        const std::string exp_filter = should_use_regex_filters() ? c.m_re_filter : c.m_filter_case_insenstive;
 
         const auto resp = AddFileExtListToFilter( c.m_exts );
 

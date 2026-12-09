@@ -32,7 +32,8 @@ using namespace KIGFX;
 
 CONSTRUCTION_GEOM::CONSTRUCTION_GEOM() :
         EDA_ITEM( nullptr, NOT_USED ), // Never added to a BOARD/SCHEMATIC so it needs no type
-        m_color( COLOR4D::WHITE ), m_persistentColor( COLOR4D::WHITE )
+        m_color( COLOR4D::WHITE ),
+        m_persistentColor( COLOR4D::WHITE )
 {
 }
 
@@ -111,14 +112,13 @@ void CONSTRUCTION_GEOM::ViewDraw( int aLayer [[maybe_unused]], VIEW* aView ) con
     const bool haveSnapLine = m_snapLine && m_snapLine->Length() >= minSnapLineLength;
 
     // Avoid fighting with the snap line
-    const auto drawLineIfNotAlsoSnapLine =
-            [&]( const SEG& aLine )
-            {
-                if( !haveSnapLine || !aLine.ApproxCollinear( *m_snapLine, 1 ) )
-                {
-                    gal.DrawLine( aLine.A, aLine.B );
-                }
-            };
+    const auto drawLineIfNotAlsoSnapLine = [&]( const SEG& aLine )
+    {
+        if( !haveSnapLine || !aLine.ApproxCollinear( *m_snapLine, 1 ) )
+        {
+            gal.DrawLine( aLine.A, aLine.B );
+        }
+    };
 
     // Draw all the items
     for( const DRAWABLE_INFO& drawable : m_drawables )
@@ -134,8 +134,7 @@ void CONSTRUCTION_GEOM::ViewDraw( int aLayer [[maybe_unused]], VIEW* aView ) con
                     if constexpr( std::is_same_v<ItemType, LINE> )
                     {
                         // Extend the segment to the viewport boundary
-                        std::optional<SEG> segToBoundary =
-                                KIGEOM::ClipLineToBox( visited, viewport );
+                        std::optional<SEG> segToBoundary = KIGEOM::ClipLineToBox( visited, viewport );
 
                         if( segToBoundary )
                         {
@@ -145,8 +144,7 @@ void CONSTRUCTION_GEOM::ViewDraw( int aLayer [[maybe_unused]], VIEW* aView ) con
                     else if constexpr( std::is_same_v<ItemType, HALF_LINE> )
                     {
                         // Extend the ray to the viewport boundary
-                        std::optional<SEG> segToBoundary =
-                                KIGEOM::ClipHalfLineToBox( visited, viewport );
+                        std::optional<SEG> segToBoundary = KIGEOM::ClipHalfLineToBox( visited, viewport );
 
                         if( segToBoundary )
                         {
@@ -163,8 +161,8 @@ void CONSTRUCTION_GEOM::ViewDraw( int aLayer [[maybe_unused]], VIEW* aView ) con
                     }
                     else if constexpr( std::is_same_v<ItemType, SHAPE_ARC> )
                     {
-                        gal.DrawArc( visited.GetCenter(), visited.GetRadius(),
-                                     visited.GetStartAngle(), visited.GetCentralAngle() );
+                        gal.DrawArc( visited.GetCenter(), visited.GetRadius(), visited.GetStartAngle(),
+                                     visited.GetCentralAngle() );
                     }
                     else if constexpr( std::is_same_v<ItemType, VECTOR2I> )
                     {

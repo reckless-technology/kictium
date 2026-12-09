@@ -26,8 +26,8 @@
 #include <tool/tool_manager.h>
 
 
-DIALOG_SCH_FIND::DIALOG_SCH_FIND( SCH_BASE_FRAME* aParent, SCH_SEARCH_DATA* aData,
-                                  const wxPoint& aPosition, const wxSize& aSize, int aStyle ) :
+DIALOG_SCH_FIND::DIALOG_SCH_FIND( SCH_BASE_FRAME* aParent, SCH_SEARCH_DATA* aData, const wxPoint& aPosition,
+                                  const wxSize& aSize, int aStyle ) :
         DIALOG_SCH_FIND_BASE( aParent, wxID_ANY, _( "Find" ), aPosition, aSize,
                               wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER | aStyle ),
         m_frame( aParent ),
@@ -108,25 +108,12 @@ DIALOG_SCH_FIND::DIALOG_SCH_FIND( SCH_BASE_FRAME* aParent, SCH_SEARCH_DATA* aDat
 
     // Set up tab order for proper keyboard navigation.
     // This is needed because wxComboBox on GTK has issues with Tab key navigation.
-    m_tabOrder = {
-        m_comboFind,
-        m_comboReplace,
-        m_radioForward,
-        m_radioBackward,
-        m_checkMatchCase,
-        m_checkWholeWord,
-        m_checkRegexMatch,
-        m_cbSearchPins,
-        m_cbSearchHiddenFields,
-        m_cbCurrentSheetOnly,
-        m_cbSelectedOnly,
-        m_cbReplaceReferences,
-        m_cbSearchNetNames,
-        m_buttonFind,
-        m_buttonReplace,
-        m_buttonReplaceAll,
-        m_buttonCancel
-    };
+    m_tabOrder = { m_comboFind,          m_comboReplace,   m_radioForward,
+                   m_radioBackward,      m_checkMatchCase, m_checkWholeWord,
+                   m_checkRegexMatch,    m_cbSearchPins,   m_cbSearchHiddenFields,
+                   m_cbCurrentSheetOnly, m_cbSelectedOnly, m_cbReplaceReferences,
+                   m_cbSearchNetNames,   m_buttonFind,     m_buttonReplace,
+                   m_buttonReplaceAll,   m_buttonCancel };
 }
 
 
@@ -199,8 +186,7 @@ void DIALOG_SCH_FIND::onShowSearchPanel( wxHyperlinkEvent& event [[maybe_unused]
 
 void DIALOG_SCH_FIND::OnUpdateReplaceUI( wxUpdateUIEvent& aEvent )
 {
-    aEvent.Enable( HasFlag( wxFR_REPLACEDIALOG ) && !m_comboFind->GetValue().empty()
-                   && m_findReplaceTool->HasMatch() );
+    aEvent.Enable( HasFlag( wxFR_REPLACEDIALOG ) && !m_comboFind->GetValue().empty() && m_findReplaceTool->HasMatch() );
 }
 
 
@@ -286,11 +272,11 @@ void DIALOG_SCH_FIND::OnOptions( wxCommandEvent& aEvent )
 void DIALOG_SCH_FIND::updateFlags()
 {
     // Rebuild the search flags in m_findReplaceData from dialog settings
-    m_findReplaceData->matchCase         = m_checkMatchCase->GetValue();
-    m_findReplaceData->searchAllFields   = m_cbSearchHiddenFields->GetValue();
-    m_findReplaceData->searchAllPins     = m_cbSearchPins->GetValue();
+    m_findReplaceData->matchCase = m_checkMatchCase->GetValue();
+    m_findReplaceData->searchAllFields = m_cbSearchHiddenFields->GetValue();
+    m_findReplaceData->searchAllPins = m_cbSearchPins->GetValue();
     m_findReplaceData->replaceReferences = m_cbReplaceReferences->GetValue();
-    m_findReplaceData->searchNetNames    = m_cbSearchNetNames->GetValue();
+    m_findReplaceData->searchNetNames = m_cbSearchNetNames->GetValue();
 
     // Only read the current-sheet-only widget when the user can actually toggle it.
     // While selection-only forces it on, its value doesn't reflect user intent.
@@ -320,7 +306,7 @@ void DIALOG_SCH_FIND::updateFlags()
 
 void DIALOG_SCH_FIND::OnFind( wxCommandEvent& aEvent [[maybe_unused]] )
 {
-    updateFlags();      // Ensure search flags are up to date
+    updateFlags(); // Ensure search flags are up to date
 
     int index = m_comboFind->FindString( m_comboFind->GetValue(), true );
 
@@ -343,7 +329,7 @@ void DIALOG_SCH_FIND::OnFind( wxCommandEvent& aEvent [[maybe_unused]] )
 
 void DIALOG_SCH_FIND::OnReplace( wxCommandEvent& aEvent )
 {
-    updateFlags();      // Ensure search flags are up to date
+    updateFlags(); // Ensure search flags are up to date
 
     int index = m_comboReplace->FindString( m_comboReplace->GetValue(), true );
 

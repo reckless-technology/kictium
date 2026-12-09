@@ -22,13 +22,15 @@
 
 STD_OPTIONAL_INT_VARIANT_DATA::STD_OPTIONAL_INT_VARIANT_DATA() :
         wxVariantData()
-{}
+{
+}
 
 
 STD_OPTIONAL_INT_VARIANT_DATA::STD_OPTIONAL_INT_VARIANT_DATA( std::optional<int> aValue ) :
         wxVariantData(),
         m_value( aValue )
-{}
+{
+}
 
 
 bool STD_OPTIONAL_INT_VARIANT_DATA::Eq( wxVariantData& aOther ) const
@@ -46,13 +48,15 @@ bool STD_OPTIONAL_INT_VARIANT_DATA::Eq( wxVariantData& aOther ) const
 
 STD_OPTIONAL_DOUBLE_VARIANT_DATA::STD_OPTIONAL_DOUBLE_VARIANT_DATA() :
         wxVariantData()
-{}
+{
+}
 
 
 STD_OPTIONAL_DOUBLE_VARIANT_DATA::STD_OPTIONAL_DOUBLE_VARIANT_DATA( std::optional<double> aValue ) :
         wxVariantData(),
         m_value( aValue )
-{}
+{
+}
 
 
 bool STD_OPTIONAL_DOUBLE_VARIANT_DATA::Eq( wxVariantData& aOther ) const

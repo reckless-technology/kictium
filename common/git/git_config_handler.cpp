@@ -26,12 +26,15 @@
 #include <trace_helpers.h>
 #include <wx/log.h>
 
-GIT_CONFIG_HANDLER::GIT_CONFIG_HANDLER( KIGIT_COMMON* aCommon ) : KIGIT_REPO_MIXIN( aCommon )
-{}
+GIT_CONFIG_HANDLER::GIT_CONFIG_HANDLER( KIGIT_COMMON* aCommon ) :
+        KIGIT_REPO_MIXIN( aCommon )
+{
+}
 
 
 GIT_CONFIG_HANDLER::~GIT_CONFIG_HANDLER()
-{}
+{
+}
 
 
 GitUserConfig GIT_CONFIG_HANDLER::GetUserConfig()

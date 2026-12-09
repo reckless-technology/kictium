@@ -26,7 +26,7 @@
 #include <kiplatform/environment.h>
 #include <search_stack.h>
 #include <pgm_base.h>
-#include <config.h>     // to define DEFAULT_INSTALL_PATH
+#include <config.h> // to define DEFAULT_INSTALL_PATH
 #include <paths.h>
 
 // put your best guesses in here, send the computer on a wild goose chase, its
@@ -78,14 +78,13 @@ void SystemDirsAppend( SEARCH_STACK* aSearchStack )
 
     {
         // Should be full path to this program executable.
-        wxString   bin_dir = Pgm().GetExecutablePath();
+        wxString bin_dir = Pgm().GetExecutablePath();
 
-#if defined(_WIN32)
+#if defined( _WIN32 )
         // bin_dir uses unix path separator.  So to parse with wxFileName
         // use windows separator, especially important for server inclusion:
         // like: \\myserver\local_path .
-        bin_dir.Replace( wxFileName::GetPathSeparator( wxPATH_UNIX ),
-                         wxFileName::GetPathSeparator( wxPATH_WIN ) );
+        bin_dir.Replace( wxFileName::GetPathSeparator( wxPATH_UNIX ), wxFileName::GetPathSeparator( wxPATH_WIN ) );
 #endif
 
         wxFileName bin_fn( bin_dir, wxEmptyString );
@@ -114,14 +113,14 @@ void SystemDirsAppend( SEARCH_STACK* aSearchStack )
      * files do not need to be installed separately.  If someone can
      * figure out a way to implement this without #ifdef, please do.
      */
-#if defined(_WIN32)
+#if defined( _WIN32 )
     maybe.AddPaths( wxGetenv( wxT( "PROGRAMFILES" ) ) );
 #else
     maybe.AddPaths( wxGetenv( wxT( "PATH" ) ) );
 #endif
 #endif
 
-#if defined(DEBUG) && 0
+#if defined( DEBUG ) && 0
     maybe.Show( "maybe wish list" );
 #endif
 
@@ -129,7 +128,7 @@ void SystemDirsAppend( SEARCH_STACK* aSearchStack )
     // possible base path in 'maybe'. Since SEARCH_STACK::AddPaths() will verify
     // readability and existence of each directory, not all of these will be
     // actually appended.
-    for( unsigned i = 0; i < maybe.GetCount();  ++i )
+    for( unsigned i = 0; i < maybe.GetCount(); ++i )
     {
         wxFileName fn( maybe[i], wxEmptyString );
 
@@ -139,7 +138,7 @@ void SystemDirsAppend( SEARCH_STACK* aSearchStack )
             fn.RemoveLastDir();
 
             if( !fn.GetDirCount() )
-                continue;               // at least on linux
+                continue; // at least on linux
         }
 #endif
 
@@ -150,16 +149,16 @@ void SystemDirsAppend( SEARCH_STACK* aSearchStack )
         aSearchStack->AddPaths( fn.GetPath() ); // add maybe[i]/kicad (or kictium)
 
         fn.AppendDir( wxT( "share" ) );
-        aSearchStack->AddPaths( fn.GetPath() );     // add maybe[i]/kicad/share
+        aSearchStack->AddPaths( fn.GetPath() ); // add maybe[i]/kicad/share
 
-        fn.RemoveLastDir();                         // ../  clear share
-        fn.RemoveLastDir();                         // ../  clear kicad
+        fn.RemoveLastDir(); // ../  clear share
+        fn.RemoveLastDir(); // ../  clear kicad
 
         fn.AppendDir( wxT( "share" ) );
-        aSearchStack->AddPaths( fn.GetPath() );     // add maybe[i]/share
+        aSearchStack->AddPaths( fn.GetPath() ); // add maybe[i]/share
 
         fn.AppendDir( KICAD_INSTALL_DIR_NAME );
-        aSearchStack->AddPaths( fn.GetPath() );     // add maybe[i]/share/kicad
+        aSearchStack->AddPaths( fn.GetPath() ); // add maybe[i]/share/kicad
 #endif
     }
 
@@ -171,7 +170,7 @@ void SystemDirsAppend( SEARCH_STACK* aSearchStack )
     aSearchStack->AddPaths( ownUserData.GetPath() );
 #endif
 
-#if defined(DEBUG) && 0
+#if defined( DEBUG ) && 0
     // final results:
     aSearchStack->Show( __func__ );
 #endif

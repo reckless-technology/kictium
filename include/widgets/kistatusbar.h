@@ -53,17 +53,15 @@ class KICOMMON_API KISTATUSBAR : public wxStatusBar
 public:
     enum STYLE_FLAGS : int
     {
-        NONE_STYLE        = 0x00,
+        NONE_STYLE = 0x00,
         NOTIFICATION_ICON = 0x01,
-        CANCEL_BUTTON     = 0x02,
-        WARNING_ICON      = 0x04,
+        CANCEL_BUTTON = 0x02,
+        WARNING_ICON = 0x04,
     };
 
-    static constexpr auto DEFAULT_STYLE =
-            static_cast<STYLE_FLAGS>( NOTIFICATION_ICON | CANCEL_BUTTON );
+    static constexpr auto DEFAULT_STYLE = static_cast<STYLE_FLAGS>( NOTIFICATION_ICON | CANCEL_BUTTON );
 
-    KISTATUSBAR( int aNumberFields, wxWindow* parent, wxWindowID id,
-                 STYLE_FLAGS aFlags = DEFAULT_STYLE );
+    KISTATUSBAR( int aNumberFields, wxWindow* parent, wxWindowID id, STYLE_FLAGS aFlags = DEFAULT_STYLE );
 
     ~KISTATUSBAR();
 
@@ -140,7 +138,7 @@ private:
     void onNotificationsIconClick( wxCommandEvent& aEvent );
     void onLoadWarningsIconClick( wxCommandEvent& aEvent );
     void openWarningList();
-    void updateWarningUI();  ///< Update warning button visibility and badge (main thread only)
+    void updateWarningUI(); ///< Update warning button visibility and badge (main thread only)
     void updateAuxFieldWidths();
     void updateBackgroundText();
     void layoutControls();
@@ -157,18 +155,18 @@ private:
     std::optional<int> fieldIndex( FIELD aField ) const;
 
 private:
-    wxGauge*       m_backgroundProgressBar;
-    wxButton*      m_backgroundStopButton;
-    wxStaticText*  m_backgroundTxt;
-    BITMAP_BUTTON* m_notificationsButton;
-    BITMAP_BUTTON* m_warningButton;
-    STATUSBAR_WARNING_LIST* m_warningList;        ///< Overlay panel listing the warning messages
-    mutable std::mutex m_warningMutex;  ///< Protects m_warningMessages
+    wxGauge*                                            m_backgroundProgressBar;
+    wxButton*                                           m_backgroundStopButton;
+    wxStaticText*                                       m_backgroundTxt;
+    BITMAP_BUTTON*                                      m_notificationsButton;
+    BITMAP_BUTTON*                                      m_warningButton;
+    STATUSBAR_WARNING_LIST*                             m_warningList;  ///< Overlay panel listing the warning messages
+    mutable std::mutex                                  m_warningMutex; ///< Protects m_warningMessages
     std::unordered_map<wxString, std::vector<KI_ERROR>> m_warningMessages;
-    int            m_normalFieldsCount;
-    STYLE_FLAGS    m_styleFlags;
-    wxString       m_savedStatusText;       ///< Saved text from adjacent field during background jobs
-    wxString       m_backgroundRawText;     ///< Unellipsized background status text
+    int                                                 m_normalFieldsCount;
+    STYLE_FLAGS                                         m_styleFlags;
+    wxString         m_savedStatusText;   ///< Saved text from adjacent field during background jobs
+    wxString         m_backgroundRawText; ///< Unellipsized background status text
     std::vector<int> m_fieldWidths;
 };
 

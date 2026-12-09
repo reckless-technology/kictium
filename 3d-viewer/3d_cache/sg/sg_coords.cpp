@@ -28,7 +28,8 @@
 #include "3d_cache/sg/sg_faceset.h"
 
 
-SGCOORDS::SGCOORDS( SGNODE* aParent ) : SGNODE( aParent )
+SGCOORDS::SGCOORDS( SGNODE* aParent ) :
+        SGNODE( aParent )
 {
     m_SGtype = S3D::SGTYPE_COORDS;
 
@@ -36,9 +37,8 @@ SGCOORDS::SGCOORDS( SGNODE* aParent ) : SGNODE( aParent )
     {
         m_Parent = nullptr;
 
-        wxLogTrace( MASK_3D_SG,
-                    wxT( "%s:%s:%d * [BUG] inappropriate parent to SGCOORDS (type %s)" ),
-                    __FILE__, __FUNCTION__, __LINE__, aParent->GetNodeType() );
+        wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [BUG] inappropriate parent to SGCOORDS (type %s)" ), __FILE__,
+                    __FUNCTION__, __LINE__, aParent->GetNodeType() );
     }
     else if( nullptr != aParent && S3D::SGTYPE_FACESET == aParent->GetNodeType() )
     {
@@ -83,7 +83,7 @@ bool SGCOORDS::SetParent( SGNODE* aParent, bool notify )
 }
 
 
-SGNODE* SGCOORDS::FindNode(const char *aNodeName, const SGNODE *aCaller [[maybe_unused]]) noexcept
+SGNODE* SGCOORDS::FindNode( const char* aNodeName, const SGNODE* aCaller [[maybe_unused]] ) noexcept
 {
     if( nullptr == aNodeName || 0 == aNodeName[0] )
         return nullptr;
@@ -196,9 +196,9 @@ bool SGCOORDS::WriteVRML( std::ostream& aFile, bool aReuseFlag )
     }
 
     std::string tmp;
-    size_t n = coords.size();
-    bool nline = false;
-    SGPOINT pt;
+    size_t      n = coords.size();
+    bool        nline = false;
+    SGPOINT     pt;
 
     for( size_t i = 0; i < n; )
     {
@@ -208,7 +208,7 @@ bool SGCOORDS::WriteVRML( std::ostream& aFile, bool aReuseFlag )
         pt.y /= 2.54;
         pt.z /= 2.54;
         S3D::FormatPoint( tmp, pt );
-        aFile << tmp ;
+        aFile << tmp;
         ++i;
 
         if( i < n )
@@ -224,7 +224,6 @@ bool SGCOORDS::WriteVRML( std::ostream& aFile, bool aReuseFlag )
             {
                 nline = true;
             }
-
         }
     }
 
@@ -258,15 +257,14 @@ bool SGCOORDS::WriteCache( std::ostream& aFile, SGNODE* parentNode )
 
     if( !aFile.good() )
     {
-        wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [INFO] bad stream" ),
-                    __FILE__, __FUNCTION__, __LINE__ );
+        wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [INFO] bad stream" ), __FILE__, __FUNCTION__, __LINE__ );
 
         return false;
     }
 
     aFile << "[" << GetName() << "]";
     size_t npts = coords.size();
-    aFile.write( (char*)&npts, sizeof(size_t) );
+    aFile.write( (char*) &npts, sizeof( size_t ) );
 
     for( size_t i = 0; i < npts; ++i )
         S3D::WritePoint( aFile, coords[i] );
@@ -312,19 +310,19 @@ bool SGCOORDS::CalcNormals( SGFACESET* callingNode, SGNODE** aPtr )
 
     // the parent and all references must have indices; collect all
     // indices into one std::vector<>
-    std::vector< int > ilist;
-    SGNORMALS* np = nullptr;
+    std::vector<int> ilist;
+    SGNORMALS*       np = nullptr;
 
     if( callingNode == m_Parent )
     {
-        ((SGFACESET*)m_Parent)->GatherCoordIndices( ilist );
+        ( (SGFACESET*) m_Parent )->GatherCoordIndices( ilist );
 
-        std::list< SGNODE* >::iterator sB = m_BackPointers.begin();
-        std::list< SGNODE* >::iterator eB = m_BackPointers.end();
+        std::list<SGNODE*>::iterator sB = m_BackPointers.begin();
+        std::list<SGNODE*>::iterator eB = m_BackPointers.end();
 
         while( sB != eB )
         {
-            SGFACESET* fp = (SGFACESET*)(*sB);
+            SGFACESET* fp = (SGFACESET*) ( *sB );
             fp->GatherCoordIndices( ilist );
             ++sB;
         }
@@ -333,7 +331,6 @@ bool SGCOORDS::CalcNormals( SGFACESET* callingNode, SGNODE** aPtr )
 
         if( !np )
             np = new SGNORMALS( m_Parent );
-
     }
     else
     {
@@ -342,10 +339,9 @@ bool SGCOORDS::CalcNormals( SGFACESET* callingNode, SGNODE** aPtr )
 
         if( !np )
             np = new SGNORMALS( callingNode );
-
     }
 
-    if( S3D::CalcTriangleNormals( coords, ilist, np->norms )  )
+    if( S3D::CalcTriangleNormals( coords, ilist, np->norms ) )
     {
         if( aPtr )
             *aPtr = np;

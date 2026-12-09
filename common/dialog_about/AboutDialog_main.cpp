@@ -556,17 +556,9 @@ static const DEVELOPER s_developers[] = {
 
 
 static const wxChar* const s_docWriters[] = {
-    wxT( "Scott Candey" ),
-    wxS( "Jean-Pierre Charras" ),
-    wxS( "Marco Ciampa" ),
-    wxS( "Jon Evans" ),
-    wxS( "Dick Hollenbeck" ),
-    wxS( "James Jackson" ),
-    wxS( "Graham Keeth" ),
-    wxS( "Igor Plyatov" ),
-    wxS( "Wayne Stambaugh" ),
-    wxS( "Fabrizio Tappero" ),
-    wxS( "taotieren" ),
+    wxT( "Scott Candey" ),    wxS( "Jean-Pierre Charras" ), wxS( "Marco Ciampa" ), wxS( "Jon Evans" ),
+    wxS( "Dick Hollenbeck" ), wxS( "James Jackson" ),       wxS( "Graham Keeth" ), wxS( "Igor Plyatov" ),
+    wxS( "Wayne Stambaugh" ), wxS( "Fabrizio Tappero" ),    wxS( "taotieren" ),
 };
 
 
@@ -773,7 +765,7 @@ static const TRANSLATOR s_translators[] = {
     { wxT( "Hanna Breisand" ), wxS( "Swedish (SV)" ) },
     { wxT( "Stefan Bjornelund the Gnome" ), wxS( "Swedish (SV)" ) },
     { wxT( "Johan Heikkilä" ), wxS( "Swedish (SV)" ) },
-    { wxT( "Axel Henriksson"  ), wxS( "Swedish (SV)" ) },
+    { wxT( "Axel Henriksson" ), wxS( "Swedish (SV)" ) },
     { wxT( "Richard Jonsson" ), wxS( "Swedish (SV)" ) },
     { wxT( "Henrik Kauhanen" ), wxS( "Swedish (SV)" ) },
     { wxT( "Joakim Lundborg" ), wxS( "Swedish (SV)" ) },
@@ -916,7 +908,7 @@ static const TRANSLATOR s_translators[] = {
 
 static const LIBRARIAN s_librarians[] = {
     // Lead librarians
-    { wxT( "Carsten Presser"), LIBRARIAN_TEAM },
+    { wxT( "Carsten Presser" ), LIBRARIAN_TEAM },
     // Librarian trainining/recruiting
     { wxT( "Kliment Yanev" ), LIBRARIAN_TEAM },
 
@@ -998,12 +990,8 @@ static const wxChar* const s_artists[] = {
 
 
 static const wxChar* const s_packagers[] = {
-    wxS( "Steven Falco" ),
-    wxS( "Johannes Maibaum" ),
-    wxS( "Jean-Samuel Reynaud" ),
-    wxS( "Bernhard Stegmaier" ),
-    wxS( "Adam Wolf" ),
-    wxT( "Nick Østergaard" ),
+    wxS( "Steven Falco" ),       wxS( "Johannes Maibaum" ), wxS( "Jean-Samuel Reynaud" ),
+    wxS( "Bernhard Stegmaier" ), wxS( "Adam Wolf" ),        wxT( "Nick Østergaard" ),
 };
 
 
@@ -1046,16 +1034,14 @@ static void buildKicadAboutBanner( EDA_BASE_FRAME* aParent, ABOUT_APP_INFO& aInf
 
     // Just in case someone builds KiCad with the platform native of Boost instead of
     // the version included with the KiCad source.
-    libVersion << wxT( "and Boost " ) << ( BOOST_VERSION / 100000 ) << wxT( "." )
-               << ( BOOST_VERSION / 100 % 1000 ) << wxT( "." ) << ( BOOST_VERSION % 100 )
-               << wxT( "\n" );
+    libVersion << wxT( "and Boost " ) << ( BOOST_VERSION / 100000 ) << wxT( "." ) << ( BOOST_VERSION / 100 % 1000 )
+               << wxT( "." ) << ( BOOST_VERSION % 100 ) << wxT( "\n" );
 
     // Operating System Information
 
     wxPlatformInfo platformInfo;
 
-    libVersion << wxT( "Platform: " ) << wxGetOsDescription() << wxT( ", " )
-               << GetPlatformGetBitnessName();
+    libVersion << wxT( "Platform: " ) << wxGetOsDescription() << wxT( ", " ) << GetPlatformGetBitnessName();
 
     aInfo.SetLibVersion( libVersion );
 
@@ -1064,9 +1050,7 @@ static void buildKicadAboutBanner( EDA_BASE_FRAME* aParent, ABOUT_APP_INFO& aInf
 
     /* short description */
     description << wxT( "<p>" );
-    description << wxT( "<b><u>" )
-                << _( "Description" )
-                << wxT( "</u></b>" ); // bold & underlined font for caption
+    description << wxT( "<b><u>" ) << _( "Description" ) << wxT( "</u></b>" ); // bold & underlined font for caption
 
     description << wxT( "<p>" )
                 << _PRODUCT( "The {product} EDA Suite is a set of open source applications for the "
@@ -1091,31 +1075,22 @@ static void buildKicadAboutBanner( EDA_BASE_FRAME* aParent, ABOUT_APP_INFO& aInf
     description << wxT( "</p>" );
 
     /* websites */
-    description << wxT( "<p><b><u>" )
-                << _( "KiCad on the web" )
+    description << wxT( "<p><b><u>" ) << _( "KiCad on the web" )
                 << wxT( "</u></b>" ); // bold & underlined font for caption
 
     // bullet-ed list with some http links
     description << wxT( "<ul>" );
-    description << wxT( "<li>" )
-                << _( "The official KiCad website - " )
-                << HtmlHyperlink( wxS( "http://www.kicad.org" ) )
-                << wxT( "</li>" );
-    description << wxT( "<li>" )
-                << _( "Developer website - " )
-                << HtmlHyperlink( wxS( "https://go.kicad.org/dev" ) )
+    description << wxT( "<li>" ) << _( "The official KiCad website - " )
+                << HtmlHyperlink( wxS( "http://www.kicad.org" ) ) << wxT( "</li>" );
+    description << wxT( "<li>" ) << _( "Developer website - " ) << HtmlHyperlink( wxS( "https://go.kicad.org/dev" ) )
                 << wxT( "</li>" );
 
-    description << wxT( "<li>" )
-                << _("Official KiCad library repositories - " )
-                << HtmlHyperlink( wxS( "https://go.kicad.org/libraries" ) )
-                << wxT( "</li>" );
+    description << wxT( "<li>" ) << _( "Official KiCad library repositories - " )
+                << HtmlHyperlink( wxS( "https://go.kicad.org/libraries" ) ) << wxT( "</li>" );
 
     description << wxT( "</ul></p>" );
 
-    description << wxT( "<p><b><u>" )
-                << _( "Bug tracker" )
-                << wxT( "</u></b>" ); // bold & underlined font caption
+    description << wxT( "<p><b><u>" ) << _( "Bug tracker" ) << wxT( "</u></b>" ); // bold & underlined font caption
 
     // bullet-ed list with some http links
     description << wxT( "<ul>" );
@@ -1123,14 +1098,11 @@ static void buildKicadAboutBanner( EDA_BASE_FRAME* aParent, ABOUT_APP_INFO& aInf
                 << wxT( "</li>" );
     description << wxT( "</ul></p>" );
 
-    description << wxT( "<p><b><u>" )
-                << _( "KiCad users group and community" )
+    description << wxT( "<p><b><u>" ) << _( "KiCad users group and community" )
                 << wxT( "</u></b>" ); // bold & underlined font caption
 
     description << wxT( "<ul>" );
-    description << wxT( "<li>" )
-                << _( "KiCad forum - " )
-                << HtmlHyperlink( wxS( "https://go.kicad.org/forum" ) )
+    description << wxT( "<li>" ) << _( "KiCad forum - " ) << HtmlHyperlink( wxS( "https://go.kicad.org/forum" ) )
                 << wxT( "</li>" );
 
     description << wxT( "</ul></p>" );
@@ -1162,8 +1134,7 @@ static void buildKicadAboutBanner( EDA_BASE_FRAME* aParent, ABOUT_APP_INFO& aInf
      */
 
     // The core developers
-    const wxString devCategories[DEV_CATEGORY_COUNT] = { _( "Lead Development Team" ),
-                                                         _( "Lead Development Alumni" ),
+    const wxString devCategories[DEV_CATEGORY_COUNT] = { _( "Lead Development Team" ), _( "Lead Development Alumni" ),
                                                          _( "Additional Contributions By" ) };
 
     for( const DEVELOPER& dev : s_developers )
@@ -1180,15 +1151,12 @@ static void buildKicadAboutBanner( EDA_BASE_FRAME* aParent, ABOUT_APP_INFO& aInf
         aInfo.AddTranslator( new CONTRIBUTOR( translator.m_Name, translator.m_Language ) );
 
     // Program credits for library team
-    const wxString librarianCategories[LIBRARIAN_CATEGORY_COUNT] = { _( "Librarian Team" ),
-                                                                     _( "3D models" ),
-                                                                     _( "Symbols" ),
-                                                                     _( "Footprints" ) };
+    const wxString librarianCategories[LIBRARIAN_CATEGORY_COUNT] = { _( "Librarian Team" ), _( "3D models" ),
+                                                                     _( "Symbols" ), _( "Footprints" ) };
 
     for( const LIBRARIAN& librarian : s_librarians )
     {
-        aInfo.AddLibrarian( new CONTRIBUTOR( librarian.m_Name,
-                                             librarianCategories[librarian.m_Category],
+        aInfo.AddLibrarian( new CONTRIBUTOR( librarian.m_Name, librarianCategories[librarian.m_Category],
                                              librarian.m_Url ? librarian.m_Url : wxT( "" ) ) );
     }
 
@@ -1236,7 +1204,7 @@ static wxString HtmlHyperlink( const wxString& aUrl, const wxString& aDescriptio
     if( aDescription.IsEmpty() )
         hyperlink << wxS( "<a href='" ) << aUrl << wxS( "'>" ) << aUrl << wxS( "</a>" );
     else
-        hyperlink << wxS( "<a href='" )<< aUrl << wxS( "'>" ) << aDescription << wxS( "</a>" );
+        hyperlink << wxS( "<a href='" ) << aUrl << wxS( "'>" ) << aDescription << wxS( "</a>" );
 
     return hyperlink;
 }
@@ -1253,7 +1221,7 @@ static wxString HtmlNewline( const unsigned int aCount )
 {
     wxString newlineTags = wxEmptyString;
 
-    for( size_t i = 0; i<aCount; ++i )
+    for( size_t i = 0; i < aCount; ++i )
         newlineTags << wxS( "<br>" );
 
     return newlineTags;

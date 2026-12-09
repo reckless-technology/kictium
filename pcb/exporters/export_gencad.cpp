@@ -76,4 +76,3 @@ int BOARD_EDITOR_CONTROL::ExportGenCAD( const TOOL_EVENT& aEvent [[maybe_unused]
 
     return 0;
 }
-

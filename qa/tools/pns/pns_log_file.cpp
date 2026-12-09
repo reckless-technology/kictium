@@ -67,7 +67,7 @@ std::vector<BOARD_CONNECTED_ITEM*> PNS_LOG_FILE::ItemsById( const PNS::LOGGER::E
 BOARD_CONNECTED_ITEM* PNS_LOG_FILE::ItemById( const PNS::LOGGER::EVENT_ENTRY& evt )
 {
     auto parents = ItemsById( evt );
-    if ( parents.size() > 0 )
+    if( parents.size() > 0 )
         return parents[0];
 
     return nullptr;
@@ -83,7 +83,7 @@ static const wxString readLine( FILE* f )
 
 
 PNS_LOG_FILE::PNS_LOG_FILE() :
-    m_mode( PNS::ROUTER_MODE::PNS_MODE_ROUTE_SINGLE )
+        m_mode( PNS::ROUTER_MODE::PNS_MODE_ROUTE_SINGLE )
 {
     m_routerSettings.reset( new PNS::ROUTING_SETTINGS( nullptr, "" ) );
 }
@@ -93,31 +93,31 @@ std::shared_ptr<SHAPE> PNS_LOG_FILE::parseShape( const nlohmann::json& aJSON )
 {
     const wxString type = static_cast<wxString>( aJSON.at( "type" ).get<wxString>() );
 
-    if( type == wxT("segment") )
+    if( type == wxT( "segment" ) )
     {
         std::shared_ptr<SHAPE_SEGMENT> sh( new SHAPE_SEGMENT );
         sh->SetSeg( SEG( aJSON.at( "start" ).get<VECTOR2I>(), aJSON.at( "end" ).get<VECTOR2I>() ) );
         sh->SetWidth( aJSON.at( "width" ).get<int>() );
         return sh;
     }
-    else if( type == wxT("circle") )
+    else if( type == wxT( "circle" ) )
     {
         std::shared_ptr<SHAPE_CIRCLE> sh( new SHAPE_CIRCLE );
         sh->SetCenter( aJSON.at( "center" ).get<VECTOR2I>() );
         sh->SetRadius( aJSON.at( "radius" ).get<int>() );
         return sh;
     }
-    else if( type == wxT("arc") )
+    else if( type == wxT( "arc" ) )
     {
         VECTOR2I start = aJSON.at( "start" ).get<VECTOR2I>();
         VECTOR2I mid = aJSON.at( "mid" ).get<VECTOR2I>();
         VECTOR2I end = aJSON.at( "end" ).get<VECTOR2I>();
-        int width = aJSON.at( "width" ).get<int>();
+        int      width = aJSON.at( "width" ).get<int>();
 
         std::shared_ptr<SHAPE_ARC> sh( new SHAPE_ARC( start, mid, end, width ) );
         return sh;
     }
-    else if( type == wxT("line_chain") )
+    else if( type == wxT( "line_chain" ) )
     {
         std::shared_ptr<SHAPE_LINE_CHAIN> sh( new SHAPE_LINE_CHAIN );
         for( const nlohmann::json& p : aJSON.at( "points" ) )
@@ -132,25 +132,25 @@ std::shared_ptr<SHAPE> PNS_LOG_FILE::parseShape( const nlohmann::json& aJSON )
 
 std::shared_ptr<SHAPE> PNS_LOG_FILE::parseLegacyShape( SHAPE_TYPE, wxStringTokenizer& aTokens )
 {
-    SHAPE_TYPE type = static_cast<SHAPE_TYPE> ( wxAtoi( aTokens.GetNextToken() ) );
+    SHAPE_TYPE type = static_cast<SHAPE_TYPE>( wxAtoi( aTokens.GetNextToken() ) );
 
     if( type == SHAPE_TYPE::SH_SEGMENT )
     {
         std::shared_ptr<SHAPE_SEGMENT> sh( new SHAPE_SEGMENT );
-        VECTOR2I a, b;
+        VECTOR2I                       a, b;
         a.x = wxAtoi( aTokens.GetNextToken() );
         a.y = wxAtoi( aTokens.GetNextToken() );
         b.x = wxAtoi( aTokens.GetNextToken() );
         b.y = wxAtoi( aTokens.GetNextToken() );
         int width = wxAtoi( aTokens.GetNextToken() );
-        sh->SetSeg( SEG( a, b ));
+        sh->SetSeg( SEG( a, b ) );
         sh->SetWidth( width );
         return sh;
     }
     else if( type == SHAPE_TYPE::SH_CIRCLE )
     {
-        std::shared_ptr<SHAPE_CIRCLE> sh(  new SHAPE_CIRCLE );
-        VECTOR2I a;
+        std::shared_ptr<SHAPE_CIRCLE> sh( new SHAPE_CIRCLE );
+        VECTOR2I                      a;
         a.x = wxAtoi( aTokens.GetNextToken() );
         a.y = wxAtoi( aTokens.GetNextToken() );
         int radius = wxAtoi( aTokens.GetNextToken() );
@@ -162,8 +162,7 @@ std::shared_ptr<SHAPE> PNS_LOG_FILE::parseLegacyShape( SHAPE_TYPE, wxStringToken
     return nullptr;
 }
 
-bool PNS_LOG_FILE::parseLegacyCommonPnsProps( PNS::ITEM* aItem, const wxString& cmd,
-                                        wxStringTokenizer& aTokens )
+bool PNS_LOG_FILE::parseLegacyCommonPnsProps( PNS::ITEM* aItem, const wxString& cmd, wxStringTokenizer& aTokens )
 {
     if( cmd == wxS( "net" ) )
     {
@@ -208,7 +207,6 @@ std::unique_ptr<PNS::SEGMENT> PNS_LOG_FILE::parseLegacyPnsSegmentFromString( wxS
                     return nullptr;
 
                 seg->SetShape( *static_cast<SHAPE_SEGMENT*>( sh.get() ) );
-
             }
         }
     }
@@ -250,57 +248,57 @@ std::unique_ptr<PNS::VIA> PNS_LOG_FILE::parseLegacyPnsViaFromString( wxStringTok
 
 std::unique_ptr<PNS::ITEM> PNS_LOG_FILE::parseItem( const nlohmann::json& aJSON )
 {
-    wxString kind = aJSON.at("kind").get<wxString>();
+    wxString kind = aJSON.at( "kind" ).get<wxString>();
 
-    if( kind == wxT("segment") )
+    if( kind == wxT( "segment" ) )
     {
-        auto parsedShape = parseShape( aJSON.at("shape") );
+        auto parsedShape = parseShape( aJSON.at( "shape" ) );
 
         if( !parsedShape )
             return nullptr;
 
-        auto shape = static_cast<const SHAPE_SEGMENT*>( parsedShape.get() );
+        auto                          shape = static_cast<const SHAPE_SEGMENT*>( parsedShape.get() );
         std::unique_ptr<PNS::SEGMENT> seg( new PNS::SEGMENT( *shape, nullptr ) );
         parseCommonPnsProps( aJSON, seg.get() );
         return std::move( seg );
     }
-    else if ( kind == wxT( "arc" ) )
+    else if( kind == wxT( "arc" ) )
     {
-        auto parsedShape = parseShape( aJSON.at("shape") );
+        auto parsedShape = parseShape( aJSON.at( "shape" ) );
 
         if( !parsedShape )
             return nullptr;
 
-        auto shape = static_cast<const SHAPE_ARC*>( parsedShape.get() );
+        auto                      shape = static_cast<const SHAPE_ARC*>( parsedShape.get() );
         std::unique_ptr<PNS::ARC> arc( new PNS::ARC( *shape, nullptr ) );
         parseCommonPnsProps( aJSON, arc.get() );
         return std::move( arc );
     }
-    else if ( kind == wxT( "via" ) )
+    else if( kind == wxT( "via" ) )
     {
-        auto parsedShape = parseShape( aJSON.at("shape") );
+        auto parsedShape = parseShape( aJSON.at( "shape" ) );
 
         if( !parsedShape )
             return nullptr;
 
-        auto shape = static_cast<const SHAPE_CIRCLE*>( parsedShape.get() );
+        auto                      shape = static_cast<const SHAPE_CIRCLE*>( parsedShape.get() );
         std::unique_ptr<PNS::VIA> via( new PNS::VIA() );
         parseCommonPnsProps( aJSON, via.get() );
         via->SetPos( shape->Centre() );
         via->SetDiameter( via->Layers().Start(), shape->GetRadius() * 2 );
-        via->SetDrill( aJSON.at("drill").get<int>() );
-        return std::move(via);
+        via->SetDrill( aJSON.at( "drill" ).get<int>() );
+        return std::move( via );
     }
-    else if ( kind == wxT( "hole" ) )
+    else if( kind == wxT( "hole" ) )
     {
-        auto parsedShape = parseShape( aJSON.at("shape") );
+        auto parsedShape = parseShape( aJSON.at( "shape" ) );
 
         if( !parsedShape )
             return nullptr;
 
         if( parsedShape->Type() == SH_CIRCLE )
         {
-            auto shape = static_cast<const SHAPE_CIRCLE*>( parsedShape.get() );
+            auto                       shape = static_cast<const SHAPE_CIRCLE*>( parsedShape.get() );
             std::unique_ptr<PNS::HOLE> hole( new PNS::HOLE( parsedShape->Clone() ) );
             parseCommonPnsProps( aJSON, hole.get() );
             hole->SetCenter( shape->GetCenter() );
@@ -308,17 +306,17 @@ std::unique_ptr<PNS::ITEM> PNS_LOG_FILE::parseItem( const nlohmann::json& aJSON 
             return std::move( hole );
         }
     }
-    else if( kind == wxT("line") )
+    else if( kind == wxT( "line" ) )
     {
-        auto parsedShape = parseShape( aJSON.at("shape") );
+        auto parsedShape = parseShape( aJSON.at( "shape" ) );
 
         if( !parsedShape )
             return nullptr;
 
-        auto shape = static_cast<const SHAPE_LINE_CHAIN*>( parsedShape.get() );
+        auto                       shape = static_cast<const SHAPE_LINE_CHAIN*>( parsedShape.get() );
         std::unique_ptr<PNS::LINE> line( new PNS::LINE() );
         line->SetShape( *shape );
-        line->SetWidth( aJSON.at("width").get<int>() );
+        line->SetWidth( aJSON.at( "width" ).get<int>() );
 
         parseCommonPnsProps( aJSON, line.get() );
 
@@ -340,7 +338,7 @@ std::unique_ptr<PNS::ITEM> PNS_LOG_FILE::parseLegacyItemFromString( wxStringToke
     return nullptr;
 }
 
-bool comparePnsItems( const PNS::ITEM* a , const PNS::ITEM* b )
+bool comparePnsItems( const PNS::ITEM* a, const PNS::ITEM* b )
 {
     if( !a || !b )
         return false;
@@ -356,8 +354,8 @@ bool comparePnsItems( const PNS::ITEM* a , const PNS::ITEM* b )
 
     if( a->Kind() == PNS::ITEM::VIA_T )
     {
-        const PNS::VIA* va = static_cast<const PNS::VIA*>(a);
-        const PNS::VIA* vb = static_cast<const PNS::VIA*>(b);
+        const PNS::VIA* va = static_cast<const PNS::VIA*>( a );
+        const PNS::VIA* vb = static_cast<const PNS::VIA*>( b );
 
         // TODO(JE) padstacks
         if( va->Diameter( PNS::VIA::ALL_LAYERS ) != vb->Diameter( PNS::VIA::ALL_LAYERS ) )
@@ -368,12 +366,11 @@ bool comparePnsItems( const PNS::ITEM* a , const PNS::ITEM* b )
 
         if( va->Pos() != vb->Pos() )
             return false;
-
     }
-    else if ( a->Kind() == PNS::ITEM::SEGMENT_T )
+    else if( a->Kind() == PNS::ITEM::SEGMENT_T )
     {
-        const PNS::SEGMENT* sa = static_cast<const PNS::SEGMENT*>(a);
-        const PNS::SEGMENT* sb = static_cast<const PNS::SEGMENT*>(b);
+        const PNS::SEGMENT* sa = static_cast<const PNS::SEGMENT*>( a );
+        const PNS::SEGMENT* sb = static_cast<const PNS::SEGMENT*>( b );
 
         if( sa->Seg() != sb->Seg() )
             return false;
@@ -416,7 +413,7 @@ const std::set<PNS::ITEM*> deduplicate( const std::vector<PNS::ITEM*>& items )
 
         for( PNS::ITEM* ritem : rv )
         {
-            if( comparePnsItems( ritem, item) )
+            if( comparePnsItems( ritem, item ) )
             {
                 isDuplicate = true;
                 break;
@@ -472,17 +469,17 @@ bool PNS_LOG_FILE::COMMIT_STATE::Compare( const PNS_LOG_FILE::COMMIT_STATE& aOth
 
         for( size_t headIdx = 0; headIdx < m_heads.size(); headIdx++ )
         {
-            const SHAPE_LINE_CHAIN& headRef = static_cast<const PNS::LINE*> ( m_heads[ headIdx ] )->CLine();
-            const SHAPE_LINE_CHAIN& headChk = static_cast<const PNS::LINE*> ( aOther.m_heads[ headIdx ] )->CLine();
-            if ( ! headRef.CompareGeometry( headChk ) )
-                return false;        
+            const SHAPE_LINE_CHAIN& headRef = static_cast<const PNS::LINE*>( m_heads[headIdx] )->CLine();
+            const SHAPE_LINE_CHAIN& headChk = static_cast<const PNS::LINE*>( aOther.m_heads[headIdx] )->CLine();
+            if( !headRef.CompareGeometry( headChk ) )
+                return false;
         }
     }
 
     if( chkAddedItems.empty() && check.m_removedIds.empty() )
         return true;
     else
-        return false;   // Set breakpoint here to trap failing tests
+        return false; // Set breakpoint here to trap failing tests
 }
 
 
@@ -497,7 +494,7 @@ bool PNS_LOG_FILE::SaveLog( const wxFileName& logFileName, REPORTER* aRpt )
     logData.m_TestCaseType = m_testCaseType;
     logData.m_Events = m_events;
     logData.m_Mode = m_mode;
-    
+
     wxString logString = PNS::LOGGER::FormatLogFileAsJSON( logData );
 
     wxFFileOutputStream fp( logFileName.GetFullPath(), wxT( "wt" ) );
@@ -506,7 +503,8 @@ bool PNS_LOG_FILE::SaveLog( const wxFileName& logFileName, REPORTER* aRpt )
     {
         if( aRpt )
         {
-            aRpt->Report( wxString::Format( wxT("Failed to write log file: %s"), logFileName.GetFullPath() ), RPT_SEVERITY_ERROR );
+            aRpt->Report( wxString::Format( wxT( "Failed to write log file: %s" ), logFileName.GetFullPath() ),
+                          RPT_SEVERITY_ERROR );
         }
         return false;
     }
@@ -545,19 +543,16 @@ bool PNS_LOG_FILE::Load( const wxFileName& logFileName, REPORTER* aRpt, const wx
     wxFileName fname_settings( logFileName );
     fname_settings.SetExt( wxT( "settings" ) );
 
-    aRpt->Report( wxString::Format( wxT( "Loading router settings from '%s'" ),
-                                    fname_settings.GetFullPath() ) );
+    aRpt->Report( wxString::Format( wxT( "Loading router settings from '%s'" ), fname_settings.GetFullPath() ) );
 
     bool ok = m_routerSettings->LoadFromRawFile( fname_settings.GetFullPath() );
 
     if( !ok )
     {
-        aRpt->Report( wxT( "Failed to load routing settings. Using defaults." ),
-                      RPT_SEVERITY_WARNING );
+        aRpt->Report( wxT( "Failed to load routing settings. Using defaults." ), RPT_SEVERITY_WARNING );
     }
 
-    aRpt->Report( wxString::Format( wxT( "Loading project settings from '%s'" ),
-                                    fname_settings.GetFullPath() ) );
+    aRpt->Report( wxString::Format( wxT( "Loading project settings from '%s'" ), fname_settings.GetFullPath() ) );
 
     m_settingsMgr.reset( new SETTINGS_MANAGER );
     m_settingsMgr->LoadProject( fname_project.GetFullPath() );
@@ -567,8 +562,7 @@ bool PNS_LOG_FILE::Load( const wxFileName& logFileName, REPORTER* aRpt, const wx
     try
     {
         PCB_IO_KICAD_SEXPR io;
-        aRpt->Report( wxString::Format( wxT("Loading board snapshot from '%s'"),
-                                        fname_dump.GetFullPath() ) );
+        aRpt->Report( wxString::Format( wxT( "Loading board snapshot from '%s'" ), fname_dump.GetFullPath() ) );
 
         m_board = io.LoadBoard( fname_dump.GetFullPath() );
         m_board->SetProject( project );
@@ -597,9 +591,7 @@ bool PNS_LOG_FILE::Load( const wxFileName& logFileName, REPORTER* aRpt, const wx
     }
     catch( const PARSE_ERROR& parse_error )
     {
-        aRpt->Report( wxString::Format( "parse error : %s (%s)\n",
-                                        parse_error.Problem(),
-                                        parse_error.What() ),
+        aRpt->Report( wxString::Format( "parse error : %s (%s)\n", parse_error.Problem(), parse_error.What() ),
                       RPT_SEVERITY_ERROR );
 
         return false;
@@ -609,7 +601,7 @@ bool PNS_LOG_FILE::Load( const wxFileName& logFileName, REPORTER* aRpt, const wx
     ok = loadJsonLog( logFileName.GetFullPath(), aRpt, false );
     if( !ok && logFileName.FileExists() )
     {
-        aRpt->Report("Falling back to legacy log format...\n", RPT_SEVERITY_WARNING);
+        aRpt->Report( "Falling back to legacy log format...\n", RPT_SEVERITY_WARNING );
         ok = loadLegacyLog( logFileName.GetFullPath(), aRpt );
     }
 
@@ -623,7 +615,7 @@ bool PNS_LOG_FILE::loadJsonLog( const wxString& aFilename, REPORTER* aRpt, bool 
     wxStdInputStream   fstream( fp );
 
 
-    if ( aRpt )
+    if( aRpt )
     {
         aRpt->Report( wxString::Format( "Loading log from: %s", aFilename ) );
     }
@@ -631,7 +623,7 @@ bool PNS_LOG_FILE::loadJsonLog( const wxString& aFilename, REPORTER* aRpt, bool 
     if( !fp.IsOk() )
     {
         if( aRpt )
-            aRpt->Report( wxT("Failed to load."), RPT_SEVERITY_ERROR );
+            aRpt->Report( wxT( "Failed to load." ), RPT_SEVERITY_ERROR );
 
         return false;
     }
@@ -642,17 +634,17 @@ bool PNS_LOG_FILE::loadJsonLog( const wxString& aFilename, REPORTER* aRpt, bool 
                                                         /* allow_exceptions = */ true,
                                                         /* ignore_comments  = */ true );
 
-        if( logJson.contains("board_hash") )
+        if( logJson.contains( "board_hash" ) )
         {
-            m_boardHash = logJson.at("board_hash").get<wxString>();
+            m_boardHash = logJson.at( "board_hash" ).get<wxString>();
         }
 
-        if( logJson.contains("test_case_type") )
+        if( logJson.contains( "test_case_type" ) )
         {
-            m_testCaseType = static_cast<PNS::LOGGER::TEST_CASE_TYPE>( logJson.at("test_case_type").get<int>() );
+            m_testCaseType = static_cast<PNS::LOGGER::TEST_CASE_TYPE>( logJson.at( "test_case_type" ).get<int>() );
         }
 
-        if ( aHashOnly )
+        if( aHashOnly )
             return true;
 
         m_mode = static_cast<PNS::ROUTER_MODE>( logJson.at( "mode" ).get<int>() );
@@ -687,8 +679,6 @@ bool PNS_LOG_FILE::loadJsonLog( const wxString& aFilename, REPORTER* aRpt, bool 
                                             m_commitState.m_addedItems.size(), m_commitState.m_removedIds.size() ),
                           RPT_SEVERITY_INFO );
         }
-            
-
     }
     catch( const std::exception& exc )
     {
@@ -762,4 +752,3 @@ const std::optional<wxString> PNS_LOG_FILE::GetLogBoardHash( const wxString& log
     loadJsonLog( logFileName, nullptr, true );
     return m_boardHash;
 }
-

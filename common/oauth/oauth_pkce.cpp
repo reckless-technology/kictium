@@ -28,14 +28,13 @@
 
 namespace
 {
-const char TOKEN_CHARS[] =
-        "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~";
+const char TOKEN_CHARS[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~";
 
 
 wxString randomToken( size_t aLength )
 {
-    static std::random_device rd;
-    static std::mt19937_64 gen( rd() );
+    static std::random_device             rd;
+    static std::mt19937_64                gen( rd() );
     std::uniform_int_distribution<size_t> dist( 0, sizeof( TOKEN_CHARS ) - 2 );
 
     wxString token;
@@ -74,7 +73,7 @@ wxString OAUTH_PKCE::GenerateState()
 
 wxString OAUTH_PKCE::CreateCodeChallenge( const wxString& aVerifier )
 {
-    const std::string verifier = aVerifier.ToStdString();
+    const std::string          verifier = aVerifier.ToStdString();
     std::vector<unsigned char> digest( picosha2::k_digest_size );
 
     picosha2::hash256( verifier.begin(), verifier.end(), digest.begin(), digest.end() );

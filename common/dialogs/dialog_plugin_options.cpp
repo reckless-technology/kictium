@@ -29,16 +29,14 @@
 #include <string_utils.h>
 
 
-#define INITIAL_HELP    \
-    _(  "Select an <b>Option Choice</b> in the listbox above, and then click the " \
-        "<b>Append Selected Option</b> button." )
+#define INITIAL_HELP                                                                                                   \
+    _( "Select an <b>Option Choice</b> in the listbox above, and then click the "                                      \
+       "<b>Append Selected Option</b> button." )
 
 
-DIALOG_PLUGIN_OPTIONS::DIALOG_PLUGIN_OPTIONS( wxWindow* aParent,
-                                              const wxString& aNickname,
+DIALOG_PLUGIN_OPTIONS::DIALOG_PLUGIN_OPTIONS( wxWindow* aParent, const wxString& aNickname,
                                               const std::map<std::string, UTF8>& aPluginOptions,
-                                              const wxString& aFormattedOptions,
-                                              wxString* aResult ) :
+                                              const wxString& aFormattedOptions, wxString* aResult ) :
         DIALOG_PLUGIN_OPTIONS_BASE( aParent ),
         m_callers_options( aFormattedOptions ),
         m_result( aResult ),
@@ -123,9 +121,9 @@ bool DIALOG_PLUGIN_OPTIONS::TransferDataFromWindow()
         return false;
 
     std::map<std::string, UTF8> props;
-    const int   rowCount = m_grid->GetNumberRows();
+    const int                   rowCount = m_grid->GetNumberRows();
 
-    for( int row = 0;  row<rowCount;  ++row )
+    for( int row = 0; row < rowCount; ++row )
     {
         std::string name = TO_UTF8( m_grid->GetCellValue( row, 0 ).Trim( false ).Trim() );
         UTF8        value = m_grid->GetCellValue( row, 1 ).Trim( false ).Trim();
@@ -158,7 +156,7 @@ int DIALOG_PLUGIN_OPTIONS::appendOption()
         {
             wxString col0 = m_grid->GetCellValue( row, 0 );
 
-            if( !col0 )     // empty col0
+            if( !col0 ) // empty col0
                 break;
         }
 

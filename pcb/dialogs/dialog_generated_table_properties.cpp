@@ -350,11 +350,10 @@ bool DIALOG_GENERATED_TABLE_PROPERTIES::TransferDataFromWindow()
     m_table->SetStrokeRows( m_rowSeparators->GetValue() );
     m_table->SetStrokeColumns( m_colSeparators->GetValue() );
 
-    const auto strokeWidth =
-            []( bool aStroked, UNIT_BINDER& aWidth )
-            {
-                return aStroked ? std::max( 0, aWidth.GetIntValue() ) : -1;
-            };
+    const auto strokeWidth = []( bool aStroked, UNIT_BINDER& aWidth )
+    {
+        return aStroked ? std::max( 0, aWidth.GetIntValue() ) : -1;
+    };
 
     STROKE_PARAMS border = m_table->GetBorderStroke();
     border.SetWidth( strokeWidth( m_borderCheckbox->GetValue() || m_headerBorder->GetValue(), m_borderWidth ) );

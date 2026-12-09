@@ -47,7 +47,8 @@ public:
     IMPORTED_STROKE( double aWidth = 0, LINE_STYLE aPlotStyle = LINE_STYLE::DEFAULT,
                      const KIGFX::COLOR4D& aColor = KIGFX::COLOR4D::UNSPECIFIED ) :
             m_width( aWidth ),
-            m_plotstyle( aPlotStyle ), m_color( aColor )
+            m_plotstyle( aPlotStyle ),
+            m_color( aColor )
     {
     }
 
@@ -80,9 +81,7 @@ public:
 
     GRAPHICS_IMPORTER();
 
-    virtual ~GRAPHICS_IMPORTER()
-    {
-    }
+    virtual ~GRAPHICS_IMPORTER() {}
 
     /**
      * Set the import plugin used to obtain shapes from a file.
@@ -117,117 +116,75 @@ public:
      *
      * @return the list of messages in one string. Each message ends by '\n'
      */
-    const wxString& GetMessages() const
-    {
-        return m_plugin->GetMessages();
-    }
+    const wxString& GetMessages() const { return m_plugin->GetMessages(); }
 
-    void ReportMsg( const wxString& aMessage )
-    {
-        m_plugin->ReportMsg( aMessage );
-    }
+    void ReportMsg( const wxString& aMessage ) { m_plugin->ReportMsg( aMessage ); }
 
     /**
      * Get original image Width.
      *
      * @return Width of the loaded image in mm.
      */
-    double GetImageWidthMM() const
-    {
-        return m_originalWidth;
-    }
+    double GetImageWidthMM() const { return m_originalWidth; }
 
     /**
      * Get original image Height
      *
      * @return Height of the loaded image in mm.
      */
-    double GetImageHeightMM() const
-    {
-        return m_originalHeight;
-    }
+    double GetImageHeightMM() const { return m_originalHeight; }
 
     /**
      * Set the line width for the imported outlines (in mm).
      */
-    void SetLineWidthMM( double aWidth )
-    {
-        m_lineWidth = aWidth;
-    }
+    void SetLineWidthMM( double aWidth ) { m_lineWidth = aWidth; }
 
     /**
      * Return the line width used for importing the outlines (in mm).
      */
-    double GetLineWidthMM() const
-    {
-        return m_lineWidth;
-    }
+    double GetLineWidthMM() const { return m_lineWidth; }
 
     /**
      * @return the scale factor affecting the imported shapes.
      */
-    VECTOR2D GetScale() const
-    {
-        return m_scale;
-    }
+    VECTOR2D GetScale() const { return m_scale; }
 
     /**
      * @return the offset in millimeters to add to coordinates when importing graphic items.
      */
-    const VECTOR2D& GetImportOffsetMM() const
-    {
-        return m_offsetCoordmm;
-    }
+    const VECTOR2D& GetImportOffsetMM() const { return m_offsetCoordmm; }
 
     /**
      * Set the offset in millimeters to add to coordinates when importing graphic items.
      */
-    void SetImportOffsetMM( const VECTOR2D& aOffset )
-    {
-        m_offsetCoordmm = aOffset;
-    }
+    void SetImportOffsetMM( const VECTOR2D& aOffset ) { m_offsetCoordmm = aOffset; }
 
     /**
      * Set the scale factor affecting the imported shapes.
      *
      * This allows conversion between imported shapes units and millimeters.
      */
-    void SetScale( const VECTOR2D& aScale )
-    {
-        m_scale = aScale;
-    }
+    void SetScale( const VECTOR2D& aScale ) { m_scale = aScale; }
 
     /**
      * @return the conversion factor from mm to internal unit
      */
-    double GetMillimeterToIuFactor()
-    {
-        return m_millimeterToIu;
-    }
+    double GetMillimeterToIuFactor() { return m_millimeterToIu; }
 
     /**
      * @return the overall scale factor to convert the imported shapes dimension to mm.
      */
-    VECTOR2D ImportScalingFactor() const
-    {
-        return m_scale * m_millimeterToIu;
-    }
+    VECTOR2D ImportScalingFactor() const { return m_scale * m_millimeterToIu; }
 
     /**
      * Return the list of objects representing the imported shapes.
      */
-    std::list<std::unique_ptr<EDA_ITEM>>& GetItems()
-    {
-        return m_items;
-    }
+    std::list<std::unique_ptr<EDA_ITEM>>& GetItems() { return m_items; }
 
     /**
      * Empties out the imported shapes list
      */
-    void ClearItems()
-    {
-        m_items.clear();
-    }
+    void ClearItems() { m_items.clear(); }
 
     /// Default line thickness (in mm).
     static constexpr unsigned int DEFAULT_LINE_WIDTH_DFX = 1;
@@ -253,8 +210,7 @@ public:
      * @param aEnd is the segment end point expressed in mm.
      * @param aStroke is the shape stroke parameters.
      */
-    virtual void AddLine( const VECTOR2D& aOrigin, const VECTOR2D& aEnd,
-                          const IMPORTED_STROKE& aStroke ) = 0;
+    virtual void AddLine( const VECTOR2D& aOrigin, const VECTOR2D& aEnd, const IMPORTED_STROKE& aStroke ) = 0;
 
     /**
      * Create an object representing a circle.
@@ -265,8 +221,8 @@ public:
      * @param aFilled is a flag to indicate if the circle should be filled.
      * @param[in] aFillColor is the fill color if the circle should be filled.
      */
-    virtual void AddCircle( const VECTOR2D& aCenter, double aRadius, const IMPORTED_STROKE& aStroke,
-                            bool aFilled, const COLOR4D& aFillColor ) = 0;
+    virtual void AddCircle( const VECTOR2D& aCenter, double aRadius, const IMPORTED_STROKE& aStroke, bool aFilled,
+                            const COLOR4D& aFillColor ) = 0;
 
     /**
      * Create an object representing an arc.
@@ -288,8 +244,8 @@ public:
      * @param aFilled is a flag to indicate if the circle should be filled.
      * @param aFillColor is the fill color.
      */
-    virtual void AddPolygon( const std::vector<VECTOR2D>& aVertices, const IMPORTED_STROKE& aStroke,
-                             bool aFilled, const COLOR4D& aFillColor ) = 0;
+    virtual void AddPolygon( const std::vector<VECTOR2D>& aVertices, const IMPORTED_STROKE& aStroke, bool aFilled,
+                             const COLOR4D& aFillColor ) = 0;
 
     /**
      * Create an object representing a text.
@@ -304,10 +260,9 @@ public:
      * @param aVJustify is the text vertical justification.
      * @param aColor is the shape color
      */
-    virtual void AddText( const VECTOR2D& aOrigin, const wxString& aText, double aHeight,
-                          double aWidth, double aThickness, double aOrientation,
-                          GR_TEXT_H_ALIGN_T aHJustify, GR_TEXT_V_ALIGN_T aVJustify,
-                          const COLOR4D& aColor ) = 0;
+    virtual void AddText( const VECTOR2D& aOrigin, const wxString& aText, double aHeight, double aWidth,
+                          double aThickness, double aOrientation, GR_TEXT_H_ALIGN_T aHJustify,
+                          GR_TEXT_V_ALIGN_T aVJustify, const COLOR4D& aColor ) = 0;
 
     /**
      * Create an object representing an arc.
@@ -318,9 +273,8 @@ public:
      * @param aEnd is the curve end point expressed in mm.
      * @param aStroke is the shape stroke parameters.
      */
-    virtual void AddSpline( const VECTOR2D& aStart, const VECTOR2D& aBezierControl1,
-                            const VECTOR2D& aBezierControl2, const VECTOR2D& aEnd,
-                            const IMPORTED_STROKE& aStroke ) = 0;
+    virtual void AddSpline( const VECTOR2D& aStart, const VECTOR2D& aBezierControl1, const VECTOR2D& aBezierControl2,
+                            const VECTOR2D& aEnd, const IMPORTED_STROKE& aStroke ) = 0;
 
     /**
      * Create an object representing a closed ellipse.

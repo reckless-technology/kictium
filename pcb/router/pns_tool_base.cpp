@@ -43,11 +43,12 @@ const unsigned int PNS::TOOL_BASE::COORDS_PADDING = pcbIUScale.mmToIU( 20 );
 
 using namespace KIGFX;
 
-namespace PNS {
+namespace PNS
+{
 
 
 TOOL_BASE::TOOL_BASE( const std::string& aToolName ) :
-    PCB_TOOL_BASE( aToolName )
+        PCB_TOOL_BASE( aToolName )
 {
     m_gridHelper = nullptr;
     m_iface = nullptr;
@@ -115,8 +116,8 @@ void TOOL_BASE::setSelectableItemMask( int aMask )
 }
 
 
-ITEM* TOOL_BASE::pickSingleItem( const VECTOR2I& aWhere, NET_HANDLE aNet, int aLayer,
-                                 bool aIgnorePads, const std::vector<ITEM*> aAvoidItems, int aPermittedItemMask )
+ITEM* TOOL_BASE::pickSingleItem( const VECTOR2I& aWhere, NET_HANDLE aNet, int aLayer, bool aIgnorePads,
+                                 const std::vector<ITEM*> aAvoidItems, int aPermittedItemMask )
 {
     int tl = aLayer > 0 ? aLayer
                         : m_router->GetInterface()->GetPNSLayerFromBoardLayer(
@@ -124,8 +125,8 @@ ITEM* TOOL_BASE::pickSingleItem( const VECTOR2I& aWhere, NET_HANDLE aNet, int aL
     int maxSlopRadius = std::max( m_gridHelper->GetGrid().x, m_gridHelper->GetGrid().y );
 
     static const int candidateCount = 5;
-    ITEM* prioritized[candidateCount];
-    SEG::ecoord dist[candidateCount];
+    ITEM*            prioritized[candidateCount];
+    SEG::ecoord      dist[candidateCount];
 
     for( int i = 0; i < candidateCount; i++ )
     {
@@ -133,17 +134,16 @@ ITEM* TOOL_BASE::pickSingleItem( const VECTOR2I& aWhere, NET_HANDLE aNet, int aL
         dist[i] = VECTOR2I::ECOORD_MAX;
     }
 
-    auto haveCandidates =
-            [&]()
-            {
-                for( ITEM* item : prioritized )
-                {
-                    if( item )
-                        return true;
-                }
+    auto haveCandidates = [&]()
+    {
+        for( ITEM* item : prioritized )
+        {
+            if( item )
+                return true;
+        }
 
-                return false;
-            };
+        return false;
+    };
 
     for( int slopRadius : { 0, maxSlopRadius } )
     {
@@ -151,7 +151,7 @@ ITEM* TOOL_BASE::pickSingleItem( const VECTOR2I& aWhere, NET_HANDLE aNet, int aL
 
         for( ITEM* item : candidates.Items() )
         {
-            if( (item->Kind() & aPermittedItemMask ) == 0 )
+            if( ( item->Kind() & aPermittedItemMask ) == 0 )
                 continue;
 
             if( !item->IsRoutable() )
@@ -174,7 +174,8 @@ ITEM* TOOL_BASE::pickSingleItem( const VECTOR2I& aWhere, NET_HANDLE aNet, int aL
             {
                 continue;
             }
-            else if( m_router->Mode() == PNS::PNS_MODE_ROUTE_DIFF_PAIR || m_router->GetInterface()->GetNetCode( aNet) <= 0 || item->Net() == aNet )
+            else if( m_router->Mode() == PNS::PNS_MODE_ROUTE_DIFF_PAIR
+                     || m_router->GetInterface()->GetNetCode( aNet ) <= 0 || item->Net() == aNet )
             {
                 if( item->OfKind( ITEM::VIA_T | ITEM::SOLID_T ) )
                 {
@@ -192,7 +193,7 @@ ITEM* TOOL_BASE::pickSingleItem( const VECTOR2I& aWhere, NET_HANDLE aNet, int aL
                         dist[0] = d;
                     }
                 }
-                else    // ITEM::SEGMENT_T | ITEM::ARC_T
+                else // ITEM::SEGMENT_T | ITEM::ARC_T
                 {
                     LINKED_ITEM* li = static_cast<LINKED_ITEM*>( item );
                     SEG::ecoord  d = std::min( ( li->Anchor( 0 ) - aWhere ).SquaredEuclideanNorm(),
@@ -220,7 +221,7 @@ ITEM* TOOL_BASE::pickSingleItem( const VECTOR2I& aWhere, NET_HANDLE aNet, int aL
                     dist[0] = 0;
                 }
             }
-            else if ( item->Net() == 0 && m_router->Settings().Mode() == RM_MarkObstacles )
+            else if( item->Net() == 0 && m_router->Settings().Mode() == RM_MarkObstacles )
             {
                 // Allow unconnected items as last resort in RM_MarkObstacles mode
                 if( item->Layers().Overlaps( tl ) )
@@ -250,10 +251,7 @@ ITEM* TOOL_BASE::pickSingleItem( const VECTOR2I& aWhere, NET_HANDLE aNet, int aL
 
     if( rv )
     {
-        wxLogTrace( wxT( "PNS" ), wxT( "%s, layer : %d, tl: %d" ),
-                    rv->KindStr().c_str(),
-                    rv->Layers().Start(),
-                    tl );
+        wxLogTrace( wxT( "PNS" ), wxT( "%s, layer : %d, tl: %d" ), rv->KindStr().c_str(), rv->Layers().Start(), tl );
     }
 
     return rv;
@@ -303,14 +301,13 @@ void TOOL_BASE::highlightNets( bool aEnabled, std::set<NET_HANDLE> aNets )
 }
 
 
-bool TOOL_BASE::checkSnap( ITEM *aItem )
+bool TOOL_BASE::checkSnap( ITEM* aItem )
 {
     // Sync PNS engine settings with the general PCB editor options.
     ROUTING_SETTINGS& pnss = m_router->Settings();
 
     // Don't snap to items that move with the drag, or the cursor sticks to their old position
-    if( m_startItem && aItem && m_router->GetState() == ROUTER::DRAG_SEGMENT
-        && m_router->GetDragger() )
+    if( m_startItem && aItem && m_router->GetState() == ROUTER::DRAG_SEGMENT && m_router->GetDragger() )
     {
         DRAGGER* dragger = dynamic_cast<DRAGGER*>( m_router->GetDragger() );
 
@@ -328,7 +325,7 @@ bool TOOL_BASE::checkSnap( ITEM *aItem )
 
     if( aItem )
     {
-        if( aItem->OfKind( ITEM::VIA_T | ITEM::SEGMENT_T | ITEM::ARC_T )  )
+        if( aItem->OfKind( ITEM::VIA_T | ITEM::SEGMENT_T | ITEM::ARC_T ) )
             return pnss.GetSnapToTracks();
         else if( aItem->OfKind( ITEM::SOLID_T ) )
             return pnss.GetSnapToPads();
@@ -358,7 +355,7 @@ void TOOL_BASE::updateStartItem( const TOOL_EVENT& aEvent, bool aIgnorePads )
     m_toolMgr->GetView()->SyncLayerVisibilityCache();
 
     controls()->ForceCursorPosition( false );
-    m_gridHelper->SetUseGrid( gal->GetGridSnapping() && !aEvent.DisableGridSnapping()  );
+    m_gridHelper->SetUseGrid( gal->GetGridSnapping() && !aEvent.DisableGridSnapping() );
     m_gridHelper->SetSnap( !aEvent.Modifier( MD_SHIFT ) );
 
     m_startItem = pickSingleItem( pos, nullptr, -1, aIgnorePads, {}, m_selectableItemMask );
@@ -379,7 +376,7 @@ void TOOL_BASE::updateEndItem( const TOOL_EVENT& aEvent )
     // Snapping uses ViewGetLOD(), which use the layerVisibilityCache.  Make sure the cache is up-to-date.
     m_toolMgr->GetView()->SyncLayerVisibilityCache();
 
-    m_gridHelper->SetUseGrid( gal->GetGridSnapping() && !aEvent.DisableGridSnapping()  );
+    m_gridHelper->SetUseGrid( gal->GetGridSnapping() && !aEvent.DisableGridSnapping() );
     m_gridHelper->SetSnap( !aEvent.Modifier( MD_SHIFT ) );
 
     controls()->ForceCursorPosition( false );
@@ -394,8 +391,8 @@ void TOOL_BASE::updateEndItem( const TOOL_EVENT& aEvent )
         mousePos = aEvent.DragOrigin();
     }
 
-    if( m_router->Settings().Mode() != RM_MarkObstacles &&
-        ( m_router->GetCurrentNets().empty() || m_router->GetCurrentNets().front() == nullptr ) )
+    if( m_router->Settings().Mode() != RM_MarkObstacles
+        && ( m_router->GetCurrentNets().empty() || m_router->GetCurrentNets().front() == nullptr ) )
     {
         m_endSnapPoint = snapToItem( nullptr, mousePos );
         controls()->ForceCursorPosition( true, m_endSnapPoint );
@@ -415,7 +412,6 @@ void TOOL_BASE::updateEndItem( const TOOL_EVENT& aEvent )
 
     for( NET_HANDLE net : nets )
     {
-        
         endItem = pickSingleItem( mousePos, net, layer, false, {}, m_selectableItemMask ); //{ m_startItem } );
 
         if( endItem )
@@ -430,22 +426,19 @@ void TOOL_BASE::updateEndItem( const TOOL_EVENT& aEvent )
     else
     {
         m_endItem = nullptr;
-        m_endSnapPoint = m_gridHelper->Align( mousePos, m_router->IsPlacingVia() ? GRID_VIAS
-                                                                                 : GRID_WIRES );
+        m_endSnapPoint = m_gridHelper->Align( mousePos, m_router->IsPlacingVia() ? GRID_VIAS : GRID_WIRES );
     }
 
     controls()->ForceCursorPosition( true, m_endSnapPoint );
 
     if( m_endItem )
     {
-        wxLogTrace( wxT( "PNS" ), wxT( "%s, layer : %d" ),
-                    m_endItem->KindStr().c_str(),
-                    m_endItem->Layers().Start() );
+        wxLogTrace( wxT( "PNS" ), wxT( "%s, layer : %d" ), m_endItem->KindStr().c_str(), m_endItem->Layers().Start() );
     }
 }
 
 
-ROUTER *TOOL_BASE::Router() const
+ROUTER* TOOL_BASE::Router() const
 {
     return m_router;
 }
@@ -473,7 +466,7 @@ const VECTOR2I TOOL_BASE::snapToItem( ITEM* aItem, const VECTOR2I& aP )
         if( solid->AnchorPoints().empty() )
             return solid->Anchor( 0 );
 
-        VECTOR2I anchor;
+        VECTOR2I    anchor;
         SEG::ecoord minDist = std::numeric_limits<SEG::ecoord>::max();
 
         for( VECTOR2I anchorCandidate : solid->AnchorPoints() )
@@ -483,15 +476,14 @@ const VECTOR2I TOOL_BASE::snapToItem( ITEM* aItem, const VECTOR2I& aP )
             if( distSq < minDist )
             {
                 minDist = distSq;
-                anchor  = anchorCandidate;
+                anchor = anchorCandidate;
             }
         }
 
         return anchor;
     }
 
-    case ITEM::VIA_T:
-        return static_cast<VIA*>( aItem )->Pos();
+    case ITEM::VIA_T: return static_cast<VIA*>( aItem )->Pos();
 
     case ITEM::SEGMENT_T:
     case ITEM::ARC_T:
@@ -522,11 +514,10 @@ const VECTOR2I TOOL_BASE::snapToItem( ITEM* aItem, const VECTOR2I& aP )
         break;
     }
 
-    default:
-        break;
+    default: break;
     }
 
     return m_gridHelper->Align( aP, m_router->IsPlacingVia() ? GRID_VIAS : GRID_WIRES );
 }
 
-}
+} // namespace PNS

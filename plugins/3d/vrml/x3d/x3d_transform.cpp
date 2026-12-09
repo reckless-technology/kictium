@@ -28,14 +28,16 @@
 #include "plugins/3dapi/ifsg_all.h"
 
 
-X3DTRANSFORM::X3DTRANSFORM() : X3DNODE()
+X3DTRANSFORM::X3DTRANSFORM() :
+        X3DNODE()
 {
     m_Type = X3D_TRANSFORM;
     init();
 }
 
 
-X3DTRANSFORM::X3DTRANSFORM( X3DNODE* aParent ) : X3DNODE()
+X3DTRANSFORM::X3DTRANSFORM( X3DNODE* aParent ) :
+        X3DNODE()
 {
     m_Type = X3D_TRANSFORM;
     init();
@@ -156,7 +158,6 @@ bool X3DTRANSFORM::Read( wxXmlNode* aNode, X3DNODE* aTopNode, X3D_DICT& aDict )
             ok |= X3D::ReadSwitch( child, this, aDict );
         else if( name == wxT( "Shape" ) )
             ok |= X3D::ReadShape( child, this, aDict );
-
     }
 
     if( !ok )
@@ -204,8 +205,8 @@ bool X3DTRANSFORM::AddChildNode( X3DNODE* aNode )
     if( X3D_SWITCH != tchild && X3D_TRANSFORM != tchild && X3D_SHAPE != tchild )
         return false;
 
-    std::list< X3DNODE* >::iterator sC = m_Children.begin();
-    std::list< X3DNODE* >::iterator eC = m_Children.end();
+    std::list<X3DNODE*>::iterator sC = m_Children.begin();
+    std::list<X3DNODE*>::iterator eC = m_Children.end();
 
     while( sC != eC )
     {
@@ -234,8 +235,8 @@ bool X3DTRANSFORM::AddRefNode( X3DNODE* aNode )
     if( X3D_SWITCH != tchild && X3D_TRANSFORM != tchild && X3D_SHAPE != tchild )
         return false;
 
-    std::list< X3DNODE* >::iterator sR = m_Refs.begin();
-    std::list< X3DNODE* >::iterator eR = m_Refs.end();
+    std::list<X3DNODE*>::iterator sR = m_Refs.begin();
+    std::list<X3DNODE*>::iterator eR = m_Refs.end();
 
     while( sR != eR )
     {
@@ -266,8 +267,7 @@ SGNODE* X3DTRANSFORM::TranslateToSG( SGNODE* aParent )
 
     if( nullptr != aParent && ptype != S3D::SGTYPE_TRANSFORM )
     {
-        wxLogTrace( traceVrmlPlugin,
-                    wxT( " * [BUG] Transform does not have a Transform parent (parent ID: %d)" ),
+        wxLogTrace( traceVrmlPlugin, wxT( " * [BUG] Transform does not have a Transform parent (parent ID: %d)" ),
                     ptype );
 
         return nullptr;
@@ -277,13 +277,11 @@ SGNODE* X3DTRANSFORM::TranslateToSG( SGNODE* aParent )
     {
         if( nullptr != aParent )
         {
-            if( nullptr == S3D::GetSGNodeParent( m_sgNode )
-                && !S3D::AddSGNodeChild( aParent, m_sgNode ) )
+            if( nullptr == S3D::GetSGNodeParent( m_sgNode ) && !S3D::AddSGNodeChild( aParent, m_sgNode ) )
             {
                 return nullptr;
             }
-            else if( aParent != S3D::GetSGNodeParent( m_sgNode )
-                     && !S3D::AddSGNodeRef( aParent, m_sgNode ) )
+            else if( aParent != S3D::GetSGNodeParent( m_sgNode ) && !S3D::AddSGNodeRef( aParent, m_sgNode ) )
             {
                 return nullptr;
             }
@@ -294,22 +292,22 @@ SGNODE* X3DTRANSFORM::TranslateToSG( SGNODE* aParent )
 
     IFSG_TRANSFORM txNode( aParent );
 
-    std::list< X3DNODE* >::iterator sC = m_Children.begin();
-    std::list< X3DNODE* >::iterator eC = m_Children.end();
-    X3DNODES type;
+    std::list<X3DNODE*>::iterator sC = m_Children.begin();
+    std::list<X3DNODE*>::iterator eC = m_Children.end();
+    X3DNODES                      type;
 
     // Include only the following in a Transform node:
     // Shape
     // Switch
     // Transform
     // Inline
-    bool test = false;  // set to true if there are any subnodes for display
+    bool test = false; // set to true if there are any subnodes for display
 
     for( int i = 0; i < 2; ++i )
     {
         while( sC != eC )
         {
-            type = (*sC)->GetNodeType();
+            type = ( *sC )->GetNodeType();
 
             switch( type )
             {
@@ -317,16 +315,15 @@ SGNODE* X3DTRANSFORM::TranslateToSG( SGNODE* aParent )
             case X3D_SWITCH:
             case X3D_TRANSFORM:
 
-                if( nullptr != (*sC)->TranslateToSG( txNode.GetRawPtr() ) )
+                if( nullptr != ( *sC )->TranslateToSG( txNode.GetRawPtr() ) )
                     test = true;
 
                 break;
 
-            default:
-                break;
+            default: break;
             }
 
-            ++ sC;
+            ++sC;
         }
 
         sC = m_Refs.begin();
@@ -342,8 +339,8 @@ SGNODE* X3DTRANSFORM::TranslateToSG( SGNODE* aParent )
     txNode.SetScale( SGPOINT( scale.x, scale.y, scale.z ) );
     txNode.SetCenter( SGPOINT( center.x, center.y, center.z ) );
     txNode.SetTranslation( SGPOINT( translation.x, translation.y, translation.z ) );
-    txNode.SetScaleOrientation( SGVECTOR( scaleOrientation.x, scaleOrientation.y,
-                                          scaleOrientation.z ), scaleOrientation.w );
+    txNode.SetScaleOrientation( SGVECTOR( scaleOrientation.x, scaleOrientation.y, scaleOrientation.z ),
+                                scaleOrientation.w );
     txNode.SetRotation( SGVECTOR( rotation.x, rotation.y, rotation.z ), rotation.w );
 
     m_sgNode = txNode.GetRawPtr();

@@ -51,4 +51,3 @@ private:
     bool            m_initialized;
     bool            m_runDragCommand;
 };
-

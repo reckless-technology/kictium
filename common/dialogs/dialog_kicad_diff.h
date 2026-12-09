@@ -129,7 +129,7 @@ private:
     /// segment of the net, so hiding it must hide them all.
     std::vector<KIID_PATH> changeRowIds( const KICAD_DIFF::ITEM_CHANGE& aChange ) const;
 
-    KICAD_DIFF::DOCUMENT_DIFF                                m_diff;
+    KICAD_DIFF::DOCUMENT_DIFF m_diff;
 
     /// Changes the user has muted via the tree's right-click menu.
     std::set<KIID_PATH> m_hiddenChanges;
@@ -148,15 +148,15 @@ private:
     /// Maps tree item IDs to the underlying change record so selection can
     /// find the data without walking the diff again. Group nodes have no
     /// entry here (selecting a group clears the property list).
-    std::map<wxUIntPtr, const KICAD_DIFF::ITEM_CHANGE*>      m_changeByTreeId;
+    std::map<wxUIntPtr, const KICAD_DIFF::ITEM_CHANGE*> m_changeByTreeId;
 
     /// Lowercased free-text filter applied to typeName / refdes. Empty
     /// string means no filter.
-    wxString                                                 m_searchFilter;
+    wxString m_searchFilter;
 
     /// GAL-backed canvas showing the DIFF_SCENE shape rectangles. Pick
     /// callbacks cross-probe to the tree.
-    WIDGET_DIFF_CANVAS*                                      m_canvas = nullptr;
+    WIDGET_DIFF_CANVAS* m_canvas = nullptr;
 
     /// True while a canvas click is propagating into the tree, so the tree-
     /// selection handler skips re-centering on a shape that is already under

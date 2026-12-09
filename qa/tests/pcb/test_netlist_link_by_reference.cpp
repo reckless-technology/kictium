@@ -69,8 +69,7 @@ void loadNetlist( NETLIST& aNetlist, const char* aText )
     try
     {
         // The netlist reader owns and deletes the line reader
-        KICAD_NETLIST_READER netlistReader( new STRING_LINE_READER( aText, wxS( "test netlist" ) ),
-                                            &aNetlist );
+        KICAD_NETLIST_READER netlistReader( new STRING_LINE_READER( aText, wxS( "test netlist" ) ), &aNetlist );
         netlistReader.LoadNetlist();
     }
     catch( const IO_ERROR& ioe )
@@ -93,21 +92,20 @@ BOOST_AUTO_TEST_CASE( Issue26132_FootprintsLinkToSymbols )
     std::vector<std::unique_ptr<FOOTPRINT>> owned;
     std::deque<FOOTPRINT*>                  footprints;
 
-    auto addFootprint =
-            [&]( const wxString& aReference )
-            {
-                owned.push_back( std::make_unique<FOOTPRINT>( nullptr ) );
-                owned.back()->SetReference( aReference );
+    auto addFootprint = [&]( const wxString& aReference )
+    {
+        owned.push_back( std::make_unique<FOOTPRINT>( nullptr ) );
+        owned.back()->SetReference( aReference );
 
-                // What an importer leaves: a path that names nothing in the schematic
-                KIID_PATH importedPath;
-                importedPath.push_back( KIID() );
-                importedPath.push_back( KIID() );
-                owned.back()->SetPath( importedPath );
+        // What an importer leaves: a path that names nothing in the schematic
+        KIID_PATH importedPath;
+        importedPath.push_back( KIID() );
+        importedPath.push_back( KIID() );
+        owned.back()->SetPath( importedPath );
 
-                footprints.push_back( owned.back().get() );
-                return owned.back().get();
-            };
+        footprints.push_back( owned.back().get() );
+        return owned.back().get();
+    };
 
     FOOTPRINT* r1 = addFootprint( wxS( "R1" ) );
     FOOTPRINT* u1 = addFootprint( wxS( "U1" ) );
@@ -124,14 +122,12 @@ BOOST_AUTO_TEST_CASE( Issue26132_FootprintsLinkToSymbols )
 
     const wxString sheet = wxS( "/aaaaaaaa-1111-4aaa-8aaa-aaaaaaaaaaaa" );
 
-    BOOST_CHECK_EQUAL( r1->GetPath().AsString(),
-                       sheet + wxS( "/11111111-1111-4111-8111-111111111111" ) );
+    BOOST_CHECK_EQUAL( r1->GetPath().AsString(), sheet + wxS( "/11111111-1111-4111-8111-111111111111" ) );
     BOOST_CHECK_EQUAL( r1->GetSheetname(), wxS( "/Amp/" ) );
     BOOST_CHECK_EQUAL( r1->GetSheetfile(), wxS( "amp.kicad_sch" ) );
 
     // A multi-unit symbol links to its first unit, as "Update PCB from Schematic" links it
-    BOOST_CHECK_EQUAL( u1->GetPath().AsString(),
-                       sheet + wxS( "/22222222-2222-4222-8222-222222222222" ) );
+    BOOST_CHECK_EQUAL( u1->GetPath().AsString(), sheet + wxS( "/22222222-2222-4222-8222-222222222222" ) );
 
     // A reference on two symbols, on no symbol or on two footprints names nothing for certain
     BOOST_CHECK( r2->GetPath() == r2Before );

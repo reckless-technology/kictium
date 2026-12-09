@@ -54,7 +54,8 @@ bool IsWithinWrapped( T aValue, T aNominal, T aWrap, T aError )
  *
  * @return value is in [aNominal - aError, aNominal + aError]
  */
-template <typename T> bool IsWithin( T aValue, T aNominal, T aError )
+template <typename T>
+bool IsWithin( T aValue, T aNominal, T aError )
 {
     return ( aValue >= aNominal - aError ) && ( aValue <= aNominal + aError );
 }
@@ -65,7 +66,8 @@ template <typename T> bool IsWithin( T aValue, T aNominal, T aError )
  *
  * @return value is in [aNominal - aErrorBelow, aNominal + aErrorAbove]
  */
-template <typename T> bool IsWithinBounds( T aValue, T aNominal, T aErrorAbove, T aErrorBelow )
+template <typename T>
+bool IsWithinBounds( T aValue, T aNominal, T aErrorAbove, T aErrorBelow )
 {
     return ( aValue >= aNominal - aErrorBelow ) && ( aValue <= aNominal + aErrorAbove );
 }
@@ -73,7 +75,8 @@ template <typename T> bool IsWithinBounds( T aValue, T aNominal, T aErrorAbove, 
 /**
  * value is in range [aNominal - aErrorBelow, aNominal]
  */
-template <typename T> bool IsWithinAndBelow( T aValue, T aNominal, T aErrorBelow )
+template <typename T>
+bool IsWithinAndBelow( T aValue, T aNominal, T aErrorBelow )
 {
     return IsWithinBounds( aValue, aNominal, 0, aErrorBelow );
 }
@@ -81,7 +84,8 @@ template <typename T> bool IsWithinAndBelow( T aValue, T aNominal, T aErrorBelow
 /**
  * value is in range [aNominal, aNominal + aErrorAbove]
  */
-template <typename T> bool IsWithinAndAbove( T aValue, T aNominal, T aErrorAbove )
+template <typename T>
+bool IsWithinAndAbove( T aValue, T aNominal, T aErrorAbove )
 {
     return IsWithinBounds( aValue, aNominal, aErrorAbove, 0 );
 }

@@ -125,13 +125,13 @@ KICOMMON_API void PackLineEnding( kiapi::common::types::LineEnding& aOutput, con
                                   const EDA_IU_SCALE& aScale = pcbIUScale );
 
 KICOMMON_API LINE_ENDING UnpackLineEnding( const kiapi::common::types::LineEnding& aInput,
-                                           const EDA_IU_SCALE& aScale = pcbIUScale );
+                                           const EDA_IU_SCALE&                     aScale = pcbIUScale );
 
 KICOMMON_API void PackCustomProperties( google::protobuf::RepeatedPtrField<types::CustomProperty>* aOutput,
-                                        const EDA_ITEM& aItem );
+                                        const EDA_ITEM&                                            aItem );
 
 KICOMMON_API void UnpackCustomProperties( const google::protobuf::RepeatedPtrField<types::CustomProperty>& aInput,
-                                          EDA_ITEM& aItem );
+                                          EDA_ITEM&                                                        aItem );
 
 KICOMMON_API void PackProject( types::ProjectSpecifier& aOutput, const PROJECT& aInput );
 

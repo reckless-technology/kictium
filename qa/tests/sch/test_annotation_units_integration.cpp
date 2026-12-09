@@ -56,7 +56,6 @@ private:
 BOOST_FIXTURE_TEST_SUITE( SchReferenceListUnits, TEST_ANNOTATION_UNITS_INTEGRATION )
 
 
-
 BOOST_AUTO_TEST_CASE( RefDesTrackerIntegration )
 {
     // Test the integration between SCH_REFERENCE_LIST and REFDES_TRACKER
@@ -70,9 +69,9 @@ BOOST_AUTO_TEST_CASE( RefDesTrackerIntegration )
     tracker->Insert( "R5" );
 
     // Test GetNextRefDesForUnits respects previously inserted references
-    SCH_REFERENCE uRef = createTestReference( "U", "LM358", 1 );
+    SCH_REFERENCE                             uRef = createTestReference( "U", "LM358", 1 );
     std::map<int, std::vector<SCH_REFERENCE>> emptyMap;
-    std::vector<int> emptyUnits;
+    std::vector<int>                          emptyUnits;
 
     tracker->SetReuseRefDes( false );
 
@@ -80,11 +79,11 @@ BOOST_AUTO_TEST_CASE( RefDesTrackerIntegration )
     BOOST_CHECK_EQUAL( nextU, 2 ); // Should skip U1, get U2
 
     SCH_REFERENCE rRef = createTestReference( "R", "1k", 1 );
-    int nextR = tracker->GetNextRefDesForUnits( rRef, emptyMap, emptyUnits, 1 );
+    int           nextR = tracker->GetNextRefDesForUnits( rRef, emptyMap, emptyUnits, 1 );
     BOOST_CHECK_EQUAL( nextR, 3 ); // Should skip R1,R2, get R3
 
     SCH_REFERENCE icRef = createTestReference( "IC", "74HC00", 1 );
-    int nextIC = tracker->GetNextRefDesForUnits( icRef, emptyMap, emptyUnits, 1 );
+    int           nextIC = tracker->GetNextRefDesForUnits( icRef, emptyMap, emptyUnits, 1 );
     BOOST_CHECK_EQUAL( nextIC, 1 ); // New prefix, should get IC1
 
     // Test with minimum values
@@ -108,9 +107,9 @@ BOOST_AUTO_TEST_CASE( SerializationWithComplexRefs )
     tracker->Insert( "U3" );
 
     // Use GetNextRefDesForUnits to get U2
-    SCH_REFERENCE uRef = createTestReference( "U", "LM358", 1 );
+    SCH_REFERENCE                             uRef = createTestReference( "U", "LM358", 1 );
     std::map<int, std::vector<SCH_REFERENCE>> emptyMap;
-    std::vector<int> emptyUnits;
+    std::vector<int>                          emptyUnits;
 
     tracker->SetReuseRefDes( false );
 

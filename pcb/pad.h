@@ -45,7 +45,7 @@ class FOOTPRINT;
 
 namespace KIGFX
 {
-    class VIEW;
+class VIEW;
 }
 
 
@@ -66,12 +66,12 @@ public:
     // Copy constructor & operator= are needed because the list of basic shapes
     // must be duplicated in copy.
     PAD( const PAD& aPad );
-    PAD& operator=( const PAD &aOther );
+    PAD& operator=( const PAD& aOther );
 
     void CopyFrom( const BOARD_ITEM* aOther ) override;
 
-    void Serialize( google::protobuf::Any &aContainer ) const override;
-    bool Deserialize( const google::protobuf::Any &aContainer ) override;
+    void Serialize( google::protobuf::Any& aContainer ) const override;
+    bool Deserialize( const google::protobuf::Any& aContainer ) override;
 
     /*
      * Default layers used for pads, according to the pad type.
@@ -85,10 +85,7 @@ public:
     static LSET UnplatedHoleMask(); ///< layer set for a mechanical unplated through hole pad
     static LSET ApertureMask();     ///< layer set for an aperture pad
 
-    static inline bool ClassOf( const EDA_ITEM* aItem )
-    {
-        return aItem && PCB_PAD_T == aItem->Type();
-    }
+    static inline bool ClassOf( const EDA_ITEM* aItem ) { return aItem && PCB_PAD_T == aItem->Type(); }
 
     bool IsType( const std::vector<KICAD_T>& aScanTypes ) const override
     {
@@ -111,10 +108,7 @@ public:
         return false;
     }
 
-    bool HasHole() const override
-    {
-        return GetDrillSize().x > 0 && GetDrillSize().y > 0;
-    }
+    bool HasHole() const override { return GetDrillSize().x > 0 && GetDrillSize().y > 0; }
 
     bool HasDrilledHole() const override
     {
@@ -141,7 +135,7 @@ public:
     /**
      * Set the pad number (note that it can be alphanumeric, such as the array reference "AA12").
      */
-    void SetNumber( const wxString& aNumber ) { m_number = aNumber; }
+    void            SetNumber( const wxString& aNumber ) { m_number = aNumber; }
     const wxString& GetNumber() const { return m_number; }
 
     /**
@@ -152,13 +146,13 @@ public:
     /**
      * Set the pad function (pin name in schematic)
      */
-    void SetPinFunction( const wxString& aName ) { m_pinFunction = aName; }
+    void            SetPinFunction( const wxString& aName ) { m_pinFunction = aName; }
     const wxString& GetPinFunction() const { return m_pinFunction; }
 
     /**
      * Set the pad electrical type
      */
-    void SetPinType( const wxString& aType ) { m_pinType = aType; }
+    void            SetPinType( const wxString& aType ) { m_pinType = aType; }
     const wxString& GetPinType() const { return m_pinType; }
 
     /**
@@ -168,8 +162,8 @@ public:
     bool SameLogicalPadAs( const PAD* aOther ) const
     {
         // hide tricks behind sensible API
-        return GetParentFootprint() == aOther->GetParentFootprint()
-            && !m_number.IsEmpty() && m_number == aOther->m_number;
+        return GetParentFootprint() == aOther->GetParentFootprint() && !m_number.IsEmpty()
+               && m_number == aOther->m_number;
     }
 
     /**
@@ -189,7 +183,7 @@ public:
      */
     bool IsFreePad() const;
 
-    void SetPadstackMode( PADSTACK::MODE aMode ) { m_padStack.SetMode( aMode ); }
+    void           SetPadstackMode( PADSTACK::MODE aMode ) { m_padStack.SetMode( aMode ); }
     PADSTACK::MODE GetPadstackMode() const { return m_padStack.Mode(); }
 
     /**
@@ -218,28 +212,19 @@ public:
     /**
      * @return the shape of the anchor pad shape, for custom shaped pads.
      */
-    PAD_SHAPE GetAnchorPadShape( PCB_LAYER_ID aLayer ) const
-    {
-        return m_padStack.AnchorShape( aLayer );
-    }
+    PAD_SHAPE GetAnchorPadShape( PCB_LAYER_ID aLayer ) const { return m_padStack.AnchorShape( aLayer ); }
 
     /**
      * @return the option for the custom pad shape to use as clearance area in copper zones.
      */
-    CUSTOM_SHAPE_ZONE_MODE GetCustomShapeInZoneOpt() const
-    {
-        return m_padStack.CustomShapeInZoneMode();
-    }
+    CUSTOM_SHAPE_ZONE_MODE GetCustomShapeInZoneOpt() const { return m_padStack.CustomShapeInZoneMode(); }
 
     /**
      * Set the option for the custom pad shape to use as clearance area in copper zones.
      *
      * @param aOption is the clearance area shape CUST_PAD_SHAPE_IN_ZONE option
      */
-    void SetCustomShapeInZoneOpt( CUSTOM_SHAPE_ZONE_MODE aOption )
-    {
-        m_padStack.SetCustomShapeInZoneMode( aOption );
-    }
+    void SetCustomShapeInZoneOpt( CUSTOM_SHAPE_ZONE_MODE aOption ) { m_padStack.SetCustomShapeInZoneMode( aOption ); }
 
     /**
      * Set the shape of the anchor pad for custom shaped pads.
@@ -250,9 +235,7 @@ public:
      */
     void SetAnchorPadShape( PCB_LAYER_ID aLayer, PAD_SHAPE aShape )
     {
-        m_padStack.SetAnchorShape( aShape == PAD_SHAPE::RECTANGLE ? PAD_SHAPE::RECTANGLE
-                                                                  : PAD_SHAPE::CIRCLE,
-                                   aLayer );
+        m_padStack.SetAnchorShape( aShape == PAD_SHAPE::RECTANGLE ? PAD_SHAPE::RECTANGLE : PAD_SHAPE::CIRCLE, aLayer );
         SetDirty();
     }
 
@@ -306,10 +289,7 @@ public:
         SetDirty();
     }
 
-    const VECTOR2I& GetDelta( PCB_LAYER_ID aLayer ) const
-    {
-        return m_padStack.TrapezoidDeltaSize( aLayer );
-    }
+    const VECTOR2I& GetDelta( PCB_LAYER_ID aLayer ) const { return m_padStack.TrapezoidDeltaSize( aLayer ); }
 
     void     SetPrimaryDrillSize( const VECTOR2I& aSize );
     VECTOR2I GetPrimaryDrillSize() const;
@@ -328,11 +308,11 @@ public:
     void     SetOffset( PCB_LAYER_ID aLayer, const VECTOR2I& aOffset );
     VECTOR2I GetOffset( PCB_LAYER_ID aLayer ) const;
 
-    VECTOR2I GetCenter() const override           { return GetPosition(); }
+    VECTOR2I GetCenter() const override { return GetPosition(); }
 
-    const PADSTACK& Padstack() const              { return m_padStack; }
-    PADSTACK& Padstack()                          { return m_padStack; }
-    void SetPadstack( const PADSTACK& aPadstack ) { m_padStack = aPadstack; }
+    const PADSTACK& Padstack() const { return m_padStack; }
+    PADSTACK&       Padstack() { return m_padStack; }
+    void            SetPadstack( const PADSTACK& aPadstack ) { m_padStack = aPadstack; }
 
     /**
      * Has meaning only for custom shape pads.
@@ -345,10 +325,8 @@ public:
      *  - a arc
      *  - a bezier curve
      */
-    void AddPrimitivePoly( PCB_LAYER_ID aLayer, const SHAPE_POLY_SET& aPoly, int aThickness,
-                           bool aFilled );
-    void AddPrimitivePoly( PCB_LAYER_ID aLayer, const std::vector<VECTOR2I>& aPoly, int aThickness,
-                           bool aFilled );
+    void AddPrimitivePoly( PCB_LAYER_ID aLayer, const SHAPE_POLY_SET& aPoly, int aThickness, bool aFilled );
+    void AddPrimitivePoly( PCB_LAYER_ID aLayer, const std::vector<VECTOR2I>& aPoly, int aThickness, bool aFilled );
 
     /**
      * Merge all basic shapes to a #SHAPE_POLY_SET.
@@ -395,15 +373,13 @@ public:
      * Clear the current custom shape primitives list and import a new list.  Copies the input,
      * which is not altered.
      */
-    void ReplacePrimitives( PCB_LAYER_ID aLayer,
-                            const std::vector<std::shared_ptr<PCB_SHAPE>>& aPrimitivesList );
+    void ReplacePrimitives( PCB_LAYER_ID aLayer, const std::vector<std::shared_ptr<PCB_SHAPE>>& aPrimitivesList );
 
     /**
      * Import a custom shape primitive list (composed of basic shapes) and add items to the
      * current list.  Copies the input, which is not altered.
      */
-    void AppendPrimitives( PCB_LAYER_ID aLayer,
-                           const std::vector<std::shared_ptr<PCB_SHAPE>>& aPrimitivesList );
+    void AppendPrimitives( PCB_LAYER_ID aLayer, const std::vector<std::shared_ptr<PCB_SHAPE>>& aPrimitivesList );
 
     /**
      * Add item to the custom shape primitives list
@@ -427,25 +403,28 @@ public:
     void GetPrimitiveLibScale( double& aScaleX, double& aScaleY ) const;
 
     // For property system
-    void SetOrientationDegrees( double aOrientation )
-    {
-        SetOrientation( EDA_ANGLE( aOrientation, DEGREES_T ) );
-    }
+    void   SetOrientationDegrees( double aOrientation ) { SetOrientation( EDA_ANGLE( aOrientation, DEGREES_T ) ); }
     double GetOrientationDegrees() const { return GetOrientation().AsDegrees(); }
 
-    void SetPrimaryDrillShape( PAD_DRILL_SHAPE aShape );
+    void            SetPrimaryDrillShape( PAD_DRILL_SHAPE aShape );
     PAD_DRILL_SHAPE GetPrimaryDrillShape() const { return m_padStack.Drill().shape; }
 
-    void SetDrillShape( PAD_DRILL_SHAPE aShape ) { SetPrimaryDrillShape( aShape ); }
+    void            SetDrillShape( PAD_DRILL_SHAPE aShape ) { SetPrimaryDrillShape( aShape ); }
     PAD_DRILL_SHAPE GetDrillShape() const { return GetPrimaryDrillShape(); }
 
-    void SetPrimaryDrillStartLayer( PCB_LAYER_ID aLayer );
+    void         SetPrimaryDrillStartLayer( PCB_LAYER_ID aLayer );
     PCB_LAYER_ID GetPrimaryDrillStartLayer() const { return m_padStack.Drill().start; }
-    void SetPrimaryDrillEndLayer( PCB_LAYER_ID aLayer );
+    void         SetPrimaryDrillEndLayer( PCB_LAYER_ID aLayer );
     PCB_LAYER_ID GetPrimaryDrillEndLayer() const { return m_padStack.Drill().end; }
 
-    void SetFrontPostMachining( const std::optional<PAD_DRILL_POST_MACHINING_MODE>& aMode ) { m_padStack.FrontPostMachining().mode = aMode; }
-    std::optional<PAD_DRILL_POST_MACHINING_MODE> GetFrontPostMachining() const { return m_padStack.FrontPostMachining().mode; }
+    void SetFrontPostMachining( const std::optional<PAD_DRILL_POST_MACHINING_MODE>& aMode )
+    {
+        m_padStack.FrontPostMachining().mode = aMode;
+    }
+    std::optional<PAD_DRILL_POST_MACHINING_MODE> GetFrontPostMachining() const
+    {
+        return m_padStack.FrontPostMachining().mode;
+    }
 
     void SetFrontPostMachiningMode( PAD_DRILL_POST_MACHINING_MODE aMode )
     {
@@ -458,14 +437,20 @@ public:
     }
 
     void SetFrontPostMachiningSize( int aSize ) { m_padStack.FrontPostMachining().size = aSize; }
-    int GetFrontPostMachiningSize() const { return m_padStack.FrontPostMachining().size; }
+    int  GetFrontPostMachiningSize() const { return m_padStack.FrontPostMachining().size; }
     void SetFrontPostMachiningDepth( int aDepth ) { m_padStack.FrontPostMachining().depth = aDepth; }
-    int GetFrontPostMachiningDepth() const { return m_padStack.FrontPostMachining().depth; }
+    int  GetFrontPostMachiningDepth() const { return m_padStack.FrontPostMachining().depth; }
     void SetFrontPostMachiningAngle( int aAngle ) { m_padStack.FrontPostMachining().angle = aAngle; }
-    int GetFrontPostMachiningAngle() const { return m_padStack.FrontPostMachining().angle; }
+    int  GetFrontPostMachiningAngle() const { return m_padStack.FrontPostMachining().angle; }
 
-    void SetBackPostMachining( const std::optional<PAD_DRILL_POST_MACHINING_MODE>& aMode ) { m_padStack.BackPostMachining().mode = aMode; }
-    std::optional<PAD_DRILL_POST_MACHINING_MODE> GetBackPostMachining() const { return m_padStack.BackPostMachining().mode; }
+    void SetBackPostMachining( const std::optional<PAD_DRILL_POST_MACHINING_MODE>& aMode )
+    {
+        m_padStack.BackPostMachining().mode = aMode;
+    }
+    std::optional<PAD_DRILL_POST_MACHINING_MODE> GetBackPostMachining() const
+    {
+        return m_padStack.BackPostMachining().mode;
+    }
 
     void SetBackPostMachiningMode( PAD_DRILL_POST_MACHINING_MODE aMode )
     {
@@ -478,11 +463,11 @@ public:
     }
 
     void SetBackPostMachiningSize( int aSize ) { m_padStack.BackPostMachining().size = aSize; }
-    int GetBackPostMachiningSize() const { return m_padStack.BackPostMachining().size; }
+    int  GetBackPostMachiningSize() const { return m_padStack.BackPostMachining().size; }
     void SetBackPostMachiningDepth( int aDepth ) { m_padStack.BackPostMachining().depth = aDepth; }
-    int GetBackPostMachiningDepth() const { return m_padStack.BackPostMachining().depth; }
+    int  GetBackPostMachiningDepth() const { return m_padStack.BackPostMachining().depth; }
     void SetBackPostMachiningAngle( int aAngle ) { m_padStack.BackPostMachining().angle = aAngle; }
-    int GetBackPostMachiningAngle() const { return m_padStack.BackPostMachining().angle; }
+    int  GetBackPostMachiningAngle() const { return m_padStack.BackPostMachining().angle; }
 
     /**
      * Check if a layer is affected by backdrilling or post-machining operations.
@@ -521,54 +506,51 @@ public:
      */
     bool HasCopperRemoved( PCB_LAYER_ID aLayer ) const;
 
-    void SetPrimaryDrillFilled( const std::optional<bool>& aFilled );
-    void SetPrimaryDrillFilledFlag( bool aFilled );
+    void                SetPrimaryDrillFilled( const std::optional<bool>& aFilled );
+    void                SetPrimaryDrillFilledFlag( bool aFilled );
     std::optional<bool> GetPrimaryDrillFilled() const { return m_padStack.Drill().is_filled; }
-    bool GetPrimaryDrillFilledFlag() const { return m_padStack.Drill().is_filled.value_or( false ); }
+    bool                GetPrimaryDrillFilledFlag() const { return m_padStack.Drill().is_filled.value_or( false ); }
 
-    void SetPrimaryDrillCapped( const std::optional<bool>& aCapped );
-    void SetPrimaryDrillCappedFlag( bool aCapped );
+    void                SetPrimaryDrillCapped( const std::optional<bool>& aCapped );
+    void                SetPrimaryDrillCappedFlag( bool aCapped );
     std::optional<bool> GetPrimaryDrillCapped() const { return m_padStack.Drill().is_capped; }
-    bool GetPrimaryDrillCappedFlag() const { return m_padStack.Drill().is_capped.value_or( false ); }
+    bool                GetPrimaryDrillCappedFlag() const { return m_padStack.Drill().is_capped.value_or( false ); }
 
-    void SetSecondaryDrillSize( const VECTOR2I& aSize );
+    void            SetSecondaryDrillSize( const VECTOR2I& aSize );
     const VECTOR2I& GetSecondaryDrillSize() const { return m_padStack.SecondaryDrill().size; }
-    void ClearSecondaryDrillSize();
+    void            ClearSecondaryDrillSize();
 
     void SetSecondaryDrillSizeX( int aX );
-    int GetSecondaryDrillSizeX() const { return m_padStack.SecondaryDrill().size.x; }
+    int  GetSecondaryDrillSizeX() const { return m_padStack.SecondaryDrill().size.x; }
     void SetSecondaryDrillSizeY( int aY );
-    int GetSecondaryDrillSizeY() const { return m_padStack.SecondaryDrill().size.y; }
+    int  GetSecondaryDrillSizeY() const { return m_padStack.SecondaryDrill().size.y; }
 
-    void SetSecondaryDrillShape( PAD_DRILL_SHAPE aShape );
+    void            SetSecondaryDrillShape( PAD_DRILL_SHAPE aShape );
     PAD_DRILL_SHAPE GetSecondaryDrillShape() const { return m_padStack.SecondaryDrill().shape; }
 
-    void SetSecondaryDrillStartLayer( PCB_LAYER_ID aLayer );
+    void         SetSecondaryDrillStartLayer( PCB_LAYER_ID aLayer );
     PCB_LAYER_ID GetSecondaryDrillStartLayer() const { return m_padStack.SecondaryDrill().start; }
-    void SetSecondaryDrillEndLayer( PCB_LAYER_ID aLayer );
+    void         SetSecondaryDrillEndLayer( PCB_LAYER_ID aLayer );
     PCB_LAYER_ID GetSecondaryDrillEndLayer() const { return m_padStack.SecondaryDrill().end; }
 
-    void SetTertiaryDrillSize( const VECTOR2I& aSize );
+    void            SetTertiaryDrillSize( const VECTOR2I& aSize );
     const VECTOR2I& GetTertiaryDrillSize() const { return m_padStack.TertiaryDrill().size; }
-    void ClearTertiaryDrillSize();
+    void            ClearTertiaryDrillSize();
 
     void SetTertiaryDrillSizeX( int aX );
-    int GetTertiaryDrillSizeX() const { return m_padStack.TertiaryDrill().size.x; }
+    int  GetTertiaryDrillSizeX() const { return m_padStack.TertiaryDrill().size.x; }
     void SetTertiaryDrillSizeY( int aY );
-    int GetTertiaryDrillSizeY() const { return m_padStack.TertiaryDrill().size.y; }
+    int  GetTertiaryDrillSizeY() const { return m_padStack.TertiaryDrill().size.y; }
 
-    void SetTertiaryDrillShape( PAD_DRILL_SHAPE aShape );
+    void            SetTertiaryDrillShape( PAD_DRILL_SHAPE aShape );
     PAD_DRILL_SHAPE GetTertiaryDrillShape() const { return m_padStack.TertiaryDrill().shape; }
 
-    void SetTertiaryDrillStartLayer( PCB_LAYER_ID aLayer );
+    void         SetTertiaryDrillStartLayer( PCB_LAYER_ID aLayer );
     PCB_LAYER_ID GetTertiaryDrillStartLayer() const { return m_padStack.TertiaryDrill().start; }
-    void SetTertiaryDrillEndLayer( PCB_LAYER_ID aLayer );
+    void         SetTertiaryDrillEndLayer( PCB_LAYER_ID aLayer );
     PCB_LAYER_ID GetTertiaryDrillEndLayer() const { return m_padStack.TertiaryDrill().end; }
 
-    bool IsDirty() const
-    {
-        return m_shapesDirty || m_polyDirty[ERROR_INSIDE] || m_polyDirty[ERROR_OUTSIDE];
-    }
+    bool IsDirty() const { return m_shapesDirty || m_polyDirty[ERROR_INSIDE] || m_polyDirty[ERROR_OUTSIDE]; }
 
     void SetDirty()
     {
@@ -578,34 +560,31 @@ public:
     }
 
     void SetLayerSet( const LSET& aLayers ) override;
-    LSET GetLayerSet() const override           { return m_padStack.LayerSet(); }
+    LSET GetLayerSet() const override { return m_padStack.LayerSet(); }
 
-    void SetAttribute( PAD_ATTRIB aAttribute );
-    PAD_ATTRIB GetAttribute() const             { return m_attribute; }
+    void       SetAttribute( PAD_ATTRIB aAttribute );
+    PAD_ATTRIB GetAttribute() const { return m_attribute; }
 
-    void SetProperty( PAD_PROP aProperty );
-    PAD_PROP GetProperty() const                { return m_property; }
+    void     SetProperty( PAD_PROP aProperty );
+    PAD_PROP GetProperty() const { return m_property; }
 
     // We don't currently have an attribute for APERTURE, and adding one will change the file
     // format, so for now just infer a copper-less pad to be an APERTURE pad.
-    bool IsAperturePad() const
-    {
-        return ( m_padStack.LayerSet() & LSET::AllCuMask() ).none();
-    }
+    bool IsAperturePad() const { return ( m_padStack.LayerSet() & LSET::AllCuMask() ).none(); }
 
     void                    SetSimElectricalType( PAD_SIM_ELECTRICAL_TYPE aType ) { m_simElectricalType = aType; }
     PAD_SIM_ELECTRICAL_TYPE GetSimElectricalType() const { return m_simElectricalType; }
 
     bool IsNPTHWithNoCopper() const;
 
-    void SetPadToDieLength( int aLength )       { m_lengthPadToDie = aLength; }
-    int GetPadToDieLength() const               { return m_lengthPadToDie; }
+    void SetPadToDieLength( int aLength ) { m_lengthPadToDie = aLength; }
+    int  GetPadToDieLength() const { return m_lengthPadToDie; }
 
     void SetPadToDieDelay( int aDelay ) { m_delayPadToDie = aDelay; }
     int  GetPadToDieDelay() const { return m_delayPadToDie; }
 
-    std::optional<int> GetLocalClearance() const override   { return m_padStack.Clearance(); }
-    void SetLocalClearance( std::optional<int> aClearance ) { m_padStack.Clearance() = aClearance; }
+    std::optional<int> GetLocalClearance() const override { return m_padStack.Clearance(); }
+    void               SetLocalClearance( std::optional<int> aClearance ) { m_padStack.Clearance() = aClearance; }
 
     std::optional<int> GetLocalSolderMaskMargin() const { return m_padStack.SolderMaskMargin(); }
     void               SetLocalSolderMaskMargin( std::optional<int> aMargin )
@@ -621,11 +600,8 @@ public:
         m_padStack.SolderPasteMargin( B_Paste ) = aMargin;
     }
 
-    std::optional<double> GetLocalSolderPasteMarginRatio() const
-    {
-        return m_padStack.SolderPasteMarginRatio();
-    }
-    void SetLocalSolderPasteMarginRatio( std::optional<double> aRatio )
+    std::optional<double> GetLocalSolderPasteMarginRatio() const { return m_padStack.SolderPasteMarginRatio(); }
+    void                  SetLocalSolderPasteMarginRatio( std::optional<double> aRatio )
     {
         m_padStack.SolderPasteMarginRatio( F_Paste ) = aRatio;
         m_padStack.SolderPasteMarginRatio( B_Paste ) = aRatio;
@@ -661,9 +637,8 @@ public:
      * @param aErrorLoc should the approximation error be placed outside or inside the polygon?
      * @param aIgnoreLineWidth used for edge cuts where the line width is only for visualization.
      */
-    void TransformShapeToPolygon( SHAPE_POLY_SET& aBuffer, PCB_LAYER_ID aLayer, int aClearance,
-                                  int aMaxError, ERROR_LOC aErrorLoc = ERROR_INSIDE,
-                                  bool aIgnoreLineWidth = false ) const override;
+    void TransformShapeToPolygon( SHAPE_POLY_SET& aBuffer, PCB_LAYER_ID aLayer, int aClearance, int aMaxError,
+                                  ERROR_LOC aErrorLoc = ERROR_INSIDE, bool aIgnoreLineWidth = false ) const override;
 
     /**
      * Build the corner list of the polygonal drill shape in the board coordinate system.
@@ -694,12 +669,12 @@ public:
      *              backdrilling, countersinking, etc. to affect the shape used for resolving the
      *              physical_clearance.
      */
-    std::shared_ptr<SHAPE> GetEffectiveShape( PCB_LAYER_ID aLayer = UNDEFINED_LAYER,
-                                              FLASHING aFlash = FLASHING::DEFAULT,
+    std::shared_ptr<SHAPE> GetEffectiveShape( PCB_LAYER_ID     aLayer = UNDEFINED_LAYER,
+                                              FLASHING         aFlash = FLASHING::DEFAULT,
                                               DRC_CONSTRAINT_T aUsage = NULL_CONSTRAINT ) const override;
 
     const std::shared_ptr<SHAPE_POLY_SET>& GetEffectivePolygon( PCB_LAYER_ID aLayer,
-                                                                ERROR_LOC aErrorLoc = ERROR_INSIDE ) const;
+                                                                ERROR_LOC    aErrorLoc = ERROR_INSIDE ) const;
 
     /**
      * Return the pad's hole: a SHAPE_SEGMENT for a round or oblong hole, a SHAPE_SIMPLE for a
@@ -781,13 +756,10 @@ public:
     {
         m_padStack.SetThermalSpokeAngle( aAngle, aLayer );
     }
-    EDA_ANGLE GetThermalSpokeAngle( PCB_LAYER_ID aLayer ) const
-    {
-        return m_padStack.ThermalSpokeAngle( aLayer );
-    }
+    EDA_ANGLE GetThermalSpokeAngle( PCB_LAYER_ID aLayer ) const { return m_padStack.ThermalSpokeAngle( aLayer ); }
 
     void SetThermalGap( PCB_LAYER_ID aLayer, int aGap ) { m_padStack.ThermalGap( aLayer ) = aGap; }
-    int GetThermalGap(PCB_LAYER_ID aLayer ) const { return m_padStack.ThermalGap( aLayer ).value_or( 0 ); }
+    int  GetThermalGap( PCB_LAYER_ID aLayer ) const { return m_padStack.ThermalGap( aLayer ).value_or( 0 ); }
 
     int GetLocalThermalGapOverride( PCB_LAYER_ID aLayer, wxString* aSource ) const;
 
@@ -795,7 +767,7 @@ public:
     {
         return m_padStack.ThermalGap( aLayer );
     }
-    void SetLocalThermalGapOverride(  PCB_LAYER_ID aLayer, const std::optional<int>& aOverride )
+    void SetLocalThermalGapOverride( PCB_LAYER_ID aLayer, const std::optional<int>& aOverride )
     {
         m_padStack.ThermalGap( aLayer ) = aOverride;
     }
@@ -828,18 +800,12 @@ public:
      * Set the ratio between the smaller X or Y size and the rounded corner radius.
      * Cannot be > 0.5; the normalized IPC-7351C value is 0.25
      */
-    void SetRoundRectRadiusRatio( PCB_LAYER_ID aLayer, double aRadiusScale );
-    double GetRoundRectRadiusRatio( PCB_LAYER_ID aLayer ) const
-    {
-        return m_padStack.RoundRectRadiusRatio( aLayer );
-    }
+    void   SetRoundRectRadiusRatio( PCB_LAYER_ID aLayer, double aRadiusScale );
+    double GetRoundRectRadiusRatio( PCB_LAYER_ID aLayer ) const { return m_padStack.RoundRectRadiusRatio( aLayer ); }
 
     // For properties panel, which only supports normal padstacks
-    void SetFrontRoundRectRadiusRatio( double aRadiusScale );
-    double GetFrontRoundRectRadiusRatio() const
-    {
-       return m_padStack.RoundRectRadiusRatio( F_Cu );
-    }
+    void   SetFrontRoundRectRadiusRatio( double aRadiusScale );
+    double GetFrontRoundRectRadiusRatio() const { return m_padStack.RoundRectRadiusRatio( F_Cu ); }
 
     // For properties panel, which only supports normal padstacks
     void SetFrontRoundRectRadiusSize( int aRadius );
@@ -851,11 +817,8 @@ public:
      * Set the ratio between the smaller X or Y size and chamfered corner size.
      * Cannot be < 0.5.
      */
-    void SetChamferRectRatio( PCB_LAYER_ID aLayer, double aChamferScale );
-    double GetChamferRectRatio( PCB_LAYER_ID aLayer ) const
-    {
-        return m_padStack.ChamferRatio( aLayer );
-    }
+    void   SetChamferRectRatio( PCB_LAYER_ID aLayer, double aChamferScale );
+    double GetChamferRectRatio( PCB_LAYER_ID aLayer ) const { return m_padStack.ChamferRatio( aLayer ); }
 
     /**
      * Has meaning only for chamfered rectangular pads.
@@ -870,16 +833,13 @@ public:
         m_padStack.SetChamferPositions( aPositions, aLayer );
     }
 
-    int GetChamferPositions( PCB_LAYER_ID aLayer ) const
-    {
-        return m_padStack.ChamferPositions( aLayer );
-    }
+    int GetChamferPositions( PCB_LAYER_ID aLayer ) const { return m_padStack.ChamferPositions( aLayer ); }
 
     /**
      * @return the netcode.
      */
-    int GetSubRatsnest() const                  { return m_subRatsnest; }
-    void SetSubRatsnest( int aSubRatsnest )     { m_subRatsnest = aSubRatsnest; }
+    int  GetSubRatsnest() const { return m_subRatsnest; }
+    void SetSubRatsnest( int aSubRatsnest ) { m_subRatsnest = aSubRatsnest; }
 
     /**
      * @deprecated - use Padstack().SetUnconnectedLayerMode()
@@ -892,10 +852,7 @@ public:
                                                  : UNCONNECTED_LAYER_MODE::KEEP_ALL );
     }
 
-    bool GetRemoveUnconnected() const
-    {
-        return m_padStack.UnconnectedLayerMode() != UNCONNECTED_LAYER_MODE::KEEP_ALL;
-    }
+    bool GetRemoveUnconnected() const { return m_padStack.UnconnectedLayerMode() != UNCONNECTED_LAYER_MODE::KEEP_ALL; }
 
     /**
      * @deprecated - use Padstack().SetUnconnectedLayerMode()
@@ -912,25 +869,17 @@ public:
         return m_padStack.UnconnectedLayerMode() == UNCONNECTED_LAYER_MODE::REMOVE_EXCEPT_START_AND_END;
     }
 
-    void SetUnconnectedLayerMode( UNCONNECTED_LAYER_MODE aMode )
-    {
-        m_padStack.SetUnconnectedLayerMode( aMode );
-    }
+    void SetUnconnectedLayerMode( UNCONNECTED_LAYER_MODE aMode ) { m_padStack.SetUnconnectedLayerMode( aMode ); }
 
-    UNCONNECTED_LAYER_MODE GetUnconnectedLayerMode() const
-    {
-        return m_padStack.UnconnectedLayerMode();
-    }
+    UNCONNECTED_LAYER_MODE GetUnconnectedLayerMode() const { return m_padStack.UnconnectedLayerMode(); }
 
     bool ConditionallyFlashed( PCB_LAYER_ID aLayer ) const
     {
         switch( m_padStack.UnconnectedLayerMode() )
         {
-        case UNCONNECTED_LAYER_MODE::KEEP_ALL:
-            return false;
+        case UNCONNECTED_LAYER_MODE::KEEP_ALL: return false;
 
-        case UNCONNECTED_LAYER_MODE::REMOVE_ALL:
-            return true;
+        case UNCONNECTED_LAYER_MODE::REMOVE_ALL: return true;
 
         case UNCONNECTED_LAYER_MODE::REMOVE_EXCEPT_START_AND_END:
         case UNCONNECTED_LAYER_MODE::START_END_ONLY:
@@ -942,10 +891,7 @@ public:
 
     void GetMsgPanelInfo( EDA_DRAW_FRAME* aFrame, std::vector<MSG_PANEL_ITEM>& aList ) override;
 
-    bool IsOnLayer( PCB_LAYER_ID aLayer ) const override
-    {
-        return m_padStack.LayerSet().test( aLayer );
-    }
+    bool IsOnLayer( PCB_LAYER_ID aLayer ) const override { return m_padStack.LayerSet().test( aLayer ); }
 
     /**
      * Check to see whether the pad should be flashed on the specific layer.
@@ -957,10 +903,7 @@ public:
      */
     bool FlashLayer( int aLayer, bool aOnlyCheckIfPermitted = false ) const;
 
-    bool CanFlashLayer( int aLayer )
-    {
-        return FlashLayer( aLayer, true );
-    }
+    bool CanFlashLayer( int aLayer ) { return FlashLayer( aLayer, true ); }
 
     PCB_LAYER_ID GetLayer() const override;
 
@@ -996,10 +939,7 @@ public:
     */
     std::vector<PCB_SHAPE*> Recombine( bool aIsDryRun, int aMaxError );
 
-    wxString GetClass() const override
-    {
-        return wxT( "PAD" );
-    }
+    wxString GetClass() const override { return wxT( "PAD" ); }
 
     /**
      * The bounding box is cached, so this will be efficient most of the time.
@@ -1015,9 +955,7 @@ public:
      */
     static int Compare( const PAD* aPadRef, const PAD* aPadCmp );
 
-    void Move( const VECTOR2I& aMoveVector ) override {
-        SetPosition( GetPosition() + aMoveVector );
-    }
+    void Move( const VECTOR2I& aMoveVector ) override { SetPosition( GetPosition() + aMoveVector ); }
 
     void Rotate( const VECTOR2I& aRotCentre, const EDA_ANGLE& aAngle ) override;
 
@@ -1034,7 +972,7 @@ public:
      * @return the GUI-appropriate name of the shape.
      */
     static wxString ShowPadShape( PAD_SHAPE aShape );
-    wxString ShowPadShape( PCB_LAYER_ID aLayer ) const;
+    wxString        ShowPadShape( PCB_LAYER_ID aLayer ) const;
 
     /**
      * An older version still used by place file writer
@@ -1053,10 +991,7 @@ public:
      *
      * Useful mainly for python scripts, because Clone returns an EDA_ITEM.
      */
-    PAD* ClonePad() const
-    {
-        return (PAD*) Clone();
-    }
+    PAD* ClonePad() const { return (PAD*) Clone(); }
 
     /**
      * Rebuild the effective shape cache (and bounding box and radius) for the pad and clears
@@ -1078,26 +1013,26 @@ public:
     void SetZoneLayerOverride( PCB_LAYER_ID aLayer, ZONE_LAYER_OVERRIDE aOverride );
 
     BACKDRILL_MODE GetBackdrillMode() const { return m_padStack.GetBackdrillMode(); }
-    void SetBackdrillMode( BACKDRILL_MODE aMode ) { m_padStack.SetBackdrillMode( aMode ); }
+    void           SetBackdrillMode( BACKDRILL_MODE aMode ) { m_padStack.SetBackdrillMode( aMode ); }
 
     std::optional<int> GetBottomBackdrillSize() const { return m_padStack.GetBackdrillSize( false ); }
     void SetBottomBackdrillSize( std::optional<int> aSize ) { m_padStack.SetBackdrillSize( false, aSize ); }
 
     PCB_LAYER_ID GetBottomBackdrillLayer() const { return m_padStack.GetBackdrillEndLayer( false ); }
-    void SetBottomBackdrillLayer( PCB_LAYER_ID aLayer ) { m_padStack.SetBackdrillEndLayer( false, aLayer ); }
+    void         SetBottomBackdrillLayer( PCB_LAYER_ID aLayer ) { m_padStack.SetBackdrillEndLayer( false, aLayer ); }
 
     std::optional<int> GetTopBackdrillSize() const { return m_padStack.GetBackdrillSize( true ); }
-    void SetTopBackdrillSize( std::optional<int> aSize ) { m_padStack.SetBackdrillSize( true, aSize ); }
+    void               SetTopBackdrillSize( std::optional<int> aSize ) { m_padStack.SetBackdrillSize( true, aSize ); }
 
     PCB_LAYER_ID GetTopBackdrillLayer() const { return m_padStack.GetBackdrillEndLayer( true ); }
-    void SetTopBackdrillLayer( PCB_LAYER_ID aLayer ) { m_padStack.SetBackdrillEndLayer( true, aLayer ); }
+    void         SetTopBackdrillLayer( PCB_LAYER_ID aLayer ) { m_padStack.SetBackdrillEndLayer( true, aLayer ); }
 
     double Similarity( const BOARD_ITEM& aOther ) const override;
 
     bool operator==( const PAD& aOther ) const;
     bool operator==( const BOARD_ITEM& aBoardItem ) const override;
 
-#if defined(DEBUG)
+#if defined( DEBUG )
     virtual void Show( int nestLevel, std::ostream& os ) const override { ShowDummy( os ); }
 #endif
 
@@ -1166,7 +1101,7 @@ protected:
         // The KiCad GUI doesn't currently support custom thermal gaps per layer.
         return m_padStack.ThermalGap( PADSTACK::TEMP_ALL_LAYERS );
     }
-    void setLocalThermalGapProperty(  const std::optional<int>& aOverride )
+    void setLocalThermalGapProperty( const std::optional<int>& aOverride )
     {
         // The KiCad GUI doesn't currently support custom thermal gaps per layer.  Make sure they're
         // uniform.
@@ -1189,14 +1124,14 @@ private:
     struct PAD_DRAW_CACHE_DATA
     {
         // Must be set to true to force rebuild shapes to draw (after geometry change for instance)
-        typedef std::map<PCB_LAYER_ID, std::shared_ptr<SHAPE_COMPOUND>> LAYER_SHAPE_MAP;
+        typedef std::map<PCB_LAYER_ID, std::shared_ptr<SHAPE_COMPOUND>>                LAYER_SHAPE_MAP;
         typedef std::map<PCB_LAYER_ID, std::array<std::shared_ptr<SHAPE_POLY_SET>, 2>> LAYER_POLYGON_MAP;
 
-        BOX2I                          m_effectiveBoundingBox;
-        LAYER_SHAPE_MAP                m_effectiveShapes;
-        std::shared_ptr<SHAPE>         m_effectiveHoleShape;
-        LAYER_POLYGON_MAP              m_effectivePolygons;
-        double                         m_lastGalZoomLevel = 0.0;
+        BOX2I                  m_effectiveBoundingBox;
+        LAYER_SHAPE_MAP        m_effectiveShapes;
+        std::shared_ptr<SHAPE> m_effectiveHoleShape;
+        LAYER_POLYGON_MAP      m_effectivePolygons;
+        double                 m_lastGalZoomLevel = 0.0;
     };
 
     PAD_DRAW_CACHE_DATA& getDrawCache() const;
@@ -1204,14 +1139,14 @@ private:
     std::shared_ptr<SHAPE_COMPOUND> getMaskShape( PCB_LAYER_ID aLayer, int aExpansion ) const;
 
 private:
-    wxString          m_number;             // Pad name (pin number in schematic)
-    wxString          m_pinFunction;        // Pin name in schematic
-    wxString          m_pinType;            // Pin electrical type in schematic
+    wxString m_number;      // Pad name (pin number in schematic)
+    wxString m_pinFunction; // Pin name in schematic
+    wxString m_pinType;     // Pin electrical type in schematic
 
-    VECTOR2I          m_libPos;             // Pad position in parent footprint's library frame
-    EDA_ORIENTATION   m_libOrientation;     // Pad orientation in parent footprint's library frame
+    VECTOR2I        m_libPos;         // Pad position in parent footprint's library frame
+    EDA_ORIENTATION m_libOrientation; // Pad orientation in parent footprint's library frame
 
-    PADSTACK          m_padStack;
+    PADSTACK m_padStack;
 
     // Mutex for shape building, poly building and zone layer overrides
     mutable std::mutex m_dataMutex;
@@ -1222,17 +1157,17 @@ private:
     mutable std::mutex                                                              m_maskShapeMutex;
     mutable std::map<PCB_LAYER_ID, std::pair<int, std::shared_ptr<SHAPE_COMPOUND>>> m_maskShapes;
 
-    mutable int       m_effectiveBoundingRadius;
+    mutable int m_effectiveBoundingRadius;
 
-    int               m_subRatsnest;        // Variable used to handle subnet (block) number in
-                                            //   ratsnest computations
+    int m_subRatsnest; // Variable used to handle subnet (block) number in
+                       //   ratsnest computations
 
-    PAD_ATTRIB        m_attribute = PAD_ATTRIB::PTH;
+    PAD_ATTRIB m_attribute = PAD_ATTRIB::PTH;
 
-    PAD_PROP          m_property;           // Property in fab files (BGA, FIDUCIAL, TESTPOINT, etc.)
+    PAD_PROP m_property; // Property in fab files (BGA, FIDUCIAL, TESTPOINT, etc.)
 
-    int               m_lengthPadToDie;     // Length net from pad to die, inside the package
-    int               m_delayPadToDie;      // Propagation delay from pad to die
+    int m_lengthPadToDie; // Length net from pad to die, inside the package
+    int m_delayPadToDie;  // Propagation delay from pad to die
 
     PAD_SIM_ELECTRICAL_TYPE m_simElectricalType{ PAD_SIM_ELECTRICAL_TYPE::NONE };
 

@@ -90,8 +90,8 @@ void PG_UNIT_EDITOR::UpdateFrame( EDA_DRAW_FRAME* aFrame )
 }
 
 
-wxPGWindowList PG_UNIT_EDITOR::CreateControls( wxPropertyGrid* aPropGrid, wxPGProperty* aProperty,
-                                               const wxPoint& aPos, const wxSize& aSize ) const
+wxPGWindowList PG_UNIT_EDITOR::CreateControls( wxPropertyGrid* aPropGrid, wxPGProperty* aProperty, const wxPoint& aPos,
+                                               const wxSize& aSize ) const
 {
     wxCHECK( m_unitBinder, wxPGWindowList( nullptr ) );
 
@@ -100,8 +100,7 @@ wxPGWindowList PG_UNIT_EDITOR::CreateControls( wxPropertyGrid* aPropGrid, wxPGPr
 #else
     wxString text = aProperty->GetValueAsString( wxPG_EDITABLE_VALUE );
 #endif
-    wxWindow* win = aPropGrid->GenerateEditorTextCtrl( aPos, aSize, text, nullptr, 0,
-                                                       aProperty->GetMaxLength() );
+    wxWindow*      win = aPropGrid->GenerateEditorTextCtrl( aPos, aSize, text, nullptr, 0, aProperty->GetMaxLength() );
     wxPGWindowList ret( win, nullptr );
 
     m_unitBinder->SetControl( win );
@@ -112,7 +111,7 @@ wxPGWindowList PG_UNIT_EDITOR::CreateControls( wxPropertyGrid* aPropGrid, wxPGPr
     {
         m_unitBinder->SetCoordType( prop->CoordType() );
     }
-    else if( dynamic_cast<PGPROPERTY_AREA*>( aProperty) != nullptr )
+    else if( dynamic_cast<PGPROPERTY_AREA*>( aProperty ) != nullptr )
     {
         m_unitBinder->SetDataType( EDA_DATA_TYPE::AREA );
     }
@@ -150,8 +149,7 @@ void PG_UNIT_EDITOR::UpdateControl( wxPGProperty* aProperty, wxWindow* aCtrl ) c
     {
         if( var.GetType() == wxT( "EDA_ANGLE" ) )
         {
-            EDA_ANGLE_VARIANT_DATA* angleData =
-                    static_cast<EDA_ANGLE_VARIANT_DATA*>( var.GetData() );
+            EDA_ANGLE_VARIANT_DATA* angleData = static_cast<EDA_ANGLE_VARIANT_DATA*>( var.GetData() );
             m_unitBinder->ChangeAngleValue( angleData->Angle() );
         }
         else if( !aProperty->IsValueUnspecified() )
@@ -193,8 +191,8 @@ void PG_UNIT_EDITOR::UpdateControl( wxPGProperty* aProperty, wxWindow* aCtrl ) c
 }
 
 
-bool PG_UNIT_EDITOR::OnEvent( wxPropertyGrid* aPropGrid, wxPGProperty* aProperty,
-                              wxWindow* aCtrl, wxEvent& aEvent ) const
+bool PG_UNIT_EDITOR::OnEvent( wxPropertyGrid* aPropGrid, wxPGProperty* aProperty, wxWindow* aCtrl,
+                              wxEvent& aEvent ) const
 {
     if( aEvent.GetEventType() == wxEVT_LEFT_UP )
     {
@@ -212,8 +210,7 @@ bool PG_UNIT_EDITOR::OnEvent( wxPropertyGrid* aPropGrid, wxPGProperty* aProperty
 }
 
 
-bool PG_UNIT_EDITOR::GetValueFromControl( wxVariant& aVariant, wxPGProperty* aProperty,
-                                          wxWindow* aCtrl ) const
+bool PG_UNIT_EDITOR::GetValueFromControl( wxVariant& aVariant, wxPGProperty* aProperty, wxWindow* aCtrl ) const
 {
     if( !m_unitBinder )
         return false;
@@ -276,7 +273,7 @@ bool PG_UNIT_EDITOR::GetValueFromControl( wxVariant& aVariant, wxPGProperty* aPr
     }
     else if( aVariant.GetType() == wxT( "std::optional<int>" ) )
     {
-        auto* variantData = static_cast<STD_OPTIONAL_INT_VARIANT_DATA*>( aVariant.GetData() );
+        auto*              variantData = static_cast<STD_OPTIONAL_INT_VARIANT_DATA*>( aVariant.GetData() );
         std::optional<int> result;
 
         if( m_unitBinder->IsNull() )
@@ -327,8 +324,8 @@ PG_CHECKBOX_EDITOR::PG_CHECKBOX_EDITOR() :
 }
 
 
-wxPGWindowList PG_CHECKBOX_EDITOR::CreateControls( wxPropertyGrid* aGrid, wxPGProperty* aProperty,
-                                                   const wxPoint& aPos, const wxSize& aSize ) const
+wxPGWindowList PG_CHECKBOX_EDITOR::CreateControls( wxPropertyGrid* aGrid, wxPGProperty* aProperty, const wxPoint& aPos,
+                                                   const wxSize& aSize ) const
 {
     // Override wx behavior and toggle unspecified checkboxes to "true"
     // CreateControls for a checkbox editor is only triggered when the user activates the checkbox
@@ -340,27 +337,26 @@ wxPGWindowList PG_CHECKBOX_EDITOR::CreateControls( wxPropertyGrid* aGrid, wxPGPr
 }
 
 
-bool PG_COLOR_EDITOR::OnEvent( wxPropertyGrid* aGrid [[maybe_unused]], wxPGProperty* aProperty [[maybe_unused]], wxWindow* aWindow [[maybe_unused]],
-                               wxEvent& aEvent [[maybe_unused]] ) const
+bool PG_COLOR_EDITOR::OnEvent( wxPropertyGrid* aGrid [[maybe_unused]], wxPGProperty* aProperty [[maybe_unused]],
+                               wxWindow* aWindow [[maybe_unused]], wxEvent& aEvent [[maybe_unused]] ) const
 {
     return false;
 }
 
 
-wxPGWindowList PG_COLOR_EDITOR::CreateControls( wxPropertyGrid* aGrid, wxPGProperty* aProperty,
-                                                const wxPoint& aPos, const wxSize& aSize ) const
+wxPGWindowList PG_COLOR_EDITOR::CreateControls( wxPropertyGrid* aGrid, wxPGProperty* aProperty, const wxPoint& aPos,
+                                                const wxSize& aSize ) const
 {
     auto colorProp = dynamic_cast<PGPROPERTY_COLOR4D*>( aProperty );
 
     if( !colorProp )
         return nullptr;
 
-    KIGFX::COLOR4D color    = colorFromProperty( aProperty );
+    KIGFX::COLOR4D color = colorFromProperty( aProperty );
     KIGFX::COLOR4D defColor = colorFromVariant( colorProp->GetDefaultValue() );
 
-    COLOR_SWATCH* editor = new COLOR_SWATCH( aGrid->GetPanel(), color, wxID_ANY,
-                                             colorProp->GetBackgroundColor(), defColor,
-                                             SWATCH_LARGE, true );
+    COLOR_SWATCH* editor = new COLOR_SWATCH( aGrid->GetPanel(), color, wxID_ANY, colorProp->GetBackgroundColor(),
+                                             defColor, SWATCH_LARGE, true );
     editor->SetPosition( aPos );
     editor->SetSize( aSize );
 
@@ -375,7 +371,7 @@ wxPGWindowList PG_COLOR_EDITOR::CreateControls( wxPropertyGrid* aGrid, wxPGPrope
                       if( prop )
                       {
                           wxVariant val;
-                          auto data = new COLOR4D_VARIANT_DATA( editor->GetSwatchColor() );
+                          auto      data = new COLOR4D_VARIANT_DATA( editor->GetSwatchColor() );
                           val.SetData( data );
                           aGrid->ChangePropertyValue( prop, val );
                       }
@@ -412,7 +408,7 @@ void PG_COLOR_EDITOR::UpdateControl( wxPGProperty* aProperty, wxWindow* aCtrl ) 
 
 KIGFX::COLOR4D PG_COLOR_EDITOR::colorFromVariant( const wxVariant& aVariant ) const
 {
-    KIGFX::COLOR4D color = KIGFX::COLOR4D::UNSPECIFIED;
+    KIGFX::COLOR4D        color = KIGFX::COLOR4D::UNSPECIFIED;
     COLOR4D_VARIANT_DATA* data = nullptr;
 
     if( aVariant.IsType( wxS( "COLOR4D" ) ) )
@@ -554,22 +550,21 @@ wxString PG_FPID_EDITOR::BuildEditorName( EDA_DRAW_FRAME* aFrame )
 }
 
 
-wxPGWindowList PG_FPID_EDITOR::CreateControls( wxPropertyGrid* aGrid, wxPGProperty* aProperty,
-                                               const wxPoint& aPos, const wxSize& aSize ) const
+wxPGWindowList PG_FPID_EDITOR::CreateControls( wxPropertyGrid* aGrid, wxPGProperty* aProperty, const wxPoint& aPos,
+                                               const wxSize& aSize ) const
 {
     wxPGMultiButton* buttons = new wxPGMultiButton( aGrid, aSize );
     buttons->Add( KiBitmap( BITMAPS::small_library ) );
     buttons->Finalize( aGrid, aPos );
-    wxSize textSize = buttons->GetPrimarySize();
-    wxWindow* textCtrl = aGrid->GenerateEditorTextCtrl( aPos, textSize, aProperty->GetValueAsString(),
-                                                        nullptr, 0, aProperty->GetMaxLength() );
+    wxSize         textSize = buttons->GetPrimarySize();
+    wxWindow*      textCtrl = aGrid->GenerateEditorTextCtrl( aPos, textSize, aProperty->GetValueAsString(), nullptr, 0,
+                                                             aProperty->GetMaxLength() );
     wxPGWindowList ret( textCtrl, buttons );
     return ret;
 }
 
 
-bool PG_FPID_EDITOR::OnEvent( wxPropertyGrid* aGrid, wxPGProperty* aProperty, wxWindow* aCtrl,
-                              wxEvent& aEvent ) const
+bool PG_FPID_EDITOR::OnEvent( wxPropertyGrid* aGrid, wxPGProperty* aProperty, wxWindow* aCtrl, wxEvent& aEvent ) const
 {
     if( aEvent.GetEventType() == wxEVT_BUTTON )
     {
@@ -602,7 +597,8 @@ bool PG_FPID_EDITOR::OnEvent( wxPropertyGrid* aGrid, wxPGProperty* aProperty, wx
 }
 
 
-PG_URL_EDITOR::PG_URL_EDITOR( EDA_DRAW_FRAME* aFrame ) : m_frame( aFrame )
+PG_URL_EDITOR::PG_URL_EDITOR( EDA_DRAW_FRAME* aFrame ) :
+        m_frame( aFrame )
 {
     m_editorName = BuildEditorName( aFrame );
 }
@@ -624,26 +620,24 @@ wxString PG_URL_EDITOR::BuildEditorName( EDA_DRAW_FRAME* aFrame )
 }
 
 
-wxPGWindowList PG_URL_EDITOR::CreateControls( wxPropertyGrid* aGrid, wxPGProperty* aProperty,
-                                              const wxPoint& aPos, const wxSize& aSize ) const
+wxPGWindowList PG_URL_EDITOR::CreateControls( wxPropertyGrid* aGrid, wxPGProperty* aProperty, const wxPoint& aPos,
+                                              const wxSize& aSize ) const
 {
     wxPGMultiButton* buttons = new wxPGMultiButton( aGrid, aSize );
     // Use a folder icon when no datasheet is set; otherwise use a globe icon.
     wxString urlValue = aProperty->GetValueAsString();
-    bool     hasUrl   = !( urlValue.IsEmpty() || urlValue == wxS( "~" ) );
+    bool     hasUrl = !( urlValue.IsEmpty() || urlValue == wxS( "~" ) );
     buttons->Add( KiBitmap( hasUrl ? BITMAPS::www : BITMAPS::small_folder ) );
     buttons->Finalize( aGrid, aPos );
-    wxSize textSize = buttons->GetPrimarySize();
-    wxWindow* textCtrl = aGrid->GenerateEditorTextCtrl( aPos, textSize,
-                                                       aProperty->GetValueAsString(), nullptr, 0,
-                                                       aProperty->GetMaxLength() );
+    wxSize         textSize = buttons->GetPrimarySize();
+    wxWindow*      textCtrl = aGrid->GenerateEditorTextCtrl( aPos, textSize, aProperty->GetValueAsString(), nullptr, 0,
+                                                             aProperty->GetMaxLength() );
     wxPGWindowList ret( textCtrl, buttons );
     return ret;
 }
 
 
-bool PG_URL_EDITOR::OnEvent( wxPropertyGrid* aGrid, wxPGProperty* aProperty, wxWindow* aCtrl,
-                             wxEvent& aEvent ) const
+bool PG_URL_EDITOR::OnEvent( wxPropertyGrid* aGrid, wxPGProperty* aProperty, wxWindow* aCtrl, wxEvent& aEvent ) const
 {
     if( aEvent.GetEventType() == wxEVT_BUTTON )
     {
@@ -655,16 +649,14 @@ bool PG_URL_EDITOR::OnEvent( wxPropertyGrid* aGrid, wxPGProperty* aProperty, wxW
         if( filename.IsEmpty() || filename == wxS( "~" ) )
         {
             wxFileDialog openFileDialog( m_frame, _( "Open file" ), wxS( "" ), wxS( "" ),
-                                         _( "All Files" ) + wxS( " (*.*)|*.*" ),
-                                         wxFD_OPEN | wxFD_FILE_MUST_EXIST );
+                                         _( "All Files" ) + wxS( " (*.*)|*.*" ), wxFD_OPEN | wxFD_FILE_MUST_EXIST );
 
             KIPLATFORM::UI::AllowNetworkFileSystems( &openFileDialog );
 
             if( openFileDialog.ShowModal() == wxID_OK )
             {
                 filename = openFileDialog.GetPath();
-                aGrid->ChangePropertyValue( aProperty, wxString::Format( wxS( "file://%s" ),
-                                                                         filename ) );
+                aGrid->ChangePropertyValue( aProperty, wxString::Format( wxS( "file://%s" ), filename ) );
             }
         }
         else
@@ -677,7 +669,7 @@ bool PG_URL_EDITOR::OnEvent( wxPropertyGrid* aGrid, wxPGProperty* aProperty, wxW
         {
             wxString newUrl = aProperty->GetValueAsString();
             bool     hasUrl = !( newUrl.IsEmpty() || newUrl == wxS( "~" ) );
-            auto     bmp    = KiBitmap( hasUrl ? BITMAPS::www : BITMAPS::small_folder );
+            auto     bmp = KiBitmap( hasUrl ? BITMAPS::www : BITMAPS::small_folder );
 
             if( wxWindow* win = wxDynamicCast( src, wxWindow ) )
             {

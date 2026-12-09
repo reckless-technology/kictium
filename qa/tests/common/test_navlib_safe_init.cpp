@@ -33,10 +33,11 @@ BOOST_AUTO_TEST_CASE( SuccessfulInit )
 {
     bool called = false;
 
-    bool result = SafeNavlibInit( [&called]()
-    {
-        called = true;
-    } );
+    bool result = SafeNavlibInit(
+            [&called]()
+            {
+                called = true;
+            } );
 
     BOOST_CHECK( result );
     BOOST_CHECK( called );
@@ -46,10 +47,11 @@ BOOST_AUTO_TEST_CASE( SuccessfulInit )
 
 BOOST_AUTO_TEST_CASE( ExceptionHandling )
 {
-    bool result = SafeNavlibInit( []()
-    {
-        throw std::runtime_error( "test exception" );
-    } );
+    bool result = SafeNavlibInit(
+            []()
+            {
+                throw std::runtime_error( "test exception" );
+            } );
 
     BOOST_CHECK( !result );
     BOOST_CHECK( !NavlibDriverCrashed() );
@@ -58,11 +60,11 @@ BOOST_AUTO_TEST_CASE( ExceptionHandling )
 
 BOOST_AUTO_TEST_CASE( SystemErrorHandling )
 {
-    bool result = SafeNavlibInit( []()
-    {
-        throw std::system_error( std::make_error_code( std::errc::connection_refused ),
-                                 "test system error" );
-    } );
+    bool result = SafeNavlibInit(
+            []()
+            {
+                throw std::system_error( std::make_error_code( std::errc::connection_refused ), "test system error" );
+            } );
 
     BOOST_CHECK( !result );
     BOOST_CHECK( !NavlibDriverCrashed() );
@@ -71,10 +73,11 @@ BOOST_AUTO_TEST_CASE( SystemErrorHandling )
 
 BOOST_AUTO_TEST_CASE( UnknownExceptionHandling )
 {
-    bool result = SafeNavlibInit( []()
-    {
-        throw 42;
-    } );
+    bool result = SafeNavlibInit(
+            []()
+            {
+                throw 42;
+            } );
 
     BOOST_CHECK( !result );
     BOOST_CHECK( !NavlibDriverCrashed() );
@@ -91,10 +94,11 @@ BOOST_AUTO_TEST_CASE( AbortRecovery )
     if( pid == 0 )
     {
         // Child process: test that SafeNavlibInit catches abort()
-        bool result = SafeNavlibInit( []()
-        {
-            abort();
-        } );
+        bool result = SafeNavlibInit(
+                []()
+                {
+                    abort();
+                } );
 
         // If we get here, recovery worked
         _exit( result ? 1 : 0 );
@@ -108,8 +112,7 @@ BOOST_AUTO_TEST_CASE( AbortRecovery )
 
         // The child should have exited normally (not killed by signal) with code 0
         // (indicating SafeNavlibInit returned false after catching the abort)
-        BOOST_CHECK_MESSAGE( WIFEXITED( status ),
-                             "Child process should exit normally after abort recovery" );
+        BOOST_CHECK_MESSAGE( WIFEXITED( status ), "Child process should exit normally after abort recovery" );
 
         if( WIFEXITED( status ) )
         {

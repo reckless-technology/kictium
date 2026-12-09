@@ -38,15 +38,14 @@ using namespace EDA_UNIT_UTILS::UI;
 wxDEFINE_EVENT( DELAY_FOCUS, wxCommandEvent );
 
 
-UNIT_BINDER::UNIT_BINDER( EDA_DRAW_FRAME* aParent, wxStaticText* aLabel, wxWindow* aValueCtrl,
-                          wxStaticText* aUnitLabel, bool allowEval, bool aBindFrameEvents ) :
+UNIT_BINDER::UNIT_BINDER( EDA_DRAW_FRAME* aParent, wxStaticText* aLabel, wxWindow* aValueCtrl, wxStaticText* aUnitLabel,
+                          bool allowEval, bool aBindFrameEvents ) :
         UNIT_BINDER( aParent, aParent, aLabel, aValueCtrl, aUnitLabel, allowEval, aBindFrameEvents )
 {
 }
 
 UNIT_BINDER::UNIT_BINDER( UNITS_PROVIDER* aUnitsProvider, wxWindow* aEventSource, wxStaticText* aLabel,
-                          wxWindow* aValueCtrl, wxStaticText* aUnitLabel, bool aAllowEval,
-                          bool aBindFocusEvent ) :
+                          wxWindow* aValueCtrl, wxStaticText* aUnitLabel, bool aAllowEval, bool aBindFocusEvent ) :
         m_bindFocusEvent( aBindFocusEvent ),
         m_label( aLabel ),
         m_valueCtrl( aValueCtrl ),
@@ -122,8 +121,8 @@ UNIT_BINDER::UNIT_BINDER( UNITS_PROVIDER* aUnitsProvider, wxWindow* aEventSource
 
     if( m_valueCtrl )
     {
-        m_valueCtrl->Connect( wxEVT_DESTROY, wxWindowDestroyEventHandler( UNIT_BINDER::onValueCtrlDestroyed ),
-                              nullptr, this );
+        m_valueCtrl->Connect( wxEVT_DESTROY, wxWindowDestroyEventHandler( UNIT_BINDER::onValueCtrlDestroyed ), nullptr,
+                              this );
         m_valueCtrl->Connect( wxEVT_SET_FOCUS, wxFocusEventHandler( UNIT_BINDER::onSetFocus ), nullptr, this );
         m_valueCtrl->Connect( wxEVT_KILL_FOCUS, wxFocusEventHandler( UNIT_BINDER::onKillFocus ), nullptr, this );
         m_valueCtrl->Connect( wxEVT_LEFT_UP, wxMouseEventHandler( UNIT_BINDER::onClick ), nullptr, this );
@@ -135,8 +134,8 @@ UNIT_BINDER::UNIT_BINDER( UNITS_PROVIDER* aUnitsProvider, wxWindow* aEventSource
 
     if( m_eventSource )
     {
-        m_eventSource->Connect( EDA_EVT_UNITS_CHANGED, wxCommandEventHandler( UNIT_BINDER::onUnitsChanged ),
-                               nullptr, this );
+        m_eventSource->Connect( EDA_EVT_UNITS_CHANGED, wxCommandEventHandler( UNIT_BINDER::onUnitsChanged ), nullptr,
+                                this );
     }
 }
 
@@ -161,8 +160,8 @@ UNIT_BINDER::~UNIT_BINDER()
 
     if( m_eventSource )
     {
-        m_eventSource->Disconnect( EDA_EVT_UNITS_CHANGED, wxCommandEventHandler( UNIT_BINDER::onUnitsChanged ),
-                                   nullptr, this );
+        m_eventSource->Disconnect( EDA_EVT_UNITS_CHANGED, wxCommandEventHandler( UNIT_BINDER::onUnitsChanged ), nullptr,
+                                   this );
     }
 }
 
@@ -172,7 +171,7 @@ void UNIT_BINDER::SetUnits( EDA_UNITS aUnits )
     m_units = aUnits;
 
     m_eval.SetDefaultUnits( m_units );
-    m_eval.LocaleChanged();  // In case locale changed since last run
+    m_eval.LocaleChanged(); // In case locale changed since last run
 
     if( m_unitLabel )
         m_unitLabel->SetLabel( EDA_UNIT_UTILS::GetLabel( m_units, m_dataType ) );
@@ -236,8 +235,7 @@ void UNIT_BINDER::onClick( wxMouseEvent& aEvent )
 {
     wxTextEntry* textEntry = dynamic_cast<wxTextEntry*>( m_valueCtrl );
 
-    if( textEntry && ( textEntry->GetValue() == INDETERMINATE_ACTION
-                    || textEntry->GetValue() == INDETERMINATE_STATE ) )
+    if( textEntry && ( textEntry->GetValue() == INDETERMINATE_ACTION || textEntry->GetValue() == INDETERMINATE_STATE ) )
     {
         // These are tokens, not strings, so do a select all
         textEntry->SelectAll();
@@ -305,8 +303,7 @@ void UNIT_BINDER::onSetFocus( wxFocusEvent& aEvent )
             m_needsEval = true;
         }
 
-        if( textEntry->GetValue() == INDETERMINATE_ACTION
-                || textEntry->GetValue() == INDETERMINATE_STATE )
+        if( textEntry->GetValue() == INDETERMINATE_ACTION || textEntry->GetValue() == INDETERMINATE_STATE )
         {
             // These are tokens, not strings, so do a select all
             textEntry->SelectAll();
@@ -347,7 +344,7 @@ void UNIT_BINDER::onKillFocus( wxFocusEvent& aEvent )
             if( wxTheClipboard->Open() )
             {
                 wxString sel = textEntry->GetStringSelection();
-                bool clipTarget = wxTheClipboard->IsUsingPrimarySelection();
+                bool     clipTarget = wxTheClipboard->IsUsingPrimarySelection();
                 wxTheClipboard->UsePrimarySelection( true );
                 wxTheClipboard->SetData( new wxTextDataObject( sel ) );
                 wxTheClipboard->UsePrimarySelection( clipTarget );
@@ -392,11 +389,11 @@ UNIT_BINDER::RANGE_BOUND UNIT_BINDER::ConvertRangeBound( const EDA_IU_SCALE& aIu
 
     switch( aDataType )
     {
-    case EDA_DATA_TYPE::AREA:     conversions = 2; break;
-    case EDA_DATA_TYPE::VOLUME:   conversions = 3; break;
+    case EDA_DATA_TYPE::AREA: conversions = 2; break;
+    case EDA_DATA_TYPE::VOLUME: conversions = 3; break;
     case EDA_DATA_TYPE::UNITLESS: conversions = 0; break;
-    case EDA_DATA_TYPE::ANGLE:    conversions = 0; break;
-    default:                      conversions = 1; break;
+    case EDA_DATA_TYPE::ANGLE: conversions = 0; break;
+    default: conversions = 1; break;
     }
 
     double boundIU = aBound;
@@ -415,9 +412,7 @@ bool UNIT_BINDER::Validate( double aMin, double aMax, EDA_UNITS aUnits )
 {
     wxTextEntry* textEntry = dynamic_cast<wxTextEntry*>( m_valueCtrl );
 
-    if( !textEntry
-            || textEntry->GetValue() == INDETERMINATE_ACTION
-            || textEntry->GetValue() == INDETERMINATE_STATE )
+    if( !textEntry || textEntry->GetValue() == INDETERMINATE_ACTION || textEntry->GetValue() == INDETERMINATE_STATE )
     {
         return true;
     }
@@ -428,8 +423,7 @@ bool UNIT_BINDER::Validate( double aMin, double aMax, EDA_UNITS aUnits )
 
     if( GetValue() < minBound.internalUnits )
     {
-        m_errorMessage = wxString::Format( _( "%s must be at least %s." ),
-                                           valueDescriptionFromLabel( m_label ),
+        m_errorMessage = wxString::Format( _( "%s must be at least %s." ), valueDescriptionFromLabel( m_label ),
                                            minBound.displayText );
 
         textEntry->SelectAll();
@@ -442,8 +436,7 @@ bool UNIT_BINDER::Validate( double aMin, double aMax, EDA_UNITS aUnits )
 
     if( GetValue() > maxBound.internalUnits )
     {
-        m_errorMessage = wxString::Format( _( "%s must be less than %s." ),
-                                           valueDescriptionFromLabel( m_label ),
+        m_errorMessage = wxString::Format( _( "%s must be less than %s." ), valueDescriptionFromLabel( m_label ),
                                            maxBound.displayText );
 
         textEntry->SelectAll();
@@ -477,8 +470,7 @@ void UNIT_BINDER::SetValue( long long int aValue )
 void UNIT_BINDER::SetDoubleValue( double aValue )
 {
     double   displayValue = m_originTransforms.ToDisplay( aValue, m_coordType );
-    wxString textValue = StringFromValue( *m_iuScale, m_units, setPrecision( displayValue, false ), false,
-                                          m_dataType );
+    wxString textValue = StringFromValue( *m_iuScale, m_units, setPrecision( displayValue, false ), false, m_dataType );
 
     if( displayValue == 0 && !std::signbit( displayValue ) && m_negativeZero )
         SetValue( wxT( "-" ) + textValue );
@@ -518,15 +510,13 @@ void UNIT_BINDER::SetValue( const wxString& aValue )
 
     if( m_unitLabel )
         m_unitLabel->SetLabel( EDA_UNIT_UTILS::GetLabel( m_units, m_dataType ) );
-
 }
 
 
 wxString UNIT_BINDER::getTextForValue( long long int aValue ) const
 {
     const double displayValue = m_originTransforms.ToDisplay( aValue, m_coordType );
-    wxString     textValue = StringFromValue( *m_iuScale, m_units, setPrecision( displayValue, false ), false,
-                                              m_dataType );
+    wxString textValue = StringFromValue( *m_iuScale, m_units, setPrecision( displayValue, false ), false, m_dataType );
 
     if( displayValue == 0 && m_negativeZero )
         textValue = wxT( "-" ) + textValue;
@@ -538,8 +528,7 @@ wxString UNIT_BINDER::getTextForValue( long long int aValue ) const
 wxString UNIT_BINDER::getTextForDoubleValue( double aValue ) const
 {
     const double displayValue = m_originTransforms.ToDisplay( aValue, m_coordType );
-    wxString     textValue = StringFromValue(  *m_iuScale, m_units, setPrecision( displayValue, false ), false,
-                                               m_dataType );
+    wxString textValue = StringFromValue( *m_iuScale, m_units, setPrecision( displayValue, false ), false, m_dataType );
 
     if( displayValue == 0 && !std::signbit( displayValue ) && m_negativeZero )
         textValue = wxT( "-" ) + textValue;
@@ -697,7 +686,7 @@ double UNIT_BINDER::setPrecision( double aValue, bool aValueUsesUserUnits ) cons
 {
     if( m_precision > 1 )
     {
-        int scale = pow( 10, m_precision );
+        int     scale = pow( 10, m_precision );
         int64_t tmp = aValue;
 
         if( !aValueUsesUserUnits )
@@ -866,9 +855,9 @@ void PROPERTY_EDITOR_UNIT_BINDER::SetControl( wxWindow* aControl )
 
     if( m_valueCtrl )
     {
-        m_valueCtrl->Bind( wxEVT_SET_FOCUS,  &PROPERTY_EDITOR_UNIT_BINDER::onSetFocus,  this );
+        m_valueCtrl->Bind( wxEVT_SET_FOCUS, &PROPERTY_EDITOR_UNIT_BINDER::onSetFocus, this );
         m_valueCtrl->Bind( wxEVT_KILL_FOCUS, &PROPERTY_EDITOR_UNIT_BINDER::onKillFocus, this );
-        m_valueCtrl->Bind( wxEVT_LEFT_UP,    &PROPERTY_EDITOR_UNIT_BINDER::onClick,     this );
+        m_valueCtrl->Bind( wxEVT_LEFT_UP, &PROPERTY_EDITOR_UNIT_BINDER::onClick, this );
 
         m_valueCtrl->Bind( wxEVT_SHOW,
                            [&]( wxShowEvent& e )

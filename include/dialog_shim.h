@@ -80,10 +80,8 @@ KICOMMON_API wxRect ClampRectToDisplay( const wxRect& aRect, const wxRect& aClie
 class KICOMMON_API DIALOG_SHIM : public wxDialog, public KIWAY_HOLDER
 {
 public:
-    DIALOG_SHIM( wxWindow* aParent, wxWindowID id, const wxString& title,
-                 const wxPoint& pos = wxDefaultPosition,
-                 const wxSize& size = wxDefaultSize,
-                 long style = wxDEFAULT_FRAME_STYLE | wxRESIZE_BORDER,
+    DIALOG_SHIM( wxWindow* aParent, wxWindowID id, const wxString& title, const wxPoint& pos = wxDefaultPosition,
+                 const wxSize& size = wxDefaultSize, long style = wxDEFAULT_FRAME_STYLE | wxRESIZE_BORDER,
                  const wxString& name = wxDialogNameStr );
 
     ~DIALOG_SHIM();
@@ -92,16 +90,13 @@ public:
      * Sets the window (usually a wxTextCtrl) that should be focused when the dialog is
      * shown.
      */
-    void SetInitialFocus( wxWindow* aWindow )
-    {
-        m_initialFocusTarget = aWindow;
-    }
+    void SetInitialFocus( wxWindow* aWindow ) { m_initialFocusTarget = aWindow; }
 
     int ShowModal() override;
 
-    int ShowQuasiModal();      // disable only the parent window, otherwise modal.
+    int ShowQuasiModal(); // disable only the parent window, otherwise modal.
 
-    void EndQuasiModal( int retCode );  // End quasi-modal mode
+    void EndQuasiModal( int retCode ); // End quasi-modal mode
 
     bool IsQuasiModal() const { return m_qmodal_showing; }
 
@@ -123,7 +118,7 @@ public:
 
     bool Enable( bool enable ) override;
 
-    void OnPaint( wxPaintEvent &event );
+    void OnPaint( wxPaintEvent& event );
 
     void OnModify();
     void ClearModify();
@@ -134,10 +129,7 @@ public:
      */
     void SetPosition( const wxPoint& aNewPosition );
 
-    EDA_UNITS GetUserUnits() const
-    {
-        return m_units;
-    }
+    EDA_UNITS GetUserUnits() const { return m_units; }
 
     void SelectAllInTextCtrls( wxWindowList& children );
 
@@ -145,14 +137,12 @@ public:
 
     static bool IsCtrl( int aChar, const wxKeyEvent& e )
     {
-        return e.GetKeyCode() == aChar && e.ControlDown() && !e.AltDown() &&
-                !e.ShiftDown() && !e.MetaDown();
+        return e.GetKeyCode() == aChar && e.ControlDown() && !e.AltDown() && !e.ShiftDown() && !e.MetaDown();
     }
 
     static bool IsShiftCtrl( int aChar, const wxKeyEvent& e )
     {
-        return e.GetKeyCode() == aChar && e.ControlDown() && !e.AltDown() &&
-                e.ShiftDown() && !e.MetaDown();
+        return e.GetKeyCode() == aChar && e.ControlDown() && !e.AltDown() && e.ShiftDown() && !e.MetaDown();
     }
 
     /**
@@ -354,50 +344,50 @@ private:
      */
     void flushPendingControlChanges();
 
-    void onCommandEvent( wxCommandEvent& aEvent );
-    void onSpinEvent( wxSpinEvent& aEvent );
-    void onSpinDoubleEvent( wxSpinDoubleEvent& aEvent );
-    void onStyledTextChanged( wxStyledTextEvent& aEvent );
-    void onGridCellChanged( wxGridEvent& aEvent );
-    void onPropertyGridChanged( wxPropertyGridEvent& aEvent );
-    void onDataViewListChanged( wxDataViewEvent& aEvent );
+    void      onCommandEvent( wxCommandEvent& aEvent );
+    void      onSpinEvent( wxSpinEvent& aEvent );
+    void      onSpinDoubleEvent( wxSpinDoubleEvent& aEvent );
+    void      onStyledTextChanged( wxStyledTextEvent& aEvent );
+    void      onGridCellChanged( wxGridEvent& aEvent );
+    void      onPropertyGridChanged( wxPropertyGridEvent& aEvent );
+    void      onDataViewListChanged( wxDataViewEvent& aEvent );
     void      onTrackedControlDestroyed( wxWindowDestroyEvent& aEvent );
     void      forgetControlHistory( wxWindow* aCtrl );
-    void doUndo();
-    void doRedo();
+    void      doUndo();
+    void      doRedo();
     wxVariant getControlValue( wxWindow* aCtrl );
-    void setControlValue( wxWindow* aCtrl, const wxVariant& aValue );
+    void      setControlValue( wxWindow* aCtrl, const wxVariant& aValue );
 
     DECLARE_EVENT_TABLE()
 
 protected:
-    EDA_UNITS              m_units;    // userUnits for display and parsing
-    std::string            m_hash_key; // optional custom key for persistence
+    EDA_UNITS   m_units;    // userUnits for display and parsing
+    std::string m_hash_key; // optional custom key for persistence
 
     // The following disables the storing of a user size.  It is used primarily for dialogs
     // with conditional content which don't need user sizing.
-    bool                   m_useCalculatedSize;
+    bool m_useCalculatedSize;
 
     // On MacOS (at least) SetFocus() calls made in the constructor will fail because a
     // window that isn't yet visible will return false to AcceptsFocus().  So we must delay
     // the initial-focus SetFocus() call to the first paint event.
-    bool                   m_firstPaintEvent;
-    wxWindow*              m_initialFocusTarget;
-    bool                   m_isClosing;
+    bool      m_firstPaintEvent;
+    wxWindow* m_initialFocusTarget;
+    bool      m_isClosing;
 
-    wxGUIEventLoop*        m_qmodal_loop;  // points to nested event_loop, NULL means not qmodal
-                                           // and dismissed
-    bool                   m_qmodal_showing;
-    WINDOW_DISABLER*       m_qmodal_parent_disabler;
+    wxGUIEventLoop* m_qmodal_loop; // points to nested event_loop, NULL means not qmodal
+                                   // and dismissed
+    bool             m_qmodal_showing;
+    WINDOW_DISABLER* m_qmodal_parent_disabler;
 
-    EDA_BASE_FRAME*        m_parentFrame;
+    EDA_BASE_FRAME* m_parentFrame;
 
     std::vector<wxWindow*> m_tabOrder;
 
     // The size asked by the caller, used the first time the dialog is created
-    wxSize                 m_initialSize;
-    bool                   m_userPositioned;
-    bool                   m_userResized;
+    wxSize m_initialSize;
+    bool   m_userPositioned;
+    bool   m_userResized;
 
     // Used to support first-esc-cancels-edit logic
     std::map<wxWindow*, wxString>     m_beforeEditValues;
@@ -411,14 +401,14 @@ protected:
         unsigned  id;
     };
 
-    std::vector<UNDO_STEP>            m_undoStack;
-    std::vector<UNDO_STEP>            m_redoStack;
-    std::map<wxWindow*, wxVariant>    m_currentValues;
-    std::set<wxWindow*>               m_controlsWithPendingChanges;
-    std::set<wxWindow*>               m_noControlUndoRedo;
-    bool                              m_handlingUndoRedo;
-    unsigned                          m_lastUndoStepId = 0;
-    bool                              m_childReleased;
+    std::vector<UNDO_STEP>         m_undoStack;
+    std::vector<UNDO_STEP>         m_redoStack;
+    std::map<wxWindow*, wxVariant> m_currentValues;
+    std::set<wxWindow*>            m_controlsWithPendingChanges;
+    std::set<wxWindow*>            m_noControlUndoRedo;
+    bool                           m_handlingUndoRedo;
+    unsigned                       m_lastUndoStepId = 0;
+    bool                           m_childReleased;
 };
 
-#endif  // DIALOG_SHIM_
+#endif // DIALOG_SHIM_

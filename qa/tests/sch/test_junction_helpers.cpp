@@ -342,8 +342,7 @@ BOOST_AUTO_TEST_CASE( SheetPinToOneWire )
 
     items.insert( make_wire( { 0, 0 }, { BE_SIZE, 0 } ) ); // right
 
-    SCH_SHEET* const sheet = new SCH_SHEET( nullptr, { -10 * BE_SIZE, -10 * BE_SIZE },
-                                            { 10 * BE_SIZE, 20 * BE_SIZE } );
+    SCH_SHEET* const sheet = new SCH_SHEET( nullptr, { -10 * BE_SIZE, -10 * BE_SIZE }, { 10 * BE_SIZE, 20 * BE_SIZE } );
     SCH_SHEET_PIN* const pin = new SCH_SHEET_PIN( sheet, { 0, 0 }, "Pin Name" );
     pin->SetSide( SHEET_SIDE::RIGHT );
 
@@ -376,8 +375,7 @@ BOOST_AUTO_TEST_CASE( SheetPinToTwoWires )
     items.insert( make_wire( { 0, 0 }, { BE_SIZE, 0 } ) );       // right
     items.insert( make_wire( { 0, 0 }, { BE_SIZE, BE_SIZE } ) ); // right and down
 
-    SCH_SHEET* const sheet = new SCH_SHEET( nullptr, { -10 * BE_SIZE, -10 * BE_SIZE },
-                                            { 10 * BE_SIZE, 20 * BE_SIZE } );
+    SCH_SHEET* const sheet = new SCH_SHEET( nullptr, { -10 * BE_SIZE, -10 * BE_SIZE }, { 10 * BE_SIZE, 20 * BE_SIZE } );
     SCH_SHEET_PIN* const pin = new SCH_SHEET_PIN( sheet, { 0, 0 }, "Pin Name" );
     pin->SetSide( SHEET_SIDE::RIGHT );
 

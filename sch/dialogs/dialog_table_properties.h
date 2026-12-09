@@ -46,15 +46,14 @@ private:
     void onSize( wxSizeEvent& aEvent ) override;
 
 private:
-    SCH_EDIT_FRAME*   m_frame;
-    SCH_TABLE*        m_table;
+    SCH_EDIT_FRAME* m_frame;
+    SCH_TABLE*      m_table;
 
-    WX_GRID*          m_grid;
+    WX_GRID* m_grid;
 
-    UNIT_BINDER       m_borderWidth;
-    UNIT_BINDER       m_separatorsWidth;
+    UNIT_BINDER m_borderWidth;
+    UNIT_BINDER m_separatorsWidth;
 };
-
 
 
 #endif // DIALOG_TABLE_PROPERTIES_H

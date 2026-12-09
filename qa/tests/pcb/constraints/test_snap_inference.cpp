@@ -522,8 +522,7 @@ BOOST_AUTO_TEST_CASE( PadCenterReferencePrefersPadCenterTargets )
 {
     SNAP_INFERENCE_PROVIDER provider;
     provider.AddBounds( { featureId( "target", "bounds" ), BOX2I( { 0, 0 }, { 20, 20 } ) } );
-    provider.AddAlignmentPoint(
-            { featureId( "target-pad", "center" ), { 0, 10 } } );
+    provider.AddAlignmentPoint( { featureId( "target-pad", "center" ), { 0, 10 } } );
 
     SNAP_SOURCE_CONTEXT context;
     context.sourcePoint = { 2, 40 };
@@ -535,12 +534,12 @@ BOOST_AUTO_TEST_CASE( PadCenterReferencePrefersPadCenterTargets )
                                                           []( const SNAP_CANDIDATE& aCandidate )
                                                           {
                                        return aCandidate.id.kind == SNAP_ID_KIND::ANCHOR_POINT_X;
-                                   } );
+                                                          } );
     auto                        boundsFallback = std::find_if( candidates.begin(), candidates.end(),
                                                                []( const SNAP_CANDIDATE& aCandidate )
                                                                {
                                             return aCandidate.id.kind == SNAP_ID_KIND::BOUNDS_X;
-                                        } );
+                                                               } );
 
     BOOST_REQUIRE( padCenter != candidates.end() );
     BOOST_REQUIRE( boundsFallback != candidates.end() );
@@ -604,8 +603,7 @@ BOOST_AUTO_TEST_CASE( LayoutInferenceIsInvariantUnderAxisTranspose )
         SNAP_OBJECT_BOUNDS{ featureId( "first", "bounds" ), BOX2I( { 0, 0 }, { 10, 12 } ) },
         SNAP_OBJECT_BOUNDS{ featureId( "second", "bounds" ), BOX2I( { 30, 1 }, { 10, 9 } ) }
     };
-    const SNAP_ALIGNMENT_POINT padCenter{ featureId( "pad", "center" ),
-                                          { 33, 6 } };
+    const SNAP_ALIGNMENT_POINT padCenter{ featureId( "pad", "center" ), { 33, 6 } };
 
     const auto makeProvider = [&]( bool aTranspose )
     {
@@ -724,7 +722,7 @@ BOOST_AUTO_TEST_CASE( EqualHorizontalGapCarriesBothBracketSpans )
                                                          []( const SNAP_CANDIDATE& aCandidate )
                                                          {
                                       return aCandidate.id.kind == SNAP_ID_KIND::EQUAL_GAP_X;
-                                  } );
+                                                         } );
 
     BOOST_REQUIRE( equalGap != candidates.end() );
     BOOST_REQUIRE_EQUAL( equalGap->guides.size(), 2 );
@@ -752,7 +750,7 @@ BOOST_AUTO_TEST_CASE( EqualVerticalGapCarriesBothBracketSpans )
                                                          []( const SNAP_CANDIDATE& aCandidate )
                                                          {
                                       return aCandidate.id.kind == SNAP_ID_KIND::EQUAL_GAP_Y;
-                                  } );
+                                                         } );
 
     BOOST_REQUIRE( equalGap != candidates.end() );
     BOOST_REQUIRE_EQUAL( equalGap->guides.size(), 2 );
@@ -801,7 +799,7 @@ BOOST_AUTO_TEST_CASE( EqualGapIgnoresReferencePreference )
                                                          []( const SNAP_CANDIDATE& aCandidate )
                                                          {
                                       return aCandidate.id.kind == SNAP_ID_KIND::EQUAL_GAP_X;
-                                  } );
+                                                         } );
 
     BOOST_REQUIRE( equalGap != candidates.end() );
     BOOST_CHECK_EQUAL( equalGap->origin.x, 17.0 );
@@ -853,7 +851,7 @@ BOOST_AUTO_TEST_CASE( EqualGapCopiesAdjacentStationaryGapBeforePair )
                                                           {
                                        return aCandidate.id.kind == SNAP_ID_KIND::COPY_GAP_X
                                               && aCandidate.id.solutionBranch < 0 && aCandidate.origin.x == -15.0;
-                                   } );
+                                                          } );
 
     BOOST_REQUIRE( copiedGap != candidates.end() );
     BOOST_REQUIRE_EQUAL( copiedGap->guides.size(), 2 );
@@ -916,8 +914,8 @@ BOOST_AUTO_TEST_CASE( CandidateDensityP95StaysWithinFourMilliseconds )
     {
         std::chrono::nanoseconds    start = KI_TEST::ProcessCpuTime();
         std::vector<SNAP_CANDIDATE> candidates = provider.CollectObjectGeometry( context, 25 );
-        samples.emplace_back( std::chrono::duration_cast<std::chrono::microseconds>(
-                KI_TEST::ProcessCpuTime() - start ) );
+        samples.emplace_back(
+                std::chrono::duration_cast<std::chrono::microseconds>( KI_TEST::ProcessCpuTime() - start ) );
         BOOST_CHECK_EQUAL( candidates.size(), 64 );
     }
 

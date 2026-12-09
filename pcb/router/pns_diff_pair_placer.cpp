@@ -31,14 +31,16 @@
 #include "pns_arc.h"
 #include "pns_utils.h"
 
-namespace PNS {
+namespace PNS
+{
 
 
-static void drawGateways( PNS::DEBUG_DECORATOR *dbg, const wxString& groupName, PNS::DP_PRIMITIVE_PAIR& prims, PNS::DP_GATEWAYS& gws, VECTOR2D offset, VECTOR2D step );
+static void drawGateways( PNS::DEBUG_DECORATOR* dbg, const wxString& groupName, PNS::DP_PRIMITIVE_PAIR& prims,
+                          PNS::DP_GATEWAYS& gws, VECTOR2D offset, VECTOR2D step );
 
 
 DIFF_PAIR_PLACER::DIFF_PAIR_PLACER( ROUTER* aRouter ) :
-    PLACEMENT_ALGO( aRouter )
+        PLACEMENT_ALGO( aRouter )
 {
     m_state = RT_START;
     m_chainedPlacement = false;
@@ -92,7 +94,7 @@ const VIA DIFF_PAIR_PLACER::makeVia( const VECTOR2I& aP, NET_HANDLE aNet )
 }
 
 
-void DIFF_PAIR_PLACER::SetOrthoMode ( bool aOrthoMode )
+void DIFF_PAIR_PLACER::SetOrthoMode( bool aOrthoMode )
 {
     m_orthoMode = aOrthoMode;
 
@@ -137,7 +139,7 @@ bool DIFF_PAIR_PLACER::rhMarkObstacles( const VECTOR2I& aP )
 }
 
 
-bool DIFF_PAIR_PLACER::propagateDpHeadForces ( const VECTOR2I& aP, VECTOR2I& aNewP )
+bool DIFF_PAIR_PLACER::propagateDpHeadForces( const VECTOR2I& aP, VECTOR2I& aNewP )
 {
     VIA virtHead = makeVia( aP, nullptr );
 
@@ -169,8 +171,8 @@ bool DIFF_PAIR_PLACER::propagateDpHeadForces ( const VECTOR2I& aP, VECTOR2I& aNe
     // check proper clearances to the diff pair line.  It can be removed if some specialized
     // pushout for traces / diff pairs is implemented.  Just calling VIA::PushoutForce does not work
     // as the via may have different resolved clearance to items than the diff pair should.
-    int                   maxIter  = 40;
-    int                   iter     = 0;
+    int                   maxIter = 40;
+    int                   iter = 0;
     bool                  collided = false;
     VECTOR2I              force, totalForce;
     std::set<const ITEM*> handled;
@@ -227,10 +229,10 @@ bool DIFF_PAIR_PLACER::propagateDpHeadForces ( const VECTOR2I& aP, VECTOR2I& aNe
 }
 
 
-bool DIFF_PAIR_PLACER::attemptWalk( NODE* aNode, DIFF_PAIR* aCurrent, DIFF_PAIR& aWalk,
-                                    bool aPFirst, bool aWindCw [[maybe_unused]], bool aSolidsOnly )
+bool DIFF_PAIR_PLACER::attemptWalk( NODE* aNode, DIFF_PAIR* aCurrent, DIFF_PAIR& aWalk, bool aPFirst,
+                                    bool aWindCw [[maybe_unused]], bool aSolidsOnly )
 {
-    WALKAROUND walkaround( aNode, Router() );
+    WALKAROUND               walkaround( aNode, Router() );
     COLLISION_SEARCH_OPTIONS opts;
 
     auto excludeHeadDp = [aCurrent]( const ITEM* aTestItem, const ITEM* aRefItem [[maybe_unused]] ) -> bool
@@ -250,7 +252,7 @@ bool DIFF_PAIR_PLACER::attemptWalk( NODE* aNode, DIFF_PAIR* aCurrent, DIFF_PAIR&
 
 
     SHOVE shove( aNode, Router() );
-    LINE walkP, walkN;
+    LINE  walkP, walkN;
 
     aWalk = *aCurrent;
 
@@ -271,7 +273,7 @@ bool DIFF_PAIR_PLACER::attemptWalk( NODE* aNode, DIFF_PAIR* aCurrent, DIFF_PAIR&
         LINE preShove = ( currentIsP ? cur.NLine() : cur.PLine() );
         LINE postWalk;
 
-        if( !aNode->CheckColliding ( &preWalk, opts ) )
+        if( !aNode->CheckColliding( &preWalk, opts ) )
         {
             currentIsP = !currentIsP;
 
@@ -281,16 +283,16 @@ bool DIFF_PAIR_PLACER::attemptWalk( NODE* aNode, DIFF_PAIR* aCurrent, DIFF_PAIR&
                 continue;
         }
 
-        PNS_DBG( Dbg(), AddItem, &preWalk, GREEN, 100000, wxString::Format("preWalk") );
+        PNS_DBG( Dbg(), AddItem, &preWalk, GREEN, 100000, wxString::Format( "preWalk" ) );
 
         WALKAROUND::RESULT wf1 = walkaround.Route( preWalk );
 
-        if( wf1.status[ WALKAROUND::WP_SHORTEST ] != WALKAROUND::ST_DONE )
+        if( wf1.status[WALKAROUND::WP_SHORTEST] != WALKAROUND::ST_DONE )
             return false;
 
-        postWalk = wf1.lines[ WALKAROUND::WP_SHORTEST ];
+        postWalk = wf1.lines[WALKAROUND::WP_SHORTEST];
 
-        PNS_DBG( Dbg(), AddItem, &postWalk, BLUE, 100000, wxString::Format("postWalk") );
+        PNS_DBG( Dbg(), AddItem, &postWalk, BLUE, 100000, wxString::Format( "postWalk" ) );
 
         LINE postShove( preShove );
 
@@ -314,8 +316,7 @@ bool DIFF_PAIR_PLACER::attemptWalk( NODE* aNode, DIFF_PAIR* aCurrent, DIFF_PAIR&
             break;
 
         iter++;
-    }
-    while( iter < 2 );
+    } while( iter < 2 );
 
     if( iter == 2 )
         return false;
@@ -326,22 +327,22 @@ bool DIFF_PAIR_PLACER::attemptWalk( NODE* aNode, DIFF_PAIR* aCurrent, DIFF_PAIR&
 }
 
 
-bool DIFF_PAIR_PLACER::tryWalkDp( NODE* aNode [[maybe_unused]], DIFF_PAIR &aPair, bool aSolidsOnly )
+bool DIFF_PAIR_PLACER::tryWalkDp( NODE* aNode [[maybe_unused]], DIFF_PAIR& aPair, bool aSolidsOnly )
 {
     DIFF_PAIR best;
-    double bestScore = 100000000000000.0;
+    double    bestScore = 100000000000000.0;
 
     for( int attempt = 0; attempt <= 3; attempt++ )
     {
         DIFF_PAIR p;
-        NODE *tmp = m_currentNode->Branch();
+        NODE*     tmp = m_currentNode->Branch();
 
         bool pfirst = ( attempt & 1 ) ? true : false;
         bool wind_cw = ( attempt & 2 ) ? true : false;
 
         if( attemptWalk( tmp, &aPair, p, pfirst, wind_cw, aSolidsOnly ) )
         {
-            double cl   = 1 + p.CoupledLength();
+            double cl = 1 + p.CoupledLength();
             double skew = p.Skew();
 
             double score = cl + fabs( skew ) * 3.0;
@@ -372,7 +373,7 @@ bool DIFF_PAIR_PLACER::tryWalkDp( NODE* aNode [[maybe_unused]], DIFF_PAIR &aPair
 
 bool DIFF_PAIR_PLACER::rhWalkOnly( const VECTOR2I& aP )
 {
-    if( !routeHead ( aP ) )
+    if( !routeHead( aP ) )
         return false;
 
     m_fitOk = tryWalkDp( m_currentNode, m_currentTrace, false );
@@ -385,14 +386,10 @@ bool DIFF_PAIR_PLACER::route( const VECTOR2I& aP )
 {
     switch( Settings().Mode() )
     {
-    case RM_MarkObstacles:
-        return rhMarkObstacles( aP );
-    case RM_Walkaround:
-        return rhWalkOnly( aP );
-    case RM_Shove:
-        return rhShoveOnly( aP );
-    default:
-        break;
+    case RM_MarkObstacles: return rhMarkObstacles( aP );
+    case RM_Walkaround: return rhWalkOnly( aP );
+    case RM_Shove: return rhShoveOnly( aP );
+    default: break;
     }
 
     return false;
@@ -405,7 +402,7 @@ bool DIFF_PAIR_PLACER::rhShoveOnly( const VECTOR2I& aP )
 
     bool ok = routeHead( aP );
 
-    m_fitOk  = false;
+    m_fitOk = false;
 
     if( !ok )
         return false;
@@ -413,8 +410,8 @@ bool DIFF_PAIR_PLACER::rhShoveOnly( const VECTOR2I& aP )
     if( !tryWalkDp( m_currentNode, m_currentTrace, true ) )
         return false;
 
-    LINE pLine( m_currentTrace.PLine() );
-    LINE nLine( m_currentTrace.NLine() );
+    LINE     pLine( m_currentTrace.PLine() );
+    LINE     nLine( m_currentTrace.NLine() );
     ITEM_SET head;
 
     m_shove->ClearHeads();
@@ -431,7 +428,7 @@ bool DIFF_PAIR_PLACER::rhShoveOnly( const VECTOR2I& aP )
     };
 
     m_shove->SetCollisionFilter( collisionFilter );
-    
+
     SHOVE::SHOVE_STATUS status = m_shove->Run();
 
     m_currentNode = m_shove->CurrentNode();
@@ -440,17 +437,16 @@ bool DIFF_PAIR_PLACER::rhShoveOnly( const VECTOR2I& aP )
     {
         m_currentNode = m_shove->CurrentNode();
 
-        if( m_shove->HeadsModified( 0 ))
-            pLine = m_shove->GetModifiedHead(0);
+        if( m_shove->HeadsModified( 0 ) )
+            pLine = m_shove->GetModifiedHead( 0 );
 
-        if( m_shove->HeadsModified( 1 ))
-            nLine = m_shove->GetModifiedHead(1);
+        if( m_shove->HeadsModified( 1 ) )
+            nLine = m_shove->GetModifiedHead( 1 );
 
         // Update m_currentTrace with the shoved shapes so FixRoute() commits correct geometry
         m_currentTrace.SetShape( pLine.CLine(), nLine.CLine() );
 
-        if( !m_currentNode->CheckColliding( &pLine ) &&
-            !m_currentNode->CheckColliding( &nLine ) )
+        if( !m_currentNode->CheckColliding( &pLine ) && !m_currentNode->CheckColliding( &nLine ) )
         {
             m_fitOk = true;
         }
@@ -468,12 +464,12 @@ bool DIFF_PAIR_PLACER::rhShoveOnly( const VECTOR2I& aP )
 
 const ITEM_SET DIFF_PAIR_PLACER::Traces()
 {
-      ITEM_SET t;
+    ITEM_SET t;
 
-      t.Add( &m_currentTrace.PLine() );
-      t.Add( &m_currentTrace.NLine() );
+    t.Add( &m_currentTrace.PLine() );
+    t.Add( &m_currentTrace.NLine() );
 
-      return t;
+    return t;
 }
 
 
@@ -506,8 +502,8 @@ bool DIFF_PAIR_PLACER::SetLayer( int aLayer )
     {
         return false;
     }
-    else if( !m_prevPair->PrimP() || ( m_prevPair->PrimP()->OfKind( ITEM::VIA_T ) &&
-                m_prevPair->PrimP()->Layers().Overlaps( aLayer ) ) )
+    else if( !m_prevPair->PrimP()
+             || ( m_prevPair->PrimP()->OfKind( ITEM::VIA_T ) && m_prevPair->PrimP()->Layers().Overlaps( aLayer ) ) )
     {
         m_currentLayer = aLayer;
         m_start = *m_prevPair;
@@ -794,7 +790,9 @@ void DIFF_PAIR_PLACER::initPlacement()
     world->KillChildren();
     NODE* rootNode = world->Branch();
 
-    PNS_DBG( Dbg(), Message, wxString::Format("Start-is-mid %d wd %d rd %d", m_start.IsMidtrace()?1:0, (int) world->Depth(), (int) rootNode->Depth() ) );
+    PNS_DBG( Dbg(), Message,
+             wxString::Format( "Start-is-mid %d wd %d rd %d", m_start.IsMidtrace() ? 1 : 0, (int) world->Depth(),
+                               (int) rootNode->Depth() ) );
 
     if( m_start.IsMidtrace() )
     {
@@ -989,8 +987,8 @@ bool DIFF_PAIR_PLACER::routeHead( const VECTOR2I& aP )
 
         int   bestScore[2] = { -100, -100 }; // cater for negative score adjustments
         float bestCpr[2] = { 0.0f, 0.0f };
-        int bestId[2] = {-1, -1 };
-        
+        int   bestId[2] = { -1, -1 };
+
         int current_id = 0;
 
         for( const auto& f : fits )
@@ -998,9 +996,11 @@ bool DIFF_PAIR_PLACER::routeHead( const VECTOR2I& aP )
             constexpr int angleMask = DIRECTION_45::ANG_OBTUSE | DIRECTION_45::ANG_STRAIGHT;
 
             PNS_DBG( Dbg(), BeginGroup,
-                     wxString::Format( wxT( "fit[%d]: bestId0=%d bestId1=%d bestS0=%d bestS1=%d bestCpr0=%.3f bestCpr1=%.3f diag=%d cpr=%.2f ar=%.2f score=%d scoreEnt=%d scoreTgt=%d" ),
-                                       current_id, bestId[0], bestId[1], bestScore[0], bestScore[1], bestCpr[0], bestCpr[1], f.diagonal ? 1 : 0, f.coupledRatio, f.aspectRatio,
-                                       f.score, f.entry.Priority(), f.target.Priority() ),
+                     wxString::Format( wxT( "fit[%d]: bestId0=%d bestId1=%d bestS0=%d bestS1=%d bestCpr0=%.3f "
+                                            "bestCpr1=%.3f diag=%d cpr=%.2f ar=%.2f score=%d scoreEnt=%d scoreTgt=%d" ),
+                                       current_id, bestId[0], bestId[1], bestScore[0], bestScore[1], bestCpr[0],
+                                       bestCpr[1], f.diagonal ? 1 : 0, f.coupledRatio, f.aspectRatio, f.score,
+                                       f.entry.Priority(), f.target.Priority() ),
                      0 );
             drawSingleGateway( Dbg(), f.entry, wxString::Format( "entry=%s", f.entry.GetName() ) );
             drawSingleGateway( Dbg(), f.target, wxString::Format( "target=%s", f.target.GetName() ) );
@@ -1033,7 +1033,7 @@ bool DIFF_PAIR_PLACER::routeHead( const VECTOR2I& aP )
             int index = f.diagonal ? 1 : 0;
             int score = f.score;
 
-            if( score >= bestScore[index] || (f.coupledRatio > bestCpr[index] * 5.0 && bestCpr[index] < 0.2 ) )
+            if( score >= bestScore[index] || ( f.coupledRatio > bestCpr[index] * 5.0 && bestCpr[index] < 0.2 ) )
             {
                 bestFits[index] = &f;
                 bestScore[index] = score;
@@ -1049,7 +1049,7 @@ bool DIFF_PAIR_PLACER::routeHead( const VECTOR2I& aP )
                     bestId[index] = current_id;
                 }
             }
-        
+
             current_id++;
         }
 
@@ -1085,7 +1085,7 @@ bool DIFF_PAIR_PLACER::routeHead( const VECTOR2I& aP )
     {
         if( bestFits[0]->coupledRatio > DP_CPR_SWITCH_POSTURE_RATIO * bestFits[1]->coupledRatio )
             bestestFit = bestFits[0];
-        else if ( bestFits[1]->coupledRatio > DP_CPR_SWITCH_POSTURE_RATIO * bestFits[0]->coupledRatio )
+        else if( bestFits[1]->coupledRatio > DP_CPR_SWITCH_POSTURE_RATIO * bestFits[0]->coupledRatio )
             bestestFit = bestFits[1];
     }
 
@@ -1142,8 +1142,8 @@ bool DIFF_PAIR_PLACER::Move( const VECTOR2I& aP, ITEM* aEndItem )
     m_currentEnd = aP;
 
     PNS_DBG( Dbg(), Message,
-             wxString::Format( "target %d, p-sc %d n-sc %d", m_target ? 1 : 0,
-                               m_currentTrace.PLine().SegmentCount(), m_currentTrace.NLine().SegmentCount() ) );
+             wxString::Format( "target %d, p-sc %d n-sc %d", m_target ? 1 : 0, m_currentTrace.PLine().SegmentCount(),
+                               m_currentTrace.NLine().SegmentCount() ) );
 
 
     if( m_target && m_target->PrimP() && m_target->PrimN() )
@@ -1173,8 +1173,9 @@ bool DIFF_PAIR_PLACER::Move( const VECTOR2I& aP, ITEM* aEndItem )
 }
 
 
-static void drawGateways( PNS::DEBUG_DECORATOR* dbg, const wxString& groupName, PNS::DP_PRIMITIVE_PAIR& prims [[maybe_unused]],
-                          PNS::DP_GATEWAYS& gws, VECTOR2D offset [[maybe_unused]], VECTOR2D step [[maybe_unused]] )
+static void drawGateways( PNS::DEBUG_DECORATOR* dbg, const wxString& groupName,
+                          PNS::DP_PRIMITIVE_PAIR& prims [[maybe_unused]], PNS::DP_GATEWAYS& gws,
+                          VECTOR2D offset [[maybe_unused]], VECTOR2D step [[maybe_unused]] )
 {
     PNS_DBG( dbg, BeginGroup, groupName, 0 );
     for( auto gw : gws.Gateways() )
@@ -1248,7 +1249,8 @@ void DIFF_PAIR_PLACER::UpdateSizes( const SIZES_SETTINGS& aSizes )
 }
 
 
-bool DIFF_PAIR_PLACER::FixRoute( const VECTOR2I& aP [[maybe_unused]], ITEM* aEndItem [[maybe_unused]], bool aForceFinish )
+bool DIFF_PAIR_PLACER::FixRoute( const VECTOR2I& aP [[maybe_unused]], ITEM* aEndItem [[maybe_unused]],
+                                 bool aForceFinish )
 {
     if( !m_fitOk && !Settings().AllowDRCViolations() )
         return false;
@@ -1261,8 +1263,7 @@ bool DIFF_PAIR_PLACER::FixRoute( const VECTOR2I& aP [[maybe_unused]], ITEM* aEnd
 
     TOPOLOGY topo( m_lastNode );
 
-    if( !m_snapOnTarget && !m_currentTrace.EndsWithVias() && !aForceFinish &&
-        !Settings().GetFixAllSegments() )
+    if( !m_snapOnTarget && !m_currentTrace.EndsWithVias() && !aForceFinish && !Settings().GetFixAllSegments() )
     {
         SHAPE_LINE_CHAIN newP( m_currentTrace.CP() );
         SHAPE_LINE_CHAIN newN( m_currentTrace.CN() );
@@ -1287,8 +1288,8 @@ bool DIFF_PAIR_PLACER::FixRoute( const VECTOR2I& aP [[maybe_unused]], ITEM* aEnd
         m_chainedPlacement = !m_snapOnTarget && !aForceFinish;
     }
 
-    LINE &lineP = m_currentTrace.PLine();
-    LINE &lineN = m_currentTrace.NLine();
+    LINE& lineP = m_currentTrace.PLine();
+    LINE& lineN = m_currentTrace.NLine();
 
     m_lastNode->Add( lineP );
     m_lastNode->Add( lineN );
@@ -1300,7 +1301,9 @@ bool DIFF_PAIR_PLACER::FixRoute( const VECTOR2I& aP [[maybe_unused]], ITEM* aEnd
 
     m_prevPair = m_currentTrace.EndingPrimitives();
 
-    PNS_DBG( Dbg(), Message, wxString::Format("Fix-RT pp-p %p pp-n %p snapon=%d ff=%d", m_prevPair?m_prevPair->PrimP():0, m_prevPair?m_prevPair->PrimN():0, m_snapOnTarget?1:0, aForceFinish?1:0 ) );
+    PNS_DBG( Dbg(), Message,
+             wxString::Format( "Fix-RT pp-p %p pp-n %p snapon=%d ff=%d", m_prevPair ? m_prevPair->PrimP() : 0,
+                               m_prevPair ? m_prevPair->PrimN() : 0, m_snapOnTarget ? 1 : 0, aForceFinish ? 1 : 0 ) );
 
     m_lastFixNode = m_lastNode;
 
@@ -1321,7 +1324,7 @@ bool DIFF_PAIR_PLACER::FixRoute( const VECTOR2I& aP [[maybe_unused]], ITEM* aEnd
         m_idle = true;
         if( m_prevPair )
             m_prevPair->Unlink();
-        
+
         if( m_target )
             m_target->Unlink();
 
@@ -1332,7 +1335,10 @@ bool DIFF_PAIR_PLACER::FixRoute( const VECTOR2I& aP [[maybe_unused]], ITEM* aEnd
         m_hasFixedAnything = true;
         m_start = *m_prevPair;
 
-        PNS_DBG( Dbg(), Message, wxString::Format("Fix-RT2 pp-p %p pp-n %p snapon=%d ff=%d", m_prevPair?m_prevPair->PrimP():0, m_prevPair?m_prevPair->PrimN():0, m_snapOnTarget?1:0, aForceFinish?1:0 ) );
+        PNS_DBG( Dbg(), Message,
+                 wxString::Format( "Fix-RT2 pp-p %p pp-n %p snapon=%d ff=%d", m_prevPair ? m_prevPair->PrimP() : 0,
+                                   m_prevPair ? m_prevPair->PrimN() : 0, m_snapOnTarget ? 1 : 0,
+                                   aForceFinish ? 1 : 0 ) );
 
         initPlacement();
         return false;
@@ -1350,7 +1356,7 @@ bool DIFF_PAIR_PLACER::AbortPlacement()
 
 bool DIFF_PAIR_PLACER::HasPlacedAnything() const
 {
-     return m_currentTrace.CP().SegmentCount() > 0 || m_currentTrace.CN().SegmentCount() > 0;
+    return m_currentTrace.CP().SegmentCount() > 0 || m_currentTrace.CN().SegmentCount() > 0;
 }
 
 
@@ -1373,7 +1379,7 @@ bool DIFF_PAIR_PLACER::CommitPlacement()
 }
 
 
-void DIFF_PAIR_PLACER::GetModifiedNets( std::vector<NET_HANDLE> &aNets ) const
+void DIFF_PAIR_PLACER::GetModifiedNets( std::vector<NET_HANDLE>& aNets ) const
 {
     aNets.push_back( m_netP );
     aNets.push_back( m_netN );
@@ -1383,13 +1389,13 @@ void DIFF_PAIR_PLACER::GetModifiedNets( std::vector<NET_HANDLE> &aNets ) const
 void DIFF_PAIR_PLACER::updateLeadingRatLine()
 {
     SHAPE_LINE_CHAIN ratLineN, ratLineP;
-    TOPOLOGY topo( m_lastNode, m_router->GetInterface() );
+    TOPOLOGY         topo( m_lastNode, m_router->GetInterface() );
     topo.SetTargetRank( m_router->TargetSubnetRank() );
 
     if( topo.LeadingRatLine( &m_currentTrace.PLine(), ratLineP ) )
         m_router->GetInterface()->DisplayRatline( ratLineP, m_netP );
 
-    if( topo.LeadingRatLine ( &m_currentTrace.NLine(), ratLineN ) )
+    if( topo.LeadingRatLine( &m_currentTrace.NLine(), ratLineN ) )
         m_router->GetInterface()->DisplayRatline( ratLineN, m_netN );
 }
 
@@ -1402,4 +1408,4 @@ const std::vector<NET_HANDLE> DIFF_PAIR_PLACER::CurrentNets() const
     return rv;
 }
 
-}
+} // namespace PNS

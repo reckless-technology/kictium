@@ -160,14 +160,14 @@ bool DIALOG_FILTER_SELECTION::TransferDataFromWindow()
     if( !wxDialog::TransferDataFromWindow() )
         return false;
 
-    m_options.includeFootprints        = m_Include_Modules->GetValue();
-    m_options.includeLockedFootprints  = m_IncludeLockedModules->GetValue();
-    m_options.includeTracks            = m_Include_Tracks->GetValue();
-    m_options.includeVias              = m_Include_Vias->GetValue();
-    m_options.includeZones             = m_Include_Zones->GetValue();
+    m_options.includeFootprints = m_Include_Modules->GetValue();
+    m_options.includeLockedFootprints = m_IncludeLockedModules->GetValue();
+    m_options.includeTracks = m_Include_Tracks->GetValue();
+    m_options.includeVias = m_Include_Vias->GetValue();
+    m_options.includeZones = m_Include_Zones->GetValue();
     m_options.includeItemsOnTechLayers = m_Include_Draw_Items->GetValue();
     m_options.includeBoardOutlineLayer = m_Include_Edges_Items->GetValue();
-    m_options.includePcbTexts          = m_Include_PcbTexts->GetValue();
+    m_options.includePcbTexts = m_Include_PcbTexts->GetValue();
 
     return true;
 }

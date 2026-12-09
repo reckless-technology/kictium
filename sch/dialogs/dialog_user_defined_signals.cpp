@@ -36,7 +36,7 @@
 #include <set>
 
 
-DIALOG_USER_DEFINED_SIGNALS::DIALOG_USER_DEFINED_SIGNALS( SIMULATOR_FRAME* aParent,
+DIALOG_USER_DEFINED_SIGNALS::DIALOG_USER_DEFINED_SIGNALS( SIMULATOR_FRAME*         aParent,
                                                           std::map<int, wxString>* aSignals ) :
         DIALOG_USER_DEFINED_SIGNALS_BASE( aParent ),
         m_frame( aParent ),
@@ -49,7 +49,7 @@ DIALOG_USER_DEFINED_SIGNALS::DIALOG_USER_DEFINED_SIGNALS( SIMULATOR_FRAME* aPare
     attr->SetReadOnly();
     m_grid->SetColAttr( 1, attr );
 
-    for( const auto& [ id, signal ] : *m_signals )
+    for( const auto& [id, signal] : *m_signals )
         addGridRow( signal, id );
 
     // The theme's line colour can match the cell background; derive a visible one.
@@ -128,10 +128,10 @@ void DIALOG_USER_DEFINED_SIGNALS::addGridRow( const wxString& aText, int aId )
 
     wxGridCellAttr* attr = new wxGridCellAttr;
     attr->SetEditor( new GRID_CELL_STC_EDITOR( true, true,
-            [this]( wxStyledTextEvent& aEvent, SCINTILLA_TRICKS* aScintillaTricks )
-            {
-                onScintillaCharAdded( aEvent, aScintillaTricks );
-            } ) );
+                                               [this]( wxStyledTextEvent& aEvent, SCINTILLA_TRICKS* aScintillaTricks )
+                                               {
+                                                   onScintillaCharAdded( aEvent, aScintillaTricks );
+                                               } ) );
     m_grid->SetAttr( row, 0, attr );
 }
 
@@ -224,8 +224,8 @@ void DIALOG_USER_DEFINED_SIGNALS::onCheckSyntax( wxCommandEvent& event [[maybe_u
             if( known.count( ref.Lower() ) || deviceVoltages.count( ref.Lower() ) )
                 continue;
 
-            problems.Add( wxString::Format( _( "%s: %s is not a known signal." ), EscapeHTML( expr ),
-                                            EscapeHTML( ref ) ) );
+            problems.Add(
+                    wxString::Format( _( "%s: %s is not a known signal." ), EscapeHTML( expr ), EscapeHTML( ref ) ) );
         }
     }
 
@@ -272,7 +272,8 @@ void DIALOG_USER_DEFINED_SIGNALS::onCheckSyntax( wxCommandEvent& event [[maybe_u
 }
 
 
-void DIALOG_USER_DEFINED_SIGNALS::onScintillaCharAdded( wxStyledTextEvent &aEvent [[maybe_unused]], SCINTILLA_TRICKS* aTricks )
+void DIALOG_USER_DEFINED_SIGNALS::onScintillaCharAdded( wxStyledTextEvent& aEvent [[maybe_unused]],
+                                                        SCINTILLA_TRICKS*  aTricks )
 {
     wxStyledTextCtrl*  textCtrl = aTricks->Scintilla();
     wxArrayString      tokens;
@@ -421,7 +422,7 @@ bool DIALOG_USER_DEFINED_SIGNALS::TransferDataFromWindow()
         {
             long id;
             m_grid->GetCellValue( ii, 1 ).ToLong( &id );
-            (*m_signals)[ (int) id ] = signal;
+            ( *m_signals )[(int) id] = signal;
         }
     }
 
@@ -433,7 +434,7 @@ void DIALOG_USER_DEFINED_SIGNALS::OnFormattingHelp( wxHyperlinkEvent& aEvent [[m
 {
     wxString msg =
 #include "../sim/user_defined_signals_help_md.h"
-     ;
+            ;
 
     m_helpWindow = new HTML_MESSAGE_BOX( nullptr, _( "Syntax Help" ) );
 
@@ -446,5 +447,3 @@ void DIALOG_USER_DEFINED_SIGNALS::OnFormattingHelp( wxHyperlinkEvent& aEvent [[m
     m_helpWindow->AddHTML_Text( html_txt );
     m_helpWindow->ShowModeless();
 }
-
-

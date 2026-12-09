@@ -22,16 +22,9 @@
 
 BOOST_AUTO_TEST_CASE( EmbeddedSiPrefixesAndUppercaseExponents )
 {
-    const std::pair<wxString, wxString> cases[] = {
-        { "@{4k7}",  "4700" },
-        { "@{1m2}",  "0.0012" },
-        { "@{1E3}",  "1000" },
-        { "@{1e3}",  "1000" },
-        { "@{1E-3}", "0.001" },
-        { "@{1E+3}", "1000" },
-        { "@{1E}",   "1e+18" },
-        { "@{4.7k}", "4700" }
-    };
+    const std::pair<wxString, wxString> cases[] = { { "@{4k7}", "4700" }, { "@{1m2}", "0.0012" }, { "@{1E3}", "1000" },
+                                                    { "@{1e3}", "1000" }, { "@{1E-3}", "0.001" }, { "@{1E+3}", "1000" },
+                                                    { "@{1E}", "1e+18" }, { "@{4.7k}", "4700" } };
     for( const auto& [expression, expected] : cases )
     {
         EXPRESSION_EVALUATOR evaluator;

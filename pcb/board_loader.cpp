@@ -43,8 +43,8 @@
 #include <wx/log.h>
 
 
-std::unique_ptr<BOARD> BOARD_LOADER::Load( const wxString& aFileName, PCB_IO_MGR::PCB_FILE_T aFormat,
-                                           PROJECT* aProject, const OPTIONS& aOptions )
+std::unique_ptr<BOARD> BOARD_LOADER::Load( const wxString& aFileName, PCB_IO_MGR::PCB_FILE_T aFormat, PROJECT* aProject,
+                                           const OPTIONS& aOptions )
 {
     if( !aProject || aFormat == PCB_IO_MGR::FILE_TYPE_NONE )
         return nullptr;
@@ -100,16 +100,15 @@ std::unique_ptr<BOARD> BOARD_LOADER::Load( const wxString& aFileName, PCB_IO_MGR
 }
 
 
-std::unique_ptr<BOARD> BOARD_LOADER::Load( const wxString& aFileName,
-                                           PCB_IO_MGR::PCB_FILE_T aFormat,
+std::unique_ptr<BOARD> BOARD_LOADER::Load( const wxString& aFileName, PCB_IO_MGR::PCB_FILE_T aFormat,
                                            PROJECT* aProject )
 {
     return Load( aFileName, aFormat, aProject, OPTIONS{} );
 }
 
 
-void BOARD_LOADER::initializeLoadedBoard( BOARD* aBoard, const wxString& aFileName,
-                                          PROJECT* aProject, const OPTIONS& aOptions )
+void BOARD_LOADER::initializeLoadedBoard( BOARD* aBoard, const wxString& aFileName, PROJECT* aProject,
+                                          const OPTIONS& aOptions )
 {
     if( !aBoard || !aProject )
         return;
@@ -118,8 +117,7 @@ void BOARD_LOADER::initializeLoadedBoard( BOARD* aBoard, const wxString& aFileNa
     resolver.SetProject( aProject );
     resolver.SetProgramBase( PgmOrNull() );
 
-    wxString filename = resolver.ResolvePath( BASE_SCREEN::m_DrawingSheetFileName,
-                                              aProject->GetProjectPath(),
+    wxString filename = resolver.ResolvePath( BASE_SCREEN::m_DrawingSheetFileName, aProject->GetProjectPath(),
                                               { aBoard->GetEmbeddedFiles() } );
 
     wxString msg;
@@ -168,11 +166,9 @@ void BOARD_LOADER::initializeLoadedBoard( BOARD* aBoard, const wxString& aFileNa
     // A.hasComponentClass('Inductor') in custom DRC rules never match because no footprints
     // have any dynamic component class assigned. The interactive load path does this in
     // PCB_EDIT_FRAME::OpenProjectFiles; CLI and API consumers go through here.
-    if( !aBoard->SynchronizeComponentClasses( std::unordered_set<wxString>() )
-        && aOptions.reporter )
+    if( !aBoard->SynchronizeComponentClasses( std::unordered_set<wxString>() ) && aOptions.reporter )
     {
-        aOptions.reporter->Report( _( "Could not load component class assignment rules" ),
-                                   RPT_SEVERITY_WARNING );
+        aOptions.reporter->Report( _( "Could not load component class assignment rules" ), RPT_SEVERITY_WARNING );
     }
 
     aBoard->SynchronizeTuningProfileProperties();
@@ -212,8 +208,7 @@ bool BOARD_LOADER::SaveBoard( wxString& aFileName, BOARD& aBoard, PCB_IO_MGR::PC
     catch( const std::exception& e )
     {
         // Rethrow so std::bad_alloc and similar aren't silently turned into a false return.
-        wxLogError( _( "Unexpected error saving board '%s': %s" ), aFileName,
-                    wxString::FromUTF8( e.what() ) );
+        wxLogError( _( "Unexpected error saving board '%s': %s" ), aFileName, wxString::FromUTF8( e.what() ) );
         throw;
     }
 

@@ -28,8 +28,8 @@
 #include <cassert>
 #include <ptree.h>
 
-typedef PTREE::const_iterator           CITER;
-typedef PTREE::iterator                 ITER;
+typedef PTREE::const_iterator CITER;
+typedef PTREE::iterator       ITER;
 
 #if defined( DEBUG )
 #define D( x ) x
@@ -79,7 +79,7 @@ inline void scanAtom( PTREE* aTree, const DSNLEXER* aLexer )
 
 void Scan( PTREE* aTree, DSNLEXER* aLexer )
 {
-    int tok  = aLexer->CurTok();
+    int tok = aLexer->CurTok();
 
     // conditionally read first token.
     if( tok == DSN_NONE )
@@ -124,8 +124,7 @@ inline CITER next( CITER it )
 }
 
 
-static void formatNode( OUTPUTFORMATTER* out, int aNestLevel, int aCtl,
-        const std::string& aKey, const CPTREE& aTree );
+static void formatNode( OUTPUTFORMATTER* out, int aNestLevel, int aCtl, const std::string& aKey, const CPTREE& aTree );
 
 
 static void formatList( OUTPUTFORMATTER* out, int aNestLevel, int aCtl, const CPTREE& aTree )
@@ -141,27 +140,26 @@ static void formatList( OUTPUTFORMATTER* out, int aNestLevel, int aCtl, const CP
 
         int ctl = 0;
 
-        if( isLast( aTree, it ) )   // is "it" the last one?
+        if( isLast( aTree, it ) ) // is "it" the last one?
         {
             //if( !( aCtl & CTL_IN_ATTRS ) )
-                ctl = CTL_OMIT_NL;
+            ctl = CTL_OMIT_NL;
         }
         else if( isAtom( next( it )->second ) )
         {
             /* if( !( aCtl & CTL_IN_ATTRS ) ) */
-                ctl = CTL_OMIT_NL;
+            ctl = CTL_OMIT_NL;
         }
 
-        formatNode( out, aNestLevel+1, ctl, it->first, it->second );
+        formatNode( out, aNestLevel + 1, ctl, it->first, it->second );
     }
 }
 
 
-static void formatNode( OUTPUTFORMATTER* out, int aNestLevel, int aCtl,
-        const std::string& aKey, const CPTREE& aTree )
+static void formatNode( OUTPUTFORMATTER* out, int aNestLevel, int aCtl, const std::string& aKey, const CPTREE& aTree )
 
 {
-    if( !isAtom( aTree ) )     // is a list, not an atom
+    if( !isAtom( aTree ) ) // is a list, not an atom
     {
         int ctl = CTL_OMIT_NL;
 
@@ -169,14 +167,11 @@ static void formatNode( OUTPUTFORMATTER* out, int aNestLevel, int aCtl,
         if( aTree.size() && !isAtom( aTree.begin()->second ) && !aTree.data().size() )
             ctl = 0;
 
-        out->Print( aNestLevel, "(%s%s", out->Quotes( aKey ).c_str(),
-                    ctl & CTL_OMIT_NL ? "" : "\n" );
+        out->Print( aNestLevel, "(%s%s", out->Quotes( aKey ).c_str(), ctl & CTL_OMIT_NL ? "" : "\n" );
 
-        if( aTree.data().size() )       // sexpr format does not use data()
+        if( aTree.data().size() ) // sexpr format does not use data()
         {
-            out->Print( 0, " %s%s",
-                        out->Quotes( aTree.data() ).c_str(),
-                        aTree.size() ? "\n" : "" );
+            out->Print( 0, " %s%s", out->Quotes( aTree.data() ).c_str(), aTree.size() ? "\n" : "" );
         }
 
         formatList( out, aNestLevel, aCtl, aTree );
@@ -184,7 +179,7 @@ static void formatNode( OUTPUTFORMATTER* out, int aNestLevel, int aCtl,
         out->Print( 0, ")%s", aCtl & CTL_OMIT_NL ? "" : "\n" );
     }
 
-    else            // is an atom, not a list
+    else // is an atom, not a list
     {
         out->Print( 0, " %s", out->Quotes( aKey ).c_str() );
     }
@@ -197,7 +192,7 @@ void Format( OUTPUTFORMATTER* out, int aNestLevel, int aCtl, const CPTREE& aTree
     {
         // The topmost node is basically only a container for the document root.
         // It anchors the paths which traverse the tree deeper.
-        CITER   it = aTree.begin();
+        CITER it = aTree.begin();
         formatNode( out, aNestLevel, aCtl, it->first, it->second );
     }
     else
@@ -206,4 +201,3 @@ void Format( OUTPUTFORMATTER* out, int aNestLevel, int aCtl, const CPTREE& aTree
         formatNode( out, aNestLevel, aCtl, "", aTree );
     }
 }
-

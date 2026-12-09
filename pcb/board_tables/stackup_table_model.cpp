@@ -89,14 +89,11 @@ wxString cellText( const BOARD_STACKUP_ITEM& aItem, int aSublayer, const wxStrin
 {
     switch( static_cast<STACKUP_TABLE_COLUMN_ID>( aColumnId ) )
     {
-    case STACKUP_TABLE_COLUMN_ID::LAYER_NAME:
-        return aName;
+    case STACKUP_TABLE_COLUMN_ID::LAYER_NAME: return aName;
 
-    case STACKUP_TABLE_COLUMN_ID::TYPE:
-        return InitialCaps( aItem.GetTypeName() );
+    case STACKUP_TABLE_COLUMN_ID::TYPE: return InitialCaps( aItem.GetTypeName() );
 
-    case STACKUP_TABLE_COLUMN_ID::MATERIAL:
-        return aItem.GetMaterial( aSublayer );
+    case STACKUP_TABLE_COLUMN_ID::MATERIAL: return aItem.GetMaterial( aSublayer );
 
     case STACKUP_TABLE_COLUMN_ID::THICKNESS:
         // Layers like silkscreen, paste, etc. have no defined thickness, but that
@@ -107,8 +104,7 @@ wxString cellText( const BOARD_STACKUP_ITEM& aItem, int aSublayer, const wxStrin
         // The table's own units, so the drawing does not change with the editor's display units
         return FormatGeneratedTableLength( aItem.GetThickness( aSublayer ), aUnits, aPrecision );
 
-    case STACKUP_TABLE_COLUMN_ID::COLOR:
-        return aItem.GetColor( aSublayer );
+    case STACKUP_TABLE_COLUMN_ID::COLOR: return aItem.GetColor( aSublayer );
 
     case STACKUP_TABLE_COLUMN_ID::EPSILON_R:
         return EDA_UNIT_UTILS::UI::StringFromValue( unityScale, EDA_UNITS::UNSCALED, aItem.GetEpsilonR( aSublayer ) );
@@ -117,8 +113,7 @@ wxString cellText( const BOARD_STACKUP_ITEM& aItem, int aSublayer, const wxStrin
         return EDA_UNIT_UTILS::UI::StringFromValue( unityScale, EDA_UNITS::UNSCALED,
                                                     aItem.GetLossTangent( aSublayer ) );
 
-    default:
-        return wxEmptyString;
+    default: return wxEmptyString;
     }
 }
 
@@ -131,7 +126,7 @@ std::string canonicalName( PCB_LAYER_ID aLayer )
 } // namespace
 
 
-std::vector<GENERATED_TABLE_ROW> BuildStackupTableRows( const BOARD& aBoard,
+std::vector<GENERATED_TABLE_ROW> BuildStackupTableRows( const BOARD&                               aBoard,
                                                         const std::vector<GENERATED_TABLE_COLUMN>& aColumns,
                                                         GENERATED_TABLE_UNITS aUnits, int aPrecision )
 {

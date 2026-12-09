@@ -84,7 +84,7 @@ public:
     bool operator==( const SPICE_SETTINGS& aRhs ) const override;
 
     NGSPICE_COMPATIBILITY_MODE GetCompatibilityMode() const { return m_compatibilityMode; }
-    void SetCompatibilityMode( NGSPICE_COMPATIBILITY_MODE aMode ) { m_compatibilityMode = aMode; }
+    void                       SetCompatibilityMode( NGSPICE_COMPATIBILITY_MODE aMode ) { m_compatibilityMode = aMode; }
 
     /// Return the value set for a simulator option, or an empty string if it is unset.
     wxString GetOption( const std::string& aName ) const;

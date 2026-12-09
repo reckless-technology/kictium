@@ -33,9 +33,9 @@ namespace
 
 struct TEST_EDGE
 {
-    size_t   u;
-    size_t   v;
-    int64_t  weight;
+    size_t  u;
+    size_t  v;
+    int64_t weight;
 };
 
 
@@ -79,8 +79,7 @@ std::vector<TEST_EDGE> referenceKruskal( std::vector<TEST_EDGE> aEdges, size_t a
 
 
 std::vector<TEST_EDGE> filterKruskal( std::vector<TEST_EDGE> aEdges, size_t aNodes,
-                                      const std::vector<std::pair<size_t, size_t>>& aSeeds,
-                                      size_t& aReturnedCount )
+                                      const std::vector<std::pair<size_t, size_t>>& aSeeds, size_t& aReturnedCount )
 {
     KI_UNION_FIND forest( aNodes );
 
@@ -89,9 +88,11 @@ std::vector<TEST_EDGE> filterKruskal( std::vector<TEST_EDGE> aEdges, size_t aNod
 
     std::vector<TEST_EDGE> tree;
 
-    aReturnedCount = KI_MST::FilterKruskal<TEST_EDGE>(
-            aEdges, forest, edgeOrder, edgeEnds,
-            [&]( const TEST_EDGE& aEdge ) { tree.push_back( aEdge ); } );
+    aReturnedCount = KI_MST::FilterKruskal<TEST_EDGE>( aEdges, forest, edgeOrder, edgeEnds,
+                                                       [&]( const TEST_EDGE& aEdge )
+                                                       {
+                                                           tree.push_back( aEdge );
+                                                       } );
 
     return tree;
 }
@@ -143,16 +144,14 @@ void checkAgainstReference( const std::vector<TEST_EDGE>& aEdges, size_t aNodes,
 }
 
 
-std::vector<TEST_EDGE> randomEdges( std::mt19937& aRng, size_t aNodes, size_t aCount,
-                                    int64_t aWeightRange )
+std::vector<TEST_EDGE> randomEdges( std::mt19937& aRng, size_t aNodes, size_t aCount, int64_t aWeightRange )
 {
     std::vector<TEST_EDGE> edges;
     edges.reserve( aCount );
 
     for( size_t ii = 0; ii < aCount; ++ii )
     {
-        edges.push_back( { aRng() % aNodes, aRng() % aNodes,
-                           (int64_t) ( aRng() % (uint32_t) aWeightRange ) } );
+        edges.push_back( { aRng() % aNodes, aRng() % aNodes, (int64_t) ( aRng() % (uint32_t) aWeightRange ) } );
     }
 
     return edges;
@@ -192,7 +191,7 @@ BOOST_AUTO_TEST_CASE( AllWeightsEqual )
 
     for( int trial = 0; trial < 8; ++trial )
     {
-        const size_t nodes = 500 + rng() % 2000;
+        const size_t           nodes = 500 + rng() % 2000;
         std::vector<TEST_EDGE> edges = randomEdges( rng, nodes, 5 * nodes, 100000 );
 
         for( TEST_EDGE& edge : edges )
@@ -233,8 +232,7 @@ BOOST_AUTO_TEST_CASE( DisconnectedGraphYieldsForest )
     for( size_t ii = 0; ii < 20000; ++ii )
     {
         size_t island = rng() % islands;
-        edges.push_back( { island * islandSize + rng() % islandSize,
-                           island * islandSize + rng() % islandSize,
+        edges.push_back( { island * islandSize + rng() % islandSize, island * islandSize + rng() % islandSize,
                            (int64_t) ( rng() % 1000 ) } );
     }
 
@@ -304,45 +302,44 @@ BOOST_AUTO_TEST_CASE( SelectionIsReproducible )
  */
 BOOST_AUTO_TEST_CASE( SelectionIgnoresInputOrderAndOrientation )
 {
-    auto canonical =
-            []( const TEST_EDGE& aEdge )
-            {
-                size_t low = std::min( aEdge.u, aEdge.v );
-                size_t high = std::max( aEdge.u, aEdge.v );
+    auto canonical = []( const TEST_EDGE& aEdge )
+    {
+        size_t low = std::min( aEdge.u, aEdge.v );
+        size_t high = std::max( aEdge.u, aEdge.v );
 
-                return std::tuple<int64_t, size_t, size_t>( aEdge.weight, low, high );
-            };
+        return std::tuple<int64_t, size_t, size_t>( aEdge.weight, low, high );
+    };
 
-    auto canonicalOrder =
-            [&canonical]( const TEST_EDGE& aLhs, const TEST_EDGE& aRhs )
-            {
-                return canonical( aLhs ) < canonical( aRhs );
-            };
+    auto canonicalOrder = [&canonical]( const TEST_EDGE& aLhs, const TEST_EDGE& aRhs )
+    {
+        return canonical( aLhs ) < canonical( aRhs );
+    };
 
     std::mt19937 rng( 1357 );
 
     const size_t           nodes = 4000;
     std::vector<TEST_EDGE> edges = randomEdges( rng, nodes, 20000, 40 );
 
-    auto select =
-            [&]( std::vector<TEST_EDGE> aInput )
-            {
-                KI_UNION_FIND          forest( nodes );
-                std::vector<TEST_EDGE> tree;
+    auto select = [&]( std::vector<TEST_EDGE> aInput )
+    {
+        KI_UNION_FIND          forest( nodes );
+        std::vector<TEST_EDGE> tree;
 
-                KI_MST::FilterKruskal<TEST_EDGE>(
-                        aInput, forest, canonicalOrder, edgeEnds,
-                        [&]( const TEST_EDGE& aEdge ) { tree.push_back( aEdge ); } );
+        KI_MST::FilterKruskal<TEST_EDGE>( aInput, forest, canonicalOrder, edgeEnds,
+                                          [&]( const TEST_EDGE& aEdge )
+                                          {
+                                              tree.push_back( aEdge );
+                                          } );
 
-                std::vector<std::tuple<int64_t, size_t, size_t>> keys;
+        std::vector<std::tuple<int64_t, size_t, size_t>> keys;
 
-                for( const TEST_EDGE& edge : tree )
-                    keys.push_back( canonical( edge ) );
+        for( const TEST_EDGE& edge : tree )
+            keys.push_back( canonical( edge ) );
 
-                std::sort( keys.begin(), keys.end() );
+        std::sort( keys.begin(), keys.end() );
 
-                return keys;
-            };
+        return keys;
+    };
 
     std::vector<std::tuple<int64_t, size_t, size_t>> expected = select( edges );
 
@@ -373,8 +370,7 @@ BOOST_AUTO_TEST_CASE( DegenerateInputs )
 
     // Parallel edges: only the lightest of each pair may be taken.
     size_t                 count = 0;
-    std::vector<TEST_EDGE> tree =
-            filterKruskal( { { 0, 1, 9 }, { 0, 1, 2 }, { 0, 1, 7 } }, 2, {}, count );
+    std::vector<TEST_EDGE> tree = filterKruskal( { { 0, 1, 9 }, { 0, 1, 2 }, { 0, 1, 7 } }, 2, {}, count );
 
     BOOST_CHECK_EQUAL( tree.size(), 1 );
     BOOST_CHECK_EQUAL( tree[0].weight, 2 );

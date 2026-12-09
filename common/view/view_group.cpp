@@ -40,8 +40,8 @@
 using namespace KIGFX;
 
 VIEW_GROUP::VIEW_GROUP( VIEW* aView [[maybe_unused]] ) :
-    VIEW_ITEM(),
-    m_layer( LAYER_SELECT_OVERLAY )
+        VIEW_ITEM(),
+        m_layer( LAYER_SELECT_OVERLAY )
 {
 }
 
@@ -85,7 +85,7 @@ unsigned int VIEW_GROUP::GetSize() const
 }
 
 
-VIEW_ITEM *VIEW_GROUP::GetItem( unsigned int idx ) const
+VIEW_ITEM* VIEW_GROUP::GetItem( unsigned int idx ) const
 {
     return m_groupItems[idx];
 }
@@ -132,7 +132,7 @@ void VIEW_GROUP::ViewDraw( int aLayer [[maybe_unused]], VIEW* aView ) const
         for( auto layer : layers )
         {
             wxCHECK2_MSG( layer <= LAYER_ID_COUNT, continue, wxT( "Invalid item layer" ) );
-            layer_item_map[ layer ].push_back( item );
+            layer_item_map[layer].push_back( item );
         }
     }
 
@@ -183,12 +183,9 @@ void VIEW_GROUP::ViewDraw( int aLayer [[maybe_unused]], VIEW* aView ) const
             switch( layer )
             {
             case LAYER_PAD_PLATEDHOLES:
-            case LAYER_PAD_HOLEWALLS:
-                draw = true;
-                break;
+            case LAYER_PAD_HOLEWALLS: draw = true; break;
 
-            default:
-                break;
+            default: break;
             }
         }
 
@@ -201,7 +198,7 @@ void VIEW_GROUP::ViewDraw( int aLayer [[maybe_unused]], VIEW* aView ) const
             const bool netNames = IsNetnameLayer( layer );
             const bool lodPerStroke = netNames && gal->SupportsStrokeLevelOfDetail();
 
-            for( VIEW_ITEM* item : layer_item_map[ layer ] )
+            for( VIEW_ITEM* item : layer_item_map[layer] )
             {
                 const double lod = item->ViewGetLOD( layer, aView );
 
@@ -236,7 +233,7 @@ std::vector<int> VIEW_GROUP::ViewGetLayers() const
 
 void VIEW_GROUP::FreeItems()
 {
-    for( unsigned int i = 0 ; i < GetSize(); i++ )
+    for( unsigned int i = 0; i < GetSize(); i++ )
         delete GetItem( i );
 
     Clear();

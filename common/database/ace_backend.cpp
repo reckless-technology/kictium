@@ -118,10 +118,9 @@ struct ADO_ERROR
 std::string hresultText( HRESULT aHr )
 {
     wchar_t* buffer = nullptr;
-    DWORD    length = FormatMessageW( FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM
-                                              | FORMAT_MESSAGE_IGNORE_INSERTS,
-                                      nullptr, static_cast<DWORD>( aHr ), 0, reinterpret_cast<LPWSTR>( &buffer ), 0,
-                                      nullptr );
+    DWORD    length =
+            FormatMessageW( FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS,
+                            nullptr, static_cast<DWORD>( aHr ), 0, reinterpret_cast<LPWSTR>( &buffer ), 0, nullptr );
     std::string text;
 
     if( length && buffer )
@@ -205,9 +204,9 @@ public:
         if( !array )
             throw ADO_ERROR{ E_OUTOFMEMORY, std::string() };
 
-        VAR   name = Str( aTable );
-        LONG  index = 2;
-        VAR   v;
+        VAR  name = Str( aTable );
+        LONG index = 2;
+        VAR  v;
 
         V_VT( &v.m_v ) = VT_ARRAY | VT_VARIANT;
         V_ARRAY( &v.m_v ) = array;
@@ -227,11 +226,11 @@ public:
     bool AsBool() const
     {
         VAR copy;
-    #if defined (__MINGW32__)
-        if( FAILED( VariantChangeTypeEx( &copy.m_v, const_cast<VARIANT*>(&m_v), LOCALE_INVARIANT, 0, VT_BOOL ) ) )
-    #else
+#if defined( __MINGW32__ )
+        if( FAILED( VariantChangeTypeEx( &copy.m_v, const_cast<VARIANT*>( &m_v ), LOCALE_INVARIANT, 0, VT_BOOL ) ) )
+#else
         if( FAILED( VariantChangeTypeEx( &copy.m_v, &m_v, LOCALE_INVARIANT, 0, VT_BOOL ) ) )
-    #endif
+#endif
             return false;
 
         return V_BOOL( &copy.m_v ) != VARIANT_FALSE;
@@ -241,12 +240,12 @@ public:
     {
         VAR copy;
 
-    #if defined (__MINGW32__)
-        if( FAILED( VariantChangeTypeEx( &copy.m_v, const_cast<VARIANT*>(&m_v), LOCALE_INVARIANT, 0, VT_I4 ) ) )
-    #else
+#if defined( __MINGW32__ )
+        if( FAILED( VariantChangeTypeEx( &copy.m_v, const_cast<VARIANT*>( &m_v ), LOCALE_INVARIANT, 0, VT_I4 ) ) )
+#else
         if( FAILED( VariantChangeTypeEx( &copy.m_v, &m_v, LOCALE_INVARIANT, 0, VT_I4 ) ) )
-    #endif
-        return 0;
+#endif
+            return 0;
 
         return V_I4( &copy.m_v );
     }
@@ -255,11 +254,11 @@ public:
     {
         VAR copy;
 
-    #if defined (__MINGW32__)
-        if( FAILED( VariantChangeTypeEx( &copy.m_v, const_cast<VARIANT*>(&m_v), LOCALE_INVARIANT, 0, VT_BSTR ) ) )
-    #else
+#if defined( __MINGW32__ )
+        if( FAILED( VariantChangeTypeEx( &copy.m_v, const_cast<VARIANT*>( &m_v ), LOCALE_INVARIANT, 0, VT_BSTR ) ) )
+#else
         if( FAILED( VariantChangeTypeEx( &copy.m_v, &m_v, LOCALE_INVARIANT, 0, VT_BSTR ) ) )
-    #endif
+#endif
             return std::string();
 
         const BSTR text = V_BSTR( &copy.m_v );
@@ -280,14 +279,22 @@ class DISP
 public:
     DISP() = default;
 
-    explicit DISP( IDispatch* aOwned ) : m_p( aOwned ) {}
+    explicit DISP( IDispatch* aOwned ) :
+            m_p( aOwned )
+    {
+    }
 
     ~DISP() { Reset(); }
 
     DISP( const DISP& ) = delete;
     DISP& operator=( const DISP& ) = delete;
 
-    DISP( DISP&& aOther ) noexcept : m_p( aOther.m_p ), m_ids( std::move( aOther.m_ids ) ) { aOther.m_p = nullptr; }
+    DISP( DISP&& aOther ) noexcept :
+            m_p( aOther.m_p ),
+            m_ids( std::move( aOther.m_ids ) )
+    {
+        aOther.m_p = nullptr;
+    }
 
     DISP& operator=( DISP&& aOther ) noexcept
     {
@@ -369,9 +376,9 @@ private:
 
         if( found == m_ids.end() )
         {
-            DISPID  id = 0;
+            DISPID   id = 0;
             LPOLESTR name = const_cast<LPOLESTR>( aName );
-            HRESULT hr = m_p->GetIDsOfNames( IID_NULL, &name, 1, LOCALE_USER_DEFAULT, &id );
+            HRESULT  hr = m_p->GetIDsOfNames( IID_NULL, &name, 1, LOCALE_USER_DEFAULT, &id );
 
             if( FAILED( hr ) )
                 throw ADO_ERROR{ hr, std::string() };
@@ -397,8 +404,8 @@ private:
         VAR       result;
         EXCEPINFO info = {};
         UINT      argError = 0;
-        HRESULT   hr = m_p->Invoke( found->second, IID_NULL, LOCALE_USER_DEFAULT, aFlags, &params, result.Out(),
-                                    &info, &argError );
+        HRESULT   hr = m_p->Invoke( found->second, IID_NULL, LOCALE_USER_DEFAULT, aFlags, &params, result.Out(), &info,
+                                    &argError );
 
         if( FAILED( hr ) )
         {
@@ -419,7 +426,7 @@ private:
         return result;
     }
 
-    IDispatch*                   m_p = nullptr;
+    IDispatch*                     m_p = nullptr;
     std::map<std::wstring, DISPID> m_ids;
 };
 
@@ -521,11 +528,9 @@ bool isNetworkError( DWORD aCode )
     case ERROR_REM_NOT_LIST:
     case ERROR_DEV_NOT_EXIST:
     case ERROR_SEM_TIMEOUT:
-    case ERROR_NOT_CONNECTED:
-        return true;
+    case ERROR_NOT_CONNECTED: return true;
 
-    default:
-        return false;
+    default: return false;
     }
 }
 
@@ -543,7 +548,7 @@ bool isProviderMissing( HRESULT aHr )
 /// Maps the engine's own error number to a failure
 std::optional<DB_FAILURE> classifyByNumber( const std::string& aSqlState )
 {
-    int  number = 0;
+    int number = 0;
     auto [end, code] = std::from_chars( aSqlState.data(), aSqlState.data() + aSqlState.size(), number );
 
     if( code != std::errc() || end != aSqlState.data() + aSqlState.size() )
@@ -551,17 +556,17 @@ std::optional<DB_FAILURE> classifyByNumber( const std::string& aSqlState )
 
     switch( number )
     {
-    case 3031: return DB_FAILURE::LOGIN;           // not a valid password
-    case 3024: return DB_FAILURE::FILE_NOT_FOUND;  // could not find file
-    case 3043:                                     // disk or network error
-    case 3044: return DB_FAILURE::UNREACHABLE;     // not a valid path
-    case 3006:                                     // exclusively locked
-    case 3045:                                     // file already in use
-    case 3050:                                     // could not lock file
-    case 3051:                                     // opened exclusively by another user, or no permission
-    case 3356:                                     // opened by another user in a way that conflicts
-    case 3704:                                     // already opened exclusively
-    case 3734: return DB_FAILURE::FILE_IN_USE;     // placed in a state that prevents opening or locking
+    case 3031: return DB_FAILURE::LOGIN;          // not a valid password
+    case 3024: return DB_FAILURE::FILE_NOT_FOUND; // could not find file
+    case 3043:                                    // disk or network error
+    case 3044: return DB_FAILURE::UNREACHABLE;    // not a valid path
+    case 3006:                                    // exclusively locked
+    case 3045:                                    // file already in use
+    case 3050:                                    // could not lock file
+    case 3051:                                    // opened exclusively by another user, or no permission
+    case 3356:                                    // opened by another user in a way that conflicts
+    case 3704:                                    // already opened exclusively
+    case 3734: return DB_FAILURE::FILE_IN_USE;    // placed in a state that prevents opening or locking
     default: return DB_FAILURE::UNKNOWN;
     }
 }
@@ -1091,34 +1096,25 @@ DB_VALUE convertValue( const VARIANT& aValue )
     {
     case VT_EMPTY:
     case VT_NULL:
-    case VT_ERROR:
-        return std::monostate();
+    case VT_ERROR: return std::monostate();
 
-    case VT_BSTR:
-        return bstrText( V_BSTR( &value ) );
+    case VT_BSTR: return bstrText( V_BSTR( &value ) );
 
-    case VT_I1:
-        return static_cast<int64_t>( V_I1( &value ) );
+    case VT_I1: return static_cast<int64_t>( V_I1( &value ) );
 
-    case VT_UI1:
-        return static_cast<int64_t>( V_UI1( &value ) );
+    case VT_UI1: return static_cast<int64_t>( V_UI1( &value ) );
 
-    case VT_I2:
-        return static_cast<int64_t>( V_I2( &value ) );
+    case VT_I2: return static_cast<int64_t>( V_I2( &value ) );
 
-    case VT_UI2:
-        return static_cast<int64_t>( V_UI2( &value ) );
+    case VT_UI2: return static_cast<int64_t>( V_UI2( &value ) );
 
     case VT_I4:
-    case VT_INT:
-        return static_cast<int64_t>( V_I4( &value ) );
+    case VT_INT: return static_cast<int64_t>( V_I4( &value ) );
 
     case VT_UI4:
-    case VT_UINT:
-        return static_cast<int64_t>( V_UI4( &value ) );
+    case VT_UINT: return static_cast<int64_t>( V_UI4( &value ) );
 
-    case VT_I8:
-        return static_cast<int64_t>( V_I8( &value ) );
+    case VT_I8: return static_cast<int64_t>( V_I8( &value ) );
 
     case VT_UI8:
         if( V_UI8( &value ) > static_cast<ULONGLONG>( INT64_MAX ) )
@@ -1131,11 +1127,9 @@ DB_VALUE convertValue( const VARIANT& aValue )
         // A negative zero would print as -0, which no other numeric column does
         return V_R4( &value ) == 0.0f ? std::string( "0" ) : fmt::format( "{}", V_R4( &value ) );
 
-    case VT_R8:
-        return V_R8( &value );
+    case VT_R8: return V_R8( &value );
 
-    case VT_BOOL:
-        return V_BOOL( &value ) != VARIANT_FALSE;
+    case VT_BOOL: return V_BOOL( &value ) != VARIANT_FALSE;
 
     case VT_DATE:
     {
@@ -1163,8 +1157,7 @@ DB_VALUE convertValue( const VARIANT& aValue )
         return NormalizeDecimalText( bstrText( text.get() ) );
     }
 
-    case VT_ARRAY | VT_UI1:
-        return std::monostate();
+    case VT_ARRAY | VT_UI1: return std::monostate();
 
     default:
     {
@@ -1317,10 +1310,9 @@ CATALOG_RESULT listTablesJob( uint64_t aSession )
             [&]() -> CALL_RESULT
             {
                 ADO_SESSION& session = sessionFor( aSession );
-                DISP         schema =
-                        DISP::From( session.connection.Call( L"OpenSchema", VAR::Long( adSchemaTables ) ) );
-                const long   nameIndex = fieldIndex( schema, L"TABLE_NAME" );
-                const long   typeIndex = fieldIndex( schema, L"TABLE_TYPE" );
+                DISP       schema = DISP::From( session.connection.Call( L"OpenSchema", VAR::Long( adSchemaTables ) ) );
+                const long nameIndex = fieldIndex( schema, L"TABLE_NAME" );
+                const long typeIndex = fieldIndex( schema, L"TABLE_TYPE" );
 
                 forEachRow( schema,
                             [&]( std::vector<DB_VALUE>&& aRow )
@@ -1355,8 +1347,8 @@ CATALOG_RESULT describeTableJob( uint64_t aSession, const std::string& aTable )
             [&]() -> CALL_RESULT
             {
                 ADO_SESSION& session = sessionFor( aSession );
-                DISP         schema = DISP::From( session.connection.Call(
-                        L"OpenSchema", VAR::Long( adSchemaColumns ), VAR::TableCriteria( toWide( aTable ) ) ) );
+                DISP         schema = DISP::From( session.connection.Call( L"OpenSchema", VAR::Long( adSchemaColumns ),
+                                                                           VAR::TableCriteria( toWide( aTable ) ) ) );
                 const long   tableIndex = fieldIndex( schema, L"TABLE_NAME" );
                 const long   nameIndex = fieldIndex( schema, L"COLUMN_NAME" );
                 const long   positionIndex = fieldIndex( schema, L"ORDINAL_POSITION" );
@@ -1613,8 +1605,9 @@ ACE_BACKEND::~ACE_BACKEND()
 
     if( !m_worker->IsHealthy() )
     {
-        wxLogTrace( traceDatabase, wxT( "ACE_BACKEND: %s is blocked in provider I/O; its thread is detached and "
-                                        "finishes when the share answers" ),
+        wxLogTrace( traceDatabase,
+                    wxT( "ACE_BACKEND: %s is blocked in provider I/O; its thread is detached and "
+                         "finishes when the share answers" ),
                     wxString::FromUTF8( m_path ) );
     }
 }
@@ -1658,8 +1651,7 @@ void ACE_BACKEND::fail( DB_FAILURE aFailure, std::string aError )
 
 
 /// Composes the message for a failed call, naming the file
-static std::string describeFailure( const std::string& aPath, const CALL_RESULT& aResult,
-                                    const std::string& aPassword )
+static std::string describeFailure( const std::string& aPath, const CALL_RESULT& aResult, const std::string& aPassword )
 {
     if( aResult.engineBusy )
         return AccessEngineBusyMessage();
@@ -1670,7 +1662,7 @@ static std::string describeFailure( const std::string& aPath, const CALL_RESULT&
     const std::string redacted = RedactDetail( aResult.detail, aPassword );
     const wxString    suffix =
             redacted.empty() ? wxString() : wxString::Format( wxT( " (%s)" ), wxString::FromUTF8( redacted ) );
-    wxString          message;
+    wxString message;
 
     switch( aResult.failure )
     {
@@ -1834,18 +1826,13 @@ bool ACE_BACKEND::Connect()
 
     switch( providerLookup( progId, PROBE_WAIT ) )
     {
-    case PROVIDER_STATE::PENDING:
-        fail( DB_FAILURE::TIMEOUT, ProviderPendingMessage() );
-        return false;
+    case PROVIDER_STATE::PENDING: fail( DB_FAILURE::TIMEOUT, ProviderPendingMessage() ); return false;
 
     case PROVIDER_STATE::BUSY: fail( DB_FAILURE::TIMEOUT, AccessEngineBusyMessage() ); return false;
 
-    case PROVIDER_STATE::MISSING:
-        fail( DB_FAILURE::PROVIDER_MISSING, ProviderMissingMessage() );
-        return false;
+    case PROVIDER_STATE::MISSING: fail( DB_FAILURE::PROVIDER_MISSING, ProviderMissingMessage() ); return false;
 
-    case PROVIDER_STATE::AVAILABLE:
-        break;
+    case PROVIDER_STATE::AVAILABLE: break;
     }
 
     const uint64_t session = g_nextSession++;
@@ -1993,7 +1980,9 @@ ACE_BACKEND::readPass( uint64_t aSession, const std::string& aSql, const std::st
                        std::vector<std::string>& aLabels, const DB_ROW_SINK* aSink,
                        std::optional<ACE_ENGINE_OP::CLOCK::time_point> aDeadline )
 {
-    static const DB_ROW_SINK discard = []( std::vector<DB_VALUE>&& ) {};
+    static const DB_ROW_SINK discard = []( std::vector<DB_VALUE>&& )
+    {
+    };
 
     DB_READ_DELIVERY delivery( aLabels, aSink ? *aSink : discard );
     auto             labels = delivery.Labels();
@@ -2249,58 +2238,56 @@ bool ACE_BACKEND::readVerified( const DB_TABLE_INFO& aTable, const std::vector<s
     std::uniform_int_distribution<int> pauseMs( 50, 250 );
 
     // No retry starts after the budget, though a pair that finished after it and agreed is still verified
-    auto mayStart =
-            [&]()
-            {
-                if( cycleStopped() )
-                {
-                    failStopped( aTable.name );
-                    return false;
-                }
+    auto mayStart = [&]()
+    {
+        if( cycleStopped() )
+        {
+            failStopped( aTable.name );
+            return false;
+        }
 
-                if( !retryDeadline || CLOCK::now() < *retryDeadline )
-                    return true;
+        if( !retryDeadline || CLOCK::now() < *retryDeadline )
+            return true;
 
-                fail( DB_FAILURE::FILE_IN_USE,
-                      utf8( wxString::Format( _( "table %s in database file %s is being modified by another user" ),
-                                              table, path ) ) );
-                return false;
-            };
+        fail( DB_FAILURE::FILE_IN_USE,
+              utf8( wxString::Format( _( "table %s in database file %s is being modified by another user" ), table,
+                                      path ) ) );
+        return false;
+    };
 
-    auto timedPass =
-            [&]( size_t aPass, const DB_ROW_SINK* aPassSink )
-            {
-                if( !mayStart() )
-                    return std::optional<PASS_DIGEST>();
+    auto timedPass = [&]( size_t aPass, const DB_ROW_SINK* aPassSink )
+    {
+        if( !mayStart() )
+            return std::optional<PASS_DIGEST>();
 
-                const auto passStart = CLOCK::now();
+        const auto passStart = CLOCK::now();
 
-                // The first pair waits for the engine a bound from its own start, a retry only to the budget's end
-                const CLOCK::time_point lockDeadline = retryDeadline ? *retryDeadline : passStart + bound;
+        // The first pair waits for the engine a bound from its own start, a retry only to the budget's end
+        const CLOCK::time_point lockDeadline = retryDeadline ? *retryDeadline : passStart + bound;
 
-                std::optional<uint64_t> session = freshSession( aTable.name, lockDeadline, mayStart );
+        std::optional<uint64_t> session = freshSession( aTable.name, lockDeadline, mayStart );
 
-                if( !session || !mayStart() )
-                    return std::optional<PASS_DIGEST>();
+        if( !session || !mayStart() )
+            return std::optional<PASS_DIGEST>();
 
-                const auto                 readStart = CLOCK::now();
-                std::optional<PASS_DIGEST> digest =
-                        readPass( *session, sql, std::string(), ALL_ROWS, aLabels, aPassSink, lockDeadline );
+        const auto                 readStart = CLOCK::now();
+        std::optional<PASS_DIGEST> digest =
+                readPass( *session, sql, std::string(), ALL_ROWS, aLabels, aPassSink, lockDeadline );
 
-                if( digest )
-                {
-                    using MS = std::chrono::duration<double, std::milli>;
+        if( digest )
+        {
+            using MS = std::chrono::duration<double, std::milli>;
 
-                    wxLogTrace( traceDatabase,
-                                wxT( "ACE_BACKEND: pass %zu of %s on session %llu: %zu rows, hash %016llx, "
-                                     "open %0.1f ms, read %0.1f ms" ),
-                                aPass, table, static_cast<unsigned long long>( *session ), digest->rows,
-                                static_cast<unsigned long long>( digest->hash ), MS( readStart - passStart ).count(),
-                                MS( CLOCK::now() - readStart ).count() );
-                }
+            wxLogTrace( traceDatabase,
+                        wxT( "ACE_BACKEND: pass %zu of %s on session %llu: %zu rows, hash %016llx, "
+                             "open %0.1f ms, read %0.1f ms" ),
+                        aPass, table, static_cast<unsigned long long>( *session ), digest->rows,
+                        static_cast<unsigned long long>( digest->hash ), MS( readStart - passStart ).count(),
+                        MS( CLOCK::now() - readStart ).count() );
+        }
 
-                return digest;
-            };
+        return digest;
+    };
 
     std::optional<PASS_DIGEST> previous = timedPass( 0, nullptr );
 
@@ -2330,8 +2317,8 @@ bool ACE_BACKEND::readVerified( const DB_TABLE_INFO& aTable, const std::vector<s
 
         if( *current == *previous )
         {
-            wxLogTrace( traceDatabase, wxT( "ACE_BACKEND: %s verified after %zu passes in %0.1f ms" ), table,
-                        pass + 1, std::chrono::duration<double, std::milli>( CLOCK::now() - start ).count() );
+            wxLogTrace( traceDatabase, wxT( "ACE_BACKEND: %s verified after %zu passes in %0.1f ms" ), table, pass + 1,
+                        std::chrono::duration<double, std::milli>( CLOCK::now() - start ).count() );
             return true;
         }
 

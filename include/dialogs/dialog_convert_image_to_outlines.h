@@ -58,8 +58,8 @@ private:
     void onSettingChanged( wxCommandEvent& aEvent );
     void onThresholdScrolled( wxScrollEvent& aEvent );
 
-    wxSlider*             m_threshold;
-    wxCheckBox*           m_invert;
-    wxChoice*             m_layer;
+    wxSlider*                           m_threshold;
+    wxCheckBox*                         m_invert;
+    wxChoice*                           m_layer;
     std::function<void( double, bool )> m_onChange;
 };

@@ -69,9 +69,7 @@ public:
     {
     }
 
-    ~TEST_SIM_REGRESSIONS_FIXTURE()
-    {
-    }
+    ~TEST_SIM_REGRESSIONS_FIXTURE() {}
 
     wxFileName SchematicQAPath( const wxString& aBaseName ) override
     {
@@ -96,8 +94,8 @@ public:
     unsigned GetNetlistOptions() override
     {
         unsigned options = NETLIST_EXPORTER_SPICE::OPTION_ADJUST_INCLUDE_PATHS
-                            | NETLIST_EXPORTER_SPICE::OPTION_SAVE_ALL_EVENTS
-                            | NETLIST_EXPORTER_SPICE::OPTION_SIM_COMMAND;
+                           | NETLIST_EXPORTER_SPICE::OPTION_SAVE_ALL_EVENTS
+                           | NETLIST_EXPORTER_SPICE::OPTION_SIM_COMMAND;
 
         if( m_SaveCurrents )
             options |= NETLIST_EXPORTER_SPICE::OPTION_SAVE_ALL_CURRENTS;
@@ -112,9 +110,9 @@ public:
     }
 
 public:
-    bool  m_SavesDissipations = false;
-    bool  m_SaveVoltages      = true;
-    bool  m_SaveCurrents      = true;
+    bool m_SavesDissipations = false;
+    bool m_SaveVoltages = true;
+    bool m_SaveCurrents = true;
 };
 
 
@@ -222,8 +220,7 @@ BOOST_FIXTURE_TEST_CASE( IbisModelSuppliesCacheInclude, TEST_SIM_REGRESSIONS_FIX
 
     // The fixture carries six IBIS symbols; asserting the exact names pins the per-reference
     // cache naming.
-    for( const wxString ref : { wxS( "U1" ), wxS( "U2" ), wxS( "U3" ),
-                                wxS( "U4" ), wxS( "U5" ), wxS( "U6" ) } )
+    for( const wxString ref : { wxS( "U1" ), wxS( "U2" ), wxS( "U3" ), wxS( "U4" ), wxS( "U5" ), wxS( "U6" ) } )
     {
         wxString cacheName = ref + wxS( ".cache" );
 
@@ -328,22 +325,14 @@ BOOST_AUTO_TEST_CASE( NormalizeSimulatorOption )
     };
 
     const std::vector<CASE> cases = {
-        { "gmin", wxS( "" ), wxS( "" ) },
-        { "gmin", wxS( "1,5e-12" ), wxS( "1.5e-12" ) },
-        { "temp", wxS( "-40" ), wxS( "-40" ) },
-        { "rshunt", wxS( "10Meg" ), wxS( "10Meg" ) },
-        { "abstol", wxS( ".5pA" ), wxS( ".5pA" ) },
-        { "gmin", wxS( "abc" ), std::nullopt },
-        { "gmin", wxS( "1 m" ), std::nullopt },
-        { "gmin", wxS( "nan" ), std::nullopt },
-        { "gmin", wxS( "-inf" ), std::nullopt },
-        { "gmin", wxS( "0x10" ), std::nullopt },
-        { "method", wxS( "Trap" ), wxS( "trap" ) },
-        { "method", wxS( "euler" ), std::nullopt },
-        { "itl4", wxS( "20" ), wxS( "20" ) },
-        { "itl4", wxS( "0" ), std::nullopt },
-        { "itl4", wxS( "2.5" ), std::nullopt },
-        { "itl4", wxS( "1,000" ), std::nullopt },
+        { "gmin", wxS( "" ), wxS( "" ) },           { "gmin", wxS( "1,5e-12" ), wxS( "1.5e-12" ) },
+        { "temp", wxS( "-40" ), wxS( "-40" ) },     { "rshunt", wxS( "10Meg" ), wxS( "10Meg" ) },
+        { "abstol", wxS( ".5pA" ), wxS( ".5pA" ) }, { "gmin", wxS( "abc" ), std::nullopt },
+        { "gmin", wxS( "1 m" ), std::nullopt },     { "gmin", wxS( "nan" ), std::nullopt },
+        { "gmin", wxS( "-inf" ), std::nullopt },    { "gmin", wxS( "0x10" ), std::nullopt },
+        { "method", wxS( "Trap" ), wxS( "trap" ) }, { "method", wxS( "euler" ), std::nullopt },
+        { "itl4", wxS( "20" ), wxS( "20" ) },       { "itl4", wxS( "0" ), std::nullopt },
+        { "itl4", wxS( "2.5" ), std::nullopt },     { "itl4", wxS( "1,000" ), std::nullopt },
     };
 
     for( const CASE& c : cases )
@@ -373,4 +362,3 @@ BOOST_AUTO_TEST_CASE( RawSpiceModelSuppliesLibraryInclude )
     BOOST_REQUIRE_EQUAL( includes.size(), 1u );
     BOOST_CHECK_EQUAL( includes.front(), wxString( wxS( "device.lib" ) ) );
 }
-

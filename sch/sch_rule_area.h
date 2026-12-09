@@ -67,7 +67,7 @@ struct SCH_RULE_AREA_INSTANCE
     /// Path of the sheet holding the rule area, as for #SCH_SYMBOL_INSTANCE.
     KIID_PATH m_Path;
 
-    wxString  m_ProjectName;
+    wxString m_ProjectName;
 
     std::map<wxString, SCH_RULE_AREA_VARIANT> m_Variants;
 };
@@ -145,7 +145,7 @@ public:
     }
 
     bool GetExcludedFromBoard( const SCH_SHEET_PATH* aInstance [[maybe_unused]] = nullptr,
-                               const wxString& aVariantName [[maybe_unused]] = wxEmptyString ) const override
+                               const wxString&       aVariantName [[maybe_unused]] = wxEmptyString ) const override
     {
         return m_excludedFromBoard;
     }
@@ -167,15 +167,12 @@ public:
 
     std::vector<int> ViewGetLayers() const override;
 
-    bool IsFilledForHitTesting() const override
-    {
-        return false;
-    }
+    bool IsFilledForHitTesting() const override { return false; }
 
     virtual std::vector<SHAPE*> MakeEffectiveShapes( bool aEdgeOnly = false ) const override;
 
-    virtual void Plot( PLOTTER* aPlotter, bool aBackground, const SCH_PLOT_OPTS& aPlotOpts,
-                       int aUnit, int aBodyStyle, const VECTOR2I& aOffset, bool aDimmed ) override;
+    virtual void Plot( PLOTTER* aPlotter, bool aBackground, const SCH_PLOT_OPTS& aPlotOpts, int aUnit, int aBodyStyle,
+                       const VECTOR2I& aOffset, bool aDimmed ) override;
 
     wxString GetItemDescription( UNITS_PROVIDER* aUnitsProvider, bool aFull ) const override;
 
@@ -206,8 +203,8 @@ public:
     /// no exclude-from flags set).
     bool IsDirectiveLabelOnlyArea() const
     {
-        return !m_directives.empty() && !m_DNP && !m_excludedFromSim && !m_excludedFromBOM
-               && !m_excludedFromBoard && !HasVariantDifferentials();
+        return !m_directives.empty() && !m_DNP && !m_excludedFromSim && !m_excludedFromBOM && !m_excludedFromBoard
+               && !HasVariantDifferentials();
     }
 
     /// Get the message panel info for the rule area.
@@ -242,7 +239,7 @@ public:
     bool HasVariantDifferentials() const;
 
     /// Break the const-contract for the test suite (only)
-    std::unordered_set<SCH_ITEM*>& _GetContainedItems() { return m_items; }
+    std::unordered_set<SCH_ITEM*>&            _GetContainedItems() { return m_items; }
     std::unordered_set<SCH_DIRECTIVE_LABEL*>& _GetContainedDirectives() { return m_directives; }
 
 protected:
@@ -261,32 +258,32 @@ protected:
     const SCH_RULE_AREA_INSTANCE* getInstance( const KIID_PATH& aPath ) const;
 
     bool getVariantAttribute( const SCH_SHEET_PATH* aInstance, const wxString& aVariantName,
-                              bool SCH_RULE_AREA::*aBase, bool SCH_RULE_AREA_VARIANT::*aOverride ) const;
+                              bool SCH_RULE_AREA::* aBase, bool SCH_RULE_AREA_VARIANT::* aOverride ) const;
 
     void setVariantAttribute( bool aValue, const SCH_SHEET_PATH* aInstance, const wxString& aVariantName,
-                              bool SCH_RULE_AREA::*aBase, bool SCH_RULE_AREA_VARIANT::*aOverride );
+                              bool SCH_RULE_AREA::* aBase, bool SCH_RULE_AREA_VARIANT::* aOverride );
 
 protected:
-    bool          m_excludedFromSim;
-    bool          m_excludedFromBOM;
-    bool          m_excludedFromBoard;
-    bool          m_DNP;                   ///< True if symbol is set to 'Do Not Populate'.
+    bool m_excludedFromSim;
+    bool m_excludedFromBOM;
+    bool m_excludedFromBoard;
+    bool m_DNP; ///< True if symbol is set to 'Do Not Populate'.
 
     std::vector<SCH_RULE_AREA_INSTANCE> m_instances;
 
     /// All #SCH_ITEM objects currently contained or intersecting the rule area.  No ownership.
-    std::unordered_set<SCH_ITEM*>            m_items;
-    std::unordered_set<KIID>                 m_itemIDs;
+    std::unordered_set<SCH_ITEM*> m_items;
+    std::unordered_set<KIID>      m_itemIDs;
 
     /// All #SCH_DIRECTIVE_LABEL objects attached to the rule area border.  No ownership.
     std::unordered_set<SCH_DIRECTIVE_LABEL*> m_directives;
     std::unordered_set<KIID>                 m_directiveIDs;
 
     /// All #SCH_ITEM objectss contained or intersecting the rule area in the previous update.
-    std::unordered_set<KIID>                 m_prev_items;
+    std::unordered_set<KIID> m_prev_items;
 
     /// All SCH_DIRECTIVE_LABEL objects attached to the rule area border in the previous update.
-    std::unordered_set<KIID>                 m_prev_directives;
+    std::unordered_set<KIID> m_prev_directives;
 };
 
 #endif

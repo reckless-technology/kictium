@@ -51,8 +51,7 @@ public:
 
     int GetModifyHash() const override;
 
-    SCH_SHEET* LoadSchematicFile( const wxString& aFileName, SCHEMATIC* aSchematic,
-                                  SCH_SHEET*             aAppendToMe = nullptr,
+    SCH_SHEET* LoadSchematicFile( const wxString& aFileName, SCHEMATIC* aSchematic, SCH_SHEET* aAppendToMe = nullptr,
                                   const std::map<std::string, UTF8>* aProperties = nullptr ) override;
 
     std::vector<LIB_SYMBOL*> GetImportedCachedLibrarySymbols() override;

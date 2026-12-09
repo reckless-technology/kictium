@@ -54,7 +54,7 @@ ROUNDRECT::ROUNDRECT( SHAPE_RECT aRect, int aRadius, bool aNormalizeOnCreate ) :
         m_rect.Normalize();
 
     // Ensure radius is compatible with rectangle size:
-    int min_radius = std::abs( m_rect.MinorDimension() )/2;
+    int min_radius = std::abs( m_rect.MinorDimension() ) / 2;
 
     if( m_radius > min_radius )
         m_radius = min_radius;
@@ -80,7 +80,7 @@ void ROUNDRECT::TransformToPolygon( SHAPE_POLY_SET& aBuffer, int aMaxError ) con
 {
     // Roundrects won't have a gazillion points, so we use a higher definition than the
     // typical maxError.
-    int               maxError = aMaxError / 5;
+    int maxError = aMaxError / 5;
 
     SHAPE_POLY_SET    tmp;
     const int         idx = tmp.NewOutline();
@@ -92,7 +92,7 @@ void ROUNDRECT::TransformToPolygon( SHAPE_POLY_SET& aBuffer, int aMaxError ) con
     // Handle non normalized rect (i.e. w or h < 0 )
     if( w < 0 || h < 0 )
     {
-        ROUNDRECT norm_rr( m_rect, m_radius, true );    // build a normalized ROUNDRECT (w,h >= 0)
+        ROUNDRECT norm_rr( m_rect, m_radius, true ); // build a normalized ROUNDRECT (w,h >= 0)
         norm_rr.TransformToPolygon( aBuffer, aMaxError );
         return;
     }

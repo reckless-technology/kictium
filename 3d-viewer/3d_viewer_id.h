@@ -29,7 +29,7 @@
  */
 #pragma once
 
-#include <id.h>        // Generic Id.
+#include <id.h> // Generic Id.
 
 enum id_3dview_frm
 {
@@ -42,7 +42,7 @@ enum id_3dview_frm
 
     ID_DISABLE_RAY_TRACING,
 
-    ID_CUSTOM_EVENT_1,      // A id for a custom event (canvas refresh request)
+    ID_CUSTOM_EVENT_1, // A id for a custom event (canvas refresh request)
 
     ID_END_COMMAND_3D = ID_KICAD_3D_VIEWER_END,
 };

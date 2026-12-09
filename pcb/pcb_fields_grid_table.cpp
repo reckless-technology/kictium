@@ -35,7 +35,7 @@
 
 enum
 {
-    MYID_SELECT_FOOTPRINT = 991,         // must be within GRID_TRICKS' enum range
+    MYID_SELECT_FOOTPRINT = 991, // must be within GRID_TRICKS' enum range
     MYID_SHOW_DATASHEET
 };
 
@@ -146,21 +146,21 @@ wxString PCB_FIELDS_GRID_TABLE::GetColLabelValue( int aCol )
 {
     switch( aCol )
     {
-    case PFC_NAME:        return _( "Name" );
-    case PFC_VALUE:       return _( "Value" );
-    case PFC_SHOWN:       return _( "Show" );
-    case PFC_WIDTH:       return _( "Width" );
-    case PFC_HEIGHT:      return _( "Height" );
-    case PFC_THICKNESS:   return _( "Thickness" );
-    case PFC_ITALIC:      return _( "Italic" );
-    case PFC_LAYER:       return _( "Layer" );
+    case PFC_NAME: return _( "Name" );
+    case PFC_VALUE: return _( "Value" );
+    case PFC_SHOWN: return _( "Show" );
+    case PFC_WIDTH: return _( "Width" );
+    case PFC_HEIGHT: return _( "Height" );
+    case PFC_THICKNESS: return _( "Thickness" );
+    case PFC_ITALIC: return _( "Italic" );
+    case PFC_LAYER: return _( "Layer" );
     case PFC_ORIENTATION: return _( "Orientation" );
-    case PFC_UPRIGHT:     return _( "Keep Upright" );
-    case PFC_XOFFSET:     return _( "X Offset" );
-    case PFC_YOFFSET:     return _( "Y Offset" );
-    case PFC_KNOCKOUT:    return _( "Knockout" );
-    case PFC_MIRRORED:    return _( "Mirrored" );
-    default:              wxFAIL; return wxEmptyString;
+    case PFC_UPRIGHT: return _( "Keep Upright" );
+    case PFC_XOFFSET: return _( "X Offset" );
+    case PFC_YOFFSET: return _( "Y Offset" );
+    case PFC_KNOCKOUT: return _( "Knockout" );
+    case PFC_MIRRORED: return _( "Mirrored" );
+    default: wxFAIL; return wxEmptyString;
     }
 }
 
@@ -176,22 +176,17 @@ bool PCB_FIELDS_GRID_TABLE::CanGetValueAs( int aRow [[maybe_unused]], int aCol, 
     case PFC_THICKNESS:
     case PFC_ORIENTATION:
     case PFC_XOFFSET:
-    case PFC_YOFFSET:
-        return aTypeName == wxGRID_VALUE_STRING;
+    case PFC_YOFFSET: return aTypeName == wxGRID_VALUE_STRING;
 
     case PFC_SHOWN:
     case PFC_ITALIC:
     case PFC_UPRIGHT:
     case PFC_KNOCKOUT:
-    case PFC_MIRRORED:
-        return aTypeName == wxGRID_VALUE_BOOL;
+    case PFC_MIRRORED: return aTypeName == wxGRID_VALUE_BOOL;
 
-    case PFC_LAYER:
-        return aTypeName == wxGRID_VALUE_NUMBER;
+    case PFC_LAYER: return aTypeName == wxGRID_VALUE_NUMBER;
 
-    default:
-        wxFAIL;
-        return false;
+    default: wxFAIL; return false;
     }
 }
 
@@ -202,8 +197,7 @@ bool PCB_FIELDS_GRID_TABLE::CanSetValueAs( int aRow, int aCol, const wxString& a
 }
 
 
-wxGridCellAttr* PCB_FIELDS_GRID_TABLE::GetAttr( int aRow, int aCol,
-                                                wxGridCellAttr::wxAttrKind aKind  )
+wxGridCellAttr* PCB_FIELDS_GRID_TABLE::GetAttr( int aRow, int aCol, wxGridCellAttr::wxAttrKind aKind )
 {
     const PCB_FIELD& field = this->at( (size_t) aRow );
 
@@ -242,28 +236,19 @@ wxGridCellAttr* PCB_FIELDS_GRID_TABLE::GetAttr( int aRow, int aCol,
     case PFC_HEIGHT:
     case PFC_THICKNESS:
     case PFC_XOFFSET:
-    case PFC_YOFFSET:
-        return enhanceAttr( nullptr, aRow, aCol, aKind );
+    case PFC_YOFFSET: return enhanceAttr( nullptr, aRow, aCol, aKind );
 
     case PFC_SHOWN:
     case PFC_ITALIC:
     case PFC_UPRIGHT:
     case PFC_KNOCKOUT:
-    case PFC_MIRRORED:
-        m_boolColAttr->IncRef();
-        return enhanceAttr( m_boolColAttr, aRow, aCol, aKind );
+    case PFC_MIRRORED: m_boolColAttr->IncRef(); return enhanceAttr( m_boolColAttr, aRow, aCol, aKind );
 
-    case PFC_LAYER:
-        m_layerColAttr->IncRef();
-        return enhanceAttr( m_layerColAttr, aRow, aCol, aKind );
+    case PFC_LAYER: m_layerColAttr->IncRef(); return enhanceAttr( m_layerColAttr, aRow, aCol, aKind );
 
-    case PFC_ORIENTATION:
-        m_orientationColAttr->IncRef();
-        return enhanceAttr( m_orientationColAttr, aRow, aCol, aKind );
+    case PFC_ORIENTATION: m_orientationColAttr->IncRef(); return enhanceAttr( m_orientationColAttr, aRow, aCol, aKind );
 
-    default:
-        wxFAIL;
-        return enhanceAttr( nullptr, aRow, aCol, aKind );
+    default: wxFAIL; return enhanceAttr( nullptr, aRow, aCol, aKind );
     }
 }
 
@@ -273,8 +258,7 @@ wxString PCB_FIELDS_GRID_TABLE::GetValue( int aRow, int aCol )
     wxGrid*          grid = GetView();
     const PCB_FIELD& field = this->at( (size_t) aRow );
 
-    if( grid->GetGridCursorRow() == aRow && grid->GetGridCursorCol() == aCol
-            && grid->IsCellEditControlShown() )
+    if( grid->GetGridCursorRow() == aRow && grid->GetGridCursorCol() == aCol && grid->IsCellEditControlShown() )
     {
         auto it = m_evalOriginal.find( { aRow, aCol } );
 
@@ -284,12 +268,12 @@ wxString PCB_FIELDS_GRID_TABLE::GetValue( int aRow, int aCol )
 
     switch( aCol )
     {
-    case PFC_NAME:       return field.GetName();
-    case PFC_VALUE:      return field.GetText();
-    case PFC_WIDTH:      return m_frame->StringFromValue( field.GetTextWidth(), true );
-    case PFC_HEIGHT:     return m_frame->StringFromValue( field.GetTextHeight(), true );
-    case PFC_THICKNESS:  return m_frame->StringFromValue( field.GetTextThickness(), true );
-    case PFC_LAYER:      return field.GetLayerName();
+    case PFC_NAME: return field.GetName();
+    case PFC_VALUE: return field.GetText();
+    case PFC_WIDTH: return m_frame->StringFromValue( field.GetTextWidth(), true );
+    case PFC_HEIGHT: return m_frame->StringFromValue( field.GetTextHeight(), true );
+    case PFC_THICKNESS: return m_frame->StringFromValue( field.GetTextThickness(), true );
+    case PFC_LAYER: return field.GetLayerName();
 
     case PFC_ORIENTATION:
     {
@@ -297,8 +281,8 @@ wxString PCB_FIELDS_GRID_TABLE::GetValue( int aRow, int aCol )
         return m_frame->StringFromValue( angle, true );
     }
 
-    case PFC_XOFFSET:    return m_frame->StringFromValue( field.GetFPRelativePosition().x, true );
-    case PFC_YOFFSET:    return m_frame->StringFromValue( field.GetFPRelativePosition().y, true );
+    case PFC_XOFFSET: return m_frame->StringFromValue( field.GetFPRelativePosition().x, true );
+    case PFC_YOFFSET: return m_frame->StringFromValue( field.GetFPRelativePosition().y, true );
 
     default:
         // we can't assert here because wxWidgets sometimes calls this without checking
@@ -314,15 +298,13 @@ bool PCB_FIELDS_GRID_TABLE::GetValueAsBool( int aRow, int aCol )
 
     switch( aCol )
     {
-    case PFC_SHOWN:    return field.IsVisible();
-    case PFC_ITALIC:   return field.IsItalic();
-    case PFC_UPRIGHT:  return field.IsKeepUpright();
+    case PFC_SHOWN: return field.IsVisible();
+    case PFC_ITALIC: return field.IsItalic();
+    case PFC_UPRIGHT: return field.IsKeepUpright();
     case PFC_KNOCKOUT: return field.IsKnockout();
     case PFC_MIRRORED: return field.IsMirrored();
 
-    default:
-        wxFAIL_MSG( wxString::Format( wxT( "column %d doesn't hold a bool value" ), aCol ) );
-        return false;
+    default: wxFAIL_MSG( wxString::Format( wxT( "column %d doesn't hold a bool value" ), aCol ) ); return false;
     }
 }
 
@@ -335,48 +317,41 @@ long PCB_FIELDS_GRID_TABLE::GetValueAsLong( int aRow, int aCol )
     {
     case PFC_LAYER: return field.GetLayer();
 
-    default:
-        wxFAIL_MSG( wxString::Format( wxT( "column %d doesn't hold a long value" ), aCol ) );
-        return 0;
+    default: wxFAIL_MSG( wxString::Format( wxT( "column %d doesn't hold a long value" ), aCol ) ); return 0;
     }
 }
 
 
-void PCB_FIELDS_GRID_TABLE::SetValue( int aRow, int aCol, const wxString &aValue )
+void PCB_FIELDS_GRID_TABLE::SetValue( int aRow, int aCol, const wxString& aValue )
 {
     PCB_FIELD& field = this->at( (size_t) aRow );
-    VECTOR2I  pos;
-    wxString  value = aValue;
+    VECTOR2I   pos;
+    wxString   value = aValue;
 
     if( aCol != PFC_VALUE )
         value.Trim( true ).Trim( false );
 
-    if( aCol == PFC_WIDTH
-     || aCol == PFC_HEIGHT
-     || aCol == PFC_THICKNESS
-     || aCol == PFC_XOFFSET
-     || aCol == PFC_YOFFSET )
+    if( aCol == PFC_WIDTH || aCol == PFC_HEIGHT || aCol == PFC_THICKNESS || aCol == PFC_XOFFSET || aCol == PFC_YOFFSET )
     {
         m_eval->SetDefaultUnits( m_frame->GetUserUnits() );
 
         if( m_eval->Process( value ) )
         {
-            m_evalOriginal[ { aRow, aCol } ] = value;
+            m_evalOriginal[{ aRow, aCol }] = value;
             value = m_eval->Result();
         }
     }
 
     switch( aCol )
     {
-    case PFC_NAME:       field.SetName( value );                                       break;
-    case PFC_VALUE:      field.SetText( value );                                       break;
-    case PFC_WIDTH:      field.SetTextWidth( m_frame->ValueFromString( value ) );      break;
-    case PFC_HEIGHT:     field.SetTextHeight( m_frame->ValueFromString( value ) );     break;
-    case PFC_THICKNESS:  field.SetTextThickness( m_frame->ValueFromString( value ) );  break;
+    case PFC_NAME: field.SetName( value ); break;
+    case PFC_VALUE: field.SetText( value ); break;
+    case PFC_WIDTH: field.SetTextWidth( m_frame->ValueFromString( value ) ); break;
+    case PFC_HEIGHT: field.SetTextHeight( m_frame->ValueFromString( value ) ); break;
+    case PFC_THICKNESS: field.SetTextThickness( m_frame->ValueFromString( value ) ); break;
 
     case PFC_ORIENTATION:
-        field.SetTextAngle( m_frame->AngleValueFromString( value )
-                            + field.GetParentFootprint()->GetOrientation() );
+        field.SetTextAngle( m_frame->AngleValueFromString( value ) + field.GetParentFootprint()->GetOrientation() );
         break;
 
     case PFC_XOFFSET:
@@ -391,9 +366,7 @@ void PCB_FIELDS_GRID_TABLE::SetValue( int aRow, int aCol, const wxString &aValue
         field.SetFPRelativePosition( pos );
         break;
 
-    default:
-        wxFAIL_MSG( wxString::Format( wxT( "column %d doesn't hold a string value" ), aCol ) );
-        break;
+    default: wxFAIL_MSG( wxString::Format( wxT( "column %d doesn't hold a string value" ), aCol ) ); break;
     }
 
     GetView()->Refresh();
@@ -407,15 +380,13 @@ void PCB_FIELDS_GRID_TABLE::SetValueAsBool( int aRow, int aCol, bool aValue )
 
     switch( aCol )
     {
-    case PFC_SHOWN:     field.SetVisible( aValue );      break;
-    case PFC_ITALIC:    field.SetItalic( aValue );       break;
-    case PFC_UPRIGHT:   field.SetKeepUpright( aValue );  break;
-    case PFC_KNOCKOUT:  field.SetIsKnockout( aValue );   break;
-    case PFC_MIRRORED:  field.SetMirrored( aValue );     break;
+    case PFC_SHOWN: field.SetVisible( aValue ); break;
+    case PFC_ITALIC: field.SetItalic( aValue ); break;
+    case PFC_UPRIGHT: field.SetKeepUpright( aValue ); break;
+    case PFC_KNOCKOUT: field.SetIsKnockout( aValue ); break;
+    case PFC_MIRRORED: field.SetMirrored( aValue ); break;
 
-    default:
-        wxFAIL_MSG( wxString::Format( wxT( "column %d doesn't hold a bool value" ), aCol ) );
-        break;
+    default: wxFAIL_MSG( wxString::Format( wxT( "column %d doesn't hold a bool value" ), aCol ) ); break;
     }
 
     m_dialog->OnModify();
@@ -438,9 +409,7 @@ void PCB_FIELDS_GRID_TABLE::SetValueAsLong( int aRow, int aCol, long aValue )
 
         break;
 
-    default:
-        wxFAIL_MSG( wxString::Format( wxT( "column %d doesn't hold a long value" ), aCol ) );
-        break;
+    default: wxFAIL_MSG( wxString::Format( wxT( "column %d doesn't hold a long value" ), aCol ) ); break;
     }
 
     m_dialog->OnModify();

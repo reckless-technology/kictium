@@ -69,8 +69,7 @@ size_t KIGIT_ORPHAN_REGISTRY::JoinAll( std::chrono::milliseconds aTimeout )
         bool finished = state->m_doneCv.wait_until( doneLock, deadline,
                                                     [&state]()
                                                     {
-                                                        return state->m_done.load(
-                                                                std::memory_order_acquire );
+                                                        return state->m_done.load( std::memory_order_acquire );
                                                     } );
 
         doneLock.unlock();

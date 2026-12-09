@@ -30,7 +30,7 @@ namespace KIGFX
 class GAL;
 class SCH_VIEW;
 class PAINTER;
-};
+}; // namespace KIGFX
 
 /**
  * Custom print out for printing schematics.
@@ -58,7 +58,7 @@ public:
     bool PrintPage( SCH_SCREEN* aScreen, wxDC* aDC, bool aForPrinting );
 
 private:
-    SCH_EDIT_FRAME*        m_parent;
+    SCH_EDIT_FRAME* m_parent;
 
     /// Source VIEW object (note that actual printing only refers to this object)
     const KIGFX::SCH_VIEW* m_view;

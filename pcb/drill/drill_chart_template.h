@@ -82,13 +82,13 @@ public:
 
     void SetName( const wxString& aName ) { m_name = aName; }
 
-    std::vector<GENERATED_TABLE_COLUMN>& Columns() { return m_columns; }
+    std::vector<GENERATED_TABLE_COLUMN>&       Columns() { return m_columns; }
     const std::vector<GENERATED_TABLE_COLUMN>& Columns() const { return m_columns; }
 
     GENERATED_TABLE_UNITS GetUnits() const { return m_units; }
-    void SetUnits( GENERATED_TABLE_UNITS aUnits ) { m_units = aUnits; }
+    void                  SetUnits( GENERATED_TABLE_UNITS aUnits ) { m_units = aUnits; }
 
-    int GetPrecision() const { return m_precision; }
+    int  GetPrecision() const { return m_precision; }
     void SetPrecision( int aPrecision ) { m_precision = aPrecision; }
 
     bool GetShowTotals() const { return m_showTotals; }
@@ -113,9 +113,9 @@ private:
     int      m_version;
 
     std::vector<GENERATED_TABLE_COLUMN> m_columns;
-    GENERATED_TABLE_UNITS                m_units;
-    int                                   m_precision;
-    bool                                  m_showTotals;
+    GENERATED_TABLE_UNITS               m_units;
+    int                                 m_precision;
+    bool                                m_showTotals;
 };
 
 #endif // DRILL_CHART_TEMPLATE_H

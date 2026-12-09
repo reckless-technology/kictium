@@ -27,25 +27,24 @@
 #include <board_commit.h>
 
 
-class PCB_EDIT_TABLE_TOOL : public PCB_TOOL_BASE,
-                            public EDIT_TABLE_TOOL_BASE<PCB_TABLE, PCB_TABLECELL, BOARD_COMMIT>
+class PCB_EDIT_TABLE_TOOL : public PCB_TOOL_BASE, public EDIT_TABLE_TOOL_BASE<PCB_TABLE, PCB_TABLECELL, BOARD_COMMIT>
 {
 public:
     PCB_EDIT_TABLE_TOOL();
-    ~PCB_EDIT_TABLE_TOOL() override { }
+    ~PCB_EDIT_TABLE_TOOL() override {}
 
     /// @copydoc TOOL_INTERACTIVE::Init()
     bool Init() override;
 
-    int AddRowAbove( const TOOL_EVENT& aEvent )     { return doAddRowAbove( aEvent ); }
-    int AddRowBelow( const TOOL_EVENT& aEvent )     { return doAddRowBelow( aEvent ); }
+    int AddRowAbove( const TOOL_EVENT& aEvent ) { return doAddRowAbove( aEvent ); }
+    int AddRowBelow( const TOOL_EVENT& aEvent ) { return doAddRowBelow( aEvent ); }
     int AddColumnBefore( const TOOL_EVENT& aEvent ) { return doAddColumnBefore( aEvent ); }
-    int AddColumnAfter( const TOOL_EVENT& aEvent )  { return doAddColumnAfter( aEvent ); }
-    int DeleteRows( const TOOL_EVENT& aEvent )      { return doDeleteRows( aEvent ); }
-    int DeleteColumns( const TOOL_EVENT& aEvent )   { return doDeleteColumns( aEvent ); }
+    int AddColumnAfter( const TOOL_EVENT& aEvent ) { return doAddColumnAfter( aEvent ); }
+    int DeleteRows( const TOOL_EVENT& aEvent ) { return doDeleteRows( aEvent ); }
+    int DeleteColumns( const TOOL_EVENT& aEvent ) { return doDeleteColumns( aEvent ); }
 
-    int MergeCells( const TOOL_EVENT& aEvent )      { return doMergeCells( aEvent ); }
-    int UnmergeCells( const TOOL_EVENT& aEvent )    { return doUnmergeCells( aEvent ); }
+    int MergeCells( const TOOL_EVENT& aEvent ) { return doMergeCells( aEvent ); }
+    int UnmergeCells( const TOOL_EVENT& aEvent ) { return doUnmergeCells( aEvent ); }
 
     int EditTable( const TOOL_EVENT& aEvent );
     int ExportTableToCSV( const TOOL_EVENT& aEvent );
@@ -58,10 +57,10 @@ private:
     bool canEditTableStructure( const PCB_TABLE* aTable ) const override { return !aTable->IsGenerated(); }
 
     TOOL_MANAGER* getToolMgr() override { return m_toolMgr; }
-    BASE_SCREEN* getScreen() override { return nullptr; }
+    BASE_SCREEN*  getScreen() override { return nullptr; }
 
     const SELECTION& getTableCellSelection() override;
-    void clearSelection() override;
+    void             clearSelection() override;
 
     PCB_TABLECELL* copyCell( PCB_TABLECELL* aSource ) override;
 };

@@ -20,43 +20,42 @@
 
 #include "bitmap_base.h"
 
-#include <algorithm>      // for std::swap
-#include <cstring>        // for memcpy
+#include <algorithm> // for std::swap
+#include <cstring>   // for memcpy
 #include <gr_basic.h>
-#include <math/util.h>    // for KiROUND
-#include <memory>         // for make_unique, unique_ptr
+#include <math/util.h> // for KiROUND
+#include <memory>      // for make_unique, unique_ptr
 #include <plotters/plotter.h>
 #include <render_utils.h>
 #include <richio.h>
-#include <wx/bitmap.h>    // for wxBitmap
+#include <wx/bitmap.h> // for wxBitmap
 #include <wx/mstream.h>
-#include <wx/stream.h>    // for wxInputStream, wxOutputStream
-#include <wx/string.h>    // for wxString
-#include <wx/wfstream.h>  // for wxFileInputStream
-
+#include <wx/stream.h>   // for wxInputStream, wxOutputStream
+#include <wx/string.h>   // for wxString
+#include <wx/wfstream.h> // for wxFileInputStream
 
 
 BITMAP_BASE::BITMAP_BASE( const VECTOR2I& pos [[maybe_unused]] )
 {
-    m_scale  = 1.0;                     // 1.0 = original bitmap size
+    m_scale = 1.0; // 1.0 = original bitmap size
     m_imageType = wxBITMAP_TYPE_INVALID;
     m_bitmap = nullptr;
     m_bitmapDirty = false;
-    m_image  = nullptr;
+    m_image = nullptr;
     m_originalImage = nullptr;
-    m_ppi    = 300;                     // the bitmap definition. the default is 300PPI
-    m_pixelSizeIu = 254000.0 / m_ppi;   // a pixel size value OK for bitmaps using 300 PPI
-                                        // for Eeschema which uses currently 254000PPI
+    m_ppi = 300;                      // the bitmap definition. the default is 300PPI
+    m_pixelSizeIu = 254000.0 / m_ppi; // a pixel size value OK for bitmaps using 300 PPI
+                                      // for Eeschema which uses currently 254000PPI
     m_isMirroredX = false;
     m_isMirroredY = false;
-    m_rotation   = ANGLE_0;
+    m_rotation = ANGLE_0;
 }
 
 
 BITMAP_BASE::BITMAP_BASE( const BITMAP_BASE& aSchBitmap )
 {
     m_scale = aSchBitmap.m_scale;
-    m_ppi   = aSchBitmap.m_ppi;
+    m_ppi = aSchBitmap.m_ppi;
     m_pixelSizeIu = aSchBitmap.m_pixelSizeIu;
     m_isMirroredX = aSchBitmap.m_isMirroredX;
     m_isMirroredY = aSchBitmap.m_isMirroredY;
@@ -70,8 +69,8 @@ BITMAP_BASE::BITMAP_BASE( const BITMAP_BASE& aSchBitmap )
 
     if( aSchBitmap.m_image )
     {
-        m_image   = new wxImage( *aSchBitmap.m_image );
-        m_bitmap  = new wxBitmap( *m_image );
+        m_image = new wxImage( *aSchBitmap.m_image );
+        m_bitmap = new wxBitmap( *m_image );
         m_originalImage = new wxImage( *aSchBitmap.m_originalImage );
         m_imageType = aSchBitmap.m_imageType;
         m_imageData = aSchBitmap.m_imageData;
@@ -85,12 +84,11 @@ void BITMAP_BASE::rebuildBitmap( bool aResetID )
     if( m_bitmap )
         delete m_bitmap;
 
-    m_bitmap  = new wxBitmap( *m_image );
+    m_bitmap = new wxBitmap( *m_image );
     m_bitmapDirty = false;
 
     if( aResetID )
         m_imageId = KIID();
-
 }
 
 
@@ -116,7 +114,7 @@ void BITMAP_BASE::updatePPI()
     // GetOptionInt() would truncate "37.8" to 37 before the * 2.54 multiply, causing ~2%
     // error for common resolutions. ToCDouble is locale-independent unlike wxAtof.
     wxString resStr = m_originalImage->GetOption( wxIMAGE_OPTION_RESOLUTIONX );
-    double dpiX = 0.0;
+    double   dpiX = 0.0;
     resStr.ToCDouble( &dpiX );
 
     if( dpiX > 1.0 )
@@ -204,15 +202,15 @@ bool BITMAP_BASE::ReadImageFile( wxMemoryBuffer& aBuf )
 }
 
 
-bool BITMAP_BASE::ReadImageFile(const wxString& aFullFilename)
+bool BITMAP_BASE::ReadImageFile( const wxString& aFullFilename )
 {
-    wxFileInputStream file_stream(aFullFilename);
+    wxFileInputStream file_stream( aFullFilename );
 
     // Check if the file could be opened successfully
-    if (!file_stream.IsOk())
+    if( !file_stream.IsOk() )
         return false;
 
-    return ReadImageFile(file_stream);
+    return ReadImageFile( file_stream );
 }
 
 
@@ -241,8 +239,7 @@ bool BITMAP_BASE::SaveImageData( wxOutputStream& aOutStream ) const
     {
         // If m_imageData is empty, use wxImage::Save() method to write m_image contents to
         // the stream.
-        wxBitmapType type = m_imageType == wxBITMAP_TYPE_JPEG ? wxBITMAP_TYPE_JPEG
-                                                              : wxBITMAP_TYPE_PNG;
+        wxBitmapType type = m_imageType == wxBITMAP_TYPE_JPEG ? wxBITMAP_TYPE_JPEG : wxBITMAP_TYPE_PNG;
 
         if( !m_image->SaveFile( aOutStream, type ) )
         {
@@ -262,7 +259,7 @@ bool BITMAP_BASE::SaveImageData( wxOutputStream& aOutStream ) const
 bool BITMAP_BASE::LoadLegacyData( LINE_READER& aLine, wxString& aErrorMsg )
 {
     wxMemoryOutputStream stream;
-    char* line;
+    char*                line;
 
     while( true )
     {
@@ -318,8 +315,7 @@ const BOX2I BITMAP_BASE::GetBoundingBox() const
 }
 
 
-void BITMAP_BASE::DrawBitmap( wxDC* aDC, const VECTOR2I& aPos,
-                              const KIGFX::COLOR4D& aBackgroundColor ) const
+void BITMAP_BASE::DrawBitmap( wxDC* aDC, const VECTOR2I& aPos, const KIGFX::COLOR4D& aBackgroundColor ) const
 {
     ensureBitmapUpToDate();
 
@@ -379,11 +375,10 @@ void BITMAP_BASE::DrawBitmap( wxDC* aDC, const VECTOR2I& aPos,
     else
     {
         aDC->SetUserScale( scale * GetScalingFactor(), scale * GetScalingFactor() );
-        aDC->SetLogicalOrigin( logicalOriginX / GetScalingFactor(),
-                               logicalOriginY / GetScalingFactor() );
+        aDC->SetLogicalOrigin( logicalOriginX / GetScalingFactor(), logicalOriginY / GetScalingFactor() );
 
-        pos.x  = KiROUND( pos.x / GetScalingFactor() );
-        pos.y  = KiROUND( pos.y / GetScalingFactor() );
+        pos.x = KiROUND( pos.x / GetScalingFactor() );
+        pos.y = KiROUND( pos.y / GetScalingFactor() );
         size.x = KiROUND( size.x / GetScalingFactor() );
         size.y = KiROUND( size.y / GetScalingFactor() );
         clipAreaPos.x = pos.x;
@@ -494,7 +489,7 @@ void BITMAP_BASE::mirrorImageInPlace( wxImage& aImage, FLIP_DIRECTION aFlipDirec
     else
     {
         // Swap entire rows top-to-bottom
-        const size_t rowBytes = w * bpp;
+        const size_t               rowBytes = w * bpp;
         std::vector<unsigned char> tmpRgb( rowBytes );
 
         for( int lo = 0, hi = h - 1; lo < hi; ++lo, --hi )
@@ -630,7 +625,7 @@ void BITMAP_BASE::ConvertToGreyscale()
 {
     if( m_image )
     {
-        *m_image  = m_image->ConvertToGreyscale();
+        *m_image = m_image->ConvertToGreyscale();
         *m_originalImage = m_originalImage->ConvertToGreyscale();
         m_bitmapDirty = true;
         m_imageData.Clear();
@@ -665,9 +660,8 @@ void BITMAP_BASE::ConvertColourToAlpha( const wxColour& aColour )
 }
 
 
-void BITMAP_BASE::PlotImage( PLOTTER*       aPlotter, const VECTOR2I& aPos,
-                             const COLOR4D& aDefaultColor,
-                             int            aDefaultPensize ) const
+void BITMAP_BASE::PlotImage( PLOTTER* aPlotter, const VECTOR2I& aPos, const COLOR4D& aDefaultColor,
+                             int aDefaultPensize ) const
 {
     if( m_image == nullptr )
         return;
@@ -685,8 +679,7 @@ void BITMAP_BASE::updateImageDataBuffer()
     if( m_image )
     {
         wxMemoryOutputStream stream;
-        wxBitmapType type = m_imageType == wxBITMAP_TYPE_JPEG ? wxBITMAP_TYPE_JPEG
-                                                              : wxBITMAP_TYPE_PNG;
+        wxBitmapType         type = m_imageType == wxBITMAP_TYPE_JPEG ? wxBITMAP_TYPE_JPEG : wxBITMAP_TYPE_PNG;
 
         if( !m_image->SaveFile( stream, type ) )
             return;

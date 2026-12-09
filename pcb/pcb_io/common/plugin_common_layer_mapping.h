@@ -34,16 +34,16 @@
  */
 struct INPUT_LAYER_DESC
 {
-    wxString     Name;             ///< Imported layer name as displayed in original application.
-    LSET         PermittedLayers;  ///< KiCad layers that the imported layer can be mapped onto.
-    PCB_LAYER_ID AutoMapLayer;     ///< Best guess as to what the equivalent KiCad layer might be.
-    bool         Required;         ///< Should we require the layer to be assigned?
+    wxString     Name;            ///< Imported layer name as displayed in original application.
+    LSET         PermittedLayers; ///< KiCad layers that the imported layer can be mapped onto.
+    PCB_LAYER_ID AutoMapLayer;    ///< Best guess as to what the equivalent KiCad layer might be.
+    bool         Required;        ///< Should we require the layer to be assigned?
 
-    INPUT_LAYER_DESC()
-            : Name( wxEmptyString ),
-              PermittedLayers(),
-              AutoMapLayer( PCB_LAYER_ID::UNDEFINED_LAYER ),
-              Required( true )
+    INPUT_LAYER_DESC() :
+            Name( wxEmptyString ),
+            PermittedLayers(),
+            AutoMapLayer( PCB_LAYER_ID::UNDEFINED_LAYER ),
+            Required( true )
     {
     }
 };
@@ -77,6 +77,7 @@ public:
     }
 
     virtual ~LAYER_MAPPABLE_PLUGIN() = default;
+
 protected:
     LAYER_MAPPING_HANDLER m_layer_mapping_handler; ///< Callback to get layer mapping
 };

@@ -40,25 +40,25 @@ enum class BITMAPS : unsigned int;
 /// Scope of tool actions
 enum TOOL_ACTION_SCOPE
 {
-    AS_CONTEXT = 1,  ///< Action belongs to a particular tool (i.e. a part of a pop-up menu)
-    AS_ACTIVE,       ///< All active tools
-    AS_GLOBAL        ///< Global action (toolbar/main menu event, global shortcut)
+    AS_CONTEXT = 1, ///< Action belongs to a particular tool (i.e. a part of a pop-up menu)
+    AS_ACTIVE,      ///< All active tools
+    AS_GLOBAL       ///< Global action (toolbar/main menu event, global shortcut)
 };
 
 /// Flags for tool actions
 enum TOOL_ACTION_FLAGS
 {
-    AF_NONE     = 0,
-    AF_ACTIVATE = 1,    ///< Action activates a tool
-    AF_NOTIFY   = 2     ///< Action is a notification (it is by default passed to all tools)
+    AF_NONE = 0,
+    AF_ACTIVATE = 1, ///< Action activates a tool
+    AF_NOTIFY = 2    ///< Action is a notification (it is by default passed to all tools)
 };
 
 /// Flags that control how actions appear and interact on the toolbar
 enum class TOOLBAR_STATE
 {
-    HIDDEN = 0,         ///< Action is hidden from the toolbar
-    TOGGLE = 1,         ///< Action is a toggle button on the toolbar
-    CANCEL = 2,         ///< Action can be cancelled by clicking the toolbar button again
+    HIDDEN = 0, ///< Action is hidden from the toolbar
+    TOGGLE = 1, ///< Action is a toggle button on the toolbar
+    CANCEL = 2, ///< Action can be cancelled by clicking the toolbar button again
 
     ENUM_LENGTH = 3
 };
@@ -77,7 +77,7 @@ class TOOL_ACTION_GROUP
 {
 public:
     TOOL_ACTION_GROUP( std::string aName ) :
-        m_name( aName )
+            m_name( aName )
     {
         // Assign a unique group ID to each group
         static int groupIDs = 0;
@@ -89,17 +89,14 @@ public:
     {
         // Ensure a copy of a group is exactly the same as this one to get
         // proper comparisons
-        m_name    = aOther.GetName();
+        m_name = aOther.GetName();
         m_groupID = aOther.GetGroupID();
     }
 
     int                GetGroupID() const { return m_groupID; }
-    const std::string& GetName()    const { return m_name; }
+    const std::string& GetName() const { return m_name; }
 
-    bool operator==( const TOOL_ACTION_GROUP& aOther ) const
-    {
-        return m_groupID == aOther.m_groupID;
-    }
+    bool operator==( const TOOL_ACTION_GROUP& aOther ) const { return m_groupID == aOther.m_groupID; }
 
 private:
     int         m_groupID;
@@ -233,7 +230,7 @@ public:
     /**
      * Custom parameter to pass information to the tool.
      */
-    template<typename T>
+    template <typename T>
     TOOL_ACTION_ARGS& Parameter( T aParam )
     {
         m_param = aParam;
@@ -276,28 +273,28 @@ protected:
     // Let the TOOL_ACTION constructor have direct access to the members here
     friend class TOOL_ACTION;
 
-    std::optional<std::string_view>     m_name;
-    std::optional<std::string_view>     m_friendlyName;
-    std::optional<TOOL_ACTION_SCOPE>    m_scope;
-    std::optional<TOOL_ACTION_FLAGS>    m_flags;
+    std::optional<std::string_view>  m_name;
+    std::optional<std::string_view>  m_friendlyName;
+    std::optional<TOOL_ACTION_SCOPE> m_scope;
+    std::optional<TOOL_ACTION_FLAGS> m_flags;
 
-    std::optional<int>                  m_uiid;
+    std::optional<int> m_uiid;
 
-    std::optional<int>                  m_defaultHotKey;
-    std::optional<int>                  m_defaultHotKeyAlt;
-    std::optional<std::string_view>     m_legacyName;
+    std::optional<int>              m_defaultHotKey;
+    std::optional<int>              m_defaultHotKeyAlt;
+    std::optional<std::string_view> m_legacyName;
 
-    std::optional<std::string_view>     m_menuText;
-    std::optional<std::string_view>     m_tooltip;
-    std::optional<std::string_view>     m_description;
+    std::optional<std::string_view> m_menuText;
+    std::optional<std::string_view> m_tooltip;
+    std::optional<std::string_view> m_description;
 
-    std::optional<BITMAPS>              m_icon;
+    std::optional<BITMAPS> m_icon;
 
-    std::optional<TOOL_ACTION_GROUP>    m_group;
+    std::optional<TOOL_ACTION_GROUP> m_group;
 
-    std::optional<TOOLBAR_STATE_FLAGS>  m_toolbarState;
+    std::optional<TOOLBAR_STATE_FLAGS> m_toolbarState;
 
-    ki::any                             m_param;
+    ki::any m_param;
 
     const TOOL_ACTION* m_forwardTarget = nullptr;
 };
@@ -317,27 +314,20 @@ class TOOL_ACTION
 {
 public:
     TOOL_ACTION( const TOOL_ACTION_ARGS& aArgs );
-    TOOL_ACTION( const std::string& aName, TOOL_ACTION_SCOPE aScope = AS_CONTEXT,
-                 int aDefaultHotKey = 0, const std::string& aLegacyHotKeyName = "",
-                 const wxString& aMenuText = wxEmptyString,
-                 const wxString& aTooltip = wxEmptyString,
-                 BITMAPS aIcon = static_cast<BITMAPS>( 0 ), TOOL_ACTION_FLAGS aFlags = AF_NONE );
+    TOOL_ACTION( const std::string& aName, TOOL_ACTION_SCOPE aScope = AS_CONTEXT, int aDefaultHotKey = 0,
+                 const std::string& aLegacyHotKeyName = "", const wxString& aMenuText = wxEmptyString,
+                 const wxString& aTooltip = wxEmptyString, BITMAPS aIcon = static_cast<BITMAPS>( 0 ),
+                 TOOL_ACTION_FLAGS aFlags = AF_NONE );
 
     ~TOOL_ACTION();
 
     // TOOL_ACTIONS are singletons; don't be copying them around....
     TOOL_ACTION( const TOOL_ACTION& ) = delete;
-    TOOL_ACTION& operator= ( const TOOL_ACTION& ) = delete;
+    TOOL_ACTION& operator=( const TOOL_ACTION& ) = delete;
 
-    bool operator==( const TOOL_ACTION& aRhs ) const
-    {
-        return m_id == aRhs.m_id;
-    }
+    bool operator==( const TOOL_ACTION& aRhs ) const { return m_id == aRhs.m_id; }
 
-    bool operator!=( const TOOL_ACTION& aRhs ) const
-    {
-        return m_id != aRhs.m_id;
-    }
+    bool operator!=( const TOOL_ACTION& aRhs ) const { return m_id != aRhs.m_id; }
 
     /**
      * Return name of the action.
@@ -358,8 +348,8 @@ public:
     /**
      * Return the hotkey keycode which initiates the action.
      */
-    int GetHotKey() const { return m_hotKey; }
-    int GetHotKeyAlt() const { return m_hotKeyAlt; }
+    int  GetHotKey() const { return m_hotKey; }
+    int  GetHotKeyAlt() const { return m_hotKeyAlt; }
     void SetHotKey( int aKeycode, int aKeycodeAlt = 0 );
 
     /**
@@ -430,11 +420,10 @@ public:
     /**
      * Return a non-standard parameter assigned to the action.
      */
-    template<typename T>
+    template <typename T>
     T GetParam() const
     {
-        wxASSERT_MSG( m_param.has_value(),
-                      "Attempted to get a parameter from an action with no parameter." );
+        wxASSERT_MSG( m_param.has_value(), "Attempted to get a parameter from an action with no parameter." );
 
         T param;
 
@@ -444,10 +433,9 @@ public:
         }
         catch( const ki::bad_any_cast& e )
         {
-            wxASSERT_MSG( false,
-                          wxString::Format( "Requested parameter type %s from action with "
-                                            "parameter type %s.",
-                                            typeid(T).name(), m_param.type().name() ) );
+            wxASSERT_MSG( false, wxString::Format( "Requested parameter type %s from action with "
+                                                   "parameter type %s.",
+                                                   typeid( T ).name(), m_param.type().name() ) );
         }
 
         return param;
@@ -465,18 +453,12 @@ public:
     /**
      * Return true if the action is intended to activate a tool.
      */
-    bool IsActivation() const
-    {
-        return m_flags & AF_ACTIVATE;
-    }
+    bool IsActivation() const { return m_flags & AF_ACTIVATE; }
 
     /**
      * Return true if the action is a notification.
      */
-    bool IsNotification() const
-    {
-        return m_flags & AF_NOTIFY;
-    }
+    bool IsNotification() const { return m_flags & AF_NOTIFY; }
 
     /**
      * Return an icon associated with the action.
@@ -497,10 +479,7 @@ public:
      * @param aState The state (from TOOLBAR_STATE enum) to check
      * @return true if the state should be used for this action
      */
-    bool CheckToolbarState( TOOLBAR_STATE aState ) const
-    {
-        return m_toolbarState[static_cast<std::size_t>( aState )];
-    }
+    bool CheckToolbarState( TOOLBAR_STATE aState ) const { return m_toolbarState[static_cast<std::size_t>( aState )]; }
 
 
 protected:
@@ -513,18 +492,18 @@ protected:
     static constexpr int ACTION_BASE_UI_ID = 20000;
 
     /// Name of the action (convention is "app.tool.actionName")
-    std::string          m_name;
-    TOOL_ACTION_SCOPE    m_scope;
+    std::string       m_name;
+    TOOL_ACTION_SCOPE m_scope;
 
     std::optional<TOOL_ACTION_GROUP> m_group; ///< Optional group for the action to belong to.
 
-    const int         m_defaultHotKey;    ///< Default hot key.
-    const int         m_defaultHotKeyAlt; ///< Default hot key alternate.
-    int               m_hotKey;           ///< The current hotkey (post-user-settings-application).
+    const int m_defaultHotKey;    ///< Default hot key.
+    const int m_defaultHotKeyAlt; ///< Default hot key alternate.
+    int       m_hotKey;           ///< The current hotkey (post-user-settings-application).
 
     /// The alternate hotkey (post-user-settings-application).
     int               m_hotKeyAlt;
-    const std::string m_legacyName;       ///< Name for reading legacy hotkey settings.
+    const std::string m_legacyName; ///< Name for reading legacy hotkey settings.
 
     wxString                m_friendlyName; ///< User-friendly name.
     std::optional<wxString> m_menuLabel;    ///< Menu label.
@@ -536,7 +515,7 @@ protected:
     int                m_id;   ///< Unique ID for maps. Assigned by #ACTION_MANAGER.
     std::optional<int> m_uiid; ///< ID to use when interacting with the UI (if empty, generate one).
 
-    TOOLBAR_STATE_FLAGS m_toolbarState;    ///< Toolbar state behavior for the action
+    TOOLBAR_STATE_FLAGS m_toolbarState; ///< Toolbar state behavior for the action
 
     TOOL_ACTION_FLAGS m_flags;
     ki::any           m_param; ///< Generic parameter.

@@ -36,55 +36,25 @@ public:
     {
     }
 
-    BOARD* GetBoard() const override
-    {
-        return m_frame->GetBoard();
-    }
+    BOARD* GetBoard() const override { return m_frame->GetBoard(); }
 
-    PROJECT& Prj() const override
-    {
-        return m_frame->Prj();
-    }
+    PROJECT& Prj() const override { return m_frame->Prj(); }
 
-    TOOL_MANAGER* GetToolManager() const override
-    {
-        return m_frame->GetToolManager();
-    }
+    TOOL_MANAGER* GetToolManager() const override { return m_frame->GetToolManager(); }
 
-    KIWAY* GetKiway() const override
-    {
-        return &m_frame->Kiway();
-    }
+    KIWAY* GetKiway() const override { return &m_frame->Kiway(); }
 
-    bool IsContentModified() const override
-    {
-        return m_frame->GetScreen()->IsContentModified();
-    }
+    bool IsContentModified() const override { return m_frame->GetScreen()->IsContentModified(); }
 
-    void SetContentModified( bool aModified = true ) override
-    {
-        m_frame->GetScreen()->SetContentModified( aModified );
-    }
+    void SetContentModified( bool aModified = true ) override { m_frame->GetScreen()->SetContentModified( aModified ); }
 
-    wxString GetCurrentFileName() const override
-    {
-        return m_frame->GetCurrentFileName();
-    }
+    wxString GetCurrentFileName() const override { return m_frame->GetCurrentFileName(); }
 
-    bool CanAcceptApiCommands() const override
-    {
-        return m_frame->CanAcceptApiCommands();
-    }
+    bool CanAcceptApiCommands() const override { return m_frame->CanAcceptApiCommands(); }
 
-    bool SaveBoard() override
-    {
-        return m_frame->SaveBoard();
-    }
+    bool SaveBoard() override { return m_frame->SaveBoard(); }
 
-    bool SaveBoardAs( const wxString& aFileName [[maybe_unused]] ) override
-    {
-        return false;
-    }
+    bool SaveBoardAs( const wxString& aFileName [[maybe_unused]] ) override { return false; }
 
     bool SavePcbCopy( const wxString& aFileName, bool aCreateProject, bool aHeadless ) override
     {

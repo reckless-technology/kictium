@@ -126,8 +126,6 @@ BOOST_AUTO_TEST_CASE( HalfTurnedPadComparison )
 }
 
 
-
-
 // A circle is the same circle whichever point of its rim marks the radius
 // fails on revert, since the library comparison then reads a half turned circle as changed
 BOOST_AUTO_TEST_CASE( CircleEndPointComparison )

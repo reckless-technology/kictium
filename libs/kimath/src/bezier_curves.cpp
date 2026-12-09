@@ -75,14 +75,13 @@
 #include <bezier_curves.h>
 #include <geometry/ellipse.h>
 #include <trigo.h>
-#include <math/vector2d.h>  // for VECTOR2D, operator*, VECTOR2
-#include <wx/debug.h>       // for wxASSERT
-#include <wx/log.h>         // for wxLogTrace
+#include <math/vector2d.h> // for VECTOR2D, operator*, VECTOR2
+#include <wx/debug.h>      // for wxASSERT
+#include <wx/log.h>        // for wxLogTrace
 
 #define BEZIER_DBG "bezier"
 
-BEZIER_POLY::BEZIER_POLY( const VECTOR2I& aStart, const VECTOR2I& aCtrl1,
-                          const VECTOR2I& aCtrl2, const VECTOR2I& aEnd )
+BEZIER_POLY::BEZIER_POLY( const VECTOR2I& aStart, const VECTOR2I& aCtrl1, const VECTOR2I& aCtrl2, const VECTOR2I& aEnd )
 {
     m_ctrlPts.emplace_back( VECTOR2D( aStart ) );
     m_ctrlPts.emplace_back( VECTOR2D( aCtrl1 ) );
@@ -153,7 +152,6 @@ bool BEZIER_POLY::isFlat( double aMaxError ) const
 
     wxASSERT( false );
     return false;
-
 }
 
 
@@ -197,8 +195,7 @@ VECTOR2D BEZIER_POLY::eval( double t )
         double omt3 = omt * omt2;
         double t2 = t * t;
         double t3 = t * t2;
-        return omt3 * m_ctrlPts[0] + 3.0 * t * omt2 * m_ctrlPts[1]
-               + 3.0 * t2 * omt * m_ctrlPts[2] + t3 * m_ctrlPts[3];
+        return omt3 * m_ctrlPts[0] + 3.0 * t * omt2 * m_ctrlPts[1] + 3.0 * t2 * omt * m_ctrlPts[2] + t3 * m_ctrlPts[3];
     }
     else
     {
@@ -211,12 +208,9 @@ void BEZIER_POLY::getQuadPoly( std::vector<VECTOR2D>& aOutput, double aMaxError 
 {
     double ddx = 2 * m_ctrlPts[1].x - m_ctrlPts[0].x - m_ctrlPts[2].x;
     double ddy = 2 * m_ctrlPts[1].y - m_ctrlPts[0].y - m_ctrlPts[2].y;
-    double u0 =
-            ( m_ctrlPts[1].x - m_ctrlPts[0].x ) * ddx + ( m_ctrlPts[1].y - m_ctrlPts[0].y ) * ddy;
-    double u2 =
-            ( m_ctrlPts[2].x - m_ctrlPts[1].x ) * ddx + ( m_ctrlPts[2].y - m_ctrlPts[1].y ) * ddy;
-    double cross =
-            ( m_ctrlPts[2].x - m_ctrlPts[0].x ) * ddy - ( m_ctrlPts[2].y - m_ctrlPts[0].y ) * ddx;
+    double u0 = ( m_ctrlPts[1].x - m_ctrlPts[0].x ) * ddx + ( m_ctrlPts[1].y - m_ctrlPts[0].y ) * ddy;
+    double u2 = ( m_ctrlPts[2].x - m_ctrlPts[1].x ) * ddx + ( m_ctrlPts[2].y - m_ctrlPts[1].y ) * ddy;
+    double cross = ( m_ctrlPts[2].x - m_ctrlPts[0].x ) * ddy - ( m_ctrlPts[2].y - m_ctrlPts[0].y ) * ddx;
     double x0 = u0 / cross;
     double x2 = u2 / cross;
     double scale = std::abs( cross ) / ( std::hypot( ddx, ddy ) * std::abs( x2 - x0 ) );
@@ -271,7 +265,7 @@ int BEZIER_POLY::numberOfInflectionPoints()
 double BEZIER_POLY::thirdControlPointDeviation()
 {
     VECTOR2D delta = m_ctrlPts[1] - m_ctrlPts[0];
-    double len_sq = delta.SquaredEuclideanNorm();
+    double   len_sq = delta.SquaredEuclideanNorm();
 
     if( len_sq < 1e-6 )
         return 0.0;
@@ -329,8 +323,8 @@ void BEZIER_POLY::recursiveSegmentation( std::vector<VECTOR2D>& aOutput, double 
     std::vector<BEZIER_POLY> stack;
 
     BEZIER_POLY* bezier = nullptr;
-    BEZIER_POLY left( std::vector<VECTOR2D>(4) );
-    BEZIER_POLY right( std::vector<VECTOR2D>(4) );
+    BEZIER_POLY  left( std::vector<VECTOR2D>( 4 ) );
+    BEZIER_POLY  right( std::vector<VECTOR2D>( 4 ) );
 
     stack.push_back( *this );
 
@@ -366,8 +360,7 @@ int BEZIER_POLY::findInflectionPoints( double& aT1, double& aT2 )
                 ( -m_ctrlPts[0].y + 3 * m_ctrlPts[1].y - 3 * m_ctrlPts[2].y + m_ctrlPts[3].y ) };
     VECTOR2D B{ ( 3 * m_ctrlPts[0].x - 6 * m_ctrlPts[1].x + 3 * m_ctrlPts[2].x ),
                 ( 3 * m_ctrlPts[0].y - 6 * m_ctrlPts[1].y + 3 * m_ctrlPts[2].y ) };
-    VECTOR2D C{ ( -3 * m_ctrlPts[0].x + 3 * m_ctrlPts[1].x ),
-                ( -3 * m_ctrlPts[0].y + 3 * m_ctrlPts[1].y ) };
+    VECTOR2D C{ ( -3 * m_ctrlPts[0].x + 3 * m_ctrlPts[1].x ), ( -3 * m_ctrlPts[0].y + 3 * m_ctrlPts[1].y ) };
 
     double a = 3 * A.Cross( B );
     double b = 3 * A.Cross( C );
@@ -432,10 +425,10 @@ int BEZIER_POLY::findInflectionPoints( double& aT1, double& aT2 )
 void BEZIER_POLY::cubicParabolicApprox( std::vector<VECTOR2D>& aOutput, double aMaxError )
 {
     std::vector<BEZIER_POLY> stack;
-    stack.push_back( std::vector<VECTOR2D>(4) );
-    stack.push_back( std::vector<VECTOR2D>(4) );
-    stack.push_back( std::vector<VECTOR2D>(4) );
-    stack.push_back( std::vector<VECTOR2D>(4) );
+    stack.push_back( std::vector<VECTOR2D>( 4 ) );
+    stack.push_back( std::vector<VECTOR2D>( 4 ) );
+    stack.push_back( std::vector<VECTOR2D>( 4 ) );
+    stack.push_back( std::vector<VECTOR2D>( 4 ) );
 
     BEZIER_POLY* c = this;
     BEZIER_POLY* b1 = &stack[0];
@@ -445,14 +438,14 @@ void BEZIER_POLY::cubicParabolicApprox( std::vector<VECTOR2D>& aOutput, double a
     {
         if( c->isNaN() )
         {
-            wxLogTrace(  BEZIER_DBG, "cubicParabolicApprox: NaN detected" );
+            wxLogTrace( BEZIER_DBG, "cubicParabolicApprox: NaN detected" );
             break;
         }
 
         if( c->isFlat( aMaxError ) )
         {
-            wxLogTrace( BEZIER_DBG, "cubicParabolicApprox: General Flatness detected, adding %f %f",
-                        c->m_ctrlPts[3].x, c->m_ctrlPts[3].y );
+            wxLogTrace( BEZIER_DBG, "cubicParabolicApprox: General Flatness detected, adding %f %f", c->m_ctrlPts[3].x,
+                        c->m_ctrlPts[3].y );
             // If the subsegment deviation satisfies the flatness criterion, store the last point and stop
             aOutput.push_back( c->m_ctrlPts[3] );
             break;
@@ -487,7 +480,8 @@ void BEZIER_POLY::cubicParabolicApprox( std::vector<VECTOR2D>& aOutput, double a
         // First subsegment should have its deviation equal to flatness
         if( b1->isFlat( aMaxError ) )
         {
-            wxLogTrace( BEZIER_DBG, "cubicParabolicApprox: Flatness detected, adding %f %f", b1->m_ctrlPts[3].x, b1->m_ctrlPts[3].y );
+            wxLogTrace( BEZIER_DBG, "cubicParabolicApprox: Flatness detected, adding %f %f", b1->m_ctrlPts[3].x,
+                        b1->m_ctrlPts[3].y );
             aOutput.push_back( b1->m_ctrlPts[3] );
         }
         else
@@ -604,7 +598,7 @@ void BEZIER_POLY::GetPoly( std::vector<VECTOR2D>& aOutput, double aMaxError )
 }
 
 
-template<typename T>
+template <typename T>
 void TransformEllipseToBeziers( const ELLIPSE<T>& aEllipse, std::vector<BEZIER<T>>& aBeziers )
 {
     EDA_ANGLE arcAngle = -( aEllipse.EndAngle - aEllipse.StartAngle );
@@ -623,8 +617,8 @@ void TransformEllipseToBeziers( const ELLIPSE<T>& aEllipse, std::vector<BEZIER<T
     const int minBeziersPerCircle = 4;
 
     /// The number of Beziers needed for the given arc
-    const int numBeziers = static_cast<int>(
-            std::ceil( std::abs( arcAngle.AsRadians() / ( 2 * M_PI / minBeziersPerCircle ) ) ) );
+    const int numBeziers =
+            static_cast<int>( std::ceil( std::abs( arcAngle.AsRadians() / ( 2 * M_PI / minBeziersPerCircle ) ) ) );
 
     /// Angle occupied by each Bezier
     const double angleIncrement = arcAngle.AsRadians() / numBeziers;
@@ -644,7 +638,7 @@ void TransformEllipseToBeziers( const ELLIPSE<T>& aEllipse, std::vector<BEZIER<T
      * k = 4/3 * tan(θ/4), where θ is the angle of the arc. In our case, θ=angleIncrement
      */
     double theta = angleIncrement;
-    double k     = ( 4. / 3. ) * std::tan( theta / 4 );
+    double k = ( 4. / 3. ) * std::tan( theta / 4 );
 
     /*
      * Define our Bezier:
@@ -656,45 +650,37 @@ void TransformEllipseToBeziers( const ELLIPSE<T>& aEllipse, std::vector<BEZIER<T
      */
     BEZIER<double> first = { { 1, 0 },
                              { 1, k },
-                             { std::cos( theta ) + k * std::sin( theta ),
-                               std::sin( theta ) - k * std::cos( theta ) },
+                             { std::cos( theta ) + k * std::sin( theta ), std::sin( theta ) - k * std::cos( theta ) },
                              { std::cos( theta ), std::sin( theta ) } };
 
     /*
      * Now construct the actual segments by transforming/rotating the first one
      */
-    auto transformPoint =
-            [&]( VECTOR2D aPoint, const double aAngle ) -> VECTOR2D
-            {
-                // Bring to the actual starting angle
-                RotatePoint( aPoint,
-                             -EDA_ANGLE( aAngle - aEllipse.StartAngle.AsRadians(), RADIANS_T ) );
+    auto transformPoint = [&]( VECTOR2D aPoint, const double aAngle ) -> VECTOR2D
+    {
+        // Bring to the actual starting angle
+        RotatePoint( aPoint, -EDA_ANGLE( aAngle - aEllipse.StartAngle.AsRadians(), RADIANS_T ) );
 
-                // Then scale to the major and minor radiuses of the ellipse
-                aPoint *= VECTOR2D( aEllipse.MajorRadius, aEllipse.MinorRadius );
+        // Then scale to the major and minor radiuses of the ellipse
+        aPoint *= VECTOR2D( aEllipse.MajorRadius, aEllipse.MinorRadius );
 
-                // Now rotate to the ellipse coordinate system
-                RotatePoint( aPoint, -aEllipse.Rotation );
+        // Now rotate to the ellipse coordinate system
+        RotatePoint( aPoint, -aEllipse.Rotation );
 
-                // And finally offset to the center location of the ellipse
-                aPoint += aEllipse.Center;
+        // And finally offset to the center location of the ellipse
+        aPoint += aEllipse.Center;
 
-                return aPoint;
-            };
+        return aPoint;
+    };
 
     for( int i = 0; i < numBeziers; i++ )
     {
-        aBeziers.emplace_back( BEZIER<T>( {
-                transformPoint( first.Start, i * angleIncrement ),
-                transformPoint( first.C1,    i * angleIncrement ),
-                transformPoint( first.C2,    i * angleIncrement ),
-                transformPoint( first.End,   i * angleIncrement )
-        } ) );
+        aBeziers.emplace_back( BEZIER<T>(
+                { transformPoint( first.Start, i * angleIncrement ), transformPoint( first.C1, i * angleIncrement ),
+                  transformPoint( first.C2, i * angleIncrement ), transformPoint( first.End, i * angleIncrement ) } ) );
     }
 }
 
 
-template void TransformEllipseToBeziers( const ELLIPSE<double>& aEllipse,
-                                         std::vector<BEZIER<double>>& aBeziers );
-template void TransformEllipseToBeziers( const ELLIPSE<int>& aEllipse,
-                                         std::vector<BEZIER<int>>& aBeziers );
+template void TransformEllipseToBeziers( const ELLIPSE<double>& aEllipse, std::vector<BEZIER<double>>& aBeziers );
+template void TransformEllipseToBeziers( const ELLIPSE<int>& aEllipse, std::vector<BEZIER<int>>& aBeziers );

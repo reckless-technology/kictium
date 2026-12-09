@@ -42,7 +42,8 @@
 #include <core/map_helpers.h>
 
 
-PCB_IO_EASYEDA::PCB_IO_EASYEDA() : PCB_IO( wxS( "EasyEDA (JLCEDA) Standard" ) )
+PCB_IO_EASYEDA::PCB_IO_EASYEDA() :
+        PCB_IO( wxS( "EasyEDA (JLCEDA) Standard" ) )
 {
 }
 
@@ -67,8 +68,7 @@ static bool FindBoardInStream( const wxString& aName, wxInputStream& aStream, nl
 
         EASYEDA::DOCUMENT doc = js.get<EASYEDA::DOCUMENT>();
 
-        if( doc.head.docType == EASYEDA::DOC_TYPE::PCB
-            || doc.head.docType == EASYEDA::DOC_TYPE::PCB_MODULE
+        if( doc.head.docType == EASYEDA::DOC_TYPE::PCB || doc.head.docType == EASYEDA::DOC_TYPE::PCB_MODULE
             || doc.head.docType == EASYEDA::DOC_TYPE::PCB_COMPONENT )
         {
             aOut = js;
@@ -276,8 +276,8 @@ long long PCB_IO_EASYEDA::GetLibraryTimestamp( const wxString& aLibraryPath [[ma
 }
 
 
-void PCB_IO_EASYEDA::FootprintEnumerate( wxArrayString&  aFootprintNames,
-                                         const wxString& aLibraryPath, bool aBestEfforts [[maybe_unused]],
+void PCB_IO_EASYEDA::FootprintEnumerate( wxArrayString& aFootprintNames, const wxString& aLibraryPath,
+                                         bool                               aBestEfforts [[maybe_unused]],
                                          const std::map<std::string, UTF8>* aProperties [[maybe_unused]] )
 {
     try
@@ -289,8 +289,7 @@ void PCB_IO_EASYEDA::FootprintEnumerate( wxArrayString&  aFootprintNames,
         if( !FindBoardInStream( aLibraryPath, in, js, doc ) )
             THROW_IO_ERRORF( _( "Unable to find valid footprints in '%s'" ), aLibraryPath );
 
-        if( doc.head.docType == EASYEDA::DOC_TYPE::PCB
-            || doc.head.docType == EASYEDA::DOC_TYPE::PCB_MODULE )
+        if( doc.head.docType == EASYEDA::DOC_TYPE::PCB || doc.head.docType == EASYEDA::DOC_TYPE::PCB_MODULE )
         {
             for( wxString shap : doc.shape )
             {
@@ -312,8 +311,7 @@ void PCB_IO_EASYEDA::FootprintEnumerate( wxArrayString&  aFootprintNames,
                     if( paramsRoot.size() < 4 )
                         continue;
 
-                    wxString packageName = wxString::Format( wxS( "Unknown_%s_%s" ), paramsRoot[1],
-                                                             paramsRoot[2] );
+                    wxString packageName = wxString::Format( wxS( "Unknown_%s_%s" ), paramsRoot[1], paramsRoot[2] );
 
                     wxArrayString paramParts = wxSplit( paramsRoot[3], '`', '\0' );
 
@@ -338,8 +336,7 @@ void PCB_IO_EASYEDA::FootprintEnumerate( wxArrayString&  aFootprintNames,
         {
             EASYEDA::DOCUMENT_PCB pcbDoc = js.get<EASYEDA::DOCUMENT_PCB>();
 
-            wxString packageName = wxString::Format( wxS( "Unknown_%s" ),
-                                                     pcbDoc.uuid.value_or( wxS( "Unknown" ) ) );
+            wxString packageName = wxString::Format( wxS( "Unknown_%s" ), pcbDoc.uuid.value_or( wxS( "Unknown" ) ) );
 
             std::optional<std::map<wxString, wxString>> c_para;
 
@@ -367,7 +364,8 @@ void PCB_IO_EASYEDA::FootprintEnumerate( wxArrayString&  aFootprintNames,
 
 std::unique_ptr<FOOTPRINT> PCB_IO_EASYEDA::FootprintLoad( const wxString& aLibraryPath, const wxString& aFootprintName,
                                                           bool                               aKeepUUID [[maybe_unused]],
-                                                          const std::map<std::string, UTF8>* aProperties [[maybe_unused]] )
+                                                          const std::map<std::string, UTF8>* aProperties
+                                                          [[maybe_unused]] )
 {
     // Suppress font substitution warnings (RAII - automatically restored on scope exit)
     FONTCONFIG_REPORTER_SCOPE fontconfigScope( nullptr );
@@ -385,8 +383,7 @@ std::unique_ptr<FOOTPRINT> PCB_IO_EASYEDA::FootprintLoad( const wxString& aLibra
         if( !FindBoardInStream( aLibraryPath, in, js, doc ) )
             THROW_IO_ERRORF( _( "Unable to find valid footprints in '%s'" ), aLibraryPath );
 
-        if( doc.head.docType == EASYEDA::DOC_TYPE::PCB
-            || doc.head.docType == EASYEDA::DOC_TYPE::PCB_MODULE )
+        if( doc.head.docType == EASYEDA::DOC_TYPE::PCB || doc.head.docType == EASYEDA::DOC_TYPE::PCB_MODULE )
         {
             for( wxString shap : doc.shape )
             {
@@ -411,11 +408,9 @@ std::unique_ptr<FOOTPRINT> PCB_IO_EASYEDA::FootprintLoad( const wxString& aLibra
                     if( paramsRoot.size() < 4 )
                         continue;
 
-                    VECTOR2D origin( parser.Convert( paramsRoot[1] ),
-                                     parser.Convert( paramsRoot[2] ) );
+                    VECTOR2D origin( parser.Convert( paramsRoot[1] ), parser.Convert( paramsRoot[2] ) );
 
-                    wxString packageName = wxString::Format( wxS( "Unknown_%s_%s" ), paramsRoot[1],
-                                                             paramsRoot[2] );
+                    wxString packageName = wxString::Format( wxS( "Unknown_%s_%s" ), paramsRoot[1], paramsRoot[2] );
 
                     wxArrayString paramParts = wxSplit( paramsRoot[3], '`', '\0' );
 
@@ -470,8 +465,7 @@ std::unique_ptr<FOOTPRINT> PCB_IO_EASYEDA::FootprintLoad( const wxString& aLibra
         {
             EASYEDA::DOCUMENT_PCB pcbDoc = js.get<EASYEDA::DOCUMENT_PCB>();
 
-            wxString packageName = wxString::Format( wxS( "Unknown_%s" ),
-                                                     pcbDoc.uuid.value_or( wxS( "Unknown" ) ) );
+            wxString packageName = wxString::Format( wxS( "Unknown_%s" ), pcbDoc.uuid.value_or( wxS( "Unknown" ) ) );
 
             std::optional<std::map<wxString, wxString>> c_para;
 
@@ -511,16 +505,12 @@ std::unique_ptr<FOOTPRINT> PCB_IO_EASYEDA::FootprintLoad( const wxString& aLibra
     }
     catch( nlohmann::json::exception& e )
     {
-        THROW_IO_ERRORF( _( "Error reading footprint '%s' from library '%s': %s" ),
-                         aFootprintName,
-                         aLibraryPath,
+        THROW_IO_ERRORF( _( "Error reading footprint '%s' from library '%s': %s" ), aFootprintName, aLibraryPath,
                          e.what() );
     }
     catch( std::exception& e )
     {
-        THROW_IO_ERRORF( _( "Error reading footprint '%s' from library '%s': %s" ),
-                         aFootprintName,
-                         aLibraryPath,
+        THROW_IO_ERRORF( _( "Error reading footprint '%s' from library '%s': %s" ), aFootprintName, aLibraryPath,
                          e.what() );
     }
 

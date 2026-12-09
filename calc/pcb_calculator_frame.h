@@ -42,15 +42,12 @@ public:
     ~PCB_CALCULATOR_FRAME();
 
     // Pcb calculator doesn't host a tool framework
-    wxWindow* GetToolCanvas() const override
-    {
-        return nullptr;
-    }
+    wxWindow* GetToolCanvas() const override { return nullptr; }
 
     /*
      * Return the panel of given type or nullptr if there is no such panel exists.
      */
-    template<typename T>
+    template <typename T>
     T* GetCalculator()
     {
         std::map<std::size_t, CALCULATOR_PANEL*>::iterator panel = m_panelTypes.find( typeid( T ).hash_code() );
@@ -61,7 +58,7 @@ public:
         return nullptr;
     }
 
-    void AddCalculator( CALCULATOR_PANEL *aPanel, const wxString& panelUIName );
+    void AddCalculator( CALCULATOR_PANEL* aPanel, const wxString& panelUIName );
 
     void KiwayMailIn( KIWAY_MAIL_EVENT& aEvent ) override;
 
@@ -97,12 +94,12 @@ private:
     wxBoxSizer* m_mainSizer;
     wxTreebook* m_treebook;
 
-    int         m_lastNotebookPage;
+    int m_lastNotebookPage;
 
     std::vector<CALCULATOR_PANEL*>           m_panels;
     std::map<std::size_t, CALCULATOR_PANEL*> m_panelTypes;
 
-    void OnPageChanged ( wxTreebookEvent& aEvent );
+    void OnPageChanged( wxTreebookEvent& aEvent );
 };
 
 

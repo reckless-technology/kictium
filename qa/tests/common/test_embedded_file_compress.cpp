@@ -41,14 +41,14 @@ BOOST_AUTO_TEST_CASE( CompressAndEncode_OK )
     EMBEDDED_FILES::EMBEDDED_FILE file;
     file.name = "test_file";
     std::string data = "Hello, World!";
-    file.decompressedData.assign(data.begin(), data.end());
+    file.decompressedData.assign( data.begin(), data.end() );
 
     MMH3_HASH hash( EMBEDDED_FILES::Seed() );
     hash.add( file.decompressedData );
     file.data_hash = hash.digest().ToString();
 
-    EMBEDDED_FILES::RETURN_CODE result = EMBEDDED_FILES::CompressAndEncode(file);
-    BOOST_CHECK_EQUAL(result, EMBEDDED_FILES::RETURN_CODE::OK);
+    EMBEDDED_FILES::RETURN_CODE result = EMBEDDED_FILES::CompressAndEncode( file );
+    BOOST_CHECK_EQUAL( result, EMBEDDED_FILES::RETURN_CODE::OK );
 }
 
 BOOST_AUTO_TEST_CASE( DecompressAndDecode_OK )
@@ -125,7 +125,6 @@ BOOST_AUTO_TEST_CASE( DecompressAndDecode_OK )
 
     result = EMBEDDED_FILES::DecompressAndDecode( file );
     BOOST_CHECK_EQUAL( result, EMBEDDED_FILES::RETURN_CODE::OK );
-
 }
 
 BOOST_AUTO_TEST_CASE( DecompressAndDecode_ChecksumError )
@@ -133,16 +132,16 @@ BOOST_AUTO_TEST_CASE( DecompressAndDecode_ChecksumError )
     EMBEDDED_FILES::EMBEDDED_FILE file;
     file.name = "test_file";
     std::string data = "Hello, World!";
-    file.decompressedData.assign(data.begin(), data.end());
+    file.decompressedData.assign( data.begin(), data.end() );
 
-    EMBEDDED_FILES::RETURN_CODE result = EMBEDDED_FILES::CompressAndEncode(file);
-    BOOST_CHECK_EQUAL(result, EMBEDDED_FILES::RETURN_CODE::OK);
+    EMBEDDED_FILES::RETURN_CODE result = EMBEDDED_FILES::CompressAndEncode( file );
+    BOOST_CHECK_EQUAL( result, EMBEDDED_FILES::RETURN_CODE::OK );
 
     // Modify the checksum
     file.data_hash[0] = 'x';
 
-    result = EMBEDDED_FILES::DecompressAndDecode(file);
-    BOOST_CHECK_EQUAL(result, EMBEDDED_FILES::RETURN_CODE::CHECKSUM_ERROR);
+    result = EMBEDDED_FILES::DecompressAndDecode( file );
+    BOOST_CHECK_EQUAL( result, EMBEDDED_FILES::RETURN_CODE::CHECKSUM_ERROR );
 }
 
 
@@ -151,7 +150,7 @@ BOOST_AUTO_TEST_CASE( ComputeFileHash_MatchesEmbeddedHash )
     // Create a temp file with known content
     KI_TEST::SCOPED_TEMP_DIR tempDir( "kicad_embed_test" );
     wxFileName               tempFile = tempDir.CreateChildFileStr( "test.txt" );
-    std::string data = "Test file content for hash computation";
+    std::string              data = "Test file content for hash computation";
 
     {
         wxFFileOutputStream out( tempFile.GetFullPath() );
@@ -160,13 +159,13 @@ BOOST_AUTO_TEST_CASE( ComputeFileHash_MatchesEmbeddedHash )
     }
 
     // Compute hash via ComputeFileHash
-    std::string computedHash;
+    std::string                 computedHash;
     EMBEDDED_FILES::RETURN_CODE result = EMBEDDED_FILES::ComputeFileHash( tempFile, computedHash );
     BOOST_CHECK_EQUAL( result, EMBEDDED_FILES::RETURN_CODE::OK );
     BOOST_CHECK( !computedHash.empty() );
 
     // Embed the same file and verify hashes match
-    EMBEDDED_FILES files;
+    EMBEDDED_FILES                 files;
     EMBEDDED_FILES::EMBEDDED_FILE* embedded = files.AddFile( tempFile, false );
     BOOST_REQUIRE( embedded != nullptr );
     BOOST_CHECK_EQUAL( computedHash, embedded->data_hash );
@@ -198,10 +197,8 @@ BOOST_AUTO_TEST_CASE( ComputeFileHash_DifferentContent )
 
     // Compute hashes for both files
     std::string hash1, hash2;
-    BOOST_CHECK_EQUAL( EMBEDDED_FILES::ComputeFileHash( tempFile1, hash1 ),
-                       EMBEDDED_FILES::RETURN_CODE::OK );
-    BOOST_CHECK_EQUAL( EMBEDDED_FILES::ComputeFileHash( tempFile2, hash2 ),
-                       EMBEDDED_FILES::RETURN_CODE::OK );
+    BOOST_CHECK_EQUAL( EMBEDDED_FILES::ComputeFileHash( tempFile1, hash1 ), EMBEDDED_FILES::RETURN_CODE::OK );
+    BOOST_CHECK_EQUAL( EMBEDDED_FILES::ComputeFileHash( tempFile2, hash2 ), EMBEDDED_FILES::RETURN_CODE::OK );
 
     // Hashes should be different
     BOOST_CHECK_NE( hash1, hash2 );
@@ -210,7 +207,7 @@ BOOST_AUTO_TEST_CASE( ComputeFileHash_DifferentContent )
 
 BOOST_AUTO_TEST_CASE( ComputeFileHash_NonExistentFile )
 {
-    wxFileName nonExistent( wxS( "/nonexistent/path/file.txt" ) );
+    wxFileName  nonExistent( wxS( "/nonexistent/path/file.txt" ) );
     std::string hash;
 
     EMBEDDED_FILES::RETURN_CODE result = EMBEDDED_FILES::ComputeFileHash( nonExistent, hash );
@@ -264,7 +261,7 @@ BOOST_AUTO_TEST_CASE( DecompressAndDecode_V1HashFallback )
     testV1Fallback( "1234567890123456789012345678901" );
 
     // 100000 bytes (remaining=16 mod 16 = 0, no tail, hashes should match)
-    std::string aligned( 100000UL * 16, 'x' );
+    std::string                   aligned( 100000UL * 16, 'x' );
     EMBEDDED_FILES::EMBEDDED_FILE alignedFile;
     alignedFile.name = "aligned_test";
     alignedFile.decompressedData.assign( aligned.begin(), aligned.end() );
@@ -300,8 +297,7 @@ BOOST_AUTO_TEST_CASE( CopySharesEmbeddedFilePayloads )
     hash.add( file->decompressedData );
     file->data_hash = hash.digest().ToString();
 
-    BOOST_REQUIRE_EQUAL( EMBEDDED_FILES::CompressAndEncode( *file ),
-                         EMBEDDED_FILES::RETURN_CODE::OK );
+    BOOST_REQUIRE_EQUAL( EMBEDDED_FILES::CompressAndEncode( *file ), EMBEDDED_FILES::RETURN_CODE::OK );
 
     original.AddFile( file );
 
@@ -309,7 +305,7 @@ BOOST_AUTO_TEST_CASE( CopySharesEmbeddedFilePayloads )
     BOOST_REQUIRE( originalFile );
 
     // Copy via copy constructor; sharing means both pointers reference the same payload.
-    EMBEDDED_FILES copy1( original );
+    EMBEDDED_FILES                 copy1( original );
     EMBEDDED_FILES::EMBEDDED_FILE* copy1File = copy1.GetEmbeddedFile( wxS( "shared_model.step" ) );
     BOOST_REQUIRE( copy1File );
     BOOST_CHECK_EQUAL( copy1File, originalFile );
@@ -336,11 +332,8 @@ BOOST_AUTO_TEST_CASE( CopySharesEmbeddedFilePayloads )
     BOOST_CHECK( copy2.HasFile( wxS( "shared_model.step" ) ) );
 
     // Validate the payload via one of the shared copies (round-trip).
-    BOOST_CHECK_EQUAL( EMBEDDED_FILES::DecompressAndDecode( *copy1File ),
-                       EMBEDDED_FILES::RETURN_CODE::OK );
-    BOOST_CHECK_EQUAL( std::string( copy1File->decompressedData.begin(),
-                                    copy1File->decompressedData.end() ),
-                       payload );
+    BOOST_CHECK_EQUAL( EMBEDDED_FILES::DecompressAndDecode( *copy1File ), EMBEDDED_FILES::RETURN_CODE::OK );
+    BOOST_CHECK_EQUAL( std::string( copy1File->decompressedData.begin(), copy1File->decompressedData.end() ), payload );
 }
 
 
@@ -357,12 +350,11 @@ BOOST_AUTO_TEST_CASE( DeepCopyAllocatesIndependentPayloads )
     hash.add( file->decompressedData );
     file->data_hash = hash.digest().ToString();
 
-    BOOST_REQUIRE_EQUAL( EMBEDDED_FILES::CompressAndEncode( *file ),
-                         EMBEDDED_FILES::RETURN_CODE::OK );
+    BOOST_REQUIRE_EQUAL( EMBEDDED_FILES::CompressAndEncode( *file ), EMBEDDED_FILES::RETURN_CODE::OK );
 
     original.AddFile( file );
 
-    EMBEDDED_FILES deep( original, /*aDeepCopy=*/true );
+    EMBEDDED_FILES                 deep( original, /*aDeepCopy=*/true );
     EMBEDDED_FILES::EMBEDDED_FILE* deepFile = deep.GetEmbeddedFile( wxS( "deep_copy.bin" ) );
 
     BOOST_REQUIRE( deepFile );
@@ -387,8 +379,7 @@ BOOST_AUTO_TEST_CASE( AssignSharedFromIsIdempotent )
     hash.add( file->decompressedData );
     file->data_hash = hash.digest().ToString();
 
-    BOOST_REQUIRE_EQUAL( EMBEDDED_FILES::CompressAndEncode( *file ),
-                         EMBEDDED_FILES::RETURN_CODE::OK );
+    BOOST_REQUIRE_EQUAL( EMBEDDED_FILES::CompressAndEncode( *file ), EMBEDDED_FILES::RETURN_CODE::OK );
 
     working.AddFile( file );
 
@@ -434,11 +425,9 @@ BOOST_AUTO_TEST_CASE( AddFileReturnsTheStoredEntry )
     BOOST_CHECK_EQUAL( files.EmbeddedFileMap().size(), 1 );
 
     // The returned pointer must stay usable; the caller's own is already gone
-    BOOST_REQUIRE_EQUAL( EMBEDDED_FILES::CompressAndEncode( *stored ),
-                         EMBEDDED_FILES::RETURN_CODE::OK );
+    BOOST_REQUIRE_EQUAL( EMBEDDED_FILES::CompressAndEncode( *stored ), EMBEDDED_FILES::RETURN_CODE::OK );
     BOOST_CHECK( stored->Validate() );
-    BOOST_CHECK_EQUAL( std::string( stored->decompressedData.begin(),
-                                    stored->decompressedData.end() ),
+    BOOST_CHECK_EQUAL( std::string( stored->decompressedData.begin(), stored->decompressedData.end() ),
                        std::string( "kept" ) );
 }
 

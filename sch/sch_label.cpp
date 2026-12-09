@@ -781,8 +781,8 @@ void SCH_LABEL_BASE::GetIntersheetRefs( const SCH_SHEET_PATH* aPath, std::vector
     if( Schematic() )
     {
         const SCH_SHEET_PATH& path = aPath ? *aPath : Schematic()->CurrentSheet();
-        wxString resolvedLabel = GetShownText( &path, FOR_GUI );
-        auto     it = Schematic()->GetPageRefsMap().find( resolvedLabel );
+        wxString              resolvedLabel = GetShownText( &path, FOR_GUI );
+        auto                  it = Schematic()->GetPageRefsMap().find( resolvedLabel );
 
         if( it != Schematic()->GetPageRefsMap().end() )
         {
@@ -851,8 +851,7 @@ bool SCH_LABEL_BASE::ResolveTextVar( const SCH_SHEET_PATH* aPath, wxString* toke
         && ( operatingPoint.Matches( *token ) || token->IsSameAs( wxS( "NET_NAME" ) )
              || token->IsSameAs( wxS( "SHORT_NET_NAME" ) ) || token->IsSameAs( wxS( "NET_CLASS" ) )
              || ( Type() == SCH_DIRECTIVE_LABEL_T
-                  && ( token->IsSameAs( wxS( "EXCLUDE_FROM_BOM" ) )
-                       || token->IsSameAs( wxS( "EXCLUDE_FROM_BOARD" ) )
+                  && ( token->IsSameAs( wxS( "EXCLUDE_FROM_BOM" ) ) || token->IsSameAs( wxS( "EXCLUDE_FROM_BOARD" ) )
                        || token->IsSameAs( wxS( "EXCLUDE_FROM_SIM" ) ) || token->IsSameAs( wxS( "DNP" ) ) ) ) ) )
     {
         token->clear();
@@ -1014,10 +1013,10 @@ const wxString& SCH_LABEL_BASE::GetCachedDriverName() const
 void SCH_LABEL_BASE::cacheShownText()
 {
     // Detached labels cannot invalidate a screen, so loading and copies skip the comparison
-    const bool attached = GetParentScreen() != nullptr;
-    const wxString previousText = attached ? EDA_TEXT::GetShownText( FOR_NETNAME ) : wxString();
-    const std::vector<TEXT_VAR_REF_KEY> previousReferences = attached ? GetTextVarReferences()
-                                                                      : std::vector<TEXT_VAR_REF_KEY>();
+    const bool                          attached = GetParentScreen() != nullptr;
+    const wxString                      previousText = attached ? EDA_TEXT::GetShownText( FOR_NETNAME ) : wxString();
+    const std::vector<TEXT_VAR_REF_KEY> previousReferences =
+            attached ? GetTextVarReferences() : std::vector<TEXT_VAR_REF_KEY>();
     EDA_TEXT::cacheShownText();
 
     if( !HasTextVars() )
@@ -1037,11 +1036,10 @@ wxString SCH_LABEL_BASE::GetShownText( const SCH_SHEET_PATH* aPath, RESOLUTION_C
     // and has to keep climbing, or a label that resolves through itself never stops
     int depth = 0;
 
-    std::function<bool( wxString* )> textResolver =
-            [&]( wxString* token ) -> bool
-            {
-                return ResolveTextVar( aPath, token, aDepth + 1 );
-            };
+    std::function<bool( wxString* )> textResolver = [&]( wxString* token ) -> bool
+    {
+        return ResolveTextVar( aPath, token, aDepth + 1 );
+    };
 
     wxString text = EDA_TEXT::GetShownText( aContext, depth );
 
@@ -1055,7 +1053,8 @@ wxString SCH_LABEL_BASE::GetShownText( const SCH_SHEET_PATH* aPath, RESOLUTION_C
 }
 
 
-void SCH_LABEL_BASE::RunOnChildren( const std::function<void( SCH_ITEM* )>& aFunction, RECURSE_MODE aMode [[maybe_unused]] )
+void SCH_LABEL_BASE::RunOnChildren( const std::function<void( SCH_ITEM* )>& aFunction,
+                                    RECURSE_MODE                            aMode [[maybe_unused]] )
 {
     for( SCH_FIELD& field : m_fields )
         aFunction( &field );
@@ -1072,8 +1071,7 @@ bool SCH_LABEL_BASE::Matches( const EDA_SEARCH_DATA& aSearchData, void* aAuxData
     const SCH_SEARCH_DATA* searchData = dynamic_cast<const SCH_SEARCH_DATA*>( &aSearchData );
     SCH_SHEET_PATH*        sheetPath = reinterpret_cast<SCH_SHEET_PATH*>( aAuxData );
 
-    return searchData && searchData->searchNetNames && sheetPath
-           && MatchesNetName( aSearchData, sheetPath );
+    return searchData && searchData->searchNetNames && sheetPath && MatchesNetName( aSearchData, sheetPath );
 }
 
 
@@ -1087,7 +1085,8 @@ bool SCH_LABEL_BASE::Replace( const EDA_SEARCH_DATA& aSearchData, void* aAuxData
 }
 
 
-INSPECT_RESULT SCH_LABEL_BASE::Visit( INSPECTOR aInspector, void* testData [[maybe_unused]], const std::vector<KICAD_T>& aScanTypes )
+INSPECT_RESULT SCH_LABEL_BASE::Visit( INSPECTOR aInspector, void* testData [[maybe_unused]],
+                                      const std::vector<KICAD_T>& aScanTypes )
 {
     if( IsType( aScanTypes ) )
     {
@@ -1299,9 +1298,7 @@ bool SCH_LABEL_BASE::UpdateDanglingState( std::vector<DANGLING_END_ITEM>& aItemL
         switch( item.GetType() )
         {
         case PIN_END:
-        case NO_CONNECT_END:
-            pinOrNoConnect = true;
-            KI_FALLTHROUGH;
+        case NO_CONNECT_END: pinOrNoConnect = true; KI_FALLTHROUGH;
 
         case LABEL_END:
         case SHEET_LABEL_END:
@@ -1599,9 +1596,8 @@ void SCH_LABEL_BASE::Plot( PLOTTER* aPlotter, bool aBackground, const SCH_PLOT_O
 
             for( const SCH_FIELD& field : GetFields() )
             {
-                properties.emplace_back( wxString::Format( wxT( "!%s = %s" ),
-                                                           field.GetName(),
-                                                           field.GetShownText( FOR_GUI ) ) );
+                properties.emplace_back(
+                        wxString::Format( wxT( "!%s = %s" ), field.GetName(), field.GetShownText( FOR_GUI ) ) );
             }
 
             if( !properties.empty() )
@@ -1638,13 +1634,14 @@ SCH_LABEL::SCH_LABEL( const VECTOR2I& pos, const wxString& text ) :
 }
 
 
-template<typename LabelProto>
+template <typename LabelProto>
 void packLabel( LabelProto& aOutput, const SCH_LABEL_BASE& aLabel )
 {
     using namespace kiapi::schematic;
 
     aOutput.mutable_id()->set_value( aLabel.m_Uuid.AsStdString() );
-    aOutput.set_spin_style( ToProtoEnum<SPIN_STYLE::SPIN, types::SchematicLabelSpinStyle>( aLabel.GetSpinStyle().Spin() ) );
+    aOutput.set_spin_style(
+            ToProtoEnum<SPIN_STYLE::SPIN, types::SchematicLabelSpinStyle>( aLabel.GetSpinStyle().Spin() ) );
     aOutput.set_locked( aLabel.IsLocked() ? kiapi::common::types::LockedState::LS_LOCKED
                                           : kiapi::common::types::LockedState::LS_UNLOCKED );
 
@@ -1662,7 +1659,7 @@ void packLabel( LabelProto& aOutput, const SCH_LABEL_BASE& aLabel )
 }
 
 
-template<typename LabelProto>
+template <typename LabelProto>
 bool unpackLabel( const LabelProto& aInput, SCH_LABEL_BASE& aLabel )
 {
     using namespace kiapi::schematic;
@@ -1694,8 +1691,7 @@ bool unpackLabel( const LabelProto& aInput, SCH_LABEL_BASE& aLabel )
                 aLabel.GetFields().emplace_back( SCH_FIELD( &aLabel, FIELD_T::INTERSHEET_REFS, intersheetRefsName ) );
                 break;
 
-            default:
-                break;
+            default: break;
             }
         }
     }
@@ -1713,8 +1709,7 @@ bool unpackLabel( const LabelProto& aInput, SCH_LABEL_BASE& aLabel )
 
                 break;
 
-            default:
-                break;
+            default: break;
             }
         }
 
@@ -1783,8 +1778,8 @@ const BOX2I SCH_LABEL::GetBodyBoundingBox( const RENDER_SETTINGS* aSettings ) co
 
 wxString SCH_LABEL::GetItemDescription( UNITS_PROVIDER* aUnitsProvider [[maybe_unused]], bool aFull ) const
 {
-    return wxString::Format( _( "Label '%s'" ), aFull ? GetShownText( FOR_GUI )
-                                                      : KIUI::EllipsizeMenuText( GetText() ) );
+    return wxString::Format( _( "Label '%s'" ),
+                             aFull ? GetShownText( FOR_GUI ) : KIUI::EllipsizeMenuText( GetText() ) );
 }
 
 
@@ -1977,8 +1972,8 @@ void SCH_DIRECTIVE_LABEL::MirrorVertically( int aCenter )
 }
 
 
-void SCH_DIRECTIVE_LABEL::CreateGraphicShape( const RENDER_SETTINGS* aRenderSettings [[maybe_unused]], std::vector<VECTOR2I>& aPoints,
-                                              const VECTOR2I& aPos ) const
+void SCH_DIRECTIVE_LABEL::CreateGraphicShape( const RENDER_SETTINGS* aRenderSettings [[maybe_unused]],
+                                              std::vector<VECTOR2I>& aPoints, const VECTOR2I& aPos ) const
 {
     int symbolSize = m_symbolSize;
 
@@ -2152,7 +2147,7 @@ bool SCH_DIRECTIVE_LABEL::IncrementLabel( int aIncrement )
     for( SCH_FIELD& field : m_fields )
     {
         if( field.GetUntranslatedName() == wxT( "Netclass" )
-                || field.GetUntranslatedName() == wxT( "Component Class" ) )
+            || field.GetUntranslatedName() == wxT( "Component Class" ) )
         {
             wxString text = field.GetText();
 
@@ -2238,8 +2233,7 @@ bool SCH_GLOBALLABEL::Deserialize( const google::protobuf::Any& aContainer )
     if( !unpackLabel( label, *this ) )
         return false;
 
-    SetShape( FromProtoEnum<LABEL_FLAG_SHAPE, kiapi::schematic::types::SchematicLabelShape>(
-            label.shape() ) );
+    SetShape( FromProtoEnum<LABEL_FLAG_SHAPE, kiapi::schematic::types::SchematicLabelShape>( label.shape() ) );
 
     if( label.has_intersheet_refs_field() )
         GetField( FIELD_T::INTERSHEET_REFS )->Deserialize( label.intersheet_refs_field(), schIUScale );
@@ -2344,8 +2338,7 @@ bool SCH_GLOBALLABEL::ResolveTextVar( const SCH_SHEET_PATH* aPath, wxString* tok
 
             if( settings.m_IntersheetRefsFormatShort && pageListCopy.size() > 2 )
             {
-                ref.Append( wxString::Format( wxT( "%s..%s" ),
-                                              sheetPages[pageListCopy.front()],
+                ref.Append( wxString::Format( wxT( "%s..%s" ), sheetPages[pageListCopy.front()],
                                               sheetPages[pageListCopy.back()] ) );
             }
             else
@@ -2439,8 +2432,8 @@ void SCH_GLOBALLABEL::CreateGraphicShape( const RENDER_SETTINGS* aRenderSettings
 
 wxString SCH_GLOBALLABEL::GetItemDescription( UNITS_PROVIDER* aUnitsProvider [[maybe_unused]], bool aFull ) const
 {
-    return wxString::Format( _( "Global Label '%s'" ), aFull ? GetShownText( FOR_GUI )
-                                                             : KIUI::EllipsizeMenuText( GetText() ) );
+    return wxString::Format( _( "Global Label '%s'" ),
+                             aFull ? GetShownText( FOR_GUI ) : KIUI::EllipsizeMenuText( GetText() ) );
 }
 
 
@@ -2505,8 +2498,9 @@ void SCH_HIERLABEL::CreateGraphicShape( const RENDER_SETTINGS* aSettings, std::v
 }
 
 
-void SCH_HIERLABEL::CreateGraphicShape( const RENDER_SETTINGS* aSettings [[maybe_unused]], std::vector<VECTOR2I>& aPoints,
-                                        const VECTOR2I& aPos, LABEL_FLAG_SHAPE aShape ) const
+void SCH_HIERLABEL::CreateGraphicShape( const RENDER_SETTINGS* aSettings [[maybe_unused]],
+                                        std::vector<VECTOR2I>& aPoints, const VECTOR2I& aPos,
+                                        LABEL_FLAG_SHAPE aShape ) const
 {
     int* Template = TemplateShape[static_cast<int>( aShape )][static_cast<int>( GetSpinStyle() )];
     int  halfSize = GetTextHeight() / 2;
@@ -2592,10 +2586,10 @@ VECTOR2I SCH_HIERLABEL::GetSchematicTextOffset( const RENDER_SETTINGS* aSettings
     switch( GetSpinStyle() )
     {
     default:
-    case SPIN_STYLE::LEFT:   text_offset.x = -dist; break;   // Orientation horiz normale
-    case SPIN_STYLE::UP:     text_offset.y = -dist; break;   // Orientation vert UP
-    case SPIN_STYLE::RIGHT:  text_offset.x = dist;  break;   // Orientation horiz inverse
-    case SPIN_STYLE::BOTTOM: text_offset.y = dist;  break;   // Orientation vert BOTTOM
+    case SPIN_STYLE::LEFT: text_offset.x = -dist; break;  // Orientation horiz normale
+    case SPIN_STYLE::UP: text_offset.y = -dist; break;    // Orientation vert UP
+    case SPIN_STYLE::RIGHT: text_offset.x = dist; break;  // Orientation horiz inverse
+    case SPIN_STYLE::BOTTOM: text_offset.y = dist; break; // Orientation vert BOTTOM
     }
 
     return text_offset;
@@ -2604,8 +2598,8 @@ VECTOR2I SCH_HIERLABEL::GetSchematicTextOffset( const RENDER_SETTINGS* aSettings
 
 wxString SCH_HIERLABEL::GetItemDescription( UNITS_PROVIDER* aUnitsProvider [[maybe_unused]], bool aFull ) const
 {
-    return wxString::Format( _( "Hierarchical Label '%s'" ), aFull ? GetShownText( FOR_GUI )
-                                                                   : KIUI::EllipsizeMenuText( GetText() ) );
+    return wxString::Format( _( "Hierarchical Label '%s'" ),
+                             aFull ? GetShownText( FOR_GUI ) : KIUI::EllipsizeMenuText( GetText() ) );
 }
 
 
@@ -2681,8 +2675,8 @@ static struct SCH_LABEL_DESC
             return false;
         };
 
-        propMgr.AddProperty( new PROPERTY_ENUM<SCH_LABEL_BASE, LABEL_SHAPE>( _HKI( "Shape" ),
-                    &SCH_LABEL_BASE::SetLabelShape, &SCH_LABEL_BASE::GetLabelShape ) )
+        propMgr.AddProperty( new PROPERTY_ENUM<SCH_LABEL_BASE, LABEL_SHAPE>(
+                                     _HKI( "Shape" ), &SCH_LABEL_BASE::SetLabelShape, &SCH_LABEL_BASE::GetLabelShape ) )
                 .SetAvailableFunc( hasLabelShape );
 
         propMgr.Mask( TYPE_HASH( SCH_LABEL_BASE ), TYPE_HASH( EDA_TEXT ), _HKI( "Hyperlink" ) );
@@ -2712,12 +2706,12 @@ static struct SCH_DIRECTIVE_LABEL_DESC
 
         propMgr.InheritsAfter( TYPE_HASH( SCH_DIRECTIVE_LABEL ), TYPE_HASH( SCH_LABEL_BASE ) );
 
-        propMgr.AddProperty( new PROPERTY_ENUM<SCH_DIRECTIVE_LABEL, FLAG_SHAPE>( _HKI( "Shape" ),
-                    &SCH_DIRECTIVE_LABEL::SetFlagShape, &SCH_DIRECTIVE_LABEL::GetFlagShape ) );
+        propMgr.AddProperty( new PROPERTY_ENUM<SCH_DIRECTIVE_LABEL, FLAG_SHAPE>(
+                _HKI( "Shape" ), &SCH_DIRECTIVE_LABEL::SetFlagShape, &SCH_DIRECTIVE_LABEL::GetFlagShape ) );
 
-        propMgr.AddProperty( new PROPERTY<SCH_DIRECTIVE_LABEL, int>( _HKI( "Pin length" ),
-                    &SCH_DIRECTIVE_LABEL::SetPinLength, &SCH_DIRECTIVE_LABEL::GetPinLength,
-                    PROPERTY_DISPLAY::PT_SIZE ) );
+        propMgr.AddProperty( new PROPERTY<SCH_DIRECTIVE_LABEL, int>(
+                _HKI( "Pin length" ), &SCH_DIRECTIVE_LABEL::SetPinLength, &SCH_DIRECTIVE_LABEL::GetPinLength,
+                PROPERTY_DISPLAY::PT_SIZE ) );
 
         propMgr.Mask( TYPE_HASH( SCH_DIRECTIVE_LABEL ), TYPE_HASH( EDA_TEXT ), _HKI( "Text" ) );
         propMgr.Mask( TYPE_HASH( SCH_DIRECTIVE_LABEL ), TYPE_HASH( EDA_TEXT ), _HKI( "Thickness" ) );

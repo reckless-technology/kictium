@@ -67,8 +67,8 @@ enum POST_MACHINE_CHOICE
 
 bool DIALOG_TRACK_VIA_PROPERTIES::IPC4761_CONFIGURATION::operator==( const IPC4761_CONFIGURATION& aOther ) const
 {
-    return ( tent == aOther.tent ) && ( plug == aOther.plug ) && ( cover == aOther.cover )
-           && ( cap == aOther.cap ) && ( fill == aOther.fill );
+    return ( tent == aOther.tent ) && ( plug == aOther.plug ) && ( cover == aOther.cover ) && ( cap == aOther.cap )
+           && ( fill == aOther.fill );
 }
 
 
@@ -110,8 +110,7 @@ DIALOG_TRACK_VIA_PROPERTIES::DIALOG_TRACK_VIA_PROPERTIES( PCB_BASE_EDIT_FRAME* a
 }
 
 
-DIALOG_TRACK_VIA_PROPERTIES::DIALOG_TRACK_VIA_PROPERTIES( PCB_BASE_EDIT_FRAME* aParent,
-                                                          PCB_VIA*             aStandaloneVia ) :
+DIALOG_TRACK_VIA_PROPERTIES::DIALOG_TRACK_VIA_PROPERTIES( PCB_BASE_EDIT_FRAME* aParent, PCB_VIA* aStandaloneVia ) :
         DIALOG_TRACK_VIA_PROPERTIES_BASE( aParent ),
         m_frame( aParent ),
         m_items( m_viaStandaloneSelection ),
@@ -246,92 +245,90 @@ bool DIALOG_TRACK_VIA_PROPERTIES::TransferDataToWindow()
 {
     // Setting widgets states/values must be in TransferDataToWindow, not in CTor
     // otherwise states/values are overwritten by the DIALOG_SHIM::TransferDataToWindow() config values
-    bool nets = false;
-    int  net = 0;
-    bool hasLocked = false;
-    bool hasUnlocked = false;
+    bool    nets = false;
+    int     net = 0;
+    bool    hasLocked = false;
+    bool    hasUnlocked = false;
     VIATYPE viaType = VIATYPE::NOT_DEFINED;
 
     // Start and end layers of vias
     // if at least 2 vias do not have the same start or the same end layer
     // the layers will be set as undefined
-    int  selection_first_layer           = UNDEFINED_LAYER;
-    bool selection_first_layer_mixed     = false;
-    int  selection_last_layer            = UNDEFINED_LAYER;
-    bool selection_last_layer_mixed      = false;
+    int  selection_first_layer = UNDEFINED_LAYER;
+    bool selection_first_layer_mixed = false;
+    int  selection_last_layer = UNDEFINED_LAYER;
+    bool selection_last_layer_mixed = false;
 
     // The selection layer for tracks
-    int  track_selection_layer           = UNDEFINED_LAYER;
-    bool track_selection_layer_mixed     = false;
+    int  track_selection_layer = UNDEFINED_LAYER;
+    bool track_selection_layer_mixed = false;
 
     // Drill information for vias
-    int  secondary_drill_end_layer       = UNDEFINED_LAYER;
+    int  secondary_drill_end_layer = UNDEFINED_LAYER;
     bool secondary_drill_end_layer_mixed = false;
-    int  secondary_drill_size            = 0;
-    bool secondary_drill_size_mixed      = false;
+    int  secondary_drill_size = 0;
+    bool secondary_drill_size_mixed = false;
 
-    int  tertiary_drill_end_layer        = UNDEFINED_LAYER;
-    bool tertiary_drill_end_layer_mixed  = false;
-    int  tertiary_drill_size             = 0;
-    bool tertiary_drill_size_mixed       = false;
+    int  tertiary_drill_end_layer = UNDEFINED_LAYER;
+    bool tertiary_drill_end_layer_mixed = false;
+    int  tertiary_drill_size = 0;
+    bool tertiary_drill_size_mixed = false;
 
-    BACKDRILL_MODE backdrill_dir         = BACKDRILL_MODE::NO_BACKDRILL;
-    bool           backdrill_dir_mixed   = false;
+    BACKDRILL_MODE backdrill_dir = BACKDRILL_MODE::NO_BACKDRILL;
+    bool           backdrill_dir_mixed = false;
 
     std::optional<PAD_DRILL_POST_MACHINING_MODE> primary_post_machining_value;
-    bool primary_post_machining_mixed         = false;
-    int  primary_post_machining_size          = 0;
-    bool primary_post_machining_size_mixed    = false;
-    int  primary_post_machining_depth         = 0;
-    bool primary_post_machining_depth_mixed   = false;
-    int  primary_post_machining_angle         = 0;
-    bool primary_post_machining_angle_mixed   = false;
+    bool                                         primary_post_machining_mixed = false;
+    int                                          primary_post_machining_size = 0;
+    bool                                         primary_post_machining_size_mixed = false;
+    int                                          primary_post_machining_depth = 0;
+    bool                                         primary_post_machining_depth_mixed = false;
+    int                                          primary_post_machining_angle = 0;
+    bool                                         primary_post_machining_angle_mixed = false;
 
     std::optional<PAD_DRILL_POST_MACHINING_MODE> secondary_post_machining_value;
-    bool secondary_post_machining_mixed       = false;
-    int  secondary_post_machining_size        = 0;
-    bool secondary_post_machining_size_mixed  = false;
-    int  secondary_post_machining_depth       = 0;
-    bool secondary_post_machining_depth_mixed = false;
-    int  secondary_post_machining_angle       = 0;
-    bool secondary_post_machining_angle_mixed = false;
+    bool                                         secondary_post_machining_mixed = false;
+    int                                          secondary_post_machining_size = 0;
+    bool                                         secondary_post_machining_size_mixed = false;
+    int                                          secondary_post_machining_depth = 0;
+    bool                                         secondary_post_machining_depth_mixed = false;
+    int                                          secondary_post_machining_angle = 0;
+    bool                                         secondary_post_machining_angle_mixed = false;
 
     m_padstackDirty = false;
 
     const int annularRingChoices = static_cast<int>( m_annularRingsCtrl->GetCount() );
 
-    auto getAnnularRingSelection =
-            []( const PCB_VIA* via ) -> int
-            {
-                switch( via->Padstack().UnconnectedLayerMode() )
-                {
-                default:
-                case UNCONNECTED_LAYER_MODE::KEEP_ALL:                    return 0;
-                case UNCONNECTED_LAYER_MODE::REMOVE_EXCEPT_START_AND_END: return 1;
-                case UNCONNECTED_LAYER_MODE::REMOVE_ALL:                  return 2;
-                case UNCONNECTED_LAYER_MODE::START_END_ONLY:              return 3;
-                }
-            };
+    auto getAnnularRingSelection = []( const PCB_VIA* via ) -> int
+    {
+        switch( via->Padstack().UnconnectedLayerMode() )
+        {
+        default:
+        case UNCONNECTED_LAYER_MODE::KEEP_ALL: return 0;
+        case UNCONNECTED_LAYER_MODE::REMOVE_EXCEPT_START_AND_END: return 1;
+        case UNCONNECTED_LAYER_MODE::REMOVE_ALL: return 2;
+        case UNCONNECTED_LAYER_MODE::START_END_ONLY: return 3;
+        }
+    };
 
-    auto getBackdrillDrills =
-            []( const PCB_VIA* via, PADSTACK::DRILL_PROPS& aTop, PADSTACK::DRILL_PROPS& aBottom )
-            {
-                const PADSTACK::DRILL_PROPS& sec = via->Padstack().SecondaryDrill();
-                const PADSTACK::DRILL_PROPS& ter = via->Padstack().TertiaryDrill();
+    auto getBackdrillDrills = []( const PCB_VIA* via, PADSTACK::DRILL_PROPS& aTop, PADSTACK::DRILL_PROPS& aBottom )
+    {
+        const PADSTACK::DRILL_PROPS& sec = via->Padstack().SecondaryDrill();
+        const PADSTACK::DRILL_PROPS& ter = via->Padstack().TertiaryDrill();
 
-                aTop = PADSTACK::DRILL_PROPS();
-                aBottom = PADSTACK::DRILL_PROPS();
+        aTop = PADSTACK::DRILL_PROPS();
+        aBottom = PADSTACK::DRILL_PROPS();
 
-                if( sec.start == F_Cu )
-                    aTop = sec;
-                else if( ter.start == F_Cu )
-                    aTop = ter;
+        if( sec.start == F_Cu )
+            aTop = sec;
+        else if( ter.start == F_Cu )
+            aTop = ter;
 
-                if( sec.start == B_Cu )
-                    aBottom = sec;
-                else if( ter.start == B_Cu )
-                    aBottom = ter;
-            };
+        if( sec.start == B_Cu )
+            aBottom = sec;
+        else if( ter.start == B_Cu )
+            aBottom = ter;
+    };
 
     // Look for values that are common for every item that is selected
     for( EDA_ITEM* item : m_items )
@@ -348,260 +345,260 @@ bool DIALOG_TRACK_VIA_PROPERTIES::TransferDataToWindow()
 
         switch( item->Type() )
         {
-            case PCB_TRACE_T:
-            case PCB_ARC_T:
+        case PCB_TRACE_T:
+        case PCB_ARC_T:
+        {
+            const PCB_TRACK* t = static_cast<const PCB_TRACK*>( item );
+
+            if( !m_tracks ) // first track in the list
             {
-                const PCB_TRACK* t = static_cast<const PCB_TRACK*>( item );
+                m_trackStartX.SetValue( t->GetStartX() );
+                m_trackStartY.SetValue( t->GetStartY() );
+                m_trackEndX.SetValue( t->GetEndX() );
+                m_trackEndY.SetValue( t->GetEndY() );
+                m_trackWidth.SetValue( t->GetWidth() );
+                track_selection_layer = t->GetLayer();
+                m_trackHasSolderMask->SetValue( t->HasSolderMask() );
 
-                if( !m_tracks )     // first track in the list
-                {
-                    m_trackStartX.SetValue( t->GetStartX() );
-                    m_trackStartY.SetValue( t->GetStartY() );
-                    m_trackEndX.SetValue( t->GetEndX() );
-                    m_trackEndY.SetValue( t->GetEndY() );
-                    m_trackWidth.SetValue( t->GetWidth() );
-                    track_selection_layer = t->GetLayer();
-                    m_trackHasSolderMask->SetValue ( t->HasSolderMask() );
-
-                    if( t->GetLocalSolderMaskMargin().has_value() )
-                        m_trackMaskMargin.SetValue( t->GetLocalSolderMaskMargin().value() );
-                    else
-                        m_trackMaskMargin.SetValue( wxEmptyString );
-
-                    m_tracks = true;
-                }
-                else        // check if values are the same for every selected track
-                {
-                    if( m_trackStartX.GetValue() != t->GetStartX() )
-                        m_trackStartX.SetValue( INDETERMINATE_STATE );
-
-                    if( m_trackStartY.GetValue() != t->GetStartY() )
-                        m_trackStartY.SetValue( INDETERMINATE_STATE );
-
-                    if( m_trackEndX.GetValue() != t->GetEndX() )
-                        m_trackEndX.SetValue( INDETERMINATE_STATE );
-
-                    if( m_trackEndY.GetValue() != t->GetEndY() )
-                        m_trackEndY.SetValue( INDETERMINATE_STATE );
-
-                    if( m_trackWidth.GetValue() != t->GetWidth() )
-                        m_trackWidth.SetValue( INDETERMINATE_STATE );
-
-                    if( track_selection_layer != t->GetLayer() )
-                        track_selection_layer_mixed = true;
-
-                    if( m_trackHasSolderMask->GetValue() != t->HasSolderMask() )
-                        m_trackHasSolderMask->Set3StateValue( wxCHK_UNDETERMINED );
-
-                    if( m_trackMaskMargin.GetValue() != t->GetLocalSolderMaskMargin() )
-                        m_trackMaskMargin.SetValue( INDETERMINATE_STATE );
-                }
-
-                if( t->IsLocked() )
-                    hasLocked = true;
+                if( t->GetLocalSolderMaskMargin().has_value() )
+                    m_trackMaskMargin.SetValue( t->GetLocalSolderMaskMargin().value() );
                 else
-                    hasUnlocked = true;
+                    m_trackMaskMargin.SetValue( wxEmptyString );
 
-                break;
+                m_tracks = true;
+            }
+            else // check if values are the same for every selected track
+            {
+                if( m_trackStartX.GetValue() != t->GetStartX() )
+                    m_trackStartX.SetValue( INDETERMINATE_STATE );
+
+                if( m_trackStartY.GetValue() != t->GetStartY() )
+                    m_trackStartY.SetValue( INDETERMINATE_STATE );
+
+                if( m_trackEndX.GetValue() != t->GetEndX() )
+                    m_trackEndX.SetValue( INDETERMINATE_STATE );
+
+                if( m_trackEndY.GetValue() != t->GetEndY() )
+                    m_trackEndY.SetValue( INDETERMINATE_STATE );
+
+                if( m_trackWidth.GetValue() != t->GetWidth() )
+                    m_trackWidth.SetValue( INDETERMINATE_STATE );
+
+                if( track_selection_layer != t->GetLayer() )
+                    track_selection_layer_mixed = true;
+
+                if( m_trackHasSolderMask->GetValue() != t->HasSolderMask() )
+                    m_trackHasSolderMask->Set3StateValue( wxCHK_UNDETERMINED );
+
+                if( m_trackMaskMargin.GetValue() != t->GetLocalSolderMaskMargin() )
+                    m_trackMaskMargin.SetValue( INDETERMINATE_STATE );
             }
 
-            case PCB_VIA_T:
+            if( t->IsLocked() )
+                hasLocked = true;
+            else
+                hasUnlocked = true;
+
+            break;
+        }
+
+        case PCB_VIA_T:
+        {
+            PCB_VIA* v = static_cast<PCB_VIA*>( item );
+
+            if( !m_vias ) // first via in the list
             {
-                PCB_VIA* v = static_cast<PCB_VIA*>( item );
+                m_viaX.SetValue( v->GetPosition().x );
+                m_viaY.SetValue( v->GetPosition().y );
+                m_viaStack = std::make_unique<PADSTACK>( v->Padstack() );
+                m_viaDiameter.SetValue( v->GetWidth( m_editLayer ) );
+                m_viaDrill.SetValue( v->GetDrillValue() );
+                m_vias = true;
+                viaType = v->GetViaType();
+                m_viaNotFree->SetValue( !v->GetIsFree() );
+                m_annularRingsCtrl->SetSelection( getAnnularRingSelection( v ) );
 
-                if( !m_vias )       // first via in the list
-                {
-                    m_viaX.SetValue( v->GetPosition().x );
-                    m_viaY.SetValue( v->GetPosition().y );
-                    m_viaStack = std::make_unique<PADSTACK>( v->Padstack() );
-                    m_viaDiameter.SetValue( v->GetWidth( m_editLayer ) );
-                    m_viaDrill.SetValue( v->GetDrillValue() );
-                    m_vias = true;
-                    viaType = v->GetViaType();
-                    m_viaNotFree->SetValue( !v->GetIsFree() );
-                    m_annularRingsCtrl->SetSelection( getAnnularRingSelection( v ) );
+                primary_post_machining_value = v->Padstack().FrontPostMachining().mode;
+                primary_post_machining_size = v->Padstack().FrontPostMachining().size;
+                primary_post_machining_depth = v->Padstack().FrontPostMachining().depth;
+                primary_post_machining_angle = v->Padstack().FrontPostMachining().angle;
 
-                    primary_post_machining_value = v->Padstack().FrontPostMachining().mode;
-                    primary_post_machining_size = v->Padstack().FrontPostMachining().size;
-                    primary_post_machining_depth = v->Padstack().FrontPostMachining().depth;
-                    primary_post_machining_angle = v->Padstack().FrontPostMachining().angle;
+                secondary_post_machining_value = v->Padstack().BackPostMachining().mode;
+                secondary_post_machining_size = v->Padstack().BackPostMachining().size;
+                secondary_post_machining_depth = v->Padstack().BackPostMachining().depth;
+                secondary_post_machining_angle = v->Padstack().BackPostMachining().angle;
 
-                    secondary_post_machining_value = v->Padstack().BackPostMachining().mode;
-                    secondary_post_machining_size = v->Padstack().BackPostMachining().size;
-                    secondary_post_machining_depth = v->Padstack().BackPostMachining().depth;
-                    secondary_post_machining_angle = v->Padstack().BackPostMachining().angle;
+                PADSTACK::DRILL_PROPS topDrill;
+                PADSTACK::DRILL_PROPS bottomDrill;
+                getBackdrillDrills( v, topDrill, bottomDrill );
 
-                    PADSTACK::DRILL_PROPS topDrill;
-                    PADSTACK::DRILL_PROPS bottomDrill;
-                    getBackdrillDrills( v, topDrill, bottomDrill );
+                // secondary_* holds the top (front) backdrill, tertiary_* the bottom (back) one
+                secondary_drill_end_layer = topDrill.end;
+                tertiary_drill_end_layer = bottomDrill.end;
 
-                    // secondary_* holds the top (front) backdrill, tertiary_* the bottom (back) one
-                    secondary_drill_end_layer = topDrill.end;
-                    tertiary_drill_end_layer = bottomDrill.end;
+                secondary_drill_size = topDrill.size.x;
+                tertiary_drill_size = bottomDrill.size.x;
 
-                    secondary_drill_size = topDrill.size.x;
-                    tertiary_drill_size = bottomDrill.size.x;
+                bool top = topDrill.end != UNDEFINED_LAYER && topDrill.size.x > 0;
+                bool bottom = bottomDrill.end != UNDEFINED_LAYER && bottomDrill.size.x > 0;
 
-                    bool top = topDrill.end != UNDEFINED_LAYER && topDrill.size.x > 0;
-                    bool bottom = bottomDrill.end != UNDEFINED_LAYER && bottomDrill.size.x > 0;
-
-                    if( top && bottom )
-                        backdrill_dir = BACKDRILL_MODE::BACKDRILL_BOTH;
-                    else if( bottom )
-                        backdrill_dir = BACKDRILL_MODE::BACKDRILL_BOTTOM;
-                    else if( top )
-                        backdrill_dir = BACKDRILL_MODE::BACKDRILL_TOP;
-                    else
-                        backdrill_dir = BACKDRILL_MODE::NO_BACKDRILL;
-
-                    selection_first_layer = v->TopLayer();
-                    selection_last_layer = v->BottomLayer();
-
-                    m_cbTeardrops->SetValue( v->GetTeardropParams().m_Enabled );
-                    m_cbTeardropsUseNextTrack->SetValue( v->GetTeardropParams().m_AllowUseTwoTracks );
-                    m_teardropMaxLen.SetValue( v->GetTeardropParams().m_TdMaxLen );
-                    m_teardropMaxWidth.SetValue( v->GetTeardropParams().m_TdMaxWidth );
-                    m_teardropLenPercent.SetDoubleValue( v->GetTeardropParams().m_BestLengthRatio*100.0 );
-                    m_teardropWidthPercent.SetDoubleValue( v->GetTeardropParams().m_BestWidthRatio*100.0 );
-                    m_teardropHDPercent.SetDoubleValue( v->GetTeardropParams().m_WidthtoSizeFilterRatio*100.0 );
-                    m_curvedEdges->SetValue( v->GetTeardropParams().m_CurvedEdges );
-
-                    IPC4761_PRESET preset = getViaConfiguration( v );
-
-                    if( preset >= IPC4761_PRESET::CUSTOM )
-                        m_protectionFeatures->SetSelection( m_protectionFeatures->Append( INDETERMINATE_ACTION ) );
-                    else
-                        m_protectionFeatures->SetSelection( static_cast<int>( preset ) );
-                }
-                else        // check if values are the same for every selected via
-                {
-                    if( m_viaX.GetValue() != v->GetPosition().x )
-                        m_viaX.SetValue( INDETERMINATE_STATE );
-
-                    if( m_viaY.GetValue() != v->GetPosition().y )
-                        m_viaY.SetValue( INDETERMINATE_STATE );
-
-                    if( m_viaDiameter.GetValue() != v->GetWidth( m_editLayer ) )
-                        m_viaDiameter.SetValue( INDETERMINATE_STATE );
-
-                    if( m_viaDrill.GetValue() != v->GetDrillValue() )
-                        m_viaDrill.SetValue( INDETERMINATE_STATE );
-
-                    if( viaType != v->GetViaType() )
-                        viaType = VIATYPE::NOT_DEFINED;
-
-                    if( v->GetIsFree() != !m_viaNotFree->GetValue() )
-                        m_viaNotFree->Set3StateValue( wxCHK_UNDETERMINED );
-
-                    if( selection_first_layer != v->TopLayer() )
-                        selection_first_layer_mixed = true;
-
-                    if( selection_last_layer != v->BottomLayer() )
-                        selection_last_layer_mixed = true;
-
-                    if( m_annularRingsCtrl->GetSelection() != getAnnularRingSelection( v ) )
-                    {
-                        if( m_annularRingsCtrl->GetSelection() != annularRingChoices )
-                            m_annularRingsCtrl->AppendString( INDETERMINATE_STATE );
-
-                        m_annularRingsCtrl->SetSelection( annularRingChoices );
-                    }
-
-                    if( m_cbTeardrops->GetValue() != v->GetTeardropParams().m_Enabled )
-                        m_cbTeardrops->Set3StateValue( wxCHK_UNDETERMINED );
-
-                    if( m_cbTeardropsUseNextTrack->GetValue() != v->GetTeardropParams().m_AllowUseTwoTracks )
-                        m_cbTeardropsUseNextTrack->Set3StateValue( wxCHK_UNDETERMINED );
-
-                    if( m_teardropMaxLen.GetValue() != v->GetTeardropParams().m_TdMaxLen )
-                        m_teardropMaxLen.SetValue( INDETERMINATE_STATE );
-
-                    if( m_teardropMaxWidth.GetValue() != v->GetTeardropParams().m_TdMaxWidth )
-                        m_teardropMaxWidth.SetValue( INDETERMINATE_STATE );
-
-                    if( m_teardropLenPercent.GetDoubleValue() != v->GetTeardropParams().m_BestLengthRatio *100.0 )
-                        m_teardropLenPercent.SetValue( INDETERMINATE_STATE );
-
-                    if( m_teardropWidthPercent.GetDoubleValue() != v->GetTeardropParams().m_BestWidthRatio *100.0 )
-                        m_teardropWidthPercent.SetValue( INDETERMINATE_STATE );
-
-                    if( m_teardropHDPercent.GetDoubleValue() != v->GetTeardropParams().m_WidthtoSizeFilterRatio*100.0 )
-                        m_teardropHDPercent.SetValue( INDETERMINATE_STATE );
-
-                    if( static_cast<int>( getViaConfiguration( v ) ) != m_protectionFeatures->GetSelection() )
-                        m_protectionFeatures->SetSelection( m_protectionFeatures->Append( INDETERMINATE_STATE ) );
-
-                    if( primary_post_machining_value != v->Padstack().FrontPostMachining().mode )
-                        primary_post_machining_mixed = true;
-
-                    if( primary_post_machining_size != v->Padstack().FrontPostMachining().size )
-                        primary_post_machining_size_mixed = true;
-
-                    if( primary_post_machining_depth != v->Padstack().FrontPostMachining().depth )
-                        primary_post_machining_depth_mixed = true;
-
-                    if( primary_post_machining_angle != v->Padstack().FrontPostMachining().angle )
-                        primary_post_machining_angle_mixed = true;
-
-                    if( secondary_post_machining_value != v->Padstack().BackPostMachining().mode )
-                        secondary_post_machining_mixed = true;
-
-                    if( secondary_post_machining_size != v->Padstack().BackPostMachining().size )
-                        secondary_post_machining_size_mixed = true;
-
-                    if( secondary_post_machining_depth != v->Padstack().BackPostMachining().depth )
-                        secondary_post_machining_depth_mixed = true;
-
-                    if( secondary_post_machining_angle != v->Padstack().BackPostMachining().angle )
-                        secondary_post_machining_angle_mixed = true;
-
-                    PADSTACK::DRILL_PROPS topDrill;
-                    PADSTACK::DRILL_PROPS bottomDrill;
-                    getBackdrillDrills( v, topDrill, bottomDrill );
-
-                    bool top = topDrill.end != UNDEFINED_LAYER && topDrill.size.x > 0;
-                    bool bottom = bottomDrill.end != UNDEFINED_LAYER && bottomDrill.size.x > 0;
-
-                    BACKDRILL_MODE new_backdrill_dir = BACKDRILL_MODE::NO_BACKDRILL;
-
-                    if( top && bottom )
-                        new_backdrill_dir = BACKDRILL_MODE::BACKDRILL_BOTH;
-                    else if( bottom )
-                        new_backdrill_dir = BACKDRILL_MODE::BACKDRILL_BOTTOM;
-                    else if( top )
-                        new_backdrill_dir = BACKDRILL_MODE::BACKDRILL_TOP;
-                    else
-                        new_backdrill_dir = BACKDRILL_MODE::NO_BACKDRILL;
-
-                    if( secondary_drill_end_layer != topDrill.end )
-                        secondary_drill_end_layer_mixed = true;
-
-                    if( tertiary_drill_end_layer != bottomDrill.end )
-                        tertiary_drill_end_layer_mixed = true;
-
-                    if( backdrill_dir != new_backdrill_dir )
-                        backdrill_dir_mixed = true;
-
-                    if( bottomDrill.size.x != tertiary_drill_size )
-                        tertiary_drill_size_mixed = true;
-
-                    if( topDrill.size.x != secondary_drill_size )
-                        secondary_drill_size_mixed = true;
-                }
-
-                if( v->IsLocked() )
-                    hasLocked = true;
+                if( top && bottom )
+                    backdrill_dir = BACKDRILL_MODE::BACKDRILL_BOTH;
+                else if( bottom )
+                    backdrill_dir = BACKDRILL_MODE::BACKDRILL_BOTTOM;
+                else if( top )
+                    backdrill_dir = BACKDRILL_MODE::BACKDRILL_TOP;
                 else
-                    hasUnlocked = true;
+                    backdrill_dir = BACKDRILL_MODE::NO_BACKDRILL;
 
-                break;
+                selection_first_layer = v->TopLayer();
+                selection_last_layer = v->BottomLayer();
+
+                m_cbTeardrops->SetValue( v->GetTeardropParams().m_Enabled );
+                m_cbTeardropsUseNextTrack->SetValue( v->GetTeardropParams().m_AllowUseTwoTracks );
+                m_teardropMaxLen.SetValue( v->GetTeardropParams().m_TdMaxLen );
+                m_teardropMaxWidth.SetValue( v->GetTeardropParams().m_TdMaxWidth );
+                m_teardropLenPercent.SetDoubleValue( v->GetTeardropParams().m_BestLengthRatio * 100.0 );
+                m_teardropWidthPercent.SetDoubleValue( v->GetTeardropParams().m_BestWidthRatio * 100.0 );
+                m_teardropHDPercent.SetDoubleValue( v->GetTeardropParams().m_WidthtoSizeFilterRatio * 100.0 );
+                m_curvedEdges->SetValue( v->GetTeardropParams().m_CurvedEdges );
+
+                IPC4761_PRESET preset = getViaConfiguration( v );
+
+                if( preset >= IPC4761_PRESET::CUSTOM )
+                    m_protectionFeatures->SetSelection( m_protectionFeatures->Append( INDETERMINATE_ACTION ) );
+                else
+                    m_protectionFeatures->SetSelection( static_cast<int>( preset ) );
             }
-
-            default:
+            else // check if values are the same for every selected via
             {
-                UNIMPLEMENTED_FOR( item->GetClass() );
-                break;
+                if( m_viaX.GetValue() != v->GetPosition().x )
+                    m_viaX.SetValue( INDETERMINATE_STATE );
+
+                if( m_viaY.GetValue() != v->GetPosition().y )
+                    m_viaY.SetValue( INDETERMINATE_STATE );
+
+                if( m_viaDiameter.GetValue() != v->GetWidth( m_editLayer ) )
+                    m_viaDiameter.SetValue( INDETERMINATE_STATE );
+
+                if( m_viaDrill.GetValue() != v->GetDrillValue() )
+                    m_viaDrill.SetValue( INDETERMINATE_STATE );
+
+                if( viaType != v->GetViaType() )
+                    viaType = VIATYPE::NOT_DEFINED;
+
+                if( v->GetIsFree() != !m_viaNotFree->GetValue() )
+                    m_viaNotFree->Set3StateValue( wxCHK_UNDETERMINED );
+
+                if( selection_first_layer != v->TopLayer() )
+                    selection_first_layer_mixed = true;
+
+                if( selection_last_layer != v->BottomLayer() )
+                    selection_last_layer_mixed = true;
+
+                if( m_annularRingsCtrl->GetSelection() != getAnnularRingSelection( v ) )
+                {
+                    if( m_annularRingsCtrl->GetSelection() != annularRingChoices )
+                        m_annularRingsCtrl->AppendString( INDETERMINATE_STATE );
+
+                    m_annularRingsCtrl->SetSelection( annularRingChoices );
+                }
+
+                if( m_cbTeardrops->GetValue() != v->GetTeardropParams().m_Enabled )
+                    m_cbTeardrops->Set3StateValue( wxCHK_UNDETERMINED );
+
+                if( m_cbTeardropsUseNextTrack->GetValue() != v->GetTeardropParams().m_AllowUseTwoTracks )
+                    m_cbTeardropsUseNextTrack->Set3StateValue( wxCHK_UNDETERMINED );
+
+                if( m_teardropMaxLen.GetValue() != v->GetTeardropParams().m_TdMaxLen )
+                    m_teardropMaxLen.SetValue( INDETERMINATE_STATE );
+
+                if( m_teardropMaxWidth.GetValue() != v->GetTeardropParams().m_TdMaxWidth )
+                    m_teardropMaxWidth.SetValue( INDETERMINATE_STATE );
+
+                if( m_teardropLenPercent.GetDoubleValue() != v->GetTeardropParams().m_BestLengthRatio * 100.0 )
+                    m_teardropLenPercent.SetValue( INDETERMINATE_STATE );
+
+                if( m_teardropWidthPercent.GetDoubleValue() != v->GetTeardropParams().m_BestWidthRatio * 100.0 )
+                    m_teardropWidthPercent.SetValue( INDETERMINATE_STATE );
+
+                if( m_teardropHDPercent.GetDoubleValue() != v->GetTeardropParams().m_WidthtoSizeFilterRatio * 100.0 )
+                    m_teardropHDPercent.SetValue( INDETERMINATE_STATE );
+
+                if( static_cast<int>( getViaConfiguration( v ) ) != m_protectionFeatures->GetSelection() )
+                    m_protectionFeatures->SetSelection( m_protectionFeatures->Append( INDETERMINATE_STATE ) );
+
+                if( primary_post_machining_value != v->Padstack().FrontPostMachining().mode )
+                    primary_post_machining_mixed = true;
+
+                if( primary_post_machining_size != v->Padstack().FrontPostMachining().size )
+                    primary_post_machining_size_mixed = true;
+
+                if( primary_post_machining_depth != v->Padstack().FrontPostMachining().depth )
+                    primary_post_machining_depth_mixed = true;
+
+                if( primary_post_machining_angle != v->Padstack().FrontPostMachining().angle )
+                    primary_post_machining_angle_mixed = true;
+
+                if( secondary_post_machining_value != v->Padstack().BackPostMachining().mode )
+                    secondary_post_machining_mixed = true;
+
+                if( secondary_post_machining_size != v->Padstack().BackPostMachining().size )
+                    secondary_post_machining_size_mixed = true;
+
+                if( secondary_post_machining_depth != v->Padstack().BackPostMachining().depth )
+                    secondary_post_machining_depth_mixed = true;
+
+                if( secondary_post_machining_angle != v->Padstack().BackPostMachining().angle )
+                    secondary_post_machining_angle_mixed = true;
+
+                PADSTACK::DRILL_PROPS topDrill;
+                PADSTACK::DRILL_PROPS bottomDrill;
+                getBackdrillDrills( v, topDrill, bottomDrill );
+
+                bool top = topDrill.end != UNDEFINED_LAYER && topDrill.size.x > 0;
+                bool bottom = bottomDrill.end != UNDEFINED_LAYER && bottomDrill.size.x > 0;
+
+                BACKDRILL_MODE new_backdrill_dir = BACKDRILL_MODE::NO_BACKDRILL;
+
+                if( top && bottom )
+                    new_backdrill_dir = BACKDRILL_MODE::BACKDRILL_BOTH;
+                else if( bottom )
+                    new_backdrill_dir = BACKDRILL_MODE::BACKDRILL_BOTTOM;
+                else if( top )
+                    new_backdrill_dir = BACKDRILL_MODE::BACKDRILL_TOP;
+                else
+                    new_backdrill_dir = BACKDRILL_MODE::NO_BACKDRILL;
+
+                if( secondary_drill_end_layer != topDrill.end )
+                    secondary_drill_end_layer_mixed = true;
+
+                if( tertiary_drill_end_layer != bottomDrill.end )
+                    tertiary_drill_end_layer_mixed = true;
+
+                if( backdrill_dir != new_backdrill_dir )
+                    backdrill_dir_mixed = true;
+
+                if( bottomDrill.size.x != tertiary_drill_size )
+                    tertiary_drill_size_mixed = true;
+
+                if( topDrill.size.x != secondary_drill_size )
+                    secondary_drill_size_mixed = true;
             }
+
+            if( v->IsLocked() )
+                hasLocked = true;
+            else
+                hasUnlocked = true;
+
+            break;
+        }
+
+        default:
+        {
+            UNIMPLEMENTED_FOR( item->GetClass() );
+            break;
+        }
         }
     }
 
@@ -689,7 +686,6 @@ bool DIALOG_TRACK_VIA_PROPERTIES::TransferDataToWindow()
             {
                 m_backdrillFrontSize.SetValue( wxEmptyString );
             }
-
         }
 
         // Top backdrill control
@@ -844,7 +840,7 @@ bool DIALOG_TRACK_VIA_PROPERTIES::TransferDataToWindow()
 
     m_netSelector->SetNetInfo( &m_frame->GetBoard()->GetNetInfo() );
 
-    if ( net >= 0 )
+    if( net >= 0 )
     {
         m_netSelector->SetSelectedNetcode( net );
     }
@@ -873,13 +869,11 @@ bool DIALOG_TRACK_VIA_PROPERTIES::TransferDataToWindow()
         for( unsigned ii = 1; ii < m_frame->GetDesignSettings().m_ViasDimensionsList.size(); ii++ )
         {
             VIA_DIMENSION* viaDimension = &m_frame->GetDesignSettings().m_ViasDimensionsList[ii];
-            wxString       msg = m_frame->StringFromValue( viaDimension->m_Diameter )
-                                    + wxT( " / " )
-                                    + m_frame->StringFromValue( viaDimension->m_Drill );
+            wxString       msg = m_frame->StringFromValue( viaDimension->m_Diameter ) + wxT( " / " )
+                                 + m_frame->StringFromValue( viaDimension->m_Drill );
             m_predefinedViaSizesCtrl->Append( msg, viaDimension );
 
-            if( viaSelection == wxNOT_FOUND
-                && m_viaDiameter.GetValue() == viaDimension->m_Diameter
+            if( viaSelection == wxNOT_FOUND && m_viaDiameter.GetValue() == viaDimension->m_Diameter
                 && m_viaDrill.GetValue() == viaDimension->m_Drill )
             {
                 viaSelection = ii - 1;
@@ -893,11 +887,11 @@ bool DIALOG_TRACK_VIA_PROPERTIES::TransferDataToWindow()
 
         switch( viaType )
         {
-        case VIATYPE::THROUGH:      m_ViaTypeChoice->SetSelection( 0 );           break;
-        case VIATYPE::MICROVIA:     m_ViaTypeChoice->SetSelection( 1 );           break;
-        case VIATYPE::BLIND:        m_ViaTypeChoice->SetSelection( 2 );           break;
-        case VIATYPE::BURIED:       m_ViaTypeChoice->SetSelection( 3 );           break;
-        case VIATYPE::NOT_DEFINED:  m_ViaTypeChoice->SetSelection( wxNOT_FOUND ); break;
+        case VIATYPE::THROUGH: m_ViaTypeChoice->SetSelection( 0 ); break;
+        case VIATYPE::MICROVIA: m_ViaTypeChoice->SetSelection( 1 ); break;
+        case VIATYPE::BLIND: m_ViaTypeChoice->SetSelection( 2 ); break;
+        case VIATYPE::BURIED: m_ViaTypeChoice->SetSelection( 3 ); break;
+        case VIATYPE::NOT_DEFINED: m_ViaTypeChoice->SetSelection( wxNOT_FOUND ); break;
         }
 
         m_ViaStartLayer->Enable( viaType != VIATYPE::THROUGH );
@@ -942,7 +936,7 @@ bool DIALOG_TRACK_VIA_PROPERTIES::TransferDataToWindow()
     }
 
     if( hasLocked && hasUnlocked )
-         m_lockedCbox->Set3StateValue( wxCHK_UNDETERMINED );
+        m_lockedCbox->Set3StateValue( wxCHK_UNDETERMINED );
     else if( hasLocked )
         m_lockedCbox->Set3StateValue( wxCHK_CHECKED );
     else
@@ -976,9 +970,8 @@ void DIALOG_TRACK_VIA_PROPERTIES::onUnitsChanged( wxCommandEvent& aEvent )
         for( unsigned ii = 1; ii < m_frame->GetDesignSettings().m_ViasDimensionsList.size(); ii++ )
         {
             VIA_DIMENSION* viaDimension = &m_frame->GetDesignSettings().m_ViasDimensionsList[ii];
-            wxString       msg = m_frame->StringFromValue( viaDimension->m_Diameter )
-                                    + wxT( " / " )
-                                    + m_frame->StringFromValue( viaDimension->m_Drill );
+            wxString       msg = m_frame->StringFromValue( viaDimension->m_Diameter ) + wxT( " / " )
+                                 + m_frame->StringFromValue( viaDimension->m_Drill );
             m_predefinedViaSizesCtrl->Append( msg, viaDimension );
         }
 
@@ -1014,14 +1007,12 @@ bool DIALOG_TRACK_VIA_PROPERTIES::confirmShortingNets( int aNet [[maybe_unused]]
 
     if( shortingNets.size() == 1 )
     {
-        msg.Printf( _( "Applying these changes will short net %s with %s." ),
-                    m_netSelector->GetValue(),
+        msg.Printf( _( "Applying these changes will short net %s with %s." ), m_netSelector->GetValue(),
                     m_frame->GetBoard()->FindNet( *shortingNets.begin() )->GetNetname() );
     }
     else
     {
-        msg.Printf( _( "Applying these changes will short net %s with other nets." ),
-                    m_netSelector->GetValue() );
+        msg.Printf( _( "Applying these changes will short net %s with other nets." ), m_netSelector->GetValue() );
     }
 
     KIDIALOG dlg( this, msg, _( "Confirmation" ), wxOK | wxCANCEL | wxICON_WARNING );
@@ -1040,26 +1031,20 @@ bool DIALOG_TRACK_VIA_PROPERTIES::confirmPadChange( const std::set<PAD*>& changi
     {
         PAD* pad = *changingPads.begin();
         msg.Printf( _( "Changing the net will also update %s pad %s to %s." ),
-                    pad->GetParentFootprint()->GetReference(),
-                    pad->GetNumber(),
-                    m_netSelector->GetValue() );
+                    pad->GetParentFootprint()->GetReference(), pad->GetNumber(), m_netSelector->GetValue() );
     }
     else if( changingPads.size() == 2 )
     {
         PAD* pad1 = *changingPads.begin();
         PAD* pad2 = *( ++changingPads.begin() );
         msg.Printf( _( "Changing the net will also update %s pad %s and %s pad %s to %s." ),
-                    pad1->GetParentFootprint()->GetReference(),
-                    pad1->GetNumber(),
-                    pad2->GetParentFootprint()->GetReference(),
-                    pad2->GetNumber(),
-                    m_netSelector->GetValue() );
+                    pad1->GetParentFootprint()->GetReference(), pad1->GetNumber(),
+                    pad2->GetParentFootprint()->GetReference(), pad2->GetNumber(), m_netSelector->GetValue() );
     }
     else
     {
         msg.Printf( _( "Changing the net will also update %lu connected pads to %s." ),
-                    static_cast<unsigned long>( changingPads.size() ),
-                    m_netSelector->GetValue() );
+                    static_cast<unsigned long>( changingPads.size() ), m_netSelector->GetValue() );
     }
 
     KIDIALOG dlg( this, msg, _( "Confirmation" ), wxOK | wxCANCEL | wxICON_WARNING );
@@ -1088,8 +1073,7 @@ bool DIALOG_TRACK_VIA_PROPERTIES::TransferDataFromWindow()
 
         // Exclude zones so we only follow direct copper, via, and pad connections.  Zone
         // propagation would pull in unrelated same-net tracks and rewrite their net below.
-        for( BOARD_CONNECTED_ITEM* connected_item :
-             connectivity->GetConnectedItems( selected_track, EXCLUDE_ZONES ) )
+        for( BOARD_CONNECTED_ITEM* connected_item : connectivity->GetConnectedItems( selected_track, EXCLUDE_ZONES ) )
         {
             if( PCB_TRACK* track = dynamic_cast<PCB_TRACK*>( connected_item ) )
                 connected_tracks.insert( track );
@@ -1123,8 +1107,8 @@ bool DIALOG_TRACK_VIA_PROPERTIES::TransferDataFromWindow()
         if( !m_ViaEndLayer->IsIndeterminate() )
             endLayer = m_ViaEndLayer->GetLayerIDSelection();
 
-        std::optional<int> secondaryDrill;
-        std::optional<int> tertiaryDrill;
+        std::optional<int>          secondaryDrill;
+        std::optional<int>          tertiaryDrill;
         std::optional<PCB_LAYER_ID> secondaryStartLayer;
         std::optional<PCB_LAYER_ID> secondaryEndLayer;
         std::optional<PCB_LAYER_ID> tertiaryStartLayer;
@@ -1134,8 +1118,7 @@ bool DIALOG_TRACK_VIA_PROPERTIES::TransferDataFromWindow()
         {
             switch( static_cast<BACKDRILL_MODE>( m_backdrillChoice->GetSelection() ) )
             {
-            case BACKDRILL_MODE::NO_BACKDRILL:
-                break;
+            case BACKDRILL_MODE::NO_BACKDRILL: break;
 
             case BACKDRILL_MODE::BACKDRILL_BOTTOM:
                 tertiaryStartLayer = B_Cu;
@@ -1190,8 +1173,8 @@ bool DIALOG_TRACK_VIA_PROPERTIES::TransferDataFromWindow()
 
             switch( m_topPostMachine->GetSelection() )
             {
-            case 1:  props.mode = PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK;       break;
-            case 2:  props.mode = PAD_DRILL_POST_MACHINING_MODE::COUNTERBORE;       break;
+            case 1: props.mode = PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK; break;
+            case 2: props.mode = PAD_DRILL_POST_MACHINING_MODE::COUNTERBORE; break;
             default: props.mode = PAD_DRILL_POST_MACHINING_MODE::NOT_POST_MACHINED; break;
             }
 
@@ -1215,8 +1198,8 @@ bool DIALOG_TRACK_VIA_PROPERTIES::TransferDataFromWindow()
 
             switch( m_bottomPostMachine->GetSelection() )
             {
-            case 1:  props.mode = PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK;       break;
-            case 2:  props.mode = PAD_DRILL_POST_MACHINING_MODE::COUNTERBORE;       break;
+            case 1: props.mode = PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK; break;
+            case 2: props.mode = PAD_DRILL_POST_MACHINING_MODE::COUNTERBORE; break;
             default: props.mode = PAD_DRILL_POST_MACHINING_MODE::NOT_POST_MACHINED; break;
             }
 
@@ -1236,11 +1219,9 @@ bool DIALOG_TRACK_VIA_PROPERTIES::TransferDataFromWindow()
 
         int copperLayerCount = m_frame->GetBoard() ? m_frame->GetBoard()->GetCopperLayerCount() : 0;
 
-        if( std::optional<PCB_VIA::VIA_PARAMETER_ERROR> error =
-                    PCB_VIA::ValidateViaParameters( viaDiameter, viaDrill, startLayer, endLayer,
-                                                    secondaryDrill, secondaryStartLayer,
-                                                    secondaryEndLayer, tertiaryDrill, tertiaryStartLayer,
-                                                    tertiaryEndLayer, copperLayerCount ) )
+        if( std::optional<PCB_VIA::VIA_PARAMETER_ERROR> error = PCB_VIA::ValidateViaParameters(
+                    viaDiameter, viaDrill, startLayer, endLayer, secondaryDrill, secondaryStartLayer, secondaryEndLayer,
+                    tertiaryDrill, tertiaryStartLayer, tertiaryEndLayer, copperLayerCount ) )
         {
             DisplayError( GetParent(), error->m_Message );
 
@@ -1258,7 +1239,6 @@ bool DIALOG_TRACK_VIA_PROPERTIES::TransferDataFromWindow()
             // Other fields might not have direct focus targets in new UI or I'd need to map them
             return false;
         }
-
     }
 
     if( m_tracks )
@@ -1278,336 +1258,326 @@ bool DIALOG_TRACK_VIA_PROPERTIES::TransferDataFromWindow()
 
     for( PCB_TRACK* track : selected_tracks )
     {
-        
         if( !m_standalone )
             commit.Modify( track );
 
         switch( track->Type() )
         {
-            case PCB_TRACE_T:
-            case PCB_ARC_T:
+        case PCB_TRACE_T:
+        case PCB_ARC_T:
+        {
+            wxASSERT( m_tracks );
+
+            if( !m_trackStartX.IsIndeterminate() )
+                track->SetStartX( m_trackStartX.GetIntValue() );
+
+            if( !m_trackStartY.IsIndeterminate() )
+                track->SetStartY( m_trackStartY.GetIntValue() );
+
+            if( !m_trackEndX.IsIndeterminate() )
+                track->SetEndX( m_trackEndX.GetIntValue() );
+
+            if( !m_trackEndY.IsIndeterminate() )
+                track->SetEndY( m_trackEndY.GetIntValue() );
+
+            if( !m_trackWidth.IsIndeterminate() )
+                track->SetWidth( m_trackWidth.GetIntValue() );
+
+            if( !m_TrackLayerCtrl->IsIndeterminate() )
+                track->SetLayer( m_TrackLayerCtrl->GetLayerIDSelection() );
+
+            if( m_trackHasSolderMask->Get3StateValue() != wxCHK_UNDETERMINED )
+                track->SetHasSolderMask( m_trackHasSolderMask->GetValue() );
+
+            if( !m_trackMaskMargin.IsIndeterminate() )
             {
-                wxASSERT( m_tracks );
-
-                if( !m_trackStartX.IsIndeterminate() )
-                    track->SetStartX( m_trackStartX.GetIntValue() );
-
-                if( !m_trackStartY.IsIndeterminate() )
-                    track->SetStartY( m_trackStartY.GetIntValue() );
-
-                if( !m_trackEndX.IsIndeterminate() )
-                    track->SetEndX( m_trackEndX.GetIntValue() );
-
-                if( !m_trackEndY.IsIndeterminate() )
-                    track->SetEndY( m_trackEndY.GetIntValue() );
-
-                if( !m_trackWidth.IsIndeterminate() )
-                    track->SetWidth( m_trackWidth.GetIntValue() );
-
-                if( !m_TrackLayerCtrl->IsIndeterminate() )
-                    track->SetLayer( m_TrackLayerCtrl->GetLayerIDSelection() );
-
-                if ( m_trackHasSolderMask->Get3StateValue() != wxCHK_UNDETERMINED )
-                    track->SetHasSolderMask( m_trackHasSolderMask->GetValue() );
-
-                if( !m_trackMaskMargin.IsIndeterminate() )
-                {
-                    if( m_trackMaskMargin.IsNull() )
-                        track->SetLocalSolderMaskMargin( {} );
-                    else
-                        track->SetLocalSolderMaskMargin( m_trackMaskMargin.GetIntValue() );
-                }
-
-                if( changeLock )
-                    track->SetLocked( setLock );
-
-                break;
+                if( m_trackMaskMargin.IsNull() )
+                    track->SetLocalSolderMaskMargin( {} );
+                else
+                    track->SetLocalSolderMaskMargin( m_trackMaskMargin.GetIntValue() );
             }
 
-            case PCB_VIA_T:
+            if( changeLock )
+                track->SetLocked( setLock );
+
+            break;
+        }
+
+        case PCB_VIA_T:
+        {
+            wxASSERT( m_vias );
+            PCB_VIA* via = static_cast<PCB_VIA*>( track );
+            bool     updatePadstack = m_padstackDirty;
+
+            // Edit each via's own padstack.  Only a mode change replaces it wholesale.
+            PADSTACK viaStack = m_padstackDirty ? *m_viaStack : via->Padstack();
+
+            if( !m_viaX.IsIndeterminate() )
+                via->SetPosition( VECTOR2I( m_viaX.GetIntValue(), via->GetPosition().y ) );
+
+            if( !m_viaY.IsIndeterminate() )
+                via->SetPosition( VECTOR2I( via->GetPosition().x, m_viaY.GetIntValue() ) );
+
+            if( m_viaNotFree->Get3StateValue() != wxCHK_UNDETERMINED )
+                via->SetIsFree( !m_viaNotFree->GetValue() );
+
+            if( !m_viaDiameter.IsIndeterminate() )
             {
-                wxASSERT( m_vias );
-                PCB_VIA* via = static_cast<PCB_VIA*>( track );
-                bool     updatePadstack = m_padstackDirty;
+                int             newDiameter = m_viaDiameter.GetIntValue();
+                const VECTOR2I& currentSize = via->Padstack().Size( m_editLayer );
 
-                // Edit each via's own padstack.  Only a mode change replaces it wholesale.
-                PADSTACK viaStack = m_padstackDirty ? *m_viaStack : via->Padstack();
-
-                if( !m_viaX.IsIndeterminate() )
-                    via->SetPosition( VECTOR2I( m_viaX.GetIntValue(), via->GetPosition().y ) );
-
-                if( !m_viaY.IsIndeterminate() )
-                    via->SetPosition( VECTOR2I( via->GetPosition().x, m_viaY.GetIntValue() ) );
-
-                if( m_viaNotFree->Get3StateValue() != wxCHK_UNDETERMINED )
-                    via->SetIsFree( !m_viaNotFree->GetValue() );
-
-                if( !m_viaDiameter.IsIndeterminate() )
+                if( currentSize.x != newDiameter || currentSize.y != newDiameter )
                 {
-                    int newDiameter = m_viaDiameter.GetIntValue();
-                    const VECTOR2I& currentSize = via->Padstack().Size( m_editLayer );
-
-                    if( currentSize.x != newDiameter || currentSize.y != newDiameter )
-                    {
-                        viaStack.SetSize( { newDiameter, newDiameter }, m_editLayer );
-                        updatePadstack = true;
-                    }
+                    viaStack.SetSize( { newDiameter, newDiameter }, m_editLayer );
+                    updatePadstack = true;
                 }
+            }
 
-                // Backdrill
-                PADSTACK::DRILL_PROPS tertiaryDrill = via->Padstack().TertiaryDrill();
-                PADSTACK::DRILL_PROPS secondaryDrill = via->Padstack().SecondaryDrill();
+            // Backdrill
+            PADSTACK::DRILL_PROPS tertiaryDrill = via->Padstack().TertiaryDrill();
+            PADSTACK::DRILL_PROPS secondaryDrill = via->Padstack().SecondaryDrill();
 
-                if( m_backdrillChoice->GetSelection() != wxNOT_FOUND )
+            if( m_backdrillChoice->GetSelection() != wxNOT_FOUND )
+            {
+                switch( static_cast<BACKDRILL_MODE>( m_backdrillChoice->GetSelection() ) )
                 {
-                    switch( static_cast<BACKDRILL_MODE>( m_backdrillChoice->GetSelection() ) )
-                    {
-                    case BACKDRILL_MODE::NO_BACKDRILL:
-                        secondaryDrill.size = VECTOR2I( 0, 0 );
-                        secondaryDrill.start = UNDEFINED_LAYER;
-                        tertiaryDrill.size = VECTOR2I( 0, 0 );
-                        tertiaryDrill.start = UNDEFINED_LAYER;
-                        break;
+                case BACKDRILL_MODE::NO_BACKDRILL:
+                    secondaryDrill.size = VECTOR2I( 0, 0 );
+                    secondaryDrill.start = UNDEFINED_LAYER;
+                    tertiaryDrill.size = VECTOR2I( 0, 0 );
+                    tertiaryDrill.start = UNDEFINED_LAYER;
+                    break;
 
-                    case BACKDRILL_MODE::BACKDRILL_BOTTOM:
-                        secondaryDrill.size = VECTOR2I( 0, 0 );
-                        secondaryDrill.start = UNDEFINED_LAYER;
-                        tertiaryDrill.start = B_Cu;
-                        tertiaryDrill.shape = PAD_DRILL_SHAPE::CIRCLE;
-
-                        if( !m_backdrillBackSize.IsIndeterminate() && !m_backdrillBackSize.IsNull() )
-                        {
-                            tertiaryDrill.size = VECTOR2I( m_backdrillBackSize.GetIntValue(),
-                                                           m_backdrillBackSize.GetIntValue() );
-                        }
-
-                        if( !m_backdrillBackLayer->IsIndeterminate() )
-                            tertiaryDrill.end = m_backdrillBackLayer->GetLayerIDSelection();
-
-                        break;
-
-                    case BACKDRILL_MODE::BACKDRILL_TOP:
-                        secondaryDrill.start = F_Cu;
-                        secondaryDrill.shape = PAD_DRILL_SHAPE::CIRCLE;
-                        tertiaryDrill.size = VECTOR2I( 0, 0 );
-                        tertiaryDrill.start = UNDEFINED_LAYER;
-
-                        if( !m_backdrillFrontSize.IsIndeterminate() && !m_backdrillFrontSize.IsNull() )
-                        {
-                            secondaryDrill.size = VECTOR2I( m_backdrillFrontSize.GetIntValue(),
-                                                            m_backdrillFrontSize.GetIntValue() );
-                        }
-
-                        if( !m_backdrillFrontLayer->IsIndeterminate() )
-                            secondaryDrill.end = m_backdrillFrontLayer->GetLayerIDSelection();
-
-                        break;
-
-                    case BACKDRILL_MODE::BACKDRILL_BOTH:
-                        secondaryDrill.start = F_Cu;
-                        secondaryDrill.shape = PAD_DRILL_SHAPE::CIRCLE;
-                        tertiaryDrill.start = B_Cu;
-                        tertiaryDrill.shape = PAD_DRILL_SHAPE::CIRCLE;
-
-                        if(! m_backdrillFrontSize.IsIndeterminate() && !m_backdrillFrontSize.IsNull() )
-                        {
-                            secondaryDrill.size = VECTOR2I( m_backdrillFrontSize.GetIntValue(),
-                                                            m_backdrillFrontSize.GetIntValue() );
-                        }
-
-                        if( !m_backdrillFrontLayer->IsIndeterminate() )
-                            secondaryDrill.end = m_backdrillFrontLayer->GetLayerIDSelection();
-
-                        if( !m_backdrillBackSize.IsIndeterminate() && !m_backdrillBackSize.IsNull() )
-                        {
-                            tertiaryDrill.size = VECTOR2I( m_backdrillBackSize.GetIntValue(),
-                                                           m_backdrillBackSize.GetIntValue() );
-                        }
-
-                        if( !m_backdrillBackLayer->IsIndeterminate() )
-                            tertiaryDrill.end = m_backdrillBackLayer->GetLayerIDSelection();
-
-                        break;
-                    }
-                }
-                else
-                {
-                    if( !m_backdrillFrontSize.IsIndeterminate() && !m_backdrillFrontSize.IsNull() )
-                    {
-                        secondaryDrill.size = VECTOR2I( m_backdrillFrontSize.GetIntValue(),
-                                                        m_backdrillFrontSize.GetIntValue() );
-                    }
+                case BACKDRILL_MODE::BACKDRILL_BOTTOM:
+                    secondaryDrill.size = VECTOR2I( 0, 0 );
+                    secondaryDrill.start = UNDEFINED_LAYER;
+                    tertiaryDrill.start = B_Cu;
+                    tertiaryDrill.shape = PAD_DRILL_SHAPE::CIRCLE;
 
                     if( !m_backdrillBackSize.IsIndeterminate() && !m_backdrillBackSize.IsNull() )
                     {
-                        tertiaryDrill.size = VECTOR2I( m_backdrillBackSize.GetIntValue(),
-                                                       m_backdrillBackSize.GetIntValue() );
+                        tertiaryDrill.size =
+                                VECTOR2I( m_backdrillBackSize.GetIntValue(), m_backdrillBackSize.GetIntValue() );
                     }
-                }
 
-                viaStack.SecondaryDrill() = secondaryDrill;
+                    if( !m_backdrillBackLayer->IsIndeterminate() )
+                        tertiaryDrill.end = m_backdrillBackLayer->GetLayerIDSelection();
 
-                if( via->Padstack().SecondaryDrill() != secondaryDrill )
-                    updatePadstack = true;
+                    break;
 
-                viaStack.TertiaryDrill() = tertiaryDrill;
+                case BACKDRILL_MODE::BACKDRILL_TOP:
+                    secondaryDrill.start = F_Cu;
+                    secondaryDrill.shape = PAD_DRILL_SHAPE::CIRCLE;
+                    tertiaryDrill.size = VECTOR2I( 0, 0 );
+                    tertiaryDrill.start = UNDEFINED_LAYER;
 
-                if( via->Padstack().TertiaryDrill() != tertiaryDrill )
-                    updatePadstack = true;
-
-                // Post Machining
-                if( m_topPostMachine->GetSelection() != wxNOT_FOUND )
-                {
-                    PADSTACK::POST_MACHINING_PROPS props = via->Padstack().FrontPostMachining();
-
-                    switch( m_topPostMachine->GetSelection() )
+                    if( !m_backdrillFrontSize.IsIndeterminate() && !m_backdrillFrontSize.IsNull() )
                     {
-                    case 1:  props.mode = PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK;       break;
-                    case 2:  props.mode = PAD_DRILL_POST_MACHINING_MODE::COUNTERBORE;       break;
-                    default: props.mode = PAD_DRILL_POST_MACHINING_MODE::NOT_POST_MACHINED; break;
+                        secondaryDrill.size =
+                                VECTOR2I( m_backdrillFrontSize.GetIntValue(), m_backdrillFrontSize.GetIntValue() );
                     }
 
-                    if( !m_topPostMachineSize1.IsIndeterminate() )
-                        props.size = m_topPostMachineSize1.GetIntValue();
+                    if( !m_backdrillFrontLayer->IsIndeterminate() )
+                        secondaryDrill.end = m_backdrillFrontLayer->GetLayerIDSelection();
 
-                    if( !m_topPostMachineSize2.IsIndeterminate() )
+                    break;
+
+                case BACKDRILL_MODE::BACKDRILL_BOTH:
+                    secondaryDrill.start = F_Cu;
+                    secondaryDrill.shape = PAD_DRILL_SHAPE::CIRCLE;
+                    tertiaryDrill.start = B_Cu;
+                    tertiaryDrill.shape = PAD_DRILL_SHAPE::CIRCLE;
+
+                    if( !m_backdrillFrontSize.IsIndeterminate() && !m_backdrillFrontSize.IsNull() )
                     {
-                        if( props.mode == PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK )
-                            props.angle = KiROUND( m_topPostMachineSize2.GetDoubleValue() * 10.0 );
-                        else
-                            props.depth = m_topPostMachineSize2.GetIntValue();
+                        secondaryDrill.size =
+                                VECTOR2I( m_backdrillFrontSize.GetIntValue(), m_backdrillFrontSize.GetIntValue() );
                     }
 
-                    viaStack.FrontPostMachining() = props;
+                    if( !m_backdrillFrontLayer->IsIndeterminate() )
+                        secondaryDrill.end = m_backdrillFrontLayer->GetLayerIDSelection();
 
-                    if( via->Padstack().FrontPostMachining() != props )
-                        updatePadstack = true;
-                }
-
-                if( m_bottomPostMachine->GetSelection() != wxNOT_FOUND )
-                {
-                    PADSTACK::POST_MACHINING_PROPS props = via->Padstack().BackPostMachining();
-
-                    switch( m_bottomPostMachine->GetSelection() )
+                    if( !m_backdrillBackSize.IsIndeterminate() && !m_backdrillBackSize.IsNull() )
                     {
-                    case 1:  props.mode = PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK;       break;
-                    case 2:  props.mode = PAD_DRILL_POST_MACHINING_MODE::COUNTERBORE;       break;
-                    default: props.mode = PAD_DRILL_POST_MACHINING_MODE::NOT_POST_MACHINED; break;
+                        tertiaryDrill.size =
+                                VECTOR2I( m_backdrillBackSize.GetIntValue(), m_backdrillBackSize.GetIntValue() );
                     }
 
-                    if( !m_bottomPostMachineSize1.IsIndeterminate() )
-                        props.size = m_bottomPostMachineSize1.GetIntValue();
+                    if( !m_backdrillBackLayer->IsIndeterminate() )
+                        tertiaryDrill.end = m_backdrillBackLayer->GetLayerIDSelection();
 
-                    if( !m_bottomPostMachineSize2.IsIndeterminate() )
-                    {
-                        if( props.mode == PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK )
-                            props.angle = KiROUND( m_bottomPostMachineSize2.GetDoubleValue() * 10.0 );
-                        else
-                            props.depth = m_bottomPostMachineSize2.GetIntValue();
-                    }
-
-                    viaStack.BackPostMachining() = props;
-
-                    if( via->Padstack().BackPostMachining() != props )
-                        updatePadstack = true;
-                }
-
-                switch( m_ViaTypeChoice->GetSelection() )
-                {
-                case 0: via->SetViaType( VIATYPE::THROUGH );      break;
-                case 1: via->SetViaType( VIATYPE::MICROVIA );     break;
-                case 2: via->SetViaType( VIATYPE::BLIND );        break;
-                case 3: via->SetViaType( VIATYPE::BURIED );       break;
-                default:                                          break;
-                }
-
-                PCB_LAYER_ID startLayer = m_ViaStartLayer->GetLayerIDSelection();
-                PCB_LAYER_ID endLayer = m_ViaEndLayer->GetLayerIDSelection();
-
-                if( startLayer != UNDEFINED_LAYER )
-                {
-                    viaStack.Drill().start = startLayer;
-
-                    if( via->Padstack().Drill().start != startLayer )
-                        updatePadstack = true;
-
-                    via->SetTopLayer( startLayer );
-                }
-
-                if( endLayer != UNDEFINED_LAYER )
-                {
-                    viaStack.Drill().end = endLayer;
-
-                    if( via->Padstack().Drill().end != endLayer )
-                        updatePadstack = true;
-
-                    via->SetBottomLayer( endLayer );
-                }
-
-                if( updatePadstack )
-                {
-                    via->SetPadstack( viaStack );
-                    via->SanitizeLayers();
-                }
-
-                switch( m_annularRingsCtrl->GetSelection() )
-                {
-                case 0:
-                    via->Padstack().SetUnconnectedLayerMode( UNCONNECTED_LAYER_MODE::KEEP_ALL );
-                    break;
-                case 1:
-                    via->Padstack().SetUnconnectedLayerMode( UNCONNECTED_LAYER_MODE::REMOVE_EXCEPT_START_AND_END );
-                    break;
-                case 2:
-                    via->Padstack().SetUnconnectedLayerMode( UNCONNECTED_LAYER_MODE::REMOVE_ALL );
-                    break;
-                case 3:
-                    via->Padstack().SetUnconnectedLayerMode( UNCONNECTED_LAYER_MODE::START_END_ONLY );
-                    break;
-                default:
                     break;
                 }
+            }
+            else
+            {
+                if( !m_backdrillFrontSize.IsIndeterminate() && !m_backdrillFrontSize.IsNull() )
+                {
+                    secondaryDrill.size =
+                            VECTOR2I( m_backdrillFrontSize.GetIntValue(), m_backdrillFrontSize.GetIntValue() );
+                }
 
-
-                if( !m_viaDrill.IsIndeterminate() )
-                    via->SetDrill( m_viaDrill.GetIntValue() );
-
-                TEARDROP_PARAMETERS* targetParams = &via->GetTeardropParams();
-
-                if( m_cbTeardrops->Get3StateValue() != wxCHK_UNDETERMINED )
-                    targetParams->m_Enabled = m_cbTeardrops->GetValue();
-
-                if( m_cbTeardropsUseNextTrack->Get3StateValue() != wxCHK_UNDETERMINED )
-                    targetParams->m_AllowUseTwoTracks = m_cbTeardropsUseNextTrack->GetValue();
-
-                if( !m_teardropMaxLen.IsIndeterminate() )
-                    targetParams->m_TdMaxLen = m_teardropMaxLen.GetIntValue();
-
-                if( !m_teardropMaxWidth.IsIndeterminate() )
-                    targetParams->m_TdMaxWidth = m_teardropMaxWidth.GetIntValue();
-
-                if( !m_teardropLenPercent.IsIndeterminate() )
-                    targetParams->m_BestLengthRatio = m_teardropLenPercent.GetDoubleValue() / 100.0;
-
-                if( !m_teardropWidthPercent.IsIndeterminate() )
-                    targetParams->m_BestWidthRatio = m_teardropWidthPercent.GetDoubleValue() / 100.0;
-
-                if( !m_teardropHDPercent.IsIndeterminate() )
-                    targetParams->m_WidthtoSizeFilterRatio = m_teardropHDPercent.GetDoubleValue() / 100.0;
-
-                if( m_curvedEdges->Get3StateValue() != wxCHK_UNDETERMINED )
-                    targetParams->m_CurvedEdges = m_curvedEdges->GetValue();
-
-                if( changeLock )
-                    via->SetLocked( setLock );
-
-                setViaConfiguration( via, static_cast<IPC4761_PRESET>( m_protectionFeatures->GetSelection() ) );
-                break;
+                if( !m_backdrillBackSize.IsIndeterminate() && !m_backdrillBackSize.IsNull() )
+                {
+                    tertiaryDrill.size =
+                            VECTOR2I( m_backdrillBackSize.GetIntValue(), m_backdrillBackSize.GetIntValue() );
+                }
             }
 
-            default:
-                UNIMPLEMENTED_FOR( track->GetClass() );
+            viaStack.SecondaryDrill() = secondaryDrill;
+
+            if( via->Padstack().SecondaryDrill() != secondaryDrill )
+                updatePadstack = true;
+
+            viaStack.TertiaryDrill() = tertiaryDrill;
+
+            if( via->Padstack().TertiaryDrill() != tertiaryDrill )
+                updatePadstack = true;
+
+            // Post Machining
+            if( m_topPostMachine->GetSelection() != wxNOT_FOUND )
+            {
+                PADSTACK::POST_MACHINING_PROPS props = via->Padstack().FrontPostMachining();
+
+                switch( m_topPostMachine->GetSelection() )
+                {
+                case 1: props.mode = PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK; break;
+                case 2: props.mode = PAD_DRILL_POST_MACHINING_MODE::COUNTERBORE; break;
+                default: props.mode = PAD_DRILL_POST_MACHINING_MODE::NOT_POST_MACHINED; break;
+                }
+
+                if( !m_topPostMachineSize1.IsIndeterminate() )
+                    props.size = m_topPostMachineSize1.GetIntValue();
+
+                if( !m_topPostMachineSize2.IsIndeterminate() )
+                {
+                    if( props.mode == PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK )
+                        props.angle = KiROUND( m_topPostMachineSize2.GetDoubleValue() * 10.0 );
+                    else
+                        props.depth = m_topPostMachineSize2.GetIntValue();
+                }
+
+                viaStack.FrontPostMachining() = props;
+
+                if( via->Padstack().FrontPostMachining() != props )
+                    updatePadstack = true;
+            }
+
+            if( m_bottomPostMachine->GetSelection() != wxNOT_FOUND )
+            {
+                PADSTACK::POST_MACHINING_PROPS props = via->Padstack().BackPostMachining();
+
+                switch( m_bottomPostMachine->GetSelection() )
+                {
+                case 1: props.mode = PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK; break;
+                case 2: props.mode = PAD_DRILL_POST_MACHINING_MODE::COUNTERBORE; break;
+                default: props.mode = PAD_DRILL_POST_MACHINING_MODE::NOT_POST_MACHINED; break;
+                }
+
+                if( !m_bottomPostMachineSize1.IsIndeterminate() )
+                    props.size = m_bottomPostMachineSize1.GetIntValue();
+
+                if( !m_bottomPostMachineSize2.IsIndeterminate() )
+                {
+                    if( props.mode == PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK )
+                        props.angle = KiROUND( m_bottomPostMachineSize2.GetDoubleValue() * 10.0 );
+                    else
+                        props.depth = m_bottomPostMachineSize2.GetIntValue();
+                }
+
+                viaStack.BackPostMachining() = props;
+
+                if( via->Padstack().BackPostMachining() != props )
+                    updatePadstack = true;
+            }
+
+            switch( m_ViaTypeChoice->GetSelection() )
+            {
+            case 0: via->SetViaType( VIATYPE::THROUGH ); break;
+            case 1: via->SetViaType( VIATYPE::MICROVIA ); break;
+            case 2: via->SetViaType( VIATYPE::BLIND ); break;
+            case 3: via->SetViaType( VIATYPE::BURIED ); break;
+            default: break;
+            }
+
+            PCB_LAYER_ID startLayer = m_ViaStartLayer->GetLayerIDSelection();
+            PCB_LAYER_ID endLayer = m_ViaEndLayer->GetLayerIDSelection();
+
+            if( startLayer != UNDEFINED_LAYER )
+            {
+                viaStack.Drill().start = startLayer;
+
+                if( via->Padstack().Drill().start != startLayer )
+                    updatePadstack = true;
+
+                via->SetTopLayer( startLayer );
+            }
+
+            if( endLayer != UNDEFINED_LAYER )
+            {
+                viaStack.Drill().end = endLayer;
+
+                if( via->Padstack().Drill().end != endLayer )
+                    updatePadstack = true;
+
+                via->SetBottomLayer( endLayer );
+            }
+
+            if( updatePadstack )
+            {
+                via->SetPadstack( viaStack );
+                via->SanitizeLayers();
+            }
+
+            switch( m_annularRingsCtrl->GetSelection() )
+            {
+            case 0: via->Padstack().SetUnconnectedLayerMode( UNCONNECTED_LAYER_MODE::KEEP_ALL ); break;
+            case 1:
+                via->Padstack().SetUnconnectedLayerMode( UNCONNECTED_LAYER_MODE::REMOVE_EXCEPT_START_AND_END );
                 break;
+            case 2: via->Padstack().SetUnconnectedLayerMode( UNCONNECTED_LAYER_MODE::REMOVE_ALL ); break;
+            case 3: via->Padstack().SetUnconnectedLayerMode( UNCONNECTED_LAYER_MODE::START_END_ONLY ); break;
+            default: break;
+            }
+
+
+            if( !m_viaDrill.IsIndeterminate() )
+                via->SetDrill( m_viaDrill.GetIntValue() );
+
+            TEARDROP_PARAMETERS* targetParams = &via->GetTeardropParams();
+
+            if( m_cbTeardrops->Get3StateValue() != wxCHK_UNDETERMINED )
+                targetParams->m_Enabled = m_cbTeardrops->GetValue();
+
+            if( m_cbTeardropsUseNextTrack->Get3StateValue() != wxCHK_UNDETERMINED )
+                targetParams->m_AllowUseTwoTracks = m_cbTeardropsUseNextTrack->GetValue();
+
+            if( !m_teardropMaxLen.IsIndeterminate() )
+                targetParams->m_TdMaxLen = m_teardropMaxLen.GetIntValue();
+
+            if( !m_teardropMaxWidth.IsIndeterminate() )
+                targetParams->m_TdMaxWidth = m_teardropMaxWidth.GetIntValue();
+
+            if( !m_teardropLenPercent.IsIndeterminate() )
+                targetParams->m_BestLengthRatio = m_teardropLenPercent.GetDoubleValue() / 100.0;
+
+            if( !m_teardropWidthPercent.IsIndeterminate() )
+                targetParams->m_BestWidthRatio = m_teardropWidthPercent.GetDoubleValue() / 100.0;
+
+            if( !m_teardropHDPercent.IsIndeterminate() )
+                targetParams->m_WidthtoSizeFilterRatio = m_teardropHDPercent.GetDoubleValue() / 100.0;
+
+            if( m_curvedEdges->Get3StateValue() != wxCHK_UNDETERMINED )
+                targetParams->m_CurvedEdges = m_curvedEdges->GetValue();
+
+            if( changeLock )
+                via->SetLocked( setLock );
+
+            setViaConfiguration( via, static_cast<IPC4761_PRESET>( m_protectionFeatures->GetSelection() ) );
+            break;
+        }
+
+        default: UNIMPLEMENTED_FOR( track->GetClass() ); break;
         }
     }
 
@@ -1618,17 +1588,16 @@ bool DIALOG_TRACK_VIA_PROPERTIES::TransferDataFromWindow()
     // Do NOT use the connectivity code here.  It will propagate through zones, and we haven't
     // refilled those yet so it's going to pick up a whole bunch of other nets any time the track
     // width was increased.
-    auto collide =
-            [&]( BOARD_CONNECTED_ITEM* a, BOARD_CONNECTED_ITEM* b )
-            {
-                for( PCB_LAYER_ID layer : LSET( a->GetLayerSet() & b->GetLayerSet() ) )
-                {
-                    if( a->GetEffectiveShape( layer )->Collide( b->GetEffectiveShape( layer ).get() ) )
-                        return true;
-                }
+    auto collide = [&]( BOARD_CONNECTED_ITEM* a, BOARD_CONNECTED_ITEM* b )
+    {
+        for( PCB_LAYER_ID layer : LSET( a->GetLayerSet() & b->GetLayerSet() ) )
+        {
+            if( a->GetEffectiveShape( layer )->Collide( b->GetEffectiveShape( layer ).get() ) )
+                return true;
+        }
 
-                return false;
-            };
+        return false;
+    };
 
     for( PCB_TRACK* track : connected_tracks )
     {
@@ -1723,7 +1692,7 @@ void DIALOG_TRACK_VIA_PROPERTIES::onWidthEdit( wxCommandEvent& aEvent [[maybe_un
 
 void DIALOG_TRACK_VIA_PROPERTIES::onViaSelect( wxCommandEvent& aEvent )
 {
-    VIA_DIMENSION* viaDimension = static_cast<VIA_DIMENSION*> ( aEvent.GetClientData() );
+    VIA_DIMENSION* viaDimension = static_cast<VIA_DIMENSION*>( aEvent.GetClientData() );
 
     m_viaDiameter.ChangeValue( viaDimension->m_Diameter );
     m_viaDrill.ChangeValue( viaDimension->m_Drill );
@@ -1739,9 +1708,9 @@ void DIALOG_TRACK_VIA_PROPERTIES::onPadstackModeChanged( wxCommandEvent& aEvent 
     switch( m_cbPadstackMode->GetSelection() )
     {
     default:
-    case 0: m_viaStack->SetMode( PADSTACK::MODE::NORMAL );           break;
+    case 0: m_viaStack->SetMode( PADSTACK::MODE::NORMAL ); break;
     case 1: m_viaStack->SetMode( PADSTACK::MODE::FRONT_INNER_BACK ); break;
-    case 2: m_viaStack->SetMode( PADSTACK::MODE::CUSTOM );           break;
+    case 2: m_viaStack->SetMode( PADSTACK::MODE::CUSTOM ); break;
     }
 
     m_padstackDirty = true;
@@ -1770,17 +1739,15 @@ void DIALOG_TRACK_VIA_PROPERTIES::onEditLayerChanged( wxCommandEvent& aEvent [[m
     switch( m_viaStack->Mode() )
     {
     default:
-    case PADSTACK::MODE::NORMAL:
-        m_editLayer = PADSTACK::ALL_LAYERS;
-        break;
+    case PADSTACK::MODE::NORMAL: m_editLayer = PADSTACK::ALL_LAYERS; break;
 
     case PADSTACK::MODE::FRONT_INNER_BACK:
         switch( m_cbEditLayer->GetSelection() )
         {
         default:
-        case 0: m_editLayer = F_Cu;                   break;
+        case 0: m_editLayer = F_Cu; break;
         case 1: m_editLayer = PADSTACK::INNER_LAYERS; break;
-        case 2: m_editLayer = B_Cu;                   break;
+        case 2: m_editLayer = B_Cu; break;
         }
         break;
 
@@ -1827,19 +1794,11 @@ void DIALOG_TRACK_VIA_PROPERTIES::afterPadstackModeChanged()
         m_cbPadstackMode->SetSelection( 1 );
         m_cbEditLayer->Enable();
 
-        std::vector choices = {
-            board->GetLayerName( F_Cu ),
-            _( "Inner Layers" ),
-            board->GetLayerName( B_Cu )
-        };
+        std::vector choices = { board->GetLayerName( F_Cu ), _( "Inner Layers" ), board->GetLayerName( B_Cu ) };
 
         m_cbEditLayer->Append( choices );
 
-        m_editLayerCtrlMap = {
-            { 0, F_Cu },
-            { 1, PADSTACK::INNER_LAYERS },
-            { 2, B_Cu }
-        };
+        m_editLayerCtrlMap = { { 0, F_Cu }, { 1, PADSTACK::INNER_LAYERS }, { 2, B_Cu } };
 
         if( m_editLayer != F_Cu && m_editLayer != B_Cu )
             m_editLayer = PADSTACK::INNER_LAYERS;
@@ -1935,8 +1894,8 @@ void DIALOG_TRACK_VIA_PROPERTIES::onViaEdit( wxCommandEvent& aEvent [[maybe_unus
 
 void DIALOG_TRACK_VIA_PROPERTIES::onTrackEdit( wxCommandEvent& aEvent [[maybe_unused]] )
 {
-    bool externalCuLayer = m_TrackLayerCtrl->GetLayerSelection() == F_Cu
-                               || m_TrackLayerCtrl->GetLayerSelection() == B_Cu;
+    bool externalCuLayer =
+            m_TrackLayerCtrl->GetLayerSelection() == F_Cu || m_TrackLayerCtrl->GetLayerSelection() == B_Cu;
 
     m_techLayersLabel->Enable( externalCuLayer );
     m_trackHasSolderMask->Enable( externalCuLayer );
@@ -1967,7 +1926,7 @@ void DIALOG_TRACK_VIA_PROPERTIES::syncBackdrillControls( bool aFromUserEvent )
     m_backdrillFrontLayerLabel->Enable( enableTop );
 
     m_backdrillBackSize.Enable( enableBottom );
-    m_backdrillBackLayer->Enable( enableBottom ); // Back layer selector
+    m_backdrillBackLayer->Enable( enableBottom );      // Back layer selector
     m_backdrillBackLayerLabel->Enable( enableBottom ); // Back layer label
 
     // Initialize values if this was a user event that turned on backdrills
@@ -1976,7 +1935,7 @@ void DIALOG_TRACK_VIA_PROPERTIES::syncBackdrillControls( bool aFromUserEvent )
         if( enableTop )
         {
             if( !m_backdrillFrontLayer->IsIndeterminate()
-                    && m_backdrillFrontLayer->GetLayerSelection() == UNDEFINED_LAYER )
+                && m_backdrillFrontLayer->GetLayerSelection() == UNDEFINED_LAYER )
             {
                 m_backdrillFrontLayer->SetLayerSelection( F_Cu );
             }
@@ -1991,7 +1950,7 @@ void DIALOG_TRACK_VIA_PROPERTIES::syncBackdrillControls( bool aFromUserEvent )
         if( enableBottom )
         {
             if( !m_backdrillBackLayer->IsIndeterminate()
-                    && m_backdrillBackLayer->GetLayerSelection() == UNDEFINED_LAYER )
+                && m_backdrillBackLayer->GetLayerSelection() == UNDEFINED_LAYER )
             {
                 m_backdrillBackLayer->SetLayerSelection( B_Cu );
             }
@@ -2159,17 +2118,16 @@ void DIALOG_TRACK_VIA_PROPERTIES::updateViaPreview()
     state.m_TopLayer = span.m_Top;
     state.m_BottomLayer = span.m_Bottom;
 
-    const int boardThickness = VIA_CROSS_SECTION_GEOMETRY::SetLayersFromStackup( state, board->GetStackupOrDefault(),
-                                                                                 copperLayers );
+    const int boardThickness =
+            VIA_CROSS_SECTION_GEOMETRY::SetLayersFromStackup( state, board->GetStackupOrDefault(), copperLayers );
 
     const int drillSize = m_viaDrill.IsIndeterminate() ? 0 : m_viaDrill.GetIntValue();
 
-    auto ratioToDrill =
-            [&]( UNIT_BINDER& aSize, double& aRatio )
-            {
-                if( drillSize > 0 && !aSize.IsIndeterminate() && !aSize.IsNull() )
-                    aRatio = (double) aSize.GetIntValue() / drillSize;
-            };
+    auto ratioToDrill = [&]( UNIT_BINDER& aSize, double& aRatio )
+    {
+        if( drillSize > 0 && !aSize.IsIndeterminate() && !aSize.IsNull() )
+            aRatio = (double) aSize.GetIntValue() / drillSize;
+    };
 
     ratioToDrill( m_viaDiameter, state.m_PadRatio );
 
@@ -2201,8 +2159,8 @@ void DIALOG_TRACK_VIA_PROPERTIES::updateViaPreview()
             switch( ringMode )
             {
             case ANNULAR_RINGS_START_END_CONNECTED: state.m_RingLayers.push_back( startEnd || connected ); break;
-            case ANNULAR_RINGS_CONNECTED:           state.m_RingLayers.push_back( connected );             break;
-            default:                                state.m_RingLayers.push_back( startEnd );              break;
+            case ANNULAR_RINGS_CONNECTED: state.m_RingLayers.push_back( connected ); break;
+            default: state.m_RingLayers.push_back( startEnd ); break;
             }
         }
     }
@@ -2237,20 +2195,19 @@ void DIALOG_TRACK_VIA_PROPERTIES::updateViaPreview()
 
     // A backdrill removes every copper layer from its surface down to the layer chosen, so the
     // count includes the surface layer
-    auto backdrilledLayers =
-            [&]( PCB_LAYER_BOX_SELECTOR* aLayerBox, bool aFromFront ) -> std::optional<int>
-            {
-                if( aLayerBox->GetLayerSelection() == UNDEFINED_LAYER )
-                    return std::nullopt;
+    auto backdrilledLayers = [&]( PCB_LAYER_BOX_SELECTOR* aLayerBox, bool aFromFront ) -> std::optional<int>
+    {
+        if( aLayerBox->GetLayerSelection() == UNDEFINED_LAYER )
+            return std::nullopt;
 
-                int ordinal = copperOrdinal( aLayerBox->GetLayerIDSelection() );
+        int ordinal = copperOrdinal( aLayerBox->GetLayerIDSelection() );
 
-                return aFromFront ? ordinal + 1 : copperLayers - ordinal;
-            };
+        return aFromFront ? ordinal + 1 : copperLayers - ordinal;
+    };
 
     // Backdrilling is a through via operation, the greyed controls of any other type are ignored
-    const int backdrill = span.m_Through ? m_backdrillChoice->GetSelection()
-                                         : static_cast<int>( BACKDRILL_MODE::NO_BACKDRILL );
+    const int backdrill =
+            span.m_Through ? m_backdrillChoice->GetSelection() : static_cast<int>( BACKDRILL_MODE::NO_BACKDRILL );
 
     if( backdrill == wxNOT_FOUND )
     {
@@ -2281,10 +2238,10 @@ void DIALOG_TRACK_VIA_PROPERTIES::updateViaPreview()
 
         switch( ctrls.m_Mode->GetSelection() )
         {
-        case POST_MACHINE_NONE:        cut.m_Mode = PAD_DRILL_POST_MACHINING_MODE::NOT_POST_MACHINED; break;
-        case POST_MACHINE_COUNTERSINK: cut.m_Mode = PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK;       break;
-        case POST_MACHINE_COUNTERBORE: cut.m_Mode = PAD_DRILL_POST_MACHINING_MODE::COUNTERBORE;       break;
-        default:                       cut.m_Mode.reset();                                            break;
+        case POST_MACHINE_NONE: cut.m_Mode = PAD_DRILL_POST_MACHINING_MODE::NOT_POST_MACHINED; break;
+        case POST_MACHINE_COUNTERSINK: cut.m_Mode = PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK; break;
+        case POST_MACHINE_COUNTERBORE: cut.m_Mode = PAD_DRILL_POST_MACHINING_MODE::COUNTERBORE; break;
+        default: cut.m_Mode.reset(); break;
         }
 
         ratioToDrill( ctrls.m_Size, cut.m_WidthRatio );

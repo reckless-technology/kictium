@@ -44,7 +44,7 @@ public:
     VALIDATION_STATE GetValidationState() const;
 
 private:
-    VALIDATION_STATE m_validationState;
+    VALIDATION_STATE         m_validationState;
     std::vector<wxCheckBox*> m_checkboxes;
 };
 

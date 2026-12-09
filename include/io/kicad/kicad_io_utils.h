@@ -33,7 +33,8 @@ class KIID;
 
 class wxMemoryBuffer;
 
-namespace KICAD_FORMAT {
+namespace KICAD_FORMAT
+{
 
 /**
  * Writes a boolean to the formatter, in the style (aKey [yes|no])
@@ -53,8 +54,7 @@ KICOMMON_API void FormatBool( OUTPUTFORMATTER* aOut, const wxString& aKey, bool 
  * @param aKey is the name of the boolean flag
  * @param aValue is the value to write
  */
-KICOMMON_API void FormatOptBool( OUTPUTFORMATTER* aOut, const wxString& aKey,
-                                 std::optional<bool> aValue );
+KICOMMON_API void FormatOptBool( OUTPUTFORMATTER* aOut, const wxString& aKey, std::optional<bool> aValue );
 
 KICOMMON_API void FormatUuid( OUTPUTFORMATTER* aOut, const KIID& aUuid );
 
@@ -76,9 +76,9 @@ KICOMMON_API void FormatStreamData( OUTPUTFORMATTER& aOut, const wxStreamBuffer&
  */
 enum class KICOMMON_API FORMAT_MODE
 {
-    NORMAL,                     ///< Follows standard pretty-printing rules
-    COMPACT_TEXT_PROPERTIES,    ///< Collapses certain text properties to single-line
-    LIBRARY_TABLE               ///< Puts library table rows on a single line
+    NORMAL,                  ///< Follows standard pretty-printing rules
+    COMPACT_TEXT_PROPERTIES, ///< Collapses certain text properties to single-line
+    LIBRARY_TABLE            ///< Puts library table rows on a single line
 };
 
 /**

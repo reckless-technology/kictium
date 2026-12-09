@@ -55,11 +55,9 @@ BOOST_AUTO_TEST_CASE( ArcEditModeRoundTripsThroughJson )
 
     std::optional<int> stored = cfg.Get<int>( "editing.arc_edit_mode" );
     BOOST_REQUIRE( stored.has_value() );
-    BOOST_CHECK_EQUAL( *stored,
-                       static_cast<int>( ARC_EDIT_MODE::KEEP_ENDPOINTS_OR_START_DIRECTION ) );
+    BOOST_CHECK_EQUAL( *stored, static_cast<int>( ARC_EDIT_MODE::KEEP_ENDPOINTS_OR_START_DIRECTION ) );
 
-    cfg.Set<int>( "editing.arc_edit_mode",
-                  static_cast<int>( ARC_EDIT_MODE::KEEP_CENTER_ENDS_ADJUST_ANGLE ) );
+    cfg.Set<int>( "editing.arc_edit_mode", static_cast<int>( ARC_EDIT_MODE::KEEP_CENTER_ENDS_ADJUST_ANGLE ) );
     cfg.Load();
 
     BOOST_CHECK( cfg.m_ArcEditMode == ARC_EDIT_MODE::KEEP_CENTER_ENDS_ADJUST_ANGLE );

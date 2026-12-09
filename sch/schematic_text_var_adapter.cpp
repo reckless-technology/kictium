@@ -56,18 +56,17 @@ std::vector<TEXT_VAR_REF_KEY> SCHEMATIC_TEXT_VAR_ADAPTER::collectKeys( SCH_ITEM*
 {
     std::vector<TEXT_VAR_REF_KEY> keys;
 
-    auto collect =
-            [&]( SCH_ITEM* item )
+    auto collect = [&]( SCH_ITEM* item )
+    {
+        if( EDA_TEXT* text = dynamic_cast<EDA_TEXT*>( item ) )
+        {
+            for( const TEXT_VAR_REF_KEY& key : FilterTrackable( text->GetTextVarReferences() ) )
             {
-                if( EDA_TEXT* text = dynamic_cast<EDA_TEXT*>( item ) )
-                {
-                    for( const TEXT_VAR_REF_KEY& key : FilterTrackable( text->GetTextVarReferences() ) )
-                    {
-                        if( std::find( keys.begin(), keys.end(), key ) == keys.end() )
-                            keys.push_back( key );
-                    }
-                }
-            };
+                if( std::find( keys.begin(), keys.end(), key ) == keys.end() )
+                    keys.push_back( key );
+            }
+        }
+    };
 
     collect( aItem );
 
@@ -214,31 +213,29 @@ std::vector<TEXT_VAR_REF_KEY> SCHEMATIC_TEXT_VAR_ADAPTER::ExtractSourceKeys( EDA
     if( !sym )
         return out;
 
-    auto addKey =
-            [&]( const wxString& aPrimary )
-            {
-                if( aPrimary.IsEmpty() )
-                    return;
+    auto addKey = [&]( const wxString& aPrimary )
+    {
+        if( aPrimary.IsEmpty() )
+            return;
 
-                TEXT_VAR_REF_KEY key;
-                key.kind    = TEXT_VAR_REF_KEY::KIND::CROSS_REF;
-                key.primary = aPrimary;
+        TEXT_VAR_REF_KEY key;
+        key.kind = TEXT_VAR_REF_KEY::KIND::CROSS_REF;
+        key.primary = aPrimary;
 
-                if( std::find( out.begin(), out.end(), key ) == out.end() )
-                    out.push_back( key );
-            };
+        if( std::find( out.begin(), out.end(), key ) == out.end() )
+            out.push_back( key );
+    };
 
     // Must match the KIID path SCHEMATIC::ConvertRefsToKIIDs writes into stored text
-    auto addInstance =
-            [&]( const SCH_SHEET_PATH& aPath )
-            {
-                KIID_PATH path = aPath.Path();
-                path.push_back( sym->m_Uuid );
+    auto addInstance = [&]( const SCH_SHEET_PATH& aPath )
+    {
+        KIID_PATH path = aPath.Path();
+        path.push_back( sym->m_Uuid );
 
-                addKey( sym->GetRef( &aPath, false ) );
-                addKey( sym->GetRef( &aPath, true ) );
-                addKey( path.AsString() );
-            };
+        addKey( sym->GetRef( &aPath, false ) );
+        addKey( sym->GetRef( &aPath, true ) );
+        addKey( path.AsString() );
+    };
 
     const SCH_SHEET_LIST& hierarchy = m_schematic.Hierarchy();
 

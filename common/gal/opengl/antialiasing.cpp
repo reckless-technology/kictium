@@ -43,7 +43,7 @@ using namespace KIGFX;
 // =========================
 
 ANTIALIASING_NONE::ANTIALIASING_NONE( OPENGL_COMPOSITOR* aCompositor ) :
-    compositor( aCompositor )
+        compositor( aCompositor )
 {
 }
 
@@ -132,7 +132,9 @@ void draw_fullscreen_primitive()
 
 ANTIALIASING_SUPERSAMPLING::ANTIALIASING_SUPERSAMPLING( OPENGL_COMPOSITOR* aCompositor ) :
         compositor( aCompositor ),
-        ssaaMainBuffer( 0 ), areBuffersCreated( false ), areShadersCreated( false )
+        ssaaMainBuffer( 0 ),
+        areBuffersCreated( false ),
+        areShadersCreated( false )
 {
 }
 
@@ -239,8 +241,7 @@ void ANTIALIASING_SMAA::loadShaders()
     glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE );
     glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR );
     glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR );
-    glTexImage2D( GL_TEXTURE_2D, 0, GL_RG8, AREATEX_WIDTH, AREATEX_HEIGHT, 0, GL_RG,
-                  GL_UNSIGNED_BYTE, areaTexBytes );
+    glTexImage2D( GL_TEXTURE_2D, 0, GL_RG8, AREATEX_WIDTH, AREATEX_HEIGHT, 0, GL_RG, GL_UNSIGNED_BYTE, areaTexBytes );
     checkGlError( "loading smaa area tex", __FILE__, __LINE__ );
 
     glGenTextures( 1, &smaaSearchTex );
@@ -249,8 +250,8 @@ void ANTIALIASING_SMAA::loadShaders()
     glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE );
     glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR );
     glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR );
-    glTexImage2D( GL_TEXTURE_2D, 0, GL_R8, SEARCHTEX_WIDTH, SEARCHTEX_HEIGHT, 0, GL_RED,
-                  GL_UNSIGNED_BYTE, searchTexBytes );
+    glTexImage2D( GL_TEXTURE_2D, 0, GL_R8, SEARCHTEX_WIDTH, SEARCHTEX_HEIGHT, 0, GL_RED, GL_UNSIGNED_BYTE,
+                  searchTexBytes );
     checkGlError( "loading smaa search tex", __FILE__, __LINE__ );
 
     // Quality settings:
@@ -299,11 +300,9 @@ uniform vec4 SMAA_RT_METRICS;
     //
     pass_1_shader = std::make_unique<SHADER>();
     pass_1_shader->LoadShaderFromStrings( KIGFX::SHADER_TYPE_VERTEX, vert_preamble, quality_string,
-                                          BUILTIN_SHADERS::glsl_smaa_base,
-                                          BUILTIN_SHADERS::glsl_smaa_pass_1_vert );
-    pass_1_shader->LoadShaderFromStrings( KIGFX::SHADER_TYPE_FRAGMENT, frag_preamble,
-                                          quality_string, BUILTIN_SHADERS::glsl_smaa_base,
-                                          edge_detect_shader );
+                                          BUILTIN_SHADERS::glsl_smaa_base, BUILTIN_SHADERS::glsl_smaa_pass_1_vert );
+    pass_1_shader->LoadShaderFromStrings( KIGFX::SHADER_TYPE_FRAGMENT, frag_preamble, quality_string,
+                                          BUILTIN_SHADERS::glsl_smaa_base, edge_detect_shader );
     pass_1_shader->Link();
     checkGlError( "linking pass 1 shader", __FILE__, __LINE__ );
 
@@ -324,11 +323,9 @@ uniform vec4 SMAA_RT_METRICS;
     //
     pass_2_shader = std::make_unique<SHADER>();
     pass_2_shader->LoadShaderFromStrings( KIGFX::SHADER_TYPE_VERTEX, vert_preamble, quality_string,
-                                          BUILTIN_SHADERS::glsl_smaa_base,
-                                          BUILTIN_SHADERS::glsl_smaa_pass_2_vert );
-    pass_2_shader->LoadShaderFromStrings( KIGFX::SHADER_TYPE_FRAGMENT, frag_preamble,
-                                          quality_string, BUILTIN_SHADERS::glsl_smaa_base,
-                                          BUILTIN_SHADERS::glsl_smaa_pass_2_frag );
+                                          BUILTIN_SHADERS::glsl_smaa_base, BUILTIN_SHADERS::glsl_smaa_pass_2_vert );
+    pass_2_shader->LoadShaderFromStrings( KIGFX::SHADER_TYPE_FRAGMENT, frag_preamble, quality_string,
+                                          BUILTIN_SHADERS::glsl_smaa_base, BUILTIN_SHADERS::glsl_smaa_pass_2_frag );
     pass_2_shader->Link();
     checkGlError( "linking pass 2 shader", __FILE__, __LINE__ );
 
@@ -357,11 +354,9 @@ uniform vec4 SMAA_RT_METRICS;
     //
     pass_3_shader = std::make_unique<SHADER>();
     pass_3_shader->LoadShaderFromStrings( KIGFX::SHADER_TYPE_VERTEX, vert_preamble, quality_string,
-                                          BUILTIN_SHADERS::glsl_smaa_base,
-                                          BUILTIN_SHADERS::glsl_smaa_pass_3_vert );
-    pass_3_shader->LoadShaderFromStrings( KIGFX::SHADER_TYPE_FRAGMENT, frag_preamble,
-                                          quality_string, BUILTIN_SHADERS::glsl_smaa_base,
-                                          BUILTIN_SHADERS::glsl_smaa_pass_3_frag );
+                                          BUILTIN_SHADERS::glsl_smaa_base, BUILTIN_SHADERS::glsl_smaa_pass_3_vert );
+    pass_3_shader->LoadShaderFromStrings( KIGFX::SHADER_TYPE_FRAGMENT, frag_preamble, quality_string,
+                                          BUILTIN_SHADERS::glsl_smaa_base, BUILTIN_SHADERS::glsl_smaa_pass_3_frag );
     pass_3_shader->Link();
 
     GLint smaaP3ColorTexParameter = pass_3_shader->AddParameter( "colorTex" );
@@ -390,24 +385,24 @@ void ANTIALIASING_SMAA::updateUniforms()
 
     pass_1_shader->Use();
     checkGlError( "pass1: using shader", __FILE__, __LINE__ );
-    pass_1_shader->SetParameter( pass_1_metrics, 1.f / float( dims.x ), 1.f / float( dims.y ),
-                                 float( dims.x ), float( dims.y ) );
+    pass_1_shader->SetParameter( pass_1_metrics, 1.f / float( dims.x ), 1.f / float( dims.y ), float( dims.x ),
+                                 float( dims.y ) );
     checkGlError( "pass1: setting metrics uniform", __FILE__, __LINE__ );
     pass_1_shader->Deactivate();
     checkGlError( "pass1: deactivating shader", __FILE__, __LINE__ );
 
     pass_2_shader->Use();
     checkGlError( "pass2: using shader", __FILE__, __LINE__ );
-    pass_2_shader->SetParameter( pass_2_metrics, 1.f / float( dims.x ), 1.f / float( dims.y ),
-                                 float( dims.x ), float( dims.y ) );
+    pass_2_shader->SetParameter( pass_2_metrics, 1.f / float( dims.x ), 1.f / float( dims.y ), float( dims.x ),
+                                 float( dims.y ) );
     checkGlError( "pass2: setting metrics uniform", __FILE__, __LINE__ );
     pass_2_shader->Deactivate();
     checkGlError( "pass2: deactivating shader", __FILE__, __LINE__ );
 
     pass_3_shader->Use();
     checkGlError( "pass3: using shader", __FILE__, __LINE__ );
-    pass_3_shader->SetParameter( pass_3_metrics, 1.f / float( dims.x ), 1.f / float( dims.y ),
-                                 float( dims.x ), float( dims.y ) );
+    pass_3_shader->SetParameter( pass_3_metrics, 1.f / float( dims.x ), 1.f / float( dims.y ), float( dims.x ),
+                                 float( dims.y ) );
     checkGlError( "pass3: setting metrics uniform", __FILE__, __LINE__ );
     pass_3_shader->Deactivate();
     checkGlError( "pass3: deactivating shader", __FILE__, __LINE__ );

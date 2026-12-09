@@ -52,8 +52,7 @@ struct BLOCK_TEST_KEY
 
     bool operator==( const BLOCK_TEST_KEY& other ) const
     {
-        return m_BoardName == other.m_BoardName &&
-               m_BlockOffset == other.m_BlockOffset;
+        return m_BoardName == other.m_BoardName && m_BlockOffset == other.m_BlockOffset;
     }
 };
 
@@ -63,10 +62,7 @@ namespace std
 template <>
 struct hash<BLOCK_TEST_KEY>
 {
-    size_t operator()( const BLOCK_TEST_KEY& key ) const
-    {
-        return hash_val( key.m_BoardName, key.m_BlockOffset );
-    }
+    size_t operator()( const BLOCK_TEST_KEY& key ) const { return hash_val( key.m_BoardName, key.m_BlockOffset ); }
 };
 } // namespace std
 
@@ -139,7 +135,7 @@ static void TestParallellaV163_PS_56X55RT( const BLOCK_BASE& aBlock )
     BOOST_TEST( blk.m_Key == 0x0acda700 );
 
     BOOST_TEST( blk.GetLayerCount() == 1 );
-    BOOST_TEST( blk.m_Components.size() == 10 + 3 * 1);
+    BOOST_TEST( blk.m_Components.size() == 10 + 3 * 1 );
 }
 
 

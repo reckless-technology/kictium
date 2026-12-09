@@ -81,8 +81,7 @@ wxFont KICAD_TAB_ART::decoratedFont( const TAB_VISUAL_STATE& aState, bool aActiv
 
 #if wxCHECK_VERSION( 3, 3, 0 )
 
-int KICAD_TAB_ART::DrawPageTab( wxDC& aDc, wxWindow* aWnd, wxAuiNotebookPage& aPage,
-                                const wxRect& aRect )
+int KICAD_TAB_ART::DrawPageTab( wxDC& aDc, wxWindow* aWnd, wxAuiNotebookPage& aPage, const wxRect& aRect )
 {
     const TAB_VISUAL_STATE st = stateFor( aPage.window );
 
@@ -111,8 +110,7 @@ int KICAD_TAB_ART::DrawPageTab( wxDC& aDc, wxWindow* aWnd, wxAuiNotebookPage& aP
 }
 
 
-wxSize KICAD_TAB_ART::GetPageTabSize( wxReadOnlyDC& aDc, wxWindow* aWnd,
-                                      const wxAuiNotebookPage& aPage, int* aXExtent )
+wxSize KICAD_TAB_ART::GetPageTabSize( wxReadOnlyDC& aDc, wxWindow* aWnd, const wxAuiNotebookPage& aPage, int* aXExtent )
 {
     // Always reserve the leading "*" width since a modified tab prepends one when drawn.
     wxAuiNotebookPage reserved = aPage;
@@ -123,9 +121,8 @@ wxSize KICAD_TAB_ART::GetPageTabSize( wxReadOnlyDC& aDc, wxWindow* aWnd,
 
 #else
 
-void KICAD_TAB_ART::DrawTab( wxDC& aDc, wxWindow* aWnd, const wxAuiNotebookPage& aPage,
-                             const wxRect& aInRect, int aCloseButtonState, wxRect* aOutTabRect,
-                             wxRect* aOutButtonRect, int* aXExtent )
+void KICAD_TAB_ART::DrawTab( wxDC& aDc, wxWindow* aWnd, const wxAuiNotebookPage& aPage, const wxRect& aInRect,
+                             int aCloseButtonState, wxRect* aOutTabRect, wxRect* aOutButtonRect, int* aXExtent )
 {
     const TAB_VISUAL_STATE st = stateFor( aPage.window );
 
@@ -143,23 +140,20 @@ void KICAD_TAB_ART::DrawTab( wxDC& aDc, wxWindow* aWnd, const wxAuiNotebookPage&
     m_normalFont = decorated;
     m_selectedFont = decorated;
 
-    wxAuiDefaultTabArt::DrawTab( aDc, aWnd, local, aInRect, aCloseButtonState, aOutTabRect,
-                                 aOutButtonRect, aXExtent );
+    wxAuiDefaultTabArt::DrawTab( aDc, aWnd, local, aInRect, aCloseButtonState, aOutTabRect, aOutButtonRect, aXExtent );
 
     m_normalFont = savedNormal;
     m_selectedFont = savedSelected;
 }
 
 
-wxSize KICAD_TAB_ART::GetTabSize( wxDC& aDc, wxWindow* aWnd, const wxString& aCaption,
-                                  const wxBitmapBundle& aBitmap, bool aActive,
-                                  int aCloseButtonState, int* aXExtent )
+wxSize KICAD_TAB_ART::GetTabSize( wxDC& aDc, wxWindow* aWnd, const wxString& aCaption, const wxBitmapBundle& aBitmap,
+                                  bool aActive, int aCloseButtonState, int* aXExtent )
 {
     // Always reserve the leading "*" width since a modified tab prepends one when drawn.
     const wxString reserved = wxT( "*" ) + aCaption;
 
-    return wxAuiDefaultTabArt::GetTabSize( aDc, aWnd, reserved, aBitmap, aActive, aCloseButtonState,
-                                           aXExtent );
+    return wxAuiDefaultTabArt::GetTabSize( aDc, aWnd, reserved, aBitmap, aActive, aCloseButtonState, aXExtent );
 }
 
 #endif

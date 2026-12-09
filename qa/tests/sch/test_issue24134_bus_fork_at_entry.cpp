@@ -160,7 +160,7 @@ BOOST_AUTO_TEST_CASE( BusForkAtEntryConnectsToSameBus )
     SCH_SHEET* defaultSheet = schematic.GetTopLevelSheet( 0 );
 
     SCH_SCREEN* screen = new SCH_SCREEN( nullptr );
-    SCH_SHEET*  sheet  = new SCH_SHEET( nullptr, VECTOR2I( 0, 0 ), VECTOR2I( 200000, 200000 ) );
+    SCH_SHEET*  sheet = new SCH_SHEET( nullptr, VECTOR2I( 0, 0 ), VECTOR2I( 200000, 200000 ) );
     sheet->SetScreen( screen );
     schematic.AddTopLevelSheet( sheet );
     schematic.RemoveTopLevelSheet( defaultSheet );
@@ -197,12 +197,11 @@ BOOST_AUTO_TEST_CASE( BusForkAtEntryConnectsToSameBus )
     graph.Recalculate( sheets, true );
 
     CONNECTION_SUBGRAPH* sgThrough = graph.GetSubgraphForItem( throughBus );
-    CONNECTION_SUBGRAPH* sgFork    = graph.GetSubgraphForItem( forkBus );
+    CONNECTION_SUBGRAPH* sgFork = graph.GetSubgraphForItem( forkBus );
 
     BOOST_REQUIRE( sgThrough );
     BOOST_REQUIRE( sgFork );
 
-    BOOST_CHECK_MESSAGE( sgThrough == sgFork,
-                         "Forked bus must belong to the same bus subgraph as the through bus "
-                         "rather than a NO_NET net (issue #24134)" );
+    BOOST_CHECK_MESSAGE( sgThrough == sgFork, "Forked bus must belong to the same bus subgraph as the through bus "
+                                              "rather than a NO_NET net (issue #24134)" );
 }

@@ -38,8 +38,8 @@ public:
     WRL1SEPARATOR( NAMEREGISTER* aDictionary, WRL1NODE* aNode );
     virtual ~WRL1SEPARATOR();
 
-    bool Read( WRLPROC& proc, WRL1BASE* aTopNode ) override;
+    bool    Read( WRLPROC& proc, WRL1BASE* aTopNode ) override;
     SGNODE* TranslateToSG( SGNODE* aParent, WRL1STATUS* sp ) override;
 };
 
-#endif  // VRML1_SEPARATOR_H
+#endif // VRML1_SEPARATOR_H

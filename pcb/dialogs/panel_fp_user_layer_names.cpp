@@ -46,8 +46,8 @@ public:
     {
         switch( aCol )
         {
-        case 0:  return _( "Layer" );
-        case 1:  return _( "Name" );
+        case 0: return _( "Layer" );
+        case 1: return _( "Name" );
         default: return wxEmptyString;
         }
     }
@@ -56,8 +56,8 @@ public:
     {
         switch( aCol )
         {
-        case 0:  return aTypeName == wxGRID_VALUE_NUMBER;
-        case 1:  return aTypeName == wxGRID_VALUE_STRING;
+        case 0: return aTypeName == wxGRID_VALUE_NUMBER;
+        case 1: return aTypeName == wxGRID_VALUE_STRING;
         default: wxFAIL; return false;
         }
     }
@@ -84,7 +84,7 @@ public:
     bool AppendRows( size_t aNumRows = 1 ) override
     {
         std::set<int> layers;
-        int layer = User_1;
+        int           layer = User_1;
 
         for( const TEXT_ITEM_INFO& item : m_items )
             layers.insert( item.m_Layer );
@@ -189,7 +189,7 @@ void PANEL_FP_USER_LAYER_NAMES::loadFPSettings( const FOOTPRINT_EDITOR_SETTINGS*
     for( const auto& [canonicalName, userName] : aCfg->m_DesignSettings.m_UserLayerNames )
     {
         wxString orig_name = canonicalName;
-        int layer = LSET::NameToLayer( orig_name );
+        int      layer = LSET::NameToLayer( orig_name );
 
         if( !IsUserLayer( static_cast<PCB_LAYER_ID>( layer ) ) )
             continue;

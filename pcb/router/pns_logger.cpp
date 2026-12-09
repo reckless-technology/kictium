@@ -39,11 +39,7 @@
 
 void to_json( nlohmann::json& aJson, const VECTOR2I& aPoint )
 {
-    aJson = nlohmann::json
-            {
-                { "x", aPoint.x },
-                { "y", aPoint.y }
-            };
+    aJson = nlohmann::json{ { "x", aPoint.x }, { "y", aPoint.y } };
 }
 
 
@@ -54,9 +50,10 @@ void from_json( const nlohmann::json& aJson, VECTOR2I& aPoint )
 }
 
 
-namespace PNS {
+namespace PNS
+{
 
-LOGGER::LOGGER( )
+LOGGER::LOGGER()
 {
 }
 
@@ -72,8 +69,8 @@ void LOGGER::Clear()
 }
 
 
-void LOGGER::LogM( LOGGER::EVENT_TYPE evt, const VECTOR2I& pos, std::vector<ITEM*> items,
-                  const SIZES_SETTINGS* sizes, int aLayer )
+void LOGGER::LogM( LOGGER::EVENT_TYPE evt, const VECTOR2I& pos, std::vector<ITEM*> items, const SIZES_SETTINGS* sizes,
+                   int aLayer )
 {
     LOGGER::EVENT_ENTRY ent;
 
@@ -96,8 +93,8 @@ void LOGGER::LogM( LOGGER::EVENT_TYPE evt, const VECTOR2I& pos, std::vector<ITEM
 }
 
 
-void LOGGER::Log( LOGGER::EVENT_TYPE evt, const VECTOR2I& pos, const ITEM* item,
-                  const SIZES_SETTINGS* sizes, int aLayer )
+void LOGGER::Log( LOGGER::EVENT_TYPE evt, const VECTOR2I& pos, const ITEM* item, const SIZES_SETTINGS* sizes,
+                  int aLayer )
 {
     std::vector<ITEM*> items;
     items.push_back( const_cast<ITEM*>( item ) );
@@ -108,9 +105,9 @@ wxString LOGGER::FormatLogFileAsJSON( const LOG_DATA& aLogData )
 {
     nlohmann::json json;
 
-    
+
     json["mode"] = aLogData.m_Mode;
-    
+
     if( aLogData.m_TestCaseType.has_value() )
     {
         json["test_case_type"] = static_cast<int>( aLogData.m_TestCaseType.value() );
@@ -123,7 +120,7 @@ wxString LOGGER::FormatLogFileAsJSON( const LOG_DATA& aLogData )
 
     nlohmann::json events = nlohmann::json::array();
     for( const EVENT_ENTRY& evt : aLogData.m_Events )
-        events.push_back ( LOGGER::FormatEventAsJSON( evt ) );   
+        events.push_back( LOGGER::FormatEventAsJSON( evt ) );
     json["events"] = events;
 
     nlohmann::json removed = nlohmann::json::array();
@@ -160,7 +157,7 @@ nlohmann::json LOGGER::FormatEventAsJSON( const LOGGER::EVENT_ENTRY& aEvent )
     // this is the only relevant setting for the runtime behaviour of the router
     // we store it straight in the event instead of saving the entire kicad settings
     ret["useConnectedTrackWidth"] = aEvent.useConnectedTrackWidth;
-    
+
     nlohmann::json uuids = nlohmann::json::array();
 
     for( int i = 0; i < (int) aEvent.uuids.size(); i++ )
@@ -168,59 +165,56 @@ nlohmann::json LOGGER::FormatEventAsJSON( const LOGGER::EVENT_ENTRY& aEvent )
 
     ret["uuids"] = uuids;
     ret["sizes"] = LOGGER::formatSizesAsJSON( aEvent.sizes );
-    
+
     return ret;
 }
 
 
 nlohmann::json LOGGER::formatRouterItemAsJSON( const PNS::ITEM* aItem )
-    {
+{
     ROUTER*       router = ROUTER::GetInstance();
     ROUTER_IFACE* iface = router ? router->GetInterface() : nullptr;
 
     nlohmann::json ret;
 
-    ret ["kind"] = aItem->KindStr();
+    ret["kind"] = aItem->KindStr();
 
     if( iface )
     {
-        ret ["net"] = iface->GetNetName( aItem->Net() );
+        ret["net"] = iface->GetNetName( aItem->Net() );
     }
 
-    ret ["layers"] = nlohmann::json{ aItem->Layers().Start(), aItem->Layers().End() };
+    ret["layers"] = nlohmann::json{ aItem->Layers().Start(), aItem->Layers().End() };
 
     switch( aItem->Kind() )
     {
-        case ITEM::SEGMENT_T:
-        case ITEM::ARC_T:
-            ret["shape"] = formatShapeAsJSON( aItem->Shape( aItem->Layer() ) );
-            break;
+    case ITEM::SEGMENT_T:
+    case ITEM::ARC_T: ret["shape"] = formatShapeAsJSON( aItem->Shape( aItem->Layer() ) ); break;
 
-        case ITEM::LINE_T:
-        {
-            auto line = static_cast<const LINE*>( aItem );
-            ret["width"] = line->Width();
-            ret["shape"] = formatShapeAsJSON( aItem->Shape( aItem->Layer() ) );
-            if( line->EndsWithVia() )
-                ret["via"] = formatRouterItemAsJSON( &line->Via() );
-            break;
-        }
+    case ITEM::LINE_T:
+    {
+        auto line = static_cast<const LINE*>( aItem );
+        ret["width"] = line->Width();
+        ret["shape"] = formatShapeAsJSON( aItem->Shape( aItem->Layer() ) );
+        if( line->EndsWithVia() )
+            ret["via"] = formatRouterItemAsJSON( &line->Via() );
+        break;
+    }
 
-        case ITEM::VIA_T:
-        {
-            auto via = static_cast<const VIA*>( aItem );
-            ret["shape"] = formatShapeAsJSON( aItem->Shape( aItem->Layers().Start() ) ); // JE: pad stacks
-            ret["drill"] = via->Drill();
-            break;
-        }
-        case ITEM::HOLE_T:
-        {
-            auto hole = static_cast<const HOLE*>( aItem );
-            ret["shape"] = formatShapeAsJSON( hole->Shape( -1 ) );
-            break;
-        }
-        default:
-            break; // currently we don't need to log anything else
+    case ITEM::VIA_T:
+    {
+        auto via = static_cast<const VIA*>( aItem );
+        ret["shape"] = formatShapeAsJSON( aItem->Shape( aItem->Layers().Start() ) ); // JE: pad stacks
+        ret["drill"] = via->Drill();
+        break;
+    }
+    case ITEM::HOLE_T:
+    {
+        auto hole = static_cast<const HOLE*>( aItem );
+        ret["shape"] = formatShapeAsJSON( hole->Shape( -1 ) );
+        break;
+    }
+    default: break; // currently we don't need to log anything else
     }
 
     return ret;
@@ -240,8 +234,7 @@ nlohmann::json LOGGER::formatSizesAsJSON( const SIZES_SETTINGS& aSizes )
             { "viaType", (int) aSizes.ViaType() },
             { "diffPairWidth", aSizes.DiffPairWidth() },
             { "diffPairGap", aSizes.DiffPairGap() },
-            { "diffPairViaGap", aSizes.DiffPairViaGap() }
-            } );
+            { "diffPairViaGap", aSizes.DiffPairViaGap() } } );
 }
 
 
@@ -249,48 +242,43 @@ nlohmann::json LOGGER::formatShapeAsJSON( const SHAPE* aShape )
 {
     switch( aShape->Type() )
     {
-        case SH_SEGMENT:
-        {
-            auto seg = static_cast<const SHAPE_SEGMENT*>( aShape );
-            return nlohmann::json( {
-                { "type", "segment" },
-                { "width", seg->GetWidth() },
-                { "start", seg->GetStart() },
-                { "end", seg->GetEnd() }
-            } );
-        }
-        case SH_ARC:
-        {
-            auto arc = static_cast<const SHAPE_ARC*>( aShape );
-            return nlohmann::json( {
-                { "type", "arc" },
-                { "width", arc->GetWidth() },
-                { "start", arc->GetStart() },
-                { "end", arc->GetEnd() },
-                { "mid", arc->GetArcMid() }
-            } );
-        }
-        case SH_CIRCLE:
-        {
-            auto circle = static_cast<const SHAPE_CIRCLE*>( aShape );
-            return nlohmann::json( {
+    case SH_SEGMENT:
+    {
+        auto seg = static_cast<const SHAPE_SEGMENT*>( aShape );
+        return nlohmann::json( { { "type", "segment" },
+                                 { "width", seg->GetWidth() },
+                                 { "start", seg->GetStart() },
+                                 { "end", seg->GetEnd() } } );
+    }
+    case SH_ARC:
+    {
+        auto arc = static_cast<const SHAPE_ARC*>( aShape );
+        return nlohmann::json( { { "type", "arc" },
+                                 { "width", arc->GetWidth() },
+                                 { "start", arc->GetStart() },
+                                 { "end", arc->GetEnd() },
+                                 { "mid", arc->GetArcMid() } } );
+    }
+    case SH_CIRCLE:
+    {
+        auto circle = static_cast<const SHAPE_CIRCLE*>( aShape );
+        return nlohmann::json( {
                 { "type", "circle" },
                 { "radius", circle->GetRadius() },
                 { "center", circle->GetCenter() },
-            } );
-        }
-        case SH_LINE_CHAIN:
-        {
-            auto schain = static_cast<const SHAPE_LINE_CHAIN*>( aShape );
-            auto points = nlohmann::json::array();
-            for( int i = 0; i < schain->PointCount(); i++ )
-                points.push_back( schain->CPoint( i ) );
+        } );
+    }
+    case SH_LINE_CHAIN:
+    {
+        auto schain = static_cast<const SHAPE_LINE_CHAIN*>( aShape );
+        auto points = nlohmann::json::array();
+        for( int i = 0; i < schain->PointCount(); i++ )
+            points.push_back( schain->CPoint( i ) );
 
-            return nlohmann::json( { { "type", "line_chain" }, { "points", points } } );
-        }
+        return nlohmann::json( { { "type", "line_chain" }, { "points", points } } );
+    }
 
-        default:
-            break;
+    default: break;
     }
 
     return nlohmann::json();
@@ -313,7 +301,7 @@ LOGGER::EVENT_ENTRY LOGGER::ParseEvent( const wxString& aLine )
     evt.layer = wxAtoi( tokens.GetNextToken() );
     n_uuids = wxAtoi( tokens.GetNextToken() );
 
-    for( int i = 0; i < n_uuids; i++)
+    for( int i = 0; i < n_uuids; i++ )
         evt.uuids.push_back( KIID( tokens.GetNextToken() ) );
 
     return evt;
@@ -324,17 +312,17 @@ LOGGER::EVENT_ENTRY LOGGER::ParseEventFromJSON( const nlohmann::json& aJSON )
 {
     EVENT_ENTRY evt;
 
-    auto useConnProp = aJSON.at("useConnectedTrackWidth");
+    auto useConnProp = aJSON.at( "useConnectedTrackWidth" );
 
     if( !useConnProp.empty() )
         evt.useConnectedTrackWidth = useConnProp.get<bool>();
 
-    evt.sizes = parseSizesFromJSON( aJSON.at("sizes") );
-    evt.p = aJSON.at("position").get<VECTOR2I>();
-    evt.type = static_cast<EVENT_TYPE>( aJSON.at("type").get<int>() );
-    evt.layer = aJSON.at("layer").get<int>();
-    
-    for( auto &uuid : aJSON.at("uuids") )
+    evt.sizes = parseSizesFromJSON( aJSON.at( "sizes" ) );
+    evt.p = aJSON.at( "position" ).get<VECTOR2I>();
+    evt.type = static_cast<EVENT_TYPE>( aJSON.at( "type" ).get<int>() );
+    evt.layer = aJSON.at( "layer" ).get<int>();
+
+    for( auto& uuid : aJSON.at( "uuids" ) )
         evt.uuids.push_back( uuid.get<KIID>() );
 
     return evt;
@@ -343,22 +331,23 @@ LOGGER::EVENT_ENTRY LOGGER::ParseEventFromJSON( const nlohmann::json& aJSON )
 
 SIZES_SETTINGS LOGGER::parseSizesFromJSON( const nlohmann::json& aJSON )
 {
-    SIZES_SETTINGS sizes; 
+    SIZES_SETTINGS sizes;
 
-    try {
-        sizes.SetTrackWidth( aJSON.at("trackWidth").get<int>() );
-        sizes.SetViaDiameter( aJSON.at("viaDiameter").get<int>() );
-        sizes.SetViaDrill( aJSON.at("viaDrill").get<int>() );
-        sizes.SetTrackWidthIsExplicit( aJSON.at("trackWidthIsExplicit").get<bool>() );
-        sizes.SetDiffPairViaGap( aJSON.at("diffPairViaGap").get<int>() );
-        sizes.SetDiffPairGap( aJSON.at("diffPairGap").get<int>() );
-        sizes.SetDiffPairWidth( aJSON.at("diffPairWidth").get<int>() );
-        sizes.SetViaType( static_cast<VIATYPE>( aJSON.at("viaType").get<int>() ) );
-        sizes.AddLayerPair( aJSON.at("layerTop").get<int>(), aJSON.at("layerBottom").get<int>() );
+    try
+    {
+        sizes.SetTrackWidth( aJSON.at( "trackWidth" ).get<int>() );
+        sizes.SetViaDiameter( aJSON.at( "viaDiameter" ).get<int>() );
+        sizes.SetViaDrill( aJSON.at( "viaDrill" ).get<int>() );
+        sizes.SetTrackWidthIsExplicit( aJSON.at( "trackWidthIsExplicit" ).get<bool>() );
+        sizes.SetDiffPairViaGap( aJSON.at( "diffPairViaGap" ).get<int>() );
+        sizes.SetDiffPairGap( aJSON.at( "diffPairGap" ).get<int>() );
+        sizes.SetDiffPairWidth( aJSON.at( "diffPairWidth" ).get<int>() );
+        sizes.SetViaType( static_cast<VIATYPE>( aJSON.at( "viaType" ).get<int>() ) );
+        sizes.AddLayerPair( aJSON.at( "layerTop" ).get<int>(), aJSON.at( "layerBottom" ).get<int>() );
 
         sizes.SetDiffPairViaGapSameAsTraceGap( sizes.DiffPairViaGap() == sizes.DiffPairGap() );
     }
-    catch ( nlohmann::json::exception& )
+    catch( nlohmann::json::exception& )
     {
         // be lenient when something is wrong with these settings, they're not critical
     }
@@ -367,5 +356,4 @@ SIZES_SETTINGS LOGGER::parseSizesFromJSON( const nlohmann::json& aJSON )
 }
 
 
-}
-
+} // namespace PNS

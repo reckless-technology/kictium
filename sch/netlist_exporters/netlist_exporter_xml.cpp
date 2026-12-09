@@ -24,7 +24,7 @@
 #include <algorithm>
 #include <build_version.h>
 #include <gal/color4d.h>
-#include <common.h>     // for ExpandTextVars
+#include <common.h> // for ExpandTextVars
 #include <sch_base_frame.h>
 #include <sch_group.h>
 #include <sch_sheet.h>
@@ -33,7 +33,7 @@
 #include <pgm_base.h>
 #include <core/kicad_algo.h>
 #include <wx/wfstream.h>
-#include <xnode.h>      // also nests: <wx/xml/xml.h>
+#include <xnode.h> // also nests: <wx/xml/xml.h>
 #include <json_common.h>
 #include <project_sch.h>
 #include <project/project_file.h>
@@ -70,7 +70,7 @@ bool NETLIST_EXPORTER_XML::writeNetlist( const wxString& aOutFileName, unsigned 
 
 XNODE* NETLIST_EXPORTER_XML::makeRoot( unsigned aCtl )
 {
-    XNODE*      xroot = node( wxT( "export" ) );
+    XNODE* xroot = node( wxT( "export" ) );
 
     xroot->AddAttribute( wxT( "version" ), wxT( "E" ) );
 
@@ -125,11 +125,11 @@ XNODE* NETLIST_EXPORTER_XML::makeRoot( unsigned aCtl )
 void NETLIST_EXPORTER_XML::addSymbolFields( XNODE* aNode, SCH_SYMBOL* aSymbol, const SCH_SHEET_PATH& aSheet,
                                             const SCH_SHEET_LIST& aSheetList )
 {
-    wxString                     value;
-    wxString                     footprint;
-    wxString                     datasheet;
-    wxString                     description;
-    wxString                     candidate;
+    wxString                                  value;
+    wxString                                  footprint;
+    wxString                                  datasheet;
+    wxString                                  description;
+    wxString                                  candidate;
     nlohmann::ordered_map<wxString, wxString> fields;
 
     if( aSymbol->GetUnitCount() > 1 )
@@ -146,19 +146,18 @@ void NETLIST_EXPORTER_XML::addSymbolFields( XNODE* aNode, SCH_SYMBOL* aSymbol, c
         // ranked by unit then UUID so the pick does not depend on visiting order
         using SOURCE = std::pair<int, KIID>;
 
-        std::optional<SOURCE>      valueSrc;
-        std::optional<SOURCE>      footprintSrc;
-        std::optional<SOURCE>      datasheetSrc;
-        std::optional<SOURCE>      descriptionSrc;
+        std::optional<SOURCE> valueSrc;
+        std::optional<SOURCE> footprintSrc;
+        std::optional<SOURCE> datasheetSrc;
+        std::optional<SOURCE> descriptionSrc;
 
         // a blank field ranks after any text so it never hides a higher unit's value
         std::map<wxString, std::pair<bool, SOURCE>> fieldSrcs;
 
-        auto earlier =
-                []( const SOURCE& aNew, const std::optional<SOURCE>& aOld )
-                {
-                    return !aOld || aNew < *aOld;
-                };
+        auto earlier = []( const SOURCE& aNew, const std::optional<SOURCE>& aOld )
+        {
+            return !aOld || aNew < *aOld;
+        };
 
         for( const SCH_SHEET_PATH& sheet : aSheetList )
         {
@@ -194,8 +193,8 @@ void NETLIST_EXPORTER_XML::addSymbolFields( XNODE* aNode, SCH_SYMBOL* aSymbol, c
                 }
 
                 // Datasheet
-                candidate = symbol2->GetField( FIELD_T::DATASHEET )->GetShownText( &sheet, m_resolveTextVars,
-                                                                                   m_exportVariant );
+                candidate = symbol2->GetField( FIELD_T::DATASHEET )
+                                    ->GetShownText( &sheet, m_resolveTextVars, m_exportVariant );
 
                 if( !candidate.IsEmpty() && earlier( src, datasheetSrc ) )
                 {
@@ -204,8 +203,8 @@ void NETLIST_EXPORTER_XML::addSymbolFields( XNODE* aNode, SCH_SYMBOL* aSymbol, c
                 }
 
                 // Description
-                candidate = symbol2->GetField( FIELD_T::DESCRIPTION )->GetShownText( &sheet, m_resolveTextVars,
-                                                                                     m_exportVariant );
+                candidate = symbol2->GetField( FIELD_T::DESCRIPTION )
+                                    ->GetShownText( &sheet, m_resolveTextVars, m_exportVariant );
 
                 if( !candidate.IsEmpty() && earlier( src, descriptionSrc ) )
                 {
@@ -260,7 +259,7 @@ void NETLIST_EXPORTER_XML::addSymbolFields( XNODE* aNode, SCH_SYMBOL* aSymbol, c
     // Do not output field values blank in netlist:
     if( value.size() )
         aNode->AddChild( node( wxT( "value" ), UnescapeString( value ) ) );
-    else    // value field always written in netlist
+    else // value field always written in netlist
         aNode->AddChild( node( wxT( "value" ), wxT( "~" ) ) );
 
     if( footprint.size() )
@@ -275,7 +274,7 @@ void NETLIST_EXPORTER_XML::addSymbolFields( XNODE* aNode, SCH_SYMBOL* aSymbol, c
     XNODE* xfields;
     aNode->AddChild( xfields = node( wxT( "fields" ) ) );
 
-    for( const auto& [ fieldName, fieldValue ] : fields )
+    for( const auto& [fieldName, fieldValue] : fields )
     {
         XNODE* xfield = node( wxT( "field" ), UnescapeString( fieldValue ) );
         xfield->AddAttribute( wxT( "name" ), UnescapeString( fieldName ) );
@@ -298,18 +297,19 @@ XNODE* NETLIST_EXPORTER_XML::makeSymbols( unsigned aCtl )
 
     // Do not use exportVariant for determininig whether or not to output a symbol.  It
     // will be blank when exporting to PCBNew.
-    const EXPORT_EXCLUSION excluded =
-            [&]( const SCH_SYMBOL* aSymbol, const SCH_SHEET_PATH& aSheet )
-            {
-                if( forBOM && ( aSheet.GetExcludedFromBOM( currentVariant )
-                                || aSymbol->ResolveExcludedFromBOM( &aSheet, currentVariant ) ) )
-                {
-                    return true;
-                }
+    const EXPORT_EXCLUSION excluded = [&]( const SCH_SYMBOL* aSymbol, const SCH_SHEET_PATH& aSheet )
+    {
+        if( forBOM
+            && ( aSheet.GetExcludedFromBOM( currentVariant )
+                 || aSymbol->ResolveExcludedFromBOM( &aSheet, currentVariant ) ) )
+        {
+            return true;
+        }
 
-                return forBoard && ( aSheet.GetExcludedFromBoard( currentVariant )
-                                     || aSymbol->ResolveExcludedFromBoard( &aSheet, currentVariant ) );
-            };
+        return forBoard
+               && ( aSheet.GetExcludedFromBoard( currentVariant )
+                    || aSymbol->ResolveExcludedFromBoard( &aSheet, currentVariant ) );
+    };
 
     SCH_SHEET_PATH currentSheet = m_schematic->CurrentSheet();
     SCH_SHEET_LIST sheetList = m_exportSheets;
@@ -323,14 +323,12 @@ XNODE* NETLIST_EXPORTER_XML::makeSymbols( unsigned aCtl )
         // resolution of text variables in sheet fields.
         m_schematic->SetCurrentSheet( sheet );
 
-        auto cmp =
-                [&sheet]( SCH_SYMBOL* a, SCH_SYMBOL* b )
-                {
-                    return ( StrNumCmp( a->GetRef( &sheet, false ),
-                                        b->GetRef( &sheet, false ), CMP_T::IGNORE_CASE ) < 0 );
-                };
+        auto cmp = [&sheet]( SCH_SYMBOL* a, SCH_SYMBOL* b )
+        {
+            return ( StrNumCmp( a->GetRef( &sheet, false ), b->GetRef( &sheet, false ), CMP_T::IGNORE_CASE ) < 0 );
+        };
 
-        std::set<SCH_SYMBOL*, decltype( cmp )> ordered_symbols( cmp );
+        std::set<SCH_SYMBOL*, decltype( cmp )>      ordered_symbols( cmp );
         std::multiset<SCH_SYMBOL*, decltype( cmp )> extra_units( cmp );
 
         for( SCH_ITEM* item : sheet.LastScreen()->Items().OfType( SCH_SYMBOL_T ) )
@@ -369,13 +367,13 @@ XNODE* NETLIST_EXPORTER_XML::makeSymbols( unsigned aCtl )
             // not always look best, but it will allow faster execution under XSL processing
             // systems which do sequential searching within an element.
 
-            XNODE* xcomp;  // current symbol being constructed
+            XNODE* xcomp; // current symbol being constructed
             xcomps->AddChild( xcomp = node( wxT( "comp" ) ) );
 
             xcomp->AddAttribute( wxT( "ref" ), symbol->GetRef( &sheet ) );
             addSymbolFields( xcomp, symbol, sheet, sheetList );
 
-            XNODE*  xlibsource;
+            XNODE* xlibsource;
             xcomp->AddChild( xlibsource = node( wxT( "libsource" ) ) );
 
             // "logical" library name, which is in anticipation of a better search algorithm
@@ -414,8 +412,8 @@ XNODE* NETLIST_EXPORTER_XML::makeSymbols( unsigned aCtl )
                 xcomp->AddChild( xproperty = node( wxT( "property" ) ) );
                 xproperty->AddAttribute( wxT( "name" ), field.GetUntranslatedName() );
 
-                xproperty->AddAttribute( wxT( "value" ), field.GetShownText( &sheet, m_resolveTextVars,
-                                                                             m_exportVariant ) );
+                xproperty->AddAttribute( wxT( "value" ),
+                                         field.GetShownText( &sheet, m_resolveTextVars, m_exportVariant ) );
             }
 
             for( const SCH_FIELD& sheetField : sheet.Last()->GetFields() )
@@ -423,15 +421,15 @@ XNODE* NETLIST_EXPORTER_XML::makeSymbols( unsigned aCtl )
                 xcomp->AddChild( xproperty = node( wxT( "property" ) ) );
                 xproperty->AddAttribute( wxT( "name" ), sheetField.GetUntranslatedName() );
 
-                xproperty->AddAttribute( wxT( "value" ), sheetField.GetShownText( &sheet, m_resolveTextVars,
-                                                                                  m_exportVariant ) );
+                xproperty->AddAttribute( wxT( "value" ),
+                                         sheetField.GetShownText( &sheet, m_resolveTextVars, m_exportVariant ) );
             }
 
             const bool baseExcludedFromBOM = symbol->ResolveExcludedFromBOM( &sheet ) || sheet.GetExcludedFromBOM();
             const bool baseExcludedFromSim = symbol->ResolveExcludedFromSim( &sheet ) || sheet.GetExcludedFromSim();
 
             if( symbol->ResolveExcludedFromBOM( &sheet, m_exportVariant )
-                    || sheet.GetExcludedFromBOM( m_exportVariant ) )
+                || sheet.GetExcludedFromBOM( m_exportVariant ) )
             {
                 xcomp->AddChild( xproperty = node( wxT( "property" ) ) );
                 xproperty->AddAttribute( wxT( "name" ), wxT( "exclude_from_bom" ) );
@@ -480,31 +478,30 @@ XNODE* NETLIST_EXPORTER_XML::makeSymbols( unsigned aCtl )
                 {
                     XNODE* xvariant = nullptr;
 
-                    auto addToVariant =
-                            [this, &xvariant, &variantName]( XNODE* child ) -> void
-                            {
-                                if( !child )
-                                    return;
+                    auto addToVariant = [this, &xvariant, &variantName]( XNODE* child ) -> void
+                    {
+                        if( !child )
+                            return;
 
-                                if( !xvariant )
-                                {
-                                    xvariant = node( wxT( "variant" ) );
-                                    xvariant->AddAttribute( wxT( "name" ), variantName );
-                                }
-                                xvariant->AddChild( child );
-                            };
+                        if( !xvariant )
+                        {
+                            xvariant = node( wxT( "variant" ) );
+                            xvariant->AddAttribute( wxT( "name" ), variantName );
+                        }
+                        xvariant->AddChild( child );
+                    };
 
-                    auto addBinaryProp =
-                            [this, &addToVariant]( wxString const& name, bool base, bool effective ) -> void
-                            {
-                                if( base == effective )
-                                    return;
+                    auto addBinaryProp = [this, &addToVariant]( wxString const& name, bool base,
+                                                                bool effective ) -> void
+                    {
+                        if( base == effective )
+                            return;
 
-                                XNODE* xvarprop = node( wxT( "property" ) );
-                                xvarprop->AddAttribute( wxT( "name" ), name );
-                                xvarprop->AddAttribute( wxT( "value" ), effective ? wxT( "1" ) : wxT( "0" ) );
-                                addToVariant( xvarprop );
-                            };
+                        XNODE* xvarprop = node( wxT( "property" ) );
+                        xvarprop->AddAttribute( wxT( "name" ), name );
+                        xvarprop->AddAttribute( wxT( "value" ), effective ? wxT( "1" ) : wxT( "0" ) );
+                        addToVariant( xvarprop );
+                    };
 
                     bool effectiveDnp = symbol->ResolveDNP( &sheet, variantName ) || sheet.GetDNP( variantName );
                     addBinaryProp( wxT( "dnp" ), baseDnp, effectiveDnp );
@@ -586,7 +583,8 @@ XNODE* NETLIST_EXPORTER_XML::makeSymbols( unsigned aCtl )
                                     resolvedValue = symbol->ResolveText( variantValue, &sheet );
 
                                 XNODE* xfield = node( wxT( "field" ), UnescapeString( resolvedValue ) );
-                                xfield->AddAttribute( wxT( "name" ), UnescapeString( baseField.GetUntranslatedName() ) );
+                                xfield->AddAttribute( wxT( "name" ),
+                                                      UnescapeString( baseField.GetUntranslatedName() ) );
                                 xfields->AddChild( xfield );
                             }
 
@@ -601,8 +599,7 @@ XNODE* NETLIST_EXPORTER_XML::makeSymbols( unsigned aCtl )
                                 {
                                     const wxString& fieldName = altField->GetName();
 
-                                    if( symbol->GetField( fieldName )
-                                        || variant->m_Fields.contains( fieldName )
+                                    if( symbol->GetField( fieldName ) || variant->m_Fields.contains( fieldName )
                                         || altField->GetText().IsEmpty() )
                                     {
                                         continue;
@@ -711,7 +708,7 @@ XNODE* NETLIST_EXPORTER_XML::makeSymbols( unsigned aCtl )
 
                 // Add a space between UUIDs, if not in KICAD mode (i.e.
                 // using wxXmlDocument::Save()).  KICAD MODE has its own XNODE::Format function.
-                if( !( aCtl & GNL_OPT_KICAD ) )     // i.e. for .xml format
+                if( !( aCtl & GNL_OPT_KICAD ) ) // i.e. for .xml format
                     uuid += ' ';
 
                 xunits->AddChild( new XNODE( wxXML_TEXT_NODE, wxEmptyString, uuid ) );
@@ -741,17 +738,16 @@ XNODE* NETLIST_EXPORTER_XML::makeSymbols( unsigned aCtl )
                 const std::vector<LIB_SYMBOL::UNIT_PIN_INFO>& defaultUnitInfo = libSym->GetUnitPinInfo();
                 std::map<int, SCH_SYMBOL*>                    symbolByUnit;
 
-                auto addUnitSymbol =
-                        [&]( SCH_SYMBOL* aUnitSymbol )
-                        {
-                            if( !aUnitSymbol )
-                                return;
+                auto addUnitSymbol = [&]( SCH_SYMBOL* aUnitSymbol )
+                {
+                    if( !aUnitSymbol )
+                        return;
 
-                            int unit = aUnitSymbol->GetUnitSelection( &sheet );
+                    int unit = aUnitSymbol->GetUnitSelection( &sheet );
 
-                            if( unit > 0 )
-                                symbolByUnit.try_emplace( unit, aUnitSymbol );
-                        };
+                    if( unit > 0 )
+                        symbolByUnit.try_emplace( unit, aUnitSymbol );
+                };
 
                 addUnitSymbol( symbol );
 
@@ -815,8 +811,8 @@ XNODE* NETLIST_EXPORTER_XML::makeGroups()
     // Do not clear m_libParts here: it is populated in makeSymbols() and used later by
     // makeLibParts() to emit the libparts section for CvPcb and other consumers.
 
-    SCH_SHEET_PATH currentSheet = m_schematic->CurrentSheet();
-    SCH_SHEET_LIST sheetList = m_exportSheets;
+    SCH_SHEET_PATH             currentSheet = m_schematic->CurrentSheet();
+    SCH_SHEET_LIST             sheetList = m_exportSheets;
     std::map<SCH_SCREEN*, int> screenVisits;
 
     for( const SCH_SHEET_PATH& sheet : sheetList )
@@ -838,7 +834,7 @@ XNODE* NETLIST_EXPORTER_XML::makeGroups()
             if( screenVisits[sheet.LastScreen()] > 1 )
                 groupName = wxString::Format( wxT( "%s (%s)" ), groupName, sheet.PathHumanReadable() );
 
-            XNODE* xgroup;  // current symbol being constructed
+            XNODE* xgroup; // current symbol being constructed
             xcomps->AddChild( xgroup = node( wxT( "group" ) ) );
 
             xgroup->AddAttribute( wxT( "name" ), groupName );
@@ -914,8 +910,9 @@ XNODE* NETLIST_EXPORTER_XML::makeVariants()
 }
 
 
-std::vector<wxString> NETLIST_EXPORTER_XML::getComponentClassNamesForAllSymbolUnits(
-        SCH_SYMBOL* aSymbol, const SCH_SHEET_PATH& aSymbolSheet, const SCH_SHEET_LIST& aSheetList )
+std::vector<wxString> NETLIST_EXPORTER_XML::getComponentClassNamesForAllSymbolUnits( SCH_SYMBOL*           aSymbol,
+                                                                                     const SCH_SHEET_PATH& aSymbolSheet,
+                                                                                     const SCH_SHEET_LIST& aSheetList )
 {
     std::vector<SCH_SHEET_PATH> symbolSheets;
     symbolSheets.push_back( aSymbolSheet );
@@ -944,8 +941,8 @@ std::vector<wxString> NETLIST_EXPORTER_XML::getComponentClassNamesForAllSymbolUn
 
                 symbolSheets.push_back( sheet );
 
-                std::unordered_set<wxString> otherClassNames = symbol2->GetComponentClassNames( &sheet,
-                                                                                                m_exportVariant );
+                std::unordered_set<wxString> otherClassNames =
+                        symbol2->GetComponentClassNames( &sheet, m_exportVariant );
                 compClassNames.insert( otherClassNames.begin(), otherClassNames.end() );
             }
         }
@@ -1002,7 +999,7 @@ XNODE* NETLIST_EXPORTER_XML::makeDesignHeader()
     /*
      *  Export the sheets information
      */
-    unsigned sheetIndex = 1;     // Human readable index
+    unsigned sheetIndex = 1; // Human readable index
 
     for( const SCH_SHEET_PATH& sheet : m_exportSheets )
     {
@@ -1073,7 +1070,7 @@ XNODE* NETLIST_EXPORTER_XML::makeDesignHeader()
 
 XNODE* NETLIST_EXPORTER_XML::makeLibraries()
 {
-    XNODE*            xlibs = node( wxT( "libraries" ) );     // auto_ptr
+    XNODE*           xlibs = node( wxT( "libraries" ) ); // auto_ptr
     LIBRARY_MANAGER& manager = Pgm().GetLibraryManager();
 
     for( const wxString& libNickname : m_libraries )
@@ -1086,7 +1083,7 @@ XNODE* NETLIST_EXPORTER_XML::makeLibraries()
         {
             xlibs->AddChild( xlibrary = node( wxT( "library" ) ) );
             xlibrary->AddAttribute( wxT( "logical" ), libNickname );
-            xlibrary->AddChild( node( wxT( "uri" ), *uri  ) );
+            xlibrary->AddChild( node( wxT( "uri" ), *uri ) );
         }
     }
 
@@ -1096,35 +1093,36 @@ XNODE* NETLIST_EXPORTER_XML::makeLibraries()
 
 XNODE* NETLIST_EXPORTER_XML::makeLibParts()
 {
-    XNODE*                  xlibparts = node( wxT( "libparts" ) );   // auto_ptr
+    XNODE*                  xlibparts = node( wxT( "libparts" ) ); // auto_ptr
     std::vector<SCH_FIELD*> fieldList;
 
     m_libraries.clear();
 
     for( LIB_SYMBOL* lcomp : m_libParts )
     {
-        wxString libNickname = lcomp->GetLibId().GetLibNickname();;
+        wxString libNickname = lcomp->GetLibId().GetLibNickname();
+        ;
 
         // The library nickname will be empty if the cache library is used.
         if( !libNickname.IsEmpty() )
-            m_libraries.insert( libNickname );  // inserts symbol's library if unique
+            m_libraries.insert( libNickname ); // inserts symbol's library if unique
 
         XNODE* xlibpart;
         xlibparts->AddChild( xlibpart = node( wxT( "libpart" ) ) );
         xlibpart->AddAttribute( wxT( "lib" ), libNickname );
-        xlibpart->AddAttribute( wxT( "part" ), lcomp->GetName()  );
+        xlibpart->AddAttribute( wxT( "part" ), lcomp->GetName() );
 
         //----- show the important properties -------------------------
         if( !lcomp->GetDescription().IsEmpty() )
             xlibpart->AddChild( node( wxT( "description" ), lcomp->GetDescription() ) );
 
         if( !lcomp->GetDatasheetField().GetText().IsEmpty() )
-            xlibpart->AddChild( node( wxT( "docs" ),  lcomp->GetDatasheetField().GetText() ) );
+            xlibpart->AddChild( node( wxT( "docs" ), lcomp->GetDatasheetField().GetText() ) );
 
         // Write the footprint list
         if( lcomp->GetFPFilters().GetCount() )
         {
-            XNODE*  xfootprints;
+            XNODE* xfootprints;
             xlibpart->AddChild( xfootprints = node( wxT( "footprints" ) ) );
 
             for( unsigned i = 0; i < lcomp->GetFPFilters().GetCount(); ++i )
@@ -1138,7 +1136,7 @@ XNODE* NETLIST_EXPORTER_XML::makeLibParts()
         fieldList.clear();
         lcomp->GetFields( fieldList );
 
-        XNODE*     xfields;
+        XNODE* xfields;
         xlibpart->AddChild( xfields = node( "fields" ) );
 
         for( const SCH_FIELD* field : fieldList )
@@ -1148,10 +1146,10 @@ XNODE* NETLIST_EXPORTER_XML::makeLibParts()
             xfield->AddAttribute( wxT( "name" ), field->GetUntranslatedName() );
         }
 
-    //----- show the pins here ------------------------------------
-    // NOTE: Expand stacked-pin notation into individual pins so downstream
-    // tools (e.g. CvPcb) see the actual number of footprint pins.
-    std::vector<SCH_PIN*> pinList = lcomp->GetGraphicalPins( 0, 0 );
+        //----- show the pins here ------------------------------------
+        // NOTE: Expand stacked-pin notation into individual pins so downstream
+        // tools (e.g. CvPcb) see the actual number of footprint pins.
+        std::vector<SCH_PIN*> pinList = lcomp->GetGraphicalPins( 0, 0 );
 
         /*
          * We must erase redundant Pins references in pinList
@@ -1163,31 +1161,30 @@ XNODE* NETLIST_EXPORTER_XML::makeLibParts()
          */
         sort( pinList.begin(), pinList.end(), sortPinsByNumber );
 
-        for( int ii = 0; ii < (int)pinList.size()-1; ii++ )
+        for( int ii = 0; ii < (int) pinList.size() - 1; ii++ )
         {
-            if( pinList[ii]->GetNumber() == pinList[ii+1]->GetNumber() )
-            {   // 2 pins have the same number, remove the redundant pin at index i+1
-                pinList.erase(pinList.begin() + ii + 1);
+            if( pinList[ii]->GetNumber() == pinList[ii + 1]->GetNumber() )
+            { // 2 pins have the same number, remove the redundant pin at index i+1
+                pinList.erase( pinList.begin() + ii + 1 );
                 ii--;
             }
         }
 
-        wxLogTrace( "CVPCB_PINCOUNT",
-                wxString::Format( "makeLibParts: lib='%s' part='%s' pinList(size)=%zu",
-                          libNickname, lcomp->GetName(), pinList.size() ) );
+        wxLogTrace( "CVPCB_PINCOUNT", wxString::Format( "makeLibParts: lib='%s' part='%s' pinList(size)=%zu",
+                                                        libNickname, lcomp->GetName(), pinList.size() ) );
 
         if( pinList.size() )
         {
-            XNODE*     pins;
+            XNODE* pins;
 
             xlibpart->AddChild( pins = node( wxT( "pins" ) ) );
 
-            for( unsigned i=0; i<pinList.size();  ++i )
+            for( unsigned i = 0; i < pinList.size(); ++i )
             {
                 SCH_PIN* basePin = pinList[i];
 
-                bool                     stackedValid = false;
-                std::vector<wxString>    expandedNums = basePin->GetStackedPinNumbers( &stackedValid );
+                bool                  stackedValid = false;
+                std::vector<wxString> expandedNums = basePin->GetStackedPinNumbers( &stackedValid );
 
                 // If stacked notation detected and valid, emit one libparts pin per expanded number.
                 if( stackedValid && !expandedNums.empty() )
@@ -1201,8 +1198,8 @@ XNODE* NETLIST_EXPORTER_XML::makeLibParts()
                         pin->AddAttribute( wxT( "type" ), basePin->GetCanonicalElectricalTypeName() );
 
                         wxLogTrace( "CVPCB_PINCOUNT",
-                                    wxString::Format( "makeLibParts: -> pin num='%s' name='%s' (expanded)",
-                                                      num, basePin->GetShownName() ) );
+                                    wxString::Format( "makeLibParts: -> pin num='%s' name='%s' (expanded)", num,
+                                                      basePin->GetShownName() ) );
                     }
                 }
                 else
@@ -1214,8 +1211,7 @@ XNODE* NETLIST_EXPORTER_XML::makeLibParts()
                     pin->AddAttribute( wxT( "type" ), basePin->GetCanonicalElectricalTypeName() );
 
                     wxLogTrace( "CVPCB_PINCOUNT",
-                                wxString::Format( "makeLibParts: -> pin num='%s' name='%s'",
-                                                  basePin->GetShownNumber(),
+                                wxString::Format( "makeLibParts: -> pin num='%s' name='%s'", basePin->GetShownNumber(),
                                                   basePin->GetShownName() ) );
                 }
 
@@ -1246,7 +1242,8 @@ XNODE* NETLIST_EXPORTER_XML::makeListOfNets( unsigned aCtl )
         NET_NODE( SCH_PIN* aPin, const SCH_SHEET_PATH& aSheet ) :
                 m_Pin( aPin ),
                 m_Sheet( aSheet )
-        {}
+        {
+        }
 
         SCH_PIN*       m_Pin;
         SCH_SHEET_PATH m_Sheet;
@@ -1256,8 +1253,7 @@ XNODE* NETLIST_EXPORTER_XML::makeListOfNets( unsigned aCtl )
     {
         NET_RECORD( const wxString& aName ) :
                 m_Name( aName ),
-                m_HasNoConnect( false )
-        {};
+                m_HasNoConnect( false ) {};
 
         wxString              m_Name;
         wxString              m_Class;
@@ -1294,14 +1290,16 @@ XNODE* NETLIST_EXPORTER_XML::makeListOfNets( unsigned aCtl )
             if( !symbol )
                 continue;
 
-            if( forBOM && ( sheet.GetExcludedFromBOM( m_exportVariant )
-                           || symbol->ResolveExcludedFromBOM( &sheet, m_exportVariant ) ) )
+            if( forBOM
+                && ( sheet.GetExcludedFromBOM( m_exportVariant )
+                     || symbol->ResolveExcludedFromBOM( &sheet, m_exportVariant ) ) )
             {
                 continue;
             }
 
-            if( forBoard && ( sheet.GetExcludedFromBoard( m_exportVariant )
-                             || symbol->ResolveExcludedFromBoard( &sheet, m_exportVariant ) ) )
+            if( forBoard
+                && ( sheet.GetExcludedFromBoard( m_exportVariant )
+                     || symbol->ResolveExcludedFromBoard( &sheet, m_exportVariant ) ) )
             {
                 continue;
             }
@@ -1312,7 +1310,7 @@ XNODE* NETLIST_EXPORTER_XML::makeListOfNets( unsigned aCtl )
 
     // Netlist ordering: Net name, then ref des, then pin name
     std::sort( nets.begin(), nets.end(),
-               []( const NET_RECORD* a, const NET_RECORD*b )
+               []( const NET_RECORD* a, const NET_RECORD* b )
                {
                    return StrNumCmp( a->m_Name, b->m_Name ) < 0;
                } );
@@ -1325,28 +1323,28 @@ XNODE* NETLIST_EXPORTER_XML::makeListOfNets( unsigned aCtl )
 
         // Netlist ordering: Net name, then ref des, then pin name
         std::sort( net_record->m_Nodes.begin(), net_record->m_Nodes.end(),
-                []( const NET_NODE& a, const NET_NODE& b )
-                {
-                    wxString refA = a.m_Pin->GetParentSymbol()->GetRef( &a.m_Sheet );
-                    wxString refB = b.m_Pin->GetParentSymbol()->GetRef( &b.m_Sheet );
+                   []( const NET_NODE& a, const NET_NODE& b )
+                   {
+                       wxString refA = a.m_Pin->GetParentSymbol()->GetRef( &a.m_Sheet );
+                       wxString refB = b.m_Pin->GetParentSymbol()->GetRef( &b.m_Sheet );
 
-                    if( refA == refB )
-                        return a.m_Pin->GetShownNumber() < b.m_Pin->GetShownNumber();
+                       if( refA == refB )
+                           return a.m_Pin->GetShownNumber() < b.m_Pin->GetShownNumber();
 
-                    return refA < refB;
-                } );
+                       return refA < refB;
+                   } );
 
         // Some duplicates can exist, for example on multi-unit parts with duplicated pins across
         // units.  If the user connects the pins on each unit, they will appear on separate
         // subgraphs.  Remove those here:
         alg::remove_duplicates( net_record->m_Nodes,
-                []( const NET_NODE& a, const NET_NODE& b )
-                {
-                    wxString refA = a.m_Pin->GetParentSymbol()->GetRef( &a.m_Sheet );
-                    wxString refB = b.m_Pin->GetParentSymbol()->GetRef( &b.m_Sheet );
+                                []( const NET_NODE& a, const NET_NODE& b )
+                                {
+                                    wxString refA = a.m_Pin->GetParentSymbol()->GetRef( &a.m_Sheet );
+                                    wxString refB = b.m_Pin->GetParentSymbol()->GetRef( &b.m_Sheet );
 
-                    return refA == refB && a.m_Pin->GetShownNumber() == b.m_Pin->GetShownNumber();
-                } );
+                                    return refA == refB && a.m_Pin->GetShownNumber() == b.m_Pin->GetShownNumber();
+                                } );
 
         // Determine if all pins in the net are stacked (nets with only one pin are implicitly
         // taken to be stacked)
@@ -1356,12 +1354,12 @@ XNODE* NETLIST_EXPORTER_XML::makeListOfNets( unsigned aCtl )
         {
             SCH_PIN* firstPin = net_record->m_Nodes.begin()->m_Pin;
             allNetPinsStacked = std::all_of( net_record->m_Nodes.begin() + 1, net_record->m_Nodes.end(),
-                    [=]( NET_NODE& node )
-                    {
-                        return firstPin->GetParent() == node.m_Pin->GetParent()
-                               && firstPin->GetPosition() == node.m_Pin->GetPosition()
-                               && firstPin->GetName() == node.m_Pin->GetName();
-                    } );
+                                             [=]( NET_NODE& node )
+                                             {
+                                                 return firstPin->GetParent() == node.m_Pin->GetParent()
+                                                        && firstPin->GetPosition() == node.m_Pin->GetPosition()
+                                                        && firstPin->GetName() == node.m_Pin->GetName();
+                                             } );
         }
 
         for( const NET_NODE& netNode : net_record->m_Nodes )
@@ -1409,8 +1407,7 @@ XNODE* NETLIST_EXPORTER_XML::makeListOfNets( unsigned aCtl )
 
                 wxString typeAttr = pinType;
 
-                if( net_record->m_HasNoConnect
-                    && ( net_record->m_Nodes.size() == 1 || allNetPinsStacked ) )
+                if( net_record->m_HasNoConnect && ( net_record->m_Nodes.size() == 1 || allNetPinsStacked ) )
                 {
                     typeAttr += wxT( "+no_connect" );
                 }
@@ -1452,7 +1449,7 @@ XNODE* NETLIST_EXPORTER_XML::makeNetChains()
         // without having to also parse the .kicad_pro file.
         if( m_schematic )
         {
-            PROJECT_FILE& pf = m_schematic->Project().GetProjectFile();
+            PROJECT_FILE&                        pf = m_schematic->Project().GetProjectFile();
             const std::shared_ptr<NET_SETTINGS>& ns = pf.NetSettings();
 
             if( ns )
@@ -1468,11 +1465,11 @@ XNODE* NETLIST_EXPORTER_XML::makeNetChains()
         {
             const COLOR4D& c = chain->GetColor();
             xchain->AddAttribute( wxT( "color" ),
-                                   wxString::Format( wxT( "#%02X%02X%02X%02X" ),
-                                                     (int) std::clamp( KiROUND( c.r * 255.0 ), 0, 255 ),
-                                                     (int) std::clamp( KiROUND( c.g * 255.0 ), 0, 255 ),
-                                                     (int) std::clamp( KiROUND( c.b * 255.0 ), 0, 255 ),
-                                                     (int) std::clamp( KiROUND( c.a * 255.0 ), 0, 255 ) ) );
+                                  wxString::Format( wxT( "#%02X%02X%02X%02X" ),
+                                                    (int) std::clamp( KiROUND( c.r * 255.0 ), 0, 255 ),
+                                                    (int) std::clamp( KiROUND( c.g * 255.0 ), 0, 255 ),
+                                                    (int) std::clamp( KiROUND( c.b * 255.0 ), 0, 255 ),
+                                                    (int) std::clamp( KiROUND( c.a * 255.0 ), 0, 255 ) ) );
         }
 
         XNODE* xmembers;
@@ -1518,7 +1515,7 @@ XNODE* NETLIST_EXPORTER_XML::node( const wxString& aName, const wxString& aTextu
 {
     XNODE* n = new XNODE( wxXML_ELEMENT_NODE, aName );
 
-    if( aTextualContent.Len() > 0 )     // excludes wxEmptyString, the parameter's default value
+    if( aTextualContent.Len() > 0 ) // excludes wxEmptyString, the parameter's default value
         n->AddChild( new XNODE( wxXML_TEXT_NODE, wxEmptyString, aTextualContent ) );
 
     return n;
@@ -1538,22 +1535,21 @@ void NETLIST_EXPORTER_XML::getSheetComponentClasses()
 
     SCH_SHEET_LIST sheetList = m_exportSheets;
 
-    auto getComponentClassFields =
-            [&]( const std::vector<SCH_FIELD>& fields, const SCH_SHEET_PATH* sheetPath )
+    auto getComponentClassFields = [&]( const std::vector<SCH_FIELD>& fields, const SCH_SHEET_PATH* sheetPath )
+    {
+        std::unordered_set<wxString> componentClasses;
+
+        for( const SCH_FIELD& field : fields )
+        {
+            if( field.GetUntranslatedName() == wxT( "Component Class" ) )
             {
-                std::unordered_set<wxString> componentClasses;
+                if( field.GetShownText( sheetPath, m_resolveTextVars ) != wxEmptyString )
+                    componentClasses.insert( field.GetShownText( sheetPath, m_resolveTextVars ) );
+            }
+        }
 
-                for( const SCH_FIELD& field : fields )
-                {
-                    if( field.GetUntranslatedName() == wxT( "Component Class" ) )
-                    {
-                        if( field.GetShownText( sheetPath, m_resolveTextVars ) != wxEmptyString )
-                            componentClasses.insert( field.GetShownText( sheetPath, m_resolveTextVars ) );
-                    }
-                }
-
-                return componentClasses;
-            };
+        return componentClasses;
+    };
 
     for( const SCH_SHEET_PATH& sheet : sheetList )
     {
@@ -1567,8 +1563,8 @@ void NETLIST_EXPORTER_XML::getSheetComponentClasses()
             {
                 for( const SCH_DIRECTIVE_LABEL* label : ruleArea->GetDirectives() )
                 {
-                    std::unordered_set<wxString> ruleAreaComponentClasses = getComponentClassFields( label->GetFields(),
-                                                                                                     &sheet );
+                    std::unordered_set<wxString> ruleAreaComponentClasses =
+                            getComponentClassFields( label->GetFields(), &sheet );
                     sheetComponentClasses.insert( ruleAreaComponentClasses.begin(), ruleAreaComponentClasses.end() );
                 }
             }

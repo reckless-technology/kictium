@@ -24,8 +24,6 @@
 #include <router/pns_item.h>
 
 
-
-
 PNS_DEBUG_SHAPE::PNS_DEBUG_SHAPE( PNS_DEBUG_SHAPE* aParent )
 {
     m_iter = 0;
@@ -66,7 +64,7 @@ void PNS_DEBUG_SHAPE::AddChild( PNS_DEBUG_SHAPE* ent )
 
 bool PNS_DEBUG_SHAPE::IsSelected() const
 {
-     if( m_selected )
+    if( m_selected )
         return true;
 
     PNS_DEBUG_SHAPE* parent = m_parent;
@@ -81,7 +79,7 @@ bool PNS_DEBUG_SHAPE::IsSelected() const
 
     return false;
 }
-    
+
 
 bool PNS_DEBUG_SHAPE::IsVisible() const
 {
@@ -127,7 +125,7 @@ PNS_DEBUG_STAGE::~PNS_DEBUG_STAGE()
 
 
 PNS_TEST_DEBUG_DECORATOR::PNS_TEST_DEBUG_DECORATOR( REPORTER* aReporter ) :
-    m_reporter( aReporter )
+        m_reporter( aReporter )
 {
     m_iter = 0;
     m_grouping = false;
@@ -187,9 +185,8 @@ void PNS_TEST_DEBUG_DECORATOR::addEntry( PNS_DEBUG_SHAPE* ent )
 }
 
 
-void PNS_TEST_DEBUG_DECORATOR::AddPoint( const VECTOR2I& aP, const KIGFX::COLOR4D& aColor,
-                                         int aSize, const wxString& aName,
-                                         const SRC_LOCATION_INFO& aSrcLoc )
+void PNS_TEST_DEBUG_DECORATOR::AddPoint( const VECTOR2I& aP, const KIGFX::COLOR4D& aColor, int aSize,
+                                         const wxString& aName, const SRC_LOCATION_INFO& aSrcLoc )
 {
     SHAPE_LINE_CHAIN* sh = new SHAPE_LINE_CHAIN;
 
@@ -213,9 +210,8 @@ void PNS_TEST_DEBUG_DECORATOR::AddPoint( const VECTOR2I& aP, const KIGFX::COLOR4
 }
 
 
-void PNS_TEST_DEBUG_DECORATOR::AddItem( const PNS::ITEM* aItem, const KIGFX::COLOR4D& aColor,
-                                        int aOverrideWidth, const wxString& aName,
-                                        const SRC_LOCATION_INFO& aSrcLoc )
+void PNS_TEST_DEBUG_DECORATOR::AddItem( const PNS::ITEM* aItem, const KIGFX::COLOR4D& aColor, int aOverrideWidth,
+                                        const wxString& aName, const SRC_LOCATION_INFO& aSrcLoc )
 {
     // TODO(JE) padstacks
     SHAPE*           sh = aItem->Shape( -1 )->Clone();
@@ -232,9 +228,8 @@ void PNS_TEST_DEBUG_DECORATOR::AddItem( const PNS::ITEM* aItem, const KIGFX::COL
 }
 
 
-void PNS_TEST_DEBUG_DECORATOR::AddShape( const SHAPE* aShape, const KIGFX::COLOR4D& aColor,
-                                         int aOverrideWidth, const wxString& aName,
-                                         const SRC_LOCATION_INFO& aSrcLoc )
+void PNS_TEST_DEBUG_DECORATOR::AddShape( const SHAPE* aShape, const KIGFX::COLOR4D& aColor, int aOverrideWidth,
+                                         const wxString& aName, const SRC_LOCATION_INFO& aSrcLoc )
 {
     SHAPE*           sh = aShape->Clone();
     PNS_DEBUG_SHAPE* ent = new PNS_DEBUG_SHAPE();
@@ -284,24 +279,23 @@ void PNS_TEST_DEBUG_DECORATOR::SetCurrentStageStatus( bool stat )
 BOX2I PNS_TEST_DEBUG_DECORATOR::GetStageExtents( int stage ) const
 {
     PNS_DEBUG_STAGE* st = m_stages[stage];
-    BOX2I  bb;
-    bool   first = true;
+    BOX2I            bb;
+    bool             first = true;
 
-    auto visitor =
-            [&]( PNS_DEBUG_SHAPE* ent ) -> bool
-            {
-                for( SHAPE* sh : ent->m_shapes )
-                {
-                    if( first )
-                        bb = sh->BBox();
-                    else
-                        bb.Merge( sh->BBox() );
+    auto visitor = [&]( PNS_DEBUG_SHAPE* ent ) -> bool
+    {
+        for( SHAPE* sh : ent->m_shapes )
+        {
+            if( first )
+                bb = sh->BBox();
+            else
+                bb.Merge( sh->BBox() );
 
-                    first = false;
-                }
+            first = false;
+        }
 
-                return true;
-            };
+        return true;
+    };
 
     st->m_entries->IterateTree( visitor );
 

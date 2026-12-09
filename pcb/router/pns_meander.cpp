@@ -26,7 +26,8 @@
 #include "pns_router.h"
 #include "pns_debug_decorator.h"
 
-namespace PNS {
+namespace PNS
+{
 
 const long long int MEANDER_SETTINGS::DEFAULT_LENGTH_TOLERANCE( pcbIUScale.mmToIU( 0.1 ) );
 const long long int MEANDER_SETTINGS::LENGTH_UNCONSTRAINED( 1000000 * pcbIUScale.IU_PER_MM );
@@ -279,42 +280,40 @@ void MEANDERED_LINE::MeanderSegment( const SEG& aBase, bool aSide, int aBaseInde
         bool   fail = false;
         double remaining = base_len - ( m_last - aBase.A ).EuclideanNorm();
 
-        auto flipInitialSide =
-                [&]()
+        auto flipInitialSide = [&]()
+        {
+            MEANDER_SETTINGS settings = m_placer->MeanderSettings();
+            settings.m_initialSide = (PNS::MEANDER_SIDE) -settings.m_initialSide;
+            m_placer->UpdateSettings( settings );
+        };
+
+        auto addSingleIfFits = [&]()
+        {
+            fail = true;
+
+            if( m.Fit( MT_SINGLE, aBase, m_last, side ) )
+            {
+                AddMeander( new MEANDER_SHAPE( m ) );
+                fail = false;
+                started = false;
+            }
+
+            if( fail && !singleSided )
+            {
+                if( m.Fit( MT_SINGLE, aBase, m_last, !side ) )
                 {
-                    MEANDER_SETTINGS settings = m_placer->MeanderSettings();
-                    settings.m_initialSide = (PNS::MEANDER_SIDE) -settings.m_initialSide;
-                    m_placer->UpdateSettings( settings );
-                };
+                    if( !started )
+                        flipInitialSide();
 
-        auto addSingleIfFits =
-                [&]()
-                {
-                    fail = true;
+                    AddMeander( new MEANDER_SHAPE( m ) );
+                    fail = false;
+                    started = false;
+                    side = !side;
+                }
+            }
+        };
 
-                    if( m.Fit( MT_SINGLE, aBase, m_last, side ) )
-                    {
-                        AddMeander( new MEANDER_SHAPE( m ) );
-                        fail = false;
-                        started = false;
-                    }
-
-                    if( fail && !singleSided )
-                    {
-                        if( m.Fit( MT_SINGLE, aBase, m_last, !side ) )
-                        {
-                            if( !started )
-                                flipInitialSide();
-
-                            AddMeander( new MEANDER_SHAPE( m ) );
-                            fail = false;
-                            started = false;
-                            side = !side;
-                        }
-                    }
-                };
-
-        if( remaining < Settings( ).m_step )
+        if( remaining < Settings().m_step )
             break;
 
         if( !singleSided && remaining > 3.0 * thr )
@@ -369,7 +368,6 @@ void MEANDERED_LINE::MeanderSegment( const SEG& aBase, bool aSide, int aBaseInde
                 AddMeander( new MEANDER_SHAPE( m ) );
 
             break;
-
         }
         else if( !turning && remaining > thr * 2.0 )
         {
@@ -377,12 +375,12 @@ void MEANDERED_LINE::MeanderSegment( const SEG& aBase, bool aSide, int aBaseInde
         }
         else
         {
-           fail = true;
+            fail = true;
         }
 
-        remaining = base_len - ( m_last - aBase.A ).EuclideanNorm( );
+        remaining = base_len - ( m_last - aBase.A ).EuclideanNorm();
 
-        if( remaining < Settings( ).m_step )
+        if( remaining < Settings().m_step )
             break;
 
         if( fail )
@@ -391,7 +389,7 @@ void MEANDERED_LINE::MeanderSegment( const SEG& aBase, bool aSide, int aBaseInde
             tmp.SetBaselineOffset( m_baselineOffset );
             tmp.SetBaseIndex( aBaseIndex );
 
-            int nextP = tmp.spacing() - 2 * tmp.cornerRadius() + Settings().m_step;
+            int      nextP = tmp.spacing() - 2 * tmp.cornerRadius() + Settings().m_step;
             VECTOR2I pn = m_last + dir.Resize( nextP );
 
             if( aBase.Contains( pn ) && !m_dual )
@@ -449,8 +447,8 @@ int MEANDER_SHAPE::cornerRadius() const
     int maxCr = std::min( maxCr1, maxCr2 );
 
     wxCHECK2_MSG( maxCr >= minCr, return maxCr,
-                  wxString::Format( "cornerRadius %d < %d amp %d spc %d w %d off %d", maxCr, minCr,
-                                    m_amplitude, spacing(), m_width, m_baselineOffset ) );
+                  wxString::Format( "cornerRadius %d < %d amp %d spc %d w %d off %d", maxCr, minCr, m_amplitude,
+                                    spacing(), m_width, m_baselineOffset ) );
 
     int rPercent = Settings().m_cornerRadiusPercentage;
     int optCr = static_cast<int>( static_cast<SEG::ecoord>( spacing() ) * rPercent / 200 );
@@ -459,7 +457,7 @@ int MEANDER_SHAPE::cornerRadius() const
 }
 
 
-int MEANDER_SHAPE::spacing( ) const
+int MEANDER_SHAPE::spacing() const
 {
     if( !m_dual )
     {
@@ -473,12 +471,11 @@ int MEANDER_SHAPE::spacing( ) const
 }
 
 
-SHAPE_LINE_CHAIN MEANDER_SHAPE::makeMiterShape( const VECTOR2D& aP, const VECTOR2D& aDir,
-                                                bool aSide )
+SHAPE_LINE_CHAIN MEANDER_SHAPE::makeMiterShape( const VECTOR2D& aP, const VECTOR2D& aDir, bool aSide )
 {
     SHAPE_LINE_CHAIN lc;
 
-    if( aDir.EuclideanNorm( ) == 0.0f )
+    if( aDir.EuclideanNorm() == 0.0f )
     {
         lc.Append( aP );
         return lc;
@@ -489,7 +486,7 @@ SHAPE_LINE_CHAIN MEANDER_SHAPE::makeMiterShape( const VECTOR2D& aP, const VECTOR
 
     VECTOR2D endPoint = aP + dir_u + dir_v * ( aSide ? -1.0 : 1.0 );
     VECTOR2D p = aP;
-    lc.Append( ( int ) p.x, ( int ) p.y );
+    lc.Append( (int) p.x, (int) p.y );
 
     // fixme: refactor
     switch( m_placer->MeanderSettings().m_cornerStyle )
@@ -516,17 +513,16 @@ SHAPE_LINE_CHAIN MEANDER_SHAPE::makeMiterShape( const VECTOR2D& aP, const VECTOR
         VECTOR2D dir_cv = dir_v.Resize( correction );
 
         p = aP - dir_cu;
-        lc.Append( ( int ) p.x, ( int ) p.y );
-        p = aP + dir_u + (dir_v + dir_cv) * ( aSide ? -1.0 : 1.0 );
-        lc.Append( ( int ) p.x, ( int ) p.y );
+        lc.Append( (int) p.x, (int) p.y );
+        p = aP + dir_u + ( dir_v + dir_cv ) * ( aSide ? -1.0 : 1.0 );
+        lc.Append( (int) p.x, (int) p.y );
 
         p = endPoint;
         lc.Append( (int) p.x, (int) p.y );
         break;
     }
 
-    default:
-        break;
+    default: break;
     }
 
     return lc;
@@ -568,7 +564,7 @@ void MEANDER_SHAPE::miter( int aRadius, bool aSide )
         return;
     }
 
-    VECTOR2D dir = m_currentDir.Resize( (double) aRadius );
+    VECTOR2D         dir = m_currentDir.Resize( (double) aRadius );
     SHAPE_LINE_CHAIN lc = makeMiterShape( m_currentPos, dir, aSide );
 
     m_currentPos = lc.CLastPoint();
@@ -588,9 +584,8 @@ void MEANDER_SHAPE::uShape( int aSides, int aCorner, int aTop )
 }
 
 
-SHAPE_LINE_CHAIN MEANDER_SHAPE::genMeanderShape( const VECTOR2D& aP, const VECTOR2D& aDir,
-                                                 bool aSide, MEANDER_TYPE aType,
-                                                 int aBaselineOffset )
+SHAPE_LINE_CHAIN MEANDER_SHAPE::genMeanderShape( const VECTOR2D& aP, const VECTOR2D& aDir, bool aSide,
+                                                 MEANDER_TYPE aType, int aBaselineOffset )
 {
     int cr = cornerRadius();
     int offset = aBaselineOffset;
@@ -627,9 +622,7 @@ SHAPE_LINE_CHAIN MEANDER_SHAPE::genMeanderShape( const VECTOR2D& aP, const VECTO
 
     switch( aType )
     {
-    case MT_EMPTY:
-        lc.Append( aP + dir_v_b + aDir );
-        break;
+    case MT_EMPTY: lc.Append( aP + dir_v_b + aDir ); break;
 
     case MT_START:
         if( targetBaseLen )
@@ -680,8 +673,7 @@ SHAPE_LINE_CHAIN MEANDER_SHAPE::genMeanderShape( const VECTOR2D& aP, const VECTO
         lc.Append( aP + dir_v_b + aDir.Resize( 2 * spc ) );
         break;
 
-    default:
-        break;
+    default: break;
     }
 
     if( aSide )
@@ -717,7 +709,7 @@ bool MEANDERED_LINE::CheckSelfIntersections( MEANDER_SHAPE* aShape, int aClearan
 
         for( int j = n - 1; j >= 0; j-- )
         {
-            if( aShape->CLine( 0 ).Collide( m->CLine( 0 ) .CSegment( j ), aClearance ) )
+            if( aShape->CLine( 0 ).Collide( m->CLine( 0 ).CSegment( j ), aClearance ) )
                 return false;
         }
     }
@@ -766,7 +758,7 @@ bool MEANDER_SHAPE::Fit( MEANDER_TYPE aType, const SEG& aSeg, const VECTOR2I& aP
             m_type = prim1;
             m_shapes[0] = m1.m_shapes[0];
             m_shapes[1] = m1.m_shapes[1];
-            m_baseSeg =aSeg;
+            m_baseSeg = aSeg;
             m_p0 = aP;
             m_side = aSide;
             m_amplitude = m1.Amplitude();
@@ -828,12 +820,10 @@ bool MEANDER_SHAPE::Fit( MEANDER_TYPE aType, const SEG& aSeg, const VECTOR2I& aP
 
 void MEANDER_SHAPE::Recalculate()
 {
-    m_shapes[0] = genMeanderShape( m_p0, m_baseSeg.B - m_baseSeg.A, m_side, m_type,
-                                   m_dual ? m_baselineOffset : 0 );
+    m_shapes[0] = genMeanderShape( m_p0, m_baseSeg.B - m_baseSeg.A, m_side, m_type, m_dual ? m_baselineOffset : 0 );
 
     if( m_dual )
-        m_shapes[1] = genMeanderShape( m_p0, m_baseSeg.B - m_baseSeg.A, m_side, m_type,
-                                       -m_baselineOffset );
+        m_shapes[1] = genMeanderShape( m_p0, m_baseSeg.B - m_baseSeg.A, m_side, m_type, -m_baselineOffset );
 
     updateBaseSegment();
 }
@@ -943,7 +933,7 @@ void MEANDERED_LINE::Clear()
     for( MEANDER_SHAPE* m : m_meanders )
         delete m;
 
-    m_meanders.clear( );
+    m_meanders.clear();
 }
 
 
@@ -970,11 +960,11 @@ long long int MEANDER_SHAPE::MinTunableLength() const
 }
 
 
-void MEANDER_SHAPE::updateBaseSegment( )
+void MEANDER_SHAPE::updateBaseSegment()
 {
     if( m_dual )
     {
-        VECTOR2I midpA = ( CLine( 0 ).CPoint( 0 )  + CLine( 1 ).CPoint( 0  ) ) / 2;
+        VECTOR2I midpA = ( CLine( 0 ).CPoint( 0 ) + CLine( 1 ).CPoint( 0 ) ) / 2;
         VECTOR2I midpB = ( CLine( 0 ).CLastPoint() + CLine( 1 ).CLastPoint() ) / 2;
 
         m_clippedBaseSeg.A = m_baseSeg.LineProject( midpA );
@@ -987,4 +977,4 @@ void MEANDER_SHAPE::updateBaseSegment( )
     }
 }
 
-}
+} // namespace PNS

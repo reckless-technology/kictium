@@ -95,8 +95,7 @@ BOOST_FIXTURE_TEST_CASE( MigrationDataOnlyExistsAfterRecalculate, BUS_MIGRATION_
     // evaluated in that window can never fire.
     graph->Reset();
 
-    BOOST_CHECK_MESSAGE( graph->GetBusesNeedingMigration().empty(),
-                         "A freshly-Reset() graph has no migration data" );
+    BOOST_CHECK_MESSAGE( graph->GetBusesNeedingMigration().empty(), "A freshly-Reset() graph has no migration data" );
 }
 
 

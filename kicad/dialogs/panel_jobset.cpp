@@ -52,8 +52,7 @@
 #include <common.h>
 
 
-extern KICOMMON_API
-std::map<JOBSET_DESTINATION_T, JOBSET_DESTINATION_T_INFO> JobsetDestinationTypeInfos;
+extern KICOMMON_API std::map<JOBSET_DESTINATION_T, JOBSET_DESTINATION_T_INFO> JobsetDestinationTypeInfos;
 
 
 class DIALOG_JOBSET_RUN_LOG : public DIALOG_JOBSET_RUN_LOG_BASE
@@ -69,8 +68,7 @@ public:
         // Don't show stale output from last run
         OptOut( m_textCtrlOutput );
 
-        m_staticTextOutputName->SetLabel( wxString::Format( _( "Destination: %s" ),
-                                                            aDestination->GetDescription() ) );
+        m_staticTextOutputName->SetLabel( wxString::Format( _( "Destination: %s" ), aDestination->GetDescription() ) );
 
         int jobBmpColId = m_jobList->AppendColumn( wxT( "" ) );
         int jobNoColId = m_jobList->AppendColumn( _( "No." ) );
@@ -105,14 +103,14 @@ public:
             m_jobList->SetItem( itemIndex, jobDescColId, job.GetDescription() );
 
             KIWAY::FACE_T iface = JOB_REGISTRY::GetKifaceType( job.m_type );
-            wxString source = wxEmptyString;
+            wxString      source = wxEmptyString;
 
             if( iface < KIWAY::KIWAY_FACE_COUNT )
             {
                 if( iface == KIWAY::FACE_PCB )
                     source = wxT( "PCB" );
                 else if( iface == KIWAY::FACE_SCH )
-					source = wxT( "SCH" );
+                    source = wxT( "SCH" );
             }
 
             m_jobList->SetItem( itemIndex, jobSourceColId, source );
@@ -166,16 +164,16 @@ private:
     JOBSET*             m_jobsFile;
     JOBSET_DESTINATION* m_destination;
 
-    int                 m_lastWidth;
-    int                 m_marginsWidth;
+    int m_lastWidth;
+    int m_marginsWidth;
 };
 
 
 class PANEL_DESTINATION : public PANEL_DESTINATION_BASE
 {
 public:
-    PANEL_DESTINATION( wxWindow* aParent, PANEL_JOBSET* aPanelParent, KICAD_MANAGER_FRAME* aFrame,
-                       JOBSET* aFile, JOBSET_DESTINATION* aDestination ) :
+    PANEL_DESTINATION( wxWindow* aParent, PANEL_JOBSET* aPanelParent, KICAD_MANAGER_FRAME* aFrame, JOBSET* aFile,
+                       JOBSET_DESTINATION* aDestination ) :
             PANEL_DESTINATION_BASE( aParent ),
             m_jobsFile( aFile ),
             m_destinationId( aDestination->m_id ),
@@ -186,7 +184,7 @@ public:
         m_buttonDelete->SetBitmap( KiBitmapBundle( BITMAPS::small_trash ) );
         m_buttonOpenOutput->SetBitmap( KiBitmapBundle( BITMAPS::small_new_window ) );
 
-#if  _WIN32
+#if _WIN32
         // BORDER_RAISED/SUNKEN look pretty on every platform but Windows
         long style = GetWindowStyleFlag();
         style &= ~wxBORDER_MASK;
@@ -277,8 +275,8 @@ public:
 
                     {
                         JOBS_PROGRESS_REPORTER progressReporter( m_frame, _( "Running Jobs" ) );
-                        JOBS_RUNNER            jobRunner( &m_frame->Kiway(), m_jobsFile, &project,
-                                                          NULL_REPORTER::GetInstance(), &progressReporter );
+                        JOBS_RUNNER jobRunner( &m_frame->Kiway(), m_jobsFile, &project, NULL_REPORTER::GetInstance(),
+                                               &progressReporter );
 
                         if( JOBSET_DESTINATION* destination = GetDestination() )
                             jobRunner.RunJobsForDestination( destination );
@@ -304,8 +302,7 @@ public:
         }
         else
         {
-            resolvedPath = JOBS_OUTPUT_HANDLER::ResolveOutputPath( destination->GetPathInfo(),
-                                                                   &m_frame->Prj() );
+            resolvedPath = JOBS_OUTPUT_HANDLER::ResolveOutputPath( destination->GetPathInfo(), &m_frame->Prj() );
         }
 
         if( resolvedPath.IsEmpty() )
@@ -383,36 +380,36 @@ private:
     {
         switch( aEvent.GetId() )
         {
-            case wxID_EDIT:
-            {
-                wxCommandEvent dummy;
-                OnProperties( dummy );
-            }
-                break;
+        case wxID_EDIT:
+        {
+            wxCommandEvent dummy;
+            OnProperties( dummy );
+        }
+        break;
 
-            case wxID_DELETE:
-            {
-                wxCommandEvent dummy;
-                OnDelete( dummy );
-            }
-                break;
+        case wxID_DELETE:
+        {
+            wxCommandEvent dummy;
+            OnDelete( dummy );
+        }
+        break;
 
-            case wxID_VIEW_DETAILS:
-            {
-                wxMouseEvent dummy;
-                OnLastStatusClick( dummy );
-            }
-                break;
+        case wxID_VIEW_DETAILS:
+        {
+            wxMouseEvent dummy;
+            OnLastStatusClick( dummy );
+        }
+        break;
 
-                case wxID_OPEN:
-                {
-                    wxCommandEvent dummy;
-                    OnOpenOutput( dummy );
-                }
-                break;
+        case wxID_OPEN:
+        {
+            wxCommandEvent dummy;
+            OnOpenOutput( dummy );
+        }
+        break;
 
-                default: wxFAIL_MSG( wxT( "Unknown ID in context menu event" ) );
-                }
+        default: wxFAIL_MSG( wxT( "Unknown ID in context menu event" ) );
+        }
     }
 
 private:
@@ -490,8 +487,8 @@ bool JOBS_GRID_TRICKS::handleDoubleClick( wxGridEvent& aEvent )
     int curr_col = aEvent.GetCol();
     int curr_row = aEvent.GetRow();
 
-    if( ( curr_col == COL_NUMBER || curr_col == COL_SOURCE || curr_col == COL_DESCR )
-        && curr_row >= 0 && curr_row < (int) m_parent->GetJobsFile()->GetJobs().size() )
+    if( ( curr_col == COL_NUMBER || curr_col == COL_SOURCE || curr_col == COL_DESCR ) && curr_row >= 0
+        && curr_row < (int) m_parent->GetJobsFile()->GetJobs().size() )
     {
         m_doubleClickRow = curr_row;
         m_grid->CancelPendingChanges();
@@ -516,8 +513,7 @@ bool JOBS_GRID_TRICKS::handleDoubleClick( wxGridEvent& aEvent )
 }
 
 
-PANEL_JOBSET::PANEL_JOBSET( wxAuiNotebook* aParent, KICAD_MANAGER_FRAME* aFrame,
-                            std::unique_ptr<JOBSET> aJobsFile ) :
+PANEL_JOBSET::PANEL_JOBSET( wxAuiNotebook* aParent, KICAD_MANAGER_FRAME* aFrame, std::unique_ptr<JOBSET> aJobsFile ) :
         PANEL_JOBSET_BASE( aParent ),
         m_parentBook( aParent ),
         m_frame( aFrame ),
@@ -621,13 +617,13 @@ void PANEL_JOBSET::UpdateTitle()
 
 void PANEL_JOBSET::addDestinationPanel( JOBSET_DESTINATION* aOutput )
 {
-    PANEL_DESTINATION* destinationPanel = new PANEL_DESTINATION( m_destinationList, this, m_frame,
-                                                                 m_jobsFile.get(), aOutput );
+    PANEL_DESTINATION* destinationPanel =
+            new PANEL_DESTINATION( m_destinationList, this, m_frame, m_jobsFile.get(), aOutput );
 
 #if __OSX__
     m_outputListSizer->Add( destinationPanel, 0, wxEXPAND, 5 );
 #else
-    m_destinationListSizer->Add( destinationPanel, 0, wxEXPAND|wxLEFT|wxRIGHT|wxBOTTOM, 5 );
+    m_destinationListSizer->Add( destinationPanel, 0, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, 5 );
 #endif
 
     m_destinationList->Layout();
@@ -687,7 +683,7 @@ bool PANEL_JOBSET::OpenJobOptionsForListItem( size_t aItemIndex )
         }
         else if( job.m_job->GetType() == "special_copyfiles" )
         {
-            JOB_SPECIAL_COPYFILES* specialJob = static_cast<JOB_SPECIAL_COPYFILES*>( job.m_job.get() );
+            JOB_SPECIAL_COPYFILES*        specialJob = static_cast<JOB_SPECIAL_COPYFILES*>( job.m_job.get() );
             DIALOG_COPYFILES_JOB_SETTINGS dialog( m_frame, specialJob );
 
             if( dialog.ShowModal() == wxID_OK )
@@ -752,7 +748,7 @@ void PANEL_JOBSET::OnAddJobClick( wxCommandEvent& aEvent [[maybe_unused]] )
 
     headers.Add( _( "Job Types" ) );
 
-    const JOB_REGISTRY::REGISTRY_MAP_T& jobMap =  JOB_REGISTRY::GetRegistry();
+    const JOB_REGISTRY::REGISTRY_MAP_T& jobMap = JOB_REGISTRY::GetRegistry();
 
     for( const std::pair<const wxString, JOB_REGISTRY_ENTRY>& entry : jobMap )
     {
@@ -854,7 +850,7 @@ void PANEL_JOBSET::OnAddDestinationClick( wxCommandEvent& aEvent [[maybe_unused]
 
                 DIALOG_DESTINATION dialog( m_frame, m_jobsFile.get(), destination );
 
-                if (dialog.ShowModal() == wxID_OK)
+                if( dialog.ShowModal() == wxID_OK )
                 {
                     Freeze();
                     addDestinationPanel( destination );
@@ -1003,29 +999,29 @@ void PANEL_JOBSET::OnGenerateAllDestinationsClick( wxCommandEvent& event [[maybe
 
     // sanity
     if( m_jobsFile->GetDestinations().empty() )
-	{
-		DisplayError( this, _( "No destinations defined" ) );
-		return;
-	}
+    {
+        DisplayError( this, _( "No destinations defined" ) );
+        return;
+    }
 
     for( PANEL_DESTINATION* panel : GetDestinationPanels() )
         panel->ClearStatus();
 
     Refresh();
 
-	CallAfter(
-			[this]()
-			{
-				PROJECT& project = m_frame->Kiway().Prj();
-				EnsurePcbSchFramesOpen();
+    CallAfter(
+            [this]()
+            {
+                PROJECT& project = m_frame->Kiway().Prj();
+                EnsurePcbSchFramesOpen();
 
-				wxFileName fn = project.GetProjectFullName();
-				wxSetWorkingDirectory( fn.GetPath() );
+                wxFileName fn = project.GetProjectFullName();
+                wxSetWorkingDirectory( fn.GetPath() );
 
                 {
                     JOBS_PROGRESS_REPORTER progressReporter( m_frame, _( "Running Jobs" ) );
-                    JOBS_RUNNER            jobRunner( &m_frame->Kiway(), m_jobsFile.get(), &project,
-                                                      NULL_REPORTER::GetInstance(), &progressReporter );
+                    JOBS_RUNNER jobRunner( &m_frame->Kiway(), m_jobsFile.get(), &project, NULL_REPORTER::GetInstance(),
+                                           &progressReporter );
 
                     jobRunner.RunJobsAllDestinations();
 
@@ -1035,16 +1031,15 @@ void PANEL_JOBSET::OnGenerateAllDestinationsClick( wxCommandEvent& event [[maybe
 
                 // Bring the Kicad manager frame back to the front
                 m_frame->Raise();
-			} );
+            } );
 }
 
 
 void PANEL_JOBSET::OnSizeGrid( wxSizeEvent& aEvent )
 {
     m_jobsGrid->SetColSize( COL_DESCR, m_jobsGrid->GetSize().x - m_jobsGrid->GetColSize( COL_SOURCE )
-                                                               - m_jobsGrid->GetColSize( COL_NUMBER ) );
+                                               - m_jobsGrid->GetColSize( COL_NUMBER ) );
 
     // Always propagate for a grid repaint (needed if the height changes, as well as width)
     aEvent.Skip();
 }
-

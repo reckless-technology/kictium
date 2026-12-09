@@ -36,11 +36,11 @@
 #include <wx/log.h>
 
 #include <pcb_edit_frame.h>
-#include <confirm.h>            // DisplayErrorMessage()
-#include <gestfich.h>           // EDA_FileSelector()
+#include <confirm.h>  // DisplayErrorMessage()
+#include <gestfich.h> // EDA_FileSelector()
 #include <locale_io.h>
 #include <macros.h>
-#include <math/util.h>          // for KiROUND
+#include <math/util.h> // for KiROUND
 #include <string_utils.h>
 
 #include <board.h>
@@ -172,7 +172,7 @@ static inline double mapX( int x )
 
 static inline double mapY( int y )
 {
-    return -scale( y );      // make y negative, since it is increasing going down.
+    return -scale( y ); // make y negative, since it is increasing going down.
 }
 
 
@@ -186,8 +186,8 @@ static POINT mapPt( const VECTOR2I& pt )
 {
     POINT ret;
 
-    ret.x   = mapX( pt.x );
-    ret.y   = mapY( pt.y );
+    ret.x = mapX( pt.x );
+    ret.y = mapY( pt.y );
     ret.FixNegativeZero();
     return ret;
 }
@@ -218,8 +218,7 @@ static bool isRoundKeepout( PAD* aPad )
 
     for( PCB_LAYER_ID layer : layers )
     {
-        if( aPad->GetShape( layer ) != PAD_SHAPE::CIRCLE
-            || aPad->GetDrillSize().x < aPad->GetSize( layer ).x )
+        if( aPad->GetShape( layer ) != PAD_SHAPE::CIRCLE || aPad->GetDrillSize().x < aPad->GetSize( layer ).x )
         {
             swallowedByHole = false;
         }
@@ -389,7 +388,7 @@ static PATH* makePath( const POINT& aStart, const POINT& aEnd, const std::string
 }
 
 
-bool SPECCTRA_DB::BuiltBoardOutlines( BOARD* aBoard  )
+bool SPECCTRA_DB::BuiltBoardOutlines( BOARD* aBoard )
 {
     return aBoard->GetBoardPolygonOutlines( m_brd_outlines, true );
 }
@@ -401,9 +400,9 @@ bool SPECCTRA_DB::BuiltBoardOutlines( BOARD* aBoard  )
  */
 struct SPECCTRA_SHAPE_ID
 {
-    std::string m_family;   ///< Shape family, eg "Round"
-    std::string m_dims;     ///< Dimensions, unique within a family
-    std::string m_offset;   ///< Hole-to-copper offset, empty when centred
+    std::string m_family; ///< Shape family, eg "Round"
+    std::string m_dims;   ///< Dimensions, unique within a family
+    std::string m_offset; ///< Hole-to-copper offset, empty when centred
 
     bool operator==( const SPECCTRA_SHAPE_ID& aOther ) const = default;
 };
@@ -416,10 +415,10 @@ struct SPECCTRA_SHAPE_ID
 static SPECCTRA_SHAPE_ID appendPadstackShape( PADSTACK* aPadstack, PAD* aPad, PCB_LAYER_ID aPadLayer,
                                               const std::vector<std::string>& aLayerNames )
 {
-    SPECCTRA_SHAPE_ID  id;
-    const VECTOR2I&    padSize = aPad->GetSize( aPadLayer );
-    const VECTOR2I&    offset = aPad->GetOffset( aPadLayer );
-    POINT              dsnOffset;
+    SPECCTRA_SHAPE_ID id;
+    const VECTOR2I&   padSize = aPad->GetSize( aPadLayer );
+    const VECTOR2I&   offset = aPad->GetOffset( aPadLayer );
+    POINT             dsnOffset;
 
     if( offset.x || offset.y )
     {
@@ -428,8 +427,7 @@ static SPECCTRA_SHAPE_ID appendPadstackShape( PADSTACK* aPadstack, PAD* aPad, PC
         // Using () would cause padstack name to be quoted, and {} locks freerouter, so use [].
         std::ostringstream oss;
         oss.imbue( std::locale::classic() );
-        oss << std::fixed << std::setprecision( 6 )
-            << '[' << dsnOffset.x << ',' << dsnOffset.y << ']';
+        oss << std::fixed << std::setprecision( 6 ) << '[' << dsnOffset.x << ',' << dsnOffset.y << ']';
         id.m_offset = oss.str();
     }
 
@@ -577,9 +575,9 @@ static SPECCTRA_SHAPE_ID appendPadstackShape( PADSTACK* aPadstack, PAD* aPad, PC
         }
 
         id.m_family = "Trapz";
-        dims << IU2um( padSize.x ) << "x" << IU2um( padSize.y ) << "_"
-             << ( delta.x < 0 ? "n" : "p" ) << std::abs( IU2um( delta.x ) ) << "x"
-             << ( delta.y < 0 ? "n" : "p" ) << std::abs( IU2um( delta.y ) ) << "_um";
+        dims << IU2um( padSize.x ) << "x" << IU2um( padSize.y ) << "_" << ( delta.x < 0 ? "n" : "p" )
+             << std::abs( IU2um( delta.x ) ) << "x" << ( delta.y < 0 ? "n" : "p" ) << std::abs( IU2um( delta.y ) )
+             << "_um";
         break;
     }
 
@@ -591,10 +589,9 @@ static SPECCTRA_SHAPE_ID appendPadstackShape( PADSTACK* aPadstack, PAD* aPad, PC
         SHAPE_POLY_SET cornerBuffer;
         bool           doChamfer = aPad->GetShape( aPadLayer ) == PAD_SHAPE::CHAMFERED_RECT;
 
-        TransformRoundChamferedRectToPolygon( cornerBuffer, VECTOR2I( 0, 0 ), padSize, ANGLE_0, rradius,
-                                              aPad->GetChamferRectRatio( aPadLayer ),
-                                              doChamfer ? aPad->GetChamferPositions( aPadLayer ) : 0,
-                                              0, aPad->GetMaxError(), ERROR_OUTSIDE );
+        TransformRoundChamferedRectToPolygon(
+                cornerBuffer, VECTOR2I( 0, 0 ), padSize, ANGLE_0, rradius, aPad->GetChamferRectRatio( aPadLayer ),
+                doChamfer ? aPad->GetChamferPositions( aPadLayer ) : 0, 0, aPad->GetMaxError(), ERROR_OUTSIDE );
 
         SHAPE_LINE_CHAIN& polygonal_shape = cornerBuffer.Outline( 0 );
 
@@ -628,11 +625,8 @@ static SPECCTRA_SHAPE_ID appendPadstackShape( PADSTACK* aPadstack, PAD* aPad, PC
         }
 
         id.m_family = "RoundRect";
-        dims << IU2um( padSize.x ) << 'x'
-             << IU2um( padSize.y ) << '_'
-             << IU2um( rradius ) << "_um_"
-             << ( doChamfer ? aPad->GetChamferRectRatio( aPadLayer ) : 0.0 ) << '_'
-             << std::hex << std::uppercase
+        dims << IU2um( padSize.x ) << 'x' << IU2um( padSize.y ) << '_' << IU2um( rradius ) << "_um_"
+             << ( doChamfer ? aPad->GetChamferRectRatio( aPadLayer ) : 0.0 ) << '_' << std::hex << std::uppercase
              << ( doChamfer ? aPad->GetChamferPositions( aPadLayer ) : 0 );
         break;
     }
@@ -681,10 +675,8 @@ static SPECCTRA_SHAPE_ID appendPadstackShape( PADSTACK* aPadstack, PAD* aPad, PC
         const BOX2I    rect = aPad->GetBoundingBox();
 
         id.m_family = "Cust";
-        dims << IU2um( padSize.x ) << 'x' << IU2um( padSize.y ) << '_'
-             << IU2um( rect.GetWidth() ) << 'x' << IU2um( rect.GetHeight() ) << '_'
-             << polygonal_shape.size() << "_um_"
-             << hash.ToString();
+        dims << IU2um( padSize.x ) << 'x' << IU2um( padSize.y ) << '_' << IU2um( rect.GetWidth() ) << 'x'
+             << IU2um( rect.GetHeight() ) << '_' << polygonal_shape.size() << "_um_" << hash.ToString();
         break;
     }
     }
@@ -702,23 +694,23 @@ PADSTACK* SPECCTRA_DB::makePADSTACK( BOARD* aBoard, PAD* aPad )
     // caller must do these checks before calling here.
     wxASSERT( !isRoundKeepout( aPad ) );
 
-    PADSTACK*   padstack = new PADSTACK();
+    PADSTACK* padstack = new PADSTACK();
 
     uniqifier = '[';
 
-    const int copperCount = aBoard->GetCopperLayerCount();
+    const int  copperCount = aBoard->GetCopperLayerCount();
     const LSET all_cu = LSET::AllCuMask( copperCount );
 
     // Board layers grouped by the padstack layer they resolve to, so one geometry build serves
     // every layer that shares it
     std::vector<std::pair<PCB_LAYER_ID, std::vector<std::string>>> layerGroups;
 
-    bool onAllCopperLayers = ( (aPad->GetLayerSet() & all_cu) == all_cu );
+    bool onAllCopperLayers = ( ( aPad->GetLayerSet() & all_cu ) == all_cu );
 
     if( onAllCopperLayers )
         uniqifier += 'A'; // A for all layers
 
-    for( int layer=0; layer < copperCount; ++layer )
+    for( int layer = 0; layer < copperCount; ++layer )
     {
         PCB_LAYER_ID kilayer = m_pcbLayer2kicad[layer];
 
@@ -728,7 +720,7 @@ PADSTACK* SPECCTRA_DB::makePADSTACK( BOARD* aBoard, PAD* aPad )
             auto         group = std::find_if( layerGroups.begin(), layerGroups.end(),
                                                [&]( const auto& aGroup )
                                                {
-                                                   return aGroup.first == padLayer;
+                                           return aGroup.first == padLayer;
                                                } );
 
             if( group == layerGroups.end() )
@@ -773,8 +765,7 @@ PADSTACK* SPECCTRA_DB::makePADSTACK( BOARD* aBoard, PAD* aPad )
 
     if( uniform )
     {
-        oss << shapeIds.front().m_family << uniqifier << shapeIds.front().m_offset << "Pad_"
-            << shapeIds.front().m_dims;
+        oss << shapeIds.front().m_family << uniqifier << shapeIds.front().m_offset << "Pad_" << shapeIds.front().m_dims;
     }
     else
     {
@@ -792,9 +783,8 @@ PADSTACK* SPECCTRA_DB::makePADSTACK( BOARD* aBoard, PAD* aPad )
             hash.add( shapeIds[ndx].m_dims );
         }
 
-        oss << "Complex" << uniqifier << shapeIds.front().m_offset << "Pad_"
-            << shapeIds.front().m_family << '_' << shapeIds.front().m_dims << '_'
-            << hash.digest().ToString();
+        oss << "Complex" << uniqifier << shapeIds.front().m_offset << "Pad_" << shapeIds.front().m_family << '_'
+            << shapeIds.front().m_dims << '_' << hash.digest().ToString();
     }
 
     padstack->SetPadstackId( oss.str().c_str() );
@@ -809,15 +799,15 @@ typedef std::map<wxString, int> PINMAP;
 
 IMAGE* SPECCTRA_DB::makeIMAGE( BOARD* aBoard, FOOTPRINT* aFootprint )
 {
-    PINMAP      pinmap;
-    wxString    padNumber;
+    PINMAP   pinmap;
+    wxString padNumber;
 
-    PCB_TYPE_COLLECTOR  fpItems;
+    PCB_TYPE_COLLECTOR fpItems;
 
     // get all the FOOTPRINT's pads.
     fpItems.Collect( aFootprint, { PCB_PAD_T } );
 
-    IMAGE*  image = new IMAGE( nullptr );
+    IMAGE* image = new IMAGE( nullptr );
 
     image->m_image_id = aFootprint->GetFPID().Format().c_str();
 
@@ -841,14 +831,14 @@ IMAGE* SPECCTRA_DB::makeIMAGE( BOARD* aBoard, FOOTPRINT* aFootprint )
         // see if this pad is a through hole with no copper on its perimeter
         else if( isRoundKeepout( pad ) )
         {
-            double  diameter = scale( pad->GetDrillSize().x );
-            POINT   vertex   = mapPt( pad->GetFPRelativePosition() );
+            double diameter = scale( pad->GetDrillSize().x );
+            POINT  vertex = mapPt( pad->GetFPRelativePosition() );
 
             diameter += scale( aBoard->GetDesignSettings().m_HoleClearance * 2 );
 
             int layerCount = aBoard->GetCopperLayerCount();
 
-            for( int layer=0; layer<layerCount; ++layer )
+            for( int layer = 0; layer < layerCount; ++layer )
             {
                 KEEPOUT* keepout = new KEEPOUT( image, T_keepout );
 
@@ -863,7 +853,7 @@ IMAGE* SPECCTRA_DB::makeIMAGE( BOARD* aBoard, FOOTPRINT* aFootprint )
                 circle->SetLayerId( m_layerIds[layer] );
             }
         }
-        else        // else if() could there be a square keepout here?
+        else // else if() could there be a square keepout here?
         {
             // Pads not on copper layers (i.e. only on tech layers) are ignored
             // because they create invalid pads in .dsn file for freeroute
@@ -879,7 +869,7 @@ IMAGE* SPECCTRA_DB::makeIMAGE( BOARD* aBoard, FOOTPRINT* aFootprint )
             {
                 // padstack is a duplicate, delete it and use the original
                 delete padstack;
-                padstack = (PADSTACK*) *iter.base();    // folklore, be careful here
+                padstack = (PADSTACK*) *iter.base(); // folklore, be careful here
             }
             else
             {
@@ -888,19 +878,18 @@ IMAGE* SPECCTRA_DB::makeIMAGE( BOARD* aBoard, FOOTPRINT* aFootprint )
 
             PIN* pin = new PIN( image );
 
-            padNumber   = pad->GetNumber();
+            padNumber = pad->GetNumber();
             pin->m_pin_id = TO_UTF8( padNumber );
 
             if( padNumber != wxEmptyString && pinmap.find( padNumber ) == pinmap.end() )
             {
-                pinmap[ padNumber ] = 0;
+                pinmap[padNumber] = 0;
             }
-            else    // pad name is a duplicate within this footprint
+            else // pad name is a duplicate within this footprint
             {
-                int     duplicates = ++pinmap[ padNumber ];
+                int duplicates = ++pinmap[padNumber];
 
-                pin->m_pin_id +=
-                        "@" + std::to_string( duplicates ); // append "@1" or "@2", etc. to pin name
+                pin->m_pin_id += "@" + std::to_string( duplicates ); // append "@1" or "@2", etc. to pin name
             }
 
             pin->m_kiNetCode = pad->GetNetCode();
@@ -954,7 +943,7 @@ IMAGE* SPECCTRA_DB::makeIMAGE( BOARD* aBoard, FOOTPRINT* aFootprint )
         PATH*      path;
 
         if( graphic->IsOnLayer( F_CrtYd ) || graphic->IsOnLayer( B_CrtYd ) )
-            continue; // Courtyard already handled above 
+            continue; // Courtyard already handled above
 
         switch( graphic->GetShape() )
         {
@@ -984,12 +973,12 @@ IMAGE* SPECCTRA_DB::makeIMAGE( BOARD* aBoard, FOOTPRINT* aFootprint )
             path->SetAperture( scale( graphic->GetWidth() ) );
             path->SetLayerId( "signal" );
 
-            double radius = graphic->GetRadius();
+            double   radius = graphic->GetRadius();
             VECTOR2I circle_centre = graphic->GetStart();
 
             SHAPE_LINE_CHAIN polyline;
-            ConvertArcToPolyline( polyline, VECTOR2I( circle_centre ), radius, ANGLE_0, ANGLE_360,
-                                  ARC_HIGH_DEF, ERROR_INSIDE );
+            ConvertArcToPolyline( polyline, VECTOR2I( circle_centre ), radius, ANGLE_0, ANGLE_360, ARC_HIGH_DEF,
+                                  ERROR_INSIDE );
 
             for( int ii = 0; ii < polyline.PointCount(); ++ii )
             {
@@ -1043,8 +1032,7 @@ IMAGE* SPECCTRA_DB::makeIMAGE( BOARD* aBoard, FOOTPRINT* aFootprint )
             path->SetLayerId( "signal" );
 
             SHAPE_POLY_SET polyBuffer;
-            graphic->TransformShapeToPolygon( polyBuffer, graphic->GetLayer(), 0, ARC_HIGH_DEF,
-                                              ERROR_INSIDE, false );
+            graphic->TransformShapeToPolygon( polyBuffer, graphic->GetLayer(), 0, ARC_HIGH_DEF, ERROR_INSIDE, false );
 
             const SHAPE_LINE_CHAIN& poly = polyBuffer.COutline( 0 );
 
@@ -1057,8 +1045,7 @@ IMAGE* SPECCTRA_DB::makeIMAGE( BOARD* aBoard, FOOTPRINT* aFootprint )
             break;
         }
 
-        default:
-            continue;
+        default: continue;
         }
     }
 
@@ -1099,12 +1086,12 @@ IMAGE* SPECCTRA_DB::makeIMAGE( BOARD* aBoard, FOOTPRINT* aFootprint )
             PATH* mainPolygon = new PATH( keepout, T_polygon );
             keepout->SetShape( mainPolygon );
 
-            mainPolygon->layer_id = m_layerIds[ m_kicadLayer2pcb[ layer ] ];
+            mainPolygon->layer_id = m_layerIds[m_kicadLayer2pcb[layer]];
 
             // Handle the main outlines
             SHAPE_POLY_SET::ITERATOR iterator;
-            bool is_first_point = true;
-            VECTOR2I startpoint;
+            bool                     is_first_point = true;
+            VECTOR2I                 startpoint;
 
             for( iterator = boardOutline.IterateWithHoles(); iterator; iterator++ )
             {
@@ -1143,7 +1130,7 @@ IMAGE* SPECCTRA_DB::makeIMAGE( BOARD* aBoard, FOOTPRINT* aFootprint )
 
                     window->SetShape( cutout );
 
-                    cutout->layer_id = m_layerIds[ m_kicadLayer2pcb[ layer ] ];
+                    cutout->layer_id = m_layerIds[m_kicadLayer2pcb[layer]];
                 }
 
                 isStartContour = iterator.IsEndContour();
@@ -1174,14 +1161,13 @@ IMAGE* SPECCTRA_DB::makeIMAGE( BOARD* aBoard, FOOTPRINT* aFootprint )
 }
 
 
-PADSTACK* SPECCTRA_DB::makeVia( int aCopperDiameter, int aDrillDiameter,
-                                int aTopLayer, int aBotLayer )
+PADSTACK* SPECCTRA_DB::makeVia( int aCopperDiameter, int aDrillDiameter, int aTopLayer, int aBotLayer )
 {
-    char        name[48];
-    PADSTACK*   padstack = new PADSTACK();
-    double      dsnDiameter = scale( aCopperDiameter );
+    char      name[48];
+    PADSTACK* padstack = new PADSTACK();
+    double    dsnDiameter = scale( aCopperDiameter );
 
-    for( int layer=aTopLayer; layer<=aBotLayer; ++layer )
+    for( int layer = aTopLayer; layer <= aBotLayer; ++layer )
     {
         SHAPE* shape = new SHAPE( padstack );
 
@@ -1195,12 +1181,11 @@ PADSTACK* SPECCTRA_DB::makeVia( int aCopperDiameter, int aDrillDiameter,
         circle->SetLayerId( m_layerIds[layer] );
     }
 
-    snprintf( name, sizeof( name ), "Via[%d-%d]_%.6g:%.6g_um",
-              aTopLayer, aBotLayer, dsnDiameter,
+    snprintf( name, sizeof( name ), "Via[%d-%d]_%.6g:%.6g_um", aTopLayer, aBotLayer, dsnDiameter,
               // encode the drill value into the name for later import
               IU2um( aDrillDiameter ) );
 
-    name[ sizeof(name) - 1 ] = 0;
+    name[sizeof( name ) - 1] = 0;
     padstack->SetPadstackId( name );
 
     return padstack;
@@ -1209,8 +1194,8 @@ PADSTACK* SPECCTRA_DB::makeVia( int aCopperDiameter, int aDrillDiameter,
 
 PADSTACK* SPECCTRA_DB::makeVia( const PCB_VIA* aVia )
 {
-    PCB_LAYER_ID    topLayerNum;
-    PCB_LAYER_ID    botLayerNum;
+    PCB_LAYER_ID topLayerNum;
+    PCB_LAYER_ID botLayerNum;
 
     aVia->LayerPair( &topLayerNum, &botLayerNum );
 
@@ -1222,8 +1207,7 @@ PADSTACK* SPECCTRA_DB::makeVia( const PCB_VIA* aVia )
 
     if( aVia->Padstack().Mode() == ::PADSTACK::MODE::NORMAL )
     {
-        return makeVia( aVia->GetWidth( ::PADSTACK::ALL_LAYERS ), aVia->GetDrillValue(), topLayer,
-                        botLayer );
+        return makeVia( aVia->GetWidth( ::PADSTACK::ALL_LAYERS ), aVia->GetDrillValue(), topLayer, botLayer );
     }
 
     PADSTACK*          padstack = new PADSTACK();
@@ -1261,9 +1245,9 @@ PADSTACK* SPECCTRA_DB::makeVia( const PCB_VIA* aVia )
 
 void SPECCTRA_DB::fillBOUNDARY( BOARD* aBoard [[maybe_unused]], BOUNDARY* boundary )
 {
-    for( int cnt = 0; cnt < m_brd_outlines.OutlineCount(); cnt++ )   // Should be one outline
+    for( int cnt = 0; cnt < m_brd_outlines.OutlineCount(); cnt++ ) // Should be one outline
     {
-        PATH*  path = new PATH( boundary );
+        PATH* path = new PATH( boundary );
         boundary->paths.push_back( path );
         path->layer_id = "pcb";
 
@@ -1283,8 +1267,8 @@ void SPECCTRA_DB::fillBOUNDARY( BOARD* aBoard [[maybe_unused]], BOUNDARY* bounda
         for( int ii = 0; ii < m_brd_outlines.HoleCount( cnt ); ii++ )
         {
             // emit a signal layers keepout for every interior polygon left...
-            KEEPOUT*    keepout = new KEEPOUT( nullptr, T_keepout );
-            PATH*       poly_ko = new PATH( nullptr, T_polygon );
+            KEEPOUT* keepout = new KEEPOUT( nullptr, T_keepout );
+            PATH*    poly_ko = new PATH( nullptr, T_polygon );
 
             keepout->SetShape( poly_ko );
             poly_ko->SetLayerId( "signal" );
@@ -1356,7 +1340,7 @@ void SPECCTRA_DB::FromBOARD( BOARD* aBoard )
 
         int layerCount = aBoard->GetCopperLayerCount();
 
-        for( int pcbNdx=0; pcbNdx<layerCount; ++pcbNdx )
+        for( int pcbNdx = 0; pcbNdx < layerCount; ++pcbNdx )
         {
             LAYER* layer = new LAYER( m_pcb->m_structure );
 
@@ -1369,19 +1353,19 @@ void SPECCTRA_DB::FromBOARD( BOARD* aBoard )
             switch( aBoard->GetLayerType( m_pcbLayer2kicad[pcbNdx] ) )
             {
             default:
-            case LT_SIGNAL: layerType = T_signal;       break;
-            case LT_POWER:  layerType = T_power;        break;
+            case LT_SIGNAL: layerType = T_signal; break;
+            case LT_POWER: layerType = T_power; break;
 
             // Freerouter does not support type "mixed", only signal and power.
             // Remap "mixed" to "signal".
-            case LT_MIXED:  layerType = T_signal;       break;
-            case LT_JUMPER: layerType = T_jumper;       break;
+            case LT_MIXED: layerType = T_signal; break;
+            case LT_JUMPER: layerType = T_jumper; break;
             }
 
             layer->layer_type = layerType;
 
             layer->properties.push_back( PROPERTY() );
-            PROPERTY*   property = &layer->properties.back();
+            PROPERTY* property = &layer->properties.back();
             property->name = "index";
             property->value = std::to_string( pcbNdx );
         }
@@ -1396,8 +1380,8 @@ void SPECCTRA_DB::FromBOARD( BOARD* aBoard )
         // more resolution is possible in freerouter, but it would need testing.
 
         m_pcb->m_unit->units = T_um;
-        m_pcb->m_resolution->units  = T_um;
-        m_pcb->m_resolution->value  = 10;       // tenths of a um
+        m_pcb->m_resolution->units = T_um;
+        m_pcb->m_resolution->value = 10; // tenths of a um
     }
 
     //-----<boundary_descriptor>------------------------------------------
@@ -1412,10 +1396,10 @@ void SPECCTRA_DB::FromBOARD( BOARD* aBoard )
 
     //-----<rules>--------------------------------------------------------
     {
-        char      rule[80];
-        int       defaultTrackWidth = netSettings->GetDefaultNetclass()->GetTrackWidth();
-        int       defaultClearance = netSettings->GetDefaultNetclass()->GetClearance();
-        double    clearance         = scale( defaultClearance );
+        char   rule[80];
+        int    defaultTrackWidth = netSettings->GetDefaultNetclass()->GetTrackWidth();
+        int    defaultClearance = netSettings->GetDefaultNetclass()->GetClearance();
+        double clearance = scale( defaultClearance );
 
         std::vector<std::string>& rules = m_pcb->m_structure->m_rules->m_rules;
 
@@ -1553,13 +1537,13 @@ void SPECCTRA_DB::FromBOARD( BOARD* aBoard )
 
             for( PCB_LAYER_ID layer : layerset )
             {
-                KEEPOUT*   keepout = new KEEPOUT( m_pcb->m_structure, keepout_type );
+                KEEPOUT* keepout = new KEEPOUT( m_pcb->m_structure, keepout_type );
                 m_pcb->m_structure->m_keepouts.push_back( keepout );
 
                 PATH* mainPolygon = new PATH( keepout, T_polygon );
                 keepout->SetShape( mainPolygon );
 
-                mainPolygon->layer_id = m_layerIds[ m_kicadLayer2pcb[ layer ] ];
+                mainPolygon->layer_id = m_layerIds[m_kicadLayer2pcb[layer]];
 
                 // Handle the main outlines
                 SHAPE_POLY_SET::ITERATOR iterator;
@@ -1602,7 +1586,7 @@ void SPECCTRA_DB::FromBOARD( BOARD* aBoard )
 
                         cutout = new PATH( window, T_polygon );
                         window->SetShape( cutout );
-                        cutout->layer_id = m_layerIds[ m_kicadLayer2pcb[ layer ] ];
+                        cutout->layer_id = m_layerIds[m_kicadLayer2pcb[layer]];
                     }
 
                     isStartContour = iterator.IsEndContour();
@@ -1618,7 +1602,7 @@ void SPECCTRA_DB::FromBOARD( BOARD* aBoard )
                         is_first_point = false;
                     }
 
-                    cutout->AppendPoint( mapPt(point) );
+                    cutout->AppendPoint( mapPt( point ) );
 
                     // Close the polygon
                     if( iterator.IsEndContour() )
@@ -1669,7 +1653,7 @@ void SPECCTRA_DB::FromBOARD( BOARD* aBoard )
             // FOOTPRINTs are uniquely named!
             for( PIN& pin : image->m_pins )
             {
-                int  netcode = pin.m_kiNetCode;
+                int netcode = pin.m_kiNetCode;
 
                 if( netcode > 0 )
                 {
@@ -1694,15 +1678,15 @@ void SPECCTRA_DB::FromBOARD( BOARD* aBoard )
                 image = registered;
             }
 
-            COMPONENT*  comp = m_pcb->m_placement->LookupCOMPONENT( image->GetImageId() );
-            PLACE*      place = new PLACE( comp );
+            COMPONENT* comp = m_pcb->m_placement->LookupCOMPONENT( image->GetImageId() );
+            PLACE*     place = new PLACE( comp );
 
             comp->m_places.push_back( place );
 
             place->SetRotation( footprint->GetOrientationDegrees() );
             place->SetVertex( mapPt( footprint->GetPosition() ) );
             place->m_component_id = componentId;
-            place->m_part_number  = sanitizeForDSNString( footprint->GetValue() );
+            place->m_part_number = sanitizeForDSNString( footprint->GetValue() );
 
             // footprint is flipped from bottom side, set side to T_back
             if( footprint->GetFlag() )
@@ -1719,7 +1703,7 @@ void SPECCTRA_DB::FromBOARD( BOARD* aBoard )
         for( auto i = m_padstackset.begin(); i != m_padstackset.end(); i = m_padstackset.begin() )
         {
             boost::ptr_set<PADSTACK>::auto_type ps = m_padstackset.release( i );
-            PADSTACK* padstack = ps.release();
+            PADSTACK*                           padstack = ps.release();
 
             m_pcb->m_library->AddPadstack( padstack );
         }
@@ -1760,15 +1744,14 @@ void SPECCTRA_DB::FromBOARD( BOARD* aBoard )
         // This is in lieu of either having each netclass via have its own layer pair in
         // the netclass dialog, or such control in the specctra export dialog.
 
-        m_top_via_layer = 0;       // first specctra cu layer is number zero.
-        m_bot_via_layer = aBoard->GetCopperLayerCount()-1;
+        m_top_via_layer = 0; // first specctra cu layer is number zero.
+        m_bot_via_layer = aBoard->GetCopperLayerCount() - 1;
 
         // Add the via from the Default netclass first.  The via container
         // in pcb->library preserves the sequence of addition.
 
         PADSTACK* via = makeVia( netSettings->GetDefaultNetclass()->GetViaDiameter(),
-                                 netSettings->GetDefaultNetclass()->GetViaDrill(), m_top_via_layer,
-                                 m_bot_via_layer );
+                                 netSettings->GetDefaultNetclass()->GetViaDrill(), m_top_via_layer, m_bot_via_layer );
 
         // we AppendVia() this first one, there is no way it can be a duplicate,
         // the pcb->library via container is empty at this point.  After this,
@@ -1848,8 +1831,8 @@ void SPECCTRA_DB::FromBOARD( BOARD* aBoard )
             if( netcode == 0 )
                 continue;
 
-            PADSTACK*   padstack    = makeVia( via );
-            PADSTACK*   registered  = m_pcb->m_library->LookupVia( padstack );
+            PADSTACK* padstack = makeVia( via );
+            PADSTACK* registered = m_pcb->m_library->LookupVia( padstack );
 
             // if the one looked up is not our padstack, then delete our padstack
             // since it was a duplicate of one already registered.
@@ -1869,7 +1852,7 @@ void SPECCTRA_DB::FromBOARD( BOARD* aBoard )
             dsnVia->m_net_id = TO_UTF8( net->GetNetname() );
 
             if( via->IsLocked() )
-                dsnVia->m_via_type = T_fix;    // vias with fix property are not returned in .ses files
+                dsnVia->m_via_type = T_fix; // vias with fix property are not returned in .ses files
             else
                 dsnVia->m_via_type = T_protect;
         }
@@ -1929,9 +1912,9 @@ void SPECCTRA_DB::exportNETCLASS( const NETCLASS* aNetClass, const BOARD* aBoard
      *   one level of the hierarchy override conflicting rules set at lower levels.
      */
 
-    char    text[256];
+    char text[256];
 
-    CLASS*  clazz = new CLASS( m_pcb->m_network );
+    CLASS* clazz = new CLASS( m_pcb->m_network );
 
     m_pcb->m_network->m_classes.push_back( clazz );
 
@@ -1970,8 +1953,7 @@ void SPECCTRA_DB::exportNETCLASS( const NETCLASS* aNetClass, const BOARD* aBoard
     // name internal to the PADSTACK), and then grab the name and delete the via.  There are not
     // that many netclasses so this should never become a performance issue.
 
-    PADSTACK* via = makeVia( aNetClass->GetViaDiameter(), aNetClass->GetViaDrill(),
-                             m_top_via_layer, m_bot_via_layer );
+    PADSTACK* via = makeVia( aNetClass->GetViaDiameter(), aNetClass->GetViaDrill(), m_top_via_layer, m_bot_via_layer );
 
     snprintf( text, sizeof( text ), "(use_via \"%s\")", via->GetPadstackId().c_str() );
     clazz->m_circuit.push_back( text );

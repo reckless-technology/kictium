@@ -43,11 +43,10 @@ BOOST_AUTO_TEST_SUITE( DiffTypes )
 // Helper: round-trip a value through JSON and verify equality
 static void roundTrip( const DIFF_VALUE& aValue )
 {
-    nlohmann::json   j   = aValue.ToJson();
-    DIFF_VALUE       out = DIFF_VALUE::FromJson( j );
+    nlohmann::json j = aValue.ToJson();
+    DIFF_VALUE     out = DIFF_VALUE::FromJson( j );
     BOOST_CHECK_MESSAGE( out == aValue,
-                         "DIFF_VALUE round-trip mismatch for type "
-                             << static_cast<int>( aValue.GetType() ) );
+                         "DIFF_VALUE round-trip mismatch for type " << static_cast<int>( aValue.GetType() ) );
 
     // Bit-identical JSON string is the strongest guarantee — same JSON twice in a row.
     nlohmann::json j2 = out.ToJson();
@@ -178,11 +177,11 @@ BOOST_AUTO_TEST_CASE( DiffValueEmptyPolygonSet )
 BOOST_AUTO_TEST_CASE( PropertyDeltaRoundTrip )
 {
     PROPERTY_DELTA d;
-    d.name   = wxS( "Position" );
+    d.name = wxS( "Position" );
     d.before = DIFF_VALUE::FromVector2I( VECTOR2I( 0, 0 ) );
-    d.after  = DIFF_VALUE::FromVector2I( VECTOR2I( 1000, 2000 ) );
+    d.after = DIFF_VALUE::FromVector2I( VECTOR2I( 1000, 2000 ) );
 
-    nlohmann::json j   = d.ToJson();
+    nlohmann::json j = d.ToJson();
     PROPERTY_DELTA out = PROPERTY_DELTA::FromJson( j );
     BOOST_CHECK( out == d );
 }
@@ -196,27 +195,24 @@ BOOST_AUTO_TEST_CASE( PropertyDeltaRoundTripAsymmetric )
     // discriminator trips on the per-half GetType() checks.
     struct CASE
     {
-        const char*     label;
-        wxString        name;
-        DIFF_VALUE      before;
-        DIFF_VALUE      after;
-        DIFF_VALUE::T   beforeType;
-        DIFF_VALUE::T   afterType;
+        const char*   label;
+        wxString      name;
+        DIFF_VALUE    before;
+        DIFF_VALUE    after;
+        DIFF_VALUE::T beforeType;
+        DIFF_VALUE::T afterType;
     };
 
     const CASE cases[] = {
         // Optional property newly set.
-        { "added",       wxS( "SolderMaskMargin" ), DIFF_VALUE(),
-          DIFF_VALUE::FromInt( 50000 ),             DIFF_VALUE::T::NONE,
+        { "added", wxS( "SolderMaskMargin" ), DIFF_VALUE(), DIFF_VALUE::FromInt( 50000 ), DIFF_VALUE::T::NONE,
           DIFF_VALUE::T::INT },
         // Optional property cleared.
-        { "removed",     wxS( "SolderMaskMargin" ), DIFF_VALUE::FromInt( 50000 ),
-          DIFF_VALUE(),                             DIFF_VALUE::T::INT,
+        { "removed", wxS( "SolderMaskMargin" ), DIFF_VALUE::FromInt( 50000 ), DIFF_VALUE(), DIFF_VALUE::T::INT,
           DIFF_VALUE::T::NONE },
         // Semantic upgrade across types (numeric width to "auto").
-        { "type-change", wxS( "Width" ),            DIFF_VALUE::FromInt( 100 ),
-          DIFF_VALUE::FromString( wxS( "auto" ) ),  DIFF_VALUE::T::INT,
-          DIFF_VALUE::T::STRING },
+        { "type-change", wxS( "Width" ), DIFF_VALUE::FromInt( 100 ), DIFF_VALUE::FromString( wxS( "auto" ) ),
+          DIFF_VALUE::T::INT, DIFF_VALUE::T::STRING },
     };
 
     for( const CASE& c : cases )
@@ -224,14 +220,14 @@ BOOST_AUTO_TEST_CASE( PropertyDeltaRoundTripAsymmetric )
         BOOST_TEST_CONTEXT( c.label )
         {
             PROPERTY_DELTA d;
-            d.name   = c.name;
+            d.name = c.name;
             d.before = c.before;
-            d.after  = c.after;
+            d.after = c.after;
 
             PROPERTY_DELTA out = PROPERTY_DELTA::FromJson( d.ToJson() );
             BOOST_CHECK( out == d );
             BOOST_CHECK( out.before.GetType() == c.beforeType );
-            BOOST_CHECK( out.after.GetType()  == c.afterType );
+            BOOST_CHECK( out.after.GetType() == c.afterType );
         }
     }
 }
@@ -242,19 +238,19 @@ BOOST_AUTO_TEST_CASE( ItemChangeRoundTrip )
     KIID::SeedGenerator( 1 );
 
     ITEM_CHANGE c;
-    c.id       = KIID_PATH( wxS( "/" ) + KIID().AsString() );
+    c.id = KIID_PATH( wxS( "/" ) + KIID().AsString() );
     c.typeName = wxS( "PCB_TRACK" );
-    c.kind     = CHANGE_KIND::MODIFIED;
-    c.bbox     = BOX2I( VECTOR2I( 0, 0 ), VECTOR2I( 100, 100 ) );
-    c.refdes   = wxS( "R1" );
+    c.kind = CHANGE_KIND::MODIFIED;
+    c.bbox = BOX2I( VECTOR2I( 0, 0 ), VECTOR2I( 100, 100 ) );
+    c.refdes = wxS( "R1" );
 
     PROPERTY_DELTA d;
-    d.name   = wxS( "Width" );
+    d.name = wxS( "Width" );
     d.before = DIFF_VALUE::FromInt( 100000 );
-    d.after  = DIFF_VALUE::FromInt( 200000 );
+    d.after = DIFF_VALUE::FromInt( 200000 );
     c.properties.push_back( d );
 
-    nlohmann::json j   = c.ToJson();
+    nlohmann::json j = c.ToJson();
     ITEM_CHANGE    out = ITEM_CHANGE::FromJson( j );
     BOOST_CHECK( out == c );
 }
@@ -263,21 +259,21 @@ BOOST_AUTO_TEST_CASE( ItemChangeRoundTrip )
 BOOST_AUTO_TEST_CASE( DocumentDiffRoundTrip )
 {
     DOCUMENT_DIFF d;
-    d.path    = wxS( "board.kicad_pcb" );
+    d.path = wxS( "board.kicad_pcb" );
     d.docType = wxS( "kicad_pcb" );
     BOOST_CHECK( d.Empty() );
 
     ITEM_CHANGE c;
-    c.id       = KIID_PATH();
+    c.id = KIID_PATH();
     c.typeName = wxS( "PCB_VIA" );
-    c.kind     = CHANGE_KIND::ADDED;
-    c.bbox     = BOX2I();
+    c.kind = CHANGE_KIND::ADDED;
+    c.bbox = BOX2I();
     d.changes.push_back( c );
 
     BOOST_CHECK( !d.Empty() );
     BOOST_CHECK_EQUAL( d.Size(), 1u );
 
-    nlohmann::json j   = d.ToJson();
+    nlohmann::json j = d.ToJson();
     DOCUMENT_DIFF  out = DOCUMENT_DIFF::FromJson( j );
     BOOST_CHECK_EQUAL( out.path.ToStdString(), d.path.ToStdString() );
     BOOST_CHECK_EQUAL( out.docType.ToStdString(), d.docType.ToStdString() );
@@ -298,7 +294,7 @@ BOOST_AUTO_TEST_CASE( ProjectDiffEmpty )
     BOOST_CHECK( p.Empty() );
 
     ITEM_CHANGE c;
-    c.kind     = CHANGE_KIND::ADDED;
+    c.kind = CHANGE_KIND::ADDED;
     c.typeName = wxS( "PCB_VIA" );
     p.documents.front().changes.push_back( c );
     BOOST_CHECK( !p.Empty() );
@@ -314,45 +310,45 @@ BOOST_AUTO_TEST_CASE( ProjectDiffJsonRoundTrip )
     // that match across both sides) is still caught by the equality
     // assertion below.
     KIID::SeedGenerator( 700 );
-    KIID idA, idB, childKiid;
+    KIID            idA, idB, childKiid;
     const KIID_PATH pathA = KIID_PATH( wxS( "/" ) + idA.AsString() );
     const KIID_PATH pathB = KIID_PATH( wxS( "/" ) + idB.AsString() );
 
     PROJECT_DIFF p;
 
     DOCUMENT_DIFF docA;
-    docA.path    = wxS( "board.kicad_pcb" );
+    docA.path = wxS( "board.kicad_pcb" );
     docA.docType = wxS( "kicad_pcb" );
 
     ITEM_CHANGE c1;
-    c1.id       = pathA;
+    c1.id = pathA;
     c1.typeName = wxS( "PCB_VIA" );
-    c1.kind     = CHANGE_KIND::ADDED;
-    c1.bbox     = BOX2I( VECTOR2I( 100, 200 ), VECTOR2I( 50, 50 ) );
+    c1.kind = CHANGE_KIND::ADDED;
+    c1.bbox = BOX2I( VECTOR2I( 100, 200 ), VECTOR2I( 50, 50 ) );
     docA.changes.push_back( c1 );
     p.documents.push_back( docA );
 
     DOCUMENT_DIFF docB;
-    docB.path    = wxS( "sheet.kicad_sch" );
+    docB.path = wxS( "sheet.kicad_sch" );
     docB.docType = wxS( "kicad_sch" );
 
     ITEM_CHANGE c2;
-    c2.id       = pathB;
+    c2.id = pathB;
     c2.typeName = wxS( "SCH_LABEL" );
-    c2.kind     = CHANGE_KIND::MODIFIED;
-    c2.bbox     = BOX2I( VECTOR2I( 0, 0 ), VECTOR2I( 30, 10 ) );
-    c2.refdes   = wxS( "NET_A" );
+    c2.kind = CHANGE_KIND::MODIFIED;
+    c2.bbox = BOX2I( VECTOR2I( 0, 0 ), VECTOR2I( 30, 10 ) );
+    c2.refdes = wxS( "NET_A" );
 
     PROPERTY_DELTA d;
-    d.name   = wxS( "Width" );
+    d.name = wxS( "Width" );
     d.before = DIFF_VALUE::FromInt( 100 );
-    d.after  = DIFF_VALUE::FromInt( 200 );
+    d.after = DIFF_VALUE::FromInt( 200 );
     c2.properties.push_back( d );
 
     ITEM_CHANGE childChange;
-    childChange.id       = KIID_PATH( wxS( "/" ) + childKiid.AsString() );
+    childChange.id = KIID_PATH( wxS( "/" ) + childKiid.AsString() );
     childChange.typeName = wxS( "SCH_PIN" );
-    childChange.kind     = CHANGE_KIND::MODIFIED;
+    childChange.kind = CHANGE_KIND::MODIFIED;
     c2.children.push_back( childChange );
 
     docB.changes.push_back( c2 );
@@ -363,9 +359,9 @@ BOOST_AUTO_TEST_CASE( ProjectDiffJsonRoundTrip )
     BOOST_REQUIRE_EQUAL( out.documents.size(), 2u );
     // Pin path + docType per document so an array-iteration regression
     // (e.g. duplicating documents[0]) trips. Size-only would miss that.
-    BOOST_CHECK_EQUAL( out.documents[0].path.ToStdString(),    "board.kicad_pcb" );
+    BOOST_CHECK_EQUAL( out.documents[0].path.ToStdString(), "board.kicad_pcb" );
     BOOST_CHECK_EQUAL( out.documents[0].docType.ToStdString(), "kicad_pcb" );
-    BOOST_CHECK_EQUAL( out.documents[1].path.ToStdString(),    "sheet.kicad_sch" );
+    BOOST_CHECK_EQUAL( out.documents[1].path.ToStdString(), "sheet.kicad_sch" );
     BOOST_CHECK_EQUAL( out.documents[1].docType.ToStdString(), "kicad_sch" );
 
     // Full ITEM_CHANGE equality subsumes id / typeName / kind / bbox /
@@ -381,7 +377,7 @@ BOOST_AUTO_TEST_CASE( ProjectDiffJsonRoundTrip )
 
 BOOST_AUTO_TEST_CASE( ChangeKindStringRoundTrip )
 {
-    BOOST_CHECK( ChangeKindFromString( "added" )   == CHANGE_KIND::ADDED );
+    BOOST_CHECK( ChangeKindFromString( "added" ) == CHANGE_KIND::ADDED );
     BOOST_CHECK( ChangeKindFromString( "removed" ) == CHANGE_KIND::REMOVED );
     BOOST_CHECK( ChangeKindFromString( "modified" ) == CHANGE_KIND::MODIFIED );
     BOOST_CHECK( ChangeKindFromString( "collision" ) == CHANGE_KIND::COLLISION );
@@ -414,9 +410,9 @@ BOOST_AUTO_TEST_CASE( JsonEncodesUtf8NotLocale )
     BOOST_CHECK( back == v );
 
     PROPERTY_DELTA d;
-    d.name   = wxString::FromUTF8( "Réf" );
+    d.name = wxString::FromUTF8( "Réf" );
     d.before = v;
-    d.after  = DIFF_VALUE::FromString( wxString::FromUTF8( "föo" ) );
+    d.after = DIFF_VALUE::FromString( wxString::FromUTF8( "föo" ) );
     PROPERTY_DELTA dback = PROPERTY_DELTA::FromJson( d.ToJson() );
     BOOST_CHECK( dback == d );
 }
@@ -425,8 +421,7 @@ BOOST_AUTO_TEST_CASE( JsonEncodesUtf8NotLocale )
 #ifndef _WIN32
 BOOST_AUTO_TEST_CASE( WriteDiffOutputStdoutWritesContent )
 {
-    std::ostream* savedLog = boost::unit_test::unit_test_log.get_stream(
-            boost::unit_test::OF_CLF );
+    std::ostream* savedLog = boost::unit_test::unit_test_log.get_stream( boost::unit_test::OF_CLF );
     boost::unit_test::unit_test_log.set_stream( std::cerr );
 
     fflush( stdout );
@@ -447,7 +442,7 @@ BOOST_AUTO_TEST_CASE( WriteDiffOutputStdoutWritesContent )
     BOOST_REQUIRE_EQUAL( dup2( savedStdout, STDOUT_FILENO ), STDOUT_FILENO );
     close( savedStdout );
 
-    char buffer[256] = {};
+    char    buffer[256] = {};
     ssize_t bytesRead = read( pipeFd[0], buffer, sizeof( buffer ) - 1 );
     close( pipeFd[0] );
 
@@ -470,11 +465,10 @@ BOOST_AUTO_TEST_CASE( WriteDiffOutputStdoutWritesContent )
 
 BOOST_AUTO_TEST_CASE( DiffValueInequalityAcrossPayloads )
 {
-    BOOST_CHECK( DIFF_VALUE::FromInt( 1 )           != DIFF_VALUE::FromInt( 2 ) );
-    BOOST_CHECK( DIFF_VALUE::FromInt64( 1LL )       != DIFF_VALUE::FromInt64( 2LL ) );
-    BOOST_CHECK( DIFF_VALUE::FromDouble( 1.0 )      != DIFF_VALUE::FromDouble( 2.0 ) );
-    BOOST_CHECK( DIFF_VALUE::FromString( wxS( "a" ) )
-                 != DIFF_VALUE::FromString( wxS( "b" ) ) );
+    BOOST_CHECK( DIFF_VALUE::FromInt( 1 ) != DIFF_VALUE::FromInt( 2 ) );
+    BOOST_CHECK( DIFF_VALUE::FromInt64( 1LL ) != DIFF_VALUE::FromInt64( 2LL ) );
+    BOOST_CHECK( DIFF_VALUE::FromDouble( 1.0 ) != DIFF_VALUE::FromDouble( 2.0 ) );
+    BOOST_CHECK( DIFF_VALUE::FromString( wxS( "a" ) ) != DIFF_VALUE::FromString( wxS( "b" ) ) );
 
     KIID::SeedGenerator( 600 );
     KIID k1, k2;
@@ -483,8 +477,7 @@ BOOST_AUTO_TEST_CASE( DiffValueInequalityAcrossPayloads )
     BOOST_REQUIRE( k1 != k2 );
     BOOST_CHECK( DIFF_VALUE::FromKiid( k1 ) != DIFF_VALUE::FromKiid( k2 ) );
 
-    BOOST_CHECK( DIFF_VALUE::FromVector2I( VECTOR2I( 1, 2 ) )
-                 != DIFF_VALUE::FromVector2I( VECTOR2I( 3, 4 ) ) );
+    BOOST_CHECK( DIFF_VALUE::FromVector2I( VECTOR2I( 1, 2 ) ) != DIFF_VALUE::FromVector2I( VECTOR2I( 3, 4 ) ) );
     BOOST_CHECK( DIFF_VALUE::FromBox2I( BOX2I( VECTOR2I( 0, 0 ), VECTOR2I( 10, 10 ) ) )
                  != DIFF_VALUE::FromBox2I( BOX2I( VECTOR2I( 0, 0 ), VECTOR2I( 20, 20 ) ) ) );
     BOOST_CHECK( DIFF_VALUE::FromColor( KIGFX::COLOR4D( 1, 0, 0, 1 ) )
@@ -499,9 +492,9 @@ BOOST_AUTO_TEST_CASE( DiffValueInequalityAcrossTypes )
     // Same logical "1" but different DIFF_VALUE::T discriminator must NOT
     // compare equal — otherwise the merge engine could auto-resolve a
     // type change as a no-op.
-    BOOST_CHECK( DIFF_VALUE::FromInt( 1 )    != DIFF_VALUE::FromInt64( 1LL ) );
-    BOOST_CHECK( DIFF_VALUE::FromInt( 1 )    != DIFF_VALUE::FromDouble( 1.0 ) );
-    BOOST_CHECK( DIFF_VALUE::FromBool( true) != DIFF_VALUE::FromInt( 1 ) );
+    BOOST_CHECK( DIFF_VALUE::FromInt( 1 ) != DIFF_VALUE::FromInt64( 1LL ) );
+    BOOST_CHECK( DIFF_VALUE::FromInt( 1 ) != DIFF_VALUE::FromDouble( 1.0 ) );
+    BOOST_CHECK( DIFF_VALUE::FromBool( true ) != DIFF_VALUE::FromInt( 1 ) );
     BOOST_CHECK( DIFF_VALUE::FromString( wxS( "1" ) ) != DIFF_VALUE::FromInt( 1 ) );
 
     DIFF_VALUE none;
@@ -522,9 +515,9 @@ BOOST_AUTO_TEST_CASE( DiffValueNoneEqualsNone )
 BOOST_AUTO_TEST_CASE( PropertyDeltaEqualityFieldSensitive )
 {
     PROPERTY_DELTA a;
-    a.name   = wxS( "Width" );
+    a.name = wxS( "Width" );
     a.before = DIFF_VALUE::FromInt( 10 );
-    a.after  = DIFF_VALUE::FromInt( 20 );
+    a.after = DIFF_VALUE::FromInt( 20 );
 
     PROPERTY_DELTA b = a;
     BOOST_CHECK( a == b );
@@ -532,12 +525,12 @@ BOOST_AUTO_TEST_CASE( PropertyDeltaEqualityFieldSensitive )
     b.name = wxS( "Layer" );
     BOOST_CHECK( a != b );
 
-    b      = a;
+    b = a;
     b.before = DIFF_VALUE::FromInt( 99 );
     BOOST_CHECK( a != b );
 
-    b      = a;
-    b.after  = DIFF_VALUE::FromInt( 99 );
+    b = a;
+    b.after = DIFF_VALUE::FromInt( 99 );
     BOOST_CHECK( a != b );
 }
 
@@ -555,17 +548,17 @@ BOOST_AUTO_TEST_CASE( ItemChangeEqualityChildrenSensitive )
     KIID parent, padIdA, padIdB;
 
     ITEM_CHANGE a;
-    a.id       = KIID_PATH( wxS( "/" ) + parent.AsString() );
+    a.id = KIID_PATH( wxS( "/" ) + parent.AsString() );
     a.typeName = wxS( "FOOTPRINT" );
-    a.kind     = CHANGE_KIND::MODIFIED;
+    a.kind = CHANGE_KIND::MODIFIED;
 
     ITEM_CHANGE b = a;
     BOOST_CHECK( a == b );
 
     ITEM_CHANGE child;
-    child.id       = KIID_PATH( wxS( "/" ) + padIdA.AsString() );
+    child.id = KIID_PATH( wxS( "/" ) + padIdA.AsString() );
     child.typeName = wxS( "PAD" );
-    child.kind     = CHANGE_KIND::MODIFIED;
+    child.kind = CHANGE_KIND::MODIFIED;
     b.children.push_back( child );
     BOOST_CHECK( a != b );
 
@@ -573,9 +566,9 @@ BOOST_AUTO_TEST_CASE( ItemChangeEqualityChildrenSensitive )
     // operator== would falsely report equal here — the recursive content
     // comparison is what catches the divergence.
     ITEM_CHANGE differentChild;
-    differentChild.id       = KIID_PATH( wxS( "/" ) + padIdB.AsString() );
+    differentChild.id = KIID_PATH( wxS( "/" ) + padIdB.AsString() );
     differentChild.typeName = wxS( "PAD" );
-    differentChild.kind     = CHANGE_KIND::MODIFIED;
+    differentChild.kind = CHANGE_KIND::MODIFIED;
     a.children.push_back( differentChild );
     BOOST_CHECK( a != b );
 

@@ -100,7 +100,7 @@ PANEL_SETUP_TRACKS_AND_VIAS::PANEL_SETUP_TRACKS_AND_VIAS( wxWindow* aParentWindo
 
     // Ensure width of columns is enough to enter any reasonable value
     WX_GRID* grid_list[] = { m_trackWidthsGrid, m_viaSizesGrid, m_diffPairsGrid, nullptr };
-    int min_linesize = m_trackWidthsGrid->GetTextExtent( wxT( "000.000000 mm " ) ).x;
+    int      min_linesize = m_trackWidthsGrid->GetTextExtent( wxT( "000.000000 mm " ) ).x;
 
     for( int ii = 0; grid_list[ii]; ii++ )
     {
@@ -111,7 +111,7 @@ PANEL_SETUP_TRACKS_AND_VIAS::PANEL_SETUP_TRACKS_AND_VIAS( wxWindow* aParentWindo
             int min_w = curr_grid->GetVisibleWidth( col, true, true, true );
             int best_w = std::max( min_linesize, min_w );
             curr_grid->SetColMinimalWidth( col, best_w );
-            curr_grid->SetColSize( col,best_w );
+            curr_grid->SetColSize( col, best_w );
         }
     }
 
@@ -143,7 +143,7 @@ void PANEL_SETUP_TRACKS_AND_VIAS::OnSortTrackWidthsClick( wxCommandEvent& aEvent
 
     wxGridUpdateLocker lock( m_trackWidthsGrid );
 
-    for( int row = 0; row < m_trackWidthsGrid->GetNumberRows();  ++row )
+    for( int row = 0; row < m_trackWidthsGrid->GetNumberRows(); ++row )
     {
         msg = m_trackWidthsGrid->GetCellValue( row, TR_WIDTH_COL );
 
@@ -172,7 +172,7 @@ void PANEL_SETUP_TRACKS_AND_VIAS::OnSortViaSizesClick( wxCommandEvent& aEvent [[
 
     wxGridUpdateLocker lock( m_viaSizesGrid );
 
-    for( int row = 0; row < m_viaSizesGrid->GetNumberRows();  ++row )
+    for( int row = 0; row < m_viaSizesGrid->GetNumberRows(); ++row )
     {
         msg = m_viaSizesGrid->GetCellValue( row, VIA_SIZE_COL );
 
@@ -211,7 +211,7 @@ void PANEL_SETUP_TRACKS_AND_VIAS::OnSortDiffPairsClick( wxCommandEvent& aEvent [
 
     wxGridUpdateLocker lock( m_diffPairsGrid );
 
-    for( int row = 0; row < m_diffPairsGrid->GetNumberRows();  ++row )
+    for( int row = 0; row < m_diffPairsGrid->GetNumberRows(); ++row )
     {
         msg = m_diffPairsGrid->GetCellValue( row, DP_WIDTH_COL );
 
@@ -245,7 +245,7 @@ void PANEL_SETUP_TRACKS_AND_VIAS::onUnitsChanged( wxCommandEvent& aEvent )
     BOARD_DESIGN_SETTINGS  tempBDS( nullptr, "dummy" );
     BOARD_DESIGN_SETTINGS* saveBDS = m_BrdSettings;
 
-    m_BrdSettings = &tempBDS;       // No, address of stack var does not escape function
+    m_BrdSettings = &tempBDS; // No, address of stack var does not escape function
 
     TransferDataFromWindow();
     TransferDataToWindow();
@@ -298,13 +298,13 @@ bool PANEL_SETUP_TRACKS_AND_VIAS::TransferDataFromWindow()
 
     // Test ONLY for malformed data.  Design rules and constraints are the business of DRC.
 
-    for( int row = 0; row < m_trackWidthsGrid->GetNumberRows();  ++row )
+    for( int row = 0; row < m_trackWidthsGrid->GetNumberRows(); ++row )
     {
         if( !m_trackWidthsGrid->GetCellValue( row, TR_WIDTH_COL ).IsEmpty() )
             trackWidths.push_back( m_trackWidthsGrid->GetUnitValue( row, TR_WIDTH_COL ) );
     }
 
-    for( int row = 0; row < m_viaSizesGrid->GetNumberRows();  ++row )
+    for( int row = 0; row < m_viaSizesGrid->GetNumberRows(); ++row )
     {
         if( !m_viaSizesGrid->GetCellValue( row, VIA_SIZE_COL ).IsEmpty() )
         {
@@ -318,7 +318,7 @@ bool PANEL_SETUP_TRACKS_AND_VIAS::TransferDataFromWindow()
         }
     }
 
-    for( int row = 0; row < m_diffPairsGrid->GetNumberRows();  ++row )
+    for( int row = 0; row < m_diffPairsGrid->GetNumberRows(); ++row )
     {
         if( !m_diffPairsGrid->GetCellValue( row, DP_WIDTH_COL ).IsEmpty() )
         {
@@ -342,13 +342,13 @@ bool PANEL_SETUP_TRACKS_AND_VIAS::TransferDataFromWindow()
 
     // These are all stored in project file, not board, so no need for OnModify()
 
-    trackWidths.insert( trackWidths.begin(), 0 );         // dummy value for "use netclass"
+    trackWidths.insert( trackWidths.begin(), 0 ); // dummy value for "use netclass"
     m_BrdSettings->m_TrackWidthList = trackWidths;
 
-    vias.insert( vias.begin(), { 0, 0 } );                // dummy value for "use netclass"
+    vias.insert( vias.begin(), { 0, 0 } ); // dummy value for "use netclass"
     m_BrdSettings->m_ViasDimensionsList = vias;
 
-    diffPairs.insert( diffPairs.begin(), { 0, 0, 0 } );   // dummy value for "use netclass"
+    diffPairs.insert( diffPairs.begin(), { 0, 0, 0 } ); // dummy value for "use netclass"
     m_BrdSettings->m_DiffPairDimensionsList = diffPairs;
 
     return true;
@@ -357,9 +357,8 @@ bool PANEL_SETUP_TRACKS_AND_VIAS::TransferDataFromWindow()
 
 bool PANEL_SETUP_TRACKS_AND_VIAS::commitPendingChanges( bool aQuietMode )
 {
-    return m_trackWidthsGrid->CommitPendingChanges( aQuietMode )
-                && m_viaSizesGrid->CommitPendingChanges( aQuietMode )
-                && m_diffPairsGrid->CommitPendingChanges( aQuietMode );
+    return m_trackWidthsGrid->CommitPendingChanges( aQuietMode ) && m_viaSizesGrid->CommitPendingChanges( aQuietMode )
+           && m_diffPairsGrid->CommitPendingChanges( aQuietMode );
 }
 
 
@@ -371,7 +370,7 @@ bool PANEL_SETUP_TRACKS_AND_VIAS::Validate()
     wxString msg;
 
     // Test vias
-    for( int row = 0; row < m_viaSizesGrid->GetNumberRows();  ++row )
+    for( int row = 0; row < m_viaSizesGrid->GetNumberRows(); ++row )
     {
         wxString viaDia = m_viaSizesGrid->GetCellValue( row, VIA_SIZE_COL );
         wxString viaDrill = m_viaSizesGrid->GetCellValue( row, VIA_DRILL_COL );
@@ -588,4 +587,3 @@ void PANEL_SETUP_TRACKS_AND_VIAS::ImportSettingsFrom( BOARD* aBoard )
 
     m_BrdSettings = savedSettings;
 }
-

@@ -72,9 +72,9 @@ PCB_SHAPE MakeHorizontalStadium()
 // of the same circle stays inside the slot and must read as clear (true).
 BOOST_AUTO_TEST_CASE( CreepageStadiumCapsBlockOuterSide )
 {
-    PCB_SHAPE                       slot = MakeHorizontalStadium();
-    std::vector<BOARD_ITEM*>        edges = { &slot };
-    std::vector<const BOARD_ITEM*>  dontTest;
+    PCB_SHAPE                      slot = MakeHorizontalStadium();
+    std::vector<BOARD_ITEM*>       edges = { &slot };
+    std::vector<const BOARD_ITEM*> dontTest;
 
     const int oneMM = pcbIUScale.mmToIU( 1 );
     const int halfMM = pcbIUScale.mmToIU( 0.5 );

@@ -131,10 +131,8 @@ protected:
 
 // Helper macros to check the number of points in the edit points object
 // Still a bug, but at least it won't segfault if the number of points is wrong
-#define CHECK_POINT_COUNT( aPoints, aExpected ) \
-    wxCHECK( aPoints.PointsSize() == aExpected, /* void */ )
-#define CHECK_POINT_COUNT_GE( aPoints, aExpected ) \
-    wxCHECK( aPoints.PointsSize() >= aExpected, /* void */ )
+#define CHECK_POINT_COUNT( aPoints, aExpected ) wxCHECK( aPoints.PointsSize() == aExpected, /* void */ )
+#define CHECK_POINT_COUNT_GE( aPoints, aExpected ) wxCHECK( aPoints.PointsSize() >= aExpected, /* void */ )
 
 
 /**
@@ -149,7 +147,8 @@ class POLYGON_POINT_EDIT_BEHAVIOR : public POINT_EDIT_BEHAVIOR
 public:
     POLYGON_POINT_EDIT_BEHAVIOR( SHAPE_POLY_SET& aPolygon ) :
             m_polygon( aPolygon )
-    {}
+    {
+    }
 
     /**
      * Build the edit points for the given polygon outline.
@@ -175,10 +174,7 @@ public:
      */
     static void RemoveNullSegmentsIfPolygonSurvives( SHAPE_POLY_SET& aOutline );
 
-    void MakePoints( EDIT_POINTS& aPoints ) override
-    {
-        BuildForPolyOutline( aPoints, m_polygon );
-    }
+    void MakePoints( EDIT_POINTS& aPoints ) override { BuildForPolyOutline( aPoints, m_polygon ); }
 
     bool UpdatePoints( EDIT_POINTS& aPoints ) override
     {
@@ -235,8 +231,7 @@ public:
     void UpdateItem( const EDIT_POINT& aEditedPoint, EDIT_POINTS& aPoints, COMMIT& aCommit [[maybe_unused]],
                      std::vector<EDA_ITEM*>& aUpdatedItems [[maybe_unused]] ) override
     {
-        POLYGON_POINT_EDIT_BEHAVIOR::UpdateOutlineFromPoints(
-                m_shape.GetPolyShape(), aEditedPoint, aPoints );
+        POLYGON_POINT_EDIT_BEHAVIOR::UpdateOutlineFromPoints( m_shape.GetPolyShape(), aEditedPoint, aPoints );
     }
 
     bool UpdateItemAppliesAllPoints() const override { return true; }
@@ -270,8 +265,7 @@ public:
     void UpdateItem( const EDIT_POINT& aEditedPoint, EDIT_POINTS& aPoints, COMMIT& aCommit,
                      std::vector<EDA_ITEM*>& aUpdatedItems ) override;
 
-    OPT_VECTOR2I Get45DegreeConstrainer( const EDIT_POINT& aEditedPoint,
-                                         EDIT_POINTS&      aPoints ) const override;
+    OPT_VECTOR2I Get45DegreeConstrainer( const EDIT_POINT& aEditedPoint, EDIT_POINTS& aPoints ) const override;
 
 protected:
     enum SEGMENT_POINTS
@@ -306,8 +300,7 @@ public:
     void UpdateItem( const EDIT_POINT& aEditedPoint, EDIT_POINTS& aPoints, COMMIT& aCommit,
                      std::vector<EDA_ITEM*>& aUpdatedItems ) override;
 
-    OPT_VECTOR2I Get45DegreeConstrainer( const EDIT_POINT& aEditedPoint,
-                                         EDIT_POINTS&      aPoints ) const override;
+    OPT_VECTOR2I Get45DegreeConstrainer( const EDIT_POINT& aEditedPoint, EDIT_POINTS& aPoints ) const override;
 
 protected:
     enum CIRCLE_POINTS
@@ -504,8 +497,7 @@ private:
 class EDA_ARC_POINT_EDIT_BEHAVIOR : public POINT_EDIT_BEHAVIOR
 {
 public:
-    EDA_ARC_POINT_EDIT_BEHAVIOR( EDA_SHAPE& aArc, const ARC_EDIT_MODE& aArcEditMode,
-                                 KIGFX::VIEW_CONTROLS& aViewContols,
+    EDA_ARC_POINT_EDIT_BEHAVIOR( EDA_SHAPE& aArc, const ARC_EDIT_MODE& aArcEditMode, KIGFX::VIEW_CONTROLS& aViewContols,
                                  const EDA_IU_SCALE& aIuScale );
 
     void MakePoints( EDIT_POINTS& aPoints ) override;
@@ -531,7 +523,7 @@ private:
     const ARC_EDIT_MODE&  m_arcEditMode;
     KIGFX::VIEW_CONTROLS& m_viewControls;
     // IU scale of the owning editor, used to derive the minimum arc radius
-    const EDA_IU_SCALE&   m_iuScale;
+    const EDA_IU_SCALE& m_iuScale;
 };
 
 
@@ -546,15 +538,13 @@ namespace KI_ARC_EDIT
  * @p aIuScale's units, so callers pass their own scale to avoid snapping
  * small arcs up to the PCB minimum.  Exposed for unit testing.
  */
-void EditArcEndpointKeepCenter( EDA_SHAPE& aArc, const VECTOR2I& aCenter, const VECTOR2I& aStart,
-                                const VECTOR2I& aMid, const VECTOR2I& aEnd, const VECTOR2I& aCursor,
-                                const EDA_IU_SCALE& aIuScale );
+void EditArcEndpointKeepCenter( EDA_SHAPE& aArc, const VECTOR2I& aCenter, const VECTOR2I& aStart, const VECTOR2I& aMid,
+                                const VECTOR2I& aEnd, const VECTOR2I& aCursor, const EDA_IU_SCALE& aIuScale );
 
 /**
  * Move the mid point of an arc while keeping the center, rotating the
  * endpoints onto the new radius.  See EditArcEndpointKeepCenter for @p aIuScale.
  */
-void EditArcMidKeepCenter( EDA_SHAPE& aArc, const VECTOR2I& aCenter, const VECTOR2I& aStart,
-                           const VECTOR2I& aMid, const VECTOR2I& aEnd, const VECTOR2I& aCursor,
-                           const EDA_IU_SCALE& aIuScale );
+void EditArcMidKeepCenter( EDA_SHAPE& aArc, const VECTOR2I& aCenter, const VECTOR2I& aStart, const VECTOR2I& aMid,
+                           const VECTOR2I& aEnd, const VECTOR2I& aCursor, const EDA_IU_SCALE& aIuScale );
 } // namespace KI_ARC_EDIT

@@ -35,10 +35,9 @@ wxString fusing_current_help =
 #include "fusing_current_help.h"
 
 
-PANEL_FUSING_CURRENT::PANEL_FUSING_CURRENT( wxWindow * parent, wxWindowID id,
-                                            const wxPoint& pos, const wxSize& size,
-                                            long style, const wxString& name ) :
-PANEL_FUSING_CURRENT_BASE( parent, id, pos, size, style, name )
+        PANEL_FUSING_CURRENT::PANEL_FUSING_CURRENT( wxWindow * parent, wxWindowID id, const wxPoint& pos,
+                                                    const wxSize& size, long style, const wxString& name ) :
+        PANEL_FUSING_CURRENT_BASE( parent, id, pos, size, style, name )
 {
     m_ambientUnit->SetLabel( wxT( "°C" ) );
     m_meltingUnit->SetLabel( wxT( "°C" ) );
@@ -46,7 +45,7 @@ PANEL_FUSING_CURRENT_BASE( parent, id, pos, size, style, name )
     // Set some defaults
     m_ambientValue->SetValue( wxString::Format( wxT( "%i" ), 25 ) );
     m_meltingValue->SetValue( wxString::Format( wxT( "%i" ), 1084 ) ); // Value for copper
-    m_meltingValue->SetEditable( false ); // For now, this panel only works for copper.
+    m_meltingValue->SetEditable( false );                              // For now, this panel only works for copper.
     m_widthValue->SetValue( wxString::Format( wxT( "%f" ), 0.1 ) );
     m_thicknessValue->SetValue( wxString::Format( wxT( "%f" ), 0.035 ) );
     m_currentValue->SetValue( wxString::Format( wxT( "%f" ), 10.0 ) );
@@ -79,11 +78,11 @@ void PANEL_FUSING_CURRENT::m_onCalculateClick( wxCommandEvent& event [[maybe_unu
     double Tm, Ta, I, W, T, time;
     bool   valid_Tm, valid_Ta, valid_I, valid_W, valid_T, valid_time;
 
-    valid_Tm   = m_meltingValue->GetValue().ToDouble( &Tm );
-    valid_Ta   = m_ambientValue->GetValue().ToDouble( &Ta );
-    valid_I    = m_currentValue->GetValue().ToDouble( &I );
-    valid_W    = m_widthValue->GetValue().ToDouble( &W );
-    valid_T    = m_thicknessValue->GetValue().ToDouble( &T );
+    valid_Tm = m_meltingValue->GetValue().ToDouble( &Tm );
+    valid_Ta = m_ambientValue->GetValue().ToDouble( &Ta );
+    valid_I = m_currentValue->GetValue().ToDouble( &I );
+    valid_W = m_widthValue->GetValue().ToDouble( &W );
+    valid_T = m_thicknessValue->GetValue().ToDouble( &T );
     valid_time = m_timeValue->GetValue().ToDouble( &time );
 
     double scalingT, scalingW;
@@ -93,11 +92,11 @@ void PANEL_FUSING_CURRENT::m_onCalculateClick( wxCommandEvent& event [[maybe_unu
     T *= scalingT;
     W *= scalingW;
 
-    valid_Tm   &= std::isfinite( Tm );
-    valid_Ta   &= std::isfinite( Ta );
-    valid_I    &= std::isfinite( I );
-    valid_W    &= std::isfinite( W );
-    valid_T    &= std::isfinite( T );
+    valid_Tm &= std::isfinite( Tm );
+    valid_Ta &= std::isfinite( Ta );
+    valid_I &= std::isfinite( I );
+    valid_W &= std::isfinite( W );
+    valid_T &= std::isfinite( T );
     valid_time &= std::isfinite( time );
 
     if( valid_Tm && valid_Ta )
@@ -106,12 +105,12 @@ void PANEL_FUSING_CURRENT::m_onCalculateClick( wxCommandEvent& event [[maybe_unu
         valid_Ta &= ( Tm > Ta ) && ( Ta > ABS_ZERO );
     }
 
-    valid_I    &= ( I > 0 );
-    valid_W    &= ( W > 0 );
-    valid_T    &= ( T > 0 );
+    valid_I &= ( I > 0 );
+    valid_W &= ( W > 0 );
+    valid_T &= ( T > 0 );
     valid_time &= ( time > 0 );
 
-    double A     = W * T;
+    double A = W * T;
 
     // The energy required for copper to change phase ( fusion ) is 13.05 kJ / mol.
     // Copper molar mass is 0.06355 kg/mol
@@ -212,9 +211,9 @@ void PANEL_FUSING_CURRENT::m_onCalculateClick( wxCommandEvent& event [[maybe_unu
     // https://adam-research.de/pdfs/TRM_WhitePaper10_AdiabaticWire.pdf
     // We approximate the track with a circle having the same area.
 
-    double r = sqrt( A / M_PI );              // radius in m;
-    double epsilon = 5.67e-8;                 // Stefan-Boltzmann constant in W / ( m^2 K^4 )
-    double sigma   = 0.5;                     // Surface radiative emissivity ( no unit )
+    double r = sqrt( A / M_PI ); // radius in m;
+    double epsilon = 5.67e-8;    // Stefan-Boltzmann constant in W / ( m^2 K^4 )
+    double sigma = 0.5;          // Surface radiative emissivity ( no unit )
     // sigma is according to paper, between polished and oxidized
 
     double tmKelvin = Tm - ABS_ZERO;
@@ -228,7 +227,6 @@ void PANEL_FUSING_CURRENT::m_onCalculateClick( wxCommandEvent& event [[maybe_unu
     }
     else
     {
-        m_comment->SetLabel( _( "Current calculation is underestimated due to long fusing time."
-                              ) );
+        m_comment->SetLabel( _( "Current calculation is underestimated due to long fusing time." ) );
     }
 }

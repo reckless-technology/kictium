@@ -143,9 +143,9 @@ private:
 
         switch( GetPopupMenuSelectionFromUser( menu ) )
         {
-        case ID_CHECK_ALL:   checkAll( true ); break;
+        case ID_CHECK_ALL: checkAll( true ); break;
         case ID_UNCHECK_ALL: checkAll( false ); break;
-        default:             break;
+        default: break;
         }
     }
 

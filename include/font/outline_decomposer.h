@@ -39,11 +39,11 @@
 namespace KIFONT
 {
 
-constexpr int GLYPH_DEFAULT_DPI = 72;  ///< FreeType default
+constexpr int GLYPH_DEFAULT_DPI = 72; ///< FreeType default
 
 // The FreeType default of 72 DPI is not enough for outline decomposition;
 // so we'll use something larger than that.
-constexpr int GLYPH_RESOLUTION  = 1152;
+constexpr int    GLYPH_RESOLUTION = 1152;
 constexpr double GLYPH_SIZE_SCALER = GLYPH_DEFAULT_DPI / (double) GLYPH_RESOLUTION;
 
 struct CONTOUR
@@ -85,38 +85,25 @@ private:
      */
     int winding( const std::vector<VECTOR2D>& aContour ) const;
 
-    inline static unsigned int onCurve( char aTags )
-    {
-        return aTags & 0x1;
-    }
+    inline static unsigned int onCurve( char aTags ) { return aTags & 0x1; }
 
-    inline static unsigned int thirdOrderBezierPoint( char aTags )
-    {
-        return onCurve( aTags ) ? 0 : aTags & 0x2;
-    }
+    inline static unsigned int thirdOrderBezierPoint( char aTags ) { return onCurve( aTags ) ? 0 : aTags & 0x2; }
 
     inline static unsigned int secondOrderBezierPoint( char aTags )
     {
         return onCurve( aTags ) ? 0 : !thirdOrderBezierPoint( aTags );
     }
 
-    inline static unsigned int hasDropout( char aTags )
-    {
-        return aTags & 0x4;
-    }
+    inline static unsigned int hasDropout( char aTags ) { return aTags & 0x4; }
 
-    inline static unsigned int dropoutMode( char aTags )
-    {
-        return hasDropout( aTags ) ? ( aTags & 0x38 ) : 0;
-    }
+    inline static unsigned int dropoutMode( char aTags ) { return hasDropout( aTags ) ? ( aTags & 0x38 ) : 0; }
 
     // FT_Outline_Decompose callbacks
     static int moveTo( const FT_Vector* aEndPoint, void* aCallbackData );
 
     static int lineTo( const FT_Vector* aEndPoint, void* aCallbackData );
 
-    static int quadraticTo( const FT_Vector* aControlPoint, const FT_Vector* aEndPoint,
-                            void* aCallbackData );
+    static int quadraticTo( const FT_Vector* aControlPoint, const FT_Vector* aEndPoint, void* aCallbackData );
 
     static int cubicTo( const FT_Vector* aFirstControlPoint, const FT_Vector* aSecondControlPoint,
                         const FT_Vector* aEndPoint, void* aCallbackData );
@@ -125,9 +112,9 @@ private:
     FT_Outline&           m_outline;
     std::vector<CONTOUR>* m_contours;
 
-    VECTOR2D              m_lastEndPoint;
+    VECTOR2D m_lastEndPoint;
 };
 
 } //namespace KIFONT
 
-#endif      // OUTLINE_DECOMPOSER_H
+#endif // OUTLINE_DECOMPOSER_H

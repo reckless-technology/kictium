@@ -53,9 +53,9 @@ BOOST_AUTO_TEST_CASE( VcsNativeProjectContextPaths )
 {
     SCOPED_GIT_BACKEND       backend;
     KI_TEST::SCOPED_TEMP_DIR owner( "text-vcs-owner" );
-    const wxString projectFile = owner.PathStr() + "/multinetclasses.kicad_pro";
-    const wxString source = wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir() )
-                            + "/netlists/multinetclasses/multinetclasses.kicad_pro";
+    const wxString           projectFile = owner.PathStr() + "/multinetclasses.kicad_pro";
+    const wxString           source = wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir() )
+                                      + "/netlists/multinetclasses/multinetclasses.kicad_pro";
     BOOST_REQUIRE( wxCopyFile( source, projectFile ) );
     BOOST_REQUIRE( wxMkdir( owner.PathStr() + "/sub" ) );
     BOOST_REQUIRE( wxCopyFile( source, owner.PathStr() + "/sub/multinetclasses.kicad_pro" ) );
@@ -71,10 +71,10 @@ BOOST_AUTO_TEST_CASE( VcsNativeProjectContextPaths )
     BOOST_REQUIRE_EQUAL( git_index_write( index.get() ), GIT_OK );
     KI_TEST::CommitGitIndex( repo.get(), "Native project" );
     const wxString previous = TEXT_EVAL_VCS::GetContextPath();
-    const auto evaluateVcs = []( const wxString& expression )
+    const auto     evaluateVcs = []( const wxString& expression )
     {
         EXPRESSION_EVALUATOR evaluator;
-        const wxString result = evaluator.Evaluate( expression );
+        const wxString       result = evaluator.Evaluate( expression );
         BOOST_REQUIRE_MESSAGE( !evaluator.HasErrors(), evaluator.GetErrorSummary() );
         return result.ToStdString( wxConvUTF8 );
     };
@@ -88,7 +88,7 @@ BOOST_AUTO_TEST_CASE( VcsNativeProjectContextPaths )
 
     {
         TEXT_EVAL_VCS::CONTEXT_PATH_SCOPE context( owner.PathStr() );
-        const auto hash = commitHash();
+        const auto                        hash = commitHash();
         BOOST_REQUIRE_EQUAL( hash.size(), 40u );
         BOOST_CHECK_EQUAL( evaluateVcs( "@{vcsbranch()}" ), "owner" );
         BOOST_CHECK_EQUAL( commitHash( "multinetclasses.kicad_pro" ), hash );
@@ -111,11 +111,11 @@ BOOST_AUTO_TEST_CASE( VcsNativeProjectContextPaths )
     BOOST_CHECK_EQUAL( TEXT_EVAL_VCS::GetContextPath(), previous );
 
     {
-        TEXT_EVAL_VCS::CONTEXT_PATH_SCOPE context( owner.PathStr() );
-        TEXT_EVAL::ENVIRONMENT environment;
-        TEXT_EVAL::ENVIRONMENT_SCOPE frame( environment );
+        TEXT_EVAL_VCS::CONTEXT_PATH_SCOPE     context( owner.PathStr() );
+        TEXT_EVAL::ENVIRONMENT                environment;
+        TEXT_EVAL::ENVIRONMENT_SCOPE          frame( environment );
         TEXT_EVAL::ENVIRONMENT::SOURCE_VALUES sources;
-        wxString projectHash;
+        wxString                              projectHash;
 
         {
             TEXT_EVAL::SOURCE_SCOPE collect( environment, sources );
@@ -125,8 +125,8 @@ BOOST_AUTO_TEST_CASE( VcsNativeProjectContextPaths )
 
         git_oid        changedId = KI_TEST::CommitGitIndex( repo.get(), "Next native project" );
         git_reference* rawBranch = nullptr;
-        BOOST_REQUIRE_EQUAL( git_reference_create( &rawBranch, repo.get(), "refs/heads/changed",
-                                                   &changedId, 0, nullptr ), 0 );
+        BOOST_REQUIRE_EQUAL(
+                git_reference_create( &rawBranch, repo.get(), "refs/heads/changed", &changedId, 0, nullptr ), 0 );
         git_reference_free( rawBranch );
         BOOST_REQUIRE_EQUAL( git_repository_set_head( repo.get(), "refs/heads/changed" ), 0 );
         BOOST_CHECK_EQUAL( KIGIT::PROJECT_GIT_UTILS::GetCurrentHash( projectFile, false ), projectHash );
@@ -137,7 +137,7 @@ BOOST_AUTO_TEST_CASE( VcsNativeProjectContextPaths )
             BOOST_CHECK( TEXT_EVAL_VCS::ReadSource( key ) == value );
 
         {
-            TEXT_EVAL::ENVIRONMENT refreshed;
+            TEXT_EVAL::ENVIRONMENT       refreshed;
             TEXT_EVAL::ENVIRONMENT_SCOPE refreshedFrame( refreshed );
             BOOST_CHECK_EQUAL( evaluateVcs( "@{vcsbranch()}" ), "changed" );
             BOOST_CHECK( KIGIT::PROJECT_GIT_UTILS::GetCurrentHash( projectFile, false ) != projectHash );
@@ -212,89 +212,53 @@ BOOST_AUTO_TEST_CASE( RealWorldScenarios )
     evaluator.SetVariable( "trace_width", 0.2 );
     evaluator.SetVariable( "component_count", 45.0 );
     evaluator.SetVariable( "revision", 3.0 );
-    evaluator.SetVariable( std::string("project_name"), std::string("My PCB Project") );
-    evaluator.SetVariable( std::string("designer"), std::string("John Doe") );
+    evaluator.SetVariable( std::string( "project_name" ), std::string( "My PCB Project" ) );
+    evaluator.SetVariable( std::string( "designer" ), std::string( "John Doe" ) );
 
-    struct TestCase {
+    struct TestCase
+    {
         std::string expression;
         std::string expectedPattern; // Can be exact match or regex pattern
-        bool isRegex;
-        bool shouldError;
+        bool        isRegex;
+        bool        shouldError;
         std::string description;
     };
 
     const std::vector<TestCase> cases = {
         // Board dimension calculations
-        {
-            "Board area: @{${board_width} * ${board_height}} mm²",
-            "Board area: 8000 mm²",
-            false, false,
-            "Board area calculation"
-        },
-        {
-            "Perimeter: @{2 * (${board_width} + ${board_height})} mm",
-            "Perimeter: 360 mm",
-            false, false,
-            "Board perimeter calculation"
-        },
-        {
-            "Diagonal: @{format(sqrt(pow(${board_width}, 2) + pow(${board_height}, 2)), 1)} mm",
-            "Diagonal: 128.1 mm",
-            false, false,
-            "Board diagonal calculation"
-        },
+        { "Board area: @{${board_width} * ${board_height}} mm²", "Board area: 8000 mm²", false, false,
+          "Board area calculation" },
+        { "Perimeter: @{2 * (${board_width} + ${board_height})} mm", "Perimeter: 360 mm", false, false,
+          "Board perimeter calculation" },
+        { "Diagonal: @{format(sqrt(pow(${board_width}, 2) + pow(${board_height}, 2)), 1)} mm", "Diagonal: 128.1 mm",
+          false, false, "Board diagonal calculation" },
 
         // Text formatting scenarios
-        {
-            "Project: ${project_name} | Designer: ${designer} | Rev: @{${revision}}",
-            "Project: My PCB Project | Designer: John Doe | Rev: 3",
-            false, false,
-            "Title block information"
-        },
-        {
-            "Components: @{${component_count}} | Density: @{format(${component_count} / (${board_width} * ${board_height} / 10000), 2)} per cm²",
-            "Components: 45 | Density: 56.25 per cm²",
-            false, false,
-            "Component density calculation"
-        },
+        { "Project: ${project_name} | Designer: ${designer} | Rev: @{${revision}}",
+          "Project: My PCB Project | Designer: John Doe | Rev: 3", false, false, "Title block information" },
+        { "Components: @{${component_count}} | Density: @{format(${component_count} / (${board_width} * "
+          "${board_height} / 10000), 2)} per cm²",
+          "Components: 45 | Density: 56.25 per cm²", false, false, "Component density calculation" },
 
         // Date-based revision tracking
-        {
-            "Created: @{dateformat(today())} | Build: @{today()} days since epoch",
-            R"(Created: \d{4}-\d{2}-\d{2} \| Build: \d+ days since epoch)",
-            true, false,
-            "Date-based tracking"
-        },
+        { "Created: @{dateformat(today())} | Build: @{today()} days since epoch",
+          R"(Created: \d{4}-\d{2}-\d{2} \| Build: \d+ days since epoch)", true, false, "Date-based tracking" },
 
         // Conditional formatting
-        {
-            "Status: @{if(${component_count} > 50, \"Complex\", \"Simple\")} design",
-            "Status: Simple design",
-            false, false,
-            "Conditional design complexity"
-        },
-        {
-            "Status: @{if(${trace_width} >= 0.2, \"Standard\", \"Fine pitch\")} (@{${trace_width}}mm)",
-            "Status: Standard (0.2mm)",
-            false, false,
-            "Conditional trace width description"
-        },
+        { "Status: @{if(${component_count} > 50, \"Complex\", \"Simple\")} design", "Status: Simple design", false,
+          false, "Conditional design complexity" },
+        { "Status: @{if(${trace_width} >= 0.2, \"Standard\", \"Fine pitch\")} (@{${trace_width}}mm)",
+          "Status: Standard (0.2mm)", false, false, "Conditional trace width description" },
 
         // Multi-line documentation
-        {
-            "PCB Summary:\n- Size: @{${board_width}}×@{${board_height}}mm\n- Area: @{${board_width} * ${board_height}}mm²\n- Components: @{${component_count}}",
-            "PCB Summary:\n- Size: 100×80mm\n- Area: 8000mm²\n- Components: 45",
-            false, false,
-            "Multi-line documentation"
-        },
+        { "PCB Summary:\n- Size: @{${board_width}}×@{${board_height}}mm\n- Area: @{${board_width} * "
+          "${board_height}}mm²\n- Components: @{${component_count}}",
+          "PCB Summary:\n- Size: 100×80mm\n- Area: 8000mm²\n- Components: 45", false, false,
+          "Multi-line documentation" },
 
         // Error scenarios - undefined variables error and return unchanged
-        {
-            "Invalid: @{${undefined_var}} test",
-            "Invalid: @{${undefined_var}} test",
-            false, true,
-            "Undefined variable behavior"
-        },
+        { "Invalid: @{${undefined_var}} test", "Invalid: @{${undefined_var}} test", false, true,
+          "Undefined variable behavior" },
     };
 
     for( const auto& testCase : cases )
@@ -303,27 +267,25 @@ BOOST_AUTO_TEST_CASE( RealWorldScenarios )
 
         if( testCase.shouldError )
         {
-            BOOST_CHECK_MESSAGE( evaluator.HasErrors(),
-                                "Expected error for: " + testCase.description );
+            BOOST_CHECK_MESSAGE( evaluator.HasErrors(), "Expected error for: " + testCase.description );
         }
         else
         {
-            BOOST_CHECK_MESSAGE( !evaluator.HasErrors(),
-                                "Unexpected error for: " + testCase.description +
-                                " - " + evaluator.GetErrorSummary().ToStdString() );
+            BOOST_CHECK_MESSAGE( !evaluator.HasErrors(), "Unexpected error for: " + testCase.description + " - "
+                                                                 + evaluator.GetErrorSummary().ToStdString() );
 
             if( testCase.isRegex )
             {
                 std::regex pattern( testCase.expectedPattern );
                 BOOST_CHECK_MESSAGE( std::regex_match( result.ToStdString( wxConvUTF8 ), pattern ),
-                                    "Result '" + result.ToStdString( wxConvUTF8 ) + "' doesn't match pattern '" +
-                                    testCase.expectedPattern + "' for: " + testCase.description );
+                                     "Result '" + result.ToStdString( wxConvUTF8 ) + "' doesn't match pattern '"
+                                             + testCase.expectedPattern + "' for: " + testCase.description );
             }
             else
             {
                 BOOST_CHECK_MESSAGE( result.ToStdString( wxConvUTF8 ) == testCase.expectedPattern,
-                                    "Expected '" + testCase.expectedPattern + "' but got '" +
-                                    result.ToStdString( wxConvUTF8 ) + "' for: " + testCase.description );
+                                     "Expected '" + testCase.expectedPattern + "' but got '"
+                                             + result.ToStdString( wxConvUTF8 ) + "' for: " + testCase.description );
             }
         }
     }
@@ -335,26 +297,27 @@ BOOST_AUTO_TEST_CASE( RealWorldScenarios )
 BOOST_AUTO_TEST_CASE( CallbackVariableResolution )
 {
     // Create evaluator with custom callback
-    auto variableCallback =
-            []( const std::string& varName ) -> calc_parser::RESULT<calc_parser::VALUE>
-            {
-                if( varName == "dynamic_value" )
-                    return calc_parser::MakeValue<calc_parser::VALUE>( 42.0 );
-                else if( varName == "dynamic_string" )
-                    return calc_parser::MakeValue<calc_parser::VALUE>( std::string( "Hello from callback" ) );
-                else if( varName == "computed_value" )
-                    return calc_parser::MakeValue<calc_parser::VALUE>( std::sin( 3.14159 / 4 ) * 100.0 );  // Should be about 70.7
-                else
-                    return calc_parser::MakeError<calc_parser::VALUE>( "Variable '" + varName + "' not found in callback" );
-            };
+    auto variableCallback = []( const std::string& varName ) -> calc_parser::RESULT<calc_parser::VALUE>
+    {
+        if( varName == "dynamic_value" )
+            return calc_parser::MakeValue<calc_parser::VALUE>( 42.0 );
+        else if( varName == "dynamic_string" )
+            return calc_parser::MakeValue<calc_parser::VALUE>( std::string( "Hello from callback" ) );
+        else if( varName == "computed_value" )
+            return calc_parser::MakeValue<calc_parser::VALUE>( std::sin( 3.14159 / 4 )
+                                                               * 100.0 ); // Should be about 70.7
+        else
+            return calc_parser::MakeError<calc_parser::VALUE>( "Variable '" + varName + "' not found in callback" );
+    };
 
     EXPRESSION_EVALUATOR evaluator( variableCallback, false );
 
-    struct TestCase {
+    struct TestCase
+    {
         std::string expression;
         std::string expected;
-        double tolerance;
-        bool shouldError;
+        double      tolerance;
+        bool        shouldError;
     };
 
     const std::vector<TestCase> cases = {
@@ -380,7 +343,7 @@ BOOST_AUTO_TEST_CASE( CallbackVariableResolution )
             if( testCase.tolerance > 0 )
             {
                 // For floating point comparisons, extract the number
-                std::regex numberRegex( R"([\d.]+)" );
+                std::regex  numberRegex( R"([\d.]+)" );
                 std::smatch match;
                 std::string resultStr = result.ToStdString( wxConvUTF8 );
                 if( std::regex_search( resultStr, match, numberRegex ) )
@@ -437,7 +400,8 @@ BOOST_AUTO_TEST_CASE( MemoryManagement )
     std::string complexExpression = "@{";
     for( int i = 0; i < 100; ++i )
     {
-        if( i > 0 ) complexExpression += " + ";
+        if( i > 0 )
+            complexExpression += " + ";
         complexExpression += std::to_string( i );
     }
     complexExpression += "}";
@@ -465,11 +429,12 @@ BOOST_AUTO_TEST_CASE( ParsingEdgeCases )
 {
     EXPRESSION_EVALUATOR evaluator;
 
-    struct TestCase {
+    struct TestCase
+    {
         std::string expression;
         std::string expected;
-        bool shouldError;
-        double precision;
+        bool        shouldError;
+        double      precision;
         std::string description;
     };
 
@@ -520,7 +485,7 @@ BOOST_AUTO_TEST_CASE( ParsingEdgeCases )
             if( testCase.precision > 0.0 )
             {
                 // For floating point comparisons, extract the number
-                std::regex numberRegex( R"([\d.eE+-]+)" );
+                std::regex  numberRegex( R"([\d.eE+-]+)" );
                 std::smatch match;
                 std::string resultStr = result.ToStdString( wxConvUTF8 );
                 if( std::regex_search( resultStr, match, numberRegex ) )
@@ -532,12 +497,11 @@ BOOST_AUTO_TEST_CASE( ParsingEdgeCases )
             }
             else
             {
-                BOOST_CHECK_MESSAGE( !evaluator.HasErrors(),
-                                    "Unexpected error for: " + testCase.description +
-                                    " - " + evaluator.GetErrorSummary().ToStdString() );
+                BOOST_CHECK_MESSAGE( !evaluator.HasErrors(), "Unexpected error for: " + testCase.description + " - "
+                                                                     + evaluator.GetErrorSummary().ToStdString() );
                 BOOST_CHECK_MESSAGE( result.ToStdString( wxConvUTF8 ) == testCase.expected,
-                                    "Expected '" + testCase.expected + "' but got '" +
-                                    result.ToStdString( wxConvUTF8 ) + "' for: " + testCase.description );
+                                     "Expected '" + testCase.expected + "' but got '" + result.ToStdString( wxConvUTF8 )
+                                             + "' for: " + testCase.description );
             }
         }
     }
@@ -590,7 +554,8 @@ BOOST_AUTO_TEST_CASE( RealWorldPerformance )
                 }
             } );
 
-    BOOST_REQUIRE_MESSAGE( errors.empty(), fmt::format( "Evaluation of expressions had errors: {}", fmt::join( errors, ", " ) ) );
+    BOOST_REQUIRE_MESSAGE( errors.empty(),
+                           fmt::format( "Evaluation of expressions had errors: {}", fmt::join( errors, ", " ) ) );
 
     // Sanitizer instrumentation changes execution cost, not the evaluation contract.
 #if defined( KICAD_SANITIZE_THREADS ) || defined( KICAD_SANITIZE_ADDRESS )

@@ -32,7 +32,7 @@ class SYMBOL_EDITOR_MOVE_TOOL : public SCH_TOOL_BASE<SYMBOL_EDIT_FRAME>
 {
 public:
     SYMBOL_EDITOR_MOVE_TOOL();
-    ~SYMBOL_EDITOR_MOVE_TOOL() override { }
+    ~SYMBOL_EDITOR_MOVE_TOOL() override {}
 
     /// @copydoc TOOL_INTERACTIVE::Init()
     bool Init() override;
@@ -62,12 +62,12 @@ private:
     void setTransitions() override;
 
 private:
-    bool        m_moveInProgress;
+    bool m_moveInProgress;
 
     /// Last cursor position (needed for getModificationPoint() to avoid changes
     /// of edit reference point).
-    VECTOR2I    m_cursor;
-    VECTOR2I    m_anchorPos;
+    VECTOR2I m_cursor;
+    VECTOR2I m_anchorPos;
 };
 
 #endif // SYMBOL_EDITOR_MOVE_TOOL_H

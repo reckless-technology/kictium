@@ -27,9 +27,9 @@
 #include <string_utils.h>
 
 
-SCH_FOOTPRINT_FIELD_RECONCILER::SCH_FOOTPRINT_FIELD_RECONCILER(
-        const wxString& aCacheNickname, const std::vector<wxString>& aSourceLibNicknames,
-        REPORTER* aReporter ) :
+SCH_FOOTPRINT_FIELD_RECONCILER::SCH_FOOTPRINT_FIELD_RECONCILER( const wxString&              aCacheNickname,
+                                                                const std::vector<wxString>& aSourceLibNicknames,
+                                                                REPORTER*                    aReporter ) :
         m_cacheNickname( aCacheNickname ),
         m_sourceLibs( aSourceLibNicknames.begin(), aSourceLibNicknames.end() ),
         m_reporter( aReporter )
@@ -60,7 +60,7 @@ SCH_FP_FIELD_RECONCILE_RESULT SCH_FOOTPRINT_FIELD_RECONCILER::Reconcile( SCHEMAT
             LIB_ID fpid;
 
             if( fpid.Parse( fpText ) >= 0 )
-                continue;   // malformed FPID, leave untouched
+                continue; // malformed FPID, leave untouched
 
             if( fpid.GetUniStringLibItemName().IsEmpty() )
                 continue;
@@ -87,11 +87,10 @@ SCH_FP_FIELD_RECONCILE_RESULT SCH_FOOTPRINT_FIELD_RECONCILER::Reconcile( SCHEMAT
 
     if( m_reporter && result.m_relinkedToCache > 0 )
     {
-        m_reporter->Report(
-                wxString::Format( _( "Re-linked %d imported footprint assignment(s) to library "
-                                     "'%s'." ),
-                                  result.m_relinkedToCache, m_cacheNickname ),
-                RPT_SEVERITY_INFO );
+        m_reporter->Report( wxString::Format( _( "Re-linked %d imported footprint assignment(s) to library "
+                                                 "'%s'." ),
+                                              result.m_relinkedToCache, m_cacheNickname ),
+                            RPT_SEVERITY_INFO );
     }
 
     return result;

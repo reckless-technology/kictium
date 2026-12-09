@@ -94,15 +94,15 @@ struct VIA
 /// Free or component pad/pin (FP / CP).
 struct PAD
 {
-    double      x = 0;
-    double      y = 0;
-    double      xSize = 0;
-    double      ySize = 0;
-    int         shape = 0; ///< 1 round, 2 rect, 3 octagon, 4 round-rect
-    double      drill = 0;
-    int         planeFlags = 0;
-    int         layer = 0;
-    wxString    name;
+    double   x = 0;
+    double   y = 0;
+    double   xSize = 0;
+    double   ySize = 0;
+    int      shape = 0; ///< 1 round, 2 rect, 3 octagon, 4 round-rect
+    double   drill = 0;
+    int      planeFlags = 0;
+    int      layer = 0;
+    wxString name;
 };
 
 
@@ -120,25 +120,25 @@ struct FILL
 /// Free or component string (FS / CS).
 struct TEXT
 {
-    double      x = 0;
-    double      y = 0;
-    double      height = 0;
-    int         direction = 0; ///< 0..3, multiplied by 90 degrees counterclockwise
-    bool        mirrored = false;
-    double      width = 0;
-    int         layer = 0;
-    wxString    text;
+    double   x = 0;
+    double   y = 0;
+    double   height = 0;
+    int      direction = 0; ///< 0..3, multiplied by 90 degrees counterclockwise
+    bool     mirrored = false;
+    double   width = 0;
+    int      layer = 0;
+    wxString text;
 };
 
 
 /// A placed component (COMP .. ENDCOMP) holding its own primitives.
 struct COMPONENT
 {
-    wxString    refdes;
-    wxString    name;
-    wxString    value;
-    double      x = 0;
-    double      y = 0;
+    wxString refdes;
+    wxString name;
+    wxString value;
+    double   x = 0;
+    double   y = 0;
 
     std::optional<TEXT> refdesText; ///< designator placement, text unused
     std::optional<TEXT> valueText;  ///< comment placement, text unused

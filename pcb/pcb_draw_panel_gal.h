@@ -44,9 +44,8 @@ void ApplyPcbGalLayerDeps( KIGFX::VIEW* aView );
 class PCB_DRAW_PANEL_GAL : public EDA_DRAW_PANEL_GAL
 {
 public:
-    PCB_DRAW_PANEL_GAL( wxWindow* aParentWindow, wxWindowID aWindowId, const wxPoint& aPosition,
-                        const wxSize& aSize, KIGFX::GAL_DISPLAY_OPTIONS& aOptions,
-                        GAL_TYPE aGalType = GAL_TYPE_MODERN );
+    PCB_DRAW_PANEL_GAL( wxWindow* aParentWindow, wxWindowID aWindowId, const wxPoint& aPosition, const wxSize& aSize,
+                        KIGFX::GAL_DISPLAY_OPTIONS& aOptions, GAL_TYPE aGalType = GAL_TYPE_MODERN );
 
     virtual ~PCB_DRAW_PANEL_GAL();
 
@@ -92,7 +91,7 @@ public:
     /// @copydoc EDA_DRAW_PANEL_GAL::SetHighContrastLayer()
     virtual void SetHighContrastLayer( int aLayer ) override
     {
-        SetHighContrastLayer( static_cast< PCB_LAYER_ID >( aLayer ) );
+        SetHighContrastLayer( static_cast<PCB_LAYER_ID>( aLayer ) );
     }
 
     /// SetHighContrastLayer(), with some extra smarts for PCB.
@@ -139,10 +138,7 @@ public:
     };
 
     /// @copydoc EDA_DRAW_PANEL_GAL::SetTopLayer()
-    virtual void SetTopLayer( int aLayer ) override
-    {
-        SetTopLayer( static_cast< PCB_LAYER_ID >( aLayer ) );
-    }
+    virtual void SetTopLayer( int aLayer ) override { SetTopLayer( static_cast<PCB_LAYER_ID>( aLayer ) ); }
 
     /// SetTopLayer(), with some extra smarts for PCB.
     void SetTopLayer( PCB_LAYER_ID aLayer );
@@ -213,7 +209,7 @@ protected:
     void beforeRedraw() override;
 
 protected:
-    std::unique_ptr<DS_PROXY_VIEW_ITEM> m_drawingSheet;  ///< Currently used drawing-sheet.
+    std::unique_ptr<DS_PROXY_VIEW_ITEM> m_drawingSheet; ///< Currently used drawing-sheet.
 
     /** A layer change is holding back its colour pass, see DEFERRED_RECOLOR */
     bool m_suppressRecolor = false;

@@ -42,7 +42,7 @@ BOOST_FIXTURE_TEST_SUITE( UnitConversion, UnitFixture )
  */
 BOOST_AUTO_TEST_CASE( VECTOR2IUnitFormat )
 {
-    LOCALE_IO   toggle;
+    LOCALE_IO toggle;
 
 #ifdef EESCHEMA
     const EDA_IU_SCALE& iuScale = schIUScale;
@@ -56,7 +56,8 @@ BOOST_AUTO_TEST_CASE( VECTOR2IUnitFormat )
     std::string strZero = EDA_UNIT_UTILS::FormatInternalUnits( iuScale, VECTOR2I( 0, 0 ) );
     std::string strNeg = EDA_UNIT_UTILS::FormatInternalUnits( iuScale, VECTOR2I( -123456, -52525252 ) );
     std::string strOddNeg = EDA_UNIT_UTILS::FormatInternalUnits( iuScale, VECTOR2I( -350000, -0 ) );
-    std::string strMax = EDA_UNIT_UTILS::FormatInternalUnits( iuScale, VECTOR2I( std::numeric_limits<int>::min(), std::numeric_limits<int>::max() ) );
+    std::string strMax = EDA_UNIT_UTILS::FormatInternalUnits(
+            iuScale, VECTOR2I( std::numeric_limits<int>::min(), std::numeric_limits<int>::max() ) );
 
     BOOST_CHECK_EQUAL( strZero, "0 0" );
 
@@ -76,7 +77,6 @@ BOOST_AUTO_TEST_CASE( VECTOR2IUnitFormat )
     BOOST_CHECK_EQUAL( strMax, "-2147.483648 2147.483647" );
     BOOST_CHECK_EQUAL( strOddNeg, "-0.35 0" );
 #endif
-
 }
 
 

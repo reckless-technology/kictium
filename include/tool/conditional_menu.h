@@ -52,8 +52,7 @@ public:
      * @param aOrder determines location of the added item, higher numbers are put on the bottom.
      *               You may use ANY_ORDER here if you think it does not matter.
      */
-    void AddItem( const TOOL_ACTION& aAction, const SELECTION_CONDITION& aCondition,
-                  int aOrder = ANY_ORDER );
+    void AddItem( const TOOL_ACTION& aAction, const SELECTION_CONDITION& aCondition, int aOrder = ANY_ORDER );
 
     void AddItem( int aId, const wxString& aText, const wxString& aTooltip, BITMAPS aIcon,
                   const SELECTION_CONDITION& aCondition, int aOrder = ANY_ORDER );
@@ -69,8 +68,7 @@ public:
      * @param aOrder determines location of the added item, higher numbers are put on the bottom.
      *               You may use #ANY_ORDER here if you think it does not matter.
      */
-    void AddCheckItem( const TOOL_ACTION& aAction, const SELECTION_CONDITION& aCondition,
-                       int aOrder = ANY_ORDER );
+    void AddCheckItem( const TOOL_ACTION& aAction, const SELECTION_CONDITION& aCondition, int aOrder = ANY_ORDER );
 
     void AddCheckItem( int aId, const wxString& aText, const wxString& aTooltip, BITMAPS aIcon,
                        const SELECTION_CONDITION& aCondition, int aOrder = ANY_ORDER );
@@ -86,8 +84,7 @@ public:
      * @param aOrder determines location of the added menu, higher numbers are put on the bottom.
      *               You may use ANY_ORDER here if you think it does not matter.
      */
-    void AddMenu( ACTION_MENU* aMenu,
-                  const SELECTION_CONDITION& aCondition = SELECTION_CONDITIONS::ShowAlways,
+    void AddMenu( ACTION_MENU* aMenu, const SELECTION_CONDITION& aCondition = SELECTION_CONDITIONS::ShowAlways,
                   int aOrder = ANY_ORDER );
 
     /**
@@ -109,54 +106,52 @@ public:
      * over the menu being empty (mainly an issue on GTK, but also on OSX with the preferences
      * and quit menu items).
      */
-     void Resolve();
+    void Resolve();
 
 private:
     /// Helper class to organize menu entries.
     class ENTRY
     {
     public:
-        ENTRY( const TOOL_ACTION* aAction, SELECTION_CONDITION aCondition, int aOrder,
-               bool aCheckmark ) :
-            m_type( ACTION ),
-            m_icon( static_cast<BITMAPS>( 0 ) ),
-            m_condition( std::move( aCondition ) ),
-            m_order( aOrder ),
-            m_isCheckmarkEntry( aCheckmark )
+        ENTRY( const TOOL_ACTION* aAction, SELECTION_CONDITION aCondition, int aOrder, bool aCheckmark ) :
+                m_type( ACTION ),
+                m_icon( static_cast<BITMAPS>( 0 ) ),
+                m_condition( std::move( aCondition ) ),
+                m_order( aOrder ),
+                m_isCheckmarkEntry( aCheckmark )
         {
             m_data.action = aAction;
         }
 
         ENTRY( ACTION_MENU* aMenu, SELECTION_CONDITION aCondition, int aOrder ) :
-            m_type( MENU ),
-            m_icon( static_cast<BITMAPS>( 0 ) ),
-            m_condition( std::move( aCondition ) ),
-            m_order( aOrder ),
-            m_isCheckmarkEntry( false )
+                m_type( MENU ),
+                m_icon( static_cast<BITMAPS>( 0 ) ),
+                m_condition( std::move( aCondition ) ),
+                m_order( aOrder ),
+                m_isCheckmarkEntry( false )
         {
             m_data.menu = aMenu;
         }
 
-        ENTRY( const wxMenuItem& aItem, BITMAPS aBitmap,
-               SELECTION_CONDITION aCondition, int aOrder, bool aCheckmark ) :
-            m_type( WXITEM ),
-            m_icon( aBitmap ),
-            m_condition( std::move( aCondition ) ),
-            m_order( aOrder ),
-            m_isCheckmarkEntry( aCheckmark )
+        ENTRY( const wxMenuItem& aItem, BITMAPS aBitmap, SELECTION_CONDITION aCondition, int aOrder, bool aCheckmark ) :
+                m_type( WXITEM ),
+                m_icon( aBitmap ),
+                m_condition( std::move( aCondition ) ),
+                m_order( aOrder ),
+                m_isCheckmarkEntry( aCheckmark )
         {
-            m_data.wxItem = new wxMenuItem( nullptr, aItem.GetId(), aItem.GetItemLabel(),
-                                            aItem.GetHelp(), aItem.GetKind() );
+            m_data.wxItem =
+                    new wxMenuItem( nullptr, aItem.GetId(), aItem.GetItemLabel(), aItem.GetHelp(), aItem.GetKind() );
         }
 
         // Separator
         ENTRY( SELECTION_CONDITION aCondition, int aOrder ) :
-            m_type( SEPARATOR ),
-            m_icon( static_cast<BITMAPS>( 0 ) ),
-            m_data(),
-            m_condition( std::move( aCondition ) ),
-            m_order( aOrder ),
-            m_isCheckmarkEntry( false )
+                m_type( SEPARATOR ),
+                m_icon( static_cast<BITMAPS>( 0 ) ),
+                m_data(),
+                m_condition( std::move( aCondition ) ),
+                m_order( aOrder ),
+                m_isCheckmarkEntry( false )
         {
         }
 
@@ -165,22 +160,17 @@ private:
         ~ENTRY();
 
         /// Possible entry types.
-        enum ENTRY_TYPE {
+        enum ENTRY_TYPE
+        {
             ACTION,
             MENU,
             WXITEM,
             SEPARATOR
         };
 
-        inline ENTRY_TYPE Type() const
-        {
-            return m_type;
-        }
+        inline ENTRY_TYPE Type() const { return m_type; }
 
-        inline BITMAPS GetIcon() const
-        {
-            return m_icon;
-        }
+        inline BITMAPS GetIcon() const { return m_icon; }
 
         inline const TOOL_ACTION* Action() const
         {
@@ -200,33 +190,22 @@ private:
             return m_data.wxItem;
         }
 
-        inline bool IsCheckmarkEntry() const
-        {
-            return m_isCheckmarkEntry;
-        }
+        inline bool IsCheckmarkEntry() const { return m_isCheckmarkEntry; }
 
-        inline const SELECTION_CONDITION& Condition() const
-        {
-            return m_condition;
-        }
+        inline const SELECTION_CONDITION& Condition() const { return m_condition; }
 
-        inline int Order() const
-        {
-            return m_order;
-        }
+        inline int Order() const { return m_order; }
 
-        inline void SetOrder( int aOrder )
-        {
-            m_order = aOrder;
-        }
+        inline void SetOrder( int aOrder ) { m_order = aOrder; }
 
     private:
         ENTRY_TYPE m_type;
-        BITMAPS m_icon;
+        BITMAPS    m_icon;
 
         // This class owns the wxItem object and needs to create, copy and delete it accordingly
         // But it does not own the action nor menu item
-        union {
+        union
+        {
             const TOOL_ACTION* action;
             ACTION_MENU*       menu;
             wxMenuItem*        wxItem;

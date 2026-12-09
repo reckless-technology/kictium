@@ -103,10 +103,9 @@ NET_NAMES NetNames( const std::string& aDump )
 
 std::string NetName( const NET_NAMES& aNames, const KIID_PATH& aPath, const KIID& aItem )
 {
-    const auto found = aNames.find( { aPath.AsString().ToStdString( wxConvUTF8 ),
-                                      aItem.AsString().ToStdString( wxConvUTF8 ) } );
-    BOOST_REQUIRE_MESSAGE( found != aNames.end(),
-                           "Missing row " << aPath.AsString() << " " << aItem.AsString() );
+    const auto found =
+            aNames.find( { aPath.AsString().ToStdString( wxConvUTF8 ), aItem.AsString().ToStdString( wxConvUTF8 ) } );
+    BOOST_REQUIRE_MESSAGE( found != aNames.end(), "Missing row " << aPath.AsString() << " " << aItem.AsString() );
     return found->second;
 }
 } // namespace
@@ -115,7 +114,7 @@ BOOST_AUTO_TEST_SUITE( ConnectivityReference )
 
 BOOST_AUTO_TEST_CASE( NativeThreeInstancesPropagateChildShortAndRestore )
 {
-    auto& config = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() );
+    auto&            config = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() );
     SCOPED_SET_RESET engine( config.m_ConnectivityEngine, config.m_ConnectivityEngine );
     SCOPED_SET_RESET incremental( config.m_IncrementalConnectivity, true );
 
@@ -124,7 +123,7 @@ BOOST_AUTO_TEST_CASE( NativeThreeInstancesPropagateChildShortAndRestore )
         BOOST_TEST_CONTEXT( "new engine " << enabled )
         {
             config.m_ConnectivityEngine = enabled;
-            SETTINGS_MANAGER settings;
+            SETTINGS_MANAGER           settings;
             std::unique_ptr<SCHEMATIC> schematic;
             KI_TEST::LoadSchematic( settings, "netlists/issue14818/issue14818", schematic );
             const auto hierarchy = schematic->Hierarchy();
@@ -138,12 +137,13 @@ BOOST_AUTO_TEST_CASE( NativeThreeInstancesPropagateChildShortAndRestore )
             }
 
             BOOST_REQUIRE_EQUAL( children.size(), 3u );
-            std::sort( children.begin(), children.end(), []( const auto& lhs, const auto& rhs )
-            {
-                return lhs.Last()->GetName() < rhs.Last()->GetName();
-            } );
+            std::sort( children.begin(), children.end(),
+                       []( const auto& lhs, const auto& rhs )
+                       {
+                           return lhs.Last()->GetName() < rhs.Last()->GetName();
+                       } );
             SCH_SCREEN* screen = children.front().LastScreen();
-            SCH_LINE* bridge = nullptr;
+            SCH_LINE*   bridge = nullptr;
 
             for( SCH_ITEM* item : screen->Items().OfType( SCH_LINE_T ) )
             {
@@ -158,12 +158,12 @@ BOOST_AUTO_TEST_CASE( NativeThreeInstancesPropagateChildShortAndRestore )
             manager.SetEnvironment( schematic.get(), nullptr, nullptr, nullptr, nullptr );
             schematic->SetCurrentSheet( children.front() );
             schematic->RecalculateConnections( nullptr, GLOBAL_CLEANUP, &manager );
-            const VECTOR2I originalEnd = bridge->GetEndPoint();
+            const VECTOR2I  originalEnd = bridge->GetEndPoint();
             const KIID_PATH root = hierarchy.front().Path();
-            const auto check = [&]( bool joined )
+            const auto      check = [&]( bool joined )
             {
-                const std::string committed = CommittedDump( *schematic );
-                const NET_NAMES names = NetNames( committed );
+                const std::string          committed = CommittedDump( *schematic );
+                const NET_NAMES            names = NetNames( committed );
                 std::array<std::string, 6> parentNets;
 
                 for( size_t index = 0; index < children.size(); ++index )
@@ -178,9 +178,9 @@ BOOST_AUTO_TEST_CASE( NativeThreeInstancesPropagateChildShortAndRestore )
                     {
                         BOOST_REQUIRE( pin->GetText() == wxString( "in" ) || pin->GetText() == wxString( "out" ) );
                         BOOST_REQUIRE( texts.insert( pin->GetText() ).second );
-                        const bool input = pin->GetText() == wxString( "in" );
-                        const KIID child( input ? "fbac9619-48e4-4bb4-ae58-b737c341dfb7"
-                                                : "6b540c7f-cd51-4ae0-9753-e62094939d20" );
+                        const bool        input = pin->GetText() == wxString( "in" );
+                        const KIID        child( input ? "fbac9619-48e4-4bb4-ae58-b737c341dfb7"
+                                                       : "6b540c7f-cd51-4ae0-9753-e62094939d20" );
                         const std::string parentNet = NetName( names, root, pin->m_Uuid );
                         BOOST_CHECK( !parentNet.empty() );
                         BOOST_CHECK_EQUAL( parentNet, NetName( names, path.Path(), child ) );
@@ -201,7 +201,7 @@ BOOST_AUTO_TEST_CASE( NativeThreeInstancesPropagateChildShortAndRestore )
                 return committed;
             };
             const std::string baseline = check( true );
-            const auto edit = [&]( const VECTOR2I& end )
+            const auto        edit = [&]( const VECTOR2I& end )
             {
                 SCH_COMMIT commit( &manager );
                 commit.Modify( bridge, screen );
@@ -219,7 +219,7 @@ BOOST_AUTO_TEST_CASE( NativeThreeInstancesPropagateChildShortAndRestore )
 
 BOOST_AUTO_TEST_CASE( NativeGlobalBridgeCommitsRefreshUnchangedSibling )
 {
-    auto& config = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() );
+    auto&            config = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() );
     SCOPED_SET_RESET engine( config.m_ConnectivityEngine, config.m_ConnectivityEngine );
     SCOPED_SET_RESET incremental( config.m_IncrementalConnectivity, true );
 
@@ -228,16 +228,17 @@ BOOST_AUTO_TEST_CASE( NativeGlobalBridgeCommitsRefreshUnchangedSibling )
         BOOST_TEST_CONTEXT( "new engine " << enabled )
         {
             config.m_ConnectivityEngine = enabled;
-            SETTINGS_MANAGER settings;
+            SETTINGS_MANAGER           settings;
             std::unique_ptr<SCHEMATIC> schematic;
             KI_TEST::LoadSchematic( settings, "netlists/issue14657/issue14657", schematic );
             auto hierarchy = schematic->Hierarchy();
             BOOST_REQUIRE_EQUAL( hierarchy.size(), 3u );
-            std::sort( hierarchy.begin(), hierarchy.end(), []( const auto& lhs, const auto& rhs )
-            {
-                return lhs.size() != rhs.size() ? lhs.size() < rhs.size()
-                                               : lhs.Last()->GetName() < rhs.Last()->GetName();
-            } );
+            std::sort( hierarchy.begin(), hierarchy.end(),
+                       []( const auto& lhs, const auto& rhs )
+                       {
+                           return lhs.size() != rhs.size() ? lhs.size() < rhs.size()
+                                                           : lhs.Last()->GetName() < rhs.Last()->GetName();
+                       } );
             BOOST_REQUIRE_EQUAL( hierarchy[0].size(), 1u );
             BOOST_REQUIRE_EQUAL( hierarchy[1].size(), 2u );
             BOOST_REQUIRE_EQUAL( hierarchy[2].size(), 2u );
@@ -261,10 +262,10 @@ BOOST_AUTO_TEST_CASE( NativeGlobalBridgeCommitsRefreshUnchangedSibling )
             manager.SetEnvironment( schematic.get(), nullptr, nullptr, nullptr, nullptr );
             schematic->SetCurrentSheet( hierarchy[1] );
             schematic->RecalculateConnections( nullptr, GLOBAL_CLEANUP, &manager );
-            const VECTOR2I originalEnd = bridge->GetEndPoint();
-            const KIID_PATH root = hierarchy[0].Path();
-            const KIID_PATH source = hierarchy[1].Path();
-            const KIID_PATH sibling = hierarchy[2].Path();
+            const VECTOR2I                                originalEnd = bridge->GetEndPoint();
+            const KIID_PATH                               root = hierarchy[0].Path();
+            const KIID_PATH                               source = hierarchy[1].Path();
+            const KIID_PATH                               sibling = hierarchy[2].Path();
             const std::vector<std::pair<KIID_PATH, KIID>> recipients{
                 { source, KIID( "24390c04-0f13-48b6-ae5a-ba48240c3289" ) },
                 { root, KIID( "2c0a5cdb-9772-4ba5-a787-71f4817b1e17" ) },
@@ -278,7 +279,7 @@ BOOST_AUTO_TEST_CASE( NativeGlobalBridgeCommitsRefreshUnchangedSibling )
             const auto check = [&]( bool joined )
             {
                 const std::string committed = CommittedDump( *schematic );
-                const NET_NAMES names = NetNames( committed );
+                const NET_NAMES   names = NetNames( committed );
                 const std::string expected = joined ? "GPIO1_14__46" : "REG_ENABLE";
                 BOOST_CHECK_EQUAL( NetName( names, source, KIID( "ab3b04ea-7320-437f-91d8-0dbd1001f3f9" ) ),
                                    "GPIO1_14__46" );
@@ -290,7 +291,7 @@ BOOST_AUTO_TEST_CASE( NativeGlobalBridgeCommitsRefreshUnchangedSibling )
                 return committed;
             };
             const std::string baseline = check( true );
-            const auto edit = [&]( const VECTOR2I& end )
+            const auto        edit = [&]( const VECTOR2I& end )
             {
                 SCH_COMMIT commit( &manager );
                 commit.Modify( bridge, screen );
@@ -308,7 +309,7 @@ BOOST_AUTO_TEST_CASE( NativeGlobalBridgeCommitsRefreshUnchangedSibling )
 
 BOOST_AUTO_TEST_CASE( NativeCommittedMoveOutOfRuleAreaRefreshesNetclasses )
 {
-    auto& config = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() );
+    auto&            config = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() );
     SCOPED_SET_RESET engine( config.m_ConnectivityEngine, config.m_ConnectivityEngine );
     SCOPED_SET_RESET incremental( config.m_IncrementalConnectivity, true );
 
@@ -317,19 +318,19 @@ BOOST_AUTO_TEST_CASE( NativeCommittedMoveOutOfRuleAreaRefreshesNetclasses )
         BOOST_TEST_CONTEXT( "new engine " << enabled )
         {
             config.m_ConnectivityEngine = enabled;
-            SETTINGS_MANAGER settings;
+            SETTINGS_MANAGER           settings;
             std::unique_ptr<SCHEMATIC> schematic;
             KI_TEST::LoadSchematic( settings, "netlists/multinetclasses/multinetclasses", schematic );
-            SCH_SCREEN* screen = schematic->RootScreen();
+            SCH_SCREEN*          screen = schematic->RootScreen();
             const SCH_SHEET_PATH path = schematic->Hierarchy().front();
             SCH_ITEM* stationaryArea = screen->GetConnectivityItem( KIID( "6ba20b94-0e46-4b8f-a023-c91a1d3b84ac" ) );
             BOOST_REQUIRE( stationaryArea );
-            const VECTOR2I areaPosition = stationaryArea->GetPosition();
+            const VECTOR2I         areaPosition = stationaryArea->GetPosition();
             std::vector<SCH_ITEM*> netItems;
 
             for( const char* uuid : { "47160e4c-50a1-41c1-9f26-94bda63350fa", "f1308710-8c5c-4584-a706-b3735972840b",
-                                     "20fe2096-2c56-4c5a-be18-dd8ed4e8c24b", "8598689f-ce4f-414f-a720-b8fa4ecb6b41",
-                                     "17b6ce67-6699-41d5-a096-6714796adaa3" } )
+                                      "20fe2096-2c56-4c5a-be18-dd8ed4e8c24b", "8598689f-ce4f-414f-a720-b8fa4ecb6b41",
+                                      "17b6ce67-6699-41d5-a096-6714796adaa3" } )
             {
                 SCH_ITEM* item = screen->GetConnectivityItem( KIID( uuid ) );
                 BOOST_REQUIRE( item );
@@ -340,9 +341,9 @@ BOOST_AUTO_TEST_CASE( NativeCommittedMoveOutOfRuleAreaRefreshesNetclasses )
             manager.SetEnvironment( schematic.get(), nullptr, nullptr, nullptr, nullptr );
             schematic->SetCurrentSheet( path );
             schematic->RecalculateConnections( nullptr, GLOBAL_CLEANUP, &manager );
-            auto netSettings = schematic->Project().GetProjectFile().NetSettings();
+            auto       netSettings = schematic->Project().GetProjectFile().NetSettings();
             const auto originalAssignments = netSettings->GetNetclassLabelAssignments();
-            auto movedAssignments = originalAssignments;
+            auto       movedAssignments = originalAssignments;
             BOOST_REQUIRE_EQUAL( movedAssignments.at( wxString( "/NET_3" ) ).erase( wxString( "CLASS3" ) ), 1u );
             BOOST_REQUIRE_EQUAL( movedAssignments.at( wxString( "/NET_3" ) ).erase( wxString( "CLASS4" ) ), 1u );
             BOOST_REQUIRE( movedAssignments.at( wxString( "/NET_3" ) ).contains( wxString( "CLASS_COMPLETE" ) ) );
@@ -375,7 +376,7 @@ BOOST_AUTO_TEST_CASE( NativeCommittedMoveOutOfRuleAreaRefreshesNetclasses )
 
 BOOST_AUTO_TEST_CASE( NativeCommittedDirectiveMoveReassignsNetclasses )
 {
-    auto& config = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() );
+    auto&            config = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() );
     SCOPED_SET_RESET engine( config.m_ConnectivityEngine, config.m_ConnectivityEngine );
     SCOPED_SET_RESET incremental( config.m_IncrementalConnectivity, true );
 
@@ -384,10 +385,10 @@ BOOST_AUTO_TEST_CASE( NativeCommittedDirectiveMoveReassignsNetclasses )
         BOOST_TEST_CONTEXT( "new engine " << enabled )
         {
             config.m_ConnectivityEngine = enabled;
-            SETTINGS_MANAGER settings;
+            SETTINGS_MANAGER           settings;
             std::unique_ptr<SCHEMATIC> schematic;
             KI_TEST::LoadSchematic( settings, "netlists/multinetclasses/multinetclasses", schematic );
-            SCH_SCREEN* screen = schematic->RootScreen();
+            SCH_SCREEN*          screen = schematic->RootScreen();
             const SCH_SHEET_PATH path = schematic->Hierarchy().front();
             SCH_ITEM* directive = screen->GetConnectivityItem( KIID( "20fe2096-2c56-4c5a-be18-dd8ed4e8c24b" ) );
             SCH_ITEM* target = screen->GetConnectivityItem( KIID( "6145ae74-b637-4a72-a5de-ad08388fb892" ) );
@@ -396,17 +397,17 @@ BOOST_AUTO_TEST_CASE( NativeCommittedDirectiveMoveReassignsNetclasses )
             BOOST_REQUIRE( directive->Type() == SCH_DIRECTIVE_LABEL_T );
             BOOST_REQUIRE( target->Type() == SCH_LABEL_T );
             const VECTOR2I original = directive->GetPosition();
-            TOOL_MANAGER manager;
+            TOOL_MANAGER   manager;
             manager.SetEnvironment( schematic.get(), nullptr, nullptr, nullptr, nullptr );
             schematic->SetCurrentSheet( path );
             schematic->RecalculateConnections( nullptr, GLOBAL_CLEANUP, &manager );
             const NET_NAMES names = NetNames( CommittedDump( *schematic ) );
-            const wxString sourceName = wxString::FromUTF8( NetName( names, path.Path(), directive->m_Uuid ) );
-            const wxString targetName = wxString::FromUTF8( NetName( names, path.Path(), target->m_Uuid ) );
+            const wxString  sourceName = wxString::FromUTF8( NetName( names, path.Path(), directive->m_Uuid ) );
+            const wxString  targetName = wxString::FromUTF8( NetName( names, path.Path(), target->m_Uuid ) );
             BOOST_REQUIRE( !sourceName.IsEmpty() );
             BOOST_REQUIRE( !targetName.IsEmpty() );
             BOOST_REQUIRE( sourceName != targetName );
-            auto netSettings = schematic->Project().GetProjectFile().NetSettings();
+            auto       netSettings = schematic->Project().GetProjectFile().NetSettings();
             const auto originalAssignments = netSettings->GetNetclassLabelAssignments();
             BOOST_REQUIRE( originalAssignments.at( sourceName ).contains( wxString( "CLASS_COMPLETE" ) ) );
             BOOST_REQUIRE( !originalAssignments.at( targetName ).contains( wxString( "CLASS_COMPLETE" ) ) );

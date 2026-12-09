@@ -50,7 +50,7 @@ public:
     void setTransitions() override;
 
 private:
-    GERBVIEW_FRAME* m_frame;        // Pointer to the parent frame.
+    GERBVIEW_FRAME* m_frame; // Pointer to the parent frame.
 };
 
 #endif

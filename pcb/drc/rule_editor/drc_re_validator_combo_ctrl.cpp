@@ -20,7 +20,8 @@
 #include "drc_re_validator_combo_ctrl.h"
 
 
-VALIDATOR_COMBO_CTRL::VALIDATOR_COMBO_CTRL() : m_validationState( VALIDATION_STATE::Valid )
+VALIDATOR_COMBO_CTRL::VALIDATOR_COMBO_CTRL() :
+        m_validationState( VALIDATION_STATE::Valid )
 {
 }
 

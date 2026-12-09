@@ -44,12 +44,11 @@
  *
  * DECLARE_ENUM_VECTOR( COLORS );
  */
-#define DEFINE_ENUM_VECTOR( enumName, ... ) \
-    enum enumName __VA_ARGS__; \
+#define DEFINE_ENUM_VECTOR( enumName, ... )                                                                            \
+    enum enumName             __VA_ARGS__;                                                                             \
     static constexpr enumName enumName##_vector[] = __VA_ARGS__;
 
-#define DECLARE_ENUM_VECTOR( className, enumName ) \
-    constexpr className::enumName className::enumName##_vector[];
+#define DECLARE_ENUM_VECTOR( className, enumName ) constexpr className::enumName className::enumName##_vector[];
 
 
 /**
@@ -66,15 +65,20 @@
  *     // do sth with color
  * }
  */
-#define DEFINE_ENUM_CLASS_WITH_ITERATOR( enumName, beginVal, ... ) \
-    enum class enumName : int { beginVal, __VA_ARGS__, _ENUM_END }; \
+#define DEFINE_ENUM_CLASS_WITH_ITERATOR( enumName, beginVal, ... )                                                     \
+    enum class enumName : int                                                                                          \
+    {                                                                                                                  \
+        beginVal,                                                                                                      \
+        __VA_ARGS__,                                                                                                   \
+        _ENUM_END                                                                                                      \
+    };                                                                                                                 \
     typedef ENUM_ITERATOR<enumName, enumName::beginVal, enumName::_ENUM_END> enumName##_ITERATOR;
 
 template <typename T, T beginVal, T endVal>
 class ENUM_ITERATOR
 {
     typedef typename std::underlying_type<T>::type val_t;
-    int val;
+    int                                            val;
 
 public:
     using value_type = T;
@@ -83,19 +87,25 @@ public:
     using reference = T&;
     using iterator_category = std::input_iterator_tag;
 
-    ENUM_ITERATOR( const T& f ) : val( static_cast<val_t>( f ) ) {}
-    ENUM_ITERATOR() : val( static_cast<val_t>( beginVal ) ) {}
+    ENUM_ITERATOR( const T& f ) :
+            val( static_cast<val_t>( f ) )
+    {
+    }
+    ENUM_ITERATOR() :
+            val( static_cast<val_t>( beginVal ) )
+    {
+    }
     ENUM_ITERATOR operator++()
     {
         val++;
         return *this;
     }
 
-    T operator*() { return static_cast<T>( val ); }
+    T             operator*() { return static_cast<T>( val ); }
     ENUM_ITERATOR begin() { return *this; }
     ENUM_ITERATOR end() { return ENUM_ITERATOR( endVal ); }
-    bool operator==( const ENUM_ITERATOR& aIt ) const { return val == aIt.val; }
-    bool operator!=( const ENUM_ITERATOR& aIt ) const { return val != aIt.val; }
+    bool          operator==( const ENUM_ITERATOR& aIt ) const { return val == aIt.val; }
+    bool          operator!=( const ENUM_ITERATOR& aIt ) const { return val != aIt.val; }
 };
 
 #endif /* ENUM_VECTOR_H */

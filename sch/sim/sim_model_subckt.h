@@ -30,7 +30,7 @@ class SPICE_GENERATOR_SUBCKT : public SPICE_GENERATOR
 public:
     using SPICE_GENERATOR::SPICE_GENERATOR;
 
-    std::string ModelLine( const SPICE_ITEM& aItem ) const override;
+    std::string              ModelLine( const SPICE_ITEM& aItem ) const override;
     std::vector<std::string> CurrentNames( const SPICE_ITEM& aItem ) const override;
 };
 

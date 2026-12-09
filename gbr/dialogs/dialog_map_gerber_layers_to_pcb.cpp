@@ -35,7 +35,8 @@
 #include <gestfich.h>
 
 
-enum swap_layer_id {
+enum swap_layer_id
+{
     ID_LAYERS_MAP_DIALOG = ID_GERBER_END_LIST,
     ID_BUTTON_0,
     ID_TEXT_0 = ID_BUTTON_0 + GERBER_DRAWLAYERS_COUNT
@@ -46,9 +47,8 @@ int DIALOG_MAP_GERBER_LAYERS_TO_PCB::m_exportBoardCopperLayersCount = 2;
 
 
 BEGIN_EVENT_TABLE( DIALOG_MAP_GERBER_LAYERS_TO_PCB, DIALOG_MAP_GERBER_LAYERS_TO_PCB_BASE )
-    EVT_COMMAND_RANGE( ID_BUTTON_0, ID_BUTTON_0 + GERBER_DRAWLAYERS_COUNT-1,
-                       wxEVT_COMMAND_BUTTON_CLICKED,
-                       DIALOG_MAP_GERBER_LAYERS_TO_PCB::OnSelectLayer )
+EVT_COMMAND_RANGE( ID_BUTTON_0, ID_BUTTON_0 + GERBER_DRAWLAYERS_COUNT - 1, wxEVT_COMMAND_BUTTON_CLICKED,
+                   DIALOG_MAP_GERBER_LAYERS_TO_PCB::OnSelectLayer )
 END_EVENT_TABLE()
 
 
@@ -67,17 +67,17 @@ DIALOG_MAP_GERBER_LAYERS_TO_PCB::DIALOG_MAP_GERBER_LAYERS_TO_PCB( GERBVIEW_FRAME
 
 void DIALOG_MAP_GERBER_LAYERS_TO_PCB::initDialog()
 {
-    wxStaticText* label;
-    wxStaticText* text;
-    int           item_ID;
-    wxString      msg;
-    wxSize        goodSize;
+    wxStaticText*      label;
+    wxStaticText*      text;
+    int                item_ID;
+    wxString           msg;
+    wxSize             goodSize;
     GERBVIEW_SETTINGS* config = static_cast<GERBVIEW_SETTINGS*>( Kiface().KifaceSettings() );
 
     for( int ii = 0; ii < GERBER_DRAWLAYERS_COUNT; ++ii )
     {
         // Specify the default value for each member of these arrays.
-        m_buttonTable[ii]       = -1;
+        m_buttonTable[ii] = -1;
         m_layersLookUpTable[ii] = UNSELECTED_LAYER;
     }
 
@@ -89,7 +89,7 @@ void DIALOG_MAP_GERBER_LAYERS_TO_PCB::initDialog()
     int idx = ( m_exportBoardCopperLayersCount / 2 ) - 1;
     m_comboCopperLayersCount->SetSelection( idx );
 
-    m_gerberActiveLayersCount      = 0;
+    m_gerberActiveLayersCount = 0;
     GERBER_FILE_IMAGE_LIST* images = m_Parent->GetGerberLayout()->GetImagesList();
 
     for( unsigned ii = 0; ii < GERBER_DRAWLAYERS_COUNT; ++ii )
@@ -149,8 +149,7 @@ void DIALOG_MAP_GERBER_LAYERS_TO_PCB::initDialog()
 
         // Provide a button for this layer (which will invoke a child dialog box)
         item_ID = ID_BUTTON_0 + ii;
-        wxButton * Button = new wxButton( this, item_ID, wxT( "..." ), wxDefaultPosition, wxDefaultSize,
-                                          wxBU_EXACTFIT );
+        wxButton* Button = new wxButton( this, item_ID, wxT( "..." ), wxDefaultPosition, wxDefaultSize, wxBU_EXACTFIT );
 
         flexColumnBoxSizer->Add( Button, 0, wxALIGN_CENTER_VERTICAL | wxALL );
 
@@ -163,7 +162,7 @@ void DIALOG_MAP_GERBER_LAYERS_TO_PCB::initDialog()
         item_ID = ID_TEXT_0 + ii;
 
         // All layers default to "Do Not Export" displayed in blue
-        msg  = _( "Do not export" );
+        msg = _( "Do not export" );
         text = new wxStaticText( this, item_ID, msg );
         text->SetForegroundColour( *wxBLUE );
 
@@ -207,10 +206,10 @@ void DIALOG_MAP_GERBER_LAYERS_TO_PCB::initDialog()
 
     if( numMappedGerbers > 0 )
     {
-        KICAD_MESSAGE_DIALOG dlg ( this,
-                                   wxString::Format( _( "Gerbers with known layers: %d" ), numMappedGerbers )
-                                              + wxT( "\n\n" ) + _( "Assign to matching PCB layers?" ),
-                                    _( "Automatic Layer Assignment" ), wxOK | wxCANCEL | wxOK_DEFAULT );
+        KICAD_MESSAGE_DIALOG dlg( this,
+                                  wxString::Format( _( "Gerbers with known layers: %d" ), numMappedGerbers )
+                                          + wxT( "\n\n" ) + _( "Assign to matching PCB layers?" ),
+                                  _( "Automatic Layer Assignment" ), wxOK | wxCANCEL | wxOK_DEFAULT );
 
         if( dlg.ShowModal() == wxID_OK )
         {
@@ -260,7 +259,6 @@ void DIALOG_MAP_GERBER_LAYERS_TO_PCB::normalizeBrdLayersCount()
 
     if( m_exportBoardCopperLayersCount < 2 )
         m_exportBoardCopperLayersCount = 2;
-
 }
 
 
@@ -316,10 +314,10 @@ void DIALOG_MAP_GERBER_LAYERS_TO_PCB::OnGetSetup( wxCommandEvent& event [[maybe_
     for( int ii = 0; ii < GERBER_DRAWLAYERS_COUNT; ++ii )
     {
         // Ensure the layer mapping in config exists for this layer, and store it
-        if( (size_t)ii >= config->m_GerberToPcbLayerMapping.size() )
+        if( (size_t) ii >= config->m_GerberToPcbLayerMapping.size() )
             break;
 
-        m_layersLookUpTable[ii] = config->m_GerberToPcbLayerMapping[ ii ];
+        m_layersLookUpTable[ii] = config->m_GerberToPcbLayerMapping[ii];
     }
 
     for( int ii = 0; ii < m_gerberActiveLayersCount; ii++ )
@@ -355,10 +353,10 @@ void DIALOG_MAP_GERBER_LAYERS_TO_PCB::OnSelectLayer( wxCommandEvent& event )
         return;
     }
 
-    int jj = m_layersLookUpTable[ m_buttonTable[ii] ];
+    int jj = m_layersLookUpTable[m_buttonTable[ii]];
 
     if( jj != UNSELECTED_LAYER && jj != UNDEFINED_LAYER && !IsValidLayer( jj ) )
-        jj = B_Cu;  // (Defaults to "Copper" layer.)
+        jj = B_Cu; // (Defaults to "Copper" layer.)
 
     // Get file name of Gerber loaded on this layer
     wxFileName fn( m_Parent->GetGerberLayout()->GetImagesList()->GetGbrImage( ii )->m_FileName );
@@ -422,14 +420,14 @@ bool DIALOG_MAP_GERBER_LAYERS_TO_PCB::TransferDataFromWindow()
     {
         if( IsInnerCopperLayer( m_layersLookUpTable[ii] ) )
         {
-            if( m_layersLookUpTable[ii ] > inner_layer_max )
+            if( m_layersLookUpTable[ii] > inner_layer_max )
                 inner_layer_max = m_layersLookUpTable[ii];
         }
     }
 
     // inner_layer_max must be less than or equal to the number of internal copper layers
     // internal copper layers = m_exportBoardCopperLayersCount-2
-    if( (int) CopperLayerToOrdinal( ToLAYER_ID( inner_layer_max ) ) > m_exportBoardCopperLayersCount-2 )
+    if( (int) CopperLayerToOrdinal( ToLAYER_ID( inner_layer_max ) ) > m_exportBoardCopperLayersCount - 2 )
     {
         wxMessageBox( _( "Exported board does not have enough copper layers to handle selected "
                          "inner layers" ) );
@@ -520,8 +518,7 @@ int DIALOG_MAP_GERBER_LAYERS_TO_PCB::findNumAltiumGerbersLoaded( std::vector<int
     // If the passed vector isn't empty but is too small to hold the loaded
     // Gerbers, then bail because something isn't right.
 
-    if( ( aGerber2KicadMapping.size() != 0 )
-            && ( aGerber2KicadMapping.size() != (size_t) m_gerberActiveLayersCount ) )
+    if( ( aGerber2KicadMapping.size() != 0 ) && ( aGerber2KicadMapping.size() != (size_t) m_gerberActiveLayersCount ) )
         return numAltiumMatches;
 
     // If the passed vector is empty, set it to the same number of elements as there
@@ -641,8 +638,7 @@ int DIALOG_MAP_GERBER_LAYERS_TO_PCB::findNumKiCadGerbersLoaded( std::vector<int>
     // If the passed vector isn't empty but is too small to hold the loaded
     // Gerbers, then bail because something isn't right.
 
-    if( ( aGerber2KicadMapping.size() != 0 )
-            && ( aGerber2KicadMapping.size() < (size_t) m_gerberActiveLayersCount ) )
+    if( ( aGerber2KicadMapping.size() != 0 ) && ( aGerber2KicadMapping.size() < (size_t) m_gerberActiveLayersCount ) )
         return numKicadMatches;
 
     // If the passed vector is empty, set it to the same number of elements as there
@@ -765,8 +761,7 @@ int DIALOG_MAP_GERBER_LAYERS_TO_PCB::findNumX2GerbersLoaded( std::vector<int>& a
     // If the passed vector isn't empty but is too small to hold the loaded
     // Gerbers, then bail because something isn't right.
 
-    if( ( aGerber2KicadMapping.size() != 0 )
-            && ( aGerber2KicadMapping.size() < (size_t) m_gerberActiveLayersCount ) )
+    if( ( aGerber2KicadMapping.size() != 0 ) && ( aGerber2KicadMapping.size() < (size_t) m_gerberActiveLayersCount ) )
     {
         return numKicadMatches;
     }

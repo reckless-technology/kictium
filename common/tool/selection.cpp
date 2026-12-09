@@ -27,11 +27,8 @@
 
 bool SELECTION::operator==( const SELECTION& aOther ) const
 {
-    return ( m_items == aOther.m_items
-             && m_itemsOrders == aOther.m_itemsOrders
-             && m_isHover == aOther.m_isHover
-             && m_lastAddedItem == aOther.m_lastAddedItem
-             && m_orderCounter == aOther.m_orderCounter );
+    return ( m_items == aOther.m_items && m_itemsOrders == aOther.m_itemsOrders && m_isHover == aOther.m_isHover
+             && m_lastAddedItem == aOther.m_lastAddedItem && m_orderCounter == aOther.m_orderCounter );
 }
 
 
@@ -48,8 +45,7 @@ void SELECTION::Add( EDA_ITEM* aItem )
 
     if( i == m_items.end() || *i > aItem )
     {
-        m_itemsOrders.insert( m_itemsOrders.begin() + std::distance( m_items.begin(), i ),
-                              m_orderCounter );
+        m_itemsOrders.insert( m_itemsOrders.begin() + std::distance( m_items.begin(), i ), m_orderCounter );
         m_items.insert( i, aItem );
         m_orderCounter++;
         m_lastAddedItem = aItem;
@@ -210,25 +206,24 @@ bool SELECTION::AreAllItemsIdentical() const
         return true;
 
     return std::all_of( m_items.begin() + 1, m_items.end(),
-            [&]( const EDA_ITEM* r )
-            {
-                return r->Type() == m_items.front()->Type();
-            } );
+                        [&]( const EDA_ITEM* r )
+                        {
+                            return r->Type() == m_items.front()->Type();
+                        } );
 }
 
 
 bool SELECTION::OnlyContains( std::vector<KICAD_T> aList ) const
 {
     return std::all_of( m_items.begin(), m_items.end(),
-            [&]( const EDA_ITEM* r )
-            {
-                return r->IsType( aList );
-            } );
+                        [&]( const EDA_ITEM* r )
+                        {
+                            return r->IsType( aList );
+                        } );
 }
 
 
-std::vector<EDA_ITEM*> SELECTION::GetItemsSortedByTypeAndXY( bool leftBeforeRight,
-                                                             bool topBeforeBottom ) const
+std::vector<EDA_ITEM*> SELECTION::GetItemsSortedByTypeAndXY( bool leftBeforeRight, bool topBeforeBottom ) const
 {
     std::vector<EDA_ITEM*> sorted_items = std::vector<EDA_ITEM*>( m_items.begin(), m_items.end() );
 
@@ -271,8 +266,7 @@ std::vector<EDA_ITEM*> SELECTION::GetItemsSortedByTypeAndXY( bool leftBeforeRigh
 
 std::vector<EDA_ITEM*> SELECTION::GetItemsSortedBySelectionOrder() const
 {
-    using pairedIterators = std::pair<decltype( m_items.begin() ),
-                                      decltype( m_itemsOrders.begin() )>;
+    using pairedIterators = std::pair<decltype( m_items.begin() ), decltype( m_itemsOrders.begin() )>;
 
     // Create a vector of all {selection item, selection order} iterator pairs
     std::vector<pairedIterators> pairs;

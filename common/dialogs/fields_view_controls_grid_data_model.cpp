@@ -26,10 +26,10 @@ wxString VIEW_CONTROLS_GRID_DATA_MODEL::GetColLabelValue( int aCol )
     switch( aCol )
     {
     case DISPLAY_NAME_COLUMN: return _( "Field" );
-    case LABEL_COLUMN:        return m_forBOM ? _( "BOM Name" ) : _( "Label" );
-    case SHOW_FIELD_COLUMN:   return _( "Include" );
-    case GROUP_BY_COLUMN:     return _( "Group By" );
-    default:                  return wxT( "unknown column" );
+    case LABEL_COLUMN: return m_forBOM ? _( "BOM Name" ) : _( "Label" );
+    case SHOW_FIELD_COLUMN: return _( "Include" );
+    case GROUP_BY_COLUMN: return _( "Group By" );
+    default: return wxT( "unknown column" );
     };
 }
 
@@ -51,8 +51,7 @@ wxString VIEW_CONTROLS_GRID_DATA_MODEL::GetValue( int aRow, int aCol )
 
         return rowData.name;
 
-    case LABEL_COLUMN:
-        return rowData.label;
+    case LABEL_COLUMN: return rowData.label;
 
     default:
         // we can't assert here because wxWidgets sometimes calls this without checking
@@ -71,11 +70,9 @@ bool VIEW_CONTROLS_GRID_DATA_MODEL::GetValueAsBool( int aRow, int aCol )
     switch( aCol )
     {
     case SHOW_FIELD_COLUMN: return rowData.show;
-    case GROUP_BY_COLUMN:   return rowData.groupBy;
+    case GROUP_BY_COLUMN: return rowData.groupBy;
 
-    default:
-        wxFAIL_MSG( wxString::Format( wxT( "column %d doesn't hold a bool value" ), aCol ) );
-        return false;
+    default: wxFAIL_MSG( wxString::Format( wxT( "column %d doesn't hold a bool value" ), aCol ) ); return false;
     }
 }
 
@@ -92,12 +89,9 @@ void VIEW_CONTROLS_GRID_DATA_MODEL::SetValue( int aRow, int aCol, const wxString
         // Not editable
         break;
 
-    case LABEL_COLUMN:
-        rowData.label = aValue;
-        break;
+    case LABEL_COLUMN: rowData.label = aValue; break;
 
-    default:
-        wxFAIL_MSG( wxString::Format( wxT( "column %d doesn't hold a string value" ), aCol ) );
+    default: wxFAIL_MSG( wxString::Format( wxT( "column %d doesn't hold a string value" ), aCol ) );
     }
 
     GetView()->Refresh();
@@ -112,17 +106,16 @@ void VIEW_CONTROLS_GRID_DATA_MODEL::SetValueAsBool( int aRow, int aCol, bool aVa
 
     switch( aCol )
     {
-    case SHOW_FIELD_COLUMN: rowData.show = aValue;    break;
-    case GROUP_BY_COLUMN:   rowData.groupBy = aValue; break;
+    case SHOW_FIELD_COLUMN: rowData.show = aValue; break;
+    case GROUP_BY_COLUMN: rowData.groupBy = aValue; break;
 
-    default:
-        wxFAIL_MSG( wxString::Format( wxT( "column %d doesn't hold a bool value" ), aCol ) );
+    default: wxFAIL_MSG( wxString::Format( wxT( "column %d doesn't hold a bool value" ), aCol ) );
     }
 }
 
 
-void VIEW_CONTROLS_GRID_DATA_MODEL::AppendRow( const wxString& aFieldName, const wxString& aBOMName,
-                                               bool aShow, bool aGroupBy )
+void VIEW_CONTROLS_GRID_DATA_MODEL::AppendRow( const wxString& aFieldName, const wxString& aBOMName, bool aShow,
+                                               bool aGroupBy )
 {
     m_fields.emplace_back( BOM_FIELD{ aFieldName, aBOMName, aShow, aGroupBy } );
 

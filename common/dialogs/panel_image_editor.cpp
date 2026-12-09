@@ -111,8 +111,7 @@ bool PANEL_IMAGE_EDITOR::CheckValues()
     {
         DisplayErrorMessage( host, wxString::Format( _( "This scale results in an image which is too small "
                                                         "(%.2f mm or %.1f mil)." ),
-                                                     25.4 / 300 * size_min,
-                                                     1000.0 / 300.0 * size_min ) );
+                                                     25.4 / 300 * size_min, 1000.0 / 300.0 * size_min ) );
         return false;
     }
 
@@ -123,8 +122,7 @@ bool PANEL_IMAGE_EDITOR::CheckValues()
         // the actual size is 25.4/300 * size_max in mm
         if( !IsOK( host, wxString::Format( _( "This scale results in an image which is very large "
                                               "(%.1f mm or %.2f in). Are you sure?" ),
-                                           25.4 / 300 * size_max,
-                                           size_max / 300.0 ) ) )
+                                           25.4 / 300 * size_max, size_max / 300.0 ) ) )
         {
             return false;
         }
@@ -171,17 +169,17 @@ void PANEL_IMAGE_EDITOR::OnRedrawPanel( wxPaintEvent& event [[maybe_unused]] )
     wxPaintDC dc( m_panelDraw );
     wxSize    display_size = m_panelDraw->GetClientSize();
 
-    double img_scale = 1.0 / m_workingImage->GetScalingFactor();
+    double   img_scale = 1.0 / m_workingImage->GetScalingFactor();
     VECTOR2I img_size_pixels = m_workingImage->GetSizePixels();
 
     // Adjust the display scale to use the full available display area
-    double scale_X = (double)display_size.x/img_size_pixels.x;
-    double scale_Y = (double)display_size.y/img_size_pixels.y;
+    double scale_X = (double) display_size.x / img_size_pixels.x;
+    double scale_Y = (double) display_size.y / img_size_pixels.y;
 
     double display_scale = img_scale * std::min( scale_X, scale_Y );
 
     dc.SetUserScale( display_scale, display_scale );
-    m_workingImage->DrawBitmap( &dc, VECTOR2I( m_workingImage->GetSize()/2 ) );
+    m_workingImage->DrawBitmap( &dc, VECTOR2I( m_workingImage->GetSize() / 2 ) );
 }
 
 

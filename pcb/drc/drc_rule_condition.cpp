@@ -25,8 +25,8 @@
 #include <zone.h>
 
 DRC_RULE_CONDITION::DRC_RULE_CONDITION( const wxString& aExpression ) :
-    m_expression( aExpression ),
-    m_ucode ( nullptr )
+        m_expression( aExpression ),
+        m_ucode( nullptr )
 {
 }
 
@@ -36,8 +36,8 @@ DRC_RULE_CONDITION::~DRC_RULE_CONDITION()
 }
 
 
-bool DRC_RULE_CONDITION::EvaluateFor( const BOARD_ITEM* aItemA, const BOARD_ITEM* aItemB,
-                                      int aConstraint, PCB_LAYER_ID aLayer, REPORTER* aReporter )
+bool DRC_RULE_CONDITION::EvaluateFor( const BOARD_ITEM* aItemA, const BOARD_ITEM* aItemB, int aConstraint,
+                                      PCB_LAYER_ID aLayer, REPORTER* aReporter )
 {
     if( GetExpression().IsEmpty() )
         return true;
@@ -56,13 +56,17 @@ bool DRC_RULE_CONDITION::EvaluateFor( const BOARD_ITEM* aItemA, const BOARD_ITEM
     // self-contained.  A re-entrant evaluation on the same thread (should a predicate ever
     // evaluate a rule itself) must not reset the outer evaluation's in-flight context, so only the
     // outermost call reuses the per-thread context; a nested one falls back to a throwaway.
-    thread_local PCBEXPR_CONTEXT     tlsCtx;
-    thread_local bool                tlsCtxBusy = false;
+    thread_local PCBEXPR_CONTEXT tlsCtx;
+    thread_local bool            tlsCtxBusy = false;
 
     struct TLS_RELEASE
     {
         bool* busy = nullptr;
-        ~TLS_RELEASE() { if( busy ) *busy = false; }
+        ~TLS_RELEASE()
+        {
+            if( busy )
+                *busy = false;
+        }
     } tlsRelease;
 
     std::unique_ptr<PCBEXPR_CONTEXT> ownedCtx;
@@ -108,7 +112,7 @@ bool DRC_RULE_CONDITION::EvaluateFor( const BOARD_ITEM* aItemA, const BOARD_ITEM
     {
         return true;
     }
-    else if( aItemB )   // Conditions are commutative
+    else if( aItemB ) // Conditions are commutative
     {
         ctx->SetItems( b, a );
 
@@ -131,11 +135,8 @@ bool DRC_RULE_CONDITION::Compile( REPORTER* aReporter, int aSourceLine, int aSou
                 {
                     wxString rest;
                     wxString first = aMessage.BeforeFirst( '|', &rest );
-                    wxString msg = wxString::Format( _( "ERROR: <a href='%d:%d'>%s</a>%s" ),
-                                                     aSourceLine,
-                                                     aSourceOffset + aOffset,
-                                                     first,
-                                                     rest );
+                    wxString msg = wxString::Format( _( "ERROR: <a href='%d:%d'>%s</a>%s" ), aSourceLine,
+                                                     aSourceOffset + aOffset, first, rest );
 
                     aReporter->Report( msg, RPT_SEVERITY_ERROR );
                 } );

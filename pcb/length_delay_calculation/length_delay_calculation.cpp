@@ -158,9 +158,11 @@ LENGTH_DELAY_STATS LENGTH_DELAY_CALCULATION::CalculateLengthDetails(
         wxLogTrace( wxT( "PNS_TUNE" ), wxT( "" ) );
         wxLogTrace( wxT( "PNS_TUNE" ), wxT( "========== CalculateLengthDetails START ==========" ) );
         wxLogTrace( wxT( "PNS_TUNE" ), wxT( "CalculateLengthDetails: input has %zu items" ), aItems.size() );
-        wxLogTrace( wxT( "PNS_TUNE" ), wxT( "CalculateLengthDetails: optimisations - OptimiseVias=%d, MergeTracks=%d, OptimiseTracesInPads=%d, InferViaInPad=%d" ),
-                    aOptimisations.OptimiseVias, aOptimisations.MergeTracks,
-                    aOptimisations.OptimiseTracesInPads, aOptimisations.InferViaInPad );
+        wxLogTrace( wxT( "PNS_TUNE" ),
+                    wxT( "CalculateLengthDetails: optimisations - OptimiseVias=%d, MergeTracks=%d, "
+                         "OptimiseTracesInPads=%d, InferViaInPad=%d" ),
+                    aOptimisations.OptimiseVias, aOptimisations.MergeTracks, aOptimisations.OptimiseTracesInPads,
+                    aOptimisations.InferViaInPad );
 
         // Count initial items by type
         int initialPads = 0, initialVias = 0, initialLines = 0, initialUnknown = 0;
@@ -169,14 +171,15 @@ LENGTH_DELAY_STATS LENGTH_DELAY_CALCULATION::CalculateLengthDetails(
         {
             switch( item.Type() )
             {
-                case LENGTH_DELAY_CALCULATION_ITEM::TYPE::PAD:  initialPads++;    break;
-                case LENGTH_DELAY_CALCULATION_ITEM::TYPE::VIA:  initialVias++;    break;
-                case LENGTH_DELAY_CALCULATION_ITEM::TYPE::LINE: initialLines++;   break;
-                default:                                        initialUnknown++; break;
+            case LENGTH_DELAY_CALCULATION_ITEM::TYPE::PAD: initialPads++; break;
+            case LENGTH_DELAY_CALCULATION_ITEM::TYPE::VIA: initialVias++; break;
+            case LENGTH_DELAY_CALCULATION_ITEM::TYPE::LINE: initialLines++; break;
+            default: initialUnknown++; break;
             }
         }
 
-        wxLogTrace( wxT( "PNS_TUNE" ), wxT( "CalculateLengthDetails: initial items - PADs=%d, VIAs=%d, LINEs=%d, UNKNOWN=%d" ),
+        wxLogTrace( wxT( "PNS_TUNE" ),
+                    wxT( "CalculateLengthDetails: initial items - PADs=%d, VIAs=%d, LINEs=%d, UNKNOWN=%d" ),
                     initialPads, initialVias, initialLines, initialUnknown );
     }
 
@@ -218,7 +221,8 @@ LENGTH_DELAY_STATS LENGTH_DELAY_CALCULATION::CalculateLengthDetails(
         if( aOptimisations.OptimiseVias )
         {
             if( doTrace )
-                wxLogTrace( wxT( "PNS_TUNE" ), wxT( "CalculateLengthDetails: optimising via layers (%zu vias)" ), vias.size() );
+                wxLogTrace( wxT( "PNS_TUNE" ), wxT( "CalculateLengthDetails: optimising via layers (%zu vias)" ),
+                            vias.size() );
 
             optimiseVias( vias, lines, linesPositionMap, padsPositionMap );
         }
@@ -226,7 +230,8 @@ LENGTH_DELAY_STATS LENGTH_DELAY_CALCULATION::CalculateLengthDetails(
         if( aOptimisations.MergeTracks )
         {
             if( doTrace )
-                wxLogTrace( wxT( "PNS_TUNE" ), wxT( "CalculateLengthDetails: merging tracks (%zu lines)" ), lines.size() );
+                wxLogTrace( wxT( "PNS_TUNE" ), wxT( "CalculateLengthDetails: merging tracks (%zu lines)" ),
+                            lines.size() );
 
             mergeLines( lines, linesPositionMap );
         }
@@ -381,7 +386,8 @@ LENGTH_DELAY_STATS LENGTH_DELAY_CALCULATION::CalculateLengthDetails(
             processedPads++;
 
             if( doTrace && padToDie > 0 )
-                wxLogTrace( wxT( "PNS_TUNE" ), wxT( "CalculateLengthDetails: pad with pad-to-die length=%lld" ), padToDie );
+                wxLogTrace( wxT( "PNS_TUNE" ), wxT( "CalculateLengthDetails: pad with pad-to-die length=%lld" ),
+                            padToDie );
         }
     }
 
@@ -437,7 +443,8 @@ LENGTH_DELAY_STATS LENGTH_DELAY_CALCULATION::CalculateLengthDetails(
         }
 
         if( doTrace )
-            wxLogTrace( wxT( "PNS_TUNE" ), wxT( "CalculateLengthDetails: total delays - Track=%lld, Via=%lld, PadToDie=%lld" ),
+            wxLogTrace( wxT( "PNS_TUNE" ),
+                        wxT( "CalculateLengthDetails: total delays - Track=%lld, Via=%lld, PadToDie=%lld" ),
                         details.TrackDelay, details.ViaDelay, details.PadToDieDelay );
     }
 
@@ -446,7 +453,8 @@ LENGTH_DELAY_STATS LENGTH_DELAY_CALCULATION::CalculateLengthDetails(
         wxLogTrace( wxT( "PNS_TUNE" ), wxT( "CalculateLengthDetails: RESULTS:" ) );
         wxLogTrace( wxT( "PNS_TUNE" ), wxT( "  Track length: %lld" ), details.TrackLength );
         wxLogTrace( wxT( "PNS_TUNE" ), wxT( "  Via length: %d (from %d vias)" ), details.ViaLength, details.NumVias );
-        wxLogTrace( wxT( "PNS_TUNE" ), wxT( "  Pad-to-die length: %d (from %d pads)" ), details.PadToDieLength, details.NumPads );
+        wxLogTrace( wxT( "PNS_TUNE" ), wxT( "  Pad-to-die length: %d (from %d pads)" ), details.PadToDieLength,
+                    details.NumPads );
         wxLogTrace( wxT( "PNS_TUNE" ), wxT( "  TOTAL LENGTH: %lld" ), details.TotalLength() );
         wxLogTrace( wxT( "PNS_TUNE" ), wxT( "========== CalculateLengthDetails END ==========" ) );
         wxLogTrace( wxT( "PNS_TUNE" ), wxT( "" ) );
@@ -657,9 +665,11 @@ void LENGTH_DELAY_CALCULATION::optimiseTracesInPads( const std::vector<LENGTH_DE
 
 
 void LENGTH_DELAY_CALCULATION::optimiseVias(
-        const std::vector<LENGTH_DELAY_CALCULATION_ITEM*>& aVias, std::vector<LENGTH_DELAY_CALCULATION_ITEM*>& aLines [[maybe_unused]],
+        const std::vector<LENGTH_DELAY_CALCULATION_ITEM*>&                            aVias,
+        std::vector<LENGTH_DELAY_CALCULATION_ITEM*>&                                  aLines [[maybe_unused]],
         std::map<VECTOR2I, std::unordered_set<LENGTH_DELAY_CALCULATION_ITEM*>>&       aLinesPositionMap,
-        const std::map<VECTOR2I, std::unordered_set<LENGTH_DELAY_CALCULATION_ITEM*>>& aPadsPositionMap [[maybe_unused]] ) const
+        const std::map<VECTOR2I, std::unordered_set<LENGTH_DELAY_CALCULATION_ITEM*>>& aPadsPositionMap
+        [[maybe_unused]] ) const
 {
     for( LENGTH_DELAY_CALCULATION_ITEM* via : aVias )
     {
@@ -714,8 +724,7 @@ void LENGTH_DELAY_CALCULATION::optimiseVias(
         {
             PCB_LAYER_ID padSideLayer;
 
-            if( coincidentPad->GetAttribute() == PAD_ATTRIB::SMD
-                || coincidentPad->GetAttribute() == PAD_ATTRIB::CONN
+            if( coincidentPad->GetAttribute() == PAD_ATTRIB::SMD || coincidentPad->GetAttribute() == PAD_ATTRIB::CONN
                 || coincidentPad->GetAttribute() == PAD_ATTRIB::NON_COMPONENT )
             {
                 padSideLayer = *coincidentPad->Padstack().LayerSet().CuStack().begin();

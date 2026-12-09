@@ -37,10 +37,7 @@ public:
 
     bool CanRead();
 
-    bool HasParsingError()
-    {
-        return m_error;
-    }
+    bool HasParsingError() { return m_error; }
 
 private:
     std::ifstream m_fileInput;

@@ -21,8 +21,8 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef  PANELGAL_WXSTRUCT_H
-#define  PANELGAL_WXSTRUCT_H
+#ifndef PANELGAL_WXSTRUCT_H
+#define PANELGAL_WXSTRUCT_H
 
 #include <wx/window.h>
 #include <wx/timer.h>
@@ -52,9 +52,9 @@ namespace KIPLATFORM
 {
 namespace UI
 {
-class TOUCHPAD_GESTURE_HANDLER;
+    class TOUCHPAD_GESTURE_HANDLER;
 }
-}
+} // namespace KIPLATFORM
 
 namespace KIGFX
 {
@@ -70,19 +70,20 @@ class PAINTER;
 class GAL_DISPLAY_OPTIONS;
 class VIEW_OVERLAY;
 struct VC_SETTINGS;
-}
+} // namespace KIGFX
 
 
 class EDA_DRAW_PANEL_GAL : public wxScrolledCanvas, public EDA_CURSOR_OWNER
 {
 public:
-    enum GAL_TYPE {
-        GAL_TYPE_UNKNOWN = -1,  ///< not specified: a GAL engine must be set by the client
-        GAL_TYPE_NONE = 0,      ///< GAL not used (the legacy wxDC engine is used)
-        GAL_TYPE_OPENGL = 1,    /**< OpenGL implementation */
-        GAL_TYPE_CAIRO = 2,     /**< Cairo implementation */
-        GAL_TYPE_MODERN = 3,    /**< RHI implementation, Vulkan or Metal on macOS */
-        GAL_TYPE_LAST           ///< Sentinel, do not use as a parameter
+    enum GAL_TYPE
+    {
+        GAL_TYPE_UNKNOWN = -1, ///< not specified: a GAL engine must be set by the client
+        GAL_TYPE_NONE = 0,     ///< GAL not used (the legacy wxDC engine is used)
+        GAL_TYPE_OPENGL = 1,   /**< OpenGL implementation */
+        GAL_TYPE_CAIRO = 2,    /**< Cairo implementation */
+        GAL_TYPE_MODERN = 3,   /**< RHI implementation, Vulkan or Metal on macOS */
+        GAL_TYPE_LAST          ///< Sentinel, do not use as a parameter
     };
 
 #ifdef __WXMAC__
@@ -106,23 +107,15 @@ public:
      * @param aOptions are the display options for the panel.
      * @param aGalType is the type of graphics abstraction layer (GAL) for the panel.
      */
-    EDA_DRAW_PANEL_GAL( wxWindow* aParentWindow, wxWindowID aWindowId,
-                        const wxPoint& aPosition, const wxSize& aSize,
-                        KIGFX::GAL_DISPLAY_OPTIONS& aOptions,
-                        GAL_TYPE aGalType = GAL_TYPE_OPENGL );
+    EDA_DRAW_PANEL_GAL( wxWindow* aParentWindow, wxWindowID aWindowId, const wxPoint& aPosition, const wxSize& aSize,
+                        KIGFX::GAL_DISPLAY_OPTIONS& aOptions, GAL_TYPE aGalType = GAL_TYPE_OPENGL );
     ~EDA_DRAW_PANEL_GAL();
 
     void SetFocus() override;
 
-    bool StatusPopupHasFocus()
-    {
-        return m_statusPopup && m_statusPopup->HasFocus();
-    }
+    bool StatusPopupHasFocus() { return m_statusPopup && m_statusPopup->HasFocus(); }
 
-    void SetStatusPopup( wxWindow* aPopup )
-    {
-        m_statusPopup = aPopup;
-    }
+    void SetStatusPopup( wxWindow* aPopup ) { m_statusPopup = aPopup; }
 
     /**
      * Convert a stored canvas type setting into a backend that can actually be used.
@@ -204,10 +197,7 @@ public:
      *
      * @return The instance of #KIGFX::VIEW_CONTROLS.
      */
-    KIGFX::VIEW_CONTROLS* GetViewControls() const
-    {
-        return (KIGFX::VIEW_CONTROLS*)( m_viewControls );
-    }
+    KIGFX::VIEW_CONTROLS* GetViewControls() const { return (KIGFX::VIEW_CONTROLS*) ( m_viewControls ); }
 
     /**
      * Capture the current canvas contents into aDstImage.
@@ -288,7 +278,8 @@ public:
      */
     virtual void SetTopLayer( int aLayer );
 
-    virtual void GetMsgPanelInfo( EDA_DRAW_FRAME* aFrame [[maybe_unused]], std::vector<MSG_PANEL_ITEM>& aList [[maybe_unused]] )
+    virtual void GetMsgPanelInfo( EDA_DRAW_FRAME*              aFrame [[maybe_unused]],
+                                  std::vector<MSG_PANEL_ITEM>& aList [[maybe_unused]] )
     {
         wxASSERT( false );
     }
@@ -408,13 +399,13 @@ public:
 
 protected:
     virtual void onPaint( wxPaintEvent& WXUNUSED( aEvent ) );
-    void onSize( wxSizeEvent& aEvent );
-    void onEnter( wxMouseEvent& aEvent );
-    void onLostFocus( wxFocusEvent& aEvent );
-    void onIdle( wxIdleEvent& aEvent );
-    void onRefreshTimer( wxTimerEvent& aEvent );
-    void onIdleAwaitShow( wxIdleEvent& aEvent );
-    void onShowEvent( wxShowEvent& aEvent );
+    void         onSize( wxSizeEvent& aEvent );
+    void         onEnter( wxMouseEvent& aEvent );
+    void         onLostFocus( wxFocusEvent& aEvent );
+    void         onIdle( wxIdleEvent& aEvent );
+    void         onRefreshTimer( wxTimerEvent& aEvent );
+    void         onIdleAwaitShow( wxIdleEvent& aEvent );
+    void         onShowEvent( wxShowEvent& aEvent );
 
     bool recoverFromGalError( const std::exception& aErr );
 
@@ -455,7 +446,7 @@ protected:
      * window is realized. It is fetched again only after swapchain recreation.
      */
     const RHI_NATIVE_WINDOW_HANDLE& getCachedNativeWindowHandle();
-    void releaseCachedNativeWindowHandle();
+    void                            releaseCachedNativeWindowHandle();
 
     /**
      * Present the most recently submitted frame packet. An unmapped surface arms the refresh timer
@@ -473,33 +464,33 @@ protected:
      */
     void submitCachedScene();
 
-    wxWindow*                m_parent;           ///< Pointer to the parent window
-    EDA_DRAW_FRAME*          m_edaFrame;         ///< Parent EDA_DRAW_FRAME (if available)
+    wxWindow*       m_parent;   ///< Pointer to the parent window
+    EDA_DRAW_FRAME* m_edaFrame; ///< Parent EDA_DRAW_FRAME (if available)
 
     std::chrono::steady_clock::time_point m_lastRepaintStart; ///< Timestamp of the last repaint start
     std::chrono::steady_clock::time_point m_lastRepaintEnd;   ///< Timestamp of the last repaint end
     wxTimer                               m_refreshTimer;     ///< Timer to prevent too-frequent refreshing
 
-    std::mutex               m_refreshMutex;     ///< Blocks multiple calls to the draw
+    std::mutex m_refreshMutex; ///< Blocks multiple calls to the draw
 
     /// True if GAL is currently redrawing the view
-    bool                     m_drawing;
-    PAINT_STATISTICS         m_paintStatistics;
+    bool             m_drawing;
+    PAINT_STATISTICS m_paintStatistics;
 
     /// Flag that determines if VIEW may use GAL for redrawing the screen.
-    bool                     m_drawingEnabled;
+    bool m_drawingEnabled;
 
     /// True when canvas needs to be refreshed from idle handler
-    bool                     m_needIdleRefresh;
+    bool m_needIdleRefresh;
 
     /** The refresh timer was armed by Refresh() for a repaint it postponed */
-    bool                     m_refreshDeferred = false;
+    bool m_refreshDeferred = false;
 
     /// A hidden canvas whose GAL is not ready yet waits for idle instead of polling
-    bool                     m_awaitingShow = false;
+    bool m_awaitingShow = false;
 
     /// Last cursor position sent to GAL for drawing
-    VECTOR2D                 m_lastCursorPosition;
+    VECTOR2D m_lastCursorPosition;
 
     /// True while the mouse cursor is inside the drawing canvas
     bool m_cursorInCanvas;
@@ -508,10 +499,10 @@ protected:
     bool m_cursorVisibilityDirty;
 
     /// Interface for drawing objects on a 2D-surface
-    KIGFX::GAL*              m_gal;
+    KIGFX::GAL* m_gal;
 
     /// Stores view settings (scale, center, etc.) and items to be drawn
-    KIGFX::VIEW*             m_view;
+    KIGFX::VIEW* m_view;
 
     /// Contains information about how to draw items using GAL
     std::unique_ptr<KIGFX::PAINTER> m_painter;
@@ -524,35 +515,35 @@ protected:
     KIGFX::GAL_DISPLAY_OPTIONS& m_options;
 
     /// Processes and forwards events to tools
-    TOOL_DISPATCHER*         m_eventDispatcher;
+    TOOL_DISPATCHER* m_eventDispatcher;
 
     /// Flag to indicate that focus should be regained on the next mouse event. It is a workaround
     /// for cases when the panel loses keyboard focus, so it does not react to hotkeys anymore.
-    bool                     m_lostFocus;
+    bool m_lostFocus;
 
     /// What the last ZoomToFit() left, refitted on a resize until the view is zoomed or panned
-    KIGFX::AUTOMATIC_FIT     m_automaticFit;
+    KIGFX::AUTOMATIC_FIT m_automaticFit;
 
     /** Set after a GPU recovery attempt to prevent infinite retry loops */
-    bool                     m_recoveryAttempted;
+    bool m_recoveryAttempted;
 
     /// Consecutive frames dropped because the GL context could not be made current
-    int                      m_contextBindFailures;
+    int m_contextBindFailures;
 
     /// The GAL was rebuilt after a GPU reset and has not completed a frame yet
-    bool                     m_rebuiltAfterReset;
+    bool m_rebuiltAfterReset;
 
     /// Set when a size change could not be applied because the GL context was unavailable
-    bool                     m_pendingResize;
+    bool m_pendingResize;
 
     /// Rows at the top of the panel left to the infobars where the backend window would hide them
-    int                      m_overlayInsetTop = 0;
+    int m_overlayInsetTop = 0;
 
     /// Flag to indicate whether the panel should take focus at certain times (when moused over,
     /// and on various mouse/key events)
-    bool                     m_stealsFocus;
+    bool m_stealsFocus;
 
-    wxWindow*                m_statusPopup;
+    wxWindow* m_statusPopup;
 
     /** The render thread that owns the RHI device, shared by every canvas, see GAL_MODERN::AcquireRenderThread() */
     std::shared_ptr<KIGFX::RENDER_THREAD> m_renderThread;
@@ -585,7 +576,7 @@ protected:
     /** Draw descriptors of the last full redraw, reused by frames that need no new geometry */
     KIGFX::FRAME_DRAW_DESC m_lastFullStaticDesc;
     KIGFX::FRAME_DRAW_DESC m_lastFullDynamicDesc;
-    bool m_hasLastFullDrawDesc = false;
+    bool                   m_hasLastFullDrawDesc = false;
 
     /** Content generations of the static and dynamic pools last submitted, see FRAME_PACKET */
     uint64_t m_staticEpoch = 1;

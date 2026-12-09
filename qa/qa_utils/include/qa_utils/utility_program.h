@@ -66,12 +66,15 @@ struct UTILITY_PROGRAM
     /// A function that provides the program for a given command line
     using FUNC = std::function<int( int argc, char** argv )>;
 
-    UTILITY_PROGRAM( const std::string& aName, const std::string& aDesc, FUNC aMainFunc )
-            : m_name( aName ), m_desc( aDesc ), m_func( aMainFunc )
+    UTILITY_PROGRAM( const std::string& aName, const std::string& aDesc, FUNC aMainFunc ) :
+            m_name( aName ),
+            m_desc( aDesc ),
+            m_func( aMainFunc )
     {
     }
 
-    UTILITY_PROGRAM() : m_func( nullptr )
+    UTILITY_PROGRAM() :
+            m_func( nullptr )
     {
     }
 
@@ -93,7 +96,6 @@ struct UTILITY_PROGRAM
 class COMBINED_UTILITY
 {
 public:
-
     /**
      * Take in a command line and:
      *

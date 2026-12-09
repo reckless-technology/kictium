@@ -51,20 +51,11 @@ protected:
 
     virtual void saveSettings();
 
-    wxSizer* getMainSizer()
-    {
-        return m_bUpperSizer;
-    }
+    wxSizer* getMainSizer() { return m_bUpperSizer; }
 
-    wxGridBagSizer* getOptionsSizer()
-    {
-        return m_gbOptionsSizer;
-    }
+    wxGridBagSizer* getOptionsSizer() { return m_gbOptionsSizer; }
 
-    wxStaticBox* getOptionsBox()
-    {
-        return m_sbOptionsSizer->GetStaticBox();
-    }
+    wxStaticBox* getOptionsBox() { return m_sbOptionsSizer->GetStaticBox(); }
 
     /**
      * Return scale value selected in the dialog.

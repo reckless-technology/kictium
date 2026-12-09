@@ -30,9 +30,9 @@ class PCB_CALCULATOR_SETTINGS;
 class PANEL_TRANSLINE : public PANEL_TRANSLINE_BASE
 {
 public:
-    PANEL_TRANSLINE( wxWindow* parent, wxWindowID id = wxID_ANY,
-                     const wxPoint& pos = wxDefaultPosition, const wxSize& size = wxDefaultSize,
-                     long style = wxTAB_TRAVERSAL, const wxString& name = wxEmptyString );
+    PANEL_TRANSLINE( wxWindow* parent, wxWindowID id = wxID_ANY, const wxPoint& pos = wxDefaultPosition,
+                     const wxSize& size = wxDefaultSize, long style = wxTAB_TRAVERSAL,
+                     const wxString& name = wxEmptyString );
     ~PANEL_TRANSLINE();
 
     // Methods from CALCULATOR_PANEL that must be overridden
@@ -161,7 +161,7 @@ private:
     TRANSLINE*                    m_currTransLine;
     std::vector<TRANSLINE_IDENT*> m_transline_list;
 
-    enum TRANSLINE_TYPE_ID        m_currTransLineType;
+    enum TRANSLINE_TYPE_ID m_currTransLineType;
 };
 
 #endif

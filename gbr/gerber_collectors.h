@@ -28,10 +28,7 @@
 class GERBER_COLLECTOR : public COLLECTOR
 {
 public:
-    GERBER_COLLECTOR()
-    {
-        SetScanTypes( { GERBER_LAYOUT_T, GERBER_IMAGE_T, GERBER_DRAW_ITEM_T } );
-    }
+    GERBER_COLLECTOR() { SetScanTypes( { GERBER_LAYOUT_T, GERBER_IMAGE_T, GERBER_DRAW_ITEM_T } ); }
 
     /**
      * Overload the [](int) operator to return a EDA_ITEM* instead of an EDA_ITEM* type.
@@ -41,8 +38,8 @@ public:
      */
     EDA_ITEM* operator[]( int ndx ) const override
     {
-        if( (unsigned)ndx < (unsigned)GetCount() )
-            return (EDA_ITEM*) m_list[ ndx ];
+        if( (unsigned) ndx < (unsigned) GetCount() )
+            return (EDA_ITEM*) m_list[ndx];
 
         return nullptr;
     }
@@ -54,7 +51,7 @@ public:
      * @param testData is not used in this class.
      * @return SEARCH_QUIT if the Iterator is to stop the scan else SCAN_CONTINUE.
      */
-    INSPECT_RESULT Inspect( EDA_ITEM* testItem, void* testData )  override;
+    INSPECT_RESULT Inspect( EDA_ITEM* testItem, void* testData ) override;
 
     /**
      * Scan an EDA_ITEM using this class's Inspector method, which does the collection.
@@ -64,8 +61,7 @@ public:
      *                   order of the resultant collection in "m_list".
      * @param aRefPos A VECTOR2I to use in hit-testing.
      */
-    void Collect( EDA_ITEM* aItem, const std::vector<KICAD_T>& aScanTypes,
-                  const VECTOR2I& aRefPos );
+    void Collect( EDA_ITEM* aItem, const std::vector<KICAD_T>& aScanTypes, const VECTOR2I& aRefPos );
 };
 
 #endif

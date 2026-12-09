@@ -52,7 +52,7 @@ public:
         m_orderCounter = aOther.m_orderCounter;
     }
 
-    SELECTION& operator= ( const SELECTION& aOther )
+    SELECTION& operator=( const SELECTION& aOther )
     {
         m_items = aOther.m_items;
         m_itemsOrders = aOther.m_itemsOrders;
@@ -62,37 +62,28 @@ public:
         return *this;
     }
 
-    wxString GetClass() const override
-    {
-        return wxT( "SELECTION" );
-    }
+    wxString GetClass() const override { return wxT( "SELECTION" ); }
 
     bool operator==( const SELECTION& aOther ) const;
 
     using ITER = std::deque<EDA_ITEM*>::iterator;
     using CITER = std::deque<EDA_ITEM*>::const_iterator;
 
-    ITER begin() { return m_items.begin(); }
-    ITER end() { return m_items.end(); }
+    ITER  begin() { return m_items.begin(); }
+    ITER  end() { return m_items.end(); }
     CITER begin() const { return m_items.cbegin(); }
     CITER end() const { return m_items.cend(); }
 
-    void SetIsHover( bool aIsHover )
-    {
-        m_isHover = aIsHover;
-    }
+    void SetIsHover( bool aIsHover ) { m_isHover = aIsHover; }
 
-    bool IsHover() const
-    {
-        return m_isHover;
-    }
+    bool IsHover() const { return m_isHover; }
 
     /**
      * A null @a aItem is ignored; the selection never holds null members.
      */
     virtual void Add( EDA_ITEM* aItem );
 
-    virtual void Remove( EDA_ITEM *aItem );
+    virtual void Remove( EDA_ITEM* aItem );
 
     virtual void Clear() override
     {
@@ -101,44 +92,28 @@ public:
         m_orderCounter = 0;
     }
 
-    virtual unsigned int GetSize() const override
-    {
-        return m_items.size();
-    }
+    virtual unsigned int GetSize() const override { return m_items.size(); }
 
     virtual KIGFX::VIEW_ITEM* GetItem( unsigned int aIdx ) const override;
 
     bool Contains( EDA_ITEM* aItem ) const;
 
     /// Checks if there is anything selected
-    bool Empty() const
-    {
-        return m_items.empty();
-    }
+    bool Empty() const { return m_items.empty(); }
 
     /// Returns the number of selected parts
-    int Size() const
-    {
-        return m_items.size();
-    }
+    int Size() const { return m_items.size(); }
 
-    const std::deque<EDA_ITEM*> GetItems() const
-    {
-        return m_items;
-    }
+    const std::deque<EDA_ITEM*> GetItems() const { return m_items; }
 
-    EDA_ITEM* GetLastAddedItem() const
-    {
-        return m_lastAddedItem;
-    }
+    EDA_ITEM* GetLastAddedItem() const { return m_lastAddedItem; }
 
     /**
      * Returns a copy of this selection of items sorted by their X then Y position.
      *
      * @return std::vector of sorted items
      */
-    std::vector<EDA_ITEM*> GetItemsSortedByTypeAndXY( bool leftBeforeRight = true,
-                                                      bool topBeforeBottom = true ) const;
+    std::vector<EDA_ITEM*> GetItemsSortedByTypeAndXY( bool leftBeforeRight = true, bool topBeforeBottom = true ) const;
 
     std::vector<EDA_ITEM*> GetItemsSortedBySelectionOrder() const;
 
@@ -153,48 +128,33 @@ public:
     }
 
     /// Returns the top left point of the selection area bounding box.
-    VECTOR2I GetPosition() const
-    {
-        return GetBoundingBox().GetPosition();
-    }
+    VECTOR2I GetPosition() const { return GetBoundingBox().GetPosition(); }
 
     virtual BOX2I GetBoundingBox() const;
 
-    virtual EDA_ITEM* GetTopLeftItem( bool onlyModules [[maybe_unused]] = false ) const
-    {
-        return nullptr;
-    }
+    virtual EDA_ITEM* GetTopLeftItem( bool onlyModules [[maybe_unused]] = false ) const { return nullptr; }
 
     EDA_ITEM* operator[]( const size_t aIdx ) const
     {
         if( aIdx < m_items.size() )
-            return m_items[ aIdx ];
+            return m_items[aIdx];
 
         return nullptr;
     }
 
-    EDA_ITEM* Front() const
-    {
-        return m_items.size() ? m_items.front() : nullptr;
-    }
+    EDA_ITEM* Front() const { return m_items.size() ? m_items.front() : nullptr; }
 
-    std::deque<EDA_ITEM*>& Items()
-    {
-        return m_items;
-    }
+    std::deque<EDA_ITEM*>& Items() { return m_items; }
 
-    const std::deque<EDA_ITEM*>& Items() const
-    {
-        return m_items;
-    }
+    const std::deque<EDA_ITEM*>& Items() const { return m_items; }
 
-    template<class T>
+    template <class T>
     T* FirstOfKind() const
     {
         for( auto item : m_items )
         {
             if( IsA<T, EDA_ITEM>( item ) )
-                return static_cast<T*> ( item );
+                return static_cast<T*>( item );
         }
 
         return nullptr;
@@ -212,14 +172,11 @@ public:
 
     virtual const std::vector<KIGFX::VIEW_ITEM*> updateDrawList() const override;
 
-    bool HasReferencePoint() const
-    {
-        return m_referencePoint != std::nullopt;
-    }
+    bool HasReferencePoint() const { return m_referencePoint != std::nullopt; }
 
     VECTOR2I GetReferencePoint() const;
-    void SetReferencePoint( const VECTOR2I& aP );
-    void ClearReferencePoint();
+    void     SetReferencePoint( const VECTOR2I& aP );
+    void     ClearReferencePoint();
 
     /**
      * Checks if all items in the selection are the same KICAD_T type
@@ -235,12 +192,12 @@ public:
     bool OnlyContains( std::vector<KICAD_T> aList ) const;
 
 protected:
-    std::optional<VECTOR2I>         m_referencePoint;
-    std::deque<EDA_ITEM*> m_items;
-    std::deque<int>       m_itemsOrders;
-    int                   m_orderCounter;
-    EDA_ITEM*             m_lastAddedItem;
-    bool                  m_isHover;
+    std::optional<VECTOR2I> m_referencePoint;
+    std::deque<EDA_ITEM*>   m_items;
+    std::deque<int>         m_itemsOrders;
+    int                     m_orderCounter;
+    EDA_ITEM*               m_lastAddedItem;
+    bool                    m_isHover;
 
     // mute hidden overloaded virtual function warnings
     using VIEW_GROUP::Add;

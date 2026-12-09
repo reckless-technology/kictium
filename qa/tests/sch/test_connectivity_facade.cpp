@@ -49,7 +49,7 @@ BOOST_AUTO_TEST_SUITE( ConnectivityFacade )
 
 BOOST_AUTO_TEST_CASE( NativeSheetRenameEscapesPublishedNetPrefixes )
 {
-    SETTINGS_MANAGER settings;
+    SETTINGS_MANAGER           settings;
     std::unique_ptr<SCHEMATIC> schematic;
     KI_TEST::LoadSchematic( settings, "netlists/multinetclasses/multinetclasses", schematic );
     auto* original = schematic->GetTopLevelSheet();
@@ -76,7 +76,7 @@ BOOST_AUTO_TEST_CASE( NativeSheetRenameEscapesPublishedNetPrefixes )
     auto netSettings = schematic->Project().GetProjectFile().NetSettings();
     facade.Update( *schematic );
     facade.ApplyNetclasses( *netSettings );
-    const auto originalAssignments = netSettings->GetNetclassLabelAssignments();
+    const auto               originalAssignments = netSettings->GetNetclassLabelAssignments();
     const std::set<wxString> expectedClasses{ wxString( "CLASS2" ), wxString( "CLASS3" ) };
     BOOST_REQUIRE( originalAssignments.at( wxString( "/Power/NET_1" ) ) == expectedClasses );
     BOOST_REQUIRE( originalAssignments.at( wxString( "/Other/NET_1" ) ) == expectedClasses );
@@ -88,8 +88,7 @@ BOOST_AUTO_TEST_CASE( NativeSheetRenameEscapesPublishedNetPrefixes )
     topLevel.push_back( original );
 
     for( const auto& [name, prefix] : std::vector<std::pair<wxString, wxString>>{
-                 { "Power", "/Power/" }, { "Power/Supply", "/Power{slash}Supply/" },
-                 { "Power", "/Power/" } } )
+                 { "Power", "/Power/" }, { "Power/Supply", "/Power{slash}Supply/" }, { "Power", "/Power/" } } )
     {
         const wxString oldPrefix = topLevel.PathHumanReadable( true, false, true );
         original->SetName( name );
@@ -105,16 +104,15 @@ BOOST_AUTO_TEST_CASE( NativeSheetRenameEscapesPublishedNetPrefixes )
             expectedAssignments[net.StartsWith( "/Power/" ) ? prefix + net.Mid( 7 ) : net] = classes;
         }
 
-        const std::map<wxString, KIGFX::COLOR4D> expectedColors{
-            { prefix + "NET_1", powerColor }, { "/Other/NET_1", otherColor }
-        };
+        const std::map<wxString, KIGFX::COLOR4D> expectedColors{ { prefix + "NET_1", powerColor },
+                                                                 { "/Other/NET_1", otherColor } };
         BOOST_CHECK( netSettings->GetNetclassLabelAssignments() == expectedAssignments );
         BOOST_CHECK( netSettings->GetNetColorAssignments() == expectedColors );
 
         for( const auto& path : paths )
         {
             const wxString expected = path.Last() == original ? prefix + "NET_1" : wxString( "/Other/NET_1" );
-            const auto view = facade.Connection( label->m_Uuid, path.Path() );
+            const auto     view = facade.Connection( label->m_Uuid, path.Path() );
             BOOST_REQUIRE( view );
             BOOST_CHECK_EQUAL( view->Name(), expected );
         }
@@ -134,7 +132,7 @@ BOOST_AUTO_TEST_CASE( NativeTopLevelRootsRetainLocalAndGlobalScope )
     {
         BOOST_TEST_CONTEXT( fixture )
         {
-            SETTINGS_MANAGER settings;
+            SETTINGS_MANAGER           settings;
             std::unique_ptr<SCHEMATIC> schematic;
             KI_TEST::LoadSchematic( settings, fixture, schematic );
             SCH_SHEET* original = schematic->GetTopLevelSheet();
@@ -154,8 +152,8 @@ BOOST_AUTO_TEST_CASE( NativeTopLevelRootsRetainLocalAndGlobalScope )
             BOOST_REQUIRE_EQUAL( roots.size(), 2 );
             BOOST_REQUIRE( roots[0].LastScreen() == roots[1].LastScreen() );
             SCH_SCREEN* screen = original->GetScreen();
-            SCH_ITEM* local = nullptr;
-            SCH_ITEM* global = nullptr;
+            SCH_ITEM*   local = nullptr;
+            SCH_ITEM*   global = nullptr;
 
             for( SCH_ITEM* item : screen->Items() )
             {
@@ -165,7 +163,7 @@ BOOST_AUTO_TEST_CASE( NativeTopLevelRootsRetainLocalAndGlobalScope )
                     global = item;
                 else if( item->Type() == SCH_SYMBOL_T )
                 {
-                    auto* symbol = static_cast<SCH_SYMBOL*>( item );
+                    auto*          symbol = static_cast<SCH_SYMBOL*>( item );
                     const wxString value = symbol->GetField( FIELD_T::VALUE )->GetText();
 
                     if( symbol->IsLocalPower() && value == wxString( "+48V" ) )
@@ -186,8 +184,8 @@ BOOST_AUTO_TEST_CASE( NativeTopLevelRootsRetainLocalAndGlobalScope )
             };
             const wxString localName = text( local ).GetText();
             const wxString globalName = text( global ).GetText();
-            auto& facade = schematic->Connectivity();
-            const auto check = [&]
+            auto&          facade = schematic->Connectivity();
+            const auto     check = [&]
             {
                 facade.Update( *schematic );
                 const auto row = [&]( SCH_ITEM* item, const SCH_SHEET_PATH& path ) -> const ITEM_RESULT&
@@ -241,12 +239,12 @@ BOOST_AUTO_TEST_CASE( NativeTopLevelRootsRetainLocalAndGlobalScope )
 
 BOOST_AUTO_TEST_CASE( AutomaticUpdateRefreshesUntrackedProjectVariables )
 {
-    SETTINGS_MANAGER settings;
+    SETTINGS_MANAGER           settings;
     std::unique_ptr<SCHEMATIC> schematic;
     KI_TEST::LoadSchematic( settings, "issue7203", schematic );
-    const auto paths = schematic->Hierarchy();
+    const auto  paths = schematic->Hierarchy();
     SCH_SCREEN& screen = *paths.front().LastScreen();
-    auto labels = screen.Items().OfType( SCH_LABEL_T );
+    auto        labels = screen.Items().OfType( SCH_LABEL_T );
     BOOST_REQUIRE( labels.begin() != labels.end() );
     auto* label = static_cast<SCH_LABEL_BASE*>( *labels.begin() );
     label->SetText( "${CACHE_NAME}" );
@@ -264,16 +262,16 @@ BOOST_AUTO_TEST_CASE( AutomaticUpdateRefreshesUntrackedProjectVariables )
 
 BOOST_AUTO_TEST_CASE( FailedUpdateClearsRetainedViews )
 {
-    SETTINGS_MANAGER settings;
+    SETTINGS_MANAGER           settings;
     std::unique_ptr<SCHEMATIC> schematic;
     KI_TEST::LoadSchematic( settings, "issue7203", schematic );
     auto& facade = schematic->Connectivity();
-    auto paths = schematic->Hierarchy();
+    auto  paths = schematic->Hierarchy();
     facade.Update( paths, 1, {} );
     BOOST_REQUIRE( !facade.Published().Rows().empty() );
     const auto key = facade.Published().Rows().begin()->first;
     const auto path = facade.Keys().Instance( key.inst );
-    auto view = facade.Connection( key.item, path );
+    auto       view = facade.Connection( key.item, path );
     BOOST_REQUIRE( view );
     paths.push_back( paths.front() );
     BOOST_CHECK_THROW( facade.Update( paths, 1, {} ), std::invalid_argument );
@@ -286,11 +284,11 @@ BOOST_AUTO_TEST_CASE( FailedUpdateClearsRetainedViews )
 
 BOOST_AUTO_TEST_CASE( SharedScreensAndCrossInstanceDrivers )
 {
-    SETTINGS_MANAGER settings;
+    SETTINGS_MANAGER           settings;
     std::unique_ptr<SCHEMATIC> schematic;
     KI_TEST::LoadSchematic( settings, "netlists/hierarchy_aliases/hierarchy_aliases", schematic );
-    auto& facade = schematic->Connectivity();
-    const auto paths = schematic->Hierarchy();
+    auto&       facade = schematic->Connectivity();
+    const auto  paths = schematic->Hierarchy();
     BUS_ALIASES aliases;
 
     for( const auto& alias : schematic->GetAllBusAliases() )
@@ -303,17 +301,20 @@ BOOST_AUTO_TEST_CASE( SharedScreensAndCrossInstanceDrivers )
         ++instances[path.LastScreen()];
 
     const auto shared = std::find_if( instances.begin(), instances.end(),
-                                     []( const auto& entry ) { return entry.second > 1; } );
+                                      []( const auto& entry )
+                                      {
+                                          return entry.second > 1;
+                                      } );
     BOOST_REQUIRE( shared != instances.end() );
     SCH_SCREEN* dirty = shared->first;
-    size_t cleanViews = 0;
-    size_t dirtyViews = 0;
+    size_t      cleanViews = 0;
+    size_t      dirtyViews = 0;
     dirty->BumpConnectivityRevision();
 
     for( const auto& [key, row] : facade.Published().Rows() )
     {
         const auto& instance = facade.Keys().Instance( key.inst );
-        const auto path = paths.GetSheetPathByKIIDPath( instance );
+        const auto  path = paths.GetSheetPathByKIIDPath( instance );
         BOOST_REQUIRE( path );
         auto view = facade.Connection( key.item, instance );
 
@@ -341,11 +342,10 @@ BOOST_AUTO_TEST_CASE( SharedScreensAndCrossInstanceDrivers )
 
 BOOST_AUTO_TEST_CASE( RecalculationSkipsScreenlessSheets )
 {
-    SETTINGS_MANAGER settings;
+    SETTINGS_MANAGER           settings;
     std::unique_ptr<SCHEMATIC> schematic;
     KI_TEST::LoadSchematic( settings, "net_chains_four_nets_labeled", schematic );
-    auto sheet = std::unique_ptr<SCH_SHEET>(
-            static_cast<SCH_SHEET*>( schematic->GetTopLevelSheet()->Clone() ) );
+    auto sheet = std::unique_ptr<SCH_SHEET>( static_cast<SCH_SHEET*>( schematic->GetTopLevelSheet()->Clone() ) );
     const_cast<KIID&>( sheet->m_Uuid ) = KIID();
     sheet->SetScreen( nullptr );
     sheet->SetFileName( "net_chains_four_nets.kicad_sch" );
@@ -360,15 +360,15 @@ BOOST_AUTO_TEST_CASE( RecalculationSkipsScreenlessSheets )
 
 BOOST_AUTO_TEST_CASE( RecalculationRestoresNativeDirectiveAttachments )
 {
-    SETTINGS_MANAGER settings;
+    SETTINGS_MANAGER           settings;
     std::unique_ptr<SCHEMATIC> schematic;
     KI_TEST::LoadSchematic( settings, "netlists/multinetclasses/multinetclasses", schematic );
-    const auto path = schematic->Hierarchy().front();
+    const auto                                                         path = schematic->Hierarchy().front();
     std::map<SCH_DIRECTIVE_LABEL*, std::unordered_set<SCH_RULE_AREA*>> expected;
 
     for( SCH_ITEM* item : path.LastScreen()->Items().OfType( SCH_DIRECTIVE_LABEL_T ) )
     {
-        auto* directive = static_cast<SCH_DIRECTIVE_LABEL*>( item );
+        auto*      directive = static_cast<SCH_DIRECTIVE_LABEL*>( item );
         const auto areas = directive->GetConnectedRuleAreas();
 
         if( !areas.empty() )
@@ -393,14 +393,14 @@ BOOST_AUTO_TEST_CASE( RecalculationRestoresNativeDirectiveAttachments )
 
 BOOST_AUTO_TEST_CASE( RecalculationRestoresNativeEndpointFlags )
 {
-    SETTINGS_MANAGER settings;
+    SETTINGS_MANAGER           settings;
     std::unique_ptr<SCHEMATIC> schematic;
     KI_TEST::LoadSchematic( settings, "netlists/hierarchy_aliases/hierarchy_aliases", schematic );
     const auto paths = schematic->Hierarchy();
     schematic->ConnectionGraph()->Recalculate( paths, true );
-    std::vector<std::tuple<SCH_LINE*, bool, bool>> lines;
+    std::vector<std::tuple<SCH_LINE*, bool, bool>>           lines;
     std::vector<std::tuple<SCH_BUS_ENTRY_BASE*, bool, bool>> entries;
-    std::set<SCH_SCREEN*> seen;
+    std::set<SCH_SCREEN*>                                    seen;
 
     for( const auto& path : paths )
     {
@@ -443,16 +443,16 @@ BOOST_AUTO_TEST_CASE( RecalculationRestoresNativeEndpointFlags )
 
 BOOST_AUTO_TEST_CASE( RecalculationUsesCurrentInstanceForSharedPinFlags )
 {
-    SETTINGS_MANAGER settings;
+    SETTINGS_MANAGER           settings;
     std::unique_ptr<SCHEMATIC> schematic;
     KI_TEST::LoadSchematic( settings, "legacy_hierarchy/legacy_hierarchy", schematic );
-    const auto paths = schematic->BuildSheetListSortedByPageNumbers();
+    const auto                                         paths = schematic->BuildSheetListSortedByPageNumbers();
     std::map<SCH_SCREEN*, std::vector<SCH_SHEET_PATH>> instances;
 
     for( const auto& path : paths )
         instances[path.LastScreen()].push_back( path );
 
-    SCH_SYMBOL* symbol = nullptr;
+    SCH_SYMBOL*                 symbol = nullptr;
     std::vector<SCH_SHEET_PATH> shared;
 
     for( const auto& [screen, candidates] : instances )
@@ -483,7 +483,7 @@ BOOST_AUTO_TEST_CASE( RecalculationUsesCurrentInstanceForSharedPinFlags )
     for( size_t selected : { size_t( 0 ), shared.size() - 1, size_t( 0 ) } )
     {
         const auto& path = shared[selected];
-        const int unit = symbol->GetUnitSelection( &path );
+        const int   unit = symbol->GetUnitSelection( &path );
         schematic->SetCurrentSheet( path );
         path.UpdateAllScreenReferences();
         schematic->ConnectionGraph()->Recalculate( paths, true );
@@ -491,8 +491,7 @@ BOOST_AUTO_TEST_CASE( RecalculationUsesCurrentInstanceForSharedPinFlags )
 
         for( SCH_PIN* candidate : symbol->GetPins( &path ) )
         {
-            if( candidate->GetLibPin()->GetUnit() == unit
-                && candidate->GetType() != ELECTRICAL_PINTYPE::PT_NC
+            if( candidate->GetLibPin()->GetUnit() == unit && candidate->GetType() != ELECTRICAL_PINTYPE::PT_NC
                 && candidate->GetType() != ELECTRICAL_PINTYPE::PT_NIC )
             {
                 pin = candidate;
@@ -511,14 +510,14 @@ BOOST_AUTO_TEST_CASE( RecalculationUsesCurrentInstanceForSharedPinFlags )
 
 BOOST_AUTO_TEST_CASE( NativePassthroughCommitRebuildsNetChains )
 {
-    auto& enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
-    SCOPED_SET_RESET restore( enabled, false );
-    SETTINGS_MANAGER settings;
+    auto&                      enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
+    SCOPED_SET_RESET           restore( enabled, false );
+    SETTINGS_MANAGER           settings;
     std::unique_ptr<SCHEMATIC> schematic;
     KI_TEST::LoadSchematic( settings, "net_chains_four_nets_labeled", schematic );
     enabled = true;
     schematic->RebuildConnectivity();
-    const auto path = schematic->Hierarchy().front();
+    const auto  path = schematic->Hierarchy().front();
     SCH_SYMBOL* bridge = nullptr;
 
     for( SCH_ITEM* item : path.LastScreen()->Items().OfType( SCH_SYMBOL_T ) )

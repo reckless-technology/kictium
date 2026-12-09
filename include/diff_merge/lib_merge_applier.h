@@ -95,7 +95,7 @@ public:
     {
         m_report = {};
 
-        std::map<wxString, const ITEM*>            live = m_ancestor;
+        std::map<wxString, const ITEM*>           live = m_ancestor;
         std::map<wxString, std::unique_ptr<ITEM>> combined;
 
         std::map<KIID_PATH, const ITEM_RESOLUTION*> actionsById;

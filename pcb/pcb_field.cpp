@@ -57,7 +57,7 @@ PCB_FIELD::PCB_FIELD( const PCB_TEXT& aText, FIELD_T aFieldId, const wxString& a
 }
 
 
-PCB_FIELD::PCB_FIELD( const PCB_FIELD& aField ):
+PCB_FIELD::PCB_FIELD( const PCB_FIELD& aField ) :
         PCB_TEXT( aField.GetParent(), PCB_FIELD_T )
 {
     *this = aField;
@@ -78,7 +78,7 @@ void PCB_FIELD::Serialize( kiapi::board::types::Field& field ) const
 }
 
 
-void PCB_FIELD::Serialize( google::protobuf::Any &aContainer ) const
+void PCB_FIELD::Serialize( google::protobuf::Any& aContainer ) const
 {
     kiapi::board::types::Field field;
     Serialize( field );
@@ -113,7 +113,7 @@ bool PCB_FIELD::Deserialize( const kiapi::board::types::Field& field )
 }
 
 
-bool PCB_FIELD::Deserialize( const google::protobuf::Any &aContainer )
+bool PCB_FIELD::Deserialize( const google::protobuf::Any& aContainer )
 {
     kiapi::board::types::Field field;
 
@@ -148,8 +148,7 @@ wxString PCB_FIELD::GetShownText( RESOLUTION_CONTEXT aContext, int aDepth ) cons
 }
 
 
-wxString PCB_FIELD::GetShownText( const wxString& aVariantName, RESOLUTION_CONTEXT aContext,
-                                   int aDepth ) const
+wxString PCB_FIELD::GetShownText( const wxString& aVariantName, RESOLUTION_CONTEXT aContext, int aDepth ) const
 {
     const FOOTPRINT* parentFootprint = GetParentFootprint();
     const BOARD*     board = GetBoard();
@@ -182,23 +181,22 @@ wxString PCB_FIELD::GetShownText( const wxString& aVariantName, RESOLUTION_CONTE
 
     text = UnescapeString( text );
 
-    std::function<bool( wxString* )> resolver =
-            [&]( wxString* token ) -> bool
-            {
-                if( token->IsSameAs( wxT( "LAYER" ) ) )
-                {
-                    *token = GetLayerName();
-                    return true;
-                }
+    std::function<bool( wxString* )> resolver = [&]( wxString* token ) -> bool
+    {
+        if( token->IsSameAs( wxT( "LAYER" ) ) )
+        {
+            *token = GetLayerName();
+            return true;
+        }
 
-                if( parentFootprint && parentFootprint->ResolveTextVar( token, aVariantName, aDepth + 1 ) )
-                    return true;
+        if( parentFootprint && parentFootprint->ResolveTextVar( token, aVariantName, aDepth + 1 ) )
+            return true;
 
-                if( board && board->ResolveTextVar( token, aVariantName, aDepth + 1 ) )
-                    return true;
+        if( board && board->ResolveTextVar( token, aVariantName, aDepth + 1 ) )
+            return true;
 
-                return false;
-            };
+        return false;
+    };
 
     if( hasTextVars && aContext != RAW_VALUE )
     {
@@ -212,10 +210,8 @@ wxString PCB_FIELD::GetShownText( const wxString& aVariantName, RESOLUTION_CONTE
 
 bool PCB_FIELD::IsMandatory() const
 {
-    return m_id == FIELD_T::REFERENCE
-        || m_id == FIELD_T::VALUE
-        || m_id == FIELD_T::DATASHEET
-        || m_id == FIELD_T::DESCRIPTION;
+    return m_id == FIELD_T::REFERENCE || m_id == FIELD_T::VALUE || m_id == FIELD_T::DATASHEET
+           || m_id == FIELD_T::DESCRIPTION;
 }
 
 
@@ -250,17 +246,13 @@ wxString PCB_FIELD::GetItemDescription( UNITS_PROVIDER* aUnitsProvider [[maybe_u
 
     switch( m_id )
     {
-    case FIELD_T::REFERENCE:
-        return wxString::Format( _( "Reference field of %s" ), ref );
+    case FIELD_T::REFERENCE: return wxString::Format( _( "Reference field of %s" ), ref );
 
-    case FIELD_T::VALUE:
-        return wxString::Format( _( "Value field of %s (%s)" ), ref, content );
+    case FIELD_T::VALUE: return wxString::Format( _( "Value field of %s (%s)" ), ref, content );
 
-    case FIELD_T::FOOTPRINT:
-        return wxString::Format( _( "Footprint field of %s (%s)" ), ref, content );
+    case FIELD_T::FOOTPRINT: return wxString::Format( _( "Footprint field of %s (%s)" ), ref, content );
 
-    case FIELD_T::DATASHEET:
-        return wxString::Format( _( "Datasheet field of %s (%s)" ), ref, content );
+    case FIELD_T::DATASHEET: return wxString::Format( _( "Datasheet field of %s (%s)" ), ref, content );
 
     default:
         if( GetName().IsEmpty() )
@@ -279,8 +271,7 @@ double PCB_FIELD::ViewGetLOD( int aLayer, const KIGFX::VIEW* aView ) const
     KIGFX::PCB_PAINTER*         painter = static_cast<KIGFX::PCB_PAINTER*>( aView->GetPainter() );
     KIGFX::PCB_RENDER_SETTINGS* renderSettings = painter->GetSettings();
 
-    if( GetParentFootprint() && GetParentFootprint()->IsSelected()
-            && renderSettings->m_ForceShowFieldsWhenFPSelected )
+    if( GetParentFootprint() && GetParentFootprint()->IsSelected() && renderSettings->m_ForceShowFieldsWhenFPSelected )
     {
         return LOD_SHOW;
     }
@@ -313,7 +304,7 @@ void PCB_FIELD::swapData( BOARD_ITEM* aImage )
 {
     assert( aImage->Type() == PCB_FIELD_T );
 
-    std::swap( *((PCB_FIELD*) this), *((PCB_FIELD*) aImage) );
+    std::swap( *( (PCB_FIELD*) this ), *( (PCB_FIELD*) aImage ) );
 }
 
 
@@ -386,8 +377,8 @@ static struct PCB_FIELD_DESC
         propMgr.InheritsAfter( TYPE_HASH( PCB_FIELD ), TYPE_HASH( PCB_TEXT ) );
         propMgr.InheritsAfter( TYPE_HASH( PCB_FIELD ), TYPE_HASH( EDA_TEXT ) );
 
-        propMgr.AddProperty( new PROPERTY<PCB_FIELD, wxString>( _HKI( "Name" ),
-                     NO_SETTER( PCB_FIELD, wxString ), &PCB_FIELD::GetUntranslatedName ) )
+        propMgr.AddProperty( new PROPERTY<PCB_FIELD, wxString>( _HKI( "Name" ), NO_SETTER( PCB_FIELD, wxString ),
+                                                                &PCB_FIELD::GetUntranslatedName ) )
                 .SetIsHiddenFromLibraryEditors()
                 .SetIsHiddenFromPropertiesManager();
 

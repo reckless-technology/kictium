@@ -43,8 +43,7 @@ struct PIN_MAP_OVERRIDE_FIXTURE
     PIN_MAP_OVERRIDE_FIXTURE()
     {
         wxString tempDir = wxStandardPaths::Get().GetTempDir();
-        wxString projectPath = tempDir + wxFileName::GetPathSeparator()
-                               + wxT( "test_pinmap_ovr.kicad_pro" );
+        wxString projectPath = tempDir + wxFileName::GetPathSeparator() + wxT( "test_pinmap_ovr.kicad_pro" );
         m_tempFiles.push_back( projectPath );
 
         m_settingsManager.LoadProject( projectPath.ToStdString() );
@@ -66,8 +65,7 @@ struct PIN_MAP_OVERRIDE_FIXTURE
     wxString tempFile()
     {
         wxString dir = wxStandardPaths::Get().GetTempDir();
-        wxString name = wxFileName::CreateTempFileName( dir + wxFileName::GetPathSeparator()
-                                                        + "pin_map_override" );
+        wxString name = wxFileName::CreateTempFileName( dir + wxFileName::GetPathSeparator() + "pin_map_override" );
         name += ".kicad_sch";
         m_tempFiles.push_back( name );
         return name;
@@ -93,8 +91,7 @@ struct PIN_MAP_OVERRIDE_FIXTURE
         pin1->SetPosition( VECTOR2I( -508000, 0 ) );
         m_libSym->AddDrawItem( pin1 );
 
-        SCH_SYMBOL* sym = new SCH_SYMBOL( *m_libSym, m_libSym->GetLibId(), &path, 0, 0,
-                                          VECTOR2I( 15621000, 6223000 ) );
+        SCH_SYMBOL* sym = new SCH_SYMBOL( *m_libSym, m_libSym->GetLibId(), &path, 0, 0, VECTOR2I( 15621000, 6223000 ) );
         sym->UpdatePins();
 
         if( !aOverride.IsDefault() )

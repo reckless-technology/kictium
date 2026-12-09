@@ -39,7 +39,6 @@ class wxStaticText;
 class UNIT_BINDER : public wxEvtHandler
 {
 public:
-
     /**
      * @param aParent is the parent EDA_BASE_FRAME, used to fetch units and coordinate systems.
      * @param aLabel is the static text used to label the text input widget (note: the label
@@ -51,13 +50,11 @@ public:
      * @param aBindFocusEvent indicates the control should respond to DELAY_FOCUS from the
      *                        parent frame
      */
-    UNIT_BINDER( EDA_DRAW_FRAME* aParent,
-                 wxStaticText* aLabel, wxWindow* aValueCtrl, wxStaticText* aUnitLabel,
+    UNIT_BINDER( EDA_DRAW_FRAME* aParent, wxStaticText* aLabel, wxWindow* aValueCtrl, wxStaticText* aUnitLabel,
                  bool aAllowEval = true, bool aBindFocusEvent = true );
 
-    UNIT_BINDER( UNITS_PROVIDER* aUnitsProvider, wxWindow* aEventSource,
-                 wxStaticText* aLabel, wxWindow* aValueCtrl, wxStaticText* aUnitLabel,
-                 bool aAllowEval = true, bool aBindFocusEvent = true );
+    UNIT_BINDER( UNITS_PROVIDER* aUnitsProvider, wxWindow* aEventSource, wxStaticText* aLabel, wxWindow* aValueCtrl,
+                 wxStaticText* aUnitLabel, bool aAllowEval = true, bool aBindFocusEvent = true );
 
     virtual ~UNIT_BINDER() override;
 
@@ -204,8 +201,8 @@ public:
      * @param aDisplayUnits the units the display string should be rendered in.
      * @param aDataType the measurement type governing conversion power and units label.
      */
-    static RANGE_BOUND ConvertRangeBound( const EDA_IU_SCALE& aIuScale, EDA_UNITS aBoundUnits,
-                                          double aBound, EDA_UNITS aDisplayUnits, EDA_DATA_TYPE aDataType );
+    static RANGE_BOUND ConvertRangeBound( const EDA_IU_SCALE& aIuScale, EDA_UNITS aBoundUnits, double aBound,
+                                          EDA_UNITS aDisplayUnits, EDA_DATA_TYPE aDataType );
 
     void SetLabel( const wxString& aLabel );
 
@@ -227,18 +224,12 @@ public:
      *
      * @returns the origin transforms coordinate type.
      */
-    ORIGIN_TRANSFORMS::COORD_TYPES_T GetCoordType() const
-    {
-        return m_coordType;
-    }
+    ORIGIN_TRANSFORMS::COORD_TYPES_T GetCoordType() const { return m_coordType; }
 
     /**
      * Set the current origin transform mode.
      */
-    void SetCoordType( ORIGIN_TRANSFORMS::COORD_TYPES_T aCoordType )
-    {
-        m_coordType = aCoordType;
-    }
+    void SetCoordType( ORIGIN_TRANSFORMS::COORD_TYPES_T aCoordType ) { m_coordType = aCoordType; }
 
     /**
      * Return the expression the user entered if it is more than a plain number, otherwise an
@@ -268,10 +259,7 @@ public:
     /**
      * Force the binder to evaluate the text.
      */
-    void RequireEval()
-    {
-        m_needsEval = true;
-    }
+    void RequireEval() { m_needsEval = true; }
 
 protected:
     void onClick( wxMouseEvent& aEvent );
@@ -307,40 +295,40 @@ protected:
     wxString getTextForDoubleValue( double aValue ) const;
 
 protected:
-    bool                m_bindFocusEvent;
+    bool m_bindFocusEvent;
 
     /// The bound widgets.
-    wxStaticText*       m_label;
-    wxWindow*           m_valueCtrl;
-    wxWindow*           m_eventSource;
-    wxStaticText*       m_unitLabel;      ///< Can be nullptr.
+    wxStaticText* m_label;
+    wxWindow*     m_valueCtrl;
+    wxWindow*     m_eventSource;
+    wxStaticText* m_unitLabel; ///< Can be nullptr.
 
     /// Currently used units.
     const EDA_IU_SCALE* m_iuScale;
     EDA_UNITS           m_units;
-    bool                m_negativeZero;   ///< Indicates "-0" should be displayed for 0.
+    bool                m_negativeZero; ///< Indicates "-0" should be displayed for 0.
     EDA_DATA_TYPE       m_dataType;
-    int                 m_precision;      ///< 0 to 6.
+    int                 m_precision; ///< 0 to 6.
 
-    wxString            m_errorMessage;
+    wxString m_errorMessage;
 
-    mutable NUMERIC_EVALUATOR   m_eval;
-    bool                m_allowEval;
-    bool                m_needsEval;
+    mutable NUMERIC_EVALUATOR m_eval;
+    bool                      m_allowEval;
+    bool                      m_needsEval;
 
-    long                m_selStart;       ///< Selection start and end of the original text.
-    long                m_selEnd;
+    long m_selStart; ///< Selection start and end of the original text.
+    long m_selEnd;
 
-    bool                m_unitsInValue;   ///< Units label should be included in value text.
+    bool m_unitsInValue; ///< Units label should be included in value text.
 
     /// A reference to an #ORIGIN_TRANSFORMS object.
-    ORIGIN_TRANSFORMS&  m_originTransforms;
+    ORIGIN_TRANSFORMS& m_originTransforms;
 
     /// Type of coordinate for display origin transforms.
     ORIGIN_TRANSFORMS::COORD_TYPES_T m_coordType;
 
     /// The dialog this binder registered itself with, or nullptr if it isn't owned by a dialog.
-    DIALOG_SHIM*        m_dialogShim;
+    DIALOG_SHIM* m_dialogShim;
 
 public:
     /**

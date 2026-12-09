@@ -101,26 +101,24 @@ wxString SIM_LIB_MGR::ResolveLibraryPath( const wxString& aLibraryPath, REPORTER
 
     if( spiceLibDir.IsEmpty() || spiceLibFn.GetFullPath() == projectFn.GetFullPath() )
     {
-        aReporter.Report( wxString::Format( _( "Simulation model library not found at '%s'" ),
-                                            projectFn.GetFullPath() ) );
+        aReporter.Report(
+                wxString::Format( _( "Simulation model library not found at '%s'" ), projectFn.GetFullPath() ) );
     }
     else
     {
         aReporter.Report( wxString::Format( _( "Simulation model library not found at '%s' or '%s'" ),
-                                            projectFn.GetFullPath(),
-                                            spiceLibFn.GetFullPath() ) );
+                                            projectFn.GetFullPath(), spiceLibFn.GetFullPath() ) );
     }
 
     return aLibraryPath;
 }
 
 
-wxString SIM_LIB_MGR::ResolveEmbeddedLibraryPath( const wxString& aLibPath,
-                                                  const wxString& aRelativeLib,
+wxString SIM_LIB_MGR::ResolveEmbeddedLibraryPath( const wxString& aLibPath, const wxString& aRelativeLib,
                                                   REPORTER& aReporter )
 {
     wxFileName testPath( aLibPath );
-    wxString fullPath( aLibPath );
+    wxString   fullPath( aLibPath );
 
     if( !testPath.IsAbsolute() && !aRelativeLib.empty() )
     {
@@ -154,32 +152,30 @@ void SIM_LIB_MGR::SetLibrary( const wxString& aLibraryPath, REPORTER& aReporter 
 
     if( !wxFileName::Exists( path ) )
     {
-        aReporter.Report( wxString::Format( _( "Simulation model library not found at '%s'" ),
-                                            path ) );
+        aReporter.Report( wxString::Format( _( "Simulation model library not found at '%s'" ), path ) );
         return;
     }
 
-    std::unique_ptr<SIM_LIBRARY> library = SIM_LIBRARY::Create( path, m_forceFullParse, aReporter,
-            [&]( const wxString& libPath, const wxString& relativeLib ) -> wxString
-            {
-                return ResolveEmbeddedLibraryPath( libPath, relativeLib, aReporter );
-            } );
+    std::unique_ptr<SIM_LIBRARY> library =
+            SIM_LIBRARY::Create( path, m_forceFullParse, aReporter,
+                                 [&]( const wxString& libPath, const wxString& relativeLib ) -> wxString
+                                 {
+                                     return ResolveEmbeddedLibraryPath( libPath, relativeLib, aReporter );
+                                 } );
 
     Clear();
     m_libraries[path] = std::move( library );
 }
 
 
-SIM_MODEL& SIM_LIB_MGR::CreateModel( SIM_MODEL::TYPE aType, std::span<const wxString> aPins,
-                                     REPORTER& aReporter )
+SIM_MODEL& SIM_LIB_MGR::CreateModel( SIM_MODEL::TYPE aType, std::span<const wxString> aPins, REPORTER& aReporter )
 {
     m_models.push_back( SIM_MODEL::Create( aType, aPins, aReporter ) );
     return *m_models.back();
 }
 
 
-SIM_MODEL& SIM_LIB_MGR::CreateModel( const SIM_MODEL* aBaseModel,
-                                     std::span<const wxString> aPins, REPORTER& aReporter )
+SIM_MODEL& SIM_LIB_MGR::CreateModel( const SIM_MODEL* aBaseModel, std::span<const wxString> aPins, REPORTER& aReporter )
 {
     m_models.push_back( SIM_MODEL::Create( aBaseModel, aPins, aReporter ) );
     return *m_models.back();
@@ -195,9 +191,8 @@ SIM_MODEL& SIM_LIB_MGR::CreateModel( const SIM_MODEL* aBaseModel, std::span<cons
 }
 
 
-SIM_MODEL_INPUT SIM_LIB_MGR::CaptureModelInput( const SCH_SHEET_PATH* aSheetPath, const SCH_SYMBOL& aSymbol,
-                                                int aDepth, const wxString& aVariantName,
-                                                const wxString& aMergedSimPins )
+SIM_MODEL_INPUT SIM_LIB_MGR::CaptureModelInput( const SCH_SHEET_PATH* aSheetPath, const SCH_SYMBOL& aSymbol, int aDepth,
+                                                const wxString& aVariantName, const wxString& aMergedSimPins )
 {
     SIM_MODEL_INPUT input;
     input.prefix = aSymbol.GetPrefix();
@@ -229,12 +224,12 @@ SIM_MODEL_INPUT SIM_LIB_MGR::CaptureModelInput( const SCH_SHEET_PATH* aSheetPath
 }
 
 
-SIM_LIBRARY::MODEL SIM_LIB_MGR::CreateModel( const SCH_SHEET_PATH* aSheetPath, const SCH_SYMBOL& aSymbol,
-                                             bool aResolve, int aDepth, const wxString& aVariantName,
-                                             REPORTER& aReporter, const wxString& aMergedSimPins )
+SIM_LIBRARY::MODEL SIM_LIB_MGR::CreateModel( const SCH_SHEET_PATH* aSheetPath, const SCH_SYMBOL& aSymbol, bool aResolve,
+                                             int aDepth, const wxString& aVariantName, REPORTER& aReporter,
+                                             const wxString& aMergedSimPins )
 {
-    return CreateModel( CaptureModelInput( aSheetPath, aSymbol, aDepth, aVariantName, aMergedSimPins ),
-                        aResolve, aReporter );
+    return CreateModel( CaptureModelInput( aSheetPath, aSymbol, aDepth, aVariantName, aMergedSimPins ), aResolve,
+                        aReporter );
 }
 
 
@@ -249,15 +244,14 @@ SIM_LIBRARY::MODEL SIM_LIB_MGR::CreateModel( const SIM_MODEL_INPUT& aInput, bool
         fields.back().SetText( value );
     }
 
-    auto getOrCreateField =
-            [&fields]( const wxString& name ) -> SCH_FIELD*
-            {
-                if( SCH_FIELD* field = FindField( fields, name ) )
-                    return field;
+    auto getOrCreateField = [&fields]( const wxString& name ) -> SCH_FIELD*
+    {
+        if( SCH_FIELD* field = FindField( fields, name ) )
+            return field;
 
-                fields.emplace_back( nullptr, FIELD_T::USER, name );
-                return &fields.back();
-            };
+        fields.emplace_back( nullptr, FIELD_T::USER, name );
+        return &fields.back();
+    };
 
     wxString deviceType;
     wxString modelType;
@@ -288,10 +282,8 @@ SIM_LIBRARY::MODEL SIM_LIB_MGR::CreateModel( const SIM_MODEL_INPUT& aInput, bool
 }
 
 
-SIM_LIBRARY::MODEL SIM_LIB_MGR::CreateModel( const std::vector<SCH_FIELD>& aFields,
-                                             bool aResolve, int aDepth,
-                                             std::span<const wxString> aPins,
-                                             REPORTER& aReporter )
+SIM_LIBRARY::MODEL SIM_LIB_MGR::CreateModel( const std::vector<SCH_FIELD>& aFields, bool aResolve, int aDepth,
+                                             std::span<const wxString> aPins, REPORTER& aReporter )
 {
     return createModel( aFields, aResolve, aDepth, aPins, aReporter, aResolve );
 }
@@ -316,12 +308,9 @@ SIM_LIBRARY::MODEL SIM_LIB_MGR::createModel( const std::vector<SCH_FIELD>& aFiel
 }
 
 
-SIM_LIBRARY::MODEL SIM_LIB_MGR::CreateModel( const wxString& aLibraryPath,
-                                             const std::string& aBaseModelName,
-                                             const std::vector<SCH_FIELD>& aFields,
-                                             bool aResolve, int aDepth,
-                                             std::span<const wxString> aPins,
-                                             REPORTER& aReporter )
+SIM_LIBRARY::MODEL SIM_LIB_MGR::CreateModel( const wxString& aLibraryPath, const std::string& aBaseModelName,
+                                             const std::vector<SCH_FIELD>& aFields, bool aResolve, int aDepth,
+                                             std::span<const wxString> aPins, REPORTER& aReporter )
 {
     wxString     msg;
     SIM_LIBRARY* library = nullptr;
@@ -333,19 +322,21 @@ SIM_LIBRARY::MODEL SIM_LIB_MGR::CreateModel( const wxString& aLibraryPath,
 
     if( it == m_libraries.end() )
     {
-        it = m_libraries.emplace( path, SIM_LIBRARY::Create( path, m_forceFullParse, aReporter,
-                [&]( const wxString& libPath, const wxString& relativeLib ) -> wxString
-                {
-                    return ResolveEmbeddedLibraryPath( libPath, relativeLib, aReporter );
-                } ) ).first;
+        it = m_libraries
+                     .emplace( path, SIM_LIBRARY::Create(
+                                             path, m_forceFullParse, aReporter,
+                                             [&]( const wxString& libPath, const wxString& relativeLib ) -> wxString
+                                             {
+                                                 return ResolveEmbeddedLibraryPath( libPath, relativeLib, aReporter );
+                                             } ) )
+                     .first;
     }
 
     library = &*it->second;
 
     if( aBaseModelName == "" )
     {
-        msg.Printf( _( "Error loading simulation model: no '%s' field" ),
-                    SIM_LIBRARY::NAME_FIELD );
+        msg.Printf( _( "Error loading simulation model: no '%s' field" ), SIM_LIBRARY::NAME_FIELD );
 
         aReporter.Report( msg, RPT_SEVERITY_ERROR );
 
@@ -360,8 +351,7 @@ SIM_LIBRARY::MODEL SIM_LIB_MGR::CreateModel( const wxString& aLibraryPath,
         {
             msg.Printf( _( "Error loading simulation model: could not find base model '%s' "
                            "in library '%s'" ),
-                        aBaseModelName,
-                        path );
+                        aBaseModelName, path );
 
             aReporter.Report( msg, RPT_SEVERITY_ERROR );
         }

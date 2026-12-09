@@ -100,7 +100,7 @@ double V3GetDouble( const nlohmann::json& aObj, const char* aKey, double aDefaul
 {
     if( !aObj.is_object() )
         return aDefault;
-        
+
     auto it = aObj.find( aKey );
 
     if( it == aObj.end() )
@@ -156,7 +156,7 @@ bool V3GetBool( const nlohmann::json& aObj, const char* aKey, bool aDefault )
 {
     if( !aObj.is_object() )
         return aDefault;
-        
+
     auto it = aObj.find( aKey );
 
     if( it == aObj.end() )
@@ -290,8 +290,7 @@ static bool SplitEpruLine( std::string_view aLine, std::string_view& aOuter, std
 }
 
 
-static void ParseEpruStream( wxInputStream& aInput, const wxString& aSource,
-                             std::vector<V3_DOC_RAW>& aDocs )
+static void ParseEpruStream( wxInputStream& aInput, const wxString& aSource, std::vector<V3_DOC_RAW>& aDocs )
 {
     std::string               text = ReadEntryText( aInput );
     std::string_view          remaining = text;
@@ -558,8 +557,8 @@ static std::vector<V3_DOC_RAW> ParseV3DocsFromArchive( const wxString& aFileName
         if( baseName.CmpNoCase( wxS( "project2.json" ) ) == 0 )
         {
             aProject2 = ReadJsonEntry( zip, entryName );
-                hasProject2 = true;
-            }
+            hasProject2 = true;
+        }
         else if( baseName.Lower().EndsWith( wxS( ".epru" ) ) )
         {
             hasEpru = true;
@@ -570,7 +569,8 @@ static std::vector<V3_DOC_RAW> ParseV3DocsFromArchive( const wxString& aFileName
     if( !hasProject2 || !hasEpru )
     {
         THROW_IO_ERRORF( _( "'%s' does not appear to be a valid EasyEDA (JLCEDA) Pro v3 project. "
-                            "Cannot find project2.json and .epru documents." ), aFileName );
+                            "Cannot find project2.json and .epru documents." ),
+                         aFileName );
     }
 
     return docs;

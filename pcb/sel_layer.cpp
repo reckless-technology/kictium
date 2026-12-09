@@ -56,7 +56,8 @@
 #define LAYER_HK_COLUMN 3
 
 
-PCB_LAYER_PRESENTATION::PCB_LAYER_PRESENTATION( PCB_BASE_FRAME* aFrame ) : m_boardFrame( aFrame )
+PCB_LAYER_PRESENTATION::PCB_LAYER_PRESENTATION( PCB_BASE_FRAME* aFrame ) :
+        m_boardFrame( aFrame )
 {
 }
 
@@ -103,8 +104,8 @@ wxString PCB_LAYER_PRESENTATION::getLayerPairName( const LAYER_PAIR& aPair ) con
 class PCB_ONE_LAYER_SELECTOR : public DIALOG_LAYER_SELECTION_BASE
 {
 public:
-    PCB_ONE_LAYER_SELECTOR( PCB_BASE_FRAME* aParent, PCB_LAYER_ID aDefaultLayer,
-                            LSET aNotAllowedLayersMask, bool aHideCheckBoxes = false );
+    PCB_ONE_LAYER_SELECTOR( PCB_BASE_FRAME* aParent, PCB_LAYER_ID aDefaultLayer, LSET aNotAllowedLayersMask,
+                            bool aHideCheckBoxes = false );
     ~PCB_ONE_LAYER_SELECTOR();
 
     int GetLayerSelection() { return m_layerSelected; }
@@ -133,8 +134,7 @@ private:
 
         for( PCB_LAYER_ID layer : m_layersIdLeftColumn )
         {
-            if( TOOL_ACTION* action = PCB_ACTIONS::LayerIDToAction( layer );
-                action && action->GetHotKey() == aKeyCode )
+            if( TOOL_ACTION* action = PCB_ACTIONS::LayerIDToAction( layer ); action && action->GetHotKey() == aKeyCode )
             {
                 return layer;
             }
@@ -155,7 +155,8 @@ private:
 
 PCB_ONE_LAYER_SELECTOR::PCB_ONE_LAYER_SELECTOR( PCB_BASE_FRAME* aParent, PCB_LAYER_ID aDefaultLayer,
                                                 LSET aNotAllowedLayersMask, bool aHideCheckBoxes ) :
-        DIALOG_LAYER_SELECTION_BASE( aParent ), m_layerPresentation( aParent )
+        DIALOG_LAYER_SELECTION_BASE( aParent ),
+        m_layerPresentation( aParent )
 {
     m_useCalculatedSize = true;
 
@@ -328,8 +329,7 @@ void PCB_ONE_LAYER_SELECTOR::OnRightGridCellClick( wxGridEvent& event )
 }
 
 
-PCB_LAYER_ID PCB_BASE_FRAME::SelectOneLayer( PCB_LAYER_ID aDefaultLayer,
-                                             const LSET& aNotAllowedLayersMask,
+PCB_LAYER_ID PCB_BASE_FRAME::SelectOneLayer( PCB_LAYER_ID aDefaultLayer, const LSET& aNotAllowedLayersMask,
                                              wxPoint aDlgPosition )
 {
     PCB_ONE_LAYER_SELECTOR dlg( this, aDefaultLayer, aNotAllowedLayersMask, true );
@@ -470,8 +470,7 @@ private:
             m_grid.SetCellValue( aRow, (int) COLNUMS::USERNAME, *userName );
         }
 
-        m_grid.SetCellValue( aRow, (int) COLNUMS::ENABLED,
-                             aLayerPairInfo.IsEnabled() ? wxT( "1" ) : wxT( "0" ) );
+        m_grid.SetCellValue( aRow, (int) COLNUMS::ENABLED, aLayerPairInfo.IsEnabled() ? wxT( "1" ) : wxT( "0" ) );
 
         // Set the color swatch
         wxBitmapBundle swatch = m_layerPresentation.CreateLayerPairIcon( layerPair.GetLayerA(), layerPair.GetLayerB() );
@@ -522,11 +521,12 @@ class COPPER_LAYERS_PAIR_SELECTION_UI
     };
 
 public:
-    COPPER_LAYERS_PAIR_SELECTION_UI( wxGrid& aLeftGrid, wxGrid& aRightGrid,
-                                     PCB_LAYER_PRESENTATION& aPresentation,
-                                     LAYER_PAIR_SETTINGS&    aLayerPairSettings ) :
-            m_layerPresentation( aPresentation ), m_layerPairSettings( aLayerPairSettings ),
-            m_leftGrid( aLeftGrid ), m_rightGrid( aRightGrid )
+    COPPER_LAYERS_PAIR_SELECTION_UI( wxGrid& aLeftGrid, wxGrid& aRightGrid, PCB_LAYER_PRESENTATION& aPresentation,
+                                     LAYER_PAIR_SETTINGS& aLayerPairSettings ) :
+            m_layerPresentation( aPresentation ),
+            m_layerPairSettings( aLayerPairSettings ),
+            m_leftGrid( aLeftGrid ),
+            m_rightGrid( aRightGrid )
     {
         configureGrid( m_leftGrid );
         configureGrid( m_rightGrid );
@@ -636,17 +636,16 @@ private:
      */
     void setCurrentSelection( int aLeftRow, int aRightRow )
     {
-        const auto selectGridRow =
-                []( wxGrid& aGrid, int aRow, bool aSelect )
-                {
-                    // At start, there is no old row
-                    if( aRow < 0 )
-                        return;
+        const auto selectGridRow = []( wxGrid& aGrid, int aRow, bool aSelect )
+        {
+            // At start, there is no old row
+            if( aRow < 0 )
+                return;
 
-                    const wxString val = aSelect ? wxT( "1" ) : wxEmptyString;
-                    aGrid.SetCellValue( aRow, (int) CU_LAYER_COLNUMS::SELECT, val );
-                    aGrid.SetGridCursor( aRow, (int) CU_LAYER_COLNUMS::COLOR );
-                };
+            const wxString val = aSelect ? wxT( "1" ) : wxEmptyString;
+            aGrid.SetCellValue( aRow, (int) CU_LAYER_COLNUMS::SELECT, val );
+            aGrid.SetGridCursor( aRow, (int) CU_LAYER_COLNUMS::COLOR );
+        };
 
         if( m_leftCurrRow != aLeftRow )
         {
@@ -683,10 +682,10 @@ private:
 class SELECT_COPPER_LAYERS_PAIR_DIALOG : public DIALOG_COPPER_LAYER_PAIR_SELECTION_BASE
 {
 public:
-    SELECT_COPPER_LAYERS_PAIR_DIALOG( PCB_BASE_FRAME&      aParent,
-                                      LAYER_PAIR_SETTINGS& aBoardSettings ) :
+    SELECT_COPPER_LAYERS_PAIR_DIALOG( PCB_BASE_FRAME& aParent, LAYER_PAIR_SETTINGS& aBoardSettings ) :
             DIALOG_COPPER_LAYER_PAIR_SELECTION_BASE( &aParent ),
-            m_boardPairSettings( aBoardSettings ), m_dialogPairSettings( aBoardSettings ),
+            m_boardPairSettings( aBoardSettings ),
+            m_dialogPairSettings( aBoardSettings ),
             m_layerPresentation( &aParent ),
             m_pairSelectionController( *m_leftGridLayers, *m_rightGridLayers, m_layerPresentation,
                                        m_dialogPairSettings ),

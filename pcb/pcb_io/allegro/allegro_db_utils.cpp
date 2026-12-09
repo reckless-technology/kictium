@@ -97,7 +97,7 @@ wxString ALLEGRO::DecodeEscapedIdentifiers( const wxString& aName )
     for( wxString& component : components )
     {
         if( component.length() > 2 && component.StartsWith( wxS( "\\" ) ) && component.EndsWith( wxS( "\\" ) )
-                && component.find( '\\', 1 ) == component.length() - 1 )
+            && component.find( '\\', 1 ) == component.length() - 1 )
         {
             component = component.Mid( 1, component.length() - 2 );
         }

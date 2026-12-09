@@ -24,8 +24,7 @@
 #include <wx/sizer.h>
 #include <wx/statbmp.h>
 
-INDICATOR_ICON::INDICATOR_ICON( wxWindow* aParent, ICON_PROVIDER& aIconProvider,
-                                ICON_ID aInitialIcon, int aID ):
+INDICATOR_ICON::INDICATOR_ICON( wxWindow* aParent, ICON_PROVIDER& aIconProvider, ICON_ID aInitialIcon, int aID ) :
         wxPanel( aParent, aID ),
         m_iconProvider( aIconProvider ),
         m_currentId( aInitialIcon )
@@ -39,10 +38,10 @@ INDICATOR_ICON::INDICATOR_ICON( wxWindow* aParent, ICON_PROVIDER& aIconProvider,
 
     sizer->Add( m_bitmap, 0, 0 );
 
-    auto evtSkipper = [this] ( wxEvent& aEvent )
-                      {
-                          wxPostEvent( this, aEvent );
-                      };
+    auto evtSkipper = [this]( wxEvent& aEvent )
+    {
+        wxPostEvent( this, aEvent );
+    };
 
     m_bitmap->Bind( wxEVT_LEFT_DOWN, evtSkipper );
 }
@@ -124,8 +123,8 @@ wxBitmap createTurndown( int size, double aScaleFactor, int aDirection, const wx
     wxImage image = createBlankImage( size );
 
     const unsigned char opacity = 0.70 * wxIMAGE_ALPHA_OPAQUE;
-    const int padding_start = 0 * aScaleFactor + 0.5;
-    const int padding_end = 2 * aScaleFactor + 0.5;
+    const int           padding_start = 0 * aScaleFactor + 0.5;
+    const int           padding_end = 2 * aScaleFactor + 0.5;
 
     int startX = ( size - 1 ) / 2;
     int len = 1;
@@ -137,7 +136,8 @@ wxBitmap createTurndown( int size, double aScaleFactor, int aDirection, const wx
         for( int x = 0; x < len; ++x )
         {
             image.SetRGB( x + startX, y + startY, aColour.Red(), aColour.Green(), aColour.Blue() );
-            image.SetAlpha( x + startX, y + startY, ( y % 2 ) || ( ( x > 0 ) && ( x < len - 1 ) ) ? opacity : opacity / 2);
+            image.SetAlpha( x + startX, y + startY,
+                            ( y % 2 ) || ( ( x > 0 ) && ( x < len - 1 ) ) ? opacity : opacity / 2 );
         }
 
         // Next row will start one pixel back and be two pixels longer
@@ -176,7 +176,7 @@ wxBitmap createDiamond( int size, double aScaleFactor, wxColour aColour )
         }
 
         // Next row will start one pixel back and be two pixels longer
-        if( y <  ( size / 2) - 1  )
+        if( y < ( size / 2 ) - 1 )
         {
             startX -= 1;
             len += 2;
@@ -196,11 +196,10 @@ wxBitmap createDiamond( int size, double aScaleFactor, wxColour aColour )
 
 ROW_ICON_PROVIDER::ROW_ICON_PROVIDER( int aSizeDIP, wxWindow* aWindow )
 {
-    auto toPhys =
-            [&]( int dip )
-            {
-                return aWindow->ToPhys( aWindow->FromDIP( dip ) );
-            };
+    auto toPhys = [&]( int dip )
+    {
+        return aWindow->ToPhys( aWindow->FromDIP( dip ) );
+    };
 
     double   scale = aWindow->GetDPIScaleFactor();
     wxColour shadowColor = wxSystemSettings::GetColour( wxSYS_COLOUR_3DDKSHADOW );
@@ -222,13 +221,13 @@ const wxBitmap& ROW_ICON_PROVIDER::GetIndicatorIcon( INDICATOR_ICON::ICON_ID aId
 {
     switch( aId )
     {
-    case STATE::UP:     return m_upArrowBitmap;
-    case STATE::DOWN:   return m_downArrowBitmap;
-    case STATE::ON:     return m_rightArrowBitmap;
+    case STATE::UP: return m_upArrowBitmap;
+    case STATE::DOWN: return m_downArrowBitmap;
+    case STATE::ON: return m_rightArrowBitmap;
     case STATE::DIMMED: return m_dotBitmap;
-    case STATE::OFF:    return m_blankBitmap;
-    case STATE::OPEN:   return m_openBitmap;
+    case STATE::OFF: return m_blankBitmap;
+    case STATE::OPEN: return m_openBitmap;
     case STATE::CLOSED: return m_closedBitmap;
-    default:            return m_blankBitmap;
+    default: return m_blankBitmap;
     }
 }

@@ -47,7 +47,8 @@ struct ERC_GROUND_PIN_TEST_FIXTURE
 {
     ERC_GROUND_PIN_TEST_FIXTURE() :
             m_settingsManager()
-    { }
+    {
+    }
 
     SETTINGS_MANAGER           m_settingsManager;
     std::unique_ptr<SCHEMATIC> m_schematic;
@@ -56,16 +57,14 @@ struct ERC_GROUND_PIN_TEST_FIXTURE
 
 BOOST_FIXTURE_TEST_CASE( ERCGroundPinsUsePublishedNames, ERC_GROUND_PIN_TEST_FIXTURE )
 {
-    LOCALE_IO locale;
-    auto& enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
+    LOCALE_IO        locale;
+    auto&            enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
     SCOPED_SET_RESET restore( enabled, true );
-    const std::vector<std::pair<wxString, int>> cases = {
-        { "ground_pin_test_error", 1 },
-        { "ground_pin_test_mixed", 1 },
-        { "ground_pin_test_ok", 0 },
-        { "ground_pin_test_no_ground_net", 0 },
-        { "ground_pin_test_earth", 0 }
-    };
+    const std::vector<std::pair<wxString, int>> cases = { { "ground_pin_test_error", 1 },
+                                                          { "ground_pin_test_mixed", 1 },
+                                                          { "ground_pin_test_ok", 0 },
+                                                          { "ground_pin_test_no_ground_net", 0 },
+                                                          { "ground_pin_test_earth", 0 } };
 
     for( const auto& [fixture, expected] : cases )
     {
@@ -90,8 +89,8 @@ BOOST_FIXTURE_TEST_CASE( ERCGroundPinsUsePublishedNames, ERC_GROUND_PIN_TEST_FIX
 
 BOOST_FIXTURE_TEST_CASE( ERCGroundPinsUseActiveSharedInstanceUnits, ERC_GROUND_PIN_TEST_FIXTURE )
 {
-    LOCALE_IO locale;
-    auto& enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
+    LOCALE_IO        locale;
+    auto&            enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
     SCOPED_SET_RESET restore( enabled, enabled );
 
     for( bool backend : { false, true } )
@@ -204,7 +203,7 @@ BOOST_FIXTURE_TEST_CASE( ERCGroundPinMismatch, ERC_GROUND_PIN_TEST_FIXTURE )
     // - A separate GND symbol connected to "GND" net (establishes ground reference)
     KI_TEST::LoadSchematic( m_settingsManager, "ground_pin_test_error", m_schematic );
 
-    ERC_SETTINGS& settings = m_schematic->ErcSettings();
+    ERC_SETTINGS&                settings = m_schematic->ErcSettings();
     SHEETLIST_ERC_ITEMS_PROVIDER errors( m_schematic.get() );
 
     // Skip the symbol library warnings for this test
@@ -223,9 +222,9 @@ BOOST_FIXTURE_TEST_CASE( ERCGroundPinMismatch, ERC_GROUND_PIN_TEST_FIXTURE )
 
     ERC_REPORT reportWriter( m_schematic.get(), EDA_UNITS::MM );
 
-    BOOST_CHECK_MESSAGE( errors.GetCount() == 1,
-                         "Expected 1 ERCE_GROUND_PIN_NOT_GROUND error but got "
-                         << errors.GetCount() << "\n" << reportWriter.GetTextReport() );
+    BOOST_CHECK_MESSAGE( errors.GetCount() == 1, "Expected 1 ERCE_GROUND_PIN_NOT_GROUND error but got "
+                                                         << errors.GetCount() << "\n"
+                                                         << reportWriter.GetTextReport() );
 
     // Verify the error is the correct type
     bool foundGroundPinError = false;
@@ -238,9 +237,8 @@ BOOST_FIXTURE_TEST_CASE( ERCGroundPinMismatch, ERC_GROUND_PIN_TEST_FIXTURE )
         }
     }
 
-    BOOST_CHECK_MESSAGE( foundGroundPinError,
-                         "Expected to find ERCE_GROUND_PIN_NOT_GROUND error\n"
-                         << reportWriter.GetTextReport() );
+    BOOST_CHECK_MESSAGE( foundGroundPinError, "Expected to find ERCE_GROUND_PIN_NOT_GROUND error\n"
+                                                      << reportWriter.GetTextReport() );
 }
 
 
@@ -255,7 +253,7 @@ BOOST_FIXTURE_TEST_CASE( ERCGroundPinCorrect, ERC_GROUND_PIN_TEST_FIXTURE )
     // Test schematic with a symbol where the GND pin is correctly connected to a ground net
     KI_TEST::LoadSchematic( m_settingsManager, "ground_pin_test_ok", m_schematic );
 
-    ERC_SETTINGS& settings = m_schematic->ErcSettings();
+    ERC_SETTINGS&                settings = m_schematic->ErcSettings();
     SHEETLIST_ERC_ITEMS_PROVIDER errors( m_schematic.get() );
 
     // Skip the symbol library warnings
@@ -284,9 +282,9 @@ BOOST_FIXTURE_TEST_CASE( ERCGroundPinCorrect, ERC_GROUND_PIN_TEST_FIXTURE )
         }
     }
 
-    BOOST_CHECK_MESSAGE( groundPinErrors == 0,
-                         "Expected 0 ERCE_GROUND_PIN_NOT_GROUND errors but got "
-                         << groundPinErrors << "\n" << reportWriter.GetTextReport() );
+    BOOST_CHECK_MESSAGE( groundPinErrors == 0, "Expected 0 ERCE_GROUND_PIN_NOT_GROUND errors but got "
+                                                       << groundPinErrors << "\n"
+                                                       << reportWriter.GetTextReport() );
 }
 
 
@@ -303,7 +301,7 @@ BOOST_FIXTURE_TEST_CASE( ERCGroundPinMixed, ERC_GROUND_PIN_TEST_FIXTURE )
     // - One GND_ALT pin connected to non-ground net
     KI_TEST::LoadSchematic( m_settingsManager, "ground_pin_test_mixed", m_schematic );
 
-    ERC_SETTINGS& settings = m_schematic->ErcSettings();
+    ERC_SETTINGS&                settings = m_schematic->ErcSettings();
     SHEETLIST_ERC_ITEMS_PROVIDER errors( m_schematic.get() );
 
     // Skip the symbol library warnings
@@ -332,9 +330,9 @@ BOOST_FIXTURE_TEST_CASE( ERCGroundPinMixed, ERC_GROUND_PIN_TEST_FIXTURE )
         }
     }
 
-    BOOST_CHECK_MESSAGE( groundPinErrors == 1,
-                         "Expected 1 ERCE_GROUND_PIN_NOT_GROUND error but got "
-                         << groundPinErrors << "\n" << reportWriter.GetTextReport() );
+    BOOST_CHECK_MESSAGE( groundPinErrors == 1, "Expected 1 ERCE_GROUND_PIN_NOT_GROUND error but got "
+                                                       << groundPinErrors << "\n"
+                                                       << reportWriter.GetTextReport() );
 }
 
 
@@ -351,7 +349,7 @@ BOOST_FIXTURE_TEST_CASE( ERCGroundPinNoGroundNet, ERC_GROUND_PIN_TEST_FIXTURE )
     // is not connected to it
     KI_TEST::LoadSchematic( m_settingsManager, "ground_pin_test_no_ground_net", m_schematic );
 
-    ERC_SETTINGS& settings = m_schematic->ErcSettings();
+    ERC_SETTINGS&                settings = m_schematic->ErcSettings();
     SHEETLIST_ERC_ITEMS_PROVIDER errors( m_schematic.get() );
 
     // Skip the symbol library warnings
@@ -380,9 +378,9 @@ BOOST_FIXTURE_TEST_CASE( ERCGroundPinNoGroundNet, ERC_GROUND_PIN_TEST_FIXTURE )
         }
     }
 
-    BOOST_CHECK_MESSAGE( groundPinErrors == 0,
-                         "Expected 0 ERCE_GROUND_PIN_NOT_GROUND errors but got "
-                         << groundPinErrors << "\n" << reportWriter.GetTextReport() );
+    BOOST_CHECK_MESSAGE( groundPinErrors == 0, "Expected 0 ERCE_GROUND_PIN_NOT_GROUND errors but got "
+                                                       << groundPinErrors << "\n"
+                                                       << reportWriter.GetTextReport() );
 }
 
 
@@ -396,7 +394,7 @@ BOOST_FIXTURE_TEST_CASE( ERCGroundPinToggle, ERC_GROUND_PIN_TEST_FIXTURE )
 
     KI_TEST::LoadSchematic( m_settingsManager, "ground_pin_test_error", m_schematic );
 
-    ERC_SETTINGS& settings = m_schematic->ErcSettings();
+    ERC_SETTINGS&                settings = m_schematic->ErcSettings();
     SHEETLIST_ERC_ITEMS_PROVIDER errors( m_schematic.get() );
 
     // Skip the symbol library warnings
@@ -422,8 +420,7 @@ BOOST_FIXTURE_TEST_CASE( ERCGroundPinToggle, ERC_GROUND_PIN_TEST_FIXTURE )
         }
     }
 
-    BOOST_CHECK_MESSAGE( groundPinErrors == 0,
-                         "Expected 0 errors when test is disabled but got " << groundPinErrors );
+    BOOST_CHECK_MESSAGE( groundPinErrors == 0, "Expected 0 errors when test is disabled but got " << groundPinErrors );
 
     // Now re-enable the ground pin test and count again
     settings.m_ERCSeverities[ERCE_GROUND_PIN_NOT_GROUND] = RPT_SEVERITY_ERROR;
@@ -458,7 +455,7 @@ BOOST_FIXTURE_TEST_CASE( ERCGroundPinErrorMessage, ERC_GROUND_PIN_TEST_FIXTURE )
 
     KI_TEST::LoadSchematic( m_settingsManager, "ground_pin_test_error", m_schematic );
 
-    ERC_SETTINGS& settings = m_schematic->ErcSettings();
+    ERC_SETTINGS&                settings = m_schematic->ErcSettings();
     SHEETLIST_ERC_ITEMS_PROVIDER errors( m_schematic.get() );
 
     // Skip the symbol library warnings
@@ -476,7 +473,7 @@ BOOST_FIXTURE_TEST_CASE( ERCGroundPinErrorMessage, ERC_GROUND_PIN_TEST_FIXTURE )
     errors.SetSeverities( RPT_SEVERITY_ERROR | RPT_SEVERITY_WARNING );
 
     // Find the ground pin error and verify its content
-    bool foundGroundPinError = false;
+    bool     foundGroundPinError = false;
     wxString errorMessage;
 
     for( int i = 0; i < errors.GetCount(); i++ )
@@ -498,15 +495,13 @@ BOOST_FIXTURE_TEST_CASE( ERCGroundPinErrorMessage, ERC_GROUND_PIN_TEST_FIXTURE )
 
             // Verify that the error has the pin item associated
             std::shared_ptr<RC_ITEM> ercItem = errors.GetItem( i );
-            BOOST_CHECK_MESSAGE( ercItem->GetMainItemID() != niluuid,
-                                 "ERC item should have a main item (the pin)" );
+            BOOST_CHECK_MESSAGE( ercItem->GetMainItemID() != niluuid, "ERC item should have a main item (the pin)" );
 
             break;
         }
     }
 
-    BOOST_CHECK_MESSAGE( foundGroundPinError,
-                         "Should have found a ground pin error to test message content" );
+    BOOST_CHECK_MESSAGE( foundGroundPinError, "Should have found a ground pin error to test message content" );
 }
 
 
@@ -521,7 +516,7 @@ BOOST_FIXTURE_TEST_CASE( ERCGroundPinEarthNet, ERC_GROUND_PIN_TEST_FIXTURE )
 
     KI_TEST::LoadSchematic( m_settingsManager, "ground_pin_test_earth", m_schematic );
 
-    ERC_SETTINGS& settings = m_schematic->ErcSettings();
+    ERC_SETTINGS&                settings = m_schematic->ErcSettings();
     SHEETLIST_ERC_ITEMS_PROVIDER errors( m_schematic.get() );
 
     settings.m_ERCSeverities[ERCE_LIB_SYMBOL_ISSUES] = RPT_SEVERITY_IGNORE;
@@ -549,7 +544,8 @@ BOOST_FIXTURE_TEST_CASE( ERCGroundPinEarthNet, ERC_GROUND_PIN_TEST_FIXTURE )
 
     BOOST_CHECK_MESSAGE( groundPinErrors == 0,
                          "Expected 0 ERCE_GROUND_PIN_NOT_GROUND errors (Earth is a valid ground net) but got "
-                         << groundPinErrors << "\n" << reportWriter.GetTextReport() );
+                                 << groundPinErrors << "\n"
+                                 << reportWriter.GetTextReport() );
 }
 
 
@@ -562,20 +558,19 @@ BOOST_FIXTURE_TEST_CASE( ERCGroundPinComprehensive, ERC_GROUND_PIN_TEST_FIXTURE 
     LOCALE_IO dummy;
 
     // Test data: schema name and expected number of ERCE_GROUND_PIN_NOT_GROUND errors
-    std::vector<std::pair<wxString, int>> tests =
-    {
-        { "ground_pin_test_error", 1 },        // GND pin on non-ground net while symbol has ground
-        { "ground_pin_test_ok", 0 },           // GND pin correctly connected
-        { "ground_pin_test_mixed", 1 },        // Mixed: one correct, one incorrect
+    std::vector<std::pair<wxString, int>> tests = {
+        { "ground_pin_test_error", 1 },         // GND pin on non-ground net while symbol has ground
+        { "ground_pin_test_ok", 0 },            // GND pin correctly connected
+        { "ground_pin_test_mixed", 1 },         // Mixed: one correct, one incorrect
         { "ground_pin_test_no_ground_net", 0 }, // No ground net anywhere (no error triggered)
-        { "ground_pin_test_earth", 0 }         // GND pins on GND and Earth nets (both valid ground)
+        { "ground_pin_test_earth", 0 }          // GND pins on GND and Earth nets (both valid ground)
     };
 
     for( const std::pair<wxString, int>& test : tests )
     {
         KI_TEST::LoadSchematic( m_settingsManager, test.first, m_schematic );
 
-        ERC_SETTINGS& settings = m_schematic->ErcSettings();
+        ERC_SETTINGS&                settings = m_schematic->ErcSettings();
         SHEETLIST_ERC_ITEMS_PROVIDER errors( m_schematic.get() );
 
         // Skip the symbol library warnings
@@ -614,7 +609,7 @@ BOOST_FIXTURE_TEST_CASE( ERCGroundPinComprehensive, ERC_GROUND_PIN_TEST_FIXTURE 
 
         BOOST_CHECK_MESSAGE( groundPinErrors == test.second,
                              "Expected " << test.second << " ERCE_GROUND_PIN_NOT_GROUND errors in "
-                             << test.first.ToStdString() << " but got " << groundPinErrors
-                             << "\n" << reportWriter.GetTextReport() );
+                                         << test.first.ToStdString() << " but got " << groundPinErrors << "\n"
+                                         << reportWriter.GetTextReport() );
     }
 }

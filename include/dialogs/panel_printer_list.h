@@ -27,9 +27,8 @@
 class PANEL_PRINTER_LIST : public PANEL_PRINTER_LIST_BASE
 {
 public:
-    PANEL_PRINTER_LIST( wxWindow* aParent, wxWindowID id = wxID_ANY,
-                        const wxPoint& pos = wxDefaultPosition,
-                        const wxSize& size = wxSize( 378,109 ), long style = wxTAB_TRAVERSAL,
+    PANEL_PRINTER_LIST( wxWindow* aParent, wxWindowID id = wxID_ANY, const wxPoint& pos = wxDefaultPosition,
+                        const wxSize& size = wxSize( 378, 109 ), long style = wxTAB_TRAVERSAL,
                         const wxString& name = wxEmptyString );
 
     ~PANEL_PRINTER_LIST();
@@ -41,7 +40,7 @@ public:
     bool HasPrintersAvailable();
 
 private:
-	void onPrinterChoice( wxCommandEvent& event ) override;
+    void onPrinterChoice( wxCommandEvent& event ) override;
 
     // The printer name selected in this dialog
     // static to store the choice during a session

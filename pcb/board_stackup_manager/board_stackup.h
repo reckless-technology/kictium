@@ -39,7 +39,7 @@ class OUTPUTFORMATTER;
 
 namespace kiapi::board
 {
-    class BoardStackup;
+class BoardStackup;
 }
 
 // A enum to manage the different layers inside the stackup layers.
@@ -47,22 +47,22 @@ namespace kiapi::board
 // Therefore a stackup layer item is not exactly like a board layer
 enum BOARD_STACKUP_ITEM_TYPE
 {
-    BS_ITEM_TYPE_UNDEFINED,     // For not yet initialized BOARD_STACKUP_ITEM item
-    BS_ITEM_TYPE_COPPER,        // A initialized BOARD_STACKUP_ITEM item for copper layers
-    BS_ITEM_TYPE_DIELECTRIC,    // A initialized BOARD_STACKUP_ITEM item for the
-                                // dielectric between copper layers
-    BS_ITEM_TYPE_SOLDERPASTE,   // A initialized BOARD_STACKUP_ITEM item for solder paste layers
-    BS_ITEM_TYPE_SOLDERMASK,    // A initialized BOARD_STACKUP_ITEM item for solder mask layers
-                                // note: this is a specialized dielectric material
-    BS_ITEM_TYPE_SILKSCREEN,    // A initialized BOARD_STACKUP_ITEM item for silkscreen layers
+    BS_ITEM_TYPE_UNDEFINED,   // For not yet initialized BOARD_STACKUP_ITEM item
+    BS_ITEM_TYPE_COPPER,      // A initialized BOARD_STACKUP_ITEM item for copper layers
+    BS_ITEM_TYPE_DIELECTRIC,  // A initialized BOARD_STACKUP_ITEM item for the
+                              // dielectric between copper layers
+    BS_ITEM_TYPE_SOLDERPASTE, // A initialized BOARD_STACKUP_ITEM item for solder paste layers
+    BS_ITEM_TYPE_SOLDERMASK,  // A initialized BOARD_STACKUP_ITEM item for solder mask layers
+                              // note: this is a specialized dielectric material
+    BS_ITEM_TYPE_SILKSCREEN,  // A initialized BOARD_STACKUP_ITEM item for silkscreen layers
 };
 
 // A enum to manage edge connector fab info
 enum BS_EDGE_CONNECTOR_CONSTRAINTS
 {
-    BS_EDGE_CONNECTOR_NONE,     // No edge connector in board
-    BS_EDGE_CONNECTOR_IN_USE,   // some edge connector in board
-    BS_EDGE_CONNECTOR_BEVELLED  // Some connector in board, and the connector must be beveled
+    BS_EDGE_CONNECTOR_NONE,    // No edge connector in board
+    BS_EDGE_CONNECTOR_IN_USE,  // some edge connector in board
+    BS_EDGE_CONNECTOR_BEVELLED // Some connector in board, and the connector must be beveled
 };
 
 
@@ -79,7 +79,8 @@ public:
             m_LossTangent( 0.0 ),
             m_SpecFreq( 0.0 ),
             m_DielectricModel( DIELECTRIC_MODEL::CONSTANT )
-    {}
+    {
+    }
 
     bool operator==( const DIELECTRIC_PRMS& aOther ) const;
     bool operator!=( const DIELECTRIC_PRMS& aOther ) const { return !operator==( aOther ); }
@@ -176,22 +177,22 @@ public:
     bool IsEnabled() const { return m_enabled; }
 
     BOARD_STACKUP_ITEM_TYPE GetType() const { return m_Type; }
-    PCB_LAYER_ID GetBrdLayerId() const { return m_LayerId; }
-    wxString GetLayerName() const { return m_LayerName; }
-    wxString GetTypeName() const { return m_TypeName; }
-    int GetDielectricLayerId() const { return m_DielectricLayerId; }
+    PCB_LAYER_ID            GetBrdLayerId() const { return m_LayerId; }
+    wxString                GetLayerName() const { return m_LayerName; }
+    wxString                GetTypeName() const { return m_TypeName; }
+    int                     GetDielectricLayerId() const { return m_DielectricLayerId; }
 
-    wxString GetColor( int aDielectricSubLayer = 0 ) const;
-    int GetThickness( int aDielectricSubLayer = 0 ) const;
-    bool IsThicknessLocked( int aDielectricSubLayer = 0 ) const;
-    double GetEpsilonR( int aDielectricSubLayer = 0 ) const;
-    double GetLossTangent( int aDielectricSubLayer = 0 ) const;
-    double GetSpecFreq( int aDielectricSubLayer = 0 ) const;
+    wxString         GetColor( int aDielectricSubLayer = 0 ) const;
+    int              GetThickness( int aDielectricSubLayer = 0 ) const;
+    bool             IsThicknessLocked( int aDielectricSubLayer = 0 ) const;
+    double           GetEpsilonR( int aDielectricSubLayer = 0 ) const;
+    double           GetLossTangent( int aDielectricSubLayer = 0 ) const;
+    double           GetSpecFreq( int aDielectricSubLayer = 0 ) const;
     DIELECTRIC_MODEL GetDielectricModel( int aDielectricSubLayer = 0 ) const;
-    wxString GetMaterial( int aDielectricSubLayer = 0 ) const;
+    wxString         GetMaterial( int aDielectricSubLayer = 0 ) const;
 
     // Setters:
-    void SetEnabled( bool aEnable) { m_enabled = aEnable; }
+    void SetEnabled( bool aEnable ) { m_enabled = aEnable; }
     void SetBrdLayerId( PCB_LAYER_ID aBrdLayerId ) { m_LayerId = aBrdLayerId; }
     void SetLayerName( const wxString& aName ) { m_LayerName = aName; }
     void SetTypeName( const wxString& aName ) { m_TypeName = aName; }
@@ -208,14 +209,14 @@ public:
 
 private:
     BOARD_STACKUP_ITEM_TYPE m_Type;
-    wxString m_LayerName;   ///< name of layer as shown in layer manager. Useful to create reports
-    wxString m_TypeName;    ///< type name of layer (copper, silk screen, core, prepreg ...)
-    PCB_LAYER_ID m_LayerId; ///< the layer id (F.Cu to B.Cu, F.Silk, B.silk, F.Mask, B.Mask)
-                            ///< and UNDEFINED_LAYER (-1) for dielectric layers that are not
-                            ///< really layers for the board editor
-    int m_DielectricLayerId;///< the "layer" id for dielectric layers,
-                            ///< from 1 (top) to 31 (bottom)
-                            ///< (only 31 dielectric layers for 32 copper layers)
+    wxString                m_LayerName; ///< name of layer as shown in layer manager. Useful to create reports
+    wxString                m_TypeName;  ///< type name of layer (copper, silk screen, core, prepreg ...)
+    PCB_LAYER_ID            m_LayerId;   ///< the layer id (F.Cu to B.Cu, F.Silk, B.silk, F.Mask, B.Mask)
+                                         ///< and UNDEFINED_LAYER (-1) for dielectric layers that are not
+                                         ///< really layers for the board editor
+    int m_DielectricLayerId;             ///< the "layer" id for dielectric layers,
+                                         ///< from 1 (top) to 31 (bottom)
+                                         ///< (only 31 dielectric layers for 32 copper layers)
 
     /// List of dielectric parameters
     /// usually only one item, but in complex (microwave) boards, one can have
@@ -223,8 +224,8 @@ private:
     /// more than one item in list
     std::vector<DIELECTRIC_PRMS> m_DielectricPrmsList;
 
-    bool m_enabled;         ///< true if this stackup item must be taken in account,
-                            ///< false to ignore it. Mainly used in dialog stackup editor.
+    bool m_enabled; ///< true if this stackup item must be taken in account,
+                    ///< false to ignore it. Mainly used in dialog stackup editor.
 };
 
 
@@ -249,9 +250,9 @@ public:
 
     ~BOARD_STACKUP() { RemoveAll(); }
 
-    void Serialize( google::protobuf::Any &aContainer ) const override;
+    void Serialize( google::protobuf::Any& aContainer ) const override;
 
-    bool Deserialize( const google::protobuf::Any &aContainer ) override;
+    bool Deserialize( const google::protobuf::Any& aContainer ) override;
 
     void Serialize( kiapi::board::BoardStackup& aOutput ) const;
     bool Deserialize( const kiapi::board::BoardStackup& aInput );
@@ -267,8 +268,8 @@ public:
      */
     static LSET StackupAllowedBrdLayers()
     {
-        return LSET( { F_SilkS, F_Mask, F_Paste, B_SilkS, B_Mask, B_Paste } )
-               | LSET::ExternalCuMask() | LSET::InternalCuMask();
+        return LSET( { F_SilkS, F_Mask, F_Paste, B_SilkS, B_Mask, B_Paste } ) | LSET::ExternalCuMask()
+               | LSET::InternalCuMask();
     }
 
 
@@ -367,7 +368,7 @@ public:
      */
     BS_EDGE_CONNECTOR_CONSTRAINTS m_EdgeConnectorConstraints;
 
-    bool m_EdgePlating;             ///< True if the edge board is plated
+    bool m_EdgePlating; ///< True if the edge board is plated
 
 private:
     // The list of items describing the stackup for fabrication.
@@ -376,4 +377,4 @@ private:
 };
 
 
-#endif      // BOARD_STACKUP_H
+#endif // BOARD_STACKUP_H

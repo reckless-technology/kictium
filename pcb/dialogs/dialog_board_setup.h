@@ -55,16 +55,16 @@ protected:
 
     bool TransferDataFromWindow() override;
 
-    PCB_EDIT_FRAME*                     m_frame;
-    PANEL_SETUP_LAYERS*                 m_layers;
-    PANEL_SETUP_BOARD_FINISH*           m_boardFinish;
-    PANEL_SETUP_BOARD_STACKUP*          m_physicalStackup;
-    PANEL_SETUP_ZONES*                  m_zones;
-    PANEL_SETUP_TUNING_PROFILES*        m_tuningProfiles;
-    PANEL_SETUP_NETCLASSES*             m_netClasses;
+    PCB_EDIT_FRAME*              m_frame;
+    PANEL_SETUP_LAYERS*          m_layers;
+    PANEL_SETUP_BOARD_FINISH*    m_boardFinish;
+    PANEL_SETUP_BOARD_STACKUP*   m_physicalStackup;
+    PANEL_SETUP_ZONES*           m_zones;
+    PANEL_SETUP_TUNING_PROFILES* m_tuningProfiles;
+    PANEL_SETUP_NETCLASSES*      m_netClasses;
 
 private:
-    size_t m_currentPage;              // the current page index
+    size_t m_currentPage; // the current page index
     size_t m_layersPage;
     size_t m_physicalStackupPage;
     size_t m_boardFinishPage;

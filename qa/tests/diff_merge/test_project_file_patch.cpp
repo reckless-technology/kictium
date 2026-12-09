@@ -45,10 +45,9 @@ wxString patchTempDir()
 {
     static unsigned counter = 0;
     return wxStandardPaths::Get().GetTempDir() + wxFILE_SEP_PATH
-           + wxString::Format( wxS( "kicad_patch_%ld_%u" ), static_cast<long>( wxGetProcessId() ),
-                               ++counter );
+           + wxString::Format( wxS( "kicad_patch_%ld_%u" ), static_cast<long>( wxGetProcessId() ), ++counter );
 }
-}
+} // namespace
 
 
 BOOST_AUTO_TEST_SUITE( ProjectFilePatch )
@@ -120,15 +119,11 @@ BOOST_AUTO_TEST_CASE( DocPropPointerMappingSymLibTableIsAbsent )
 // are preserved.
 BOOST_AUTO_TEST_CASE( ApplyPatchPreservesNonTargetFields )
 {
-    json target = {
-        { "board", { { "design_settings", { { "rule_severities", { { "old_key", "warning" } } } } } } },
-        { "text_variables", { { "USER_VAR", "user value" } } },
-        { "schematic", { { "legacy_lib_dir", "/old/path" } } }
-    };
+    json target = { { "board", { { "design_settings", { { "rule_severities", { { "old_key", "warning" } } } } } } },
+                    { "text_variables", { { "USER_VAR", "user value" } } },
+                    { "schematic", { { "legacy_lib_dir", "/old/path" } } } };
 
-    json source = {
-        { "board", { { "design_settings", { { "rule_severities", { { "new_key", "error" } } } } } } }
-    };
+    json source = { { "board", { { "design_settings", { { "rule_severities", { { "new_key", "error" } } } } } } } };
 
     BOOST_REQUIRE( ApplyProjectFilePatch( target, source, DOC_PROP_DRC_SEVERITIES ) );
 
@@ -168,17 +163,11 @@ BOOST_AUTO_TEST_CASE( ApplyPatchUnmappedPropertyReturnsFalse )
 // Patching a nested object (net_settings) copies the whole sub-tree.
 BOOST_AUTO_TEST_CASE( ApplyPatchNetClassesCopiesSubTree )
 {
-    json target = {
-        { "net_settings", { { "classes", json::array() } } },
-        { "schematic", { { "preserved", true } } }
-    };
+    json target = { { "net_settings", { { "classes", json::array() } } }, { "schematic", { { "preserved", true } } } };
 
-    json source = {
-        { "net_settings", {
-            { "classes", { { { "name", "HighSpeed" }, { "priority", 1 } } } },
-            { "netclass_patterns", { { { "pattern", "DDR_*" }, { "netclass", "HighSpeed" } } } }
-        } }
-    };
+    json source = { { "net_settings",
+                      { { "classes", { { { "name", "HighSpeed" }, { "priority", 1 } } } },
+                        { "netclass_patterns", { { { "pattern", "DDR_*" }, { "netclass", "HighSpeed" } } } } } } };
 
     BOOST_REQUIRE( ApplyProjectFilePatch( target, source, DOC_PROP_NET_CLASSES ) );
 
@@ -190,15 +179,11 @@ BOOST_AUTO_TEST_CASE( ApplyPatchNetClassesCopiesSubTree )
 
 BOOST_AUTO_TEST_CASE( ApplyPatchDrawingSheetSchematicDoesNotTouchPcbnew )
 {
-    json target = {
-        { "pcbnew", { { "page_layout_descr_file", "target-pcb.kicad_wks" } } },
-        { "schematic", { { "page_layout_descr_file", "target-sch.kicad_wks" } } }
-    };
+    json target = { { "pcbnew", { { "page_layout_descr_file", "target-pcb.kicad_wks" } } },
+                    { "schematic", { { "page_layout_descr_file", "target-sch.kicad_wks" } } } };
 
-    json source = {
-        { "pcbnew", { { "page_layout_descr_file", "source-pcb.kicad_wks" } } },
-        { "schematic", { { "page_layout_descr_file", "source-sch.kicad_wks" } } }
-    };
+    json source = { { "pcbnew", { { "page_layout_descr_file", "source-pcb.kicad_wks" } } },
+                    { "schematic", { { "page_layout_descr_file", "source-sch.kicad_wks" } } } };
 
     BOOST_REQUIRE( ApplyProjectFilePatch( target, source, DOC_PROP_DRAWING_SHEET, DOC_KIND::SCH ) );
 
@@ -224,7 +209,7 @@ BOOST_AUTO_TEST_CASE( ApplyPatchesNoExistingFileWritesSource )
 
     BOOST_REQUIRE( wxFileExists( outputPath ) );
 
-    wxFile in( outputPath );
+    wxFile   in( outputPath );
     wxString content;
     in.ReadAll( &content );
     json parsed = json::parse( content.ToStdString() );
@@ -244,7 +229,7 @@ BOOST_AUTO_TEST_CASE( ApplyPatchesEmptyPropertySetDoesNotCreateOutput )
     const wxString outputPath = tmpDir + wxFILE_SEP_PATH + wxS( "test.kicad_pro" );
     BOOST_REQUIRE( !wxFileExists( outputPath ) );
 
-    json source = { { "text_variables", { { "USER_VAR", "source value" } } } };
+    json               source = { { "text_variables", { { "USER_VAR", "source value" } } } };
     std::set<wxString> docProps;
 
     BOOST_REQUIRE( ApplyProjectFilePatches( outputPath, source, docProps ) );
@@ -266,10 +251,8 @@ BOOST_AUTO_TEST_CASE( ApplyPatchesPreservesExistingNonTargetFields )
 
     const wxString outputPath = tmpDir + wxFILE_SEP_PATH + wxS( "test.kicad_pro" );
 
-    json existing = {
-        { "text_variables", { { "USER_VAR", "user value" } } },
-        { "board", { { "design_settings", { { "rule_severities", { { "old", "warning" } } } } } } }
-    };
+    json existing = { { "text_variables", { { "USER_VAR", "user value" } } },
+                      { "board", { { "design_settings", { { "rule_severities", { { "old", "warning" } } } } } } } };
 
     {
         wxFile out;
@@ -282,7 +265,7 @@ BOOST_AUTO_TEST_CASE( ApplyPatchesPreservesExistingNonTargetFields )
     std::set<wxString> docProps = { DOC_PROP_DRC_SEVERITIES };
     BOOST_REQUIRE( ApplyProjectFilePatches( outputPath, source, docProps ) );
 
-    wxFile in( outputPath );
+    wxFile   in( outputPath );
     wxString content;
     in.ReadAll( &content );
     json parsed = json::parse( content.ToStdString() );
@@ -312,12 +295,12 @@ BOOST_AUTO_TEST_CASE( ApplyPatchesMissingRequestedSourceFieldFails )
         BOOST_REQUIRE( out.Write( wxString::FromUTF8( existing.dump( 2 ) ) ) );
     }
 
-    json source = { { "board", json::object() } };
+    json               source = { { "board", json::object() } };
     std::set<wxString> docProps = { DOC_PROP_DRC_SEVERITIES };
 
     BOOST_CHECK( !ApplyProjectFilePatches( outputPath, source, docProps ) );
 
-    wxFile in( outputPath );
+    wxFile   in( outputPath );
     wxString content;
     in.ReadAll( &content );
     json parsed = json::parse( content.ToStdString() );
@@ -335,32 +318,23 @@ BOOST_AUTO_TEST_CASE( ApplyPatchesMissingRequestedSourceFieldFails )
 // SaveProjectCopy fallback (the symptom of a wrong pointer) would clobber them.
 BOOST_AUTO_TEST_CASE( ApplyPatchRealisticProjectShapeIsSurgical )
 {
-    json existing = {
-        { "board", {
-            { "design_settings", {
-                { "rule_severities", { { "copper_edge_clearance", "error" } } },
-                { "rules", { { "min_copper_edge_clearance", 0.5 } } },
-                { "track_widths", json::array( { 0.2, 0.25 } ) }
-            } }
-        } },
-        { "meta", { { "filename", "board.kicad_pro" } } }
-    };
+    json existing = { { "board",
+                        { { "design_settings",
+                            { { "rule_severities", { { "copper_edge_clearance", "error" } } },
+                              { "rules", { { "min_copper_edge_clearance", 0.5 } } },
+                              { "track_widths", json::array( { 0.2, 0.25 } ) } } } } },
+                      { "meta", { { "filename", "board.kicad_pro" } } } };
 
-    json source = {
-        { "board", {
-            { "design_settings", {
-                { "rule_severities", { { "copper_edge_clearance", "warning" } } },
-                { "rules", { { "min_copper_edge_clearance", 99.0 } } },
-                { "track_widths", json::array( { 9.0 } ) }
-            } }
-        } }
-    };
+    json source = { { "board",
+                      { { "design_settings",
+                          { { "rule_severities", { { "copper_edge_clearance", "warning" } } },
+                            { "rules", { { "min_copper_edge_clearance", 99.0 } } },
+                            { "track_widths", json::array( { 9.0 } ) } } } } } };
 
     BOOST_REQUIRE( ApplyProjectFilePatch( existing, source, DOC_PROP_DRC_SEVERITIES ) );
 
     // Targeted severity took the source value.
-    BOOST_CHECK_EQUAL( existing["board"]["design_settings"]["rule_severities"]["copper_edge_clearance"],
-                       "warning" );
+    BOOST_CHECK_EQUAL( existing["board"]["design_settings"]["rule_severities"]["copper_edge_clearance"], "warning" );
 
     // Unrelated design_settings siblings are byte-identical to the original,
     // proving the patch did not fall back to a full copy of the source subtree.

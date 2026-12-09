@@ -55,13 +55,13 @@ void APERTURE_MACRO::EvalLocalParams( const AM_PRIMITIVE& aPrimitive )
     for( ; m_paramLevelEval < aPrimitive.m_LocalParamLevel; m_paramLevelEval++ )
     {
         AM_PARAM& am_param = m_localParamStack.at( m_paramLevelEval );
-        int prm_index = am_param.GetIndex();
+        int       prm_index = am_param.GetIndex();
 
         double value = am_param.GetValueFromMacro( this );
 
         // if am_param value is not yet stored in m_localParamValues, add it.
         // if it is already in m_localParamValues, update its value;
-        m_localParamValues[ prm_index ] = value;
+        m_localParamValues[prm_index] = value;
     }
 }
 
@@ -72,7 +72,7 @@ double APERTURE_MACRO::GetLocalParamValue( int aIndex )
     // if not existing, returns 0
 
     if( m_localParamValues.find( aIndex ) != m_localParamValues.end() )
-        return m_localParamValues[ aIndex ];
+        return m_localParamValues[aIndex];
 
     return 0.0;
 }
@@ -96,8 +96,7 @@ AM_PARAM& APERTURE_MACRO::GetLastLocalParamDefFromStack()
 }
 
 
-SHAPE_POLY_SET* APERTURE_MACRO::GetApertureMacroShape( const GERBER_DRAW_ITEM* aParent,
-                                                       const VECTOR2I& aShapePos )
+SHAPE_POLY_SET* APERTURE_MACRO::GetApertureMacroShape( const GERBER_DRAW_ITEM* aParent, const VECTOR2I& aShapePos )
 {
     SHAPE_POLY_SET holeBuffer;
 
@@ -118,7 +117,7 @@ SHAPE_POLY_SET* APERTURE_MACRO::GetApertureMacroShape( const GERBER_DRAW_ITEM* a
         {
             prim_macro.ConvertBasicShapeToPolygon( this, holeBuffer );
 
-            if( holeBuffer.OutlineCount() )     // we have a new hole in shape: remove the hole
+            if( holeBuffer.OutlineCount() ) // we have a new hole in shape: remove the hole
             {
                 m_shape.BooleanSubtract( holeBuffer );
                 holeBuffer.RemoveAllContours();
@@ -137,7 +136,6 @@ SHAPE_POLY_SET* APERTURE_MACRO::GetApertureMacroShape( const GERBER_DRAW_ITEM* a
     // Move m_shape to the actual draw position:
     for( int icnt = 0; icnt < m_shape.OutlineCount(); icnt++ )
     {
-
         SHAPE_LINE_CHAIN& outline = m_shape.Outline( icnt );
 
         for( int jj = 0; jj < outline.PointCount(); jj++ )

@@ -51,4 +51,4 @@ inline auto ToGluCallback( FN* aCallback )
     return reinterpret_cast<void( CALLBACK* )()>( reinterpret_cast<void*>( aCallback ) );
 }
 
-#endif  // KIGLU_H_
+#endif // KIGLU_H_

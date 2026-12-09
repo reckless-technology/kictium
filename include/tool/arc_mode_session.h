@@ -50,8 +50,7 @@ class ARC_MODE_SESSION
 {
 public:
     /// Tangent seed from a graphic under the cursor, given the raw and the snapped cursor positions.
-    using SEED_FINDER = std::function<std::optional<ARC_TANGENT_SEED>( const VECTOR2I& aMouse,
-                                                                       const VECTOR2I& aPos )>;
+    using SEED_FINDER = std::function<std::optional<ARC_TANGENT_SEED>( const VECTOR2I& aMouse, const VECTOR2I& aPos )>;
 
     /**
      * @param aChainSeed seeds the arc from the previous one in a chain.  It is applied here, so construct the

@@ -67,7 +67,7 @@ FOOTPRINT* addFootprint( BOARD* aBoard )
     return fp;
 }
 
-}  // namespace
+} // namespace
 
 
 BOOST_AUTO_TEST_SUITE( NetChainBridgingDelay )
@@ -103,7 +103,7 @@ BOOST_AUTO_TEST_CASE( BridgingLengthAndDelayMatchFallback )
 
     FOOTPRINT* fp = addFootprint( &board );
     addPad( fp, netA, VECTOR2I( -1'000'000, 0 ) );
-    addPad( fp, netB, VECTOR2I(  1'000'000, 0 ) );
+    addPad( fp, netB, VECTOR2I( 1'000'000, 0 ) );
 
     auto [len, delay] = BoardChainBridging( &board, wxS( "SIG" ), DEFAULT_PROPAGATION_DELAY_PS_PER_MM );
 
@@ -125,7 +125,7 @@ BOOST_AUTO_TEST_CASE( SingleNetFootprintContributesNothing )
 
     FOOTPRINT* fp = addFootprint( &board );
     addPad( fp, netA, VECTOR2I( -1'000'000, 0 ) );
-    addPad( fp, netA, VECTOR2I(  1'000'000, 0 ) );
+    addPad( fp, netA, VECTOR2I( 1'000'000, 0 ) );
 
     auto [len, delay] = BoardChainBridging( &board, wxS( "SIG" ), DEFAULT_PROPAGATION_DELAY_PS_PER_MM );
 
@@ -144,7 +144,7 @@ BOOST_AUTO_TEST_CASE( MultipleFootprintsSum )
 
     FOOTPRINT* fp1 = addFootprint( &board );
     addPad( fp1, netA, VECTOR2I( -1'500'000, 0 ) );
-    addPad( fp1, netB, VECTOR2I(  1'500'000, 0 ) );
+    addPad( fp1, netB, VECTOR2I( 1'500'000, 0 ) );
 
     FOOTPRINT* fp2 = addFootprint( &board );
     addPad( fp2, netB, VECTOR2I( 10'000'000, 0 ) );
@@ -170,7 +170,7 @@ BOOST_AUTO_TEST_CASE( ChainsArePartitionedByName )
 
     FOOTPRINT* fp1 = addFootprint( &board );
     addPad( fp1, netA, VECTOR2I( -1'000'000, 0 ) );
-    addPad( fp1, netB, VECTOR2I(  1'000'000, 0 ) );
+    addPad( fp1, netB, VECTOR2I( 1'000'000, 0 ) );
 
     FOOTPRINT* fp2 = addFootprint( &board );
     addPad( fp2, netC, VECTOR2I( 10'000'000, 0 ) );
@@ -202,7 +202,7 @@ BOOST_AUTO_TEST_CASE( LargeBridgingLengthDoesNotOverflowIntCast )
     // producing a negative delay; the direct-divide form must remain accurate.
     FOOTPRINT* fp = addFootprint( &board );
     addPad( fp, netA, VECTOR2I( -1'500'000'000, 0 ) );
-    addPad( fp, netB, VECTOR2I(  1'500'000'000, 0 ) );
+    addPad( fp, netB, VECTOR2I( 1'500'000'000, 0 ) );
 
     auto [len, delay] = BoardChainBridging( &board, wxS( "SIG" ), DEFAULT_PROPAGATION_DELAY_PS_PER_MM );
 

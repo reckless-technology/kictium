@@ -72,9 +72,9 @@
 static const char* TEST_AUTHOR_NAME = "Test Author";
 static const char* TEST_AUTHOR_EMAIL = "test@kicad.example";
 
-static const char* CAMPAIGN_PRO = "ctrl-board.kicad_pro";
-static const char* CAMPAIGN_SCH = "pic_sockets.kicad_sch";
-static const char* CAMPAIGN_ROOT_SCH = "ctrl-board.kicad_sch";
+static const char*    CAMPAIGN_PRO = "ctrl-board.kicad_pro";
+static const char*    CAMPAIGN_SCH = "pic_sockets.kicad_sch";
+static const char*    CAMPAIGN_ROOT_SCH = "ctrl-board.kicad_sch";
 static const wxString CTRL_BOARD_PREFIX = wxS( "ctrl-board/" );
 
 // A pathspec that matches its twin unless paths are matched literally
@@ -275,7 +275,7 @@ struct GIT_BACKEND_FIXTURE : KI_TEST::GIT_TEST_FIXTURE
 
     static std::vector<FILE_CHECKLIST_ENTRY> changeEntries( git_repository* aRepo, const wxString& aProjectPath )
     {
-        KIGIT_COMMON                 common( aRepo, aProjectPath );
+        KIGIT_COMMON       common( aRepo, aProjectPath );
         KIGIT::ACTION_LOCK lock = common.LockAction();
         return BuildGitChangeEntries( common, aProjectPath, false );
     }
@@ -352,7 +352,7 @@ struct GIT_BACKEND_FIXTURE : KI_TEST::GIT_TEST_FIXTURE
     bool addOrigin( git_repository* aRepo )
     {
         git_remote* remote = nullptr;
-        int rc = git_remote_create( &remote, aRepo, "origin", m_remotePath.ToUTF8().data() );
+        int         rc = git_remote_create( &remote, aRepo, "origin", m_remotePath.ToUTF8().data() );
 
         if( remote )
             git_remote_free( remote );
@@ -454,7 +454,7 @@ private:
         opts.bare = 1;
 
         git_repository* bare = nullptr;
-        int rc = git_clone( &bare, m_repoPath.ToUTF8().data(), m_remotePath.ToUTF8().data(), &opts );
+        int             rc = git_clone( &bare, m_repoPath.ToUTF8().data(), m_remotePath.ToUTF8().data(), &opts );
 
         if( bare )
             git_repository_free( bare );
@@ -674,14 +674,14 @@ BOOST_AUTO_TEST_CASE( IsWithinProjectPath_ScopesToProjectDirectory )
     // The predicate normalizes a missing trailing separator before comparing, so the
     // prefix collision above is still rejected when the caller omits the separator.
     BOOST_CHECK( KIGIT::PROJECT_GIT_UTILS::IsWithinProjectPath( wxT( "/repo/proj/f.txt" ), wxT( "/repo/proj" ) ) );
-    BOOST_CHECK( !KIGIT::PROJECT_GIT_UTILS::IsWithinProjectPath( wxT( "/repo/proj-extra/f.txt" ),
-                                                                 wxT( "/repo/proj" ) ) );
+    BOOST_CHECK(
+            !KIGIT::PROJECT_GIT_UTILS::IsWithinProjectPath( wxT( "/repo/proj-extra/f.txt" ), wxT( "/repo/proj" ) ) );
 
 #ifdef __WINDOWS__
     BOOST_CHECK( KIGIT::PROJECT_GIT_UTILS::IsWithinProjectPath( wxT( "C:\\repo\\proj/file.kicad_sch" ),
-                                                                 wxT( "C:\\repo\\proj\\" ) ) );
+                                                                wxT( "C:\\repo\\proj\\" ) ) );
     BOOST_CHECK( !KIGIT::PROJECT_GIT_UTILS::IsWithinProjectPath( wxT( "C:\\repo\\proj-extra/file.kicad_sch" ),
-                                                                  wxT( "C:\\repo\\proj\\" ) ) );
+                                                                 wxT( "C:\\repo\\proj\\" ) ) );
 #endif
 
     // An empty project path matches nothing rather than the whole repository.
@@ -3339,9 +3339,9 @@ BOOST_AUTO_TEST_CASE( BuildGitChangeEntries_KeepsTrackedAndStagedTransientFiles 
 
     auto checkEntries = [&repo, &expected]( const wxString& aProjectPath )
     {
-        KIGIT_COMMON                 common( repo.get(), aProjectPath );
+        KIGIT_COMMON       common( repo.get(), aProjectPath );
         KIGIT::ACTION_LOCK lock = common.LockAction();
-        std::set<wxString>           paths;
+        std::set<wxString> paths;
 
         for( const FILE_CHECKLIST_ENTRY& entry : BuildGitChangeEntries( common, aProjectPath, false ) )
             paths.insert( entry.path );
@@ -3437,7 +3437,7 @@ BOOST_AUTO_TEST_CASE( RealSubmoduleIsNeverStopTracked )
     BOOST_REQUIRE( repo );
     useEmptyGlobalIgnore( repo.get() );
 
-    const wxString projectPath = commitCtrlBoard( repo.get() );
+    const wxString                       projectPath = commitCtrlBoard( repo.get() );
     const std::vector<wxString>          subPaths = { CTRL_BOARD_PREFIX + wxS( "lib/sub" ),
                                                       CTRL_BOARD_PREFIX + wxS( "lib/parts-backups" ) };
     std::vector<KIGIT::GitRepositoryPtr> subs;
@@ -4666,7 +4666,7 @@ BOOST_AUTO_TEST_CASE( RestoreVersionRoundTrip )
     char firstHash[GIT_OID_HEXSZ + 1] = { 0 };
     git_oid_tostr( firstHash, sizeof( firstHash ), &firstOid );
 
-    KIGIT_COMMON common( repo, repoPath() );
+    KIGIT_COMMON        common( repo, repoPath() );
     KIGIT_ERROR_MESSAGE error;
 
     // Refuses over uncommitted changes.
@@ -4726,8 +4726,8 @@ BOOST_AUTO_TEST_CASE( RestoreScopesToProjectDirectory )
     char v1Hash[GIT_OID_HEXSZ + 1] = { 0 };
     git_oid_tostr( v1Hash, sizeof( v1Hash ), &bothV1 );
 
-    const wxString projectPath = repoPath() + wxS( "/projects/board" );
-    KIGIT_COMMON   common( repo.get(), projectPath );
+    const wxString      projectPath = repoPath() + wxS( "/projects/board" );
+    KIGIT_COMMON        common( repo.get(), projectPath );
     KIGIT_ERROR_MESSAGE error;
 
     BOOST_REQUIRE_MESSAGE( common.RestoreVersion( wxString::FromUTF8( v1Hash ), error ) == RestoreResult::Restored,
@@ -4787,7 +4787,7 @@ BOOST_AUTO_TEST_CASE( RestoreRefusesUnknownOrOutsideProject )
 
     for( const wxString& projectPath : projectPaths )
     {
-        KIGIT_COMMON common( repo.get(), projectPath );
+        KIGIT_COMMON        common( repo.get(), projectPath );
         KIGIT_ERROR_MESSAGE error;
 
         BOOST_CHECK( common.RestoreVersion( wxString::FromUTF8( firstHash ), error ) == RestoreResult::Error );
@@ -4855,7 +4855,7 @@ BOOST_AUTO_TEST_CASE( RestoreRefusesUntrackedCollision )
     char withNotesHash[GIT_OID_HEXSZ + 1] = { 0 };
     git_oid_tostr( withNotesHash, sizeof( withNotesHash ), &withNotesOid );
 
-    KIGIT_COMMON common( repo, repoPath() );
+    KIGIT_COMMON        common( repo, repoPath() );
     KIGIT_ERROR_MESSAGE error;
 
     // A new, never committed notes.txt collides with the version being restored.

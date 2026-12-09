@@ -125,12 +125,12 @@ SCH_SHEET* SCH_IO_LTSPICE::LoadSchematicFile( const wxString& aFileName, SCHEMAT
     {
         // See if user has older version of LTspice installed
         // (e.g. C:\Users\USERNAME\Documents\LTspiceXVII\lib
-        wxString foundFile = wxFindFirstFile( KIPLATFORM::ENV::GetDocumentsPath() +
-                                              wxFileName::GetPathSeparator() + "LTspice*", wxDIR );
+        wxString foundFile = wxFindFirstFile(
+                KIPLATFORM::ENV::GetDocumentsPath() + wxFileName::GetPathSeparator() + "LTspice*", wxDIR );
 
         while( !foundFile.empty() )
         {
-            ltspiceDataDir = wxFileName(foundFile, wxEmptyString);
+            ltspiceDataDir = wxFileName( foundFile, wxEmptyString );
             ltspiceDataDir.AppendDir( wxS( "lib" ) );
 
             if( ltspiceDataDir.DirExists() )

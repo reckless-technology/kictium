@@ -58,7 +58,6 @@ static const wxChar defaultVariantName[] = wxT( "< Default >" );
 // Checks if a full filename is valid, i.e. does not contains illegal chars
 bool IsFullFileNameValid( const wxString& aFullFilename )
 {
-
     // Test for forbidden chars in aFullFilename.
     // '\'and '/' are allowed here because aFullFilename can be a full path, and
     // ':' is allowed on Windows as second char in string.
@@ -86,7 +85,7 @@ bool IsFullFileNameValid( const wxString& aFullFilename )
 wxString ConvertToNewOverbarNotation( const wxString& aOldStr )
 {
     wxString newStr;
-    bool inOverbar = false;
+    bool     inOverbar = false;
 
     // Don't get tripped up by the legacy empty-string token.
     if( aOldStr == wxT( "~" ) )
@@ -267,14 +266,14 @@ wxString EscapeString( const wxString& aSource, ESCAPE_CONTEXT aContext )
 
     converted.reserve( aSource.length() );
 
-    for( wxUniChar c: aSource )
+    for( wxUniChar c : aSource )
     {
         if( aContext == CTX_NETNAME )
         {
             if( c == '/' )
                 converted += wxT( "{slash}" );
             else if( c == '\n' || c == '\r' )
-                converted += wxEmptyString;    // drop
+                converted += wxEmptyString; // drop
             else
                 converted += c;
         }
@@ -294,7 +293,7 @@ wxString EscapeString( const wxString& aSource, ESCAPE_CONTEXT aContext )
             else if( c == '\"' )
                 converted += wxT( "{dblquote}" );
             else if( c == '\n' || c == '\r' )
-                converted += wxEmptyString;    // drop
+                converted += wxEmptyString; // drop
             else
                 converted += c;
         }
@@ -321,8 +320,8 @@ wxString EscapeString( const wxString& aSource, ESCAPE_CONTEXT aContext )
             if( c >= 0x7F || c == '\'' || c == '"' || c == '\\' || c == '(' || c == ')' )
             {
                 unsigned int code = c;
-                char buffer[16];
-                snprintf( buffer, sizeof(buffer), "\\u%4.4X", code );
+                char         buffer[16];
+                snprintf( buffer, sizeof( buffer ), "\\u%4.4X", code );
                 converted += buffer;
             }
             else
@@ -450,20 +449,34 @@ wxString UnescapeString( const wxString& aSource )
             {
                 newbuf << wxT( "{" ) << UnescapeString( token ) << wxT( "}" );
             }
-            else if( token == wxT( "dblquote" ) )  newbuf << wxT( "\"" );
-            else if( token == wxT( "quote" ) )     newbuf << wxT( "'" );
-            else if( token == wxT( "lt" ) )        newbuf << wxT( "<" );
-            else if( token == wxT( "gt" ) )        newbuf << wxT( ">" );
-            else if( token == wxT( "backslash" ) ) newbuf << wxT( "\\" );
-            else if( token == wxT( "slash" ) )     newbuf << wxT( "/" );
-            else if( token == wxT( "bar" ) )       newbuf << wxT( "|" );
-            else if( token == wxT( "comma" ) )     newbuf << wxT( "," );
-            else if( token == wxT( "colon" ) )     newbuf << wxT( ":" );
-            else if( token == wxT( "space" ) )     newbuf << wxT( " " );
-            else if( token == wxT( "dollar" ) )    newbuf << wxT( "$" );
-            else if( token == wxT( "tab" ) )       newbuf << wxT( "\t" );
-            else if( token == wxT( "return" ) )    newbuf << wxT( "\n" );
-            else if( token == wxT( "brace" ) )     newbuf << wxT( "{" );
+            else if( token == wxT( "dblquote" ) )
+                newbuf << wxT( "\"" );
+            else if( token == wxT( "quote" ) )
+                newbuf << wxT( "'" );
+            else if( token == wxT( "lt" ) )
+                newbuf << wxT( "<" );
+            else if( token == wxT( "gt" ) )
+                newbuf << wxT( ">" );
+            else if( token == wxT( "backslash" ) )
+                newbuf << wxT( "\\" );
+            else if( token == wxT( "slash" ) )
+                newbuf << wxT( "/" );
+            else if( token == wxT( "bar" ) )
+                newbuf << wxT( "|" );
+            else if( token == wxT( "comma" ) )
+                newbuf << wxT( "," );
+            else if( token == wxT( "colon" ) )
+                newbuf << wxT( ":" );
+            else if( token == wxT( "space" ) )
+                newbuf << wxT( " " );
+            else if( token == wxT( "dollar" ) )
+                newbuf << wxT( "$" );
+            else if( token == wxT( "tab" ) )
+                newbuf << wxT( "\t" );
+            else if( token == wxT( "return" ) )
+                newbuf << wxT( "\n" );
+            else if( token == wxT( "brace" ) )
+                newbuf << wxT( "{" );
             else
             {
                 newbuf << wxT( "{" ) << UnescapeString( token ) << wxT( "}" );
@@ -523,19 +536,19 @@ wxString InitialCaps( const wxString& aString )
 
 int ReadDelimitedText( wxString* aDest, const char* aSource )
 {
-    std::string utf8;               // utf8 but without escapes and quotes.
+    std::string utf8; // utf8 but without escapes and quotes.
     bool        inside = false;
     const char* start = aSource;
     char        cc;
 
-    while( (cc = *aSource++) != 0  )
+    while( ( cc = *aSource++ ) != 0 )
     {
         if( cc == '"' )
         {
             if( inside )
-                break;          // 2nd double quote is end of delimited text
+                break; // 2nd double quote is end of delimited text
 
-            inside = true;      // first delimiter found, make note, do not copy
+            inside = true; // first delimiter found, make note, do not copy
         }
 
         else if( inside )
@@ -581,9 +594,9 @@ int ReadDelimitedText( char* aDest, const char* aSource, int aDestSize )
         if( cc == '"' )
         {
             if( inside )
-                break;          // 2nd double quote is end of delimited text
+                break; // 2nd double quote is end of delimited text
 
-            inside = true;      // first delimiter found, make note, do not copy
+            inside = true; // first delimiter found, make note, do not copy
         }
         else if( inside )
         {
@@ -630,7 +643,7 @@ std::string EscapedUTF8( const wxString& aString )
 
     ret += '"';
 
-    for( std::string::const_iterator it = utf8.begin();  it!=utf8.end();  ++it )
+    for( std::string::const_iterator it = utf8.begin(); it != utf8.end(); ++it )
     {
         // this escaping strategy is designed to be compatible with ReadDelimitedText():
         if( *it == '"' )
@@ -640,7 +653,7 @@ std::string EscapedUTF8( const wxString& aString )
         }
         else if( *it == '\\' )
         {
-            ret += '\\';    // double it up
+            ret += '\\'; // double it up
             ret += '\\';
         }
         else
@@ -769,8 +782,7 @@ wxString LinkifyHTML( wxString aStr )
 
 bool IsURL( wxString aStr )
 {
-    static wxRegEx regex( wxS( "(https?|ftp|file)://([-\\w+&@#/%?=~|!:,.;]*[^.,:;<>\\s\u00b6])" ),
-                          wxRE_ICASE );
+    static wxRegEx regex( wxS( "(https?|ftp|file)://([-\\w+&@#/%?=~|!:,.;]*[^.,:;<>\\s\u00b6])" ), wxRE_ICASE );
 
     regex.ReplaceAll( &aStr, "<a href=\"\\0\">\\0</a>" );
 
@@ -887,14 +899,15 @@ char* StrPurge( char* text )
 
 char* GetLine( FILE* File, char* Line, int* LineNum, int SizeLine )
 {
-    do {
+    do
+    {
         if( fgets( Line, SizeLine, File ) == nullptr )
             return nullptr;
 
         if( LineNum )
             *LineNum += 1;
 
-    } while( Line[0] == '#' || Line[0] == '\n' ||  Line[0] == '\r' || Line[0] == 0 );
+    } while( Line[0] == '#' || Line[0] == '\n' || Line[0] == '\r' || Line[0] == 0 );
 
     strtok( Line, "\n\r" );
     return Line;
@@ -987,11 +1000,11 @@ int StrNumCmp( const wxString& aString1, const wxString& aString2, CMP_T aCaseSe
 
     if( str1 == str1End && str2 != str2End )
     {
-        return -1;   // Identical to here but aString1 is longer.
+        return -1; // Identical to here but aString1 is longer.
     }
     else if( str1 != str1End && str2 == str2End )
     {
-        return 1;    // Identical to here but aString2 is longer.
+        return 1; // Identical to here but aString2 is longer.
     }
 
     return 0;
@@ -1047,7 +1060,7 @@ bool WildCompareString( const wxString& pattern, const wxString& string_to_tst, 
         }
         else
         {
-            wild   = mp;
+            wild = mp;
             str = cp++;
         }
     }
@@ -1087,9 +1100,9 @@ bool ApplyModifier( double& value, const wxString& aString )
         value *= 0.0254;
         return true;
     }
-    if( modifiers.Find( aString[ 0 ] ) >= 0 )
+    if( modifiers.Find( aString[0] ) >= 0 )
     {
-        modifier = aString[ 0 ];
+        modifier = aString[0];
         units = aString.Mid( 1 ).Trim();
     }
     else
@@ -1098,16 +1111,11 @@ bool ApplyModifier( double& value, const wxString& aString )
         units = aString.Mid( 0 ).Trim();
     }
 
-    if( units.length()
-            && !units.IsSameAs( wxT( "F" ), false )
-            && !units.IsSameAs( wxT( "hz" ), false )
-            && !units.IsSameAs( wxT( "Ω" ), false )
-            && !units.IsSameAs( wxT( "W" ), false )
-            && !units.IsSameAs( wxT( "V" ), false )
-            && !units.IsSameAs( wxT( "A" ), false )
-            && !units.IsSameAs( wxT( "H" ), false )
-            && !units.IsSameAs( wxT( "s" ), false )
-            && !units.IsSameAs( wxT( "m" ), false ) )
+    if( units.length() && !units.IsSameAs( wxT( "F" ), false ) && !units.IsSameAs( wxT( "hz" ), false )
+        && !units.IsSameAs( wxT( "Ω" ), false ) && !units.IsSameAs( wxT( "W" ), false )
+        && !units.IsSameAs( wxT( "V" ), false ) && !units.IsSameAs( wxT( "A" ), false )
+        && !units.IsSameAs( wxT( "H" ), false ) && !units.IsSameAs( wxT( "s" ), false )
+        && !units.IsSameAs( wxT( "m" ), false ) )
     {
         return false;
     }
@@ -1127,8 +1135,8 @@ bool ApplyModifier( double& value, const wxString& aString )
     else if( modifier == 'm' || modifier == 'L' )
         value *= 1.0e-3;
     else if( modifier == 'R' || modifier == 'F' )
-        ; // unity scalar
-    else if( modifier == 'c' )  // primarily for cm
+        ;                      // unity scalar
+    else if( modifier == 'c' ) // primarily for cm
         value *= 1.0e2;
     else if( modifier == 'k' || modifier == 'K' )
         value *= 1.0e3;
@@ -1186,16 +1194,16 @@ bool convertSeparators( wxString* value )
                 if( c == decimalSeparator )
                 {
                     if( thousandsSeparatorFound )
-                        return false;       // decimal before thousands
+                        return false; // decimal before thousands
                     else if( decimalSeparatorFound )
-                        return false;       // more than one decimal
+                        return false; // more than one decimal
                     else
                         decimalSeparatorFound = true;
                 }
                 else if( c == thousandsSeparator )
                 {
                     if( digits != 3 )
-                        return false;       // thousands not followed by 3 digits
+                        return false; // thousands not followed by 3 digits
                     else
                         thousandsSeparatorFound = true;
                 }
@@ -1287,8 +1295,8 @@ bool QuacksLikeADuck( const wxString& aStr, double* aValue )
     if( !digits.ToCDouble( &number ) )
         return false;
 
-   if( !afterDigits.IsEmpty() && !ApplyModifier( number, afterDigits ) )
-       return false;
+    if( !afterDigits.IsEmpty() && !ApplyModifier( number, afterDigits ) )
+        return false;
 
     if( aValue )
         *aValue = number;
@@ -1325,7 +1333,7 @@ int ValueStringCompare( const wxString& strFWord, const wxString& strSWord )
     else
     {
         // If the first sections are equal compare their digits
-        double lFirstNumber  = 0;
+        double lFirstNumber = 0;
         double lSecondNumber = 0;
         bool   endingIsModifier = false;
 
@@ -1352,10 +1360,7 @@ int ValueStringCompare( const wxString& strFWord, const wxString& strSWord )
 }
 
 
-int SplitString( const wxString& strToSplit,
-                 wxString* strBeginning,
-                 wxString* strDigits,
-                 wxString* strEnd )
+int SplitString( const wxString& strToSplit, wxString* strBeginning, wxString* strDigits, wxString* strEnd )
 {
     static const wxString separators( wxT( ".," ) );
     wxUniChar             infix = 0;
@@ -1372,7 +1377,7 @@ int SplitString( const wxString& strToSplit,
     // Starting at the end of the string look for the first digit
     int ii;
 
-    for( ii = (strToSplit.length() - 1); ii >= 0; ii-- )
+    for( ii = ( strToSplit.length() - 1 ); ii >= 0; ii-- )
     {
         if( wxIsdigit( strToSplit[ii] ) )
             break;
@@ -1403,16 +1408,16 @@ int SplitString( const wxString& strToSplit,
             // This can be tricky to get to parse things like 4K7 (or just K7)
             // but not G4W
             if(
-                // Only allow one infix character e.g. 4K7, not 4KK7
-                infix == 0
-                // Allowed only it isn't the first character, or nothing follows it,
-                // e.g. K7 but not K7X
-                && ( ii > 0 || strEnd->IsEmpty() )
-                // Also make sure its a valid SI separator, e.g. 4K7 but not 4X7
-                && NUMERIC_EVALUATOR::IsOldSchoolDecimalSeparator( c, &scale )
-                // Finally make that the combo makes sense e.g. T9G fails because TG is not a valid combo,
-                // but unfortunately cursed constructions like 1u5F are indeed found in the wild
-                && ApplyModifier( scale, c + *strEnd ) )
+                    // Only allow one infix character e.g. 4K7, not 4KK7
+                    infix == 0
+                    // Allowed only it isn't the first character, or nothing follows it,
+                    // e.g. K7 but not K7X
+                    && ( ii > 0 || strEnd->IsEmpty() )
+                    // Also make sure its a valid SI separator, e.g. 4K7 but not 4X7
+                    && NUMERIC_EVALUATOR::IsOldSchoolDecimalSeparator( c, &scale )
+                    // Finally make that the combo makes sense e.g. T9G fails because TG is not a valid combo,
+                    // but unfortunately cursed constructions like 1u5F are indeed found in the wild
+                    && ApplyModifier( scale, c + *strEnd ) )
             {
                 infix = c;
                 continue;
@@ -1435,7 +1440,7 @@ int SplitString( const wxString& strToSplit,
         // Otherwise everything else is part of the preamble
         else
         {
-            *strDigits    = strToSplit.substr( ii + 1, position - ii - 1 );
+            *strDigits = strToSplit.substr( ii + 1, position - ii - 1 );
             *strBeginning = strToSplit.substr( 0, ii + 1 );
         }
 
@@ -1524,12 +1529,12 @@ bool ReplaceIllegalFileNameChars( std::string& aName, int aReplaceChar )
 
 bool ReplaceIllegalFileNameChars( wxString& aName, int aReplaceChar )
 {
-    bool changed = false;
+    bool     changed = false;
     wxString result;
     result.reserve( aName.Length() );
     wxString illWChars = GetIllegalFileNameWxChars();
 
-    for( wxString::iterator it = aName.begin();  it != aName.end();  ++it )
+    for( wxString::iterator it = aName.begin(); it != aName.end(); ++it )
     {
         if( illWChars.Find( *it ) != wxNOT_FOUND )
         {
@@ -1577,8 +1582,8 @@ void wxStringSplit( const wxString& aText, wxArrayString& aStrings, wxChar aSpli
 
 void StripTrailingZeros( wxString& aStringValue, unsigned aTrailingZeroAllowed )
 {
-    struct lconv* lc      = localeconv();
-    char          sep     = lc->decimal_point[0];
+    struct lconv* lc = localeconv();
+    char          sep = lc->decimal_point[0];
     unsigned      sep_pos = aStringValue.Find( sep );
 
     if( sep_pos > 0 )
@@ -1642,8 +1647,7 @@ wxString FormatTrimmedDecimal( double aValue, int aPrecision )
         str.RemoveLast();
 
     // Rounded zero has no meaningful sign
-    if( str.StartsWith( wxS( "-" ) )
-        && str.find_first_not_of( wxS( "0." ), 1 ) == wxString::npos )
+    if( str.StartsWith( wxS( "-" ) ) && str.find_first_not_of( wxS( "0." ), 1 ) == wxString::npos )
     {
         str.Remove( 0, 1 );
     }
@@ -1654,8 +1658,8 @@ wxString FormatTrimmedDecimal( double aValue, int aPrecision )
 
 std::string UIDouble2Str( double aValue )
 {
-    char    buf[50];
-    int     len;
+    char buf[50];
+    int  len;
 
     if( aValue != 0.0 && std::fabs( aValue ) <= 0.0001 )
     {
@@ -1687,12 +1691,12 @@ wxString From_UTF8( const char* cstring )
     // Convert an expected UTF8 encoded C string to a wxString
     wxString line = wxString::FromUTF8( cstring );
 
-    if( line.IsEmpty() )  // happens when cstring is not a valid UTF8 sequence
+    if( line.IsEmpty() ) // happens when cstring is not a valid UTF8 sequence
     {
-        line = wxConvCurrent->cMB2WC( cstring );    // try to use locale conversion
+        line = wxConvCurrent->cMB2WC( cstring ); // try to use locale conversion
 
         if( line.IsEmpty() )
-            line = wxString::From8BitData( cstring );    // try to use native string
+            line = wxString::From8BitData( cstring ); // try to use native string
     }
 
     return line;
@@ -1704,15 +1708,15 @@ wxString From_UTF8( const std::string& aString )
     // Convert an expected UTF8 encoded std::string to a wxString
     wxString line = wxString::FromUTF8( aString );
 
-    if( line.IsEmpty() )  // happens when aString is not a valid UTF8 sequence
+    if( line.IsEmpty() ) // happens when aString is not a valid UTF8 sequence
     {
-        line = wxConvCurrent->cMB2WC( aString.c_str() );    // try to use locale conversion
+        line = wxConvCurrent->cMB2WC( aString.c_str() ); // try to use locale conversion
 
         if( line.IsEmpty() )
-            line = wxString::From8BitData( aString.c_str() );    // try to use native string
+            line = wxString::From8BitData( aString.c_str() ); // try to use native string
     }
 
-   return line;
+    return line;
 }
 
 
@@ -1831,114 +1835,113 @@ wxString ConvertPathToFileUri( const wxString& aPath, const PROJECT* aProject )
 
 namespace
 {
-    // Characters that carry structural meaning inside stacked pin notation and therefore must be
-    // backslash-escaped when they appear literally inside an individual pin number.
-    bool IsStackedPinSpecialChar( wxUniChar aChar )
-    {
-        return aChar == '[' || aChar == ']' || aChar == ',' || aChar == '-' || aChar == '\\';
-    }
-
-
-    // A backslash starts an escape sequence only when it precedes one of the structural characters.
-    // Any other backslash is a literal character, which keeps legacy notation that happened to use
-    // an un-escaped backslash (e.g. [A\B,C]) intact.
-    bool IsEscapeAt( const wxString& aText, size_t aIndex )
-    {
-        return aText[aIndex] == '\\' && aIndex + 1 < aText.length()
-               && IsStackedPinSpecialChar( aText[aIndex + 1] );
-    }
-
-
-    // Split the inner part of a stacked notation string on commas, honouring backslash escaping so
-    // that a literal comma in a pin number (written "\,") does not start a new item.  The returned
-    // parts are still escaped; call UnescapeStackedPinItem() to recover the literal pin number.
-    std::vector<wxString> SplitStackedPinItems( const wxString& aInner )
-    {
-        std::vector<wxString> parts;
-        wxString              current;
-
-        for( size_t i = 0; i < aInner.length(); ++i )
-        {
-            if( IsEscapeAt( aInner, i ) )
-            {
-                current << aInner[i] << aInner[i + 1];
-                ++i;
-            }
-            else if( aInner[i] == ',' )
-            {
-                parts.push_back( current );
-                current.clear();
-            }
-            else
-            {
-                current << aInner[i];
-            }
-        }
-
-        parts.push_back( current );
-        return parts;
-    }
-
-
-    int FindUnescaped( const wxString& aText, wxUniChar aChar )
-    {
-        for( size_t i = 0; i < aText.length(); ++i )
-        {
-            if( IsEscapeAt( aText, i ) )
-                ++i;
-            else if( aText[i] == aChar )
-                return static_cast<int>( i );
-        }
-
-        return wxNOT_FOUND;
-    }
-
-
-    // A backslash that does not precede a structural character is a literal and is left untouched.
-    wxString UnescapeStackedPinItem( const wxString& aItem )
-    {
-        wxString out;
-
-        for( size_t i = 0; i < aItem.length(); ++i )
-        {
-            if( IsEscapeAt( aItem, i ) )
-                out << aItem[++i];
-            else
-                out << aItem[i];
-        }
-
-        return out;
-    }
-
-
-    // Extract (prefix, numericValue) where numericValue = -1 if no numeric suffix
-    std::pair<wxString, long> ParseAlphaNumericPin( const wxString& pinNum )
-    {
-        wxString prefix;
-        long     numValue = -1;
-
-        size_t numStart = pinNum.length();
-        for( int i = static_cast<int>( pinNum.length() ) - 1; i >= 0; --i )
-        {
-            if( !wxIsdigit( pinNum[i] ) )
-            {
-                numStart = i + 1;
-                break;
-            }
-            if( i == 0 )
-                numStart = 0; // all digits
-        }
-
-        if( numStart < pinNum.length() )
-        {
-            prefix = pinNum.Left( numStart );
-            wxString numericPart = pinNum.Mid( numStart );
-            numericPart.ToLong( &numValue );
-        }
-
-        return { prefix, numValue };
-    }
+// Characters that carry structural meaning inside stacked pin notation and therefore must be
+// backslash-escaped when they appear literally inside an individual pin number.
+bool IsStackedPinSpecialChar( wxUniChar aChar )
+{
+    return aChar == '[' || aChar == ']' || aChar == ',' || aChar == '-' || aChar == '\\';
 }
+
+
+// A backslash starts an escape sequence only when it precedes one of the structural characters.
+// Any other backslash is a literal character, which keeps legacy notation that happened to use
+// an un-escaped backslash (e.g. [A\B,C]) intact.
+bool IsEscapeAt( const wxString& aText, size_t aIndex )
+{
+    return aText[aIndex] == '\\' && aIndex + 1 < aText.length() && IsStackedPinSpecialChar( aText[aIndex + 1] );
+}
+
+
+// Split the inner part of a stacked notation string on commas, honouring backslash escaping so
+// that a literal comma in a pin number (written "\,") does not start a new item.  The returned
+// parts are still escaped; call UnescapeStackedPinItem() to recover the literal pin number.
+std::vector<wxString> SplitStackedPinItems( const wxString& aInner )
+{
+    std::vector<wxString> parts;
+    wxString              current;
+
+    for( size_t i = 0; i < aInner.length(); ++i )
+    {
+        if( IsEscapeAt( aInner, i ) )
+        {
+            current << aInner[i] << aInner[i + 1];
+            ++i;
+        }
+        else if( aInner[i] == ',' )
+        {
+            parts.push_back( current );
+            current.clear();
+        }
+        else
+        {
+            current << aInner[i];
+        }
+    }
+
+    parts.push_back( current );
+    return parts;
+}
+
+
+int FindUnescaped( const wxString& aText, wxUniChar aChar )
+{
+    for( size_t i = 0; i < aText.length(); ++i )
+    {
+        if( IsEscapeAt( aText, i ) )
+            ++i;
+        else if( aText[i] == aChar )
+            return static_cast<int>( i );
+    }
+
+    return wxNOT_FOUND;
+}
+
+
+// A backslash that does not precede a structural character is a literal and is left untouched.
+wxString UnescapeStackedPinItem( const wxString& aItem )
+{
+    wxString out;
+
+    for( size_t i = 0; i < aItem.length(); ++i )
+    {
+        if( IsEscapeAt( aItem, i ) )
+            out << aItem[++i];
+        else
+            out << aItem[i];
+    }
+
+    return out;
+}
+
+
+// Extract (prefix, numericValue) where numericValue = -1 if no numeric suffix
+std::pair<wxString, long> ParseAlphaNumericPin( const wxString& pinNum )
+{
+    wxString prefix;
+    long     numValue = -1;
+
+    size_t numStart = pinNum.length();
+    for( int i = static_cast<int>( pinNum.length() ) - 1; i >= 0; --i )
+    {
+        if( !wxIsdigit( pinNum[i] ) )
+        {
+            numStart = i + 1;
+            break;
+        }
+        if( i == 0 )
+            numStart = 0; // all digits
+    }
+
+    if( numStart < pinNum.length() )
+    {
+        prefix = pinNum.Left( numStart );
+        wxString numericPart = pinNum.Mid( numStart );
+        numericPart.ToLong( &numValue );
+    }
+
+    return { prefix, numValue };
+}
+} // namespace
 
 wxString EscapeStackedPinItem( const wxString& aPinNumber )
 {
@@ -1974,7 +1977,7 @@ std::vector<wxString> ExpandStackedPinNotation( const wxString& aPinName, bool* 
 
     std::vector<wxString> expanded;
 
-    const bool hasOpenBracket  = aPinName.Contains( wxT( "[" ) );
+    const bool hasOpenBracket = aPinName.Contains( wxT( "[" ) );
     const bool hasCloseBracket = aPinName.Contains( wxT( "]" ) );
 
     if( hasOpenBracket || hasCloseBracket )
@@ -2009,12 +2012,12 @@ std::vector<wxString> ExpandStackedPinNotation( const wxString& aPinName, bool* 
         if( dashPos != wxNOT_FOUND )
         {
             wxString startTxt = UnescapeStackedPinItem( part.Left( dashPos ) );
-            wxString endTxt   = UnescapeStackedPinItem( part.Mid( dashPos + 1 ) );
+            wxString endTxt = UnescapeStackedPinItem( part.Mid( dashPos + 1 ) );
             startTxt.Trim( true ).Trim( false );
             endTxt.Trim( true ).Trim( false );
 
             auto [startPrefix, startVal] = ParseAlphaNumericPin( startTxt );
-            auto [endPrefix, endVal]     = ParseAlphaNumericPin( endTxt );
+            auto [endPrefix, endVal] = ParseAlphaNumericPin( endTxt );
 
             if( startPrefix != endPrefix || startVal == -1 || endVal == -1 || startVal > endVal )
             {
@@ -2105,12 +2108,12 @@ int CountStackedPinNotation( const wxString& aPinName, bool* aValid )
         if( dashPos != wxNOT_FOUND )
         {
             wxString startTxt = UnescapeStackedPinItem( part.Left( dashPos ) );
-            wxString endTxt   = UnescapeStackedPinItem( part.Mid( dashPos + 1 ) );
+            wxString endTxt = UnescapeStackedPinItem( part.Mid( dashPos + 1 ) );
             startTxt.Trim( true ).Trim( false );
             endTxt.Trim( true ).Trim( false );
 
             auto [startPrefix, startVal] = ParseAlphaNumericPin( startTxt );
-            auto [endPrefix, endVal]     = ParseAlphaNumericPin( endTxt );
+            auto [endPrefix, endVal] = ParseAlphaNumericPin( endTxt );
 
             if( startPrefix != endPrefix || startVal == -1 || endVal == -1 || startVal > endVal )
             {

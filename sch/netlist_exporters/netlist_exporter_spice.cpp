@@ -62,8 +62,8 @@ std::string NAME_GENERATOR::Generate( const std::string& aProposedName )
 
 
 NETLIST_EXPORTER_SPICE::NETLIST_EXPORTER_SPICE( SCHEMATIC* aSchematic, KIWAY* aKiway ) :
-    NETLIST_EXPORTER_BASE( aSchematic, aKiway ),
-    m_libMgr( &aSchematic->Project() )
+        NETLIST_EXPORTER_BASE( aSchematic, aKiway ),
+        m_libMgr( &aSchematic->Project() )
 {
     std::vector<EMBEDDED_FILES*> embeddedFilesStack;
     embeddedFilesStack.push_back( aSchematic->GetEmbeddedFiles() );
@@ -71,13 +71,12 @@ NETLIST_EXPORTER_SPICE::NETLIST_EXPORTER_SPICE( SCHEMATIC* aSchematic, KIWAY* aK
 }
 
 
-bool NETLIST_EXPORTER_SPICE::writeNetlist( const wxString& aOutFileName, unsigned aNetlistOptions,
-                                           REPORTER& aReporter )
+bool NETLIST_EXPORTER_SPICE::writeNetlist( const wxString& aOutFileName, unsigned aNetlistOptions, REPORTER& aReporter )
 {
     try
     {
         FILE_OUTPUTFORMATTER formatter( aOutFileName, wxT( "wt" ), '\'' );
-        bool result = DoWriteNetlist( wxEmptyString, aNetlistOptions, formatter, aReporter );
+        bool                 result = DoWriteNetlist( wxEmptyString, aNetlistOptions, formatter, aReporter );
         formatter.Finish();
 
         return result;
@@ -95,7 +94,7 @@ bool NETLIST_EXPORTER_SPICE::DoWriteNetlist( const wxString& aSimCommand, unsign
 {
     LOCALE_IO dummy;
 
-   // Cleanup list to avoid duplicate if the netlist exporter is run more than once.
+    // Cleanup list to avoid duplicate if the netlist exporter is run more than once.
     m_rawIncludes.clear();
 
     bool result = ReadSchematicAndLibraries( aSimOptions, aReporter );
@@ -129,8 +128,7 @@ void NETLIST_EXPORTER_SPICE::WriteTail( OUTPUTFORMATTER& aFormatter, unsigned aN
 }
 
 
-bool NETLIST_EXPORTER_SPICE::ReadSchematicAndLibraries( unsigned aNetlistOptions,
-                                                        REPORTER& aReporter )
+bool NETLIST_EXPORTER_SPICE::ReadSchematicAndLibraries( unsigned aNetlistOptions, REPORTER& aReporter )
 {
     CONNECTIVITY_SCOPE connectivity( *this );
 
@@ -157,8 +155,7 @@ bool NETLIST_EXPORTER_SPICE::ReadSchematicAndLibraries( unsigned aNetlistOptions
 
         if( !cacheDir.DirExists() )
         {
-            wxLogTrace( wxT( "IBIS_CACHE:" ),
-                        wxT( "%s:%s:%d\n * failed to create ibis cache directory '%s'" ),
+            wxLogTrace( wxT( "IBIS_CACHE:" ), wxT( "%s:%s:%d\n * failed to create ibis cache directory '%s'" ),
                         __FILE__, __FUNCTION__, __LINE__, cacheDir.GetPath() );
 
             return false;
@@ -193,11 +190,10 @@ bool NETLIST_EXPORTER_SPICE::ReadSchematicAndLibraries( unsigned aNetlistOptions
         exportPaths.insert( sheet.Path() );
 
     // A unit outside the simulation must not claim its package, or the simulated units are dropped with it
-    const EXPORT_EXCLUSION excluded =
-            [&]( const SCH_SYMBOL* aSymbol, const SCH_SHEET_PATH& aSheet )
-            {
-                return !exportPaths.contains( aSheet.Path() ) || aSymbol->ResolveExcludedFromSim( &aSheet, variant );
-            };
+    const EXPORT_EXCLUSION excluded = [&]( const SCH_SYMBOL* aSymbol, const SCH_SHEET_PATH& aSheet )
+    {
+        return !exportPaths.contains( aSheet.Path() ) || aSymbol->ResolveExcludedFromSim( &aSheet, variant );
+    };
 
     for( SCH_SHEET_PATH& sheet : exportSheets )
     {
@@ -264,31 +260,31 @@ void NETLIST_EXPORTER_SPICE::ConvertToSpiceMarkup( wxString* aNetName )
     MARKUP::MARKUP_PARSER         markupParser( aNetName->ToStdString() );
     std::unique_ptr<MARKUP::NODE> root = markupParser.Parse();
 
-    std::function<void( const std::unique_ptr<MARKUP::NODE>&)> convertMarkup =
+    std::function<void( const std::unique_ptr<MARKUP::NODE>& )> convertMarkup =
             [&]( const std::unique_ptr<MARKUP::NODE>& aNode )
+    {
+        if( aNode )
+        {
+            if( !aNode->is_root() )
             {
-                if( aNode )
+                if( aNode->isOverbar() )
                 {
-                    if( !aNode->is_root() )
-                    {
-                        if( aNode->isOverbar() )
-                        {
-                            // ~{CLK} is a different signal than CLK
-                            *aNetName += '~';
-                        }
-                        else if( aNode->isSubscript() || aNode->isSuperscript() )
-                        {
-                            // V_{OUT} is just a pretty-printed version of VOUT
-                        }
-
-                        if( aNode->has_content() )
-                            *aNetName += aNode->string();
-                    }
-
-                    for( const std::unique_ptr<MARKUP::NODE>& child : aNode->children )
-                        convertMarkup( child );
+                    // ~{CLK} is a different signal than CLK
+                    *aNetName += '~';
                 }
-            };
+                else if( aNode->isSubscript() || aNode->isSuperscript() )
+                {
+                    // V_{OUT} is just a pretty-printed version of VOUT
+                }
+
+                if( aNode->has_content() )
+                    *aNetName += aNode->string();
+            }
+
+            for( const std::unique_ptr<MARKUP::NODE>& child : aNode->children )
+                convertMarkup( child );
+        }
+    };
 
     *aNetName = wxEmptyString;
     convertMarkup( root );
@@ -373,11 +369,10 @@ void NETLIST_EXPORTER_SPICE::ReadDirectives( unsigned aNetlistOptions )
             wxStringTokenizer tokenizer( text, "\r\n", wxTOKEN_STRTOK );
             bool              foundDirective = false;
 
-            auto isDirective =
-                    []( const wxString& line, const wxString& dir )
-                    {
-                        return line == dir || line.StartsWith( dir + wxS( " " ) );
-                    };
+            auto isDirective = []( const wxString& line, const wxString& dir )
+            {
+                return line == dir || line.StartsWith( dir + wxS( " " ) );
+            };
 
             while( tokenizer.HasMoreTokens() )
             {
@@ -385,44 +380,25 @@ void NETLIST_EXPORTER_SPICE::ReadDirectives( unsigned aNetlistOptions )
 
                 if( line.StartsWith( wxT( "." ) ) )
                 {
-                    if(    isDirective( line, wxS( ".AC" ) )
-                        || isDirective( line, wxS( ".CONTROL" ) )
-                        || isDirective( line, wxS( ".CSPARAM" ) )
-                        || isDirective( line, wxS( ".DISTO" ) )
-                        || isDirective( line, wxS( ".DC" ) )
-                        || isDirective( line, wxS( ".ELSE" ) )
-                        || isDirective( line, wxS( ".ELSEIF" ) )
-                        || isDirective( line, wxS( ".END" ) )
-                        || isDirective( line, wxS( ".ENDC" ) )
-                        || isDirective( line, wxS( ".ENDIF" ) )
-                        || isDirective( line, wxS( ".ENDS" ) )
-                        || isDirective( line, wxS( ".FOUR" ) )
-                        || isDirective( line, wxS( ".FUNC" ) )
-                        || isDirective( line, wxS( ".GLOBAL" ) )
-                        || isDirective( line, wxS( ".IC" ) )
-                        || isDirective( line, wxS( ".IF" ) )
-                        || isDirective( line, wxS( ".INCLUDE" ) )
-                        || isDirective( line, wxS( ".LIB" ) )
-                        || isDirective( line, wxS( ".MEAS" ) )
-                        || isDirective( line, wxS( ".MODEL" ) )
-                        || isDirective( line, wxS( ".NODESET" ) )
-                        || isDirective( line, wxS( ".NOISE" ) )
-                        || isDirective( line, wxS( ".OP" ) )
-                        || isDirective( line, wxS( ".OPTIONS" ) )
-                        || isDirective( line, wxS( ".PARAM" ) )
-                        || isDirective( line, wxS( ".PLOT" ) )
-                        || isDirective( line, wxS( ".PRINT" ) )
-                        || isDirective( line, wxS( ".PROBE" ) )
-                        || isDirective( line, wxS( ".PZ" ) )
-                        || isDirective( line, wxS( ".SAVE" ) )
-                        || isDirective( line, wxS( ".SENS" ) )
-                        || isDirective( line, wxS( ".SP" ) )
-                        || isDirective( line, wxS( ".SUBCKT" ) )
-                        || isDirective( line, wxS( ".TEMP" ) )
-                        || isDirective( line, wxS( ".TF" ) )
-                        || isDirective( line, wxS( ".TITLE" ) )
-                        || isDirective( line, wxS( ".TRAN" ) )
-                        || isDirective( line, wxS( ".WIDTH" ) ) )
+                    if( isDirective( line, wxS( ".AC" ) ) || isDirective( line, wxS( ".CONTROL" ) )
+                        || isDirective( line, wxS( ".CSPARAM" ) ) || isDirective( line, wxS( ".DISTO" ) )
+                        || isDirective( line, wxS( ".DC" ) ) || isDirective( line, wxS( ".ELSE" ) )
+                        || isDirective( line, wxS( ".ELSEIF" ) ) || isDirective( line, wxS( ".END" ) )
+                        || isDirective( line, wxS( ".ENDC" ) ) || isDirective( line, wxS( ".ENDIF" ) )
+                        || isDirective( line, wxS( ".ENDS" ) ) || isDirective( line, wxS( ".FOUR" ) )
+                        || isDirective( line, wxS( ".FUNC" ) ) || isDirective( line, wxS( ".GLOBAL" ) )
+                        || isDirective( line, wxS( ".IC" ) ) || isDirective( line, wxS( ".IF" ) )
+                        || isDirective( line, wxS( ".INCLUDE" ) ) || isDirective( line, wxS( ".LIB" ) )
+                        || isDirective( line, wxS( ".MEAS" ) ) || isDirective( line, wxS( ".MODEL" ) )
+                        || isDirective( line, wxS( ".NODESET" ) ) || isDirective( line, wxS( ".NOISE" ) )
+                        || isDirective( line, wxS( ".OP" ) ) || isDirective( line, wxS( ".OPTIONS" ) )
+                        || isDirective( line, wxS( ".PARAM" ) ) || isDirective( line, wxS( ".PLOT" ) )
+                        || isDirective( line, wxS( ".PRINT" ) ) || isDirective( line, wxS( ".PROBE" ) )
+                        || isDirective( line, wxS( ".PZ" ) ) || isDirective( line, wxS( ".SAVE" ) )
+                        || isDirective( line, wxS( ".SENS" ) ) || isDirective( line, wxS( ".SP" ) )
+                        || isDirective( line, wxS( ".SUBCKT" ) ) || isDirective( line, wxS( ".TEMP" ) )
+                        || isDirective( line, wxS( ".TF" ) ) || isDirective( line, wxS( ".TITLE" ) )
+                        || isDirective( line, wxS( ".TRAN" ) ) || isDirective( line, wxS( ".WIDTH" ) ) )
                     {
                         foundDirective = true;
                         break;
@@ -462,9 +438,8 @@ void NETLIST_EXPORTER_SPICE::ReadDirectives( unsigned aNetlistOptions )
 }
 
 
-wxString NETLIST_EXPORTER_SPICE::collectMergedSimPins( SCH_SYMBOL& aSymbol,
-                                                        const SCH_SHEET_PATH& aSheet,
-                                                        const wxString& aVariantName )
+wxString NETLIST_EXPORTER_SPICE::collectMergedSimPins( SCH_SYMBOL& aSymbol, const SCH_SHEET_PATH& aSheet,
+                                                       const wxString& aVariantName )
 {
     // Only process multi-unit symbols
     if( !aSymbol.GetLibSymbolRef() || aSymbol.GetLibSymbolRef()->GetUnitCount() <= 1 )
@@ -538,9 +513,8 @@ wxString NETLIST_EXPORTER_SPICE::collectMergedSimPins( SCH_SYMBOL& aSymbol,
 }
 
 
-std::vector<UNIT_PIN_MAP> NETLIST_EXPORTER_SPICE::collectUnitPinMaps( SCH_SYMBOL& aSymbol,
-                                                                     const SCH_SHEET_PATH& aSheet,
-                                                                     const wxString& aVariantName )
+std::vector<UNIT_PIN_MAP> NETLIST_EXPORTER_SPICE::collectUnitPinMaps( SCH_SYMBOL& aSymbol, const SCH_SHEET_PATH& aSheet,
+                                                                      const wxString& aVariantName )
 {
     std::vector<UNIT_PIN_MAP> unitMaps;
 
@@ -550,28 +524,27 @@ std::vector<UNIT_PIN_MAP> NETLIST_EXPORTER_SPICE::collectUnitPinMaps( SCH_SYMBOL
     wxString      ref = aSymbol.GetRef( &aSheet );
     std::set<int> seenUnits;
 
-    auto parseUnit =
-            [&]( SCH_SYMBOL& aUnit, const SCH_SHEET_PATH& aUnitSheet )
-            {
-                SCH_FIELD* pinsField = aUnit.GetField( SIM_PINS_FIELD );
+    auto parseUnit = [&]( SCH_SYMBOL& aUnit, const SCH_SHEET_PATH& aUnitSheet )
+    {
+        SCH_FIELD* pinsField = aUnit.GetField( SIM_PINS_FIELD );
 
-                if( !pinsField )
-                    return;
+        if( !pinsField )
+            return;
 
-                wxString pins = pinsField->GetShownText( &aUnitSheet, FOR_NETNAME, aVariantName );
+        wxString pins = pinsField->GetShownText( &aUnitSheet, FOR_NETNAME, aVariantName );
 
-                // The same logical unit can be reached more than once through a reused hierarchical
-                // sheet; gather it only once so it does not synthesize duplicate instances.
-                if( !seenUnits.insert( aUnit.GetUnit() ).second )
-                    return;
+        // The same logical unit can be reached more than once through a reused hierarchical
+        // sheet; gather it only once so it does not synthesize duplicate instances.
+        if( !seenUnits.insert( aUnit.GetUnit() ).second )
+            return;
 
-                UNIT_PIN_MAP map;
-                map.unit = aUnit.GetUnit();
-                map.pins = ParseSimPinsTokens( pins, ref );
+        UNIT_PIN_MAP map;
+        map.unit = aUnit.GetUnit();
+        map.pins = ParseSimPinsTokens( pins, ref );
 
-                if( !map.pins.empty() )
-                    unitMaps.push_back( std::move( map ) );
-            };
+        if( !map.pins.empty() )
+            unitMaps.push_back( std::move( map ) );
+    };
 
     // The primary unit is processed first; the remaining units are matched case-insensitively
     // across the whole hierarchy, mirroring findAllUnitsOfSymbol().
@@ -605,18 +578,16 @@ std::vector<UNIT_PIN_MAP> NETLIST_EXPORTER_SPICE::collectUnitPinMaps( SCH_SYMBOL
 }
 
 
-SIM_DECOMPOSITION NETLIST_EXPORTER_SPICE::getDecomposition( SCH_SYMBOL& aSymbol,
-                                                            const SCH_SHEET_PATH& aSheet,
+SIM_DECOMPOSITION NETLIST_EXPORTER_SPICE::getDecomposition( SCH_SYMBOL& aSymbol, const SCH_SHEET_PATH& aSheet,
                                                             const wxString& aVariantName ) const
 {
-    auto read =
-            [&]( SCH_SYMBOL& aUnit, const SCH_SHEET_PATH& aUnitSheet ) -> wxString
-            {
-                if( SCH_FIELD* field = aUnit.GetField( SIM_DECOMPOSITION_FIELD ) )
-                    return field->GetShownText( &aUnitSheet, FOR_NETNAME, aVariantName );
+    auto read = [&]( SCH_SYMBOL& aUnit, const SCH_SHEET_PATH& aUnitSheet ) -> wxString
+    {
+        if( SCH_FIELD* field = aUnit.GetField( SIM_DECOMPOSITION_FIELD ) )
+            return field->GetShownText( &aUnitSheet, FOR_NETNAME, aVariantName );
 
-                return wxEmptyString;
-            };
+        return wxEmptyString;
+    };
 
     // Decomposition is a component-level flag.  Prefer the primary unit, but fall back to any
     // sibling so it is found regardless of which unit carries it.
@@ -647,8 +618,8 @@ SIM_DECOMPOSITION NETLIST_EXPORTER_SPICE::getDecomposition( SCH_SYMBOL& aSymbol,
 }
 
 
-void NETLIST_EXPORTER_SPICE::readRefName( SCH_SHEET_PATH& aSheet, SCH_SYMBOL& aSymbol,
-                                          SPICE_ITEM& aItem, std::set<std::string>& aRefNames )
+void NETLIST_EXPORTER_SPICE::readRefName( SCH_SHEET_PATH& aSheet, SCH_SYMBOL& aSymbol, SPICE_ITEM& aItem,
+                                          std::set<std::string>& aRefNames )
 {
     aItem.refName = aSymbol.GetRef( &aSheet );
 
@@ -667,11 +638,10 @@ void NETLIST_EXPORTER_SPICE::readModel( SCH_SHEET_PATH& aSheet, SCH_SYMBOL& aSym
 
     // The whole-device default merges the per-unit Sim.Pins into one instance.  Repeat mode keeps
     // the units distinct and synthesizes a wrapper, so it must not merge.
-    wxString mergedSimPins = repeat ? wxString()
-                                    : collectMergedSimPins( aSymbol, aSheet, aVariantName );
+    wxString mergedSimPins = repeat ? wxString() : collectMergedSimPins( aSymbol, aSheet, aVariantName );
 
-    const SIM_LIBRARY::MODEL& libModel = m_libMgr.CreateModel( &aSheet, aSymbol, true, 0, aVariantName,
-                                                               aReporter, mergedSimPins );
+    const SIM_LIBRARY::MODEL& libModel =
+            m_libMgr.CreateModel( &aSheet, aSymbol, true, 0, aVariantName, aReporter, mergedSimPins );
 
     aItem.baseModelName = libModel.name;
     aItem.model = &libModel.model;
@@ -684,7 +654,8 @@ void NETLIST_EXPORTER_SPICE::readModel( SCH_SHEET_PATH& aSheet, SCH_SYMBOL& aSym
         if( libModel.model.GetType() != SIM_MODEL::TYPE::SUBCKT || libModel.name.empty() )
         {
             THROW_IO_ERRORF( _( "Symbol '%s' uses repeat-per-unit decomposition, which requires a named "
-                                "subcircuit model." ), aSymbol.GetRef( &aSheet ) );
+                                "subcircuit model." ),
+                             aSymbol.GetRef( &aSheet ) );
         }
 
         std::vector<UNIT_PIN_MAP> unitMaps = collectUnitPinMaps( aSymbol, aSheet, aVariantName );
@@ -697,9 +668,9 @@ void NETLIST_EXPORTER_SPICE::readModel( SCH_SHEET_PATH& aSheet, SCH_SYMBOL& aSym
         auto wrapper = std::make_unique<SIM_MODEL_MULTIUNIT>( libModel.model, libModel.name, unitMaps,
                                                               decomposition.sharedModelPins );
 
-        aItem.model         = wrapper.get();
+        aItem.model = wrapper.get();
         aItem.baseModelName = wrapper->GetSignature();
-        aItem.modelName     = wrapper->GetSignature().ToStdString();
+        aItem.modelName = wrapper->GetSignature().ToStdString();
 
         m_multiunitModels.push_back( std::move( wrapper ) );
         return;
@@ -723,7 +694,7 @@ void NETLIST_EXPORTER_SPICE::readModel( SCH_SHEET_PATH& aSheet, SCH_SYMBOL& aSym
 
 
 void NETLIST_EXPORTER_SPICE::readPinNumbers( SCH_SYMBOL& aSymbol [[maybe_unused]], SPICE_ITEM& aItem,
-                                             const std::vector<PIN_INFO>& aPins  )
+                                             const std::vector<PIN_INFO>& aPins )
 {
     for( const PIN_INFO& pin : aPins )
         aItem.pinNumbers.emplace_back( pin.num.ToStdString() );
@@ -743,8 +714,7 @@ void NETLIST_EXPORTER_SPICE::readPinNetNames( SCH_SYMBOL& aSymbol [[maybe_unused
 }
 
 
-void NETLIST_EXPORTER_SPICE::getNodePattern( SPICE_ITEM&               aItem,
-                                             std::vector<std::string>& aModifiers )
+void NETLIST_EXPORTER_SPICE::getNodePattern( SPICE_ITEM& aItem, std::vector<std::string>& aModifiers )
 {
     std::string input = GetFieldValue( &aItem.fields, SIM_NODES_FORMAT_FIELD, true, 0 );
 
@@ -758,8 +728,7 @@ void NETLIST_EXPORTER_SPICE::getNodePattern( SPICE_ITEM&               aItem,
     try
     {
         root = tao::pegtl::parse_tree::parse<SIM_XSPICE_PARSER_GRAMMAR::nodeSequenceGrammar,
-                                             SIM_XSPICE_PARSER_GRAMMAR::spiceUnitSelector,
-                                             tao::pegtl::nothing,
+                                             SIM_XSPICE_PARSER_GRAMMAR::spiceUnitSelector, tao::pegtl::nothing,
                                              SIM_XSPICE_PARSER_GRAMMAR::control>( in );
         for( const auto& node : root->children )
         {
@@ -796,7 +765,8 @@ void NETLIST_EXPORTER_SPICE::readNodePattern( SPICE_ITEM& aItem )
     if( xspicePattern.size() != aItem.pinNetNames.size() )
     {
         THROW_IO_ERRORF( _( "Error in parsing model '%s', wrong number of nodes '?' in Sim.NodesFormat compared "
-                            "to connections" ), aItem.refName );
+                            "to connections" ),
+                         aItem.refName );
     }
 
     auto itNetNames = aItem.pinNetNames.begin();
@@ -871,8 +841,7 @@ void NETLIST_EXPORTER_SPICE::writeModels( OUTPUTFORMATTER& aFormatter )
 
         // Identical multi-unit wrappers share one content-derived .subckt definition, but each is
         // a distinct item, so emit any given wrapper exactly once.
-        if( dynamic_cast<const SIM_MODEL_MULTIUNIT*>( item.model )
-                && !emittedWrappers.insert( item.modelName ).second )
+        if( dynamic_cast<const SIM_MODEL_MULTIUNIT*>( item.model ) && !emittedWrappers.insert( item.modelName ).second )
         {
             continue;
         }
@@ -911,19 +880,17 @@ void NETLIST_EXPORTER_SPICE::WriteDirectives( const wxString& aSimCommand [[mayb
             // XPSICE devices are marked with 'A'
             std::string itemName = item.model->SpiceGenerator().ItemName( item );
 
-            if( ( item.model->GetPinCount() >= 2 ) && ( itemName.size() > 0 )
-                && ( itemName.c_str()[0] != 'A' ) )
+            if( ( item.model->GetPinCount() >= 2 ) && ( itemName.size() > 0 ) && ( itemName.c_str()[0] != 'A' ) )
             {
                 aFormatter.Print( 0, ".probe p(%s)\n", itemName.c_str() );
             }
         }
     }
 
-    auto isSimCommand =
-            []( const wxString& candidate, const wxString& dir )
-            {
-                return candidate == dir || candidate.StartsWith( dir + wxS( " " ) );
-            };
+    auto isSimCommand = []( const wxString& candidate, const wxString& dir )
+    {
+        return candidate == dir || candidate.StartsWith( dir + wxS( " " ) );
+    };
 
     for( const wxString& directive : m_directives )
     {
@@ -933,15 +900,11 @@ void NETLIST_EXPORTER_SPICE::WriteDirectives( const wxString& aSimCommand [[mayb
         {
             wxString candidate = directive.Upper();
 
-            simCommand = ( isSimCommand( candidate, wxS( ".AC" ) )
-                        || isSimCommand( candidate, wxS( ".DC" ) )
-                        || isSimCommand( candidate, wxS( ".TRAN" ) )
-                        || isSimCommand( candidate, wxS( ".OP" ) )
-                        || isSimCommand( candidate, wxS( ".DISTO" ) )
-                        || isSimCommand( candidate, wxS( ".NOISE" ) )
-                        || isSimCommand( candidate, wxS( ".PZ" ) )
-                        || isSimCommand( candidate, wxS( ".SENS" ) )
-                        || isSimCommand( candidate, wxS( ".TF" ) ) );
+            simCommand = ( isSimCommand( candidate, wxS( ".AC" ) ) || isSimCommand( candidate, wxS( ".DC" ) )
+                           || isSimCommand( candidate, wxS( ".TRAN" ) ) || isSimCommand( candidate, wxS( ".OP" ) )
+                           || isSimCommand( candidate, wxS( ".DISTO" ) ) || isSimCommand( candidate, wxS( ".NOISE" ) )
+                           || isSimCommand( candidate, wxS( ".PZ" ) ) || isSimCommand( candidate, wxS( ".SENS" ) )
+                           || isSimCommand( candidate, wxS( ".TF" ) ) );
         }
 
         if( !simCommand || ( aSimOptions & OPTION_SIM_COMMAND ) )
@@ -950,8 +913,7 @@ void NETLIST_EXPORTER_SPICE::WriteDirectives( const wxString& aSimCommand [[mayb
 }
 
 
-wxString NETLIST_EXPORTER_SPICE::GenerateItemPinNetName( const wxString& aNetName,
-                                                         int& aNcCounter ) const
+wxString NETLIST_EXPORTER_SPICE::GenerateItemPinNetName( const wxString& aNetName, int& aNcCounter ) const
 {
     wxString netName = aNetName;
 
@@ -969,12 +931,12 @@ SCH_SHEET_LIST NETLIST_EXPORTER_SPICE::BuildSheetList( unsigned aNetlistOptions 
     SCH_SHEET_LIST sheets = m_exportSheets;
 
     std::erase_if( sheets,
-                    [&]( const SCH_SHEET_PATH& sheet )
-                    {
-                        return sheet.GetExcludedFromSim( m_schematic->GetCurrentVariant() )
-                               || ( ( aNetlistOptions & OPTION_CUR_SHEET_AS_ROOT )
-                                    && !sheet.IsContainedWithin( m_schematic->CurrentSheet() ) );
-                    } );
+                   [&]( const SCH_SHEET_PATH& sheet )
+                   {
+                       return sheet.GetExcludedFromSim( m_schematic->GetCurrentVariant() )
+                              || ( ( aNetlistOptions & OPTION_CUR_SHEET_AS_ROOT )
+                                   && !sheet.IsContainedWithin( m_schematic->CurrentSheet() ) );
+                   } );
 
     return sheets;
 }

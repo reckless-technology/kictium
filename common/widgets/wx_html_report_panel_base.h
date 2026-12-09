@@ -37,33 +37,31 @@
 ///////////////////////////////////////////////////////////////////////////////
 class KICOMMON_API WX_HTML_REPORT_PANEL_BASE : public wxPanel
 {
-	private:
+private:
+protected:
+    wxStaticBoxSizer* m_box;
+    wxFlexGridSizer*  m_fgSizer;
+    HTML_WINDOW*      m_htmlView;
+    wxStaticText*     m_staticTextShow;
+    wxCheckBox*       m_checkBoxShowAll;
+    wxCheckBox*       m_checkBoxShowErrors;
+    NUMBER_BADGE*     m_errorsBadge;
+    wxCheckBox*       m_checkBoxShowWarnings;
+    NUMBER_BADGE*     m_warningsBadge;
+    wxCheckBox*       m_checkBoxShowActions;
+    wxCheckBox*       m_checkBoxShowInfos;
+    wxButton*         m_btnSaveReportToFile;
 
-	protected:
-		wxStaticBoxSizer* m_box;
-		wxFlexGridSizer* m_fgSizer;
-		HTML_WINDOW* m_htmlView;
-		wxStaticText* m_staticTextShow;
-		wxCheckBox* m_checkBoxShowAll;
-		wxCheckBox* m_checkBoxShowErrors;
-		NUMBER_BADGE* m_errorsBadge;
-		wxCheckBox* m_checkBoxShowWarnings;
-		NUMBER_BADGE* m_warningsBadge;
-		wxCheckBox* m_checkBoxShowActions;
-		wxCheckBox* m_checkBoxShowInfos;
-		wxButton* m_btnSaveReportToFile;
-
-		// Virtual event handlers, override them in your derived class
-		virtual void onRightClick( wxMouseEvent& event ) { event.Skip(); }
-		virtual void onCheckBox( wxCommandEvent& event ) { event.Skip(); }
-		virtual void onBtnSaveToFile( wxCommandEvent& event ) { event.Skip(); }
+    // Virtual event handlers, override them in your derived class
+    virtual void onRightClick( wxMouseEvent& event ) { event.Skip(); }
+    virtual void onCheckBox( wxCommandEvent& event ) { event.Skip(); }
+    virtual void onBtnSaveToFile( wxCommandEvent& event ) { event.Skip(); }
 
 
-	public:
+public:
+    WX_HTML_REPORT_PANEL_BASE( wxWindow* parent, wxWindowID id = wxID_ANY, const wxPoint& pos = wxDefaultPosition,
+                               const wxSize& size = wxSize( -1, -1 ), long style = wxTAB_TRAVERSAL,
+                               const wxString& name = wxEmptyString );
 
-		WX_HTML_REPORT_PANEL_BASE( wxWindow* parent, wxWindowID id = wxID_ANY, const wxPoint& pos = wxDefaultPosition, const wxSize& size = wxSize( -1,-1 ), long style = wxTAB_TRAVERSAL, const wxString& name = wxEmptyString );
-
-		~WX_HTML_REPORT_PANEL_BASE();
-
+    ~WX_HTML_REPORT_PANEL_BASE();
 };
-

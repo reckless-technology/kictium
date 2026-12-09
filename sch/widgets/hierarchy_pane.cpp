@@ -46,7 +46,11 @@ class TREE_ITEM_DATA : public wxTreeItemData
 public:
     SCH_SHEET_PATH m_SheetPath;
 
-    TREE_ITEM_DATA( SCH_SHEET_PATH& sheet ) : wxTreeItemData(), m_SheetPath( sheet ) {}
+    TREE_ITEM_DATA( SCH_SHEET_PATH& sheet ) :
+            wxTreeItemData(),
+            m_SheetPath( sheet )
+    {
+    }
 };
 
 
@@ -156,61 +160,60 @@ void HIERARCHY_PANE::UpdateHierarchySelection()
         m_events_bound = false;
     }
 
-    std::function<void( const wxTreeItemId& )> recursiveDescent =
-            [&]( const wxTreeItemId& id )
+    std::function<void( const wxTreeItemId& )> recursiveDescent = [&]( const wxTreeItemId& id )
+    {
+        wxCHECK_RET( id.IsOk(), wxT( "Invalid tree item" ) );
+
+        TREE_ITEM_DATA* itemData = static_cast<TREE_ITEM_DATA*>( m_tree->GetItemData( id ) );
+
+        // Skip items without data (e.g., project root node)
+        if( !itemData )
+        {
+            wxTreeItemIdValue cookie;
+            wxTreeItemId      child = m_tree->GetFirstChild( id, cookie );
+
+            while( child.IsOk() )
             {
-                wxCHECK_RET( id.IsOk(), wxT( "Invalid tree item" ) );
+                recursiveDescent( child );
+                child = m_tree->GetNextChild( id, cookie );
+            }
 
-                TREE_ITEM_DATA* itemData = static_cast<TREE_ITEM_DATA*>( m_tree->GetItemData( id ) );
+            return;
+        }
 
-                // Skip items without data (e.g., project root node)
-                if( !itemData )
-                {
-                    wxTreeItemIdValue cookie;
-                    wxTreeItemId      child = m_tree->GetFirstChild( id, cookie );
+        if( itemData->m_SheetPath == m_frame->GetCurrentSheet() )
+        {
+            wxTreeItemId parent = m_tree->GetItemParent( id );
 
-                    while( child.IsOk() )
-                    {
-                        recursiveDescent( child );
-                        child = m_tree->GetNextChild( id, cookie );
-                    }
+            if( parent.IsOk() )
+            {
+                // AT least on MSW, wxTreeCtrl::IsExpanded(item) and wxTreeCtrl::Expand(item)
+                // can be called only if item is visible.
+                // Otherwise wxWidgets alerts are thrown and Expand() say the item is invisible
+                if( m_tree->IsVisible( parent ) && !m_tree->IsExpanded( parent ) )
+                    m_tree->Expand( parent );
+            }
 
-                    return;
-                }
+            if( !m_tree->IsVisible( id ) )
+                m_tree->EnsureVisible( id );
 
-                if( itemData->m_SheetPath == m_frame->GetCurrentSheet() )
-                {
-                    wxTreeItemId parent = m_tree->GetItemParent( id );
+            m_tree->SetItemBold( id, true );
+            m_tree->SetFocusedItem( id );
+        }
+        else
+        {
+            m_tree->SetItemBold( id, false );
+        }
 
-                    if( parent.IsOk() )
-                    {
-                        // AT least on MSW, wxTreeCtrl::IsExpanded(item) and wxTreeCtrl::Expand(item)
-                        // can be called only if item is visible.
-                        // Otherwise wxWidgets alerts are thrown and Expand() say the item is invisible
-                        if( m_tree->IsVisible( parent ) && !m_tree->IsExpanded( parent ) )
-                            m_tree->Expand( parent );
-                    }
+        wxTreeItemIdValue cookie;
+        wxTreeItemId      child = m_tree->GetFirstChild( id, cookie );
 
-                    if( !m_tree->IsVisible( id ) )
-                        m_tree->EnsureVisible( id );
-
-                    m_tree->SetItemBold( id, true );
-                    m_tree->SetFocusedItem( id );
-                }
-                else
-                {
-                    m_tree->SetItemBold( id, false );
-                }
-
-                wxTreeItemIdValue cookie;
-                wxTreeItemId      child = m_tree->GetFirstChild( id, cookie );
-
-                while( child.IsOk() )
-                {
-                    recursiveDescent( child );
-                    child = m_tree->GetNextChild( id, cookie );
-                }
-            };
+        while( child.IsOk() )
+        {
+            recursiveDescent( child );
+            child = m_tree->GetNextChild( id, cookie );
+        }
+    };
 
     recursiveDescent( m_tree->GetRootItem() );
 
@@ -249,33 +252,32 @@ void HIERARCHY_PANE::UpdateHierarchyTree( bool aClear )
         m_events_bound = false;
     }
 
-    SCH_SHEET_LIST hierarchy = m_frame->Schematic().Hierarchy();
+    SCH_SHEET_LIST     hierarchy = m_frame->Schematic().Hierarchy();
     std::set<wxString> collapsedNodes = m_collapsedPaths;
 
-    std::function<void( const wxTreeItemId& )> getCollapsedNodes =
-            [&]( const wxTreeItemId& id )
-            {
-                wxCHECK_RET( id.IsOk(), wxT( "Invalid tree item" ) );
+    std::function<void( const wxTreeItemId& )> getCollapsedNodes = [&]( const wxTreeItemId& id )
+    {
+        wxCHECK_RET( id.IsOk(), wxT( "Invalid tree item" ) );
 
-                TREE_ITEM_DATA* itemData = static_cast<TREE_ITEM_DATA*>( m_tree->GetItemData( id ) );
+        TREE_ITEM_DATA* itemData = static_cast<TREE_ITEM_DATA*>( m_tree->GetItemData( id ) );
 
-                // Skip items without data (e.g., project root node)
-                if( itemData && m_tree->ItemHasChildren( id ) && !m_tree->IsExpanded( id )
-                    && hierarchy.HasPath( itemData->m_SheetPath.Path() ) )
-                {
-                    collapsedNodes.emplace( itemData->m_SheetPath.PathAsString() );
-                    return;
-                }
+        // Skip items without data (e.g., project root node)
+        if( itemData && m_tree->ItemHasChildren( id ) && !m_tree->IsExpanded( id )
+            && hierarchy.HasPath( itemData->m_SheetPath.Path() ) )
+        {
+            collapsedNodes.emplace( itemData->m_SheetPath.PathAsString() );
+            return;
+        }
 
-                wxTreeItemIdValue cookie;
-                wxTreeItemId      child = m_tree->GetFirstChild( id, cookie );
+        wxTreeItemIdValue cookie;
+        wxTreeItemId      child = m_tree->GetFirstChild( id, cookie );
 
-                while( child.IsOk() )
-                {
-                    getCollapsedNodes( child );
-                    child = m_tree->GetNextChild( id, cookie );
-                }
-            };
+        while( child.IsOk() )
+        {
+            getCollapsedNodes( child );
+            child = m_tree->GetNextChild( id, cookie );
+        }
+    };
 
     // If we are clearing the tree, don't try to get collapsed nodes as they
     // might be deleted
@@ -315,30 +317,28 @@ void HIERARCHY_PANE::UpdateHierarchyTree( bool aClear )
 
     m_tree->ExpandAll();
 
-    std::function<void( const wxTreeItemId& )> collapseNodes =
-            [&]( const wxTreeItemId& id )
-            {
-                wxCHECK_RET( id.IsOk(), wxT( "Invalid tree item" ) );
+    std::function<void( const wxTreeItemId& )> collapseNodes = [&]( const wxTreeItemId& id )
+    {
+        wxCHECK_RET( id.IsOk(), wxT( "Invalid tree item" ) );
 
-                TREE_ITEM_DATA* itemData =
-                        static_cast<TREE_ITEM_DATA*>( m_tree->GetItemData( id ) );
+        TREE_ITEM_DATA* itemData = static_cast<TREE_ITEM_DATA*>( m_tree->GetItemData( id ) );
 
-                if( id != projectRoot && itemData &&
-                    collapsedNodes.find( itemData->m_SheetPath.PathAsString() ) != collapsedNodes.end() )
-                {
-                    m_tree->Collapse( id );
-                    return;
-                }
+        if( id != projectRoot && itemData
+            && collapsedNodes.find( itemData->m_SheetPath.PathAsString() ) != collapsedNodes.end() )
+        {
+            m_tree->Collapse( id );
+            return;
+        }
 
-                wxTreeItemIdValue cookie;
-                wxTreeItemId      child = m_tree->GetFirstChild( id, cookie );
+        wxTreeItemIdValue cookie;
+        wxTreeItemId      child = m_tree->GetFirstChild( id, cookie );
 
-                while( child.IsOk() )
-                {
-                    collapseNodes( child );
-                    child = m_tree->GetNextChild( id, cookie );
-                }
-            };
+        while( child.IsOk() )
+        {
+            collapseNodes( child );
+            child = m_tree->GetNextChild( id, cookie );
+        }
+    };
 
     collapseNodes( projectRoot );
     m_collapsedPaths = std::move( collapsedNodes );
@@ -361,7 +361,7 @@ void HIERARCHY_PANE::UpdateHierarchyTree( bool aClear )
 
 void HIERARCHY_PANE::onSelectSheetPath( wxTreeEvent& aEvent [[maybe_unused]] )
 {
-    wxTreeItemId  itemSel = m_tree->GetSelection();
+    wxTreeItemId itemSel = m_tree->GetSelection();
 
     if( !itemSel.IsOk() )
         return;
@@ -383,37 +383,35 @@ void HIERARCHY_PANE::UpdateLabelsHierarchyTree()
     // Must be called only for an up to date tree, to update displayed labels after
     // a sheet name or a sheet number change.
 
-    std::function<void( const wxTreeItemId& )> updateLabel =
-            [&]( const wxTreeItemId& id )
-            {
-                TREE_ITEM_DATA* itemData = static_cast<TREE_ITEM_DATA*>( m_tree->GetItemData( id ) );
+    std::function<void( const wxTreeItemId& )> updateLabel = [&]( const wxTreeItemId& id )
+    {
+        TREE_ITEM_DATA* itemData = static_cast<TREE_ITEM_DATA*>( m_tree->GetItemData( id ) );
 
-                if( !itemData )     // happens if not shown in wxTreeCtrl m_tree (virtual sheet)
-                    return;
+        if( !itemData ) // happens if not shown in wxTreeCtrl m_tree (virtual sheet)
+            return;
 
-                wxString sheetName = formatSheetLabel( itemData->m_SheetPath );
+        wxString sheetName = formatSheetLabel( itemData->m_SheetPath );
 
-                if( m_tree->GetItemText( id ) != sheetName )
-                    m_tree->SetItemText( id, sheetName );
-            };
+        if( m_tree->GetItemText( id ) != sheetName )
+            m_tree->SetItemText( id, sheetName );
+    };
 
-    wxTreeItemId rootId  = m_tree->GetRootItem();
+    wxTreeItemId rootId = m_tree->GetRootItem();
     updateLabel( rootId );
 
-    std::function<void( const wxTreeItemId& )> recursiveDescent =
-            [&]( const wxTreeItemId& id )
-            {
-                wxCHECK_RET( id.IsOk(), wxT( "Invalid tree item" ) );
-                wxTreeItemIdValue cookie;
-                wxTreeItemId      child = m_tree->GetFirstChild( id, cookie );
+    std::function<void( const wxTreeItemId& )> recursiveDescent = [&]( const wxTreeItemId& id )
+    {
+        wxCHECK_RET( id.IsOk(), wxT( "Invalid tree item" ) );
+        wxTreeItemIdValue cookie;
+        wxTreeItemId      child = m_tree->GetFirstChild( id, cookie );
 
-                while( child.IsOk() )
-                {
-                    updateLabel( child );
-                    recursiveDescent( child );
-                    child = m_tree->GetNextChild( id, cookie );
-                }
-            };
+        while( child.IsOk() )
+        {
+            updateLabel( child );
+            recursiveDescent( child );
+            child = m_tree->GetNextChild( id, cookie );
+        }
+    };
 
     recursiveDescent( rootId );
 }
@@ -426,29 +424,27 @@ std::vector<wxString> HIERARCHY_PANE::GetCollapsedPaths() const
     if( m_tree->IsEmpty() )
         return collapsed;
 
-    std::function<void( const wxTreeItemId& )> collect =
-            [&]( const wxTreeItemId& id )
-            {
-                wxCHECK_RET( id.IsOk(), wxT( "Invalid tree item" ) );
+    std::function<void( const wxTreeItemId& )> collect = [&]( const wxTreeItemId& id )
+    {
+        wxCHECK_RET( id.IsOk(), wxT( "Invalid tree item" ) );
 
-                TREE_ITEM_DATA* itemData = static_cast<TREE_ITEM_DATA*>( m_tree->GetItemData( id ) );
+        TREE_ITEM_DATA* itemData = static_cast<TREE_ITEM_DATA*>( m_tree->GetItemData( id ) );
 
-                if( id != m_tree->GetRootItem() && m_tree->ItemHasChildren( id )
-                    && !m_tree->IsExpanded( id ) )
-                {
-                    collapsed.push_back( itemData->m_SheetPath.PathAsString() );
-                    return;
-                }
+        if( id != m_tree->GetRootItem() && m_tree->ItemHasChildren( id ) && !m_tree->IsExpanded( id ) )
+        {
+            collapsed.push_back( itemData->m_SheetPath.PathAsString() );
+            return;
+        }
 
-                wxTreeItemIdValue cookie;
-                wxTreeItemId      child = m_tree->GetFirstChild( id, cookie );
+        wxTreeItemIdValue cookie;
+        wxTreeItemId      child = m_tree->GetFirstChild( id, cookie );
 
-                while( child.IsOk() )
-                {
-                    collect( child );
-                    child = m_tree->GetNextChild( id, cookie );
-                }
-            };
+        while( child.IsOk() )
+        {
+            collect( child );
+            child = m_tree->GetNextChild( id, cookie );
+        }
+    };
 
     collect( m_tree->GetRootItem() );
     return collapsed;
@@ -544,9 +540,8 @@ void HIERARCHY_PANE::onRightClick( wxTreeItemId aItem )
     case NEW_TOP_LEVEL_SHEET:
     {
         // Create a new top-level sheet
-        wxTextEntryDialog dlg( m_frame, _( "Enter name for new top-level sheet:" ),
-                                        _( "New Top-Level Sheet" ),
-                                        _( "Untitled" ) );
+        wxTextEntryDialog dlg( m_frame, _( "Enter name for new top-level sheet:" ), _( "New Top-Level Sheet" ),
+                               _( "Untitled" ) );
 
         if( dlg.ShowModal() == wxID_OK )
         {
@@ -557,7 +552,7 @@ void HIERARCHY_PANE::onRightClick( wxTreeItemId aItem )
                 SCH_SHEET_PATH previousSheet = m_frame->GetCurrentSheet();
 
                 // Create new sheet and screen
-                SCH_SHEET* newSheet = new SCH_SHEET( &m_frame->Schematic() );
+                SCH_SHEET*  newSheet = new SCH_SHEET( &m_frame->Schematic() );
                 SCH_SCREEN* newScreen = new SCH_SCREEN( &m_frame->Schematic() );
 
                 newSheet->SetScreen( newScreen );
@@ -603,8 +598,8 @@ void HIERARCHY_PANE::onRightClick( wxTreeItemId aItem )
             SCH_SHEET* sheet = itemData->m_SheetPath.Last();
 
             // Confirm deletion
-            wxString msg = wxString::Format( _( "Delete top-level sheet '%s'?\n\nThis cannot be undone." ),
-                                             sheet->GetName() );
+            wxString msg =
+                    wxString::Format( _( "Delete top-level sheet '%s'?\n\nThis cannot be undone." ), sheet->GetName() );
 
             if( wxMessageBox( msg, _( "Delete Top-Level Sheet" ), wxYES_NO | wxICON_QUESTION, m_frame ) == wxYES )
             {
@@ -632,17 +627,17 @@ void HIERARCHY_PANE::onRightClick( wxTreeItemId aItem )
         wxString sheetPath = itemData->m_SheetPath.PathHumanReadable( false, true );
         wxString pageNumber = itemData->m_SheetPath.GetPageNumber();
 
-        msg.Printf( _( "Enter page number for sheet path %s" ),
-                    ( sheetPath.Length() > 20 ) ? wxS( "   \n" ) + sheetPath + wxT( ":   " )
-                                                : sheetPath + wxT( ":   " ) );
+        msg.Printf( _( "Enter page number for sheet path %s" ), ( sheetPath.Length() > 20 )
+                                                                        ? wxS( "   \n" ) + sheetPath + wxT( ":   " )
+                                                                        : sheetPath + wxT( ":   " ) );
 
         wxTextEntryDialog dlg( m_frame, msg, _( "Edit Sheet Page Number" ), pageNumber );
 
-        dlg.SetTextValidator( wxFILTER_ALPHANUMERIC );  // No white space.
+        dlg.SetTextValidator( wxFILTER_ALPHANUMERIC ); // No white space.
 
         if( dlg.ShowModal() == wxID_OK && dlg.GetValue() != itemData->m_SheetPath.GetPageNumber() )
         {
-            SCH_COMMIT commit( m_frame );
+            SCH_COMMIT  commit( m_frame );
             SCH_SCREEN* modifyScreen = nullptr;
 
             if( itemData->m_SheetPath.size() == 1 )
@@ -676,12 +671,8 @@ void HIERARCHY_PANE::onRightClick( wxTreeItemId aItem )
 
         break;
     }
-    case EXPAND_ALL:
-        m_tree->ExpandAll();
-        break;
-    case COLLAPSE_ALL:
-        m_tree->CollapseAll();
-        break;
+    case EXPAND_ALL: m_tree->ExpandAll(); break;
+    case COLLAPSE_ALL: m_tree->CollapseAll(); break;
     case RENAME:
         m_tree->SetItemText( aItem, itemData->m_SheetPath.Last()->GetName() );
         m_tree->EditLabel( aItem );
@@ -715,17 +706,18 @@ void HIERARCHY_PANE::onTreeEditFinished( wxTreeEvent& event )
         {
             // The commit rebuilds the tree, which cannot happen inside this edit event; resolve the
             // path again later since the schematic may be replaced first
-            CallAfter( [this, path = data->m_SheetPath.Path(), newName]()
-                       {
-                           if( m_frame->IsClosing() )
-                               return;
+            CallAfter(
+                    [this, path = data->m_SheetPath.Path(), newName]()
+                    {
+                        if( m_frame->IsClosing() )
+                            return;
 
-                           std::optional<SCH_SHEET_PATH> current =
-                                   m_frame->Schematic().Hierarchy().GetSheetPathByKIIDPath( path );
+                        std::optional<SCH_SHEET_PATH> current =
+                                m_frame->Schematic().Hierarchy().GetSheetPathByKIIDPath( path );
 
-                           if( current )
-                               renameSheet( *current, newName );
-                       } );
+                        if( current )
+                            renameSheet( *current, newName );
+                    } );
             return;
         }
 
@@ -805,14 +797,12 @@ void HIERARCHY_PANE::onCharHook( wxKeyEvent& aKeyStroke )
         hotkey += MD_SUPER;
 #endif
 
-    if( hotkey == ACTIONS::expandAll.GetHotKey()
-        || hotkey == ACTIONS::expandAll.GetHotKeyAlt() )
+    if( hotkey == ACTIONS::expandAll.GetHotKey() || hotkey == ACTIONS::expandAll.GetHotKeyAlt() )
     {
         m_tree->ExpandAll();
         return;
     }
-    else if( hotkey == ACTIONS::collapseAll.GetHotKey()
-             || hotkey == ACTIONS::collapseAll.GetHotKeyAlt() )
+    else if( hotkey == ACTIONS::collapseAll.GetHotKey() || hotkey == ACTIONS::collapseAll.GetHotKeyAlt() )
     {
         m_tree->CollapseAll();
         return;
@@ -827,7 +817,7 @@ void HIERARCHY_PANE::onCharHook( wxKeyEvent& aKeyStroke )
 wxString HIERARCHY_PANE::getRootString()
 {
     // Pane may be repainting while schematic is in flux
-    if ( !m_frame->Schematic().IsValid() )
+    if( !m_frame->Schematic().IsValid() )
         return _( "Schematic" );
 
     // Return the project name for the root node
@@ -880,28 +870,27 @@ void HIERARCHY_PANE::UpdateNetHighlight( const wxString& aNetName )
             sheetsWithNet.insert( path.AsString() );
     }
 
-    std::function<void( const wxTreeItemId& )> recurse =
-            [&]( const wxTreeItemId& id )
-            {
-                wxCHECK_RET( id.IsOk(), wxT( "Invalid tree item" ) );
+    std::function<void( const wxTreeItemId& )> recurse = [&]( const wxTreeItemId& id )
+    {
+        wxCHECK_RET( id.IsOk(), wxT( "Invalid tree item" ) );
 
-                TREE_ITEM_DATA* data = static_cast<TREE_ITEM_DATA*>( m_tree->GetItemData( id ) );
+        TREE_ITEM_DATA* data = static_cast<TREE_ITEM_DATA*>( m_tree->GetItemData( id ) );
 
-                if( data )
-                {
-                    bool mark = sheetsWithNet.count( data->m_SheetPath.Path().AsString() ) > 0;
-                    m_tree->SetItemTextColour( id, mark ? markText : wxNullColour );
-                }
+        if( data )
+        {
+            bool mark = sheetsWithNet.count( data->m_SheetPath.Path().AsString() ) > 0;
+            m_tree->SetItemTextColour( id, mark ? markText : wxNullColour );
+        }
 
-                wxTreeItemIdValue cookie;
-                wxTreeItemId      child = m_tree->GetFirstChild( id, cookie );
+        wxTreeItemIdValue cookie;
+        wxTreeItemId      child = m_tree->GetFirstChild( id, cookie );
 
-                while( child.IsOk() )
-                {
-                    recurse( child );
-                    child = m_tree->GetNextChild( id, cookie );
-                }
-            };
+        while( child.IsOk() )
+        {
+            recurse( child );
+            child = m_tree->GetNextChild( id, cookie );
+        }
+    };
 
     if( m_tree->GetRootItem().IsOk() )
         recurse( m_tree->GetRootItem() );
@@ -909,103 +898,99 @@ void HIERARCHY_PANE::UpdateNetHighlight( const wxString& aNetName )
 
 void HIERARCHY_PANE::setIdenticalSheetsHighlighted( const SCH_SHEET_PATH& path, bool highLighted )
 {
-    std::function<void( const wxTreeItemId& )> recursiveDescent =
-            [&]( const wxTreeItemId& id )
-            {
-                wxCHECK_RET( id.IsOk(), wxT( "Invalid tree item" ) );
+    std::function<void( const wxTreeItemId& )> recursiveDescent = [&]( const wxTreeItemId& id )
+    {
+        wxCHECK_RET( id.IsOk(), wxT( "Invalid tree item" ) );
 
-                TREE_ITEM_DATA* itemData = static_cast<TREE_ITEM_DATA*>( m_tree->GetItemData( id ) );
+        TREE_ITEM_DATA* itemData = static_cast<TREE_ITEM_DATA*>( m_tree->GetItemData( id ) );
 
-                // Skip items without data (e.g., project root node)
-                if( itemData && itemData->m_SheetPath.Cmp( path ) != 0 && itemData->m_SheetPath.Last() == path.Last() )
-                {
-                    wxFont font = m_tree->GetItemFont( id );
-                    font.SetUnderlined( highLighted );
-                    m_tree->SetItemFont( id, font );
-                }
+        // Skip items without data (e.g., project root node)
+        if( itemData && itemData->m_SheetPath.Cmp( path ) != 0 && itemData->m_SheetPath.Last() == path.Last() )
+        {
+            wxFont font = m_tree->GetItemFont( id );
+            font.SetUnderlined( highLighted );
+            m_tree->SetItemFont( id, font );
+        }
 
-                wxTreeItemIdValue cookie;
-                wxTreeItemId      child = m_tree->GetFirstChild( id, cookie );
+        wxTreeItemIdValue cookie;
+        wxTreeItemId      child = m_tree->GetFirstChild( id, cookie );
 
-                while( child.IsOk() )
-                {
-                    recursiveDescent( child );
-                    child = m_tree->GetNextChild( id, cookie );
-                }
-            };
+        while( child.IsOk() )
+        {
+            recursiveDescent( child );
+            child = m_tree->GetNextChild( id, cookie );
+        }
+    };
 
     recursiveDescent( m_tree->GetRootItem() );
 }
 
-void HIERARCHY_PANE::renameIdenticalSheets( const SCH_SHEET_PATH& renamedSheet,
-                                            const wxString newName, SCH_COMMIT* commit )
+void HIERARCHY_PANE::renameIdenticalSheets( const SCH_SHEET_PATH& renamedSheet, const wxString newName,
+                                            SCH_COMMIT* commit )
 {
-    std::function<void( const wxTreeItemId& )> recursiveDescent =
-            [&]( const wxTreeItemId& id )
+    std::function<void( const wxTreeItemId& )> recursiveDescent = [&]( const wxTreeItemId& id )
+    {
+        wxCHECK_RET( id.IsOk(), wxT( "Invalid tree item" ) );
+
+        TREE_ITEM_DATA* data = static_cast<TREE_ITEM_DATA*>( m_tree->GetItemData( id ) );
+
+        // Skip items without data (e.g., project root node)
+        if( !data )
+        {
+            wxTreeItemIdValue cookie;
+            wxTreeItemId      child = m_tree->GetFirstChild( id, cookie );
+
+            while( child.IsOk() )
             {
-                wxCHECK_RET( id.IsOk(), wxT( "Invalid tree item" ) );
+                recursiveDescent( child );
+                child = m_tree->GetNextChild( id, cookie );
+            }
 
-                TREE_ITEM_DATA* data = static_cast<TREE_ITEM_DATA*>( m_tree->GetItemData( id ) );
+            return;
+        }
 
-                // Skip items without data (e.g., project root node)
-                if( !data )
+        // Check if this is an identical sheet that needs renaming (but not the renamed sheet itself)
+        if( data->m_SheetPath.Cmp( renamedSheet ) != 0 && data->m_SheetPath.Last() == renamedSheet.Last() )
+        {
+            SCH_SCREEN* modifyScreen = nullptr;
+
+            // For top-level sheets (size == 1), modify on the virtual root's screen
+            // For sub-sheets, modify on the parent sheet's screen
+            if( data->m_SheetPath.size() == 1 )
+            {
+                modifyScreen = m_frame->Schematic().Root().GetScreen();
+            }
+            else
+            {
+                const SCH_SHEET* parentSheet = data->m_SheetPath.GetSheet( data->m_SheetPath.size() - 2 );
+                if( parentSheet )
+                    modifyScreen = parentSheet->GetScreen();
+            }
+
+            if( modifyScreen )
+            {
+                commit->Modify( data->m_SheetPath.Last()->GetField( FIELD_T::SHEET_NAME ), modifyScreen );
+
+                data->m_SheetPath.Last()->SetName( newName );
+
+                if( data->m_SheetPath == m_frame->GetCurrentSheet() )
                 {
-                    wxTreeItemIdValue cookie;
-                    wxTreeItemId      child = m_tree->GetFirstChild( id, cookie );
-
-                    while( child.IsOk() )
-                    {
-                        recursiveDescent( child );
-                        child = m_tree->GetNextChild( id, cookie );
-                    }
-
-                    return;
+                    m_frame->OnPageSettingsChange();
                 }
 
-                // Check if this is an identical sheet that needs renaming (but not the renamed sheet itself)
-                if( data->m_SheetPath.Cmp( renamedSheet ) != 0
-                    && data->m_SheetPath.Last() == renamedSheet.Last() )
-                {
-                    SCH_SCREEN* modifyScreen = nullptr;
+                m_tree->SetItemText( id, formatSheetLabel( data->m_SheetPath ) );
+            }
+        }
 
-                    // For top-level sheets (size == 1), modify on the virtual root's screen
-                    // For sub-sheets, modify on the parent sheet's screen
-                    if( data->m_SheetPath.size() == 1 )
-                    {
-                        modifyScreen = m_frame->Schematic().Root().GetScreen();
-                    }
-                    else
-                    {
-                        const SCH_SHEET* parentSheet = data->m_SheetPath.GetSheet( data->m_SheetPath.size() - 2 );
-                        if( parentSheet )
-                            modifyScreen = parentSheet->GetScreen();
-                    }
+        wxTreeItemIdValue cookie;
+        wxTreeItemId      child = m_tree->GetFirstChild( id, cookie );
 
-                    if( modifyScreen )
-                    {
-                        commit->Modify( data->m_SheetPath.Last()->GetField( FIELD_T::SHEET_NAME ),
-                                        modifyScreen );
-
-                        data->m_SheetPath.Last()->SetName( newName );
-
-                        if( data->m_SheetPath == m_frame->GetCurrentSheet() )
-                        {
-                            m_frame->OnPageSettingsChange();
-                        }
-
-                        m_tree->SetItemText( id, formatSheetLabel( data->m_SheetPath ) );
-                    }
-                }
-
-                wxTreeItemIdValue cookie;
-                wxTreeItemId      child = m_tree->GetFirstChild( id, cookie );
-
-                while( child.IsOk() )
-                {
-                    recursiveDescent( child );
-                    child = m_tree->GetNextChild( id, cookie );
-                }
-            };
+        while( child.IsOk() )
+        {
+            recursiveDescent( child );
+            child = m_tree->GetNextChild( id, cookie );
+        }
+    };
 
     recursiveDescent( m_tree->GetRootItem() );
 }

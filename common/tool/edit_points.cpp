@@ -22,7 +22,7 @@
 #include <gal/graphics_abstraction_layer.h>
 #include <gal/color4d.h>
 #include <gal/painter.h>
-#include <math/util.h>      // for KiROUND
+#include <math/util.h> // for KiROUND
 #include <geometry/seg.h>
 #include <wx/string.h>
 #include <vector>
@@ -36,8 +36,7 @@ bool EDIT_POINT::WithinPoint( const VECTOR2I& aPoint, unsigned int aSize ) const
     VECTOR2I topLeft = GetPosition() - aSize;
     VECTOR2I bottomRight = GetPosition() + aSize;
 
-    return ( aPoint.x > topLeft.x && aPoint.y > topLeft.y &&
-             aPoint.x < bottomRight.x && aPoint.y < bottomRight.y );
+    return ( aPoint.x > topLeft.x && aPoint.y > topLeft.y && aPoint.x < bottomRight.x && aPoint.y < bottomRight.y );
 }
 
 
@@ -52,7 +51,7 @@ EDIT_POINTS::EDIT_POINTS( EDA_ITEM* aParent ) :
 }
 
 
-EDIT_POINT* EDIT_POINTS::FindPoint( const VECTOR2I& aLocation, KIGFX::VIEW *aView ) // fixme: ugly
+EDIT_POINT* EDIT_POINTS::FindPoint( const VECTOR2I& aLocation, KIGFX::VIEW* aView ) // fixme: ugly
 {
     unsigned size = std::abs( KiROUND( aView->ToWorld( EDIT_POINT::POINT_SIZE ) ) );
 
@@ -213,7 +212,7 @@ EDIT_LINE* EDIT_POINTS::Next( const EDIT_LINE& aLine )
 const BOX2I EDIT_POINTS::ViewBBox() const
 {
     BOX2I box;
-    bool empty = true;
+    bool  empty = true;
 
     for( const auto& point : m_points )
     {
@@ -286,9 +285,9 @@ void EDIT_POINTS::ViewDraw( int aLayer [[maybe_unused]], KIGFX::VIEW* aView ) co
     gal->SetIsStroke( true );
     gal->SetLayerDepth( gal->GetMinDepth() );
 
-    double size       = aView->ToWorld( EDIT_POINT::POINT_SIZE ) / 2.0;
+    double size = aView->ToWorld( EDIT_POINT::POINT_SIZE ) / 2.0;
     double borderSize = aView->ToWorld( EDIT_POINT::BORDER_SIZE );
-    double hoverSize  = aView->ToWorld( EDIT_POINT::HOVER_SIZE );
+    double hoverSize = aView->ToWorld( EDIT_POINT::HOVER_SIZE );
 
     auto drawPoint = [&]( const EDIT_POINT& aPoint, bool aDrawCircle = false, bool aShowState = true )
     {
@@ -347,5 +346,4 @@ void EDIT_POINTS::ViewDraw( int aLayer [[maybe_unused]], KIGFX::VIEW* aView ) co
             gal->DrawLine( line.GetOrigin().GetPosition(), line.GetEnd().GetPosition() );
         }
     }
-
 }

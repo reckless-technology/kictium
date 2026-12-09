@@ -42,23 +42,23 @@
 
 #include <wx/tokenzr.h>
 
+using TARGET3001::ALL_COPPER_LAYER;
+using TARGET3001::ARC;
+using TARGET3001::BOARD_LAYER_COUNT;
 using TARGET3001::ELEMENT;
 using TARGET3001::ELEMENT_BASE;
 using TARGET3001::ELEMENT_TYPE;
-using TARGET3001::LINE;
-using TARGET3001::ARC;
-using TARGET3001::SPLINE;
-using TARGET3001::TRIANGLE;
-using TARGET3001::RECTANGLE;
-using TARGET3001::TEXT;
 using TARGET3001::FIDUCIAL;
-using TARGET3001::TEXT_FUNCTION;
 using TARGET3001::LAYER_FUNCTION;
-using TARGET3001::PACKAGE;
-using TARGET3001::BOARD_LAYER_COUNT;
+using TARGET3001::LINE;
 using TARGET3001::NO_ASSOCIATION;
-using TARGET3001::ALL_COPPER_LAYER;
+using TARGET3001::PACKAGE;
+using TARGET3001::RECTANGLE;
+using TARGET3001::SPLINE;
+using TARGET3001::TEXT;
+using TARGET3001::TEXT_FUNCTION;
 using TARGET3001::ToWx;
+using TARGET3001::TRIANGLE;
 
 namespace
 {
@@ -76,10 +76,10 @@ LINE_STYLE lineStyle( uint8_t aDash )
 {
     switch( aDash )
     {
-    case 1:  return LINE_STYLE::DASH;
-    case 2:  return LINE_STYLE::DASHDOT;
-    case 3:  return LINE_STYLE::DASHDOTDOT;
-    case 4:  return LINE_STYLE::DOT;
+    case 1: return LINE_STYLE::DASH;
+    case 2: return LINE_STYLE::DASHDOT;
+    case 3: return LINE_STYLE::DASHDOTDOT;
+    case 4: return LINE_STYLE::DOT;
     default: return LINE_STYLE::SOLID;
     }
 }
@@ -205,8 +205,7 @@ bool TARGET3001_PCB_BUILDER::isCopper( int aLayer ) const
 {
     LAYER_FUNCTION f = LayerFunction( aLayer );
 
-    return f == LAYER_FUNCTION::COPPER_BOTTOM || f == LAYER_FUNCTION::COPPER_INSIDE
-           || f == LAYER_FUNCTION::COPPER_TOP;
+    return f == LAYER_FUNCTION::COPPER_BOTTOM || f == LAYER_FUNCTION::COPPER_INSIDE || f == LAYER_FUNCTION::COPPER_TOP;
 }
 
 
@@ -374,10 +373,10 @@ void TARGET3001_PCB_BUILDER::buildLayerMap()
     {
         switch( LayerFunction( layer ) )
         {
-        case LAYER_FUNCTION::COPPER_TOP:    top.push_back( layer );    break;
-        case LAYER_FUNCTION::COPPER_INSIDE: inner.push_back( layer );  break;
+        case LAYER_FUNCTION::COPPER_TOP: top.push_back( layer ); break;
+        case LAYER_FUNCTION::COPPER_INSIDE: inner.push_back( layer ); break;
         case LAYER_FUNCTION::COPPER_BOTTOM: bottom.push_back( layer ); break;
-        default:                                                       break;
+        default: break;
         }
     }
 
@@ -432,22 +431,22 @@ void TARGET3001_PCB_BUILDER::buildLayerMap()
 
         switch( LayerFunction( layer ) )
         {
-        case LAYER_FUNCTION::POSITION_BOTTOM: id = B_SilkS;   break;
-        case LAYER_FUNCTION::POSITION_TOP:    id = F_SilkS;   break;
-        case LAYER_FUNCTION::NAMES_BOTTOM:    id = B_SilkS;   break;
-        case LAYER_FUNCTION::NAMES_TOP:       id = F_SilkS;   break;
-        case LAYER_FUNCTION::VALUES_BOTTOM:   id = B_Fab;     break;
-        case LAYER_FUNCTION::VALUES_TOP:      id = F_Fab;     break;
-        case LAYER_FUNCTION::MASK_BOTTOM:     id = B_Mask;    break;
-        case LAYER_FUNCTION::MASK_TOP:        id = F_Mask;    break;
-        case LAYER_FUNCTION::PASTE_BOTTOM:    id = B_Paste;   break;
-        case LAYER_FUNCTION::PASTE_TOP:       id = F_Paste;   break;
-        case LAYER_FUNCTION::GLUE_BOTTOM:     id = B_Adhes;   break;
-        case LAYER_FUNCTION::GLUE_TOP:        id = F_Adhes;   break;
+        case LAYER_FUNCTION::POSITION_BOTTOM: id = B_SilkS; break;
+        case LAYER_FUNCTION::POSITION_TOP: id = F_SilkS; break;
+        case LAYER_FUNCTION::NAMES_BOTTOM: id = B_SilkS; break;
+        case LAYER_FUNCTION::NAMES_TOP: id = F_SilkS; break;
+        case LAYER_FUNCTION::VALUES_BOTTOM: id = B_Fab; break;
+        case LAYER_FUNCTION::VALUES_TOP: id = F_Fab; break;
+        case LAYER_FUNCTION::MASK_BOTTOM: id = B_Mask; break;
+        case LAYER_FUNCTION::MASK_TOP: id = F_Mask; break;
+        case LAYER_FUNCTION::PASTE_BOTTOM: id = B_Paste; break;
+        case LAYER_FUNCTION::PASTE_TOP: id = F_Paste; break;
+        case LAYER_FUNCTION::GLUE_BOTTOM: id = B_Adhes; break;
+        case LAYER_FUNCTION::GLUE_TOP: id = F_Adhes; break;
         // Milling is a tool path around the outline, so it stays on its own user layer
-        case LAYER_FUNCTION::OUTLINE:         id = Edge_Cuts; break;
-        case LAYER_FUNCTION::DIMENSIONING:    id = Dwgs_User; break;
-        case LAYER_FUNCTION::DRILL_PLAN:      id = Cmts_User; break;
+        case LAYER_FUNCTION::OUTLINE: id = Edge_Cuts; break;
+        case LAYER_FUNCTION::DIMENSIONING: id = Dwgs_User; break;
+        case LAYER_FUNCTION::DRILL_PLAN: id = Cmts_User; break;
 
         // Pour areas and keepouts become zones; air wires are derived data
         case LAYER_FUNCTION::AREA_BOTTOM:
@@ -456,8 +455,7 @@ void TARGET3001_PCB_BUILDER::buildLayerMap()
         case LAYER_FUNCTION::DELETION_BOTTOM:
         case LAYER_FUNCTION::DELETION_INSIDE:
         case LAYER_FUNCTION::DELETION_TOP:
-        case LAYER_FUNCTION::AIR_WIRES:
-            break;
+        case LAYER_FUNCTION::AIR_WIRES: break;
 
         default:
             if( nextUser < 9 )
@@ -507,18 +505,13 @@ std::optional<PCB_LAYER_ID> TARGET3001_PCB_BUILDER::pourCopperLayer( int aLayer 
     {
     case LAYER_FUNCTION::AREA_BOTTOM:
     case LAYER_FUNCTION::AREA_INSIDE:
-    case LAYER_FUNCTION::AREA_TOP:
-        defaultCopper = aLayer + 2;
-        break;
+    case LAYER_FUNCTION::AREA_TOP: defaultCopper = aLayer + 2; break;
 
     case LAYER_FUNCTION::DELETION_BOTTOM:
     case LAYER_FUNCTION::DELETION_INSIDE:
-    case LAYER_FUNCTION::DELETION_TOP:
-        defaultCopper = aLayer + 1;
-        break;
+    case LAYER_FUNCTION::DELETION_TOP: defaultCopper = aLayer + 1; break;
 
-    default:
-        return std::nullopt;
+    default: return std::nullopt;
     }
 
     int copper = m_project.layerAssociations[aLayer];
@@ -1106,8 +1099,10 @@ bool TARGET3001_PCB_BUILDER::elementOutline( const ELEMENT& aElem, SHAPE_POLY_SE
     {
         const RECTANGLE& r = aElem.rectangle;
         EDA_ANGLE        rot = angle( r.direction );
-        VECTOR2D         corners[4] = { { 0.0, 0.0 }, { double( r.width ), 0.0 },
-                                        { double( r.width ), double( r.height ) }, { 0.0, double( r.height ) } };
+        VECTOR2D         corners[4] = { { 0.0, 0.0 },
+                                        { double( r.width ), 0.0 },
+                                        { double( r.width ), double( r.height ) },
+                                        { 0.0, double( r.height ) } };
 
         aOut.NewOutline();
 
@@ -1151,8 +1146,9 @@ bool TARGET3001_PCB_BUILDER::elementOutline( const ELEMENT& aElem, SHAPE_POLY_SE
 
         auto onArc = [&]( double aDeg )
         {
-            return center + VECTOR2I( KiROUND( a.radius * cos( DEG2RAD( aDeg ) ) ),
-                                      -KiROUND( a.radius * sin( DEG2RAD( aDeg ) ) ) );
+            return center
+                   + VECTOR2I( KiROUND( a.radius * cos( DEG2RAD( aDeg ) ) ),
+                               -KiROUND( a.radius * sin( DEG2RAD( aDeg ) ) ) );
         };
 
         TransformArcToPolygon( aOut, onArc( a.startAngle ), onArc( a.startAngle + sweep / 2.0 ),
@@ -1160,8 +1156,7 @@ bool TARGET3001_PCB_BUILDER::elementOutline( const ELEMENT& aElem, SHAPE_POLY_SE
         return true;
     }
 
-    default:
-        return false;
+    default: return false;
     }
 }
 
@@ -1223,8 +1218,8 @@ void TARGET3001_PCB_BUILDER::addItem( const ELEMENT& aElem, BOARD_ITEM_CONTAINER
         }
 
         LAYER_FUNCTION f = LayerFunction( b.layer );
-        bool isArea = f == LAYER_FUNCTION::AREA_BOTTOM || f == LAYER_FUNCTION::AREA_INSIDE
-                      || f == LAYER_FUNCTION::AREA_TOP;
+        bool           isArea =
+                f == LAYER_FUNCTION::AREA_BOTTOM || f == LAYER_FUNCTION::AREA_INSIDE || f == LAYER_FUNCTION::AREA_TOP;
 
         // Flagged areas take no part in the fill
         if( isArea && b.signal && b.flags == 0 )
@@ -1335,12 +1330,15 @@ void TARGET3001_PCB_BUILDER::addShape( const ELEMENT& aElem, BOARD_ITEM_CONTAINE
         }
 
         double   midDeg = double( a.startAngle ) + sweep / 2.0;
-        VECTOR2I start = center + VECTOR2I( KiROUND( a.radius * cos( DEG2RAD( a.startAngle ) ) ),
-                                            -KiROUND( a.radius * sin( DEG2RAD( a.startAngle ) ) ) );
-        VECTOR2I mid = center + VECTOR2I( KiROUND( a.radius * cos( DEG2RAD( midDeg ) ) ),
-                                          -KiROUND( a.radius * sin( DEG2RAD( midDeg ) ) ) );
-        VECTOR2I end = center + VECTOR2I( KiROUND( a.radius * cos( DEG2RAD( a.startAngle + sweep ) ) ),
-                                          -KiROUND( a.radius * sin( DEG2RAD( a.startAngle + sweep ) ) ) );
+        VECTOR2I start = center
+                         + VECTOR2I( KiROUND( a.radius * cos( DEG2RAD( a.startAngle ) ) ),
+                                     -KiROUND( a.radius * sin( DEG2RAD( a.startAngle ) ) ) );
+        VECTOR2I mid = center
+                       + VECTOR2I( KiROUND( a.radius * cos( DEG2RAD( midDeg ) ) ),
+                                   -KiROUND( a.radius * sin( DEG2RAD( midDeg ) ) ) );
+        VECTOR2I end = center
+                       + VECTOR2I( KiROUND( a.radius * cos( DEG2RAD( a.startAngle + sweep ) ) ),
+                                   -KiROUND( a.radius * sin( DEG2RAD( a.startAngle + sweep ) ) ) );
 
         if( copper && aIsTrack && !aFootprint )
         {
@@ -1443,13 +1441,12 @@ void TARGET3001_PCB_BUILDER::addShape( const ELEMENT& aElem, BOARD_ITEM_CONTAINE
 
         return;
 
-    default:
-        return;
+    default: return;
     }
 }
 
 
-std::vector<std::unique_ptr<PCB_SHAPE>> TARGET3001_PCB_BUILDER::fiducialShapes( const ELEMENT& aElem,
+std::vector<std::unique_ptr<PCB_SHAPE>> TARGET3001_PCB_BUILDER::fiducialShapes( const ELEMENT&        aElem,
                                                                                 BOARD_ITEM_CONTAINER* aParent ) const
 {
     const FIDUCIAL&                         f = aElem.fiducial;
@@ -1502,7 +1499,7 @@ std::vector<std::unique_ptr<PCB_SHAPE>> TARGET3001_PCB_BUILDER::fiducialShapes( 
 void TARGET3001_PCB_BUILDER::addPad( const ELEMENT& aElem, FOOTPRINT* aFootprint )
 {
     const TARGET3001::PAD& src = aElem.pad;
-    const ELEMENT_BASE& b = aElem.base;
+    const ELEMENT_BASE&    b = aElem.base;
 
     FOOTPRINT* fp = aFootprint;
 
@@ -1541,9 +1538,9 @@ void TARGET3001_PCB_BUILDER::addPad( const ELEMENT& aElem, FOOTPRINT* aFootprint
         else
         {
             // Unequal round pads are true ellipses, which KiCad only has as a custom shape
-            bool          wide = size.x > size.y;
-            SHAPE_ELLIPSE ellipse( VECTOR2I( 0, 0 ), std::max( size.x, size.y ) / 2,
-                                   std::min( size.x, size.y ) / 2, wide ? ANGLE_0 : ANGLE_90 );
+            bool           wide = size.x > size.y;
+            SHAPE_ELLIPSE  ellipse( VECTOR2I( 0, 0 ), std::max( size.x, size.y ) / 2, std::min( size.x, size.y ) / 2,
+                                    wide ? ANGLE_0 : ANGLE_90 );
             SHAPE_POLY_SET outline( ellipse.ConvertToPolyline( m_board->GetDesignSettings().m_MaxError ) );
             int            anchor = std::min( size.x, size.y );
 
@@ -1587,9 +1584,7 @@ void TARGET3001_PCB_BUILDER::addPad( const ELEMENT& aElem, FOOTPRINT* aFootprint
         pad->SetChamferPositions( PADSTACK::ALL_LAYERS, RECT_CHAMFER_ALL );
         break;
 
-    case TARGET3001::PAD_SHAPE::OVAL:
-        pad->SetShape( PADSTACK::ALL_LAYERS, ::PAD_SHAPE::OVAL );
-        break;
+    case TARGET3001::PAD_SHAPE::OVAL: pad->SetShape( PADSTACK::ALL_LAYERS, ::PAD_SHAPE::OVAL ); break;
 
     case TARGET3001::PAD_SHAPE::RECTANGLE:
     default:
@@ -1698,9 +1693,9 @@ void TARGET3001_PCB_BUILDER::addPadstackCuts( const BOARD_ITEM& aItem, int aPads
     {
         LAYER_FUNCTION f = LayerFunction( layer );
 
-        if( !def.onLayer[layer] || (   f != LAYER_FUNCTION::DELETION_BOTTOM
-                                    && f != LAYER_FUNCTION::DELETION_INSIDE
-                                    && f != LAYER_FUNCTION::DELETION_TOP ) )
+        if( !def.onLayer[layer]
+            || ( f != LAYER_FUNCTION::DELETION_BOTTOM && f != LAYER_FUNCTION::DELETION_INSIDE
+                 && f != LAYER_FUNCTION::DELETION_TOP ) )
         {
             continue;
         }
@@ -1731,8 +1726,9 @@ std::optional<LSET> TARGET3001_PCB_BUILDER::padstackLayers( int aLayer ) const
 
         std::optional<PCB_LAYER_ID> mapped = mapLayer( layer );
 
-        if( mapped && ( IsCopperLayer( *mapped ) || IsSolderMaskLayer( *mapped ) || *mapped == F_Paste
-                        || *mapped == B_Paste ) )
+        if( mapped
+            && ( IsCopperLayer( *mapped ) || IsSolderMaskLayer( *mapped ) || *mapped == F_Paste
+                 || *mapped == B_Paste ) )
         {
             layers.set( *mapped );
         }
@@ -1745,7 +1741,7 @@ std::optional<LSET> TARGET3001_PCB_BUILDER::padstackLayers( int aLayer ) const
 void TARGET3001_PCB_BUILDER::addVia( const ELEMENT& aElem )
 {
     const TARGET3001::PAD& src = aElem.pad;
-    const ELEMENT_BASE& b = aElem.base;
+    const ELEMENT_BASE&    b = aElem.base;
 
     TARGET3001::PAD_SHAPE shape = TARGET3001::PAD_SHAPE( src.shape );
     bool                  slotted = b.FindProp( "SLOT_HOLE" ) != nullptr;
@@ -1754,11 +1750,8 @@ void TARGET3001_PCB_BUILDER::addVia( const ELEMENT& aElem )
 
     // Copper without a hole is a pad-shaped piece of copper; a hole larger than its copper is unplated.
     // Slots, oval or rectangular copper and padstacks missing a copper layer have no via equivalent.
-    if( src.drill <= 0
-        || std::max( src.width, src.height ) < src.drill
-        || slotted
-        || shape == TARGET3001::PAD_SHAPE::OVAL
-        || shape == TARGET3001::PAD_SHAPE::RECTANGLE
+    if( src.drill <= 0 || std::max( src.width, src.height ) < src.drill || slotted
+        || shape == TARGET3001::PAD_SHAPE::OVAL || shape == TARGET3001::PAD_SHAPE::RECTANGLE
         || ( padstack && ( *padstack & allCopper ) != allCopper ) )
     {
         addPad( aElem, nullptr );

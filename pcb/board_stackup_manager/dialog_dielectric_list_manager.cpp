@@ -21,8 +21,7 @@
 #include "dialog_dielectric_list_manager.h"
 #include <wx/msgdlg.h>
 
-DIALOG_DIELECTRIC_MATERIAL::DIALOG_DIELECTRIC_MATERIAL( wxWindow* aParent,
-                                                        DIELECTRIC_SUBSTRATE_LIST& aMaterialList ) :
+DIALOG_DIELECTRIC_MATERIAL::DIALOG_DIELECTRIC_MATERIAL( wxWindow* aParent, DIELECTRIC_SUBSTRATE_LIST& aMaterialList ) :
         DIALOG_DIELECTRIC_MATERIAL_BASE( aParent ),
         m_materialList( aMaterialList )
 {
@@ -103,8 +102,7 @@ void DIALOG_DIELECTRIC_MATERIAL::initMaterialList()
     {
         DIELECTRIC_SUBSTRATE* item = m_materialList.GetSubstrate( idx );
 
-        long tmp = m_lcMaterials->InsertItem( idx, idx == 0 ? wxGetTranslation( item->m_Name )
-                                                            : item->m_Name );
+        long tmp = m_lcMaterials->InsertItem( idx, idx == 0 ? wxGetTranslation( item->m_Name ) : item->m_Name );
 
         m_lcMaterials->SetItemData( tmp, idx );
         m_lcMaterials->SetItem( tmp, 1, item->FormatEpsilonR() );
@@ -153,7 +151,6 @@ void DIALOG_DIELECTRIC_MATERIAL::onListKeyDown( wxListEvent& event )
 
         break;
 
-    default:
-        event.Skip();
+    default: event.Skip();
     }
 }

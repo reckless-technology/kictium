@@ -123,20 +123,20 @@ private:
     /**
      * @brief high and low are the upper and lower limits on the probability
      */
-    uint32_t              m_high;
-    uint32_t              m_low;
+    uint32_t m_high;
+    uint32_t m_low;
 
     /**
      * @brief stores the number of bits of underflow cause dby the limited range of high and low
      */
-    uint32_t              m_underflow;
+    uint32_t m_underflow;
     /**
      * @brief Indicates if a compressed value was written.
      *
      * When the datablock is retrieved, a 32-bit 0 is written to reset the values of
      * high, low, and underflow.
      */
-    bool                  m_compressed;
+    bool m_compressed;
 
     std::vector<uint32_t> m_data;
     int32_t               m_dataPosition;
@@ -144,18 +144,18 @@ private:
     /**
      * The local value of the data corresponding to m_dataPosition
      */
-    uint32_t              m_dataLocal;
+    uint32_t m_dataLocal;
 
     /**
      * The value of the data after m_dataLocal
      */
-    uint32_t              m_dataLocalNext;
+    uint32_t m_dataLocalNext;
 
     /**
      * The offset into data local that the next write occur
      */
-    int32_t               m_dataBitOffset;
+    int32_t m_dataBitOffset;
 
-    const int32_t         m_dataSizeIncrement = 0x000023F8;
+    const int32_t m_dataSizeIncrement = 0x000023F8;
 };
 } // namespace U3D

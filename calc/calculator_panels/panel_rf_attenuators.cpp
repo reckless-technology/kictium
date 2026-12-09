@@ -32,8 +32,8 @@
 #include <widgets/std_bitmap_button.h>
 
 
-PANEL_RF_ATTENUATORS::PANEL_RF_ATTENUATORS( wxWindow* parent, wxWindowID id, const wxPoint& pos,
-                                            const wxSize& size, long style, const wxString& name ) :
+PANEL_RF_ATTENUATORS::PANEL_RF_ATTENUATORS( wxWindow* parent, wxWindowID id, const wxPoint& pos, const wxSize& size,
+                                            long style, const wxString& name ) :
         PANEL_RF_ATTENUATORS_BASE( parent, id, pos, size, style, name )
 {
     m_CurrAttenuator = nullptr;
@@ -45,7 +45,7 @@ PANEL_RF_ATTENUATORS::PANEL_RF_ATTENUATORS( wxWindow* parent, wxWindowID id, con
     m_AttenuatorList.push_back( new ATTENUATOR_BRIDGE() );
     m_AttenuatorList.push_back( new ATTENUATOR_SPLITTER() );
     m_CurrAttenuator = m_AttenuatorList[0];
-    SetAttenuator( 0 );     // Ensure an attenuator and especially its bitmap are set
+    SetAttenuator( 0 ); // Ensure an attenuator and especially its bitmap are set
 
     m_staticTextAttMsg->SetFont( KIUI::GetInfoFont( this ).Italic() );
 
@@ -127,7 +127,7 @@ void PANEL_RF_ATTENUATORS::OnAttenuatorSelection( wxCommandEvent& event )
 
 void PANEL_RF_ATTENUATORS::SetAttenuator( unsigned aIdx )
 {
-    if( aIdx >=m_AttenuatorList.size() )
+    if( aIdx >= m_AttenuatorList.size() )
         aIdx = m_AttenuatorList.size() - 1;
 
     m_CurrAttenuator = m_AttenuatorList[aIdx];
@@ -158,11 +158,11 @@ void PANEL_RF_ATTENUATORS::TransfPanelDataToAttenuator()
     wxString msg;
 
     msg = m_AttValueCtrl->GetValue();
-    m_CurrAttenuator->m_Attenuation = DoubleFromString(msg);
+    m_CurrAttenuator->m_Attenuation = DoubleFromString( msg );
     msg = m_ZinValueCtrl->GetValue();
-    m_CurrAttenuator->m_Zin = DoubleFromString(msg);
+    m_CurrAttenuator->m_Zin = DoubleFromString( msg );
     msg = m_ZoutValueCtrl->GetValue();
-    m_CurrAttenuator->m_Zout = DoubleFromString(msg);
+    m_CurrAttenuator->m_Zout = DoubleFromString( msg );
 }
 
 
@@ -216,8 +216,7 @@ void PANEL_RF_ATTENUATORS::TransfAttenuatorResultsToPanel()
 
     if( m_CurrAttenuator->m_Error )
     {
-        msg.Printf( _( "Attenuation more than %f dB" ),
-                    m_CurrAttenuator->m_MinimumATT );
+        msg.Printf( _( "Attenuation more than %f dB" ), m_CurrAttenuator->m_MinimumATT );
         m_Attenuator_Messages->AppendToPage( wxT( "<br><b>Error!</b></br><br><em>" ) );
         m_Attenuator_Messages->AppendToPage( msg );
         m_Attenuator_Messages->AppendToPage( wxT( "</em></br>" ) );
@@ -227,7 +226,7 @@ void PANEL_RF_ATTENUATORS::TransfAttenuatorResultsToPanel()
         m_Att_R1_Value->SetValue( msg );
         m_Att_R2_Value->SetValue( msg );
 
-        if( m_CurrAttenuator->m_ResultCount  >= 3 )
+        if( m_CurrAttenuator->m_ResultCount >= 3 )
             m_Att_R3_Value->SetValue( msg );
 
         return;
@@ -238,7 +237,7 @@ void PANEL_RF_ATTENUATORS::TransfAttenuatorResultsToPanel()
     msg.Printf( wxT( "%g" ), m_CurrAttenuator->m_R2 );
     m_Att_R2_Value->SetValue( msg );
 
-    if( m_CurrAttenuator->m_ResultCount  < 3 )
+    if( m_CurrAttenuator->m_ResultCount < 3 )
     {
         m_Att_R3_Value->SetValue( wxEmptyString );
     }

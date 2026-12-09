@@ -34,14 +34,17 @@ class FP_LIB_TABLE;
 class BOARD_ITEM;
 class SELECTION;
 
-namespace PCB { struct IFACE; }
+namespace PCB
+{
+struct IFACE;
+}
 
 enum class FPVIEWER_CONSTANTS
 {
-    NEW_PART      = 0,
-    NEXT_PART     = 1,
+    NEW_PART = 0,
+    NEXT_PART = 1,
     PREVIOUS_PART = 2,
-    RELOAD_PART   = 3
+    RELOAD_PART = 3
 };
 
 /**
@@ -59,10 +62,7 @@ public:
 
     virtual COLOR4D GetGridColor() override;
 
-    MAGNETIC_SETTINGS* GetMagneticItemsSettings() override
-    {
-        return &m_magneticItems;
-    }
+    MAGNETIC_SETTINGS* GetMagneticItemsSettings() override { return &m_magneticItems; }
 
     /**
      * Create or recreate the list of current loaded libraries.
@@ -111,11 +111,11 @@ protected:
     void doReCreateMenuBar() override;
 
 private:
-    const wxString      getCurNickname();
-    void                setCurNickname( const wxString& aNickname );
+    const wxString getCurNickname();
+    void           setCurNickname( const wxString& aNickname );
 
-    const wxString      getCurFootprintName();
-    void                setCurFootprintName( const wxString& aName );
+    const wxString getCurFootprintName();
+    void           setCurFootprintName( const wxString& aName );
 
     void OnSize( wxSizeEvent& event ) override;
 
@@ -162,21 +162,21 @@ private:
 
     DECLARE_EVENT_TABLE()
 
-    friend struct PCB::IFACE;       // constructor called from here only
+    friend struct PCB::IFACE; // constructor called from here only
 
 private:
-    wxSearchCtrl*       m_libFilter;
-    WX_LISTBOX*         m_libList;        // The list of library names.
-    int                 m_libListWidth;   // Last width of the window.
+    wxSearchCtrl* m_libFilter;
+    WX_LISTBOX*   m_libList;      // The list of library names.
+    int           m_libListWidth; // Last width of the window.
 
-    wxSearchCtrl*       m_fpFilter;
-    WX_LISTBOX*         m_fpList;         // The list of footprint names.
-    int                 m_fpListWidth;    // Last width of the window.
+    wxSearchCtrl* m_fpFilter;
+    WX_LISTBOX*   m_fpList;      // The list of footprint names.
+    int           m_fpListWidth; // Last width of the window.
 
-    COMPONENT           m_comp;
+    COMPONENT m_comp;
 
-    bool                m_autoZoom;
-    double              m_lastZoom;
+    bool   m_autoZoom;
+    double m_lastZoom;
 };
 
-#endif  // FOOTPRINT_VIEWER_FRAME_H
+#endif // FOOTPRINT_VIEWER_FRAME_H

@@ -84,10 +84,10 @@ public:
     bool ReadNode( WRLPROC& proc, WRL2NODE* aParent, WRL2NODE** aNode );
 
     virtual std::string GetName( void ) override;
-    virtual bool SetName( const std::string& aName ) override;
+    virtual bool        SetName( const std::string& aName ) override;
 
-    bool Read( WRLPROC& proc, WRL2BASE* aTopNode ) override;
-    bool SetParent( WRL2NODE* aParent, bool doUnlink = true ) override;
+    bool    Read( WRLPROC& proc, WRL2BASE* aTopNode ) override;
+    bool    SetParent( WRL2NODE* aParent, bool doUnlink = true ) override;
     SGNODE* TranslateToSG( SGNODE* aParent ) override;
 
     bool isDangling( void ) override;
@@ -111,13 +111,13 @@ private:
     bool readSwitch( WRLPROC& proc, WRL2NODE* aParent, WRL2NODE** aNode );
     bool readInline( WRLPROC& proc, WRL2NODE* aParent, WRL2NODE** aNode );
 
-    bool m_useInline;
-    bool m_applyUnitConversion;  // if true, multiply coords by 2.54 (legacy mode)
+    bool                           m_useInline;
+    bool                           m_applyUnitConversion; // if true, multiply coords by 2.54 (legacy mode)
     bool                           m_incompleteInline = false;
     S3D::MODEL_IMPORT_OPTIONS      m_options;
     MODEL_IMPORT_STATUS*           m_status = nullptr;
-    std::string m_dir;  // parent directory of the file
-    std::map< std::string, SGNODE* > m_inlineModels;
+    std::string                    m_dir; // parent directory of the file
+    std::map<std::string, SGNODE*> m_inlineModels;
 };
 
-#endif  // VRML2_BASE_H
+#endif // VRML2_BASE_H

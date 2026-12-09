@@ -28,7 +28,8 @@ class BOARD;
 class wxString;
 class XNODE;
 
-namespace PCAD2KICAD {
+namespace PCAD2KICAD
+{
 
 class PCAD_PAD_SHAPE : public PCAD_PCB_COMPONENT
 {
@@ -36,17 +37,16 @@ public:
     PCAD_PAD_SHAPE( PCAD_CALLBACKS* aCallbacks, BOARD* aBoard );
     ~PCAD_PAD_SHAPE();
 
-    virtual void Parse( XNODE* aNode, const wxString& aDefaultUnits,
-                        const wxString& aActualConversion );
+    virtual void Parse( XNODE* aNode, const wxString& aDefaultUnits, const wxString& aActualConversion );
 
     void AddToBoard( FOOTPRINT* aFootprint [[maybe_unused]] = nullptr ) override {}
 
 public:
-    wxString    m_Shape;
-    int         m_Width;
-    int         m_Height;
+    wxString m_Shape;
+    int      m_Width;
+    int      m_Height;
 };
 
 } // namespace PCAD2KICAD
 
-#endif    // PCAD_PAD_SHAPE_H
+#endif // PCAD_PAD_SHAPE_H

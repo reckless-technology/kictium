@@ -45,8 +45,7 @@ using namespace KICAD_DIFF;
 namespace
 {
 
-wxString writeProjectFile( BOARD& aBoard, const std::string& aFileName,
-                            const wxString& aContent )
+wxString writeProjectFile( BOARD& aBoard, const std::string& aFileName, const wxString& aContent )
 {
     wxFileName fn( aBoard.GetFileName() );
     fn.SetFullName( wxString::FromUTF8( aFileName ) );
@@ -107,12 +106,12 @@ struct LIB_TABLE_DIFF_MERGE_FIXTURE
 
     ~LIB_TABLE_DIFF_MERGE_FIXTURE() = default;
 
-    SETTINGS_MANAGER       m_settingsAnc;
-    SETTINGS_MANAGER       m_settingsOurs;
-    SETTINGS_MANAGER       m_settingsTheirs;
-    std::unique_ptr<BOARD> m_ancestor;
-    std::unique_ptr<BOARD> m_ours;
-    std::unique_ptr<BOARD> m_theirs;
+    SETTINGS_MANAGER         m_settingsAnc;
+    SETTINGS_MANAGER         m_settingsOurs;
+    SETTINGS_MANAGER         m_settingsTheirs;
+    std::unique_ptr<BOARD>   m_ancestor;
+    std::unique_ptr<BOARD>   m_ours;
+    std::unique_ptr<BOARD>   m_theirs;
     KI_TEST::SCOPED_TEMP_DIR m_ancDir;
     KI_TEST::SCOPED_TEMP_DIR m_oursDir;
     KI_TEST::SCOPED_TEMP_DIR m_theirsDir;
@@ -124,7 +123,7 @@ BOOST_FIXTURE_TEST_SUITE( LibTableDiffMerge, LIB_TABLE_DIFF_MERGE_FIXTURE )
 
 BOOST_AUTO_TEST_CASE( NoSiblingFilesEmitsNoDelta )
 {
-    PCB_DIFFER differ( m_ancestor.get(), m_ours.get(), wxS( "complex_hierarchy.kicad_pcb" ) );
+    PCB_DIFFER    differ( m_ancestor.get(), m_ours.get(), wxS( "complex_hierarchy.kicad_pcb" ) );
     DOCUMENT_DIFF result = differ.Diff();
 
     if( const ITEM_CHANGE* docChange = findDocLevelChange( result ) )
@@ -137,10 +136,9 @@ BOOST_AUTO_TEST_CASE( NoSiblingFilesEmitsNoDelta )
 
 BOOST_AUTO_TEST_CASE( OursAddsFpLibTableEmitsDelta )
 {
-    writeProjectFile( *m_ours, FILEEXT::FootprintLibraryTableFileName,
-                      wxS( "(fp_lib_table\n(version 7)\n)\n" ) );
+    writeProjectFile( *m_ours, FILEEXT::FootprintLibraryTableFileName, wxS( "(fp_lib_table\n(version 7)\n)\n" ) );
 
-    PCB_DIFFER differ( m_ancestor.get(), m_ours.get(), wxS( "complex_hierarchy.kicad_pcb" ) );
+    PCB_DIFFER    differ( m_ancestor.get(), m_ours.get(), wxS( "complex_hierarchy.kicad_pcb" ) );
     DOCUMENT_DIFF result = differ.Diff();
 
     const ITEM_CHANGE* docChange = findDocLevelChange( result );
@@ -155,10 +153,9 @@ BOOST_AUTO_TEST_CASE( OursAddsFpLibTableEmitsDelta )
 
 BOOST_AUTO_TEST_CASE( OursAddsSymLibTableEmitsDelta )
 {
-    writeProjectFile( *m_ours, FILEEXT::SymbolLibraryTableFileName,
-                      wxS( "(sym_lib_table\n(version 7)\n)\n" ) );
+    writeProjectFile( *m_ours, FILEEXT::SymbolLibraryTableFileName, wxS( "(sym_lib_table\n(version 7)\n)\n" ) );
 
-    PCB_DIFFER differ( m_ancestor.get(), m_ours.get(), wxS( "complex_hierarchy.kicad_pcb" ) );
+    PCB_DIFFER    differ( m_ancestor.get(), m_ours.get(), wxS( "complex_hierarchy.kicad_pcb" ) );
     DOCUMENT_DIFF result = differ.Diff();
 
     const ITEM_CHANGE* docChange = findDocLevelChange( result );
@@ -178,7 +175,7 @@ BOOST_AUTO_TEST_CASE( DivergentFpLibTableEmitsDelta )
     writeProjectFile( *m_ours, FILEEXT::FootprintLibraryTableFileName,
                       wxS( "(fp_lib_table\n(version 7)\n(lib (name new))\n)\n" ) );
 
-    PCB_DIFFER differ( m_ancestor.get(), m_ours.get(), wxS( "complex_hierarchy.kicad_pcb" ) );
+    PCB_DIFFER    differ( m_ancestor.get(), m_ours.get(), wxS( "complex_hierarchy.kicad_pcb" ) );
     DOCUMENT_DIFF result = differ.Diff();
 
     const ITEM_CHANGE* docChange = findDocLevelChange( result );
@@ -192,20 +189,18 @@ BOOST_AUTO_TEST_CASE( DivergentFpLibTableEmitsDelta )
 
 BOOST_AUTO_TEST_CASE( ApplierStagesOursFpLibTable )
 {
-    const wxString oursFp =
-            wxS( "(fp_lib_table\n(version 7)\n(lib (name FromOurs))\n)\n" );
+    const wxString oursFp = wxS( "(fp_lib_table\n(version 7)\n(lib (name FromOurs))\n)\n" );
     writeProjectFile( *m_ours, FILEEXT::FootprintLibraryTableFileName, oursFp );
 
-    PCB_DIFFER diffAO( m_ancestor.get(), m_ours.get(), wxS( "complex_hierarchy.kicad_pcb" ) );
-    PCB_DIFFER diffAT( m_ancestor.get(), m_theirs.get(), wxS( "complex_hierarchy.kicad_pcb" ) );
+    PCB_DIFFER    diffAO( m_ancestor.get(), m_ours.get(), wxS( "complex_hierarchy.kicad_pcb" ) );
+    PCB_DIFFER    diffAT( m_ancestor.get(), m_theirs.get(), wxS( "complex_hierarchy.kicad_pcb" ) );
     DOCUMENT_DIFF docAO = diffAO.Diff();
     DOCUMENT_DIFF docAT = diffAT.Diff();
 
     KICAD_MERGE_ENGINE engine;
     MERGE_PLAN         plan = engine.Plan( docAO, docAT );
 
-    PCB_MERGE_APPLIER      applier( m_ancestor.get(), m_ours.get(), m_theirs.get(),
-                                    std::move( plan ) );
+    PCB_MERGE_APPLIER      applier( m_ancestor.get(), m_ours.get(), m_theirs.get(), std::move( plan ) );
     std::unique_ptr<BOARD> merged = applier.Apply();
 
     BOOST_REQUIRE( merged );
@@ -217,20 +212,18 @@ BOOST_AUTO_TEST_CASE( ApplierStagesOursFpLibTable )
 
 BOOST_AUTO_TEST_CASE( ApplierStagesOursSymLibTable )
 {
-    const wxString oursSym =
-            wxS( "(sym_lib_table\n(version 7)\n(lib (name FromOurs))\n)\n" );
+    const wxString oursSym = wxS( "(sym_lib_table\n(version 7)\n(lib (name FromOurs))\n)\n" );
     writeProjectFile( *m_ours, FILEEXT::SymbolLibraryTableFileName, oursSym );
 
-    PCB_DIFFER diffAO( m_ancestor.get(), m_ours.get(), wxS( "complex_hierarchy.kicad_pcb" ) );
-    PCB_DIFFER diffAT( m_ancestor.get(), m_theirs.get(), wxS( "complex_hierarchy.kicad_pcb" ) );
+    PCB_DIFFER    diffAO( m_ancestor.get(), m_ours.get(), wxS( "complex_hierarchy.kicad_pcb" ) );
+    PCB_DIFFER    diffAT( m_ancestor.get(), m_theirs.get(), wxS( "complex_hierarchy.kicad_pcb" ) );
     DOCUMENT_DIFF docAO = diffAO.Diff();
     DOCUMENT_DIFF docAT = diffAT.Diff();
 
     KICAD_MERGE_ENGINE engine;
     MERGE_PLAN         plan = engine.Plan( docAO, docAT );
 
-    PCB_MERGE_APPLIER      applier( m_ancestor.get(), m_ours.get(), m_theirs.get(),
-                                    std::move( plan ) );
+    PCB_MERGE_APPLIER      applier( m_ancestor.get(), m_ours.get(), m_theirs.get(), std::move( plan ) );
     std::unique_ptr<BOARD> merged = applier.Apply();
 
     BOOST_REQUIRE( merged );

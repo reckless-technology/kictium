@@ -84,7 +84,7 @@ BOOST_AUTO_TEST_CASE( PerNetLengthFiresAlongsideChainLength )
 
     BOARD_DESIGN_SETTINGS& bds = board->GetDesignSettings();
 
-    auto drcEngine = std::make_shared<DRC_ENGINE>( board.get(), &bds );
+    auto       drcEngine = std::make_shared<DRC_ENGINE>( board.get(), &bds );
     wxFileName ruleFile( druPath.string() );
     drcEngine->InitEngine( ruleFile );
     bds.m_DRCEngine = drcEngine;

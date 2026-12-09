@@ -46,7 +46,7 @@ AUTO_RESOLUTION_PARSE_RESULT ParseAutoResolutionJson( const std::string& aJsonCo
     }
     catch( const nlohmann::json::exception& e )
     {
-        out.status       = AUTO_RESOLUTION_STATUS::INVALID_JSON;
+        out.status = AUTO_RESOLUTION_STATUS::INVALID_JSON;
         out.errorContext = wxString::FromUTF8( e.what() );
         return out;
     }
@@ -63,9 +63,9 @@ AUTO_RESOLUTION_PARSE_RESULT ParseAutoResolutionJson( const std::string& aJsonCo
 
         if( !val.is_string() )
         {
-            out.status       = AUTO_RESOLUTION_STATUS::BAD_VALUE;
+            out.status = AUTO_RESOLUTION_STATUS::BAD_VALUE;
             out.errorContext = keyStr;
-            out.resolutions.clear();   // contract: populated only on OK
+            out.resolutions.clear(); // contract: populated only on OK
             return out;
         }
 
@@ -77,7 +77,7 @@ AUTO_RESOLUTION_PARSE_RESULT ParseAutoResolutionJson( const std::string& aJsonCo
         }
         catch( const std::invalid_argument& )
         {
-            out.status       = AUTO_RESOLUTION_STATUS::UNKNOWN_KIND;
+            out.status = AUTO_RESOLUTION_STATUS::UNKNOWN_KIND;
             out.errorContext = keyStr;
             out.resolutions.clear();
             return out;
@@ -86,10 +86,9 @@ AUTO_RESOLUTION_PARSE_RESULT ParseAutoResolutionJson( const std::string& aJsonCo
         // Engine-internal kinds (KEEP / DELETE / MERGE_PROPS) make no sense
         // as a scripted resolution — only the TAKE_* family represents a
         // user-equivalent choice of side.
-        if( kind != ITEM_RES::TAKE_OURS && kind != ITEM_RES::TAKE_THEIRS
-            && kind != ITEM_RES::TAKE_ANCESTOR )
+        if( kind != ITEM_RES::TAKE_OURS && kind != ITEM_RES::TAKE_THEIRS && kind != ITEM_RES::TAKE_ANCESTOR )
         {
-            out.status       = AUTO_RESOLUTION_STATUS::ENGINE_INTERNAL_KIND;
+            out.status = AUTO_RESOLUTION_STATUS::ENGINE_INTERNAL_KIND;
             out.errorContext = keyStr;
             out.resolutions.clear();
             return out;
@@ -104,9 +103,8 @@ AUTO_RESOLUTION_PARSE_RESULT ParseAutoResolutionJson( const std::string& aJsonCo
 
 
 APPLY_AUTO_RESOLUTIONS_RESULT
-ApplyAutoResolutions( MERGE_PLAN&                          aPlan,
-                      const std::vector<std::size_t>&      aConflictActionIndices,
-                      const std::map<wxString, ITEM_RES>&  aResolutions )
+ApplyAutoResolutions( MERGE_PLAN& aPlan, const std::vector<std::size_t>& aConflictActionIndices,
+                      const std::map<wxString, ITEM_RES>& aResolutions )
 {
     APPLY_AUTO_RESOLUTIONS_RESULT out;
 
@@ -144,7 +142,7 @@ ApplyAutoResolutions( MERGE_PLAN&                          aPlan,
             if( action.kind == ITEM_RES::MERGE_PROPS && !unresolved.contains( action.id ) )
                 continue;
 
-            out.status         = APPLY_AUTO_RESOLUTIONS_STATUS::PARTIAL;
+            out.status = APPLY_AUTO_RESOLUTIONS_STATUS::PARTIAL;
             out.firstMissingId = action.id;
             return out;
         }
@@ -156,7 +154,7 @@ ApplyAutoResolutions( MERGE_PLAN&                          aPlan,
         aPlan.actions[actionIdx].kind = kind;
 
     aPlan.unresolved.clear();
-    out.status       = APPLY_AUTO_RESOLUTIONS_STATUS::COMPLETE;
+    out.status = APPLY_AUTO_RESOLUTIONS_STATUS::COMPLETE;
     out.appliedCount = staged.size();
     return out;
 }
@@ -190,9 +188,8 @@ std::vector<CONFLICT_LIST_ENTRY> BuildConflictList( const MERGE_PLAN& aPlan )
 }
 
 
-std::vector<KIID_PATH>
-CollectUnresolvedConflicts( const MERGE_PLAN&                aPlan,
-                            const std::vector<std::size_t>&  aConflictActionIndices )
+std::vector<KIID_PATH> CollectUnresolvedConflicts( const MERGE_PLAN&               aPlan,
+                                                   const std::vector<std::size_t>& aConflictActionIndices )
 {
     std::vector<KIID_PATH> out;
 
@@ -317,7 +314,7 @@ std::set<wxString> EditedNames( const ITEM_CHANGE& aChange )
 
 
 std::function<std::set<wxString>( const KIID_PATH& )> EditedNamesIn( const DOCUMENT_DIFF& aOurs,
-                                                                    const DOCUMENT_DIFF& aTheirs )
+                                                                     const DOCUMENT_DIFF& aTheirs )
 {
     return [ours = IndexChangesByKiid( aOurs ), theirs = IndexChangesByKiid( aTheirs )]( const KIID_PATH& aId )
     {
@@ -334,15 +331,12 @@ std::function<std::set<wxString>( const KIID_PATH& )> EditedNamesIn( const DOCUM
 }
 
 
-std::optional<BOX2I>
-ResolveConflictBBox( const KIID_PATH&                  aId,
-                     const std::map<KIID_PATH, BOX2I>& aPrimary,
-                     const std::map<KIID_PATH, BOX2I>& aOurs,
-                     const std::map<KIID_PATH, BOX2I>& aTheirs,
-                     const std::map<KIID_PATH, BOX2I>& aAncestor )
+std::optional<BOX2I> ResolveConflictBBox( const KIID_PATH& aId, const std::map<KIID_PATH, BOX2I>& aPrimary,
+                                          const std::map<KIID_PATH, BOX2I>& aOurs,
+                                          const std::map<KIID_PATH, BOX2I>& aTheirs,
+                                          const std::map<KIID_PATH, BOX2I>& aAncestor )
 {
-    auto find = []( const std::map<KIID_PATH, BOX2I>& aMap,
-                    const KIID_PATH&                  aLookup ) -> std::optional<BOX2I>
+    auto find = []( const std::map<KIID_PATH, BOX2I>& aMap, const KIID_PATH& aLookup ) -> std::optional<BOX2I>
     {
         auto it = aMap.find( aLookup );
 
@@ -359,10 +353,14 @@ ResolveConflictBBox( const KIID_PATH&                  aId,
         return it->second;
     };
 
-    if( auto b = find( aPrimary,  aId ); b.has_value() ) return b;
-    if( auto b = find( aOurs,     aId ); b.has_value() ) return b;
-    if( auto b = find( aTheirs,   aId ); b.has_value() ) return b;
-    if( auto b = find( aAncestor, aId ); b.has_value() ) return b;
+    if( auto b = find( aPrimary, aId ); b.has_value() )
+        return b;
+    if( auto b = find( aOurs, aId ); b.has_value() )
+        return b;
+    if( auto b = find( aTheirs, aId ); b.has_value() )
+        return b;
+    if( auto b = find( aAncestor, aId ); b.has_value() )
+        return b;
 
     return std::nullopt;
 }
@@ -418,12 +416,12 @@ wxString BuildConflictDetailText( const ITEM_RESOLUTION& aResolution, const ITEM
 
     switch( aResolution.kind )
     {
-    case ITEM_RES::TAKE_OURS:     text << _( "Take ours" );     break;
-    case ITEM_RES::TAKE_THEIRS:   text << _( "Take theirs" );   break;
+    case ITEM_RES::TAKE_OURS: text << _( "Take ours" ); break;
+    case ITEM_RES::TAKE_THEIRS: text << _( "Take theirs" ); break;
     case ITEM_RES::TAKE_ANCESTOR: text << _( "Take ancestor" ); break;
-    case ITEM_RES::MERGE_PROPS:   text << _( "Property-level merge" ); break;
+    case ITEM_RES::MERGE_PROPS: text << _( "Property-level merge" ); break;
     case ITEM_RES::DELETE_ITEM: text << _( "Delete" ); break;
-    case ITEM_RES::KEEP:          text << _( "Keep (default)" ); break;
+    case ITEM_RES::KEEP: text << _( "Keep (default)" ); break;
     }
 
     text << wxS( "\n\n" );

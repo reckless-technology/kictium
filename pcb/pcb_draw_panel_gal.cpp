@@ -76,11 +76,10 @@ const int GAL_LAYER_ORDER[] = {
 
     LAYER_PAD_NETNAMES, LAYER_VIA_NETNAMES,
 
-    Dwgs_User, ZONE_LAYER_FOR( Dwgs_User ),
-    POINT_LAYER_FOR( Dwgs_User ), Cmts_User, ZONE_LAYER_FOR( Cmts_User ), POINT_LAYER_FOR( Cmts_User ), Eco1_User,
-    ZONE_LAYER_FOR( Eco1_User ), POINT_LAYER_FOR( Eco1_User ), Eco2_User, ZONE_LAYER_FOR( Eco2_User ),
-    POINT_LAYER_FOR( Eco2_User ), Edge_Cuts, ZONE_LAYER_FOR( Edge_Cuts ), POINT_LAYER_FOR( Edge_Cuts ), Margin,
-    ZONE_LAYER_FOR( Margin ), POINT_LAYER_FOR( Margin ),
+    Dwgs_User, ZONE_LAYER_FOR( Dwgs_User ), POINT_LAYER_FOR( Dwgs_User ), Cmts_User, ZONE_LAYER_FOR( Cmts_User ),
+    POINT_LAYER_FOR( Cmts_User ), Eco1_User, ZONE_LAYER_FOR( Eco1_User ), POINT_LAYER_FOR( Eco1_User ), Eco2_User,
+    ZONE_LAYER_FOR( Eco2_User ), POINT_LAYER_FOR( Eco2_User ), Edge_Cuts, ZONE_LAYER_FOR( Edge_Cuts ),
+    POINT_LAYER_FOR( Edge_Cuts ), Margin, ZONE_LAYER_FOR( Margin ), POINT_LAYER_FOR( Margin ),
 
     User_1, ZONE_LAYER_FOR( User_1 ), POINT_LAYER_FOR( User_1 ), User_2, ZONE_LAYER_FOR( User_2 ),
     POINT_LAYER_FOR( User_2 ), User_3, ZONE_LAYER_FOR( User_3 ), POINT_LAYER_FOR( User_3 ), User_4,
@@ -120,9 +119,8 @@ const int GAL_LAYER_ORDER[] = {
     LAYER_SUBGRIDS,
 
     LAYER_RATSNEST, LAYER_ANCHOR, LAYER_POINTS, LAYER_VIA_STITCHING, LAYER_LOCKED_ITEM_SHADOW, LAYER_CONSTRAINT_SHADOW,
-    LAYER_VIA_HOLES, LAYER_VIA_HOLEWALLS,
-    LAYER_PAD_PLATEDHOLES, LAYER_PAD_HOLEWALLS, LAYER_NON_PLATEDHOLES, LAYER_VIA_THROUGH, LAYER_VIA_BLIND,
-    LAYER_VIA_BURIED, LAYER_VIA_MICROVIA,
+    LAYER_VIA_HOLES, LAYER_VIA_HOLEWALLS, LAYER_PAD_PLATEDHOLES, LAYER_PAD_HOLEWALLS, LAYER_NON_PLATEDHOLES,
+    LAYER_VIA_THROUGH, LAYER_VIA_BLIND, LAYER_VIA_BURIED, LAYER_VIA_MICROVIA,
 
     LAYER_PAD_FR_NETNAMES, NETNAMES_LAYER_INDEX( F_Cu ), PAD_COPPER_LAYER_FOR( F_Cu ), VIA_COPPER_LAYER_FOR( F_Cu ),
     CLEARANCE_LAYER_FOR( F_Cu ),
@@ -236,9 +234,8 @@ const int GAL_LAYER_ORDER[] = {
 };
 
 
-PCB_DRAW_PANEL_GAL::PCB_DRAW_PANEL_GAL( wxWindow* aParentWindow, wxWindowID aWindowId,
-                                        const wxPoint& aPosition, const wxSize& aSize,
-                                        KIGFX::GAL_DISPLAY_OPTIONS& aOptions, GAL_TYPE aGalType ) :
+PCB_DRAW_PANEL_GAL::PCB_DRAW_PANEL_GAL( wxWindow* aParentWindow, wxWindowID aWindowId, const wxPoint& aPosition,
+                                        const wxSize& aSize, KIGFX::GAL_DISPLAY_OPTIONS& aOptions, GAL_TYPE aGalType ) :
         EDA_DRAW_PANEL_GAL( aParentWindow, aWindowId, aPosition, aSize, aOptions, aGalType )
 {
     m_view = new KIGFX::PCB_VIEW();
@@ -497,27 +494,39 @@ void PCB_DRAW_PANEL_GAL::applyHighContrastLayer( PCB_LAYER_ID aLayer, bool aOnly
         // Bring some other layers to the front in case of copper layers and make them colored
         // fixme do not like the idea of storing the list of layers here,
         // should be done in some other way I guess..
-        int layers[] = {
-                LAYER_CONFLICTS_SHADOW,
-                GetNetnameLayer( aLayer ),
-                LAYER_PAD_FR_NETNAMES, LAYER_PAD_BK_NETNAMES, LAYER_PAD_NETNAMES,
-                LAYER_VIA_NETNAMES,
-                PAD_COPPER_LAYER_FOR( aLayer ),
-                VIA_COPPER_LAYER_FOR( aLayer ),
-                ZONE_LAYER_FOR( aLayer ),
-                BITMAP_LAYER_FOR( aLayer ),
-                POINT_LAYER_FOR( aLayer ),
-                LAYER_PAD_PLATEDHOLES, LAYER_PAD_HOLEWALLS, LAYER_NON_PLATEDHOLES,
-                LAYER_VIA_THROUGH, LAYER_VIA_BLIND, LAYER_VIA_BURIED, LAYER_VIA_MICROVIA, LAYER_VIA_HOLES,
-                LAYER_VIA_HOLEWALLS,
-                LAYER_DRC_ERROR, LAYER_DRC_WARNING, LAYER_DRC_EXCLUSION, LAYER_MARKER_SHADOWS,
-                LAYER_SELECT_OVERLAY, LAYER_GP_OVERLAY,
-                LAYER_ROUTER_PREVIEW_SHADOW, LAYER_ROUTER_PREVIEW_COLLISION,
-                LAYER_RATSNEST, LAYER_CURSOR,
-                LAYER_ANCHOR,
-                LAYER_LOCKED_ITEM_SHADOW,
-                LAYER_CONSTRAINT_SHADOW
-        };
+        int layers[] = { LAYER_CONFLICTS_SHADOW,
+                         GetNetnameLayer( aLayer ),
+                         LAYER_PAD_FR_NETNAMES,
+                         LAYER_PAD_BK_NETNAMES,
+                         LAYER_PAD_NETNAMES,
+                         LAYER_VIA_NETNAMES,
+                         PAD_COPPER_LAYER_FOR( aLayer ),
+                         VIA_COPPER_LAYER_FOR( aLayer ),
+                         ZONE_LAYER_FOR( aLayer ),
+                         BITMAP_LAYER_FOR( aLayer ),
+                         POINT_LAYER_FOR( aLayer ),
+                         LAYER_PAD_PLATEDHOLES,
+                         LAYER_PAD_HOLEWALLS,
+                         LAYER_NON_PLATEDHOLES,
+                         LAYER_VIA_THROUGH,
+                         LAYER_VIA_BLIND,
+                         LAYER_VIA_BURIED,
+                         LAYER_VIA_MICROVIA,
+                         LAYER_VIA_HOLES,
+                         LAYER_VIA_HOLEWALLS,
+                         LAYER_DRC_ERROR,
+                         LAYER_DRC_WARNING,
+                         LAYER_DRC_EXCLUSION,
+                         LAYER_MARKER_SHADOWS,
+                         LAYER_SELECT_OVERLAY,
+                         LAYER_GP_OVERLAY,
+                         LAYER_ROUTER_PREVIEW_SHADOW,
+                         LAYER_ROUTER_PREVIEW_COLLISION,
+                         LAYER_RATSNEST,
+                         LAYER_CURSOR,
+                         LAYER_ANCHOR,
+                         LAYER_LOCKED_ITEM_SHADOW,
+                         LAYER_CONSTRAINT_SHADOW };
 
         for( int i : layers )
             rSettings->SetLayerIsHighContrast( i );
@@ -684,16 +693,30 @@ void PCB_DRAW_PANEL_GAL::SetTopLayer( PCB_LAYER_ID aLayer )
         m_view->SetTopLayer( aLayer );
 
     // Layers that should always have on-top attribute enabled
-    const std::vector<int> layers = {
-        LAYER_VIA_THROUGH,           LAYER_VIA_BLIND,                LAYER_VIA_BURIED,
-        LAYER_VIA_MICROVIA,          LAYER_VIA_HOLES,                LAYER_VIA_HOLEWALLS,
-        LAYER_PAD_PLATEDHOLES,       LAYER_PAD_HOLEWALLS,            LAYER_NON_PLATEDHOLES,
-        LAYER_PAD_NETNAMES,          LAYER_VIA_NETNAMES,             LAYER_SELECT_OVERLAY,
-        LAYER_GP_OVERLAY,            LAYER_ROUTER_PREVIEW_SHADOW,    LAYER_ROUTER_PREVIEW_COLLISION,
-        LAYER_RATSNEST,              LAYER_ANCHOR,                   LAYER_DRC_HIGHLIGHTED,
-        LAYER_DRC_ERROR,             LAYER_DRC_WARNING,              LAYER_DRC_EXCLUSION,
-        LAYER_MARKER_SHADOWS,        LAYER_CONFLICTS_SHADOW,         LAYER_CONSTRAINT_SHADOW
-    };
+    const std::vector<int> layers = { LAYER_VIA_THROUGH,
+                                      LAYER_VIA_BLIND,
+                                      LAYER_VIA_BURIED,
+                                      LAYER_VIA_MICROVIA,
+                                      LAYER_VIA_HOLES,
+                                      LAYER_VIA_HOLEWALLS,
+                                      LAYER_PAD_PLATEDHOLES,
+                                      LAYER_PAD_HOLEWALLS,
+                                      LAYER_NON_PLATEDHOLES,
+                                      LAYER_PAD_NETNAMES,
+                                      LAYER_VIA_NETNAMES,
+                                      LAYER_SELECT_OVERLAY,
+                                      LAYER_GP_OVERLAY,
+                                      LAYER_ROUTER_PREVIEW_SHADOW,
+                                      LAYER_ROUTER_PREVIEW_COLLISION,
+                                      LAYER_RATSNEST,
+                                      LAYER_ANCHOR,
+                                      LAYER_DRC_HIGHLIGHTED,
+                                      LAYER_DRC_ERROR,
+                                      LAYER_DRC_WARNING,
+                                      LAYER_DRC_EXCLUSION,
+                                      LAYER_MARKER_SHADOWS,
+                                      LAYER_CONFLICTS_SHADOW,
+                                      LAYER_CONSTRAINT_SHADOW };
 
     for( auto layer : layers )
         m_view->SetTopLayer( layer );
@@ -703,13 +726,11 @@ void PCB_DRAW_PANEL_GAL::SetTopLayer( PCB_LAYER_ID aLayer )
 
     // Extra layers that are brought to the top if a F.* or B.* is selected
     const std::vector<int> frontLayers = {
-        F_Cu, F_Adhes, F_Paste, F_SilkS, F_Mask, F_Fab, F_CrtYd,
-        LAYER_PAD_FR_NETNAMES, NETNAMES_LAYER_INDEX( F_Cu )
+        F_Cu, F_Adhes, F_Paste, F_SilkS, F_Mask, F_Fab, F_CrtYd, LAYER_PAD_FR_NETNAMES, NETNAMES_LAYER_INDEX( F_Cu )
     };
 
     const std::vector<int> backLayers = {
-        B_Cu, B_Adhes, B_Paste, B_SilkS, B_Mask, B_Fab, B_CrtYd,
-        LAYER_PAD_BK_NETNAMES, NETNAMES_LAYER_INDEX( B_Cu )
+        B_Cu, B_Adhes, B_Paste, B_SilkS, B_Mask, B_Fab, B_CrtYd, LAYER_PAD_BK_NETNAMES, NETNAMES_LAYER_INDEX( B_Cu )
     };
 
     const std::vector<int>* extraLayers = nullptr;
@@ -744,17 +765,13 @@ void PCB_DRAW_PANEL_GAL::SetTopLayer( PCB_LAYER_ID aLayer )
         if( !IsCopperLayer( aLayer ) && !isFollowingStack )
         {
             m_view->SetLayerOrder( aLayer, m_view->GetLayerOrder( LAYER_MARKER_SHADOWS ) + 1 );
-            m_view->SetLayerOrder( ZONE_LAYER_FOR( aLayer ),
-                                   m_view->GetLayerOrder( LAYER_MARKER_SHADOWS ) + 2 );
-            m_view->SetLayerOrder( POINT_LAYER_FOR( aLayer ),
-                                   m_view->GetLayerOrder( LAYER_MARKER_SHADOWS ) + 3 );
+            m_view->SetLayerOrder( ZONE_LAYER_FOR( aLayer ), m_view->GetLayerOrder( LAYER_MARKER_SHADOWS ) + 2 );
+            m_view->SetLayerOrder( POINT_LAYER_FOR( aLayer ), m_view->GetLayerOrder( LAYER_MARKER_SHADOWS ) + 3 );
 
             // Fix up pad and via netnames to be below.  This is hacky, we need a rethink
             // of layer ordering...
-            m_view->SetLayerOrder( LAYER_PAD_NETNAMES,
-                                   m_view->GetLayerOrder( LAYER_MARKER_SHADOWS ) + 4 );
-            m_view->SetLayerOrder( LAYER_VIA_NETNAMES,
-                                   m_view->GetLayerOrder( LAYER_MARKER_SHADOWS ) + 5 );
+            m_view->SetLayerOrder( LAYER_PAD_NETNAMES, m_view->GetLayerOrder( LAYER_MARKER_SHADOWS ) + 4 );
+            m_view->SetLayerOrder( LAYER_VIA_NETNAMES, m_view->GetLayerOrder( LAYER_MARKER_SHADOWS ) + 5 );
         }
     }
 
@@ -796,7 +813,7 @@ void PCB_DRAW_PANEL_GAL::SyncLayersVisibility( const BOARD* aBoard )
         PCB_VIEWERS_SETTINGS_BASE* settings = frame->GetViewerSettingsBase();
 
         const bool isStackOrderWanted = settings && IsStackDrawOrderOn( settings->m_StackDrawOrderMode );
-        const int wantedCount = isStackOrderWanted ? frame->GetBoard()->GetCopperLayerCount() : 0;
+        const int  wantedCount = isStackOrderWanted ? frame->GetBoard()->GetCopperLayerCount() : 0;
 
         if( wantedCount != m_stackDrawOrderCopperCount )
             SetTopLayer( activeLayer );
@@ -871,8 +888,7 @@ void PCB_DRAW_PANEL_GAL::SyncLayersVisibility( KIGFX::VIEW& aView, const BOARD* 
 }
 
 
-void PCB_DRAW_PANEL_GAL::GetMsgPanelInfo( EDA_DRAW_FRAME* aFrame [[maybe_unused]],
-                                          std::vector<MSG_PANEL_ITEM>& aList )
+void PCB_DRAW_PANEL_GAL::GetMsgPanelInfo( EDA_DRAW_FRAME* aFrame [[maybe_unused]], std::vector<MSG_PANEL_ITEM>& aList )
 {
     BOARD*        board = static_cast<PCB_BASE_FRAME*>( GetParentEDAFrame() )->GetBoard();
     int           padCount = 0;
@@ -924,11 +940,12 @@ void PCB_DRAW_PANEL_GAL::OnShow()
     {
         SetTopLayer( frame->GetActiveLayer() );
 
-        KIGFX::PCB_PAINTER* painter = static_cast<KIGFX::PCB_PAINTER*>( m_view->GetPainter() );
+        KIGFX::PCB_PAINTER*         painter = static_cast<KIGFX::PCB_PAINTER*>( m_view->GetPainter() );
         KIGFX::PCB_RENDER_SETTINGS* settings = painter->GetSettings();
 
         settings->LoadDisplayOptions( frame->GetDisplayOptions() );
-        settings->m_ForceShowFieldsWhenFPSelected = frame->GetPcbNewSettings()->m_Display.m_ForceShowFieldsWhenFPSelected;
+        settings->m_ForceShowFieldsWhenFPSelected =
+                frame->GetPcbNewSettings()->m_Display.m_ForceShowFieldsWhenFPSelected;
     }
 }
 
@@ -954,8 +971,7 @@ void ApplyPcbGalLayerOrder( KIGFX::VIEW* aView )
     {
         const PCB_LAYER_ID boardLayer = static_cast<PCB_LAYER_ID>( i );
 
-        aView->SetLayerOrder( DRILL_SYMBOL_LAYER_FOR( boardLayer ),
-                              aView->GetLayerOrder( boardLayer ), false );
+        aView->SetLayerOrder( DRILL_SYMBOL_LAYER_FOR( boardLayer ), aView->GetLayerOrder( boardLayer ), false );
     }
 
     aView->SortOrderedLayers();
@@ -1069,8 +1085,8 @@ void PCB_DRAW_PANEL_GAL::setDefaultLayerDeps()
 
     // Anything not cached is composited above the whole retained scene, which would put reference
     // images over the zones
-    const KIGFX::RENDER_TARGET bitmapTarget = ( m_gal && m_gal->HasRetainedScene() ) ? KIGFX::TARGET_CACHED
-                                                                                      : KIGFX::TARGET_NONCACHED;
+    const KIGFX::RENDER_TARGET bitmapTarget =
+            ( m_gal && m_gal->HasRetainedScene() ) ? KIGFX::TARGET_CACHED : KIGFX::TARGET_NONCACHED;
 
     for( int i = 0; i < KIGFX::VIEW::VIEW_MAX_LAYERS; i++ )
         m_view->SetLayerTarget( i, target );
@@ -1100,9 +1116,9 @@ void PCB_DRAW_PANEL_GAL::setDefaultLayerDeps()
     m_view->SetLayerDisplayOnly( LAYER_BOARD_OUTLINE_AREA );
 
     m_view->SetLayerTarget( LAYER_SELECT_OVERLAY, KIGFX::TARGET_OVERLAY );
-    m_view->SetLayerDisplayOnly( LAYER_SELECT_OVERLAY ) ;
+    m_view->SetLayerDisplayOnly( LAYER_SELECT_OVERLAY );
     m_view->SetLayerTarget( LAYER_GP_OVERLAY, KIGFX::TARGET_OVERLAY );
-    m_view->SetLayerDisplayOnly( LAYER_GP_OVERLAY ) ;
+    m_view->SetLayerDisplayOnly( LAYER_GP_OVERLAY );
     // Non-cached so the clearance halo lands behind copper on every backend
     m_view->SetLayerTarget( LAYER_ROUTER_PREVIEW_SHADOW, KIGFX::TARGET_NONCACHED );
     m_view->SetLayerDisplayOnly( LAYER_ROUTER_PREVIEW_SHADOW );
@@ -1131,10 +1147,10 @@ void PCB_DRAW_PANEL_GAL::setDefaultLayerDeps()
     m_view->SetLayerDisplayOnly( LAYER_MARKER_SHADOWS );
 
     // A retained scene keeps the sheet with the board rather than redrawing it on every pan
-    m_view->SetLayerTarget( LAYER_DRAWINGSHEET, ( m_gal && m_gal->HasRetainedScene() ) ? KIGFX::TARGET_CACHED
-                                                                                        : KIGFX::TARGET_NONCACHED );
-    m_view->SetLayerDisplayOnly( LAYER_DRAWINGSHEET ) ; // drawing sheet can't be selected
-    m_view->SetLayerDisplayOnly( LAYER_GRID );          // grid can't be selected
+    m_view->SetLayerTarget( LAYER_DRAWINGSHEET,
+                            ( m_gal && m_gal->HasRetainedScene() ) ? KIGFX::TARGET_CACHED : KIGFX::TARGET_NONCACHED );
+    m_view->SetLayerDisplayOnly( LAYER_DRAWINGSHEET ); // drawing sheet can't be selected
+    m_view->SetLayerDisplayOnly( LAYER_GRID );         // grid can't be selected
 
     for( int i = LAYER_UI_START; i < LAYER_UI_END; ++i )
     {
@@ -1155,10 +1171,10 @@ void PCB_DRAW_PANEL_GAL::updateCanvasFadedLayers()
     {
         for( int layer = 0; layer < PCB_LAYER_ID_COUNT; ++layer )
         {
-            for( int viewLayer : { layer, static_cast<int>( ZONE_LAYER_FOR( layer ) ),
-                                   static_cast<int>( PAD_COPPER_LAYER_FOR( layer ) ),
-                                   static_cast<int>( VIA_COPPER_LAYER_FOR( layer ) ),
-                                   static_cast<int>( CLEARANCE_LAYER_FOR( layer ) ) } )
+            for( int viewLayer :
+                 { layer, static_cast<int>( ZONE_LAYER_FOR( layer ) ),
+                   static_cast<int>( PAD_COPPER_LAYER_FOR( layer ) ), static_cast<int>( VIA_COPPER_LAYER_FOR( layer ) ),
+                   static_cast<int>( CLEARANCE_LAYER_FOR( layer ) ) } )
             {
                 if( m_view->IsCached( viewLayer ) )
                     layers.set( viewLayer );

@@ -56,7 +56,8 @@ std::unique_ptr<FOOTPRINT> loadFixture( const std::string& aName )
     wxString           name;
 
     return std::unique_ptr<FOOTPRINT>( io.ImportFootprint(
-            wxString::FromUTF8( KI_TEST::GetPcbnewTestDataDir() + "ipc_land_patterns/" + aName + ".kicad_mod" ), name ) );
+            wxString::FromUTF8( KI_TEST::GetPcbnewTestDataDir() + "ipc_land_patterns/" + aName + ".kicad_mod" ),
+            name ) );
 }
 
 
@@ -82,7 +83,7 @@ struct PAD_DIFFERENCE
 /// Compare the numbered pads of two footprints by number: the largest difference in position and in size
 PAD_DIFFERENCE comparePads( const FOOTPRINT& aLibrary, const FOOTPRINT& aMade )
 {
-    PAD_DIFFERENCE difference;
+    PAD_DIFFERENCE                 difference;
     std::map<wxString, const PAD*> made;
 
     for( const PAD* pad : aMade.Pads() )
@@ -108,8 +109,9 @@ PAD_DIFFERENCE comparePads( const FOOTPRINT& aLibrary, const FOOTPRINT& aMade )
         const VECTOR2I size = pad->GetSize( PADSTACK::ALL_LAYERS );
         const VECTOR2I librarySize = library->GetSize( PADSTACK::ALL_LAYERS );
 
-        difference.m_position = std::max( { difference.m_position, std::abs( mm( pad->GetPosition().x - library->GetPosition().x ) ),
-                                            std::abs( mm( pad->GetPosition().y - library->GetPosition().y ) ) } );
+        difference.m_position =
+                std::max( { difference.m_position, std::abs( mm( pad->GetPosition().x - library->GetPosition().x ) ),
+                            std::abs( mm( pad->GetPosition().y - library->GetPosition().y ) ) } );
         difference.m_size = std::max( { difference.m_size, std::abs( mm( size.x - librarySize.x ) ),
                                         std::abs( mm( size.y - librarySize.y ) ) } );
         ++difference.m_compared;
@@ -214,7 +216,7 @@ double distanceToPad( const LAND_LINE& aLine, const LAND_PAD& aPad )
     return std::hypot( dx, dy );
 }
 
-}  // anonymous namespace
+} // anonymous namespace
 
 
 BOOST_AUTO_TEST_SUITE( IpcLandPattern )
@@ -273,10 +275,9 @@ BOOST_AUTO_TEST_CASE( TheFilletModelGivesTheWorkedNumbersOfAChip )
     //   S    = L - 2 T: 0.7 to 1.4, its root-sum-square tolerance sqrt( 0.2^2 + 2 * 0.25^2 ) = 0.4062, so Smax = 1.2531
     //   Gmin = 1.2531 - sqrt( 0.4062^2 + 0.1^2 + 0.05^2 ) = 0.8318, rounded to 0.85
     //   Xmax = 0.7 + sqrt( 0.25^2 + 0.1^2 + 0.05^2 ) = 0.9739, rounded to 0.95
-    const LAND_EXTENT extent = CalculateLandExtent( LEAD_STYLE::CHIP, DENSITY_LEVEL::NOMINAL, PROCESS_TOLERANCES(),
-                                                    TOLERANCED_VALUE::Range( 1.5, 1.7 ),
-                                                    TOLERANCED_VALUE::Range( 0.15, 0.4 ),
-                                                    TOLERANCED_VALUE::Range( 0.7, 0.95 ) );
+    const LAND_EXTENT extent = CalculateLandExtent(
+            LEAD_STYLE::CHIP, DENSITY_LEVEL::NOMINAL, PROCESS_TOLERANCES(), TOLERANCED_VALUE::Range( 1.5, 1.7 ),
+            TOLERANCED_VALUE::Range( 0.15, 0.4 ), TOLERANCED_VALUE::Range( 0.7, 0.95 ) );
 
     BOOST_CHECK_CLOSE( extent.m_zMax, 2.45, 1e-6 );
     BOOST_CHECK_CLOSE( extent.m_gMin, 0.85, 1e-6 );
@@ -301,8 +302,8 @@ BOOST_AUTO_TEST_CASE( LooserProcessTolerancesMakeABiggerLand )
 
     const LAND_EXTENT small = CalculateLandExtent( LEAD_STYLE::GULL_WING_LARGE_PITCH, DENSITY_LEVEL::NOMINAL, tight,
                                                    span, length, width );
-    const LAND_EXTENT big = CalculateLandExtent( LEAD_STYLE::GULL_WING_LARGE_PITCH, DENSITY_LEVEL::NOMINAL, loose,
-                                                 span, length, width );
+    const LAND_EXTENT big = CalculateLandExtent( LEAD_STYLE::GULL_WING_LARGE_PITCH, DENSITY_LEVEL::NOMINAL, loose, span,
+                                                 length, width );
 
     BOOST_CHECK_LT( small.Length(), big.Length() );
     BOOST_CHECK_LT( small.m_xMax, big.m_xMax );
@@ -318,15 +319,14 @@ BOOST_AUTO_TEST_CASE( ChipLandPatternsAreTheLibrarysFromTheResistorAndCapacitorS
         std::string m_fixture;
     };
 
-    const std::vector<CASE> cases = {
-        { 'R', "0201", "R_0201_0603Metric" }, { 'R', "0402", "R_0402_1005Metric" },
-        { 'R', "0603", "R_0603_1608Metric" }, { 'R', "0805", "R_0805_2012Metric" },
-        { 'R', "1206", "R_1206_3216Metric" }, { 'R', "1210", "R_1210_3225Metric" },
-        { 'R', "1812", "R_1812_4532Metric" }, { 'R', "2010", "R_2010_5025Metric" },
-        { 'R', "2512", "R_2512_6332Metric" }, { 'C', "0402", "C_0402_1005Metric" },
-        { 'C', "0603", "C_0603_1608Metric" }, { 'C', "0805", "C_0805_2012Metric" },
-        { 'C', "1206", "C_1206_3216Metric" }, { 'C', "1210", "C_1210_3225Metric" },
-        { 'C', "1812", "C_1812_4532Metric" } };
+    const std::vector<CASE> cases = { { 'R', "0201", "R_0201_0603Metric" }, { 'R', "0402", "R_0402_1005Metric" },
+                                      { 'R', "0603", "R_0603_1608Metric" }, { 'R', "0805", "R_0805_2012Metric" },
+                                      { 'R', "1206", "R_1206_3216Metric" }, { 'R', "1210", "R_1210_3225Metric" },
+                                      { 'R', "1812", "R_1812_4532Metric" }, { 'R', "2010", "R_2010_5025Metric" },
+                                      { 'R', "2512", "R_2512_6332Metric" }, { 'C', "0402", "C_0402_1005Metric" },
+                                      { 'C', "0603", "C_0603_1608Metric" }, { 'C', "0805", "C_0805_2012Metric" },
+                                      { 'C', "1206", "C_1206_3216Metric" }, { 'C', "1210", "C_1210_3225Metric" },
+                                      { 'C', "1812", "C_1812_4532Metric" } };
 
     for( const CASE& c : cases )
     {
@@ -352,7 +352,8 @@ BOOST_AUTO_TEST_CASE( ChipLandPatternsAreTheLibrarysFromTheResistorAndCapacitorS
             const BOX2I libraryCourtyard = courtyardOf( *library );
             const BOX2I madeCourtyard = courtyardOf( *made );
 
-            BOOST_CHECK_SMALL( mm( std::abs( libraryCourtyard.GetWidth() - madeCourtyard.GetWidth() ) ), PAD_TOLERANCE );
+            BOOST_CHECK_SMALL( mm( std::abs( libraryCourtyard.GetWidth() - madeCourtyard.GetWidth() ) ),
+                               PAD_TOLERANCE );
             BOOST_CHECK_SMALL( mm( std::abs( libraryCourtyard.GetHeight() - madeCourtyard.GetHeight() ) ),
                                PAD_TOLERANCE );
         }
@@ -486,8 +487,8 @@ BOOST_AUTO_TEST_CASE( TheDensityLevelsMatchTheReferenceModelByHand )
 
     LAND_PATTERN_OPTIONS options;
 
-    for( const EXPECTED& e : { EXPECTED{ DENSITY_LEVEL::LEAST, 1.65, 2.425, 0.55 },
-                               EXPECTED{ DENSITY_LEVEL::MOST, 2.25, 2.525, 0.65 } } )
+    for( const EXPECTED& e :
+         { EXPECTED{ DENSITY_LEVEL::LEAST, 1.65, 2.425, 0.55 }, EXPECTED{ DENSITY_LEVEL::MOST, 2.25, 2.525, 0.65 } } )
     {
         options.m_density = e.m_density;
 
@@ -559,8 +560,8 @@ BOOST_AUTO_TEST_CASE( TheCourtyardIsThePadsAndTheBodyPlusTheExcessOnTheGrid )
         LAND_PATTERN::Bounds( pattern.m_courtyard, minX, minY, maxX, maxY );
 
         BOOST_CHECK_EQUAL( pattern.m_courtyard.size(), 12u );
-        BOOST_CHECK_CLOSE( maxX, 3.7, 1e-6 );   // the outer pad edge, 3.45, and 0.25
-        BOOST_CHECK_CLOSE( maxY, 2.7, 1e-6 );   // the body, 2.45, and 0.25
+        BOOST_CHECK_CLOSE( maxX, 3.7, 1e-6 ); // the outer pad edge, 3.45, and 0.25
+        BOOST_CHECK_CLOSE( maxY, 2.7, 1e-6 ); // the body, 2.45, and 0.25
 
         // The notch of the cross is the extent of the pad rows: the lands' outermost pad edge, 1.905 + 0.3, and 0.25
         bool hasNotch = false;
@@ -757,7 +758,7 @@ BOOST_AUTO_TEST_CASE( TheFootprintHasPadsOnTheRightLayersAndTheOutlinesOnTheirs 
     BOOST_CHECK_EQUAL( paste, 9 );
 
     std::map<PCB_LAYER_ID, int> segments;
-    int                          circles = 0;
+    int                         circles = 0;
 
     for( const BOARD_ITEM* item : footprint->GraphicalItems() )
     {
@@ -808,7 +809,8 @@ BOOST_AUTO_TEST_CASE( AnExposedPadForcesTheHeelBackFromItsClearance )
 
 BOOST_AUTO_TEST_CASE( TheModelRefusesDimensionsThatCannotBeBuilt )
 {
-    for( PACKAGE_FAMILY family : { PACKAGE_FAMILY::CHIP, PACKAGE_FAMILY::SOIC, PACKAGE_FAMILY::QFN, PACKAGE_FAMILY::QFP } )
+    for( PACKAGE_FAMILY family :
+         { PACKAGE_FAMILY::CHIP, PACKAGE_FAMILY::SOIC, PACKAGE_FAMILY::QFN, PACKAGE_FAMILY::QFP } )
         BOOST_CHECK( IPC_WIZARD_MODEL::ForFamily( family ).Validate().empty() );
 
     IPC_WIZARD_MODEL chip = IPC_WIZARD_MODEL::ForFamily( PACKAGE_FAMILY::CHIP );
@@ -817,10 +819,10 @@ BOOST_AUTO_TEST_CASE( TheModelRefusesDimensionsThatCannotBeBuilt )
 
     chip = IPC_WIZARD_MODEL::ForFamily( PACKAGE_FAMILY::CHIP );
     chip.m_chip.m_terminalLength = TOLERANCED_VALUE::Range( 0.5, 0.9 );
-    BOOST_CHECK_EQUAL( chip.Validate().size(), 1u );   // two terminals longer than the body
+    BOOST_CHECK_EQUAL( chip.Validate().size(), 1u ); // two terminals longer than the body
 
     IPC_WIZARD_MODEL soic = IPC_WIZARD_MODEL::ForFamily( PACKAGE_FAMILY::SOIC );
-    soic.m_leaded.m_overallX = TOLERANCED_VALUE::Range( 3.0, 3.2 );   // narrower than the body
+    soic.m_leaded.m_overallX = TOLERANCED_VALUE::Range( 3.0, 3.2 ); // narrower than the body
     BOOST_CHECK( !soic.Validate().empty() );
 
     soic = IPC_WIZARD_MODEL::ForFamily( PACKAGE_FAMILY::SOIC );
@@ -828,7 +830,7 @@ BOOST_AUTO_TEST_CASE( TheModelRefusesDimensionsThatCannotBeBuilt )
     BOOST_CHECK( !soic.Validate().empty() );
 
     soic = IPC_WIZARD_MODEL::ForFamily( PACKAGE_FAMILY::SOIC );
-    soic.m_leaded.m_leadLength = TOLERANCED_VALUE::Range( 2.9, 3.2 );   // two leads longer than the span
+    soic.m_leaded.m_leadLength = TOLERANCED_VALUE::Range( 2.9, 3.2 ); // two leads longer than the span
     BOOST_CHECK( !soic.Validate().empty() );
 
     // More pins than the body is long
@@ -836,7 +838,7 @@ BOOST_AUTO_TEST_CASE( TheModelRefusesDimensionsThatCannotBeBuilt )
     soic.m_leaded.m_pinsY = 7;
     BOOST_CHECK( !soic.Validate().empty() );
 
-    soic.m_leaded.m_bodyY = TOLERANCED_VALUE::Range( 8.55, 8.75 );   // a 14-pin body
+    soic.m_leaded.m_bodyY = TOLERANCED_VALUE::Range( 8.55, 8.75 ); // a 14-pin body
     BOOST_CHECK( soic.Validate().empty() );
 
     IPC_WIZARD_MODEL qfn = IPC_WIZARD_MODEL::ForFamily( PACKAGE_FAMILY::QFN );

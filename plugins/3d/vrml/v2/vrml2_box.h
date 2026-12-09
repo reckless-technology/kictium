@@ -38,9 +38,9 @@ public:
     WRL2BOX( WRL2NODE* aParent );
     virtual ~WRL2BOX();
 
-    bool Read( WRLPROC& proc, WRL2BASE* aTopNode ) override;
-    bool AddRefNode( WRL2NODE* aNode ) override;
-    bool AddChildNode( WRL2NODE* aNode ) override;
+    bool    Read( WRLPROC& proc, WRL2BASE* aTopNode ) override;
+    bool    AddRefNode( WRL2NODE* aNode ) override;
+    bool    AddChildNode( WRL2NODE* aNode ) override;
     SGNODE* TranslateToSG( SGNODE* aParent ) override;
 
     bool isDangling( void ) override;
@@ -49,4 +49,4 @@ private:
     WRLVEC3F size;
 };
 
-#endif  // VRML2_BOX_H
+#endif // VRML2_BOX_H

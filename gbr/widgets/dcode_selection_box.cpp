@@ -24,10 +24,9 @@
 #include "dcode_selection_box.h"
 
 
-DCODE_SELECTION_BOX::DCODE_SELECTION_BOX( wxAuiToolBar* aParent, wxWindowID aId,
-                                          const wxPoint& aLocation, const wxSize& aSize,
-                                          const wxArrayString* aChoices ) :
-    wxComboBox( aParent, aId, wxEmptyString, aLocation, aSize, 0, nullptr, wxCB_READONLY )
+DCODE_SELECTION_BOX::DCODE_SELECTION_BOX( wxAuiToolBar* aParent, wxWindowID aId, const wxPoint& aLocation,
+                                          const wxSize& aSize, const wxArrayString* aChoices ) :
+        wxComboBox( aParent, aId, wxEmptyString, aLocation, aSize, 0, nullptr, wxCB_READONLY )
 {
     if( aChoices )
         // Append aChoices here is by far faster than use aChoices inside
@@ -50,7 +49,7 @@ int DCODE_SELECTION_BOX::GetSelectedDCodeId()
         // in strings displayed by the combo box, the dcode number
         // is the second word. get it:
         wxString msg = GetString( ii ).AfterFirst( ' ' ).BeforeFirst( ' ' );
-        long id;
+        long     id;
 
         if( msg.ToLong( &id ) )
             return id;
@@ -69,7 +68,7 @@ void DCODE_SELECTION_BOX::SetDCodeSelection( int aDCodeId )
         msg = GetString( index ).AfterFirst( ' ' ).BeforeFirst( ' ' );
         long id;
 
-        if( msg.ToLong(&id) && id == aDCodeId )
+        if( msg.ToLong( &id ) && id == aDCodeId )
         {
             SetSelection( index );
             return;

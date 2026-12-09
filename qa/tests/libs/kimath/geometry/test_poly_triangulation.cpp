@@ -39,9 +39,8 @@ BOOST_AUTO_TEST_SUITE( PolygonTriangulation )
 
 struct POLYGON_TRIANGULATION_TEST_ACCESS
 {
-    static std::vector<double> PartitionAreaFractions( POLYGON_TRIANGULATION& aTriangulator,
-                                                       const SHAPE_LINE_CHAIN& aPoly,
-                                                       size_t aTargetLeaves )
+    static std::vector<double> PartitionAreaFractions( POLYGON_TRIANGULATION&  aTriangulator,
+                                                       const SHAPE_LINE_CHAIN& aPoly, size_t aTargetLeaves )
     {
         return aTriangulator.PartitionAreaFractionsForTesting( aPoly, aTargetLeaves );
     }
@@ -96,7 +95,8 @@ private:
 class TRIANGULATION_TEST_FIXTURE
 {
 public:
-    TRIANGULATION_TEST_FIXTURE() : m_result( std::make_unique<SHAPE_POLY_SET::TRIANGULATED_POLYGON>(0) )
+    TRIANGULATION_TEST_FIXTURE() :
+            m_result( std::make_unique<SHAPE_POLY_SET::TRIANGULATED_POLYGON>( 0 ) )
     {
     }
 
@@ -112,7 +112,7 @@ private:
 };
 
 // Helper function to create a simple square
-SHAPE_LINE_CHAIN createSquare( int size = 100, VECTOR2I offset = VECTOR2I(0, 0) )
+SHAPE_LINE_CHAIN createSquare( int size = 100, VECTOR2I offset = VECTOR2I( 0, 0 ) )
 {
     SHAPE_LINE_CHAIN chain;
     chain.Append( offset.x, offset.y );
@@ -124,12 +124,12 @@ SHAPE_LINE_CHAIN createSquare( int size = 100, VECTOR2I offset = VECTOR2I(0, 0) 
 }
 
 // Helper function to create a triangle
-SHAPE_LINE_CHAIN createTriangle( int size = 100, VECTOR2I offset = VECTOR2I(0, 0) )
+SHAPE_LINE_CHAIN createTriangle( int size = 100, VECTOR2I offset = VECTOR2I( 0, 0 ) )
 {
     SHAPE_LINE_CHAIN chain;
     chain.Append( offset.x, offset.y );
     chain.Append( offset.x + size, offset.y );
-    chain.Append( offset.x + size/2, offset.y + size );
+    chain.Append( offset.x + size / 2, offset.y + size );
     chain.SetClosed( true );
     return chain;
 }
@@ -140,9 +140,9 @@ SHAPE_LINE_CHAIN createConcavePolygon( int size = 100 )
     SHAPE_LINE_CHAIN chain;
     chain.Append( 0, 0 );
     chain.Append( size, 0 );
-    chain.Append( size, size/2 );
-    chain.Append( size/2, size/2 );  // Create concave section
-    chain.Append( size/2, size );
+    chain.Append( size, size / 2 );
+    chain.Append( size / 2, size / 2 ); // Create concave section
+    chain.Append( size / 2, size );
     chain.Append( 0, size );
     chain.SetClosed( true );
     return chain;
@@ -171,8 +171,8 @@ SHAPE_LINE_CHAIN createSerpentinePolygon( int step = 20000, int teeth = 16 )
 }
 
 // Helper function to validate triangulation result with comprehensive checks
-bool validateTriangulation( const SHAPE_POLY_SET::TRIANGULATED_POLYGON& result,
-                           const SHAPE_LINE_CHAIN& original, bool strict = true )
+bool validateTriangulation( const SHAPE_POLY_SET::TRIANGULATED_POLYGON& result, const SHAPE_LINE_CHAIN& original,
+                            bool strict = true )
 {
     // Basic validation
     if( result.GetVertexCount() == 0 )
@@ -188,9 +188,8 @@ bool validateTriangulation( const SHAPE_POLY_SET::TRIANGULATED_POLYGON& result,
         const auto& triangle = result.Triangles()[i];
 
         // Check valid vertex indices
-        if( triangle.a >= (int)result.GetVertexCount() ||
-            triangle.b >= (int)result.GetVertexCount() ||
-            triangle.c >= (int)result.GetVertexCount() )
+        if( triangle.a >= (int) result.GetVertexCount() || triangle.b >= (int) result.GetVertexCount()
+            || triangle.c >= (int) result.GetVertexCount() )
         {
             return false;
         }
@@ -258,8 +257,7 @@ bool parsePolyFileForTest( const fs::path& aPath, std::vector<SHAPE_POLY_SET>& a
     if( !file.is_open() )
         return false;
 
-    std::string content( ( std::istreambuf_iterator<char>( file ) ),
-                         std::istreambuf_iterator<char>() );
+    std::string content( ( std::istreambuf_iterator<char>( file ) ), std::istreambuf_iterator<char>() );
 
     size_t zonePos = 0;
 
@@ -269,8 +267,8 @@ bool parsePolyFileForTest( const fs::path& aPath, std::vector<SHAPE_POLY_SET>& a
 
         if( polysetStart != std::string::npos )
         {
-            SHAPE_POLY_SET polySet;
-            std::string    remainder = content.substr( polysetStart );
+            SHAPE_POLY_SET    polySet;
+            std::string       remainder = content.substr( polysetStart );
             std::stringstream ss( remainder );
 
             if( polySet.Parse( ss ) )
@@ -406,7 +404,7 @@ double computeBoardSpikeyRatio( const fs::path& aPath )
 BOOST_AUTO_TEST_CASE( BasicTriangleTriangulation )
 {
     TRIANGULATION_TEST_FIXTURE fixture;
-    auto triangulator = fixture.CreateTriangulator();
+    auto                       triangulator = fixture.CreateTriangulator();
 
     SHAPE_LINE_CHAIN triangle = createTriangle();
 
@@ -421,7 +419,7 @@ BOOST_AUTO_TEST_CASE( BasicTriangleTriangulation )
 BOOST_AUTO_TEST_CASE( BasicSquareTriangulation )
 {
     TRIANGULATION_TEST_FIXTURE fixture;
-    auto triangulator = fixture.CreateTriangulator();
+    auto                       triangulator = fixture.CreateTriangulator();
 
     SHAPE_LINE_CHAIN square = createSquare();
 
@@ -436,11 +434,10 @@ BOOST_AUTO_TEST_CASE( BasicSquareTriangulation )
 BOOST_AUTO_TEST_CASE( SplitFirstFracturePartitionProducesMultipleLeaves )
 {
     TRIANGULATION_TEST_FIXTURE fixture;
-    auto triangulator = fixture.CreateTriangulator();
-    SHAPE_LINE_CHAIN serpentine = createSerpentinePolygon();
-    std::vector<double> fractions =
-            POLYGON_TRIANGULATION_TEST_ACCESS::PartitionAreaFractions( *triangulator,
-                                                                       serpentine, 4 );
+    auto                       triangulator = fixture.CreateTriangulator();
+    SHAPE_LINE_CHAIN           serpentine = createSerpentinePolygon();
+    std::vector<double>        fractions =
+            POLYGON_TRIANGULATION_TEST_ACCESS::PartitionAreaFractions( *triangulator, serpentine, 4 );
 
     BOOST_TEST( fractions.size() == 4 );
 
@@ -478,24 +475,24 @@ BOOST_AUTO_TEST_CASE( EarLookaheadImprovesBadTriangulationCase )
 BOOST_AUTO_TEST_CASE( ConcavePolygonTriangulation )
 {
     TRIANGULATION_TEST_FIXTURE fixture;
-    auto triangulator = fixture.CreateTriangulator();
+    auto                       triangulator = fixture.CreateTriangulator();
 
-    SHAPE_LINE_CHAIN concave = createConcavePolygon(100000);
+    SHAPE_LINE_CHAIN concave = createConcavePolygon( 100000 );
 
     bool success = triangulator->TesselatePolygon( concave, nullptr );
 
     BOOST_TEST( success );
 
     const auto& result = fixture.GetResult();
-    bool isValid = validateTriangulation( result, concave );
-    size_t triangleCount = result.GetTriangleCount();
+    bool        isValid = validateTriangulation( result, concave );
+    size_t      triangleCount = result.GetTriangleCount();
 
     // Print diagnostic information if validation fails or triangle count is unexpected
     if( !success || !isValid || triangleCount < 4 )
     {
         std::cout << "\n=== ConcavePolygonTriangulation Diagnostic Output ===" << std::endl;
-        std::cout << "Success: " << (success ? "true" : "false") << std::endl;
-        std::cout << "Validation: " << (isValid ? "true" : "false") << std::endl;
+        std::cout << "Success: " << ( success ? "true" : "false" ) << std::endl;
+        std::cout << "Validation: " << ( isValid ? "true" : "false" ) << std::endl;
         std::cout << "Triangle count: " << triangleCount << " (expected >= 4)" << std::endl;
         std::cout << "Vertex count: " << result.GetVertexCount() << std::endl;
 
@@ -521,12 +518,13 @@ BOOST_AUTO_TEST_CASE( ConcavePolygonTriangulation )
         for( size_t i = 0; i < triangles.size(); i++ )
         {
             const auto& tri = triangles[i];
-            VECTOR2I va = vertices[tri.a];
-            VECTOR2I vb = vertices[tri.b];
-            VECTOR2I vc = vertices[tri.c];
-            double area = tri.Area();
+            VECTOR2I    va = vertices[tri.a];
+            VECTOR2I    vb = vertices[tri.b];
+            VECTOR2I    vc = vertices[tri.c];
+            double      area = tri.Area();
 
-            std::cout << "  Triangle[" << i << "]: indices(" << tri.a << "," << tri.b << "," << tri.c << ")" << std::endl;
+            std::cout << "  Triangle[" << i << "]: indices(" << tri.a << "," << tri.b << "," << tri.c << ")"
+                      << std::endl;
             std::cout << "    A: (" << va.x << ", " << va.y << ")" << std::endl;
             std::cout << "    B: (" << vb.x << ", " << vb.y << ")" << std::endl;
             std::cout << "    C: (" << vc.x << ", " << vc.y << ")" << std::endl;
@@ -567,15 +565,15 @@ BOOST_AUTO_TEST_CASE( HintDataOptimization )
 {
     // First triangulation without hint
     TRIANGULATION_TEST_FIXTURE fixture1;
-    auto triangulator1 = fixture1.CreateTriangulator();
-    SHAPE_LINE_CHAIN square = createSquare();
+    auto                       triangulator1 = fixture1.CreateTriangulator();
+    SHAPE_LINE_CHAIN           square = createSquare();
 
     bool success1 = triangulator1->TesselatePolygon( square, nullptr );
     BOOST_TEST( success1 );
 
     // Second triangulation with hint data from first
     TRIANGULATION_TEST_FIXTURE fixture2;
-    auto triangulator2 = fixture2.CreateTriangulator();
+    auto                       triangulator2 = fixture2.CreateTriangulator();
 
     bool success2 = triangulator2->TesselatePolygon( square, &fixture1.GetResult() );
     BOOST_TEST( success2 );
@@ -596,7 +594,7 @@ BOOST_AUTO_TEST_CASE( HintDataOptimizationWithSimplifiedInput )
     noisySquare.SetClosed( true );
 
     TRIANGULATION_TEST_FIXTURE hintFixture;
-    auto hintTriangulator = hintFixture.CreateTriangulator();
+    auto                       hintTriangulator = hintFixture.CreateTriangulator();
 
     bool success1 = hintTriangulator->TesselatePolygon( noisySquare, nullptr );
     BOOST_TEST( success1 );
@@ -607,7 +605,7 @@ BOOST_AUTO_TEST_CASE( HintDataOptimizationWithSimplifiedInput )
     hintFixture.GetResult().SetTriangles( poisonedTriangles );
 
     TRIANGULATION_TEST_FIXTURE fixture;
-    auto triangulator = fixture.CreateTriangulator();
+    auto                       triangulator = fixture.CreateTriangulator();
 
     bool success2 = triangulator->TesselatePolygon( noisySquare, &hintFixture.GetResult() );
     BOOST_TEST( success2 );
@@ -625,14 +623,14 @@ BOOST_AUTO_TEST_CASE( HintDataInvalidation )
 {
     // Create hint data with different vertex count
     TRIANGULATION_TEST_FIXTURE hintFixture;
-    auto hintTriangulator = hintFixture.CreateTriangulator();
-    SHAPE_LINE_CHAIN triangle = createTriangle();
+    auto                       hintTriangulator = hintFixture.CreateTriangulator();
+    SHAPE_LINE_CHAIN           triangle = createTriangle();
     hintTriangulator->TesselatePolygon( triangle, nullptr );
 
     // Try to use hint with different polygon (should ignore hint)
     TRIANGULATION_TEST_FIXTURE fixture;
-    auto triangulator = fixture.CreateTriangulator();
-    SHAPE_LINE_CHAIN square = createSquare();
+    auto                       triangulator = fixture.CreateTriangulator();
+    SHAPE_LINE_CHAIN           square = createSquare();
 
     bool success = triangulator->TesselatePolygon( square, &hintFixture.GetResult() );
     BOOST_TEST( success );
@@ -643,17 +641,17 @@ BOOST_AUTO_TEST_CASE( HintDataInvalidation )
 BOOST_AUTO_TEST_CASE( DegeneratePolygons )
 {
     TRIANGULATION_TEST_FIXTURE fixture;
-    auto triangulator = fixture.CreateTriangulator();
+    auto                       triangulator = fixture.CreateTriangulator();
 
     // Test empty polygon
     SHAPE_LINE_CHAIN empty;
-    bool success = triangulator->TesselatePolygon( empty, nullptr );
+    bool             success = triangulator->TesselatePolygon( empty, nullptr );
     BOOST_TEST( success ); // Should handle gracefully
 
     // Test single point
     TRIANGULATION_TEST_FIXTURE fixture2;
-    auto triangulator2 = fixture2.CreateTriangulator();
-    SHAPE_LINE_CHAIN singlePoint;
+    auto                       triangulator2 = fixture2.CreateTriangulator();
+    SHAPE_LINE_CHAIN           singlePoint;
     singlePoint.Append( 0, 0 );
     singlePoint.SetClosed( true );
     success = triangulator2->TesselatePolygon( singlePoint, nullptr );
@@ -661,8 +659,8 @@ BOOST_AUTO_TEST_CASE( DegeneratePolygons )
 
     // Test two points (line segment)
     TRIANGULATION_TEST_FIXTURE fixture3;
-    auto triangulator3 = fixture3.CreateTriangulator();
-    SHAPE_LINE_CHAIN line;
+    auto                       triangulator3 = fixture3.CreateTriangulator();
+    SHAPE_LINE_CHAIN           line;
     line.Append( 0, 0 );
     line.Append( 100, 0 );
     line.SetClosed( true );
@@ -673,7 +671,7 @@ BOOST_AUTO_TEST_CASE( DegeneratePolygons )
 BOOST_AUTO_TEST_CASE( ZeroAreaPolygon )
 {
     TRIANGULATION_TEST_FIXTURE fixture;
-    auto triangulator = fixture.CreateTriangulator();
+    auto                       triangulator = fixture.CreateTriangulator();
 
     // Create a polygon with zero area (all points collinear)
     SHAPE_LINE_CHAIN zeroArea;
@@ -695,10 +693,10 @@ BOOST_AUTO_TEST_CASE( MemoryManagement )
     for( int i = 0; i < 100; i++ )
     {
         TRIANGULATION_TEST_FIXTURE fixture;
-        auto triangulator = fixture.CreateTriangulator();
+        auto                       triangulator = fixture.CreateTriangulator();
 
         SHAPE_LINE_CHAIN poly = createSquare( 100 + i, VECTOR2I( i, i ) );
-        bool success = triangulator->TesselatePolygon( poly, nullptr );
+        bool             success = triangulator->TesselatePolygon( poly, nullptr );
 
         BOOST_TEST( success );
         BOOST_TEST( validateTriangulation( fixture.GetResult(), poly, false ) );
@@ -708,18 +706,18 @@ BOOST_AUTO_TEST_CASE( MemoryManagement )
 BOOST_AUTO_TEST_CASE( LargePolygonStressTest )
 {
     TRIANGULATION_TEST_FIXTURE fixture;
-    auto triangulator = fixture.CreateTriangulator();
+    auto                       triangulator = fixture.CreateTriangulator();
 
     // Create a large polygon (regular polygon with many vertices)
     SHAPE_LINE_CHAIN largePoly;
-    int numVertices = 1000;
-    int radius = 10000;
+    int              numVertices = 1000;
+    int              radius = 10000;
 
     for( int i = 0; i < numVertices; i++ )
     {
         double angle = 2.0 * M_PI * i / numVertices;
-        int x = static_cast<int>( radius * cos( angle ) );
-        int y = static_cast<int>( radius * sin( angle ) );
+        int    x = static_cast<int>( radius * cos( angle ) );
+        int    y = static_cast<int>( radius * sin( angle ) );
         largePoly.Append( x, y );
     }
     largePoly.SetClosed( true );
@@ -755,22 +753,24 @@ BOOST_AUTO_TEST_CASE( ConcurrentTriangulation )
 
     for( int t = 0; t < numThreads; t++ )
     {
-        futures.push_back( std::async( std::launch::async, [t]()
-        {
-            for( int i = 0; i < numTriangulationsPerThread; i++ )
-            {
-                TRIANGULATION_TEST_FIXTURE fixture;
-                auto triangulator = fixture.CreateTriangulator();
+        futures.push_back( std::async(
+                std::launch::async,
+                [t]()
+                {
+                    for( int i = 0; i < numTriangulationsPerThread; i++ )
+                    {
+                        TRIANGULATION_TEST_FIXTURE fixture;
+                        auto                       triangulator = fixture.CreateTriangulator();
 
-                // Create unique polygon for each thread/iteration
-                SHAPE_LINE_CHAIN poly = createSquare( 100 + t * 10 + i, VECTOR2I( t * 100, i * 100 ) );
+                        // Create unique polygon for each thread/iteration
+                        SHAPE_LINE_CHAIN poly = createSquare( 100 + t * 10 + i, VECTOR2I( t * 100, i * 100 ) );
 
-                bool success = triangulator->TesselatePolygon( poly, nullptr );
-                if( !success || !validateTriangulation( fixture.GetResult(), poly, false ) )
-                    return false;
-            }
-            return true;
-        }));
+                        bool success = triangulator->TesselatePolygon( poly, nullptr );
+                        if( !success || !validateTriangulation( fixture.GetResult(), poly, false ) )
+                            return false;
+                    }
+                    return true;
+                } ) );
     }
 
     // Wait for all threads and check results
@@ -784,7 +784,7 @@ BOOST_AUTO_TEST_CASE( ConcurrentTriangulation )
 BOOST_AUTO_TEST_CASE( SelfIntersectingPolygon )
 {
     TRIANGULATION_TEST_FIXTURE fixture;
-    auto triangulator = fixture.CreateTriangulator();
+    auto                       triangulator = fixture.CreateTriangulator();
 
     // Create a bowtie (self-intersecting polygon)
     SHAPE_LINE_CHAIN bowtie;
@@ -819,7 +819,7 @@ BOOST_AUTO_TEST_CASE( SelfIntersectingPolygon )
  */
 BOOST_AUTO_TEST_CASE( Issue18083_SelfIntersectingPolygonArea )
 {
-    SHAPE_POLY_SET polySet;
+    SHAPE_POLY_SET   polySet;
     SHAPE_LINE_CHAIN outline;
 
     // Coordinates from the issue (converted to internal units: 1mm = 1000000)
@@ -863,13 +863,11 @@ BOOST_AUTO_TEST_CASE( Issue18083_SelfIntersectingPolygonArea )
 
 BOOST_AUTO_TEST_CASE( Issue18083_IndexedSelfTouchingOutlineArea )
 {
-    const int SCALE = 1000000;
-    const std::array<VECTOR2I, 5> corners = { VECTOR2I( 165 * SCALE, 87 * SCALE ),
-                                               VECTOR2I( 179 * SCALE, 87 * SCALE ),
-                                               VECTOR2I( 174 * SCALE, 94 * SCALE ),
-                                               VECTOR2I( 169 * SCALE, 87 * SCALE ),
-                                               VECTOR2I( 167 * SCALE, 94 * SCALE ) };
-    SHAPE_LINE_CHAIN outline;
+    const int                     SCALE = 1000000;
+    const std::array<VECTOR2I, 5> corners = { VECTOR2I( 165 * SCALE, 87 * SCALE ), VECTOR2I( 179 * SCALE, 87 * SCALE ),
+                                              VECTOR2I( 174 * SCALE, 94 * SCALE ), VECTOR2I( 169 * SCALE, 87 * SCALE ),
+                                              VECTOR2I( 167 * SCALE, 94 * SCALE ) };
+    SHAPE_LINE_CHAIN              outline;
 
     // Subdivision preserves the pinch and its area while exercising the indexed split
     for( size_t i = 0; i < corners.size(); ++i )
@@ -909,18 +907,11 @@ BOOST_AUTO_TEST_CASE( Issue25141_FractureCorridorIsNotAPinchPoint )
     // Vertex 6 sits 1nm off vertex 1 and the corridor runs just under 45 degrees, so it rounds
     // onto segment 1-2.  The folded lobe makes the direct pass over-cover, which is what routes
     // this through splitSelfTouchingOutlines() at all.
-    SHAPE_LINE_CHAIN outline( { 0, 0,
-                                20000, 0,          // corridor mouth
-                                60001, 40000,      // hole ring
-                                60001, 60000,
-                                80000, 50000,
-                                60001, 40000,
-                                20001, 0,          // corridor return
-                                100000, 0,
-                                100000, 100000,
-                                30000, 20000,      // fold
-                                90000, 90000,
-                                0, 100000 } );
+    SHAPE_LINE_CHAIN outline( { 0,      0,     20000,  0,                              // corridor mouth
+                                60001,  40000,                                         // hole ring
+                                60001,  60000, 80000,  50000,  60001, 40000, 20001, 0, // corridor return
+                                100000, 0,     100000, 100000, 30000, 20000,           // fold
+                                90000,  90000, 0,      100000 } );
     outline.SetClosed( true );
 
     SHAPE_POLY_SET polySet;
@@ -929,7 +920,7 @@ BOOST_AUTO_TEST_CASE( Issue25141_FractureCorridorIsNotAPinchPoint )
     polySet.CacheTriangulation( false );
     BOOST_TEST( polySet.IsTriangulationUpToDate() );
 
-    const VECTOR2I inHole( 64000, 50000 );
+    const VECTOR2I            inHole( 64000, 50000 );
     std::vector<const SHAPE*> triangles;
 
     polySet.GetIndexableSubshapes( triangles );
@@ -942,7 +933,7 @@ BOOST_AUTO_TEST_CASE( Issue25141_FractureCorridorIsNotAPinchPoint )
 BOOST_AUTO_TEST_CASE( NearlyCollinearVertices )
 {
     TRIANGULATION_TEST_FIXTURE fixture;
-    auto triangulator = fixture.CreateTriangulator();
+    auto                       triangulator = fixture.CreateTriangulator();
 
     // Create a polygon with vertices that are nearly collinear
     SHAPE_LINE_CHAIN nearlyCollinear;
@@ -965,12 +956,12 @@ BOOST_AUTO_TEST_CASE( NearlyCollinearVertices )
 BOOST_AUTO_TEST_CASE( DuplicateVertices )
 {
     TRIANGULATION_TEST_FIXTURE fixture;
-    auto triangulator = fixture.CreateTriangulator();
+    auto                       triangulator = fixture.CreateTriangulator();
 
     // Create a square with duplicate vertices
     SHAPE_LINE_CHAIN duplicate;
     duplicate.Append( 0, 0 );
-    duplicate.Append( 0, 0 );  // Duplicate
+    duplicate.Append( 0, 0 ); // Duplicate
     duplicate.Append( 100, 0 );
     duplicate.Append( 100, 0 ); // Duplicate
     duplicate.Append( 100, 100 );
@@ -991,11 +982,11 @@ BOOST_AUTO_TEST_CASE( DuplicateVertices )
 BOOST_AUTO_TEST_CASE( ExtremeCoordinates )
 {
     TRIANGULATION_TEST_FIXTURE fixture;
-    auto triangulator = fixture.CreateTriangulator();
+    auto                       triangulator = fixture.CreateTriangulator();
 
     // Test with very large coordinates
     SHAPE_LINE_CHAIN extreme;
-    int large = 1000000000; // 1 billion
+    int              large = 1000000000; // 1 billion
     extreme.Append( 0, 0 );
     extreme.Append( large, 0 );
     extreme.Append( large, large );
@@ -1015,7 +1006,7 @@ BOOST_AUTO_TEST_CASE( ExtremeCoordinates )
 BOOST_AUTO_TEST_CASE( ErrorRecoveryAndCleanup )
 {
     TRIANGULATION_TEST_FIXTURE fixture;
-    auto triangulator = fixture.CreateTriangulator();
+    auto                       triangulator = fixture.CreateTriangulator();
 
     // Try a series of operations, some of which might fail
     std::vector<SHAPE_LINE_CHAIN> testPolygons;
@@ -1046,10 +1037,10 @@ BOOST_AUTO_TEST_CASE( ErrorRecoveryAndCleanup )
 BOOST_AUTO_TEST_CASE( TriangulatedPolygonInterface )
 {
     TRIANGULATION_TEST_FIXTURE fixture;
-    auto triangulator = fixture.CreateTriangulator();
+    auto                       triangulator = fixture.CreateTriangulator();
 
     SHAPE_LINE_CHAIN square = createSquare();
-    bool success = triangulator->TesselatePolygon( square, nullptr );
+    bool             success = triangulator->TesselatePolygon( square, nullptr );
 
     BOOST_TEST( success );
 
@@ -1062,9 +1053,9 @@ BOOST_AUTO_TEST_CASE( TriangulatedPolygonInterface )
         result.GetTriangle( 0, a, b, c );
 
         // Vertices should be valid points from the square
-        BOOST_TEST( (a.x >= 0 && a.x <= 100 && a.y >= 0 && a.y <= 100) );
-        BOOST_TEST( (b.x >= 0 && b.x <= 100 && b.y >= 0 && b.y <= 100) );
-        BOOST_TEST( (c.x >= 0 && c.x <= 100 && c.y >= 0 && c.y <= 100) );
+        BOOST_TEST( ( a.x >= 0 && a.x <= 100 && a.y >= 0 && a.y <= 100 ) );
+        BOOST_TEST( ( b.x >= 0 && b.x <= 100 && b.y >= 0 && b.y <= 100 ) );
+        BOOST_TEST( ( c.x >= 0 && c.x <= 100 && c.y >= 0 && c.y <= 100 ) );
     }
 
     // Test triangle iteration
@@ -1081,17 +1072,17 @@ BOOST_AUTO_TEST_CASE( TriangulatedPolygonInterface )
 BOOST_AUTO_TEST_CASE( SourceOutlineIndexTracking )
 {
     TRIANGULATION_TEST_FIXTURE fixture;
-    auto triangulator = fixture.CreateTriangulator();
+    auto                       triangulator = fixture.CreateTriangulator();
 
     // Test that source outline index is properly maintained
     const int expectedOutlineIndex = 5;
 
     // Create triangulated polygon with specific source index
     SHAPE_POLY_SET::TRIANGULATED_POLYGON result( expectedOutlineIndex );
-    POLYGON_TRIANGULATION localTriangulator( result );
+    POLYGON_TRIANGULATION                localTriangulator( result );
 
     SHAPE_LINE_CHAIN triangle = createTriangle();
-    bool success = localTriangulator.TesselatePolygon( triangle, nullptr );
+    bool             success = localTriangulator.TesselatePolygon( triangle, nullptr );
 
     BOOST_TEST( success );
     BOOST_TEST( result.GetSourceOutlineIndex() == expectedOutlineIndex );
@@ -1170,18 +1161,18 @@ BOOST_AUTO_TEST_CASE( PerformanceRegression )
  */
 BOOST_AUTO_TEST_CASE( ParallelPartitionTriangulation )
 {
-    SHAPE_POLY_SET polySet;
+    SHAPE_POLY_SET   polySet;
     SHAPE_LINE_CHAIN outline;
-    constexpr int vertexCount = 120000;
-    constexpr int centerX = 5000000;
-    constexpr int centerY = 5000000;
-    constexpr int radius  = 4000000;
+    constexpr int    vertexCount = 120000;
+    constexpr int    centerX = 5000000;
+    constexpr int    centerY = 5000000;
+    constexpr int    radius = 4000000;
 
     for( int i = 0; i < vertexCount; ++i )
     {
         double angle = 2.0 * M_PI * i / vertexCount;
-        int x = centerX + static_cast<int>( radius * cos( angle ) );
-        int y = centerY + static_cast<int>( radius * sin( angle ) );
+        int    x = centerX + static_cast<int>( radius * cos( angle ) );
+        int    y = centerY + static_cast<int>( radius * sin( angle ) );
         outline.Append( x, y );
     }
 
@@ -1190,12 +1181,11 @@ BOOST_AUTO_TEST_CASE( ParallelPartitionTriangulation )
 
     std::atomic<int> tasksSubmitted( 0 );
 
-    SHAPE_POLY_SET::TASK_SUBMITTER submitter =
-            [&tasksSubmitted]( std::function<void()> aTask )
-            {
-                tasksSubmitted++;
-                std::thread( std::move( aTask ) ).detach();
-            };
+    SHAPE_POLY_SET::TASK_SUBMITTER submitter = [&tasksSubmitted]( std::function<void()> aTask )
+    {
+        tasksSubmitted++;
+        std::thread( std::move( aTask ) ).detach();
+    };
 
     polySet.CacheTriangulation( false, submitter );
 
@@ -1251,16 +1241,17 @@ BOOST_AUTO_TEST_CASE( Issue24059_HoleEliminationSentinelRemoval )
     polygon.push_back( hole );
 
     TRIANGULATION_TEST_FIXTURE fixture;
-    auto triangulator = fixture.CreateTriangulator();
+    auto                       triangulator = fixture.CreateTriangulator();
 
     std::atomic<bool> finished( false );
-    bool result = false;
+    bool              result = false;
 
-    std::thread worker( [&]()
-    {
-        result = triangulator->TesselatePolygon( polygon, nullptr );
-        finished.store( true );
-    } );
+    std::thread worker(
+            [&]()
+            {
+                result = triangulator->TesselatePolygon( polygon, nullptr );
+                finished.store( true );
+            } );
 
     worker.detach();
 
@@ -1319,7 +1310,7 @@ BOOST_AUTO_TEST_CASE( Issue24121_DegenerateHoleAllDuplicates )
     polygon.push_back( hole );
 
     TRIANGULATION_TEST_FIXTURE fixture;
-    auto triangulator = fixture.CreateTriangulator();
+    auto                       triangulator = fixture.CreateTriangulator();
 
     bool result = triangulator->TesselatePolygon( polygon, nullptr );
 
@@ -1357,7 +1348,7 @@ BOOST_AUTO_TEST_CASE( Issue24121_DegenerateHoleBelowSimplification )
     polygon.push_back( tinyHole );
 
     TRIANGULATION_TEST_FIXTURE fixture;
-    auto triangulator = fixture.CreateTriangulator();
+    auto                       triangulator = fixture.CreateTriangulator();
 
     bool result = triangulator->TesselatePolygon( polygon, nullptr );
 
@@ -1414,9 +1405,8 @@ double meshMinAngleDeg( const SHAPE_POLY_SET::TRIANGULATED_POLYGON& aTri )
 
     for( const auto& tri : aTri.Triangles() )
     {
-        minAngle = std::min( minAngle, GEOM_TEST::TriangleMinAngleDeg( tri.GetPoint( 0 ),
-                                                                       tri.GetPoint( 1 ),
-                                                                       tri.GetPoint( 2 ) ) );
+        minAngle = std::min(
+                minAngle, GEOM_TEST::TriangleMinAngleDeg( tri.GetPoint( 0 ), tri.GetPoint( 1 ), tri.GetPoint( 2 ) ) );
     }
 
     return minAngle;
@@ -1479,7 +1469,7 @@ BOOST_AUTO_TEST_CASE( RefineFlipsNonDelaunayDiagonal )
     tp.AddTriangle( 0, 2, 3 );
 
     double beforeAngle = meshMinAngleDeg( tp );
-    double beforeArea  = meshArea( tp );
+    double beforeArea = meshArea( tp );
 
     tp.Refine();
 
@@ -1511,8 +1501,7 @@ BOOST_AUTO_TEST_CASE( RefinePrefersFewerSliversOverDelaunay )
 
     // Precondition: 0-2 is Delaunay-legal, so a Delaunay-only refine would not touch it.
     BOOST_REQUIRE( KIGEOM::InCircleDelaunayLegal( VECTOR2I( 0, 0 ), VECTOR2I( 284000, 42000 ),
-                                                  VECTOR2I( 276000, 68000 ),
-                                                  VECTOR2I( 38000, 126000 ) ) );
+                                                  VECTOR2I( 276000, 68000 ), VECTOR2I( 38000, 126000 ) ) );
     BOOST_REQUIRE_EQUAL( meshSpikeyCount( tp ), 1 );
 
     double beforeArea = meshArea( tp );
@@ -1608,8 +1597,8 @@ BOOST_AUTO_TEST_CASE( DecimateRemovesCollinearRun )
     // A square subdivided into many exactly-collinear points must triangulate down to the two
     // triangles the plain square produces; the subdivision points carry no geometry.
     SHAPE_LINE_CHAIN chain;
-    const int size = 1000000;
-    const int steps = 20;
+    const int        size = 1000000;
+    const int        steps = 20;
 
     for( int i = 0; i < steps; i++ )
         chain.Append( i * size / steps, 0 );
@@ -1626,7 +1615,7 @@ BOOST_AUTO_TEST_CASE( DecimateRemovesCollinearRun )
     chain.SetClosed( true );
 
     TRIANGULATION_TEST_FIXTURE fixture;
-    auto triangulator = fixture.CreateTriangulator();
+    auto                       triangulator = fixture.CreateTriangulator();
     BOOST_REQUIRE( triangulator->TesselatePolygon( chain, nullptr ) );
 
     BOOST_CHECK_EQUAL( fixture.GetResult().GetTriangleCount(), 2u );
@@ -1640,9 +1629,9 @@ BOOST_AUTO_TEST_CASE( DecimateKeepsVerticesBeyondBand )
     // tiny and the valley deep, so the area budget alone would let every one go: only the band
     // test can hold them, which is what this pins.
     SHAPE_LINE_CHAIN chain;
-    const int amp = TRIANGULATESIMPLIFICATIONLEVEL * 2;
-    const int halfPitch = 25000;
-    const int teeth = 10;
+    const int        amp = TRIANGULATESIMPLIFICATIONLEVEL * 2;
+    const int        halfPitch = 25000;
+    const int        teeth = 10;
 
     for( int i = 0; i <= teeth * 2; i++ )
         chain.Append( i * halfPitch, ( i % 2 ) ? amp : 0 );
@@ -1652,11 +1641,10 @@ BOOST_AUTO_TEST_CASE( DecimateKeepsVerticesBeyondBand )
     chain.SetClosed( true );
 
     TRIANGULATION_TEST_FIXTURE fixture;
-    auto triangulator = fixture.CreateTriangulator();
+    auto                       triangulator = fixture.CreateTriangulator();
     BOOST_REQUIRE( triangulator->TesselatePolygon( chain, nullptr ) );
 
-    BOOST_CHECK_EQUAL( fixture.GetResult().GetTriangleCount(),
-                       static_cast<size_t>( chain.PointCount() ) - 2 );
+    BOOST_CHECK_EQUAL( fixture.GetResult().GetTriangleCount(), static_cast<size_t>( chain.PointCount() ) - 2 );
 }
 
 
@@ -1667,8 +1655,8 @@ BOOST_AUTO_TEST_CASE( DecimateKeepsFractureBridges )
     // there is a real run to collapse, so decimation runs on the fractured ring: it must fold
     // the subdivided edges away (triangle count near the plain four-corner result) yet never
     // cross the corridor and seal the hole (area preserved).
-    const int    size = 1000000;
-    const int    steps = 25;
+    const int        size = 1000000;
+    const int        steps = 25;
     SHAPE_LINE_CHAIN outline;
 
     for( int i = 0; i < steps; i++ )

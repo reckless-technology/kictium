@@ -22,8 +22,8 @@
 
 #include <wx/tokenzr.h>
 
-MULTILINE_PIN_TEXT_LAYOUT ComputeMultiLinePinNumberLayout( const wxString& aText,
-        const VECTOR2D& aAnchorPos, const TEXT_ATTRIBUTES& aAttrs )
+MULTILINE_PIN_TEXT_LAYOUT ComputeMultiLinePinNumberLayout( const wxString& aText, const VECTOR2D& aAnchorPos,
+                                                           const TEXT_ATTRIBUTES& aAttrs )
 {
     MULTILINE_PIN_TEXT_LAYOUT layout;
     layout.m_StartPos = aAnchorPos;
@@ -31,8 +31,9 @@ MULTILINE_PIN_TEXT_LAYOUT ComputeMultiLinePinNumberLayout( const wxString& aText
     if( !( aText.StartsWith( "[" ) && aText.EndsWith( "]" ) && aText.Contains( "\n" ) ) )
         return layout; // not multi-line stacked
 
-    wxString content = aText.Mid( 1, aText.Length() - 2 );
-    wxArrayString lines; wxStringSplit( content, lines, '\n' );
+    wxString      content = aText.Mid( 1, aText.Length() - 2 );
+    wxArrayString lines;
+    wxStringSplit( content, lines, '\n' );
     if( lines.size() <= 1 )
         return layout;
 

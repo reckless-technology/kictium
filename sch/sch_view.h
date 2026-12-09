@@ -81,12 +81,12 @@ static const int SCH_LAYER_ORDER[] = { LAYER_GP_OVERLAY,
 
 namespace KIGFX
 {
-    class VIEW_GROUP;
+class VIEW_GROUP;
 
-    namespace PREVIEW
-    {
-        class SELECTION_AREA;
-    };
+namespace PREVIEW
+{
+    class SELECTION_AREA;
+};
 
 class SCH_VIEW : public KIGFX::VIEW
 {
@@ -130,8 +130,8 @@ public:
     DS_PROXY_VIEW_ITEM* GetDrawingSheet() const { return m_drawingSheet.get(); }
 
 private:
-    SCH_BASE_FRAME* m_frame;    // The frame using this view. Can be null. Used mainly
-                                // to know the sheet path name when drawing the drawing sheet
+    SCH_BASE_FRAME* m_frame; // The frame using this view. Can be null. Used mainly
+                             // to know the sheet path name when drawing the drawing sheet
 
     std::unique_ptr<DS_PROXY_VIEW_ITEM> m_drawingSheet;
 
@@ -150,6 +150,6 @@ private:
     TEXT_VAR_TRACKER* m_textVarListenerTracker = nullptr;
 };
 
-}; // namespace
+}; // namespace KIGFX
 
 #endif

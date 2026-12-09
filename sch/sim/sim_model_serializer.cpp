@@ -31,23 +31,56 @@
 
 namespace SIM_MODEL_SERIALIZER_PARSER
 {
-    using namespace SIM_MODEL_SERIALIZER_GRAMMAR;
+using namespace SIM_MODEL_SERIALIZER_GRAMMAR;
 
-    template <typename Rule> struct fieldParamValuePairsSelector : std::false_type {};
-    template <> struct fieldParamValuePairsSelector<param> : std::true_type {};
-    template <> struct fieldParamValuePairsSelector<flagParam> : std::true_type {};
-    template <> struct fieldParamValuePairsSelector<quotedStringContent> : std::true_type {};
-    template <> struct fieldParamValuePairsSelector<unquotedString> : std::true_type {};
+template <typename Rule>
+struct fieldParamValuePairsSelector : std::false_type
+{
+};
+template <>
+struct fieldParamValuePairsSelector<param> : std::true_type
+{
+};
+template <>
+struct fieldParamValuePairsSelector<flagParam> : std::true_type
+{
+};
+template <>
+struct fieldParamValuePairsSelector<quotedStringContent> : std::true_type
+{
+};
+template <>
+struct fieldParamValuePairsSelector<unquotedString> : std::true_type
+{
+};
 
 
-    template <typename Rule> struct pinSequenceSelector : std::false_type {};
-    template <> struct pinSequenceSelector<pinAssignment> : std::true_type {};
-    template <> struct pinSequenceSelector<pinSymbolPinNumber> : std::true_type {};
-    template <> struct pinSequenceSelector<pinName> : std::true_type {};
+template <typename Rule>
+struct pinSequenceSelector : std::false_type
+{
+};
+template <>
+struct pinSequenceSelector<pinAssignment> : std::true_type
+{
+};
+template <>
+struct pinSequenceSelector<pinSymbolPinNumber> : std::true_type
+{
+};
+template <>
+struct pinSequenceSelector<pinName> : std::true_type
+{
+};
 
-    template <typename Rule> struct fieldInferValueSelector : std::false_type {};
-    template <> struct fieldInferValueSelector<number<SIM_VALUE::TYPE_FLOAT, NOTATION::SI>> : std::true_type {};
-}
+template <typename Rule>
+struct fieldInferValueSelector : std::false_type
+{
+};
+template <>
+struct fieldInferValueSelector<number<SIM_VALUE::TYPE_FLOAT, NOTATION::SI>> : std::true_type
+{
+};
+} // namespace SIM_MODEL_SERIALIZER_PARSER
 
 
 std::string SIM_MODEL_SERIALIZER::GenerateDevice() const
@@ -65,7 +98,7 @@ std::string SIM_MODEL_SERIALIZER::GenerateDeviceSubtype() const
 std::string SIM_MODEL_SERIALIZER::GenerateValue() const
 {
     const SIM_MODEL::PARAM& param = m_model.GetParamOverride( 0 );
-    std::string result = param.value;
+    std::string             result = param.value;
 
     if( result == "" )
         result = m_model.GetDeviceInfo().fieldValue;
@@ -158,14 +191,12 @@ void SIM_MODEL_SERIALIZER::ParseValue( const std::string& aValue )
         tao::pegtl::string_input<> in( aValue, "Value field" );
         auto root = tao::pegtl::parse_tree::parse<SIM_MODEL_SERIALIZER_PARSER::fieldInferValueGrammar,
                                                   SIM_MODEL_SERIALIZER_PARSER::fieldInferValueSelector,
-                                                  tao::pegtl::nothing,
-                                                  SIM_MODEL_SERIALIZER_PARSER::control>
-                        ( in );
+                                                  tao::pegtl::nothing, SIM_MODEL_SERIALIZER_PARSER::control>( in );
 
         for( const auto& node : root->children )
         {
             if( node->is_type<SIM_MODEL_SERIALIZER_PARSER::number<SIM_VALUE::TYPE_FLOAT, SIM_VALUE::NOTATION::SI>>()
-                    && node->string() != "" )
+                && node->string() != "" )
             {
                 m_model.SetParamValue( 0, node->string() );
             }
@@ -182,7 +213,7 @@ void SIM_MODEL_SERIALIZER::ParseValue( const std::string& aValue )
 
 bool SIM_MODEL_SERIALIZER::ParseParams( const std::string& aParams )
 {
-    tao::pegtl::string_input<> in( aParams, "Sim.Params field" );
+    tao::pegtl::string_input<>                    in( aParams, "Sim.Params field" );
     std::unique_ptr<tao::pegtl::parse_tree::node> root;
 
     try
@@ -191,9 +222,7 @@ bool SIM_MODEL_SERIALIZER::ParseParams( const std::string& aParams )
         // and having a tree greatly simplifies things.
         root = tao::pegtl::parse_tree::parse<SIM_MODEL_SERIALIZER_PARSER::fieldParamValuePairsGrammar,
                                              SIM_MODEL_SERIALIZER_PARSER::fieldParamValuePairsSelector,
-                                             tao::pegtl::nothing,
-                                             SIM_MODEL_SERIALIZER_PARSER::control>
-                ( in );
+                                             tao::pegtl::nothing, SIM_MODEL_SERIALIZER_PARSER::control>( in );
     }
     catch( const tao::pegtl::parse_error& e )
     {
@@ -203,27 +232,25 @@ bool SIM_MODEL_SERIALIZER::ParseParams( const std::string& aParams )
     std::string paramName;
     bool        isPrimaryValueSet = false;
 
-    auto unescapeQuoted =
-            []( const std::string& aString ) -> std::string
+    auto unescapeQuoted = []( const std::string& aString ) -> std::string
+    {
+        std::string result;
+        result.reserve( aString.size() );
+
+        for( size_t i = 0; i < aString.size(); ++i )
+        {
+            if( aString[i] == '\\' && i + 1 < aString.size() && ( aString[i + 1] == '"' || aString[i + 1] == '\\' ) )
             {
-                std::string result;
-                result.reserve( aString.size() );
+                result.push_back( aString[++i] );
+            }
+            else
+            {
+                result.push_back( aString[i] );
+            }
+        }
 
-                for( size_t i = 0; i < aString.size(); ++i )
-                {
-                    if( aString[i] == '\\' && i + 1 < aString.size()
-                            && ( aString[i + 1] == '"' || aString[i + 1] == '\\' ) )
-                    {
-                        result.push_back( aString[++i] );
-                    }
-                    else
-                    {
-                        result.push_back( aString[i] );
-                    }
-                }
-
-                return result;
-            };
+        return result;
+    };
 
     for( const auto& node : root->children )
     {
@@ -270,16 +297,14 @@ void SIM_MODEL_SERIALIZER::ParsePins( const std::string& aPins )
     if( aPins == "" )
         return;
 
-    tao::pegtl::string_input<> in( aPins, "Sim.Pins field" );
+    tao::pegtl::string_input<>                    in( aPins, "Sim.Pins field" );
     std::unique_ptr<tao::pegtl::parse_tree::node> root;
 
     try
     {
         root = tao::pegtl::parse_tree::parse<SIM_MODEL_SERIALIZER_PARSER::pinSequenceGrammar,
-                                             SIM_MODEL_SERIALIZER_PARSER::pinSequenceSelector,
-                                             tao::pegtl::nothing,
-                                             SIM_MODEL_SERIALIZER_PARSER::control>
-                ( in );
+                                             SIM_MODEL_SERIALIZER_PARSER::pinSequenceSelector, tao::pegtl::nothing,
+                                             SIM_MODEL_SERIALIZER_PARSER::control>( in );
 
         for( const auto& node : root->children )
         {
@@ -321,10 +346,8 @@ std::string SIM_MODEL_SERIALIZER::generateParamValuePair( const SIM_MODEL::PARAM
     if( aParam.info.category == SIM_MODEL::PARAM::CATEGORY::FLAGS )
         return value == "1" ? name : "";
 
-    if( value.empty()
-            || value.find( ' ' ) != std::string::npos
-            || value.find( '"' ) != std::string::npos
-            || value.find( '\\' ) != std::string::npos )
+    if( value.empty() || value.find( ' ' ) != std::string::npos || value.find( '"' ) != std::string::npos
+        || value.find( '\\' ) != std::string::npos )
     {
         std::string escaped;
         escaped.reserve( value.size() + 8 );

@@ -65,19 +65,19 @@ namespace U3D
 class MESH
 {
 public:
-    std::vector<VECTOR3D>              coords;
+    std::vector<VECTOR3D> coords;
 
-    std::vector<VECTOR3D>              normals;
+    std::vector<VECTOR3D> normals;
 
     /**
      * List of all unique diffuse colors
      */
-    std::vector<NCollection_Vec4<float>>        diffuse_colors;
+    std::vector<NCollection_Vec4<float>> diffuse_colors;
 
     /**
      * List of all unique specular colors
      */
-    std::vector<NCollection_Vec4<float>>        specular_colors;
+    std::vector<NCollection_Vec4<float>> specular_colors;
     /**
      * Index map helps select the color index for a given vertex when creating the colorIndices
      */
@@ -90,49 +90,46 @@ public:
     /**
      * Coordinate indices, maps vertex positions to triangles
      */
-    std::vector<uint32_t>              coordIndices;
+    std::vector<uint32_t> coordIndices;
 
     /**
      * Coordinate indices, maps vertex normal positions to triangles
      */
-    std::vector<uint32_t>              normalIndices;
+    std::vector<uint32_t> normalIndices;
 
     /**
      * Coordinate indices, maps each vertex to a diffuse color
      */
-    std::vector<uint32_t>              diffuseColorIndices;
+    std::vector<uint32_t> diffuseColorIndices;
 
     /**
      * Coordinate indices, maps each vertex to a specular color
      */
-    std::vector<uint32_t>              specularColorIndices;
+    std::vector<uint32_t> specularColorIndices;
 
     /**
      * Diffuse color used if not using per-vertex color
      */
-    NCollection_Vec4<float>                     diffuse_color;
+    NCollection_Vec4<float> diffuse_color;
 
     /**
      * Specular color used if not using per-vertex color
      */
-    NCollection_Vec3<float>                     specular_color;
+    NCollection_Vec3<float> specular_color;
 
     /**
      * The name of the mesh, this will be visible in U3D viewers
      */
-    std::string                        name;
+    std::string name;
 
     /**
      * Parent name (if any) to group the mesh under
      */
-    std::string                        parentName;
+    std::string parentName;
 
-    bool                               perVertexColor;
+    bool perVertexColor;
 
-    bool IsEmpty()
-    {
-        return coords.empty() || coordIndices.empty();
-    }
+    bool IsEmpty() { return coords.empty() || coordIndices.empty(); }
 
     uint32_t GetOrAddUniqueDiffuseColor( const NCollection_Vec4<float>& aColor )
     {
@@ -174,7 +171,7 @@ struct PARENT_NODE
     /**
      * Name of the parent node to link to
      */
-    std::string        name;
+    std::string name;
 
     /**
      * Transform matrix, 4x4, row major
@@ -187,7 +184,7 @@ struct GROUP_NODE
     /**
      * Name of this group node
      */
-    std::string              name;
+    std::string name;
 
     /**
      * List of parent nodes this group node belongs to
@@ -203,12 +200,12 @@ public:
     bool Perform( const Handle( TDocStd_Document ) & aDocument );
 
     const VECTOR3D& GetCenter() const { return m_center; }
-    const Bnd_Box& GetMeshBoundingBox() const { return m_meshBoundingBox; }
+    const Bnd_Box&  GetMeshBoundingBox() const { return m_meshBoundingBox; }
+
 private:
     void writeMatrix( BIT_STREAM_WRITER& aBitStreamWriter, const std::vector<float>& aMat );
 
-    std::shared_ptr<DATA_BLOCK> getGroupNodeBlock( const std::string& aGroupNodeName,
-                                                   const PARENT_NODE* aParentNode );
+    std::shared_ptr<DATA_BLOCK> getGroupNodeBlock( const std::string& aGroupNodeName, const PARENT_NODE* aParentNode );
 
     std::shared_ptr<DATA_BLOCK> getModelNodeBlock( const std::string&        aModelNodeName,
                                                    const std::string&        aParentNodeName,
@@ -218,10 +215,11 @@ private:
     std::shared_ptr<DATA_BLOCK> getShadingModifierBlock( const std::string& aShadingModName,
                                                          const std::string& aShaderName );
 
-    std::shared_ptr<DATA_BLOCK>
-    getNodeModifierChain( const std::string& aModifierChainName, const std::string& aModelNodeName,
-                          const std::string& aParentNodeName, const std::string& aModelResourceName,
-                          const std::string& aShaderName, const std::vector<float>& aMat );
+    std::shared_ptr<DATA_BLOCK> getNodeModifierChain( const std::string& aModifierChainName,
+                                                      const std::string& aModelNodeName,
+                                                      const std::string& aParentNodeName,
+                                                      const std::string& aModelResourceName,
+                                                      const std::string& aShaderName, const std::vector<float>& aMat );
 
 
     std::shared_ptr<DATA_BLOCK> getHeaderBlock( uint32_t aDeclSize, uint32_t aContSize );
@@ -231,19 +229,16 @@ private:
                                                           const std::string& aMaterialName );
 
 
-    std::shared_ptr<DATA_BLOCK> getMaterialResourceBlock( const std::string&    aMaterialName,
+    std::shared_ptr<DATA_BLOCK> getMaterialResourceBlock( const std::string&             aMaterialName,
                                                           const NCollection_Vec4<float>& aDiffuseColor,
                                                           const NCollection_Vec3<float>& aSpecularColor );
 
-    std::shared_ptr<DATA_BLOCK>
-    getModelResourceModifierChain( const std::string& aModifierChainName, const MESH* aMesh,
-                                   const std::string& aMeshname );
+    std::shared_ptr<DATA_BLOCK> getModelResourceModifierChain( const std::string& aModifierChainName, const MESH* aMesh,
+                                                               const std::string& aMeshname );
 
-    std::shared_ptr<DATA_BLOCK> getMeshDeclarationBlock( const MESH*        aMesh,
-                                                         const std::string& aMeshName );
+    std::shared_ptr<DATA_BLOCK> getMeshDeclarationBlock( const MESH* aMesh, const std::string& aMeshName );
 
-    std::shared_ptr<DATA_BLOCK> getMeshContinuationBlock( const MESH*        aMesh,
-                                                          const std::string& aMeshName );
+    std::shared_ptr<DATA_BLOCK> getMeshContinuationBlock( const MESH* aMesh, const std::string& aMeshName );
 
 
     std::shared_ptr<DATA_BLOCK> getLightModifierChain( const std::string& aModifierChainName,
@@ -254,9 +249,8 @@ private:
 
     std::shared_ptr<DATA_BLOCK> getLightResourceBlock( const std::string& aLightResourceName );
 
-    std::shared_ptr<DATA_BLOCK>
-    getGroupNodeModifierChain( const std::string&             aModifierChainName,
-                               const std::vector<GROUP_NODE>& aGroupNodes );
+    std::shared_ptr<DATA_BLOCK> getGroupNodeModifierChain( const std::string&             aModifierChainName,
+                                                           const std::vector<GROUP_NODE>& aGroupNodes );
 
     uint32_t writeDataBlock( std::shared_ptr<DATA_BLOCK> b, wxMemoryOutputStream& aStream );
 
@@ -266,22 +260,21 @@ private:
     void collectGeometryRecursive( const TDF_Label& label, const Handle( XCAFDoc_ShapeTool ) & shapeTool,
                                    const Handle( XCAFDoc_ColorTool ) & colorTool,
                                    const Handle( XCAFDoc_VisMaterialTool ) & visMatTool,
-                                   const gp_Trsf&    cumulativeTransform,
-                                   const std::string& baseName,
+                                   const gp_Trsf& cumulativeTransform, const std::string& baseName,
                                    std::unordered_map<NCollection_Vec4<float>, MESH*>& meshesByColor );
 
 
     void getMeshName( const TDF_Label& label, Handle( XCAFDoc_ShapeTool ) shapeTool, MESH* mesh );
 
 
-    std::string                m_filename;
-    VECTOR3D                   m_center;
-    Bnd_Box                    m_meshBoundingBox;
-    std::map<std::string, int> m_meshDedupMap;
-    const uint32_t             m_contextBaseShadingID = 1;
-    bool                       m_includeNormals;
+    std::string                        m_filename;
+    VECTOR3D                           m_center;
+    Bnd_Box                            m_meshBoundingBox;
+    std::map<std::string, int>         m_meshDedupMap;
+    const uint32_t                     m_contextBaseShadingID = 1;
+    bool                               m_includeNormals;
     std::vector<std::unique_ptr<MESH>> m_meshes;
-    std::vector<GROUP_NODE>    m_groupNodes; // dynamic + root grouping nodes
+    std::vector<GROUP_NODE>            m_groupNodes; // dynamic + root grouping nodes
 };
 
 } // namespace U3D

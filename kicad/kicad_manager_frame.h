@@ -41,8 +41,7 @@ class UPDATE_MANAGER;
 class KICAD_MANAGER_FRAME : public EDA_BASE_FRAME
 {
 public:
-    KICAD_MANAGER_FRAME( wxWindow* parent, const wxString& title,
-                         const wxPoint& pos, const wxSize& size );
+    KICAD_MANAGER_FRAME( wxWindow* parent, const wxString& title, const wxPoint& pos, const wxSize& size );
 
     ~KICAD_MANAGER_FRAME();
 
@@ -79,8 +78,7 @@ public:
      * the specified number of fields is the extra number of fields, not the full field count.
      * @return a KISTATUSBAR (derived from wxStatusBar)
      */
-    wxStatusBar* OnCreateStatusBar( int number, long style, wxWindowID id,
-                                    const wxString& name ) override;
+    wxStatusBar* OnCreateStatusBar( int number, long style, wxWindowID id, const wxString& name ) override;
 
     /**
      * Hides the tabs for Editor notebook if there is only 1 page
@@ -101,8 +99,8 @@ public:
     */
     void ImportNonKiCadProject( const wxString& aWindowTitle, const wxString& aFilesWildcard,
                                 const std::vector<std::string>& aSchFileExtensions,
-                                const std::vector<std::string>& aPcbFileExtensions,
-                                int aSchFileType, int aPcbFileType );
+                                const std::vector<std::string>& aPcbFileExtensions, int aSchFileType,
+                                int aPcbFileType );
 
     /**
      * Open dialog to import Altium project files.
@@ -188,8 +186,7 @@ public:
      */
     bool LoadProject( const wxFileName& aProjectFileName );
 
-    void OpenJobsFile( const wxFileName& aFileName, bool aCreate = false,
-                       bool aResaveProjectPreferences = true );
+    void OpenJobsFile( const wxFileName& aFileName, bool aCreate = false, bool aResaveProjectPreferences = true );
 
 
     void LoadSettings( APP_SETTINGS_BASE* aCfg ) override;
@@ -234,7 +231,7 @@ public:
 
     void SetPcmButton( BITMAP_BUTTON* aButton );
 
-    void CreatePCM();   // creates the PLUGIN_CONTENT_MANAGER
+    void CreatePCM(); // creates the PLUGIN_CONTENT_MANAGER
 
     // Used only on Windows: stores the info message about file watcher
     wxString m_FileWatcherInfo;
@@ -272,12 +269,12 @@ private:
     void reloadProjectSettings();
 
 private:
-    bool                  m_openSavedWindows;
-    bool                  m_restoredFromHistory;  ///< Set after restore to mark editors dirty
-    int                   m_leftWinWidth;
-    bool                  m_active_project;
-    bool                  m_showHistoryPanel;
-    bool                  m_showGitCommitPanel;
+    bool m_openSavedWindows;
+    bool m_restoredFromHistory; ///< Set after restore to mark editors dirty
+    int  m_leftWinWidth;
+    bool m_active_project;
+    bool m_showHistoryPanel;
+    bool m_showGitCommitPanel;
 
     PROJECT_TREE_PANE*    m_projectTreePane;
     LOCAL_HISTORY_PANE*   m_historyPane;

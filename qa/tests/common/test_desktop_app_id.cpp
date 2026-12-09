@@ -41,9 +41,9 @@ BOOST_AUTO_TEST_CASE( NonGuiProgramsHaveNoId )
 
 BOOST_AUTO_TEST_CASE( GuiProgramsGetDistinctIds )
 {
-    const wxString kicad    = PGM_BASE::DesktopAppIdForProgram( wxT( "kicad" ) );
+    const wxString kicad = PGM_BASE::DesktopAppIdForProgram( wxT( "kicad" ) );
     const wxString eeschema = PGM_BASE::DesktopAppIdForProgram( wxT( "eeschema" ) );
-    const wxString pcbnew   = PGM_BASE::DesktopAppIdForProgram( wxT( "pcbnew" ) );
+    const wxString pcbnew = PGM_BASE::DesktopAppIdForProgram( wxT( "pcbnew" ) );
 
     // Every GUI app resolves to an id, and the ids are distinct so each groups on its own
     // launcher rather than collapsing together.

@@ -31,8 +31,8 @@ JOB_SPECIAL_COPYFILES::JOB_SPECIAL_COPYFILES() :
 {
     m_params.emplace_back( new JOB_PARAM<wxString>( "source", &m_source, m_source ) );
     m_params.emplace_back( new JOB_PARAM<wxString>( "dest", &m_dest, m_dest ) );
-    m_params.emplace_back( new JOB_PARAM<bool>( "zero_copies_error", &m_generateErrorOnNoCopy,
-                                                m_generateErrorOnNoCopy ) );
+    m_params.emplace_back(
+            new JOB_PARAM<bool>( "zero_copies_error", &m_generateErrorOnNoCopy, m_generateErrorOnNoCopy ) );
     m_params.emplace_back( new JOB_PARAM<bool>( "overwrite", &m_overwriteDest, m_overwriteDest ) );
 }
 
@@ -43,5 +43,4 @@ wxString JOB_SPECIAL_COPYFILES::GetDefaultDescription() const
 }
 
 
-REGISTER_JOB( special_copyfiles, _HKI( "Special: Copy Files" ), KIWAY::KIWAY_FACE_COUNT,
-              JOB_SPECIAL_COPYFILES );
+REGISTER_JOB( special_copyfiles, _HKI( "Special: Copy Files" ), KIWAY::KIWAY_FACE_COUNT, JOB_SPECIAL_COPYFILES );

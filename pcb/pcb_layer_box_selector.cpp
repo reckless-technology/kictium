@@ -32,8 +32,8 @@
 
 
 PCB_LAYER_BOX_SELECTOR::PCB_LAYER_BOX_SELECTOR( wxWindow* parent, wxWindowID id, const wxString& value [[maybe_unused]],
-                                                const wxPoint& pos, const wxSize& size, int n,
-                                                const wxString choices[], int style [[maybe_unused]] ) :
+                                                const wxPoint& pos, const wxSize& size, int n, const wxString choices[],
+                                                int style [[maybe_unused]] ) :
         LAYER_BOX_SELECTOR( parent, id, pos, size, n, choices ),
         m_boardFrame( nullptr ),
         m_showNotEnabledBrdlayers( false ),
@@ -98,7 +98,7 @@ void PCB_LAYER_BOX_SELECTOR::Resync()
     }
 
     if( !m_undefinedLayerName.IsEmpty() )
-        Append( m_undefinedLayerName, wxNullBitmap, (void*)(intptr_t)UNDEFINED_LAYER );
+        Append( m_undefinedLayerName, wxNullBitmap, (void*) (intptr_t) UNDEFINED_LAYER );
 
     // Ensure the size of the widget is enough to show the text and the icon
     // We have to have a selected item when doing this, because otherwise GTK
@@ -111,7 +111,7 @@ void PCB_LAYER_BOX_SELECTOR::Resync()
     SetMinSize( wxSize( -1, -1 ) );
     wxSize bestSize = GetBestSize();
 
-#ifdef __WX_MAC__  // Mac widget GetBestSize() already includes icon width
+#ifdef __WX_MAC__ // Mac widget GetBestSize() already includes icon width
     bestSize.x = GetBestSize().x + size + 10;
 #endif
     SetMinSize( bestSize );

@@ -96,8 +96,11 @@ wxString SafeReadFile( const wxString& aFilePath, const wxString& aReadType [[ma
 //-----<LINE_READER>------------------------------------------------------
 
 LINE_READER::LINE_READER( unsigned aMaxLineLength ) :
-                m_length( 0 ), m_lineNum( 0 ), m_line( nullptr ),
-                m_capacity( 0 ), m_maxLineLength( aMaxLineLength )
+        m_length( 0 ),
+        m_lineNum( 0 ),
+        m_line( nullptr ),
+        m_capacity( 0 ),
+        m_maxLineLength( aMaxLineLength )
 {
     if( aMaxLineLength != 0 )
     {
@@ -105,13 +108,13 @@ LINE_READER::LINE_READER( unsigned aMaxLineLength ) :
         m_capacity = LINE_READER_LINE_INITIAL_SIZE;
 
         // but never go above user's aMaxLineLength, and leave space for trailing nul
-        if( m_capacity > aMaxLineLength+1 )
-            m_capacity = aMaxLineLength+1;
+        if( m_capacity > aMaxLineLength + 1 )
+            m_capacity = aMaxLineLength + 1;
 
         // Be sure there is room for a null EOL char, so reserve at least capacity+1 bytes
         // to ensure capacity line length and avoid corner cases
         // Use capacity+5 to cover and corner case
-        m_line = new char[m_capacity+5];
+        m_line = new char[m_capacity + 5];
 
         m_line[0] = '\0';
     }
@@ -128,8 +131,8 @@ void LINE_READER::expandCapacity( unsigned aNewsize )
 {
     // m_length can equal maxLineLength and nothing breaks, there's room for
     // the terminating nul. cannot go over this.
-    if( aNewsize > m_maxLineLength+1 )
-        aNewsize = m_maxLineLength+1;
+    if( aNewsize > m_maxLineLength + 1 )
+        aNewsize = m_maxLineLength + 1;
 
     if( aNewsize > m_capacity )
     {
@@ -138,9 +141,9 @@ void LINE_READER::expandCapacity( unsigned aNewsize )
         // resize the buffer, and copy the original data
         // Be sure there is room for the null EOL char, so reserve capacity+1 bytes
         // to ensure capacity line length. Use capacity+5 to cover and corner case
-        char* bigger = new char[m_capacity+5];
+        char* bigger = new char[m_capacity + 5];
 
-        wxASSERT( m_capacity >= m_length+1 );
+        wxASSERT( m_capacity >= m_length + 1 );
 
         memcpy( bigger, m_line, m_length );
         bigger[m_length] = 0;
@@ -151,27 +154,27 @@ void LINE_READER::expandCapacity( unsigned aNewsize )
 }
 
 
-FILE_LINE_READER::FILE_LINE_READER( const wxString& aFileName, unsigned aStartingLineNumber,
-                                    unsigned aMaxLineLength ):
-    LINE_READER( aMaxLineLength ), m_iOwn( true )
+FILE_LINE_READER::FILE_LINE_READER( const wxString& aFileName, unsigned aStartingLineNumber, unsigned aMaxLineLength ) :
+        LINE_READER( aMaxLineLength ),
+        m_iOwn( true )
 {
     m_fp = KIPLATFORM::IO::SeqFOpen( aFileName, wxT( "rt" ) );
 
     if( !m_fp )
         THROW_IO_ERRORF( _( "Unable to open %s for reading." ), aFileName.GetData() );
 
-    m_source  = aFileName;
+    m_source = aFileName;
     m_lineNum = aStartingLineNumber;
 }
 
 
-FILE_LINE_READER::FILE_LINE_READER( FILE* aFile, const wxString& aFileName,
-                    bool doOwn,
-                    unsigned aStartingLineNumber,
-                    unsigned aMaxLineLength ) :
-    LINE_READER( aMaxLineLength ), m_iOwn( doOwn ), m_fp( aFile )
+FILE_LINE_READER::FILE_LINE_READER( FILE* aFile, const wxString& aFileName, bool doOwn, unsigned aStartingLineNumber,
+                                    unsigned aMaxLineLength ) :
+        LINE_READER( aMaxLineLength ),
+        m_iOwn( doOwn ),
+        m_fp( aFile )
 {
-    m_source  = aFileName;
+    m_source = aFileName;
     m_lineNum = aStartingLineNumber;
 }
 
@@ -217,13 +220,13 @@ char* FILE_LINE_READER::ReadLine()
         if( cc == EOF )
             break;
 
-        m_line[ m_length++ ] = (char) cc;
+        m_line[m_length++] = (char) cc;
 
         if( cc == '\n' )
             break;
     }
 
-    m_line[ m_length ] = 0;
+    m_line[m_length] = 0;
 
     // m_lineNum is incremented even if there was no line read, because this
     // leads to better error reporting when we hit an end of file.
@@ -233,9 +236,10 @@ char* FILE_LINE_READER::ReadLine()
 }
 
 
-STRING_LINE_READER::STRING_LINE_READER( const std::string& aString, const wxString& aSource ):
-    LINE_READER( LINE_READER_LINE_DEFAULT_MAX ),
-    m_lines( aString ), m_ndx( 0 )
+STRING_LINE_READER::STRING_LINE_READER( const std::string& aString, const wxString& aSource ) :
+        LINE_READER( LINE_READER_LINE_DEFAULT_MAX ),
+        m_lines( aString ),
+        m_ndx( 0 )
 {
     // Clipboard text should be nice and _use multiple lines_ so that
     // we can report _line number_ oriented error messages when parsing.
@@ -243,36 +247,36 @@ STRING_LINE_READER::STRING_LINE_READER( const std::string& aString, const wxStri
 }
 
 
-STRING_LINE_READER::STRING_LINE_READER( const STRING_LINE_READER& aStartingPoint ):
-    LINE_READER( LINE_READER_LINE_DEFAULT_MAX ),
-    m_lines( aStartingPoint.m_lines ),
-    m_ndx( aStartingPoint.m_ndx )
+STRING_LINE_READER::STRING_LINE_READER( const STRING_LINE_READER& aStartingPoint ) :
+        LINE_READER( LINE_READER_LINE_DEFAULT_MAX ),
+        m_lines( aStartingPoint.m_lines ),
+        m_ndx( aStartingPoint.m_ndx )
 {
     // since we are keeping the same "source" name, for error reporting purposes
     // we need to have the same notion of line number and offset.
 
-    m_source  = aStartingPoint.m_source;
+    m_source = aStartingPoint.m_source;
     m_lineNum = aStartingPoint.m_lineNum;
 }
 
 
 char* STRING_LINE_READER::ReadLine()
 {
-    size_t  nlOffset = m_lines.find( '\n', m_ndx );
+    size_t   nlOffset = m_lines.find( '\n', m_ndx );
     unsigned new_length;
 
     if( nlOffset == std::string::npos )
         new_length = m_lines.length() - m_ndx;
     else
-        new_length = nlOffset - m_ndx + 1;     // include the newline, so +1
+        new_length = nlOffset - m_ndx + 1; // include the newline, so +1
 
     if( new_length )
     {
         if( new_length >= m_maxLineLength )
-            THROW_IO_ERROR( _("Line length exceeded") );
+            THROW_IO_ERROR( _( "Line length exceeded" ) );
 
-        if( new_length+1 > m_capacity )   // +1 for terminating nul
-            expandCapacity( new_length+1 );
+        if( new_length + 1 > m_capacity ) // +1 for terminating nul
+            expandCapacity( new_length + 1 );
 
         wxASSERT( m_ndx + new_length <= m_lines.length() );
 
@@ -281,17 +285,16 @@ char* STRING_LINE_READER::ReadLine()
     }
 
     m_length = new_length;
-    ++m_lineNum;      // this gets incremented even if no bytes were read
+    ++m_lineNum; // this gets incremented even if no bytes were read
     m_line[m_length] = 0;
 
     return m_length ? m_line : nullptr;
 }
 
 
-INPUTSTREAM_LINE_READER::INPUTSTREAM_LINE_READER( wxInputStream* aStream,
-                                                  const wxString& aSource ) :
-    LINE_READER( LINE_READER_LINE_DEFAULT_MAX ),
-    m_stream( aStream )
+INPUTSTREAM_LINE_READER::INPUTSTREAM_LINE_READER( wxInputStream* aStream, const wxString& aSource ) :
+        LINE_READER( LINE_READER_LINE_DEFAULT_MAX ),
+        m_stream( aStream )
 {
     m_source = aSource;
 }
@@ -299,7 +302,7 @@ INPUTSTREAM_LINE_READER::INPUTSTREAM_LINE_READER( wxInputStream* aStream,
 
 char* INPUTSTREAM_LINE_READER::ReadLine()
 {
-    m_length  = 0;
+    m_length = 0;
 
     for( ;; )
     {
@@ -315,13 +318,13 @@ char* INPUTSTREAM_LINE_READER::ReadLine()
         if( !m_stream->LastRead() )
             break;
 
-        m_line[ m_length++ ] = cc;
+        m_line[m_length++] = cc;
 
         if( cc == '\n' )
             break;
     }
 
-    m_line[ m_length ] = 0;
+    m_line[m_length] = 0;
 
     // m_lineNum is incremented even if there was no line read, because this
     // leads to better error reporting when we hit an end of file.
@@ -349,23 +352,24 @@ const char* OUTPUTFORMATTER::GetQuoteChar( const char* wrapee, const char* quote
 
     bool isFirst = true;
 
-    for(  ; *wrapee;  ++wrapee, isFirst = false )
+    for( ; *wrapee; ++wrapee, isFirst = false )
     {
-        static const char quoteThese[] = "\t ()"
-            "%"   // per Alfons of freerouting.net, he does not like this unquoted as of 1-Feb-2008
-            "{}"  // guessing that these are problems too
-            ;
+        static const char quoteThese[] =
+                "\t ()"
+                "%"  // per Alfons of freerouting.net, he does not like this unquoted as of 1-Feb-2008
+                "{}" // guessing that these are problems too
+                ;
 
         // if the string to be wrapped (wrapee) has a delimiter in it,
         // return the quote_char so caller wraps the wrapee.
         if( strchr( quoteThese, *wrapee ) )
             return quote_char;
 
-        if( !isFirst  &&  '-' == *wrapee )
+        if( !isFirst && '-' == *wrapee )
             return quote_char;
     }
 
-    return "";  // caller does not need to wrap, can use an unwrapped string.
+    return ""; // caller does not need to wrap, can use an unwrapped string.
 }
 
 
@@ -392,7 +396,7 @@ int OUTPUTFORMATTER::vprint( const char* fmt, va_list ap )
         ret = vsnprintf( &m_buffer[0], m_buffer.size(), fmt, tmp );
     }
 
-    va_end( tmp );      // Release the temporary va_list, initialised from ap
+    va_end( tmp ); // Release the temporary va_list, initialised from ap
 
     if( ret > 0 )
         write( &m_buffer[0], ret );
@@ -415,7 +419,7 @@ int OUTPUTFORMATTER::sprint( const char* fmt, ... )
 
 int OUTPUTFORMATTER::Indent( int aNestLevel )
 {
-#define NESTWIDTH           2   ///< how many spaces per nestLevel
+#define NESTWIDTH 2 ///< how many spaces per nestLevel
 
     int total = 0;
 
@@ -431,7 +435,7 @@ int OUTPUTFORMATTER::Indent( int aNestLevel )
 
 int OUTPUTFORMATTER::Print( int nestLevel, const char* fmt, ... )
 {
-    va_list     args;
+    va_list args;
 
     va_start( args, fmt );
 
@@ -448,7 +452,7 @@ int OUTPUTFORMATTER::Print( int nestLevel, const char* fmt, ... )
 
 int OUTPUTFORMATTER::Print( const char* fmt, ... )
 {
-    va_list     args;
+    va_list args;
 
     va_start( args, fmt );
 
@@ -491,8 +495,7 @@ std::string OUTPUTFORMATTER::Quotes( const std::string& aWrapee ) const
             ret += '\\';
             ret += '"';
             break;
-        default:
-            ret += *it;
+        default: ret += *it;
         }
     }
 
@@ -642,8 +645,7 @@ public:
             // fails (e.g. on NFS); the flush error below is the one to report.
             Abandon();
 
-            THROW_IO_ERRORF( _( "Cannot flush '%s' to disk: %s" ), m_tempPath,
-                             wxString::FromUTF8( strerror( err ) ) );
+            THROW_IO_ERRORF( _( "Cannot flush '%s' to disk: %s" ), m_tempPath, wxString::FromUTF8( strerror( err ) ) );
         }
 
         if( Abandon() != 0 )

@@ -73,13 +73,13 @@ static PANE_METADATA buildMetadata( wxAuiPaneInfo& aInfo, size_t aIndex )
 {
     PANE_METADATA meta;
 
-    meta.paneInfo   = &aInfo;
-    meta.name       = aInfo.name;
-    meta.caption    = aInfo.caption;
-    meta.isToolbar  = aInfo.IsToolbar();
-    meta.isCenter   = ( aInfo.dock_direction == wxAUI_DOCK_CENTER );
+    meta.paneInfo = &aInfo;
+    meta.name = aInfo.name;
+    meta.caption = aInfo.caption;
+    meta.isToolbar = aInfo.IsToolbar();
+    meta.isCenter = ( aInfo.dock_direction == wxAUI_DOCK_CENTER );
     meta.isNotebook = aInfo.window && wxDynamicCast( aInfo.window, wxAuiNotebook );
-    meta.index      = aIndex;
+    meta.index = aIndex;
 
     if( aInfo.window )
     {
@@ -96,12 +96,12 @@ static void addDockLayout( nlohmann::json& aNode, const wxAuiDockLayoutInfo& aLa
 {
     nlohmann::json dock = nlohmann::json::object();
 
-    dock["direction"]  = aLayout.dock_direction;
-    dock["layer"]      = aLayout.dock_layer;
-    dock["row"]        = aLayout.dock_row;
-    dock["position"]   = aLayout.dock_pos;
+    dock["direction"] = aLayout.dock_direction;
+    dock["layer"] = aLayout.dock_layer;
+    dock["row"] = aLayout.dock_row;
+    dock["position"] = aLayout.dock_pos;
     dock["proportion"] = aLayout.dock_proportion;
-    dock["size"]       = aLayout.dock_size;
+    dock["size"] = aLayout.dock_size;
 
     aNode["dock"] = std::move( dock );
 }
@@ -111,30 +111,29 @@ static void readDockLayout( const nlohmann::json& aNode, wxAuiDockLayoutInfo& aL
     if( !aNode.is_object() )
         return;
 
-    aLayout.dock_direction   = aNode.value( "direction", aLayout.dock_direction );
-    aLayout.dock_layer       = aNode.value( "layer", aLayout.dock_layer );
-    aLayout.dock_row         = aNode.value( "row", aLayout.dock_row );
-    aLayout.dock_pos         = aNode.value( "position", aLayout.dock_pos );
-    aLayout.dock_proportion  = aNode.value( "proportion", aLayout.dock_proportion );
-    aLayout.dock_size        = aNode.value( "size", aLayout.dock_size );
+    aLayout.dock_direction = aNode.value( "direction", aLayout.dock_direction );
+    aLayout.dock_layer = aNode.value( "layer", aLayout.dock_layer );
+    aLayout.dock_row = aNode.value( "row", aLayout.dock_row );
+    aLayout.dock_pos = aNode.value( "position", aLayout.dock_pos );
+    aLayout.dock_proportion = aNode.value( "proportion", aLayout.dock_proportion );
+    aLayout.dock_size = aNode.value( "size", aLayout.dock_size );
 }
 
 class JSON_SERIALIZER : public wxAuiSerializer
 {
 public:
-    explicit JSON_SERIALIZER( wxAuiManager& aManager ) : m_manager( aManager ), m_paneIndex( 0 )
+    explicit JSON_SERIALIZER( wxAuiManager& aManager ) :
+            m_manager( aManager ),
+            m_paneIndex( 0 )
     {
         m_root = nlohmann::json::object();
     }
 
-    nlohmann::json GetState() const
-    {
-        return m_root;
-    }
+    nlohmann::json GetState() const { return m_root; }
 
     void BeforeSave() override
     {
-        m_root["format"]  = "kicad.wxaui";
+        m_root["format"] = "kicad.wxaui";
         m_root["version"] = 1;
     }
 
@@ -169,10 +168,10 @@ public:
         wxAuiPaneInfo& info = m_manager.GetPane( aPane.name );
 
         nlohmann::json meta = nlohmann::json::object();
-        meta["toolbar"]  = info.IsToolbar();
-        meta["center"]   = ( info.dock_direction == wxAUI_DOCK_CENTER );
+        meta["toolbar"] = info.IsToolbar();
+        meta["center"] = ( info.dock_direction == wxAUI_DOCK_CENTER );
         meta["notebook"] = info.window && wxDynamicCast( info.window, wxAuiNotebook );
-        meta["index"]    = m_paneIndex++;
+        meta["index"] = m_paneIndex++;
 
         if( info.window )
         {
@@ -193,15 +192,9 @@ public:
         m_panes.push_back( std::move( pane ) );
     }
 
-    void AfterSavePanes() override
-    {
-        m_root["panes"] = std::move( m_panes );
-    }
+    void AfterSavePanes() override { m_root["panes"] = std::move( m_panes ); }
 
-    void BeforeSaveNotebooks() override
-    {
-        m_notebooks = nlohmann::json::array();
-    }
+    void BeforeSaveNotebooks() override { m_notebooks = nlohmann::json::array(); }
 
     void BeforeSaveNotebook( const wxString& aName ) override
     {
@@ -225,8 +218,8 @@ public:
         if( !info.caption.IsEmpty() )
             meta["caption"] = info.caption.ToStdString();
 
-        meta["toolbar"]  = info.IsToolbar();
-        meta["center"]   = ( info.dock_direction == wxAUI_DOCK_CENTER );
+        meta["toolbar"] = info.IsToolbar();
+        meta["center"] = ( info.dock_direction == wxAUI_DOCK_CENTER );
         meta["notebook"] = true;
 
         m_currentNotebook["meta"] = std::move( meta );
@@ -266,19 +259,21 @@ public:
     void AfterSave() override {}
 
 private:
-    wxAuiManager&   m_manager;
-    nlohmann::json  m_root;
-    nlohmann::json  m_panes;
-    nlohmann::json  m_notebooks;
-    nlohmann::json  m_currentNotebook;
-    size_t          m_paneIndex;
+    wxAuiManager&  m_manager;
+    nlohmann::json m_root;
+    nlohmann::json m_panes;
+    nlohmann::json m_notebooks;
+    nlohmann::json m_currentNotebook;
+    size_t         m_paneIndex;
 };
 
 class JSON_DESERIALIZER : public wxAuiDeserializer
 {
 public:
-    JSON_DESERIALIZER( wxAuiManager& aManager, const nlohmann::json& aState )
-            : wxAuiDeserializer( aManager ), m_manager( aManager ), m_state( aState )
+    JSON_DESERIALIZER( wxAuiManager& aManager, const nlohmann::json& aState ) :
+            wxAuiDeserializer( aManager ),
+            m_manager( aManager ),
+            m_state( aState )
     {
         if( !m_state.is_object() )
             throw std::runtime_error( "Invalid AUI layout state" );
@@ -330,13 +325,13 @@ public:
                 if( floating.contains( "rect" ) )
                 {
                     wxRect rect = floating["rect"].get<wxRect>();
-                    pane.floating_pos  = rect.GetPosition();
+                    pane.floating_pos = rect.GetPosition();
                     pane.floating_size = rect.GetSize();
                 }
             }
 
             pane.is_maximized = jsonPane.value( "maximized", false );
-            pane.is_hidden    = jsonPane.value( "hidden", false );
+            pane.is_hidden = jsonPane.value( "hidden", false );
 
             wxAuiPaneInfo* actualPane = matchPane( jsonPane, metadata, used );
 
@@ -425,10 +420,10 @@ public:
             const nlohmann::json& meta = notebook.value( "meta", nlohmann::json::object() );
 
             const wxString storedWindowName = wxString::FromUTF8( meta.value( "window_name", std::string() ) );
-            const wxString storedClassName  = wxString::FromUTF8( meta.value( "class_name", std::string() ) );
+            const wxString storedClassName = wxString::FromUTF8( meta.value( "class_name", std::string() ) );
 
-            const bool toolbar  = meta.value( "toolbar", false );
-            const bool center   = meta.value( "center", false );
+            const bool toolbar = meta.value( "toolbar", false );
+            const bool center = meta.value( "center", false );
             const bool notebookFlag = meta.value( "notebook", false );
 
             if( toolbar != paneInfo.IsToolbar() || center != ( paneInfo.dock_direction == wxAUI_DOCK_CENTER ) )
@@ -447,14 +442,10 @@ public:
         return {};
     }
 
-    wxWindow* CreatePaneWindow( wxAuiPaneInfo& ) override
-    {
-        return nullptr;
-    }
+    wxWindow* CreatePaneWindow( wxAuiPaneInfo& ) override { return nullptr; }
 
 private:
-    wxAuiPaneInfo* matchPane( const nlohmann::json& aJson,
-                              const std::vector<PANE_METADATA>& aMetadata,
+    wxAuiPaneInfo* matchPane( const nlohmann::json& aJson, const std::vector<PANE_METADATA>& aMetadata,
                               const std::set<wxAuiPaneInfo*>& aUsed ) const
     {
         auto selectCandidate = [&aUsed]( wxAuiPaneInfo* pane ) -> bool
@@ -472,16 +463,16 @@ private:
                 return &pane;
         }
 
-        wxAuiPaneInfo* match = nullptr;
+        wxAuiPaneInfo*        match = nullptr;
         const nlohmann::json& meta = aJson.value( "meta", nlohmann::json::object() );
 
         const wxString windowName = wxString::FromUTF8( meta.value( "window_name", std::string() ) );
-        const wxString className  = wxString::FromUTF8( meta.value( "class_name", std::string() ) );
-        const wxString caption    = wxString::FromUTF8( meta.value( "caption", std::string() ) );
-        const bool     isToolbar  = meta.value( "toolbar", false );
-        const bool     isCenter   = meta.value( "center", false );
+        const wxString className = wxString::FromUTF8( meta.value( "class_name", std::string() ) );
+        const wxString caption = wxString::FromUTF8( meta.value( "caption", std::string() ) );
+        const bool     isToolbar = meta.value( "toolbar", false );
+        const bool     isCenter = meta.value( "center", false );
         const bool     isNotebook = meta.value( "notebook", false );
-        const size_t   index      = meta.value( "index", std::numeric_limits<size_t>::max() );
+        const size_t   index = meta.value( "index", std::numeric_limits<size_t>::max() );
 
         auto findBy = [&]( auto predicate ) -> wxAuiPaneInfo*
         {
@@ -506,10 +497,11 @@ private:
 
         if( !windowName.IsEmpty() )
         {
-            match = findBy( [&]( const PANE_METADATA& data )
-                            {
-                                return data.windowName == windowName;
-                            } );
+            match = findBy(
+                    [&]( const PANE_METADATA& data )
+                    {
+                        return data.windowName == windowName;
+                    } );
 
             if( match )
                 return match;
@@ -517,22 +509,23 @@ private:
 
         if( !className.IsEmpty() )
         {
-            match = findBy( [&]( const PANE_METADATA& data )
-                            {
-                                if( data.className != className )
-                                    return false;
+            match = findBy(
+                    [&]( const PANE_METADATA& data )
+                    {
+                        if( data.className != className )
+                            return false;
 
-                                if( data.isToolbar != isToolbar )
-                                    return false;
+                        if( data.isToolbar != isToolbar )
+                            return false;
 
-                                if( data.isCenter != isCenter )
-                                    return false;
+                        if( data.isCenter != isCenter )
+                            return false;
 
-                                if( data.isNotebook != isNotebook )
-                                    return false;
+                        if( data.isNotebook != isNotebook )
+                            return false;
 
-                                return true;
-                            } );
+                        return true;
+                    } );
 
             if( match )
                 return match;
@@ -540,10 +533,11 @@ private:
 
         if( index != std::numeric_limits<size_t>::max() )
         {
-            match = findBy( [&]( const PANE_METADATA& data )
-                            {
-                                return data.index == index;
-                            } );
+            match = findBy(
+                    [&]( const PANE_METADATA& data )
+                    {
+                        return data.index == index;
+                    } );
 
             if( match )
                 return match;
@@ -551,31 +545,33 @@ private:
 
         if( !caption.IsEmpty() )
         {
-            match = findBy( [&]( const PANE_METADATA& data )
-                            {
-                                return data.caption == caption;
-                            } );
+            match = findBy(
+                    [&]( const PANE_METADATA& data )
+                    {
+                        return data.caption == caption;
+                    } );
 
             if( match )
                 return match;
         }
 
-        match = findBy( [&]( const PANE_METADATA& data )
-                        {
-                            if( data.isToolbar != isToolbar )
-                                return false;
+        match = findBy(
+                [&]( const PANE_METADATA& data )
+                {
+                    if( data.isToolbar != isToolbar )
+                        return false;
 
-                            if( data.isNotebook != isNotebook )
-                                return false;
+                    if( data.isNotebook != isNotebook )
+                        return false;
 
-                            return true;
-                        } );
+                    return true;
+                } );
 
         return match;
     }
 
-    wxAuiManager& m_manager;
-    nlohmann::json m_state;
+    wxAuiManager&               m_manager;
+    nlohmann::json              m_state;
     std::vector<nlohmann::json> m_serializedPanes;
     std::vector<nlohmann::json> m_serializedNotebooks;
 };
@@ -583,7 +579,8 @@ private:
 #endif
 } // namespace
 
-WX_AUI_JSON_SERIALIZER::WX_AUI_JSON_SERIALIZER( wxAuiManager& aManager ) : m_manager( aManager )
+WX_AUI_JSON_SERIALIZER::WX_AUI_JSON_SERIALIZER( wxAuiManager& aManager ) :
+        m_manager( aManager )
 {
 }
 

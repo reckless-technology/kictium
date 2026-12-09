@@ -162,9 +162,7 @@ BOOST_AUTO_TEST_CASE( CaptureStrokeAndFillSemantics )
     BOOST_CHECK( std::all_of( reverseDiagonal.begin(), reverseDiagonal.end(),
                               []( const SEG& aLine )
                               {
-                                  return static_cast<int64_t>( aLine.B.x - aLine.A.x )
-                                             * ( aLine.B.y - aLine.A.y )
-                                         < 0;
+                                  return static_cast<int64_t>( aLine.B.x - aLine.A.x ) * ( aLine.B.y - aLine.A.y ) < 0;
                               } ) );
 
     std::vector<SEG> diagonalCross = OrcadHatchLines( rect, 5, OrcadHatchPitchIu( legacyModified ) );
@@ -175,9 +173,15 @@ BOOST_AUTO_TEST_CASE( CaptureStrokeAndFillSemantics )
     BOOST_CHECK_GT( orthogonalCross.size(), 40u );
     BOOST_CHECK_LT( orthogonalCross.size(), 48u );
     BOOST_CHECK( std::any_of( orthogonalCross.begin(), orthogonalCross.end(),
-                              []( const SEG& aLine ) { return aLine.A.x == aLine.B.x; } ) );
+                              []( const SEG& aLine )
+                              {
+                                  return aLine.A.x == aLine.B.x;
+                              } ) );
     BOOST_CHECK( std::any_of( orthogonalCross.begin(), orthogonalCross.end(),
-                              []( const SEG& aLine ) { return aLine.A.y == aLine.B.y; } ) );
+                              []( const SEG& aLine )
+                              {
+                                  return aLine.A.y == aLine.B.y;
+                              } ) );
 
     std::vector<SEG> currentCross = OrcadHatchLines( rect, 5, OrcadHatchPitchIu( currentModified ) );
     BOOST_CHECK_GT( currentCross.size(), 20u );
@@ -268,7 +272,7 @@ BOOST_AUTO_TEST_CASE( OlePreviewWithMultiplePresentationStreams )
     for( size_t markerIndex = 0; markerIndex < markers.size(); ++markerIndex )
     {
         const auto& marker = markers[markerIndex];
-        auto markerPos = std::search( bytes.begin(), bytes.end(), marker.begin(), marker.end() );
+        auto        markerPos = std::search( bytes.begin(), bytes.end(), marker.begin(), marker.end() );
         BOOST_REQUIRE( markerPos != bytes.end() );
 
         size_t offset = static_cast<size_t>( std::distance( bytes.begin(), markerPos ) );
@@ -415,10 +419,8 @@ BOOST_AUTO_TEST_CASE( OccurrencePowerAliasJoinsDistinctChildNetNames )
     BOOST_REQUIRE( pinNets.count( { wxS( "C126" ), wxS( "1" ) } ) );
     BOOST_REQUIRE( pinNets.count( { wxS( "U15" ), wxS( "3" ) } ) );
     BOOST_REQUIRE( pinNets.count( { wxS( "U15" ), wxS( "8" ) } ) );
-    BOOST_CHECK_EQUAL( pinNets.at( { wxS( "C126" ), wxS( "1" ) } ),
-                       pinNets.at( { wxS( "U15" ), wxS( "3" ) } ) );
-    BOOST_CHECK_EQUAL( pinNets.at( { wxS( "U15" ), wxS( "8" ) } ),
-                       pinNets.at( { wxS( "U15" ), wxS( "3" ) } ) );
+    BOOST_CHECK_EQUAL( pinNets.at( { wxS( "C126" ), wxS( "1" ) } ), pinNets.at( { wxS( "U15" ), wxS( "3" ) } ) );
+    BOOST_CHECK_EQUAL( pinNets.at( { wxS( "U15" ), wxS( "8" ) } ), pinNets.at( { wxS( "U15" ), wxS( "3" ) } ) );
 }
 
 
@@ -1162,9 +1164,8 @@ BOOST_AUTO_TEST_CASE( CisVariantFallbackUsesBytewiseFirstBomName )
     if( !corpusEnv || !*corpusEnv )
         return;
 
-    std::filesystem::path dsn =
-            std::filesystem::path( corpusEnv ) / "PADS" / "skyworks-eval" / "SI34061FB12V4KIT"
-            / "si34061-evb-ext_1.7.1.20220111" / "schematic" / "SI34061-EVB-EXT.DSN";
+    std::filesystem::path dsn = std::filesystem::path( corpusEnv ) / "PADS" / "skyworks-eval" / "SI34061FB12V4KIT"
+                                / "si34061-evb-ext_1.7.1.20220111" / "schematic" / "SI34061-EVB-EXT.DSN";
 
     if( !std::filesystem::exists( dsn ) )
     {
@@ -1381,9 +1382,9 @@ BOOST_AUTO_TEST_CASE( OccurrenceFlatNetConnectsAcrossPagesWithoutOffpageSymbols 
     SCH_IO_ORCAD plugin;
     plugin.LoadSchematicFile( dsn.string(), schematic.get() );
 
-    auto [consistent, checkable] =
-            checkConnectivity( *schematic, { { terminalToken( "J3", "38" ), terminalToken( "RP49", "7" ),
-                                                terminalToken( "U6", "D10" ) } } );
+    auto [consistent, checkable] = checkConnectivity(
+            *schematic,
+            { { terminalToken( "J3", "38" ), terminalToken( "RP49", "7" ), terminalToken( "U6", "D10" ) } } );
     BOOST_CHECK_EQUAL( checkable, 1 );
     BOOST_CHECK_EQUAL( consistent, 1 );
 }
@@ -1396,11 +1397,10 @@ static std::map<std::string, std::vector<std::string>> collectImportedUuids( con
     auto itemIdentity = []( const SCH_ITEM& item, const SCH_SHEET_PATH& path )
     {
         std::ostringstream identity;
-        const VECTOR2I position = item.GetPosition();
-        const BOX2I bounds = item.GetBoundingBox();
-        identity << item.Type() << ':' << item.GetLayer() << ':' << position.x << ',' << position.y
-                 << ':' << bounds.GetX() << ',' << bounds.GetY() << ',' << bounds.GetWidth() << ','
-                 << bounds.GetHeight();
+        const VECTOR2I     position = item.GetPosition();
+        const BOX2I        bounds = item.GetBoundingBox();
+        identity << item.Type() << ':' << item.GetLayer() << ':' << position.x << ',' << position.y << ':'
+                 << bounds.GetX() << ',' << bounds.GetY() << ',' << bounds.GetWidth() << ',' << bounds.GetHeight();
 
         auto text = [&]( const wxString& value )
         {
@@ -1422,8 +1422,8 @@ static std::map<std::string, std::vector<std::string>> collectImportedUuids( con
 
         if( const auto* shape = dynamic_cast<const SCH_SHAPE*>( &item ) )
         {
-            identity << ':' << static_cast<int>( shape->GetShape() ) << ':' << shape->GetStart().x
-                     << ',' << shape->GetStart().y << ':' << shape->GetEnd().x << ',' << shape->GetEnd().y;
+            identity << ':' << static_cast<int>( shape->GetShape() ) << ':' << shape->GetStart().x << ','
+                     << shape->GetStart().y << ':' << shape->GetEnd().x << ',' << shape->GetEnd().y;
 
             if( shape->GetShape() == SHAPE_T::POLY )
                 identity << ':' << shape->GetPolyShape().Format();
@@ -1464,7 +1464,7 @@ static std::map<std::string, std::vector<std::string>> collectImportedUuids( con
 
         for( size_t index = 0; index < path.size(); ++index )
         {
-            SCH_SHEET* sheet = path.at( index );
+            SCH_SHEET*        sheet = path.at( index );
             const std::string name = sheet->GetName().ToStdString( wxConvUTF8 );
             scope += std::to_string( name.size() ) + ':' + name + '/';
         }
@@ -1738,8 +1738,7 @@ BOOST_AUTO_TEST_CASE( AutoGeneratedNetNamesAreMappedWithoutNamingLabels )
                 if( auto* label = dynamic_cast<SCH_LABEL_BASE*>( item ) )
                 {
                     BOOST_CHECK_NE( label->GetText(), sourceName );
-                    BOOST_CHECK( label->GetTextColor() == KIGFX::COLOR4D::UNSPECIFIED
-                                 || label->GetTextColor().a > 0 );
+                    BOOST_CHECK( label->GetTextColor() == KIGFX::COLOR4D::UNSPECIFIED || label->GetTextColor().a > 0 );
                 }
             }
         }
@@ -1835,7 +1834,7 @@ BOOST_AUTO_TEST_CASE( CaptureNetIdsAndBlankUnitLettersAreAuthoritative )
     BOOST_CHECK_EQUAL( findNet( "LED, Config", "D3", "1" ), findNet( "LED, Config", "Q1", "3" ) );
     BOOST_CHECK_EQUAL( findNet( "LED, Config", "R77", "1" ), findNet( "LED, Config", "Q1", "5" ) );
 
-    std::set<int> q1Units;
+    std::set<int>      q1Units;
     std::set<wxString> q1ShownReferences;
 
     for( const SCH_SHEET_PATH& path : sheets )
@@ -1859,8 +1858,8 @@ BOOST_AUTO_TEST_CASE( CaptureNetIdsAndBlankUnitLettersAreAuthoritative )
     BOOST_CHECK_EQUAL_COLLECTIONS( q1Units.begin(), q1Units.end(), expectedUnits.begin(), expectedUnits.end() );
 
     const std::set<wxString> expectedShownReferences = { wxS( "Q1" ) };
-    BOOST_CHECK_EQUAL_COLLECTIONS( q1ShownReferences.begin(), q1ShownReferences.end(),
-                                   expectedShownReferences.begin(), expectedShownReferences.end() );
+    BOOST_CHECK_EQUAL_COLLECTIONS( q1ShownReferences.begin(), q1ShownReferences.end(), expectedShownReferences.begin(),
+                                   expectedShownReferences.end() );
 }
 
 
@@ -1878,14 +1877,14 @@ BOOST_AUTO_TEST_CASE( BusMembersWithoutLocalWiresRetainNetMapReferences )
 
     SETTINGS_MANAGER manager;
     manager.LoadProject( "" );
-    SCHEMATIC schematic( &manager.Prj() );
+    SCHEMATIC    schematic( &manager.Prj() );
     SCH_IO_ORCAD plugin;
     plugin.LoadSchematicFile( dsn.string(), &schematic );
     schematic.RefreshHierarchy();
     const IMPORT_NET_MAP* map = schematic.GetImportNetMap();
     BOOST_REQUIRE( map );
-    bool memberFound = false;
-    bool bundleFound = false;
+    bool     memberFound = false;
+    bool     bundleFound = false;
     wxString actualName = terminalNetName( schematic, wxS( "J10" ), wxS( "25" ) );
     BOOST_REQUIRE( !actualName.IsEmpty() );
 
@@ -1914,10 +1913,10 @@ BOOST_AUTO_TEST_CASE( BusMembersWithoutLocalWiresRetainNetMapReferences )
         for( const IMPORT_NET_TERMINAL& terminal : entry.terminals )
         {
             SCH_SHEET_PATH path;
-            auto* symbol = dynamic_cast<SCH_SYMBOL*>( schematic.ResolveItem( terminal.symbolUuid, &path ) );
+            auto*          symbol = dynamic_cast<SCH_SYMBOL*>( schematic.ResolveItem( terminal.symbolUuid, &path ) );
             BOOST_REQUIRE( symbol );
-            mappedTerminals.insert( terminalToken( symbol->GetRef( &path, false ).ToStdString(),
-                                                   terminal.pinNumber.ToStdString() ) );
+            mappedTerminals.insert(
+                    terminalToken( symbol->GetRef( &path, false ).ToStdString(), terminal.pinNumber.ToStdString() ) );
         }
 
         const std::set<std::string> expected = { "J10.25", "R77.2", "RP16.7", "U10.R8" };
@@ -1943,7 +1942,7 @@ BOOST_AUTO_TEST_CASE( NetMapIncludesPinsConnectedByImportJunctionCleanup )
 
     SETTINGS_MANAGER manager;
     manager.LoadProject( "" );
-    SCHEMATIC schematic( &manager.Prj() );
+    SCHEMATIC    schematic( &manager.Prj() );
     SCH_IO_ORCAD plugin;
     plugin.LoadSchematicFile( dsn.string(), &schematic );
     const IMPORT_NET_MAP* map = schematic.GetImportNetMap();
@@ -1981,7 +1980,7 @@ BOOST_AUTO_TEST_CASE( HierarchicalBusMembersMapToPropagatedScalarNets )
 
     SETTINGS_MANAGER manager;
     manager.LoadProject( "" );
-    SCHEMATIC schematic( &manager.Prj() );
+    SCHEMATIC    schematic( &manager.Prj() );
     SCH_IO_ORCAD plugin;
     plugin.LoadSchematicFile( dsn.string(), &schematic );
     schematic.RefreshHierarchy();
@@ -2003,7 +2002,7 @@ BOOST_AUTO_TEST_CASE( HierarchicalBusMembersMapToPropagatedScalarNets )
         for( const IMPORT_NET_TERMINAL& terminal : entry.terminals )
         {
             SCH_SHEET_PATH path;
-            auto* symbol = dynamic_cast<SCH_SYMBOL*>( schematic.ResolveItem( terminal.symbolUuid, &path ) );
+            auto*          symbol = dynamic_cast<SCH_SYMBOL*>( schematic.ResolveItem( terminal.symbolUuid, &path ) );
             BOOST_REQUIRE( symbol );
             BOOST_CHECK_EQUAL( terminalNetName( schematic, symbol->GetRef( &path, false ), terminal.pinNumber ),
                                entry.nameAtImport );
@@ -2104,13 +2103,14 @@ BOOST_AUTO_TEST_CASE( ReservedDatasheetPropertyUsesStandardField )
     }
 
     BOOST_REQUIRE( resistor );
-    size_t datasheetFields = std::count_if(
-            resistor->GetFields().begin(), resistor->GetFields().end(),
-            []( const SCH_FIELD& field ) { return field.GetName() == wxS( "Datasheet" ); } );
+    size_t datasheetFields = std::count_if( resistor->GetFields().begin(), resistor->GetFields().end(),
+                                            []( const SCH_FIELD& field )
+                                            {
+                                                return field.GetName() == wxS( "Datasheet" );
+                                            } );
     BOOST_CHECK_EQUAL( datasheetFields, 1u );
-    BOOST_CHECK_EQUAL(
-            resistor->GetField( FIELD_T::DATASHEET )->GetText(),
-            wxS( "Y:\\01_Cadence_Library\\05_Datasheet\\301010000_YAGEO_RC0402JR-070RL_Datasheet.pdf" ) );
+    BOOST_CHECK_EQUAL( resistor->GetField( FIELD_T::DATASHEET )->GetText(),
+                       wxS( "Y:\\01_Cadence_Library\\05_Datasheet\\301010000_YAGEO_RC0402JR-070RL_Datasheet.pdf" ) );
 }
 
 
@@ -2155,9 +2155,11 @@ BOOST_AUTO_TEST_CASE( ReservedFootprintPropertyUsesDistinctMetadataField )
     }
 
     BOOST_REQUIRE( capacitor );
-    size_t footprintFields = std::count_if(
-            capacitor->GetFields().begin(), capacitor->GetFields().end(),
-            []( const SCH_FIELD& field ) { return field.GetName() == wxS( "Footprint" ); } );
+    size_t footprintFields = std::count_if( capacitor->GetFields().begin(), capacitor->GetFields().end(),
+                                            []( const SCH_FIELD& field )
+                                            {
+                                                return field.GetName() == wxS( "Footprint" );
+                                            } );
     BOOST_CHECK_EQUAL( footprintFields, 1u );
     BOOST_CHECK( capacitor->GetField( FIELD_T::FOOTPRINT )->GetText().IsEmpty() );
 
@@ -2214,8 +2216,7 @@ BOOST_AUTO_TEST_CASE( DisplayedPropertiesUseCaptureNameMatchingAndStandardFields
     BOOST_CHECK( voltage->IsVisible() );
     BOOST_CHECK( voltage->GetDrawRotation() == ANGLE_HORIZONTAL );
     BOOST_CHECK( voltage->GetPosition()
-                 == OrcadDbuToIu( 722, 929 )
-                            + VECTOR2I( 0, OrcadTextBaselineOffset( voltage->GetTextSize().y ) ) );
+                 == OrcadDbuToIu( 722, 929 ) + VECTOR2I( 0, OrcadTextBaselineOffset( voltage->GetTextSize().y ) ) );
 
     BOOST_REQUIRE( resistor );
     BOOST_CHECK( resistor->GetField( FIELD_T::VALUE )->IsVisible() );
@@ -2226,8 +2227,7 @@ BOOST_AUTO_TEST_CASE( DisplayedPropertiesUseCaptureNameMatchingAndStandardFields
     BOOST_CHECK( description->IsVisible() );
     BOOST_CHECK( description->GetDrawRotation() == ANGLE_HORIZONTAL );
     BOOST_CHECK( description->GetPosition()
-                 == OrcadDbuToIu( 810, 945 )
-                            + VECTOR2I( 0, OrcadTextBaselineOffset( description->GetTextSize().y ) ) );
+                 == OrcadDbuToIu( 810, 945 ) + VECTOR2I( 0, OrcadTextBaselineOffset( description->GetTextSize().y ) ) );
 }
 
 
@@ -2319,8 +2319,7 @@ BOOST_AUTO_TEST_CASE( DisplayTypeTwoPropertiesRenderNamesAndValues )
         for( SCH_ITEM* item : path.LastScreen()->Items().OfType( SCH_TEXT_T ) )
         {
             SCH_TEXT* text = static_cast<SCH_TEXT*>( item );
-            renderedJumper = renderedJumper
-                             || text->GetText() == wxS( "JUMPER(DEFAULT) = OFF:POLARITY_SEL_L" );
+            renderedJumper = renderedJumper || text->GetText() == wxS( "JUMPER(DEFAULT) = OFF:POLARITY_SEL_L" );
         }
 
         if( jumper )
@@ -2564,9 +2563,11 @@ BOOST_AUTO_TEST_CASE( CanonicalPropertiesIgnoreCaseInsensitiveDuplicates )
     }
 
     BOOST_REQUIRE( platedHole );
-    size_t valueFields = std::count_if(
-            platedHole->GetFields().begin(), platedHole->GetFields().end(),
-            []( const SCH_FIELD& aField ) { return aField.GetName().CmpNoCase( wxS( "Value" ) ) == 0; } );
+    size_t valueFields = std::count_if( platedHole->GetFields().begin(), platedHole->GetFields().end(),
+                                        []( const SCH_FIELD& aField )
+                                        {
+                                            return aField.GetName().CmpNoCase( wxS( "Value" ) ) == 0;
+                                        } );
     BOOST_CHECK_EQUAL( valueFields, 1u );
     BOOST_CHECK_EQUAL( platedHole->GetField( FIELD_T::VALUE )->GetShownText( FOR_CANVAS ), wxS( "PTH125_200PAD" ) );
 }
@@ -2615,7 +2616,7 @@ BOOST_AUTO_TEST_CASE( CollidingOccurrenceAliasesRemainSeparate )
                 if( symbol )
                 {
                     terminalNets[terminalToken( symbol->GetRef( &subgraph->GetSheet(), false ).ToStdString(),
-                                                 pin->GetNumber().ToStdString() )] = netId;
+                                                pin->GetNumber().ToStdString() )] = netId;
                 }
             }
         }
@@ -2660,9 +2661,8 @@ BOOST_AUTO_TEST_CASE( CollidingOffpageOccurrenceAliasesRemainSeparate )
     plugin.LoadSchematicFile( dsn.string(), schematic.get() );
 
     auto [consistent, checkable] = checkConnectivity(
-            *schematic,
-            { { terminalToken( "R41", "2" ), terminalToken( "U26", "53" ) },
-              { terminalToken( "R57", "2" ), terminalToken( "R97", "1" ), terminalToken( "U14", "1" ) } } );
+            *schematic, { { terminalToken( "R41", "2" ), terminalToken( "U26", "53" ) },
+                          { terminalToken( "R57", "2" ), terminalToken( "R97", "1" ), terminalToken( "U14", "1" ) } } );
     BOOST_CHECK_EQUAL( checkable, 2 );
     BOOST_CHECK_EQUAL( consistent, 2 );
 }
@@ -3208,8 +3208,8 @@ BOOST_AUTO_TEST_CASE( NumericUnitNamesUseNaturalOrder )
     }
 
     const std::map<int, size_t> expected = {
-        { 1, 2 },   { 2, 21 }, { 3, 14 }, { 4, 9 },  { 5, 11 }, { 6, 8 },   { 7, 13 },
-        { 8, 8 },   { 9, 9 },  { 10, 7 }, { 11, 5 }, { 12, 7 }, { 13, 15 }, { 14, 17 },
+        { 1, 2 },   { 2, 21 },  { 3, 14 },  { 4, 9 },  { 5, 11 },  { 6, 8 },   { 7, 13 },
+        { 8, 8 },   { 9, 9 },   { 10, 7 },  { 11, 5 }, { 12, 7 },  { 13, 15 }, { 14, 17 },
         { 15, 16 }, { 16, 12 }, { 17, 32 }, { 18, 6 }, { 19, 22 }, { 20, 22 },
     };
     BOOST_CHECK( pinCounts == expected );
@@ -3309,8 +3309,7 @@ BOOST_AUTO_TEST_CASE( FlatModernOccurrenceReferencesOverridePlacedReferences )
 
     std::filesystem::path dsn;
 
-    for( const std::filesystem::directory_entry& entry :
-         std::filesystem::recursive_directory_iterator( corpusEnv ) )
+    for( const std::filesystem::directory_entry& entry : std::filesystem::recursive_directory_iterator( corpusEnv ) )
     {
         if( entry.is_regular_file() && entry.path().filename() == "BDC.DSN"
             && entry.path().string().find( "backpack-bdc" ) != std::string::npos )
@@ -3393,8 +3392,7 @@ BOOST_AUTO_TEST_CASE( SuperSpeedOccurrencePropertiesOverrideReusableComponents )
         SCH_SYMBOL* symbol = switches.at( reference );
         BOOST_CHECK_EQUAL( symbol->GetField( FIELD_T::VALUE )->GetText(), wxS( "434 123 050 816" ) );
         BOOST_REQUIRE( symbol->GetField( wxS( "Manufacturer" ) ) );
-        BOOST_CHECK_EQUAL( symbol->GetField( wxS( "Manufacturer" ) )->GetText(),
-                           wxS( "Wurth Electronics Inc" ) );
+        BOOST_CHECK_EQUAL( symbol->GetField( wxS( "Manufacturer" ) )->GetText(), wxS( "Wurth Electronics Inc" ) );
         BOOST_REQUIRE( symbol->GetField( wxS( "OrCAD Footprint" ) ) );
         BOOST_CHECK_EQUAL( symbol->GetField( wxS( "OrCAD Footprint" ) )->GetText(), wxS( "EVQ-PE105K" ) );
     }
@@ -3408,8 +3406,7 @@ BOOST_AUTO_TEST_CASE( EmptyOccurrencePropertiesClearTemplateMetadata )
     if( !corpusEnv || !*corpusEnv )
         return;
 
-    auto checkFieldCleared = [&]( const wxString& aFileName, const wxString& aReference,
-                                  const wxString& aFieldName )
+    auto checkFieldCleared = [&]( const wxString& aFileName, const wxString& aReference, const wxString& aFieldName )
     {
         std::filesystem::path dsn = findCorpusDesign( corpusEnv, aFileName.ToStdString() );
         BOOST_REQUIRE( !dsn.empty() );
@@ -3480,7 +3477,7 @@ BOOST_AUTO_TEST_CASE( CapturePseudoGlobalWirelessPinsConnectAcrossPages )
             if( item->Type() == SCH_SYMBOL_T )
             {
                 SCH_SYMBOL* symbol = static_cast<SCH_SYMBOL*>( item );
-                wxString ref = symbol->GetRef( &path, false );
+                wxString    ref = symbol->GetRef( &path, false );
 
                 if( ref != wxS( "L1" ) && ref != wxS( "L4" ) )
                     continue;
@@ -3505,7 +3502,6 @@ BOOST_AUTO_TEST_CASE( CapturePseudoGlobalWirelessPinsConnectAcrossPages )
     }
 
     BOOST_CHECK_EQUAL( nativePowerPins, 2 );
-
 }
 
 
@@ -3829,11 +3825,10 @@ BOOST_AUTO_TEST_CASE( PowerNetNameOverridesLocalWireAlias )
     const IMPORT_NET_MAP* map = schematic->GetImportNetMap();
     BOOST_REQUIRE( map );
     auto mapped = std::find_if( map->entries.begin(), map->entries.end(),
-                               []( const IMPORT_NET_MAP_ENTRY& entry )
-                               {
-                                   return entry.sourceNetId == 16939716
-                                          && entry.originalName == wxS( "N16864826" );
-                               } );
+                                []( const IMPORT_NET_MAP_ENTRY& entry )
+                                {
+                                    return entry.sourceNetId == 16939716 && entry.originalName == wxS( "N16864826" );
+                                } );
     BOOST_REQUIRE( mapped != map->entries.end() );
     BOOST_CHECK_EQUAL( mapped->status, IMPORT_NET_STATUS::RESOLVED );
     BOOST_CHECK_EQUAL( mapped->nameAtImport, boostNet );
@@ -3855,7 +3850,7 @@ BOOST_AUTO_TEST_CASE( NativePowerNamesIgnoreSourceCase )
             BOOST_REQUIRE_MESSAGE( !dsn.empty(), filename << " not present in corpus." );
             SETTINGS_MANAGER manager;
             manager.LoadProject( "" );
-            SCHEMATIC schematic( &manager.Prj() );
+            SCHEMATIC    schematic( &manager.Prj() );
             SCH_IO_ORCAD plugin;
             plugin.LoadSchematicFile( dsn.string(), &schematic );
 
@@ -3863,12 +3858,9 @@ BOOST_AUTO_TEST_CASE( NativePowerNamesIgnoreSourceCase )
             BOOST_CHECK_EQUAL( netName.Upper(), wxString( "LS-SOURCE" ) );
 
             for( const auto& [reference, pin] :
-                 { std::pair{ wxString( "U2" ), wxString( "16" ) },
-                   std::pair{ wxString( "C307" ), wxString( "2" ) },
-                   std::pair{ wxString( "C309" ), wxString( "1" ) },
-                   std::pair{ wxString( "C310" ), wxString( "1" ) },
-                   std::pair{ wxString( "R333" ), wxString( "1" ) },
-                   std::pair{ wxString( "UB8" ), wxString( "3" ) },
+                 { std::pair{ wxString( "U2" ), wxString( "16" ) }, std::pair{ wxString( "C307" ), wxString( "2" ) },
+                   std::pair{ wxString( "C309" ), wxString( "1" ) }, std::pair{ wxString( "C310" ), wxString( "1" ) },
+                   std::pair{ wxString( "R333" ), wxString( "1" ) }, std::pair{ wxString( "UB8" ), wxString( "3" ) },
                    std::pair{ wxString( "UT6" ), wxString( "5" ) } } )
             {
                 BOOST_CHECK_EQUAL( terminalNetName( schematic, reference, pin ), netName );
@@ -4238,7 +4230,7 @@ BOOST_AUTO_TEST_CASE( OffpageParentBindingKeepsVisibleLabelsApart )
     if( dsn.empty() )
         return;
 
-    SCHEMATIC schematic( nullptr );
+    SCHEMATIC        schematic( nullptr );
     SETTINGS_MANAGER manager;
     manager.LoadProject( "" );
     schematic.SetProject( &manager.Prj() );
@@ -4263,10 +4255,8 @@ BOOST_AUTO_TEST_CASE( OffpageParentBindingKeepsVisibleLabelsApart )
                     continue;
 
                 ++checked;
-                BOOST_CHECK( hierLabel->GetSpinStyle()
-                             == label->GetSpinStyle().RotateCCW().RotateCCW().Spin() );
-                BOOST_CHECK( label->GetTextColor() == KIGFX::COLOR4D::UNSPECIFIED
-                             || label->GetTextColor().a > 0 );
+                BOOST_CHECK( hierLabel->GetSpinStyle() == label->GetSpinStyle().RotateCCW().RotateCCW().Spin() );
+                BOOST_CHECK( label->GetTextColor() == KIGFX::COLOR4D::UNSPECIFIED || label->GetTextColor().a > 0 );
                 BOOST_CHECK( hierLabel->GetTextColor() == KIGFX::COLOR4D::UNSPECIFIED
                              || hierLabel->GetTextColor().a > 0 );
             }
@@ -4289,7 +4279,7 @@ BOOST_AUTO_TEST_CASE( OffpageAtWireBranchHasVisibleSafeAnchor )
     if( dsn.empty() )
         return;
 
-    SCHEMATIC schematic( nullptr );
+    SCHEMATIC        schematic( nullptr );
     SETTINGS_MANAGER manager;
     manager.LoadProject( "" );
     schematic.SetProject( &manager.Prj() );
@@ -4313,8 +4303,7 @@ BOOST_AUTO_TEST_CASE( OffpageAtWireBranchHasVisibleSafeAnchor )
                 continue;
 
             ++checked;
-            BOOST_CHECK( label->GetTextColor() == KIGFX::COLOR4D::UNSPECIFIED
-                         || label->GetTextColor().a > 0 );
+            BOOST_CHECK( label->GetTextColor() == KIGFX::COLOR4D::UNSPECIFIED || label->GetTextColor().a > 0 );
             int incident = 0;
 
             for( SCH_ITEM* other : sheet.LastScreen()->Items() )
@@ -4460,11 +4449,10 @@ BOOST_AUTO_TEST_CASE( SingleLeafOccurrencePreservesNamedNet )
     const IMPORT_NET_MAP* map = schematic->GetImportNetMap();
     BOOST_REQUIRE( map );
     auto mapped = std::find_if( map->entries.begin(), map->entries.end(),
-                               []( const IMPORT_NET_MAP_ENTRY& entry )
-                               {
-                                   return entry.sourceNetId == 16645429
-                                          && entry.originalName == wxS( "ANALOG5V" );
-                               } );
+                                []( const IMPORT_NET_MAP_ENTRY& entry )
+                                {
+                                    return entry.sourceNetId == 16645429 && entry.originalName == wxS( "ANALOG5V" );
+                                } );
     BOOST_REQUIRE( mapped != map->entries.end() );
     BOOST_CHECK_EQUAL( mapped->status, IMPORT_NET_STATUS::RESOLVED );
     BOOST_CHECK_EQUAL( mapped->nameAtImport, netName );
@@ -4786,11 +4774,10 @@ BOOST_AUTO_TEST_CASE( LogicalPowerPinNameDoesNotOverrideConnectedWire )
 
     BOOST_REQUIRE( checkedHeaderPin );
 
-    auto [consistent, checkable] =
-            checkConnectivity( *schematic, { { terminalToken( "L4", "2" ), terminalToken( "U1", "40" ) },
-                                             { terminalToken( "C59", "1" ), terminalToken( "U15", "44" ) },
-                                             { terminalToken( "J8", "3" ), terminalToken( "U15", "28" ),
-                                               terminalToken( "R40", "1" ) } } );
+    auto [consistent, checkable] = checkConnectivity(
+            *schematic, { { terminalToken( "L4", "2" ), terminalToken( "U1", "40" ) },
+                          { terminalToken( "C59", "1" ), terminalToken( "U15", "44" ) },
+                          { terminalToken( "J8", "3" ), terminalToken( "U15", "28" ), terminalToken( "R40", "1" ) } } );
     BOOST_CHECK_EQUAL( checkable, 3 );
     BOOST_CHECK_EQUAL( consistent, 3 );
 }
@@ -5208,7 +5195,7 @@ BOOST_AUTO_TEST_CASE( UnreferencedPagesDoNotOverwriteHierarchicalSheets )
 
     m_plugin.LoadSchematicFile( dsn.string(), m_schematic.get() );
     std::map<wxString, SCH_SCREEN*> screensByFile;
-    size_t connectorPins = 0;
+    size_t                          connectorPins = 0;
 
     for( const SCH_SHEET_PATH& path : m_schematic->BuildSheetListSortedByPageNumbers() )
     {
@@ -5250,8 +5237,7 @@ BOOST_AUTO_TEST_CASE( HierarchicalPortsUseVisibleNativeLabels )
         for( SCH_ITEM* item : path.LastScreen()->Items().OfType( SCH_HIER_LABEL_T ) )
         {
             SCH_HIERLABEL* label = static_cast<SCH_HIERLABEL*>( item );
-            BOOST_CHECK_MESSAGE( label->GetTextColor() == KIGFX::COLOR4D::UNSPECIFIED
-                                         || label->GetTextColor().a > 0,
+            BOOST_CHECK_MESSAGE( label->GetTextColor() == KIGFX::COLOR4D::UNSPECIFIED || label->GetTextColor().a > 0,
                                  "Hidden hierarchical port " << label->GetText() );
             ++ports;
         }
@@ -5309,15 +5295,13 @@ BOOST_AUTO_TEST_CASE( LegacyHierarchicalBlockImport )
             {
                 ++components;
             }
-
         }
     }
 
     BOOST_CHECK_EQUAL( pages, 16u );
     BOOST_CHECK_EQUAL( components, 491u );
     auto [consistent, checkable] = checkConnectivity(
-            *schematic, { { "J7.54", "RP17.3", "U10.C13" },
-                          { "J10.35", "J12.9", "RP15.7", "U10.N10" } } );
+            *schematic, { { "J7.54", "RP17.3", "U10.C13" }, { "J10.35", "J12.9", "RP15.7", "U10.N10" } } );
     BOOST_CHECK_EQUAL( checkable, 2 );
     BOOST_CHECK_EQUAL( consistent, 2 );
 }
@@ -5345,10 +5329,8 @@ BOOST_AUTO_TEST_CASE( LegacyDsnDiodePinsUseLogicalPolarity )
     SCH_IO_ORCAD plugin;
     plugin.LoadSchematicFile( dsn.string(), schematic.get() );
 
-    const std::vector<std::set<std::string>> expected = {
-        { terminalToken( "D1", "2" ), terminalToken( "C37", "1" ) },
-        { terminalToken( "D1", "1" ), terminalToken( "R15", "1" ) }
-    };
+    const std::vector<std::set<std::string>> expected = { { terminalToken( "D1", "2" ), terminalToken( "C37", "1" ) },
+                                                          { terminalToken( "D1", "1" ), terminalToken( "R15", "1" ) } };
     auto [consistent, checkable] = checkConnectivity( *schematic, expected );
     BOOST_CHECK_EQUAL( checkable, expected.size() );
     BOOST_CHECK_EQUAL( consistent, expected.size() );
@@ -5409,11 +5391,10 @@ BOOST_AUTO_TEST_CASE( LegacyDsnEmbeddedSlashNetNameIsAuthoritative )
     const IMPORT_NET_MAP* map = schematic->GetImportNetMap();
     BOOST_REQUIRE( map );
     auto mapped = std::find_if( map->entries.begin(), map->entries.end(),
-                               []( const IMPORT_NET_MAP_ENTRY& entry )
-                               {
-                                   return entry.sourceNetId == 3221698
-                                          && entry.originalName == wxS( "BDM_/RSTIN" );
-                               } );
+                                []( const IMPORT_NET_MAP_ENTRY& entry )
+                                {
+                                    return entry.sourceNetId == 3221698 && entry.originalName == wxS( "BDM_/RSTIN" );
+                                } );
     BOOST_REQUIRE( mapped != map->entries.end() );
     BOOST_CHECK_EQUAL( mapped->status, IMPORT_NET_STATUS::RESOLVED );
     BOOST_CHECK_EQUAL( mapped->nameAtImport, j1Pin7Net );
@@ -5531,7 +5512,6 @@ BOOST_AUTO_TEST_CASE( LegacyFlatPageImport )
             {
                 ++components;
             }
-
         }
     }
 
@@ -5588,7 +5568,6 @@ BOOST_AUTO_TEST_CASE( LegacyHierarchyPowerTableImport )
             {
                 ++components;
             }
-
         }
     }
 
@@ -6003,7 +5982,7 @@ BOOST_AUTO_TEST_CASE( HierarchicalSymbolInstancesUseCanonicalSheetPaths )
                                                  [&]( const SCH_SYMBOL_INSTANCE& aInstance )
                                                  {
                                               return aInstance.m_Path == path.Path();
-                                          } );
+                                                 } );
             std::string stored;
 
             for( const SCH_SYMBOL_INSTANCE& instance : symbol->GetInstances() )
@@ -6161,9 +6140,7 @@ BOOST_AUTO_TEST_CASE( PowerSymbolPinSharesPartNet )
     SCH_IO_ORCAD plugin;
     plugin.LoadSchematicFile( dsn.string(), schematic.get() );
 
-    std::vector<std::set<std::string>> expected = {
-        { terminalToken( "R410", "2" ), terminalToken( "R122", "1" ) }
-    };
+    std::vector<std::set<std::string>> expected = { { terminalToken( "R410", "2" ), terminalToken( "R122", "1" ) } };
     auto [consistent, checkable] = checkConnectivity( *schematic, expected );
     BOOST_CHECK_EQUAL( checkable, 1 );
     BOOST_CHECK_EQUAL( consistent, 1 );
@@ -6386,12 +6363,11 @@ BOOST_AUTO_TEST_CASE( DegenerateHierarchicalPinPlacementsUseDefinitionGeometry )
     const IMPORT_NET_MAP* map = schematic->GetImportNetMap();
     BOOST_REQUIRE( map );
     auto mapped = std::find_if( map->entries.begin(), map->entries.end(),
-                               [&]( const IMPORT_NET_MAP_ENTRY& entry )
-                               {
-                                   return entry.sourceNetId == 9578237
-                                          && entry.originalName == wxS( "CTRL_N3" )
-                                          && entry.nameAtImport == netName;
-                               } );
+                                [&]( const IMPORT_NET_MAP_ENTRY& entry )
+                                {
+                                    return entry.sourceNetId == 9578237 && entry.originalName == wxS( "CTRL_N3" )
+                                           && entry.nameAtImport == netName;
+                                } );
     BOOST_REQUIRE( mapped != map->entries.end() );
     BOOST_CHECK_EQUAL( mapped->status, IMPORT_NET_STATUS::RESOLVED );
     BOOST_REQUIRE_EQUAL( mapped->occurrence.size(), 3u );
@@ -6490,8 +6466,8 @@ BOOST_AUTO_TEST_CASE( Cy8cproto040tDisplaysComponentPinNumbers )
     if( !corpusEnv || !*corpusEnv )
         return;
 
-    std::filesystem::path dsn = findCorpusDesign(
-            corpusEnv, "CY8CPROTO-040T_PSoC_4000T_CapSense_Prototyping_Board_Schematic.DSN" );
+    std::filesystem::path dsn =
+            findCorpusDesign( corpusEnv, "CY8CPROTO-040T_PSoC_4000T_CapSense_Prototyping_Board_Schematic.DSN" );
 
     if( dsn.empty() )
         return;
@@ -6506,22 +6482,21 @@ BOOST_AUTO_TEST_CASE( Cy8cproto040tDisplaysComponentPinNumbers )
     SCH_IO_ORCAD plugin;
     plugin.LoadSchematicFile( dsn.string(), schematic.get() );
 
-    auto displayedPinNumbers =
-            []( SCH_SYMBOL& aSymbol )
+    auto displayedPinNumbers = []( SCH_SYMBOL& aSymbol )
+    {
+        std::set<wxString> numbers;
+
+        if( aSymbol.GetShowPinNumbers() )
+        {
+            for( const SCH_PIN* pin : aSymbol.GetGraphicalPins( ALL_UNITS, ALL_BODY_STYLES ) )
             {
-                std::set<wxString> numbers;
+                if( pin->IsVisible() && pin->GetNumberTextSize() > 0 )
+                    numbers.insert( pin->GetNumber() );
+            }
+        }
 
-                if( aSymbol.GetShowPinNumbers() )
-                {
-                    for( const SCH_PIN* pin : aSymbol.GetGraphicalPins( ALL_UNITS, ALL_BODY_STYLES ) )
-                    {
-                        if( pin->IsVisible() && pin->GetNumberTextSize() > 0 )
-                            numbers.insert( pin->GetNumber() );
-                    }
-                }
-
-                return numbers;
-            };
+        return numbers;
+    };
 
     SCH_SYMBOL* j1 = nullptr;
     SCH_SYMBOL* u1 = nullptr;
@@ -6621,7 +6596,7 @@ BOOST_AUTO_TEST_CASE( Cy8ckit149EmbeddedBlockDiagramIsComplete )
             {
                 BOOST_REQUIRE( text.GetFont() );
                 BOOST_CHECK_EQUAL( text.GetFont()->GetName(), wxS( "KiCad OrCAD Elephant" ) );
-                int sourceBottom = path.Last()->GetName().Contains( wxS( "PSoC 4100S" ) ) ? 623 : 613;
+                int   sourceBottom = path.Last()->GetName().Contains( wxS( "PSoC 4100S" ) ) ? 623 : 613;
                 BOX2I ink = text.GetEffectiveTextShape( false, BOX2I(), ANGLE_0 )->BBox();
                 ink.Offset( text.GetSchematicTextOffset( nullptr ) + text.GetOffsetToMatchSCH_FIELD( nullptr ) );
                 BOOST_CHECK_SMALL( ink.GetY() - OrcadDbuToIu( 0, sourceBottom - 10 ).y, OrcadDbuToIu( 0, 1 ).y );
@@ -6674,8 +6649,8 @@ BOOST_AUTO_TEST_CASE( Cy8ckit149EmbeddedBlockDiagramIsComplete )
     const size_t minimumBluePixels = static_cast<size_t>( width ) * height / 500;
 
     BOOST_TEST_MESSAGE( "block diagram size=" << width << 'x' << height << " columns=" << blueColumns[0] << ','
-                                                << blueColumns[1] << ',' << blueColumns[2] << " rows="
-                                                << blueRows[0] << ',' << blueRows[1] << ',' << blueRows[2] );
+                                              << blueColumns[1] << ',' << blueColumns[2] << " rows=" << blueRows[0]
+                                              << ',' << blueRows[1] << ',' << blueRows[2] );
 
     for( size_t count : blueColumns )
         BOOST_CHECK_GE( count, minimumBluePixels );
@@ -6831,7 +6806,7 @@ BOOST_AUTO_TEST_CASE( HierarchicalBusAliasesConnectWithoutHiddenLabels )
 
     SETTINGS_MANAGER manager;
     manager.LoadProject( "" );
-    SCHEMATIC schematic( &manager.Prj() );
+    SCHEMATIC    schematic( &manager.Prj() );
     SCH_IO_ORCAD plugin;
     plugin.LoadSchematicFile( dsn.string(), &schematic );
 
@@ -6861,8 +6836,7 @@ BOOST_AUTO_TEST_CASE( HierarchicalBusAliasesConnectWithoutHiddenLabels )
             screen->DeleteItem( item );
     }
 
-    auto [consistent, checkable] =
-            checkConnectivity( schematic, { { "U1.BB5", "J6.J30" }, { "U1.BA5", "J6.K31" } } );
+    auto [consistent, checkable] = checkConnectivity( schematic, { { "U1.BB5", "J6.J30" }, { "U1.BA5", "J6.K31" } } );
     BOOST_CHECK_EQUAL( checkable, 2 );
     BOOST_CHECK_EQUAL( consistent, 2 );
 }
@@ -6880,7 +6854,7 @@ BOOST_AUTO_TEST_CASE( EscapedHierarchicalBusMembersConnectWithoutGlobalHelpers )
 
     SETTINGS_MANAGER manager;
     manager.LoadProject( "" );
-    SCHEMATIC schematic( &manager.Prj() );
+    SCHEMATIC    schematic( &manager.Prj() );
     SCH_IO_ORCAD plugin;
     plugin.LoadSchematicFile( dsn.string(), &schematic );
 
@@ -6955,7 +6929,7 @@ BOOST_AUTO_TEST_CASE( RepeatedSheetPinNamesDoNotJoinLocalRepairs )
 
     SETTINGS_MANAGER manager;
     manager.LoadProject( "" );
-    SCHEMATIC schematic( &manager.Prj() );
+    SCHEMATIC    schematic( &manager.Prj() );
     SCH_IO_ORCAD plugin;
     plugin.LoadSchematicFile( dsn.string(), &schematic );
     schematic.ConnectionGraph()->Recalculate( schematic.BuildSheetListSortedByPageNumbers(), true );
@@ -6972,9 +6946,9 @@ BOOST_AUTO_TEST_CASE( RepeatedSheetPinNamesDoNotJoinLocalRepairs )
                 if( item->Type() != SCH_PIN_T )
                     continue;
 
-                SCH_PIN* pin = static_cast<SCH_PIN*>( item );
+                SCH_PIN*    pin = static_cast<SCH_PIN*>( item );
                 SCH_SYMBOL* symbol = static_cast<SCH_SYMBOL*>( pin->GetParentSymbol() );
-                wxString reference = symbol->GetRef( &subgraph->GetSheet(), false );
+                wxString    reference = symbol->GetRef( &subgraph->GetSheet(), false );
 
                 if( !reference.IsEmpty() && !reference.StartsWith( wxS( "#" ) ) )
                 {
@@ -6989,10 +6963,10 @@ BOOST_AUTO_TEST_CASE( RepeatedSheetPinNamesDoNotJoinLocalRepairs )
 
     // These distinct Capture clock nets share interface pin names across repeated ANEMONE instances.
     const std::map<std::string, std::set<std::string>> expected = {
-        { "UL_UL_WW_LCLK_P", { terminalToken( "R278", "1" ), terminalToken( "U3", "F1" ),
-                                terminalToken( "U3", "M1" ) } },
-        { "UR_UL_WE_LCLK_P", { terminalToken( "R175", "1" ), terminalToken( "U3", "N18" ),
-                                terminalToken( "U4", "F1" ) } }
+        { "UL_UL_WW_LCLK_P",
+          { terminalToken( "R278", "1" ), terminalToken( "U3", "F1" ), terminalToken( "U3", "M1" ) } },
+        { "UR_UL_WE_LCLK_P",
+          { terminalToken( "R175", "1" ), terminalToken( "U3", "N18" ), terminalToken( "U4", "F1" ) } }
     };
 
     for( const auto& [name, terminals] : expected )
@@ -7019,7 +6993,7 @@ BOOST_AUTO_TEST_CASE( WireFreePinJunctionsRetainVisibleLocalConnections )
 
     SETTINGS_MANAGER manager;
     manager.LoadProject( "" );
-    SCHEMATIC schematic( &manager.Prj() );
+    SCHEMATIC    schematic( &manager.Prj() );
     SCH_IO_ORCAD plugin;
     BOOST_REQUIRE_NO_THROW( plugin.LoadSchematicFile( dsn.string(), &schematic ) );
     bool found = false;
@@ -7053,8 +7027,7 @@ BOOST_AUTO_TEST_CASE( WireFreePinJunctionsRetainVisibleLocalConnections )
                 if( auto* label = dynamic_cast<SCH_LABEL*>( item ) )
                 {
                     labelled |= label->GetText() == wxS( "Agnd" );
-                    BOOST_CHECK( label->GetTextColor() == KIGFX::COLOR4D::UNSPECIFIED
-                                 || label->GetTextColor().a > 0 );
+                    BOOST_CHECK( label->GetTextColor() == KIGFX::COLOR4D::UNSPECIFIED || label->GetTextColor().a > 0 );
                 }
             }
 

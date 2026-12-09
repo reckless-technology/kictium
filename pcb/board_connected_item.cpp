@@ -37,8 +37,8 @@
 using namespace std::placeholders;
 
 BOARD_CONNECTED_ITEM::BOARD_CONNECTED_ITEM( BOARD_ITEM* aParent, KICAD_T idtype ) :
-    BOARD_ITEM( aParent, idtype ),
-    m_netinfo( NETINFO_LIST::OrphanedItem() )
+        BOARD_ITEM( aParent, idtype ),
+        m_netinfo( NETINFO_LIST::OrphanedItem() )
 {
     m_localRatsnestVisible = true;
 }
@@ -219,14 +219,16 @@ static struct BOARD_CONNECTED_ITEM_DESC
 
         // Replace layer property as the properties panel will set a restriction for copper layers
         // only for BOARD_CONNECTED_ITEM that we don't want to apply to BOARD_ITEM
-        propMgr.ReplaceProperty( TYPE_HASH( BOARD_ITEM ), _HKI( "Layer" ),
-                    new PROPERTY_ENUM<BOARD_CONNECTED_ITEM, PCB_LAYER_ID>( _HKI( "Layer" ),
-                                &BOARD_CONNECTED_ITEM::SetLayer, &BOARD_CONNECTED_ITEM::GetLayer ) )
-                            .SetIsCopyable()
-                            .SetChoices( layerEnum.Choices() );
+        propMgr.ReplaceProperty(
+                       TYPE_HASH( BOARD_ITEM ), _HKI( "Layer" ),
+                       new PROPERTY_ENUM<BOARD_CONNECTED_ITEM, PCB_LAYER_ID>(
+                               _HKI( "Layer" ), &BOARD_CONNECTED_ITEM::SetLayer, &BOARD_CONNECTED_ITEM::GetLayer ) )
+                .SetIsCopyable()
+                .SetChoices( layerEnum.Choices() );
 
         propMgr.AddProperty( new PROPERTY_ENUM<BOARD_CONNECTED_ITEM, int>( _HKI( "Net" ),
-                    &BOARD_CONNECTED_ITEM::SetNetCode, &BOARD_CONNECTED_ITEM::GetNetCode, PT_NET ) )
+                                                                           &BOARD_CONNECTED_ITEM::SetNetCode,
+                                                                           &BOARD_CONNECTED_ITEM::GetNetCode, PT_NET ) )
                 .SetIsHiddenFromRulesEditor()
                 .SetIsHiddenFromLibraryEditors();
 
@@ -238,104 +240,110 @@ static struct BOARD_CONNECTED_ITEM_DESC
          * connected item, and showing it makes users think they can change it.
          */
         propMgr.AddProperty( new PROPERTY<BOARD_CONNECTED_ITEM, wxString>( _HKI( "Net Class" ),
-                    NO_SETTER( BOARD_CONNECTED_ITEM, wxString ), &BOARD_CONNECTED_ITEM::GetNetClassName ) )
+                                                                           NO_SETTER( BOARD_CONNECTED_ITEM, wxString ),
+                                                                           &BOARD_CONNECTED_ITEM::GetNetClassName ) )
                 .SetIsHiddenFromRulesEditor()
                 .SetIsHiddenFromPropertiesManager()
                 .SetIsHiddenFromLibraryEditors();
 
         // Compatibility alias for DRC engine
         propMgr.AddProperty( new PROPERTY<BOARD_CONNECTED_ITEM, wxString>( _HKI( "NetClass" ),
-                    NO_SETTER( BOARD_CONNECTED_ITEM, wxString ), &BOARD_CONNECTED_ITEM::GetNetClassName ) )
+                                                                           NO_SETTER( BOARD_CONNECTED_ITEM, wxString ),
+                                                                           &BOARD_CONNECTED_ITEM::GetNetClassName ) )
                 .SetIsHiddenFromPropertiesManager()
                 .SetIsHiddenFromLibraryEditors();
 
         // Used only in DRC engine
         propMgr.AddProperty( new PROPERTY<BOARD_CONNECTED_ITEM, wxString>( _HKI( "NetName" ),
-                    NO_SETTER( BOARD_CONNECTED_ITEM, wxString ), &BOARD_CONNECTED_ITEM::GetNetname ) )
+                                                                           NO_SETTER( BOARD_CONNECTED_ITEM, wxString ),
+                                                                           &BOARD_CONNECTED_ITEM::GetNetname ) )
                 .SetIsHiddenFromPropertiesManager()
                 .SetIsHiddenFromLibraryEditors();
 
-        auto supportsTeardrops =
-                []( INSPECTABLE* aItem ) -> bool
-                {
-                    if( BOARD_CONNECTED_ITEM* bci = dynamic_cast<BOARD_CONNECTED_ITEM*>( aItem ) )
-                    {
-                        if( !bci->GetBoard() || bci->GetBoard()->LegacyTeardrops() )
-                            return false;
-
-                        return bci->Type() == PCB_PAD_T || bci->Type() == PCB_VIA_T;
-                    }
-
+        auto supportsTeardrops = []( INSPECTABLE* aItem ) -> bool
+        {
+            if( BOARD_CONNECTED_ITEM* bci = dynamic_cast<BOARD_CONNECTED_ITEM*>( aItem ) )
+            {
+                if( !bci->GetBoard() || bci->GetBoard()->LegacyTeardrops() )
                     return false;
-                };
 
-        auto supportsTeardropPreferZoneSetting =
-                []( INSPECTABLE* aItem ) -> bool
-                {
-                    if( BOARD_CONNECTED_ITEM* bci = dynamic_cast<BOARD_CONNECTED_ITEM*>( aItem ) )
-                    {
-                        if( !bci->GetBoard() || bci->GetBoard()->LegacyTeardrops() )
-                            return false;
+                return bci->Type() == PCB_PAD_T || bci->Type() == PCB_VIA_T;
+            }
 
-                        return bci->Type() == PCB_PAD_T;
-                    }
+            return false;
+        };
 
+        auto supportsTeardropPreferZoneSetting = []( INSPECTABLE* aItem ) -> bool
+        {
+            if( BOARD_CONNECTED_ITEM* bci = dynamic_cast<BOARD_CONNECTED_ITEM*>( aItem ) )
+            {
+                if( !bci->GetBoard() || bci->GetBoard()->LegacyTeardrops() )
                     return false;
-                };
+
+                return bci->Type() == PCB_PAD_T;
+            }
+
+            return false;
+        };
 
         const wxString groupTeardrops = _HKI( "Teardrops" );
 
         propMgr.AddProperty( new PROPERTY<BOARD_CONNECTED_ITEM, bool>( _HKI( "Enable Teardrops" ),
-                    &BOARD_CONNECTED_ITEM::SetTeardropsEnabled, &BOARD_CONNECTED_ITEM::GetTeardropsEnabled ),
-                    groupTeardrops )
+                                                                       &BOARD_CONNECTED_ITEM::SetTeardropsEnabled,
+                                                                       &BOARD_CONNECTED_ITEM::GetTeardropsEnabled ),
+                             groupTeardrops )
                 .SetAvailableFunc( supportsTeardrops );
 
-        propMgr.AddProperty( new PROPERTY<BOARD_CONNECTED_ITEM, double>( _HKI( "Best Length Ratio" ),
-                    &BOARD_CONNECTED_ITEM::SetTeardropBestLengthRatio,
-                    &BOARD_CONNECTED_ITEM::GetTeardropBestLengthRatio ),
-                    groupTeardrops )
+        propMgr.AddProperty( new PROPERTY<BOARD_CONNECTED_ITEM, double>(
+                                     _HKI( "Best Length Ratio" ), &BOARD_CONNECTED_ITEM::SetTeardropBestLengthRatio,
+                                     &BOARD_CONNECTED_ITEM::GetTeardropBestLengthRatio ),
+                             groupTeardrops )
                 .SetAvailableFunc( supportsTeardrops )
                 .SetValidator( PROPERTY_VALIDATORS::PositiveRatioValidator );
 
-        propMgr.AddProperty( new PROPERTY<BOARD_CONNECTED_ITEM, int>( _HKI( "Max Length" ),
-                    &BOARD_CONNECTED_ITEM::SetTeardropMaxLength, &BOARD_CONNECTED_ITEM::GetTeardropMaxLength,
-                    PROPERTY_DISPLAY::PT_SIZE ),
-                    groupTeardrops )
+        propMgr.AddProperty( new PROPERTY<BOARD_CONNECTED_ITEM, int>(
+                                     _HKI( "Max Length" ), &BOARD_CONNECTED_ITEM::SetTeardropMaxLength,
+                                     &BOARD_CONNECTED_ITEM::GetTeardropMaxLength, PROPERTY_DISPLAY::PT_SIZE ),
+                             groupTeardrops )
                 .SetAvailableFunc( supportsTeardrops );
 
-        propMgr.AddProperty( new PROPERTY<BOARD_CONNECTED_ITEM, double>( _HKI( "Best Width Ratio" ),
-                     &BOARD_CONNECTED_ITEM::SetTeardropBestWidthRatio,
-                     &BOARD_CONNECTED_ITEM::GetTeardropBestWidthRatio ),
-                     groupTeardrops )
+        propMgr.AddProperty( new PROPERTY<BOARD_CONNECTED_ITEM, double>(
+                                     _HKI( "Best Width Ratio" ), &BOARD_CONNECTED_ITEM::SetTeardropBestWidthRatio,
+                                     &BOARD_CONNECTED_ITEM::GetTeardropBestWidthRatio ),
+                             groupTeardrops )
                 .SetAvailableFunc( supportsTeardrops )
                 .SetValidator( PROPERTY_VALIDATORS::PositiveRatioValidator );
 
-        propMgr.AddProperty( new PROPERTY<BOARD_CONNECTED_ITEM, int>( _HKI( "Max Width" ),
-                    &BOARD_CONNECTED_ITEM::SetTeardropMaxWidth, &BOARD_CONNECTED_ITEM::GetTeardropMaxWidth,
-                    PROPERTY_DISPLAY::PT_SIZE ),
-                    groupTeardrops )
+        propMgr.AddProperty( new PROPERTY<BOARD_CONNECTED_ITEM, int>(
+                                     _HKI( "Max Width" ), &BOARD_CONNECTED_ITEM::SetTeardropMaxWidth,
+                                     &BOARD_CONNECTED_ITEM::GetTeardropMaxWidth, PROPERTY_DISPLAY::PT_SIZE ),
+                             groupTeardrops )
                 .SetAvailableFunc( supportsTeardrops );
 
         propMgr.AddProperty( new PROPERTY<BOARD_CONNECTED_ITEM, bool>( _HKI( "Curved Teardrops" ),
-                    &BOARD_CONNECTED_ITEM::SetTeardropCurved, &BOARD_CONNECTED_ITEM::GetTeardropCurved ),
-                    groupTeardrops )
+                                                                       &BOARD_CONNECTED_ITEM::SetTeardropCurved,
+                                                                       &BOARD_CONNECTED_ITEM::GetTeardropCurved ),
+                             groupTeardrops )
                 .SetAvailableFunc( supportsTeardrops );
 
-        propMgr.AddProperty( new PROPERTY<BOARD_CONNECTED_ITEM, bool>( _HKI( "Prefer Zone Connections" ),
-                    &BOARD_CONNECTED_ITEM::SetTeardropPreferZoneConnections,
-                    &BOARD_CONNECTED_ITEM::GetTeardropPreferZoneConnections ),
-                    groupTeardrops )
+        propMgr.AddProperty( new PROPERTY<BOARD_CONNECTED_ITEM, bool>(
+                                     _HKI( "Prefer Zone Connections" ),
+                                     &BOARD_CONNECTED_ITEM::SetTeardropPreferZoneConnections,
+                                     &BOARD_CONNECTED_ITEM::GetTeardropPreferZoneConnections ),
+                             groupTeardrops )
                 .SetAvailableFunc( supportsTeardropPreferZoneSetting );
 
-        propMgr.AddProperty( new PROPERTY<BOARD_CONNECTED_ITEM, bool>( _HKI( "Allow Teardrops To Span Two Tracks" ),
-                    &BOARD_CONNECTED_ITEM::SetTeardropAllowSpanTwoTracks,
-                    &BOARD_CONNECTED_ITEM::GetTeardropAllowSpanTwoTracks ),
-                    groupTeardrops )
+        propMgr.AddProperty(
+                       new PROPERTY<BOARD_CONNECTED_ITEM, bool>( _HKI( "Allow Teardrops To Span Two Tracks" ),
+                                                                 &BOARD_CONNECTED_ITEM::SetTeardropAllowSpanTwoTracks,
+                                                                 &BOARD_CONNECTED_ITEM::GetTeardropAllowSpanTwoTracks ),
+                       groupTeardrops )
                 .SetAvailableFunc( supportsTeardrops );
 
-        propMgr.AddProperty( new PROPERTY<BOARD_CONNECTED_ITEM, double>( _HKI( "Max Width Ratio" ),
-                    &BOARD_CONNECTED_ITEM::SetTeardropMaxTrackWidth, &BOARD_CONNECTED_ITEM::GetTeardropMaxTrackWidth ),
-                    groupTeardrops )
+        propMgr.AddProperty( new PROPERTY<BOARD_CONNECTED_ITEM, double>(
+                                     _HKI( "Max Width Ratio" ), &BOARD_CONNECTED_ITEM::SetTeardropMaxTrackWidth,
+                                     &BOARD_CONNECTED_ITEM::GetTeardropMaxTrackWidth ),
+                             groupTeardrops )
                 .SetAvailableFunc( supportsTeardrops );
     }
 } _BOARD_CONNECTED_ITEM_DESC;

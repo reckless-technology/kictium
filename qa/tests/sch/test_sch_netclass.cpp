@@ -27,7 +27,8 @@
 #include <project/project_file.h>
 
 class TEST_SCH_NETCLASS_FIXTURE : public KI_TEST::SCHEMATIC_TEST_FIXTURE
-{};
+{
+};
 
 BOOST_FIXTURE_TEST_SUITE( SchNetclass, TEST_SCH_NETCLASS_FIXTURE )
 

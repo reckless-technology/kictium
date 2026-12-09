@@ -41,11 +41,12 @@ struct NETCHAIN_INPUT
     struct SHEET
     {
         SHEET( const SCH_SHEET_PATH& aPath, std::pmr::memory_resource* aStorage ) :
-                path( aPath ), nets( aStorage )
+                path( aPath ),
+                nets( aStorage )
         {
         }
 
-        SCH_SHEET_PATH path;
+        SCH_SHEET_PATH                                path;
         std::pmr::unordered_map<const SCH_ITEM*, NET> nets;
 
         const NET* Find( const SCH_ITEM* aItem ) const
@@ -64,6 +65,6 @@ struct NETCHAIN_INPUT
 
     // The maps must destroy their strings before their shared allocation storage is released.
     std::pmr::monotonic_buffer_resource storage;
-    std::vector<SHEET> sheets;
+    std::vector<SHEET>                  sheets;
 };
-}
+} // namespace SCH_CONNECTIVITY

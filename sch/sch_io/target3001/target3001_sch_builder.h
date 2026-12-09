@@ -65,8 +65,8 @@ private:
     {
         int      sheet;
         VECTOR2I pos;
-        float    direction;   ///< file direction, pointing from the end to the body
-        bool     power;       ///< pin of a supply symbol, which names its net globally
+        float    direction; ///< file direction, pointing from the end to the body
+        bool     power;     ///< pin of a supply symbol, which names its net globally
     };
 
     /// Sheet number of a schematic element, or 0 for board elements
@@ -140,18 +140,18 @@ private:
     const TARGET3001::PROJECT& m_project;
     wxString                   m_fileName;
 
-    std::map<int, SCH_SHEET*> m_sheets;     ///< by 1-based sheet number
-    std::map<int, BOX2I>      m_extents;    ///< drawn extent of each sheet
+    std::map<int, SCH_SHEET*>             m_sheets;  ///< by 1-based sheet number
+    std::map<int, BOX2I>                  m_extents; ///< drawn extent of each sheet
     std::map<int, std::vector<SCH_ITEM*>> m_pending;
-    int                       m_powerCount = 0;
-    int                       m_freeSymbolCount = 0;
-    std::map<int, std::set<int>> m_powerSheets;   ///< sheets holding a power symbol, by signal ID
-    std::map<int, std::vector<std::pair<SCH_ITEM*, int>>> m_netItems;  ///< items and their signal, by sheet
+    int                                   m_powerCount = 0;
+    int                                   m_freeSymbolCount = 0;
+    std::map<int, std::set<int>>          m_powerSheets;                ///< sheets holding a power symbol, by signal ID
+    std::map<int, std::vector<std::pair<SCH_ITEM*, int>>> m_netItems;   ///< items and their signal, by sheet
     std::map<int, std::vector<std::pair<VECTOR2I, int>>>  m_pinSignals; ///< pin points and signal, by sheet
-    std::set<int>             m_globalSignals; ///< signals joined by global labels
-    std::map<int, std::vector<PIN_END>> m_pinEnds;   ///< placed pins of each signal, by signal ID
-    int                       m_unconnectedPins = 0;
-    mutable TARGET3001::FONTS          m_fonts;    ///< lookup cache, filled while drawing
+    std::set<int>                                         m_globalSignals; ///< signals joined by global labels
+    std::map<int, std::vector<PIN_END>>                   m_pinEnds;       ///< placed pins of each signal, by signal ID
+    int                                                   m_unconnectedPins = 0;
+    mutable TARGET3001::FONTS                             m_fonts; ///< lookup cache, filled while drawing
 };
 
 #endif // TARGET3001_SCH_BUILDER_H

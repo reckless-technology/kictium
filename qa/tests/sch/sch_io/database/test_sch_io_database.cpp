@@ -101,8 +101,7 @@ BOOST_AUTO_TEST_CASE( UnchangedDataReusesCache )
  */
 BOOST_AUTO_TEST_CASE( FieldMappedDescriptionMatchesShownDescription )
 {
-    const std::string dblPath =
-            KI_TEST::GetTestDataRootDir() + "dblib/qa_dblib_field_description.kicad_dbl";
+    const std::string dblPath = KI_TEST::GetTestDataRootDir() + "dblib/qa_dblib_field_description.kicad_dbl";
 
     LIBRARY_MANAGER        manager;
     SYMBOL_LIBRARY_ADAPTER adapter( manager );
@@ -140,11 +139,11 @@ BOOST_AUTO_TEST_CASE( FieldMappedDescriptionMatchesShownDescription )
     // The search-term cache feeds chooser filtering and is built from the shown description, so it
     // must reflect the database value too.
     const std::vector<SEARCH_TERM>& terms = owned->GetSearchTerms();
-    bool descriptionTermPresent = std::any_of( terms.begin(), terms.end(),
-                                               [&]( const SEARCH_TERM& aTerm )
-                                               {
+    bool                            descriptionTermPresent = std::any_of( terms.begin(), terms.end(),
+                                                                          [&]( const SEARCH_TERM& aTerm )
+                                                                          {
                                                    return aTerm.Text == liveDescription;
-                                               } );
+                                                                          } );
 
     BOOST_CHECK( descriptionTermPresent );
 }
@@ -208,11 +207,11 @@ BOOST_AUTO_TEST_CASE( PreviewSymbolsMatchCachedNames )
     BOOST_REQUIRE( !expected.empty() );
 
     const DATABASE_LIB_SETTINGS& settings = *plugin.Settings();
-    auto table = std::find_if( settings.m_Tables.begin(), settings.m_Tables.end(),
-                               []( const DATABASE_LIB_TABLE& aTable )
-                               {
+    auto                         table = std::find_if( settings.m_Tables.begin(), settings.m_Tables.end(),
+                                                       []( const DATABASE_LIB_TABLE& aTable )
+                                                       {
                                    return aTable.name == "Resistors";
-                               } );
+                                                       } );
     BOOST_REQUIRE( table != settings.m_Tables.end() );
 
     std::unique_ptr<DATABASE_CONNECTION>  conn = SCH_IO_DATABASE::CreateConnection( settings ).connection;

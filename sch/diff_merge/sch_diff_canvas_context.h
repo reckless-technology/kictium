@@ -32,7 +32,7 @@ namespace KIGFX
 class GAL;
 class PAINTER;
 class VIEW_ITEM;
-}
+} // namespace KIGFX
 
 
 namespace KICAD_DIFF
@@ -40,8 +40,7 @@ namespace KICAD_DIFF
 
 std::vector<KIGFX::VIEW_ITEM*> CollectSchematicDiffContextItems( SCHEMATIC& aSchematic, SCH_SCREEN* aScreen = nullptr );
 
-void ConfigureSchDiffContextRenderSettings( SCH_RENDER_SETTINGS& aSettings,
-                                            const KIGFX::COLOR4D& aColor );
+void ConfigureSchDiffContextRenderSettings( SCH_RENDER_SETTINGS& aSettings, const KIGFX::COLOR4D& aColor );
 
 std::unique_ptr<KIGFX::PAINTER> MakeSchDiffContextPainter( KIGFX::GAL* aGal, SCHEMATIC* aSchematic,
                                                            const KIGFX::COLOR4D&          aColor,

@@ -28,8 +28,7 @@
 
 NL_PL_EDITOR_PLUGIN::NL_PL_EDITOR_PLUGIN()
 {
-    if( ADVANCED_CFG::GetCfg().m_Use3DConnexionDriver
-        && KIPLATFORM::DRIVERS::Valid3DConnexionDriverVersion()
+    if( ADVANCED_CFG::GetCfg().m_Use3DConnexionDriver && KIPLATFORM::DRIVERS::Valid3DConnexionDriverVersion()
         && !NavlibDriverCrashed() )
     {
         m_impl = std::make_unique<NL_PL_EDITOR_PLUGIN_IMPL>();

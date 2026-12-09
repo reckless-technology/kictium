@@ -26,7 +26,6 @@
 // get two files that should match, the 2nd and 3rd outputs.
 
 
-
 #include <cstdarg>
 #include <cstdio>
 
@@ -39,15 +38,15 @@ using namespace DSN;
 
 int main( int argc, char** argv )
 {
-//    wxString    filename( wxT("/tmp/fpcroute/Sample_1sided/demo_1sided.dsn") );
-//    wxString    filename( wxT("/tmp/testdesigns/test.dsn") );
-//    wxString    filename( wxT("/tmp/testdesigns/test.ses") );
-    wxString    filename( wxT("/tmp/specctra_big.dsn") );
+    //    wxString    filename( wxT("/tmp/fpcroute/Sample_1sided/demo_1sided.dsn") );
+    //    wxString    filename( wxT("/tmp/testdesigns/test.dsn") );
+    //    wxString    filename( wxT("/tmp/testdesigns/test.ses") );
+    wxString filename( wxT( "/tmp/specctra_big.dsn" ) );
 
-    SPECCTRA_DB     db;
-    bool            failed = false;
+    SPECCTRA_DB db;
+    bool        failed = false;
 
-    LOCALE_IO toggle;   // Temporary switch the locale to standard C to r/w floats
+    LOCALE_IO toggle; // Temporary switch the locale to standard C to r/w floats
 
     if( argc == 2 )
     {
@@ -56,12 +55,12 @@ int main( int argc, char** argv )
 
     try
     {
-//        db.LoadPCB( filename );
+        //        db.LoadPCB( filename );
         db.LoadSESSION( filename );
     }
     catch( const IO_ERROR& ioe )
     {
-        fprintf( stderr, "%s\n", TO_UTF8(ioe.What() ) );
+        fprintf( stderr, "%s\n", TO_UTF8( ioe.What() ) );
         failed = true;
     }
 

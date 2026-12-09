@@ -26,23 +26,19 @@ class FILEDLG_IMPORT_NON_KICAD : public wxFileDialogCustomizeHook
 {
 public:
     FILEDLG_IMPORT_NON_KICAD( bool aDefaultShowIssues = true ) :
-            m_showIssues( aDefaultShowIssues )
-    {};
+            m_showIssues( aDefaultShowIssues ) {};
 
     virtual void AddCustomControls( wxFileDialogCustomize& customizer ) override
     {
 #ifdef __WXMAC__
-        customizer.AddStaticText( wxT( "\n\n" ) );  // Increase height of static box
+        customizer.AddStaticText( wxT( "\n\n" ) ); // Increase height of static box
 #endif
 
         m_cb = customizer.AddCheckBox( _( "Show import issues" ) );
         m_cb->SetValue( m_showIssues );
     }
 
-    virtual void TransferDataFromCustomControls() override
-    {
-        m_showIssues = m_cb->GetValue();
-    }
+    virtual void TransferDataFromCustomControls() override { m_showIssues = m_cb->GetValue(); }
 
     bool GetShowIssues() const { return m_showIssues; }
 

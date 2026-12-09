@@ -45,11 +45,10 @@ class wxPageSetupDialogData;
 
 /// Create and show a print dialog
 /// returns 1 if OK, 0 , there is a problem.
-int InvokeDialogPrint( PL_EDITOR_FRAME* aCaller, wxPrintData* aPrintData,
-                        wxPageSetupDialogData* aPageSetupData );
+int InvokeDialogPrint( PL_EDITOR_FRAME* aCaller, wxPrintData* aPrintData, wxPageSetupDialogData* aPageSetupData );
 
 /// Create and show a print preview dialog
 /// returns 1 if OK, 0 , there is a problem.
 int InvokeDialogPrintPreview( PL_EDITOR_FRAME* aCaller, wxPrintData* aPrintData );
 
-#endif  // INVOKE_PL_EDITOR_DIALOG_H_
+#endif // INVOKE_PL_EDITOR_DIALOG_H_

@@ -61,9 +61,9 @@ void writeFileContents( const wxString& aPath, const std::string& aContent )
 // Used to assert no orphan temps leak out of a successful commit.
 unsigned countSiblingTemps( const wxString& aTargetPath )
 {
-    wxFileName fn( aTargetPath );
-    wxString dir = fn.GetPath();
-    wxString pattern = fn.GetFullName() + wxT( ".kicad-save-*" );
+    wxFileName    fn( aTargetPath );
+    wxString      dir = fn.GetPath();
+    wxString      pattern = fn.GetFullName() + wxT( ".kicad-save-*" );
     wxArrayString matches;
     wxDir::GetAllFiles( dir, &matches, pattern, wxDIR_FILES );
     return matches.GetCount();
@@ -77,7 +77,7 @@ BOOST_AUTO_TEST_SUITE( AtomicSave )
 BOOST_AUTO_TEST_CASE( PrettifiedFormatter_HappyPath )
 {
     KI_TEST::SCOPED_TEMP_DIR tempDir( wxT( "kicad-atomicsave-happy" ) );
-    const wxString target = tempDir.PathStr() + wxFileName::GetPathSeparator() + wxT( "target" );
+    const wxString           target = tempDir.PathStr() + wxFileName::GetPathSeparator() + wxT( "target" );
 
     {
         PRETTIFIED_FILE_OUTPUTFORMATTER f( target );
@@ -99,20 +99,20 @@ BOOST_AUTO_TEST_CASE( PrettifiedFormatter_UnwindingPreservesOriginal )
     // construction and Finish() -- the exact bug class we are fixing -- the user's
     // file must remain byte-identical.
     KI_TEST::SCOPED_TEMP_DIR tempDir( wxT( "kicad-atomicsave-unwind" ) );
-    const wxString target = tempDir.PathStr() + wxFileName::GetPathSeparator() + wxT( "target" );
-    const std::string original = "(original \"do not lose me\")\n";
+    const wxString           target = tempDir.PathStr() + wxFileName::GetPathSeparator() + wxT( "target" );
+    const std::string        original = "(original \"do not lose me\")\n";
     writeFileContents( target, original );
 
     BOOST_REQUIRE_THROW(
-        {
-            PRETTIFIED_FILE_OUTPUTFORMATTER f( target );
-            f.Print( 0, "(partial " );
-            // Simulate a serializer crash mid-save -- the equivalent of std::bad_alloc
-            // from KICAD_FORMAT::Prettify on a large board, or an IO_ERROR nested
-            // deep in a FormatBoardToFormatter call.
-            throw std::runtime_error( "simulated serializer failure" );
-        },
-        std::runtime_error );
+            {
+                PRETTIFIED_FILE_OUTPUTFORMATTER f( target );
+                f.Print( 0, "(partial " );
+                // Simulate a serializer crash mid-save -- the equivalent of std::bad_alloc
+                // from KICAD_FORMAT::Prettify on a large board, or an IO_ERROR nested
+                // deep in a FormatBoardToFormatter call.
+                throw std::runtime_error( "simulated serializer failure" );
+            },
+            std::runtime_error );
 
     BOOST_REQUIRE( wxFileName::FileExists( target ) );
     BOOST_REQUIRE_EQUAL( KI_TEST::LoadStringData( target ), original );
@@ -125,8 +125,8 @@ BOOST_AUTO_TEST_CASE( PrettifiedFormatter_DestructorDiscardsWithoutExplicitFinis
     // Finish() is the only thing that commits. A formatter that goes out of scope without it
     // has abandoned the save, so the target keeps the bytes it already had.
     KI_TEST::SCOPED_TEMP_DIR tempDir( wxT( "kicad-atomicsave-discard-unfinished" ) );
-    const wxString target = tempDir.PathStr() + wxFileName::GetPathSeparator() + wxT( "target" );
-    const std::string original = "(original \"keep me\")\n";
+    const wxString           target = tempDir.PathStr() + wxFileName::GetPathSeparator() + wxT( "target" );
+    const std::string        original = "(original \"keep me\")\n";
     writeFileContents( target, original );
 
     {
@@ -144,17 +144,17 @@ BOOST_AUTO_TEST_CASE( FileFormatter_UnwindingPreservesOriginal )
     // Same invariant for the streaming (non-prettified) formatter: a throw mid-
     // serialization must leave the user's file intact.
     KI_TEST::SCOPED_TEMP_DIR tempDir( wxT( "kicad-atomicsave-stream" ) );
-    const wxString target = tempDir.PathStr() + wxFileName::GetPathSeparator() + wxT( "target" );
-    const std::string original = "original streaming content\n";
+    const wxString           target = tempDir.PathStr() + wxFileName::GetPathSeparator() + wxT( "target" );
+    const std::string        original = "original streaming content\n";
     writeFileContents( target, original );
 
     BOOST_REQUIRE_THROW(
-        {
-            FILE_OUTPUTFORMATTER f( target );
-            f.Print( 0, "partial write before the crash " );
-            throw std::runtime_error( "simulated exporter failure" );
-        },
-        std::runtime_error );
+            {
+                FILE_OUTPUTFORMATTER f( target );
+                f.Print( 0, "partial write before the crash " );
+                throw std::runtime_error( "simulated exporter failure" );
+            },
+            std::runtime_error );
 
     BOOST_REQUIRE( wxFileName::FileExists( target ) );
     BOOST_REQUIRE_EQUAL( KI_TEST::LoadStringData( target ), original );
@@ -166,8 +166,8 @@ BOOST_AUTO_TEST_CASE( FileFormatter_DestructorDiscardsWithoutExplicitFinish )
 {
     // Same invariant for the streaming (non-prettified) formatter.
     KI_TEST::SCOPED_TEMP_DIR tempDir( wxT( "kicad-atomicsave-stream-scope-exit" ) );
-    const wxString target = tempDir.PathStr() + wxFileName::GetPathSeparator() + wxT( "target" );
-    const std::string original = "original export content\n";
+    const wxString           target = tempDir.PathStr() + wxFileName::GetPathSeparator() + wxT( "target" );
+    const std::string        original = "original export content\n";
     writeFileContents( target, original );
 
     {
@@ -183,12 +183,11 @@ BOOST_AUTO_TEST_CASE( FileFormatter_DestructorDiscardsWithoutExplicitFinish )
 BOOST_AUTO_TEST_CASE( AtomicWriteFile_HappyPath )
 {
     KI_TEST::SCOPED_TEMP_DIR tempDir( wxT( "kicad-atomicsave-atomicbuf" ) );
-    const wxString target = tempDir.PathStr() + wxFileName::GetPathSeparator() + wxT( "target" );
-    const std::string payload = "{\"setting\":42}\n";
+    const wxString           target = tempDir.PathStr() + wxFileName::GetPathSeparator() + wxT( "target" );
+    const std::string        payload = "{\"setting\":42}\n";
 
     wxString err;
-    BOOST_REQUIRE( KIPLATFORM::IO::AtomicWriteFile( target, payload.data(), payload.size(),
-                                                    &err ) );
+    BOOST_REQUIRE( KIPLATFORM::IO::AtomicWriteFile( target, payload.data(), payload.size(), &err ) );
     BOOST_REQUIRE( err.IsEmpty() );
     BOOST_REQUIRE( wxFileName::FileExists( target ) );
     BOOST_REQUIRE_EQUAL( KI_TEST::LoadStringData( target ), payload );
@@ -201,8 +200,8 @@ BOOST_AUTO_TEST_CASE( AtomicWriteFile_OverwritePreservesOriginalOnFailure )
     // AtomicWriteFile targeting a non-writable directory must fail without touching
     // the existing file at the target path.
     KI_TEST::SCOPED_TEMP_DIR tempDir( wxT( "kicad-atomicsave-overwrite" ) );
-    const wxString target = tempDir.PathStr() + wxFileName::GetPathSeparator() + wxT( "target" );
-    const std::string original = "unchanged\n";
+    const wxString           target = tempDir.PathStr() + wxFileName::GetPathSeparator() + wxT( "target" );
+    const std::string        original = "unchanged\n";
     writeFileContents( target, original );
 
     // Point at a path whose parent directory cannot be created: the temp-file open
@@ -210,7 +209,7 @@ BOOST_AUTO_TEST_CASE( AtomicWriteFile_OverwritePreservesOriginalOnFailure )
     // fine -- the failure happens before any write.
     wxString bogus = target + wxT( "/subdir/cannot-create" );
     wxString err;
-    bool ok = KIPLATFORM::IO::AtomicWriteFile( bogus, original.data(), original.size(), &err );
+    bool     ok = KIPLATFORM::IO::AtomicWriteFile( bogus, original.data(), original.size(), &err );
     BOOST_REQUIRE( !ok );
     BOOST_REQUIRE( !err.IsEmpty() );
 
@@ -223,7 +222,7 @@ BOOST_AUTO_TEST_CASE( PrettifiedFormatter_ExplicitFinishThrowsOnCommitFailure )
 {
     // Target path is a pre-existing directory so rename() fails with EISDIR during commit.
     KI_TEST::SCOPED_TEMP_DIR tempDir( wxT( "kicad-atomicsave-commitfail-explicit" ) );
-    const wxString target = tempDir.PathStr() + wxFileName::GetPathSeparator() + wxT( "target" );
+    const wxString           target = tempDir.PathStr() + wxFileName::GetPathSeparator() + wxT( "target" );
 
     BOOST_REQUIRE( wxFileName::Mkdir( target, wxS_DIR_DEFAULT, wxPATH_MKDIR_FULL ) );
 
@@ -249,7 +248,7 @@ BOOST_AUTO_TEST_CASE( PrettifiedFormatter_ExplicitFinishThrowsOnCommitFailure )
 BOOST_AUTO_TEST_CASE( FileFormatter_ExplicitFinishThrowsOnCommitFailure )
 {
     KI_TEST::SCOPED_TEMP_DIR tempDir( wxT( "kicad-atomicsave-commitfail-stream" ) );
-    const wxString target = tempDir.PathStr() + wxFileName::GetPathSeparator() + wxT( "target" );
+    const wxString           target = tempDir.PathStr() + wxFileName::GetPathSeparator() + wxT( "target" );
 
     BOOST_REQUIRE( wxFileName::Mkdir( target, wxS_DIR_DEFAULT, wxPATH_MKDIR_FULL ) );
 
@@ -277,11 +276,11 @@ BOOST_AUTO_TEST_CASE( Formatter_SecondFinishIsACallerError )
     // Committing is single-use: a second Finish() after a successful commit or after a
     // failed one is a programming error and must trip the QA assertion thrower.
     KI_TEST::SCOPED_TEMP_DIR tempDir( wxT( "kicad-atomicsave-double-finish" ) );
-    const wxString sep = wxFileName::GetPathSeparator();
+    const wxString           sep = wxFileName::GetPathSeparator();
 
     // Streaming formatter: second Finish() after a successful commit.
     {
-        const wxString target = tempDir.PathStr() + sep + wxT( "stream-ok" );
+        const wxString       target = tempDir.PathStr() + sep + wxT( "stream-ok" );
         FILE_OUTPUTFORMATTER f( target );
         f.Print( 0, "saved once\n" );
 
@@ -303,7 +302,7 @@ BOOST_AUTO_TEST_CASE( Formatter_SecondFinishIsACallerError )
 
     // Prettified formatter: second Finish() after a successful commit.
     {
-        const wxString target = tempDir.PathStr() + sep + wxT( "prettified-ok" );
+        const wxString                  target = tempDir.PathStr() + sep + wxT( "prettified-ok" );
         PRETTIFIED_FILE_OUTPUTFORMATTER f( target );
         f.Print( 0, "(saved once)\n" );
 
@@ -333,7 +332,7 @@ BOOST_AUTO_TEST_CASE( DrawingSheetSave_PropagatesCommitFailure )
     model.SetEmptyLayout();
 
     KI_TEST::SCOPED_TEMP_DIR tempDir( wxT( "kicad-atomicsave-wks-commitfail" ) );
-    const wxString target = tempDir.PathStr() + wxFileName::GetPathSeparator() + wxT( "target" );
+    const wxString           target = tempDir.PathStr() + wxFileName::GetPathSeparator() + wxT( "target" );
     BOOST_REQUIRE( wxFileName::Mkdir( target, wxS_DIR_DEFAULT, wxPATH_MKDIR_FULL ) );
 
     BOOST_REQUIRE_THROW( model.Save( target ), IO_ERROR );
@@ -348,7 +347,7 @@ BOOST_AUTO_TEST_CASE( PrettifiedFormatter_DestructorDiscardsWhenTargetIsDirector
     // Asserting on-disk state alone would pass either way, since a destructor that attempted
     // the commit would fail the rename and tidy up too -- but it would say so first.
     KI_TEST::SCOPED_TEMP_DIR tempDir( wxT( "kicad-atomicsave-commitfail-implicit" ) );
-    const wxString target = tempDir.PathStr() + wxFileName::GetPathSeparator() + wxT( "target" );
+    const wxString           target = tempDir.PathStr() + wxFileName::GetPathSeparator() + wxT( "target" );
 
     BOOST_REQUIRE( wxFileName::Mkdir( target, wxS_DIR_DEFAULT, wxPATH_MKDIR_FULL ) );
 
@@ -370,7 +369,7 @@ BOOST_AUTO_TEST_CASE( PrettifiedFormatter_CreatesNewTarget )
 {
     // When the target file doesn't exist, atomic save must create it cleanly.
     KI_TEST::SCOPED_TEMP_DIR tempDir( wxT( "kicad-atomicsave-newtarget" ) );
-    const wxString target = tempDir.PathStr() + wxFileName::GetPathSeparator() + wxT( "target" );
+    const wxString           target = tempDir.PathStr() + wxFileName::GetPathSeparator() + wxT( "target" );
     BOOST_REQUIRE( !wxFileName::FileExists( target ) );
 
     {
@@ -394,16 +393,15 @@ BOOST_AUTO_TEST_CASE( AtomicWriteFile_PreservesPosixMode )
     // inherited a relaxed mode. A file saved atomically over a 0400 target ended up as
     // 0600. Verify the target mode survives the save exactly.
     KI_TEST::SCOPED_TEMP_DIR tempDir( wxT( "kicad-atomicsave-mode" ) );
-    const wxString target = tempDir.PathStr() + wxFileName::GetPathSeparator() + wxT( "target" );
-    const std::string original = "original\n";
+    const wxString           target = tempDir.PathStr() + wxFileName::GetPathSeparator() + wxT( "target" );
+    const std::string        original = "original\n";
     writeFileContents( target, original );
 
     BOOST_REQUIRE_EQUAL( chmod( target.fn_str(), 0400 ), 0 );
 
     const std::string payload = "replacement\n";
     wxString          err;
-    BOOST_REQUIRE( KIPLATFORM::IO::AtomicWriteFile( target, payload.data(), payload.size(),
-                                                    &err ) );
+    BOOST_REQUIRE( KIPLATFORM::IO::AtomicWriteFile( target, payload.data(), payload.size(), &err ) );
     BOOST_REQUIRE( err.IsEmpty() );
 
     struct stat st;
@@ -416,10 +414,10 @@ BOOST_AUTO_TEST_CASE( AtomicWriteFile_PreservesPosixMode )
 BOOST_AUTO_TEST_CASE( AtomicWriteFile_NewTargetHonoursUmask )
 {
     KI_TEST::SCOPED_TEMP_DIR tempDir( wxT( "kicad-atomicsave-umask" ) );
-    const wxString target = tempDir.PathStr() + wxFileName::GetPathSeparator() + wxT( "target" );
-    const std::string payload = "fresh\n";
-    const mode_t      previousMask = umask( 022 );
-    wxString          err;
+    const wxString           target = tempDir.PathStr() + wxFileName::GetPathSeparator() + wxT( "target" );
+    const std::string        payload = "fresh\n";
+    const mode_t             previousMask = umask( 022 );
+    wxString                 err;
 
     const bool written = KIPLATFORM::IO::AtomicWriteFile( target, payload.data(), payload.size(), &err );
 
@@ -439,17 +437,16 @@ BOOST_AUTO_TEST_CASE( AtomicWriteFile_FollowsSymlinkTarget )
     // survived. The new rename-based path would have replaced the symlink with a
     // regular file; ResolveSymlinkTarget fixes that by resolving first.
     KI_TEST::SCOPED_TEMP_DIR tempDir( wxT( "kicad-atomicsave-symlink" ) );
-    const wxString referent = tempDir.PathStr() + wxFileName::GetPathSeparator() + wxT( "referent" );
-    const wxString linkPath = tempDir.PathStr() + wxFileName::GetPathSeparator() + wxT( "link" );
-    const std::string original = "referent original\n";
+    const wxString           referent = tempDir.PathStr() + wxFileName::GetPathSeparator() + wxT( "referent" );
+    const wxString           linkPath = tempDir.PathStr() + wxFileName::GetPathSeparator() + wxT( "link" );
+    const std::string        original = "referent original\n";
     writeFileContents( referent, original );
 
     BOOST_REQUIRE_EQUAL( symlink( referent.fn_str(), linkPath.fn_str() ), 0 );
 
     const std::string payload = "replacement via symlink\n";
     wxString          err;
-    BOOST_REQUIRE( KIPLATFORM::IO::AtomicWriteFile( linkPath, payload.data(), payload.size(),
-                                                    &err ) );
+    BOOST_REQUIRE( KIPLATFORM::IO::AtomicWriteFile( linkPath, payload.data(), payload.size(), &err ) );
 
     // Link must still be a symlink pointing at the referent.
     struct stat st;
@@ -468,8 +465,8 @@ BOOST_AUTO_TEST_CASE( AtomicWriteFile_FailedRenameRestoresTargetMode )
     // rename failure by targeting a path whose parent directory cannot accept the write,
     // while ensuring the pre-existing target still has an unusual mode.
     KI_TEST::SCOPED_TEMP_DIR tempDir( wxT( "kicad-atomicsave-failrestore" ) );
-    const wxString target = tempDir.PathStr() + wxFileName::GetPathSeparator() + wxT( "target" );
-    const std::string original = "original\n";
+    const wxString           target = tempDir.PathStr() + wxFileName::GetPathSeparator() + wxT( "target" );
+    const std::string        original = "original\n";
     writeFileContents( target, original );
     BOOST_REQUIRE_EQUAL( chmod( target.fn_str(), 0400 ), 0 );
 
@@ -493,17 +490,15 @@ BOOST_AUTO_TEST_CASE( AtomicWriteFile_PreservesWindowsAttributes )
     // Regression: DuplicatePermissions copies ACLs via SetFileSecurity but not attribute
     // bits. READONLY and HIDDEN used to be silently dropped on every successful save.
     KI_TEST::SCOPED_TEMP_DIR tempDir( wxT( "kicad-atomicsave-winattrs" ) );
-    const wxString target = tempDir.PathStr() + wxFileName::GetPathSeparator() + wxT( "target" );
-    const std::string original = "original\n";
+    const wxString           target = tempDir.PathStr() + wxFileName::GetPathSeparator() + wxT( "target" );
+    const std::string        original = "original\n";
     writeFileContents( target, original );
 
-    BOOST_REQUIRE( SetFileAttributesW( target.wc_str(),
-                                       FILE_ATTRIBUTE_READONLY | FILE_ATTRIBUTE_HIDDEN ) );
+    BOOST_REQUIRE( SetFileAttributesW( target.wc_str(), FILE_ATTRIBUTE_READONLY | FILE_ATTRIBUTE_HIDDEN ) );
 
     const std::string payload = "replacement\n";
     wxString          err;
-    BOOST_REQUIRE( KIPLATFORM::IO::AtomicWriteFile( target, payload.data(), payload.size(),
-                                                    &err ) );
+    BOOST_REQUIRE( KIPLATFORM::IO::AtomicWriteFile( target, payload.data(), payload.size(), &err ) );
     BOOST_REQUIRE( err.IsEmpty() );
 
     DWORD attrs = GetFileAttributesW( target.wc_str() );
@@ -521,16 +516,16 @@ BOOST_AUTO_TEST_CASE( AtomicWriteFile_PreservesWindowsAttributes )
 BOOST_AUTO_TEST_CASE( AtomicWriteFile_SavesWhenPermissionsCannotBeCopied )
 {
     KI_TEST::SCOPED_TEMP_DIR tempDir( wxT( "kicad-atomicsave-noacl" ) );
-    const wxString target = tempDir.PathStr() + wxFileName::GetPathSeparator() + wxT( "target" );
-    const wxString probe = tempDir.PathStr() + wxFileName::GetPathSeparator() + wxT( "probe" );
+    const wxString           target = tempDir.PathStr() + wxFileName::GetPathSeparator() + wxT( "target" );
+    const wxString           probe = tempDir.PathStr() + wxFileName::GetPathSeparator() + wxT( "probe" );
     writeFileContents( target, "original\n" );
     writeFileContents( probe, "" );
 
     // An OWNER RIGHTS entry without READ_CONTROL hides the DACL even from the file's owner,
     // standing in for a cloud-drive volume that has no security descriptor to hand out
     PSECURITY_DESCRIPTOR sd = nullptr;
-    BOOST_REQUIRE( ConvertStringSecurityDescriptorToSecurityDescriptorW(
-            L"D:P(A;;0x11019f;;;OW)(A;;0x11019f;;;WD)", SDDL_REVISION_1, &sd, nullptr ) );
+    BOOST_REQUIRE( ConvertStringSecurityDescriptorToSecurityDescriptorW( L"D:P(A;;0x11019f;;;OW)(A;;0x11019f;;;WD)",
+                                                                         SDDL_REVISION_1, &sd, nullptr ) );
 
     const BOOL applied = SetFileSecurityW( target.wc_str(), DACL_SECURITY_INFORMATION, sd );
     LocalFree( sd );
@@ -539,8 +534,7 @@ BOOST_AUTO_TEST_CASE( AtomicWriteFile_SavesWhenPermissionsCannotBeCopied )
 
     const std::string payload = "replacement\n";
     wxString          err;
-    BOOST_REQUIRE_MESSAGE( KIPLATFORM::IO::AtomicWriteFile( target, payload.data(), payload.size(), &err ),
-                           err );
+    BOOST_REQUIRE_MESSAGE( KIPLATFORM::IO::AtomicWriteFile( target, payload.data(), payload.size(), &err ), err );
     BOOST_REQUIRE_EQUAL( KI_TEST::LoadStringData( target ), payload );
 }
 

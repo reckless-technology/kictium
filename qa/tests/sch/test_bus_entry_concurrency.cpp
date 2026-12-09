@@ -83,7 +83,7 @@ BOOST_FIXTURE_TEST_CASE( BusEntryConcurrency, BUS_ENTRY_CONCURRENCY_FIXTURE )
 
     for( int ii = 0; ii < 50; ++ii )
     {
-        int x = ii * 10000;
+        int                x = ii * 10000;
         SCH_BUS_BUS_ENTRY* entry = make_entry( { x, 0 }, 10000 );
         m_screen->Append( entry );
         entries.push_back( entry );

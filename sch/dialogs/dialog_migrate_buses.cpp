@@ -65,10 +65,12 @@ bool DIALOG_MIGRATE_BUSES::ShouldPrompt( int aFileFormatVersionAtLoad, size_t aB
 }
 
 
-DIALOG_MIGRATE_BUSES::DIALOG_MIGRATE_BUSES( SCH_EDIT_FRAME* aParent )
-        : DIALOG_MIGRATE_BUSES_BASE( aParent ), m_frame( aParent ), m_selected_index( 0 )
+DIALOG_MIGRATE_BUSES::DIALOG_MIGRATE_BUSES( SCH_EDIT_FRAME* aParent ) :
+        DIALOG_MIGRATE_BUSES_BASE( aParent ),
+        m_frame( aParent ),
+        m_selected_index( 0 )
 {
-    OptOut( this );     // No control state save/restore
+    OptOut( this ); // No control state save/restore
 
     m_migration_list->Bind( wxEVT_LIST_ITEM_SELECTED, &DIALOG_MIGRATE_BUSES::onItemSelected, this );
     m_btn_accept->Bind( wxEVT_COMMAND_BUTTON_CLICKED, &DIALOG_MIGRATE_BUSES::onAcceptClicked, this );
@@ -220,7 +222,7 @@ void DIALOG_MIGRATE_BUSES::onAcceptClicked( wxCommandEvent& aEvent [[maybe_unuse
     m_items[sel].approved_label = m_cb_new_name->GetStringSelection();
     m_items[sel].approved = true;
 
-    std::vector<SCH_ITEM*> labels =  m_items[sel].subgraph->GetVectorBusLabels();
+    std::vector<SCH_ITEM*> labels = m_items[sel].subgraph->GetVectorBusLabels();
 
     for( SCH_ITEM* label : labels )
     {

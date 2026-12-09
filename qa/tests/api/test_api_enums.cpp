@@ -356,8 +356,8 @@ BOOST_AUTO_TEST_CASE( DesignRuleType )
         BOOST_CHECK( ( FromProtoEnum<PCB_DRC_CODE, ProtoType>( proto ) == value ) );
     }
 
-    BOOST_CHECK( ( FromProtoEnum<PCB_DRC_CODE, ProtoType>( ProtoType::DRCET_UNKNOWN )
-                   == static_cast<PCB_DRC_CODE>( 0 ) ) );
+    BOOST_CHECK(
+            ( FromProtoEnum<PCB_DRC_CODE, ProtoType>( ProtoType::DRCET_UNKNOWN ) == static_cast<PCB_DRC_CODE>( 0 ) ) );
 }
 
 BOOST_AUTO_TEST_CASE( CustomRuleConstraintType )
@@ -374,8 +374,7 @@ BOOST_AUTO_TEST_CASE( CustomRuleConstraintType )
         BOOST_CHECK( ( FromProtoEnum<DRC_CONSTRAINT_T, ProtoType>( proto ) == value ) );
     }
 
-    BOOST_CHECK( ( FromProtoEnum<DRC_CONSTRAINT_T, ProtoType>( ProtoType::CRCT_UNKNOWN )
-                   == NULL_CONSTRAINT ) );
+    BOOST_CHECK( ( FromProtoEnum<DRC_CONSTRAINT_T, ProtoType>( ProtoType::CRCT_UNKNOWN ) == NULL_CONSTRAINT ) );
 }
 
 BOOST_AUTO_TEST_CASE( CustomRuleConstraintOption )
@@ -397,12 +396,10 @@ BOOST_AUTO_TEST_CASE( CustomRuleDisallowType )
 {
     using ProtoType = kiapi::board::CustomRuleDisallowType;
 
-    for( DRC_DISALLOW_T value : { DRC_DISALLOW_THROUGH_VIAS, DRC_DISALLOW_MICRO_VIAS,
-                                  DRC_DISALLOW_BLIND_VIAS, DRC_DISALLOW_BURIED_VIAS,
-                                  DRC_DISALLOW_TRACKS, DRC_DISALLOW_PADS,
-                                  DRC_DISALLOW_ZONES, DRC_DISALLOW_TEXTS,
-                                  DRC_DISALLOW_GRAPHICS, DRC_DISALLOW_HOLES,
-                                  DRC_DISALLOW_FOOTPRINTS } )
+    for( DRC_DISALLOW_T value :
+         { DRC_DISALLOW_THROUGH_VIAS, DRC_DISALLOW_MICRO_VIAS, DRC_DISALLOW_BLIND_VIAS, DRC_DISALLOW_BURIED_VIAS,
+           DRC_DISALLOW_TRACKS, DRC_DISALLOW_PADS, DRC_DISALLOW_ZONES, DRC_DISALLOW_TEXTS, DRC_DISALLOW_GRAPHICS,
+           DRC_DISALLOW_HOLES, DRC_DISALLOW_FOOTPRINTS } )
     {
         ProtoType proto = ToProtoEnum<DRC_DISALLOW_T, ProtoType>( value );
         BOOST_REQUIRE( proto != ProtoType::CRDT_UNKNOWN );

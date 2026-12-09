@@ -50,7 +50,7 @@ static wxString writeAndReadNetlist( SCHEMATIC* aSch, const wxString& aSuffix, c
     netFile.SetName( netFile.GetName() + aSuffix );
     netFile.SetExt( aExt );
 
-    WX_STRING_REPORTER       reporter;
+    WX_STRING_REPORTER        reporter;
     std::unique_ptr<Exporter> exporter = std::make_unique<Exporter>( aSch, nullptr );
 
     BOOST_REQUIRE( exporter->WriteNetlist( netFile.GetFullPath(), 0, reporter ) );
@@ -75,57 +75,45 @@ BOOST_FIXTURE_TEST_SUITE( Issue24330NetlistPinTruncation, ISSUE24330_FIXTURE )
 BOOST_AUTO_TEST_CASE( OrcadPCB2_PreservesLongPinNumbers )
 {
     LOCALE_IO dummy;
-    KI_TEST::LoadSchematic( m_settingsManager, wxT( "netlists/issue24330/issue24330" ),
-                            m_schematic );
+    KI_TEST::LoadSchematic( m_settingsManager, wxT( "netlists/issue24330/issue24330" ), m_schematic );
 
-    wxString netlist = writeAndReadNetlist<NETLIST_EXPORTER_ORCADPCB2>(
-            m_schematic.get(), wxT( "_test_orcad" ), wxT( "net" ) );
+    wxString netlist =
+            writeAndReadNetlist<NETLIST_EXPORTER_ORCADPCB2>( m_schematic.get(), wxT( "_test_orcad" ), wxT( "net" ) );
 
     // OrcadPCB2 emits "( <pin_num> <net_name> )", so the trailing space distinguishes a
     // genuine pin-number token from a coincidental substring inside a net name.
-    BOOST_CHECK_MESSAGE( netlist.Contains( wxT( "AAB10 " ) ),
-                         "OrcadPCB2: pin number AAB10 missing or truncated" );
-    BOOST_CHECK_MESSAGE( netlist.Contains( wxT( "AAB11 " ) ),
-                         "OrcadPCB2: pin number AAB11 missing or truncated" );
-    BOOST_CHECK_MESSAGE( netlist.Contains( wxT( "AAB12 " ) ),
-                         "OrcadPCB2: pin number AAB12 missing or truncated" );
+    BOOST_CHECK_MESSAGE( netlist.Contains( wxT( "AAB10 " ) ), "OrcadPCB2: pin number AAB10 missing or truncated" );
+    BOOST_CHECK_MESSAGE( netlist.Contains( wxT( "AAB11 " ) ), "OrcadPCB2: pin number AAB11 missing or truncated" );
+    BOOST_CHECK_MESSAGE( netlist.Contains( wxT( "AAB12 " ) ), "OrcadPCB2: pin number AAB12 missing or truncated" );
 }
 
 
 BOOST_AUTO_TEST_CASE( Cadstar_PreservesLongPinNumbers )
 {
     LOCALE_IO dummy;
-    KI_TEST::LoadSchematic( m_settingsManager, wxT( "netlists/issue24330/issue24330" ),
-                            m_schematic );
+    KI_TEST::LoadSchematic( m_settingsManager, wxT( "netlists/issue24330/issue24330" ), m_schematic );
 
-    wxString netlist = writeAndReadNetlist<NETLIST_EXPORTER_CADSTAR>(
-            m_schematic.get(), wxT( "_test_cadstar" ), wxT( "frp" ) );
+    wxString netlist =
+            writeAndReadNetlist<NETLIST_EXPORTER_CADSTAR>( m_schematic.get(), wxT( "_test_cadstar" ), wxT( "frp" ) );
 
-    BOOST_CHECK_MESSAGE( netlist.Contains( wxT( "AAB10" ) ),
-                         "CadStar: pin number AAB10 missing or truncated" );
-    BOOST_CHECK_MESSAGE( netlist.Contains( wxT( "AAB11" ) ),
-                         "CadStar: pin number AAB11 missing or truncated" );
-    BOOST_CHECK_MESSAGE( netlist.Contains( wxT( "AAB12" ) ),
-                         "CadStar: pin number AAB12 missing or truncated" );
+    BOOST_CHECK_MESSAGE( netlist.Contains( wxT( "AAB10" ) ), "CadStar: pin number AAB10 missing or truncated" );
+    BOOST_CHECK_MESSAGE( netlist.Contains( wxT( "AAB11" ) ), "CadStar: pin number AAB11 missing or truncated" );
+    BOOST_CHECK_MESSAGE( netlist.Contains( wxT( "AAB12" ) ), "CadStar: pin number AAB12 missing or truncated" );
 }
 
 
 BOOST_AUTO_TEST_CASE( PADS_PreservesLongPinNumbers )
 {
     LOCALE_IO dummy;
-    KI_TEST::LoadSchematic( m_settingsManager, wxT( "netlists/issue24330/issue24330" ),
-                            m_schematic );
+    KI_TEST::LoadSchematic( m_settingsManager, wxT( "netlists/issue24330/issue24330" ), m_schematic );
 
-    wxString netlist = writeAndReadNetlist<NETLIST_EXPORTER_PADS>(
-            m_schematic.get(), wxT( "_test_pads" ), wxT( "asc" ) );
+    wxString netlist =
+            writeAndReadNetlist<NETLIST_EXPORTER_PADS>( m_schematic.get(), wxT( "_test_pads" ), wxT( "asc" ) );
 
     // PADS uses "REF.PIN" connection format; check the full pin numbers are emitted.
-    BOOST_CHECK_MESSAGE( netlist.Contains( wxT( "U1.AAB10" ) ),
-                         "PADS: pin connection U1.AAB10 missing or truncated" );
-    BOOST_CHECK_MESSAGE( netlist.Contains( wxT( "U1.AAB11" ) ),
-                         "PADS: pin connection U1.AAB11 missing or truncated" );
-    BOOST_CHECK_MESSAGE( netlist.Contains( wxT( "U1.AAB12" ) ),
-                         "PADS: pin connection U1.AAB12 missing or truncated" );
+    BOOST_CHECK_MESSAGE( netlist.Contains( wxT( "U1.AAB10" ) ), "PADS: pin connection U1.AAB10 missing or truncated" );
+    BOOST_CHECK_MESSAGE( netlist.Contains( wxT( "U1.AAB11" ) ), "PADS: pin connection U1.AAB11 missing or truncated" );
+    BOOST_CHECK_MESSAGE( netlist.Contains( wxT( "U1.AAB12" ) ), "PADS: pin connection U1.AAB12 missing or truncated" );
 }
 
 

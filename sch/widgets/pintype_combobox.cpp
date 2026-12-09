@@ -22,9 +22,8 @@
 #include <bitmaps.h>
 
 
-PINTYPE_COMBOBOX::PINTYPE_COMBOBOX( wxWindow* parent, wxWindowID id, const wxString& value,
-                                    const wxPoint& pos, const wxSize& size, int n,
-                                    const wxString choices[], long style,
+PINTYPE_COMBOBOX::PINTYPE_COMBOBOX( wxWindow* parent, wxWindowID id, const wxString& value, const wxPoint& pos,
+                                    const wxSize& size, int n, const wxString choices[], long style,
                                     const wxValidator& validator, const wxString& name ) :
         WX_BITMAP_COMBOBOX( parent, id, value, pos, size, n, choices, style, validator, name )
 {
@@ -33,7 +32,7 @@ PINTYPE_COMBOBOX::PINTYPE_COMBOBOX( wxWindow* parent, wxWindowID id, const wxStr
         ELECTRICAL_PINTYPE type = static_cast<ELECTRICAL_PINTYPE>( ii );
 
         wxString text = ElectricalPinTypeGetText( type );
-        BITMAPS bitmap = ElectricalPinTypeGetBitmap( type );
+        BITMAPS  bitmap = ElectricalPinTypeGetBitmap( type );
 
         if( bitmap == BITMAPS::INVALID_BITMAP )
             Append( text );

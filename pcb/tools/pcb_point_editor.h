@@ -35,7 +35,13 @@
 #include <set>
 #include <unordered_set>
 
-namespace KIGFX { namespace PREVIEW { class ANGLE_ITEM; } }
+namespace KIGFX
+{
+namespace PREVIEW
+{
+    class ANGLE_ITEM;
+}
+} // namespace KIGFX
 
 
 class PCB_SELECTION_TOOL;
@@ -69,9 +75,12 @@ public:
      *
      * Used to coordinate cursor shapes with other tools.
      */
-    bool HasPoint()    { return m_editedPoint != nullptr; }
+    bool HasPoint() { return m_editedPoint != nullptr; }
     bool HasMidpoint() { return HasPoint() && dynamic_cast<EDIT_LINE*>( m_editedPoint ); }
-    bool HasCorner()   { return HasPoint() && !HasMidpoint() && ( !m_editPoints || m_editPoints->GetParent()->Type() != PCB_GROUP_T ); }
+    bool HasCorner()
+    {
+        return HasPoint() && !HasMidpoint() && ( !m_editPoints || m_editPoints->GetParent()->Type() != PCB_GROUP_T );
+    }
 
     /**
      * True when the cursor sits on a handle the user can pick.
@@ -167,10 +176,7 @@ private:
     }
 
     /// Return true if aPoint is the currently modified point.
-    inline bool isModified( const EDIT_POINT& aPoint ) const
-    {
-        return m_editedPoint == &aPoint;
-    }
+    inline bool isModified( const EDIT_POINT& aPoint ) const { return m_editedPoint == &aPoint; }
 
     /// Set up an alternative constraint (typically enabled upon a modifier key being pressed).
     void setAltConstraint( bool aEnabled );
@@ -189,34 +195,34 @@ private:
     int changeArcEditMode( const TOOL_EVENT& aEvent );
 
 private:
-    PCB_BASE_FRAME*               m_frame;
-    PCB_SELECTION_TOOL*           m_selectionTool;
-    std::shared_ptr<EDIT_POINTS>  m_editPoints;
+    PCB_BASE_FRAME*                             m_frame;
+    PCB_SELECTION_TOOL*                         m_selectionTool;
+    std::shared_ptr<EDIT_POINTS>                m_editPoints;
     std::unique_ptr<KIGFX::PREVIEW::ANGLE_ITEM> m_angleItem;
 
-    EDIT_POINT*                   m_editedPoint;
-    EDIT_POINT*                   m_hoveredPoint;
+    EDIT_POINT* m_editedPoint;
+    EDIT_POINT* m_hoveredPoint;
 
-    EDIT_POINT                    m_original;   ///< Original pos for the current drag point.
+    EDIT_POINT m_original; ///< Original pos for the current drag point.
 
-    ARC_EDIT_MODE                 m_arcEditMode;
+    ARC_EDIT_MODE m_arcEditMode;
 
-    PCB_SELECTION                 m_preview;
-    RECT_RADIUS_TEXT_ITEM*        m_radiusHelper;
+    PCB_SELECTION          m_preview;
+    RECT_RADIUS_TEXT_ITEM* m_radiusHelper;
 
     // Alternative constraint, enabled while a modifier key is held
     std::unique_ptr<EDIT_RELATION> m_altConstraint;
-    EDIT_POINT                                   m_altConstrainer;
+    EDIT_POINT                     m_altConstrainer;
 
-    bool                          m_inPointEditorTool; // Re-entrancy guard
+    bool m_inPointEditorTool; // Re-entrancy guard
 
-    VECTOR2I                      m_angleSnapPos;
-    VECTOR2I                      m_stickyDisplacement;
-    bool                          m_angleSnapActive;
+    VECTOR2I m_angleSnapPos;
+    VECTOR2I m_stickyDisplacement;
+    bool     m_angleSnapActive;
 
     // This handles the edit process for a specific tpye of item (not
     // just C++ type, because PCB_SHAPE is one type that has many subtypes)
-    std::unique_ptr<POINT_EDIT_BEHAVIOR> m_editorBehavior;
+    std::unique_ptr<POINT_EDIT_BEHAVIOR>           m_editorBehavior;
     std::shared_ptr<BOARD_CONSTRAINT_DRAG_SESSION> m_constraintDragSession;
 
     // Handles shown for the reshapeable members of a multi-selection or group, one

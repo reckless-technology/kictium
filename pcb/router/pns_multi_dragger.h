@@ -32,7 +32,8 @@
 #include "pns_layerset.h"
 #include "pns_mouse_trail_tracer.h"
 
-namespace PNS {
+namespace PNS
+{
 
 class ROUTER;
 class SHOVE;
@@ -46,7 +47,7 @@ class OPTIMIZER;
 class MULTI_DRAGGER : public DRAG_ALGO
 {
 public:
-     MULTI_DRAGGER( ROUTER* aRouter );
+    MULTI_DRAGGER( ROUTER* aRouter );
     ~MULTI_DRAGGER();
 
     /**
@@ -107,8 +108,8 @@ public:
 
     PNS::DRAG_MODE Mode() const override;
 
-// Use case: we are dragging multiple tracks. The router erases a few of them, adds a few new ones. For the ease of use, it would be good for the tracks the be still selected when
-// the drag operation is completed. This method returns a set of the 'leader' (segments/arcs that have been selected for multi-fragging)
+    // Use case: we are dragging multiple tracks. The router erases a few of them, adds a few new ones. For the ease of use, it would be good for the tracks the be still selected when
+    // the drag operation is completed. This method returns a set of the 'leader' (segments/arcs that have been selected for multi-fragging)
     virtual std::vector<PNS::ITEM*> GetLastCommittedLeaderSegments() override { return m_leaderSegments; };
 
     virtual bool GetForceMarkObstaclesMode( bool* aDragStatus ) const override
@@ -118,15 +119,10 @@ public:
     }
 
 
-
 private:
-
-
-
-
     struct MDRAG_LINE
     {
-        ITEM* leaderItem = nullptr;
+        ITEM*                   leaderItem = nullptr;
         std::vector<PNS::ITEM*> originalLeaders;
 
         bool isStrict = false;
@@ -134,35 +130,37 @@ private:
         bool isCorner = false;
         bool isDraggable = false;
 
-        int leaderSegIndex = -1;
-        bool cornerIsLast  = false;
+        int  leaderSegIndex = -1;
+        bool cornerIsLast = false;
 
         std::shared_ptr<DIFF_PAIR> assembledDiffPair;
         LINE assembledOrigLine; // LINE as assembled, containing all original links to the owning NODE
         LINE originalLine; // complete line (in a bundle) to drag. In case of DPs, with reconstructed original coupling(s)
-        LINE preDragLine; // complete line (in a bundle) to drag
-        LINE draggedLine; // result of the drag calculation
+        LINE preDragLine;  // complete line (in a bundle) to drag
+        LINE draggedLine;  // result of the drag calculation
         LINE preShoveLine; // result of the drag calculation
 
-        bool dpPolarity    = false; // false = -
-        bool dragOK        = false;
+        bool dpPolarity = false; // false = -
+        bool dragOK = false;
         bool isPrimaryLine = false; // when true, it's the "leader"/"primary one" - the one the cursor is attached to
-        bool clipDone      = false;
-        int  offset        = 0; // distance between this line and the primary one (only applicable if the respective end segments are parallel)
+        bool clipDone = false;
+        int  offset =
+                0; // distance between this line and the primary one (only applicable if the respective end segments are parallel)
         SEG midSeg;
-        int dragDist          = 0;
-        int cornerDistance    = 0;
+        int dragDist = 0;
+        int cornerDistance = 0;
         int leaderSegDistance = 0;
-        int mdragIndex        = -1; // index in m_mdragLines, used for identity tracking
+        int mdragIndex = -1; // index in m_mdragLines, used for identity tracking
     };
 
-    bool multidragMarkObstacles ( std::vector<MDRAG_LINE>& aCompletedLines );
-    bool multidragShove ( std::vector<MDRAG_LINE>& aCompletedLines );
-    bool multidragWalkaround ( std::vector<MDRAG_LINE>& aCompletedLines );
+    bool multidragMarkObstacles( std::vector<MDRAG_LINE>& aCompletedLines );
+    bool multidragShove( std::vector<MDRAG_LINE>& aCompletedLines );
+    bool multidragWalkaround( std::vector<MDRAG_LINE>& aCompletedLines );
     void restoreLeaderSegments( std::vector<MDRAG_LINE>& aCompletedLines );
-    int findNewLeaderSegment( const MDRAG_LINE& aLine ) const;
+    int  findNewLeaderSegment( const MDRAG_LINE& aLine ) const;
     bool tryWalkaround( NODE* aNode, LINE& aOrig, LINE& aWalk );
-    bool reconstructOriginalDpCoupling( DIFF_PAIR& aOrigDP, PNS::ITEM* aAnchorItem, DIFF_PAIR& aReconstructedDP, int& aLeaderSegmentN, int& aLeaderSegmentP );
+    bool reconstructOriginalDpCoupling( DIFF_PAIR& aOrigDP, PNS::ITEM* aAnchorItem, DIFF_PAIR& aReconstructedDP,
+                                        int& aLeaderSegmentN, int& aLeaderSegmentP );
     std::shared_ptr<DIFF_PAIR> tryAssembleDiffPair( ITEM* aStart );
 
 
@@ -170,16 +168,15 @@ private:
     DRAG_MODE               m_dragMode;
     std::vector<MDRAG_LINE> m_mdragLines;
     std::vector<PNS::ITEM*> m_leaderSegments;
-    NODE* m_lastNode;
-    NODE* m_preShoveNode;
+    NODE*                   m_lastNode;
+    NODE*                   m_preShoveNode;
     ITEM_SET                m_origDraggedItems;
     ITEM_SET                m_draggedItems;
-    VECTOR2I m_dragStartPoint;
-    SEG m_guide;
-    std::unique_ptr<SHOVE> m_shove;
-
+    VECTOR2I                m_dragStartPoint;
+    SEG                     m_guide;
+    std::unique_ptr<SHOVE>  m_shove;
 };
 
-}
+} // namespace PNS
 
 #endif

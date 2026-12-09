@@ -23,21 +23,21 @@
 #include <wx/event.h>
 
 // Define new events for SpaceMouse motion and button
-wxDECLARE_EVENT(EVT_SPACEMOUSE_MOTION, wxCommandEvent);
-wxDECLARE_EVENT(EVT_SPACEMOUSE_BUTTON, wxCommandEvent);
+wxDECLARE_EVENT( EVT_SPACEMOUSE_MOTION, wxCommandEvent );
+wxDECLARE_EVENT( EVT_SPACEMOUSE_BUTTON, wxCommandEvent );
 
 class EDA_DRAW_PANEL_GAL;
 
 class LINUX_SPACEMOUSE
 {
 public:
-    LINUX_SPACEMOUSE(EDA_DRAW_PANEL_GAL* parent);
+    LINUX_SPACEMOUSE( EDA_DRAW_PANEL_GAL* parent );
     ~LINUX_SPACEMOUSE();
 
 private:
     EDA_DRAW_PANEL_GAL* m_parent;
-    void OnSpaceMouseMotion();
-    void OnSpaceMouseButton();
+    void                OnSpaceMouseMotion();
+    void                OnSpaceMouseButton();
 };
 
 #endif // KICAD_SPACEMOUSE_H

@@ -53,7 +53,8 @@ static struct IFACE : public KIFACE_BASE
 
     IFACE( const char* aName, KIWAY::FACE_T aType ) :
             KIFACE_BASE( aName, aType )
-    {}
+    {
+    }
 
     bool OnKifaceStart( PGM_BASE*, int, KIWAY* ) override { return true; }
 
@@ -76,11 +77,10 @@ static struct IFACE : public KIFACE_BASE
      * @return the requested object which must be cast into the know type.
      */
     void* IfaceOrAddress( int ) override { return nullptr; }
-}
-kiface( "pcb_test_frame", KIWAY::FACE_PCB );
+} kiface( "pcb_test_frame", KIWAY::FACE_PCB );
 
 
-KIWAY    Kiway( KFCTL_STANDALONE );
+KIWAY Kiway( KFCTL_STANDALONE );
 
 
 static struct PGM_TEST_FRAME : public PGM_BASE
@@ -96,26 +96,25 @@ static struct PGM_TEST_FRAME : public PGM_BASE
     }
 
 
-    void MacOpenFile( const wxString& aFileName )   override
+    void MacOpenFile( const wxString& aFileName ) override
     {
         wxFileName filename( aFileName );
 
         if( filename.FileExists() )
         {
-    #if 0
+#if 0
             // this pulls in EDA_DRAW_FRAME type info, which we don't want in
             // the single_top link image.
             KIWAY_PLAYER* frame = dynamic_cast<KIWAY_PLAYER*>( App().GetTopWindow() );
-    #else
+#else
             KIWAY_PLAYER* frame = (KIWAY_PLAYER*) App().GetTopWindow();
-    #endif
+#endif
 
             if( frame )
                 frame->OpenProjectFiles( std::vector<wxString>( 1, aFileName ) );
         }
     }
-}
-program;
+} program;
 
 
 KIFACE_BASE& Kiface()
@@ -130,10 +129,7 @@ KIFACE_BASE& Kiface()
  */
 struct APP_TEST : public wxApp
 {
-    APP_TEST()
-    {
-        SetPgm( &program );
-    }
+    APP_TEST() { SetPgm( &program ); }
 
     bool OnInit() override
     {
@@ -147,20 +143,20 @@ struct APP_TEST : public wxApp
 
 
             KI_TEST::COMBINED_UTILITY c_util;
-            auto app = wxApp::GetInstance();
-            auto ret = c_util.HandleCommandLine( app->argc, app->argv );
+            auto                      app = wxApp::GetInstance();
+            auto                      ret = c_util.HandleCommandLine( app->argc, app->argv );
 
-            if( ret != KI_TEST::RET_CODES::OK)
+            if( ret != KI_TEST::RET_CODES::OK )
                 return false;
 
             return true;
         }
         catch( const std::exception& e )
         {
-            wxLogError( wxT( "Unhandled exception class: %s  what: %s" ),
-                        From_UTF8( typeid(e).name() ), From_UTF8( e.what() ) );
+            wxLogError( wxT( "Unhandled exception class: %s  what: %s" ), From_UTF8( typeid( e ).name() ),
+                        From_UTF8( e.what() ) );
         }
-        catch(...)
+        catch( ... )
         {
             wxLogError( wxT( "Unhandled exception of unknown type" ) );
         }
@@ -168,7 +164,7 @@ struct APP_TEST : public wxApp
         return false;
     }
 
-    int  OnExit() override
+    int OnExit() override
     {
         // Drain wxPendingDelete (frames deferred via Destroy()) before tearing down
         // PGM_BASE singletons. Kept consistent with the GUI apps; see
@@ -188,11 +184,10 @@ struct APP_TEST : public wxApp
         }
         catch( const std::exception& e )
         {
-            wxLogError( wxT( "Unhandled exception class: %s  what: %s" ),
-                        From_UTF8( typeid(e).name() ),
+            wxLogError( wxT( "Unhandled exception class: %s  what: %s" ), From_UTF8( typeid( e ).name() ),
                         From_UTF8( e.what() ) );
         }
-        catch(...)
+        catch( ... )
         {
             wxLogError( wxT( "Unhandled exception of unknown type" ) );
         }
@@ -209,14 +204,14 @@ bool PGM_TEST_FRAME::OnPgmInit()
 }
 
 
-void SetTopFrame ( wxFrame* aFrame )
+void SetTopFrame( wxFrame* aFrame )
 {
-    Pgm().App().SetTopWindow( aFrame );      // wxApp gets a face.
+    Pgm().App().SetTopWindow( aFrame ); // wxApp gets a face.
     aFrame->Show();
 }
 
 
-IMPLEMENT_APP_NO_MAIN(APP_TEST);
+IMPLEMENT_APP_NO_MAIN( APP_TEST );
 
 
 #ifndef TEST_APP_NO_MAIN

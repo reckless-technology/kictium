@@ -88,8 +88,8 @@ protected:
     {
         std::unique_ptr<JOB_T> job = std::make_unique<JOB_T>();
 
-        job->m_inputA       = From_UTF8( m_argParser.get<std::string>( m_argA ).c_str() );
-        job->m_inputB       = From_UTF8( m_argParser.get<std::string>( m_argB ).c_str() );
+        job->m_inputA = From_UTF8( m_argParser.get<std::string>( m_argA ).c_str() );
+        job->m_inputB = From_UTF8( m_argParser.get<std::string>( m_argB ).c_str() );
         job->m_exitCodeOnly = m_argParser.get<bool>( "--exit-code-only" );
 
         job->SetConfiguredOutputPath( From_UTF8( m_argParser.get<std::string>( "--output" ).c_str() ) );
@@ -102,8 +102,7 @@ protected:
             return EXIT_CODES::ERR_ARGS;
         }
 
-        if( DiffOutputFormatRequiresOutputPath( job->m_format )
-            && job->GetConfiguredOutputPath().IsEmpty() )
+        if( DiffOutputFormatRequiresOutputPath( job->m_format ) && job->GetConfiguredOutputPath().IsEmpty() )
         {
             wxFprintf( stderr, _( "--output is required for png/svg formats\n" ) );
             return EXIT_CODES::ERR_ARGS;

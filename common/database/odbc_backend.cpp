@@ -36,7 +36,7 @@
 #include <windows.h> // for sql.h
 #endif
 
-#include <sql.h> // SQL_IDENTIFIER_QUOTE_CHAR
+#include <sql.h>    // SQL_IDENTIFIER_QUOTE_CHAR
 #include <sqlext.h> // SQL_LONGVARCHAR
 
 #include <wx/log.h>
@@ -129,8 +129,7 @@ static std::vector<DB_VALUE> decodeRow( nanodbc::result& aResults, const std::ve
                     NormalizeDecimalText( toUTF8( aResults.get<nanodbc::string>( i, NANODBC_TEXT( "" ) ) ) ) );
             break;
 
-        default:
-            row.emplace_back( toUTF8( aResults.get<nanodbc::string>( i, NANODBC_TEXT( "" ) ) ) );
+        default: row.emplace_back( toUTF8( aResults.get<nanodbc::string>( i, NANODBC_TEXT( "" ) ) ) );
         }
     }
 
@@ -237,7 +236,7 @@ bool ODBC_BACKEND::takeAccessDriverLock( std::unique_lock<std::timed_mutex>& aLo
 
 ODBC_BACKEND::SELECTOR ODBC_BACKEND::FirstSelector( const std::string& aConnectionString )
 {
-    size_t pos = 0;
+    size_t       pos = 0;
     const size_t size = aConnectionString.size();
 
     while( pos < size )
@@ -315,13 +314,12 @@ bool ODBC_BACKEND::NeedsDriverLock( const std::string& aDsn, const std::string& 
                                     const DSN_LOOKUP& aLookup )
 {
     // A driver that cannot be named is locked too, since it may be the Access driver
-    auto lockForDsn =
-            [&]( const std::string& aName )
-            {
-                std::optional<std::string> driver = aLookup( aName );
+    auto lockForDsn = [&]( const std::string& aName )
+    {
+        std::optional<std::string> driver = aLookup( aName );
 
-                return !driver || driver->empty() || IsAccessDriver( *driver );
-            };
+        return !driver || driver->empty() || IsAccessDriver( *driver );
+    };
 
     if( aConnectionString.empty() )
         return lockForDsn( aDsn );
@@ -349,10 +347,10 @@ bool ODBC_BACKEND::IsAccessDriver( const std::string& aDriverName )
 
 bool ODBC_BACKEND::Connect()
 {
-    nanodbc::string dsn  = fromUTF8( m_dsn );
+    nanodbc::string dsn = fromUTF8( m_dsn );
     nanodbc::string user = fromUTF8( m_user );
     nanodbc::string pass = fromUTF8( m_pass );
-    nanodbc::string cs   = fromUTF8( m_connectionString );
+    nanodbc::string cs = fromUTF8( m_connectionString );
 
     m_lastFailure = DB_FAILURE::UNKNOWN;
     m_engineDeadline.reset();
@@ -465,7 +463,7 @@ std::optional<DB_TABLE_INFO> ODBC_BACKEND::DescribeTable( const std::string& aTa
 
     try
     {
-        nanodbc::catalog catalog( *m_conn );
+        nanodbc::catalog         catalog( *m_conn );
         nanodbc::catalog::tables tables = catalog.find_tables( fromUTF8( escapePattern( aTable ) ) );
 
         if( !tables.next() )
@@ -524,8 +522,8 @@ bool ODBC_BACKEND::ListColumns( const std::string& aTable, std::vector<std::stri
     try
     {
         nanodbc::catalog          catalog( *m_conn );
-        nanodbc::catalog::columns columns = catalog.find_columns( NANODBC_TEXT( "" ),
-                                                                  fromUTF8( escapePattern( aTable ) ) );
+        nanodbc::catalog::columns columns =
+                catalog.find_columns( NANODBC_TEXT( "" ), fromUTF8( escapePattern( aTable ) ) );
 
         while( columns.next() )
             aColumns.emplace_back( toUTF8( columns.column_name() ) );
@@ -623,8 +621,8 @@ static constexpr unsigned long DEFAULT_KEY_INTEGER_SIZE = 19; // nanodbc asserts
 static constexpr unsigned long DEFAULT_KEY_DECIMAL_SIZE = 38; // widest precision ODBC drivers commonly allow
 
 
-ODBC_BACKEND::KEY_PARAMETER ODBC_BACKEND::DescribeKeyParameter( int aColumnType, long aColumnSize,
-                                                                short aColumnScale, const std::string& aKey )
+ODBC_BACKEND::KEY_PARAMETER ODBC_BACKEND::DescribeKeyParameter( int aColumnType, long aColumnSize, short aColumnScale,
+                                                                const std::string& aKey )
 {
     const short type = static_cast<short>( aColumnType );
 
@@ -691,11 +689,11 @@ std::optional<bool> ODBC_BACKEND::ReadRow( const DB_TABLE_INFO& aTable, const st
             columnInfo = column->second;
     }
 
-    std::string queryStr = fmt::format( "SELECT {} FROM {} WHERE {} = ?", columnList( aColumns ),
-                                        quoted( aTable.name ), quoted( aKeyColumn ) );
+    std::string queryStr = fmt::format( "SELECT {} FROM {} WHERE {} = ?", columnList( aColumns ), quoted( aTable.name ),
+                                        quoted( aKeyColumn ) );
     nanodbc::string query = fromUTF8( queryStr );
 
-    PROF_TIMER timer;
+    PROF_TIMER         timer;
     nanodbc::statement statement;
 
     try
@@ -705,8 +703,7 @@ std::optional<bool> ODBC_BACKEND::ReadRow( const DB_TABLE_INFO& aTable, const st
     catch( std::exception& e )
     {
         m_lastError = e.what();
-        wxLogTrace( traceDatabase, wxT( "Exception while preparing statement for SelectOne: %s" ),
-                    m_lastError );
+        wxLogTrace( traceDatabase, wxT( "Exception while preparing statement for SelectOne: %s" ), m_lastError );
 
         // Exception may be due to a connection error; nanodbc won't auto-reconnect
         Disconnect();
@@ -730,8 +727,7 @@ std::optional<bool> ODBC_BACKEND::ReadRow( const DB_TABLE_INFO& aTable, const st
     catch( std::exception& e )
     {
         m_lastError = e.what();
-        wxLogTrace( traceDatabase, wxT( "Exception while binding parameter for SelectOne: %s" ),
-                    m_lastError );
+        wxLogTrace( traceDatabase, wxT( "Exception while binding parameter for SelectOne: %s" ), m_lastError );
 
         Disconnect();
 
@@ -749,8 +745,7 @@ std::optional<bool> ODBC_BACKEND::ReadRow( const DB_TABLE_INFO& aTable, const st
     catch( std::exception& e )
     {
         m_lastError = e.what();
-        wxLogTrace( traceDatabase, wxT( "Exception while executing statement for SelectOne: %s" ),
-                    m_lastError );
+        wxLogTrace( traceDatabase, wxT( "Exception while executing statement for SelectOne: %s" ), m_lastError );
 
         // Exception may be due to a connection error; nanodbc won't auto-reconnect
         Disconnect();
@@ -766,8 +761,8 @@ std::optional<bool> ODBC_BACKEND::ReadRow( const DB_TABLE_INFO& aTable, const st
         return false;
     }
 
-    wxLogTrace( traceDatabase, wxT( "SelectOne: %ld results returned from query in %0.1f ms" ),
-                results.rows(), timer.msecs() );
+    wxLogTrace( traceDatabase, wxT( "SelectOne: %ld results returned from query in %0.1f ms" ), results.rows(),
+                timer.msecs() );
 
     try
     {
@@ -783,8 +778,7 @@ std::optional<bool> ODBC_BACKEND::ReadRow( const DB_TABLE_INFO& aTable, const st
     catch( std::exception& e )
     {
         m_lastError = e.what();
-        wxLogTrace( traceDatabase, wxT( "Exception while parsing results from SelectOne: %s" ),
-                    m_lastError );
+        wxLogTrace( traceDatabase, wxT( "Exception while parsing results from SelectOne: %s" ), m_lastError );
         return false;
     }
 
@@ -792,8 +786,8 @@ std::optional<bool> ODBC_BACKEND::ReadRow( const DB_TABLE_INFO& aTable, const st
 }
 
 
-bool ODBC_BACKEND::ReadTable( const DB_TABLE_INFO& aTable, const std::vector<std::string>& aColumns,
-                              size_t aMaxRows, std::vector<std::string>& aLabels, const DB_ROW_SINK& aSink )
+bool ODBC_BACKEND::ReadTable( const DB_TABLE_INFO& aTable, const std::vector<std::string>& aColumns, size_t aMaxRows,
+                              std::vector<std::string>& aLabels, const DB_ROW_SINK& aSink )
 {
     aLabels.clear();
 
@@ -898,16 +892,14 @@ bool ODBC_BACKEND::ListTables( std::vector<std::string>& aTables )
             // Without a current catalog every listed table is offered
         }
 
-        auto listTables =
-                [&]( const nanodbc::string& aCatalog )
-                {
-                    nanodbc::catalog::tables tables = catalog.find_tables( NANODBC_TEXT( "" ),
-                                                                           NANODBC_TEXT( "TABLE,VIEW" ),
-                                                                           NANODBC_TEXT( "" ), aCatalog );
+        auto listTables = [&]( const nanodbc::string& aCatalog )
+        {
+            nanodbc::catalog::tables tables = catalog.find_tables( NANODBC_TEXT( "" ), NANODBC_TEXT( "TABLE,VIEW" ),
+                                                                   NANODBC_TEXT( "" ), aCatalog );
 
-                    while( tables.next() )
-                        aTables.emplace_back( toUTF8( tables.table_name() ) );
-                };
+            while( tables.next() )
+                aTables.emplace_back( toUTF8( tables.table_name() ) );
+        };
 
         // MariaDB Connector/ODBC 3.1 lists every visible database but queries name bare tables in the
         // current one; the driver applies its case rules to this restriction, a pattern under ODBC 3
@@ -994,17 +986,16 @@ DB_FAILURE ODBC_BACKEND::ClassifyFailure( const std::string& aState, const std::
 {
     std::string message = boost::to_lower_copy( aMessage );
 
-    auto mentions =
-            [&]( std::initializer_list<const char*> aPhrases )
-            {
-                for( const char* phrase : aPhrases )
-                {
-                    if( message.find( phrase ) != std::string::npos )
-                        return true;
-                }
+    auto mentions = [&]( std::initializer_list<const char*> aPhrases )
+    {
+        for( const char* phrase : aPhrases )
+        {
+            if( message.find( phrase ) != std::string::npos )
+                return true;
+        }
 
-                return false;
-            };
+        return false;
+    };
 
     // Postgres reports rejected logins as 08001, so the text decides; MySQL's database-level
     // "access denied" lacks the password clause and is not a login failure

@@ -28,7 +28,7 @@ class PCB_EDIT_FRAME;
 class WX_TEXT_CTRL_REPORTER;
 
 
-class DIALOG_CLEANUP_TRACKS_AND_VIAS: public DIALOG_CLEANUP_TRACKS_AND_VIAS_BASE
+class DIALOG_CLEANUP_TRACKS_AND_VIAS : public DIALOG_CLEANUP_TRACKS_AND_VIAS_BASE
 {
 public:
     DIALOG_CLEANUP_TRACKS_AND_VIAS( PCB_EDIT_FRAME* parent );
@@ -49,10 +49,10 @@ private:
     bool TransferDataFromWindow() override;
 
 private:
-    PCB_EDIT_FRAME*  m_parentFrame;
-    BOARD*           m_brd;
-    RC_TREE_MODEL*   m_changesTreeModel;
-    bool             m_firstRun;
+    PCB_EDIT_FRAME* m_parentFrame;
+    BOARD*          m_brd;
+    RC_TREE_MODEL*  m_changesTreeModel;
+    bool            m_firstRun;
 
     std::vector<std::shared_ptr<CLEANUP_ITEM>> m_items;
     WX_TEXT_CTRL_REPORTER*                     m_reporter;

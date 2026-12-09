@@ -53,11 +53,11 @@ typedef unsigned int GLenum;
 
 struct VERTEX_3D
 {
-    double  x;
-    double  y;
-    int i;          // vertex index
-    int o;          // vertex order
-    bool pth;       // true for plate-through hole
+    double x;
+    double y;
+    int    i;   // vertex index
+    int    o;   // vertex order
+    bool   pth; // true for plate-through hole
 };
 
 struct TRIPLET_3D
@@ -66,9 +66,9 @@ struct TRIPLET_3D
 
     TRIPLET_3D( int p1, int p2, int p3 )
     {
-        i1  = p1;
-        i2  = p2;
-        i3  = p3;
+        i1 = p1;
+        i2 = p2;
+        i3 = p3;
     }
 };
 
@@ -118,10 +118,7 @@ public:
     /**
      * @return the number of stored contours.
      */
-    int GetNContours( void )
-    {
-        return contours.size();
-    }
+    int GetNContours( void ) { return contours.size(); }
 
     /**
      * Create a new list of vertices and returns an index to the list.
@@ -161,8 +158,7 @@ public:
      * @param aHoleFlag determines if the contour to be created is a cutout.
      * @return true if the new contour was successfully created.
      */
-    bool AppendCircle( double aXpos, double aYpos, double aRadius, int aContourID,
-                       bool aHoleFlag = false );
+    bool AppendCircle( double aXpos, double aYpos, double aRadius, int aContourID, bool aHoleFlag = false );
 
     /**
      * Create a circular contour and adds it to the internal list.
@@ -174,8 +170,7 @@ public:
      * @param aPlatedHole is true if this is a plated hole.
      * @return true if the new contour was successfully created.
      */
-    bool AddCircle( double aXpos, double aYpos, double aRadius, bool aHoleFlag = false,
-                    bool aPlatedHole = false );
+    bool AddCircle( double aXpos, double aYpos, double aRadius, bool aHoleFlag = false, bool aPlatedHole = false );
 
     /**
      * Create and add a slot feature to the list of contours.
@@ -189,8 +184,8 @@ public:
      * @param aPlatedHole is true if this is a plated slot.
      * @return true if the slot was successfully created.
      */
-    bool AddSlot( double aCenterX, double aCenterY, double aSlotLength, double aSlotWidth,
-                  double aAngle, bool aHoleFlag = false, bool aPlatedHole = false );
+    bool AddSlot( double aCenterX, double aCenterY, double aSlotLength, double aSlotWidth, double aAngle,
+                  bool aHoleFlag = false, bool aPlatedHole = false );
 
     /**
      * Add an arc to the specified contour.
@@ -203,8 +198,8 @@ public:
      * @param aContourID is the contour's index.
      * @return true if the slot was successfully created.
      */
-    bool AppendArc( double aCenterX, double aCenterY, double aRadius, double aStartAngle,
-                    double aAngle, int aContourID );
+    bool AppendArc( double aCenterX, double aCenterY, double aRadius, double aStartAngle, double aAngle,
+                    int aContourID );
 
     /**
      * Create a slotted arc and adds it to the internal list of contours.
@@ -219,9 +214,8 @@ public:
      * @param aPlatedHole is true if this is a plated slotted arc.
      * @return true if the feature was successfully created.
      */
-    bool AddArc( double aCenterX, double aCenterY, double aStartX, double aStartY,
-                 double aArcWidth, double aAngle, bool aHoleFlag = false,
-                 bool aPlatedHole = false );
+    bool AddArc( double aCenterX, double aCenterY, double aStartX, double aStartY, double aArcWidth, double aAngle,
+                 bool aHoleFlag = false, bool aPlatedHole = false );
 
     /**
      * Create an arbitrary polygon and adds it to the list of contours.
@@ -231,8 +225,7 @@ public:
      * @param aCenterY is the Y coordinate of the polygon's center.
      * @param aAngle is the rotation angle (degrees) of the pad.
      */
-    bool AddPolygon( const std::vector< wxRealPoint >& aPolySet, double aCenterX, double aCenterY,
-                     double aAngle );
+    bool AddPolygon( const std::vector<wxRealPoint>& aPolySet, double aCenterX, double aCenterY, double aAngle );
 
     /**
      * Create a list of outline vertices as well as the vertex sets required to render the surface.
@@ -359,8 +352,8 @@ public:
      * @param aTopZ is the top plane of the model.
      * @param aBotZ is the bottom plane of the model.
      */
-    bool Get3DTriangles( std::vector< double >& aVertexList, std::vector< int >& aIndexPlane,
-                         std::vector< int >& aIndexSide, double aTopZ, double aBotZ );
+    bool Get3DTriangles( std::vector<double>& aVertexList, std::vector<int>& aIndexPlane, std::vector<int>& aIndexSide,
+                         double aTopZ, double aBotZ );
 
     /**
      * Allocate and populate the 3D vertex and index lists with triangular vertices which may
@@ -371,12 +364,12 @@ public:
      * @param aHeight is the plane of the model.
      * @param aTopPlane is true if the plane is a top plane (false = reverse indices).
      */
-    bool Get2DTriangles( std::vector< double >& aVertexList, std::vector< int > &aIndexPlane,
-                         double aHeight, bool aTopPlane );
+    bool Get2DTriangles( std::vector<double>& aVertexList, std::vector<int>& aIndexPlane, double aHeight,
+                         bool aTopPlane );
 
 
 private:
-    void clearTmp( void );               // clear ephemeral data used by the tesselation routine
+    void clearTmp( void ); // clear ephemeral data used by the tesselation routine
 
     // add a triangular facet (triplet) to the output index list
     bool addTriplet( VERTEX_3D* p0, VERTEX_3D* p1, VERTEX_3D* p2 );
@@ -385,12 +378,12 @@ private:
     // vertices vector, extra_verts vector, or foreign VRML_LAYER object
     VERTEX_3D* getVertexByIndex( int aPointIndex, VRML_LAYER* holes );
 
-    void processFan( void );                 // process a GL_TRIANGLE_FAN list
-    void processStrip( void );               // process a GL_TRIANGLE_STRIP list
-    void processTri( void );                 // process a GL_TRIANGLES list
+    void processFan( void );   // process a GL_TRIANGLE_FAN list
+    void processStrip( void ); // process a GL_TRIANGLE_STRIP list
+    void processTri( void );   // process a GL_TRIANGLES list
 
-    void pushVertices( bool holes );            // push the internal vertices
-    bool pushOutline( VRML_LAYER* holes );      // push the outline vertices
+    void pushVertices( bool holes );       // push the internal vertices
+    bool pushOutline( VRML_LAYER* holes ); // push the outline vertices
 
     // calculate number of sides on an arc (angle is in radians)
     int calcNSides( double aRadius, double aAngle );
@@ -404,37 +397,37 @@ public:
 
 private:
     // Arc parameters
-    int    maxArcSeg;                       // maximum number of arc segments in a small circle
-    double minSegLength;                    // min. segment length
-    double maxSegLength;                    // max. segment length
+    int    maxArcSeg;    // maximum number of arc segments in a small circle
+    double minSegLength; // min. segment length
+    double maxSegLength; // max. segment length
 
     // Vertex offsets to work around a suspected GLU tesselator bug
     double offsetX;
     double offsetY;
 
-    bool    fix;                            // when true, no more vertices may be added by the user
-    int     idx;                            // vertex index (number of contained vertices)
-    int     ord;                            // vertex order (number of ordered vertices)
-    std::vector<VERTEX_3D*> vertices;       // vertices of all contours
-    std::vector<std::list<int>*> contours;  // lists of vertices for each contour
-    std::vector<bool>pth;                   // indicates whether a 'contour' is a PTH or not
-    std::vector<bool>solid;                 // indicates whether a 'contour' is a solid or a hole
-    std::vector< double > areas;            // area of the contours (positive if winding is CCW)
-    std::list<TRIPLET_3D> triplets;         // output facet triplet list (triplet of ORDER values)
-    std::list<std::list<int>*> outline;     // indices for outline outputs (index by ORDER values)
-    std::vector<int> ordmap;                // mapping of ORDER to INDEX
+    bool                         fix;      // when true, no more vertices may be added by the user
+    int                          idx;      // vertex index (number of contained vertices)
+    int                          ord;      // vertex order (number of ordered vertices)
+    std::vector<VERTEX_3D*>      vertices; // vertices of all contours
+    std::vector<std::list<int>*> contours; // lists of vertices for each contour
+    std::vector<bool>            pth;      // indicates whether a 'contour' is a PTH or not
+    std::vector<bool>            solid;    // indicates whether a 'contour' is a solid or a hole
+    std::vector<double>          areas;    // area of the contours (positive if winding is CCW)
+    std::list<TRIPLET_3D>        triplets; // output facet triplet list (triplet of ORDER values)
+    std::list<std::list<int>*>   outline;  // indices for outline outputs (index by ORDER values)
+    std::vector<int>             ordmap;   // mapping of ORDER to INDEX
 
-    std::string error;                      // error message
+    std::string error; // error message
 
-    int hidx;                               // number of vertices in the holes
-    int eidx;                               // index for extra vertices
-    std::vector<VERTEX_3D*> extra_verts;    // extra vertices added for outlines and facets
-    std::vector<VERTEX_3D*> vlist;          // vertex list for the GL command in progress
-    VRML_LAYER* pholes;                     // pointer to another layer object used for tesselation;
-                                            // this object is normally expected to hold only holes
+    int                     hidx;        // number of vertices in the holes
+    int                     eidx;        // index for extra vertices
+    std::vector<VERTEX_3D*> extra_verts; // extra vertices added for outlines and facets
+    std::vector<VERTEX_3D*> vlist;       // vertex list for the GL command in progress
+    VRML_LAYER*             pholes;      // pointer to another layer object used for tesselation;
+                                         // this object is normally expected to hold only holes
 
-    GLUtesselator* tess;            // local instance of the GLU tesselator
-    GLenum glcmd;                   // current GL command type ( fan, triangle, tri-strip, loop )
+    GLUtesselator* tess;  // local instance of the GLU tesselator
+    GLenum         glcmd; // current GL command type ( fan, triangle, tri-strip, loop )
 };
 
-#endif    // VRML_LAYER_H
+#endif // VRML_LAYER_H

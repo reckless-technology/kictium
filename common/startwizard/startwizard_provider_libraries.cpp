@@ -38,8 +38,8 @@
 class PANEL_STARTWIZARD_LIBRARIES : public PANEL_STARTWIZARD_LIBRARIES_BASE
 {
 public:
-    PANEL_STARTWIZARD_LIBRARIES( const std::shared_ptr<STARTWIZARD_PROVIDER_LIBRARIES_MODEL>& aModel,
-                                 wxWindow* aParent, STARTWIZARD* aWizard ) :
+    PANEL_STARTWIZARD_LIBRARIES( const std::shared_ptr<STARTWIZARD_PROVIDER_LIBRARIES_MODEL>& aModel, wxWindow* aParent,
+                                 STARTWIZARD* aWizard ) :
             PANEL_STARTWIZARD_LIBRARIES_BASE( aParent ),
             m_model( aModel ),
             m_wizard( aWizard )
@@ -48,12 +48,9 @@ public:
         m_bmpWarning->SetBitmap( KiBitmapBundle( BITMAPS::dialog_warning ) );
         m_sizerWarning->Layout();
 
-        Bind( wxEVT_RADIOBUTTON, &PANEL_STARTWIZARD_LIBRARIES::OnModeChanged, this,
-              m_rbDefaultTables->GetId() );
-        Bind( wxEVT_RADIOBUTTON, &PANEL_STARTWIZARD_LIBRARIES::OnModeChanged, this,
-              m_rbImport->GetId() );
-        Bind( wxEVT_RADIOBUTTON, &PANEL_STARTWIZARD_LIBRARIES::OnModeChanged, this,
-              m_rbBlankTables->GetId() );
+        Bind( wxEVT_RADIOBUTTON, &PANEL_STARTWIZARD_LIBRARIES::OnModeChanged, this, m_rbDefaultTables->GetId() );
+        Bind( wxEVT_RADIOBUTTON, &PANEL_STARTWIZARD_LIBRARIES::OnModeChanged, this, m_rbImport->GetId() );
+        Bind( wxEVT_RADIOBUTTON, &PANEL_STARTWIZARD_LIBRARIES::OnModeChanged, this, m_rbBlankTables->GetId() );
 
         m_introText = m_stIntro->GetLabel();
         m_warningText = m_stWarning->GetLabel();
@@ -101,9 +98,9 @@ public:
 
         switch( m_model->mode )
         {
-        case STARTWIZARD_LIBRARIES_MODE::USE_DEFAULTS:  m_rbDefaultTables->SetValue( true ); break;
-        case STARTWIZARD_LIBRARIES_MODE::IMPORT:        m_rbImport->SetValue( true );        break;
-        case STARTWIZARD_LIBRARIES_MODE::CREATE_BLANK:  m_rbBlankTables->SetValue( true );   break;
+        case STARTWIZARD_LIBRARIES_MODE::USE_DEFAULTS: m_rbDefaultTables->SetValue( true ); break;
+        case STARTWIZARD_LIBRARIES_MODE::IMPORT: m_rbImport->SetValue( true ); break;
+        case STARTWIZARD_LIBRARIES_MODE::CREATE_BLANK: m_rbBlankTables->SetValue( true ); break;
         }
 
         m_cbMigrateBuiltInLibraries->SetValue( m_model->migrate_built_in_libraries );
@@ -158,9 +155,7 @@ public:
 
             switch( type )
             {
-            case LIBRARY_TABLE_TYPE::SYMBOL:
-                missingTablesText.Append( _( "Symbol library table" ) + "\n" );
-                break;
+            case LIBRARY_TABLE_TYPE::SYMBOL: missingTablesText.Append( _( "Symbol library table" ) + "\n" ); break;
 
             case LIBRARY_TABLE_TYPE::FOOTPRINT:
                 missingTablesText.Append( _( "Footprint library table" ) + "\n" );
@@ -170,8 +165,7 @@ public:
                 missingTablesText.Append( _( "Design Block library table" ) + "\n" );
                 break;
 
-            case LIBRARY_TABLE_TYPE::UNINITIALIZED:
-                break;
+            case LIBRARY_TABLE_TYPE::UNINITIALIZED: break;
             }
         }
 
@@ -208,16 +202,15 @@ private:
 
     void UpdateMigrateCheckboxState()
     {
-        m_cbMigrateBuiltInLibraries->Enable( m_rbImport->IsShown()
-                                             && m_rbImport->IsEnabled()
+        m_cbMigrateBuiltInLibraries->Enable( m_rbImport->IsShown() && m_rbImport->IsEnabled()
                                              && m_rbImport->GetValue() );
     }
 
     std::shared_ptr<STARTWIZARD_PROVIDER_LIBRARIES_MODEL> m_model;
-    STARTWIZARD* m_wizard;
-    bool m_showWarning;
-    wxString m_introText;
-    wxString m_warningText;
+    STARTWIZARD*                                          m_wizard;
+    bool                                                  m_showWarning;
+    wxString                                              m_introText;
+    wxString                                              m_warningText;
 };
 
 
@@ -244,16 +237,15 @@ wxPanel* STARTWIZARD_PROVIDER_LIBRARIES::GetWizardPanel( wxWindow* aParent, STAR
 bool STARTWIZARD_PROVIDER_LIBRARIES::MigrateBuiltInLibraries( LIBRARY_TABLE& aTable, LIBRARY_TABLE_TYPE aType,
                                                               const wxString& aStockPath, bool aStockPathValid )
 {
-    const std::regex builtInPattern( aType == LIBRARY_TABLE_TYPE::SYMBOL
-            ? R"(^\$\{KICAD\d+_SYMBOL_DIR\})"
-            : R"(^\$\{KICAD\d+_FOOTPRINT_DIR\})" );
+    const std::regex builtInPattern( aType == LIBRARY_TABLE_TYPE::SYMBOL ? R"(^\$\{KICAD\d+_SYMBOL_DIR\})"
+                                                                         : R"(^\$\{KICAD\d+_FOOTPRINT_DIR\})" );
 
     // Only re-introduce the stock libraries if the imported table actually referenced them.
     // A user who removed all built-in libraries in the previous version should not have them
     // silently added back during migration.
-    bool insertStock = false;
-    bool haveChained = false;
-    bool chainedRepointed = false;
+    bool               insertStock = false;
+    bool               haveChained = false;
+    bool               chainedRepointed = false;
     std::set<wxString> toRemove;
 
     for( LIBRARY_TABLE_ROW& row : aTable.Rows() )
@@ -282,8 +274,7 @@ bool STARTWIZARD_PROVIDER_LIBRARIES::MigrateBuiltInLibraries( LIBRARY_TABLE& aTa
             }
             else
             {
-                wxLogTrace( traceLibraries,
-                            wxT( "Libraries migration: migrated chained table URI from '%s' to '%s'" ),
+                wxLogTrace( traceLibraries, wxT( "Libraries migration: migrated chained table URI from '%s' to '%s'" ),
                             row.URI(), aStockPath );
                 row.SetDescription( _( "KiCad Default Libraries" ) );
                 row.SetURI( aStockPath );
@@ -293,10 +284,10 @@ bool STARTWIZARD_PROVIDER_LIBRARIES::MigrateBuiltInLibraries( LIBRARY_TABLE& aTa
     }
 
     auto toErase = std::ranges::remove_if( aTable.Rows(),
-            [&]( const LIBRARY_TABLE_ROW& aRow )
-            {
-                return toRemove.contains( aRow.URI() );
-            } );
+                                           [&]( const LIBRARY_TABLE_ROW& aRow )
+                                           {
+                                               return toRemove.contains( aRow.URI() );
+                                           } );
 
     aTable.Rows().erase( toErase.begin(), toErase.end() );
 
@@ -333,7 +324,7 @@ void STARTWIZARD_PROVIDER_LIBRARIES::Finish()
             if( !LIBRARY_MANAGER::IsTableValid( tablePath ) )
                 continue;
 
-            wxFileName tableFile( tablePath );
+            wxFileName    tableFile( tablePath );
             LIBRARY_TABLE table( tableFile, LIBRARY_TABLE_SCOPE::GLOBAL );
 
             if( !table.IsOk() )

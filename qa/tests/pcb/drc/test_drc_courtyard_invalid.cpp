@@ -29,7 +29,6 @@
 #include <widgets/ui_common.h>
 
 
-
 BOOST_AUTO_TEST_SUITE( DrcCourtyardInvalid )
 
 
@@ -50,7 +49,7 @@ std::ostream& operator<<( std::ostream& os, const COURTYARD_INVALID_INFO& aInval
 
 struct COURTYARD_INVALID_CASE
 {
-    std::string                         m_board_name;  // Fixture under drc_courtyard/invalid/
+    std::string                         m_board_name; // Fixture under drc_courtyard/invalid/
     std::vector<COURTYARD_INVALID_INFO> m_exp_errors;
 };
 
@@ -106,10 +105,9 @@ static const std::vector<COURTYARD_INVALID_CASE> courtyard_invalid_cases =
 /**
  * Check if a #PCB_MARKER is described by a particular #COURTYARD_INVALID_INFO object.
  */
-static bool InvalidMatchesExpected( BOARD& aBoard, const PCB_MARKER& aMarker,
-                                    const COURTYARD_INVALID_INFO& aInvalid )
+static bool InvalidMatchesExpected( BOARD& aBoard, const PCB_MARKER& aMarker, const COURTYARD_INVALID_INFO& aInvalid )
 {
-    auto reporter = std::static_pointer_cast<DRC_ITEM>( aMarker.GetRCItem() );
+    auto             reporter = std::static_pointer_cast<DRC_ITEM>( aMarker.GetRCItem() );
     const FOOTPRINT* item_a = dynamic_cast<FOOTPRINT*>( aBoard.ResolveItem( reporter->GetMainItemID() ) );
 
     // This one is more than just a mismatch!
@@ -143,13 +141,12 @@ static bool InvalidMatchesExpected( BOARD& aBoard, const PCB_MARKER& aMarker,
  * @param aMarkers     list of markers produced by the DRC.
  * @param aExpInvalids list of invalid matches.
  */
-static void CheckInvalidsMatchExpected( BOARD& aBoard,
-                                        const std::vector<std::unique_ptr<PCB_MARKER>>& aMarkers,
+static void CheckInvalidsMatchExpected( BOARD& aBoard, const std::vector<std::unique_ptr<PCB_MARKER>>& aMarkers,
                                         const std::vector<COURTYARD_INVALID_INFO>& aExpInvalids )
 {
-    KI_TEST::CheckUnorderedMatches( aExpInvalids, aMarkers,
-            [&]( const COURTYARD_INVALID_INFO& aInvalid,
-                 const std::unique_ptr<PCB_MARKER>& aMarker )
+    KI_TEST::CheckUnorderedMatches(
+            aExpInvalids, aMarkers,
+            [&]( const COURTYARD_INVALID_INFO& aInvalid, const std::unique_ptr<PCB_MARKER>& aMarker )
             {
                 return InvalidMatchesExpected( aBoard, *aMarker, aInvalid );
             } );
@@ -165,10 +162,10 @@ void DoCourtyardInvalidTest( const COURTYARD_INVALID_CASE& aCase )
 
     // do the overlap tests - that's a different test, but if not set,
     // the invalid courtyard checks don't run either
-    bds.m_DRCSeverities[ DRCE_OVERLAPPING_FOOTPRINTS ] = RPT_SEVERITY_ERROR;
+    bds.m_DRCSeverities[DRCE_OVERLAPPING_FOOTPRINTS] = RPT_SEVERITY_ERROR;
 
     // we will also check for missing courtyards here
-    bds.m_DRCSeverities[ DRCE_MISSING_COURTYARD ] = RPT_SEVERITY_ERROR;
+    bds.m_DRCSeverities[DRCE_MISSING_COURTYARD] = RPT_SEVERITY_ERROR;
 
     // list of markers to collect
     std::vector<std::unique_ptr<PCB_MARKER>> markers;
@@ -181,7 +178,7 @@ void DoCourtyardInvalidTest( const COURTYARD_INVALID_CASE& aCase )
             [&]( const std::shared_ptr<DRC_ITEM>& aItem, const VECTOR2I& aPos, int aLayer [[maybe_unused]],
                  const std::function<void( PCB_MARKER* )>& aPathGenerator [[maybe_unused]] )
             {
-                if(    aItem->GetErrorCode() == DRCE_OVERLAPPING_FOOTPRINTS
+                if( aItem->GetErrorCode() == DRCE_OVERLAPPING_FOOTPRINTS
                     || aItem->GetErrorCode() == DRCE_MALFORMED_COURTYARD
                     || aItem->GetErrorCode() == DRCE_MISSING_COURTYARD )
                 {

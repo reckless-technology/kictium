@@ -25,9 +25,7 @@
 class ItemRealignmentOrthoTestFixture
 {
 public:
-    ItemRealignmentOrthoTestFixture()
-    {
-    }
+    ItemRealignmentOrthoTestFixture() {}
 
     ORTHO_ITEM_REALIGNER m_aligner;
 };
@@ -133,21 +131,11 @@ BOOST_AUTO_TEST_CASE( PointsSpacedApart )
 
     // Note - the points aren't centred over the origin - this is
     // intentional so the transform doesn't just equal zero.
-    std::vector<VECTOR2I> ptsA {
-        { 0, -pitchY },
-        { 0, 0 },
-        { 0, pitchY },
-        { pitchXA, -pitchY },
-        { pitchXA, 0 },
-        { pitchXA, pitchY },
+    std::vector<VECTOR2I> ptsA{
+        { 0, -pitchY }, { 0, 0 }, { 0, pitchY }, { pitchXA, -pitchY }, { pitchXA, 0 }, { pitchXA, pitchY },
     };
-    std::vector<VECTOR2I> ptsB {
-        { 0, -pitchY },
-        { 0, 0 },
-        { 0, pitchY },
-        { pitchXB, -pitchY },
-        { pitchXB, 0 },
-        { pitchXB, pitchY },
+    std::vector<VECTOR2I> ptsB{
+        { 0, -pitchY }, { 0, 0 }, { 0, pitchY }, { pitchXB, -pitchY }, { pitchXB, 0 }, { pitchXB, pitchY },
     };
 
     std::optional<ITEM_REALIGNER_BASE::TRANSFORM> transform = m_aligner.GetTransform( ptsA, ptsB );

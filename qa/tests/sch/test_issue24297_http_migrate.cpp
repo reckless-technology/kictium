@@ -66,30 +66,27 @@ BOOST_AUTO_TEST_CASE( HttpLibraryRejectedByConvertLibrary )
     {
         wxFFileOutputStream out( settings.GetFullPath() );
         BOOST_REQUIRE( out.IsOk() );
-        const char* json =
-                "{\n"
-                "    \"meta\": { \"version\": 1.0 },\n"
-                "    \"name\": \"Test HTTP Library\",\n"
-                "    \"source\": {\n"
-                "        \"type\": \"REST_API\",\n"
-                "        \"api_version\": \"v1\",\n"
-                "        \"root_url\": \"http://localhost:1/\",\n"
-                "        \"token\": \"\"\n"
-                "    }\n"
-                "}\n";
+        const char* json = "{\n"
+                           "    \"meta\": { \"version\": 1.0 },\n"
+                           "    \"name\": \"Test HTTP Library\",\n"
+                           "    \"source\": {\n"
+                           "        \"type\": \"REST_API\",\n"
+                           "        \"api_version\": \"v1\",\n"
+                           "        \"root_url\": \"http://localhost:1/\",\n"
+                           "        \"token\": \"\"\n"
+                           "    }\n"
+                           "}\n";
         out.WriteAll( json, std::strlen( json ) );
     }
 
-    BOOST_REQUIRE_EQUAL( SCH_IO_MGR::GuessPluginTypeFromLibPath( settings.GetFullPath() ),
-                         SCH_IO_MGR::SCH_HTTP );
+    BOOST_REQUIRE_EQUAL( SCH_IO_MGR::GuessPluginTypeFromLibPath( settings.GetFullPath() ), SCH_IO_MGR::SCH_HTTP );
 
     wxFileName outLib( settings );
     outLib.SetExt( "kicad_sym" );
     removeIfPresent( outLib );
 
     // Previously this returned true and wrote an empty .kicad_sym, clobbering the table entry.
-    BOOST_CHECK( !SCH_IO_MGR::ConvertLibrary( nullptr, settings.GetFullPath(),
-                                              outLib.GetFullPath() ) );
+    BOOST_CHECK( !SCH_IO_MGR::ConvertLibrary( nullptr, settings.GetFullPath(), outLib.GetFullPath() ) );
 
     // And must not have produced an empty replacement file.
     BOOST_CHECK( !outLib.Exists() );
@@ -109,26 +106,23 @@ BOOST_AUTO_TEST_CASE( DatabaseLibraryRejectedByConvertLibrary )
     {
         wxFFileOutputStream out( settings.GetFullPath() );
         BOOST_REQUIRE( out.IsOk() );
-        const char* json =
-                "{\n"
-                "    \"meta\": { \"version\": 0 },\n"
-                "    \"name\": \"Test DB\",\n"
-                "    \"source\": { \"type\": \"odbc\", \"dsn\": \"\", \"username\": \"\","
-                " \"password\": \"\", \"connection_string\": \"\" },\n"
-                "    \"libraries\": []\n"
-                "}\n";
+        const char* json = "{\n"
+                           "    \"meta\": { \"version\": 0 },\n"
+                           "    \"name\": \"Test DB\",\n"
+                           "    \"source\": { \"type\": \"odbc\", \"dsn\": \"\", \"username\": \"\","
+                           " \"password\": \"\", \"connection_string\": \"\" },\n"
+                           "    \"libraries\": []\n"
+                           "}\n";
         out.WriteAll( json, std::strlen( json ) );
     }
 
-    BOOST_REQUIRE_EQUAL( SCH_IO_MGR::GuessPluginTypeFromLibPath( settings.GetFullPath() ),
-                         SCH_IO_MGR::SCH_DATABASE );
+    BOOST_REQUIRE_EQUAL( SCH_IO_MGR::GuessPluginTypeFromLibPath( settings.GetFullPath() ), SCH_IO_MGR::SCH_DATABASE );
 
     wxFileName outLib( settings );
     outLib.SetExt( "kicad_sym" );
     removeIfPresent( outLib );
 
-    BOOST_CHECK( !SCH_IO_MGR::ConvertLibrary( nullptr, settings.GetFullPath(),
-                                              outLib.GetFullPath() ) );
+    BOOST_CHECK( !SCH_IO_MGR::ConvertLibrary( nullptr, settings.GetFullPath(), outLib.GetFullPath() ) );
     BOOST_CHECK( !outLib.Exists() );
 
     wxRemoveFile( settings.GetFullPath() );
@@ -145,17 +139,15 @@ BOOST_AUTO_TEST_CASE( NestedTableRejectedByConvertLibrary )
     {
         wxFFileOutputStream out( table.GetFullPath() );
         BOOST_REQUIRE( out.IsOk() );
-        const char* contents =
-                "(sym_lib_table\n"
-                "  (version 7)\n"
-                "  (lib (name \"Device\") (type \"KiCad\")"
-                " (uri \"${KICAD9_SYMBOL_DIR}/Device.kicad_sym\") (options \"\") (descr \"\"))\n"
-                ")\n";
+        const char* contents = "(sym_lib_table\n"
+                               "  (version 7)\n"
+                               "  (lib (name \"Device\") (type \"KiCad\")"
+                               " (uri \"${KICAD9_SYMBOL_DIR}/Device.kicad_sym\") (options \"\") (descr \"\"))\n"
+                               ")\n";
         out.WriteAll( contents, std::strlen( contents ) );
     }
 
-    BOOST_REQUIRE_EQUAL( SCH_IO_MGR::GuessPluginTypeFromLibPath( table.GetFullPath() ),
-                         SCH_IO_MGR::SCH_NESTED_TABLE );
+    BOOST_REQUIRE_EQUAL( SCH_IO_MGR::GuessPluginTypeFromLibPath( table.GetFullPath() ), SCH_IO_MGR::SCH_NESTED_TABLE );
 
     wxFileName outLib( table );
     outLib.SetExt( "kicad_sym" );

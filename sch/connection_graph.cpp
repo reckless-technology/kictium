@@ -70,8 +70,7 @@
 
 bool CONNECTION_GRAPH::IsMinor() const
 {
-    return static_cast<ssize_t>( m_items.size() )
-           < ADVANCED_CFG::GetCfg().m_MinorSchematicGraphSize;
+    return static_cast<ssize_t>( m_items.size() ) < ADVANCED_CFG::GetCfg().m_MinorSchematicGraphSize;
 }
 
 
@@ -168,7 +167,7 @@ using SUBGRAPH_IDENTITY = std::pair<KIID_PATH, DRIVER_IDENTITY>;
 
 static DRIVER_IDENTITY stableDriverIdentity( SCH_ITEM* aDriver )
 {
-    KIID owner = aDriver->m_Uuid;
+    KIID     owner = aDriver->m_Uuid;
     wxString number;
 
     if( aDriver->Type() == SCH_PIN_T )
@@ -201,8 +200,8 @@ static DRIVER_IDENTITY stableDriverIdentity( SCH_ITEM* aDriver )
  *   5. Names containing "-Pad" are treated as low quality and demoted.
  *   6. Alphabetical fallback for deterministic ordering.
  */
-static int compareDrivers( SCH_ITEM* aA, SCH_CONNECTION* aAConn, const wxString& aAName,
-                           SCH_ITEM* aB, SCH_CONNECTION* aBConn, const wxString& aBName )
+static int compareDrivers( SCH_ITEM* aA, SCH_CONNECTION* aAConn, const wxString& aAName, SCH_ITEM* aB,
+                           SCH_CONNECTION* aBConn, const wxString& aBName )
 {
     CONNECTION_SUBGRAPH::PRIORITY pa = CONNECTION_SUBGRAPH::GetDriverPriority( aA );
     CONNECTION_SUBGRAPH::PRIORITY pb = CONNECTION_SUBGRAPH::GetDriverPriority( aB );
@@ -333,8 +332,8 @@ bool CONNECTION_SUBGRAPH::ResolveDrivers( bool aCheckMultipleDrivers [[maybe_unu
         // Resolve equal candidates by persistent identity for stable weak-net suffixes.
         auto candidate_cmp = [&]( SCH_ITEM* a, SCH_ITEM* b )
         {
-            int priority = compareDrivers( a, a->Connection( &m_sheet ), GetNameForDriver( a ),
-                                           b, b->Connection( &m_sheet ), GetNameForDriver( b ) );
+            int priority = compareDrivers( a, a->Connection( &m_sheet ), GetNameForDriver( a ), b,
+                                           b->Connection( &m_sheet ), GetNameForDriver( b ) );
 
             // Equal-name pins may belong to different units; their owner identity also orders later suffixes.
             return priority != 0 ? priority < 0 : stableDriverIdentity( a ) < stableDriverIdentity( b );
@@ -372,9 +371,8 @@ bool CONNECTION_SUBGRAPH::ResolveDrivers( bool aCheckMultipleDrivers [[maybe_unu
 }
 
 
-void CONNECTION_SUBGRAPH::getAllConnectedItems( std::set<std::pair<SCH_SHEET_PATH,
-                                                SCH_ITEM*>>& aItems,
-                                                std::set<CONNECTION_SUBGRAPH*>& aSubgraphs )
+void CONNECTION_SUBGRAPH::getAllConnectedItems( std::set<std::pair<SCH_SHEET_PATH, SCH_ITEM*>>& aItems,
+                                                std::set<CONNECTION_SUBGRAPH*>&                 aSubgraphs )
 {
     CONNECTION_SUBGRAPH* sg = this;
 
@@ -439,8 +437,7 @@ std::vector<SCH_ITEM*> CONNECTION_SUBGRAPH::GetAllBusLabels() const
             break;
         }
 
-        default:
-            break;
+        default: break;
         }
     }
 
@@ -469,8 +466,7 @@ std::vector<SCH_ITEM*> CONNECTION_SUBGRAPH::GetVectorBusLabels() const
             break;
         }
 
-        default:
-            break;
+        default: break;
         }
     }
 
@@ -513,9 +509,7 @@ wxString CONNECTION_SUBGRAPH::driverName( SCH_ITEM* aItem ) const
         return EscapeString( sheetPin->GetShownText( &path, FOR_NETNAME ), CTX_NETNAME );
     }
 
-    default:
-        wxFAIL_MSG( wxS( "Unhandled item type in GetNameForDriver" ) );
-        return wxEmptyString;
+    default: wxFAIL_MSG( wxS( "Unhandled item type in GetNameForDriver" ) ); return wxEmptyString;
     }
 }
 
@@ -526,7 +520,7 @@ const wxString& CONNECTION_SUBGRAPH::GetNameForDriver( SCH_ITEM* aItem ) const
         return aItem->GetCachedDriverName();
 
     std::lock_guard lock( m_driver_name_cache_mutex );
-    auto it = m_driver_name_cache.find( aItem );
+    auto            it = m_driver_name_cache.find( aItem );
 
     if( it != m_driver_name_cache.end() )
         return it->second;
@@ -535,8 +529,7 @@ const wxString& CONNECTION_SUBGRAPH::GetNameForDriver( SCH_ITEM* aItem ) const
 }
 
 
-const std::vector<std::pair<wxString, SCH_ITEM*>>
-CONNECTION_SUBGRAPH::GetNetclassesForDriver( SCH_ITEM* aItem ) const
+const std::vector<std::pair<wxString, SCH_ITEM*>> CONNECTION_SUBGRAPH::GetNetclassesForDriver( SCH_ITEM* aItem ) const
 {
     std::vector<std::pair<wxString, SCH_ITEM*>> foundNetclasses;
 
@@ -550,8 +543,7 @@ CONNECTION_SUBGRAPH::GetNetclassesForDriver( SCH_ITEM* aItem ) const
 
         if( ruleAreaNetclasses.size() > 0 )
         {
-            foundNetclasses.insert( foundNetclasses.end(), ruleAreaNetclasses.begin(),
-                                    ruleAreaNetclasses.end() );
+            foundNetclasses.insert( foundNetclasses.end(), ruleAreaNetclasses.begin(), ruleAreaNetclasses.end() );
         }
     }
 
@@ -574,12 +566,11 @@ CONNECTION_SUBGRAPH::GetNetclassesForDriver( SCH_ITEM* aItem ) const
             },
             RECURSE_MODE::NO_RECURSE );
 
-    std::sort(
-            foundNetclasses.begin(), foundNetclasses.end(),
-            []( const std::pair<wxString, SCH_ITEM*>& i1, const std::pair<wxString, SCH_ITEM*>& i2 )
-            {
-                return i1.first < i2.first;
-            } );
+    std::sort( foundNetclasses.begin(), foundNetclasses.end(),
+               []( const std::pair<wxString, SCH_ITEM*>& i1, const std::pair<wxString, SCH_ITEM*>& i2 )
+               {
+                   return i1.first < i2.first;
+               } );
 
     return foundNetclasses;
 }
@@ -596,8 +587,7 @@ void CONNECTION_SUBGRAPH::Absorb( CONNECTION_SUBGRAPH* aOther )
     }
 
     m_absorbed_subgraphs.insert( aOther );
-    m_absorbed_subgraphs.insert( aOther->m_absorbed_subgraphs.begin(),
-                                 aOther->m_absorbed_subgraphs.end() );
+    m_absorbed_subgraphs.insert( aOther->m_absorbed_subgraphs.begin(), aOther->m_absorbed_subgraphs.end() );
 
     m_bus_neighbors.insert( aOther->m_bus_neighbors.begin(), aOther->m_bus_neighbors.end() );
     m_bus_parents.insert( aOther->m_bus_parents.begin(), aOther->m_bus_parents.end() );
@@ -607,14 +597,13 @@ void CONNECTION_SUBGRAPH::Absorb( CONNECTION_SUBGRAPH* aOther )
 
     m_multiple_drivers |= aOther->m_multiple_drivers;
 
-    std::function<void( CONNECTION_SUBGRAPH* )> set_absorbed_by =
-            [&]( CONNECTION_SUBGRAPH *child )
-            {
-                child->m_absorbed_by = this;
+    std::function<void( CONNECTION_SUBGRAPH* )> set_absorbed_by = [&]( CONNECTION_SUBGRAPH* child )
+    {
+        child->m_absorbed_by = this;
 
-                for( CONNECTION_SUBGRAPH* subchild : child->m_absorbed_subgraphs )
-                    set_absorbed_by( subchild );
-            };
+        for( CONNECTION_SUBGRAPH* subchild : child->m_absorbed_subgraphs )
+            set_absorbed_by( subchild );
+    };
 
     aOther->m_absorbed = true;
     aOther->m_dirty = false;
@@ -651,8 +640,8 @@ void CONNECTION_SUBGRAPH::UpdateItemConnections()
         if( !item_conn )
             continue;
 
-        if( ( m_driver_connection->IsBus() && item_conn->IsNet() ) ||
-            ( m_driver_connection->IsNet() && item_conn->IsBus() ) )
+        if( ( m_driver_connection->IsBus() && item_conn->IsNet() )
+            || ( m_driver_connection->IsNet() && item_conn->IsBus() ) )
         {
             continue;
         }
@@ -668,25 +657,24 @@ CONNECTION_SUBGRAPH::PRIORITY CONNECTION_SUBGRAPH::GetDriverPriority( SCH_ITEM* 
     if( !aDriver )
         return PRIORITY::NONE;
 
-    auto libSymbolRef =
-            []( const SCH_SYMBOL* symbol ) -> wxString
-            {
-                if( const std::unique_ptr<LIB_SYMBOL>& part = symbol->GetLibSymbolRef() )
-                    return part->GetReferenceField().GetText();
+    auto libSymbolRef = []( const SCH_SYMBOL* symbol ) -> wxString
+    {
+        if( const std::unique_ptr<LIB_SYMBOL>& part = symbol->GetLibSymbolRef() )
+            return part->GetReferenceField().GetText();
 
-                return wxEmptyString;
-            };
+        return wxEmptyString;
+    };
 
     switch( aDriver->Type() )
     {
-    case SCH_SHEET_PIN_T:     return PRIORITY::SHEET_PIN;
-    case SCH_HIER_LABEL_T:    return PRIORITY::HIER_LABEL;
-    case SCH_LABEL_T:         return PRIORITY::LOCAL_LABEL;
-    case SCH_GLOBAL_LABEL_T:  return PRIORITY::GLOBAL;
+    case SCH_SHEET_PIN_T: return PRIORITY::SHEET_PIN;
+    case SCH_HIER_LABEL_T: return PRIORITY::HIER_LABEL;
+    case SCH_LABEL_T: return PRIORITY::LOCAL_LABEL;
+    case SCH_GLOBAL_LABEL_T: return PRIORITY::GLOBAL;
 
     case SCH_PIN_T:
     {
-        SCH_PIN* sch_pin = static_cast<SCH_PIN*>( aDriver );
+        SCH_PIN*          sch_pin = static_cast<SCH_PIN*>( aDriver );
         const SCH_SYMBOL* sym = static_cast<SCH_SYMBOL*>( sch_pin->GetParentSymbol() );
 
         if( sch_pin->IsGlobalPower() )
@@ -699,16 +687,14 @@ CONNECTION_SUBGRAPH::PRIORITY CONNECTION_SUBGRAPH::GetDriverPriority( SCH_ITEM* 
             return PRIORITY::PIN;
     }
 
-    default:
-        return PRIORITY::NONE;
+    default: return PRIORITY::NONE;
     }
 }
 
 
 void CONNECTION_GRAPH::Merge( CONNECTION_GRAPH& aGraph )
 {
-    std::copy( aGraph.m_items.begin(), aGraph.m_items.end(),
-               std::back_inserter( m_items ) );
+    std::copy( aGraph.m_items.begin(), aGraph.m_items.end(), std::back_inserter( m_items ) );
 
     for( SCH_ITEM* item : aGraph.m_items )
     {
@@ -716,8 +702,7 @@ void CONNECTION_GRAPH::Merge( CONNECTION_GRAPH& aGraph )
         item->registerConnectivityOwner( m_lifetime );
     }
 
-    std::copy( aGraph.m_subgraphs.begin(), aGraph.m_subgraphs.end(),
-               std::back_inserter( m_subgraphs ) );
+    std::copy( aGraph.m_subgraphs.begin(), aGraph.m_subgraphs.end(), std::back_inserter( m_subgraphs ) );
 
     for( CONNECTION_SUBGRAPH* sg : aGraph.m_subgraphs )
     {
@@ -782,39 +767,38 @@ void CONNECTION_GRAPH::ExchangeItem( SCH_ITEM* aOldItem, SCH_ITEM* aNewItem )
 {
     wxCHECK2( aOldItem->Type() == aNewItem->Type(), return );
 
-    auto exchange =
-            [&]( SCH_ITEM* aOld, SCH_ITEM* aNew )
+    auto exchange = [&]( SCH_ITEM* aOld, SCH_ITEM* aNew )
+    {
+        auto it = m_item_to_subgraph_map.find( aOld );
+
+        if( it == m_item_to_subgraph_map.end() )
+            return;
+
+        std::vector<CONNECTION_SUBGRAPH*> sgs = std::move( it->second );
+
+        for( CONNECTION_SUBGRAPH* sg : sgs )
+            sg->ExchangeItem( aOld, aNew );
+
+        m_item_to_subgraph_map.erase( it );
+        m_item_to_subgraph_map.emplace( aNew, std::move( sgs ) );
+        aNew->registerConnectivityOwner( m_lifetime );
+
+        for( auto it2 = m_items.begin(); it2 != m_items.end(); ++it2 )
+        {
+            if( *it2 == aOld )
             {
-                auto it = m_item_to_subgraph_map.find( aOld );
-
-                if( it == m_item_to_subgraph_map.end() )
-                    return;
-
-                std::vector<CONNECTION_SUBGRAPH*> sgs = std::move( it->second );
-
-                for( CONNECTION_SUBGRAPH* sg : sgs )
-                    sg->ExchangeItem( aOld, aNew );
-
-                m_item_to_subgraph_map.erase( it );
-                m_item_to_subgraph_map.emplace( aNew, std::move( sgs ) );
-                aNew->registerConnectivityOwner( m_lifetime );
-
-                for( auto it2 = m_items.begin(); it2 != m_items.end(); ++it2 )
-                {
-                    if( *it2 == aOld )
-                    {
-                        *it2 = aNew;
-                        break;
-                    }
-                }
-            };
+                *it2 = aNew;
+                break;
+            }
+        }
+    };
 
     exchange( aOldItem, aNewItem );
 
     if( aOldItem->Type() == SCH_SYMBOL_T )
     {
-        SCH_SYMBOL* oldSymbol = static_cast<SCH_SYMBOL*>( aOldItem );
-        SCH_SYMBOL* newSymbol = static_cast<SCH_SYMBOL*>( aNewItem );
+        SCH_SYMBOL*           oldSymbol = static_cast<SCH_SYMBOL*>( aOldItem );
+        SCH_SYMBOL*           newSymbol = static_cast<SCH_SYMBOL*>( aNewItem );
         std::vector<SCH_PIN*> oldPins = oldSymbol->GetPins( &m_schematic->CurrentSheet() );
         std::vector<SCH_PIN*> newPins = newSymbol->GetPins( &m_schematic->CurrentSheet() );
 
@@ -858,10 +842,10 @@ void CONNECTION_GRAPH::Reset()
 
 void CONNECTION_GRAPH::Recalculate( const SCH_SHEET_LIST& aSheetList, bool aUnconditional,
                                     std::function<void( SCH_ITEM* )>* aChangedItemHandler,
-                                    PROGRESS_REPORTER* aProgressReporter )
+                                    PROGRESS_REPORTER*                aProgressReporter )
 {
     APP_MONITOR::TRANSACTION monitorTrans( "CONNECTION_GRAPH::Recalculate", "Recalculate" );
-    PROF_TIMER recalc_time( "CONNECTION_GRAPH::Recalculate" );
+    PROF_TIMER               recalc_time( "CONNECTION_GRAPH::Recalculate" );
     monitorTrans.Start();
 
     if( aUnconditional )
@@ -959,7 +943,7 @@ void CONNECTION_GRAPH::Recalculate( const SCH_SHEET_LIST& aSheetList, bool aUnco
             if( item->Type() == SCH_SYMBOL_T )
             {
                 SCH_SYMBOL* symbol = static_cast<SCH_SYMBOL*>( item );
-                int new_unit = symbol->GetUnitSelection( &sheet );
+                int         new_unit = symbol->GetUnitSelection( &sheet );
 
                 // Store the initial unit value so we can restore it after calculations
                 if( symbol->GetUnit() != new_unit )
@@ -983,7 +967,7 @@ void CONNECTION_GRAPH::Recalculate( const SCH_SHEET_LIST& aSheetList, bool aUnco
         sheet.LastScreen()->TestDanglingEnds( &sheet, aChangedItemHandler );
 
         // Restore the m_unit member variables where we had to change them
-        for( const auto& [ symbol, originalUnit ] : symbolsChanged )
+        for( const auto& [symbol, originalUnit] : symbolsChanged )
             symbol->SetUnit( originalUnit );
     }
 
@@ -1025,96 +1009,93 @@ void CONNECTION_GRAPH::Recalculate( const SCH_SHEET_LIST& aSheetList, bool aUnco
 
 
 std::set<std::pair<SCH_SHEET_PATH, SCH_ITEM*>>
-CONNECTION_GRAPH::ExtractAffectedItems( const std::set<SCH_ITEM*> &aItems )
+CONNECTION_GRAPH::ExtractAffectedItems( const std::set<SCH_ITEM*>& aItems )
 {
     std::set<std::pair<SCH_SHEET_PATH, SCH_ITEM*>> retvals;
     std::set<CONNECTION_SUBGRAPH*>                 subgraphs;
 
-    auto traverse_subgraph =
-            [&retvals, &subgraphs]( CONNECTION_SUBGRAPH* aSubgraph )
+    auto traverse_subgraph = [&retvals, &subgraphs]( CONNECTION_SUBGRAPH* aSubgraph )
+    {
+        // Find the primary subgraph on this sheet
+        while( aSubgraph->m_absorbed_by )
+        {
+            // Should we skip this if the absorbed by sub-graph is not this sub-grap?
+            wxASSERT( aSubgraph->m_graph == aSubgraph->m_absorbed_by->m_graph );
+            aSubgraph = aSubgraph->m_absorbed_by;
+        }
+
+        // Find the top most connected subgraph on all sheets
+        while( aSubgraph->m_hier_parent )
+        {
+            // Should we skip this if the absorbed by sub-graph is not this sub-grap?
+            wxASSERT( aSubgraph->m_graph == aSubgraph->m_hier_parent->m_graph );
+            aSubgraph = aSubgraph->m_hier_parent;
+        }
+
+        // Recurse through all subsheets to collect connected items
+        aSubgraph->getAllConnectedItems( retvals, subgraphs );
+    };
+
+    auto scan_subgraphs = [&traverse_subgraph]( const std::vector<CONNECTION_SUBGRAPH*>& aScanList )
+    {
+        for( CONNECTION_SUBGRAPH* sg : aScanList )
+        {
+            traverse_subgraph( sg );
+
+            for( auto& bus_it : sg->m_bus_neighbors )
             {
-                // Find the primary subgraph on this sheet
-                while( aSubgraph->m_absorbed_by )
-                {
-                    // Should we skip this if the absorbed by sub-graph is not this sub-grap?
-                    wxASSERT( aSubgraph->m_graph == aSubgraph->m_absorbed_by->m_graph );
-                    aSubgraph = aSubgraph->m_absorbed_by;
-                }
+                for( CONNECTION_SUBGRAPH* bus_sg : bus_it.second )
+                    traverse_subgraph( bus_sg );
+            }
 
-                // Find the top most connected subgraph on all sheets
-                while( aSubgraph->m_hier_parent )
-                {
-                    // Should we skip this if the absorbed by sub-graph is not this sub-grap?
-                    wxASSERT( aSubgraph->m_graph == aSubgraph->m_hier_parent->m_graph );
-                    aSubgraph = aSubgraph->m_hier_parent;
-                }
-
-                // Recurse through all subsheets to collect connected items
-                aSubgraph->getAllConnectedItems( retvals, subgraphs );
-            };
-
-    auto scan_subgraphs =
-            [&traverse_subgraph]( const std::vector<CONNECTION_SUBGRAPH*>& aScanList )
+            for( auto& bus_it : sg->m_bus_parents )
             {
-                for( CONNECTION_SUBGRAPH* sg : aScanList )
-                {
-                    traverse_subgraph( sg );
+                for( CONNECTION_SUBGRAPH* bus_sg : bus_it.second )
+                    traverse_subgraph( bus_sg );
+            }
+        }
+    };
 
-                    for( auto& bus_it : sg->m_bus_neighbors )
-                    {
-                        for( CONNECTION_SUBGRAPH* bus_sg : bus_it.second )
-                            traverse_subgraph( bus_sg );
-                    }
+    auto extract_element = [&]( SCH_ITEM* aItem )
+    {
+        CONNECTION_SUBGRAPH* item_sg = GetSubgraphForItem( aItem );
 
-                    for( auto& bus_it : sg->m_bus_parents )
-                    {
-                        for( CONNECTION_SUBGRAPH* bus_sg : bus_it.second )
-                            traverse_subgraph( bus_sg );
-                    }
-                }
-            };
+        if( !item_sg )
+        {
+            wxLogTrace( ConnTrace, wxT( "Item %s not found in connection graph" ), aItem->GetTypeDesc() );
 
-    auto extract_element =
-            [&]( SCH_ITEM* aItem )
-            {
-                CONNECTION_SUBGRAPH* item_sg = GetSubgraphForItem( aItem );
+            // A label names the net it joins, so a freshly placed one sits in no subgraph yet but
+            // still has to drag that net's other subgraphs into the rebuild
+            if( aItem->HasCachedDriverName() )
+                scan_subgraphs( GetAllSubgraphs( aItem->GetCachedDriverName() ) );
 
-                if( !item_sg )
-                {
-                    wxLogTrace( ConnTrace, wxT( "Item %s not found in connection graph" ),
-                                aItem->GetTypeDesc() );
+            return;
+        }
 
-                    // A label names the net it joins, so a freshly placed one sits in no subgraph yet but
-                    // still has to drag that net's other subgraphs into the rebuild
-                    if( aItem->HasCachedDriverName() )
-                        scan_subgraphs( GetAllSubgraphs( aItem->GetCachedDriverName() ) );
+        if( !item_sg->ResolveDrivers( true ) )
+        {
+            wxLogTrace( ConnTrace, wxT( "Item %s in subgraph %ld (%p) has no driver" ), aItem->GetTypeDesc(),
+                        item_sg->m_code, item_sg );
+        }
 
-                    return;
-                }
+        std::vector<CONNECTION_SUBGRAPH*> sg_to_scan = GetAllSubgraphs( item_sg->GetNetName() );
 
-                if( !item_sg->ResolveDrivers( true ) )
-                {
-                    wxLogTrace( ConnTrace, wxT( "Item %s in subgraph %ld (%p) has no driver" ),
-                                aItem->GetTypeDesc(), item_sg->m_code, item_sg );
-                }
+        if( sg_to_scan.empty() )
+        {
+            wxLogTrace( ConnTrace, wxT( "Item %s in subgraph %ld with net %s has no neighbors" ), aItem->GetTypeDesc(),
+                        item_sg->m_code, item_sg->GetNetName() );
+            sg_to_scan.push_back( item_sg );
+        }
 
-                std::vector<CONNECTION_SUBGRAPH*> sg_to_scan = GetAllSubgraphs( item_sg->GetNetName() );
+        wxLogTrace( ConnTrace,
+                    wxT( "Removing all item %s connections from subgraph %ld with net %s: "
+                         "Found %zu subgraphs" ),
+                    aItem->GetTypeDesc(), item_sg->m_code, item_sg->GetNetName(), sg_to_scan.size() );
 
-                if( sg_to_scan.empty() )
-                {
-                    wxLogTrace( ConnTrace, wxT( "Item %s in subgraph %ld with net %s has no neighbors" ),
-                                aItem->GetTypeDesc(), item_sg->m_code, item_sg->GetNetName() );
-                    sg_to_scan.push_back( item_sg );
-                }
+        scan_subgraphs( sg_to_scan );
 
-                wxLogTrace( ConnTrace, wxT( "Removing all item %s connections from subgraph %ld with net %s: "
-                                            "Found %zu subgraphs" ),
-                            aItem->GetTypeDesc(), item_sg->m_code, item_sg->GetNetName(), sg_to_scan.size() );
-
-                scan_subgraphs( sg_to_scan );
-
-                std::erase( m_items, aItem );
-            };
+        std::erase( m_items, aItem );
+    };
 
     for( SCH_ITEM* item : aItems )
     {
@@ -1125,7 +1106,7 @@ CONNECTION_GRAPH::ExtractAffectedItems( const std::set<SCH_ITEM*> &aItems )
             for( SCH_SHEET_PIN* pin : sheet->GetPins() )
                 extract_element( pin );
         }
-        else if ( item->Type() == SCH_SYMBOL_T )
+        else if( item->Type() == SCH_SYMBOL_T )
         {
             SCH_SYMBOL* symbol = static_cast<SCH_SYMBOL*>( item );
 
@@ -1297,15 +1278,15 @@ void CONNECTION_GRAPH::removeSubgraphs( std::set<CONNECTION_SUBGRAPH*>& aSubgrap
         }
 
         auto remove_sg = [sg]( auto it ) -> bool
-                         {
-                             for( const CONNECTION_SUBGRAPH* test_sg : it->second )
-                             {
-                                 if( sg == test_sg )
-                                     return true;
-                             }
+        {
+            for( const CONNECTION_SUBGRAPH* test_sg : it->second )
+            {
+                if( sg == test_sg )
+                    return true;
+            }
 
-                             return false;
-                         };
+            return false;
+        };
 
         for( auto it = m_global_label_cache.begin(); it != m_global_label_cache.end(); )
         {
@@ -1323,8 +1304,7 @@ void CONNECTION_GRAPH::removeSubgraphs( std::set<CONNECTION_SUBGRAPH*>& aSubgrap
                 ++it;
         }
 
-        for( auto it = m_net_code_to_subgraphs_map.begin();
-             it != m_net_code_to_subgraphs_map.end(); )
+        for( auto it = m_net_code_to_subgraphs_map.begin(); it != m_net_code_to_subgraphs_map.end(); )
         {
             if( remove_sg( it ) )
             {
@@ -1337,8 +1317,7 @@ void CONNECTION_GRAPH::removeSubgraphs( std::set<CONNECTION_SUBGRAPH*>& aSubgrap
             }
         }
 
-        for( auto it = m_net_name_to_subgraphs_map.begin();
-             it != m_net_name_to_subgraphs_map.end(); )
+        for( auto it = m_net_name_to_subgraphs_map.begin(); it != m_net_name_to_subgraphs_map.end(); )
         {
             if( remove_sg( it ) )
                 it = m_net_name_to_subgraphs_map.erase( it );
@@ -1355,8 +1334,6 @@ void CONNECTION_GRAPH::removeSubgraphs( std::set<CONNECTION_SUBGRAPH*>& aSubgrap
             else
                 ++it;
         }
-
-
     }
 
     for( auto it = m_net_name_to_code_map.begin(); it != m_net_name_to_code_map.end(); )
@@ -1418,19 +1395,18 @@ void CONNECTION_GRAPH::removeSubgraphs( std::set<CONNECTION_SUBGRAPH*>& aSubgrap
 void CONNECTION_GRAPH::updateSymbolConnectivity( const SCH_SHEET_PATH& aSheet, SCH_SYMBOL* aSymbol,
                                                  std::map<VECTOR2I, std::vector<SCH_ITEM*>>& aConnectionMap )
 {
-    auto updatePin =
-            [&]( SCH_PIN* aPin, SCH_CONNECTION* aConn )
-            {
-                aConn->SetType( CONNECTION_TYPE::NET );
-                wxString name = aPin->GetDefaultNetName( aSheet );
-                aPin->ClearConnectedItems( aSheet );
+    auto updatePin = [&]( SCH_PIN* aPin, SCH_CONNECTION* aConn )
+    {
+        aConn->SetType( CONNECTION_TYPE::NET );
+        wxString name = aPin->GetDefaultNetName( aSheet );
+        aPin->ClearConnectedItems( aSheet );
 
-                if( aPin->IsGlobalPower() )
-                {
-                    aConn->SetName( name );
-                    m_global_power_pins.emplace_back( std::make_pair( aSheet, aPin ) );
-                }
-            };
+        if( aPin->IsGlobalPower() )
+        {
+            aConn->SetName( name );
+            m_global_power_pins.emplace_back( std::make_pair( aSheet, aPin ) );
+        }
+    };
 
     std::map<wxString, std::vector<SCH_PIN*>> pinNumberMap;
 
@@ -1439,22 +1415,21 @@ void CONNECTION_GRAPH::updateSymbolConnectivity( const SCH_SHEET_PATH& aSheet, S
         m_items.emplace_back( pin );
         SCH_CONNECTION* conn = pin->InitializeConnection( aSheet, this );
         updatePin( pin, conn );
-        aConnectionMap[ pin->GetPosition() ].push_back( pin );
+        aConnectionMap[pin->GetPosition()].push_back( pin );
         pinNumberMap[pin->GetNumber()].emplace_back( pin );
     }
 
-    auto linkPinsInVec =
-            [&]( const std::vector<SCH_PIN*>& aVec )
+    auto linkPinsInVec = [&]( const std::vector<SCH_PIN*>& aVec )
+    {
+        for( size_t i = 0; i < aVec.size(); ++i )
+        {
+            for( size_t j = i + 1; j < aVec.size(); ++j )
             {
-                for( size_t i = 0; i < aVec.size(); ++i )
-                {
-                    for( size_t j = i + 1; j < aVec.size(); ++j )
-                    {
-                        aVec[i]->AddConnectionTo( aSheet, aVec[j] );
-                        aVec[j]->AddConnectionTo( aSheet, aVec[i] );
-                    }
-                }
-            };
+                aVec[i]->AddConnectionTo( aSheet, aVec[j] );
+                aVec[j]->AddConnectionTo( aSheet, aVec[i] );
+            }
+        }
+    };
 
     if( aSymbol->GetLibSymbolRef() )
     {
@@ -1553,11 +1528,10 @@ void CONNECTION_GRAPH::updateGenericItemConnectivity( const SCH_SHEET_PATH& aShe
 }
 
 
-void CONNECTION_GRAPH::updateItemConnectivity( const SCH_SHEET_PATH& aSheet,
-                                               const std::vector<SCH_ITEM*>& aItemList )
+void CONNECTION_GRAPH::updateItemConnectivity( const SCH_SHEET_PATH& aSheet, const std::vector<SCH_ITEM*>& aItemList )
 {
-    wxLogTrace( wxT( "Updating connectivity for sheet %s with %zu items" ),
-                aSheet.Last()->GetFileName(), aItemList.size() );
+    wxLogTrace( wxT( "Updating connectivity for sheet %s with %zu items" ), aSheet.Last()->GetFileName(),
+                aItemList.size() );
     std::map<VECTOR2I, std::vector<SCH_ITEM*>> connection_map;
 
     for( SCH_ITEM* item : aItemList )
@@ -1572,7 +1546,7 @@ void CONNECTION_GRAPH::updateItemConnectivity( const SCH_SHEET_PATH& aSheet,
 
                 pin->ClearConnectedItems( aSheet );
 
-                connection_map[ pin->GetTextPos() ].push_back( pin );
+                connection_map[pin->GetTextPos()].push_back( pin );
                 m_items.emplace_back( pin );
             }
         }
@@ -1589,21 +1563,21 @@ void CONNECTION_GRAPH::updateItemConnectivity( const SCH_SHEET_PATH& aSheet,
             /// we want to enforce connectivity for all items under the label position.
             if( dynamic_cast<SCH_LABEL_BASE*>( item ) )
             {
-                VECTOR2I point = item->GetPosition();
-                SCH_SCREEN* screen = aSheet.LastScreen();
-                auto items = screen->Items().Overlapping( point );
+                VECTOR2I               point = item->GetPosition();
+                SCH_SCREEN*            screen = aSheet.LastScreen();
+                auto                   items = screen->Items().Overlapping( point );
                 std::vector<SCH_ITEM*> overlapping_items;
 
                 std::copy_if( items.begin(), items.end(), std::back_inserter( overlapping_items ),
                               [&]( SCH_ITEM* test_item )
                               {
-                                  return test_item->Type() == SCH_LINE_T
-                                         && test_item->HitTest( point, -1 );
+                                  return test_item->Type() == SCH_LINE_T && test_item->HitTest( point, -1 );
                               } );
 
                 // We need at least two connnectable lines that are not the label here
                 // Otherwise, the label will be normally assigned to one or the other
-                if( overlapping_items.size() < 2 ) continue;
+                if( overlapping_items.size() < 2 )
+                    continue;
 
                 for( SCH_ITEM* test_item : overlapping_items )
                     connection_map[point].push_back( test_item );
@@ -1680,7 +1654,7 @@ void CONNECTION_GRAPH::updateItemConnectivity( const SCH_SHEET_PATH& aSheet,
 
             for( SCH_ITEM* test_item : connection_vec )
             {
-                bool      bus_connection_ok = true;
+                bool bus_connection_ok = true;
 
                 if( test_item == connected_item )
                     continue;
@@ -1708,8 +1682,7 @@ void CONNECTION_GRAPH::updateItemConnectivity( const SCH_SHEET_PATH& aSheet,
                 }
 
                 if( connected_item->ConnectionPropagatesTo( test_item )
-                        && test_item->ConnectionPropagatesTo( connected_item )
-                        && bus_connection_ok )
+                    && test_item->ConnectionPropagatesTo( connected_item ) && bus_connection_ok )
                 {
                     connected_item->AddConnectionTo( aSheet, test_item );
                 }
@@ -1758,14 +1731,12 @@ void CONNECTION_GRAPH::buildItemSubGraphs()
     for( size_t i = 0; i < m_sheetList.size(); ++i )
         sheetOrder.emplace( m_sheetList[i], i );
 
-    auto sheetRank =
-            [&]( const SCH_SHEET_PATH& aSheet ) -> size_t
-            {
-                auto it = sheetOrder.find( aSheet );
+    auto sheetRank = [&]( const SCH_SHEET_PATH& aSheet ) -> size_t
+    {
+        auto it = sheetOrder.find( aSheet );
 
-                return ( it == sheetOrder.end() ) ? std::numeric_limits<size_t>::max()
-                                                  : it->second;
-            };
+        return ( it == sheetOrder.end() ) ? std::numeric_limits<size_t>::max() : it->second;
+    };
 
     // Build subgraphs from items (on a per-sheet basis).  Reuse the vector across
     // items so a flat schematic doesn't allocate per item.
@@ -1804,20 +1775,18 @@ void CONNECTION_GRAPH::buildItemSubGraphs()
 
                 std::list<SCH_ITEM*> memberlist;
 
-                auto get_items =
-                        [&]( SCH_ITEM* aItem ) -> bool
-                        {
-                            SCH_CONNECTION* conn = aItem->GetOrInitConnection( sheet, this );
-                            bool            unique = !( aItem->GetFlags() & CONNECTIVITY_CANDIDATE );
+                auto get_items = [&]( SCH_ITEM* aItem ) -> bool
+                {
+                    SCH_CONNECTION* conn = aItem->GetOrInitConnection( sheet, this );
+                    bool            unique = !( aItem->GetFlags() & CONNECTIVITY_CANDIDATE );
 
-                            if( conn && !conn->SubgraphCode() )
-                                aItem->SetFlags( CONNECTIVITY_CANDIDATE );
+                    if( conn && !conn->SubgraphCode() )
+                        aItem->SetFlags( CONNECTIVITY_CANDIDATE );
 
-                            return ( unique && conn && ( conn->SubgraphCode() == 0 ) );
-                        };
+                    return ( unique && conn && ( conn->SubgraphCode() == 0 ) );
+                };
 
-                std::copy_if( item->ConnectedItems( sheet ).begin(),
-                              item->ConnectedItems( sheet ).end(),
+                std::copy_if( item->ConnectedItems( sheet ).begin(), item->ConnectedItems( sheet ).end(),
                               std::back_inserter( memberlist ), get_items );
 
                 for( SCH_ITEM* connected_item : memberlist )
@@ -1864,7 +1833,7 @@ void CONNECTION_GRAPH::resolveAllDrivers()
     std::vector<CONNECTION_SUBGRAPH*> dirty_graphs;
 
     std::copy_if( m_subgraphs.begin(), m_subgraphs.end(), std::back_inserter( dirty_graphs ),
-                  [&] ( const CONNECTION_SUBGRAPH* candidate )
+                  [&]( const CONNECTION_SUBGRAPH* candidate )
                   {
                       return candidate->m_dirty;
                   } );
@@ -1873,45 +1842,39 @@ void CONNECTION_GRAPH::resolveAllDrivers()
 
     std::vector<std::future<size_t>> returns( dirty_graphs.size() );
 
-    auto update_lambda =
-            []( CONNECTION_SUBGRAPH* subgraph ) -> size_t
+    auto update_lambda = []( CONNECTION_SUBGRAPH* subgraph ) -> size_t
+    {
+        if( !subgraph->m_dirty )
+            return 0;
+
+        // Special processing for some items
+        for( SCH_ITEM* item : subgraph->m_items )
+        {
+            switch( item->Type() )
             {
-                if( !subgraph->m_dirty )
-                    return 0;
+            case SCH_NO_CONNECT_T: subgraph->m_no_connect = item; break;
 
-                // Special processing for some items
-                for( SCH_ITEM* item : subgraph->m_items )
-                {
-                    switch( item->Type() )
-                    {
-                    case SCH_NO_CONNECT_T:
-                        subgraph->m_no_connect = item;
-                        break;
+            case SCH_BUS_WIRE_ENTRY_T: subgraph->m_bus_entry = item; break;
 
-                    case SCH_BUS_WIRE_ENTRY_T:
-                        subgraph->m_bus_entry = item;
-                        break;
+            case SCH_PIN_T:
+            {
+                auto pin = static_cast<SCH_PIN*>( item );
 
-                    case SCH_PIN_T:
-                    {
-                        auto pin = static_cast<SCH_PIN*>( item );
+                if( pin->GetType() == ELECTRICAL_PINTYPE::PT_NC )
+                    subgraph->m_no_connect = item;
 
-                        if( pin->GetType() == ELECTRICAL_PINTYPE::PT_NC )
-                            subgraph->m_no_connect = item;
+                break;
+            }
 
-                        break;
-                    }
+            default: break;
+            }
+        }
 
-                    default:
-                        break;
-                    }
-                }
+        subgraph->ResolveDrivers( true );
+        subgraph->m_dirty = false;
 
-                subgraph->ResolveDrivers( true );
-                subgraph->m_dirty = false;
-
-                return 1;
-            };
+        return 1;
+    };
 
     thread_pool& tp = GetKiCadThreadPool();
 
@@ -1925,7 +1888,7 @@ void CONNECTION_GRAPH::resolveAllDrivers()
     // Now discard any non-driven subgraphs from further consideration
 
     std::copy_if( m_subgraphs.begin(), m_subgraphs.end(), std::back_inserter( m_driver_subgraphs ),
-                  [&] ( const CONNECTION_SUBGRAPH* candidate ) -> bool
+                  [&]( const CONNECTION_SUBGRAPH* candidate ) -> bool
                   {
                       return candidate->m_driver;
                   } );
@@ -1958,7 +1921,7 @@ void CONNECTION_GRAPH::collectAllDriverValues()
 
         if( subgraph->m_strong_driver )
         {
-            SCH_ITEM* driver = subgraph->m_driver;
+            SCH_ITEM*      driver = subgraph->m_driver;
             SCH_SHEET_PATH sheet = subgraph->m_sheet;
 
             switch( driver->Type() )
@@ -2057,16 +2020,15 @@ void CONNECTION_GRAPH::generateBusAliasMembers()
 
                 /// Need to figure out why these sgs are not getting connected to their bus parents
                 NET_NAME_CODE_CACHE_KEY key = { new_sg->GetNetName(), code };
-                m_net_code_to_subgraphs_map[ key ].push_back( new_sg );
-                m_net_name_to_subgraphs_map[ name ].push_back( new_sg );
+                m_net_code_to_subgraphs_map[key].push_back( new_sg );
+                m_net_name_to_subgraphs_map[name].push_back( new_sg );
                 m_subgraphs.push_back( new_sg );
                 new_subgraphs.push_back( new_sg );
             }
         }
     }
 
-    std::copy( new_subgraphs.begin(), new_subgraphs.end(),
-               std::back_inserter( m_driver_subgraphs ) );
+    std::copy( new_subgraphs.begin(), new_subgraphs.end(), std::back_inserter( m_driver_subgraphs ) );
 }
 
 
@@ -2081,8 +2043,7 @@ void CONNECTION_GRAPH::generateGlobalPowerPinSubGraphs()
     // power pins share the same net name, the same pin consistently creates the subgraph
     // across different ERC runs.
     std::sort( m_global_power_pins.begin(), m_global_power_pins.end(),
-               []( const std::pair<SCH_SHEET_PATH, SCH_PIN*>& a,
-                   const std::pair<SCH_SHEET_PATH, SCH_PIN*>& b )
+               []( const std::pair<SCH_SHEET_PATH, SCH_PIN*>& a, const std::pair<SCH_SHEET_PATH, SCH_PIN*>& b )
                {
                    int pathCmp = a.first.Cmp( b.first );
 
@@ -2109,8 +2070,7 @@ void CONNECTION_GRAPH::generateGlobalPowerPinSubGraphs()
     {
         SYMBOL* libParent = pin->GetLibPin() ? pin->GetLibPin()->GetParentSymbol() : nullptr;
 
-        if( !pin->ConnectedItems( sheet ).empty()
-                && ( !libParent || !libParent->IsGlobalPower() ) )
+        if( !pin->ConnectedItems( sheet ).empty() && ( !libParent || !libParent->IsGlobalPower() ) )
         {
             // ERC will warn about this: user has wired up an invisible pin
             continue;
@@ -2153,7 +2113,7 @@ void CONNECTION_GRAPH::generateGlobalPowerPinSubGraphs()
             subgraph->ResolveDrivers();
 
             NET_NAME_CODE_CACHE_KEY key = { subgraph->GetNetName(), code };
-            m_net_code_to_subgraphs_map[ key ].push_back( subgraph );
+            m_net_code_to_subgraphs_map[key].push_back( subgraph );
             m_subgraphs.push_back( subgraph );
             m_driver_subgraphs.push_back( subgraph );
 
@@ -2175,12 +2135,12 @@ void CONNECTION_GRAPH::processSubGraphs()
     for( size_t i = 0; i < m_driver_subgraphs.size(); ++i )
     {
         CONNECTION_SUBGRAPH* subgraph = m_driver_subgraphs[i];
-        SCH_CONNECTION* connection = subgraph->m_driver_connection;
+        SCH_CONNECTION*      connection = subgraph->m_driver_connection;
 
         if( !subgraph->m_absorbed && !subgraph->m_strong_driver && connection->IsNet() )
         {
             const wxString name = connection->Name();
-            auto peers = m_net_name_to_subgraphs_map.find( name );
+            auto           peers = m_net_name_to_subgraphs_map.find( name );
 
             if( peers != m_net_name_to_subgraphs_map.end() && peers->second.size() > 1 )
                 weakConflicts[name].push_back( i );
@@ -2202,9 +2162,9 @@ void CONNECTION_GRAPH::processSubGraphs()
         for( size_t position : positions )
         {
             CONNECTION_SUBGRAPH* subgraph = m_driver_subgraphs[position];
-            ordered.emplace_back( SUBGRAPH_IDENTITY{ subgraph->m_sheet.Path(),
-                                                     stableDriverIdentity( subgraph->m_driver ) },
-                                  subgraph );
+            ordered.emplace_back(
+                    SUBGRAPH_IDENTITY{ subgraph->m_sheet.Path(), stableDriverIdentity( subgraph->m_driver ) },
+                    subgraph );
         }
 
         std::sort( ordered.begin(), ordered.end(),
@@ -2219,7 +2179,7 @@ void CONNECTION_GRAPH::processSubGraphs()
 
     // Cache remaining valid subgraphs by sheet path
     for( CONNECTION_SUBGRAPH* subgraph : m_driver_subgraphs )
-        m_sheet_to_subgraphs_map[ subgraph->m_sheet ].emplace_back( subgraph );
+        m_sheet_to_subgraphs_map[subgraph->m_sheet].emplace_back( subgraph );
 
     std::unordered_set<CONNECTION_SUBGRAPH*> invalidated_subgraphs;
 
@@ -2229,83 +2189,80 @@ void CONNECTION_GRAPH::processSubGraphs()
             continue;
 
         SCH_CONNECTION* connection = subgraph->m_driver_connection;
-        SCH_SHEET_PATH sheet = subgraph->m_sheet;
-        wxString name = connection->Name();
+        SCH_SHEET_PATH  sheet = subgraph->m_sheet;
+        wxString        name = connection->Name();
 
         // Test subgraphs with weak drivers for net name conflicts and fix them
         unsigned suffix = 1;
 
         wxString base_name = connection->Name();
 
-        auto create_new_name =
-                [&suffix, &base_name]( SCH_CONNECTION* aConn ) -> wxString
-                {
-                    wxString suffixStr = std::to_wstring( suffix );
+        auto create_new_name = [&suffix, &base_name]( SCH_CONNECTION* aConn ) -> wxString
+        {
+            wxString suffixStr = std::to_wstring( suffix );
 
-                    // For group buses with a prefix, we can add the suffix to the prefix.
-                    // If they don't have a prefix, we force the creation of a prefix so that
-                    // two buses don't get inadvertently shorted together.
-                    if( aConn->Type() == CONNECTION_TYPE::BUS_GROUP )
-                    {
-                        wxString prefix = aConn->BusPrefix();
+            // For group buses with a prefix, we can add the suffix to the prefix.
+            // If they don't have a prefix, we force the creation of a prefix so that
+            // two buses don't get inadvertently shorted together.
+            if( aConn->Type() == CONNECTION_TYPE::BUS_GROUP )
+            {
+                wxString prefix = aConn->BusPrefix();
 
-                        if( prefix.empty() )
-                            prefix = wxT( "BUS" ); // So result will be "BUS_1{...}"
+                if( prefix.empty() )
+                    prefix = wxT( "BUS" ); // So result will be "BUS_1{...}"
 
-                        // Use BusPrefix length to skip past any formatting markers
-                        // in the prefix (e.g. ~{RESET}) rather than AfterFirst('{')
-                        // which would split at a formatting brace.
-                        wxString members = base_name.Mid( aConn->BusPrefix().length() );
+                // Use BusPrefix length to skip past any formatting markers
+                // in the prefix (e.g. ~{RESET}) rather than AfterFirst('{')
+                // which would split at a formatting brace.
+                wxString members = base_name.Mid( aConn->BusPrefix().length() );
 
-                        wxString newName;
-                        newName << prefix << wxT( "_" ) << suffixStr << members;
+                wxString newName;
+                newName << prefix << wxT( "_" ) << suffixStr << members;
 
-                        aConn->ConfigureFromLabel( newName );
-                    }
-                    else
-                    {
-                        // Reset to the unsuffixed base so retries generate base_1, base_2, ...
-                        // instead of stacking suffixes onto the previous attempt.
-                        aConn->SetSuffix( wxString( wxT( "_" ) ) << suffixStr );
-                    }
+                aConn->ConfigureFromLabel( newName );
+            }
+            else
+            {
+                // Reset to the unsuffixed base so retries generate base_1, base_2, ...
+                // instead of stacking suffixes onto the previous attempt.
+                aConn->SetSuffix( wxString( wxT( "_" ) ) << suffixStr );
+            }
 
-                    suffix++;
-                    return aConn->Name();
-                };
+            suffix++;
+            return aConn->Name();
+        };
 
         // Promote a weakly-driven sheet-pin subgraph to a strong driver so that it is considered
         // below for propagation/merging.  A sheet pin sharing its (path-less) name with a global
         // label on the same sheet would then be treated as if it had a matching local label, so we
         // skip the promotion in that case to avoid a false merge.
-        auto promote_sheet_pin_driver =
-                [&]()
+        auto promote_sheet_pin_driver = [&]()
+        {
+            if( !subgraph->m_driver || subgraph->m_driver->Type() != SCH_SHEET_PIN_T )
+                return;
+
+            wxString global_name = connection->Name( true );
+            auto     kk = m_net_name_to_subgraphs_map.find( global_name );
+
+            if( kk != m_net_name_to_subgraphs_map.end() )
+            {
+                for( const CONNECTION_SUBGRAPH* candidate : kk->second )
                 {
-                    if( !subgraph->m_driver || subgraph->m_driver->Type() != SCH_SHEET_PIN_T )
-                        return;
-
-                    wxString global_name = connection->Name( true );
-                    auto     kk          = m_net_name_to_subgraphs_map.find( global_name );
-
-                    if( kk != m_net_name_to_subgraphs_map.end() )
+                    if( candidate->m_sheet == sheet )
                     {
-                        for( const CONNECTION_SUBGRAPH* candidate : kk->second )
-                        {
-                            if( candidate->m_sheet == sheet )
-                            {
-                                wxLogTrace( ConnTrace,
-                                            wxS( "%ld (%s) skipped for promotion due to potential conflict" ),
-                                            subgraph->m_code, connection->Name() );
-                                return;
-                            }
-                        }
+                        wxLogTrace( ConnTrace, wxS( "%ld (%s) skipped for promotion due to potential conflict" ),
+                                    subgraph->m_code, connection->Name() );
+                        return;
                     }
+                }
+            }
 
-                    subgraph->m_strong_driver = true;
-                };
+            subgraph->m_strong_driver = true;
+        };
 
         if( !subgraph->m_strong_driver )
         {
-            std::vector<CONNECTION_SUBGRAPH*> vec_empty;
+            std::vector<CONNECTION_SUBGRAPH*>  vec_empty;
             std::vector<CONNECTION_SUBGRAPH*>* vec = &vec_empty;
 
             if( m_net_name_to_subgraphs_map.count( name ) )
@@ -2351,7 +2308,7 @@ void CONNECTION_GRAPH::processSubGraphs()
         if( connection->IsBus() )
         {
             int  code = -1;
-            auto it   = m_bus_name_to_code_map.find( name );
+            auto it = m_bus_name_to_code_map.find( name );
 
             if( it != m_bus_name_to_code_map.end() )
             {
@@ -2360,7 +2317,7 @@ void CONNECTION_GRAPH::processSubGraphs()
             else
             {
                 code = m_last_bus_code++;
-                m_bus_name_to_code_map[ name ] = code;
+                m_bus_name_to_code_map[name] = code;
             }
 
             connection->SetBusCode( code );
@@ -2388,50 +2345,44 @@ void CONNECTION_GRAPH::processSubGraphs()
         // Weakly driven subgraphs are not considered since they will never be absorbed or
         // form neighbor links.
         std::vector<CONNECTION_SUBGRAPH*> candidate_subgraphs;
-        std::copy_if( m_sheet_to_subgraphs_map[ subgraph->m_sheet ].begin(),
-                      m_sheet_to_subgraphs_map[ subgraph->m_sheet ].end(),
-                      std::back_inserter( candidate_subgraphs ),
-                      [&] ( const CONNECTION_SUBGRAPH* candidate )
+        std::copy_if( m_sheet_to_subgraphs_map[subgraph->m_sheet].begin(),
+                      m_sheet_to_subgraphs_map[subgraph->m_sheet].end(), std::back_inserter( candidate_subgraphs ),
+                      [&]( const CONNECTION_SUBGRAPH* candidate )
                       {
-                          return ( !candidate->m_absorbed &&
-                                   candidate->m_strong_driver &&
-                                   candidate != subgraph );
+                          return ( !candidate->m_absorbed && candidate->m_strong_driver && candidate != subgraph );
                       } );
 
         // This is a list of connections on the current subgraph to compare to the
         // drivers of each candidate subgraph.  If the current subgraph is a bus,
         // we should consider each bus member.
-        std::vector< std::shared_ptr<SCH_CONNECTION> > connections_to_check;
+        std::vector<std::shared_ptr<SCH_CONNECTION>> connections_to_check;
 
         // Also check the main driving connection
         connections_to_check.push_back( std::make_shared<SCH_CONNECTION>( *connection ) );
 
-        auto add_connections_to_check =
-                [&] ( CONNECTION_SUBGRAPH* aSubgraph )
+        auto add_connections_to_check = [&]( CONNECTION_SUBGRAPH* aSubgraph )
+        {
+            for( SCH_ITEM* possible_driver : aSubgraph->m_items )
+            {
+                if( possible_driver == aSubgraph->m_driver )
+                    continue;
+
+                auto c = getDefaultConnection( possible_driver, aSubgraph );
+
+                if( c )
                 {
-                    for( SCH_ITEM* possible_driver : aSubgraph->m_items )
-                    {
-                        if( possible_driver == aSubgraph->m_driver )
-                            continue;
+                    if( c->Type() != aSubgraph->m_driver_connection->Type() )
+                        continue;
 
-                        auto c = getDefaultConnection( possible_driver, aSubgraph );
+                    if( c->Name( true ) == aSubgraph->m_driver_connection->Name( true ) )
+                        continue;
 
-                        if( c )
-                        {
-                            if( c->Type() != aSubgraph->m_driver_connection->Type() )
-                                continue;
-
-                            if( c->Name( true ) == aSubgraph->m_driver_connection->Name( true ) )
-                                continue;
-
-                            connections_to_check.push_back( c );
-                            wxLogTrace( ConnTrace, wxS( "%lu (%s): Adding secondary driver %s" ),
-                                        aSubgraph->m_code,
-                                        aSubgraph->m_driver_connection->Name( true ),
-                                        c->Name( true ) );
-                        }
-                    }
-                };
+                    connections_to_check.push_back( c );
+                    wxLogTrace( ConnTrace, wxS( "%lu (%s): Adding secondary driver %s" ), aSubgraph->m_code,
+                                aSubgraph->m_driver_connection->Name( true ), c->Name( true ) );
+                }
+            }
+        };
 
         // Now add other strong drivers
         // The actual connection attached to these items will have been overwritten
@@ -2450,8 +2401,7 @@ void CONNECTION_GRAPH::processSubGraphs()
 
             if( member->IsBus() )
             {
-                connections_to_check.insert( connections_to_check.end(),
-                                             member->Members().begin(),
+                connections_to_check.insert( connections_to_check.end(), member->Members().begin(),
                                              member->Members().end() );
             }
 
@@ -2473,7 +2423,7 @@ void CONNECTION_GRAPH::processSubGraphs()
                     if( !candidate->m_multiple_drivers )
                         continue;
 
-                    for( SCH_ITEM *driver : candidate->m_drivers )
+                    for( SCH_ITEM* driver : candidate->m_drivers )
                     {
                         if( driver == candidate->m_driver )
                             continue;
@@ -2486,8 +2436,7 @@ void CONNECTION_GRAPH::processSubGraphs()
                         {
                             auto pin = static_cast<SCH_PIN*>( driver );
 
-                            if( pin->IsPower()
-                                && pin->GetDefaultNetName( sheet ) == test_name )
+                            if( pin->IsPower() && pin->GetDefaultNetName( sheet ) == test_name )
                             {
                                 match = true;
                                 break;
@@ -2496,11 +2445,10 @@ void CONNECTION_GRAPH::processSubGraphs()
                         else
                         {
                             // Should we skip this if the driver type is not one of these types?
-                            wxASSERT( driver->Type() == SCH_LABEL_T ||
-                                      driver->Type() == SCH_GLOBAL_LABEL_T ||
-                                      driver->Type() == SCH_HIER_LABEL_T );
+                            wxASSERT( driver->Type() == SCH_LABEL_T || driver->Type() == SCH_GLOBAL_LABEL_T
+                                      || driver->Type() == SCH_HIER_LABEL_T );
 
-                            if( subgraph->GetNameForDriver( driver )  == test_name )
+                            if( subgraph->GetNameForDriver( driver ) == test_name )
                             {
                                 match = true;
                                 break;
@@ -2513,20 +2461,17 @@ void CONNECTION_GRAPH::processSubGraphs()
                 {
                     if( connection->IsBus() && candidate->m_driver_connection->IsNet() )
                     {
-                         wxLogTrace( ConnTrace, wxS( "%lu (%s) has bus child %lu (%s)" ),
-                                     subgraph->m_code, connection->Name(),
-                                     candidate->m_code, member->Name() );
+                        wxLogTrace( ConnTrace, wxS( "%lu (%s) has bus child %lu (%s)" ), subgraph->m_code,
+                                    connection->Name(), candidate->m_code, member->Name() );
 
                         subgraph->m_bus_neighbors[member].insert( candidate );
                         candidate->m_bus_parents[member].insert( subgraph );
                     }
-                    else if( ( !connection->IsBus()
-                              && !candidate->m_driver_connection->IsBus() )
-                           || connection->Type() == candidate->m_driver_connection->Type() )
+                    else if( ( !connection->IsBus() && !candidate->m_driver_connection->IsBus() )
+                             || connection->Type() == candidate->m_driver_connection->Type() )
                     {
-                        wxLogTrace( ConnTrace, wxS( "%lu (%s) absorbs neighbor %lu (%s)" ),
-                                    subgraph->m_code, connection->Name(),
-                                    candidate->m_code, candidate->m_driver_connection->Name() );
+                        wxLogTrace( ConnTrace, wxS( "%lu (%s) absorbs neighbor %lu (%s)" ), subgraph->m_code,
+                                    connection->Name(), candidate->m_code, candidate->m_driver_connection->Name() );
 
                         // Candidate may have other non-chosen drivers we need to follow
                         add_connections_to_check( candidate );
@@ -2553,10 +2498,9 @@ void CONNECTION_GRAPH::processSubGraphs()
         else
             assignNewNetCode( *subgraph->m_driver_connection );
 
-        wxLogTrace( ConnTrace, wxS( "Re-resolving drivers for %lu (%s)" ),
-                    subgraph->m_code, subgraph->m_driver_connection->Name() );
+        wxLogTrace( ConnTrace, wxS( "Re-resolving drivers for %lu (%s)" ), subgraph->m_code,
+                    subgraph->m_driver_connection->Name() );
     }
-
 }
 
 
@@ -2612,16 +2556,16 @@ void CONNECTION_GRAPH::buildConnectionGraph( std::function<void( SCH_ITEM* )>* a
         proc_sub_graph.Show();
 
     // Absorbed subgraphs should no longer be considered
-    std::erase_if( m_driver_subgraphs, [&]( const CONNECTION_SUBGRAPH* candidate ) -> bool
-                                        {
-                                            return candidate->m_absorbed;
-                                        } );
+    std::erase_if( m_driver_subgraphs,
+                   [&]( const CONNECTION_SUBGRAPH* candidate ) -> bool
+                   {
+                       return candidate->m_absorbed;
+                   } );
 
     // Store global subgraphs for later reference
     std::vector<CONNECTION_SUBGRAPH*> global_subgraphs;
-    std::copy_if( m_driver_subgraphs.begin(), m_driver_subgraphs.end(),
-                  std::back_inserter( global_subgraphs ),
-                  [&] ( const CONNECTION_SUBGRAPH* candidate ) -> bool
+    std::copy_if( m_driver_subgraphs.begin(), m_driver_subgraphs.end(), std::back_inserter( global_subgraphs ),
+                  [&]( const CONNECTION_SUBGRAPH* candidate ) -> bool
                   {
                       return !candidate->m_local_driver;
                   } );
@@ -2630,15 +2574,15 @@ void CONNECTION_GRAPH::buildConnectionGraph( std::function<void( SCH_ITEM* )>* a
     m_sheet_to_subgraphs_map.clear();
 
     for( CONNECTION_SUBGRAPH* subgraph : m_driver_subgraphs )
-        m_sheet_to_subgraphs_map[ subgraph->m_sheet ].emplace_back( subgraph );
+        m_sheet_to_subgraphs_map[subgraph->m_sheet].emplace_back( subgraph );
 
     thread_pool& tp = GetKiCadThreadPool();
 
     auto results = tp.submit_loop( 0, m_driver_subgraphs.size(),
-                            [&]( const int ii )
-                            {
-                                m_driver_subgraphs[ii]->UpdateItemConnections();
-                            });
+                                   [&]( const int ii )
+                                   {
+                                       m_driver_subgraphs[ii]->UpdateItemConnections();
+                                   } );
 
     results.wait();
 
@@ -2663,59 +2607,55 @@ void CONNECTION_GRAPH::buildConnectionGraph( std::function<void( SCH_ITEM* )>* a
     {
         std::unordered_map<CONNECTION_SUBGRAPH*, CONNECTION_SUBGRAPH*> sg_root;
 
-        auto find_sg_root =
-                [&]( CONNECTION_SUBGRAPH* aSg ) -> CONNECTION_SUBGRAPH*
-                {
-                    CONNECTION_SUBGRAPH* cur = aSg;
+        auto find_sg_root = [&]( CONNECTION_SUBGRAPH* aSg ) -> CONNECTION_SUBGRAPH*
+        {
+            CONNECTION_SUBGRAPH* cur = aSg;
 
-                    while( true )
-                    {
-                        auto it = sg_root.find( cur );
+            while( true )
+            {
+                auto it = sg_root.find( cur );
 
-                        if( it == sg_root.end() || it->second == cur )
-                            return cur;
+                if( it == sg_root.end() || it->second == cur )
+                    return cur;
 
-                        // Path compression. Hop the current node directly to its
-                        // grandparent on the way up so subsequent finds are O(1).
-                        auto parent_it = sg_root.find( it->second );
+                // Path compression. Hop the current node directly to its
+                // grandparent on the way up so subsequent finds are O(1).
+                auto parent_it = sg_root.find( it->second );
 
-                        if( parent_it != sg_root.end() && parent_it->second != it->second )
-                            it->second = parent_it->second;
+                if( parent_it != sg_root.end() && parent_it->second != it->second )
+                    it->second = parent_it->second;
 
-                        cur = it->second;
-                    }
-                };
+                cur = it->second;
+            }
+        };
 
         // Pick the subgraph whose primary driver the file-local compareDrivers helper
         // would rank first. Using the same helper as CONNECTION_SUBGRAPH::ResolveDrivers
         // guarantees both sites agree on every tie-break rule (priority, bus width,
         // pin power parent, sheet-pin shape, -Pad demotion, alphabetical).
-        auto prefer_as_representative =
-                [&]( CONNECTION_SUBGRAPH* aA, CONNECTION_SUBGRAPH* aB ) -> bool
-                {
-                    return compareDrivers( aA->m_driver, aA->m_driver_connection,
-                                           aA->m_driver_connection->Name(),
-                                           aB->m_driver, aB->m_driver_connection,
-                                           aB->m_driver_connection->Name() ) < 0;
-                };
+        auto prefer_as_representative = [&]( CONNECTION_SUBGRAPH* aA, CONNECTION_SUBGRAPH* aB ) -> bool
+        {
+            return compareDrivers( aA->m_driver, aA->m_driver_connection, aA->m_driver_connection->Name(), aB->m_driver,
+                                   aB->m_driver_connection, aB->m_driver_connection->Name() )
+                   < 0;
+        };
 
-        auto union_sgs =
-                [&]( CONNECTION_SUBGRAPH* aA, CONNECTION_SUBGRAPH* aB )
-                {
-                    sg_root.try_emplace( aA, aA );
-                    sg_root.try_emplace( aB, aB );
+        auto union_sgs = [&]( CONNECTION_SUBGRAPH* aA, CONNECTION_SUBGRAPH* aB )
+        {
+            sg_root.try_emplace( aA, aA );
+            sg_root.try_emplace( aB, aB );
 
-                    CONNECTION_SUBGRAPH* root_a = find_sg_root( aA );
-                    CONNECTION_SUBGRAPH* root_b = find_sg_root( aB );
+            CONNECTION_SUBGRAPH* root_a = find_sg_root( aA );
+            CONNECTION_SUBGRAPH* root_b = find_sg_root( aB );
 
-                    if( root_a == root_b )
-                        return;
+            if( root_a == root_b )
+                return;
 
-                    if( prefer_as_representative( root_a, root_b ) )
-                        sg_root[root_b] = root_a;
-                    else
-                        sg_root[root_a] = root_b;
-                };
+            if( prefer_as_representative( root_a, root_b ) )
+                sg_root[root_b] = root_a;
+            else
+                sg_root[root_a] = root_b;
+        };
 
         std::unordered_map<wxString, std::vector<CONNECTION_SUBGRAPH*>> name_to_sgs;
 
@@ -2723,8 +2663,7 @@ void CONNECTION_GRAPH::buildConnectionGraph( std::function<void( SCH_ITEM* )>* a
         {
             for( SCH_ITEM* driver : subgraph->m_drivers )
             {
-                if( CONNECTION_SUBGRAPH::GetDriverPriority( driver )
-                    < CONNECTION_SUBGRAPH::PRIORITY::GLOBAL_POWER_PIN )
+                if( CONNECTION_SUBGRAPH::GetDriverPriority( driver ) < CONNECTION_SUBGRAPH::PRIORITY::GLOBAL_POWER_PIN )
                 {
                     continue;
                 }
@@ -2747,7 +2686,7 @@ void CONNECTION_GRAPH::buildConnectionGraph( std::function<void( SCH_ITEM* )>* a
         // connection into each member that currently differs.
         for( const auto& entry : sg_root )
         {
-            CONNECTION_SUBGRAPH* sg   = entry.first;
+            CONNECTION_SUBGRAPH* sg = entry.first;
             CONNECTION_SUBGRAPH* root = find_sg_root( sg );
 
             if( sg == root )
@@ -2756,9 +2695,8 @@ void CONNECTION_GRAPH::buildConnectionGraph( std::function<void( SCH_ITEM* )>* a
             if( sg->m_driver_connection->Name() == root->m_driver_connection->Name() )
                 continue;
 
-            wxLogTrace( ConnTrace, wxS( "Global %lu (%s) canonicalized to %lu (%s)" ),
-                        sg->m_code, sg->m_driver_connection->Name(), root->m_code,
-                        root->m_driver_connection->Name() );
+            wxLogTrace( ConnTrace, wxS( "Global %lu (%s) canonicalized to %lu (%s)" ), sg->m_code,
+                        sg->m_driver_connection->Name(), root->m_code, root->m_driver_connection->Name() );
 
             sg->m_driver_connection->Clone( *root->m_driver_connection );
         }
@@ -2772,8 +2710,8 @@ void CONNECTION_GRAPH::buildConnectionGraph( std::function<void( SCH_ITEM* )>* a
         if( !subgraph->m_dirty )
             continue;
 
-        wxLogTrace( ConnTrace, wxS( "Processing %lu (%s) for propagation" ),
-                    subgraph->m_code, subgraph->m_driver_connection->Name() );
+        wxLogTrace( ConnTrace, wxS( "Processing %lu (%s) for propagation" ), subgraph->m_code,
+                    subgraph->m_driver_connection->Name() );
 
         // For subgraphs that are driven by a global (power port or label) and have more
         // than one global driver, we need to seek out other subgraphs driven by the
@@ -2806,9 +2744,8 @@ void CONNECTION_GRAPH::buildConnectionGraph( std::function<void( SCH_ITEM* )>* a
                     {
                         if( candidate->GetNameForDriver( candidate_driver ) == secondary_name )
                         {
-                            wxLogTrace( ConnTrace, wxS( "Global %lu (%s) promoted to %s" ),
-                                        candidate->m_code, candidate->m_driver_connection->Name(),
-                                        subgraph->m_driver_connection->Name() );
+                            wxLogTrace( ConnTrace, wxS( "Global %lu (%s) promoted to %s" ), candidate->m_code,
+                                        candidate->m_driver_connection->Name(), subgraph->m_driver_connection->Name() );
 
                             candidate->m_driver_connection->Clone( *subgraph->m_driver_connection );
 
@@ -2847,16 +2784,14 @@ void CONNECTION_GRAPH::buildConnectionGraph( std::function<void( SCH_ITEM* )>* a
     {
         // All SGs should have been processed by propagateToNeighbors above
         // Should we skip all of this if the subgraph is not dirty?
-        wxASSERT_MSG( !subgraph->m_dirty,
-                      wxS( "Subgraph not processed by propagateToNeighbors!" ) );
+        wxASSERT_MSG( !subgraph->m_dirty, wxS( "Subgraph not processed by propagateToNeighbors!" ) );
 
         if( subgraph->m_bus_parents.size() < 2 )
             continue;
 
         SCH_CONNECTION* conn = subgraph->m_driver_connection;
 
-        wxLogTrace( ConnTrace, wxS( "%lu (%s) has multiple bus parents" ),
-                    subgraph->m_code, conn->Name() );
+        wxLogTrace( ConnTrace, wxS( "%lu (%s) has multiple bus parents" ), subgraph->m_code, conn->Name() );
 
         // Should we skip everything after this if this is not a net?
         wxCHECK2( conn->IsNet(), continue );
@@ -2874,8 +2809,8 @@ void CONNECTION_GRAPH::buildConnectionGraph( std::function<void( SCH_ITEM* )>* a
 
                 if( !match )
                 {
-                    wxLogTrace( ConnTrace, wxS( "Warning: could not match %s inside %lu (%s)" ),
-                                conn->Name(), parent->m_code, parent->m_driver_connection->Name() );
+                    wxLogTrace( ConnTrace, wxS( "Warning: could not match %s inside %lu (%s)" ), conn->Name(),
+                                parent->m_code, parent->m_driver_connection->Name() );
                     continue;
                 }
 
@@ -2883,8 +2818,8 @@ void CONNECTION_GRAPH::buildConnectionGraph( std::function<void( SCH_ITEM* )>* a
                 {
                     wxString old_name = match->Name();
 
-                    wxLogTrace( ConnTrace, wxS( "Updating %lu (%s) member %s to %s" ),
-                                parent->m_code, parent->m_driver_connection->Name(), old_name, conn->Name() );
+                    wxLogTrace( ConnTrace, wxS( "Updating %lu (%s) member %s to %s" ), parent->m_code,
+                                parent->m_driver_connection->Name(), old_name, conn->Name() );
 
                     match->Clone( *conn );
 
@@ -2915,29 +2850,26 @@ void CONNECTION_GRAPH::buildConnectionGraph( std::function<void( SCH_ITEM* )>* a
     // Phase 1: write each subgraph's items' connections.  Items can be referenced from
     // other subgraphs (via labels), so phase 2 below has to wait for every phase 1 task
     // to complete before reading anything through label->Connection().
-    auto propagateConnectionsTask =
-            [&]( CONNECTION_SUBGRAPH* subgraph )
-            {
-                // Make sure weakly-driven single-pin nets get the unconnected_ prefix
-                if( !subgraph->m_strong_driver
-                        && subgraph->m_drivers.size() == 1
-                        && subgraph->m_driver->Type() == SCH_PIN_T )
-                {
-                    SCH_PIN* pin = static_cast<SCH_PIN*>( subgraph->m_driver );
-                    wxString name = pin->GetDefaultNetName( subgraph->m_sheet, true );
+    auto propagateConnectionsTask = [&]( CONNECTION_SUBGRAPH* subgraph )
+    {
+        // Make sure weakly-driven single-pin nets get the unconnected_ prefix
+        if( !subgraph->m_strong_driver && subgraph->m_drivers.size() == 1 && subgraph->m_driver->Type() == SCH_PIN_T )
+        {
+            SCH_PIN* pin = static_cast<SCH_PIN*>( subgraph->m_driver );
+            wxString name = pin->GetDefaultNetName( subgraph->m_sheet, true );
 
-                    subgraph->m_driver_connection->ConfigureFromLabel( name );
-                }
+            subgraph->m_driver_connection->ConfigureFromLabel( name );
+        }
 
-                subgraph->m_dirty = false;
-                subgraph->UpdateItemConnections();
-            };
+        subgraph->m_dirty = false;
+        subgraph->UpdateItemConnections();
+    };
 
     auto results1 = tp.submit_loop( 0, m_driver_subgraphs.size(),
-                            [&]( const int ii )
-                            {
-                                propagateConnectionsTask( m_driver_subgraphs[ii] );
-                            } );
+                                    [&]( const int ii )
+                                    {
+                                        propagateConnectionsTask( m_driver_subgraphs[ii] );
+                                    } );
     results1.wait();
 
     // Phase 2: promote sheet-pin subgraphs to buses based on the matching child-sheet
@@ -2958,7 +2890,7 @@ void CONNECTION_GRAPH::buildConnectionGraph( std::function<void( SCH_ITEM* )>* a
             continue;
 
         wxString    pinText = pin->GetShownText( FOR_NETNAME );
-        SCH_SCREEN* screen  = sheet->GetScreen();
+        SCH_SCREEN* screen = sheet->GetScreen();
 
         for( SCH_ITEM* item : screen->Items().OfType( SCH_HIER_LABEL_T ) )
         {
@@ -2984,34 +2916,31 @@ void CONNECTION_GRAPH::buildConnectionGraph( std::function<void( SCH_ITEM* )>* a
 
     for( CONNECTION_SUBGRAPH* subgraph : m_driver_subgraphs )
     {
-        NET_NAME_CODE_CACHE_KEY key = { subgraph->GetNetName(),
-                                        subgraph->m_driver_connection->NetCode() };
-        m_net_code_to_subgraphs_map[ key ].push_back( subgraph );
+        NET_NAME_CODE_CACHE_KEY key = { subgraph->GetNetName(), subgraph->m_driver_connection->NetCode() };
+        m_net_code_to_subgraphs_map[key].push_back( subgraph );
 
         m_net_name_to_subgraphs_map[subgraph->m_driver_connection->Name()].push_back( subgraph );
     }
 
-    std::shared_ptr<NET_SETTINGS>& netSettings = m_schematic->Project().GetProjectFile().m_NetSettings;
+    std::shared_ptr<NET_SETTINGS>&         netSettings = m_schematic->Project().GetProjectFile().m_NetSettings;
     std::map<wxString, std::set<wxString>> oldAssignments = netSettings->GetNetclassLabelAssignments();
-    std::set<wxString> affectedNetclassNetAssignments;
+    std::set<wxString>                     affectedNetclassNetAssignments;
 
     netSettings->ClearNetclassLabelAssignments();
 
-    auto dirtySubgraphs =
-            [&]( const std::vector<CONNECTION_SUBGRAPH*>& subgraphs )
+    auto dirtySubgraphs = [&]( const std::vector<CONNECTION_SUBGRAPH*>& subgraphs )
+    {
+        if( aChangedItemHandler )
+        {
+            for( const CONNECTION_SUBGRAPH* subgraph : subgraphs )
             {
-                if( aChangedItemHandler )
-                {
-                    for( const CONNECTION_SUBGRAPH* subgraph : subgraphs )
-                    {
-                        for( SCH_ITEM* item : subgraph->m_items )
-                            (*aChangedItemHandler)( item );
-                    }
-                }
-            };
+                for( SCH_ITEM* item : subgraph->m_items )
+                    ( *aChangedItemHandler )( item );
+            }
+        }
+    };
 
-    auto checkNetclassDrivers =
-            [&]( const wxString& netName, const std::vector<CONNECTION_SUBGRAPH*>& subgraphs )
+    auto checkNetclassDrivers = [&]( const wxString& netName, const std::vector<CONNECTION_SUBGRAPH*>& subgraphs )
     {
         wxCHECK_RET( !subgraphs.empty(), wxS( "Invalid empty subgraph" ) );
 
@@ -3099,7 +3028,7 @@ void CONNECTION_GRAPH::buildConnectionGraph( std::function<void( SCH_ITEM* )>* a
     };
 
     // Check for netclass assignments
-    for( const auto& [ netname, subgraphs ] : m_net_name_to_subgraphs_map )
+    for( const auto& [netname, subgraphs] : m_net_name_to_subgraphs_map )
         checkNetclassDrivers( netname, subgraphs );
 
     if( !aUnconditional )
@@ -3164,9 +3093,9 @@ void CONNECTION_GRAPH::RebuildNetChains()
             if( subgraph )
             {
                 const wxString name = subgraph->GetNetName();
-                sheet->second->nets.insert_or_assign(
-                        item, SCH_CONNECTIVITY::NETCHAIN_INPUT::NET{
-                                      name, SCH_NETCHAIN::MakeKey( name, subgraph->m_code ) } );
+                sheet->second->nets.insert_or_assign( item,
+                                                      SCH_CONNECTIVITY::NETCHAIN_INPUT::NET{
+                                                              name, SCH_NETCHAIN::MakeKey( name, subgraph->m_code ) } );
             }
         }
     }
@@ -3176,13 +3105,11 @@ void CONNECTION_GRAPH::RebuildNetChains()
 
 
 SCH_NETCHAIN* CONNECTION_GRAPH::resolvePotentialChainByTerminals(
-        const CHAIN_TERMINAL_REFS& aTermRefs,
-        const std::map<std::pair<wxString, wxString>, wxString>& aRefPinToNet,
-        const std::vector<std::unique_ptr<SCH_NETCHAIN>>& aPotentials,
-        const wxString& aChainName )
+        const CHAIN_TERMINAL_REFS& aTermRefs, const std::map<std::pair<wxString, wxString>, wxString>& aRefPinToNet,
+        const std::vector<std::unique_ptr<SCH_NETCHAIN>>& aPotentials, const wxString& aChainName )
 {
-    return SCH_CONNECTIVITY::NETCHAIN_MANAGER::resolvePotentialChainByTerminals(
-            aTermRefs, aRefPinToNet, aPotentials, aChainName );
+    return SCH_CONNECTIVITY::NETCHAIN_MANAGER::resolvePotentialChainByTerminals( aTermRefs, aRefPinToNet, aPotentials,
+                                                                                 aChainName );
 }
 
 SCH_NETCHAIN* CONNECTION_GRAPH::GetNetChainForNet( const wxString& aNet )
@@ -3206,7 +3133,6 @@ bool CONNECTION_GRAPH::RenameCommittedNetChain( const wxString& aOld, const wxSt
 }
 
 
-
 void CONNECTION_GRAPH::ApplyNetChainNetclasses()
 {
     m_netChains->ApplyNetChainNetclasses();
@@ -3217,14 +3143,14 @@ SCH_NETCHAIN* CONNECTION_GRAPH::CreateNetChainFromPotential( SCH_NETCHAIN* aPote
     return m_netChains->CreateNetChainFromPotential( aPotential, aName );
 }
 
-SCH_NETCHAIN* CONNECTION_GRAPH::CreateManualNetChain( const wxString& aName,
-        const std::set<SCH_SYMBOL*>& aSymbols, const std::set<wxString>& aNets,
-        const KIID& aTerminalPinA, const KIID& aTerminalPinB,
-        const wxString& aRefA, const wxString& aPinNumA,
-        const wxString& aRefB, const wxString& aPinNumB )
+SCH_NETCHAIN* CONNECTION_GRAPH::CreateManualNetChain( const wxString& aName, const std::set<SCH_SYMBOL*>& aSymbols,
+                                                      const std::set<wxString>& aNets, const KIID& aTerminalPinA,
+                                                      const KIID& aTerminalPinB, const wxString& aRefA,
+                                                      const wxString& aPinNumA, const wxString& aRefB,
+                                                      const wxString& aPinNumB )
 {
-    return m_netChains->CreateManualNetChain( aName, aSymbols, aNets, aTerminalPinA, aTerminalPinB,
-                                               aRefA, aPinNumA, aRefB, aPinNumB );
+    return m_netChains->CreateManualNetChain( aName, aSymbols, aNets, aTerminalPinA, aTerminalPinB, aRefA, aPinNumA,
+                                              aRefB, aPinNumB );
 }
 
 
@@ -3237,7 +3163,7 @@ int CONNECTION_GRAPH::getOrCreateNetCode( const wxString& aNetName )
     if( it == m_net_name_to_code_map.end() )
     {
         code = m_last_net_code++;
-        m_net_name_to_code_map[ aNetName ] = code;
+        m_net_name_to_code_map[aNetName] = code;
     }
     else
     {
@@ -3268,8 +3194,7 @@ void CONNECTION_GRAPH::assignNetCodesToBus( SCH_CONNECTION* aConnection )
 
         if( member->IsBus() )
         {
-            connections_to_check.insert( connections_to_check.end(),
-                                         member->Members().begin(),
+            connections_to_check.insert( connections_to_check.end(), member->Members().begin(),
                                          member->Members().end() );
             continue;
         }
@@ -3281,12 +3206,12 @@ void CONNECTION_GRAPH::assignNetCodesToBus( SCH_CONNECTION* aConnection )
 
 void CONNECTION_GRAPH::propagateToNeighbors( CONNECTION_SUBGRAPH* aSubgraph, bool aForce )
 {
-    SCH_CONNECTION* conn = aSubgraph->m_driver_connection;
-    std::vector<CONNECTION_SUBGRAPH*> search_list;
+    SCH_CONNECTION*                          conn = aSubgraph->m_driver_connection;
+    std::vector<CONNECTION_SUBGRAPH*>        search_list;
     std::unordered_set<CONNECTION_SUBGRAPH*> visited;
-    std::unordered_set<SCH_CONNECTION*> stale_bus_members;
+    std::unordered_set<SCH_CONNECTION*>      stale_bus_members;
 
-    auto visit =[&]( CONNECTION_SUBGRAPH* aParent )
+    auto visit = [&]( CONNECTION_SUBGRAPH* aParent )
     {
         for( SCH_SHEET_PIN* pin : aParent->m_hier_pins )
         {
@@ -3300,9 +3225,7 @@ void CONNECTION_GRAPH::propagateToNeighbors( CONNECTION_SUBGRAPH* aSubgraph, boo
 
             for( CONNECTION_SUBGRAPH* candidate : it->second )
             {
-                if( !candidate->m_strong_driver
-                    || candidate->m_hier_ports.empty()
-                    || visited.contains( candidate ) )
+                if( !candidate->m_strong_driver || candidate->m_hier_ports.empty() || visited.contains( candidate ) )
                 {
                     continue;
                 }
@@ -3311,8 +3234,8 @@ void CONNECTION_GRAPH::propagateToNeighbors( CONNECTION_SUBGRAPH* aSubgraph, boo
                 {
                     if( candidate->GetNameForDriver( label ) == aParent->GetNameForDriver( pin ) )
                     {
-                        wxLogTrace( ConnTrace, wxS( "%lu: found child %lu (%s)" ), aParent->m_code,
-                                    candidate->m_code, candidate->m_driver_connection->Name() );
+                        wxLogTrace( ConnTrace, wxS( "%lu: found child %lu (%s)" ), aParent->m_code, candidate->m_code,
+                                    candidate->m_driver_connection->Name() );
 
                         candidate->m_hier_parent = aParent;
                         aParent->m_hier_children.insert( candidate );
@@ -3340,8 +3263,7 @@ void CONNECTION_GRAPH::propagateToNeighbors( CONNECTION_SUBGRAPH* aSubgraph, boo
 
             for( CONNECTION_SUBGRAPH* candidate : it->second )
             {
-                if( candidate->m_hier_pins.empty()
-                    || visited.contains( candidate )
+                if( candidate->m_hier_pins.empty() || visited.contains( candidate )
                     || candidate->m_driver_connection->Type() != aParent->m_driver_connection->Type() )
                 {
                     continue;
@@ -3363,8 +3285,8 @@ void CONNECTION_GRAPH::propagateToNeighbors( CONNECTION_SUBGRAPH* aSubgraph, boo
 
                     if( aParent->GetNameForDriver( label ) == candidate->GetNameForDriver( pin ) )
                     {
-                        wxLogTrace( ConnTrace, wxS( "%lu: found additional parent %lu (%s)" ),
-                                    aParent->m_code, candidate->m_code, candidate->m_driver_connection->Name() );
+                        wxLogTrace( ConnTrace, wxS( "%lu: found additional parent %lu (%s)" ), aParent->m_code,
+                                    candidate->m_code, candidate->m_driver_connection->Name() );
 
                         aParent->m_hier_children.insert( candidate );
                         search_list.push_back( candidate );
@@ -3387,8 +3309,7 @@ void CONNECTION_GRAPH::propagateToNeighbors( CONNECTION_SUBGRAPH* aSubgraph, boo
             sortedMembers.push_back( kv.first );
 
         std::sort( sortedMembers.begin(), sortedMembers.end(),
-                   []( const std::shared_ptr<SCH_CONNECTION>& a,
-                       const std::shared_ptr<SCH_CONNECTION>& b )
+                   []( const std::shared_ptr<SCH_CONNECTION>& a, const std::shared_ptr<SCH_CONNECTION>& b )
                    {
                        return a->Name() < b->Name();
                    } );
@@ -3440,8 +3361,8 @@ void CONNECTION_GRAPH::propagateToNeighbors( CONNECTION_SUBGRAPH* aSubgraph, boo
                 // This is bad, probably an ERC error
                 if( !member )
                 {
-                    wxLogTrace( ConnTrace, wxS( "Could not match bus member %s in %s" ),
-                                member_conn->Name(), parent->Name() );
+                    wxLogTrace( ConnTrace, wxS( "Could not match bus member %s in %s" ), member_conn->Name(),
+                                parent->Name() );
                     continue;
                 }
 
@@ -3492,8 +3413,8 @@ void CONNECTION_GRAPH::propagateToNeighbors( CONNECTION_SUBGRAPH* aSubgraph, boo
                 wxCHECK2_MSG( neighbor_conn->IsNet(), continue,
                               wxS( "\"" ) + neighbor_name + wxS( "\" is not a net." ) );
 
-                wxLogTrace( ConnTrace, wxS( "%lu (%s) connected to bus member %s (local %s)" ),
-                            neighbor->m_code, neighbor_name, member->Name(), member->LocalName() );
+                wxLogTrace( ConnTrace, wxS( "%lu (%s) connected to bus member %s (local %s)" ), neighbor->m_code,
+                            neighbor_name, member->Name(), member->LocalName() );
 
                 // Take whichever name is higher priority
                 if( CONNECTION_SUBGRAPH::GetDriverPriority( neighbor->m_driver )
@@ -3536,8 +3457,8 @@ void CONNECTION_GRAPH::propagateToNeighbors( CONNECTION_SUBGRAPH* aSubgraph, boo
     // on which subgraph comes up first)
     if( !aForce && !aSubgraph->m_hier_ports.empty() && !aSubgraph->m_hier_pins.empty() )
     {
-        wxLogTrace( ConnTrace, wxS( "%lu (%s) has both hier ports and pins; deferring processing" ),
-                    aSubgraph->m_code, conn->Name() );
+        wxLogTrace( ConnTrace, wxS( "%lu (%s) has both hier ports and pins; deferring processing" ), aSubgraph->m_code,
+                    conn->Name() );
         return;
     }
     else if( aSubgraph->m_hier_ports.empty() && aSubgraph->m_hier_pins.empty() )
@@ -3550,8 +3471,8 @@ void CONNECTION_GRAPH::propagateToNeighbors( CONNECTION_SUBGRAPH* aSubgraph, boo
 
     visited.insert( aSubgraph );
 
-    wxLogTrace( ConnTrace, wxS( "Propagating %lu (%s) to subsheets" ),
-                aSubgraph->m_code, aSubgraph->m_driver_connection->Name() );
+    wxLogTrace( ConnTrace, wxS( "Propagating %lu (%s) to subsheets" ), aSubgraph->m_code,
+                aSubgraph->m_driver_connection->Name() );
 
     visit( aSubgraph );
 
@@ -3568,8 +3489,8 @@ void CONNECTION_GRAPH::propagateToNeighbors( CONNECTION_SUBGRAPH* aSubgraph, boo
     // Now, find the best driver for this chain of subgraphs
     CONNECTION_SUBGRAPH*          bestDriver = aSubgraph;
     CONNECTION_SUBGRAPH::PRIORITY highest = CONNECTION_SUBGRAPH::GetDriverPriority( aSubgraph->m_driver );
-    bool     bestIsStrong = ( highest >= CONNECTION_SUBGRAPH::PRIORITY::HIER_LABEL );
-    wxString bestName     = aSubgraph->m_driver_connection->Name();
+    bool                          bestIsStrong = ( highest >= CONNECTION_SUBGRAPH::PRIORITY::HIER_LABEL );
+    wxString                      bestName = aSubgraph->m_driver_connection->Name();
 
     // Check if a subsheet has a higher-priority connection to the same net
     if( highest < CONNECTION_SUBGRAPH::PRIORITY::GLOBAL_POWER_PIN )
@@ -3579,13 +3500,12 @@ void CONNECTION_GRAPH::propagateToNeighbors( CONNECTION_SUBGRAPH* aSubgraph, boo
             if( subgraph == aSubgraph )
                 continue;
 
-            CONNECTION_SUBGRAPH::PRIORITY priority =
-                    CONNECTION_SUBGRAPH::GetDriverPriority( subgraph->m_driver );
+            CONNECTION_SUBGRAPH::PRIORITY priority = CONNECTION_SUBGRAPH::GetDriverPriority( subgraph->m_driver );
 
             bool     candidateStrong = ( priority >= CONNECTION_SUBGRAPH::PRIORITY::HIER_LABEL );
-            wxString candidateName   = subgraph->m_driver_connection->Name();
-            bool     shorterPath     = subgraph->m_sheet.size() < bestDriver->m_sheet.size();
-            bool     asGoodPath      = subgraph->m_sheet.size() <= bestDriver->m_sheet.size();
+            wxString candidateName = subgraph->m_driver_connection->Name();
+            bool     shorterPath = subgraph->m_sheet.size() < bestDriver->m_sheet.size();
+            bool     asGoodPath = subgraph->m_sheet.size() <= bestDriver->m_sheet.size();
 
             // Pick a better driving subgraph if it:
             // a) is a strong driver and we're a weak driver
@@ -3593,24 +3513,23 @@ void CONNECTION_GRAPH::propagateToNeighbors( CONNECTION_SUBGRAPH* aSubgraph, boo
             // c) matches our priority, is a strong driver, and has a shorter path
             // d) matches our strength and is at least as short, and is alphabetically lower
 
-            if( ( !bestIsStrong && candidateStrong ) ||
-                ( priority > highest && candidateStrong ) ||
-                ( priority == highest && candidateStrong && shorterPath ) ||
-                ( ( bestIsStrong == candidateStrong ) && asGoodPath && ( priority == highest ) &&
-                  ( candidateName < bestName ) ) )
+            if( ( !bestIsStrong && candidateStrong ) || ( priority > highest && candidateStrong )
+                || ( priority == highest && candidateStrong && shorterPath )
+                || ( ( bestIsStrong == candidateStrong ) && asGoodPath && ( priority == highest )
+                     && ( candidateName < bestName ) ) )
             {
-                bestDriver   = subgraph;
-                highest      = priority;
+                bestDriver = subgraph;
+                highest = priority;
                 bestIsStrong = candidateStrong;
-                bestName     = candidateName;
+                bestName = candidateName;
             }
         }
     }
 
     if( bestDriver != aSubgraph )
     {
-        wxLogTrace( ConnTrace, wxS( "%lu (%s) overridden by new driver %lu (%s)" ),
-                    aSubgraph->m_code, aSubgraph->m_driver_connection->Name(), bestDriver->m_code,
+        wxLogTrace( ConnTrace, wxS( "%lu (%s) overridden by new driver %lu (%s)" ), aSubgraph->m_code,
+                    aSubgraph->m_driver_connection->Name(), bestDriver->m_code,
                     bestDriver->m_driver_connection->Name() );
     }
 
@@ -3663,7 +3582,7 @@ void CONNECTION_GRAPH::propagateToNeighbors( CONNECTION_SUBGRAPH* aSubgraph, boo
 }
 
 
-std::shared_ptr<SCH_CONNECTION> CONNECTION_GRAPH::getDefaultConnection( SCH_ITEM* aItem,
+std::shared_ptr<SCH_CONNECTION> CONNECTION_GRAPH::getDefaultConnection( SCH_ITEM*            aItem,
                                                                         CONNECTION_SUBGRAPH* aSubgraph )
 {
     std::shared_ptr<SCH_CONNECTION> c = std::shared_ptr<SCH_CONNECTION>( nullptr );
@@ -3678,12 +3597,9 @@ std::shared_ptr<SCH_CONNECTION> CONNECTION_GRAPH::getDefaultConnection( SCH_ITEM
 
     case SCH_GLOBAL_LABEL_T:
     case SCH_HIER_LABEL_T:
-    case SCH_LABEL_T:
-        c = std::make_shared<SCH_CONNECTION>( aItem, aSubgraph->m_sheet );
-        break;
+    case SCH_LABEL_T: c = std::make_shared<SCH_CONNECTION>( aItem, aSubgraph->m_sheet ); break;
 
-    default:
-        break;
+    default: break;
     }
 
     if( c )
@@ -3696,8 +3612,7 @@ std::shared_ptr<SCH_CONNECTION> CONNECTION_GRAPH::getDefaultConnection( SCH_ITEM
 }
 
 
-SCH_CONNECTION* CONNECTION_GRAPH::matchBusMember( SCH_CONNECTION* aBusConnection,
-                                                  SCH_CONNECTION* aSearch )
+SCH_CONNECTION* CONNECTION_GRAPH::matchBusMember( SCH_CONNECTION* aBusConnection, SCH_CONNECTION* aSearch )
 {
     if( !aBusConnection->IsBus() )
         return nullptr;
@@ -3794,8 +3709,7 @@ void CONNECTION_GRAPH::recacheSubgraphName( CONNECTION_SUBGRAPH* aSubgraph, cons
         std::erase( vec, aSubgraph );
     }
 
-    wxLogTrace( ConnTrace, wxS( "recacheSubgraphName: %s => %s" ), aOldName,
-                aSubgraph->m_driver_connection->Name() );
+    wxLogTrace( ConnTrace, wxS( "recacheSubgraphName: %s => %s" ), aOldName, aSubgraph->m_driver_connection->Name() );
 
     m_net_name_to_subgraphs_map[aSubgraph->m_driver_connection->Name()].push_back( aSubgraph );
 }
@@ -3832,7 +3746,7 @@ std::vector<const CONNECTION_SUBGRAPH*> CONNECTION_GRAPH::GetBusesNeedingMigrati
 
         if( labels.size() > 1 )
         {
-            bool different = false;
+            bool     different = false;
             wxString first = static_cast<SCH_TEXT*>( labels.at( 0 ) )->GetShownText( sheet, FOR_NETNAME );
 
             for( unsigned i = 1; i < labels.size(); ++i )
@@ -3847,8 +3761,7 @@ std::vector<const CONNECTION_SUBGRAPH*> CONNECTION_GRAPH::GetBusesNeedingMigrati
             if( !different )
                 continue;
 
-            wxLogTrace( ConnTrace, wxS( "SG %ld (%s) has multiple bus labels" ), subgraph->m_code,
-                        connection->Name() );
+            wxLogTrace( ConnTrace, wxS( "SG %ld (%s) has multiple bus labels" ), subgraph->m_code, connection->Name() );
 
             ret.push_back( subgraph );
         }
@@ -3861,13 +3774,12 @@ std::vector<const CONNECTION_SUBGRAPH*> CONNECTION_GRAPH::GetBusesNeedingMigrati
 wxString CONNECTION_GRAPH::GetResolvedSubgraphName( const CONNECTION_SUBGRAPH* aSubGraph ) const
 {
     wxString retval = aSubGraph->GetNetName();
-    bool found = false;
+    bool     found = false;
 
     // This is a hacky way to find the true subgraph net name (why do we not store it?)
     // TODO: Remove once the actual netname of the subgraph is stored with the subgraph
 
-    for( auto it = m_net_name_to_subgraphs_map.begin();
-         it != m_net_name_to_subgraphs_map.end() && !found; ++it )
+    for( auto it = m_net_name_to_subgraphs_map.begin(); it != m_net_name_to_subgraphs_map.end() && !found; ++it )
     {
         for( CONNECTION_SUBGRAPH* graph : it->second )
         {
@@ -3904,9 +3816,8 @@ CONNECTION_SUBGRAPH* CONNECTION_GRAPH::GetSubgraphForItem( SCH_ITEM* aItem ) con
 
     // Callers expect a single subgraph even for items registered on several sheet paths, so
     // hand back the most recently registered one
-    CONNECTION_SUBGRAPH* ret = ( it != m_item_to_subgraph_map.end() && !it->second.empty() )
-                                       ? it->second.back()
-                                       : nullptr;
+    CONNECTION_SUBGRAPH* ret =
+            ( it != m_item_to_subgraph_map.end() && !it->second.empty() ) ? it->second.back() : nullptr;
 
     while( ret && ret->m_absorbed )
         ret = ret->m_absorbed_by;
@@ -3938,8 +3849,7 @@ CONNECTION_SUBGRAPH* CONNECTION_GRAPH::GetSubgraphForItemOnSheet( SCH_ITEM*     
 }
 
 
-const std::vector<CONNECTION_SUBGRAPH*>&
-CONNECTION_GRAPH::GetAllSubgraphs( const wxString& aNetName ) const
+const std::vector<CONNECTION_SUBGRAPH*>& CONNECTION_GRAPH::GetAllSubgraphs( const wxString& aNetName ) const
 {
     static const std::vector<CONNECTION_SUBGRAPH*> subgraphs;
 
@@ -4118,16 +4028,14 @@ int CONNECTION_GRAPH::RunERC()
                 error_count++;
         }
 
-        if( settings.IsTestEnabled( ERCE_NOCONNECT_CONNECTED )
-                || settings.IsTestEnabled( ERCE_NOCONNECT_NOT_CONNECTED )
-                || settings.IsTestEnabled( ERCE_PIN_NOT_CONNECTED ) )
+        if( settings.IsTestEnabled( ERCE_NOCONNECT_CONNECTED ) || settings.IsTestEnabled( ERCE_NOCONNECT_NOT_CONNECTED )
+            || settings.IsTestEnabled( ERCE_PIN_NOT_CONNECTED ) )
         {
             if( !ercCheckNoConnects( subgraph ) )
                 error_count++;
         }
 
-        if( settings.IsTestEnabled( ERCE_LABEL_NOT_CONNECTED )
-                || settings.IsTestEnabled( ERCE_LABEL_SINGLE_PIN ) )
+        if( settings.IsTestEnabled( ERCE_LABEL_NOT_CONNECTED ) || settings.IsTestEnabled( ERCE_LABEL_SINGLE_PIN ) )
         {
             if( !ercCheckLabels( subgraph ) )
                 error_count++;
@@ -4140,8 +4048,7 @@ int CONNECTION_GRAPH::RunERC()
     }
 
     // Hierarchical sheet checking is done at the schematic level
-    if( settings.IsTestEnabled( ERCE_HIERACHICAL_LABEL )
-            || settings.IsTestEnabled( ERCE_PIN_NOT_CONNECTED ) )
+    if( settings.IsTestEnabled( ERCE_HIERACHICAL_LABEL ) || settings.IsTestEnabled( ERCE_PIN_NOT_CONNECTED ) )
     {
         error_count += ercCheckHierSheets();
     }
@@ -4166,12 +4073,11 @@ bool CONNECTION_GRAPH::ercCheckMultipleDrivers( const CONNECTION_SUBGRAPH* aSubg
             if( driver == aSubgraph->m_driver )
                 continue;
 
-            if( driver->Type() == SCH_GLOBAL_LABEL_T
-                    || driver->Type() == SCH_HIER_LABEL_T
-                    || driver->Type() == SCH_LABEL_T
-                    || ( driver->Type() == SCH_PIN_T && static_cast<SCH_PIN*>( driver )->IsPower() ) )
+            if( driver->Type() == SCH_GLOBAL_LABEL_T || driver->Type() == SCH_HIER_LABEL_T
+                || driver->Type() == SCH_LABEL_T
+                || ( driver->Type() == SCH_PIN_T && static_cast<SCH_PIN*>( driver )->IsPower() ) )
             {
-                const wxString& primaryName   = aSubgraph->GetNameForDriver( aSubgraph->m_driver );
+                const wxString& primaryName = aSubgraph->GetNameForDriver( aSubgraph->m_driver );
                 const wxString& secondaryName = aSubgraph->GetNameForDriver( driver );
 
                 if( primaryName == secondaryName )
@@ -4202,10 +4108,10 @@ bool CONNECTION_GRAPH::ercCheckMultipleDrivers( const CONNECTION_SUBGRAPH* aSubg
 bool CONNECTION_GRAPH::ercCheckBusToNetConflicts( const CONNECTION_SUBGRAPH* aSubgraph )
 {
     const SCH_SHEET_PATH& sheet = aSubgraph->m_sheet;
-    SCH_SCREEN* screen = sheet.LastScreen();
+    SCH_SCREEN*           screen = sheet.LastScreen();
 
-    SCH_ITEM* net_item = nullptr;
-    SCH_ITEM* bus_item = nullptr;
+    SCH_ITEM*      net_item = nullptr;
+    SCH_ITEM*      bus_item = nullptr;
     SCH_CONNECTION conn( this );
 
     // m_items is ordered by pointer, so choose by UUID to report the same pair on every run
@@ -4245,8 +4151,7 @@ bool CONNECTION_GRAPH::ercCheckBusToNetConflicts( const CONNECTION_SUBGRAPH* aSu
             break;
         }
 
-        default:
-            break;
+        default: break;
         }
     }
 
@@ -4269,7 +4174,7 @@ bool CONNECTION_GRAPH::ercCheckBusToNetConflicts( const CONNECTION_SUBGRAPH* aSu
 bool CONNECTION_GRAPH::ercCheckBusToBusConflicts( const CONNECTION_SUBGRAPH* aSubgraph )
 {
     const SCH_SHEET_PATH& sheet = aSubgraph->m_sheet;
-    SCH_SCREEN* screen = sheet.LastScreen();
+    SCH_SCREEN*           screen = sheet.LastScreen();
 
     SCH_ITEM* label = nullptr;
     SCH_ITEM* port = nullptr;
@@ -4290,8 +4195,7 @@ bool CONNECTION_GRAPH::ercCheckBusToBusConflicts( const CONNECTION_SUBGRAPH* aSu
                 port = item;
             break;
 
-        default:
-            break;
+        default: break;
         }
     }
 
@@ -4333,13 +4237,13 @@ bool CONNECTION_GRAPH::ercCheckBusToBusConflicts( const CONNECTION_SUBGRAPH* aSu
 
 bool CONNECTION_GRAPH::ercCheckBusToBusEntryConflicts( const CONNECTION_SUBGRAPH* aSubgraph )
 {
-    bool conflict = false;
+    bool                  conflict = false;
     const SCH_SHEET_PATH& sheet = aSubgraph->m_sheet;
-    SCH_SCREEN* screen = sheet.LastScreen();
+    SCH_SCREEN*           screen = sheet.LastScreen();
 
     SCH_BUS_WIRE_ENTRY* bus_entry = nullptr;
-    SCH_ITEM* bus_wire = nullptr;
-    wxString bus_name;
+    SCH_ITEM*           bus_wire = nullptr;
+    wxString            bus_name;
 
     if( !aSubgraph->m_driver_connection )
     {
@@ -4357,8 +4261,7 @@ bool CONNECTION_GRAPH::ercCheckBusToBusEntryConflicts( const CONNECTION_SUBGRAPH
 
             break;
 
-        default:
-            break;
+        default: break;
         }
     }
 
@@ -4371,11 +4274,9 @@ bool CONNECTION_GRAPH::ercCheckBusToBusEntryConflicts( const CONNECTION_SUBGRAPH
 
         // In some cases, the connection list (SCH_CONNECTION*) can be null.
         // Skip null connections.
-        if( bus_entry->Connection( &sheet )
-                && bus_wire->Type() == SCH_LINE_T
-                && bus_wire->Connection( &sheet ) )
+        if( bus_entry->Connection( &sheet ) && bus_wire->Type() == SCH_LINE_T && bus_wire->Connection( &sheet ) )
         {
-            conflict = true;    // Assume a conflict; we'll reset if we find it's OK
+            conflict = true; // Assume a conflict; we'll reset if we find it's OK
 
             bus_name = bus_wire->Connection( &sheet )->Name();
 
@@ -4407,19 +4308,19 @@ bool CONNECTION_GRAPH::ercCheckBusToBusEntryConflicts( const CONNECTION_SUBGRAPH
 
     // Don't report warnings if this bus member has been overridden by a higher priority power pin
     // or global label
-    if( conflict && CONNECTION_SUBGRAPH::GetDriverPriority( aSubgraph->m_driver )
-                       >= CONNECTION_SUBGRAPH::PRIORITY::GLOBAL_POWER_PIN )
+    if( conflict
+        && CONNECTION_SUBGRAPH::GetDriverPriority( aSubgraph->m_driver )
+                   >= CONNECTION_SUBGRAPH::PRIORITY::GLOBAL_POWER_PIN )
     {
         conflict = false;
     }
 
     if( conflict )
     {
-        wxString netName = aSubgraph->m_driver_connection->Name();
-        wxString msg = wxString::Format( _( "Net %s is graphically connected to bus %s but is not a"
-                                            " member of that bus" ),
-                                         UnescapeString( netName ),
-                                         UnescapeString( bus_name ) );
+        wxString                  netName = aSubgraph->m_driver_connection->Name();
+        wxString                  msg = wxString::Format( _( "Net %s is graphically connected to bus %s but is not a"
+                                                             " member of that bus" ),
+                                                          UnescapeString( netName ), UnescapeString( bus_name ) );
         std::shared_ptr<ERC_ITEM> ercItem = ERC_ITEM::Create( ERCE_BUS_ENTRY_CONFLICT );
         ercItem->SetSheetSpecificPath( sheet );
         ercItem->SetItems( bus_entry, bus_wire );
@@ -4438,10 +4339,10 @@ bool CONNECTION_GRAPH::ercCheckBusToBusEntryConflicts( const CONNECTION_SUBGRAPH
 bool CONNECTION_GRAPH::ercCheckNoConnects( const CONNECTION_SUBGRAPH* aSubgraph )
 {
     ERC_SETTINGS&         settings = m_schematic->ErcSettings();
-    const SCH_SHEET_PATH& sheet  = aSubgraph->m_sheet;
+    const SCH_SHEET_PATH& sheet = aSubgraph->m_sheet;
     SCH_SCREEN*           screen = sheet.LastScreen();
-    bool                  ok     = true;
-    SCH_PIN*              pin    = nullptr;
+    bool                  ok = true;
+    SCH_PIN*              pin = nullptr;
 
     std::set<SCH_PIN*>        unique_pins;
     std::set<SCH_LABEL_BASE*> unique_labels;
@@ -4465,8 +4366,8 @@ bool CONNECTION_GRAPH::ercCheckNoConnects( const CONNECTION_SUBGRAPH* aSubgraph 
                 SCH_PIN* test_pin = static_cast<SCH_PIN*>( item );
 
                 const SYMBOL* parent = test_pin->GetParentSymbol();
-                const bool powerFlag = ( parent->IsGlobalPower() || parent->IsLocalPower() )
-                                       && test_pin->GetType() == ELECTRICAL_PINTYPE::PT_POWER_OUT;
+                const bool    powerFlag = ( parent->IsGlobalPower() || parent->IsLocalPower() )
+                                          && test_pin->GetType() == ELECTRICAL_PINTYPE::PT_POWER_OUT;
 
                 // Link NC to a pin wired to it, chosen by UUID because m_items is ordered by pointer
                 if( aProcessGraph == aSubgraph && !absorbedItems.contains( test_pin ) && !powerFlag
@@ -4476,11 +4377,10 @@ bool CONNECTION_GRAPH::ercCheckNoConnects( const CONNECTION_SUBGRAPH* aSubgraph 
                 }
 
                 if( std::none_of( unique_pins.begin(), unique_pins.end(),
-                        [test_pin]( SCH_PIN* aPin )
-                        {
-                            return test_pin->IsStacked( aPin );
-                        }
-                        ))
+                                  [test_pin]( SCH_PIN* aPin )
+                                  {
+                                      return test_pin->IsStacked( aPin );
+                                  } ) )
                 {
                     unique_pins.insert( test_pin );
                 }
@@ -4490,11 +4390,8 @@ bool CONNECTION_GRAPH::ercCheckNoConnects( const CONNECTION_SUBGRAPH* aSubgraph 
 
             case SCH_LABEL_T:
             case SCH_GLOBAL_LABEL_T:
-            case SCH_HIER_LABEL_T:
-                unique_labels.insert( static_cast<SCH_LABEL_BASE*>( item ) );
-                KI_FALLTHROUGH;
-            default:
-                break;
+            case SCH_HIER_LABEL_T: unique_labels.insert( static_cast<SCH_LABEL_BASE*>( item ) ); KI_FALLTHROUGH;
+            default: break;
             }
         }
     };
@@ -4595,8 +4492,7 @@ bool CONNECTION_GRAPH::ercCheckNoConnects( const CONNECTION_SUBGRAPH* aSubgraph 
             ok = false;
         }
 
-        if( unique_pins.empty() && unique_labels.empty() &&
-            settings.IsTestEnabled( ERCE_NOCONNECT_NOT_CONNECTED ) )
+        if( unique_pins.empty() && unique_labels.empty() && settings.IsTestEnabled( ERCE_NOCONNECT_NOT_CONNECTED ) )
         {
             std::shared_ptr<ERC_ITEM> ercItem = ERC_ITEM::Create( ERCE_NOCONNECT_NOT_CONNECTED );
             ercItem->SetItems( aSubgraph->m_no_connect );
@@ -4611,7 +4507,7 @@ bool CONNECTION_GRAPH::ercCheckNoConnects( const CONNECTION_SUBGRAPH* aSubgraph 
     }
     else
     {
-        bool has_other_connections = false;
+        bool                  has_other_connections = false;
         std::vector<SCH_PIN*> pins;
 
         // Any subgraph that lacks a no-connect and contains a pin should also
@@ -4626,10 +4522,9 @@ bool CONNECTION_GRAPH::ercCheckNoConnects( const CONNECTION_SUBGRAPH* aSubgraph 
                 SCH_PIN* test_pin = static_cast<SCH_PIN*>( item );
 
                 // Stacked pins do not count as other connections but non-stacked pins do
-                if( !has_other_connections && !pins.empty()
-                  && !test_pin->GetParentSymbol()->IsPower() )
+                if( !has_other_connections && !pins.empty() && !test_pin->GetParentSymbol()->IsPower() )
                 {
-                    for( SCH_PIN* other_pin  : pins )
+                    for( SCH_PIN* other_pin : pins )
                     {
                         if( !test_pin->IsStacked( other_pin ) )
                         {
@@ -4672,28 +4567,22 @@ bool CONNECTION_GRAPH::ercCheckNoConnects( const CONNECTION_SUBGRAPH* aSubgraph 
         // but not for power symbols (with visible or legacy invisible pins).
         // We want to throw unconnected errors for power symbols even if they are connected to other
         // net items by name, because usually failing to connect them graphically is a mistake
-        SYMBOL* pinLibParent = ( pin && pin->GetLibPin() )
-                                       ? pin->GetLibPin()->GetParentSymbol() : nullptr;
+        SYMBOL* pinLibParent = ( pin && pin->GetLibPin() ) ? pin->GetLibPin()->GetParentSymbol() : nullptr;
 
-        if( pin && !has_other_connections
-                && !pin->IsPower()
-                && ( !pinLibParent || !pinLibParent->IsPower() ) )
+        if( pin && !has_other_connections && !pin->IsPower() && ( !pinLibParent || !pinLibParent->IsPower() ) )
         {
             wxString name = pin->Connection( &sheet )->Name();
             wxString local_name = pin->Connection( &sheet )->Name( true );
 
-            if( m_global_label_cache.count( name )
-                    || m_local_label_cache.count( std::make_pair( sheet, local_name ) ) )
+            if( m_global_label_cache.count( name ) || m_local_label_cache.count( std::make_pair( sheet, local_name ) ) )
             {
                 has_other_connections = true;
             }
         }
 
         // Only one pin, and it's not a no-connect pin
-        if( pin && !has_other_connections
-                && pin->GetType() != ELECTRICAL_PINTYPE::PT_NC
-                && pin->GetType() != ELECTRICAL_PINTYPE::PT_NIC
-                && settings.IsTestEnabled( ERCE_PIN_NOT_CONNECTED ) )
+        if( pin && !has_other_connections && pin->GetType() != ELECTRICAL_PINTYPE::PT_NC
+            && pin->GetType() != ELECTRICAL_PINTYPE::PT_NIC && settings.IsTestEnabled( ERCE_PIN_NOT_CONNECTED ) )
         {
             std::shared_ptr<ERC_ITEM> ercItem = ERC_ITEM::Create( ERCE_PIN_NOT_CONNECTED );
             ercItem->SetSheetSpecificPath( sheet );
@@ -4716,12 +4605,9 @@ bool CONNECTION_GRAPH::ercCheckNoConnects( const CONNECTION_SUBGRAPH* aSubgraph 
                 // We only apply this test to power symbols, because other symbols have
                 // pins that are meant to be dangling, but the power symbols have pins
                 // that are *not* meant to be dangling.
-                SYMBOL* testLibParent = testPin->GetLibPin()
-                                               ? testPin->GetLibPin()->GetParentSymbol()
-                                               : nullptr;
+                SYMBOL* testLibParent = testPin->GetLibPin() ? testPin->GetLibPin()->GetParentSymbol() : nullptr;
 
-                if( testLibParent && testLibParent->IsPower()
-                    && testPin->ConnectedItems( sheet ).empty()
+                if( testLibParent && testLibParent->IsPower() && testPin->ConnectedItems( sheet ).empty()
                     && settings.IsTestEnabled( ERCE_PIN_NOT_CONNECTED ) )
                 {
                     std::shared_ptr<ERC_ITEM> ercItem = ERC_ITEM::Create( ERCE_PIN_NOT_CONNECTED );
@@ -4803,7 +4689,6 @@ bool CONNECTION_GRAPH::ercCheckDanglingWireEndpoints( const CONNECTION_SUBGRAPH*
             if( entry->IsEndDangling() )
                 report_error( entry->GetConnectionPoints()[1] );
         }
-
     }
 
     return err_count > 0;
@@ -4815,7 +4700,7 @@ bool CONNECTION_GRAPH::ercCheckFloatingWires( const CONNECTION_SUBGRAPH* aSubgra
     if( aSubgraph->m_driver )
         return true;
 
-    const SCH_SHEET_PATH& sheet = aSubgraph->m_sheet;
+    const SCH_SHEET_PATH&  sheet = aSubgraph->m_sheet;
     std::vector<SCH_ITEM*> wires;
 
     // We've gotten this far, so we know we have no valid driver.  All we need to do is check
@@ -4834,9 +4719,7 @@ bool CONNECTION_GRAPH::ercCheckFloatingWires( const CONNECTION_SUBGRAPH* aSubgra
 
         std::shared_ptr<ERC_ITEM> ercItem = ERC_ITEM::Create( ERCE_WIRE_DANGLING );
         ercItem->SetSheetSpecificPath( sheet );
-        ercItem->SetItems( wires[0],
-                           wires.size() > 1 ? wires[1] : nullptr,
-                           wires.size() > 2 ? wires[2] : nullptr,
+        ercItem->SetItems( wires[0], wires.size() > 1 ? wires[1] : nullptr, wires.size() > 2 ? wires[2] : nullptr,
                            wires.size() > 3 ? wires[3] : nullptr );
 
         SCH_MARKER* marker = new SCH_MARKER( std::move( ercItem ), wires[0]->GetPosition() );
@@ -4893,38 +4776,36 @@ bool CONNECTION_GRAPH::ercCheckLabels( const CONNECTION_SUBGRAPH* aSubgraph )
     if( aSubgraph->m_driver_connection->IsBus() )
         return true;
 
-    const SCH_SHEET_PATH& sheet    = aSubgraph->m_sheet;
+    const SCH_SHEET_PATH& sheet = aSubgraph->m_sheet;
     ERC_SETTINGS&         settings = m_schematic->ErcSettings();
-    bool                  ok       = true;
+    bool                  ok = true;
     size_t                pinCount = 0;
-    bool                  has_nc   = !!aSubgraph->m_no_connect;
+    bool                  has_nc = !!aSubgraph->m_no_connect;
 
     std::map<KICAD_T, std::vector<SCH_TEXT*>> label_map;
 
 
-    auto hasPins =
-            []( const CONNECTION_SUBGRAPH* aLocSubgraph ) -> size_t
-            {
-                return std::count_if( aLocSubgraph->m_items.begin(), aLocSubgraph->m_items.end(),
-                                      []( const SCH_ITEM* item )
-                                      {
-                                          return item->Type() == SCH_PIN_T;
-                                      } );
-            };
+    auto hasPins = []( const CONNECTION_SUBGRAPH* aLocSubgraph ) -> size_t
+    {
+        return std::count_if( aLocSubgraph->m_items.begin(), aLocSubgraph->m_items.end(),
+                              []( const SCH_ITEM* item )
+                              {
+                                  return item->Type() == SCH_PIN_T;
+                              } );
+    };
 
-    auto reportError =
-            [&]( SCH_TEXT* aText, int errCode )
-            {
-                if( settings.IsTestEnabled( errCode ) )
-                {
-                    std::shared_ptr<ERC_ITEM> ercItem = ERC_ITEM::Create( errCode );
-                    ercItem->SetSheetSpecificPath( sheet );
-                    ercItem->SetItems( aText );
+    auto reportError = [&]( SCH_TEXT* aText, int errCode )
+    {
+        if( settings.IsTestEnabled( errCode ) )
+        {
+            std::shared_ptr<ERC_ITEM> ercItem = ERC_ITEM::Create( errCode );
+            ercItem->SetSheetSpecificPath( sheet );
+            ercItem->SetItems( aText );
 
-                    SCH_MARKER* marker = new SCH_MARKER( std::move( ercItem ), aText->GetPosition() );
-                    aSubgraph->m_sheet.LastScreen()->Append( marker );
-                }
-            };
+            SCH_MARKER* marker = new SCH_MARKER( std::move( ercItem ), aText->GetPosition() );
+            aSubgraph->m_sheet.LastScreen()->Append( marker );
+        }
+    };
 
     pinCount = hasPins( aSubgraph );
 
@@ -4952,8 +4833,7 @@ bool CONNECTION_GRAPH::ercCheckLabels( const CONNECTION_SUBGRAPH* aSubgraph )
             break;
         }
 
-        default:
-            break;
+        default: break;
         }
     }
 
@@ -5023,8 +4903,7 @@ bool CONNECTION_GRAPH::ercCheckLabels( const CONNECTION_SUBGRAPH* aSubgraph )
                     for( const CONNECTION_SUBGRAPH* busParent : busParents )
                     {
                         if( busParent->m_sheet == sheet
-                            && ( !busParent->m_hier_pins.empty()
-                                 || !busParent->m_hier_ports.empty() ) )
+                            && ( !busParent->m_hier_pins.empty() || !busParent->m_hier_ports.empty() ) )
                         {
                             hasLocalHierarchy = true;
                             break;
@@ -5083,8 +4962,7 @@ bool CONNECTION_GRAPH::ercCheckLabels( const CONNECTION_SUBGRAPH* aSubgraph )
             // parents or net-name neighbors) is routing aggregated nets and should
             // not be flagged even without local component pins.
             if( allPins == 0
-                || ( type == SCH_LABEL_T && localPins == 0 && allPins > 1
-                     && !has_nc && !hasLocalHierarchy ) )
+                || ( type == SCH_LABEL_T && localPins == 0 && allPins > 1 && !has_nc && !hasLocalHierarchy ) )
             {
                 reportError( text, ERCE_LABEL_NOT_CONNECTED );
                 ok = false;
@@ -5176,7 +5054,7 @@ int CONNECTION_GRAPH::ercCheckDirectiveLabels()
 int CONNECTION_GRAPH::ercCheckHierSheets()
 {
     wxString msg;
-    int errors = 0;
+    int      errors = 0;
 
     ERC_SETTINGS& settings = m_schematic->ErcSettings();
 
@@ -5207,7 +5085,7 @@ int CONNECTION_GRAPH::ercCheckHierSheets()
 
         for( SCH_ITEM* item : sheet.LastScreen()->Items().OfType( SCH_SHEET_T ) )
         {
-            SCH_SHEET* parentSheet = static_cast<SCH_SHEET*>( item );
+            SCH_SHEET*     parentSheet = static_cast<SCH_SHEET*>( item );
             SCH_SHEET_PATH parentSheetPath = sheet;
 
             parentSheetPath.push_back( parentSheet );
@@ -5218,7 +5096,7 @@ int CONNECTION_GRAPH::ercCheckHierSheets()
             for( SCH_SHEET_PIN* pin : parentSheet->GetPins() )
             {
                 if( settings.IsTestEnabled( ERCE_HIERACHICAL_LABEL ) )
-                    pins[ pin->GetShownText( &parentSheetPath, FOR_NETNAME ) ] = pin;
+                    pins[pin->GetShownText( &parentSheetPath, FOR_NETNAME )] = pin;
 
                 if( pin->IsDangling() && settings.IsTestEnabled( ERCE_PIN_NOT_CONNECTED ) )
                 {
@@ -5246,7 +5124,7 @@ int CONNECTION_GRAPH::ercCheckHierSheets()
                         wxString       labelText = label->GetShownText( &parentSheetPath, FOR_NETNAME );
 
                         if( !pins.contains( labelText ) )
-                            labels[ labelText ] = label;
+                            labels[labelText] = label;
                         else
                             matchedPins.insert( labelText );
                     }

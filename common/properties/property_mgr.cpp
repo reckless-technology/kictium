@@ -173,12 +173,12 @@ const void* PROPERTY_MANAGER::TypeCast( const void* aSource, TYPE_ID aBase, TYPE
         return aSource;
 
     const std::map<TYPE_ID, std::unique_ptr<TYPE_CAST_BASE>>& converters = classDesc->second.m_typeCasts;
-    auto converter = converters.find( aTarget );
+    auto                                                      converter = converters.find( aTarget );
 
-    if( converter == converters.end() )     // explicit type cast not found
+    if( converter == converters.end() ) // explicit type cast not found
         return IsOfType( aBase, aTarget ) ? aSource : nullptr;
 
-    return (*converter->second)( aSource );
+    return ( *converter->second )( aSource );
 }
 
 
@@ -314,7 +314,7 @@ bool PROPERTY_MANAGER::IsOfType( TYPE_ID aDerived, TYPE_ID aBase ) const
         return true;
 
     auto derived = m_classes.find( aDerived );
-    wxCHECK( derived != m_classes.end(), false );   // missing class description
+    wxCHECK( derived != m_classes.end(), false ); // missing class description
 
     // traverse the hierarchy seeking for the base class
     for( const std::reference_wrapper<CLASS_DESC>& base : derived->second.m_bases )
@@ -371,30 +371,28 @@ void PROPERTY_MANAGER::CLASS_DESC::rebuild()
     sort( m_allProperties.begin(), m_allProperties.end() );
 
     std::vector<wxString> displayOrder;
-    std::set<wxString> groups;
+    std::set<wxString>    groups;
 
-    auto collectGroups =
-            [&]( std::set<wxString>& aSet, std::vector<wxString>& aResult )
+    auto collectGroups = [&]( std::set<wxString>& aSet, std::vector<wxString>& aResult )
+    {
+        auto collectGroupsRecursive = []( auto& aSelf, std::set<wxString>& aSetR, std::vector<wxString>& aResultR,
+                                          const CLASS_DESC& aClassR ) -> void
+        {
+            for( const wxString& group : aClassR.m_groupDisplayOrder )
             {
-                auto collectGroupsRecursive =
-                        []( auto& aSelf, std::set<wxString>& aSetR, std::vector<wxString>& aResultR,
-                            const CLASS_DESC& aClassR ) -> void
-                        {
-                            for( const wxString& group : aClassR.m_groupDisplayOrder )
-                            {
-                                if( !aSetR.count( group ) )
-                                {
-                                    aSetR.insert( group );
-                                    aResultR.emplace_back( group );
-                                }
-                            }
+                if( !aSetR.count( group ) )
+                {
+                    aSetR.insert( group );
+                    aResultR.emplace_back( group );
+                }
+            }
 
-                            for( const CLASS_DESC& base : aClassR.m_bases )
-                                aSelf( aSelf, aSetR, aResultR, base );
-                        };
+            for( const CLASS_DESC& base : aClassR.m_bases )
+                aSelf( aSelf, aSetR, aResultR, base );
+        };
 
-                collectGroupsRecursive( collectGroupsRecursive, aSet, aResult, *this );
-            };
+        collectGroupsRecursive( collectGroupsRecursive, aSet, aResult, *this );
+    };
 
     // TODO(JE): This currently relies on rebuild() happening after all properties are added
     // separate out own groups vs. all groups to fix
@@ -403,9 +401,9 @@ void PROPERTY_MANAGER::CLASS_DESC::rebuild()
 }
 
 
-void PROPERTY_MANAGER::CLASS_DESC::collectPropsRecur( std::vector<PROPERTY_BASE*>& aResult,
+void PROPERTY_MANAGER::CLASS_DESC::collectPropsRecur( std::vector<PROPERTY_BASE*>&           aResult,
                                                       std::set<std::pair<size_t, wxString>>& aReplaced,
-                                                      std::map<PROPERTY_BASE*, int>& aDisplayOrder,
+                                                      std::map<PROPERTY_BASE*, int>&         aDisplayOrder,
                                                       std::set<std::pair<size_t, wxString>>& aMasked ) const
 {
     for( const std::pair<size_t, wxString>& replacedEntry : m_replaced )
@@ -427,7 +425,8 @@ void PROPERTY_MANAGER::CLASS_DESC::collectPropsRecur( std::vector<PROPERTY_BASE*
                                                const std::pair<PROPERTY_BASE*, int>& aSecond )
                                            {
                                                return aFirst.second < aSecond.second;
-                                           } )->second;
+                                           } )
+                                 ->second;
 
         displayOrderStart = firstSoFar - m_ownProperties.size();
     }
@@ -436,8 +435,8 @@ void PROPERTY_MANAGER::CLASS_DESC::collectPropsRecur( std::vector<PROPERTY_BASE*
 
     for( PROPERTY_BASE* property : m_ownDisplayOrder )
     {
-        std::set<std::pair<size_t, wxString>>::key_type propertyKey = std::make_pair( property->OwnerHash(),
-                                                                                      property->Name() );
+        std::set<std::pair<size_t, wxString>>::key_type propertyKey =
+                std::make_pair( property->OwnerHash(), property->Name() );
         // Do not store replaced properties
         if( aReplaced.count( propertyKey ) )
             continue;
@@ -479,17 +478,16 @@ std::vector<PROPERTY_MANAGER::CLASS_INFO> PROPERTY_MANAGER::GetAllClasses()
 
 void PROPERTY_MANAGER::PropertyChanged( INSPECTABLE* aObject, PROPERTY_BASE* aProperty )
 {
-    auto callListeners =
-            [&]( TYPE_ID typeId )
-            {
-                auto listeners = m_listeners.find( typeId );
+    auto callListeners = [&]( TYPE_ID typeId )
+    {
+        auto listeners = m_listeners.find( typeId );
 
-                if( listeners != m_listeners.end() )
-                {
-                    for( const auto& [ handle, listener ] : listeners->second )
-                        listener( aObject, aProperty, m_managedCommit );
-                }
-            };
+        if( listeners != m_listeners.end() )
+        {
+            for( const auto& [handle, listener] : listeners->second )
+                listener( aObject, aProperty, m_managedCommit );
+        }
+    };
 
     CLASS_DESC& objectClass = getClass( TYPE_HASH( *aObject ) );
 
@@ -559,8 +557,8 @@ PROPERTY_LISTENER_SUBSCRIPTION::operator=( PROPERTY_LISTENER_SUBSCRIPTION&& aOth
     if( this != &aOther )
     {
         reset();
-        m_type          = aOther.m_type;
-        m_handle        = aOther.m_handle;
+        m_type = aOther.m_type;
+        m_handle = aOther.m_handle;
         aOther.m_handle = 0;
     }
 

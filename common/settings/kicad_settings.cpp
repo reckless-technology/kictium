@@ -17,7 +17,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-#include <wx/aui/framemanager.h>    // ensure class wxAuiPaneInfo is defined for other includes
+#include <wx/aui/framemanager.h> // ensure class wxAuiPaneInfo is defined for other includes
 
 #include "settings/kicad_settings.h"
 #include <json_common.h>
@@ -29,12 +29,10 @@
 const int kicadSchemaVersion = 0;
 
 
-const nlohmann::json PCM_DEFAULT_REPOSITORIES = nlohmann::json::array( {
-    nlohmann::json( {
+const nlohmann::json PCM_DEFAULT_REPOSITORIES = nlohmann::json::array( { nlohmann::json( {
         { "name", "KiCad official repository" },
         { "url", PCM_DEFAULT_REPOSITORY_URL },
-    } )
-} );
+} ) } );
 
 
 KICAD_SETTINGS::KICAD_SETTINGS() :
@@ -73,8 +71,8 @@ KICAD_SETTINGS::KICAD_SETTINGS() :
 
                 for( const auto& pair : m_PcmRepositories )
                 {
-                    js.push_back( nlohmann::json( { { "name", pair.first.ToUTF8() },
-                                                    { "url", pair.second.ToUTF8() } } ) );
+                    js.push_back(
+                            nlohmann::json( { { "name", pair.first.ToUTF8() }, { "url", pair.second.ToUTF8() } } ) );
                 }
 
                 return js;
@@ -91,9 +89,8 @@ KICAD_SETTINGS::KICAD_SETTINGS() :
                     if( entry.empty() || !entry.is_object() )
                         continue;
 
-                    m_PcmRepositories.emplace_back(
-                            std::make_pair( wxString( entry["name"].get<std::string>() ),
-                                            wxString( entry["url"].get<std::string>() ) ) );
+                    m_PcmRepositories.emplace_back( std::make_pair( wxString( entry["name"].get<std::string>() ),
+                                                                    wxString( entry["url"].get<std::string>() ) ) );
                 }
             },
             PCM_DEFAULT_REPOSITORIES ) );
@@ -140,8 +137,7 @@ KICAD_SETTINGS::KICAD_SETTINGS() :
                     if( !tableObj.is_object() )
                         continue;
 
-                    std::map<wxString, LIB_OVERRIDE>& libs =
-                            m_LibOverrides[wxString::FromUTF8( tablePath )];
+                    std::map<wxString, LIB_OVERRIDE>& libs = m_LibOverrides[wxString::FromUTF8( tablePath )];
 
                     for( const auto& [nickname, entry] : tableObj.items() )
                     {
@@ -165,8 +161,7 @@ KICAD_SETTINGS::KICAD_SETTINGS() :
     // The getter omits an override once both flags clear, so the save has to delete the key
     m_params.back()->SetClearUnknownKeys();
 
-    m_params.emplace_back(
-            new PARAM<wxString>( "pcm.last_download_dir", &m_PcmLastDownloadDir, "" ) );
+    m_params.emplace_back( new PARAM<wxString>( "pcm.last_download_dir", &m_PcmLastDownloadDir, "" ) );
 
     m_params.emplace_back( new PARAM<bool>( "pcm.check_for_updates", &m_PcmUpdateCheck, true ) );
 
@@ -174,8 +169,7 @@ KICAD_SETTINGS::KICAD_SETTINGS() :
 
     m_params.emplace_back( new PARAM<bool>( "pcm.lib_auto_remove", &m_PcmLibAutoRemove, true ) );
 
-    m_params.emplace_back( new PARAM<wxString>( "pcm.lib_prefix", &m_PcmLibPrefix,
-                                                wxS( "PCM_" ) ) );
+    m_params.emplace_back( new PARAM<wxString>( "pcm.lib_prefix", &m_PcmLibPrefix, wxS( "PCM_" ) ) );
 
     m_params.emplace_back( new PARAM<wxString>( "pcm.last_selected_repo_id", &m_PcmLastSelectedRepoId, "" ) );
 }

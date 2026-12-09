@@ -25,7 +25,8 @@
 class PCB_BASE_FRAME;
 
 
-enum CLEANUP_RC_CODE {
+enum CLEANUP_RC_CODE
+{
     CLEANUP_FIRST = DRCE_LAST + 1,
     CLEANUP_SHORTING_TRACK = CLEANUP_FIRST,
     CLEANUP_SHORTING_VIA,
@@ -65,34 +66,20 @@ private:
 class VECTOR_CLEANUP_ITEMS_PROVIDER : public RC_ITEMS_PROVIDER
 {
 public:
-    VECTOR_CLEANUP_ITEMS_PROVIDER( std::vector<std::shared_ptr<CLEANUP_ITEM> >* aList ) :
+    VECTOR_CLEANUP_ITEMS_PROVIDER( std::vector<std::shared_ptr<CLEANUP_ITEM>>* aList ) :
             m_sourceVector( aList )
     {
     }
 
-    void SetSeverities( int aSeverities [[maybe_unused]] ) override
-    {
-    }
+    void SetSeverities( int aSeverities [[maybe_unused]] ) override {}
 
-    int GetSeverities() const override
-    {
-        return 0;
-    }
+    int GetSeverities() const override { return 0; }
 
-    int  GetCount( int aSeverity [[maybe_unused]] = -1 ) const override
-    {
-        return m_sourceVector->size();
-    }
+    int GetCount( int aSeverity [[maybe_unused]] = -1 ) const override { return m_sourceVector->size(); }
 
-    std::shared_ptr<RC_ITEM> GetItem( int aIndex ) const override
-    {
-        return m_sourceVector->at( aIndex );
-    }
+    std::shared_ptr<RC_ITEM> GetItem( int aIndex ) const override { return m_sourceVector->at( aIndex ); }
 
-    std::shared_ptr<CLEANUP_ITEM> GetCleanupItem( int aIndex )
-    {
-        return m_sourceVector->at( aIndex );
-    }
+    std::shared_ptr<CLEANUP_ITEM> GetCleanupItem( int aIndex ) { return m_sourceVector->at( aIndex ); }
 
     void DeleteItem( int aIndex, bool aDeep ) override
     {
@@ -104,9 +91,8 @@ public:
     }
 
 private:
-    std::vector<std::shared_ptr<CLEANUP_ITEM> >* m_sourceVector;     // owns its CLEANUP_ITEMs
+    std::vector<std::shared_ptr<CLEANUP_ITEM>>* m_sourceVector; // owns its CLEANUP_ITEMs
 };
 
 
-
-#endif      // CLEANUP_ITEM_H
+#endif // CLEANUP_ITEM_H

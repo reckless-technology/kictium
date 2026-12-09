@@ -20,7 +20,7 @@
 
 #include <wx/log.h>
 
-#include <netlist_lexer.h>  // netlist_lexer is common to Eeschema and Pcbnew
+#include <netlist_lexer.h> // netlist_lexer is common to Eeschema and Pcbnew
 #include <string_utils.h>
 #include <json_common.h>
 
@@ -43,7 +43,7 @@ void KICAD_NETLIST_READER::LoadNetlist()
 
         // Sort the component pins so they are in the same order as the legacy format.  This
         // is useful for comparing legacy and s-expression netlist dumps.
-        for( unsigned i = 0;  i < m_netlist->GetCount();  i++ )
+        for( unsigned i = 0; i < m_netlist->GetCount(); i++ )
             m_netlist->GetComponent( i )->SortPins();
     }
 }
@@ -51,11 +51,11 @@ void KICAD_NETLIST_READER::LoadNetlist()
 
 // KICAD_NETLIST_PARSER
 KICAD_NETLIST_PARSER::KICAD_NETLIST_PARSER( LINE_READER* aReader, NETLIST* aNetlist ) :
-    NETLIST_LEXER( aReader )
+        NETLIST_LEXER( aReader )
 {
     m_lineReader = aReader;
-    m_netlist    = aNetlist;
-    token        = T_NONE;
+    m_netlist = aNetlist;
+    token = T_NONE;
 }
 
 
@@ -81,7 +81,7 @@ void KICAD_NETLIST_PARSER::skipCurrent()
 
 void KICAD_NETLIST_PARSER::Parse()
 {
-    int plevel = 0;     // the count of ')' to read at end of file after parsing all sections
+    int plevel = 0; // the count of ')' to read at end of file after parsing all sections
 
     while( ( token = NextTok() ) != T_EOF )
     {
@@ -90,18 +90,18 @@ void KICAD_NETLIST_PARSER::Parse()
 
         switch( token )
         {
-        case T_export:  // The netlist starts here.
+        case T_export: // The netlist starts here.
             // nothing to do here, just increment the count of ')' to read at end of file
             plevel++;
             break;
 
-        case T_version:  // The netlist starts here.
+        case T_version: // The netlist starts here.
             // version id not yet used: read it but does not use it
             NextTok();
             NeedRIGHT();
             break;
 
-        case T_components:  // The section comp starts here.
+        case T_components: // The section comp starts here.
             wxLogTrace( "CVPCB_PINCOUNT", wxT( "Parse: entering components section" ) );
 
             while( ( token = NextTok() ) != T_EOF )
@@ -111,13 +111,13 @@ void KICAD_NETLIST_PARSER::Parse()
                 else if( token == T_LEFT )
                     token = NextTok();
 
-                if( token == T_comp )       // A component section found. Read it
+                if( token == T_comp ) // A component section found. Read it
                     parseComponent();
             }
 
             break;
 
-        case T_groups:  // The section groups starts here.
+        case T_groups: // The section groups starts here.
             while( ( token = NextTok() ) != T_EOF )
             {
                 if( token == T_RIGHT )
@@ -125,13 +125,13 @@ void KICAD_NETLIST_PARSER::Parse()
                 else if( token == T_LEFT )
                     token = NextTok();
 
-                if( token == T_group )       // A group section found. Read it
+                if( token == T_group ) // A group section found. Read it
                     parseGroup();
             }
 
             break;
 
-        case T_variants:  // The section variants starts here.
+        case T_variants: // The section variants starts here.
             while( ( token = NextTok() ) != T_EOF )
             {
                 if( token == T_RIGHT )
@@ -139,13 +139,13 @@ void KICAD_NETLIST_PARSER::Parse()
                 else if( token == T_LEFT )
                     token = NextTok();
 
-                if( token == T_variant )       // A variant section found. Read it
+                if( token == T_variant ) // A variant section found. Read it
                     parseVariant();
             }
 
             break;
 
-        case T_nets:    // The section nets starts here.
+        case T_nets: // The section nets starts here.
             wxLogTrace( "CVPCB_PINCOUNT", wxT( "Parse: entering nets section" ) );
 
             while( ( token = NextTok() ) != T_EOF )
@@ -155,7 +155,7 @@ void KICAD_NETLIST_PARSER::Parse()
                 else if( token == T_LEFT )
                     token = NextTok();
 
-                if( token == T_net )        // A net section if found. Read it
+                if( token == T_net ) // A net section if found. Read it
                     parseNet();
             }
 
@@ -175,7 +175,7 @@ void KICAD_NETLIST_PARSER::Parse()
 
             break;
 
-        case T_libparts:    // The section libparts starts here.
+        case T_libparts: // The section libparts starts here.
             wxLogTrace( "CVPCB_PINCOUNT", wxT( "Parse: entering libparts section" ) );
 
             while( ( token = NextTok() ) != T_EOF )
@@ -185,30 +185,28 @@ void KICAD_NETLIST_PARSER::Parse()
                 else if( token == T_LEFT )
                     token = NextTok();
 
-                if( token == T_libpart )    // A libpart section if found. Read it
+                if( token == T_libpart ) // A libpart section if found. Read it
                     parseLibPartList();
             }
 
             break;
 
-        case T_libraries:    // The section libraries starts here.
+        case T_libraries: // The section libraries starts here.
             // List of libraries in use.
             // Not used here, just skip it
             skipCurrent();
             break;
 
-        case T_design:    // The section design starts here.
+        case T_design: // The section design starts here.
             // Not used (mainly they are comments), just skip it
             skipCurrent();
             break;
 
-        case T_RIGHT:    // The closing parenthesis of the file.
+        case T_RIGHT: // The closing parenthesis of the file.
             plevel--;
             break;
 
-        default:
-            skipCurrent();
-            break;
+        default: skipCurrent(); break;
         }
     }
 
@@ -233,15 +231,15 @@ void KICAD_NETLIST_PARSER::parseNet()
      *  (node (ref "U9") (pin "M6") (pin_function "reset")))
      */
 
-    wxString   code;
-    wxString   name;
-    wxString   reference;
-    wxString   pin_number;
-    wxString   pin_function;
-    wxString   pin_type;
+    wxString code;
+    wxString name;
+    wxString reference;
+    wxString pin_number;
+    wxString pin_function;
+    wxString pin_type;
 
     // The token net was read, so the next data is (code <number>)
-    while( (token = NextTok() ) != T_EOF )
+    while( ( token = NextTok() ) != T_EOF )
     {
         if( token == T_RIGHT )
             break;
@@ -267,7 +265,7 @@ void KICAD_NETLIST_PARSER::parseNet()
             pin_function.Clear();
             pin_type.Clear();
 
-            while( (token = NextTok() ) != T_EOF )
+            while( ( token = NextTok() ) != T_EOF )
             {
                 if( token == T_RIGHT )
                     break;
@@ -300,9 +298,7 @@ void KICAD_NETLIST_PARSER::parseNet()
                     NeedRIGHT();
                     break;
 
-                default:
-                    skipCurrent();
-                    break;
+                default: skipCurrent(); break;
                 }
             }
 
@@ -311,8 +307,8 @@ void KICAD_NETLIST_PARSER::parseNet()
             {
                 if( strtol( code.c_str(), nullptr, 10 ) >= 1 )
                 {
-                    if( name.IsEmpty() )      // Give a dummy net name like N-000009
-                        name = wxT("N-00000") + code;
+                    if( name.IsEmpty() ) // Give a dummy net name like N-000009
+                        name = wxT( "N-00000" ) + code;
 
                     component->AddNet( pin_number, name, pin_function, pin_type );
                 }
@@ -320,9 +316,7 @@ void KICAD_NETLIST_PARSER::parseNet()
 
             break;
 
-        default:
-            skipCurrent();
-            break;
+        default: skipCurrent(); break;
         }
     }
 }
@@ -344,28 +338,28 @@ void KICAD_NETLIST_PARSER::parseComponent()
      * A component need a reference, value, footprint name and a full time stamp
      * The full time stamp is the sheetpath time stamp + the component time stamp
      */
-    LIB_ID      fpid;
-    wxString    footprint;
-    wxString    ref;
-    wxString    value;
-    wxString    library;
-    wxString    name;
-    wxString    humanSheetPath;
-    KIID_PATH   path;
+    LIB_ID    fpid;
+    wxString  footprint;
+    wxString  ref;
+    wxString  value;
+    wxString  library;
+    wxString  name;
+    wxString  humanSheetPath;
+    KIID_PATH path;
 
-    std::vector<KIID>            uuids;
-    std::map<wxString, wxString> properties;
+    std::vector<KIID>                         uuids;
+    std::map<wxString, wxString>              properties;
     nlohmann::ordered_map<wxString, wxString> fields;
     std::unordered_set<wxString>              componentClasses;
 
-    bool duplicatePinsAreJumpers = false;
+    bool             duplicatePinsAreJumpers = false;
     JUMPER_GROUP_SET jumperPinGroups;
 
     std::vector<COMPONENT::UNIT_INFO> parsedUnits;
     std::vector<COMPONENT_VARIANT>    parsedVariants;
 
     // The token comp was read, so the next data is (ref P1)
-    while( (token = NextTok() ) != T_RIGHT )
+    while( ( token = NextTok() ) != T_RIGHT )
     {
         if( token == T_LEFT )
             token = NextTok();
@@ -419,8 +413,7 @@ void KICAD_NETLIST_PARSER::parseComponent()
                     Expecting( "part, lib or description" );
                 }
             }
-            wxLogTrace( "CVPCB_PINCOUNT", wxT( "parseComponent: ref='%s' libsource='%s:%s'" ),
-                        ref, library, name );
+            wxLogTrace( "CVPCB_PINCOUNT", wxT( "parseComponent: ref='%s' libsource='%s:%s'" ), ref, library, name );
             break;
 
         case T_property:
@@ -428,7 +421,7 @@ void KICAD_NETLIST_PARSER::parseComponent()
             wxString propName;
             wxString propValue;
 
-            while( (token = NextTok() ) != T_RIGHT )
+            while( ( token = NextTok() ) != T_RIGHT )
             {
                 if( token == T_LEFT )
                     token = NextTok();
@@ -593,9 +586,7 @@ void KICAD_NETLIST_PARSER::parseComponent()
                             }
                             break;
 
-                        default:
-                            skipCurrent();
-                            break;
+                        default: skipCurrent(); break;
                         }
                     }
 
@@ -646,9 +637,7 @@ void KICAD_NETLIST_PARSER::parseComponent()
 
                 switch( token )
                 {
-                case T_group:
-                    inGroup = true;
-                    break;
+                case T_group: inGroup = true; break;
 
                 case T_pin:
                 {
@@ -668,8 +657,7 @@ void KICAD_NETLIST_PARSER::parseComponent()
                     inGroup = false;
                     break;
 
-                default:
-                    Expecting( "group or pin" );
+                default: Expecting( "group or pin" );
                 }
             }
 
@@ -820,9 +808,7 @@ void KICAD_NETLIST_PARSER::parseComponent()
                         }
                         break;
 
-                    default:
-                        skipCurrent();
-                        break;
+                    default: skipCurrent(); break;
                     }
                 }
 
@@ -842,8 +828,8 @@ void KICAD_NETLIST_PARSER::parseComponent()
 
     if( !footprint.IsEmpty() && fpid.Parse( footprint, true ) >= 0 )
     {
-        THROW_IO_ERRORF( _( "Invalid footprint ID in\nfile: '%s'\nline: %d\noffset: %d" ),
-                         CurSource(), CurLineNumber(), CurOffset() );
+        THROW_IO_ERRORF( _( "Invalid footprint ID in\nfile: '%s'\nline: %d\noffset: %d" ), CurSource(), CurLineNumber(),
+                         CurOffset() );
     }
 
     COMPONENT* component = new COMPONENT( fpid, ref, value, path, uuids );
@@ -876,13 +862,13 @@ void KICAD_NETLIST_PARSER::parseGroup()
      * a shared sheet resolves to one group per sheet instance. Bare uuids are also accepted.
      */
 
-    wxString   name;
+    wxString               name;
     wxString               uuid;
     wxString               libId; // Design block library link
     std::vector<KIID_PATH> members;
 
     // The token net was read, so the next data is (code <number>)
-    while( (token = NextTok() ) != T_EOF )
+    while( ( token = NextTok() ) != T_EOF )
     {
         if( token == T_RIGHT )
             break;
@@ -944,13 +930,10 @@ void KICAD_NETLIST_PARSER::parseGroup()
                 {
                     Expecting( "member" );
                 }
-
             }
             break;
 
-        default:
-            skipCurrent();
-            break;
+        default: skipCurrent(); break;
         }
     }
 
@@ -958,8 +941,8 @@ void KICAD_NETLIST_PARSER::parseGroup()
 
     if( !libId.IsEmpty() && groupLibId.Parse( libId, true ) >= 0 )
     {
-        THROW_IO_ERRORF( _( "Invalid lib_id ID in\nfile: '%s'\nline: %d\noffset: %d" ),
-                         CurSource(), CurLineNumber(), CurOffset() );
+        THROW_IO_ERRORF( _( "Invalid lib_id ID in\nfile: '%s'\nline: %d\noffset: %d" ), CurSource(), CurLineNumber(),
+                         CurOffset() );
     }
 
     NETLIST_GROUP* group = new NETLIST_GROUP( name, uuid, groupLibId, std::move( members ) );
@@ -994,9 +977,7 @@ void KICAD_NETLIST_PARSER::parseVariant()
             NeedRIGHT();
             break;
 
-        default:
-            skipCurrent();
-            break;
+        default: skipCurrent(); break;
         }
     }
 
@@ -1115,9 +1096,7 @@ void KICAD_NETLIST_PARSER::parseNetChain()
             }
             break;
 
-        default:
-            skipCurrent();
-            break;
+        default: skipCurrent(); break;
         }
     }
 
@@ -1140,7 +1119,7 @@ void KICAD_NETLIST_PARSER::parseNetChain()
 
 void KICAD_NETLIST_PARSER::parseLibPartList()
 {
-   /* Parses a section like
+    /* Parses a section like
     *   (libpart (lib device) (part C)
     *  (aliases
     *    (alias Cxx)
@@ -1160,16 +1139,16 @@ void KICAD_NETLIST_PARSER::parseLibPartList()
     * Currently footprints section/fp are read and data stored
     * other fields (unused) are skipped
     */
-    COMPONENT*        component = NULL;
-    wxString          libName;
-    wxString          libPartName;
-    wxArrayString     footprintFilters;
-    wxArrayString     aliases;
-    int               pinCount = 0;
+    COMPONENT*    component = NULL;
+    wxString      libName;
+    wxString      libPartName;
+    wxArrayString footprintFilters;
+    wxArrayString aliases;
+    int           pinCount = 0;
 
     // The last token read was libpart, so read the next token
     wxLogTrace( "CVPCB_PINCOUNT", wxT( "parseLibPartList: begin libpart" ) );
-    while( (token = NextTok() ) != T_RIGHT )
+    while( ( token = NextTok() ) != T_RIGHT )
     {
         if( token == T_LEFT )
             token = NextTok();
@@ -1190,7 +1169,7 @@ void KICAD_NETLIST_PARSER::parseLibPartList()
 
         case T_footprints:
             // Read all fp elements (footprint filter item)
-            while( (token = NextTok() ) != T_RIGHT )
+            while( ( token = NextTok() ) != T_RIGHT )
             {
                 if( token == T_LEFT )
                     token = NextTok();
@@ -1205,7 +1184,7 @@ void KICAD_NETLIST_PARSER::parseLibPartList()
                     continue;
 
                 if( !IsSymbol( token ) && !IsNumber( token ) )
-                   Expecting( "footprint ID" );
+                    Expecting( "footprint ID" );
 
                 footprintFilters.Add( From_UTF8( CurText() ) );
                 NeedRIGHT();
@@ -1213,7 +1192,7 @@ void KICAD_NETLIST_PARSER::parseLibPartList()
             break;
 
         case T_aliases:
-            while( (token = NextTok() ) != T_RIGHT )
+            while( ( token = NextTok() ) != T_RIGHT )
             {
                 if( token == T_LEFT )
                     token = NextTok();
@@ -1228,9 +1207,8 @@ void KICAD_NETLIST_PARSER::parseLibPartList()
             break;
 
         case T_pins:
-            wxLogTrace( "CVPCB_PINCOUNT", wxT( "parseLibPartList: entering pins for '%s:%s'" ),
-                        libName, libPartName );
-            while( (token = NextTok() ) != T_RIGHT )
+            wxLogTrace( "CVPCB_PINCOUNT", wxT( "parseLibPartList: entering pins for '%s:%s'" ), libName, libPartName );
+            while( ( token = NextTok() ) != T_RIGHT )
             {
                 if( token == T_LEFT )
                     token = NextTok();
@@ -1239,13 +1217,13 @@ void KICAD_NETLIST_PARSER::parseLibPartList()
                     Expecting( T_pin );
 
                 pinCount++;
-                wxLogTrace( "CVPCB_PINCOUNT", wxT( "parseLibPartList: pin #%d for '%s:%s'" ),
-                            pinCount, libName, libPartName );
+                wxLogTrace( "CVPCB_PINCOUNT", wxT( "parseLibPartList: pin #%d for '%s:%s'" ), pinCount, libName,
+                            libPartName );
 
                 skipCurrent();
             }
-            wxLogTrace( "CVPCB_PINCOUNT", wxT( "Parsed libpart '%s:%s' pins => pinCount=%d" ),
-                        libName, libPartName, pinCount );
+            wxLogTrace( "CVPCB_PINCOUNT", wxT( "Parsed libpart '%s:%s' pins => pinCount=%d" ), libName, libPartName,
+                        pinCount );
             break;
 
         default:
@@ -1256,9 +1234,9 @@ void KICAD_NETLIST_PARSER::parseLibPartList()
     }
 
     // Find all of the components that reference this component library part definition.
-    wxLogTrace( "CVPCB_PINCOUNT", wxT( "parseLibPartList: assigning pinCount=%d for libpart '%s:%s'" ),
-                pinCount, libName, libPartName );
-    for( unsigned i = 0;  i < m_netlist->GetCount();  i++ )
+    wxLogTrace( "CVPCB_PINCOUNT", wxT( "parseLibPartList: assigning pinCount=%d for libpart '%s:%s'" ), pinCount,
+                libName, libPartName );
+    for( unsigned i = 0; i < m_netlist->GetCount(); i++ )
     {
         component = m_netlist->GetComponent( i );
 
@@ -1266,8 +1244,8 @@ void KICAD_NETLIST_PARSER::parseLibPartList()
         {
             component->SetFootprintFilters( footprintFilters );
             component->SetPinCount( pinCount );
-            wxLogTrace( "CVPCB_PINCOUNT", wxT( "Assign pinCount=%d to component ref='%s' part='%s:%s'" ),
-                        pinCount, component->GetReference(), libName, libPartName );
+            wxLogTrace( "CVPCB_PINCOUNT", wxT( "Assign pinCount=%d to component ref='%s' part='%s:%s'" ), pinCount,
+                        component->GetReference(), libName, libPartName );
         }
 
         for( unsigned jj = 0; jj < aliases.GetCount(); jj++ )
@@ -1276,11 +1254,9 @@ void KICAD_NETLIST_PARSER::parseLibPartList()
             {
                 component->SetFootprintFilters( footprintFilters );
                 component->SetPinCount( pinCount );
-                wxLogTrace( "CVPCB_PINCOUNT",
-                            wxT( "Assign pinCount=%d to component ref='%s' via alias='%s:%s'" ),
+                wxLogTrace( "CVPCB_PINCOUNT", wxT( "Assign pinCount=%d to component ref='%s' via alias='%s:%s'" ),
                             pinCount, component->GetReference(), libName, aliases[jj] );
             }
         }
-
     }
 }

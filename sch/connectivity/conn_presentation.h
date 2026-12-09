@@ -30,7 +30,6 @@ class MSG_PANEL_ITEM;
 namespace SCH_CONNECTIVITY
 {
 /** Append connection details; return its name for a signal, or no value for a bus/missing row. */
-std::optional<wxString> AppendConnectionInfo( const SCH_ITEM& aItem,
-                                             std::vector<MSG_PANEL_ITEM>& aList,
-                                             const SCH_SHEET_PATH* aPath = nullptr );
-}
+std::optional<wxString> AppendConnectionInfo( const SCH_ITEM& aItem, std::vector<MSG_PANEL_ITEM>& aList,
+                                              const SCH_SHEET_PATH* aPath = nullptr );
+} // namespace SCH_CONNECTIVITY

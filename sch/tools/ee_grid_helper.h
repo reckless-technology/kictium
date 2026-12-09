@@ -38,7 +38,6 @@ class EE_GRID_HELPER : public GRID_HELPER
     friend class EEGridHelperTestFixture;
 
 public:
-
     EE_GRID_HELPER();
     EE_GRID_HELPER( TOOL_MANAGER* aToolMgr );
     ~EE_GRID_HELPER() override;
@@ -57,15 +56,13 @@ public:
 
     GRID_HELPER_GRIDS GetItemGrid( const EDA_ITEM* aItem ) const override;
 
-    VECTOR2I BestDragOrigin( const VECTOR2I& aMousePos, GRID_HELPER_GRIDS aGrid,
-                             const SCH_SELECTION& aItems );
+    VECTOR2I BestDragOrigin( const VECTOR2I& aMousePos, GRID_HELPER_GRIDS aGrid, const SCH_SELECTION& aItems );
 
     SNAP_RESULT ResolveSnap( const VECTOR2I& aOrigin, GRID_HELPER_GRIDS aGrid, SCH_ITEM* aSkip );
     SNAP_RESULT ResolveSnap( const VECTOR2I& aOrigin, GRID_HELPER_GRIDS aGrid, const SCH_SELECTION& aSkip = {},
                              std::optional<VECTOR2I> aMovingReferencePoint = std::nullopt );
 
-    void AddConstructionItems( std::vector<SCH_ITEM*> aItems, bool aExtensionOnly,
-                               bool aIsPersistent );
+    void AddConstructionItems( std::vector<SCH_ITEM*> aItems, bool aExtensionOnly, bool aIsPersistent );
 
 private:
     /**
@@ -95,8 +92,7 @@ private:
      * @param aFrom Is this for an anchor that is designating a source point (aFrom=true) or not
      * @param aIncludeText if true will compute anchors for text items
      */
-    void computeAnchors( SCH_ITEM* aItem, const VECTOR2I& aRefPos, bool aFrom = false,
-                         bool aIncludeText = false );
+    void computeAnchors( SCH_ITEM* aItem, const VECTOR2I& aRefPos, bool aFrom = false, bool aIncludeText = false );
 };
 
 #endif

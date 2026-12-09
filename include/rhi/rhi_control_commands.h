@@ -41,30 +41,30 @@ using RHI_WINDOW_ID = uint32_t;
 
 struct RHI_CMD_FRAME_REQUEST
 {
-    RHI_WINDOW_ID windowId   = 0;
+    RHI_WINDOW_ID windowId = 0;
     uint64_t      generation = 0;
-    float         refreshHz  = 0.0f;    /**< display refresh rate, 0 when unknown */
+    float         refreshHz = 0.0f; /**< display refresh rate, 0 when unknown */
 };
 
 
 struct RHI_CMD_SWAPCHAIN_CREATE
 {
-    RHI_WINDOW_ID            windowId   = 0;
+    RHI_WINDOW_ID            windowId = 0;
     RHI_NATIVE_WINDOW_HANDLE nativeHandle;
-    uint32_t                 width      = 0;
-    uint32_t                 height     = 0;
-    float                    dpiScale   = 1.0f;
+    uint32_t                 width = 0;
+    uint32_t                 height = 0;
+    float                    dpiScale = 1.0f;
 
     /** Owned by the panel. */
-    KIGFX::FRAME_MAILBOX*    frame2DMailbox = nullptr;
+    KIGFX::FRAME_MAILBOX* frame2DMailbox = nullptr;
 };
 
 
 struct RHI_CMD_SWAPCHAIN_RESIZE
 {
     RHI_WINDOW_ID windowId = 0;
-    uint32_t      width    = 0;
-    uint32_t      height   = 0;
+    uint32_t      width = 0;
+    uint32_t      height = 0;
     float         dpiScale = 1.0f;
 };
 
@@ -87,14 +87,8 @@ struct RHI_CMD_FENCE
 /**
  * One entry in the render thread control queue.
  */
-using RHI_CONTROL_COMMAND = std::variant<
-    RHI_CMD_FRAME_REQUEST,
-    RHI_CMD_SWAPCHAIN_CREATE,
-    RHI_CMD_SWAPCHAIN_RESIZE,
-    RHI_CMD_SWAPCHAIN_DESTROY,
-    RHI_CMD_FENCE
->;
-
+using RHI_CONTROL_COMMAND = std::variant<RHI_CMD_FRAME_REQUEST, RHI_CMD_SWAPCHAIN_CREATE, RHI_CMD_SWAPCHAIN_RESIZE,
+                                         RHI_CMD_SWAPCHAIN_DESTROY, RHI_CMD_FENCE>;
 
 
 #endif // RHI_CONTROL_COMMANDS_H

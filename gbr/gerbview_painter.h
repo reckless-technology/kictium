@@ -76,7 +76,7 @@ public:
     {
         m_layerColors[aLayer] = aColor;
 
-        update();       // recompute other shades of the color
+        update(); // recompute other shades of the color
     }
 
     const COLOR4D& GetBackgroundColor() const override
@@ -85,14 +85,11 @@ public:
         return it == m_layerColors.end() ? COLOR4D::BLACK : it->second;
     }
 
-    void SetBackgroundColor( const COLOR4D& aColor ) override
-    {
-        m_layerColors[ LAYER_GERBVIEW_BACKGROUND ] = aColor;
-    }
+    void SetBackgroundColor( const COLOR4D& aColor ) override { m_layerColors[LAYER_GERBVIEW_BACKGROUND] = aColor; }
 
-    const COLOR4D& GetGridColor() override { return m_layerColors[ LAYER_GERBVIEW_GRID ]; }
+    const COLOR4D& GetGridColor() override { return m_layerColors[LAYER_GERBVIEW_GRID]; }
 
-    const COLOR4D& GetCursorColor() override { return m_layerColors[ LAYER_CURSOR ]; }
+    const COLOR4D& GetCursorColor() override { return m_layerColors[LAYER_CURSOR]; }
 
     bool GetShowPageLimits() const override;
 
@@ -137,10 +134,7 @@ public:
     GERBVIEW_PAINTER( GAL* aGal );
 
     /// @copydoc PAINTER::GetSettings()
-    virtual GERBVIEW_RENDER_SETTINGS* GetSettings() override
-    {
-        return &m_gerbviewSettings;
-    }
+    virtual GERBVIEW_RENDER_SETTINGS* GetSettings() override { return &m_gerbviewSettings; }
 
     /// @copydoc PAINTER::Draw()
     virtual bool Draw( const VIEW_ITEM* aItem, int aLayer ) override;
@@ -159,8 +153,7 @@ protected:
      * @param aFilled If true, draw the polygon as filled, otherwise only outline.
      * @param aShift If true, draw the polygon relative to the parent item position.
      */
-    void drawPolygon( GERBER_DRAW_ITEM* aParent, const SHAPE_POLY_SET& aPolygon,
-                      bool aFilled, bool aShift = false );
+    void drawPolygon( GERBER_DRAW_ITEM* aParent, const SHAPE_POLY_SET& aPolygon, bool aFilled, bool aShift = false );
 
     /// Helper to draw a flashed shape (aka spot)
     void drawFlashedShape( GERBER_DRAW_ITEM* aItem, bool aFilled );

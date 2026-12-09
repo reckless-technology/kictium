@@ -66,7 +66,7 @@ static int countEntities( const std::filesystem::path& aFile, const std::string&
     buf << in.rdbuf();
     const std::string contents = buf.str();
 
-    int count = 0;
+    int    count = 0;
     size_t pos = 0;
 
     while( ( pos = contents.find( aToken, pos ) ) != std::string::npos )
@@ -95,11 +95,9 @@ BOOST_AUTO_TEST_SUITE( StepModelColorTransfer )
 BOOST_AUTO_TEST_CASE( TO252_2_ColorsPreserved )
 {
     const std::filesystem::path sourceModel =
-            std::filesystem::path( KI_TEST::GetPcbnewTestDataDir() )
-            / "step_model_colors" / "TO-252-2.step";
+            std::filesystem::path( KI_TEST::GetPcbnewTestDataDir() ) / "step_model_colors" / "TO-252-2.step";
 
-    BOOST_REQUIRE_MESSAGE( std::filesystem::exists( sourceModel ),
-                           "Missing test model " << sourceModel.string() );
+    BOOST_REQUIRE_MESSAGE( std::filesystem::exists( sourceModel ), "Missing test model " << sourceModel.string() );
 
     const std::filesystem::path outputFile =
             std::filesystem::temp_directory_path() / "kicad_step_model_color_test.step";
@@ -126,36 +124,29 @@ BOOST_AUTO_TEST_CASE( TO252_2_ColorsPreserved )
 
     const wxString modelPath = KI_TEST::ToWxPath( sourceModel );
 
-    const bool added = model.AddComponent( wxT( "TO-252-2" ), modelPath, {}, wxT( "U1" ), false,
-                                           VECTOR2D( 5.0, 5.0 ), 0.0, VECTOR3D( 0.0, 0.0, 0.0 ),
-                                           VECTOR3D( 0.0, 0.0, 0.0 ), VECTOR3D( 1.0, 1.0, 1.0 ),
-                                           false );
+    const bool added = model.AddComponent( wxT( "TO-252-2" ), modelPath, {}, wxT( "U1" ), false, VECTOR2D( 5.0, 5.0 ),
+                                           0.0, VECTOR3D( 0.0, 0.0, 0.0 ), VECTOR3D( 0.0, 0.0, 0.0 ),
+                                           VECTOR3D( 1.0, 1.0, 1.0 ), false );
 
     BOOST_REQUIRE_MESSAGE( added, "AddComponent failed for TO-252-2.step" );
 
     const wxString outputPath = KI_TEST::ToWxPath( outputFile );
 
-    BOOST_REQUIRE_MESSAGE( model.WriteSTEP( outputPath, false, false ),
-                           "WriteSTEP returned failure" );
+    BOOST_REQUIRE_MESSAGE( model.WriteSTEP( outputPath, false, false ), "WriteSTEP returned failure" );
 
     BOOST_REQUIRE( std::filesystem::exists( outputFile ) );
 
     const int styled = countEntities( outputFile, "STYLED_ITEM" );
     const int colors = countEntities( outputFile, "COLOUR_RGB" );
 
-    BOOST_TEST_MESSAGE( "Exported STEP: " << styled << " STYLED_ITEM, " << colors
-                                           << " COLOUR_RGB entities" );
+    BOOST_TEST_MESSAGE( "Exported STEP: " << styled << " STYLED_ITEM, " << colors << " COLOUR_RGB entities" );
 
     // The component model carries two distinct colors; the board body adds more.  A healthy
     // export must retain at least the component's colors (> 2 COLOUR_RGB); without the fix
     // the component contribution is zero so COLOUR_RGB drops to whatever the board body emits.
-    BOOST_CHECK_MESSAGE(
-            styled > 0,
-            "Exported STEP has no STYLED_ITEM entities; component colors were dropped" );
-    BOOST_CHECK_MESSAGE(
-            colors > 2,
-            "Expected > 2 COLOUR_RGB entities (component + board); got " << colors
-            << ".  Component model colors were not transferred." );
+    BOOST_CHECK_MESSAGE( styled > 0, "Exported STEP has no STYLED_ITEM entities; component colors were dropped" );
+    BOOST_CHECK_MESSAGE( colors > 2, "Expected > 2 COLOUR_RGB entities (component + board); got "
+                                             << colors << ".  Component model colors were not transferred." );
 
     // Keep the file around for inspection when the test fails.
     if( styled > 0 && colors > 2 && std::filesystem::exists( outputFile ) )

@@ -30,8 +30,8 @@ BOOST_AUTO_TEST_SUITE( TextAttributes )
 BOOST_AUTO_TEST_CASE( Compare )
 {
     std::hash<TEXT_ATTRIBUTES> hasher;
-    TEXT_ATTRIBUTES a;
-    TEXT_ATTRIBUTES b;
+    TEXT_ATTRIBUTES            a;
+    TEXT_ATTRIBUTES            b;
 
     BOOST_CHECK_EQUAL( a, b );
     BOOST_CHECK_EQUAL( hasher( a ), hasher( b ) );

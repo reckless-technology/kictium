@@ -89,9 +89,11 @@ struct BVHPrimitiveInfo
     }
 
     BVHPrimitiveInfo( int aPrimitiveNumber, const BBOX_3D& aBounds ) :
-        primitiveNumber( aPrimitiveNumber ),
-        bounds( aBounds ),
-        centroid( .5f * aBounds.Min() + .5f * aBounds.Max() ) {}
+            primitiveNumber( aPrimitiveNumber ),
+            bounds( aBounds ),
+            centroid( .5f * aBounds.Min() + .5f * aBounds.Max() )
+    {
+    }
 
     int     primitiveNumber;
     BBOX_3D bounds;
@@ -102,7 +104,7 @@ struct BVHPrimitiveInfo
 struct BVHBuildNode
 {
     // BVHBuildNode Public Methods
-    void InitLeaf( int first, int n, const BBOX_3D& b)
+    void InitLeaf( int first, int n, const BBOX_3D& b )
     {
         firstPrimOffset = first;
         nPrimitives = n;
@@ -120,30 +122,30 @@ struct BVHBuildNode
         nPrimitives = 0;
     }
 
-    BBOX_3D bounds;
+    BBOX_3D       bounds;
     BVHBuildNode* children[2];
-    int splitAxis, firstPrimOffset, nPrimitives;
+    int           splitAxis, firstPrimOffset, nPrimitives;
 };
 
 
 struct MortonPrimitive
 {
-    int primitiveIndex;
+    int      primitiveIndex;
     uint32_t mortonCode;
 };
 
 
 struct LBVHTreelet
 {
-    int startIndex, numPrimitives;
-    BVHBuildNode *buildNodes;
+    int           startIndex, numPrimitives;
+    BVHBuildNode* buildNodes;
 };
 
 
 // BVHAccel Utility Functions
 inline uint32_t LeftShift3( uint32_t x )
 {
-    wxASSERT( x <= (1 << 10) );
+    wxASSERT( x <= ( 1 << 10 ) );
 
     if( x == ( 1 << 10 ) )
         --x;
@@ -193,13 +195,13 @@ static void RadixSort( std::vector<MortonPrimitive>* v )
 
         // Count number of zero bits in array for current radix sort bit
         const int nBuckets = 1 << bitsPerPass;
-        int bucketCount[nBuckets] = {0};
+        int       bucketCount[nBuckets] = { 0 };
         const int bitMask = ( 1 << bitsPerPass ) - 1;
 
         for( uint32_t i = 0; i < in.size(); ++i )
         {
-            const MortonPrimitive &mp = in[i];
-            int bucket = ( mp.mortonCode >> lowBit ) & bitMask;
+            const MortonPrimitive& mp = in[i];
+            int                    bucket = ( mp.mortonCode >> lowBit ) & bitMask;
 
             wxASSERT( ( bucket >= 0 ) && ( bucket < nBuckets ) );
 
@@ -217,7 +219,7 @@ static void RadixSort( std::vector<MortonPrimitive>* v )
         for( uint32_t i = 0; i < in.size(); ++i )
         {
             const MortonPrimitive& mp = in[i];
-            int bucket = (mp.mortonCode >> lowBit) & bitMask;
+            int                    bucket = ( mp.mortonCode >> lowBit ) & bitMask;
             out[startIndex[bucket]++] = mp;
         }
     }
@@ -228,10 +230,9 @@ static void RadixSort( std::vector<MortonPrimitive>* v )
 }
 
 
-BVH_PBRT::BVH_PBRT( const CONTAINER_3D_BASE& aObjectContainer, int aMaxPrimsInNode,
-                    SPLITMETHOD aSplitMethod ) :
-    m_maxPrimsInNode( std::min( 255, aMaxPrimsInNode ) ),
-    m_splitMethod( aSplitMethod )
+BVH_PBRT::BVH_PBRT( const CONTAINER_3D_BASE& aObjectContainer, int aMaxPrimsInNode, SPLITMETHOD aSplitMethod ) :
+        m_maxPrimsInNode( std::min( 255, aMaxPrimsInNode ) ),
+        m_splitMethod( aSplitMethod )
 {
     if( aObjectContainer.GetList().empty() )
     {
@@ -268,7 +269,7 @@ BVH_PBRT::BVH_PBRT( const CONTAINER_3D_BASE& aObjectContainer, int aMaxPrimsInNo
     orderedPrims.clear();
     orderedPrims.reserve( m_primitives.size() );
 
-    BVHBuildNode *root;
+    BVHBuildNode* root;
 
     if( m_splitMethod == SPLITMETHOD::HLBVH )
         root = HLBVHBuild( primitiveInfo, &totalNodes, orderedPrims );
@@ -295,7 +296,7 @@ BVH_PBRT::BVH_PBRT( const CONTAINER_3D_BASE& aObjectContainer, int aMaxPrimsInNo
 
     flattenBVHTree( root, &offset );
 
-    wxASSERT( offset == (unsigned int)totalNodes );
+    wxASSERT( offset == (unsigned int) totalNodes );
 }
 
 
@@ -303,8 +304,7 @@ BVH_PBRT::~BVH_PBRT()
 {
     if( !m_nodesToFree.empty() )
     {
-        for( std::list<void *>::iterator ii = m_nodesToFree.begin(); ii != m_nodesToFree.end();
-             ++ii )
+        for( std::list<void*>::iterator ii = m_nodesToFree.begin(); ii != m_nodesToFree.end(); ++ii )
         {
             free( *ii );
             *ii = nullptr;
@@ -330,22 +330,23 @@ struct ComparePoints
 
 struct CompareToMid
 {
-    explicit CompareToMid( int d, float m ) { dim = d; mid = m; }
+    explicit CompareToMid( int d, float m )
+    {
+        dim = d;
+        mid = m;
+    }
 
-    int dim;
+    int   dim;
     float mid;
 
-    bool operator()( const BVHPrimitiveInfo& a ) const
-    {
-        return a.centroid[dim] < mid;
-    }
+    bool operator()( const BVHPrimitiveInfo& a ) const { return a.centroid[dim] < mid; }
 };
 
 
 struct CompareToBucket
 {
-    CompareToBucket( int split, int num, int d, const BBOX_3D& b )
-        : centroidBounds( b )
+    CompareToBucket( int split, int num, int d, const BBOX_3D& b ) :
+            centroidBounds( b )
     {
         splitBucket = split;
         nBuckets = num;
@@ -366,8 +367,7 @@ bool CompareToBucket::operator()( const BVHPrimitiveInfo& p ) const
 
     int b = nBuckets *
             // Computes the offset (0.0 - 1.0) for one axis
-            ( ( centroid - centroidBounds.Min()[dim] ) /
-              ( centroidBounds.Max()[dim] - centroidBounds.Min()[dim] ) );
+            ( ( centroid - centroidBounds.Min()[dim] ) / ( centroidBounds.Max()[dim] - centroidBounds.Min()[dim] ) );
 
     if( b == nBuckets )
         b = nBuckets - 1;
@@ -380,16 +380,17 @@ bool CompareToBucket::operator()( const BVHPrimitiveInfo& p ) const
 
 struct HLBVH_SAH_Evaluator
 {
-    HLBVH_SAH_Evaluator( int split, int num, int d, const BBOX_3D& b )
-        : centroidBounds(b)
+    HLBVH_SAH_Evaluator( int split, int num, int d, const BBOX_3D& b ) :
+            centroidBounds( b )
     {
         minCostSplitBucket = split;
-        nBuckets = num; dim = d;
+        nBuckets = num;
+        dim = d;
     }
 
     bool operator()( const BVHBuildNode* node ) const;
 
-    int minCostSplitBucket, nBuckets, dim;
+    int            minCostSplitBucket, nBuckets, dim;
     const BBOX_3D& centroidBounds;
 };
 
@@ -400,8 +401,7 @@ bool HLBVH_SAH_Evaluator::operator()( const BVHBuildNode* node ) const
 
     int b = nBuckets *
             // Computes the offset (0.0 - 1.0) for one axis
-            ( ( centroid - centroidBounds.Min()[dim] ) /
-              ( centroidBounds.Max()[dim] - centroidBounds.Min()[dim] ) );
+            ( ( centroid - centroidBounds.Min()[dim] ) / ( centroidBounds.Max()[dim] - centroidBounds.Min()[dim] ) );
 
     if( b == nBuckets )
         b = nBuckets - 1;
@@ -414,27 +414,26 @@ bool HLBVH_SAH_Evaluator::operator()( const BVHBuildNode* node ) const
 
 struct BucketInfo
 {
-    int count;
+    int     count;
     BBOX_3D bounds;
 };
 
 
-BVHBuildNode *BVH_PBRT::recursiveBuild ( std::vector<BVHPrimitiveInfo>& primitiveInfo,
-                                         int start, int end, int* totalNodes,
-                                         std::vector<const OBJECT_3D*>& orderedPrims )
+BVHBuildNode* BVH_PBRT::recursiveBuild( std::vector<BVHPrimitiveInfo>& primitiveInfo, int start, int end,
+                                        int* totalNodes, std::vector<const OBJECT_3D*>& orderedPrims )
 {
     wxCHECK( totalNodes != nullptr, nullptr );
     wxASSERT( start >= 0 );
-    wxASSERT( end   >= 0 );
+    wxASSERT( end >= 0 );
     wxASSERT( start != end );
     wxASSERT( start < end );
-    wxASSERT( start <= (int)primitiveInfo.size() );
-    wxASSERT( end   <= (int)primitiveInfo.size() );
+    wxASSERT( start <= (int) primitiveInfo.size() );
+    wxASSERT( end <= (int) primitiveInfo.size() );
 
-    (*totalNodes)++;
+    ( *totalNodes )++;
 
     // !TODO: implement a memory arena
-    BVHBuildNode *node = static_cast<BVHBuildNode *>( malloc( sizeof( BVHBuildNode ) ) );
+    BVHBuildNode* node = static_cast<BVHBuildNode*>( malloc( sizeof( BVHBuildNode ) ) );
     m_nodesToFree.push_back( node );
 
     node->bounds.Reset();
@@ -461,8 +460,8 @@ BVHBuildNode *BVH_PBRT::recursiveBuild ( std::vector<BVHPrimitiveInfo>& primitiv
         for( int i = start; i < end; ++i )
         {
             int primitiveNr = primitiveInfo[i].primitiveNumber;
-            wxASSERT( primitiveNr < (int)m_primitives.size() );
-            orderedPrims.push_back( m_primitives[ primitiveNr ] );
+            wxASSERT( primitiveNr < (int) m_primitives.size() );
+            orderedPrims.push_back( m_primitives[primitiveNr] );
         }
 
         node->InitLeaf( firstPrimOffset, nPrimitives, bounds );
@@ -479,10 +478,9 @@ BVHBuildNode *BVH_PBRT::recursiveBuild ( std::vector<BVHPrimitiveInfo>& primitiv
         const int dim = centroidBounds.MaxDimension();
 
         // Partition primitives into two sets and build children
-        int mid = (start + end) / 2;
+        int mid = ( start + end ) / 2;
 
-        if( fabs( centroidBounds.Max()[dim] -
-                  centroidBounds.Min()[dim] ) < (FLT_EPSILON + FLT_EPSILON) )
+        if( fabs( centroidBounds.Max()[dim] - centroidBounds.Min()[dim] ) < ( FLT_EPSILON + FLT_EPSILON ) )
         {
             // Create leaf _BVHBuildNode_
             const int firstPrimOffset = orderedPrims.size();
@@ -493,7 +491,7 @@ BVHBuildNode *BVH_PBRT::recursiveBuild ( std::vector<BVHPrimitiveInfo>& primitiv
 
                 wxASSERT( ( primitiveNr >= 0 ) && ( primitiveNr < (int) m_primitives.size() ) );
 
-                const OBJECT_3D* obj = static_cast<const OBJECT_3D*>( m_primitives[ primitiveNr ] );
+                const OBJECT_3D* obj = static_cast<const OBJECT_3D*>( m_primitives[primitiveNr] );
 
                 wxCHECK2( obj != nullptr, continue );
 
@@ -512,9 +510,8 @@ BVHBuildNode *BVH_PBRT::recursiveBuild ( std::vector<BVHPrimitiveInfo>& primitiv
                 // Partition primitives through node's midpoint
                 float pmid = centroidBounds.GetCenter( dim );
 
-                BVHPrimitiveInfo *midPtr = std::partition( &primitiveInfo[start],
-                                                           &primitiveInfo[end - 1] + 1,
-                                                           CompareToMid( dim, pmid ) );
+                BVHPrimitiveInfo* midPtr =
+                        std::partition( &primitiveInfo[start], &primitiveInfo[end - 1] + 1, CompareToMid( dim, pmid ) );
                 mid = midPtr - &primitiveInfo[0];
 
                 wxASSERT( ( mid >= start ) && ( mid <= end ) );
@@ -523,17 +520,17 @@ BVHBuildNode *BVH_PBRT::recursiveBuild ( std::vector<BVHPrimitiveInfo>& primitiv
                     break;
             }
 
-            // Intentionally fall through to SPLITMETHOD::EQUAL_COUNTS since prims
-            // with large overlapping bounding boxes may fail to partition
-            KI_FALLTHROUGH;
+                // Intentionally fall through to SPLITMETHOD::EQUAL_COUNTS since prims
+                // with large overlapping bounding boxes may fail to partition
+                KI_FALLTHROUGH;
 
             case SPLITMETHOD::EQUALCOUNTS:
             {
                 // Partition primitives into equally-sized subsets
                 mid = ( start + end ) / 2;
 
-                std::nth_element( &primitiveInfo[start], &primitiveInfo[mid],
-                                  &primitiveInfo[end - 1] + 1, ComparePoints( dim ) );
+                std::nth_element( &primitiveInfo[start], &primitiveInfo[mid], &primitiveInfo[end - 1] + 1,
+                                  ComparePoints( dim ) );
 
                 break;
             }
@@ -547,8 +544,8 @@ BVHBuildNode *BVH_PBRT::recursiveBuild ( std::vector<BVHPrimitiveInfo>& primitiv
                     // Partition primitives into equally-sized subsets
                     mid = ( start + end ) / 2;
 
-                    std::nth_element( &primitiveInfo[start], &primitiveInfo[mid],
-                                      &primitiveInfo[end - 1] + 1, ComparePoints( dim ) );
+                    std::nth_element( &primitiveInfo[start], &primitiveInfo[mid], &primitiveInfo[end - 1] + 1,
+                                      ComparePoints( dim ) );
                 }
                 else
                 {
@@ -566,8 +563,7 @@ BVHBuildNode *BVH_PBRT::recursiveBuild ( std::vector<BVHPrimitiveInfo>& primitiv
                     // Initialize _BucketInfo_ for SAH partition buckets
                     for( int i = start; i < end; ++i )
                     {
-                        int b = nBuckets *
-                                centroidBounds.Offset( primitiveInfo[i].centroid )[dim];
+                        int b = nBuckets * centroidBounds.Offset( primitiveInfo[i].centroid )[dim];
 
                         if( b == nBuckets )
                             b = nBuckets - 1;
@@ -609,13 +605,13 @@ BVHBuildNode *BVH_PBRT::recursiveBuild ( std::vector<BVHPrimitiveInfo>& primitiv
                             }
                         }
 
-                        cost[i] = 1.0f + ( count0 * b0.SurfaceArea() +
-                                           count1 * b1.SurfaceArea() ) / bounds.SurfaceArea();
+                        cost[i] =
+                                1.0f + ( count0 * b0.SurfaceArea() + count1 * b1.SurfaceArea() ) / bounds.SurfaceArea();
                     }
 
                     // Find bucket to split at that minimizes SAH metric
                     float minCost = cost[0];
-                    int minCostSplitBucket = 0;
+                    int   minCostSplitBucket = 0;
 
                     for( int i = 1; i < ( nBuckets - 1 ); ++i )
                     {
@@ -629,10 +625,9 @@ BVHBuildNode *BVH_PBRT::recursiveBuild ( std::vector<BVHPrimitiveInfo>& primitiv
                     // Either create leaf or split primitives at selected SAH bucket
                     if( ( nPrimitives > m_maxPrimsInNode ) || ( minCost < (float) nPrimitives ) )
                     {
-                        BVHPrimitiveInfo *pmid =
-                            std::partition( &primitiveInfo[start], &primitiveInfo[end - 1] + 1,
-                                            CompareToBucket( minCostSplitBucket, nBuckets,
-                                                             dim, centroidBounds ) );
+                        BVHPrimitiveInfo* pmid =
+                                std::partition( &primitiveInfo[start], &primitiveInfo[end - 1] + 1,
+                                                CompareToBucket( minCostSplitBucket, nBuckets, dim, centroidBounds ) );
                         mid = pmid - &primitiveInfo[0];
 
                         wxASSERT( ( mid >= start ) && ( mid <= end ) );
@@ -646,9 +641,9 @@ BVHBuildNode *BVH_PBRT::recursiveBuild ( std::vector<BVHPrimitiveInfo>& primitiv
                         {
                             const int primitiveNr = primitiveInfo[i].primitiveNumber;
 
-                            wxASSERT( primitiveNr < (int)m_primitives.size() );
+                            wxASSERT( primitiveNr < (int) m_primitives.size() );
 
-                            orderedPrims.push_back( m_primitives[ primitiveNr ] );
+                            orderedPrims.push_back( m_primitives[primitiveNr] );
                         }
 
                         node->InitLeaf( firstPrimOffset, nPrimitives, bounds );
@@ -660,10 +655,8 @@ BVHBuildNode *BVH_PBRT::recursiveBuild ( std::vector<BVHPrimitiveInfo>& primitiv
             }
             }
 
-            node->InitInterior( dim, recursiveBuild( primitiveInfo, start, mid, totalNodes,
-                                                     orderedPrims ),
-                                recursiveBuild( primitiveInfo, mid, end, totalNodes,
-                                                orderedPrims) );
+            node->InitInterior( dim, recursiveBuild( primitiveInfo, start, mid, totalNodes, orderedPrims ),
+                                recursiveBuild( primitiveInfo, mid, end, totalNodes, orderedPrims ) );
         }
     }
 
@@ -671,8 +664,8 @@ BVHBuildNode *BVH_PBRT::recursiveBuild ( std::vector<BVHPrimitiveInfo>& primitiv
 }
 
 
-BVHBuildNode *BVH_PBRT::HLBVHBuild( const std::vector<BVHPrimitiveInfo>& primitiveInfo,
-                                    int* totalNodes, std::vector<const OBJECT_3D*>& orderedPrims )
+BVHBuildNode* BVH_PBRT::HLBVHBuild( const std::vector<BVHPrimitiveInfo>& primitiveInfo, int* totalNodes,
+                                    std::vector<const OBJECT_3D*>& orderedPrims )
 {
     // Compute bounding box of all primitive centroids
     BBOX_3D bounds;
@@ -684,13 +677,13 @@ BVHBuildNode *BVH_PBRT::HLBVHBuild( const std::vector<BVHPrimitiveInfo>& primiti
     // Compute Morton indices of primitives
     std::vector<MortonPrimitive> mortonPrims( primitiveInfo.size() );
 
-    for( int i = 0; i < (int)primitiveInfo.size(); ++i )
+    for( int i = 0; i < (int) primitiveInfo.size(); ++i )
     {
         // Initialize _mortonPrims[i]_ for _i_th primitive
-        const int mortonBits  = 10;
+        const int mortonBits = 10;
         const int mortonScale = 1 << mortonBits;
 
-        wxASSERT( primitiveInfo[i].primitiveNumber < (int)primitiveInfo.size() );
+        wxASSERT( primitiveInfo[i].primitiveNumber < (int) primitiveInfo.size() );
 
         mortonPrims[i].primitiveIndex = primitiveInfo[i].primitiveNumber;
 
@@ -700,7 +693,7 @@ BVHBuildNode *BVH_PBRT::HLBVHBuild( const std::vector<BVHPrimitiveInfo>& primiti
         wxASSERT( ( centroidOffset.y >= 0.0f ) && ( centroidOffset.y <= 1.0f ) );
         wxASSERT( ( centroidOffset.z >= 0.0f ) && ( centroidOffset.z <= 1.0f ) );
 
-        mortonPrims[i].mortonCode = EncodeMorton3( centroidOffset * SFVEC3F( (float)mortonScale ) );
+        mortonPrims[i].mortonCode = EncodeMorton3( centroidOffset * SFVEC3F( (float) mortonScale ) );
     }
 
     // Radix sort primitive Morton indices
@@ -711,21 +704,19 @@ BVHBuildNode *BVH_PBRT::HLBVHBuild( const std::vector<BVHPrimitiveInfo>& primiti
     // Find intervals of primitives for each treelet
     std::vector<LBVHTreelet> treeletsToBuild;
 
-    for( int start = 0, end = 1; end <= (int)mortonPrims.size(); ++end )
+    for( int start = 0, end = 1; end <= (int) mortonPrims.size(); ++end )
     {
         const uint32_t mask = 0b00111111111111000000000000000000;
 
         if( ( end == (int) mortonPrims.size() )
-          || ( ( mortonPrims[start].mortonCode & mask )
-               != ( mortonPrims[end].mortonCode & mask ) ) )
+            || ( ( mortonPrims[start].mortonCode & mask ) != ( mortonPrims[end].mortonCode & mask ) ) )
         {
             // Add entry to _treeletsToBuild_ for this treelet
             const int numPrimitives = end - start;
             const int maxBVHNodes = 2 * numPrimitives;
 
             // !TODO: implement a memory arena
-            BVHBuildNode *nodes = static_cast<BVHBuildNode *>( malloc( maxBVHNodes *
-                                                                       sizeof( BVHBuildNode ) ) );
+            BVHBuildNode* nodes = static_cast<BVHBuildNode*>( malloc( maxBVHNodes * sizeof( BVHBuildNode ) ) );
 
             m_nodesToFree.push_back( nodes );
 
@@ -757,19 +748,18 @@ BVHBuildNode *BVH_PBRT::HLBVHBuild( const std::vector<BVHPrimitiveInfo>& primiti
 
     orderedPrims.resize( m_primitives.size() );
 
-    for( int index = 0; index < (int)treeletsToBuild.size(); ++index )
+    for( int index = 0; index < (int) treeletsToBuild.size(); ++index )
     {
         // Generate _index_th LBVH treelet
-        int nodesCreated = 0;
+        int       nodesCreated = 0;
         const int firstBit = 29 - 12;
 
-        LBVHTreelet &tr = treeletsToBuild[index];
+        LBVHTreelet& tr = treeletsToBuild[index];
 
-        wxASSERT( tr.startIndex < (int)mortonPrims.size() );
+        wxASSERT( tr.startIndex < (int) mortonPrims.size() );
 
-        tr.buildNodes = emitLBVH( tr.buildNodes, primitiveInfo, &mortonPrims[tr.startIndex],
-                                  tr.numPrimitives, &nodesCreated, orderedPrims,
-                                  &orderedPrimsOffset, firstBit );
+        tr.buildNodes = emitLBVH( tr.buildNodes, primitiveInfo, &mortonPrims[tr.startIndex], tr.numPrimitives,
+                                  &nodesCreated, orderedPrims, &orderedPrimsOffset, firstBit );
 
         atomicTotal += nodesCreated;
     }
@@ -777,10 +767,10 @@ BVHBuildNode *BVH_PBRT::HLBVHBuild( const std::vector<BVHPrimitiveInfo>& primiti
     *totalNodes = atomicTotal;
 
     // Initialize _finishedTreelets_ with treelet root node pointers
-    std::vector<BVHBuildNode *> finishedTreelets;
+    std::vector<BVHBuildNode*> finishedTreelets;
     finishedTreelets.reserve( treeletsToBuild.size() );
 
-    for( int index = 0; index < (int)treeletsToBuild.size(); ++index )
+    for( int index = 0; index < (int) treeletsToBuild.size(); ++index )
         finishedTreelets.push_back( treeletsToBuild[index].buildNodes );
 
     // Create and return SAH BVH from LBVH treelets
@@ -788,9 +778,9 @@ BVHBuildNode *BVH_PBRT::HLBVHBuild( const std::vector<BVHPrimitiveInfo>& primiti
 }
 
 
-BVHBuildNode *BVH_PBRT::emitLBVH( BVHBuildNode* &buildNodes, const std::vector<BVHPrimitiveInfo>& primitiveInfo,
+BVHBuildNode* BVH_PBRT::emitLBVH( BVHBuildNode*& buildNodes, const std::vector<BVHPrimitiveInfo>& primitiveInfo,
                                   MortonPrimitive* mortonPrims, int nPrimitives, int* totalNodes,
-                                  std::vector<const OBJECT_3D*>& orderedPrims, int *orderedPrimsOffset, int bit )
+                                  std::vector<const OBJECT_3D*>& orderedPrims, int* orderedPrimsOffset, int bit )
 {
     wxASSERT( nPrimitives > 0 );
     wxCHECK( totalNodes != nullptr, nullptr );
@@ -801,10 +791,10 @@ BVHBuildNode *BVH_PBRT::emitLBVH( BVHBuildNode* &buildNodes, const std::vector<B
     if( ( bit == -1 ) || ( nPrimitives < m_maxPrimsInNode ) )
     {
         // Create and return leaf node of LBVH treelet
-        (*totalNodes)++;
+        ( *totalNodes )++;
 
-        BVHBuildNode *node = buildNodes++;
-        BBOX_3D bounds;
+        BVHBuildNode* node = buildNodes++;
+        BBOX_3D       bounds;
         bounds.Reset();
 
         int firstPrimOffset = *orderedPrimsOffset;
@@ -816,7 +806,7 @@ BVHBuildNode *BVH_PBRT::emitLBVH( BVHBuildNode* &buildNodes, const std::vector<B
         {
             const int primitiveIndex = mortonPrims[i].primitiveIndex;
 
-            wxASSERT( primitiveIndex < (int)m_primitives.size() );
+            wxASSERT( primitiveIndex < (int) m_primitives.size() );
 
             orderedPrims[firstPrimOffset + i] = m_primitives[primitiveIndex];
             bounds.Union( primitiveInfo[primitiveIndex].bounds );
@@ -831,10 +821,9 @@ BVHBuildNode *BVH_PBRT::emitLBVH( BVHBuildNode* &buildNodes, const std::vector<B
         int mask = 1 << bit;
 
         // Advance to next subtree level if there's no LBVH split for this bit
-        if( ( mortonPrims[0].mortonCode & mask ) ==
-            ( mortonPrims[nPrimitives - 1].mortonCode & mask ) )
-            return emitLBVH( buildNodes, primitiveInfo, mortonPrims, nPrimitives, totalNodes,
-                             orderedPrims, orderedPrimsOffset, bit - 1 );
+        if( ( mortonPrims[0].mortonCode & mask ) == ( mortonPrims[nPrimitives - 1].mortonCode & mask ) )
+            return emitLBVH( buildNodes, primitiveInfo, mortonPrims, nPrimitives, totalNodes, orderedPrims,
+                             orderedPrimsOffset, bit - 1 );
 
         // Find LBVH split point for this dimension
         int searchStart = 0;
@@ -846,13 +835,11 @@ BVHBuildNode *BVH_PBRT::emitLBVH( BVHBuildNode* &buildNodes, const std::vector<B
 
             const int mid = ( searchStart + searchEnd ) / 2;
 
-            if( ( mortonPrims[searchStart].mortonCode & mask ) ==
-                ( mortonPrims[mid].mortonCode & mask ) )
+            if( ( mortonPrims[searchStart].mortonCode & mask ) == ( mortonPrims[mid].mortonCode & mask ) )
                 searchStart = mid;
             else
             {
-                wxASSERT( ( mortonPrims[mid].mortonCode & mask ) ==
-                          ( mortonPrims[searchEnd].mortonCode & mask ) );
+                wxASSERT( ( mortonPrims[mid].mortonCode & mask ) == ( mortonPrims[searchEnd].mortonCode & mask ) );
                 searchEnd = mid;
             }
         }
@@ -864,17 +851,16 @@ BVHBuildNode *BVH_PBRT::emitLBVH( BVHBuildNode* &buildNodes, const std::vector<B
                   != ( mortonPrims[splitOffset].mortonCode & mask ) );
 
         // Create and return interior LBVH node
-        (*totalNodes)++;
+        ( *totalNodes )++;
 
-        BVHBuildNode *node = buildNodes++;
-        BVHBuildNode *lbvh[2];
+        BVHBuildNode* node = buildNodes++;
+        BVHBuildNode* lbvh[2];
 
-       lbvh[0] = emitLBVH( buildNodes, primitiveInfo, mortonPrims, splitOffset,
-                           totalNodes, orderedPrims, orderedPrimsOffset, bit - 1 );
+        lbvh[0] = emitLBVH( buildNodes, primitiveInfo, mortonPrims, splitOffset, totalNodes, orderedPrims,
+                            orderedPrimsOffset, bit - 1 );
 
-       lbvh[1] = emitLBVH( buildNodes, primitiveInfo, &mortonPrims[splitOffset],
-                           nPrimitives - splitOffset, totalNodes, orderedPrims,
-                           orderedPrimsOffset, bit - 1 );
+        lbvh[1] = emitLBVH( buildNodes, primitiveInfo, &mortonPrims[splitOffset], nPrimitives - splitOffset, totalNodes,
+                            orderedPrims, orderedPrimsOffset, bit - 1 );
 
         const int axis = bit % 3;
 
@@ -885,19 +871,18 @@ BVHBuildNode *BVH_PBRT::emitLBVH( BVHBuildNode* &buildNodes, const std::vector<B
 }
 
 
-BVHBuildNode *BVH_PBRT::buildUpperSAH( std::vector<BVHBuildNode*>& treeletRoots, int start,
-                                       int end, int* totalNodes )
+BVHBuildNode* BVH_PBRT::buildUpperSAH( std::vector<BVHBuildNode*>& treeletRoots, int start, int end, int* totalNodes )
 {
     wxCHECK( totalNodes != nullptr, nullptr );
     wxASSERT( start < end );
-    wxASSERT( end <= (int)treeletRoots.size() );
+    wxASSERT( end <= (int) treeletRoots.size() );
 
     int nNodes = end - start;
 
     if( nNodes == 1 )
         return treeletRoots[start];
 
-    (*totalNodes)++;
+    ( *totalNodes )++;
 
     BVHBuildNode* node = static_cast<BVHBuildNode*>( malloc( sizeof( BVHBuildNode ) ) );
 
@@ -948,10 +933,10 @@ BVHBuildNode *BVH_PBRT::buildUpperSAH( std::vector<BVHBuildNode*>& treeletRoots,
     // Initialize _BucketInfo_ for HLBVH SAH partition buckets
     for( int i = start; i < end; ++i )
     {
-        const float centroid = ( treeletRoots[i]->bounds.Min()[dim] +
-                                 treeletRoots[i]->bounds.Max()[dim] ) * 0.5f;
-        int b = nBuckets * ( ( centroid - centroidBounds.Min()[dim] )
-                           / ( centroidBounds.Max()[dim] - centroidBounds.Min()[dim] ) );
+        const float centroid = ( treeletRoots[i]->bounds.Min()[dim] + treeletRoots[i]->bounds.Max()[dim] ) * 0.5f;
+        int         b = nBuckets
+                        * ( ( centroid - centroidBounds.Min()[dim] )
+                            / ( centroidBounds.Max()[dim] - centroidBounds.Min()[dim] ) );
 
         if( b == nBuckets )
             b = nBuckets - 1;
@@ -991,13 +976,12 @@ BVHBuildNode *BVH_PBRT::buildUpperSAH( std::vector<BVHBuildNode*>& treeletRoots,
             }
         }
 
-        cost[i] = .125f + ( count0 * b0.SurfaceArea() + count1 * b1.SurfaceArea() ) /
-                  bounds.SurfaceArea();
+        cost[i] = .125f + ( count0 * b0.SurfaceArea() + count1 * b1.SurfaceArea() ) / bounds.SurfaceArea();
     }
 
     // Find bucket to split at that minimizes SAH metric
     float minCost = cost[0];
-    int minCostSplitBucket = 0;
+    int   minCostSplitBucket = 0;
 
     for( int i = 1; i < nBuckets - 1; ++i )
     {
@@ -1009,17 +993,15 @@ BVHBuildNode *BVH_PBRT::buildUpperSAH( std::vector<BVHBuildNode*>& treeletRoots,
     }
 
     // Split nodes and create interior HLBVH SAH node
-    BVHBuildNode **pmid = std::partition( &treeletRoots[start], &treeletRoots[end - 1] + 1,
-                                          HLBVH_SAH_Evaluator( minCostSplitBucket, nBuckets,
-                                                               dim, centroidBounds ) );
+    BVHBuildNode** pmid = std::partition( &treeletRoots[start], &treeletRoots[end - 1] + 1,
+                                          HLBVH_SAH_Evaluator( minCostSplitBucket, nBuckets, dim, centroidBounds ) );
 
     const int mid = pmid - &treeletRoots[0];
 
     wxASSERT( ( mid > start ) && ( mid < end ) );
 
-    node->InitInterior( dim,
-                        buildUpperSAH( treeletRoots, start, mid, totalNodes ),
-                        buildUpperSAH( treeletRoots, mid,   end, totalNodes ) );
+    node->InitInterior( dim, buildUpperSAH( treeletRoots, start, mid, totalNodes ),
+                        buildUpperSAH( treeletRoots, mid, end, totalNodes ) );
 
     return node;
 }
@@ -1027,11 +1009,11 @@ BVHBuildNode *BVH_PBRT::buildUpperSAH( std::vector<BVHBuildNode*>& treeletRoots,
 
 int BVH_PBRT::flattenBVHTree( BVHBuildNode* node, uint32_t* offset )
 {
-    LinearBVHNode *linearNode = &m_nodes[*offset];
+    LinearBVHNode* linearNode = &m_nodes[*offset];
 
     linearNode->bounds = node->bounds;
 
-    int myOffset = (*offset)++;
+    int myOffset = ( *offset )++;
 
     if( node->nPrimitives > 0 )
     {
@@ -1070,7 +1052,7 @@ bool BVH_PBRT::Intersect( const RAY& aRay, HITINFO& aHitInfo ) const
 
     while( true )
     {
-        const LinearBVHNode *node = &m_nodes[nodeNum];
+        const LinearBVHNode* node = &m_nodes[nodeNum];
 
         wxASSERT( todoOffset < MAX_TODOS );
 
@@ -1135,7 +1117,7 @@ bool BVH_PBRT::Intersect( const RAY& aRay, HITINFO& aHitInfo, unsigned int aAccN
 
     while( true )
     {
-        const LinearBVHNode *node = &m_nodes[nodeNum];
+        const LinearBVHNode* node = &m_nodes[nodeNum];
 
         wxASSERT( todoOffset < MAX_TODOS );
 
@@ -1215,8 +1197,7 @@ bool BVH_PBRT::IntersectP( const RAY& aRay, float aMaxDistance ) const
                 {
                     const OBJECT_3D* obj = m_primitives[node->primitivesOffset + i];
 
-                    if( obj->GetMaterial()->GetCastShadows()
-                      && obj->IntersectP( aRay, aMaxDistance ) )
+                    if( obj->GetMaterial()->GetCastShadows() && obj->IntersectP( aRay, aMaxDistance ) )
                         return true;
                 }
             }

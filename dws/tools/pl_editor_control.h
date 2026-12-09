@@ -36,9 +36,10 @@ public:
     PL_EDITOR_CONTROL() :
             TOOL_INTERACTIVE( "dws.EditorControl" ),
             m_frame( nullptr )
-    { }
+    {
+    }
 
-    ~PL_EDITOR_CONTROL() { }
+    ~PL_EDITOR_CONTROL() {}
 
     /// @copydoc TOOL_INTERACTIVE::Init()
     bool Init() override;
@@ -70,8 +71,7 @@ private:
     void setTransitions() override;
 
 private:
-    PL_EDITOR_FRAME*   m_frame;
-
+    PL_EDITOR_FRAME* m_frame;
 };
 
 

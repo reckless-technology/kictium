@@ -29,13 +29,13 @@
 #define KICAD_PLUGIN_H
 
 #ifndef _WIN32
-    #ifndef KICAD_PLUGIN_EXPORT
-    #define KICAD_PLUGIN_EXPORT extern "C" __attribute__((__visibility__("default")))
-    #endif
+#ifndef KICAD_PLUGIN_EXPORT
+#define KICAD_PLUGIN_EXPORT extern "C" __attribute__( ( __visibility__( "default" ) ) )
+#endif
 #else
-    #ifndef KICAD_PLUGIN_EXPORT
-    #define KICAD_PLUGIN_EXPORT extern "C" __declspec( dllexport )
-    #endif
+#ifndef KICAD_PLUGIN_EXPORT
+#define KICAD_PLUGIN_EXPORT extern "C" __declspec( dllexport )
+#endif
 #endif
 
 /**
@@ -60,8 +60,8 @@ KICAD_PLUGIN_EXPORT char const* GetKicadPluginClass( void );
  * @param Revision will hold the Plugin Class Revision.
  * @param Patch will hold the Plugin Class Patch level.
  */
-KICAD_PLUGIN_EXPORT void GetClassVersion( unsigned char* Major, unsigned char* Minor,
-                                          unsigned char* Patch, unsigned char* Revision );
+KICAD_PLUGIN_EXPORT void GetClassVersion( unsigned char* Major, unsigned char* Minor, unsigned char* Patch,
+                                          unsigned char* Revision );
 
 /**
  * Return true if the class version reported by the Plugin Loader is compatible with the specific
@@ -72,8 +72,8 @@ KICAD_PLUGIN_EXPORT void GetClassVersion( unsigned char* Major, unsigned char* M
  * Plugin Loader shall reject any Plugin with a different Major number regardless of the return
  * value of this function.
  */
-KICAD_PLUGIN_EXPORT bool CheckClassVersion( unsigned char Major, unsigned char Minor,
-                                            unsigned char Patch, unsigned char Revision );
+KICAD_PLUGIN_EXPORT bool CheckClassVersion( unsigned char Major, unsigned char Minor, unsigned char Patch,
+                                            unsigned char Revision );
 
 /**
  * Return the name of the plugin instance, for example IDFv3.
@@ -96,7 +96,7 @@ KICAD_PLUGIN_EXPORT const char* GetKicadPluginName( void );
  * @param Patch will hold the Plugin Patch level.
  * @param Revision will hold the Plugin Revision.
  */
-KICAD_PLUGIN_EXPORT void GetPluginVersion( unsigned char* Major, unsigned char* Minor,
-                                           unsigned char* Patch, unsigned char* Revision );
+KICAD_PLUGIN_EXPORT void GetPluginVersion( unsigned char* Major, unsigned char* Minor, unsigned char* Patch,
+                                           unsigned char* Revision );
 
-#endif  // KICAD_PLUGIN_H
+#endif // KICAD_PLUGIN_H

@@ -64,9 +64,9 @@ struct PIN_MAP_RESOLVER_FIXTURE
         m_dfn = makeFp( wxS( "Package_DFN_QFN" ), wxS( "DFN-8-1EP" ) );
 
         m_lib = std::make_unique<LIB_SYMBOL>( wxS( "LM358" ), nullptr );
-        addPin( *m_lib, wxS( "1" ) );   // identity in DFN
-        addPin( *m_lib, wxS( "4" ) );   // mapped to [4,9]
-        addPin( *m_lib, wxS( "8" ) );   // not mapped, no pad -> UNMAPPED
+        addPin( *m_lib, wxS( "1" ) );       // identity in DFN
+        addPin( *m_lib, wxS( "4" ) );       // mapped to [4,9]
+        addPin( *m_lib, wxS( "8" ) );       // not mapped, no pad -> UNMAPPED
         addPin( *m_lib, wxS( "[2,3]" ) );   // stacked, both members are pads on the footprint
         addPin( *m_lib, wxS( "[20,21]" ) ); // stacked, neither member is a pad
 
@@ -75,17 +75,16 @@ struct PIN_MAP_RESOLVER_FIXTURE
         m_lib->PinMaps().AddOrReplace( map );
         m_lib->SetAssociatedFootprints( { { m_dfn, wxS( "DFN-8-EP" ) } } );
 
-        m_symbol = std::make_unique<SCH_SYMBOL>( *m_lib, m_lib->GetLibId(), nullptr, 0, 0,
-                                                 VECTOR2I( 0, 0 ) );
+        m_symbol = std::make_unique<SCH_SYMBOL>( *m_lib, m_lib->GetLibId(), nullptr, 0, 0, VECTOR2I( 0, 0 ) );
         m_symbol->UpdatePins();
     }
 
     SCH_PIN* pin( const wxString& aNumber ) const { return m_symbol->GetPin( aNumber ); }
 
     LIB_ID                      m_dfn;
-    std::unique_ptr<LIB_SYMBOL>  m_lib;
-    std::unique_ptr<SCH_SYMBOL>  m_symbol;
-    SCH_SHEET_PATH               m_sheet;   // empty path; no variant means base override
+    std::unique_ptr<LIB_SYMBOL> m_lib;
+    std::unique_ptr<SCH_SYMBOL> m_symbol;
+    SCH_SHEET_PATH              m_sheet; // empty path; no variant means base override
 };
 
 
@@ -100,20 +99,18 @@ BOOST_AUTO_TEST_CASE( ThreeResolutionStates )
     PAD_RESOLUTION state;
 
     // MAPPED: pin 4 -> [4,9] via the library map (no footprint needed for MAPPED).
-    BOOST_CHECK_EQUAL( pin( wxS( "4" ) )->GetEffectivePadNumber( m_sheet, wxEmptyString, m_dfn,
-                                                                &dfnPads, &state ),
+    BOOST_CHECK_EQUAL( pin( wxS( "4" ) )->GetEffectivePadNumber( m_sheet, wxEmptyString, m_dfn, &dfnPads, &state ),
                        wxS( "[4,9]" ) );
     BOOST_CHECK( state == PAD_RESOLUTION::MAPPED );
 
     // IDENTITY: pin 1 has no entry but pad 1 exists on the footprint.
-    BOOST_CHECK_EQUAL( pin( wxS( "1" ) )->GetEffectivePadNumber( m_sheet, wxEmptyString, m_dfn,
-                                                                &dfnPads, &state ),
+    BOOST_CHECK_EQUAL( pin( wxS( "1" ) )->GetEffectivePadNumber( m_sheet, wxEmptyString, m_dfn, &dfnPads, &state ),
                        wxS( "1" ) );
     BOOST_CHECK( state == PAD_RESOLUTION::IDENTITY );
 
     // UNMAPPED: pin 8 has no entry and pad 8 is absent (set has 1-7 and 9).
-    BOOST_CHECK( pin( wxS( "8" ) )->GetEffectivePadNumber( m_sheet, wxEmptyString, m_dfn, &dfnPads,
-                                                          &state ).IsEmpty() );
+    BOOST_CHECK(
+            pin( wxS( "8" ) )->GetEffectivePadNumber( m_sheet, wxEmptyString, m_dfn, &dfnPads, &state ).IsEmpty() );
     BOOST_CHECK( state == PAD_RESOLUTION::UNMAPPED );
 }
 
@@ -143,14 +140,12 @@ BOOST_AUTO_TEST_CASE( NoFootprintPathAssumesIdentity )
     PAD_RESOLUTION state;
 
     // MAPPED entries still resolve with no footprint.
-    BOOST_CHECK_EQUAL( pin( wxS( "4" ) )->GetEffectivePadNumber( m_sheet, wxEmptyString, m_dfn,
-                                                                nullptr, &state ),
+    BOOST_CHECK_EQUAL( pin( wxS( "4" ) )->GetEffectivePadNumber( m_sheet, wxEmptyString, m_dfn, nullptr, &state ),
                        wxS( "[4,9]" ) );
     BOOST_CHECK( state == PAD_RESOLUTION::MAPPED );
 
     // Everything unmapped is assumed identity (returns the pin number) on the painter path.
-    BOOST_CHECK_EQUAL( pin( wxS( "8" ) )->GetEffectivePadNumber( m_sheet, wxEmptyString, m_dfn,
-                                                                nullptr, &state ),
+    BOOST_CHECK_EQUAL( pin( wxS( "8" ) )->GetEffectivePadNumber( m_sheet, wxEmptyString, m_dfn, nullptr, &state ),
                        wxS( "8" ) );
     BOOST_CHECK( state == PAD_RESOLUTION::IDENTITY );
 }
@@ -166,16 +161,14 @@ BOOST_AUTO_TEST_CASE( OverridePrecedence )
     m_symbol->SetPinMapOverride( forceIdentity );
 
     std::set<wxString> pads = { wxS( "4" ) };
-    BOOST_CHECK_EQUAL( pin( wxS( "4" ) )->GetEffectivePadNumber( m_sheet, wxEmptyString, m_dfn,
-                                                                &pads, &state ),
+    BOOST_CHECK_EQUAL( pin( wxS( "4" ) )->GetEffectivePadNumber( m_sheet, wxEmptyString, m_dfn, &pads, &state ),
                        wxS( "4" ) );
     BOOST_CHECK( state == PAD_RESOLUTION::IDENTITY );
 
     // Sparse edits are ignored under forced identity (PIN_MAP_INSTANCE_OVERRIDE contract).
     forceIdentity.m_Edits.push_back( { wxS( "4" ), wxS( "99" ) } );
     m_symbol->SetPinMapOverride( forceIdentity );
-    BOOST_CHECK_EQUAL( pin( wxS( "4" ) )->GetEffectivePadNumber( m_sheet, wxEmptyString, m_dfn,
-                                                                &pads, &state ),
+    BOOST_CHECK_EQUAL( pin( wxS( "4" ) )->GetEffectivePadNumber( m_sheet, wxEmptyString, m_dfn, &pads, &state ),
                        wxS( "4" ) );
     BOOST_CHECK( state == PAD_RESOLUTION::IDENTITY );
 
@@ -185,8 +178,7 @@ BOOST_AUTO_TEST_CASE( OverridePrecedence )
     edited.m_Edits.push_back( { wxS( "4" ), wxS( "99" ) } );
     m_symbol->SetPinMapOverride( edited );
 
-    BOOST_CHECK_EQUAL( pin( wxS( "4" ) )->GetEffectivePadNumber( m_sheet, wxEmptyString, m_dfn,
-                                                                nullptr, &state ),
+    BOOST_CHECK_EQUAL( pin( wxS( "4" ) )->GetEffectivePadNumber( m_sheet, wxEmptyString, m_dfn, nullptr, &state ),
                        wxS( "99" ) );
     BOOST_CHECK( state == PAD_RESOLUTION::MAPPED );
 }
@@ -201,8 +193,7 @@ BOOST_AUTO_TEST_CASE( NamedMapOverride )
     m_lib->PinMaps().FindByName( wxS( "SWAP" ) )->SetEntry( wxS( "1" ), wxS( "8" ) );
 
     // Rebuild the symbol so its flattened library reference carries the new map.
-    m_symbol = std::make_unique<SCH_SYMBOL>( *m_lib, m_lib->GetLibId(), nullptr, 0, 0,
-                                             VECTOR2I( 0, 0 ) );
+    m_symbol = std::make_unique<SCH_SYMBOL>( *m_lib, m_lib->GetLibId(), nullptr, 0, 0, VECTOR2I( 0, 0 ) );
     m_symbol->UpdatePins();
 
     PIN_MAP_INSTANCE_OVERRIDE named;
@@ -210,8 +201,7 @@ BOOST_AUTO_TEST_CASE( NamedMapOverride )
     named.m_ActiveMapName = wxS( "SWAP" );
     m_symbol->SetPinMapOverride( named );
 
-    BOOST_CHECK_EQUAL( pin( wxS( "1" ) )->GetEffectivePadNumber( m_sheet, wxEmptyString, m_dfn,
-                                                                nullptr, &state ),
+    BOOST_CHECK_EQUAL( pin( wxS( "1" ) )->GetEffectivePadNumber( m_sheet, wxEmptyString, m_dfn, nullptr, &state ),
                        wxS( "8" ) );
     BOOST_CHECK( state == PAD_RESOLUTION::MAPPED );
 }

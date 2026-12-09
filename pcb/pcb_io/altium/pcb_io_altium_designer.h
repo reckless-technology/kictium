@@ -39,8 +39,7 @@ struct ALTIUM_PROJECT_VARIANT;
  * Apply parsed Altium project variants to a board by setting FOOTPRINT_VARIANT
  * data on each footprint whose reference matches a variant entry.
  */
-void ApplyAltiumProjectVariantsToBoard( BOARD* aBoard,
-                                        const std::vector<ALTIUM_PROJECT_VARIANT>& aVariants );
+void ApplyAltiumProjectVariantsToBoard( BOARD* aBoard, const std::vector<ALTIUM_PROJECT_VARIANT>& aVariants );
 
 
 /**
@@ -72,8 +71,7 @@ public:
 
     const IO_BASE::IO_FILE_DESC GetLibraryDesc() const override
     {
-        return IO_BASE::IO_FILE_DESC( _HKI( "Altium PCB Library or Integrated Library" ),
-                                 { "PcbLib", "IntLib" } );
+        return IO_BASE::IO_FILE_DESC( _HKI( "Altium PCB Library or Integrated Library" ), { "PcbLib", "IntLib" } );
     }
 
     bool CanReadBoard( const wxString& aFileName ) const override;
@@ -81,8 +79,8 @@ public:
 
     long long GetLibraryTimestamp( const wxString& aLibraryPath ) const override;
 
-    void FootprintEnumerate( wxArrayString& aFootprintNames, const wxString& aLibraryPath,
-                             bool aBestEfforts, const std::map<std::string, UTF8>* aProperties = nullptr ) override;
+    void FootprintEnumerate( wxArrayString& aFootprintNames, const wxString& aLibraryPath, bool aBestEfforts,
+                             const std::map<std::string, UTF8>* aProperties = nullptr ) override;
 
     std::unique_ptr<FOOTPRINT> FootprintLoad( const wxString& aLibraryPath, const wxString& aFootprintName,
                                               bool                               aKeepUUID = false,
@@ -119,8 +117,8 @@ public:
      * @param aInputLayerDescriptionVector
      * @return Auto-mapped layers
      */
-    static std::map<wxString, PCB_LAYER_ID> DefaultLayerMappingCallback(
-            const std::vector<INPUT_LAYER_DESC>& aInputLayerDescriptionVector );
+    static std::map<wxString, PCB_LAYER_ID>
+    DefaultLayerMappingCallback( const std::vector<INPUT_LAYER_DESC>& aInputLayerDescriptionVector );
 
     wxString GetImportedDesignRules() const override { return m_importedDesignRules; }
 

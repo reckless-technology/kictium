@@ -34,4 +34,4 @@ public:
     const std::vector<KIGFX::VIEW_ITEM*> updateDrawList() const override;
 };
 
-#endif  //  PCB_SELECTION_H
+#endif //  PCB_SELECTION_H

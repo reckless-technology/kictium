@@ -335,8 +335,8 @@ void DRC_TOOL::DestroyDRCDialog()
 }
 
 
-void DRC_TOOL::RunTests( PROGRESS_REPORTER* aProgressReporter, bool aRefillZones,
-                         bool aReportAllTrackErrors, bool aTestFootprints )
+void DRC_TOOL::RunTests( PROGRESS_REPORTER* aProgressReporter, bool aRefillZones, bool aReportAllTrackErrors,
+                         bool aTestFootprints )
 {
     // One at a time, please.
     // Note that the main GUI entry points to get here are blocked, so this is really an
@@ -396,8 +396,7 @@ void DRC_TOOL::RunTests( PROGRESS_REPORTER* aProgressReporter, bool aRefillZones
                 commit.Add( marker );
             } );
 
-    m_drcEngine->RunTests( m_editFrame->GetUserUnits(), aReportAllTrackErrors, aTestFootprints,
-                           &commit );
+    m_drcEngine->RunTests( m_editFrame->GetUserUnits(), aReportAllTrackErrors, aTestFootprints, &commit );
 
     m_drcEngine->SetSchematicNetlist( nullptr );
     m_drcEngine->SetProgressReporter( nullptr );
@@ -1277,27 +1276,24 @@ wxString DRC_TOOL::FixDRCErrorMenuText( const std::shared_ptr<RC_ITEM>& aDRCItem
         return frame()->GetRunMenuCommandDescription( PCB_ACTIONS::changeFootprint );
     }
     else if( aDRCItem->GetErrorCode() == DRCE_SCHEMATIC_PARITY
-                || aDRCItem->GetErrorCode() == DRCE_SCHEMATIC_FIELDS_PARITY
-                || aDRCItem->GetErrorCode() == DRCE_MISSING_FOOTPRINT
-                || aDRCItem->GetErrorCode() == DRCE_DUPLICATE_FOOTPRINT
-                || aDRCItem->GetErrorCode() == DRCE_EXTRA_FOOTPRINT )
+             || aDRCItem->GetErrorCode() == DRCE_SCHEMATIC_FIELDS_PARITY
+             || aDRCItem->GetErrorCode() == DRCE_MISSING_FOOTPRINT
+             || aDRCItem->GetErrorCode() == DRCE_DUPLICATE_FOOTPRINT
+             || aDRCItem->GetErrorCode() == DRCE_EXTRA_FOOTPRINT )
     {
         return frame()->GetRunMenuCommandDescription( PCB_ACTIONS::updatePcbFromSchematic );
     }
-    else if( aDRCItem->GetErrorCode() == DRCE_FOOTPRINT_TYPE_MISMATCH
-                || aDRCItem->GetErrorCode() == DRCE_FOOTPRINT )
+    else if( aDRCItem->GetErrorCode() == DRCE_FOOTPRINT_TYPE_MISMATCH || aDRCItem->GetErrorCode() == DRCE_FOOTPRINT )
     {
         return _( "Edit Footprint Properties..." );
     }
-    else if( aDRCItem->GetErrorCode() == DRCE_PADSTACK
-                || aDRCItem->GetErrorCode() == DRCE_PADSTACK_INVALID )
+    else if( aDRCItem->GetErrorCode() == DRCE_PADSTACK || aDRCItem->GetErrorCode() == DRCE_PADSTACK_INVALID )
     {
         return _( "Edit Pad Properties..." );
     }
-    else if( aDRCItem->GetErrorCode() == DRCE_TEXT_HEIGHT
-                || aDRCItem->GetErrorCode() == DRCE_LINE_WIDTH
-                || aDRCItem->GetErrorCode() == DRCE_MIRRORED_TEXT_ON_FRONT_LAYER
-                || aDRCItem->GetErrorCode() == DRCE_UNMIRRORED_TEXT_ON_BACK_LAYER )
+    else if( aDRCItem->GetErrorCode() == DRCE_TEXT_HEIGHT || aDRCItem->GetErrorCode() == DRCE_LINE_WIDTH
+             || aDRCItem->GetErrorCode() == DRCE_MIRRORED_TEXT_ON_FRONT_LAYER
+             || aDRCItem->GetErrorCode() == DRCE_UNMIRRORED_TEXT_ON_BACK_LAYER )
     {
         BOARD_ITEM* item = m_pcb->ResolveItem( aDRCItem->GetMainItemID() );
 
@@ -1310,8 +1306,7 @@ wxString DRC_TOOL::FixDRCErrorMenuText( const std::shared_ptr<RC_ITEM>& aDRCItem
         else
             return _( "Edit Text Properties..." );
     }
-    else if( aDRCItem->GetErrorCode() == DRCE_DANGLING_TRACK
-                || aDRCItem->GetErrorCode() == DRCE_DANGLING_VIA )
+    else if( aDRCItem->GetErrorCode() == DRCE_DANGLING_TRACK || aDRCItem->GetErrorCode() == DRCE_DANGLING_VIA )
     {
         return frame()->GetRunMenuCommandDescription( PCB_ACTIONS::cleanupTracksAndVias );
     }
@@ -1327,7 +1322,7 @@ void DRC_TOOL::FixDRCError( const std::shared_ptr<RC_ITEM>& aDRCItem )
         m_toolMgr->RunAction( PCB_ACTIONS::showFootprintLibTable );
     }
     else if( aDRCItem->GetErrorCode() == DRCE_LIB_FOOTPRINT_MISMATCH
-            || aDRCItem->GetErrorCode() == DRCE_FOOTPRINT_FILTERS )
+             || aDRCItem->GetErrorCode() == DRCE_FOOTPRINT_FILTERS )
     {
         bool        updateMode = aDRCItem->GetErrorCode() == DRCE_LIB_FOOTPRINT_MISMATCH;
         BOARD_ITEM* item = m_pcb->ResolveItem( aDRCItem->GetMainItemID() );
@@ -1339,29 +1334,25 @@ void DRC_TOOL::FixDRCError( const std::shared_ptr<RC_ITEM>& aDRCItem )
         }
     }
     else if( aDRCItem->GetErrorCode() == DRCE_SCHEMATIC_PARITY
-                || aDRCItem->GetErrorCode() == DRCE_SCHEMATIC_FIELDS_PARITY
-                || aDRCItem->GetErrorCode() == DRCE_MISSING_FOOTPRINT
-                || aDRCItem->GetErrorCode() == DRCE_DUPLICATE_FOOTPRINT
-                || aDRCItem->GetErrorCode() == DRCE_EXTRA_FOOTPRINT )
+             || aDRCItem->GetErrorCode() == DRCE_SCHEMATIC_FIELDS_PARITY
+             || aDRCItem->GetErrorCode() == DRCE_MISSING_FOOTPRINT
+             || aDRCItem->GetErrorCode() == DRCE_DUPLICATE_FOOTPRINT
+             || aDRCItem->GetErrorCode() == DRCE_EXTRA_FOOTPRINT )
     {
         m_toolMgr->RunAction( PCB_ACTIONS::updatePcbFromSchematic );
     }
-    else if( aDRCItem->GetErrorCode() == DRCE_FOOTPRINT_TYPE_MISMATCH
-                || aDRCItem->GetErrorCode() == DRCE_FOOTPRINT
-                || aDRCItem->GetErrorCode() == DRCE_PADSTACK
-                || aDRCItem->GetErrorCode() == DRCE_PADSTACK_INVALID
-                || aDRCItem->GetErrorCode() == DRCE_TEXT_HEIGHT
-                || aDRCItem->GetErrorCode() == DRCE_LINE_WIDTH
-                || aDRCItem->GetErrorCode() == DRCE_MIRRORED_TEXT_ON_FRONT_LAYER
-                || aDRCItem->GetErrorCode() == DRCE_UNMIRRORED_TEXT_ON_BACK_LAYER)
+    else if( aDRCItem->GetErrorCode() == DRCE_FOOTPRINT_TYPE_MISMATCH || aDRCItem->GetErrorCode() == DRCE_FOOTPRINT
+             || aDRCItem->GetErrorCode() == DRCE_PADSTACK || aDRCItem->GetErrorCode() == DRCE_PADSTACK_INVALID
+             || aDRCItem->GetErrorCode() == DRCE_TEXT_HEIGHT || aDRCItem->GetErrorCode() == DRCE_LINE_WIDTH
+             || aDRCItem->GetErrorCode() == DRCE_MIRRORED_TEXT_ON_FRONT_LAYER
+             || aDRCItem->GetErrorCode() == DRCE_UNMIRRORED_TEXT_ON_BACK_LAYER )
 
     {
         BOARD_ITEM* item = m_pcb->ResolveItem( aDRCItem->GetMainItemID() );
 
         m_editFrame->OnEditItemRequest( item );
     }
-    else if( aDRCItem->GetErrorCode() == DRCE_DANGLING_TRACK
-                || aDRCItem->GetErrorCode() == DRCE_DANGLING_VIA )
+    else if( aDRCItem->GetErrorCode() == DRCE_DANGLING_TRACK || aDRCItem->GetErrorCode() == DRCE_DANGLING_VIA )
     {
         m_toolMgr->RunAction( PCB_ACTIONS::cleanupTracksAndVias );
     }
@@ -1374,9 +1365,9 @@ void DRC_TOOL::setTransitions()
     Go( &DRC_TOOL::CompileDRC, PCB_ACTIONS::compileDRC.MakeEvent() );
     Go( &DRC_TOOL::ResetErrorMarkers, PCB_ACTIONS::resetErrorMarkers.MakeEvent() );
     Go( &DRC_TOOL::BrowseViolations, PCB_ACTIONS::browseViolations.MakeEvent() );
-    Go( &DRC_TOOL::PrevMarker,                 ACTIONS::prevMarker.MakeEvent() );
-    Go( &DRC_TOOL::NextMarker,                 ACTIONS::nextMarker.MakeEvent() );
-    Go( &DRC_TOOL::ExcludeMarker,              ACTIONS::excludeMarker.MakeEvent() );
-    Go( &DRC_TOOL::CrossProbe,                 EVENTS::PointSelectedEvent );
-    Go( &DRC_TOOL::CrossProbe,                 EVENTS::SelectedEvent );
+    Go( &DRC_TOOL::PrevMarker, ACTIONS::prevMarker.MakeEvent() );
+    Go( &DRC_TOOL::NextMarker, ACTIONS::nextMarker.MakeEvent() );
+    Go( &DRC_TOOL::ExcludeMarker, ACTIONS::excludeMarker.MakeEvent() );
+    Go( &DRC_TOOL::CrossProbe, EVENTS::PointSelectedEvent );
+    Go( &DRC_TOOL::CrossProbe, EVENTS::SelectedEvent );
 }

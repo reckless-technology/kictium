@@ -80,7 +80,7 @@ void ENV_VAR::GetEnvVarAutocompleteTokens( wxArrayString* aVars )
 wxString ENV_VAR::GetVersionedEnvVarName( const wxString& aBaseName )
 {
     int version = 0;
-    std::tie(version, std::ignore, std::ignore) = GetMajorMinorPatchTuple();
+    std::tie( version, std::ignore, std::ignore ) = GetMajorMinorPatchTuple();
 
     return wxString::Format( "KICAD%d_%s", version, aBaseName );
 }
@@ -98,12 +98,14 @@ bool ENV_VAR::IsVersionedEnvVar( const wxString& aName, const wxString& aBaseNam
 
     return !version.IsEmpty()
            && std::all_of( version.begin(), version.end(),
-                           []( wxUniChar c ) { return wxIsdigit( c ); } );
+                           []( wxUniChar c )
+                           {
+                               return wxIsdigit( c );
+                           } );
 }
 
 
-std::optional<wxString> ENV_VAR::GetVersionedEnvVarValue( const ENV_VAR_MAP& aMap,
-                                                          const wxString& aBaseName )
+std::optional<wxString> ENV_VAR::GetVersionedEnvVarValue( const ENV_VAR_MAP& aMap, const wxString& aBaseName )
 {
     wxString exactMatch = ENV_VAR::GetVersionedEnvVarName( aBaseName );
 
@@ -125,26 +127,26 @@ static void initialiseEnvVarHelp( std::map<wxString, wxString>& aMap )
     // Set up dynamically, as we want to be able to use _() translations,
     // which can't be done statically
     aMap[ENV_VAR::GetVersionedEnvVarName( wxS( "FOOTPRINT_DIR" ) )] =
-        _( "The base path of locally installed system footprint libraries (.pretty folders)." );
+            _( "The base path of locally installed system footprint libraries (.pretty folders)." );
 
     aMap[ENV_VAR::GetVersionedEnvVarName( wxS( "3DMODEL_DIR" ) )] =
-        _( "The base path of system footprint 3D shapes (.3Dshapes folders)." );
+            _( "The base path of system footprint 3D shapes (.3Dshapes folders)." );
 
     aMap[ENV_VAR::GetVersionedEnvVarName( wxS( "SYMBOL_DIR" ) )] =
-        _( "The base path of the locally installed symbol libraries." );
+            _( "The base path of the locally installed symbol libraries." );
 
     aMap[ENV_VAR::GetVersionedEnvVarName( wxS( "TEMPLATE_DIR" ) )] =
             _PRODUCT( "A directory containing project templates installed with {product}." );
 
     aMap[wxS( "KICAD_USER_TEMPLATE_DIR" )] =
-        _( "Optional. Can be defined if you want to create your own project templates folder." );
+            _( "Optional. Can be defined if you want to create your own project templates folder." );
 
     aMap[wxS( "KICAD_LTSPICE_LIB" )] =
-        _( "Optional. The LTspice library folder, which holds the sub and sym folders, used when importing "
-           "LTspice schematics." );
+            _( "Optional. The LTspice library folder, which holds the sub and sym folders, used when importing "
+               "LTspice schematics." );
 
     aMap[ENV_VAR::GetVersionedEnvVarName( wxS( "3RD_PARTY" ) )] =
-        _( "A directory containing 3rd party plugins, libraries and other downloadable content." );
+            _( "A directory containing 3rd party plugins, libraries and other downloadable content." );
 
     aMap[wxS( "KIPRJMOD" )] = _PRODUCT(
             "Internally defined by {product} (cannot be edited) and is set to the absolute path of the currently "
@@ -162,8 +164,8 @@ static void initialiseEnvVarHelp( std::map<wxString, wxString>& aMap )
 #define DEP( var ) wxString::Format( _( "Deprecated version of %s." ), var )
 
     aMap[wxS( "KICAD_PTEMPLATES" )] = DEP( ENV_VAR::GetVersionedEnvVarName( wxS( "TEMPLATE_DIR" ) ) );
-    aMap[wxS( "KISYS3DMOD" )]       = DEP( ENV_VAR::GetVersionedEnvVarName( wxS( "3DMODEL_DIR" ) ) );
-    aMap[wxS( "KISYSMOD" )]         = DEP( ENV_VAR::GetVersionedEnvVarName( wxS( "FOOTPRINT_DIR" ) ) );
+    aMap[wxS( "KISYS3DMOD" )] = DEP( ENV_VAR::GetVersionedEnvVarName( wxS( "3DMODEL_DIR" ) ) );
+    aMap[wxS( "KISYSMOD" )] = DEP( ENV_VAR::GetVersionedEnvVarName( wxS( "FOOTPRINT_DIR" ) ) );
     aMap[wxS( "KICAD_SYMBOL_DIR" )] = DEP( ENV_VAR::GetVersionedEnvVarName( wxS( "SYMBOL_DIR" ) ) );
 
 #undef DEP
@@ -177,11 +179,11 @@ wxString ENV_VAR::LookUpEnvVarHelp( const wxString& aEnvVar )
     if( envVarHelpText.size() == 0 )
         initialiseEnvVarHelp( envVarHelpText );
 
-    return envVarHelpText[ aEnvVar ];
+    return envVarHelpText[aEnvVar];
 }
 
 
-template<>
+template <>
 std::optional<double> ENV_VAR::GetEnvVar( const wxString& aEnvVarName )
 {
     wxString env;
@@ -198,7 +200,7 @@ std::optional<double> ENV_VAR::GetEnvVar( const wxString& aEnvVarName )
 }
 
 
-template<>
+template <>
 std::optional<wxString> ENV_VAR::GetEnvVar( const wxString& aEnvVarName )
 {
     std::optional<wxString> optValue;

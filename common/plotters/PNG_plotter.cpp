@@ -271,9 +271,7 @@ void PNG_PLOTTER::SetDash( int aLineWidth, LINE_STYLE aLineStyle )
         num_dashes = 6;
         break;
 
-    default:
-        cairo_set_dash( m_context, nullptr, 0, 0 );
-        return;
+    default: cairo_set_dash( m_context, nullptr, 0, 0 ); return;
     }
 
     cairo_set_dash( m_context, dash, num_dashes, 0 );
@@ -414,7 +412,8 @@ void PNG_PLOTTER::PenTo( const VECTOR2I& aPos, char aPlume )
 }
 
 
-void PNG_PLOTTER::PlotPoly( const std::vector<VECTOR2I>& aCornerList, FILL_T aFill, int aWidth, void* aData [[maybe_unused]] )
+void PNG_PLOTTER::PlotPoly( const std::vector<VECTOR2I>& aCornerList, FILL_T aFill, int aWidth,
+                            void* aData [[maybe_unused]] )
 {
     if( !m_context || aCornerList.size() < 2 )
         return;
@@ -613,8 +612,8 @@ void PNG_PLOTTER::FlashPadRoundRect( const VECTOR2I& aPadPos, const VECTOR2I& aS
 }
 
 
-void PNG_PLOTTER::FlashPadCustom( const VECTOR2I& aPadPos [[maybe_unused]], const VECTOR2I& aSize [[maybe_unused]], const EDA_ANGLE& aPadOrient [[maybe_unused]],
-                                  SHAPE_POLY_SET* aPolygons, void* aData )
+void PNG_PLOTTER::FlashPadCustom( const VECTOR2I& aPadPos [[maybe_unused]], const VECTOR2I& aSize [[maybe_unused]],
+                                  const EDA_ANGLE& aPadOrient [[maybe_unused]], SHAPE_POLY_SET* aPolygons, void* aData )
 {
     if( !aPolygons || aPolygons->OutlineCount() == 0 )
         return;

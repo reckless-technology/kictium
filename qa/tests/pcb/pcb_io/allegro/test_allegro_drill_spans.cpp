@@ -79,15 +79,15 @@ std::pair<LAYER_SPAN, std::map<int, int>> parseDrillFile( const std::filesystem:
     static const std::regex coordRe( R"(^X.*Y)" );
     static const std::regex repeatRe( R"(^R(\d+))" );
 
-    LAYER_SPAN span{ 0, 0 };
+    LAYER_SPAN  span{ 0, 0 };
     std::smatch m;
     std::string name = aPath.filename().string();
 
     if( std::regex_search( name, m, spanRe ) )
         span = { std::stoi( m[1] ), std::stoi( m[2] ) };
 
-    std::map<int, int> toolDiaUm;   // tool number -> diameter in µm
-    std::map<int, int> diaToCount;  // diameter µm -> hit count
+    std::map<int, int> toolDiaUm;  // tool number -> diameter in µm
+    std::map<int, int> diaToCount; // diameter µm -> hit count
     int                activeTool = -1;
 
     std::ifstream file( aPath );
@@ -233,8 +233,8 @@ std::string describeTable( const SPAN_DRILL_TABLE& aTable )
     {
         for( const auto& [dia, count] : sizes )
         {
-            out += "    span " + std::to_string( span.first ) + "-" + std::to_string( span.second )
-                   + "  drill " + std::to_string( dia ) + "um  x " + std::to_string( count ) + "\n";
+            out += "    span " + std::to_string( span.first ) + "-" + std::to_string( span.second ) + "  drill "
+                   + std::to_string( dia ) + "um  x " + std::to_string( count ) + "\n";
         }
     }
 
@@ -248,8 +248,7 @@ struct DRILL_SPAN_FIXTURE
     {
         m_boardDir = KI_TEST::AllegroBoardDataDir( "ABX00162_UNOQ" );
         m_groundTruth = loadDrillGroundTruth( m_boardDir );
-        m_board = KI_TEST::ALLEGRO_CACHED_LOADER::GetInstance().GetCachedBoard(
-                m_boardDir + "20250806_UNOQ.brd" );
+        m_board = KI_TEST::ALLEGRO_CACHED_LOADER::GetInstance().GetCachedBoard( m_boardDir + "20250806_UNOQ.brd" );
     }
 
     std::string      m_boardDir;
@@ -305,10 +304,9 @@ BOOST_AUTO_TEST_CASE( BlindAndBuriedViasPresent )
         viaSpans.insert( viaLayerSpan( *via, ordinal, total ) );
     }
 
-    BOOST_TEST_MESSAGE( "Via type counts: THROUGH=" << typeCounts[VIATYPE::THROUGH]
-                        << " BLIND=" << typeCounts[VIATYPE::BLIND]
-                        << " BURIED=" << typeCounts[VIATYPE::BURIED]
-                        << " MICROVIA=" << typeCounts[VIATYPE::MICROVIA] );
+    BOOST_TEST_MESSAGE( "Via type counts: THROUGH="
+                        << typeCounts[VIATYPE::THROUGH] << " BLIND=" << typeCounts[VIATYPE::BLIND]
+                        << " BURIED=" << typeCounts[VIATYPE::BURIED] << " MICROVIA=" << typeCounts[VIATYPE::MICROVIA] );
 
     std::string spanList;
 
@@ -317,14 +315,12 @@ BOOST_AUTO_TEST_CASE( BlindAndBuriedViasPresent )
 
     BOOST_TEST_MESSAGE( "Distinct via spans:" << spanList );
 
-    int nonThrough = typeCounts[VIATYPE::BLIND] + typeCounts[VIATYPE::BURIED]
-                     + typeCounts[VIATYPE::MICROVIA];
+    int nonThrough = typeCounts[VIATYPE::BLIND] + typeCounts[VIATYPE::BURIED] + typeCounts[VIATYPE::MICROVIA];
 
     BOOST_CHECK_MESSAGE( nonThrough > 0, "Importer produced no blind/buried/microvia vias" );
 
     // The board has exactly six via spans: five blind/buried plus the 1-8 through span.
-    const std::set<LAYER_SPAN> expectedViaSpans = { { 1, 2 }, { 1, 8 }, { 2, 3 },
-                                                    { 3, 6 }, { 6, 7 }, { 7, 8 } };
+    const std::set<LAYER_SPAN> expectedViaSpans = { { 1, 2 }, { 1, 8 }, { 2, 3 }, { 3, 6 }, { 6, 7 }, { 7, 8 } };
 
     BOOST_CHECK_MESSAGE( viaSpans == expectedViaSpans, "Unexpected via span set:" << spanList );
 }
@@ -371,12 +367,10 @@ BOOST_AUTO_TEST_CASE( DrillSpansMatchExcellon )
     for( const auto& [t, b, d] : extra )
         BOOST_TEST_MESSAGE( "  EXTRA in board: span " << t << "-" << b << " drill " << d << "um" );
 
-    BOOST_CHECK_MESSAGE( missing.empty(),
-                         missing.size() << " (span, drill) combinations from the .drl files are "
-                         "absent from the imported board" );
-    BOOST_CHECK_MESSAGE( extra.empty(),
-                         extra.size() << " (span, drill) combinations in the imported board do not "
-                         "exist in any .drl file" );
+    BOOST_CHECK_MESSAGE( missing.empty(), missing.size() << " (span, drill) combinations from the .drl files are "
+                                                            "absent from the imported board" );
+    BOOST_CHECK_MESSAGE( extra.empty(), extra.size() << " (span, drill) combinations in the imported board do not "
+                                                        "exist in any .drl file" );
 
     // The key set alone would miss holes shifted between two spans that both exist (e.g. some 1-2
     // microvias landing on 2-3), so also compare counts. The tolerance absorbs the small drift from
@@ -396,9 +390,9 @@ BOOST_AUTO_TEST_CASE( DrillSpansMatchExcellon )
             const int tolerance = std::max( 5, truthCount / 100 );
 
             BOOST_CHECK_MESSAGE( std::abs( boardCount - truthCount ) <= tolerance,
-                                 "span " << span.first << "-" << span.second << " drill " << dia
-                                 << "um: board has " << boardCount << " holes, .drl has "
-                                 << truthCount << " (tolerance " << tolerance << ")" );
+                                 "span " << span.first << "-" << span.second << " drill " << dia << "um: board has "
+                                         << boardCount << " holes, .drl has " << truthCount << " (tolerance "
+                                         << tolerance << ")" );
         }
     }
 }

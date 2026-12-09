@@ -36,7 +36,7 @@ LIBRARY_MANAGER_ADAPTER* API_HANDLER_FP_LIBRARIES::adapterForProject( PROJECT& a
 
 
 std::vector<wxString> API_HANDLER_FP_LIBRARIES::getItemNames( LIBRARY_MANAGER_ADAPTER& aAdapter,
-                                                              const wxString& aNickname ) const
+                                                              const wxString&          aNickname ) const
 {
     return static_cast<FOOTPRINT_LIBRARY_ADAPTER&>( aAdapter ).GetFootprintNames( aNickname, true );
 }

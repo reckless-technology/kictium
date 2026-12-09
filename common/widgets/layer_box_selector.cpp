@@ -43,14 +43,13 @@ bool LAYER_SELECTOR::SetLayersHotkeys( bool value )
 }
 
 
-LAYER_BOX_SELECTOR::LAYER_BOX_SELECTOR( wxWindow* parent, wxWindowID id, const wxPoint& pos,
-                                        const wxSize& size, int n, const wxString choices[] ) :
+LAYER_BOX_SELECTOR::LAYER_BOX_SELECTOR( wxWindow* parent, wxWindowID id, const wxPoint& pos, const wxSize& size, int n,
+                                        const wxString choices[] ) :
         wxBitmapComboBox( parent, id, wxEmptyString, pos, size, n, choices, wxCB_READONLY ),
         LAYER_SELECTOR()
 {
 #ifdef __WXMAC__
-    GetParent()->Connect( wxEVT_CHAR_HOOK, wxKeyEventHandler( LAYER_BOX_SELECTOR::onKeyDown ),
-                          nullptr, this );
+    GetParent()->Connect( wxEVT_CHAR_HOOK, wxKeyEventHandler( LAYER_BOX_SELECTOR::onKeyDown ), nullptr, this );
 #endif
 }
 
@@ -58,8 +57,7 @@ LAYER_BOX_SELECTOR::LAYER_BOX_SELECTOR( wxWindow* parent, wxWindowID id, const w
 LAYER_BOX_SELECTOR::~LAYER_BOX_SELECTOR()
 {
 #ifdef __WXMAC__
-    GetParent()->Disconnect( wxEVT_CHAR_HOOK, wxKeyEventHandler( LAYER_BOX_SELECTOR::onKeyDown ),
-                             nullptr, this );
+    GetParent()->Disconnect( wxEVT_CHAR_HOOK, wxKeyEventHandler( LAYER_BOX_SELECTOR::onKeyDown ), nullptr, this );
 #endif
 }
 
@@ -70,7 +68,7 @@ PCB_LAYER_ID LAYER_BOX_SELECTOR::GetLayerIDSelection() const
     {
         // UNDEFINED_LAYER is not a valid layer ID
         if( GetCount() > 0 )
-            return ToLAYER_ID( (int)(intptr_t) GetClientData( 0 ) );
+            return ToLAYER_ID( (int) (intptr_t) GetClientData( 0 ) );
         else
             return F_Cu;
     }
@@ -84,7 +82,7 @@ int LAYER_BOX_SELECTOR::GetLayerSelection() const
     if( GetSelection() < 0 )
         return UNDEFINED_LAYER;
 
-    return (int)(intptr_t) GetClientData( GetSelection() );
+    return (int) (intptr_t) GetClientData( GetSelection() );
 }
 
 
@@ -92,16 +90,16 @@ int LAYER_BOX_SELECTOR::SetLayerSelection( int layer )
 {
     for( int i = 0; i < (int) GetCount(); i++ )
     {
-        if( GetClientData( (unsigned) i ) == (void*)(intptr_t) layer )
+        if( GetClientData( (unsigned) i ) == (void*) (intptr_t) layer )
         {
-            if( GetSelection() != i )   // Element (i) is not selected
+            if( GetSelection() != i ) // Element (i) is not selected
             {
                 SetSelection( i );
                 return i;
             }
             else
             {
-                return i;               // If element already selected; do nothing
+                return i; // If element already selected; do nothing
             }
         }
     }
@@ -126,7 +124,7 @@ void LAYER_BOX_SELECTOR::onKeyDown( wxKeyEvent& aEvent )
 }
 
 
-void LAYER_BOX_SELECTOR::OnDrawBackground( wxDC& dc, const wxRect& rect, int item, int flags) const
+void LAYER_BOX_SELECTOR::OnDrawBackground( wxDC& dc, const wxRect& rect, int item, int flags ) const
 {
     if( ( flags & wxODCB_PAINTING_CONTROL ) && !IsEnabled() )
     {

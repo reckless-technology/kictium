@@ -105,17 +105,17 @@ private:
     void buildDocumentRulePage();
     void buildValuePage();
 
-    void onScopeChanged( bool aIsSecond );
-    void onFormChanged();
-    void refreshScopes();
-    void refreshUniqueId();
-    void refreshNote();
-    void markDirty();
-    void refreshMatrix();
+    void     onScopeChanged( bool aIsSecond );
+    void     onFormChanged();
+    void     refreshScopes();
+    void     refreshUniqueId();
+    void     refreshNote();
+    void     markDirty();
+    void     refreshMatrix();
     void     refreshConnect();
     void     onConnectChanged();
     wxString connectBody();
-    int  draftClearance();
+    int      draftClearance();
 
     void onTestQueries();
 
@@ -136,12 +136,12 @@ private:
     wxStaticText* m_note = nullptr;
     wxChoice*     m_severity = nullptr;
 
-    PANEL_RULE_SCOPE*      m_firstScope = nullptr;
-    PANEL_RULE_SCOPE*      m_secondScope = nullptr;
-    wxTextCtrl*            m_fullQuery = nullptr;
-    PANEL_DRC_RULE_EDITOR* m_editor = nullptr;
-    PANEL_CLEARANCE_MATRIX* m_matrix = nullptr; ///< Only on a Clearance rule's page
-    int                     m_matrixValue = 0;  ///< The rule's clearance the matrix was last given
+    PANEL_RULE_SCOPE*       m_firstScope = nullptr;
+    PANEL_RULE_SCOPE*       m_secondScope = nullptr;
+    wxTextCtrl*             m_fullQuery = nullptr;
+    PANEL_DRC_RULE_EDITOR*  m_editor = nullptr;
+    PANEL_CLEARANCE_MATRIX* m_matrix = nullptr;  ///< Only on a Clearance rule's page
+    int                     m_matrixValue = 0;   ///< The rule's clearance the matrix was last given
     PANEL_POLYGON_CONNECT*  m_connect = nullptr; ///< Only on a Polygon or Power Plane Connect Style rule's page
     bool                    m_isSyncingConnect = false;
 

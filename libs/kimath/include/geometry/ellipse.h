@@ -48,9 +48,8 @@ public:
      * @param aStartAngle is the starting angle of the elliptical arc.
      * @param aEndAngle is the ending angle of the elliptical arc.
      */
-    ELLIPSE( const VECTOR2<NumericType>& aCenter, NumericType aMajorRadius,
-             NumericType aMinorRadius, EDA_ANGLE aRotation, EDA_ANGLE aStartAngle = ANGLE_0,
-             EDA_ANGLE aEndAngle = FULL_CIRCLE );
+    ELLIPSE( const VECTOR2<NumericType>& aCenter, NumericType aMajorRadius, NumericType aMinorRadius,
+             EDA_ANGLE aRotation, EDA_ANGLE aStartAngle = ANGLE_0, EDA_ANGLE aEndAngle = FULL_CIRCLE );
 
     /**
      * Constructs a DXF-style ellipse or elliptical arc, where the major axis is given by a point
@@ -99,12 +98,11 @@ public:
     EDA_ANGLE GetAngleAtPoint( const VECTOR2<NumericType>& aPt ) const;
 
     VECTOR2<NumericType> Center;
-    NumericType MajorRadius;
-    NumericType MinorRadius;
-    EDA_ANGLE Rotation;
-    EDA_ANGLE StartAngle;
-    EDA_ANGLE EndAngle;
-
+    NumericType          MajorRadius;
+    NumericType          MinorRadius;
+    EDA_ANGLE            Rotation;
+    EDA_ANGLE            StartAngle;
+    EDA_ANGLE            EndAngle;
 };
 
 #endif //KICAD_ELLIPSE_H

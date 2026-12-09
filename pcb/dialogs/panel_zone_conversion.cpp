@@ -21,8 +21,7 @@
 #include <pcbnew_settings.h>
 
 
-PANEL_ZONE_CONVERSION::PANEL_ZONE_CONVERSION( wxWindow* aParent, EDA_DRAW_FRAME* aFrame,
-                                              CONVERT_SETTINGS& aSettings ) :
+PANEL_ZONE_CONVERSION::PANEL_ZONE_CONVERSION( wxWindow* aParent, EDA_DRAW_FRAME* aFrame, CONVERT_SETTINGS& aSettings ) :
         PANEL_ZONE_CONVERSION_BASE( aParent ),
         m_convertSettings( aSettings ),
         m_gap( aFrame, m_gapLabel, m_gapCtrl, m_gapUnits )

@@ -35,8 +35,12 @@ std::set<KIID> CollectConstraintScopeIds( const PCB_SELECTION& aSelection )
 
         BOARD_ITEM* boardItem = static_cast<BOARD_ITEM*>( item );
         ids.insert( boardItem->m_Uuid );
-        boardItem->RunOnChildren( [&]( BOARD_ITEM* aChild ) { ids.insert( aChild->m_Uuid ); },
-                                  RECURSE_MODE::RECURSE );
+        boardItem->RunOnChildren(
+                [&]( BOARD_ITEM* aChild )
+                {
+                    ids.insert( aChild->m_Uuid );
+                },
+                RECURSE_MODE::RECURSE );
     }
 
     return ids;
@@ -56,7 +60,7 @@ bool ConstraintFullySelected( const PCB_CONSTRAINT* aConstraint, const std::set<
 }
 
 
-std::vector<PCB_CONSTRAINT*> CloneFullySelectedConstraints( const CONSTRAINTS& aSource,
+std::vector<PCB_CONSTRAINT*> CloneFullySelectedConstraints( const CONSTRAINTS&          aSource,
                                                             const std::map<KIID, KIID>& aIdMap )
 {
     std::set<KIID> scopeIds;

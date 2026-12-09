@@ -43,28 +43,28 @@
 #define FLASH_OVAL_HOLE 0
 
 
-GERBER_WRITER::GERBER_WRITER( BOARD* aPcb )
-    : GENDRILL_WRITER_BASE( aPcb )
+GERBER_WRITER::GERBER_WRITER( BOARD* aPcb ) :
+        GENDRILL_WRITER_BASE( aPcb )
 {
-    m_zeroFormat      = SUPPRESS_LEADING;
+    m_zeroFormat = SUPPRESS_LEADING;
     m_conversionUnits = 1.0;
-    m_unitsMetric    = true;
+    m_unitsMetric = true;
     m_drillFileExtension = wxT( "gbr" );
     m_merge_PTH_NPTH = false;
 }
 
 
-bool GERBER_WRITER::CreateDrillandMapFilesSet( const wxString& aPlotDirectory, bool aGenDrill,
-                                               bool aGenMap, bool aGenTenting, REPORTER* aReporter )
+bool GERBER_WRITER::CreateDrillandMapFilesSet( const wxString& aPlotDirectory, bool aGenDrill, bool aGenMap,
+                                               bool aGenTenting, REPORTER* aReporter )
 {
     bool success = true;
     // Note: In Gerber drill files, NPTH and PTH are always separate files
     m_merge_PTH_NPTH = false;
 
-    wxFileName  fn;
-    wxString    msg;
+    wxFileName fn;
+    wxString   msg;
 
-    std::vector<DRILL_SPAN> hole_sets = EnumerateDrillSpans( *m_pcb );
+    std::vector<DRILL_SPAN>      hole_sets = EnumerateDrillSpans( *m_pcb );
     std::vector<DRILL_OPERATION> sideProtectionHoles;
 
     hole_sets.emplace_back( F_Cu, B_Cu, false, true );
@@ -101,11 +101,10 @@ bool GERBER_WRITER::CreateDrillandMapFilesSet( const wxString& aPlotDirectory, b
         }
     };
 
-    for( std::vector<DRILL_SPAN>::const_iterator it = hole_sets.begin();
-         it != hole_sets.end();  ++it )
+    for( std::vector<DRILL_SPAN>::const_iterator it = hole_sets.begin(); it != hole_sets.end(); ++it )
     {
         const DRILL_SPAN& span = *it;
-        bool doing_npth = span.m_IsNonPlatedFile;
+        bool              doing_npth = span.m_IsNonPlatedFile;
 
         buildHolesList( span, doing_npth );
 
@@ -176,12 +175,10 @@ bool GERBER_WRITER::CreateDrillandMapFilesSet( const wxString& aPlotDirectory, b
     const DRILL_SPAN outerSpan( F_Cu, B_Cu, false, false );
 
     for( IPC4761_FEATURES feature :
-         { IPC4761_FEATURES::COVERED_BACK, IPC4761_FEATURES::COVERED_FRONT,
-           IPC4761_FEATURES::PLUGGED_BACK, IPC4761_FEATURES::PLUGGED_FRONT,
-           IPC4761_FEATURES::TENTED_BACK, IPC4761_FEATURES::TENTED_FRONT } )
+         { IPC4761_FEATURES::COVERED_BACK, IPC4761_FEATURES::COVERED_FRONT, IPC4761_FEATURES::PLUGGED_BACK,
+           IPC4761_FEATURES::PLUGGED_FRONT, IPC4761_FEATURES::TENTED_BACK, IPC4761_FEATURES::TENTED_FRONT } )
     {
-        if( !aGenTenting && ( feature == IPC4761_FEATURES::TENTED_BACK
-                              || feature == IPC4761_FEATURES::TENTED_FRONT ) )
+        if( !aGenTenting && ( feature == IPC4761_FEATURES::TENTED_BACK || feature == IPC4761_FEATURES::TENTED_FRONT ) )
         {
             continue;
         }
@@ -342,12 +339,11 @@ int GERBER_WRITER::createProtectionFile( const wxString& aFullFilename, IPC4761_
     return holes_count;
 }
 
-int GERBER_WRITER::createDrillFile( wxString& aFullFilename, bool aIsNpth,
-                                    const DRILL_SPAN& aSpan )
+int GERBER_WRITER::createDrillFile( wxString& aFullFilename, bool aIsNpth, const DRILL_SPAN& aSpan )
 {
-    int    holes_count;
+    int holes_count;
 
-    LOCALE_IO dummy;    // Use the standard notation for double numbers
+    LOCALE_IO dummy; // Use the standard notation for double numbers
 
     GERBER_PLOTTER plotter;
 
@@ -358,7 +354,7 @@ int GERBER_WRITER::createDrillFile( wxString& aFullFilename, bool aIsNpth,
 
     // Add the standard X2 header, without FileFunction
     AddGerberX2Header( &plotter, m_pcb );
-    plotter.SetViewport( m_offset, pcbIUScale.IU_PER_MILS/10, /* scale */ 1.0, /* mirror */false );
+    plotter.SetViewport( m_offset, pcbIUScale.IU_PER_MILS / 10, /* scale */ 1.0, /* mirror */ false );
 
     // has meaning only for gerber plotter. Must be called only after SetViewport
     plotter.SetGerberCoordinatesFormat( m_precision.m_Rhs );
@@ -366,9 +362,7 @@ int GERBER_WRITER::createDrillFile( wxString& aFullFilename, bool aIsNpth,
 
     // Add the standard X2 FileFunction for drill files
     // %TF.FileFunction,Plated[NonPlated],layer1num,layer2num,PTH[NPTH][Blind][Buried],Drill[Rout][Mixed]*%
-    wxString text = BuildFileFunctionAttributeString( aSpan,
-                                                      aIsNpth ? TYPE_FILE::NPTH_FILE
-                                                              : TYPE_FILE::PTH_FILE );
+    wxString text = BuildFileFunctionAttributeString( aSpan, aIsNpth ? TYPE_FILE::NPTH_FILE : TYPE_FILE::PTH_FILE );
     plotter.AddLineToHeader( text );
 
     // Add file polarity (positive)
@@ -383,7 +377,7 @@ int GERBER_WRITER::createDrillFile( wxString& aFullFilename, bool aIsNpth,
     holes_count = 0;
 
     VECTOR2I hole_pos;
-    bool last_item_is_via = true;   // a flag to clear object attributes when a via hole is created.
+    bool     last_item_is_via = true; // a flag to clear object attributes when a via hole is created.
 
     for( unsigned ii = 0; ii < m_holeListBuffer.size(); ii++ )
     {
@@ -418,13 +412,11 @@ int GERBER_WRITER::createDrillFile( wxString& aFullFilename, bool aIsNpth,
 
             if( pad->GetProperty() == PAD_PROP::CASTELLATED )
             {
-                gbr_metadata.SetApertureAttrib(
-                        GBR_APERTURE_METADATA::GBR_APERTURE_ATTRIB_CASTELLATEDDRILL );
+                gbr_metadata.SetApertureAttrib( GBR_APERTURE_METADATA::GBR_APERTURE_ATTRIB_CASTELLATEDDRILL );
             }
             else if( pad->GetProperty() == PAD_PROP::PRESSFIT )
             {
-                gbr_metadata.SetApertureAttrib(
-                        GBR_APERTURE_METADATA::GBR_APERTURE_ATTRIB_PRESSFITDRILL );
+                gbr_metadata.SetApertureAttrib( GBR_APERTURE_METADATA::GBR_APERTURE_ATTRIB_PRESSFITDRILL );
             }
             else
             {
@@ -432,13 +424,11 @@ int GERBER_WRITER::createDrillFile( wxString& aFullFilename, bool aIsNpth,
                 // routing, not used in drill commands.
                 if( hole_descr.m_IsSlot )
                 {
-                    gbr_metadata.SetApertureAttrib(
-                            GBR_APERTURE_METADATA::GBR_APERTURE_ATTRIB_CMP_OBLONG_DRILL );
+                    gbr_metadata.SetApertureAttrib( GBR_APERTURE_METADATA::GBR_APERTURE_ATTRIB_CMP_OBLONG_DRILL );
                 }
                 else
                 {
-                    gbr_metadata.SetApertureAttrib(
-                            GBR_APERTURE_METADATA::GBR_APERTURE_ATTRIB_CMP_DRILL );
+                    gbr_metadata.SetApertureAttrib( GBR_APERTURE_METADATA::GBR_APERTURE_ATTRIB_CMP_DRILL );
                 }
             }
 
@@ -461,20 +451,19 @@ int GERBER_WRITER::createDrillFile( wxString& aFullFilename, bool aIsNpth,
         }
         else if( hole_descr.m_IsSlot )
         {
-#if FLASH_OVAL_HOLE     // set to 1 to use flashed oblong holes,
-                        // 0 to draw them as a line.
-            plotter.FlashPadOval( hole_pos, hole_descr.m_SizeXY, hole_descr.m_Orientation,
-                                  &gbr_metadata );
+#if FLASH_OVAL_HOLE // set to 1 to use flashed oblong holes,
+                    // 0 to draw them as a line.
+            plotter.FlashPadOval( hole_pos, hole_descr.m_SizeXY, hole_descr.m_Orientation, &gbr_metadata );
 #else
             // Use routing for oblong hole (Slots)
             VECTOR2I start, end;
             convertOblong2Segment( hole_descr.m_SizeXY, hole_descr.m_Orientation, start, end );
             int width = std::min( hole_descr.m_SizeXY.x, hole_descr.m_SizeXY.y );
 
-            if ( width == 0 )
+            if( width == 0 )
                 continue;
 
-            plotter.ThickSegment( start+hole_pos, end+hole_pos, width, &gbr_metadata );
+            plotter.ThickSegment( start + hole_pos, end + hole_pos, width, &gbr_metadata );
 #endif
         }
         else
@@ -504,8 +493,8 @@ wxFileName GERBER_WRITER::getBackdrillLayerPairFileName( const DRILL_SPAN& aSpan
 }
 
 
-bool GERBER_WRITER::writeBackdrillLayerPairFile( const wxString& aPlotDirectory,
-                                                 REPORTER* aReporter, const DRILL_SPAN& aSpan )
+bool GERBER_WRITER::writeBackdrillLayerPairFile( const wxString& aPlotDirectory, REPORTER* aReporter,
+                                                 const DRILL_SPAN& aSpan )
 {
     wxFileName fn = getBackdrillLayerPairFileName( aSpan );
     fn.SetPath( aPlotDirectory );
@@ -538,10 +527,9 @@ bool GERBER_WRITER::writeBackdrillLayerPairFile( const wxString& aPlotDirectory,
 
 
 #if !FLASH_OVAL_HOLE
-void convertOblong2Segment( const VECTOR2I& aSize, const EDA_ANGLE& aOrient, VECTOR2I& aStart,
-                            VECTOR2I& aEnd )
+void convertOblong2Segment( const VECTOR2I& aSize, const EDA_ANGLE& aOrient, VECTOR2I& aStart, VECTOR2I& aEnd )
 {
-    VECTOR2I    size( aSize );
+    VECTOR2I  size( aSize );
     EDA_ANGLE orient( aOrient );
 
     /* The pad will be drawn as an oblong shape with size.y > size.x
@@ -553,7 +541,7 @@ void convertOblong2Segment( const VECTOR2I& aSize, const EDA_ANGLE& aOrient, VEC
         orient += ANGLE_90;
     }
 
-    int deltaxy = size.y - size.x;     // distance between centers of the oval
+    int deltaxy = size.y - size.x; // distance between centers of the oval
     aStart = VECTOR2I( 0, deltaxy / 2 );
     RotatePoint( aStart, orient );
 
@@ -574,8 +562,7 @@ void GERBER_WRITER::SetFormat( int aRightDigits )
 }
 
 
-const wxString GERBER_WRITER::getDrillFileName( const DRILL_SPAN& aSpan, bool aNPTH,
-                                                bool aMerge_PTH_NPTH ) const
+const wxString GERBER_WRITER::getDrillFileName( const DRILL_SPAN& aSpan, bool aNPTH, bool aMerge_PTH_NPTH ) const
 {
     // Gerber files extension is always .gbr.
     // Therefore, to mark drill files, add "-drl" to the filename.

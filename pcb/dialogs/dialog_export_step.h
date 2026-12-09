@@ -89,5 +89,5 @@ private:
     JOB_EXPORT_PCB_3D* m_job;
     UNIT_BINDER        m_originX;
     UNIT_BINDER        m_originY;
-    wxString           m_boardPath;      // path to the exported board file
+    wxString           m_boardPath; // path to the exported board file
 };

@@ -54,8 +54,8 @@ class SIBLING_TEMP_FILE;
 KICOMMON_API wxString SafeReadFile( const wxString& aFilePath, const wxString& aReadType );
 
 
-#define LINE_READER_LINE_DEFAULT_MAX        16000000
-#define LINE_READER_LINE_INITIAL_SIZE       5000
+#define LINE_READER_LINE_DEFAULT_MAX 16000000
+#define LINE_READER_LINE_INITIAL_SIZE 5000
 
 /**
  * An abstract class from which implementation specific LINE_READERs may be derived to
@@ -64,7 +64,6 @@ KICOMMON_API wxString SafeReadFile( const wxString& aFilePath, const wxString& a
 class KICOMMON_API LINE_READER
 {
 public:
-
     /**
      * Build a line reader and fixes the length of the maximum supported line length
      * to @a aMaxLineLength.
@@ -90,61 +89,46 @@ public:
      * This may be a file or it may be the clipboard or any other source of lines of text.
      * The returned string is useful for reporting error messages.
      */
-    virtual const wxString& GetSource() const
-    {
-        return m_source;
-    }
+    virtual const wxString& GetSource() const { return m_source; }
 
     /**
      * Return a pointer to the last line that was read in.
      */
-    char* Line() const
-    {
-        return m_line;
-    }
+    char* Line() const { return m_line; }
 
     /**
      * A casting operator that returns a char* pointer to the start of the line buffer.
      */
-    operator char* () const
-    {
-        return Line();
-    }
+    operator char*() const { return Line(); }
 
     /**
      * Return the line number of the last line read from this LINE_READER.
      *
      * Lines start from 1.
      */
-    virtual unsigned LineNumber() const
-    {
-        return m_lineNum;
-    }
+    virtual unsigned LineNumber() const { return m_lineNum; }
 
     /**
      * Return the number of bytes in the last line read from this LINE_READER.
      */
-    unsigned Length() const
-    {
-        return m_length;
-    }
+    unsigned Length() const { return m_length; }
 
 protected:
     /**
      * Will expand the capacity of @a line up to maxLineLength but not greater, so
      * be careful about making assumptions of @a capacity after calling this.
      */
-    void        expandCapacity( unsigned aNewsize );
+    void expandCapacity( unsigned aNewsize );
 
-    unsigned    m_length;         ///< no. bytes in line before trailing nul.
-    unsigned    m_lineNum;
+    unsigned m_length; ///< no. bytes in line before trailing nul.
+    unsigned m_lineNum;
 
-    char*       m_line;           ///< the read line of UTF8 text
-    unsigned    m_capacity;       ///< no. bytes allocated for line.
+    char*    m_line;     ///< the read line of UTF8 text
+    unsigned m_capacity; ///< no. bytes allocated for line.
 
-    unsigned    m_maxLineLength;  ///< maximum allowed capacity using resizing.
+    unsigned m_maxLineLength; ///< maximum allowed capacity using resizing.
 
-    wxString    m_source;         ///< origin of text lines, e.g. filename or "clipboard"
+    wxString m_source; ///< origin of text lines, e.g. filename or "clipboard"
 };
 
 
@@ -187,8 +171,7 @@ public:
      *  reported line number will always be one greater than what is provided here.
      * @param aMaxLineLength is the number of bytes to use in the line buffer.
      */
-    FILE_LINE_READER( FILE* aFile, const wxString& aFileName, bool doOwn = true,
-                      unsigned aStartingLineNumber = 0,
+    FILE_LINE_READER( FILE* aFile, const wxString& aFileName, bool doOwn = true, unsigned aStartingLineNumber = 0,
                       unsigned aMaxLineLength = LINE_READER_LINE_DEFAULT_MAX );
 
     /**
@@ -213,8 +196,8 @@ public:
     long int CurPos();
 
 protected:
-    bool    m_iOwn; ///< if I own the file, I'll promise to close it, else not.
-    FILE*   m_fp;   ///< I may own this file, but might not.
+    bool  m_iOwn; ///< if I own the file, I'll promise to close it, else not.
+    FILE* m_fp;   ///< I may own this file, but might not.
 };
 
 
@@ -224,11 +207,10 @@ protected:
 class KICOMMON_API STRING_LINE_READER : public LINE_READER
 {
 protected:
-    std::string     m_lines;
-    size_t          m_ndx;
+    std::string m_lines;
+    size_t      m_ndx;
 
 public:
-
     /**
      * Construct a string line reader.
      *
@@ -269,11 +251,11 @@ public:
     char* ReadLine() override;
 
 protected:
-    wxInputStream* m_stream;        ///< The input stream to read.  No ownership of this pointer.
+    wxInputStream* m_stream; ///< The input stream to read.  No ownership of this pointer.
 };
 
 
-#define OUTPUTFMTBUFZ    500        ///< default buffer size for any OUTPUT_FORMATTER
+#define OUTPUTFMTBUFZ 500 ///< default buffer size for any OUTPUT_FORMATTER
 
 /**
  * An interface used to output 8 bit text in a convenient way.
@@ -321,7 +303,7 @@ protected:
      */
     virtual void write( const char* aOutBuf, int aCount ) = 0;
 
-#if defined(__GNUG__)   // The GNU C++ compiler defines this
+#if defined( __GNUG__ ) // The GNU C++ compiler defines this
 
     // When used on a C++ function, we must account for the "this" pointer,
     // so increase the STRING-INDEX and FIRST-TO_CHECK by one.
@@ -330,8 +312,8 @@ protected:
 #define PRINTF_FUNC_N __attribute__( ( format( printf, 3, 4 ) ) )
 #define PRINTF_FUNC __attribute__( ( format( printf, 2, 3 ) ) )
 #else
-#define PRINTF_FUNC_N     // nothing
-#define PRINTF_FUNC       // nothing
+#define PRINTF_FUNC_N // nothing
+#define PRINTF_FUNC   // nothing
 #endif
 
 public:
@@ -401,9 +383,9 @@ public:
      *
      * @throw IO_ERROR, if there is any kind of problem with the input string.
      */
-     virtual std::string Quotes( const std::string& aWrapee ) const;
+    virtual std::string Quotes( const std::string& aWrapee ) const;
 
-     std::string Quotew( const wxString& aWrapee ) const;
+    std::string Quotew( const wxString& aWrapee ) const;
 
     /**
      * Performs any cleanup needed at the end of a write.
@@ -412,12 +394,11 @@ public:
     virtual bool Finish() { return true; }
 
 private:
-    std::vector<char>   m_buffer;
-    char                quoteChar[2];
+    std::vector<char> m_buffer;
+    char              quoteChar[2];
 
     int sprint( const char* fmt, ... );
     int vprint( const char* fmt, va_list ap );
-
 };
 
 
@@ -433,32 +414,23 @@ public:
      * Reserve space in the buffer.
      */
     STRING_FORMATTER( int aReserve = OUTPUTFMTBUFZ, char aQuoteChar = '"' ) :
-        OUTPUTFORMATTER( aReserve, aQuoteChar )
+            OUTPUTFORMATTER( aReserve, aQuoteChar )
     {
     }
 
     /**
      * Clear the buffer and empties the internal string.
      */
-    void Clear()
-    {
-        m_mystring.clear();
-    }
+    void Clear() { m_mystring.clear(); }
 
     /**
      * Removes whitespace, '(', and ')' from the string.
      */
     void StripUseless();
 
-    const std::string& GetString()
-    {
-        return m_mystring;
-    }
+    const std::string& GetString() { return m_mystring; }
 
-    std::string& MutableString()
-    {
-        return m_mystring;
-    }
+    std::string& MutableString() { return m_mystring; }
 
 protected:
     void write( const char* aOutBuf, int aCount ) override;
@@ -482,7 +454,6 @@ private:
 class KICOMMON_API FILE_OUTPUTFORMATTER : public OUTPUTFORMATTER
 {
 public:
-
     /**
      * @param aFileName is the full filename to open and save to as a text file.
      * @param aMode is what you would pass to wxFopen()'s mode, defaults to wxT( "wt" )
@@ -491,8 +462,7 @@ public:
      *                   special characters in them).
      * @throw IO_ERROR if the sibling temp file cannot be created.
      */
-    FILE_OUTPUTFORMATTER( const wxString& aFileName, const wxChar* aMode = wxT( "wt" ),
-                          char aQuoteChar = '"' );
+    FILE_OUTPUTFORMATTER( const wxString& aFileName, const wxChar* aMode = wxT( "wt" ), char aQuoteChar = '"' );
 
     ~FILE_OUTPUTFORMATTER();
 
@@ -522,9 +492,9 @@ protected:
 class KICOMMON_API PRETTIFIED_FILE_OUTPUTFORMATTER : public OUTPUTFORMATTER
 {
 public:
-    PRETTIFIED_FILE_OUTPUTFORMATTER( const wxString& aFileName,
-            KICAD_FORMAT::FORMAT_MODE aFormatMode = KICAD_FORMAT::FORMAT_MODE::NORMAL,
-            const wxChar* aMode = wxT( "wt" ), char aQuoteChar = '"' );
+    PRETTIFIED_FILE_OUTPUTFORMATTER( const wxString&           aFileName,
+                                     KICAD_FORMAT::FORMAT_MODE aFormatMode = KICAD_FORMAT::FORMAT_MODE::NORMAL,
+                                     const wxChar* aMode = wxT( "wt" ), char aQuoteChar = '"' );
 
     ~PRETTIFIED_FILE_OUTPUTFORMATTER();
 

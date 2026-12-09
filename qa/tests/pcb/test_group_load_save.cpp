@@ -40,7 +40,7 @@ struct GROUP_LOAD_TEST_CASE
 };
 
 
-struct GROUP_LOAD_BOARD_TEST_CASE: public KI_TEST::BOARD_LOAD_TEST_CASE
+struct GROUP_LOAD_BOARD_TEST_CASE : public KI_TEST::BOARD_LOAD_TEST_CASE
 {
     // List of items to check on this board
     std::vector<GROUP_LOAD_TEST_CASE> m_groupCases;
@@ -88,19 +88,17 @@ const std::vector<GROUP_LOAD_BOARD_TEST_CASE> GroupsLoadSave_testCases{
  *
  * But it's less good at programmatic generation of interesting groups in the first place.
  */
-BOOST_DATA_TEST_CASE( GroupsLoadSave, boost::unit_test::data::make( GroupsLoadSave_testCases ),
-                      testCase )
+BOOST_DATA_TEST_CASE( GroupsLoadSave, boost::unit_test::data::make( GroupsLoadSave_testCases ), testCase )
 {
     const auto doBoardTest = [&]( const BOARD& aBoard )
     {
         for( const GROUP_LOAD_TEST_CASE& groupTestCase : testCase.m_groupCases )
         {
-            BOOST_TEST_MESSAGE( "Checking for group with UUID: "
-                                << groupTestCase.m_searchUuid.AsString()
-                                << " and name: " << groupTestCase.m_expectedName );
+            BOOST_TEST_MESSAGE( "Checking for group with UUID: " << groupTestCase.m_searchUuid.AsString()
+                                                                 << " and name: " << groupTestCase.m_expectedName );
 
-            const auto& group = static_cast<PCB_GROUP&>( KI_TEST::RequireBoardItemWithTypeAndId(
-                    aBoard, PCB_GROUP_T, groupTestCase.m_searchUuid ) );
+            const auto& group = static_cast<PCB_GROUP&>(
+                    KI_TEST::RequireBoardItemWithTypeAndId( aBoard, PCB_GROUP_T, groupTestCase.m_searchUuid ) );
 
             BOOST_CHECK_EQUAL( group.IsLocked(), groupTestCase.m_expectedLocked );
             BOOST_CHECK_EQUAL( group.GetName(), groupTestCase.m_expectedName );

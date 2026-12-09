@@ -149,7 +149,7 @@ BOOST_AUTO_TEST_CASE( LegacyPinMapConversion )
     std::unordered_map<wxString, std::vector<wxString>> assignments;
     assignments[wxS( "1" )] = { wxS( "1" ) };
     assignments[wxS( "4" )] = { wxS( "4" ), wxS( "9" ) };
-    assignments[wxS( "7" )] = {};   // empty assignment is skipped
+    assignments[wxS( "7" )] = {}; // empty assignment is skipped
 
     PIN_MAP map = MakeLegacyPinMap( wxS( "Database" ), assignments );
 

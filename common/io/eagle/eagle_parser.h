@@ -47,8 +47,8 @@ struct EPART;
 struct ETEXT;
 struct ESEGMENT;
 
-typedef std::unordered_map<wxString, wxXmlNode*> NODE_MAP;
-typedef std::map<wxString, EINSTANCE*> EINSTANCE_MAP;
+typedef std::unordered_map<wxString, wxXmlNode*>   NODE_MAP;
+typedef std::map<wxString, EINSTANCE*>             EINSTANCE_MAP;
 typedef std::map<wxString, std::unique_ptr<EPART>> EPART_MAP;
 
 /// Translates Eagle special characters to their counterparts in KiCad.
@@ -83,8 +83,9 @@ struct XML_PARSER_ERROR : std::runtime_error
      * @param aMessage is an explanatory error message.
      */
     XML_PARSER_ERROR( const wxString& aMessage ) noexcept :
-        std::runtime_error( "XML parser failed - " + aMessage.ToStdString() )
-    {}
+            std::runtime_error( "XML parser failed - " + aMessage.ToStdString() )
+    {
+    }
 };
 
 
@@ -96,10 +97,11 @@ struct TRIPLET
     const char* value;
 
     TRIPLET( const char* aElement, const char* aAttribute = "", const char* aValue = "" ) :
-        element( aElement ),
-        attribute( aAttribute ),
-        value( aValue )
-    {}
+            element( aElement ),
+            attribute( aAttribute ),
+            value( aValue )
+    {
+    }
 };
 
 
@@ -121,26 +123,17 @@ class XPATH
     std::vector<TRIPLET> p;
 
 public:
-    void push( const char* aPathSegment, const char* aAttribute="" )
-    {
-        p.emplace_back( aPathSegment, aAttribute );
-    }
+    void push( const char* aPathSegment, const char* aAttribute = "" ) { p.emplace_back( aPathSegment, aAttribute ); }
 
-    void clear()    { p.clear(); }
+    void clear() { p.clear(); }
 
-    void pop()      { p.pop_back(); }
+    void pop() { p.pop_back(); }
 
     /// modify the last path node's value
-    void Value( const char* aValue )
-    {
-        p.back().value = aValue;
-    }
+    void Value( const char* aValue ) { p.back().value = aValue; }
 
     /// Modify the last path node's attribute.
-    void Attribute( const char* aAttribute )
-    {
-        p.back().attribute = aAttribute;
-    }
+    void Attribute( const char* aAttribute ) { p.back().attribute = aAttribute; }
 
     /// Return the contents of the XPATH as a single string.
     wxString Contents()
@@ -149,7 +142,7 @@ public:
 
         wxString ret;
 
-        for( CITER_TRIPLET it = p.begin();  it != p.end();  ++it )
+        for( CITER_TRIPLET it = p.begin(); it != p.end(); ++it )
         {
             if( it != p.begin() )
                 ret += '.';
@@ -178,7 +171,7 @@ public:
  * @throw XML_PARSER_ERROR - an exception is thrown if the parsing fails or if the conversion to
  *        type T is unknown.
  */
-template<typename T>
+template <typename T>
 T Convert( const wxString& aValue [[maybe_unused]] )
 {
     throw XML_PARSER_ERROR( "Conversion failed. Unknown type." );
@@ -219,7 +212,9 @@ VECTOR2I ConvertEagleTextSize( const std::optional<wxString>& font, const ECOORD
 struct EAGLE_BASE
 {
     EAGLE_BASE( IO_BASE* aIo = nullptr ) :
-        io( aIo ) {}
+            io( aIo )
+    {
+    }
 
     IO_BASE* io;
 
@@ -293,7 +288,7 @@ struct EDESCRIPTION : public EAGLE_BASE
      *           >
      */
 
-    wxString text;
+    wxString                text;
     std::optional<wxString> language;
 
     EDESCRIPTION( wxXmlNode* aDescription, IO_BASE* aIo = nullptr );
@@ -305,10 +300,10 @@ struct ECOORD : public EAGLE_BASE
 {
     enum EAGLE_UNIT
     {
-        EU_NM,     ///< nanometers
-        EU_MM,     ///< millimeters
-        EU_INCH,   ///< inches
-        EU_MIL,    ///< mils/thous
+        EU_NM,   ///< nanometers
+        EU_MM,   ///< millimeters
+        EU_INCH, ///< inches
+        EU_MIL,  ///< mils/thous
     };
 
     /// Value expressed in nanometers.
@@ -317,55 +312,34 @@ struct ECOORD : public EAGLE_BASE
     /// Unit used for the value field.
     static constexpr EAGLE_UNIT ECOORD_UNIT = EU_NM;
 
-    ECOORD()
-        : value( 0 )
+    ECOORD() :
+            value( 0 )
     {
     }
 
-    ECOORD( int aValue, enum EAGLE_UNIT aUnit )
-        : value( ConvertToNm( aValue, aUnit ) )
+    ECOORD( int aValue, enum EAGLE_UNIT aUnit ) :
+            value( ConvertToNm( aValue, aUnit ) )
     {
     }
 
     ECOORD( const wxString& aValue, enum EAGLE_UNIT aUnit );
 
-    int ToMils() const
-    {
-        return value / 25400;
-    }
+    int ToMils() const { return value / 25400; }
 
-    int To100NanoMeters() const
-    {
-        return value / 100;
-    }
+    int To100NanoMeters() const { return value / 100; }
 
-    int ToNanoMeters() const
-    {
-        return value;
-    }
+    int ToNanoMeters() const { return value; }
 
-    float ToMm() const
-    {
-        return value / 1000000.0;
-    }
+    float ToMm() const { return value / 1000000.0; }
 
     int ToSchUnits() const { return To100NanoMeters(); }
     int ToPcbUnits() const { return ToNanoMeters(); }
 
-    ECOORD operator+( const ECOORD& aOther ) const
-    {
-        return ECOORD( value + aOther.value, ECOORD_UNIT );
-    }
+    ECOORD operator+( const ECOORD& aOther ) const { return ECOORD( value + aOther.value, ECOORD_UNIT ); }
 
-    ECOORD operator-( const ECOORD& aOther ) const
-    {
-        return ECOORD( value - aOther.value, ECOORD_UNIT );
-    }
+    ECOORD operator-( const ECOORD& aOther ) const { return ECOORD( value - aOther.value, ECOORD_UNIT ); }
 
-    bool operator==( const ECOORD& aOther ) const
-    {
-        return value == aOther.value;
-    }
+    bool operator==( const ECOORD& aOther ) const { return value == aOther.value; }
 
     /// Converts a size expressed in a certain unit to nanometers.
     static long long int ConvertToNm( int aValue, enum EAGLE_UNIT aUnit );
@@ -388,13 +362,15 @@ struct ENET : public EAGLE_BASE
     std::vector<std::unique_ptr<ESEGMENT>> segments;
 
     ENET( int aNetCode, const wxString& aNetName ) :
-        netname( aNetName ),
-        netcode( aNetCode )
-    {}
+            netname( aNetName ),
+            netcode( aNetCode )
+    {
+    }
 
     ENET() :
-        netcode( 0 )
-    {}
+            netcode( 0 )
+    {
+    }
 
     ENET( wxXmlNode* aNet, IO_BASE* aIo = nullptr );
 };
@@ -403,21 +379,23 @@ struct ENET : public EAGLE_BASE
 /// Eagle rotation
 struct EROT
 {
-    bool    mirror;
-    bool    spin;
-    double  degrees;
+    bool   mirror;
+    bool   spin;
+    double degrees;
 
     EROT() :
-        mirror( false ),
-        spin( false ),
-        degrees( 0 )
-    {}
+            mirror( false ),
+            spin( false ),
+            degrees( 0 )
+    {
+    }
 
     EROT( double aDegrees ) :
-        mirror( false ),
-        spin( false ),
-        degrees( aDegrees )
-    {}
+            mirror( false ),
+            spin( false ),
+            degrees( aDegrees )
+    {
+    }
 };
 
 
@@ -433,9 +411,9 @@ struct EVERTEX : public EAGLE_BASE
      *           >
      *           <!-- curve: The curvature from this vertex to the next one -->
      */
-    ECOORD                 x;
-    ECOORD                 y;
-    std::optional<double>  curve;      ///< range is -359.9..359.9
+    ECOORD                x;
+    ECOORD                y;
+    std::optional<double> curve; ///< range is -359.9..359.9
 
     EVERTEX( wxXmlNode* aVertex, IO_BASE* aIo = nullptr );
 };
@@ -470,20 +448,26 @@ struct EWIRE : public EAGLE_BASE
     int    layer;
 
     // for style: (continuous | longdash | shortdash | dashdot)
-    enum { CONTINUOUS,
-           LONGDASH,
-           SHORTDASH,
-           DASHDOT };
+    enum
+    {
+        CONTINUOUS,
+        LONGDASH,
+        SHORTDASH,
+        DASHDOT
+    };
 
     std::optional<wxString> extent;
     std::optional<int>      style;
     std::optional<double>   curve; ///< range is -359.9..359.9
 
     // for cap: (flat | round)
-    enum { FLAT,
-           ROUND };
+    enum
+    {
+        FLAT,
+        ROUND
+    };
 
-    std::optional<int>     cap;
+    std::optional<int> cap;
 
     // TODO add grouprefs
 
@@ -503,8 +487,8 @@ struct EJUNCTION : public EAGLE_BASE
      *           >
      */
 
-    ECOORD     x;
-    ECOORD     y;
+    ECOORD x;
+    ECOORD y;
 
     EJUNCTION( wxXmlNode* aJunction, IO_BASE* aIo = nullptr );
 };
@@ -565,8 +549,8 @@ struct EVIA : public EAGLE_BASE
      */
     ECOORD                  x;
     ECOORD                  y;
-    int                     layer_front_most;   /// < extent
-    int                     layer_back_most;    /// < inclusive
+    int                     layer_front_most; /// < extent
+    int                     layer_back_most;  /// < inclusive
     ECOORD                  drill;
     std::optional<ECOORD>   diam;
     std::optional<wxString> shape;
@@ -685,16 +669,17 @@ struct EATTR : public EAGLE_BASE
     std::optional<double>   ratio;
     std::optional<EROT>     rot;
 
-    enum {  // for 'display'
+    enum
+    { // for 'display'
         Off,
         VALUE,
         NAME,
         BOTH,
     };
 
-    std::optional<bool>     constant;
-    std::optional<int>      display;
-    std::optional<int>      align;
+    std::optional<bool> constant;
+    std::optional<int>  display;
+    std::optional<int>  align;
 
     // TODO add groupdefs
 
@@ -780,7 +765,8 @@ struct ETEXT : public EAGLE_BASE
     std::optional<double>   ratio;
     std::optional<EROT>     rot;
 
-    enum {          // for align
+    enum
+    { // for align
         CENTER = 0,
         CENTER_LEFT,
         TOP_CENTER,
@@ -788,10 +774,10 @@ struct ETEXT : public EAGLE_BASE
         TOP_RIGHT,
 
         // opposites are -1 x above, used by code tricks in here
-        CENTER_RIGHT  = -CENTER_LEFT,
+        CENTER_RIGHT = -CENTER_LEFT,
         BOTTOM_CENTER = -TOP_CENTER,
-        BOTTOM_LEFT   = -TOP_RIGHT,
-        BOTTOM_RIGHT  = -TOP_LEFT,
+        BOTTOM_LEFT = -TOP_RIGHT,
+        BOTTOM_RIGHT = -TOP_LEFT,
     };
 
     std::optional<int> align;
@@ -828,13 +814,13 @@ struct EFRAME : public EAGLE_BASE
      *           grouprefs     IDREFS         #IMPLIED
      *           >
      */
-    ECOORD   x1;
-    ECOORD   y1;
-    ECOORD   x2;
-    ECOORD   y2;
-    int      columns;
-    int      rows;
-    int      layer;
+    ECOORD              x1;
+    ECOORD              y1;
+    ECOORD              x2;
+    ECOORD              y2;
+    int                 columns;
+    int                 rows;
+    int                 layer;
     std::optional<bool> border_left;
     std::optional<bool> border_top;
     std::optional<bool> border_right;
@@ -880,7 +866,8 @@ struct EPAD : public EPAD_COMMON
     std::optional<ECOORD> diameter;
 
     // for shape: (square | round | octagon | long | offset)
-    enum {
+    enum
+    {
         UNDEF = -1,
         SQUARE,
         ROUND,
@@ -989,9 +976,10 @@ struct EPOLYGON : public EAGLE_BASE
     //  - KiCad high priority drawn first
     // So since Eagle has an upper limit we define this, used for the cases
     // where no rank is specified.
-    static const int    max_priority = 6;
+    static const int max_priority = 6;
 
-    enum {      // for pour
+    enum
+    { // for pour
         ESOLID,
         EHATCH,
         ECUTOUT,
@@ -1047,7 +1035,7 @@ struct EVARIANT : public EAGLE_BASE
      *           >
      *           <!-- technology: Only in part context -->
      */
-    wxString     name;
+    wxString                name;
     std::optional<bool>     populate;
     std::optional<wxString> value;
     std::optional<wxString> technology;
@@ -1197,79 +1185,79 @@ struct EAGLE_LAYER : public EAGLE_BASE
 {
     enum
     {
-        TOP         = 1,
-        ROUTE2      = 2,
-        ROUTE3      = 3,
-        ROUTE4      = 4,
-        ROUTE5      = 5,
-        ROUTE6      = 6,
-        ROUTE7      = 7,
-        ROUTE8      = 8,
-        ROUTE9      = 9,
-        ROUTE10     = 10,
-        ROUTE11     = 11,
-        ROUTE12     = 12,
-        ROUTE13     = 13,
-        ROUTE14     = 14,
-        ROUTE15     = 15,
-        BOTTOM      = 16,
-        PADS        = 17,
-        VIAS        = 18,
-        UNROUTED    = 19,
-        DIMENSION   = 20,
-        TPLACE      = 21,
-        BPLACE      = 22,
-        TORIGINS    = 23,
-        BORIGINS    = 24,
-        TNAMES      = 25,
-        BNAMES      = 26,
-        TVALUES     = 27,
-        BVALUES     = 28,
-        TSTOP       = 29,
-        BSTOP       = 30,
-        TCREAM      = 31,
-        BCREAM      = 32,
-        TFINISH     = 33,
-        BFINISH     = 34,
-        TGLUE       = 35,
-        BGLUE       = 36,
-        TTEST       = 37,
-        BTEST       = 38,
-        TKEEPOUT    = 39,
-        BKEEPOUT    = 40,
-        TRESTRICT   = 41,
-        BRESTRICT   = 42,
-        VRESTRICT   = 43,
-        DRILLS      = 44,
-        HOLES       = 45,
-        MILLING     = 46,
-        MEASURES    = 47,
-        DOCUMENT    = 48,
+        TOP = 1,
+        ROUTE2 = 2,
+        ROUTE3 = 3,
+        ROUTE4 = 4,
+        ROUTE5 = 5,
+        ROUTE6 = 6,
+        ROUTE7 = 7,
+        ROUTE8 = 8,
+        ROUTE9 = 9,
+        ROUTE10 = 10,
+        ROUTE11 = 11,
+        ROUTE12 = 12,
+        ROUTE13 = 13,
+        ROUTE14 = 14,
+        ROUTE15 = 15,
+        BOTTOM = 16,
+        PADS = 17,
+        VIAS = 18,
+        UNROUTED = 19,
+        DIMENSION = 20,
+        TPLACE = 21,
+        BPLACE = 22,
+        TORIGINS = 23,
+        BORIGINS = 24,
+        TNAMES = 25,
+        BNAMES = 26,
+        TVALUES = 27,
+        BVALUES = 28,
+        TSTOP = 29,
+        BSTOP = 30,
+        TCREAM = 31,
+        BCREAM = 32,
+        TFINISH = 33,
+        BFINISH = 34,
+        TGLUE = 35,
+        BGLUE = 36,
+        TTEST = 37,
+        BTEST = 38,
+        TKEEPOUT = 39,
+        BKEEPOUT = 40,
+        TRESTRICT = 41,
+        BRESTRICT = 42,
+        VRESTRICT = 43,
+        DRILLS = 44,
+        HOLES = 45,
+        MILLING = 46,
+        MEASURES = 47,
+        DOCUMENT = 48,
         REFERENCELC = 49,
         REFERENCELS = 50,
-        TDOCU       = 51,
-        BDOCU       = 52,
-        NETS        = 91,
-        BUSSES      = 92,
-        PINS        = 93,
-        SYMBOLS     = 94,
-        NAMES       = 95,
-        VALUES      = 96,
-        INFO        = 97,
-        GUIDE       = 98,
-        USERLAYER1  = 160,
-        USERLAYER2  = 161,
+        TDOCU = 51,
+        BDOCU = 52,
+        NETS = 91,
+        BUSSES = 92,
+        PINS = 93,
+        SYMBOLS = 94,
+        NAMES = 95,
+        VALUES = 96,
+        INFO = 97,
+        GUIDE = 98,
+        USERLAYER1 = 160,
+        USERLAYER2 = 161,
         USERDRAWINGS = 162,
-        USERMARGIN  = 163,
-        USER1       = 170,
-        USER2       = 171,
-        USER3       = 172,
-        USER4       = 173,
-        USER5       = 174,
-        USER6       = 175,
-        USER7       = 176,
-        USER8       = 177,
-        USER9       = 178
+        USERMARGIN = 163,
+        USER1 = 170,
+        USER2 = 171,
+        USER3 = 172,
+        USER4 = 173,
+        USER5 = 174,
+        USER6 = 175,
+        USER7 = 176,
+        USER8 = 177,
+        USER9 = 178
     };
 };
 
@@ -1291,8 +1279,8 @@ struct EGATE : public EAGLE_BASE
     wxString name;
     wxString symbol;
 
-    ECOORD  x;
-    ECOORD  y;
+    ECOORD x;
+    ECOORD y;
 
     std::optional<int> addlevel;
     std::optional<int> swaplevel;
@@ -1563,7 +1551,7 @@ struct ESCHEMATIC_GROUP : public EAGLE_BASE
      *           grouprefs         IDREFS         #IMPLIED
      *           >
      */
-    wxString     name;
+    wxString                name;
     std::optional<bool>     selectable;
     std::optional<ECOORD>   width;
     std::optional<ECOORD>   titleSize;
@@ -1724,7 +1712,7 @@ struct EBUS : public EAGLE_BASE
      *           >
      */
 
-    wxString name;
+    wxString                               name;
     std::vector<std::unique_ptr<ESEGMENT>> segments;
 
     EBUS( wxXmlNode* aBus, IO_BASE* aIo = nullptr );
@@ -1883,11 +1871,11 @@ struct EPACKAGE : public EAGLE_BASE
      *           <!-- library_version and library_locally_modified: Only in managed libraries
      *                inside boards or schematics -->
      */
-    wxString     name;
-    std::optional<EURN>     urn;
-    std::optional<bool>     locally_modified;
-    std::optional<int>      library_version;
-    std::optional<bool>     library_locally_modified;
+    wxString            name;
+    std::optional<EURN> urn;
+    std::optional<bool> locally_modified;
+    std::optional<int>  library_version;
+    std::optional<bool> library_locally_modified;
 
     std::optional<EDESCRIPTION>              description;
     std::vector<std::unique_ptr<EPOLYGON>>   polygons;
@@ -1962,11 +1950,11 @@ struct ESYMBOL : public EAGLE_BASE
      *                inside boards or schematics -->
      */
 
-    wxString     name;
-    std::optional<EURN>     urn;
-    std::optional<bool>     locally_modified;
-    std::optional<int>      library_version;
-    std::optional<bool>     library_locally_modified;
+    wxString            name;
+    std::optional<EURN> urn;
+    std::optional<bool> locally_modified;
+    std::optional<int>  library_version;
+    std::optional<bool> library_locally_modified;
 
     std::optional<EDESCRIPTION>              description;
     std::vector<std::unique_ptr<EPOLYGON>>   polygons;
@@ -1993,8 +1981,8 @@ struct ELIBRARY : public EAGLE_BASE
      *           <!-- name: Only in libraries used inside boards or schematics -->
      *           <!-- urn: Only in online libraries used inside boards or schematics -->
      */
-    wxString                name;
-    std::optional<EURN>     urn;
+    wxString            name;
+    std::optional<EURN> urn;
 
     std::optional<EDESCRIPTION>                      description;
     std::map<wxString, std::unique_ptr<EPACKAGE>>    packages;

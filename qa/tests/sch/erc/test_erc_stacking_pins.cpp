@@ -35,8 +35,7 @@ namespace
 {
 struct ERC_REGRESSION_TEST_FIXTURE
 {
-    ERC_REGRESSION_TEST_FIXTURE()
-    { }
+    ERC_REGRESSION_TEST_FIXTURE() {}
 
     SETTINGS_MANAGER           m_settingsManager;
     std::unique_ptr<SCHEMATIC> m_schematic;
@@ -46,8 +45,8 @@ struct ERC_REGRESSION_TEST_FIXTURE
 
 BOOST_FIXTURE_TEST_CASE( ERCStackingPins, ERC_REGRESSION_TEST_FIXTURE )
 {
-    LOCALE_IO dummy;
-    auto& enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
+    LOCALE_IO        dummy;
+    auto&            enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
     SCOPED_SET_RESET restore( enabled, enabled );
 
     // Check for Errors when stacking pins
@@ -64,7 +63,7 @@ BOOST_FIXTURE_TEST_CASE( ERCStackingPins, ERC_REGRESSION_TEST_FIXTURE )
             {
                 KI_TEST::LoadSchematic( m_settingsManager, test.first, m_schematic );
 
-                ERC_SETTINGS& settings = m_schematic->ErcSettings();
+                ERC_SETTINGS&                settings = m_schematic->ErcSettings();
                 SHEETLIST_ERC_ITEMS_PROVIDER errors( m_schematic.get() );
 
                 // Skip the "Modified symbol" warning

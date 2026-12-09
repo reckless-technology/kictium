@@ -55,8 +55,8 @@ bool matchesFilter( const DRILL_OPERATION& aOp, const DRILL_CHART_FILTER& aFilte
     if( aOp.m_Attribute == HOLE_ATTRIBUTE::HOLE_PAD_CASTELLATED && !aFilter.m_Castellated )
         return false;
 
-    const bool isVia = aOp.m_Attribute == HOLE_ATTRIBUTE::HOLE_VIA_THROUGH
-                       || aOp.m_Attribute == HOLE_ATTRIBUTE::HOLE_VIA_BURIED;
+    const bool isVia =
+            aOp.m_Attribute == HOLE_ATTRIBUTE::HOLE_VIA_THROUGH || aOp.m_Attribute == HOLE_ATTRIBUTE::HOLE_VIA_BURIED;
 
     if( isVia && !aFilter.m_Vias )
         return false;
@@ -80,56 +80,55 @@ void DRILL_CHART_MODEL::Build( const BOARD& aBoard, const std::vector<DRILL_SPAN
     m_groups.clear();
     m_totals = DRILL_CHART_TOTALS();
 
-    std::map<std::string, DRILL_CHART_GROUP> byKey;
+    std::map<std::string, DRILL_CHART_GROUP>             byKey;
     std::map<std::string, std::set<std::pair<int, int>>> sitesByKey;
 
-    auto collect =
-            [&]( const DRILL_QUERY& aQuery )
+    auto collect = [&]( const DRILL_QUERY& aQuery )
+    {
+        for( const DRILL_OPERATION& op : EnumerateDrillOperations( aBoard, aQuery ) )
+        {
+            if( !matchesFilter( op, aSpec.m_Filter ) )
+                continue;
+
+            const std::string key = m_profile.GroupKeyString( op );
+            auto [it, inserted] = byKey.try_emplace( key );
+            DRILL_CHART_GROUP& group = it->second;
+
+            if( inserted )
             {
-                for( const DRILL_OPERATION& op : EnumerateDrillOperations( aBoard, aQuery ) )
-                {
-                    if( !matchesFilter( op, aSpec.m_Filter ) )
-                        continue;
+                group.m_Key = key;
+                group.m_SymbolKey = key;
+                group.m_Diameter = op.m_Diameter;
+                group.m_SizeXY = op.m_SizeXY;
+                group.m_IsSlot = op.m_IsSlot;
+                group.m_IsRectangle = op.m_IsRectangle;
+                group.m_NotPlated = op.m_NotPlated;
+                group.m_TopLayer = op.m_TopLayer;
+                group.m_BottomLayer = op.m_BottomLayer;
+                group.m_Kind = op.m_Kind;
+                group.m_Attribute = op.m_Attribute;
+                group.m_StubLength = op.m_StubLength;
+                group.m_Filled = op.m_Filled;
+                group.m_Capped = op.m_Capped;
+                group.m_TopCovered = op.m_TopCovered;
+                group.m_BottomCovered = op.m_BottomCovered;
+                group.m_TopPlugged = op.m_TopPlugged;
+                group.m_BottomPlugged = op.m_BottomPlugged;
+                group.m_TopTented = op.m_TopTented;
+                group.m_BottomTented = op.m_BottomTented;
+                group.m_FrontPostMachining = op.m_FrontPostMachining;
+                group.m_BackPostMachining = op.m_BackPostMachining;
+            }
 
-                    const std::string key = m_profile.GroupKeyString( op );
-                    auto [it, inserted] = byKey.try_emplace( key );
-                    DRILL_CHART_GROUP& group = it->second;
+            group.m_OperationCount++;
 
-                    if( inserted )
-                    {
-                        group.m_Key = key;
-                        group.m_SymbolKey = key;
-                        group.m_Diameter = op.m_Diameter;
-                        group.m_SizeXY = op.m_SizeXY;
-                        group.m_IsSlot = op.m_IsSlot;
-                        group.m_IsRectangle = op.m_IsRectangle;
-                        group.m_NotPlated = op.m_NotPlated;
-                        group.m_TopLayer = op.m_TopLayer;
-                        group.m_BottomLayer = op.m_BottomLayer;
-                        group.m_Kind = op.m_Kind;
-                        group.m_Attribute = op.m_Attribute;
-                        group.m_StubLength = op.m_StubLength;
-                        group.m_Filled = op.m_Filled;
-                        group.m_Capped = op.m_Capped;
-                        group.m_TopCovered = op.m_TopCovered;
-                        group.m_BottomCovered = op.m_BottomCovered;
-                        group.m_TopPlugged = op.m_TopPlugged;
-                        group.m_BottomPlugged = op.m_BottomPlugged;
-                        group.m_TopTented = op.m_TopTented;
-                        group.m_BottomTented = op.m_BottomTented;
-                        group.m_FrontPostMachining = op.m_FrontPostMachining;
-                        group.m_BackPostMachining = op.m_BackPostMachining;
-                    }
+            if( op.m_IsSlot )
+                group.m_SlotCount++;
 
-                    group.m_OperationCount++;
-
-                    if( op.m_IsSlot )
-                        group.m_SlotCount++;
-
-                    group.m_Members.push_back( op.Id() );
-                    sitesByKey[key].emplace( op.m_Position.x, op.m_Position.y );
-                }
-            };
+            group.m_Members.push_back( op.Id() );
+            sitesByKey[key].emplace( op.m_Position.x, op.m_Position.y );
+        }
+    };
 
     for( const DRILL_SPAN& span : aSpans )
     {

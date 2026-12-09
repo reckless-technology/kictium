@@ -48,8 +48,7 @@
 #include <eeschema_settings.h>
 
 
-static wxString GetNetNavigatorItemText( const SCH_ITEM* aItem,
-                                         const SCH_SHEET_PATH& aSheetPath,
+static wxString GetNetNavigatorItemText( const SCH_ITEM* aItem, const SCH_SHEET_PATH& aSheetPath,
                                          UNITS_PROVIDER* aUnitsProvider )
 {
     wxString retv;
@@ -91,8 +90,7 @@ static wxString GetNetNavigatorItemText( const SCH_ITEM* aItem,
 
         if( const SYMBOL* symbol = pin->GetParentSymbol() )
         {
-            retv.Printf( _( "Symbol '%s' pin '%s'" ),
-                         symbol->GetRef( &aSheetPath, true ),
+            retv.Printf( _( "Symbol '%s' pin '%s'" ), symbol->GetRef( &aSheetPath, true ),
                          UnescapeString( pin->GetNumber() ) );
 
             if( wxString pinName = UnescapeString( pin->GetShownName() ); !pinName.IsEmpty() )
@@ -109,9 +107,7 @@ static wxString GetNetNavigatorItemText( const SCH_ITEM* aItem,
 
         if( SCH_SHEET* sheet = pin->GetParent() )
         {
-            retv.Printf( _( "Sheet '%s' pin '%s'" ),
-                         sheet->GetName(),
-                         UnescapeString( pin->GetText() ) );
+            retv.Printf( _( "Sheet '%s' pin '%s'" ), sheet->GetName(), UnescapeString( pin->GetText() ) );
         }
 
         break;
@@ -120,8 +116,7 @@ static wxString GetNetNavigatorItemText( const SCH_ITEM* aItem,
     {
         const SCH_LABEL* label = static_cast<const SCH_LABEL*>( aItem );
 
-        retv.Printf( _( "Label '%s' at (%s, %s)" ),
-                     UnescapeString( label->GetText() ),
+        retv.Printf( _( "Label '%s' at (%s, %s)" ), UnescapeString( label->GetText() ),
                      aUnitsProvider->MessageTextFromValue( label->GetPosition().x ),
                      aUnitsProvider->MessageTextFromValue( label->GetPosition().y ) );
         break;
@@ -130,8 +125,7 @@ static wxString GetNetNavigatorItemText( const SCH_ITEM* aItem,
     {
         const SCH_GLOBALLABEL* label = static_cast<const SCH_GLOBALLABEL*>( aItem );
 
-        retv.Printf( _( "Global label '%s' at (%s, %s)" ),
-                     UnescapeString( label->GetText() ),
+        retv.Printf( _( "Global label '%s' at (%s, %s)" ), UnescapeString( label->GetText() ),
                      aUnitsProvider->MessageTextFromValue( label->GetPosition().x ),
                      aUnitsProvider->MessageTextFromValue( label->GetPosition().y ) );
         break;
@@ -140,8 +134,7 @@ static wxString GetNetNavigatorItemText( const SCH_ITEM* aItem,
     {
         const SCH_HIERLABEL* label = static_cast<const SCH_HIERLABEL*>( aItem );
 
-        retv.Printf( _( "Hierarchical label '%s' at (%s, %s)" ),
-                     UnescapeString( label->GetText() ),
+        retv.Printf( _( "Hierarchical label '%s' at (%s, %s)" ), UnescapeString( label->GetText() ),
                      aUnitsProvider->MessageTextFromValue( label->GetPosition().x ),
                      aUnitsProvider->MessageTextFromValue( label->GetPosition().y ) );
         break;
@@ -150,8 +143,7 @@ static wxString GetNetNavigatorItemText( const SCH_ITEM* aItem,
     {
         const SCH_JUNCTION* junction = static_cast<const SCH_JUNCTION*>( aItem );
 
-        retv.Printf( _( "Junction at (%s, %s)" ),
-                     aUnitsProvider->MessageTextFromValue( junction->GetPosition().x ),
+        retv.Printf( _( "Junction at (%s, %s)" ), aUnitsProvider->MessageTextFromValue( junction->GetPosition().x ),
                      aUnitsProvider->MessageTextFromValue( junction->GetPosition().y ) );
         break;
     }
@@ -159,8 +151,7 @@ static wxString GetNetNavigatorItemText( const SCH_ITEM* aItem,
     {
         const SCH_NO_CONNECT* nc = static_cast<const SCH_NO_CONNECT*>( aItem );
 
-        retv.Printf( _( "No-Connect at (%s, %s)" ),
-                     aUnitsProvider->MessageTextFromValue( nc->GetPosition().x ),
+        retv.Printf( _( "No-Connect at (%s, %s)" ), aUnitsProvider->MessageTextFromValue( nc->GetPosition().x ),
                      aUnitsProvider->MessageTextFromValue( nc->GetPosition().y ) );
         break;
     }
@@ -190,14 +181,12 @@ static wxString GetNetNavigatorItemText( const SCH_ITEM* aItem,
     {
         const SCH_DIRECTIVE_LABEL* entry = static_cast<const SCH_DIRECTIVE_LABEL*>( aItem );
 
-        retv.Printf( _( "Netclass label '%s' at (%s, %s)" ),
-                     UnescapeString( entry->GetText() ),
+        retv.Printf( _( "Netclass label '%s' at (%s, %s)" ), UnescapeString( entry->GetText() ),
                      aUnitsProvider->MessageTextFromValue( entry->GetPosition().x ),
                      aUnitsProvider->MessageTextFromValue( entry->GetPosition().y ) );
         break;
     }
-    default:
-        retv.Printf( _( "Unhandled item type %d" ), aItem->Type() );
+    default: retv.Printf( _( "Unhandled item type %d" ), aItem->Type() );
     }
 
     return retv;
@@ -205,7 +194,7 @@ static wxString GetNetNavigatorItemText( const SCH_ITEM* aItem,
 
 
 void SCH_EDIT_FRAME::MakeNetNavigatorNode( const wxString& aNetName, wxTreeItemId aParentId,
-                                           const NET_NAVIGATOR_ITEM_DATA* aSelection,
+                                           const NET_NAVIGATOR_ITEM_DATA*            aSelection,
                                            const SCH_CONNECTIVITY::NAVIGATION_QUERY& aQuery )
 {
     wxCHECK( !aNetName.IsEmpty(), /* void */ );
@@ -250,18 +239,15 @@ void SCH_EDIT_FRAME::MakeNetNavigatorNode( const wxString& aNetName, wxTreeItemI
 
         for( const SCH_ITEM* item : items )
         {
-            if( item->Type() == SCH_LINE_T
-                    || item->Type() == SCH_JUNCTION_T
-                    || item->Type() == SCH_BUS_WIRE_ENTRY_T
-                    || item->Type() == SCH_BUS_BUS_ENTRY_T )
+            if( item->Type() == SCH_LINE_T || item->Type() == SCH_JUNCTION_T || item->Type() == SCH_BUS_WIRE_ENTRY_T
+                || item->Type() == SCH_BUS_BUS_ENTRY_T )
             {
                 continue;
             }
 
             itemData = new NET_NAVIGATOR_ITEM_DATA( sheetPath, item );
-            wxTreeItemId id = m_netNavigator->AppendItem( sheetId,
-                                                          GetNetNavigatorItemText( item, sheetPath, this ),
-                                                          -1, -1, itemData );
+            wxTreeItemId id = m_netNavigator->AppendItem( sheetId, GetNetNavigatorItemText( item, sheetPath, this ), -1,
+                                                          -1, itemData );
 
             if( aSelection && *aSelection == *itemData )
             {
@@ -280,7 +266,7 @@ void SCH_EDIT_FRAME::MakeNetNavigatorNode( const wxString& aNetName, wxTreeItemI
 
 
 void SCH_EDIT_FRAME::RefreshNetNavigator( const NET_NAVIGATOR_ITEM_DATA* aSelection,
-                                          const std::vector<wxString>* aChangedNets )
+                                          const std::vector<wxString>*   aChangedNets )
 {
     wxCHECK( m_netNavigator && m_schematic, /* void */ );
 
@@ -294,8 +280,7 @@ void SCH_EDIT_FRAME::RefreshNetNavigator( const NET_NAVIGATOR_ITEM_DATA* aSelect
                              && m_netNavigatorConnection == m_highlightedConn;
 
     if( !aSelection && !m_netNavigator->IsEmpty()
-        && ( incremental || ( !m_highlightedConn.IsEmpty()
-                              && m_netNavigatorConnection == m_highlightedConn ) ) )
+        && ( incremental || ( !m_highlightedConn.IsEmpty() && m_netNavigatorConnection == m_highlightedConn ) ) )
     {
         const wxTreeItemId selected = m_netNavigator->GetSelection();
 
@@ -316,7 +301,7 @@ void SCH_EDIT_FRAME::RefreshNetNavigator( const NET_NAVIGATOR_ITEM_DATA* aSelect
         m_netNavigatorFilter->Enable( m_highlightedConn.IsEmpty() );
 
     const SCH_CONNECTIVITY::NAVIGATION_QUERY query( *m_schematic );
-    size_t nodeCnt = 0;
+    size_t                                   nodeCnt = 0;
 
     wxWindowUpdateLocker updateLock( m_netNavigator );
     PROF_TIMER           timer;
@@ -336,10 +321,10 @@ void SCH_EDIT_FRAME::RefreshNetNavigator( const NET_NAVIGATOR_ITEM_DATA* aSelect
         while( selected.IsOk() && selected != node )
             selected = m_netNavigator->GetItemParent( selected );
 
-        const bool restoreSelection = selected == node;
-        const bool expanded = m_netNavigator->IsExpanded( node );
+        const bool          restoreSelection = selected == node;
+        const bool          expanded = m_netNavigator->IsExpanded( node );
         std::set<KIID_PATH> expandedSheets;
-        wxTreeItemIdValue cookie;
+        wxTreeItemIdValue   cookie;
 
         for( wxTreeItemId sheet = m_netNavigator->GetFirstChild( node, cookie ); sheet.IsOk();
              sheet = m_netNavigator->GetNextChild( node, cookie ) )
@@ -371,11 +356,11 @@ void SCH_EDIT_FRAME::RefreshNetNavigator( const NET_NAVIGATOR_ITEM_DATA* aSelect
 
     // Determine search mode from settings
     EESCHEMA_SETTINGS* cfg = eeconfig();
-    bool useWildcard = cfg ? cfg->m_AuiPanels.net_nav_search_mode_wildcard : true;
+    bool               useWildcard = cfg ? cfg->m_AuiPanels.net_nav_search_mode_wildcard : true;
 
     // For wildcard mode, wrap filter with wildcards for substring matching by default
     // unless user has already specified wildcards
-    wxString globFilter;
+    wxString                    globFilter;
     std::unique_ptr<std::regex> regexFilter;
 
     if( !filter.IsEmpty() )
@@ -392,8 +377,7 @@ void SCH_EDIT_FRAME::RefreshNetNavigator( const NET_NAVIGATOR_ITEM_DATA* aSelect
             try
             {
                 regexFilter = std::make_unique<std::regex>(
-                        filter.ToStdString(),
-                        std::regex_constants::icase | std::regex_constants::ECMAScript );
+                        filter.ToStdString(), std::regex_constants::icase | std::regex_constants::ECMAScript );
             }
             catch( const std::regex_error& )
             {
@@ -406,9 +390,8 @@ void SCH_EDIT_FRAME::RefreshNetNavigator( const NET_NAVIGATOR_ITEM_DATA* aSelect
     if( m_highlightedConn.IsEmpty() )
     {
         // Create a tree of all nets in the schematic.
-        wxTreeItemId rootId = incremental ? m_netNavigator->GetRootItem()
-                                         : m_netNavigator->AddRoot( _( "Nets" ), 0 );
-        const auto names = incremental ? *aChangedNets : query.NetNames();
+        wxTreeItemId rootId = incremental ? m_netNavigator->GetRootItem() : m_netNavigator->AddRoot( _( "Nets" ), 0 );
+        const auto   names = incremental ? *aChangedNets : query.NetNames();
         // Legacy names arrive sorted by escaped name, engine names in publication order
         bool sortRoot = !incremental && ADVANCED_CFG::GetCfg().m_ConnectivityEngine;
 
@@ -498,8 +481,7 @@ void SCH_EDIT_FRAME::RefreshNetNavigator( const NET_NAVIGATOR_ITEM_DATA* aSelect
 
     timer.Stop();
 
-    wxLogTrace( traceUiProfile, wxS( "Adding %zu nodes to net navigator took %s." ),
-                nodeCnt, timer.to_string() );
+    wxLogTrace( traceUiProfile, wxS( "Adding %zu nodes to net navigator took %s." ), nodeCnt, timer.to_string() );
 }
 
 
@@ -516,7 +498,7 @@ const SCH_ITEM* SCH_EDIT_FRAME::SelectNextPrevNetNavigatorItem( bool aNext )
     wxTreeItemId netNode = m_netNavigator->GetRootItem();
 
     std::vector<wxTreeItemId> netItems;
-    std::list<wxTreeItemId> itemList;
+    std::list<wxTreeItemId>   itemList;
     itemList.push_back( netNode );
 
     while( !itemList.empty() )
@@ -603,7 +585,7 @@ void SCH_EDIT_FRAME::SelectNetNavigatorItem( const NET_NAVIGATOR_ITEM_DATA* aSel
         if( m_netNavigator->ItemHasChildren( sheetId ) )
         {
             wxTreeItemIdValue itemCookie;
-            wxTreeItemId itemId = m_netNavigator->GetFirstChild( sheetId, itemCookie );
+            wxTreeItemId      itemId = m_netNavigator->GetFirstChild( sheetId, itemCookie );
 
             while( itemId.IsOk() )
             {
@@ -711,8 +693,8 @@ void SCH_EDIT_FRAME::onNetNavigatorSelection( wxTreeEvent& aEvent )
 
         // Don't search for child items in screen r-tree.
         item = ( item->Type() == SCH_SHEET_PIN_T || item->Type() == SCH_PIN_T )
-                                                            ? static_cast<const SCH_ITEM*>( item->GetParent() )
-                                                            : item;
+                       ? static_cast<const SCH_ITEM*>( item->GetParent() )
+                       : item;
 
         const SCH_SCREEN* screen = itemData->GetSheetPath().LastScreen();
 
@@ -758,15 +740,14 @@ void SCH_EDIT_FRAME::ToggleNetNavigator()
         else if( cfg->m_AuiPanels.net_nav_panel_docked_size.GetWidth() > 0 )
         {
             // SetAuiPaneSize also updates m_auimgr
-            SetAuiPaneSize( m_auimgr, netNavigatorPane,
-                            cfg->m_AuiPanels.net_nav_panel_docked_size.GetWidth(), -1 );
+            SetAuiPaneSize( m_auimgr, netNavigatorPane, cfg->m_AuiPanels.net_nav_panel_docked_size.GetWidth(), -1 );
         }
     }
     else
     {
         if( netNavigatorPane.IsFloating() )
         {
-            cfg->m_AuiPanels.net_nav_panel_float_size  = netNavigatorPane.floating_size;
+            cfg->m_AuiPanels.net_nav_panel_float_size = netNavigatorPane.floating_size;
         }
         else
         {
@@ -836,14 +817,14 @@ void SCH_EDIT_FRAME::onResizeNetNavigator( wxSizeEvent& aEvent )
 
     if( m_netNavigator->IsShownOnScreen() )
     {
-        cfg->m_AuiPanels.net_nav_panel_float_size  = netNavigatorPane.floating_size;
+        cfg->m_AuiPanels.net_nav_panel_float_size = netNavigatorPane.floating_size;
 
         // initialize net_nav_panel_docked_width and best size only if the netNavigatorPane
         // width is > 0 (i.e. if its size is already set and has meaning)
         // if it is floating, its size is not initialized (only floating_size is initialized)
         // initializing netNavigatorPane.best_size is useful when switching to float pane and
         // after switching to the docked pane, to retrieve the last docked pane width
-        if( netNavigatorPane.rect.width > 50 )    // 50 is a good margin
+        if( netNavigatorPane.rect.width > 50 ) // 50 is a good margin
         {
             cfg->m_AuiPanels.net_nav_panel_docked_size.SetWidth( netNavigatorPane.rect.width );
             netNavigatorPane.best_size.x = netNavigatorPane.rect.width;

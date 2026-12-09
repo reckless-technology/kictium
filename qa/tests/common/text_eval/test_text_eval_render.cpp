@@ -31,20 +31,17 @@ BOOST_AUTO_TEST_SUITE( TextEvalRender )
 
 BOOST_AUTO_TEST_CASE( GrTextWidthEval )
 {
-    KIFONT::FONT* font = KIFONT::FONT::GetFont();
-    VECTOR2I size( 100, 100 );
-    int thickness = 1;
+    KIFONT::FONT*          font = KIFONT::FONT::GetFont();
+    VECTOR2I               size( 100, 100 );
+    int                    thickness = 1;
     const KIFONT::METRICS& metrics = KIFONT::METRICS::Default();
 
     int widthExpr = GRTextWidth( wxS( "@{1+1}" ), font, size, thickness, false, false, metrics );
-    int widthExpected = KiROUND( font->StringBoundaryLimits( wxS( "2" ), size, thickness, false,
-                                                             false, metrics ).x );
-    int widthRaw = KiROUND( font->StringBoundaryLimits( wxS( "@{1+1}" ), size, thickness, false,
-                                                        false, metrics ).x );
+    int widthExpected = KiROUND( font->StringBoundaryLimits( wxS( "2" ), size, thickness, false, false, metrics ).x );
+    int widthRaw = KiROUND( font->StringBoundaryLimits( wxS( "@{1+1}" ), size, thickness, false, false, metrics ).x );
 
     BOOST_CHECK_EQUAL( widthExpr, widthExpected );
     BOOST_CHECK( widthExpr != widthRaw );
 }
 
 BOOST_AUTO_TEST_SUITE_END()
-

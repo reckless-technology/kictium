@@ -60,8 +60,7 @@ static wxString getStringSelection( const wxChoice* aCtrl )
 }
 
 
-DIALOG_SIM_COMMAND::DIALOG_SIM_COMMAND( SIMULATOR_FRAME* aParent,
-                                        std::shared_ptr<SPICE_CIRCUIT_MODEL> aCircuitModel,
+DIALOG_SIM_COMMAND::DIALOG_SIM_COMMAND( SIMULATOR_FRAME* aParent, std::shared_ptr<SPICE_CIRCUIT_MODEL> aCircuitModel,
                                         std::shared_ptr<SPICE_SETTINGS>& aSettings ) :
         DIALOG_SIM_COMMAND_BASE( aParent ),
         m_simulatorFrame( aParent ),
@@ -180,13 +179,15 @@ bool DIALOG_SIM_COMMAND::TransferDataToWindow()
         switch( settings->GetCompatibilityMode() )
         {
         case NGSPICE_COMPATIBILITY_MODE::USER_CONFIG: m_compatibilityMode->SetSelection( 0 ); break;
-        case NGSPICE_COMPATIBILITY_MODE::NGSPICE:     m_compatibilityMode->SetSelection( 1 ); break;
-        case NGSPICE_COMPATIBILITY_MODE::PSPICE:      m_compatibilityMode->SetSelection( 2 ); break;
-        case NGSPICE_COMPATIBILITY_MODE::LTSPICE:     m_compatibilityMode->SetSelection( 3 ); break;
-        case NGSPICE_COMPATIBILITY_MODE::LT_PSPICE:   m_compatibilityMode->SetSelection( 4 ); break;
-        case NGSPICE_COMPATIBILITY_MODE::HSPICE:      m_compatibilityMode->SetSelection( 5 ); break;
-        default:    wxFAIL_MSG( wxString::Format( "Unknown NGSPICE_COMPATIBILITY_MODE %d.",
-                                                  settings->GetCompatibilityMode() ) );       break;
+        case NGSPICE_COMPATIBILITY_MODE::NGSPICE: m_compatibilityMode->SetSelection( 1 ); break;
+        case NGSPICE_COMPATIBILITY_MODE::PSPICE: m_compatibilityMode->SetSelection( 2 ); break;
+        case NGSPICE_COMPATIBILITY_MODE::LTSPICE: m_compatibilityMode->SetSelection( 3 ); break;
+        case NGSPICE_COMPATIBILITY_MODE::LT_PSPICE: m_compatibilityMode->SetSelection( 4 ); break;
+        case NGSPICE_COMPATIBILITY_MODE::HSPICE: m_compatibilityMode->SetSelection( 5 ); break;
+        default:
+            wxFAIL_MSG(
+                    wxString::Format( "Unknown NGSPICE_COMPATIBILITY_MODE %d.", settings->GetCompatibilityMode() ) );
+            break;
         }
 
         auto method = std::find( SIM_METHODS.begin(), SIM_METHODS.end(),
@@ -244,7 +245,7 @@ void DIALOG_SIM_COMMAND::SetPlotSettings( const SIM_TAB* aSimTab )
         if( !plotTab->GetLabelY1().IsEmpty() )
         {
             m_lockY1->SetLabel( wxString::Format( m_lockY1->GetLabel(),
-                                                   axisName( plotTab->GetLabelY1(), plotTab->GetUnitsY1() ) ) );
+                                                  axisName( plotTab->GetLabelY1(), plotTab->GetUnitsY1() ) ) );
             m_y1Units->SetLabel( plotTab->GetUnitsY1() );
 
             double min = 0.0, max = 0.0;
@@ -261,7 +262,7 @@ void DIALOG_SIM_COMMAND::SetPlotSettings( const SIM_TAB* aSimTab )
         if( !plotTab->GetLabelY2().IsEmpty() )
         {
             m_lockY2->SetLabel( wxString::Format( m_lockY2->GetLabel(),
-                                                   axisName( plotTab->GetLabelY2(), plotTab->GetUnitsY2() ) ) );
+                                                  axisName( plotTab->GetLabelY2(), plotTab->GetUnitsY2() ) ) );
             m_y2Units->SetLabel( plotTab->GetUnitsY2() );
 
             double min = 0.0, max = 0.0;
@@ -278,7 +279,7 @@ void DIALOG_SIM_COMMAND::SetPlotSettings( const SIM_TAB* aSimTab )
         if( !plotTab->GetLabelY3().IsEmpty() )
         {
             m_lockY3->SetLabel( wxString::Format( m_lockY3->GetLabel(),
-                                                   axisName( plotTab->GetLabelY3(), plotTab->GetUnitsY3() ) ) );
+                                                  axisName( plotTab->GetLabelY3(), plotTab->GetUnitsY3() ) ) );
             m_y3Units->SetLabel( plotTab->GetUnitsY3() );
 
             double min = 0.0, max = 0.0;
@@ -297,8 +298,8 @@ void DIALOG_SIM_COMMAND::SetPlotSettings( const SIM_TAB* aSimTab )
         m_dottedSecondary->SetValue( plotTab->GetDottedSecondary() );
         m_lineWidth->SetValue( plotTab->GetTraceWidth() );
 
-#define GET_STR( val ) EDA_UNIT_UTILS::UI::MessageTextFromValue( unityScale, EDA_UNITS::UNSCALED, \
-                                                                 val, false /* no units */ )
+#define GET_STR( val )                                                                                                 \
+    EDA_UNIT_UTILS::UI::MessageTextFromValue( unityScale, EDA_UNITS::UNSCALED, val, false /* no units */ )
 
         // An empty margin follows the plot; the hint shows its current value.
         auto showMargin = [&]( wxTextCtrl* aCtrl, int aIndex, int aCurrent )
@@ -318,8 +319,8 @@ void DIALOG_SIM_COMMAND::SetPlotSettings( const SIM_TAB* aSimTab )
 }
 
 
-wxString DIALOG_SIM_COMMAND::evaluateDCControls( wxChoice* aDcSource, wxTextCtrl* aDcStart,
-                                                 wxTextCtrl* aDcStop, wxTextCtrl* aDcIncr )
+wxString DIALOG_SIM_COMMAND::evaluateDCControls( wxChoice* aDcSource, wxTextCtrl* aDcStart, wxTextCtrl* aDcStop,
+                                                 wxTextCtrl* aDcIncr )
 {
     wxString  dcSource;
     wxWindow* ctrlWithError = nullptr;
@@ -349,8 +350,7 @@ wxString DIALOG_SIM_COMMAND::evaluateDCControls( wxChoice* aDcSource, wxTextCtrl
     if( dcSource.Cmp( "TEMP" ) )
         dcSource = m_circuitModel->GetItemName( dcSource );
 
-    return wxString::Format( "%s %s %s %s", dcSource,
-                             SPICE_VALUE( aDcStart->GetValue() ).ToSpiceString(),
+    return wxString::Format( "%s %s %s %s", dcSource, SPICE_VALUE( aDcStart->GetValue() ).ToSpiceString(),
                              SPICE_VALUE( aDcStop->GetValue() ).ToSpiceString(),
                              SPICE_VALUE( aDcIncr->GetValue() ).ToSpiceString() );
 }
@@ -367,32 +367,28 @@ bool DIALOG_SIM_COMMAND::TransferDataFromWindow()
     if( ngspiceSettings && !readSimOptions( simOptions ) )
         return false;
 
-    wxString previousSimCommand = m_simCommand;
+    wxString  previousSimCommand = m_simCommand;
     wxWindow* page = m_simPages->GetCurrentPage();
 
-    if( page == m_pgAC )                // AC small-signal analysis
+    if( page == m_pgAC ) // AC small-signal analysis
     {
         if( !m_pgAC->Validate() )
             return false;
 
-        m_simCommand.Printf( ".ac %s %s %s %s",
-                             scaleToString( m_acScale->GetSelection() ),
-                             m_acPointsNumber->GetValue(),
-                             SPICE_VALUE( m_acFreqStart->GetValue() ).ToSpiceString(),
+        m_simCommand.Printf( ".ac %s %s %s %s", scaleToString( m_acScale->GetSelection() ),
+                             m_acPointsNumber->GetValue(), SPICE_VALUE( m_acFreqStart->GetValue() ).ToSpiceString(),
                              SPICE_VALUE( m_acFreqStop->GetValue() ).ToSpiceString() );
     }
-    else if( page == m_pgSP )           // S-params analysis
+    else if( page == m_pgSP ) // S-params analysis
     {
         if( !m_pgSP->Validate() )
             return false;
 
         m_simCommand.Printf( ".sp %s %s %s %s %s", scaleToString( m_spScale->GetSelection() ),
-                             m_spPointsNumber->GetValue(),
-                             SPICE_VALUE( m_spFreqStart->GetValue() ).ToSpiceString(),
-                             SPICE_VALUE( m_spFreqStop->GetValue() ).ToSpiceString(),
-                             m_spDoNoise ? "1" : "" );
+                             m_spPointsNumber->GetValue(), SPICE_VALUE( m_spFreqStart->GetValue() ).ToSpiceString(),
+                             SPICE_VALUE( m_spFreqStop->GetValue() ).ToSpiceString(), m_spDoNoise ? "1" : "" );
     }
-    else if( page == m_pgDC )           // DC transfer analysis
+    else if( page == m_pgDC ) // DC transfer analysis
     {
         wxString simCmd = wxString( ".dc " );
 
@@ -421,7 +417,7 @@ bool DIALOG_SIM_COMMAND::TransferDataFromWindow()
 
         m_simCommand = simCmd;
     }
-    else if( page == m_pgFFT )          // Fast Fourier transform
+    else if( page == m_pgFFT ) // Fast Fourier transform
     {
         m_simCommand = wxEmptyString;
         wxString vectors;
@@ -437,7 +433,7 @@ bool DIALOG_SIM_COMMAND::TransferDataFromWindow()
 
         m_simCommand += wxT( "fft" ) + vectors;
     }
-    else if( page == m_pgPZ )           // Pole-zero analyses
+    else if( page == m_pgPZ ) // Pole-zero analyses
     {
         wxString input = m_pzInput->GetStringSelection();
         wxString inputRef = m_pzInputRef->GetStringSelection();
@@ -454,15 +450,9 @@ bool DIALOG_SIM_COMMAND::TransferDataFromWindow()
         else if( m_pzAnalyses->GetSelection() == 2 )
             analyses = wxS( "zer" );
 
-        m_simCommand.Printf( ".pz %s %s %s %s %s %s",
-                             input,
-                             inputRef,
-                             output,
-                             outputRef,
-                             transferFunction,
-                             analyses );
+        m_simCommand.Printf( ".pz %s %s %s %s %s %s", input, inputRef, output, outputRef, transferFunction, analyses );
     }
-    else if( page == m_pgNOISE )        // Noise analysis
+    else if( page == m_pgNOISE ) // Noise analysis
     {
         wxString output = m_noiseMeas->GetStringSelection();
         wxString ref = m_noiseRef->GetStringSelection();
@@ -477,21 +467,17 @@ bool DIALOG_SIM_COMMAND::TransferDataFromWindow()
         if( !ref.IsEmpty() )
             ref = wxS( "," ) + m_circuitModel->GetItemName( ref );
 
-        m_simCommand.Printf( ".noise v(%s%s) %s %s %s %s %s %s",
-                             output,
-                             ref,
-                             noiseSource,
-                             scaleToString( m_noiseScale->GetSelection() ),
-                             m_noisePointsNumber->GetValue(),
+        m_simCommand.Printf( ".noise v(%s%s) %s %s %s %s %s %s", output, ref, noiseSource,
+                             scaleToString( m_noiseScale->GetSelection() ), m_noisePointsNumber->GetValue(),
                              SPICE_VALUE( m_noiseFreqStart->GetValue() ).ToSpiceString(),
                              SPICE_VALUE( m_noiseFreqStop->GetValue() ).ToSpiceString(),
                              m_saveAllNoise->GetValue() ? "1" : "" );
     }
-    else if( page == m_pgOP )           // DC operating point analysis
+    else if( page == m_pgOP ) // DC operating point analysis
     {
         m_simCommand = wxString( ".op" );
     }
-    else if( page == m_pgTRAN )         // Transient analysis
+    else if( page == m_pgTRAN ) // Transient analysis
     {
         if( !m_pgTRAN->Validate() )
             return false;
@@ -529,10 +515,9 @@ bool DIALOG_SIM_COMMAND::TransferDataFromWindow()
         else if( !optionals.IsEmpty() )
             optionals = wxS( "0 " ) + optionals;
 
-        m_simCommand.Printf( wxS( ".tran %s %s %s" ), timeStep.ToSpiceString(),
-                             finalTime.ToSpiceString(), optionals );
+        m_simCommand.Printf( wxS( ".tran %s %s %s" ), timeStep.ToSpiceString(), finalTime.ToSpiceString(), optionals );
     }
-    else if( page == m_pgCustom )       // Custom directives
+    else if( page == m_pgCustom ) // Custom directives
     {
         m_simCommand = m_customTxt->GetValue();
     }
@@ -550,11 +535,11 @@ bool DIALOG_SIM_COMMAND::TransferDataFromWindow()
         switch( m_compatibilityMode->GetSelection() )
         {
         case 0: ngspiceSettings->SetCompatibilityMode( NGSPICE_COMPATIBILITY_MODE::USER_CONFIG ); break;
-        case 1: ngspiceSettings->SetCompatibilityMode( NGSPICE_COMPATIBILITY_MODE::NGSPICE );     break;
-        case 2: ngspiceSettings->SetCompatibilityMode( NGSPICE_COMPATIBILITY_MODE::PSPICE );      break;
-        case 3: ngspiceSettings->SetCompatibilityMode( NGSPICE_COMPATIBILITY_MODE::LTSPICE );     break;
-        case 4: ngspiceSettings->SetCompatibilityMode( NGSPICE_COMPATIBILITY_MODE::LT_PSPICE );   break;
-        case 5: ngspiceSettings->SetCompatibilityMode( NGSPICE_COMPATIBILITY_MODE::HSPICE );      break;
+        case 1: ngspiceSettings->SetCompatibilityMode( NGSPICE_COMPATIBILITY_MODE::NGSPICE ); break;
+        case 2: ngspiceSettings->SetCompatibilityMode( NGSPICE_COMPATIBILITY_MODE::PSPICE ); break;
+        case 3: ngspiceSettings->SetCompatibilityMode( NGSPICE_COMPATIBILITY_MODE::LTSPICE ); break;
+        case 4: ngspiceSettings->SetCompatibilityMode( NGSPICE_COMPATIBILITY_MODE::LT_PSPICE ); break;
+        case 5: ngspiceSettings->SetCompatibilityMode( NGSPICE_COMPATIBILITY_MODE::HSPICE ); break;
         }
 
         for( const auto& [key, value] : simOptions )
@@ -569,11 +554,10 @@ bool DIALOG_SIM_COMMAND::TransferDataFromWindow()
 
 bool DIALOG_SIM_COMMAND::readSimOptions( std::map<std::string, wxString>& aOptions )
 {
-    auto showOptionsPage =
-            [&]()
-            {
-                m_notebook1->SetSelection( m_notebook1->FindPage( m_panelSimOptions ) );
-            };
+    auto showOptionsPage = [&]()
+    {
+        m_notebook1->SetSelection( m_notebook1->FindPage( m_panelSimOptions ) );
+    };
 
     if( !m_panelSimOptions->Validate() )
     {
@@ -626,29 +610,25 @@ void DIALOG_SIM_COMMAND::ApplySettings( SIM_TAB* aTab )
     aTab->SetSimOptions( options );
     m_simulatorFrame->ReloadSimulator( m_simCommand, options );
 
-#define TO_INT( ctrl ) (int) EDA_UNIT_UTILS::UI::ValueFromString( unityScale, EDA_UNITS::UNSCALED, \
-                                                                  ctrl->GetValue() )
+#define TO_INT( ctrl ) (int) EDA_UNIT_UTILS::UI::ValueFromString( unityScale, EDA_UNITS::UNSCALED, ctrl->GetValue() )
 
     if( SIM_PLOT_TAB* plotTab = dynamic_cast<SIM_PLOT_TAB*>( aTab ) )
     {
         if( !plotTab->GetLabelY1().IsEmpty() )
         {
-            plotTab->SetY1Scale( m_lockY1->GetValue(),
-                                 SIM_VALUE::ToDouble( m_y1Min->GetValue().ToStdString() ),
+            plotTab->SetY1Scale( m_lockY1->GetValue(), SIM_VALUE::ToDouble( m_y1Min->GetValue().ToStdString() ),
                                  SIM_VALUE::ToDouble( m_y1Max->GetValue().ToStdString() ) );
         }
 
         if( !plotTab->GetLabelY2().IsEmpty() )
         {
-            plotTab->SetY2Scale( m_lockY2->GetValue(),
-                                 SIM_VALUE::ToDouble( m_y2Min->GetValue().ToStdString() ),
+            plotTab->SetY2Scale( m_lockY2->GetValue(), SIM_VALUE::ToDouble( m_y2Min->GetValue().ToStdString() ),
                                  SIM_VALUE::ToDouble( m_y2Max->GetValue().ToStdString() ) );
         }
 
         if( !plotTab->GetLabelY3().IsEmpty() )
         {
-            plotTab->SetY3Scale( m_lockY3->GetValue(),
-                                 SIM_VALUE::ToDouble( m_y3Min->GetValue().ToStdString() ),
+            plotTab->SetY3Scale( m_lockY3->GetValue(), SIM_VALUE::ToDouble( m_y3Min->GetValue().ToStdString() ),
                                  SIM_VALUE::ToDouble( m_y3Max->GetValue().ToStdString() ) );
         }
 
@@ -689,8 +669,8 @@ void DIALOG_SIM_COMMAND::updateDCSources( wxChar aType, wxChoice* aSource )
         for( const SPICE_ITEM& item : m_circuitModel->GetItems() )
         {
             if( ( aType == 'R' && item.model->GetDeviceType() == SIM_MODEL::DEVICE_T::R )
-            ||  ( aType == 'V' && item.model->GetDeviceType() == SIM_MODEL::DEVICE_T::V )
-            ||  ( aType == 'I' && item.model->GetDeviceType() == SIM_MODEL::DEVICE_T::I ) )
+                || ( aType == 'V' && item.model->GetDeviceType() == SIM_MODEL::DEVICE_T::V )
+                || ( aType == 'I' && item.model->GetDeviceType() == SIM_MODEL::DEVICE_T::I ) )
             {
                 sourcesList.insert( item.refName );
             }
@@ -731,9 +711,8 @@ void DIALOG_SIM_COMMAND::parseCommand( const wxString& aCommand )
 
         for( SIM_TYPE type : { ST_OP, ST_DC, ST_AC, ST_TRAN, ST_PZ, ST_NOISE, ST_SP, ST_FFT, ST_UNKNOWN } )
         {
-            m_commandType->Append( SPICE_SIMULATOR::TypeToName( type, true )
-                                        + wxT( "  \u2014  " )
-                                        + SPICE_SIMULATOR::TypeToName( type, false ) );
+            m_commandType->Append( SPICE_SIMULATOR::TypeToName( type, true ) + wxT( "  \u2014  " )
+                                   + SPICE_SIMULATOR::TypeToName( type, false ) );
         }
 
         // Creation fixed the minimum size to fit the short entries
@@ -753,9 +732,8 @@ void DIALOG_SIM_COMMAND::parseCommand( const wxString& aCommand )
 
     SIM_TYPE simType = SPICE_CIRCUIT_MODEL::CommandToSimType( aCommand );
 
-    SetTitle( SPICE_SIMULATOR::TypeToName( simType, true )
-                    + wxT( "  \u2014  " )
-                    + SPICE_SIMULATOR::TypeToName( simType, false ) );
+    SetTitle( SPICE_SIMULATOR::TypeToName( simType, true ) + wxT( "  \u2014  " )
+              + SPICE_SIMULATOR::TypeToName( simType, false ) );
 
     m_commandTypeSizer->Show( false );
 
@@ -801,7 +779,7 @@ void DIALOG_SIM_COMMAND::parseCommand( const wxString& aCommand )
         m_spFreqStart->SetValue( SPICE_VALUE( tokenizer.GetNextToken() ).ToSpiceString() );
         m_spFreqStop->SetValue( SPICE_VALUE( tokenizer.GetNextToken() ).ToSpiceString() );
 
-	    if( tokenizer.HasMoreTokens() )
+        if( tokenizer.HasMoreTokens() )
             m_spDoNoise->SetValue( SPICE_VALUE( tokenizer.GetNextToken() ).ToSpiceString() == "1" );
 
         break;
@@ -866,8 +844,8 @@ void DIALOG_SIM_COMMAND::parseCommand( const wxString& aCommand )
         wxString          output, outputRef;
         SPICE_PZ_ANALYSES analyses;
 
-        m_circuitModel->ParsePZCommand( aCommand, &transferFunction, &input, &inputRef, &output,
-                                        &outputRef, &analyses );
+        m_circuitModel->ParsePZCommand( aCommand, &transferFunction, &input, &inputRef, &output, &outputRef,
+                                        &analyses );
 
         m_pzInput->SetStringSelection( input );
         m_pzInputRef->SetStringSelection( inputRef );
@@ -899,8 +877,7 @@ void DIALOG_SIM_COMMAND::parseCommand( const wxString& aCommand )
         SPICE_VALUE fStop;
         bool        saveAll = false;
 
-        m_circuitModel->ParseNoiseCommand( aCommand, &output, &ref, &source, &scale, &pts,
-                                           &fStart, &fStop, &saveAll );
+        m_circuitModel->ParseNoiseCommand( aCommand, &output, &ref, &source, &scale, &pts, &fStart, &fStop, &saveAll );
 
         m_noiseMeas->SetStringSelection( output );
         m_noiseRef->SetStringSelection( ref );
@@ -952,9 +929,7 @@ void DIALOG_SIM_COMMAND::parseCommand( const wxString& aCommand )
 
         break;
 
-    case ST_OP:
-        m_simPages->SetSelection( m_simPages->FindPage( m_pgOP ) );
-        break;
+    case ST_OP: m_simPages->SetSelection( m_simPages->FindPage( m_pgOP ) ); break;
 
     case ST_FFT:
         m_simPages->SetSelection( m_simPages->FindPage( m_pgFFT ) );
@@ -964,9 +939,7 @@ void DIALOG_SIM_COMMAND::parseCommand( const wxString& aCommand )
 
         break;
 
-    default:
-        m_simPages->SetSelection( m_simPages->FindPage( m_pgCustom ) );
-        break;
+    default: m_simPages->SetSelection( m_simPages->FindPage( m_pgCustom ) ); break;
     }
 
     m_simPages->Show();
@@ -986,15 +959,15 @@ void DIALOG_SIM_COMMAND::OnCommandType( wxCommandEvent& event )
 
     switch( sel )
     {
-    case ST_AC:    m_simPages->SetSelection( m_simPages->FindPage( m_pgAC ) );     break;
-    case ST_SP:    m_simPages->SetSelection( m_simPages->FindPage( m_pgSP ) );     break;
-    case ST_DC:    m_simPages->SetSelection( m_simPages->FindPage( m_pgDC ) );     break;
-    case ST_PZ:    m_simPages->SetSelection( m_simPages->FindPage( m_pgPZ ) );     break;
-    case ST_NOISE: m_simPages->SetSelection( m_simPages->FindPage( m_pgNOISE ) );  break;
-    case ST_TRAN:  m_simPages->SetSelection( m_simPages->FindPage( m_pgTRAN ) );   break;
-    case ST_OP:    m_simPages->SetSelection( m_simPages->FindPage( m_pgOP ) );     break;
-    case ST_FFT:   m_simPages->SetSelection( m_simPages->FindPage( m_pgFFT ) );    break;
-    default:       m_simPages->SetSelection( m_simPages->FindPage( m_pgCustom ) ); break;
+    case ST_AC: m_simPages->SetSelection( m_simPages->FindPage( m_pgAC ) ); break;
+    case ST_SP: m_simPages->SetSelection( m_simPages->FindPage( m_pgSP ) ); break;
+    case ST_DC: m_simPages->SetSelection( m_simPages->FindPage( m_pgDC ) ); break;
+    case ST_PZ: m_simPages->SetSelection( m_simPages->FindPage( m_pgPZ ) ); break;
+    case ST_NOISE: m_simPages->SetSelection( m_simPages->FindPage( m_pgNOISE ) ); break;
+    case ST_TRAN: m_simPages->SetSelection( m_simPages->FindPage( m_pgTRAN ) ); break;
+    case ST_OP: m_simPages->SetSelection( m_simPages->FindPage( m_pgOP ) ); break;
+    case ST_FFT: m_simPages->SetSelection( m_simPages->FindPage( m_pgFFT ) ); break;
+    default: m_simPages->SetSelection( m_simPages->FindPage( m_pgCustom ) ); break;
     }
 }
 
@@ -1034,7 +1007,7 @@ void DIALOG_SIM_COMMAND::onSwapDCSources( wxCommandEvent& event [[maybe_unused]]
 
 void DIALOG_SIM_COMMAND::onDCSource1Selected( wxCommandEvent& event [[maybe_unused]] )
 {
-    wxChar type = m_dcSourceType1->GetString( m_dcSourceType1->GetSelection() ).Upper()[ 0 ];
+    wxChar type = m_dcSourceType1->GetString( m_dcSourceType1->GetSelection() ).Upper()[0];
     updateDCSources( type, m_dcSource1 );
     updateDCUnits( type, m_src1DCStartValUnit, m_src1DCEndValUnit, m_src1DCStepUnit );
 }
@@ -1042,7 +1015,7 @@ void DIALOG_SIM_COMMAND::onDCSource1Selected( wxCommandEvent& event [[maybe_unus
 
 void DIALOG_SIM_COMMAND::onDCSource2Selected( wxCommandEvent& event [[maybe_unused]] )
 {
-    wxChar type = m_dcSourceType2->GetString( m_dcSourceType2->GetSelection() ).Upper()[ 0 ];
+    wxChar type = m_dcSourceType2->GetString( m_dcSourceType2->GetSelection() ).Upper()[0];
     updateDCSources( type, m_dcSource2 );
     updateDCUnits( type, m_src2DCStartValUnit, m_src2DCEndValUnit, m_src2DCStepUnit );
 }
@@ -1069,16 +1042,16 @@ void DIALOG_SIM_COMMAND::onDCEnableSecondSource( wxCommandEvent& event [[maybe_u
 }
 
 
-void DIALOG_SIM_COMMAND::updateDCUnits( wxChar aType, wxStaticText* aStartValUnit,
-                                        wxStaticText* aEndValUnit, wxStaticText* aStepUnit )
+void DIALOG_SIM_COMMAND::updateDCUnits( wxChar aType, wxStaticText* aStartValUnit, wxStaticText* aEndValUnit,
+                                        wxStaticText* aStepUnit )
 {
     wxString unit;
 
     switch( aType )
     {
-    case 'V': unit = wxS( "V" );  break;
-    case 'I': unit = wxS( "A" );  break;
-    case 'R': unit = wxS( "Ω" );  break;
+    case 'V': unit = wxS( "V" ); break;
+    case 'I': unit = wxS( "A" ); break;
+    case 'R': unit = wxS( "Ω" ); break;
     case 'T': unit = wxS( "°C" ); break;
     }
 
@@ -1134,16 +1107,13 @@ void DIALOG_SIM_COMMAND::OnFilterMouseMoved( wxMouseEvent& aEvent [[maybe_unused
 #if defined( __WXOSX__ ) // Doesn't work properly on other ports
     wxPoint pos = aEvent.GetPosition();
     wxRect  ctrlRect = m_inputSignalsFilter->GetScreenRect();
-    int     buttonWidth = ctrlRect.GetHeight();         // Presume buttons are square
+    int     buttonWidth = ctrlRect.GetHeight(); // Presume buttons are square
 
     if( m_inputSignalsFilter->IsSearchButtonVisible() && pos.x < buttonWidth )
         SetCursor( wxCURSOR_ARROW );
-    else if( m_inputSignalsFilter->IsCancelButtonVisible()
-          && pos.x > ctrlRect.GetWidth() - buttonWidth )
+    else if( m_inputSignalsFilter->IsCancelButtonVisible() && pos.x > ctrlRect.GetWidth() - buttonWidth )
         SetCursor( wxCURSOR_ARROW );
     else
         SetCursor( wxCURSOR_IBEAM );
 #endif
 }
-
-

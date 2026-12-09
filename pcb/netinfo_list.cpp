@@ -37,8 +37,8 @@
 
 // Constructor and destructor
 NETINFO_LIST::NETINFO_LIST( BOARD* aParent ) :
-    m_parent( aParent ),
-    m_newNetCode( 0 )
+        m_parent( aParent ),
+        m_newNetCode( 0 )
 {
     // Make sure that the unconnected net has number 0
     AppendNet( new NETINFO_ITEM( aParent, wxEmptyString, 0 ) );
@@ -75,7 +75,7 @@ NETINFO_ITEM* NETINFO_LIST::GetNetItem( int aNetCode ) const
     NETCODES_MAP::const_iterator result = m_netCodes.find( aNetCode );
 
     if( result != m_netCodes.end() )
-        return (*result).second;
+        return ( *result ).second;
 
     return nullptr;
 }
@@ -86,7 +86,7 @@ NETINFO_ITEM* NETINFO_LIST::GetNetItem( const wxString& aNetName ) const
     NETNAMES_MAP::const_iterator result = m_netNames.find( aNetName );
 
     if( result != m_netNames.end() )
-        return (*result).second;
+        return ( *result ).second;
 
     return nullptr;
 }
@@ -98,21 +98,21 @@ void NETINFO_LIST::RemoveNet( NETINFO_ITEM* aNet )
 
     for( NETCODES_MAP::iterator i = m_netCodes.begin(); i != m_netCodes.end(); ++i )
     {
-        if ( i->second == aNet )
+        if( i->second == aNet )
         {
             removed = true;
-            m_netCodes.erase(i);
+            m_netCodes.erase( i );
             break;
         }
     }
 
     for( NETNAMES_MAP::iterator i = m_netNames.begin(); i != m_netNames.end(); ++i )
     {
-        if ( i->second == aNet )
+        if( i->second == aNet )
         {
             wxASSERT_MSG( removed, wxT( "NETINFO_LIST::RemoveNet: target net found in m_netNames "
                                         "but not m_netCodes!" ) );
-            m_netNames.erase(i);
+            m_netNames.erase( i );
             break;
         }
     }
@@ -133,7 +133,7 @@ void NETINFO_LIST::RemoveUnusedNets( BOARD_COMMIT* aCommit )
     m_netCodes.clear();
     m_netNames.clear();
 
-    for( const auto& [ netCode, netInfo ] : existingNets )
+    for( const auto& [netCode, netInfo] : existingNets )
     {
         if( netInfo->IsCurrent() )
         {
@@ -200,9 +200,9 @@ void NETINFO_LIST::buildListOfNets()
 
     for( NETINFO_ITEM* net : *this )
     {
-        preservedNetChains[ net->GetNetCode() ] = net->GetNetChain();
-        preservedPad0[ net->GetNetCode() ]    = net->GetTerminalPadUuid( 0 );
-        preservedPad1[ net->GetNetCode() ]    = net->GetTerminalPadUuid( 1 );
+        preservedNetChains[net->GetNetCode()] = net->GetNetChain();
+        preservedPad0[net->GetNetCode()] = net->GetTerminalPadUuid( 0 );
+        preservedPad1[net->GetNetCode()] = net->GetTerminalPadUuid( 1 );
     }
 
     // Restore the initial state of NETINFO_ITEMs (except chains & terminal pad UUIDs which we reapply)
@@ -288,7 +288,6 @@ void NETINFO_LIST::RebuildDisplayNetnames() const
 }
 
 
-
 int NETINFO_LIST::getFreeNetCode()
 {
     do
@@ -307,9 +306,9 @@ bool NETINFO_LIST::RenameNets( const std::map<wxString, wxString>& aNewNames, RE
         return true;
 
     // Validate against a copy so a rejected batch leaves the live lookup untouched.
-    NETNAMES_MAP                                   finalNames = m_netNames;
+    NETNAMES_MAP                                    finalNames = m_netNames;
     std::vector<std::pair<NETINFO_ITEM*, wxString>> renames;
-    size_t                                         missing = 0;
+    size_t                                          missing = 0;
 
     for( const auto& [source, target] : aNewNames )
     {
@@ -320,8 +319,7 @@ bool NETINFO_LIST::RenameNets( const std::map<wxString, wxString>& aNewNames, RE
             // A caller may legitimately offer names for nets this board does not have, but a run
             // where most names miss usually means the two sides qualify hierarchical names
             // differently.
-            wxLogTrace( traceImportNetNames, wxS( "no net named '%s' to rename to '%s'" ), source,
-                        target );
+            wxLogTrace( traceImportNetNames, wxS( "no net named '%s' to rename to '%s'" ), source, target );
             ++missing;
             continue;
         }
@@ -330,7 +328,8 @@ bool NETINFO_LIST::RenameNets( const std::map<wxString, wxString>& aNewNames, RE
         {
             aReporter.Report( wxString::Format( _( "Cannot rename net '%s' to '%s': net zero and empty "
                                                    "names are reserved for unconnected items." ),
-                                                source, target ), RPT_SEVERITY_ERROR );
+                                                source, target ),
+                              RPT_SEVERITY_ERROR );
             return false;
         }
 
@@ -341,8 +340,8 @@ bool NETINFO_LIST::RenameNets( const std::map<wxString, wxString>& aNewNames, RE
         finalNames.erase( source );
     }
 
-    wxLogTrace( traceImportNetNames, wxS( "renaming %zu of %zu nets, %zu not on this board" ),
-                renames.size(), aNewNames.size(), missing );
+    wxLogTrace( traceImportNetNames, wxS( "renaming %zu of %zu nets, %zu not on this board" ), renames.size(),
+                aNewNames.size(), missing );
 
     if( renames.empty() )
         return true;
@@ -353,7 +352,8 @@ bool NETINFO_LIST::RenameNets( const std::map<wxString, wxString>& aNewNames, RE
         {
             aReporter.Report( wxString::Format( _( "Cannot rename net '%s' to '%s': another net would "
                                                    "have the same name." ),
-                                                net->GetNetname(), target ), RPT_SEVERITY_ERROR );
+                                                net->GetNetname(), target ),
+                              RPT_SEVERITY_ERROR );
             return false;
         }
     }

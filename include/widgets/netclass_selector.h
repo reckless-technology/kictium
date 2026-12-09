@@ -14,10 +14,9 @@ public:
 
     void SetBoard( BOARD* aBoard );
 
-    void SetSelectedNetclass( const wxString& aName );
+    void     SetSelectedNetclass( const wxString& aName );
     wxString GetSelectedNetclass();
 
 private:
     NETCLASS_SELECTOR_POPUP* m_popup;
 };
-

@@ -46,15 +46,12 @@ public:
     }
 
 public:
-    static bool IsSameClass(const wxAnyValueType* otherType)
+    static bool IsSameClass( const wxAnyValueType* otherType )
     {
         return AreSameClasses( *s_instance.get(), *otherType );
     }
 
-    static wxAnyValueType* GetInstance()
-    {
-        return s_instance.get();
-    }
+    static wxAnyValueType* GetInstance() { return s_instance.get(); }
 
     virtual wxAnyValueType* GetAssociatedType() override
     {
@@ -62,9 +59,9 @@ public:
     }
 
 private:
-    static bool AreSameClasses(const wxAnyValueType& a, const wxAnyValueType& b)
+    static bool AreSameClasses( const wxAnyValueType& a, const wxAnyValueType& b )
     {
-        return wxTypeId(a) == wxTypeId(b);
+        return wxTypeId( a ) == wxTypeId( b );
     }
 
     static wxAnyValueTypeScopedPtr s_instance;
@@ -72,7 +69,7 @@ private:
 
 
 wxAnyValueTypeScopedPtr
-wxAnyToSTD_OPTIONAL_INT_VARIANTRegistrationImpl::s_instance( new wxAnyValueTypeImpl<std::optional<int>>() );
+        wxAnyToSTD_OPTIONAL_INT_VARIANTRegistrationImpl::s_instance( new wxAnyValueTypeImpl<std::optional<int>>() );
 
 
 static wxAnyToSTD_OPTIONAL_INT_VARIANTRegistrationImpl
@@ -88,15 +85,12 @@ public:
     }
 
 public:
-    static bool IsSameClass(const wxAnyValueType* otherType)
+    static bool IsSameClass( const wxAnyValueType* otherType )
     {
         return AreSameClasses( *s_instance.get(), *otherType );
     }
 
-    static wxAnyValueType* GetInstance()
-    {
-        return s_instance.get();
-    }
+    static wxAnyValueType* GetInstance() { return s_instance.get(); }
 
     virtual wxAnyValueType* GetAssociatedType() override
     {
@@ -104,17 +98,17 @@ public:
     }
 
 private:
-    static bool AreSameClasses(const wxAnyValueType& a, const wxAnyValueType& b)
+    static bool AreSameClasses( const wxAnyValueType& a, const wxAnyValueType& b )
     {
-        return wxTypeId(a) == wxTypeId(b);
+        return wxTypeId( a ) == wxTypeId( b );
     }
 
     static wxAnyValueTypeScopedPtr s_instance;
 };
 
 
-wxAnyValueTypeScopedPtr
-wxAnyToSTD_OPTIONAL_DOUBLE_VARIANTRegistrationImpl::s_instance( new wxAnyValueTypeImpl<std::optional<double>>() );
+wxAnyValueTypeScopedPtr wxAnyToSTD_OPTIONAL_DOUBLE_VARIANTRegistrationImpl::s_instance(
+        new wxAnyValueTypeImpl<std::optional<double>>() );
 
 
 static wxAnyToSTD_OPTIONAL_DOUBLE_VARIANTRegistrationImpl
@@ -130,15 +124,12 @@ public:
     }
 
 public:
-    static bool IsSameClass(const wxAnyValueType* otherType)
+    static bool IsSameClass( const wxAnyValueType* otherType )
     {
         return AreSameClasses( *s_instance.get(), *otherType );
     }
 
-    static wxAnyValueType* GetInstance()
-    {
-        return s_instance.get();
-    }
+    static wxAnyValueType* GetInstance() { return s_instance.get(); }
 
     virtual wxAnyValueType* GetAssociatedType() override
     {
@@ -146,9 +137,9 @@ public:
     }
 
 private:
-    static bool AreSameClasses(const wxAnyValueType& a, const wxAnyValueType& b)
+    static bool AreSameClasses( const wxAnyValueType& a, const wxAnyValueType& b )
     {
-        return wxTypeId(a) == wxTypeId(b);
+        return wxTypeId( a ) == wxTypeId( b );
     }
 
     static wxAnyValueTypeScopedPtr s_instance;
@@ -171,15 +162,12 @@ public:
     }
 
 public:
-    static bool IsSameClass(const wxAnyValueType* otherType)
+    static bool IsSameClass( const wxAnyValueType* otherType )
     {
         return AreSameClasses( *s_instance.get(), *otherType );
     }
 
-    static wxAnyValueType* GetInstance()
-    {
-        return s_instance.get();
-    }
+    static wxAnyValueType* GetInstance() { return s_instance.get(); }
 
     virtual wxAnyValueType* GetAssociatedType() override
     {
@@ -187,9 +175,9 @@ public:
     }
 
 private:
-    static bool AreSameClasses(const wxAnyValueType& a, const wxAnyValueType& b)
+    static bool AreSameClasses( const wxAnyValueType& a, const wxAnyValueType& b )
     {
-        return wxTypeId(a) == wxTypeId(b);
+        return wxTypeId( a ) == wxTypeId( b );
     }
 
     static wxAnyValueTypeScopedPtr s_instance;
@@ -205,7 +193,7 @@ static wxAnyToCOLOR4D_VARIANTRegistrationImpl
 
 wxPGProperty* PGPropertyFactory( const PROPERTY_BASE* aProperty, EDA_DRAW_FRAME* aFrame )
 {
-    wxPGProperty* ret = nullptr;
+    wxPGProperty*    ret = nullptr;
     PROPERTY_DISPLAY display = aProperty->Display();
 
     switch( display )
@@ -243,13 +231,9 @@ wxPGProperty* PGPropertyFactory( const PROPERTY_BASE* aProperty, EDA_DRAW_FRAME*
         break;
     }
 
-    case PROPERTY_DISPLAY::PT_RATIO:
-        ret = new PGPROPERTY_RATIO();
-        break;
+    case PROPERTY_DISPLAY::PT_RATIO: ret = new PGPROPERTY_RATIO(); break;
 
-    case PROPERTY_DISPLAY::PT_NET:
-        ret = new PGPROPERTY_NET( aProperty->Choices() );
-        break;
+    case PROPERTY_DISPLAY::PT_NET: ret = new PGPROPERTY_NET( aProperty->Choices() ); break;
 
     default:
         wxFAIL;
@@ -266,8 +250,7 @@ wxPGProperty* PGPropertyFactory( const PROPERTY_BASE* aProperty, EDA_DRAW_FRAME*
             const_cast<PROPERTY_BASE*>( aProperty )->TranslateChoices();
 
             // I do not know why enum property takes a non-const reference to wxPGChoices..
-            ret = new wxEnumProperty( wxPG_LABEL, wxPG_LABEL,
-                                      const_cast<wxPGChoices&>( aProperty->Choices() ) );
+            ret = new wxEnumProperty( wxPG_LABEL, wxPG_LABEL, const_cast<wxPGChoices&>( aProperty->Choices() ) );
         }
         else if( typeId == TYPE_HASH( int ) || typeId == TYPE_HASH( long ) )
         {
@@ -295,8 +278,8 @@ wxPGProperty* PGPropertyFactory( const PROPERTY_BASE* aProperty, EDA_DRAW_FRAME*
         }
         else
         {
-            wxFAIL_MSG( wxString::Format( wxS( "Property %s not supported by PGPropertyFactory" ),
-                                          aProperty->Name() ) );
+            wxFAIL_MSG(
+                    wxString::Format( wxS( "Property %s not supported by PGPropertyFactory" ), aProperty->Name() ) );
             ret = new wxPropertyCategory();
             ret->Enable( false );
         }
@@ -319,8 +302,7 @@ wxPGProperty* PGPropertyFactory( const PROPERTY_BASE* aProperty, EDA_DRAW_FRAME*
 }
 
 
-PGPROPERTY_DISTANCE::PGPROPERTY_DISTANCE( EDA_DRAW_FRAME* aParentFrame,
-                                          ORIGIN_TRANSFORMS::COORD_TYPES_T aCoordType ) :
+PGPROPERTY_DISTANCE::PGPROPERTY_DISTANCE( EDA_DRAW_FRAME* aParentFrame, ORIGIN_TRANSFORMS::COORD_TYPES_T aCoordType ) :
         m_parentFrame( aParentFrame ),
         m_coordType( aCoordType )
 {
@@ -337,8 +319,8 @@ bool PGPROPERTY_DISTANCE::StringToDistance( wxVariant&             aVariant [[ma
                                             const wxString&        aText [[maybe_unused]],
                                             wxPGPropValFormatFlags aFlags [[maybe_unused]] ) const
 #else
-bool PGPROPERTY_DISTANCE::StringToDistance( wxVariant& aVariant [[maybe_unused]], const wxString& aText [[maybe_unused]],
-                                            int aFlags [[maybe_unused]] ) const
+bool PGPROPERTY_DISTANCE::StringToDistance( wxVariant&      aVariant [[maybe_unused]],
+                                            const wxString& aText [[maybe_unused]], int aFlags [[maybe_unused]] ) const
 #endif
 {
     wxCHECK_MSG( false, false, wxS( "PGPROPERTY_DISTANCE::StringToDistance should not be used." ) );
@@ -354,7 +336,7 @@ wxString PGPROPERTY_DISTANCE::DistanceToString( wxVariant& aVariant, int aFlags 
 {
     if( aVariant.GetType() == wxPG_VARIANT_TYPE_DOUBLE )
     {
-        double distanceIU = aVariant.GetDouble();
+        double             distanceIU = aVariant.GetDouble();
         ORIGIN_TRANSFORMS& transforms = m_parentFrame->GetOriginTransforms();
         distanceIU = transforms.ToDisplay( distanceIU, m_coordType );
         return m_parentFrame->StringFromValue( distanceIU, true, EDA_DATA_TYPE::DISTANCE );
@@ -408,7 +390,8 @@ PGPROPERTY_AREA::PGPROPERTY_AREA( EDA_DRAW_FRAME* aParentFrame ) :
 bool PGPROPERTY_AREA::StringToValue( wxVariant& aVariant [[maybe_unused]], const wxString& aText [[maybe_unused]],
                                      wxPGPropValFormatFlags aArgFlags [[maybe_unused]] ) const
 #else
-bool PGPROPERTY_AREA::StringToValue( wxVariant& aVariant [[maybe_unused]], const wxString& aText [[maybe_unused]], int aArgFlags [[maybe_unused]] ) const
+bool PGPROPERTY_AREA::StringToValue( wxVariant& aVariant [[maybe_unused]], const wxString& aText [[maybe_unused]],
+                                     int aArgFlags [[maybe_unused]] ) const
 #endif
 {
     wxCHECK_MSG( false, false, wxS( "PGPROPERTY_AREA::StringToValue should not be used." ) );
@@ -509,7 +492,8 @@ const wxPGEditor* PGPROPERTY_RATIO::DoGetEditorClass() const
 bool PGPROPERTY_RATIO::StringToValue( wxVariant& aVariant [[maybe_unused]], const wxString& aText [[maybe_unused]],
                                       wxPGPropValFormatFlags aArgFlags [[maybe_unused]] ) const
 #else
-bool PGPROPERTY_RATIO::StringToValue( wxVariant& aVariant [[maybe_unused]], const wxString& aText [[maybe_unused]], int aArgFlags [[maybe_unused]] ) const
+bool PGPROPERTY_RATIO::StringToValue( wxVariant& aVariant [[maybe_unused]], const wxString& aText [[maybe_unused]],
+                                      int aArgFlags [[maybe_unused]] ) const
 #endif
 {
     wxCHECK_MSG( false, false, wxS( "PGPROPERTY_RATIO::StringToValue should not be used." ) );
@@ -700,7 +684,7 @@ bool PGPROPERTY_STRING::StringToValue( wxVariant& aVariant, const wxString& aStr
 
 
 PGPROPERTY_BOOL::PGPROPERTY_BOOL( const wxString& aLabel, const wxString& aName, bool aValue ) :
-            wxBoolProperty( aLabel, aName, aValue )
+        wxBoolProperty( aLabel, aName, aValue )
 {
     SetEditor( PG_CHECKBOX_EDITOR::EDITOR_NAME );
 }
@@ -714,8 +698,8 @@ const wxPGEditor* PGPROPERTY_BOOL::DoGetEditorClass() const
 }
 
 
-PGPROPERTY_COLOR4D::PGPROPERTY_COLOR4D( const wxString& aLabel, const wxString& aName,
-                                        COLOR4D aValue, COLOR4D aBackgroundColor ) :
+PGPROPERTY_COLOR4D::PGPROPERTY_COLOR4D( const wxString& aLabel, const wxString& aName, COLOR4D aValue,
+                                        COLOR4D aBackgroundColor ) :
         wxStringProperty( aLabel, aName, aValue.ToCSSString() ),
         m_backgroundColor( aBackgroundColor )
 {
@@ -734,7 +718,8 @@ PGPROPERTY_COLOR4D::PGPROPERTY_COLOR4D( const wxString& aLabel, const wxString& 
 bool PGPROPERTY_COLOR4D::StringToValue( wxVariant& aVariant, const wxString& aString,
                                         wxPGPropValFormatFlags aArgFlags [[maybe_unused]] ) const
 #else
-bool PGPROPERTY_COLOR4D::StringToValue( wxVariant& aVariant, const wxString& aString, int aFlags [[maybe_unused]] ) const
+bool PGPROPERTY_COLOR4D::StringToValue( wxVariant& aVariant, const wxString& aString,
+                                        int aFlags [[maybe_unused]] ) const
 #endif
 {
     aVariant.SetData( new COLOR4D_VARIANT_DATA( aString ) );
@@ -770,7 +755,8 @@ PGPROPERTY_TIME::PGPROPERTY_TIME( EDA_DRAW_FRAME* aParentFrame ) :
 bool PGPROPERTY_TIME::StringToValue( wxVariant& aVariant [[maybe_unused]], const wxString& aText [[maybe_unused]],
                                      wxPGPropValFormatFlags aArgFlags [[maybe_unused]] ) const
 #else
-bool PGPROPERTY_TIME::StringToValue( wxVariant& aVariant [[maybe_unused]], const wxString& aText [[maybe_unused]], int aArgFlags [[maybe_unused]] ) const
+bool PGPROPERTY_TIME::StringToValue( wxVariant& aVariant [[maybe_unused]], const wxString& aText [[maybe_unused]],
+                                     int aArgFlags [[maybe_unused]] ) const
 #endif
 {
     wxCHECK_MSG( false, false, wxS( "PGPROPERTY_RATIO::StringToValue should not be used." ) );
@@ -808,7 +794,8 @@ wxString PGPROPERTY_TIME::ValueToString( wxVariant& aVariant, int aArgFlags [[ma
 }
 
 
-bool PGPROPERTY_TIME::ValidateValue( wxVariant& aValue [[maybe_unused]], wxPGValidationInfo& aValidationInfo [[maybe_unused]] ) const
+bool PGPROPERTY_TIME::ValidateValue( wxVariant&          aValue [[maybe_unused]],
+                                     wxPGValidationInfo& aValidationInfo [[maybe_unused]] ) const
 {
     return true;
 }
@@ -829,8 +816,7 @@ PGPROPERTY_NET::PGPROPERTY_NET( const wxPGChoices& aChoices ) :
 
 const wxPGEditor* PGPROPERTY_NET::DoGetEditorClass() const
 {
-    wxCHECK_MSG( m_customEditor, wxPGEditor_Choice,
-                 wxT( "Make sure to RegisterEditorClass() for PGPROPERTY_NET!" ) );
+    wxCHECK_MSG( m_customEditor, wxPGEditor_Choice, wxT( "Make sure to RegisterEditorClass() for PGPROPERTY_NET!" ) );
 
     return m_customEditor;
 }

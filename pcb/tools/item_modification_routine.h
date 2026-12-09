@@ -111,9 +111,8 @@ public:
          */
         using DELETION_HANDLER = std::function<void( BOARD_ITEM& )>;
 
-        CALLABLE_BASED_HANDLER( CREATION_HANDLER     aCreationHandler,
-                                MODIFICATION_HANDLER aModificationHandler,
-                                DELETION_HANDLER     aDeletionHandler ) :
+        CALLABLE_BASED_HANDLER( CREATION_HANDLER aCreationHandler, MODIFICATION_HANDLER aModificationHandler,
+                                DELETION_HANDLER aDeletionHandler ) :
                 m_creationHandler( std::move( aCreationHandler ) ),
                 m_modificationHandler( std::move( aModificationHandler ) ),
                 m_deletionHandler( std::move( aDeletionHandler ) )
@@ -125,10 +124,7 @@ public:
          *
          * @param aItem the new item
          */
-        void AddNewItem( std::unique_ptr<BOARD_ITEM> aItem ) override
-        {
-            m_creationHandler( std::move( aItem ) );
-        }
+        void AddNewItem( std::unique_ptr<BOARD_ITEM> aItem ) override { m_creationHandler( std::move( aItem ) ); }
 
         /**
          * @brief Report that the tool has modified an item on the board
@@ -204,8 +200,8 @@ protected:
     CHANGE_HANDLER& GetHandler() { return m_handler; }
 
 private:
-    BOARD_ITEM*          m_board;
-    CHANGE_HANDLER&      m_handler;
+    BOARD_ITEM*     m_board;
+    CHANGE_HANDLER& m_handler;
 
     unsigned m_numSuccesses;
     unsigned m_numFailures;
@@ -258,7 +254,7 @@ public:
     {
     }
 
-    wxString GetCommitDescription() const override;
+    wxString                GetCommitDescription() const override;
     std::optional<wxString> GetStatusMessage( int aSegmentCount ) const override;
 
     void ProcessLinePair( PCB_SHAPE& aLineA, PCB_SHAPE& aLineB ) override;
@@ -273,14 +269,13 @@ private:
 class LINE_CHAMFER_ROUTINE : public PAIRWISE_LINE_ROUTINE
 {
 public:
-    LINE_CHAMFER_ROUTINE( BOARD_ITEM* aBoard, CHANGE_HANDLER& aHandler,
-                          CHAMFER_PARAMS aChamferParams ) :
+    LINE_CHAMFER_ROUTINE( BOARD_ITEM* aBoard, CHANGE_HANDLER& aHandler, CHAMFER_PARAMS aChamferParams ) :
             PAIRWISE_LINE_ROUTINE( aBoard, aHandler ),
             m_chamferParams( std::move( aChamferParams ) )
     {
     }
 
-    wxString GetCommitDescription() const override;
+    wxString                GetCommitDescription() const override;
     std::optional<wxString> GetStatusMessage( int aSegmentCount ) const override;
 
     void ProcessLinePair( PCB_SHAPE& aLineA, PCB_SHAPE& aLineB ) override;
@@ -300,7 +295,7 @@ public:
     {
     }
 
-    wxString GetCommitDescription() const override;
+    wxString                GetCommitDescription() const override;
     std::optional<wxString> GetStatusMessage( int aSegmentCount ) const override;
 
     void ProcessLinePair( PCB_SHAPE& aLineA, PCB_SHAPE& aLineB ) override;

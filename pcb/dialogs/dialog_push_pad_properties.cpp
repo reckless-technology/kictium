@@ -28,8 +28,8 @@ DIALOG_PUSH_PAD_PROPERTIES::DIALOG_PUSH_PAD_PROPERTIES( PCB_BASE_FRAME* aParent 
         DIALOG_PUSH_PAD_PROPERTIES_BASE( aParent ),
         m_parent( aParent )
 {
-    SetupStandardButtons( { { wxID_OK,     _( "Change Pads on Current Footprint" )    },
-                            { wxID_APPLY,  _( "Change Pads on Identical Footprints" ) } } );
+    SetupStandardButtons( { { wxID_OK, _( "Change Pads on Current Footprint" ) },
+                            { wxID_APPLY, _( "Change Pads on Identical Footprints" ) } } );
 
     if( aParent->IsType( FRAME_FOOTPRINT_EDITOR ) )
         m_sdbSizer1Apply->Show( false );
@@ -46,14 +46,9 @@ void DIALOG_PUSH_PAD_PROPERTIES::PadPropertiesAccept( wxCommandEvent& event )
 
     switch( event.GetId() )
     {
-    case wxID_APPLY:
-        returncode = 1;
-        KI_FALLTHROUGH;
+    case wxID_APPLY: returncode = 1; KI_FALLTHROUGH;
 
-    case wxID_OK:
-        EndDialogShim( returncode );
-
-        break;
+    case wxID_OK: EndDialogShim( returncode ); break;
     }
 
     m_parent->OnModify();

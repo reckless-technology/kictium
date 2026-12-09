@@ -27,8 +27,7 @@ JOB_EXPORT_PCB_GERBERS::JOB_EXPORT_PCB_GERBERS() :
         m_useBoardPlotParams( false ),
         m_createJobsFile( true )
 {
-    m_params.emplace_back( new JOB_PARAM<bool>( "create_gerber_job_file", &m_createJobsFile,
-                                                m_createJobsFile ) );
+    m_params.emplace_back( new JOB_PARAM<bool>( "create_gerber_job_file", &m_createJobsFile, m_createJobsFile ) );
 }
 
 
@@ -44,5 +43,4 @@ wxString JOB_EXPORT_PCB_GERBERS::GetSettingsDialogTitle() const
 }
 
 
-REGISTER_JOB( pcb_export_gerbers, _HKI( "PCB: Export Gerbers" ), KIWAY::FACE_PCB,
-              JOB_EXPORT_PCB_GERBERS );
+REGISTER_JOB( pcb_export_gerbers, _HKI( "PCB: Export Gerbers" ), KIWAY::FACE_PCB, JOB_EXPORT_PCB_GERBERS );

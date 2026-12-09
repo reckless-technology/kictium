@@ -42,7 +42,7 @@
 
 
 wxGridCellAttr* WX_GRID_TABLE_BASE::enhanceAttr( wxGridCellAttr* aInputAttr, int aRow, int aCol,
-                                                 wxGridCellAttr::wxAttrKind aKind  )
+                                                 wxGridCellAttr::wxAttrKind aKind )
 {
     wxGridCellAttr* attr = aInputAttr;
 
@@ -88,8 +88,8 @@ void WX_GRID::CellEditorTransformSizeRect( wxRect& aRect [[maybe_unused]] )
 }
 
 
-int WX_GRID::CapHeightToVisibleRows( int aMinHeight, int aHeaderHeight,
-                                     const std::vector<int>& aRowHeights, int aMaxRows )
+int WX_GRID::CapHeightToVisibleRows( int aMinHeight, int aHeaderHeight, const std::vector<int>& aRowHeights,
+                                     int aMaxRows )
 {
     if( aMaxRows < 0 )
         return aMinHeight;
@@ -121,8 +121,8 @@ void WX_GRID::SetMinVisibleRows( wxWindow* aDialog, int aMinRows )
 
     // Floor the grid at a few rows, then re-derive the dialog's minimum so it can be shrunk down to
     // that floor with the grid scrolling past it.
-    SetMinSize( wxSize( GetMinSize().x, CapHeightToVisibleRows( allRowsHeight, GetColLabelSize(),
-                                                               rowHeights, aMinRows ) ) );
+    SetMinSize( wxSize( GetMinSize().x,
+                        CapHeightToVisibleRows( allRowsHeight, GetColLabelSize(), rowHeights, aMinRows ) ) );
 
     aDialog->SetMinSize( wxDefaultSize );
     aDialog->InvalidateBestSize();
@@ -248,7 +248,7 @@ private:
 };
 
 
-WX_GRID::WX_GRID( wxWindow *parent, wxWindowID id, const wxPoint& pos, const wxSize& size, long style,
+WX_GRID::WX_GRID( wxWindow* parent, wxWindowID id, const wxPoint& pos, const wxSize& size, long style,
                   const wxString& name ) :
         wxGrid( parent, id, pos, size, style, name ),
         m_weOwnTable( false )
@@ -283,7 +283,7 @@ WX_GRID::~WX_GRID()
 }
 
 
-void WX_GRID::onDPIChanged(wxDPIChangedEvent& aEvt)
+void WX_GRID::onDPIChanged( wxDPIChangedEvent& aEvt )
 {
     // Workaround for wxWidgets bug where hidden column widths (stored as negative values)
     // are not scaled during DPI changes, corrupting the internal m_colRights array.
@@ -376,11 +376,11 @@ void WX_GRID::SetTable( wxGridTableBase* aTable, bool aTakeOwnership )
 {
     // wxGrid::SetTable() messes up the column widths from wxFormBuilder so we have to save
     // and restore them.
-    int numberCols = GetNumberCols();
+    int  numberCols = GetNumberCols();
     int* formBuilderColWidths = new int[numberCols];
 
     for( int i = 0; i < numberCols; ++i )
-        formBuilderColWidths[ i ] = GetColSize( i );
+        formBuilderColWidths[i] = GetColSize( i );
 
     wxGrid::SetTable( aTable );
 
@@ -393,7 +393,7 @@ void WX_GRID::SetTable( wxGridTableBase* aTable, bool aTakeOwnership )
         // correct wxFormBuilder width for large fonts and/or long translations
         int headingWidth = GetTextExtent( GetColLabelValue( i ) ).x + 2 * MIN_GRIDCELL_MARGIN;
 
-        SetColSize( i, std::max( formBuilderColWidths[ i ], headingWidth ) );
+        SetColSize( i, std::max( formBuilderColWidths[i], headingWidth ) );
     }
 
     delete[] formBuilderColWidths;
@@ -496,7 +496,7 @@ void WX_GRID::onCellEditorShown( wxGridEvent& aEvent )
         int row = aEvent.GetRow();
         int col = aEvent.GetCol();
 
-        const std::pair<wxString, wxString>& beforeAfter = m_evalBeforeAfter[ { row, col } ];
+        const std::pair<wxString, wxString>& beforeAfter = m_evalBeforeAfter[{ row, col }];
 
         if( GetCellValue( row, col ) == beforeAfter.second )
             SetCellValue( row, col, beforeAfter.first );
@@ -519,8 +519,8 @@ void WX_GRID::EvaluateCell( int aRow, int aCol )
     {
         UNITS_PROVIDER* unitsProvider = getUnitsProvider( col );
 
-        auto cellUnitsData = getColumnUnits( col );
-        EDA_UNITS cellUnits = cellUnitsData.first;
+        auto          cellUnitsData = getColumnUnits( col );
+        EDA_UNITS     cellUnits = cellUnitsData.first;
         EDA_DATA_TYPE cellDataType = cellUnitsData.second;
 
         m_eval->SetDefaultUnits( cellUnits );
@@ -751,8 +751,7 @@ void WX_GRID::DrawRowLabel( wxDC& dc, int row )
             // Keep the hierarchy in the gutter so all field text stays aligned.
             wxDCPenChanger setPen( dc, wxPen( GetLabelTextColour(), FromDIP( 1 ) ) );
             wxPoint        center( rect.GetLeft() + rect.GetWidth() / 2, rect.GetTop() + rect.GetHeight() / 2 );
-            bool           moreChildren = row + 1 < GetNumberRows()
-                                          && table->GetRowState( row + 1 ) == ROW_STATE::EXPANDED_CHILD;
+            bool moreChildren = row + 1 < GetNumberRows() && table->GetRowState( row + 1 ) == ROW_STATE::EXPANDED_CHILD;
 
             dc.DrawLine( center.x, rect.GetTop(), center.x, moreChildren ? rect.GetBottom() + 1 : center.y );
             dc.DrawLine( center.x, center.y, rect.GetRight() - FromDIP( 4 ), center.y );
@@ -765,7 +764,7 @@ void WX_GRID::DrawRowLabel( wxDC& dc, int row )
     dc.SetFont( GetLabelFont() );
 
     int hAlign, vAlign;
-    GetRowLabelAlignment(&hAlign, &vAlign);
+    GetRowLabelAlignment( &hAlign, &vAlign );
 
     if( hAlign == wxALIGN_LEFT )
         rect.SetLeft( rect.GetLeft() + MIN_GRIDCELL_MARGIN );
@@ -790,7 +789,7 @@ bool WX_GRID::CancelPendingChanges()
     wxString oldval = GetCellValue( row, col );
     wxString newval;
 
-    wxGridCellAttr* attr = GetCellAttr( row, col );
+    wxGridCellAttr*   attr = GetCellAttr( row, col );
     wxGridCellEditor* editor = attr->GetEditor( this, row, col );
 
     editor->EndEdit( row, col, this, oldval, &newval );
@@ -821,7 +820,7 @@ bool WX_GRID::CommitPendingChanges( bool aQuietMode )
     wxString oldval = GetCellValue( row, col );
     wxString newval;
 
-    wxGridCellAttr* attr = GetCellAttr( row, col );
+    wxGridCellAttr*   attr = GetCellAttr( row, col );
     wxGridCellEditor* editor = attr->GetEditor( this, row, col );
 
     bool changed = editor->EndEdit( row, col, this, oldval, &newval );
@@ -965,8 +964,7 @@ void WX_GRID::OnMoveRowUp( const std::function<void( int row )>& aMover )
 }
 
 
-void WX_GRID::OnMoveRowUp( const std::function<bool( int row )>& aFilter,
-                           const std::function<void( int row )>& aMover )
+void WX_GRID::OnMoveRowUp( const std::function<bool( int row )>& aFilter, const std::function<void( int row )>& aMover )
 {
     if( !CommitPendingChanges() )
         return;
@@ -1022,7 +1020,7 @@ void WX_GRID::OnMoveRowDown( const std::function<bool( int row )>& aFilter,
 
 void WX_GRID::SetUnitsProvider( UNITS_PROVIDER* aProvider, int aCol )
 {
-    m_unitsProviders[ aCol ] = aProvider;
+    m_unitsProviders[aCol] = aProvider;
 
     if( !m_eval )
         m_eval = std::make_unique<NUMERIC_EVALUATOR>( aProvider->GetUserUnits() );
@@ -1167,7 +1165,7 @@ void WX_GRID::EnsureColLabelsVisible()
         if( nl_count )
         {
             // Col Label height must be able to show nl_count+1 lines
-            if( row_height < line_height * ( nl_count+1 ) )
+            if( row_height < line_height * ( nl_count + 1 ) )
                 row_height += line_height * nl_count;
         }
     }

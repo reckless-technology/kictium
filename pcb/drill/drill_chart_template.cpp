@@ -66,9 +66,8 @@ const GENERATED_TABLE_SCHEMA& DrillChartSchema()
 
 bool DRILL_CHART_FILTER::operator==( const DRILL_CHART_FILTER& aOther ) const
 {
-    return m_Plated == aOther.m_Plated && m_NonPlated == aOther.m_NonPlated
-           && m_Vias == aOther.m_Vias && m_Slots == aOther.m_Slots
-           && m_Backdrills == aOther.m_Backdrills && m_Castellated == aOther.m_Castellated;
+    return m_Plated == aOther.m_Plated && m_NonPlated == aOther.m_NonPlated && m_Vias == aOther.m_Vias
+           && m_Slots == aOther.m_Slots && m_Backdrills == aOther.m_Backdrills && m_Castellated == aOther.m_Castellated;
 }
 
 
@@ -185,8 +184,7 @@ bool DRILL_CHART_TEMPLATE::LoadFromFile( const wxString& aPath, wxString* aError
 
         if( js.contains( "units" ) && js["units"].is_string() )
         {
-            GeneratedTableUnitsFromToken( wxString::FromUTF8( js["units"].get<std::string>() ),
-                                          loaded.m_units );
+            GeneratedTableUnitsFromToken( wxString::FromUTF8( js["units"].get<std::string>() ), loaded.m_units );
         }
 
         if( js.contains( "precision" ) && js["precision"].is_number_integer() )
@@ -204,8 +202,8 @@ bool DRILL_CHART_TEMPLATE::LoadFromFile( const wxString& aPath, wxString* aError
 
                 // Skipped rather than defaulted, so a template written by a newer KiCad does
                 // not silently turn an unknown column into the symbol column
-                const GENERATED_TABLE_COLUMN_DEF* def = DrillChartSchema().FindToken(
-                        wxString::FromUTF8( entry["id"].get<std::string>() ) );
+                const GENERATED_TABLE_COLUMN_DEF* def =
+                        DrillChartSchema().FindToken( wxString::FromUTF8( entry["id"].get<std::string>() ) );
 
                 if( !def )
                     continue;

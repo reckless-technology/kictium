@@ -136,8 +136,7 @@ private:
     bool setAttributeValue( SCH_REFERENCE& aRef, const wxString& aAttributeName, const wxString& aValue,
                             const wxString& aVariantName = wxEmptyString );
 
-    bool getLiveFieldValue( const SCH_REFERENCE& aRef, const wxString& aFieldName,
-                            wxString& aValue ) override;
+    bool getLiveFieldValue( const SCH_REFERENCE& aRef, const wxString& aFieldName, wxString& aValue ) override;
     std::vector<SCH_REFERENCE> getAllItems() const override;
 
     wxString getFieldResolvedLiveValue( const SCH_REFERENCE& aRef, const wxString& aFieldName ) override;
@@ -154,7 +153,7 @@ protected:
      * @warning This list **must** be kept sorted by symbol pointer.  Otherwise, the undo/redo
      *          commit actions will be broken.
      */
-    SCH_REFERENCE_LIST    m_symbolsList;
-    SCOPE                 m_scope;
-    SCH_SHEET_PATH        m_path;
+    SCH_REFERENCE_LIST m_symbolsList;
+    SCOPE              m_scope;
+    SCH_SHEET_PATH     m_path;
 };

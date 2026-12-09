@@ -66,16 +66,13 @@ KICOMMON_API bool SelectFootprintFromChooser( DIALOG_SHIM* aDialog, wxString& aF
 class KICOMMON_API GRID_CELL_SYMBOL_ID_EDITOR : public GRID_CELL_TEXT_BUTTON
 {
 public:
-    GRID_CELL_SYMBOL_ID_EDITOR( DIALOG_SHIM* aParent,
-                                const wxString& aPreselect = wxEmptyString ) :
+    GRID_CELL_SYMBOL_ID_EDITOR( DIALOG_SHIM* aParent, const wxString& aPreselect = wxEmptyString ) :
             m_dlg( aParent ),
             m_preselect( aPreselect )
-    { }
-
-    wxGridCellEditor* Clone() const override
     {
-        return new GRID_CELL_SYMBOL_ID_EDITOR( m_dlg, m_preselect );
     }
+
+    wxGridCellEditor* Clone() const override { return new GRID_CELL_SYMBOL_ID_EDITOR( m_dlg, m_preselect ); }
 
     void Create( wxWindow* aParent, wxWindowID aId, wxEvtHandler* aEventHandler ) override;
 
@@ -91,7 +88,8 @@ public:
     GRID_CELL_FPID_EDITOR( DIALOG_SHIM* aParent, const std::function<wxString( int )>& aSymbolNetlistProvider = {} ) :
             m_dlg( aParent ),
             m_symbolNetlistProvider( aSymbolNetlistProvider )
-    { }
+    {
+    }
 
     wxGridCellEditor* Clone() const override { return new GRID_CELL_FPID_EDITOR( m_dlg, m_symbolNetlistProvider ); }
 
@@ -121,14 +119,16 @@ public:
 
                         return MakeGridCellUrlEditorContext( embedTargets, aFilesStack );
                     } )
-    { }
+    {
+    }
 
     GRID_CELL_URL_EDITOR( DIALOG_SHIM* aParent, SEARCH_STACK* aSearchStack,
                           const std::function<GRID_CELL_URL_EDITOR_CONTEXT( int )>& aContextProvider ) :
             m_dlg( aParent ),
             m_searchStack( aSearchStack ),
             m_contextProvider( aContextProvider )
-    { }
+    {
+    }
 
     wxGridCellEditor* Clone() const override
     {
@@ -162,10 +162,10 @@ public:
      * @param aFileFilterFn a callback which provides a file extension(s) filter.
      * @param aEmbedCallback
      */
-    GRID_CELL_PATH_EDITOR( DIALOG_SHIM* aParentDialog, WX_GRID* aGrid, wxString* aCurrentDir,
-                           bool aNormalize, const wxString& aNormalizeBasePath,
+    GRID_CELL_PATH_EDITOR( DIALOG_SHIM* aParentDialog, WX_GRID* aGrid, wxString* aCurrentDir, bool aNormalize,
+                           const wxString&                                   aNormalizeBasePath,
                            std::function<wxString( WX_GRID* grid, int row )> aFileFilterFn,
-                           std::function<wxString( const wxString& )> aEmbedCallback = nullptr ) :
+                           std::function<wxString( const wxString& )>        aEmbedCallback = nullptr ) :
             m_dlg( aParentDialog ),
             m_grid( aGrid ),
             m_currentDir( aCurrentDir ),
@@ -173,7 +173,8 @@ public:
             m_normalizeBasePath( aNormalizeBasePath ),
             m_fileFilterFn( std::move( aFileFilterFn ) ),
             m_embedCallback( std::move( aEmbedCallback ) )
-    { }
+    {
+    }
 
     /**
      * @param aParentDialog
@@ -189,7 +190,7 @@ public:
      */
     GRID_CELL_PATH_EDITOR( DIALOG_SHIM* aParentDialog, WX_GRID* aGrid, wxString* aCurrentDir,
                            const wxString& aFileFilter, bool aNormalize = false,
-                           const wxString& aNormalizeBasePath = wxEmptyString,
+                           const wxString&                            aNormalizeBasePath = wxEmptyString,
                            std::function<wxString( const wxString& )> aEmbedCallback = nullptr ) :
             m_dlg( aParentDialog ),
             m_grid( aGrid ),
@@ -198,19 +199,20 @@ public:
             m_normalizeBasePath( aNormalizeBasePath ),
             m_fileFilter( aFileFilter ),
             m_embedCallback( std::move( aEmbedCallback ) )
-    { }
+    {
+    }
 
     wxGridCellEditor* Clone() const override
     {
         if( m_fileFilterFn )
         {
-            return new GRID_CELL_PATH_EDITOR( m_dlg, m_grid, m_currentDir, m_normalize,
-                                              m_normalizeBasePath, m_fileFilterFn, m_embedCallback );
+            return new GRID_CELL_PATH_EDITOR( m_dlg, m_grid, m_currentDir, m_normalize, m_normalizeBasePath,
+                                              m_fileFilterFn, m_embedCallback );
         }
         else
         {
-            return new GRID_CELL_PATH_EDITOR( m_dlg, m_grid, m_currentDir, m_fileFilter,
-                                              m_normalize, m_normalizeBasePath, m_embedCallback );
+            return new GRID_CELL_PATH_EDITOR( m_dlg, m_grid, m_currentDir, m_fileFilter, m_normalize,
+                                              m_normalizeBasePath, m_embedCallback );
         }
     }
 
@@ -258,10 +260,10 @@ public:
 
 
 protected:
-    DIALOG_SHIM* m_dlg;
-    int          m_row;
-    int          m_col;
+    DIALOG_SHIM*                    m_dlg;
+    int                             m_row;
+    int                             m_col;
     std::function<void( int, int )> m_function;
 };
 
-#endif  // GRID_TEXT_BUTTON_HELPERS_H
+#endif // GRID_TEXT_BUTTON_HELPERS_H

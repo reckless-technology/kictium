@@ -32,7 +32,7 @@ class COLLECTOR;
 
 namespace KIGFX
 {
-    class GAL;
+class GAL;
 }
 
 
@@ -40,7 +40,7 @@ class PL_SELECTION_TOOL : public SELECTION_TOOL
 {
 public:
     PL_SELECTION_TOOL();
-    ~PL_SELECTION_TOOL() override { }
+    ~PL_SELECTION_TOOL() override {}
 
     /// @copydoc TOOL_BASE::Init()
     bool Init() override;
@@ -77,7 +77,7 @@ public:
 
     int SelectAll( const TOOL_EVENT& aEvent );
 
-    int ClearSelection( const TOOL_EVENT& aEvent );
+    int  ClearSelection( const TOOL_EVENT& aEvent );
     void ClearSelection();
 
     /**
@@ -149,8 +149,8 @@ private:
     void setTransitions() override;
 
 private:
-    PL_EDITOR_FRAME* m_frame;   // Pointer to the parent frame
-    PL_SELECTION m_selection;   // Current state of selection
+    PL_EDITOR_FRAME* m_frame;     // Pointer to the parent frame
+    PL_SELECTION     m_selection; // Current state of selection
 };
 
 #endif //PL_SELECTION_TOOL_H

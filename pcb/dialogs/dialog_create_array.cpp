@@ -43,48 +43,48 @@ struct CREATE_ARRAY_DIALOG_ENTRIES
      */
     CREATE_ARRAY_DIALOG_ENTRIES() {}
 
-    bool     m_OptionsSet = true;
+    bool m_OptionsSet = true;
 
-    long     m_GridNx                    = 5;
-    long     m_GridNy                    = 5;
-    long     m_GridDx                    = pcbIUScale.mmToIU( 2.54 );
-    long     m_GridDy                    = pcbIUScale.mmToIU( 2.54 );
-    long     m_GridOffsetX               = 0;
-    long     m_GridOffsetY               = 0;
-    long     m_GridStagger               = 1;
-    bool     m_GridStaggerRows           = true;
-    bool     m_GridPositionCentreOnItems = true;
-    bool     m_GridPositionItemsInPlace  = true;
+    long m_GridNx = 5;
+    long m_GridNy = 5;
+    long m_GridDx = pcbIUScale.mmToIU( 2.54 );
+    long m_GridDy = pcbIUScale.mmToIU( 2.54 );
+    long m_GridOffsetX = 0;
+    long m_GridOffsetY = 0;
+    long m_GridStagger = 1;
+    bool m_GridStaggerRows = true;
+    bool m_GridPositionCentreOnItems = true;
+    bool m_GridPositionItemsInPlace = true;
 
-    bool     m_GridRenumberPads          = true;
-    long     m_GridNumberingAxis         = 0;           // h then v
-    bool     m_GridNumReverseAlt         = false;
-    long     m_GridNumStartSet           = 1;           // use specified start
-    long     m_Grid2dArrayNumbering      = 0;           // linear numbering
-    long     m_GridPrimaryAxisScheme     = 0;           // numeric
-    long     m_GridSecondaryAxisScheme   = 0;           // numeric
-    wxString m_GridPrimaryNumOffset      = wxT( "1" );  // numeric
-    wxString m_GridSecondaryNumOffset    = wxT( "1" );  // numeric
-    long     m_GridPrimaryAxisStep       = 1;
-    long     m_GridSecondaryAxisStep     = 1;
+    bool     m_GridRenumberPads = true;
+    long     m_GridNumberingAxis = 0; // h then v
+    bool     m_GridNumReverseAlt = false;
+    long     m_GridNumStartSet = 1;                 // use specified start
+    long     m_Grid2dArrayNumbering = 0;            // linear numbering
+    long     m_GridPrimaryAxisScheme = 0;           // numeric
+    long     m_GridSecondaryAxisScheme = 0;         // numeric
+    wxString m_GridPrimaryNumOffset = wxT( "1" );   // numeric
+    wxString m_GridSecondaryNumOffset = wxT( "1" ); // numeric
+    long     m_GridPrimaryAxisStep = 1;
+    long     m_GridSecondaryAxisStep = 1;
 
-    long      m_CircCentreX              = 0;
-    long      m_CircCentreY              = 0;
-    EDA_ANGLE m_CircAngle                = ANGLE_90;
-    long      m_CircleDirection          = 0;        // clockwise
-    EDA_ANGLE m_CircOffsetAngle          = ANGLE_0;
-    long      m_CircCount                = 4;
-    bool      m_CircFullCircle           = 0;
-    long      m_CircNumStartSet          = 1;        // use specified start
-    long      m_GridCircNumScheme        = 0;
-    wxString  m_CircNumberingOffset      = wxT("1");
-    long      m_CircNumberingStep        = 1;
-    bool      m_CircRotatationStep       = false;
-    long      m_ArrayTypeTab             = 0;       // start on grid view
-    bool      m_SelectionArrange         = false;
-    bool      m_SelectionDuplicate       = true;    // Duplicate by default
+    long      m_CircCentreX = 0;
+    long      m_CircCentreY = 0;
+    EDA_ANGLE m_CircAngle = ANGLE_90;
+    long      m_CircleDirection = 0; // clockwise
+    EDA_ANGLE m_CircOffsetAngle = ANGLE_0;
+    long      m_CircCount = 4;
+    bool      m_CircFullCircle = 0;
+    long      m_CircNumStartSet = 1; // use specified start
+    long      m_GridCircNumScheme = 0;
+    wxString  m_CircNumberingOffset = wxT( "1" );
+    long      m_CircNumberingStep = 1;
+    bool      m_CircRotatationStep = false;
+    long      m_ArrayTypeTab = 0; // start on grid view
+    bool      m_SelectionArrange = false;
+    bool      m_SelectionDuplicate = true; // Duplicate by default
     bool      m_FootprintKeepAnnotations = false;
-    bool      m_FootprintReannotate      = true;    // Assign unique by default
+    bool      m_FootprintReannotate = true; // Assign unique by default
 };
 
 // Persistent options settings
@@ -103,32 +103,32 @@ struct NUMBERING_LIST_DATA
  * List of type <--> name mappings (in order) for the numbering type
  * list boxes
  */
-static const std::vector<NUMBERING_LIST_DATA> numberingTypeData {
+static const std::vector<NUMBERING_LIST_DATA> numberingTypeData{
     {
-        ARRAY_AXIS::NUMBERING_TYPE::NUMBERING_NUMERIC,
-        _( "Numerals (0,1,2,...,9,10)" ),
+            ARRAY_AXIS::NUMBERING_TYPE::NUMBERING_NUMERIC,
+            _( "Numerals (0,1,2,...,9,10)" ),
     },
     {
-        ARRAY_AXIS::NUMBERING_TYPE::NUMBERING_HEX,
-        _( "Hexadecimal (0,1,...,F,10,...)" ),
+            ARRAY_AXIS::NUMBERING_TYPE::NUMBERING_HEX,
+            _( "Hexadecimal (0,1,...,F,10,...)" ),
     },
     {
-        ARRAY_AXIS::NUMBERING_TYPE::NUMBERING_ALPHA_NO_IOSQXZ,
-        _( "Alphabet, minus IOSQXZ" ),
+            ARRAY_AXIS::NUMBERING_TYPE::NUMBERING_ALPHA_NO_IOSQXZ,
+            _( "Alphabet, minus IOSQXZ" ),
     },
     {
-        ARRAY_AXIS::NUMBERING_TYPE::NUMBERING_ALPHA_FULL,
-        _( "Alphabet, full 26 characters" ),
+            ARRAY_AXIS::NUMBERING_TYPE::NUMBERING_ALPHA_FULL,
+            _( "Alphabet, full 26 characters" ),
     },
 };
 
-DIALOG_CREATE_ARRAY::DIALOG_CREATE_ARRAY( PCB_BASE_FRAME*                 aParent,
-                                          std::unique_ptr<ARRAY_OPTIONS>& aSettings,
+DIALOG_CREATE_ARRAY::DIALOG_CREATE_ARRAY( PCB_BASE_FRAME* aParent, std::unique_ptr<ARRAY_OPTIONS>& aSettings,
                                           bool aIsFootprintEditor, const VECTOR2I& aOrigPos ) :
         DIALOG_CREATE_ARRAY_BASE( aParent ),
         m_frame( aParent ),
         m_settings( aSettings ),
-        m_originalItemPosition( aOrigPos ), m_isFootprintEditor( aIsFootprintEditor ),
+        m_originalItemPosition( aOrigPos ),
+        m_isFootprintEditor( aIsFootprintEditor ),
         m_hSpacing( aParent, m_labelDx, m_entryDx, m_unitLabelDx ),
         m_vSpacing( aParent, m_labelDy, m_entryDy, m_unitLabelDy ),
         m_hOffset( aParent, m_labelOffsetX, m_entryOffsetX, m_unitLabelOffsetX ),
@@ -262,12 +262,12 @@ void DIALOG_CREATE_ARRAY::OnSelectCenterButton( wxCommandEvent& event )
     if( event.GetEventObject() == m_btnSelectCenterItem )
     {
         toolMgr->RunAction( PCB_ACTIONS::selectItemInteractively,
-                            PCB_PICKER_TOOL::INTERACTIVE_PARAMS { this, _( "Select center item..." ) } );
+                            PCB_PICKER_TOOL::INTERACTIVE_PARAMS{ this, _( "Select center item..." ) } );
     }
     else if( event.GetEventObject() == m_btnSelectCenterPoint )
     {
         toolMgr->RunAction( PCB_ACTIONS::selectPointInteractively,
-                            PCB_PICKER_TOOL::INTERACTIVE_PARAMS { this, _( "Select center point..." ) } );
+                            PCB_PICKER_TOOL::INTERACTIVE_PARAMS{ this, _( "Select center point..." ) } );
     }
     else
     {
@@ -285,8 +285,7 @@ void DIALOG_CREATE_ARRAY::OnAxisNumberingChange( wxCommandEvent& aEvent )
     wxCHECK( newAlphabet >= 0 && newAlphabet < static_cast<int>( numberingTypeData.size() ),
              /* void */ );
 
-    const ARRAY_AXIS::NUMBERING_TYPE numberingType =
-            numberingTypeData[newAlphabet].m_numbering_type;
+    const ARRAY_AXIS::NUMBERING_TYPE numberingType = numberingTypeData[newAlphabet].m_numbering_type;
 
     wxTextCtrl* matchingTextCtrl = nullptr;
 
@@ -376,9 +375,8 @@ static bool validateLongEntry( const wxTextEntry& entry, long& dest, const wxStr
  * @param errors is the list of error messages if any
  * @return if all valid
  */
-static bool validateAxisOptions( const wxTextCtrl& offsetEntry, const wxChoice& typeEntry,
-                                 const wxTextCtrl& aStepEntry, ARRAY_AXIS& aAxis,
-                                 wxArrayString& errors )
+static bool validateAxisOptions( const wxTextCtrl& offsetEntry, const wxChoice& typeEntry, const wxTextCtrl& aStepEntry,
+                                 ARRAY_AXIS& aAxis, wxArrayString& errors )
 {
     void*                      clientData = typeEntry.GetClientData( typeEntry.GetSelection() );
     const NUMBERING_LIST_DATA* numberingData = static_cast<NUMBERING_LIST_DATA*>( clientData );
@@ -395,8 +393,7 @@ static bool validateAxisOptions( const wxTextCtrl& offsetEntry, const wxChoice& 
     {
         errors.Add( wxString::Format( _( "Could not determine numbering start from '%s': "
                                          "expected value consistent with alphabet '%s'." ),
-                                      text,
-                                      aAxis.GetAlphabet() ) );
+                                      text, aAxis.GetAlphabet() ) );
         return false;
     }
 
@@ -459,8 +456,8 @@ bool DIALOG_CREATE_ARRAY::TransferDataFromWindow()
         bool ok = true;
 
         // ints
-        ok &= validateLongEntry(*m_entryNx, newGrid->m_nx, _("horizontal count"), errors);
-        ok &= validateLongEntry(*m_entryNy, newGrid->m_ny, _("vertical count"), errors);
+        ok &= validateLongEntry( *m_entryNx, newGrid->m_nx, _( "horizontal count" ), errors );
+        ok &= validateLongEntry( *m_entryNy, newGrid->m_ny, _( "vertical count" ), errors );
 
         newGrid->m_delta.x = m_hSpacing.GetIntValue();
         newGrid->m_delta.y = m_vSpacing.GetIntValue();
@@ -470,7 +467,7 @@ bool DIALOG_CREATE_ARRAY::TransferDataFromWindow()
 
         newGrid->m_centred = m_rbCentreOnSource->GetValue();
 
-        ok &= validateLongEntry(*m_entryStagger, newGrid->m_stagger, _("stagger"), errors);
+        ok &= validateLongEntry( *m_entryStagger, newGrid->m_stagger, _( "stagger" ), errors );
 
         newGrid->m_stagger_rows = m_staggerRows->GetValue();
 
@@ -488,17 +485,13 @@ bool DIALOG_CREATE_ARRAY::TransferDataFromWindow()
                 newGrid->m_2dArrayNumbering = m_radioBoxGridNumberingScheme->GetSelection() != 0;
 
                 // validate from the input fields
-                bool numOk = validateAxisOptions( *m_entryGridPriNumberingOffset,
-                                                  *m_choicePriAxisNumbering,
-                                                  *m_entryGridPriNumberingStep,
-                                                  newGrid->m_pri_axis, errors );
+                bool numOk = validateAxisOptions( *m_entryGridPriNumberingOffset, *m_choicePriAxisNumbering,
+                                                  *m_entryGridPriNumberingStep, newGrid->m_pri_axis, errors );
 
                 if( newGrid->m_2dArrayNumbering )
                 {
-                    numOk &= validateAxisOptions( *m_entryGridSecNumberingOffset,
-                                                  *m_choiceSecAxisNumbering,
-                                                  *m_entryGridSecNumberingStep,
-                                                  newGrid->m_sec_axis, errors );
+                    numOk &= validateAxisOptions( *m_entryGridSecNumberingOffset, *m_choiceSecAxisNumbering,
+                                                  *m_entryGridSecNumberingStep, newGrid->m_sec_axis, errors );
                 }
 
                 ok &= numOk;
@@ -527,7 +520,7 @@ bool DIALOG_CREATE_ARRAY::TransferDataFromWindow()
         newCirc->m_angleOffset = m_circOffset.GetAngleValue();
         newCirc->m_clockwise = m_rbCircDirection->GetSelection() == 0;
 
-        ok = validateLongEntry(*m_entryCircCount, newCirc->m_nPts, _("point count"), errors);
+        ok = validateLongEntry( *m_entryCircCount, newCirc->m_nPts, _( "point count" ), errors );
 
         newCirc->m_rotateItems = m_entryRotateItemsCb->GetValue();
         newCirc->SetShouldNumber( m_isFootprintEditor );
@@ -560,8 +553,7 @@ bool DIALOG_CREATE_ARRAY::TransferDataFromWindow()
     // Zero-spacing arrays are legitimate when intentionally duplicating in place, but
     // accidental zero spacing on a large count can stamp out thousands of overlapping
     // objects (see issue 22669). Confirm the user wants to do this.
-    if( newSettings
-        && newSettings->GetArraySize() > 1
+    if( newSettings && newSettings->GetArraySize() > 1
         && arrayHasStackedPositions( *newSettings, m_originalItemPosition ) )
     {
         wxString msg = wxString::Format( _( "The array configuration would place %d "
@@ -593,7 +585,7 @@ bool DIALOG_CREATE_ARRAY::TransferDataFromWindow()
         wxString errorStr;
 
         if( errors.IsEmpty() )
-            errorStr = _("Bad parameters");
+            errorStr = _( "Bad parameters" );
         else
             errorStr = wxJoin( errors, '\n' );
 

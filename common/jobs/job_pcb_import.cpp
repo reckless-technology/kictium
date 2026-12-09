@@ -22,19 +22,16 @@
 #include <i18n_utility.h>
 
 
-NLOHMANN_JSON_SERIALIZE_ENUM( JOB_PCB_IMPORT::FORMAT,
-                              {
-                                  { JOB_PCB_IMPORT::FORMAT::AUTO, "auto" },
-                                  { JOB_PCB_IMPORT::FORMAT::PADS_ASCII, "pads" },
-                                  { JOB_PCB_IMPORT::FORMAT::ALTIUM, "altium" },
-                                  { JOB_PCB_IMPORT::FORMAT::EAGLE, "eagle" },
-                                  { JOB_PCB_IMPORT::FORMAT::CADSTAR, "cadstar" },
-                                  { JOB_PCB_IMPORT::FORMAT::FABMASTER, "fabmaster" },
-                                  { JOB_PCB_IMPORT::FORMAT::PCAD, "pcad" },
-                                  { JOB_PCB_IMPORT::FORMAT::SOLIDWORKS, "solidworks" },
-                                  { JOB_PCB_IMPORT::FORMAT::EASYPC, "easypc" },
-                                  { JOB_PCB_IMPORT::FORMAT::TARGET3001, "target3001" }
-                              } )
+NLOHMANN_JSON_SERIALIZE_ENUM( JOB_PCB_IMPORT::FORMAT, { { JOB_PCB_IMPORT::FORMAT::AUTO, "auto" },
+                                                        { JOB_PCB_IMPORT::FORMAT::PADS_ASCII, "pads" },
+                                                        { JOB_PCB_IMPORT::FORMAT::ALTIUM, "altium" },
+                                                        { JOB_PCB_IMPORT::FORMAT::EAGLE, "eagle" },
+                                                        { JOB_PCB_IMPORT::FORMAT::CADSTAR, "cadstar" },
+                                                        { JOB_PCB_IMPORT::FORMAT::FABMASTER, "fabmaster" },
+                                                        { JOB_PCB_IMPORT::FORMAT::PCAD, "pcad" },
+                                                        { JOB_PCB_IMPORT::FORMAT::SOLIDWORKS, "solidworks" },
+                                                        { JOB_PCB_IMPORT::FORMAT::EASYPC, "easypc" },
+                                                        { JOB_PCB_IMPORT::FORMAT::TARGET3001, "target3001" } } )
 
 
 JOB_PCB_IMPORT::JOB_PCB_IMPORT() :

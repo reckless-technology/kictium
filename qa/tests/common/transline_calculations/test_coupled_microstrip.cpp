@@ -74,9 +74,9 @@ BOOST_AUTO_TEST_CASE( ZdiffTracksDispersedOddMode )
         COUPLED_MICROSTRIP calc = MakeFixture( freq );
         calc.Analyse();
 
-        auto& results = calc.GetAnalysisResults();
-        const double Zdiff = results.at(TCP::Z_DIFF).first;
-        const double Z0_o = results.at(TCP::Z0_O).first;
+        auto&        results = calc.GetAnalysisResults();
+        const double Zdiff = results.at( TCP::Z_DIFF ).first;
+        const double Z0_o = results.at( TCP::Z0_O ).first;
 
         BOOST_TEST_MESSAGE( "f=" << freq << " Zdiff=" << Zdiff << " Z0_o=" << Z0_o );
         BOOST_TEST( std::fabs( Zdiff - 2.0 * Z0_o ) < 1.0e-9 );
@@ -114,8 +114,8 @@ BOOST_AUTO_TEST_CASE( LowFrequencyMatchesStaticOddMode )
 
     auto& results = calc.GetAnalysisResults();
 
-    const double Zdiff = results.at(TCP::Z_DIFF).first;
-    const double Z0_o = results.at(TCP::Z0_O).first;
+    const double Zdiff = results.at( TCP::Z_DIFF ).first;
+    const double Z0_o = results.at( TCP::Z0_O ).first;
 
     BOOST_TEST( std::fabs( Zdiff - 2.0 * Z0_o ) < 0.1 );
 }

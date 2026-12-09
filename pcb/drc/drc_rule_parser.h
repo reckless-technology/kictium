@@ -31,7 +31,7 @@ class BOARD_ITEM;
 class COMPONENT_CLASS_ASSIGNMENT_RULE;
 class REPORTER;
 
-#define DRC_RULE_FILE_VERSION      20200610
+#define DRC_RULE_FILE_VERSION 20200610
 
 
 class DRC_RULES_PARSER : public DRC_RULES_LEXER
@@ -40,12 +40,11 @@ public:
     DRC_RULES_PARSER( const wxString& aSource, const wxString& aSourceDescr );
 
     void Parse( std::vector<std::shared_ptr<DRC_RULE>>& aRules, REPORTER* aReporter );
-    
+
     bool VerifyParseCondition( REPORTER* aReporter );
 
-    void ParseComponentClassAssignmentRules(
-            std::vector<std::shared_ptr<COMPONENT_CLASS_ASSIGNMENT_RULE>>& aRules,
-            REPORTER*                                                      aReporter );
+    void ParseComponentClassAssignmentRules( std::vector<std::shared_ptr<COMPONENT_CLASS_ASSIGNMENT_RULE>>& aRules,
+                                             REPORTER*                                                      aReporter );
 
 private:
     std::shared_ptr<DRC_RULE> parseDRC_RULE();
@@ -68,9 +67,9 @@ private:
     void parseValueWithUnits( int aOffset, const wxString& aExpr, int& aResult, EDA_UNITS& aUnits,
                               bool aUnitless = false, bool aRatio = false, bool aImpliedDegrees = false );
 
-    LSET parseLayer( wxString* aSource );
+    LSET     parseLayer( wxString* aSource );
     SEVERITY parseSeverity();
-    void parseUnknown();
+    void     parseUnknown();
     wxString parseExpression();
 
     void reportError( const wxString& aMessage, int aOffset = 0 );
@@ -85,4 +84,4 @@ private:
     REPORTER* m_reporter;
 };
 
-#endif      // DRC_RULE_PARSER_H
+#endif // DRC_RULE_PARSER_H

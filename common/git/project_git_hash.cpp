@@ -45,11 +45,13 @@ git_oid PROJECT_GIT_UTILS::GetCapturedHeadOid( git_repository* aRepo )
         git_oid_tostr( hash, sizeof( hash ), &oid );
         return { hash };
     };
-    auto* environment = ENVIRONMENT::Current();
+    auto*       environment = ENVIRONMENT::Current();
     const char* path = git_repository_path( aRepo );
-    const auto value = environment && path
-            ? environment->VcsValue( { ENVIRONMENT::VCS_QUERY::HEAD, wxString::FromUTF8( path ), "", 0, false }, read )
-            : read();
+    const auto  value =
+            environment && path
+                    ? environment->VcsValue( { ENVIRONMENT::VCS_QUERY::HEAD, wxString::FromUTF8( path ), "", 0, false },
+                                             read )
+                    : read();
     git_oid oid{};
 
     if( value.text.empty() || git_oid_fromstr( &oid, value.text.c_str() ) != 0 )
@@ -64,7 +66,7 @@ wxString PROJECT_GIT_UTILS::GetCurrentHash( const wxString& aProjectFile, bool a
     const auto read = [&]
     {
         GitRepositoryPtr repo( GetRepositoryForFile( TO_UTF8( aProjectFile ) ) );
-        const git_oid oid = GetCapturedHeadOid( repo.get() );
+        const git_oid    oid = GetCapturedHeadOid( repo.get() );
 
         if( git_oid_is_zero( &oid ) )
             return wxString( "no hash" );

@@ -30,36 +30,36 @@ namespace KICAD_DIFF
 namespace
 {
 
-constexpr double POSITION_WEIGHT = 0.40;
-constexpr double BBOX_WEIGHT     = 0.20;
-constexpr double KEYPROPS_WEIGHT = 0.40;
+    constexpr double POSITION_WEIGHT = 0.40;
+    constexpr double BBOX_WEIGHT = 0.20;
+    constexpr double KEYPROPS_WEIGHT = 0.40;
 
 
-bool positionsEqual( const VECTOR2I& aA, const VECTOR2I& aB, unsigned int aTolerance )
-{
-    if( aTolerance == 0 )
-        return aA == aB;
+    bool positionsEqual( const VECTOR2I& aA, const VECTOR2I& aB, unsigned int aTolerance )
+    {
+        if( aTolerance == 0 )
+            return aA == aB;
 
-    // Widen to 64-bit before subtracting: VECTOR2I components are int32 and
-    // coordinates near opposite extremes would overflow a 32-bit difference.
-    const int64_t tol = aTolerance;
+        // Widen to 64-bit before subtracting: VECTOR2I components are int32 and
+        // coordinates near opposite extremes would overflow a 32-bit difference.
+        const int64_t tol = aTolerance;
 
-    return std::abs( static_cast<int64_t>( aA.x ) - aB.x ) <= tol
-        && std::abs( static_cast<int64_t>( aA.y ) - aB.y ) <= tol;
-}
-
-
-bool bboxesEqual( const BOX2I& aA, const BOX2I& aB, unsigned int aTolerance )
-{
-    if( aTolerance == 0 )
-        return aA == aB;
-
-    return positionsEqual( aA.GetOrigin(), aB.GetOrigin(), aTolerance )
-        && positionsEqual( aA.GetEnd(),    aB.GetEnd(),    aTolerance );
-}
+        return std::abs( static_cast<int64_t>( aA.x ) - aB.x ) <= tol
+               && std::abs( static_cast<int64_t>( aA.y ) - aB.y ) <= tol;
+    }
 
 
-/**
+    bool bboxesEqual( const BOX2I& aA, const BOX2I& aB, unsigned int aTolerance )
+    {
+        if( aTolerance == 0 )
+            return aA == aB;
+
+        return positionsEqual( aA.GetOrigin(), aB.GetOrigin(), aTolerance )
+               && positionsEqual( aA.GetEnd(), aB.GetEnd(), aTolerance );
+    }
+
+
+    /**
  * Symmetric overlap of two key-property lists. Returns matches / max(|A|,|B|),
  * so score(A,B) == score(B,A) regardless of which side has more keys.
  *
@@ -67,38 +67,37 @@ bool bboxesEqual( const BOX2I& aA, const BOX2I& aB, unsigned int aTolerance )
  * asymmetric score and make the reconciler order-sensitive) and not `min`
  * (which would over-credit a list that's a strict subset of the other).
  */
-double keyPropOverlap( const std::vector<std::pair<wxString, std::string>>& aA,
-                       const std::vector<std::pair<wxString, std::string>>& aB )
-{
-    // Absent identifying properties supply no positive evidence — fall back to
-    // position/bbox alone. Returning 1.0 here would let two generic items at
-    // the same position false-match at the maximum possible score.
-    if( aA.empty() || aB.empty() )
-        return 0.0;
-
-    std::size_t matches = 0;
-
-    for( const auto& [name, value] : aA )
+    double keyPropOverlap( const std::vector<std::pair<wxString, std::string>>& aA,
+                           const std::vector<std::pair<wxString, std::string>>& aB )
     {
-        auto it = std::find_if( aB.begin(), aB.end(),
-                                [&]( const std::pair<wxString, std::string>& aPair )
-                                {
-                                    return aPair.first == name && aPair.second == value;
-                                } );
+        // Absent identifying properties supply no positive evidence — fall back to
+        // position/bbox alone. Returning 1.0 here would let two generic items at
+        // the same position false-match at the maximum possible score.
+        if( aA.empty() || aB.empty() )
+            return 0.0;
 
-        if( it != aB.end() )
-            ++matches;
+        std::size_t matches = 0;
+
+        for( const auto& [name, value] : aA )
+        {
+            auto it = std::find_if( aB.begin(), aB.end(),
+                                    [&]( const std::pair<wxString, std::string>& aPair )
+                                    {
+                                        return aPair.first == name && aPair.second == value;
+                                    } );
+
+            if( it != aB.end() )
+                ++matches;
+        }
+
+        std::size_t denom = std::max( aA.size(), aB.size() );
+        return static_cast<double>( matches ) / static_cast<double>( denom );
     }
-
-    std::size_t denom = std::max( aA.size(), aB.size() );
-    return static_cast<double>( matches ) / static_cast<double>( denom );
-}
 
 } // namespace
 
 
-double IDENTITY_RECONCILER::ScoreSimilarity( const ITEM_DESCRIPTOR& aA,
-                                             const ITEM_DESCRIPTOR& aB ) const
+double IDENTITY_RECONCILER::ScoreSimilarity( const ITEM_DESCRIPTOR& aA, const ITEM_DESCRIPTOR& aB ) const
 {
     if( aA.type != aB.type )
         return 0.0;
@@ -135,8 +134,7 @@ RECONCILIATION IDENTITY_RECONCILER::Reconcile( const std::vector<ITEM_DESCRIPTOR
         if( aSeen.count( id ) )
         {
             if( m_config.detectDuplicates
-                && std::find( result.duplicatesA.begin(), result.duplicatesA.end(), id )
-                       == result.duplicatesA.end() )
+                && std::find( result.duplicatesA.begin(), result.duplicatesA.end(), id ) == result.duplicatesA.end() )
             {
                 result.duplicatesA.push_back( id );
             }
@@ -155,8 +153,7 @@ RECONCILIATION IDENTITY_RECONCILER::Reconcile( const std::vector<ITEM_DESCRIPTOR
         if( bSeen.count( id ) )
         {
             if( m_config.detectDuplicates
-                && std::find( result.duplicatesB.begin(), result.duplicatesB.end(), id )
-                       == result.duplicatesB.end() )
+                && std::find( result.duplicatesB.begin(), result.duplicatesB.end(), id ) == result.duplicatesB.end() )
             {
                 result.duplicatesB.push_back( id );
             }

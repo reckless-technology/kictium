@@ -25,13 +25,13 @@
 
 
 FILTER_READER::FILTER_READER( LINE_READER& aReader ) :
-    LINE_READER( 1 ),
-    reader( aReader )
+        LINE_READER( 1 ),
+        reader( aReader )
 {
     // Not using our own m_line buffer, will be using aReader's.  This changes
     // the meaning of this->m_line to be merely a pointer to aReader's m_line, which of course
     // is not owned here.
-    delete [] m_line;
+    delete[] m_line;
 
     m_line = nullptr;
 }
@@ -55,7 +55,7 @@ char* FILTER_READER::ReadLine()
             break;
     }
 
-    m_line   = reader.Line();
+    m_line = reader.Line();
     m_length = reader.Length();
 
     return m_length ? m_line : nullptr;
@@ -63,13 +63,13 @@ char* FILTER_READER::ReadLine()
 
 
 WHITESPACE_FILTER_READER::WHITESPACE_FILTER_READER( LINE_READER& aReader ) :
-    LINE_READER( 1 ),
-    reader( aReader )
+        LINE_READER( 1 ),
+        reader( aReader )
 {
     // Not using our own m_line buffer, will be using aReader's.  This changes
     // the meaning of this->m_line to be merely a pointer to aReader's m_line, which of course
     // is not owned here.
-    delete [] m_line;
+    delete[] m_line;
 
     m_line = nullptr;
 }
@@ -96,7 +96,7 @@ char* WHITESPACE_FILTER_READER::ReadLine()
             break;
     }
 
-    m_line   = s;
+    m_line = s;
     m_length = reader.Length();
 
     return m_length ? m_line : nullptr;

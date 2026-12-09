@@ -33,40 +33,37 @@ SCH_DESIGN_BLOCK_CONTROL::~SCH_DESIGN_BLOCK_CONTROL()
 
 bool SCH_DESIGN_BLOCK_CONTROL::Init()
 {
-    m_editFrame     = getEditFrame<SCH_EDIT_FRAME>();
-    m_frame         = m_editFrame;
+    m_editFrame = getEditFrame<SCH_EDIT_FRAME>();
+    m_frame = m_editFrame;
     m_framesToNotify = { FRAME_PCB_EDITOR };
 
-    auto isInLibrary =
-            [this](const SELECTION& aSel )
-            {
-                return this->selIsInLibrary(aSel);
-            };
+    auto isInLibrary = [this]( const SELECTION& aSel )
+    {
+        return this->selIsInLibrary( aSel );
+    };
 
-    auto isDesignBlock =
-            [this](const SELECTION& aSel )
-            {
-                return this->selIsDesignBlock(aSel);
-            };
+    auto isDesignBlock = [this]( const SELECTION& aSel )
+    {
+        return this->selIsDesignBlock( aSel );
+    };
 
-    auto hasSelection =
-            [this](const SELECTION& aSel [[maybe_unused]] )
-            {
-                return !m_editFrame->GetCurrentSelection().Empty();
-            };
+    auto hasSelection = [this]( const SELECTION& aSel [[maybe_unused]] )
+    {
+        return !m_editFrame->GetCurrentSelection().Empty();
+    };
 
     CONDITIONAL_MENU& ctxMenu = m_menu->GetMenu();
     AddContextMenuItems( &ctxMenu );
 
-    ctxMenu.AddItem( SCH_ACTIONS::placeDesignBlock,           isDesignBlock, 50 );
+    ctxMenu.AddItem( SCH_ACTIONS::placeDesignBlock, isDesignBlock, 50 );
     ctxMenu.AddSeparator( 50 );
 
-    ctxMenu.AddItem( SCH_ACTIONS::editDesignBlockProperties,  isDesignBlock, 100 );
-    ctxMenu.AddItem( SCH_ACTIONS::saveSheetAsDesignBlock,     isInLibrary, 100 );
+    ctxMenu.AddItem( SCH_ACTIONS::editDesignBlockProperties, isDesignBlock, 100 );
+    ctxMenu.AddItem( SCH_ACTIONS::saveSheetAsDesignBlock, isInLibrary, 100 );
     ctxMenu.AddItem( SCH_ACTIONS::saveSelectionAsDesignBlock, isInLibrary && hasSelection, 100 );
-    ctxMenu.AddItem( SCH_ACTIONS::updateDesignBlockFromSheet,     isDesignBlock, 100 );
+    ctxMenu.AddItem( SCH_ACTIONS::updateDesignBlockFromSheet, isDesignBlock, 100 );
     ctxMenu.AddItem( SCH_ACTIONS::updateDesignBlockFromSelection, isDesignBlock && hasSelection, 100 );
-    ctxMenu.AddItem( SCH_ACTIONS::deleteDesignBlock,          isDesignBlock, 100 );
+    ctxMenu.AddItem( SCH_ACTIONS::deleteDesignBlock, isDesignBlock, 100 );
     ctxMenu.AddSeparator( 100 );
 
     return true;
@@ -153,12 +150,13 @@ void SCH_DESIGN_BLOCK_CONTROL::setTransitions()
 {
     DESIGN_BLOCK_CONTROL::setTransitions();
 
-    Go( &SCH_DESIGN_BLOCK_CONTROL::SaveSheetAsDesignBlock,      SCH_ACTIONS::saveSheetAsDesignBlock.MakeEvent() );
-    Go( &SCH_DESIGN_BLOCK_CONTROL::SaveSelectionAsDesignBlock,  SCH_ACTIONS::saveSelectionAsDesignBlock.MakeEvent() );
-    Go( &SCH_DESIGN_BLOCK_CONTROL::UpdateDesignBlockFromSheet,      SCH_ACTIONS::updateDesignBlockFromSheet.MakeEvent() );
-    Go( &SCH_DESIGN_BLOCK_CONTROL::UpdateDesignBlockFromSelection,  SCH_ACTIONS::updateDesignBlockFromSelection.MakeEvent() );
-    Go( &SCH_DESIGN_BLOCK_CONTROL::DeleteDesignBlock,           SCH_ACTIONS::deleteDesignBlock.MakeEvent() );
-    Go( &SCH_DESIGN_BLOCK_CONTROL::EditDesignBlockProperties,   SCH_ACTIONS::editDesignBlockProperties.MakeEvent() );
+    Go( &SCH_DESIGN_BLOCK_CONTROL::SaveSheetAsDesignBlock, SCH_ACTIONS::saveSheetAsDesignBlock.MakeEvent() );
+    Go( &SCH_DESIGN_BLOCK_CONTROL::SaveSelectionAsDesignBlock, SCH_ACTIONS::saveSelectionAsDesignBlock.MakeEvent() );
+    Go( &SCH_DESIGN_BLOCK_CONTROL::UpdateDesignBlockFromSheet, SCH_ACTIONS::updateDesignBlockFromSheet.MakeEvent() );
+    Go( &SCH_DESIGN_BLOCK_CONTROL::UpdateDesignBlockFromSelection,
+        SCH_ACTIONS::updateDesignBlockFromSelection.MakeEvent() );
+    Go( &SCH_DESIGN_BLOCK_CONTROL::DeleteDesignBlock, SCH_ACTIONS::deleteDesignBlock.MakeEvent() );
+    Go( &SCH_DESIGN_BLOCK_CONTROL::EditDesignBlockProperties, SCH_ACTIONS::editDesignBlockProperties.MakeEvent() );
 }
 
 

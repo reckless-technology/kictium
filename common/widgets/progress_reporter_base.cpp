@@ -25,13 +25,13 @@
 #include <widgets/progress_reporter_base.h>
 
 PROGRESS_REPORTER_BASE::PROGRESS_REPORTER_BASE( int aNumPhases ) :
-    PROGRESS_REPORTER(),
-    m_phase( 0 ),
-    m_numPhases( aNumPhases ),
-    m_progress( 0 ),
-    m_maxProgress( 1000 ),
-    m_cancelled( false ),
-    m_messageChanged( false )
+        PROGRESS_REPORTER(),
+        m_phase( 0 ),
+        m_numPhases( aNumPhases ),
+        m_progress( 0 ),
+        m_maxProgress( 1000 ),
+        m_cancelled( false ),
+        m_messageChanged( false )
 {
 }
 
@@ -99,10 +99,10 @@ void PROGRESS_REPORTER_BASE::AddPhases( int aNumPhases )
 
 int PROGRESS_REPORTER_BASE::CurrentProgress() const
 {
-    double current = ( 1.0 / (double) m_numPhases ) *
-                     ( (double) m_phase + ( (double) m_progress.load() / (double) m_maxProgress ) );
+    double current = ( 1.0 / (double) m_numPhases )
+                     * ( (double) m_phase + ( (double) m_progress.load() / (double) m_maxProgress ) );
 
-    return (int)( current * 1000 );
+    return (int) ( current * 1000 );
 }
 
 
@@ -141,4 +141,3 @@ bool PROGRESS_REPORTER_BASE::KeepRefreshing( bool aWait )
         return true;
     }
 }
-

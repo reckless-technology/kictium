@@ -55,7 +55,6 @@ private:
 BOOST_FIXTURE_TEST_SUITE( UnitConflicts, TEST_ANNOTATION_UNITS_CONFLICTS )
 
 
-
 BOOST_AUTO_TEST_CASE( GetNextRefDesForUnits_Integration )
 {
     REFDES_TRACKER tracker;
@@ -69,9 +68,9 @@ BOOST_AUTO_TEST_CASE( GetNextRefDesForUnits_Integration )
 
     // Test case 1: Completely unused reference with empty units
     // Should get U2 (first unused after U1)
-    SCH_REFERENCE testRef = createTestReference( "U", "LM358", 1 );
+    SCH_REFERENCE                             testRef = createTestReference( "U", "LM358", 1 );
     std::map<int, std::vector<SCH_REFERENCE>> emptyMap;
-    std::vector<int> emptyUnits;
+    std::vector<int>                          emptyUnits;
 
     int nextRef = tracker.GetNextRefDesForUnits( testRef, emptyMap, emptyUnits, 1 );
     BOOST_CHECK_EQUAL( nextRef, 2 ); // Should skip U1, get U2
@@ -111,9 +110,9 @@ BOOST_AUTO_TEST_CASE( RefDesTracker_StateConsistency )
     BOOST_CHECK( !tracker.Contains( "R4" ) );
 
     // Test GetNextRefDesForUnits with empty units - should fill gap at R2
-    SCH_REFERENCE testRef = createTestReference( "R", "1k", 1 );
+    SCH_REFERENCE                             testRef = createTestReference( "R", "1k", 1 );
     std::map<int, std::vector<SCH_REFERENCE>> emptyMap;
-    std::vector<int> emptyUnits;
+    std::vector<int>                          emptyUnits;
 
     int next = tracker.GetNextRefDesForUnits( testRef, emptyMap, emptyUnits, 1 );
     BOOST_CHECK_EQUAL( next, 2 );
@@ -145,9 +144,9 @@ BOOST_AUTO_TEST_CASE( CacheConsistency_AfterInserts )
     tracker.Insert( "C5" );
     tracker.Insert( "C10" );
 
-    SCH_REFERENCE testRef = createTestReference( "C", "100nF", 1 );
+    SCH_REFERENCE                             testRef = createTestReference( "C", "100nF", 1 );
     std::map<int, std::vector<SCH_REFERENCE>> emptyMap;
-    std::vector<int> emptyUnits;
+    std::vector<int>                          emptyUnits;
 
     // Get next ref - should use cached logic to find C2
     int next = tracker.GetNextRefDesForUnits( testRef, emptyMap, emptyUnits, 1 );
@@ -185,9 +184,9 @@ BOOST_AUTO_TEST_CASE( ThreadSafety_BasicValidation )
     BOOST_CHECK( tracker.Contains( "U1" ) );
 
     // Test GetNextRefDesForUnits with thread safety
-    SCH_REFERENCE testRef = createTestReference( "U", "LM358", 1 );
+    SCH_REFERENCE                             testRef = createTestReference( "U", "LM358", 1 );
     std::map<int, std::vector<SCH_REFERENCE>> emptyMap;
-    std::vector<int> emptyUnits;
+    std::vector<int>                          emptyUnits;
 
     int next = tracker.GetNextRefDesForUnits( testRef, emptyMap, emptyUnits, 1 );
     BOOST_CHECK_EQUAL( next, 2 );

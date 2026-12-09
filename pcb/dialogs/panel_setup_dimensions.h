@@ -34,7 +34,7 @@ class PANEL_SETUP_DIMENSIONS : public PANEL_SETUP_DIMENSIONS_BASE
 public:
     PANEL_SETUP_DIMENSIONS( wxWindow* aParentWindow, UNITS_PROVIDER& aUnitsProvider,
                             BOARD_DESIGN_SETTINGS& aBrdSettings );
-    ~PANEL_SETUP_DIMENSIONS( ) override;
+    ~PANEL_SETUP_DIMENSIONS() override;
 
     bool TransferDataToWindow() override;
     bool TransferDataFromWindow() override;
@@ -47,9 +47,9 @@ private:
     void onUnitsChanged( wxCommandEvent& aEvent );
 
 private:
-    wxWindow*               m_parentWindow;
-    UNITS_PROVIDER&         m_unitsProvider;
-    BOARD_DESIGN_SETTINGS*  m_brdSettings;
-    UNIT_BINDER             m_arrowLength;
-    UNIT_BINDER             m_extensionOffset;
+    wxWindow*              m_parentWindow;
+    UNITS_PROVIDER&        m_unitsProvider;
+    BOARD_DESIGN_SETTINGS* m_brdSettings;
+    UNIT_BINDER            m_arrowLength;
+    UNIT_BINDER            m_extensionOffset;
 };

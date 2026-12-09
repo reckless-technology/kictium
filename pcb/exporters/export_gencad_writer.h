@@ -39,13 +39,13 @@ class REPORTER;
 class GENCAD_EXPORTER
 {
 public:
-    GENCAD_EXPORTER( BOARD* aBoard ):
-        m_board( aBoard ),
-        m_file( nullptr ),
-        m_flipBottomPads( false ),
-        m_useUniquePins( false ),
-        m_useIndividualShapes( false ),
-        m_storeOriginCoords( false )
+    GENCAD_EXPORTER( BOARD* aBoard ) :
+            m_board( aBoard ),
+            m_file( nullptr ),
+            m_flipBottomPads( false ),
+            m_useUniquePins( false ),
+            m_useIndividualShapes( false ),
+            m_storeOriginCoords( false )
     {
     }
 
@@ -144,7 +144,7 @@ private:
      *  The shape is always given "normal" orientation.  It's almost guaranteed that the silk
      * layer will be imported wrong but the shape also contains the pads.
      */
-    void footprintWriteShape( FOOTPRINT* aFootprint, const wxString& aShapeName );
+    void           footprintWriteShape( FOOTPRINT* aFootprint, const wxString& aShapeName );
     const wxString getShapeName( FOOTPRINT* aFootprint );
 
     /**
@@ -157,9 +157,9 @@ private:
 
 
 private:
-    BOARD* m_board;
+    BOARD*   m_board;
     wxString m_fullFileName;
-    FILE* m_file;
+    FILE*    m_file;
 
     // Export options
     bool m_flipBottomPads;

@@ -433,17 +433,28 @@ namespace
 
     SOURCE_POINT pageExtent( const std::string& aPage, const SOURCE_PROVENANCE& aSource )
     {
-        if(      aPage == "A5" ) return { 16535, 11654, aSource };
-        else if( aPage == "A4" ) return { 23386, 16535, aSource };
-        else if( aPage == "A3" ) return { 33071, 23386, aSource };
-        else if( aPage == "A2" ) return { 46772, 33071, aSource };
-        else if( aPage == "A1" ) return { 66220, 46772, aSource };
-        else if( aPage == "A0" ) return { 93622, 66220, aSource };
-        else if( aPage == "A" )  return { 22000, 17000, aSource };
-        else if( aPage == "B" )  return { 34000, 22000, aSource };
-        else if( aPage == "C" )  return { 44000, 34000, aSource };
-        else if( aPage == "D" )  return { 68000, 44000, aSource };
-        else if( aPage == "E" )  return { 88000, 68000, aSource };
+        if( aPage == "A5" )
+            return { 16535, 11654, aSource };
+        else if( aPage == "A4" )
+            return { 23386, 16535, aSource };
+        else if( aPage == "A3" )
+            return { 33071, 23386, aSource };
+        else if( aPage == "A2" )
+            return { 46772, 33071, aSource };
+        else if( aPage == "A1" )
+            return { 66220, 46772, aSource };
+        else if( aPage == "A0" )
+            return { 93622, 66220, aSource };
+        else if( aPage == "A" )
+            return { 22000, 17000, aSource };
+        else if( aPage == "B" )
+            return { 34000, 22000, aSource };
+        else if( aPage == "C" )
+            return { 44000, 34000, aSource };
+        else if( aPage == "D" )
+            return { 68000, 44000, aSource };
+        else if( aPage == "E" )
+            return { 88000, 68000, aSource };
 
         throwDecodeError( aSource, wxS( "invalid design page-size token" ) );
     }
@@ -630,7 +641,7 @@ namespace
                 const SOURCE_PROVENANCE& firstSource = first->second;
                 wxString                 detail = wxString::Format(
                         wxS( "duplicate %s ID %u; first at v0x%04X %s controller %d record %llu sheet %d "
-                                                             "offset 0x%llX" ),
+                             "offset 0x%llX" ),
                         aObjectClass, id.Value(), firstSource.version, firstSource.objectClass, firstSource.controller,
                         static_cast<unsigned long long>( firstSource.recordIndex ), firstSource.sheet,
                         static_cast<unsigned long long>( firstSource.absoluteOffset ) );
@@ -1112,7 +1123,7 @@ namespace
         int16_t                 relationship = 0;
         MODEL_TEXT_PRESENTATION presentation = decodeTextPresentation( aCursor, offset, source, aRole, relationship );
         const SOURCE_POINT      position{ decodeLocalCoordinate( aCursor.U16At( offset + 12 ) ),
-                                     decodeLocalCoordinate( aCursor.U16At( offset + 14 ) ), source };
+                                          decodeLocalCoordinate( aCursor.U16At( offset + 14 ) ), source };
         const int               angle = NormalizeAngle( aCursor.U16At( offset + 16 ) );
 
         if( isField )
@@ -1349,16 +1360,16 @@ namespace
 
             if( objectClass == 0 )
             {
-                const uint32_t firstPiece = aLayout.definitionPieceStart[record];
-                const uint32_t pieceEnd = record + 1 < aLayout.definitionPieceStart.size()
-                                                  ? aLayout.definitionPieceStart[record + 1]
-                                                  : aControllers.pools[3].count;
-                const uint16_t groupTextCount = aCursor.U16At( offset + 64 );
-                const uint16_t groupLastText = aCursor.U16At( offset + 66 );
-                const bool     worksheetCandidate = pieceEnd - firstPiece == 69 && groupTextCount == 58;
-                const bool     hasCircularTextOwnership = groupTextCount == 0
-                                                      || ( groupTextCount <= aLayout.textHeap.recordCount
-                                                           && groupLastText < aLayout.textHeap.recordCount );
+                const uint32_t    firstPiece = aLayout.definitionPieceStart[record];
+                const uint32_t    pieceEnd = record + 1 < aLayout.definitionPieceStart.size()
+                                                     ? aLayout.definitionPieceStart[record + 1]
+                                                     : aControllers.pools[3].count;
+                const uint16_t    groupTextCount = aCursor.U16At( offset + 64 );
+                const uint16_t    groupLastText = aCursor.U16At( offset + 66 );
+                const bool        worksheetCandidate = pieceEnd - firstPiece == 69 && groupTextCount == 58;
+                const bool        hasCircularTextOwnership = groupTextCount == 0
+                                                             || ( groupTextCount <= aLayout.textHeap.recordCount
+                                                                  && groupLastText < aLayout.textHeap.recordCount );
                 SOURCE_PROVENANCE originSource = source;
                 originSource.objectClass = wxS( "page graphic group origin" );
                 originSource.absoluteOffset += 60;
@@ -1864,9 +1875,8 @@ namespace
                 definitionPin.properties.push_back( sourceProperty(
                         wxS( "pin_number_width_half_mils" ),
                         wxString::Format( wxS( "%lld" ), definitionPin.numberPresentation.width ), pinSource ) );
-                definitionPin.properties.push_back(
-                        sourceProperty( wxS( "terminal_side" ),
-                                        wxString::Format( wxS( "%u" ), definitionPin.side ), pinSource ) );
+                definitionPin.properties.push_back( sourceProperty(
+                        wxS( "terminal_side" ), wxString::Format( wxS( "%u" ), definitionPin.side ), pinSource ) );
 
                 // Keep the ASCII P-line positions; PADS draws nothing at them so their meaning is unknown
                 for( int pair = 0; pair < 2; ++pair )
@@ -2661,7 +2671,7 @@ namespace
                                                     {
                                               return aPart.source.sheet == static_cast<int>( aDecode.sheetIndex )
                                                      && aPart.source.recordIndex == partHandle;
-                                          } );
+                                                    } );
 
         if( part == aModel.partTypes.end() )
         {
@@ -2887,13 +2897,15 @@ namespace
             if( field.angle % 900 != 0 )
                 throwDecodeError( fieldSource, wxS( "unsupported placement-field rotation" ) );
 
-            const uint8_t justification = aDecode.cursor.U8At( fieldOffset + aDecode.layout.customJustification );
+            const uint8_t  justification = aDecode.cursor.U8At( fieldOffset + aDecode.layout.customJustification );
             const uint16_t rotatedJustification = rotatedFieldJustification( justification, field.angle );
             field.presentation.source = fieldSource;
             field.presentation.horizontalJustification = horizontalJustification( rotatedJustification );
             field.presentation.verticalJustification = verticalJustification( rotatedJustification );
-            field.presentation.height = decodeHalfMils( aDecode.cursor.U16At( fieldOffset + aDecode.layout.customHeight ) );
-            field.presentation.width = decodeHalfMils( aDecode.cursor.U8At( fieldOffset + aDecode.layout.customWidth ) );
+            field.presentation.height =
+                    decodeHalfMils( aDecode.cursor.U16At( fieldOffset + aDecode.layout.customHeight ) );
+            field.presentation.width =
+                    decodeHalfMils( aDecode.cursor.U8At( fieldOffset + aDecode.layout.customWidth ) );
             field.presentation.visible = ( displayFlags & 8 ) == 0;
             field.visible = field.presentation.visible;
 
@@ -4101,7 +4113,7 @@ namespace
                                                          {
                                                      return aBus.sheet.id == aModel.sheets[aDecode.sheetIndex].id
                                                             && aBus.source.recordIndex == busRecord;
-                                                 } );
+                                                         } );
 
                 if( bus == aModel.buses.end() || childHandle == 0 || childHandle > bus->memberNets.size()
                     || bus->name.text != aDecode.globals.nets[globalRecord].name.text )
@@ -4119,8 +4131,8 @@ namespace
             if( globalRecord >= aConnectivity.sheetNets.size() || !aConnectivity.sheetNets[globalRecord] )
                 throwDecodeError( source, wxS( "net-name record targets wrong or unresolved net object class" ) );
 
-            MODEL_NET&              ownerNet = *aConnectivity.sheetNets[globalRecord];
-            const SOURCE_POINT      textOffset{ decodeTerminalCoordinate( aDecode.cursor.U16At( offset + 20 ) ),
+            MODEL_NET&         ownerNet = *aConnectivity.sheetNets[globalRecord];
+            const SOURCE_POINT textOffset{ decodeTerminalCoordinate( aDecode.cursor.U16At( offset + 20 ) ),
                                            decodeTerminalCoordinate( aDecode.cursor.U16At( offset + 22 ) ), source };
             MODEL_TEXT_PRESENTATION presentation = netNamePresentation( aDecode, offset, source, aModel );
             presentation.properties.insert( presentation.properties.end(),
@@ -4136,7 +4148,7 @@ namespace
                                                        return aLabel.sheet.id == aModel.sheets[aDecode.sheetIndex].id
                                                               && aLabel.source.controller == 20
                                                               && aLabel.source.recordIndex == offpageRecord;
-                                                   } );
+                                                           } );
 
                 if( label == aModel.labels.end() )
                 {
@@ -4311,18 +4323,16 @@ namespace
     {
         const DESIGN_SETTINGS& settings = aModel.settings;
 
-        const auto applyField =
-                [&]( MODEL_FIELD& aField )
-                {
-                    inheritDefaultSystemFont( aField.presentation, settings );
-                };
+        const auto applyField = [&]( MODEL_FIELD& aField )
+        {
+            inheritDefaultSystemFont( aField.presentation, settings );
+        };
 
-        const auto applyGraphic =
-                [&]( MODEL_GRAPHIC& aGraphic )
-                {
-                    if( aGraphic.kind == MODEL_GRAPHIC_KIND::TEXT )
-                        inheritDefaultSystemFont( aGraphic.presentation, settings );
-                };
+        const auto applyGraphic = [&]( MODEL_GRAPHIC& aGraphic )
+        {
+            if( aGraphic.kind == MODEL_GRAPHIC_KIND::TEXT )
+                inheritDefaultSystemFont( aGraphic.presentation, settings );
+        };
 
         for( MODEL_SHEET& sheet : aModel.sheets )
         {
@@ -4555,30 +4565,29 @@ namespace
         }
 
         std::unordered_map<uint32_t, uint8_t> definitionColors;
-        std::function<void( uint32_t )>       visitDefinition =
-                [&]( uint32_t aDefinition )
-                {
-                    definitionColors[aDefinition] = 1;
+        std::function<void( uint32_t )>       visitDefinition = [&]( uint32_t aDefinition )
+        {
+            definitionColors[aDefinition] = 1;
 
-                    auto edges = definitionEdges.find( aDefinition );
+            auto edges = definitionEdges.find( aDefinition );
 
-                    if( edges == definitionEdges.end() )
-                    {
-                        definitionColors[aDefinition] = 2;
-                        return;
-                    }
+            if( edges == definitionEdges.end() )
+            {
+                definitionColors[aDefinition] = 2;
+                return;
+            }
 
-                    for( const DEFINITION_EDGE& edge : edges->second )
-                    {
-                        if( definitionColors[edge.target] == 1 )
-                            throwValidationError( edge.source, wxS( "cyclic symbol definition reference" ) );
+            for( const DEFINITION_EDGE& edge : edges->second )
+            {
+                if( definitionColors[edge.target] == 1 )
+                    throwValidationError( edge.source, wxS( "cyclic symbol definition reference" ) );
 
-                        if( definitionColors[edge.target] == 0 )
-                            visitDefinition( edge.target );
-                    }
+                if( definitionColors[edge.target] == 0 )
+                    visitDefinition( edge.target );
+            }
 
-                    definitionColors[aDefinition] = 2;
-                };
+            definitionColors[aDefinition] = 2;
+        };
 
         for( const auto& [definition, edges] : definitionEdges )
         {
@@ -4626,16 +4635,16 @@ namespace
 
             const MODEL_GATE& selectedGate = *gate->second;
             const bool        definitionMatches = selectedGate.definition.id == placement.definition.id
-                                           || std::ranges::any_of( selectedGate.alternateDefinitions,
-                                                                   [&]( const DEFINITION_REFERENCE& aDefinition )
-                                                                   {
+                                                  || std::ranges::any_of( selectedGate.alternateDefinitions,
+                                                                          [&]( const DEFINITION_REFERENCE& aDefinition )
+                                                                          {
                                                                        return aDefinition.id == placement.definition.id;
-                                                                   } )
-                                           || std::ranges::any_of( selectedGate.decalGroupMembers,
-                                                                   [&]( const DEFINITION_REFERENCE& aDefinition )
-                                                                   {
+                                                                          } )
+                                                  || std::ranges::any_of( selectedGate.decalGroupMembers,
+                                                                          [&]( const DEFINITION_REFERENCE& aDefinition )
+                                                                          {
                                                                        return aDefinition.id == placement.definition.id;
-                                                                   } );
+                                                                          } );
 
             if( !definitionMatches )
                 throwValidationError( placement.definition.source,
@@ -4871,9 +4880,8 @@ namespace
         fontModeSource.absoluteOffset += 252;
         fontModeSource.length = 4;
         const uint32_t fontModeRaw = aCursor.U32At( settingsOffset + 252 );
-        aModel.settings.properties.push_back( sourceProperty( wxS( "font_mode_raw" ),
-                                                              wxString::Format( wxS( "%u" ), fontModeRaw ),
-                                                              fontModeSource ) );
+        aModel.settings.properties.push_back( sourceProperty(
+                wxS( "font_mode_raw" ), wxString::Format( wxS( "%u" ), fontModeRaw ), fontModeSource ) );
 
         if( fontModeRaw == 0 )
         {
@@ -4904,11 +4912,11 @@ namespace
 
         if( fontPool.count > 0 )
         {
-            const size_t defaultFontOffset = outerControllerOffset( aSdb, 19 );
+            const size_t      defaultFontOffset = outerControllerOffset( aSdb, 19 );
             SOURCE_PROVENANCE defaultFontSource = sourceAt( aSourceName, aModel.version, wxS( "default system font" ),
                                                             19, 0, defaultFontOffset + 4, 32, -1 );
-            aModel.settings.defaultSystemFont = decodeFixedString( aBytes, defaultFontOffset + 4, 32,
-                                                                   defaultFontSource, aModel.diagnostics );
+            aModel.settings.defaultSystemFont =
+                    decodeFixedString( aBytes, defaultFontOffset + 4, 32, defaultFontSource, aModel.diagnostics );
         }
         else if( aModel.settings.fontMode == MODEL_FONT_MODE::SYSTEM )
         {
@@ -4986,12 +4994,12 @@ namespace
     {
         const size_t sheetIndexOffset = outerControllerOffset( aSdb, 3 );
         auto         sheetBlocks = aSdb.Blocks()
-                           | std::views::filter(
-                                   []( const SCH_SDB_BLOCK& aBlock )
-                                   {
+                                   | std::views::filter(
+                                           []( const SCH_SDB_BLOCK& aBlock )
+                                           {
                                        return aBlock.kind == SCH_SDB_BLOCK_KIND::SHEET;
-                                   } );
-        auto sheetBlock = sheetBlocks.begin();
+                                           } );
+        auto         sheetBlock = sheetBlocks.begin();
 
         for( size_t index = 0; index < aSdb.Pools()[3].count; ++index, ++sheetBlock )
         {

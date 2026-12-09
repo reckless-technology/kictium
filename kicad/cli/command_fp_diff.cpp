@@ -25,9 +25,8 @@
 
 
 CLI::FP_DIFF_COMMAND::FP_DIFF_COMMAND() :
-        DIFF_COMMAND( _( "Diff two .pretty footprint library directories" ),
-                      "library1", _( "Reference .pretty directory" ), "DIR1",
-                      "library2", _( "Comparison .pretty directory" ), "DIR2",
-                      KIWAY::FACE_PCB )
+        DIFF_COMMAND( _( "Diff two .pretty footprint library directories" ), "library1",
+                      _( "Reference .pretty directory" ), "DIR1", "library2", _( "Comparison .pretty directory" ),
+                      "DIR2", KIWAY::FACE_PCB )
 {
 }

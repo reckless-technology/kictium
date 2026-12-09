@@ -54,12 +54,12 @@
 // whichever instance happened to surface first (R5/R6 on this layout).
 BOOST_AUTO_TEST_CASE( Issue24409CliHierarchicalInstances )
 {
-    LOCALE_IO dummy;
-    auto& enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
+    LOCALE_IO        dummy;
+    auto&            enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
     SCOPED_SET_RESET restore( enabled, enabled );
 
-    wxString schPath = wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir() ) +
-                       wxS( "issue24409/issue24409.kicad_sch" );
+    wxString schPath =
+            wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir() ) + wxS( "issue24409/issue24409.kicad_sch" );
 
     for( bool useEngine : { false, true } )
     {
@@ -106,7 +106,7 @@ BOOST_AUTO_TEST_CASE( Issue24409CliHierarchicalInstances )
             sch->ConnectionGraph()->RunERC();
 
             // Walk every sheet's screen and count pin_not_connected markers.
-            int unconnectedMarkers = 0;
+            int                unconnectedMarkers = 0;
             std::set<wxString> markedRefs;
 
             std::set<const SCH_SCREEN*> visitedScreens;
@@ -121,18 +121,16 @@ BOOST_AUTO_TEST_CASE( Issue24409CliHierarchicalInstances )
 
                 for( SCH_ITEM* item : screen->Items().OfType( SCH_MARKER_T ) )
                 {
-                    SCH_MARKER* marker = static_cast<SCH_MARKER*>( item );
-                    std::shared_ptr<ERC_ITEM> ercItem =
-                            std::dynamic_pointer_cast<ERC_ITEM>( marker->GetRCItem() );
+                    SCH_MARKER*               marker = static_cast<SCH_MARKER*>( item );
+                    std::shared_ptr<ERC_ITEM> ercItem = std::dynamic_pointer_cast<ERC_ITEM>( marker->GetRCItem() );
 
                     if( !ercItem || ercItem->GetErrorCode() != ERCE_PIN_NOT_CONNECTED )
                         continue;
 
                     ++unconnectedMarkers;
 
-                    const SCH_SHEET_PATH& markerSheet = ercItem->IsSheetSpecific()
-                                                                ? ercItem->GetSpecificSheetPath()
-                                                                : sheet;
+                    const SCH_SHEET_PATH& markerSheet =
+                            ercItem->IsSheetSpecific() ? ercItem->GetSpecificSheetPath() : sheet;
                     EDA_ITEM* erred = sch->ResolveItem( ercItem->GetMainItemID(), nullptr, true );
 
                     if( SCH_PIN* pin = dynamic_cast<SCH_PIN*>( erred ) )
@@ -147,8 +145,7 @@ BOOST_AUTO_TEST_CASE( Issue24409CliHierarchicalInstances )
             // RunERC dedup collapses the three instances of each pin down to one
             // marker apiece so we expect 4 markers in total.
             BOOST_CHECK_MESSAGE( unconnectedMarkers == 4,
-                                 "Expected 4 deduplicated pin_not_connected markers, got "
-                                 << unconnectedMarkers );
+                                 "Expected 4 deduplicated pin_not_connected markers, got " << unconnectedMarkers );
 
             // The dedup must keep the marker on the first sheet instance by page
             // number (Untitled Sheet, page 2, annotated R1/R2) so that kicad-cli
@@ -157,15 +154,14 @@ BOOST_AUTO_TEST_CASE( Issue24409CliHierarchicalInstances )
             for( const wxString ref : { wxS( "R1" ), wxS( "R2" ) } )
             {
                 BOOST_CHECK_MESSAGE( markedRefs.count( ref ),
-                                     "Missing pin_not_connected marker for " << ref
-                                     << " on the first sheet instance" );
+                                     "Missing pin_not_connected marker for " << ref << " on the first sheet instance" );
             }
 
             for( const wxString ref : { wxS( "R3" ), wxS( "R4" ), wxS( "R5" ), wxS( "R6" ) } )
             {
                 BOOST_CHECK_MESSAGE( !markedRefs.count( ref ),
-                                     "Unexpected pin_not_connected marker for " << ref
-                                     << "; dedup should keep only the first instance" );
+                                     "Unexpected pin_not_connected marker for "
+                                             << ref << "; dedup should keep only the first instance" );
             }
 
             // Also exercise the text report writer end-to-end so the regression catches
@@ -182,15 +178,15 @@ BOOST_AUTO_TEST_CASE( Issue24409CliHierarchicalInstances )
             for( const wxString ref : { wxS( "R1" ), wxS( "R2" ) } )
             {
                 BOOST_CHECK_MESSAGE( report.Contains( wxS( "Symbol " ) + ref + wxS( " " ) ),
-                                     "ERC text report missing pin_not_connected for "
-                                     << ref << "\n" << report );
+                                     "ERC text report missing pin_not_connected for " << ref << "\n"
+                                                                                      << report );
             }
 
             for( const wxString ref : { wxS( "R3" ), wxS( "R4" ), wxS( "R5" ), wxS( "R6" ) } )
             {
                 BOOST_CHECK_MESSAGE( !report.Contains( wxS( "Symbol " ) + ref + wxS( " " ) ),
-                                     "ERC text report unexpectedly mentions "
-                                     << ref << "\n" << report );
+                                     "ERC text report unexpectedly mentions " << ref << "\n"
+                                                                              << report );
             }
         }
     }

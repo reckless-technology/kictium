@@ -31,7 +31,8 @@
 #include "pns_algo_base.h"
 #include "pns_topology.h"
 
-namespace PNS {
+namespace PNS
+{
 
 class WALKAROUND : public ALGO_BASE
 {
@@ -39,8 +40,8 @@ class WALKAROUND : public ALGO_BASE
 
 public:
     WALKAROUND( NODE* aWorld, ROUTER* aRouter ) :
-        ALGO_BASE ( aRouter ),
-        m_world( aWorld )
+            ALGO_BASE( aRouter ),
+            m_world( aWorld )
     {
         m_forceWinding = false;
         m_itemMask = ITEM::ANY_T;
@@ -82,22 +83,16 @@ public:
         RESULT()
         {
             for( int i = 0; i < MaxWalkPolicies; i++ )
-                status [i] = ST_NONE;
+                status[i] = ST_NONE;
         }
 
-        STATUS status[ MaxWalkPolicies ];
-        LINE lines[ MaxWalkPolicies ];
+        STATUS status[MaxWalkPolicies];
+        LINE   lines[MaxWalkPolicies];
     };
 
-    void SetWorld( NODE* aNode )
-    {
-        m_world = aNode;
-    }
+    void SetWorld( NODE* aNode ) { m_world = aNode; }
 
-    void SetIterationLimit( const int aIterLimit )
-    {
-        m_iterationLimit = aIterLimit;
-    }
+    void SetIterationLimit( const int aIterLimit ) { m_iterationLimit = aIterLimit; }
 
     void SetSolidsOnly( bool aSolidsOnly )
     {
@@ -107,31 +102,21 @@ public:
             m_itemMask = ITEM::ANY_T;
     }
 
-    void SetItemMask( int aMask )
-    {
-        m_itemMask = aMask;
-    }
+    void SetItemMask( int aMask ) { m_itemMask = aMask; }
 
-    void SetForceWinding ( bool aEnabled, bool aCw )
+    void SetForceWinding( bool aEnabled, bool aCw )
     {
         m_forceCw = aCw;
         m_forceWinding = aEnabled;
     }
 
-    void SetPickShortestPath( bool aEnabled )
-    {
-        m_useShortestPath = aEnabled;
-    }
+    void SetPickShortestPath( bool aEnabled ) { m_useShortestPath = aEnabled; }
 
-    void SetUseClustering( bool aEnabled )
-    {
-        m_useClustering = aEnabled;
-    }
+    void SetUseClustering( bool aEnabled ) { m_useClustering = aEnabled; }
 
     void RestrictToCluster( bool aEnabled, const TOPOLOGY::CLUSTER& aCluster );
 
-    STATUS Route( const LINE& aInitialPath, LINE& aWalkPath,
-            bool aOptimize = true );
+    STATUS Route( const LINE& aInitialPath, LINE& aWalkPath, bool aOptimize = true );
 
     const RESULT Route( const LINE& aInitialPath );
 
@@ -150,33 +135,33 @@ private:
     bool singleStep();
 
     NODE::OPT_OBSTACLE nearestObstacle( const LINE& aPath );
-    NODE* m_world;
+    NODE*              m_world;
 
-    int m_iteration;
-    int m_iterationLimit;
-    int m_itemMask;
-    bool m_forceWinding;
-    bool m_forceCw;
-    VECTOR2I m_cursorPos;
-    VECTOR2I m_lastP;
-    std::set<const ITEM*> m_restrictedSet;
-    std::vector<VECTOR2I> m_restrictedVertices;
-    bool m_forceLongerPath;
-    bool m_lengthLimitOn;
-    bool m_useShortestPath;
-    double m_lengthExpansionFactor;
-    bool m_enabledPolicies[ MaxWalkPolicies ];
-    NODE::OPT_OBSTACLE m_currentObstacle[ MaxWalkPolicies ];
-    TOPOLOGY::CLUSTER m_currentCluster[ MaxWalkPolicies ];
-    std::set<ITEM*> m_processedItems;
-    COLLISION_FILTER_FUNC m_collisionFilter;
+    int                     m_iteration;
+    int                     m_iterationLimit;
+    int                     m_itemMask;
+    bool                    m_forceWinding;
+    bool                    m_forceCw;
+    VECTOR2I                m_cursorPos;
+    VECTOR2I                m_lastP;
+    std::set<const ITEM*>   m_restrictedSet;
+    std::vector<VECTOR2I>   m_restrictedVertices;
+    bool                    m_forceLongerPath;
+    bool                    m_lengthLimitOn;
+    bool                    m_useShortestPath;
+    double                  m_lengthExpansionFactor;
+    bool                    m_enabledPolicies[MaxWalkPolicies];
+    NODE::OPT_OBSTACLE      m_currentObstacle[MaxWalkPolicies];
+    TOPOLOGY::CLUSTER       m_currentCluster[MaxWalkPolicies];
+    std::set<ITEM*>         m_processedItems;
+    COLLISION_FILTER_FUNC   m_collisionFilter;
     CLEARANCE_OVERRIDE_FUNC m_overrideClearance;
-    RESULT m_currentResult;
-    double m_initialLength;
-    bool m_useClustering;
-    bool m_anyCompletePolicyIsSuccess;
+    RESULT                  m_currentResult;
+    double                  m_initialLength;
+    bool                    m_useClustering;
+    bool                    m_anyCompletePolicyIsSuccess;
 };
 
-}
+} // namespace PNS
 
-#endif    // __PNS_WALKAROUND_H
+#endif // __PNS_WALKAROUND_H

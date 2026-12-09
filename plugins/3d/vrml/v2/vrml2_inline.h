@@ -38,18 +38,18 @@ public:
     WRL2INLINE( WRL2NODE* aParent );
     virtual ~WRL2INLINE();
 
-    bool Read( WRLPROC& proc, WRL2BASE* aTopNode ) override;
-    bool AddRefNode( WRL2NODE* aNode ) override;
-    bool AddChildNode( WRL2NODE* aNode ) override;
+    bool    Read( WRLPROC& proc, WRL2BASE* aTopNode ) override;
+    bool    AddRefNode( WRL2NODE* aNode ) override;
+    bool    AddChildNode( WRL2NODE* aNode ) override;
     SGNODE* TranslateToSG( SGNODE* aParent ) override;
 
     bool isDangling( void ) override;
 
 private:
-    WRL2BASE*   m_VRML2Base;
-    std::vector< std::string > url;
-    WRLVEC3F    bboxCenter;
-    WRLVEC3F    bboxSize;
+    WRL2BASE*                m_VRML2Base;
+    std::vector<std::string> url;
+    WRLVEC3F                 bboxCenter;
+    WRLVEC3F                 bboxSize;
 };
 
-#endif  // VRML2_INLINE_H
+#endif // VRML2_INLINE_H

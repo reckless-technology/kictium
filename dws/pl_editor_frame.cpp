@@ -67,7 +67,7 @@
 #include "widgets/kistatusbar.h"
 #include <i18n_utility.h>
 
-#if defined(__linux__) || defined(__FreeBSD__)
+#if defined( __linux__ ) || defined( __FreeBSD__ )
 #include <spacenav/spnav_2d_plugin.h>
 #else
 #include <navlib/nl_pl_editor_plugin.h>
@@ -75,39 +75,41 @@
 
 
 BEGIN_EVENT_TABLE( PL_EDITOR_FRAME, EDA_DRAW_FRAME )
-    EVT_MENU( wxID_CLOSE, PL_EDITOR_FRAME::OnExit )
-    EVT_MENU( wxID_EXIT, PL_EDITOR_FRAME::OnExit )
+EVT_MENU( wxID_CLOSE, PL_EDITOR_FRAME::OnExit )
+EVT_MENU( wxID_EXIT, PL_EDITOR_FRAME::OnExit )
 
-    EVT_MENU( wxID_FILE, PL_EDITOR_FRAME::Files_io )
+EVT_MENU( wxID_FILE, PL_EDITOR_FRAME::Files_io )
 
-    EVT_MENU_RANGE( ID_FILE1, ID_FILEMAX, PL_EDITOR_FRAME::OnFileHistory )
-    EVT_MENU( ID_FILE_LIST_CLEAR, PL_EDITOR_FRAME::OnClearFileHistory )
+EVT_MENU_RANGE( ID_FILE1, ID_FILEMAX, PL_EDITOR_FRAME::OnFileHistory )
+EVT_MENU( ID_FILE_LIST_CLEAR, PL_EDITOR_FRAME::OnClearFileHistory )
 
-    EVT_CHOICE( ID_SELECT_COORDINATE_ORIGIN, PL_EDITOR_FRAME::OnSelectCoordOriginCorner )
-    EVT_CHOICE( ID_SELECT_PAGE_NUMBER, PL_EDITOR_FRAME::OnSelectPage )
+EVT_CHOICE( ID_SELECT_COORDINATE_ORIGIN, PL_EDITOR_FRAME::OnSelectCoordOriginCorner )
+EVT_CHOICE( ID_SELECT_PAGE_NUMBER, PL_EDITOR_FRAME::OnSelectPage )
 
-    // Drop files event
-    EVT_DROP_FILES( PL_EDITOR_FRAME::OnDropFiles )
+// Drop files event
+EVT_DROP_FILES( PL_EDITOR_FRAME::OnDropFiles )
 END_EVENT_TABLE()
 
 
 PL_EDITOR_FRAME::PL_EDITOR_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
-        EDA_DRAW_FRAME( aKiway, aParent, FRAME_PL_EDITOR, wxT( "PlEditorFrame" ), wxDefaultPosition,
-                        wxDefaultSize, KICAD_DEFAULT_DRAWFRAME_STYLE, PL_EDITOR_FRAME_NAME,
-                        drawSheetIUScale ),
-        m_propertiesPagelayout( nullptr ), m_propertiesFrameWidth( 200 ),
-        m_originSelectBox( nullptr ), m_originSelectChoice( 0 ), m_pageSelectBox( nullptr ),
+        EDA_DRAW_FRAME( aKiway, aParent, FRAME_PL_EDITOR, wxT( "PlEditorFrame" ), wxDefaultPosition, wxDefaultSize,
+                        KICAD_DEFAULT_DRAWFRAME_STYLE, PL_EDITOR_FRAME_NAME, drawSheetIUScale ),
+        m_propertiesPagelayout( nullptr ),
+        m_propertiesFrameWidth( 200 ),
+        m_originSelectBox( nullptr ),
+        m_originSelectChoice( 0 ),
+        m_pageSelectBox( nullptr ),
         m_mruImagePath( wxEmptyString )
 {
     m_maximizeByDefault = true;
     SetUserUnits( EDA_UNITS::MM );
 
-    m_showBorderAndTitleBlock   = true; // true for reference drawings.
+    m_showBorderAndTitleBlock = true; // true for reference drawings.
     DS_DATA_MODEL::GetTheInstance().m_EditMode = true;
     m_aboutTitle = _HKI( "{product} Drawing Sheet Editor" );
 
     // Give an icon
-    wxIcon icon;
+    wxIcon       icon;
     wxIconBundle icon_bundle;
 
     icon.CopyFromBitmap( KiBitmap( BITMAPS::icon_pagelayout_editor, 48 ) );
@@ -124,8 +126,7 @@ PL_EDITOR_FRAME::PL_EDITOR_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
     SetIcons( icon_bundle );
 
     // Create GAL canvas
-    auto* drawPanel = new PL_DRAW_PANEL_GAL( this, -1, wxPoint( 0, 0 ), m_frameSize,
-                                             GetGalDisplayOptions(),
+    auto* drawPanel = new PL_DRAW_PANEL_GAL( this, -1, wxPoint( 0, 0 ), m_frameSize, GetGalDisplayOptions(),
                                              EDA_DRAW_PANEL_GAL::GAL_TYPE_NONE );
     SetCanvas( drawPanel );
 
@@ -186,30 +187,27 @@ PL_EDITOR_FRAME::PL_EDITOR_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
 
     CreateInfoBar();
     m_propertiesPagelayout = new PL_PROPERTIES_PANEL( this );
-    m_propertiesPagelayout->SetSplitterProportion(
-            static_cast<PL_EDITOR_SETTINGS*>( config() )->m_PropertiesSplitter );
+    m_propertiesPagelayout->SetSplitterProportion( static_cast<PL_EDITOR_SETTINGS*>( config() )->m_PropertiesSplitter );
 
     // Rows; layers 4 - 6
-    m_auimgr.AddPane( m_tbTopMain, EDA_PANE().HToolbar().Name( "TopMainToolbar" )
-                      .Top().Layer( 6 ) );
-    m_auimgr.AddPane( m_tbLeft, EDA_PANE().VToolbar().Name( "LeftToolbar" )
-                      .Left().Layer( 3 ) );
-    m_auimgr.AddPane( m_messagePanel, EDA_PANE().Messages().Name( "MsgPanel" )
-                      .Bottom().Layer( 6 ) );
+    m_auimgr.AddPane( m_tbTopMain, EDA_PANE().HToolbar().Name( "TopMainToolbar" ).Top().Layer( 6 ) );
+    m_auimgr.AddPane( m_tbLeft, EDA_PANE().VToolbar().Name( "LeftToolbar" ).Left().Layer( 3 ) );
+    m_auimgr.AddPane( m_messagePanel, EDA_PANE().Messages().Name( "MsgPanel" ).Bottom().Layer( 6 ) );
 
     // Columns; layers 1 - 3
-    m_auimgr.AddPane( m_tbRight, EDA_PANE().VToolbar().Name( "RightToolbar" )
-                      .Right().Layer( 2 ) );
+    m_auimgr.AddPane( m_tbRight, EDA_PANE().VToolbar().Name( "RightToolbar" ).Right().Layer( 2 ) );
 
-    m_auimgr.AddPane( m_propertiesPagelayout, EDA_PANE().Palette().Name( "Props" )
-                      .Right().Layer( 3 )
-                      .Caption( _( "Properties" ) )
-                      .MinSize( m_propertiesPagelayout->GetMinSize() )
-                      .BestSize( m_propertiesFrameWidth, -1 ) );
+    m_auimgr.AddPane( m_propertiesPagelayout, EDA_PANE()
+                                                      .Palette()
+                                                      .Name( "Props" )
+                                                      .Right()
+                                                      .Layer( 3 )
+                                                      .Caption( _( "Properties" ) )
+                                                      .MinSize( m_propertiesPagelayout->GetMinSize() )
+                                                      .BestSize( m_propertiesFrameWidth, -1 ) );
 
     // Center
-    m_auimgr.AddPane( GetCanvas(), EDA_PANE().Canvas().Name( "DrawFrame" )
-                      .Center() );
+    m_auimgr.AddPane( GetCanvas(), EDA_PANE().Canvas().Name( "DrawFrame" ).Center() );
 
     FinishAUIInitialization();
 
@@ -222,10 +220,10 @@ PL_EDITOR_FRAME::PL_EDITOR_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
     SetGridOrigin( originCoord );
 
     // Initialize the current drawing sheet
-#if 0       //start with empty layout
+#if 0 //start with empty layout
     DS_DATA_MODEL::GetTheInstance().AllowVoidList( true );
     DS_DATA_MODEL::GetTheInstance().ClearList();
-#else       // start with the default KiCad layout
+#else // start with the default KiCad layout
     DS_DATA_MODEL::GetTheInstance().LoadDrawingSheet( wxEmptyString, nullptr );
 #endif
     OnNewDrawingSheet();
@@ -235,17 +233,18 @@ PL_EDITOR_FRAME::PL_EDITOR_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
 
     // Register a call to update the toolbar sizes. It can't be done immediately because
     // it seems to require some sizes calculated that aren't yet (at least on GTK).
-    CallAfter( [this]()
-               {
-                   // Ensure the controls on the toolbars all are correctly sized
-                    UpdateToolbarControlSizes();
-               } );
+    CallAfter(
+            [this]()
+            {
+                // Ensure the controls on the toolbars all are correctly sized
+                UpdateToolbarControlSizes();
+            } );
 
     try
     {
         if( !m_spaceMouse )
         {
-#if defined(__linux__) || defined(__FreeBSD__)
+#if defined( __linux__ ) || defined( __FreeBSD__ )
             m_spaceMouse = std::make_unique<SPNAV_2D_PLUGIN>( GetCanvas() );
             m_spaceMouse->SetScale( drawSheetIUScale.IU_PER_MILS / pcbIUScale.IU_PER_MILS );
 #else
@@ -261,8 +260,7 @@ PL_EDITOR_FRAME::PL_EDITOR_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
     }
     catch( ... )
     {
-        wxLogTrace( wxT( "KI_TRACE_NAVLIB" ),
-                    wxT( "Unknown exception during SpaceMouse initialization" ) );
+        wxLogTrace( wxT( "KI_TRACE_NAVLIB" ), wxT( "Unknown exception during SpaceMouse initialization" ) );
     }
 }
 
@@ -282,8 +280,7 @@ void PL_EDITOR_FRAME::setupTools()
 {
     // Create the manager and dispatcher & route draw panel events to the dispatcher
     m_toolManager = new TOOL_MANAGER;
-    m_toolManager->SetEnvironment( nullptr, GetCanvas()->GetView(),
-                                   GetCanvas()->GetViewControls(), config(), this );
+    m_toolManager->SetEnvironment( nullptr, GetCanvas()->GetView(), GetCanvas()->GetViewControls(), config(), this );
     m_actions = new PL_ACTIONS();
     m_toolDispatcher = new TOOL_DISPATCHER( m_toolManager );
 
@@ -316,53 +313,43 @@ void PL_EDITOR_FRAME::setupUIConditions()
     wxCHECK2( mgr, return );
 
 #define ENABLE( x ) ACTION_CONDITIONS().Enable( x )
-#define CHECK( x )  ACTION_CONDITIONS().Check( x )
+#define CHECK( x ) ACTION_CONDITIONS().Check( x )
 
-    mgr->SetConditions( ACTIONS::save,              ENABLE( SELECTION_CONDITIONS::ShowAlways ) );
-    mgr->SetConditions( ACTIONS::undo,              ENABLE( cond.UndoAvailable() ) );
-    mgr->SetConditions( ACTIONS::redo,              ENABLE( cond.RedoAvailable() ) );
+    mgr->SetConditions( ACTIONS::save, ENABLE( SELECTION_CONDITIONS::ShowAlways ) );
+    mgr->SetConditions( ACTIONS::undo, ENABLE( cond.UndoAvailable() ) );
+    mgr->SetConditions( ACTIONS::redo, ENABLE( cond.RedoAvailable() ) );
 
-    mgr->SetConditions( ACTIONS::toggleGrid,        CHECK( cond.GridVisible() ) );
+    mgr->SetConditions( ACTIONS::toggleGrid, CHECK( cond.GridVisible() ) );
 
-    mgr->SetConditions( ACTIONS::cut,               ENABLE( SELECTION_CONDITIONS::NotEmpty ) );
-    mgr->SetConditions( ACTIONS::copy,              ENABLE( SELECTION_CONDITIONS::NotEmpty ) );
-    mgr->SetConditions( ACTIONS::paste,             ENABLE( SELECTION_CONDITIONS::Idle && cond.NoActiveTool() ) );
-    mgr->SetConditions( ACTIONS::doDelete,          ENABLE( SELECTION_CONDITIONS::NotEmpty ) );
+    mgr->SetConditions( ACTIONS::cut, ENABLE( SELECTION_CONDITIONS::NotEmpty ) );
+    mgr->SetConditions( ACTIONS::copy, ENABLE( SELECTION_CONDITIONS::NotEmpty ) );
+    mgr->SetConditions( ACTIONS::paste, ENABLE( SELECTION_CONDITIONS::Idle && cond.NoActiveTool() ) );
+    mgr->SetConditions( ACTIONS::doDelete, ENABLE( SELECTION_CONDITIONS::NotEmpty ) );
 
-    mgr->SetConditions( ACTIONS::zoomTool,
-                        CHECK( cond.CurrentTool( ACTIONS::zoomTool ) ) );
-    mgr->SetConditions( ACTIONS::selectionTool,
-                        CHECK( cond.CurrentTool( ACTIONS::selectionTool ) ) );
-    mgr->SetConditions( ACTIONS::deleteTool,
-                        CHECK( cond.CurrentTool( ACTIONS::deleteTool ) ) );
+    mgr->SetConditions( ACTIONS::zoomTool, CHECK( cond.CurrentTool( ACTIONS::zoomTool ) ) );
+    mgr->SetConditions( ACTIONS::selectionTool, CHECK( cond.CurrentTool( ACTIONS::selectionTool ) ) );
+    mgr->SetConditions( ACTIONS::deleteTool, CHECK( cond.CurrentTool( ACTIONS::deleteTool ) ) );
 
-    mgr->SetConditions( PL_ACTIONS::drawLine,
-                        CHECK( cond.CurrentTool( PL_ACTIONS::drawLine ) ) );
-    mgr->SetConditions( PL_ACTIONS::drawRectangle,
-                        CHECK( cond.CurrentTool( PL_ACTIONS::drawRectangle ) ) );
-    mgr->SetConditions( PL_ACTIONS::placeText,
-                        CHECK( cond.CurrentTool( PL_ACTIONS::placeText ) ) );
-    mgr->SetConditions( PL_ACTIONS::placeImage,
-                        CHECK( cond.CurrentTool( PL_ACTIONS::placeImage ) ) );
+    mgr->SetConditions( PL_ACTIONS::drawLine, CHECK( cond.CurrentTool( PL_ACTIONS::drawLine ) ) );
+    mgr->SetConditions( PL_ACTIONS::drawRectangle, CHECK( cond.CurrentTool( PL_ACTIONS::drawRectangle ) ) );
+    mgr->SetConditions( PL_ACTIONS::placeText, CHECK( cond.CurrentTool( PL_ACTIONS::placeText ) ) );
+    mgr->SetConditions( PL_ACTIONS::placeImage, CHECK( cond.CurrentTool( PL_ACTIONS::placeImage ) ) );
 
     // Not a tool, just a way to activate the action
-    mgr->SetConditions( PL_ACTIONS::appendImportedDrawingSheet,
-                        CHECK( SELECTION_CONDITIONS::ShowNever ) );
+    mgr->SetConditions( PL_ACTIONS::appendImportedDrawingSheet, CHECK( SELECTION_CONDITIONS::ShowNever ) );
 
-    auto titleBlockNormalMode =
-            [] ( const SELECTION& )
-            {
-                return DS_DATA_MODEL::GetTheInstance().m_EditMode == false;
-            };
+    auto titleBlockNormalMode = []( const SELECTION& )
+    {
+        return DS_DATA_MODEL::GetTheInstance().m_EditMode == false;
+    };
 
-    auto titleBlockEditMode =
-            [] ( const SELECTION& )
-            {
-                return DS_DATA_MODEL::GetTheInstance().m_EditMode == true;
-            };
+    auto titleBlockEditMode = []( const SELECTION& )
+    {
+        return DS_DATA_MODEL::GetTheInstance().m_EditMode == true;
+    };
 
     mgr->SetConditions( PL_ACTIONS::layoutNormalMode, CHECK( titleBlockNormalMode ) );
-    mgr->SetConditions( PL_ACTIONS::layoutEditMode,   CHECK( titleBlockEditMode ) );
+    mgr->SetConditions( PL_ACTIONS::layoutEditMode, CHECK( titleBlockEditMode ) );
 
 #undef CHECK
 #undef ENABLE
@@ -426,7 +413,7 @@ bool PL_EDITOR_FRAME::canCloseWindow( wxCloseEvent& aEvent [[maybe_unused]] )
     if( IsContentModified() )
     {
         wxFileName filename = GetCurrentFileName();
-        wxString   msg      = _( "Save changes to '%s' before closing?" );
+        wxString   msg = _( "Save changes to '%s' before closing?" );
 
         if( !HandleUnsavedChanges( this, wxString::Format( msg, filename.GetFullName() ),
                                    [&]() -> bool
@@ -469,7 +456,7 @@ void PL_EDITOR_FRAME::OnSelectPage( wxCommandEvent& event [[maybe_unused]] )
 void PL_EDITOR_FRAME::OnSelectCoordOriginCorner( wxCommandEvent& event [[maybe_unused]] )
 {
     m_originSelectChoice = m_originSelectBox->GetSelection();
-    UpdateStatusBar();  // Update grid origin
+    UpdateStatusBar(); // Update grid origin
     GetCanvas()->DisplayDrawingSheet();
     GetCanvas()->Refresh();
 }
@@ -478,15 +465,15 @@ void PL_EDITOR_FRAME::OnSelectCoordOriginCorner( wxCommandEvent& event [[maybe_u
 void PL_EDITOR_FRAME::ToPrinter( bool doPreview )
 {
     // static print data and page setup data, to remember settings during the session
-    static wxPrintData* s_PrintData;
+    static wxPrintData*           s_PrintData;
     static wxPageSetupDialogData* s_pageSetupData = nullptr;
 
     const PAGE_INFO& pageInfo = GetPageSettings();
 
-    if( s_PrintData == nullptr )  // First print
+    if( s_PrintData == nullptr ) // First print
     {
         s_PrintData = new wxPrintData();
-        s_PrintData->SetQuality( wxPRINT_QUALITY_HIGH );      // Default resolution = HIGH;
+        s_PrintData->SetQuality( wxPRINT_QUALITY_HIGH ); // Default resolution = HIGH;
     }
 
     if( !s_PrintData->Ok() )
@@ -557,19 +544,19 @@ void PL_EDITOR_FRAME::SaveSettings( APP_SETTINGS_BASE* aCfg )
     m_propertiesFrameWidth = m_propertiesPagelayout->GetSize().x;
 
     cfg->m_PropertiesFrameWidth = m_propertiesFrameWidth;
-    cfg->m_PropertiesSplitter   = m_propertiesPagelayout->SplitterProportion();
-    cfg->m_CornerOrigin         = m_originSelectChoice;
-    cfg->m_BlackBackground      = GetDrawBgColor() == BLACK;
-    cfg->m_LastPaperSize        = GetPageSettings().GetTypeAsString();
-    cfg->m_LastWasPortrait      = GetPageSettings().IsPortrait();
-    cfg->m_LastCustomWidth      = PAGE_INFO::GetCustomWidthMils();
-    cfg->m_LastCustomHeight     = PAGE_INFO::GetCustomHeightMils();
+    cfg->m_PropertiesSplitter = m_propertiesPagelayout->SplitterProportion();
+    cfg->m_CornerOrigin = m_originSelectChoice;
+    cfg->m_BlackBackground = GetDrawBgColor() == BLACK;
+    cfg->m_LastPaperSize = GetPageSettings().GetTypeAsString();
+    cfg->m_LastWasPortrait = GetPageSettings().IsPortrait();
+    cfg->m_LastCustomWidth = PAGE_INFO::GetCustomWidthMils();
+    cfg->m_LastCustomHeight = PAGE_INFO::GetCustomHeightMils();
 }
 
 
 void PL_EDITOR_FRAME::UpdateTitleAndInfo()
 {
-    wxString title;
+    wxString   title;
     wxFileName file( GetCurrentFileName() );
 
     if( IsContentModified() )
@@ -582,7 +569,7 @@ void PL_EDITOR_FRAME::UpdateTitleAndInfo()
 
     title += wxT( " \u2014 " ) + _( "Drawing Sheet Editor" ),
 
-    SetTitle( title );
+            SetTitle( title );
 }
 
 
@@ -670,7 +657,7 @@ void PL_EDITOR_FRAME::SetGridOrigin( const VECTOR2I& aPoint )
 VECTOR2I PL_EDITOR_FRAME::ReturnCoordOriginCorner() const
 {
     // calculate the position (in page, in iu) of the corner used as coordinate origin
-     // coordinate origin can be the paper Top Left corner, or each of 4 page corners
+    // coordinate origin can be the paper Top Left corner, or each of 4 page corners
     VECTOR2I originCoord;
 
     // To avoid duplicate code, we use a dummy segment starting at 0,0 in relative coord
@@ -715,12 +702,12 @@ void PL_EDITOR_FRAME::DisplayGridMsg()
     switch( GetUserUnits() )
     {
     case EDA_UNITS::INCH: gridformatter = wxS( "grid %.3f" ); break;
-    case EDA_UNITS::MM:   gridformatter = wxS( "grid %.4f" ); break;
-    default:              gridformatter = wxS( "grid %f" );   break;
+    case EDA_UNITS::MM: gridformatter = wxS( "grid %.4f" ); break;
+    default: gridformatter = wxS( "grid %f" ); break;
     }
 
-    double grid = EDA_UNIT_UTILS::UI::ToUserUnit( drawSheetIUScale, GetUserUnits(),
-                                                  GetCanvas()->GetGAL()->GetGridSize().x );
+    double grid =
+            EDA_UNIT_UTILS::UI::ToUserUnit( drawSheetIUScale, GetUserUnits(), GetCanvas()->GetGAL()->GetGridSize().x );
     line.Printf( gridformatter, grid );
 
     SetStatusText( line, 4 );
@@ -752,7 +739,7 @@ void PL_EDITOR_FRAME::UpdateStatusBar()
 
     case 2: // Origin = page Left Bottom corner
         Ysign = -1;
-         break;
+        break;
 
     case 3: // Origin = page Right Top corner
         Xsign = -1;
@@ -773,11 +760,11 @@ void PL_EDITOR_FRAME::UpdateStatusBar()
 
     switch( GetUserUnits() )
     {
-    case EDA_UNITS::INCH:     SetStatusText( _( "inches" ), 6 ); break;
-    case EDA_UNITS::MILS:     SetStatusText( _( "mils" ), 6 );   break;
-    case EDA_UNITS::MM:       SetStatusText( _( "mm" ), 6 );     break;
+    case EDA_UNITS::INCH: SetStatusText( _( "inches" ), 6 ); break;
+    case EDA_UNITS::MILS: SetStatusText( _( "mils" ), 6 ); break;
+    case EDA_UNITS::MM: SetStatusText( _( "mm" ), 6 ); break;
     case EDA_UNITS::UNSCALED: SetStatusText( wxEmptyString, 6 ); break;
-    default:                  wxASSERT( false );                 break;
+    default: wxASSERT( false ); break;
     }
 
     wxString line;
@@ -800,8 +787,7 @@ void PL_EDITOR_FRAME::UpdateStatusBar()
     DisplayGridMsg();
 
     // Display corner reference for coord origin
-    line.Printf( _("coord origin: %s"),
-                 m_originSelectBox->GetString( m_originSelectChoice ).GetData() );
+    line.Printf( _( "coord origin: %s" ), m_originSelectBox->GetString( m_originSelectChoice ).GetData() );
     SetStatusText( line, 5 );
 }
 
@@ -830,30 +816,22 @@ void PL_EDITOR_FRAME::HardRedraw()
 
 DS_DATA_ITEM* PL_EDITOR_FRAME::CreateDrawingSheetItem( int aType )
 {
-    DS_DATA_ITEM * item = nullptr;
+    DS_DATA_ITEM* item = nullptr;
 
     switch( aType )
     {
-    case DS_DATA_ITEM::DS_TEXT:
-        item = new DS_DATA_ITEM_TEXT( wxT( "Text") );
-        break;
+    case DS_DATA_ITEM::DS_TEXT: item = new DS_DATA_ITEM_TEXT( wxT( "Text" ) ); break;
 
-    case DS_DATA_ITEM::DS_SEGMENT:
-        item = new DS_DATA_ITEM( DS_DATA_ITEM::DS_SEGMENT );
-        break;
+    case DS_DATA_ITEM::DS_SEGMENT: item = new DS_DATA_ITEM( DS_DATA_ITEM::DS_SEGMENT ); break;
 
-    case DS_DATA_ITEM::DS_RECT:
-        item = new DS_DATA_ITEM( DS_DATA_ITEM::DS_RECT );
-        break;
+    case DS_DATA_ITEM::DS_RECT: item = new DS_DATA_ITEM( DS_DATA_ITEM::DS_RECT ); break;
 
-    case DS_DATA_ITEM::DS_POLYPOLYGON:
-        item = new DS_DATA_ITEM_POLYGONS();
-        break;
+    case DS_DATA_ITEM::DS_POLYPOLYGON: item = new DS_DATA_ITEM_POLYGONS(); break;
 
     case DS_DATA_ITEM::DS_BITMAP:
     {
-        wxFileDialog fileDlg( this, _( "Choose Image" ), m_mruImagePath, wxEmptyString,
-                              FILEEXT::ImageFileWildcard(), wxFD_OPEN );
+        wxFileDialog fileDlg( this, _( "Choose Image" ), m_mruImagePath, wxEmptyString, FILEEXT::ImageFileWildcard(),
+                              wxFD_OPEN );
 
         KIPLATFORM::UI::AllowNetworkFileSystems( &fileDlg );
 
@@ -950,11 +928,12 @@ void PL_EDITOR_FRAME::ClearUndoORRedoList( UNDO_REDO_LIST whichList, int aItemCo
             PICKED_ITEMS_LIST* curr_cmd = list.m_CommandsList[0];
             list.m_CommandsList.erase( list.m_CommandsList.begin() );
 
-            curr_cmd->ClearListAndDeleteItems( []( EDA_ITEM* aItem )
-                                               {
-                                                   delete aItem;
-                                               } );
-            delete curr_cmd;    // Delete command
+            curr_cmd->ClearListAndDeleteItems(
+                    []( EDA_ITEM* aItem )
+                    {
+                        delete aItem;
+                    } );
+            delete curr_cmd; // Delete command
         }
     }
 }
@@ -980,7 +959,7 @@ void PL_EDITOR_FRAME::UpdateMsgPanelInfo()
 
 void PL_EDITOR_FRAME::handleActivateEvent( wxActivateEvent& aEvent )
 {
-    EDA_DRAW_FRAME::handleActivateEvent(aEvent);
+    EDA_DRAW_FRAME::handleActivateEvent( aEvent );
 
     if( m_spaceMouse )
         m_spaceMouse->SetFocus( aEvent.GetActive() );
@@ -989,7 +968,7 @@ void PL_EDITOR_FRAME::handleActivateEvent( wxActivateEvent& aEvent )
 
 void PL_EDITOR_FRAME::handleIconizeEvent( wxIconizeEvent& aEvent )
 {
-    EDA_DRAW_FRAME::handleIconizeEvent(aEvent);
+    EDA_DRAW_FRAME::handleIconizeEvent( aEvent );
 
     if( m_spaceMouse )
         m_spaceMouse->SetFocus( false );

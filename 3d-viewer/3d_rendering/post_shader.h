@@ -18,7 +18,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
- /**
+/**
  * @file post_shader.h
  * @brief A base class to create post shaders.
  */
@@ -51,11 +51,14 @@ public:
 
     void UpdateSize( unsigned int xSize, unsigned int ySize );
 
-    void InitFrame() { m_tmin = FLT_MAX; m_tmax = 0.0f; }
+    void InitFrame()
+    {
+        m_tmin = FLT_MAX;
+        m_tmax = 0.0f;
+    }
 
-    void SetPixelData( unsigned int x, unsigned int y, const SFVEC3F& aNormal,
-                       const SFVEC4F& aColor, const SFVEC3F& aHitPosition,
-                       float aDepth, float aShadowAttFactor );
+    void SetPixelData( unsigned int x, unsigned int y, const SFVEC3F& aNormal, const SFVEC4F& aColor,
+                       const SFVEC3F& aHitPosition, float aDepth, float aShadowAttFactor );
 
     const SFVEC4F& GetColorAtNotProtected( const SFVEC2I& aPos ) const;
 
@@ -68,9 +71,8 @@ public:
         clampPos.x = glm::clamp( aPos.x, 0.0f, 1.0f );
         clampPos.y = glm::clamp( aPos.y, 0.0f, 1.0f );
 
-        const unsigned int idx = (unsigned int)( (float)m_size.x * clampPos.x +
-                                                 (float)m_size.x * (float)m_size.y *
-                                                 clampPos.y );
+        const unsigned int idx =
+                (unsigned int) ( (float) m_size.x * clampPos.x + (float) m_size.x * (float) m_size.y * clampPos.y );
 
         return glm::min( idx, m_size.x * m_size.y );
     }
@@ -78,22 +80,22 @@ public:
     inline unsigned int GetIndex( const SFVEC2I& aPos ) const
     {
         SFVEC2I clampPos;
-        clampPos.x = glm::clamp( aPos.x, 0, (int)m_size.x - 1 );
-        clampPos.y = glm::clamp( aPos.y, 0, (int)m_size.y - 1 );
+        clampPos.x = glm::clamp( aPos.x, 0, (int) m_size.x - 1 );
+        clampPos.y = glm::clamp( aPos.y, 0, (int) m_size.y - 1 );
 
-        return (unsigned int)( clampPos.x + m_size.x * clampPos.y );
+        return (unsigned int) ( clampPos.x + m_size.x * clampPos.y );
     }
 
 protected:
     const SFVEC3F& GetNormalAt( const SFVEC2F& aPos ) const;
     const SFVEC4F& GetColorAt( const SFVEC2F& aPos ) const;
     const SFVEC3F& GetPositionAt( const SFVEC2F& aPos ) const;
-    float GetDepthAt( const SFVEC2F& aPos ) const;
+    float          GetDepthAt( const SFVEC2F& aPos ) const;
 
     const SFVEC3F& GetNormalAt( const SFVEC2I& aPos ) const;
     const SFVEC4F& GetColorAt( const SFVEC2I& aPos ) const;
     const SFVEC3F& GetPositionAt( const SFVEC2I& aPos ) const;
-    const float& GetShadowFactorAt( const SFVEC2I& aPos ) const;
+    const float&   GetShadowFactorAt( const SFVEC2I& aPos ) const;
 
     float GetDepthAt( const SFVEC2I& aPos ) const;
     float GetDepthNormalizedAt( const SFVEC2I& aPos ) const;
@@ -116,4 +118,4 @@ protected:
 };
 
 
-#endif   // POST_SHADER_H
+#endif // POST_SHADER_H

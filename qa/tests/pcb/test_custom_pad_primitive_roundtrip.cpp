@@ -220,11 +220,11 @@ BOOST_AUTO_TEST_CASE( SimplePadPrimitivesOnTransformedFootprint )
     pad->AddPrimitive( PADSTACK::ALL_LAYERS, circle );
 
     // Capture the in-memory (pre-save) geometry as the round-trip reference.
-    const VECTOR2I       expSegStart = seg->GetLibraryStart();
-    const VECTOR2I       expSegEnd = seg->GetLibraryEnd();
-    const int            expSegWidth = seg->GetWidth();
-    const VECTOR2I       expCircleCenter = circle->GetLibraryStart();
-    const int            expCircleRadius = KiROUND( circle->GetStart().Distance( circle->GetEnd() ) );
+    const VECTOR2I expSegStart = seg->GetLibraryStart();
+    const VECTOR2I expSegEnd = seg->GetLibraryEnd();
+    const int      expSegWidth = seg->GetWidth();
+    const VECTOR2I expCircleCenter = circle->GetLibraryStart();
+    const int      expCircleRadius = KiROUND( circle->GetStart().Distance( circle->GetEnd() ) );
 
     fp->Add( pad.release(), ADD_MODE::APPEND, true );
     board->Add( fp.release(), ADD_MODE::APPEND, true );
@@ -259,7 +259,6 @@ BOOST_AUTO_TEST_CASE( SimplePadPrimitivesOnTransformedFootprint )
     BOOST_CHECK_EQUAL( circleFound->GetLibraryStart().y, expCircleCenter.y );
     BOOST_CHECK_EQUAL( KiROUND( circleFound->GetStart().Distance( circleFound->GetEnd() ) ), expCircleRadius );
 }
-
 
 
 BOOST_AUTO_TEST_CASE( ScaledFootprintRoundTripStable )
@@ -485,19 +484,18 @@ BOOST_AUTO_TEST_CASE( PadSizeScalesAlongFootprintAxisRegardlessOfPadOrientation 
     fp->SetOrientation( ANGLE_0 );
     board.Add( fp );
 
-    auto makePad =
-            [&]( const EDA_ANGLE& aRelOrient )
-            {
-                PAD* pad = new PAD( fp );
-                pad->SetPadstackMode( PADSTACK::MODE::NORMAL );
-                pad->SetAttribute( PAD_ATTRIB::SMD );
-                pad->SetLayerSet( LSET( { F_Cu } ) );
-                pad->SetShape( PADSTACK::ALL_LAYERS, PAD_SHAPE::RECTANGLE );
-                pad->SetSize( PADSTACK::ALL_LAYERS, VECTOR2I( mm( 1.0 ), mm( 0.5 ) ) );
-                pad->SetOrientation( aRelOrient );
-                fp->Add( pad );
-                return pad;
-            };
+    auto makePad = [&]( const EDA_ANGLE& aRelOrient )
+    {
+        PAD* pad = new PAD( fp );
+        pad->SetPadstackMode( PADSTACK::MODE::NORMAL );
+        pad->SetAttribute( PAD_ATTRIB::SMD );
+        pad->SetLayerSet( LSET( { F_Cu } ) );
+        pad->SetShape( PADSTACK::ALL_LAYERS, PAD_SHAPE::RECTANGLE );
+        pad->SetSize( PADSTACK::ALL_LAYERS, VECTOR2I( mm( 1.0 ), mm( 0.5 ) ) );
+        pad->SetOrientation( aRelOrient );
+        fp->Add( pad );
+        return pad;
+    };
 
     PAD* pad0 = makePad( ANGLE_0 );
     PAD* pad90 = makePad( EDA_ANGLE( 90.0, DEGREES_T ) );

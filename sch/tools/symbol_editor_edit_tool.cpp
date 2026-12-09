@@ -57,7 +57,7 @@
 #include <widgets/lib_tree.h>
 #include <widgets/wx_infobar.h>
 #include <widgets/properties_panel.h>
-#include <math/util.h>      // for KiROUND
+#include <math/util.h> // for KiROUND
 #include <io/kicad/kicad_io_utils.h>
 #include <trace_helpers.h>
 #include <sch_painter.h>
@@ -86,8 +86,7 @@ void appendMimeData( std::vector<CLIPBOARD_MIME_DATA>& aMimeData, const wxString
 }
 
 
-void appendMimeData( std::vector<CLIPBOARD_MIME_DATA>& aMimeData, const wxString& aMimeType,
-                     wxImage&& aImage )
+void appendMimeData( std::vector<CLIPBOARD_MIME_DATA>& aMimeData, const wxString& aMimeType, wxImage&& aImage )
 {
     if( !aImage.IsOk() )
         return;
@@ -99,8 +98,8 @@ void appendMimeData( std::vector<CLIPBOARD_MIME_DATA>& aMimeData, const wxString
 }
 
 
-bool plotSymbolToSvg( SYMBOL_EDIT_FRAME& aFrame, LIB_SYMBOL& aSymbol, const BOX2I& aBBox,
-                      int aUnit, int aBodyStyle, wxMemoryBuffer& aBuffer )
+bool plotSymbolToSvg( SYMBOL_EDIT_FRAME& aFrame, LIB_SYMBOL& aSymbol, const BOX2I& aBBox, int aUnit, int aBodyStyle,
+                      wxMemoryBuffer& aBuffer )
 {
     SCH_RENDER_SETTINGS renderSettings;
     renderSettings.LoadColors( aFrame.GetColorSettings() );
@@ -110,8 +109,7 @@ bool plotSymbolToSvg( SYMBOL_EDIT_FRAME& aFrame, LIB_SYMBOL& aSymbol, const BOX2
 
     // The bbox is the bounding box of the selected items only, so it is passed in rather than
     // computed from the whole (partial) symbol.
-    if( !PlotSymbolToSVG( aSymbol, aSymbol, aUnit, aBodyStyle, aBBox, renderSettings, false,
-                          tempFile.GetFullPath() ) )
+    if( !PlotSymbolToSVG( aSymbol, aSymbol, aUnit, aBodyStyle, aBBox, renderSettings, false, tempFile.GetFullPath() ) )
     {
         wxRemoveFile( tempFile.GetFullPath() );
         return false;
@@ -123,11 +121,10 @@ bool plotSymbolToSvg( SYMBOL_EDIT_FRAME& aFrame, LIB_SYMBOL& aSymbol, const BOX2
 }
 
 
-wxImage renderSymbolToBitmap( SYMBOL_EDIT_FRAME& aFrame, LIB_SYMBOL& aSymbol, const BOX2I& aBBox,
-                              int aUnit, int aBodyStyle, int aWidth, int aHeight,
-                              double aViewScale, const wxColour& aBgColor )
+wxImage renderSymbolToBitmap( SYMBOL_EDIT_FRAME& aFrame, LIB_SYMBOL& aSymbol, const BOX2I& aBBox, int aUnit,
+                              int aBodyStyle, int aWidth, int aHeight, double aViewScale, const wxColour& aBgColor )
 {
-    wxBitmap bitmap( aWidth, aHeight, 24 );
+    wxBitmap   bitmap( aWidth, aHeight, 24 );
     wxMemoryDC dc;
     dc.SelectObject( bitmap );
     dc.SetBackground( wxBrush( aBgColor ) );
@@ -140,10 +137,10 @@ wxImage renderSymbolToBitmap( SYMBOL_EDIT_FRAME& aFrame, LIB_SYMBOL& aSymbol, co
     if( !galPrint )
         return wxImage();
 
-    KIGFX::GAL* gal = galPrint->GetGAL();
-    KIGFX::PRINT_CONTEXT* printCtx = galPrint->GetPrintCtx();
+    KIGFX::GAL*                         gal = galPrint->GetGAL();
+    KIGFX::PRINT_CONTEXT*               printCtx = galPrint->GetPrintCtx();
     std::unique_ptr<KIGFX::SCH_PAINTER> painter = std::make_unique<KIGFX::SCH_PAINTER>( gal );
-    std::unique_ptr<KIGFX::VIEW> view = std::make_unique<KIGFX::VIEW>();
+    std::unique_ptr<KIGFX::VIEW>        view = std::make_unique<KIGFX::VIEW>();
 
     // For symbol editor, we don't have a full schematic context
     // but SCH_PAINTER can still work for rendering individual items
@@ -158,16 +155,13 @@ wxImage renderSymbolToBitmap( SYMBOL_EDIT_FRAME& aFrame, LIB_SYMBOL& aSymbol, co
 
     for( SCH_ITEM& item : aSymbol.GetDrawItems() )
     {
-        if( aUnit != ALL_UNITS
-                && item.GetUnit() != ALL_UNITS
-                && item.GetUnit() != aUnit )
+        if( aUnit != ALL_UNITS && item.GetUnit() != ALL_UNITS && item.GetUnit() != aUnit )
         {
             continue;
         }
 
-        if( aBodyStyle != ALL_BODY_STYLES
-                && item.GetBodyStyle() != ALL_BODY_STYLES
-                && item.GetBodyStyle() != aBodyStyle )
+        if( aBodyStyle != ALL_BODY_STYLES && item.GetBodyStyle() != ALL_BODY_STYLES
+            && item.GetBodyStyle() != aBodyStyle )
         {
             continue;
         }
@@ -182,8 +176,7 @@ wxImage renderSymbolToBitmap( SYMBOL_EDIT_FRAME& aFrame, LIB_SYMBOL& aSymbol, co
     dstSettings->SetDefaultPenWidth( aFrame.GetRenderSettings()->GetDefaultPenWidth() );
     dstSettings->SetIsPrinting( true );
 
-    COLOR4D bgColor4D( aBgColor.Red() / 255.0, aBgColor.Green() / 255.0,
-                       aBgColor.Blue() / 255.0, 1.0 );
+    COLOR4D bgColor4D( aBgColor.Red() / 255.0, aBgColor.Green() / 255.0, aBgColor.Blue() / 255.0, 1.0 );
     dstSettings->SetBackgroundColor( bgColor4D );
 
     for( int i = 0; i < KIGFX::VIEW::VIEW_MAX_LAYERS; ++i )
@@ -202,7 +195,7 @@ wxImage renderSymbolToBitmap( SYMBOL_EDIT_FRAME& aFrame, LIB_SYMBOL& aSymbol, co
 #else
     double ppi = printCtx->GetNativeDPI() * 2.0;
 #endif
-    double inch2Iu = 1000.0 * schIUScale.IU_PER_MILS;
+    double   inch2Iu = 1000.0 * schIUScale.IU_PER_MILS;
     VECTOR2D pageSizeIn( (double) aWidth / ppi, (double) aHeight / ppi );
 
     galPrint->SetSheetSize( pageSizeIn );
@@ -271,7 +264,7 @@ tl::expected<wxImage, std::string> renderSymbolToImageWithAlpha( SYMBOL_EDIT_FRA
     return CreateAlphaImageFromTwoRenders( imageOnWhite, imageOnBlack );
 }
 
-}  // namespace
+} // namespace
 
 
 SYMBOL_EDITOR_EDIT_TOOL::SYMBOL_EDITOR_EDIT_TOOL() :
@@ -282,11 +275,7 @@ SYMBOL_EDITOR_EDIT_TOOL::SYMBOL_EDITOR_EDIT_TOOL() :
 
 const std::vector<KICAD_T> SYMBOL_EDITOR_EDIT_TOOL::SwappableItems = {
     LIB_SYMBOL_T, // Allows swapping the anchor
-    SCH_PIN_T,
-    SCH_SHAPE_T,
-    SCH_TEXT_T,
-    SCH_TEXTBOX_T,
-    SCH_FIELD_T,
+    SCH_PIN_T,    SCH_SHAPE_T, SCH_TEXT_T, SCH_TEXTBOX_T, SCH_FIELD_T,
 };
 
 
@@ -299,29 +288,27 @@ bool SYMBOL_EDITOR_EDIT_TOOL::Init()
 
     wxCHECK_MSG( drawingTools, false, "sch.SymbolDrawing tool is not available" );
 
-    auto haveSymbolCondition =
-            [&]( const SELECTION& sel [[maybe_unused]] )
-            {
-                return m_isSymbolEditor && m_frame->GetCurSymbol();
-            };
+    auto haveSymbolCondition = [&]( const SELECTION& sel [[maybe_unused]] )
+    {
+        return m_isSymbolEditor && m_frame->GetCurSymbol();
+    };
 
-    auto canEdit =
-            [&]( const SELECTION& sel )
+    auto canEdit = [&]( const SELECTION& sel )
+    {
+        if( !m_frame->IsSymbolEditable() )
+            return false;
+
+        if( m_frame->IsSymbolAlias() )
+        {
+            for( EDA_ITEM* item : sel )
             {
-                if( !m_frame->IsSymbolEditable() )
+                if( item->Type() != SCH_FIELD_T )
                     return false;
+            }
+        }
 
-                if( m_frame->IsSymbolAlias() )
-                {
-                    for( EDA_ITEM* item : sel )
-                    {
-                        if( item->Type() != SCH_FIELD_T )
-                            return false;
-                    }
-                }
-
-                return true;
-            };
+        return true;
+    };
 
     auto swapSelectionCondition =
             canEdit && SCH_CONDITIONS::OnlyTypes( SwappableItems ) && SELECTION_CONDITIONS::MoreThan( 1 );
@@ -335,69 +322,67 @@ bool SYMBOL_EDITOR_EDIT_TOOL::Init()
             SCH_TABLECELL_T,
     } );
 
-    const auto canConvertStackedPins =
-            [&]( const SELECTION& sel )
+    const auto canConvertStackedPins = [&]( const SELECTION& sel )
+    {
+        // If multiple pins are selected, check they are all at same location
+        if( sel.Size() >= 2 )
+        {
+            std::vector<SCH_PIN*> pins;
+            for( EDA_ITEM* item : sel )
             {
-                // If multiple pins are selected, check they are all at same location
-                if( sel.Size() >= 2 )
-                {
-                    std::vector<SCH_PIN*> pins;
-                    for( EDA_ITEM* item : sel )
-                    {
-                        if( item->Type() != SCH_PIN_T )
-                            return false;
-                        pins.push_back( static_cast<SCH_PIN*>( item ) );
-                    }
-
-                    // Check that all pins are at the same location
-                    VECTOR2I pos = pins[0]->GetPosition();
-                    for( size_t i = 1; i < pins.size(); ++i )
-                    {
-                        if( pins[i]->GetPosition() != pos )
-                            return false;
-                    }
-                    return true;
-                }
-
-                // If single pin is selected, check if there are other pins at same location
-                if( sel.Size() == 1 && sel.Front()->Type() == SCH_PIN_T )
-                {
-                    SCH_PIN* selectedPin = static_cast<SCH_PIN*>( sel.Front() );
-                    VECTOR2I pos = selectedPin->GetPosition();
-
-                    // Get the symbol and check for other pins at same location
-                    LIB_SYMBOL* symbol = m_frame->GetCurSymbol();
-                    if( !symbol )
-                        return false;
-
-                    int coLocatedCount = 0;
-
-                    for( SCH_PIN* pin : symbol->GetGraphicalPins( ALL_UNITS, ALL_BODY_STYLES ) )
-                    {
-                        if( pin->GetPosition() == pos )
-                        {
-                            coLocatedCount++;
-
-                            if( coLocatedCount >= 2 )
-                                return true;
-                        }
-                    }
-                }
-
-                return false;
-            };
-
-    const auto canExplodeStackedPin =
-            [&]( const SELECTION& sel )
-            {
-                if( sel.Size() != 1 || sel.Front()->Type() != SCH_PIN_T )
+                if( item->Type() != SCH_PIN_T )
                     return false;
+                pins.push_back( static_cast<SCH_PIN*>( item ) );
+            }
 
-                SCH_PIN* pin = static_cast<SCH_PIN*>( sel.Front() );
-                bool isValid;
-                std::vector<wxString> stackedNumbers = pin->GetStackedPinNumbers( &isValid );
-                return isValid && stackedNumbers.size() > 1;
-            };
+            // Check that all pins are at the same location
+            VECTOR2I pos = pins[0]->GetPosition();
+            for( size_t i = 1; i < pins.size(); ++i )
+            {
+                if( pins[i]->GetPosition() != pos )
+                    return false;
+            }
+            return true;
+        }
+
+        // If single pin is selected, check if there are other pins at same location
+        if( sel.Size() == 1 && sel.Front()->Type() == SCH_PIN_T )
+        {
+            SCH_PIN* selectedPin = static_cast<SCH_PIN*>( sel.Front() );
+            VECTOR2I pos = selectedPin->GetPosition();
+
+            // Get the symbol and check for other pins at same location
+            LIB_SYMBOL* symbol = m_frame->GetCurSymbol();
+            if( !symbol )
+                return false;
+
+            int coLocatedCount = 0;
+
+            for( SCH_PIN* pin : symbol->GetGraphicalPins( ALL_UNITS, ALL_BODY_STYLES ) )
+            {
+                if( pin->GetPosition() == pos )
+                {
+                    coLocatedCount++;
+
+                    if( coLocatedCount >= 2 )
+                        return true;
+                }
+            }
+        }
+
+        return false;
+    };
+
+    const auto canExplodeStackedPin = [&]( const SELECTION& sel )
+    {
+        if( sel.Size() != 1 || sel.Front()->Type() != SCH_PIN_T )
+            return false;
+
+        SCH_PIN*              pin = static_cast<SCH_PIN*>( sel.Front() );
+        bool                  isValid;
+        std::vector<wxString> stackedNumbers = pin->GetStackedPinNumbers( &isValid );
+        return isValid && stackedNumbers.size() > 1;
+    };
 
     // clang-format off
     // Add edit actions to the move tool menu
@@ -664,14 +649,7 @@ int SYMBOL_EDITOR_EDIT_TOOL::Swap( const TOOL_EVENT& aEvent [[maybe_unused]] )
 }
 
 
-static std::vector<KICAD_T> nonFields =
-{
-    LIB_SYMBOL_T,
-    SCH_SHAPE_T,
-    SCH_TEXT_T,
-    SCH_TEXTBOX_T,
-    SCH_PIN_T
-};
+static std::vector<KICAD_T> nonFields = { LIB_SYMBOL_T, SCH_SHAPE_T, SCH_TEXT_T, SCH_TEXTBOX_T, SCH_PIN_T };
 
 
 int SYMBOL_EDITOR_EDIT_TOOL::DoDelete( const TOOL_EVENT& aEvent [[maybe_unused]] )
@@ -696,7 +674,7 @@ int SYMBOL_EDITOR_EDIT_TOOL::DoDelete( const TOOL_EVENT& aEvent [[maybe_unused]]
     {
         if( item->Type() == SCH_PIN_T )
         {
-            SCH_PIN*  curr_pin = static_cast<SCH_PIN*>( item );
+            SCH_PIN* curr_pin = static_cast<SCH_PIN*>( item );
             VECTOR2I pos = curr_pin->GetPosition();
 
             toDelete.insert( curr_pin );
@@ -800,8 +778,8 @@ int SYMBOL_EDITOR_EDIT_TOOL::Properties( const TOOL_EVENT& aEvent )
             LIB_ID treeLibId = m_frame->GetTreeLIBID();
 
             // Check if the selected symbol in tree is different from the currently loaded one
-            if( treeLibId.IsValid() &&
-                ( !m_frame->GetCurSymbol() || m_frame->GetCurSymbol()->GetLibId() != treeLibId ) )
+            if( treeLibId.IsValid()
+                && ( !m_frame->GetCurSymbol() || m_frame->GetCurSymbol()->GetLibId() != treeLibId ) )
             {
                 // Edit properties directly from library buffer without loading to canvas
                 editSymbolPropertiesFromLibrary( treeLibId );
@@ -827,33 +805,22 @@ int SYMBOL_EDITOR_EDIT_TOOL::Properties( const TOOL_EVENT& aEvent )
             SCH_PIN& pin = static_cast<SCH_PIN&>( *item );
 
             const VECTOR2I& mousePos = m_toolMgr->GetMousePosition();
-            const bool      keyboardCursor =
-                    getViewControls()->GetSettings().m_lastKeyboardCursorPositionValid;
+            const bool      keyboardCursor = getViewControls()->GetSettings().m_lastKeyboardCursorPositionValid;
 
             if( SYMBOL_EDITOR_PIN_TOOL* pinTool = m_toolMgr->GetTool<SYMBOL_EDITOR_PIN_TOOL>() )
                 pinTool->EditPinProperties( &pin, ShouldFocusPinNumber( pin, mousePos, keyboardCursor ) );
 
             break;
         }
-        case SCH_SHAPE_T:
-            editShapeProperties( static_cast<SCH_SHAPE*>( item ) );
-            break;
+        case SCH_SHAPE_T: editShapeProperties( static_cast<SCH_SHAPE*>( item ) ); break;
 
-        case SCH_TEXT_T:
-            editTextProperties( item );
-            break;
+        case SCH_TEXT_T: editTextProperties( item ); break;
 
-        case SCH_TEXTBOX_T:
-            editTextBoxProperties( item );
-            break;
+        case SCH_TEXTBOX_T: editTextBoxProperties( item ); break;
 
-        case SCH_FIELD_T:
-            editFieldProperties( static_cast<SCH_FIELD*>( item ) );
-            break;
+        case SCH_FIELD_T: editFieldProperties( static_cast<SCH_FIELD*>( item ) ); break;
 
-        default:
-            wxFAIL_MSG( wxT( "Unhandled item <" ) + item->GetClass() + wxT( ">" ) );
-            break;
+        default: wxFAIL_MSG( wxT( "Unhandled item <" ) + item->GetClass() + wxT( ">" ) ); break;
         }
     }
     else if( selection.Size() > 1 )
@@ -865,15 +832,15 @@ int SYMBOL_EDITOR_EDIT_TOOL::Properties( const TOOL_EVENT& aEvent )
         if( !frame()->GetPropertiesPanel()->IsShownOnScreen() )
         {
             infobar->AddLink( _( "Show Properties panel" ),
-                    [this]( wxHyperlinkEvent& )
-                    {
-                        frame()->ToggleProperties();
-                    } );
+                              [this]( wxHyperlinkEvent& )
+                              {
+                                  frame()->ToggleProperties();
+                              } );
         }
 
         infobar->AddCloseButton();
-        infobar->ShowMessageFor( _( "Use Properties panel to edit properties common to selected items." ),
-                                 8000, wxICON_INFORMATION );
+        infobar->ShowMessageFor( _( "Use Properties panel to edit properties common to selected items." ), 8000,
+                                 wxICON_INFORMATION );
     }
 
     if( selection.IsHover() )
@@ -905,7 +872,7 @@ void SYMBOL_EDITOR_EDIT_TOOL::editShapeProperties( SCH_SHAPE* aShape )
 
 void SYMBOL_EDITOR_EDIT_TOOL::editTextProperties( SCH_ITEM* aItem )
 {
-    if ( aItem->Type() != SCH_TEXT_T )
+    if( aItem->Type() != SCH_TEXT_T )
         return;
 
     DIALOG_TEXT_PROPERTIES dlg( m_frame, static_cast<SCH_TEXT*>( aItem ) );
@@ -915,13 +882,13 @@ void SYMBOL_EDITOR_EDIT_TOOL::editTextProperties( SCH_ITEM* aItem )
 
     updateItem( aItem, true );
     m_frame->GetCanvas()->Refresh();
-    m_frame->OnModify( );
+    m_frame->OnModify();
 }
 
 
 void SYMBOL_EDITOR_EDIT_TOOL::editTextBoxProperties( SCH_ITEM* aItem )
 {
-    if ( aItem->Type() != SCH_TEXTBOX_T )
+    if( aItem->Type() != SCH_TEXTBOX_T )
         return;
 
     DIALOG_TEXT_PROPERTIES dlg( m_frame, static_cast<SCH_TEXTBOX*>( aItem ) );
@@ -931,7 +898,7 @@ void SYMBOL_EDITOR_EDIT_TOOL::editTextBoxProperties( SCH_ITEM* aItem )
 
     updateItem( aItem, true );
     m_frame->GetCanvas()->Refresh();
-    m_frame->OnModify( );
+    m_frame->OnModify();
 }
 
 
@@ -969,8 +936,8 @@ void SYMBOL_EDITOR_EDIT_TOOL::editFieldProperties( SCH_FIELD* aField )
 void SYMBOL_EDITOR_EDIT_TOOL::editSymbolPropertiesFromLibrary( const LIB_ID& aLibId )
 {
     LIB_SYMBOL_LIBRARY_MANAGER& libMgr = m_frame->GetLibManager();
-    wxString libName = aLibId.GetLibNickname();
-    wxString symbolName = aLibId.GetLibItemName();
+    wxString                    libName = aLibId.GetLibNickname();
+    wxString                    symbolName = aLibId.GetLibItemName();
 
     // Get the symbol from the library buffer (without loading it into the editor)
     LIB_SYMBOL* bufferedSymbol = libMgr.GetBufferedSymbol( symbolName, libName );
@@ -1037,7 +1004,7 @@ void SYMBOL_EDITOR_EDIT_TOOL::editSymbolProperties()
     // Update the library tree node so the description and other metadata reflect the changes
     // immediately without requiring the editor to be reopened.
     LIB_SYMBOL_LIBRARY_MANAGER& libMgr = m_frame->GetLibManager();
-    wxDataViewItem treeItem = libMgr.GetAdapter()->FindItem( symbol->GetLibId() );
+    wxDataViewItem              treeItem = libMgr.GetAdapter()->FindItem( symbol->GetLibId() );
     m_frame->UpdateLibraryTree( treeItem, symbol );
 
     // if m_UnitSelectionLocked has changed, set some edit options or defaults
@@ -1183,155 +1150,154 @@ int SYMBOL_EDITOR_EDIT_TOOL::ConvertStackedPins( const TOOL_EVENT& aEvent [[mayb
 
     // Sort pins for consistent ordering - handle arbitrary pin number formats
     std::sort( pinsToConvert.begin(), pinsToConvert.end(),
-            []( SCH_PIN* a, SCH_PIN* b )
-            {
-                wxString numA = a->GetNumber();
-                wxString numB = b->GetNumber();
+               []( SCH_PIN* a, SCH_PIN* b )
+               {
+                   wxString numA = a->GetNumber();
+                   wxString numB = b->GetNumber();
 
-                // Try to convert to integers for proper numeric sorting
-                long longA, longB;
-                bool aIsNumeric = numA.ToLong( &longA );
-                bool bIsNumeric = numB.ToLong( &longB );
+                   // Try to convert to integers for proper numeric sorting
+                   long longA, longB;
+                   bool aIsNumeric = numA.ToLong( &longA );
+                   bool bIsNumeric = numB.ToLong( &longB );
 
-                // Both are purely numeric - sort numerically
-                if( aIsNumeric && bIsNumeric )
-                    return longA < longB;
+                   // Both are purely numeric - sort numerically
+                   if( aIsNumeric && bIsNumeric )
+                       return longA < longB;
 
-                // Mixed numeric/non-numeric - numeric pins come first
-                if( aIsNumeric && !bIsNumeric )
-                    return true;
-                if( !aIsNumeric && bIsNumeric )
-                    return false;
+                   // Mixed numeric/non-numeric - numeric pins come first
+                   if( aIsNumeric && !bIsNumeric )
+                       return true;
+                   if( !aIsNumeric && bIsNumeric )
+                       return false;
 
-                // Both non-numeric or mixed alphanumeric - use lexicographic sorting
-                return numA < numB;
-            });
+                   // Both non-numeric or mixed alphanumeric - use lexicographic sorting
+                   return numA < numB;
+               } );
 
     // Build the stacked notation string with range collapsing
-    wxString stackedNotation = wxT("[");
+    wxString stackedNotation = wxT( "[" );
 
     // Helper function to collapse consecutive numbers into ranges - handles arbitrary pin formats
-    auto collapseRanges =
-            [&]() -> wxString
+    auto collapseRanges = [&]() -> wxString
+    {
+        if( pinsToConvert.empty() )
+            return wxT( "" );
+
+        wxString result;
+
+        // Group pins by their alphanumeric prefix for range collapsing
+        std::map<wxString, std::vector<long>> prefixGroups;
+        std::vector<wxString>                 nonNumericPins;
+
+        // Parse each pin number to separate prefix from numeric suffix
+        for( SCH_PIN* pin : pinsToConvert )
+        {
+            wxString pinNumber = pin->GetNumber();
+
+            // Skip empty pin numbers (shouldn't happen, but be defensive)
+            if( pinNumber.IsEmpty() )
             {
-                if( pinsToConvert.empty() )
-                    return wxT("");
+                nonNumericPins.push_back( wxT( "(empty)" ) );
+                continue;
+            }
 
-                wxString result;
+            wxString prefix;
+            wxString numericPart;
 
-                // Group pins by their alphanumeric prefix for range collapsing
-                std::map<wxString, std::vector<long>> prefixGroups;
-                std::vector<wxString> nonNumericPins;
-
-                // Parse each pin number to separate prefix from numeric suffix
-                for( SCH_PIN* pin : pinsToConvert )
+            // Find where numeric part starts (scan from end)
+            size_t numStart = pinNumber.length();
+            for( int i = pinNumber.length() - 1; i >= 0; i-- )
+            {
+                if( !wxIsdigit( pinNumber[i] ) )
                 {
-                    wxString pinNumber = pin->GetNumber();
-
-                    // Skip empty pin numbers (shouldn't happen, but be defensive)
-                    if( pinNumber.IsEmpty() )
-                    {
-                        nonNumericPins.push_back( wxT("(empty)") );
-                        continue;
-                    }
-
-                    wxString prefix;
-                    wxString numericPart;
-
-                    // Find where numeric part starts (scan from end)
-                    size_t numStart = pinNumber.length();
-                    for( int i = pinNumber.length() - 1; i >= 0; i-- )
-                    {
-                        if( !wxIsdigit( pinNumber[i] ) )
-                        {
-                            numStart = i + 1;
-                            break;
-                        }
-
-                        if( i == 0 )  // All digits
-                            numStart = 0;
-                    }
-
-                    if( numStart < pinNumber.length() )  // Has numeric suffix
-                    {
-                        prefix = pinNumber.Left( numStart );
-                        numericPart = pinNumber.Mid( numStart );
-
-                        long numValue;
-
-                        if( numericPart.ToLong( &numValue ) && numValue >= 0 )  // Valid non-negative number
-                        {
-                            prefixGroups[prefix].push_back( numValue );
-                        }
-                        else
-                        {
-                            // Numeric part couldn't be parsed or is negative - treat as non-numeric
-                            nonNumericPins.push_back( pinNumber );
-                        }
-                    }
-                    else  // No numeric suffix - consolidate as individual value
-                    {
-                        nonNumericPins.push_back( pinNumber );
-                    }
+                    numStart = i + 1;
+                    break;
                 }
 
-                // Process each prefix group
-                for( auto& [prefix, numbers] : prefixGroups )
+                if( i == 0 ) // All digits
+                    numStart = 0;
+            }
+
+            if( numStart < pinNumber.length() ) // Has numeric suffix
+            {
+                prefix = pinNumber.Left( numStart );
+                numericPart = pinNumber.Mid( numStart );
+
+                long numValue;
+
+                if( numericPart.ToLong( &numValue ) && numValue >= 0 ) // Valid non-negative number
                 {
-                    if( !result.IsEmpty() )
-                        result += wxT(",");
+                    prefixGroups[prefix].push_back( numValue );
+                }
+                else
+                {
+                    // Numeric part couldn't be parsed or is negative - treat as non-numeric
+                    nonNumericPins.push_back( pinNumber );
+                }
+            }
+            else // No numeric suffix - consolidate as individual value
+            {
+                nonNumericPins.push_back( pinNumber );
+            }
+        }
 
-                    // The prefix may contain characters that are structural in stacked notation (e.g. a pin
-                    // numbered "foo,bar3"); escape it so it round-trips as a single pin number.
-                    wxString escPrefix = EscapeStackedPinItem( prefix );
+        // Process each prefix group
+        for( auto& [prefix, numbers] : prefixGroups )
+        {
+            if( !result.IsEmpty() )
+                result += wxT( "," );
 
-                    // Sort numeric values for this prefix
-                    std::sort( numbers.begin(), numbers.end() );
+            // The prefix may contain characters that are structural in stacked notation (e.g. a pin
+            // numbered "foo,bar3"); escape it so it round-trips as a single pin number.
+            wxString escPrefix = EscapeStackedPinItem( prefix );
 
-                    // Collapse consecutive ranges within this prefix
-                    size_t i = 0;
+            // Sort numeric values for this prefix
+            std::sort( numbers.begin(), numbers.end() );
 
-                    while( i < numbers.size() )
-                    {
-                        if( i > 0 )  // Not first number in this prefix group
-                            result += wxT(",");
+            // Collapse consecutive ranges within this prefix
+            size_t i = 0;
 
-                        long start = numbers[i];
-                        long end = start;
+            while( i < numbers.size() )
+            {
+                if( i > 0 ) // Not first number in this prefix group
+                    result += wxT( "," );
 
-                        // Find the end of consecutive sequence
-                        while( i + 1 < numbers.size() && numbers[i + 1] == numbers[i] + 1 )
-                        {
-                            i++;
-                            end = numbers[i];
-                        }
+                long start = numbers[i];
+                long end = start;
 
-                        // Add range or single number with prefix
-                        if( end > start + 1 )  // Range of 3+ numbers
-                            result += wxString::Format( wxT("%s%ld-%s%ld"), escPrefix, start, escPrefix, end );
-                        else if( end == start + 1 )  // Two consecutive numbers
-                            result += wxString::Format( wxT("%s%ld,%s%ld"), escPrefix, start, escPrefix, end );
-                        else  // Single number
-                            result += wxString::Format( wxT("%s%ld"), escPrefix, start );
-
-                        i++;
-                    }
+                // Find the end of consecutive sequence
+                while( i + 1 < numbers.size() && numbers[i + 1] == numbers[i] + 1 )
+                {
+                    i++;
+                    end = numbers[i];
                 }
 
-                // Add non-numeric pin numbers as individual comma-separated values
-                for( const wxString& nonNum : nonNumericPins )
-                {
-                    if( !result.IsEmpty() )
-                        result += wxT(",");
+                // Add range or single number with prefix
+                if( end > start + 1 ) // Range of 3+ numbers
+                    result += wxString::Format( wxT( "%s%ld-%s%ld" ), escPrefix, start, escPrefix, end );
+                else if( end == start + 1 ) // Two consecutive numbers
+                    result += wxString::Format( wxT( "%s%ld,%s%ld" ), escPrefix, start, escPrefix, end );
+                else // Single number
+                    result += wxString::Format( wxT( "%s%ld" ), escPrefix, start );
 
-                    result += EscapeStackedPinItem( nonNum );
-                }
+                i++;
+            }
+        }
 
-                return result;
-            };
+        // Add non-numeric pin numbers as individual comma-separated values
+        for( const wxString& nonNum : nonNumericPins )
+        {
+            if( !result.IsEmpty() )
+                result += wxT( "," );
+
+            result += EscapeStackedPinItem( nonNum );
+        }
+
+        return result;
+    };
 
     stackedNotation += collapseRanges();
-    stackedNotation += wxT("]");
+    stackedNotation += wxT( "]" );
 
     // Keep the first pin and give it the stacked notation
     SCH_PIN* masterPin = pinsToConvert[0];
@@ -1349,10 +1315,9 @@ int SYMBOL_EDITOR_EDIT_TOOL::ConvertStackedPins( const TOOL_EVENT& aEvent [[mayb
         SCH_PIN* pinToRemove = pinsToConvert[i];
 
         // Log the pin before removing it
-        wxLogTrace( traceStackedPins, wxString::Format( wxT( "Will remove pin '%s' at position (%d, %d)" ),
-                                                        pinToRemove->GetNumber(),
-                                                        pinToRemove->GetPosition().x,
-                                                        pinToRemove->GetPosition().y ) );
+        wxLogTrace( traceStackedPins,
+                    wxString::Format( wxT( "Will remove pin '%s' at position (%d, %d)" ), pinToRemove->GetNumber(),
+                                      pinToRemove->GetPosition().x, pinToRemove->GetPosition().y ) );
 
         pinsToRemove.push_back( pinToRemove );
     }
@@ -1391,7 +1356,7 @@ int SYMBOL_EDITOR_EDIT_TOOL::ExplodeStackedPin( const TOOL_EVENT& aEvent [[maybe
     SCH_PIN* pin = static_cast<SCH_PIN*>( selection.Front() );
 
     // Check if the pin has stacked notation
-    bool isValid;
+    bool                  isValid;
     std::vector<wxString> stackedNumbers = pin->GetStackedPinNumbers( &isValid );
 
     if( !isValid || stackedNumbers.size() <= 1 )
@@ -1407,16 +1372,16 @@ int SYMBOL_EDITOR_EDIT_TOOL::ExplodeStackedPin( const TOOL_EVENT& aEvent [[maybe
 
     // Sort the stacked numbers to find the smallest one
     std::sort( stackedNumbers.begin(), stackedNumbers.end(),
-        []( const wxString& a, const wxString& b )
-        {
-            // Try to convert to integers for proper numeric sorting
-            long numA, numB;
-            if( a.ToLong( &numA ) && b.ToLong( &numB ) )
-                return numA < numB;
+               []( const wxString& a, const wxString& b )
+               {
+                   // Try to convert to integers for proper numeric sorting
+                   long numA, numB;
+                   if( a.ToLong( &numA ) && b.ToLong( &numB ) )
+                       return numA < numB;
 
-            // Fall back to string comparison if not numeric
-            return a < b;
-        });
+                   // Fall back to string comparison if not numeric
+                   return a < b;
+               } );
 
     // Change the original pin to use the first (smallest) number and make it visible
     pin->SetNumber( stackedNumbers[0] );
@@ -1543,7 +1508,7 @@ int SYMBOL_EDITOR_EDIT_TOOL::Copy( const TOOL_EVENT& aEvent [[maybe_unused]] )
 
     LIB_SYMBOL* partCopy = new LIB_SYMBOL( *symbol );
 
-    STRING_FORMATTER  formatter;
+    STRING_FORMATTER formatter;
     SCH_IO_KICAD_SEXPR::FormatLibSymbol( partCopy, formatter );
 
     delete partCopy;
@@ -1571,8 +1536,7 @@ int SYMBOL_EDITOR_EDIT_TOOL::Copy( const TOOL_EVENT& aEvent [[maybe_unused]] )
 
     if( bbox.GetWidth() > 0 && bbox.GetHeight() > 0 )
     {
-        bbox.Inflate( bbox.GetWidth() * clipboardBboxInflation,
-                      bbox.GetHeight() * clipboardBboxInflation );
+        bbox.Inflate( bbox.GetWidth() * clipboardBboxInflation, bbox.GetHeight() * clipboardBboxInflation );
 
         // Create a temporary symbol with just the selected items for plotting
         std::unique_ptr<LIB_SYMBOL> plotSymbol = std::make_unique<LIB_SYMBOL>( *symbol );
@@ -1590,8 +1554,7 @@ int SYMBOL_EDITOR_EDIT_TOOL::Copy( const TOOL_EVENT& aEvent [[maybe_unused]] )
             {
                 SCH_ITEM* selSchItem = static_cast<SCH_ITEM*>( selItem );
 
-                if( selSchItem->Type() == item.Type()
-                    && selSchItem->GetPosition() == item.GetPosition() )
+                if( selSchItem->Type() == item.Type() && selSchItem->GetPosition() == item.GetPosition() )
                 {
                     found = true;
                     break;
@@ -1654,7 +1617,7 @@ int SYMBOL_EDITOR_EDIT_TOOL::CopyAsText( const TOOL_EVENT& aEvent [[maybe_unused
 
 int SYMBOL_EDITOR_EDIT_TOOL::Paste( const TOOL_EVENT& aEvent [[maybe_unused]] )
 {
-    LIB_SYMBOL* symbol  = m_frame->GetCurSymbol();
+    LIB_SYMBOL* symbol = m_frame->GetCurSymbol();
     LIB_SYMBOL* newPart = nullptr;
 
     if( !symbol || symbol->IsDerived() )
@@ -1746,34 +1709,35 @@ int SYMBOL_EDITOR_EDIT_TOOL::Duplicate( const TOOL_EVENT& aEvent [[maybe_unused]
     std::vector<EDA_ITEM*> newItems;
 
     std::copy( selection.begin(), selection.end(), std::back_inserter( oldItems ) );
-    std::sort( oldItems.begin(), oldItems.end(), []( EDA_ITEM* a, EDA_ITEM* b )
-    {
-        int cmp;
+    std::sort( oldItems.begin(), oldItems.end(),
+               []( EDA_ITEM* a, EDA_ITEM* b )
+               {
+                   int cmp;
 
-        if( a->Type() != b->Type() )
-            return a->Type() < b->Type();
+                   if( a->Type() != b->Type() )
+                       return a->Type() < b->Type();
 
-        // Create the new pins in the same order as the old pins
-        if( a->Type() == SCH_PIN_T )
-        {
-            const wxString& aNum = static_cast<SCH_PIN*>( a )->GetNumber();
-            const wxString& bNum = static_cast<SCH_PIN*>( b )->GetNumber();
+                   // Create the new pins in the same order as the old pins
+                   if( a->Type() == SCH_PIN_T )
+                   {
+                       const wxString& aNum = static_cast<SCH_PIN*>( a )->GetNumber();
+                       const wxString& bNum = static_cast<SCH_PIN*>( b )->GetNumber();
 
-            cmp = StrNumCmp( aNum, bNum );
+                       cmp = StrNumCmp( aNum, bNum );
 
-            // If the pin numbers are not numeric, then just number them by their position
-            // on the screen.
-            if( aNum.IsNumber() && bNum.IsNumber() && cmp != 0 )
-                return cmp < 0;
-        }
+                       // If the pin numbers are not numeric, then just number them by their position
+                       // on the screen.
+                       if( aNum.IsNumber() && bNum.IsNumber() && cmp != 0 )
+                           return cmp < 0;
+                   }
 
-        cmp = LexicographicalCompare( a->GetPosition(), b->GetPosition() );
+                   cmp = LexicographicalCompare( a->GetPosition(), b->GetPosition() );
 
-        if( cmp != 0 )
-            return cmp < 0;
+                   if( cmp != 0 )
+                       return cmp < 0;
 
-        return a->m_Uuid < b->m_Uuid;
-    } );
+                   return a->m_Uuid < b->m_Uuid;
+               } );
 
     for( EDA_ITEM* item : oldItems )
     {

@@ -38,7 +38,7 @@ const PCB_SHAPE* GraphicEditShape( const EDA_ITEM* aItem )
     case SHAPE_T::ARC:
     case SHAPE_T::CIRCLE:
     case SHAPE_T::RECTANGLE: return shape;
-    default:                 return nullptr;
+    default: return nullptr;
     }
 }
 
@@ -55,7 +55,7 @@ bool IsGraphicTrimSource( const PCB_SHAPE& aShape )
 }
 
 
-const PCB_SHAPE* GraphicEditSource( const BOARD_ITEM& aSource, bool ( *aAccepts )( const PCB_SHAPE& ),
+const PCB_SHAPE* GraphicEditSource( const BOARD_ITEM&    aSource, bool ( *aAccepts )( const PCB_SHAPE& ),
                                     GRAPHIC_EDIT_RESULT& aResult )
 {
     const PCB_SHAPE* source = GraphicEditShape( &aSource );

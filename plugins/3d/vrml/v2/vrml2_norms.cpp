@@ -27,13 +27,15 @@
 #include "vrml2_norms.h"
 
 
-WRL2NORMS::WRL2NORMS() : WRL2NODE()
+WRL2NORMS::WRL2NORMS() :
+        WRL2NODE()
 {
     m_Type = WRL2NODES::WRL2_NORMAL;
 }
 
 
-WRL2NORMS::WRL2NORMS( WRL2NODE* aParent ) : WRL2NODE()
+WRL2NORMS::WRL2NORMS( WRL2NODE* aParent ) :
+        WRL2NODE()
 {
     m_Type = WRL2NODES::WRL2_NORMAL;
     m_Parent = aParent;
@@ -80,8 +82,9 @@ bool WRL2NORMS::Read( WRLPROC& proc, WRL2BASE* aTopNode [[maybe_unused]] )
 
     if( proc.eof() )
     {
-        wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                          " * [INFO] bad file format; unexpected eof %s." ),
+        wxLogTrace( traceVrmlPlugin,
+                    wxT( "%s:%s:%d\n"
+                         " * [INFO] bad file format; unexpected eof %s." ),
                     __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition() );
 
         return false;
@@ -108,9 +111,10 @@ bool WRL2NORMS::Read( WRLPROC& proc, WRL2BASE* aTopNode [[maybe_unused]] )
 
     if( !proc.ReadName( glob ) )
     {
-        wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                          "%s" ),
-                    __FILE__, __FUNCTION__, __LINE__ , proc.GetError() );
+        wxLogTrace( traceVrmlPlugin,
+                    wxT( "%s:%s:%d\n"
+                         "%s" ),
+                    __FILE__, __FUNCTION__, __LINE__, proc.GetError() );
 
         return false;
     }
@@ -120,21 +124,22 @@ bool WRL2NORMS::Read( WRLPROC& proc, WRL2BASE* aTopNode [[maybe_unused]] )
     {
         if( !proc.ReadMFVec3f( vectors ) )
         {
-                wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                                  " * [INFO] invalid vector set %s\n"
-                                                  " * [INFO] file: '%s'\n"
-                                                  "%s" ),
-                            __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(),
-                            proc.GetFileName(), proc.GetError() );
+            wxLogTrace( traceVrmlPlugin,
+                        wxT( "%s:%s:%d\n"
+                             " * [INFO] invalid vector set %s\n"
+                             " * [INFO] file: '%s'\n"
+                             "%s" ),
+                        __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(), proc.GetFileName(), proc.GetError() );
 
             return false;
         }
     }
     else
     {
-        wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                          " * [INFO] invalid Normal %s\n"
-                                          " * [INFO] file: '%s'" ),
+        wxLogTrace( traceVrmlPlugin,
+                    wxT( "%s:%s:%d\n"
+                         " * [INFO] invalid Normal %s\n"
+                         " * [INFO] file: '%s'" ),
                     __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(), proc.GetFileName() );
 
         return false;
@@ -146,9 +151,10 @@ bool WRL2NORMS::Read( WRLPROC& proc, WRL2BASE* aTopNode [[maybe_unused]] )
         return true;
     }
 
-    wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                      " * [INFO] invalid Normal %s (no closing brace)\n"
-                                      " * [INFO] file: '%s'" ),
+    wxLogTrace( traceVrmlPlugin,
+                wxT( "%s:%s:%d\n"
+                     " * [INFO] invalid Normal %s (no closing brace)\n"
+                     " * [INFO] file: '%s'" ),
                 __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(), proc.GetFileName() );
 
     return false;

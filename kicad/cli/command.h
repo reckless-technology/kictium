@@ -103,69 +103,69 @@ protected:
      *
      * If not overloaded, the command will simply emit the help options by default
      */
-    virtual int              doPerform( KIWAY& aKiway );
+    virtual int doPerform( KIWAY& aKiway );
 
     /**
      * Name of this command that is exported and used in the cli
      */
-    std::string              m_name;
+    std::string m_name;
 
     argparse::ArgumentParser m_argParser;
 
     /**
      * Whether or not the input arg was added for parsing
      */
-    bool                     m_hasInputArg;
+    bool m_hasInputArg;
 
     /**
      * Whether or not the output arg was added for parsing
      */
-    bool                     m_hasOutputArg;
+    bool m_hasOutputArg;
 
     /**
      * Whether or not the input arg was added for parsing
      */
-    bool                     m_hasDrawingSheetArg;
+    bool m_hasDrawingSheetArg;
 
     /**
      * Whether or not the input arg was added for parsing
      */
-    bool                     m_hasDefineArg;
+    bool m_hasDefineArg;
 
     /**
      * Value of the common input arg if configured
      */
-    wxString                 m_argInput;
+    wxString m_argInput;
 
     /**
      * Value of the output arg if configured
      */
-    wxString                 m_argOutput;
+    wxString m_argOutput;
 
     /**
      * Value of the drawing sheet arg if configured
      */
-    wxString                 m_argDrawingSheet;
+    wxString m_argDrawingSheet;
 
     /**
      * Value of the drawing sheet arg if configured
      */
-    std::map<wxString, wxString>    m_argDefineVars;
+    std::map<wxString, wxString> m_argDefineVars;
 
     /**
      * Whether or not the input argument for variant names was added for parsing.
      */
-    bool                     m_hasVariantArg;
-    bool                     m_variantsRequireOutputToken;
+    bool m_hasVariantArg;
+    bool m_variantsRequireOutputToken;
 
     /**
      * The list of variant names to output.
      *
      * An empty vector indicates the default variant.
      */
-    std::vector<wxString>    m_argVariantNames;
+    std::vector<wxString> m_argVariantNames;
 };
 
-}
+} // namespace CLI
 
 #endif

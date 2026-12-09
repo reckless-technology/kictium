@@ -78,7 +78,7 @@ class KICOMMON_API EXPRESSION_EVALUATOR
 {
 public:
     // Callback function type for dynamic variable resolution
-    using VAR_CALLBACK = std::function<calc_parser::RESULT<calc_parser::VALUE>(const std::string& aVariableName)>;
+    using VAR_CALLBACK = std::function<calc_parser::RESULT<calc_parser::VALUE>( const std::string& aVariableName )>;
 
 public:
     /**
@@ -357,8 +357,9 @@ private:
      * @param aTempStringVars Temporary string variables (optional)
      * @return Combined callback for parser
      */
-    VAR_CALLBACK createCombinedCallback( const std::unordered_map<wxString, double>* aTempNumericVars = nullptr,
-                                         const std::unordered_map<wxString, wxString>* aTempStringVars = nullptr ) const;
+    VAR_CALLBACK
+    createCombinedCallback( const std::unordered_map<wxString, double>*   aTempNumericVars = nullptr,
+                            const std::unordered_map<wxString, wxString>* aTempStringVars = nullptr ) const;
 
     /**
      * @brief Parse and evaluate the input string using the expression parser
@@ -375,7 +376,7 @@ private:
      * @return Pair of (result_string, had_errors)
      */
     std::pair<std::string, bool> evaluateWithPartialErrorRecovery( const std::string& aInput,
-                                                                   VAR_CALLBACK aVariableCallback );
+                                                                   VAR_CALLBACK       aVariableCallback );
 
     /**
      * @brief Full parser evaluation (original behavior) - fails completely on any error
@@ -392,8 +393,8 @@ private:
      * @param aTempStringVars Temporary string variables
      * @return String with ${variable} patterns outside expressions expanded
      */
-    wxString expandVariablesOutsideExpressions( const wxString& aInput,
-                                                const std::unordered_map<wxString, double>& aTempNumericVars,
+    wxString expandVariablesOutsideExpressions( const wxString&                               aInput,
+                                                const std::unordered_map<wxString, double>&   aTempNumericVars,
                                                 const std::unordered_map<wxString, wxString>& aTempStringVars ) const;
 
 private:
@@ -402,7 +403,7 @@ private:
     bool                                                  m_clearVariablesOnEvaluate;
     VAR_CALLBACK                                          m_customCallback;
     bool                                                  m_useCustomCallback;
-    EDA_UNITS                                             m_defaultUnits;  // Default units for calculations
+    EDA_UNITS                                             m_defaultUnits; // Default units for calculations
 };
 
 /**

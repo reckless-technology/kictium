@@ -53,12 +53,18 @@ using COLS = DIALOG_FP_EDIT_PAD_TABLE::COLS;
 // Helper to map shape string to PAD_SHAPE
 static PAD_SHAPE ShapeFromString( const wxString& shape )
 {
-    if( shape == _( "Oval" ) )                return PAD_SHAPE::OVAL;
-    if( shape == _( "Rectangle" ) )           return PAD_SHAPE::RECTANGLE;
-    if( shape == _( "Trapezoid" ) )           return PAD_SHAPE::TRAPEZOID;
-    if( shape == _( "Rounded rectangle" ) )   return PAD_SHAPE::ROUNDRECT;
-    if( shape == _( "Chamfered rectangle" ) ) return PAD_SHAPE::CHAMFERED_RECT;
-    if( shape == _( "Custom shape" ) )        return PAD_SHAPE::CUSTOM;
+    if( shape == _( "Oval" ) )
+        return PAD_SHAPE::OVAL;
+    if( shape == _( "Rectangle" ) )
+        return PAD_SHAPE::RECTANGLE;
+    if( shape == _( "Trapezoid" ) )
+        return PAD_SHAPE::TRAPEZOID;
+    if( shape == _( "Rounded rectangle" ) )
+        return PAD_SHAPE::ROUNDRECT;
+    if( shape == _( "Chamfered rectangle" ) )
+        return PAD_SHAPE::CHAMFERED_RECT;
+    if( shape == _( "Custom shape" ) )
+        return PAD_SHAPE::CUSTOM;
 
     return PAD_SHAPE::CIRCLE;
 }
@@ -68,16 +74,14 @@ static wxString ShapeToString( PAD_SHAPE shape )
 {
     switch( shape )
     {
-    case PAD_SHAPE::CIRCLE:           return _( "Circle" );
-    case PAD_SHAPE::OVAL:             return _( "Oval" );
-    case PAD_SHAPE::RECTANGLE:        return _( "Rectangle" );
-    case PAD_SHAPE::TRAPEZOID:        return _( "Trapezoid" );
-    case PAD_SHAPE::ROUNDRECT:        return _( "Rounded rectangle" );
-    case PAD_SHAPE::CHAMFERED_RECT:   return _( "Chamfered rectangle" );
-    case PAD_SHAPE::CUSTOM:           return _( "Custom shape" );
-    default:
-        wxFAIL_MSG( wxT( "Invalid pad shape" ) );
-        return wxEmptyString;
+    case PAD_SHAPE::CIRCLE: return _( "Circle" );
+    case PAD_SHAPE::OVAL: return _( "Oval" );
+    case PAD_SHAPE::RECTANGLE: return _( "Rectangle" );
+    case PAD_SHAPE::TRAPEZOID: return _( "Trapezoid" );
+    case PAD_SHAPE::ROUNDRECT: return _( "Rounded rectangle" );
+    case PAD_SHAPE::CHAMFERED_RECT: return _( "Chamfered rectangle" );
+    case PAD_SHAPE::CUSTOM: return _( "Custom shape" );
+    default: wxFAIL_MSG( wxT( "Invalid pad shape" ) ); return wxEmptyString;
     }
 }
 
@@ -96,12 +100,11 @@ static void SetPadTypeFromString( PAD& aPad, const wxString& aType )
 {
     // Heuristic for detecting pads that look like they mean to be
     // back-only pads.
-    const auto isBackOnlyPad =
-            []( const PAD& pad ) -> bool
-            {
-                const LSET layers = pad.GetLayerSet();
-                return ( layers & LSET::BackMask() ).any() && ( layers & LSET::FrontMask() ).none();
-            };
+    const auto isBackOnlyPad = []( const PAD& pad ) -> bool
+    {
+        const LSET layers = pad.GetLayerSet();
+        return ( layers & LSET::BackMask() ).any() && ( layers & LSET::FrontMask() ).none();
+    };
 
     if( MatchTranslationOrNative( aType, _HKI( "Through-hole" ), false ) )
     {
@@ -189,8 +192,8 @@ static void UpdateDrillCells( WX_GRID& aGrid, UNITS_PROVIDER& aUnitsProvider, in
                               bool aPreserveValues )
 {
     const bool     drillIsEditable = DrillsAreEditable( aPad );
-    const wxColour drillTextColour = drillIsEditable ? aGrid.GetDefaultCellTextColour()
-                                                     : wxSystemSettings::GetColour( wxSYS_COLOUR_GRAYTEXT );
+    const wxColour drillTextColour =
+            drillIsEditable ? aGrid.GetDefaultCellTextColour() : wxSystemSettings::GetColour( wxSYS_COLOUR_GRAYTEXT );
 
     aGrid.SetReadOnly( aRowId, COLS::COL_DRILL_X, !drillIsEditable );
     aGrid.SetReadOnly( aRowId, COLS::COL_DRILL_Y, !drillIsEditable );
@@ -201,10 +204,10 @@ static void UpdateDrillCells( WX_GRID& aGrid, UNITS_PROVIDER& aUnitsProvider, in
         return;
 
     const VECTOR2I drill = aPad.GetDrillSize();
-    aGrid.SetCellValue( aRowId, COLS::COL_DRILL_X, drill.x > 0 ? aUnitsProvider.StringFromValue( drill.x, true )
-                                                               : wxString{} );
-    aGrid.SetCellValue( aRowId, COLS::COL_DRILL_Y, drill.y > 0 ? aUnitsProvider.StringFromValue( drill.y, true )
-                                                               : wxString{} );
+    aGrid.SetCellValue( aRowId, COLS::COL_DRILL_X,
+                        drill.x > 0 ? aUnitsProvider.StringFromValue( drill.x, true ) : wxString{} );
+    aGrid.SetCellValue( aRowId, COLS::COL_DRILL_Y,
+                        drill.y > 0 ? aUnitsProvider.StringFromValue( drill.y, true ) : wxString{} );
 }
 
 
@@ -217,20 +220,18 @@ static wxString GetPadTableColLabel( COLS aCol )
 {
     switch( aCol )
     {
-    case COLS::COL_NUMBER:     return wxT( "Number" );
-    case COLS::COL_TYPE:       return wxT( "Type" );
-    case COLS::COL_SHAPE:      return wxT( "Shape" );
-    case COLS::COL_POS_X:      return wxT( "Pos X" );
-    case COLS::COL_POS_Y:      return wxT( "Pos Y" );
-    case COLS::COL_SIZE_X:     return wxT( "Size X" );
-    case COLS::COL_SIZE_Y:     return wxT( "Size Y" );
-    case COLS::COL_DRILL_X:    return wxT( "Drill X" );
-    case COLS::COL_DRILL_Y:    return wxT( "Drill Y" );
+    case COLS::COL_NUMBER: return wxT( "Number" );
+    case COLS::COL_TYPE: return wxT( "Type" );
+    case COLS::COL_SHAPE: return wxT( "Shape" );
+    case COLS::COL_POS_X: return wxT( "Pos X" );
+    case COLS::COL_POS_Y: return wxT( "Pos Y" );
+    case COLS::COL_SIZE_X: return wxT( "Size X" );
+    case COLS::COL_SIZE_Y: return wxT( "Size Y" );
+    case COLS::COL_DRILL_X: return wxT( "Drill X" );
+    case COLS::COL_DRILL_Y: return wxT( "Drill Y" );
     case COLS::COL_P2D_LENGTH: return wxT( "Pad to die length" );
-    case COLS::COL_P2D_DELAY:  return wxT( "Pad to die delay" );
-    default:
-        wxFAIL_MSG( wxT( "Invalid column index" ) );
-        return wxEmptyString;
+    case COLS::COL_P2D_DELAY: return wxT( "Pad to die delay" );
+    default: wxFAIL_MSG( wxT( "Invalid column index" ) ); return wxEmptyString;
     }
 }
 
@@ -272,14 +273,11 @@ public:
 
         switch( col )
         {
-        case DIALOG_FP_EDIT_PAD_TABLE::COL_NUMBER:
-            return aPin.GetNumber();
+        case DIALOG_FP_EDIT_PAD_TABLE::COL_NUMBER: return aPin.GetNumber();
 
-        case DIALOG_FP_EDIT_PAD_TABLE::COL_TYPE:
-            return GetPadTypeString( aPin );
+        case DIALOG_FP_EDIT_PAD_TABLE::COL_TYPE: return GetPadTypeString( aPin );
 
-        case DIALOG_FP_EDIT_PAD_TABLE::COL_SHAPE:
-            return ShapeToString( aPin.GetShape( PADSTACK::ALL_LAYERS ) );
+        case DIALOG_FP_EDIT_PAD_TABLE::COL_SHAPE: return ShapeToString( aPin.GetShape( PADSTACK::ALL_LAYERS ) );
 
         case DIALOG_FP_EDIT_PAD_TABLE::COL_POS_X:
             return m_unitsProvider.StringFromValue( aPin.GetCenter().x, m_includeUnits );
@@ -311,8 +309,7 @@ public:
 
             return wxEmptyString;
 
-        case DIALOG_FP_EDIT_PAD_TABLE::COL_COUNT:
-            return wxEmptyString;
+        case DIALOG_FP_EDIT_PAD_TABLE::COL_COUNT: return wxEmptyString;
         }
 
         wxFAIL_MSG( "Invalid column index" );
@@ -329,13 +326,9 @@ public:
     {
         switch( aFieldId )
         {
-        case DIALOG_FP_EDIT_PAD_TABLE::COL_NUMBER:
-            aPad.SetNumber( aValue );
-            break;
+        case DIALOG_FP_EDIT_PAD_TABLE::COL_NUMBER: aPad.SetNumber( aValue ); break;
 
-        case DIALOG_FP_EDIT_PAD_TABLE::COL_TYPE:
-            SetPadTypeFromString( aPad, aValue );
-            break;
+        case DIALOG_FP_EDIT_PAD_TABLE::COL_TYPE: SetPadTypeFromString( aPad, aValue ); break;
 
         case DIALOG_FP_EDIT_PAD_TABLE::COL_SHAPE:
             // Note that this will blow away any layer-specific shapes, but this process
@@ -417,9 +410,7 @@ public:
 
             break;
 
-        default:
-            wxFAIL_MSG( "Invalid column index" );
-            break;
+        default: wxFAIL_MSG( "Invalid column index" ); break;
         }
     }
 };
@@ -515,11 +506,8 @@ DIALOG_FP_EDIT_PAD_TABLE::DIALOG_FP_EDIT_PAD_TABLE( PCB_BASE_FRAME* aParent, FOO
     m_grid->SetUnitsProvider( m_unitsProvider.get(), COL_SIZE_Y );
     m_grid->SetUnitsProvider( m_unitsProvider.get(), COL_DRILL_X );
     m_grid->SetUnitsProvider( m_unitsProvider.get(), COL_DRILL_Y );
-    m_grid->SetAutoEvalCols( { COL_POS_X, COL_POS_Y,
-                               COL_SIZE_X, COL_SIZE_Y,
-                               COL_DRILL_X, COL_DRILL_Y,
-                               COL_P2D_LENGTH,
-                               COL_P2D_DELAY } );
+    m_grid->SetAutoEvalCols(
+            { COL_POS_X, COL_POS_Y, COL_SIZE_X, COL_SIZE_Y, COL_DRILL_X, COL_DRILL_Y, COL_P2D_LENGTH, COL_P2D_DELAY } );
 
     // add Cut, Copy, and Paste to wxGrid
     GRID_TRICKS* gridTricks = new GRID_TRICKS( m_grid );
@@ -601,10 +589,10 @@ void DIALOG_FP_EDIT_PAD_TABLE::fillGridRow( int aRowId, PAD* aPad )
     m_grid->SetCellValue( aRowId, COL_SHAPE, padShape );
     m_grid->SetCellValue( aRowId, COL_POS_X, m_unitsProvider->StringFromValue( aPad->GetPosition().x, true ) );
     m_grid->SetCellValue( aRowId, COL_POS_Y, m_unitsProvider->StringFromValue( aPad->GetPosition().y, true ) );
-    m_grid->SetCellValue( aRowId, COL_SIZE_X, size_x >= 0 ? m_unitsProvider->StringFromValue( size_x, true )
-                                                          : INDETERMINATE_STATE );
-    m_grid->SetCellValue( aRowId, COL_SIZE_Y, size_y >= 0 ? m_unitsProvider->StringFromValue( size_y, true )
-                                                          : INDETERMINATE_STATE );
+    m_grid->SetCellValue( aRowId, COL_SIZE_X,
+                          size_x >= 0 ? m_unitsProvider->StringFromValue( size_x, true ) : INDETERMINATE_STATE );
+    m_grid->SetCellValue( aRowId, COL_SIZE_Y,
+                          size_y >= 0 ? m_unitsProvider->StringFromValue( size_y, true ) : INDETERMINATE_STATE );
 
     UpdateDrillCells( *m_grid, *m_unitsProvider, aRowId, *aPad, false );
 
@@ -699,14 +687,13 @@ bool DIALOG_FP_EDIT_PAD_TABLE::TransferDataToWindow()
 void DIALOG_FP_EDIT_PAD_TABLE::setRowNullableEditors( int aRowId ) const
 {
     // Set nullable editors
-    auto setCellEditor =
-            [this, aRowId]( int aCol )
-            {
-                GRID_CELL_MARK_AS_NULLABLE* cellEditor = new GRID_CELL_MARK_AS_NULLABLE( true );
-                wxGridCellAttr*             attr = m_grid->GetOrCreateCellAttr( aRowId, aCol );
-                attr->SetEditor( cellEditor );
-                attr->DecRef();
-            };
+    auto setCellEditor = [this, aRowId]( int aCol )
+    {
+        GRID_CELL_MARK_AS_NULLABLE* cellEditor = new GRID_CELL_MARK_AS_NULLABLE( true );
+        wxGridCellAttr*             attr = m_grid->GetOrCreateCellAttr( aRowId, aCol );
+        attr->SetEditor( cellEditor );
+        attr->DecRef();
+    };
 
     setCellEditor( COL_P2D_LENGTH );
     setCellEditor( COL_P2D_DELAY );
@@ -725,11 +712,11 @@ void DIALOG_FP_EDIT_PAD_TABLE::CaptureOriginalPadState()
     for( PAD* pad : m_footprint->Pads() )
     {
         PAD_SNAPSHOT snap( pad );
-        snap.number        = pad->GetNumber();
-        snap.position      = pad->GetPosition();
-        snap.padstack      = pad->Padstack();
-        snap.attribute     = pad->GetAttribute();
-        snap.padToDieLength= pad->GetPadToDieLength();
+        snap.number = pad->GetNumber();
+        snap.position = pad->GetPosition();
+        snap.padstack = pad->Padstack();
+        snap.attribute = pad->GetAttribute();
+        snap.padToDieLength = pad->GetPadToDieLength();
         snap.padToDieDelay = pad->GetPadToDieDelay();
 
         m_originalPads.try_emplace( pad, std::move( snap ) );
@@ -846,13 +833,9 @@ void DIALOG_FP_EDIT_PAD_TABLE::setPadFromGridCell( PAD& aPad, int aRowId, COLS a
 {
     switch( aCol )
     {
-    case COL_NUMBER:
-        aPad.SetNumber( m_grid->GetCellValue( aRowId, aCol ) );
-        break;
+    case COL_NUMBER: aPad.SetNumber( m_grid->GetCellValue( aRowId, aCol ) ); break;
 
-    case COL_TYPE:
-        SetPadTypeFromString( aPad, m_grid->GetCellValue( aRowId, aCol ) );
-        break;
+    case COL_TYPE: SetPadTypeFromString( aPad, m_grid->GetCellValue( aRowId, aCol ) ); break;
 
     case COL_SHAPE:
     {
@@ -958,9 +941,7 @@ void DIALOG_FP_EDIT_PAD_TABLE::setPadFromGridCell( PAD& aPad, int aRowId, COLS a
         break;
     }
 
-    default:
-        wxFAIL_MSG( wxT( "Invalid column index" ) );
-        break;
+    default: wxFAIL_MSG( wxT( "Invalid column index" ) ); break;
     }
 }
 
@@ -1008,12 +989,11 @@ bool DIALOG_FP_EDIT_PAD_TABLE::TransferDataFromWindow()
 
     int row = 0;
 
-    const auto applyRowDataToPad =
-            [&]( PAD& aPad, int aRowId )
-            {
-                for( int col = 0; col < m_grid->GetNumberCols(); ++col )
-                    setPadFromGridCell( aPad, aRowId, static_cast<COLS>( col ) );
-            };
+    const auto applyRowDataToPad = [&]( PAD& aPad, int aRowId )
+    {
+        for( int col = 0; col < m_grid->GetNumberCols(); ++col )
+            setPadFromGridCell( aPad, aRowId, static_cast<COLS>( col ) );
+    };
 
     for( PAD* pad : m_rowPads )
     {
@@ -1060,8 +1040,8 @@ void DIALOG_FP_EDIT_PAD_TABLE::InitColumnProportions()
         return;
 
     // Only consider the actual data columns (all of them since row labels are hidden)
-    int cols = m_grid->GetNumberCols();
-    int total = 0;
+    int              cols = m_grid->GetNumberCols();
+    int              total = 0;
     std::vector<int> widths;
     widths.reserve( cols );
 
@@ -1249,8 +1229,8 @@ void DIALOG_FP_EDIT_PAD_TABLE::OnUpdateUI( wxUpdateUIEvent& aEvent [[maybe_unuse
     {
         if( m_grid->IsCellEditControlShown() && m_grid->GetGridCursorCol() == COL_NUMBER )
         {
-            int  row = m_grid->GetGridCursorRow();
-            int  col = m_grid->GetGridCursorCol();
+            int row = m_grid->GetGridCursorRow();
+            int col = m_grid->GetGridCursorCol();
 
             PAD* target = getPadForRow( row );
 
@@ -1351,24 +1331,17 @@ void DIALOG_FP_EDIT_PAD_TABLE::OnExportButtonClick( wxCommandEvent& aEvent )
     if( complexPadstacks )
     {
         if( wxMessageBox( _( "Complex padstacks cannot be exported via CSV.\n\nThey will be skipped." ),
-                          _( "Export Pad Table" ), wxOK | wxCANCEL | wxICON_WARNING, this ) != wxOK )
+                          _( "Export Pad Table" ), wxOK | wxCANCEL | wxICON_WARNING, this )
+            != wxOK )
         {
             return;
         }
     }
 
-    static const std::vector<COLS> exportCols {
-        COLS::COL_NUMBER,
-        COLS::COL_TYPE,
-        COLS::COL_SHAPE,
-        COLS::COL_POS_X,
-        COLS::COL_POS_Y,
-        COLS::COL_SIZE_X,
-        COLS::COL_SIZE_Y,
-        COLS::COL_DRILL_X,
-        COLS::COL_DRILL_Y,
-        COLS::COL_P2D_LENGTH,
-        COLS::COL_P2D_DELAY,
+    static const std::vector<COLS> exportCols{
+        COLS::COL_NUMBER,  COLS::COL_TYPE,       COLS::COL_SHAPE,     COLS::COL_POS_X,
+        COLS::COL_POS_Y,   COLS::COL_SIZE_X,     COLS::COL_SIZE_Y,    COLS::COL_DRILL_X,
+        COLS::COL_DRILL_Y, COLS::COL_P2D_LENGTH, COLS::COL_P2D_DELAY,
     };
 
     NULL_REPORTER      reporter;

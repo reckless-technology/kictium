@@ -32,7 +32,7 @@
 #include <cmath>
 
 // differences in angle smaller than MIN_ANG are considered equal
-#define MIN_ANG     (0.01)
+#define MIN_ANG ( 0.01 )
 
 class IDF_POINT;
 class IDF_SEGMENT;
@@ -54,7 +54,8 @@ struct IDF_ERROR : std::exception
 };
 
 
-namespace IDF3 {
+namespace IDF3
+{
 
 /**
  * State values for the IDF parser's input.
@@ -225,10 +226,10 @@ double CalcAngleDeg( const IDF_POINT& aStartPoint, const IDF_POINT& aEndPoint );
 void GetOutline( std::list<IDF_SEGMENT*>& aLines, IDF_OUTLINE& aOutline );
 
 #ifdef DEBUG_IDF
-    // prints out segment information for debug purposes
-    void PrintSeg( IDF_SEGMENT* aSegment );
+// prints out segment information for debug purposes
+void PrintSeg( IDF_SEGMENT* aSegment );
 #endif
-}
+} // namespace IDF3
 
 
 /**
@@ -282,8 +283,7 @@ private:
      * @return true if a note item was read, false otherwise.
      * @throw In case of unrecoverable errors.
      */
-    bool readNote( std::istream& aBoardFile, IDF3::FILE_STATE& aBoardState,
-                   IDF3::IDF_UNIT aBoardUnit );
+    bool readNote( std::istream& aBoardFile, IDF3::FILE_STATE& aBoardState, IDF3::IDF_UNIT aBoardUnit );
 
     /**
      * Write a note entry to an IDFv3 file.
@@ -296,10 +296,10 @@ private:
     bool writeNote( std::ostream& aBoardFile, IDF3::IDF_UNIT aBoardUnit );
 
     std::string text;   // note text as per IDFv3
-    double xpos;        // text X position as per IDFv3
-    double ypos;        // text Y position as per IDFv3
-    double height;      // text height as per IDFv3
-    double length;      // text length as per IDFv3
+    double      xpos;   // text X position as per IDFv3
+    double      ypos;   // text Y position as per IDFv3
+    double      height; // text height as per IDFv3
+    double      length; // text length as per IDFv3
 };
 
 
@@ -327,11 +327,8 @@ public:
      * @param aHoleType is the type of hole.
      * @param aOwner is one of MCAD, ECAD, UNOWNED.
      */
-    IDF_DRILL_DATA( double aDrillDia, double aPosX, double aPosY,
-                    IDF3::KEY_PLATING aPlating,
-                    const std::string& aRefDes,
-                    const std::string& aHoleType,
-                    IDF3::KEY_OWNER aOwner );
+    IDF_DRILL_DATA( double aDrillDia, double aPosX, double aPosY, IDF3::KEY_PLATING aPlating,
+                    const std::string& aRefDes, const std::string& aHoleType, IDF3::KEY_OWNER aOwner );
 
     /**
      * Return true if the given drill diameter and location matches the diameter and location
@@ -376,10 +373,7 @@ public:
      */
     const std::string& GetDrillHoleType();
 
-    IDF3::KEY_OWNER GetDrillOwner() const
-    {
-        return owner;
-    }
+    IDF3::KEY_OWNER GetDrillOwner() const { return owner; }
 
 private:
     friend class IDF3_BOARD;
@@ -407,15 +401,15 @@ private:
      */
     void write( std::ostream& aBoardFile, IDF3::IDF_UNIT aBoardUnit );
 
-    double dia;
-    double x;
-    double y;
-    IDF3::KEY_PLATING plating;
-    IDF3::KEY_REFDES kref;
+    double             dia;
+    double             x;
+    double             y;
+    IDF3::KEY_PLATING  plating;
+    IDF3::KEY_REFDES   kref;
     IDF3::KEY_HOLETYPE khole;
-    std::string refdes;
-    std::string holetype;
-    IDF3::KEY_OWNER owner;
+    std::string        refdes;
+    std::string        holetype;
+    IDF3::KEY_OWNER    owner;
 };
 
 
@@ -452,10 +446,10 @@ public:
      * @param aPoint is the coordinates of the point whose distance is to be determined.
      * @return double is the distance between this point and aPoint.
      */
-    double  CalcDistance( const IDF_POINT& aPoint ) const;
+    double CalcDistance( const IDF_POINT& aPoint ) const;
 
-    double x;   // < X coordinate
-    double y;   // < Y coordinate
+    double x; // < X coordinate
+    double y; // < Y coordinate
 };
 
 
@@ -487,8 +481,7 @@ public:
      * @param aAngle is the included angle; the KiCad convention is equivalent to the IDF convention
      * @param fromKicad set to true if we need to convert from KiCad to IDF convention.
      */
-    IDF_SEGMENT( const IDF_POINT& aStartPoint, const IDF_POINT& aEndPoint, double aAngle,
-                 bool aFromKicad );
+    IDF_SEGMENT( const IDF_POINT& aStartPoint, const IDF_POINT& aEndPoint, double aAngle, bool aFromKicad );
 
     /**
      * Return true if the given coordinate is within a radius 'rad' of the start point.
@@ -533,14 +526,14 @@ private:
     void CalcCenterAndRadius();
 
 public:
-    IDF_POINT startPoint;   ///< starting point coordinates in mm
-    IDF_POINT endPoint;     ///< end point coordinates in mm
+    IDF_POINT startPoint; ///< starting point coordinates in mm
+    IDF_POINT endPoint;   ///< end point coordinates in mm
 
     /// center of an arc or circle; internally calculated and not to be set by the user.
     IDF_POINT center;
-    double    angle;        ///< included angle (degrees) according to IDFv3 specification
-    double    offsetAngle;  ///< angle between center and start of arc; internally calculated
-    double    radius;       ///< radius of the arc or circle; internally calculated
+    double    angle;       ///< included angle (degrees) according to IDFv3 specification
+    double    offsetAngle; ///< angle between center and start of arc; internally calculated
+    double    radius;      ///< radius of the arc or circle; internally calculated
 };
 
 
@@ -580,50 +573,32 @@ public:
     /**
      * @return the size of the internal segment list.
      */
-    size_t size()
-    {
-        return outline.size();
-    }
+    size_t size() { return outline.size(); }
 
     /**
      * @return true if the internal segment list is empty.
      */
-    bool empty()
-    {
-        return outline.empty();
-    }
+    bool empty() { return outline.empty(); }
 
     /**
      * @return the front() iterator of the internal segment list.
      */
-    IDF_SEGMENT*& front()
-    {
-        return outline.front();
-    }
+    IDF_SEGMENT*& front() { return outline.front(); }
 
     /**
      * @return the back() iterator of the internal segment list.
      */
-    IDF_SEGMENT*& back()
-    {
-        return outline.back();
-    }
+    IDF_SEGMENT*& back() { return outline.back(); }
 
     /**
      * @return the begin() iterator of the internal segment list.
      */
-    std::list<IDF_SEGMENT*>::iterator begin()
-    {
-        return outline.begin();
-    }
+    std::list<IDF_SEGMENT*>::iterator begin() { return outline.begin(); }
 
     /**
      * @return the end() iterator of the internal segment list.
      */
-    std::list<IDF_SEGMENT*>::iterator end()
-    {
-        return outline.end();
-    }
+    std::list<IDF_SEGMENT*>::iterator end() { return outline.end(); }
 
     /**
      * Add a segment to the internal segment list.
@@ -637,8 +612,8 @@ public:
     bool push( IDF_SEGMENT* item );
 
 private:
-    double dir;                         // accumulator to help determine winding direction
-    std::list<IDF_SEGMENT*> outline;    // sequential segments comprising an outline
+    double                  dir;     // accumulator to help determine winding direction
+    std::list<IDF_SEGMENT*> outline; // sequential segments comprising an outline
 };
 
-#endif  // IDF_COMMON_H
+#endif // IDF_COMMON_H

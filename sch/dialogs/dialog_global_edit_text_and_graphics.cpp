@@ -36,10 +36,10 @@
 #include <widgets/unit_binder.h>
 #include <widgets/font_choice.h>
 
-static wxString   g_fieldnameFilter;
-static wxString   g_referenceFilter;
-static wxString   g_symbolFilter;
-static wxString   g_netFilter;
+static wxString g_fieldnameFilter;
+static wxString g_referenceFilter;
+static wxString g_symbolFilter;
+static wxString g_netFilter;
 
 
 class DIALOG_GLOBAL_EDIT_TEXT_AND_GRAPHICS : public DIALOG_GLOBAL_EDIT_TEXT_AND_GRAPHICS_BASE
@@ -53,18 +53,12 @@ protected:
     {
         m_referenceFilterOpt->SetValue( true );
     }
-    void OnSymbolFilterText( wxCommandEvent& event [[maybe_unused]] ) override
-    {
-        m_symbolFilterOpt->SetValue( true );
-    }
+    void OnSymbolFilterText( wxCommandEvent& event [[maybe_unused]] ) override { m_symbolFilterOpt->SetValue( true ); }
     void OnFieldNameFilterText( wxCommandEvent& event [[maybe_unused]] ) override
     {
         m_fieldnameFilterOpt->SetValue( true );
     }
-    void OnNetFilterText( wxCommandEvent& event [[maybe_unused]] ) override
-    {
-        m_netFilterOpt->SetValue( true );
-    }
+    void OnNetFilterText( wxCommandEvent& event [[maybe_unused]] ) override { m_netFilterOpt->SetValue( true ); }
 
     bool TransferDataToWindow() override;
     bool TransferDataFromWindow() override;
@@ -73,12 +67,12 @@ protected:
     void processItem( SCH_COMMIT* aCommit, const SCH_SHEET_PATH& aSheetPath, SCH_ITEM* aItem );
 
 private:
-    SCH_EDIT_FRAME*        m_parent;
-    SCH_SELECTION          m_selection;
+    SCH_EDIT_FRAME* m_parent;
+    SCH_SELECTION   m_selection;
 
-    UNIT_BINDER            m_textSize;
-    UNIT_BINDER            m_lineWidth;
-    UNIT_BINDER            m_junctionSize;
+    UNIT_BINDER m_textSize;
+    UNIT_BINDER m_lineWidth;
+    UNIT_BINDER m_junctionSize;
 };
 
 
@@ -161,8 +155,7 @@ bool DIALOG_GLOBAL_EDIT_TEXT_AND_GRAPHICS::TransferDataToWindow()
 }
 
 
-void DIALOG_GLOBAL_EDIT_TEXT_AND_GRAPHICS::processItem( SCH_COMMIT* aCommit,
-                                                        const SCH_SHEET_PATH& aSheetPath,
+void DIALOG_GLOBAL_EDIT_TEXT_AND_GRAPHICS::processItem( SCH_COMMIT* aCommit, const SCH_SHEET_PATH& aSheetPath,
                                                         SCH_ITEM* aItem )
 {
     if( m_selectedFilterOpt->GetValue() )
@@ -223,17 +216,14 @@ void DIALOG_GLOBAL_EDIT_TEXT_AND_GRAPHICS::processItem( SCH_COMMIT* aCommit,
         // Must come after SetBold() & SetItalic()
         if( m_fontCtrl->GetStringSelection() != INDETERMINATE_ACTION )
         {
-            eda_text->SetFont( m_fontCtrl->GetFontSelection( eda_text->IsBold(),
-                                                             eda_text->IsItalic() ) );
+            eda_text->SetFont( m_fontCtrl->GetFontSelection( eda_text->IsBold(), eda_text->IsItalic() ) );
         }
-        else if( m_italic->Get3StateValue() != wxCHK_UNDETERMINED
-                || m_bold->Get3StateValue() != wxCHK_UNDETERMINED )
+        else if( m_italic->Get3StateValue() != wxCHK_UNDETERMINED || m_bold->Get3StateValue() != wxCHK_UNDETERMINED )
         {
             if( !eda_text->GetFontName().IsEmpty() )
             {
-                eda_text->SetFont( KIFONT::FONT::GetFont( eda_text->GetFontName(),
-                                                          eda_text->IsBold(),
-                                                          eda_text->IsItalic() ) );
+                eda_text->SetFont(
+                        KIFONT::FONT::GetFont( eda_text->GetFontName(), eda_text->IsBold(), eda_text->IsItalic() ) );
             }
         }
     }
@@ -292,8 +282,7 @@ void DIALOG_GLOBAL_EDIT_TEXT_AND_GRAPHICS::processItem( SCH_COMMIT* aCommit,
     }
 }
 
-void DIALOG_GLOBAL_EDIT_TEXT_AND_GRAPHICS::visitItem( SCH_COMMIT* aCommit,
-                                                      const SCH_SHEET_PATH& aSheetPath,
+void DIALOG_GLOBAL_EDIT_TEXT_AND_GRAPHICS::visitItem( SCH_COMMIT* aCommit, const SCH_SHEET_PATH& aSheetPath,
                                                       SCH_ITEM* aItem )
 {
     if( m_netFilterOpt->GetValue() && !m_netFilter->GetValue().IsEmpty() )
@@ -362,7 +351,7 @@ void DIALOG_GLOBAL_EDIT_TEXT_AND_GRAPHICS::visitItem( SCH_COMMIT* aCommit,
                 const wxString& fieldName = field.GetName();
 
                 if( !m_fieldnameFilterOpt->GetValue() || m_fieldnameFilter->GetValue().IsEmpty()
-                        || WildCompareString( m_fieldnameFilter->GetValue(), fieldName, false ) )
+                    || WildCompareString( m_fieldnameFilter->GetValue(), fieldName, false ) )
                 {
                     processItem( aCommit, aSheetPath, &field );
                 }
@@ -389,7 +378,7 @@ void DIALOG_GLOBAL_EDIT_TEXT_AND_GRAPHICS::visitItem( SCH_COMMIT* aCommit,
                 const wxString& fieldName = field.GetName();
 
                 if( !m_fieldnameFilterOpt->GetValue() || m_fieldnameFilter->GetValue().IsEmpty()
-                        || WildCompareString( m_fieldnameFilter->GetValue(), fieldName, false ) )
+                    || WildCompareString( m_fieldnameFilter->GetValue(), fieldName, false ) )
                 {
                     processItem( aCommit, aSheetPath, &field );
                 }
@@ -400,9 +389,7 @@ void DIALOG_GLOBAL_EDIT_TEXT_AND_GRAPHICS::visitItem( SCH_COMMIT* aCommit,
         {
             if( !m_selectedFilterOpt->GetValue() || sheet->IsSelected() )
             {
-                if( !m_lineWidth.IsIndeterminate()
-                    || m_setColor->GetValue()
-                    || m_setFillColor->GetValue() )
+                if( !m_lineWidth.IsIndeterminate() || m_setColor->GetValue() || m_setFillColor->GetValue() )
                 {
                     aCommit->Modify( sheet, aSheetPath.LastScreen() );
 
@@ -460,7 +447,7 @@ void DIALOG_GLOBAL_EDIT_TEXT_AND_GRAPHICS::visitItem( SCH_COMMIT* aCommit,
                 const wxString& fieldName = field.GetName();
 
                 if( !m_fieldnameFilterOpt->GetValue() || m_fieldnameFilter->GetValue().IsEmpty()
-                        || WildCompareString( m_fieldnameFilter->GetValue(), fieldName, false ) )
+                    || WildCompareString( m_fieldnameFilter->GetValue(), fieldName, false ) )
                 {
                     processItem( aCommit, aSheetPath, &field );
                 }
@@ -498,15 +485,14 @@ void DIALOG_GLOBAL_EDIT_TEXT_AND_GRAPHICS::visitItem( SCH_COMMIT* aCommit,
 
         break;
 
-    default:
-        break;
+    default: break;
     }
 }
 
 
 bool DIALOG_GLOBAL_EDIT_TEXT_AND_GRAPHICS::TransferDataFromWindow()
 {
-    if( !m_textSize.Validate( 1.0, 10000.0, EDA_UNITS::MILS ) )  // 1 mil .. 10 inches
+    if( !m_textSize.Validate( 1.0, 10000.0, EDA_UNITS::MILS ) ) // 1 mil .. 10 inches
         return false;
 
     SCH_SHEET_PATH currentSheet = m_parent->GetCurrentSheet();
@@ -551,5 +537,3 @@ int SCH_EDIT_TOOL::GlobalEdit( const TOOL_EVENT& aEvent [[maybe_unused]] )
     dlg.ShowModal();
     return 0;
 }
-
-

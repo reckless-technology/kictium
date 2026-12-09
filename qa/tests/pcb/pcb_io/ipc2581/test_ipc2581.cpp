@@ -57,35 +57,34 @@ BOOST_AUTO_TEST_CASE( Issue18013_FlippedFootprintRotation )
 {
     BOARD board;
 
-    auto addFootprint =
-            [&]( const wxString& aRef, const VECTOR2I& aPos, bool aFlip ) -> FOOTPRINT*
-            {
-                FOOTPRINT* fp = new FOOTPRINT( &board );
-                fp->SetReference( aRef );
-                fp->SetPosition( aPos );
-                board.Add( fp );
+    auto addFootprint = [&]( const wxString& aRef, const VECTOR2I& aPos, bool aFlip ) -> FOOTPRINT*
+    {
+        FOOTPRINT* fp = new FOOTPRINT( &board );
+        fp->SetReference( aRef );
+        fp->SetPosition( aPos );
+        board.Add( fp );
 
-                PAD* pad = new PAD( fp );
-                pad->SetPadstackMode( PADSTACK::MODE::NORMAL );
-                pad->SetNumber( wxT( "1" ) );
-                pad->SetAttribute( PAD_ATTRIB::SMD );
-                pad->SetShape( PADSTACK::ALL_LAYERS, PAD_SHAPE::RECTANGLE );
-                pad->SetSize( PADSTACK::ALL_LAYERS, VECTOR2I( pcbIUScale.mmToIU( 1.0 ), pcbIUScale.mmToIU( 1.0 ) ) );
-                pad->SetLayerSet( LSET( { F_Cu, F_Mask } ) );
-                fp->Add( pad );
+        PAD* pad = new PAD( fp );
+        pad->SetPadstackMode( PADSTACK::MODE::NORMAL );
+        pad->SetNumber( wxT( "1" ) );
+        pad->SetAttribute( PAD_ATTRIB::SMD );
+        pad->SetShape( PADSTACK::ALL_LAYERS, PAD_SHAPE::RECTANGLE );
+        pad->SetSize( PADSTACK::ALL_LAYERS, VECTOR2I( pcbIUScale.mmToIU( 1.0 ), pcbIUScale.mmToIU( 1.0 ) ) );
+        pad->SetLayerSet( LSET( { F_Cu, F_Mask } ) );
+        fp->Add( pad );
 
-                // Flip first, then set the absolute board orientation so GetOrientation()
-                // is deterministic regardless of any rotation the flip itself applies.
-                if( aFlip )
-                    fp->Flip( fp->GetPosition(), FLIP_DIRECTION::TOP_BOTTOM );
+        // Flip first, then set the absolute board orientation so GetOrientation()
+        // is deterministic regardless of any rotation the flip itself applies.
+        if( aFlip )
+            fp->Flip( fp->GetPosition(), FLIP_DIRECTION::TOP_BOTTOM );
 
-                fp->SetOrientationDegrees( 30 );
+        fp->SetOrientationDegrees( 30 );
 
-                return fp;
-            };
+        return fp;
+    };
 
-    FOOTPRINT* flipped = addFootprint( wxT( "U1" ), VECTOR2I( pcbIUScale.mmToIU( 50 ), pcbIUScale.mmToIU( 50 ) ),
-                                       true );
+    FOOTPRINT* flipped =
+            addFootprint( wxT( "U1" ), VECTOR2I( pcbIUScale.mmToIU( 50 ), pcbIUScale.mmToIU( 50 ) ), true );
     FOOTPRINT* top = addFootprint( wxT( "U2" ), VECTOR2I( pcbIUScale.mmToIU( 60 ), pcbIUScale.mmToIU( 60 ) ), false );
 
     BOOST_REQUIRE( flipped->IsFlipped() );
@@ -106,25 +105,22 @@ BOOST_AUTO_TEST_CASE( Issue18013_FlippedFootprintRotation )
     std::ifstream xmlFile( tempPath.ToStdString() );
     BOOST_REQUIRE( xmlFile.is_open() );
 
-    std::string xml( ( std::istreambuf_iterator<char>( xmlFile ) ),
-                     std::istreambuf_iterator<char>() );
+    std::string xml( ( std::istreambuf_iterator<char>( xmlFile ) ), std::istreambuf_iterator<char>() );
     xmlFile.close();
 
     // Return the <Component>...</Component> block for a given refDes so the checks below
     // cannot bleed across into a sibling component.
-    auto componentRegion =
-            [&]( const std::string& aRef ) -> std::string
-            {
-                size_t start = xml.find( "refDes=\"" + aRef + "\"" );
+    auto componentRegion = [&]( const std::string& aRef ) -> std::string
+    {
+        size_t start = xml.find( "refDes=\"" + aRef + "\"" );
 
-                if( start == std::string::npos )
-                    return std::string();
+        if( start == std::string::npos )
+            return std::string();
 
-                size_t end = xml.find( "</Component>", start );
+        size_t end = xml.find( "</Component>", start );
 
-                return xml.substr( start, end == std::string::npos ? std::string::npos
-                                                                   : end - start );
-            };
+        return xml.substr( start, end == std::string::npos ? std::string::npos : end - start );
+    };
 
     std::string u1 = componentRegion( "U1" );
     BOOST_REQUIRE_MESSAGE( !u1.empty(), "Flipped component U1 should be exported" );

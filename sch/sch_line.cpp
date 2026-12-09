@@ -73,19 +73,19 @@ EDA_SHAPE makeLineEndingShape( const SCH_LINE& aLine )
 
 
 SCH_LINE::SCH_LINE( const VECTOR2I& pos, int layer ) :
-    SCH_ITEM( nullptr, SCH_LINE_T )
+        SCH_ITEM( nullptr, SCH_LINE_T )
 {
-    m_start           = pos;
-    m_end             = pos;
+    m_start = pos;
+    m_end = pos;
     m_stroke.SetWidth( 0 );
     m_stroke.SetLineStyle( LINE_STYLE::DEFAULT );
     m_stroke.SetColor( COLOR4D::UNSPECIFIED );
 
     switch( layer )
     {
-    default:         m_layer = LAYER_NOTES; break;
-    case LAYER_WIRE: m_layer = LAYER_WIRE;  break;
-    case LAYER_BUS:  m_layer = LAYER_BUS;   break;
+    default: m_layer = LAYER_NOTES; break;
+    case LAYER_WIRE: m_layer = LAYER_WIRE; break;
+    case LAYER_BUS: m_layer = LAYER_BUS; break;
     }
 
     if( layer == LAYER_NOTES )
@@ -106,7 +106,7 @@ SCH_LINE::SCH_LINE( const VECTOR2I& pos, int layer ) :
 
 
 SCH_LINE::SCH_LINE( const SCH_LINE& aLine ) :
-    SCH_ITEM( aLine )
+        SCH_ITEM( aLine )
 {
     m_start = aLine.m_start;
     m_end = aLine.m_end;
@@ -130,12 +130,12 @@ SCH_LINE::SCH_LINE( const SCH_LINE& aLine ) :
 }
 
 
-void SCH_LINE::Serialize( google::protobuf::Any &aContainer ) const
+void SCH_LINE::Serialize( google::protobuf::Any& aContainer ) const
 {
     using namespace kiapi::common;
 
     kiapi::schematic::types::SchematicLine line;
-    types::StrokeAttributes* stroke = line.mutable_stroke();
+    types::StrokeAttributes*               stroke = line.mutable_stroke();
 
     line.mutable_id()->set_value( m_Uuid.AsStdString() );
     PackVector2( *line.mutable_start(), GetStartPoint(), schIUScale );
@@ -150,21 +150,13 @@ void SCH_LINE::Serialize( google::protobuf::Any &aContainer ) const
 
     switch( GetLayer() )
     {
-    case LAYER_WIRE:
-        line.set_type( kiapi::schematic::types::SLT_WIRE );
-        break;
+    case LAYER_WIRE: line.set_type( kiapi::schematic::types::SLT_WIRE ); break;
 
-    case LAYER_BUS:
-        line.set_type( kiapi::schematic::types::SLT_BUS );
-        break;
+    case LAYER_BUS: line.set_type( kiapi::schematic::types::SLT_BUS ); break;
 
-    case LAYER_NOTES:
-        line.set_type( kiapi::schematic::types::SLT_GRAPHIC );
-        break;
+    case LAYER_NOTES: line.set_type( kiapi::schematic::types::SLT_GRAPHIC ); break;
 
-    default:
-        line.set_type( kiapi::schematic::types::SLT_UNKNOWN );
-        break;
+    default: line.set_type( kiapi::schematic::types::SLT_UNKNOWN ); break;
     }
 
     if( GetStartEnding().GetStyle() != LINE_ENDING_STYLE::NONE )
@@ -180,7 +172,7 @@ void SCH_LINE::Serialize( google::protobuf::Any &aContainer ) const
 }
 
 
-bool SCH_LINE::Deserialize( const google::protobuf::Any &aContainer )
+bool SCH_LINE::Deserialize( const google::protobuf::Any& aContainer )
 {
     using namespace kiapi::common;
 
@@ -205,25 +197,17 @@ bool SCH_LINE::Deserialize( const google::protobuf::Any &aContainer )
 
     switch( line.type() )
     {
-    case kiapi::schematic::types::SLT_WIRE:
-        SetLayer( LAYER_WIRE );
-        break;
+    case kiapi::schematic::types::SLT_WIRE: SetLayer( LAYER_WIRE ); break;
 
-    case kiapi::schematic::types::SLT_BUS:
-        SetLayer( LAYER_BUS );
-        break;
+    case kiapi::schematic::types::SLT_BUS: SetLayer( LAYER_BUS ); break;
 
     default:
-    case kiapi::schematic::types::SLT_GRAPHIC:
-        SetLayer( LAYER_NOTES );
-        break;
+    case kiapi::schematic::types::SLT_GRAPHIC: SetLayer( LAYER_NOTES ); break;
     }
 
-    SetStartEnding( line.has_start_ending() ? UnpackLineEnding( line.start_ending(), schIUScale )
-                                            : LINE_ENDING() );
+    SetStartEnding( line.has_start_ending() ? UnpackLineEnding( line.start_ending(), schIUScale ) : LINE_ENDING() );
 
-    SetEndEnding( line.has_end_ending() ? UnpackLineEnding( line.end_ending(), schIUScale )
-                                        : LINE_ENDING() );
+    SetEndEnding( line.has_end_ending() ? UnpackLineEnding( line.end_ending(), schIUScale ) : LINE_ENDING() );
 
     return true;
 }
@@ -234,8 +218,8 @@ wxString SCH_LINE::GetFriendlyName() const
     switch( GetLayer() )
     {
     case LAYER_WIRE: return _( "Wire" );
-    case LAYER_BUS:  return _( "Bus" );
-    default:         return _( "Graphic Line" );
+    case LAYER_BUS: return _( "Bus" );
+    default: return _( "Graphic Line" );
     }
 }
 
@@ -265,18 +249,15 @@ void SCH_LINE::MoveEnd( const VECTOR2I& aOffset )
 }
 
 
-#if defined(DEBUG)
+#if defined( DEBUG )
 
 void SCH_LINE::Show( int nestLevel, std::ostream& os ) const
 {
-    NestedSpace( nestLevel, os ) << '<' << GetClass().Lower().mb_str()
-                                 << " layer=\"" << m_layer << '"'
-                                 << " startIsDangling=\"" << m_startIsDangling
-                                 << '"' << " endIsDangling=\""
+    NestedSpace( nestLevel, os ) << '<' << GetClass().Lower().mb_str() << " layer=\"" << m_layer << '"'
+                                 << " startIsDangling=\"" << m_startIsDangling << '"' << " endIsDangling=\""
                                  << m_endIsDangling << '"' << ">"
                                  << " <start" << m_start << "/>"
-                                 << " <end" << m_end << "/>" << "</"
-                                 << GetClass().Lower().mb_str() << ">\n";
+                                 << " <end" << m_end << "/>" << "</" << GetClass().Lower().mb_str() << ">\n";
 }
 
 #endif
@@ -285,8 +266,7 @@ void SCH_LINE::Show( int nestLevel, std::ostream& os ) const
 std::vector<int> SCH_LINE::ViewGetLayers() const
 {
     if( IsWire() || IsBus() )
-        return { LAYER_DANGLING, m_layer, LAYER_SELECTION_SHADOWS, LAYER_NET_COLOR_HIGHLIGHT,
-                 LAYER_OP_VOLTAGES };
+        return { LAYER_DANGLING, m_layer, LAYER_SELECTION_SHADOWS, LAYER_NET_COLOR_HIGHLIGHT, LAYER_OP_VOLTAGES };
 
     return { LAYER_DANGLING, m_layer, LAYER_SELECTION_SHADOWS, LAYER_OP_VOLTAGES };
 }
@@ -317,13 +297,13 @@ double SCH_LINE::ViewGetLOD( int aLayer, const KIGFX::VIEW* aView ) const
 
 const BOX2I SCH_LINE::GetBoundingBox() const
 {
-    int   width = GetPenWidth() / 2;
+    int width = GetPenWidth() / 2;
 
-    int   xmin = std::min( m_start.x, m_end.x ) - width;
-    int   ymin = std::min( m_start.y, m_end.y ) - width;
+    int xmin = std::min( m_start.x, m_end.x ) - width;
+    int ymin = std::min( m_start.y, m_end.y ) - width;
 
-    int   xmax = std::max( m_start.x, m_end.x ) + width + 1;
-    int   ymax = std::max( m_start.y, m_end.y ) + width + 1;
+    int xmax = std::max( m_start.x, m_end.x ) + width + 1;
+    int ymax = std::max( m_start.y, m_end.y ) + width + 1;
 
     BOX2I ret( VECTOR2I( xmin, ymin ), VECTOR2I( xmax - xmin, ymax - ymin ) );
 
@@ -351,9 +331,9 @@ void SCH_LINE::SetLength( double aLength )
     if( aLength < 0.0 )
         aLength = 0.0;
 
-    double    currentLength = GetLength();
-    VECTOR2I  start = GetStartPoint();
-    VECTOR2I  end;
+    double   currentLength = GetLength();
+    VECTOR2I start = GetStartPoint();
+    VECTOR2I end;
 
     if( currentLength <= 0.0 )
     {
@@ -380,7 +360,7 @@ void SCH_LINE::SetLineColor( const COLOR4D& aColor )
 
 void SCH_LINE::SetLineColor( const double r, const double g, const double b, const double a )
 {
-    COLOR4D newColor(r, g, b, a);
+    COLOR4D newColor( r, g, b, a );
 
     if( newColor == COLOR4D::UNSPECIFIED )
     {
@@ -446,9 +426,9 @@ void SCH_LINE::SetLineWidth( const int aSize )
 
 int SCH_LINE::GetPenWidth() const
 {
-    SCHEMATIC*  schematic = Schematic();
+    SCHEMATIC* schematic = Schematic();
 
-    switch ( m_layer )
+    switch( m_layer )
     {
     default:
         if( m_stroke.GetWidth() > 0 )
@@ -484,7 +464,7 @@ void SCH_LINE::MirrorVertically( int aCenter )
         MIRROR( m_start.y, aCenter );
 
     if( m_flags & ENDPOINT )
-        MIRROR( m_end.y,   aCenter );
+        MIRROR( m_end.y, aCenter );
 }
 
 
@@ -494,7 +474,7 @@ void SCH_LINE::MirrorHorizontally( int aCenter )
         MIRROR( m_start.x, aCenter );
 
     if( m_flags & ENDPOINT )
-        MIRROR( m_end.x,   aCenter );
+        MIRROR( m_end.x, aCenter );
 }
 
 
@@ -549,14 +529,13 @@ bool SCH_LINE::IsParallel( const SCH_LINE* aLine ) const
 
 SCH_LINE* SCH_LINE::MergeOverlap( SCH_SCREEN* aScreen, SCH_LINE* aLine, bool aCheckJunctions )
 {
-    auto less =
-            []( const VECTOR2I& lhs, const VECTOR2I& rhs ) -> bool
-            {
-                if( lhs.x == rhs.x )
-                    return lhs.y < rhs.y;
+    auto less = []( const VECTOR2I& lhs, const VECTOR2I& rhs ) -> bool
+    {
+        if( lhs.x == rhs.x )
+            return lhs.y < rhs.y;
 
-                return lhs.x < rhs.x;
-            };
+        return lhs.x < rhs.x;
+    };
 
     wxCHECK_MSG( aLine != nullptr && aLine->Type() == SCH_LINE_T, nullptr,
                  wxT( "Cannot test line segment for overlap." ) );
@@ -602,7 +581,7 @@ SCH_LINE* SCH_LINE::MergeOverlap( SCH_SCREEN* aScreen, SCH_LINE* aLine, bool aCh
     }
 
     // Search for a common end:
-    if( ( leftmost_start == other_start ) && ( leftmost_end == other_end ) )  // Trivial case
+    if( ( leftmost_start == other_start ) && ( leftmost_end == other_end ) ) // Trivial case
     {
         SCH_LINE* ret = new SCH_LINE( *aLine );
         ret->SetStartPoint( leftmost_start );
@@ -619,13 +598,11 @@ SCH_LINE* SCH_LINE::MergeOverlap( SCH_SCREEN* aScreen, SCH_LINE* aLine, bool aCh
     bool colinear = false;
 
     /* Test alignment: */
-    if( ( leftmost_start.y == leftmost_end.y ) &&
-        ( other_start.y == other_end.y ) )       // Horizontal segment
+    if( ( leftmost_start.y == leftmost_end.y ) && ( other_start.y == other_end.y ) ) // Horizontal segment
     {
         colinear = ( leftmost_start.y == other_start.y );
     }
-    else if( ( leftmost_start.x == leftmost_end.x ) &&
-             ( other_start.x == other_end.x ) )  // Vertical segment
+    else if( ( leftmost_start.x == leftmost_end.x ) && ( other_start.x == other_end.x ) ) // Vertical segment
     {
         colinear = ( leftmost_start.x == other_start.x );
     }
@@ -637,10 +614,8 @@ SCH_LINE* SCH_LINE::MergeOverlap( SCH_SCREEN* aScreen, SCH_LINE* aLine, bool aCh
         // left most start to right most end.
         long long dx = leftmost_end.x - leftmost_start.x;
         long long dy = leftmost_end.y - leftmost_start.y;
-        colinear = ( ( ( other_start.y - leftmost_start.y ) * dx ==
-                       ( other_start.x - leftmost_start.x ) * dy ) &&
-                     ( ( other_end.y - leftmost_start.y ) * dx ==
-                       ( other_end.x - leftmost_start.x ) * dy ) );
+        colinear = ( ( ( other_start.y - leftmost_start.y ) * dx == ( other_start.x - leftmost_start.x ) * dy )
+                     && ( ( other_end.y - leftmost_start.y ) * dx == ( other_end.x - leftmost_start.x ) * dy ) );
     }
 
     if( !colinear )
@@ -694,7 +669,7 @@ SCH_LINE* SCH_LINE::NonGroupAware_BreakAt( const VECTOR2I& aPoint )
 }
 
 
-void SCH_LINE::GetEndPoints( std::vector <DANGLING_END_ITEM>& aItemList )
+void SCH_LINE::GetEndPoints( std::vector<DANGLING_END_ITEM>& aItemList )
 {
     if( IsConnectable() )
     {
@@ -771,8 +746,7 @@ bool SCH_LINE::CanConnect( const SCH_ITEM* aItem ) const
     switch( aItem->Type() )
     {
     case SCH_NO_CONNECT_T:
-    case SCH_SYMBOL_T:
-        return IsWire();
+    case SCH_SYMBOL_T: return IsWire();
 
     case SCH_JUNCTION_T:
     case SCH_LABEL_T:
@@ -781,11 +755,9 @@ bool SCH_LINE::CanConnect( const SCH_ITEM* aItem ) const
     case SCH_DIRECTIVE_LABEL_T:
     case SCH_BUS_WIRE_ENTRY_T:
     case SCH_SHEET_T:
-    case SCH_SHEET_PIN_T:
-        return IsWire() || IsBus();
+    case SCH_SHEET_PIN_T: return IsWire() || IsBus();
 
-    default:
-        return m_layer == aItem->GetLayer();
+    default: return m_layer == aItem->GetLayer();
     }
 }
 
@@ -818,11 +790,9 @@ bool SCH_LINE::ConnectionPropagatesTo( const EDA_ITEM* aItem ) const
 {
     switch( aItem->Type() )
     {
-    case SCH_LINE_T:
-        return IsBus() == static_cast<const SCH_LINE*>( aItem )->IsBus();
+    case SCH_LINE_T: return IsBus() == static_cast<const SCH_LINE*>( aItem )->IsBus();
 
-    default:
-        return true;
+    default: return true;
     }
 }
 
@@ -845,27 +815,27 @@ wxString SCH_LINE::GetItemDescription( UNITS_PROVIDER* aUnitsProvider, bool aFul
     {
         switch( m_layer )
         {
-        case LAYER_WIRE:  txtfmt = _( "Vertical Wire, length %s" );         break;
-        case LAYER_BUS:   txtfmt = _( "Vertical Bus, length %s" );          break;
-        default:          txtfmt = _( "Vertical Graphic Line, length %s" ); break;
+        case LAYER_WIRE: txtfmt = _( "Vertical Wire, length %s" ); break;
+        case LAYER_BUS: txtfmt = _( "Vertical Bus, length %s" ); break;
+        default: txtfmt = _( "Vertical Graphic Line, length %s" ); break;
         }
     }
     else if( m_start.y == m_end.y )
     {
         switch( m_layer )
         {
-        case LAYER_WIRE:  txtfmt = _( "Horizontal Wire, length %s" );         break;
-        case LAYER_BUS:   txtfmt = _( "Horizontal Bus, length %s" );          break;
-        default:          txtfmt = _( "Horizontal Graphic Line, length %s" ); break;
+        case LAYER_WIRE: txtfmt = _( "Horizontal Wire, length %s" ); break;
+        case LAYER_BUS: txtfmt = _( "Horizontal Bus, length %s" ); break;
+        default: txtfmt = _( "Horizontal Graphic Line, length %s" ); break;
         }
     }
     else
     {
         switch( m_layer )
         {
-        case LAYER_WIRE:  txtfmt = _( "Wire, length %s" );         break;
-        case LAYER_BUS:   txtfmt = _( "Bus, length %s" );          break;
-        default:          txtfmt = _( "Graphic Line, length %s" ); break;
+        case LAYER_WIRE: txtfmt = _( "Wire, length %s" ); break;
+        case LAYER_BUS: txtfmt = _( "Bus, length %s" ); break;
+        default: txtfmt = _( "Graphic Line, length %s" ); break;
         }
     }
 
@@ -884,7 +854,7 @@ BITMAPS SCH_LINE::GetMenuImage() const
 }
 
 
-bool SCH_LINE::operator <( const SCH_ITEM& aItem ) const
+bool SCH_LINE::operator<( const SCH_ITEM& aItem ) const
 {
     if( Type() != aItem.Type() )
         return Type() < aItem.Type();
@@ -934,12 +904,12 @@ bool SCH_LINE::HitTest( const VECTOR2I& aPosition, int aAccuracy ) const
 
 bool SCH_LINE::HitTest( const BOX2I& aRect, bool aContained, int aAccuracy ) const
 {
-    if( m_flags & (STRUCT_DELETED | SKIP_STRUCT ) )
+    if( m_flags & ( STRUCT_DELETED | SKIP_STRUCT ) )
         return false;
 
     BOX2I rect = aRect;
 
-    if ( aAccuracy )
+    if( aAccuracy )
         rect.Inflate( aAccuracy );
 
     if( IsGraphicLine() && hasLineEnding( *this ) )
@@ -960,7 +930,7 @@ bool SCH_LINE::HitTest( const BOX2I& aRect, bool aContained, int aAccuracy ) con
 
 bool SCH_LINE::HitTest( const SHAPE_LINE_CHAIN& aPoly, bool aContained ) const
 {
-    if( m_flags & (STRUCT_DELETED | SKIP_STRUCT ) )
+    if( m_flags & ( STRUCT_DELETED | SKIP_STRUCT ) )
         return false;
 
     if( IsGraphicLine() && hasLineEnding( *this ) )
@@ -999,8 +969,9 @@ bool SCH_LINE::doIsConnected( const VECTOR2I& aPosition ) const
 }
 
 
-void SCH_LINE::Plot( PLOTTER* aPlotter, bool aBackground, const SCH_PLOT_OPTS& aPlotOpts,
-                     int aUnit [[maybe_unused]], int aBodyStyle [[maybe_unused]], const VECTOR2I& aOffset [[maybe_unused]], bool aDimmed [[maybe_unused]] )
+void SCH_LINE::Plot( PLOTTER* aPlotter, bool aBackground, const SCH_PLOT_OPTS& aPlotOpts, int aUnit [[maybe_unused]],
+                     int aBodyStyle [[maybe_unused]], const VECTOR2I& aOffset [[maybe_unused]],
+                     bool aDimmed [[maybe_unused]] )
 {
     if( aBackground )
         return;
@@ -1026,8 +997,8 @@ void SCH_LINE::Plot( PLOTTER* aPlotter, bool aBackground, const SCH_PLOT_OPTS& a
 
     if( IsGraphicLine() )
     {
-        drawLineBody = EDA_SHAPE::ShortenSegmentForEndings( plotStart, plotEnd, GetStartEnding(), GetEndEnding(),
-                                                            penWidth );
+        drawLineBody =
+                EDA_SHAPE::ShortenSegmentForEndings( plotStart, plotEnd, GetStartEnding(), GetEndEnding(), penWidth );
     }
 
     if( drawLineBody )
@@ -1056,12 +1027,9 @@ void SCH_LINE::Plot( PLOTTER* aPlotter, bool aBackground, const SCH_PLOT_OPTS& a
         {
             if( const auto name = GetConnectionName() )
             {
-                properties.emplace_back( wxString::Format( wxT( "!%s = %s" ),
-                                                           _( "Net" ),
-                                                           *name ) );
+                properties.emplace_back( wxString::Format( wxT( "!%s = %s" ), _( "Net" ), *name ) );
 
-                properties.emplace_back( wxString::Format( wxT( "!%s = %s" ),
-                                                           _( "Resolved netclass" ),
+                properties.emplace_back( wxString::Format( wxT( "!%s = %s" ), _( "Resolved netclass" ),
                                                            GetEffectiveNetClass()->GetHumanReadableName() ) );
             }
         }
@@ -1090,9 +1058,9 @@ void SCH_LINE::GetMsgPanelInfo( EDA_DRAW_FRAME* aFrame, std::vector<MSG_PANEL_IT
 
     switch( GetLayer() )
     {
-    case LAYER_WIRE: msg = _( "Wire" );      break;
-    case LAYER_BUS:  msg = _( "Bus" );       break;
-    default:         msg = _( "Graphical" ); break;
+    case LAYER_WIRE: msg = _( "Wire" ); break;
+    case LAYER_BUS: msg = _( "Bus" ); break;
+    default: msg = _( "Graphical" ); break;
     }
 
     aList.emplace_back( _( "Line Type" ), msg );
@@ -1227,10 +1195,10 @@ bool SCH_LINE::ShouldHopOver( const SCH_LINE* aLine ) const
     // Both this and aLine have a slope. Try to find the best candidate
     double slopeMe = ( m_end.y - m_start.y ) / (double) ( m_end.x - m_start.x );
     double slopeCandidate = ( aLine->GetEndPoint().y - aLine->GetStartPoint().y )
-                        / (double) ( aLine->GetEndPoint().x - aLine->GetStartPoint().x );
+                            / (double) ( aLine->GetEndPoint().x - aLine->GetStartPoint().x );
 
-    if( fabs( slopeMe ) == fabs( slopeCandidate ) )     // Can easily happen with 45 deg wires
-        return slopeMe < slopeCandidate;                // signs are certainly different
+    if( fabs( slopeMe ) == fabs( slopeCandidate ) ) // Can easily happen with 45 deg wires
+        return slopeMe < slopeCandidate;            // signs are certainly different
 
     return fabs( slopeMe ) < fabs( slopeCandidate ); // The shallower line should hop
 }
@@ -1242,18 +1210,18 @@ std::vector<VECTOR3I> SCH_LINE::BuildWireWithHopShape( const SCH_SCREEN* aScreen
     // for segments: start point and end point have the Z coord = 0
     // for arcs: start point middle point and end point have the Z coord = 1
 
-    std::vector<VECTOR3I> wire_shape;       // List of coordinates:
-                                            // 2 points for a segment, 3 points for an arc
+    std::vector<VECTOR3I> wire_shape; // List of coordinates:
+                                      // 2 points for a segment, 3 points for an arc
 
     if( !IsWire() && !IsBus() )
     {
-        wire_shape.emplace_back( GetStartPoint().x,GetStartPoint().y, 0 );
+        wire_shape.emplace_back( GetStartPoint().x, GetStartPoint().y, 0 );
         wire_shape.emplace_back( GetEndPoint().x, GetEndPoint().y, 0 );
         return wire_shape;
     }
 
-    std::vector<SCH_LINE*> existingWires;   // wires to test (candidates)
-    std::vector<VECTOR2I> intersections;
+    std::vector<SCH_LINE*> existingWires; // wires to test (candidates)
+    std::vector<VECTOR2I>  intersections;
 
     for( SCH_ITEM* item : aScreen->Items().Overlapping( SCH_LINE_T, GetBoundingBox() ) )
     {
@@ -1300,11 +1268,10 @@ std::vector<VECTOR3I> SCH_LINE::BuildWireWithHopShape( const SCH_SCREEN* aScreen
     }
     else
     {
-        auto getDistance =
-                []( const VECTOR2I& a, const VECTOR2I& b ) -> double
-                {
-                    return std::sqrt( std::pow( a.x - b.x, 2 ) + std::pow( a.y - b.y, 2 ) );
-                };
+        auto getDistance = []( const VECTOR2I& a, const VECTOR2I& b ) -> double
+        {
+            return std::sqrt( std::pow( a.x - b.x, 2 ) + std::pow( a.y - b.y, 2 ) );
+        };
 
         std::sort( intersections.begin(), intersections.end(),
                    [&]( const VECTOR2I& a, const VECTOR2I& b )
@@ -1318,8 +1285,7 @@ std::vector<VECTOR3I> SCH_LINE::BuildWireWithHopShape( const SCH_SCREEN* aScreen
         for( const VECTOR2I& hopMid : intersections )
         {
             // Calculate the angle of the line from start point to end point in radians
-            double lineAngle = std::atan2( GetEndPoint().y - GetStartPoint().y,
-                                           GetEndPoint().x - GetStartPoint().x );
+            double lineAngle = std::atan2( GetEndPoint().y - GetStartPoint().y, GetEndPoint().x - GetStartPoint().x );
 
             // Normalize to [0, pi) so the arc side doesn't depend
             // on which endpoint is start vs end
@@ -1349,7 +1315,7 @@ std::vector<VECTOR3I> SCH_LINE::BuildWireWithHopShape( const SCH_SCREEN* aScreen
         }
 
         // Draw the final line from the current start point to the end point of the original line
-        wire_shape.emplace_back( currentStart. x,currentStart.y, 0 );
+        wire_shape.emplace_back( currentStart.x, currentStart.y, 0 );
         wire_shape.emplace_back( GetEndPoint().x, GetEndPoint().y, 0 );
     }
 
@@ -1376,112 +1342,111 @@ static struct SCH_LINE_DESC
 
         if( lineStyleEnum.Choices().GetCount() == 0 )
         {
-            lineStyleEnum.Map( LINE_STYLE::SOLID,      _HKI( "Solid" ) )
-                         .Map( LINE_STYLE::DASH,       _HKI( "Dashed" ) )
-                         .Map( LINE_STYLE::DOT,        _HKI( "Dotted" ) )
-                         .Map( LINE_STYLE::DASHDOT,    _HKI( "Dash-Dot" ) )
-                         .Map( LINE_STYLE::DASHDOTDOT, _HKI( "Dash-Dot-Dot" ) );
+            lineStyleEnum.Map( LINE_STYLE::SOLID, _HKI( "Solid" ) )
+                    .Map( LINE_STYLE::DASH, _HKI( "Dashed" ) )
+                    .Map( LINE_STYLE::DOT, _HKI( "Dotted" ) )
+                    .Map( LINE_STYLE::DASHDOT, _HKI( "Dash-Dot" ) )
+                    .Map( LINE_STYLE::DASHDOTDOT, _HKI( "Dash-Dot-Dot" ) );
         }
 
         ENUM_MAP<WIRE_STYLE>& wireLineStyleEnum = ENUM_MAP<WIRE_STYLE>::Instance();
 
         if( wireLineStyleEnum.Choices().GetCount() == 0 )
         {
-            wireLineStyleEnum.Map( WIRE_STYLE::DEFAULT,    _HKI( "Default" ) )
-                             .Map( WIRE_STYLE::SOLID,      _HKI( "Solid" ) )
-                             .Map( WIRE_STYLE::DASH,       _HKI( "Dashed" ) )
-                             .Map( WIRE_STYLE::DOT,        _HKI( "Dotted" ) )
-                             .Map( WIRE_STYLE::DASHDOT,    _HKI( "Dash-Dot" ) )
-                             .Map( WIRE_STYLE::DASHDOTDOT, _HKI( "Dash-Dot-Dot" ) );
+            wireLineStyleEnum.Map( WIRE_STYLE::DEFAULT, _HKI( "Default" ) )
+                    .Map( WIRE_STYLE::SOLID, _HKI( "Solid" ) )
+                    .Map( WIRE_STYLE::DASH, _HKI( "Dashed" ) )
+                    .Map( WIRE_STYLE::DOT, _HKI( "Dotted" ) )
+                    .Map( WIRE_STYLE::DASHDOT, _HKI( "Dash-Dot" ) )
+                    .Map( WIRE_STYLE::DASHDOTDOT, _HKI( "Dash-Dot-Dot" ) );
         }
 
         PROPERTY_MANAGER& propMgr = PROPERTY_MANAGER::Instance();
         REGISTER_TYPE( SCH_LINE );
         propMgr.InheritsAfter( TYPE_HASH( SCH_LINE ), TYPE_HASH( SCH_ITEM ) );
 
-        auto isGraphicLine =
-                []( INSPECTABLE* aItem ) -> bool
-                {
-                    if( SCH_LINE* line = dynamic_cast<SCH_LINE*>( aItem ) )
-                        return line->IsGraphicLine();
+        auto isGraphicLine = []( INSPECTABLE* aItem ) -> bool
+        {
+            if( SCH_LINE* line = dynamic_cast<SCH_LINE*>( aItem ) )
+                return line->IsGraphicLine();
 
-                    return false;
-                };
+            return false;
+        };
 
-        auto isWireOrBus =
-                []( INSPECTABLE* aItem ) -> bool
-                {
-                    if( SCH_LINE* line = dynamic_cast<SCH_LINE*>( aItem ) )
-                        return line->IsWire() || line->IsBus();
+        auto isWireOrBus = []( INSPECTABLE* aItem ) -> bool
+        {
+            if( SCH_LINE* line = dynamic_cast<SCH_LINE*>( aItem ) )
+                return line->IsWire() || line->IsBus();
 
-                    return false;
-                };
+            return false;
+        };
 
-        propMgr.AddProperty( new PROPERTY<SCH_LINE, int>( _HKI( "Start X" ),
-                    &SCH_LINE::SetStartX, &SCH_LINE::GetStartX, PROPERTY_DISPLAY::PT_COORD,
-                    ORIGIN_TRANSFORMS::ABS_X_COORD ) );
+        propMgr.AddProperty( new PROPERTY<SCH_LINE, int>( _HKI( "Start X" ), &SCH_LINE::SetStartX, &SCH_LINE::GetStartX,
+                                                          PROPERTY_DISPLAY::PT_COORD,
+                                                          ORIGIN_TRANSFORMS::ABS_X_COORD ) );
 
-        propMgr.AddProperty( new PROPERTY<SCH_LINE, int>( _HKI( "Start Y" ),
-                    &SCH_LINE::SetStartY, &SCH_LINE::GetStartY, PROPERTY_DISPLAY::PT_COORD,
-                    ORIGIN_TRANSFORMS::ABS_Y_COORD ) );
+        propMgr.AddProperty( new PROPERTY<SCH_LINE, int>( _HKI( "Start Y" ), &SCH_LINE::SetStartY, &SCH_LINE::GetStartY,
+                                                          PROPERTY_DISPLAY::PT_COORD,
+                                                          ORIGIN_TRANSFORMS::ABS_Y_COORD ) );
 
-        propMgr.AddProperty( new PROPERTY<SCH_LINE, int>( _HKI( "End X" ),
-                    &SCH_LINE::SetEndX, &SCH_LINE::GetEndX, PROPERTY_DISPLAY::PT_COORD,
-                    ORIGIN_TRANSFORMS::ABS_X_COORD ) );
+        propMgr.AddProperty( new PROPERTY<SCH_LINE, int>( _HKI( "End X" ), &SCH_LINE::SetEndX, &SCH_LINE::GetEndX,
+                                                          PROPERTY_DISPLAY::PT_COORD,
+                                                          ORIGIN_TRANSFORMS::ABS_X_COORD ) );
 
-        propMgr.AddProperty( new PROPERTY<SCH_LINE, int>( _HKI( "End Y" ),
-                    &SCH_LINE::SetEndY, &SCH_LINE::GetEndY, PROPERTY_DISPLAY::PT_COORD,
-                    ORIGIN_TRANSFORMS::ABS_Y_COORD ) );
+        propMgr.AddProperty( new PROPERTY<SCH_LINE, int>( _HKI( "End Y" ), &SCH_LINE::SetEndY, &SCH_LINE::GetEndY,
+                                                          PROPERTY_DISPLAY::PT_COORD,
+                                                          ORIGIN_TRANSFORMS::ABS_Y_COORD ) );
 
-        propMgr.AddProperty( new PROPERTY<SCH_LINE, double>( _HKI( "Length" ),
-                    &SCH_LINE::SetLength, &SCH_LINE::GetLength, PROPERTY_DISPLAY::PT_SIZE ) );
+        propMgr.AddProperty( new PROPERTY<SCH_LINE, double>( _HKI( "Length" ), &SCH_LINE::SetLength,
+                                                             &SCH_LINE::GetLength, PROPERTY_DISPLAY::PT_SIZE ) );
 
-        propMgr.AddProperty( new PROPERTY_ENUM<SCH_LINE, LINE_STYLE>( _HKI( "Line Style" ),
-                    &SCH_LINE::SetLineStyle, &SCH_LINE::GetLineStyle ) )
+        propMgr.AddProperty( new PROPERTY_ENUM<SCH_LINE, LINE_STYLE>( _HKI( "Line Style" ), &SCH_LINE::SetLineStyle,
+                                                                      &SCH_LINE::GetLineStyle ) )
                 .SetAvailableFunc( isGraphicLine );
 
-        propMgr.AddProperty( new PROPERTY_ENUM<SCH_LINE, WIRE_STYLE>( _HKI( "Wire Style" ),
-                    &SCH_LINE::SetWireStyle, &SCH_LINE::GetWireStyle ) )
+        propMgr.AddProperty( new PROPERTY_ENUM<SCH_LINE, WIRE_STYLE>( _HKI( "Wire Style" ), &SCH_LINE::SetWireStyle,
+                                                                      &SCH_LINE::GetWireStyle ) )
                 .SetAvailableFunc( isWireOrBus );
 
-        propMgr.AddProperty( new PROPERTY<SCH_LINE, int>( _HKI( "Line Width" ),
-                    &SCH_LINE::SetLineWidth, &SCH_LINE::GetLineWidth, PROPERTY_DISPLAY::PT_SIZE ) );
+        propMgr.AddProperty( new PROPERTY<SCH_LINE, int>( _HKI( "Line Width" ), &SCH_LINE::SetLineWidth,
+                                                          &SCH_LINE::GetLineWidth, PROPERTY_DISPLAY::PT_SIZE ) );
 
-        propMgr.AddProperty( new PROPERTY<SCH_LINE, COLOR4D>( _HKI( "Color" ),
-                    &SCH_LINE::SetLineColor, &SCH_LINE::GetLineColor ) );
+        propMgr.AddProperty(
+                new PROPERTY<SCH_LINE, COLOR4D>( _HKI( "Color" ), &SCH_LINE::SetLineColor, &SCH_LINE::GetLineColor ) );
 
         propMgr.AddProperty( new PROPERTY_ENUM<SCH_LINE, LINE_ENDING_STYLE>( _HKI( "Start Shape" ),
-                     &SCH_LINE::SetStartEndingStyle, &SCH_LINE::GetStartEndingStyle ) )
+                                                                             &SCH_LINE::SetStartEndingStyle,
+                                                                             &SCH_LINE::GetStartEndingStyle ) )
                 .SetAvailableFunc( isGraphicLine );
 
-        propMgr.AddProperty( new PROPERTY<SCH_LINE, int>( _HKI( "Start Length" ),
-                    &SCH_LINE::SetStartEndingLength, &SCH_LINE::GetStartEndingLength, PROPERTY_DISPLAY::PT_SIZE ) )
+        propMgr.AddProperty( new PROPERTY<SCH_LINE, int>( _HKI( "Start Length" ), &SCH_LINE::SetStartEndingLength,
+                                                          &SCH_LINE::GetStartEndingLength, PROPERTY_DISPLAY::PT_SIZE ) )
                 .SetAvailableFunc( isGraphicLine );
 
-        propMgr.AddProperty( new PROPERTY<SCH_LINE, int>( _HKI( "Start Width" ),
-                    &SCH_LINE::SetStartEndingWidth,  &SCH_LINE::GetStartEndingWidth, PROPERTY_DISPLAY::PT_SIZE ) )
+        propMgr.AddProperty( new PROPERTY<SCH_LINE, int>( _HKI( "Start Width" ), &SCH_LINE::SetStartEndingWidth,
+                                                          &SCH_LINE::GetStartEndingWidth, PROPERTY_DISPLAY::PT_SIZE ) )
                 .SetAvailableFunc( isGraphicLine );
 
-        propMgr.AddProperty( new PROPERTY<SCH_LINE, int>( _HKI( "Start Stroke Width" ),
-                    &SCH_LINE::SetStartEndingStrokeWidth, &SCH_LINE::GetStartEndingStrokeWidth,
-                    PROPERTY_DISPLAY::PT_SIZE ) )
+        propMgr.AddProperty(
+                       new PROPERTY<SCH_LINE, int>( _HKI( "Start Stroke Width" ), &SCH_LINE::SetStartEndingStrokeWidth,
+                                                    &SCH_LINE::GetStartEndingStrokeWidth, PROPERTY_DISPLAY::PT_SIZE ) )
                 .SetAvailableFunc( isGraphicLine );
 
-        propMgr.AddProperty( new PROPERTY_ENUM<SCH_LINE, LINE_ENDING_STYLE>( _HKI( "End Shape" ),
-                    &SCH_LINE::SetEndEndingStyle, &SCH_LINE::GetEndEndingStyle ) )
+        propMgr.AddProperty( new PROPERTY_ENUM<SCH_LINE, LINE_ENDING_STYLE>(
+                                     _HKI( "End Shape" ), &SCH_LINE::SetEndEndingStyle, &SCH_LINE::GetEndEndingStyle ) )
                 .SetAvailableFunc( isGraphicLine );
 
-        propMgr.AddProperty( new PROPERTY<SCH_LINE, int>( _HKI( "End Length" ),
-                    &SCH_LINE::SetEndEndingLength, &SCH_LINE::GetEndEndingLength, PROPERTY_DISPLAY::PT_SIZE ) )
+        propMgr.AddProperty( new PROPERTY<SCH_LINE, int>( _HKI( "End Length" ), &SCH_LINE::SetEndEndingLength,
+                                                          &SCH_LINE::GetEndEndingLength, PROPERTY_DISPLAY::PT_SIZE ) )
                 .SetAvailableFunc( isGraphicLine );
 
-        propMgr.AddProperty( new PROPERTY<SCH_LINE, int>( _HKI( "End Width" ),
-                    &SCH_LINE::SetEndEndingWidth, &SCH_LINE::GetEndEndingWidth, PROPERTY_DISPLAY::PT_SIZE ) )
+        propMgr.AddProperty( new PROPERTY<SCH_LINE, int>( _HKI( "End Width" ), &SCH_LINE::SetEndEndingWidth,
+                                                          &SCH_LINE::GetEndEndingWidth, PROPERTY_DISPLAY::PT_SIZE ) )
                 .SetAvailableFunc( isGraphicLine );
 
-        propMgr.AddProperty( new PROPERTY<SCH_LINE, int>( _HKI( "End Stroke Width" ),
-                    &SCH_LINE::SetEndEndingStrokeWidth, &SCH_LINE::GetEndEndingStrokeWidth,
-                    PROPERTY_DISPLAY::PT_SIZE ) )
+        propMgr.AddProperty(
+                       new PROPERTY<SCH_LINE, int>( _HKI( "End Stroke Width" ), &SCH_LINE::SetEndEndingStrokeWidth,
+                                                    &SCH_LINE::GetEndEndingStrokeWidth, PROPERTY_DISPLAY::PT_SIZE ) )
                 .SetAvailableFunc( isGraphicLine );
     }
 } _SCH_LINE_DESC;

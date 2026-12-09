@@ -33,8 +33,8 @@ CVPCB_SETTINGS::CVPCB_SETTINGS() :
         m_FootprintsWidth( 0 )
 {
     // We always snap and don't let the user configure it
-    m_FootprintViewerMagneticSettings.pads     = MAGNETIC_OPTIONS::CAPTURE_ALWAYS;
-    m_FootprintViewerMagneticSettings.tracks   = MAGNETIC_OPTIONS::CAPTURE_ALWAYS;
+    m_FootprintViewerMagneticSettings.pads = MAGNETIC_OPTIONS::CAPTURE_ALWAYS;
+    m_FootprintViewerMagneticSettings.tracks = MAGNETIC_OPTIONS::CAPTURE_ALWAYS;
     m_FootprintViewerMagneticSettings.graphics = true;
 
     // Init settings:
@@ -46,26 +46,24 @@ CVPCB_SETTINGS::CVPCB_SETTINGS() :
 
     addParamsForWindow( &m_FootprintViewer, "footprint_viewer" );
 
-    m_params.emplace_back( new PARAM<double>( "footprint_viewer.zoom",
-            &m_FootprintViewerZoom, 1.0 ) );
-    m_params.emplace_back( new PARAM<bool>( "footprint_viewer.autozoom",
-            &m_FootprintViewerAutoZoomOnSelect, true ) );
+    m_params.emplace_back( new PARAM<double>( "footprint_viewer.zoom", &m_FootprintViewerZoom, 1.0 ) );
+    m_params.emplace_back( new PARAM<bool>( "footprint_viewer.autozoom", &m_FootprintViewerAutoZoomOnSelect, true ) );
 
     m_params.emplace_back( new PARAM<int>( "footprint_viewer.angle_snap_mode",
-            reinterpret_cast<int*>( &m_ViewersDisplay.m_AngleSnapMode ),
-            static_cast<int>( LEADER_MODE::DEG45 ) ) );
+                                           reinterpret_cast<int*>( &m_ViewersDisplay.m_AngleSnapMode ),
+                                           static_cast<int>( LEADER_MODE::DEG45 ) ) );
 
-    m_params.emplace_back( new PARAM<bool>( "footprint_viewer.show_pad_fill",
-            &m_ViewersDisplay.m_DisplayPadFill, true ) );
+    m_params.emplace_back(
+            new PARAM<bool>( "footprint_viewer.show_pad_fill", &m_ViewersDisplay.m_DisplayPadFill, true ) );
 
-    m_params.emplace_back( new PARAM<bool>( "footprint_viewer.show_pad_number",
-            &m_ViewersDisplay.m_DisplayPadNumbers, true ) );
+    m_params.emplace_back(
+            new PARAM<bool>( "footprint_viewer.show_pad_number", &m_ViewersDisplay.m_DisplayPadNumbers, true ) );
 
-    m_params.emplace_back( new PARAM<bool>( "footprint_viewer.show_text_fill",
-            &m_ViewersDisplay.m_DisplayTextFill, true ) );
+    m_params.emplace_back(
+            new PARAM<bool>( "footprint_viewer.show_text_fill", &m_ViewersDisplay.m_DisplayTextFill, true ) );
 
-    m_params.emplace_back( new PARAM<bool>( "footprint_viewer.show_graphic_fill",
-            &m_ViewersDisplay.m_DisplayGraphicsFill, true ) );
+    m_params.emplace_back(
+            new PARAM<bool>( "footprint_viewer.show_graphic_fill", &m_ViewersDisplay.m_DisplayGraphicsFill, true ) );
 }
 
 

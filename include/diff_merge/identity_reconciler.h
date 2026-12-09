@@ -50,10 +50,10 @@ namespace KICAD_DIFF
  */
 struct KICOMMON_API ITEM_DESCRIPTOR
 {
-    KIID_PATH id;
-    wxString  type;
-    VECTOR2I  position{ 0, 0 };
-    BOX2I     bbox;
+    KIID_PATH                                     id;
+    wxString                                      type;
+    VECTOR2I                                      position{ 0, 0 };
+    BOX2I                                         bbox;
     std::vector<std::pair<wxString, std::string>> keyProps;
 };
 
@@ -73,7 +73,7 @@ struct KICOMMON_API RECONCILIATION
     std::set<KIID_PATH>            bOnly;       // items in B with no A match
     std::vector<KIID_PATH>         duplicatesA; // KIID_PATH appearing 2+ times in A
     std::vector<KIID_PATH>         duplicatesB;
-    std::size_t                    similarityMatches = 0;  // count of matches made via fallback
+    std::size_t                    similarityMatches = 0; // count of matches made via fallback
 };
 
 
@@ -99,19 +99,21 @@ public:
     struct CONFIG
     {
         double       similarityThreshold = 0.85;
-        bool         enableSimilarity    = true;
-        bool         detectDuplicates    = true;
-        unsigned int positionTolerance   = 0;   // nm; 0 = strict equality
+        bool         enableSimilarity = true;
+        bool         detectDuplicates = true;
+        unsigned int positionTolerance = 0; // nm; 0 = strict equality
     };
 
     IDENTITY_RECONCILER() = default;
-    explicit IDENTITY_RECONCILER( const CONFIG& aConfig ) : m_config( aConfig ) {}
+    explicit IDENTITY_RECONCILER( const CONFIG& aConfig ) :
+            m_config( aConfig )
+    {
+    }
 
     const CONFIG& GetConfig() const { return m_config; }
     void          SetConfig( const CONFIG& aConfig ) { m_config = aConfig; }
 
-    RECONCILIATION Reconcile( const std::vector<ITEM_DESCRIPTOR>& aA,
-                              const std::vector<ITEM_DESCRIPTOR>& aB ) const;
+    RECONCILIATION Reconcile( const std::vector<ITEM_DESCRIPTOR>& aA, const std::vector<ITEM_DESCRIPTOR>& aB ) const;
 
     /**
      * Compute the similarity score between two items of the same type.

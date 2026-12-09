@@ -30,13 +30,11 @@ wxString GRID::MessageText( EDA_IU_SCALE aScale, EDA_UNITS aUnits, bool aDisplay
     EDA_DATA_TYPE type = EDA_DATA_TYPE::DISTANCE;
 
     wxString xStr = EDA_UNIT_UTILS::UI::MessageTextFromValue(
-                        aScale, aUnits,
-                        EDA_UNIT_UTILS::UI::DoubleValueFromString( aScale, EDA_UNITS::MM, x, type ),
-                        aDisplayUnits );
+            aScale, aUnits, EDA_UNIT_UTILS::UI::DoubleValueFromString( aScale, EDA_UNITS::MM, x, type ),
+            aDisplayUnits );
     wxString yStr = EDA_UNIT_UTILS::UI::MessageTextFromValue(
-                        aScale, aUnits,
-                        EDA_UNIT_UTILS::UI::DoubleValueFromString( aScale, EDA_UNITS::MM, y, type ),
-                        aDisplayUnits );
+            aScale, aUnits, EDA_UNIT_UTILS::UI::DoubleValueFromString( aScale, EDA_UNITS::MM, y, type ),
+            aDisplayUnits );
 
     if( xStr == yStr )
         return xStr;

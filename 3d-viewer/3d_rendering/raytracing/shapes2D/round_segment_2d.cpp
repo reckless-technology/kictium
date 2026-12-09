@@ -33,27 +33,26 @@ ROUND_SEGMENT_2D::ROUND_SEGMENT_2D( const SFVEC2F& aStart, const SFVEC2F& aEnd, 
 {
     wxASSERT( aStart != aEnd );
 
-    m_radius = (aWidth / 2.0f);
+    m_radius = ( aWidth / 2.0f );
     m_radius_squared = m_radius * m_radius;
     m_width = aWidth;
 
     SFVEC2F leftRadiusOffset( -m_segment.m_Dir.y * m_radius, m_segment.m_Dir.x * m_radius );
 
     m_leftStart = aStart + leftRadiusOffset;
-    m_leftEnd   = aEnd   + leftRadiusOffset;
+    m_leftEnd = aEnd + leftRadiusOffset;
     m_leftEndMinusStart = m_leftEnd - m_leftStart;
-    m_leftDir   = glm::normalize( m_leftEndMinusStart );
+    m_leftDir = glm::normalize( m_leftEndMinusStart );
 
     SFVEC2F rightRadiusOffset( -leftRadiusOffset.x, -leftRadiusOffset.y );
-    m_rightStart = aEnd   + rightRadiusOffset;
-    m_rightEnd   = aStart + rightRadiusOffset;
+    m_rightStart = aEnd + rightRadiusOffset;
+    m_rightEnd = aStart + rightRadiusOffset;
     m_rightEndMinusStart = m_rightEnd - m_rightStart;
-    m_rightDir   = glm::normalize( m_rightEndMinusStart );
+    m_rightDir = glm::normalize( m_rightEndMinusStart );
 
     m_bbox.Reset();
     m_bbox.Set( aStart, aEnd );
-    m_bbox.Set( m_bbox.Min() - SFVEC2F( m_radius, m_radius ),
-                m_bbox.Max() + SFVEC2F( m_radius, m_radius ) );
+    m_bbox.Set( m_bbox.Min() - SFVEC2F( m_radius, m_radius ), m_bbox.Max() + SFVEC2F( m_radius, m_radius ) );
     m_bbox.ScaleNextUp();
     m_centroid = m_bbox.GetCenter();
 
@@ -66,8 +65,8 @@ bool ROUND_SEGMENT_2D::Intersects( const BBOX_2D& aBBox ) const
     if( !m_bbox.Intersects( aBBox ) )
         return false;
 
-    if( ( aBBox.Max().x > m_bbox.Max().x ) && ( aBBox.Max().y > m_bbox.Max().y )
-      && ( aBBox.Min().x < m_bbox.Min().x ) && ( aBBox.Min().y < m_bbox.Min().y ) )
+    if( ( aBBox.Max().x > m_bbox.Max().x ) && ( aBBox.Max().y > m_bbox.Max().y ) && ( aBBox.Min().x < m_bbox.Min().x )
+        && ( aBBox.Min().y < m_bbox.Min().y ) )
         return true;
 
     SFVEC2F v[4];
@@ -106,7 +105,7 @@ bool ROUND_SEGMENT_2D::Intersects( const BBOX_2D& aBBox ) const
     if( aBBox.Intersects( m_segment.m_Start, m_radius_squared ) )
         return true;
 
-    if( aBBox.Intersects( m_segment.m_End,   m_radius_squared ) )
+    if( aBBox.Intersects( m_segment.m_End, m_radius_squared ) )
         return true;
 
     return false;
@@ -137,23 +136,21 @@ bool ROUND_SEGMENT_2D::Intersect( const RAYSEG2D& aSegRay, float* aOutT, SFVEC2F
     SFVEC2F closerHitNormal;
     SFVEC2F farHitNormal;
 
-    float leftSegT;
-    const bool leftSegmentHit =
-            aSegRay.IntersectSegment( m_leftStart, m_leftEndMinusStart, &leftSegT );
+    float      leftSegT;
+    const bool leftSegmentHit = aSegRay.IntersectSegment( m_leftStart, m_leftEndMinusStart, &leftSegT );
 
     if( leftSegmentHit )
     {
         hitted = true;
         closerHitT = leftSegT;
-        farHitT    = leftSegT;
+        farHitT = leftSegT;
 
-        closerHitNormal = SFVEC2F( -m_leftDir.y,  m_leftDir.x );
-        farHitNormal    = SFVEC2F( -m_leftDir.y,  m_leftDir.x );
+        closerHitNormal = SFVEC2F( -m_leftDir.y, m_leftDir.x );
+        farHitNormal = SFVEC2F( -m_leftDir.y, m_leftDir.x );
     }
 
-    float rightSegT;
-    const bool rightSegmentHit =
-            aSegRay.IntersectSegment( m_rightStart, m_rightEndMinusStart, &rightSegT );
+    float      rightSegT;
+    const bool rightSegmentHit = aSegRay.IntersectSegment( m_rightStart, m_rightEndMinusStart, &rightSegT );
 
     if( rightSegmentHit )
     {
@@ -162,7 +159,7 @@ bool ROUND_SEGMENT_2D::Intersect( const RAYSEG2D& aSegRay, float* aOutT, SFVEC2F
             if( ( hitted == false ) || ( rightSegT < closerHitT ) )
             {
                 closerHitT = rightSegT;
-                closerHitNormal = SFVEC2F( -m_rightDir.y,  m_rightDir.x );
+                closerHitNormal = SFVEC2F( -m_rightDir.y, m_rightDir.x );
             }
         }
         else
@@ -170,7 +167,7 @@ bool ROUND_SEGMENT_2D::Intersect( const RAYSEG2D& aSegRay, float* aOutT, SFVEC2F
             if( ( hitted == false ) || ( rightSegT > farHitT ) )
             {
                 farHitT = rightSegT;
-                farHitNormal = SFVEC2F( -m_rightDir.y,  m_rightDir.x );
+                farHitNormal = SFVEC2F( -m_rightDir.y, m_rightDir.x );
             }
         }
 
@@ -182,8 +179,7 @@ bool ROUND_SEGMENT_2D::Intersect( const RAYSEG2D& aSegRay, float* aOutT, SFVEC2F
     SFVEC2F circleStart_N0;
     SFVEC2F circleStart_N1;
 
-    const bool startCircleHit = aSegRay.IntersectCircle( m_segment.m_Start, m_radius,
-                                                         &circleStart_T0, &circleStart_T1,
+    const bool startCircleHit = aSegRay.IntersectCircle( m_segment.m_Start, m_radius, &circleStart_T0, &circleStart_T1,
                                                          &circleStart_N0, &circleStart_N1 );
 
     if( startCircleHit )
@@ -225,8 +221,7 @@ bool ROUND_SEGMENT_2D::Intersect( const RAYSEG2D& aSegRay, float* aOutT, SFVEC2F
     SFVEC2F circleEnd_N0;
     SFVEC2F circleEnd_N1;
 
-    const bool rightCircleHit = aSegRay.IntersectCircle( m_segment.m_End, m_radius,
-                                                         &circleEnd_T0, &circleEnd_T1,
+    const bool rightCircleHit = aSegRay.IntersectCircle( m_segment.m_End, m_radius, &circleEnd_T0, &circleEnd_T1,
                                                          &circleEnd_N0, &circleEnd_N1 );
     if( rightCircleHit )
     {
@@ -275,7 +270,7 @@ bool ROUND_SEGMENT_2D::Intersect( const RAYSEG2D& aSegRay, float* aOutT, SFVEC2F
         }
         else
         {
-            wxASSERT( (farHitT >= 0.0f) && (farHitT <= 1.0f) );
+            wxASSERT( ( farHitT >= 0.0f ) && ( farHitT <= 1.0f ) );
 
             if( aOutT )
                 *aOutT = farHitT;
@@ -289,7 +284,7 @@ bool ROUND_SEGMENT_2D::Intersect( const RAYSEG2D& aSegRay, float* aOutT, SFVEC2F
 }
 
 
-INTERSECTION_RESULT ROUND_SEGMENT_2D::IsBBoxInside( const BBOX_2D &aBBox ) const
+INTERSECTION_RESULT ROUND_SEGMENT_2D::IsBBoxInside( const BBOX_2D& aBBox ) const
 {
     if( !m_bbox.Intersects( aBBox ) )
         return INTERSECTION_RESULT::MISSES;

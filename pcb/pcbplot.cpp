@@ -51,25 +51,25 @@ const wxString GetGerberProtelExtension( int aLayer )
     {
         switch( aLayer )
         {
-        case B_Adhes:       return wxT( "gba" );
-        case F_Adhes:       return wxT( "gta" );
+        case B_Adhes: return wxT( "gba" );
+        case F_Adhes: return wxT( "gta" );
 
-        case B_Paste:       return wxT( "gbp" );
-        case F_Paste:       return wxT( "gtp" );
+        case B_Paste: return wxT( "gbp" );
+        case F_Paste: return wxT( "gtp" );
 
-        case B_SilkS:       return wxT( "gbo" );
-        case F_SilkS:       return wxT( "gto" );
+        case B_SilkS: return wxT( "gbo" );
+        case F_SilkS: return wxT( "gto" );
 
-        case B_Mask:        return wxT( "gbs" );
-        case F_Mask:        return wxT( "gts" );
+        case B_Mask: return wxT( "gbs" );
+        case F_Mask: return wxT( "gts" );
 
-        case Edge_Cuts:     return wxT( "gm1" );
+        case Edge_Cuts: return wxT( "gm1" );
 
         case Dwgs_User:
         case Cmts_User:
         case Eco1_User:
         case Eco2_User:
-        default:            return wxT( "gbr" );
+        default: return wxT( "gbr" );
         }
     }
 }
@@ -82,37 +82,21 @@ const wxString GetGerberFileFunctionAttribute( const BOARD* aBoard, int aLayer )
 
     switch( aLayer )
     {
-    case F_Adhes:
-        attrib = wxT( "Glue,Top" );
-        break;
+    case F_Adhes: attrib = wxT( "Glue,Top" ); break;
 
-    case B_Adhes:
-        attrib = wxT( "Glue,Bot" );
-        break;
+    case B_Adhes: attrib = wxT( "Glue,Bot" ); break;
 
-    case F_SilkS:
-        attrib = wxT( "Legend,Top" );
-        break;
+    case F_SilkS: attrib = wxT( "Legend,Top" ); break;
 
-    case B_SilkS:
-        attrib = wxT( "Legend,Bot" );
-        break;
+    case B_SilkS: attrib = wxT( "Legend,Bot" ); break;
 
-    case F_Mask:
-        attrib = wxT( "Soldermask,Top" );
-        break;
+    case F_Mask: attrib = wxT( "Soldermask,Top" ); break;
 
-    case B_Mask:
-        attrib = wxT( "Soldermask,Bot" );
-        break;
+    case B_Mask: attrib = wxT( "Soldermask,Bot" ); break;
 
-    case F_Paste:
-        attrib = wxT( "Paste,Top" );
-        break;
+    case F_Paste: attrib = wxT( "Paste,Top" ); break;
 
-    case B_Paste:
-        attrib = wxT( "Paste,Bot" );
-        break;
+    case B_Paste: attrib = wxT( "Paste,Bot" ); break;
 
     case Edge_Cuts:
         // Board outline.
@@ -121,21 +105,13 @@ const wxString GetGerberFileFunctionAttribute( const BOARD* aBoard, int aLayer )
         attrib = wxT( "Profile,NP" );
         break;
 
-    case Dwgs_User:
-        attrib = wxT( "OtherDrawing,Comment" );
-        break;
+    case Dwgs_User: attrib = wxT( "OtherDrawing,Comment" ); break;
 
-    case Cmts_User:
-        attrib = wxT( "Other,Comment" );
-        break;
+    case Cmts_User: attrib = wxT( "Other,Comment" ); break;
 
-    case Eco1_User:
-        attrib = wxT( "Other,ECO1" );
-        break;
+    case Eco1_User: attrib = wxT( "Other,ECO1" ); break;
 
-    case Eco2_User:
-        attrib = wxT( "Other,ECO2" );
-        break;
+    case Eco2_User: attrib = wxT( "Other,ECO2" ); break;
 
     case B_Fab:
         // This is actually a assembly layer
@@ -147,13 +123,9 @@ const wxString GetGerberFileFunctionAttribute( const BOARD* aBoard, int aLayer )
         attrib = wxT( "AssemblyDrawing,Top" );
         break;
 
-    case B_Cu:
-        attrib.Printf( wxT( "Copper,L%d,Bot" ), aBoard->GetCopperLayerCount() );
-        break;
+    case B_Cu: attrib.Printf( wxT( "Copper,L%d,Bot" ), aBoard->GetCopperLayerCount() ); break;
 
-    case F_Cu:
-        attrib = wxT( "Copper,L1,Top" );
-        break;
+    case F_Cu: attrib = wxT( "Copper,L1,Top" ); break;
 
     default:
         if( IsCopperLayer( aLayer ) )
@@ -164,7 +136,7 @@ const wxString GetGerberFileFunctionAttribute( const BOARD* aBoard, int aLayer )
             attrib.Printf( wxT( "Copper,L%d,Inr" ), ly_id );
         }
         else
-            attrib.Printf( wxT( "Other,User" ), aLayer+1 );
+            attrib.Printf( wxT( "Other,User" ), aLayer + 1 );
         break;
     }
 
@@ -232,14 +204,10 @@ static const wxString GetGerberFilePolarityAttribute( int aLayer )
     case F_SilkS:
     case B_SilkS:
     case F_Paste:
-    case B_Paste:
-        polarity = 1;
-        break;
+    case B_Paste: polarity = 1; break;
 
     case F_Mask:
-    case B_Mask:
-        polarity = -1;
-        break;
+    case B_Mask: polarity = -1; break;
 
     default:
         if( IsCopperLayer( aLayer ) )
@@ -281,7 +249,7 @@ static wxString& makeStringCompatX1( wxString& aText, bool aUseX1CompatibilityMo
 // reserved chars are replaced by _ (for ,) or an escaped sequence (for * and %)
 static void replaceReservedCharsField( wxString& aMsg )
 {
-    aMsg.Replace( wxT( "," ), wxT( "_" ) );         // can be replaced by \\u002C
+    aMsg.Replace( wxT( "," ), wxT( "_" ) ); // can be replaced by \\u002C
     aMsg.Replace( wxT( "*" ), wxT( "\\u002A" ) );
     aMsg.Replace( wxT( "%" ), wxT( "\\u0025" ) );
 }
@@ -311,7 +279,7 @@ void AddGerberX2Header( PLOTTER* aPlotter, const BOARD* aBoard, bool aUseX1Compa
     // <project GUID> is a string which is an unique id of a project.
     // However Kicad does not handle such a project GUID, so it is built from the board name
     wxFileName fn = aBoard->GetFileName();
-    wxString msg = fn.GetFullName();
+    wxString   msg = fn.GetFullName();
 
     // Build a <project GUID>, from the board name
     wxString guid = GbrMakeProjectGUIDfromString( msg );
@@ -353,8 +321,7 @@ void AddGerberX2Header( PLOTTER* aPlotter, const BOARD* aBoard, bool aUseX1Compa
 }
 
 
-void AddGerberX2Attribute( PLOTTER* aPlotter, const BOARD* aBoard, int aLayer,
-                           bool aUseX1CompatibilityMode )
+void AddGerberX2Attribute( PLOTTER* aPlotter, const BOARD* aBoard, int aLayer, bool aUseX1CompatibilityMode )
 {
     AddGerberX2Header( aPlotter, aBoard, aUseX1CompatibilityMode );
 

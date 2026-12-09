@@ -40,7 +40,8 @@ class wxString;
 class wxRealPoint;
 class wxXmlDocument;
 
-namespace PCAD2KICAD {
+namespace PCAD2KICAD
+{
 
 class PCAD_PCB : public PCAD_FOOTPRINT, public PCAD_CALLBACKS
 {
@@ -50,11 +51,10 @@ public:
 
     PCB_LAYER_ID GetKiCadLayer( int aPCadLayer ) const override;
     LAYER_TYPE_T GetLayerType( int aPCadLayer ) const override;
-    wxString GetLayerNetNameRef( int aPCadLayer ) const override;
-    int GetNetCode( const wxString& aNetName ) const override;
+    wxString     GetLayerNetNameRef( int aPCadLayer ) const override;
+    int          GetNetCode( const wxString& aNetName ) const override;
 
-    void ParseBoard( wxStatusBar* aStatusBar, wxXmlDocument* aXmlDoc,
-                     const wxString& aActualConversion );
+    void ParseBoard( wxStatusBar* aStatusBar, wxXmlDocument* aXmlDoc, const wxString& aActualConversion );
 
     void AddToBoard( FOOTPRINT* aFootprint = nullptr ) override;
 
@@ -69,9 +69,9 @@ private:
 
     void ConnectPinToNet( const wxString& aCr, const wxString& aPr, const wxString& aNetName );
 
-    int FindLayer( const wxString& aLayerName ) const;
-    void MapLayer( XNODE* aNode );
-    int FindOutlinePoint( const VERTICES_ARRAY* aOutline, wxRealPoint aPoint ) const;
+    int    FindLayer( const wxString& aLayerName ) const;
+    void   MapLayer( XNODE* aNode );
+    int    FindOutlinePoint( const VERTICES_ARRAY* aOutline, wxRealPoint aPoint ) const;
     double GetDistance( const wxRealPoint* aPoint1, const wxRealPoint* aPoint2 ) const;
     void   ExtractOutlinePointsFromEnhancedPolygon( const wxString& aActualConversion, XNODE* lNode );
     void   GetBoardOutline( wxXmlDocument* aXmlDoc, const wxString& aActualConversion );
@@ -80,26 +80,26 @@ private:
     void   ProcessLayerContentsObjects( wxStatusBar* aStatusBar, const wxString& aActualConversion, XNODE* aNode );
 
 public:
-    PCAD_COMPONENTS_ARRAY   m_PcbComponents;    // PCB footprints,Lines,Routes,Texts, .... and so on
-    PCAD_NETS_ARRAY         m_PcbNetlist;       // net objects collection
-    wxString                m_DefaultMeasurementUnit;
-    void reportUnknownLayer( int aPCadLayer ) const;
+    PCAD_COMPONENTS_ARRAY m_PcbComponents; // PCB footprints,Lines,Routes,Texts, .... and so on
+    PCAD_NETS_ARRAY       m_PcbNetlist;    // net objects collection
+    wxString              m_DefaultMeasurementUnit;
+    void                  reportUnknownLayer( int aPCadLayer ) const;
 
-    std::map<int, TLAYER>   m_LayersMap;        // flexible layers mapping
-    mutable std::set<int>   m_reportedLayers;   // unknown layers already warned about
+    std::map<int, TLAYER> m_LayersMap;      // flexible layers mapping
+    mutable std::set<int> m_reportedLayers; // unknown layers already warned about
 
 public:
     void SetReporter( REPORTER* aReporter ) { m_reporter = aReporter; }
 
 private:
     REPORTER* m_reporter = nullptr;
-    int                     m_SizeX;
-    int                     m_SizeY;
+    int       m_SizeX;
+    int       m_SizeY;
 
 private:
-    std::vector<std::pair<wxString, long>>   m_layersStackup;
+    std::vector<std::pair<wxString, long>> m_layersStackup;
 };
 
 } // namespace PCAD2KICAD
 
-#endif    // pcb_H_
+#endif // pcb_H_

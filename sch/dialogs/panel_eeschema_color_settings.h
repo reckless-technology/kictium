@@ -66,11 +66,11 @@ private:
     void zoomFitPreview();
 
 private:
-    SCH_PREVIEW_PANEL*           m_preview;
-    PAGE_INFO*                   m_page;
-    TITLE_BLOCK*                 m_titleBlock;
-    DS_PROXY_VIEW_ITEM*          m_drawingSheet;
-    std::vector<EDA_ITEM*>       m_previewItems;
+    SCH_PREVIEW_PANEL*     m_preview;
+    PAGE_INFO*             m_page;
+    TITLE_BLOCK*           m_titleBlock;
+    DS_PROXY_VIEW_ITEM*    m_drawingSheet;
+    std::vector<EDA_ITEM*> m_previewItems;
 
     GAL_DISPLAY_OPTIONS_IMPL     m_galDisplayOptions;
     EDA_DRAW_PANEL_GAL::GAL_TYPE m_galType;

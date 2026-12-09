@@ -53,18 +53,17 @@ class wxCmdLineParser;
 class KIWAY_PLAYER : public EDA_BASE_FRAME
 {
 public:
-    KIWAY_PLAYER( KIWAY* aKiway, wxWindow* aParent, FRAME_T aFrameType,
-                  const wxString& aTitle, const wxPoint& aPos, const wxSize& aSize,
-                  long aStyle, const wxString& aFrameName, const EDA_IU_SCALE& aIuScale );
+    KIWAY_PLAYER( KIWAY* aKiway, wxWindow* aParent, FRAME_T aFrameType, const wxString& aTitle, const wxPoint& aPos,
+                  const wxSize& aSize, long aStyle, const wxString& aFrameName, const EDA_IU_SCALE& aIuScale );
 
     ~KIWAY_PLAYER() throw();
 
     // For the aCtl argument of OpenProjectFiles()
-#define KICTL_NONKICAD_ONLY     (1<<0)   ///< chosen file is non-KiCad according to user
-#define KICTL_KICAD_ONLY        (1<<1)   ///< chosen file is from KiCad according to user
-#define KICTL_CREATE            (1<<2)   ///< caller thinks requested project files may not exist.
-#define KICTL_IMPORT_LIB        (1<<3)   ///< import all footprints into a project library.
-#define KICTL_REVERT            (1<<4)   ///< reverting to a previously-saved (KiCad) file.
+#define KICTL_NONKICAD_ONLY ( 1 << 0 ) ///< chosen file is non-KiCad according to user
+#define KICTL_KICAD_ONLY ( 1 << 1 )    ///< chosen file is from KiCad according to user
+#define KICTL_CREATE ( 1 << 2 )        ///< caller thinks requested project files may not exist.
+#define KICTL_IMPORT_LIB ( 1 << 3 )    ///< import all footprints into a project library.
+#define KICTL_REVERT ( 1 << 4 )        ///< reverting to a previously-saved (KiCad) file.
 
     /**
      * Open a project or set of files given by @a aFileList.
@@ -99,7 +98,8 @@ public:
      * @param aCtl is a set of bit flags ORed together from the set of KICTL_* \#defined above.
      * @return true if all requested files were opened OK, else false.
      */
-    virtual bool OpenProjectFiles( const std::vector<wxString>& aFileList [[maybe_unused]], int aCtl [[maybe_unused]] = 0 )
+    virtual bool OpenProjectFiles( const std::vector<wxString>& aFileList [[maybe_unused]],
+                                   int                          aCtl [[maybe_unused]] = 0 )
     {
         // overload me for your wxFrame type.
 
@@ -125,8 +125,7 @@ public:
      * @return true if frame implementation called KIWAY_PLAYER::DismissModal() with aRetVal
      *         of true.
      */
-    virtual bool ShowModal( wxString* aResult = nullptr,
-                            wxWindow* aResultantFocusWindow = nullptr );
+    virtual bool ShowModal( wxString* aResult = nullptr, wxWindow* aResultantFocusWindow = nullptr );
 
     /**
      * Receive #KIWAY_MAIL_EVENT messages from other players.
@@ -140,8 +139,8 @@ public:
      */
     bool Destroy() override;
 
-    bool IsModal() const override       { return m_modal; }
-    void SetModal( bool aIsModal )      { m_modal = aIsModal; }
+    bool IsModal() const override { return m_modal; }
+    void SetModal( bool aIsModal ) { m_modal = aIsModal; }
 
     /**
      * @return false only if both the frame is acting in modal mode and it has not been
@@ -163,24 +162,23 @@ public:
      *
      * Subclasses should override to implement actual command handlers.
      */
-    virtual void ExecuteRemoteCommand( const char* cmdline [[maybe_unused]] ){}
+    virtual void ExecuteRemoteCommand( const char* cmdline [[maybe_unused]] ) {}
 
 protected:
-
     /// Event handler, routes to derivative specific virtual #KiwayMailIn().
     void kiway_express( KIWAY_MAIL_EVENT& aEvent );
 
     // variables for modal behavior support, only used by a few derivatives.
-    bool            m_modal;        // true if frame is intended to be modal, not modeless
+    bool m_modal; // true if frame is intended to be modal, not modeless
 
     /// Points to nested event_loop. NULL means not modal and dismissed.
     wxGUIEventLoop* m_modal_loop;
     wxWindow*       m_modal_resultant_parent; // the window caller in modal mode
     wxString        m_modal_string;
-    bool            m_modal_ret_val;    // true if a selection was made
+    bool            m_modal_ret_val; // true if a selection was made
 
-    wxSocketServer*             m_socketServer;
-    std::vector<wxSocketBase*>  m_sockets;         /// Interprocess communication.
+    wxSocketServer*            m_socketServer;
+    std::vector<wxSocketBase*> m_sockets; /// Interprocess communication.
 
     DECLARE_EVENT_TABLE()
 };

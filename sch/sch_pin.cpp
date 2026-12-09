@@ -111,7 +111,7 @@ wxString FormatStackedPinForDisplay( const wxString& aPinNumber, int aPinLength,
 /// Utility for getting the size of the 'internal' pin decorators (as a radius)
 /// i.e. the clock symbols (falling clock is actually external but is of
 /// the same kind)
-static int internalPinDecoSize( const RENDER_SETTINGS* aSettings, const SCH_PIN &aPin )
+static int internalPinDecoSize( const RENDER_SETTINGS* aSettings, const SCH_PIN& aPin )
 {
     const SCH_RENDER_SETTINGS* settings = static_cast<const SCH_RENDER_SETTINGS*>( aSettings );
 
@@ -125,7 +125,7 @@ static int internalPinDecoSize( const RENDER_SETTINGS* aSettings, const SCH_PIN 
 /// Utility for getting the size of the 'external' pin decorators (as a radius)
 /// i.e. the negation circle, the polarity 'slopes' and the nonlogic
 /// marker
-static int externalPinDecoSize( const RENDER_SETTINGS* aSettings, const SCH_PIN &aPin )
+static int externalPinDecoSize( const RENDER_SETTINGS* aSettings, const SCH_PIN& aPin )
 {
     const SCH_RENDER_SETTINGS* settings = static_cast<const SCH_RENDER_SETTINGS*>( aSettings );
 
@@ -151,8 +151,8 @@ SCH_PIN::SCH_PIN( LIB_SYMBOL* aParentSymbol ) :
 {
     if( SYMBOL_EDITOR_SETTINGS* cfg = GetAppSettings<SYMBOL_EDITOR_SETTINGS>( "sch_symbol" ) )
     {
-        m_length       = schIUScale.MilsToIU( cfg->m_Defaults.pin_length );
-        m_numTextSize  = schIUScale.MilsToIU( cfg->m_Defaults.pin_num_size );
+        m_length = schIUScale.MilsToIU( cfg->m_Defaults.pin_length );
+        m_numTextSize = schIUScale.MilsToIU( cfg->m_Defaults.pin_num_size );
         m_nameTextSize = schIUScale.MilsToIU( cfg->m_Defaults.pin_name_size );
     }
 
@@ -161,9 +161,8 @@ SCH_PIN::SCH_PIN( LIB_SYMBOL* aParentSymbol ) :
 
 
 SCH_PIN::SCH_PIN( LIB_SYMBOL* aParentSymbol, const wxString& aName, const wxString& aNumber,
-                  PIN_ORIENTATION aOrientation, ELECTRICAL_PINTYPE aPinType, int aLength,
-                  int aNameTextSize, int aNumTextSize, int aBodyStyle, const VECTOR2I& aPos,
-                  int aUnit ) :
+                  PIN_ORIENTATION aOrientation, ELECTRICAL_PINTYPE aPinType, int aLength, int aNameTextSize,
+                  int aNumTextSize, int aBodyStyle, const VECTOR2I& aPos, int aUnit ) :
         SCH_ITEM( aParentSymbol, SCH_PIN_T, aUnit, aBodyStyle ),
         m_libPin( nullptr ),
         m_position( aPos ),
@@ -202,8 +201,7 @@ SCH_PIN::SCH_PIN( SCH_SYMBOL* aParentSymbol, SCH_PIN* aLibPin ) :
 }
 
 
-SCH_PIN::SCH_PIN( SCH_SYMBOL* aParentSymbol, const wxString& aNumber, const wxString& aAlt,
-                  const KIID& aUuid ) :
+SCH_PIN::SCH_PIN( SCH_SYMBOL* aParentSymbol, const wxString& aNumber, const wxString& aAlt, const KIID& aUuid ) :
         SCH_ITEM( aParentSymbol, SCH_PIN_T ),
         m_libPin( nullptr ),
         m_orientation( PIN_ORIENTATION::INHERIT ),
@@ -502,8 +500,7 @@ bool SCH_PIN::IsGlobalPower() const
 
 bool SCH_PIN::IsLocalPower() const
 {
-    return GetType() == ELECTRICAL_PINTYPE::PT_POWER_IN
-           && GetParentSymbol()->IsLocalPower();
+    return GetType() == ELECTRICAL_PINTYPE::PT_POWER_IN && GetParentSymbol()->IsLocalPower();
 }
 
 
@@ -613,16 +610,16 @@ bool SCH_PIN::IsStacked( const SCH_PIN* aPin ) const
     };
 
     const bool sameParent = m_parent == aPin->GetParent();
-    const bool samePos    = GetPosition() == aPin->GetPosition();
-    const bool sameName   = GetName() == aPin->GetName();
-    const bool typeCompat = GetType() == aPin->GetType()
-                             || isPassiveOrNic( GetType() )
-                             || isPassiveOrNic( aPin->GetType() );
+    const bool samePos = GetPosition() == aPin->GetPosition();
+    const bool sameName = GetName() == aPin->GetName();
+    const bool typeCompat =
+            GetType() == aPin->GetType() || isPassiveOrNic( GetType() ) || isPassiveOrNic( aPin->GetType() );
 
     wxLogTrace( traceStackedPins,
-                wxString::Format( "IsStacked: this='%s/%s' other='%s/%s' sameParent=%d samePos=%d sameName=%d typeCompat=%d",
-                                  GetName(), GetNumber(), aPin->GetName(), aPin->GetNumber(), sameParent,
-                                  samePos, sameName, typeCompat ) );
+                wxString::Format(
+                        "IsStacked: this='%s/%s' other='%s/%s' sameParent=%d samePos=%d sameName=%d typeCompat=%d",
+                        GetName(), GetNumber(), aPin->GetName(), aPin->GetNumber(), sameParent, samePos, sameName,
+                        typeCompat ) );
 
     return sameParent && samePos && sameName && typeCompat;
 }
@@ -630,12 +627,10 @@ bool SCH_PIN::IsStacked( const SCH_PIN* aPin ) const
 
 bool SCH_PIN::Matches( const EDA_SEARCH_DATA& aSearchData, void* aAuxData ) const
 {
-    const SCH_SEARCH_DATA& schSearchData =
-            dynamic_cast<const SCH_SEARCH_DATA&>( aSearchData );
+    const SCH_SEARCH_DATA& schSearchData = dynamic_cast<const SCH_SEARCH_DATA&>( aSearchData );
 
     if( schSearchData.searchAllPins
-        && ( EDA_ITEM::Matches( GetName(), aSearchData )
-             || EDA_ITEM::Matches( GetNumber(), aSearchData ) ) )
+        && ( EDA_ITEM::Matches( GetName(), aSearchData ) || EDA_ITEM::Matches( GetNumber(), aSearchData ) ) )
     {
         return true;
     }
@@ -682,12 +677,12 @@ bool SCH_PIN::HitTest( const VECTOR2I& aPosition, int aAccuracy ) const
 
 bool SCH_PIN::HitTest( const BOX2I& aRect, bool aContained, int aAccuracy ) const
 {
-    if( m_flags & (STRUCT_DELETED | SKIP_STRUCT ) )
+    if( m_flags & ( STRUCT_DELETED | SKIP_STRUCT ) )
         return false;
 
     BOX2I sel = aRect;
 
-    if ( aAccuracy )
+    if( aAccuracy )
         sel.Inflate( aAccuracy );
 
     if( aContained )
@@ -733,7 +728,7 @@ std::optional<wxString> SCH_PIN::GetSmallestLogicalNumber() const
     auto numbers = GetStackedPinNumbers( &valid );
 
     if( valid && !numbers.empty() )
-        return numbers.front();    // Already in ascending order
+        return numbers.front(); // Already in ascending order
 
     return std::nullopt;
 }
@@ -824,10 +819,14 @@ bool SCH_PIN::HasIdentityPad( const wxString& aPinNumber, const std::set<wxStrin
     if( aPads.contains( aPinNumber ) )
         return true;
 
-    bool valid = false;
+    bool       valid = false;
     const auto numbers = ExpandStackedPinNotation( aPinNumber, &valid );
-    return valid && std::any_of( numbers.begin(), numbers.end(),
-                                [&]( const wxString& number ) { return aPads.contains( number ); } );
+    return valid
+           && std::any_of( numbers.begin(), numbers.end(),
+                           [&]( const wxString& number )
+                           {
+                               return aPads.contains( number );
+                           } );
 }
 
 
@@ -923,16 +922,16 @@ VECTOR2I SCH_PIN::GetPinRoot() const
     switch( GetOrientation() )
     {
     default:
-    case PIN_ORIENTATION::PIN_RIGHT: return m_position + VECTOR2I(  GetLength(), 0 );
-    case PIN_ORIENTATION::PIN_LEFT:  return m_position + VECTOR2I( -GetLength(), 0 );
-    case PIN_ORIENTATION::PIN_UP:    return m_position + VECTOR2I( 0, -GetLength() );
-    case PIN_ORIENTATION::PIN_DOWN:  return m_position + VECTOR2I( 0,  GetLength() );
+    case PIN_ORIENTATION::PIN_RIGHT: return m_position + VECTOR2I( GetLength(), 0 );
+    case PIN_ORIENTATION::PIN_LEFT: return m_position + VECTOR2I( -GetLength(), 0 );
+    case PIN_ORIENTATION::PIN_UP: return m_position + VECTOR2I( 0, -GetLength() );
+    case PIN_ORIENTATION::PIN_DOWN: return m_position + VECTOR2I( 0, GetLength() );
     }
 }
 
 
-void SCH_PIN::PlotPinType( PLOTTER *aPlotter, const VECTOR2I &aPosition,
-                           PIN_ORIENTATION aOrientation, bool aDimmed ) const
+void SCH_PIN::PlotPinType( PLOTTER* aPlotter, const VECTOR2I& aPosition, PIN_ORIENTATION aOrientation,
+                           bool aDimmed ) const
 {
     int                  MapX1, MapY1, x1, y1;
     SCH_RENDER_SETTINGS* renderSettings = getRenderSettings( aPlotter );
@@ -949,7 +948,7 @@ void SCH_PIN::PlotPinType( PLOTTER *aPlotter, const VECTOR2I &aPosition,
 
     if( aDimmed )
     {
-        color.Desaturate( );
+        color.Desaturate();
         color = color.Mix( bg, 0.5f );
     }
 
@@ -957,22 +956,34 @@ void SCH_PIN::PlotPinType( PLOTTER *aPlotter, const VECTOR2I &aPosition,
     aPlotter->SetCurrentLineWidth( penWidth );
 
     MapX1 = MapY1 = 0;
-    x1 = aPosition.x; y1 = aPosition.y;
+    x1 = aPosition.x;
+    y1 = aPosition.y;
 
     switch( aOrientation )
     {
-    case PIN_ORIENTATION::PIN_UP:     y1 = aPosition.y - pinLength;  MapY1 = 1;              break;
-    case PIN_ORIENTATION::PIN_DOWN:   y1 = aPosition.y + pinLength;  MapY1 = -1;             break;
-    case PIN_ORIENTATION::PIN_LEFT:   x1 = aPosition.x - pinLength;  MapX1 = 1;              break;
-    case PIN_ORIENTATION::PIN_RIGHT:  x1 = aPosition.x + pinLength;  MapX1 = -1;             break;
-    case PIN_ORIENTATION::INHERIT:    wxFAIL_MSG( wxS( "aOrientation must be resolved!" ) ); break;
+    case PIN_ORIENTATION::PIN_UP:
+        y1 = aPosition.y - pinLength;
+        MapY1 = 1;
+        break;
+    case PIN_ORIENTATION::PIN_DOWN:
+        y1 = aPosition.y + pinLength;
+        MapY1 = -1;
+        break;
+    case PIN_ORIENTATION::PIN_LEFT:
+        x1 = aPosition.x - pinLength;
+        MapX1 = 1;
+        break;
+    case PIN_ORIENTATION::PIN_RIGHT:
+        x1 = aPosition.x + pinLength;
+        MapX1 = -1;
+        break;
+    case PIN_ORIENTATION::INHERIT: wxFAIL_MSG( wxS( "aOrientation must be resolved!" ) ); break;
     }
 
     if( m_shape == GRAPHIC_PINSHAPE::INVERTED || m_shape == GRAPHIC_PINSHAPE::INVERTED_CLOCK )
     {
         const int radius = externalPinDecoSize( aPlotter->RenderSettings(), *this );
-        aPlotter->Circle( VECTOR2I( MapX1 * radius + x1, MapY1 * radius + y1 ), radius * 2,
-                          FILL_T::NO_FILL, penWidth );
+        aPlotter->Circle( VECTOR2I( MapX1 * radius + x1, MapY1 * radius + y1 ), radius * 2, FILL_T::NO_FILL, penWidth );
 
         aPlotter->MoveTo( VECTOR2I( MapX1 * radius * 2 + x1, MapY1 * radius * 2 + y1 ) );
         aPlotter->FinishTo( aPosition );
@@ -986,7 +997,7 @@ void SCH_PIN::PlotPinType( PLOTTER *aPlotter, const VECTOR2I &aPosition,
             aPlotter->LineTo( VECTOR2I( x1 + MapX1 * deco_size * 2, y1 ) );
             aPlotter->FinishTo( VECTOR2I( x1, y1 - deco_size ) );
         }
-        else    /* MapX1 = 0 */
+        else /* MapX1 = 0 */
         {
             aPlotter->MoveTo( VECTOR2I( x1 + deco_size, y1 ) );
             aPlotter->LineTo( VECTOR2I( x1, y1 + MapY1 * deco_size * 2 ) );
@@ -1002,9 +1013,8 @@ void SCH_PIN::PlotPinType( PLOTTER *aPlotter, const VECTOR2I &aPosition,
         aPlotter->FinishTo( aPosition );
     }
 
-    if( m_shape == GRAPHIC_PINSHAPE::CLOCK
-            || m_shape == GRAPHIC_PINSHAPE::INVERTED_CLOCK
-            || m_shape == GRAPHIC_PINSHAPE::CLOCK_LOW )
+    if( m_shape == GRAPHIC_PINSHAPE::CLOCK || m_shape == GRAPHIC_PINSHAPE::INVERTED_CLOCK
+        || m_shape == GRAPHIC_PINSHAPE::CLOCK_LOW )
     {
         const int deco_size = internalPinDecoSize( aPlotter->RenderSettings(), *this );
 
@@ -1014,7 +1024,7 @@ void SCH_PIN::PlotPinType( PLOTTER *aPlotter, const VECTOR2I &aPosition,
             aPlotter->LineTo( VECTOR2I( x1 - MapX1 * deco_size * 2, y1 ) );
             aPlotter->FinishTo( VECTOR2I( x1, y1 - deco_size ) );
         }
-        else    /* MapX1 = 0 */
+        else /* MapX1 = 0 */
         {
             aPlotter->MoveTo( VECTOR2I( x1 + deco_size, y1 ) );
             aPlotter->LineTo( VECTOR2I( x1, y1 - MapY1 * deco_size * 2 ) );
@@ -1023,17 +1033,17 @@ void SCH_PIN::PlotPinType( PLOTTER *aPlotter, const VECTOR2I &aPosition,
     }
 
     if( m_shape == GRAPHIC_PINSHAPE::INPUT_LOW
-            || m_shape == GRAPHIC_PINSHAPE::CLOCK_LOW ) /* IEEE symbol "Active Low Input" */
+        || m_shape == GRAPHIC_PINSHAPE::CLOCK_LOW ) /* IEEE symbol "Active Low Input" */
     {
         const int deco_size = externalPinDecoSize( aPlotter->RenderSettings(), *this );
 
-        if( MapY1 == 0 )        /* MapX1 = +- 1 */
+        if( MapY1 == 0 ) /* MapX1 = +- 1 */
         {
             aPlotter->MoveTo( VECTOR2I( x1 + MapX1 * deco_size * 2, y1 ) );
             aPlotter->LineTo( VECTOR2I( x1 + MapX1 * deco_size * 2, y1 - deco_size * 2 ) );
             aPlotter->FinishTo( VECTOR2I( x1, y1 ) );
         }
-        else    /* MapX1 = 0 */
+        else /* MapX1 = 0 */
         {
             aPlotter->MoveTo( VECTOR2I( x1, y1 + MapY1 * deco_size * 2 ) );
             aPlotter->LineTo( VECTOR2I( x1 - deco_size * 2, y1 + MapY1 * deco_size * 2 ) );
@@ -1045,12 +1055,12 @@ void SCH_PIN::PlotPinType( PLOTTER *aPlotter, const VECTOR2I &aPosition,
     {
         const int symbol_size = externalPinDecoSize( aPlotter->RenderSettings(), *this );
 
-        if( MapY1 == 0 )        /* MapX1 = +- 1 */
+        if( MapY1 == 0 ) /* MapX1 = +- 1 */
         {
             aPlotter->MoveTo( VECTOR2I( x1, y1 - symbol_size * 2 ) );
             aPlotter->FinishTo( VECTOR2I( x1 + MapX1 * symbol_size * 2, y1 ) );
         }
-        else    /* MapX1 = 0 */
+        else /* MapX1 = 0 */
         {
             aPlotter->MoveTo( VECTOR2I( x1 - symbol_size * 2, y1 ) );
             aPlotter->FinishTo( VECTOR2I( x1, y1 + MapY1 * symbol_size * 2 ) );
@@ -1059,14 +1069,10 @@ void SCH_PIN::PlotPinType( PLOTTER *aPlotter, const VECTOR2I &aPosition,
     else if( m_shape == GRAPHIC_PINSHAPE::NONLOGIC ) /* NonLogic pin symbol */
     {
         const int deco_size = externalPinDecoSize( aPlotter->RenderSettings(), *this );
-        aPlotter->MoveTo( VECTOR2I( x1 - ( MapX1 + MapY1 ) * deco_size,
-                                    y1 - ( MapY1 - MapX1 ) * deco_size ) );
-        aPlotter->FinishTo( VECTOR2I( x1 + ( MapX1 + MapY1 ) * deco_size,
-                                      y1 + ( MapY1 - MapX1 ) * deco_size ) );
-        aPlotter->MoveTo( VECTOR2I( x1 - ( MapX1 - MapY1 ) * deco_size,
-                                    y1 - ( MapY1 + MapX1 ) * deco_size ) );
-        aPlotter->FinishTo( VECTOR2I( x1 + ( MapX1 - MapY1 ) * deco_size,
-                                      y1 + ( MapY1 + MapX1 ) * deco_size ) );
+        aPlotter->MoveTo( VECTOR2I( x1 - ( MapX1 + MapY1 ) * deco_size, y1 - ( MapY1 - MapX1 ) * deco_size ) );
+        aPlotter->FinishTo( VECTOR2I( x1 + ( MapX1 + MapY1 ) * deco_size, y1 + ( MapY1 - MapX1 ) * deco_size ) );
+        aPlotter->MoveTo( VECTOR2I( x1 - ( MapX1 - MapY1 ) * deco_size, y1 - ( MapY1 + MapX1 ) * deco_size ) );
+        aPlotter->FinishTo( VECTOR2I( x1 + ( MapX1 - MapY1 ) * deco_size, y1 + ( MapY1 + MapX1 ) * deco_size ) );
     }
 
     if( GetType() == ELECTRICAL_PINTYPE::PT_NC ) // Draw a N.C. symbol
@@ -1082,8 +1088,8 @@ void SCH_PIN::PlotPinType( PLOTTER *aPlotter, const VECTOR2I &aPosition,
 }
 
 
-void SCH_PIN::PlotPinTexts( PLOTTER *aPlotter, const VECTOR2I &aPinPos, PIN_ORIENTATION aPinOrient,
-                            int aTextInside, bool aDrawPinNum, bool aDrawPinName, bool aDimmed ) const
+void SCH_PIN::PlotPinTexts( PLOTTER* aPlotter, const VECTOR2I& aPinPos, PIN_ORIENTATION aPinOrient, int aTextInside,
+                            bool aDrawPinNum, bool aDrawPinName, bool aDimmed ) const
 {
     RENDER_SETTINGS* settings = aPlotter->RenderSettings();
     KIFONT::FONT*    font = KIFONT::FONT::GetFont( settings->GetDefaultFont(), false, false );
@@ -1107,16 +1113,16 @@ void SCH_PIN::PlotPinTexts( PLOTTER *aPlotter, const VECTOR2I &aPinPos, PIN_ORIE
         return;
 
     int namePenWidth = settings->GetDefaultPenWidth();
-    int numPenWidth  = settings->GetDefaultPenWidth();
+    int numPenWidth = settings->GetDefaultPenWidth();
 
     // Include the painter's clearance (PIN_LAYOUT_CACHE::getPinTextOffset()) so plotted pin text
     // sits where it's drawn on screen, not a few mils closer to the pin.
     int pinTextOffset = schIUScale.MilsToIU( KiROUND( 24 * getRenderSettings( aPlotter )->m_TextOffsetRatio ) );
     int name_offset = pinTextOffset + schIUScale.MilsToIU( PIN_TEXT_MARGIN ) + namePenWidth;
-    int num_offset  = pinTextOffset + schIUScale.MilsToIU( PIN_TEXT_MARGIN ) + numPenWidth;
+    int num_offset = pinTextOffset + schIUScale.MilsToIU( PIN_TEXT_MARGIN ) + numPenWidth;
 
     COLOR4D nameColor = settings->GetLayerColor( LAYER_PINNAM );
-    COLOR4D numColor  = settings->GetLayerColor( LAYER_PINNUM );
+    COLOR4D numColor = settings->GetLayerColor( LAYER_PINNUM );
     COLOR4D bg = settings->GetBackgroundColor();
 
     if( bg == COLOR4D::UNSPECIFIED || !aPlotter->GetColorMode() )
@@ -1141,9 +1147,9 @@ void SCH_PIN::PlotPinTexts( PLOTTER *aPlotter, const VECTOR2I &aPinPos, PIN_ORIE
 
     switch( aPinOrient )
     {
-    case PIN_ORIENTATION::PIN_UP:    y1 -= GetLength(); break;
-    case PIN_ORIENTATION::PIN_DOWN:  y1 += GetLength(); break;
-    case PIN_ORIENTATION::PIN_LEFT:  x1 -= GetLength(); break;
+    case PIN_ORIENTATION::PIN_UP: y1 -= GetLength(); break;
+    case PIN_ORIENTATION::PIN_DOWN: y1 += GetLength(); break;
+    case PIN_ORIENTATION::PIN_LEFT: x1 -= GetLength(); break;
     case PIN_ORIENTATION::PIN_RIGHT: x1 += GetLength(); break;
     default: break;
     }
@@ -1152,19 +1158,19 @@ void SCH_PIN::PlotPinTexts( PLOTTER *aPlotter, const VECTOR2I &aPinPos, PIN_ORIE
     const bool flipStacked =
             number.Contains( wxT( "\n" ) ) && StackedTextSideFlipped( getRenderSettings( aPlotter )->m_Transform );
 
-    auto plotSimpleText =
-            [&]( int x, int y, const EDA_ANGLE& angle, GR_TEXT_H_ALIGN_T hJustify, GR_TEXT_V_ALIGN_T vJustify,
-                 const wxString& txt, int size, int penWidth, const COLOR4D& col )
-            {
-                TEXT_ATTRIBUTES attrs;
-                attrs.m_StrokeWidth = penWidth;
-                attrs.m_Angle = angle;
-                attrs.m_Size = VECTOR2I( size, size );
-                attrs.m_Halign = hJustify;
-                attrs.m_Valign = vJustify;
-                attrs.m_Multiline = false; // we'll manage multi-line manually
-                aPlotter->PlotText( VECTOR2I( x, y ), col, txt, attrs, font, GetFontMetrics() );
-            };
+    auto plotSimpleText = [&]( int x, int y, const EDA_ANGLE& angle, GR_TEXT_H_ALIGN_T hJustify,
+                               GR_TEXT_V_ALIGN_T vJustify, const wxString& txt, int size, int penWidth,
+                               const COLOR4D& col )
+    {
+        TEXT_ATTRIBUTES attrs;
+        attrs.m_StrokeWidth = penWidth;
+        attrs.m_Angle = angle;
+        attrs.m_Size = VECTOR2I( size, size );
+        attrs.m_Halign = hJustify;
+        attrs.m_Valign = vJustify;
+        attrs.m_Multiline = false; // we'll manage multi-line manually
+        aPlotter->PlotText( VECTOR2I( x, y ), col, txt, attrs, font, GetFontMetrics() );
+    };
 
     auto plotMultiLineWithBraces =
             [&]( int anchorX, int anchorY, EDA_ANGLE angle, GR_TEXT_V_ALIGN_T vAlign, bool aAllowFlip )
@@ -1355,8 +1361,8 @@ void SCH_PIN::PlotPinTexts( PLOTTER *aPlotter, const VECTOR2I &aPinPos, PIN_ORIE
             {
                 if( aDrawPinName )
                 {
-                    plotSimpleText( x1, y1 + aTextInside, ANGLE_VERTICAL, GR_TEXT_H_ALIGN_RIGHT,
-                                    GR_TEXT_V_ALIGN_CENTER, name, GetNameTextSize(), namePenWidth, nameColor );
+                    plotSimpleText( x1, y1 + aTextInside, ANGLE_VERTICAL, GR_TEXT_H_ALIGN_RIGHT, GR_TEXT_V_ALIGN_CENTER,
+                                    name, GetNameTextSize(), namePenWidth, nameColor );
                 }
 
                 if( aDrawPinNum )
@@ -1369,8 +1375,8 @@ void SCH_PIN::PlotPinTexts( PLOTTER *aPlotter, const VECTOR2I &aPinPos, PIN_ORIE
             {
                 if( aDrawPinName )
                 {
-                    plotSimpleText( x1, y1 - aTextInside, ANGLE_VERTICAL, GR_TEXT_H_ALIGN_LEFT,
-                                    GR_TEXT_V_ALIGN_CENTER, name, GetNameTextSize(), namePenWidth, nameColor );
+                    plotSimpleText( x1, y1 - aTextInside, ANGLE_VERTICAL, GR_TEXT_H_ALIGN_LEFT, GR_TEXT_V_ALIGN_CENTER,
+                                    name, GetNameTextSize(), namePenWidth, nameColor );
                 }
 
                 if( aDrawPinNum )
@@ -1387,17 +1393,15 @@ void SCH_PIN::PlotPinTexts( PLOTTER *aPlotter, const VECTOR2I &aPinPos, PIN_ORIE
         {
             if( aDrawPinName && aDrawPinNum )
             {
-                plotSimpleText( ( x1 + aPinPos.x ) / 2, y1 - name_offset, ANGLE_HORIZONTAL,
-                                GR_TEXT_H_ALIGN_CENTER, GR_TEXT_V_ALIGN_BOTTOM, name,
-                                GetNameTextSize(), namePenWidth, nameColor );
+                plotSimpleText( ( x1 + aPinPos.x ) / 2, y1 - name_offset, ANGLE_HORIZONTAL, GR_TEXT_H_ALIGN_CENTER,
+                                GR_TEXT_V_ALIGN_BOTTOM, name, GetNameTextSize(), namePenWidth, nameColor );
                 plotMultiLineWithBraces( ( x1 + aPinPos.x ) / 2, y1 + num_offset, ANGLE_HORIZONTAL, GR_TEXT_V_ALIGN_TOP,
                                          false );
             }
             else if( aDrawPinName )
             {
-                plotSimpleText( ( x1 + aPinPos.x ) / 2, y1 - name_offset, ANGLE_HORIZONTAL,
-                                GR_TEXT_H_ALIGN_CENTER, GR_TEXT_V_ALIGN_BOTTOM, name,
-                                GetNameTextSize(), namePenWidth, nameColor );
+                plotSimpleText( ( x1 + aPinPos.x ) / 2, y1 - name_offset, ANGLE_HORIZONTAL, GR_TEXT_H_ALIGN_CENTER,
+                                GR_TEXT_V_ALIGN_BOTTOM, name, GetNameTextSize(), namePenWidth, nameColor );
             }
             else if( aDrawPinNum )
             {
@@ -1409,17 +1413,15 @@ void SCH_PIN::PlotPinTexts( PLOTTER *aPlotter, const VECTOR2I &aPinPos, PIN_ORIE
         {
             if( aDrawPinName && aDrawPinNum )
             {
-                plotSimpleText( x1 - name_offset, ( y1 + aPinPos.y ) / 2, ANGLE_VERTICAL,
-                                GR_TEXT_H_ALIGN_CENTER, GR_TEXT_V_ALIGN_BOTTOM, name,
-                                GetNameTextSize(), namePenWidth, nameColor );
+                plotSimpleText( x1 - name_offset, ( y1 + aPinPos.y ) / 2, ANGLE_VERTICAL, GR_TEXT_H_ALIGN_CENTER,
+                                GR_TEXT_V_ALIGN_BOTTOM, name, GetNameTextSize(), namePenWidth, nameColor );
                 plotMultiLineWithBraces( x1 + num_offset, ( y1 + aPinPos.y ) / 2, ANGLE_VERTICAL, GR_TEXT_V_ALIGN_TOP,
                                          false );
             }
             else if( aDrawPinName )
             {
-                plotSimpleText( x1 - name_offset, ( y1 + aPinPos.y ) / 2, ANGLE_VERTICAL,
-                                GR_TEXT_H_ALIGN_CENTER, GR_TEXT_V_ALIGN_BOTTOM, name,
-                                GetNameTextSize(), namePenWidth, nameColor );
+                plotSimpleText( x1 - name_offset, ( y1 + aPinPos.y ) / 2, ANGLE_VERTICAL, GR_TEXT_H_ALIGN_CENTER,
+                                GR_TEXT_V_ALIGN_BOTTOM, name, GetNameTextSize(), namePenWidth, nameColor );
             }
             else if( aDrawPinNum )
             {
@@ -1434,19 +1436,19 @@ void SCH_PIN::PlotPinTexts( PLOTTER *aPlotter, const VECTOR2I &aPinPos, PIN_ORIE
 PIN_ORIENTATION SCH_PIN::PinDrawOrient( const TRANSFORM& aTransform ) const
 {
     PIN_ORIENTATION orient;
-    VECTOR2I end; // position of pin end starting at 0,0 according to its orientation, length = 1
+    VECTOR2I        end; // position of pin end starting at 0,0 according to its orientation, length = 1
 
     switch( GetOrientation() )
     {
     default:
-    case PIN_ORIENTATION::PIN_RIGHT:  end.x = 1;   break;
-    case PIN_ORIENTATION::PIN_UP:     end.y = -1;  break;
-    case PIN_ORIENTATION::PIN_DOWN:   end.y = 1;   break;
-    case PIN_ORIENTATION::PIN_LEFT:   end.x = -1;  break;
+    case PIN_ORIENTATION::PIN_RIGHT: end.x = 1; break;
+    case PIN_ORIENTATION::PIN_UP: end.y = -1; break;
+    case PIN_ORIENTATION::PIN_DOWN: end.y = 1; break;
+    case PIN_ORIENTATION::PIN_LEFT: end.x = -1; break;
     }
 
     // = pos of end point, according to the symbol orientation.
-    end    = aTransform.TransformCoordinate( end );
+    end = aTransform.TransformCoordinate( end );
     orient = PIN_ORIENTATION::PIN_UP;
 
     if( end.x == 0 )
@@ -1501,18 +1503,10 @@ void SCH_PIN::ChangeLength( int aLength )
     switch( GetOrientation() )
     {
     default:
-    case PIN_ORIENTATION::PIN_RIGHT:
-        offsetX = lengthChange;
-        break;
-    case PIN_ORIENTATION::PIN_LEFT:
-        offsetX = -1 * lengthChange;
-        break;
-    case PIN_ORIENTATION::PIN_UP:
-        offsetY = -1 * lengthChange;
-        break;
-    case PIN_ORIENTATION::PIN_DOWN:
-        offsetY = lengthChange;
-        break;
+    case PIN_ORIENTATION::PIN_RIGHT: offsetX = lengthChange; break;
+    case PIN_ORIENTATION::PIN_LEFT: offsetX = -1 * lengthChange; break;
+    case PIN_ORIENTATION::PIN_UP: offsetY = -1 * lengthChange; break;
+    case PIN_ORIENTATION::PIN_DOWN: offsetY = lengthChange; break;
     }
 
     m_position += VECTOR2I( offsetX, offsetY );
@@ -1575,10 +1569,10 @@ void SCH_PIN::RotatePin( const VECTOR2I& aCenter, bool aRotateCCW )
         switch( GetOrientation() )
         {
         default:
-        case PIN_ORIENTATION::PIN_RIGHT: m_orientation = PIN_ORIENTATION::PIN_UP;    break;
-        case PIN_ORIENTATION::PIN_UP:    m_orientation = PIN_ORIENTATION::PIN_LEFT;  break;
-        case PIN_ORIENTATION::PIN_LEFT:  m_orientation = PIN_ORIENTATION::PIN_DOWN;  break;
-        case PIN_ORIENTATION::PIN_DOWN:  m_orientation = PIN_ORIENTATION::PIN_RIGHT; break;
+        case PIN_ORIENTATION::PIN_RIGHT: m_orientation = PIN_ORIENTATION::PIN_UP; break;
+        case PIN_ORIENTATION::PIN_UP: m_orientation = PIN_ORIENTATION::PIN_LEFT; break;
+        case PIN_ORIENTATION::PIN_LEFT: m_orientation = PIN_ORIENTATION::PIN_DOWN; break;
+        case PIN_ORIENTATION::PIN_DOWN: m_orientation = PIN_ORIENTATION::PIN_RIGHT; break;
         }
     }
     else
@@ -1588,10 +1582,10 @@ void SCH_PIN::RotatePin( const VECTOR2I& aCenter, bool aRotateCCW )
         switch( GetOrientation() )
         {
         default:
-        case PIN_ORIENTATION::PIN_RIGHT: m_orientation = PIN_ORIENTATION::PIN_DOWN;  break;
-        case PIN_ORIENTATION::PIN_UP:    m_orientation = PIN_ORIENTATION::PIN_RIGHT; break;
-        case PIN_ORIENTATION::PIN_LEFT:  m_orientation = PIN_ORIENTATION::PIN_UP;    break;
-        case PIN_ORIENTATION::PIN_DOWN:  m_orientation = PIN_ORIENTATION::PIN_LEFT;  break;
+        case PIN_ORIENTATION::PIN_RIGHT: m_orientation = PIN_ORIENTATION::PIN_DOWN; break;
+        case PIN_ORIENTATION::PIN_UP: m_orientation = PIN_ORIENTATION::PIN_RIGHT; break;
+        case PIN_ORIENTATION::PIN_LEFT: m_orientation = PIN_ORIENTATION::PIN_UP; break;
+        case PIN_ORIENTATION::PIN_DOWN: m_orientation = PIN_ORIENTATION::PIN_LEFT; break;
         }
     }
 }
@@ -1620,14 +1614,14 @@ void SCH_PIN::Plot( PLOTTER* aPlotter, bool aBackground, const SCH_PLOT_OPTS& aP
     VECTOR2I        pos = renderSettings->TransformCoordinate( m_position ) + aOffset;
 
     PlotPinType( aPlotter, pos, orient, aDimmed );
-    PlotPinTexts( aPlotter, pos, orient, part->GetPinNameOffset(), part->GetShowPinNumbers(),
-                  part->GetShowPinNames(), aDimmed );
+    PlotPinTexts( aPlotter, pos, orient, part->GetPinNameOffset(), part->GetShowPinNumbers(), part->GetShowPinNames(),
+                  aDimmed );
 }
 
 
 void SCH_PIN::GetMsgPanelInfo( EDA_DRAW_FRAME* aFrame, std::vector<MSG_PANEL_ITEM>& aList )
 {
-    SYMBOL*  symbol = GetParentSymbol();
+    SYMBOL* symbol = GetParentSymbol();
 
     aList.emplace_back( _( "Type" ), _( "Pin" ) );
 
@@ -1660,7 +1654,7 @@ void SCH_PIN::GetMsgPanelInfo( EDA_DRAW_FRAME* aFrame, std::vector<MSG_PANEL_ITE
                             UnescapeString( schsymbol->GetField( FIELD_T::VALUE )->GetText() ) );
     }
 
-#if defined(DEBUG)
+#if defined( DEBUG )
     if( !IsConnectivityDirty() && dynamic_cast<SCH_EDIT_FRAME*>( aFrame ) )
     {
         SCH_CONNECTION* conn = Connection();
@@ -1726,9 +1720,8 @@ wxString SCH_PIN::GetDefaultNetName( const SCH_SHEET_PATH& aPath, bool aForceNoC
     {
         for( const SCH_PIN* pin : symbol->GetPins( &aPath ) )
         {
-            if( pin->GetShownName() == GetShownName()
-                    && pin->GetShownNumber() != GetShownNumber()
-                    && pin->GetType() != ELECTRICAL_PINTYPE::PT_NC )
+            if( pin->GetShownName() == GetShownName() && pin->GetShownNumber() != GetShownNumber()
+                && pin->GetType() != ELECTRICAL_PINTYPE::PT_NC )
             {
                 fact.hasDuplicateName = true;
                 break;
@@ -1743,13 +1736,12 @@ wxString SCH_PIN::GetDefaultNetName( const SCH_SHEET_PATH& aPath, bool aForceNoC
                                       fact.shownNumber, fact.padNumber ) );
     }
 
-    const SCH_CONNECTIVITY::PIN_NAME_REFERENCE reference{
-        symbol->GetRef( &aPath, false ), symbol->GetRef( &aPath, true ), symbol->m_Uuid.AsString()
-    };
+    const SCH_CONNECTIVITY::PIN_NAME_REFERENCE reference{ symbol->GetRef( &aPath, false ),
+                                                          symbol->GetRef( &aPath, true ), symbol->m_Uuid.AsString() };
     const wxString name = SCH_CONNECTIVITY::RenderPinNetName( fact, reference, aForceNoConnect );
 
     if( !reference.reference.IsEmpty() && reference.reference.Last() != '?' )
-        m_net_name_map[ aPath ] = std::make_pair( name, aForceNoConnect );
+        m_net_name_map[aPath] = std::make_pair( name, aForceNoConnect );
 
     return name;
 }
@@ -1763,17 +1755,13 @@ const BOX2I SCH_PIN::ViewBBox() const
 
 std::vector<int> SCH_PIN::ViewGetLayers() const
 {
-    return { LAYER_DANGLING,    LAYER_DEVICE, LAYER_SELECTION_SHADOWS,
-             LAYER_OP_CURRENTS, LAYER_PINNAM, LAYER_PINNUM };
+    return { LAYER_DANGLING, LAYER_DEVICE, LAYER_SELECTION_SHADOWS, LAYER_OP_CURRENTS, LAYER_PINNAM, LAYER_PINNUM };
 }
 
 
-void SCH_PIN::validateExtentsCache( KIFONT::FONT* aFont, int aSize, const wxString& aText,
-                                    EXTENTS_CACHE* aCache ) const
+void SCH_PIN::validateExtentsCache( KIFONT::FONT* aFont, int aSize, const wxString& aText, EXTENTS_CACHE* aCache ) const
 {
-    if( aCache->m_Font == aFont
-        && aCache->m_FontSize == aSize
-        && aCache->m_Extents != VECTOR2I() )
+    if( aCache->m_Font == aFont && aCache->m_FontSize == aSize && aCache->m_Extents != VECTOR2I() )
     {
         return;
     }
@@ -1784,8 +1772,7 @@ void SCH_PIN::validateExtentsCache( KIFONT::FONT* aFont, int aSize, const wxStri
     VECTOR2D fontSize( aSize, aSize );
     int      penWidth = GetPenSizeForNormal( aSize );
 
-    aCache->m_Extents = aFont->StringBoundaryLimits( aText, fontSize, penWidth, false, false,
-                                                       GetFontMetrics() );
+    aCache->m_Extents = aFont->StringBoundaryLimits( aText, fontSize, penWidth, false, false, GetFontMetrics() );
 }
 
 
@@ -1793,8 +1780,7 @@ BOX2I SCH_PIN::GetBoundingBox( bool aIncludeLabelsOnInvisiblePins, bool aInclude
                                bool aIncludeElectricalType ) const
 {
     // Just defer to the cache
-    return GetLayoutCache().GetPinBoundingBox( aIncludeLabelsOnInvisiblePins,
-                                               aIncludeNameAndNumber,
+    return GetLayoutCache().GetPinBoundingBox( aIncludeLabelsOnInvisiblePins, aIncludeNameAndNumber,
                                                aIncludeElectricalType );
 }
 
@@ -1808,8 +1794,7 @@ PIN_LAYOUT_CACHE& SCH_PIN::GetLayoutCache() const
 }
 
 
-bool SCH_PIN::HasConnectivityChanges( const SCH_ITEM* aItem,
-                                      const SCH_SHEET_PATH* aInstance [[maybe_unused]] ) const
+bool SCH_PIN::HasConnectivityChanges( const SCH_ITEM* aItem, const SCH_SHEET_PATH* aInstance [[maybe_unused]] ) const
 {
     // Do not compare to ourself.
     if( aItem == this )
@@ -1901,9 +1886,7 @@ wxString SCH_PIN::GetItemDescription( UNITS_PROVIDER* aUnitsProvider, bool aFull
 
         const SCH_SYMBOL* symbol = static_cast<const SCH_SYMBOL*>( GetParentSymbol() );
 
-        return wxString::Format( "Symbol %s %s",
-                                 UnescapeString( symbol->GetCurrentSheetRef() ),
-                                 itemDesc );
+        return wxString::Format( "Symbol %s %s", UnescapeString( symbol->GetCurrentSheetRef() ), itemDesc );
     }
 
     return getItemDescription( nullptr );
@@ -1918,37 +1901,26 @@ wxString SCH_PIN::getItemDescription( ALT* aAlt ) const
 
     if( IsVisible() )
     {
-        if ( !name.IsEmpty() )
+        if( !name.IsEmpty() )
         {
-            return wxString::Format( _( "Pin %s [%s, %s, %s]" ),
-                                     GetShownNumber(),
-                                     name,
-                                     electricalTypeName,
+            return wxString::Format( _( "Pin %s [%s, %s, %s]" ), GetShownNumber(), name, electricalTypeName,
                                      pinShapeName );
         }
         else
         {
-            return wxString::Format( _( "Pin %s [%s, %s]" ),
-                                     GetShownNumber(),
-                                     electricalTypeName,
-                                     pinShapeName );
+            return wxString::Format( _( "Pin %s [%s, %s]" ), GetShownNumber(), electricalTypeName, pinShapeName );
         }
     }
     else
     {
         if( !name.IsEmpty() )
         {
-            return wxString::Format( _( "Hidden pin %s [%s, %s, %s]" ),
-                                     GetShownNumber(),
-                                     name,
-                                     electricalTypeName,
+            return wxString::Format( _( "Hidden pin %s [%s, %s, %s]" ), GetShownNumber(), name, electricalTypeName,
                                      pinShapeName );
         }
         else
         {
-            return wxString::Format( _( "Hidden pin %s [%s, %s]" ),
-                                     GetShownNumber(),
-                                     electricalTypeName,
+            return wxString::Format( _( "Hidden pin %s [%s, %s]" ), GetShownNumber(), electricalTypeName,
                                      pinShapeName );
         }
     }
@@ -1959,18 +1931,18 @@ namespace
 {
 struct PIN_COMPARISON_VIEW
 {
-    int unit;
-    int bodyStyle;
-    bool isPrivate;
-    VECTOR2I position;
-    const wxString& number;
-    std::optional<int> length;
-    PIN_ORIENTATION orientation;
-    GRAPHIC_PINSHAPE shape;
-    ELECTRICAL_PINTYPE type;
-    std::optional<bool> hidden;
-    std::optional<int> numberTextSize;
-    std::optional<int> nameTextSize;
+    int                                      unit;
+    int                                      bodyStyle;
+    bool                                     isPrivate;
+    VECTOR2I                                 position;
+    const wxString&                          number;
+    std::optional<int>                       length;
+    PIN_ORIENTATION                          orientation;
+    GRAPHIC_PINSHAPE                         shape;
+    ELECTRICAL_PINTYPE                       type;
+    std::optional<bool>                      hidden;
+    std::optional<int>                       numberTextSize;
+    std::optional<int>                       nameTextSize;
     const std::map<wxString, PIN_ALTERNATE>& alternates;
 
     int Compare( const PIN_COMPARISON_VIEW& aOther, int aCompareFlags ) const
@@ -2052,11 +2024,11 @@ struct PIN_COMPARISON_VIEW
 
 PIN_COMPARISON_VIEW pinComparisonView( const PIN_COMPARISON_DATA& aData )
 {
-    return { aData.unit, aData.bodyStyle, aData.isPrivate, aData.position, aData.number,
-             aData.length, aData.orientation, aData.shape, aData.type, aData.hidden,
+    return { aData.unit,           aData.bodyStyle,    aData.isPrivate, aData.position, aData.number,
+             aData.length,         aData.orientation,  aData.shape,     aData.type,     aData.hidden,
              aData.numberTextSize, aData.nameTextSize, aData.alternates };
 }
-}
+} // namespace
 
 int PIN_COMPARISON_DATA::Compare( const PIN_COMPARISON_DATA& aOther, int aCompareFlags ) const
 {
@@ -2066,8 +2038,8 @@ int PIN_COMPARISON_DATA::Compare( const PIN_COMPARISON_DATA& aOther, int aCompar
 PIN_COMPARISON_DATA SCH_PIN::ComparisonData() const
 {
     wxCHECK( dynamic_cast<const LIB_SYMBOL*>( GetParentSymbol() ), {} );
-    return { GetUnit(), GetBodyStyle(), IsPrivate(), m_position, m_number, m_name, m_length,
-             m_orientation, m_shape, m_type, m_hidden, m_numTextSize, m_nameTextSize, m_alternates };
+    return { GetUnit(),     GetBodyStyle(), IsPrivate(), m_position, m_number,      m_name,         m_length,
+             m_orientation, m_shape,        m_type,      m_hidden,   m_numTextSize, m_nameTextSize, m_alternates };
 }
 
 
@@ -2086,12 +2058,13 @@ int SCH_PIN::compare( const SCH_ITEM& aOther, int aCompareFlags ) const
 
     if( dynamic_cast<const LIB_SYMBOL*>( GetParentSymbol() ) )
     {
-        const PIN_COMPARISON_VIEW lhs{ GetUnit(), GetBodyStyle(), IsPrivate(), m_position, m_number,
-                                       m_length, m_orientation, m_shape, m_type, m_hidden, m_numTextSize,
-                                       m_nameTextSize, m_alternates };
-        const PIN_COMPARISON_VIEW rhs{ tmp->GetUnit(), tmp->GetBodyStyle(), tmp->IsPrivate(), tmp->m_position,
-                                       tmp->m_number, tmp->m_length, tmp->m_orientation, tmp->m_shape, tmp->m_type,
-                                       tmp->m_hidden, tmp->m_numTextSize, tmp->m_nameTextSize, tmp->m_alternates };
+        const PIN_COMPARISON_VIEW lhs{ GetUnit(),     GetBodyStyle(), IsPrivate(), m_position, m_number,
+                                       m_length,      m_orientation,  m_shape,     m_type,     m_hidden,
+                                       m_numTextSize, m_nameTextSize, m_alternates };
+        const PIN_COMPARISON_VIEW rhs{ tmp->GetUnit(),   tmp->GetBodyStyle(), tmp->IsPrivate(),   tmp->m_position,
+                                       tmp->m_number,    tmp->m_length,       tmp->m_orientation, tmp->m_shape,
+                                       tmp->m_type,      tmp->m_hidden,       tmp->m_numTextSize, tmp->m_nameTextSize,
+                                       tmp->m_alternates };
         return lhs.Compare( rhs, aCompareFlags );
     }
 
@@ -2215,7 +2188,7 @@ bool SCH_PIN::operator==( const SCH_PIN& aPin ) const
     if( GetShape() != aPin.GetShape() )
         return false;
 
-    if( GetType() != aPin.GetType() )       // Electrical type
+    if( GetType() != aPin.GetType() ) // Electrical type
         return false;
 
     if( IsVisible() != aPin.IsVisible() )
@@ -2304,13 +2277,12 @@ std::ostream& SCH_PIN::operator<<( std::ostream& aStream )
 }
 
 
-#if defined(DEBUG)
+#if defined( DEBUG )
 
 void SCH_PIN::Show( int nestLevel, std::ostream& os ) const
 {
-    NestedSpace( nestLevel, os ) << '<' << GetClass().Lower().mb_str()
-                                 << " num=\"" << m_number.mb_str()
-                                 << '"' << "/>\n";
+    NestedSpace( nestLevel, os ) << '<' << GetClass().Lower().mb_str() << " num=\"" << m_number.mb_str() << '"'
+                                 << "/>\n";
 }
 
 #endif
@@ -2331,33 +2303,33 @@ static struct SCH_PIN_DESC
 
         if( pinTypeEnum.Choices().GetCount() == 0 )
         {
-            pinTypeEnum.Map( ELECTRICAL_PINTYPE::PT_INPUT,         _HKI( "Input" ) )
-                       .Map( ELECTRICAL_PINTYPE::PT_OUTPUT,        _HKI( "Output" ) )
-                       .Map( ELECTRICAL_PINTYPE::PT_BIDI,          _HKI( "Bidirectional" ) )
-                       .Map( ELECTRICAL_PINTYPE::PT_TRISTATE,      _HKI( "Tri-state" ) )
-                       .Map( ELECTRICAL_PINTYPE::PT_PASSIVE,       _HKI( "Passive" ) )
-                       .Map( ELECTRICAL_PINTYPE::PT_NIC,           _HKI( "Free" ) )
-                       .Map( ELECTRICAL_PINTYPE::PT_UNSPECIFIED,   _HKI( "Unspecified" ) )
-                       .Map( ELECTRICAL_PINTYPE::PT_POWER_IN,      _HKI( "Power input" ) )
-                       .Map( ELECTRICAL_PINTYPE::PT_POWER_OUT,     _HKI( "Power output" ) )
-                       .Map( ELECTRICAL_PINTYPE::PT_OPENCOLLECTOR, _HKI( "Open collector" ) )
-                       .Map( ELECTRICAL_PINTYPE::PT_OPENEMITTER,   _HKI( "Open emitter" ) )
-                       .Map( ELECTRICAL_PINTYPE::PT_NC,            _HKI( "Unconnected" ) );
+            pinTypeEnum.Map( ELECTRICAL_PINTYPE::PT_INPUT, _HKI( "Input" ) )
+                    .Map( ELECTRICAL_PINTYPE::PT_OUTPUT, _HKI( "Output" ) )
+                    .Map( ELECTRICAL_PINTYPE::PT_BIDI, _HKI( "Bidirectional" ) )
+                    .Map( ELECTRICAL_PINTYPE::PT_TRISTATE, _HKI( "Tri-state" ) )
+                    .Map( ELECTRICAL_PINTYPE::PT_PASSIVE, _HKI( "Passive" ) )
+                    .Map( ELECTRICAL_PINTYPE::PT_NIC, _HKI( "Free" ) )
+                    .Map( ELECTRICAL_PINTYPE::PT_UNSPECIFIED, _HKI( "Unspecified" ) )
+                    .Map( ELECTRICAL_PINTYPE::PT_POWER_IN, _HKI( "Power input" ) )
+                    .Map( ELECTRICAL_PINTYPE::PT_POWER_OUT, _HKI( "Power output" ) )
+                    .Map( ELECTRICAL_PINTYPE::PT_OPENCOLLECTOR, _HKI( "Open collector" ) )
+                    .Map( ELECTRICAL_PINTYPE::PT_OPENEMITTER, _HKI( "Open emitter" ) )
+                    .Map( ELECTRICAL_PINTYPE::PT_NC, _HKI( "Unconnected" ) );
         }
 
         auto& pinShapeEnum = ENUM_MAP<GRAPHIC_PINSHAPE>::Instance();
 
         if( pinShapeEnum.Choices().GetCount() == 0 )
         {
-            pinShapeEnum.Map( GRAPHIC_PINSHAPE::LINE,               _HKI( "Line" ) )
-                        .Map( GRAPHIC_PINSHAPE::INVERTED,           _HKI( "Inverted" ) )
-                        .Map( GRAPHIC_PINSHAPE::CLOCK,              _HKI( "Clock" ) )
-                        .Map( GRAPHIC_PINSHAPE::INVERTED_CLOCK,     _HKI( "Inverted clock" ) )
-                        .Map( GRAPHIC_PINSHAPE::INPUT_LOW,          _HKI( "Input low" ) )
-                        .Map( GRAPHIC_PINSHAPE::CLOCK_LOW,          _HKI( "Clock low" ) )
-                        .Map( GRAPHIC_PINSHAPE::OUTPUT_LOW,         _HKI( "Output low" ) )
-                        .Map( GRAPHIC_PINSHAPE::FALLING_EDGE_CLOCK, _HKI( "Falling edge clock" ) )
-                        .Map( GRAPHIC_PINSHAPE::NONLOGIC,           _HKI( "NonLogic" ) );
+            pinShapeEnum.Map( GRAPHIC_PINSHAPE::LINE, _HKI( "Line" ) )
+                    .Map( GRAPHIC_PINSHAPE::INVERTED, _HKI( "Inverted" ) )
+                    .Map( GRAPHIC_PINSHAPE::CLOCK, _HKI( "Clock" ) )
+                    .Map( GRAPHIC_PINSHAPE::INVERTED_CLOCK, _HKI( "Inverted clock" ) )
+                    .Map( GRAPHIC_PINSHAPE::INPUT_LOW, _HKI( "Input low" ) )
+                    .Map( GRAPHIC_PINSHAPE::CLOCK_LOW, _HKI( "Clock low" ) )
+                    .Map( GRAPHIC_PINSHAPE::OUTPUT_LOW, _HKI( "Output low" ) )
+                    .Map( GRAPHIC_PINSHAPE::FALLING_EDGE_CLOCK, _HKI( "Falling edge clock" ) )
+                    .Map( GRAPHIC_PINSHAPE::NONLOGIC, _HKI( "NonLogic" ) );
         }
 
         auto& orientationEnum = ENUM_MAP<PIN_ORIENTATION>::Instance();
@@ -2365,19 +2337,18 @@ static struct SCH_PIN_DESC
         if( orientationEnum.Choices().GetCount() == 0 )
         {
             orientationEnum.Map( PIN_ORIENTATION::PIN_RIGHT, _HKI( "Right" ) )
-                           .Map( PIN_ORIENTATION::PIN_LEFT,  _HKI( "Left" ) )
-                           .Map( PIN_ORIENTATION::PIN_UP,    _HKI( "Up" ) )
-                           .Map( PIN_ORIENTATION::PIN_DOWN,  _HKI( "Down" ) );
+                    .Map( PIN_ORIENTATION::PIN_LEFT, _HKI( "Left" ) )
+                    .Map( PIN_ORIENTATION::PIN_UP, _HKI( "Up" ) )
+                    .Map( PIN_ORIENTATION::PIN_DOWN, _HKI( "Down" ) );
         }
 
-        auto isSymbolEditor =
-                []( INSPECTABLE* aItem ) -> bool
-                {
-                    if( SCH_PIN* pin = dynamic_cast<SCH_PIN*>( aItem ) )
-                        return dynamic_cast<LIB_SYMBOL*>( pin->GetParentSymbol() ) != nullptr;
+        auto isSymbolEditor = []( INSPECTABLE* aItem ) -> bool
+        {
+            if( SCH_PIN* pin = dynamic_cast<SCH_PIN*>( aItem ) )
+                return dynamic_cast<LIB_SYMBOL*>( pin->GetParentSymbol() ) != nullptr;
 
-                    return false;
-                };
+            return false;
+        };
 
         PROPERTY_MANAGER& propMgr = PROPERTY_MANAGER::Instance();
         REGISTER_TYPE( SCH_PIN );
@@ -2387,53 +2358,49 @@ static struct SCH_PIN_DESC
         // Lock state is inherited from parent symbol (no independent locking of child items)
         propMgr.Mask( TYPE_HASH( SCH_PIN ), TYPE_HASH( SCH_ITEM ), _HKI( "Locked" ) );
 
-        propMgr.AddProperty( new PROPERTY<SCH_PIN, wxString>( _HKI( "Pin Name" ),
-                    &SCH_PIN::SetName, &SCH_PIN::GetName ) )
+        propMgr.AddProperty(
+                       new PROPERTY<SCH_PIN, wxString>( _HKI( "Pin Name" ), &SCH_PIN::SetName, &SCH_PIN::GetName ) )
                 .SetWriteableFunc( isSymbolEditor );
 
-        propMgr.AddProperty( new PROPERTY<SCH_PIN, wxString>( _HKI( "Pin Number" ),
-                    &SCH_PIN::SetNumber, &SCH_PIN::GetNumber ) )
+        propMgr.AddProperty( new PROPERTY<SCH_PIN, wxString>( _HKI( "Pin Number" ), &SCH_PIN::SetNumber,
+                                                              &SCH_PIN::GetNumber ) )
                 .SetWriteableFunc( isSymbolEditor );
 
         propMgr.AddProperty( new PROPERTY_ENUM<SCH_PIN, ELECTRICAL_PINTYPE>( _HKI( "Electrical Type" ),
-                    &SCH_PIN::SetType, &SCH_PIN::GetType ) )
+                                                                             &SCH_PIN::SetType, &SCH_PIN::GetType ) )
                 .SetWriteableFunc( isSymbolEditor );
 
-        propMgr.AddProperty( new PROPERTY_ENUM<SCH_PIN, GRAPHIC_PINSHAPE>( _HKI( "Graphic Style" ),
-                    &SCH_PIN::SetShape, &SCH_PIN::GetShape ) )
+        propMgr.AddProperty( new PROPERTY_ENUM<SCH_PIN, GRAPHIC_PINSHAPE>( _HKI( "Graphic Style" ), &SCH_PIN::SetShape,
+                                                                           &SCH_PIN::GetShape ) )
                 .SetWriteableFunc( isSymbolEditor );
 
-        propMgr.AddProperty( new PROPERTY<SCH_PIN, int>( _HKI( "Position X" ),
-                    &SCH_PIN::SetX, &SCH_PIN::GetX, PROPERTY_DISPLAY::PT_COORD ) )
+        propMgr.AddProperty( new PROPERTY<SCH_PIN, int>( _HKI( "Position X" ), &SCH_PIN::SetX, &SCH_PIN::GetX,
+                                                         PROPERTY_DISPLAY::PT_COORD ) )
                 .SetAvailableFunc( isSymbolEditor );
 
-        propMgr.AddProperty( new PROPERTY<SCH_PIN, int>( _HKI( "Position Y" ),
-                    &SCH_PIN::SetY, &SCH_PIN::GetY, PROPERTY_DISPLAY::PT_COORD ) )
+        propMgr.AddProperty( new PROPERTY<SCH_PIN, int>( _HKI( "Position Y" ), &SCH_PIN::SetY, &SCH_PIN::GetY,
+                                                         PROPERTY_DISPLAY::PT_COORD ) )
                 .SetAvailableFunc( isSymbolEditor );
 
-        propMgr.AddProperty( new PROPERTY_ENUM<SCH_PIN, PIN_ORIENTATION>( _HKI( "Orientation" ),
-                    &SCH_PIN::SetOrientation, &SCH_PIN::GetOrientation ) )
+        propMgr.AddProperty( new PROPERTY_ENUM<SCH_PIN, PIN_ORIENTATION>(
+                                     _HKI( "Orientation" ), &SCH_PIN::SetOrientation, &SCH_PIN::GetOrientation ) )
                 .SetWriteableFunc( isSymbolEditor );
 
-        propMgr.AddProperty( new PROPERTY<SCH_PIN, int>( _HKI( "Length" ),
-                    &SCH_PIN::ChangeLength, &SCH_PIN::GetLength,
-                    PROPERTY_DISPLAY::PT_SIZE ) )
+        propMgr.AddProperty( new PROPERTY<SCH_PIN, int>( _HKI( "Length" ), &SCH_PIN::ChangeLength, &SCH_PIN::GetLength,
+                                                         PROPERTY_DISPLAY::PT_SIZE ) )
                 .SetWriteableFunc( isSymbolEditor );
 
-        propMgr.AddProperty( new PROPERTY<SCH_PIN, int>( _HKI( "Name Text Size" ),
-                    &SCH_PIN::SetNameTextSize, &SCH_PIN::GetNameTextSize,
-                    PROPERTY_DISPLAY::PT_SIZE ) )
+        propMgr.AddProperty( new PROPERTY<SCH_PIN, int>( _HKI( "Name Text Size" ), &SCH_PIN::SetNameTextSize,
+                                                         &SCH_PIN::GetNameTextSize, PROPERTY_DISPLAY::PT_SIZE ) )
                 .SetAvailableFunc( isSymbolEditor );
 
-        propMgr.AddProperty( new PROPERTY<SCH_PIN, int>( _HKI( "Number Text Size" ),
-                    &SCH_PIN::SetNumberTextSize, &SCH_PIN::GetNumberTextSize,
-                    PROPERTY_DISPLAY::PT_SIZE ) )
+        propMgr.AddProperty( new PROPERTY<SCH_PIN, int>( _HKI( "Number Text Size" ), &SCH_PIN::SetNumberTextSize,
+                                                         &SCH_PIN::GetNumberTextSize, PROPERTY_DISPLAY::PT_SIZE ) )
                 .SetAvailableFunc( isSymbolEditor );
 
-        propMgr.AddProperty( new PROPERTY<SCH_PIN, bool>( _HKI( "Visible" ),
-                    &SCH_PIN::SetVisible, &SCH_PIN::IsVisible ) )
+        propMgr.AddProperty(
+                       new PROPERTY<SCH_PIN, bool>( _HKI( "Visible" ), &SCH_PIN::SetVisible, &SCH_PIN::IsVisible ) )
                 .SetAvailableFunc( isSymbolEditor );
-
     }
 } _SCH_PIN_DESC;
 

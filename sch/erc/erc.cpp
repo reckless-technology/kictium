@@ -28,7 +28,7 @@
 #include <kiface_services.h>
 #include <advanced_config.h>
 #include <connectivity/conn_facade.h>
-#include <common.h>     // for ExpandEnvVarSubstitutions
+#include <common.h> // for ExpandEnvVarSubstitutions
 #include <erc/erc.h>
 #include <erc/erc_sch_pin_context.h>
 #include <gal/graphics_abstraction_layer.h>
@@ -178,8 +178,8 @@ std::vector<SCH_CONNECTIVITY::FOOTPRINT_SOURCE> collectFootprints( SCHEMATIC& aS
             const auto& symbol = *static_cast<SCH_SYMBOL*>( item );
             const auto& library = symbol.GetLibSymbolRef();
             result.push_back( { path.PathRef(), symbol.m_Uuid, symbol.GetPosition(),
-                    symbol.GetFootprintFieldText( &path, RESOLVED ),
-                    library ? library->GetFPFilters() : wxArrayString() } );
+                                symbol.GetFootprintFieldText( &path, RESOLVED ),
+                                library ? library->GetFPFilters() : wxArrayString() } );
         }
     }
 
@@ -223,16 +223,17 @@ std::vector<SCH_CONNECTIVITY::NAMED_ITEM> collectNamedItems( SCHEMATIC& aSchemat
                 }
                 else if( item->Type() == SCH_PIN_T )
                 {
-                    auto* pin = static_cast<SCH_PIN*>( item );
+                    auto*       pin = static_cast<SCH_PIN*>( item );
                     SCH_SYMBOL* symbol = static_cast<SCH_SYMBOL*>( pin->GetParentSymbol() );
 
                     if( !pin->IsPower() || !symbol )
                         continue;
 
                     const wxString name = !aSimilar && pin->IsGlobalPower() && !symbol->IsGlobalPower()
-                                                  ? pin->GetShownName() : symbol->GetValue( &sheet, FOR_NETNAME );
-                    result.push_back( { sheet.PathRef(), item->m_Uuid, item->GetPosition(), name,
-                                        SCH_PIN_T, pin->IsGlobalPower() } );
+                                                  ? pin->GetShownName()
+                                                  : symbol->GetValue( &sheet, FOR_NETNAME );
+                    result.push_back( { sheet.PathRef(), item->m_Uuid, item->GetPosition(), name, SCH_PIN_T,
+                                        pin->IsGlobalPower() } );
                 }
             }
         }
@@ -252,7 +253,7 @@ void reportNameConflict( ERC_MARKER_PLACER& aMarkers, ERC_SETTINGS& aSettings, E
     aMarkers.Place( std::move( item ), aMain.sheet, aMain.position, aMain.sheet, aAux.sheet );
 }
 
-}
+} // namespace
 
 
 /* ERC tests :
@@ -270,69 +271,34 @@ void reportNameConflict( ERC_MARKER_PLACER& aMarkers, ERC_SETTINGS& aSettings, E
  */
 
 // Messages for matrix rows:
-const wxString CommentERC_H[] =
-{
-    _( "Input Pin" ),
-    _( "Output Pin" ),
-    _( "Bidirectional Pin" ),
-    _( "Tri-State Pin" ),
-    _( "Passive Pin" ),
-    _( "Free Pin" ),
-    _( "Unspecified Pin" ),
-    _( "Power Input Pin" ),
-    _( "Power Output Pin" ),
-    _( "Open Collector" ),
-    _( "Open Emitter" ),
-    _( "No Connection" )
-};
+const wxString CommentERC_H[] = { _( "Input Pin" ),       _( "Output Pin" ),      _( "Bidirectional Pin" ),
+                                  _( "Tri-State Pin" ),   _( "Passive Pin" ),     _( "Free Pin" ),
+                                  _( "Unspecified Pin" ), _( "Power Input Pin" ), _( "Power Output Pin" ),
+                                  _( "Open Collector" ),  _( "Open Emitter" ),    _( "No Connection" ) };
 
 // Messages for matrix columns
-const wxString CommentERC_V[] =
-{
-    _( "Input Pin" ),
-    _( "Output Pin" ),
-    _( "Bidirectional Pin" ),
-    _( "Tri-State Pin" ),
-    _( "Passive Pin" ),
-    _( "Free Pin" ),
-    _( "Unspecified Pin" ),
-    _( "Power Input Pin" ),
-    _( "Power Output Pin" ),
-    _( "Open Collector" ),
-    _( "Open Emitter" ),
-    _( "No Connection" )
-};
+const wxString CommentERC_V[] = { _( "Input Pin" ),       _( "Output Pin" ),      _( "Bidirectional Pin" ),
+                                  _( "Tri-State Pin" ),   _( "Passive Pin" ),     _( "Free Pin" ),
+                                  _( "Unspecified Pin" ), _( "Power Input Pin" ), _( "Power Output Pin" ),
+                                  _( "Open Collector" ),  _( "Open Emitter" ),    _( "No Connection" ) };
 
 
 // List of pin types that are considered drivers for usual input pins
 // i.e. pin type = ELECTRICAL_PINTYPE::PT_INPUT, but not PT_POWER_IN
 // that need only a PT_POWER_OUT pin type to be driven
-const std::set<ELECTRICAL_PINTYPE> DrivingPinTypes =
-{
-    ELECTRICAL_PINTYPE::PT_OUTPUT,
-    ELECTRICAL_PINTYPE::PT_POWER_OUT,
-    ELECTRICAL_PINTYPE::PT_PASSIVE,
-    ELECTRICAL_PINTYPE::PT_TRISTATE,
-    ELECTRICAL_PINTYPE::PT_BIDI
-};
+const std::set<ELECTRICAL_PINTYPE> DrivingPinTypes = { ELECTRICAL_PINTYPE::PT_OUTPUT, ELECTRICAL_PINTYPE::PT_POWER_OUT,
+                                                       ELECTRICAL_PINTYPE::PT_PASSIVE, ELECTRICAL_PINTYPE::PT_TRISTATE,
+                                                       ELECTRICAL_PINTYPE::PT_BIDI };
 
 // List of pin types that are considered drivers for power pins
 // In fact only a ELECTRICAL_PINTYPE::PT_POWER_OUT pin type can drive
 // power input pins
-const std::set<ELECTRICAL_PINTYPE> DrivingPowerPinTypes =
-{
-    ELECTRICAL_PINTYPE::PT_POWER_OUT
-};
+const std::set<ELECTRICAL_PINTYPE> DrivingPowerPinTypes = { ELECTRICAL_PINTYPE::PT_POWER_OUT };
 
 // List of pin types that require a driver elsewhere on the net
-const std::set<ELECTRICAL_PINTYPE> DrivenPinTypes =
-{
-    ELECTRICAL_PINTYPE::PT_INPUT,
-    ELECTRICAL_PINTYPE::PT_POWER_IN
-};
+const std::set<ELECTRICAL_PINTYPE> DrivenPinTypes = { ELECTRICAL_PINTYPE::PT_INPUT, ELECTRICAL_PINTYPE::PT_POWER_IN };
 
-extern void CheckDuplicatePins( LIB_SYMBOL* aSymbol, std::vector<wxString>& aMessages,
-                                UNITS_PROVIDER* aUnitsProvider );
+extern void CheckDuplicatePins( LIB_SYMBOL* aSymbol, std::vector<wxString>& aMessages, UNITS_PROVIDER* aUnitsProvider );
 
 ERC_TESTER::ERC_TESTER( SCHEMATIC* aSchematic, bool aShowAllErrors ) :
         m_schematic( aSchematic ),
@@ -354,7 +320,7 @@ int ERC_TESTER::TestDuplicateSheetNames( bool aCreateMarker )
     // Preflight callers validate fresh edits before connectivity has been rebuilt
     if( aCreateMarker && ADVANCED_CFG::GetCfg().m_ConnectivityEngine )
     {
-        const auto errors = m_schematic->Connectivity().Engine().DuplicateSheetNames();
+        const auto        errors = m_schematic->Connectivity().Engine().DuplicateSheetNames();
         ERC_MARKER_PLACER markers( *m_schematic );
 
         for( const auto& error : errors )
@@ -368,7 +334,7 @@ int ERC_TESTER::TestDuplicateSheetNames( bool aCreateMarker )
 
     for( const SCH_SHEET_PATH& path : m_schematic->Hierarchy() )
     {
-        SCH_SCREEN* screen = path.LastScreen();
+        SCH_SCREEN*             screen = path.LastScreen();
         std::vector<SCH_SHEET*> list;
 
         for( SCH_ITEM* item : screen->Items().OfType( SCH_SHEET_T ) )
@@ -427,21 +393,20 @@ int ERC_TESTER::TestPinMap( KIFACE* aCvPcb, PROJECT* aProject )
 
     std::map<wxString, std::set<wxString>> padCache;
 
-    auto getPads =
-            [&]( const wxString& aFootprintId ) -> const std::set<wxString>&
-            {
-                auto it = padCache.find( aFootprintId );
+    auto getPads = [&]( const wxString& aFootprintId ) -> const std::set<wxString>&
+    {
+        auto it = padCache.find( aFootprintId );
 
-                if( it != padCache.end() )
-                    return it->second;
+        if( it != padCache.end() )
+            return it->second;
 
-                std::set<wxString>& pads = padCache[aFootprintId];
+        std::set<wxString>& pads = padCache[aFootprintId];
 
-                if( padFetcher && !aFootprintId.IsEmpty() )
-                    padFetcher( aFootprintId, aProject, pads );
+        if( padFetcher && !aFootprintId.IsEmpty() )
+            padFetcher( aFootprintId, aProject, pads );
 
-                return pads;
-            };
+        return pads;
+    };
 
     // Pin maps and the symbol's pin numbers are library-symbol properties, so iterate unique
     // screens (not sheet paths) to avoid double-reporting on reused hierarchical sheets.
@@ -468,17 +433,16 @@ int ERC_TESTER::TestPinMap( KIFACE* aCvPcb, PROJECT* aProject )
             const std::set<wxString>& pinNumbers = source.pinNumbers;
             const JUMPER_GROUP_SET&   jumperGroups = source.jumperGroups;
 
-            auto sharesJumperGroup =
-                    [&]( const wxString& aPinA, const wxString& aPinB )
-                    {
-                        for( const JUMPER_GROUP& group : jumperGroups.GetAll() )
-                        {
-                            if( group.Contains( aPinA ) && group.Contains( aPinB ) )
-                                return true;
-                        }
+            auto sharesJumperGroup = [&]( const wxString& aPinA, const wxString& aPinB )
+            {
+                for( const JUMPER_GROUP& group : jumperGroups.GetAll() )
+                {
+                    if( group.Contains( aPinA ) && group.Contains( aPinB ) )
+                        return true;
+                }
 
-                        return false;
-                    };
+                return false;
+            };
 
             for( const PIN_MAP& map : maps.GetAll() )
             {
@@ -491,8 +455,7 @@ int ERC_TESTER::TestPinMap( KIFACE* aCvPcb, PROJECT* aProject )
 
                         std::shared_ptr<ERC_ITEM> ercItem = ERC_ITEM::Create( ERCE_PIN_MAP_STALE_PIN );
 
-                        msg.Printf( _( "Pin map '%s' references unknown symbol pin '%s'" ),
-                                    map.GetName(),
+                        msg.Printf( _( "Pin map '%s' references unknown symbol pin '%s'" ), map.GetName(),
                                     entry.m_PinNumber );
 
                         ercItem->SetItems( source.id );
@@ -529,10 +492,8 @@ int ERC_TESTER::TestPinMap( KIFACE* aCvPcb, PROJECT* aProject )
                             {
                                 std::shared_ptr<ERC_ITEM> ercItem = ERC_ITEM::Create( ERCE_PIN_MAP_DUPLICATE_PAD );
 
-                                msg.Printf( _( "Symbol pins '%s' and '%s' both map to pad '%s'" ),
-                                            it->second,
-                                            entry.m_PinNumber,
-                                            pad );
+                                msg.Printf( _( "Symbol pins '%s' and '%s' both map to pad '%s'" ), it->second,
+                                            entry.m_PinNumber, pad );
 
                                 ercItem->SetItems( source.id );
                                 ercItem->SetErrorMessage( msg );
@@ -568,9 +529,7 @@ int ERC_TESTER::TestPinMap( KIFACE* aCvPcb, PROJECT* aProject )
                             std::shared_ptr<ERC_ITEM> ercItem = ERC_ITEM::Create( ERCE_PIN_MAP_BAD_PAD );
 
                             msg.Printf( _( "Pin map '%s' references pad '%s' not present on footprint '%s'" ),
-                                        boundMap->GetName(),
-                                        pad,
-                                        assoc.m_FootprintLibId.GetUniStringLibId() );
+                                        boundMap->GetName(), pad, assoc.m_FootprintLibId.GetUniStringLibId() );
 
                             ercItem->SetItems( source.id );
                             ercItem->SetErrorMessage( msg );
@@ -585,23 +544,20 @@ int ERC_TESTER::TestPinMap( KIFACE* aCvPcb, PROJECT* aProject )
 
     if( m_settings.IsTestEnabled( ERCE_PIN_MAP_UNMAPPED_PIN ) && padFetcher )
     {
-        auto report =
-                [&]( const SCH_SHEET_PATH& sheet, const KIID& pin, const VECTOR2I& position, const wxString& number,
-                     const wxString& footprint )
-                {
-                    std::shared_ptr<ERC_ITEM> error = ERC_ITEM::Create( ERCE_PIN_MAP_UNMAPPED_PIN );
+        auto report = [&]( const SCH_SHEET_PATH& sheet, const KIID& pin, const VECTOR2I& position,
+                           const wxString& number, const wxString& footprint )
+        {
+            std::shared_ptr<ERC_ITEM> error = ERC_ITEM::Create( ERCE_PIN_MAP_UNMAPPED_PIN );
 
-                    msg.Printf( _( "Pin '%s' is connected but maps to no pad on footprint '%s'" ),
-                                number,
-                                footprint );
+            msg.Printf( _( "Pin '%s' is connected but maps to no pad on footprint '%s'" ), number, footprint );
 
-                    error->SetItems( pin );
-                    error->SetSheetSpecificPath( sheet );
-                    error->SetItemsSheetPaths( sheet );
-                    error->SetErrorMessage( msg );
-                    sheet.LastScreen()->Append( new SCH_MARKER( std::move( error ), position ) );
-                    ++errors;
-                };
+            error->SetItems( pin );
+            error->SetSheetSpecificPath( sheet );
+            error->SetItemsSheetPaths( sheet );
+            error->SetErrorMessage( msg );
+            sheet.LastScreen()->Append( new SCH_MARKER( std::move( error ), position ) );
+            ++errors;
+        };
 
         if( ADVANCED_CFG::GetCfg().m_ConnectivityEngine )
         {
@@ -677,32 +633,31 @@ void ERC_TESTER::TestTextVars( DS_PROXY_VIEW_ITEM* aDrawingSheet )
     // so `\${ERC_ERROR ...}` stays inert.  (The group is just to make it easier for a human to parse.)
     static wxRegEx varRefRegEx( wxT( "(^|[^\\\\])\\$\\{.*\\}.*" ) );
 
-    auto reportAssertions =
-            []( const KIID& item, const SCH_SHEET_PATH& sheet, SCH_SCREEN* screen,
-                const std::vector<SCH_CONNECTIVITY::TEXT_ASSERTION>& assertions, const VECTOR2I& pos )
+    auto reportAssertions = []( const KIID& item, const SCH_SHEET_PATH& sheet, SCH_SCREEN* screen,
+                                const std::vector<SCH_CONNECTIVITY::TEXT_ASSERTION>& assertions, const VECTOR2I& pos )
+    {
+        for( const auto& assertion : assertions )
+        {
+            auto     ercItem = ERC_ITEM::Create( assertion.warning ? ERCE_GENERIC_WARNING : ERCE_GENERIC_ERROR );
+            wxString message = assertion.message;
+
+            if( item != niluuid )
             {
-                for( const auto& assertion : assertions )
-                {
-                    auto ercItem = ERC_ITEM::Create( assertion.warning ? ERCE_GENERIC_WARNING : ERCE_GENERIC_ERROR );
-                    wxString message = assertion.message;
+                ercItem->SetItems( std::vector<KIID>{ item } );
+                ercItem->SetItemsSheetPaths( sheet );
+            }
+            else
+            {
+                message += _( " (in drawing sheet)" );
+            }
 
-                    if( item != niluuid )
-                    {
-                        ercItem->SetItems( std::vector<KIID>{ item } );
-                        ercItem->SetItemsSheetPaths( sheet );
-                    }
-                    else
-                    {
-                        message += _( " (in drawing sheet)" );
-                    }
+            ercItem->SetSheetSpecificPath( sheet );
+            ercItem->SetErrorMessage( message );
+            screen->Append( new SCH_MARKER( std::move( ercItem ), pos ) );
+        }
 
-                    ercItem->SetSheetSpecificPath( sheet );
-                    ercItem->SetErrorMessage( message );
-                    screen->Append( new SCH_MARKER( std::move( ercItem ), pos ) );
-                }
-
-                return !assertions.empty();
-            };
+        return !assertions.empty();
+    };
 
     if( aDrawingSheet && !ADVANCED_CFG::GetCfg().m_ConnectivityEngine )
     {
@@ -720,8 +675,8 @@ void ERC_TESTER::TestTextVars( DS_PROXY_VIEW_ITEM* aDrawingSheet )
         SCH_SCREEN* screen = sheet.LastScreen();
 
         const auto sources = ADVANCED_CFG::GetCfg().m_ConnectivityEngine
-                                                    ? m_schematic->Connectivity().TextChecks( sheet.PathRef() )
-                                                    : SCH_CONNECTIVITY::ExtractTextChecks( *screen, sheet );
+                                     ? m_schematic->Connectivity().TextChecks( sheet.PathRef() )
+                                     : SCH_CONNECTIVITY::ExtractTextChecks( *screen, sheet );
 
         for( const auto& source : sources )
         {
@@ -886,15 +841,15 @@ int ERC_TESTER::TestFieldNameWhitespace()
 
     if( ADVANCED_CFG::GetCfg().m_ConnectivityEngine )
     {
-        const auto errors = m_schematic->Connectivity().Engine().InvalidFieldNames();
+        const auto        errors = m_schematic->Connectivity().Engine().InvalidFieldNames();
         ERC_MARKER_PLACER markers( *m_schematic );
 
         for( const auto& error : errors )
         {
-            markers.Report( ERCE_FIELD_NAME_WHITESPACE, { error.field.owner, error.field.field }, error.sheet,
-                            error.field.position, ITEM_PATHS::BOTH,
-                            wxString::Format( _( "Field name has leading or trailing whitespace: '%s'" ),
-                                              error.field.name ) );
+            markers.Report(
+                    ERCE_FIELD_NAME_WHITESPACE, { error.field.owner, error.field.field }, error.sheet,
+                    error.field.position, ITEM_PATHS::BOTH,
+                    wxString::Format( _( "Field name has leading or trailing whitespace: '%s'" ), error.field.name ) );
         }
 
         return markers.Count();
@@ -920,10 +875,8 @@ int ERC_TESTER::TestFieldNameWhitespace()
                     ercItem->SetItems( symbol, &field );
                     ercItem->SetItemsSheetPaths( sheet, sheet );
                     ercItem->SetSheetSpecificPath( sheet );
-                    ercItem->SetErrorMessage(
-                            wxString::Format(
-                                    _( "Field name has leading or trailing whitespace: '%s'" ),
-                                    field.GetName() ) );
+                    ercItem->SetErrorMessage( wxString::Format(
+                            _( "Field name has leading or trailing whitespace: '%s'" ), field.GetName() ) );
 
                     SCH_MARKER* marker = new SCH_MARKER( std::move( ercItem ), field.GetPosition() );
                     screen->Append( marker );
@@ -948,10 +901,8 @@ int ERC_TESTER::TestFieldNameWhitespace()
                     ercItem->SetItems( subSheet, &field );
                     ercItem->SetItemsSheetPaths( sheet, sheet );
                     ercItem->SetSheetSpecificPath( sheet );
-                    ercItem->SetErrorMessage(
-                            wxString::Format(
-                                    _( "Field name has leading or trailing whitespace: '%s'" ),
-                                    field.GetName() ) );
+                    ercItem->SetErrorMessage( wxString::Format(
+                            _( "Field name has leading or trailing whitespace: '%s'" ), field.GetName() ) );
 
                     SCH_MARKER* marker = new SCH_MARKER( std::move( ercItem ), field.GetPosition() );
                     screen->Append( marker );
@@ -986,10 +937,10 @@ std::vector<SCH_CONNECTIVITY::MULTI_UNIT_GROUP> ERC_TESTER::multiUnitSources() c
         for( size_t i = 0; i < refs.GetCount(); ++i )
         {
             const SCH_REFERENCE& ref = refs.GetItem( i );
-            const SCH_SYMBOL* symbol = ref.GetSymbol();
-            group.instances.push_back( { ref.GetSheetPath().PathRef(), symbol->m_Uuid,
-                    symbol->GetPosition(), symbol->GetRef( &ref.GetSheetPath(), true ),
-                    ref.GetFootprint(), ref.GetUnit() } );
+            const SCH_SYMBOL*    symbol = ref.GetSymbol();
+            group.instances.push_back( { ref.GetSheetPath().PathRef(), symbol->m_Uuid, symbol->GetPosition(),
+                                         symbol->GetRef( &ref.GetSheetPath(), true ), ref.GetFootprint(),
+                                         ref.GetUnit() } );
         }
 
         result.push_back( std::move( group ) );
@@ -1022,8 +973,8 @@ int ERC_TESTER::TestMultiunitFootprints()
         // Equivalent reference witnesses must retain exclusions when pages are reordered
         for( const auto& unit : group.instances )
         {
-            if( unit.item == reference->item && unit.footprint == reference->footprint
-                && unit.name == reference->name && unit.sheet < reference->sheet )
+            if( unit.item == reference->item && unit.footprint == reference->footprint && unit.name == reference->name
+                && unit.sheet < reference->sheet )
             {
                 reference = &unit;
             }
@@ -1035,8 +986,8 @@ int ERC_TESTER::TestMultiunitFootprints()
                 continue;
 
             auto error = ERC_ITEM::Create( ERCE_DIFFERENT_UNIT_FP );
-            error->SetErrorMessage( wxString::Format( _( "Different footprints assigned to %s and %s" ),
-                                                     reference->name, unit.name ) );
+            error->SetErrorMessage(
+                    wxString::Format( _( "Different footprints assigned to %s and %s" ), reference->name, unit.name ) );
             error->SetItems( std::vector<KIID>{ reference->item, unit.item } );
             markers.Place( std::move( error ), unit.sheet, unit.position, reference->sheet, unit.sheet );
         }
@@ -1068,8 +1019,8 @@ int ERC_TESTER::TestAnnotation()
                     ercItem->SetItems( aItemA->GetSymbol() );
 
                 // Saved exclusions name these markers without a sheet path, as the dialog placed them
-                markers.Place( std::move( ercItem ), aItemA->GetSheetPath().Path(),
-                               aItemA->GetSymbol()->GetPosition(), ITEM_PATHS::NONE, false );
+                markers.Place( std::move( ercItem ), aItemA->GetSheetPath().Path(), aItemA->GetSymbol()->GetPosition(),
+                               ITEM_PATHS::NONE, false );
             } );
 
     return markers.Count();
@@ -1126,8 +1077,8 @@ int ERC_TESTER::TestRefSuffixMismatch()
                                         m_schematic->GetRefSuffix( path ) );
             }
             else if( suffixMode && !isFirst && !m_schematic->CopiesSelectDifferentUnits( symbol )
-                     && !instance.m_Reference.StartsWith( wxS( "#" ) )
-                     && symbol->IsAnnotated( &path ) && symbol->IsAnnotated( &firstUse )
+                     && !instance.m_Reference.StartsWith( wxS( "#" ) ) && symbol->IsAnnotated( &path )
+                     && symbol->IsAnnotated( &firstUse )
                      && symbol->GetBaseRef( &path ) != symbol->GetBaseRef( &firstUse ) )
             {
                 // Suffix mode numbers the first instance and every other instance shares its base
@@ -1159,7 +1110,7 @@ int ERC_TESTER::TestMissingUnits()
         if( group.instances.empty() )
             continue;
 
-        const auto& base = group.instances.front();
+        const auto&   base = group.instances.front();
         std::set<int> placed;
 
         for( const auto& instance : group.instances )
@@ -1189,40 +1140,37 @@ int ERC_TESTER::TestMissingUnits()
                 bidirectional.insert( unit );
         }
 
-        const auto report =
-                [&]( const std::set<int>& units, const wxString& message, int code )
-                {
-                    if( units.empty() || !m_settings.IsTestEnabled( code ) )
-                        return;
+        const auto report = [&]( const std::set<int>& units, const wxString& message, int code )
+        {
+            if( units.empty() || !m_settings.IsTestEnabled( code ) )
+                return;
 
-                    wxString names = wxS( "[ " );
-                    int      count = 0;
+            wxString names = wxS( "[ " );
+            int      count = 0;
 
-                    for( int unit : units )
-                    {
-                        if( count == 3 )
-                            break;
+            for( int unit : units )
+            {
+                if( count == 3 )
+                    break;
 
-                        if( count++ )
-                            names += wxS( ", " );
+                if( count++ )
+                    names += wxS( ", " );
 
-                        names += group.units[unit - 1].name;
-                    }
+                names += group.units[unit - 1].name;
+            }
 
-                    if( units.size() > 3 )
-                        names += wxS( ", ..." );
+            if( units.size() > 3 )
+                names += wxS( ", ..." );
 
-                    names += wxS( " ]" );
-                    markers.Report( code, { base.item }, base.sheet, base.position, ITEM_PATHS::MAIN,
-                                    wxString::Format( message, group.reference, names ) );
-                };
+            names += wxS( " ]" );
+            markers.Report( code, { base.item }, base.sheet, base.position, ITEM_PATHS::MAIN,
+                            wxString::Format( message, group.reference, names ) );
+        };
 
-        report( missing, _( "Symbol %s has unplaced units %s" ),
-                ERCE_MISSING_UNIT );
+        report( missing, _( "Symbol %s has unplaced units %s" ), ERCE_MISSING_UNIT );
         report( power, _( "Symbol %s has input power pins in units %s that are not placed" ),
                 ERCE_MISSING_POWER_INPUT_PIN );
-        report( input, _( "Symbol %s has input pins in units %s that are not placed" ),
-                ERCE_MISSING_INPUT_PIN );
+        report( input, _( "Symbol %s has input pins in units %s that are not placed" ), ERCE_MISSING_INPUT_PIN );
         report( bidirectional, _( "Symbol %s has bidirectional pins in units %s that are not placed" ),
                 ERCE_MISSING_BIDI_PIN );
     }
@@ -1239,19 +1187,19 @@ int ERC_TESTER::TestMissingNetclasses()
 
     auto logError =
             [&]( const SCH_SHEET_PATH& sheet, const KIID& item, const VECTOR2I& position, const wxString& netclass )
-            {
-                err_count++;
+    {
+        err_count++;
 
-                std::shared_ptr<ERC_ITEM> ercItem = ERC_ITEM::Create( ERCE_UNDEFINED_NETCLASS );
+        std::shared_ptr<ERC_ITEM> ercItem = ERC_ITEM::Create( ERCE_UNDEFINED_NETCLASS );
 
-                ercItem->SetItems( std::vector<KIID>{ item } );
-                ercItem->SetSheetSpecificPath( sheet );
-                ercItem->SetItemsSheetPaths( sheet );
-                ercItem->SetErrorMessage( wxString::Format( _( "Netclass %s is not defined" ), netclass ) );
+        ercItem->SetItems( std::vector<KIID>{ item } );
+        ercItem->SetSheetSpecificPath( sheet );
+        ercItem->SetItemsSheetPaths( sheet );
+        ercItem->SetErrorMessage( wxString::Format( _( "Netclass %s is not defined" ), netclass ) );
 
-                SCH_MARKER* marker = new SCH_MARKER( std::move( ercItem ), position );
-                sheet.LastScreen()->Append( marker );
-            };
+        SCH_MARKER* marker = new SCH_MARKER( std::move( ercItem ), position );
+        sheet.LastScreen()->Append( marker );
+    };
 
     if( ADVANCED_CFG::GetCfg().m_ConnectivityEngine )
     {
@@ -1282,12 +1230,11 @@ int ERC_TESTER::TestMissingNetclasses()
 
                             if( field->GetUntranslatedName() == wxT( "Netclass" ) )
                             {
-                                wxString netclass = field->GetShownText( &sheet, FOR_NETNAME,
-                                                                         m_schematic->GetCurrentVariant() );
+                                wxString netclass =
+                                        field->GetShownText( &sheet, FOR_NETNAME, m_schematic->GetCurrentVariant() );
 
-                                if( !netclass.empty()
-                                        && !netclass.IsSameAs( defaultNetclass )
-                                        && !settings->HasNetclass( netclass ) )
+                                if( !netclass.empty() && !netclass.IsSameAs( defaultNetclass )
+                                    && !settings->HasNetclass( netclass ) )
                                 {
                                     logError( sheet, item->m_Uuid, item->GetPosition(), netclass );
                                 }
@@ -1296,7 +1243,7 @@ int ERC_TESTER::TestMissingNetclasses()
 
                         return true;
                     },
-                RECURSE_MODE::NO_RECURSE );
+                    RECURSE_MODE::NO_RECURSE );
         }
     }
 
@@ -1318,8 +1265,8 @@ int ERC_TESTER::TestLabelMultipleWires()
             witnesses.insert( witnesses.end(), conflict.wires.begin(),
                               conflict.wires.begin() + std::min<std::ptrdiff_t>( 3, std::ssize( conflict.wires ) ) );
             markers.Report( ERCE_LABEL_MULTIPLE_WIRES, witnesses, conflict.sheet, conflict.position, ITEM_PATHS::NONE,
-                            wxString::Format( _( "Label connects more than one wire at %d, %d" ),
-                                              conflict.position.x, conflict.position.y ) );
+                            wxString::Format( _( "Label connects more than one wire at %d, %d" ), conflict.position.x,
+                                              conflict.position.y ) );
         }
 
         return markers.Count();
@@ -1387,34 +1334,33 @@ int ERC_TESTER::TestFourWayJunction()
         {
             markers.Report( ERCE_FOUR_WAY_JUNCTION, { junction.items.begin(), junction.items.begin() + 4 },
                             junction.sheet, junction.position, ITEM_PATHS::NONE,
-                            wxString::Format( _( "Four items connected at %d, %d" ),
-                                              junction.position.x, junction.position.y ) );
+                            wxString::Format( _( "Four items connected at %d, %d" ), junction.position.x,
+                                              junction.position.y ) );
         }
 
         return markers.Count();
     }
 
-    auto pinStackAlreadyRepresented =
-            []( SCH_PIN* pin, std::vector<SCH_ITEM*>& collection ) -> bool
+    auto pinStackAlreadyRepresented = []( SCH_PIN* pin, std::vector<SCH_ITEM*>& collection ) -> bool
+    {
+        for( SCH_ITEM*& item : collection )
+        {
+            if( item->Type() == SCH_PIN_T && item->GetParentSymbol() == pin->GetParentSymbol() )
             {
-                for( SCH_ITEM*& item : collection )
-                {
-                    if( item->Type() == SCH_PIN_T && item->GetParentSymbol() == pin->GetParentSymbol() )
-                    {
-                        if( pin->IsVisible() && !static_cast<SCH_PIN*>( item )->IsVisible() )
-                            item = pin;
+                if( pin->IsVisible() && !static_cast<SCH_PIN*>( item )->IsVisible() )
+                    item = pin;
 
-                        return true;
-                    }
-                }
+                return true;
+            }
+        }
 
-                return false;
-            };
+        return false;
+    };
 
     for( const SCH_SHEET_PATH& sheet : m_sheetList )
     {
         std::map<VECTOR2I, std::vector<SCH_ITEM*>> connMap;
-        SCH_SCREEN* screen = sheet.LastScreen();
+        SCH_SCREEN*                                screen = sheet.LastScreen();
 
         for( SCH_ITEM* item : screen->Items().OfType( SCH_SYMBOL_T ) )
         {
@@ -1453,8 +1399,8 @@ int ERC_TESTER::TestFourWayJunction()
 
                 ercItem->SetItems( pair.second[0], pair.second[1], pair.second[2], pair.second[3] );
 
-                ercItem->SetErrorMessage( wxString::Format( _( "Four items connected at %d, %d" ),
-                                                            pair.first.x, pair.first.y ) );
+                ercItem->SetErrorMessage(
+                        wxString::Format( _( "Four items connected at %d, %d" ), pair.first.x, pair.first.y ) );
 
                 ercItem->SetSheetSpecificPath( sheet );
 
@@ -1482,7 +1428,7 @@ int ERC_TESTER::TestNoConnectPins()
         for( const auto& conflict : m_schematic->Connectivity().Engine().NoConnectPinConflicts() )
         {
             // Reserve a witness for the actual connection even when many NC pins coincide
-            const auto witnessPins = std::min<std::ptrdiff_t>( 3, std::ssize( conflict.pins ) );
+            const auto        witnessPins = std::min<std::ptrdiff_t>( 3, std::ssize( conflict.pins ) );
             std::vector<KIID> items( conflict.pins.begin(), conflict.pins.begin() + witnessPins );
             const auto witnessOthers = std::min<std::ptrdiff_t>( 4 - witnessPins, std::ssize( conflict.others ) );
             items.insert( items.end(), conflict.others.begin(), conflict.others.begin() + witnessOthers );
@@ -1497,12 +1443,11 @@ int ERC_TESTER::TestNoConnectPins()
     {
         std::map<VECTOR2I, std::vector<SCH_ITEM*>> pinMap;
 
-        auto addOther =
-                [&]( const VECTOR2I& pt, SCH_ITEM* aOther )
-                {
-                    if( pinMap.count( pt ) )
-                        pinMap[pt].emplace_back( aOther );
-                };
+        auto addOther = [&]( const VECTOR2I& pt, SCH_ITEM* aOther )
+        {
+            if( pinMap.count( pt ) )
+                pinMap[pt].emplace_back( aOther );
+        };
 
         for( SCH_ITEM* item : sheet.LastScreen()->Items().OfType( SCH_SYMBOL_T ) )
         {
@@ -1564,8 +1509,7 @@ int ERC_TESTER::TestNoConnectPins()
 
                 std::shared_ptr<ERC_ITEM> ercItem = ERC_ITEM::Create( ERCE_NOCONNECT_CONNECTED );
 
-                ercItem->SetItems( pair.second[0], pair.second[1],
-                                   pair.second.size() > 2 ? pair.second[2] : nullptr,
+                ercItem->SetItems( pair.second[0], pair.second[1], pair.second.size() > 2 ? pair.second[2] : nullptr,
                                    pair.second.size() > 3 ? pair.second[3] : nullptr );
                 ercItem->SetErrorMessage( _( "Pin with 'no connection' type is connected" ) );
                 ercItem->SetSheetSpecificPath( sheet );
@@ -1584,8 +1528,7 @@ namespace
 {
 ERCE_T ercErrorCode( PIN_ERROR aPinError )
 {
-    return ( aPinError == PIN_ERROR::WARNING ) ? ERCE_PIN_TO_PIN_WARNING
-                                               : ERCE_PIN_TO_PIN_ERROR;
+    return ( aPinError == PIN_ERROR::WARNING ) ? ERCE_PIN_TO_PIN_WARNING : ERCE_PIN_TO_PIN_ERROR;
 }
 
 int testCapturedPinToPin( SCHEMATIC& aSchematic, ERC_SETTINGS& aSettings, bool aShowAllErrors )
@@ -1599,61 +1542,56 @@ int testCapturedPinToPin( SCHEMATIC& aSchematic, ERC_SETTINGS& aSettings, bool a
 
     ERC_MARKER_PLACER markers( aSchematic );
 
-    const auto less =
-            []( const PIN& a, const PIN& b )
-            {
-                int order = StrNumCmp( a.reference, b.reference );
+    const auto less = []( const PIN& a, const PIN& b )
+    {
+        int order = StrNumCmp( a.reference, b.reference );
 
-                if( order == 0 )
-                    order = StrNumCmp( a.pin.number, b.pin.number );
+        if( order == 0 )
+            order = StrNumCmp( a.pin.number, b.pin.number );
 
-                if( order != 0 )
-                    return order < 0;
+        if( order != 0 )
+            return order < 0;
 
-                // Tuple comparison would bypass KIID_PATH's length-first ordering
-                if( a.sheet != b.sheet )
-                    return a.sheet < b.sheet;
+        // Tuple comparison would bypass KIID_PATH's length-first ordering
+        if( a.sheet != b.sheet )
+            return a.sheet < b.sheet;
 
-                return a.pin.id < b.pin.id;
-            };
+        return a.pin.id < b.pin.id;
+    };
 
-    const auto mismatch =
-            [&]( const PIN& a, const PIN& b )
-            {
-                const PIN_ERROR pinError = aSettings.GetPinMapValue( a.pin.type, b.pin.type );
+    const auto mismatch = [&]( const PIN& a, const PIN& b )
+    {
+        const PIN_ERROR pinError = aSettings.GetPinMapValue( a.pin.type, b.pin.type );
 
-                return aSettings.IsTestEnabled( ercErrorCode( pinError ) ) ? pinError : PIN_ERROR::OK;
-            };
+        return aSettings.IsTestEnabled( ercErrorCode( pinError ) ) ? pinError : PIN_ERROR::OK;
+    };
 
-    const auto reportPair =
-            [&]( const PIN& a, const PIN& b, PIN_ERROR pinError, const wxString& chain )
-            {
-                std::shared_ptr<ERC_ITEM> item = ERC_ITEM::Create( ercErrorCode( pinError ) );
+    const auto reportPair = [&]( const PIN& a, const PIN& b, PIN_ERROR pinError, const wxString& chain )
+    {
+        std::shared_ptr<ERC_ITEM> item = ERC_ITEM::Create( ercErrorCode( pinError ) );
 
-                item->SetItems( std::vector<KIID>{ a.pin.id, b.pin.id } );
+        item->SetItems( std::vector<KIID>{ a.pin.id, b.pin.id } );
 
-                if( chain.empty() )
-                {
-                    item->SetErrorMessage( wxString::Format( _( "Pins of type %s and %s are connected" ),
-                                                             ElectricalPinTypeGetText( a.pin.type ),
-                                                             ElectricalPinTypeGetText( b.pin.type ) ) );
-                }
-                else
-                {
-                    item->SetErrorMessage( wxString::Format( _( "Pins of type %s and %s are connected via "
-                                                                "net chain %s" ),
-                                                             ElectricalPinTypeGetText( a.pin.type ),
-                                                             ElectricalPinTypeGetText( b.pin.type ),
-                                                             chain ) );
-                }
-                markers.Place( std::move( item ), a.sheet, a.pin.position, a.sheet, b.sheet );
-            };
+        if( chain.empty() )
+        {
+            item->SetErrorMessage( wxString::Format( _( "Pins of type %s and %s are connected" ),
+                                                     ElectricalPinTypeGetText( a.pin.type ),
+                                                     ElectricalPinTypeGetText( b.pin.type ) ) );
+        }
+        else
+        {
+            item->SetErrorMessage( wxString::Format( _( "Pins of type %s and %s are connected via "
+                                                        "net chain %s" ),
+                                                     ElectricalPinTypeGetText( a.pin.type ),
+                                                     ElectricalPinTypeGetText( b.pin.type ), chain ) );
+        }
+        markers.Place( std::move( item ), a.sheet, a.pin.position, a.sheet, b.sheet );
+    };
 
-    const auto passiveOrNic =
-            []( ELECTRICAL_PINTYPE type )
-            {
-                return type == ELECTRICAL_PINTYPE::PT_PASSIVE || type == ELECTRICAL_PINTYPE::PT_NIC;
-            };
+    const auto passiveOrNic = []( ELECTRICAL_PINTYPE type )
+    {
+        return type == ELECTRICAL_PINTYPE::PT_PASSIVE || type == ELECTRICAL_PINTYPE::PT_NIC;
+    };
 
     const bool heuristics = aSettings.GetERCSortingMetric() == ERC_PIN_SORTING_METRIC::SM_HEURISTICS;
 
@@ -1677,10 +1615,10 @@ int testCapturedPinToPin( SCHEMATIC& aSchematic, ERC_SETTINGS& aSettings, bool a
     {
         const std::vector<PIN>& pins = net.pins;
         const bool              powerNet = std::ranges::any_of( pins,
-                                                   []( const PIN& pin )
-                                                   {
+                                                                []( const PIN& pin )
+                                                                {
                                                        return pin.pin.type == ELECTRICAL_PINTYPE::PT_POWER_IN;
-                                                   } );
+                                                                } );
         const PIN*              preferred = nullptr;
         std::vector<const PIN*> needsDriver;
         std::vector<const PIN*> nonPowerInputs;
@@ -1692,8 +1630,8 @@ int testCapturedPinToPin( SCHEMATIC& aSchematic, ERC_SETTINGS& aSettings, bool a
         for( size_t i = 0; i < pins.size(); ++i )
         {
             const PIN& pin = pins[i];
-            hasDriver |= powerNet ? DrivingPowerPinTypes.contains( pin.pin.type )
-                                  : DrivingPinTypes.contains( pin.pin.type );
+            hasDriver |=
+                    powerNet ? DrivingPowerPinTypes.contains( pin.pin.type ) : DrivingPinTypes.contains( pin.pin.type );
 
             if( DrivenPinTypes.contains( pin.pin.type ) )
             {
@@ -1705,10 +1643,9 @@ int testCapturedPinToPin( SCHEMATIC& aSchematic, ERC_SETTINGS& aSettings, bool a
                 if( pin.pin.type == ELECTRICAL_PINTYPE::PT_POWER_IN )
                     powerInputs.push_back( &pin );
 
-                if( !preferred
-                        || ( preferred->pin.invisible && !pin.pin.invisible )
-                        || ( powerNet != ( preferred->pin.type == ELECTRICAL_PINTYPE::PT_POWER_IN )
-                                 && powerNet == ( pin.pin.type == ELECTRICAL_PINTYPE::PT_POWER_IN ) ) )
+                if( !preferred || ( preferred->pin.invisible && !pin.pin.invisible )
+                    || ( powerNet != ( preferred->pin.type == ELECTRICAL_PINTYPE::PT_POWER_IN )
+                         && powerNet == ( pin.pin.type == ELECTRICAL_PINTYPE::PT_POWER_IN ) ) )
                 {
                     preferred = &pin;
                 }
@@ -1717,13 +1654,10 @@ int testCapturedPinToPin( SCHEMATIC& aSchematic, ERC_SETTINGS& aSettings, bool a
             for( size_t j = i + 1; j < pins.size(); ++j )
             {
                 const PIN& other = pins[j];
-                const bool stacked = pin.sheet == other.sheet
-                                    && pin.owner == other.owner
-                                    && pin.pin.position == other.pin.position
-                                    && pin.pin.name == other.pin.name
-                                    && (   pin.pin.type == other.pin.type
-                                        || passiveOrNic( pin.pin.type )
-                                        || passiveOrNic( other.pin.type ) );
+                const bool stacked = pin.sheet == other.sheet && pin.owner == other.owner
+                                     && pin.pin.position == other.pin.position && pin.pin.name == other.pin.name
+                                     && ( pin.pin.type == other.pin.type || passiveOrNic( pin.pin.type )
+                                          || passiveOrNic( other.pin.type ) );
 
                 if( stacked )
                     continue;
@@ -1762,38 +1696,38 @@ int testCapturedPinToPin( SCHEMATIC& aSchematic, ERC_SETTINGS& aSettings, bool a
 
         for( const auto& [weight, index] : worst )
         {
-            const PIN& pin = pins[index];
-            const PIN* nearest = nullptr;
-            PIN_ERROR error = PIN_ERROR::OK;
+            const PIN&            pin = pins[index];
+            const PIN*            nearest = nullptr;
+            PIN_ERROR             error = PIN_ERROR::OK;
             std::optional<double> nearestDistance;
 
             std::erase_if( mismatches,
-                    [&]( const MISMATCH& candidate )
-                    {
-                        if( candidate.first != index && candidate.second != index )
-                            return false;
+                           [&]( const MISMATCH& candidate )
+                           {
+                               if( candidate.first != index && candidate.second != index )
+                                   return false;
 
-                        const PIN& other = pins[candidate.first == index ? candidate.second : candidate.first];
+                               const PIN& other = pins[candidate.first == index ? candidate.second : candidate.first];
 
-                        // Cross-sheet partners have no distance and stand in only until a same-sheet partner appears
-                        if( other.sheet != pin.sheet )
-                        {
-                            if( !nearestDistance )
-                            {
-                                nearest = &other;
-                                error = candidate.error;
-                            }
-                        }
-                        else if( const double distance = pin.pin.position.Distance( other.pin.position );
-                                 !nearestDistance || distance < *nearestDistance )
-                        {
-                            nearestDistance = distance;
-                            nearest = &other;
-                            error = candidate.error;
-                        }
+                               // Cross-sheet partners have no distance and stand in only until a same-sheet partner appears
+                               if( other.sheet != pin.sheet )
+                               {
+                                   if( !nearestDistance )
+                                   {
+                                       nearest = &other;
+                                       error = candidate.error;
+                                   }
+                               }
+                               else if( const double distance = pin.pin.position.Distance( other.pin.position );
+                                        !nearestDistance || distance < *nearestDistance )
+                               {
+                                   nearestDistance = distance;
+                                   nearest = &other;
+                                   error = candidate.error;
+                               }
 
-                        return true;
-                    } );
+                               return true;
+                           } );
 
             if( nearest )
                 reportPair( pin, *nearest, error, wxString() );
@@ -1828,16 +1762,15 @@ int testCapturedPinToPin( SCHEMATIC& aSchematic, ERC_SETTINGS& aSettings, bool a
         if( aShowAllErrors )
         {
             const auto& selected = powerNet && !powerInputs.empty() ? powerInputs
-                                                                    : !nonPowerInputs.empty() ? nonPowerInputs
-                                                                                              : needsDriver;
+                                   : !nonPowerInputs.empty()        ? nonPowerInputs
+                                                                    : needsDriver;
 
             for( const PIN* pin : selected )
                 markers.Report( code, { pin->pin.id }, pin->sheet, pin->pin.position, ITEM_PATHS::MAIN );
         }
         else
         {
-            const PIN& pin = powerNet && !powerInputs.empty() ? *powerInputs.front()
-                                                              : *preferred;
+            const PIN& pin = powerNet && !powerInputs.empty() ? *powerInputs.front() : *preferred;
             markers.Report( code, { pin.pin.id }, pin.sheet, pin.pin.position, ITEM_PATHS::MAIN );
         }
     }
@@ -1886,7 +1819,7 @@ int testCapturedPinToPin( SCHEMATIC& aSchematic, ERC_SETTINGS& aSettings, bool a
 
     return markers.Count();
 }
-}
+} // namespace
 
 
 int ERC_TESTER::TestPinToPin()
@@ -1894,7 +1827,7 @@ int ERC_TESTER::TestPinToPin()
     if( ADVANCED_CFG::GetCfg().m_ConnectivityEngine )
         return testCapturedPinToPin( *m_schematic, m_settings, m_showAllErrors );
 
-    int errors = 0;
+    int                errors = 0;
     std::set<wxString> powerDrivenNets;
 
     if( !m_schematic->ConnectionGraph()->GetCommittedNetChains().empty() )
@@ -1927,9 +1860,9 @@ int ERC_TESTER::TestPinToPin()
         using iterator_t = std::vector<ERC_SCH_PIN_CONTEXT>::iterator;
         std::vector<ERC_SCH_PIN_CONTEXT>           pins;
         std::unordered_map<EDA_ITEM*, SCH_SCREEN*> pinToScreenMap;
-        bool has_noconnect = false;
+        bool                                       has_noconnect = false;
 
-        for( CONNECTION_SUBGRAPH* subgraph: net.second )
+        for( CONNECTION_SUBGRAPH* subgraph : net.second )
         {
             if( subgraph->GetNoConnect() )
                 has_noconnect = true;
@@ -1939,7 +1872,7 @@ int ERC_TESTER::TestPinToPin()
                 if( item->Type() == SCH_PIN_T )
                 {
                     pins.emplace_back( static_cast<SCH_PIN*>( item ), subgraph->GetSheet() );
-                    netToPins[ net.first.Name ].emplace_back( static_cast<SCH_PIN*>( item ), subgraph->GetSheet() );
+                    netToPins[net.first.Name].emplace_back( static_cast<SCH_PIN*>( item ), subgraph->GetSheet() );
                     pinToScreenMap[item] = subgraph->GetSheet().LastScreen();
                 }
             }
@@ -1957,9 +1890,9 @@ int ERC_TESTER::TestPinToPin()
                        return ret != 0 ? ret < 0 : lhs < rhs;
                    } );
 
-        ERC_SCH_PIN_CONTEXT needsDriver;
-        ELECTRICAL_PINTYPE  needsDriverType = ELECTRICAL_PINTYPE::PT_UNSPECIFIED;
-        bool                hasDriver = false;
+        ERC_SCH_PIN_CONTEXT               needsDriver;
+        ELECTRICAL_PINTYPE                needsDriverType = ELECTRICAL_PINTYPE::PT_UNSPECIFIED;
+        bool                              hasDriver = false;
         std::vector<ERC_SCH_PIN_CONTEXT*> pinsNeedingDrivers;
         std::vector<ERC_SCH_PIN_CONTEXT*> nonPowerPinsNeedingDrivers;
         std::vector<ERC_SCH_PIN_CONTEXT*> powerInPinsNeedingDrivers;
@@ -1967,7 +1900,7 @@ int ERC_TESTER::TestPinToPin()
         // We need different drivers for power nets and normal nets.
         // A power net has at least one pin having the ELECTRICAL_PINTYPE::PT_POWER_IN
         // and power nets can be driven only by ELECTRICAL_PINTYPE::PT_POWER_OUT pins
-        bool     ispowerNet  = false;
+        bool ispowerNet = false;
 
         for( ERC_SCH_PIN_CONTEXT& refPin : pins )
         {
@@ -1984,7 +1917,7 @@ int ERC_TESTER::TestPinToPin()
         for( auto refIt = pins.begin(); refIt != pins.end(); ++refIt )
         {
             ERC_SCH_PIN_CONTEXT& refPin = *refIt;
-            ELECTRICAL_PINTYPE refType = refPin.Pin()->GetType();
+            ELECTRICAL_PINTYPE   refType = refPin.Pin()->GetType();
 
             if( DrivenPinTypes.contains( refType ) )
             {
@@ -1999,8 +1932,7 @@ int ERC_TESTER::TestPinToPin()
                 if( refType == ELECTRICAL_PINTYPE::PT_POWER_IN )
                     powerInPinsNeedingDrivers.push_back( &refPin );
 
-                if( !needsDriver.Pin()
-                    || ( !needsDriver.Pin()->IsVisible() && refPin.Pin()->IsVisible() )
+                if( !needsDriver.Pin() || ( !needsDriver.Pin()->IsVisible() && refPin.Pin()->IsVisible() )
                     || ( ispowerNet != ( needsDriverType == ELECTRICAL_PINTYPE::PT_POWER_IN )
                          && ispowerNet == ( refType == ELECTRICAL_PINTYPE::PT_POWER_IN ) ) )
                 {
@@ -2035,8 +1967,8 @@ int ERC_TESTER::TestPinToPin()
 
                 if( pinError != PIN_ERROR::OK && m_settings.IsTestEnabled( ercErrorCode( pinError ) ) )
                 {
-                    pin_mismatches.emplace_back( std::tuple<iterator_t, iterator_t,
-                                                 PIN_ERROR>{ refIt, testIt, pinError } );
+                    pin_mismatches.emplace_back(
+                            std::tuple<iterator_t, iterator_t, PIN_ERROR>{ refIt, testIt, pinError } );
 
                     if( m_settings.GetERCSortingMetric() == ERC_PIN_SORTING_METRIC::SM_HEURISTICS )
                     {
@@ -2082,41 +2014,40 @@ int ERC_TESTER::TestPinToPin()
             double     smallest_distance = std::numeric_limits<double>::infinity();
             PIN_ERROR  pinError;
 
-            std::erase_if(
-                    pin_mismatches,
-                    [&]( const auto& tuple )
-                    {
-                        iterator_t other;
+            std::erase_if( pin_mismatches,
+                           [&]( const auto& tuple )
+                           {
+                               iterator_t other;
 
-                        if( pinIt == std::get<0>( tuple ) )
-                            other = std::get<1>( tuple );
-                        else if( pinIt == std::get<1>( tuple ) )
-                            other = std::get<0>( tuple );
-                        else
-                            return false;
+                               if( pinIt == std::get<0>( tuple ) )
+                                   other = std::get<1>( tuple );
+                               else if( pinIt == std::get<1>( tuple ) )
+                                   other = std::get<0>( tuple );
+                               else
+                                   return false;
 
-                        if( ( *pinIt ).Sheet().Cmp( ( *other ).Sheet() ) != 0 )
-                        {
-                            if( std::isinf( smallest_distance ) )
-                            {
-                                nearest_pin = other;
-                                pinError = std::get<2>( tuple );
-                            }
-                        }
-                        else
-                        {
-                            double distance = position.Distance( ( *other ).Pin()->GetPosition() );
+                               if( ( *pinIt ).Sheet().Cmp( ( *other ).Sheet() ) != 0 )
+                               {
+                                   if( std::isinf( smallest_distance ) )
+                                   {
+                                       nearest_pin = other;
+                                       pinError = std::get<2>( tuple );
+                                   }
+                               }
+                               else
+                               {
+                                   double distance = position.Distance( ( *other ).Pin()->GetPosition() );
 
-                            if( std::isinf( smallest_distance ) || distance < smallest_distance )
-                            {
-                                smallest_distance = distance;
-                                nearest_pin = other;
-                                pinError = std::get<2>( tuple );
-                            }
-                        }
+                                   if( std::isinf( smallest_distance ) || distance < smallest_distance )
+                                   {
+                                       smallest_distance = distance;
+                                       nearest_pin = other;
+                                       pinError = std::get<2>( tuple );
+                                   }
+                               }
 
-                        return true;
-                    } );
+                               return true;
+                           } );
 
             if( nearest_pin != pins.end() )
             {
@@ -2150,7 +2081,7 @@ int ERC_TESTER::TestPinToPin()
             if( ispowerNet && m_schematic && m_schematic->ConnectionGraph() )
             {
                 const wxString& thisNetName = net.first.Name;
-                const auto& netChains = m_schematic->ConnectionGraph()->GetCommittedNetChains();
+                const auto&     netChains = m_schematic->ConnectionGraph()->GetCommittedNetChains();
 
                 for( const auto& sig : netChains )
                 {
@@ -2231,8 +2162,7 @@ int ERC_TESTER::TestPinToPin()
     if( m_schematic && m_schematic->ConnectionGraph() )
     {
         auto& netChains = m_schematic->ConnectionGraph()->GetCommittedNetChains();
-        wxLogTrace( traceSchNetChain, "ERC TestPinToPin: cross-chain phase start chains=%zu",
-                    netChains.size() );
+        wxLogTrace( traceSchNetChain, "ERC TestPinToPin: cross-chain phase start chains=%zu", netChains.size() );
 
         for( const auto& sig : netChains )
         {
@@ -2240,13 +2170,13 @@ int ERC_TESTER::TestPinToPin()
                 continue;
 
             const wxString chainName = sig->GetName();
-            const auto& sigNets = sig->GetNets();
+            const auto&    sigNets = sig->GetNets();
 
             // Collect all pin contexts across the nets in this chain.
             struct CHAIN_PIN
             {
                 ERC_SCH_PIN_CONTEXT context;
-                const wxString* net;
+                const wxString*     net;
             };
             std::vector<CHAIN_PIN> netChainPins;
             netChainPins.reserve( sigNets.size() * 4 );
@@ -2264,8 +2194,7 @@ int ERC_TESTER::TestPinToPin()
             if( netChainPins.size() < 2 )
                 continue; // nothing to compare
 
-            wxLogTrace( traceSchNetChain,
-                        "ERC TestPinToPin: chain '%s' nets=%zu collectedPins=%zu",
+            wxLogTrace( traceSchNetChain, "ERC TestPinToPin: chain '%s' nets=%zu collectedPins=%zu",
                         TO_UTF8( chainName ), sigNets.size(), netChainPins.size() );
 
             // For deterministic behavior, sort by reference/pin number similar to earlier pass.
@@ -2274,8 +2203,8 @@ int ERC_TESTER::TestPinToPin()
                        {
                            const auto& lhs = left.context;
                            const auto& rhs = right.context;
-                           int ret = StrNumCmp( lhs.Pin()->GetParentSymbol()->GetRef( &lhs.Sheet() ),
-                                                rhs.Pin()->GetParentSymbol()->GetRef( &rhs.Sheet() ) );
+                           int         ret = StrNumCmp( lhs.Pin()->GetParentSymbol()->GetRef( &lhs.Sheet() ),
+                                                        rhs.Pin()->GetParentSymbol()->GetRef( &rhs.Sheet() ) );
                            if( ret == 0 )
                                ret = StrNumCmp( lhs.Pin()->GetNumber(), rhs.Pin()->GetNumber() );
                            return ret != 0 ? ret < 0 : lhs < rhs;
@@ -2283,15 +2212,15 @@ int ERC_TESTER::TestPinToPin()
 
             for( size_t i = 0; i < netChainPins.size(); ++i )
             {
-                const auto& aContext = netChainPins[i].context;
-                SCH_PIN* aPin = aContext.Pin();
+                const auto&        aContext = netChainPins[i].context;
+                SCH_PIN*           aPin = aContext.Pin();
                 ELECTRICAL_PINTYPE aType = aPin->GetType();
-                const wxString& aNet = *netChainPins[i].net;
+                const wxString&    aNet = *netChainPins[i].net;
 
                 for( size_t j = i + 1; j < netChainPins.size(); ++j )
                 {
-                    const auto& bContext = netChainPins[j].context;
-                    SCH_PIN* bPin = bContext.Pin();
+                    const auto&     bContext = netChainPins[j].context;
+                    SCH_PIN*        bPin = bContext.Pin();
                     const wxString& bNet = *netChainPins[j].net;
 
                     if( aNet == bNet )
@@ -2336,10 +2265,8 @@ int ERC_TESTER::TestMultUnitPinConflicts()
         for( const auto& conflict : m_schematic->Connectivity().Engine().MultiUnitPinConflicts() )
         {
             std::shared_ptr<ERC_ITEM> ercItem = ERC_ITEM::Create( ERCE_DIFFERENT_UNIT_NET );
-            ercItem->SetErrorMessage( wxString::Format( _( "Pin %s is connected to both %s and %s" ),
-                                                        conflict.number,
-                                                        conflict.otherNet,
-                                                        conflict.firstNet ) );
+            ercItem->SetErrorMessage( wxString::Format( _( "Pin %s is connected to both %s and %s" ), conflict.number,
+                                                        conflict.otherNet, conflict.firstNet ) );
             ercItem->SetItems( std::vector<KIID>{ conflict.other.item, conflict.first.item } );
             markers.Place( std::move( ercItem ), conflict.other.sheet, conflict.other.position, conflict.other.sheet,
                            conflict.first.sheet );
@@ -2423,8 +2350,7 @@ int ERC_TESTER::TestMultUnitPinConflicts()
             std::shared_ptr<ERC_ITEM> ercItem = ERC_ITEM::Create( ERCE_DIFFERENT_UNIT_NET );
 
             ercItem->SetErrorMessage( wxString::Format( _( "Pin %s is connected to both %s and %s" ),
-                                                        other.m_pin->GetShownNumber(),
-                                                        other.m_netName,
+                                                        other.m_pin->GetShownNumber(), other.m_netName,
                                                         first.m_netName ) );
 
             ercItem->SetItems( other.m_pin, first.m_pin );
@@ -2466,9 +2392,7 @@ int ERC_TESTER::TestConnectivity( SCHEMATIC& aSchematic )
             ercItem->SetItems( conflict.first, conflict.second );
             ercItem->SetErrorMessage( wxString::Format( _( "Both %s and %s are attached to the same items; "
                                                            "%s will be used in the netlist" ),
-                                                        conflict.firstName,
-                                                        conflict.secondName,
-                                                        conflict.firstName ) );
+                                                        conflict.firstName, conflict.secondName, conflict.firstName ) );
             markers.Place( std::move( ercItem ), conflict.sheet, conflict.position, ITEM_PATHS::BOTH );
         }
     }
@@ -2517,8 +2441,8 @@ int ERC_TESTER::TestConnectivity( SCHEMATIC& aSchematic )
             ercItem->SetItems( conflict.entry, conflict.bus );
             ercItem->SetErrorMessage( wxString::Format( _( "Net %s is graphically connected to bus %s but is not a"
                                                            " member of that bus" ),
-                                                         UnescapeString( conflict.netName ),
-                                                         UnescapeString( conflict.busName ) ) );
+                                                        UnescapeString( conflict.netName ),
+                                                        UnescapeString( conflict.busName ) ) );
             markers.Place( std::move( ercItem ), conflict.sheet, conflict.position );
         }
     }
@@ -2552,7 +2476,7 @@ int ERC_TESTER::TestConnectivity( SCHEMATIC& aSchematic )
         for( const SCH_CONNECTIVITY::HIERARCHY_ERROR& error : connectivity.HierarchyErrors() )
         {
             const bool mismatch = error.kind == ERROR_KIND::MISSING_LABEL || error.kind == ERROR_KIND::MISSING_PIN;
-            const int code = mismatch ? ERCE_HIERACHICAL_LABEL : ERCE_PIN_NOT_CONNECTED;
+            const int  code = mismatch ? ERCE_HIERACHICAL_LABEL : ERCE_PIN_NOT_CONNECTED;
 
             if( !settings.IsTestEnabled( code ) )
                 continue;
@@ -2581,8 +2505,7 @@ int ERC_TESTER::TestConnectivity( SCHEMATIC& aSchematic )
                                                             name ) );
                 break;
 
-            case ERROR_KIND::DANGLING_PIN:
-                break;
+            case ERROR_KIND::DANGLING_PIN: break;
             }
 
             // Root label markers are not sheet specific, and saved exclusions keep that shape
@@ -2613,8 +2536,7 @@ int ERC_TESTER::TestConnectivity( SCHEMATIC& aSchematic )
     {
         for( const SCH_CONNECTIVITY::LABEL_LOCATION& label : connectivity.SingleGlobalLabels() )
         {
-            markers.Report( ERCE_SINGLE_GLOBAL_LABEL, { label.item }, label.sheet, label.position,
-                            ITEM_PATHS::MAIN );
+            markers.Report( ERCE_SINGLE_GLOBAL_LABEL, { label.item }, label.sheet, label.position, ITEM_PATHS::MAIN );
         }
     }
 
@@ -2686,12 +2608,10 @@ int ERC_TESTER::TestDuplicatePinNets()
                 if( hasDifferentNets )
                 {
                     std::shared_ptr<ERC_ITEM> ercItem = ERC_ITEM::Create( ERCE_DUPLICATE_PIN_ERROR );
-                    wxString msg;
+                    wxString                  msg;
 
-                    msg.Printf( _( "Pin %s on symbol '%s' is connected to different nets: %s and %s" ),
-                                pinNumber,
-                                symbol->GetRef( &sheet ),
-                                firstNet.IsEmpty() ? _( "<no net>" ) : firstNet,
+                    msg.Printf( _( "Pin %s on symbol '%s' is connected to different nets: %s and %s" ), pinNumber,
+                                symbol->GetRef( &sheet ), firstNet.IsEmpty() ? _( "<no net>" ) : firstNet,
                                 pinNetPairs[1].second.IsEmpty() ? _( "<no net>" ) : pinNetPairs[1].second );
 
                     ercItem->SetErrorMessage( msg );
@@ -2729,17 +2649,13 @@ int ERC_TESTER::TestGroundPins()
         return markers.Count();
     }
 
-    auto isGround =
-            []( const wxString& txt )
-            {
-                wxString upper = txt.Upper();
+    auto isGround = []( const wxString& txt )
+    {
+        wxString upper = txt.Upper();
 
-                return upper.Contains( wxT( "GND" ) )
-                       || upper == wxT( "EARTH" )
-                       || upper.StartsWith( wxT( "EARTH_" ) )
-                       || upper == wxT( "VSS" )
-                       || upper == wxT( "VSSA" );
-            };
+        return upper.Contains( wxT( "GND" ) ) || upper == wxT( "EARTH" ) || upper.StartsWith( wxT( "EARTH_" ) )
+               || upper == wxT( "VSS" ) || upper == wxT( "VSSA" );
+    };
 
     for( const SCH_SHEET_PATH& sheet : m_sheetList )
     {
@@ -2747,8 +2663,8 @@ int ERC_TESTER::TestGroundPins()
 
         for( SCH_ITEM* item : screen->Items().OfType( SCH_SYMBOL_T ) )
         {
-            SCH_SYMBOL* symbol = static_cast<SCH_SYMBOL*>( item );
-            bool        hasGroundNet = false;
+            SCH_SYMBOL*           symbol = static_cast<SCH_SYMBOL*>( item );
+            bool                  hasGroundNet = false;
             std::vector<SCH_PIN*> mismatched;
 
             for( SCH_PIN* pin : symbol->GetPins( &sheet ) )
@@ -2777,8 +2693,8 @@ int ERC_TESTER::TestGroundPins()
                 {
                     std::shared_ptr<ERC_ITEM> ercItem = ERC_ITEM::Create( ERCE_GROUND_PIN_NOT_GROUND );
 
-                    ercItem->SetErrorMessage( wxString::Format( _( "Pin %s not connected to ground net" ),
-                                                                pin->GetShownName() ) );
+                    ercItem->SetErrorMessage(
+                            wxString::Format( _( "Pin %s not connected to ground net" ), pin->GetShownName() ) );
                     ercItem->SetItems( pin );
                     ercItem->SetSheetSpecificPath( sheet );
                     ercItem->SetItemsSheetPaths( sheet );
@@ -2849,11 +2765,10 @@ int ERC_TESTER::TestSameLocalGlobalLabel()
             continue;
 
         auto& labels = item.global ? globalLabels : localLabels;
-        auto found = labels.find( item.name );
+        auto  found = labels.find( item.name );
 
         // For one item, direct KIID_PATH comparison selects its shallowest instance
-        if( found == labels.end()
-            || item.item < found->second.item
+        if( found == labels.end() || item.item < found->second.item
             || ( item.item == found->second.item && item.sheet < found->second.sheet ) )
         {
             labels[item.name] = item;
@@ -2883,25 +2798,24 @@ int ERC_TESTER::TestSimilarLabels()
     using SCH_CONNECTIVITY::NAMED_ITEM;
     std::map<wxString, std::vector<NAMED_ITEM>> generalMap;
 
-    auto normalizeLabel =
-            []( const wxString& aLabel )
-            {
-                wxString stripped = aLabel.Strip( wxString::leading ).Strip( wxString::trailing );
-                wxString prefix;
-                wxString value;
-                wxString units;
+    auto normalizeLabel = []( const wxString& aLabel )
+    {
+        wxString stripped = aLabel.Strip( wxString::leading ).Strip( wxString::trailing );
+        wxString prefix;
+        wxString value;
+        wxString units;
 
-                SplitString( stripped, &prefix, &value, &units );
+        SplitString( stripped, &prefix, &value, &units );
 
-                if( prefix == wxT( "+" ) )
-                    prefix = wxEmptyString;
+        if( prefix == wxT( "+" ) )
+            prefix = wxEmptyString;
 
-                /// Although the two 'μ's look the same, they are U+03BC and U+00B5
-                units.Replace( wxS( "µ" ), 'u' );
-                units.Replace( wxS( "μ" ), 'u' );
+        /// Although the two 'μ's look the same, they are U+03BC and U+00B5
+        units.Replace( wxS( "µ" ), 'u' );
+        units.Replace( wxS( "μ" ), 'u' );
 
-                return prefix.Lower() + value.Lower() + units.Lower();
-            };
+        return prefix.Lower() + value.Lower() + units.Lower();
+    };
 
     for( const NAMED_ITEM& item : collectNamedItems( *m_schematic, true ) )
         generalMap[normalizeLabel( item.name )].push_back( item );
@@ -2910,14 +2824,15 @@ int ERC_TESTER::TestSimilarLabels()
 
     for( auto& [name, entries] : generalMap )
     {
-        std::sort( entries.begin(), entries.end(), []( const NAMED_ITEM& a, const NAMED_ITEM& b )
-        {
-            // Saved exclusions record which item is main, so order by path text rather than depth
-            if( a.sheet != b.sheet )
-                return a.sheet.AsString() < b.sheet.AsString();
+        std::sort( entries.begin(), entries.end(),
+                   []( const NAMED_ITEM& a, const NAMED_ITEM& b )
+                   {
+                       // Saved exclusions record which item is main, so order by path text rather than depth
+                       if( a.sheet != b.sheet )
+                           return a.sheet.AsString() < b.sheet.AsString();
 
-            return a.item < b.item;
-        } );
+                       return a.item < b.item;
+                   } );
 
         // Report each unordered pair whose shown text differs only in case only once.
         for( size_t ii = 0; ii < entries.size(); ++ii )
@@ -2975,107 +2890,100 @@ int ERC_TESTER::TestLibSymbolIssues()
         wxString message;
     };
 
-    const auto check =
-            [&]( const SCH_CONNECTIVITY::LIBRARY_SYMBOL_FACT& aSource, const SCH_SYMBOL* aSymbol )
+    const auto check = [&]( const SCH_CONNECTIVITY::LIBRARY_SYMBOL_FACT& aSource, const SCH_SYMBOL* aSymbol )
+    {
+        std::vector<LIBRARY_ISSUE>              issues;
+        const wxString                          libName = aSource.library.GetLibNickname();
+        std::optional<const LIBRARY_TABLE_ROW*> optRow = manager.GetRow( LIBRARY_TABLE_TYPE::SYMBOL, libName );
+
+        if( !optRow || ( *optRow )->Disabled() )
+        {
+            if( m_settings.IsTestEnabled( ERCE_LIB_SYMBOL_ISSUES ) )
             {
-                std::vector<LIBRARY_ISSUE> issues;
-                const wxString libName = aSource.library.GetLibNickname();
-                std::optional<const LIBRARY_TABLE_ROW*> optRow = manager.GetRow( LIBRARY_TABLE_TYPE::SYMBOL, libName );
+                issues.push_back(
+                        { ERCE_LIB_SYMBOL_ISSUES, wxString::Format( _( "The current configuration does not include the "
+                                                                       "symbol library '%s'" ),
+                                                                    UnescapeString( libName ) ) } );
+            }
 
-                if( !optRow || ( *optRow )->Disabled() )
-                {
-                    if( m_settings.IsTestEnabled( ERCE_LIB_SYMBOL_ISSUES ) )
-                    {
-                        issues.push_back( { ERCE_LIB_SYMBOL_ISSUES,
-                                            wxString::Format( _( "The current configuration does not include the "
-                                                                 "symbol library '%s'" ),
-                                                              UnescapeString( libName ) )
-                                          } );
-                    }
+            return issues;
+        }
 
-                    return issues;
-                }
+        if( !adapter->IsLibraryLoaded( libName ) )
+        {
+            if( m_settings.IsTestEnabled( ERCE_LIB_SYMBOL_ISSUES ) )
+            {
+                std::optional<wxString> uri = manager.GetFullURI( LIBRARY_TABLE_TYPE::SYMBOL, libName, true );
+                wxCHECK2( uri.has_value(), uri = wxEmptyString );
+                issues.push_back( { ERCE_LIB_SYMBOL_ISSUES,
+                                    wxString::Format( _( "The symbol library '%s' was not found at '%s'" ),
+                                                      UnescapeString( libName ), *uri ) } );
+            }
 
-                if( !adapter->IsLibraryLoaded( libName ) )
-                {
-                    if( m_settings.IsTestEnabled( ERCE_LIB_SYMBOL_ISSUES ) )
-                    {
-                        std::optional<wxString> uri = manager.GetFullURI( LIBRARY_TABLE_TYPE::SYMBOL, libName, true );
-                        wxCHECK2( uri.has_value(), uri = wxEmptyString );
-                        issues.push_back( { ERCE_LIB_SYMBOL_ISSUES,
-                                            wxString::Format( _( "The symbol library '%s' was not found at '%s'" ),
-                                                              UnescapeString( libName ), *uri )
-                                          } );
-                    }
+            return issues;
+        }
 
-                    return issues;
-                }
+        const wxString symbolName = aSource.library.GetLibItemName();
+        LIB_SYMBOL*    libSymbol = adapter->LoadSymbol( aSource.library );
 
-                const wxString symbolName = aSource.library.GetLibItemName();
-                LIB_SYMBOL*    libSymbol = adapter->LoadSymbol( aSource.library );
+        if( !libSymbol )
+        {
+            if( m_settings.IsTestEnabled( ERCE_LIB_SYMBOL_ISSUES ) )
+            {
+                issues.push_back( { ERCE_LIB_SYMBOL_ISSUES,
+                                    wxString::Format( _( "Symbol '%s' not found in symbol library '%s'" ),
+                                                      UnescapeString( symbolName ), UnescapeString( libName ) ) } );
+            }
 
-                if( !libSymbol )
-                {
-                    if( m_settings.IsTestEnabled( ERCE_LIB_SYMBOL_ISSUES ) )
-                    {
-                        issues.push_back( { ERCE_LIB_SYMBOL_ISSUES,
-                                            wxString::Format( _( "Symbol '%s' not found in symbol library '%s'" ),
-                                                              UnescapeString( symbolName ),
-                                                              UnescapeString( libName ) )
-                                          } );
-                    }
+            return issues;
+        }
 
-                    return issues;
-                }
+        if( !m_settings.IsTestEnabled( ERCE_LIB_SYMBOL_MISMATCH ) )
+            return issues;
 
-                if( !m_settings.IsTestEnabled( ERCE_LIB_SYMBOL_MISMATCH ) )
-                    return issues;
+        bool mismatch = false;
 
-                bool mismatch = false;
+        if( captured )
+        {
+            if( aSource.attributes.duplicatePinNumbersAreJumpers || !aSource.HasDuplicatePins() )
+            {
+                mismatch =
+                        !SCH_CONNECTIVITY::ExtractLibrarySymbolFact( *libSymbol->Flatten() ).Matches( aSource, flags );
+            }
+        }
+        else
+        {
+            wxCHECK( aSymbol && aSymbol->GetLibSymbolRef(), issues );
 
-                if( captured )
-                {
-                    if( aSource.attributes.duplicatePinNumbersAreJumpers || !aSource.HasDuplicatePins() )
-                    {
-                        mismatch = !SCH_CONNECTIVITY::ExtractLibrarySymbolFact( *libSymbol->Flatten() )
-                                            .Matches( aSource, flags );
-                    }
-                }
-                else
-                {
-                    wxCHECK( aSymbol && aSymbol->GetLibSymbolRef(), issues );
+            LIB_SYMBOL*           embedded = aSymbol->GetLibSymbolRef().get();
+            std::vector<wxString> messages;
 
-                    LIB_SYMBOL*           embedded = aSymbol->GetLibSymbolRef().get();
-                    std::vector<wxString> messages;
+            // Duplicate pins can be valid on the same net; TestDuplicatePinNets checks their nets
+            if( !embedded->GetDuplicatePinNumbersAreJumpers() )
+            {
+                UNITS_PROVIDER unitsProvider( schIUScale, EDA_UNITS::MILS );
+                CheckDuplicatePins( embedded, messages, &unitsProvider );
+            }
 
-                    // Duplicate pins can be valid on the same net; TestDuplicatePinNets checks their nets
-                    if( !embedded->GetDuplicatePinNumbersAreJumpers() )
-                    {
-                        UNITS_PROVIDER unitsProvider( schIUScale, EDA_UNITS::MILS );
-                        CheckDuplicatePins( embedded, messages, &unitsProvider );
-                    }
+            mismatch = messages.empty() && outdated.contains( aSymbol );
+        }
 
-                    mismatch = messages.empty() && outdated.contains( aSymbol );
-                }
+        if( mismatch )
+        {
+            issues.push_back( { ERCE_LIB_SYMBOL_MISMATCH,
+                                wxString::Format( _( "Symbol '%s' doesn't match copy in library '%s'" ),
+                                                  UnescapeString( symbolName ), UnescapeString( libName ) ) } );
+        }
 
-                if( mismatch )
-                {
-                    issues.push_back( { ERCE_LIB_SYMBOL_MISMATCH,
-                                        wxString::Format( _( "Symbol '%s' doesn't match copy in library '%s'" ),
-                                                          UnescapeString( symbolName ),
-                                                          UnescapeString( libName ) )
-                                      } );
-                }
-
-                return issues;
-            };
+        return issues;
+    };
 
     // Library results depend only on the shared screen, so every instance reuses one lookup
     std::map<std::pair<const SCH_SCREEN*, KIID>, std::vector<LIBRARY_ISSUE>> results;
 
     for( const SCH_SHEET_PATH& path : m_schematic->Hierarchy() )
     {
-        SCH_SCREEN* screen = path.LastScreen();
+        SCH_SCREEN*                                        screen = path.LastScreen();
         std::vector<SCH_CONNECTIVITY::LIBRARY_SYMBOL_FACT> sources;
 
         // Legacy sources keep their symbol because duplicate UUIDs make screen lookup ambiguous
@@ -3159,7 +3067,7 @@ int ERC_TESTER::TestFootprintLinkIssues( KIFACE* aCvPcb, PROJECT* aProject )
             continue;
 
         wxString msg;
-        LIB_ID fpID;
+        LIB_ID   fpID;
 
         if( fpID.Parse( source.footprint, true ) >= 0 )
         {
@@ -3169,17 +3077,15 @@ int ERC_TESTER::TestFootprintLinkIssues( KIFACE* aCvPcb, PROJECT* aProject )
         {
             const wxString libName = fpID.GetLibNickname();
             const wxString fpName = fpID.GetLibItemName();
-            const int ret = linkTester( source.footprint, aProject );
+            const int      ret = linkTester( source.footprint, aProject );
 
             if( ret == KIFACE_TEST_FOOTPRINT_LINK_NO_LIBRARY )
             {
-                msg.Printf( _( "The current configuration does not include the footprint library '%s'" ),
-                            libName );
+                msg.Printf( _( "The current configuration does not include the footprint library '%s'" ), libName );
             }
             else if( ret == KIFACE_TEST_FOOTPRINT_LINK_LIBRARY_NOT_ENABLED )
             {
-                msg.Printf( _( "The footprint library '%s' is not enabled in the current configuration" ),
-                            libName );
+                msg.Printf( _( "The footprint library '%s' is not enabled in the current configuration" ), libName );
             }
             else if( ret == KIFACE_TEST_FOOTPRINT_LINK_NO_FOOTPRINT )
             {
@@ -3210,20 +3116,21 @@ int ERC_TESTER::TestFootprintFilters()
             continue;
 
         const wxString lowerId = source.footprint.Lower();
-        LIB_ID footprint;
+        LIB_ID         footprint;
 
         // An id rejected at its first character is still checked and reported
         if( footprint.Parse( lowerId ) > 0 )
             continue;
 
         const wxString lowerItemName = footprint.GetUniStringLibItemName().Lower();
-        const bool found = std::ranges::any_of( source.filters,
-                            [&]( const wxString& filter )
-                            {
-                                // If the filter contains a ':' character, include the library name in the pattern
-                                return filter.Contains( wxS( ":" ) ) ? lowerId.Matches( filter.Lower() )
-                                                                     : lowerItemName.Matches( filter.Lower() );
-                            } );
+        const bool     found = std::ranges::any_of( source.filters,
+                                                    [&]( const wxString& filter )
+                                                    {
+                                                    // If the filter contains a ':' character, include the library name in the pattern
+                                                    return filter.Contains( wxS( ":" ) )
+                                                                   ? lowerId.Matches( filter.Lower() )
+                                                                   : lowerItemName.Matches( filter.Lower() );
+                                                    } );
 
         if( found )
             continue;
@@ -3259,16 +3166,14 @@ int ERC_TESTER::TestOffGridEndpoints()
             {
                 SCH_LINE* line = static_cast<SCH_LINE*>( item );
 
-                if( ( line->GetStartPoint().x % gridSize ) != 0
-                        || ( line->GetStartPoint().y % gridSize ) != 0 )
+                if( ( line->GetStartPoint().x % gridSize ) != 0 || ( line->GetStartPoint().y % gridSize ) != 0 )
                 {
                     std::shared_ptr<ERC_ITEM> ercItem = ERC_ITEM::Create( ERCE_ENDPOINT_OFF_GRID );
                     ercItem->SetItems( line );
 
                     markers.emplace_back( new SCH_MARKER( std::move( ercItem ), line->GetStartPoint() ) );
                 }
-                else if( ( line->GetEndPoint().x % gridSize ) != 0
-                            || ( line->GetEndPoint().y % gridSize ) != 0 )
+                else if( ( line->GetEndPoint().x % gridSize ) != 0 || ( line->GetEndPoint().y % gridSize ) != 0 )
                 {
                     std::shared_ptr<ERC_ITEM> ercItem = ERC_ITEM::Create( ERCE_ENDPOINT_OFF_GRID );
                     ercItem->SetItems( line );
@@ -3282,8 +3187,7 @@ int ERC_TESTER::TestOffGridEndpoints()
 
                 for( const VECTOR2I& point : entry->GetConnectionPoints() )
                 {
-                    if( ( point.x % gridSize ) != 0
-                        || ( point.y % gridSize ) != 0 )
+                    if( ( point.x % gridSize ) != 0 || ( point.y % gridSize ) != 0 )
                     {
                         std::shared_ptr<ERC_ITEM> ercItem = ERC_ITEM::Create( ERCE_ENDPOINT_OFF_GRID );
                         ercItem->SetItems( entry );
@@ -3335,9 +3239,9 @@ int ERC_TESTER::TestSimModelIssues()
 
     for( SCH_SHEET_PATH& sheet : m_sheetList )
     {
-        const auto sources = ADVANCED_CFG::GetCfg().m_ConnectivityEngine
-                                     ? m_schematic->Connectivity().SimulationModels( sheet.PathRef() )
-                                     : SCH_CONNECTIVITY::ExtractSimulationModelFacts( sheet, variant );
+        const auto               sources = ADVANCED_CFG::GetCfg().m_ConnectivityEngine
+                                                   ? m_schematic->Connectivity().SimulationModels( sheet.PathRef() )
+                                                   : SCH_CONNECTIVITY::ExtractSimulationModelFacts( sheet, variant );
         std::vector<SCH_MARKER*> markers;
 
         for( const auto& source : sources )
@@ -3394,7 +3298,7 @@ int ERC_TESTER::TestVariantSymbols()
         if( !screen )
             continue;
 
-        std::vector<SCH_MARKER*> markers;
+        std::vector<SCH_MARKER*>                           markers;
         std::vector<SCH_CONNECTIVITY::VARIANT_SYMBOL_FACT> sources;
         std::vector<SCH_CONNECTIVITY::LIBRARY_SYMBOL_FACT> libraries;
 
@@ -3412,7 +3316,7 @@ int ERC_TESTER::TestVariantSymbols()
             for( SCH_ITEM* item : screen->Items().OfType( SCH_SYMBOL_T ) )
             {
                 const SCH_SYMBOL* symbol = static_cast<SCH_SYMBOL*>( item );
-                auto source = SCH_CONNECTIVITY::ExtractVariantSymbolFact( *symbol, sheet );
+                auto              source = SCH_CONNECTIVITY::ExtractVariantSymbolFact( *symbol, sheet );
 
                 if( !source )
                     continue;
@@ -3446,19 +3350,18 @@ int ERC_TESTER::TestVariantSymbols()
             if( base == libraries.end() || base->id != source.id )
                 continue;
 
-            auto addMarker =
-                    [&]( int aErrorCode, const wxString& aMessage )
-                    {
-                        std::shared_ptr<ERC_ITEM> ercItem = ERC_ITEM::Create( aErrorCode );
+            auto addMarker = [&]( int aErrorCode, const wxString& aMessage )
+            {
+                std::shared_ptr<ERC_ITEM> ercItem = ERC_ITEM::Create( aErrorCode );
 
-                        ercItem->SetItems( std::vector<KIID>{ source.id } );
-                        ercItem->SetSheetSpecificPath( sheet );
-                        ercItem->SetItemsSheetPaths( sheet );
-                        ercItem->SetErrorMessage( aMessage );
+                ercItem->SetItems( std::vector<KIID>{ source.id } );
+                ercItem->SetSheetSpecificPath( sheet );
+                ercItem->SetItemsSheetPaths( sheet );
+                ercItem->SetErrorMessage( aMessage );
 
-                        markers.emplace_back( new SCH_MARKER( std::move( ercItem ), base->position ) );
-                        err_count++;
-                    };
+                markers.emplace_back( new SCH_MARKER( std::move( ercItem ), base->position ) );
+                err_count++;
+            };
 
             for( const auto& [variantName, libId] : source.overrides )
             {
@@ -3506,14 +3409,13 @@ int ERC_TESTER::TestVariantSymbols()
                 if( !base->hasEmbeddedSymbol )
                     continue;
 
-                std::vector<VARIANT_COMPAT_RESULT> issues =
-                        ValidateVariantSymbolCompatibility( *base, *flatAlt );
+                std::vector<VARIANT_COMPAT_RESULT> issues = ValidateVariantSymbolCompatibility( *base, *flatAlt );
 
                 for( const VARIANT_COMPAT_RESULT& issue : issues )
                 {
                     addMarker( ERCE_VARIANT_SYMBOL_INCOMPATIBLE,
-                               wxString::Format( _( "Variant '%s', alternate '%s': %s" ),
-                                                 variantName, libIdStr, issue.detail ) );
+                               wxString::Format( _( "Variant '%s', alternate '%s': %s" ), variantName, libIdStr,
+                                                 issue.detail ) );
                 }
             }
         }
@@ -3526,8 +3428,8 @@ int ERC_TESTER::TestVariantSymbols()
 }
 
 
-void ERC_TESTER::RunTests( DS_PROXY_VIEW_ITEM* aDrawingSheet, SCH_EDIT_FRAME* aEditFrame,
-                           KIFACE* aCvPcb, PROJECT* aProject, PROGRESS_REPORTER* aProgressReporter )
+void ERC_TESTER::RunTests( DS_PROXY_VIEW_ITEM* aDrawingSheet, SCH_EDIT_FRAME* aEditFrame, KIFACE* aCvPcb,
+                           PROJECT* aProject, PROGRESS_REPORTER* aProgressReporter )
 {
     if( !aEditFrame )
     {
@@ -3552,14 +3454,12 @@ void ERC_TESTER::RunTests( DS_PROXY_VIEW_ITEM* aDrawingSheet, SCH_EDIT_FRAME* aE
         m_schematic->RebuildConnectivity( nullptr, aProgressReporter );
     }
 
-    if( ADVANCED_CFG::GetCfg().m_ConnectivityEngine
-        && m_settings.IsTestEnabled( ERCE_SIMULATION_MODEL ) )
+    if( ADVANCED_CFG::GetCfg().m_ConnectivityEngine && m_settings.IsTestEnabled( ERCE_SIMULATION_MODEL ) )
     {
         m_schematic->Connectivity().PrepareSimulationModels( *m_schematic );
     }
 
-    if( ADVANCED_CFG::GetCfg().m_ConnectivityEngine
-        && m_settings.IsTestEnabled( ERCE_UNRESOLVED_VARIABLE ) )
+    if( ADVANCED_CFG::GetCfg().m_ConnectivityEngine && m_settings.IsTestEnabled( ERCE_UNRESOLVED_VARIABLE ) )
     {
         m_schematic->Connectivity().PrepareTextChecks( *m_schematic, aDrawingSheet != nullptr );
     }
@@ -3613,8 +3513,7 @@ void ERC_TESTER::RunTests( DS_PROXY_VIEW_ITEM* aDrawingSheet, SCH_EDIT_FRAME* aE
         TestMultiunitFootprints();
     }
 
-    if( m_settings.IsTestEnabled( ERCE_MISSING_UNIT )
-        || m_settings.IsTestEnabled( ERCE_MISSING_INPUT_PIN )
+    if( m_settings.IsTestEnabled( ERCE_MISSING_UNIT ) || m_settings.IsTestEnabled( ERCE_MISSING_INPUT_PIN )
         || m_settings.IsTestEnabled( ERCE_MISSING_POWER_INPUT_PIN )
         || m_settings.IsTestEnabled( ERCE_MISSING_BIDI_PIN ) )
     {
@@ -3631,10 +3530,8 @@ void ERC_TESTER::RunTests( DS_PROXY_VIEW_ITEM* aDrawingSheet, SCH_EDIT_FRAME* aE
         TestDuplicatePinNets();
 
     // Test pins on each net against the pin connection table
-    if( m_settings.IsTestEnabled( ERCE_PIN_TO_PIN_ERROR )
-        || m_settings.IsTestEnabled( ERCE_PIN_TO_PIN_WARNING )
-        || m_settings.IsTestEnabled( ERCE_POWERPIN_NOT_DRIVEN )
-        || m_settings.IsTestEnabled( ERCE_PIN_NOT_DRIVEN ) )
+    if( m_settings.IsTestEnabled( ERCE_PIN_TO_PIN_ERROR ) || m_settings.IsTestEnabled( ERCE_PIN_TO_PIN_WARNING )
+        || m_settings.IsTestEnabled( ERCE_POWERPIN_NOT_DRIVEN ) || m_settings.IsTestEnabled( ERCE_PIN_NOT_DRIVEN ) )
     {
         TestPinToPin();
     }
@@ -3647,8 +3544,7 @@ void ERC_TESTER::RunTests( DS_PROXY_VIEW_ITEM* aDrawingSheet, SCH_EDIT_FRAME* aE
 
     // Test similar labels (i;e. labels which are identical when
     // using case insensitive comparisons)
-    if( m_settings.IsTestEnabled( ERCE_SIMILAR_LABELS )
-        || m_settings.IsTestEnabled( ERCE_SIMILAR_POWER )
+    if( m_settings.IsTestEnabled( ERCE_SIMILAR_LABELS ) || m_settings.IsTestEnabled( ERCE_SIMILAR_POWER )
         || m_settings.IsTestEnabled( ERCE_SIMILAR_LABEL_AND_POWER ) )
     {
         if( aProgressReporter )
@@ -3714,8 +3610,7 @@ void ERC_TESTER::RunTests( DS_PROXY_VIEW_ITEM* aDrawingSheet, SCH_EDIT_FRAME* aE
         TestNoConnectPins();
     }
 
-    if( m_settings.IsTestEnabled( ERCE_LIB_SYMBOL_ISSUES )
-        || m_settings.IsTestEnabled( ERCE_LIB_SYMBOL_MISMATCH ) )
+    if( m_settings.IsTestEnabled( ERCE_LIB_SYMBOL_ISSUES ) || m_settings.IsTestEnabled( ERCE_LIB_SYMBOL_MISMATCH ) )
     {
         if( aProgressReporter )
             aProgressReporter->AdvancePhase( _( "Checking for library symbol issues..." ) );

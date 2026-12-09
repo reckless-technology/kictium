@@ -50,10 +50,12 @@
 class WX_SHAPE_TREE_ITEM_DATA : public wxClientData
 {
 public:
-    WX_SHAPE_TREE_ITEM_DATA( PNS_DEBUG_SHAPE* item, int level = 0 ) : m_item( item ), m_level( level ) {};
+    WX_SHAPE_TREE_ITEM_DATA( PNS_DEBUG_SHAPE* item, int level = 0 ) :
+            m_item( item ),
+            m_level( level ) {};
 
     PNS_DEBUG_SHAPE* m_item;
-    int m_level;
+    int              m_level;
 };
 
 
@@ -78,18 +80,17 @@ void PNS_LOG_VIEWER_OVERLAY::AnnotatedPolyset( const SHAPE_POLY_SET& aPolyset, s
 }
 
 
-void PNS_LOG_VIEWER_OVERLAY::AnnotatedPolyline( const SHAPE_LINE_CHAIN& aL, std::string name,
-                                                bool aShowVertexNumbers )
+void PNS_LOG_VIEWER_OVERLAY::AnnotatedPolyline( const SHAPE_LINE_CHAIN& aL, std::string name, bool aShowVertexNumbers )
 {
     Polyline( aL );
 
-    if( name.length() > 0  && aL.PointCount() > 0 )
+    if( name.length() > 0 && aL.PointCount() > 0 )
         m_labelMgr->Add( aL.CLastPoint(), name, GetStrokeColor() );
 
     if( aShowVertexNumbers )
     {
         for( int i = 0; i < aL.PointCount(); i++ )
-            m_labelMgr->Add( aL.CPoint(i), wxString::Format("%d", i ), GetStrokeColor() );
+            m_labelMgr->Add( aL.CPoint( i ), wxString::Format( "%d", i ), GetStrokeColor() );
     }
 }
 
@@ -119,7 +120,7 @@ void PNS_LOG_VIEWER_OVERLAY::Arc( const SHAPE_ARC& arc )
     KIGFX::VIEW_OVERLAY::Arc( arc.GetCenter(), radius, start_angle, start_angle + angle );
 
     COLOR4D prevStrokeCol = KIGFX::VIEW_OVERLAY::GetStrokeColor();
-    COLOR4D lightStrokeCol = prevStrokeCol.WithAlpha(0.5);
+    COLOR4D lightStrokeCol = prevStrokeCol.WithAlpha( 0.5 );
     KIGFX::VIEW_OVERLAY::SetStrokeColor( lightStrokeCol );
 
     KIGFX::VIEW_OVERLAY::SetLineWidth( arc.GetWidth() );
@@ -135,7 +136,8 @@ void PNS_LOG_VIEWER_OVERLAY::DrawAnnotations()
 
 
 PNS_LOG_VIEWER_FRAME::PNS_LOG_VIEWER_FRAME( wxFrame* frame ) :
-        PNS_LOG_VIEWER_FRAME_BASE( frame ), m_rewindIter( 0 )
+        PNS_LOG_VIEWER_FRAME_BASE( frame ),
+        m_rewindIter( 0 )
 {
     LoadSettings();
     createView( m_mainSplitter, PCB_DRAW_PANEL_GAL::GAL_TYPE_OPENGL );
@@ -150,8 +152,7 @@ PNS_LOG_VIEWER_FRAME::PNS_LOG_VIEWER_FRAME( wxFrame* frame ) :
     Maximize();
     Raise();
 
-    auto settings = static_cast<KIGFX::PCB_RENDER_SETTINGS*>(
-            m_galPanel->GetView()->GetPainter()->GetSettings() );
+    auto settings = static_cast<KIGFX::PCB_RENDER_SETTINGS*>( m_galPanel->GetView()->GetPainter()->GetSettings() );
 
 
     PCB_DISPLAY_OPTIONS opts;
@@ -160,31 +161,27 @@ PNS_LOG_VIEWER_FRAME::PNS_LOG_VIEWER_FRAME( wxFrame* frame ) :
 
     double opacity = 0.5;
 
-    opts.m_TrackOpacity = opacity;     ///< Opacity override for all tracks
-    opts.m_ViaOpacity = opacity;       ///< Opacity override for all types of via
-    opts.m_PadOpacity = opacity;       ///< Opacity override for SMD pads and PTHs
-    opts.m_ZoneOpacity = opacity;      ///< Opacity override for filled zone areas
+    opts.m_TrackOpacity = opacity; ///< Opacity override for all tracks
+    opts.m_ViaOpacity = opacity;   ///< Opacity override for all types of via
+    opts.m_PadOpacity = opacity;   ///< Opacity override for SMD pads and PTHs
+    opts.m_ZoneOpacity = opacity;  ///< Opacity override for filled zone areas
 
     settings->LoadDisplayOptions( opts );
 
 
     m_listPopupMenu = new wxMenu( wxT( "" ) );
-    m_listPopupMenu->Append( ID_LIST_COPY, wxT( "Copy selected geometry" ), wxT( "" ),
-                             wxITEM_NORMAL );
+    m_listPopupMenu->Append( ID_LIST_COPY, wxT( "Copy selected geometry" ), wxT( "" ), wxITEM_NORMAL );
     m_listPopupMenu->Append( ID_LIST_SHOW_ALL, wxT( "Show all" ), wxT( "" ), wxITEM_NORMAL );
     m_listPopupMenu->Append( ID_LIST_SHOW_NONE, wxT( "Show none" ), wxT( "" ), wxITEM_NORMAL );
     m_listPopupMenu->Append( ID_LIST_DISPLAY_LINE, wxT( "Go to line in IDE" ), wxT( "" ), wxITEM_NORMAL );
 
     m_itemList->Connect( m_itemList->GetId(), wxEVT_TREELIST_ITEM_CONTEXT_MENU,
-                         wxMouseEventHandler( PNS_LOG_VIEWER_FRAME::onListRightClick ), nullptr,
-                         this );
+                         wxMouseEventHandler( PNS_LOG_VIEWER_FRAME::onListRightClick ), nullptr, this );
     //m_itemList->Connect(m_itemList->GetId(),wxEVT_LISTBOX,wxCommandEventHandler(PNS_LOG_VIEWER_FRAME::onListSelect),nullptr,this);
     m_itemList->Connect( m_itemList->GetId(), wxEVT_TREELIST_SELECTION_CHANGED,
-                         wxTreeListEventHandler( PNS_LOG_VIEWER_FRAME::onListSelect ),
-                         nullptr, this );
+                         wxTreeListEventHandler( PNS_LOG_VIEWER_FRAME::onListSelect ), nullptr, this );
     m_itemList->Connect( m_itemList->GetId(), wxEVT_TREELIST_ITEM_CHECKED,
-                         wxTreeListEventHandler( PNS_LOG_VIEWER_FRAME::onListChecked ),
-                         nullptr, this );
+                         wxTreeListEventHandler( PNS_LOG_VIEWER_FRAME::onListChecked ), nullptr, this );
 
     m_itemList->AppendColumn( "Type" );
     m_itemList->AppendColumn( "Value" );
@@ -194,11 +191,11 @@ PNS_LOG_VIEWER_FRAME::PNS_LOG_VIEWER_FRAME( wxFrame* frame ) :
     m_itemList->AppendColumn( "VCount" );
     m_itemList->AppendColumn( "Non-45" );
 
-    m_overlay.reset( new PNS_LOG_VIEWER_OVERLAY ( m_galPanel->GetGAL() ) );
+    m_overlay.reset( new PNS_LOG_VIEWER_OVERLAY( m_galPanel->GetGAL() ) );
     m_galPanel->GetView()->Add( m_overlay.get() );
     m_galPanel->GetView()->SetVisible( m_overlay.get() );
     m_galPanel->GetView()->SetLayerVisible( LAYER_GP_OVERLAY );
-    m_galPanel->GetViewControls()->EnableCursorWarping(false);
+    m_galPanel->GetViewControls()->EnableCursorWarping( false );
 
     for( PCB_LAYER_ID layer : LSET::AllNonCuMask().Seq() )
         m_galPanel->GetView()->SetLayerVisible( layer, false );
@@ -216,7 +213,6 @@ PNS_LOG_VIEWER_FRAME::~PNS_LOG_VIEWER_FRAME()
 
 void PNS_LOG_VIEWER_FRAME::createUserTools()
 {
-
 }
 
 
@@ -268,7 +264,7 @@ void PNS_LOG_VIEWER_FRAME::drawSimpleShape( SHAPE* aShape, bool aIsSelected, con
     case SH_LINE_CHAIN:
     {
         auto lc = static_cast<SHAPE_LINE_CHAIN*>( aShape );
-        m_overlay->AnnotatedPolyline( *lc, aName, m_showVertices ||  aIsSelected );
+        m_overlay->AnnotatedPolyline( *lc, aName, m_showVertices || aIsSelected );
 
         break;
     }
@@ -287,7 +283,7 @@ void PNS_LOG_VIEWER_FRAME::drawLoggedItems( int )
     if( !st )
         return;
 
-    m_overlay.reset( new PNS_LOG_VIEWER_OVERLAY ( m_galPanel->GetGAL() ) );
+    m_overlay.reset( new PNS_LOG_VIEWER_OVERLAY( m_galPanel->GetGAL() ) );
     m_galPanel->GetView()->Add( m_overlay.get() );
     //m_galPanel->GetGAL()->EnableDepthTest( false );
 
@@ -394,7 +390,6 @@ void PNS_LOG_VIEWER_FRAME::SetLogFile( PNS_LOG_FILE* aLog )
     drawLoggedItems( m_rewindIter );
     updateDumpPanel( m_rewindIter );
     updatePnsPreviewItems( m_rewindIter );
-
 }
 
 
@@ -417,8 +412,7 @@ void PNS_LOG_VIEWER_FRAME::SetBoard2( std::shared_ptr<BOARD> aBoard )
 void PNS_LOG_VIEWER_FRAME::onOpen( wxCommandEvent& )
 {
     wxFileDialog dlg( this, "Select Log File", m_mruPath, wxEmptyString,
-                      "PNS log files" + AddFileExtListToFilter( { "log" } ),
-                      wxFD_OPEN | wxFD_FILE_MUST_EXIST );
+                      "PNS log files" + AddFileExtListToFilter( { "log" } ), wxFD_OPEN | wxFD_FILE_MUST_EXIST );
 
     KIPLATFORM::UI::AllowNetworkFileSystems( &dlg );
 
@@ -440,8 +434,7 @@ void PNS_LOG_VIEWER_FRAME::onSaveAs( wxCommandEvent& )
     }
 
     wxFileDialog dlg( this, "New log file", m_mruPath, wxEmptyString,
-                      "PNS log files" + AddFileExtListToFilter( { "log" } ),
-                      wxFD_SAVE | wxFD_OVERWRITE_PROMPT );
+                      "PNS log files" + AddFileExtListToFilter( { "log" } ), wxFD_SAVE | wxFD_OVERWRITE_PROMPT );
 
     KIPLATFORM::UI::AllowNetworkFileSystems( &dlg );
 
@@ -456,7 +449,7 @@ void PNS_LOG_VIEWER_FRAME::onSaveAs( wxCommandEvent& )
                                          { _( "Testcase (strict geometry)" ), _( "Testcase (connectivity only)" ),
                                            _( "Testcase (expected failure)" ), _( "Known bug" ) } );
 
-        if ( option >= 0 )
+        if( option >= 0 )
         {
             m_logFile->SetTestCaseType( static_cast<PNS::LOGGER::TEST_CASE_TYPE>( option ) );
         }
@@ -577,11 +570,9 @@ void PNS_LOG_VIEWER_FRAME::onRewindCountText( wxCommandEvent& event )
 
 void PNS_LOG_VIEWER_FRAME::syncModel()
 {
-    for( wxTreeListItem item = m_itemList->GetFirstItem(); item.IsOk();
-         item = m_itemList->GetNextItem( item ) )
+    for( wxTreeListItem item = m_itemList->GetFirstItem(); item.IsOk(); item = m_itemList->GetNextItem( item ) )
     {
-        WX_SHAPE_TREE_ITEM_DATA* idata =
-                static_cast<WX_SHAPE_TREE_ITEM_DATA*>( m_itemList->GetItemData( item ) );
+        WX_SHAPE_TREE_ITEM_DATA* idata = static_cast<WX_SHAPE_TREE_ITEM_DATA*>( m_itemList->GetItemData( item ) );
 
         if( idata )
         {
@@ -662,8 +653,8 @@ void PNS_LOG_VIEWER_FRAME::onListRightClick( wxMouseEvent& )
 
         if( m_itemList->GetSelections( selectedItems ) == 1 )
         {
-            wxString filename = m_itemList->GetItemText(selectedItems.back(), 2);
-            wxString line = m_itemList->GetItemText(selectedItems.back(), 4);
+            wxString filename = m_itemList->GetItemText( selectedItems.back(), 2 );
+            wxString line = m_itemList->GetItemText( selectedItems.back(), 4 );
 
 
             if( !filename.empty() && !line.empty() )
@@ -672,11 +663,13 @@ void PNS_LOG_VIEWER_FRAME::onListRightClick( wxMouseEvent& )
 
                 switch( m_ideChoice->GetCurrentSelection() )
                 {
-                    case 0: runCommand( wxString::Format( "code --goto %s:%s", filepath, line ) ); return;
-                    case 1: runCommand( wxString::Format( "start devenv /edit %s /command \"Gotoln %s\"", filepath, line ) ); return; // fixme
-                    case 2: runCommand( wxString::Format( "clion --line %s %s", line, filepath ) ); return;
-                    case 3: runCommand( wxString::Format( "emacsclient +%s %s", line, filepath ) ); return;
-                    default: return;
+                case 0: runCommand( wxString::Format( "code --goto %s:%s", filepath, line ) ); return;
+                case 1:
+                    runCommand( wxString::Format( "start devenv /edit %s /command \"Gotoln %s\"", filepath, line ) );
+                    return; // fixme
+                case 2: runCommand( wxString::Format( "clion --line %s %s", line, filepath ) ); return;
+                case 3: runCommand( wxString::Format( "emacsclient +%s %s", line, filepath ) ); return;
+                default: return;
                 }
             }
         }
@@ -690,7 +683,7 @@ void PNS_LOG_VIEWER_FRAME::onListRightClick( wxMouseEvent& )
 void PNS_LOG_VIEWER_FRAME::onListSelect( wxTreeListEvent& event )
 {
     WX_SHAPE_TREE_ITEM_DATA* idata =
-        static_cast<WX_SHAPE_TREE_ITEM_DATA*>( m_itemList->GetItemData( event.GetItem() ) );
+            static_cast<WX_SHAPE_TREE_ITEM_DATA*>( m_itemList->GetItemData( event.GetItem() ) );
 
     if( idata )
     {
@@ -700,7 +693,6 @@ void PNS_LOG_VIEWER_FRAME::onListSelect( wxTreeListEvent& event )
     syncModel();
     drawLoggedItems( m_rewindIter );
 }
-
 
 
 static bool isLine45Degree( const SHAPE_LINE_CHAIN* lc )
@@ -715,9 +707,7 @@ static bool isLine45Degree( const SHAPE_LINE_CHAIN* lc )
         if( s.Length() < 10 )
             continue;
 
-        double angle = 180.0 / M_PI *
-                       atan2( (double) s.B.y - (double) s.A.y,
-                              (double) s.B.x - (double) s.A.x );
+        double angle = 180.0 / M_PI * atan2( (double) s.B.y - (double) s.A.y, (double) s.B.x - (double) s.A.x );
 
         if( angle < 0 )
             angle += 360.0;
@@ -734,35 +724,34 @@ static bool isLine45Degree( const SHAPE_LINE_CHAIN* lc )
 
 bool PNS_LOG_VIEWER_FRAME::filterStringMatches( PNS_DEBUG_SHAPE* ent )
 {
-
-    std::set<PNS_DEBUG_SHAPE*> processed;
+    std::set<PNS_DEBUG_SHAPE*>   processed;
     std::deque<PNS_DEBUG_SHAPE*> q;
 
-    q.push_back(ent);
+    q.push_back( ent );
     int total = 0;
-    while ( q.size() > 0 )
+    while( q.size() > 0 )
     {
         PNS_DEBUG_SHAPE* top = q.front();
 
         q.pop_front();
 
-        for ( auto chld : top->m_children )
+        for( auto chld : top->m_children )
         {
             bool match = m_searchString.Length() == 0 ? true : false;
             //printf("CHK %s\n", (const char *) chld->m_name.c_str() );
             chld->m_filterMatch = false;
-            if ( chld->m_name.Contains( m_searchString ) )
+            if( chld->m_name.Contains( m_searchString ) )
                 match = true;
-            if ( chld->m_msg.Contains( m_searchString ) )
+            if( chld->m_msg.Contains( m_searchString ) )
                 match = true;
 
             if( match )
             {
-                for ( PNS_DEBUG_SHAPE *cur = chld; cur; cur = cur->m_parent )
+                for( PNS_DEBUG_SHAPE* cur = chld; cur; cur = cur->m_parent )
                     cur->m_filterMatch = match;
             }
 
-            if( processed.find(chld) == processed.end() )
+            if( processed.find( chld ) == processed.end() )
             {
                 q.push_back( chld );
                 processed.insert( chld );
@@ -771,14 +760,13 @@ bool PNS_LOG_VIEWER_FRAME::filterStringMatches( PNS_DEBUG_SHAPE* ent )
         total++;
     }
 
-    printf("total: %d\n", total );
+    printf( "total: %d\n", total );
 
     return false;
 }
 
 
-void PNS_LOG_VIEWER_FRAME::buildListTree( wxTreeListItem item,
-                                          PNS_DEBUG_SHAPE* ent, int depth )
+void PNS_LOG_VIEWER_FRAME::buildListTree( wxTreeListItem item, PNS_DEBUG_SHAPE* ent, int depth )
 {
 #ifdef EXTRA_VERBOSE
     for( int i = 0; i < depth * 2; i++ )
@@ -804,12 +792,12 @@ void PNS_LOG_VIEWER_FRAME::buildListTree( wxTreeListItem item,
     else
     {
         ritem = m_itemList->AppendItem( item, "Child" );
-        m_itemList->CheckItem( ritem, ent->m_selected ? wxCHK_CHECKED: wxCHK_UNCHECKED );
+        m_itemList->CheckItem( ritem, ent->m_selected ? wxCHK_CHECKED : wxCHK_UNCHECKED );
 
         int n_verts = 0;
-        for(auto sh : ent->m_shapes )
+        for( auto sh : ent->m_shapes )
         {
-            if ( sh->Type() == SH_LINE_CHAIN )
+            if( sh->Type() == SH_LINE_CHAIN )
             {
                 n_verts += static_cast<const SHAPE_LINE_CHAIN*>( sh )->PointCount();
             }
@@ -826,7 +814,7 @@ void PNS_LOG_VIEWER_FRAME::buildListTree( wxTreeListItem item,
 
     m_itemList->SetItemText( ritem, 2, filename );
     m_itemList->SetItemText( ritem, 3, ent->m_srcLoc.funcName );
-    m_itemList->SetItemText( ritem, 4, wxString::Format("%d", ent->m_srcLoc.line ) );
+    m_itemList->SetItemText( ritem, 4, wxString::Format( "%d", ent->m_srcLoc.line ) );
 
     int  totalVC = 0, totalVCSimplified = 0;
     bool is45Degree = true;
@@ -839,7 +827,7 @@ void PNS_LOG_VIEWER_FRAME::buildListTree( wxTreeListItem item,
 
             totalVC += lc->PointCount();
 
-            SHAPE_LINE_CHAIN simp(*lc);
+            SHAPE_LINE_CHAIN simp( *lc );
 
             simp.Simplify();
 
@@ -854,7 +842,7 @@ void PNS_LOG_VIEWER_FRAME::buildListTree( wxTreeListItem item,
         m_itemList->SetItemText( ritem, 5, wxString::Format( "%d [%d]", totalVC, totalVCSimplified ) );
 
     if( !is45Degree )
-        m_itemList->SetItemText( ritem, 6, wxT("") );
+        m_itemList->SetItemText( ritem, 6, wxT( "" ) );
 
     m_itemList->SetItemData( ritem, new WX_SHAPE_TREE_ITEM_DATA( ent, depth ) );
 
@@ -876,35 +864,33 @@ void PNS_LOG_VIEWER_FRAME::buildListTree( wxTreeListItem item,
 
 static void expandAllChildren( wxTreeListCtrl* tree, int maxLevel = -1 )
 {
-    wxTreeListItem child = tree->GetFirstItem ();
+    wxTreeListItem child = tree->GetFirstItem();
 
     while( child.IsOk() )
     {
-        WX_SHAPE_TREE_ITEM_DATA* idata =
-                static_cast<WX_SHAPE_TREE_ITEM_DATA*>( tree->GetItemData( child ) );
+        WX_SHAPE_TREE_ITEM_DATA* idata = static_cast<WX_SHAPE_TREE_ITEM_DATA*>( tree->GetItemData( child ) );
 
         if( maxLevel < 0 || idata->m_level <= maxLevel )
-            tree->Expand ( child );
+            tree->Expand( child );
         else
-            tree->Collapse ( child );
+            tree->Collapse( child );
         child = tree->GetNextItem( child );
     }
 }
 
 static void forceSelected( wxTreeListCtrl* tree, PNS_DEBUG_SHAPE* aEntry )
 {
-    wxTreeListItem child = tree->GetFirstItem ();
+    wxTreeListItem child = tree->GetFirstItem();
 
     while( child.IsOk() )
     {
-        WX_SHAPE_TREE_ITEM_DATA* idata =
-                static_cast<WX_SHAPE_TREE_ITEM_DATA*>( tree->GetItemData( child ) );
+        WX_SHAPE_TREE_ITEM_DATA* idata = static_cast<WX_SHAPE_TREE_ITEM_DATA*>( tree->GetItemData( child ) );
 
-        
+
         if( idata && idata->m_item == aEntry )
         {
             tree->Select( child );
-            tree->Expand ( child );
+            tree->Expand( child );
         }
         child = tree->GetNextItem( child );
     }
@@ -912,7 +898,7 @@ static void forceSelected( wxTreeListCtrl* tree, PNS_DEBUG_SHAPE* aEntry )
 
 void PNS_LOG_VIEWER_FRAME::updateDumpPanel( int iter )
 {
-    printf("UpdateDUmp %d\n", iter );
+    printf( "UpdateDUmp %d\n", iter );
     if( !m_logPlayer )
         return;
 
@@ -934,13 +920,13 @@ void PNS_LOG_VIEWER_FRAME::updateDumpPanel( int iter )
 
     if( st->m_status )
     {
-        m_algoStatus->SetLabel("OK");
-        m_algoStatus->SetForegroundColour( wxColor(*wxGREEN));
+        m_algoStatus->SetLabel( "OK" );
+        m_algoStatus->SetForegroundColour( wxColor( *wxGREEN ) );
     }
     else
     {
-        m_algoStatus->SetLabel("FAIL");
-        m_algoStatus->SetForegroundColour( wxColor(*wxRED));
+        m_algoStatus->SetLabel( "FAIL" );
+        m_algoStatus->SetForegroundColour( wxColor( *wxRED ) );
     }
 
     auto rootItem = m_itemList->GetRootItem();
@@ -949,24 +935,24 @@ void PNS_LOG_VIEWER_FRAME::updateDumpPanel( int iter )
     filterStringMatches( st->m_entries );
     m_itemList->CheckItemRecursively( rootItem, wxCHK_UNCHECKED );
     buildListTree( rootItem, st->m_entries );
-    
+
     expandAllChildren( m_itemList, 0 );
-    if (m_lastSelectedItem )
-         forceSelected( m_itemList, m_lastSelectedItem.value() );
-   
+    if( m_lastSelectedItem )
+        forceSelected( m_itemList, m_lastSelectedItem.value() );
+
     m_itemList->Refresh();
 }
 
 void PNS_LOG_VIEWER_FRAME::updatePnsPreviewItems( int iter )
 {
-    auto viewTracker = m_logPlayer->GetViewTracker();
+    auto                                viewTracker = m_logPlayer->GetViewTracker();
     PNS_LOG_VIEW_TRACKER::VIEW_ENTRIES& entries = viewTracker->GetEntriesForStage( iter );
-    auto view = m_galPanel->GetView();
-    printf("DBG updatePnsPreviewItems: %zu items\n", entries.size() );
+    auto                                view = m_galPanel->GetView();
+    printf( "DBG updatePnsPreviewItems: %zu items\n", entries.size() );
 
     m_previewItems.reset( new KIGFX::VIEW_GROUP( m_galPanel->GetView() ) );
     m_galPanel->GetView()->Add( m_previewItems.get() );
-    m_previewItems->SetLayer( LAYER_SELECT_OVERLAY ) ;
+    m_previewItems->SetLayer( LAYER_SELECT_OVERLAY );
     m_galPanel->GetView()->SetLayerVisible( LAYER_SELECT_OVERLAY );
 
     if( !m_showRPIs )
@@ -974,13 +960,11 @@ void PNS_LOG_VIEWER_FRAME::updatePnsPreviewItems( int iter )
 
     for( auto& ent : entries )
     {
-        if ( ent.m_isHideOp )
+        if( ent.m_isHideOp )
         {
-
             auto parent = ent.m_item->Parent();
             if( parent )
             {
-
                 view->Hide( parent );
             }
         }
@@ -988,8 +972,8 @@ void PNS_LOG_VIEWER_FRAME::updatePnsPreviewItems( int iter )
         {
             ROUTER_PREVIEW_ITEM* pitem = new ROUTER_PREVIEW_ITEM( ent.m_item, m_viewerIface.get(), view );
             pitem->Update( ent.m_item );
-            m_previewItems->Add(pitem);
-    //        printf("DBG vadd %p total %d\n", pitem, m_previewItems->GetSize() );
+            m_previewItems->Add( pitem );
+            //        printf("DBG vadd %p total %d\n", pitem, m_previewItems->GetSize() );
         }
     }
 

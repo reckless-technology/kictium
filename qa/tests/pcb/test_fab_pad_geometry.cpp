@@ -216,5 +216,3 @@ BOOST_AUTO_TEST_CASE( FabPadLayerMatchesPlotterOnRealBoards )
     BOOST_CHECK_GT( compared, 100 );
     BOOST_CHECK_GT( comparedMargins, 0 );
 }
-
-

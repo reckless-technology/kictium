@@ -31,9 +31,9 @@
 
 BOOST_AUTO_TEST_CASE( ERCPinContextOrderUsesInstanceAndPinIdentity )
 {
-    LOCALE_IO locale;
-    SETTINGS_MANAGER firstSettings;
-    SETTINGS_MANAGER secondSettings;
+    LOCALE_IO                  locale;
+    SETTINGS_MANAGER           firstSettings;
+    SETTINGS_MANAGER           secondSettings;
     std::unique_ptr<SCHEMATIC> first;
     std::unique_ptr<SCHEMATIC> second;
     KI_TEST::LoadSchematic( firstSettings, "issue23840/BusAndVectors", first );
@@ -49,8 +49,8 @@ BOOST_AUTO_TEST_CASE( ERCPinContextOrderUsesInstanceAndPinIdentity )
             {
                 for( SCH_PIN* pin : static_cast<SCH_SYMBOL*>( item )->GetPins( &path ) )
                 {
-                    const bool inserted = result.emplace( KEY{ path.Path(), pin->m_Uuid },
-                                                          ERC_SCH_PIN_CONTEXT( pin, path ) ).second;
+                    const bool inserted =
+                            result.emplace( KEY{ path.Path(), pin->m_Uuid }, ERC_SCH_PIN_CONTEXT( pin, path ) ).second;
                     BOOST_REQUIRE( inserted );
                 }
             }
@@ -73,7 +73,7 @@ BOOST_AUTO_TEST_CASE( ERCPinContextOrderUsesInstanceAndPinIdentity )
     BOOST_CHECK( !( originals.begin()->second < missing ) );
     BOOST_CHECK( !( missing == originals.begin()->second ) );
     std::map<SCH_PIN*, std::set<KIID_PATH>> instances;
-    std::vector<ERC_SCH_PIN_CONTEXT> shuffled;
+    std::vector<ERC_SCH_PIN_CONTEXT>        shuffled;
 
     for( const auto& [key, context] : originals )
     {
@@ -88,7 +88,10 @@ BOOST_AUTO_TEST_CASE( ERCPinContextOrderUsesInstanceAndPinIdentity )
     }
 
     BOOST_REQUIRE( std::any_of( instances.begin(), instances.end(),
-                               []( const auto& entry ) { return entry.second.size() > 1; } ) );
+                                []( const auto& entry )
+                                {
+                                    return entry.second.size() > 1;
+                                } ) );
     std::reverse( shuffled.begin(), shuffled.end() );
     std::sort( shuffled.begin(), shuffled.end() );
     auto expected = originals.begin();

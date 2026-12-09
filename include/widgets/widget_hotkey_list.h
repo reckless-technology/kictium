@@ -165,7 +165,7 @@ private:
     void updateColumnWidths();
 
 private:
-    HOTKEY_STORE&  m_hk_store;
+    HOTKEY_STORE& m_hk_store;
 
     std::unordered_map<long, wxString> m_reservedHotkeys;
 

@@ -28,7 +28,6 @@
 #include <dialog_sch_import_settings.h>
 
 
-
 DIALOG_SCH_IMPORT_SETTINGS::DIALOG_SCH_IMPORT_SETTINGS( wxWindow* aParent, SCH_EDIT_FRAME* aFrame ) :
         DIALOG_SCH_IMPORT_SETTINGS_BASE( aParent ),
         m_frame( aFrame )
@@ -46,8 +45,8 @@ void DIALOG_SCH_IMPORT_SETTINGS::OnBrowseClicked( wxCommandEvent& event [[maybe_
     wxFileName fn = m_frame->Schematic().Root().GetFileName();
     fn.SetExt( FILEEXT::ProjectFileExtension );
 
-    wxFileDialog dlg( this, _( "Import Settings From" ), fn.GetPath(), fn.GetFullName(),
-                      FILEEXT::ProjectFileWildcard(), wxFD_OPEN | wxFD_FILE_MUST_EXIST );
+    wxFileDialog dlg( this, _( "Import Settings From" ), fn.GetPath(), fn.GetFullName(), FILEEXT::ProjectFileWildcard(),
+                      wxFD_OPEN | wxFD_FILE_MUST_EXIST );
 
     KIPLATFORM::UI::AllowNetworkFileSystems( &dlg );
 
@@ -60,7 +59,7 @@ bool DIALOG_SCH_IMPORT_SETTINGS::TransferDataFromWindow()
 {
     if( !wxFileExists( m_filePathCtrl->GetValue() ) )
     {
-        DisplayError( this, wxString::Format( _( "File not found." )  ) );
+        DisplayError( this, wxString::Format( _( "File not found." ) ) );
         m_filePathCtrl->SetFocus();
         return false;
     }

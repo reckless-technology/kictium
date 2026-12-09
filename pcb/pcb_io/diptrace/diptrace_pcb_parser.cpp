@@ -67,50 +67,48 @@ using namespace DIPTRACE;
 
 /// Component boundary pattern: int3(0) int3(-1) int3(-1) int4(0)
 static const uint8_t BOUNDARY_STD[] = {
-    0x0F, 0x42, 0x40,          // int3(0)
-    0x0F, 0x42, 0x3F,          // int3(-1)
-    0x0F, 0x42, 0x3F,          // int3(-1)
-    0x3B, 0x9A, 0xCA, 0x00,    // int4(0)
+    0x0F, 0x42, 0x40,       // int3(0)
+    0x0F, 0x42, 0x3F,       // int3(-1)
+    0x0F, 0x42, 0x3F,       // int3(-1)
+    0x3B, 0x9A, 0xCA, 0x00, // int4(0)
 };
 
 /// Alternate boundary pattern: int3(0) int3(0) int3(0) int4(0) -- v41 nameplate files
 static const uint8_t BOUNDARY_ALT[] = {
-    0x0F, 0x42, 0x40,          // int3(0)
-    0x0F, 0x42, 0x40,          // int3(0)
-    0x0F, 0x42, 0x40,          // int3(0)
-    0x3B, 0x9A, 0xCA, 0x00,    // int4(0)
+    0x0F, 0x42, 0x40,       // int3(0)
+    0x0F, 0x42, 0x40,       // int3(0)
+    0x0F, 0x42, 0x40,       // int3(0)
+    0x3B, 0x9A, 0xCA, 0x00, // int4(0)
 };
 
 static constexpr size_t BOUNDARY_CORE_LEN = 13;
 
 /// Board settings font marker: int3(4), int3(4), int3(0)
 static const uint8_t BOARD_SETTINGS_FONT_MARKER[] = {
-    0x0F, 0x42, 0x44,  // int3(4)
-    0x0F, 0x42, 0x44,  // int3(4)
-    0x0F, 0x42, 0x40,  // int3(0)
+    0x0F, 0x42, 0x44, // int3(4)
+    0x0F, 0x42, 0x44, // int3(4)
+    0x0F, 0x42, 0x40, // int3(0)
 };
 
 /// Text section zeros: 3x int3(0)
 static const uint8_t TEXT_SECTION_ZEROS[] = {
-    0x0F, 0x42, 0x40,
-    0x0F, 0x42, 0x40,
-    0x0F, 0x42, 0x40,
+    0x0F, 0x42, 0x40, 0x0F, 0x42, 0x40, 0x0F, 0x42, 0x40,
 };
 
 /// Net record sentinel: int3(0) int3(-1) int3(-1)
 /// This 9-byte pattern appears immediately before each net record's index field.
 static const uint8_t NET_SENTINEL[] = {
-    0x0F, 0x42, 0x40,  // int3(0)
-    0x0F, 0x42, 0x3F,  // int3(-1)
-    0x0F, 0x42, 0x3F,  // int3(-1)
+    0x0F, 0x42, 0x40, // int3(0)
+    0x0F, 0x42, 0x3F, // int3(-1)
+    0x0F, 0x42, 0x3F, // int3(-1)
 };
 
 static constexpr size_t NET_SENTINEL_LEN = 9;
 
 /// Track chain header pattern: 3 zero bytes + int3(-1)
 static const uint8_t CHAIN_HEADER[] = {
-    0x00, 0x00, 0x00,         // 3 zero bytes
-    0x0F, 0x42, 0x3F,         // int3(-1)
+    0x00, 0x00, 0x00, // 3 zero bytes
+    0x0F, 0x42, 0x3F, // int3(-1)
 };
 
 static constexpr size_t CHAIN_HEADER_LEN = 6;
@@ -130,9 +128,9 @@ static constexpr int FONT_BLOCK_SHAPE_VERSION = 46;
 /// UTF-16BE pattern for the string "Tahoma" as stored in v46+ component font blocks.
 /// Format: uint16(6) + 6 UTF-16BE code units = 14 bytes total.
 static const uint8_t TAHOMA_FONT_PATTERN[] = {
-    0x00, 0x06,                                     // uint16 char count = 6
-    0x00, 0x54, 0x00, 0x61, 0x00, 0x68,             // "Tah"
-    0x00, 0x6F, 0x00, 0x6D, 0x00, 0x61,             // "oma"
+    0x00, 0x06,                         // uint16 char count = 6
+    0x00, 0x54, 0x00, 0x61, 0x00, 0x68, // "Tah"
+    0x00, 0x6F, 0x00, 0x6D, 0x00, 0x61, // "oma"
 };
 
 static constexpr size_t TAHOMA_FONT_PATTERN_LEN = 14;
@@ -146,7 +144,7 @@ static constexpr size_t FONT_BLOCK_HEADER_SIZE = 25;
 /// 163 bytes are fixed; a trailing uint16-counted UTF-16 group label follows, so the first
 /// block sits at padRegionEnd + 165 + 2 * (label char count read at padRegionEnd + 163).
 static constexpr size_t FONT_PREAMBLE_LABEL_OFFSET = 163;
-static constexpr size_t FONT_PREAMBLE_FIXED_SIZE   = 165;
+static constexpr size_t FONT_PREAMBLE_FIXED_SIZE = 165;
 
 /// Fixed framing of each v46+ font-shape block, excluding its variable parts:
 /// Tahoma(14) + meta(25) + int3 shapeType(3) + trailer(28) + uint16 label count(2) = 72 bytes;
@@ -160,25 +158,25 @@ static constexpr size_t COMPONENT_TAIL_SIZE = 37;
 
 /// The component tail starts with int3(0) + int4(0) + int4(0) = 11 constant bytes.
 static const uint8_t COMPONENT_TAIL_PATTERN[] = {
-    0x0F, 0x42, 0x40,          // int3(0)
-    0x3B, 0x9A, 0xCA, 0x00,    // int4(0)
-    0x3B, 0x9A, 0xCA, 0x00,    // int4(0)
+    0x0F, 0x42, 0x40,       // int3(0)
+    0x3B, 0x9A, 0xCA, 0x00, // int4(0)
+    0x3B, 0x9A, 0xCA, 0x00, // int4(0)
 };
 
 static constexpr size_t COMPONENT_TAIL_PATTERN_LEN = 11;
 
 /// Pad record layout constants
-static constexpr size_t PAD_PRE_HEADER_SIZE    = 14;  // int3(index) + int3(netIndex) + int4(x) + int4(y)
-static constexpr size_t PAD_DIMENSIONS_SIZE    = 16;  // int4(w) + int4(h) + int4(drillW) + int4(drillH)
+static constexpr size_t PAD_PRE_HEADER_SIZE = 14; // int3(index) + int3(netIndex) + int4(x) + int4(y)
+static constexpr size_t PAD_DIMENSIONS_SIZE = 16; // int4(w) + int4(h) + int4(drillW) + int4(drillH)
 
 /// Fixed byte preamble between the component header strings and the first pad record.
 /// Verified constant across the corpus per string-format family.
 static constexpr size_t PAD_HEADER_PREAMBLE_UTF16 = 74; // v39+ (uint16 string lengths)
 static constexpr size_t PAD_HEADER_PREAMBLE_ASCII = 76; // v37 (int3 string lengths)
-static constexpr size_t PAD_POST_DIM_FIXED_SIZE = 36; // non-polygon post-dimension block
-static constexpr size_t PAD_POST_DIM_HEADER    = 11;  // fixed portion before polygon vertices
-static constexpr size_t PAD_POST_DIM_TAIL      = 25;  // fixed portion after polygon vertices
-static constexpr size_t PAD_POLYGON_VERTEX_SIZE = 8;  // int4(x) + int4(y) per vertex
+static constexpr size_t PAD_POST_DIM_FIXED_SIZE = 36;   // non-polygon post-dimension block
+static constexpr size_t PAD_POST_DIM_HEADER = 11;       // fixed portion before polygon vertices
+static constexpr size_t PAD_POST_DIM_TAIL = 25;         // fixed portion after polygon vertices
+static constexpr size_t PAD_POLYGON_VERTEX_SIZE = 8;    // int4(x) + int4(y) per vertex
 
 /// Upper bound for a plausible pad net index, used as a chain-walk desync guard. DipTrace net
 /// indices run 0..netCount-1 (or -1 for unconnected); nets are parsed after components, so this
@@ -191,26 +189,23 @@ static uint32_t ReadColorPacked( BINARY_READER& aReader )
 {
     uint8_t r, g, b;
     aReader.ReadColor( r, g, b );
-    return ( static_cast<uint32_t>( r ) << 16 )
-         | ( static_cast<uint32_t>( g ) << 8 )
-         | static_cast<uint32_t>( b );
+    return ( static_cast<uint32_t>( r ) << 16 ) | ( static_cast<uint32_t>( g ) << 8 ) | static_cast<uint32_t>( b );
 }
 
 
 static int ReadInt3At( const uint8_t* aData, size_t aPos )
 {
-    return ( ( static_cast<int>( aData[aPos] ) << 16 )
-           | ( static_cast<int>( aData[aPos + 1] ) << 8 )
-           | static_cast<int>( aData[aPos + 2] ) ) - INT3_BIAS;
+    return ( ( static_cast<int>( aData[aPos] ) << 16 ) | ( static_cast<int>( aData[aPos + 1] ) << 8 )
+             | static_cast<int>( aData[aPos + 2] ) )
+           - INT3_BIAS;
 }
 
 
 static int ReadInt4At( const uint8_t* aData, size_t aPos )
 {
-    unsigned int raw = ( static_cast<unsigned int>( aData[aPos] ) << 24 )
-                     | ( static_cast<unsigned int>( aData[aPos + 1] ) << 16 )
-                     | ( static_cast<unsigned int>( aData[aPos + 2] ) << 8 )
-                     | static_cast<unsigned int>( aData[aPos + 3] );
+    unsigned int raw =
+            ( static_cast<unsigned int>( aData[aPos] ) << 24 ) | ( static_cast<unsigned int>( aData[aPos + 1] ) << 16 )
+            | ( static_cast<unsigned int>( aData[aPos + 2] ) << 8 ) | static_cast<unsigned int>( aData[aPos + 3] );
 
     // Subtract in int64 so a raw value with the high bit set cannot overflow the intermediate int.
     return static_cast<int>( static_cast<int64_t>( raw ) - INT4_BIAS );
@@ -241,8 +236,7 @@ static int ReadInt4At( const uint8_t* aData, size_t aPos )
  *
  * @return true and sets aQuarterTurns when a placement tuple is found, false otherwise.
  */
-static bool FindComponentRotation( const uint8_t* aData, size_t aDataSize, size_t aBoundaryOffset,
-                                   int& aQuarterTurns )
+static bool FindComponentRotation( const uint8_t* aData, size_t aDataSize, size_t aBoundaryOffset, int& aQuarterTurns )
 {
     static constexpr size_t MAX_LOOKBACK = 4096;
     static constexpr size_t MAX_LOOKAHEAD = 1024;
@@ -275,8 +269,7 @@ static bool FindComponentRotation( const uint8_t* aData, size_t aDataSize, size_
         if( componentId < 0 || componentId > 100000 )
             continue;
 
-        size_t distance = ( idPos > aBoundaryOffset ) ? idPos - aBoundaryOffset
-                                                      : aBoundaryOffset - idPos;
+        size_t distance = ( idPos > aBoundaryOffset ) ? idPos - aBoundaryOffset : aBoundaryOffset - idPos;
 
         if( distance < bestDistance )
         {
@@ -397,9 +390,8 @@ static bool ShouldDumpZones()
 }
 
 
-static void DumpComponentHeader( const DT_COMPONENT& aComp, int aFieldA, int aFieldB,
-                                 int aFieldC, int aFieldD, int aFieldE, int aFieldF,
-                                 uint8_t aSep1, uint8_t aSep2, uint8_t aSep3 )
+static void DumpComponentHeader( const DT_COMPONENT& aComp, int aFieldA, int aFieldB, int aFieldC, int aFieldD,
+                                 int aFieldE, int aFieldF, uint8_t aSep1, uint8_t aSep2, uint8_t aSep3 )
 {
     if( !ShouldDumpComponentHeader( aComp.refdes ) )
         return;
@@ -425,21 +417,19 @@ static void DumpComponentHeader( const DT_COMPONENT& aComp, int aFieldA, int aFi
 
 static int32_t ReadRawLE32( const uint8_t* aData, size_t aPos )
 {
-    uint32_t u = static_cast<uint32_t>( aData[aPos] )
-               | ( static_cast<uint32_t>( aData[aPos + 1] ) << 8 )
-               | ( static_cast<uint32_t>( aData[aPos + 2] ) << 16 )
-               | ( static_cast<uint32_t>( aData[aPos + 3] ) << 24 );
+    uint32_t u = static_cast<uint32_t>( aData[aPos] ) | ( static_cast<uint32_t>( aData[aPos + 1] ) << 8 )
+                 | ( static_cast<uint32_t>( aData[aPos + 2] ) << 16 )
+                 | ( static_cast<uint32_t>( aData[aPos + 3] ) << 24 );
     return static_cast<int32_t>( u );
 }
 
 
 static float ReadRawLEFloat32( const uint8_t* aData, size_t aPos )
 {
-    uint32_t u = static_cast<uint32_t>( aData[aPos] )
-               | ( static_cast<uint32_t>( aData[aPos + 1] ) << 8 )
-               | ( static_cast<uint32_t>( aData[aPos + 2] ) << 16 )
-               | ( static_cast<uint32_t>( aData[aPos + 3] ) << 24 );
-    float out = 0.0f;
+    uint32_t u = static_cast<uint32_t>( aData[aPos] ) | ( static_cast<uint32_t>( aData[aPos + 1] ) << 8 )
+                 | ( static_cast<uint32_t>( aData[aPos + 2] ) << 16 )
+                 | ( static_cast<uint32_t>( aData[aPos + 3] ) << 24 );
+    float    out = 0.0f;
     std::memcpy( &out, &u, sizeof( out ) );
     return out;
 }
@@ -448,9 +438,8 @@ static float ReadRawLEFloat32( const uint8_t* aData, size_t aPos )
 static wxString BytesToHex( const uint8_t* aData, size_t aLen );
 
 
-static void DumpComponentRawFields( const DT_COMPONENT& aComp, const uint8_t* aData,
-                                    size_t aPosXPos, size_t aPosYPos, size_t aRotPos,
-                                    size_t aFieldCPos, size_t aFieldDPos )
+static void DumpComponentRawFields( const DT_COMPONENT& aComp, const uint8_t* aData, size_t aPosXPos, size_t aPosYPos,
+                                    size_t aRotPos, size_t aFieldCPos, size_t aFieldDPos )
 {
     if( !ShouldDumpComponentHeader( aComp.refdes ) )
         return;
@@ -458,7 +447,7 @@ static void DumpComponentRawFields( const DT_COMPONENT& aComp, const uint8_t* aD
     auto dumpOne = [&]( const wxString& aName, size_t aPos )
     {
         wxString hex = BytesToHex( aData + aPos, 4 );
-        int32_t leI32 = ReadRawLE32( aData, aPos );
+        int32_t  leI32 = ReadRawLE32( aData, aPos );
         wxString leF32 = wxString::FromCDouble( ReadRawLEFloat32( aData, aPos ) );
         wxLogTrace( traceDiptraceIo,
                     wxT( "DipTrace: component raw ref=%s field=%s off=0x%06zX bytes=[%s] "
@@ -493,9 +482,7 @@ static wxString BytesToHex( const uint8_t* aData, size_t aLen )
 
 static bool IsAngleLikeCode( int aValue )
 {
-    static const int ANGLES[] = {
-        0, 15708, 31416, 47124, 62832, 9000000, 18000000, 27000000, 36000000
-    };
+    static const int ANGLES[] = { 0, 15708, 31416, 47124, 62832, 9000000, 18000000, 27000000, 36000000 };
 
     int absVal = std::abs( aValue );
 
@@ -511,15 +498,14 @@ static bool IsAngleLikeCode( int aValue )
 
 static void DumpComponentBinaryScan( const DT_COMPONENT& aComp, const uint8_t* aData, size_t aDataSize )
 {
-    if( !EnvFlagEnabled( "KICAD_DIPTRACE_DUMP_COMPONENT_SCAN" )
-        || !ShouldDumpComponentHeader( aComp.refdes ) )
+    if( !EnvFlagEnabled( "KICAD_DIPTRACE_DUMP_COMPONENT_SCAN" ) || !ShouldDumpComponentHeader( aComp.refdes ) )
     {
         return;
     }
 
     size_t scanStart = aComp.boundaryOffset;
     size_t scanEnd = std::min( aComp.regionEndOffset, aDataSize );
-    bool fullScan = EnvFlagEnabled( "KICAD_DIPTRACE_DUMP_COMPONENT_SCAN_FULL" );
+    bool   fullScan = EnvFlagEnabled( "KICAD_DIPTRACE_DUMP_COMPONENT_SCAN_FULL" );
 
     if( !fullScan && aComp.headerEndOffset > 0 )
         scanEnd = std::min( scanEnd, aComp.headerEndOffset + 96 );
@@ -547,7 +533,7 @@ static void DumpComponentBinaryScan( const DT_COMPONENT& aComp, const uint8_t* a
 
     for( size_t off = scanStart; off + 4 <= scanEnd; off++ )
     {
-        int i4 = ReadInt4At( aData, off );
+        int     i4 = ReadInt4At( aData, off );
         int32_t leI32 = ReadRawLE32( aData, off );
 
         if( !IsAngleLikeCode( i4 ) && !IsAngleLikeCode( static_cast<int>( leI32 ) ) )
@@ -562,21 +548,21 @@ static void DumpComponentBinaryScan( const DT_COMPONENT& aComp, const uint8_t* a
 }
 
 
-static void DumpPadPostBlock( const DT_COMPONENT& aComp, const DT_PAD& aPad,
-                              const uint8_t* aData, size_t aPostDimPos, size_t aPostDimSize )
+static void DumpPadPostBlock( const DT_COMPONENT& aComp, const DT_PAD& aPad, const uint8_t* aData, size_t aPostDimPos,
+                              size_t aPostDimSize )
 {
     if( !ShouldDumpPadPostBlock( aComp.refdes ) )
         return;
 
-    int fieldA = ( aPostDimSize >= 3 ) ? ReadInt3At( aData, aPostDimPos ) : 0;
-    int fieldC = ( aPostDimSize >= 7 ) ? ReadInt3At( aData, aPostDimPos + 4 ) : 0;
-    int fieldE = ( aPostDimSize >= 11 ) ? ReadInt3At( aData, aPostDimPos + 8 ) : 0;
-    int fieldG = ( aPostDimSize >= 15 ) ? ReadInt3At( aData, aPostDimPos + 12 ) : 0;
-    int fieldH = ( aPostDimSize >= 18 ) ? ReadInt3At( aData, aPostDimPos + 15 ) : 0;
-    int fieldI = ( aPostDimSize >= 21 ) ? ReadInt3At( aData, aPostDimPos + 18 ) : 0;
-    int fieldJ = ( aPostDimSize >= 24 ) ? ReadInt3At( aData, aPostDimPos + 21 ) : 0;
-    int fieldM = ( aPostDimSize >= 30 ) ? ReadInt4At( aData, aPostDimPos + 26 ) : 0;
-    int fieldN = ( aPostDimSize >= 34 ) ? ReadInt4At( aData, aPostDimPos + 30 ) : 0;
+    int      fieldA = ( aPostDimSize >= 3 ) ? ReadInt3At( aData, aPostDimPos ) : 0;
+    int      fieldC = ( aPostDimSize >= 7 ) ? ReadInt3At( aData, aPostDimPos + 4 ) : 0;
+    int      fieldE = ( aPostDimSize >= 11 ) ? ReadInt3At( aData, aPostDimPos + 8 ) : 0;
+    int      fieldG = ( aPostDimSize >= 15 ) ? ReadInt3At( aData, aPostDimPos + 12 ) : 0;
+    int      fieldH = ( aPostDimSize >= 18 ) ? ReadInt3At( aData, aPostDimPos + 15 ) : 0;
+    int      fieldI = ( aPostDimSize >= 21 ) ? ReadInt3At( aData, aPostDimPos + 18 ) : 0;
+    int      fieldJ = ( aPostDimSize >= 24 ) ? ReadInt3At( aData, aPostDimPos + 21 ) : 0;
+    int      fieldM = ( aPostDimSize >= 30 ) ? ReadInt4At( aData, aPostDimPos + 26 ) : 0;
+    int      fieldN = ( aPostDimSize >= 34 ) ? ReadInt4At( aData, aPostDimPos + 30 ) : 0;
     wxString hex = BytesToHex( aData + aPostDimPos, aPostDimSize );
 
     wxLogTrace( traceDiptraceIo,
@@ -590,8 +576,7 @@ static void DumpPadPostBlock( const DT_COMPONENT& aComp, const DT_PAD& aPad,
 }
 
 
-static void DumpPadGap( const DT_COMPONENT& aComp, const uint8_t* aData,
-                        size_t aGapStart, size_t aGapEnd )
+static void DumpPadGap( const DT_COMPONENT& aComp, const uint8_t* aData, size_t aGapStart, size_t aGapEnd )
 {
     if( !ShouldDumpPadGap( aComp.refdes ) )
         return;
@@ -603,32 +588,30 @@ static void DumpPadGap( const DT_COMPONENT& aComp, const uint8_t* aData,
         return;
     }
 
-    size_t gapLen = aGapEnd - aGapStart;
-    size_t sampleLen = std::min<size_t>( gapLen, 96 );
+    size_t   gapLen = aGapEnd - aGapStart;
+    size_t   sampleLen = std::min<size_t>( gapLen, 96 );
     wxString hex = BytesToHex( aData + aGapStart, sampleLen );
 
     wxString int3Seq;
-    size_t int3Count = std::min<size_t>( 8, gapLen / 3 );
+    size_t   int3Count = std::min<size_t>( 8, gapLen / 3 );
 
     for( size_t i = 0; i < int3Count; i++ )
     {
         if( i > 0 )
             int3Seq += wxT( "," );
 
-        int3Seq += wxString::Format( wxT( "%d" ),
-                                     ReadInt3At( aData, aGapStart + i * 3 ) );
+        int3Seq += wxString::Format( wxT( "%d" ), ReadInt3At( aData, aGapStart + i * 3 ) );
     }
 
     wxString int4Seq;
-    size_t int4Count = std::min<size_t>( 8, gapLen / 4 );
+    size_t   int4Count = std::min<size_t>( 8, gapLen / 4 );
 
     for( size_t i = 0; i < int4Count; i++ )
     {
         if( i > 0 )
             int4Seq += wxT( "," );
 
-        int4Seq += wxString::Format( wxT( "%d" ),
-                                     ReadInt4At( aData, aGapStart + i * 4 ) );
+        int4Seq += wxString::Format( wxT( "%d" ), ReadInt4At( aData, aGapStart + i * 4 ) );
     }
 
     wxLogTrace( traceDiptraceIo,
@@ -639,11 +622,9 @@ static void DumpPadGap( const DT_COMPONENT& aComp, const uint8_t* aData,
 }
 
 
-static void DumpComponentTail( const DT_COMPONENT& aComp, const uint8_t* aData,
-                               size_t aTailStart, int aVisibility,
-                               uint8_t aSideFlag1, uint8_t aSideFlag2, int aOrderIdx,
-                               int aRefdesYOffset, int aValueYOffset,
-                               uint8_t aHasOffset, uint8_t aTailTerm )
+static void DumpComponentTail( const DT_COMPONENT& aComp, const uint8_t* aData, size_t aTailStart, int aVisibility,
+                               uint8_t aSideFlag1, uint8_t aSideFlag2, int aOrderIdx, int aRefdesYOffset,
+                               int aValueYOffset, uint8_t aHasOffset, uint8_t aTailTerm )
 {
     if( !ShouldDumpComponentHeader( aComp.refdes ) )
         return;
@@ -680,10 +661,9 @@ static void DumpRulesetBlock( int aRuleSetIndex, const wxString& aRuleSetName, i
 }
 
 
-static void DumpZoneHeader( int aZoneIndex, size_t aHeaderPos, const uint8_t* aData, int aFieldA,
-                            int aFlags1, int aFlags2, int aFlags3, int aMinWidth, int aClearance,
-                            int aMinimumArea, int aSeparator, int aLayer, int aFieldB, int aVtxCount,
-                            const wxString& aNetName )
+static void DumpZoneHeader( int aZoneIndex, size_t aHeaderPos, const uint8_t* aData, int aFieldA, int aFlags1,
+                            int aFlags2, int aFlags3, int aMinWidth, int aClearance, int aMinimumArea, int aSeparator,
+                            int aLayer, int aFieldB, int aVtxCount, const wxString& aNetName )
 {
     if( !ShouldDumpZones() )
         return;
@@ -704,32 +684,30 @@ static void DumpZoneGap( int aZoneIndex, size_t aGapStart, size_t aGapEnd, const
     if( !ShouldDumpZones() || aGapEnd <= aGapStart )
         return;
 
-    size_t gapLen = aGapEnd - aGapStart;
-    size_t sampleLen = std::min<size_t>( gapLen, 96 );
+    size_t   gapLen = aGapEnd - aGapStart;
+    size_t   sampleLen = std::min<size_t>( gapLen, 96 );
     wxString hex = BytesToHex( aData + aGapStart, sampleLen );
 
     wxString int3Vals;
-    size_t int3Count = std::min<size_t>( 8, gapLen / 3 );
+    size_t   int3Count = std::min<size_t>( 8, gapLen / 3 );
 
     for( size_t i = 0; i < int3Count; i++ )
     {
         if( i > 0 )
             int3Vals += wxT( "," );
 
-        int3Vals += wxString::Format( wxT( "%d" ),
-                                      ReadInt3At( aData, aGapStart + i * 3 ) );
+        int3Vals += wxString::Format( wxT( "%d" ), ReadInt3At( aData, aGapStart + i * 3 ) );
     }
 
     wxString int4Vals;
-    size_t int4Count = std::min<size_t>( 6, gapLen / 4 );
+    size_t   int4Count = std::min<size_t>( 6, gapLen / 4 );
 
     for( size_t i = 0; i < int4Count; i++ )
     {
         if( i > 0 )
             int4Vals += wxT( "," );
 
-        int4Vals += wxString::Format( wxT( "%d" ),
-                                      ReadInt4At( aData, aGapStart + i * 4 ) );
+        int4Vals += wxString::Format( wxT( "%d" ), ReadInt4At( aData, aGapStart + i * 4 ) );
     }
 
     wxLogTrace( traceDiptraceIo,
@@ -744,32 +722,30 @@ static void DumpZoneTail( int aZoneIndex, size_t aTailStart, size_t aSearchEnd, 
     if( !ShouldDumpZones() || aTailStart >= aSearchEnd )
         return;
 
-    size_t tailLen = std::min<size_t>( aSearchEnd - aTailStart, 256 );
-    size_t sampleLen = std::min<size_t>( tailLen, 96 );
+    size_t   tailLen = std::min<size_t>( aSearchEnd - aTailStart, 256 );
+    size_t   sampleLen = std::min<size_t>( tailLen, 96 );
     wxString hex = BytesToHex( aData + aTailStart, sampleLen );
 
     wxString int3Vals;
-    size_t int3Count = std::min<size_t>( 8, tailLen / 3 );
+    size_t   int3Count = std::min<size_t>( 8, tailLen / 3 );
 
     for( size_t i = 0; i < int3Count; i++ )
     {
         if( i > 0 )
             int3Vals += wxT( "," );
 
-        int3Vals += wxString::Format( wxT( "%d" ),
-                                      ReadInt3At( aData, aTailStart + i * 3 ) );
+        int3Vals += wxString::Format( wxT( "%d" ), ReadInt3At( aData, aTailStart + i * 3 ) );
     }
 
     wxString int4Vals;
-    size_t int4Count = std::min<size_t>( 6, tailLen / 4 );
+    size_t   int4Count = std::min<size_t>( 6, tailLen / 4 );
 
     for( size_t i = 0; i < int4Count; i++ )
     {
         if( i > 0 )
             int4Vals += wxT( "," );
 
-        int4Vals += wxString::Format( wxT( "%d" ),
-                                      ReadInt4At( aData, aTailStart + i * 4 ) );
+        int4Vals += wxString::Format( wxT( "%d" ), ReadInt4At( aData, aTailStart + i * 4 ) );
     }
 
     wxLogTrace( traceDiptraceIo,
@@ -802,8 +778,7 @@ static size_t StringFieldSize( const uint8_t* aData, size_t aDataSize, size_t aP
         if( aPos + 2 > aDataSize )
             return 0;
 
-        int charCount = ( static_cast<int>( aData[aPos] ) << 8 )
-                      | static_cast<int>( aData[aPos + 1] );
+        int charCount = ( static_cast<int>( aData[aPos] ) << 8 ) | static_cast<int>( aData[aPos + 1] );
 
         if( charCount < 0 || charCount > MAX_STRING_CHARS
             || aPos + 2 + static_cast<size_t>( charCount ) * 2 > aDataSize )
@@ -820,9 +795,8 @@ static size_t StringFieldSize( const uint8_t* aData, size_t aDataSize, size_t aP
 // Static helpers
 // ===========================================================================
 
-bool PCB_PARSER::TryReadStringAt( const uint8_t* aData, size_t aDataSize,
-                                  size_t aPos, int aVersion,
-                                  wxString& aOut, size_t& aNewPos )
+bool PCB_PARSER::TryReadStringAt( const uint8_t* aData, size_t aDataSize, size_t aPos, int aVersion, wxString& aOut,
+                                  size_t& aNewPos )
 {
     if( aVersion <= LEGACY_STRING_VERSION )
     {
@@ -831,9 +805,9 @@ bool PCB_PARSER::TryReadStringAt( const uint8_t* aData, size_t aDataSize,
             return false;
 
         const uint8_t* b = aData + aPos;
-        int byteCount = static_cast<int>( ( static_cast<int>( b[0] ) << 16 )
-                                         | ( static_cast<int>( b[1] ) << 8 )
-                                         | static_cast<int>( b[2] ) ) - INT3_BIAS;
+        int byteCount = static_cast<int>( ( static_cast<int>( b[0] ) << 16 ) | ( static_cast<int>( b[1] ) << 8 )
+                                          | static_cast<int>( b[2] ) )
+                        - INT3_BIAS;
 
         if( byteCount == 0 )
         {
@@ -842,8 +816,7 @@ bool PCB_PARSER::TryReadStringAt( const uint8_t* aData, size_t aDataSize,
             return true;
         }
 
-        if( byteCount < 0 || byteCount > 500
-            || aPos + 3 + static_cast<size_t>( byteCount ) > aDataSize )
+        if( byteCount < 0 || byteCount > 500 || aPos + 3 + static_cast<size_t>( byteCount ) > aDataSize )
         {
             return false;
         }
@@ -856,8 +829,7 @@ bool PCB_PARSER::TryReadStringAt( const uint8_t* aData, size_t aDataSize,
                 return false;
         }
 
-        aOut = wxString::FromAscii( reinterpret_cast<const char*>( aData + aPos + 3 ),
-                                    byteCount );
+        aOut = wxString::FromAscii( reinterpret_cast<const char*>( aData + aPos + 3 ), byteCount );
         aNewPos = aPos + 3 + byteCount;
         return true;
     }
@@ -885,9 +857,8 @@ bool PCB_PARSER::TryReadStringAt( const uint8_t* aData, size_t aDataSize,
 
         for( uint16_t i = 0; i < cc; i++ )
         {
-            uint16_t ch = ( static_cast<uint16_t>( aData[base + i * 2] ) << 8 )
-                        | aData[base + i * 2 + 1];
-            wxChar wch = static_cast<wxChar>( ch );
+            uint16_t ch = ( static_cast<uint16_t>( aData[base + i * 2] ) << 8 ) | aData[base + i * 2 + 1];
+            wxChar   wch = static_cast<wxChar>( ch );
 
             if( !wxIsprint( wch ) && wch != '\r' && wch != '\n' && wch != '\t' )
                 return false;
@@ -902,9 +873,8 @@ bool PCB_PARSER::TryReadStringAt( const uint8_t* aData, size_t aDataSize,
 }
 
 
-std::vector<size_t> PCB_PARSER::FindAllBoundaries( const uint8_t* aData, size_t aDataSize,
-                                                    const uint8_t* aPattern, size_t aPatternLen,
-                                                    size_t aStart, size_t aEnd )
+std::vector<size_t> PCB_PARSER::FindAllBoundaries( const uint8_t* aData, size_t aDataSize, const uint8_t* aPattern,
+                                                   size_t aPatternLen, size_t aStart, size_t aEnd )
 {
     std::vector<size_t> offsets;
 
@@ -915,8 +885,7 @@ std::vector<size_t> PCB_PARSER::FindAllBoundaries( const uint8_t* aData, size_t 
 
     while( pos + aPatternLen <= aEnd && offsets.size() < 100000 )
     {
-        const uint8_t* found = std::search( aData + pos, aData + aEnd,
-                                            aPattern, aPattern + aPatternLen );
+        const uint8_t* found = std::search( aData + pos, aData + aEnd, aPattern, aPattern + aPatternLen );
 
         if( found == aData + aEnd )
             break;
@@ -1066,8 +1035,8 @@ void PCB_PARSER::Parse()
     }
     catch( const std::exception& e )
     {
-        THROW_IO_ERRORF( _( "DipTrace parse error at offset 0x%06zX: %s" ),
-                         m_reader.GetOffset(), wxString::FromUTF8( e.what() ) );
+        THROW_IO_ERRORF( _( "DipTrace parse error at offset 0x%06zX: %s" ), m_reader.GetOffset(),
+                         wxString::FromUTF8( e.what() ) );
     }
 }
 
@@ -1076,15 +1045,15 @@ PCB_LAYER_ID PCB_PARSER::MapLayer( int aDipTraceLayer ) const
 {
     switch( aDipTraceLayer )
     {
-    case 2:  return F_SilkS;    // Top silk
-    case 3:  return B_SilkS;    // Bottom silk
-    case 4:  return F_Mask;     // Top solder mask
-    case 5:  return B_Mask;     // Bottom solder mask
-    case 6:  return F_Paste;    // Top paste
-    case 7:  return B_Paste;    // Bottom paste
-    case 8:  return F_Fab;      // Top assembly
-    case 9:  return B_Fab;      // Bottom assembly
-    case 10: return Dwgs_User;  // Board outline (drawing)
+    case 2: return F_SilkS;    // Top silk
+    case 3: return B_SilkS;    // Bottom silk
+    case 4: return F_Mask;     // Top solder mask
+    case 5: return B_Mask;     // Bottom solder mask
+    case 6: return F_Paste;    // Top paste
+    case 7: return B_Paste;    // Bottom paste
+    case 8: return F_Fab;      // Top assembly
+    case 9: return B_Fab;      // Bottom assembly
+    case 10: return Dwgs_User; // Board outline (drawing)
     default:
         // Inner copper layers: DipTrace indexes them from the top
         if( aDipTraceLayer == 0 )
@@ -1163,13 +1132,10 @@ void PCB_PARSER::ParseMagic()
 
     if( !m_hasInlineVersion )
     {
-        std::string magicSuffix( reinterpret_cast<const char*>( magic.data() + 7 ),
-                                 magicLen - 7 );
+        std::string magicSuffix( reinterpret_cast<const char*>( magic.data() + 7 ), magicLen - 7 );
 
-        if( magicSuffix.size() != 4
-            || std::isdigit( static_cast<unsigned char>( magicSuffix[0] ) ) == 0
-            || magicSuffix[1] != '.'
-            || std::isdigit( static_cast<unsigned char>( magicSuffix[2] ) ) == 0
+        if( magicSuffix.size() != 4 || std::isdigit( static_cast<unsigned char>( magicSuffix[0] ) ) == 0
+            || magicSuffix[1] != '.' || std::isdigit( static_cast<unsigned char>( magicSuffix[2] ) ) == 0
             || std::isdigit( static_cast<unsigned char>( magicSuffix[3] ) ) == 0 )
         {
             THROW_IO_ERROR( _( "DipTrace: invalid legacy board version suffix" ) );
@@ -1197,7 +1163,7 @@ void PCB_PARSER::ParseBoardProperties()
     m_reader.ReadInt3();
     m_reader.ReadInt3();
 
-    m_reader.ReadString();   // schematic path
+    m_reader.ReadString(); // schematic path
 
     m_reader.ReadByte();
 
@@ -1233,18 +1199,18 @@ void PCB_PARSER::ParseOutline()
 
 void PCB_PARSER::ParsePostOutline()
 {
-    m_reader.ReadByte();   // end_marker
-    m_reader.ReadInt3();   // field_a
-    m_reader.ReadInt3();   // field_b
-    m_reader.ReadInt4();   // grid_x
-    m_reader.ReadInt4();   // grid_y
-    m_reader.ReadByte();   // pad_byte
+    m_reader.ReadByte(); // end_marker
+    m_reader.ReadInt3(); // field_a
+    m_reader.ReadInt3(); // field_b
+    m_reader.ReadInt4(); // grid_x
+    m_reader.ReadInt4(); // grid_y
+    m_reader.ReadByte(); // pad_byte
 
     for( int i = 0; i < 4; i++ )
-        m_reader.ReadInt4();  // fields_c[4]
+        m_reader.ReadInt4(); // fields_c[4]
 
     for( int i = 0; i < 3; i++ )
-        m_reader.ReadByte();  // trail_bytes[3]
+        m_reader.ReadByte(); // trail_bytes[3]
 }
 
 
@@ -1271,11 +1237,11 @@ void PCB_PARSER::ParseLayers()
         // field_a encodes the layer Type (0 = Signal, 1 = Plane); field_c carries the plane net
         // DipTrace index when the layer is a solid/negative plane (-1 otherwise). Matches the
         // CopperLayers <Lay Type=.. NetId=..> oracle.
-        layer.type = m_reader.ReadInt3();    // field_a
-        m_reader.ReadInt3();                 // field_b
-        layer.planeNetIndex = m_reader.ReadInt3();  // field_c
+        layer.type = m_reader.ReadInt3();          // field_a
+        m_reader.ReadInt3();                       // field_b
+        layer.planeNetIndex = m_reader.ReadInt3(); // field_c
         layer.fieldD = m_reader.ReadInt4();
-        m_reader.ReadByte();    // separator
+        m_reader.ReadByte(); // separator
 
         int ordinal = static_cast<int>( m_layers.size() );
         m_copperLayerOrdinalById[layer.index] = ordinal;
@@ -1289,13 +1255,13 @@ void PCB_PARSER::ParseFontStyle()
     for( int i = 0; i < 6; i++ )
         m_reader.ReadInt3();
 
-    m_reader.ReadString();   // font name
+    m_reader.ReadString(); // font name
 
-    m_reader.ReadInt4();    // field_a
-    m_reader.ReadInt4();    // field_b
-    m_reader.ReadByte();    // flag_a
-    m_reader.ReadInt4();    // font_height
-    m_reader.ReadInt4();    // font_width
+    m_reader.ReadInt4(); // field_a
+    m_reader.ReadInt4(); // field_b
+    m_reader.ReadByte(); // flag_a
+    m_reader.ReadInt4(); // font_height
+    m_reader.ReadInt4(); // font_width
 
     if( m_hasLegacyMagicLayout )
     {
@@ -1309,20 +1275,19 @@ void PCB_PARSER::ParseFontStyle()
         // v37: 5-byte padding then int3 + int3 + byte before the standard triple
         uint8_t pad[5];
         m_reader.ReadBytes( pad, 5 );
-        m_reader.ReadInt3();    // v37_extra_a
-        m_reader.ReadInt3();    // v37_extra_b
-        m_reader.ReadByte();    // v37_extra_flag
+        m_reader.ReadInt3(); // v37_extra_a
+        m_reader.ReadInt3(); // v37_extra_b
+        m_reader.ReadByte(); // v37_extra_flag
     }
     else
     {
         uint8_t pad[7];
         m_reader.ReadBytes( pad, sizeof( pad ) );
 
-        const size_t next = m_reader.GetOffset();
+        const size_t   next = m_reader.GetOffset();
         const uint8_t* data = m_reader.GetData();
 
-        if( next + 2 <= m_reader.GetFileSize() && data[next] == 0 && data[next + 1] > 0
-            && data[next + 1] <= 100 )
+        if( next + 2 <= m_reader.GetFileSize() && data[next] == 0 && data[next + 1] > 0 && data[next + 1] <= 100 )
         {
             ParseImplicitPatternStyleGroup();
             return;
@@ -1351,14 +1316,14 @@ void PCB_PARSER::ParsePatternNameGroups( int aGroupCount )
 {
     if( aGroupCount < 0 || aGroupCount > 10000 )
     {
-        THROW_IO_ERRORF( _( "DipTrace: invalid pattern-name group count %d at offset 0x%06zX" ),
-                         aGroupCount, m_reader.GetOffset() - 3 );
+        THROW_IO_ERRORF( _( "DipTrace: invalid pattern-name group count %d at offset 0x%06zX" ), aGroupCount,
+                         m_reader.GetOffset() - 3 );
     }
 
     for( int i = 0; i < aGroupCount; i++ )
     {
-        m_reader.ReadString();  // group name
-        m_reader.ReadInt3();    // field_a
+        m_reader.ReadString(); // group name
+        m_reader.ReadInt3();   // field_a
         int blockCount = m_reader.ReadInt3();
 
         if( blockCount < 0 || blockCount > 10000 )
@@ -1366,8 +1331,8 @@ void PCB_PARSER::ParsePatternNameGroups( int aGroupCount )
 
         for( int j = 0; j < blockCount; j++ )
         {
-            m_reader.ReadInt3();    // block_id
-            m_reader.ReadString();  // block name
+            m_reader.ReadInt3();   // block_id
+            m_reader.ReadString(); // block name
         }
     }
 }
@@ -1377,22 +1342,22 @@ void PCB_PARSER::ParsePatternStyleGroups( int aGroupCount )
 {
     if( aGroupCount < 0 || aGroupCount > 10000 )
     {
-        THROW_IO_ERRORF( _( "DipTrace: invalid pattern-style group count %d at offset 0x%06zX" ),
-                         aGroupCount, m_reader.GetOffset() - 3 );
+        THROW_IO_ERRORF( _( "DipTrace: invalid pattern-style group count %d at offset 0x%06zX" ), aGroupCount,
+                         m_reader.GetOffset() - 3 );
     }
 
     m_ruleNameCount = 0;
 
     for( int i = 0; i < aGroupCount; i++ )
     {
-        m_reader.ReadString();  // group name
+        m_reader.ReadString(); // group name
 
         uint8_t color[3];
         m_reader.ReadBytes( color, sizeof( color ) );
 
-        m_reader.ReadInt3();    // field_a
-        m_reader.ReadInt3();    // field_b
-        m_reader.ReadInt3();    // field_c
+        m_reader.ReadInt3(); // field_a
+        m_reader.ReadInt3(); // field_b
+        m_reader.ReadInt3(); // field_c
 
         int entryCount = m_reader.ReadInt3();
 
@@ -1406,10 +1371,10 @@ void PCB_PARSER::ParsePatternStyleGroups( int aGroupCount )
 
 void PCB_PARSER::ParseImplicitPatternStyleGroup()
 {
-    m_reader.ReadString();   // group name
-    m_reader.ReadByte();     // flag
-    m_reader.ReadInt3();     // field_a
-    m_reader.ReadInt3();     // field_b
+    m_reader.ReadString(); // group name
+    m_reader.ReadByte();   // flag
+    m_reader.ReadInt3();   // field_a
+    m_reader.ReadInt3();   // field_b
 
     m_ruleNameCount = m_reader.ReadInt3();
 
@@ -1428,7 +1393,7 @@ void PCB_PARSER::ParseDesignRules()
     for( int i = 0; i < m_ruleNameCount; i++ )
     {
         wxString name = m_reader.ReadString();
-        m_reader.ReadByte();    // flag
+        m_reader.ReadByte(); // flag
         int val1 = m_reader.ReadInt4();
         int val2 = m_reader.ReadInt4();
         int fieldA = m_reader.ReadInt3();
@@ -1460,8 +1425,8 @@ void PCB_PARSER::ParseDesignRules()
     for( int i = 0; i < ruleSetCount; i++ )
     {
         wxString setName = m_reader.ReadString();
-        int setFieldA = m_reader.ReadInt3();
-        uint8_t flags[4] = { 0, 0, 0, 0 };
+        int      setFieldA = m_reader.ReadInt3();
+        uint8_t  flags[4] = { 0, 0, 0, 0 };
 
         for( int f = 0; f < 4; f++ )
             flags[f] = m_reader.ReadByte();
@@ -1470,10 +1435,10 @@ void PCB_PARSER::ParseDesignRules()
 
         if( dumpRuleSets )
         {
-            wxLogTrace( traceDiptraceIo,
-                        wxT( "DipTrace: ruleset[%d] '%s' fieldA=%d flags=[%u,%u,%u,%u] blocks=%d" ), i, setName,
-                        setFieldA, static_cast<unsigned int>( flags[0] ), static_cast<unsigned int>( flags[1] ),
-                        static_cast<unsigned int>( flags[2] ), static_cast<unsigned int>( flags[3] ), blockCount );
+            wxLogTrace( traceDiptraceIo, wxT( "DipTrace: ruleset[%d] '%s' fieldA=%d flags=[%u,%u,%u,%u] blocks=%d" ), i,
+                        setName, setFieldA, static_cast<unsigned int>( flags[0] ),
+                        static_cast<unsigned int>( flags[1] ), static_cast<unsigned int>( flags[2] ),
+                        static_cast<unsigned int>( flags[3] ), blockCount );
         }
 
         for( int b = 0; b < blockCount; b++ )
@@ -1487,8 +1452,8 @@ void PCB_PARSER::ParseDesignRules()
             DumpRulesetBlock( i, setName, b, blockValues );
         }
 
-        m_reader.ReadInt4();    // trailer_a
-        m_reader.ReadInt4();    // trailer_b
+        m_reader.ReadInt4(); // trailer_a
+        m_reader.ReadInt4(); // trailer_b
 
         int extraCount = m_reader.ReadInt3();
 
@@ -1500,8 +1465,8 @@ void PCB_PARSER::ParseDesignRules()
 
         uint8_t rawPad[4];
         m_reader.ReadBytes( rawPad, sizeof( rawPad ) );
-        m_reader.ReadInt3();    // field_b
-        m_reader.ReadInt3();    // field_c
+        m_reader.ReadInt3(); // field_b
+        m_reader.ReadInt3(); // field_c
 
         if( i + 1 < ruleSetCount )
             SkipInterRulesetTransition();
@@ -1512,40 +1477,38 @@ void PCB_PARSER::ParseDesignRules()
 void PCB_PARSER::SkipInterRulesetTransition()
 {
     static const uint8_t marker[] = { 0x4D, 0x7C, 0x6D, 0x00 };
-    uint8_t actual[sizeof( marker )] = {};
-    size_t markerOffset = m_reader.GetOffset();
+    uint8_t              actual[sizeof( marker )] = {};
+    size_t               markerOffset = m_reader.GetOffset();
 
     m_reader.ReadBytes( actual, sizeof( actual ) );
 
     if( std::memcmp( actual, marker, sizeof( marker ) ) != 0 )
         THROW_IO_ERRORF( _( "DipTrace: invalid ruleset transition marker at 0x%06zX" ), markerOffset );
 
-    m_reader.ReadInt4();    // field_a
-    m_reader.ReadInt4();    // field_b
-    m_reader.ReadInt3();    // field_c
+    m_reader.ReadInt4(); // field_a
+    m_reader.ReadInt4(); // field_b
+    m_reader.ReadInt3(); // field_c
 
-    const size_t next = m_reader.GetOffset();
+    const size_t   next = m_reader.GetOffset();
     const uint8_t* data = m_reader.GetData();
 
-    if( m_version > LEGACY_STRING_VERSION && next + 5 <= m_reader.GetFileSize()
-        && data[next] == 0x01 && data[next + 1] == 0x00 && data[next + 2] == 0x14
-        && data[next + 3] == 0x89 && data[next + 4] == 0x03 )
+    if( m_version > LEGACY_STRING_VERSION && next + 5 <= m_reader.GetFileSize() && data[next] == 0x01
+        && data[next + 1] == 0x00 && data[next + 2] == 0x14 && data[next + 3] == 0x89 && data[next + 4] == 0x03 )
     {
         uint8_t suffix[5];
         m_reader.ReadBytes( suffix, sizeof( suffix ) );
     }
     else
     {
-        m_reader.ReadInt3();    // field_d
+        m_reader.ReadInt3(); // field_d
     }
 }
 
 
 // ---------------------------------------------------------------------------
-std::vector<std::pair<size_t, size_t>>
-PCB_PARSER::FieldWalkComponentBoundaries( size_t aUpperBound )
+std::vector<std::pair<size_t, size_t>> PCB_PARSER::FieldWalkComponentBoundaries( size_t aUpperBound )
 {
-    const uint8_t* data     = m_reader.GetData();
+    const uint8_t* data = m_reader.GetData();
     size_t         fileSize = m_reader.GetFileSize();
 
     static const int STRING_OFFSETS[] = { 14, 15, 16, 17, 18, 19, 20 };
@@ -1574,8 +1537,7 @@ PCB_PARSER::FieldWalkComponentBoundaries( size_t aUpperBound )
             wxString s;
             size_t   np = 0;
 
-            if( TryReadStringAt( data, fileSize, aBoundary + static_cast<size_t>( d ), m_version,
-                                 s, np )
+            if( TryReadStringAt( data, fileSize, aBoundary + static_cast<size_t>( d ), m_version, s, np )
                 && s.length() >= 1 )
             {
                 return d;
@@ -1587,9 +1549,9 @@ PCB_PARSER::FieldWalkComponentBoundaries( size_t aUpperBound )
 
     // Locate the first component boundary and the file's string delta: the first boundary core at
     // or after the design-rules region whose header string parses.
-    size_t parsedEnd   = m_postDesignRulesOffset;
+    size_t parsedEnd = m_postDesignRulesOffset;
     size_t searchStart = ( parsedEnd > 200 ) ? parsedEnd - 200 : m_postLayersOffset;
-    size_t first       = 0;
+    size_t first = 0;
     int    globalDelta = 14;
 
     for( size_t p = searchStart; p + BOUNDARY_CORE_LEN < aUpperBound; p++ )
@@ -1602,7 +1564,7 @@ PCB_PARSER::FieldWalkComponentBoundaries( size_t aUpperBound )
         if( d < 0 )
             continue;
 
-        first       = p;
+        first = p;
         globalDelta = d;
         break;
     }
@@ -1622,8 +1584,7 @@ PCB_PARSER::FieldWalkComponentBoundaries( size_t aUpperBound )
     {
         for( size_t cand = aFrom + 1; cand + BOUNDARY_CORE_LEN <= aUpperBound; cand++ )
         {
-            if( isBoundaryCoreAt( cand )
-                && stringOkAt( cand + static_cast<size_t>( globalDelta ) ) )
+            if( isBoundaryCoreAt( cand ) && stringOkAt( cand + static_cast<size_t>( globalDelta ) ) )
             {
                 return cand;
             }
@@ -1650,8 +1611,7 @@ PCB_PARSER::FieldWalkComponentBoundaries( size_t aUpperBound )
     // (present for several versions, absent for others). A mismatch means the walk derailed.
     int declaredCount = ( parsedEnd + 3 <= fileSize ) ? ReadInt3At( data, parsedEnd ) : -1;
 
-    if( declaredCount > 0 && declaredCount <= 10000
-        && static_cast<int>( out.size() ) != declaredCount )
+    if( declaredCount > 0 && declaredCount <= 10000 && static_cast<int>( out.size() ) != declaredCount )
     {
         out.clear();
     }
@@ -1671,8 +1631,7 @@ void PCB_PARSER::FindAndParseComponents()
 
     // Bound the component region above by the nearest known post-component landmark.
     size_t projLib = m_reader.FindString( wxT( "Project Libraries" ), 0, 0 );
-    size_t fontMarker = m_reader.FindPattern( BOARD_SETTINGS_FONT_MARKER, 9,
-                                              m_postLayersOffset, 0 );
+    size_t fontMarker = m_reader.FindPattern( BOARD_SETTINGS_FONT_MARKER, 9, m_postLayersOffset, 0 );
 
     if( projLib != NOT_FOUND && fontMarker != NOT_FOUND )
         m_componentUpperBound = std::min( projLib, fontMarker );
@@ -1696,98 +1655,39 @@ void PCB_PARSER::FindAndParseComponents()
     // reproduces the scan's boundary set exactly, the components were located by their trailer
     // anchors and ComponentLocatorScans() stays zero; otherwise the scan result is the
     // authoritative list and is counted.
-    std::vector<std::pair<size_t, size_t>> walk =
-            FieldWalkComponentBoundaries( m_componentUpperBound );
+    std::vector<std::pair<size_t, size_t>> walk = FieldWalkComponentBoundaries( m_componentUpperBound );
 
     {
-    size_t searchStart = ( parsedEnd > 200 ) ? parsedEnd - 200 : m_postLayersOffset;
+        size_t searchStart = ( parsedEnd > 200 ) ? parsedEnd - 200 : m_postLayersOffset;
 
-    std::vector<size_t> stdOffsets = FindAllBoundaries(
-            m_reader.GetData(), m_reader.GetFileSize(),
-            BOUNDARY_STD, BOUNDARY_CORE_LEN,
-            searchStart, m_componentUpperBound );
+        std::vector<size_t> stdOffsets = FindAllBoundaries( m_reader.GetData(), m_reader.GetFileSize(), BOUNDARY_STD,
+                                                            BOUNDARY_CORE_LEN, searchStart, m_componentUpperBound );
 
-    std::vector<size_t> altOffsets = FindAllBoundaries(
-            m_reader.GetData(), m_reader.GetFileSize(),
-            BOUNDARY_ALT, BOUNDARY_CORE_LEN,
-            searchStart, m_componentUpperBound );
+        std::vector<size_t> altOffsets = FindAllBoundaries( m_reader.GetData(), m_reader.GetFileSize(), BOUNDARY_ALT,
+                                                            BOUNDARY_CORE_LEN, searchStart, m_componentUpperBound );
 
-    std::set<size_t> stdSet( stdOffsets.begin(), stdOffsets.end() );
-    std::vector<size_t> pureAlt;
+        std::set<size_t>    stdSet( stdOffsets.begin(), stdOffsets.end() );
+        std::vector<size_t> pureAlt;
 
-    for( size_t off : altOffsets )
-    {
-        if( stdSet.find( off ) == stdSet.end() )
-            pureAlt.push_back( off );
-    }
-
-    std::vector<size_t> allBoundaries( stdOffsets );
-    allBoundaries.insert( allBoundaries.end(), pureAlt.begin(), pureAlt.end() );
-    std::sort( allBoundaries.begin(), allBoundaries.end() );
-
-    allBoundaries.erase( std::unique( allBoundaries.begin(), allBoundaries.end() ),
-                         allBoundaries.end() );
-
-    if( allBoundaries.empty() )
-        return;
-
-    // Both standard and alternate patterns have 13-byte cores, typically followed by 1 trailing
-    // byte, so header strings usually start at +14.
-    static const int STRING_OFFSETS[] = { 14, 15, 16, 17, 18, 19, 20 };
-    int stringDelta = 14;  // default
-
-    for( size_t bOff : allBoundaries )
-    {
-        if( parsedEnd > 50 && bOff < parsedEnd - 50 )
-            continue;
-
-        bool found = false;
-
-        for( int delta : STRING_OFFSETS )
+        for( size_t off : altOffsets )
         {
-            size_t candidate = bOff + delta;
-            wxString str;
-            size_t newPos;
-
-            if( TryReadStringAt( m_reader.GetData(), m_reader.GetFileSize(),
-                                 candidate, m_version, str, newPos ) )
-            {
-                if( str.length() >= 1 )
-                {
-                    stringDelta = delta;
-                    found = true;
-                    break;
-                }
-            }
+            if( stdSet.find( off ) == stdSet.end() )
+                pureAlt.push_back( off );
         }
 
-        if( found )
-            break;
-    }
+        std::vector<size_t> allBoundaries( stdOffsets );
+        allBoundaries.insert( allBoundaries.end(), pureAlt.begin(), pureAlt.end() );
+        std::sort( allBoundaries.begin(), allBoundaries.end() );
 
-    // Validate boundaries that have a readable header string at the chosen offset.
-    for( size_t bOff : allBoundaries )
-    {
-        if( parsedEnd > 50 && bOff < parsedEnd - 50 )
-            continue;
+        allBoundaries.erase( std::unique( allBoundaries.begin(), allBoundaries.end() ), allBoundaries.end() );
 
-        size_t candidate = bOff + stringDelta;
-        wxString str;
-        size_t newPos;
+        if( allBoundaries.empty() )
+            return;
 
-        if( TryReadStringAt( m_reader.GetData(), m_reader.GetFileSize(),
-                             candidate, m_version, str, newPos ) )
-        {
-            validated.push_back( { bOff, candidate } );
-        }
-    }
-
-    // Some files mix component boundary variants with different trailing-byte counts.
-    // If a single global string delta only validates a tiny subset, retry per-boundary
-    // across all known offsets.
-    if( validated.size() <= 1 && allBoundaries.size() > 1 )
-    {
-        validated.clear();
+        // Both standard and alternate patterns have 13-byte cores, typically followed by 1 trailing
+        // byte, so header strings usually start at +14.
+        static const int STRING_OFFSETS[] = { 14, 15, 16, 17, 18, 19, 20 };
+        int              stringDelta = 14; // default
 
         for( size_t bOff : allBoundaries )
         {
@@ -1798,24 +1698,75 @@ void PCB_PARSER::FindAndParseComponents()
 
             for( int delta : STRING_OFFSETS )
             {
-                size_t candidate = bOff + delta;
+                size_t   candidate = bOff + delta;
                 wxString str;
-                size_t newPos;
+                size_t   newPos;
 
-                if( TryReadStringAt( m_reader.GetData(), m_reader.GetFileSize(),
-                                     candidate, m_version, str, newPos ) )
+                if( TryReadStringAt( m_reader.GetData(), m_reader.GetFileSize(), candidate, m_version, str, newPos ) )
                 {
-                    validated.push_back( { bOff, candidate } );
-                    found = true;
-                    break;
+                    if( str.length() >= 1 )
+                    {
+                        stringDelta = delta;
+                        found = true;
+                        break;
+                    }
                 }
             }
 
-            if( !found && bOff + stringDelta + 3 < m_reader.GetFileSize() )
-                validated.push_back( { bOff, bOff + stringDelta } );
+            if( found )
+                break;
         }
-    }
-    }  // end boundary scan (authoritative list)
+
+        // Validate boundaries that have a readable header string at the chosen offset.
+        for( size_t bOff : allBoundaries )
+        {
+            if( parsedEnd > 50 && bOff < parsedEnd - 50 )
+                continue;
+
+            size_t   candidate = bOff + stringDelta;
+            wxString str;
+            size_t   newPos;
+
+            if( TryReadStringAt( m_reader.GetData(), m_reader.GetFileSize(), candidate, m_version, str, newPos ) )
+            {
+                validated.push_back( { bOff, candidate } );
+            }
+        }
+
+        // Some files mix component boundary variants with different trailing-byte counts.
+        // If a single global string delta only validates a tiny subset, retry per-boundary
+        // across all known offsets.
+        if( validated.size() <= 1 && allBoundaries.size() > 1 )
+        {
+            validated.clear();
+
+            for( size_t bOff : allBoundaries )
+            {
+                if( parsedEnd > 50 && bOff < parsedEnd - 50 )
+                    continue;
+
+                bool found = false;
+
+                for( int delta : STRING_OFFSETS )
+                {
+                    size_t   candidate = bOff + delta;
+                    wxString str;
+                    size_t   newPos;
+
+                    if( TryReadStringAt( m_reader.GetData(), m_reader.GetFileSize(), candidate, m_version, str,
+                                         newPos ) )
+                    {
+                        validated.push_back( { bOff, candidate } );
+                        found = true;
+                        break;
+                    }
+                }
+
+                if( !found && bOff + stringDelta + 3 < m_reader.GetFileSize() )
+                    validated.push_back( { bOff, bOff + stringDelta } );
+            }
+        }
+    } // end boundary scan (authoritative list)
 
     // Certify the deterministic walk: it must reproduce the scan's component boundaries exactly.
     if( !walk.empty() && walk.size() == validated.size() )
@@ -1840,8 +1791,8 @@ void PCB_PARSER::FindAndParseComponents()
     }
 
     // Parse components sequentially, stopping after a run of consecutive failures.
-    int  consecutiveFailures = 0;
-    bool seenSuccess = false;
+    int                  consecutiveFailures = 0;
+    bool                 seenSuccess = false;
     static constexpr int MAX_CONSECUTIVE_FAILURES = 3;
     static constexpr int MAX_COMPONENTS = 10000;
 
@@ -1864,9 +1815,7 @@ void PCB_PARSER::FindAndParseComponents()
             if( !fieldWalked )
                 m_componentLocatorScans++;
 
-            size_t regionEnd = ( vi + 1 < validated.size() )
-                                       ? validated[vi + 1].boundaryOffset
-                                       : m_componentUpperBound;
+            size_t regionEnd = ( vi + 1 < validated.size() ) ? validated[vi + 1].boundaryOffset : m_componentUpperBound;
             comp.regionEndOffset = regionEnd;
 
             // Pads, mount holes and shapes are field-located inside their finders, which increment
@@ -1921,10 +1870,8 @@ void PCB_PARSER::ApplyPlacementAngles()
     // Collect every header offset and its angle.
     auto isThreeInt3 = [&]( size_t aPos ) -> bool
     {
-        return aPos + 9 <= dataSize
-               && data[aPos] == 0x0F && data[aPos + 1] == 0x42
-               && data[aPos + 3] == 0x0F && data[aPos + 4] == 0x42
-               && data[aPos + 6] == 0x0F && data[aPos + 7] == 0x42;
+        return aPos + 9 <= dataSize && data[aPos] == 0x0F && data[aPos + 1] == 0x42 && data[aPos + 3] == 0x0F
+               && data[aPos + 4] == 0x42 && data[aPos + 6] == 0x0F && data[aPos + 7] == 0x42;
     };
 
     std::vector<std::pair<size_t, double>> headers;
@@ -1932,10 +1879,9 @@ void PCB_PARSER::ApplyPlacementAngles()
     for( size_t off = 4; off + 32 <= dataSize; off++ )
     {
         bool full = data[off] == 0x01 && data[off + 1] == 0x01 && isThreeInt3( off + 2 );
-        bool compact = data[off] == 0x00 && data[off + 1] == 0x00 && isThreeInt3( off + 2 )
-                       && off + 22 <= dataSize
-                       && std::memcmp( data + off + 11, "\0\0\0\0\0\0\0\0\0", 9 ) == 0
-                       && data[off + 20] == 0x0F && data[off + 21] == 0x42;
+        bool compact = data[off] == 0x00 && data[off + 1] == 0x00 && isThreeInt3( off + 2 ) && off + 22 <= dataSize
+                       && std::memcmp( data + off + 11, "\0\0\0\0\0\0\0\0\0", 9 ) == 0 && data[off + 20] == 0x0F
+                       && data[off + 21] == 0x42;
 
         if( !full && !compact )
             continue;
@@ -1992,7 +1938,9 @@ void PCB_PARSER::ApplyPlacementAngles()
         // Nearest header strictly preceding this refdes.
         auto it = std::upper_bound( headers.begin(), headers.end(), off,
                                     []( size_t aPos, const std::pair<size_t, double>& aHdr )
-                                    { return aPos < aHdr.first; } );
+                                    {
+                                        return aPos < aHdr.first;
+                                    } );
 
         if( it == headers.begin() )
             continue;
@@ -2042,7 +1990,7 @@ bool PCB_PARSER::ClassifyStandaloneVia( const DT_COMPONENT& aComp )
 
 
 bool PCB_PARSER::ParseSingleComponent( size_t aBoundaryOffset, size_t aUpperBound [[maybe_unused]],
-                                        DT_COMPONENT& aComp )
+                                       DT_COMPONENT& aComp )
 {
     bool fatalHeaderError = false;
 
@@ -2050,8 +1998,7 @@ bool PCB_PARSER::ParseSingleComponent( size_t aBoundaryOffset, size_t aUpperBoun
     {
         int quarterTurns = 0;
 
-        if( FindComponentRotation( m_reader.GetData(), m_reader.GetFileSize(), aBoundaryOffset,
-                                   quarterTurns ) )
+        if( FindComponentRotation( m_reader.GetData(), m_reader.GetFileSize(), aBoundaryOffset, quarterTurns ) )
         {
             aComp.placementQuarterTurns = quarterTurns;
             aComp.hasPlacementQuarterTurns = true;
@@ -2060,7 +2007,7 @@ bool PCB_PARSER::ParseSingleComponent( size_t aBoundaryOffset, size_t aUpperBoun
         // Library path (may be empty for embedded components)
         aComp.libraryPath = m_reader.ReadString();
 
-        aComp.layer = 0;  // Default to top
+        aComp.layer = 0; // Default to top
 
         int fieldA = m_reader.ReadInt3();
         int fieldB = m_reader.ReadInt3();
@@ -2077,8 +2024,7 @@ bool PCB_PARSER::ParseSingleComponent( size_t aBoundaryOffset, size_t aUpperBoun
             if( aComp.flags[i] > 10 )
             {
                 if( aComp.flags[i] >= 0x80 && !aComp.libraryPath.empty()
-                    && ( aComp.libraryPath.Contains( wxT( "\\" ) )
-                         || aComp.libraryPath.Contains( wxT( "/" ) )
+                    && ( aComp.libraryPath.Contains( wxT( "\\" ) ) || aComp.libraryPath.Contains( wxT( "/" ) )
                          || aComp.libraryPath.Contains( wxT( ":" ) ) ) )
                 {
                     fatalHeaderError = true;
@@ -2100,7 +2046,7 @@ bool PCB_PARSER::ParseSingleComponent( size_t aBoundaryOffset, size_t aUpperBoun
         size_t rotPos = m_reader.GetOffset();
         aComp.rotation = m_reader.ReadInt4();
         size_t fieldCPos = m_reader.GetOffset();
-        int fieldC = m_reader.ReadInt4();
+        int    fieldC = m_reader.ReadInt4();
         aComp.fieldC = fieldC;
 
         uint8_t sep1 = m_reader.ReadByte();
@@ -2109,7 +2055,7 @@ bool PCB_PARSER::ParseSingleComponent( size_t aBoundaryOffset, size_t aUpperBoun
             return false;
 
         size_t fieldDPos = m_reader.GetOffset();
-        int fieldD = m_reader.ReadInt4();
+        int    fieldD = m_reader.ReadInt4();
         aComp.fieldD = fieldD;
 
         uint8_t sep2 = m_reader.ReadByte();
@@ -2124,15 +2070,15 @@ bool PCB_PARSER::ParseSingleComponent( size_t aBoundaryOffset, size_t aUpperBoun
         aComp.patternName = m_reader.ReadString();
 
         // bounding box: 6 int4 values [X extent, Y extent, pad_w, pad_h, drill_w, drill_h]
-        aComp.bboxWidth  = m_reader.ReadInt4();
+        aComp.bboxWidth = m_reader.ReadInt4();
         aComp.bboxHeight = m_reader.ReadInt4();
         aComp.padWidthHint = m_reader.ReadInt4();
         aComp.padHeightHint = m_reader.ReadInt4();
         aComp.drillWidthHint = m_reader.ReadInt4();
         aComp.drillHeightHint = m_reader.ReadInt4();
 
-        m_reader.ReadInt3();    // field_g
-        m_reader.ReadInt3();    // field_h
+        m_reader.ReadInt3(); // field_g
+        m_reader.ReadInt3(); // field_h
         aComp.displayName = m_reader.ReadString();
         aComp.refdes = m_reader.ReadString();
         aComp.value = m_reader.ReadString();
@@ -2145,10 +2091,8 @@ bool PCB_PARSER::ParseSingleComponent( size_t aBoundaryOffset, size_t aUpperBoun
         // Standalone-via classification is finalized after pad/mount-hole parsing.
         aComp.isStandaloneVia = false;
 
-        DumpComponentHeader( aComp, fieldA, fieldB, fieldC, fieldD, fieldE, fieldF,
-                             sep1, sep2, sep3 );
-        DumpComponentRawFields( aComp, m_reader.GetData(), posXPos, posYPos, rotPos,
-                                fieldCPos, fieldDPos );
+        DumpComponentHeader( aComp, fieldA, fieldB, fieldC, fieldD, fieldE, fieldF, sep1, sep2, sep3 );
+        DumpComponentRawFields( aComp, m_reader.GetData(), posXPos, posYPos, rotPos, fieldCPos, fieldDPos );
     }
     catch( const IO_ERROR& )
     {
@@ -2174,7 +2118,7 @@ bool PCB_PARSER::ParseSingleComponent( size_t aBoundaryOffset, size_t aUpperBoun
 void PCB_PARSER::FindPadsInRegion( DT_COMPONENT& aComp, size_t aRegionStart, size_t aRegionEnd )
 {
     const uint8_t* data = m_reader.GetData();
-    size_t dataSize = m_reader.GetFileSize();
+    size_t         dataSize = m_reader.GetFileSize();
 
     if( aRegionEnd > dataSize )
         aRegionEnd = dataSize;
@@ -2231,8 +2175,8 @@ void PCB_PARSER::FindPadsInRegion( DT_COMPONENT& aComp, size_t aRegionStart, siz
     // 76 bytes for the legacy v37 ASCII format. Validate the record at that offset.
     if( aComp.headerEndOffset > 0 )
     {
-        size_t preamble = ( m_version <= LEGACY_STRING_VERSION ) ? PAD_HEADER_PREAMBLE_ASCII
-                                                                 : PAD_HEADER_PREAMBLE_UTF16;
+        size_t preamble =
+                ( m_version <= LEGACY_STRING_VERSION ) ? PAD_HEADER_PREAMBLE_ASCII : PAD_HEADER_PREAMBLE_UTF16;
         size_t candidate = aComp.headerEndOffset + preamble;
 
         if( isPad1At( candidate ) )
@@ -2243,10 +2187,9 @@ void PCB_PARSER::FindPadsInRegion( DT_COMPONENT& aComp, size_t aRegionStart, siz
     // expected offset (an unrecognised format variant). Counts toward the determinism gate.
     if( chainPos == 0 )
     {
-        static const uint8_t IDX1_PATTERN[] = { 0x0F, 0x42, 0x41 };  // int3(1) = 1000001
+        static const uint8_t IDX1_PATTERN[] = { 0x0F, 0x42, 0x41 }; // int3(1) = 1000001
 
-        std::vector<size_t> matches = FindAllBoundaries( data, dataSize, IDX1_PATTERN, 3,
-                                                         aRegionStart, aRegionEnd );
+        std::vector<size_t> matches = FindAllBoundaries( data, dataSize, IDX1_PATTERN, 3, aRegionStart, aRegionEnd );
 
         for( size_t pos : matches )
         {
@@ -2276,10 +2219,10 @@ void PCB_PARSER::FindPadsInRegion( DT_COMPONENT& aComp, size_t aRegionStart, siz
         if( chainPos + PAD_PRE_HEADER_SIZE > aRegionEnd )
             break;
 
-        int padIndex    = ReadInt3At( data, chainPos );
+        int padIndex = ReadInt3At( data, chainPos );
         int padNetIndex = ReadInt3At( data, chainPos + 3 );
-        int padX        = ReadInt4At( data, chainPos + 6 );
-        int padY        = ReadInt4At( data, chainPos + 10 );
+        int padX = ReadInt4At( data, chainPos + 6 );
+        int padY = ReadInt4At( data, chainPos + 10 );
 
         if( padIndex != padNum )
             break;
@@ -2307,10 +2250,10 @@ void PCB_PARSER::FindPadsInRegion( DT_COMPONENT& aComp, size_t aRegionStart, siz
         if( dimPos + PAD_DIMENSIONS_SIZE > aRegionEnd )
             break;
 
-        int padW      = ReadInt4At( data, dimPos );
-        int padH      = ReadInt4At( data, dimPos + 4 );
-        int drillW    = ReadInt4At( data, dimPos + 8 );
-        int drillH    = ReadInt4At( data, dimPos + 12 );
+        int padW = ReadInt4At( data, dimPos );
+        int padH = ReadInt4At( data, dimPos + 4 );
+        int drillW = ReadInt4At( data, dimPos + 8 );
+        int drillH = ReadInt4At( data, dimPos + 12 );
 
         if( padW <= 0 || padH <= 0 || padW > 10000000 || padH > 10000000 )
             break;
@@ -2324,16 +2267,16 @@ void PCB_PARSER::FindPadsInRegion( DT_COMPONENT& aComp, size_t aRegionStart, siz
         int padStyleC = ReadInt3At( data, postDimPos + 4 );
 
         DT_PAD pad;
-        pad.index       = padIndex;
-        pad.netIndex    = padNetIndex;
-        pad.x           = padX;
-        pad.y           = padY;
-        pad.width       = padW;
-        pad.height      = padH;
-        pad.drillWidth  = drillW;
+        pad.index = padIndex;
+        pad.netIndex = padNetIndex;
+        pad.x = padX;
+        pad.y = padY;
+        pad.width = padW;
+        pad.height = padH;
+        pad.drillWidth = drillW;
         pad.drillHeight = drillH;
-        pad.style       = padStyleC;
-        pad.mountType   = data[postDimPos + 3];
+        pad.style = padStyleC;
+        pad.mountType = data[postDimPos + 3];
 
         size_t afterName = 0;
         TryReadStringAt( data, dataSize, namePos, m_version, pad.number, afterName );
@@ -2352,9 +2295,9 @@ void PCB_PARSER::FindPadsInRegion( DT_COMPONENT& aComp, size_t aRegionStart, siz
             int vertexCount = ReadInt3At( data, postDimPos + 8 );
 
             if( vertexCount > 0 && vertexCount <= 200
-                && postDimPos + PAD_POST_DIM_HEADER
-                       + static_cast<size_t>( vertexCount ) * PAD_POLYGON_VERTEX_SIZE
-                       + PAD_POST_DIM_TAIL <= aRegionEnd )
+                && postDimPos + PAD_POST_DIM_HEADER + static_cast<size_t>( vertexCount ) * PAD_POLYGON_VERTEX_SIZE
+                                   + PAD_POST_DIM_TAIL
+                           <= aRegionEnd )
             {
                 size_t vPos = postDimPos + PAD_POST_DIM_HEADER;
 
@@ -2366,9 +2309,8 @@ void PCB_PARSER::FindPadsInRegion( DT_COMPONENT& aComp, size_t aRegionStart, siz
                     vPos += PAD_POLYGON_VERTEX_SIZE;
                 }
 
-                postDimSize = PAD_POST_DIM_HEADER
-                            + static_cast<size_t>( vertexCount ) * PAD_POLYGON_VERTEX_SIZE
-                            + PAD_POST_DIM_TAIL;
+                postDimSize = PAD_POST_DIM_HEADER + static_cast<size_t>( vertexCount ) * PAD_POLYGON_VERTEX_SIZE
+                              + PAD_POST_DIM_TAIL;
             }
         }
 
@@ -2424,13 +2366,13 @@ static constexpr int FP_SHAPE_NORM_RANGE = 10000;
 static constexpr int FP_SHAPE_DEFAULT_WIDTH = -10000;
 
 /// DipTrace footprint-graphic layer enum (int3 stored 5 bytes ahead of each shape's font block).
-static constexpr int DT_FP_LAYER_TOP_SILK      = 0;
-static constexpr int DT_FP_LAYER_TOP_ASSY      = 1;
-static constexpr int DT_FP_LAYER_TOP_MASK      = 2;
-static constexpr int DT_FP_LAYER_TOP_PASTE     = 3;
-static constexpr int DT_FP_LAYER_TOP_KEEPOUT   = 9;
+static constexpr int DT_FP_LAYER_TOP_SILK = 0;
+static constexpr int DT_FP_LAYER_TOP_ASSY = 1;
+static constexpr int DT_FP_LAYER_TOP_MASK = 2;
+static constexpr int DT_FP_LAYER_TOP_PASTE = 3;
+static constexpr int DT_FP_LAYER_TOP_KEEPOUT = 9;
 static constexpr int DT_FP_LAYER_TOP_COURTYARD = 16;
-static constexpr int DT_FP_LAYER_TOP_OUTLINE   = 18;
+static constexpr int DT_FP_LAYER_TOP_OUTLINE = 18;
 
 
 // ---------------------------------------------------------------------------
@@ -2450,14 +2392,14 @@ static constexpr size_t MOUNT_HOLE_TERM_SIZE = 2;
 static constexpr size_t MOUNT_HOLE_TRAILER_SIZE = 16;
 
 
-static bool decodeMountHoleBlockAt( const uint8_t* aData, size_t aBlockStart,
-                                    size_t aSearchEnd, std::vector<DT_MOUNT_HOLE>& aHoles )
+static bool decodeMountHoleBlockAt( const uint8_t* aData, size_t aBlockStart, size_t aSearchEnd,
+                                    std::vector<DT_MOUNT_HOLE>& aHoles )
 {
     static constexpr int MAX_REASONABLE_DIM = 50000000;
     static constexpr int MAX_HOLE_COUNT = 64;
 
-    if( aBlockStart + MOUNT_HOLE_HEADER_SIZE + MOUNT_HOLE_RECORD_SIZE
-            + MOUNT_HOLE_TERM_SIZE + MOUNT_HOLE_TRAILER_SIZE > aSearchEnd )
+    if( aBlockStart + MOUNT_HOLE_HEADER_SIZE + MOUNT_HOLE_RECORD_SIZE + MOUNT_HOLE_TERM_SIZE + MOUNT_HOLE_TRAILER_SIZE
+        > aSearchEnd )
     {
         return false;
     }
@@ -2493,7 +2435,7 @@ static bool decodeMountHoleBlockAt( const uint8_t* aData, size_t aBlockStart,
 
     for( int hi = 0; hi < holeCount; hi++ )
     {
-        size_t hp = holeStart + static_cast<size_t>( hi ) * MOUNT_HOLE_RECORD_SIZE;
+        size_t  hp = holeStart + static_cast<size_t>( hi ) * MOUNT_HOLE_RECORD_SIZE;
         uint8_t holeFlagA = aData[hp];
         uint8_t holeFlagB = aData[hp + 1];
 
@@ -2505,10 +2447,8 @@ static bool decodeMountHoleBlockAt( const uint8_t* aData, size_t aBlockStart,
         int outer = ReadInt4At( aData, hp + 10 );
         int drill = ReadInt4At( aData, hp + 14 );
 
-        if( std::abs( x ) > MAX_REASONABLE_DIM || std::abs( y ) > MAX_REASONABLE_DIM
-            || outer <= 0 || outer > MAX_REASONABLE_DIM
-            || drill <= 0 || drill > MAX_REASONABLE_DIM
-            || drill > outer )
+        if( std::abs( x ) > MAX_REASONABLE_DIM || std::abs( y ) > MAX_REASONABLE_DIM || outer <= 0
+            || outer > MAX_REASONABLE_DIM || drill <= 0 || drill > MAX_REASONABLE_DIM || drill > outer )
         {
             return false;
         }
@@ -2535,8 +2475,7 @@ static bool decodeMountHoleBlockAt( const uint8_t* aData, size_t aBlockStart,
 }
 
 
-void PCB_PARSER::FindMountHolesInRegion( DT_COMPONENT& aComp, size_t aRegionStart,
-                                          size_t aRegionEnd )
+void PCB_PARSER::FindMountHolesInRegion( DT_COMPONENT& aComp, size_t aRegionStart, size_t aRegionEnd )
 {
     wxUnusedVar( aRegionStart );
     aComp.holes.clear();
@@ -2559,8 +2498,7 @@ void PCB_PARSER::FindMountHolesInRegion( DT_COMPONENT& aComp, size_t aRegionStar
 
     if( aComp.padRegionEnd + FP_SHAPE_DATA_OFFSET <= searchEnd )
     {
-        int recSize = ( m_version <= LEGACY_STRING_VERSION ) ? FP_SHAPE_RECORD_SIZE_V37
-                                                             : FP_SHAPE_RECORD_SIZE_V45;
+        int recSize = ( m_version <= LEGACY_STRING_VERSION ) ? FP_SHAPE_RECORD_SIZE_V37 : FP_SHAPE_RECORD_SIZE_V45;
         int shapeCount = ReadInt3At( data, aComp.padRegionEnd + FP_SHAPE_COUNT_OFFSET );
 
         if( shapeCount > 0 && shapeCount <= 500 )
@@ -2570,16 +2508,14 @@ void PCB_PARSER::FindMountHolesInRegion( DT_COMPONENT& aComp, size_t aRegionStar
         }
     }
 
-    if( m_version >= FONT_BLOCK_SHAPE_VERSION
-        && aComp.padRegionEnd + FP_CHAIN_SHAPE_DATA_OFFSET <= searchEnd )
+    if( m_version >= FONT_BLOCK_SHAPE_VERSION && aComp.padRegionEnd + FP_CHAIN_SHAPE_DATA_OFFSET <= searchEnd )
     {
         int shapeCount = ReadInt3At( data, aComp.padRegionEnd + FP_CHAIN_SHAPE_COUNT_OFFSET );
 
         if( shapeCount >= 3 && shapeCount <= 200 )
         {
             size_t lastFrame = aComp.padRegionEnd + FP_CHAIN_SHAPE_DATA_OFFSET
-                             + static_cast<size_t>( shapeCount - 1 )
-                                       * FP_CHAIN_SHAPE_RECORD_SIZE;
+                               + static_cast<size_t>( shapeCount - 1 ) * FP_CHAIN_SHAPE_RECORD_SIZE;
             candidates.push_back( lastFrame + FP_CHAIN_MOUNT_HOLE_OFFSET );
         }
     }
@@ -2614,8 +2550,7 @@ void PCB_PARSER::FindMountHolesInRegion( DT_COMPONENT& aComp, size_t aRegionStar
         wxLogTrace( traceDiptraceIo,
                     wxT( "DipTrace: mount-holes ref=%s count=%zu off=0x%06zX "
                          "padEnd=0x%06zX gap=%zu" ),
-                    aComp.refdes, aComp.holes.size(), decodedAt, aComp.padRegionEnd,
-                    decodedAt - aComp.padRegionEnd );
+                    aComp.refdes, aComp.holes.size(), decodedAt, aComp.padRegionEnd, decodedAt - aComp.padRegionEnd );
     }
 }
 
@@ -2626,7 +2561,7 @@ void PCB_PARSER::FindShapesInRegion( DT_COMPONENT& aComp, size_t aRegionStart, s
         return;
 
     const uint8_t* data = m_reader.GetData();
-    size_t dataSize = m_reader.GetFileSize();
+    size_t         dataSize = m_reader.GetFileSize();
 
     if( aRegionEnd > dataSize )
         aRegionEnd = dataSize;
@@ -2657,8 +2592,7 @@ void PCB_PARSER::FindShapesInRegion( DT_COMPONENT& aComp, size_t aRegionStart, s
         return;
     }
 
-    int recSize = ( m_version <= LEGACY_STRING_VERSION ) ? FP_SHAPE_RECORD_SIZE_V37
-                                                         : FP_SHAPE_RECORD_SIZE_V45;
+    int recSize = ( m_version <= LEGACY_STRING_VERSION ) ? FP_SHAPE_RECORD_SIZE_V37 : FP_SHAPE_RECORD_SIZE_V45;
 
     int shapeCount = ReadInt3At( data, padRegionEnd + FP_SHAPE_COUNT_OFFSET );
 
@@ -2681,8 +2615,7 @@ void PCB_PARSER::FindShapesInRegion( DT_COMPONENT& aComp, size_t aRegionStart, s
         if( shape.type == DT_SHAPE_END || shape.type == DT_SHAPE_EMPTY )
             continue;
 
-        if( shape.type != DT_SHAPE_LINE && shape.type != DT_SHAPE_CIRCLE
-            && shape.type != DT_SHAPE_ARC )
+        if( shape.type != DT_SHAPE_LINE && shape.type != DT_SHAPE_CIRCLE && shape.type != DT_SHAPE_ARC )
         {
             continue;
         }
@@ -2710,8 +2643,7 @@ void PCB_PARSER::FindShapesInRegion( DT_COMPONENT& aComp, size_t aRegionStart, s
 }
 
 
-void PCB_PARSER::FindShapesInFontBlocks( DT_COMPONENT& aComp, size_t aRegionStart,
-                                          size_t aRegionEnd )
+void PCB_PARSER::FindShapesInFontBlocks( DT_COMPONENT& aComp, size_t aRegionStart, size_t aRegionEnd )
 {
     const uint8_t* data = m_reader.GetData();
     size_t         dataSize = m_reader.GetFileSize();
@@ -2737,10 +2669,9 @@ void PCB_PARSER::FindShapesInFontBlocks( DT_COMPONENT& aComp, size_t aRegionStar
     std::vector<size_t> fontBlocks;
     bool                fieldWalked = false;
 
-    if( aComp.padRegionEnd != 0
-        && aComp.padRegionEnd + FONT_PREAMBLE_LABEL_OFFSET + 2 <= aRegionEnd )
+    if( aComp.padRegionEnd != 0 && aComp.padRegionEnd + FONT_PREAMBLE_LABEL_OFFSET + 2 <= aRegionEnd )
     {
-        size_t pre      = aComp.padRegionEnd;
+        size_t pre = aComp.padRegionEnd;
         int    preLabel = u16beAt( pre + FONT_PREAMBLE_LABEL_OFFSET );
 
         if( preLabel >= 0 && preLabel <= 256 )
@@ -2750,8 +2681,8 @@ void PCB_PARSER::FindShapesInFontBlocks( DT_COMPONENT& aComp, size_t aRegionStar
 
             while( isTahomaAt( bs ) )
             {
-                size_t body         = bs + TAHOMA_FONT_PATTERN_LEN + FONT_BLOCK_HEADER_SIZE;
-                int    npts         = -1;
+                size_t body = bs + TAHOMA_FONT_PATTERN_LEN + FONT_BLOCK_HEADER_SIZE;
+                int    npts = -1;
                 bool   slot0InBounds = ( body + 3 <= aRegionEnd );
 
                 for( int n = 0; n <= 3; n++ )
@@ -2761,8 +2692,7 @@ void PCB_PARSER::FindShapesInFontBlocks( DT_COMPONENT& aComp, size_t aRegionStar
 
                     int st = ReadInt3At( data, body + static_cast<size_t>( n ) * 8 );
 
-                    if( st == 0 || st == 1 || st == 2 || st == 3 || st == 5 || st == 6 || st == 7
-                        || st == 700 )
+                    if( st == 0 || st == 1 || st == 2 || st == 3 || st == 5 || st == 6 || st == 7 || st == 700 )
                     {
                         npts = n;
                         break;
@@ -2807,8 +2737,7 @@ void PCB_PARSER::FindShapesInFontBlocks( DT_COMPONENT& aComp, size_t aRegionStar
                 // leaves a truncated entry behind.
                 fontBlocks.push_back( bs );
 
-                bs += FONT_BLOCK_FIXED_SIZE + static_cast<size_t>( 8 * npts )
-                      + 2 * static_cast<size_t>( lc );
+                bs += FONT_BLOCK_FIXED_SIZE + static_cast<size_t>( 8 * npts ) + 2 * static_cast<size_t>( lc );
             }
 
             // Only certify the field-walk when it terminated cleanly. A mid-run break means the
@@ -2822,8 +2751,8 @@ void PCB_PARSER::FindShapesInFontBlocks( DT_COMPONENT& aComp, size_t aRegionStar
     {
         // Recovery fallback: locate the font blocks by scanning for the Tahoma font literal.
         // Counts toward the determinism gate.
-        fontBlocks = FindAllBoundaries( data, dataSize, TAHOMA_FONT_PATTERN, TAHOMA_FONT_PATTERN_LEN,
-                                        aRegionStart, aRegionEnd );
+        fontBlocks = FindAllBoundaries( data, dataSize, TAHOMA_FONT_PATTERN, TAHOMA_FONT_PATTERN_LEN, aRegionStart,
+                                        aRegionEnd );
     }
 
     if( fontBlocks.empty() )
@@ -2834,8 +2763,7 @@ void PCB_PARSER::FindShapesInFontBlocks( DT_COMPONENT& aComp, size_t aRegionStar
     for( size_t bi = 0; bi < fontBlocks.size(); bi++ )
     {
         size_t blockStart = fontBlocks[bi];
-        size_t nextBoundary = ( bi + 1 < fontBlocks.size() ) ? fontBlocks[bi + 1]
-                                                              : aRegionEnd;
+        size_t nextBoundary = ( bi + 1 < fontBlocks.size() ) ? fontBlocks[bi + 1] : aRegionEnd;
 
         size_t headerEnd = blockStart + TAHOMA_FONT_PATTERN_LEN + FONT_BLOCK_HEADER_SIZE;
 
@@ -2843,7 +2771,7 @@ void PCB_PARSER::FindShapesInFontBlocks( DT_COMPONENT& aComp, size_t aRegionStar
             continue;
 
         size_t metaStart = blockStart + TAHOMA_FONT_PATTERN_LEN;
-        int lineWidth = ReadInt4At( data, metaStart + 18 );
+        int    lineWidth = ReadInt4At( data, metaStart + 18 );
 
         // The footprint-graphic layer is a small int3 enum stored 5 bytes ahead of the block's
         // "Tahoma" font literal (0 Top Silk, 1 Top Assembly, 2 Top Mask, 3 Top Paste,
@@ -2857,9 +2785,8 @@ void PCB_PARSER::FindShapesInFontBlocks( DT_COMPONENT& aComp, size_t aRegionStar
         int x2 = ReadInt4At( data, bodyPos + 8 );
         int y2 = ReadInt4At( data, bodyPos + 12 );
 
-        if( x1 < -FP_SHAPE_NORM_RANGE || x1 > FP_SHAPE_NORM_RANGE
-            || y1 < -FP_SHAPE_NORM_RANGE || y1 > FP_SHAPE_NORM_RANGE
-            || x2 < -FP_SHAPE_NORM_RANGE || x2 > FP_SHAPE_NORM_RANGE
+        if( x1 < -FP_SHAPE_NORM_RANGE || x1 > FP_SHAPE_NORM_RANGE || y1 < -FP_SHAPE_NORM_RANGE
+            || y1 > FP_SHAPE_NORM_RANGE || x2 < -FP_SHAPE_NORM_RANGE || x2 > FP_SHAPE_NORM_RANGE
             || y2 < -FP_SHAPE_NORM_RANGE || y2 > FP_SHAPE_NORM_RANGE )
         {
             continue;
@@ -2923,8 +2850,7 @@ void PCB_PARSER::FindShapesInFontBlocks( DT_COMPONENT& aComp, size_t aRegionStar
 }
 
 
-void PCB_PARSER::FindShapesInChainedBlocks( DT_COMPONENT& aComp, size_t aRegionStart,
-                                             size_t aRegionEnd )
+void PCB_PARSER::FindShapesInChainedBlocks( DT_COMPONENT& aComp, size_t aRegionStart, size_t aRegionEnd )
 {
     wxUnusedVar( aRegionStart );
 
@@ -2964,12 +2890,12 @@ void PCB_PARSER::FindShapesInChainedBlocks( DT_COMPONENT& aComp, size_t aRegionS
     for( int i = 1; i + 1 < shapeCount; i++ )
     {
         size_t rp = shapeStart + static_cast<size_t>( i ) * FP_CHAIN_SHAPE_RECORD_SIZE;
-        int rawType = ReadInt3At( data, rp + FP_CHAIN_SHAPE_TYPE_OFFSET );
-        int width = ReadInt4At( data, rp + FP_CHAIN_SHAPE_WIDTH_OFFSET );
-        int x1 = ReadInt4At( data, rp + FP_CHAIN_SHAPE_X1_OFFSET );
-        int y1 = ReadInt4At( data, rp + FP_CHAIN_SHAPE_Y1_OFFSET );
-        int x2 = ReadInt4At( data, rp + FP_CHAIN_SHAPE_X2_OFFSET );
-        int y2 = ReadInt4At( data, rp + FP_CHAIN_SHAPE_Y2_OFFSET );
+        int    rawType = ReadInt3At( data, rp + FP_CHAIN_SHAPE_TYPE_OFFSET );
+        int    width = ReadInt4At( data, rp + FP_CHAIN_SHAPE_WIDTH_OFFSET );
+        int    x1 = ReadInt4At( data, rp + FP_CHAIN_SHAPE_X1_OFFSET );
+        int    y1 = ReadInt4At( data, rp + FP_CHAIN_SHAPE_Y1_OFFSET );
+        int    x2 = ReadInt4At( data, rp + FP_CHAIN_SHAPE_X2_OFFSET );
+        int    y2 = ReadInt4At( data, rp + FP_CHAIN_SHAPE_Y2_OFFSET );
 
         if( !inNormRange( x1 ) || !inNormRange( y1 ) || !inNormRange( x2 ) || !inNormRange( y2 ) )
             continue;
@@ -3028,7 +2954,7 @@ void PCB_PARSER::ParseComponentTail( DT_COMPONENT& aComp, size_t aRegionEnd )
     const uint8_t* data = m_reader.GetData();
 
     size_t savedOffset = m_reader.GetOffset();
-    bool parsed = false;
+    bool   parsed = false;
 
     auto tryParseTailAt = [&]( size_t aTailStart ) -> bool
     {
@@ -3064,12 +2990,12 @@ void PCB_PARSER::ParseComponentTail( DT_COMPONENT& aComp, size_t aRegionEnd )
                 return false;
 
             uint8_t sideFlag1 = m_reader.ReadByte();
-            int visibility = m_reader.ReadInt3();
+            int     visibility = m_reader.ReadInt3();
             uint8_t sideFlag2 = m_reader.ReadByte();
-            int orderIdx = m_reader.ReadInt3();
+            int     orderIdx = m_reader.ReadInt3();
 
-            int refdesYOffset = m_reader.ReadInt4();
-            int valueYOffset = m_reader.ReadInt4();
+            int     refdesYOffset = m_reader.ReadInt4();
+            int     valueYOffset = m_reader.ReadInt4();
             uint8_t hasOffset = m_reader.ReadByte();
             uint8_t tailTerm = m_reader.ReadByte();
 
@@ -3096,8 +3022,8 @@ void PCB_PARSER::ParseComponentTail( DT_COMPONENT& aComp, size_t aRegionEnd )
             if( sideFlag1 == 1 && sideFlag2 == 1 )
                 aComp.layer = 1;
 
-            DumpComponentTail( aComp, data, aTailStart, visibility, sideFlag1, sideFlag2,
-                               orderIdx, refdesYOffset, valueYOffset, hasOffset, tailTerm );
+            DumpComponentTail( aComp, data, aTailStart, visibility, sideFlag1, sideFlag2, orderIdx, refdesYOffset,
+                               valueYOffset, hasOffset, tailTerm );
             return true;
         }
         catch( const IO_ERROR& )
@@ -3111,8 +3037,8 @@ void PCB_PARSER::ParseComponentTail( DT_COMPONENT& aComp, size_t aRegionEnd )
 
     if( !parsed && ShouldDumpComponentHeader( aComp.refdes ) )
     {
-        size_t dumpLen = std::min<size_t>( 96, aRegionEnd );
-        size_t dumpStart = aRegionEnd - dumpLen;
+        size_t   dumpLen = std::min<size_t>( 96, aRegionEnd );
+        size_t   dumpStart = aRegionEnd - dumpLen;
         wxString hex = BytesToHex( data + dumpStart, dumpLen );
 
         wxLogTrace( traceDiptraceIo,
@@ -3154,70 +3080,69 @@ void PCB_PARSER::ParsePostComponentSections()
 void PCB_PARSER::FindAndParseTextObjects( size_t aSearchStart, size_t aSearchEnd )
 {
     size_t pos = aSearchStart;
-    auto textRecordsLookValid =
-            [&]( size_t aRecordStart, int aCount, size_t aSectionEnd ) -> bool
+    auto   textRecordsLookValid = [&]( size_t aRecordStart, int aCount, size_t aSectionEnd ) -> bool
+    {
+        size_t savedOffset = m_reader.GetOffset();
+        m_reader.SetOffset( aRecordStart );
+
+        try
+        {
+            for( int ti = 0; ti < aCount; ti++ )
             {
-                size_t savedOffset = m_reader.GetOffset();
-                m_reader.SetOffset( aRecordStart );
+                m_reader.ReadInt3(); // type_a
+                m_reader.ReadByte(); // flag_a
+                m_reader.ReadInt3(); // type_b
+                m_reader.ReadInt3(); // field_a
+                m_reader.ReadInt3(); // field_b
+                m_reader.ReadInt3(); // field_c
+                m_reader.ReadInt3(); // field_d
+                m_reader.ReadInt3(); // field_e
 
-                try
+                ReadColorPacked( m_reader );
+                ReadColorPacked( m_reader );
+                ReadColorPacked( m_reader );
+
+                int lineWidth = m_reader.ReadInt4();
+                int layer = m_reader.ReadInt3();
+
+                if( lineWidth < 0 || lineWidth > 10000000 || layer < -100 || layer > 100 )
+                    throw std::runtime_error( "invalid text metrics" );
+
+                m_reader.ReadInt4(); // x1
+                m_reader.ReadInt4(); // y1
+                m_reader.ReadInt4(); // x2
+                m_reader.ReadInt4(); // y2
+
+                m_reader.ReadString();
+                m_reader.ReadString();
+
+                m_reader.ReadByte(); // separator
+                m_reader.ReadInt3(); // field_pf_1
+                m_reader.ReadByte(); // flag_pf
+                m_reader.ReadInt4(); // text_offset_1
+                m_reader.ReadInt4(); // text_offset_2
+                m_reader.ReadInt3(); // record_index
+                m_reader.ReadByte(); // end_flag
+
+                if( ti < aCount - 1 )
                 {
-                    for( int ti = 0; ti < aCount; ti++ )
-                    {
-                        m_reader.ReadInt3();    // type_a
-                        m_reader.ReadByte();    // flag_a
-                        m_reader.ReadInt3();    // type_b
-                        m_reader.ReadInt3();    // field_a
-                        m_reader.ReadInt3();    // field_b
-                        m_reader.ReadInt3();    // field_c
-                        m_reader.ReadInt3();    // field_d
-                        m_reader.ReadInt3();    // field_e
-
-                        ReadColorPacked( m_reader );
-                        ReadColorPacked( m_reader );
-                        ReadColorPacked( m_reader );
-
-                        int lineWidth = m_reader.ReadInt4();
-                        int layer = m_reader.ReadInt3();
-
-                        if( lineWidth < 0 || lineWidth > 10000000 || layer < -100 || layer > 100 )
-                            throw std::runtime_error( "invalid text metrics" );
-
-                        m_reader.ReadInt4();    // x1
-                        m_reader.ReadInt4();    // y1
-                        m_reader.ReadInt4();    // x2
-                        m_reader.ReadInt4();    // y2
-
-                        m_reader.ReadString();
-                        m_reader.ReadString();
-
-                        m_reader.ReadByte();    // separator
-                        m_reader.ReadInt3();    // field_pf_1
-                        m_reader.ReadByte();    // flag_pf
-                        m_reader.ReadInt4();    // text_offset_1
-                        m_reader.ReadInt4();    // text_offset_2
-                        m_reader.ReadInt3();    // record_index
-                        m_reader.ReadByte();    // end_flag
-
-                        if( ti < aCount - 1 )
-                        {
-                            m_reader.ReadByte();
-                            m_reader.ReadByte();
-                        }
-
-                        if( m_reader.GetOffset() > aSectionEnd )
-                            throw std::runtime_error( "text section overrun" );
-                    }
-
-                    m_reader.SetOffset( savedOffset );
-                    return true;
+                    m_reader.ReadByte();
+                    m_reader.ReadByte();
                 }
-                catch( const std::exception& )
-                {
-                    m_reader.SetOffset( savedOffset );
-                    return false;
-                }
-            };
+
+                if( m_reader.GetOffset() > aSectionEnd )
+                    throw std::runtime_error( "text section overrun" );
+            }
+
+            m_reader.SetOffset( savedOffset );
+            return true;
+        }
+        catch( const std::exception& )
+        {
+            m_reader.SetOffset( savedOffset );
+            return false;
+        }
+    };
 
     while( pos + 20 < aSearchEnd )
     {
@@ -3233,9 +3158,9 @@ void PCB_PARSER::FindAndParseTextObjects( size_t aSearchStart, size_t aSearchEnd
 
         const uint8_t* data = m_reader.GetData();
         const uint8_t* b = data + countPos;
-        int countVal = static_cast<int>( ( static_cast<int>( b[0] ) << 16 )
-                                        | ( static_cast<int>( b[1] ) << 8 )
-                                        | static_cast<int>( b[2] ) ) - INT3_BIAS;
+        int countVal = static_cast<int>( ( static_cast<int>( b[0] ) << 16 ) | ( static_cast<int>( b[1] ) << 8 )
+                                         | static_cast<int>( b[2] ) )
+                       - INT3_BIAS;
 
         if( countVal >= 1 && countVal <= 1000 )
         {
@@ -3268,18 +3193,18 @@ void PCB_PARSER::ParseTextRecords( int aCount )
         {
             DT_TEXT_OBJECT text;
 
-            m_reader.ReadInt3();    // type_a
-            m_reader.ReadByte();    // flag_a
-            m_reader.ReadInt3();    // type_b
-            m_reader.ReadInt3();    // field_a
-            m_reader.ReadInt3();    // field_b
-            m_reader.ReadInt3();    // field_c
-            m_reader.ReadInt3();    // field_d
-            m_reader.ReadInt3();    // field_e
+            m_reader.ReadInt3(); // type_a
+            m_reader.ReadByte(); // flag_a
+            m_reader.ReadInt3(); // type_b
+            m_reader.ReadInt3(); // field_a
+            m_reader.ReadInt3(); // field_b
+            m_reader.ReadInt3(); // field_c
+            m_reader.ReadInt3(); // field_d
+            m_reader.ReadInt3(); // field_e
 
             text.color = ReadColorPacked( m_reader );
-            ReadColorPacked( m_reader );   // color2
-            ReadColorPacked( m_reader );   // color3
+            ReadColorPacked( m_reader ); // color2
+            ReadColorPacked( m_reader ); // color3
 
             text.lineWidth = m_reader.ReadInt4();
             text.layer = m_reader.ReadInt3();
@@ -3292,13 +3217,13 @@ void PCB_PARSER::ParseTextRecords( int aCount )
             text.text = m_reader.ReadString();
             text.fontName = m_reader.ReadString();
 
-            m_reader.ReadByte();    // separator
-            m_reader.ReadInt3();    // field_pf_1
-            m_reader.ReadByte();    // flag_pf
-            m_reader.ReadInt4();    // text_offset_1
-            m_reader.ReadInt4();    // text_offset_2
-            m_reader.ReadInt3();    // record_index
-            m_reader.ReadByte();    // end_flag
+            m_reader.ReadByte(); // separator
+            m_reader.ReadInt3(); // field_pf_1
+            m_reader.ReadByte(); // flag_pf
+            m_reader.ReadInt4(); // text_offset_1
+            m_reader.ReadInt4(); // text_offset_2
+            m_reader.ReadInt3(); // record_index
+            m_reader.ReadByte(); // end_flag
 
             // Inter-record separator bytes (observed 0x01 0x00), absent after the last record.
             if( ti < aCount - 1 )
@@ -3337,13 +3262,11 @@ void PCB_PARSER::FindAndParseNets( size_t aSearchStart, size_t aSearchEnd )
     // route-flag range, the widths are bounded, and the stored net-name string
     // parses.  DipTrace permits empty stored net names.
 
-    std::vector<size_t> sentinelOffsets = FindAllBoundaries(
-            m_reader.GetData(), m_reader.GetFileSize(),
-            NET_SENTINEL, NET_SENTINEL_LEN,
-            aSearchStart, aSearchEnd );
+    std::vector<size_t> sentinelOffsets = FindAllBoundaries( m_reader.GetData(), m_reader.GetFileSize(), NET_SENTINEL,
+                                                             NET_SENTINEL_LEN, aSearchStart, aSearchEnd );
 
     static constexpr int MAX_NETS = 10000;
-    static constexpr int MAX_REASONABLE_WIDTH = 5000000;  // 50mm in 10nm units
+    static constexpr int MAX_REASONABLE_WIDTH = 5000000; // 50mm in 10nm units
 
     size_t firstNetSentinel = 0;
 
@@ -3361,7 +3284,7 @@ void PCB_PARSER::FindAndParseNets( size_t aSearchStart, size_t aSearchEnd )
         m_reader.SetOffset( pos );
 
         DT_NET net;
-        bool acceptedNetRecord = false;
+        bool   acceptedNetRecord = false;
 
         try
         {
@@ -3376,8 +3299,7 @@ void PCB_PARSER::FindAndParseNets( size_t aSearchStart, size_t aSearchEnd )
             if( field0 < 0 || field0 > 10 || netIndex < 0 || netIndex >= MAX_NETS )
                 continue;
 
-            if( width1 < 0 || width1 > MAX_REASONABLE_WIDTH
-                || width2 < 0 || width2 > MAX_REASONABLE_WIDTH )
+            if( width1 < 0 || width1 > MAX_REASONABLE_WIDTH || width2 < 0 || width2 > MAX_REASONABLE_WIDTH )
             {
                 continue;
             }
@@ -3433,8 +3355,8 @@ void PCB_PARSER::FindAndParseNets( size_t aSearchStart, size_t aSearchEnd )
 
     if( firstNetSentinel >= 5 && !m_nets.empty() )
     {
-        netSectionFieldAnchored = ReadInt3At( m_reader.GetData(), firstNetSentinel - 5 )
-                                  == static_cast<int>( m_nets.size() );
+        netSectionFieldAnchored =
+                ReadInt3At( m_reader.GetData(), firstNetSentinel - 5 ) == static_cast<int>( m_nets.size() );
     }
 
     if( !m_nets.empty() && !netSectionFieldAnchored )
@@ -3472,21 +3394,13 @@ void PCB_PARSER::FindAndParseNets( size_t aSearchStart, size_t aSearchEnd )
 
             switch( node.routeMode )
             {
-            case 0:
-                routeMode0Nodes++;
-                break;
+            case 0: routeMode0Nodes++; break;
 
-            case 1:
-                routeMode1Nodes++;
-                break;
+            case 1: routeMode1Nodes++; break;
 
-            case 3:
-                routeMode3Nodes++;
-                break;
+            case 3: routeMode3Nodes++; break;
 
-            default:
-                routeModeOtherNodes++;
-                break;
+            default: routeModeOtherNodes++; break;
             }
         }
     }
@@ -3520,20 +3434,19 @@ void PCB_PARSER::ParseNetRouting( DT_NET& aNet )
     size_t startPos = m_reader.GetOffset();
 
     static constexpr size_t MAX_NET_BODY = 65536;
-    size_t scanEnd = std::min( startPos + MAX_NET_BODY, m_reader.GetFileSize() );
+    size_t                  scanEnd = std::min( startPos + MAX_NET_BODY, m_reader.GetFileSize() );
 
     // Cap the scan at the next net sentinel so it cannot read into the following net.
-    size_t nextSentinel = m_reader.FindPattern( NET_SENTINEL, NET_SENTINEL_LEN,
-                                                 startPos + 20, scanEnd );
+    size_t nextSentinel = m_reader.FindPattern( NET_SENTINEL, NET_SENTINEL_LEN, startPos + 20, scanEnd );
 
     if( nextSentinel != std::string::npos )
         scanEnd = nextSentinel;
 
     const uint8_t* data = m_reader.GetData();
-    size_t fileSize = m_reader.GetFileSize();
+    size_t         fileSize = m_reader.GetFileSize();
 
-    size_t chainScanStart = startPos;
-    static constexpr int MAX_REASONABLE_VIA_DIM = 5000000;   // 50mm
+    size_t               chainScanStart = startPos;
+    static constexpr int MAX_REASONABLE_VIA_DIM = 5000000; // 50mm
     static constexpr int MAX_PADREFS_PER_COMPONENT = 12;
 
     int componentCount = static_cast<int>( m_components.size() );
@@ -3543,16 +3456,18 @@ void PCB_PARSER::ParseNetRouting( DT_NET& aNet )
     // [via OD, via drill, marker, 7x0, int3(0), int3(padRefCount), pad refs...]
     if( startPos + 22 <= scanEnd )
     {
-        int viaOuterDefault = ReadInt4At( data, startPos );
-        int viaDrillDefault = ReadInt4At( data, startPos + 4 );
+        int     viaOuterDefault = ReadInt4At( data, startPos );
+        int     viaDrillDefault = ReadInt4At( data, startPos + 4 );
         uint8_t marker = data[startPos + 8];
-        bool zeroBlock = std::all_of( data + startPos + 9, data + startPos + 16,
-                                      []( uint8_t b ) { return b == 0; } );
-        int separator = ReadInt3At( data, startPos + 16 );
-        int padRefCount = ReadInt3At( data, startPos + 19 );
+        bool    zeroBlock = std::all_of( data + startPos + 9, data + startPos + 16,
+                                         []( uint8_t b )
+                                         {
+                                          return b == 0;
+                                         } );
+        int     separator = ReadInt3At( data, startPos + 16 );
+        int     padRefCount = ReadInt3At( data, startPos + 19 );
 
-        if( marker <= 1 && zeroBlock && separator == 0 && padRefCount >= 0
-            && padRefCount <= maxReasonablePadRefs )
+        if( marker <= 1 && zeroBlock && separator == 0 && padRefCount >= 0 && padRefCount <= maxReasonablePadRefs )
         {
             size_t refsStart = startPos + 22;
             size_t refsEnd = refsStart + static_cast<size_t>( padRefCount ) * 6;
@@ -3567,8 +3482,8 @@ void PCB_PARSER::ParseNetRouting( DT_NET& aNet )
                 for( int i = 0; i < padRefCount; i++ )
                 {
                     size_t refPos = refsStart + static_cast<size_t>( i ) * 6;
-                    int compIndex = ReadInt3At( data, refPos );
-                    int padIndex = ReadInt3At( data, refPos + 3 );
+                    int    compIndex = ReadInt3At( data, refPos );
+                    int    padIndex = ReadInt3At( data, refPos + 3 );
 
                     if( compIndex >= 0 && padIndex > 0 )
                     {
@@ -3582,9 +3497,9 @@ void PCB_PARSER::ParseNetRouting( DT_NET& aNet )
                     }
                 }
 
-                int requiredRangeHits = std::min( 4, static_cast<int>( parsedRefs.size() ) );
-                bool plausibleRefs = parsedRefs.empty()
-                                   || std::max( rangeHitsBase0, rangeHitsBase1 ) >= requiredRangeHits;
+                int  requiredRangeHits = std::min( 4, static_cast<int>( parsedRefs.size() ) );
+                bool plausibleRefs =
+                        parsedRefs.empty() || std::max( rangeHitsBase0, rangeHitsBase1 ) >= requiredRangeHits;
 
                 if( plausibleRefs )
                 {
@@ -3616,12 +3531,12 @@ void PCB_PARSER::ParseNetRouting( DT_NET& aNet )
             break;
 
         const uint8_t* h = data + headerStart;
-        int chainIdx = ( ( static_cast<int>( h[0] ) << 16 )
-                       | ( static_cast<int>( h[1] ) << 8 )
-                       | static_cast<int>( h[2] ) ) - INT3_BIAS;
-        int nodeCount = ( ( static_cast<int>( h[3] ) << 16 )
-                        | ( static_cast<int>( h[4] ) << 8 )
-                        | static_cast<int>( h[5] ) ) - INT3_BIAS;
+        int            chainIdx =
+                ( ( static_cast<int>( h[0] ) << 16 ) | ( static_cast<int>( h[1] ) << 8 ) | static_cast<int>( h[2] ) )
+                - INT3_BIAS;
+        int nodeCount =
+                ( ( static_cast<int>( h[3] ) << 16 ) | ( static_cast<int>( h[4] ) << 8 ) | static_cast<int>( h[5] ) )
+                - INT3_BIAS;
 
         auto firstNodeLooksPlausible = [&]() -> bool
         {
@@ -3632,43 +3547,37 @@ void PCB_PARSER::ParseNetRouting( DT_NET& aNet )
 
             const uint8_t* n = data + firstNode;
 
-            int x = static_cast<int>(
-                    ( static_cast<unsigned int>( n[0] ) << 24 )
-                  | ( static_cast<unsigned int>( n[1] ) << 16 )
-                  | ( static_cast<unsigned int>( n[2] ) << 8 )
-                  | static_cast<unsigned int>( n[3] ) ) - INT4_BIAS;
+            int x = static_cast<int>( ( static_cast<unsigned int>( n[0] ) << 24 )
+                                      | ( static_cast<unsigned int>( n[1] ) << 16 )
+                                      | ( static_cast<unsigned int>( n[2] ) << 8 ) | static_cast<unsigned int>( n[3] ) )
+                    - INT4_BIAS;
 
-            int y = static_cast<int>(
-                    ( static_cast<unsigned int>( n[4] ) << 24 )
-                  | ( static_cast<unsigned int>( n[5] ) << 16 )
-                  | ( static_cast<unsigned int>( n[6] ) << 8 )
-                  | static_cast<unsigned int>( n[7] ) ) - INT4_BIAS;
+            int y = static_cast<int>( ( static_cast<unsigned int>( n[4] ) << 24 )
+                                      | ( static_cast<unsigned int>( n[5] ) << 16 )
+                                      | ( static_cast<unsigned int>( n[6] ) << 8 ) | static_cast<unsigned int>( n[7] ) )
+                    - INT4_BIAS;
 
-            int layer = ( ( static_cast<int>( n[8] ) << 16 )
-                        | ( static_cast<int>( n[9] ) << 8 )
-                        | static_cast<int>( n[10] ) ) - INT3_BIAS;
+            int layer = ( ( static_cast<int>( n[8] ) << 16 ) | ( static_cast<int>( n[9] ) << 8 )
+                          | static_cast<int>( n[10] ) )
+                        - INT3_BIAS;
 
-            int width = static_cast<int>(
-                    ( static_cast<unsigned int>( n[14] ) << 24 )
-                  | ( static_cast<unsigned int>( n[15] ) << 16 )
-                  | ( static_cast<unsigned int>( n[16] ) << 8 )
-                  | static_cast<unsigned int>( n[17] ) ) - INT4_BIAS;
+            int width = static_cast<int>( ( static_cast<unsigned int>( n[14] ) << 24 )
+                                          | ( static_cast<unsigned int>( n[15] ) << 16 )
+                                          | ( static_cast<unsigned int>( n[16] ) << 8 )
+                                          | static_cast<unsigned int>( n[17] ) )
+                        - INT4_BIAS;
 
-            int viaStyleIdx = ( ( static_cast<int>( n[27] ) << 16 )
-                              | ( static_cast<int>( n[28] ) << 8 )
-                              | static_cast<int>( n[29] ) ) - INT3_BIAS;
+            int viaStyleIdx = ( ( static_cast<int>( n[27] ) << 16 ) | ( static_cast<int>( n[28] ) << 8 )
+                                | static_cast<int>( n[29] ) )
+                              - INT3_BIAS;
 
-            int routeMode = ( ( static_cast<int>( n[37] ) << 16 )
-                            | ( static_cast<int>( n[38] ) << 8 )
-                            | static_cast<int>( n[39] ) ) - INT3_BIAS;
+            int routeMode = ( ( static_cast<int>( n[37] ) << 16 ) | ( static_cast<int>( n[38] ) << 8 )
+                              | static_cast<int>( n[39] ) )
+                            - INT3_BIAS;
 
-            return x > -100000000 && x < 100000000
-                   && y > -100000000 && y < 100000000
-                   && layer >= 0 && layer <= 50
-                   && width > 0 && width <= 5000000
-                   && viaStyleIdx >= -1 && viaStyleIdx <= 10000
-                   && routeMode >= 0 && routeMode <= 10
-                   && n[40] <= 10;
+            return x > -100000000 && x < 100000000 && y > -100000000 && y < 100000000 && layer >= 0 && layer <= 50
+                   && width > 0 && width <= 5000000 && viaStyleIdx >= -1 && viaStyleIdx <= 10000 && routeMode >= 0
+                   && routeMode <= 10 && n[40] <= 10;
         };
 
         if( chainIdx < 0 || nodeCount < 1 || nodeCount > 10000 )
@@ -3677,9 +3586,7 @@ void PCB_PARSER::ParseNetRouting( DT_NET& aNet )
             {
                 THROW_IO_ERRORF( _( "DipTrace import: invalid route-chain node count %d for net '%s' at offset "
                                     "0x%06zX." ),
-                                 nodeCount,
-                                 aNet.name,
-                                 headerStart + 3 );
+                                 nodeCount, aNet.name, headerStart + 3 );
             }
 
             pos = chainPos + 1;
@@ -3695,9 +3602,7 @@ void PCB_PARSER::ParseNetRouting( DT_NET& aNet )
             {
                 THROW_IO_ERRORF( _( "DipTrace import: route-chain node count %d for net '%s' overruns record at "
                                     "offset 0x%06zX." ),
-                                 nodeCount,
-                                 aNet.name,
-                                 headerStart + 3 );
+                                 nodeCount, aNet.name, headerStart + 3 );
             }
 
             pos = chainPos + 1;
@@ -3718,50 +3623,48 @@ void PCB_PARSER::ParseNetRouting( DT_NET& aNet )
 
             // +0: int4 X
             node.x = static_cast<int>(
-                    ( static_cast<unsigned int>( n[0] ) << 24 )
-                  | ( static_cast<unsigned int>( n[1] ) << 16 )
-                  | ( static_cast<unsigned int>( n[2] ) << 8 )
-                  | static_cast<unsigned int>( n[3] ) ) - INT4_BIAS;
+                             ( static_cast<unsigned int>( n[0] ) << 24 ) | ( static_cast<unsigned int>( n[1] ) << 16 )
+                             | ( static_cast<unsigned int>( n[2] ) << 8 ) | static_cast<unsigned int>( n[3] ) )
+                     - INT4_BIAS;
 
             // +4: int4 Y
             node.y = static_cast<int>(
-                    ( static_cast<unsigned int>( n[4] ) << 24 )
-                  | ( static_cast<unsigned int>( n[5] ) << 16 )
-                  | ( static_cast<unsigned int>( n[6] ) << 8 )
-                  | static_cast<unsigned int>( n[7] ) ) - INT4_BIAS;
+                             ( static_cast<unsigned int>( n[4] ) << 24 ) | ( static_cast<unsigned int>( n[5] ) << 16 )
+                             | ( static_cast<unsigned int>( n[6] ) << 8 ) | static_cast<unsigned int>( n[7] ) )
+                     - INT4_BIAS;
 
             // +8: int3 layer
-            node.layer = ( ( static_cast<int>( n[8] ) << 16 )
-                         | ( static_cast<int>( n[9] ) << 8 )
-                         | static_cast<int>( n[10] ) ) - INT3_BIAS;
+            node.layer = ( ( static_cast<int>( n[8] ) << 16 ) | ( static_cast<int>( n[9] ) << 8 )
+                           | static_cast<int>( n[10] ) )
+                         - INT3_BIAS;
 
             // +14: int4 track width
-            node.width = static_cast<int>(
-                    ( static_cast<unsigned int>( n[14] ) << 24 )
-                  | ( static_cast<unsigned int>( n[15] ) << 16 )
-                  | ( static_cast<unsigned int>( n[16] ) << 8 )
-                  | static_cast<unsigned int>( n[17] ) ) - INT4_BIAS;
+            node.width = static_cast<int>( ( static_cast<unsigned int>( n[14] ) << 24 )
+                                           | ( static_cast<unsigned int>( n[15] ) << 16 )
+                                           | ( static_cast<unsigned int>( n[16] ) << 8 )
+                                           | static_cast<unsigned int>( n[17] ) )
+                         - INT4_BIAS;
 
             // +27: int3 via style index
-            node.viaStyleIdx = ( ( static_cast<int>( n[27] ) << 16 )
-                               | ( static_cast<int>( n[28] ) << 8 )
-                               | static_cast<int>( n[29] ) ) - INT3_BIAS;
-            node.viaOuterDiam = static_cast<int>(
-                    ( static_cast<unsigned int>( n[18] ) << 24 )
-                  | ( static_cast<unsigned int>( n[19] ) << 16 )
-                  | ( static_cast<unsigned int>( n[20] ) << 8 )
-                  | static_cast<unsigned int>( n[21] ) ) - INT4_BIAS;
+            node.viaStyleIdx = ( ( static_cast<int>( n[27] ) << 16 ) | ( static_cast<int>( n[28] ) << 8 )
+                                 | static_cast<int>( n[29] ) )
+                               - INT3_BIAS;
+            node.viaOuterDiam = static_cast<int>( ( static_cast<unsigned int>( n[18] ) << 24 )
+                                                  | ( static_cast<unsigned int>( n[19] ) << 16 )
+                                                  | ( static_cast<unsigned int>( n[20] ) << 8 )
+                                                  | static_cast<unsigned int>( n[21] ) )
+                                - INT4_BIAS;
             node.routeFlag = n[22];
-            node.viaDrillDiam = static_cast<int>(
-                    ( static_cast<unsigned int>( n[30] ) << 24 )
-                  | ( static_cast<unsigned int>( n[31] ) << 16 )
-                  | ( static_cast<unsigned int>( n[32] ) << 8 )
-                  | static_cast<unsigned int>( n[33] ) ) - INT4_BIAS;
+            node.viaDrillDiam = static_cast<int>( ( static_cast<unsigned int>( n[30] ) << 24 )
+                                                  | ( static_cast<unsigned int>( n[31] ) << 16 )
+                                                  | ( static_cast<unsigned int>( n[32] ) << 8 )
+                                                  | static_cast<unsigned int>( n[33] ) )
+                                - INT4_BIAS;
             // +37: int3 route mode/class. Observed values in sample corpus are 0, 1, and 3.
             // +40 is a trailing byte (0 in sampled files).
-            node.routeMode = ( ( static_cast<int>( n[37] ) << 16 )
-                             | ( static_cast<int>( n[38] ) << 8 )
-                             | static_cast<int>( n[39] ) ) - INT3_BIAS;
+            node.routeMode = ( ( static_cast<int>( n[37] ) << 16 ) | ( static_cast<int>( n[38] ) << 8 )
+                               | static_cast<int>( n[39] ) )
+                             - INT3_BIAS;
             // DipTrace route points use ViaStyle as the explicit via indicator:
             // ViaStyle = -1 means no via at this point.
             // byte(+22) is not reliable for via placement (set on many non-via nodes).
@@ -3787,7 +3690,6 @@ void PCB_PARSER::ParseNetRouting( DT_NET& aNet )
 
         pos = nodesEnd;
     }
-
 }
 
 
@@ -3818,7 +3720,7 @@ void PCB_PARSER::InferPadNetsFromRoutingRefs()
     for( size_t c = 0; c < m_components.size(); c++ )
     {
         const std::vector<DT_PAD>& pads = m_components[c].pads;
-        auto& padMap = padPosByIndex[c];
+        auto&                      padMap = padPosByIndex[c];
 
         padMap.reserve( pads.size() );
 
@@ -3851,7 +3753,7 @@ void PCB_PARSER::InferPadNetsFromRoutingRefs()
                     continue;
 
                 const auto& padMap = padPosByIndex[compPos];
-                auto it = padMap.find( ref.padIndex );
+                auto        it = padMap.find( ref.padIndex );
 
                 if( it == padMap.end() )
                     continue;
@@ -3900,7 +3802,7 @@ void PCB_PARSER::InferPadNetsFromRoutingRefs()
                 continue;
 
             auto& padMap = padPosByIndex[compPos];
-            auto it = padMap.find( ref.padIndex );
+            auto  it = padMap.find( ref.padIndex );
 
             if( it == padMap.end() )
                 continue;
@@ -3978,16 +3880,16 @@ void PCB_PARSER::FindAndParseZones( size_t aSearchStart, size_t aSearchEnd )
         if( aPos + 30 > aSearchEnd )
             return false;
 
-        int fieldA    = ReadInt3At( data, aPos );
-        int flags1    = data[aPos + 3];
-        int flags3    = data[aPos + 5];
-        int minWidth  = ReadInt4At( data, aPos + 6 );
+        int fieldA = ReadInt3At( data, aPos );
+        int flags1 = data[aPos + 3];
+        int flags3 = data[aPos + 5];
+        int minWidth = ReadInt4At( data, aPos + 6 );
         int clearance = ReadInt4At( data, aPos + 10 );
         int minimumArea = ReadInt4At( data, aPos + 14 );
         int separator = ReadInt3At( data, aPos + 18 );
-        int layer     = ReadInt3At( data, aPos + 21 );
-        int fieldB    = ReadInt3At( data, aPos + 24 );
-        int vtxCount  = ReadInt3At( data, aPos + 27 );
+        int layer = ReadInt3At( data, aPos + 21 );
+        int fieldB = ReadInt3At( data, aPos + 24 );
+        int vtxCount = ReadInt3At( data, aPos + 27 );
 
         if( fieldA < 0 || fieldA > 10000 )
             return false;
@@ -4052,25 +3954,20 @@ void PCB_PARSER::FindAndParseZones( size_t aSearchStart, size_t aSearchEnd )
         if( aPos + 30 > aSearchEnd )
             return false;
 
-        int fieldA    = ReadInt3At( data, aPos );
-        int flags1    = data[aPos + 3];
-        int flags3    = data[aPos + 5];
+        int fieldA = ReadInt3At( data, aPos );
+        int flags1 = data[aPos + 3];
+        int flags3 = data[aPos + 5];
         int separator = ReadInt3At( data, aPos + 18 );
-        int layer     = ReadInt3At( data, aPos + 21 );
-        int fieldB    = ReadInt3At( data, aPos + 24 );
-        int vtxCount  = ReadInt3At( data, aPos + 27 );
+        int layer = ReadInt3At( data, aPos + 21 );
+        int fieldB = ReadInt3At( data, aPos + 24 );
+        int vtxCount = ReadInt3At( data, aPos + 27 );
 
-        return fieldA >= 0 && fieldA <= 10000
-               && fieldB >= -1 && fieldB <= 10000
-               && flags1 <= 2 && flags3 <= 2
-               && separator <= 0
-               && layer >= -10 && layer <= 100
-               && vtxCount >= 3 && vtxCount <= MAX_VERTICES
+        return fieldA >= 0 && fieldA <= 10000 && fieldB >= -1 && fieldB <= 10000 && flags1 <= 2 && flags3 <= 2
+               && separator <= 0 && layer >= -10 && layer <= 100 && vtxCount >= 3 && vtxCount <= MAX_VERTICES
                && aPos + 30 + static_cast<size_t>( vtxCount ) * 8 <= aSearchEnd;
     };
 
-    auto parseZoneTrailer = [&]( DT_ZONE& aZone, size_t aSearchStartPos, size_t aSearchEndPos,
-                                 int aZoneIndex ) -> void
+    auto parseZoneTrailer = [&]( DT_ZONE& aZone, size_t aSearchStartPos, size_t aSearchEndPos, int aZoneIndex ) -> void
     {
         // Trailer block observed near the end of each inter-zone gap:
         //   int3(regions_counted), int4(0), int4(board_clearance),
@@ -4089,18 +3986,18 @@ void PCB_PARSER::FindAndParseZones( size_t aSearchStart, size_t aSearchEnd )
 
         for( size_t trailerPos = lastStart + 1; trailerPos-- > aSearchStartPos; )
         {
-            int lead         = ReadInt3At( data, trailerPos );
-            int zeroInt4     = ReadInt4At( data, trailerPos + 3 );
-            int boardClr     = ReadInt4At( data, trailerPos + 7 );
-            uint8_t islandR  = data[trailerPos + 11];
-            uint8_t islandI  = data[trailerPos + 12];
-            uint8_t islandC  = data[trailerPos + 13];
-            int zoneId       = ReadInt3At( data, trailerPos + 14 );
-            uint8_t viaDir   = data[trailerPos + 17];
-            uint8_t smdSep   = data[trailerPos + 18];
-            int smdSpokeMode = ReadInt3At( data, trailerPos + 19 );
-            int smdSpokeW    = ReadInt4At( data, trailerPos + 22 );
-            uint8_t ratMode  = data[trailerPos + 26];
+            int     lead = ReadInt3At( data, trailerPos );
+            int     zeroInt4 = ReadInt4At( data, trailerPos + 3 );
+            int     boardClr = ReadInt4At( data, trailerPos + 7 );
+            uint8_t islandR = data[trailerPos + 11];
+            uint8_t islandI = data[trailerPos + 12];
+            uint8_t islandC = data[trailerPos + 13];
+            int     zoneId = ReadInt3At( data, trailerPos + 14 );
+            uint8_t viaDir = data[trailerPos + 17];
+            uint8_t smdSep = data[trailerPos + 18];
+            int     smdSpokeMode = ReadInt3At( data, trailerPos + 19 );
+            int     smdSpokeW = ReadInt4At( data, trailerPos + 22 );
+            uint8_t ratMode = data[trailerPos + 26];
             uint8_t doneFlag = data[trailerPos + 27];
 
             if( lead < 0 || lead > 100000 || zeroInt4 != -INT4_BIAS )
@@ -4139,10 +4036,9 @@ void PCB_PARSER::FindAndParseZones( size_t aSearchStart, size_t aSearchEnd )
                 int styleLineSpacing = ReadInt4At( data, aSearchStartPos + 6 );
                 int styleSpokeWidth = ReadInt4At( data, aSearchStartPos + 10 );
 
-                if( styleLead == 0
-                    && styleSpokeMode >= 0 && styleSpokeMode <= 4
-                    && styleLineSpacing > 0 && styleLineSpacing <= MAX_REASONABLE_DIM
-                    && styleSpokeWidth > 0 && styleSpokeWidth <= MAX_REASONABLE_DIM )
+                if( styleLead == 0 && styleSpokeMode >= 0 && styleSpokeMode <= 4 && styleLineSpacing > 0
+                    && styleLineSpacing <= MAX_REASONABLE_DIM && styleSpokeWidth > 0
+                    && styleSpokeWidth <= MAX_REASONABLE_DIM )
                 {
                     payloadStart += STYLE_BLOCK_LEN;
                 }
@@ -4226,27 +4122,23 @@ void PCB_PARSER::FindAndParseZones( size_t aSearchStart, size_t aSearchEnd )
                     }
 
                     const DT_ZONE_CACHED_FILL_RECORD& firstRec = aZone.cachedFillRecords.front();
-                    std::array<int, 6> minVals = {
-                        firstRec.field0, firstRec.field1, firstRec.field2,
-                        firstRec.field3, firstRec.field4, firstRec.field5
-                    };
-                    std::array<int, 6> maxVals = minVals;
-                    std::array<int, 6> inXHits = { 0, 0, 0, 0, 0, 0 };
-                    std::array<int, 6> inYHits = { 0, 0, 0, 0, 0, 0 };
-                    std::array<int, 6> nonNegHits = { 0, 0, 0, 0, 0, 0 };
-                    std::map<int, int> field0Hist;
-                    std::map<int, int> field5Hist;
-                    int f0EqRegions = 0;
-                    int xEqualCount = 0;
-                    int yEqualCount = 0;
-                    int bothEqualCount = 0;
+                    std::array<int, 6>                minVals = { firstRec.field0, firstRec.field1, firstRec.field2,
+                                                                  firstRec.field3, firstRec.field4, firstRec.field5 };
+                    std::array<int, 6>                maxVals = minVals;
+                    std::array<int, 6>                inXHits = { 0, 0, 0, 0, 0, 0 };
+                    std::array<int, 6>                inYHits = { 0, 0, 0, 0, 0, 0 };
+                    std::array<int, 6>                nonNegHits = { 0, 0, 0, 0, 0, 0 };
+                    std::map<int, int>                field0Hist;
+                    std::map<int, int>                field5Hist;
+                    int                               f0EqRegions = 0;
+                    int                               xEqualCount = 0;
+                    int                               yEqualCount = 0;
+                    int                               bothEqualCount = 0;
 
                     for( const DT_ZONE_CACHED_FILL_RECORD& rec : aZone.cachedFillRecords )
                     {
-                        std::array<int, 6> vals = {
-                            rec.field0, rec.field1, rec.field2,
-                            rec.field3, rec.field4, rec.field5
-                        };
+                        std::array<int, 6> vals = { rec.field0, rec.field1, rec.field2,
+                                                    rec.field3, rec.field4, rec.field5 };
 
                         field0Hist[rec.field0]++;
                         field5Hist[rec.field5]++;
@@ -4302,7 +4194,7 @@ void PCB_PARSER::FindAndParseZones( size_t aSearchStart, size_t aSearchEnd )
                     auto histToString = []( const std::map<int, int>& aHist ) -> wxString
                     {
                         wxString out;
-                        bool first = true;
+                        bool     first = true;
 
                         for( const auto& kv : aHist )
                         {
@@ -4343,10 +4235,8 @@ void PCB_PARSER::FindAndParseZones( size_t aSearchStart, size_t aSearchEnd )
 
     auto findZoneFontPreambleDataStart = [&]( size_t aStart ) -> size_t
     {
-        static const wxString fontNames[] = {
-            wxT( "Arial" ), wxT( "Tahoma" ), wxT( "Times New Roman" ),
-            wxT( "Courier New" ), wxT( "Verdana" ), wxT( "Calibri" )
-        };
+        static const wxString fontNames[] = { wxT( "Arial" ),       wxT( "Tahoma" ),  wxT( "Times New Roman" ),
+                                              wxT( "Courier New" ), wxT( "Verdana" ), wxT( "Calibri" ) };
 
         size_t bestDataStart = NOT_FOUND;
 
@@ -4372,8 +4262,7 @@ void PCB_PARSER::FindAndParseZones( size_t aSearchStart, size_t aSearchEnd )
                 }
                 else
                 {
-                    uint16_t cc = ( static_cast<uint16_t>( data[fontPos] ) << 8 )
-                                | data[fontPos + 1];
+                    uint16_t cc = ( static_cast<uint16_t>( data[fontPos] ) << 8 ) | data[fontPos + 1];
                     strEnd = fontPos + 2 + static_cast<size_t>( cc ) * 2;
                 }
 
@@ -4386,10 +4275,8 @@ void PCB_PARSER::FindAndParseZones( size_t aSearchStart, size_t aSearchEnd )
                 int fontW = ReadInt4At( data, strEnd + 8 );
                 int tail = ReadInt4At( data, strEnd + 12 );
 
-                if( fontSize >= 5 && fontSize <= 30 && bold <= 1
-                    && fontH > 0 && fontH < 10000000
-                    && fontW > 0 && fontW < 10000000
-                    && tail == ZONE_FONT_PREAMBLE_TAIL )
+                if( fontSize >= 5 && fontSize <= 30 && bold <= 1 && fontH > 0 && fontH < 10000000 && fontW > 0
+                    && fontW < 10000000 && tail == ZONE_FONT_PREAMBLE_TAIL )
                 {
                     bestDataStart = std::min( bestDataStart, strEnd + 16 );
                     break;
@@ -4408,27 +4295,25 @@ void PCB_PARSER::FindAndParseZones( size_t aSearchStart, size_t aSearchEnd )
     {
         size_t preambleHeaderStart = zoneDataStart + 3;
 
-        if( preambleHeaderStart + 30 <= aSearchEnd
-            && headerLooksPlausible( preambleHeaderStart, true ) )
+        if( preambleHeaderStart + 30 <= aSearchEnd && headerLooksPlausible( preambleHeaderStart, true ) )
         {
             zoneHeaderStart = preambleHeaderStart;
             zoneViaPreamble = true;
             break;
         }
 
-        if( preambleHeaderStart + 30 <= aSearchEnd
-            && headerHasZoneSectionShape( preambleHeaderStart ) )
+        if( preambleHeaderStart + 30 <= aSearchEnd && headerHasZoneSectionShape( preambleHeaderStart ) )
         {
             THROW_IO_ERRORF( _( "DipTrace import: invalid copper-pour zone header after font preamble "
-                                "at offset 0x%06zX." ), preambleHeaderStart );
+                                "at offset 0x%06zX." ),
+                             preambleHeaderStart );
         }
 
         zoneDataStart = findZoneFontPreambleDataStart( zoneDataStart + 1 );
     }
 
     // Primary locator: scan structurally for plausible zone headers.
-    for( size_t scanPos = aSearchStart; zoneHeaderStart == NOT_FOUND
-                                      && scanPos + 30 <= aSearchEnd; scanPos++ )
+    for( size_t scanPos = aSearchStart; zoneHeaderStart == NOT_FOUND && scanPos + 30 <= aSearchEnd; scanPos++ )
     {
         if( headerLooksPlausible( scanPos, true ) )
         {
@@ -4452,8 +4337,7 @@ void PCB_PARSER::FindAndParseZones( size_t aSearchStart, size_t aSearchEnd )
         {
             size_t fallbackStart = zoneDataStart + 3;
 
-            if( fallbackStart + 30 <= aSearchEnd
-                && headerLooksPlausible( fallbackStart, true ) )
+            if( fallbackStart + 30 <= aSearchEnd && headerLooksPlausible( fallbackStart, true ) )
             {
                 zoneHeaderStart = fallbackStart;
                 zoneViaPreamble = true;
@@ -4499,17 +4383,17 @@ void PCB_PARSER::FindAndParseZones( size_t aSearchStart, size_t aSearchEnd )
         //                  True priority storage is not yet located; the only
         //                  non-zero-priority samples are multi-region planes,
         //                  which confounds priority with the region count.
-        int fieldA    = ReadInt3At( data, pos );
-        int flags1    = data[pos + 3];
-        int flags2    = data[pos + 4];
-        int flags3    = data[pos + 5];
-        int minWidth  = ReadInt4At( data, pos + 6 );
+        int fieldA = ReadInt3At( data, pos );
+        int flags1 = data[pos + 3];
+        int flags2 = data[pos + 4];
+        int flags3 = data[pos + 5];
+        int minWidth = ReadInt4At( data, pos + 6 );
         int clearance = ReadInt4At( data, pos + 10 );
         int minimumArea = ReadInt4At( data, pos + 14 );
         int separator = ReadInt3At( data, pos + 18 );
-        int layer     = ReadInt3At( data, pos + 21 );
-        int fieldB    = ReadInt3At( data, pos + 24 );
-        int vtxCount  = ReadInt3At( data, pos + 27 );
+        int layer = ReadInt3At( data, pos + 21 );
+        int fieldB = ReadInt3At( data, pos + 24 );
+        int vtxCount = ReadInt3At( data, pos + 27 );
 
         if( fieldA < 0 || fieldA > 10000 )
             break;
@@ -4545,14 +4429,14 @@ void PCB_PARSER::FindAndParseZones( size_t aSearchStart, size_t aSearchEnd )
             break;
 
         DT_ZONE zone;
-        zone.netIndex  = fieldB;
-        zone.layer     = layer;
-        zone.fillMode  = static_cast<uint8_t>( flags1 );
-        zone.rawFlag2  = static_cast<uint8_t>( flags2 );
+        zone.netIndex = fieldB;
+        zone.layer = layer;
+        zone.fillMode = static_cast<uint8_t>( flags1 );
+        zone.rawFlag2 = static_cast<uint8_t>( flags2 );
         zone.connectionMode = static_cast<uint8_t>( flags3 );
         zone.separator = separator;
         zone.clearance = clearance;
-        zone.minWidth  = minWidth;
+        zone.minWidth = minWidth;
         zone.minimumArea = minimumArea;
         zone.outline.reserve( vtxCount );
 
@@ -4587,8 +4471,8 @@ void PCB_PARSER::FindAndParseZones( size_t aSearchStart, size_t aSearchEnd )
             }
         }
 
-        DumpZoneHeader( zi, pos, data, fieldA, flags1, flags2, flags3, minWidth, clearance,
-                        minimumArea, separator, layer, fieldB, vtxCount, zoneNetName );
+        DumpZoneHeader( zi, pos, data, fieldA, flags1, flags2, flags3, minWidth, clearance, minimumArea, separator,
+                        layer, fieldB, vtxCount, zoneNetName );
 
         m_zones.push_back( std::move( zone ) );
         DT_ZONE& parsedZone = m_zones.back();
@@ -4666,10 +4550,8 @@ void PCB_PARSER::FindAndParseZones( size_t aSearchStart, size_t aSearchEnd )
             int lineSpacing = ReadInt4At( data, pos + 6 );
             int spokeWidth = ReadInt4At( data, pos + 10 );
 
-            if( styleLead == 0
-                && spokeMode >= 0 && spokeMode <= 4
-                && lineSpacing > 0 && lineSpacing <= MAX_REASONABLE_DIM
-                && spokeWidth > 0 && spokeWidth <= MAX_REASONABLE_DIM )
+            if( styleLead == 0 && spokeMode >= 0 && spokeMode <= 4 && lineSpacing > 0
+                && lineSpacing <= MAX_REASONABLE_DIM && spokeWidth > 0 && spokeWidth <= MAX_REASONABLE_DIM )
             {
                 parsedZone.spokeMode = spokeMode;
                 parsedZone.lineSpacing = lineSpacing;
@@ -4687,7 +4569,7 @@ void PCB_PARSER::FindAndParseZones( size_t aSearchStart, size_t aSearchEnd )
         // Scan for the next zone header. Some boards (e.g. PCB_6) have large
         // filled-data blocks between zone records; a short scan window misses
         // later valid headers.
-        bool foundNext = false;
+        bool   foundNext = false;
         size_t scanStart = pos;
 
         for( size_t testPos = pos; testPos + 30 <= aSearchEnd; testPos++ )
@@ -4880,12 +4762,12 @@ void PCB_PARSER::CreateBoardOutline()
                 const VECTOR2I& start = pts[i];
                 const VECTOR2I& mid = pts[next];
                 const VECTOR2I& end = pts[afterArc];
-                VECTOR2I v1 = mid - start;
-                VECTOR2I v2 = end - mid;
-                long long cross = static_cast<long long>( v1.x ) * static_cast<long long>( v2.y )
-                                - static_cast<long long>( v1.y ) * static_cast<long long>( v2.x );
-                bool degenerateArc = ( start == mid ) || ( mid == end ) || ( start == end )
-                                   || ( std::llabs( cross ) < 100 );
+                VECTOR2I        v1 = mid - start;
+                VECTOR2I        v2 = end - mid;
+                long long       cross = static_cast<long long>( v1.x ) * static_cast<long long>( v2.y )
+                                        - static_cast<long long>( v1.y ) * static_cast<long long>( v2.x );
+                bool            degenerateArc =
+                        ( start == mid ) || ( mid == end ) || ( start == end ) || ( std::llabs( cross ) < 100 );
 
                 if( degenerateArc )
                 {
@@ -4913,7 +4795,7 @@ void PCB_PARSER::CreateBoardOutline()
         if( steps >= maxSteps )
         {
             wxLogTrace( traceDiptraceIo, wxT( "DipTrace: outline traversal aborted after %zu steps (%zu vertices)" ),
-                          steps, n );
+                        steps, n );
 
             // Fallback: emit a closed polyline through all outline vertices.
             outlinePrims.clear();
@@ -4951,10 +4833,7 @@ void PCB_PARSER::CreateBoardOutline()
         int x2 = ToKiCadCoord( m_bboxXMax );
         int y2 = ToKiCadCoord( m_bboxYMax );
 
-        VECTOR2I corners[4] = {
-            VECTOR2I( x1, y1 ), VECTOR2I( x2, y1 ),
-            VECTOR2I( x2, y2 ), VECTOR2I( x1, y2 )
-        };
+        VECTOR2I corners[4] = { VECTOR2I( x1, y1 ), VECTOR2I( x2, y1 ), VECTOR2I( x2, y2 ), VECTOR2I( x1, y2 ) };
 
         for( int i = 0; i < 4; i++ )
         {
@@ -5008,12 +4887,12 @@ void PCB_PARSER::CreateFootprint( const DT_COMPONENT& aComp )
     for( size_t padIdx = 0; padIdx < aComp.pads.size(); padIdx++ )
     {
         const DT_PAD& dtPad = aComp.pads[padIdx];
-        PAD* pad = new PAD( footprint );
+        PAD*          pad = new PAD( footprint );
 
         VECTOR2I padLocal( ToKiCadCoord( dtPad.x ), ToKiCadCoord( dtPad.y ) );
         pad->SetPosition( padLocal );
         pad->SetNumber( dtPad.number );
-        pad->SetPadstackMode( PADSTACK::MODE::NORMAL );    // diptrace doesn't have complex padstacks
+        pad->SetPadstackMode( PADSTACK::MODE::NORMAL ); // diptrace doesn't have complex padstacks
 
         VECTOR2I padSize( ToKiCadCoord( dtPad.width ), ToKiCadCoord( dtPad.height ) );
         pad->SetSize( PADSTACK::ALL_LAYERS, padSize );
@@ -5023,8 +4902,7 @@ void PCB_PARSER::CreateFootprint( const DT_COMPONENT& aComp )
             pad->SetShape( PADSTACK::ALL_LAYERS, PAD_SHAPE::CUSTOM );
             pad->SetAnchorPadShape( PADSTACK::ALL_LAYERS, PAD_SHAPE::CIRCLE );
 
-            int anchorDim = std::min( ToKiCadCoord( dtPad.width ),
-                                      ToKiCadCoord( dtPad.height ) );
+            int anchorDim = std::min( ToKiCadCoord( dtPad.width ), ToKiCadCoord( dtPad.height ) );
             pad->SetSize( PADSTACK::ALL_LAYERS, { anchorDim, anchorDim } );
 
             std::vector<VECTOR2I> polyPts;
@@ -5051,8 +4929,8 @@ void PCB_PARSER::CreateFootprint( const DT_COMPONENT& aComp )
             pad->SetShape( PADSTACK::ALL_LAYERS, PAD_SHAPE::OVAL );
         }
 
-        int drillW = dtPad.drillWidth;
-        int drillH = dtPad.drillHeight;
+        int  drillW = dtPad.drillWidth;
+        int  drillH = dtPad.drillHeight;
         bool isSmd = ( dtPad.mountType == 1 );
 
         if( drillW > 0 && drillH <= 0 )
@@ -5073,8 +4951,7 @@ void PCB_PARSER::CreateFootprint( const DT_COMPONENT& aComp )
 
             if( drillW > 0 && drillH > 0 )
             {
-                VECTOR2I drill( ToKiCadCoord( drillW ),
-                                ToKiCadCoord( drillH ) );
+                VECTOR2I drill( ToKiCadCoord( drillW ), ToKiCadCoord( drillH ) );
                 pad->SetDrillSize( drill );
 
                 if( drillW == drillH )
@@ -5109,12 +4986,12 @@ void PCB_PARSER::CreateFootprint( const DT_COMPONENT& aComp )
     for( const DT_MOUNT_HOLE& dtHole : aComp.holes )
     {
         PAD* holePad = new PAD( footprint );
-        int holeOuter = std::max( dtHole.outerDiameter, dtHole.drillDiameter );
-        int holeDrill = dtHole.drillDiameter;
+        int  holeOuter = std::max( dtHole.outerDiameter, dtHole.drillDiameter );
+        int  holeDrill = dtHole.drillDiameter;
 
         holePad->SetPosition( VECTOR2I( ToKiCadCoord( dtHole.x ), ToKiCadCoord( dtHole.y ) ) );
         holePad->SetNumber( wxString() );
-        holePad->SetPadstackMode( PADSTACK::MODE::NORMAL );     // diptrace doesn't have complex padstacks
+        holePad->SetPadstackMode( PADSTACK::MODE::NORMAL ); // diptrace doesn't have complex padstacks
         holePad->SetShape( PADSTACK::ALL_LAYERS, PAD_SHAPE::CIRCLE );
         holePad->SetSize( PADSTACK::ALL_LAYERS, VECTOR2I( ToKiCadCoord( holeOuter ), ToKiCadCoord( holeOuter ) ) );
         holePad->SetAttribute( PAD_ATTRIB::NPTH );
@@ -5175,10 +5052,8 @@ void PCB_PARSER::CreateFootprint( const DT_COMPONENT& aComp )
 
             if( shapeXRange > 0 && shapeYRange > 0 )
             {
-                double physX = static_cast<double>( shapeXRange ) * std::abs( scaleX )
-                               / FP_SHAPE_NORM_RANGE;
-                double physY = static_cast<double>( shapeYRange ) * std::abs( scaleY )
-                               / FP_SHAPE_NORM_RANGE;
+                double physX = static_cast<double>( shapeXRange ) * std::abs( scaleX ) / FP_SHAPE_NORM_RANGE;
+                double physY = static_cast<double>( shapeYRange ) * std::abs( scaleY ) / FP_SHAPE_NORM_RANGE;
                 double aspect = physX / physY;
 
                 if( aspect < 0.2 || aspect > 5.0 )
@@ -5187,13 +5062,12 @@ void PCB_PARSER::CreateFootprint( const DT_COMPONENT& aComp )
         }
 
         // Default line width when shape record uses the sentinel value
-        static constexpr int DEFAULT_LINE_WIDTH_DT = 3000;  // ~0.1mm
+        static constexpr int DEFAULT_LINE_WIDTH_DT = 3000; // ~0.1mm
 
         auto scaleShapeCoord = [&]( int aShapeVal, int aBboxDim ) -> int
         {
             return ToKiCadCoord(
-                    static_cast<int>( static_cast<int64_t>( aShapeVal ) * aBboxDim
-                                      / FP_SHAPE_NORM_RANGE ) );
+                    static_cast<int>( static_cast<int64_t>( aShapeVal ) * aBboxDim / FP_SHAPE_NORM_RANGE ) );
         };
 
         for( const DT_FP_SHAPE& dtShape : aComp.shapes )
@@ -5209,8 +5083,7 @@ void PCB_PARSER::CreateFootprint( const DT_COMPONENT& aComp )
             // Drop the redundant Top Silk OUTLINE when the assembly outline already describes the
             // body, but keep silk fill markers such as the polarity dot. Footprints without an
             // assembly outline (e.g. two-terminal caps) keep their silk outline.
-            if( hasAssemblyOutline && dtShape.layer == DT_FP_LAYER_TOP_SILK
-                && dtShape.type != DT_SHAPE_FILLOBROUND )
+            if( hasAssemblyOutline && dtShape.layer == DT_FP_LAYER_TOP_SILK && dtShape.type != DT_SHAPE_FILLOBROUND )
             {
                 delete shape;
                 continue;
@@ -5223,33 +5096,27 @@ void PCB_PARSER::CreateFootprint( const DT_COMPONENT& aComp )
 
             switch( dtShape.layer )
             {
-            case DT_FP_LAYER_TOP_ASSY:      shapeLayer = F_Fab;   break;
-            case DT_FP_LAYER_TOP_MASK:      shapeLayer = F_Mask;  break;
-            case DT_FP_LAYER_TOP_PASTE:     shapeLayer = F_Paste; break;
-            case DT_FP_LAYER_TOP_KEEPOUT:   shapeLayer = F_CrtYd; break;
+            case DT_FP_LAYER_TOP_ASSY: shapeLayer = F_Fab; break;
+            case DT_FP_LAYER_TOP_MASK: shapeLayer = F_Mask; break;
+            case DT_FP_LAYER_TOP_PASTE: shapeLayer = F_Paste; break;
+            case DT_FP_LAYER_TOP_KEEPOUT: shapeLayer = F_CrtYd; break;
             case DT_FP_LAYER_TOP_COURTYARD: shapeLayer = F_CrtYd; break;
-            case DT_FP_LAYER_TOP_OUTLINE:   shapeLayer = F_Fab;   break;
+            case DT_FP_LAYER_TOP_OUTLINE: shapeLayer = F_Fab; break;
             case DT_FP_LAYER_TOP_SILK:
-            default:                        shapeLayer = F_SilkS; break;
+            default: shapeLayer = F_SilkS; break;
             }
 
             shape->SetLayer( shapeLayer );
 
-            VECTOR2I p1( scaleShapeCoord( dtShape.x1, scaleX ),
-                         scaleShapeCoord( dtShape.y1, scaleY ) );
-            VECTOR2I p2( scaleShapeCoord( dtShape.x2, scaleX ),
-                         scaleShapeCoord( dtShape.y2, scaleY ) );
+            VECTOR2I p1( scaleShapeCoord( dtShape.x1, scaleX ), scaleShapeCoord( dtShape.y1, scaleY ) );
+            VECTOR2I p2( scaleShapeCoord( dtShape.x2, scaleX ), scaleShapeCoord( dtShape.y2, scaleY ) );
 
             if( dtShape.type == DT_SHAPE_RECT )
             {
                 delete shape;
 
-                const VECTOR2I corners[4] = {
-                    VECTOR2I( p1.x, p1.y ),
-                    VECTOR2I( p2.x, p1.y ),
-                    VECTOR2I( p2.x, p2.y ),
-                    VECTOR2I( p1.x, p2.y )
-                };
+                const VECTOR2I corners[4] = { VECTOR2I( p1.x, p1.y ), VECTOR2I( p2.x, p1.y ), VECTOR2I( p2.x, p2.y ),
+                                              VECTOR2I( p1.x, p2.y ) };
 
                 for( int i = 0; i < 4; i++ )
                 {
@@ -5274,14 +5141,13 @@ void PCB_PARSER::CreateFootprint( const DT_COMPONENT& aComp )
             {
                 shape->SetShape( SHAPE_T::CIRCLE );
                 VECTOR2I center( ( p1.x + p2.x ) / 2, ( p1.y + p2.y ) / 2 );
-                int radius = ( p2 - p1 ).EuclideanNorm() / 2;
+                int      radius = ( p2 - p1 ).EuclideanNorm() / 2;
                 shape->SetCenter( center );
                 shape->SetEnd( VECTOR2I( center.x + radius, center.y ) );
             }
             else if( dtShape.type == DT_SHAPE_ARC )
             {
-                VECTOR2I mid( scaleShapeCoord( dtShape.midX, scaleX ),
-                              scaleShapeCoord( dtShape.midY, scaleY ) );
+                VECTOR2I mid( scaleShapeCoord( dtShape.midX, scaleX ), scaleShapeCoord( dtShape.midY, scaleY ) );
 
                 // A collinear midpoint yields a degenerate arc whose centre runs off to infinity
                 // (DipTrace stores some straight edges as a zero-bulge arc). Such a centre overflows
@@ -5308,7 +5174,7 @@ void PCB_PARSER::CreateFootprint( const DT_COMPONENT& aComp )
                 // A small filled obround marker (the diode cathode / pin-1 dot). The two points
                 // are the bounding box corners; render it as a filled circle of that diameter.
                 VECTOR2I center( ( p1.x + p2.x ) / 2, ( p1.y + p2.y ) / 2 );
-                int radius = std::min( std::abs( p2.x - p1.x ), std::abs( p2.y - p1.y ) ) / 2;
+                int      radius = std::min( std::abs( p2.x - p1.x ), std::abs( p2.y - p1.y ) ) / 2;
 
                 shape->SetShape( SHAPE_T::CIRCLE );
                 shape->SetCenter( center );
@@ -5350,16 +5216,17 @@ void PCB_PARSER::CreateFootprint( const DT_COMPONENT& aComp )
     }
     else
     {
-        int orientationQuarterTurns = aComp.hasPlacementQuarterTurns
-                                              ? aComp.placementQuarterTurns
-                                              : static_cast<int>( std::lround(
-                                                      ToKiCadAngleDeg( aComp.rotation ) / 90.0 ) );
+        int orientationQuarterTurns =
+                aComp.hasPlacementQuarterTurns
+                        ? aComp.placementQuarterTurns
+                        : static_cast<int>( std::lround( ToKiCadAngleDeg( aComp.rotation ) / 90.0 ) );
         orientationDeg = ( ( orientationQuarterTurns % 4 ) + 4 ) % 4 * 90.0;
     }
 
     if( ShouldDumpFootprintOrientation( aComp.refdes ) )
     {
-        wxLogTrace( traceDiptraceIo, wxT( "DipTrace: fp-orient ref=%s pat=%s qturn=%d hasQ=%d exact=%d chosen=%.2f" ), // format:allow
+        wxLogTrace( traceDiptraceIo,
+                    wxT( "DipTrace: fp-orient ref=%s pat=%s qturn=%d hasQ=%d exact=%d chosen=%.2f" ), // format:allow
                     aComp.refdes, aComp.patternName, aComp.placementQuarterTurns,
                     aComp.hasPlacementQuarterTurns ? 1 : 0, aComp.hasPlacementAngle ? 1 : 0, orientationDeg );
     }
@@ -5377,12 +5244,10 @@ void PCB_PARSER::CreateFootprint( const DT_COMPONENT& aComp )
     {
         VECTOR2I fpPos = footprint->GetPosition();
 
-        footprint->Reference().SetPosition(
-                fpPos + VECTOR2I( 0, ToKiCadCoord( aComp.refdesYOffset ) ) );
+        footprint->Reference().SetPosition( fpPos + VECTOR2I( 0, ToKiCadCoord( aComp.refdesYOffset ) ) );
         footprint->Reference().SetVisible( aComp.refdesVisible );
 
-        footprint->Value().SetPosition(
-                fpPos + VECTOR2I( 0, ToKiCadCoord( aComp.valueYOffset ) ) );
+        footprint->Value().SetPosition( fpPos + VECTOR2I( 0, ToKiCadCoord( aComp.valueYOffset ) ) );
         footprint->Value().SetVisible( aComp.valueVisible );
     }
 
@@ -5410,8 +5275,7 @@ void PCB_PARSER::CreateTextObject( const DT_TEXT_OBJECT& aText )
     int cy = ToKiCadCoord( static_cast<int>( ( static_cast<int64_t>( aText.y1 ) + aText.y2 ) / 2 ) );
     text->SetPosition( VECTOR2I( cx, cy ) );
 
-    int height = std::abs(
-            ToKiCadCoord( static_cast<int>( static_cast<int64_t>( aText.y2 ) - aText.y1 ) ) );
+    int height = std::abs( ToKiCadCoord( static_cast<int>( static_cast<int64_t>( aText.y2 ) - aText.y1 ) ) );
 
     if( height > 0 )
         text->SetTextSize( VECTOR2I( height, height ) );
@@ -5482,15 +5346,14 @@ void PCB_PARSER::CreateNets()
             if( !inserted && it->second != netinfo )
             {
                 wxLogTrace( traceDiptraceIo, wxT( "DipTrace: net index %d maps to multiple net names (%s, %s)" ),
-                              net.index, it->second->GetNetname(), netinfo->GetNetname() );
+                            net.index, it->second->GetNetname(), netinfo->GetNetname() );
             }
 
             auto [dtIt, dtInserted] = m_dipTraceNetByIndex.emplace( net.index, &net );
 
             if( !dtInserted && dtIt->second != &net )
             {
-                wxLogTrace( traceDiptraceIo, wxT( "DipTrace: duplicate net metadata for net index %d" ),
-                              net.index );
+                wxLogTrace( traceDiptraceIo, wxT( "DipTrace: duplicate net metadata for net index %d" ), net.index );
             }
         }
     }
@@ -5499,9 +5362,9 @@ void PCB_PARSER::CreateNets()
 
 void PCB_PARSER::CreateStandaloneVias()
 {
-    int created = 0;
-    int duplicates = 0;
-    int missingGeometry = 0;
+    int                                 created = 0;
+    int                                 duplicates = 0;
+    int                                 missingGeometry = 0;
     std::set<std::tuple<int, int, int>> createdKeys;
 
     auto hasBoardViaAt = [&]( const VECTOR2I& aPos, int aNetCode ) -> bool
@@ -5553,9 +5416,9 @@ void PCB_PARSER::CreateStandaloneVias()
             continue;
         }
 
-        VECTOR2I      viaPos( ToKiCadCoord( viaX ), ToKiCadCoord( viaY ) );
-        NETINFO_ITEM* net = ResolveNetByIndex( netIndex );
-        int           netCode = net ? net->GetNetCode() : -1;
+        VECTOR2I                  viaPos( ToKiCadCoord( viaX ), ToKiCadCoord( viaY ) );
+        NETINFO_ITEM*             net = ResolveNetByIndex( netIndex );
+        int                       netCode = net ? net->GetNetCode() : -1;
         std::tuple<int, int, int> key( viaPos.x, viaPos.y, netCode );
 
         if( createdKeys.find( key ) != createdKeys.end() || hasBoardViaAt( viaPos, netCode ) )
@@ -5640,10 +5503,7 @@ void PCB_PARSER::CreateTracksAndVias()
         int x = 0;
         int y = 0;
 
-        bool operator==( const POS_KEY& aOther ) const
-        {
-            return x == aOther.x && y == aOther.y;
-        }
+        bool operator==( const POS_KEY& aOther ) const { return x == aOther.x && y == aOther.y; }
     };
 
     struct POS_HASH
@@ -5692,8 +5552,7 @@ void PCB_PARSER::CreateTracksAndVias()
         }
     }
 
-    std::shared_ptr<NETCLASS> defNetclass =
-            m_board->GetDesignSettings().m_NetSettings->GetDefaultNetclass();
+    std::shared_ptr<NETCLASS> defNetclass = m_board->GetDesignSettings().m_NetSettings->GetDefaultNetclass();
 
     for( const DT_TRACK_CHAIN& chain : m_trackChains )
     {
@@ -5735,10 +5594,10 @@ void PCB_PARSER::CreateTracksAndVias()
         for( size_t nodeIdx = 0; nodeIdx < chain.nodes.size(); nodeIdx++ )
         {
             const DT_TRACK_NODE& node = chain.nodes[nodeIdx];
-            POS_NET_KEY key = makeKey( chain.netIndex, node.x, node.y );
-            auto posIt = layersByNetPos.find( key );
-            bool explicitVia = node.hasVia;
-            bool explicitViaStyle = node.viaStyleIdx >= 0;
+            POS_NET_KEY          key = makeKey( chain.netIndex, node.x, node.y );
+            auto                 posIt = layersByNetPos.find( key );
+            bool                 explicitVia = node.hasVia;
+            bool                 explicitViaStyle = node.viaStyleIdx >= 0;
 
             if( !explicitVia )
                 continue;
@@ -5760,8 +5619,8 @@ void PCB_PARSER::CreateTracksAndVias()
             if( explicitViaStyle )
                 explicitViaStyleVias++;
 
-            int viaOuterDiam = node.viaOuterDiam;
-            int viaDrillDiam = node.viaDrillDiam;
+            int          viaOuterDiam = node.viaOuterDiam;
+            int          viaDrillDiam = node.viaDrillDiam;
             PCB_LAYER_ID styleViaLayerA = UNDEFINED_LAYER;
             PCB_LAYER_ID styleViaLayerB = UNDEFINED_LAYER;
 
@@ -5819,51 +5678,49 @@ void PCB_PARSER::CreateTracksAndVias()
             if( viaDrillIU > 0 )
                 via->SetDrill( viaDrillIU );
 
-            auto ordinalToLayer =
-                    [&]( size_t aOrdinal ) -> PCB_LAYER_ID
-                    {
-                        int copperCount = m_board->GetCopperLayerCount();
+            auto ordinalToLayer = [&]( size_t aOrdinal ) -> PCB_LAYER_ID
+            {
+                int copperCount = m_board->GetCopperLayerCount();
 
-                        if( aOrdinal == 0 )
-                            return F_Cu;
+                if( aOrdinal == 0 )
+                    return F_Cu;
 
-                        if( aOrdinal >= static_cast<size_t>( copperCount - 1 ) )
-                            return B_Cu;
+                if( aOrdinal >= static_cast<size_t>( copperCount - 1 ) )
+                    return B_Cu;
 
-                        int innerIdx = static_cast<int>( aOrdinal ) - 1;
+                int innerIdx = static_cast<int>( aOrdinal ) - 1;
 
-                        if( innerIdx < 0 || innerIdx > 29 )
-                            return UNDEFINED_LAYER;
+                if( innerIdx < 0 || innerIdx > 29 )
+                    return UNDEFINED_LAYER;
 
-                        return static_cast<PCB_LAYER_ID>( In1_Cu + innerIdx * 2 );
-                    };
+                return static_cast<PCB_LAYER_ID>( In1_Cu + innerIdx * 2 );
+            };
 
-            bool haveLayerRange = false;
+            bool   haveLayerRange = false;
             size_t minOrd = 0;
             size_t maxOrd = 0;
 
-            auto accumulateDipLayer =
-                    [&]( int aDipLayer )
-                    {
-                        PCB_LAYER_ID layer = resolveCopperLayer( aDipLayer );
+            auto accumulateDipLayer = [&]( int aDipLayer )
+            {
+                PCB_LAYER_ID layer = resolveCopperLayer( aDipLayer );
 
-                        if( layer == UNDEFINED_LAYER )
-                            return;
+                if( layer == UNDEFINED_LAYER )
+                    return;
 
-                        size_t ord = CopperLayerToOrdinal( layer );
+                size_t ord = CopperLayerToOrdinal( layer );
 
-                        if( !haveLayerRange )
-                        {
-                            minOrd = ord;
-                            maxOrd = ord;
-                            haveLayerRange = true;
-                        }
-                        else
-                        {
-                            minOrd = std::min( minOrd, ord );
-                            maxOrd = std::max( maxOrd, ord );
-                        }
-                    };
+                if( !haveLayerRange )
+                {
+                    minOrd = ord;
+                    maxOrd = ord;
+                    haveLayerRange = true;
+                }
+                else
+                {
+                    minOrd = std::min( minOrd, ord );
+                    maxOrd = std::max( maxOrd, ord );
+                }
+            };
 
             accumulateDipLayer( node.layer );
 
@@ -6014,8 +5871,7 @@ void PCB_PARSER::CreateZones()
 
         zone->AddPolygon( outline.COutline( 0 ) );
 
-        zone->SetBorderDisplayStyle( ZONE_BORDER_DISPLAY_STYLE::DIAGONAL_EDGE,
-                                     ZONE::GetDefaultHatchPitch(), true );
+        zone->SetBorderDisplayStyle( ZONE_BORDER_DISPLAY_STYLE::DIAGONAL_EDGE, ZONE::GetDefaultHatchPitch(), true );
 
         m_board->Add( zone, ADD_MODE::APPEND );
 
@@ -6129,8 +5985,7 @@ void PCB_PARSER::CreatePlaneZones()
 
         if( !netinfo )
         {
-            wxLogTrace( traceDiptraceIo,
-                        wxT( "DipTrace: plane layer %d references unresolved net index %d; skipping" ),
+            wxLogTrace( traceDiptraceIo, wxT( "DipTrace: plane layer %d references unresolved net index %d; skipping" ),
                         layer.index, layer.planeNetIndex );
             continue;
         }
@@ -6148,13 +6003,11 @@ void PCB_PARSER::CreatePlaneZones()
         zone->SetZoneName( wxT( "DipTrace Plane" ) );
 
         zone->AddPolygon( outline.COutline( 0 ) );
-        zone->SetBorderDisplayStyle( ZONE_BORDER_DISPLAY_STYLE::DIAGONAL_EDGE,
-                                     ZONE::GetDefaultHatchPitch(), true );
+        zone->SetBorderDisplayStyle( ZONE_BORDER_DISPLAY_STYLE::DIAGONAL_EDGE, ZONE::GetDefaultHatchPitch(), true );
 
         m_board->Add( zone, ADD_MODE::APPEND );
 
-        wxLogTrace( traceDiptraceIo,
-                    wxT( "DipTrace: synthesized plane zone on layer %d net '%s' (dt net %d)" ),
+        wxLogTrace( traceDiptraceIo, wxT( "DipTrace: synthesized plane zone on layer %d net '%s' (dt net %d)" ),
                     layer.index, netinfo->GetNetname(), layer.planeNetIndex );
     }
 }
@@ -6196,8 +6049,8 @@ wxString PCB_PARSER::GenerateDesignRules() const
         wxString mm = wxString::FromUTF8( FormatDouble2Str( pcbIUScale.IUTomm( edgeClearanceIU ) ) );
 
         rules += wxString::Format( wxT( "\n(rule \"DipTrace zone board clearance\"\n" )
-                                   wxT( "  (condition \"A.Type == 'Zone'\")\n" )
-                                   wxT( "  (constraint edge_clearance (min %smm)))\n" ),
+                                           wxT( "  (condition \"A.Type == 'Zone'\")\n" )
+                                                   wxT( "  (constraint edge_clearance (min %smm)))\n" ),
                                    mm );
     }
 
@@ -6208,8 +6061,8 @@ wxString PCB_PARSER::GenerateDesignRules() const
         escaped.Replace( wxT( "'" ), wxT( "\\'" ) );
 
         rules += wxString::Format( wxT( "\n(rule \"DipTrace via direct %s\"\n" )
-                                   wxT( "  (condition \"A.Type == 'Via' && A.NetName == '%s'\")\n" )
-                                   wxT( "  (constraint zone_connection solid))\n" ),
+                                           wxT( "  (condition \"A.Type == 'Via' && A.NetName == '%s'\")\n" )
+                                                   wxT( "  (constraint zone_connection solid))\n" ),
                                    netName, escaped );
     }
 

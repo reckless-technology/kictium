@@ -27,7 +27,6 @@
 #include <grid_tricks.h>
 
 
-
 PANEL_SETUP_ZONE_HATCH_OFFSETS::PANEL_SETUP_ZONE_HATCH_OFFSETS( wxWindow* aParentWindow, PCB_BASE_FRAME* aFrame,
                                                                 BOARD_DESIGN_SETTINGS& aBrdSettings ) :
         PANEL_SETUP_ZONE_HATCH_OFFSETS_BASE( aParentWindow ),
@@ -35,10 +34,10 @@ PANEL_SETUP_ZONE_HATCH_OFFSETS::PANEL_SETUP_ZONE_HATCH_OFFSETS( wxWindow* aParen
         m_brdSettings( &aBrdSettings )
 {
     m_layerPropsTable = new LAYER_PROPERTIES_GRID_TABLE( m_frame,
-            [&]() -> LSET
-            {
-                return LSET();
-            } );
+                                                         [&]() -> LSET
+                                                         {
+                                                             return LSET();
+                                                         } );
 
     m_layerOffsetsGrid->SetTable( m_layerPropsTable, true );
     m_layerOffsetsGrid->SetUnitsProvider( m_frame );

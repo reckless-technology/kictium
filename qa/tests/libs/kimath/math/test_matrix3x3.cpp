@@ -45,7 +45,7 @@ BOOST_AUTO_TEST_CASE( test_equality_ops, *boost::unit_test::tolerance( 0.000001 
 BOOST_AUTO_TEST_CASE( test_matrix_multiply_vector, *boost::unit_test::tolerance( 0.000001 ) )
 {
     MATRIX3x3 m1( VECTOR3I{ 1, 1, 1 }, { 2, 2, 2 }, { 3, 3, 3 } );
-    VECTOR3I v1( 5, 5, 5 );
+    VECTOR3I  v1( 5, 5, 5 );
 
     VECTOR3I res = m1 * v1;
 

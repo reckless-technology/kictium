@@ -70,7 +70,8 @@ public:
     explicit SCH_IO_LTSPICE_PARSER( LTSPICE_SCHEMATIC* aLTSchematic ) :
             m_lt_schematic( aLTSchematic ),
             m_powerSymbolIndex( 0 )
-    { }
+    {
+    }
 
     ~SCH_IO_LTSPICE_PARSER() {}
 
@@ -105,12 +106,11 @@ public:
                       VECTOR2I aOriginOffset );
 
 
-
     /**
      * Create a library-symbol line from LTspice symbol data.
      */
     void CreateSymLine( LIB_SYMBOL* aSymbol, const LTSPICE_SCHEMATIC::LT_SYMBOL& aLTSymbol, int aIndex,
-                      SCH_SHAPE* aShape );
+                        SCH_SHAPE* aShape );
 
     /**
      * Create KiCad symbol objects and subsheets from ASC data.
@@ -175,25 +175,23 @@ public:
     void AddAscRect( const LTSPICE_SCHEMATIC::LT_ASC& aAscfile, int aIndex, SCH_SCREEN* aScreen );
 
     SCH_SHEET* AddAscSymAsSubsheet( LTSPICE_SCHEMATIC::LT_ASC& aAscfile, const LTSPICE_SCHEMATIC::LT_SYMBOL& aLTSymbol,
-                               SCH_SCREEN* aScreen );
+                                    SCH_SCREEN* aScreen );
 
     /**
      * Create schematic text.
      */
     SCH_TEXT* CreateSCH_TEXT( const VECTOR2I& aOffset, const wxString& aText, int aFontSize,
-                           LTSPICE_SCHEMATIC::JUSTIFICATION aJustification );
+                              LTSPICE_SCHEMATIC::JUSTIFICATION aJustification );
 
     /**
      * Create a schematic wire from ASC data.
      */
-    void AddAscWire( const LTSPICE_SCHEMATIC::LT_ASC& aAscfile, int aIndex, SCH_SCREEN* aScreen,
-                     SCH_LAYER_ID aLayer );
+    void AddAscWire( const LTSPICE_SCHEMATIC::LT_ASC& aAscfile, int aIndex, SCH_SCREEN* aScreen, SCH_LAYER_ID aLayer );
 
     /**
      * Create a power symbol for the schematic.
      */
-    SCH_SYMBOL* CreatePowerSymbol( const VECTOR2I& aOffset, const wxString& aValue, int aFontSize,
-                                   SCH_SCREEN* aScreen,
+    SCH_SYMBOL* CreatePowerSymbol( const VECTOR2I& aOffset, const wxString& aValue, int aFontSize, SCH_SCREEN* aScreen,
                                    std::vector<LTSPICE_SCHEMATIC::WIRE>& aWires );
 
     /**

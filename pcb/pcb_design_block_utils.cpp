@@ -160,8 +160,8 @@ bool PCB_EDIT_FRAME::SaveBoardAsDesignBlock( const wxString& aLibraryName )
 
     try
     {
-        success = Prj().DesignBlockLibs()->SaveDesignBlock( aLibraryName, &blk )
-                == DESIGN_BLOCK_LIBRARY_ADAPTER::SAVE_OK;
+        success =
+                Prj().DesignBlockLibs()->SaveDesignBlock( aLibraryName, &blk ) == DESIGN_BLOCK_LIBRARY_ADAPTER::SAVE_OK;
     }
     catch( const IO_ERROR& ioe )
     {
@@ -250,42 +250,40 @@ bool PCB_EDIT_FRAME::saveSelectionToDesignBlock( const wxString& aNickname, PCB_
         tempBoard->SetLayerName( layer, GetBoard()->GetLayerName( layer ) );
 
     // For copying net info of selected items into the new board
-    auto addNetIfNeeded =
-            [&]( EDA_ITEM* aItem )
-            {
-                BOARD_CONNECTED_ITEM* cItem = dynamic_cast<BOARD_CONNECTED_ITEM*>( aItem );
+    auto addNetIfNeeded = [&]( EDA_ITEM* aItem )
+    {
+        BOARD_CONNECTED_ITEM* cItem = dynamic_cast<BOARD_CONNECTED_ITEM*>( aItem );
 
-                if( cItem )
+        if( cItem )
+        {
+            NETINFO_ITEM* netinfo = cItem->GetNet();
+
+            if( netinfo )
+            {
+                NETINFO_ITEM* existingInfo = tempBoard->FindNet( netinfo->GetNetname() );
+
+                // If the net has already been added to the new board, update our info to match
+                if( existingInfo )
+                    cItem->SetNet( existingInfo );
+                else
                 {
-                    NETINFO_ITEM* netinfo = cItem->GetNet();
-
-                    if( netinfo )
-                    {
-                        NETINFO_ITEM* existingInfo = tempBoard->FindNet( netinfo->GetNetname() );
-
-                        // If the net has already been added to the new board, update our info to match
-                        if( existingInfo )
-                            cItem->SetNet( existingInfo );
-                        else
-                        {
-                            NETINFO_ITEM* newNet = new NETINFO_ITEM( tempBoard, netinfo->GetNetname() );
-                            tempBoard->Add( newNet );
-                            cItem->SetNet( newNet );
-                        }
-                    }
+                    NETINFO_ITEM* newNet = new NETINFO_ITEM( tempBoard, netinfo->GetNetname() );
+                    tempBoard->Add( newNet );
+                    cItem->SetNet( newNet );
                 }
-            };
+            }
+        }
+    };
 
-   auto cloneAndAdd =
-            [&] ( EDA_ITEM* aItem )
-            {
-                if( !aItem->IsBOARD_ITEM() )
-                    return static_cast<BOARD_ITEM*>( nullptr );
+    auto cloneAndAdd = [&]( EDA_ITEM* aItem )
+    {
+        if( !aItem->IsBOARD_ITEM() )
+            return static_cast<BOARD_ITEM*>( nullptr );
 
-                BOARD_ITEM* copy = static_cast<BOARD_ITEM*>( aItem->Clone() );
-                tempBoard->Add( copy, ADD_MODE::APPEND, false );
-                return copy;
-            };
+        BOARD_ITEM* copy = static_cast<BOARD_ITEM*>( aItem->Clone() );
+        tempBoard->Add( copy, ADD_MODE::APPEND, false );
+        return copy;
+    };
 
     // Copy the selected items to the temporary board
     for( EDA_ITEM* item : aSelection )
@@ -347,8 +345,8 @@ bool PCB_EDIT_FRAME::saveSelectionToDesignBlock( const wxString& aNickname, PCB_
 
     try
     {
-        success = Prj().DesignBlockLibs()->SaveDesignBlock( aNickname, &aBlock )
-                == DESIGN_BLOCK_LIBRARY_ADAPTER::SAVE_OK;
+        success =
+                Prj().DesignBlockLibs()->SaveDesignBlock( aNickname, &aBlock ) == DESIGN_BLOCK_LIBRARY_ADAPTER::SAVE_OK;
     }
     catch( const IO_ERROR& ioe )
     {

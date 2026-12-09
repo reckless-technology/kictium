@@ -28,9 +28,9 @@
 enum class FILL_T : int
 {
     NO_FILL = 1,
-    FILLED_SHAPE,               ///< Fill with object color.
-    FILLED_WITH_BG_BODYCOLOR,   //< Fill with background body color.
-    FILLED_WITH_COLOR,          //< Fill with a separate color.
+    FILLED_SHAPE,             ///< Fill with object color.
+    FILLED_WITH_BG_BODYCOLOR, //< Fill with background body color.
+    FILLED_WITH_COLOR,        //< Fill with a separate color.
     HATCH,
     REVERSE_HATCH,
     CROSS_HATCH

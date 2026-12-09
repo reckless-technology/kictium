@@ -349,7 +349,7 @@ void PADS_SDB::parsePhysicalFraming()
         cursor += section.totalBytes;
     }
 
-    SDB_SECTION& layers = m_sections.at( 69 );
+    SDB_SECTION&   layers = m_sections.at( 69 );
     const uint64_t layerBytes = 12 + static_cast<uint64_t>( layers.totalBytes );
 
     if( cursor + layerBytes > m_data.size() - FOOTER_SIZE || layerBytes > UINT32_MAX )

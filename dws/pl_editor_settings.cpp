@@ -39,11 +39,9 @@ PL_EDITOR_SETTINGS::PL_EDITOR_SETTINGS() :
     m_BlackBackground = false;
 
     // Build settings:
-    m_params.emplace_back(
-            new PARAM<int>( "properties_frame_width", &m_PropertiesFrameWidth, 150 ) );
+    m_params.emplace_back( new PARAM<int>( "properties_frame_width", &m_PropertiesFrameWidth, 150 ) );
 
-    m_params.emplace_back(
-            new PARAM<float>( "properties_splitter", &m_PropertiesSplitter, 0.5f ) );
+    m_params.emplace_back( new PARAM<float>( "properties_splitter", &m_PropertiesSplitter, 0.5f ) );
 
     m_params.emplace_back( new PARAM<int>( "corner_origin", &m_CornerOrigin, 0 ) );
 
@@ -63,13 +61,13 @@ bool PL_EDITOR_SETTINGS::MigrateFromLegacy( wxConfigBase* aCfg )
 {
     bool ret = APP_SETTINGS_BASE::MigrateFromLegacy( aCfg );
 
-    ret &= fromLegacy<int>(  aCfg, "PropertiesFrameWidth",  "properties_frame_width" );
-    ret &= fromLegacy<int>(  aCfg, "CornerOriginChoice",    "corner_origin" );
-    ret &= fromLegacy<bool>( aCfg, "BlackBgColor",          "black_background" );
-    ret &= fromLegacy<int>(  aCfg, "LastUsedPaperSize",     "last_paper_size" );
-    ret &= fromLegacy<int>(  aCfg, "LastUsedCustomWidth",   "last_custom_width" );
-    ret &= fromLegacy<int>(  aCfg, "LastUsedCustomHeight",  "last_custom_height" );
-    ret &= fromLegacy<bool>( aCfg, "LastUsedWasPortrait",   "last_was_portrait" );
+    ret &= fromLegacy<int>( aCfg, "PropertiesFrameWidth", "properties_frame_width" );
+    ret &= fromLegacy<int>( aCfg, "CornerOriginChoice", "corner_origin" );
+    ret &= fromLegacy<bool>( aCfg, "BlackBgColor", "black_background" );
+    ret &= fromLegacy<int>( aCfg, "LastUsedPaperSize", "last_paper_size" );
+    ret &= fromLegacy<int>( aCfg, "LastUsedCustomWidth", "last_custom_width" );
+    ret &= fromLegacy<int>( aCfg, "LastUsedCustomHeight", "last_custom_height" );
+    ret &= fromLegacy<bool>( aCfg, "LastUsedWasPortrait", "last_was_portrait" );
 
     return ret;
 }

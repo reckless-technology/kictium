@@ -24,11 +24,11 @@
 // defaut format is 3:3 in mm and 2:4 in inch
 //
 // number of digits in mantissa:
-#define FMT_MANTISSA_MM     3
-#define FMT_MANTISSA_INCH   4
+#define FMT_MANTISSA_MM 3
+#define FMT_MANTISSA_INCH 4
 // number of digits, integer part:
-#define FMT_INTEGER_MM      3
-#define FMT_INTEGER_INCH    2
+#define FMT_INTEGER_MM 3
+#define FMT_INTEGER_INCH 2
 
 
 /**
@@ -41,10 +41,10 @@ struct EXCELLON_DEFAULTS
 {
     bool m_UnitsMM;         // false = inch, true = mm
     bool m_LeadingZero;     // True = LZ false = TZ
-    int m_MmIntegerLen;     // number of digits for the integer part of a coordinate in mm
-    int m_MmMantissaLen;    // number of digits for the mantissa part of a coordinate in mm
-    int m_InchIntegerLen;   // number of digits for the integer part of a coordinate in inch
-    int m_InchMantissaLen;  // number of digits for the mantissa part of a coordinate in inch
+    int  m_MmIntegerLen;    // number of digits for the integer part of a coordinate in mm
+    int  m_MmMantissaLen;   // number of digits for the mantissa part of a coordinate in mm
+    int  m_InchIntegerLen;  // number of digits for the integer part of a coordinate in inch
+    int  m_InchMantissaLen; // number of digits for the mantissa part of a coordinate in inch
 
     EXCELLON_DEFAULTS() { ResetToDefaults(); }
 

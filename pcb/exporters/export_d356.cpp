@@ -54,7 +54,7 @@
 #include <pcb_track.h>
 #include <string_utils.h>
 
-#include <math/util.h>      // for KiROUND
+#include <math/util.h> // for KiROUND
 #include <tools/board_editor_control.h>
 
 
@@ -69,7 +69,7 @@ static int physical_layer( BOARD* aPcb, PCB_LAYER_ID aLayer )
 
 
 // Compute the access code for a pad. Returns -1 if there is no copper
-static int compute_pad_access_code( BOARD *aPcb, LSET aLayerMask )
+static int compute_pad_access_code( BOARD* aPcb, LSET aLayerMask )
 {
     // Non-copper is not interesting here
     aLayerMask &= LSET::AllCuMask();
@@ -103,11 +103,13 @@ static int compute_pad_access_code( BOARD *aPcb, LSET aLayerMask )
 }
 
 /* Convert and clamp a size from IU to decimils */
-static int iu_to_d356(int iu, int clamp)
+static int iu_to_d356( int iu, int clamp )
 {
     int val = KiROUND( static_cast<double>( iu ) / ( pcbIUScale.IU_PER_MILS / 10.0 ) );
-    if( val > clamp ) return clamp;
-    if( val < -clamp ) return -clamp;
+    if( val > clamp )
+        return clamp;
+    if( val < -clamp )
+        return -clamp;
     return val;
 }
 
@@ -142,9 +144,8 @@ void IPC356D_WRITER::appendPadRecords( BOARD* aPcb, const std::vector<FAB_TEST_P
         rk.midpoint = rk.pin.IsEmpty();
         rk.drill = point.m_drill;
         rk.hole = ( rk.drill != 0 );
-        rk.smd = pad->GetAttribute() == PAD_ATTRIB::SMD
-            || pad->GetAttribute() == PAD_ATTRIB::CONN
-            || pad->GetAttribute() == PAD_ATTRIB::NON_COMPONENT;
+        rk.smd = pad->GetAttribute() == PAD_ATTRIB::SMD || pad->GetAttribute() == PAD_ATTRIB::CONN
+                 || pad->GetAttribute() == PAD_ATTRIB::NON_COMPONENT;
         rk.mechanical = ( pad->GetAttribute() == PAD_ATTRIB::NPTH );
         rk.x_location = point.m_position.x - origin.x;
         rk.y_location = origin.y - point.m_position.y;
@@ -179,11 +180,11 @@ void IPC356D_WRITER::appendPadRecords( BOARD* aPcb, const std::vector<FAB_TEST_P
 /* Compute the access code for a via. In D-356 layers are numbered from 1 up,
    where '1' is the 'primary side' (usually the component side);
    '0' means 'both sides', and other layers follows in an unspecified order */
-static int via_access_code( BOARD *aPcb, int top_layer, int bottom_layer )
+static int via_access_code( BOARD* aPcb, int top_layer, int bottom_layer )
 {
     // Easy case for through vias: top_layer is component, bottom_layer is
     // solder, access code is 0
-    if( (top_layer == F_Cu) && (bottom_layer == B_Cu) )
+    if( ( top_layer == F_Cu ) && ( bottom_layer == B_Cu ) )
         return 0;
 
     // Blind via, reachable from front
@@ -304,7 +305,7 @@ static wxString d356_alias( int aIndex )
 
 
 /* Write all the accumuled data to the file in D356 format */
-void IPC356D_WRITER::write_D356_records( std::vector <D356_RECORD> &aRecords, FILE* aFile )
+void IPC356D_WRITER::write_D356_records( std::vector<D356_RECORD>& aRecords, FILE* aFile )
 {
     const wxString nc( wxT( "N/C" ) );
 
@@ -350,11 +351,10 @@ void IPC356D_WRITER::write_D356_records( std::vector <D356_RECORD> &aRecords, FI
                  TO_UTF8( sanitize_d356_name( netname, false ).Right( 58 ) ) );
     }
 
-    auto signalName =
-            [&]( const D356_RECORD& aRecord ) -> const wxString&
-            {
-                return aRecord.netname.empty() ? nc : d356_net_map.at( aRecord.netname );
-            };
+    auto signalName = [&]( const D356_RECORD& aRecord ) -> const wxString&
+    {
+        return aRecord.netname.empty() ? nc : d356_net_map.at( aRecord.netname );
+    };
 
     // 356A wants the netlist sorted by net; stable keeps each net's vias ahead of its pads
     std::stable_sort( aRecords.begin(), aRecords.end(),
@@ -366,7 +366,7 @@ void IPC356D_WRITER::write_D356_records( std::vector <D356_RECORD> &aRecords, FI
     for( D356_RECORD& rk : aRecords )
     {
         const wxString& d356_net = signalName( rk );
-        const bool blindOrBuried = rk.start_layer != 0;
+        const bool      blindOrBuried = rk.start_layer != 0;
 
         // Choose the best record type
         int rktype;
@@ -380,30 +380,25 @@ void IPC356D_WRITER::write_D356_records( std::vector <D356_RECORD> &aRecords, FI
         else
             rktype = 317;
 
-        auto writeComponent =
-                [&]( int aOpCode, bool aMidpoint )
-                {
-                    fprintf( aFile, "%03d%-14.14s   %-6.6s%c%-4.4s%c", aOpCode, TO_UTF8( d356_net ),
-                             TO_UTF8( rk.refdes ), rk.pin.empty() ? ' ' : '-', TO_UTF8( rk.pin ),
-                             aMidpoint ? 'M' : ' ' );
-                };
+        auto writeComponent = [&]( int aOpCode, bool aMidpoint )
+        {
+            fprintf( aFile, "%03d%-14.14s   %-6.6s%c%-4.4s%c", aOpCode, TO_UTF8( d356_net ), TO_UTF8( rk.refdes ),
+                     rk.pin.empty() ? ' ' : '-', TO_UTF8( rk.pin ), aMidpoint ? 'M' : ' ' );
+        };
 
-        auto writeAccessAndSize =
-                [&]()
-                {
-                    fprintf( aFile, "A%02dX%+07dY%+07dX%04dY%04dR%03d", rk.access,
-                             iu_to_d356( rk.x_location, 999999 ), iu_to_d356( rk.y_location, 999999 ),
-                             iu_to_d356( rk.x_size, 9999 ), iu_to_d356( rk.y_size, 9999 ), rk.rotation );
-                };
+        auto writeAccessAndSize = [&]()
+        {
+            fprintf( aFile, "A%02dX%+07dY%+07dX%04dY%04dR%03d", rk.access, iu_to_d356( rk.x_location, 999999 ),
+                     iu_to_d356( rk.y_location, 999999 ), iu_to_d356( rk.x_size, 9999 ), iu_to_d356( rk.y_size, 9999 ),
+                     rk.rotation );
+        };
 
         writeComponent( rktype, rk.midpoint );
 
         // Hole definition
         if( rk.hole )
         {
-            fprintf( aFile, "D%04d%c",
-                     iu_to_d356( rk.drill, 9999 ),
-                     rk.mechanical ? 'U':'P' );
+            fprintf( aFile, "D%04d%c", iu_to_d356( rk.drill, 9999 ), rk.mechanical ? 'U' : 'P' );
         }
         else
         {
@@ -431,8 +426,7 @@ void IPC356D_WRITER::write_D356_records( std::vector <D356_RECORD> &aRecords, FI
             fprintf( aFile, "%6s\n", "" );
 
         // Blind vias reach a surface, so the 027 continuation describes that pad
-        if( blindOrBuried
-            && ( rk.start_layer == 1 || rk.end_layer == m_pcb->GetCopperLayerCount() ) )
+        if( blindOrBuried && ( rk.start_layer == 1 || rk.end_layer == m_pcb->GetCopperLayerCount() ) )
         {
             // The midpoint flag belongs to the parent record only
             writeComponent( 27, false );
@@ -464,11 +458,10 @@ bool IPC356D_WRITER::Write( const wxString& aFilename )
     // Code 00 AFAIK is ASCII, CUST 0 is decimils/degrees
     // CUST 1 would be metric but gerbtool simply ignores it!
     // Every record is 80 columns and parameter values must end by column 72
-    auto writeRecord =
-            [&]( const std::string& aRecord )
-            {
-                fprintf( file, "%-80.80s\n", aRecord.substr( 0, 72 ).c_str() );
-            };
+    auto writeRecord = [&]( const std::string& aRecord )
+    {
+        fprintf( file, "%-80.80s\n", aRecord.substr( 0, 72 ).c_str() );
+    };
 
     // Parameter values start in column 10 and JOB must lead the header
     writeRecord( "P  JOB   " + std::string( TO_UTF8( wxFileName( m_pcb->GetFileName() ).GetName() ) ) );
@@ -486,38 +479,31 @@ bool IPC356D_WRITER::Write( const wxString& aFilename )
 }
 
 
-
-
 // Subclass for wxFileDialogCustomizeHook to add the checkbox
 class D365_CUSTOMIZE_HOOK : public wxFileDialogCustomizeHook
 {
 public:
-
 public:
     D365_CUSTOMIZE_HOOK( bool aDoNotExportUnconnectedPads = false ) :
             m_doNotExportUnconnectedPads( aDoNotExportUnconnectedPads ),
-            m_cb(nullptr)
-    {};
+            m_cb( nullptr ) {};
 
     virtual void AddCustomControls( wxFileDialogCustomize& customizer ) override
     {
 #ifdef __WXMAC__
-        customizer.AddStaticText( wxT( "\n\n" ) );  // Increase height of static box
+        customizer.AddStaticText( wxT( "\n\n" ) ); // Increase height of static box
 #endif
 
         m_cb = customizer.AddCheckBox( _( "Do not export unconnected pads" ) );
         m_cb->SetValue( m_doNotExportUnconnectedPads );
     }
 
-    virtual void TransferDataFromCustomControls() override
-    {
-        m_doNotExportUnconnectedPads = m_cb->GetValue();
-    }
+    virtual void TransferDataFromCustomControls() override { m_doNotExportUnconnectedPads = m_cb->GetValue(); }
 
     bool GetDoNotExportUnconnectedPads() const { return m_doNotExportUnconnectedPads; }
-private:
 
-    bool m_doNotExportUnconnectedPads;
+private:
+    bool                  m_doNotExportUnconnectedPads;
     wxFileDialogCheckBox* m_cb;
 
     wxDECLARE_NO_COPY_CLASS( D365_CUSTOMIZE_HOOK );
@@ -526,8 +512,8 @@ private:
 
 int BOARD_EDITOR_CONTROL::GenD356File( const TOOL_EVENT& aEvent [[maybe_unused]] )
 {
-    wxFileName  fn = m_frame->GetBoard()->GetFileName();
-    wxString    ext, wildcard;
+    wxFileName fn = m_frame->GetBoard()->GetFileName();
+    wxString   ext, wildcard;
 
     ext = FILEEXT::IpcD356FileExtension;
     wildcard = FILEEXT::IpcD356FileWildcard();
@@ -535,8 +521,8 @@ int BOARD_EDITOR_CONTROL::GenD356File( const TOOL_EVENT& aEvent [[maybe_unused]]
 
     wxString pro_dir = wxPathOnly( m_frame->Prj().GetProjectFullName() );
 
-    wxFileDialog dlg( m_frame, _( "Generate IPC-D-356 netlist file" ), pro_dir, fn.GetFullName(),
-                      wildcard, wxFD_SAVE | wxFD_OVERWRITE_PROMPT );
+    wxFileDialog        dlg( m_frame, _( "Generate IPC-D-356 netlist file" ), pro_dir, fn.GetFullName(), wildcard,
+                             wxFD_SAVE | wxFD_OVERWRITE_PROMPT );
     D365_CUSTOMIZE_HOOK customizeHook( m_frame->GetPcbNewSettings()->m_ExportD356.doNotExportUnconnectedPads );
     dlg.SetCustomizeHook( customizeHook );
 
@@ -546,19 +532,17 @@ int BOARD_EDITOR_CONTROL::GenD356File( const TOOL_EVENT& aEvent [[maybe_unused]]
         return 0;
 
     IPC356D_WRITER writer( m_frame->GetBoard() );
-    bool doNotExportUnconnectedPads = customizeHook.GetDoNotExportUnconnectedPads();
+    bool           doNotExportUnconnectedPads = customizeHook.GetDoNotExportUnconnectedPads();
     writer.SetDoNotExportUnconnectedPads( doNotExportUnconnectedPads );
     m_frame->GetPcbNewSettings()->m_ExportD356.doNotExportUnconnectedPads = doNotExportUnconnectedPads;
 
     if( writer.Write( dlg.GetPath() ) )
     {
-        DisplayInfoMessage( m_frame, wxString::Format( _( "IPC-D-356 netlist file created:\n'%s'." ),
-                                        dlg.GetPath() ) );
+        DisplayInfoMessage( m_frame, wxString::Format( _( "IPC-D-356 netlist file created:\n'%s'." ), dlg.GetPath() ) );
     }
     else
     {
-        DisplayError( m_frame, wxString::Format( _( "Failed to create file '%s'." ),
-                                                 dlg.GetPath() ) );
+        DisplayError( m_frame, wxString::Format( _( "Failed to create file '%s'." ), dlg.GetPath() ) );
     }
 
     return 0;

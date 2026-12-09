@@ -41,18 +41,18 @@
 
 
 SCH_BITMAP::SCH_BITMAP( const VECTOR2I& pos ) :
-    SCH_ITEM( nullptr, SCH_BITMAP_T ),
-    m_referenceImage( schIUScale)
+        SCH_ITEM( nullptr, SCH_BITMAP_T ),
+        m_referenceImage( schIUScale )
 {
     m_referenceImage.SetPosition( pos );
-    m_layer = LAYER_NOTES;              // used only to draw/plot a rectangle,
-                                        // when a bitmap cannot be drawn or plotted
+    m_layer = LAYER_NOTES; // used only to draw/plot a rectangle,
+                           // when a bitmap cannot be drawn or plotted
 }
 
 
 SCH_BITMAP::SCH_BITMAP( const SCH_BITMAP& aSchBitmap ) :
-    SCH_ITEM( aSchBitmap ),
-    m_referenceImage( aSchBitmap.m_referenceImage )
+        SCH_ITEM( aSchBitmap ),
+        m_referenceImage( aSchBitmap.m_referenceImage )
 {
 }
 
@@ -60,8 +60,7 @@ SCH_BITMAP::SCH_BITMAP( const SCH_BITMAP& aSchBitmap ) :
 SCH_BITMAP& SCH_BITMAP::operator=( const SCH_ITEM& aItem )
 {
     wxCHECK_MSG( Type() == aItem.Type(), *this,
-                 wxT( "Cannot assign object type " ) + aItem.GetClass() + wxT( " to type " ) +
-                 GetClass() );
+                 wxT( "Cannot assign object type " ) + aItem.GetClass() + wxT( " to type " ) + GetClass() );
 
     if( &aItem != this )
     {
@@ -84,8 +83,7 @@ EDA_ITEM* SCH_BITMAP::Clone() const
 void SCH_BITMAP::swapData( SCH_ITEM* aItem )
 {
     wxCHECK_RET( aItem->Type() == SCH_BITMAP_T,
-                 wxString::Format( wxT( "SCH_BITMAP object cannot swap data with %s object." ),
-                                   aItem->GetClass() ) );
+                 wxString::Format( wxT( "SCH_BITMAP object cannot swap data with %s object." ), aItem->GetClass() ) );
 
     SCH_BITMAP* item = (SCH_BITMAP*) aItem;
     m_referenceImage.SwapData( item->m_referenceImage );
@@ -192,7 +190,7 @@ void SCH_BITMAP::Rotate( const VECTOR2I& aCenter, bool aRotateCCW )
 }
 
 
-#if defined(DEBUG)
+#if defined( DEBUG )
 void SCH_BITMAP::Show( int nestLevel, std::ostream& os ) const
 {
     // XML output:
@@ -221,9 +219,9 @@ bool SCH_BITMAP::HitTest( const SHAPE_LINE_CHAIN& aPoly, bool aContained ) const
 }
 
 
-
 void SCH_BITMAP::Plot( PLOTTER* aPlotter, bool aBackground, const SCH_PLOT_OPTS& aPlotOpts [[maybe_unused]],
-                       int aUnit [[maybe_unused]], int aBodyStyle [[maybe_unused]], const VECTOR2I& aOffset [[maybe_unused]], bool aDimmed [[maybe_unused]] )
+                       int aUnit [[maybe_unused]], int aBodyStyle [[maybe_unused]],
+                       const VECTOR2I& aOffset [[maybe_unused]], bool aDimmed [[maybe_unused]] )
 {
     if( aBackground )
     {
@@ -245,15 +243,11 @@ void SCH_BITMAP::GetMsgPanelInfo( EDA_DRAW_FRAME* aFrame, std::vector<MSG_PANEL_
 {
     aList.emplace_back( _( "Bitmap" ), wxEmptyString );
 
-    aList.emplace_back( _( "PPI" ),
-                        wxString::Format( wxT( "%d " ), m_referenceImage.GetImage().GetPPI() ) );
-    aList.emplace_back( _( "Scale" ),
-                        wxString::Format( wxT( "%f " ), m_referenceImage.GetImageScale() ) );
+    aList.emplace_back( _( "PPI" ), wxString::Format( wxT( "%d " ), m_referenceImage.GetImage().GetPPI() ) );
+    aList.emplace_back( _( "Scale" ), wxString::Format( wxT( "%f " ), m_referenceImage.GetImageScale() ) );
 
-    aList.emplace_back( _( "Width" ),
-                        aFrame->MessageTextFromValue( m_referenceImage.GetSize().x ) );
-    aList.emplace_back( _( "Height" ),
-                        aFrame->MessageTextFromValue( m_referenceImage.GetSize().y ) );
+    aList.emplace_back( _( "Width" ), aFrame->MessageTextFromValue( m_referenceImage.GetSize().x ) );
+    aList.emplace_back( _( "Height" ), aFrame->MessageTextFromValue( m_referenceImage.GetSize().y ) );
 }
 
 
@@ -382,12 +376,12 @@ static struct SCH_BITMAP_DESC
         REGISTER_TYPE( SCH_BITMAP );
         propMgr.InheritsAfter( TYPE_HASH( SCH_BITMAP ), TYPE_HASH( SCH_ITEM ) );
 
-        propMgr.AddProperty( new PROPERTY<SCH_BITMAP, int>( _HKI( "Position X" ),
-                    &SCH_BITMAP::SetX, &SCH_BITMAP::GetX, PROPERTY_DISPLAY::PT_COORD ) );
+        propMgr.AddProperty( new PROPERTY<SCH_BITMAP, int>( _HKI( "Position X" ), &SCH_BITMAP::SetX, &SCH_BITMAP::GetX,
+                                                            PROPERTY_DISPLAY::PT_COORD ) );
 
 
-        propMgr.AddProperty( new PROPERTY<SCH_BITMAP, int>( _HKI( "Position Y" ),
-                    &SCH_BITMAP::SetY, &SCH_BITMAP::GetY, PROPERTY_DISPLAY::PT_COORD ) );
+        propMgr.AddProperty( new PROPERTY<SCH_BITMAP, int>( _HKI( "Position Y" ), &SCH_BITMAP::SetY, &SCH_BITMAP::GetY,
+                                                            PROPERTY_DISPLAY::PT_COORD ) );
 
         const wxString groupImage = _HKI( "Image Properties" );
 

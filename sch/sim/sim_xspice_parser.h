@@ -50,9 +50,7 @@ struct squareBracketC : one<']'>
 struct invertionDigital : one<'~'>
 {
 };
-struct sep : opt<plus<sor<space,
-                          one<'('>,
-                          one<')'>>>>
+struct sep : opt<plus<sor<space, one<'('>, one<')'>>>>
 {
 };
 
@@ -69,19 +67,11 @@ struct portInversion : if_must<portInversionVector, not_at<one<'%'>>>
 {
 };
 
-struct portModifiersSingleNames : sor<istring<'v', 'n', 'a', 'm'>,
-                                      string<'v'>,
-                                      istring<'i'>,
-                                      istring<'g'>,
-                                      istring<'h'>,
-                                      istring<'d'>>
+struct portModifiersSingleNames
+        : sor<istring<'v', 'n', 'a', 'm'>, string<'v'>, istring<'i'>, istring<'g'>, istring<'h'>, istring<'d'>>
 {
 };
-struct portModifierDifferentialNames
-        : sor<istring<'v', 'd'>,
-              istring<'i', 'd'>,
-              istring<'g', 'd'>,
-              istring<'h', 'd'>>
+struct portModifierDifferentialNames : sor<istring<'v', 'd'>, istring<'i', 'd'>, istring<'g', 'd'>, istring<'h', 'd'>>
 {
 };
 
@@ -95,44 +85,35 @@ struct portModifiersDifferential : seq<one<'%'>, sep, portModifierDifferentialNa
 {
 };
 struct validPortTypes
-        : until<if_must<one<'%'>, sep,
-                        sor<portModifierDifferentialNames,
-                            portModifiersSingleNames,
-                            istring<'d'>>>>
+        : until<if_must<one<'%'>, sep, sor<portModifierDifferentialNames, portModifiersSingleNames, istring<'d'>>>>
 {
 };
 
 struct nodeNameSeparated : seq<sep, nodeName, sep>
 {
 };
-struct nodeDigital
-        : seq<sep, opt<portModifierDigital>, opt<portInversion>, rep_min<1, nodeNameSeparated>>
+struct nodeDigital : seq<sep, opt<portModifierDigital>, opt<portInversion>, rep_min<1, nodeNameSeparated>>
 {
 };
 struct nodeSingle : seq<sep, if_must<portModifiersSingle, sep, rep_min<1, nodeNameSeparated>>>
 {
 };
-struct nodeDifferential
-        : seq<sep, if_must<portModifiersDifferential, sep, rep_min<2, nodeNameSeparated>>>
+struct nodeDifferential : seq<sep, if_must<portModifiersDifferential, sep, rep_min<2, nodeNameSeparated>>>
 {
 };
-struct nodeSequence : sor<nodeDifferential,
-                          nodeDigital,
-                          nodeSingle>
+struct nodeSequence : sor<nodeDifferential, nodeDigital, nodeSingle>
 {
 };
 
 struct vectorPattern : if_must<squareBracketO, until<squareBracketC, nodeSequence>>
 {
 };
-struct vectorExpr : seq<opt<portModifierDigital>, opt<portModifiersDifferential>,
-                        opt<portModifiersSingle>, sep, vectorPattern>
+struct vectorExpr
+        : seq<opt<portModifierDigital>, opt<portModifiersDifferential>, opt<portModifiersSingle>, sep, vectorPattern>
 {
 };
-struct nodeSequenceGrammar : must<at<rep_min<0, validPortTypes>>, sep,
-                                  plus<sor<vectorExpr,
-                                           nodeSequence>>,
-                                       not_at<squareBracketC>>
+struct nodeSequenceGrammar
+        : must<at<rep_min<0, validPortTypes>>, sep, plus<sor<vectorExpr, nodeSequence>>, not_at<squareBracketC>>
 {
 };
 
@@ -142,12 +123,10 @@ template <>
 inline constexpr auto errorMessage<plus<sor<vectorExpr, nodeSequence>>> =
         "Expected at least one '?', are all modifiers and vectors correct?";
 template <>
-inline constexpr auto errorMessage<until<squareBracketC, nodeSequence>> =
-        "Vectors [ must be closed ] and not nested.";
+inline constexpr auto errorMessage<until<squareBracketC, nodeSequence>> = "Vectors [ must be closed ] and not nested.";
 template <>
-inline constexpr auto
-        errorMessage<sor<portModifierDifferentialNames, portModifiersSingleNames, istring<'d'>>> =
-                "Port type is invalid. '%%' needs to be followed by a valid name.";
+inline constexpr auto errorMessage<sor<portModifierDifferentialNames, portModifiersSingleNames, istring<'d'>>> =
+        "Port type is invalid. '%%' needs to be followed by a valid name.";
 template <>
 inline constexpr auto errorMessage<at<rep_min<0, validPortTypes>>> = "";
 template <>
@@ -156,8 +135,7 @@ inline constexpr auto errorMessage<rep_min<1, nodeNameSeparated>> =
 template <>
 inline constexpr auto errorMessage<not_at<invertionSeparated>> = "'~~' is not supported.";
 template <>
-inline constexpr auto errorMessage<not_at<one<'%'>>> =
-        "'~ %%d' not supported, consider changing to '%%d ~'.";
+inline constexpr auto errorMessage<not_at<one<'%'>>> = "'~ %%d' not supported, consider changing to '%%d ~'.";
 template <>
 inline constexpr auto errorMessage<rep_min<2, nodeNameSeparated>> =
         "Differential ports need two nodes, and '~' is not supported for those nodes. Also check "
@@ -165,8 +143,7 @@ inline constexpr auto errorMessage<rep_min<2, nodeNameSeparated>> =
 template <>
 inline constexpr auto errorMessage<not_at<squareBracketO>> = "'~[' not supported.";
 template <>
-inline constexpr auto errorMessage<not_at<squareBracketC>> =
-        "Vector is either empty, open or nested.";
+inline constexpr auto errorMessage<not_at<squareBracketC>> = "Vector is either empty, open or nested.";
 template <>
 inline constexpr auto errorMessage<sep> = "";
 

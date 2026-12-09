@@ -27,11 +27,12 @@ namespace CLI
 {
 struct JOBSET_COMMAND : public COMMAND
 {
-    JOBSET_COMMAND() : COMMAND( "jobset" )
+    JOBSET_COMMAND() :
+            COMMAND( "jobset" )
     {
         m_argParser.add_description( UTF8STDSTR( _( "Jobset" ) ) );
     }
 };
-}
+} // namespace CLI
 
 #endif

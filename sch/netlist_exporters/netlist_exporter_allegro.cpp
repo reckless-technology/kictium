@@ -31,7 +31,7 @@
 #include <fmt/ranges.h>
 
 bool NETLIST_EXPORTER_ALLEGRO::writeNetlist( const wxString& aOutFileName, unsigned /* aNetlistOptions */,
-                                             REPORTER& aReporter )
+                                             REPORTER&       aReporter )
 {
     m_f = nullptr;
     bool success = true;
@@ -83,7 +83,7 @@ bool NETLIST_EXPORTER_ALLEGRO::writeNetlist( const wxString& aOutFileName, unsig
 
         fmt::print( m_f, "$END\n" );
     }
-    catch (...)
+    catch( ... )
     {
         success = false;
     }
@@ -97,10 +97,8 @@ bool NETLIST_EXPORTER_ALLEGRO::writeNetlist( const wxString& aOutFileName, unsig
 }
 
 
-bool NETLIST_EXPORTER_ALLEGRO::CompareSymbolSheetpath( const std::pair<SCH_SYMBOL*,
-                                                       SCH_SHEET_PATH>& aItem1,
-                                                       const std::pair<SCH_SYMBOL*,
-                                                       SCH_SHEET_PATH>& aItem2 )
+bool NETLIST_EXPORTER_ALLEGRO::CompareSymbolSheetpath( const std::pair<SCH_SYMBOL*, SCH_SHEET_PATH>& aItem1,
+                                                       const std::pair<SCH_SYMBOL*, SCH_SHEET_PATH>& aItem2 )
 {
     wxString refText1 = aItem1.first->GetRef( &aItem1.second );
     wxString refText2 = aItem2.first->GetRef( &aItem2.second );
@@ -114,8 +112,7 @@ bool NETLIST_EXPORTER_ALLEGRO::CompareSymbolSheetpath( const std::pair<SCH_SYMBO
 }
 
 
-bool NETLIST_EXPORTER_ALLEGRO::CompareSymbolRef( const wxString& aRefText1,
-                                                 const wxString& aRefText2 )
+bool NETLIST_EXPORTER_ALLEGRO::CompareSymbolRef( const wxString& aRefText1, const wxString& aRefText2 )
 {
     // A sheet suffix follows the number, so R2_M1 still sorts before R10_M1
     return StrNumCmp( aRefText1, aRefText2 ) < 0;
@@ -141,14 +138,12 @@ void NETLIST_EXPORTER_ALLEGRO::extractComponentsInfo()
     {
         m_schematic->SetCurrentSheet( sheet );
 
-        auto cmp =
-                [&sheet]( SCH_SYMBOL* a, SCH_SYMBOL* b )
-                {
-                    return ( StrNumCmp( a->GetRef( &sheet, false ),
-                                        b->GetRef( &sheet, false ), CMP_T::IGNORE_CASE ) < 0 );
-                };
+        auto cmp = [&sheet]( SCH_SYMBOL* a, SCH_SYMBOL* b )
+        {
+            return ( StrNumCmp( a->GetRef( &sheet, false ), b->GetRef( &sheet, false ), CMP_T::IGNORE_CASE ) < 0 );
+        };
 
-        std::set<SCH_SYMBOL*, decltype( cmp )> ordered_symbols( cmp );
+        std::set<SCH_SYMBOL*, decltype( cmp )>      ordered_symbols( cmp );
         std::multiset<SCH_SYMBOL*, decltype( cmp )> extra_units( cmp );
 
         for( SCH_ITEM* item : sheet.LastScreen()->Items().OfType( SCH_SYMBOL_T ) )
@@ -186,8 +181,8 @@ void NETLIST_EXPORTER_ALLEGRO::extractComponentsInfo()
             if( symbol->GetLibPins().empty() )
                 continue;
 
-            m_packageProperties.insert( std::pair<wxString, wxString>( formatRoom( sheet ),
-                                                                       symbol->GetRef( &sheet ) ) );
+            m_packageProperties.insert(
+                    std::pair<wxString, wxString>( formatRoom( sheet ), symbol->GetRef( &sheet ) ) );
             m_orderedSymbolsSheetpath.push_back( std::pair<SCH_SYMBOL*, SCH_SHEET_PATH>( symbol, sheet ) );
         }
     }
@@ -195,8 +190,7 @@ void NETLIST_EXPORTER_ALLEGRO::extractComponentsInfo()
     struct NET_RECORD
     {
         NET_RECORD( const wxString& aName ) :
-            m_Name( aName )
-        {};
+                m_Name( aName ) {};
 
         wxString              m_Name;
         std::vector<NET_NODE> m_Nodes;
@@ -220,7 +214,7 @@ void NETLIST_EXPORTER_ALLEGRO::extractComponentsInfo()
 
     // Netlist ordering: Net name, then ref des, then pin name
     std::sort( nets.begin(), nets.end(),
-               []( const NET_RECORD* a, const NET_RECORD*b )
+               []( const NET_RECORD* a, const NET_RECORD* b )
                {
                    return StrNumCmp( a->m_Name, b->m_Name ) < 0;
                } );
@@ -244,13 +238,13 @@ void NETLIST_EXPORTER_ALLEGRO::extractComponentsInfo()
         // units.  If the user connects the pins on each unit, they will appear on separate
         // subgraphs.  Remove those here:
         alg::remove_duplicates( net_record->m_Nodes,
-                []( const NET_NODE& a, const NET_NODE& b )
-                {
-                    wxString refA = a.m_Pin->GetParentSymbol()->GetRef( &a.m_Sheet );
-                    wxString refB = b.m_Pin->GetParentSymbol()->GetRef( &b.m_Sheet );
+                                []( const NET_NODE& a, const NET_NODE& b )
+                                {
+                                    wxString refA = a.m_Pin->GetParentSymbol()->GetRef( &a.m_Sheet );
+                                    wxString refB = b.m_Pin->GetParentSymbol()->GetRef( &b.m_Sheet );
 
-                    return refA == refB && a.m_Pin->GetShownNumber() == b.m_Pin->GetShownNumber();
-                } );
+                                    return refA == refB && a.m_Pin->GetShownNumber() == b.m_Pin->GetShownNumber();
+                                } );
 
         for( const NET_NODE& netNode : net_record->m_Nodes )
         {
@@ -271,7 +265,7 @@ void NETLIST_EXPORTER_ALLEGRO::extractComponentsInfo()
 
 bool NETLIST_EXPORTER_ALLEGRO::toAllegroPackages()
 {
-    int groupCount = 1;
+    int      groupCount = 1;
     wxString deviceFileCreatingError = wxString( "" );
 
     //Group the components......
@@ -308,7 +302,7 @@ bool NETLIST_EXPORTER_ALLEGRO::toAllegroPackages()
                 if( m_orderedSymbolsSheetpath.size() == 0 )
                     break;
                 else
-                    continue;   // Don't increment iterator; we want the item that replaced the erased one
+                    continue; // Don't increment iterator; we want the item that replaced the erased one
             }
 
             ++it;
@@ -333,7 +327,7 @@ bool NETLIST_EXPORTER_ALLEGRO::toAllegroPackages()
         auto beginIter = pairIter.first;
         auto endIter = pairIter.second;
 
-        SCH_SYMBOL* sym = ( beginIter->second ).first;
+        SCH_SYMBOL*    sym = ( beginIter->second ).first;
         SCH_SHEET_PATH sheetPath = ( beginIter->second ).second;
 
         wxString valueText = sym->GetValue( &sheetPath, RAW_VALUE, m_exportVariant );
@@ -360,8 +354,8 @@ bool NETLIST_EXPORTER_ALLEGRO::toAllegroPackages()
 
         for( auto iter = beginIter; iter != endIter; iter++ )
         {
-            symbolSheetpaths.push_back( std::pair<SCH_SYMBOL*, SCH_SHEET_PATH>( iter->second.first,
-                                                                                iter->second.second ) );
+            symbolSheetpaths.push_back(
+                    std::pair<SCH_SYMBOL*, SCH_SHEET_PATH>( iter->second.first, iter->second.second ) );
         }
 
         std::stable_sort( symbolSheetpaths.begin(), symbolSheetpaths.end(),
@@ -373,7 +367,7 @@ bool NETLIST_EXPORTER_ALLEGRO::toAllegroPackages()
         compPackageMap.insert( std::pair( deviceType, compPackageStruct ) );
 
         // Write out the corresponding device file
-        FILE* d = nullptr;
+        FILE*    d = nullptr;
         wxString deviceFileName = wxFileName( m_exportPath, deviceType, wxString( "txt" ) ).GetFullPath();
 
         if( ( d = wxFopen( deviceFileName, wxT( "wt" ) ) ) == nullptr )
@@ -456,14 +450,14 @@ bool NETLIST_EXPORTER_ALLEGRO::toAllegroPackages()
         propArray.Add( "mfr_pn" );
         wxString data = getGroupField( groupIndex, propArray );
 
-        if(!data.IsEmpty())
+        if( !data.IsEmpty() )
             fmt::print( d, "PACKAGEPROP {} {}\n", TO_UTF8( propArray[0] ), TO_UTF8( data ) );
 
         propArray.clear();
         propArray.Add( "HEIGHT" );
         data = getGroupField( groupIndex, propArray );
 
-        if(!data.IsEmpty())
+        if( !data.IsEmpty() )
             fmt::print( d, "PACKAGEPROP {} {}\n", TO_UTF8( propArray[0] ), TO_UTF8( data ) );
 
         fmt::print( d, "END\n" );
@@ -493,23 +487,18 @@ bool NETLIST_EXPORTER_ALLEGRO::toAllegroPackages()
         }
         else if( tolerance.IsEmpty() )
         {
-            fmt::print( m_f, "! '{}' ! '{}' ; ",
-                        TO_UTF8( deviceType ),
-                        TO_UTF8( value ) );
+            fmt::print( m_f, "! '{}' ! '{}' ; ", TO_UTF8( deviceType ), TO_UTF8( value ) );
         }
         else
         {
-            fmt::print( m_f, "! '{}' ! '{}' ! {} ; ",
-                        TO_UTF8( deviceType ),
-                        TO_UTF8( value ),
-                        TO_UTF8( tolerance ) );
+            fmt::print( m_f, "! '{}' ! '{}' ! {} ; ", TO_UTF8( deviceType ), TO_UTF8( value ), TO_UTF8( tolerance ) );
         }
 
         std::vector<std::pair<SCH_SYMBOL*, SCH_SHEET_PATH>> symbolSheetpaths = iter->second.m_symbolSheetpaths;
 
         std::vector<wxString> refTexts;
 
-        for( const auto& [ sym, sheetPath ] : symbolSheetpaths)
+        for( const auto& [sym, sheetPath] : symbolSheetpaths )
             refTexts.push_back( sym->GetRef( &sheetPath ) );
 
         fmt::print( m_f, "{}", fmt::join( refTexts, ",\n\t" ) );
@@ -602,7 +591,7 @@ wxString NETLIST_EXPORTER_ALLEGRO::getGroupField( int aGroupIndex, const wxArray
 
     for( auto iter = pairIter.first; iter != pairIter.second; ++iter )
     {
-        SCH_SYMBOL* sym = ( iter->second ).first;
+        SCH_SYMBOL*    sym = ( iter->second ).first;
         SCH_SHEET_PATH sheetPath = ( iter->second ).second;
 
         for( const wxString& field : aFieldArray )
@@ -668,8 +657,7 @@ wxString NETLIST_EXPORTER_ALLEGRO::formatRoom( const SCH_SHEET_PATH& aSheetPath 
 
     for( wxUniChar c : path )
     {
-        if( ( c >= 'a' && c <= 'z' ) || ( c >= 'A' && c <= 'Z' ) || ( c >= '0' && c <= '9' )
-            || c == '_' || c == '-' )
+        if( ( c >= 'a' && c <= 'z' ) || ( c >= 'A' && c <= 'Z' ) || ( c >= '0' && c <= '9' ) || c == '_' || c == '-' )
         {
             roomName << c;
         }
@@ -768,7 +756,7 @@ void NETLIST_EXPORTER_ALLEGRO::toAllegroNets()
             // Emit the resolved footprint pad number(s), not the raw symbol pin number, so a
             // remapped pin's net lands on the right pad when the board reads this netlist
             // (issue #2282).  Shared with the PIN_INFO path via resolvePadNumbers.
-            for( const wxString& num :  resolvePadNumbers( netNode.m_Pin, netNode.m_Sheet ) )
+            for( const wxString& num : resolvePadNumbers( netNode.m_Pin, netNode.m_Sheet ) )
                 nets.push_back( refText + wxString( "." ) + num );
         }
 
@@ -805,9 +793,9 @@ void NETLIST_EXPORTER_ALLEGRO::reportUnsafeRefs( REPORTER& aReporter ) const
 
         if( ref.find_first_of( unsafe ) != wxString::npos )
         {
-            aReporter.Report( wxString::Format( _( "Reference %s contains a character Allegro rejects (%s)." ), ref,
-                                                unsafe ),
-                              RPT_SEVERITY_WARNING );
+            aReporter.Report(
+                    wxString::Format( _( "Reference %s contains a character Allegro rejects (%s)." ), ref, unsafe ),
+                    RPT_SEVERITY_WARNING );
         }
     }
 }

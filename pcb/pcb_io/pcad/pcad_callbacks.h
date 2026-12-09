@@ -35,26 +35,24 @@ enum LAYER_TYPE_T
 
 struct TLAYER
 {
-    PCB_LAYER_ID  KiCadLayer;
-    LAYER_TYPE_T  layerType = LAYER_TYPE_SIGNAL;
-    wxString      netNameRef;
-    bool          hasContent;
+    PCB_LAYER_ID KiCadLayer;
+    LAYER_TYPE_T layerType = LAYER_TYPE_SIGNAL;
+    wxString     netNameRef;
+    bool         hasContent;
 };
 
 namespace PCAD2KICAD
 {
-    class PCAD_CALLBACKS
-    {
-    public:
-        virtual ~PCAD_CALLBACKS()
-        {
-        }
+class PCAD_CALLBACKS
+{
+public:
+    virtual ~PCAD_CALLBACKS() {}
 
-        virtual PCB_LAYER_ID  GetKiCadLayer( int aPCadLayer ) const = 0;
-        virtual LAYER_TYPE_T  GetLayerType( int aPCadLayer ) const = 0;
-        virtual wxString      GetLayerNetNameRef( int aPCadLayer ) const = 0;
-        virtual int           GetNetCode( const wxString& netName ) const = 0;
-    };
-}
+    virtual PCB_LAYER_ID GetKiCadLayer( int aPCadLayer ) const = 0;
+    virtual LAYER_TYPE_T GetLayerType( int aPCadLayer ) const = 0;
+    virtual wxString     GetLayerNetNameRef( int aPCadLayer ) const = 0;
+    virtual int          GetNetCode( const wxString& netName ) const = 0;
+};
+} // namespace PCAD2KICAD
 
-#endif    // PCAD_CALLBACKS_H
+#endif // PCAD_CALLBACKS_H

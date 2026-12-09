@@ -32,10 +32,10 @@ wxString GetRefDesPrefix( const wxString& aRefDes )
 {
     // find the first non-digit, non-question-mark character from the back
     auto res = std::find_if( aRefDes.rbegin(), aRefDes.rend(),
-            []( wxUniChar aChr )
-            {
-                return aChr != '?' && !std::isdigit( aChr );
-            } );
+                             []( wxUniChar aChr )
+                             {
+                                 return aChr != '?' && !std::isdigit( aChr );
+                             } );
 
     return { aRefDes.begin(), res.base() };
 }
@@ -43,7 +43,7 @@ wxString GetRefDesPrefix( const wxString& aRefDes )
 
 wxString GetRefDesUnannotated( const wxString& aSource )
 {
-   return UTIL::GetRefDesPrefix( aSource ) + wxT( "?" );
+    return UTIL::GetRefDesPrefix( aSource ) + wxT( "?" );
 }
 
 
@@ -100,11 +100,10 @@ wxString FormatRefDesRanges( const std::vector<std::pair<wxString, wxString>>& a
                                  < std::find( suffixOrder.begin(), suffixOrder.end(), b.second );
                       } );
 
-    auto composed =
-            [&]( size_t aIndex )
-            {
-                return sorted[aIndex].first + sorted[aIndex].second;
-            };
+    auto composed = [&]( size_t aIndex )
+    {
+        return sorted[aIndex].first + sorted[aIndex].second;
+    };
 
     wxString retVal;
     size_t   i = 0;
@@ -126,8 +125,8 @@ wxString FormatRefDesRanges( const std::vector<std::pair<wxString, wxString>>& a
             wxString        nextNumberText = nextReference.Mid( nextPrefix.length() );
             long            nextNumber;
 
-            if( nextPrefix != prefix || sorted[i + range].second != suffix
-                || !nextNumberText.ToLong( &nextNumber ) || nextNumber != number + static_cast<long>( range ) )
+            if( nextPrefix != prefix || sorted[i + range].second != suffix || !nextNumberText.ToLong( &nextNumber )
+                || nextNumber != number + static_cast<long>( range ) )
             {
                 break;
             }

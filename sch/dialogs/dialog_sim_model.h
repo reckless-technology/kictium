@@ -58,8 +58,7 @@ public:
         MODEL
     };
 
-    DIALOG_SIM_MODEL( wxWindow* aParent, EDA_BASE_FRAME* aFrame, T& aSymbol,
-                      std::vector<SCH_FIELD>& aFields );
+    DIALOG_SIM_MODEL( wxWindow* aParent, EDA_BASE_FRAME* aFrame, T& aSymbol, std::vector<SCH_FIELD>& aFields );
 
     ~DIALOG_SIM_MODEL();
 
@@ -86,20 +85,19 @@ private:
 
     void removeOrphanedPinAssignments( SIM_MODEL* aModel );
 
-    bool loadLibrary( const wxString& aLibraryPath, REPORTER& aReporter,
-                      bool aForceReload = false );
+    bool loadLibrary( const wxString& aLibraryPath, REPORTER& aReporter, bool aForceReload = false );
 
-    void addParamPropertyIfRelevant( SIM_MODEL* aModel, int aParamIndex );
+    void          addParamPropertyIfRelevant( SIM_MODEL* aModel, int aParamIndex );
     wxPGProperty* newParamProperty( SIM_MODEL* aModel, int aParamIndex ) const;
 
     int findSymbolPinRow( const wxString& aSymbolPinNumber ) const;
 
-    SIM_MODEL& curModel() const;
+    SIM_MODEL&         curModel() const;
     const SIM_LIBRARY* library() const;
 
     wxString getSymbolPinString( int aSymbolPinNumber ) const;
     wxString getModelPinString( SIM_MODEL* aModel, int aModelPinIndex ) const;
-    int getModelPinIndex( const wxString& aModelPinString ) const;
+    int      getModelPinIndex( const wxString& aModelPinString ) const;
 
     void onRadioButton( wxCommandEvent& aEvent ) override;
     void onLibraryPathText( wxCommandEvent& aEvent ) override;
@@ -135,35 +133,35 @@ private:
     bool isIbisLoaded() { return dynamic_cast<const SIM_LIBRARY_IBIS*>( library() ); }
 
 private:
-    EDA_BASE_FRAME*              m_frame;
-    T&                           m_symbol;
-    std::vector<SCH_FIELD>&      m_fields;
+    EDA_BASE_FRAME*         m_frame;
+    T&                      m_symbol;
+    std::vector<SCH_FIELD>& m_fields;
 
     std::vector<EMBEDDED_FILES*> m_filesStack;
 
     // Original Value text saved before parking the ${SIM.PARAMS} placeholder, restored verbatim if
     // the user opts out of storing parameters in Value.
-    wxString                     m_inferredValueRestore;
-    bool                         m_inferredValueOverwritten;
+    wxString m_inferredValueRestore;
+    bool     m_inferredValueOverwritten;
 
-    SIM_LIB_MGR                  m_libraryModelsMgr;
-    SIM_LIB_MGR                  m_builtinModelsMgr;
-    wxString                     m_prevLibrary;
-    const SIM_MODEL*             m_prevModel;
+    SIM_LIB_MGR      m_libraryModelsMgr;
+    SIM_LIB_MGR      m_builtinModelsMgr;
+    wxString         m_prevLibrary;
+    const SIM_MODEL* m_prevModel;
 
-    std::map<wxString, int>            m_modelListBoxEntryToLibraryIdx;
+    std::map<wxString, int> m_modelListBoxEntryToLibraryIdx;
 
     std::vector<SCH_PIN*>                          m_sortedPartPins; ///< Pins of the current part.
     std::map<SIM_MODEL::DEVICE_T, SIM_MODEL::TYPE> m_curModelTypeOfDeviceType;
     SIM_MODEL::TYPE                                m_curModelType;
 
-    SCINTILLA_TRICKS*       m_scintillaTricksCode;
-    SCINTILLA_TRICKS*       m_scintillaTricksSubckt;
+    SCINTILLA_TRICKS* m_scintillaTricksCode;
+    SCINTILLA_TRICKS* m_scintillaTricksSubckt;
 
-    wxPGProperty*           m_firstCategory;            // Used to add principal parameters to root.
-    wxPGProperty*           m_prevParamGridSelection;
+    wxPGProperty* m_firstCategory; // Used to add principal parameters to root.
+    wxPGProperty* m_prevParamGridSelection;
 
-    int                     m_lastParamGridWidth;
+    int m_lastParamGridWidth;
 };
 
 #endif /* DIALOG_SIM_MODEL_H */

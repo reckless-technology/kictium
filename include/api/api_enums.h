@@ -20,10 +20,10 @@
 #ifndef KICAD_API_ENUMS_H
 #define KICAD_API_ENUMS_H
 
-template<typename KiCadEnum, typename ProtoEnum>
+template <typename KiCadEnum, typename ProtoEnum>
 KiCadEnum FromProtoEnum( ProtoEnum aEnumValue );
 
-template<typename KiCadEnum, typename ProtoEnum>
+template <typename KiCadEnum, typename ProtoEnum>
 ProtoEnum ToProtoEnum( KiCadEnum aEnumValue );
 
 #endif //KICAD_API_ENUMS_H

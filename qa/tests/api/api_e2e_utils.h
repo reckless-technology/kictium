@@ -112,7 +112,10 @@ private:
 class API_TEST_CLIENT
 {
 public:
-    API_TEST_CLIENT() : m_client( 10000 ) {}
+    API_TEST_CLIENT() :
+            m_client( 10000 )
+    {
+    }
 
     bool Connect( const wxString& aSocketUrl ) { return m_client.Connect( aSocketUrl ); }
     void Disconnect() { m_client.Disconnect(); }
@@ -782,14 +785,12 @@ private:
         {
             if( WIFSIGNALED( status ) )
             {
-                BOOST_TEST_MESSAGE( wxString::Format( "api-server killed by signal %d (%s)",
-                                                      WTERMSIG( status ),
+                BOOST_TEST_MESSAGE( wxString::Format( "api-server killed by signal %d (%s)", WTERMSIG( status ),
                                                       strsignal( WTERMSIG( status ) ) ) );
             }
             else if( WIFEXITED( status ) )
             {
-                BOOST_TEST_MESSAGE( wxString::Format( "api-server exited with code %d",
-                                                      WEXITSTATUS( status ) ) );
+                BOOST_TEST_MESSAGE( wxString::Format( "api-server exited with code %d", WEXITSTATUS( status ) ) );
             }
 
             return false;
@@ -806,11 +807,11 @@ private:
 #ifdef __WXMSW__
     HANDLE m_job = nullptr;
 #endif
-    wxString            m_socketPath;
-    wxString            m_socketUrl;
-    wxString            m_stdout;
-    wxString            m_stderr;
-    mutable int         m_exitCode = 0;
+    wxString    m_socketPath;
+    wxString    m_socketUrl;
+    wxString    m_stdout;
+    wxString    m_stderr;
+    mutable int m_exitCode = 0;
 };
 
 
@@ -826,15 +827,9 @@ private:
 class API_SERVER_E2E_FIXTURE
 {
 public:
-    API_SERVER_E2E_FIXTURE()
-    {
-        m_cliPath = wxString::FromUTF8( QA_KICAD_CLI_PATH );
-    }
+    API_SERVER_E2E_FIXTURE() { m_cliPath = wxString::FromUTF8( QA_KICAD_CLI_PATH ); }
 
-    ~API_SERVER_E2E_FIXTURE()
-    {
-        API_SERVER_MANAGER::Instance().Client().CloseAllDocuments();
-    }
+    ~API_SERVER_E2E_FIXTURE() { API_SERVER_MANAGER::Instance().Client().CloseAllDocuments(); }
 
     /// Starts the API server if not already running.  If running, closes any open documents.
     bool Start( const wxString& aCliPathOverride = wxString() )

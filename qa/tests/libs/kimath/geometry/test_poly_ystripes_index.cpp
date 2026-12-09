@@ -84,9 +84,9 @@ BOOST_AUTO_TEST_CASE( CorrectnessAllStrategiesAgree )
     int inside = 0;
 
     auto nearEdge = []( int v, int lo, int hi )
-                    {
-                        return std::abs( v - lo ) <= MARGIN || std::abs( v - hi ) <= MARGIN;
-                    };
+    {
+        return std::abs( v - lo ) <= MARGIN || std::abs( v - hi ) <= MARGIN;
+    };
 
     for( const VECTOR2I& pt : generateRandomPoints( sampleArea, 10000, 42 ) )
     {
@@ -128,15 +128,15 @@ BOOST_AUTO_TEST_CASE( CorrectnessEdgeCases )
     };
 
     const std::vector<TEST_POINT> cases = {
-        { { 500000, 500000 },   true,  "center" },
-        { { 100000, 100000 },   true,  "inside near corner" },
-        { { 900000, 900000 },   true,  "inside far corner" },
-        { { -100000, 500000 },  false, "outside left" },
-        { { 500000, -100000 },  false, "outside above" },
-        { { 1500000, 500000 },  false, "outside right" },
-        { { 500000, 1500000 },  false, "outside below" },
+        { { 500000, 500000 }, true, "center" },
+        { { 100000, 100000 }, true, "inside near corner" },
+        { { 900000, 900000 }, true, "inside far corner" },
+        { { -100000, 500000 }, false, "outside left" },
+        { { 500000, -100000 }, false, "outside above" },
+        { { 1500000, 500000 }, false, "outside right" },
+        { { 500000, 1500000 }, false, "outside below" },
         { { 500000, -1000000 }, false, "outside Y range above" },
-        { { 500000, 3000000 },  false, "outside Y range below" },
+        { { 500000, 3000000 }, false, "outside Y range below" },
     };
 
     for( const TEST_POINT& tc : cases )
@@ -174,10 +174,10 @@ BOOST_AUTO_TEST_CASE( CorrectnessPolygonWithHoles )
     ystripes.Build( poly );
 
     const std::vector<std::pair<VECTOR2I, bool>> cases = {
-        { { 100, 100 },  true },
-        { { 500, 500 },  false },
+        { { 100, 100 }, true },
+        { { 500, 500 }, false },
         { { 1500, 500 }, false },
-        { { 800, 200 },  true },
+        { { 800, 200 }, true },
     };
 
     for( const auto& [pt, expected] : cases )

@@ -42,7 +42,7 @@
 
 namespace
 {
-const int MM = pcbIUScale.mmToIU( 1.0 );
+const int   MM = pcbIUScale.mmToIU( 1.0 );
 const char* CTRL_BOARD = "../common/git/mdw_ctrl_board/ctrl-board.kicad_pcb";
 
 
@@ -483,8 +483,7 @@ BOOST_FIXTURE_TEST_CASE( FootprintEditorSpacesPadsEvenly, PCB_SNAP_FIXTURE )
     BOOST_CHECK( std::any_of( result.accepted.begin(), result.accepted.end(),
                               []( const SNAP_STABLE_ID& aId )
                               {
-                                  return aId.kind == SNAP_ID_KIND::COPY_GAP_X
-                                         || aId.kind == SNAP_ID_KIND::EQUAL_GAP_X;
+                                  return aId.kind == SNAP_ID_KIND::COPY_GAP_X || aId.kind == SNAP_ID_KIND::EQUAL_GAP_X;
                               } ) );
 }
 
@@ -503,8 +502,7 @@ BOOST_FIXTURE_TEST_CASE( BoardKeepsPadsInsideTheirFootprint, PCB_SNAP_FIXTURE )
     BOOST_CHECK( std::none_of( result.accepted.begin(), result.accepted.end(),
                                []( const SNAP_STABLE_ID& aId )
                                {
-                                   return aId.kind == SNAP_ID_KIND::COPY_GAP_X
-                                          || aId.kind == SNAP_ID_KIND::EQUAL_GAP_X;
+                                   return aId.kind == SNAP_ID_KIND::COPY_GAP_X || aId.kind == SNAP_ID_KIND::EQUAL_GAP_X;
                                } ) );
 }
 
@@ -729,7 +727,7 @@ BOOST_FIXTURE_TEST_CASE( AlignmentGuideSurvivesPresentationReset, PCB_SNAP_FIXTU
                                         []( const SNAP_GUIDE& aGuide )
                                         {
                                            return aGuide.style == SNAP_GUIDE_STYLE::SNAP_LINE;
-                                       } );
+                                        } );
     BOOST_REQUIRE( guideIt != result.guides.end() );
     const SNAP_LINE_MANAGER& snapLines = helper->SnapManager().GetSnapLineManager();
     BOOST_REQUIRE( snapLines.GetSnapLineOrigin() );

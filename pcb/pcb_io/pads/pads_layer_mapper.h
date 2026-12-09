@@ -91,13 +91,11 @@ public:
      * Suggested KiCad layer for a PADS layer. @p aType overrides the type derived from
      * the layer number when known.
      */
-    PCB_LAYER_ID GetAutoMapLayer( int aPadsLayer,
-                                   PADS_LAYER_TYPE aType = PADS_LAYER_TYPE::UNKNOWN ) const;
+    PCB_LAYER_ID GetAutoMapLayer( int aPadsLayer, PADS_LAYER_TYPE aType = PADS_LAYER_TYPE::UNKNOWN ) const;
 
     LSET GetPermittedLayers( PADS_LAYER_TYPE aType ) const;
 
-    std::vector<INPUT_LAYER_DESC> BuildInputLayerDescriptions(
-            const std::vector<PADS_LAYER_INFO>& aLayerInfos ) const;
+    std::vector<INPUT_LAYER_DESC> BuildInputLayerDescriptions( const std::vector<PADS_LAYER_INFO>& aLayerInfos ) const;
 
     void AddLayerNameMapping( const std::string& aName, PADS_LAYER_TYPE aType );
 
@@ -121,11 +119,11 @@ public:
     static constexpr int LAYER_BOARD_OUTLINE = 1;
 
 private:
-    int m_copperLayerCount;
+    int                                    m_copperLayerCount;
     std::map<std::string, PADS_LAYER_TYPE> m_layerNameMap;
 
     PCB_LAYER_ID mapInnerCopperLayer( int aPadsLayer ) const;
-    std::string normalizeLayerName( const std::string& aName ) const;
+    std::string  normalizeLayerName( const std::string& aName ) const;
 };
 
 #endif // PADS_LAYER_MAPPER_H

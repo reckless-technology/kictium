@@ -25,9 +25,7 @@
 
 
 CLI::SYM_DIFF_COMMAND::SYM_DIFF_COMMAND() :
-        DIFF_COMMAND( _( "Diff two .kicad_sym symbol libraries" ),
-                      "file1", _( "Reference .kicad_sym file" ), "FILE1",
-                      "file2", _( "Comparison .kicad_sym file" ), "FILE2",
-                      KIWAY::FACE_SCH )
+        DIFF_COMMAND( _( "Diff two .kicad_sym symbol libraries" ), "file1", _( "Reference .kicad_sym file" ), "FILE1",
+                      "file2", _( "Comparison .kicad_sym file" ), "FILE2", KIWAY::FACE_SCH )
 {
 }

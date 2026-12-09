@@ -90,13 +90,13 @@
 typedef VECTOR2I::extended_type ecoord;
 
 // Keep this odd so that it can never match a "real" pointer
-#define ENTERED_GROUP_MAGIC_NUMBER ( (BOARD*)777 )
+#define ENTERED_GROUP_MAGIC_NUMBER ( (BOARD*) 777 )
 
 struct CLEARANCE_CACHE_KEY
 {
-    const PNS::ITEM*  A;
-    const PNS::ITEM*  B;
-    bool              Flag;
+    const PNS::ITEM* A;
+    const PNS::ITEM* B;
+    bool             Flag;
 
     CLEARANCE_CACHE_KEY( const PNS::ITEM* aA, const PNS::ITEM* aB, bool aFlag ) :
             A( aA < aB ? aA : aB ),
@@ -113,21 +113,18 @@ struct CLEARANCE_CACHE_KEY
 
 namespace std
 {
-    template <>
-    struct hash<CLEARANCE_CACHE_KEY>
+template <>
+struct hash<CLEARANCE_CACHE_KEY>
+{
+    std::size_t operator()( const CLEARANCE_CACHE_KEY& k ) const noexcept
     {
-        std::size_t operator()( const CLEARANCE_CACHE_KEY& k ) const noexcept
-        {
-            size_t retval = 0xBADC0FFEE0DDF00D;
+        size_t retval = 0xBADC0FFEE0DDF00D;
 
-            hash_combine( retval,
-                          hash<const void*>()( k.A ),
-                          hash<const void*>()( k.B ),
-                          hash<int>()( k.Flag ) );
-            return retval;
-        }
-    };
-}
+        hash_combine( retval, hash<const void*>()( k.A ), hash<const void*>()( k.B ), hash<int>()( k.Flag ) );
+        return retval;
+    }
+};
+} // namespace std
 
 
 // Identifies a pair of items for the temporary clearance cache by their properties (net, layers,
@@ -241,25 +238,25 @@ struct TEMP_CLEARANCE_CACHE_KEY
 
 namespace std
 {
-    template <>
-    struct hash<TEMP_CLEARANCE_CACHE_KEY>
+template <>
+struct hash<TEMP_CLEARANCE_CACHE_KEY>
+{
+    std::size_t operator()( const TEMP_CLEARANCE_CACHE_KEY& k ) const noexcept
     {
-        std::size_t operator()( const TEMP_CLEARANCE_CACHE_KEY& k ) const noexcept
+        size_t retval = 0xBADC0FFEE0DDF00D;
+
+        for( const TEMP_CLEARANCE_CACHE_KEY::PARTICIPANT* s : { &k.A, &k.B } )
         {
-            size_t retval = 0xBADC0FFEE0DDF00D;
-
-            for( const TEMP_CLEARANCE_CACHE_KEY::PARTICIPANT* s : { &k.A, &k.B } )
-            {
-                hash_combine( retval, hash<const void*>()( s->boardItem ), hash<const void*>()( s->net ),
-                              hash<int>()( s->start.x ), hash<int>()( s->start.y ), hash<int>()( s->end.x ),
-                              hash<int>()( s->end.y ), hash<int>()( s->width ), hash<int>()( s->layerStart ),
-                              hash<int>()( s->layerEnd ), hash<int>()( s->kind ), hash<bool>()( s->freePad ) );
-            }
-
-            hash_combine( retval, hash<bool>()( k.Flag ) );
-            return retval;
+            hash_combine( retval, hash<const void*>()( s->boardItem ), hash<const void*>()( s->net ),
+                          hash<int>()( s->start.x ), hash<int>()( s->start.y ), hash<int>()( s->end.x ),
+                          hash<int>()( s->end.y ), hash<int>()( s->width ), hash<int>()( s->layerStart ),
+                          hash<int>()( s->layerEnd ), hash<int>()( s->kind ), hash<bool>()( s->freePad ) );
         }
-    };
+
+        hash_combine( retval, hash<bool>()( k.Flag ) );
+        return retval;
+    }
+};
 } // namespace std
 
 
@@ -272,31 +269,26 @@ struct HULL_CACHE_KEY
 
     bool operator==( const HULL_CACHE_KEY& other ) const
     {
-        return item == other.item
-                && clearance == other.clearance
-                && walkaroundThickness == other.walkaroundThickness
-                && layer == other.layer;
+        return item == other.item && clearance == other.clearance && walkaroundThickness == other.walkaroundThickness
+               && layer == other.layer;
     }
 };
 
 namespace std
 {
-    template <>
-    struct hash<HULL_CACHE_KEY>
+template <>
+struct hash<HULL_CACHE_KEY>
+{
+    std::size_t operator()( const HULL_CACHE_KEY& k ) const noexcept
     {
-        std::size_t operator()( const HULL_CACHE_KEY& k ) const noexcept
-        {
-            size_t retval = 0xBADC0FFEE0DDF00D;
+        size_t retval = 0xBADC0FFEE0DDF00D;
 
-            hash_combine( retval,
-                          hash<const void*>()( k.item ),
-                          hash<int>()( k.clearance ),
-                          hash<int>()( k.walkaroundThickness ),
-                          hash<int>()( k.layer ) );
-            return retval;
-        }
-    };
-}
+        hash_combine( retval, hash<const void*>()( k.item ), hash<int>()( k.clearance ),
+                      hash<int>()( k.walkaroundThickness ), hash<int>()( k.layer ) );
+        return retval;
+    }
+};
+} // namespace std
 
 
 class PNS_PCBNEW_RULE_RESOLVER : public PNS::RULE_RESOLVER
@@ -310,11 +302,10 @@ public:
     bool HasUserDefinedPhysicalConstraint() override;
 
     PNS::NET_HANDLE DpCoupledNet( PNS::NET_HANDLE aNet ) override;
-    int DpNetPolarity( PNS::NET_HANDLE aNet ) override;
-    bool DpNetPair( const PNS::ITEM* aItem, PNS::NET_HANDLE& aNetP,
-                    PNS::NET_HANDLE& aNetN ) override;
+    int             DpNetPolarity( PNS::NET_HANDLE aNet ) override;
+    bool            DpNetPair( const PNS::ITEM* aItem, PNS::NET_HANDLE& aNetP, PNS::NET_HANDLE& aNetN ) override;
 
-    int NetCode( PNS::NET_HANDLE aNet ) override;
+    int      NetCode( PNS::NET_HANDLE aNet ) override;
     wxString NetName( PNS::NET_HANDLE aNet ) override;
 
     bool IsInNetTie( const PNS::ITEM* aA ) override;
@@ -330,8 +321,7 @@ public:
      */
     bool IsKeepout( const PNS::ITEM* aObstacle, const PNS::ITEM* aItem, bool* aEnforce ) override;
 
-    bool QueryConstraint( PNS::CONSTRAINT_TYPE aType, const PNS::ITEM* aItemA,
-                          const PNS::ITEM* aItemB, int aLayer,
+    bool QueryConstraint( PNS::CONSTRAINT_TYPE aType, const PNS::ITEM* aItemA, const PNS::ITEM* aItemB, int aLayer,
                           PNS::CONSTRAINT* aConstraint ) override;
 
     int ClearanceEpsilon() const override { return m_clearanceEpsilon; }
@@ -340,8 +330,8 @@ public:
     void ClearCaches() override;
     void ClearTemporaryCaches() override;
 
-    const SHAPE_LINE_CHAIN& HullCache( const PNS::ITEM* aItem, int aClearance,
-                                       int aWalkaroundThickness, int aLayer ) override;
+    const SHAPE_LINE_CHAIN& HullCache( const PNS::ITEM* aItem, int aClearance, int aWalkaroundThickness,
+                                       int aLayer ) override;
 
 private:
     BOARD_ITEM* getBoardItem( const PNS::ITEM* aItem, PCB_LAYER_ID aBoardLayer, int aIdx = 0 );
@@ -367,7 +357,7 @@ private:
     // Cached for the routing session, as above: whether a clearance rule's condition can read an item's geometry.
     std::optional<bool> m_doClearanceRulesReadGeometry;
 
-    std::unordered_map<CLEARANCE_CACHE_KEY, int> m_clearanceCache;
+    std::unordered_map<CLEARANCE_CACHE_KEY, int>         m_clearanceCache;
     std::unordered_map<TEMP_CLEARANCE_CACHE_KEY, int>    m_tempClearanceCache;
     std::unordered_map<HULL_CACHE_KEY, SHAPE_LINE_CHAIN> m_hullCache;
 
@@ -379,13 +369,12 @@ private:
 };
 
 
-PNS_PCBNEW_RULE_RESOLVER::PNS_PCBNEW_RULE_RESOLVER( BOARD* aBoard,
-                                                    PNS::ROUTER_IFACE* aRouterIface ) :
-    m_routerIface( aRouterIface ),
-    m_board( aBoard ),
-    m_dummyTracks{ { aBoard }, { aBoard } },
-    m_dummyArcs{ { aBoard }, { aBoard } },
-    m_dummyVias{ { aBoard }, { aBoard } }
+PNS_PCBNEW_RULE_RESOLVER::PNS_PCBNEW_RULE_RESOLVER( BOARD* aBoard, PNS::ROUTER_IFACE* aRouterIface ) :
+        m_routerIface( aRouterIface ),
+        m_board( aBoard ),
+        m_dummyTracks{ { aBoard }, { aBoard } },
+        m_dummyArcs{ { aBoard }, { aBoard } },
+        m_dummyVias{ { aBoard }, { aBoard } }
 {
     for( PCB_TRACK& track : m_dummyTracks )
         track.SetFlags( ROUTER_TRANSIENT );
@@ -393,7 +382,7 @@ PNS_PCBNEW_RULE_RESOLVER::PNS_PCBNEW_RULE_RESOLVER( BOARD* aBoard,
     for( PCB_ARC& arc : m_dummyArcs )
         arc.SetFlags( ROUTER_TRANSIENT );
 
-    for ( PCB_VIA& via : m_dummyVias )
+    for( PCB_VIA& via : m_dummyVias )
         via.SetFlags( ROUTER_TRANSIENT );
 
     if( aBoard )
@@ -416,8 +405,7 @@ bool PNS_PCBNEW_RULE_RESOLVER::IsInNetTie( const PNS::ITEM* aA )
 }
 
 
-bool PNS_PCBNEW_RULE_RESOLVER::IsNetTieExclusion( const PNS::ITEM* aItem,
-                                                  const VECTOR2I& aCollisionPos,
+bool PNS_PCBNEW_RULE_RESOLVER::IsNetTieExclusion( const PNS::ITEM* aItem, const VECTOR2I& aCollisionPos,
                                                   const PNS::ITEM* aCollidingItem )
 {
     if( !aItem || !aCollidingItem )
@@ -427,8 +415,8 @@ bool PNS_PCBNEW_RULE_RESOLVER::IsNetTieExclusion( const PNS::ITEM* aItem,
     BOARD_ITEM* item = aItem->BoardItem();
     BOARD_ITEM* collidingItem = aCollidingItem->BoardItem();
 
-    FOOTPRINT*  collidingFp = collidingItem->GetParentFootprint();
-    FOOTPRINT*  itemFp      = item ? item->GetParentFootprint() : nullptr;
+    FOOTPRINT* collidingFp = collidingItem->GetParentFootprint();
+    FOOTPRINT* itemFp = item ? item->GetParentFootprint() : nullptr;
 
     if( collidingFp && itemFp && ( collidingFp == itemFp ) && itemFp->IsNetTie() )
     {
@@ -439,41 +427,38 @@ bool PNS_PCBNEW_RULE_RESOLVER::IsNetTieExclusion( const PNS::ITEM* aItem,
     if( drcEngine )
     {
         return drcEngine->IsNetTieExclusion( NetCode( aItem->Net() ),
-                                             m_routerIface->GetBoardLayerFromPNSLayer( aItem->Layer() ),
-                                             aCollisionPos, collidingItem );
+                                             m_routerIface->GetBoardLayerFromPNSLayer( aItem->Layer() ), aCollisionPos,
+                                             collidingItem );
     }
 
     return false;
 }
 
 
-bool PNS_PCBNEW_RULE_RESOLVER::IsKeepout( const PNS::ITEM* aObstacle, const PNS::ITEM* aItem,
-                                          bool* aEnforce )
+bool PNS_PCBNEW_RULE_RESOLVER::IsKeepout( const PNS::ITEM* aObstacle, const PNS::ITEM* aItem, bool* aEnforce )
 {
-    auto checkKeepout =
-            []( const ZONE* aKeepout, const BOARD_ITEM* aOther )
-            {
-                if( !aOther )
-                    return false;
+    auto checkKeepout = []( const ZONE* aKeepout, const BOARD_ITEM* aOther )
+    {
+        if( !aOther )
+            return false;
 
-                if( aKeepout->GetDoNotAllowTracks() && aOther->IsType( { PCB_ARC_T, PCB_TRACE_T } ) )
-                    return true;
+        if( aKeepout->GetDoNotAllowTracks() && aOther->IsType( { PCB_ARC_T, PCB_TRACE_T } ) )
+            return true;
 
-                if( aKeepout->GetDoNotAllowVias() && aOther->Type() == PCB_VIA_T )
-                    return true;
+        if( aKeepout->GetDoNotAllowVias() && aOther->Type() == PCB_VIA_T )
+            return true;
 
-                if( aKeepout->GetDoNotAllowPads() && aOther->Type() == PCB_PAD_T )
-                    return true;
+        if( aKeepout->GetDoNotAllowPads() && aOther->Type() == PCB_PAD_T )
+            return true;
 
-                // Incomplete test, but better than nothing:
-                if( aKeepout->GetDoNotAllowFootprints() && aOther->Type() == PCB_PAD_T )
-                {
-                    return !aKeepout->GetParentFootprint()
-                            || aKeepout->GetParentFootprint() != aOther->GetParentFootprint();
-                }
+        // Incomplete test, but better than nothing:
+        if( aKeepout->GetDoNotAllowFootprints() && aOther->Type() == PCB_PAD_T )
+        {
+            return !aKeepout->GetParentFootprint() || aKeepout->GetParentFootprint() != aOther->GetParentFootprint();
+        }
 
-                return false;
-            };
+        return false;
+    };
 
     if( aObstacle->Parent() && aObstacle->Parent()->Type() == PCB_ZONE_T )
     {
@@ -481,9 +466,8 @@ bool PNS_PCBNEW_RULE_RESOLVER::IsKeepout( const PNS::ITEM* aObstacle, const PNS:
 
         if( zone->GetIsRuleArea() && zone->HasKeepoutParametersSet() )
         {
-            *aEnforce = checkKeepout( zone,
-                                      getBoardItem( aItem, m_routerIface->GetBoardLayerFromPNSLayer(
-                                                                   aObstacle->Layer() ) ) );
+            *aEnforce = checkKeepout(
+                    zone, getBoardItem( aItem, m_routerIface->GetBoardLayerFromPNSLayer( aObstacle->Layer() ) ) );
             return true;
         }
     }
@@ -494,10 +478,10 @@ bool PNS_PCBNEW_RULE_RESOLVER::IsKeepout( const PNS::ITEM* aObstacle, const PNS:
 
 static bool isCopper( const PNS::ITEM* aItem )
 {
-    if ( !aItem )
+    if( !aItem )
         return false;
 
-    const BOARD_ITEM *parent = aItem->Parent();
+    const BOARD_ITEM* parent = aItem->Parent();
 
     return !parent || parent->IsOnCopperLayer();
 }
@@ -505,7 +489,7 @@ static bool isCopper( const PNS::ITEM* aItem )
 
 static bool isHole( const PNS::ITEM* aItem )
 {
-    if ( !aItem )
+    if( !aItem )
         return false;
 
     return aItem->OfKind( PNS::ITEM::HOLE_T );
@@ -514,10 +498,10 @@ static bool isHole( const PNS::ITEM* aItem )
 
 static bool isEdge( const PNS::ITEM* aItem )
 {
-    if ( !aItem )
+    if( !aItem )
         return false;
 
-    const PCB_SHAPE *parent = dynamic_cast<PCB_SHAPE*>( aItem->BoardItem() );
+    const PCB_SHAPE* parent = dynamic_cast<PCB_SHAPE*>( aItem->BoardItem() );
 
     return parent && ( parent->IsOnLayer( Edge_Cuts ) || parent->IsOnLayer( Margin ) );
 }
@@ -564,8 +548,7 @@ bool PNS_PCBNEW_RULE_RESOLVER::IsNonPlatedSlot( const PNS::ITEM* aItem )
         {
             PAD* pad = static_cast<PAD*>( parent );
 
-            return pad->GetAttribute() == PAD_ATTRIB::NPTH
-                        && pad->GetDrillSize().x != pad->GetDrillSize().y;
+            return pad->GetAttribute() == PAD_ATTRIB::NPTH && pad->GetDrillSize().x != pad->GetDrillSize().y;
         }
 
         // Via holes are (currently) always round, and always plated
@@ -601,15 +584,13 @@ BOARD_ITEM* PNS_PCBNEW_RULE_RESOLVER::getBoardItem( const PNS::ITEM* aItem, PCB_
         m_dummyTracks[aIdx].SetEnd( aItem->Anchor( 1 ) );
         return &m_dummyTracks[aIdx];
 
-    default:
-        return nullptr;
+    default: return nullptr;
     }
 }
 
 
-bool PNS_PCBNEW_RULE_RESOLVER::QueryConstraint( PNS::CONSTRAINT_TYPE aType,
-                                                const PNS::ITEM* aItemA, const PNS::ITEM* aItemB,
-                                                int aPNSLayer, PNS::CONSTRAINT* aConstraint )
+bool PNS_PCBNEW_RULE_RESOLVER::QueryConstraint( PNS::CONSTRAINT_TYPE aType, const PNS::ITEM* aItemA,
+                                                const PNS::ITEM* aItemB, int aPNSLayer, PNS::CONSTRAINT* aConstraint )
 {
     std::shared_ptr<DRC_ENGINE> drcEngine = m_board->GetDesignSettings().m_DRCEngine;
 
@@ -618,20 +599,20 @@ bool PNS_PCBNEW_RULE_RESOLVER::QueryConstraint( PNS::CONSTRAINT_TYPE aType,
 
     DRC_CONSTRAINT_T hostType;
 
-    switch ( aType )
+    switch( aType )
     {
-    case PNS::CONSTRAINT_TYPE::CT_CLEARANCE:               hostType = CLEARANCE_CONSTRAINT;               break;
-    case PNS::CONSTRAINT_TYPE::CT_WIDTH:                   hostType = TRACK_WIDTH_CONSTRAINT;             break;
-    case PNS::CONSTRAINT_TYPE::CT_DIFF_PAIR_GAP:           hostType = DIFF_PAIR_GAP_CONSTRAINT;           break;
-    case PNS::CONSTRAINT_TYPE::CT_LENGTH:                  hostType = LENGTH_CONSTRAINT;                  break;
-    case PNS::CONSTRAINT_TYPE::CT_DIFF_PAIR_SKEW:          hostType = SKEW_CONSTRAINT;                    break;
-    case PNS::CONSTRAINT_TYPE::CT_MAX_UNCOUPLED:           hostType = MAX_UNCOUPLED_CONSTRAINT;           break;
-    case PNS::CONSTRAINT_TYPE::CT_VIA_DIAMETER:            hostType = VIA_DIAMETER_CONSTRAINT;            break;
-    case PNS::CONSTRAINT_TYPE::CT_VIA_HOLE:                hostType = HOLE_SIZE_CONSTRAINT;               break;
-    case PNS::CONSTRAINT_TYPE::CT_HOLE_CLEARANCE:          hostType = HOLE_CLEARANCE_CONSTRAINT;          break;
-    case PNS::CONSTRAINT_TYPE::CT_EDGE_CLEARANCE:          hostType = EDGE_CLEARANCE_CONSTRAINT;          break;
-    case PNS::CONSTRAINT_TYPE::CT_HOLE_TO_HOLE:            hostType = HOLE_TO_HOLE_CONSTRAINT;            break;
-    case PNS::CONSTRAINT_TYPE::CT_PHYSICAL_CLEARANCE:      hostType = PHYSICAL_CLEARANCE_CONSTRAINT;      break;
+    case PNS::CONSTRAINT_TYPE::CT_CLEARANCE: hostType = CLEARANCE_CONSTRAINT; break;
+    case PNS::CONSTRAINT_TYPE::CT_WIDTH: hostType = TRACK_WIDTH_CONSTRAINT; break;
+    case PNS::CONSTRAINT_TYPE::CT_DIFF_PAIR_GAP: hostType = DIFF_PAIR_GAP_CONSTRAINT; break;
+    case PNS::CONSTRAINT_TYPE::CT_LENGTH: hostType = LENGTH_CONSTRAINT; break;
+    case PNS::CONSTRAINT_TYPE::CT_DIFF_PAIR_SKEW: hostType = SKEW_CONSTRAINT; break;
+    case PNS::CONSTRAINT_TYPE::CT_MAX_UNCOUPLED: hostType = MAX_UNCOUPLED_CONSTRAINT; break;
+    case PNS::CONSTRAINT_TYPE::CT_VIA_DIAMETER: hostType = VIA_DIAMETER_CONSTRAINT; break;
+    case PNS::CONSTRAINT_TYPE::CT_VIA_HOLE: hostType = HOLE_SIZE_CONSTRAINT; break;
+    case PNS::CONSTRAINT_TYPE::CT_HOLE_CLEARANCE: hostType = HOLE_CLEARANCE_CONSTRAINT; break;
+    case PNS::CONSTRAINT_TYPE::CT_EDGE_CLEARANCE: hostType = EDGE_CLEARANCE_CONSTRAINT; break;
+    case PNS::CONSTRAINT_TYPE::CT_HOLE_TO_HOLE: hostType = HOLE_TO_HOLE_CONSTRAINT; break;
+    case PNS::CONSTRAINT_TYPE::CT_PHYSICAL_CLEARANCE: hostType = PHYSICAL_CLEARANCE_CONSTRAINT; break;
     case PNS::CONSTRAINT_TYPE::CT_PHYSICAL_HOLE_CLEARANCE: hostType = PHYSICAL_HOLE_CLEARANCE_CONSTRAINT; break;
     default: return false; // should not happen
     }
@@ -643,37 +624,35 @@ bool PNS_PCBNEW_RULE_RESOLVER::QueryConstraint( PNS::CONSTRAINT_TYPE aType,
 
     // For clearance-type constraints, pick the smaller (more permissive) value.
     // Returns true if we found a zero/negative clearance (can't get more permissive).
-    auto pickSmallerConstraint =
-            []( DRC_CONSTRAINT& aBest, const DRC_CONSTRAINT& aCandidate ) -> bool
-            {
-                if( aCandidate.IsNull() )
-                    return false;
+    auto pickSmallerConstraint = []( DRC_CONSTRAINT& aBest, const DRC_CONSTRAINT& aCandidate ) -> bool
+    {
+        if( aCandidate.IsNull() )
+            return false;
 
-                if( aBest.IsNull() )
-                {
-                    aBest = aCandidate;
-                }
-                else if( aCandidate.m_Value.HasMin() && aBest.m_Value.HasMin()
-                         && aCandidate.m_Value.Min() < aBest.m_Value.Min() )
-                {
-                    aBest = aCandidate;
-                }
+        if( aBest.IsNull() )
+        {
+            aBest = aCandidate;
+        }
+        else if( aCandidate.m_Value.HasMin() && aBest.m_Value.HasMin()
+                 && aCandidate.m_Value.Min() < aBest.m_Value.Min() )
+        {
+            aBest = aCandidate;
+        }
 
-                return aBest.m_Value.HasMin() && aBest.m_Value.Min() <= 0;
-            };
+        return aBest.m_Value.HasMin() && aBest.m_Value.Min() <= 0;
+    };
 
     // Check for multi-segment LINEs without BoardItems. These need segment-by-segment
     // evaluation because custom DRC rules may have geometry-dependent conditions (like
     // intersectsCourtyard) that require evaluating actual segment positions.
-    auto isMultiSegmentLine =
-            []( const PNS::ITEM* aItem, BOARD_ITEM* aParent ) -> bool
-            {
-                if( !aItem || aParent || aItem->Kind() != PNS::ITEM::LINE_T )
-                    return false;
+    auto isMultiSegmentLine = []( const PNS::ITEM* aItem, BOARD_ITEM* aParent ) -> bool
+    {
+        if( !aItem || aParent || aItem->Kind() != PNS::ITEM::LINE_T )
+            return false;
 
-                const auto* line = static_cast<const PNS::LINE*>( aItem );
-                return line->CLine().SegmentCount() > 1;
-            };
+        const auto* line = static_cast<const PNS::LINE*>( aItem );
+        return line->CLine().SegmentCount() > 1;
+    };
 
     bool lineANeedsSegmentEval = false;
     bool lineBNeedsSegmentEval = false;
@@ -685,50 +664,49 @@ bool PNS_PCBNEW_RULE_RESOLVER::QueryConstraint( PNS::CONSTRAINT_TYPE aType,
     }
 
     // Evaluate segments of a multi-segment LINE against a single opposing item.
-    auto evaluateLineSegments =
-            [&]( const PNS::ITEM* aLineItem, BOARD_ITEM* aOpposingItem, bool aLineIsFirst, int aIdx ) -> DRC_CONSTRAINT
-            {
-                DRC_CONSTRAINT bestConstraint;
-                const PNS::LINE* line = static_cast<const PNS::LINE*>( aLineItem );
-                const SHAPE_LINE_CHAIN& chain = line->CLine();
+    auto evaluateLineSegments = [&]( const PNS::ITEM* aLineItem, BOARD_ITEM* aOpposingItem, bool aLineIsFirst,
+                                     int aIdx ) -> DRC_CONSTRAINT
+    {
+        DRC_CONSTRAINT          bestConstraint;
+        const PNS::LINE*        line = static_cast<const PNS::LINE*>( aLineItem );
+        const SHAPE_LINE_CHAIN& chain = line->CLine();
 
-                PCB_TRACK& dummyTrack = m_dummyTracks[aIdx];
-                dummyTrack.SetLayer( board_layer );
-                dummyTrack.SetNet( static_cast<NETINFO_ITEM*>( aLineItem->Net() ) );
-                dummyTrack.SetWidth( line->Width() );
+        PCB_TRACK& dummyTrack = m_dummyTracks[aIdx];
+        dummyTrack.SetLayer( board_layer );
+        dummyTrack.SetNet( static_cast<NETINFO_ITEM*>( aLineItem->Net() ) );
+        dummyTrack.SetWidth( line->Width() );
 
-                for( int i = 0; i < chain.SegmentCount(); i++ )
-                {
-                    dummyTrack.SetStart( chain.CPoint( i ) );
-                    dummyTrack.SetEnd( chain.CPoint( i + 1 ) );
+        for( int i = 0; i < chain.SegmentCount(); i++ )
+        {
+            dummyTrack.SetStart( chain.CPoint( i ) );
+            dummyTrack.SetEnd( chain.CPoint( i + 1 ) );
 
-                    DRC_CONSTRAINT segConstraint = aLineIsFirst
-                        ? drcEngine->EvalRules( hostType, &dummyTrack, aOpposingItem, board_layer )
-                        : drcEngine->EvalRules( hostType, aOpposingItem, &dummyTrack, board_layer );
+            DRC_CONSTRAINT segConstraint =
+                    aLineIsFirst ? drcEngine->EvalRules( hostType, &dummyTrack, aOpposingItem, board_layer )
+                                 : drcEngine->EvalRules( hostType, aOpposingItem, &dummyTrack, board_layer );
 
-                    if( pickSmallerConstraint( bestConstraint, segConstraint ) )
-                        break;
-                }
+            if( pickSmallerConstraint( bestConstraint, segConstraint ) )
+                break;
+        }
 
-                return bestConstraint;
-            };
+        return bestConstraint;
+    };
 
     // Check if two multi-segment lines have overlapping bboxes (worth doing segment evaluation)
-    auto linesBBoxOverlap =
-            [&]() -> bool
-            {
-                if( !lineANeedsSegmentEval || !lineBNeedsSegmentEval )
-                    return true;
+    auto linesBBoxOverlap = [&]() -> bool
+    {
+        if( !lineANeedsSegmentEval || !lineBNeedsSegmentEval )
+            return true;
 
-                const PNS::LINE* lineA = static_cast<const PNS::LINE*>( aItemA );
-                const PNS::LINE* lineB = static_cast<const PNS::LINE*>( aItemB );
-                const int proximityThreshold = std::max( lineA->Width(), lineB->Width() ) * 2;
+        const PNS::LINE* lineA = static_cast<const PNS::LINE*>( aItemA );
+        const PNS::LINE* lineB = static_cast<const PNS::LINE*>( aItemB );
+        const int        proximityThreshold = std::max( lineA->Width(), lineB->Width() ) * 2;
 
-                BOX2I bboxA = lineA->CLine().BBox();
-                bboxA.Inflate( proximityThreshold );
+        BOX2I bboxA = lineA->CLine().BBox();
+        bboxA.Inflate( proximityThreshold );
 
-                return bboxA.Intersects( lineB->CLine().BBox() );
-            };
+        return bboxA.Intersects( lineB->CLine().BBox() );
+    };
 
     // Handle multi-segment lines with segment-by-segment evaluation.
     if( ( lineANeedsSegmentEval || lineBNeedsSegmentEval ) && linesBBoxOverlap() )
@@ -744,8 +722,8 @@ bool PNS_PCBNEW_RULE_RESOLVER::QueryConstraint( PNS::CONSTRAINT_TYPE aType,
         {
             // Both items are multi-segment lines. Evaluate segment pairs, skipping pairs
             // that are far apart since geometry-dependent rules won't trigger for them.
-            const auto* lineA = static_cast<const PNS::LINE*>( aItemA );
-            const auto* lineB = static_cast<const PNS::LINE*>( aItemB );
+            const auto*             lineA = static_cast<const PNS::LINE*>( aItemA );
+            const auto*             lineB = static_cast<const PNS::LINE*>( aItemB );
             const SHAPE_LINE_CHAIN& chainA = lineA->CLine();
             const SHAPE_LINE_CHAIN& chainB = lineB->CLine();
 
@@ -792,8 +770,7 @@ bool PNS_PCBNEW_RULE_RESOLVER::QueryConstraint( PNS::CONSTRAINT_TYPE aType,
                     dummyB.SetStart( ptB1 );
                     dummyB.SetEnd( ptB2 );
 
-                    DRC_CONSTRAINT segConstraint =
-                            drcEngine->EvalRules( hostType, &dummyA, &dummyB, board_layer );
+                    DRC_CONSTRAINT segConstraint = drcEngine->EvalRules( hostType, &dummyA, &dummyB, board_layer );
 
                     if( pickSmallerConstraint( hostConstraint, segConstraint ) )
                     {
@@ -838,29 +815,28 @@ bool PNS_PCBNEW_RULE_RESOLVER::QueryConstraint( PNS::CONSTRAINT_TYPE aType,
         return true;
     }
 
-    switch ( aType )
+    switch( aType )
     {
-        case PNS::CONSTRAINT_TYPE::CT_CLEARANCE:
-        case PNS::CONSTRAINT_TYPE::CT_WIDTH:
-        case PNS::CONSTRAINT_TYPE::CT_DIFF_PAIR_GAP:
-        case PNS::CONSTRAINT_TYPE::CT_VIA_DIAMETER:
-        case PNS::CONSTRAINT_TYPE::CT_VIA_HOLE:
-        case PNS::CONSTRAINT_TYPE::CT_HOLE_CLEARANCE:
-        case PNS::CONSTRAINT_TYPE::CT_EDGE_CLEARANCE:
-        case PNS::CONSTRAINT_TYPE::CT_HOLE_TO_HOLE:
-        case PNS::CONSTRAINT_TYPE::CT_LENGTH:
-        case PNS::CONSTRAINT_TYPE::CT_DIFF_PAIR_SKEW:
-        case PNS::CONSTRAINT_TYPE::CT_MAX_UNCOUPLED:
-        case PNS::CONSTRAINT_TYPE::CT_PHYSICAL_CLEARANCE:
-        case PNS::CONSTRAINT_TYPE::CT_PHYSICAL_HOLE_CLEARANCE:
-            aConstraint->m_Value = hostConstraint.GetValue();
-            aConstraint->m_RuleName = hostConstraint.GetName();
-            aConstraint->m_Type = aType;
-            aConstraint->m_IsTimeDomain = hostConstraint.GetOption( DRC_CONSTRAINT::OPTIONS::TIME_DOMAIN );
-            return true;
+    case PNS::CONSTRAINT_TYPE::CT_CLEARANCE:
+    case PNS::CONSTRAINT_TYPE::CT_WIDTH:
+    case PNS::CONSTRAINT_TYPE::CT_DIFF_PAIR_GAP:
+    case PNS::CONSTRAINT_TYPE::CT_VIA_DIAMETER:
+    case PNS::CONSTRAINT_TYPE::CT_VIA_HOLE:
+    case PNS::CONSTRAINT_TYPE::CT_HOLE_CLEARANCE:
+    case PNS::CONSTRAINT_TYPE::CT_EDGE_CLEARANCE:
+    case PNS::CONSTRAINT_TYPE::CT_HOLE_TO_HOLE:
+    case PNS::CONSTRAINT_TYPE::CT_LENGTH:
+    case PNS::CONSTRAINT_TYPE::CT_DIFF_PAIR_SKEW:
+    case PNS::CONSTRAINT_TYPE::CT_MAX_UNCOUPLED:
+    case PNS::CONSTRAINT_TYPE::CT_PHYSICAL_CLEARANCE:
+    case PNS::CONSTRAINT_TYPE::CT_PHYSICAL_HOLE_CLEARANCE:
+        aConstraint->m_Value = hostConstraint.GetValue();
+        aConstraint->m_RuleName = hostConstraint.GetName();
+        aConstraint->m_Type = aType;
+        aConstraint->m_IsTimeDomain = hostConstraint.GetOption( DRC_CONSTRAINT::OPTIONS::TIME_DOMAIN );
+        return true;
 
-        default:
-            return false;
+    default: return false;
     }
 }
 
@@ -927,10 +903,8 @@ void PNS_PCBNEW_RULE_RESOLVER::ClearTemporaryCaches()
 }
 
 
-const SHAPE_LINE_CHAIN& PNS_PCBNEW_RULE_RESOLVER::HullCache( const PNS::ITEM* aItem,
-                                                             int aClearance,
-                                                             int aWalkaroundThickness,
-                                                             int aLayer )
+const SHAPE_LINE_CHAIN& PNS_PCBNEW_RULE_RESOLVER::HullCache( const PNS::ITEM* aItem, int aClearance,
+                                                             int aWalkaroundThickness, int aLayer )
 {
     HULL_CACHE_KEY key = { aItem, aClearance, aWalkaroundThickness, aLayer };
 
@@ -940,7 +914,7 @@ const SHAPE_LINE_CHAIN& PNS_PCBNEW_RULE_RESOLVER::HullCache( const PNS::ITEM* aI
         return it->second;
 
     SHAPE_LINE_CHAIN hull = aItem->Hull( aClearance, aWalkaroundThickness, aLayer );
-    auto result = m_hullCache.emplace( key, std::move( hull ) );
+    auto             result = m_hullCache.emplace( key, std::move( hull ) );
     m_hullKeysByItem[aItem].push_back( key );
 
     return result.first->second;
@@ -1019,8 +993,7 @@ bool PNS_PCBNEW_RULE_RESOLVER::doClearanceRulesReadGeometry()
 }
 
 
-int PNS_PCBNEW_RULE_RESOLVER::Clearance( const PNS::ITEM* aA, const PNS::ITEM* aB,
-                                         bool aUseClearanceEpsilon )
+int PNS_PCBNEW_RULE_RESOLVER::Clearance( const PNS::ITEM* aA, const PNS::ITEM* aB, bool aUseClearanceEpsilon )
 {
     // The long-lived cache is keyed by address, so it takes only pairs of items that live in a node. Any other pair
     // goes to the temporary cache, which is keyed by the items' properties (net, layers, kind, board item). A copy
@@ -1055,7 +1028,7 @@ int PNS_PCBNEW_RULE_RESOLVER::Clearance( const PNS::ITEM* aA, const PNS::ITEM* a
 
     PNS::CONSTRAINT constraint;
     int             rv = 0;
-    PNS_LAYER_RANGE     layers;
+    PNS_LAYER_RANGE layers;
 
     if( !aB )
         layers = aA->Layers();
@@ -1160,7 +1133,8 @@ int PNS_PCBNEW_RULE_RESOLVER::Clearance( const PNS::ITEM* aA, const PNS::ITEM* a
 }
 
 
-bool PNS_KICAD_IFACE_BASE::inheritTrackWidthAndDpGap( PNS::ITEM* aItem, const VECTOR2I& aStartPosition, int* aInheritedWidth, int *aInheritedGap )
+bool PNS_KICAD_IFACE_BASE::inheritTrackWidthAndDpGap( PNS::ITEM* aItem, const VECTOR2I& aStartPosition,
+                                                      int* aInheritedWidth, int* aInheritedGap )
 {
     VECTOR2I p;
 
@@ -1182,16 +1156,15 @@ bool PNS_KICAD_IFACE_BASE::inheritTrackWidthAndDpGap( PNS::ITEM* aItem, const VE
         }
     }
 
-    auto tryGetTrackWidth =
-            []( PNS::ITEM* aPnsItem ) -> int
-            {
-                switch( aPnsItem->Kind() )
-                {
-                case PNS::ITEM::SEGMENT_T: return static_cast<PNS::SEGMENT*>( aPnsItem )->Width();
-                case PNS::ITEM::ARC_T:     return static_cast<PNS::ARC*>( aPnsItem )->Width();
-                default:                   return -1;
-                }
-            };
+    auto tryGetTrackWidth = []( PNS::ITEM* aPnsItem ) -> int
+    {
+        switch( aPnsItem->Kind() )
+        {
+        case PNS::ITEM::SEGMENT_T: return static_cast<PNS::SEGMENT*>( aPnsItem )->Width();
+        case PNS::ITEM::ARC_T: return static_cast<PNS::ARC*>( aPnsItem )->Width();
+        default: return -1;
+        }
+    };
 
     int itemTrackWidth = tryGetTrackWidth( aItem );
 
@@ -1203,9 +1176,9 @@ bool PNS_KICAD_IFACE_BASE::inheritTrackWidthAndDpGap( PNS::ITEM* aItem, const VE
 
     switch( aItem->Kind() )
     {
-    case PNS::ITEM::VIA_T:   p = static_cast<PNS::VIA*>( aItem )->Pos();   break;
+    case PNS::ITEM::VIA_T: p = static_cast<PNS::VIA*>( aItem )->Pos(); break;
     case PNS::ITEM::SOLID_T: p = static_cast<PNS::SOLID*>( aItem )->Pos(); break;
-    default:                 return false;
+    default: return false;
     }
 
     const PNS::JOINT* jt = static_cast<const PNS::NODE*>( aItem->Owner() )->FindJoint( p, aItem );
@@ -1237,9 +1210,8 @@ bool PNS_KICAD_IFACE_BASE::inheritTrackWidthAndDpGap( PNS::ITEM* aItem, const VE
             VECTOR2I anchor1 = li->Anchor( 1 );
 
             // The "other end" is the anchor farther from the pad/via center
-            VECTOR2I otherEnd = ( anchor0 - p ).SquaredEuclideanNorm() > ( anchor1 - p ).SquaredEuclideanNorm()
-                                ? anchor0
-                                : anchor1;
+            VECTOR2I otherEnd =
+                    ( anchor0 - p ).SquaredEuclideanNorm() > ( anchor1 - p ).SquaredEuclideanNorm() ? anchor0 : anchor1;
 
             SEG::ecoord dist = ( otherEnd - aStartPosition ).SquaredEuclideanNorm();
 
@@ -1324,8 +1296,8 @@ bool PNS_KICAD_IFACE_BASE::ImportSizes( PNS::SIZES_SETTINGS& aSizes, PNS::ITEM* 
         dummyTrack.SetLayer( m_startLayer );
         dummyTrack.SetNet( static_cast<NETINFO_ITEM*>( aStartItem->Net() ) );
 
-        if( m_ruleResolver->QueryConstraint( PNS::CONSTRAINT_TYPE::CT_CLEARANCE, &dummyTrack, nullptr,
-                                             m_startLayer, &constraint ) )
+        if( m_ruleResolver->QueryConstraint( PNS::CONSTRAINT_TYPE::CT_CLEARANCE, &dummyTrack, nullptr, m_startLayer,
+                                             &constraint ) )
         {
             if( constraint.m_Value.Min() >= bds.m_MinClearance )
             {
@@ -1354,8 +1326,8 @@ bool PNS_KICAD_IFACE_BASE::ImportSizes( PNS::SIZES_SETTINGS& aSizes, PNS::ITEM* 
         dummyTrack.SetLayer( m_startLayer );
         dummyTrack.SetNet( static_cast<NETINFO_ITEM*>( aStartItem->Net() ) );
 
-        if( m_ruleResolver->QueryConstraint( PNS::CONSTRAINT_TYPE::CT_WIDTH, &dummyTrack, nullptr,
-                                             m_startLayer, &constraint ) )
+        if( m_ruleResolver->QueryConstraint( PNS::CONSTRAINT_TYPE::CT_WIDTH, &dummyTrack, nullptr, m_startLayer,
+                                             &constraint ) )
         {
             trackWidth = std::max( trackWidth, constraint.m_Value.PinnedOpt() );
             found = true;
@@ -1390,16 +1362,16 @@ bool PNS_KICAD_IFACE_BASE::ImportSizes( PNS::SIZES_SETTINGS& aSizes, PNS::ITEM* 
         coupledVia.SetNet( m_ruleResolver->DpCoupledNet( aStartItem->Net() ) );
     }
 
-    if( bds.UseNetClassVia() && aStartItem )   // netclass value
+    if( bds.UseNetClassVia() && aStartItem ) // netclass value
     {
-        if( m_ruleResolver->QueryConstraint( PNS::CONSTRAINT_TYPE::CT_VIA_DIAMETER, &dummyVia, nullptr,
-                                             m_startLayer, &constraint ) )
+        if( m_ruleResolver->QueryConstraint( PNS::CONSTRAINT_TYPE::CT_VIA_DIAMETER, &dummyVia, nullptr, m_startLayer,
+                                             &constraint ) )
         {
             viaDiameter = std::max( viaDiameter, constraint.m_Value.PinnedOpt() );
         }
 
-        if( m_ruleResolver->QueryConstraint( PNS::CONSTRAINT_TYPE::CT_VIA_HOLE, &dummyVia, nullptr,
-                                             m_startLayer, &constraint ) )
+        if( m_ruleResolver->QueryConstraint( PNS::CONSTRAINT_TYPE::CT_VIA_HOLE, &dummyVia, nullptr, m_startLayer,
+                                             &constraint ) )
         {
             viaDrill = std::max( viaDrill, constraint.m_Value.PinnedOpt() );
         }
@@ -1407,7 +1379,7 @@ bool PNS_KICAD_IFACE_BASE::ImportSizes( PNS::SIZES_SETTINGS& aSizes, PNS::ITEM* 
     else
     {
         viaDiameter = bds.GetCurrentViaSize();
-        viaDrill    = bds.GetCurrentViaDrill();
+        viaDrill = bds.GetCurrentViaDrill();
     }
 
     aSizes.SetViaDiameter( viaDiameter );
@@ -1463,8 +1435,8 @@ bool PNS_KICAD_IFACE_BASE::ImportSizes( PNS::SIZES_SETTINGS& aSizes, PNS::ITEM* 
     }
     else
     {
-        diffPairWidth  = bds.GetCurrentDiffPairWidth();
-        diffPairGap    = bds.GetCurrentDiffPairGap();
+        diffPairWidth = bds.GetCurrentDiffPairWidth();
+        diffPairGap = bds.GetCurrentDiffPairGap();
         diffPairViaGap = bds.GetCurrentDiffPairViaGap();
 
         aSizes.SetDiffPairWidthSource( _( "user choice" ) );
@@ -1478,16 +1450,16 @@ bool PNS_KICAD_IFACE_BASE::ImportSizes( PNS::SIZES_SETTINGS& aSizes, PNS::ITEM* 
 
     int holeToHoleMin = bds.m_HoleToHoleMin;
 
-    if( m_ruleResolver->QueryConstraint( PNS::CONSTRAINT_TYPE::CT_HOLE_TO_HOLE, &dummyVia, &dummyVia,
-                                         UNDEFINED_LAYER, &constraint ) )
+    if( m_ruleResolver->QueryConstraint( PNS::CONSTRAINT_TYPE::CT_HOLE_TO_HOLE, &dummyVia, &dummyVia, UNDEFINED_LAYER,
+                                         &constraint ) )
     {
         holeToHoleMin = constraint.m_Value.Min();
     }
 
     aSizes.SetHoleToHole( holeToHoleMin );
 
-    if( m_ruleResolver->QueryConstraint( PNS::CONSTRAINT_TYPE::CT_HOLE_TO_HOLE, &dummyVia, &coupledVia,
-                                         UNDEFINED_LAYER, &constraint ) )
+    if( m_ruleResolver->QueryConstraint( PNS::CONSTRAINT_TYPE::CT_HOLE_TO_HOLE, &dummyVia, &coupledVia, UNDEFINED_LAYER,
+                                         &constraint ) )
     {
         holeToHoleMin = constraint.m_Value.Min();
     }
@@ -1500,8 +1472,8 @@ bool PNS_KICAD_IFACE_BASE::ImportSizes( PNS::SIZES_SETTINGS& aSizes, PNS::ITEM* 
 
     // A net-scoped rule may bind the two vias asymmetrically, so query both orderings the way
     // the DRC copper-clearance provider tests each hole in turn.
-    for( PNS::CONSTRAINT_TYPE type : { PNS::CONSTRAINT_TYPE::CT_HOLE_CLEARANCE,
-                                       PNS::CONSTRAINT_TYPE::CT_PHYSICAL_HOLE_CLEARANCE } )
+    for( PNS::CONSTRAINT_TYPE type :
+         { PNS::CONSTRAINT_TYPE::CT_HOLE_CLEARANCE, PNS::CONSTRAINT_TYPE::CT_PHYSICAL_HOLE_CLEARANCE } )
     {
         if( m_ruleResolver->QueryConstraint( type, &dummyVia, &coupledVia, UNDEFINED_LAYER, &constraint ) )
             copperToHole = std::max( copperToHole, constraint.m_Value.Min() );
@@ -1559,8 +1531,7 @@ int PNS_PCBNEW_RULE_RESOLVER::DpNetPolarity( PNS::NET_HANDLE aNet )
 }
 
 
-bool PNS_PCBNEW_RULE_RESOLVER::DpNetPair( const PNS::ITEM* aItem, PNS::NET_HANDLE& aNetP,
-                                          PNS::NET_HANDLE& aNetN )
+bool PNS_PCBNEW_RULE_RESOLVER::DpNetPair( const PNS::ITEM* aItem, PNS::NET_HANDLE& aNetP, PNS::NET_HANDLE& aNetN )
 {
     if( !aItem || !aItem->Net() )
         return false;
@@ -1597,22 +1568,23 @@ bool PNS_PCBNEW_RULE_RESOLVER::DpNetPair( const PNS::ITEM* aItem, PNS::NET_HANDL
 }
 
 
-class PNS_PCBNEW_DEBUG_DECORATOR: public PNS::DEBUG_DECORATOR
+class PNS_PCBNEW_DEBUG_DECORATOR : public PNS::DEBUG_DECORATOR
 {
 public:
-    PNS_PCBNEW_DEBUG_DECORATOR( PNS::ROUTER_IFACE* aIface  ) :
+    PNS_PCBNEW_DEBUG_DECORATOR( PNS::ROUTER_IFACE* aIface ) :
             PNS::DEBUG_DECORATOR(),
             m_iface( aIface ),
             m_view( nullptr ),
             m_items( nullptr ),
             m_depth( 0 )
-    {}
+    {
+    }
 
     ~PNS_PCBNEW_DEBUG_DECORATOR()
     {
         PNS_PCBNEW_DEBUG_DECORATOR::Clear();
 
-        for ( PNS::ITEM* item : m_clonedItems )
+        for( PNS::ITEM* item : m_clonedItems )
         {
             delete item;
         }
@@ -1634,7 +1606,7 @@ public:
             m_depth = m_view->GetGAL()->GetMinDepth();
 
         m_items = new KIGFX::VIEW_GROUP( m_view );
-        m_items->SetLayer( LAYER_SELECT_OVERLAY ) ;
+        m_items->SetLayer( LAYER_SELECT_OVERLAY );
         m_view->Add( m_items );
     }
 
@@ -1656,7 +1628,7 @@ public:
     }
 
     void AddItem( const PNS::ITEM* aItem, const KIGFX::COLOR4D& aColor, int aOverrideWidth = 0,
-                  const wxString& aName [[maybe_unused]] = wxT( "" ),
+                  const wxString&          aName [[maybe_unused]] = wxT( "" ),
                   const SRC_LOCATION_INFO& aSrcLoc [[maybe_unused]] = SRC_LOCATION_INFO() ) override
     {
         if( !m_view || !aItem )
@@ -1664,7 +1636,7 @@ public:
 
         PNS::ITEM* cloned = aItem->Clone();
 
-        if( auto line = dyn_cast<PNS::LINE*>( cloned ))
+        if( auto line = dyn_cast<PNS::LINE*>( cloned ) )
         {
             line->ClearLinks();
         }
@@ -1682,8 +1654,7 @@ public:
     }
 
     void AddShape( const BOX2I& aBox, const KIGFX::COLOR4D& aColor, int aOverrideWidth = 0,
-                   const wxString& aName = wxT( "" ),
-                   const SRC_LOCATION_INFO& aSrcLoc = SRC_LOCATION_INFO() ) override
+                   const wxString& aName = wxT( "" ), const SRC_LOCATION_INFO& aSrcLoc = SRC_LOCATION_INFO() ) override
     {
         SHAPE_LINE_CHAIN l;
         l.SetWidth( aOverrideWidth );
@@ -1701,7 +1672,7 @@ public:
     }
 
     void AddShape( const SHAPE* aShape, const KIGFX::COLOR4D& aColor, int aOverrideWidth = 0,
-                   const wxString& aName [[maybe_unused]] = wxT( "" ),
+                   const wxString&          aName [[maybe_unused]] = wxT( "" ),
                    const SRC_LOCATION_INFO& aSrcLoc [[maybe_unused]] = SRC_LOCATION_INFO() ) override
     {
         if( !m_view || !aShape )
@@ -1734,7 +1705,8 @@ public:
         m_clonedItems.clear();
     }
 
-    virtual void Message( const wxString& msg [[maybe_unused]], const SRC_LOCATION_INFO& aSrcLoc [[maybe_unused]] = SRC_LOCATION_INFO() ) override
+    virtual void Message( const wxString&          msg [[maybe_unused]],
+                          const SRC_LOCATION_INFO& aSrcLoc [[maybe_unused]] = SRC_LOCATION_INFO() ) override
     {
     }
 
@@ -1751,9 +1723,9 @@ private:
         return m_depth;
     }
 
-    PNS::ROUTER_IFACE* m_iface;
-    KIGFX::VIEW* m_view;
-    KIGFX::VIEW_GROUP* m_items;
+    PNS::ROUTER_IFACE*      m_iface;
+    KIGFX::VIEW*            m_view;
+    KIGFX::VIEW_GROUP*      m_items;
     std::vector<PNS::ITEM*> m_clonedItems;
 
     double m_depth;
@@ -1826,8 +1798,8 @@ PNS_KICAD_IFACE::~PNS_KICAD_IFACE()
 std::vector<std::unique_ptr<PNS::SOLID>> PNS_KICAD_IFACE_BASE::syncPad( PAD* aPad )
 {
     std::vector<std::unique_ptr<PNS::SOLID>> solids;
-    PNS_LAYER_RANGE layers( 0, aPad->BoardCopperLayerCount() - 1 );
-    LSEQ lmsk = aPad->GetLayerSet().CuStack();
+    PNS_LAYER_RANGE                          layers( 0, aPad->BoardCopperLayerCount() - 1 );
+    LSEQ                                     lmsk = aPad->GetLayerSet().CuStack();
 
     // ignore non-copper pads except for those with holes
     if( lmsk.empty() && aPad->GetDrillSize().x == 0 )
@@ -1836,8 +1808,7 @@ std::vector<std::unique_ptr<PNS::SOLID>> PNS_KICAD_IFACE_BASE::syncPad( PAD* aPa
     switch( aPad->GetAttribute() )
     {
     case PAD_ATTRIB::PTH:
-    case PAD_ATTRIB::NPTH:
-        break;
+    case PAD_ATTRIB::NPTH: break;
 
     case PAD_ATTRIB::CONN:
     case PAD_ATTRIB::SMD:
@@ -1857,99 +1828,95 @@ std::vector<std::unique_ptr<PNS::SOLID>> PNS_KICAD_IFACE_BASE::syncPad( PAD* aPa
         break;
     }
 
-    default:
-        wxLogTrace( wxT( "PNS" ), wxT( "unsupported pad type 0x%x" ), aPad->GetAttribute() );
-        return solids;
+    default: wxLogTrace( wxT( "PNS" ), wxT( "unsupported pad type 0x%x" ), aPad->GetAttribute() ); return solids;
     }
 
-    auto makeSolidFromPadLayer =
-            [&]( PCB_LAYER_ID aLayer )
-            {
-                // For FRONT_INNER_BACK mode, skip creating a SOLID for inner layers when there are
-                // no inner layers (2-layer board). Otherwise PNS_LAYER_RANGE(1, 0) would be swapped
-                // to (0, 1) and indexed on both F_Cu and B_Cu, causing incorrect collision checks.
-                if( aPad->Padstack().Mode() == PADSTACK::MODE::FRONT_INNER_BACK
-                    && aLayer != F_Cu && aLayer != B_Cu
-                    && aPad->BoardCopperLayerCount() <= 2 )
-                {
-                    return;
-                }
+    auto makeSolidFromPadLayer = [&]( PCB_LAYER_ID aLayer )
+    {
+        // For FRONT_INNER_BACK mode, skip creating a SOLID for inner layers when there are
+        // no inner layers (2-layer board). Otherwise PNS_LAYER_RANGE(1, 0) would be swapped
+        // to (0, 1) and indexed on both F_Cu and B_Cu, causing incorrect collision checks.
+        if( aPad->Padstack().Mode() == PADSTACK::MODE::FRONT_INNER_BACK && aLayer != F_Cu && aLayer != B_Cu
+            && aPad->BoardCopperLayerCount() <= 2 )
+        {
+            return;
+        }
 
-                std::unique_ptr<PNS::SOLID> solid = std::make_unique<PNS::SOLID>();
+        std::unique_ptr<PNS::SOLID> solid = std::make_unique<PNS::SOLID>();
 
-                if( aPad->GetAttribute() == PAD_ATTRIB::NPTH )
-                    solid->SetRoutable( false );
+        if( aPad->GetAttribute() == PAD_ATTRIB::NPTH )
+            solid->SetRoutable( false );
 
-                if( aPad->Padstack().Mode() == PADSTACK::MODE::CUSTOM )
-                {
-                    solid->SetLayer( GetPNSLayerFromBoardLayer( aLayer ) );
-                }
-                else if( aPad->Padstack().Mode() == PADSTACK::MODE::FRONT_INNER_BACK )
-                {
-                    if( aLayer == F_Cu || aLayer == B_Cu )
-                        solid->SetLayer( GetPNSLayerFromBoardLayer( aLayer ) );
-                    else
-                        solid->SetLayers( PNS_LAYER_RANGE( 1, aPad->BoardCopperLayerCount() - 2 ) );
-                }
-                else
-                {
-                    solid->SetLayers( layers );
-                }
+        if( aPad->Padstack().Mode() == PADSTACK::MODE::CUSTOM )
+        {
+            solid->SetLayer( GetPNSLayerFromBoardLayer( aLayer ) );
+        }
+        else if( aPad->Padstack().Mode() == PADSTACK::MODE::FRONT_INNER_BACK )
+        {
+            if( aLayer == F_Cu || aLayer == B_Cu )
+                solid->SetLayer( GetPNSLayerFromBoardLayer( aLayer ) );
+            else
+                solid->SetLayers( PNS_LAYER_RANGE( 1, aPad->BoardCopperLayerCount() - 2 ) );
+        }
+        else
+        {
+            solid->SetLayers( layers );
+        }
 
-                solid->SetNet( aPad->GetNet() );
-                solid->SetParent( aPad );
-                solid->SetPadToDie( aPad->GetPadToDieLength() );
-                solid->SetPadToDieDelay( aPad->GetPadToDieDelay() );
-                solid->SetOrientation( aPad->GetOrientation() );
+        solid->SetNet( aPad->GetNet() );
+        solid->SetParent( aPad );
+        solid->SetPadToDie( aPad->GetPadToDieLength() );
+        solid->SetPadToDieDelay( aPad->GetPadToDieDelay() );
+        solid->SetOrientation( aPad->GetOrientation() );
 
-                if( aPad->IsFreePad() )
-                    solid->SetIsFreePad();
+        if( aPad->IsFreePad() )
+            solid->SetIsFreePad();
 
-                VECTOR2I wx_c = aPad->ShapePos( aLayer );
-                VECTOR2I offset = aPad->GetOffset( aLayer );
+        VECTOR2I wx_c = aPad->ShapePos( aLayer );
+        VECTOR2I offset = aPad->GetOffset( aLayer );
 
-                VECTOR2I c( wx_c.x, wx_c.y );
+        VECTOR2I c( wx_c.x, wx_c.y );
 
-                RotatePoint( offset, aPad->GetOrientation() );
+        RotatePoint( offset, aPad->GetOrientation() );
 
-                solid->SetPos( VECTOR2I( c.x - offset.x, c.y - offset.y ) );
-                solid->SetOffset( VECTOR2I( offset.x, offset.y ) );
+        solid->SetPos( VECTOR2I( c.x - offset.x, c.y - offset.y ) );
+        solid->SetOffset( VECTOR2I( offset.x, offset.y ) );
 
-                if( aPad->GetDrillSize().x > 0 )
-                {
-                    solid->SetHole( new PNS::HOLE( aPad->GetEffectiveHoleShape()->Clone() ) );
-                    solid->Hole()->SetLayers( PNS_LAYER_RANGE( 0, aPad->BoardCopperLayerCount() - 1 ) );
-                }
+        if( aPad->GetDrillSize().x > 0 )
+        {
+            solid->SetHole( new PNS::HOLE( aPad->GetEffectiveHoleShape()->Clone() ) );
+            solid->Hole()->SetLayers( PNS_LAYER_RANGE( 0, aPad->BoardCopperLayerCount() - 1 ) );
+        }
 
-                // We generate a single SOLID for a pad, so we have to treat it as ALWAYS_FLASHED and
-                // then perform layer-specific flashing tests internally.
-                const std::shared_ptr<SHAPE>& shape = aPad->GetEffectiveShape( aLayer, FLASHING::ALWAYS_FLASHED );
+        // We generate a single SOLID for a pad, so we have to treat it as ALWAYS_FLASHED and
+        // then perform layer-specific flashing tests internally.
+        const std::shared_ptr<SHAPE>& shape = aPad->GetEffectiveShape( aLayer, FLASHING::ALWAYS_FLASHED );
 
-                if( shape->HasIndexableSubshapes() && shape->GetIndexableSubshapeCount() == 1 )
-                {
-                    std::vector<const SHAPE*> subshapes;
-                    shape->GetIndexableSubshapes( subshapes );
+        if( shape->HasIndexableSubshapes() && shape->GetIndexableSubshapeCount() == 1 )
+        {
+            std::vector<const SHAPE*> subshapes;
+            shape->GetIndexableSubshapes( subshapes );
 
-                    solid->SetShape( subshapes[0]->Clone() );
-                }
-                // For anything that's not a single shape we use a polygon.  Multiple shapes have a tendency
-                // to confuse the hull generator. https://gitlab.com/kicad/code/kicad/-/issues/15553
-                else
-                {
-                    const std::shared_ptr<SHAPE_POLY_SET>& poly = aPad->GetEffectivePolygon( aLayer, ERROR_OUTSIDE );
+            solid->SetShape( subshapes[0]->Clone() );
+        }
+        // For anything that's not a single shape we use a polygon.  Multiple shapes have a tendency
+        // to confuse the hull generator. https://gitlab.com/kicad/code/kicad/-/issues/15553
+        else
+        {
+            const std::shared_ptr<SHAPE_POLY_SET>& poly = aPad->GetEffectivePolygon( aLayer, ERROR_OUTSIDE );
 
-                    wxASSERT_MSG( poly->OutlineCount() <= 1, wxT( "PAD::GetEffectivePolygon() should have fractured "
-                                                                  "the SHAPE_POLY_SET, leaving a single outline." ) );
+            wxASSERT_MSG( poly->OutlineCount() <= 1, wxT( "PAD::GetEffectivePolygon() should have fractured "
+                                                          "the SHAPE_POLY_SET, leaving a single outline." ) );
 
-                    if( poly->OutlineCount() )
-                        solid->SetShape( new SHAPE_SIMPLE( poly->Outline( 0 ) ) );
-                }
+            if( poly->OutlineCount() )
+                solid->SetShape( new SHAPE_SIMPLE( poly->Outline( 0 ) ) );
+        }
 
-                if( !solid->Shape( 0 ) )
-                    return;
+        if( !solid->Shape( 0 ) )
+            return;
 
-                solids.emplace_back( std::move( solid ) );
-            };
+        solids.emplace_back( std::move( solid ) );
+    };
 
     aPad->Padstack().ForEachUniqueLayer( makeSolidFromPadLayer );
 
@@ -1980,9 +1947,8 @@ std::unique_ptr<PNS::SEGMENT> PNS_KICAD_IFACE_BASE::syncTrack( PCB_TRACK* aTrack
 
 std::unique_ptr<PNS::ARC> PNS_KICAD_IFACE_BASE::syncArc( PCB_ARC* aArc )
 {
-    auto arc = std::make_unique<PNS::ARC>( SHAPE_ARC( aArc->GetStart(), aArc->GetMid(),
-                                                      aArc->GetEnd(), aArc->GetWidth() ),
-                                           aArc->GetNet() );
+    auto arc = std::make_unique<PNS::ARC>(
+            SHAPE_ARC( aArc->GetStart(), aArc->GetMid(), aArc->GetEnd(), aArc->GetWidth() ), aArc->GetNet() );
 
     arc->SetLayer( GetPNSLayerFromBoardLayer( aArc->GetLayer() ) );
     arc->SetParent( aArc );
@@ -2022,24 +1988,18 @@ std::unique_ptr<PNS::VIA> PNS_KICAD_IFACE_BASE::syncVia( PCB_VIA* aVia )
      */
 
     auto via = std::make_unique<PNS::VIA>( aVia->GetPosition(),
-                                           SetLayersFromPCBNew( aVia->TopLayer(), aVia->BottomLayer() ),
-                                           0,
-                                           aVia->GetDrillValue(),
-                                           aVia->GetNet(),
-                                           aVia->GetViaType() );
+                                           SetLayersFromPCBNew( aVia->TopLayer(), aVia->BottomLayer() ), 0,
+                                           aVia->GetDrillValue(), aVia->GetNet(), aVia->GetViaType() );
     via->SetUnconnectedLayerMode( aVia->Padstack().UnconnectedLayerMode() );
 
-    auto syncDiameter =
-            [&]( PCB_LAYER_ID aLayer )
-            {
-                via->SetDiameter( GetPNSLayerFromBoardLayer( aLayer ), aVia->GetWidth( aLayer ) );
-            };
+    auto syncDiameter = [&]( PCB_LAYER_ID aLayer )
+    {
+        via->SetDiameter( GetPNSLayerFromBoardLayer( aLayer ), aVia->GetWidth( aLayer ) );
+    };
 
     switch( aVia->Padstack().Mode() )
     {
-    case PADSTACK::MODE::NORMAL:
-        via->SetDiameter( 0, aVia->GetWidth( PADSTACK::TEMP_ALL_LAYERS ) );
-        break;
+    case PADSTACK::MODE::NORMAL: via->SetDiameter( 0, aVia->GetWidth( PADSTACK::TEMP_ALL_LAYERS ) ); break;
 
     case PADSTACK::MODE::FRONT_INNER_BACK:
         if( aVia->GetViaType() == VIATYPE::BLIND || aVia->GetViaType() == VIATYPE::BURIED )
@@ -2071,8 +2031,7 @@ std::unique_ptr<PNS::VIA> PNS_KICAD_IFACE_BASE::syncVia( PCB_VIA* aVia )
     }
 
     via->SetIsFree( aVia->GetIsFree() );
-    via->SetHole( PNS::HOLE::MakeCircularHole( aVia->GetPosition(),
-                                               aVia->GetDrillValue() / 2,
+    via->SetHole( PNS::HOLE::MakeCircularHole( aVia->GetPosition(), aVia->GetDrillValue() / 2,
                                                SetLayersFromPCBNew( aVia->TopLayer(), aVia->BottomLayer() ) ) );
 
     PCB_LAYER_ID primaryStart = aVia->GetPrimaryDrillStartLayer();
@@ -2088,11 +2047,9 @@ std::unique_ptr<PNS::VIA> PNS_KICAD_IFACE_BASE::syncVia( PCB_VIA* aVia )
 
     std::optional<PNS_LAYER_RANGE> secondaryLayers;
 
-    if( aVia->GetSecondaryDrillStartLayer() != UNDEFINED_LAYER
-            && aVia->GetSecondaryDrillEndLayer() != UNDEFINED_LAYER )
+    if( aVia->GetSecondaryDrillStartLayer() != UNDEFINED_LAYER && aVia->GetSecondaryDrillEndLayer() != UNDEFINED_LAYER )
     {
-        secondaryLayers = SetLayersFromPCBNew( aVia->GetSecondaryDrillStartLayer(),
-                                               aVia->GetSecondaryDrillEndLayer() );
+        secondaryLayers = SetLayersFromPCBNew( aVia->GetSecondaryDrillStartLayer(), aVia->GetSecondaryDrillEndLayer() );
     }
 
     via->SetSecondaryHoleLayers( secondaryLayers );
@@ -2139,14 +2096,14 @@ bool PNS_KICAD_IFACE_BASE::syncZone( PNS::NODE* aWorld, ZONE* aZone, SHAPE_POLY_
 
     for( PCB_LAYER_ID layer : LAYER_RANGE( F_Cu, B_Cu, m_board->GetCopperLayerCount() ) )
     {
-        if( !layers[ layer ] )
+        if( !layers[layer] )
             continue;
 
         for( unsigned int polyId = 0; polyId < poly->TriangulatedPolyCount(); polyId++ )
         {
             const SHAPE_POLY_SET::TRIANGULATED_POLYGON* tri = poly->TriangulatedPolygon( polyId );
 
-            for( size_t i = 0; i < tri->GetTriangleCount(); i++)
+            for( size_t i = 0; i < tri->GetTriangleCount(); i++ )
             {
                 VECTOR2I a, b, c;
                 tri->GetTriangle( i, a, b, c );
@@ -2188,7 +2145,7 @@ bool PNS_KICAD_IFACE_BASE::syncTextItem( PNS::NODE* aWorld, BOARD_ITEM* aItem, P
     solid->SetLayer( GetPNSLayerFromBoardLayer( aLayer ) );
     solid->SetNet( nullptr );
     solid->SetParent( aItem );
-    solid->SetShape( shape );   // takes ownership
+    solid->SetShape( shape ); // takes ownership
     solid->SetRoutable( false );
 
     SHAPE_POLY_SET cornerBuffer;
@@ -2214,31 +2171,30 @@ bool PNS_KICAD_IFACE_BASE::syncDimension( PNS::NODE* aWorld, PCB_DIMENSION_BASE*
     if( !IsKicadCopperLayer( aDimension->GetLayer() ) )
         return false;
 
-    auto addPolysToWorld =
-            [&]( const SHAPE_POLY_SET& aPolys )
-            {
-                for( int ii = 0; ii < aPolys.OutlineCount(); ++ii )
-                {
-                    std::unique_ptr<PNS::SOLID> solid = std::make_unique<PNS::SOLID>();
-                    SHAPE_SIMPLE*               shape = new SHAPE_SIMPLE;
+    auto addPolysToWorld = [&]( const SHAPE_POLY_SET& aPolys )
+    {
+        for( int ii = 0; ii < aPolys.OutlineCount(); ++ii )
+        {
+            std::unique_ptr<PNS::SOLID> solid = std::make_unique<PNS::SOLID>();
+            SHAPE_SIMPLE*               shape = new SHAPE_SIMPLE;
 
-                    solid->SetLayer( GetPNSLayerFromBoardLayer( aDimension->GetLayer() ) );
-                    solid->SetNet( nullptr );
-                    solid->SetParent( aDimension );
-                    solid->SetShape( shape );   // takes ownership
-                    solid->SetRoutable( false );
+            solid->SetLayer( GetPNSLayerFromBoardLayer( aDimension->GetLayer() ) );
+            solid->SetNet( nullptr );
+            solid->SetParent( aDimension );
+            solid->SetShape( shape ); // takes ownership
+            solid->SetRoutable( false );
 
-                    for( const VECTOR2I& pt : aPolys.Outline( ii ).CPoints() )
-                        shape->Append( pt );
+            for( const VECTOR2I& pt : aPolys.Outline( ii ).CPoints() )
+                shape->Append( pt );
 
-                    aWorld->Add( std::move( solid ) );
-                }
-            };
+            aWorld->Add( std::move( solid ) );
+        }
+    };
 
     SHAPE_POLY_SET cornerBuffer;
 
-    aDimension->TransformShapeToPolygon( cornerBuffer, aDimension->GetLayer(), 0,
-                                         aDimension->GetMaxError(), ERROR_OUTSIDE );
+    aDimension->TransformShapeToPolygon( cornerBuffer, aDimension->GetLayer(), 0, aDimension->GetMaxError(),
+                                         ERROR_OUTSIDE );
 
     cornerBuffer.Simplify();
 
@@ -2250,8 +2206,8 @@ bool PNS_KICAD_IFACE_BASE::syncDimension( PNS::NODE* aWorld, PCB_DIMENSION_BASE*
     {
         SHAPE_POLY_SET textBuffer;
 
-        aDimension->PCB_TEXT::TransformShapeToPolygon( textBuffer, aDimension->GetLayer(), 0,
-                                                       aDimension->GetMaxError(), ERROR_OUTSIDE );
+        aDimension->PCB_TEXT::TransformShapeToPolygon( textBuffer, aDimension->GetLayer(), 0, aDimension->GetMaxError(),
+                                                       ERROR_OUTSIDE );
 
         textBuffer.Simplify();
 
@@ -2265,9 +2221,7 @@ bool PNS_KICAD_IFACE_BASE::syncDimension( PNS::NODE* aWorld, PCB_DIMENSION_BASE*
 
 bool PNS_KICAD_IFACE_BASE::syncGraphicalItem( PNS::NODE* aWorld, PCB_SHAPE* aItem )
 {
-    if( aItem->GetLayer() == Edge_Cuts
-            || aItem->GetLayer() == Margin
-            || IsKicadCopperLayer( aItem->GetLayer() ) )
+    if( aItem->GetLayer() == Edge_Cuts || aItem->GetLayer() == Margin || IsKicadCopperLayer( aItem->GetLayer() ) )
     {
         std::vector<SHAPE*> shapes = aItem->MakeEffectiveShapesWithLineEndings( aItem->GetEffectiveWidth() );
 
@@ -2290,17 +2244,17 @@ bool PNS_KICAD_IFACE_BASE::syncGraphicalItem( PNS::NODE* aWorld, PCB_SHAPE* aIte
             {
                 switch( shape->Type() )
                 {
-                case SH_SEGMENT:    static_cast<SHAPE_SEGMENT*>( shape )->SetWidth( 0 );    break;
-                case SH_ARC:        static_cast<SHAPE_ARC*>( shape )->SetWidth( 0 );        break;
+                case SH_SEGMENT: static_cast<SHAPE_SEGMENT*>( shape )->SetWidth( 0 ); break;
+                case SH_ARC: static_cast<SHAPE_ARC*>( shape )->SetWidth( 0 ); break;
                 case SH_LINE_CHAIN: static_cast<SHAPE_LINE_CHAIN*>( shape )->SetWidth( 0 ); break;
-                default:            /* remaining shapes don't have width */                 break;
+                default: /* remaining shapes don't have width */ break;
                 }
             }
 
             solid->SetAnchorPoints( aItem->GetConnectionPoints() );
             solid->SetNet( aItem->GetNet() );
             solid->SetParent( aItem );
-            solid->SetShape( shape );       // takes ownership
+            solid->SetShape( shape ); // takes ownership
 
             if( shapes.size() > 1 )
                 solid->SetIsCompoundShapePrimitive();
@@ -2329,12 +2283,12 @@ bool PNS_KICAD_IFACE_BASE::syncBarcode( PNS::NODE* aWorld, PCB_BARCODE* aBarcode
         for( int ii = 0; ii < cornerBuffer.OutlineCount(); ++ii )
         {
             std::unique_ptr<PNS::SOLID> solid = std::make_unique<PNS::SOLID>();
-            SHAPE_SIMPLE* shape = new SHAPE_SIMPLE;
+            SHAPE_SIMPLE*               shape = new SHAPE_SIMPLE;
 
             solid->SetLayer( GetPNSLayerFromBoardLayer( aBarcode->GetLayer() ) );
             solid->SetNet( nullptr );
             solid->SetParent( aBarcode );
-            solid->SetShape( shape );   // takes ownership
+            solid->SetShape( shape ); // takes ownership
             solid->SetRoutable( false );
 
             for( const VECTOR2I& pt : cornerBuffer.Outline( ii ).CPoints() )
@@ -2361,7 +2315,6 @@ bool PNS_KICAD_IFACE_BASE::IsPNSCopperLayer( int aPNSLayer ) const
 {
     return ::IsCopperLayer( GetBoardLayerFromPNSLayer( aPNSLayer ) );
 }
-
 
 
 bool PNS_KICAD_IFACE_BASE::IsKicadCopperLayer( PCB_LAYER_ID aKicadLayer ) const
@@ -2409,8 +2362,7 @@ bool PNS_KICAD_IFACE_BASE::IsFlashedOnLayer( const PNS::ITEM* aItem, int aLayer 
             return pad->FlashLayer( GetBoardLayerFromPNSLayer( aLayer ) );
         }
 
-        default:
-            break;
+        default: break;
         }
     }
 
@@ -2455,8 +2407,7 @@ bool PNS_KICAD_IFACE_BASE::IsFlashedOnLayer( const PNS::ITEM* aItem, const PNS_L
             return false;
         }
 
-        default:
-            break;
+        default: break;
         }
     }
 
@@ -2508,7 +2459,7 @@ bool PNS_KICAD_IFACE::IsItemVisible( const PNS::ITEM* aItem ) const
 }
 
 
-void PNS_KICAD_IFACE_BASE::SyncWorld( PNS::NODE *aWorld )
+void PNS_KICAD_IFACE_BASE::SyncWorld( PNS::NODE* aWorld )
 {
     if( !m_board )
     {
@@ -2525,40 +2476,27 @@ void PNS_KICAD_IFACE_BASE::SyncWorld( PNS::NODE *aWorld )
         switch( gitem->Type() )
         {
         case PCB_SHAPE_T:
-        case PCB_TEXTBOX_T:
-            syncGraphicalItem( aWorld, static_cast<PCB_SHAPE*>( gitem ) );
-            break;
+        case PCB_TEXTBOX_T: syncGraphicalItem( aWorld, static_cast<PCB_SHAPE*>( gitem ) ); break;
 
-        case PCB_TEXT_T:
-            syncTextItem( aWorld, static_cast<PCB_TEXT*>( gitem ), gitem->GetLayer() );
-            break;
+        case PCB_TEXT_T: syncTextItem( aWorld, static_cast<PCB_TEXT*>( gitem ), gitem->GetLayer() ); break;
 
         case PCB_TABLE_T:
         case PCB_DRILL_CHART_T:
-        case PCB_STACKUP_TABLE_T:
-            syncTextItem( aWorld, static_cast<PCB_TABLE*>( gitem ), gitem->GetLayer() );
-            break;
+        case PCB_STACKUP_TABLE_T: syncTextItem( aWorld, static_cast<PCB_TABLE*>( gitem ), gitem->GetLayer() ); break;
 
-        case PCB_BARCODE_T:
-            syncBarcode( aWorld, static_cast<PCB_BARCODE*>( gitem ) );
-            break;
+        case PCB_BARCODE_T: syncBarcode( aWorld, static_cast<PCB_BARCODE*>( gitem ) ); break;
 
         case PCB_DIM_ALIGNED_T:
         case PCB_DIM_CENTER_T:
         case PCB_DIM_RADIAL_T:
         case PCB_DIM_ORTHOGONAL_T:
-        case PCB_DIM_LEADER_T:
-            syncDimension( aWorld, static_cast<PCB_DIMENSION_BASE*>( gitem ) );
-            break;
+        case PCB_DIM_LEADER_T: syncDimension( aWorld, static_cast<PCB_DIMENSION_BASE*>( gitem ) ); break;
 
-        case PCB_REFERENCE_IMAGE_T:     // ignore
+        case PCB_REFERENCE_IMAGE_T: // ignore
         case PCB_TARGET_T:
-        case PCB_GRID_ITEM_T:
-            break;
+        case PCB_GRID_ITEM_T: break;
 
-        default:
-            UNIMPLEMENTED_FOR( gitem->GetClass() );
-            break;
+        default: UNIMPLEMENTED_FOR( gitem->GetClass() ); break;
         }
     }
 
@@ -2609,36 +2547,24 @@ void PNS_KICAD_IFACE_BASE::SyncWorld( PNS::NODE *aWorld )
             switch( item->Type() )
             {
             case PCB_SHAPE_T:
-            case PCB_TEXTBOX_T:
-                syncGraphicalItem( aWorld, static_cast<PCB_SHAPE*>( item ) );
-                break;
+            case PCB_TEXTBOX_T: syncGraphicalItem( aWorld, static_cast<PCB_SHAPE*>( item ) ); break;
 
-            case PCB_TEXT_T:
-                syncTextItem( aWorld, static_cast<PCB_TEXT*>( item ), item->GetLayer() );
-                break;
+            case PCB_TEXT_T: syncTextItem( aWorld, static_cast<PCB_TEXT*>( item ), item->GetLayer() ); break;
 
-            case PCB_TABLE_T:
-                syncTextItem( aWorld, static_cast<PCB_TABLE*>( item ), item->GetLayer() );
-                break;
+            case PCB_TABLE_T: syncTextItem( aWorld, static_cast<PCB_TABLE*>( item ), item->GetLayer() ); break;
 
-            case PCB_BARCODE_T:
-                syncBarcode( aWorld, static_cast<PCB_BARCODE*>( item ) );
-                break;
+            case PCB_BARCODE_T: syncBarcode( aWorld, static_cast<PCB_BARCODE*>( item ) ); break;
 
             case PCB_DIM_ALIGNED_T:
             case PCB_DIM_CENTER_T:
             case PCB_DIM_RADIAL_T:
             case PCB_DIM_ORTHOGONAL_T:
-            case PCB_DIM_LEADER_T:
-                syncDimension( aWorld, static_cast<PCB_DIMENSION_BASE*>( item ) );
+            case PCB_DIM_LEADER_T: syncDimension( aWorld, static_cast<PCB_DIMENSION_BASE*>( item ) ); break;
+
+            case PCB_REFERENCE_IMAGE_T: // ignore
                 break;
 
-            case PCB_REFERENCE_IMAGE_T:     // ignore
-                break;
-
-            default:
-                UNIMPLEMENTED_FOR( item->GetClass() );
-                break;
+            default: UNIMPLEMENTED_FOR( item->GetClass() ); break;
             }
         }
     }
@@ -2701,7 +2627,7 @@ void PNS_KICAD_IFACE::EraseView()
 }
 
 
-void PNS_KICAD_IFACE_BASE::SetDebugDecorator( PNS::DEBUG_DECORATOR *aDec )
+void PNS_KICAD_IFACE_BASE::SetDebugDecorator( PNS::DEBUG_DECORATOR* aDec )
 {
     m_debugDecorator = aDec;
 }
@@ -2726,31 +2652,22 @@ void PNS_KICAD_IFACE::DisplayItem( const PNS::ITEM* aItem, int aClearance, bool 
 
     if( aClearance >= 0 )
     {
-        PCBNEW_SETTINGS* settings =
-                static_cast<PCBNEW_SETTINGS*>( m_tool->GetManager()->GetSettings() );
+        PCBNEW_SETTINGS* settings = static_cast<PCBNEW_SETTINGS*>( m_tool->GetManager()->GetSettings() );
 
         switch( settings->m_Display.m_TrackClearance )
         {
         case SHOW_WITH_VIA_ALWAYS:
-        case SHOW_WITH_VIA_WHILE_ROUTING_OR_DRAGGING:
-            showClearance = aItem->OfKind( tracksOrVias );
-            break;
+        case SHOW_WITH_VIA_WHILE_ROUTING_OR_DRAGGING: showClearance = aItem->OfKind( tracksOrVias ); break;
 
-        case SHOW_WITH_VIA_WHILE_ROUTING:
-            showClearance = aItem->OfKind( tracksOrVias ) && !aEdit;
-            break;
+        case SHOW_WITH_VIA_WHILE_ROUTING: showClearance = aItem->OfKind( tracksOrVias ) && !aEdit; break;
 
-        case SHOW_WHILE_ROUTING:
-            showClearance = aItem->OfKind( tracks ) && !aEdit;
-            break;
+        case SHOW_WHILE_ROUTING: showClearance = aItem->OfKind( tracks ) && !aEdit; break;
 
-        default:
-            break;
+        default: break;
         }
     }
 
-    ROUTER_PREVIEW_ITEM* pitem = new ROUTER_PREVIEW_ITEM( aItem, this, m_view, aFlags,
-                                                         ROUTER_PREVIEW_ITEM::DM_SHAPE );
+    ROUTER_PREVIEW_ITEM* pitem = new ROUTER_PREVIEW_ITEM( aItem, this, m_view, aFlags, ROUTER_PREVIEW_ITEM::DM_SHAPE );
 
     // A colliding item always shows its halo so the user sees why routing was refused
     const bool itemCollision = pitem->IsCollisionFlagged();
@@ -2760,8 +2677,8 @@ void PNS_KICAD_IFACE::DisplayItem( const PNS::ITEM* aItem, int aClearance, bool 
     // A separate item puts the halo on LAYER_ROUTER_PREVIEW_SHADOW, behind board copper
     if( aClearance > 0 && ( showClearance || itemCollision ) )
     {
-        ROUTER_PREVIEW_ITEM* shadow = new ROUTER_PREVIEW_ITEM( aItem, this, m_view, aFlags,
-                                                               ROUTER_PREVIEW_ITEM::DM_SHADOW );
+        ROUTER_PREVIEW_ITEM* shadow =
+                new ROUTER_PREVIEW_ITEM( aItem, this, m_view, aFlags, ROUTER_PREVIEW_ITEM::DM_SHADOW );
         shadow->SetClearance( aClearance );
 
         addPreviewItem( shadow );
@@ -2797,10 +2714,10 @@ void PNS_KICAD_IFACE::DisplayRatline( const SHAPE_LINE_CHAIN& aRatline, PNS::NET
     COLOR4D                     defaultColor = rs->GetColor( nullptr, LAYER_RATSNEST );
     COLOR4D                     color = defaultColor;
 
-    std::shared_ptr<CONNECTIVITY_DATA>  connectivity = m_board->GetConnectivity();
-    std::set<int>                       highlightedNets = rs->GetHighlightNetCodes();
-    std::map<int, KIGFX::COLOR4D>&      netColors = rs->GetNetColorMap();
-    int                                 netCode = -1;
+    std::shared_ptr<CONNECTIVITY_DATA> connectivity = m_board->GetConnectivity();
+    std::set<int>                      highlightedNets = rs->GetHighlightNetCodes();
+    std::map<int, KIGFX::COLOR4D>&     netColors = rs->GetNetColorMap();
+    int                                netCode = -1;
 
     if( NETINFO_ITEM* net = static_cast<NETINFO_ITEM*>( aNet ) )
         netCode = net->GetNetCode();
@@ -2846,8 +2763,7 @@ void PNS_KICAD_IFACE::HideItem( PNS::ITEM* aItem )
 
         for( ZONE* td : m_board->Zones() )
         {
-            if( td->IsTeardropArea()
-                && td->GetBoundingBox().Intersects( aItem->Parent()->GetBoundingBox() )
+            if( td->IsTeardropArea() && td->GetBoundingBox().Intersects( aItem->Parent()->GetBoundingBox() )
                 && td->Outline()->Collide( aItem->Shape( td->GetLayer() ) ) )
             {
                 m_view->SetVisible( td, false );
@@ -2869,10 +2785,10 @@ void PNS_KICAD_IFACE::RemoveItem( PNS::ITEM* aItem )
 
     if( aItem->OfKind( PNS::ITEM::SOLID_T ) && parent->Type() == PCB_PAD_T )
     {
-        PAD*   pad = static_cast<PAD*>( parent );
+        PAD*     pad = static_cast<PAD*>( parent );
         VECTOR2I pos = static_cast<PNS::SOLID*>( aItem )->Pos();
 
-        m_fpOffsets[ pad ].p_old = pos;
+        m_fpOffsets[pad].p_old = pos;
         return;
     }
 
@@ -2978,9 +2894,7 @@ void PNS_KICAD_IFACE::modifyBoardItem( PNS::ITEM* aItem, BOARD_COMMIT& aCommit )
         break;
     }
 
-    default:
-        aCommit.Modify( aItem->Parent() );
-        break;
+    default: aCommit.Modify( aItem->Parent() ); break;
     }
 }
 
@@ -3000,7 +2914,7 @@ void PNS_KICAD_IFACE_BASE::AddItem( PNS::ITEM* aItem [[maybe_unused]] )
 BOARD_CONNECTED_ITEM* PNS_KICAD_IFACE::createBoardItem( PNS::ITEM* aItem )
 {
     BOARD_CONNECTED_ITEM* newBoardItem = nullptr;
-    NETINFO_ITEM* net = static_cast<NETINFO_ITEM*>( aItem->Net() );
+    NETINFO_ITEM*         net = static_cast<NETINFO_ITEM*>( aItem->Net() );
 
     if( !net )
         net = NETINFO_LIST::OrphanedItem();
@@ -3098,8 +3012,7 @@ BOARD_CONNECTED_ITEM* PNS_KICAD_IFACE::createBoardItem( PNS::ITEM* aItem )
         return nullptr;
     }
 
-    default:
-        return nullptr;
+    default: return nullptr;
     }
 
     if( net->GetNetCode() <= 0 )
@@ -3169,7 +3082,7 @@ void PNS_KICAD_IFACE::Commit()
 
     EraseView();
 
-    for( const auto& [ pad, fpOffset ] : m_fpOffsets )
+    for( const auto& [pad, fpOffset] : m_fpOffsets )
     {
         VECTOR2I offset = fpOffset.p_new - fpOffset.p_old;
 
@@ -3211,7 +3124,7 @@ void PNS_KICAD_IFACE::Commit()
     m_fpOffsets.clear();
     m_independentPads.clear();
 
-    for( const auto& [ src, items ] : m_replacementMap )
+    for( const auto& [src, items] : m_replacementMap )
     {
         EDA_GROUP* group = nullptr;
 
@@ -3335,16 +3248,16 @@ int PNS_KICAD_IFACE_BASE::GetPNSLayerFromBoardLayer( PCB_LAYER_ID aLayer ) const
     return ( aLayer / 2 ) - 1;
 }
 
-bool PNS_KICAD_IFACE_BASE::GetSignalAggregate( PNS::NET_HANDLE aNetP, PNS::NET_HANDLE aNetN,
-                                                long long& aExtraLength, long long& aExtraDelay ) const
+bool PNS_KICAD_IFACE_BASE::GetSignalAggregate( PNS::NET_HANDLE aNetP, PNS::NET_HANDLE aNetN, long long& aExtraLength,
+                                               long long& aExtraDelay ) const
 {
     aExtraLength = 0;
     aExtraDelay = 0;
     if( !m_board || !aNetP || !aNetN )
         return false;
 
-    auto* netP = static_cast<NETINFO_ITEM*>( aNetP );
-    auto* netN = static_cast<NETINFO_ITEM*>( aNetN );
+    auto*    netP = static_cast<NETINFO_ITEM*>( aNetP );
+    auto*    netN = static_cast<NETINFO_ITEM*>( aNetN );
     wxString sig = netP->GetNetChain();
     if( sig.IsEmpty() || sig != netN->GetNetChain() )
         return false;
@@ -3379,7 +3292,8 @@ bool PNS_KICAD_IFACE_BASE::GetSignalAggregate( PNS::NET_HANDLE aNetP, PNS::NET_H
 
         if( rep )
         {
-            int count = 0; double trk = 0, pad = 0, tDelay = 0, padDelay = 0;
+            int    count = 0;
+            double trk = 0, pad = 0, tDelay = 0, padDelay = 0;
             std::tie( count, trk, pad, tDelay, padDelay ) = m_board->GetTrackLength( *rep );
             aExtraLength += KiROUND<double, long long>( trk + pad );
 
@@ -3393,8 +3307,8 @@ bool PNS_KICAD_IFACE_BASE::GetSignalAggregate( PNS::NET_HANDLE aNetP, PNS::NET_H
     return true;
 }
 
-bool PNS_KICAD_IFACE::GetSignalAggregate( PNS::NET_HANDLE aNetP, PNS::NET_HANDLE aNetN,
-                                          long long& aExtraLength, long long& aExtraDelay ) const
+bool PNS_KICAD_IFACE::GetSignalAggregate( PNS::NET_HANDLE aNetP, PNS::NET_HANDLE aNetN, long long& aExtraLength,
+                                          long long& aExtraDelay ) const
 {
     return PNS_KICAD_IFACE_BASE::GetSignalAggregate( aNetP, aNetN, aExtraLength, aExtraDelay );
 }
@@ -3413,7 +3327,8 @@ long long PNS_KICAD_IFACE_BASE::GetNetBoardLength( PNS::NET_HANDLE aNet ) const
         {
             if( tr->GetNetCode() == ni->GetNetCode() )
             {
-                int count = 0; double trk = 0, pad = 0, tDelay = 0, padDelay = 0;
+                int    count = 0;
+                double trk = 0, pad = 0, tDelay = 0, padDelay = 0;
                 std::tie( count, trk, pad, tDelay, padDelay ) = m_board->GetTrackLength( *tr );
                 return KiROUND<double, long long>( trk + pad );
             }
@@ -3425,7 +3340,7 @@ long long PNS_KICAD_IFACE_BASE::GetNetBoardLength( PNS::NET_HANDLE aNet ) const
 
 
 void PNS_KICAD_IFACE_BASE::RemoveBoardConnected( const std::vector<const PNS::ITEM*>& aJoined,
-                                                 std::set<PNS::ITEM*>& aItems ) const
+                                                 std::set<PNS::ITEM*>&                aItems ) const
 {
     if( !m_board )
         return;
@@ -3469,16 +3384,12 @@ bool PNS_KICAD_IFACE_BASE::TouchesCopperZone( const PNS::ITEM* aItem ) const
     const BOX2I bbox = shape->BBox();
 
     // Teardrops hug existing joints and carry no connectivity of their own
-    auto touches =
-            [&]( const ZONE* aZone )
-            {
-                return !aZone->GetIsRuleArea()
-                        && !aZone->IsTeardropArea()
-                        && aZone->GetNet() == aItem->Net()
-                        && aZone->IsOnLayer( layer )
-                        && aZone->GetBoundingBox().Intersects( bbox )
-                        && aZone->GetBoardOutline().Collide( shape );
-            };
+    auto touches = [&]( const ZONE* aZone )
+    {
+        return !aZone->GetIsRuleArea() && !aZone->IsTeardropArea() && aZone->GetNet() == aItem->Net()
+               && aZone->IsOnLayer( layer ) && aZone->GetBoundingBox().Intersects( bbox )
+               && aZone->GetBoardOutline().Collide( shape );
+    };
 
     for( const ZONE* zone : m_board->Zones() )
     {
@@ -3526,10 +3437,7 @@ long long int PNS_KICAD_IFACE_BASE::CalculateRoutedPathLength( const PNS::ITEM_S
         endPad = static_cast<PAD*>( aEndPad->Parent() );
 
     constexpr PATH_OPTIMISATIONS opts = {
-        .OptimiseVias = false,
-        .MergeTracks = false,
-        .OptimiseTracesInPads = false,
-        .InferViaInPad = true
+        .OptimiseVias = false, .MergeTracks = false, .OptimiseTracesInPads = false, .InferViaInPad = true
     };
     const BOARD* board = GetBoard();
     return board->GetLengthCalculation()->CalculateLength( lengthItems, opts, startPad, endPad );
@@ -3551,10 +3459,7 @@ int64_t PNS_KICAD_IFACE_BASE::CalculateRoutedPathDelay( const PNS::ITEM_SET& aLi
         endPad = static_cast<PAD*>( aEndPad->Parent() );
 
     constexpr PATH_OPTIMISATIONS opts = {
-        .OptimiseVias = false,
-        .MergeTracks = false,
-        .OptimiseTracesInPads = false,
-        .InferViaInPad = true
+        .OptimiseVias = false, .MergeTracks = false, .OptimiseTracesInPads = false, .InferViaInPad = true
     };
     const BOARD* board = GetBoard();
     return board->GetLengthCalculation()->CalculateDelay( lengthItems, opts, startPad, endPad );

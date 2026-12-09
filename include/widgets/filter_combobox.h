@@ -42,11 +42,10 @@ public:
                                int aFlags ) :
             wxVListBox( aParent, aId, aPos, aSize, aFlags | wxLB_OWNERDRAW )
     {
-        m_displayStyleCallback =
-                []( const wxString& aItem [[maybe_unused]] ) -> int
-                {
-                    return 0;
-                };
+        m_displayStyleCallback = []( const wxString& aItem [[maybe_unused]] ) -> int
+        {
+            return 0;
+        };
     }
 
     void Set( const wxArrayString& aChoices )
@@ -59,10 +58,7 @@ public:
 
     void SetDisplayStyleCallback( const std::function<int( const wxString& aItem )>& aCallback );
 
-    size_t GetCount() const
-    {
-        return m_choices.size();
-    }
+    size_t GetCount() const { return m_choices.size(); }
 
     wxString GetString( size_t aIdx ) const
     {
@@ -113,7 +109,7 @@ public:
     void SetStringList( const wxArrayString& aStringList );
 
     wxString GetStringValue() const override;
-    void SetStringValue( const wxString& aNetName ) override;
+    void     SetStringValue( const wxString& aNetName ) override;
 
     void SetSelectedString( const wxString& aString );
 
@@ -169,10 +165,10 @@ protected:
     int                        m_minPopupWidth;
     int                        m_maxPopupHeight;
 
-    wxEvtHandler*              m_focusHandler;
+    wxEvtHandler* m_focusHandler;
 
-    wxString                   m_selectedString;
-    wxArrayString              m_stringList;
+    wxString      m_selectedString;
+    wxArrayString m_stringList;
 
     std::function<int( const wxString& aItem )> m_displayStyleCallback;
 };
@@ -194,9 +190,8 @@ public:
                      const wxSize& size = wxDefaultSize, long style = 0 );
 
     // C'tor matching wxFormBuilder's ComboxBox.
-    FILTER_COMBOBOX( wxWindow* parent, wxWindowID id, const wxString& value,
-                     const wxPoint& pos = wxDefaultPosition, const wxSize& size = wxDefaultSize,
-                     int count = 0, wxString strings[] = nullptr, long style = 0 );
+    FILTER_COMBOBOX( wxWindow* parent, wxWindowID id, const wxString& value, const wxPoint& pos = wxDefaultPosition,
+                     const wxSize& size = wxDefaultSize, int count = 0, wxString strings[] = nullptr, long style = 0 );
 
     ~FILTER_COMBOBOX();
 

@@ -32,4 +32,4 @@ public:
 protected:
     int doPerform( KIWAY& aKiway ) override;
 };
-}
+} // namespace CLI

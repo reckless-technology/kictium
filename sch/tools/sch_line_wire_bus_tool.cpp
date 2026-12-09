@@ -76,26 +76,20 @@ public:
      *                   be looking for a likely bus in a selection.
     */
     BUS_UNFOLD_MENU( BUS_GETTER aBusGetter ) :
-        ACTION_MENU( true ),
-        m_showTitle( false ),
-        m_busGetter( aBusGetter )
+            ACTION_MENU( true ),
+            m_showTitle( false ),
+            m_busGetter( aBusGetter )
     {
         SetIcon( BITMAPS::add_line2bus );
         SetTitle( _( "Unfold from Bus" ) );
     }
 
-    void SetShowTitle()
-    {
-        m_showTitle = true;
-    }
+    void SetShowTitle() { m_showTitle = true; }
 
     bool PassHelpTextToHandler() override { return true; }
 
 protected:
-    ACTION_MENU* create() const override
-    {
-        return new BUS_UNFOLD_MENU( m_busGetter );
-    }
+    ACTION_MENU* create() const override { return new BUS_UNFOLD_MENU( m_busGetter ); }
 
 private:
     struct MEMBER
@@ -117,8 +111,8 @@ private:
             if( !schematic )
                 return result;
 
-            const auto connection = schematic->Connectivity().Connection( aBus.m_Uuid,
-                                                                           schematic->CurrentSheet().PathRef() );
+            const auto connection =
+                    schematic->Connectivity().Connection( aBus.m_Uuid, schematic->CurrentSheet().PathRef() );
 
             if( !connection || !connection->IsBus() )
                 return result;
@@ -135,8 +129,8 @@ private:
             };
 
             // Leaf names carry their full group prefix; nested buses take the root group's prefix
-            const bool     namedGroup = members.tree->kind == BUS_SCHEMA::NODE::KIND::GROUP
-                                        && !members.tree->prefix.IsEmpty();
+            const bool namedGroup =
+                    members.tree->kind == BUS_SCHEMA::NODE::KIND::GROUP && !members.tree->prefix.IsEmpty();
             const wxString prefix = namedGroup ? members.tree->prefix + wxS( "." ) : wxString();
 
             for( const BUS_SCHEMA::NODE& node : members.tree->members )
@@ -208,7 +202,7 @@ private:
 
         for( const MEMBER& member : members )
         {
-            int id = ID_POPUP_SCH_UNFOLD_BUS + ( idx++ );
+            int      id = ID_POPUP_SCH_UNFOLD_BUS + ( idx++ );
             wxString name = member.name;
 
             if( member.bus )
@@ -277,7 +271,7 @@ private:
         }
     }
 
-    bool m_showTitle;
+    bool       m_showTitle;
     BUS_GETTER m_busGetter;
 };
 
@@ -314,14 +308,12 @@ bool SCH_LINE_WIRE_BUS_TOOL::Init()
 {
     SCH_TOOL_BASE::Init();
 
-    const auto busGetter =
-            [this]()
-            {
-                return getBusForUnfolding();
-            };
+    const auto busGetter = [this]()
+    {
+        return getBusForUnfolding();
+    };
 
-    std::shared_ptr<BUS_UNFOLD_MENU>
-            busUnfoldMenu = std::make_shared<BUS_UNFOLD_MENU>( busGetter );
+    std::shared_ptr<BUS_UNFOLD_MENU> busUnfoldMenu = std::make_shared<BUS_UNFOLD_MENU>( busGetter );
     busUnfoldMenu->SetTool( this );
     m_menu->RegisterSubMenu( busUnfoldMenu );
 
@@ -329,74 +321,67 @@ bool SCH_LINE_WIRE_BUS_TOOL::Init()
     selBusUnfoldMenu->SetTool( m_selectionTool );
     m_selectionTool->GetToolMenu().RegisterSubMenu( selBusUnfoldMenu );
 
-    auto wireOrBusTool =
-            [this]( const SELECTION& aSel [[maybe_unused]] )
-            {
-                return ( m_frame->IsCurrentTool( SCH_ACTIONS::drawWire )
-                      || m_frame->IsCurrentTool( SCH_ACTIONS::drawBus ) );
-            };
+    auto wireOrBusTool = [this]( const SELECTION& aSel [[maybe_unused]] )
+    {
+        return ( m_frame->IsCurrentTool( SCH_ACTIONS::drawWire ) || m_frame->IsCurrentTool( SCH_ACTIONS::drawBus ) );
+    };
 
-    auto lineTool =
-            [this]( const SELECTION& aSel [[maybe_unused]] )
-            {
-                return m_frame->IsCurrentTool( SCH_ACTIONS::drawLines );
-            };
+    auto lineTool = [this]( const SELECTION& aSel [[maybe_unused]] )
+    {
+        return m_frame->IsCurrentTool( SCH_ACTIONS::drawLines );
+    };
 
-    auto belowRootSheetCondition =
-            [this]( const SELECTION& aSel [[maybe_unused]] )
-            {
-                return m_frame->GetCurrentSheet().Last() != &m_frame->Schematic().Root();
-            };
+    auto belowRootSheetCondition = [this]( const SELECTION& aSel [[maybe_unused]] )
+    {
+        return m_frame->GetCurrentSheet().Last() != &m_frame->Schematic().Root();
+    };
 
-    auto busSelection = SCH_CONDITIONS::MoreThan( 0 )
-                        && SCH_CONDITIONS::OnlyTypes( { SCH_ITEM_LOCATE_BUS_T } );
+    auto busSelection = SCH_CONDITIONS::MoreThan( 0 ) && SCH_CONDITIONS::OnlyTypes( { SCH_ITEM_LOCATE_BUS_T } );
 
-    auto haveHighlight =
-            [this]( const SELECTION& sel [[maybe_unused]] )
-            {
-                SCH_EDIT_FRAME* editFrame = dynamic_cast<SCH_EDIT_FRAME*>( m_frame );
+    auto haveHighlight = [this]( const SELECTION& sel [[maybe_unused]] )
+    {
+        SCH_EDIT_FRAME* editFrame = dynamic_cast<SCH_EDIT_FRAME*>( m_frame );
 
-                return editFrame && !editFrame->GetHighlightedConnection().IsEmpty();
-            };
+        return editFrame && !editFrame->GetHighlightedConnection().IsEmpty();
+    };
 
     auto& ctxMenu = m_menu->GetMenu();
 
     // Build the tool menu
     //
-    ctxMenu.AddItem( SCH_ACTIONS::clearHighlight,       haveHighlight && SCH_CONDITIONS::Idle, 1 );
-    ctxMenu.AddSeparator(                               haveHighlight && SCH_CONDITIONS::Idle, 1 );
+    ctxMenu.AddItem( SCH_ACTIONS::clearHighlight, haveHighlight && SCH_CONDITIONS::Idle, 1 );
+    ctxMenu.AddSeparator( haveHighlight && SCH_CONDITIONS::Idle, 1 );
 
     ctxMenu.AddSeparator( 10 );
-    ctxMenu.AddItem( SCH_ACTIONS::drawWire,             wireOrBusTool && SCH_CONDITIONS::Idle, 10 );
-    ctxMenu.AddItem( SCH_ACTIONS::drawBus,              wireOrBusTool && SCH_CONDITIONS::Idle, 10 );
-    ctxMenu.AddItem( SCH_ACTIONS::drawLines,            lineTool && SCH_CONDITIONS::Idle, 10 );
+    ctxMenu.AddItem( SCH_ACTIONS::drawWire, wireOrBusTool && SCH_CONDITIONS::Idle, 10 );
+    ctxMenu.AddItem( SCH_ACTIONS::drawBus, wireOrBusTool && SCH_CONDITIONS::Idle, 10 );
+    ctxMenu.AddItem( SCH_ACTIONS::drawLines, lineTool && SCH_CONDITIONS::Idle, 10 );
 
-    ctxMenu.AddItem( SCH_ACTIONS::undoLastSegment,      SCH_CONDITIONS::ShowAlways, 10 );
+    ctxMenu.AddItem( SCH_ACTIONS::undoLastSegment, SCH_CONDITIONS::ShowAlways, 10 );
     ctxMenu.AddItem( SCH_ACTIONS::switchSegmentPosture, SCH_CONDITIONS::ShowAlways, 10 );
-    ctxMenu.AddItem( ACTIONS::finishInteractive,        IsDrawingLineWireOrBus, 10 );
+    ctxMenu.AddItem( ACTIONS::finishInteractive, IsDrawingLineWireOrBus, 10 );
 
-    ctxMenu.AddMenu( busUnfoldMenu.get(),               SCH_CONDITIONS::Idle, 10 );
+    ctxMenu.AddMenu( busUnfoldMenu.get(), SCH_CONDITIONS::Idle, 10 );
 
     ctxMenu.AddSeparator( 100 );
-    ctxMenu.AddItem( SCH_ACTIONS::placeJunction,        wireOrBusTool && SCH_CONDITIONS::Idle, 100 );
-    ctxMenu.AddItem( SCH_ACTIONS::placeLabel,           wireOrBusTool && SCH_CONDITIONS::Idle, 100 );
-    ctxMenu.AddItem( SCH_ACTIONS::placeClassLabel,      wireOrBusTool && SCH_CONDITIONS::Idle, 100 );
-    ctxMenu.AddItem( SCH_ACTIONS::placeGlobalLabel,     wireOrBusTool && SCH_CONDITIONS::Idle, 100 );
-    ctxMenu.AddItem( SCH_ACTIONS::placeHierLabel,       wireOrBusTool && SCH_CONDITIONS::Idle, 100 );
-    ctxMenu.AddItem( SCH_ACTIONS::breakWire,            wireOrBusTool && SCH_CONDITIONS::Idle, 100 );
-    ctxMenu.AddItem( SCH_ACTIONS::slice,                ( wireOrBusTool || lineTool )
-                                                            && SCH_CONDITIONS::Idle, 100 );
-    ctxMenu.AddItem( SCH_ACTIONS::leaveSheet,           belowRootSheetCondition, 150 );
+    ctxMenu.AddItem( SCH_ACTIONS::placeJunction, wireOrBusTool && SCH_CONDITIONS::Idle, 100 );
+    ctxMenu.AddItem( SCH_ACTIONS::placeLabel, wireOrBusTool && SCH_CONDITIONS::Idle, 100 );
+    ctxMenu.AddItem( SCH_ACTIONS::placeClassLabel, wireOrBusTool && SCH_CONDITIONS::Idle, 100 );
+    ctxMenu.AddItem( SCH_ACTIONS::placeGlobalLabel, wireOrBusTool && SCH_CONDITIONS::Idle, 100 );
+    ctxMenu.AddItem( SCH_ACTIONS::placeHierLabel, wireOrBusTool && SCH_CONDITIONS::Idle, 100 );
+    ctxMenu.AddItem( SCH_ACTIONS::breakWire, wireOrBusTool && SCH_CONDITIONS::Idle, 100 );
+    ctxMenu.AddItem( SCH_ACTIONS::slice, ( wireOrBusTool || lineTool ) && SCH_CONDITIONS::Idle, 100 );
+    ctxMenu.AddItem( SCH_ACTIONS::leaveSheet, belowRootSheetCondition, 150 );
 
     ctxMenu.AddSeparator( 200 );
-    ctxMenu.AddItem( SCH_ACTIONS::selectNode,           wireOrBusTool && SCH_CONDITIONS::Idle, 200 );
-    ctxMenu.AddItem( SCH_ACTIONS::selectConnection,     wireOrBusTool && SCH_CONDITIONS::Idle, 200 );
+    ctxMenu.AddItem( SCH_ACTIONS::selectNode, wireOrBusTool && SCH_CONDITIONS::Idle, 200 );
+    ctxMenu.AddItem( SCH_ACTIONS::selectConnection, wireOrBusTool && SCH_CONDITIONS::Idle, 200 );
 
     // Add bus unfolding to the selection tool
     //
     CONDITIONAL_MENU& selToolMenu = m_selectionTool->GetToolMenu().GetMenu();
 
-    selToolMenu.AddMenu( selBusUnfoldMenu.get(),        busSelection && SCH_CONDITIONS::Idle, 100 );
+    selToolMenu.AddMenu( selBusUnfoldMenu.get(), busSelection && SCH_CONDITIONS::Idle, 100 );
 
     return true;
 }
@@ -421,7 +406,7 @@ int SCH_LINE_WIRE_BUS_TOOL::DrawSegments( const TOOL_EVENT& aEvent )
     const DRAW_SEGMENT_EVENT_PARAMS* params = aEvent.Parameter<const DRAW_SEGMENT_EVENT_PARAMS*>();
     SCH_COMMIT                       commit( m_toolMgr );
 
-    TOOL_EVENT         originalEvent = aEvent;      // This can change out from under us when the event loop runs
+    TOOL_EVENT         originalEvent = aEvent; // This can change out from under us when the event loop runs
     SCOPED_TOOL_PUSHER raii( m_frame, aEvent );
 
     m_toolMgr->RunAction( ACTIONS::selectionClear );
@@ -454,7 +439,7 @@ int SCH_LINE_WIRE_BUS_TOOL::UnfoldBus( const TOOL_EVENT& aEvent )
     wxString   net;
     SCH_LINE*  segment = nullptr;
 
-    TOOL_EVENT         originalEvent = aEvent;          // This can change out from under us when the event loop runs
+    TOOL_EVENT         originalEvent = aEvent; // This can change out from under us when the event loop runs
     SCOPED_TOOL_PUSHER raii( m_frame, originalEvent );
     Activate();
 
@@ -465,11 +450,10 @@ int SCH_LINE_WIRE_BUS_TOOL::UnfoldBus( const TOOL_EVENT& aEvent )
     }
     else
     {
-        const auto busGetter =
-                [this]()
-                {
-                    return getBusForUnfolding();
-                };
+        const auto busGetter = [this]()
+        {
+            return getBusForUnfolding();
+        };
 
         BUS_UNFOLD_MENU unfoldMenu( busGetter );
         unfoldMenu.SetTool( this );
@@ -524,12 +508,11 @@ SCH_LINE* SCH_LINE_WIRE_BUS_TOOL::doUnfoldBus( SCH_COMMIT& aCommit, const wxStri
     SCHEMATIC_SETTINGS& cfg = getModel<SCHEMATIC>()->Settings();
     SCH_SCREEN*         screen = m_frame->GetScreen();
     // use the same function as the menu selector, so we choose the same bus segment
-    SCH_LINE* const     bus = getBusForUnfolding();
+    SCH_LINE* const bus = getBusForUnfolding();
 
-    if ( bus == nullptr )
+    if( bus == nullptr )
     {
-        wxASSERT_MSG( false, wxString::Format( "Couldn't find the originating bus line (but had a net: %s )",
-                                               aNet ) );
+        wxASSERT_MSG( false, wxString::Format( "Couldn't find the originating bus line (but had a net: %s )", aNet ) );
         return nullptr;
     }
 
@@ -593,21 +576,18 @@ const SCH_SHEET_PIN* SCH_LINE_WIRE_BUS_TOOL::getSheetPin( const VECTOR2I& aPosit
 }
 
 
-void SCH_LINE_WIRE_BUS_TOOL::computeBreakPoint( const std::pair<SCH_LINE*, SCH_LINE*>& aSegments,
-                                                VECTOR2I&                              aPosition,
-                                                LINE_MODE                              mode,
-                                                bool                                   posture )
+void SCH_LINE_WIRE_BUS_TOOL::computeBreakPoint( const std::pair<SCH_LINE*, SCH_LINE*>& aSegments, VECTOR2I& aPosition,
+                                                LINE_MODE mode, bool posture )
 {
-    wxCHECK_RET( aSegments.first && aSegments.second,
-                 wxT( "Cannot compute break point of NULL line segment." ) );
+    wxCHECK_RET( aSegments.first && aSegments.second, wxT( "Cannot compute break point of NULL line segment." ) );
 
     VECTOR2I  midPoint;
-    SCH_LINE* segment      = aSegments.first;
-    SCH_LINE* nextSegment  = aSegments.second;
+    SCH_LINE* segment = aSegments.first;
+    SCH_LINE* nextSegment = aSegments.second;
 
     VECTOR2I delta = aPosition - segment->GetStartPoint();
-    int      xDir  = delta.x > 0 ? 1 : -1;
-    int      yDir  = delta.y > 0 ? 1 : -1;
+    int      xDir = delta.x > 0 ? 1 : -1;
+    int      yDir = delta.y > 0 ? 1 : -1;
 
 
     bool preferHorizontal;
@@ -616,12 +596,12 @@ void SCH_LINE_WIRE_BUS_TOOL::computeBreakPoint( const std::pair<SCH_LINE*, SCH_L
     if( ( mode == LINE_MODE_45 ) && posture )
     {
         preferHorizontal = ( nextSegment->GetEndPoint().x - nextSegment->GetStartPoint().x ) != 0;
-        preferVertical   = ( nextSegment->GetEndPoint().y - nextSegment->GetStartPoint().y ) != 0;
+        preferVertical = ( nextSegment->GetEndPoint().y - nextSegment->GetStartPoint().y ) != 0;
     }
     else
     {
         preferHorizontal = ( segment->GetEndPoint().x - segment->GetStartPoint().x ) != 0;
-        preferVertical   = ( segment->GetEndPoint().y - segment->GetStartPoint().y ) != 0;
+        preferVertical = ( segment->GetEndPoint().y - segment->GetStartPoint().y ) != 0;
     }
 
     // Check for times we need to force horizontal sheet pin connections
@@ -630,7 +610,7 @@ void SCH_LINE_WIRE_BUS_TOOL::computeBreakPoint( const std::pair<SCH_LINE*, SCH_L
 
     if( force == SHEET_SIDE::LEFT || force == SHEET_SIDE::RIGHT )
     {
-        if( aPosition.x == connectedPin->GetPosition().x )  // push outside sheet boundary
+        if( aPosition.x == connectedPin->GetPosition().x ) // push outside sheet boundary
         {
             int direction = ( force == SHEET_SIDE::LEFT ) ? -1 : 1;
             aPosition.x += KiROUND( getView()->GetGAL()->GetGridSize().x * direction );
@@ -657,9 +637,7 @@ void SCH_LINE_WIRE_BUS_TOOL::computeBreakPoint( const std::pair<SCH_LINE*, SCH_L
                 midPoint.y = segment->GetStartPoint().y + yDir * abs( delta.x );
             }
             break;
-        default:
-            midPoint.x = segment->GetStartPoint().x;
-            midPoint.y = aPosition.y;
+        default: midPoint.x = segment->GetStartPoint().x; midPoint.y = aPosition.y;
         }
     };
 
@@ -680,9 +658,7 @@ void SCH_LINE_WIRE_BUS_TOOL::computeBreakPoint( const std::pair<SCH_LINE*, SCH_L
                 midPoint.y = aPosition.y;
             }
             break;
-        default:
-            midPoint.x = aPosition.x;
-            midPoint.y = segment->GetStartPoint().y;
+        default: midPoint.x = aPosition.x; midPoint.y = segment->GetStartPoint().y;
         }
     };
 
@@ -709,8 +685,7 @@ void SCH_LINE_WIRE_BUS_TOOL::computeBreakPoint( const std::pair<SCH_LINE*, SCH_L
         preferHorizontal = false;
     }
     else if( mode == LINE_MODE::LINE_MODE_45 && posture
-             && ( ( abs( deltaMidpoint.x ) > abs( delta.x ) )
-                  || ( abs( deltaMidpoint.y ) > abs( delta.y ) ) ) )
+             && ( ( abs( deltaMidpoint.x ) > abs( delta.x ) ) || ( abs( deltaMidpoint.y ) > abs( delta.y ) ) ) )
     {
         preferVertical = false;
         preferHorizontal = false;
@@ -730,8 +705,7 @@ void SCH_LINE_WIRE_BUS_TOOL::computeBreakPoint( const std::pair<SCH_LINE*, SCH_L
 }
 
 
-int SCH_LINE_WIRE_BUS_TOOL::doDrawSegments( const TOOL_EVENT& aTool, SCH_COMMIT& aCommit,
-                                            int aType, bool aQuitOnDraw )
+int SCH_LINE_WIRE_BUS_TOOL::doDrawSegments( const TOOL_EVENT& aTool, SCH_COMMIT& aCommit, int aType, bool aQuitOnDraw )
 {
     SCH_SCREEN*           screen = m_frame->GetScreen();
     SCH_LINE*             segment = nullptr;
@@ -741,46 +715,44 @@ int SCH_LINE_WIRE_BUS_TOOL::doDrawSegments( const TOOL_EVENT& aTool, SCH_COMMIT&
     int                   lastMode = m_frame->eeconfig()->m_Drawing.line_mode;
     static bool           posture = false;
 
-    auto setCursor =
-            [&]()
-            {
-                if( aType == LAYER_WIRE )
-                    m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::LINE_WIRE );
-                else if( aType == LAYER_BUS )
-                    m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::LINE_BUS );
-                else if( aType == LAYER_NOTES )
-                    m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::LINE_GRAPHIC );
-                else
-                    m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::LINE_WIRE );
-            };
+    auto setCursor = [&]()
+    {
+        if( aType == LAYER_WIRE )
+            m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::LINE_WIRE );
+        else if( aType == LAYER_BUS )
+            m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::LINE_BUS );
+        else if( aType == LAYER_NOTES )
+            m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::LINE_GRAPHIC );
+        else
+            m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::LINE_WIRE );
+    };
 
-    auto cleanup =
-            [&] ()
-            {
-                m_toolMgr->RunAction( ACTIONS::selectionClear );
+    auto cleanup = [&]()
+    {
+        m_toolMgr->RunAction( ACTIONS::selectionClear );
 
-                for( SCH_LINE* wire : m_wires )
-                    delete wire;
+        for( SCH_LINE* wire : m_wires )
+            delete wire;
 
-                m_wires.clear();
-                segment = nullptr;
+        m_wires.clear();
+        segment = nullptr;
 
-                if( m_busUnfold.entry )
-                    m_frame->RemoveFromScreen( m_busUnfold.entry, screen );
+        if( m_busUnfold.entry )
+            m_frame->RemoveFromScreen( m_busUnfold.entry, screen );
 
-                if( m_busUnfold.label && !m_busUnfold.label_placed )
-                    m_selectionTool->RemoveItemFromSel( m_busUnfold.label, true );
+        if( m_busUnfold.label && !m_busUnfold.label_placed )
+            m_selectionTool->RemoveItemFromSel( m_busUnfold.label, true );
 
-                if( m_busUnfold.label && m_busUnfold.label_placed )
-                    m_frame->RemoveFromScreen( m_busUnfold.label, screen );
+        if( m_busUnfold.label && m_busUnfold.label_placed )
+            m_frame->RemoveFromScreen( m_busUnfold.label, screen );
 
-                delete m_busUnfold.entry;
-                delete m_busUnfold.label;
-                m_busUnfold = {};
+        delete m_busUnfold.entry;
+        delete m_busUnfold.label;
+        m_busUnfold = {};
 
-                m_view->ClearPreview();
-                m_view->ShowPreview( false );
-            };
+        m_view->ClearPreview();
+        m_view->ShowPreview( false );
+    };
 
     Activate();
     // Must be done after Activate() so that it gets set into the correct context
@@ -813,8 +785,8 @@ int SCH_LINE_WIRE_BUS_TOOL::doDrawSegments( const TOOL_EVENT& aTool, SCH_COMMIT&
         bool      twoSegments = currentMode != LINE_MODE::LINE_MODE_FREE;
 
         // The tool hotkey is interpreted as a click when drawing
-        bool isSyntheticClick = ( segment || m_busUnfold.in_progress ) && evt->IsActivate()
-                                && evt->HasPosition() && evt->Matches( aTool );
+        bool isSyntheticClick = ( segment || m_busUnfold.in_progress ) && evt->IsActivate() && evt->HasPosition()
+                                && evt->Matches( aTool );
 
         setCursor();
         grid.SetMask( GRID_HELPER::ALL );
@@ -830,8 +802,7 @@ int SCH_LINE_WIRE_BUS_TOOL::doDrawSegments( const TOOL_EVENT& aTool, SCH_COMMIT&
                 grid.ClearMaskFlag( GRID_HELPER::HORIZONTAL );
         }
 
-        VECTOR2D eventPosition = evt->HasPosition() ? evt->Position()
-                                                    : controls->GetMousePosition();
+        VECTOR2D eventPosition = evt->HasPosition() ? evt->Position() : controls->GetMousePosition();
 
         VECTOR2I cursorPos = grid.ResolveSnap( eventPosition, gridType, segment ).position;
         controls->ForceCursorPosition( true, cursorPos );
@@ -952,11 +923,9 @@ int SCH_LINE_WIRE_BUS_TOOL::doDrawSegments( const TOOL_EVENT& aTool, SCH_COMMIT&
         //------------------------------------------------------------------------
         // Handle click:
         //
-        else if( evt->IsClick( BUT_LEFT )
-                || evt->IsAction( &ACTIONS::cursorClick )
-                || ( segment && evt->IsDblClick( BUT_LEFT ) )
-                || ( segment && evt->IsAction( &ACTIONS::cursorDblClick ) )
-                || isSyntheticClick )
+        else if( evt->IsClick( BUT_LEFT ) || evt->IsAction( &ACTIONS::cursorClick )
+                 || ( segment && evt->IsDblClick( BUT_LEFT ) )
+                 || ( segment && evt->IsAction( &ACTIONS::cursorDblClick ) ) || isSyntheticClick )
         {
             // First click when unfolding places the label and wire-to-bus entry
             if( m_busUnfold.in_progress && !m_busUnfold.label_placed )
@@ -973,8 +942,7 @@ int SCH_LINE_WIRE_BUS_TOOL::doDrawSegments( const TOOL_EVENT& aTool, SCH_COMMIT&
                 segment = startSegments( aCommit, aType, VECTOR2D( cursorPos ) );
             }
             // Create a new segment if we're out of previously-created ones
-            else if( !segment->IsNull()
-                     || ( twoSegments && !m_wires[m_wires.size() - 2]->IsNull() ) )
+            else if( !segment->IsNull() || ( twoSegments && !m_wires[m_wires.size() - 2]->IsNull() ) )
             {
                 // Terminate the command if the end point is on a pin, junction, label, or another
                 // wire or bus.
@@ -1018,8 +986,7 @@ int SCH_LINE_WIRE_BUS_TOOL::doDrawSegments( const TOOL_EVENT& aTool, SCH_COMMIT&
                 }
             }
 
-            if( segment && (   evt->IsDblClick( BUT_LEFT )
-                            || evt->IsAction( &ACTIONS::cursorDblClick ) ) )
+            if( segment && ( evt->IsDblClick( BUT_LEFT ) || evt->IsAction( &ACTIONS::cursorDblClick ) ) )
             {
                 if( twoSegments && m_wires.size() >= 2 )
                     computeBreakPoint( { m_wires[m_wires.size() - 2], segment }, cursorPos, currentMode, posture );
@@ -1043,7 +1010,7 @@ int SCH_LINE_WIRE_BUS_TOOL::doDrawSegments( const TOOL_EVENT& aTool, SCH_COMMIT&
             // Update the bus unfold posture based on the mouse movement
             if( m_busUnfold.in_progress && !m_busUnfold.label_placed )
             {
-                VECTOR2I cursor_delta = cursorPos - m_busUnfold.origin;
+                VECTOR2I            cursor_delta = cursorPos - m_busUnfold.origin;
                 SCH_BUS_WIRE_ENTRY* entry = m_busUnfold.entry;
 
                 bool flipX = ( cursor_delta.x < 0 );
@@ -1052,9 +1019,9 @@ int SCH_LINE_WIRE_BUS_TOOL::doDrawSegments( const TOOL_EVENT& aTool, SCH_COMMIT&
                 // Erase and redraw if necessary
                 if( flipX != m_busUnfold.flipX || flipY != m_busUnfold.flipY )
                 {
-                    VECTOR2I size  = entry->GetSize();
-                    int    ySign = flipY ? -1 : 1;
-                    int    xSign = flipX ? -1 : 1;
+                    VECTOR2I size = entry->GetSize();
+                    int      ySign = flipY ? -1 : 1;
+                    int      xSign = flipX ? -1 : 1;
 
                     size.x = std::abs( size.x ) * xSign;
                     size.y = std::abs( size.y ) * ySign;
@@ -1105,8 +1072,7 @@ int SCH_LINE_WIRE_BUS_TOOL::doDrawSegments( const TOOL_EVENT& aTool, SCH_COMMIT&
             for( SCH_JUNCTION* jct : JUNCTION_HELPERS::PreviewJunctions( m_frame->GetScreen(), previewItems ) )
                 m_view->AddToPreview( jct, true );
         }
-        else if( evt->IsAction( &SCH_ACTIONS::undoLastSegment )
-                 || evt->IsAction( &ACTIONS::doDelete )
+        else if( evt->IsAction( &SCH_ACTIONS::undoLastSegment ) || evt->IsAction( &ACTIONS::doDelete )
                  || evt->IsAction( &ACTIONS::undo ) )
         {
             if( ( currentMode == LINE_MODE::LINE_MODE_FREE && m_wires.size() > 1 )
@@ -1161,8 +1127,8 @@ int SCH_LINE_WIRE_BUS_TOOL::doDrawSegments( const TOOL_EVENT& aTool, SCH_COMMIT&
                 VECTOR2I delta2 = line2->GetEndPoint() - line2->GetStartPoint();
                 VECTOR2I delta1 = line1->GetEndPoint() - line1->GetStartPoint();
 
-                line2->SetStartPoint(line2->GetEndPoint() - delta1);
-                line1->SetEndPoint(line1->GetStartPoint() + delta2);
+                line2->SetStartPoint( line2->GetEndPoint() - delta1 );
+                line1->SetEndPoint( line1->GetStartPoint() + delta2 );
 
                 for( SCH_LINE* wire : m_wires )
                 {
@@ -1191,8 +1157,7 @@ int SCH_LINE_WIRE_BUS_TOOL::doDrawSegments( const TOOL_EVENT& aTool, SCH_COMMIT&
         }
         else if( evt->Category() == TC_COMMAND && evt->Action() == TA_CHOICE_MENU_CHOICE )
         {
-            if( *evt->GetCommandId() >= ID_POPUP_SCH_UNFOLD_BUS
-                && *evt->GetCommandId() <= ID_POPUP_SCH_UNFOLD_BUS_END )
+            if( *evt->GetCommandId() >= ID_POPUP_SCH_UNFOLD_BUS && *evt->GetCommandId() <= ID_POPUP_SCH_UNFOLD_BUS_END )
             {
                 wxASSERT_MSG( !segment, "Bus unfold event received when already drawing!" );
 
@@ -1250,9 +1215,9 @@ SCH_LINE* SCH_LINE_WIRE_BUS_TOOL::startSegments( SCH_COMMIT& aCommit, int aType,
     {
         switch( aType )
         {
-        default:         aSegment = new SCH_LINE( aPos, LAYER_NOTES ); break;
-        case LAYER_WIRE: aSegment = new SCH_LINE( aPos, LAYER_WIRE );  break;
-        case LAYER_BUS:  aSegment = new SCH_LINE( aPos, LAYER_BUS );   break;
+        default: aSegment = new SCH_LINE( aPos, LAYER_NOTES ); break;
+        case LAYER_WIRE: aSegment = new SCH_LINE( aPos, LAYER_WIRE ); break;
+        case LAYER_BUS: aSegment = new SCH_LINE( aPos, LAYER_BUS ); break;
         }
 
         // Give segments a parent so they find the default line/wire/bus widths
@@ -1439,13 +1404,13 @@ void SCH_LINE_WIRE_BUS_TOOL::finishSegments( SCH_COMMIT& aCommit )
 }
 
 
-int SCH_LINE_WIRE_BUS_TOOL::TrimOverLappingWires( SCH_COMMIT* aCommit, SCH_SELECTION* aSelection  )
+int SCH_LINE_WIRE_BUS_TOOL::TrimOverLappingWires( SCH_COMMIT* aCommit, SCH_SELECTION* aSelection )
 {
-    SCHEMATIC* sch = getModel<SCHEMATIC>();
+    SCHEMATIC*  sch = getModel<SCHEMATIC>();
     SCH_SCREEN* screen = sch->CurrentSheet().LastScreen();
 
     std::set<SCH_LINE*> lines;
-    BOX2I bb = aSelection->GetBoundingBox();
+    BOX2I               bb = aSelection->GetBoundingBox();
 
     for( EDA_ITEM* item : screen->Items().Overlapping( SCH_LINE_T, bb ) )
         lines.insert( static_cast<SCH_LINE*>( item ) );
@@ -1498,7 +1463,8 @@ int SCH_LINE_WIRE_BUS_TOOL::AddJunctionsIfNeeded( SCH_COMMIT* aCommit, SCH_SELEC
                     [&]( SCH_ITEM* child )
                     {
                         allItems.push_back( child );
-                    }, RECURSE_MODE::RECURSE );
+                    },
+                    RECURSE_MODE::RECURSE );
         }
     }
 
@@ -1513,7 +1479,7 @@ int SCH_LINE_WIRE_BUS_TOOL::AddJunctionsIfNeeded( SCH_COMMIT* aCommit, SCH_SELEC
 
 
 void SCH_LINE_WIRE_BUS_TOOL::BreakSegment( SCH_COMMIT* aCommit, SCH_LINE* aSegment, const VECTOR2I& aPoint,
-                              SCH_LINE** aNewSegment, SCH_SCREEN* aScreen )
+                                           SCH_LINE** aNewSegment, SCH_SCREEN* aScreen )
 {
     // Save the copy of aSegment before breaking it
     aCommit->Modify( aSegment, aScreen );
@@ -1571,8 +1537,7 @@ bool SCH_LINE_WIRE_BUS_TOOL::BreakSegmentsOnJunctions( SCH_COMMIT* aCommit, SCH_
 }
 
 
-SCH_JUNCTION* SCH_LINE_WIRE_BUS_TOOL::AddJunction( SCH_COMMIT* aCommit, SCH_SCREEN* aScreen,
-                                           const VECTOR2I& aPos )
+SCH_JUNCTION* SCH_LINE_WIRE_BUS_TOOL::AddJunction( SCH_COMMIT* aCommit, SCH_SCREEN* aScreen, const VECTOR2I& aPos )
 {
     SCH_JUNCTION* junction = new SCH_JUNCTION( aPos );
 
@@ -1590,9 +1555,9 @@ SCH_JUNCTION* SCH_LINE_WIRE_BUS_TOOL::AddJunction( SCH_COMMIT* aCommit, SCH_SCRE
 
 void SCH_LINE_WIRE_BUS_TOOL::setTransitions()
 {
-    Go( &SCH_LINE_WIRE_BUS_TOOL::DrawSegments,         SCH_ACTIONS::drawWire.MakeEvent() );
-    Go( &SCH_LINE_WIRE_BUS_TOOL::DrawSegments,         SCH_ACTIONS::drawBus.MakeEvent() );
-    Go( &SCH_LINE_WIRE_BUS_TOOL::DrawSegments,         SCH_ACTIONS::drawLines.MakeEvent() );
+    Go( &SCH_LINE_WIRE_BUS_TOOL::DrawSegments, SCH_ACTIONS::drawWire.MakeEvent() );
+    Go( &SCH_LINE_WIRE_BUS_TOOL::DrawSegments, SCH_ACTIONS::drawBus.MakeEvent() );
+    Go( &SCH_LINE_WIRE_BUS_TOOL::DrawSegments, SCH_ACTIONS::drawLines.MakeEvent() );
 
-    Go( &SCH_LINE_WIRE_BUS_TOOL::UnfoldBus,            SCH_ACTIONS::unfoldBus.MakeEvent() );
+    Go( &SCH_LINE_WIRE_BUS_TOOL::UnfoldBus, SCH_ACTIONS::unfoldBus.MakeEvent() );
 }

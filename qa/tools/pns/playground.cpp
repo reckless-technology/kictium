@@ -48,9 +48,9 @@ static inline bool collide( const SHAPE_LINE_CHAIN& aLhs, const SHAPE_LINE_CHAIN
     wxCHECK( aLhs.PointCount() && aRhs.PointCount(), false );
 
     VECTOR2I pt1;
-    bool retv = false;
-    int dist = std::numeric_limits<int>::max();
-    int tmp = dist;
+    bool     retv = false;
+    int      dist = std::numeric_limits<int>::max();
+    int      tmp = dist;
 
     SHAPE_LINE_CHAIN lhs( aLhs );
     SHAPE_LINE_CHAIN rhs( aRhs );
@@ -60,7 +60,7 @@ static inline bool collide( const SHAPE_LINE_CHAIN& aLhs, const SHAPE_LINE_CHAIN
     rhs.SetClosed( false );
     rhs.Append( rhs.CPoint( 0 ) );
 
-    for( int i = 0; i < rhs.SegmentCount(); i ++ )
+    for( int i = 0; i < rhs.SegmentCount(); i++ )
     {
         if( lhs.Collide( rhs.CSegment( i ), tmp, &tmp, &pt1 ) )
         {
@@ -81,13 +81,13 @@ static inline bool collide( const SHAPE_LINE_CHAIN& aLhs, const SHAPE_LINE_CHAIN
 }
 
 
-static bool collide( const SHAPE_POLY_SET& aLhs, const SHAPE_LINE_CHAIN& aRhs, int aClearance,
-                     int* aDistance = nullptr, VECTOR2I* aPt1 = nullptr )
+static bool collide( const SHAPE_POLY_SET& aLhs, const SHAPE_LINE_CHAIN& aRhs, int aClearance, int* aDistance = nullptr,
+                     VECTOR2I* aPt1 = nullptr )
 {
     VECTOR2I pt1;
-    bool retv = false;
-    int tmp = std::numeric_limits<int>::max();
-    int dist = tmp;
+    bool     retv = false;
+    int      tmp = std::numeric_limits<int>::max();
+    int      dist = tmp;
 
     for( int i = 0; i < aLhs.OutlineCount(); i++ )
     {
@@ -202,7 +202,7 @@ bool collideArc2Arc( const SHAPE_ARC& a1, const SHAPE_ARC& a2, int clearance, SE
 int playground_main_func( int, char*[] )
 {
     auto frame = new PNS_LOG_VIEWER_FRAME( nullptr );
-    Pgm().App().SetTopWindow( frame );      // wxApp gets a face.
+    Pgm().App().SetTopWindow( frame ); // wxApp gets a face.
     frame->Show();
 
     struct ARC_DATA
@@ -210,36 +210,35 @@ int playground_main_func( int, char*[] )
         double cx, cy, sx, sy, ca, w;
     };
 
-    const ARC_DATA test_data [] =
-    {
-        {73.843527, 74.355869, 71.713528, 72.965869, -76.36664803, 0.2},
-        {71.236473, 74.704131, 73.366472, 76.094131, -76.36664803, 0.2},
-        {82.542335, 74.825975, 80.413528, 73.435869, -76.4, 0.2},
-        {76.491192, 73.839894, 78.619999, 75.23, -76.4, 0.2},
-        {89.318807, 74.810106, 87.19, 73.42, -76.4, 0.2},
-        {87.045667, 74.632941, 88.826472, 75.794131, -267.9, 0.2},
-        {94.665667, 73.772941, 96.446472, 74.934131, -267.9, 0.2},
-        {94.750009, 73.74012, 93.6551, 73.025482, -255.5, 0.2},
-        {72.915251, 80.493054, 73.570159, 81.257692, -260.5, 0.2}, // end points clearance false positive
-        {73.063537, 82.295989, 71.968628, 81.581351, -255.5, 0.2},
-        {79.279991, 80.67988, 80.3749, 81.394518, -255.5, 0.2},
-        {79.279991, 80.67988, 80.3749, 81.694518, -255.5, 0.2 },
-        {88.495265, 81.766089, 90.090174, 82.867869, -255.5, 0.2},
-        {86.995265, 81.387966, 89.090174, 82.876887, -255.5, 0.2},
-        {96.149734, 81.792126, 94.99, 83.37, -347.2, 0.2},
-        {94.857156, 81.240589, 95.91, 83.9, -288.5, 0.2},
-        {72.915251, 86.493054, 73.970159, 87.257692, -260.5, 0.2}, // end points clearance #1
-        {73.063537, 88.295989, 71.968628, 87.581351, -255.5, 0.2},
-        {78.915251, 86.393054, 79.970159, 87.157692, 99.5, 0.2}, // end points clearance #2 - false positive
-        {79.063537, 88.295989, 77.968628, 87.581351, -255.5, 0.2},
-        {85.915251, 86.993054, 86.970159, 87.757692, 99.5, 0.2}, // intersection - false negative
-        {86.063537, 88.295989, 84.968628, 87.581351, -255.5, 0.2},
-        {94.6551, 88.295989, 95.6551, 88.295989, 90.0, 0.2 }, // simulating diff pair
-        {94.6551, 88.295989, 95.8551, 88.295989, 90.0, 0.2 },
-        {73.77532, 93.413654, 75.70532, 93.883054, 60.0, 0.1 }, // one arc fully enclosed in other
-        {73.86532, 93.393054, 75.86532, 93.393054, 90.0, 0.3 },
-        {79.87532, 93.413654, 81.64532, 94.113054, 60.0, 0.1 }, // concentric
-        {79.87532, 93.413654, 81.86532, 93.393054, 90.0, 0.3 }
+    const ARC_DATA test_data[] = {
+        { 73.843527, 74.355869, 71.713528, 72.965869, -76.36664803, 0.2 },
+        { 71.236473, 74.704131, 73.366472, 76.094131, -76.36664803, 0.2 },
+        { 82.542335, 74.825975, 80.413528, 73.435869, -76.4, 0.2 },
+        { 76.491192, 73.839894, 78.619999, 75.23, -76.4, 0.2 },
+        { 89.318807, 74.810106, 87.19, 73.42, -76.4, 0.2 },
+        { 87.045667, 74.632941, 88.826472, 75.794131, -267.9, 0.2 },
+        { 94.665667, 73.772941, 96.446472, 74.934131, -267.9, 0.2 },
+        { 94.750009, 73.74012, 93.6551, 73.025482, -255.5, 0.2 },
+        { 72.915251, 80.493054, 73.570159, 81.257692, -260.5, 0.2 }, // end points clearance false positive
+        { 73.063537, 82.295989, 71.968628, 81.581351, -255.5, 0.2 },
+        { 79.279991, 80.67988, 80.3749, 81.394518, -255.5, 0.2 },
+        { 79.279991, 80.67988, 80.3749, 81.694518, -255.5, 0.2 },
+        { 88.495265, 81.766089, 90.090174, 82.867869, -255.5, 0.2 },
+        { 86.995265, 81.387966, 89.090174, 82.876887, -255.5, 0.2 },
+        { 96.149734, 81.792126, 94.99, 83.37, -347.2, 0.2 },
+        { 94.857156, 81.240589, 95.91, 83.9, -288.5, 0.2 },
+        { 72.915251, 86.493054, 73.970159, 87.257692, -260.5, 0.2 }, // end points clearance #1
+        { 73.063537, 88.295989, 71.968628, 87.581351, -255.5, 0.2 },
+        { 78.915251, 86.393054, 79.970159, 87.157692, 99.5, 0.2 }, // end points clearance #2 - false positive
+        { 79.063537, 88.295989, 77.968628, 87.581351, -255.5, 0.2 },
+        { 85.915251, 86.993054, 86.970159, 87.757692, 99.5, 0.2 }, // intersection - false negative
+        { 86.063537, 88.295989, 84.968628, 87.581351, -255.5, 0.2 },
+        { 94.6551, 88.295989, 95.6551, 88.295989, 90.0, 0.2 }, // simulating diff pair
+        { 94.6551, 88.295989, 95.8551, 88.295989, 90.0, 0.2 },
+        { 73.77532, 93.413654, 75.70532, 93.883054, 60.0, 0.1 }, // one arc fully enclosed in other
+        { 73.86532, 93.393054, 75.86532, 93.393054, 90.0, 0.3 },
+        { 79.87532, 93.413654, 81.64532, 94.113054, 60.0, 0.1 }, // concentric
+        { 79.87532, 93.413654, 81.86532, 93.393054, 90.0, 0.3 }
     };
 
 
@@ -250,7 +249,7 @@ int playground_main_func( int, char*[] )
     overlay->SetLineWidth( 10000 );
 
     std::vector<SHAPE_ARC> arcs;
-    int n_arcs = sizeof( test_data ) / sizeof( ARC_DATA );
+    int                    n_arcs = sizeof( test_data ) / sizeof( ARC_DATA );
 
     BOX2I vp;
 
@@ -259,8 +258,8 @@ int playground_main_func( int, char*[] )
         const ARC_DATA& d = test_data[i];
 
         SHAPE_ARC arc( VECTOR2D( pcbIUScale.mmToIU( d.cx ), pcbIUScale.mmToIU( d.cy ) ),
-                       VECTOR2D( pcbIUScale.mmToIU( d.sx ), pcbIUScale.mmToIU( d.sy ) ),
-                       EDA_ANGLE( d.ca, DEGREES_T ), pcbIUScale.mmToIU( d.w ) );
+                       VECTOR2D( pcbIUScale.mmToIU( d.sx ), pcbIUScale.mmToIU( d.sy ) ), EDA_ANGLE( d.ca, DEGREES_T ),
+                       pcbIUScale.mmToIU( d.w ) );
 
         arcs.push_back( arc );
 
@@ -309,17 +308,17 @@ int playground_main_func( int, char*[] )
 
     std::shared_ptr<SHAPE> slot = pad2.GetEffectiveHoleShape();
 
-    printf("Read %zu arcs\n", arcs.size() );
+    printf( "Read %zu arcs\n", arcs.size() );
 
     LABEL_MANAGER labelMgr( frame->GetPanel()->GetGAL() );
     frame->GetPanel()->GetView()->SetViewport( BOX2D( vp.GetOrigin(), vp.GetSize() ) );
 
     for( size_t i = 0; i < arcs.size(); i += 2 )
     {
-        SEG closestDist;
+        SEG                   closestDist;
         std::vector<VECTOR2I> ips;
-        bool collides = collideArc2Arc( arcs[i], arcs[i+1], 0, closestDist );
-        int ni = arcs[i].Intersect( arcs[i+1], &ips );
+        bool                  collides = collideArc2Arc( arcs[i], arcs[i + 1], 0, closestDist );
+        int                   ni = arcs[i].Intersect( arcs[i + 1], &ips );
 
         overlay->SetLineWidth( 10000.0 );
         overlay->SetStrokeColor( GREEN );
@@ -334,8 +333,7 @@ int playground_main_func( int, char*[] )
             overlay->SetLineWidth( 10000 );
             overlay->SetGlyphSize( { 100000, 100000 } );
             overlay->BitmapText( wxString::Format( "dist=%d", closestDist.Length() ),
-                                 closestDist.A + VECTOR2I( 0, -arcs[i].GetWidth() ),
-                                 ANGLE_HORIZONTAL );
+                                 closestDist.A + VECTOR2I( 0, -arcs[i].GetWidth() ), ANGLE_HORIZONTAL );
         }
 
         overlay->SetLineWidth( 10000 );
@@ -368,19 +366,19 @@ int playground_main_func( int, char*[] )
     wxLogTrace( tracePnsPlayground, wxS( "Pad 2 has %d outlines." ), pad2Outline.OutlineCount() );
 
     VECTOR2I pt1;
-    int dist = std::numeric_limits<int>::max();
+    int      dist = std::numeric_limits<int>::max();
 
     collide( pad1Outline, pad2Outline.Outline( 0 ), dist, &dist, &pt1 );
 
-    wxLogTrace( tracePnsPlayground, wxS( "Nearest distance between pad 1 and pad 2 is %0.6f mm "
-                                         "at X=%0.6f mm,  Y=%0.6f mm." ),
-                 pcbIUScale.IUTomm( dist ), pcbIUScale.IUTomm( pt1.x ),
-                 pcbIUScale.IUTomm( pt1.y ) );
+    wxLogTrace( tracePnsPlayground,
+                wxS( "Nearest distance between pad 1 and pad 2 is %0.6f mm "
+                     "at X=%0.6f mm,  Y=%0.6f mm." ),
+                pcbIUScale.IUTomm( dist ), pcbIUScale.IUTomm( pt1.x ), pcbIUScale.IUTomm( pt1.y ) );
 
     overlay->SetStrokeColor( YELLOW );
     overlay->SetGlyphSize( { 100000, 100000 } );
-    overlay->BitmapText( wxString::Format( "dist=%0.3f mm", pcbIUScale.IUTomm( dist ) ),
-                         pt1 + VECTOR2I( 0, -56000 ), ANGLE_HORIZONTAL );
+    overlay->BitmapText( wxString::Format( "dist=%0.3f mm", pcbIUScale.IUTomm( dist ) ), pt1 + VECTOR2I( 0, -56000 ),
+                         ANGLE_HORIZONTAL );
 
     overlay = nullptr;
 
@@ -390,16 +388,18 @@ int playground_main_func( int, char*[] )
 
 int drawShapes( int, char*[] )
 {
-    SHAPE_ARC arc( VECTOR2I( 206000000, 140110000 ), VECTOR2I( 201574617, 139229737 ),
-                   VECTOR2I( 197822958, 136722959 ), 250000 );
+    SHAPE_ARC arc( VECTOR2I( 206000000, 140110000 ), VECTOR2I( 201574617, 139229737 ), VECTOR2I( 197822958, 136722959 ),
+                   250000 );
 
-    SHAPE_LINE_CHAIN lc( { /* VECTOR2I( 159600000, 142500000 ), VECTOR2I( 159600000, 142600000 ),
+    SHAPE_LINE_CHAIN lc(
+            { /* VECTOR2I( 159600000, 142500000 ), VECTOR2I( 159600000, 142600000 ),
                            VECTOR2I( 166400000, 135800000 ), VECTOR2I( 166400000, 111600000 ),
                            VECTOR2I( 190576804, 111600000 ), VECTOR2I( 192242284, 113265480 ),
                            VECTOR2I( 192255720, 113265480 ),*/
-                           VECTOR2I( 203682188, 124691948 ), VECTOR2I( 203682188, 140332188 ),
-                           /* VECTOR2I( 206000000, 142650000 ) */ },
-                         false );
+              VECTOR2I( 203682188, 124691948 ),
+              VECTOR2I( 203682188, 140332188 ),
+              /* VECTOR2I( 206000000, 142650000 ) */ },
+            false );
 
     auto frame = new PNS_LOG_VIEWER_FRAME( nullptr );
     Pgm().App().SetTopWindow( frame ); // wxApp gets a face.
@@ -424,18 +424,15 @@ int drawShapes( int, char*[] )
         int mult = ( i % 2 ) ? 1 : -1;
         overlay->AnnotatedPoint( lc.GetPoint( i ), arc.GetWidth() * 2 );
         overlay->SetGlyphSize( { 800000, 800000 } );
-        overlay->BitmapText( wxString::Format( "x=%d, y=%d",
-                                               lc.GetPoint( i ).x,
-                                               lc.GetPoint( i ).y ),
-                                               lc.GetPoint( i ) + VECTOR2I( 0, mult*arc.GetWidth() * 4 ),
-                                               ANGLE_HORIZONTAL );
+        overlay->BitmapText( wxString::Format( "x=%d, y=%d", lc.GetPoint( i ).x, lc.GetPoint( i ).y ),
+                             lc.GetPoint( i ) + VECTOR2I( 0, mult * arc.GetWidth() * 4 ), ANGLE_HORIZONTAL );
     }
 
     arc.Collide( &lc, 100000 );
 
     BOX2I vp = arc.BBox();
     vp.Merge( lc.BBox() );
-    vp.Inflate( (800000 + arc.GetWidth() * 4 )*2);
+    vp.Inflate( ( 800000 + arc.GetWidth() * 4 ) * 2 );
     frame->GetPanel()->GetView()->SetViewport( BOX2D( vp.GetOrigin(), vp.GetSize() ) );
 
     overlay = nullptr;

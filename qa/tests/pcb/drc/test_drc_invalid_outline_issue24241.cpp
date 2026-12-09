@@ -67,8 +67,7 @@ struct DRC_INVALID_OUTLINE_DEGENERATE_ARC_FIXTURE
 };
 
 
-BOOST_FIXTURE_TEST_CASE( DegenerateArcOutlineMarkerIssue24241,
-                         DRC_INVALID_OUTLINE_DEGENERATE_ARC_FIXTURE )
+BOOST_FIXTURE_TEST_CASE( DegenerateArcOutlineMarkerIssue24241, DRC_INVALID_OUTLINE_DEGENERATE_ARC_FIXTURE )
 {
     KI_TEST::LoadBoard( m_settingsManager, "issue24241/issue24241", m_board );
 
@@ -100,8 +99,7 @@ BOOST_FIXTURE_TEST_CASE( DegenerateArcOutlineMarkerIssue24241,
 
     bds.m_DRCEngine->ClearViolationHandler();
 
-    BOOST_TEST_MESSAGE( wxString::Format( "Found %d invalid-outline violations",
-                                          (int) violations.size() ) );
+    BOOST_TEST_MESSAGE( wxString::Format( "Found %d invalid-outline violations", (int) violations.size() ) );
 
     BOOST_REQUIRE_GE( violations.size(), 1u );
 
@@ -126,8 +124,7 @@ BOOST_FIXTURE_TEST_CASE( DegenerateArcOutlineMarkerIssue24241,
         }
     }
 
-    BOOST_REQUIRE_MESSAGE( degenerateArc,
-                           "Reproduction board is expected to contain a degenerate arc" );
+    BOOST_REQUIRE_MESSAGE( degenerateArc, "Reproduction board is expected to contain a degenerate arc" );
 
     // At least one violation must reference the degenerate arc (either as
     // its primary or auxiliary item) and place the marker at the arc's
@@ -139,8 +136,8 @@ BOOST_FIXTURE_TEST_CASE( DegenerateArcOutlineMarkerIssue24241,
         const std::shared_ptr<DRC_ITEM>& v = violations[ii];
         const VECTOR2I&                  pos = markerPositions[ii];
 
-        const bool itemMatches = v->GetMainItemID() == degenerateArc->m_Uuid
-                                 || v->GetAuxItemID() == degenerateArc->m_Uuid;
+        const bool itemMatches =
+                v->GetMainItemID() == degenerateArc->m_Uuid || v->GetAuxItemID() == degenerateArc->m_Uuid;
 
         if( itemMatches && pos == degenerateArc->GetStart() )
         {
@@ -149,7 +146,6 @@ BOOST_FIXTURE_TEST_CASE( DegenerateArcOutlineMarkerIssue24241,
         }
     }
 
-    BOOST_CHECK_MESSAGE( foundLinkedViolation,
-                         "Expected a violation that references the degenerate arc and "
-                         "places the marker at its coordinates so the user can locate it" );
+    BOOST_CHECK_MESSAGE( foundLinkedViolation, "Expected a violation that references the degenerate arc and "
+                                               "places the marker at its coordinates so the user can locate it" );
 }

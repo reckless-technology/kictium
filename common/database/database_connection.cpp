@@ -32,7 +32,7 @@ DATABASE_CONNECTION::DATABASE_CONNECTION( std::unique_ptr<DATABASE_BACKEND> aBac
         m_backend( std::move( aBackend ) ),
         m_cache( std::make_unique<DB_CACHE_TYPE>( 10, 1 ) )
 {
-    wxASSERT_MSG( m_backend, "DATABASE_CONNECTION needs a backend"  );
+    wxASSERT_MSG( m_backend, "DATABASE_CONNECTION needs a backend" );
 
     if( aConnectNow )
         Connect();
@@ -226,8 +226,7 @@ std::vector<std::string> DATABASE_CONNECTION::columnNames( const TABLE_STATE& aT
 }
 
 
-std::optional<size_t> DATABASE_CONNECTION::findLabel( const std::vector<std::string>& aLabels,
-                                                      const std::string& aKey )
+std::optional<size_t> DATABASE_CONNECTION::findLabel( const std::vector<std::string>& aLabels, const std::string& aKey )
 {
     for( size_t i = 0; i < aLabels.size(); ++i )
     {
@@ -274,36 +273,33 @@ bool DATABASE_CONNECTION::readAndCache( const std::string& aTable, const std::st
     bool                       keyResolved = false;
 
     // Labels are known before the first row arrives
-    auto sink =
-            [&]( std::vector<DB_VALUE>&& aValues )
+    auto sink = [&]( std::vector<DB_VALUE>&& aValues )
+    {
+        if( !keyResolved )
+        {
+            keyResolved = true;
+            keyIndex = findLabel( labels, aKey );
+
+            if( !keyIndex )
             {
-                if( !keyResolved )
-                {
-                    keyResolved = true;
-                    keyIndex = findLabel( labels, aKey );
+                wxLogTrace( traceDatabase, wxT( "readAndCache: warning: key %s not found in result set" ), aKey );
+            }
+        }
 
-                    if( !keyIndex )
-                    {
-                        wxLogTrace( traceDatabase, wxT( "readAndCache: warning: key %s not found in result set" ),
-                                    aKey );
-                    }
-                }
+        if( !keyIndex || *keyIndex >= aValues.size() )
+            return;
 
-                if( !keyIndex || *keyIndex >= aValues.size() )
-                    return;
-
-                std::string key = DatabaseValueToString( aValues[*keyIndex] );
-                built[std::move( key )] = makeRow( labels, std::move( aValues ) );
-            };
+        std::string key = DatabaseValueToString( aValues[*keyIndex] );
+        built[std::move( key )] = makeRow( labels, std::move( aValues ) );
+    };
 
     // A pass the backend could not verify must leave nothing behind, not even rows whose keys a later pass lacks
-    auto restart =
-            [&]()
-            {
-                built.clear();
-                keyResolved = false;
-                keyIndex.reset();
-            };
+    auto restart = [&]()
+    {
+        built.clear();
+        keyResolved = false;
+        keyIndex.reset();
+    };
 
     if( !m_backend->ReadAllRows( table.info, columnNames( table ), labels, sink, restart ) )
         return false;
@@ -339,8 +335,8 @@ bool DATABASE_CONNECTION::SelectOne( const std::string& aTable, const std::pair<
         return false;
     }
 
-    const std::string& tableName = tableIter->first;
-    const TABLE_STATE& table = tableIter->second;
+    const std::string&         tableName = tableIter->first;
+    const TABLE_STATE&         table = tableIter->second;
     DB_CACHE_TYPE::CACHE_VALUE cacheEntry;
 
     bool cached = m_cache->Get( tableName, cacheEntry );
@@ -380,8 +376,8 @@ bool DATABASE_CONNECTION::SelectOne( const std::string& aTable, const std::pair<
     std::vector<std::string> labels;
     std::vector<DB_VALUE>    values;
 
-    std::optional<bool> found = m_backend->ReadRow( table.info, columnNames( table ), *keyColumn,
-                                                    aWhere.second, labels, values );
+    std::optional<bool> found =
+            m_backend->ReadRow( table.info, columnNames( table ), *keyColumn, aWhere.second, labels, values );
 
     if( found )
     {
@@ -415,17 +411,15 @@ bool DATABASE_CONNECTION::SelectAll( const std::string& aTable, const std::strin
     std::lock_guard lock( m_queryMutex );
 
     // Copied under the query lock, so another thread's query cannot replace the failure first
-    auto fail =
-            [&]()
-            {
-                if( aStatus )
-                {
-                    *aStatus = QUERY_STATUS{ m_backend->IsConnected(), m_backend->GetLastFailure(),
-                                             m_backend->GetLastError() };
-                }
+    auto fail = [&]()
+    {
+        if( aStatus )
+        {
+            *aStatus = QUERY_STATUS{ m_backend->IsConnected(), m_backend->GetLastFailure(), m_backend->GetLastError() };
+        }
 
-                return false;
-            };
+        return false;
+    };
 
     if( !m_backend->IsConnected() )
     {
@@ -478,8 +472,8 @@ bool DATABASE_CONNECTION::SelectAll( const std::string& aTable, const std::strin
 }
 
 
-bool DATABASE_CONNECTION::SelectSample( const std::string& aTable, size_t aMaxRows,
-                                        std::vector<std::string>& aColumns, std::vector<ROW>& aRows )
+bool DATABASE_CONNECTION::SelectSample( const std::string& aTable, size_t aMaxRows, std::vector<std::string>& aColumns,
+                                        std::vector<ROW>& aRows )
 {
     std::lock_guard lock( m_queryMutex );
 
@@ -493,11 +487,10 @@ bool DATABASE_CONNECTION::SelectSample( const std::string& aTable, size_t aMaxRo
     auto          tableIter = m_tables.find( aTable );
     DB_TABLE_INFO info = tableIter != m_tables.end() ? tableIter->second.info : DB_TABLE_INFO{ aTable, {} };
 
-    auto sink =
-            [&]( std::vector<DB_VALUE>&& aValues )
-            {
-                aRows.emplace_back( makeRow( aColumns, std::move( aValues ) ) );
-            };
+    auto sink = [&]( std::vector<DB_VALUE>&& aValues )
+    {
+        aRows.emplace_back( makeRow( aColumns, std::move( aValues ) ) );
+    };
 
     if( !m_backend->ReadTable( info, {}, aMaxRows, aColumns, sink ) )
     {

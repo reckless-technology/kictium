@@ -68,8 +68,7 @@ wxString stageProject( const std::filesystem::path& aProjectRoot, const wxString
     wxString projectPath = KI_TEST::ToWxPath( aProjectRoot ) + sep + aStem + wxT( ".kicad_pro" );
 
     Pgm().GetSettingsManager().LoadProject( projectPath );
-    Pgm().GetLibraryManager().LoadProjectTables(
-            Pgm().GetSettingsManager().Prj().GetProjectDirectory() );
+    Pgm().GetLibraryManager().LoadProjectTables( Pgm().GetSettingsManager().Prj().GetProjectDirectory() );
 
     return Pgm().GetSettingsManager().Prj().GetProjectPath();
 }
@@ -78,10 +77,10 @@ wxString stageProject( const std::filesystem::path& aProjectRoot, const wxString
 /// The EasyEDA Pro v3 sample board, loaded from a private copy of the archive.
 struct IMPORTED_BOARD
 {
-    std::unique_ptr<PCB_IO_EASYEDAPRO_V3>         m_plugin;
-    std::unique_ptr<BOARD>                        m_board;
-    std::vector<std::unique_ptr<FOOTPRINT>>       m_definitions;
-    std::unique_ptr<KI_TEST::SCOPED_TEMP_DIR>     m_sourceDir;
+    std::unique_ptr<PCB_IO_EASYEDAPRO_V3>     m_plugin;
+    std::unique_ptr<BOARD>                    m_board;
+    std::vector<std::unique_ptr<FOOTPRINT>>   m_definitions;
+    std::unique_ptr<KI_TEST::SCOPED_TEMP_DIR> m_sourceDir;
 };
 
 
@@ -122,12 +121,10 @@ IMPORTED_BOARD importSampleBoard( PROJECT& aProject, const std::string& aTag )
 
 
 /// Write @p aFootprint into a project .pretty and register it, standing in for a user library.
-void publishLibrary( PROJECT& aProject, FOOTPRINT_LIBRARY_ADAPTER& aAdapter,
-                     const wxString& aNickname, const wxString& aDirStem,
-                     const FOOTPRINT& aFootprint )
+void publishLibrary( PROJECT& aProject, FOOTPRINT_LIBRARY_ADAPTER& aAdapter, const wxString& aNickname,
+                     const wxString& aDirStem, const FOOTPRINT& aFootprint )
 {
-    wxFileName libDir( aProject.GetProjectPath(), aDirStem,
-                       wxString( FILEEXT::KiCadFootprintLibPathExtension ) );
+    wxFileName libDir( aProject.GetProjectPath(), aDirStem, wxString( FILEEXT::KiCadFootprintLibPathExtension ) );
     wxString   libPath = libDir.GetFullPath();
 
     IO_RELEASER<PCB_IO> pi( PCB_IO_MGR::FindPlugin( PCB_IO_MGR::KICAD_SEXP ) );
@@ -203,8 +200,7 @@ FOOTPRINT* findUniqueFront( BOARD& aBoard, const FOOTPRINT* aExcept )
     {
         wxString name = fp->GetFPID().GetUniStringLibItemName();
 
-        if( fp != aExcept && fp->GetLayer() == F_Cu && fp->Pads().size() > 1 && !name.IsEmpty()
-            && counts[name] == 1 )
+        if( fp != aExcept && fp->GetLayer() == F_Cu && fp->Pads().size() > 1 && !name.IsEmpty() && counts[name] == 1 )
         {
             return fp;
         }
@@ -295,7 +291,7 @@ BOOST_AUTO_TEST_CASE( EagleBoardResolvesToGeneratedCache )
 {
     KI_TEST::SCOPED_TEMP_DIR projectDir( wxS( "eagle_fpreconcile" ) );
     wxString                 projectPath = stageProject( projectDir.Path(), wxS( "eagle_fpreconcile" ) );
-    PROJECT& project = Pgm().GetSettingsManager().Prj();
+    PROJECT&                 project = Pgm().GetSettingsManager().Prj();
 
     wxFileName brdFn( KI_TEST::GetEeschemaTestDataDir() );
     brdFn.AppendDir( wxS( "io" ) );
@@ -322,17 +318,14 @@ BOOST_AUTO_TEST_CASE( EagleBoardResolvesToGeneratedCache )
     const wxString              cacheNick = wxS( "eagle_test-import-fps" );
     FOOTPRINT_IMPORT_RECONCILER reconciler( *adapter, project.GetProjectPath() );
 
-    FOOTPRINT_IMPORT_RECONCILE_RESULT result =
-            reconciler.Reconcile( board.get(), std::move( defs ), cacheNick, {} );
+    FOOTPRINT_IMPORT_RECONCILE_RESULT result = reconciler.Reconcile( board.get(), std::move( defs ), cacheNick, {} );
 
     // cache library published
     BOOST_CHECK_EQUAL( result.m_cacheNickname, cacheNick );
     BOOST_CHECK_GT( result.m_savedToCache, 0 );
 
-    wxFileName prettyDir( project.GetProjectPath(), cacheNick,
-                          wxString( FILEEXT::KiCadFootprintLibPathExtension ) );
-    BOOST_CHECK_MESSAGE( wxDir::Exists( prettyDir.GetFullPath() ),
-                         "Generated .pretty was not published" );
+    wxFileName prettyDir( project.GetProjectPath(), cacheNick, wxString( FILEEXT::KiCadFootprintLibPathExtension ) );
+    BOOST_CHECK_MESSAGE( wxDir::Exists( prettyDir.GetFullPath() ), "Generated .pretty was not published" );
 
     // project fp-lib table gained the row
     LIBRARY_TABLE* projectTable = adapter->ProjectTable().value_or( nullptr );
@@ -352,11 +345,9 @@ BOOST_AUTO_TEST_CASE( EagleBoardResolvesToGeneratedCache )
         wxString nick = fp->GetFPID().GetUniStringLibNickname();
 
         BOOST_CHECK_MESSAGE( !nick.IsEmpty(),
-                             wxString::Format( "Board footprint '%s' left with empty nickname",
-                                               name ) );
+                             wxString::Format( "Board footprint '%s' left with empty nickname", name ) );
         BOOST_CHECK_MESSAGE( adapter->FootprintExists( nick, name ),
-                             wxString::Format( "FPID '%s:%s' does not resolve after reconciliation",
-                                               nick, name ) );
+                             wxString::Format( "FPID '%s:%s' does not resolve after reconciliation", nick, name ) );
         resolved++;
     }
 
@@ -373,8 +364,7 @@ BOOST_AUTO_TEST_CASE( AltiumBoardResolvesToGeneratedCache )
     stageProject( projectDir.Path(), wxS( "altium_fpreconcile" ) );
     PROJECT& project = Pgm().GetSettingsManager().Prj();
 
-    std::string dataPath =
-            KI_TEST::GetPcbnewTestDataDir() + "plugins/altium/HiFive/HiFive1.B01.PcbDoc";
+    std::string dataPath = KI_TEST::GetPcbnewTestDataDir() + "plugins/altium/HiFive/HiFive1.B01.PcbDoc";
 
     PCB_IO_ALTIUM_DESIGNER plugin;
     std::unique_ptr<BOARD> board = std::make_unique<BOARD>();
@@ -395,8 +385,7 @@ BOOST_AUTO_TEST_CASE( AltiumBoardResolvesToGeneratedCache )
     const wxString              cacheNick = wxS( "hifive-import-fps" );
     FOOTPRINT_IMPORT_RECONCILER reconciler( *adapter, project.GetProjectPath() );
 
-    FOOTPRINT_IMPORT_RECONCILE_RESULT result =
-            reconciler.Reconcile( board.get(), std::move( defs ), cacheNick, {} );
+    FOOTPRINT_IMPORT_RECONCILE_RESULT result = reconciler.Reconcile( board.get(), std::move( defs ), cacheNick, {} );
 
     BOOST_CHECK_EQUAL( result.m_cacheNickname, cacheNick );
     BOOST_CHECK_EQUAL( result.m_unresolved, 0 );
@@ -413,8 +402,7 @@ BOOST_AUTO_TEST_CASE( AltiumBoardResolvesToGeneratedCache )
         wxString nick = fp->GetFPID().GetUniStringLibNickname();
 
         BOOST_CHECK_MESSAGE( adapter->FootprintExists( nick, name ),
-                             wxString::Format( "FPID '%s:%s' does not resolve after reconciliation",
-                                               nick, name ) );
+                             wxString::Format( "FPID '%s:%s' does not resolve after reconciliation", nick, name ) );
         resolved++;
     }
 
@@ -481,9 +469,9 @@ BOOST_AUTO_TEST_CASE( CachedFootprintsMatchPlacedFootprintsWithoutDefinitions )
     PROJECT& project = Pgm().GetSettingsManager().Prj();
 
     PCB_IO_ALLEGRO         plugin;
-    std::unique_ptr<BOARD> board = plugin.LoadBoard( KI_TEST::GetPcbnewTestDataDir()
-                                                             + "plugins/allegro/boards/ProiectBoard/ProiectBoard.brd",
-                                                     nullptr, &project );
+    std::unique_ptr<BOARD> board =
+            plugin.LoadBoard( KI_TEST::GetPcbnewTestDataDir() + "plugins/allegro/boards/ProiectBoard/ProiectBoard.brd",
+                              nullptr, &project );
     BOOST_REQUIRE( board );
 
     FOOTPRINT_LIBRARY_ADAPTER* adapter = PROJECT_PCB::FootprintLibAdapter( &project );
@@ -520,8 +508,7 @@ BOOST_AUTO_TEST_CASE( SourceLibraryMissingAFootprintStillReconciles )
     stageProject( projectDir.Path(), wxS( "altium_fpreconcile_missing" ) );
     PROJECT& project = Pgm().GetSettingsManager().Prj();
 
-    std::string dataPath =
-            KI_TEST::GetPcbnewTestDataDir() + "plugins/altium/HiFive/HiFive1.B01.PcbDoc";
+    std::string dataPath = KI_TEST::GetPcbnewTestDataDir() + "plugins/altium/HiFive/HiFive1.B01.PcbDoc";
 
     PCB_IO_ALTIUM_DESIGNER plugin;
     std::unique_ptr<BOARD> board = std::make_unique<BOARD>();
@@ -555,8 +542,8 @@ BOOST_AUTO_TEST_CASE( SourceLibraryMissingAFootprintStillReconciles )
 
     FOOTPRINT_IMPORT_RECONCILE_RESULT result;
 
-    BOOST_CHECK_NO_THROW( result = reconciler.Reconcile( board.get(), std::move( defs ), cacheNick,
-                                                          { wxS( "other_source" ) } ) );
+    BOOST_CHECK_NO_THROW(
+            result = reconciler.Reconcile( board.get(), std::move( defs ), cacheNick, { wxS( "other_source" ) } ) );
 
     BOOST_CHECK_EQUAL( result.m_cacheNickname, cacheNick );
     BOOST_CHECK_EQUAL( result.m_unresolved, 0 );
@@ -669,8 +656,8 @@ BOOST_AUTO_TEST_CASE( BackSideFootprintLinksToSourceItemOnlyWhenEqual )
     BOOST_CHECK_EQUAL( result.m_unresolved, 0 );
 
     // the item written for the back side copy is a front side one that the copy equals
-    std::unique_ptr<FOOTPRINT> linked( adapter->LoadFootprint( cacheNick, differing->GetFPID().GetUniStringLibItemName(),
-                                                               true ) );
+    std::unique_ptr<FOOTPRINT> linked(
+            adapter->LoadFootprint( cacheNick, differing->GetFPID().GetUniStringLibItemName(), true ) );
     BOOST_REQUIRE( linked );
     BOOST_CHECK( !linked->IsFlipped() );
     BOOST_CHECK( equalsLinkedItem( project, *adapter, *board, differingReference ) );
@@ -727,8 +714,8 @@ BOOST_AUTO_TEST_CASE( BackSideFootprintsMatchTheirCachedCopy )
     reconciler.Reconcile( board.get(), std::move( defs ), wxS( "parity-fps" ), {} );
 
     // the DRC reads the board back from disk, so compare what was saved, not what was imported
-    PCB_IO_KICAD_SEXPR     kicad;
-    wxString               boardPath = project.GetProjectPath() + wxS( "backside.kicad_pcb" );
+    PCB_IO_KICAD_SEXPR kicad;
+    wxString           boardPath = project.GetProjectPath() + wxS( "backside.kicad_pcb" );
     kicad.SaveBoard( boardPath, *board );
     std::unique_ptr<BOARD> reloaded( kicad.LoadBoard( boardPath, nullptr, &project ) );
     BOOST_REQUIRE( reloaded );
@@ -788,8 +775,8 @@ BOOST_AUTO_TEST_CASE( BackSideCustomPadMatchesCachedCopy )
     pad->SetShape( F_Cu, PAD_SHAPE::CUSTOM );
     pad->SetSize( F_Cu, VECTOR2I( 300000, 300000 ) );
     pad->SetAnchorPadShape( F_Cu, PAD_SHAPE::CIRCLE );
-    pad->AddPrimitivePoly( F_Cu, std::vector<VECTOR2I>{ { 0, 0 }, { 900000, 0 }, { 900000, 300000 }, { 0, 300000 } },
-                           0, true );
+    pad->AddPrimitivePoly( F_Cu, std::vector<VECTOR2I>{ { 0, 0 }, { 900000, 0 }, { 900000, 300000 }, { 0, 300000 } }, 0,
+                           true );
     footprint->Add( pad );
 
     footprint->Flip( footprint->GetPosition(), FLIP_DIRECTION::LEFT_RIGHT );
@@ -801,7 +788,8 @@ BOOST_AUTO_TEST_CASE( BackSideCustomPadMatchesCachedCopy )
     publishLibrary( project, *adapter, wxS( "backside-custom" ), wxS( "backside-custom" ), *footprint );
     footprint->SetFPID( LIB_ID( wxS( "backside-custom" ), wxS( "AsymmetricPad" ) ) );
 
-    std::unique_ptr<FOOTPRINT> cached( adapter->LoadFootprint( wxS( "backside-custom" ), wxS( "AsymmetricPad" ), true ) );
+    std::unique_ptr<FOOTPRINT> cached(
+            adapter->LoadFootprint( wxS( "backside-custom" ), wxS( "AsymmetricPad" ), true ) );
     BOOST_REQUIRE( cached );
 
     BOOST_CHECK( !footprint->FootprintNeedsUpdate( cached.get(), BOARD_ITEM::COMPARE_FLAGS::DRC ) );
@@ -858,8 +846,7 @@ BOOST_AUTO_TEST_CASE( EasyEdaProV3BoardResolvesToGeneratedCache )
 
     // the importer must not have published anything of its own beside the archive
     wxFileName srcDir( sample.m_sourceDir->PathStr(), wxEmptyString );
-    wxFileName strayLib( srcDir.GetPath(),
-                         EASYEDAPRO::ShortenLibName( wxS( "ProProject_LS2K0300Core_2025-11-14" ) ),
+    wxFileName strayLib( srcDir.GetPath(), EASYEDAPRO::ShortenLibName( wxS( "ProProject_LS2K0300Core_2025-11-14" ) ),
                          wxString( FILEEXT::KiCadFootprintLibPathExtension ) );
     BOOST_CHECK_MESSAGE( !wxDir::Exists( strayLib.GetFullPath() ),
                          "LoadBoard wrote a library into the source directory" );
@@ -877,8 +864,7 @@ BOOST_AUTO_TEST_CASE( EasyEdaProV3BoardResolvesToGeneratedCache )
     BOOST_CHECK_EQUAL( result.m_cacheNickname, cacheNick );
     BOOST_CHECK_GT( result.m_savedToCache, 0 );
 
-    wxFileName prettyDir( project.GetProjectPath(), cacheNick,
-                          wxString( FILEEXT::KiCadFootprintLibPathExtension ) );
+    wxFileName prettyDir( project.GetProjectPath(), cacheNick, wxString( FILEEXT::KiCadFootprintLibPathExtension ) );
     BOOST_CHECK_MESSAGE( wxDir::Exists( prettyDir.GetFullPath() ),
                          "Generated .pretty was not published into the project" );
 
@@ -898,8 +884,7 @@ BOOST_AUTO_TEST_CASE( EasyEdaProV3BoardResolvesToGeneratedCache )
         wxString nick = fp->GetFPID().GetUniStringLibNickname();
 
         BOOST_CHECK_MESSAGE( adapter->FootprintExists( nick, name ),
-                             wxString::Format( "FPID '%s:%s' does not resolve after reconciliation",
-                                               nick, name ) );
+                             wxString::Format( "FPID '%s:%s' does not resolve after reconciliation", nick, name ) );
         resolved++;
     }
 
@@ -932,16 +917,15 @@ BOOST_AUTO_TEST_CASE( CollidingNicknameDoesNotStealTheLink )
     const wxString              cacheNick = wxS( "collide-import-fps" );
     FOOTPRINT_IMPORT_RECONCILER reconciler( *adapter, project.GetProjectPath() );
 
-    FOOTPRINT_IMPORT_RECONCILE_RESULT result = reconciler.Reconcile(
-            sample.m_board.get(), std::move( sample.m_definitions ), cacheNick, {} );
+    FOOTPRINT_IMPORT_RECONCILE_RESULT result =
+            reconciler.Reconcile( sample.m_board.get(), std::move( sample.m_definitions ), cacheNick, {} );
 
     BOOST_CHECK_EQUAL( result.m_cacheNickname, cacheNick );
 
     // the imported definition is kept in the cache rather than dropped for the namesake
     BOOST_CHECK_EQUAL( candidate.m_footprint->GetFPID().GetUniStringLibNickname(), cacheNick );
 
-    std::unique_ptr<FOOTPRINT> linked( adapter->LoadFootprint( cacheNick, candidate.m_name,
-                                                               true ) );
+    std::unique_ptr<FOOTPRINT> linked( adapter->LoadFootprint( cacheNick, candidate.m_name, true ) );
     BOOST_REQUIRE( linked );
     BOOST_CHECK_GT( linked->Pads().size(), 0 );
 }
@@ -955,8 +939,7 @@ BOOST_AUTO_TEST_CASE( SameNameFromDifferentLibrariesKeepsBothDefinitions )
     stageProject( projectDir.Path(), wxS( "fpreconcile_namecollide" ) );
     PROJECT& project = Pgm().GetSettingsManager().Prj();
 
-    std::string dataPath =
-            KI_TEST::GetPcbnewTestDataDir() + "plugins/altium/HiFive/HiFive1.B01.PcbDoc";
+    std::string dataPath = KI_TEST::GetPcbnewTestDataDir() + "plugins/altium/HiFive/HiFive1.B01.PcbDoc";
 
     PCB_IO_ALTIUM_DESIGNER plugin;
     std::unique_ptr<BOARD> source = std::make_unique<BOARD>();
@@ -1017,8 +1000,7 @@ BOOST_AUTO_TEST_CASE( SameNameFromDifferentLibrariesKeepsBothDefinitions )
     WX_STRING_REPORTER          reporter;
     FOOTPRINT_IMPORT_RECONCILER reconciler( *adapter, project.GetProjectPath(), reporter );
 
-    FOOTPRINT_IMPORT_RECONCILE_RESULT result =
-            reconciler.Reconcile( board.get(), std::move( defs ), cacheNick, {} );
+    FOOTPRINT_IMPORT_RECONCILE_RESULT result = reconciler.Reconcile( board.get(), std::move( defs ), cacheNick, {} );
 
     BOOST_CHECK_EQUAL( result.m_cacheNickname, cacheNick );
     BOOST_CHECK_EQUAL( result.m_savedToCache, 2 );
@@ -1043,12 +1025,10 @@ BOOST_AUTO_TEST_CASE( SameNameFromDifferentLibrariesKeepsBothDefinitions )
     BOOST_CHECK_EQUAL( secondLinked->Pads().size(), secondPads );
 
     // the user is told which footprint the cache renamed
-    const wxString renamed = firstId.GetUniStringLibItemName() == sharedName
-                                     ? secondId.GetUniStringLibItemName()
-                                     : firstId.GetUniStringLibItemName();
+    const wxString renamed = firstId.GetUniStringLibItemName() == sharedName ? secondId.GetUniStringLibItemName()
+                                                                             : firstId.GetUniStringLibItemName();
 
-    BOOST_CHECK_MESSAGE( reporter.GetMessages().Contains(
-                                 wxString::Format( wxS( "renamed to '%s'" ), renamed ) ),
+    BOOST_CHECK_MESSAGE( reporter.GetMessages().Contains( wxString::Format( wxS( "renamed to '%s'" ), renamed ) ),
                          "Cache rename was not reported" );
 }
 
@@ -1083,14 +1063,13 @@ BOOST_AUTO_TEST_CASE( ExistingUserRowIsNotRepurposed )
 
     FOOTPRINT_IMPORT_RECONCILER reconciler( *adapter, project.GetProjectPath() );
 
-    FOOTPRINT_IMPORT_RECONCILE_RESULT result = reconciler.Reconcile(
-            sample.m_board.get(), std::move( sample.m_definitions ), cacheNick, {} );
+    FOOTPRINT_IMPORT_RECONCILE_RESULT result =
+            reconciler.Reconcile( sample.m_board.get(), std::move( sample.m_definitions ), cacheNick, {} );
 
     BOOST_CHECK( result.m_cacheNickname.IsEmpty() );
     BOOST_CHECK_EQUAL( row->URI(), uriBefore );
 
-    wxFileName prettyDir( project.GetProjectPath(), cacheNick,
-                          wxString( FILEEXT::KiCadFootprintLibPathExtension ) );
+    wxFileName prettyDir( project.GetProjectPath(), cacheNick, wxString( FILEEXT::KiCadFootprintLibPathExtension ) );
     BOOST_CHECK_MESSAGE( !wxDir::Exists( prettyDir.GetFullPath() ),
                          "Published a cache over a nickname the user already owns" );
 }
@@ -1141,8 +1120,7 @@ BOOST_AUTO_TEST_CASE( ReconciledFootprintsResolveViaNetlistUpdater )
             continue;
 
         wxString ref = wxString::Format( wxS( "U%d" ), ++expectedComponents );
-        netlist.AddComponent(
-                new COMPONENT( fpid, ref, ref, KIID_PATH(), std::vector<KIID>{ KIID() } ) );
+        netlist.AddComponent( new COMPONENT( fpid, ref, ref, KIID_PATH(), std::vector<KIID>{ KIID() } ) );
     }
 
     BOOST_REQUIRE_GT( expectedComponents, 0 );

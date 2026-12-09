@@ -46,14 +46,14 @@
 
 DIALOG_FIELD_PROPERTIES::DIALOG_FIELD_PROPERTIES( SCH_BASE_FRAME* aParent, const wxString& aTitle,
                                                   const SCH_FIELD* aField ) :
-    DIALOG_FIELD_PROPERTIES_BASE( aParent, wxID_ANY, aTitle ),
-    m_posX( aParent, m_xPosLabel, m_xPosCtrl, m_xPosUnits, true ),
-    m_posY( aParent, m_yPosLabel, m_yPosCtrl, m_yPosUnits, true ),
-    m_textSize( aParent, m_textSizeLabel, m_textSizeCtrl, m_textSizeUnits, true ),
-    m_font( nullptr ),
-    m_firstFocus( true ),
-    m_scintillaTricks( nullptr ),
-    m_field( aField )
+        DIALOG_FIELD_PROPERTIES_BASE( aParent, wxID_ANY, aTitle ),
+        m_posX( aParent, m_xPosLabel, m_xPosCtrl, m_xPosUnits, true ),
+        m_posY( aParent, m_yPosLabel, m_yPosCtrl, m_yPosUnits, true ),
+        m_textSize( aParent, m_textSizeLabel, m_textSizeCtrl, m_textSizeUnits, true ),
+        m_font( nullptr ),
+        m_firstFocus( true ),
+        m_scintillaTricks( nullptr ),
+        m_field( aField )
 {
     COLOR_SETTINGS* colorSettings = aParent->GetColorSettings();
     COLOR4D         schematicBackground = colorSettings->GetColor( LAYER_SCHEMATIC_BACKGROUND );
@@ -63,19 +63,20 @@ DIALOG_FIELD_PROPERTIES::DIALOG_FIELD_PROPERTIES( SCH_BASE_FRAME* aParent, const
     m_note->SetFont( KIUI::GetInfoFont( this ).Italic() );
     m_note->Show( false );
 
-    m_scintillaTricks = new SCINTILLA_TRICKS( m_StyledTextCtrl, wxT( "{}" ), true,
-            // onAcceptFn
-            [this]( wxKeyEvent& aEvent [[maybe_unused]] )
-            {
-                wxPostEvent( this, wxCommandEvent( wxEVT_COMMAND_BUTTON_CLICKED, wxID_OK ) );
-            } );
+    m_scintillaTricks =
+            new SCINTILLA_TRICKS( m_StyledTextCtrl, wxT( "{}" ), true,
+                                  // onAcceptFn
+                                  [this]( wxKeyEvent& aEvent [[maybe_unused]] )
+                                  {
+                                      wxPostEvent( this, wxCommandEvent( wxEVT_COMMAND_BUTTON_CLICKED, wxID_OK ) );
+                                  } );
 
-    m_StyledTextCtrl->SetEOLMode( wxSTC_EOL_LF );   // Normalize EOL across platforms
+    m_StyledTextCtrl->SetEOLMode( wxSTC_EOL_LF ); // Normalize EOL across platforms
 
 #ifdef __WXGTK__
     m_StyledTextCtrl->SetExtraAscent( 6 );
     m_StyledTextCtrl->SetExtraDescent( 6 );
-#elif defined ( __WXMSW__ )
+#elif defined( __WXMSW__ )
     // Do nothing: SetExtraAscent() + SetExtraDescent(), when set to a value not 0
     // Generate a strange bug: the text is not always shown (Perhaps a wxMSW bug)
     // and this call is not needed on WXMSW
@@ -88,7 +89,7 @@ DIALOG_FIELD_PROPERTIES::DIALOG_FIELD_PROPERTIES( SCH_BASE_FRAME* aParent, const
     // Without this setting, on Windows, some esoteric unicode chars create display issue
     // in a wxStyledTextCtrl.
     // for SetTechnology() info, see https://www.scintilla.org/ScintillaDoc.html#SCI_SETTECHNOLOGY
-    m_StyledTextCtrl->SetTechnology(wxSTC_TECHNOLOGY_DIRECTWRITE);
+    m_StyledTextCtrl->SetTechnology( wxSTC_TECHNOLOGY_DIRECTWRITE );
 #endif
 
     m_textColorSwatch->SetDefaultColor( COLOR4D::UNSPECIFIED );
@@ -143,7 +144,7 @@ DIALOG_FIELD_PROPERTIES::DIALOG_FIELD_PROPERTIES( SCH_BASE_FRAME* aParent, const
     if( aField->Schematic() )
     {
         const SCH_SHEET_PATH& sheetPath = aField->Schematic()->CurrentSheet();
-        wxString variant = aField->Schematic()->GetCurrentVariant();
+        wxString              variant = aField->Schematic()->GetCurrentVariant();
 
         m_text = aField->Schematic()->ConvertKIIDsToRefs( aField->GetText( &sheetPath, variant ) );
     }
@@ -229,7 +230,7 @@ DIALOG_FIELD_PROPERTIES::DIALOG_FIELD_PROPERTIES( SCH_BASE_FRAME* aParent, const
         // select/filter right footprints
         wxArrayString pins;
 
-        const std::unique_ptr< LIB_SYMBOL >& lib_symbol = symbol->GetLibSymbolRef();
+        const std::unique_ptr<LIB_SYMBOL>& lib_symbol = symbol->GetLibSymbolRef();
 
         if( lib_symbol )
         {
@@ -260,7 +261,7 @@ DIALOG_FIELD_PROPERTIES::DIALOG_FIELD_PROPERTIES( SCH_BASE_FRAME* aParent, const
 
         wxArrayString fpFilters;
 
-        if( symbol->GetLibSymbolRef() )     // can be null with very old schematic
+        if( symbol->GetLibSymbolRef() ) // can be null with very old schematic
             fpFilters = symbol->GetLibSymbolRef()->GetFPFilters();
 
         if( !fpFilters.IsEmpty() )
@@ -287,10 +288,8 @@ DIALOG_FIELD_PROPERTIES::DIALOG_FIELD_PROPERTIES( SCH_BASE_FRAME* aParent, const
     m_horizontalJustification = m_field->GetEffectiveHorizJustify();
     m_verticalJustification = m_field->GetEffectiveVertJustify();
 
-    m_StyledTextCtrl->Bind( wxEVT_STC_CHARADDED,
-                            &DIALOG_FIELD_PROPERTIES::onScintillaCharAdded, this );
-    m_StyledTextCtrl->Bind( wxEVT_STC_AUTOCOMP_CHAR_DELETED,
-                            &DIALOG_FIELD_PROPERTIES::onScintillaCharAdded, this );
+    m_StyledTextCtrl->Bind( wxEVT_STC_CHARADDED, &DIALOG_FIELD_PROPERTIES::onScintillaCharAdded, this );
+    m_StyledTextCtrl->Bind( wxEVT_STC_AUTOCOMP_CHAR_DELETED, &DIALOG_FIELD_PROPERTIES::onScintillaCharAdded, this );
 
     m_nameVisible->Show();
     m_cbAllowAutoPlace->Show();
@@ -320,12 +319,9 @@ void DIALOG_FIELD_PROPERTIES::init()
 
     // Predefined fields cannot contain some chars and cannot be empty, so they need a
     // SCH_FIELD_VALIDATOR (m_StyledTextCtrl cannot use a SCH_FIELD_VALIDATOR).
-    if( m_fieldId == FIELD_T::REFERENCE
-            || m_fieldId == FIELD_T::FOOTPRINT
-            || m_fieldId == FIELD_T::DATASHEET
-            || m_fieldId == FIELD_T::SHEET_NAME
-            || m_fieldId == FIELD_T::SHEET_FILENAME
-            || m_fieldId == FIELD_T::SHEET_REF_SUFFIX )
+    if( m_fieldId == FIELD_T::REFERENCE || m_fieldId == FIELD_T::FOOTPRINT || m_fieldId == FIELD_T::DATASHEET
+        || m_fieldId == FIELD_T::SHEET_NAME || m_fieldId == FIELD_T::SHEET_FILENAME
+        || m_fieldId == FIELD_T::SHEET_REF_SUFFIX )
     {
         m_TextCtrl->SetValidator( FIELD_VALIDATOR( m_fieldId, &m_text ) );
         SetInitialFocus( m_TextCtrl );
@@ -341,8 +337,7 @@ void DIALOG_FIELD_PROPERTIES::init()
     }
 
     // Show the unit selector for reference fields on multi-unit schematic symbols
-    bool showUnitSelector = m_fieldId == FIELD_T::REFERENCE
-                            && m_field->GetParentSymbol()
+    bool showUnitSelector = m_fieldId == FIELD_T::REFERENCE && m_field->GetParentSymbol()
                             && m_field->GetParentSymbol()->Type() == SCH_SYMBOL_T
                             && m_field->GetParentSymbol()->IsMultiUnit();
 
@@ -362,7 +357,7 @@ void DIALOG_FIELD_PROPERTIES::init()
     if( m_StyledTextCtrl->IsShown() )
     {
         wxSize maxSize;
-        maxSize.x = -1;     // Do not fix the max width
+        maxSize.x = -1; // Do not fix the max width
         maxSize.y = m_StyledTextCtrl->TextHeight( 0 );
         m_StyledTextCtrl->SetMaxSize( maxSize );
         m_StyledTextCtrl->SetUseVerticalScrollBar( false );
@@ -503,20 +498,20 @@ bool DIALOG_FIELD_PROPERTIES::TransferDataToWindow()
 
     m_textColorSwatch->SetSwatchColor( m_color, false );
 
-    switch ( m_horizontalJustification )
+    switch( m_horizontalJustification )
     {
-    case GR_TEXT_H_ALIGN_LEFT:          m_hAlignLeft->Check( true );   break;
-    case GR_TEXT_H_ALIGN_CENTER:        m_hAlignCenter->Check( true ); break;
-    case GR_TEXT_H_ALIGN_RIGHT:         m_hAlignRight->Check( true );  break;
-    case GR_TEXT_H_ALIGN_INDETERMINATE:                                break;
+    case GR_TEXT_H_ALIGN_LEFT: m_hAlignLeft->Check( true ); break;
+    case GR_TEXT_H_ALIGN_CENTER: m_hAlignCenter->Check( true ); break;
+    case GR_TEXT_H_ALIGN_RIGHT: m_hAlignRight->Check( true ); break;
+    case GR_TEXT_H_ALIGN_INDETERMINATE: break;
     }
 
-    switch ( m_verticalJustification )
+    switch( m_verticalJustification )
     {
-    case GR_TEXT_V_ALIGN_TOP:           m_vAlignTop->Check( true );    break;
-    case GR_TEXT_V_ALIGN_CENTER:        m_vAlignCenter->Check( true ); break;
-    case GR_TEXT_V_ALIGN_BOTTOM:        m_vAlignBottom->Check( true ); break;
-    case GR_TEXT_V_ALIGN_INDETERMINATE:                                break;
+    case GR_TEXT_V_ALIGN_TOP: m_vAlignTop->Check( true ); break;
+    case GR_TEXT_V_ALIGN_CENTER: m_vAlignCenter->Check( true ); break;
+    case GR_TEXT_V_ALIGN_BOTTOM: m_vAlignBottom->Check( true ); break;
+    case GR_TEXT_V_ALIGN_INDETERMINATE: break;
     }
 
     m_visible->SetValue( m_isVisible );
@@ -563,8 +558,8 @@ bool DIALOG_FIELD_PROPERTIES::TransferDataFromWindow()
     else
         m_verticalJustification = GR_TEXT_V_ALIGN_BOTTOM;
 
-    m_isVisible      = m_visible->GetValue();
-    m_isNameVisible  = m_nameVisible->GetValue();
+    m_isVisible = m_visible->GetValue();
+    m_isNameVisible = m_nameVisible->GetValue();
     m_allowAutoplace = m_cbAllowAutoPlace->GetValue();
 
     const SCH_SYMBOL* symbol = dynamic_cast<const SCH_SYMBOL*>( m_field->GetParentSymbol() );
@@ -606,7 +601,7 @@ void DIALOG_FIELD_PROPERTIES::UpdateField( SCH_FIELD* aField )
     if( aField->Schematic() )
     {
         const SCH_SHEET_PATH& sheetPath = aField->Schematic()->CurrentSheet();
-        wxString variant = aField->Schematic()->GetCurrentVariant();
+        wxString              variant = aField->Schematic()->GetCurrentVariant();
 
         aField->SetText( m_text, &sheetPath, variant );
     }
@@ -621,19 +616,18 @@ void DIALOG_FIELD_PROPERTIES::UpdateField( SCH_FIELD* aField )
     aField->SetCanAutoplace( m_allowAutoplace );
 
     aField->SetHorizJustify( EDA_TEXT::MapHorizJustify( m_horizontalJustification ) );
-    aField->SetVertJustify( EDA_TEXT::MapVertJustify( m_verticalJustification  ) );
+    aField->SetVertJustify( EDA_TEXT::MapVertJustify( m_verticalJustification ) );
     aField->SetTextPos( m_position );
 }
 
 
-void DIALOG_FIELD_PROPERTIES::onScintillaCharAdded( wxStyledTextEvent &aEvent )
+void DIALOG_FIELD_PROPERTIES::onScintillaCharAdded( wxStyledTextEvent& aEvent )
 {
     m_field->OnScintillaCharAdded( m_scintillaTricks, aEvent );
 }
 
 
-void DIALOG_FIELD_PROPERTIES::UpdateField( SCH_COMMIT* aCommit, SCH_FIELD* aField,
-                                           SCH_SHEET_PATH* aSheetPath )
+void DIALOG_FIELD_PROPERTIES::UpdateField( SCH_COMMIT* aCommit, SCH_FIELD* aField, SCH_SHEET_PATH* aSheetPath )
 {
     SCH_EDIT_FRAME* editFrame = dynamic_cast<SCH_EDIT_FRAME*>( GetParent() );
     SCH_ITEM*       parent = dynamic_cast<SCH_ITEM*>( aField->GetParent() );

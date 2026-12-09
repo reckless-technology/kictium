@@ -40,16 +40,16 @@ public:
     virtual ~X3DCOORDS();
 
     // functions inherited from X3DNODE
-    bool Read( wxXmlNode* aNode, X3DNODE* aTopNode, X3D_DICT& aDict ) override;
-    bool SetParent( X3DNODE* aParent, bool doUnlink = true ) override;
-    bool AddChildNode( X3DNODE* aNode ) override;
-    bool AddRefNode( X3DNODE* aNode ) override;
+    bool    Read( wxXmlNode* aNode, X3DNODE* aTopNode, X3D_DICT& aDict ) override;
+    bool    SetParent( X3DNODE* aParent, bool doUnlink = true ) override;
+    bool    AddChildNode( X3DNODE* aNode ) override;
+    bool    AddRefNode( X3DNODE* aNode ) override;
     SGNODE* TranslateToSG( SGNODE* aParent ) override;
 
     void GetCoords( WRLVEC3F*& aCoordList, size_t& aListSize );
 
 private:
-    std::vector< WRLVEC3F > points;
+    std::vector<WRLVEC3F> points;
 };
 
-#endif  // X3D_COORDS_H
+#endif // X3D_COORDS_H

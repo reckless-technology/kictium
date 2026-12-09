@@ -59,8 +59,8 @@ bool PANEL_REGULATOR::ReadDataFile()
 
     PCB_CALCULATOR_DATAFILE* datafile = new PCB_CALCULATOR_DATAFILE( &m_RegulatorList );
 
-   // dataReader dtor will close file
-    FILE_LINE_READER dataReader( file, GetDataFilename() );
+    // dataReader dtor will close file
+    FILE_LINE_READER               dataReader( file, GetDataFilename() );
     PCB_CALCULATOR_DATAFILE_PARSER datafile_parser( &dataReader );
 
     try
@@ -73,8 +73,8 @@ bool PANEL_REGULATOR::ReadDataFile()
 
         wxString msg = ioe.What();
 
-        msg += wxChar('\n');
-        msg += _("Data file error.");
+        msg += wxChar( '\n' );
+        msg += _( "Data file error." );
 
         wxMessageBox( msg );
         return false;
@@ -117,35 +117,31 @@ bool PANEL_REGULATOR::WriteDataFile()
 }
 
 
-PCB_CALCULATOR_DATAFILE::PCB_CALCULATOR_DATAFILE( REGULATOR_LIST * aList )
+PCB_CALCULATOR_DATAFILE::PCB_CALCULATOR_DATAFILE( REGULATOR_LIST* aList )
 {
     m_list = aList;
 }
 
 
-static const char* regtype_str[] =
-{
-    "normal", "3terminal"
-};
+static const char* regtype_str[] = { "normal", "3terminal" };
 
 
 int PCB_CALCULATOR_DATAFILE::WriteHeader( OUTPUTFORMATTER* aFormatter ) const
 {
     int nestlevel = 0;
-    aFormatter->Print( nestlevel++, "(datafile\n");
+    aFormatter->Print( nestlevel++, "(datafile\n" );
     aFormatter->Print( nestlevel++, "(version 2)\n" );
-    aFormatter->Print( nestlevel++, "(date %s)\n",
-                       aFormatter->Quotew( GetISO8601CurrentDateTime() ).c_str() );
-    aFormatter->Print( nestlevel++, "(tool %s)\n",
-                       aFormatter->Quotew( GetStockProgramName( Pgm().App().GetAppName() ) + wxChar( ' ' )
-                                           + GetGeneratorVersion() )
-                               .c_str() );
+    aFormatter->Print( nestlevel++, "(date %s)\n", aFormatter->Quotew( GetISO8601CurrentDateTime() ).c_str() );
+    aFormatter->Print(
+            nestlevel++, "(tool %s)\n",
+            aFormatter
+                    ->Quotew( GetStockProgramName( Pgm().App().GetAppName() ) + wxChar( ' ' ) + GetGeneratorVersion() )
+                    .c_str() );
 
     return nestlevel;
 }
 
-void PCB_CALCULATOR_DATAFILE::Format( OUTPUTFORMATTER* aFormatter,
-                              int aNestLevel ) const
+void PCB_CALCULATOR_DATAFILE::Format( OUTPUTFORMATTER* aFormatter, int aNestLevel ) const
 {
     // Write regulators list:
     aFormatter->Print( aNestLevel++, "(%s\n", getTokenName( T_regulators ) );
@@ -155,23 +151,22 @@ void PCB_CALCULATOR_DATAFILE::Format( OUTPUTFORMATTER* aFormatter,
         aFormatter->Print( aNestLevel, "(%s %s\n", getTokenName( T_regulator ),
                            aFormatter->Quotew( item->m_Name ).c_str() );
 
-        aFormatter->Print( aNestLevel + 1, "%s", fmt::format( "({} {:g})\n", getTokenName( T_reg_vref_min ),
-                           item->m_VrefMin ).c_str() );
-        aFormatter->Print( aNestLevel + 1, "%s", fmt::format( "({} {:g})\n", getTokenName( T_reg_vref_typ ),
-                           item->m_VrefTyp ).c_str() );
-        aFormatter->Print( aNestLevel + 1, "%s", fmt::format( "({} {:g})\n", getTokenName( T_reg_vref_max ),
-                           item->m_VrefMax ).c_str() );
+        aFormatter->Print( aNestLevel + 1, "%s",
+                           fmt::format( "({} {:g})\n", getTokenName( T_reg_vref_min ), item->m_VrefMin ).c_str() );
+        aFormatter->Print( aNestLevel + 1, "%s",
+                           fmt::format( "({} {:g})\n", getTokenName( T_reg_vref_typ ), item->m_VrefTyp ).c_str() );
+        aFormatter->Print( aNestLevel + 1, "%s",
+                           fmt::format( "({} {:g})\n", getTokenName( T_reg_vref_max ), item->m_VrefMax ).c_str() );
 
         if( item->m_Type == 1 )
         {
-            aFormatter->Print( aNestLevel + 1, "%s", fmt::format( "({} {:g})\n", getTokenName( T_reg_iadj_typ ),
-                               item->m_IadjTyp ).c_str() );
-            aFormatter->Print( aNestLevel + 1, "%s", fmt::format( "({} {:g})\n", getTokenName( T_reg_iadj_max ),
-                               item->m_IadjMax ).c_str() );
+            aFormatter->Print( aNestLevel + 1, "%s",
+                               fmt::format( "({} {:g})\n", getTokenName( T_reg_iadj_typ ), item->m_IadjTyp ).c_str() );
+            aFormatter->Print( aNestLevel + 1, "%s",
+                               fmt::format( "({} {:g})\n", getTokenName( T_reg_iadj_max ), item->m_IadjMax ).c_str() );
         }
 
-        aFormatter->Print( aNestLevel+1, "(%s %s)\n", getTokenName( T_reg_type ),
-                           regtype_str[item->m_Type] );
+        aFormatter->Print( aNestLevel + 1, "(%s %s)\n", getTokenName( T_reg_type ), regtype_str[item->m_Type] );
         aFormatter->Print( aNestLevel, ")\n" );
     }
 
@@ -186,14 +181,13 @@ void PCB_CALCULATOR_DATAFILE::Parse( PCB_CALCULATOR_DATAFILE_PARSER* aParser )
 
 
 PCB_CALCULATOR_DATAFILE_PARSER::PCB_CALCULATOR_DATAFILE_PARSER( LINE_READER* aReader ) :
-    PCB_CALCULATOR_DATAFILE_LEXER( aReader )
+        PCB_CALCULATOR_DATAFILE_LEXER( aReader )
 {
 }
 
 
-PCB_CALCULATOR_DATAFILE_PARSER::PCB_CALCULATOR_DATAFILE_PARSER( char* aLine,
-                                                                const wxString& aSource ) :
-    PCB_CALCULATOR_DATAFILE_LEXER( aLine, aSource )
+PCB_CALCULATOR_DATAFILE_PARSER::PCB_CALCULATOR_DATAFILE_PARSER( char* aLine, const wxString& aSource ) :
+        PCB_CALCULATOR_DATAFILE_LEXER( aLine, aSource )
 {
 }
 
@@ -202,7 +196,7 @@ void PCB_CALCULATOR_DATAFILE_PARSER::Parse( PCB_CALCULATOR_DATAFILE* aDataList )
 {
     T token;
 
-    while( ( token = NextTok() ) != T_EOF)
+    while( ( token = NextTok() ) != T_EOF )
     {
         if( token == T_LEFT )
         {
@@ -220,7 +214,7 @@ void PCB_CALCULATOR_DATAFILE_PARSER::Parse( PCB_CALCULATOR_DATAFILE* aDataList )
 
 void PCB_CALCULATOR_DATAFILE_PARSER::ParseRegulatorDescr( PCB_CALCULATOR_DATAFILE* aDataList )
 {
-    T token;
+    T        token;
     wxString name;
     double   vrefmin, vreftyp, vrefmax = 0.0;
     double   iadjtyp, iadjmax = 0.0;
@@ -245,7 +239,7 @@ void PCB_CALCULATOR_DATAFILE_PARSER::ParseRegulatorDescr( PCB_CALCULATOR_DATAFIL
 
     while( ( token = NextTok() ) != T_RIGHT )
     {
-        if( token == T_EOF)
+        if( token == T_EOF )
             Unexpected( T_EOF );
 
         if( token == T_LEFT )
@@ -266,7 +260,7 @@ void PCB_CALCULATOR_DATAFILE_PARSER::ParseRegulatorDescr( PCB_CALCULATOR_DATAFIL
 
             while( ( token = NextTok() ) != T_RIGHT )
             {
-                if( token == T_EOF)
+                if( token == T_EOF )
                     Unexpected( T_EOF );
 
                 if( token == T_LEFT )
@@ -294,7 +288,7 @@ void PCB_CALCULATOR_DATAFILE_PARSER::ParseRegulatorDescr( PCB_CALCULATOR_DATAFIL
                 case T_reg_iadj_typ: iadjtyp = parseToken(); break;
                 case T_reg_iadj_max: iadjmax = parseToken(); break;
 
-                case T_reg_type:   // type: normal or 3 terminal reg
+                case T_reg_type: // type: normal or 3 terminal reg
                     token = NextTok();
 
                     if( strcasecmp( CurText(), regtype_str[0] ) == 0 )
@@ -307,16 +301,14 @@ void PCB_CALCULATOR_DATAFILE_PARSER::ParseRegulatorDescr( PCB_CALCULATOR_DATAFIL
                     NeedRIGHT();
                     break;
 
-                default:
-                    Unexpected( CurText() );
-                    break;
+                default: Unexpected( CurText() ); break;
                 }
             }
 
-            if( ! name.IsEmpty() )
+            if( !name.IsEmpty() )
             {
-                REGULATOR_DATA* new_item = new REGULATOR_DATA( name, vrefmin, vreftyp, vrefmax,
-                                                               type, iadjtyp, iadjmax );
+                REGULATOR_DATA* new_item =
+                        new REGULATOR_DATA( name, vrefmin, vreftyp, vrefmax, type, iadjtyp, iadjmax );
                 aDataList->m_list->Add( new_item );
             }
         }

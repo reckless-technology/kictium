@@ -45,7 +45,8 @@ namespace
 class TestWidget : public PROPERTY_MIXIN
 {
 public:
-    TestWidget( const std::string& name ) : m_name( name )
+    TestWidget( const std::string& name ) :
+            m_name( name )
     {
         SetProperty( "widget_name", name );
         SetProperty( "default_enabled", true );
@@ -62,15 +63,16 @@ private:
  */
 struct CustomData
 {
-    int value;
+    int         value;
     std::string text;
 
-    CustomData( int v, const std::string& t ) : value( v ), text( t ) {}
-
-    bool operator==( const CustomData& other ) const
+    CustomData( int v, const std::string& t ) :
+            value( v ),
+            text( t )
     {
-        return value == other.value && text == other.text;
     }
+
+    bool operator==( const CustomData& other ) const { return value == other.value && text == other.text; }
 };
 
 /**
@@ -361,8 +363,7 @@ BOOST_AUTO_TEST_CASE( ComplexObjects )
 
     auto vecRetrieved = holder.GetProperty<std::vector<std::string>>( "string_vector" );
     BOOST_CHECK( vecRetrieved.has_value() );
-    BOOST_CHECK_EQUAL_COLLECTIONS( vecRetrieved->begin(), vecRetrieved->end(),
-                                   stringVec.begin(), stringVec.end() );
+    BOOST_CHECK_EQUAL_COLLECTIONS( vecRetrieved->begin(), vecRetrieved->end(), stringVec.begin(), stringVec.end() );
 
     // Store smart pointer
     auto smartPtr = std::make_shared<int>( 456 );
@@ -461,7 +462,7 @@ BOOST_AUTO_TEST_CASE( PropertyHolderAccess )
     TestWidget widget( "access_test" );
 
     // Should be able to access the holder directly
-    PROPERTY_HOLDER& holder = widget.GetPropertyHolder();
+    PROPERTY_HOLDER&       holder = widget.GetPropertyHolder();
     const PROPERTY_HOLDER& constHolder = widget.GetPropertyHolder();
 
     // Operations on holder should affect widget properties
@@ -514,7 +515,7 @@ BOOST_AUTO_TEST_CASE( MoveSemantics )
     auto retrieved = holder.GetProperty<std::vector<int>>( "big_vector" );
     BOOST_CHECK( retrieved.has_value() );
     BOOST_CHECK_EQUAL( retrieved->size(), 1000 );
-    BOOST_CHECK_EQUAL( (*retrieved)[0], 42 );
+    BOOST_CHECK_EQUAL( ( *retrieved )[0], 42 );
 }
 
 /**
@@ -586,7 +587,7 @@ BOOST_AUTO_TEST_CASE( SafeCasting )
     BOOST_CHECK_EQUAL( original, casted );
 
     // Const version should also work
-    const void* constClientData = static_cast<const void*>( original );
+    const void*            constClientData = static_cast<const void*>( original );
     const PROPERTY_HOLDER* constCasted = PROPERTY_HOLDER::SafeCast( constClientData );
     BOOST_CHECK_NE( nullptr, constCasted );
     BOOST_CHECK( constCasted->IsValid() );
@@ -613,12 +614,12 @@ BOOST_AUTO_TEST_CASE( SafeCastingInvalid )
     // Memory with wrong magic value should return null
     struct alignas( PROPERTY_HOLDER ) FakeHolder
     {
-        uint64_t wrong_magic = 0x1234567890ABCDEFULL;
+        uint64_t      wrong_magic = 0x1234567890ABCDEFULL;
         unsigned char some_data[sizeof( PROPERTY_HOLDER )] = { 42 };
     };
 
     FakeHolder fake;
-    void* fakePtr = &fake;
+    void*      fakePtr = &fake;
     BOOST_CHECK_EQUAL( nullptr, PROPERTY_HOLDER::SafeCast( fakePtr ) );
 }
 
@@ -633,13 +634,13 @@ BOOST_AUTO_TEST_CASE( SafeCastingInvalid )
 // can't appear in a preprocessor expression on compilers that don't define it.  Either
 // sanitizer flags the deliberate read-through-freed-pointer that this test relies on.
 #if defined( __has_feature )
-    #if __has_feature( address_sanitizer ) || __has_feature( thread_sanitizer )
-        #define KICAD_ASAN_ENABLED 1
-    #endif
+#if __has_feature( address_sanitizer ) || __has_feature( thread_sanitizer )
+#define KICAD_ASAN_ENABLED 1
+#endif
 #endif
 
 #if defined( __SANITIZE_ADDRESS__ ) || defined( __SANITIZE_THREAD__ )
-    #define KICAD_ASAN_ENABLED 1
+#define KICAD_ASAN_ENABLED 1
 #endif
 
 #ifndef KICAD_ASAN_ENABLED
@@ -746,13 +747,14 @@ BOOST_AUTO_TEST_CASE( AssignmentOperators )
 BOOST_AUTO_TEST_CASE( InvalidObjectBehavior )
 {
     // Create a fake PROPERTY_HOLDER with wrong magic value
-    struct FakePropertyHolder {
-        uint64_t wrong_magic = 0xDEADBEEF;
+    struct FakePropertyHolder
+    {
+        uint64_t                                  wrong_magic = 0xDEADBEEF;
         std::unordered_map<std::string, std::any> fake_properties;
     };
 
     FakePropertyHolder fake;
-    PROPERTY_HOLDER* fakeHolder = reinterpret_cast<PROPERTY_HOLDER*>( &fake );
+    PROPERTY_HOLDER*   fakeHolder = reinterpret_cast<PROPERTY_HOLDER*>( &fake );
 
     // All methods should fail gracefully
     BOOST_CHECK_EQUAL( false, fakeHolder->IsValid() );

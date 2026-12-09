@@ -72,8 +72,7 @@ public:
      * @param aIntersections A vector to store the intersections in. Does not have to
      *                       be empty, the visitor will append to it.
      */
-    INTERSECTION_VISITOR( const INTERSECTABLE_GEOM& aOtherGeometry,
-                          std::vector<VECTOR2I>&    aIntersections );
+    INTERSECTION_VISITOR( const INTERSECTABLE_GEOM& aOtherGeometry, std::vector<VECTOR2I>& aIntersections );
 
     /**
      * @param aOtherGeometry

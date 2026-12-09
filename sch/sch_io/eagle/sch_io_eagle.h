@@ -57,7 +57,7 @@ class wxXmlNode;
 
 struct EAGLE_LIBRARY
 {
-    wxString name;
+    wxString                                        name;
     std::map<wxString, std::unique_ptr<LIB_SYMBOL>> KiCadSymbols;
 
     /**
@@ -67,7 +67,7 @@ struct EAGLE_LIBRARY
      * Hashing would be faster but it would be nearly impossible to debug so use string look up
      * for now.
      */
-    std::unordered_map<wxString, int> GateToUnitMap;
+    std::unordered_map<wxString, int>      GateToUnitMap;
     std::unordered_map<wxString, wxString> package;
 };
 
@@ -100,8 +100,7 @@ public:
 
     int GetModifyHash() const override;
 
-    SCH_SHEET* LoadSchematicFile( const wxString& aFileName, SCHEMATIC* aSchematic,
-                                  SCH_SHEET*             aAppendToMe = nullptr,
+    SCH_SHEET* LoadSchematicFile( const wxString& aFileName, SCHEMATIC* aSchematic, SCH_SHEET* aAppendToMe = nullptr,
                                   const std::map<std::string, UTF8>* aProperties = nullptr ) override;
 
     void EnumerateSymbolLib( wxArrayString& aSymbolNameList, const wxString& aLibraryPath,
@@ -125,13 +124,13 @@ private:
     void loadLayerDefs( const std::vector<std::unique_ptr<ELAYER>>& aLayers );
     void loadSchematic( const ESCHEMATIC& aSchematic );
     void loadSheet( const std::unique_ptr<ESHEET>& aSheet );
-    void loadInstance( const std::unique_ptr<EINSTANCE>& aInstance,
+    void loadInstance( const std::unique_ptr<EINSTANCE>&                 aInstance,
                        const std::map<wxString, std::unique_ptr<EPART>>& aParts );
 
     void loadModuleInstance( const std::unique_ptr<EMODULEINST>& aModuleInstance );
 
     EAGLE_LIBRARY* loadLibrary( const ELIBRARY* aLibrary, EAGLE_LIBRARY* aEagleLib );
-    void countNets( const ESCHEMATIC& aSchematic );
+    void           countNets( const ESCHEMATIC& aSchematic );
 
     /// Move any labels on the wire to the new end point of the wire.
     void moveLabels( SCH_LINE* aWire, const VECTOR2I& aNewEndPoint );
@@ -155,33 +154,32 @@ private:
 
     SHEET_WIRING collectSheetWiring( const std::unique_ptr<ESHEET>& aSheet, SCH_SCREEN* aScreen );
 
-    void          loadSegments( const std::vector<std::unique_ptr<ESEGMENT>>& aSegments, const wxString& aNetName,
-                                const wxString& aNetClass, SHEET_WIRING& aWiring, bool aIsBus = false );
-    SCH_SHAPE*    loadPolyLine( const std::unique_ptr<EPOLYGON>& aPolygon );
-    SCH_ITEM*     loadWire( const std::unique_ptr<EWIRE>& aWire, SEG& endpoints );
-    SCH_SHAPE*    loadCircle( const std::unique_ptr<ECIRCLE>& aCircle );
-    SCH_SHAPE*    loadRectangle( const std::unique_ptr<ERECT>& aRect );
+    void            loadSegments( const std::vector<std::unique_ptr<ESEGMENT>>& aSegments, const wxString& aNetName,
+                                  const wxString& aNetClass, SHEET_WIRING& aWiring, bool aIsBus = false );
+    SCH_SHAPE*      loadPolyLine( const std::unique_ptr<EPOLYGON>& aPolygon );
+    SCH_ITEM*       loadWire( const std::unique_ptr<EWIRE>& aWire, SEG& endpoints );
+    SCH_SHAPE*      loadCircle( const std::unique_ptr<ECIRCLE>& aCircle );
+    SCH_SHAPE*      loadRectangle( const std::unique_ptr<ERECT>& aRect );
     SCH_LABEL_BASE* loadLabel( const std::unique_ptr<ELABEL>& aLabel, const wxString& aNetName, bool aIsBus = false );
-    SCH_JUNCTION* loadJunction( const std::unique_ptr<EJUNCTION>&  aJunction );
-    SCH_TEXT*     loadPlainText( const std::unique_ptr<ETEXT>& aSchText );
-    void          loadFrame( const std::unique_ptr<EFRAME>& aFrame, std::vector<SCH_ITEM*>& aItems,
-                             SCH_LAYER_ID aLayer = LAYER_NOTES );
+    SCH_JUNCTION*   loadJunction( const std::unique_ptr<EJUNCTION>& aJunction );
+    SCH_TEXT*       loadPlainText( const std::unique_ptr<ETEXT>& aSchText );
+    void            loadFrame( const std::unique_ptr<EFRAME>& aFrame, std::vector<SCH_ITEM*>& aItems,
+                               SCH_LAYER_ID aLayer = LAYER_NOTES );
 
-    bool          loadSymbol( const std::unique_ptr<ESYMBOL>& aEsymbol, std::unique_ptr<LIB_SYMBOL>& aSymbol,
-                              const std::unique_ptr<EDEVICE>& aDevice, int aGateNumber, const wxString& aGateName );
-    SCH_SHAPE*    loadSymbolCircle( std::unique_ptr<LIB_SYMBOL>& aSymbol, const std::unique_ptr<ECIRCLE>& aCircle,
+    bool       loadSymbol( const std::unique_ptr<ESYMBOL>& aEsymbol, std::unique_ptr<LIB_SYMBOL>& aSymbol,
+                           const std::unique_ptr<EDEVICE>& aDevice, int aGateNumber, const wxString& aGateName );
+    SCH_SHAPE* loadSymbolCircle( std::unique_ptr<LIB_SYMBOL>& aSymbol, const std::unique_ptr<ECIRCLE>& aCircle,
+                                 int aGateNumber );
+    SCH_SHAPE* loadSymbolRectangle( std::unique_ptr<LIB_SYMBOL>& aSymbol, const std::unique_ptr<ERECT>& aRectangle,
                                     int aGateNumber );
-    SCH_SHAPE*    loadSymbolRectangle( std::unique_ptr<LIB_SYMBOL>& aSymbol, const std::unique_ptr<ERECT>& aRectangle,
-                                       int aGateNumber );
-    SCH_SHAPE*    loadSymbolPolyLine( std::unique_ptr<LIB_SYMBOL>& aSymbol, const std::unique_ptr<EPOLYGON>& aPolygon,
-                                      int aGateNumber );
-    SCH_ITEM*     loadSymbolWire( std::unique_ptr<LIB_SYMBOL>& aSymbol, const std::unique_ptr<EWIRE>& aWire,
-                                  int aGateNumber );
-    SCH_PIN*      loadPin( std::unique_ptr<LIB_SYMBOL>& aSymbol, const std::unique_ptr<EPIN>& aPin,
-                           int aGateNumber );
-    SCH_TEXT*     loadSymbolText( std::unique_ptr<LIB_SYMBOL>& aSymbol, const std::unique_ptr<ETEXT>& aText,
-                                  int aGateNumber );
-    void          loadTextAttributes( EDA_TEXT* aText, const std::unique_ptr<ETEXT>& aAttributes ) const;
+    SCH_SHAPE* loadSymbolPolyLine( std::unique_ptr<LIB_SYMBOL>& aSymbol, const std::unique_ptr<EPOLYGON>& aPolygon,
+                                   int aGateNumber );
+    SCH_ITEM*  loadSymbolWire( std::unique_ptr<LIB_SYMBOL>& aSymbol, const std::unique_ptr<EWIRE>& aWire,
+                               int aGateNumber );
+    SCH_PIN*   loadPin( std::unique_ptr<LIB_SYMBOL>& aSymbol, const std::unique_ptr<EPIN>& aPin, int aGateNumber );
+    SCH_TEXT*  loadSymbolText( std::unique_ptr<LIB_SYMBOL>& aSymbol, const std::unique_ptr<ETEXT>& aText,
+                               int aGateNumber );
+    void       loadTextAttributes( EDA_TEXT* aText, const std::unique_ptr<ETEXT>& aAttributes ) const;
 
     /// Move net labels that are detached from any wire to the nearest wire
     void adjustNetLabels();
@@ -196,8 +194,8 @@ private:
      */
     wxString translateEagleBusName( const wxString& aEagleName ) const;
 
-    wxString        getLibName();
-    wxFileName      getLibFileName();
+    wxString   getLibName();
+    wxFileName getLibFileName();
 
     /// Checks if there are other wires or pins at the position of the tested pin
     bool checkConnections( const SCH_SYMBOL* aSymbol, const SCH_PIN* aPin ) const;
@@ -218,12 +216,11 @@ private:
 
     bool netHasPowerDriver( SCH_LINE* aLine, const wxString& aNetName ) const;
 
-    void getEagleSymbolFieldAttributes( const std::unique_ptr<EINSTANCE>& aInstance,
-                                        const wxString& aEagleFieldName,
+    void getEagleSymbolFieldAttributes( const std::unique_ptr<EINSTANCE>& aInstance, const wxString& aEagleFieldName,
                                         SCH_FIELD* aField );
     const ESYMBOL* getEagleSymbol( const std::unique_ptr<EINSTANCE>& aInstance );
 
-    SCH_SHEET* getCurrentSheet();
+    SCH_SHEET*  getCurrentSheet();
     SCH_SCREEN* getCurrentScreen();
 
     VECTOR2I getLastSymbolFieldPosition( const LIB_SYMBOL* aPart );
@@ -232,8 +229,9 @@ private:
     // (named power pins in Eagle).
     struct EAGLE_MISSING_CMP
     {
-        EAGLE_MISSING_CMP( const SCH_SYMBOL* aSymbol = nullptr, SCH_SCREEN* aScreen = nullptr )
-            : cmp( aSymbol ), screen( aScreen )
+        EAGLE_MISSING_CMP( const SCH_SYMBOL* aSymbol = nullptr, SCH_SCREEN* aScreen = nullptr ) :
+                cmp( aSymbol ),
+                screen( aScreen )
         {
         }
 
@@ -253,29 +251,29 @@ private:
     /// Map references to missing symbol units data
     std::map<wxString, EAGLE_MISSING_CMP> m_missingCmps;
 
-    SCH_SHEET*  m_rootSheet;      ///< The root sheet of the schematic being loaded
-    SCH_SHEET_PATH  m_sheetPath;  ///< The current sheet path of the schematic being loaded.
-    wxString    m_version;        ///< Eagle file version.
-    wxFileName  m_filename;
-    wxString    m_libName;        ///< Library name to save symbols
-    SCHEMATIC*  m_schematic;      ///< Passed to Load(), the schematic object being loaded
-    std::vector<EMODULE*> m_modules; ///< The current module stack being loaded.
+    SCH_SHEET*                m_rootSheet; ///< The root sheet of the schematic being loaded
+    SCH_SHEET_PATH            m_sheetPath; ///< The current sheet path of the schematic being loaded.
+    wxString                  m_version;   ///< Eagle file version.
+    wxFileName                m_filename;
+    wxString                  m_libName;   ///< Library name to save symbols
+    SCHEMATIC*                m_schematic; ///< Passed to Load(), the schematic object being loaded
+    std::vector<EMODULE*>     m_modules;   ///< The current module stack being loaded.
     std::vector<EMODULEINST*> m_moduleInstances;
 
-    std::map<wxString, const EPART*>   m_partlist;
-    std::map<wxString, long long>      m_timestamps;
-    std::map<wxString, EAGLE_LIBRARY>  m_eagleLibs;
+    std::map<wxString, const EPART*>             m_partlist;
+    std::map<wxString, long long>                m_timestamps;
+    std::map<wxString, EAGLE_LIBRARY>            m_eagleLibs;
     std::map<wxString, std::unique_ptr<EMODULE>> m_eagleModules;
 
     std::unordered_map<wxString, bool> m_userValue; ///< deviceset/\@uservalue for device.
 
-    IO_RELEASER<SCH_IO>                m_pi;                ///< PI to create KiCad symbol library.
+    IO_RELEASER<SCH_IO> m_pi; ///< PI to create KiCad symbol library.
 
-    int                                m_sheetIndex;
-    std::map<wxString, int>            m_netCounts;
-    std::map<int, SCH_LAYER_ID>        m_layerMap;
-    std::map<wxString, wxString>       m_powerPorts;        ///< map from symbol reference to global
-                                                            ///<   label equivalent
+    int                          m_sheetIndex;
+    std::map<wxString, int>      m_netCounts;
+    std::map<int, SCH_LAYER_ID>  m_layerMap;
+    std::map<wxString, wxString> m_powerPorts; ///< map from symbol reference to global
+                                               ///<   label equivalent
 
     /// Wire intersection points, used for quick checks whether placing a net label in a particular
     /// place would short two nets.
@@ -288,7 +286,7 @@ private:
         const SEG* LabelAttached( const SCH_LABEL_BASE* aLabel ) const;
 
         std::vector<SCH_LABEL_BASE*> labels;
-        std::vector<SEG> segs;
+        std::vector<SEG>             segs;
     };
 
     /// Segments representing wires for intersection checking
@@ -304,4 +302,4 @@ private:
     std::unique_ptr<EAGLE_DOC> m_eagleDoc;
 };
 
-#endif  // SCH_IO_EAGLE_H_
+#endif // SCH_IO_EAGLE_H_

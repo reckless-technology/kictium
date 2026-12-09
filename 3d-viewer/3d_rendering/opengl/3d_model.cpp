@@ -24,7 +24,7 @@
  */
 #include <algorithm>
 #include <stdexcept>
-#include <kicad_gl/kiglad.h>    // Must be included first
+#include <kicad_gl/kiglad.h> // Must be included first
 
 #include "3d_model.h"
 #include "../common_ogl/ogl_utils.h"
@@ -45,8 +45,8 @@
 const wxChar* MODEL_3D::m_logTrace = wxT( "KI_TRACE_EDA_OGL_3DMODEL" );
 
 
-void MODEL_3D::MakeBbox( const BBOX_3D& aBox, unsigned int aIdxOffset, VERTEX* aVtxOut,
-                         GLuint* aIdxOut, const glm::vec4& aColor )
+void MODEL_3D::MakeBbox( const BBOX_3D& aBox, unsigned int aIdxOffset, VERTEX* aVtxOut, GLuint* aIdxOut,
+                         const glm::vec4& aColor )
 {
     aVtxOut[0].m_pos = { aBox.Min().x, aBox.Min().y, aBox.Min().z };
     aVtxOut[1].m_pos = { aBox.Max().x, aBox.Min().y, aBox.Min().z };
@@ -61,9 +61,12 @@ void MODEL_3D::MakeBbox( const BBOX_3D& aBox, unsigned int aIdxOffset, VERTEX* a
     for( unsigned int i = 0; i < 8; ++i )
         aVtxOut[i].m_color = aVtxOut[i].m_cad_color = glm::clamp( aColor * 255.0f, 0.0f, 255.0f );
 
-    #define bbox_line( vtx_a, vtx_b )\
-         do { *aIdxOut++ = vtx_a + aIdxOffset; \
-              *aIdxOut++ = vtx_b + aIdxOffset; } while( 0 )
+#define bbox_line( vtx_a, vtx_b )                                                                                      \
+    do                                                                                                                 \
+    {                                                                                                                  \
+        *aIdxOut++ = vtx_a + aIdxOffset;                                                                               \
+        *aIdxOut++ = vtx_b + aIdxOffset;                                                                               \
+    } while( 0 )
 
     bbox_line( 0, 1 );
     bbox_line( 1, 2 );
@@ -80,7 +83,7 @@ void MODEL_3D::MakeBbox( const BBOX_3D& aBox, unsigned int aIdxOffset, VERTEX* a
     bbox_line( 2, 6 );
     bbox_line( 3, 7 );
 
-    #undef bbox_line
+#undef bbox_line
 }
 
 
@@ -90,7 +93,7 @@ MODEL_3D::MODEL_3D( const S3DMODEL& a3DModel, MATERIAL_MODE aMaterialMode )
                 static_cast<unsigned int>( a3DModel.m_MeshesSize ),
                 static_cast<unsigned int>( a3DModel.m_MaterialsSize ) );
 
-    auto start_time = std::chrono::high_resolution_clock::now();
+    auto   start_time = std::chrono::high_resolution_clock::now();
     GLuint buffers[8];
 
     /**
@@ -114,8 +117,8 @@ MODEL_3D::MODEL_3D( const S3DMODEL& a3DModel, MATERIAL_MODE aMaterialMode )
 
     m_materialMode = aMaterialMode;
 
-    if( a3DModel.m_Materials == nullptr || a3DModel.m_Meshes == nullptr
-      || a3DModel.m_MaterialsSize == 0 || a3DModel.m_MeshesSize == 0 )
+    if( a3DModel.m_Materials == nullptr || a3DModel.m_Meshes == nullptr || a3DModel.m_MaterialsSize == 0
+        || a3DModel.m_MeshesSize == 0 )
         return;
 
     // create empty bbox for each mesh.  it will be updated when the vertices are copied.
@@ -149,18 +152,14 @@ MODEL_3D::MODEL_3D( const S3DMODEL& a3DModel, MATERIAL_MODE aMaterialMode )
         const SMESH& mesh = a3DModel.m_Meshes[mesh_i];
 
         // silently ignore meshes that have invalid material references or invalid geometry.
-        if( mesh.m_MaterialIdx >= m_materials.size()
-              || mesh.m_Positions == nullptr
-              || mesh.m_FaceIdx == nullptr
-              || mesh.m_Normals == nullptr
-              || mesh.m_FaceIdxSize == 0
-              || mesh.m_VertexSize == 0 )
+        if( mesh.m_MaterialIdx >= m_materials.size() || mesh.m_Positions == nullptr || mesh.m_FaceIdx == nullptr
+            || mesh.m_Normals == nullptr || mesh.m_FaceIdxSize == 0 || mesh.m_VertexSize == 0 )
         {
             continue;
         }
 
         MESH_GROUP& mesh_group = mesh_groups[mesh.m_MaterialIdx];
-        MATERIAL& material = m_materials[mesh.m_MaterialIdx];
+        MATERIAL&   material = m_materials[mesh.m_MaterialIdx];
 
         if( material.IsTransparent() && m_materialMode != MATERIAL_MODE::DIFFUSE_ONLY )
             m_have_transparent_meshes = true;
@@ -174,7 +173,7 @@ MODEL_3D::MODEL_3D( const S3DMODEL& a3DModel, MATERIAL_MODE aMaterialMode )
         // use material color for mesh bounding box or some sort of average vertex color.
         glm::vec3 avg_color = material.m_Diffuse;
 
-        BBOX_3D &mesh_bbox = m_meshes_bbox[mesh_i];
+        BBOX_3D& mesh_bbox = m_meshes_bbox[mesh_i];
 
         for( unsigned int vtx_i = 0; vtx_i < mesh.m_VertexSize; ++vtx_i )
         {
@@ -183,24 +182,19 @@ MODEL_3D::MODEL_3D( const S3DMODEL& a3DModel, MATERIAL_MODE aMaterialMode )
             VERTEX& vtx_out = mesh_group.m_vertices[vtx_offset + vtx_i];
 
             vtx_out.m_pos = mesh.m_Positions[vtx_i];
-            vtx_out.m_nrm = glm::clamp( glm::vec4( mesh.m_Normals[vtx_i], 1.0f ) * 127.0f,
-                                        -127.0f, 127.0f );
+            vtx_out.m_nrm = glm::clamp( glm::vec4( mesh.m_Normals[vtx_i], 1.0f ) * 127.0f, -127.0f, 127.0f );
 
-            vtx_out.m_tex_uv = mesh.m_Texcoords != nullptr ? mesh.m_Texcoords[vtx_i]
-                                                           : glm::vec2 (0);
+            vtx_out.m_tex_uv = mesh.m_Texcoords != nullptr ? mesh.m_Texcoords[vtx_i] : glm::vec2( 0 );
 
             if( mesh.m_Color != nullptr )
             {
-              avg_color = ( avg_color + mesh.m_Color[vtx_i] ) * 0.5f;
+                avg_color = ( avg_color + mesh.m_Color[vtx_i] ) * 0.5f;
 
-              vtx_out.m_color =
-                  glm::clamp( glm::vec4( mesh.m_Color[vtx_i],
-                                         1 - material.m_Transparency ) * 255.0f,
-                              0.0f, 255.0f );
+                vtx_out.m_color = glm::clamp( glm::vec4( mesh.m_Color[vtx_i], 1 - material.m_Transparency ) * 255.0f,
+                                              0.0f, 255.0f );
 
-              vtx_out.m_cad_color =
-                  glm::clamp( glm::vec4( MaterialDiffuseToColorCAD( mesh.m_Color[vtx_i] ),
-                                         1 ) * 255.0f, 0.0f, 255.0f );
+                vtx_out.m_cad_color = glm::clamp(
+                        glm::vec4( MaterialDiffuseToColorCAD( mesh.m_Color[vtx_i] ), 1 ) * 255.0f, 0.0f, 255.0f );
             }
             else
             {
@@ -209,25 +203,19 @@ MODEL_3D::MODEL_3D( const S3DMODEL& a3DModel, MATERIAL_MODE aMaterialMode )
                 // for individual meshes during rendering.
 
                 // if there are no vertex colors, use material color instead.
-                vtx_out.m_color =
-                    glm::clamp( glm::vec4( material.m_Diffuse,
-                                           1 - material.m_Transparency ) * 255.0f,
-                                0.0f, 255.0f );
+                vtx_out.m_color = glm::clamp( glm::vec4( material.m_Diffuse, 1 - material.m_Transparency ) * 255.0f,
+                                              0.0f, 255.0f );
 
-                vtx_out.m_cad_color =
-                    glm::clamp( glm::vec4 ( MaterialDiffuseToColorCAD( material.m_Diffuse ),
-                                            1 ) * 255.0f,
-                                0.0f, 255.0f );
+                vtx_out.m_cad_color = glm::clamp(
+                        glm::vec4( MaterialDiffuseToColorCAD( material.m_Diffuse ), 1 ) * 255.0f, 0.0f, 255.0f );
             }
         }
 
         if( mesh_bbox.IsInitialized() )
         {
             // generate geometry for the bounding box
-            MakeBbox( mesh_bbox, ( mesh_i + 1 ) * bbox_vtx_count,
-                      &bbox_tmp_vertices[( mesh_i + 1 ) * bbox_vtx_count],
-                      &bbox_tmp_indices[( mesh_i + 1 ) * bbox_idx_count],
-                      { avg_color, 1.0f } );
+            MakeBbox( mesh_bbox, ( mesh_i + 1 ) * bbox_vtx_count, &bbox_tmp_vertices[( mesh_i + 1 ) * bbox_vtx_count],
+                      &bbox_tmp_indices[( mesh_i + 1 ) * bbox_idx_count], { avg_color, 1.0f } );
 
             // bump the outer bounding box
             m_model_bbox.Union( mesh_bbox );
@@ -252,8 +240,7 @@ MODEL_3D::MODEL_3D( const S3DMODEL& a3DModel, MATERIAL_MODE aMaterialMode )
             if( !IsTriangleInRange( mesh.m_FaceIdx, idx_i, mesh.m_VertexSize ) )
             {
                 wxLogTrace( m_logTrace, wxT( " triangle at index %u out of range (%u), skipping" ),
-                            static_cast<unsigned int>( idx_i ),
-                            static_cast<unsigned int>( mesh.m_VertexSize ) );
+                            static_cast<unsigned int>( idx_i ), static_cast<unsigned int>( mesh.m_VertexSize ) );
 
                 continue;
             }
@@ -266,14 +253,13 @@ MODEL_3D::MODEL_3D( const S3DMODEL& a3DModel, MATERIAL_MODE aMaterialMode )
 
     // generate geometry for the outer bounding box
     if( m_model_bbox.IsInitialized() )
-        MakeBbox( m_model_bbox, 0, &bbox_tmp_vertices[0], &bbox_tmp_indices[0],
-                  { 0.0f, 1.0f, 0.0f, 1.0f } );
+        MakeBbox( m_model_bbox, 0, &bbox_tmp_vertices[0], &bbox_tmp_indices[0], { 0.0f, 1.0f, 0.0f, 1.0f } );
 
     // create bounding box buffers
     glGenBuffers( 1, &m_bbox_vertex_buffer );
     glBindBuffer( GL_ARRAY_BUFFER, m_bbox_vertex_buffer );
-    glBufferData( GL_ARRAY_BUFFER, sizeof( VERTEX ) * bbox_tmp_vertices.size(),
-                  bbox_tmp_vertices.data(), GL_STATIC_DRAW );
+    glBufferData( GL_ARRAY_BUFFER, sizeof( VERTEX ) * bbox_tmp_vertices.size(), bbox_tmp_vertices.data(),
+                  GL_STATIC_DRAW );
 
     glBindBuffer( GL_ELEMENT_ARRAY_BUFFER, m_bbox_index_buffer );
 
@@ -284,16 +270,16 @@ MODEL_3D::MODEL_3D( const S3DMODEL& a3DModel, MATERIAL_MODE aMaterialMode )
         auto u16buf = std::make_unique<GLushort[]>( bbox_tmp_indices.size() );
 
         for( unsigned int i = 0; i < bbox_tmp_indices.size(); ++i )
-          u16buf[i] = static_cast<GLushort>( bbox_tmp_indices[i] );
+            u16buf[i] = static_cast<GLushort>( bbox_tmp_indices[i] );
 
-        glBufferData( GL_ELEMENT_ARRAY_BUFFER, sizeof( GLushort ) * bbox_tmp_indices.size(),
-                      u16buf.get(), GL_STATIC_DRAW );
+        glBufferData( GL_ELEMENT_ARRAY_BUFFER, sizeof( GLushort ) * bbox_tmp_indices.size(), u16buf.get(),
+                      GL_STATIC_DRAW );
     }
     else
     {
         m_bbox_index_buffer_type = GL_UNSIGNED_INT;
-        glBufferData( GL_ELEMENT_ARRAY_BUFFER, sizeof( GLuint ) * bbox_tmp_indices.size(),
-                      bbox_tmp_indices.data(), GL_STATIC_DRAW );
+        glBufferData( GL_ELEMENT_ARRAY_BUFFER, sizeof( GLuint ) * bbox_tmp_indices.size(), bbox_tmp_indices.data(),
+                      GL_STATIC_DRAW );
     }
 
     // merge the mesh group geometry data.
@@ -306,12 +292,10 @@ MODEL_3D::MODEL_3D( const S3DMODEL& a3DModel, MATERIAL_MODE aMaterialMode )
         total_index_count += mg.m_indices.size();
     }
 
-    wxLogTrace( m_logTrace, wxT( "  total %u vertices, %u indices" ),
-                total_vertex_count, total_index_count );
+    wxLogTrace( m_logTrace, wxT( "  total %u vertices, %u indices" ), total_vertex_count, total_index_count );
 
     glBindBuffer( GL_ARRAY_BUFFER, m_vertex_buffer );
-    glBufferData( GL_ARRAY_BUFFER, sizeof( VERTEX ) * total_vertex_count,
-                  nullptr, GL_STATIC_DRAW );
+    glBufferData( GL_ARRAY_BUFFER, sizeof( VERTEX ) * total_vertex_count, nullptr, GL_STATIC_DRAW );
 
     unsigned int idx_size = 0;
 
@@ -328,14 +312,13 @@ MODEL_3D::MODEL_3D( const S3DMODEL& a3DModel, MATERIAL_MODE aMaterialMode )
 
     // temporary index buffer which will contain either GLushort or GLuint
     // type indices.  allocate with a bit of meadow at the end.
-    auto tmp_idx =
-            std::make_unique<GLuint[]>( ( idx_size * total_index_count + 8 ) / sizeof( GLuint ) );
+    auto tmp_idx = std::make_unique<GLuint[]>( ( idx_size * total_index_count + 8 ) / sizeof( GLuint ) );
 
     unsigned int prev_vtx_count = 0;
     unsigned int idx_offset = 0;
     unsigned int vtx_offset = 0;
 
-    for( unsigned int mg_i = 0; mg_i < mesh_groups.size (); ++mg_i )
+    for( unsigned int mg_i = 0; mg_i < mesh_groups.size(); ++mg_i )
     {
         MESH_GROUP& mg = mesh_groups[mg_i];
         MATERIAL&   mat = m_materials[mg_i];
@@ -356,8 +339,7 @@ MODEL_3D::MODEL_3D( const S3DMODEL& a3DModel, MATERIAL_MODE aMaterialMode )
                 *idx_out++ = static_cast<GLuint>( idx + prev_vtx_count );
         }
 
-        glBufferSubData( GL_ARRAY_BUFFER, vtx_offset, mg.m_vertices.size() * sizeof( VERTEX ),
-                         mg.m_vertices.data() );
+        glBufferSubData( GL_ARRAY_BUFFER, vtx_offset, mg.m_vertices.size() * sizeof( VERTEX ), mg.m_vertices.data() );
 
         mat.m_render_idx_buffer_offset = idx_offset;
         mat.m_render_idx_count = mg.m_indices.size();
@@ -377,8 +359,7 @@ MODEL_3D::MODEL_3D( const S3DMODEL& a3DModel, MATERIAL_MODE aMaterialMode )
     auto end_time = std::chrono::high_resolution_clock::now();
 
     wxLogTrace( m_logTrace, wxT( "  loaded in %u ms\n" ),
-               (unsigned int)std::chrono::duration_cast<std::chrono::milliseconds> (
-                   end_time - start_time).count() );
+                (unsigned int) std::chrono::duration_cast<std::chrono::milliseconds>( end_time - start_time ).count() );
 }
 
 
@@ -411,10 +392,8 @@ void MODEL_3D::EndDrawMulti()
 }
 
 
-void MODEL_3D::Draw( bool aTransparent, float aOpacity, bool aUseSelectedMaterial,
-                     const SFVEC3F& aSelectionColor,
-                     const glm::mat4 *aModelWorldMatrix,
-                     const SFVEC3F *aCameraWorldPos ) const
+void MODEL_3D::Draw( bool aTransparent, float aOpacity, bool aUseSelectedMaterial, const SFVEC3F& aSelectionColor,
+                     const glm::mat4* aModelWorldMatrix, const SFVEC3F* aCameraWorldPos ) const
 {
     if( aOpacity <= FLT_EPSILON )
         return;
@@ -425,25 +404,22 @@ void MODEL_3D::Draw( bool aTransparent, float aOpacity, bool aUseSelectedMateria
     glBindBuffer( GL_ARRAY_BUFFER, m_vertex_buffer );
     glBindBuffer( GL_ELEMENT_ARRAY_BUFFER, m_index_buffer );
 
-    glVertexPointer( 3, GL_FLOAT, sizeof( VERTEX ),
-                     reinterpret_cast<const void*>( offsetof( VERTEX, m_pos ) ) );
+    glVertexPointer( 3, GL_FLOAT, sizeof( VERTEX ), reinterpret_cast<const void*>( offsetof( VERTEX, m_pos ) ) );
 
-    glNormalPointer( GL_BYTE, sizeof( VERTEX ),
-                     reinterpret_cast<const void*>( offsetof( VERTEX, m_nrm ) ) );
+    glNormalPointer( GL_BYTE, sizeof( VERTEX ), reinterpret_cast<const void*>( offsetof( VERTEX, m_nrm ) ) );
 
     glColorPointer( 4, GL_UNSIGNED_BYTE, sizeof( VERTEX ),
                     reinterpret_cast<const void*>( m_materialMode == MATERIAL_MODE::CAD_MODE
-                                                         ? offsetof( VERTEX, m_cad_color )
-                                                         : offsetof( VERTEX, m_color ) ) );
+                                                           ? offsetof( VERTEX, m_cad_color )
+                                                           : offsetof( VERTEX, m_color ) ) );
 
-    glTexCoordPointer( 2, GL_FLOAT, sizeof( VERTEX ),
-                       reinterpret_cast<const void*>( offsetof( VERTEX, m_tex_uv ) ) );
+    glTexCoordPointer( 2, GL_FLOAT, sizeof( VERTEX ), reinterpret_cast<const void*>( offsetof( VERTEX, m_tex_uv ) ) );
 
     const SFVEC4F param = SFVEC4F( 1.0f, 1.0f, 1.0f, aOpacity );
 
-    glTexEnvfv( GL_TEXTURE_ENV, GL_TEXTURE_ENV_COLOR, (const float*)&param.x );
+    glTexEnvfv( GL_TEXTURE_ENV, GL_TEXTURE_ENV_COLOR, (const float*) &param.x );
 
-    std::vector<const MODEL_3D::MATERIAL *> materialsToRender;
+    std::vector<const MODEL_3D::MATERIAL*> materialsToRender;
 
     materialsToRender.reserve( m_materials.size() );
 
@@ -461,8 +437,7 @@ void MODEL_3D::Draw( bool aTransparent, float aOpacity, bool aUseSelectedMateria
                 continue;
             }
 
-            if( ( mat.IsTransparent() != aTransparent )
-                && ( aOpacity >= 1.0f )
+            if( ( mat.IsTransparent() != aTransparent ) && ( aOpacity >= 1.0f )
                 && m_materialMode != MATERIAL_MODE::DIFFUSE_ONLY )
             {
                 continue;
@@ -470,30 +445,29 @@ void MODEL_3D::Draw( bool aTransparent, float aOpacity, bool aUseSelectedMateria
 
             const BBOX_3D& bBox = mat.m_bbox;
             const SFVEC3F& bBoxCenter = bBox.GetCenter();
-            const SFVEC3F bBoxWorld = *aModelWorldMatrix * glm::vec4( bBoxCenter, 1.0f );
+            const SFVEC3F  bBoxWorld = *aModelWorldMatrix * glm::vec4( bBoxCenter, 1.0f );
 
             const float distanceToCamera = glm::length( *aCameraWorldPos - bBoxWorld );
 
-            materialsSorted.emplace_back( &mat, distanceToCamera  );
+            materialsSorted.emplace_back( &mat, distanceToCamera );
         }
 
         // Sort from back to front
         std::sort( materialsSorted.begin(), materialsSorted.end(),
-                [&]( std::pair<const MODEL_3D::MATERIAL*, float>& a,
-                     std::pair<const MODEL_3D::MATERIAL*, float>& b )
-                {
-                    bool aInsideB = a.first->m_bbox.Inside( b.first->m_bbox );
-                    bool bInsideA = b.first->m_bbox.Inside( a.first->m_bbox );
+                   [&]( std::pair<const MODEL_3D::MATERIAL*, float>& a, std::pair<const MODEL_3D::MATERIAL*, float>& b )
+                   {
+                       bool aInsideB = a.first->m_bbox.Inside( b.first->m_bbox );
+                       bool bInsideA = b.first->m_bbox.Inside( a.first->m_bbox );
 
-                    // If A is inside B, then A is rendered first
-                    if( aInsideB != bInsideA )
-                        return bInsideA;
+                       // If A is inside B, then A is rendered first
+                       if( aInsideB != bInsideA )
+                           return bInsideA;
 
-                    if( a.second != b.second )
-                        return a.second > b.second;
+                       if( a.second != b.second )
+                           return a.second > b.second;
 
-                    return a.first > b.first;       // compare pointers as a last resort
-                } );
+                       return a.first > b.first; // compare pointers as a last resort
+                   } );
 
         for( const std::pair<const MODEL_3D::MATERIAL*, float>& mat : materialsSorted )
         {
@@ -512,8 +486,7 @@ void MODEL_3D::Draw( bool aTransparent, float aOpacity, bool aUseSelectedMateria
                 continue;
             }
 
-            if( ( mat.IsTransparent() != aTransparent )
-                && ( aOpacity >= 1.0f )
+            if( ( mat.IsTransparent() != aTransparent ) && ( aOpacity >= 1.0f )
                 && m_materialMode != MATERIAL_MODE::DIFFUSE_ONLY )
             {
                 continue;
@@ -527,27 +500,22 @@ void MODEL_3D::Draw( bool aTransparent, float aOpacity, bool aUseSelectedMateria
     {
         switch( m_materialMode )
         {
-        case MATERIAL_MODE::NORMAL:
-            OglSetMaterial( *mat, aOpacity, aUseSelectedMaterial, aSelectionColor );
-            break;
+        case MATERIAL_MODE::NORMAL: OglSetMaterial( *mat, aOpacity, aUseSelectedMaterial, aSelectionColor ); break;
 
         case MATERIAL_MODE::DIFFUSE_ONLY:
-            OglSetDiffuseMaterial( mat->m_Diffuse, aOpacity, aUseSelectedMaterial,
-                                   aSelectionColor );
+            OglSetDiffuseMaterial( mat->m_Diffuse, aOpacity, aUseSelectedMaterial, aSelectionColor );
             break;
 
         case MATERIAL_MODE::CAD_MODE:
-            OglSetDiffuseMaterial( MaterialDiffuseToColorCAD( mat->m_Diffuse ), aOpacity,
-                                   aUseSelectedMaterial, aSelectionColor );
+            OglSetDiffuseMaterial( MaterialDiffuseToColorCAD( mat->m_Diffuse ), aOpacity, aUseSelectedMaterial,
+                                   aSelectionColor );
             break;
 
-        default:
-            break;
+        default: break;
         }
 
         glDrawElements( GL_TRIANGLES, mat->m_render_idx_count, m_index_buffer_type,
-                        reinterpret_cast<const void*>(
-                                static_cast<uintptr_t>( mat->m_render_idx_buffer_offset ) ) );
+                        reinterpret_cast<const void*>( static_cast<uintptr_t>( mat->m_render_idx_buffer_offset ) ) );
     }
 }
 
@@ -572,14 +540,12 @@ void MODEL_3D::DrawBbox() const
     glBindBuffer( GL_ARRAY_BUFFER, m_bbox_vertex_buffer );
     glBindBuffer( GL_ELEMENT_ARRAY_BUFFER, m_bbox_index_buffer );
 
-    glVertexPointer( 3, GL_FLOAT, sizeof( VERTEX ),
-                     reinterpret_cast<const void*>( offsetof( VERTEX, m_pos ) ) );
+    glVertexPointer( 3, GL_FLOAT, sizeof( VERTEX ), reinterpret_cast<const void*>( offsetof( VERTEX, m_pos ) ) );
 
     glColorPointer( 4, GL_UNSIGNED_BYTE, sizeof( VERTEX ),
                     reinterpret_cast<const void*>( offsetof( VERTEX, m_color ) ) );
 
-    glDrawElements( GL_LINES, bbox_idx_count, m_bbox_index_buffer_type,
-                    reinterpret_cast<const void*>( 0 ) );
+    glDrawElements( GL_LINES, bbox_idx_count, m_bbox_index_buffer_type, reinterpret_cast<const void*>( 0 ) );
 }
 
 
@@ -591,17 +557,13 @@ void MODEL_3D::DrawBboxes() const
     glBindBuffer( GL_ARRAY_BUFFER, m_bbox_vertex_buffer );
     glBindBuffer( GL_ELEMENT_ARRAY_BUFFER, m_bbox_index_buffer );
 
-    glVertexPointer( 3, GL_FLOAT, sizeof( VERTEX ),
-                     reinterpret_cast<const void*>( offsetof( VERTEX, m_pos ) ) );
+    glVertexPointer( 3, GL_FLOAT, sizeof( VERTEX ), reinterpret_cast<const void*>( offsetof( VERTEX, m_pos ) ) );
 
     glColorPointer( 4, GL_UNSIGNED_BYTE, sizeof( VERTEX ),
                     reinterpret_cast<const void*>( offsetof( VERTEX, m_color ) ) );
 
-    unsigned int idx_size = m_bbox_index_buffer_type == GL_UNSIGNED_SHORT ? sizeof( GLushort )
-                                                                          : sizeof( GLuint );
+    unsigned int idx_size = m_bbox_index_buffer_type == GL_UNSIGNED_SHORT ? sizeof( GLushort ) : sizeof( GLuint );
 
     glDrawElements( GL_LINES, bbox_idx_count * m_meshes_bbox.size(), m_bbox_index_buffer_type,
-                    reinterpret_cast<const void*>(
-                        static_cast<uintptr_t>( bbox_idx_count * idx_size ) ) );
+                    reinterpret_cast<const void*>( static_cast<uintptr_t>( bbox_idx_count * idx_size ) ) );
 }
-

@@ -22,7 +22,8 @@
 #include "pns_node.h"
 #include "pns_utils.h"
 
-namespace PNS {
+namespace PNS
+{
 
 
 const SHAPE_LINE_CHAIN ARC::Hull( int aClearance, int aWalkaroundThickness, int aLayer [[maybe_unused]] ) const
@@ -55,4 +56,4 @@ OPT_BOX2I ARC::ChangedArea( const ARC* aOther ) const
     return tmp;
 }
 
-}
+} // namespace PNS

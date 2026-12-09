@@ -43,10 +43,10 @@ enum
     GRIDTRICKS_ID_PASTE,
     GRIDTRICKS_ID_SELECT,
 
-    GRIDTRICKS_FIRST_CLIENT_ID = 1101,  // reserve IDs for sub-classes
+    GRIDTRICKS_FIRST_CLIENT_ID = 1101, // reserve IDs for sub-classes
     GRID_TRICKS_LAST_CLIENT_ID = 2100,
 
-    GRIDTRICKS_FIRST_SHOWHIDE,          // reserve IDs for show/hide-column-n
+    GRIDTRICKS_FIRST_SHOWHIDE, // reserve IDs for show/hide-column-n
 
     GRIDTRICKS_LAST_ID = GRIDTRICKS_FIRST_SHOWHIDE + GRIDTRICKS_MAX_COL
 };
@@ -83,10 +83,7 @@ public:
      * @param aCol is the column to use
      * @param aEnable is true to enable the tooltip (default)
      */
-    void SetTooltipEnable( int aCol, bool aEnable = true )
-    {
-        m_tooltipEnabled[aCol] = aEnable;
-    }
+    void SetTooltipEnable( int aCol, bool aEnable = true ) { m_tooltipEnabled[aCol] = aEnable; }
 
     /**
      * Query if the tooltip for a column is enabled
@@ -94,10 +91,7 @@ public:
      * @param aCol is the column to query
      * @return if the tooltip is enabled for the column
      */
-    bool GetTooltipEnabled( int aCol )
-    {
-        return m_tooltipEnabled[aCol];
-    }
+    bool GetTooltipEnabled( int aCol ) { return m_tooltipEnabled[aCol]; }
 
 protected:
     /// Allow various conspiracies between the two tricks handlers
@@ -110,15 +104,15 @@ protected:
     void getSelectedArea();
 
     virtual void onGridCellLeftClick( wxGridEvent& event );
-    void onGridCellLeftDClick( wxGridEvent& event );
-    void onGridCellRightClick( wxGridEvent& event );
-    void onGridLabelLeftClick( wxGridEvent& event );
-    void onGridLabelRightClick( wxGridEvent& event );
-    void onPopupSelection( wxCommandEvent& event );
-    void onKeyDown( wxKeyEvent& event );
+    void         onGridCellLeftDClick( wxGridEvent& event );
+    void         onGridCellRightClick( wxGridEvent& event );
+    void         onGridLabelLeftClick( wxGridEvent& event );
+    void         onGridLabelRightClick( wxGridEvent& event );
+    void         onPopupSelection( wxCommandEvent& event );
+    void         onKeyDown( wxKeyEvent& event );
     virtual void onCharHook( wxKeyEvent& event );
-    void onUpdateUI( wxUpdateUIEvent& event );
-    void onGridMotion( wxMouseEvent& event );
+    void         onUpdateUI( wxUpdateUIEvent& event );
+    void         onGridMotion( wxMouseEvent& event );
 
     void         onGridCellChanging( wxGridEvent& aEvent );
     void         onGridCellChanged( wxGridEvent& aEvent );
@@ -145,7 +139,7 @@ protected:
     bool isReadOnly( int aRow, int aCol );
 
     virtual bool toggleCell( int aRow, int aCol, bool aPreserveSelection = false );
-    bool showEditor( int aRow, int aCol );
+    bool         showEditor( int aRow, int aCol );
 
     virtual void paste_clipboard();
     virtual void paste_text( const wxString& cb_text );
@@ -173,29 +167,29 @@ protected:
         wxKeyEvent                     PopupKey;
     };
 
-    WX_GRID* m_grid;     ///< I don't own the grid, but he owns me
+    WX_GRID* m_grid; ///< I don't own the grid, but he owns me
 
     // row & col "selection" acquisition
     // selected area by cell coordinate and count
-    int      m_sel_row_start;
-    int      m_sel_col_start;
-    int      m_sel_row_count;
-    int      m_sel_col_count;
+    int m_sel_row_start;
+    int m_sel_col_start;
+    int m_sel_row_count;
+    int m_sel_col_count;
 
     std::function<void( wxCommandEvent& )> m_addHandler;
 
-    std::bitset<GRIDTRICKS_MAX_COL>        m_tooltipEnabled;
+    std::bitset<GRIDTRICKS_MAX_COL> m_tooltipEnabled;
 
-    bool                                   m_enableSingleClickEdit;
-    bool                                   m_multiCellEditEnabled;
-    bool                                   m_columnBulkEditEnabled = false;
-    wxGridCellCoords                       m_bulkEditSource;
-    wxString                               m_bulkEditValue;
-    std::vector<std::pair<int, wxString>>  m_bulkEditRows;
-    BULK_EDIT_SESSION                      m_bulkEditor;
-    bool                                   m_bulkEditorEnterHandled = false;
-    bool                                   m_bulkEditorOpening = false;
-    bool                                   m_bulkEditorClosing = false;
+    bool                                  m_enableSingleClickEdit;
+    bool                                  m_multiCellEditEnabled;
+    bool                                  m_columnBulkEditEnabled = false;
+    wxGridCellCoords                      m_bulkEditSource;
+    wxString                              m_bulkEditValue;
+    std::vector<std::pair<int, wxString>> m_bulkEditRows;
+    BULK_EDIT_SESSION                     m_bulkEditor;
+    bool                                  m_bulkEditorEnterHandled = false;
+    bool                                  m_bulkEditorOpening = false;
+    bool                                  m_bulkEditorClosing = false;
 };
 
-#endif  // _GRID_TRICKS_H_
+#endif // _GRID_TRICKS_H_

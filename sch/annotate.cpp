@@ -43,8 +43,8 @@ void SCH_EDIT_FRAME::mapExistingAnnotation( std::map<wxString, wxString>& aMap )
 
     for( size_t i = 0; i < references.GetCount(); i++ )
     {
-        SCH_SYMBOL*     symbol = references[ i ].GetSymbol();
-        SCH_SHEET_PATH* curr_sheetpath = &references[ i ].GetSheetPath();
+        SCH_SYMBOL*     symbol = references[i].GetSymbol();
+        SCH_SHEET_PATH* curr_sheetpath = &references[i].GetSheetPath();
         KIID_PATH       curr_full_uuid = curr_sheetpath->Path();
 
         curr_full_uuid.push_back( symbol->m_Uuid );
@@ -52,7 +52,7 @@ void SCH_EDIT_FRAME::mapExistingAnnotation( std::map<wxString, wxString>& aMap )
         wxString ref = symbol->GetRef( curr_sheetpath, true );
 
         if( symbol->IsAnnotated( curr_sheetpath ) )
-            aMap[ curr_full_uuid.AsString() ] = ref;
+            aMap[curr_full_uuid.AsString()] = ref;
     }
 }
 
@@ -66,36 +66,33 @@ std::unordered_set<SCH_SYMBOL*> getInferredSymbols( const SCH_SELECTION& aSelect
         switch( item->Type() )
         {
         case SCH_FIELD_T:
-            {
-                SCH_FIELD*  field = static_cast<SCH_FIELD*>( item );
+        {
+            SCH_FIELD* field = static_cast<SCH_FIELD*>( item );
 
-                if( field->GetId() == FIELD_T::REFERENCE && field->GetParent()->Type() == SCH_SYMBOL_T )
-                    symbols.insert( static_cast<SCH_SYMBOL*>( field->GetParent() ) );
+            if( field->GetId() == FIELD_T::REFERENCE && field->GetParent()->Type() == SCH_SYMBOL_T )
+                symbols.insert( static_cast<SCH_SYMBOL*>( field->GetParent() ) );
 
-                break;
-            }
-
-        case SCH_SYMBOL_T:
-            symbols.insert( static_cast<SCH_SYMBOL*>( item ) );
             break;
+        }
+
+        case SCH_SYMBOL_T: symbols.insert( static_cast<SCH_SYMBOL*>( item ) ); break;
 
         case SCH_GROUP_T:
-            {
-                SCH_GROUP* group = static_cast<SCH_GROUP*>( item );
+        {
+            SCH_GROUP* group = static_cast<SCH_GROUP*>( item );
 
-                group->RunOnChildren(
-                        [&symbols]( SCH_ITEM* aChild )
-                        {
-                            if( aChild->Type() == SCH_SYMBOL_T )
-                                symbols.insert( static_cast<SCH_SYMBOL*>( aChild ) );
-                        },
-                        RECURSE_MODE::RECURSE );
+            group->RunOnChildren(
+                    [&symbols]( SCH_ITEM* aChild )
+                    {
+                        if( aChild->Type() == SCH_SYMBOL_T )
+                            symbols.insert( static_cast<SCH_SYMBOL*>( aChild ) );
+                    },
+                    RECURSE_MODE::RECURSE );
 
-                break;
-            }
-
-        default:
             break;
+        }
+
+        default: break;
         }
     }
 
@@ -103,10 +100,8 @@ std::unordered_set<SCH_SYMBOL*> getInferredSymbols( const SCH_SELECTION& aSelect
 }
 
 
-void SCH_EDIT_FRAME::DeleteAnnotation( ANNOTATE_SCOPE_T aAnnotateScope, bool aRecursive,
-                                       REPORTER& aReporter )
+void SCH_EDIT_FRAME::DeleteAnnotation( ANNOTATE_SCOPE_T aAnnotateScope, bool aRecursive, REPORTER& aReporter )
 {
-
     SCH_SHEET_LIST sheets = Schematic().Hierarchy();
     SCH_SCREEN*    screen = GetScreen();
     SCH_SHEET_PATH currentSheet = GetCurrentSheet();
@@ -114,38 +109,35 @@ void SCH_EDIT_FRAME::DeleteAnnotation( ANNOTATE_SCOPE_T aAnnotateScope, bool aRe
 
     auto clearSymbolAnnotation =
             [&]( EDA_ITEM* aItem, SCH_SCREEN* aScreen, SCH_SHEET_PATH* aSheet, bool aResetPrefixes )
+    {
+        SCH_SYMBOL* symbol = static_cast<SCH_SYMBOL*>( aItem );
+        commit.Modify( aItem, aScreen );
+
+        // aSheet == nullptr means all sheets
+        if( !aSheet || symbol->IsAnnotated( aSheet ) )
+        {
+            wxString msg;
+
+            if( symbol->GetUnitCount() > 1 )
             {
-                SCH_SYMBOL* symbol = static_cast<SCH_SYMBOL*>( aItem );
-                commit.Modify( aItem, aScreen );
-
-                // aSheet == nullptr means all sheets
-                if( !aSheet || symbol->IsAnnotated( aSheet ) )
-                {
-                    wxString msg;
-
-                    if( symbol->GetUnitCount() > 1 )
-                    {
-                        msg.Printf( _( "Cleared annotation for %s (unit %s)." ),
-                                    symbol->GetValue( aSheet, FOR_GUI ),
-                                    symbol->SubReference( symbol->GetUnit(), false ) );
-                    }
-                    else
-                    {
-                        msg.Printf( _( "Cleared annotation for %s." ),
-                                    symbol->GetValue( aSheet, FOR_GUI ) );
-                    }
-
-                    symbol->ClearAnnotation( aSheet, aResetPrefixes );
-                    aReporter.Report( msg, RPT_SEVERITY_ACTION );
-                }
-            };
-
-    auto clearSheetAnnotation =
-            [&]( SCH_SCREEN* aScreen, SCH_SHEET_PATH* aSheet, bool aResetPrefixes )
+                msg.Printf( _( "Cleared annotation for %s (unit %s)." ), symbol->GetValue( aSheet, FOR_GUI ),
+                            symbol->SubReference( symbol->GetUnit(), false ) );
+            }
+            else
             {
-                for( SCH_ITEM* item : aScreen->Items().OfType( SCH_SYMBOL_T ) )
-                    clearSymbolAnnotation( item, aScreen, aSheet, aResetPrefixes );
-            };
+                msg.Printf( _( "Cleared annotation for %s." ), symbol->GetValue( aSheet, FOR_GUI ) );
+            }
+
+            symbol->ClearAnnotation( aSheet, aResetPrefixes );
+            aReporter.Report( msg, RPT_SEVERITY_ACTION );
+        }
+    };
+
+    auto clearSheetAnnotation = [&]( SCH_SCREEN* aScreen, SCH_SHEET_PATH* aSheet, bool aResetPrefixes )
+    {
+        for( SCH_ITEM* item : aScreen->Items().OfType( SCH_SYMBOL_T ) )
+            clearSymbolAnnotation( item, aScreen, aSheet, aResetPrefixes );
+    };
 
     switch( aAnnotateScope )
     {
@@ -232,26 +224,25 @@ void SCH_EDIT_FRAME::AnnotateSymbols( SCH_COMMIT* aCommit, ANNOTATE_SCOPE_T aAnn
     SCH_SELECTION_TOOL* selTool = m_toolManager->GetTool<SCH_SELECTION_TOOL>();
     SCH_SELECTION&      selection = selTool->GetSelection();
 
-    SCH_REFERENCE_LIST  references;
-    SCH_SCREENS         screens( Schematic().Root() );
-    SCH_SHEET_LIST      sheets = Schematic().Hierarchy();
-    SCH_SHEET_PATH      currentSheet = GetCurrentSheet();
+    SCH_REFERENCE_LIST references;
+    SCH_SCREENS        screens( Schematic().Root() );
+    SCH_SHEET_LIST     sheets = Schematic().Hierarchy();
+    SCH_SHEET_PATH     currentSheet = GetCurrentSheet();
 
 
     // Store the selected sheets relative to the full hierarchy so we get the correct sheet numbers
     SCH_SHEET_LIST selectedSheets;
 
-    auto addSelectedSheet =
-            [&]( EDA_ITEM* aItem )
-            {
-                if( aItem->Type() == SCH_SHEET_T )
-                {
-                    SCH_SHEET_PATH subSheetPath = currentSheet;
-                    subSheetPath.push_back( static_cast<SCH_SHEET*>( aItem ) );
+    auto addSelectedSheet = [&]( EDA_ITEM* aItem )
+    {
+        if( aItem->Type() == SCH_SHEET_T )
+        {
+            SCH_SHEET_PATH subSheetPath = currentSheet;
+            subSheetPath.push_back( static_cast<SCH_SHEET*>( aItem ) );
 
-                    sheets.GetSheetsWithinPath( selectedSheets, subSheetPath );
-                }
-            };
+            sheets.GetSheetsWithinPath( selectedSheets, subSheetPath );
+        }
+    };
 
     for( EDA_ITEM* item : selection )
     {
@@ -312,9 +303,7 @@ void SCH_EDIT_FRAME::AnnotateSymbols( SCH_COMMIT* aCommit, ANNOTATE_SCOPE_T aAnn
     {
         switch( aAnnotateScope )
         {
-        case ANNOTATE_ALL:
-            sheets.GetMultiUnitSymbols( lockedSymbols, SYMBOL_FILTER_NON_POWER );
-            break;
+        case ANNOTATE_ALL: sheets.GetMultiUnitSymbols( lockedSymbols, SYMBOL_FILTER_NON_POWER ); break;
 
         case ANNOTATE_CURRENT_SHEET:
             currentSheet.GetMultiUnitSymbols( lockedSymbols, SYMBOL_FILTER_NON_POWER );
@@ -344,9 +333,7 @@ void SCH_EDIT_FRAME::AnnotateSymbols( SCH_COMMIT* aCommit, ANNOTATE_SCOPE_T aAnn
     // Build symbol list
     switch( aAnnotateScope )
     {
-    case ANNOTATE_ALL:
-        sheets.GetSymbols( references, SYMBOL_FILTER_NON_POWER );
-        break;
+    case ANNOTATE_ALL: sheets.GetSymbols( references, SYMBOL_FILTER_NON_POWER ); break;
 
     case ANNOTATE_CURRENT_SHEET:
         currentSheet.GetSymbols( references, SYMBOL_FILTER_NON_POWER );
@@ -397,8 +384,8 @@ void SCH_EDIT_FRAME::AnnotateSymbols( SCH_COMMIT* aCommit, ANNOTATE_SCOPE_T aAnn
         KIID_PATH full_uuid = sheet->Path();
         full_uuid.push_back( symbol->m_Uuid );
 
-        wxString  prevRef = previousAnnotation[ full_uuid.AsString() ];
-        wxString  newRef  = symbol->GetRef( sheet, true );
+        wxString prevRef = previousAnnotation[full_uuid.AsString()];
+        wxString newRef = symbol->GetRef( sheet, true );
 
         wxString msg;
 
@@ -409,34 +396,24 @@ void SCH_EDIT_FRAME::AnnotateSymbols( SCH_COMMIT* aCommit, ANNOTATE_SCOPE_T aAnn
 
             if( symbol->GetUnitCount() > 1 )
             {
-                msg.Printf( _( "Updated %s (unit %s) from %s to %s." ),
-                            symbol->GetValue( sheet, FOR_GUI ),
-                            symbol->SubReference( symbol->GetUnit(), false ),
-                            prevRef,
-                            newRef );
+                msg.Printf( _( "Updated %s (unit %s) from %s to %s." ), symbol->GetValue( sheet, FOR_GUI ),
+                            symbol->SubReference( symbol->GetUnit(), false ), prevRef, newRef );
             }
             else
             {
-                msg.Printf( _( "Updated %s from %s to %s." ),
-                            symbol->GetValue( sheet, FOR_GUI ),
-                            prevRef,
-                            newRef );
+                msg.Printf( _( "Updated %s from %s to %s." ), symbol->GetValue( sheet, FOR_GUI ), prevRef, newRef );
             }
         }
         else
         {
             if( symbol->GetUnitCount() > 1 )
             {
-                msg.Printf( _( "Annotated %s (unit %s) as %s." ),
-                            symbol->GetValue( sheet, FOR_GUI ),
-                            symbol->SubReference( symbol->GetUnit(), false ),
-                            newRef );
+                msg.Printf( _( "Annotated %s (unit %s) as %s." ), symbol->GetValue( sheet, FOR_GUI ),
+                            symbol->SubReference( symbol->GetUnit(), false ), newRef );
             }
             else
             {
-                msg.Printf( _( "Annotated %s as %s." ),
-                            symbol->GetValue( sheet, FOR_GUI ),
-                            newRef );
+                msg.Printf( _( "Annotated %s as %s." ), symbol->GetValue( sheet, FOR_GUI ), newRef );
             }
         }
 
@@ -445,9 +422,9 @@ void SCH_EDIT_FRAME::AnnotateSymbols( SCH_COMMIT* aCommit, ANNOTATE_SCOPE_T aAnn
 
     for( const SCH_SCREEN* screen : sharedScreens )
     {
-        aReporter.Report( wxString::Format( _( "References in %s apply to every sheet that uses it." ),
-                                            screen->GetFileName() ),
-                          RPT_SEVERITY_ACTION );
+        aReporter.Report(
+                wxString::Format( _( "References in %s apply to every sheet that uses it." ), screen->GetFileName() ),
+                RPT_SEVERITY_ACTION );
     }
 
     // Final control (just in case ... ).
@@ -482,16 +459,14 @@ void SCH_EDIT_FRAME::AnnotateSymbols( SCH_COMMIT* aCommit, ANNOTATE_SCOPE_T aAnn
 int SCH_EDIT_FRAME::CheckAnnotate( ANNOTATION_ERROR_HANDLER aErrorHandler, ANNOTATE_SCOPE_T aAnnotateScope,
                                    bool aRecursive )
 {
-    SCH_REFERENCE_LIST  referenceList;
-    SCH_SHEET_LIST      sheets = Schematic().Hierarchy();
-    SCH_SHEET_PATH      currentSheet = GetCurrentSheet();
+    SCH_REFERENCE_LIST referenceList;
+    SCH_SHEET_LIST     sheets = Schematic().Hierarchy();
+    SCH_SHEET_PATH     currentSheet = GetCurrentSheet();
 
     // Build the list of symbols
     switch( aAnnotateScope )
     {
-    case ANNOTATE_ALL:
-        sheets.GetSymbols( referenceList, SYMBOL_FILTER_NON_POWER, true );
-        break;
+    case ANNOTATE_ALL: sheets.GetSymbols( referenceList, SYMBOL_FILTER_NON_POWER, true ); break;
 
     case ANNOTATE_CURRENT_SHEET:
         GetCurrentSheet().GetSymbols( referenceList, SYMBOL_FILTER_NON_POWER, true );

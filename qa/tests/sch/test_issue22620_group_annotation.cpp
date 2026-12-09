@@ -55,8 +55,7 @@ struct GROUP_ANNOTATION_FIXTURE
             m_settingsManager()
     {
         wxString tempDir = wxStandardPaths::Get().GetTempDir();
-        wxString projectPath = tempDir + wxFileName::GetPathSeparator()
-                               + wxT( "test_group_annotation.kicad_pro" );
+        wxString projectPath = tempDir + wxFileName::GetPathSeparator() + wxT( "test_group_annotation.kicad_pro" );
         m_tempFiles.push_back( projectPath );
 
         m_settingsManager.LoadProject( projectPath.ToStdString() );
@@ -76,10 +75,10 @@ struct GROUP_ANNOTATION_FIXTURE
         m_schematic.reset();
     }
 
-    SETTINGS_MANAGER m_settingsManager;
+    SETTINGS_MANAGER           m_settingsManager;
     std::unique_ptr<SCHEMATIC> m_schematic;
-    PROJECT* m_project;
-    std::vector<wxString> m_tempFiles;
+    PROJECT*                   m_project;
+    std::vector<wxString>      m_tempFiles;
 };
 
 

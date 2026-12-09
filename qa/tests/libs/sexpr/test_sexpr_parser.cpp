@@ -67,12 +67,12 @@ BOOST_AUTO_TEST_CASE( Empty )
 {
     const std::vector<TEST_SEXPR_CASE> cases = {
         {
-            "Empty string",
-            "",
+                "Empty string",
+                "",
         },
         {
-            "whitespace",
-            "  ",
+                "whitespace",
+                "  ",
         },
     };
 
@@ -105,24 +105,24 @@ BOOST_AUTO_TEST_CASE( ParseExceptions )
 {
     const std::vector<TEST_SEXPR_CASE> cases = {
         {
-            "Unclosed (symbol",
-            "(symbol",
+                "Unclosed (symbol",
+                "(symbol",
         },
         {
-            "Comma",
-            ",",
+                "Comma",
+                ",",
         },
         {
-            "Int only",
-            "1",
+                "Int only",
+                "1",
         },
         {
-            "Double only",
-            "3.14",
+                "Double only",
+                "3.14",
         },
         {
-            "Symbol only",
-            "symbol",
+                "Symbol only",
+                "symbol",
         },
         // { // this is OK for some reason
         //     "String only",
@@ -163,7 +163,7 @@ BOOST_AUTO_TEST_CASE( SimpleSymbol )
     BOOST_REQUIRE_PREDICATE( KI_TEST::SexprIsListOfLength, ( *sexp )( 1 ) );
 
     const SEXPR::SEXPR& child = *sexp->GetChild( 0 );
-    BOOST_CHECK_PREDICATE( KI_TEST::SexprIsSymbolWithValue, ( child )( "symbol" ) );
+    BOOST_CHECK_PREDICATE( KI_TEST::SexprIsSymbolWithValue, (child) ( "symbol" ) );
 }
 
 /**
@@ -184,9 +184,8 @@ BOOST_AUTO_TEST_CASE( SymbolString )
 
     // and child list
     const SEXPR::SEXPR& sublist = *sexp->GetChild( 4 );
-    BOOST_REQUIRE_PREDICATE( KI_TEST::SexprIsListOfLength, ( sublist )( 3 ) );
-    BOOST_CHECK_PREDICATE(
-            KI_TEST::SexprIsSymbolWithValue, ( *sublist.GetChild( 0 ) )( "nested" ) );
+    BOOST_REQUIRE_PREDICATE( KI_TEST::SexprIsListOfLength, (sublist) ( 3 ) );
+    BOOST_CHECK_PREDICATE( KI_TEST::SexprIsSymbolWithValue, ( *sublist.GetChild( 0 ) )( "nested" ) );
     BOOST_CHECK_PREDICATE( KI_TEST::SexprIsIntegerWithValue, ( *sublist.GetChild( 1 ) )( 4 ) );
     BOOST_CHECK_PREDICATE( KI_TEST::SexprIsListOfLength, ( *sublist.GetChild( 2 ) )( 0 ) );
 }
@@ -207,16 +206,16 @@ BOOST_AUTO_TEST_CASE( StringRoundtrip )
 {
     const std::vector<TEST_SEXPR_ROUNDTRIPPING> cases = {
         {
-            "empty list",
-            "()",
+                "empty list",
+                "()",
         },
         {
-            "simple list",
-            "(42 3.14 \"string\")",
+                "simple list",
+                "(42 3.14 \"string\")",
         },
         {
-            "nested list", // REVIEW space after 42?
-            "(42 \n  (1 2))",
+                "nested list", // REVIEW space after 42?
+                "(42 \n  (1 2))",
         },
     };
 

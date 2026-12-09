@@ -41,24 +41,23 @@ public:
      * @param aRadiusMin = radius at aZmin
      * @param aRadiusMax = radius at aZmax
      */
-    TRUNCATED_CONE( SFVEC2F aCenterPoint, float aZmin, float aZmax, float aRadiusMin,
-                    float aRadiusMax );
+    TRUNCATED_CONE( SFVEC2F aCenterPoint, float aZmin, float aZmax, float aRadiusMin, float aRadiusMax );
 
     void SetColor( SFVEC3F aObjColor ) { m_diffusecolor = aObjColor; }
 
-    bool Intersect( const RAY& aRay, HITINFO& aHitInfo ) const override;
-    bool IntersectP( const RAY& aRay, float aMaxDistance ) const override;
-    bool Intersects( const BBOX_3D& aBBox ) const override;
+    bool    Intersect( const RAY& aRay, HITINFO& aHitInfo ) const override;
+    bool    IntersectP( const RAY& aRay, float aMaxDistance ) const override;
+    bool    Intersects( const BBOX_3D& aBBox ) const override;
     SFVEC3F GetDiffuseColor( const HITINFO& aHitInfo ) const override;
 
 private:
     SFVEC2F m_center;
-    float   m_radiusMin;       // Radius at Zmin
-    float   m_radiusMax;       // Radius at Zmax
+    float   m_radiusMin; // Radius at Zmin
+    float   m_radiusMax; // Radius at Zmax
     float   m_zMin;
     float   m_zMax;
-    float   m_height;          // zMax - zMin
-    float   m_slope;           // (radiusMax - radiusMin) / height
+    float   m_height; // zMax - zMin
+    float   m_slope;  // (radiusMax - radiusMin) / height
     SFVEC3F m_diffusecolor;
 };
 

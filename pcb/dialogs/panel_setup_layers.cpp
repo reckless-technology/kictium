@@ -122,114 +122,97 @@ PANEL_SETUP_LAYERS::PANEL_SETUP_LAYERS( wxWindow* aParentWindow, PCB_EDIT_FRAME*
 
 void PANEL_SETUP_LAYERS::initialize_front_tech_layers()
 {
-    m_CrtYdFrontCheckBox = new wxCheckBox( m_LayersListPanel, wxID_ANY, wxEmptyString,
-                                           wxDefaultPosition, wxDefaultSize, 0 );
+    m_CrtYdFrontCheckBox =
+            new wxCheckBox( m_LayersListPanel, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, 0 );
     m_LayersSizer->Add( m_CrtYdFrontCheckBox, 0,
-                        wxALIGN_CENTER_HORIZONTAL | wxALIGN_CENTER_VERTICAL | wxLEFT
-                                | wxRESERVE_SPACE_EVEN_IF_HIDDEN,
+                        wxALIGN_CENTER_HORIZONTAL | wxALIGN_CENTER_VERTICAL | wxLEFT | wxRESERVE_SPACE_EVEN_IF_HIDDEN,
                         5 );
 
-    m_CrtYdFrontName = new wxTextCtrl( m_LayersListPanel, wxID_ANY, LayerName( F_CrtYd ),
-                                       wxDefaultPosition, wxDefaultSize, 0 );
+    m_CrtYdFrontName =
+            new wxTextCtrl( m_LayersListPanel, wxID_ANY, LayerName( F_CrtYd ), wxDefaultPosition, wxDefaultSize, 0 );
     m_CrtYdFrontName->SetMinSize( wxSize( 160, -1 ) );
 
     m_LayersSizer->Add( m_CrtYdFrontName, 0, wxRIGHT | wxEXPAND, 5 );
 
-    m_CrtYdFrontStaticText =
-            new wxStaticText( m_LayersListPanel, wxID_ANY, _( "Off-board, testing" ),
-                              wxDefaultPosition, wxDefaultSize, 0 );
+    m_CrtYdFrontStaticText = new wxStaticText( m_LayersListPanel, wxID_ANY, _( "Off-board, testing" ),
+                                               wxDefaultPosition, wxDefaultSize, 0 );
     m_CrtYdFrontStaticText->Wrap( -1 );
     m_CrtYdFrontStaticText->SetMinSize( wxSize( 150, -1 ) );
 
     m_LayersSizer->Add( m_CrtYdFrontStaticText, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT | wxLEFT, 5 );
 
-    m_FabFrontCheckBox = new wxCheckBox( m_LayersListPanel, wxID_ANY, wxEmptyString,
-                                         wxDefaultPosition, wxDefaultSize, 0 );
-    m_FabFrontCheckBox->SetToolTip(
-            _( "If you want a fabrication layer for the front side of the board" ) );
+    m_FabFrontCheckBox =
+            new wxCheckBox( m_LayersListPanel, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, 0 );
+    m_FabFrontCheckBox->SetToolTip( _( "If you want a fabrication layer for the front side of the board" ) );
 
-    m_LayersSizer->Add( m_FabFrontCheckBox, 0,
-                        wxALIGN_CENTER_HORIZONTAL | wxALIGN_CENTER_VERTICAL | wxLEFT, 5 );
+    m_LayersSizer->Add( m_FabFrontCheckBox, 0, wxALIGN_CENTER_HORIZONTAL | wxALIGN_CENTER_VERTICAL | wxLEFT, 5 );
 
-    m_FabFrontName = new wxTextCtrl( m_LayersListPanel, wxID_ANY, LayerName( F_Fab ),
-                                     wxDefaultPosition, wxDefaultSize, 0 );
+    m_FabFrontName =
+            new wxTextCtrl( m_LayersListPanel, wxID_ANY, LayerName( F_Fab ), wxDefaultPosition, wxDefaultSize, 0 );
     m_LayersSizer->Add( m_FabFrontName, 0, wxEXPAND | wxRIGHT, 5 );
 
-    m_FabFrontStaticText =
-            new wxStaticText( m_LayersListPanel, wxID_ANY, _( "Off-board, manufacturing" ),
-                              wxDefaultPosition, wxDefaultSize, 0 );
+    m_FabFrontStaticText = new wxStaticText( m_LayersListPanel, wxID_ANY, _( "Off-board, manufacturing" ),
+                                             wxDefaultPosition, wxDefaultSize, 0 );
     m_FabFrontStaticText->Wrap( -1 );
     m_LayersSizer->Add( m_FabFrontStaticText, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT | wxLEFT, 5 );
 
-    m_AdhesFrontCheckBox = new wxCheckBox( m_LayersListPanel, wxID_ANY, wxEmptyString,
-                                           wxDefaultPosition, wxDefaultSize, 0 );
-    m_AdhesFrontCheckBox->SetToolTip(
-            _( "If you want an adhesive template for the front side of the board" ) );
+    m_AdhesFrontCheckBox =
+            new wxCheckBox( m_LayersListPanel, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, 0 );
+    m_AdhesFrontCheckBox->SetToolTip( _( "If you want an adhesive template for the front side of the board" ) );
 
-    m_LayersSizer->Add( m_AdhesFrontCheckBox, 0,
-                        wxALIGN_CENTER_HORIZONTAL | wxALIGN_CENTER_VERTICAL | wxLEFT, 5 );
+    m_LayersSizer->Add( m_AdhesFrontCheckBox, 0, wxALIGN_CENTER_HORIZONTAL | wxALIGN_CENTER_VERTICAL | wxLEFT, 5 );
 
-    m_AdhesFrontName = new wxTextCtrl( m_LayersListPanel, wxID_ANY, LayerName( F_Adhes ),
-                                       wxDefaultPosition, wxDefaultSize, 0 );
+    m_AdhesFrontName =
+            new wxTextCtrl( m_LayersListPanel, wxID_ANY, LayerName( F_Adhes ), wxDefaultPosition, wxDefaultSize, 0 );
     m_LayersSizer->Add( m_AdhesFrontName, 0, wxEXPAND | wxRIGHT, 5 );
 
-    m_AdhesFrontStaticText =
-            new wxStaticText( m_LayersListPanel, wxID_ANY, _( "On-board, non-copper" ),
-                              wxDefaultPosition, wxDefaultSize, 0 );
+    m_AdhesFrontStaticText = new wxStaticText( m_LayersListPanel, wxID_ANY, _( "On-board, non-copper" ),
+                                               wxDefaultPosition, wxDefaultSize, 0 );
     m_AdhesFrontStaticText->Wrap( -1 );
     m_LayersSizer->Add( m_AdhesFrontStaticText, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT | wxLEFT, 5 );
 
-    m_SoldPFrontCheckBox = new wxCheckBox( m_LayersListPanel, wxID_ANY, wxEmptyString,
-                                           wxDefaultPosition, wxDefaultSize, 0 );
-    m_SoldPFrontCheckBox->SetToolTip(
-            _( "If you want a solder paste layer for front side of the board" ) );
+    m_SoldPFrontCheckBox =
+            new wxCheckBox( m_LayersListPanel, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, 0 );
+    m_SoldPFrontCheckBox->SetToolTip( _( "If you want a solder paste layer for front side of the board" ) );
 
-    m_LayersSizer->Add( m_SoldPFrontCheckBox, 0,
-                        wxALIGN_CENTER_HORIZONTAL | wxALIGN_CENTER_VERTICAL | wxLEFT, 5 );
+    m_LayersSizer->Add( m_SoldPFrontCheckBox, 0, wxALIGN_CENTER_HORIZONTAL | wxALIGN_CENTER_VERTICAL | wxLEFT, 5 );
 
-    m_SoldPFrontName = new wxTextCtrl( m_LayersListPanel, wxID_ANY, LayerName( F_Paste ),
-                                       wxDefaultPosition, wxDefaultSize, 0 );
+    m_SoldPFrontName =
+            new wxTextCtrl( m_LayersListPanel, wxID_ANY, LayerName( F_Paste ), wxDefaultPosition, wxDefaultSize, 0 );
     m_LayersSizer->Add( m_SoldPFrontName, 0, wxEXPAND | wxRIGHT, 5 );
 
-    m_SoldPFrontStaticText =
-            new wxStaticText( m_LayersListPanel, wxID_ANY, _( "On-board, non-copper" ),
-                              wxDefaultPosition, wxDefaultSize, 0 );
+    m_SoldPFrontStaticText = new wxStaticText( m_LayersListPanel, wxID_ANY, _( "On-board, non-copper" ),
+                                               wxDefaultPosition, wxDefaultSize, 0 );
     m_SoldPFrontStaticText->Wrap( -1 );
     m_LayersSizer->Add( m_SoldPFrontStaticText, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT | wxLEFT, 5 );
 
-    m_SilkSFrontCheckBox = new wxCheckBox( m_LayersListPanel, wxID_ANY, wxEmptyString,
-                                           wxDefaultPosition, wxDefaultSize, 0 );
-    m_SilkSFrontCheckBox->SetToolTip(
-            _( "If you want a silk screen layer for the front side of the board" ) );
+    m_SilkSFrontCheckBox =
+            new wxCheckBox( m_LayersListPanel, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, 0 );
+    m_SilkSFrontCheckBox->SetToolTip( _( "If you want a silk screen layer for the front side of the board" ) );
 
-    m_LayersSizer->Add( m_SilkSFrontCheckBox, 0,
-                        wxALIGN_CENTER_HORIZONTAL | wxALIGN_CENTER_VERTICAL | wxLEFT, 5 );
+    m_LayersSizer->Add( m_SilkSFrontCheckBox, 0, wxALIGN_CENTER_HORIZONTAL | wxALIGN_CENTER_VERTICAL | wxLEFT, 5 );
 
-    m_SilkSFrontName = new wxTextCtrl( m_LayersListPanel, wxID_ANY, LayerName( F_SilkS ),
-                                       wxDefaultPosition, wxDefaultSize, 0 );
+    m_SilkSFrontName =
+            new wxTextCtrl( m_LayersListPanel, wxID_ANY, LayerName( F_SilkS ), wxDefaultPosition, wxDefaultSize, 0 );
     m_LayersSizer->Add( m_SilkSFrontName, 0, wxEXPAND | wxRIGHT, 5 );
 
-    m_SilkSFrontStaticText =
-            new wxStaticText( m_LayersListPanel, wxID_ANY, _( "On-board, non-copper" ),
-                              wxDefaultPosition, wxDefaultSize, 0 );
+    m_SilkSFrontStaticText = new wxStaticText( m_LayersListPanel, wxID_ANY, _( "On-board, non-copper" ),
+                                               wxDefaultPosition, wxDefaultSize, 0 );
     m_SilkSFrontStaticText->Wrap( -1 );
     m_LayersSizer->Add( m_SilkSFrontStaticText, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT | wxLEFT, 5 );
 
-    m_MaskFrontCheckBox = new wxCheckBox( m_LayersListPanel, wxID_ANY, wxEmptyString,
-                                          wxDefaultPosition, wxDefaultSize, 0 );
-    m_MaskFrontCheckBox->SetToolTip(
-            _( "If you want a solder mask layer for the front of the board" ) );
+    m_MaskFrontCheckBox =
+            new wxCheckBox( m_LayersListPanel, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, 0 );
+    m_MaskFrontCheckBox->SetToolTip( _( "If you want a solder mask layer for the front of the board" ) );
 
-    m_LayersSizer->Add( m_MaskFrontCheckBox, 0,
-                        wxALIGN_CENTER_HORIZONTAL | wxALIGN_CENTER_VERTICAL | wxLEFT, 5 );
+    m_LayersSizer->Add( m_MaskFrontCheckBox, 0, wxALIGN_CENTER_HORIZONTAL | wxALIGN_CENTER_VERTICAL | wxLEFT, 5 );
 
-    m_MaskFrontName = new wxTextCtrl( m_LayersListPanel, wxID_ANY, LayerName( F_Mask ),
-                                      wxDefaultPosition, wxDefaultSize, 0 );
+    m_MaskFrontName =
+            new wxTextCtrl( m_LayersListPanel, wxID_ANY, LayerName( F_Mask ), wxDefaultPosition, wxDefaultSize, 0 );
     m_LayersSizer->Add( m_MaskFrontName, 0, wxEXPAND | wxRIGHT, 5 );
 
-    m_MaskFrontStaticText =
-            new wxStaticText( m_LayersListPanel, wxID_ANY, _( "On-board, non-copper" ),
-                              wxDefaultPosition, wxDefaultSize, 0 );
+    m_MaskFrontStaticText = new wxStaticText( m_LayersListPanel, wxID_ANY, _( "On-board, non-copper" ),
+                                              wxDefaultPosition, wxDefaultSize, 0 );
     m_MaskFrontStaticText->Wrap( -1 );
     m_LayersSizer->Add( m_MaskFrontStaticText, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT | wxLEFT, 5 );
 
@@ -239,209 +222,181 @@ void PANEL_SETUP_LAYERS::initialize_front_tech_layers()
 
 void PANEL_SETUP_LAYERS::initialize_back_tech_layers()
 {
-    m_MaskBackCheckBox = new wxCheckBox( m_LayersListPanel, wxID_ANY, wxEmptyString,
-                                         wxDefaultPosition, wxDefaultSize, 0 );
-    m_MaskBackCheckBox->SetToolTip(
-            _( "If you want a solder mask layer for the back side of the board" ) );
+    m_MaskBackCheckBox =
+            new wxCheckBox( m_LayersListPanel, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, 0 );
+    m_MaskBackCheckBox->SetToolTip( _( "If you want a solder mask layer for the back side of the board" ) );
 
-    m_LayersSizer->Add( m_MaskBackCheckBox, 0,
-                        wxALIGN_CENTER_HORIZONTAL | wxALIGN_CENTER_VERTICAL | wxLEFT, 5 );
+    m_LayersSizer->Add( m_MaskBackCheckBox, 0, wxALIGN_CENTER_HORIZONTAL | wxALIGN_CENTER_VERTICAL | wxLEFT, 5 );
 
-    m_MaskBackName = new wxTextCtrl( m_LayersListPanel, wxID_ANY, LayerName( B_Mask ),
-                                     wxDefaultPosition, wxDefaultSize, 0 );
+    m_MaskBackName =
+            new wxTextCtrl( m_LayersListPanel, wxID_ANY, LayerName( B_Mask ), wxDefaultPosition, wxDefaultSize, 0 );
     m_LayersSizer->Add( m_MaskBackName, 0, wxEXPAND | wxRIGHT, 5 );
 
-    m_MaskBackStaticText =
-            new wxStaticText( m_LayersListPanel, wxID_ANY, _( "On-board, non-copper" ),
-                              wxDefaultPosition, wxDefaultSize, 0 );
+    m_MaskBackStaticText = new wxStaticText( m_LayersListPanel, wxID_ANY, _( "On-board, non-copper" ),
+                                             wxDefaultPosition, wxDefaultSize, 0 );
     m_MaskBackStaticText->Wrap( -1 );
     m_LayersSizer->Add( m_MaskBackStaticText, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT | wxLEFT, 5 );
 
-    m_SilkSBackCheckBox = new wxCheckBox( m_LayersListPanel, wxID_ANY, wxEmptyString,
-                                          wxDefaultPosition, wxDefaultSize, 0 );
-    m_SilkSBackCheckBox->SetToolTip(
-            _( "If you want a silk screen layer for the back side of the board" ) );
+    m_SilkSBackCheckBox =
+            new wxCheckBox( m_LayersListPanel, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, 0 );
+    m_SilkSBackCheckBox->SetToolTip( _( "If you want a silk screen layer for the back side of the board" ) );
 
-    m_LayersSizer->Add( m_SilkSBackCheckBox, 0,
-                        wxALIGN_CENTER_HORIZONTAL | wxALIGN_CENTER_VERTICAL | wxLEFT, 5 );
+    m_LayersSizer->Add( m_SilkSBackCheckBox, 0, wxALIGN_CENTER_HORIZONTAL | wxALIGN_CENTER_VERTICAL | wxLEFT, 5 );
 
-    m_SilkSBackName = new wxTextCtrl( m_LayersListPanel, wxID_ANY, LayerName( B_SilkS ),
-                                      wxDefaultPosition, wxDefaultSize, 0 );
+    m_SilkSBackName =
+            new wxTextCtrl( m_LayersListPanel, wxID_ANY, LayerName( B_SilkS ), wxDefaultPosition, wxDefaultSize, 0 );
     m_LayersSizer->Add( m_SilkSBackName, 0, wxEXPAND | wxRIGHT, 5 );
 
-    m_SilkSBackStaticText =
-            new wxStaticText( m_LayersListPanel, wxID_ANY, _( "On-board, non-copper" ),
-                              wxDefaultPosition, wxDefaultSize, 0 );
+    m_SilkSBackStaticText = new wxStaticText( m_LayersListPanel, wxID_ANY, _( "On-board, non-copper" ),
+                                              wxDefaultPosition, wxDefaultSize, 0 );
     m_SilkSBackStaticText->Wrap( -1 );
     m_LayersSizer->Add( m_SilkSBackStaticText, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT | wxLEFT, 5 );
 
-    m_SoldPBackCheckBox = new wxCheckBox( m_LayersListPanel, wxID_ANY, wxEmptyString,
-                                          wxDefaultPosition, wxDefaultSize, 0 );
-    m_SoldPBackCheckBox->SetToolTip(
-            _( "If you want a solder paste layer for the back side of the board" ) );
+    m_SoldPBackCheckBox =
+            new wxCheckBox( m_LayersListPanel, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, 0 );
+    m_SoldPBackCheckBox->SetToolTip( _( "If you want a solder paste layer for the back side of the board" ) );
 
-    m_LayersSizer->Add( m_SoldPBackCheckBox, 0,
-                        wxALIGN_CENTER_HORIZONTAL | wxALIGN_CENTER_VERTICAL | wxLEFT, 5 );
+    m_LayersSizer->Add( m_SoldPBackCheckBox, 0, wxALIGN_CENTER_HORIZONTAL | wxALIGN_CENTER_VERTICAL | wxLEFT, 5 );
 
-    m_SoldPBackName = new wxTextCtrl( m_LayersListPanel, wxID_ANY, LayerName( B_Paste ),
-                                      wxDefaultPosition, wxDefaultSize, 0 );
+    m_SoldPBackName =
+            new wxTextCtrl( m_LayersListPanel, wxID_ANY, LayerName( B_Paste ), wxDefaultPosition, wxDefaultSize, 0 );
     m_LayersSizer->Add( m_SoldPBackName, 0, wxEXPAND | wxRIGHT, 5 );
 
-    m_SoldPBackStaticText =
-            new wxStaticText( m_LayersListPanel, wxID_ANY, _( "On-board, non-copper" ),
-                              wxDefaultPosition, wxDefaultSize, 0 );
+    m_SoldPBackStaticText = new wxStaticText( m_LayersListPanel, wxID_ANY, _( "On-board, non-copper" ),
+                                              wxDefaultPosition, wxDefaultSize, 0 );
     m_SoldPBackStaticText->Wrap( -1 );
     m_LayersSizer->Add( m_SoldPBackStaticText, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT | wxLEFT, 5 );
 
-    m_AdhesBackCheckBox = new wxCheckBox( m_LayersListPanel, wxID_ANY, wxEmptyString,
-                                          wxDefaultPosition, wxDefaultSize, 0 );
-    m_AdhesBackCheckBox->SetToolTip(
-            _( "If you want an adhesive layer for the back side of the board" ) );
+    m_AdhesBackCheckBox =
+            new wxCheckBox( m_LayersListPanel, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, 0 );
+    m_AdhesBackCheckBox->SetToolTip( _( "If you want an adhesive layer for the back side of the board" ) );
 
-    m_LayersSizer->Add( m_AdhesBackCheckBox, 0,
-                        wxALIGN_CENTER_HORIZONTAL | wxALIGN_CENTER_VERTICAL | wxLEFT, 5 );
+    m_LayersSizer->Add( m_AdhesBackCheckBox, 0, wxALIGN_CENTER_HORIZONTAL | wxALIGN_CENTER_VERTICAL | wxLEFT, 5 );
 
-    m_AdhesBackName = new wxTextCtrl( m_LayersListPanel, wxID_ANY, LayerName( B_Adhes ),
-                                      wxDefaultPosition, wxDefaultSize, 0 );
+    m_AdhesBackName =
+            new wxTextCtrl( m_LayersListPanel, wxID_ANY, LayerName( B_Adhes ), wxDefaultPosition, wxDefaultSize, 0 );
     m_LayersSizer->Add( m_AdhesBackName, 0, wxEXPAND | wxRIGHT, 5 );
 
-    m_AdhesBackStaticText =
-            new wxStaticText( m_LayersListPanel, wxID_ANY, _( "On-board, non-copper" ),
-                              wxDefaultPosition, wxDefaultSize, 0 );
+    m_AdhesBackStaticText = new wxStaticText( m_LayersListPanel, wxID_ANY, _( "On-board, non-copper" ),
+                                              wxDefaultPosition, wxDefaultSize, 0 );
     m_AdhesBackStaticText->Wrap( -1 );
     m_LayersSizer->Add( m_AdhesBackStaticText, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT | wxLEFT, 5 );
 
-    m_FabBackCheckBox = new wxCheckBox( m_LayersListPanel, wxID_ANY, wxEmptyString,
-                                        wxDefaultPosition, wxDefaultSize, 0 );
-    m_FabBackCheckBox->SetToolTip(
-            _( "If you want a fabrication layer for the back side of the board" ) );
+    m_FabBackCheckBox =
+            new wxCheckBox( m_LayersListPanel, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, 0 );
+    m_FabBackCheckBox->SetToolTip( _( "If you want a fabrication layer for the back side of the board" ) );
 
-    m_LayersSizer->Add( m_FabBackCheckBox, 0,
-                        wxALIGN_CENTER_HORIZONTAL | wxALIGN_CENTER_VERTICAL | wxLEFT, 5 );
+    m_LayersSizer->Add( m_FabBackCheckBox, 0, wxALIGN_CENTER_HORIZONTAL | wxALIGN_CENTER_VERTICAL | wxLEFT, 5 );
 
-    m_FabBackName = new wxTextCtrl( m_LayersListPanel, wxID_ANY, LayerName( B_Fab ),
-                                    wxDefaultPosition, wxDefaultSize, 0 );
+    m_FabBackName =
+            new wxTextCtrl( m_LayersListPanel, wxID_ANY, LayerName( B_Fab ), wxDefaultPosition, wxDefaultSize, 0 );
     m_LayersSizer->Add( m_FabBackName, 0, wxEXPAND | wxRIGHT, 5 );
 
-    m_FabBackStaticText =
-            new wxStaticText( m_LayersListPanel, wxID_ANY, _( "Off-board, manufacturing" ),
-                              wxDefaultPosition, wxDefaultSize, 0 );
+    m_FabBackStaticText = new wxStaticText( m_LayersListPanel, wxID_ANY, _( "Off-board, manufacturing" ),
+                                            wxDefaultPosition, wxDefaultSize, 0 );
     m_FabBackStaticText->Wrap( -1 );
     m_LayersSizer->Add( m_FabBackStaticText, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT | wxLEFT, 5 );
 
 
-    m_CrtYdBackCheckBox = new wxCheckBox( m_LayersListPanel, wxID_ANY, wxEmptyString,
-                                          wxDefaultPosition, wxDefaultSize, 0 );
+    m_CrtYdBackCheckBox =
+            new wxCheckBox( m_LayersListPanel, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, 0 );
     m_LayersSizer->Add( m_CrtYdBackCheckBox, 0,
-                        wxALIGN_CENTER_HORIZONTAL | wxALIGN_CENTER_VERTICAL | wxLEFT
-                                | wxRESERVE_SPACE_EVEN_IF_HIDDEN,
+                        wxALIGN_CENTER_HORIZONTAL | wxALIGN_CENTER_VERTICAL | wxLEFT | wxRESERVE_SPACE_EVEN_IF_HIDDEN,
                         5 );
 
-    m_CrtYdBackName = new wxTextCtrl( m_LayersListPanel, wxID_ANY, LayerName( B_CrtYd ),
-                                      wxDefaultPosition, wxDefaultSize, 0 );
+    m_CrtYdBackName =
+            new wxTextCtrl( m_LayersListPanel, wxID_ANY, LayerName( B_CrtYd ), wxDefaultPosition, wxDefaultSize, 0 );
     m_LayersSizer->Add( m_CrtYdBackName, 0, wxEXPAND | wxRIGHT, 5 );
 
-    m_CrtYdBackStaticText =
-            new wxStaticText( m_LayersListPanel, wxID_ANY, _( "Off-board, testing" ),
-                              wxDefaultPosition, wxDefaultSize, 0 );
+    m_CrtYdBackStaticText = new wxStaticText( m_LayersListPanel, wxID_ANY, _( "Off-board, testing" ), wxDefaultPosition,
+                                              wxDefaultSize, 0 );
     m_CrtYdBackStaticText->Wrap( -1 );
     m_LayersSizer->Add( m_CrtYdBackStaticText, 0, wxALIGN_CENTER_VERTICAL | wxLEFT | wxRIGHT, 5 );
 
 
-    m_PCBEdgesCheckBox = new wxCheckBox( m_LayersListPanel, wxID_ANY, wxEmptyString,
-                                          wxDefaultPosition, wxDefaultSize, 0 );
+    m_PCBEdgesCheckBox =
+            new wxCheckBox( m_LayersListPanel, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, 0 );
     m_LayersSizer->Add( m_PCBEdgesCheckBox, 0,
-                        wxALIGN_CENTER_HORIZONTAL | wxALIGN_CENTER_VERTICAL | wxLEFT
-                                | wxRESERVE_SPACE_EVEN_IF_HIDDEN,
+                        wxALIGN_CENTER_HORIZONTAL | wxALIGN_CENTER_VERTICAL | wxLEFT | wxRESERVE_SPACE_EVEN_IF_HIDDEN,
                         5 );
 
-    m_PCBEdgesName = new wxTextCtrl( m_LayersListPanel, wxID_ANY, LayerName( Edge_Cuts ),
-                                     wxDefaultPosition, wxDefaultSize, 0 );
+    m_PCBEdgesName =
+            new wxTextCtrl( m_LayersListPanel, wxID_ANY, LayerName( Edge_Cuts ), wxDefaultPosition, wxDefaultSize, 0 );
     m_LayersSizer->Add( m_PCBEdgesName, 0, wxEXPAND | wxRIGHT, 5 );
 
     m_PCBEdgesStaticText =
-            new wxStaticText( m_LayersListPanel, wxID_ANY, _( "Board contour" ),
-                              wxDefaultPosition, wxDefaultSize, 0 );
+            new wxStaticText( m_LayersListPanel, wxID_ANY, _( "Board contour" ), wxDefaultPosition, wxDefaultSize, 0 );
     m_PCBEdgesStaticText->Wrap( -1 );
     m_LayersSizer->Add( m_PCBEdgesStaticText, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT | wxLEFT, 5 );
 
-    m_MarginCheckBox = new wxCheckBox( m_LayersListPanel, wxID_ANY, wxEmptyString,
-                                       wxDefaultPosition, wxDefaultSize, 0 );
+    m_MarginCheckBox =
+            new wxCheckBox( m_LayersListPanel, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, 0 );
     m_LayersSizer->Add( m_MarginCheckBox, 0,
-                        wxLEFT | wxALIGN_CENTER_VERTICAL | wxALIGN_CENTER_HORIZONTAL
-                                | wxRESERVE_SPACE_EVEN_IF_HIDDEN,
+                        wxLEFT | wxALIGN_CENTER_VERTICAL | wxALIGN_CENTER_HORIZONTAL | wxRESERVE_SPACE_EVEN_IF_HIDDEN,
                         5 );
 
-    m_MarginName = new wxTextCtrl( m_LayersListPanel, wxID_ANY, LayerName( Margin ),
-                                   wxDefaultPosition, wxDefaultSize, 0 );
+    m_MarginName =
+            new wxTextCtrl( m_LayersListPanel, wxID_ANY, LayerName( Margin ), wxDefaultPosition, wxDefaultSize, 0 );
     m_LayersSizer->Add( m_MarginName, 0, wxEXPAND | wxRIGHT, 5 );
 
-    m_MarginStaticText =
-            new wxStaticText( m_LayersListPanel, wxID_ANY, _( "Board contour setback" ),
-                              wxDefaultPosition, wxDefaultSize, 0 );
+    m_MarginStaticText = new wxStaticText( m_LayersListPanel, wxID_ANY, _( "Board contour setback" ), wxDefaultPosition,
+                                           wxDefaultSize, 0 );
     m_MarginStaticText->Wrap( -1 );
     m_LayersSizer->Add( m_MarginStaticText, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT | wxLEFT, 5 );
 
-    m_Eco1CheckBox = new wxCheckBox( m_LayersListPanel, wxID_ANY, wxEmptyString,
-                                     wxDefaultPosition, wxDefaultSize, 0 );
-    m_LayersSizer->Add( m_Eco1CheckBox, 0,
-                        wxALIGN_CENTER_HORIZONTAL | wxALIGN_CENTER_VERTICAL | wxLEFT, 5 );
+    m_Eco1CheckBox = new wxCheckBox( m_LayersListPanel, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, 0 );
+    m_LayersSizer->Add( m_Eco1CheckBox, 0, wxALIGN_CENTER_HORIZONTAL | wxALIGN_CENTER_VERTICAL | wxLEFT, 5 );
 
-    m_Eco1Name = new wxTextCtrl( m_LayersListPanel, wxID_ANY, LayerName( Eco1_User ),
-                                 wxDefaultPosition, wxDefaultSize, 0 );
+    m_Eco1Name =
+            new wxTextCtrl( m_LayersListPanel, wxID_ANY, LayerName( Eco1_User ), wxDefaultPosition, wxDefaultSize, 0 );
     m_LayersSizer->Add( m_Eco1Name, 0, wxEXPAND | wxRIGHT, 5 );
 
-    m_Eco1StaticText = new wxStaticText( m_LayersListPanel, wxID_ANY, _( "Auxiliary" ),
-                                         wxDefaultPosition, wxDefaultSize, 0 );
+    m_Eco1StaticText =
+            new wxStaticText( m_LayersListPanel, wxID_ANY, _( "Auxiliary" ), wxDefaultPosition, wxDefaultSize, 0 );
     m_Eco1StaticText->Wrap( -1 );
     m_LayersSizer->Add( m_Eco1StaticText, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT | wxLEFT, 5 );
 
-    m_Eco2CheckBox = new wxCheckBox( m_LayersListPanel, wxID_ANY, wxEmptyString,
-                                     wxDefaultPosition, wxDefaultSize, 0 );
-    m_LayersSizer->Add( m_Eco2CheckBox, 0,
-                        wxALIGN_CENTER_HORIZONTAL | wxALIGN_CENTER_VERTICAL | wxLEFT, 5 );
+    m_Eco2CheckBox = new wxCheckBox( m_LayersListPanel, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, 0 );
+    m_LayersSizer->Add( m_Eco2CheckBox, 0, wxALIGN_CENTER_HORIZONTAL | wxALIGN_CENTER_VERTICAL | wxLEFT, 5 );
 
-    m_Eco2Name = new wxTextCtrl( m_LayersListPanel, wxID_ANY, LayerName( Eco2_User ),
-                                 wxDefaultPosition, wxDefaultSize, 0 );
+    m_Eco2Name =
+            new wxTextCtrl( m_LayersListPanel, wxID_ANY, LayerName( Eco2_User ), wxDefaultPosition, wxDefaultSize, 0 );
     m_LayersSizer->Add( m_Eco2Name, 0, wxEXPAND | wxRIGHT, 5 );
 
-    m_Eco2StaticText = new wxStaticText( m_LayersListPanel, wxID_ANY, _( "Auxiliary" ),
-                                         wxDefaultPosition, wxDefaultSize, 0 );
+    m_Eco2StaticText =
+            new wxStaticText( m_LayersListPanel, wxID_ANY, _( "Auxiliary" ), wxDefaultPosition, wxDefaultSize, 0 );
     m_Eco2StaticText->Wrap( -1 );
     m_LayersSizer->Add( m_Eco2StaticText, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT | wxLEFT, 5 );
 
-    m_CommentsCheckBox = new wxCheckBox( m_LayersListPanel, wxID_ANY, wxEmptyString,
-                                         wxDefaultPosition, wxDefaultSize, 0 );
+    m_CommentsCheckBox =
+            new wxCheckBox( m_LayersListPanel, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, 0 );
     m_CommentsCheckBox->SetToolTip( _( "If you want a separate layer for comments or notes" ) );
 
-    m_LayersSizer->Add( m_CommentsCheckBox, 0,
-                        wxALIGN_CENTER_HORIZONTAL | wxALIGN_CENTER_VERTICAL | wxLEFT, 5 );
+    m_LayersSizer->Add( m_CommentsCheckBox, 0, wxALIGN_CENTER_HORIZONTAL | wxALIGN_CENTER_VERTICAL | wxLEFT, 5 );
 
-    m_CommentsName = new wxTextCtrl( m_LayersListPanel, wxID_ANY, LayerName( Cmts_User ),
-                                     wxDefaultPosition, wxDefaultSize, 0 );
+    m_CommentsName =
+            new wxTextCtrl( m_LayersListPanel, wxID_ANY, LayerName( Cmts_User ), wxDefaultPosition, wxDefaultSize, 0 );
     m_LayersSizer->Add( m_CommentsName, 0, wxEXPAND | wxRIGHT, 5 );
 
-    m_CommentsStaticText = new wxStaticText( m_LayersListPanel, wxID_ANY, _( "Auxiliary" ),
-                                             wxDefaultPosition, wxDefaultSize, 0 );
+    m_CommentsStaticText =
+            new wxStaticText( m_LayersListPanel, wxID_ANY, _( "Auxiliary" ), wxDefaultPosition, wxDefaultSize, 0 );
     m_CommentsStaticText->Wrap( -1 );
     m_LayersSizer->Add( m_CommentsStaticText, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT | wxLEFT, 5 );
 
-    m_DrawingsCheckBox = new wxCheckBox( m_LayersListPanel, wxID_ANY, wxEmptyString,
-                                         wxDefaultPosition, wxDefaultSize, 0 );
+    m_DrawingsCheckBox =
+            new wxCheckBox( m_LayersListPanel, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, 0 );
     m_DrawingsCheckBox->SetToolTip( _( "If you want a layer for documentation drawings" ) );
 
-    m_LayersSizer->Add( m_DrawingsCheckBox, 0,
-                        wxALIGN_CENTER_HORIZONTAL | wxALIGN_CENTER_VERTICAL | wxLEFT, 5 );
+    m_LayersSizer->Add( m_DrawingsCheckBox, 0, wxALIGN_CENTER_HORIZONTAL | wxALIGN_CENTER_VERTICAL | wxLEFT, 5 );
 
-    m_DrawingsName = new wxTextCtrl( m_LayersListPanel, wxID_ANY, LayerName( Dwgs_User ),
-                                     wxDefaultPosition, wxDefaultSize, 0 );
+    m_DrawingsName =
+            new wxTextCtrl( m_LayersListPanel, wxID_ANY, LayerName( Dwgs_User ), wxDefaultPosition, wxDefaultSize, 0 );
     m_LayersSizer->Add( m_DrawingsName, 0, wxEXPAND | wxRIGHT, 5 );
 
-    m_DrawingsStaticText = new wxStaticText( m_LayersListPanel, wxID_ANY, _( "Auxiliary" ),
-                                             wxDefaultPosition, wxDefaultSize, 0 );
+    m_DrawingsStaticText =
+            new wxStaticText( m_LayersListPanel, wxID_ANY, _( "Auxiliary" ), wxDefaultPosition, wxDefaultSize, 0 );
     m_DrawingsStaticText->Wrap( -1 );
-    m_LayersSizer->Add( m_DrawingsStaticText, 0,
-                        wxALIGN_CENTER_VERTICAL | wxBOTTOM | wxLEFT | wxRIGHT, 5 );
+    m_LayersSizer->Add( m_DrawingsStaticText, 0, wxALIGN_CENTER_VERTICAL | wxBOTTOM | wxLEFT | wxRIGHT, 5 );
 
     mandatoryLayerCbSetup( *m_CrtYdBackCheckBox );
     mandatoryLayerCbSetup( *m_PCBEdgesCheckBox );
@@ -455,11 +410,15 @@ void PANEL_SETUP_LAYERS::initialize_layers_controls()
     m_layersControls.clear();
     m_LayersSizer->Clear( true );
     initialize_front_tech_layers();
-    m_layersControls[F_CrtYd] = PANEL_SETUP_LAYERS_CTLs( m_CrtYdFrontName, m_CrtYdFrontCheckBox, m_CrtYdFrontStaticText );
+    m_layersControls[F_CrtYd] =
+            PANEL_SETUP_LAYERS_CTLs( m_CrtYdFrontName, m_CrtYdFrontCheckBox, m_CrtYdFrontStaticText );
     m_layersControls[F_Fab] = PANEL_SETUP_LAYERS_CTLs( m_FabFrontName, m_FabFrontCheckBox, m_FabFrontStaticText );
-    m_layersControls[F_Adhes] = PANEL_SETUP_LAYERS_CTLs( m_AdhesFrontName, m_AdhesFrontCheckBox, m_AdhesFrontStaticText );
-    m_layersControls[F_Paste] = PANEL_SETUP_LAYERS_CTLs( m_SoldPFrontName, m_SoldPFrontCheckBox, m_SoldPFrontStaticText );
-    m_layersControls[F_SilkS] = PANEL_SETUP_LAYERS_CTLs( m_SilkSFrontName, m_SilkSFrontCheckBox, m_SilkSFrontStaticText );
+    m_layersControls[F_Adhes] =
+            PANEL_SETUP_LAYERS_CTLs( m_AdhesFrontName, m_AdhesFrontCheckBox, m_AdhesFrontStaticText );
+    m_layersControls[F_Paste] =
+            PANEL_SETUP_LAYERS_CTLs( m_SoldPFrontName, m_SoldPFrontCheckBox, m_SoldPFrontStaticText );
+    m_layersControls[F_SilkS] =
+            PANEL_SETUP_LAYERS_CTLs( m_SilkSFrontName, m_SilkSFrontCheckBox, m_SilkSFrontStaticText );
     m_layersControls[F_Mask] = PANEL_SETUP_LAYERS_CTLs( m_MaskFrontName, m_MaskFrontCheckBox, m_MaskFrontStaticText );
 
 
@@ -467,16 +426,18 @@ void PANEL_SETUP_LAYERS::initialize_layers_controls()
 
     for( auto it = layers.copper_layers_begin(); it != layers.copper_layers_end(); ++it )
     {
-        wxCheckBox* cb = new wxCheckBox( m_LayersListPanel, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, 0 );
+        wxCheckBox* cb =
+                new wxCheckBox( m_LayersListPanel, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, 0 );
         cb->SetToolTip( _( "Use the Physical Stackup page to change the number of copper layers." ) );
         cb->Disable();
 
-        m_LayersSizer->Add( cb, 0, wxALIGN_CENTER_HORIZONTAL|wxALIGN_CENTER_VERTICAL|wxLEFT, 5 );
+        m_LayersSizer->Add( cb, 0, wxALIGN_CENTER_HORIZONTAL | wxALIGN_CENTER_VERTICAL | wxLEFT, 5 );
 
-        wxTextCtrl* txt = new wxTextCtrl( m_LayersListPanel, wxID_ANY, LayerName( *it ), wxDefaultPosition, wxDefaultSize, 0 );
-        txt->SetToolTip( _("Layer Name") );
+        wxTextCtrl* txt =
+                new wxTextCtrl( m_LayersListPanel, wxID_ANY, LayerName( *it ), wxDefaultPosition, wxDefaultSize, 0 );
+        txt->SetToolTip( _( "Layer Name" ) );
 
-        m_LayersSizer->Add( txt, 0, wxEXPAND|wxRIGHT, 5 );
+        m_LayersSizer->Add( txt, 0, wxEXPAND | wxRIGHT, 5 );
 
         wxArrayString choices;
         choices.Add( _( "signal" ) );
@@ -485,10 +446,10 @@ void PANEL_SETUP_LAYERS::initialize_layers_controls()
         choices.Add( _( "jumper" ) );
         wxChoice* choice = new wxChoice( m_LayersListPanel, wxID_ANY, wxDefaultPosition, wxDefaultSize, choices, 0 );
         choice->SetSelection( 0 );
-        choice->SetToolTip( _("Copper layer type for Freerouter and other external routers.\n"
-                              "Power plane layers are removed from Freerouter's layer menus.") );
+        choice->SetToolTip( _( "Copper layer type for Freerouter and other external routers.\n"
+                               "Power plane layers are removed from Freerouter's layer menus." ) );
 
-        m_LayersSizer->Add( choice, 0, wxRIGHT|wxEXPAND, 5 );
+        m_LayersSizer->Add( choice, 0, wxRIGHT | wxEXPAND, 5 );
         m_layersControls[*it] = PANEL_SETUP_LAYERS_CTLs( txt, cb, choice );
     }
 
@@ -520,12 +481,11 @@ void PANEL_SETUP_LAYERS::initialize_layers_controls()
 
 void PANEL_SETUP_LAYERS::append_user_layer( PCB_LAYER_ID aLayer )
 {
-    wxCheckBox* cb = new wxCheckBox( m_LayersListPanel, wxID_ANY, wxEmptyString, wxDefaultPosition,
-                                     wxDefaultSize, 0 );
+    wxCheckBox* cb = new wxCheckBox( m_LayersListPanel, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, 0 );
     m_LayersSizer->Add( cb, 0, wxALIGN_CENTER_HORIZONTAL | wxALIGN_CENTER_VERTICAL | wxLEFT, 5 );
 
-    wxTextCtrl* txt = new wxTextCtrl( m_LayersListPanel, wxID_ANY, LayerName( aLayer ),
-                                      wxDefaultPosition, wxDefaultSize, 0 );
+    wxTextCtrl* txt =
+            new wxTextCtrl( m_LayersListPanel, wxID_ANY, LayerName( aLayer ), wxDefaultPosition, wxDefaultSize, 0 );
     txt->SetToolTip( _( "Layer Name" ) );
     m_LayersSizer->Add( txt, 0, wxEXPAND | wxRIGHT, 5 );
 
@@ -534,11 +494,9 @@ void PANEL_SETUP_LAYERS::append_user_layer( PCB_LAYER_ID aLayer )
     choices.Add( _( "Off-board, front" ) );
     choices.Add( _( "Off-board, back" ) );
 
-    wxChoice* choice = new wxChoice( m_LayersListPanel, wxID_ANY, wxDefaultPosition,
-                                     wxDefaultSize, choices, 0 );
+    wxChoice* choice = new wxChoice( m_LayersListPanel, wxID_ANY, wxDefaultPosition, wxDefaultSize, choices, 0 );
     choice->SetSelection( 0 );
-    choice->SetToolTip(
-            _( "Auxiliary layers do not flip with board side, while back and front layers do." ) );
+    choice->SetToolTip( _( "Auxiliary layers do not flip with board side, while back and front layers do." ) );
 
     m_LayersSizer->Add( choice, 0, wxEXPAND | wxRIGHT, 5 );
     m_layersControls[aLayer] = PANEL_SETUP_LAYERS_CTLs( txt, cb, choice );
@@ -635,16 +593,16 @@ void PANEL_SETUP_LAYERS::showBoardLayerNames()
 
     for( PCB_LAYER_ID layer : m_enabledLayers )
     {
-        wxControl*   ctl = getName( layer );
+        wxControl* ctl = getName( layer );
 
         if( ctl )
         {
             wxString lname = m_pcb->GetLayerName( layer );
 
             if( auto textCtl = dynamic_cast<wxTextCtrl*>( ctl ) )
-                textCtl->ChangeValue( lname );     // wxTextCtrl
+                textCtl->ChangeValue( lname ); // wxTextCtrl
             else
-                ctl->SetLabel( lname );         // wxStaticText
+                ctl->SetLabel( lname ); // wxStaticText
         }
     }
 }
@@ -652,7 +610,7 @@ void PANEL_SETUP_LAYERS::showBoardLayerNames()
 
 void PANEL_SETUP_LAYERS::showSelectedLayerCheckBoxes( const LSET& enabledLayers )
 {
-    for( auto& [layer,ctl] : m_layersControls )
+    for( auto& [layer, ctl] : m_layersControls )
         setLayerCheckBox( layer, enabledLayers.test( layer ) );
 }
 
@@ -665,15 +623,14 @@ void PANEL_SETUP_LAYERS::showLayerTypes()
     {
         wxChoice* ctl = getChoice( cu_layer );
 
-        switch ( m_pcb->GetLayerType( cu_layer ) )
+        switch( m_pcb->GetLayerType( cu_layer ) )
         {
-            case LT_SIGNAL: ctl->SetSelection( 0 ); break;
-            case LT_POWER:  ctl->SetSelection( 1 ); break;
-            case LT_MIXED:  ctl->SetSelection( 2 ); break;
-            case LT_JUMPER: ctl->SetSelection( 3 ); break;
-            default:        ctl->SetSelection( 0 );
+        case LT_SIGNAL: ctl->SetSelection( 0 ); break;
+        case LT_POWER: ctl->SetSelection( 1 ); break;
+        case LT_MIXED: ctl->SetSelection( 2 ); break;
+        case LT_JUMPER: ctl->SetSelection( 3 ); break;
+        default: ctl->SetSelection( 0 );
         }
-
     }
 
     layers = m_enabledLayers & LSET::UserDefinedLayersMask();
@@ -684,10 +641,10 @@ void PANEL_SETUP_LAYERS::showLayerTypes()
 
         switch( m_pcb->GetLayerType( layer ) )
         {
-        case LT_AUX:   ctl->SetSelection( 0 ); break;
+        case LT_AUX: ctl->SetSelection( 0 ); break;
         case LT_FRONT: ctl->SetSelection( 1 ); break;
-        case LT_BACK:  ctl->SetSelection( 2 ); break;
-        default:       ctl->SetSelection( 0 ); break;
+        case LT_BACK: ctl->SetSelection( 2 ); break;
+        default: ctl->SetSelection( 0 ); break;
         }
     }
 }
@@ -699,7 +656,7 @@ LSET PANEL_SETUP_LAYERS::GetUILayerMask()
 
     for( auto& [layer, _] : m_layersControls )
     {
-        wxCheckBox*  ctl = getCheckBox( layer );
+        wxCheckBox* ctl = getCheckBox( layer );
 
         if( ctl && ctl->IsChecked() )
             layerMaskResult.set( layer );
@@ -743,7 +700,6 @@ void PANEL_SETUP_LAYERS::setCopperLayerCheckBoxes( int copperCount )
         wxCheckBox* cb = getCheckBox( layer );
         mandatoryLayerCbSetup( *cb );
     }
-
 }
 
 
@@ -803,10 +759,10 @@ bool PANEL_SETUP_LAYERS::transferDataFromWindow()
 
             switch( getChoice( layer )->GetCurrentSelection() )
             {
-            case 0:  t = LT_SIGNAL;    break;
-            case 1:  t = LT_POWER;     break;
-            case 2:  t = LT_MIXED;     break;
-            case 3:  t = LT_JUMPER;    break;
+            case 0: t = LT_SIGNAL; break;
+            case 1: t = LT_POWER; break;
+            case 2: t = LT_MIXED; break;
+            case 3: t = LT_JUMPER; break;
             default: t = LT_UNDEFINED; break;
             }
 
@@ -822,9 +778,9 @@ bool PANEL_SETUP_LAYERS::transferDataFromWindow()
 
             switch( getChoice( layer )->GetCurrentSelection() )
             {
-            case 0:  t = LT_AUX;       break;
-            case 1:  t = LT_FRONT;     break;
-            case 2:  t = LT_BACK;      break;
+            case 0: t = LT_AUX; break;
+            case 1: t = LT_FRONT; break;
+            case 2: t = LT_BACK; break;
             default: t = LT_UNDEFINED; break;
             }
 
@@ -920,8 +876,7 @@ bool PANEL_SETUP_LAYERS::TransferDataFromWindow()
                     if( pad->HasExplicitDefinitionForLayer( layer ) )
                     {
                         items.push_back( pad );
-                        itemDescriptions.push_back( wxString::Format( _( "Pad %s of %s on %s" ),
-                                                                      pad->GetNumber(),
+                        itemDescriptions.push_back( wxString::Format( _( "Pad %s of %s on %s" ), pad->GetNumber(),
                                                                       footprint->GetReference(),
                                                                       m_pcb->GetLayerName( layer ) ) );
                     }
@@ -944,7 +899,8 @@ bool PANEL_SETUP_LAYERS::TransferDataFromWindow()
                         if( index >= 0 && index < (int) items.size() )
                         {
                             m_frame->GetToolManager()->RunAction( ACTIONS::selectionClear );
-                            m_frame->GetToolManager()->RunAction( ACTIONS::selectItem, static_cast<EDA_ITEM*>( items[index] ) );
+                            m_frame->GetToolManager()->RunAction( ACTIONS::selectItem,
+                                                                  static_cast<EDA_ITEM*>( items[index] ) );
                             m_frame->GetCanvas()->Refresh();
                         }
                     } );
@@ -978,8 +934,8 @@ bool PANEL_SETUP_LAYERS::TransferDataFromWindow()
 
 bool PANEL_SETUP_LAYERS::testLayerNames()
 {
-    std::vector<wxString>    names;
-    wxTextCtrl*  ctl;
+    std::vector<wxString> names;
+    wxTextCtrl*           ctl;
 
     for( PCB_LAYER_ID layer : LSET::AllLayersMask() )
     {
@@ -1010,7 +966,7 @@ bool PANEL_SETUP_LAYERS::testLayerNames()
 
         if( name.find_first_of( badchars ) != wxString::npos )
         {
-            wxString msg = wxString::Format(_( "%s are forbidden in layer names." ), badchars );
+            wxString msg = wxString::Format( _( "%s are forbidden in layer names." ), badchars );
             PAGED_DIALOG::GetDialog( this )->SetError( msg, this, ctl );
             return false;
         }
@@ -1025,7 +981,7 @@ bool PANEL_SETUP_LAYERS::testLayerNames()
         {
             if( name == existingName )
             {
-                wxString msg = wxString::Format(_( "Layer name '%s' already in use." ), name );
+                wxString msg = wxString::Format( _( "Layer name '%s' already in use." ), name );
                 PAGED_DIALOG::GetDialog( this )->SetError( msg, this, ctl );
                 return false;
             }
@@ -1134,7 +1090,7 @@ bool PANEL_SETUP_LAYERS::CheckCopperLayerCount( BOARD* aWorkingBoard, BOARD* aIm
 
     // Get the number of copper layers in the loaded board and the "import settings" board
     int currNumLayers = aWorkingBoard->GetCopperLayerCount();
-    int newNumLayers  = aImportedBoard->GetCopperLayerCount();
+    int newNumLayers = aImportedBoard->GetCopperLayerCount();
 
     if( newNumLayers < currNumLayers )
     {
@@ -1142,8 +1098,7 @@ bool PANEL_SETUP_LAYERS::CheckCopperLayerCount( BOARD* aWorkingBoard, BOARD* aIm
                                             "the current board (%i instead of %i).\n\n"
                                             "Continue and delete the extra inner copper layers "
                                             "from the current board?" ),
-                                         newNumLayers,
-                                         currNumLayers );
+                                         newNumLayers, currNumLayers );
 
         wxWindow* topLevelParent = wxGetTopLevelParent( this );
 
@@ -1181,13 +1136,11 @@ void PANEL_SETUP_LAYERS::addUserDefinedLayer( wxCommandEvent& aEvent [[maybe_unu
 
     if( list.empty() )
     {
-        DisplayErrorMessage( PAGED_DIALOG::GetDialog( this ),
-                             _( "All user-defined layers have already been added." ) );
+        DisplayErrorMessage( PAGED_DIALOG::GetDialog( this ), _( "All user-defined layers have already been added." ) );
         return;
     }
 
-    EDA_LIST_DIALOG dlg( PAGED_DIALOG::GetDialog( this ), _( "Add User-defined Layer" ),
-                         headers, list );
+    EDA_LIST_DIALOG dlg( PAGED_DIALOG::GetDialog( this ), _( "Add User-defined Layer" ), headers, list );
     dlg.SetListLabel( _( "Select layer to add:" ) );
     dlg.HideFilter();
 
@@ -1233,5 +1186,3 @@ void PANEL_SETUP_LAYERS::addUserDefinedLayer( wxCommandEvent& aEvent [[maybe_unu
     wxSizeEvent evt_size( m_LayersListPanel->GetSize() );
     m_LayersListPanel->GetEventHandler()->ProcessEvent( evt_size );
 }
-
-

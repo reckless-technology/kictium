@@ -48,14 +48,13 @@ static std::vector<wxString> SplitWords( const wxString& aName )
     std::vector<wxString> words;
     wxString              word;
 
-    auto flush =
-            [&]()
-            {
-                if( !word.IsEmpty() )
-                    words.push_back( word.Lower() );
+    auto flush = [&]()
+    {
+        if( !word.IsEmpty() )
+            words.push_back( word.Lower() );
 
-                word.clear();
-            };
+        word.clear();
+    };
 
     for( size_t ii = 0; ii < aName.length(); ++ii )
     {

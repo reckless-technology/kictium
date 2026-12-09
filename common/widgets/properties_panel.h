@@ -77,24 +77,15 @@ public:
 
     virtual void AfterCommit() {}
 
-    wxPropertyGrid* GetPropertyGrid()
-    {
-        return m_grid;
-    }
+    wxPropertyGrid* GetPropertyGrid() { return m_grid; }
 
-    int PropertiesCount() const
-    {
-        return m_displayed.size();
-    }
+    int PropertiesCount() const { return m_displayed.size(); }
 
-    const std::vector<PROPERTY_BASE*>& Properties() const
-    {
-        return m_displayed;
-    }
+    const std::vector<PROPERTY_BASE*>& Properties() const { return m_displayed; }
 
     void RecalculateSplitterPos();
 
-    void SetSplitterProportion( float aProportion );
+    void  SetSplitterProportion( float aProportion );
     float SplitterProportion() const { return m_splitter_key_proportion; }
 
     /// @return true while the grid shows the document's own properties because nothing is selected
@@ -137,8 +128,8 @@ protected:
     // Event handlers
     virtual void valueChanging( wxPropertyGridEvent& aEvent ) { aEvent.Skip(); }
     virtual void valueChanged( wxPropertyGridEvent& aEvent ) { aEvent.Skip(); }
-    void onCharHook( wxKeyEvent& aEvent );
-    void onShow( wxShowEvent& aEvent );
+    void         onCharHook( wxKeyEvent& aEvent );
+    void         onShow( wxShowEvent& aEvent );
 
     virtual void OnLanguageChanged( wxCommandEvent& aEvent );
 
@@ -149,9 +140,12 @@ protected:
     virtual void onLabelEditBegin( wxPropertyGridEvent& aEvent );
     virtual void onLabelEditEnding( wxPropertyGridEvent& aEvent );
 
-    virtual bool buildContextMenu( wxMenu& aMenu [[maybe_unused]], wxPGProperty* aPGProp [[maybe_unused]] ) { return false; }
+    virtual bool buildContextMenu( wxMenu& aMenu [[maybe_unused]], wxPGProperty* aPGProp [[maybe_unused]] )
+    {
+        return false;
+    }
     virtual void onNewItemLeftBlank( const wxString& aKey [[maybe_unused]] ) {}
-    void onRightClick( wxPropertyGridEvent& aEvent );
+    void         onRightClick( wxPropertyGridEvent& aEvent );
 
     void beginLabelEdit( const wxString& aKey, bool aStartBlank = false );
 
@@ -176,8 +170,8 @@ protected:
      * @param aChoices
      * @return true if the property is available for all the items in the selection
      */
-    bool extractValueAndWritability( const SELECTION& aSelection, const wxString& aPropName,
-                                     wxVariant& aValue, bool& aWritable, wxPGChoices& aChoices );
+    bool extractValueAndWritability( const SELECTION& aSelection, const wxString& aPropName, wxVariant& aValue,
+                                     bool& aWritable, wxPGChoices& aChoices );
 
     /**
      * Registers an overlay button on a category caption row.  The button is shown
@@ -195,9 +189,8 @@ protected:
      * @param aForceCategory optionally forces the category caption row to be emitted
      *        during rebuilds (only when aEnableFunc, if set, returns true).
      */
-    void addCategoryButton( const wxString& aGroupKey, const wxString& aTooltip,
-                            BITMAPS aBitmap, std::function<void()> aAction,
-                            std::function<bool()> aEnableFunc = nullptr,
+    void addCategoryButton( const wxString& aGroupKey, const wxString& aTooltip, BITMAPS aBitmap,
+                            std::function<void()> aAction, std::function<bool()> aEnableFunc = nullptr,
                             bool aForceCategory = false );
 
     /// Updates overlay button visibility/positions; called after rebuilds and on scroll.
@@ -211,14 +204,14 @@ protected:
     /// Find the caption row for the given untranslated group name, if present.
     wxPGProperty* categoryForGroup( const wxString& aGroupKey ) const;
 
-    wxStaticText*               m_caption;
+    wxStaticText* m_caption;
 
 public:
-    int                         m_SuppressGridChangeEvents;
-    bool                        m_ValueChangeVetoed;
+    int  m_SuppressGridChangeEvents;
+    bool m_ValueChangeVetoed;
 
 protected:
-    std::vector<PROPERTY_BASE*> m_displayed;    // no ownership of pointers
+    std::vector<PROPERTY_BASE*> m_displayed; // no ownership of pointers
     wxPropertyGrid*             m_grid;
     EDA_BASE_FRAME*             m_frame;
 
@@ -235,14 +228,14 @@ protected:
 
     struct CATEGORY_BUTTON
     {
-        BITMAP_BUTTON*           button;
-        wxString                 groupKey;      ///< untranslated group name of host category
-        std::function<void()>    action;
-        std::function<bool()>    enableFunc;    ///< optional extra enable predicate
+        BITMAP_BUTTON*        button;
+        wxString              groupKey; ///< untranslated group name of host category
+        std::function<void()> action;
+        std::function<bool()> enableFunc; ///< optional extra enable predicate
 
         /// Emit the category caption row even when it has no properties; the row is
         /// only forced on rebuilds where enableFunc() (if set) returns true.
-        bool                     forceCategory = false;
+        bool forceCategory = false;
     };
 
     std::vector<CATEGORY_BUTTON> m_categoryButtons;

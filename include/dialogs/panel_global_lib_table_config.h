@@ -48,7 +48,7 @@ class PANEL_GLOBAL_LIB_TABLE_CONFIG : public PANEL_GLOBAL_LIB_TABLE_CONFIG_BASE
 public:
     PANEL_GLOBAL_LIB_TABLE_CONFIG( wxWindow* aParent, const wxString& aTableName,
                                    std::shared_ptr<PANEL_GLOBAL_LIB_TABLE_CONFIG_MODEL> aModel,
-                                   const KIWAY::FACE_T                  aFaceType );
+                                   const KIWAY::FACE_T                                  aFaceType );
     virtual ~PANEL_GLOBAL_LIB_TABLE_CONFIG();
 
     virtual wxFileName GetGlobalTableFileName() = 0;
@@ -60,10 +60,10 @@ protected:
     virtual void onUpdateFilePicker( wxUpdateUIEvent& aEvent ) override;
     virtual void onUpdateDefaultSelection( wxUpdateUIEvent& aEvent ) override;
 
-    wxString m_tableName;
-    bool m_defaultFileFound;
-    KIWAY::FACE_T m_faceType;
+    wxString                                             m_tableName;
+    bool                                                 m_defaultFileFound;
+    KIWAY::FACE_T                                        m_faceType;
     std::shared_ptr<PANEL_GLOBAL_LIB_TABLE_CONFIG_MODEL> m_model;
 };
 
-#endif  // _DIALOG_GLOBAL_LIB_TABLE_CONFIG_H_
+#endif // _DIALOG_GLOBAL_LIB_TABLE_CONFIG_H_

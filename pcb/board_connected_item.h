@@ -43,7 +43,7 @@ class BOARD_CONNECTED_ITEM : public BOARD_ITEM
 public:
     BOARD_CONNECTED_ITEM( BOARD_ITEM* aParent, KICAD_T idtype );
 
-    void SetLayer( PCB_LAYER_ID aLayer ) override;
+    void         SetLayer( PCB_LAYER_ID aLayer ) override;
     PCB_LAYER_ID GetLayer() const override { return BOARD_ITEM::GetLayer(); }
 
     // Do not create a copy constructor & operator=.
@@ -61,27 +61,19 @@ public:
         case PCB_ARC_T:
         case PCB_VIA_T:
         case PCB_ZONE_T:
-        case PCB_SHAPE_T:
-            return true;
+        case PCB_SHAPE_T: return true;
 
-        default:
-            return false;
+        default: return false;
         }
     }
 
     /// @copydoc BOARD_ITEM::IsConnected()
-    bool IsConnected() const override
-    {
-        return true;
-    }
+    bool IsConnected() const override { return true; }
 
     /**
      * Return #NETINFO_ITEM object for a given item.
      */
-    NETINFO_ITEM* GetNet() const
-    {
-        return m_netinfo;
-    }
+    NETINFO_ITEM* GetNet() const { return m_netinfo; }
 
     /**
      * Set a NET_INFO object for the item.
@@ -90,10 +82,7 @@ public:
      * override this to drop aNetInfo before storing it.  Direct callers of
      * SetNet bypass the SetNetCode clamp, so this hook is essential.
      */
-    virtual void SetNet( NETINFO_ITEM* aNetInfo )
-    {
-        m_netinfo = aNetInfo;
-    }
+    virtual void SetNet( NETINFO_ITEM* aNetInfo ) { m_netinfo = aNetInfo; }
 
     /**
      * Assigns a net to this item from an API message.  If the net does not yet exist, it will be created.
@@ -125,10 +114,7 @@ public:
      */
     virtual bool SetNetCode( int aNetCode, bool aNoAssert );
 
-    void SetNetCode( int aNetCode )
-    {
-        SetNetCode( aNetCode, false );
-    }
+    void SetNetCode( int aNetCode ) { SetNetCode( aNetCode, false ); }
 
     /**
      * @return the full netname.
@@ -176,10 +162,7 @@ public:
      *
      * @return the clearance (if any is specified) in internal units.
      */
-    virtual std::optional<int> GetLocalClearance() const
-    {
-        return std::optional<int>();
-    }
+    virtual std::optional<int> GetLocalClearance() const { return std::optional<int>(); }
 
     /**
      * Return any local clearances set in the "classic" (ie: pre-rule) system.
@@ -208,23 +191,23 @@ public:
     void SetLocalRatsnestVisible( bool aVisible ) { m_localRatsnestVisible = aVisible; }
     bool GetLocalRatsnestVisible() const { return m_localRatsnestVisible; }
 
-    TEARDROP_PARAMETERS& GetTeardropParams() { return m_teardropParams; }
+    TEARDROP_PARAMETERS&       GetTeardropParams() { return m_teardropParams; }
     const TEARDROP_PARAMETERS& GetTeardropParams() const { return m_teardropParams; }
 
     void SetTeardropsEnabled( bool aEnable ) { m_teardropParams.m_Enabled = aEnable; }
     bool GetTeardropsEnabled() const { return m_teardropParams.m_Enabled; }
 
-    void SetTeardropBestLengthRatio( double aRatio ) { m_teardropParams.m_BestLengthRatio = aRatio; }
+    void   SetTeardropBestLengthRatio( double aRatio ) { m_teardropParams.m_BestLengthRatio = aRatio; }
     double GetTeardropBestLengthRatio() const { return m_teardropParams.m_BestLengthRatio; }
 
     void SetTeardropMaxLength( int aMaxLength ) { m_teardropParams.m_TdMaxLen = aMaxLength; }
-    int GetTeardropMaxLength() const { return m_teardropParams.m_TdMaxLen; }
+    int  GetTeardropMaxLength() const { return m_teardropParams.m_TdMaxLen; }
 
-    void SetTeardropBestWidthRatio( double aRatio ) { m_teardropParams.m_BestWidthRatio = aRatio; }
+    void   SetTeardropBestWidthRatio( double aRatio ) { m_teardropParams.m_BestWidthRatio = aRatio; }
     double GetTeardropBestWidthRatio() const { return m_teardropParams.m_BestWidthRatio; }
 
     void SetTeardropMaxWidth( int aMaxWidth ) { m_teardropParams.m_TdMaxWidth = aMaxWidth; }
-    int GetTeardropMaxWidth() const { return m_teardropParams.m_TdMaxWidth; }
+    int  GetTeardropMaxWidth() const { return m_teardropParams.m_TdMaxWidth; }
 
     void SetTeardropCurved( bool aCurve ) { m_teardropParams.m_CurvedEdges = aCurve; }
     bool GetTeardropCurved() const { return m_teardropParams.m_CurvedEdges; }
@@ -235,7 +218,7 @@ public:
     void SetTeardropAllowSpanTwoTracks( bool aAllow ) { m_teardropParams.m_AllowUseTwoTracks = aAllow; }
     bool GetTeardropAllowSpanTwoTracks() const { return m_teardropParams.m_AllowUseTwoTracks; }
 
-    void SetTeardropMaxTrackWidth( double aRatio ) { m_teardropParams.m_WidthtoSizeFilterRatio = aRatio; }
+    void   SetTeardropMaxTrackWidth( double aRatio ) { m_teardropParams.m_WidthtoSizeFilterRatio = aRatio; }
     double GetTeardropMaxTrackWidth() const { return m_teardropParams.m_WidthtoSizeFilterRatio; }
 
 protected:
@@ -248,7 +231,6 @@ protected:
 
 private:
     bool m_localRatsnestVisible;
-
 };
 
-#endif  // BOARD_CONNECTED_ITEM_H
+#endif // BOARD_CONNECTED_ITEM_H

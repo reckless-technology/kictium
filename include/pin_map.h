@@ -143,7 +143,7 @@ public:
     bool operator!=( const PIN_MAP_SET& aOther ) const { return !( *this == aOther ); }
 
 private:
-    std::vector<PIN_MAP> m_maps;   // ordered for stable file output
+    std::vector<PIN_MAP> m_maps; // ordered for stable file output
 };
 
 
@@ -207,10 +207,7 @@ struct KICOMMON_API PIN_MAP_INSTANCE_OVERRIDE
      *         mode and no edits.  The serialiser may omit the entire token
      *         when this returns true.
      */
-    bool IsDefault() const
-    {
-        return m_Mode == PIN_MAP_OVERRIDE_MODE::USE_LIBRARY_DEFAULT && m_Edits.empty();
-    }
+    bool IsDefault() const { return m_Mode == PIN_MAP_OVERRIDE_MODE::USE_LIBRARY_DEFAULT && m_Edits.empty(); }
 
     /**
      * @return true when this instance delegates to the unit-1 entry.  Legal
@@ -220,8 +217,7 @@ struct KICOMMON_API PIN_MAP_INSTANCE_OVERRIDE
 
     bool operator==( const PIN_MAP_INSTANCE_OVERRIDE& aOther ) const
     {
-        return m_Mode == aOther.m_Mode && m_ActiveMapName == aOther.m_ActiveMapName
-               && m_Edits == aOther.m_Edits;
+        return m_Mode == aOther.m_Mode && m_ActiveMapName == aOther.m_ActiveMapName && m_Edits == aOther.m_Edits;
     }
 
     bool operator!=( const PIN_MAP_INSTANCE_OVERRIDE& aOther ) const { return !( *this == aOther ); }
@@ -235,9 +231,8 @@ struct KICOMMON_API PIN_MAP_INSTANCE_OVERRIDE
  * A pin assigned to several pads is encoded with the bracketed stacked-pad notation, e.g.
  * { "4" -> { "4", "9" } } becomes the entry "4" -> "[4,9]".  Empty assignments are skipped.
  */
-KICOMMON_API PIN_MAP MakeLegacyPinMap(
-        const wxString& aName,
-        const std::unordered_map<wxString, std::vector<wxString>>& aAssignments );
+KICOMMON_API PIN_MAP MakeLegacyPinMap( const wxString&                                            aName,
+                                       const std::unordered_map<wxString, std::vector<wxString>>& aAssignments );
 
 
 /**
@@ -248,7 +243,7 @@ KICOMMON_API PIN_MAP MakeLegacyPinMap(
  * Returns an empty table when \a aArray is not an array.  Shared by the database and HTTP backends.
  */
 KICOMMON_API std::unordered_map<wxString, std::vector<wxString>>
-ParseLegacyPinAssignments( const nlohmann::json& aArray );
+             ParseLegacyPinAssignments( const nlohmann::json& aArray );
 
 /**
  * Parse the spec-form named maps from \a aParent["pin_maps"] into a PIN_MAP_SET (issue #2282).
@@ -264,5 +259,4 @@ KICOMMON_API PIN_MAP_SET ParsePinMapSet( const nlohmann::json& aParent );
  * Returns an empty list when the key is absent or not an array.  Shared by the database and HTTP
  * backends.
  */
-KICOMMON_API std::vector<ASSOCIATED_FOOTPRINT>
-ParseAssociatedFootprints( const nlohmann::json& aParent );
+KICOMMON_API std::vector<ASSOCIATED_FOOTPRINT> ParseAssociatedFootprints( const nlohmann::json& aParent );

@@ -53,10 +53,9 @@ wxString markText( const DRILL_SYMBOL_ASSIGNMENT& aSymbol, int aDiameter )
 {
     switch( aSymbol.m_MarkMode )
     {
-    case DRILL_MARK_MODE::LETTER:    return aSymbol.m_Letter;
-    case DRILL_MARK_MODE::SIZE_TEXT: return wxString::Format( wxT( "%.2f" ),
-                                                              pcbIUScale.IUTomm( aDiameter ) );
-    case DRILL_MARK_MODE::SHAPE:     break;
+    case DRILL_MARK_MODE::LETTER: return aSymbol.m_Letter;
+    case DRILL_MARK_MODE::SIZE_TEXT: return wxString::Format( wxT( "%.2f" ), pcbIUScale.IUTomm( aDiameter ) );
+    case DRILL_MARK_MODE::SHAPE: break;
     }
 
     return wxString::Format( _( "Shape %d" ), aSymbol.m_ShapeIndex + 1 );
@@ -168,27 +167,21 @@ void DIALOG_DRILL_GROUPS::Reload()
         if( group.m_IsSlot )
         {
             m_groupGrid->SetCellValue( r, COL_SIZE,
-                                       wxString::Format( wxT( "%.3f x %.3f" ),
-                                                         pcbIUScale.IUTomm( group.m_SizeXY.x ),
+                                       wxString::Format( wxT( "%.3f x %.3f" ), pcbIUScale.IUTomm( group.m_SizeXY.x ),
                                                          pcbIUScale.IUTomm( group.m_SizeXY.y ) ) );
         }
         else
         {
             m_groupGrid->SetCellValue( r, COL_SIZE,
-                                       wxString::Format( wxT( "%.3f" ),
-                                                         pcbIUScale.IUTomm( group.m_Diameter ) ) );
+                                       wxString::Format( wxT( "%.3f" ), pcbIUScale.IUTomm( group.m_Diameter ) ) );
         }
 
-        m_groupGrid->SetCellValue( r, COL_PLATING,
-                                   group.m_NotPlated ? _( "No" ) : _( "Yes" ) );
+        m_groupGrid->SetCellValue( r, COL_PLATING, group.m_NotPlated ? _( "No" ) : _( "Yes" ) );
         m_groupGrid->SetCellValue( r, COL_SPAN,
-                                   wxString::Format( wxT( "%s / %s" ),
-                                                     LSET::Name( group.m_TopLayer ),
+                                   wxString::Format( wxT( "%s / %s" ), LSET::Name( group.m_TopLayer ),
                                                      LSET::Name( group.m_BottomLayer ) ) );
-        m_groupGrid->SetCellValue( r, COL_OPS,
-                                   wxString::Format( wxT( "%d" ), group.m_OperationCount ) );
-        m_groupGrid->SetCellValue( r, COL_SITES,
-                                   wxString::Format( wxT( "%d" ), group.m_SiteCount ) );
+        m_groupGrid->SetCellValue( r, COL_OPS, wxString::Format( wxT( "%d" ), group.m_OperationCount ) );
+        m_groupGrid->SetCellValue( r, COL_SITES, wxString::Format( wxT( "%d" ), group.m_SiteCount ) );
     }
 
     m_groupGrid->AutoSizeColumns();
@@ -258,10 +251,9 @@ void DIALOG_DRILL_GROUPS::commitDetail( int aRow )
     if( const DRILL_SYMBOL_ASSIGNMENT* existing =
                 board->GetDesignSettings().GetDrillSymbolProfile().GetAssignment( group->m_SymbolKey ) )
     {
-        const bool same = existing->m_MarkMode == assignment.m_MarkMode
-                          && existing->m_ShapeIndex == assignment.m_ShapeIndex
-                          && existing->m_Letter == assignment.m_Letter
-                          && existing->m_Description == assignment.m_Description;
+        const bool same =
+                existing->m_MarkMode == assignment.m_MarkMode && existing->m_ShapeIndex == assignment.m_ShapeIndex
+                && existing->m_Letter == assignment.m_Letter && existing->m_Description == assignment.m_Description;
 
         if( same )
             return;
@@ -296,8 +288,7 @@ void DIALOG_DRILL_GROUPS::onGridSelect( wxGridEvent& aEvent )
 void DIALOG_DRILL_GROUPS::onFreezeChanged( wxCommandEvent& aEvent [[maybe_unused]] )
 {
     BOARD* board = m_frame->GetBoard();
-    board->GetDesignSettings().GetDrillSymbolProfile().SetFreezeAssignments(
-            m_freezeAssignments->GetValue() );
+    board->GetDesignSettings().GetDrillSymbolProfile().SetFreezeAssignments( m_freezeAssignments->GetValue() );
     board->BumpDrillModelGeneration();
 
     m_frame->OnModify();
@@ -327,7 +318,6 @@ void DIALOG_DRILL_GROUPS::onFlash( wxCommandEvent& aEvent [[maybe_unused]] )
     if( !items.empty() )
         m_frame->FocusOnItems( items );
 }
-
 
 
 void DIALOG_DRILL_GROUPS::onClose( wxCommandEvent& aEvent [[maybe_unused]] )

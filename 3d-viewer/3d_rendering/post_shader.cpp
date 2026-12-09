@@ -18,7 +18,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
- /**
+/**
  * @file post_shader.cpp
  * @brief A base class to create post shaders.
  */
@@ -30,16 +30,16 @@
 
 
 POST_SHADER::POST_SHADER( const CAMERA& aCamera ) :
-    m_camera( aCamera )
+        m_camera( aCamera )
 {
-    m_size    = SFVEC2UI( 0, 0 );
+    m_size = SFVEC2UI( 0, 0 );
     m_normals = nullptr;
-    m_color   = nullptr;
-    m_depth   = nullptr;
-    m_wc_hitposition    = nullptr;
+    m_color = nullptr;
+    m_depth = nullptr;
+    m_wc_hitposition = nullptr;
     m_shadow_att_factor = nullptr;
-    m_tmin    = FLT_MAX;
-    m_tmax    = FLT_MIN;
+    m_tmin = FLT_MAX;
+    m_tmax = FLT_MIN;
 }
 
 
@@ -59,8 +59,8 @@ void POST_SHADER::UpdateSize( unsigned int xSize, unsigned int ySize )
     const unsigned int n_elements = xSize * ySize;
 
     m_normals = new SFVEC3F[n_elements];
-    m_color   = new SFVEC4F[n_elements];
-    m_depth   = new float[n_elements];
+    m_color = new SFVEC4F[n_elements];
+    m_depth = new float[n_elements];
     m_wc_hitposition = new SFVEC3F[n_elements];
     m_shadow_att_factor = new float[n_elements];
 }
@@ -72,9 +72,8 @@ void POST_SHADER::UpdateSize( const SFVEC2UI& aSize )
 }
 
 
-void POST_SHADER::SetPixelData( unsigned int x, unsigned int y, const SFVEC3F& aNormal,
-                                const SFVEC4F& aColor, const SFVEC3F& aHitPosition,
-                                float aDepth, float aShadowAttFactor )
+void POST_SHADER::SetPixelData( unsigned int x, unsigned int y, const SFVEC3F& aNormal, const SFVEC4F& aColor,
+                                const SFVEC3F& aHitPosition, float aDepth, float aShadowAttFactor )
 {
     wxASSERT( x < m_size.x );
     wxASSERT( y < m_size.y );
@@ -82,11 +81,11 @@ void POST_SHADER::SetPixelData( unsigned int x, unsigned int y, const SFVEC3F& a
 
     const unsigned int idx = x + y * m_size.x;
 
-    m_normals[ idx ] = aNormal;
-    m_color  [ idx ] = aColor;
-    m_depth  [ idx ] = aDepth;
-    m_shadow_att_factor [ idx ] = aShadowAttFactor;
-    m_wc_hitposition[ idx ] = aHitPosition;
+    m_normals[idx] = aNormal;
+    m_color[idx] = aColor;
+    m_depth[idx] = aDepth;
+    m_shadow_att_factor[idx] = aShadowAttFactor;
+    m_wc_hitposition[idx] = aHitPosition;
 
 
     if( aDepth > FLT_EPSILON )
@@ -153,7 +152,7 @@ const SFVEC4F& POST_SHADER::GetColorAt( const SFVEC2I& aPos ) const
 
 const SFVEC4F& POST_SHADER::GetColorAtNotProtected( const SFVEC2I& aPos ) const
 {
-    return m_color[ aPos.x + m_size.x * aPos.y ];
+    return m_color[aPos.x + m_size.x * aPos.y];
 }
 
 
@@ -168,7 +167,7 @@ float POST_SHADER::GetDepthNormalizedAt( const SFVEC2I& aPos ) const
     const float depth = m_depth[GetIndex( aPos )];
 
     if( depth >= m_tmin )
-        return (depth - m_tmin) / (m_tmax - m_tmin);
+        return ( depth - m_tmin ) / ( m_tmax - m_tmin );
 
     return 0.0f;
 }
@@ -195,13 +194,13 @@ void POST_SHADER::DebugBuffersOutputAsImages() const
     // Normalize depth
     float* normalizedDepth = (float*) malloc( static_cast<size_t>( m_size.x ) * m_size.y * sizeof( float ) );
 
-    float *normalizedDepthPTr = normalizedDepth;
+    float* normalizedDepthPTr = normalizedDepth;
 
     for( unsigned int iy = 0; iy < m_size.y; ++iy )
     {
         for( unsigned int ix = 0; ix < m_size.x; ++ix )
         {
-            *normalizedDepthPTr = GetDepthNormalizedAt( SFVEC2I( ix, iy) );
+            *normalizedDepthPTr = GetDepthNormalizedAt( SFVEC2I( ix, iy ) );
             normalizedDepthPTr++;
         }
     }

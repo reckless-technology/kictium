@@ -21,7 +21,7 @@
 #include <page_info.h>
 #include <macros.h>
 #include <eda_units.h>
-#include <richio.h>         // for OUTPUTFORMATTER and IO_ERROR
+#include <richio.h> // for OUTPUTFORMATTER and IO_ERROR
 #include <string_utils.h>
 #include <magic_enum.hpp>
 
@@ -57,13 +57,13 @@ std::vector<PAGE_INFO> PAGE_INFO::standardPageSizes = {
     PAGE_INFO( VECTOR2D( 32000, 32000 ), PAGE_SIZE_TYPE::GERBER, wxPAPER_NONE ),
     PAGE_INFO( VECTOR2D( 17000, 11000 ), PAGE_SIZE_TYPE::User, wxPAPER_NONE, _HKI( "User (Custom)" ) ),
 
-    PAGE_INFO( VECTOR2D( 11000, 8500 ), PAGE_SIZE_TYPE::USLetter, wxPAPER_LETTER, _HKI("US Letter 8.5 x 11in") ),
-    PAGE_INFO( VECTOR2D( 14000, 8500 ), PAGE_SIZE_TYPE::USLegal, wxPAPER_LEGAL, _HKI("US Legal 8.5 x 14in") ),
-    PAGE_INFO( VECTOR2D( 17000, 11000 ), PAGE_SIZE_TYPE::USLedger, wxPAPER_TABLOID, _HKI("US Ledger 11 x 17in") )
+    PAGE_INFO( VECTOR2D( 11000, 8500 ), PAGE_SIZE_TYPE::USLetter, wxPAPER_LETTER, _HKI( "US Letter 8.5 x 11in" ) ),
+    PAGE_INFO( VECTOR2D( 14000, 8500 ), PAGE_SIZE_TYPE::USLegal, wxPAPER_LEGAL, _HKI( "US Legal 8.5 x 14in" ) ),
+    PAGE_INFO( VECTOR2D( 17000, 11000 ), PAGE_SIZE_TYPE::USLedger, wxPAPER_TABLOID, _HKI( "US Ledger 11 x 17in" ) )
 };
 
 // Custom paper size for next instantiation of type "User"
-double PAGE_INFO::s_user_width  = 17000;
+double PAGE_INFO::s_user_width = 17000;
 double PAGE_INFO::s_user_height = 11000;
 
 
@@ -115,10 +115,10 @@ bool PAGE_INFO::SetType( PAGE_SIZE_TYPE aType, bool aIsPortrait )
     bool rc = true;
 
     auto result = std::find_if( standardPageSizes.begin(), standardPageSizes.end(),
-                  [aType]( const PAGE_INFO& p )
-                  {
-                      return p.m_type == aType;
-                  } );
+                                [aType]( const PAGE_INFO& p )
+                                {
+                                    return p.m_type == aType;
+                                } );
 
     if( result != standardPageSizes.end() )
         *this = *result;
@@ -240,8 +240,7 @@ void PAGE_INFO::Format( OUTPUTFORMATTER* aFormatter ) const
     // Internally, the page size is in mils
     if( GetType() == PAGE_SIZE_TYPE::User )
     {
-        aFormatter->Print( " %s %s",
-                           FormatDouble2Str( GetWidthMils() * 25.4 / 1000.0 ).c_str(),
+        aFormatter->Print( " %s %s", FormatDouble2Str( GetWidthMils() * 25.4 / 1000.0 ).c_str(),
                            FormatDouble2Str( GetHeightMils() * 25.4 / 1000.0 ).c_str() );
     }
 

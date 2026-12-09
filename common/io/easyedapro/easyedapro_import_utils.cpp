@@ -158,8 +158,8 @@ LIB_ID EASYEDAPRO::ToKiCadLibID( const wxString& aLibName, const wxString& aLibR
 }
 
 
-std::vector<IMPORT_PROJECT_DESC>
-EASYEDAPRO::ProjectToSelectorDialog( const nlohmann::json& aProject, bool aPcbOnly, bool aSchOnly )
+std::vector<IMPORT_PROJECT_DESC> EASYEDAPRO::ProjectToSelectorDialog( const nlohmann::json& aProject, bool aPcbOnly,
+                                                                      bool aSchOnly )
 {
     std::vector<IMPORT_PROJECT_DESC> result;
 
@@ -253,8 +253,7 @@ EASYEDAPRO::ProjectToSelectorDialog( const nlohmann::json& aProject, bool aPcbOn
 }
 
 
-nlohmann::json EASYEDAPRO::FindJsonFile( const wxString&           aZipFileName,
-                                         const std::set<wxString>& aFileNames )
+nlohmann::json EASYEDAPRO::FindJsonFile( const wxString& aZipFileName, const std::set<wxString>& aFileNames )
 {
     std::shared_ptr<wxZipEntry> entry;
     wxFFileInputStream          in( aZipFileName );
@@ -293,22 +292,22 @@ nlohmann::json EASYEDAPRO::FindJsonFile( const wxString&           aZipFileName,
 
 nlohmann::json EASYEDAPRO::ReadProjectOrDeviceFile( const wxString& aZipFileName )
 {
-    static const std::set<wxString> c_files = { wxS( "project.json" ), wxS( "device.json" ),
-                                                wxS( "footprint.json" ), wxS( "symbol.json" ) };
+    static const std::set<wxString> c_files = { wxS( "project.json" ), wxS( "device.json" ), wxS( "footprint.json" ),
+                                                wxS( "symbol.json" ) };
 
     nlohmann::json j = FindJsonFile( aZipFileName, c_files );
 
     if( !j.is_null() )
         return j;
 
-    THROW_IO_ERRORF(  _( "'%s' does not appear to be a valid EasyEDA (JLCEDA) Pro project or library file. "
-                         "Cannot find project.json or device.json." ), aZipFileName );
+    THROW_IO_ERRORF( _( "'%s' does not appear to be a valid EasyEDA (JLCEDA) Pro project or library file. "
+                        "Cannot find project.json or device.json." ),
+                     aZipFileName );
 }
 
 
-void EASYEDAPRO::IterateZipFiles(
-        const wxString&                                                         aFileName,
-        std::function<bool( const wxString&, const wxString&, wxInputStream& )> aCallback )
+void EASYEDAPRO::IterateZipFiles( const wxString&                                                         aFileName,
+                                  std::function<bool( const wxString&, const wxString&, wxInputStream& )> aCallback )
 {
     std::shared_ptr<wxZipEntry> entry;
     wxFFileInputStream          in( aFileName );
@@ -339,7 +338,7 @@ void EASYEDAPRO::IterateZipFiles(
 }
 
 
-std::vector<nlohmann::json> EASYEDAPRO::ParseJsonLines( wxInputStream&  aInput, const wxString& aSource )
+std::vector<nlohmann::json> EASYEDAPRO::ParseJsonLines( wxInputStream& aInput, const wxString& aSource )
 {
     // wxTextInputStream reads a byte at a time, so an unbuffered zip stream inflates per character
     wxBufferedInputStream buffered( aInput, 64 * 1024 );
@@ -366,8 +365,8 @@ std::vector<nlohmann::json> EASYEDAPRO::ParseJsonLines( wxInputStream&  aInput, 
         }
         catch( nlohmann::json::exception& e )
         {
-            wxLogTrace( traceEasyEdaIo, wxT( "Cannot parse JSON line %d in '%s': %s" ),
-                                            currentLine, aSource, e.what() );
+            wxLogTrace( traceEasyEdaIo, wxT( "Cannot parse JSON line %d in '%s': %s" ), currentLine, aSource,
+                        e.what() );
         }
 
         currentLine++;
@@ -377,8 +376,8 @@ std::vector<nlohmann::json> EASYEDAPRO::ParseJsonLines( wxInputStream&  aInput, 
 }
 
 
-std::vector<std::vector<nlohmann::json>>
-EASYEDAPRO::ParseJsonLinesWithSeparation( wxInputStream& aInput, const wxString& aSource )
+std::vector<std::vector<nlohmann::json>> EASYEDAPRO::ParseJsonLinesWithSeparation( wxInputStream&  aInput,
+                                                                                   const wxString& aSource )
 {
     wxBufferedInputStream buffered( aInput, 64 * 1024 );
     wxTextInputStream     txt( buffered, wxS( " " ), wxConvUTF8 );
@@ -406,8 +405,8 @@ EASYEDAPRO::ParseJsonLinesWithSeparation( wxInputStream& aInput, const wxString&
         }
         catch( nlohmann::json::exception& e )
         {
-            wxLogTrace( traceEasyEdaIo, wxT( "Cannot parse JSON line %d in '%s': %s" ),
-                                            currentLine, aSource, e.what() );
+            wxLogTrace( traceEasyEdaIo, wxT( "Cannot parse JSON line %d in '%s': %s" ), currentLine, aSource,
+                        e.what() );
         }
 
         currentLine++;
@@ -417,8 +416,7 @@ EASYEDAPRO::ParseJsonLinesWithSeparation( wxInputStream& aInput, const wxString&
 }
 
 
-std::map<wxString, wxString>
-EASYEDAPRO::AnyMapToStringMap( const std::map<wxString, nlohmann::json>& aInput )
+std::map<wxString, wxString> EASYEDAPRO::AnyMapToStringMap( const std::map<wxString, nlohmann::json>& aInput )
 {
     std::map<wxString, wxString> stringMap;
 
@@ -646,7 +644,7 @@ std::map<wxString, EASYEDAPRO::BLOB> EASYEDAPRO::BuildV3BlobMap( const V3_DOC_PA
             catch( nlohmann::json::exception& e )
             {
                 wxLogTrace( traceEasyEdaIo, wxT( "EasyEDA Pro v3 blob in '%s' was skipped due to parse error: %s" ),
-                                                blobDocUuid, e.what() );
+                            blobDocUuid, e.what() );
             }
         }
     }
@@ -699,7 +697,7 @@ wxString EASYEDAPRO::KeywordsFromV3Tags( const nlohmann::json& aTags )
 }
 
 
-wxString EASYEDAPRO::ResolveDeviceFieldVariables( const wxString&                      aInput,
+wxString EASYEDAPRO::ResolveDeviceFieldVariables( const wxString&                     aInput,
                                                   const std::map<wxString, wxString>& aDeviceAttributes )
 {
     wxString inputText = aInput;
@@ -740,8 +738,7 @@ wxString EASYEDAPRO::ResolveDeviceFieldVariables( const wxString&               
                 if( !endFound )
                     return inputText;
 
-                wxString varValue =
-                        get_def( aDeviceAttributes, varName, wxString::Format( wxS( "{%s!}" ), varName ) );
+                wxString varValue = get_def( aDeviceAttributes, varName, wxString::Format( wxS( "{%s!}" ), varName ) );
 
                 resolvedText << varValue;
                 variableCount++;
@@ -782,9 +779,9 @@ wxString EASYEDAPRO::MakeUniqueLibName( std::set<wxString>& aUsedNames, const wx
 }
 
 
-std::map<wxString, wxString> EASYEDAPRO::BuildV3DeviceLibNames( nlohmann::json& aProject,
-                                                               const std::map<wxString, PRJ_DEVICE>& aDevices,
-                                                               std::set<wxString>* aUsedNames )
+std::map<wxString, wxString> EASYEDAPRO::BuildV3DeviceLibNames( nlohmann::json&                       aProject,
+                                                                const std::map<wxString, PRJ_DEVICE>& aDevices,
+                                                                std::set<wxString>*                   aUsedNames )
 {
     std::map<wxString, wxString> deviceLibNames;
     std::set<wxString>           localUsedNames;
@@ -821,8 +818,7 @@ wxString EASYEDAPRO::LookupV3DeviceLibName( const nlohmann::json& aProject, cons
 }
 
 
-EASYEDAPRO::V3_DEVICE_DATA EASYEDAPRO::GetV3DeviceData( const nlohmann::json& aProject,
-                                                        const wxString&       aDeviceUuid )
+EASYEDAPRO::V3_DEVICE_DATA EASYEDAPRO::GetV3DeviceData( const nlohmann::json& aProject, const wxString& aDeviceUuid )
 {
     V3_DEVICE_DATA data;
 
@@ -874,8 +870,7 @@ void EASYEDAPRO::ForEachImportedDeviceField(
         if( !valOpt || valOpt->empty() )
             continue;
 
-        aCallback( attrKey,
-                   NormalizeEasyEDAText( ResolveDeviceFieldVariables( *valOpt, aDeviceAttributes ) ) );
+        aCallback( attrKey, NormalizeEasyEDAText( ResolveDeviceFieldVariables( *valOpt, aDeviceAttributes ) ) );
     }
 }
 

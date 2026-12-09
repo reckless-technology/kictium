@@ -132,7 +132,10 @@ public:
      *
      * @param aInherit Observable to share the subscription list with.
      */
-    OBSERVABLE( OBSERVABLE& aInherit ) : OBSERVABLE_BASE( aInherit ) {}
+    OBSERVABLE( OBSERVABLE& aInherit ) :
+            OBSERVABLE_BASE( aInherit )
+    {
+    }
 
     /**
      * Add a subscription without RAII link.
@@ -211,8 +214,7 @@ public:
      * @param aArgs is a list of arguments to each notification call, will be perfectly forwarded.
      */
     template <typename... Args1, typename... Args2>
-    void NotifyIgnore( void ( ObserverInterface::*Ptr )( Args1... ), ObserverInterface* aIgnore,
-                       Args2&&... aArgs )
+    void NotifyIgnore( void ( ObserverInterface::*Ptr )( Args1... ), ObserverInterface* aIgnore, Args2&&... aArgs )
     {
         static_assert( sizeof...( Args1 ) == sizeof...( Args2 ), "argument counts don't match" );
 
@@ -236,7 +238,6 @@ public:
                 leave_iteration();
                 throw;
             }
-
         }
     }
 };

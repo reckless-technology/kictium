@@ -78,8 +78,7 @@ private:
     // On MacOS (at least) SetFocus() calls made in the constructor will fail because a
     // window that isn't yet visible will return false to AcceptsFocus().  So we must delay
     // the initial-focus SetFocus() call to the first paint event.
-    bool                  m_firstPaintEvent;
+    bool m_firstPaintEvent;
 };
 
-#endif  // SYMBOL_CHOOSER_FRAME_H
-
+#endif // SYMBOL_CHOOSER_FRAME_H

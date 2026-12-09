@@ -40,15 +40,9 @@ public:
 protected:
     void onOkButtonClicked( wxCommandEvent& aEvent ) override;
 
-    void onSelectAll( wxCommandEvent& event [[maybe_unused]] ) override
-    {
-        checkAll( true );
-    }
+    void onSelectAll( wxCommandEvent& event [[maybe_unused]] ) override { checkAll( true ); }
 
-    void onSelectNone( wxCommandEvent& event [[maybe_unused]] ) override
-    {
-        checkAll( false );
-    }
+    void onSelectNone( wxCommandEvent& event [[maybe_unused]] ) override { checkAll( false ); }
 
     /// Select or deselect all fields in the listbox widget.
     void checkAll( bool aCheck );
@@ -63,4 +57,3 @@ private:
     /// Index in the list control for each MANDATORY_FIELD type
     std::map<FIELD_T, int> m_mandatoryFieldListIndexes;
 };
-

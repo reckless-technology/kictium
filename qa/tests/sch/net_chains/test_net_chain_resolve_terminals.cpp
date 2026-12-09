@@ -33,19 +33,14 @@
 // exercise the resolver without exposing it on the public API. Mirrors the existing
 // boost_test_inject_committed_net_chain pattern.
 SCH_NETCHAIN* boost_test_resolve_potential_chain_by_terminals(
-        const std::pair<std::pair<wxString, wxString>,
-                        std::pair<wxString, wxString>>& aTerms,
-        const std::map<std::pair<wxString, wxString>, wxString>& aRefPinToNet,
-        const std::vector<std::unique_ptr<SCH_NETCHAIN>>& aPotentials,
-        const wxString& aChainName )
+        const std::pair<std::pair<wxString, wxString>, std::pair<wxString, wxString>>& aTerms,
+        const std::map<std::pair<wxString, wxString>, wxString>&                       aRefPinToNet,
+        const std::vector<std::unique_ptr<SCH_NETCHAIN>>& aPotentials, const wxString& aChainName )
 {
-    CONNECTION_GRAPH::CHAIN_TERMINAL_REFS termRefs{
-        { aTerms.first.first, aTerms.first.second },
-        { aTerms.second.first, aTerms.second.second }
-    };
+    CONNECTION_GRAPH::CHAIN_TERMINAL_REFS termRefs{ { aTerms.first.first, aTerms.first.second },
+                                                    { aTerms.second.first, aTerms.second.second } };
 
-    return CONNECTION_GRAPH::resolvePotentialChainByTerminals( termRefs, aRefPinToNet,
-                                                               aPotentials, aChainName );
+    return CONNECTION_GRAPH::resolvePotentialChainByTerminals( termRefs, aRefPinToNet, aPotentials, aChainName );
 }
 
 
@@ -64,8 +59,7 @@ using REF_PIN_TO_NET = std::map<REF_PIN_KEY, wxString>;
 using TERM_PAIR = std::pair<REF_PIN_KEY, REF_PIN_KEY>;
 
 
-static std::unique_ptr<SCH_NETCHAIN> makePotential( const wxString& aName,
-                                                    std::initializer_list<wxString> aNets )
+static std::unique_ptr<SCH_NETCHAIN> makePotential( const wxString& aName, std::initializer_list<wxString> aNets )
 {
     auto sig = std::make_unique<SCH_NETCHAIN>();
     sig->SetName( aName );
@@ -92,13 +86,10 @@ BOOST_AUTO_TEST_CASE( PicksChainContainingBothTerminalNets )
     // Second in vector matches both endpoints. This is the correct candidate.
     potentials.push_back( makePotential( wxT( "potB" ), { wxT( "/SHARED" ), wxT( "/TARGET_TO" ) } ) );
 
-    TERM_PAIR terms{
-        { wxT( "U1" ), wxT( "1" ) },
-        { wxT( "U3" ), wxT( "5" ) }
-    };
+    TERM_PAIR terms{ { wxT( "U1" ), wxT( "1" ) }, { wxT( "U3" ), wxT( "5" ) } };
 
-    SCH_NETCHAIN* match = boost_test_resolve_potential_chain_by_terminals(
-            terms, refPinToNet, potentials, wxT( "TEST_CHAIN" ) );
+    SCH_NETCHAIN* match =
+            boost_test_resolve_potential_chain_by_terminals( terms, refPinToNet, potentials, wxT( "TEST_CHAIN" ) );
 
     BOOST_REQUIRE( match );
     BOOST_CHECK_EQUAL( match->GetName(), wxT( "potB" ) );
@@ -113,16 +104,12 @@ BOOST_AUTO_TEST_CASE( ReturnsNullWhenNoPotentialSpansBothEndpoints )
 
     std::vector<std::unique_ptr<SCH_NETCHAIN>> potentials;
     potentials.push_back( makePotential( wxT( "potA" ), { wxT( "/SHARED" ), wxT( "/OTHER" ) } ) );
-    potentials.push_back( makePotential( wxT( "potB" ), { wxT( "/UNRELATED_FROM" ),
-                                                          wxT( "/TARGET_TO" ) } ) );
+    potentials.push_back( makePotential( wxT( "potB" ), { wxT( "/UNRELATED_FROM" ), wxT( "/TARGET_TO" ) } ) );
 
-    TERM_PAIR terms{
-        { wxT( "U1" ), wxT( "1" ) },
-        { wxT( "U3" ), wxT( "5" ) }
-    };
+    TERM_PAIR terms{ { wxT( "U1" ), wxT( "1" ) }, { wxT( "U3" ), wxT( "5" ) } };
 
-    SCH_NETCHAIN* match = boost_test_resolve_potential_chain_by_terminals(
-            terms, refPinToNet, potentials, wxT( "TEST_CHAIN" ) );
+    SCH_NETCHAIN* match =
+            boost_test_resolve_potential_chain_by_terminals( terms, refPinToNet, potentials, wxT( "TEST_CHAIN" ) );
 
     BOOST_CHECK( match == nullptr );
 }
@@ -136,13 +123,10 @@ BOOST_AUTO_TEST_CASE( ReturnsNullWhenEitherTerminalUnresolvable )
     std::vector<std::unique_ptr<SCH_NETCHAIN>> potentials;
     potentials.push_back( makePotential( wxT( "potA" ), { wxT( "/SHARED" ), wxT( "/X" ) } ) );
 
-    TERM_PAIR terms{
-        { wxT( "U1" ), wxT( "1" ) },
-        { wxT( "MISSING" ), wxT( "9" ) }
-    };
+    TERM_PAIR terms{ { wxT( "U1" ), wxT( "1" ) }, { wxT( "MISSING" ), wxT( "9" ) } };
 
-    SCH_NETCHAIN* match = boost_test_resolve_potential_chain_by_terminals(
-            terms, refPinToNet, potentials, wxT( "TEST_CHAIN" ) );
+    SCH_NETCHAIN* match =
+            boost_test_resolve_potential_chain_by_terminals( terms, refPinToNet, potentials, wxT( "TEST_CHAIN" ) );
 
     BOOST_CHECK( match == nullptr );
 }
@@ -157,13 +141,10 @@ BOOST_AUTO_TEST_CASE( SwappedTerminalOrderStillResolves )
     std::vector<std::unique_ptr<SCH_NETCHAIN>> potentials;
     potentials.push_back( makePotential( wxT( "pot" ), { wxT( "/A" ), wxT( "/B" ) } ) );
 
-    TERM_PAIR terms{
-        { wxT( "U2" ), wxT( "2" ) },
-        { wxT( "U1" ), wxT( "1" ) }
-    };
+    TERM_PAIR terms{ { wxT( "U2" ), wxT( "2" ) }, { wxT( "U1" ), wxT( "1" ) } };
 
-    SCH_NETCHAIN* match = boost_test_resolve_potential_chain_by_terminals(
-            terms, refPinToNet, potentials, wxT( "pot" ) );
+    SCH_NETCHAIN* match =
+            boost_test_resolve_potential_chain_by_terminals( terms, refPinToNet, potentials, wxT( "pot" ) );
 
     BOOST_REQUIRE( match );
     BOOST_CHECK_EQUAL( match->GetName(), wxT( "pot" ) );
@@ -182,16 +163,12 @@ BOOST_AUTO_TEST_CASE( ResolvesWhenOneEndpointIsUnnamedSyntheticName )
     refPinToNet[{ wxT( "U2" ), wxT( "2" ) }] = wxT( "__SG_42" );
 
     std::vector<std::unique_ptr<SCH_NETCHAIN>> potentials;
-    potentials.push_back( makePotential( wxT( "pot" ),
-                                         { wxT( "/NAMED_SIDE" ), wxT( "__SG_42" ) } ) );
+    potentials.push_back( makePotential( wxT( "pot" ), { wxT( "/NAMED_SIDE" ), wxT( "__SG_42" ) } ) );
 
-    TERM_PAIR terms{
-        { wxT( "U1" ), wxT( "1" ) },
-        { wxT( "U2" ), wxT( "2" ) }
-    };
+    TERM_PAIR terms{ { wxT( "U1" ), wxT( "1" ) }, { wxT( "U2" ), wxT( "2" ) } };
 
-    SCH_NETCHAIN* match = boost_test_resolve_potential_chain_by_terminals(
-            terms, refPinToNet, potentials, wxT( "TEST_CHAIN" ) );
+    SCH_NETCHAIN* match =
+            boost_test_resolve_potential_chain_by_terminals( terms, refPinToNet, potentials, wxT( "TEST_CHAIN" ) );
 
     BOOST_REQUIRE( match );
     BOOST_CHECK_EQUAL( match->GetName(), wxT( "pot" ) );

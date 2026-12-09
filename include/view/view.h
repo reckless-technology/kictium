@@ -221,28 +221,19 @@ public:
      *
      * @return Pointer to the currently used GAL instance.
      */
-    inline GAL* GetGAL() const
-    {
-        return m_gal;
-    }
+    inline GAL* GetGAL() const { return m_gal; }
 
     /**
      * Set the painter object used by the view for drawing #VIEW_ITEM objects.
      */
-    inline void SetPainter( PAINTER* aPainter )
-    {
-        m_painter = aPainter;
-    }
+    inline void SetPainter( PAINTER* aPainter ) { m_painter = aPainter; }
 
     /**
      * Return the painter object used by the view for drawing #VIEW_ITEM objects.
      *
      * @return Pointer to the currently used Painter instance.
      */
-    inline PAINTER* GetPainter() const
-    {
-        return m_painter;
-    }
+    inline PAINTER* GetPainter() const { return m_painter; }
 
     /**
      * Set the visible area of the VIEW.
@@ -269,18 +260,12 @@ public:
     /**
      * Return true if view is flipped across the X axis.
      */
-    bool IsMirroredX() const
-    {
-        return m_mirrorX;
-    }
+    bool IsMirroredX() const { return m_mirrorX; }
 
     /**
      * Return true if view is flipped across the Y axis.
      */
-    bool IsMirroredY() const
-    {
-        return m_mirrorY;
-    }
+    bool IsMirroredY() const { return m_mirrorY; }
 
     /**
      * Set the scaling factor, zooming around a given anchor point.
@@ -314,12 +299,9 @@ public:
      *
      * @param aBoundary is the box that limits view area.
      */
-    inline void SetBoundary( const BOX2D& aBoundary )
-    {
-        m_boundary = aBoundary;
-    }
+    inline void SetBoundary( const BOX2D& aBoundary ) { m_boundary = aBoundary; }
 
-     /**
+    /**
      * Set limits for view area.
      *
      * @param aBoundary is the box that limits view area.
@@ -333,10 +315,7 @@ public:
     /**
      * @return Current view area boundary.
      */
-    inline const BOX2D& GetBoundary() const
-    {
-        return m_boundary;
-    }
+    inline const BOX2D& GetBoundary() const { return m_boundary; }
 
     /**
      * Set minimum and maximum values for scale.
@@ -374,10 +353,7 @@ public:
      *
      * @return center point of the view
      */
-    const VECTOR2D& GetCenter() const
-    {
-        return m_center;
-    }
+    const VECTOR2D& GetCenter() const { return m_center; }
 
     /**
      * Converts a screen space point/vector to a point/vector in world space coordinates.
@@ -474,7 +450,7 @@ public:
         if( m_lodProbeLayer >= 0 )
             noteLodRead( aLayer );
 
-        return m_layerVisibilityCache[ aLayer ];
+        return m_layerVisibilityCache[aLayer];
     }
 
     /**
@@ -819,10 +795,7 @@ public:
         m_cameraDirtyOnly = false;
     }
 
-    bool IsCameraDirtyOnly() const
-    {
-        return IsDirty() && m_cameraDirtyOnly;
-    }
+    bool IsCameraDirtyOnly() const { return IsDirty() && m_cameraDirtyOnly; }
 
     /**
      * Iterate through the list of items that asked for updating and updates them.
@@ -832,10 +805,7 @@ public:
     /**
      * @return true when at least one item has queued update flags that still need processing.
      */
-    bool HasPendingItemUpdates() const
-    {
-        return m_hasPendingItemUpdates;
-    }
+    bool HasPendingItemUpdates() const { return m_hasPendingItemUpdates; }
 
     /**
      * Update all items in the view according to the given flags.
@@ -850,8 +820,7 @@ public:
      * @param aUpdateFlags is is according to KIGFX::VIEW_UPDATE_FLAGS.
      * @param aCondition is a function returning true if the item should be updated.
      */
-    void UpdateAllItemsConditionally( int aUpdateFlags,
-                                      std::function<bool( VIEW_ITEM* )> aCondition );
+    void UpdateAllItemsConditionally( int aUpdateFlags, std::function<bool( VIEW_ITEM* )> aCondition );
 
     /**
      * Update items in the view according to the flags returned by the callback.
@@ -863,28 +832,19 @@ public:
     /**
      * @return true if draw priority is being respected while redrawing.
      */
-    bool IsUsingDrawPriority() const
-    {
-        return m_useDrawPriority;
-    }
+    bool IsUsingDrawPriority() const { return m_useDrawPriority; }
 
     /**
      * @param aFlag is true if draw priority should be respected while redrawing.
      */
-    void UseDrawPriority( bool aFlag )
-    {
-        m_useDrawPriority = aFlag;
-    }
+    void UseDrawPriority( bool aFlag ) { m_useDrawPriority = aFlag; }
 
     /**
      * Only takes effect if UseDrawPriority is true.
      *
      * @param aFlag is true if draw order should be reversed
      */
-    void ReverseDrawOrder( bool aFlag )
-    {
-        m_reverseDrawOrder = aFlag;
-    }
+    void ReverseDrawOrder( bool aFlag ) { m_reverseDrawOrder = aFlag; }
 
     std::shared_ptr<VIEW_OVERLAY> MakeOverlay();
 
@@ -911,26 +871,23 @@ public:
 protected:
     struct VIEW_LAYER
     {
-        bool                    visible;         ///< Is the layer to be rendered?
-        bool                    displayOnly;     ///< Is the layer display only?
+        bool visible;     ///< Is the layer to be rendered?
+        bool displayOnly; ///< Is the layer display only?
 
         /// Layer should be drawn differentially over lower layers.
-        bool                    diffLayer;
+        bool diffLayer;
 
         /// Layer should be drawn separately to not delete lower layers.
-        bool                    hasNegatives;
-        std::shared_ptr<VIEW_RTREE> items;       ///< R-tree indexing all items on this layer.
-        int                     renderingOrder;  ///< Rendering order of this layer.
-        int                     id;              ///< Layer ID.
-        RENDER_TARGET           target;          ///< Where the layer should be rendered.
+        bool                        hasNegatives;
+        std::shared_ptr<VIEW_RTREE> items;          ///< R-tree indexing all items on this layer.
+        int                         renderingOrder; ///< Rendering order of this layer.
+        int                         id;             ///< Layer ID.
+        RENDER_TARGET               target;         ///< Where the layer should be rendered.
 
         /// Layers that have to be enabled to show the layer.
-        std::set<int>           requiredLayers;
+        std::set<int> requiredLayers;
 
-        bool operator< ( const VIEW_LAYER& aOther ) const
-        {
-            return id < aOther.id;
-        }
+        bool operator<( const VIEW_LAYER& aOther ) const { return id < aOther.id; }
     };
 
     /**
@@ -951,8 +908,7 @@ protected:
      * Tell a retained scene whether the cached group of \a aItem on \a aLayer belongs in it,
      * caching the group first if needed.
      */
-    void placeCachedGroup( VIEW_ITEM* aItem, int aLayer,
-                           const RETAINED_GROUP_ORDER* aOrder = nullptr );
+    void   placeCachedGroup( VIEW_ITEM* aItem, int aLayer, const RETAINED_GROUP_ORDER* aOrder = nullptr );
     double cachedGroupLOD( VIEW_ITEM* aItem, int aLayer );
 
     /**
@@ -1077,37 +1033,37 @@ protected:
     std::vector<VIEW_ITEM*>            m_ownedItems;
 
     /// Whether to use rendering order modifier or not.
-    bool                               m_enableOrderModifier;
+    bool m_enableOrderModifier;
 
     /// The set of possible displayed layers and its properties.
-    std::map<int, VIEW_LAYER>          m_layers;
+    std::map<int, VIEW_LAYER> m_layers;
 
     /// Sorted list of pointers to members of m_layers.
-    std::vector<VIEW_LAYER*>           m_orderedLayers;
+    std::vector<VIEW_LAYER*> m_orderedLayers;
 
     /// Flat list of all items.
     std::shared_ptr<std::vector<VIEW_ITEM*>> m_allItems;
 
     /// The set of layers that are displayed on the top.
-    std::set<unsigned int>             m_topLayers;
+    std::set<unsigned int> m_topLayers;
 
     /// Center point of the VIEW (the point at which we are looking at).
-    VECTOR2D                           m_center;
+    VECTOR2D m_center;
 
-    double                             m_scale;
-    BOX2D                              m_boundary;
-    double                             m_minScale;
-    double                             m_maxScale;
+    double m_scale;
+    BOX2D  m_boundary;
+    double m_minScale;
+    double m_maxScale;
 
-    bool                               m_mirrorX;
-    bool                               m_mirrorY;
-    BASE_SET                           m_layerVisibilityCache;
-    BASE_SET                           m_layerCachedFlagCache;
+    bool     m_mirrorX;
+    bool     m_mirrorY;
+    BASE_SET m_layerVisibilityCache;
+    BASE_SET m_layerCachedFlagCache;
 
     /**
      * A layer's visibility or target changed since SyncLayerVisibilityCache() last copied them.
      */
-    bool                               m_layerCachesStale = true;
+    bool m_layerCachesStale = true;
 
     /// PAINTER contains information how do draw items.
     PAINTER* m_painter;
@@ -1140,8 +1096,8 @@ protected:
      * Items flagged through Update() since the last UpdateItems(), so a frame that changed a few
      * items need not visit all of them. Entries of unlinked items are null.
      */
-    mutable std::vector<VIEW_ITEM*> m_pendingItems;
-    bool m_deferRetainedPlacement = false;
+    mutable std::vector<VIEW_ITEM*>         m_pendingItems;
+    bool                                    m_deferRetainedPlacement = false;
     std::vector<std::pair<VIEW_ITEM*, int>> m_deferredRetainedPlacements;
 
     /**
@@ -1165,13 +1121,13 @@ protected:
      */
     struct SCALE_USE
     {
-        bool   read = false;                                    /**< something was sized from the scale */
-        double lodBelow = 0.0;                                  /**< nearest threshold under that scale */
-        double lodAbove = std::numeric_limits<double>::max();   /**< nearest threshold above it */
+        bool   read = false;                                  /**< something was sized from the scale */
+        double lodBelow = 0.0;                                /**< nearest threshold under that scale */
+        double lodAbove = std::numeric_limits<double>::max(); /**< nearest threshold above it */
     };
 
     SCALE_USE    m_scaleUse[TARGETS_NUMBER];
-    mutable bool m_scaleRead = false;     /**< GetScale() was called, see SCALE_USE::read */
+    mutable bool m_scaleRead = false; /**< GetScale() was called, see SCALE_USE::read */
 
     /**
      * The SCALE_USE of the kept target being drawn, updated by each level of detail drawn.

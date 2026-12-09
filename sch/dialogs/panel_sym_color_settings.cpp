@@ -41,8 +41,8 @@ bool PANEL_SYM_COLOR_SETTINGS::TransferDataToWindow()
 
     COLOR_SETTINGS* current = ::GetColorSettings( cfg ? cfg->m_ColorTheme : DEFAULT_THEME );
 
-    int width    = 0;
-    int height   = 0;
+    int width = 0;
+    int height = 0;
     int minwidth = width;
 
     m_themes->Clear();

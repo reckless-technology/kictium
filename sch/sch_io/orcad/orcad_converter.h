@@ -70,24 +70,24 @@ class wxMemoryBuffer;
 /** Schematic internal units per OrCAD DBU: 10 mil * 254 IU/mil. */
 inline constexpr int ORCAD_IU_PER_DBU = 2540;
 
-KIGFX::COLOR4D OrcadColor( int aColorIndex );
-int            OrcadLineWidthIu( int aWidth );
-int            OrcadPageGraphicLineWidthIu( int aWidth );
-LINE_STYLE     OrcadLineStyle( int aStyle );
+KIGFX::COLOR4D            OrcadColor( int aColorIndex );
+int                       OrcadLineWidthIu( int aWidth );
+int                       OrcadPageGraphicLineWidthIu( int aWidth );
+LINE_STYLE                OrcadLineStyle( int aStyle );
 std::pair<double, double> OrcadDashRatios( int aFormatVersionMajor );
-FILL_T         OrcadFillType( int aFillStyle, int aHatchStyle );
-int            OrcadHatchPitchIu( uint32_t aModifyTimestamp );
-int            OrcadHatchLineWidthIu( uint32_t aModifyTimestamp );
-std::vector<SEG> OrcadHatchLines( const EDA_SHAPE& aShape, int aHatchStyle, int aPitch );
-int            OrcadTextBaselineOffset( int aTextSize );
-int            OrcadDisplayType( const ORCAD_DISPLAY_PROP& aProp );
-bool           OrcadDisplayPropVisible( const ORCAD_DISPLAY_PROP& aProp );
-bool           OrcadDisplayPropShowsName( const ORCAD_DISPLAY_PROP& aProp );
-bool           OrcadDisplayPropShowsValue( const ORCAD_DISPLAY_PROP& aProp );
-int            OrcadDisplayFontId( const ORCAD_DISPLAY_PROP& aProp );
-int            OrcadPageOrder( wxString& aName );
-VECTOR2I       OrcadStretchedImageSize( int aWidth, int aHeight, int aBoxWidth, int aBoxHeight );
-wxString       OrcadPinNameMarkup( const wxString& aName );
+FILL_T                    OrcadFillType( int aFillStyle, int aHatchStyle );
+int                       OrcadHatchPitchIu( uint32_t aModifyTimestamp );
+int                       OrcadHatchLineWidthIu( uint32_t aModifyTimestamp );
+std::vector<SEG>          OrcadHatchLines( const EDA_SHAPE& aShape, int aHatchStyle, int aPitch );
+int                       OrcadTextBaselineOffset( int aTextSize );
+int                       OrcadDisplayType( const ORCAD_DISPLAY_PROP& aProp );
+bool                      OrcadDisplayPropVisible( const ORCAD_DISPLAY_PROP& aProp );
+bool                      OrcadDisplayPropShowsName( const ORCAD_DISPLAY_PROP& aProp );
+bool                      OrcadDisplayPropShowsValue( const ORCAD_DISPLAY_PROP& aProp );
+int                       OrcadDisplayFontId( const ORCAD_DISPLAY_PROP& aProp );
+int                       OrcadPageOrder( wxString& aName );
+VECTOR2I                  OrcadStretchedImageSize( int aWidth, int aHeight, int aBoxWidth, int aBoxHeight );
+wxString                  OrcadPinNameMarkup( const wxString& aName );
 
 inline VECTOR2I OrcadDbuToIu( int aX, int aY )
 {
@@ -154,11 +154,11 @@ private:
         std::string              letter; ///< unit discriminator, e.g. "A", "-16", "B:Convert"
         const ORCAD_SYMBOL_DEF*  symbol = nullptr;
         const ORCAD_SYMBOL_DEF*  convert = nullptr; ///< DeMorgan view sharing this unit's pin map
-        std::vector<std::string> pinNumbers; ///< device pin-number map for this unit
-        std::vector<bool>        pinNumberVisible; ///< nonblank source package pin numbers
-        std::vector<bool>        pinIgnore;  ///< package pins suppressed for this unit
-        std::vector<int>         pinOffsets; ///< hidden duplicate-pin electrical offsets, DBU
-        std::vector<bool>        explicitPinNets; ///< placed pins whose source net overrides implicit power naming
+        std::vector<std::string> pinNumbers;        ///< device pin-number map for this unit
+        std::vector<bool>        pinNumberVisible;  ///< nonblank source package pin numbers
+        std::vector<bool>        pinIgnore;         ///< package pins suppressed for this unit
+        std::vector<int>         pinOffsets;        ///< hidden duplicate-pin electrical offsets, DBU
+        std::vector<bool>        explicitPinNets;   ///< placed pins whose source net overrides implicit power naming
 
         bool operator==( const UNIT_INFO& ) const = default;
     };
@@ -205,10 +205,10 @@ private:
     /** Lookups for the page and scope being converted, rebuilt by buildNetLookup(). */
     struct PAGE_NET_INDEX
     {
-        const ORCAD_RAW_PAGE*                                          page = nullptr;
+        const ORCAD_RAW_PAGE*                                         page = nullptr;
         std::map<std::pair<int, int>, std::vector<const ORCAD_WIRE*>> wireEndpoints;
         std::map<const ORCAD_PIN_INST*, std::set<uint32_t>>           pinNets;
-        std::vector<VECTOR2I>                                          junctions;
+        std::vector<VECTOR2I>                                         junctions;
 
         /** Scope occurrence nets owned by a page net through a wire or part object id. */
         std::map<uint32_t, std::set<const std::string*>> occurrenceNamesByNetId;
@@ -302,8 +302,8 @@ private:
 
     /** Returns the registered library name and unit number. */
     std::pair<std::string, int> libForInstance( const ORCAD_PLACED_INSTANCE& aInst,
-                                              const PKG_KEY** aSourceUnit = nullptr );
-    void finalizeNativePowerPackages();
+                                                const PKG_KEY**              aSourceUnit = nullptr );
+    void                        finalizeNativePowerPackages();
 
     /** Return the occurrence net id owning aName, which the table identifies by address. */
     std::optional<uint32_t> occurrenceNetIdFor( const std::string* aName ) const;
@@ -318,8 +318,8 @@ private:
     LIB_SYMBOL* kicadSymbolFor( const std::string& aLibName );
 
 
-    void addSymbolPrimitive( LIB_SYMBOL* aSymbol, const ORCAD_PRIMITIVE& aPrim, int aUnit, int aColor,
-                             int aOffsetX = 0, int aOffsetY = 0 );
+    void addSymbolPrimitive( LIB_SYMBOL* aSymbol, const ORCAD_PRIMITIVE& aPrim, int aUnit, int aColor, int aOffsetX = 0,
+                             int aOffsetY = 0 );
 
     /** Polyline approximation of an arc primitive.  Helper of addSymbolPrimitive(). */
     void addSymbolArc( LIB_SYMBOL* aSymbol, const ORCAD_PRIMITIVE& aPrim, int aUnit, int aColor, int aOffsetX = 0,
@@ -356,8 +356,8 @@ private:
 
     /** Record each CIS variant's installed state and property overrides as KiCad symbol variants.
      *  aValue is the part value before a not-installed part shows "NI". */
-    void applyCisVariants( SCH_SYMBOL* aSymbol, const ORCAD_PLACED_INSTANCE& aInst,
-                           const SCH_SHEET_PATH& aSheetPath, const std::string& aValue );
+    void applyCisVariants( SCH_SYMBOL* aSymbol, const ORCAD_PLACED_INSTANCE& aInst, const SCH_SHEET_PATH& aSheetPath,
+                           const std::string& aValue );
 
     /** Use the occurrence reference when the instance has an unannotated template. */
     wxString resolveReference( const ORCAD_PLACED_INSTANCE& aInst ) const;
@@ -382,7 +382,7 @@ private:
 
     void computeFontBaseline();
 
-    int displayFontId( const ORCAD_DISPLAY_PROP& aProp ) const;
+    int  displayFontId( const ORCAD_DISPLAY_PROP& aProp ) const;
     bool displayUsesTemplateFont( const ORCAD_DISPLAY_PROP& aProp ) const;
 
     /** Capture's display-property origin sits on the font baseline; return the KiCad text origin. */
@@ -391,8 +391,8 @@ private:
     /** Style a field from a display property. aSymbolFlips compensates the parent symbol transform. */
     void applyDisplayProp( SCH_FIELD& aField, const ORCAD_DISPLAY_PROP& aDisplay, const VECTOR2I& aAnchorIu,
                            bool aSymbolFlips, bool aApplyVisibility = true ) const;
-    int wireAliasFontId( const ORCAD_ALIAS& aAlias ) const;
-    int textBaselineOffset( int aTextSize, int aFontIdx, bool aTemplateFont = true ) const;
+    int  wireAliasFontId( const ORCAD_ALIAS& aAlias ) const;
+    int  textBaselineOffset( int aTextSize, int aFontIdx, bool aTemplateFont = true ) const;
 
     /** Resolve a Design Template font ID to its 1-based LOGFONT index. */
     int resolveFontIndex( int aFontIdx ) const;
@@ -434,7 +434,7 @@ private:
 
     /** No-connect block pins whose names are wired elsewhere become per-occurrence nets. */
     std::map<std::string, std::string> unconnectedInterfaceNetNames( const ORCAD_DRAWN_INSTANCE& aBlock,
-                                                                     const std::string& aFlatNetSuffix ) const;
+                                                                     const std::string&          aFlatNetSuffix ) const;
 
     /** The child sheet for a hierarchical block, with its pins, appended to aParentSheet's screen. */
     SCH_SHEET* createBlockSheet( SCH_SHEET* aParentSheet, const ORCAD_RAW_PAGE& aParentPage,
@@ -463,17 +463,16 @@ private:
     void collectFolderPowerAliases( std::map<std::string, POWER_ALIAS_EVIDENCE>& aCandidates,
                                     std::vector<ORCAD_RAW_PAGE>& aPages, const ORCAD_OCC_SCOPE& aScope );
     void placeFolder( FOLDER_WALK& aWalk, std::vector<ORCAD_RAW_PAGE>& aPages, const ORCAD_OCC_SCOPE& aScope,
-                      SCH_SHEET* aFolderSheet, const SCH_SHEET_PATH& aFolderPath,
-                      const std::string& aOccurrenceSuffix, bool aRepeatedFolder,
-                      const std::map<std::string, std::string>& aUnconnectedInterfaceNetNames,
-                      std::map<std::string, std::string>        aInterfaceNetAliases );
+                      SCH_SHEET* aFolderSheet, const SCH_SHEET_PATH& aFolderPath, const std::string& aOccurrenceSuffix,
+                      bool aRepeatedFolder, const std::map<std::string, std::string>& aUnconnectedInterfaceNetNames,
+                      std::map<std::string, std::string> aInterfaceNetAliases );
 
     /** Every page, each child occurrence expanded, becomes a top-level sheet. */
     void convertFlatPages( const SCH_SHEET_PATH& aRootPath );
 
     /** Visit root pages, then child-folder pages, then unreferenced folder pages if asked. */
     void forEachDesignPage( const std::function<void( const ORCAD_RAW_PAGE& )>& aVisit,
-                            bool aUnreferenced = false ) const;
+                            bool                                                aUnreferenced = false ) const;
 
     /** aBase, or "aBase (N)" for the first N >= 2 not already used by a sibling sheet. */
     wxString uniqueSheetName( const wxString& aBase );
@@ -482,7 +481,7 @@ private:
      *  aSourceKeys receives the pin's own name keys and those of the wires under it. */
     std::set<const std::string*> pinOccurrenceTargets( const ORCAD_RAW_PAGE& aPage, const ORCAD_BLOCK_PIN& aPin,
                                                        const std::map<uint32_t, std::string>& aScopeNets,
-                                                       bool aSkipGenerated,
+                                                       bool                                   aSkipGenerated,
                                                        std::set<std::string>* aSourceKeys = nullptr ) const;
 
     /** The hierarchy path ending at a top-level sheet, numbered aPageNumber. */
@@ -545,9 +544,9 @@ private:
     VECTOR2I powerPinPos( const ORCAD_RAW_PAGE& aPage, const ORCAD_GRAPHIC_INST& aInst ) const;
 
     std::vector<int> placedStackedPinOffsets( const ORCAD_PLACED_INSTANCE& aInstance ) const;
-    VECTOR2I placedPinElectricalPosition( const ORCAD_PLACED_INSTANCE& aInstance, size_t aPinIndex ) const;
-    bool hasImplicitPowerPinName( const ORCAD_PLACED_INSTANCE& aInstance, size_t aPinIndex,
-                                  const std::string& aNetName ) const;
+    VECTOR2I         placedPinElectricalPosition( const ORCAD_PLACED_INSTANCE& aInstance, size_t aPinIndex ) const;
+    bool             hasImplicitPowerPinName( const ORCAD_PLACED_INSTANCE& aInstance, size_t aPinIndex,
+                                              const std::string& aNetName ) const;
 
     /** Resolve every off-page connector on the page to (index, net, pin position). */
     std::vector<OFFPAGE_NET> offpageNets( const ORCAD_RAW_PAGE& aPage ) const;
@@ -559,8 +558,8 @@ private:
     void placeJunctions( const ORCAD_RAW_PAGE& aPage, SCH_SCREEN* aScreen );
 
 
-    void placeWires( const ORCAD_RAW_PAGE& aPage, SCH_SCREEN* aScreen, bool aHierarchical,
-                     bool aNestedHierarchy, bool aSharedFolderPage );
+    void placeWires( const ORCAD_RAW_PAGE& aPage, SCH_SCREEN* aScreen, bool aHierarchical, bool aNestedHierarchy,
+                     bool aSharedFolderPage );
 
     /** SCH_BUS_WIRE_ENTRY per bus entry (position x1,y1; size x2-x1, y2-y1). */
     void placeBusEntries( const ORCAD_RAW_PAGE& aPage, SCH_SCREEN* aScreen );
@@ -570,8 +569,8 @@ private:
                                   const std::string& aText, SCH_SCREEN* aScreen );
 
     /** Keep computed intersheet references hidden; display the stored OrCAD IREF text. */
-    void placeOffpageConnectors( const ORCAD_RAW_PAGE& aPage, SCH_SCREEN* aScreen,
-                                 const SCH_SHEET_PATH& aSheetPath, bool aHierarchical );
+    void placeOffpageConnectors( const ORCAD_RAW_PAGE& aPage, SCH_SCREEN* aScreen, const SCH_SHEET_PATH& aSheetPath,
+                                 bool aHierarchical );
 
 
     void placePorts( const ORCAD_RAW_PAGE& aPage, SCH_SCREEN* aScreen, bool aHierarchical );
@@ -617,9 +616,9 @@ private:
     std::map<std::string, LIB_ENTRY>               m_libSymbols; ///< keyed by emitted lib name
     std::map<PKG_KEY, std::pair<std::string, int>> m_pkgToLib;
     std::map<PKG_KEY, std::pair<std::string, int>> m_preparedPkgToLib;
-    std::map<std::string, std::vector<UNIT_INFO>> m_preparedLibUnits;
-    std::vector<PLACED_PACKAGE_UNIT>             m_placedPackageUnits;
-    std::set<std::string>                       m_nativePowerFamilies;
+    std::map<std::string, std::vector<UNIT_INFO>>  m_preparedLibUnits;
+    std::vector<PLACED_PACKAGE_UNIT>               m_placedPackageUnits;
+    std::set<std::string>                          m_nativePowerFamilies;
     std::map<std::string, std::string>             m_globalNetNames;
     std::map<std::string, std::string>             m_globalNetAliases;
     std::set<std::string>                          m_powerNetNames;
@@ -633,55 +632,56 @@ private:
     /** Occurrence net aliases shared by every scope, then those a parent block adds per child scope. */
     std::map<std::string, std::string>                                                   m_baseOccurrenceNetAliases;
     std::map<const std::map<uint32_t, std::string>*, std::map<std::string, std::string>> m_occurrenceAliasesByScope;
-    int                                            m_powerCount;      ///< "#PWR%04d" counter
-    int                                            m_fontBaselineDbu; ///< dominant text height; 0 = none
-    size_t                                         m_pageOrdinal = 0;
-    size_t                                         m_screenOrdinal = 1;
-    SCH_SCREEN*                                    m_pageItemScreen = nullptr;
-    std::vector<SCH_ITEM*>                         m_pageItems;
-    std::set<SCH_SCREEN*>                          m_importedScreens;
-    std::set<const SCH_ITEM*>                      m_preExistingItems; ///< already on the root screen
+    int                       m_powerCount;      ///< "#PWR%04d" counter
+    int                       m_fontBaselineDbu; ///< dominant text height; 0 = none
+    size_t                    m_pageOrdinal = 0;
+    size_t                    m_screenOrdinal = 1;
+    SCH_SCREEN*               m_pageItemScreen = nullptr;
+    std::vector<SCH_ITEM*>    m_pageItems;
+    std::set<SCH_SCREEN*>     m_importedScreens;
+    std::set<const SCH_ITEM*> m_preExistingItems; ///< already on the root screen
 
     PAGE_SCOPE                                                m_scope;
-    std::set<const ORCAD_PIN_INST*>                            m_currentImplicitPowerPins;
+    std::set<const ORCAD_PIN_INST*>                           m_currentImplicitPowerPins;
     std::map<std::string, std::map<std::string, std::string>> m_hierBusNamesByScreen;
 
     struct NET_LABEL_INTENT
     {
-        SCH_SCREEN* screen;
+        SCH_SCREEN*     screen;
         SCH_LABEL_BASE* label;
-        bool explicitName;
+        bool            explicitName;
     };
 
     struct INTERFACE_LABEL_SOURCE
     {
-        SCH_SCREEN* screen;
-        SCH_LABEL_BASE* label;
+        SCH_SCREEN*            screen;
+        SCH_LABEL_BASE*        label;
         std::vector<SCH_LINE*> wires;
     };
 
     void rememberInterfaceLabelSource( SCH_SCREEN* aScreen, SCH_LABEL_BASE* aLabel,
                                        const std::vector<SEG>& aSourceWires );
 
-    std::vector<INTERFACE_LABEL_SOURCE> m_interfaceLabelSources;
-    std::vector<NET_LABEL_INTENT> m_netLabelIntents;
+    std::vector<INTERFACE_LABEL_SOURCE>                                       m_interfaceLabelSources;
+    std::vector<NET_LABEL_INTENT>                                             m_netLabelIntents;
     std::vector<std::pair<SCH_LABEL_BASE*, std::pair<SCH_SCREEN*, uint32_t>>> m_labelSourceNets;
-    std::map<SCH_SCREEN*, const ORCAD_RAW_PAGE*> m_sourcePages;
-    std::map<std::pair<SCH_SCREEN*, uint32_t>, std::vector<SCH_ITEM*>> m_sourceNetItems;
-    std::map<std::pair<SCH_SCREEN*, uint32_t>, std::set<std::string>> m_sourceNetNames;
-    std::map<std::pair<SCH_SCREEN*, uint32_t>, std::string> m_sourceGeneratedNetNames;
+    std::map<SCH_SCREEN*, const ORCAD_RAW_PAGE*>                              m_sourcePages;
+    std::map<std::pair<SCH_SCREEN*, uint32_t>, std::vector<SCH_ITEM*>>        m_sourceNetItems;
+    std::map<std::pair<SCH_SCREEN*, uint32_t>, std::set<std::string>>         m_sourceNetNames;
+    std::map<std::pair<SCH_SCREEN*, uint32_t>, std::string>                   m_sourceGeneratedNetNames;
     struct SOURCE_PIN_IDENTITY
     {
-        wxString number;
-        VECTOR2I position;
+        wxString            number;
+        VECTOR2I            position;
         std::optional<KIID> libraryPin;
-        bool ignored = false;
+        bool                ignored = false;
     };
 
     std::map<SCH_SYMBOL*, std::vector<SOURCE_PIN_IDENTITY>> m_sourcePinIdentities;
-    std::map<SCH_SYMBOL*, const ORCAD_PLACED_INSTANCE*> m_sourceInstances;
-    std::map<SCH_SCREEN*, std::vector<wxString>> m_sourceOccurrences;
-    std::map<std::tuple<SCH_SCREEN*, const ORCAD_PLACED_INSTANCE*, size_t>, std::pair<uint32_t, std::string>> m_wirelessNetNames;
+    std::map<SCH_SYMBOL*, const ORCAD_PLACED_INSTANCE*>     m_sourceInstances;
+    std::map<SCH_SCREEN*, std::vector<wxString>>            m_sourceOccurrences;
+    std::map<std::tuple<SCH_SCREEN*, const ORCAD_PLACED_INSTANCE*, size_t>, std::pair<uint32_t, std::string>>
+            m_wirelessNetNames;
 
     /** Lower-cased sheet names already emitted, to keep sibling sheet names unique. */
     std::set<wxString> m_usedSheetNames;

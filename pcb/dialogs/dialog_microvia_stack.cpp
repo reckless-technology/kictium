@@ -101,8 +101,8 @@ bool DIALOG_MICROVIA_STACK::TransferDataFromWindow()
 
     if( m_pitch.GetIntValue() > pcbIUScale.mmToIU( MAX_MICROVIA_STACK_PITCH_MM ) )
     {
-        wxString limit = EDA_UNIT_UTILS::UI::MessageTextFromValue(
-                pcbIUScale, GetUserUnits(), pcbIUScale.mmToIU( MAX_MICROVIA_STACK_PITCH_MM ) );
+        wxString limit = EDA_UNIT_UTILS::UI::MessageTextFromValue( pcbIUScale, GetUserUnits(),
+                                                                   pcbIUScale.mmToIU( MAX_MICROVIA_STACK_PITCH_MM ) );
 
         DisplayErrorMessage( this, wxString::Format( _( "The pitch must be %s or less." ), limit ) );
         return false;

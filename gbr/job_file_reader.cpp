@@ -84,13 +84,13 @@ public:
 
     ~GERBER_JOBFILE_READER() {}
 
-    bool ReadGerberJobFile();       /// read a .gbrjob file
+    bool           ReadGerberJobFile(); /// read a .gbrjob file
     wxArrayString& GetGerberFiles() { return m_GerberFiles; }
 
 private:
-    REPORTER* m_reporter;
-    wxFileName m_filename;
-    wxArrayString m_GerberFiles;    // List of gerber files in job
+    REPORTER*     m_reporter;
+    wxFileName    m_filename;
+    wxArrayString m_GerberFiles; // List of gerber files in job
 
     // Convert a JSON string, that uses escaped sequence of 4 hexadecimal digits
     // to encode unicode chars when not ASCII7 codes
@@ -102,12 +102,12 @@ private:
 bool GERBER_JOBFILE_READER::ReadGerberJobFile()
 {
     // Read the gerber file */
-   FILE* jobFile = wxFopen( m_filename.GetFullPath(), wxT( "rt" ) );
+    FILE* jobFile = wxFopen( m_filename.GetFullPath(), wxT( "rt" ) );
 
     if( jobFile == nullptr )
         return false;
 
-    FILE_LINE_READER jobfileReader( jobFile, m_filename.GetFullPath() );  // Will close jobFile
+    FILE_LINE_READER jobfileReader( jobFile, m_filename.GetFullPath() ); // Will close jobFile
 
     wxString data;
 
@@ -116,7 +116,7 @@ bool GERBER_JOBFILE_READER::ReadGerberJobFile()
 
     char* line = jobfileReader.ReadLine();
 
-    if( !line )     // end of file
+    if( !line ) // end of file
         return false;
 
     data = line;
@@ -168,12 +168,11 @@ wxString GERBER_JOBFILE_READER::formatStringFromJSON( const std::string& name )
 }
 
 
-
 bool GERBVIEW_FRAME::LoadGerberJobFile( const wxString& aFullFileName )
 {
     wxFileName filename = aFullFileName;
-    wxString currentPath;
-    bool success = true;
+    wxString   currentPath;
+    bool       success = true;
 
     if( !filename.IsOk() )
     {
@@ -183,11 +182,8 @@ bool GERBVIEW_FRAME::LoadGerberJobFile( const wxString& aFullFileName )
         else
             currentPath = m_mruPath;
 
-        wxFileDialog dlg( this, _( "Open Gerber Job File" ),
-                          currentPath,
-                          filename.GetFullName(),
-                          FILEEXT::GerberJobFileWildcard(),
-                          wxFD_OPEN | wxFD_FILE_MUST_EXIST | wxFD_CHANGE_DIR );
+        wxFileDialog dlg( this, _( "Open Gerber Job File" ), currentPath, filename.GetFullName(),
+                          FILEEXT::GerberJobFileWildcard(), wxFD_OPEN | wxFD_FILE_MUST_EXIST | wxFD_CHANGE_DIR );
 
         KIPLATFORM::UI::AllowNetworkFileSystems( &dlg );
 
@@ -232,8 +228,8 @@ bool GERBVIEW_FRAME::LoadGerberJobFile( const wxString& aFullFileName )
 
     if( reporter.HasMessage() )
     {
-        wxSafeYield();  // Allows slice of time to redraw the screen
-                        // to refresh widgets, before displaying messages
+        wxSafeYield(); // Allows slice of time to redraw the screen
+                       // to refresh widgets, before displaying messages
         HTML_MESSAGE_BOX mbox( this, _( "Messages" ) );
         mbox.ListSet( reporter.GetMessages() );
         mbox.ShowModal();

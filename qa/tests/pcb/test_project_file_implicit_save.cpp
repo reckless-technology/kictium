@@ -117,7 +117,7 @@ BOOST_AUTO_TEST_CASE( RealSettingChangePersistsMigration )
 
     BOOST_REQUIRE( m_mgr.SaveProject() );
 
-    nlohmann::json saved = nlohmann::json::parse( readFile( m_proPath ) );
+    nlohmann::json        saved = nlohmann::json::parse( readFile( m_proPath ) );
     const nlohmann::json& savedBds = saved["board"]["design_settings"];
 
     BOOST_CHECK_CLOSE( savedBds["rules"]["min_clearance"].get<double>(), 0.05, 1e-6 );

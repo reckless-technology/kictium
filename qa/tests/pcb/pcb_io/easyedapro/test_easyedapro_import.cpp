@@ -57,8 +57,8 @@ BOOST_FIXTURE_TEST_SUITE( EasyedaproImport, EASYEDAPRO_IMPORT_FIXTURE )
  */
 BOOST_AUTO_TEST_CASE( PolygonPadImport )
 {
-    std::string dataPath = KI_TEST::GetPcbnewTestDataDir()
-                           + "plugins/easyedapro/PDFN-8_L3.2-W3.1-P0.65-LS3.4-BL-EP2.efoo";
+    std::string dataPath =
+            KI_TEST::GetPcbnewTestDataDir() + "plugins/easyedapro/PDFN-8_L3.2-W3.1-P0.65-LS3.4-BL-EP2.efoo";
 
     wxString                   fpName = wxS( "PDFN-8_L3.2-W3.1-P0.65-LS3.4-BL-EP2" );
     std::unique_ptr<FOOTPRINT> fp = plugin.FootprintLoad( dataPath, fpName, false, nullptr );

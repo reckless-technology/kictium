@@ -50,8 +50,8 @@ struct ERC_REGRESSION_TEST_FIXTURE
 
 BOOST_FIXTURE_TEST_CASE( ERCMultiplePinToPin, ERC_REGRESSION_TEST_FIXTURE )
 {
-    LOCALE_IO dummy;
-    auto& enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
+    LOCALE_IO        dummy;
+    auto&            enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
     SCOPED_SET_RESET restore( enabled, enabled );
 
     std::vector<std::pair<wxString, int>> tests = { { "erc_multiple_pin_to_pin", 2 } };
@@ -67,13 +67,13 @@ BOOST_FIXTURE_TEST_CASE( ERCMultiplePinToPin, ERC_REGRESSION_TEST_FIXTURE )
                 KI_TEST::LoadSchematic( m_settingsManager, test.first, m_schematic );
 
                 const SCH_SHEET_PATH root = m_schematic->Hierarchy().front();
-                std::set<wxString> connectors;
-                size_t powerSymbols = 0;
+                std::set<wxString>   connectors;
+                size_t               powerSymbols = 0;
 
                 for( SCH_ITEM* item : root.LastScreen()->Items().OfType( SCH_SYMBOL_T ) )
                 {
                     const auto* symbol = static_cast<SCH_SYMBOL*>( item );
-                    const auto pins = symbol->GetPins( &root );
+                    const auto  pins = symbol->GetPins( &root );
                     BOOST_REQUIRE_EQUAL( pins.size(), 1 );
 
                     if( symbol->IsPower() )
@@ -121,8 +121,8 @@ BOOST_FIXTURE_TEST_CASE( ERCMultiplePinToPin, ERC_REGRESSION_TEST_FIXTURE )
 
 BOOST_FIXTURE_TEST_CASE( ERCPinConflictsUsePublishedNets, ERC_REGRESSION_TEST_FIXTURE )
 {
-    LOCALE_IO locale;
-    auto& enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
+    LOCALE_IO        locale;
+    auto&            enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
     SCOPED_SET_RESET restore( enabled, enabled );
     using DIAGNOSTIC = std::tuple<int, KIID, KIID, KIID_PATH>;
     using CHECK = int ( ERC_TESTER::* )();
@@ -169,9 +169,9 @@ BOOST_FIXTURE_TEST_CASE( ERCPinConflictsUsePublishedNets, ERC_REGRESSION_TEST_FI
                 else
                 {
                     ERC_REPORT report( m_schematic.get(), EDA_UNITS::MM );
-                    BOOST_CHECK_MESSAGE( actual == expected,
-                                         "Published diagnostics: " << actual.size() << ", legacy: " << expected.size()
-                                         << "\n" << report.GetTextReport() );
+                    BOOST_CHECK_MESSAGE( actual == expected, "Published diagnostics: " << actual.size() << ", legacy: "
+                                                                                       << expected.size() << "\n"
+                                                                                       << report.GetTextReport() );
                 }
             }
         }
@@ -181,8 +181,8 @@ BOOST_FIXTURE_TEST_CASE( ERCPinConflictsUsePublishedNets, ERC_REGRESSION_TEST_FI
 
 BOOST_FIXTURE_TEST_CASE( ERCPublishedNetsRespectNoConnectFlags, ERC_REGRESSION_TEST_FIXTURE )
 {
-    LOCALE_IO locale;
-    auto& enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
+    LOCALE_IO        locale;
+    auto&            enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
     SCOPED_SET_RESET restore( enabled, enabled );
 
     for( bool published : { false, true } )
@@ -191,9 +191,9 @@ BOOST_FIXTURE_TEST_CASE( ERCPublishedNetsRespectNoConnectFlags, ERC_REGRESSION_T
         {
             enabled = published;
             KI_TEST::LoadSchematic( m_settingsManager, "NoConnectOnLine", m_schematic );
-            const SCH_SHEET_PATH path = m_schematic->Hierarchy().front();
-            SCH_SCREEN* screen = path.LastScreen();
-            std::vector<SCH_PIN*> pins;
+            const SCH_SHEET_PATH   path = m_schematic->Hierarchy().front();
+            SCH_SCREEN*            screen = path.LastScreen();
+            std::vector<SCH_PIN*>  pins;
             std::vector<SCH_ITEM*> flags;
 
             for( SCH_ITEM* item : screen->Items().OfType( SCH_SYMBOL_T ) )
@@ -235,13 +235,13 @@ BOOST_FIXTURE_TEST_CASE( ERCPublishedNetsRespectNoConnectFlags, ERC_REGRESSION_T
 
 BOOST_FIXTURE_TEST_CASE( ERCDuplicatePinNumbersJoinOnlyWhenJumpered, ERC_REGRESSION_TEST_FIXTURE )
 {
-    LOCALE_IO locale;
-    auto& enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
+    LOCALE_IO        locale;
+    auto&            enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
     SCOPED_SET_RESET restore( enabled, enabled );
     KI_TEST::LoadSchematic( m_settingsManager, "ground_pin_test_error", m_schematic );
     const SCH_SHEET_PATH path = m_schematic->Hierarchy().front();
-    SCH_SCREEN* screen = path.LastScreen();
-    SCH_SYMBOL* symbol = nullptr;
+    SCH_SCREEN*          screen = path.LastScreen();
+    SCH_SYMBOL*          symbol = nullptr;
 
     for( SCH_ITEM* item : screen->Items().OfType( SCH_SYMBOL_T ) )
     {

@@ -35,8 +35,7 @@ public:
     {
     }
 
-    bool writeNetlist( const wxString& aOutFileName, unsigned aNetlistOptions,
-                       REPORTER& aReporter ) override;
+    bool writeNetlist( const wxString& aOutFileName, unsigned aNetlistOptions, REPORTER& aReporter ) override;
 };
 
 #endif

@@ -138,8 +138,8 @@ void DRC_RE_CUSTOM_RULE_PANEL::onScintillaCharAdded( wxStyledTextEvent& aEvent )
 
     m_textCtrl->SearchAnchor();
 
-    int      currentPos = m_textCtrl->GetCurrentPos();
-    int      startPos = 0;
+    int currentPos = m_textCtrl->GetCurrentPos();
+    int startPos = 0;
 
     enum class EXPR_CONTEXT_T : int
     {
@@ -310,15 +310,13 @@ void DRC_RE_CUSTOM_RULE_PANEL::onCheckSyntax( wxCommandEvent& aEvent [[maybe_unu
     try
     {
         std::vector<std::shared_ptr<DRC_RULE>> dummyRules;
-        DRC_RULES_PARSER parser( rulesText, _( "Custom rule" ) );
+        DRC_RULES_PARSER                       parser( rulesText, _( "Custom rule" ) );
 
         parser.Parse( dummyRules, &reporter );
     }
     catch( PARSE_ERROR& pe )
     {
-        reporter.Report( wxString::Format( _( "ERROR at line %d, column %d: %s" ),
-                                           pe.lineNumber,
-                                           pe.byteIndex,
+        reporter.Report( wxString::Format( _( "ERROR at line %d, column %d: %s" ), pe.lineNumber, pe.byteIndex,
                                            pe.ParseProblem() ),
                          RPT_SEVERITY_ERROR );
     }

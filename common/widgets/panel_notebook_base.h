@@ -29,12 +29,12 @@
 class PANEL_NOTEBOOK_BASE : public wxPanel
 {
 public:
-    PANEL_NOTEBOOK_BASE( wxWindow* parent, wxWindowID id = wxID_ANY,
-                         const wxPoint& pos = wxDefaultPosition,
+    PANEL_NOTEBOOK_BASE( wxWindow* parent, wxWindowID id = wxID_ANY, const wxPoint& pos = wxDefaultPosition,
                          const wxSize& size = wxSize( -1, -1 ), long style = wxTAB_TRAVERSAL,
                          const wxString& name = wxEmptyString ) :
             wxPanel( parent, id, pos, size, style, name )
-    { }
+    {
+    }
 
     bool Reparent( wxWindowBase* newParent ) override
     {

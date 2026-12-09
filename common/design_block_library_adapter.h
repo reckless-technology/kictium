@@ -105,8 +105,7 @@ public:
      *
      * @throw IO_ERROR if there is a problem saving.
      */
-    SAVE_T SaveDesignBlock( const wxString& aNickname, const DESIGN_BLOCK* aDesignBlock,
-                            bool aOverwrite = true );
+    SAVE_T SaveDesignBlock( const wxString& aNickname, const DESIGN_BLOCK* aDesignBlock, bool aOverwrite = true );
 
     /**
      * Delete the @a aDesignBlockName from the library given by @a aNickname.
@@ -147,8 +146,8 @@ protected:
 
     std::map<wxString, LIB_DATA>& globalLibs() override { return GlobalLibraries.Get(); }
     std::map<wxString, LIB_DATA>& globalLibs() const override { return GlobalLibraries.Get(); }
-    std::shared_mutex& globalLibsMutex() override { return GlobalLibraryMutex.Get(); }
-    std::shared_mutex& globalLibsMutex() const override { return GlobalLibraryMutex.Get(); }
+    std::shared_mutex&            globalLibsMutex() override { return GlobalLibraryMutex.Get(); }
+    std::shared_mutex&            globalLibsMutex() const override { return GlobalLibraryMutex.Get(); }
 
     void enumerateLibrary( LIB_DATA* aLib, const wxString& aUri ) override;
 
@@ -157,7 +156,6 @@ protected:
     IO_BASE* plugin( const LIB_DATA* aRow ) override;
 
 private:
-
     /// Helper to cast the ABC plugin in the LIB_DATA* to a concrete plugin
     static DESIGN_BLOCK_IO* dbplugin( const LIB_DATA* aRow );
 
@@ -170,7 +168,6 @@ private:
     // even when they run during static teardown.
     static LEAK_AT_EXIT<std::shared_mutex> GlobalLibraryMutex;
 };
-
 
 
 #endif //DESIGN_BLOCK_LIBRARY_ADAPTER_H

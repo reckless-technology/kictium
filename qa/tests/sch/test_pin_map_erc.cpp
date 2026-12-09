@@ -73,8 +73,7 @@ struct PIN_MAP_ERC_FIXTURE
         if( std::optional<JUMPER_GROUP> group = JUMPER_GROUP::Make( aJumperGroup ) )
             m_libSym->JumperPinGroups().Add( std::move( *group ) );
 
-        SCH_SYMBOL* sym = new SCH_SYMBOL( *m_libSym, m_libSym->GetLibId(), &path, 0, 0,
-                                          VECTOR2I( 0, 0 ) );
+        SCH_SYMBOL* sym = new SCH_SYMBOL( *m_libSym, m_libSym->GetLibId(), &path, 0, 0, VECTOR2I( 0, 0 ) );
         sym->UpdatePins();
         m_schematic->RootScreen()->Append( sym );
     }
@@ -99,7 +98,7 @@ BOOST_AUTO_TEST_CASE( StalePinReferenceFires )
 {
     PIN_MAP map( wxS( "M" ) );
     map.SetEntry( wxS( "1" ), wxS( "1" ) );
-    map.SetEntry( wxS( "9" ), wxS( "9" ) );   // pin 9 does not exist on the symbol
+    map.SetEntry( wxS( "9" ), wxS( "9" ) ); // pin 9 does not exist on the symbol
 
     placeSymbol( std::move( map ) );
 
@@ -111,7 +110,7 @@ BOOST_AUTO_TEST_CASE( DuplicatePadFires )
 {
     PIN_MAP map( wxS( "M" ) );
     map.SetEntry( wxS( "1" ), wxS( "5" ) );
-    map.SetEntry( wxS( "2" ), wxS( "5" ) );   // two different pins -> same pad
+    map.SetEntry( wxS( "2" ), wxS( "5" ) ); // two different pins -> same pad
 
     placeSymbol( std::move( map ) );
 

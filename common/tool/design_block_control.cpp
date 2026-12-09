@@ -30,7 +30,8 @@ DESIGN_BLOCK_CONTROL::~DESIGN_BLOCK_CONTROL()
 {
 }
 
-DESIGN_BLOCK_CONTROL::DESIGN_BLOCK_CONTROL( const std::string& aName ) : TOOL_INTERACTIVE( aName )
+DESIGN_BLOCK_CONTROL::DESIGN_BLOCK_CONTROL( const std::string& aName ) :
+        TOOL_INTERACTIVE( aName )
 {
 }
 
@@ -43,22 +44,18 @@ void DESIGN_BLOCK_CONTROL::Reset( RESET_REASON aReason [[maybe_unused]] )
 
 void DESIGN_BLOCK_CONTROL::AddContextMenuItems( CONDITIONAL_MENU* aMenu )
 {
-    auto pinnedLib =
-            [this]( const SELECTION& aSel [[maybe_unused]] )
-            {
-                //
-                LIB_TREE_NODE* current = getCurrentTreeNode();
-                return current && current->m_Type == LIB_TREE_NODE::TYPE::LIBRARY
-                       && current->m_Pinned;
-            };
+    auto pinnedLib = [this]( const SELECTION& aSel [[maybe_unused]] )
+    {
+        //
+        LIB_TREE_NODE* current = getCurrentTreeNode();
+        return current && current->m_Type == LIB_TREE_NODE::TYPE::LIBRARY && current->m_Pinned;
+    };
 
-    auto unpinnedLib =
-            [this](const SELECTION& aSel [[maybe_unused]] )
-            {
-                LIB_TREE_NODE* current = getCurrentTreeNode();
-                return current && current->m_Type == LIB_TREE_NODE::TYPE::LIBRARY
-                       && !current->m_Pinned;
-            };
+    auto unpinnedLib = [this]( const SELECTION& aSel [[maybe_unused]] )
+    {
+        LIB_TREE_NODE* current = getCurrentTreeNode();
+        return current && current->m_Type == LIB_TREE_NODE::TYPE::LIBRARY && !current->m_Pinned;
+    };
 
     aMenu->AddItem( ACTIONS::pinLibrary, unpinnedLib, 1 );
     aMenu->AddItem( ACTIONS::unpinLibrary, pinnedLib, 1 );
@@ -163,8 +160,7 @@ bool DESIGN_BLOCK_CONTROL::selIsInLibrary( const SELECTION& aSel [[maybe_unused]
 {
     LIB_TREE_NODE* current = getCurrentTreeNode();
     return current
-           && ( current->m_Type == LIB_TREE_NODE::TYPE::LIBRARY
-                || current->m_Type == LIB_TREE_NODE::TYPE::ITEM );
+           && ( current->m_Type == LIB_TREE_NODE::TYPE::LIBRARY || current->m_Type == LIB_TREE_NODE::TYPE::ITEM );
 }
 
 
@@ -177,9 +173,9 @@ bool DESIGN_BLOCK_CONTROL::selIsDesignBlock( const SELECTION& aSel [[maybe_unuse
 
 void DESIGN_BLOCK_CONTROL::setTransitions()
 {
-    Go( &DESIGN_BLOCK_CONTROL::PinLibrary,      ACTIONS::pinLibrary.MakeEvent() );
-    Go( &DESIGN_BLOCK_CONTROL::UnpinLibrary,    ACTIONS::unpinLibrary.MakeEvent() );
-    Go( &DESIGN_BLOCK_CONTROL::NewLibrary,      ACTIONS::newLibrary.MakeEvent() );
+    Go( &DESIGN_BLOCK_CONTROL::PinLibrary, ACTIONS::pinLibrary.MakeEvent() );
+    Go( &DESIGN_BLOCK_CONTROL::UnpinLibrary, ACTIONS::unpinLibrary.MakeEvent() );
+    Go( &DESIGN_BLOCK_CONTROL::NewLibrary, ACTIONS::newLibrary.MakeEvent() );
     Go( &DESIGN_BLOCK_CONTROL::HideLibraryTree, ACTIONS::hideLibraryTree.MakeEvent() );
 }
 

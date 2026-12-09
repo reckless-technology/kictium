@@ -30,7 +30,8 @@
 
 #include "dialog_pns_diff_pair_dimensions_base.h"
 
-namespace PNS {
+namespace PNS
+{
 
 class SIZES_SETTINGS;
 

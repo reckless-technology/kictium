@@ -46,7 +46,7 @@ FAB_COMPONENT_ROW MakeFabComponentRow( const FOOTPRINT& aFootprint, const wxStri
                                       []( const PAD* aPad )
                                       {
                                      return GetFabPadRole( *aPad ) == FAB_PAD_ROLE::PRESSFIT;
-                                 } );
+                                      } );
     FAB_MOUNT mount = FAB_MOUNT::OTHER;
 
     if( aFootprint.GetAttributes() & FP_SMD )

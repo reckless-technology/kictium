@@ -41,10 +41,10 @@ class SCH_EDIT_TOOLBAR_SETTINGS : public TOOLBAR_SETTINGS
 public:
     SCH_EDIT_TOOLBAR_SETTINGS() :
             TOOLBAR_SETTINGS( "eeschema-toolbars" )
-    {}
+    {
+    }
 
-    ~SCH_EDIT_TOOLBAR_SETTINGS
-    () {}
+    ~SCH_EDIT_TOOLBAR_SETTINGS() {}
 
     std::optional<TOOLBAR_CONFIGURATION> DefaultToolbarConfig( TOOLBAR_LOC aToolbar ) override;
 };

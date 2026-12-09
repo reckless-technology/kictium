@@ -44,9 +44,7 @@
 class SYMBOL_LIBRARY_PARSE_ERROR_FIXTURE
 {
 public:
-    SYMBOL_LIBRARY_PARSE_ERROR_FIXTURE()
-    {
-    }
+    SYMBOL_LIBRARY_PARSE_ERROR_FIXTURE() {}
 
     ~SYMBOL_LIBRARY_PARSE_ERROR_FIXTURE()
     {
@@ -61,8 +59,8 @@ public:
     wxString GetTempLibraryPath()
     {
         wxString tempDir = wxStandardPaths::Get().GetTempDir();
-        wxString fileName = tempDir + wxFileName::GetPathSeparator()
-                            + wxString::Format( "test_lib_%d.kicad_sym", rand() );
+        wxString fileName =
+                tempDir + wxFileName::GetPathSeparator() + wxString::Format( "test_lib_%d.kicad_sym", rand() );
         m_tempFiles.push_back( fileName );
         return fileName;
     }
@@ -120,13 +118,12 @@ public:
     {
         // Read the entire file
         std::ifstream inFile( aPath.ToStdString() );
-        std::string content( ( std::istreambuf_iterator<char>( inFile ) ),
-                             std::istreambuf_iterator<char>() );
+        std::string   content( ( std::istreambuf_iterator<char>( inFile ) ), std::istreambuf_iterator<char>() );
         inFile.close();
 
         // Find the position after the specified symbol
         std::string searchFor = "Symbol_" + std::to_string( aSymbolNumber ) + "_1_1";
-        size_t pos = content.find( searchFor );
+        size_t      pos = content.find( searchFor );
 
         if( pos != std::string::npos )
         {
@@ -160,7 +157,7 @@ BOOST_FIXTURE_TEST_SUITE( SymbolLibraryParseError, SYMBOL_LIBRARY_PARSE_ERROR_FI
  */
 BOOST_AUTO_TEST_CASE( ValidLibraryLoadsCompletely )
 {
-    wxString libPath = GetTempLibraryPath();
+    wxString  libPath = GetTempLibraryPath();
     const int symbolCount = 5;
 
     // Create a valid library with 5 symbols
@@ -190,9 +187,9 @@ BOOST_AUTO_TEST_CASE( ValidLibraryLoadsCompletely )
  */
 BOOST_AUTO_TEST_CASE( ParseErrorSkipsCorruptSymbol )
 {
-    wxString libPath = GetTempLibraryPath();
+    wxString  libPath = GetTempLibraryPath();
     const int symbolCount = 5;
-    const int corruptSymbol = 3;  // Symbol_3 will be corrupted
+    const int corruptSymbol = 3; // Symbol_3 will be corrupted
 
     // Create a valid library with 5 symbols
     CreateValidLibrary( libPath, symbolCount );
@@ -250,7 +247,7 @@ BOOST_AUTO_TEST_CASE( SaveAfterParseErrorIsPrevented )
     m_tempFiles.push_back( backupPath );
 
     const int symbolCount = 5;
-    const int corruptSymbol = 3;  // Symbol_3 will be corrupted
+    const int corruptSymbol = 3; // Symbol_3 will be corrupted
 
     // Create a valid library with 5 symbols
     CreateValidLibrary( libPath, symbolCount );
@@ -276,11 +273,10 @@ BOOST_AUTO_TEST_CASE( SaveAfterParseErrorIsPrevented )
 
     // Verify all valid symbols were loaded (only the corrupt one is missing)
     const LIB_SYMBOL_MAP& symbols = cache.GetSymbolMap();
-    BOOST_CHECK_EQUAL( symbols.size(), symbolCount - 1 );  // 4 symbols loaded
+    BOOST_CHECK_EQUAL( symbols.size(), symbolCount - 1 ); // 4 symbols loaded
 
     // Verify the parse error flag is set
-    BOOST_CHECK_MESSAGE( cache.HasParseError(),
-                         "HasParseError() should return true after a parse error" );
+    BOOST_CHECK_MESSAGE( cache.HasParseError(), "HasParseError() should return true after a parse error" );
 
     // Mark the cache as modified (simulating user making a change)
     cache.SetModified( true );
@@ -301,7 +297,7 @@ BOOST_AUTO_TEST_CASE( SaveAfterParseErrorIsPrevented )
  */
 BOOST_AUTO_TEST_CASE( CacheTracksParseErrorState )
 {
-    wxString libPath = GetTempLibraryPath();
+    wxString  libPath = GetTempLibraryPath();
     const int symbolCount = 5;
     const int corruptAfter = 2;
 
@@ -324,8 +320,7 @@ BOOST_AUTO_TEST_CASE( CacheTracksParseErrorState )
     }
 
     // After failed load, parse error flag should be set
-    BOOST_CHECK_MESSAGE( cache.HasParseError(),
-                         "HasParseError() should return true after parse error during load" );
+    BOOST_CHECK_MESSAGE( cache.HasParseError(), "HasParseError() should return true after parse error during load" );
 
     // For a valid library, the state should be clean:
     wxString validLibPath = GetTempLibraryPath();
@@ -339,8 +334,7 @@ BOOST_AUTO_TEST_CASE( CacheTracksParseErrorState )
     BOOST_CHECK_NO_THROW( validCache.Load() );
 
     // After successful load, still no parse error
-    BOOST_CHECK_MESSAGE( !validCache.HasParseError(),
-                         "HasParseError() should return false after successful load" );
+    BOOST_CHECK_MESSAGE( !validCache.HasParseError(), "HasParseError() should return false after successful load" );
 
     // Verify that a valid library can be saved
     validCache.SetModified( true );

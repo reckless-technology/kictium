@@ -25,7 +25,7 @@ namespace KIGFX
 {
 class VIEW;
 class VIEW_OVERLAY;
-}
+} // namespace KIGFX
 
 
 /**

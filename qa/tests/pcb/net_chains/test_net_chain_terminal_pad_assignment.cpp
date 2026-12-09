@@ -44,8 +44,7 @@ void AssignChainTerminalPads( BOARD* aBoard, const wxString& aChain, PAD* aPads[
 
         for( NETINFO_ITEM* net : aBoard->GetNetInfo() )
         {
-            if( net != termNet && net->GetNetChain() == aChain
-                && net->GetTerminalPad( i ) )
+            if( net != termNet && net->GetNetChain() == aChain && net->GetTerminalPad( i ) )
             {
                 net->SetTerminalPad( i, nullptr );
             }
@@ -67,7 +66,7 @@ PAD* MakePad( FOOTPRINT* aFp, NETINFO_ITEM* aNet, const wxString& aNumber, const
     return pad;
 }
 
-}  // namespace
+} // namespace
 
 
 BOOST_AUTO_TEST_SUITE( NetChainTerminalPadAssignment )
@@ -102,10 +101,10 @@ BOOST_AUTO_TEST_CASE( TerminalsOnlyAttachToOwningNet )
     sink->SetReference( wxS( "U2" ) );
     board->Add( sink );
 
-    PAD* pSrc  = MakePad( src,  n1, wxS( "1" ), VECTOR2I( 0,         0 ) );
-    PAD* pMidA = MakePad( mid,  n1, wxS( "1" ), VECTOR2I( 5000000,   0 ) );
-    PAD* pMidB = MakePad( mid,  n2, wxS( "2" ), VECTOR2I( 6000000,   0 ) );
-    PAD* pSink = MakePad( sink, n3, wxS( "1" ), VECTOR2I( 15000000,  0 ) );
+    PAD* pSrc = MakePad( src, n1, wxS( "1" ), VECTOR2I( 0, 0 ) );
+    PAD* pMidA = MakePad( mid, n1, wxS( "1" ), VECTOR2I( 5000000, 0 ) );
+    PAD* pMidB = MakePad( mid, n2, wxS( "2" ), VECTOR2I( 6000000, 0 ) );
+    PAD* pSink = MakePad( sink, n3, wxS( "1" ), VECTOR2I( 15000000, 0 ) );
 
     (void) pMidA;
     (void) pMidB;
@@ -146,7 +145,7 @@ BOOST_AUTO_TEST_CASE( NullPadDoesNotClobberExisting )
     fp2->SetReference( wxS( "U2" ) );
     board->Add( fp2 );
 
-    PAD* pA = MakePad( fp1, n1, wxS( "1" ), VECTOR2I( 0,        0 ) );
+    PAD* pA = MakePad( fp1, n1, wxS( "1" ), VECTOR2I( 0, 0 ) );
     PAD* pB = MakePad( fp2, n2, wxS( "1" ), VECTOR2I( 10000000, 0 ) );
 
     n2->SetTerminalPad( 1, pB );
@@ -187,7 +186,7 @@ BOOST_AUTO_TEST_CASE( StaleBroadcastSamePadIsCleared )
     sink->SetReference( wxS( "U2" ) );
     board->Add( sink );
 
-    PAD* pSrc = MakePad( src,  n1, wxS( "1" ), VECTOR2I( 0,        0 ) );
+    PAD* pSrc = MakePad( src, n1, wxS( "1" ), VECTOR2I( 0, 0 ) );
     PAD* pSnk = MakePad( sink, n3, wxS( "1" ), VECTOR2I( 10000000, 0 ) );
 
     n1->SetTerminalPad( 0, pSrc );
@@ -236,10 +235,8 @@ BOOST_AUTO_TEST_CASE( OnTrunkPredicateRequiresNetcodeMatch )
 
     auto isOnTrunk = []( NETINFO_ITEM* aNet, int aNetCode )
     {
-        return ( aNet->GetTerminalPad( 0 )
-                 && aNet->GetTerminalPad( 0 )->GetNetCode() == aNetCode )
-            || ( aNet->GetTerminalPad( 1 )
-                 && aNet->GetTerminalPad( 1 )->GetNetCode() == aNetCode );
+        return ( aNet->GetTerminalPad( 0 ) && aNet->GetTerminalPad( 0 )->GetNetCode() == aNetCode )
+               || ( aNet->GetTerminalPad( 1 ) && aNet->GetTerminalPad( 1 )->GetNetCode() == aNetCode );
     };
 
     BOOST_CHECK( isOnTrunk( n1, 1 ) );

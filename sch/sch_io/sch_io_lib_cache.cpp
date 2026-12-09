@@ -28,13 +28,13 @@
 
 
 SCH_IO_LIB_CACHE::SCH_IO_LIB_CACHE( const wxString& aFullPathAndFileName ) :
-    m_modHash( 1 ),
-    m_fileName( aFullPathAndFileName ),
-    m_libFileName(),
-    m_fileModTime( -1 ),
-    m_isWritable( true ),
-    m_isModified( false ),
-    m_hasParseError( false )
+        m_modHash( 1 ),
+        m_fileName( aFullPathAndFileName ),
+        m_libFileName(),
+        m_fileModTime( -1 ),
+        m_isWritable( true ),
+        m_isModified( false ),
+        m_hasParseError( false )
 {
     m_libType = SCH_LIB_TYPE::LT_EESCHEMA;
 
@@ -83,7 +83,7 @@ wxFileName SCH_IO_LIB_CACHE::GetRealFile() const
 long long SCH_IO_LIB_CACHE::GetLibModificationTime()
 {
     wxFileName fn = GetRealFile();
-    wxString wildcard = fn.GetFullName();
+    wxString   wildcard = fn.GetFullName();
 
     // Update the writable flag while we have a wxFileName, in a network this is possibly quite dynamic anyway.
     if( !fn.IsDir() )
@@ -136,7 +136,7 @@ bool SCH_IO_LIB_CACHE::IsFileChanged() const
     if( fn.IsDir() && fn.IsDirReadable() )
     {
         return KIPLATFORM::IO::TimestampDir( fn.GetPath(),
-                             wxS( "*." ) + wxString( FILEEXT::KiCadSymbolLibFileExtension ) )
+                                             wxS( "*." ) + wxString( FILEEXT::KiCadSymbolLibFileExtension ) )
                != m_fileModTime;
     }
 
@@ -148,7 +148,7 @@ LIB_SYMBOL* SCH_IO_LIB_CACHE::removeSymbol( LIB_SYMBOL* aSymbol )
 {
     wxCHECK_MSG( aSymbol != nullptr, nullptr, "NULL pointer cannot be removed from library." );
 
-    LIB_SYMBOL* firstChild = nullptr;
+    LIB_SYMBOL*              firstChild = nullptr;
     LIB_SYMBOL_MAP::iterator it = m_symbols.find( aSymbol->GetName() );
 
     if( it == m_symbols.end() )
@@ -157,8 +157,8 @@ LIB_SYMBOL* SCH_IO_LIB_CACHE::removeSymbol( LIB_SYMBOL* aSymbol )
     // If the entry pointer doesn't match the name it is mapped to in the library, we
     // have done something terribly wrong.
     wxCHECK_MSG( &*it->second == aSymbol, nullptr,
-                 "Pointer mismatch while attempting to remove alias entry <" + aSymbol->GetName() +
-                 "> from library cache <" + m_libFileName.GetName() + ">." );
+                 "Pointer mismatch while attempting to remove alias entry <" + aSymbol->GetName()
+                         + "> from library cache <" + m_libFileName.GetName() + ">." );
 
     // If the symbol is a root symbol used by other symbols find the first derived symbol that uses
     // the root symbol and make it the new root.
@@ -166,8 +166,7 @@ LIB_SYMBOL* SCH_IO_LIB_CACHE::removeSymbol( LIB_SYMBOL* aSymbol )
     {
         for( const std::pair<const wxString, LIB_SYMBOL*>& entry : m_symbols )
         {
-            if( entry.second->IsDerived()
-              && entry.second->GetParent().lock() == aSymbol->SharedPtr() )
+            if( entry.second->IsDerived() && entry.second->GetParent().lock() == aSymbol->SharedPtr() )
             {
                 firstChild = entry.second;
                 break;
@@ -194,8 +193,7 @@ LIB_SYMBOL* SCH_IO_LIB_CACHE::removeSymbol( LIB_SYMBOL* aSymbol )
             // Reparent the remaining derived symbols.
             for( const std::pair<const wxString, LIB_SYMBOL*>& entry : m_symbols )
             {
-                if( entry.second->IsDerived()
-                      && entry.second->GetParent().lock() == aSymbol->SharedPtr() )
+                if( entry.second->IsDerived() && entry.second->GetParent().lock() == aSymbol->SharedPtr() )
                 {
                     entry.second->SetParent( firstChild );
                 }
@@ -213,7 +211,7 @@ LIB_SYMBOL* SCH_IO_LIB_CACHE::removeSymbol( LIB_SYMBOL* aSymbol )
 
 void SCH_IO_LIB_CACHE::AddSymbol( std::unique_ptr<LIB_SYMBOL> aSymbol )
 {
-    wxString name = aSymbol->GetName();
+    wxString                 name = aSymbol->GetName();
     LIB_SYMBOL_MAP::iterator it = m_symbols.find( name );
 
     if( it != m_symbols.end() )

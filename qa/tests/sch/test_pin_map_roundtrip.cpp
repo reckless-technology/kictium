@@ -52,8 +52,8 @@ std::string format( LIB_SYMBOL& aSymbol )
 /// Round-trip a single root symbol through format + parse and return the reloaded copy.
 std::unique_ptr<LIB_SYMBOL> roundTrip( LIB_SYMBOL& aSymbol )
 {
-    std::string                text = format( aSymbol );
-    std::vector<LIB_SYMBOL*>   loaded = SCH_IO_KICAD_SEXPR::ParseLibSymbols( text, "pin map test" );
+    std::string              text = format( aSymbol );
+    std::vector<LIB_SYMBOL*> loaded = SCH_IO_KICAD_SEXPR::ParseLibSymbols( text, "pin map test" );
 
     BOOST_REQUIRE_EQUAL( loaded.size(), 1u );
     return std::unique_ptr<LIB_SYMBOL>( loaded.front() );
@@ -74,7 +74,7 @@ BOOST_AUTO_TEST_CASE( RootSymbolWithStackedAndSharedMaps )
         std8.SetEntry( wxString::Format( wxS( "%d" ), i ), wxString::Format( wxS( "%d" ), i ) );
 
     PIN_MAP dfn( wxS( "DFN-8-EP" ) );
-    dfn.SetEntry( wxS( "4" ), wxS( "[4,9]" ) );   // V- on pad 4 AND the exposed pad
+    dfn.SetEntry( wxS( "4" ), wxS( "[4,9]" ) ); // V- on pad 4 AND the exposed pad
 
     sym.PinMaps().AddOrReplace( std8 );
     sym.PinMaps().AddOrReplace( dfn );
@@ -151,8 +151,7 @@ BOOST_AUTO_TEST_CASE( NewerFormatVersionIsRefused )
 {
     // The format-version bump means an older reader must refuse a newer file.  Prove the gate with
     // a version far above the supported maximum (issue #2282, plan verification step 4).
-    std::string text =
-            "(kicad_symbol_lib (version 99999999) (generator \"test\") (generator_version \"1\"))";
+    std::string text = "(kicad_symbol_lib (version 99999999) (generator \"test\") (generator_version \"1\"))";
 
     STRING_LINE_READER        reader( text, "future" );
     SCH_IO_KICAD_SEXPR_PARSER parser( &reader );

@@ -26,90 +26,117 @@
 
 namespace SIM_MODEL_SERIALIZER_GRAMMAR
 {
-    using namespace SIM_VALUE_GRAMMAR;
+using namespace SIM_VALUE_GRAMMAR;
 
-    struct sep : plus<space> {};
-
-
-    struct legacyPinNumber : digits {};
-    struct legacyPinSequence : list<legacyPinNumber, sep> {};
-
-    struct legacyPinSequenceGrammar : must<legacyPinSequence,
-                                           tao::pegtl::eof> {};
+struct sep : plus<space>
+{
+};
 
 
-    struct pinSymbolPinNumber : plus<not_at<sep>, not_one<'='>> {};
-    struct pinName : plus<not_at<sep>, any> {};
-    struct pinAssignment : seq<pinSymbolPinNumber,
-                               one<'='>,
-                               pinName> {};
-    struct pinSequence : list<pinAssignment,
-                              sep> {};
-    struct pinSequenceGrammar : must<opt<sep>,
-                                     opt<pinSequence>,
-                                     opt<sep>,
-                                     tao::pegtl::eof> {};
+struct legacyPinNumber : digits
+{
+};
+struct legacyPinSequence : list<legacyPinNumber, sep>
+{
+};
 
-    struct param : identifier {};
-
-    struct unquotedString : plus<not_at<sep>, any> {};
-    // Allow \" and \\ inside quoted values so nested quotes (e.g. model="… infile=\"file\"") work.
-    struct escapedChar : seq<one<'\\'>, one<'"', '\\'>> {};
-    struct quotedChar : sor<escapedChar, not_one<'"'>> {};
-    struct quotedStringContent : star<quotedChar> {};
-    struct quotedString : seq<one<'"'>,
-                              quotedStringContent,
-                              one<'"'>> {};
-
-    struct flagParam : sor<seq<TAO_PEGTL_ISTRING( "off" ),     not_at<alnum>>,       // VDMOS
-                           seq<TAO_PEGTL_ISTRING( "thermal" ), not_at<alnum>>,       // VDMOS
-                           seq<TAO_PEGTL_ISTRING( "xpart" ),   not_at<alnum>>> {};   // BSIM1
-
-    struct fieldParamValuePair : sor<flagParam,
-                                     if_must<param,
-                                             opt<sep>,
-                                             one<'='>,
-                                             opt<sep>,
-                                             sor<quotedString,
-                                                 unquotedString>>> {};
-    struct fieldParamValuePairs : list<fieldParamValuePair, sep> {};
-    struct fieldParamValuePairsGrammar : must<opt<sep>,
-                                              opt<fieldParamValuePairs>,
-                                              opt<sep>,
-                                              tao::pegtl::eof> {};
-
-    struct fieldInferValue : sor<one<'R', 'C', 'L', 'V', 'I'>,
-                                 number<SIM_VALUE::TYPE_FLOAT, NOTATION::SI>> {};
-    struct fieldInferValueGrammar : must<opt<sep>,
-                                         fieldInferValue,
-                                         opt<sep>,
-                                         tao::pegtl::eof> {};
+struct legacyPinSequenceGrammar : must<legacyPinSequence, tao::pegtl::eof>
+{
+};
 
 
-    template <typename> inline constexpr const char* errorMessage = nullptr;
-    template <> inline constexpr auto errorMessage<opt<sep>> = "";
-    template <> inline constexpr auto errorMessage<opt<pinSequence>> = "";
-    template <> inline constexpr auto errorMessage<one<'='>> =
-        "expected '='";
-    template <> inline constexpr auto errorMessage<sor<quotedString,
-                                                       unquotedString>> =
-        "expected quoted or unquoted string";
-    template <> inline constexpr auto errorMessage<fieldParamValuePairs> =
-        "expected parameter=value pairs";
-    template <> inline constexpr auto errorMessage<opt<fieldParamValuePairs>> = "";
-    template <> inline constexpr auto errorMessage<fieldInferValue> =
-        "expected 'R', 'C', 'L', 'V', 'I' or a number";
-    template <> inline constexpr auto errorMessage<tao::pegtl::eof> =
-        "expected end of string";
+struct pinSymbolPinNumber : plus<not_at<sep>, not_one<'='>>
+{
+};
+struct pinName : plus<not_at<sep>, any>
+{
+};
+struct pinAssignment : seq<pinSymbolPinNumber, one<'='>, pinName>
+{
+};
+struct pinSequence : list<pinAssignment, sep>
+{
+};
+struct pinSequenceGrammar : must<opt<sep>, opt<pinSequence>, opt<sep>, tao::pegtl::eof>
+{
+};
 
-    struct error
-    {
-        template <typename Rule> static constexpr bool raise_on_failure = false;
-        template <typename Rule> static constexpr auto message = errorMessage<Rule>;
-    };
+struct param : identifier
+{
+};
 
-    template <typename Rule> using control = must_if<error>::control<Rule>;
-}
+struct unquotedString : plus<not_at<sep>, any>
+{
+};
+// Allow \" and \\ inside quoted values so nested quotes (e.g. model="… infile=\"file\"") work.
+struct escapedChar : seq<one<'\\'>, one<'"', '\\'>>
+{
+};
+struct quotedChar : sor<escapedChar, not_one<'"'>>
+{
+};
+struct quotedStringContent : star<quotedChar>
+{
+};
+struct quotedString : seq<one<'"'>, quotedStringContent, one<'"'>>
+{
+};
+
+struct flagParam : sor<seq<TAO_PEGTL_ISTRING( "off" ), not_at<alnum>>,     // VDMOS
+                       seq<TAO_PEGTL_ISTRING( "thermal" ), not_at<alnum>>, // VDMOS
+                       seq<TAO_PEGTL_ISTRING( "xpart" ), not_at<alnum>>>
+{
+}; // BSIM1
+
+struct fieldParamValuePair
+        : sor<flagParam, if_must<param, opt<sep>, one<'='>, opt<sep>, sor<quotedString, unquotedString>>>
+{
+};
+struct fieldParamValuePairs : list<fieldParamValuePair, sep>
+{
+};
+struct fieldParamValuePairsGrammar : must<opt<sep>, opt<fieldParamValuePairs>, opt<sep>, tao::pegtl::eof>
+{
+};
+
+struct fieldInferValue : sor<one<'R', 'C', 'L', 'V', 'I'>, number<SIM_VALUE::TYPE_FLOAT, NOTATION::SI>>
+{
+};
+struct fieldInferValueGrammar : must<opt<sep>, fieldInferValue, opt<sep>, tao::pegtl::eof>
+{
+};
+
+
+template <typename>
+inline constexpr const char* errorMessage = nullptr;
+template <>
+inline constexpr auto errorMessage<opt<sep>> = "";
+template <>
+inline constexpr auto errorMessage<opt<pinSequence>> = "";
+template <>
+inline constexpr auto errorMessage<one<'='>> = "expected '='";
+template <>
+inline constexpr auto errorMessage<sor<quotedString, unquotedString>> = "expected quoted or unquoted string";
+template <>
+inline constexpr auto errorMessage<fieldParamValuePairs> = "expected parameter=value pairs";
+template <>
+inline constexpr auto errorMessage<opt<fieldParamValuePairs>> = "";
+template <>
+inline constexpr auto errorMessage<fieldInferValue> = "expected 'R', 'C', 'L', 'V', 'I' or a number";
+template <>
+inline constexpr auto errorMessage<tao::pegtl::eof> = "expected end of string";
+
+struct error
+{
+    template <typename Rule>
+    static constexpr bool raise_on_failure = false;
+    template <typename Rule>
+    static constexpr auto message = errorMessage<Rule>;
+};
+
+template <typename Rule>
+using control = must_if<error>::control<Rule>;
+} // namespace SIM_MODEL_SERIALIZER_GRAMMAR
 
 
 /**
@@ -119,7 +146,10 @@ class SIM_MODEL_SERIALIZER
 {
 public:
     virtual ~SIM_MODEL_SERIALIZER() = default;
-    SIM_MODEL_SERIALIZER( SIM_MODEL& aModel ) : m_model( aModel ) {}
+    SIM_MODEL_SERIALIZER( SIM_MODEL& aModel ) :
+            m_model( aModel )
+    {
+    }
 
     std::string GenerateDevice() const;
     std::string GenerateDeviceSubtype() const;

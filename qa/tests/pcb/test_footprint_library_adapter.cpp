@@ -219,8 +219,8 @@ BOOST_AUTO_TEST_CASE( ConcurrentPluginAccessIsSerialized )
     KI_TEST::SCOPED_TEMP_DIR    tmpLib( "kicad_qa_adapter_concurrent" );
     const std::filesystem::path libPath = tmpLib.CreateChildDir( "kicad_qa_adapter_concurrent.pretty" );
 
-    for( const auto& entry : std::filesystem::directory_iterator(
-                 std::filesystem::path( getResistorLibPath().ToStdString() ) ) )
+    for( const auto& entry :
+         std::filesystem::directory_iterator( std::filesystem::path( getResistorLibPath().ToStdString() ) ) )
     {
         if( entry.is_regular_file() )
             std::filesystem::copy_file( entry.path(), libPath / entry.path().filename() );
@@ -238,7 +238,7 @@ BOOST_AUTO_TEST_CASE( ConcurrentPluginAccessIsSerialized )
     BOOST_REQUIRE( adapter.FootprintExists( nickname, stableFp ) );
 
     constexpr int readerCount = 6;
-    constexpr int iterations  = 40;
+    constexpr int iterations = 40;
 
     std::atomic<bool> sawMissing{ false };
     std::atomic<bool> sawNullLoad{ false };
@@ -345,8 +345,8 @@ BOOST_AUTO_TEST_CASE( RefreshChangedLibrariesPicksUpExternalAddition )
     {
         std::ofstream table( tmpTable.Path() / "fp-lib-table" );
         table << "(fp_lib_table\n  (version 7)\n";
-        table << "  (lib (name \"" << nickname.ToStdString() << "\")(type \"KiCad\")(uri \""
-              << libPath.string() << "\")(options \"\")(descr \"\"))\n)\n";
+        table << "  (lib (name \"" << nickname.ToStdString() << "\")(type \"KiCad\")(uri \"" << libPath.string()
+              << "\")(options \"\")(descr \"\"))\n)\n";
     }
 
     LIBRARY_MANAGER manager;
@@ -457,27 +457,26 @@ BOOST_AUTO_TEST_CASE( EditorRoundTripKeepsFileUuids )
     {
         std::ofstream table( tmpTable.Path() / "fp-lib-table" );
         table << "(fp_lib_table\n  (version 7)\n";
-        table << "  (lib (name \"" << nickname.ToStdString() << "\")(type \"KiCad\")(uri \""
-              << libPath.string() << "\")(options \"\")(descr \"\"))\n)\n";
+        table << "  (lib (name \"" << nickname.ToStdString() << "\")(type \"KiCad\")(uri \"" << libPath.string()
+              << "\")(options \"\")(descr \"\"))\n)\n";
     }
 
-    auto fileUuids =
-            []( const std::filesystem::path& aPath )
-            {
-                std::set<std::string> ids;
-                std::ifstream         in( aPath );
-                std::string           line;
+    auto fileUuids = []( const std::filesystem::path& aPath )
+    {
+        std::set<std::string> ids;
+        std::ifstream         in( aPath );
+        std::string           line;
 
-                while( std::getline( in, line ) )
-                {
-                    size_t pos = line.find( "(uuid \"" );
+        while( std::getline( in, line ) )
+        {
+            size_t pos = line.find( "(uuid \"" );
 
-                    if( pos != std::string::npos )
-                        ids.insert( line.substr( pos + 7, 36 ) );
-                }
+            if( pos != std::string::npos )
+                ids.insert( line.substr( pos + 7, 36 ) );
+        }
 
-                return ids;
-            };
+        return ids;
+    };
 
     const std::set<std::string> before = fileUuids( target );
 
@@ -498,8 +497,7 @@ BOOST_AUTO_TEST_CASE( EditorRoundTripKeepsFileUuids )
     const std::set<std::string> after = fileUuids( target );
 
     std::vector<std::string> common;
-    std::set_intersection( before.begin(), before.end(), after.begin(), after.end(),
-                           std::back_inserter( common ) );
+    std::set_intersection( before.begin(), before.end(), after.begin(), after.end(), std::back_inserter( common ) );
 
     // Only the empty "Footprint" property is dropped on write; every other id must survive
     BOOST_REQUIRE( !before.empty() );

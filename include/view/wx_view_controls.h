@@ -71,8 +71,7 @@ public:
      * @param aZoomFactor is the relative scale change since the previous update.
      * @param aZoomAnchor is the canvas position around which zooming is applied.
      */
-    void ApplyPanAndZoomGesture( const VECTOR2D& aPanDelta, double aZoomFactor,
-                                 const VECTOR2D& aZoomAnchor );
+    void ApplyPanAndZoomGesture( const VECTOR2D& aPanDelta, double aZoomFactor, const VECTOR2D& aZoomAnchor );
 
 
     /**

@@ -32,8 +32,7 @@ public:
         ZIP
     };
 
-    bool HandleOutputs( const wxString&                aBaseTempPath,
-                        PROJECT*                       aProject,
+    bool HandleOutputs( const wxString& aBaseTempPath, PROJECT* aProject,
                         const std::vector<wxString>&   aPathsWithOverwriteDisallowed,
                         const std::vector<JOB_OUTPUT>& aOutputsToHandle,
                         std::optional<wxString>&       aResolvedOutputPath ) override;
@@ -43,7 +42,7 @@ public:
     void ToJson( nlohmann::json& j ) const override;
 
     FORMAT GetFormat() const { return m_format; }
-    void SetFormat( FORMAT format ) { m_format = format; }
+    void   SetFormat( FORMAT format ) { m_format = format; }
 
     wxString GetDefaultDescription() const override;
 

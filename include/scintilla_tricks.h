@@ -31,19 +31,20 @@
 class KICOMMON_API SCINTILLA_TRICKS : public wxEvtHandler
 {
 public:
-
-    SCINTILLA_TRICKS( wxStyledTextCtrl* aScintilla, const wxString& aBraces, bool aSingleLine,
-                      std::function<void( wxKeyEvent& )> onAcceptHandler =
-                            []( wxKeyEvent& aEvent [[maybe_unused]] )
-                            { },
-                      std::function<void( wxStyledTextEvent& )> onCharAddedHandler =
-                            []( wxStyledTextEvent& )
-                            { } );
+    SCINTILLA_TRICKS(
+            wxStyledTextCtrl* aScintilla, const wxString& aBraces, bool aSingleLine,
+            std::function<void( wxKeyEvent& )> onAcceptHandler =
+                    []( wxKeyEvent& aEvent [[maybe_unused]] )
+            {
+            },
+            std::function<void( wxStyledTextEvent& )> onCharAddedHandler =
+                    []( wxStyledTextEvent& )
+            {
+            } );
 
     wxStyledTextCtrl* Scintilla() const { return m_te; }
 
-    void DoTextVarAutocomplete(
-            const std::function<void( const wxString& xRef, wxArrayString* tokens )>& getTokensFn );
+    void DoTextVarAutocomplete( const std::function<void( const wxString& xRef, wxArrayString* tokens )>& getTokensFn );
 
     void DoAutocomplete( const wxString& aPartial, const wxArrayString& aTokens );
 
@@ -57,24 +58,24 @@ protected:
     bool isIMECompositionActive() const;
 
     virtual void onCharHook( wxKeyEvent& aEvent );
-    void onChar( wxStyledTextEvent& aEvent );
-    void onModified( wxStyledTextEvent& aEvent );
-    void onScintillaUpdateUI( wxStyledTextEvent& aEvent );
-    void onThemeChanged( wxSysColourChangedEvent &aEvent );
+    void         onChar( wxStyledTextEvent& aEvent );
+    void         onModified( wxStyledTextEvent& aEvent );
+    void         onScintillaUpdateUI( wxStyledTextEvent& aEvent );
+    void         onThemeChanged( wxSysColourChangedEvent& aEvent );
 
 protected:
-    wxStyledTextCtrl*     m_te;
-    wxString              m_braces;
-    int                   m_lastCaretPos;
-    int                   m_lastSelStart;
-    int                   m_lastSelEnd;
-    bool                  m_suppressAutocomplete;
-    bool                  m_singleLine;            // Treat <return> as OK, and skip special tab
-                                                   //  stop handling (including monospaced font).
+    wxStyledTextCtrl* m_te;
+    wxString          m_braces;
+    int               m_lastCaretPos;
+    int               m_lastSelStart;
+    int               m_lastSelEnd;
+    bool              m_suppressAutocomplete;
+    bool              m_singleLine; // Treat <return> as OK, and skip special tab
+                                    //  stop handling (including monospaced font).
 
     // Process <return> in singleLine, and <shift> + <return> irrespective.
     std::function<void( wxKeyEvent& aEvent )>        m_onAcceptFn;
     std::function<void( wxStyledTextEvent& aEvent )> m_onCharAddedFn;
 };
 
-#endif  // SCINTILLA_TRICKS_H
+#endif // SCINTILLA_TRICKS_H

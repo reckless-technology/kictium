@@ -60,12 +60,13 @@ enum ID_WHKL_MENU_IDS
  */
 class WIDGET_HOTKEY_CLIENT_DATA : public wxClientData
 {
-    HOTKEY&  m_changed_hotkey;
+    HOTKEY& m_changed_hotkey;
 
 public:
     WIDGET_HOTKEY_CLIENT_DATA( HOTKEY& aChangedHotkey ) :
             m_changed_hotkey( aChangedHotkey )
-    {}
+    {
+    }
 
     HOTKEY& GetChangedHotkey() { return m_changed_hotkey; }
 };
@@ -163,7 +164,7 @@ public:
 
                 if( key )
                     return std::make_optional( key );
-                else    // The ESC key was used to close the dialog
+                else // The ESC key was used to close the dialog
                     return std::nullopt;
             }
         }
@@ -183,11 +184,8 @@ protected:
         // Untangling these incorrect keys would be too much trouble, so we bind both events,
         // and simply skip the EVT_CHAR_HOOK if it receives a "normal" key.
 
-        const enum wxKeyCode skipped_keys[] =
-        {
-            WXK_NONE, WXK_SHIFT, WXK_ALT, WXK_CONTROL, WXK_CAPITAL, WXK_NUMLOCK, WXK_SCROLL,
-            WXK_RAW_CONTROL
-        };
+        const enum wxKeyCode skipped_keys[] = { WXK_NONE,    WXK_SHIFT,   WXK_ALT,    WXK_CONTROL,
+                                                WXK_CAPITAL, WXK_NUMLOCK, WXK_SCROLL, WXK_RAW_CONTROL };
 
         int key = aEvent.GetKeyCode();
 
@@ -217,10 +215,7 @@ protected:
         }
     }
 
-    void OnChar( wxKeyEvent& aEvent )
-    {
-        m_event = aEvent;
-    }
+    void OnChar( wxKeyEvent& aEvent ) { m_event = aEvent; }
 
     void OnKeyUp( wxKeyEvent& aEvent [[maybe_unused]] )
     {
@@ -309,19 +304,19 @@ void WIDGET_HOTKEY_LIST::updateFromClientData()
         if( hkdata )
         {
             const HOTKEY& changed_hk = hkdata->GetChangedHotkey();
-            wxString      label = changed_hk.m_Actions[ 0 ]->GetFriendlyName();
+            wxString      label = changed_hk.m_Actions[0]->GetFriendlyName();
             wxString      key_text = KeyNameFromKeyCode( changed_hk.m_EditKeycode );
             wxString      alt_text = KeyNameFromKeyCode( changed_hk.m_EditKeycodeAlt );
-            wxString      description = changed_hk.m_Actions[ 0 ]->GetDescription();
+            wxString      description = changed_hk.m_Actions[0]->GetDescription();
 
             if( label.IsEmpty() )
-                label = changed_hk.m_Actions[ 0 ]->GetName();
+                label = changed_hk.m_Actions[0]->GetName();
 
             label.Replace( wxT( "..." ), wxEmptyString );
             label.Replace( wxT( "…" ), wxEmptyString );
 
             // mark unsaved changes
-            if( changed_hk.m_EditKeycode != changed_hk.m_Actions[ 0 ]->GetHotKey() )
+            if( changed_hk.m_EditKeycode != changed_hk.m_Actions[0]->GetHotKey() )
                 label += wxS( " *" );
 
             description.Replace( wxS( "\n" ), wxS( " " ) );
@@ -379,9 +374,8 @@ void WIDGET_HOTKEY_LIST::editItem( wxTreeListItem aItem, int aEditId )
     if( !hkdata )
         return;
 
-    wxString    name = GetItemText( aItem, 0 );
-    wxString    current_key = aEditId == ID_EDIT_HOTKEY ? GetItemText( aItem, 1 )
-                                                        : GetItemText( aItem, 2 );
+    wxString name = GetItemText( aItem, 0 );
+    wxString current_key = aEditId == ID_EDIT_HOTKEY ? GetItemText( aItem, 1 ) : GetItemText( aItem, 2 );
 
     std::optional<long> key = HK_PROMPT_DIALOG::PromptForKey( this, name, current_key );
 
@@ -456,11 +450,11 @@ void WIDGET_HOTKEY_LIST::onContextMenu( wxTreeListEvent& aEvent )
     if( hkdata )
     {
         menu.Append( ID_EDIT_HOTKEY, _( "Edit..." ) );
-        menu.Append( ID_EDIT_ALT,    _( "Edit Alternate..." ) );
-        menu.Append( ID_RESET,       _( "Undo Changes" ) );
-        menu.Append( ID_CLEAR,       _( "Clear Assigned Hotkey" ) );
-        menu.Append( ID_CLEAR_ALT,   _( "Clear Assigned Alternate" ) );
-        menu.Append( ID_DEFAULT,     _( "Restore Defaults" ) );
+        menu.Append( ID_EDIT_ALT, _( "Edit Alternate..." ) );
+        menu.Append( ID_RESET, _( "Undo Changes" ) );
+        menu.Append( ID_CLEAR, _( "Clear Assigned Hotkey" ) );
+        menu.Append( ID_CLEAR_ALT, _( "Clear Assigned Alternate" ) );
+        menu.Append( ID_DEFAULT, _( "Restore Defaults" ) );
         menu.Append( wxID_SEPARATOR );
 
         PopupMenu( &menu );
@@ -473,19 +467,14 @@ void WIDGET_HOTKEY_LIST::onMenu( wxCommandEvent& aEvent )
     switch( aEvent.GetId() )
     {
     case ID_EDIT_HOTKEY:
-    case ID_EDIT_ALT:
-        editItem( m_context_menu_item, aEvent.GetId() );
-        break;
+    case ID_EDIT_ALT: editItem( m_context_menu_item, aEvent.GetId() ); break;
 
     case ID_RESET:
     case ID_CLEAR:
     case ID_CLEAR_ALT:
-    case ID_DEFAULT:
-        resetItem( m_context_menu_item, aEvent.GetId() );
-        break;
+    case ID_DEFAULT: resetItem( m_context_menu_item, aEvent.GetId() ); break;
 
-    default:
-        wxFAIL_MSG( wxT( "Unknown ID in context menu event" ) );
+    default: wxFAIL_MSG( wxT( "Unknown ID in context menu event" ) );
     }
 }
 
@@ -517,7 +506,7 @@ bool WIDGET_HOTKEY_LIST::resolveKeyConflicts( TOOL_ACTION* aAction, long aKey )
     if( !conflictingHotKey )
         return true;
 
-    TOOL_ACTION* conflictingAction = conflictingHotKey->m_Actions[ 0 ];
+    TOOL_ACTION* conflictingAction = conflictingHotKey->m_Actions[0];
     wxString     msg = wxString::Format( _( "'%s' is already assigned to '%s' in section '%s'.  Both "
                                             "bindings will be kept, but only one will run per key press.  "
                                             "Continue?" ),
@@ -547,31 +536,28 @@ WIDGET_HOTKEY_LIST::WIDGET_HOTKEY_LIST( wxWindow* aParent, HOTKEY_STORE& aHotkey
     AppendColumn( _( "Description" ), 900, wxALIGN_LEFT, wxCOL_RESIZABLE | wxCOL_SORTABLE );
 
 
-#if defined( __WXGTK__ )// && !wxCHECK_VERSION( 3, 1, 0 )
+#if defined( __WXGTK__ ) // && !wxCHECK_VERSION( 3, 1, 0 )
     // Automatic column widths are broken in wxGTK 3.0.x; set min widths to ensure visibility
     // They are also broken in wxGTK 3.1.4
 
     wxDataViewCtrl* dv = GetDataView();
 
     wxString longKey = wxT( "Ctrl+Alt+Shift+X" );
-    int      pad     = 20;
+    int      pad = 20;
 
     dv->GetColumn( 0 )->SetMinWidth( aParent->GetTextExtent( command_header ).x * 2 + pad );
     dv->GetColumn( 1 )->SetMinWidth( aParent->GetTextExtent( longKey ).x + pad );
     dv->GetColumn( 2 )->SetMinWidth( aParent->GetTextExtent( longKey ).x + pad );
     dv->GetColumn( 3 )->SetMinWidth( aParent->GetTextExtent( command_header ).x * 5 + pad );
 
-    CallAfter( [this]()
-               {
-                   GetDataView()->Update();
-               } );
+    CallAfter(
+            [this]()
+            {
+                GetDataView()->Update();
+            } );
 #endif
 
-    std::vector<wxString> reserved_keys =
-            {
-                wxS( "Ctrl+Tab" ),
-                wxS( "Ctrl+Shift+Tab" )
-            };
+    std::vector<wxString> reserved_keys = { wxS( "Ctrl+Tab" ), wxS( "Ctrl+Shift+Tab" ) };
 
     for( const wxString& key : reserved_keys )
     {
@@ -658,12 +644,12 @@ void WIDGET_HOTKEY_LIST::updateShownItems( const wxString& aFilterStr )
 
     HOTKEY_FILTER filter( aFilterStr );
 
-    for( HOTKEY_SECTION& section: m_hk_store.GetSections() )
+    for( HOTKEY_SECTION& section : m_hk_store.GetSections() )
     {
         // Create parent tree item
         wxTreeListItem parent = AppendItem( GetRootItem(), section.m_SectionName );
 
-        for( HOTKEY& hotkey: section.m_HotKeys )
+        for( HOTKEY& hotkey : section.m_HotKeys )
         {
             if( filter.FilterMatches( hotkey ) )
             {
@@ -697,8 +683,8 @@ long WIDGET_HOTKEY_LIST::MapKeypressToKeycode( const wxKeyEvent& aEvent )
     }
     else
     {
-        if( key >= 'a' && key <= 'z' )    // convert to uppercase
-            key = key + ('A' - 'a');
+        if( key >= 'a' && key <= 'z' ) // convert to uppercase
+            key = key + ( 'A' - 'a' );
 
         // Remap Ctrl A (=1+GR_KB_CTRL) to Ctrl Z(=26+GR_KB_CTRL)
         // to GR_KB_CTRL+'A' .. GR_KB_CTRL+'Z'
@@ -720,11 +706,11 @@ long WIDGET_HOTKEY_LIST::MapKeypressToKeycode( const wxKeyEvent& aEvent )
 
         // the flag wxMOD_ALTGR is defined in wxWidgets as wxMOD_CONTROL|wxMOD_ALT
         // So AltGr key cannot used as modifier key because it is the same as Alt key + Ctrl key.
-    #if CAN_USE_ALTGR_KEY
+#if CAN_USE_ALTGR_KEY
         if( wxmods & wxMOD_ALTGR )
             mods |= MD_ALTGR;
         else
-    #endif
+#endif
         {
             if( mods & wxMOD_CONTROL )
                 key |= MD_CTRL;

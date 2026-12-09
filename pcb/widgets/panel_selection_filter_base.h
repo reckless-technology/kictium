@@ -27,33 +27,31 @@
 ///////////////////////////////////////////////////////////////////////////////
 class PANEL_SELECTION_FILTER_BASE : public WX_PANEL
 {
-	private:
+private:
+protected:
+    wxCheckBox* m_cbAllItems;
+    wxCheckBox* m_cbLockedItems;
+    wxCheckBox* m_cbFootprints;
+    wxCheckBox* m_cbText;
+    wxCheckBox* m_cbTracks;
+    wxCheckBox* m_cbVias;
+    wxCheckBox* m_cbPads;
+    wxCheckBox* m_cbGraphics;
+    wxCheckBox* m_cbZones;
+    wxCheckBox* m_cbKeepouts;
+    wxCheckBox* m_cbDimensions;
+    wxCheckBox* m_cbGridItems;
+    wxCheckBox* m_cbPoints;
+    wxCheckBox* m_cbOtherItems;
 
-	protected:
-		wxCheckBox* m_cbAllItems;
-		wxCheckBox* m_cbLockedItems;
-		wxCheckBox* m_cbFootprints;
-		wxCheckBox* m_cbText;
-		wxCheckBox* m_cbTracks;
-		wxCheckBox* m_cbVias;
-		wxCheckBox* m_cbPads;
-		wxCheckBox* m_cbGraphics;
-		wxCheckBox* m_cbZones;
-		wxCheckBox* m_cbKeepouts;
-		wxCheckBox* m_cbDimensions;
-		wxCheckBox* m_cbGridItems;
-		wxCheckBox* m_cbPoints;
-		wxCheckBox* m_cbOtherItems;
-
-		// Virtual event handlers, override them in your derived class
-		virtual void OnFilterChanged( wxCommandEvent& event ) { event.Skip(); }
+    // Virtual event handlers, override them in your derived class
+    virtual void OnFilterChanged( wxCommandEvent& event ) { event.Skip(); }
 
 
-	public:
+public:
+    PANEL_SELECTION_FILTER_BASE( wxWindow* parent, wxWindowID id = wxID_ANY, const wxPoint& pos = wxDefaultPosition,
+                                 const wxSize& size = wxSize( -1, -1 ), long style = wxTAB_TRAVERSAL,
+                                 const wxString& name = wxEmptyString );
 
-		PANEL_SELECTION_FILTER_BASE( wxWindow* parent, wxWindowID id = wxID_ANY, const wxPoint& pos = wxDefaultPosition, const wxSize& size = wxSize( -1,-1 ), long style = wxTAB_TRAVERSAL, const wxString& name = wxEmptyString );
-
-		~PANEL_SELECTION_FILTER_BASE();
-
+    ~PANEL_SELECTION_FILTER_BASE();
 };
-

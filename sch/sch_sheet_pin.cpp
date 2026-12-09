@@ -40,8 +40,8 @@
 
 
 SCH_SHEET_PIN::SCH_SHEET_PIN( SCH_SHEET* parent, const VECTOR2I& pos, const wxString& text ) :
-    SCH_HIERLABEL( pos, text, SCH_SHEET_PIN_T ),
-    m_edge( SHEET_SIDE::UNDEFINED )
+        SCH_HIERLABEL( pos, text, SCH_SHEET_PIN_T ),
+        m_edge( SHEET_SIDE::UNDEFINED )
 {
     SetParent( parent );
     wxASSERT( parent );
@@ -54,9 +54,9 @@ SCH_SHEET_PIN::SCH_SHEET_PIN( SCH_SHEET* parent, const VECTOR2I& pos, const wxSt
     else
         SetSide( SHEET_SIDE::LEFT );
 
-    m_shape      = LABEL_FLAG_SHAPE::L_INPUT;
+    m_shape = LABEL_FLAG_SHAPE::L_INPUT;
     m_isDangling = true;
-    m_number     = 2;
+    m_number = 2;
 }
 
 
@@ -67,8 +67,8 @@ void SCH_SHEET_PIN::Serialize( kiapi::schematic::types::SheetPin& pin ) const
 
     pin.mutable_id()->set_value( m_Uuid.AsStdString() );
     kiapi::common::PackVector2( *pin.mutable_position(), GetPosition(), schIUScale );
-    pin.set_spin_style( ToProtoEnum<SPIN_STYLE::SPIN,
-                        SchematicLabelSpinStyle>( static_cast<SPIN_STYLE::SPIN>( (int) GetSpinStyle() ) ) );
+    pin.set_spin_style( ToProtoEnum<SPIN_STYLE::SPIN, SchematicLabelSpinStyle>(
+            static_cast<SPIN_STYLE::SPIN>( (int) GetSpinStyle() ) ) );
     pin.set_shape( ToProtoEnum<LABEL_FLAG_SHAPE, SchematicLabelShape>( GetShape() ) );
     pin.set_side( ToProtoEnum<SHEET_SIDE, SheetSide>( GetSide() ) );
     pin.set_locked( SCH_ITEM::IsLocked() ? kiapi::common::types::LockedState::LS_LOCKED
@@ -187,8 +187,7 @@ void SCH_SHEET_PIN::SetSide( SHEET_SIDE aEdge )
         SetSpinStyle( SPIN_STYLE::UP ); // Orientation vert UP
         break;
 
-    default:
-        break;
+    default: break;
     }
 }
 
@@ -206,27 +205,27 @@ void SCH_SHEET_PIN::ConstrainOnEdge( const VECTOR2I& aPos, bool aAllowEdgeSwitch
     if( sheet == nullptr )
         return;
 
-    int leftSide  = sheet->m_pos.x;
+    int leftSide = sheet->m_pos.x;
     int rightSide = sheet->m_pos.x + sheet->m_size.x;
-    int topSide   = sheet->m_pos.y;
-    int botSide   = sheet->m_pos.y + sheet->m_size.y;
+    int topSide = sheet->m_pos.y;
+    int botSide = sheet->m_pos.y + sheet->m_size.y;
 
     SHAPE_LINE_CHAIN sheetEdge;
 
-    sheetEdge.Append( leftSide,  topSide );
+    sheetEdge.Append( leftSide, topSide );
     sheetEdge.Append( rightSide, topSide );
     sheetEdge.Append( rightSide, botSide );
-    sheetEdge.Append( leftSide,  botSide );
-    sheetEdge.Append( leftSide,  topSide );
+    sheetEdge.Append( leftSide, botSide );
+    sheetEdge.Append( leftSide, topSide );
 
     if( aAllowEdgeSwitch )
     {
         switch( sheetEdge.NearestSegment( aPos ) )
         {
-        case 0:  SetSide( SHEET_SIDE::TOP );    break;
-        case 1:  SetSide( SHEET_SIDE::RIGHT );  break;
-        case 2:  SetSide( SHEET_SIDE::BOTTOM ); break;
-        case 3:  SetSide( SHEET_SIDE::LEFT );   break;
+        case 0: SetSide( SHEET_SIDE::TOP ); break;
+        case 1: SetSide( SHEET_SIDE::RIGHT ); break;
+        case 2: SetSide( SHEET_SIDE::BOTTOM ); break;
+        case 3: SetSide( SHEET_SIDE::LEFT ); break;
         default: wxASSERT( "Invalid segment number" );
         }
     }
@@ -261,8 +260,7 @@ void SCH_SHEET_PIN::ConstrainOnEdge( const VECTOR2I& aPos, bool aAllowEdgeSwitch
 
         break;
 
-    case SHEET_SIDE::UNDEFINED:
-        wxASSERT( "Undefined sheet side" );
+    case SHEET_SIDE::UNDEFINED: wxASSERT( "Undefined sheet side" );
     }
 }
 
@@ -313,17 +311,12 @@ void SCH_SHEET_PIN::Rotate( const VECTOR2I& aCenter, bool aRotateCCW )
         switch( GetSide() )
         {
         case SHEET_SIDE::TOP:
-        case SHEET_SIDE::BOTTOM:
-            SetTextPos( VECTOR2I( aCenter.x - delta.x, GetTextPos().y ) );
-            break;
+        case SHEET_SIDE::BOTTOM: SetTextPos( VECTOR2I( aCenter.x - delta.x, GetTextPos().y ) ); break;
 
         case SHEET_SIDE::LEFT:
-        case SHEET_SIDE::RIGHT:
-            SetTextPos( VECTOR2I( GetTextPos().x, aCenter.y - delta.y ) );
-            break;
+        case SHEET_SIDE::RIGHT: SetTextPos( VECTOR2I( GetTextPos().x, aCenter.y - delta.y ) ); break;
 
-        default:
-            break;
+        default: break;
         }
     }
     // If the new side is opposite to the old side, instead mirror across the center of an adjacent
@@ -333,17 +326,12 @@ void SCH_SHEET_PIN::Rotate( const VECTOR2I& aCenter, bool aRotateCCW )
         switch( GetSide() )
         {
         case SHEET_SIDE::TOP:
-        case SHEET_SIDE::BOTTOM:
-            SetTextPos( VECTOR2I( aCenter.x + delta.x, GetTextPos().y ) );
-            break;
+        case SHEET_SIDE::BOTTOM: SetTextPos( VECTOR2I( aCenter.x + delta.x, GetTextPos().y ) ); break;
 
         case SHEET_SIDE::LEFT:
-        case SHEET_SIDE::RIGHT:
-            SetTextPos( VECTOR2I( GetTextPos().x, aCenter.y + delta.y ) );
-            break;
+        case SHEET_SIDE::RIGHT: SetTextPos( VECTOR2I( GetTextPos().x, aCenter.y + delta.y ) ); break;
 
-        default:
-            break;
+        default: break;
         }
     }
 }
@@ -362,9 +350,9 @@ void SCH_SHEET_PIN::CreateGraphicShape( const RENDER_SETTINGS* aSettings, std::v
 
     switch( shape )
     {
-    case LABEL_FLAG_SHAPE::L_INPUT:  shape = LABEL_FLAG_SHAPE::L_OUTPUT; break;
-    case LABEL_FLAG_SHAPE::L_OUTPUT: shape = LABEL_FLAG_SHAPE::L_INPUT;  break;
-    default:                                                             break;
+    case LABEL_FLAG_SHAPE::L_INPUT: shape = LABEL_FLAG_SHAPE::L_OUTPUT; break;
+    case LABEL_FLAG_SHAPE::L_OUTPUT: shape = LABEL_FLAG_SHAPE::L_INPUT; break;
+    default: break;
     }
 
     SCH_HIERLABEL::CreateGraphicShape( aSettings, aPoints, aPos, shape );
@@ -380,8 +368,8 @@ void SCH_SHEET_PIN::GetEndPoints( std::vector<DANGLING_END_ITEM>& aItemList )
 
 wxString SCH_SHEET_PIN::GetItemDescription( UNITS_PROVIDER* aUnitsProvider [[maybe_unused]], bool aFull ) const
 {
-    return wxString::Format( _( "Hierarchical Sheet Pin '%s'" ), aFull ? GetShownText( FOR_GUI )
-                                                                       : KIUI::EllipsizeMenuText( GetText() ) );
+    return wxString::Format( _( "Hierarchical Sheet Pin '%s'" ),
+                             aFull ? GetShownText( FOR_GUI ) : KIUI::EllipsizeMenuText( GetText() ) );
 }
 
 
@@ -439,7 +427,8 @@ double SCH_SHEET_PIN::Similarity( const SCH_ITEM& aOther ) const
 }
 
 
-bool SCH_SHEET_PIN::HasConnectivityChanges( const SCH_ITEM* aItem, const SCH_SHEET_PATH* aInstance [[maybe_unused]] ) const
+bool SCH_SHEET_PIN::HasConnectivityChanges( const SCH_ITEM*       aItem,
+                                            const SCH_SHEET_PATH* aInstance [[maybe_unused]] ) const
 {
     // Do not compare to ourself.
     if( aItem == this )
@@ -469,14 +458,14 @@ bool SCH_SHEET_PIN::IsLocked() const
 }
 
 
-#if defined(DEBUG)
+#if defined( DEBUG )
 
 void SCH_SHEET_PIN::Show( int nestLevel, std::ostream& os ) const
 {
     // XML output:
     NestedSpace( nestLevel, os ) << '<' << GetClass().Lower().mb_str() << ">"
-                                 << " pin_name=\"" << TO_UTF8( GetText() )
-                                 << '"' << "/>\n" << std::flush;
+                                 << " pin_name=\"" << TO_UTF8( GetText() ) << '"' << "/>\n"
+                                 << std::flush;
 }
 
 #endif

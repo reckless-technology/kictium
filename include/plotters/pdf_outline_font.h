@@ -42,9 +42,9 @@ struct PDF_OUTLINE_FONT_GLYPH
 
 struct PDF_OUTLINE_FONT_RUN
 {
-    PDF_OUTLINE_FONT_SUBSET*             m_subset = nullptr;
-    std::string                          m_bytes;
-    std::vector<PDF_OUTLINE_FONT_GLYPH>  m_glyphs;
+    PDF_OUTLINE_FONT_SUBSET*            m_subset = nullptr;
+    std::string                         m_bytes;
+    std::vector<PDF_OUTLINE_FONT_GLYPH> m_glyphs;
 };
 
 class PDF_OUTLINE_FONT_SUBSET
@@ -59,8 +59,8 @@ public:
     const std::string& ResourceName() const { return m_resourceName; }
     const std::string& BaseFontName() const { return m_baseFontName; }
 
-    const std::vector<double>& Widths() const { return m_widths; }
-    const std::vector<uint16_t>& CIDToGID() const { return m_cidToGid; }
+    const std::vector<double>&         Widths() const { return m_widths; }
+    const std::vector<uint16_t>&       CIDToGID() const { return m_cidToGid; }
     const std::vector<std::u32string>& CIDToUnicode() const { return m_cidToUnicode; }
 
     double UnitsPerEm() const { return m_unitsPerEm; }
@@ -73,7 +73,7 @@ public:
     double BBoxMinY() const { return m_bboxMinY; }
     double BBoxMaxX() const { return m_bboxMaxX; }
     double BBoxMaxY() const { return m_bboxMaxY; }
-    int Flags() const { return m_flags; }
+    int    Flags() const { return m_flags; }
 
     const std::vector<uint8_t>& FontFileData();
 
@@ -82,22 +82,22 @@ public:
     std::string BuildCIDToGIDStream() const;
 
     void SetFontFileHandle( int aHandle ) { m_fontFileHandle = aHandle; }
-    int FontFileHandle() const { return m_fontFileHandle; }
+    int  FontFileHandle() const { return m_fontFileHandle; }
 
     void SetFontDescriptorHandle( int aHandle ) { m_fontDescriptorHandle = aHandle; }
-    int FontDescriptorHandle() const { return m_fontDescriptorHandle; }
+    int  FontDescriptorHandle() const { return m_fontDescriptorHandle; }
 
     void SetCIDFontHandle( int aHandle ) { m_cidFontHandle = aHandle; }
-    int CIDFontHandle() const { return m_cidFontHandle; }
+    int  CIDFontHandle() const { return m_cidFontHandle; }
 
     void SetCIDMapHandle( int aHandle ) { m_cidMapHandle = aHandle; }
-    int CIDMapHandle() const { return m_cidMapHandle; }
+    int  CIDMapHandle() const { return m_cidMapHandle; }
 
     void SetToUnicodeHandle( int aHandle ) { m_toUnicodeHandle = aHandle; }
-    int ToUnicodeHandle() const { return m_toUnicodeHandle; }
+    int  ToUnicodeHandle() const { return m_toUnicodeHandle; }
 
     void SetFontHandle( int aHandle ) { m_fontHandle = aHandle; }
-    int FontHandle() const { return m_fontHandle; }
+    int  FontHandle() const { return m_fontHandle; }
 
     KIFONT::OUTLINE_FONT* Font() const { return m_font; }
 
@@ -116,8 +116,8 @@ public:
 private:
     struct GLYPH_KEY
     {
-        uint32_t        m_glyphIndex;
-        std::u32string  m_unicode;
+        uint32_t       m_glyphIndex;
+        std::u32string m_unicode;
 
         bool operator<( const GLYPH_KEY& aOther ) const;
     };
@@ -129,27 +129,27 @@ private:
     static std::string sanitizeFontName( const wxString& aName );
 
 private:
-    KIFONT::OUTLINE_FONT*             m_font;
-    std::string                       m_resourceName;
-    std::string                       m_baseFontName;
-    std::vector<double>               m_widths;
-    std::vector<uint16_t>             m_cidToGid;
-    std::vector<std::u32string>       m_cidToUnicode;
-    std::map<GLYPH_KEY, uint16_t>     m_glyphMap;
-    double                            m_unitsPerEm;
-    double                            m_ascent;
-    double                            m_descent;
-    double                            m_capHeight;
-    double                            m_italicAngle;
-    double                            m_stemV;
-    double                            m_bboxMinX;
-    double                            m_bboxMinY;
-    double                            m_bboxMaxX;
-    double                            m_bboxMaxY;
-    int                               m_flags;
-    std::vector<uint8_t>              m_fontData;
-    bool                              m_fontDataLoaded;
-    uint16_t                          m_nextCID;
+    KIFONT::OUTLINE_FONT*         m_font;
+    std::string                   m_resourceName;
+    std::string                   m_baseFontName;
+    std::vector<double>           m_widths;
+    std::vector<uint16_t>         m_cidToGid;
+    std::vector<std::u32string>   m_cidToUnicode;
+    std::map<GLYPH_KEY, uint16_t> m_glyphMap;
+    double                        m_unitsPerEm;
+    double                        m_ascent;
+    double                        m_descent;
+    double                        m_capHeight;
+    double                        m_italicAngle;
+    double                        m_stemV;
+    double                        m_bboxMinX;
+    double                        m_bboxMinY;
+    double                        m_bboxMaxX;
+    double                        m_bboxMaxY;
+    int                           m_flags;
+    std::vector<uint8_t>          m_fontData;
+    bool                          m_fontDataLoaded;
+    uint16_t                      m_nextCID;
 
     int m_fontFileHandle;
     int m_fontDescriptorHandle;
@@ -166,8 +166,7 @@ public:
 
     void Reset();
 
-    void EncodeString( const wxString& aText, KIFONT::OUTLINE_FONT* aFont,
-                       bool aItalicRequested, bool aBoldRequested,
+    void EncodeString( const wxString& aText, KIFONT::OUTLINE_FONT* aFont, bool aItalicRequested, bool aBoldRequested,
                        std::vector<PDF_OUTLINE_FONT_RUN>* aRuns );
 
     std::vector<PDF_OUTLINE_FONT_SUBSET*> AllSubsets() const;
@@ -181,16 +180,20 @@ private:
         KIFONT::OUTLINE_FONT* font;
         bool                  italic;
         bool                  bold;
-        bool operator<( const SUBSET_KEY& o ) const
+        bool                  operator<( const SUBSET_KEY& o ) const
         {
-            if( font < o.font ) return true;
-            if( font > o.font ) return false;
-            if( italic < o.italic ) return true;
-            if( italic > o.italic ) return false;
+            if( font < o.font )
+                return true;
+            if( font > o.font )
+                return false;
+            if( italic < o.italic )
+                return true;
+            if( italic > o.italic )
+                return false;
             return bold < o.bold;
         }
     };
 
     std::map<SUBSET_KEY, std::unique_ptr<PDF_OUTLINE_FONT_SUBSET>> m_subsets;
-    unsigned                                                                  m_nextSubsetIndex;
+    unsigned                                                       m_nextSubsetIndex;
 };

@@ -99,9 +99,9 @@ struct PIN_FACT
  */
 struct ITEM_FACT
 {
-    KIID                   id = niluuid;         ///< The item KIID, or the smallest member KIID of a pin group.
+    KIID                   id = niluuid; ///< The item KIID, or the smallest member KIID of a pin group.
     KICAD_T                type = TYPE_NOT_INIT;
-    KIID                   owner = niluuid;      ///< The parent symbol or sheet, or niluuid.
+    KIID                   owner = niluuid; ///< The parent symbol or sheet, or niluuid.
     std::vector<PORT_FACT> ports;
     std::optional<SEG>     segment;
     int                    lineWidth = 0;
@@ -324,8 +324,7 @@ struct VARIANT_SYMBOL_FACT
     bool                       operator==( const VARIANT_SYMBOL_FACT& ) const = default;
 };
 
-std::optional<VARIANT_SYMBOL_FACT> ExtractVariantSymbolFact( const SCH_SYMBOL& aSymbol,
-                                                           const SCH_SHEET_PATH& aPath );
+std::optional<VARIANT_SYMBOL_FACT> ExtractVariantSymbolFact( const SCH_SYMBOL& aSymbol, const SCH_SHEET_PATH& aPath );
 
 struct SIMULATION_MODEL_FACT
 {
@@ -337,7 +336,7 @@ struct SIMULATION_MODEL_FACT
 
 // Capture after current connectivity, netclasses and rule-area membership have been applied.
 std::vector<SIMULATION_MODEL_FACT> ExtractSimulationModelFacts( const SCH_SHEET_PATH& aPath,
-                                                               const wxString& aVariantName );
+                                                                const wxString&       aVariantName );
 
 /**
  * The text and unit data that one sheet instance resolves for the items of its screen.
@@ -374,9 +373,9 @@ std::vector<UNIT_FACT> ExtractUnitFacts( const LIB_SYMBOL& aSymbol );
  * Main-thread snapshots; no derived connectivity or model pointers survive extraction.
  * aUnchangedNonLines requires a verified unchanged non-line source revision.
  */
-SCREEN_FACTS   ExtractScreenFacts( const SCH_SCREEN& aScreen,
-                                  std::shared_ptr<const LIBRARY_SYMBOL_FACTS> aLibrarySymbols = {},
-                                  const SCREEN_FACTS* aUnchangedNonLines = nullptr );
+SCREEN_FACTS   ExtractScreenFacts( const SCH_SCREEN&                           aScreen,
+                                   std::shared_ptr<const LIBRARY_SYMBOL_FACTS> aLibrarySymbols = {},
+                                   const SCREEN_FACTS*                         aUnchangedNonLines = nullptr );
 INSTANCE_FACTS ExtractInstanceFacts( const SCREEN_FACTS& aFacts, const SCH_SCREEN& aScreen,
                                      const SCH_SHEET_PATH& aPath );
 } // namespace SCH_CONNECTIVITY

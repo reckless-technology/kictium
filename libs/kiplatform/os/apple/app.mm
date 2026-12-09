@@ -104,7 +104,8 @@ void KIPLATFORM::APP::RemoveShutdownBlockReason( wxWindow* aWindow [[maybe_unuse
 }
 
 
-void KIPLATFORM::APP::SetShutdownBlockReason( wxWindow* aWindow [[maybe_unused]], const wxString& aReason [[maybe_unused]] )
+void KIPLATFORM::APP::SetShutdownBlockReason( wxWindow*       aWindow [[maybe_unused]],
+                                              const wxString& aReason [[maybe_unused]] )
 {
 }
 

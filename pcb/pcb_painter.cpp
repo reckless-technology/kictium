@@ -121,12 +121,12 @@ PCB_RENDER_SETTINGS::PCB_RENDER_SETTINGS()
     m_netColorMode = NET_COLOR_MODE::RATSNEST;
     m_ContrastModeDisplay = HIGH_CONTRAST_MODE::NORMAL;
 
-    m_trackOpacity    = 1.0;
-    m_viaOpacity      = 1.0;
-    m_padOpacity      = 1.0;
-    m_zoneOpacity     = 1.0;
-    m_imageOpacity    = 1.0;
-    m_filledShapeOpacity    = 1.0;
+    m_trackOpacity = 1.0;
+    m_viaOpacity = 1.0;
+    m_padOpacity = 1.0;
+    m_zoneOpacity = 1.0;
+    m_imageOpacity = 1.0;
+    m_filledShapeOpacity = 1.0;
 
     m_groupEditModeActive = false;
     m_outsideGroupOpacity = 1.0;
@@ -135,8 +135,8 @@ PCB_RENDER_SETTINGS::PCB_RENDER_SETTINGS()
 
     m_PadEditModePad = nullptr;
 
-    SetDashLengthRatio( 12 );       // From ISO 128-2
-    SetGapLengthRatio( 3 );         // From ISO 128-2
+    SetDashLengthRatio( 12 ); // From ISO 128-2
+    SetGapLengthRatio( 3 );   // From ISO 128-2
 
     m_ForceShowFieldsWhenFPSelected = true;
 
@@ -171,7 +171,7 @@ void PCB_RENDER_SETTINGS::LoadColors( const COLOR_SETTINGS* aSettings )
     // A pad's hole is the board color unless the theme draws through-hole pads in a Multi-Layer color (#199)
     m_layerColors[LAYER_PAD_PLATEDHOLES] = HasMultiLayerColor() ? aSettings->GetColor( LAYER_PAD_PLATEDHOLES )
                                                                 : aSettings->GetColor( LAYER_PCB_BACKGROUND );
-    m_layerColors[LAYER_PAD_NETNAMES]    = aSettings->GetColor( NETNAMES_LAYER_ID_START );
+    m_layerColors[LAYER_PAD_NETNAMES] = aSettings->GetColor( NETNAMES_LAYER_ID_START );
 
     // Netnames for copper layers
     const COLOR4D lightLabel = aSettings->GetColor( NETNAMES_LAYER_ID_START );
@@ -212,16 +212,16 @@ void PCB_RENDER_SETTINGS::SetHighContrastDimming( double aDimmingFactor )
 
 void PCB_RENDER_SETTINGS::LoadDisplayOptions( const PCB_DISPLAY_OPTIONS& aOptions )
 {
-    m_hiContrastEnabled   = aOptions.m_ContrastModeDisplay != HIGH_CONTRAST_MODE::NORMAL;
-    m_ZoneDisplayMode     = aOptions.m_ZoneDisplayMode;
+    m_hiContrastEnabled = aOptions.m_ContrastModeDisplay != HIGH_CONTRAST_MODE::NORMAL;
+    m_ZoneDisplayMode = aOptions.m_ZoneDisplayMode;
     m_ContrastModeDisplay = aOptions.m_ContrastModeDisplay;
-    m_netColorMode        = aOptions.m_NetColorMode;
+    m_netColorMode = aOptions.m_NetColorMode;
 
-    m_trackOpacity    = aOptions.m_TrackOpacity;
-    m_viaOpacity      = aOptions.m_ViaOpacity;
-    m_padOpacity      = aOptions.m_PadOpacity;
-    m_zoneOpacity     = aOptions.m_ZoneOpacity;
-    m_imageOpacity    = aOptions.m_ImageOpacity;
+    m_trackOpacity = aOptions.m_TrackOpacity;
+    m_viaOpacity = aOptions.m_ViaOpacity;
+    m_padOpacity = aOptions.m_PadOpacity;
+    m_zoneOpacity = aOptions.m_ZoneOpacity;
+    m_imageOpacity = aOptions.m_ImageOpacity;
     m_filledShapeOpacity = aOptions.m_FilledShapeOpacity;
     m_outsideGroupOpacity = aOptions.m_OutsideGroupOpacity;
 }
@@ -461,9 +461,8 @@ COLOR4D PCB_RENDER_SETTINGS::GetColor( const BOARD_ITEM* aItem, int aLayer ) con
             const PAD* pad = static_cast<const PAD*>( aItem );
 
             // Old-skool display for people who struggle with change
-            if( pcbconfig()->m_Display.m_UseViaColorForNormalTHPadstacks
-                    && pad->GetAttribute() == PAD_ATTRIB::PTH
-                    && pad->Padstack().Mode() == PADSTACK::MODE::NORMAL )
+            if( pcbconfig()->m_Display.m_UseViaColorForNormalTHPadstacks && pad->GetAttribute() == PAD_ATTRIB::PTH
+                && pad->Padstack().Mode() == PADSTACK::MODE::NORMAL )
             {
                 aLayer = LAYER_VIA_HOLES;
             }
@@ -491,8 +490,7 @@ COLOR4D PCB_RENDER_SETTINGS::GetColor( const BOARD_ITEM* aItem, int aLayer ) con
     {
         if( aItem && aItem->GetBoard() )
         {
-            LSET visibleLayers = aItem->GetBoard()->GetVisibleLayers()
-                                 & aItem->GetBoard()->GetEnabledLayers()
+            LSET visibleLayers = aItem->GetBoard()->GetVisibleLayers() & aItem->GetBoard()->GetEnabledLayers()
                                  & aItem->GetLayerSet();
 
             if( GetActiveLayer() == F_Mask && visibleLayers.test( F_Mask ) )
@@ -559,7 +557,7 @@ COLOR4D PCB_RENDER_SETTINGS::GetColor( const BOARD_ITEM* aItem, int aLayer ) con
         netCode = conItem->GetNetCode();
 
     bool highlighted = m_highlightEnabled && m_highlightNetcodes.count( netCode );
-    bool selected    = aItem->IsSelected();
+    bool selected = aItem->IsSelected();
 
     // Apply net color overrides
     if( conItem && !isMultiLayer && IsNetColorOverrideApplied( netCode ) && IsCopperLayer( aLayer ) )
@@ -711,12 +709,9 @@ COLOR4D PCB_RENDER_SETTINGS::GetColor( const BOARD_ITEM* aItem, int aLayer ) con
 
         case LAYER_DRC_ERROR:
         case LAYER_DRC_WARNING:
-        case LAYER_DRC_EXCLUSION:
-            isActive = true;
-            break;
+        case LAYER_DRC_EXCLUSION: isActive = true; break;
 
-        default:
-            break;
+        default: break;
         }
 
         if( !isActive )
@@ -728,9 +723,7 @@ COLOR4D PCB_RENDER_SETTINGS::GetColor( const BOARD_ITEM* aItem, int aLayer ) con
             // (arbitray choice after tests)
             float dim_factor_Edge_Cuts = std::max( m_hiContrastFactor, 0.3f );
 
-            if( m_ContrastModeDisplay == HIGH_CONTRAST_MODE::HIDDEN
-                || IsNetnameLayer( aLayer )
-                || hide )
+            if( m_ContrastModeDisplay == HIGH_CONTRAST_MODE::HIDDEN || IsNetnameLayer( aLayer ) || hide )
             {
                 if( originalLayer == Edge_Cuts )
                 {
@@ -762,9 +755,8 @@ COLOR4D PCB_RENDER_SETTINGS::GetColor( const BOARD_ITEM* aItem, int aLayer ) con
             }
         }
     }
-    else if( originalLayer == LAYER_VIA_BLIND
-          || originalLayer == LAYER_VIA_BURIED
-          || originalLayer == LAYER_VIA_MICROVIA )
+    else if( originalLayer == LAYER_VIA_BLIND || originalLayer == LAYER_VIA_BURIED
+             || originalLayer == LAYER_VIA_MICROVIA )
     {
         const PCB_VIA* via = static_cast<const PCB_VIA*>( aItem );
         const BOARD*   board = via->GetBoard();
@@ -844,11 +836,11 @@ bool PCB_RENDER_SETTINGS::GetShowPageLimits() const
 
 
 PCB_PAINTER::PCB_PAINTER( GAL* aGal, FRAME_T aFrameType ) :
-    PAINTER( aGal ),
-    m_frameType( aFrameType ),
-    m_maxError( ARC_HIGH_DEF ),
-    m_holePlatingThickness( 0 ),
-    m_lockedShadowMargin( 0 )
+        PAINTER( aGal ),
+        m_frameType( aFrameType ),
+        m_maxError( ARC_HIGH_DEF ),
+        m_holePlatingThickness( 0 ),
+        m_lockedShadowMargin( 0 )
 {
 }
 
@@ -932,13 +924,9 @@ bool PCB_PAINTER::Draw( const VIEW_ITEM* aItem, int aLayer )
     // the "cast" applied in here clarifies which overloaded draw() is called
     switch( item->Type() )
     {
-    case PCB_TRACE_T:
-        draw( static_cast<const PCB_TRACK*>( item ), aLayer );
-        break;
+    case PCB_TRACE_T: draw( static_cast<const PCB_TRACK*>( item ), aLayer ); break;
 
-    case PCB_ARC_T:
-        draw( static_cast<const PCB_ARC*>( item ), aLayer );
-        break;
+    case PCB_ARC_T: draw( static_cast<const PCB_ARC*>( item ), aLayer ); break;
 
     case PCB_VIA_T:
         if( IsDrillSymbolLayer( aLayer ) )
@@ -956,30 +944,18 @@ bool PCB_PAINTER::Draw( const VIEW_ITEM* aItem, int aLayer )
 
         break;
 
-    case PCB_SHAPE_T:
-        draw( static_cast<const PCB_SHAPE*>( item ), aLayer );
-        break;
+    case PCB_SHAPE_T: draw( static_cast<const PCB_SHAPE*>( item ), aLayer ); break;
 
-    case PCB_REFERENCE_IMAGE_T:
-        draw( static_cast<const PCB_REFERENCE_IMAGE*>( item ), aLayer );
-        break;
+    case PCB_REFERENCE_IMAGE_T: draw( static_cast<const PCB_REFERENCE_IMAGE*>( item ), aLayer ); break;
 
-    case PCB_FIELD_T:
-        draw( static_cast<const PCB_FIELD*>( item ), aLayer );
-        break;
+    case PCB_FIELD_T: draw( static_cast<const PCB_FIELD*>( item ), aLayer ); break;
 
-    case PCB_TEXT_T:
-        draw( static_cast<const PCB_TEXT*>( item ), aLayer );
-        break;
+    case PCB_TEXT_T: draw( static_cast<const PCB_TEXT*>( item ), aLayer ); break;
 
-    case PCB_TEXTBOX_T:
-        draw( static_cast<const PCB_TEXTBOX*>( item ), aLayer );
-        break;
+    case PCB_TEXTBOX_T: draw( static_cast<const PCB_TEXTBOX*>( item ), aLayer ); break;
 
     case PCB_TABLE_T:
-    case PCB_STACKUP_TABLE_T:
-        draw( static_cast<const PCB_TABLE*>( item ), aLayer );
-        break;
+    case PCB_STACKUP_TABLE_T: draw( static_cast<const PCB_TABLE*>( item ), aLayer ); break;
 
     case PCB_DRILL_CHART_T:
     {
@@ -992,53 +968,31 @@ bool PCB_PAINTER::Draw( const VIEW_ITEM* aItem, int aLayer )
         break;
     }
 
-    case PCB_DRILL_MAP_T:
-        draw( static_cast<const PCB_DRILL_MAP*>( item ), aLayer );
-        break;
+    case PCB_DRILL_MAP_T: draw( static_cast<const PCB_DRILL_MAP*>( item ), aLayer ); break;
 
-    case PCB_FOOTPRINT_T:
-        draw( static_cast<const FOOTPRINT*>( item ), aLayer );
-        break;
+    case PCB_FOOTPRINT_T: draw( static_cast<const FOOTPRINT*>( item ), aLayer ); break;
 
-    case PCB_GROUP_T:
-        draw( static_cast<const PCB_GROUP*>( item ), aLayer );
-        break;
+    case PCB_GROUP_T: draw( static_cast<const PCB_GROUP*>( item ), aLayer ); break;
 
-    case PCB_ZONE_T:
-        draw( static_cast<const ZONE*>( item ), aLayer );
-        break;
+    case PCB_ZONE_T: draw( static_cast<const ZONE*>( item ), aLayer ); break;
 
     case PCB_DIM_ALIGNED_T:
     case PCB_DIM_CENTER_T:
     case PCB_DIM_RADIAL_T:
     case PCB_DIM_ORTHOGONAL_T:
-    case PCB_DIM_LEADER_T:
-        draw( static_cast<const PCB_DIMENSION_BASE*>( item ), aLayer );
-        break;
+    case PCB_DIM_LEADER_T: draw( static_cast<const PCB_DIMENSION_BASE*>( item ), aLayer ); break;
 
-    case PCB_BARCODE_T:
-        draw( static_cast<const PCB_BARCODE*>( item ), aLayer );
-        break;
+    case PCB_BARCODE_T: draw( static_cast<const PCB_BARCODE*>( item ), aLayer ); break;
 
-    case PCB_TARGET_T:
-        draw( static_cast<const PCB_TARGET*>( item ) );
-        break;
+    case PCB_TARGET_T: draw( static_cast<const PCB_TARGET*>( item ) ); break;
 
-    case PCB_POINT_T:
-        draw( static_cast<const PCB_POINT*>( item ), aLayer );
-        break;
+    case PCB_POINT_T: draw( static_cast<const PCB_POINT*>( item ), aLayer ); break;
 
-    case PCB_GRID_ITEM_T:
-        draw( static_cast<const PCB_GRID_ITEM*>( item ), aLayer );
-        break;
+    case PCB_GRID_ITEM_T: draw( static_cast<const PCB_GRID_ITEM*>( item ), aLayer ); break;
 
-    case PCB_MARKER_T:
-        draw( static_cast<const PCB_MARKER*>( item ), aLayer );
-        break;
+    case PCB_MARKER_T: draw( static_cast<const PCB_MARKER*>( item ), aLayer ); break;
 
-    case PCB_BOARD_OUTLINE_T:
-        draw( static_cast<const PCB_BOARD_OUTLINE*>( item ), aLayer );
-        break;
+    case PCB_BOARD_OUTLINE_T: draw( static_cast<const PCB_BOARD_OUTLINE*>( item ), aLayer ); break;
 
     default:
         // Painter does not know how to draw the object
@@ -1083,10 +1037,10 @@ bool PCB_PAINTER::Draw( const VIEW_ITEM* aItem, int aLayer )
 
 void PCB_PAINTER::draw( const PCB_TRACK* aTrack, int aLayer )
 {
-    const VECTOR2I& start       = aTrack->GetStart();
-    const VECTOR2I& end         = aTrack->GetEnd();
+    const VECTOR2I& start = aTrack->GetStart();
+    const VECTOR2I& end = aTrack->GetEnd();
     int             track_width = aTrack->GetWidth();
-    COLOR4D         color       = m_pcbSettings.GetColor( aTrack, aLayer );
+    COLOR4D         color = m_pcbSettings.GetColor( aTrack, aLayer );
 
     // If a chain highlight is active and the track belongs to the highlighted chain, and the chain
     // has a colour override configured on the board, prefer that colour.  Only do this when we're
@@ -1122,9 +1076,8 @@ void PCB_PAINTER::draw( const PCB_TRACK* aTrack, int aLayer )
     }
     else if( IsCopperLayer( aLayer ) || IsSolderMaskLayer( aLayer ) || aLayer == LAYER_LOCKED_ITEM_SHADOW )
     {
-        bool outline_mode = pcbconfig()
-                            && !pcbconfig()->m_Display.m_DisplayPcbTrackFill
-                            && aLayer != LAYER_LOCKED_ITEM_SHADOW;
+        bool outline_mode =
+                pcbconfig() && !pcbconfig()->m_Display.m_DisplayPcbTrackFill && aLayer != LAYER_LOCKED_ITEM_SHADOW;
 
         if( IsSolderMaskLayer( aLayer ) )
             track_width = track_width + aTrack->GetSolderMaskExpansion() * 2;
@@ -1148,9 +1101,7 @@ void PCB_PAINTER::draw( const PCB_TRACK* aTrack, int aLayer )
     }
 
     // Clearance lines
-    if( IsClearanceLayer( aLayer )
-        && pcbconfig()
-        && pcbconfig()->m_Display.m_TrackClearance == SHOW_WITH_VIA_ALWAYS
+    if( IsClearanceLayer( aLayer ) && pcbconfig() && pcbconfig()->m_Display.m_TrackClearance == SHOW_WITH_VIA_ALWAYS
         && !m_pcbSettings.m_isPrinting )
     {
         const PCB_LAYER_ID copperLayerForClearance = ToLAYER_ID( aLayer - LAYER_CLEARANCE_START );
@@ -1188,11 +1139,11 @@ void PCB_PAINTER::renderNetNameForSegment( const SHAPE_SEGMENT& aSeg, const COLO
     double    textSize = aSeg.GetWidth();
     double    penWidth = textSize / 12.0;
     EDA_ANGLE textOrientation;
-    int num_names = 1;
+    int       num_names = 1;
 
     VECTOR2I start = aSeg.GetSeg().A;
-    VECTOR2I end   = aSeg.GetSeg().B;
-    VECTOR2D segV  = end - start;
+    VECTOR2I end = aSeg.GetSeg().B;
+    VECTOR2D segV = end - start;
 
     if( end.y == start.y ) // horizontal
     {
@@ -1327,9 +1278,8 @@ void PCB_PAINTER::draw( const PCB_ARC* aArc, int aLayer )
     else if( IsCopperLayer( aLayer ) || IsSolderMaskLayer( aLayer ) || aLayer == LAYER_LOCKED_ITEM_SHADOW )
     {
         // Draw a regular track
-        bool outline_mode = pcbconfig()
-                            && !pcbconfig()->m_Display.m_DisplayPcbTrackFill
-                            && aLayer != LAYER_LOCKED_ITEM_SHADOW;
+        bool outline_mode =
+                pcbconfig() && !pcbconfig()->m_Display.m_DisplayPcbTrackFill && aLayer != LAYER_LOCKED_ITEM_SHADOW;
         m_gal->SetStrokeColor( color );
         m_gal->SetFillColor( color );
         m_gal->SetIsStroke( outline_mode );
@@ -1349,10 +1299,8 @@ void PCB_PAINTER::draw( const PCB_ARC* aArc, int aLayer )
     }
 
     // Clearance lines
-    if( IsClearanceLayer( aLayer )
-            && pcbconfig()
-            && pcbconfig()->m_Display.m_TrackClearance == SHOW_WITH_VIA_ALWAYS
-            && !m_pcbSettings.m_isPrinting )
+    if( IsClearanceLayer( aLayer ) && pcbconfig() && pcbconfig()->m_Display.m_TrackClearance == SHOW_WITH_VIA_ALWAYS
+        && !m_pcbSettings.m_isPrinting )
     {
         const PCB_LAYER_ID copperLayerForClearance = ToLAYER_ID( aLayer - LAYER_CLEARANCE_START );
 
@@ -1443,7 +1391,8 @@ bool PCB_PAINTER::HasUniformColor( const VIEW_ITEM* aItem, int aLayer ) const
         if( aLayer != LAYER_PAD_HOLEWALLS )
             return true;
 
-        return pad->GetDrillSize().x <= 0 || ( pad->GetSecondaryDrillSizeX() <= 0 && pad->GetTertiaryDrillSizeX() <= 0 );
+        return pad->GetDrillSize().x <= 0
+               || ( pad->GetSecondaryDrillSizeX() <= 0 && pad->GetTertiaryDrillSizeX() <= 0 );
     }
 
     case PCB_VIA_T:
@@ -1460,16 +1409,13 @@ bool PCB_PAINTER::HasUniformColor( const VIEW_ITEM* aItem, int aLayer ) const
     }
 
     // A cached image takes its opacity from the settings, which only a repaint can apply
-    case PCB_REFERENCE_IMAGE_T:
-        return false;
+    case PCB_REFERENCE_IMAGE_T: return false;
 
     // A zone's outline and hatch are drawn opaque whatever the zone opacity, so its outline does not
     // take the zone's colour
-    case PCB_ZONE_T:
-        return !ZoneOutlineDrawnOnLayer( zoneOutlineOnly( static_cast<const ZONE*>( aItem ) ), aLayer );
+    case PCB_ZONE_T: return !ZoneOutlineDrawnOnLayer( zoneOutlineOnly( static_cast<const ZONE*>( aItem ) ), aLayer );
 
-    default:
-        return true;
+    default: return true;
     }
 }
 
@@ -1512,8 +1458,7 @@ bool PCB_PAINTER::VisibleLayersChangeDrawing( const BOARD_ITEM* aItem, const LSE
         return pad->IsLocked() || ( parent && parent->IsLocked() );
     }
 
-    default:
-        return true;
+    default: return true;
     }
 }
 
@@ -1535,8 +1480,7 @@ void PCB_PAINTER::draw( const PCB_VIA* aVia, int aLayer )
 
     // Chain highlight colour override for copper/hole layers.
     if( board && !m_pcbSettings.m_highlightedNetChain.IsEmpty()
-        && ( IsCopperLayer( aLayer ) || IsViaCopperLayer( aLayer )
-             || aLayer == LAYER_VIA_HOLES ) )
+        && ( IsCopperLayer( aLayer ) || IsViaCopperLayer( aLayer ) || aLayer == LAYER_VIA_HOLES ) )
     {
         if( NETINFO_ITEM* netinfo = aVia->GetNet() )
         {
@@ -1565,8 +1509,7 @@ void PCB_PAINTER::draw( const PCB_VIA* aVia, int aLayer )
         VECTOR2D position( center );
 
         // Is anything that we can display enabled (netname and/or layers ids)?
-        bool showNets =  pcbconfig() && pcbconfig()->m_Display.m_NetNames != 0
-                         && !aVia->GetNetname().empty();
+        bool showNets = pcbconfig() && pcbconfig()->m_Display.m_NetNames != 0 && !aVia->GetNetname().empty();
         bool showLayers = aVia->GetViaType() != VIATYPE::THROUGH;
 
         if( !showNets && !showLayers )
@@ -1603,21 +1546,21 @@ void PCB_PAINTER::draw( const PCB_VIA* aVia, int aLayer )
 
         PCB_LAYER_ID topLayerId = aVia->TopLayer();
         PCB_LAYER_ID bottomLayerId = aVia->BottomLayer();
-        int          topLayer;       // The via top layer number (from 1 to copper layer count)
-        int          bottomLayer;    // The via bottom layer number (from 1 to copper layer count)
+        int          topLayer;    // The via top layer number (from 1 to copper layer count)
+        int          bottomLayer; // The via bottom layer number (from 1 to copper layer count)
 
         switch( topLayerId )
         {
-        case F_Cu: topLayer = 1;                            break;
+        case F_Cu: topLayer = 1; break;
         case B_Cu: topLayer = aVia->BoardCopperLayerCount(); break;
-        default:   topLayer = (topLayerId - B_Cu)/2 + 1;    break;
+        default: topLayer = ( topLayerId - B_Cu ) / 2 + 1; break;
         }
 
         switch( bottomLayerId )
         {
-        case F_Cu: bottomLayer = 1;                            break;
+        case F_Cu: bottomLayer = 1; break;
         case B_Cu: bottomLayer = aVia->BoardCopperLayerCount(); break;
-        default:   bottomLayer = (bottomLayerId - B_Cu)/2 + 1; break;
+        default: bottomLayer = ( bottomLayerId - B_Cu ) / 2 + 1; break;
         }
 
         wxString layerIds;
@@ -1642,7 +1585,7 @@ void PCB_PAINTER::draw( const PCB_VIA* aVia, int aLayer )
 
         // For 2 lines, adjust the text pos (move it a small amount to the bottom)
         if( showLayers && showNets )
-            textpos.y += ( tsize * 1.3 )/ 2;
+            textpos.y += ( tsize * 1.3 ) / 2;
 
         m_gal->SetGlyphSize( namesize );
         m_gal->SetLineWidth( namesize.x / 10.0 );
@@ -1675,7 +1618,7 @@ void PCB_PAINTER::draw( const PCB_VIA* aVia, int aLayer )
 
     if( aLayer == LAYER_VIA_HOLEWALLS )
     {
-        double thickness =  m_holePlatingThickness * ADVANCED_CFG::GetCfg().m_HoleWallPaintingMultiplier;
+        double thickness = m_holePlatingThickness * ADVANCED_CFG::GetCfg().m_HoleWallPaintingMultiplier;
         double drillRadius = getViaDrillSize( aVia ) / 2.0;
         double maxRadius = aVia->GetWidth( layerTop ) / 2.0;
         double radius = drillRadius + thickness;
@@ -1737,10 +1680,8 @@ void PCB_PAINTER::draw( const PCB_VIA* aVia, int aLayer )
         {
             m_gal->DrawCircle( center, radius );
         }
-
     }
-    else if( ( aLayer == F_Mask && aVia->IsOnLayer( F_Mask ) )
-             || ( aLayer == B_Mask && aVia->IsOnLayer( B_Mask ) ) )
+    else if( ( aLayer == F_Mask && aVia->IsOnLayer( F_Mask ) ) || ( aLayer == B_Mask && aVia->IsOnLayer( B_Mask ) ) )
     {
         int margin = board ? board->GetDesignSettings().m_SolderMaskExpansion : 0;
 
@@ -1787,7 +1728,7 @@ void PCB_PAINTER::draw( const PCB_VIA* aVia, int aLayer )
             drawPostMachiningIndicator( aVia, center, currentLayer );
         }
     }
-    else if( aLayer == LAYER_LOCKED_ITEM_SHADOW )    // draw a ring around the via
+    else if( aLayer == LAYER_LOCKED_ITEM_SHADOW ) // draw a ring around the via
     {
         m_gal->SetLineWidth( m_lockedShadowMargin );
 
@@ -1795,9 +1736,7 @@ void PCB_PAINTER::draw( const PCB_VIA* aVia, int aLayer )
     }
 
     // Clearance lines
-    if( IsClearanceLayer( aLayer )
-        && pcbconfig()
-        && pcbconfig()->m_Display.m_TrackClearance == SHOW_WITH_VIA_ALWAYS
+    if( IsClearanceLayer( aLayer ) && pcbconfig() && pcbconfig()->m_Display.m_TrackClearance == SHOW_WITH_VIA_ALWAYS
         && !m_pcbSettings.m_isPrinting )
     {
         const PCB_LAYER_ID copperLayerForClearance = ToLAYER_ID( aLayer - LAYER_CLEARANCE_START );
@@ -1848,16 +1787,15 @@ void PCB_PAINTER::drawChartSymbols( const PCB_DRILL_CHART* aChart, int aLayer )
         const VECTOR2I centre = box.GetCenter();
 
         // Fitted to the cell so a tall symbol size cannot spill into the neighbouring row
-        const int radius = std::min<int>( profile.GetSymbolSize() / 2,
-                                          std::min( box.GetWidth(), box.GetHeight() ) / 3 );
+        const int radius =
+                std::min<int>( profile.GetSymbolSize() / 2, std::min( box.GetWidth(), box.GetHeight() ) / 3 );
 
         if( radius <= 0 )
             continue;
 
         const unsigned shape = DRILL_MARKERS::CuratedShape( shapeIndex );
 
-        for( const DRILL_MARKERS::MARKER_PART& part :
-             DRILL_MARKERS::BuildMarker( centre, radius, shape ) )
+        for( const DRILL_MARKERS::MARKER_PART& part : DRILL_MARKERS::BuildMarker( centre, radius, shape ) )
         {
             switch( part.m_Type )
             {
@@ -1871,9 +1809,7 @@ void PCB_PAINTER::drawChartSymbols( const PCB_DRILL_CHART* aChart, int aLayer )
 
                 break;
 
-            case DRILL_MARKERS::MARKER_PART::CIRCLE:
-                m_gal->DrawCircle( centre, part.m_Radius );
-                break;
+            case DRILL_MARKERS::MARKER_PART::CIRCLE: m_gal->DrawCircle( centre, part.m_Radius ); break;
             }
         }
     }
@@ -1948,8 +1884,7 @@ void PCB_PAINTER::drawDrillSymbol( const BOARD_ITEM* aItem, int aLayer )
     if( !board )
         return;
 
-    const std::vector<const PCB_DRILL_MAP*> maps =
-            board->DrillMapsOnLayer( BOARD_LAYER_FOR_DRILL_SYMBOL( aLayer ) );
+    const std::vector<const PCB_DRILL_MAP*> maps = board->DrillMapsOnLayer( BOARD_LAYER_FOR_DRILL_SYMBOL( aLayer ) );
 
     if( maps.empty() )
         return;
@@ -2010,8 +1945,7 @@ void PCB_PAINTER::drawDrillMarks( const PCB_DRILL_MAP* aMap, const std::vector<D
         {
             const unsigned shape = DRILL_MARKERS::CuratedShape( entry.m_Symbol.m_ShapeIndex );
 
-            for( const DRILL_MARKERS::MARKER_PART& part :
-                 DRILL_MARKERS::BuildMarker( pos, radius, shape ) )
+            for( const DRILL_MARKERS::MARKER_PART& part : DRILL_MARKERS::BuildMarker( pos, radius, shape ) )
             {
                 switch( part.m_Type )
                 {
@@ -2025,9 +1959,7 @@ void PCB_PAINTER::drawDrillMarks( const PCB_DRILL_MAP* aMap, const std::vector<D
 
                     break;
 
-                case DRILL_MARKERS::MARKER_PART::CIRCLE:
-                    m_gal->DrawCircle( pos, part.m_Radius );
-                    break;
+                case DRILL_MARKERS::MARKER_PART::CIRCLE: m_gal->DrawCircle( pos, part.m_Radius ); break;
                 }
             }
         }
@@ -2035,11 +1967,9 @@ void PCB_PAINTER::drawDrillMarks( const PCB_DRILL_MAP* aMap, const std::vector<D
         {
             // The hole's own diameter, not the glyph size, or every hole would be labelled
             // with the same number and the screen would disagree with the plot
-            const wxString text =
-                    entry.m_Symbol.m_MarkMode == DRILL_MARK_MODE::LETTER
-                            ? entry.m_Symbol.m_Letter
-                            : wxString::Format( wxT( "%.2f" ),
-                                                pcbIUScale.IUTomm( entry.m_Diameter ) );
+            const wxString text = entry.m_Symbol.m_MarkMode == DRILL_MARK_MODE::LETTER
+                                          ? entry.m_Symbol.m_Letter
+                                          : wxString::Format( wxT( "%.2f" ), pcbIUScale.IUTomm( entry.m_Diameter ) );
 
             TEXT_ATTRIBUTES attrs;
             attrs.m_Size = VECTOR2I( symbolSize, symbolSize );
@@ -2079,7 +2009,7 @@ void PCB_PAINTER::drawDrillMarks( const PCB_DRILL_MAP* aMap, const std::vector<D
         {
             // Built the same way the plotter builds its oval, so a rotated or tall slot is
             // not drawn as a horizontal one on screen
-            VECTOR2I size = entry.m_SizeXY;
+            VECTOR2I  size = entry.m_SizeXY;
             EDA_ANGLE orientation = entry.m_Orientation;
 
             if( size.x > size.y )
@@ -2247,8 +2177,8 @@ void PCB_PAINTER::draw( const PAD* aPad, int aLayer )
         {
             // The magic numbers are defined experimentally for a better look.
             size = size / 2.5;
-            Y_offset_netname = size / 1.4;  // netname size is usually smaller than num pad
-                                            // so the offset can be smaller
+            Y_offset_netname = size / 1.4; // netname size is usually smaller than num pad
+                                           // so the offset can be smaller
             Y_offset_numpad = size / 1.7;
         }
 
@@ -2262,7 +2192,7 @@ void PCB_PAINTER::draw( const PAD* aPad, int aLayer )
             // approximate the size of net name text:
             // We use a size for at least 5 chars, to give a good look even for short names
             // (like VCC, GND...)
-            double tsize = 1.5 * padsize.x / std::max( PrintableCharCount( netname )+1, 5 );
+            double tsize = 1.5 * padsize.x / std::max( PrintableCharCount( netname ) + 1, 5 );
             tsize = std::min( tsize, size );
 
             // Use a smaller text size to handle interline, pen size...
@@ -2270,13 +2200,12 @@ void PCB_PAINTER::draw( const PAD* aPad, int aLayer )
 
             // Round and oval pads have less room to display the net name than other
             // (i.e RECT) shapes, so reduce the text size for these shapes
-            if( aPad->GetShape( pcbLayer ) == PAD_SHAPE::CIRCLE
-                || aPad->GetShape( pcbLayer ) == PAD_SHAPE::OVAL )
+            if( aPad->GetShape( pcbLayer ) == PAD_SHAPE::CIRCLE || aPad->GetShape( pcbLayer ) == PAD_SHAPE::OVAL )
             {
                 tsize *= 0.9;
             }
 
-            VECTOR2D namesize( tsize*Xscale_for_stroked_font, tsize );
+            VECTOR2D namesize( tsize * Xscale_for_stroked_font, tsize );
             textpos.y = KiROUND( std::min( tsize * 1.4, double( Y_offset_netname ) ) );
 
             m_gal->SetGlyphSize( namesize );
@@ -2295,7 +2224,7 @@ void PCB_PAINTER::draw( const PAD* aPad, int aLayer )
             // Use a smaller text size to handle interline, pen size...
             tsize *= 0.85;
             tsize = std::min( tsize, size );
-            VECTOR2D numsize( tsize*Xscale_for_stroked_font, tsize );
+            VECTOR2D numsize( tsize * Xscale_for_stroked_font, tsize );
             textpos.y = -Y_offset_numpad;
 
             m_gal->SetGlyphSize( numsize );
@@ -2377,8 +2306,7 @@ void PCB_PAINTER::draw( const PAD* aPad, int aLayer )
     {
         drawShape = aPad->FlashLayer( m_pcbSettings.GetPrintLayers() );
     }
-    else if( ( aLayer < PCB_LAYER_ID_COUNT || IsPadCopperLayer( aLayer ) )
-             && aPad->FlashLayer( pcbLayer ) )
+    else if( ( aLayer < PCB_LAYER_ID_COUNT || IsPadCopperLayer( aLayer ) ) && aPad->FlashLayer( pcbLayer ) )
     {
         drawShape = true;
     }
@@ -2436,31 +2364,25 @@ void PCB_PAINTER::draw( const PAD* aPad, int aLayer )
         // stay generic since the typed encoding has only one corner parameter.
         PAD_SHAPE padShape = aPad->GetShape( pcbLayer );
 
-        if( m_gal->SupportsTypedPads()
-            && !outline_mode
-            && aLayer != LAYER_LOCKED_ITEM_SHADOW
-            && aLayer != F_Mask && aLayer != B_Mask
-            && aLayer != F_Paste && aLayer != B_Paste
-            && padShape != PAD_SHAPE::CUSTOM
-            && padShape != PAD_SHAPE::CHAMFERED_RECT
-            && padShape != PAD_SHAPE::TRAPEZOID
-            && ( !IsCopperLayer( pcbLayer )
-                 || aPad->GetPostMachiningKnockout( pcbLayer ) == 0 ) )
+        if( m_gal->SupportsTypedPads() && !outline_mode && aLayer != LAYER_LOCKED_ITEM_SHADOW && aLayer != F_Mask
+            && aLayer != B_Mask && aLayer != F_Paste && aLayer != B_Paste && padShape != PAD_SHAPE::CUSTOM
+            && padShape != PAD_SHAPE::CHAMFERED_RECT && padShape != PAD_SHAPE::TRAPEZOID
+            && ( !IsCopperLayer( pcbLayer ) || aPad->GetPostMachiningKnockout( pcbLayer ) == 0 ) )
         {
             VECTOR2I padSize = aPad->GetSize( pcbLayer );
-            double halfWidth = padSize.x / 2.0;
-            double halfHeight = padSize.y / 2.0;
+            double   halfWidth = padSize.x / 2.0;
+            double   halfHeight = padSize.y / 2.0;
             VECTOR2D center( aPad->ShapePos( pcbLayer ) );
-            double rotation = aPad->GetOrientation().AsRadians();
-            float shapeType;
+            double   rotation = aPad->GetOrientation().AsRadians();
+            float    shapeType;
 
             switch( padShape )
             {
-            case PAD_SHAPE::CIRCLE:    shapeType = 0.0f; break;
+            case PAD_SHAPE::CIRCLE: shapeType = 0.0f; break;
             case PAD_SHAPE::RECTANGLE: shapeType = 1.0f; break;
             case PAD_SHAPE::ROUNDRECT: shapeType = 2.0f; break;
-            case PAD_SHAPE::OVAL:      shapeType = 4.0f; break;
-            default:                   shapeType = 0.0f; break;
+            case PAD_SHAPE::OVAL: shapeType = 4.0f; break;
+            default: shapeType = 0.0f; break;
             }
 
             double cornerRadius = 0.0;
@@ -2468,38 +2390,30 @@ void PCB_PAINTER::draw( const PAD* aPad, int aLayer )
             if( padShape == PAD_SHAPE::ROUNDRECT )
                 cornerRadius = aPad->GetRoundRectCornerRadius( pcbLayer );
 
-            m_gal->DrawPad( center, halfWidth, halfHeight, cornerRadius, shapeType,
-                            rotation, color );
+            m_gal->DrawPad( center, halfWidth, halfHeight, cornerRadius, shapeType, rotation, color );
         }
         else
         {
             VECTOR2I pad_size = aPad->GetSize( pcbLayer );
             VECTOR2I margin;
 
-            auto getExpansion =
-                    [&]( PCB_LAYER_ID layer )
-                    {
-                        VECTOR2I expansion;
+            auto getExpansion = [&]( PCB_LAYER_ID layer )
+            {
+                VECTOR2I expansion;
 
-                        switch( aLayer )
-                        {
-                        case F_Mask:
-                        case B_Mask:
-                            expansion.x = expansion.y = aPad->GetSolderMaskExpansion( layer );
-                            break;
+                switch( aLayer )
+                {
+                case F_Mask:
+                case B_Mask: expansion.x = expansion.y = aPad->GetSolderMaskExpansion( layer ); break;
 
-                        case F_Paste:
-                        case B_Paste:
-                            expansion = aPad->GetSolderPasteMargin( layer );
-                            break;
+                case F_Paste:
+                case B_Paste: expansion = aPad->GetSolderPasteMargin( layer ); break;
 
-                        default:
-                            expansion.x = expansion.y = 0;
-                            break;
-                        }
+                default: expansion.x = expansion.y = 0; break;
+                }
 
-                        return expansion;
-                    };
+                return expansion;
+            };
 
             if( aLayer == LAYER_LOCKED_ITEM_SHADOW )
             {
@@ -2536,8 +2450,7 @@ void PCB_PAINTER::draw( const PAD* aPad, int aLayer )
             if( simpleShapes )
             {
                 if( ( margin.x != margin.y && aPad->GetShape( pcbLayer ) != PAD_SHAPE::CUSTOM )
-                    || ( aPad->GetShape( pcbLayer ) == PAD_SHAPE::ROUNDRECT
-                         && ( margin.x < 0 || margin.y < 0 ) ) )
+                    || ( aPad->GetShape( pcbLayer ) == PAD_SHAPE::ROUNDRECT && ( margin.x < 0 || margin.y < 0 ) ) )
                 {
                     // Our algorithms below (polygon inflation in particular) can't handle differential
                     // inflation along separate axes.  So for those cases we build a dummy pad instead,
@@ -2558,7 +2471,7 @@ void PCB_PAINTER::draw( const PAD* aPad, int aLayer )
                     {
                         // To keep the right margin around the corners, we need to modify the corner radius.
                         // We must have only one radius correction, so use the smallest absolute margin.
-                        int radius_margin = std::max( margin.x, margin.y );     // radius_margin is < 0
+                        int radius_margin = std::max( margin.x, margin.y ); // radius_margin is < 0
                         dummyPad->SetRoundRectCornerRadius( pcbLayer, std::max( initial_radius + radius_margin, 0 ) );
                     }
 
@@ -2605,116 +2518,109 @@ void PCB_PAINTER::draw( const PAD* aPad, int aLayer )
                 }
             }
 
-            const auto drawOneSimpleShape =
-                    [&]( const SHAPE& aShape )
+            const auto drawOneSimpleShape = [&]( const SHAPE& aShape )
+            {
+                switch( aShape.Type() )
+                {
+                case SH_SEGMENT:
+                {
+                    const SHAPE_SEGMENT& seg = (const SHAPE_SEGMENT&) aShape;
+                    int                  effectiveWidth = seg.GetWidth() + 2 * margin.x;
+
+                    if( effectiveWidth > 0 )
+                        m_gal->DrawSegment( seg.GetSeg().A, seg.GetSeg().B, effectiveWidth );
+
+                    break;
+                }
+
+                case SH_CIRCLE:
+                {
+                    const SHAPE_CIRCLE& circle = (const SHAPE_CIRCLE&) aShape;
+                    int                 effectiveRadius = circle.GetRadius() + margin.x;
+
+                    if( effectiveRadius > 0 )
+                        m_gal->DrawCircle( circle.GetCenter(), effectiveRadius );
+
+                    break;
+                }
+
+                case SH_RECT:
+                {
+                    const SHAPE_RECT& r = (const SHAPE_RECT&) aShape;
+                    VECTOR2I          pos = r.GetPosition();
+                    VECTOR2I          effectiveMargin = margin;
+
+                    if( effectiveMargin.x < 0 )
                     {
-                        switch( aShape.Type() )
+                        // A negative margin just produces a smaller rect.
+                        VECTOR2I effectiveSize = r.GetSize() + effectiveMargin;
+
+                        if( effectiveSize.x > 0 && effectiveSize.y > 0 )
+                            m_gal->DrawRectangle( pos - effectiveMargin, pos + effectiveSize );
+                    }
+                    else if( effectiveMargin.x > 0 )
+                    {
+                        // A positive margin produces a larger rect, but with rounded corners
+                        m_gal->DrawRectangle( r.GetPosition(), r.GetPosition() + r.GetSize() );
+
+                        // Use segments to produce the margin with rounded corners
+                        m_gal->DrawSegment( pos, pos + VECTOR2I( r.GetWidth(), 0 ), effectiveMargin.x * 2 );
+                        m_gal->DrawSegment( pos + VECTOR2I( r.GetWidth(), 0 ), pos + r.GetSize(),
+                                            effectiveMargin.x * 2 );
+                        m_gal->DrawSegment( pos + r.GetSize(), pos + VECTOR2I( 0, r.GetHeight() ),
+                                            effectiveMargin.x * 2 );
+                        m_gal->DrawSegment( pos + VECTOR2I( 0, r.GetHeight() ), pos, effectiveMargin.x * 2 );
+                    }
+                    else
+                    {
+                        m_gal->DrawRectangle( r.GetPosition(), r.GetPosition() + r.GetSize() );
+                    }
+
+                    break;
+                }
+
+                case SH_SIMPLE:
+                {
+                    const SHAPE_SIMPLE& poly = static_cast<const SHAPE_SIMPLE&>( aShape );
+
+                    if( poly.PointCount() < 2 ) // Careful of empty pads
+                        break;
+
+                    if( margin.x < 0 ) // The poly shape must be deflated
+                    {
+                        SHAPE_POLY_SET outline;
+                        outline.NewOutline();
+
+                        for( int ii = 0; ii < poly.PointCount(); ++ii )
+                            outline.Append( poly.CPoint( ii ) );
+
+                        outline.Deflate( -margin.x, CORNER_STRATEGY::CHAMFER_ALL_CORNERS, m_maxError );
+
+                        m_gal->DrawPolygon( outline );
+                    }
+                    else
+                    {
+                        m_gal->DrawPolygon( poly.Vertices() );
+                    }
+
+                    // Now add on a rounded margin (using segments) if the margin > 0
+                    if( margin.x > 0 )
+                    {
+                        for( int ii = 0; ii < (int) poly.GetSegmentCount(); ++ii )
                         {
-                        case SH_SEGMENT:
-                        {
-                            const SHAPE_SEGMENT& seg = (const SHAPE_SEGMENT&) aShape;
-                            int                  effectiveWidth = seg.GetWidth() + 2 * margin.x;
-
-                            if( effectiveWidth > 0 )
-                                m_gal->DrawSegment( seg.GetSeg().A, seg.GetSeg().B, effectiveWidth );
-
-                            break;
+                            SEG seg = poly.GetSegment( ii );
+                            m_gal->DrawSegment( seg.A, seg.B, margin.x * 2 );
                         }
+                    }
 
-                        case SH_CIRCLE:
-                        {
-                            const SHAPE_CIRCLE& circle = (const SHAPE_CIRCLE&) aShape;
-                            int                 effectiveRadius = circle.GetRadius() + margin.x;
+                    break;
+                }
 
-                            if( effectiveRadius > 0 )
-                                m_gal->DrawCircle( circle.GetCenter(), effectiveRadius );
-
-                            break;
-                        }
-
-                        case SH_RECT:
-                        {
-                            const SHAPE_RECT& r = (const SHAPE_RECT&) aShape;
-                            VECTOR2I          pos = r.GetPosition();
-                            VECTOR2I          effectiveMargin = margin;
-
-                            if( effectiveMargin.x < 0 )
-                            {
-                                // A negative margin just produces a smaller rect.
-                                VECTOR2I effectiveSize = r.GetSize() + effectiveMargin;
-
-                                if( effectiveSize.x > 0 && effectiveSize.y > 0 )
-                                    m_gal->DrawRectangle( pos - effectiveMargin, pos + effectiveSize );
-                            }
-                            else if( effectiveMargin.x > 0 )
-                            {
-                                // A positive margin produces a larger rect, but with rounded corners
-                                m_gal->DrawRectangle( r.GetPosition(), r.GetPosition() + r.GetSize() );
-
-                                // Use segments to produce the margin with rounded corners
-                                m_gal->DrawSegment( pos,
-                                                    pos + VECTOR2I( r.GetWidth(), 0 ),
-                                                    effectiveMargin.x * 2 );
-                                m_gal->DrawSegment( pos + VECTOR2I( r.GetWidth(), 0 ),
-                                                    pos + r.GetSize(),
-                                                    effectiveMargin.x * 2 );
-                                m_gal->DrawSegment( pos + r.GetSize(),
-                                                    pos + VECTOR2I( 0, r.GetHeight() ),
-                                                    effectiveMargin.x * 2 );
-                                m_gal->DrawSegment( pos + VECTOR2I( 0, r.GetHeight() ),
-                                                    pos,
-                                                    effectiveMargin.x * 2 );
-                            }
-                            else
-                            {
-                                m_gal->DrawRectangle( r.GetPosition(), r.GetPosition() + r.GetSize() );
-                            }
-
-                            break;
-                        }
-
-                        case SH_SIMPLE:
-                        {
-                            const SHAPE_SIMPLE& poly = static_cast<const SHAPE_SIMPLE&>( aShape );
-
-                            if( poly.PointCount() < 2 ) // Careful of empty pads
-                                break;
-
-                            if( margin.x < 0 ) // The poly shape must be deflated
-                            {
-                                SHAPE_POLY_SET outline;
-                                outline.NewOutline();
-
-                                for( int ii = 0; ii < poly.PointCount(); ++ii )
-                                    outline.Append( poly.CPoint( ii ) );
-
-                                outline.Deflate( -margin.x, CORNER_STRATEGY::CHAMFER_ALL_CORNERS, m_maxError );
-
-                                m_gal->DrawPolygon( outline );
-                            }
-                            else
-                            {
-                                m_gal->DrawPolygon( poly.Vertices() );
-                            }
-
-                            // Now add on a rounded margin (using segments) if the margin > 0
-                            if( margin.x > 0 )
-                            {
-                                for( int ii = 0; ii < (int) poly.GetSegmentCount(); ++ii )
-                                {
-                                    SEG seg = poly.GetSegment( ii );
-                                    m_gal->DrawSegment( seg.A, seg.B, margin.x * 2 );
-                                }
-                            }
-
-                            break;
-                        }
-
-                        default:
-                            // Better not get here; we already pre-flighted the shapes...
-                            break;
-                        }
-                    };
+                default:
+                    // Better not get here; we already pre-flighted the shapes...
+                    break;
+                }
+            };
 
             if( simpleShapes )
             {
@@ -2737,9 +2643,8 @@ void PCB_PAINTER::draw( const PAD* aPad, int aLayer )
         drawPostMachiningIndicator( aPad, holePos, pcbLayer );
     }
 
-    if( IsClearanceLayer( aLayer )
-            && ( ( pcbconfig() && pcbconfig()->m_Display.m_PadClearance ) || !pcbconfig() )
-            && !m_pcbSettings.m_isPrinting )
+    if( IsClearanceLayer( aLayer ) && ( ( pcbconfig() && pcbconfig()->m_Display.m_PadClearance ) || !pcbconfig() )
+        && !m_pcbSettings.m_isPrinting )
     {
         const PCB_LAYER_ID copperLayerForClearance = ToLAYER_ID( aLayer - LAYER_CLEARANCE_START );
 
@@ -2796,8 +2701,7 @@ void PCB_PAINTER::draw( const PAD* aPad, int aLayer )
         }
     }
 
-    if( m_pcbSettings.IsHighlightEnabled()
-            && m_pcbSettings.GetHighlightNetCodes().contains( aPad->GetNetCode() ) )
+    if( m_pcbSettings.IsHighlightEnabled() && m_pcbSettings.GetHighlightNetCodes().contains( aPad->GetNetCode() ) )
     {
         NETINFO_ITEM* net = aPad->GetNet();
         if( net && ( net->GetTerminalPad( 0 ) == aPad || net->GetTerminalPad( 1 ) == aPad ) )
@@ -2808,18 +2712,17 @@ void PCB_PAINTER::draw( const PAD* aPad, int aLayer )
 
             // Base emphasis (net highlight)
             COLOR4D termColor = color.Brightened( 0.2 );
-            int baseWidth = m_pcbSettings.m_outlineWidth * 2;
+            int     baseWidth = m_pcbSettings.m_outlineWidth * 2;
 
             // If a grouped chain highlight is active and this pad belongs to that chain,
             // make the emphasis stronger (brighter + thicker + inset second rectangle).
-            if( !m_pcbSettings.m_highlightedNetChain.IsEmpty()
-                    && net && net->GetNetChain() == m_pcbSettings.m_highlightedNetChain )
+            if( !m_pcbSettings.m_highlightedNetChain.IsEmpty() && net
+                && net->GetNetChain() == m_pcbSettings.m_highlightedNetChain )
             {
                 // Prefer the chain's own colour override if the board has one.
                 if( const BOARD* board = aPad->GetBoard() )
                 {
-                    COLOR4D chainColor =
-                            board->GetNetChainColor( m_pcbSettings.m_highlightedNetChain );
+                    COLOR4D chainColor = board->GetNetChainColor( m_pcbSettings.m_highlightedNetChain );
 
                     if( chainColor != COLOR4D::UNSPECIFIED )
                         termColor = chainColor;
@@ -2838,12 +2741,12 @@ void PCB_PAINTER::draw( const PAD* aPad, int aLayer )
             m_gal->SetLineWidth( baseWidth );
             m_gal->DrawRectangle( box.GetOrigin(), box.GetEnd() );
 
-            if( !m_pcbSettings.m_highlightedNetChain.IsEmpty()
-                    && net && net->GetNetChain() == m_pcbSettings.m_highlightedNetChain )
+            if( !m_pcbSettings.m_highlightedNetChain.IsEmpty() && net
+                && net->GetNetChain() == m_pcbSettings.m_highlightedNetChain )
             {
                 // Draw an inner rectangle for additional visual distinction.
                 // Shrink by one outline width equivalent to avoid excessive size.
-                int inset = baseWidth * 2; // screen-space approx; acceptable heuristic
+                int   inset = baseWidth * 2; // screen-space approx; acceptable heuristic
                 BOX2I inner = box;
                 inner.Inflate( -inset, -inset );
                 if( inner.GetWidth() > 0 && inner.GetHeight() > 0 )
@@ -2869,9 +2772,7 @@ void PCB_PAINTER::draw( const PCB_SHAPE* aShape, int aLayer )
     if( lineStyle == LINE_STYLE::DEFAULT )
         lineStyle = LINE_STYLE::SOLID;
 
-    if( IsSolderMaskLayer( aLayer )
-            && aShape->HasSolderMask()
-            && IsExternalCopperLayer( aShape->GetLayer() ) )
+    if( IsSolderMaskLayer( aLayer ) && aShape->HasSolderMask() && IsExternalCopperLayer( aShape->GetLayer() ) )
     {
         lineStyle = LINE_STYLE::SOLID;
         thickness += aShape->GetSolderMaskExpansion() * 2;
@@ -2957,8 +2858,8 @@ void PCB_PAINTER::draw( const PCB_SHAPE* aShape, int aLayer )
             VECTOR2I segStart = aShape->GetStart();
             VECTOR2I segEnd = aShape->GetEnd();
 
-            if( EDA_SHAPE::ShortenSegmentForEndings( segStart, segEnd, aShape->GetStartEnding(),
-                                                     aShape->GetEndEnding(), thickness ) )
+            if( EDA_SHAPE::ShortenSegmentForEndings( segStart, segEnd, aShape->GetStartEnding(), aShape->GetEndEnding(),
+                                                     thickness ) )
             {
                 if( aShape->IsProxyItem() )
                 {
@@ -3003,9 +2904,9 @@ void PCB_PAINTER::draw( const PCB_SHAPE* aShape, int aLayer )
             {
                 // Creates a normalized ROUNDRECT item
                 // (GetRectangleWidth() and GetRectangleHeight() can be < 0 with transforms
-                ROUNDRECT rr( SHAPE_RECT( aShape->GetStart(), aShape->GetRectangleWidth(),
-                                          aShape->GetRectangleHeight() ),
-                              aShape->GetCornerRadius(), true /* normalize */  );
+                ROUNDRECT rr(
+                        SHAPE_RECT( aShape->GetStart(), aShape->GetRectangleWidth(), aShape->GetRectangleHeight() ),
+                        aShape->GetCornerRadius(), true /* normalize */ );
                 SHAPE_POLY_SET poly;
                 rr.TransformToPolygon( poly, aShape->GetMaxError() );
                 SHAPE_LINE_CHAIN outline = poly.Outline( 0 );
@@ -3158,35 +3059,34 @@ void PCB_PAINTER::draw( const PCB_SHAPE* aShape, int aLayer )
 
         case SHAPE_T::POLY:
         {
-            SHAPE_POLY_SET&  shape = const_cast<PCB_SHAPE*>( aShape )->GetPolyShape();
+            SHAPE_POLY_SET& shape = const_cast<PCB_SHAPE*>( aShape )->GetPolyShape();
 
-            auto drawOutlineBody =
-                    [&]( const SHAPE_LINE_CHAIN& aOutline, int aOutlineIdx )
-                    {
-                        if( aOutline.PointCount() < 2 )
-                            return;
+            auto drawOutlineBody = [&]( const SHAPE_LINE_CHAIN& aOutline, int aOutlineIdx )
+            {
+                if( aOutline.PointCount() < 2 )
+                    return;
 
-                        if( aShape->GetStartEnding().GetShortenDepth( thickness ) > 0
-                            || aShape->GetEndEnding().GetShortenDepth( thickness ) > 0 )
-                        {
-                            std::vector<VECTOR2I> pts;
+                if( aShape->GetStartEnding().GetShortenDepth( thickness ) > 0
+                    || aShape->GetEndEnding().GetShortenDepth( thickness ) > 0 )
+                {
+                    std::vector<VECTOR2I> pts;
 
-                            if( !aShape->GetShortenedBodyPolyPoints( aOutline, aOutlineIdx, pts, thickness ) )
-                                return;
+                    if( !aShape->GetShortenedBodyPolyPoints( aOutline, aOutlineIdx, pts, thickness ) )
+                        return;
 
-                            SHAPE_LINE_CHAIN shortened;
+                    SHAPE_LINE_CHAIN shortened;
 
-                            for( const VECTOR2I& pt : pts )
-                                shortened.Append( pt );
+                    for( const VECTOR2I& pt : pts )
+                        shortened.Append( pt );
 
-                            shortened.SetClosed( aOutline.IsClosed() );
-                            m_gal->DrawSegmentChain( shortened, thickness );
-                        }
-                        else
-                        {
-                            m_gal->DrawSegmentChain( aOutline, thickness );
-                        }
-                    };
+                    shortened.SetClosed( aOutline.IsClosed() );
+                    m_gal->DrawSegmentChain( shortened, thickness );
+                }
+                else
+                {
+                    m_gal->DrawSegmentChain( aOutline, thickness );
+                }
+            };
 
             if( shape.OutlineCount() == 0 )
                 break;
@@ -3221,8 +3121,7 @@ void PCB_PAINTER::draw( const PCB_SHAPE* aShape, int aLayer )
                         // triangles as primitives. CacheTriangulation() can create basic triangle
                         // primitives to draw the polygon solid shape on Opengl.  GLU tessellation
                         // is much slower, so currently we are using our tessellation.
-                        if( m_gal->UsesPolygonTriangulationCache()
-                            && !shape.IsTriangulationUpToDate() )
+                        if( m_gal->UsesPolygonTriangulationCache() && !shape.IsTriangulationUpToDate() )
                             shape.CacheTriangulation( true );
 
                         m_gal->DrawPolygon( shape );
@@ -3312,8 +3211,7 @@ void PCB_PAINTER::draw( const PCB_SHAPE* aShape, int aLayer )
             break;
         }
 
-        case SHAPE_T::UNDEFINED:
-            break;
+        case SHAPE_T::UNDEFINED: break;
         }
     }
 
@@ -3329,8 +3227,7 @@ void PCB_PAINTER::draw( const PCB_SHAPE* aShape, int aLayer )
 
         for( SHAPE* shape : shapes )
         {
-            STROKE_PARAMS::Stroke( shape, lineStyle, getLineThickness( aShape->GetWidth() ),
-                                   &m_pcbSettings,
+            STROKE_PARAMS::Stroke( shape, lineStyle, getLineThickness( aShape->GetWidth() ), &m_pcbSettings,
                                    [&]( const VECTOR2I& a, const VECTOR2I& b )
                                    {
                                        m_gal->DrawSegment( a, b, thickness );
@@ -3370,8 +3267,8 @@ void PCB_PAINTER::draw( const PCB_SHAPE* aShape, int aLayer )
 }
 
 
-void PCB_PAINTER::strokeText( const wxString& aText, const VECTOR2I& aPosition,
-                              const TEXT_ATTRIBUTES& aAttrs, const KIFONT::METRICS& aFontMetrics )
+void PCB_PAINTER::strokeText( const wxString& aText, const VECTOR2I& aPosition, const TEXT_ATTRIBUTES& aAttrs,
+                              const KIFONT::METRICS& aFontMetrics )
 {
     KIFONT::FONT* font = aAttrs.m_Font;
 
@@ -3387,12 +3284,12 @@ void PCB_PAINTER::strokeText( const wxString& aText, const VECTOR2I& aPosition,
     RotatePoint( fudge, aAttrs.m_Angle.GetAngle() );
 
     if( ( aAttrs.m_Halign == GR_TEXT_H_ALIGN_LEFT && !aAttrs.m_Mirrored )
-            || ( aAttrs.m_Halign == GR_TEXT_H_ALIGN_RIGHT && aAttrs.m_Mirrored ) )
+        || ( aAttrs.m_Halign == GR_TEXT_H_ALIGN_RIGHT && aAttrs.m_Mirrored ) )
     {
         pos -= fudge;
     }
     else if( ( aAttrs.m_Halign == GR_TEXT_H_ALIGN_RIGHT && !aAttrs.m_Mirrored )
-            || ( aAttrs.m_Halign == GR_TEXT_H_ALIGN_LEFT && aAttrs.m_Mirrored ) )
+             || ( aAttrs.m_Halign == GR_TEXT_H_ALIGN_LEFT && aAttrs.m_Mirrored ) )
     {
         pos += fudge;
     }
@@ -3467,7 +3364,7 @@ void PCB_PAINTER::draw( const PCB_TEXT* aText, int aLayer )
     if( resolvedText.Length() == 0 )
         return;
 
-    if( aLayer == LAYER_LOCKED_ITEM_SHADOW )    // happens only if locked
+    if( aLayer == LAYER_LOCKED_ITEM_SHADOW ) // happens only if locked
     {
         const COLOR4D color = m_pcbSettings.GetColor( aText, aLayer );
 
@@ -3489,8 +3386,8 @@ void PCB_PAINTER::draw( const PCB_TEXT* aText, int aLayer )
     // Raw attrs are lib frame for FP children, pull scaled values for render.
     attrs.m_Size = aText->GetTextSize();
     attrs.m_StrokeWidth = aText->GetTextThickness();
-    const COLOR4D&         color = m_pcbSettings.GetColor( aText, aLayer );
-    bool                   outline_mode = !viewer_settings()->m_ViewersDisplay.m_DisplayTextFill;
+    const COLOR4D& color = m_pcbSettings.GetColor( aText, aLayer );
+    bool           outline_mode = !viewer_settings()->m_ViewersDisplay.m_DisplayTextFill;
 
     KIFONT::FONT* font = aText->GetDrawFont( &m_pcbSettings );
 
@@ -3584,7 +3481,7 @@ void PCB_PAINTER::draw( const PCB_TEXTBOX* aTextBox, int aLayer )
     wxString      resolvedText( aTextBox->GetShownText( FOR_CANVAS ) );
     KIFONT::FONT* font = aTextBox->GetDrawFont( &m_pcbSettings );
 
-    if( aLayer == LAYER_LOCKED_ITEM_SHADOW )    // happens only if locked
+    if( aLayer == LAYER_LOCKED_ITEM_SHADOW ) // happens only if locked
     {
         const COLOR4D sh_color = m_pcbSettings.GetColor( aTextBox, aLayer );
 
@@ -3596,7 +3493,7 @@ void PCB_PAINTER::draw( const PCB_TEXTBOX* aTextBox, int aLayer )
         // Draw the box with a larger thickness than box thickness to show
         // the shadow mask
         std::vector<VECTOR2I> pts = aTextBox->GetCorners();
-        int line_thickness = std::max( thickness*3, pcbIUScale.mmToIU( 0.2 ) );
+        int                   line_thickness = std::max( thickness * 3, pcbIUScale.mmToIU( 0.2 ) );
 
         std::deque<VECTOR2D> dpts;
 
@@ -3740,14 +3637,14 @@ void PCB_PAINTER::draw( const PCB_TABLE* aTable, int aLayer )
                     SHAPE_SEGMENT seg( ptA, ptB );
 
                     STROKE_PARAMS::Stroke( &seg, lineStyle, lineWidth, &m_pcbSettings,
-                            [&]( const VECTOR2I& a, const VECTOR2I& b )
-                            {
-                                // DrawLine has problem with 0 length lines so enforce minimum
-                                if( a == b )
-                                    m_gal->DrawLine( a+1, b );
-                                else
-                                    m_gal->DrawLine( a, b );
-                            } );
+                                           [&]( const VECTOR2I& a, const VECTOR2I& b )
+                                           {
+                                               // DrawLine has problem with 0 length lines so enforce minimum
+                                               if( a == b )
+                                                   m_gal->DrawLine( a + 1, b );
+                                               else
+                                                   m_gal->DrawLine( a, b );
+                                           } );
                 }
             } );
 
@@ -3794,7 +3691,7 @@ void PCB_PAINTER::draw( const FOOTPRINT* aFootprint, int aLayer )
         m_gal->SetScreenSpaceMode( false );
     }
 
-    if( aLayer == LAYER_LOCKED_ITEM_SHADOW && m_frameType == FRAME_PCB_EDITOR )    // happens only if locked
+    if( aLayer == LAYER_LOCKED_ITEM_SHADOW && m_frameType == FRAME_PCB_EDITOR ) // happens only if locked
     {
         const COLOR4D color = m_pcbSettings.GetColor( aFootprint, aLayer );
 
@@ -4025,7 +3922,8 @@ void PCB_PAINTER::draw( const ZONE* aZone, int aLayer )
         {
             COLOR4D outlineColor = color.a > 0.0 ? color.WithAlpha( 1.0 ) : color;
 
-            if( m_pcbSettings.m_groupEditModeActive && !aZone->IsSelected() && !m_pcbSettings.isInEnteredGroup( aZone ) )
+            if( m_pcbSettings.m_groupEditModeActive && !aZone->IsSelected()
+                && !m_pcbSettings.isInEnteredGroup( aZone ) )
                 outlineColor.a *= m_pcbSettings.m_outsideGroupOpacity;
 
             m_gal->SetStrokeColor( outlineColor );
@@ -4051,7 +3949,7 @@ void PCB_PAINTER::draw( const ZONE* aZone, int aLayer )
 
                 for( int jj = 0; jj < holes_count; ++jj )
                     m_gal->DrawPolyline( zoneOutline->CHole( ii, jj ) );
-        }
+            }
 
             // Draw hatch lines
             for( const SEG& hatchLine : aZone->GetHatchLines() )
@@ -4061,13 +3959,12 @@ void PCB_PAINTER::draw( const ZONE* aZone, int aLayer )
 
     // Draw the filling
     if( IsZoneFillLayer( aLayer )
-            && ( displayMode == ZONE_DISPLAY_MODE::SHOW_FILLED
-                || displayMode == ZONE_DISPLAY_MODE::SHOW_FRACTURE_BORDERS
-                || displayMode == ZONE_DISPLAY_MODE::SHOW_TRIANGULATION ) )
+        && ( displayMode == ZONE_DISPLAY_MODE::SHOW_FILLED || displayMode == ZONE_DISPLAY_MODE::SHOW_FRACTURE_BORDERS
+             || displayMode == ZONE_DISPLAY_MODE::SHOW_TRIANGULATION ) )
     {
         const std::shared_ptr<SHAPE_POLY_SET>& polySet = aZone->GetFilledPolysList( layer );
 
-        if( polySet->OutlineCount() == 0 )  // Nothing to draw
+        if( polySet->OutlineCount() == 0 ) // Nothing to draw
         {
             // A polygon pour with no fill, changed since it was poured or restored from the shelf, is drawn as a
             // light diagonal pattern, so that it is told from a poured one by its pattern and its luminance, never
@@ -4208,8 +4105,7 @@ void PCB_PAINTER::draw( const PCB_DIMENSION_BASE* aDimension, int aLayer )
             break;
         }
 
-        default:
-            break;
+        default: break;
         }
     }
 
@@ -4295,9 +4191,7 @@ void PCB_PAINTER::draw( const PCB_GRID_ITEM* aGridItem, int aLayer )
         break;
     }
 
-    default:
-        wxFAIL_MSG( wxT( "draw(PCB_GRID_ITEM*): unhandled PCB_GRID_TYPE" ) );
-        break;
+    default: wxFAIL_MSG( wxT( "draw(PCB_GRID_ITEM*): unhandled PCB_GRID_TYPE" ) ); break;
     }
 
     if( shadow )
@@ -4324,8 +4218,8 @@ void PCB_PAINTER::draw( const PCB_GRID_ITEM* aGridItem, int aLayer )
 void PCB_PAINTER::draw( const PCB_TARGET* aTarget )
 {
     const COLOR4D strokeColor = m_pcbSettings.GetColor( aTarget, aTarget->GetLayer() );
-    VECTOR2D position( aTarget->GetPosition() );
-    double   size, radius;
+    VECTOR2D      position( aTarget->GetPosition() );
+    double        size, radius;
 
     m_gal->SetLineWidth( getLineThickness( aTarget->GetWidth() ) );
     m_gal->SetStrokeColor( strokeColor );
@@ -4339,18 +4233,18 @@ void PCB_PAINTER::draw( const PCB_TARGET* aTarget )
     {
         // shape x
         m_gal->Rotate( M_PI / 4.0 );
-        size   = 2.0 * aTarget->GetSize() / 3.0;
+        size = 2.0 * aTarget->GetSize() / 3.0;
         radius = aTarget->GetSize() / 2.0;
     }
     else
     {
         // shape +
-        size   = aTarget->GetSize() / 2.0;
+        size = aTarget->GetSize() / 2.0;
         radius = aTarget->GetSize() / 3.0;
     }
 
     m_gal->DrawLine( VECTOR2D( -size, 0.0 ), VECTOR2D( size, 0.0 ) );
-    m_gal->DrawLine( VECTOR2D( 0.0, -size ), VECTOR2D( 0.0,  size ) );
+    m_gal->DrawLine( VECTOR2D( 0.0, -size ), VECTOR2D( 0.0, size ) );
     m_gal->DrawCircle( VECTOR2D( 0.0, 0.0 ), radius );
 
     m_gal->Restore();
@@ -4364,7 +4258,7 @@ void PCB_PAINTER::draw( const PCB_POINT* aPoint, int aLayer )
     // The cross color comes from LAYER_POINTS and the ring color follows the point's board layer.
     // Visibility comes from the combination of that board layer and LAYER_POINTS.
 
-    double size = (double)aPoint->GetSize() / 2;
+    double size = (double) aPoint->GetSize() / 2;
 
     // Keep the width constant, not related to the scale because the anchor
     // is just a marker on screen, just draw in pixels
@@ -4473,7 +4367,7 @@ void PCB_PAINTER::draw( const PCB_MARKER* aMarker, int aLayer )
 
         for( const PCB_SHAPE& shape : aMarker->GetErrorLegendShapes() )
         {
-            if( shape.GetStroke().GetWidth() == 1.0 )   // Item is a legend graphic
+            if( shape.GetStroke().GetWidth() == 1.0 ) // Item is a legend graphic
             {
                 m_gal->SetIsFill( false );
                 m_gal->SetIsStroke( true );
@@ -4490,7 +4384,7 @@ void PCB_PAINTER::draw( const PCB_MARKER* aMarker, int aLayer )
                     m_gal->DrawArc( shape.GetCenter(), shape.GetRadius(), startAngle, shape.GetArcAngle() );
                 }
             }
-            else    // Item is a highlight halo
+            else // Item is a highlight halo
             {
                 m_gal->SetIsFill( true );
                 m_gal->SetIsStroke( false );
@@ -4540,8 +4434,8 @@ void PCB_PAINTER::draw( const PCB_BOARD_OUTLINE* aBoardOutline, int aLayer )
 }
 
 
-void PCB_PAINTER::drawBackdrillIndicator( const BOARD_ITEM* aItem, const VECTOR2D& aCenter,
-                                          int aBackdrillSize, PCB_LAYER_ID aMustCutLayer, int aOffset )
+void PCB_PAINTER::drawBackdrillIndicator( const BOARD_ITEM* aItem, const VECTOR2D& aCenter, int aBackdrillSize,
+                                          PCB_LAYER_ID aMustCutLayer, int aOffset )
 {
     double backdrillRadius = aBackdrillSize / 2.0;
     double lineWidth = std::max( backdrillRadius / 16.0, m_pcbSettings.m_outlineWidth * 2.0 );
@@ -4556,8 +4450,8 @@ void PCB_PAINTER::drawBackdrillIndicator( const BOARD_ITEM* aItem, const VECTOR2
     m_gal->SetLineWidth( (float) lineWidth );
 
     // Draw dashed circle manually with fixed number of segments for consistent appearance
-    constexpr int NUM_DASHES = 12;                             // Number of dashes around the circle
-    EDA_ANGLE     dashAngle = ANGLE_360 / ( NUM_DASHES * 2 );  // Dash and gap are equal size
+    constexpr int NUM_DASHES = 12;                            // Number of dashes around the circle
+    EDA_ANGLE     dashAngle = ANGLE_360 / ( NUM_DASHES * 2 ); // Dash and gap are equal size
 
     for( int i = aOffset; i < NUM_DASHES; i += 2 )
     {
@@ -4599,8 +4493,8 @@ void PCB_PAINTER::drawPostMachiningIndicator( const BOARD_ITEM* aItem, const VEC
     m_gal->SetLineWidth( (float) lineWidth );
 
     // Draw dashed circle manually with fixed number of segments for consistent appearance
-    constexpr int NUM_DASHES = 12;                             // Number of dashes around the circle
-    EDA_ANGLE     dashAngle = ANGLE_360 / ( NUM_DASHES * 2 );  // Dash and gap are equal size
+    constexpr int NUM_DASHES = 12;                            // Number of dashes around the circle
+    EDA_ANGLE     dashAngle = ANGLE_360 / ( NUM_DASHES * 2 ); // Dash and gap are equal size
 
     for( int i = 0; i < NUM_DASHES; ++i )
     {

@@ -28,10 +28,10 @@
 #include <tools/rule_area_create_helper.h>
 
 
-RULE_AREA_CREATE_HELPER::RULE_AREA_CREATE_HELPER( KIGFX::VIEW& aView, SCH_EDIT_FRAME* aFrame,
-                                                  TOOL_MANAGER* aMgr ) :
+RULE_AREA_CREATE_HELPER::RULE_AREA_CREATE_HELPER( KIGFX::VIEW& aView, SCH_EDIT_FRAME* aFrame, TOOL_MANAGER* aMgr ) :
         m_parentView( aView ),
-        m_frame( aFrame ), m_toolManager( aMgr )
+        m_frame( aFrame ),
+        m_toolManager( aMgr )
 {
     m_parentView.Add( &m_previewItem );
 }
@@ -107,8 +107,7 @@ void RULE_AREA_CREATE_HELPER::OnGeometryChange( const POLYGON_GEOM_MANAGER& aMgr
     }
 
     // send the points to the preview item
-    m_previewItem.SetPoints( aMgr.GetLockedInPoints(), aMgr.GetLeaderLinePoints(),
-                             aMgr.GetLoopLinePoints() );
+    m_previewItem.SetPoints( aMgr.GetLockedInPoints(), aMgr.GetLeaderLinePoints(), aMgr.GetLoopLinePoints() );
     m_parentView.Update( &m_previewItem, KIGFX::GEOMETRY );
 }
 
@@ -167,5 +166,3 @@ void RULE_AREA_CREATE_HELPER::OnComplete( const POLYGON_GEOM_MANAGER& aMgr )
 
     m_parentView.SetVisible( &m_previewItem, false );
 }
-
-

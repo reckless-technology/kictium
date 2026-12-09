@@ -43,8 +43,7 @@ class CN_CLUSTER;
 
 struct CN_PTR_CMP
 {
-    bool operator()( const std::shared_ptr<CN_ANCHOR>& aItem,
-                     const std::shared_ptr<CN_ANCHOR>& bItem ) const
+    bool operator()( const std::shared_ptr<CN_ANCHOR>& aItem, const std::shared_ptr<CN_ANCHOR>& bItem ) const
     {
         if( aItem->Pos().x == bItem->Pos().x )
             return aItem->Pos().y < bItem->Pos().y;

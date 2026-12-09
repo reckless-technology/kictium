@@ -18,8 +18,8 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef  DS_DATA_MODEL_H
-#define  DS_DATA_MODEL_H
+#ifndef DS_DATA_MODEL_H
+#define DS_DATA_MODEL_H
 
 #include <math/vector2d.h>
 #include <eda_text.h>
@@ -38,10 +38,7 @@ class DS_DATA_MODEL
 public:
     DS_DATA_MODEL();
 
-    ~DS_DATA_MODEL()
-    {
-        ClearList();
-    }
+    ~DS_DATA_MODEL() { ClearList(); }
 
     /**
      * Return the instance of DS_DATA_MODEL used in the application.
@@ -55,23 +52,23 @@ public:
      */
     static void SetAltInstance( DS_DATA_MODEL* aLayout = nullptr );
 
-    int GetFileFormatVersionAtLoad() { return m_fileFormatVersionAtLoad; }
+    int  GetFileFormatVersionAtLoad() { return m_fileFormatVersionAtLoad; }
     void SetFileFormatVersionAtLoad( int aVersion ) { m_fileFormatVersionAtLoad = aVersion; }
 
     const wxString& GetGenerator() const { return m_generator; }
-    void SetGenerator( const wxString& aGenerator ) { m_generator = aGenerator; }
+    void            SetGenerator( const wxString& aGenerator ) { m_generator = aGenerator; }
 
     double GetLeftMargin() { return m_leftMargin; }
-    void SetLeftMargin( double aMargin ) { m_leftMargin = aMargin; }
+    void   SetLeftMargin( double aMargin ) { m_leftMargin = aMargin; }
 
     double GetRightMargin() { return m_rightMargin; }
-    void SetRightMargin( double aMargin ) { m_rightMargin = aMargin; }
+    void   SetRightMargin( double aMargin ) { m_rightMargin = aMargin; }
 
     double GetTopMargin() { return m_topMargin; }
-    void SetTopMargin( double aMargin ) { m_topMargin = aMargin; }
+    void   SetTopMargin( double aMargin ) { m_topMargin = aMargin; }
 
     double GetBottomMargin() { return m_bottomMargin; }
-    void SetBottomMargin( double aMargin ) { m_bottomMargin = aMargin; }
+    void   SetBottomMargin( double aMargin ) { m_bottomMargin = aMargin; }
 
     void SetupDrawEnvironment( const PAGE_INFO& aPageInfo, double aMilsToIU );
 
@@ -187,37 +184,37 @@ public:
        @param aSource is the layout source description.
      */
     void SetPageLayout( const char* aPageLayout, bool aAppend = false,
-                        const wxString& aSource = wxT( "Sexpr_string" )  );
+                        const wxString& aSource = wxT( "Sexpr_string" ) );
 
     /**
      * Resolve a path which might be project-relative or contain env variable references.
      */
     static const wxString ResolvePath( const wxString& aPath, const wxString& aProjectPath );
 
-    double   m_WSunits2Iu;            // conversion factor between
-                                      // ws units (mils) and draw/plot units
-    VECTOR2D m_RB_Corner;             // coordinates of the right bottom corner (in mm)
-    VECTOR2D m_LT_Corner;             // coordinates of the left top corner (in mm)
-    double   m_DefaultLineWidth;      // Used when object line width is 0
-    VECTOR2D m_DefaultTextSize;       // Used when object text size is 0
-    double   m_DefaultTextThickness;  // Used when object text stroke width is 0
-    bool     m_EditMode;              // Used in drawing sheet editor to toggle variable substitution
-                                      // In normal mode (m_EditMode = false) the %format is
-                                      // replaced by the corresponding text.
-                                      // In edit mode (m_EditMode = true) the %format is
-                                      // displayed "as this"
+    double m_WSunits2Iu;             // conversion factor between
+                                     // ws units (mils) and draw/plot units
+    VECTOR2D m_RB_Corner;            // coordinates of the right bottom corner (in mm)
+    VECTOR2D m_LT_Corner;            // coordinates of the left top corner (in mm)
+    double   m_DefaultLineWidth;     // Used when object line width is 0
+    VECTOR2D m_DefaultTextSize;      // Used when object text size is 0
+    double   m_DefaultTextThickness; // Used when object text stroke width is 0
+    bool     m_EditMode;             // Used in drawing sheet editor to toggle variable substitution
+                                     // In normal mode (m_EditMode = false) the %format is
+                                     // replaced by the corresponding text.
+                                     // In edit mode (m_EditMode = true) the %format is
+                                     // displayed "as this"
 
 private:
-    std::vector <DS_DATA_ITEM*> m_list;
-    bool     m_allowVoidList;         // If false, the default drawing sheet will be loaded the
-                                      // first time DS_DRAW_ITEM_LIST::BuildDrawItemsList is run
-                                      // (useful mainly for drawing sheet editor)
+    std::vector<DS_DATA_ITEM*> m_list;
+    bool                       m_allowVoidList; // If false, the default drawing sheet will be loaded the
+                                                // first time DS_DRAW_ITEM_LIST::BuildDrawItemsList is run
+                                                // (useful mainly for drawing sheet editor)
     int      m_fileFormatVersionAtLoad;
-    wxString m_generator;             // Tool name written in the generator field
-    double   m_leftMargin;            // the left page margin in mm
-    double   m_rightMargin;           // the right page margin in mm
-    double   m_topMargin;             // the top page margin in mm
-    double   m_bottomMargin;          // the bottom page margin in mm
+    wxString m_generator;    // Tool name written in the generator field
+    double   m_leftMargin;   // the left page margin in mm
+    double   m_rightMargin;  // the right page margin in mm
+    double   m_topMargin;    // the top page margin in mm
+    double   m_bottomMargin; // the bottom page margin in mm
 };
 
-#endif      // DS_DATA_MODEL_H
+#endif // DS_DATA_MODEL_H

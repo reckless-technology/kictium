@@ -29,11 +29,11 @@
 #include "plugins/3dapi/ifsg_defs.h"
 
 #ifndef SGLIB_API
-    #if defined (COMPILE_SGLIB)
-        #define SGLIB_API APIEXPORT
-    #else
-        #define SGLIB_API APIIMPORT
-    #endif
+#if defined( COMPILE_SGLIB )
+#define SGLIB_API APIEXPORT
+#else
+#define SGLIB_API APIIMPORT
+#endif
 #endif
 
 class SGLIB_API SGCOLOR
@@ -103,4 +103,4 @@ public:
 };
 
 
-#endif  // SG_BASE_H
+#endif // SG_BASE_H

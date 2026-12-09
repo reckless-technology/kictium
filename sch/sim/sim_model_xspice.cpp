@@ -21,7 +21,7 @@
 #include <sim/sim_model_xspice.h>
 
 
-SIM_MODEL_XSPICE::SIM_MODEL_XSPICE( TYPE aType )
-    : SIM_MODEL( aType )
+SIM_MODEL_XSPICE::SIM_MODEL_XSPICE( TYPE aType ) :
+        SIM_MODEL( aType )
 {
 }

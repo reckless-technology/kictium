@@ -92,7 +92,7 @@ bool AreDefaultFieldsCorrect( const std::vector<SCH_FIELD>& aFields )
     bool ok = true;
 
     ok &= FieldNameIdMatches( aFields[0], "Reference", (int) FIELD_T::REFERENCE );
-    ok &= FieldNameIdMatches( aFields[1], "Value",     (int) FIELD_T::VALUE );
+    ok &= FieldNameIdMatches( aFields[1], "Value", (int) FIELD_T::VALUE );
     ok &= FieldNameIdMatches( aFields[2], "Footprint", (int) FIELD_T::FOOTPRINT );
     ok &= FieldNameIdMatches( aFields[3], "Datasheet", (int) FIELD_T::DATASHEET );
 

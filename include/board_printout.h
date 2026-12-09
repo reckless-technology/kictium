@@ -37,19 +37,17 @@ namespace KIGFX
 class GAL;
 class VIEW;
 class PAINTER;
-};
+}; // namespace KIGFX
 
 
 struct BOARD_PRINTOUT_SETTINGS : public PRINTOUT_SETTINGS
 {
     BOARD_PRINTOUT_SETTINGS( const PAGE_INFO& aPageInfo );
 
-    virtual ~BOARD_PRINTOUT_SETTINGS()
-    {
-    }
+    virtual ~BOARD_PRINTOUT_SETTINGS() {}
 
-    LSET m_LayerSet;                   ///< Layers to print
-    bool m_Mirror;                     ///< Print mirrored
+    LSET m_LayerSet; ///< Layers to print
+    bool m_Mirror;   ///< Print mirrored
 
     void Load( APP_SETTINGS_BASE* aConfig ) override;
     void Save( APP_SETTINGS_BASE* aConfig ) override;
@@ -63,17 +61,13 @@ struct BOARD_PRINTOUT_SETTINGS : public PRINTOUT_SETTINGS
 class BOARD_PRINTOUT : public wxPrintout
 {
 public:
-    BOARD_PRINTOUT( const BOARD_PRINTOUT_SETTINGS& aParams, const KIGFX::VIEW* aView,
-                    const wxString& aTitle );
+    BOARD_PRINTOUT( const BOARD_PRINTOUT_SETTINGS& aParams, const KIGFX::VIEW* aView, const wxString& aTitle );
 
     virtual ~BOARD_PRINTOUT() {}
 
     void GetPageInfo( int* minPage, int* maxPage, int* selPageFrom, int* selPageTo ) override;
 
-    bool HasPage( int aPage ) override
-    {
-        return aPage <= m_settings.m_pageCount;
-    }
+    bool HasPage( int aPage ) override { return aPage <= m_settings.m_pageCount; }
 
     /**
      * Print a page (or a set of pages).
@@ -85,8 +79,7 @@ public:
      * @param aPageNum the number of the current page (only used to print this value).
      * @param aPageCount the number of pages to print (only used to print this value).
      */
-    virtual void DrawPage( const wxString& aLayerName = wxEmptyString,
-                           int aPageNum = 1, int aPageCount = 1 );
+    virtual void DrawPage( const wxString& aLayerName = wxEmptyString, int aPageNum = 1, int aPageCount = 1 );
 
 protected:
     /// Convert mils to internal units.
@@ -114,7 +107,7 @@ protected:
     BOARD_PRINTOUT_SETTINGS m_settings;
 
     /// True if the caller is Gerbview, false for Pcbnew.
-    bool  m_gerbviewPrint;
+    bool m_gerbviewPrint;
 };
 
-#endif      // BOARD_PRINTOUT_H
+#endif // BOARD_PRINTOUT_H

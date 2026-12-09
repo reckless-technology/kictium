@@ -67,10 +67,8 @@ BOOST_AUTO_TEST_CASE( CustomShapePadIsSinglePad )
     }
 
     // Anchors from the Altium source: pad 1 at (1.31mm, 0), pad 2 at (-0.69mm, 0)
-    std::map<wxString, VECTOR2I> expectedAnchors = {
-            { wxT( "1" ), VECTOR2I( pcbIUScale.mmToIU( 1.31 ), 0 ) },
-            { wxT( "2" ), VECTOR2I( pcbIUScale.mmToIU( -0.69 ), 0 ) }
-    };
+    std::map<wxString, VECTOR2I> expectedAnchors = { { wxT( "1" ), VECTOR2I( pcbIUScale.mmToIU( 1.31 ), 0 ) },
+                                                     { wxT( "2" ), VECTOR2I( pcbIUScale.mmToIU( -0.69 ), 0 ) } };
 
     for( const auto& [number, anchor] : expectedAnchors )
     {
@@ -99,8 +97,7 @@ BOOST_AUTO_TEST_CASE( CustomShapePadIsSinglePad )
             BOOST_CHECK( hasPrimitive );
 
             // Pre-fix the outline was anchored at a polygon corner, ~1mm from the pad anchor
-            std::shared_ptr<SHAPE_POLY_SET> poly =
-                    pad->GetEffectivePolygon( PADSTACK::ALL_LAYERS, ERROR_INSIDE );
+            std::shared_ptr<SHAPE_POLY_SET> poly = pad->GetEffectivePolygon( PADSTACK::ALL_LAYERS, ERROR_INSIDE );
             BOOST_REQUIRE( poly && poly->OutlineCount() > 0 );
 
             VECTOR2I outlineCenter = poly->BBox().GetCenter();

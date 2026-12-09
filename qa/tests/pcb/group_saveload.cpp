@@ -53,7 +53,7 @@ enum ItemType
     TEXT6,
     TEXT7,
     TEXT8,
-    REMOVED_TEXT,   // Text not added to board
+    REMOVED_TEXT, // Text not added to board
     GROUP0,
     GROUP1,
     GROUP2,
@@ -67,7 +67,7 @@ enum ItemType
 // The objects associated with item REMOVED_TEXT and REMOVED_GROUP are not added to the board,
 // so they are not cleaned up when the board is deleted. These pointers stores the objects
 // so they can be deleted once they are done being used.
-static PCB_TEXT*  s_removedText  = nullptr;
+static PCB_TEXT*  s_removedText = nullptr;
 static PCB_GROUP* s_removedGroup = nullptr;
 
 
@@ -101,8 +101,7 @@ std::unique_ptr<BOARD> createBoard( const std::vector<std::vector<ItemType>>& sp
 
         if( idx >= ( NAME_GROUP3 - GROUP0 ) )
         {
-            wxString name = wxString::Format( _( "group-%d" ),
-                                               ( idx == ( NAME_GROUP3_DUP - GROUP0 ) ) ? 3 : idx );
+            wxString name = wxString::Format( _( "group-%d" ), ( idx == ( NAME_GROUP3_DUP - GROUP0 ) ) ? 3 : idx );
             gr->SetName( name );
             BOOST_CHECK_EQUAL( gr->GetName(), name );
         }
@@ -187,9 +186,9 @@ void testGroupEqual( const PCB_GROUP& group1, const PCB_GROUP& group2 )
     for( EDA_ITEM* item1 : items1 )
     {
         auto cmp = [&]( EDA_ITEM* elem )
-                   {
-                       return elem->m_Uuid.AsString() == item1->m_Uuid.AsString();
-                   };
+        {
+            return elem->m_Uuid.AsString() == item1->m_Uuid.AsString();
+        };
 
         auto item2 = std::find_if( items2.begin(), items2.end(), cmp );
 
@@ -206,9 +205,9 @@ void testGroupsEqual( const GROUPS& groups1, const GROUPS& groups2 )
     for( PCB_GROUP* group1 : groups1 )
     {
         auto cmp = [&]( BOARD_ITEM* elem )
-                   {
-                       return elem->m_Uuid.AsString() == group1->m_Uuid.AsString();
-                   };
+        {
+            return elem->m_Uuid.AsString() == group1->m_Uuid.AsString();
+        };
 
         auto group2 = std::find_if( groups2.begin(), groups2.end(), cmp );
 
@@ -226,7 +225,7 @@ void testGroupsEqual( const GROUPS& groups1, const GROUPS& groups2 )
 void testSaveLoad( const std::vector<std::vector<ItemType>>& spec )
 {
     std::unique_ptr<BOARD> board1 = createBoard( spec );
-    auto path = std::filesystem::temp_directory_path() / "group_saveload_tst.kicad_pcb";
+    auto                   path = std::filesystem::temp_directory_path() / "group_saveload_tst.kicad_pcb";
     ::KI_TEST::DumpBoardToFile( *board1, path.string() );
 
     std::unique_ptr<BOARD> board2 = ::KI_TEST::ReadBoardFromFileOrStream( path.string() );
@@ -259,7 +258,7 @@ BOOST_AUTO_TEST_CASE( HealthyGroups )
 BOOST_AUTO_TEST_CASE( SingleMemberGroupsSaved )
 {
     std::unique_ptr<BOARD> board1 = createBoard( { { TEXT0 } } );
-    auto path = std::filesystem::temp_directory_path() / "group_saveload_tst.kicad_pcb";
+    auto                   path = std::filesystem::temp_directory_path() / "group_saveload_tst.kicad_pcb";
     ::KI_TEST::DumpBoardToFile( *board1, path.string() );
 
     std::unique_ptr<BOARD> board2 = ::KI_TEST::ReadBoardFromFileOrStream( path.string() );
@@ -335,8 +334,7 @@ BOOST_AUTO_TEST_CASE( DeepCloneGroupMembership )
     for( EDA_ITEM* clonedChild : deepCopy->GetItems() )
     {
         bool foundInOriginal = group->GetItems().count( clonedChild ) > 0;
-        BOOST_CHECK_MESSAGE( !foundInOriginal,
-                             "DeepClone child should not be in original group's m_items" );
+        BOOST_CHECK_MESSAGE( !foundInOriginal, "DeepClone child should not be in original group's m_items" );
     }
 
     // Round-trip: add the deep clone and its children to a temp board, save, reload

@@ -23,7 +23,8 @@
 #include <vector>
 #include <math/vector2d.h>
 
-template <typename T> class ELLIPSE;
+template <typename T>
+class ELLIPSE;
 
 /**
  * Bezier curves to polygon converter.
@@ -33,13 +34,12 @@ template <typename T> class ELLIPSE;
 class BEZIER_POLY
 {
 public:
-    BEZIER_POLY( const VECTOR2I& aStart, const VECTOR2I& aCtrl1,
-                 const VECTOR2I& aCtrl2, const VECTOR2I& aEnd );
+    BEZIER_POLY( const VECTOR2I& aStart, const VECTOR2I& aCtrl1, const VECTOR2I& aCtrl2, const VECTOR2I& aEnd );
 
     BEZIER_POLY( const std::vector<VECTOR2I>& aControlPoints );
 
-    BEZIER_POLY( const std::vector<VECTOR2D>& aControlPoints )
-        : m_ctrlPts( aControlPoints )
+    BEZIER_POLY( const std::vector<VECTOR2D>& aControlPoints ) :
+            m_ctrlPts( aControlPoints )
     {
         m_minSegLen = 0.0;
     }
@@ -54,7 +54,6 @@ public:
     void GetPoly( std::vector<VECTOR2D>& aOutput, double aMaxError = 10.0 );
 
 private:
-
     void getQuadPoly( std::vector<VECTOR2D>& aOutput, double aMaxError );
     void getCubicPoly( std::vector<VECTOR2D>& aOutput, double aMaxError );
 
@@ -94,7 +93,10 @@ public:
 
     constexpr BEZIER( const VECTOR2<NumericType>& aStart, const VECTOR2<NumericType>& aC1,
                       const VECTOR2<NumericType>& aC2, const VECTOR2<NumericType>& aEnd ) :
-            Start( aStart ), C1( aC1 ), C2( aC2 ), End( aEnd )
+            Start( aStart ),
+            C1( aC1 ),
+            C2( aC2 ),
+            End( aEnd )
     {
     }
 
@@ -115,8 +117,7 @@ public:
         const double t_m1_2 = t_m1 * t_m1;
         const double t_m1_3 = t_m1_2 * t_m1;
 
-        return ( t_m1_3 * Start ) + ( 3.0 * aT * t_m1_2 * C1 ) + ( 3.0 * t2 * t_m1 * C2 )
-               + ( t3 * End );
+        return ( t_m1_3 * Start ) + ( 3.0 * aT * t_m1_2 * C1 ) + ( 3.0 * t2 * t_m1 * C2 ) + ( t3 * End );
     }
 
     /**
@@ -199,7 +200,7 @@ public:
 /**
  * Transforms an ellipse or elliptical arc into a set of quadratic Bezier curves that approximate it
  */
-template<typename T>
+template <typename T>
 void TransformEllipseToBeziers( const ELLIPSE<T>& aEllipse, std::vector<BEZIER<T>>& aBeziers );
 
-#endif  // BEZIER_CURVES_H
+#endif // BEZIER_CURVES_H

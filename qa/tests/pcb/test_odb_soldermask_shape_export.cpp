@@ -114,14 +114,12 @@ BOOST_AUTO_TEST_CASE( OdbSolderMaskShapeExport )
 
     const FOOTPRINT* fp = board->Footprints().front();
 
-    const auto onMask =
-            []( const BOARD_ITEM* aItem )
-            {
-                return aItem->Type() == PCB_SHAPE_T && aItem->IsOnLayer( F_Mask );
-            };
+    const auto onMask = []( const BOARD_ITEM* aItem )
+    {
+        return aItem->Type() == PCB_SHAPE_T && aItem->IsOnLayer( F_Mask );
+    };
 
-    BOOST_REQUIRE( std::any_of( fp->GraphicalItems().begin(), fp->GraphicalItems().end(),
-                                onMask ) );
+    BOOST_REQUIRE( std::any_of( fp->GraphicalItems().begin(), fp->GraphicalItems().end(), onMask ) );
 
     KI_TEST::SCOPED_TEMP_DIR outDir( wxT( "kicad_qa_odb_soldermask_24690" ) );
 

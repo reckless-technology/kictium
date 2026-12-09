@@ -30,9 +30,9 @@ class PCB_CALCULATOR_SETTINGS;
 class PANEL_R_CALCULATOR : public PANEL_R_CALCULATOR_BASE
 {
 public:
-    PANEL_R_CALCULATOR( wxWindow* parent, wxWindowID id = wxID_ANY,
-                        const wxPoint& pos = wxDefaultPosition, const wxSize& size = wxDefaultSize,
-                        long style = wxTAB_TRAVERSAL, const wxString& name = wxEmptyString );
+    PANEL_R_CALCULATOR( wxWindow* parent, wxWindowID id = wxID_ANY, const wxPoint& pos = wxDefaultPosition,
+                        const wxSize& size = wxDefaultSize, long style = wxTAB_TRAVERSAL,
+                        const wxString& name = wxEmptyString );
     ~PANEL_R_CALCULATOR();
 
     // Methods from CALCULATOR_PANEL that must be overridden

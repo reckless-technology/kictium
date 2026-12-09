@@ -22,8 +22,8 @@
 #include <ios>
 
 STDISTREAM_LINE_READER::STDISTREAM_LINE_READER() :
-    LINE_READER( 0 ),
-    m_stream( nullptr )
+        LINE_READER( 0 ),
+        m_stream( nullptr )
 {
     m_line = nullptr;
     m_lineNum = 0;
@@ -63,7 +63,7 @@ void STDISTREAM_LINE_READER::SetStream( std::istream& aStream )
 }
 
 
-IFSTREAM_LINE_READER::IFSTREAM_LINE_READER( const wxFileName& aFileName )  :
+IFSTREAM_LINE_READER::IFSTREAM_LINE_READER( const wxFileName& aFileName ) :
         m_fStream( aFileName.GetFullPath().fn_str() )
 {
     if( !m_fStream.is_open() )
@@ -77,6 +77,6 @@ IFSTREAM_LINE_READER::IFSTREAM_LINE_READER( const wxFileName& aFileName )  :
 
 void IFSTREAM_LINE_READER::Rewind()
 {
-    m_fStream.clear() ;
-    m_fStream.seekg(0, std::ios::beg );
+    m_fStream.clear();
+    m_fStream.seekg( 0, std::ios::beg );
 }

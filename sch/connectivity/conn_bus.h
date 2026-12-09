@@ -77,7 +77,7 @@ struct BUS_SCHEMA
             GROUP
         };
 
-        KIND              kind = KIND::NET;
+        KIND kind = KIND::NET;
         /** Container label text. A NET node takes its name from the referenced flattened leaf. */
         wxString          text;
         wxString          prefix;
@@ -140,7 +140,7 @@ public:
         /** Presentation tree. Cached electrical schemas omit BUS_SCHEMA::root, so the tree has its own lifetime. */
         std::shared_ptr<const BUS_SCHEMA::NODE> tree;
         std::set<wxString>                      aliasesUsed;
-        bool                              operator==( const RESULT& aOther ) const
+        bool                                    operator==( const RESULT& aOther ) const
         {
             return aliasesUsed == aOther.aliasesUsed
                    && ( schema == aOther.schema || ( schema && aOther.schema && *schema == *aOther.schema ) )
@@ -162,10 +162,10 @@ public:
      *
      * @return true if the normalized table differs from the previous one.
      */
-    bool         SetAliases( const BUS_ALIASES& aAliases );
+    bool SetAliases( const BUS_ALIASES& aAliases );
 
     /** Erase the entries whose text is not in \a aLive. */
-    void         Retain( const std::set<wxString>& aLive );
+    void Retain( const std::set<wxString>& aLive );
 
     /** Return the cached entry, and parse again if the entry is missing or dirty. */
     const ENTRY& Parse( const wxString& aText );

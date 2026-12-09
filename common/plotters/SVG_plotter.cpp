@@ -110,49 +110,34 @@
  */
 static wxString XmlEsc( const wxString& aStr, bool isAttribute = false )
 {
-    wxString    escaped;
+    wxString escaped;
 
     escaped.reserve( aStr.length() );
 
-    for( wxString::const_iterator it = aStr.begin();  it != aStr.end();  ++it )
+    for( wxString::const_iterator it = aStr.begin(); it != aStr.end(); ++it )
     {
         const wxChar c = *it;
 
         switch( c )
         {
-        case wxS( '<' ):
-            escaped.append( wxS( "&lt;" ) );
-            break;
-        case wxS( '>' ):
-            escaped.append( wxS( "&gt;" ) );
-            break;
-        case wxS( '&' ):
-            escaped.append( wxS( "&amp;" ) );
-            break;
-        case wxS( '\r' ):
-            escaped.append( wxS( "&#xD;" ) );
-            break;
+        case wxS( '<' ): escaped.append( wxS( "&lt;" ) ); break;
+        case wxS( '>' ): escaped.append( wxS( "&gt;" ) ); break;
+        case wxS( '&' ): escaped.append( wxS( "&amp;" ) ); break;
+        case wxS( '\r' ): escaped.append( wxS( "&#xD;" ) ); break;
         default:
             if( isAttribute )
             {
                 switch( c )
                 {
-                case wxS( '"' ):
-                    escaped.append( wxS( "&quot;" ) );
-                    break;
-                case wxS( '\t' ):
-                    escaped.append( wxS( "&#x9;" ) );
-                    break;
-                case wxS( '\n' ):
-                    escaped.append( wxS( "&#xA;" ));
-                    break;
-                default:
-                    escaped.append(c);
+                case wxS( '"' ): escaped.append( wxS( "&quot;" ) ); break;
+                case wxS( '\t' ): escaped.append( wxS( "&#x9;" ) ); break;
+                case wxS( '\n' ): escaped.append( wxS( "&#xA;" ) ); break;
+                default: escaped.append( c );
                 }
             }
             else
             {
-                escaped.append(c);
+                escaped.append( c );
             }
         }
     }
@@ -162,30 +147,29 @@ static wxString XmlEsc( const wxString& aStr, bool isAttribute = false )
 
 
 SVG_PLOTTER::SVG_PLOTTER( const PROJECT* aProject ) :
-    PSLIKE_PLOTTER( aProject )
+        PSLIKE_PLOTTER( aProject )
 {
     m_graphics_changed = true;
     SetTextMode( PLOT_TEXT_MODE::STROKE );
-    m_fillMode        = FILL_T::NO_FILL; // or FILLED_SHAPE or FILLED_WITH_BG_BODYCOLOR
-    m_pen_rgb_color   = 0;               // current color value (black)
-    m_brush_rgb_color = 0;               // current color value with alpha(black)
-    m_brush_alpha     = 1.0;
-    m_dashed          = LINE_STYLE::SOLID;
-    m_precision       = 4;               // default: 4 digits in mantissa.
+    m_fillMode = FILL_T::NO_FILL; // or FILLED_SHAPE or FILLED_WITH_BG_BODYCOLOR
+    m_pen_rgb_color = 0;          // current color value (black)
+    m_brush_rgb_color = 0;        // current color value with alpha(black)
+    m_brush_alpha = 1.0;
+    m_dashed = LINE_STYLE::SOLID;
+    m_precision = 4; // default: 4 digits in mantissa.
 }
 
 
-void SVG_PLOTTER::SetViewport( const VECTOR2I& aOffset, double aIusPerDecimil,
-                               double aScale, bool aMirror )
+void SVG_PLOTTER::SetViewport( const VECTOR2I& aOffset, double aIusPerDecimil, double aScale, bool aMirror )
 {
-    m_plotMirror    = aMirror;
-    m_yaxisReversed = true;     // unlike other plotters, SVG has Y axis reversed
-    m_plotOffset    = aOffset;
-    m_plotScale     = aScale;
+    m_plotMirror = aMirror;
+    m_yaxisReversed = true; // unlike other plotters, SVG has Y axis reversed
+    m_plotOffset = aOffset;
+    m_plotScale = aScale;
     m_IUsPerDecimil = aIusPerDecimil;
 
     // Compute the paper size in IUs. for historical reasons the page size is in mils
-    m_paperSize   = m_pageInfo.GetSizeMils();
+    m_paperSize = m_pageInfo.GetSizeMils();
     m_paperSize.x *= 10.0 * aIusPerDecimil;
     m_paperSize.y *= 10.0 * aIusPerDecimil;
 
@@ -277,17 +261,15 @@ void SVG_PLOTTER::setSVGPlotStyle( int aLineWidth, bool aIsGroup, const std::str
         // So we use only 4 digits in mantissa for stroke-width.
         // TODO: perhaps used only 3 or 4 digits in mantissa for all values in mm, because some
         // issues were previously reported reported when using nm as integer units
-        fmt::print( m_outputFile,
-                    "\nstroke:#{:06X}; stroke-width:{:.{}f}; stroke-opacity:{:.{}f}; \n",
-                    m_pen_rgb_color, pen_w, m_precision, m_brush_alpha, m_precision );
+        fmt::print( m_outputFile, "\nstroke:#{:06X}; stroke-width:{:.{}f}; stroke-opacity:{:.{}f}; \n", m_pen_rgb_color,
+                    pen_w, m_precision, m_brush_alpha, m_precision );
         fmt::print( m_outputFile, "stroke-linecap:round; stroke-linejoin:round;" );
 
         //set any extra attributes for non-solid lines
         switch( m_dashed )
         {
         case LINE_STYLE::DASH:
-            fmt::print( m_outputFile, "stroke-dasharray:{:.{}f},{:.{}f};",
-                        GetDashMarkLenIU( aLineWidth ), m_precision,
+            fmt::print( m_outputFile, "stroke-dasharray:{:.{}f},{:.{}f};", GetDashMarkLenIU( aLineWidth ), m_precision,
                         GetDashGapLenIU( aLineWidth ), m_precision );
             break;
 
@@ -297,16 +279,13 @@ void SVG_PLOTTER::setSVGPlotStyle( int aLineWidth, bool aIsGroup, const std::str
             break;
 
         case LINE_STYLE::DASHDOT:
-            fmt::print( m_outputFile, "stroke-dasharray:{:f},{:f},{:f},{:f};",
-                        GetDashMarkLenIU( aLineWidth ),
-                        GetDashGapLenIU( aLineWidth ), GetDotMarkLenIU( aLineWidth ),
-                        GetDashGapLenIU( aLineWidth ) );
+            fmt::print( m_outputFile, "stroke-dasharray:{:f},{:f},{:f},{:f};", GetDashMarkLenIU( aLineWidth ),
+                        GetDashGapLenIU( aLineWidth ), GetDotMarkLenIU( aLineWidth ), GetDashGapLenIU( aLineWidth ) );
             break;
 
         case LINE_STYLE::DASHDOTDOT:
-            fmt::print( m_outputFile, "stroke-dasharray:{:f},{:f},{:f},{:f},{:f},{:f};",
-                        GetDashMarkLenIU( aLineWidth ), GetDashGapLenIU( aLineWidth ),
-                        GetDotMarkLenIU( aLineWidth ), GetDashGapLenIU( aLineWidth ),
+            fmt::print( m_outputFile, "stroke-dasharray:{:f},{:f},{:f},{:f},{:f},{:f};", GetDashMarkLenIU( aLineWidth ),
+                        GetDashGapLenIU( aLineWidth ), GetDotMarkLenIU( aLineWidth ), GetDashGapLenIU( aLineWidth ),
                         GetDotMarkLenIU( aLineWidth ), GetDashGapLenIU( aLineWidth ) );
             break;
 
@@ -347,8 +326,8 @@ void SVG_PLOTTER::SetCurrentLineWidth( int aWidth, void* aData [[maybe_unused]] 
 
     if( aWidth != m_currentPenWidth )
     {
-        m_graphics_changed  = true;
-        m_currentPenWidth   = aWidth;
+        m_graphics_changed = true;
+        m_currentPenWidth = aWidth;
     }
 }
 
@@ -395,15 +374,14 @@ void SVG_PLOTTER::SetDash( int aLineWidth [[maybe_unused]], LINE_STYLE aLineStyl
 }
 
 
-void SVG_PLOTTER::Rect( const VECTOR2I& p1, const VECTOR2I& p2, FILL_T fill, int width,
-                        int aCornerRadius )
+void SVG_PLOTTER::Rect( const VECTOR2I& p1, const VECTOR2I& p2, FILL_T fill, int width, int aCornerRadius )
 {
     BOX2I rect( p1, VECTOR2I( p2.x - p1.x, p2.y - p1.y ) );
     rect.Normalize();
 
-    VECTOR2D  org_dev  = userToDeviceCoordinates( rect.GetOrigin() );
-    VECTOR2D  end_dev = userToDeviceCoordinates( rect.GetEnd() );
-    VECTOR2D  size_dev = end_dev - org_dev;
+    VECTOR2D org_dev = userToDeviceCoordinates( rect.GetOrigin() );
+    VECTOR2D end_dev = userToDeviceCoordinates( rect.GetEnd() );
+    VECTOR2D size_dev = end_dev - org_dev;
 
     // Ensure size of rect in device coordinates is > 0
     // I don't know if this is a SVG issue or a Inkscape issue, but
@@ -419,14 +397,11 @@ void SVG_PLOTTER::Rect( const VECTOR2I& p1, const VECTOR2I& p2, FILL_T fill, int
 
     // Rectangles having a 0 size value for height or width are just not drawn on Inkscape,
     // so use a line when happens.
-    if( rect_dev.GetSize().x == 0.0 || rect_dev.GetSize().y == 0.0 )    // Draw a line
+    if( rect_dev.GetSize().x == 0.0 || rect_dev.GetSize().y == 0.0 ) // Draw a line
     {
-        fmt::print( m_outputFile,
-                    "<line x1=\"{:.{}f}\" y1=\"{:.{}f}\" x2=\"{:.{}f}\" y2=\"{:.{}f}\" />\n",
-                    rect_dev.GetPosition().x, m_precision,
-                    rect_dev.GetPosition().y, m_precision,
-                    rect_dev.GetEnd().x, m_precision,
-                    rect_dev.GetEnd().y, m_precision );
+        fmt::print( m_outputFile, "<line x1=\"{:.{}f}\" y1=\"{:.{}f}\" x2=\"{:.{}f}\" y2=\"{:.{}f}\" />\n",
+                    rect_dev.GetPosition().x, m_precision, rect_dev.GetPosition().y, m_precision, rect_dev.GetEnd().x,
+                    m_precision, rect_dev.GetEnd().y, m_precision );
     }
     else if( aCornerRadius > 0 )
     {
@@ -438,13 +413,9 @@ void SVG_PLOTTER::Rect( const VECTOR2I& p1, const VECTOR2I& p2, FILL_T fill, int
     }
     else
     {
-        fmt::print( m_outputFile,
-                      "<rect x=\"{:f}\" y=\"{:f}\" width=\"{:f}\" height=\"{:f}\" rx=\"{:f}\" />\n",
-                      rect_dev.GetPosition().x,
-                      rect_dev.GetPosition().y,
-                      rect_dev.GetSize().x,
-                      rect_dev.GetSize().y,
-                      userToDeviceSize( aCornerRadius ) );
+        fmt::print( m_outputFile, "<rect x=\"{:f}\" y=\"{:f}\" width=\"{:f}\" height=\"{:f}\" rx=\"{:f}\" />\n",
+                    rect_dev.GetPosition().x, rect_dev.GetPosition().y, rect_dev.GetSize().x, rect_dev.GetSize().y,
+                    userToDeviceSize( aCornerRadius ) );
     }
 }
 
@@ -452,7 +423,7 @@ void SVG_PLOTTER::Rect( const VECTOR2I& p1, const VECTOR2I& p2, FILL_T fill, int
 void SVG_PLOTTER::Circle( const VECTOR2I& pos, int diametre, FILL_T fill, int width )
 {
     VECTOR2D pos_dev = userToDeviceCoordinates( pos );
-    double   radius  = userToDeviceSize( diametre / 2.0 );
+    double   radius = userToDeviceSize( diametre / 2.0 );
 
     setFillMode( fill );
     SetCurrentLineWidth( width );
@@ -470,16 +441,13 @@ void SVG_PLOTTER::Circle( const VECTOR2I& pos, int diametre, FILL_T fill, int wi
         radius = userToDeviceSize( ( diametre / 2.0 ) + ( width / 2.0 ) );
     }
 
-    fmt::print( m_outputFile,
-                  "<circle cx=\"{:.{}f}\" cy=\"{:.{}f}\" r=\"{:.{}f}\" /> \n",
-                  pos_dev.x, m_precision,
-                  pos_dev.y, m_precision,
-                  radius, m_precision );
+    fmt::print( m_outputFile, "<circle cx=\"{:.{}f}\" cy=\"{:.{}f}\" r=\"{:.{}f}\" /> \n", pos_dev.x, m_precision,
+                pos_dev.y, m_precision, radius, m_precision );
 }
 
 
-void SVG_PLOTTER::Arc( const VECTOR2D& aCenter, const EDA_ANGLE& aStartAngle,
-                       const EDA_ANGLE& aAngle, double aRadius, FILL_T aFill, int aWidth )
+void SVG_PLOTTER::Arc( const VECTOR2D& aCenter, const EDA_ANGLE& aStartAngle, const EDA_ANGLE& aAngle, double aRadius,
+                       FILL_T aFill, int aWidth )
 {
     /* Draws an arc of a circle, centered on (xc,yc), with starting point (x1, y1) and ending
      * at (x2, y2). The current pen is used for the outline and the current brush for filling
@@ -500,8 +468,8 @@ void SVG_PLOTTER::Arc( const VECTOR2D& aCenter, const EDA_ANGLE& aStartAngle,
         std::swap( startAngle, endAngle );
 
     // Calculate start point.
-    VECTOR2D  centre_device  = userToDeviceCoordinates( aCenter );
-    double  radius_device  = userToDeviceSize( aRadius );
+    VECTOR2D centre_device = userToDeviceCoordinates( aCenter );
+    double   radius_device = userToDeviceSize( aRadius );
 
     if( m_plotMirror )
     {
@@ -518,10 +486,10 @@ void SVG_PLOTTER::Arc( const VECTOR2D& aCenter, const EDA_ANGLE& aStartAngle,
         }
     }
 
-    VECTOR2D  start;
+    VECTOR2D start;
     start.x = radius_device;
     RotatePoint( start, startAngle );
-    VECTOR2D  end;
+    VECTOR2D end;
     end.x = radius_device;
     RotatePoint( end, endAngle );
     start += centre_device;
@@ -540,12 +508,12 @@ void SVG_PLOTTER::Arc( const VECTOR2D& aCenter, const EDA_ANGLE& aStartAngle,
     if( theta2 < theta1 )
         theta2 = theta2 + M_PI * 2;
 
-    int flg_arc = 0;    // flag for large or small arc. 0 means less than 180 degrees
+    int flg_arc = 0; // flag for large or small arc. 0 means less than 180 degrees
 
     if( fabs( theta2 - theta1 ) > M_PI )
         flg_arc = 1;
 
-    int flg_sweep = 0;             // flag for sweep always 0
+    int flg_sweep = 0; // flag for sweep always 0
 
     // Draw a single arc: an arc is one of 3 curve commands (2 other are 2 bezier curves)
     // params are start point, radius1, radius2, X axe rotation,
@@ -562,18 +530,12 @@ void SVG_PLOTTER::Arc( const VECTOR2D& aCenter, const EDA_ANGLE& aStartAngle,
         if( m_graphics_changed )
             setSVGPlotStyle( GetCurrentLineWidth() );
 
-        fmt::print( m_outputFile,
-                   "<path d=\"M{:.{}f} {:.{}f} A{:.{}f} {:.{}f} 0.0 {:d} {:d} {:.{}f} {:.{}f} L {:.{}f} {:.{}f} Z\" />\n",
-                    start.x, m_precision,
-                    start.y, m_precision,
-                    radius_device, m_precision,
-                    radius_device, m_precision,
-                    flg_arc,
-                    flg_sweep,
-                    end.x, m_precision,
-                    end.y, m_precision,
-                    centre_device.x, m_precision,
-                    centre_device.y, m_precision );
+        fmt::print(
+                m_outputFile,
+                "<path d=\"M{:.{}f} {:.{}f} A{:.{}f} {:.{}f} 0.0 {:d} {:d} {:.{}f} {:.{}f} L {:.{}f} {:.{}f} Z\" />\n",
+                start.x, m_precision, start.y, m_precision, radius_device, m_precision, radius_device, m_precision,
+                flg_arc, flg_sweep, end.x, m_precision, end.y, m_precision, centre_device.x, m_precision,
+                centre_device.y, m_precision );
     }
 
     setFillMode( FILL_T::NO_FILL );
@@ -582,22 +544,14 @@ void SVG_PLOTTER::Arc( const VECTOR2D& aCenter, const EDA_ANGLE& aStartAngle,
     if( m_graphics_changed )
         setSVGPlotStyle( GetCurrentLineWidth() );
 
-    fmt::print( m_outputFile,
-                "<path d=\"M{:.{}f} {:.{}f} A{:.{}f} {:.{}f} 0.0 {:d} {:d} {:.{}f} {:.{}f}\" />\n",
-                start.x, m_precision,
-                start.y, m_precision,
-                radius_device, m_precision,
-                radius_device, m_precision,
-                flg_arc,
-                flg_sweep,
-                end.x, m_precision,
-                end.y, m_precision );
+    fmt::print( m_outputFile, "<path d=\"M{:.{}f} {:.{}f} A{:.{}f} {:.{}f} 0.0 {:d} {:d} {:.{}f} {:.{}f}\" />\n",
+                start.x, m_precision, start.y, m_precision, radius_device, m_precision, radius_device, m_precision,
+                flg_arc, flg_sweep, end.x, m_precision, end.y, m_precision );
 }
 
 
-void SVG_PLOTTER::BezierCurve( const VECTOR2I& aStart, const VECTOR2I& aControl1,
-                               const VECTOR2I& aControl2, const VECTOR2I& aEnd,
-                               int aTolerance [[maybe_unused]], int aLineThickness )
+void SVG_PLOTTER::BezierCurve( const VECTOR2I& aStart, const VECTOR2I& aControl1, const VECTOR2I& aControl2,
+                               const VECTOR2I& aEnd, int aTolerance [[maybe_unused]], int aLineThickness )
 {
 #if 1
     setFillMode( FILL_T::NO_FILL );
@@ -606,30 +560,23 @@ void SVG_PLOTTER::BezierCurve( const VECTOR2I& aStart, const VECTOR2I& aControl1
     if( m_graphics_changed )
         setSVGPlotStyle( GetCurrentLineWidth() );
 
-    VECTOR2D start  = userToDeviceCoordinates( aStart );
-    VECTOR2D ctrl1  = userToDeviceCoordinates( aControl1 );
-    VECTOR2D ctrl2  = userToDeviceCoordinates( aControl2 );
-    VECTOR2D end  = userToDeviceCoordinates( aEnd );
+    VECTOR2D start = userToDeviceCoordinates( aStart );
+    VECTOR2D ctrl1 = userToDeviceCoordinates( aControl1 );
+    VECTOR2D ctrl2 = userToDeviceCoordinates( aControl2 );
+    VECTOR2D end = userToDeviceCoordinates( aEnd );
 
     // Generate a cubic curve: start point and 3 other control points.
-    fmt::print( m_outputFile,
-                "<path d=\"M{:.{}f},{:.{}f} C{:.{}f},{:.{}f} {:.{}f},{:.{}f} {:.{}f},{:.{}f}\" />\n",
-                start.x, m_precision,
-                start.y, m_precision,
-                ctrl1.x,m_precision,
-                ctrl1.y, m_precision,
-                ctrl2.x, m_precision,
-                ctrl2.y, m_precision,
-                end.x, m_precision,
-                end.y, m_precision  );
+    fmt::print( m_outputFile, "<path d=\"M{:.{}f},{:.{}f} C{:.{}f},{:.{}f} {:.{}f},{:.{}f} {:.{}f},{:.{}f}\" />\n",
+                start.x, m_precision, start.y, m_precision, ctrl1.x, m_precision, ctrl1.y, m_precision, ctrl2.x,
+                m_precision, ctrl2.y, m_precision, end.x, m_precision, end.y, m_precision );
 #else
     PLOTTER::BezierCurve( aStart, aControl1, aControl2, aEnd, aTolerance, aLineThickness );
 #endif
 }
 
 
-void SVG_PLOTTER::PlotPoly( const std::vector<VECTOR2I>& aCornerList, FILL_T aFill,
-                            int aWidth, void* aData [[maybe_unused]] )
+void SVG_PLOTTER::PlotPoly( const std::vector<VECTOR2I>& aCornerList, FILL_T aFill, int aWidth,
+                            void* aData [[maybe_unused]] )
 {
     if( aCornerList.size() <= 1 )
         return;
@@ -643,15 +590,11 @@ void SVG_PLOTTER::PlotPoly( const std::vector<VECTOR2I>& aCornerList, FILL_T aFi
     case FILL_T::NO_FILL:
     case FILL_T::HATCH:
     case FILL_T::REVERSE_HATCH:
-    case FILL_T::CROSS_HATCH:
-        setSVGPlotStyle( aWidth, false, "fill:none" );
-        break;
+    case FILL_T::CROSS_HATCH: setSVGPlotStyle( aWidth, false, "fill:none" ); break;
 
     case FILL_T::FILLED_WITH_BG_BODYCOLOR:
     case FILL_T::FILLED_SHAPE:
-    case FILL_T::FILLED_WITH_COLOR:
-        setSVGPlotStyle( aWidth, false, "fill-rule:evenodd;" );
-        break;
+    case FILL_T::FILLED_WITH_COLOR: setSVGPlotStyle( aWidth, false, "fill-rule:evenodd;" ); break;
     }
 
     VECTOR2D pos = userToDeviceCoordinates( aCornerList[0] );
@@ -671,10 +614,7 @@ void SVG_PLOTTER::PlotPoly( const std::vector<VECTOR2I>& aCornerList, FILL_T aFi
     else
     {
         pos = userToDeviceCoordinates( aCornerList.back() );
-        fmt::print( m_outputFile,
-                    "{:.{}f},{:.{}f}\n\" /> \n",
-                    pos.x, m_precision,
-                    pos.y, m_precision );
+        fmt::print( m_outputFile, "{:.{}f},{:.{}f}\n\" /> \n", pos.x, m_precision, pos.y, m_precision );
     }
 }
 
@@ -691,7 +631,7 @@ void SVG_PLOTTER::PlotImage( const wxImage& aImage, const VECTOR2I& aPos, double
 
     // Rectangles having a 0 size value for height or width are just not drawn on Inkscape,
     // so use a line when happens.
-    if( drawsize.x == 0.0 || drawsize.y == 0.0 )    // Draw a line
+    if( drawsize.x == 0.0 || drawsize.y == 0.0 ) // Draw a line
     {
         PLOTTER::PlotImage( aImage, aPos, aScaleFactor, aAlpha );
     }
@@ -703,13 +643,13 @@ void SVG_PLOTTER::PlotImage( const wxImage& aImage, const VECTOR2I& aPos, double
         {
             aImage.SaveFile( img_stream, wxBITMAP_TYPE_PNG );
         }
-        else    // Plot in B&W
+        else // Plot in B&W
         {
             wxImage image = aImage.ConvertToGreyscale();
             image.SaveFile( img_stream, wxBITMAP_TYPE_PNG );
         }
 
-        size_t input_len = img_stream.GetOutputStreamBuffer()->GetBufferSize();
+        size_t               input_len = img_stream.GetOutputStreamBuffer()->GetBufferSize();
         std::vector<uint8_t> buffer( input_len );
         std::vector<uint8_t> encoded;
 
@@ -717,21 +657,18 @@ void SVG_PLOTTER::PlotImage( const wxImage& aImage, const VECTOR2I& aPos, double
         base64::encode( buffer, encoded );
 
         VECTOR2D pos = userToDeviceCoordinates( start );
-        fmt::print( m_outputFile,
-                    "<image x=\"{:f}\" y=\"{:f}\" xlink:href=\"data:image/png;base64,", pos.x, pos.y );
+        fmt::print( m_outputFile, "<image x=\"{:f}\" y=\"{:f}\" xlink:href=\"data:image/png;base64,", pos.x, pos.y );
 
         for( size_t i = 0; i < encoded.size(); i++ )
         {
             fmt::print( m_outputFile, "{}", static_cast<char>( encoded[i] ) );
 
-            if( ( i % 64 )  == 63 )
+            if( ( i % 64 ) == 63 )
                 fmt::print( m_outputFile, "\n" );
         }
 
-        fmt::print( m_outputFile,
-                    "\"\npreserveAspectRatio=\"none\" width=\"{:.{}f}\" height=\"{:.{}f}\"",
-                    userToDeviceSize( drawsize.x ), m_precision,
-                    userToDeviceSize( drawsize.y ), m_precision );
+        fmt::print( m_outputFile, "\"\npreserveAspectRatio=\"none\" width=\"{:.{}f}\" height=\"{:.{}f}\"",
+                    userToDeviceSize( drawsize.x ), m_precision, userToDeviceSize( drawsize.y ), m_precision );
 
         if( aAlpha < 1.0 )
             fmt::print( m_outputFile, " opacity=\"{:.{}f}\"", aAlpha, m_precision );
@@ -748,15 +685,15 @@ void SVG_PLOTTER::PenTo( const VECTOR2I& pos, char plume )
         if( m_penState != 'Z' )
         {
             fmt::print( m_outputFile, "\" />\n" );
-            m_penState        = 'Z';
-            m_penLastpos.x    = -1;
-            m_penLastpos.y    = -1;
+            m_penState = 'Z';
+            m_penLastpos.x = -1;
+            m_penLastpos.y = -1;
         }
 
         return;
     }
 
-    if( m_penState == 'Z' )    // here plume = 'D' or 'U'
+    if( m_penState == 'Z' ) // here plume = 'D' or 'U'
     {
         VECTOR2D pos_dev = userToDeviceCoordinates( pos );
 
@@ -768,9 +705,7 @@ void SVG_PLOTTER::PenTo( const VECTOR2I& pos, char plume )
         if( m_graphics_changed )
             setSVGPlotStyle( GetCurrentLineWidth() );
 
-        fmt::print( m_outputFile, "<path d=\"M{:.{}f} {:.{}f}\n",
-                    pos_dev.x, m_precision,
-                    pos_dev.y, m_precision );
+        fmt::print( m_outputFile, "<path d=\"M{:.{}f} {:.{}f}\n", pos_dev.x, m_precision, pos_dev.y, m_precision );
     }
     else if( m_penState != plume || pos != m_penLastpos )
     {
@@ -779,13 +714,11 @@ void SVG_PLOTTER::PenTo( const VECTOR2I& pos, char plume )
 
         VECTOR2D pos_dev = userToDeviceCoordinates( pos );
 
-        fmt::print( m_outputFile, "L{:.{}f} {:.{}f}\n",
-                    pos_dev.x, m_precision,
-                    pos_dev.y, m_precision );
+        fmt::print( m_outputFile, "L{:.{}f} {:.{}f}\n", pos_dev.x, m_precision, pos_dev.y, m_precision );
     }
 
-    m_penState    = plume;
-    m_penLastpos  = pos;
+    m_penState = plume;
+    m_penLastpos = pos;
 }
 
 
@@ -794,14 +727,14 @@ bool SVG_PLOTTER::StartPlot( const wxString& aPageNumber [[maybe_unused]] )
     wxCHECK( m_outputFile, false );
 
     std::string header = "<?xml version=\"1.0\" standalone=\"no\"?>\n"
-                " <!DOCTYPE svg PUBLIC \"-//W3C//DTD SVG 1.1//EN\" \n"
-                " \"http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd\"> \n"
-                "<svg\n"
-                "  xmlns:svg=\"http://www.w3.org/2000/svg\"\n"
-                "  xmlns=\"http://www.w3.org/2000/svg\"\n"
-                "  xmlns:xlink=\"http://www.w3.org/1999/xlink\"\n"
-                "  xmlns:inkscape=\"http://www.inkscape.org/namespaces/inkscape\"\n"
-                "  version=\"1.1\"\n";
+                         " <!DOCTYPE svg PUBLIC \"-//W3C//DTD SVG 1.1//EN\" \n"
+                         " \"http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd\"> \n"
+                         "<svg\n"
+                         "  xmlns:svg=\"http://www.w3.org/2000/svg\"\n"
+                         "  xmlns=\"http://www.w3.org/2000/svg\"\n"
+                         "  xmlns:xlink=\"http://www.w3.org/1999/xlink\"\n"
+                         "  xmlns:inkscape=\"http://www.inkscape.org/namespaces/inkscape\"\n"
+                         "  version=\"1.1\"\n";
 
     // Write header.
     fmt::print( m_outputFile, "{}", header );
@@ -820,8 +753,8 @@ bool SVG_PLOTTER::StartPlot( const wxString& aPageNumber [[maybe_unused]] )
 
         viewBoxOrigin.x = ( m_plotBBoxIU->GetLeft() - m_plotOffset.x ) * deviceScale;
         viewBoxOrigin.y = ( m_plotBBoxIU->GetTop() - m_plotOffset.y ) * deviceScale;
-        viewboxSize.x   = static_cast<double>( m_plotBBoxIU->GetWidth() ) * deviceScale;
-        viewboxSize.y   = static_cast<double>( m_plotBBoxIU->GetHeight() ) * deviceScale;
+        viewboxSize.x = static_cast<double>( m_plotBBoxIU->GetWidth() ) * deviceScale;
+        viewboxSize.y = static_cast<double>( m_plotBBoxIU->GetHeight() ) * deviceScale;
     }
 
     // When mirroring, the viewbox also needs to be mirrored, so that the same content is
@@ -836,32 +769,22 @@ bool SVG_PLOTTER::StartPlot( const wxString& aPageNumber [[maybe_unused]] )
 
     fmt::print( m_outputFile,
                 "  width=\"{:.{}f}mm\" height=\"{:.{}f}mm\" viewBox=\"{:.{}f} {:.{}f} {:.{}f} {:.{}f}\">\n",
-                viewboxSize.x, m_precision, viewboxSize.y, m_precision,
-                viewBoxOrigin.x, m_precision, viewBoxOrigin.y, m_precision,
-                viewboxSize.x, m_precision, viewboxSize.y, m_precision );
+                viewboxSize.x, m_precision, viewboxSize.y, m_precision, viewBoxOrigin.x, m_precision, viewBoxOrigin.y,
+                m_precision, viewboxSize.x, m_precision, viewboxSize.y, m_precision );
 
     // Write title
     wxString date = GetISO8601CurrentDateTime();
 
-    fmt::print( m_outputFile,
-                "<title>SVG Image created as {} date {} </title>\n",
-                TO_UTF8( XmlEsc( wxFileName( m_filename ).GetFullName() ) ),
-                TO_UTF8( date ) );
+    fmt::print( m_outputFile, "<title>SVG Image created as {} date {} </title>\n",
+                TO_UTF8( XmlEsc( wxFileName( m_filename ).GetFullName() ) ), TO_UTF8( date ) );
 
     // End of header
-    fmt::print( m_outputFile, "  <desc>Image generated by {} </desc>\n",
-                TO_UTF8( XmlEsc( m_creator ) ) );
+    fmt::print( m_outputFile, "  <desc>Image generated by {} </desc>\n", TO_UTF8( XmlEsc( m_creator ) ) );
 
     // output the pen and brush color (RVB values in hex) and opacity
-    double opacity = 1.0;      // 0.0 (transparent to 1.0 (solid)
-    fmt::print( m_outputFile,
-                  "<g style=\"fill:#{:06X}; fill-opacity:{:.{}f};stroke:#{:06X}; stroke-opacity:{:.{}f};\n",
-                  m_brush_rgb_color,
-                  m_brush_alpha,
-                  m_precision,
-                  m_pen_rgb_color,
-                  opacity,
-                  m_precision );
+    double opacity = 1.0; // 0.0 (transparent to 1.0 (solid)
+    fmt::print( m_outputFile, "<g style=\"fill:#{:06X}; fill-opacity:{:.{}f};stroke:#{:06X}; stroke-opacity:{:.{}f};\n",
+                m_brush_rgb_color, m_brush_alpha, m_precision, m_pen_rgb_color, opacity, m_precision );
 
     // output the pen cap and line joint
     fmt::print( m_outputFile, "stroke-linecap:round; stroke-linejoin:round;\"\n" );
@@ -880,20 +803,10 @@ bool SVG_PLOTTER::EndPlot()
 }
 
 
-void SVG_PLOTTER::Text( const VECTOR2I&        aPos,
-                        const COLOR4D&         aColor,
-                        const wxString&        aText,
-                        const EDA_ANGLE&       aOrient,
-                        const VECTOR2I&        aSize,
-                        enum GR_TEXT_H_ALIGN_T aH_justify,
-                        enum GR_TEXT_V_ALIGN_T aV_justify,
-                        int                    aWidth,
-                        bool                   aItalic,
-                        bool                   aBold,
-                        bool                   aMultilineAllowed,
-                        KIFONT::FONT*          aFont,
-                        const KIFONT::METRICS& aFontMetrics,
-                        void*                  aData [[maybe_unused]] )
+void SVG_PLOTTER::Text( const VECTOR2I& aPos, const COLOR4D& aColor, const wxString& aText, const EDA_ANGLE& aOrient,
+                        const VECTOR2I& aSize, enum GR_TEXT_H_ALIGN_T aH_justify, enum GR_TEXT_V_ALIGN_T aV_justify,
+                        int aWidth, bool aItalic, bool aBold, bool aMultilineAllowed, KIFONT::FONT* aFont,
+                        const KIFONT::METRICS& aFontMetrics, void* aData [[maybe_unused]] )
 {
     setFillMode( FILL_T::NO_FILL );
     SetColor( aColor );
@@ -916,30 +829,25 @@ void SVG_PLOTTER::Text( const VECTOR2I&        aPos,
     switch( aH_justify )
     {
     case GR_TEXT_H_ALIGN_CENTER: hjust = "middle"; break;
-    case GR_TEXT_H_ALIGN_RIGHT:  hjust = "end";    break;
-    case GR_TEXT_H_ALIGN_LEFT:   hjust = "start";  break;
-    case GR_TEXT_H_ALIGN_INDETERMINATE:
-        wxFAIL_MSG( wxT( "Indeterminate state legal only in dialogs." ) );
-        break;
+    case GR_TEXT_H_ALIGN_RIGHT: hjust = "end"; break;
+    case GR_TEXT_H_ALIGN_LEFT: hjust = "start"; break;
+    case GR_TEXT_H_ALIGN_INDETERMINATE: wxFAIL_MSG( wxT( "Indeterminate state legal only in dialogs." ) ); break;
     }
 
     switch( aV_justify )
     {
     case GR_TEXT_V_ALIGN_CENTER: text_pos.y += aSize.y / 2; break;
-    case GR_TEXT_V_ALIGN_TOP:    text_pos.y += aSize.y;     break;
-    case GR_TEXT_V_ALIGN_BOTTOM:                            break;
-    case GR_TEXT_V_ALIGN_INDETERMINATE:
-        wxFAIL_MSG( wxT( "Indeterminate state legal only in dialogs." ) );
-        break;
+    case GR_TEXT_V_ALIGN_TOP: text_pos.y += aSize.y; break;
+    case GR_TEXT_V_ALIGN_BOTTOM: break;
+    case GR_TEXT_V_ALIGN_INDETERMINATE: wxFAIL_MSG( wxT( "Indeterminate state legal only in dialogs." ) ); break;
     }
 
     VECTOR2I text_size;
 
     // aSize.x or aSize.y is < 0 for mirrored texts.
     // The actual text size value is the absolute value
-    text_size.x = std::abs( GRTextWidth( text, aFont, aSize, GetCurrentLineWidth(), aBold, aItalic,
-                                         aFontMetrics ) );
-    text_size.y = std::abs( aSize.x * 4/3 ); // Hershey font height to em size conversion
+    text_size.x = std::abs( GRTextWidth( text, aFont, aSize, GetCurrentLineWidth(), aBold, aItalic, aFontMetrics ) );
+    text_size.y = std::abs( aSize.x * 4 / 3 ); // Hershey font height to em size conversion
     VECTOR2D anchor_pos_dev = userToDeviceCoordinates( aPos );
     VECTOR2D text_pos_dev = userToDeviceCoordinates( text_pos );
     VECTOR2D sz_dev = userToDeviceSize( text_size );
@@ -950,36 +858,24 @@ void SVG_PLOTTER::Text( const VECTOR2I&        aPos,
     {
         if( !aOrient.IsZero() )
         {
-            fmt::print( m_outputFile,
-                         "<g transform=\"rotate({:f} {:.{}f} {:.{}f})\">\n",
-                         m_plotMirror ? aOrient.AsDegrees() : -aOrient.AsDegrees(),
-                         anchor_pos_dev.x,
-                         m_precision,
-                         anchor_pos_dev.y,
-                         m_precision );
+            fmt::print( m_outputFile, "<g transform=\"rotate({:f} {:.{}f} {:.{}f})\">\n",
+                        m_plotMirror ? aOrient.AsDegrees() : -aOrient.AsDegrees(), anchor_pos_dev.x, m_precision,
+                        anchor_pos_dev.y, m_precision );
         }
 
-        fmt::print( m_outputFile,
-                    "<text x=\"{:.{}f}\" y=\"{:.{}f}\"\n",
-                    text_pos_dev.x, m_precision,
-                    text_pos_dev.y, m_precision );
+        fmt::print( m_outputFile, "<text x=\"{:.{}f}\" y=\"{:.{}f}\"\n", text_pos_dev.x, m_precision, text_pos_dev.y,
+                    m_precision );
 
         /// If the text is mirrored, we should also mirror the hidden text to match
         if( m_plotMirror != ( aSize.x < 0 ) )
         {
-            fmt::print( m_outputFile, "transform=\"scale(-1 1) translate({:f} 0)\"\n",
-                        -2 * text_pos_dev.x );
+            fmt::print( m_outputFile, "transform=\"scale(-1 1) translate({:f} 0)\"\n", -2 * text_pos_dev.x );
         }
 
         fmt::print( m_outputFile,
                     "textLength=\"{:.{}f}\" font-size=\"{:.{}f}\" lengthAdjust=\"spacingAndGlyphs\"\n"
                     "text-anchor=\"{}\" opacity=\"0\" stroke-opacity=\"0\">{}</text>\n",
-                    sz_dev.x,
-                    m_precision,
-                    sz_dev.y,
-                    m_precision,
-                    hjust,
-                    TO_UTF8( XmlEsc( text ) ) );
+                    sz_dev.x, m_precision, sz_dev.y, m_precision, hjust, TO_UTF8( XmlEsc( text ) ) );
 
         if( !aOrient.IsZero() )
             fmt::print( m_outputFile, "</g>\n" );
@@ -988,25 +884,19 @@ void SVG_PLOTTER::Text( const VECTOR2I&        aPos,
     // Output the text again as graphics with a <desc> tag (for non-WYSIWYG search and for
     // screen readers)
     {
-        fmt::print( m_outputFile,
-                    "<g class=\"stroked-text\"><desc>{}</desc>\n",
-                    TO_UTF8( XmlEsc( text ) ) );
+        fmt::print( m_outputFile, "<g class=\"stroked-text\"><desc>{}</desc>\n", TO_UTF8( XmlEsc( text ) ) );
 
-        PLOTTER::Text( aPos, aColor, text, aOrient, aSize, aH_justify, aV_justify, GetCurrentLineWidth(),
-                       aItalic, aBold, aMultilineAllowed, aFont, aFontMetrics );
+        PLOTTER::Text( aPos, aColor, text, aOrient, aSize, aH_justify, aV_justify, GetCurrentLineWidth(), aItalic,
+                       aBold, aMultilineAllowed, aFont, aFontMetrics );
 
         fmt::print( m_outputFile, "</g>" );
     }
 }
 
 
-void SVG_PLOTTER::PlotText( const VECTOR2I&        aPos,
-                            const COLOR4D&         aColor,
-                            const wxString&        aText,
-                            const TEXT_ATTRIBUTES& aAttributes,
-                            KIFONT::FONT*          aFont,
-                            const KIFONT::METRICS& aFontMetrics,
-                            void*                  aData )
+void SVG_PLOTTER::PlotText( const VECTOR2I& aPos, const COLOR4D& aColor, const wxString& aText,
+                            const TEXT_ATTRIBUTES& aAttributes, KIFONT::FONT* aFont,
+                            const KIFONT::METRICS& aFontMetrics, void* aData )
 {
     VECTOR2I size = aAttributes.m_Size;
 
@@ -1014,6 +904,6 @@ void SVG_PLOTTER::PlotText( const VECTOR2I&        aPos,
         size.x = -size.x;
 
     SVG_PLOTTER::Text( aPos, aColor, aText, aAttributes.m_Angle.GetAngle(), size, aAttributes.m_Halign,
-                       aAttributes.m_Valign, aAttributes.m_StrokeWidth, aAttributes.m_Italic,
-                       aAttributes.m_Bold, aAttributes.m_Multiline, aFont, aFontMetrics, aData );
+                       aAttributes.m_Valign, aAttributes.m_StrokeWidth, aAttributes.m_Italic, aAttributes.m_Bold,
+                       aAttributes.m_Multiline, aFont, aFontMetrics, aData );
 }

@@ -233,10 +233,10 @@ private:
     std::unique_ptr<DRC_RULE_DOCUMENT> m_document;
     std::unique_ptr<DRC_RULE_VIEW>     m_view;
 
-    wxSearchCtrl* m_search;
-    wxTreeCtrl*   m_tree;
-    WX_GRID*      m_grid;
-    wxStaticText* m_message;
+    wxSearchCtrl*    m_search;
+    wxTreeCtrl*      m_tree;
+    WX_GRID*         m_grid;
+    wxStaticText*    m_message;
     wxPanel*         m_pageHost;
     wxBoxSizer*      m_pageSizer;
     PANEL_RULE_PAGE* m_page;
@@ -261,13 +261,13 @@ private:
     /// they were when the editor opened
     std::unique_ptr<BOARD_DESIGN_SETTINGS> m_stagedSettings;
     std::unique_ptr<BOARD_DESIGN_SETTINGS> m_originalSettings;
-    wxButton*     m_newButton;
-    wxButton*     m_deleteButton;
-    wxButton*     m_duplicateButton;
-    wxButton*     m_reportButton;
-    wxButton*     m_rulesTextButton;
-    wxButton*     m_wizardButton;
-    wxButton*     m_prioritiesButton;
+    wxButton*                              m_newButton;
+    wxButton*                              m_deleteButton;
+    wxButton*                              m_duplicateButton;
+    wxButton*                              m_reportButton;
+    wxButton*                              m_rulesTextButton;
+    wxButton*                              m_wizardButton;
+    wxButton*                              m_prioritiesButton;
     wxButton*                              m_importButton;
 
     /// The view rows the table shows, in order

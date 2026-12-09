@@ -26,7 +26,8 @@ class STROKE_PARAMS_PARSER : public STROKE_PARAMS_LEXER
 {
 public:
     STROKE_PARAMS_PARSER( LINE_READER* aReader, int iuPerMM ) :
-            STROKE_PARAMS_LEXER( aReader ), m_iuPerMM( iuPerMM )
+            STROKE_PARAMS_LEXER( aReader ),
+            m_iuPerMM( iuPerMM )
     {
     }
 

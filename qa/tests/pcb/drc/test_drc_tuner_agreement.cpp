@@ -62,7 +62,7 @@ BOOST_FIXTURE_TEST_CASE( LengthCalculationIncludesAllWidths, TUNER_DRC_TEST_FIXT
 
     // Collect all tracks on this net and verify they have multiple widths
     std::vector<LENGTH_DELAY_CALCULATION_ITEM> lengthItems;
-    std::set<int> widths;
+    std::set<int>                              widths;
 
     for( PCB_TRACK* track : m_board->Tracks() )
     {
@@ -88,8 +88,8 @@ BOOST_FIXTURE_TEST_CASE( LengthCalculationIncludesAllWidths, TUNER_DRC_TEST_FIXT
         .OptimiseVias = true, .MergeTracks = true, .OptimiseTracesInPads = true, .InferViaInPad = false
     };
     LENGTH_DELAY_STATS stats = lengthCalc->CalculateLengthDetails( lengthItems, opts, nullptr, nullptr,
-                                                                    LENGTH_DELAY_LAYER_OPT::NO_LAYER_DETAIL,
-                                                                    LENGTH_DELAY_DOMAIN_OPT::NO_DELAY_DETAIL );
+                                                                   LENGTH_DELAY_LAYER_OPT::NO_LAYER_DETAIL,
+                                                                   LENGTH_DELAY_DOMAIN_OPT::NO_DELAY_DETAIL );
 
     BOOST_TEST_MESSAGE( wxString::Format( "Total track length: %lld nm", stats.TrackLength ) );
     BOOST_CHECK_GT( stats.TrackLength, 0 );

@@ -41,8 +41,7 @@ const wxString LIB_FIELDS_EDITOR_GRID_DATA_MODEL::SYMBOL_IS_POWER = wxS( "${SYMB
 const wxString LIB_FIELDS_EDITOR_GRID_DATA_MODEL::SYMBOL_IS_LOCAL_POWER = wxS( "${SYMBOL_IS_LOCAL_POWER}" );
 
 
-bool LIB_FIELDS_EDITOR_GRID_DATA_MODEL::getLiveFieldValue( LIB_SYMBOL* const& aSymbol,
-                                                           const wxString& aFieldName,
+bool LIB_FIELDS_EDITOR_GRID_DATA_MODEL::getLiveFieldValue( LIB_SYMBOL* const& aSymbol, const wxString& aFieldName,
                                                            wxString& aValue )
 {
     int col = GetFieldNameCol( aFieldName );
@@ -73,9 +72,8 @@ bool LIB_FIELDS_EDITOR_GRID_DATA_MODEL::getLiveFieldValue( LIB_SYMBOL* const& aS
 }
 
 
-void LIB_FIELDS_EDITOR_GRID_DATA_MODEL::getEffectiveFieldValue( LIB_SYMBOL* const& aSymbol,
-                                                               const wxString& aFieldName,
-                                                               wxString& aValue ) const
+void LIB_FIELDS_EDITOR_GRID_DATA_MODEL::getEffectiveFieldValue( LIB_SYMBOL* const& aSymbol, const wxString& aFieldName,
+                                                                wxString& aValue ) const
 {
     getStoredFieldValue( aSymbol, aFieldName, aValue );
 
@@ -457,8 +455,7 @@ wxGridCellAttr* LIB_FIELDS_EDITOR_GRID_DATA_MODEL::GetAttr( int aRow, int aCol, 
 }
 
 
-void LIB_FIELDS_EDITOR_GRID_DATA_MODEL::CreateDerivedSymbolImmediate( int aRow, int aCol,
-                                                                      wxString& aNewSymbolName )
+void LIB_FIELDS_EDITOR_GRID_DATA_MODEL::CreateDerivedSymbolImmediate( int aRow, int aCol, wxString& aNewSymbolName )
 {
     wxCHECK_RET( aRow >= 0 && aRow < (int) m_rows.size(), "Invalid Row Number" );
     wxCHECK_RET( aCol >= 0 && aCol < (int) m_cols.size(), "Invalid Column Number" );
@@ -480,9 +477,12 @@ void LIB_FIELDS_EDITOR_GRID_DATA_MODEL::CreateDerivedSymbolImmediate( int aRow, 
     m_edited = true;
 }
 
-void LIB_FIELDS_EDITOR_GRID_DATA_MODEL::createActualDerivedSymbol( const LIB_SYMBOL* aParentSymbol, const wxString& aNewSymbolName, const KIID& aNewSymbolUuid )
+void LIB_FIELDS_EDITOR_GRID_DATA_MODEL::createActualDerivedSymbol( const LIB_SYMBOL* aParentSymbol,
+                                                                   const wxString&   aNewSymbolName,
+                                                                   const KIID&       aNewSymbolUuid )
 {
-    wxLogTrace( traceLibFieldTable, "createActualDerivedSymbol: Creating '%s' from parent '%s', symbol list size before: %zu",
+    wxLogTrace( traceLibFieldTable,
+                "createActualDerivedSymbol: Creating '%s' from parent '%s', symbol list size before: %zu",
                 aNewSymbolName, aParentSymbol->GetName(), m_symbolsList.size() );
 
     LIB_SYMBOL* newSymbol = nullptr;
@@ -522,8 +522,8 @@ void LIB_FIELDS_EDITOR_GRID_DATA_MODEL::createActualDerivedSymbol( const LIB_SYM
     wxString libraryName = aParentSymbol->GetLibId().GetLibNickname();
     m_createdDerivedSymbols.emplace_back( newSymbol, libraryName );
 
-    wxLogTrace( traceLibFieldTable, "Created derived symbol '%s' for library '%s', total tracked: %zu",
-                aNewSymbolName, libraryName, m_createdDerivedSymbols.size() );
+    wxLogTrace( traceLibFieldTable, "Created derived symbol '%s' for library '%s', total tracked: %zu", aNewSymbolName,
+                libraryName, m_createdDerivedSymbols.size() );
 }
 
 wxString LIB_FIELDS_EDITOR_GRID_DATA_MODEL::getAttributeValue( const LIB_SYMBOL* aSymbol,
@@ -554,8 +554,7 @@ wxString LIB_FIELDS_EDITOR_GRID_DATA_MODEL::getAttributeValue( const LIB_SYMBOL*
     return wxS( "0" );
 }
 
-void LIB_FIELDS_EDITOR_GRID_DATA_MODEL::setAttributeValue( LIB_SYMBOL* aSymbol,
-                                                           const wxString& aAttributeName,
+void LIB_FIELDS_EDITOR_GRID_DATA_MODEL::setAttributeValue( LIB_SYMBOL* aSymbol, const wxString& aAttributeName,
                                                            const wxString& aValue )
 {
     if( aAttributeName == wxS( "${DNP}" ) )
@@ -574,10 +573,8 @@ void LIB_FIELDS_EDITOR_GRID_DATA_MODEL::setAttributeValue( LIB_SYMBOL* aSymbol,
 bool LIB_FIELDS_EDITOR_GRID_DATA_MODEL::isPowerSymbolControlledField( const wxString& aFieldName ) const
 {
     return aFieldName == GetDefaultFieldName( FIELD_T::VALUE, UNTRANSLATED )
-           || aFieldName == wxS( "${EXCLUDE_FROM_BOARD}" )
-           || aFieldName == wxS( "${EXCLUDE_FROM_BOM}" )
-           || aFieldName == wxS( "${EXCLUDE_FROM_POS_FILES}" )
-           || aFieldName == wxS( "${EXCLUDE_FROM_SIM}" );
+           || aFieldName == wxS( "${EXCLUDE_FROM_BOARD}" ) || aFieldName == wxS( "${EXCLUDE_FROM_BOM}" )
+           || aFieldName == wxS( "${EXCLUDE_FROM_POS_FILES}" ) || aFieldName == wxS( "${EXCLUDE_FROM_SIM}" );
 }
 
 
@@ -660,8 +657,8 @@ void LIB_FIELDS_EDITOR_GRID_DATA_MODEL::RebuildRows()
 
     for( LIB_SYMBOL* symbol : m_symbolsList )
     {
-        wxLogTrace( traceLibFieldTable, "RebuildRows: Processing symbol '%s' (UUID: %s)",
-                    symbol->GetName(), symbol->m_Uuid.AsString() );
+        wxLogTrace( traceLibFieldTable, "RebuildRows: Processing symbol '%s' (UUID: %s)", symbol->GetName(),
+                    symbol->m_Uuid.AsString() );
 
         if( m_scope == SCOPE::SCOPE_RELATED_SYMBOLS )
         {
@@ -781,11 +778,10 @@ wxString LIB_FIELDS_EDITOR_GRID_DATA_MODEL::getFieldResolvedLiveValue( LIB_SYMBO
     {
         int depth = 0;
 
-        std::function<bool( wxString* )> libSymbolResolver =
-                [&]( wxString* token ) -> bool
-                {
-                    return aRef->ResolveTextVar( token, depth + 1 );
-                };
+        std::function<bool( wxString* )> libSymbolResolver = [&]( wxString* token ) -> bool
+        {
+            return aRef->ResolveTextVar( token, depth + 1 );
+        };
 
         return ResolveTextVars( aFieldName, &libSymbolResolver, depth );
     }
@@ -798,24 +794,23 @@ wxString LIB_FIELDS_EDITOR_GRID_DATA_MODEL::resolveTextVars( LIB_SYMBOL* const& 
 {
     int depth = 0;
 
-    std::function<bool( wxString* )> libSymbolResolver =
-            [&]( wxString* token ) -> bool
-            {
-                if( resolveStoredTextVar( aLibSymbol, token ) )
-                    return true;
+    std::function<bool( wxString* )> libSymbolResolver = [&]( wxString* token ) -> bool
+    {
+        if( resolveStoredTextVar( aLibSymbol, token ) )
+            return true;
 
-                return aLibSymbol->ResolveTextVar( token, depth );
-            };
+        return aLibSymbol->ResolveTextVar( token, depth );
+    };
 
     return ResolveTextVars( aText, &libSymbolResolver, depth );
 }
 
 
 void LIB_FIELDS_EDITOR_GRID_DATA_MODEL::ApplyData( std::function<void( LIB_SYMBOL* )> symbolChangeHandler,
-                                                   std::function<void()> postApplyHandler )
+                                                   std::function<void()>              postApplyHandler )
 {
-    int powerCol = GetFieldNameCol( SYMBOL_IS_POWER );
-    int localPowerCol = GetFieldNameCol( SYMBOL_IS_LOCAL_POWER );
+    int                   powerCol = GetFieldNameCol( SYMBOL_IS_POWER );
+    int                   localPowerCol = GetFieldNameCol( SYMBOL_IS_LOCAL_POWER );
     std::set<LIB_SYMBOL*> modifiedSymbols;
 
     // Power state belongs to the root. Apply it before fields so derived symbols see
@@ -825,8 +820,8 @@ void LIB_FIELDS_EDITOR_GRID_DATA_MODEL::ApplyData( std::function<void( LIB_SYMBO
         if( symbol->IsDerived() )
             continue;
 
-        bool symbolIsPower = symbol->IsPower();
-        bool symbolIsLocalPower = symbol->IsLocalPower();
+        bool     symbolIsPower = symbol->IsPower();
+        bool     symbolIsLocalPower = symbol->IsLocalPower();
         wxString value;
 
         if( powerCol != -1 )
@@ -834,8 +829,7 @@ void LIB_FIELDS_EDITOR_GRID_DATA_MODEL::ApplyData( std::function<void( LIB_SYMBO
 
         if( localPowerCol != -1 )
         {
-            symbolIsLocalPower = getStoredFieldValue( symbol, SYMBOL_IS_LOCAL_POWER, value )
-                                 && value == wxS( "1" );
+            symbolIsLocalPower = getStoredFieldValue( symbol, SYMBOL_IS_LOCAL_POWER, value ) && value == wxS( "1" );
         }
 
         // Local power is a subtype of power, so apply the two checkbox columns as one

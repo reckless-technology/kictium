@@ -43,13 +43,13 @@ namespace UTIL
  * The first item in the list is used default if no matching value is
  * found during lookup.
  */
-template<typename T>
-using CFG_MAP = std::vector<std::pair<T, long> >;
+template <typename T>
+using CFG_MAP = std::vector<std::pair<T, long>>;
 
 /**
  * The "native" type of a CFG_MAP: probably an enum type
  */
-template<typename MAP>
+template <typename MAP>
 using CFG_NATIVE_VAL = typename MAP::value_type::first_type;
 
 
@@ -63,7 +63,7 @@ using CFG_NATIVE_VAL = typename MAP::value_type::first_type;
  * @param aMap the value-config mapping table
  * @param aVal the value to look up
  */
-template<typename MAP>
+template <typename MAP>
 static long GetConfigForVal( const MAP& aMap, CFG_NATIVE_VAL<MAP> aVal )
 {
     // default is first entry
@@ -90,7 +90,7 @@ static long GetConfigForVal( const MAP& aMap, CFG_NATIVE_VAL<MAP> aVal )
  * @param aMap the value-config mapping table
  * @param aConf the config value to look up
  */
-template<typename MAP>
+template <typename MAP>
 static CFG_NATIVE_VAL<MAP> GetValFromConfig( const MAP& aMap, long aConf )
 {
     // default is first entry

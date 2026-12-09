@@ -64,8 +64,7 @@ private:
     void resizeColumns();
     void onPolygonModified();
 
-    bool parseCellValue( const wxString& aText, ORIGIN_TRANSFORMS::COORD_TYPES_T aCoordType,
-                         int& aResult ) const;
+    bool     parseCellValue( const wxString& aText, ORIGIN_TRANSFORMS::COORD_TYPES_T aCoordType, int& aResult ) const;
     wxString formatCoord( int aValue, ORIGIN_TRANSFORMS::COORD_TYPES_T aCoordType ) const;
 
     SHAPE_POLY_SET*       getPoly();
@@ -81,10 +80,9 @@ private:
     ZONE*                m_zone;
     PCB_SHAPE*           m_shape;
 
-    wxGrid*   m_grid;
+    wxGrid* m_grid;
 
     std::vector<SHAPE_POLY_SET::VERTEX_INDEX> m_rows;
 
-    bool         m_updatingGrid;
+    bool m_updatingGrid;
 };
-

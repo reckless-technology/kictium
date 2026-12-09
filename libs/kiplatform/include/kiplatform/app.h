@@ -26,68 +26,68 @@ class wxWindow;
 
 namespace KIPLATFORM
 {
-    namespace APP
-    {
-        /**
+namespace APP
+{
+    /**
          * Perform application-specific initialization tasks. These tasks should be called
          * after the wxApp is constructed (e.g. inside the OnInit method).
          *
          * @return true if init successful, false if unsuccessful
          */
-        bool Init();
+    bool Init();
 
-        void EnableDarkMode( bool aForce );
+    void EnableDarkMode( bool aForce );
 
-        /**
+    /**
          * The title bar colors a window gets from SetCaptionColors(), as 0xRRGGBB.
          *
          * @return true when there are any to set: on Windows in the house build, once EnableDarkMode() has forced the
          *         dark theme.  False everywhere else, where the title bar is the system's own.
          */
-        bool GetCaptionColors( unsigned& aCaption, unsigned& aText, unsigned& aBorder );
+    bool GetCaptionColors( unsigned& aCaption, unsigned& aText, unsigned& aBorder );
 
-        /**
+    /**
          * Color a top-level window's title bar, caption text and border to match the application theme.  Does
          * nothing when GetCaptionColors() has none, or on a Windows version without colored title bars.
          */
-        void SetCaptionColors( wxWindow* aWindow );
+    void SetCaptionColors( wxWindow* aWindow );
 
-        /**
+    /**
          * Tries to attach a console window with stdout, stderr and stdin.
          *
          * @param aTryAlloc try to allocate the console if cannot attach to it.
          * @return true if attach successful, false if unsuccessful
          */
-        bool AttachConsole( bool aTryAlloc );
+    bool AttachConsole( bool aTryAlloc );
 
-        /**
+    /**
          * Checks if the Operating System is explicitly unsupported and we want to prevent
          * users from sending bug reports and show them a disclaimer on startup.
          *
          * @return true if unsupported
          */
-        bool IsOperatingSystemUnsupported();
+    bool IsOperatingSystemUnsupported();
 
-        /**
+    /**
          * Registers the application for restart with the OS with the given command line string to pass as args
          *
          * @param aCommandLine is string the OS will invoke the application with
          */
-        bool RegisterApplicationRestart( const wxString& aCommandLine );
+    bool RegisterApplicationRestart( const wxString& aCommandLine );
 
-        /**
+    /**
          * Unregisters the application from automatic restart
          *
          * Depending on OS, this may not be required
          */
-        bool UnregisterApplicationRestart();
+    bool UnregisterApplicationRestart();
 
-        /**
+    /**
          * Whether or not the window supports setting a shutdown block reason
          */
-        bool SupportsShutdownBlockReason();
+    bool SupportsShutdownBlockReason();
 
-        /**
+    /**
          * Sets the block reason why the window/application is preventing OS shutdown.
          * This should be set far ahead of any close event.
          *
@@ -96,16 +96,16 @@ namespace KIPLATFORM
          * @param aWindow that will have a shutdown blocker message
          * @param aReason to display why the shutdown block is occurring
          */
-        void SetShutdownBlockReason( wxWindow* aWindow, const wxString& aReason );
+    void SetShutdownBlockReason( wxWindow* aWindow, const wxString& aReason );
 
-        /**
+    /**
          * Removes any shutdown block reason set
          *
          * @param aWindow that has a shutdown block reason set
          */
-        void RemoveShutdownBlockReason( wxWindow* aWindow );
+    void RemoveShutdownBlockReason( wxWindow* aWindow );
 
-        /**
+    /**
          * Forces wxTimers to fire more promptly on Win32.
          *
          * wxTimers on win32 are not real timers
@@ -114,18 +114,18 @@ namespace KIPLATFORM
          *
          * Call as needed in an application to ensure timers are dispatched
          */
-        void ForceTimerMessagesToBeCreatedIfNecessary();
+    void ForceTimerMessagesToBeCreatedIfNecessary();
 
-        /**
+    /**
          * Inserts a search path for loading dynamic libraries.  The exact place this new path ends
          * up in the dynamic library search order is platform-dependent, but generally this can be
          * used to make sure dynamic libraries are found in non-standard runtime situations.
          *
          * @param aPath is the full path to insert
          */
-        void AddDynamicLibrarySearchPath( const wxString& aPath );
+    void AddDynamicLibrarySearchPath( const wxString& aPath );
 
-        /**
+    /**
          * Raise or lower the scheduling priority of the calling thread.
          *
          * Raising it may need privileges the process does not have.
@@ -133,16 +133,16 @@ namespace KIPLATFORM
          * @param aRaise is true to schedule the thread above normal, false to schedule it below.
          * @return true if the priority was changed.
          */
-        bool SetCurrentThreadPriority( bool aRaise );
+    bool SetCurrentThreadPriority( bool aRaise );
 
-        /**
+    /**
          * End the process at once with the given exit code, skipping static destruction, atexit handlers and
          * library unload.  For use after the application has flushed what it needs to keep.
          *
          * @param aExitCode is the process exit code
          */
-        [[noreturn]] void TerminateWithCode( int aExitCode );
-    }
-}
+    [[noreturn]] void TerminateWithCode( int aExitCode );
+} // namespace APP
+} // namespace KIPLATFORM
 
 #endif // KIPLATFORM_UI_H_

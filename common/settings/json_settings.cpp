@@ -66,9 +66,8 @@ nlohmann::json::json_pointer JSON_SETTINGS_INTERNALS::PointerFromString( std::st
 }
 
 
-JSON_SETTINGS::JSON_SETTINGS( const wxString& aFilename, SETTINGS_LOC aLocation,
-                              int aSchemaVersion, bool aCreateIfMissing, bool aCreateIfDefault,
-                              bool aWriteFile ) :
+JSON_SETTINGS::JSON_SETTINGS( const wxString& aFilename, SETTINGS_LOC aLocation, int aSchemaVersion,
+                              bool aCreateIfMissing, bool aCreateIfDefault, bool aWriteFile ) :
         m_filename( aFilename ),
         m_legacy_filename( "" ),
         m_location( aLocation ),
@@ -110,7 +109,7 @@ JSON_SETTINGS::~JSON_SETTINGS()
     for( NESTED_SETTINGS* nested : nestedToRelease )
         ReleaseNestedSettings( nested );
 
-    for( PARAM_BASE* param: m_params )
+    for( PARAM_BASE* param : m_params )
         delete param;
 
     m_params.clear();
@@ -209,75 +208,72 @@ bool JSON_SETTINGS::LoadFromFile( const wxString& aDirectory )
     m_internals->clear();
     Load();
 
-    bool success         = true;
-    bool migrated        = false;
+    bool success = true;
+    bool migrated = false;
     bool legacy_migrated = false;
 
     LOCALE_IO locale;
 
-    auto migrateFromLegacy =
-            [&] ( wxFileName& aPath )
+    auto migrateFromLegacy = [&]( wxFileName& aPath )
+    {
+        // Backup and restore during migration so that the original can be mutated if
+        // convenient
+        bool       backed_up = false;
+        wxFileName temp;
+
+        if( aPath.IsDirWritable() )
+        {
+            temp.AssignTempFileName( aPath.GetFullPath() );
+
+            if( !wxCopyFile( aPath.GetFullPath(), temp.GetFullPath() ) )
             {
-                // Backup and restore during migration so that the original can be mutated if
-                // convenient
-                bool backed_up = false;
-                wxFileName temp;
+                wxLogTrace( traceSettings, wxT( "%s: could not create temp file for migration" ), GetFullFilename() );
+            }
+            else
+            {
+                backed_up = true;
+            }
+        }
 
-                if( aPath.IsDirWritable() )
-                {
-                    temp.AssignTempFileName( aPath.GetFullPath() );
+        // Silence popups if legacy file is read-only
+        wxLogNull doNotLog;
 
-                    if( !wxCopyFile( aPath.GetFullPath(), temp.GetFullPath() ) )
-                    {
-                        wxLogTrace( traceSettings, wxT( "%s: could not create temp file for migration" ),
-                                    GetFullFilename() );
-                    }
-                    else
-                    {
-                        backed_up = true;
-                    }
-                }
+        wxConfigBase::DontCreateOnDemand();
+        auto cfg = std::make_unique<wxFileConfig>( wxT( "" ), wxT( "" ), aPath.GetFullPath() );
 
-                // Silence popups if legacy file is read-only
-                wxLogNull doNotLog;
+        // If migrate fails or is not implemented, fall back to built-in defaults that
+        // were already loaded above
+        if( !MigrateFromLegacy( cfg.get() ) )
+        {
+            success = false;
+            wxLogTrace( traceSettings, wxT( "%s: migrated; not all settings were found in legacy file" ),
+                        GetFullFilename() );
+        }
+        else
+        {
+            success = true;
+            wxLogTrace( traceSettings, wxT( "%s: migrated from legacy format" ), GetFullFilename() );
+        }
 
-                wxConfigBase::DontCreateOnDemand();
-                auto cfg = std::make_unique<wxFileConfig>( wxT( "" ), wxT( "" ), aPath.GetFullPath() );
+        if( backed_up )
+        {
+            cfg.reset();
 
-                // If migrate fails or is not implemented, fall back to built-in defaults that
-                // were already loaded above
-                if( !MigrateFromLegacy( cfg.get() ) )
-                {
-                    success = false;
-                    wxLogTrace( traceSettings, wxT( "%s: migrated; not all settings were found in legacy file" ),
-                                GetFullFilename() );
-                }
-                else
-                {
-                    success = true;
-                    wxLogTrace( traceSettings, wxT( "%s: migrated from legacy format" ), GetFullFilename() );
-                }
+            if( !wxCopyFile( temp.GetFullPath(), aPath.GetFullPath() ) )
+            {
+                wxLogTrace( traceSettings, wxT( "migrate; copy temp file %s to %s failed" ), temp.GetFullPath(),
+                            aPath.GetFullPath() );
+            }
 
-                if( backed_up )
-                {
-                    cfg.reset();
+            if( !wxRemoveFile( temp.GetFullPath() ) )
+            {
+                wxLogTrace( traceSettings, wxT( "migrate; failed to remove temp file %s" ), temp.GetFullPath() );
+            }
+        }
 
-                    if( !wxCopyFile( temp.GetFullPath(), aPath.GetFullPath() ) )
-                    {
-                        wxLogTrace( traceSettings, wxT( "migrate; copy temp file %s to %s failed" ),
-                                    temp.GetFullPath(), aPath.GetFullPath() );
-                    }
-
-                    if( !wxRemoveFile( temp.GetFullPath() ) )
-                    {
-                        wxLogTrace( traceSettings, wxT( "migrate; failed to remove temp file %s" ),
-                                    temp.GetFullPath() );
-                    }
-                 }
-
-                // Either way, we want to clean up the old file afterwards
-                legacy_migrated = true;
-            };
+        // Either way, we want to clean up the old file afterwards
+        legacy_migrated = true;
+    };
 
     wxFileName path;
 
@@ -331,8 +327,7 @@ bool JSON_SETTINGS::LoadFromFile( const wxString& aDirectory )
 
                     if( !fp.IsOk() )
                     {
-                        wxLogTrace( traceSettings, wxT( "%s exists but can't be opened for read" ),
-                                    GetFullFilename() );
+                        wxLogTrace( traceSettings, wxT( "%s exists but can't be opened for read" ), GetFullFilename() );
                         return false;
                     }
 
@@ -455,8 +450,8 @@ bool JSON_SETTINGS::parseAndMigrate( const std::function<bool( nlohmann::json& )
         aParseError = true;
 
         // The message text can carry a token of the document, which may be a password
-        wxLogTrace( traceSettings, wxT( "Json parse error reading %s (id %d, byte %d)" ), GetFullFilename(),
-                    error.id, static_cast<int>( error.byte ) );
+        wxLogTrace( traceSettings, wxT( "Json parse error reading %s (id %d, byte %d)" ), GetFullFilename(), error.id,
+                    static_cast<int>( error.byte ) );
     }
 
     return success;
@@ -555,8 +550,7 @@ bool JSON_SETTINGS::SaveToFile( const wxString& aDirectory, bool aForce )
 
     if( !m_createIfMissing && !path.FileExists() )
     {
-        wxLogTrace( traceSettings,
-                    wxT( "File for %s doesn't exist and m_createIfMissing == false; not saving" ),
+        wxLogTrace( traceSettings, wxT( "File for %s doesn't exist and m_createIfMissing == false; not saving" ),
                     GetFullFilename() );
         return false;
     }
@@ -581,8 +575,8 @@ bool JSON_SETTINGS::SaveToFile( const wxString& aDirectory, bool aForce )
 
     try
     {
-        std::string  payload = formatFileContents();
-        wxString     writeError;
+        std::string payload = formatFileContents();
+        wxString    writeError;
 
         // Last-chance skip for the case where the dirty heuristic fired but the serialized payload
         // still equals the on-disk bytes (e.g. key reordering or normalization). Avoids bumping the
@@ -594,8 +588,7 @@ bool JSON_SETTINGS::SaveToFile( const wxString& aDirectory, bool aForce )
 
             if( existing )
             {
-                std::string current( ( std::istreambuf_iterator<char>( existing ) ),
-                                     std::istreambuf_iterator<char>() );
+                std::string current( ( std::istreambuf_iterator<char>( existing ) ), std::istreambuf_iterator<char>() );
 
                 // Only trust an equal comparison from a clean read; on any read error fall through
                 // and write, preferring data safety over avoiding a rewrite.
@@ -615,18 +608,16 @@ bool JSON_SETTINGS::SaveToFile( const wxString& aDirectory, bool aForce )
         // no changes is skipped rather than reported as a failure to save
         if( !path.DirExists() && !path.Mkdir() )
         {
-            wxLogTrace( traceSettings, wxT( "Warning: could not create path %s, can't save %s" ),
-                        path.GetPath(), GetFullFilename() );
+            wxLogTrace( traceSettings, wxT( "Warning: could not create path %s, can't save %s" ), path.GetPath(),
+                        GetFullFilename() );
             success = false;
         }
-        else if(   ( path.FileExists() && !path.IsFileWritable() )
-                || ( !path.FileExists() && !path.IsDirWritable() ) )
+        else if( ( path.FileExists() && !path.IsFileWritable() ) || ( !path.FileExists() && !path.IsDirWritable() ) )
         {
             wxLogTrace( traceSettings, wxT( "File for %s is read-only; not saving" ), GetFullFilename() );
             success = false;
         }
-        else if( !KIPLATFORM::IO::AtomicWriteFile( path.GetFullPath(), payload.data(), payload.size(),
-                                                   &writeError ) )
+        else if( !KIPLATFORM::IO::AtomicWriteFile( path.GetFullPath(), payload.data(), payload.size(), &writeError ) )
         {
             wxLogTrace( traceSettings, wxT( "Warning: could not save %s: %s" ), GetFullFilename(), writeError );
             success = false;
@@ -723,9 +714,8 @@ bool JSON_SETTINGS::LoadFromRawFile( const wxString& aPath )
 
         if( fp.IsOk() )
         {
-            *static_cast<nlohmann::json*>( m_internals.get() ) = nlohmann::json::parse( fstream, nullptr,
-                                                                                        ALLOW_EXCEPTIONS,
-                                                                                        IGNORE_COMMENTS );
+            *static_cast<nlohmann::json*>( m_internals.get() ) =
+                    nlohmann::json::parse( fstream, nullptr, ALLOW_EXCEPTIONS, IGNORE_COMMENTS );
         }
         else
         {
@@ -765,7 +755,7 @@ std::optional<nlohmann::json> JSON_SETTINGS::GetJson( const std::string& aPath )
 }
 
 
-template<typename ValueType>
+template <typename ValueType>
 std::optional<ValueType> JSON_SETTINGS::Get( const std::string& aPath ) const
 {
     if( std::optional<nlohmann::json> ret = GetJson( aPath ) )
@@ -784,43 +774,31 @@ std::optional<ValueType> JSON_SETTINGS::Get( const std::string& aPath ) const
 
 
 // Instantiate all required templates here to allow reducing scope of json.hpp
-template KICOMMON_API std::optional<bool>
-                      JSON_SETTINGS::Get<bool>( const std::string& aPath ) const;
-template KICOMMON_API std::optional<double>
-                      JSON_SETTINGS::Get<double>( const std::string& aPath ) const;
-template KICOMMON_API std::optional<float>
-                      JSON_SETTINGS::Get<float>( const std::string& aPath ) const;
+template KICOMMON_API std::optional<bool> JSON_SETTINGS::Get<bool>( const std::string& aPath ) const;
+template KICOMMON_API std::optional<double> JSON_SETTINGS::Get<double>( const std::string& aPath ) const;
+template KICOMMON_API std::optional<float> JSON_SETTINGS::Get<float>( const std::string& aPath ) const;
 template KICOMMON_API std::optional<int> JSON_SETTINGS::Get<int>( const std::string& aPath ) const;
-template KICOMMON_API std::optional<unsigned int>
-                      JSON_SETTINGS::Get<unsigned int>( const std::string& aPath ) const;
-template KICOMMON_API std::optional<unsigned long long>
-                      JSON_SETTINGS::Get<unsigned long long>( const std::string& aPath ) const;
-template KICOMMON_API std::optional<std::string>
-                      JSON_SETTINGS::Get<std::string>( const std::string& aPath ) const;
-template KICOMMON_API std::optional<nlohmann::json>
-                      JSON_SETTINGS::Get<nlohmann::json>( const std::string& aPath ) const;
+template KICOMMON_API std::optional<unsigned int> JSON_SETTINGS::Get<unsigned int>( const std::string& aPath ) const;
+template KICOMMON_API                             std::optional<unsigned long long>
+JSON_SETTINGS::Get<unsigned long long>( const std::string& aPath ) const;
+template KICOMMON_API std::optional<std::string> JSON_SETTINGS::Get<std::string>( const std::string& aPath ) const;
+template KICOMMON_API                            std::optional<nlohmann::json>
+JSON_SETTINGS::Get<nlohmann::json>( const std::string& aPath ) const;
 template KICOMMON_API std::optional<KIGFX::COLOR4D>
-                      JSON_SETTINGS::Get<KIGFX::COLOR4D>( const std::string& aPath ) const;
-template KICOMMON_API std::optional<BOM_FIELD>
-                      JSON_SETTINGS::Get<BOM_FIELD>( const std::string& aPath ) const;
-template KICOMMON_API std::optional<BOM_PRESET>
-                      JSON_SETTINGS::Get<BOM_PRESET>( const std::string& aPath ) const;
-template KICOMMON_API std::optional<BOM_FMT_PRESET>
-                      JSON_SETTINGS::Get<BOM_FMT_PRESET>( const std::string& aPath ) const;
-template KICOMMON_API std::optional<GRID>
-                      JSON_SETTINGS::Get<GRID>( const std::string& aPath ) const;
-template KICOMMON_API std::optional<wxPoint>
-                      JSON_SETTINGS::Get<wxPoint>( const std::string& aPath ) const;
-template KICOMMON_API std::optional<wxSize>
-                      JSON_SETTINGS::Get<wxSize>( const std::string& aPath ) const;
-template KICOMMON_API std::optional<wxRect>
-                      JSON_SETTINGS::Get<wxRect>( const std::string& aPath ) const;
-template KICOMMON_API std::optional<wxAuiPaneInfo>
-                      JSON_SETTINGS::Get<wxAuiPaneInfo>( const std::string& aPath ) const;
-template KICOMMON_API std::optional<KIGFX::CROSS_HAIR_MODE>
-                      JSON_SETTINGS::Get<KIGFX::CROSS_HAIR_MODE>( const std::string& aPath ) const;
+JSON_SETTINGS::Get<KIGFX::COLOR4D>( const std::string& aPath ) const;
+template KICOMMON_API std::optional<BOM_FIELD> JSON_SETTINGS::Get<BOM_FIELD>( const std::string& aPath ) const;
+template KICOMMON_API std::optional<BOM_PRESET> JSON_SETTINGS::Get<BOM_PRESET>( const std::string& aPath ) const;
+template KICOMMON_API                           std::optional<BOM_FMT_PRESET>
+JSON_SETTINGS::Get<BOM_FMT_PRESET>( const std::string& aPath ) const;
+template KICOMMON_API std::optional<GRID> JSON_SETTINGS::Get<GRID>( const std::string& aPath ) const;
+template KICOMMON_API std::optional<wxPoint> JSON_SETTINGS::Get<wxPoint>( const std::string& aPath ) const;
+template KICOMMON_API std::optional<wxSize> JSON_SETTINGS::Get<wxSize>( const std::string& aPath ) const;
+template KICOMMON_API std::optional<wxRect> JSON_SETTINGS::Get<wxRect>( const std::string& aPath ) const;
+template KICOMMON_API std::optional<wxAuiPaneInfo> JSON_SETTINGS::Get<wxAuiPaneInfo>( const std::string& aPath ) const;
+template KICOMMON_API                              std::optional<KIGFX::CROSS_HAIR_MODE>
+JSON_SETTINGS::Get<KIGFX::CROSS_HAIR_MODE>( const std::string& aPath ) const;
 
-template<typename ValueType>
+template <typename ValueType>
 void JSON_SETTINGS::Set( const std::string& aPath, ValueType aVal )
 {
     m_internals->SetFromString( aPath, std::move( aVal ) );
@@ -832,36 +810,26 @@ template KICOMMON_API void JSON_SETTINGS::Set<bool>( const std::string& aPath, b
 template KICOMMON_API void JSON_SETTINGS::Set<double>( const std::string& aPath, double aValue );
 template KICOMMON_API void JSON_SETTINGS::Set<float>( const std::string& aPath, float aValue );
 template KICOMMON_API void JSON_SETTINGS::Set<int>( const std::string& aPath, int aValue );
-template KICOMMON_API void JSON_SETTINGS::Set<unsigned int>( const std::string& aPath,
-                                                             unsigned int       aValue );
+template KICOMMON_API void JSON_SETTINGS::Set<unsigned int>( const std::string& aPath, unsigned int aValue );
 template KICOMMON_API void JSON_SETTINGS::Set<unsigned long long>( const std::string& aPath,
                                                                    unsigned long long aValue );
-template KICOMMON_API void JSON_SETTINGS::Set<const char*>( const std::string& aPath,
-                                                            const char*        aValue );
-template KICOMMON_API void JSON_SETTINGS::Set<std::string>( const std::string& aPath,
-                                                            std::string        aValue );
-template KICOMMON_API void JSON_SETTINGS::Set<nlohmann::json>( const std::string& aPath,
-                                                               nlohmann::json     aValue );
-template KICOMMON_API void JSON_SETTINGS::Set<KIGFX::COLOR4D>( const std::string& aPath,
-                                                               KIGFX::COLOR4D     aValue );
-template KICOMMON_API void JSON_SETTINGS::Set<BOM_FIELD>( const std::string& aPath,
-                                                          BOM_FIELD          aValue );
-template KICOMMON_API void JSON_SETTINGS::Set<BOM_PRESET>( const std::string& aPath,
-                                                           BOM_PRESET         aValue );
-template KICOMMON_API void JSON_SETTINGS::Set<BOM_FMT_PRESET>( const std::string& aPath,
-                                                               BOM_FMT_PRESET     aValue );
+template KICOMMON_API void JSON_SETTINGS::Set<const char*>( const std::string& aPath, const char* aValue );
+template KICOMMON_API void JSON_SETTINGS::Set<std::string>( const std::string& aPath, std::string aValue );
+template KICOMMON_API void JSON_SETTINGS::Set<nlohmann::json>( const std::string& aPath, nlohmann::json aValue );
+template KICOMMON_API void JSON_SETTINGS::Set<KIGFX::COLOR4D>( const std::string& aPath, KIGFX::COLOR4D aValue );
+template KICOMMON_API void JSON_SETTINGS::Set<BOM_FIELD>( const std::string& aPath, BOM_FIELD aValue );
+template KICOMMON_API void JSON_SETTINGS::Set<BOM_PRESET>( const std::string& aPath, BOM_PRESET aValue );
+template KICOMMON_API void JSON_SETTINGS::Set<BOM_FMT_PRESET>( const std::string& aPath, BOM_FMT_PRESET aValue );
 template KICOMMON_API void JSON_SETTINGS::Set<GRID>( const std::string& aPath, GRID aValue );
 template KICOMMON_API void JSON_SETTINGS::Set<wxPoint>( const std::string& aPath, wxPoint aValue );
 template KICOMMON_API void JSON_SETTINGS::Set<wxSize>( const std::string& aPath, wxSize aValue );
 template KICOMMON_API void JSON_SETTINGS::Set<wxRect>( const std::string& aPath, wxRect aValue );
-template KICOMMON_API void JSON_SETTINGS::Set<wxAuiPaneInfo>( const std::string& aPath,
-                                                              wxAuiPaneInfo      aValue );
-template KICOMMON_API void JSON_SETTINGS::Set<KIGFX::CROSS_HAIR_MODE>( const std::string& aPath,
-                                                                        KIGFX::CROSS_HAIR_MODE aValue );
+template KICOMMON_API void JSON_SETTINGS::Set<wxAuiPaneInfo>( const std::string& aPath, wxAuiPaneInfo aValue );
+template KICOMMON_API void JSON_SETTINGS::Set<KIGFX::CROSS_HAIR_MODE>( const std::string&     aPath,
+                                                                       KIGFX::CROSS_HAIR_MODE aValue );
 
 
-void JSON_SETTINGS::registerMigration( int aOldSchemaVersion, int aNewSchemaVersion,
-                                       std::function<bool()> aMigrator )
+void JSON_SETTINGS::registerMigration( int aOldSchemaVersion, int aNewSchemaVersion, std::function<bool()> aMigrator )
 {
     wxASSERT( aNewSchemaVersion > aOldSchemaVersion );
     wxASSERT( aNewSchemaVersion <= m_schemaVersion );
@@ -879,8 +847,7 @@ bool JSON_SETTINGS::Migrate()
 
         if( !m_migrators.count( filever ) )
         {
-            wxLogTrace( traceSettings, wxT( "Migrator missing for %s version %d!" ), typeid( *this ).name(),
-                        filever );
+            wxLogTrace( traceSettings, wxT( "Migrator missing for %s version %d!" ), typeid( *this ).name(), filever );
             return false;
         }
 
@@ -895,8 +862,8 @@ bool JSON_SETTINGS::Migrate()
         }
         else
         {
-            wxLogTrace( traceSettings, wxT( "Migration failed for %s from %d to %d" ), typeid( *this ).name(),
-                        filever, pair.first );
+            wxLogTrace( traceSettings, wxT( "Migration failed for %s from %d to %d" ), typeid( *this ).name(), filever,
+                        pair.first );
             return false;
         }
     }
@@ -968,7 +935,7 @@ bool JSON_SETTINGS::SetIfPresent( const nlohmann::json& aObj, const std::string&
 }
 
 
-template<typename ValueType>
+template <typename ValueType>
 bool JSON_SETTINGS::fromLegacy( wxConfigBase* aConfig, const std::string& aKey, const std::string& aDest )
 {
     ValueType val;
@@ -994,14 +961,11 @@ bool JSON_SETTINGS::fromLegacy( wxConfigBase* aConfig, const std::string& aKey, 
 
 // Explicitly declare these because we only support a few types anyway, and it means we can keep
 // wxConfig detail out of the header file
-template
-KICOMMON_API bool JSON_SETTINGS::fromLegacy<int>( wxConfigBase*, const std::string&, const std::string& );
+template KICOMMON_API bool JSON_SETTINGS::fromLegacy<int>( wxConfigBase*, const std::string&, const std::string& );
 
-template
-KICOMMON_API bool JSON_SETTINGS::fromLegacy<double>( wxConfigBase*, const std::string&, const std::string& );
+template KICOMMON_API bool JSON_SETTINGS::fromLegacy<double>( wxConfigBase*, const std::string&, const std::string& );
 
-template
-KICOMMON_API bool JSON_SETTINGS::fromLegacy<bool>( wxConfigBase*, const std::string&, const std::string& );
+template KICOMMON_API bool JSON_SETTINGS::fromLegacy<bool>( wxConfigBase*, const std::string&, const std::string& );
 
 
 bool JSON_SETTINGS::fromLegacyString( wxConfigBase* aConfig, const std::string& aKey, const std::string& aDest )
@@ -1089,7 +1053,7 @@ void JSON_SETTINGS::ReleaseNestedSettings( NESTED_SETTINGS* aSettings )
 
 
 // Specializations to allow conversion between wxString and std::string via JSON_SETTINGS API
-template<>
+template <>
 std::optional<wxString> JSON_SETTINGS::Get( const std::string& aPath ) const
 {
     if( std::optional<nlohmann::json> opt_json = GetJson( aPath ) )
@@ -1099,16 +1063,15 @@ std::optional<wxString> JSON_SETTINGS::Get( const std::string& aPath ) const
 }
 
 
-template<>
+template <>
 void JSON_SETTINGS::Set<wxString>( const std::string& aPath, wxString aVal )
 {
     ( *m_internals )[aPath] = aVal.ToUTF8();
 }
 
 
-template<typename ResultType>
-ResultType JSON_SETTINGS::fetchOrDefault( const nlohmann::json& aJson, const std::string& aKey,
-                                          ResultType aDefault )
+template <typename ResultType>
+ResultType JSON_SETTINGS::fetchOrDefault( const nlohmann::json& aJson, const std::string& aKey, ResultType aDefault )
 {
     ResultType ret = std::move( aDefault );
 
@@ -1125,10 +1088,9 @@ ResultType JSON_SETTINGS::fetchOrDefault( const nlohmann::json& aJson, const std
 }
 
 
-template
-KICOMMON_API std::string JSON_SETTINGS::fetchOrDefault( const nlohmann::json& aJson, const std::string& aKey,
-                                                        std::string aDefault );
+template KICOMMON_API std::string JSON_SETTINGS::fetchOrDefault( const nlohmann::json& aJson, const std::string& aKey,
+                                                                 std::string aDefault );
 
 
-template
-KICOMMON_API bool JSON_SETTINGS::fetchOrDefault( const nlohmann::json& aJson, const std::string& aKey, bool aDefault );
+template KICOMMON_API bool JSON_SETTINGS::fetchOrDefault( const nlohmann::json& aJson, const std::string& aKey,
+                                                          bool aDefault );

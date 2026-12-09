@@ -46,7 +46,7 @@ void PCB_TOOL_BASE::doInteractiveItemPlacement( const TOOL_EVENT& aTool, INTERAC
     using namespace std::placeholders;
     std::unique_ptr<BOARD_ITEM> newItem;
 
-    TOOL_EVENT         originalEvent = aTool;          // This can change out from under us when the event loop runs
+    TOOL_EVENT         originalEvent = aTool; // This can change out from under us when the event loop runs
     SCOPED_TOOL_PUSHER raii( frame(), originalEvent );
 
     BOARD_COMMIT commit( frame() );
@@ -98,90 +98,85 @@ void PCB_TOOL_BASE::doInteractiveItemPlacement( const TOOL_EVENT& aTool, INTERAC
     aPlacer->m_frame = frame();
     aPlacer->m_modifiers = 0;
 
-    auto makeNewItem =
-            [&]( const VECTOR2I& aPosition )
+    auto makeNewItem = [&]( const VECTOR2I& aPosition )
+    {
+        if( frame()->GetModel() )
+            newItem = aPlacer->CreateItem();
+
+        if( newItem )
+        {
+            newItem->SetPosition( aPosition );
+            preview.Add( newItem.get() );
+
+            // footprints have more drawable parts
+            if( FOOTPRINT* fp = dynamic_cast<FOOTPRINT*>( newItem.get() ) )
             {
-                if( frame()->GetModel() )
-                    newItem = aPlacer->CreateItem();
-
-                if( newItem )
-                {
-                    newItem->SetPosition( aPosition );
-                    preview.Add( newItem.get() );
-
-                    // footprints have more drawable parts
-                    if( FOOTPRINT* fp = dynamic_cast<FOOTPRINT*>( newItem.get() ) )
-                    {
-                        fp->RunOnChildren( std::bind( &KIGFX::VIEW_GROUP::Add, &preview, _1 ),
-                                           RECURSE_MODE::NO_RECURSE );
-                    }
-                }
-            };
+                fp->RunOnChildren( std::bind( &KIGFX::VIEW_GROUP::Add, &preview, _1 ), RECURSE_MODE::NO_RECURSE );
+            }
+        }
+    };
 
     if( aOptions & IPO_SINGLE_CLICK )
         makeNewItem( controls()->GetCursorPosition() );
 
-    auto setCursor =
-            [&]()
-            {
-                if( !newItem )
-                    frame()->GetCanvas()->SetCurrentCursor( KICURSOR::PENCIL );
-                else
-                    frame()->GetCanvas()->SetCurrentCursor( KICURSOR::PLACE );
-            };
+    auto setCursor = [&]()
+    {
+        if( !newItem )
+            frame()->GetCanvas()->SetCurrentCursor( KICURSOR::PENCIL );
+        else
+            frame()->GetCanvas()->SetCurrentCursor( KICURSOR::PLACE );
+    };
 
-    auto ensureVisibility =
-            [&]( BOARD_ITEM* aItem )
+    auto ensureVisibility = [&]( BOARD_ITEM* aItem )
+    {
+        if( APPEARANCE_CONTROLS* controls = frame()->GetAppearancePanel() )
+        {
+            auto ensureLayerVisible = [&]( int aLayer )
             {
-                if( APPEARANCE_CONTROLS* controls = frame()->GetAppearancePanel() )
+                if( aLayer < PCB_LAYER_ID::PCB_LAYER_ID_COUNT )
                 {
-                    auto ensureLayerVisible =
-                            [&]( int aLayer )
-                            {
-                                if( aLayer < PCB_LAYER_ID::PCB_LAYER_ID_COUNT )
-                                {
-                                    if( !view()->IsLayerVisible( aLayer  ) )
-                                    {
-                                        controls->SetLayerVisible( aLayer, true );
-                                        frame()->GetCanvas()->Refresh();
-                                    }
-                                }
-                                else
-                                {
-                                    if( !board()->IsElementVisible( (GAL_LAYER_ID) aLayer ) )
-                                    {
-                                        controls->SetObjectVisible( (GAL_LAYER_ID) aLayer, true );
-                                        frame()->GetCanvas()->Refresh();
-                                    }
-                                }
-                            };
-
-                    if( aItem->Type() == PCB_POINT_T )
+                    if( !view()->IsLayerVisible( aLayer ) )
                     {
-                        ensureLayerVisible( LAYER_POINTS );
+                        controls->SetLayerVisible( aLayer, true );
+                        frame()->GetCanvas()->Refresh();
                     }
-                    else if( aItem->Type() == PCB_VIA_T )
+                }
+                else
+                {
+                    if( !board()->IsElementVisible( (GAL_LAYER_ID) aLayer ) )
                     {
-                        ensureLayerVisible( LAYER_VIAS );
-
-                        switch( static_cast<PCB_VIA*>( aItem )->GetViaType() )
-                        {
-                        case VIATYPE::BURIED:   ensureLayerVisible( LAYER_VIA_BURIED );   break;
-                        case VIATYPE::BLIND:    ensureLayerVisible( LAYER_VIA_BLIND );    break;
-                        case VIATYPE::MICROVIA: ensureLayerVisible( LAYER_VIA_MICROVIA ); break;
-                        default:                                                          break;
-                        }
-                    }
-                    else if( aItem->Type() == PCB_PAD_T )
-                    {
-                        ensureLayerVisible( LAYER_PADS );
-                    }
-                    else
-                    {
-                        ensureLayerVisible( aItem->GetLayer() );
+                        controls->SetObjectVisible( (GAL_LAYER_ID) aLayer, true );
+                        frame()->GetCanvas()->Refresh();
                     }
                 }
             };
+
+            if( aItem->Type() == PCB_POINT_T )
+            {
+                ensureLayerVisible( LAYER_POINTS );
+            }
+            else if( aItem->Type() == PCB_VIA_T )
+            {
+                ensureLayerVisible( LAYER_VIAS );
+
+                switch( static_cast<PCB_VIA*>( aItem )->GetViaType() )
+                {
+                case VIATYPE::BURIED: ensureLayerVisible( LAYER_VIA_BURIED ); break;
+                case VIATYPE::BLIND: ensureLayerVisible( LAYER_VIA_BLIND ); break;
+                case VIATYPE::MICROVIA: ensureLayerVisible( LAYER_VIA_MICROVIA ); break;
+                default: break;
+                }
+            }
+            else if( aItem->Type() == PCB_PAD_T )
+            {
+                ensureLayerVisible( LAYER_PADS );
+            }
+            else
+            {
+                ensureLayerVisible( aItem->GetLayer() );
+            }
+        }
+    };
 
     // Set initial cursor
     setCursor();
@@ -202,17 +197,16 @@ void PCB_TOOL_BASE::doInteractiveItemPlacement( const TOOL_EVENT& aTool, INTERAC
 
         aPlacer->m_modifiers = evt->Modifier();
 
-        auto cleanup =
-                [&] ()
-                {
-                    newItem = nullptr;
-                    preview.Clear();
-                    view()->Update( &preview );
-                    controls()->SetAutoPan( false );
-                    controls()->CaptureCursor( false );
-                    controls()->ShowCursor( true );
-                    controls()->ForceCursorPosition( false );
-                };
+        auto cleanup = [&]()
+        {
+            newItem = nullptr;
+            preview.Clear();
+            view()->Update( &preview );
+            controls()->SetAutoPan( false );
+            controls()->CaptureCursor( false );
+            controls()->ShowCursor( true );
+            controls()->ForceCursorPosition( false );
+        };
 
         if( evt->IsCancelInteractive() )
         {
@@ -249,8 +243,8 @@ void PCB_TOOL_BASE::doInteractiveItemPlacement( const TOOL_EVENT& aTool, INTERAC
 
             break;
         }
-        else if( evt->IsClick( BUT_LEFT ) || evt->IsDblClick( BUT_LEFT )
-                    || evt->IsAction( &ACTIONS::cursorClick ) || evt->IsAction( &ACTIONS::cursorDblClick ) )
+        else if( evt->IsClick( BUT_LEFT ) || evt->IsDblClick( BUT_LEFT ) || evt->IsAction( &ACTIONS::cursorClick )
+                 || evt->IsAction( &ACTIONS::cursorDblClick ) )
         {
             if( !newItem )
             {
@@ -258,7 +252,7 @@ void PCB_TOOL_BASE::doInteractiveItemPlacement( const TOOL_EVENT& aTool, INTERAC
                 makeNewItem( cursorPos );
 
                 // no item created, so wait for another click
-                if( !newItem  )
+                if( !newItem )
                     continue;
 
                 ensureVisibility( newItem.get() );
@@ -341,8 +335,7 @@ void PCB_TOOL_BASE::doInteractiveItemPlacement( const TOOL_EVENT& aTool, INTERAC
                 evt->SetPassEvent();
             }
         }
-        else if( newItem && (   evt->IsMotion()
-                             || evt->IsAction( &ACTIONS::refreshPreview ) ) )
+        else if( newItem && ( evt->IsMotion() || evt->IsAction( &ACTIONS::refreshPreview ) ) )
         {
             // track the cursor
             newItem->SetPosition( cursorPos );
@@ -452,13 +445,13 @@ bool PCB_TOOL_BASE::GetAutoConstraints() const
 }
 
 
-void INTERACTIVE_PLACER_BASE::SnapItem( BOARD_ITEM *aItem [[maybe_unused]] )
+void INTERACTIVE_PLACER_BASE::SnapItem( BOARD_ITEM* aItem [[maybe_unused]] )
 {
     // Base implementation performs no snapping
 }
 
 
-bool INTERACTIVE_PLACER_BASE::PlaceItem( BOARD_ITEM *aItem, BOARD_COMMIT& aCommit )
+bool INTERACTIVE_PLACER_BASE::PlaceItem( BOARD_ITEM* aItem, BOARD_COMMIT& aCommit )
 {
     aCommit.Add( aItem );
     return true;

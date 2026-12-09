@@ -40,17 +40,17 @@
 
 
 BEGIN_EVENT_TABLE( PANEL_SETUP_PINMAP, PANEL_SETUP_PINMAP_BASE )
-    EVT_COMMAND_RANGE( ID_MATRIX_0, ID_MATRIX_0 + ( PINMAP_TYPE_COUNT * PINMAP_TYPE_COUNT ) - 1,
-                       wxEVT_COMMAND_BUTTON_CLICKED, PANEL_SETUP_PINMAP::changeErrorLevel )
+EVT_COMMAND_RANGE( ID_MATRIX_0, ID_MATRIX_0 + ( PINMAP_TYPE_COUNT * PINMAP_TYPE_COUNT ) - 1,
+                   wxEVT_COMMAND_BUTTON_CLICKED, PANEL_SETUP_PINMAP::changeErrorLevel )
 END_EVENT_TABLE()
 
 
 PANEL_SETUP_PINMAP::PANEL_SETUP_PINMAP( wxWindow* aWindow, SCH_EDIT_FRAME* parent ) :
-    PANEL_SETUP_PINMAP_BASE( aWindow ),
-    m_buttonList(),
-    m_initialized( false )
+        PANEL_SETUP_PINMAP_BASE( aWindow ),
+        m_buttonList(),
+        m_initialized( false )
 {
-    m_parent    = parent;
+    m_parent = parent;
     m_schematic = &parent->Schematic();
     m_btnBackground = wxSystemSettings::GetColour( wxSystemColour::wxSYS_COLOUR_WINDOW );
 
@@ -131,7 +131,7 @@ void PANEL_SETUP_PINMAP::reBuildMatrixPanel()
         for( int ii = 0; ii < PINMAP_TYPE_COUNT; ii++ )
         {
             int y = pos.y + ( ii * ( bitmapSize.y + text_padding.y ) );
-            text = new wxStaticText( m_matrixPanel, - 1, CommentERC_H[ii],
+            text = new wxStaticText( m_matrixPanel, -1, CommentERC_H[ii],
                                      wxPoint( 5, y + ( bitmapSize.y / 2 ) - ( 12 / 2 ) ) );
             labels.push_back( text );
 
@@ -142,10 +142,10 @@ void PANEL_SETUP_PINMAP::reBuildMatrixPanel()
         // Right-align
         for( int ii = 0; ii < PINMAP_TYPE_COUNT; ii++ )
         {
-            wxPoint labelPos = labels[ ii ]->GetPosition();
-            labelPos.x = pos.x - labels[ ii ]->GetRect().GetWidth();
+            wxPoint labelPos = labels[ii]->GetPosition();
+            labelPos.x = pos.x - labels[ii]->GetRect().GetWidth();
             labelPos.y += twiddle;
-            labels[ ii ]->SetPosition( labelPos );
+            labels[ii]->SetPosition( labelPos );
         }
 
         pos.x += 5;
@@ -157,7 +157,7 @@ void PANEL_SETUP_PINMAP::reBuildMatrixPanel()
 
     for( int row = 0; row < PINMAP_TYPE_COUNT; row++ )
     {
-        int y = pos.y + (row * ( bitmapSize.y + text_padding.y ) );
+        int y = pos.y + ( row * ( bitmapSize.y + text_padding.y ) );
 
         for( int col = 0; col <= row; col++ )
         {
@@ -168,19 +168,19 @@ void PANEL_SETUP_PINMAP::reBuildMatrixPanel()
 
             if( ( row == col ) && !m_initialized )
             {
-                wxPoint textPos( x + KiROUND( bitmapSize.x / 2.0 ),  y - charSize.y * 2 );
+                wxPoint textPos( x + KiROUND( bitmapSize.x / 2.0 ), y - charSize.y * 2 );
                 new wxStaticText( m_matrixPanel, wxID_ANY, CommentERC_V[row], textPos );
 
                 wxPoint calloutPos( x + KiROUND( bitmapSize.x / 2.0 ), y - charSize.y );
                 new wxStaticText( m_matrixPanel, wxID_ANY, "|", calloutPos );
             }
 
-            int id = ID_MATRIX_0 + row * PINMAP_TYPE_COUNT + col;
+            int     id = ID_MATRIX_0 + row * PINMAP_TYPE_COUNT + col;
             BITMAPS bitmap_butt = BITMAPS::erc_green;
 
 #ifdef __WXMAC__
-            BITMAP_BUTTON* btn = new BITMAP_BUTTON( m_matrixPanel, id, KiBitmap( bitmap_butt ),
-                                                    wxPoint( x, y ), bitmapSize );
+            BITMAP_BUTTON* btn =
+                    new BITMAP_BUTTON( m_matrixPanel, id, KiBitmap( bitmap_butt ), wxPoint( x, y ), bitmapSize );
 #else
             if( m_initialized )
             {
@@ -188,8 +188,8 @@ void PANEL_SETUP_PINMAP::reBuildMatrixPanel()
                 m_buttonList[row][col]->Unbind( wxEVT_LEAVE_WINDOW, &PANEL_SETUP_PINMAP::OnMouseLeave, this );
             }
 
-            wxBitmapButton* btn = new wxBitmapButton( m_matrixPanel, id, KiBitmapBundle( bitmap_butt ),
-                                                      wxPoint( x, y ), wxDefaultSize, wxBORDER_NONE );
+            wxBitmapButton* btn = new wxBitmapButton( m_matrixPanel, id, KiBitmapBundle( bitmap_butt ), wxPoint( x, y ),
+                                                      wxDefaultSize, wxBORDER_NONE );
             btn->Bind( wxEVT_LEAVE_WINDOW, &PANEL_SETUP_PINMAP::OnMouseLeave, this );
             btn->Bind( wxEVT_ENTER_WINDOW, &PANEL_SETUP_PINMAP::OnMouseEnter, this );
 #endif
@@ -206,9 +206,9 @@ void PANEL_SETUP_PINMAP::reBuildMatrixPanel()
 }
 
 
-void PANEL_SETUP_PINMAP::setDRCMatrixButtonState( wxWindow *aButton, PIN_ERROR aState )
+void PANEL_SETUP_PINMAP::setDRCMatrixButtonState( wxWindow* aButton, PIN_ERROR aState )
 {
-    BITMAPS bitmap_butt = BITMAPS::INVALID_BITMAP;
+    BITMAPS  bitmap_butt = BITMAPS::INVALID_BITMAP;
     wxString tooltip;
 
     switch( aState )
@@ -228,8 +228,7 @@ void PANEL_SETUP_PINMAP::setDRCMatrixButtonState( wxWindow *aButton, PIN_ERROR a
         tooltip = _( "Generate error" );
         break;
 
-    default:
-        break;
+    default: break;
     }
 
     if( !!bitmap_butt )
@@ -291,5 +290,3 @@ void PANEL_SETUP_PINMAP::ImportSettingsFrom( PIN_ERROR aPinMap[][ELECTRICAL_PINT
         }
     }
 }
-
-

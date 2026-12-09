@@ -546,12 +546,12 @@ void PANEL_GIT_BRANCHES::startForcePush( std::shared_ptr<KIGIT_COMMON> aCommon, 
              dialog = m_dialog]( const KIGIT_COMMON::CANCEL_TOKEN& aToken )
             {
                 GIT_PUSH_HANDLER handler( aCommon.get() );
-                handler.SetProgressReporter( std::make_unique<KIGIT_STATUS_REPORTER>(
-                        alive,
-                        [dialog]( const wxString& aText )
-                        {
-                            dialog->ShowTransferProgress( aText );
-                        } ) );
+                handler.SetProgressReporter( std::make_unique<KIGIT_STATUS_REPORTER>( alive,
+                                                                                      [dialog]( const wxString& aText )
+                                                                                      {
+                                                                                          dialog->ShowTransferProgress(
+                                                                                                  aText );
+                                                                                      } ) );
                 handler.SetCancelToken( aToken );
                 handler.SetWaitForActionLock( true );
                 handler.SetExpectedTarget( aExpectedBranch, aExpectedHeadOid );

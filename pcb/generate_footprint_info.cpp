@@ -27,24 +27,25 @@
 #include <wx/log.h>
 
 
-static const wxString DescriptionFormat = wxT(
-    "<b>__NAME__</b>"
-    "<br>__DESC__"
-    "<hr><table border=0>"
-    "__FIELDS__"
-    "</table>" );
+static const wxString DescriptionFormat = wxT( "<b>__NAME__</b>"
+                                               "<br>__DESC__"
+                                               "<hr><table border=0>"
+                                               "__FIELDS__"
+                                               "</table>" );
 
-static const wxString KeywordsFormat = wxT(
-        "<tr>"
-        "   <td><b>" + _( "Keywords" ) + "</b></td>"
-        "   <td>__KEYWORDS__</td>"
-        "</tr>" );
+static const wxString KeywordsFormat = wxT( "<tr>"
+                                            "   <td><b>"
+                                            + _( "Keywords" )
+                                            + "</b></td>"
+                                              "   <td>__KEYWORDS__</td>"
+                                              "</tr>" );
 
-static const wxString DocFormat = wxT(
-        "<tr>"
-        "   <td><b>" + _( "Documentation" ) + "</b></td>"
-        "   <td><a href=\"__HREF__\">__TEXT__</a></td>"
-        "</tr>" );
+static const wxString DocFormat = wxT( "<tr>"
+                                       "   <td><b>"
+                                       + _( "Documentation" )
+                                       + "</b></td>"
+                                         "   <td><a href=\"__HREF__\">__TEXT__</a></td>"
+                                         "</tr>" );
 
 
 std::optional<wxString> GetFootprintDocumentationURL( const FOOTPRINT& aFootprint )
@@ -53,7 +54,7 @@ std::optional<wxString> GetFootprintDocumentationURL( const FOOTPRINT& aFootprin
     // But old footprints did not have this field, so this fiels can be empty.
     // So we use this field is not empty, and if empty see if the documentation has an URL
     const PCB_FIELD* data_field = aFootprint.GetField( FIELD_T::DATASHEET );
-    wxString url = data_field->GetText();
+    wxString         url = data_field->GetText();
 
     if( !url.IsEmpty() )
         return url;
@@ -109,7 +110,8 @@ public:
             m_adapter( aAdapter ),
             m_lib_id( aLibId ),
             m_footprint( nullptr )
-    { }
+    {
+    }
 
     /**
      * Generate the HTML internally.
@@ -129,9 +131,7 @@ public:
         {
             // Log to trace instead of error to avoid popup dialogs
             wxLogTrace( traceLibraries, "Error loading footprint %s from library '%s': %s",
-                        m_lib_id.GetLibItemName().wx_str(),
-                        m_lib_id.GetLibNickname().wx_str(),
-                        ioe.What() );
+                        m_lib_id.GetLibItemName().wx_str(), m_lib_id.GetLibNickname().wx_str(), ioe.What() );
             return;
         }
 
@@ -174,10 +174,7 @@ public:
     /**
      * Return the generated HTML.
      */
-    wxString GetHtml()
-    {
-        return m_html;
-    }
+    wxString GetHtml() { return m_html; }
 
 private:
     wxString                   m_html;

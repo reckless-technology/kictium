@@ -46,8 +46,7 @@ public:
      * @param aClearId is the ID to use for the clear menu menu item
      * @param aClearText is the text to use for the menu item that clears the history.
      */
-    FILE_HISTORY( size_t aMaxFiles, int aBaseFileId, int aClearId,
-            wxString aClearText = _( "Clear Recent Files" ) );
+    FILE_HISTORY( size_t aMaxFiles, int aBaseFileId, int aClearId, wxString aClearText = _( "Clear Recent Files" ) );
 
     /**
      * Loads history from a JSON settings object
@@ -116,10 +115,7 @@ public:
      *
      * @param aClearText is the text to use for the menu item
      */
-    void SetClearText( wxString aClearText )
-    {
-        m_clearText = aClearText;
-    }
+    void SetClearText( wxString aClearText ) { m_clearText = aClearText; }
 
     /**
      * Update the text displayed on the menu item that clears the entire menu.
@@ -128,7 +124,7 @@ public:
      * @param aMenu is the menu to operate on.
      * @param aClearText is the new text to use for the menu item
      */
-    void UpdateClearText(  wxMenu* aMenu, wxString aClearText );
+    void UpdateClearText( wxMenu* aMenu, wxString aClearText );
 
     /**
      * Clear all entries from the file history.

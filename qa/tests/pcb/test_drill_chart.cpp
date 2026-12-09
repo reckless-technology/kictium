@@ -81,8 +81,7 @@ void buildHoles( BOARD& aBoard )
     pad->SetAttribute( PAD_ATTRIB::NPTH );
     pad->SetPosition( VECTOR2I( pcbIUScale.mmToIU( 30 ), 0 ) );
     pad->SetDrillSize( VECTOR2I( pcbIUScale.mmToIU( 3.2 ), pcbIUScale.mmToIU( 3.2 ) ) );
-    pad->SetSize( PADSTACK::ALL_LAYERS,
-                  VECTOR2I( pcbIUScale.mmToIU( 3.2 ), pcbIUScale.mmToIU( 3.2 ) ) );
+    pad->SetSize( PADSTACK::ALL_LAYERS, VECTOR2I( pcbIUScale.mmToIU( 3.2 ), pcbIUScale.mmToIU( 3.2 ) ) );
     fp->Add( pad );
     aBoard.Add( fp );
 }
@@ -253,17 +252,14 @@ BOOST_AUTO_TEST_CASE( HolesReportTheDrillSymbolLayerOfAMap )
     // to an intermediate variable to avoid link issues
     const int view_max_layers = KIGFX::VIEW::VIEW_MAX_LAYERS;
 
-    BOOST_TEST_MESSAGE( "DRILL_SYMBOL_START=" << (int) LAYER_DRILL_SYMBOL_START
-                        << " END=" << (int) LAYER_DRILL_SYMBOL_END
-                        << " GAL_END=" << (int) GAL_LAYER_ID_END
-                        << " VIEW_MAX=" << view_max_layers
-                        << " symbolLayer=" << symbolLayer );
+    BOOST_TEST_MESSAGE( "DRILL_SYMBOL_START=" << (int) LAYER_DRILL_SYMBOL_START << " END="
+                                              << (int) LAYER_DRILL_SYMBOL_END << " GAL_END=" << (int) GAL_LAYER_ID_END
+                                              << " VIEW_MAX=" << view_max_layers << " symbolLayer=" << symbolLayer );
 
     // The view creates layers 0..VIEW_MAX_LAYERS-1. Anything above that is silently dropped
     // when an item is indexed, so it would never be drawn
     BOOST_CHECK_MESSAGE( symbolLayer < view_max_layers,
-                         "layer " << symbolLayer << " exceeds VIEW_MAX_LAYERS "
-                                  << view_max_layers );
+                         "layer " << symbolLayer << " exceeds VIEW_MAX_LAYERS " << view_max_layers );
 
     BOOST_CHECK_MESSAGE( reporting > 0, "no hole reports layer " << symbolLayer );
 
@@ -391,14 +387,14 @@ BOOST_AUTO_TEST_CASE( MapIsHitOnItsOutlineWhenTheBoardHasNoHoles )
 
 BOOST_AUTO_TEST_CASE( MapOwnsItsSymbolSizeAndOnlyExposesOffsets )
 {
-    BOARD board;
+    BOARD     board;
     const int defaultSize = pcbIUScale.mmToIU( 2.5 );
     board.GetDesignSettings().GetDrillSymbolProfile().SetSymbolSize( defaultSize );
 
     PCB_DRILL_MAP map( &board );
     BOOST_CHECK_EQUAL( map.GetSymbolSize(), defaultSize );
 
-    const auto& properties = PROPERTY_MANAGER::Instance().GetProperties( TYPE_HASH( PCB_DRILL_MAP ) );
+    const auto&        properties = PROPERTY_MANAGER::Instance().GetProperties( TYPE_HASH( PCB_DRILL_MAP ) );
     std::set<wxString> names;
 
     for( const PROPERTY_BASE* property : properties )
@@ -414,7 +410,7 @@ BOOST_AUTO_TEST_CASE( MapOwnsItsSymbolSizeAndOnlyExposesOffsets )
 
 BOOST_AUTO_TEST_CASE( MapSymbolSizeSurvivesCloneSwapAndProtobuf )
 {
-    BOARD board;
+    BOARD     board;
     const int customSize = pcbIUScale.mmToIU( 3.75 );
 
     PCB_DRILL_MAP map( &board );
@@ -422,7 +418,7 @@ BOOST_AUTO_TEST_CASE( MapSymbolSizeSurvivesCloneSwapAndProtobuf )
     map.SetSymbolSize( customSize );
 
     std::unique_ptr<EDA_ITEM> clone( map.Clone() );
-    PCB_DRILL_MAP* copy = dynamic_cast<PCB_DRILL_MAP*>( clone.get() );
+    PCB_DRILL_MAP*            copy = dynamic_cast<PCB_DRILL_MAP*>( clone.get() );
     BOOST_REQUIRE( copy );
     BOOST_CHECK_EQUAL( copy->GetSymbolSize(), customSize );
 
@@ -445,7 +441,7 @@ BOOST_AUTO_TEST_CASE( MapSymbolSizeSurvivesCloneSwapAndProtobuf )
 
 BOOST_AUTO_TEST_CASE( MapSymbolSizeSurvivesBoardFileRoundTrip )
 {
-    BOARD board;
+    BOARD     board;
     const int customSize = pcbIUScale.mmToIU( 4.25 );
 
     PCB_DRILL_MAP* map = new PCB_DRILL_MAP( &board );
@@ -453,8 +449,7 @@ BOOST_AUTO_TEST_CASE( MapSymbolSizeSurvivesBoardFileRoundTrip )
     map->SetSymbolSize( customSize );
     board.Add( map );
 
-    const std::filesystem::path path(
-            wxFileName::CreateTempFileName( wxT( "qa_drill_map_roundtrip" ) ).ToStdString() );
+    const std::filesystem::path path( wxFileName::CreateTempFileName( wxT( "qa_drill_map_roundtrip" ) ).ToStdString() );
     KI_TEST::DumpBoardToFile( board, path.string() );
 
     std::unique_ptr<BOARD> restored = KI_TEST::ReadBoardFromFileOrStream( path.string() );
@@ -641,8 +636,7 @@ BOOST_AUTO_TEST_CASE( CellFormattingSurvivesARebuild )
     for( int col = 0; col < chart.GetColCount(); ++col )
     {
         chart.GetCell( row, col )->SetBold( true );
-        chart.GetCell( row, col )->SetTextSize( VECTOR2I( pcbIUScale.mmToIU( 2.5 ),
-                                                          pcbIUScale.mmToIU( 2.5 ) ) );
+        chart.GetCell( row, col )->SetTextSize( VECTOR2I( pcbIUScale.mmToIU( 2.5 ), pcbIUScale.mmToIU( 2.5 ) ) );
     }
 
     chart.RebuildCells( board );
@@ -729,8 +723,7 @@ BOOST_AUTO_TEST_CASE( CellFormattingFollowsItsGroupWhenAGroupIsRemoved )
 
     for( PCB_TRACK* track : board.Tracks() )
     {
-        if( track->Type() == PCB_VIA_T
-            && static_cast<PCB_VIA*>( track )->GetDrillValue() == pcbIUScale.mmToIU( 0.30 ) )
+        if( track->Type() == PCB_VIA_T && static_cast<PCB_VIA*>( track )->GetDrillValue() == pcbIUScale.mmToIU( 0.30 ) )
         {
             doomed.push_back( track );
         }
@@ -831,8 +824,7 @@ BOOST_AUTO_TEST_CASE( RowKeysSurviveABoardFileRoundTrip )
 
     BOOST_REQUIRE( !keys.empty() );
 
-    const std::filesystem::path path(
-            wxFileName::CreateTempFileName( wxT( "qa_drill_chart_rowkeys" ) ).ToStdString() );
+    const std::filesystem::path path( wxFileName::CreateTempFileName( wxT( "qa_drill_chart_rowkeys" ) ).ToStdString() );
     KI_TEST::DumpBoardToFile( board, path.string() );
 
     std::unique_ptr<BOARD> restored = KI_TEST::ReadBoardFromFileOrStream( path.string() );
@@ -864,14 +856,13 @@ BOOST_AUTO_TEST_CASE( ChartIsVisitedOnceWhenBothTypesAreScanned )
 
     int hits = 0;
 
-    INSPECTOR_FUNC inspector =
-            [&hits]( EDA_ITEM* aItem, void* aTestData [[maybe_unused]] )
-            {
-                if( aItem->Type() == PCB_DRILL_CHART_T )
-                    hits++;
+    INSPECTOR_FUNC inspector = [&hits]( EDA_ITEM* aItem, void* aTestData [[maybe_unused]] )
+    {
+        if( aItem->Type() == PCB_DRILL_CHART_T )
+            hits++;
 
-                return INSPECT_RESULT::CONTINUE;
-            };
+        return INSPECT_RESULT::CONTINUE;
+    };
 
     // A chart answers to both, and collecting it twice puts it in the disambiguation menu
     // twice
@@ -896,8 +887,7 @@ BOOST_AUTO_TEST_CASE( FreshChartIsBuiltAtTheOrigin )
     // so without correction the chart lands half a metre off the board
     BOOST_CHECK_MESSAGE( std::abs( bbox.GetLeft() ) < pcbIUScale.mmToIU( 1 )
                                  && std::abs( bbox.GetTop() ) < pcbIUScale.mmToIU( 1 ),
-                         "chart origin is (" << bbox.GetLeft() << "," << bbox.GetTop()
-                                             << "), expected near 0" );
+                         "chart origin is (" << bbox.GetLeft() << "," << bbox.GetTop() << "), expected near 0" );
 
     // Cells keep their wide default rectangle so the text does not wrap. A chart this size
     // must be wider than it is tall
@@ -1001,8 +991,7 @@ BOOST_AUTO_TEST_CASE( HandFormattedCellsSurviveABoardFileRoundTrip )
         chart->GetCell( row, col )->SetTextSize( textSize );
     }
 
-    const std::filesystem::path path(
-            wxFileName::CreateTempFileName( wxT( "qa_drill_chart_cellfmt" ) ).ToStdString() );
+    const std::filesystem::path path( wxFileName::CreateTempFileName( wxT( "qa_drill_chart_cellfmt" ) ).ToStdString() );
     KI_TEST::DumpBoardToFile( board, path.string() );
 
     std::unique_ptr<BOARD> restored = KI_TEST::ReadBoardFromFileOrStream( path.string() );

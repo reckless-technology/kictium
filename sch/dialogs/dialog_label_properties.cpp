@@ -103,12 +103,12 @@ DIALOG_LABEL_PROPERTIES::DIALOG_LABEL_PROPERTIES( SCH_EDIT_FRAME* aParent, SCH_L
 
     switch( m_currentLabel->Type() )
     {
-    case SCH_GLOBAL_LABEL_T:    SetTitle( _( "Global Label Properties" ) );           break;
-    case SCH_HIER_LABEL_T:      SetTitle( _( "Hierarchical Label Properties" ) );     break;
-    case SCH_LABEL_T:           SetTitle( _( "Label Properties" ) );                  break;
-    case SCH_DIRECTIVE_LABEL_T: SetTitle( _( "Directive Label Properties" ) );        break;
-    case SCH_SHEET_PIN_T:       SetTitle( _( "Hierarchical Sheet Pin Properties" ) ); break;
-    default:                    UNIMPLEMENTED_FOR( m_currentLabel->GetClass() );      break;
+    case SCH_GLOBAL_LABEL_T: SetTitle( _( "Global Label Properties" ) ); break;
+    case SCH_HIER_LABEL_T: SetTitle( _( "Hierarchical Label Properties" ) ); break;
+    case SCH_LABEL_T: SetTitle( _( "Label Properties" ) ); break;
+    case SCH_DIRECTIVE_LABEL_T: SetTitle( _( "Directive Label Properties" ) ); break;
+    case SCH_SHEET_PIN_T: SetTitle( _( "Hierarchical Sheet Pin Properties" ) ); break;
+    default: UNIMPLEMENTED_FOR( m_currentLabel->GetClass() ); break;
     }
 
     m_grid->SetTable( m_fields );
@@ -213,9 +213,8 @@ DIALOG_LABEL_PROPERTIES::DIALOG_LABEL_PROPERTIES( SCH_EDIT_FRAME* aParent, SCH_L
     m_spin3->Bind( wxEVT_BUTTON, &DIALOG_LABEL_PROPERTIES::onSpinButton, this );
 
     // wxFormBuilder doesn't include this event...
-    m_grid->Connect( wxEVT_GRID_CELL_CHANGING,
-                     wxGridEventHandler( DIALOG_LABEL_PROPERTIES::OnGridCellChanging ), nullptr,
-                     this );
+    m_grid->Connect( wxEVT_GRID_CELL_CHANGING, wxGridEventHandler( DIALOG_LABEL_PROPERTIES::OnGridCellChanging ),
+                     nullptr, this );
 
     // Now all widgets have the size fixed, call FinishDialogSettings
     finishDialogSettings();
@@ -227,9 +226,8 @@ DIALOG_LABEL_PROPERTIES::~DIALOG_LABEL_PROPERTIES()
     // Prevents crash bug in wxGrid's d'tor
     m_grid->DestroyTable( m_fields );
 
-    m_grid->Disconnect( wxEVT_GRID_CELL_CHANGING,
-                        wxGridEventHandler( DIALOG_LABEL_PROPERTIES::OnGridCellChanging ), nullptr,
-                        this );
+    m_grid->Disconnect( wxEVT_GRID_CELL_CHANGING, wxGridEventHandler( DIALOG_LABEL_PROPERTIES::OnGridCellChanging ),
+                        nullptr, this );
 
     // Delete the GRID_TRICKS.
     m_grid->PopEventHandler( true );
@@ -342,15 +340,15 @@ bool DIALOG_LABEL_PROPERTIES::TransferDataToWindow()
     {
         switch( m_currentLabel->GetShape() )
         {
-        case LABEL_FLAG_SHAPE::L_INPUT:       m_input->SetValue( true );         break;
-        case LABEL_FLAG_SHAPE::L_OUTPUT:      m_output->SetValue( true );        break;
-        case LABEL_FLAG_SHAPE::L_BIDI:        m_bidirectional->SetValue( true ); break;
-        case LABEL_FLAG_SHAPE::L_TRISTATE:    m_triState->SetValue( true );      break;
-        case LABEL_FLAG_SHAPE::L_UNSPECIFIED: m_passive->SetValue( true );       break;
-        case LABEL_FLAG_SHAPE::F_DOT:         m_dot->SetValue( true );           break;
-        case LABEL_FLAG_SHAPE::F_ROUND:       m_circle->SetValue( true );        break;
-        case LABEL_FLAG_SHAPE::F_DIAMOND:     m_diamond->SetValue( true );       break;
-        case LABEL_FLAG_SHAPE::F_RECTANGLE:   m_rectangle->SetValue( true );     break;
+        case LABEL_FLAG_SHAPE::L_INPUT: m_input->SetValue( true ); break;
+        case LABEL_FLAG_SHAPE::L_OUTPUT: m_output->SetValue( true ); break;
+        case LABEL_FLAG_SHAPE::L_BIDI: m_bidirectional->SetValue( true ); break;
+        case LABEL_FLAG_SHAPE::L_TRISTATE: m_triState->SetValue( true ); break;
+        case LABEL_FLAG_SHAPE::L_UNSPECIFIED: m_passive->SetValue( true ); break;
+        case LABEL_FLAG_SHAPE::F_DOT: m_dot->SetValue( true ); break;
+        case LABEL_FLAG_SHAPE::F_ROUND: m_circle->SetValue( true ); break;
+        case LABEL_FLAG_SHAPE::F_DIAMOND: m_diamond->SetValue( true ); break;
+        case LABEL_FLAG_SHAPE::F_RECTANGLE: m_rectangle->SetValue( true ); break;
         }
     }
 
@@ -367,9 +365,9 @@ bool DIALOG_LABEL_PROPERTIES::TransferDataToWindow()
 
     switch( m_currentLabel->GetSpinStyle() )
     {
-    case SPIN_STYLE::RIGHT:  m_spin0->Check( true ); break;
-    case SPIN_STYLE::LEFT:   m_spin1->Check( true ); break;
-    case SPIN_STYLE::UP:     m_spin2->Check( true ); break;
+    case SPIN_STYLE::RIGHT: m_spin0->Check( true ); break;
+    case SPIN_STYLE::LEFT: m_spin1->Check( true ); break;
+    case SPIN_STYLE::UP: m_spin2->Check( true ); break;
     case SPIN_STYLE::BOTTOM: m_spin3->Check( true ); break;
     }
 
@@ -404,7 +402,7 @@ void DIALOG_LABEL_PROPERTIES::OnCBValueCharHook( wxKeyEvent& aEvent )
     // If the key is WXK_RETURN/WXK_NUMPAD_ENTER because m_valueCombo is the source event, we do not skip
     // the key event because the default action is to show the m_valueCombo dropdown list,
     // and we only want to accept the entered string.
-    if(( aEvent.GetKeyCode() == WXK_RETURN ) || (aEvent.GetKeyCode() == WXK_NUMPAD_ENTER))
+    if( ( aEvent.GetKeyCode() == WXK_RETURN ) || ( aEvent.GetKeyCode() == WXK_NUMPAD_ENTER ) )
     {
         wxPostEvent( this, wxCommandEvent( wxEVT_COMMAND_BUTTON_CLICKED, wxID_OK ) );
     }
@@ -414,7 +412,7 @@ void DIALOG_LABEL_PROPERTIES::OnCBValueCharHook( wxKeyEvent& aEvent )
         // to open the dropdown list of labels.
         // So just add the space char to the current text, at current insertion point,
         // and do not skip this event
-        m_activeTextEntry->WriteText( wxT(" " ) );
+        m_activeTextEntry->WriteText( wxT( " " ) );
     }
     else
     {
@@ -451,10 +449,8 @@ void DIALOG_LABEL_PROPERTIES::OnValueCharHook( wxKeyEvent& aEvent )
 
 static bool positioningChanged( const SCH_FIELD& a, const SCH_FIELD& b )
 {
-    return a.GetPosition() != b.GetPosition()
-            || a.GetHorizJustify() != b.GetHorizJustify()
-            || a.GetVertJustify() != b.GetVertJustify()
-            || a.GetTextAngle() != b.GetTextAngle();
+    return a.GetPosition() != b.GetPosition() || a.GetHorizJustify() != b.GetHorizJustify()
+           || a.GetVertJustify() != b.GetVertJustify() || a.GetTextAngle() != b.GetTextAngle();
 }
 
 
@@ -580,7 +576,7 @@ bool DIALOG_LABEL_PROPERTIES::TransferDataFromWindow()
         }
     }
 
-    int ordinal = 42;   // Arbitrarily larger than any mandatory FIELD_T ids.
+    int ordinal = 42; // Arbitrarily larger than any mandatory FIELD_T ids.
 
     for( SCH_FIELD& field : *m_fields )
     {
@@ -592,15 +588,24 @@ bool DIALOG_LABEL_PROPERTIES::TransferDataFromWindow()
 
     if( m_shapeSizer->AreAnyItemsShown() )
     {
-        if(      m_bidirectional->GetValue() ) m_currentLabel->SetShape( LABEL_FLAG_SHAPE::L_BIDI );
-        else if( m_input->GetValue() )         m_currentLabel->SetShape( LABEL_FLAG_SHAPE::L_INPUT );
-        else if( m_output->GetValue() )        m_currentLabel->SetShape( LABEL_FLAG_SHAPE::L_OUTPUT );
-        else if( m_triState->GetValue() )      m_currentLabel->SetShape( LABEL_FLAG_SHAPE::L_TRISTATE );
-        else if( m_passive->GetValue() )       m_currentLabel->SetShape( LABEL_FLAG_SHAPE::L_UNSPECIFIED );
-        else if( m_dot->GetValue() )           m_currentLabel->SetShape( LABEL_FLAG_SHAPE::F_DOT );
-        else if( m_circle->GetValue() )        m_currentLabel->SetShape( LABEL_FLAG_SHAPE::F_ROUND );
-        else if( m_diamond->GetValue() )       m_currentLabel->SetShape( LABEL_FLAG_SHAPE::F_DIAMOND );
-        else if( m_rectangle->GetValue() )     m_currentLabel->SetShape( LABEL_FLAG_SHAPE::F_RECTANGLE );
+        if( m_bidirectional->GetValue() )
+            m_currentLabel->SetShape( LABEL_FLAG_SHAPE::L_BIDI );
+        else if( m_input->GetValue() )
+            m_currentLabel->SetShape( LABEL_FLAG_SHAPE::L_INPUT );
+        else if( m_output->GetValue() )
+            m_currentLabel->SetShape( LABEL_FLAG_SHAPE::L_OUTPUT );
+        else if( m_triState->GetValue() )
+            m_currentLabel->SetShape( LABEL_FLAG_SHAPE::L_TRISTATE );
+        else if( m_passive->GetValue() )
+            m_currentLabel->SetShape( LABEL_FLAG_SHAPE::L_UNSPECIFIED );
+        else if( m_dot->GetValue() )
+            m_currentLabel->SetShape( LABEL_FLAG_SHAPE::F_DOT );
+        else if( m_circle->GetValue() )
+            m_currentLabel->SetShape( LABEL_FLAG_SHAPE::F_ROUND );
+        else if( m_diamond->GetValue() )
+            m_currentLabel->SetShape( LABEL_FLAG_SHAPE::F_DIAMOND );
+        else if( m_rectangle->GetValue() )
+            m_currentLabel->SetShape( LABEL_FLAG_SHAPE::F_RECTANGLE );
     }
 
     if( m_fontCtrl->HaveFontSelection() )
@@ -617,12 +622,16 @@ bool DIALOG_LABEL_PROPERTIES::TransferDataFromWindow()
 
     m_currentLabel->SetTextColor( m_textColorSwatch->GetSwatchColor() );
 
-    SPIN_STYLE selectedSpinStyle= SPIN_STYLE::LEFT;
+    SPIN_STYLE selectedSpinStyle = SPIN_STYLE::LEFT;
 
-    if( m_spin0->IsChecked() )      selectedSpinStyle = SPIN_STYLE::RIGHT;
-    else if( m_spin1->IsChecked() ) selectedSpinStyle = SPIN_STYLE::LEFT;
-    else if( m_spin2->IsChecked() ) selectedSpinStyle = SPIN_STYLE::UP;
-    else if( m_spin3->IsChecked() ) selectedSpinStyle = SPIN_STYLE::BOTTOM;
+    if( m_spin0->IsChecked() )
+        selectedSpinStyle = SPIN_STYLE::RIGHT;
+    else if( m_spin1->IsChecked() )
+        selectedSpinStyle = SPIN_STYLE::LEFT;
+    else if( m_spin2->IsChecked() )
+        selectedSpinStyle = SPIN_STYLE::UP;
+    else if( m_spin3->IsChecked() )
+        selectedSpinStyle = SPIN_STYLE::BOTTOM;
 
     if( m_currentLabel->AutoRotateOnPlacementSupported() )
     {
@@ -665,12 +674,12 @@ bool DIALOG_LABEL_PROPERTIES::TransferDataFromWindow()
             // convert any text variable cross-references to their UUIDs
             text = m_currentLabel->Schematic()->ConvertRefsToKIIDs( text );
 
-            switch ( m_currentLabel->Type() )
+            switch( m_currentLabel->Type() )
             {
             case SCH_GLOBAL_LABEL_T:
             {
                 SCH_GLOBALLABEL* label = new SCH_GLOBALLABEL( *static_cast<SCH_GLOBALLABEL*>( m_currentLabel ) );
-                const_cast<KIID&>( label->m_Uuid ) = KIID();     // Gives a new UUID to the copy
+                const_cast<KIID&>( label->m_Uuid ) = KIID(); // Gives a new UUID to the copy
                 label->SetText( text );
                 m_labelList->push_back( std::unique_ptr<SCH_LABEL_BASE>( label ) );
                 break;
@@ -691,8 +700,7 @@ bool DIALOG_LABEL_PROPERTIES::TransferDataFromWindow()
                 m_labelList->push_back( std::unique_ptr<SCH_LABEL_BASE>( label ) );
                 break;
             }
-            default:
-                break;
+            default: break;
             }
         }
     }
@@ -747,14 +755,12 @@ void DIALOG_LABEL_PROPERTIES::OnGridCellChanging( wxGridEvent& event )
 
             // Only global labels have a mandatory field (Intersheet References).  Hierarchical,
             // regular, and directive labels carry only user fields, which compare case-sensitively.
-            bool duplicate = isGlobalLabel
-                    ? FieldNamesAreDuplicates( newName, existing, GLOBALLABEL_MANDATORY_FIELDS )
-                    : FieldNamesAreDuplicates( newName, existing, {} );
+            bool duplicate = isGlobalLabel ? FieldNamesAreDuplicates( newName, existing, GLOBALLABEL_MANDATORY_FIELDS )
+                                           : FieldNamesAreDuplicates( newName, existing, {} );
 
             if( duplicate )
             {
-                DisplayError( this, wxString::Format( _( "Field name '%s' already in use." ),
-                                                      newName ) );
+                DisplayError( this, wxString::Format( _( "Field name '%s' already in use." ), newName ) );
                 event.Veto();
                 m_delayedFocusRow = event.GetRow();
                 m_delayedFocusColumn = event.GetCol();

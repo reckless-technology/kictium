@@ -41,8 +41,7 @@ BOOST_AUTO_TEST_SUITE( PcbLineEndingIo )
 namespace
 {
 
-void checkEnding( const LINE_ENDING& aEnding, LINE_ENDING_STYLE aStyle, int aLength, int aWidth,
-                  int aStrokeWidth )
+void checkEnding( const LINE_ENDING& aEnding, LINE_ENDING_STYLE aStyle, int aLength, int aWidth, int aStrokeWidth )
 {
     BOOST_CHECK_EQUAL( static_cast<int>( aEnding.GetStyle() ), static_cast<int>( aStyle ) );
     BOOST_CHECK_EQUAL( aEnding.GetLength(), aLength );
@@ -99,8 +98,8 @@ BOOST_AUTO_TEST_CASE( FootprintLineEndingsRoundTrip )
     footprint.SetFPID( LIB_ID( "", savePath.stem().string() ) );
 
     KI_TEST::DumpFootprintToFile( footprint, savePath );
-    std::unique_ptr<FOOTPRINT> loadedFootprint = KI_TEST::ReadFootprintFromFile( savePath,
-                                                                                 wxT( "line_ending_roundtrip" ) );
+    std::unique_ptr<FOOTPRINT> loadedFootprint =
+            KI_TEST::ReadFootprintFromFile( savePath, wxT( "line_ending_roundtrip" ) );
 
     BOOST_REQUIRE( loadedFootprint );
 
@@ -131,15 +130,14 @@ BOOST_AUTO_TEST_CASE( FootprintLineEndingEqualLengthWidthRoundTrip )
     footprint.Add( line, ADD_MODE::APPEND, true );
 
     KI_TEST::SCOPED_TEMP_DIR    tempLib( "kicad_qa_fp_line_ending_equal_size_io" );
-    const std::filesystem::path libPath =
-            tempLib.CreateChildDir( "line_ending_equal_size.pretty" );
+    const std::filesystem::path libPath = tempLib.CreateChildDir( "line_ending_equal_size.pretty" );
     const std::filesystem::path savePath = libPath / "line_ending_equal_size.kicad_mod";
 
     footprint.SetFPID( LIB_ID( "", savePath.stem().string() ) );
 
     KI_TEST::DumpFootprintToFile( footprint, savePath );
-    std::unique_ptr<FOOTPRINT> loadedFootprint = KI_TEST::ReadFootprintFromFile( savePath,
-                                                                                 wxT( "line_ending_equal_size" ) );
+    std::unique_ptr<FOOTPRINT> loadedFootprint =
+            KI_TEST::ReadFootprintFromFile( savePath, wxT( "line_ending_equal_size" ) );
 
     BOOST_REQUIRE( loadedFootprint );
 

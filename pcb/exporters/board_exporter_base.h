@@ -31,42 +31,26 @@ class wxDialog;
 class BOARD_EXPORTER_BASE
 {
 public:
-    BOARD_EXPORTER_BASE()
-    {
-    };
+    BOARD_EXPORTER_BASE() {};
 
-    virtual ~BOARD_EXPORTER_BASE()
-    {
-    };
+    virtual ~BOARD_EXPORTER_BASE() {};
 
-    void SetOutputFilename( const wxFileName& aPath )
-    {
-        m_outputFilePath = aPath;
-    }
+    void SetOutputFilename( const wxFileName& aPath ) { m_outputFilePath = aPath; }
 
-    void SetBoard( BOARD* aBoard )
-    {
-        m_board = aBoard;
-    }
+    void SetBoard( BOARD* aBoard ) { m_board = aBoard; }
 
-    void SetReporter( REPORTER* aReporter )
-    {
-        m_reporter = aReporter;
-    }
+    void SetReporter( REPORTER* aReporter ) { m_reporter = aReporter; }
 
-    void SetProgressReporter( PROGRESS_REPORTER *aProgressReporter )
-    {
-        m_progressReporter = aProgressReporter;
-    }
+    void SetProgressReporter( PROGRESS_REPORTER* aProgressReporter ) { m_progressReporter = aProgressReporter; }
 
     virtual bool Run() = 0;
 
 protected:
-    std::map<std::string, UTF8>    m_properties;
-    BOARD*             m_board = nullptr;
-    wxFileName         m_outputFilePath;
-    REPORTER*          m_reporter = nullptr;
-    PROGRESS_REPORTER* m_progressReporter = nullptr;
+    std::map<std::string, UTF8> m_properties;
+    BOARD*                      m_board = nullptr;
+    wxFileName                  m_outputFilePath;
+    REPORTER*                   m_reporter = nullptr;
+    PROGRESS_REPORTER*          m_progressReporter = nullptr;
 };
 
 #endif

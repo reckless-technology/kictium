@@ -30,7 +30,8 @@
 #include <wx/gdicmn.h>
 #include <wx/string.h>
 
-namespace PCAD2KICAD {
+namespace PCAD2KICAD
+{
 
 PCAD_CUTOUT::PCAD_CUTOUT( PCAD_CALLBACKS* aCallbacks, BOARD* aBoard, int aPCadLayer ) :
         PCAD_POLYGON( aCallbacks, aBoard, aPCadLayer )
@@ -44,9 +45,7 @@ PCAD_CUTOUT::~PCAD_CUTOUT()
 }
 
 
-bool PCAD_CUTOUT::Parse( XNODE*          aNode,
-                         const wxString& aDefaultMeasurementUnit,
-                         const wxString& aActualConversion )
+bool PCAD_CUTOUT::Parse( XNODE* aNode, const wxString& aDefaultMeasurementUnit, const wxString& aActualConversion )
 {
     if( XNODE* lNode = FindNode( aNode, wxT( "pcbPoly" ) ) )
     {

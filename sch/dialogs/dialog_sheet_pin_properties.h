@@ -38,14 +38,14 @@ public:
     bool TransferDataFromWindow() override;
 
 private:
-	void onOKButton( wxCommandEvent& event ) override;
+    void onOKButton( wxCommandEvent& event ) override;
     void OnSyntaxHelp( wxHyperlinkEvent& event ) override;
     void onComboBox( wxCommandEvent& event ) override;
 
-    SCH_EDIT_FRAME*   m_frame;
-    SCH_SHEET_PIN*    m_sheetPin;
+    SCH_EDIT_FRAME* m_frame;
+    SCH_SHEET_PIN*  m_sheetPin;
 
-    UNIT_BINDER       m_textSize;
+    UNIT_BINDER m_textSize;
 
     HTML_MESSAGE_BOX* m_helpWindow;
 };

@@ -39,7 +39,7 @@ class SYMBOL_EDITOR_DRAWING_TOOLS : public SCH_TOOL_BASE<SYMBOL_EDIT_FRAME>
 {
 public:
     SYMBOL_EDITOR_DRAWING_TOOLS();
-    ~SYMBOL_EDITOR_DRAWING_TOOLS() override { }
+    ~SYMBOL_EDITOR_DRAWING_TOOLS() override {}
 
     /// @copydoc TOOL_INTERACTIVE::Init()
     bool Init() override;
@@ -49,21 +49,21 @@ public:
 
     int RepeatDrawItem( const TOOL_EVENT& aEvent );
 
-    void SetLastTextAngle( const EDA_ANGLE& aAngle ) { m_lastTextAngle = aAngle; }
+    void      SetLastTextAngle( const EDA_ANGLE& aAngle ) { m_lastTextAngle = aAngle; }
     EDA_ANGLE GetLastTextAngle() const { return m_lastTextAngle; }
 
 private:
     void setTransitions() override;
 
 private:
-    EDA_ANGLE         m_lastTextAngle;
+    EDA_ANGLE m_lastTextAngle;
 
     ///< Re-entrancy guards
-    bool              m_inPlaceAnchor;
-    bool              m_inTwoClickPlace;
+    bool m_inPlaceAnchor;
+    bool m_inTwoClickPlace;
 
 private:
-    static KIID       g_lastPin;
+    static KIID g_lastPin;
 };
 
 #endif /* SYMBOL_EDITOR_DRAWING_TOOLS_H */

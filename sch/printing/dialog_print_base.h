@@ -36,35 +36,33 @@ class PANEL_PRINTER_LIST;
 ///////////////////////////////////////////////////////////////////////////////
 class DIALOG_PRINT_BASE : public DIALOG_SHIM
 {
-	private:
+private:
+protected:
+    PANEL_PRINTER_LIST*     m_panelPrinters;
+    wxCheckBox*             m_checkReference;
+    wxStaticText*           m_staticText1;
+    wxChoice*               m_colorPrint;
+    wxCheckBox*             m_checkBackgroundColor;
+    wxCheckBox*             m_checkUseColorTheme;
+    wxChoice*               m_colorTheme;
+    wxButton*               m_buttonPageSetup;
+    wxStdDialogButtonSizer* m_sdbSizer;
+    wxButton*               m_sdbSizerOK;
+    wxButton*               m_sdbSizerApply;
+    wxButton*               m_sdbSizerCancel;
 
-	protected:
-		PANEL_PRINTER_LIST* m_panelPrinters;
-		wxCheckBox* m_checkReference;
-		wxStaticText* m_staticText1;
-		wxChoice* m_colorPrint;
-		wxCheckBox* m_checkBackgroundColor;
-		wxCheckBox* m_checkUseColorTheme;
-		wxChoice* m_colorTheme;
-		wxButton* m_buttonPageSetup;
-		wxStdDialogButtonSizer* m_sdbSizer;
-		wxButton* m_sdbSizerOK;
-		wxButton* m_sdbSizerApply;
-		wxButton* m_sdbSizerCancel;
-
-		// Virtual event handlers, override them in your derived class
-		virtual void OnCloseWindow( wxCloseEvent& event ) { event.Skip(); }
-		virtual void OnOutputChoice( wxCommandEvent& event ) { event.Skip(); }
-		virtual void OnUseColorThemeChecked( wxCommandEvent& event ) { event.Skip(); }
-		virtual void OnPageSetup( wxCommandEvent& event ) { event.Skip(); }
-		virtual void OnPrintPreview( wxCommandEvent& event ) { event.Skip(); }
+    // Virtual event handlers, override them in your derived class
+    virtual void OnCloseWindow( wxCloseEvent& event ) { event.Skip(); }
+    virtual void OnOutputChoice( wxCommandEvent& event ) { event.Skip(); }
+    virtual void OnUseColorThemeChecked( wxCommandEvent& event ) { event.Skip(); }
+    virtual void OnPageSetup( wxCommandEvent& event ) { event.Skip(); }
+    virtual void OnPrintPreview( wxCommandEvent& event ) { event.Skip(); }
 
 
-	public:
+public:
+    DIALOG_PRINT_BASE( wxWindow* parent, wxWindowID id = wxID_ANY, const wxString& title = _( "Print" ),
+                       const wxPoint& pos = wxDefaultPosition, const wxSize& size = wxSize( -1, -1 ),
+                       long style = wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER );
 
-		DIALOG_PRINT_BASE( wxWindow* parent, wxWindowID id = wxID_ANY, const wxString& title = _("Print"), const wxPoint& pos = wxDefaultPosition, const wxSize& size = wxSize( -1,-1 ), long style = wxDEFAULT_DIALOG_STYLE|wxRESIZE_BORDER );
-
-		~DIALOG_PRINT_BASE();
-
+    ~DIALOG_PRINT_BASE();
 };
-

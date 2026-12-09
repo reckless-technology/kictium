@@ -132,8 +132,7 @@ namespace
             {
                 // Clamp before rounding; llround on an out-of-range double is undefined
                 double scaledHeight = static_cast<double>( width ) * aSource.size.y / aSource.size.x;
-                int    fittedHeight =
-                        static_cast<int>( std::llround( std::clamp( scaledHeight, 1.0, 4096.0 ) ) );
+                int    fittedHeight = static_cast<int>( std::llround( std::clamp( scaledHeight, 1.0, 4096.0 ) ) );
                 image.Rescale( width, fittedHeight, wxIMAGE_QUALITY_HIGH );
                 decoded = refImage.SetImage( image );
             }
@@ -759,9 +758,8 @@ namespace
     }
 
 
-    void addDefinitionUnit( const MODEL_INDEX& aIndex, LIB_SYMBOL* aLibrary,
-                            const MODEL_SYMBOL_DEFINITION& aDefinition, const MODEL_GATE* aGate,
-                            int aUnit, std::vector<PARSER_DIAGNOSTIC>& aDiagnostics,
+    void addDefinitionUnit( const MODEL_INDEX& aIndex, LIB_SYMBOL* aLibrary, const MODEL_SYMBOL_DEFINITION& aDefinition,
+                            const MODEL_GATE* aGate, int aUnit, std::vector<PARSER_DIAGNOSTIC>& aDiagnostics,
                             const std::vector<PLACED_PIN_REFERENCE>* aPlacementPins = nullptr,
                             const MODEL_CONNECTOR_PIN*               aConnectorPin = nullptr )
     {
@@ -1000,10 +998,10 @@ namespace
 
         switch( angle )
         {
-        case 900:  orientation = SYM_ORIENT_90;  break;
+        case 900: orientation = SYM_ORIENT_90; break;
         case 1800: orientation = SYM_ORIENT_180; break;
         case 2700: orientation = SYM_ORIENT_270; break;
-        default:                                 break;
+        default: break;
         }
 
         if( aPlacement.mirrorFlags & 1 )
@@ -1217,8 +1215,8 @@ namespace
                 const double        centerY = ( static_cast<double>( first.y ) + second.y ) / 2.0;
                 const double        radius = std::hypot( static_cast<double>( second.x - first.x ),
                                                          static_cast<double>( second.y - first.y ) )
-                                      / 2.0;
-                constexpr int segments = 64;
+                                             / 2.0;
+                constexpr int       segments = 64;
 
                 for( int segment = 0; segment < segments; ++segment )
                 {
@@ -1682,8 +1680,8 @@ namespace
     }
 
 
-    void stageSheetContent( STAGED_SCHEMATIC& aStaged, const MODEL_INDEX& aIndex,
-                            const MODEL_SHEET& aSourceSheet, SCH_SCREEN* aScreen, const SCH_SHEET_PATH& aPath )
+    void stageSheetContent( STAGED_SCHEMATIC& aStaged, const MODEL_INDEX& aIndex, const MODEL_SHEET& aSourceSheet,
+                            SCH_SCREEN* aScreen, const SCH_SHEET_PATH& aPath )
     {
         PAGE_INFO page = pageInfo( aSourceSheet );
         aScreen->SetPageSettings( page );
@@ -1692,9 +1690,8 @@ namespace
 
         for( const MODEL_PLACEMENT* placement : MODEL_INDEX::ForSheet( aIndex.placementsBySheet, aSourceSheet.id ) )
         {
-            std::unique_ptr<SCH_SYMBOL> symbol =
-                    makeSymbol( aStaged.librarySymbolVariants, aIndex, *placement, aPath, pageHeight,
-                                aStaged.result.diagnostics );
+            std::unique_ptr<SCH_SYMBOL> symbol = makeSymbol( aStaged.librarySymbolVariants, aIndex, *placement, aPath,
+                                                             pageHeight, aStaged.result.diagnostics );
             aScreen->Append( symbol.get() );
             symbol.release();
             ++aStaged.result.counts.symbols;
@@ -1790,7 +1787,7 @@ namespace
                 };
 
                 const VECTOR2I entryEnd = span == 0 ? end : start + VECTOR2I( clamped( delta.x ), clamped( delta.y ) );
-                auto entryItem = std::make_unique<SCH_BUS_WIRE_ENTRY>( start );
+                auto           entryItem = std::make_unique<SCH_BUS_WIRE_ENTRY>( start );
                 entryItem->SetSize( entryEnd - start );
                 aScreen->Append( entryItem.get() );
                 entryItem.release();

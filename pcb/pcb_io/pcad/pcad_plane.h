@@ -27,7 +27,8 @@ class BOARD;
 class wxString;
 class XNODE;
 
-namespace PCAD2KICAD {
+namespace PCAD2KICAD
+{
 
 class PCAD_PLANE : public PCAD_POLYGON
 {
@@ -35,10 +36,9 @@ public:
     PCAD_PLANE( PCAD_CALLBACKS* aCallbacks, BOARD* aBoard, int aPCadLayer );
     ~PCAD_PLANE();
 
-    virtual bool Parse( XNODE* aNode, const wxString& aDefaultUnits,
-                        const wxString& aActualConversion ) override;
+    virtual bool Parse( XNODE* aNode, const wxString& aDefaultUnits, const wxString& aActualConversion ) override;
 };
 
 } // namespace PCAD2KICAD
 
-#endif    // PCB_PLANE_H_
+#endif // PCB_PLANE_H_

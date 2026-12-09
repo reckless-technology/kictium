@@ -41,4 +41,4 @@ private:
     bool getGroupingNodes( wxXmlNode* aNode, std::vector<wxXmlNode*>& aResult );
 };
 
-#endif  // S3D_X3D_H
+#endif // S3D_X3D_H

@@ -31,10 +31,10 @@ class TOOL_MANAGER;
 
 
 // These are macros so that it will re-resolve if the language is changed
-#define NO_PIN_FUNCTIONS_WITH_MULTIPLE_BODY_STYLES \
+#define NO_PIN_FUNCTIONS_WITH_MULTIPLE_BODY_STYLES                                                                     \
     _( "Alternate pin functions are not available on symbols with multiple body styles." )
 
-#define NO_BODY_STYLES_WITH_ALTERNATE_PIN_FUNCTIONS \
+#define NO_BODY_STYLES_WITH_ALTERNATE_PIN_FUNCTIONS                                                                    \
     _( "Multiple body styles are not supported on symbols with alternate pin functions." )
 
 
@@ -111,15 +111,15 @@ public:
 
     /// Tool action that starts the arc tool in the given mode.
     static const TOOL_ACTION& DrawArcForMode( ARC_DRAW_MODE aMode );
-    static TOOL_ACTION drawBezier;
-    static TOOL_ACTION drawPolygon;
-    static TOOL_ACTION drawLines;
-    static TOOL_ACTION placeImage;
+    static TOOL_ACTION        drawBezier;
+    static TOOL_ACTION        drawPolygon;
+    static TOOL_ACTION        drawLines;
+    static TOOL_ACTION        placeImage;
     static TOOL_ACTION        convertImageToOutlines;
-    static TOOL_ACTION undoLastSegment;
-    static TOOL_ACTION switchSegmentPosture;
-    static TOOL_ACTION drawRuleArea;
-    static TOOL_ACTION closeOutline;
+    static TOOL_ACTION        undoLastSegment;
+    static TOOL_ACTION        switchSegmentPosture;
+    static TOOL_ACTION        drawRuleArea;
+    static TOOL_ACTION        closeOutline;
 
     // Symbol Tools
     static TOOL_ACTION placeSymbolPin;

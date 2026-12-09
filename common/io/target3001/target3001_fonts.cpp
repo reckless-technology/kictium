@@ -41,118 +41,119 @@ namespace TARGET3001
 namespace
 {
 
-constexpr double MASTER_EM = 300.0;
-constexpr double HEIGHT_DIVISOR = 222.0;
-constexpr double CALIBRI_HEIGHT_DIVISOR = 241.0;
+    constexpr double MASTER_EM = 300.0;
+    constexpr double HEIGHT_DIVISOR = 222.0;
+    constexpr double CALIBRI_HEIGHT_DIVISOR = 241.0;
 
-// Text weight times this is the Windows font weight; 16 and above select a bold face
-constexpr int FONT_WEIGHT_PER_WEIGHT = 35;
-constexpr int BOLD_FONT_WEIGHT = 551;
+    // Text weight times this is the Windows font weight; 16 and above select a bold face
+    constexpr int FONT_WEIGHT_PER_WEIGHT = 35;
+    constexpr int BOLD_FONT_WEIGHT = 551;
 
-// Measuring at a large size keeps integer advances precise
-constexpr int PROBE_SIZE = 1000000;
+    // Measuring at a large size keeps integer advances precise
+    constexpr int PROBE_SIZE = 1000000;
 
-// Built-in fonts stroke at this share of their size per weight unit
-constexpr double STROKE_PER_WEIGHT = 0.01;
+    // Built-in fonts stroke at this share of their size per weight unit
+    constexpr double STROKE_PER_WEIGHT = 0.01;
 
-// A zero weight marks hidden text, which keeps the default weight
-constexpr int DEFAULT_WEIGHT = 10;
+    // A zero weight marks hidden text, which keeps the default weight
+    constexpr int DEFAULT_WEIGHT = 10;
 
-constexpr double DIN_CAP_HEIGHT = 0.9;
+    constexpr double DIN_CAP_HEIGHT = 0.9;
 
-// DIN-ISO-ANSI width for text too short to fit, the average advance in KiCad's stroke font
-constexpr double DIN_WIDTH = 0.68;
+    // DIN-ISO-ANSI width for text too short to fit, the average advance in KiCad's stroke font
+    constexpr double DIN_WIDTH = 0.68;
 
-// DIN-ISO-ANSI glyphs are this share of the size plus one stroke apart, and a space widens the gap by DIN_SPACE
-constexpr double DIN_GAP = 0.1;
-constexpr double DIN_SPACE = 0.43;
+    // DIN-ISO-ANSI glyphs are this share of the size plus one stroke apart, and a space widens the gap by DIN_SPACE
+    constexpr double DIN_GAP = 0.1;
+    constexpr double DIN_SPACE = 0.43;
 
-// DIN-ISO-ANSI glyph widths between stroke centres in DIN_GRID units of the size; others take DIN_DEFAULT_UNITS
-constexpr double DIN_GRID = 0.045;
-constexpr int    DIN_DEFAULT_UNITS = 8;
+    // DIN-ISO-ANSI glyph widths between stroke centres in DIN_GRID units of the size; others take DIN_DEFAULT_UNITS
+    constexpr double DIN_GRID = 0.045;
+    constexpr int    DIN_DEFAULT_UNITS = 8;
 
-constexpr std::pair<wchar_t, int> DIN_UNITS[] = {
-    { '!', 0 },  { '(', 4 },  { ')', 4 },  { '+', 10 }, { ',', 2 },  { '-', 9 },  { '.', 0 },  { '/', 9 },
-    { '1', 4 },  { ':', 2 },  { ';', 2 },  { 'A', 14 }, { 'B', 10 }, { 'C', 10 }, { 'D', 10 }, { 'E', 10 },
-    { 'F', 10 }, { 'G', 10 }, { 'H', 10 }, { 'I', 0 },  { 'K', 10 }, { 'L', 9 },  { 'M', 14 }, { 'N', 10 },
-    { 'O', 10 }, { 'P', 10 }, { 'Q', 10 }, { 'R', 10 }, { 'S', 10 }, { 'T', 10 }, { 'U', 10 }, { 'V', 10 },
-    { 'W', 20 }, { 'X', 10 }, { 'Z', 10 }, { '_', 19 }, { 'a', 10 }, { 'f', 6 },  { 'i', 0 },  { 'k', 9 },
-    { 'l', 3 },  { 'm', 16 }, { 'r', 5 },  { 't', 6 },  { 'v', 10 }, { 'w', 16 }, { 'y', 10 }, { 'z', 9 },
-    { L'\u00B5', 10 }, { L'\u00E4', 10 }
-};
+    constexpr std::pair<wchar_t, int> DIN_UNITS[] = {
+        { '!', 0 },       { '(', 4 },  { ')', 4 },  { '+', 10 }, { ',', 2 },  { '-', 9 },  { '.', 0 },
+        { '/', 9 },       { '1', 4 },  { ':', 2 },  { ';', 2 },  { 'A', 14 }, { 'B', 10 }, { 'C', 10 },
+        { 'D', 10 },      { 'E', 10 }, { 'F', 10 }, { 'G', 10 }, { 'H', 10 }, { 'I', 0 },  { 'K', 10 },
+        { 'L', 9 },       { 'M', 14 }, { 'N', 10 }, { 'O', 10 }, { 'P', 10 }, { 'Q', 10 }, { 'R', 10 },
+        { 'S', 10 },      { 'T', 10 }, { 'U', 10 }, { 'V', 10 }, { 'W', 20 }, { 'X', 10 }, { 'Z', 10 },
+        { '_', 19 },      { 'a', 10 }, { 'f', 6 },  { 'i', 0 },  { 'k', 9 },  { 'l', 3 },  { 'm', 16 },
+        { 'r', 5 },       { 't', 6 },  { 'v', 10 }, { 'w', 16 }, { 'y', 10 }, { 'z', 9 },  { L'\u00B5', 10 },
+        { L'\u00E4', 10 }
+    };
 
-// TrueType OS/2 version 1 weights for the average character width, per 1000 characters
-constexpr std::pair<char, int> AVERAGE_WIDTH_WEIGHTS[] = {
-    { 'a', 64 }, { 'b', 14 }, { 'c', 27 }, { 'd', 35 }, { 'e', 100 }, { 'f', 20 }, { 'g', 14 },
-    { 'h', 42 }, { 'i', 63 }, { 'j', 3 },  { 'k', 6 },  { 'l', 35 },  { 'm', 20 }, { 'n', 56 },
-    { 'o', 56 }, { 'p', 17 }, { 'q', 4 },  { 'r', 49 }, { 's', 56 },  { 't', 71 }, { 'u', 31 },
-    { 'v', 10 }, { 'w', 18 }, { 'x', 3 },  { 'y', 18 }, { 'z', 2 },   { ' ', 166 }
-};
+    // TrueType OS/2 version 1 weights for the average character width, per 1000 characters
+    constexpr std::pair<char, int> AVERAGE_WIDTH_WEIGHTS[] = {
+        { 'a', 64 }, { 'b', 14 }, { 'c', 27 }, { 'd', 35 }, { 'e', 100 }, { 'f', 20 }, { 'g', 14 },
+        { 'h', 42 }, { 'i', 63 }, { 'j', 3 },  { 'k', 6 },  { 'l', 35 },  { 'm', 20 }, { 'n', 56 },
+        { 'o', 56 }, { 'p', 17 }, { 'q', 4 },  { 'r', 49 }, { 's', 56 },  { 't', 71 }, { 'u', 31 },
+        { 'v', 10 }, { 'w', 18 }, { 'x', 3 },  { 'y', 18 }, { 'z', 2 },   { ' ', 166 }
+    };
 
 
-/// Stroke centre of each DIN-ISO-ANSI glyph from the pen, spaces excluded
-std::vector<double> dinCentres( const wxString& aText, double aSize, double aPen )
-{
-    std::vector<double> centres;
-    double              cursor = 0.0;
-
-    for( wxUniChar c : aText )
+    /// Stroke centre of each DIN-ISO-ANSI glyph from the pen, spaces excluded
+    std::vector<double> dinCentres( const wxString& aText, double aSize, double aPen )
     {
-        if( c == ' ' )
-        {
-            cursor += DIN_SPACE * aSize;
-            continue;
-        }
+        std::vector<double> centres;
+        double              cursor = 0.0;
 
-        int units = DIN_DEFAULT_UNITS;
-
-        for( const auto& [ch, chUnits] : DIN_UNITS )
+        for( wxUniChar c : aText )
         {
-            if( c.GetValue() == wxUniChar::value_type( ch ) )
+            if( c == ' ' )
             {
-                units = chUnits;
-                break;
+                cursor += DIN_SPACE * aSize;
+                continue;
             }
+
+            int units = DIN_DEFAULT_UNITS;
+
+            for( const auto& [ch, chUnits] : DIN_UNITS )
+            {
+                if( c.GetValue() == wxUniChar::value_type( ch ) )
+                {
+                    units = chUnits;
+                    break;
+                }
+            }
+
+            double glyphWidth = units * DIN_GRID * aSize;
+
+            centres.push_back( cursor + glyphWidth / 2.0 );
+            cursor += glyphWidth + DIN_GAP * aSize + aPen;
         }
 
-        double glyphWidth = units * DIN_GRID * aSize;
-
-        centres.push_back( cursor + glyphWidth / 2.0 );
-        cursor += glyphWidth + DIN_GAP * aSize + aPen;
+        return centres;
     }
 
-    return centres;
-}
 
-
-/// Leftmost and rightmost stroke of each glyph of @a aText in KiCad's stroke font at the probe size
-std::vector<std::pair<double, double>> strokeSpans( const wxString& aText )
-{
-    std::vector<std::unique_ptr<KIFONT::GLYPH>> glyphs;
-    std::vector<std::pair<double, double>>      spans;
-
-    KIFONT::FONT::GetFont()->GetTextAsGlyphs( nullptr, &glyphs, aText, VECTOR2I( PROBE_SIZE, PROBE_SIZE ),
-                                              VECTOR2I( 0, 0 ), ANGLE_0, false, VECTOR2I( 0, 0 ), 0 );
-
-    for( const std::unique_ptr<KIFONT::GLYPH>& glyph : glyphs )
+    /// Leftmost and rightmost stroke of each glyph of @a aText in KiCad's stroke font at the probe size
+    std::vector<std::pair<double, double>> strokeSpans( const wxString& aText )
     {
-        std::pair<double, double> span( std::numeric_limits<double>::max(), std::numeric_limits<double>::lowest() );
+        std::vector<std::unique_ptr<KIFONT::GLYPH>> glyphs;
+        std::vector<std::pair<double, double>>      spans;
 
-        for( const std::vector<VECTOR2D>& stroke : *static_cast<KIFONT::STROKE_GLYPH*>( glyph.get() ) )
+        KIFONT::FONT::GetFont()->GetTextAsGlyphs( nullptr, &glyphs, aText, VECTOR2I( PROBE_SIZE, PROBE_SIZE ),
+                                                  VECTOR2I( 0, 0 ), ANGLE_0, false, VECTOR2I( 0, 0 ), 0 );
+
+        for( const std::unique_ptr<KIFONT::GLYPH>& glyph : glyphs )
         {
-            for( const VECTOR2D& pt : stroke )
+            std::pair<double, double> span( std::numeric_limits<double>::max(), std::numeric_limits<double>::lowest() );
+
+            for( const std::vector<VECTOR2D>& stroke : *static_cast<KIFONT::STROKE_GLYPH*>( glyph.get() ) )
             {
-                span.first = std::min( span.first, pt.x );
-                span.second = std::max( span.second, pt.x );
+                for( const VECTOR2D& pt : stroke )
+                {
+                    span.first = std::min( span.first, pt.x );
+                    span.second = std::max( span.second, pt.x );
+                }
             }
+
+            if( span.first <= span.second )
+                spans.push_back( span );
         }
 
-        if( span.first <= span.second )
-            spans.push_back( span );
+        return spans;
     }
-
-    return spans;
-}
 
 } // namespace
 
@@ -202,10 +203,9 @@ void FONTS::Apply( EDA_TEXT* aText, const ELEMENT& aElem, int aUnit )
         // Fixed pitch, so the string length is known exactly and sets the width
         wxString text = aText->GetText();
         double   pitch = width * ( 1.0 + 2.0 * STROKE_PER_WEIGHT * weight );
-        VECTOR2I end = KIFONT::FONT::GetFont()->GetTextAsGlyphs( nullptr, nullptr, text,
-                                                                 VECTOR2I( PROBE_SIZE, PROBE_SIZE ),
-                                                                 VECTOR2I( 0, 0 ), ANGLE_0, false,
-                                                                 VECTOR2I( 0, 0 ), 0 );
+        VECTOR2I end =
+                KIFONT::FONT::GetFont()->GetTextAsGlyphs( nullptr, nullptr, text, VECTOR2I( PROBE_SIZE, PROBE_SIZE ),
+                                                          VECTOR2I( 0, 0 ), ANGLE_0, false, VECTOR2I( 0, 0 ), 0 );
 
         if( end.x > 0 )
             size.x = pitch * text.length() * PROBE_SIZE / end.x;
@@ -263,8 +263,8 @@ bool FONTS::applyTrueType( EDA_TEXT* aText, const ELEMENT& aElem, int aUnit )
     if( fontIt == m_fonts.end() )
     {
         KIFONT::FONT*         font = KIFONT::FONT::GetFont( name, bold, italic );
-        KIFONT::OUTLINE_FONT* outline = font && font->IsOutline() ? static_cast<KIFONT::OUTLINE_FONT*>( font )
-                                                                  : nullptr;
+        KIFONT::OUTLINE_FONT* outline =
+                font && font->IsOutline() ? static_cast<KIFONT::OUTLINE_FONT*>( font ) : nullptr;
 
         fontIt = m_fonts.emplace( fontKey, outline ).first;
     }
@@ -282,9 +282,9 @@ bool FONTS::applyTrueType( EDA_TEXT* aText, const ELEMENT& aElem, int aUnit )
 
         for( const auto& [ch, share] : AVERAGE_WIDTH_WEIGHTS )
         {
-            VECTOR2I end = outline->GetTextAsGlyphs( nullptr, nullptr, wxString( ch ),
-                                                     VECTOR2I( PROBE_SIZE, PROBE_SIZE ), VECTOR2I( 0, 0 ), ANGLE_0,
-                                                     false, VECTOR2I( 0, 0 ), 0 );
+            VECTOR2I end =
+                    outline->GetTextAsGlyphs( nullptr, nullptr, wxString( ch ), VECTOR2I( PROBE_SIZE, PROBE_SIZE ),
+                                              VECTOR2I( 0, 0 ), ANGLE_0, false, VECTOR2I( 0, 0 ), 0 );
             total += double( end.x ) * share;
         }
 
@@ -298,8 +298,8 @@ bool FONTS::applyTrueType( EDA_TEXT* aText, const ELEMENT& aElem, int aUnit )
     aText->SetFont( outline );
     aText->SetBoldFlag( bold );
     aText->SetItalicFlag( italic );
-    aText->SetTextSize( VECTOR2I( std::max( 1, KiROUND( width ) ),
-                                  std::max( 1, KiROUND( em / outline->GetEmSize( 1.0 ) ) ) ) );
+    aText->SetTextSize(
+            VECTOR2I( std::max( 1, KiROUND( width ) ), std::max( 1, KiROUND( em / outline->GetEmSize( 1.0 ) ) ) ) );
     return true;
 }
 

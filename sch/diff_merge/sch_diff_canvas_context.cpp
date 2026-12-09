@@ -87,8 +87,7 @@ std::vector<KIGFX::VIEW_ITEM*> CollectSchematicDiffContextItems( SCHEMATIC& aSch
 }
 
 
-void ConfigureSchDiffContextRenderSettings( SCH_RENDER_SETTINGS& aSettings,
-                                            const KIGFX::COLOR4D& aColor )
+void ConfigureSchDiffContextRenderSettings( SCH_RENDER_SETTINGS& aSettings, const KIGFX::COLOR4D& aColor )
 {
     const KIGFX::COLOR4D gray( 0.5, 0.5, 0.5, 1.0 );
 
@@ -126,9 +125,8 @@ void ConfigureSchDiffCanvasContext( WIDGET_DIFF_CANVAS& aCanvas, SCHEMATIC* aRef
                                     std::shared_ptr<const void> aOwner )
 {
     aCanvas.SetWorldUnitLength( SCH_WORLD_UNIT );
-    aCanvas.SetContextPainter( MakeSchDiffContextPainter( aCanvas.GetGAL(),
-                                                          aReference ? aReference : aComparison,
-                                                          aColor, aOverrides ) );
+    aCanvas.SetContextPainter(
+            MakeSchDiffContextPainter( aCanvas.GetGAL(), aReference ? aReference : aComparison, aColor, aOverrides ) );
 
     std::vector<KIGFX::VIEW_ITEM*> items;
 

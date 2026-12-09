@@ -23,7 +23,7 @@
 #include <wx/listctrl.h>
 
 
-DIALOG_IMPORT_CHOOSE_PROJECT::DIALOG_IMPORT_CHOOSE_PROJECT( wxWindow* aParent,
+DIALOG_IMPORT_CHOOSE_PROJECT::DIALOG_IMPORT_CHOOSE_PROJECT( wxWindow*                               aParent,
                                                             const std::vector<IMPORT_PROJECT_DESC>& aProjectDesc ) :
         DIALOG_IMPORT_CHOOSE_PROJECT_BASE( aParent )
 {
@@ -37,21 +37,19 @@ DIALOG_IMPORT_CHOOSE_PROJECT::DIALOG_IMPORT_CHOOSE_PROJECT( wxWindow* aParent,
     // Load the project/PCB/schematic names
     int row = 0;
 
-    auto convertName =
-            []( const wxString& aName, const wxString& aId ) -> wxString
-            {
-                if( aId.empty() )
-                    return wxEmptyString;
+    auto convertName = []( const wxString& aName, const wxString& aId ) -> wxString
+    {
+        if( aId.empty() )
+            return wxEmptyString;
 
-                return aName;
-            };
+        return aName;
+    };
 
     for( const IMPORT_PROJECT_DESC& desc : m_project_desc )
     {
         m_listCtrl->InsertItem( row, convertName( desc.ComboName, desc.ComboId ) );
         m_listCtrl->SetItem( row, pcbNameColId, convertName( desc.PCBName, desc.PCBId ) );
-        m_listCtrl->SetItem( row, schNameColId, convertName( desc.SchematicName,
-                                                             desc.SchematicId ) );
+        m_listCtrl->SetItem( row, schNameColId, convertName( desc.SchematicName, desc.SchematicId ) );
 
         ++row;
     }

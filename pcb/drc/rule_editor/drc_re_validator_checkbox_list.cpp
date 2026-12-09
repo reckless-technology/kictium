@@ -21,7 +21,8 @@
 
 
 VALIDATE_CHECKBOX_LIST::VALIDATE_CHECKBOX_LIST( const std::vector<wxCheckBox*>& aCheckboxes ) :
-        m_validationState( VALIDATION_STATE::Valid ), m_checkboxes( aCheckboxes )
+        m_validationState( VALIDATION_STATE::Valid ),
+        m_checkboxes( aCheckboxes )
 {
 }
 
@@ -38,7 +39,7 @@ bool VALIDATE_CHECKBOX_LIST::Validate( wxWindow* aParent [[maybe_unused]] )
     {
         if( checkbox->GetValue() )
         {
-            m_validationState = VALIDATION_STATE::Valid; 
+            m_validationState = VALIDATION_STATE::Valid;
             return true;
         }
     }

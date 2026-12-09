@@ -32,10 +32,10 @@
 #include <build_version.h>
 
 
-HTML_MESSAGE_BOX::HTML_MESSAGE_BOX( wxWindow* aParent, const wxString& aTitle,
-                                    const wxPoint& aPosition, const wxSize& aSize ) :
-    DIALOG_DISPLAY_HTML_TEXT_BASE( aParent, wxID_ANY, aTitle, aPosition, aSize ),
-    m_currentMatch( 0 )
+HTML_MESSAGE_BOX::HTML_MESSAGE_BOX( wxWindow* aParent, const wxString& aTitle, const wxPoint& aPosition,
+                                    const wxSize& aSize ) :
+        DIALOG_DISPLAY_HTML_TEXT_BASE( aParent, wxID_ANY, aTitle, aPosition, aSize ),
+        m_currentMatch( 0 )
 {
     m_htmlWindow->SetLayoutDirection( wxLayout_LeftToRight );
     ListClear();
@@ -43,7 +43,8 @@ HTML_MESSAGE_BOX::HTML_MESSAGE_BOX( wxWindow* aParent, const wxString& aTitle,
     m_searchPanel = new wxPanel( this );
     wxBoxSizer* searchSizer = new wxBoxSizer( wxHORIZONTAL );
     m_matchCount = new wxStaticText( m_searchPanel, wxID_ANY, wxEmptyString );
-    m_searchCtrl = new wxTextCtrl( m_searchPanel, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, wxTE_PROCESS_ENTER );
+    m_searchCtrl = new wxTextCtrl( m_searchPanel, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize,
+                                   wxTE_PROCESS_ENTER );
     m_prevBtn = new wxButton( m_searchPanel, wxID_ANY, wxS( "∧" ), wxDefaultPosition, wxDefaultSize, wxBORDER_NONE );
     m_nextBtn = new wxButton( m_searchPanel, wxID_ANY, wxS( "∨" ), wxDefaultPosition, wxDefaultSize, wxBORDER_NONE );
 
@@ -54,13 +55,13 @@ HTML_MESSAGE_BOX::HTML_MESSAGE_BOX( wxWindow* aParent, const wxString& aTitle,
     // Set minimum width for match count to ensure it's visible
     m_matchCount->SetMinSize( wxSize( 60, -1 ) );
 
-    searchSizer->Add( m_matchCount, 0, wxALIGN_CENTER_VERTICAL|wxRIGHT, 5 );
-    searchSizer->Add( m_searchCtrl, 1, wxALIGN_CENTER_VERTICAL|wxRIGHT, 5 );
-    searchSizer->Add( m_prevBtn, 0, wxALIGN_CENTER_VERTICAL|wxRIGHT, 2 );
+    searchSizer->Add( m_matchCount, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, 5 );
+    searchSizer->Add( m_searchCtrl, 1, wxALIGN_CENTER_VERTICAL | wxRIGHT, 5 );
+    searchSizer->Add( m_prevBtn, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, 2 );
     searchSizer->Add( m_nextBtn, 0, wxALIGN_CENTER_VERTICAL );
     m_searchPanel->SetSizer( searchSizer );
     m_searchPanel->Hide();
-    GetSizer()->Insert( 0, m_searchPanel, 0, wxALIGN_RIGHT|wxTOP|wxRIGHT, 5 );
+    GetSizer()->Insert( 0, m_searchPanel, 0, wxALIGN_RIGHT | wxTOP | wxRIGHT, 5 );
 
     m_searchCtrl->Bind( wxEVT_TEXT, &HTML_MESSAGE_BOX::OnSearchText, this );
     m_searchCtrl->Bind( wxEVT_TEXT_ENTER, &HTML_MESSAGE_BOX::OnNext, this );
@@ -77,8 +78,7 @@ HTML_MESSAGE_BOX::HTML_MESSAGE_BOX( wxWindow* aParent, const wxString& aTitle,
 
     reload();
 
-    Bind( wxEVT_SYS_COLOUR_CHANGED,
-          wxSysColourChangedEventHandler( HTML_MESSAGE_BOX::onThemeChanged ), this );
+    Bind( wxEVT_SYS_COLOUR_CHANGED, wxSysColourChangedEventHandler( HTML_MESSAGE_BOX::onThemeChanged ), this );
 }
 
 
@@ -96,7 +96,7 @@ void HTML_MESSAGE_BOX::reload()
 }
 
 
-void HTML_MESSAGE_BOX::onThemeChanged( wxSysColourChangedEvent &aEvent )
+void HTML_MESSAGE_BOX::onThemeChanged( wxSysColourChangedEvent& aEvent )
 {
     reload();
 
@@ -118,7 +118,7 @@ void HTML_MESSAGE_BOX::ListSet( const wxString& aList )
 
     wxString msg = wxT( "<ul>" );
 
-    for ( unsigned ii = 0; ii < strings_list.GetCount(); ii++ )
+    for( unsigned ii = 0; ii < strings_list.GetCount(); ii++ )
     {
         msg += wxT( "<li>" );
         msg += strings_list.Item( ii ) + wxT( "</li>" );
@@ -324,8 +324,8 @@ void HTML_MESSAGE_BOX::updateSearch()
 
     // Search only in text content, not in HTML tags
     wxString termLower = term.Lower();
-    size_t pos = 0;
-    bool insideTag = false;
+    size_t   pos = 0;
+    bool     insideTag = false;
 
     while( pos < m_originalSource.length() )
     {
@@ -385,7 +385,7 @@ void HTML_MESSAGE_BOX::updateSearch()
         m_currentMatch = 0;
 
     wxString out;
-    size_t start = 0;
+    size_t   start = 0;
 
     for( size_t i = 0; i < m_matchPos.size(); ++i )
     {
@@ -405,7 +405,7 @@ void HTML_MESSAGE_BOX::updateSearch()
             // Use a unique anchor name for each search to avoid conflicts
             wxString anchorName = wxString::Format( wxS( "kicad_search_%d" ), m_currentMatch );
             out += wxString::Format( wxS( "<a name=\"%s\"></a><span style=\"background-color:#DDAAFF;\">%s</span>" ),
-                                   anchorName, escapedMatchStr );
+                                     anchorName, escapedMatchStr );
         }
         else
         {
@@ -421,30 +421,31 @@ void HTML_MESSAGE_BOX::updateSearch()
 
     // Use CallAfter to ensure the HTML is fully loaded before scrolling
     // Only scroll if we have matches and a valid current match
-    if( !m_matchPos.empty() && m_currentMatch >= 0 && m_currentMatch < (int)m_matchPos.size() )
+    if( !m_matchPos.empty() && m_currentMatch >= 0 && m_currentMatch < (int) m_matchPos.size() )
     {
-        CallAfter( [this]()
-        {
-            // Try to scroll to the anchor, with fallback if it fails
-            wxString anchorName = wxString::Format( wxS( "kicad_search_%d" ), m_currentMatch );
-            if( !m_htmlWindow->ScrollToAnchor( anchorName ) )
-            {
-                // If anchor scrolling fails, try to scroll to approximate position
-                // Calculate approximate scroll position based on match location
-                if( !m_matchPos.empty() && m_currentMatch < (int)m_matchPos.size() )
+        CallAfter(
+                [this]()
                 {
-                    size_t matchPos = m_matchPos[m_currentMatch];
-                    size_t totalLength = m_originalSource.length();
-                    if( totalLength > 0 )
+                    // Try to scroll to the anchor, with fallback if it fails
+                    wxString anchorName = wxString::Format( wxS( "kicad_search_%d" ), m_currentMatch );
+                    if( !m_htmlWindow->ScrollToAnchor( anchorName ) )
                     {
-                        // Scroll to approximate percentage of document
-                        double ratio = (double)matchPos / (double)totalLength;
-                        int scrollPos = (int)(ratio * m_htmlWindow->GetScrollRange( wxVERTICAL ));
-                        m_htmlWindow->Scroll( 0, scrollPos );
+                        // If anchor scrolling fails, try to scroll to approximate position
+                        // Calculate approximate scroll position based on match location
+                        if( !m_matchPos.empty() && m_currentMatch < (int) m_matchPos.size() )
+                        {
+                            size_t matchPos = m_matchPos[m_currentMatch];
+                            size_t totalLength = m_originalSource.length();
+                            if( totalLength > 0 )
+                            {
+                                // Scroll to approximate percentage of document
+                                double ratio = (double) matchPos / (double) totalLength;
+                                int    scrollPos = (int) ( ratio * m_htmlWindow->GetScrollRange( wxVERTICAL ) );
+                                m_htmlWindow->Scroll( 0, scrollPos );
+                            }
+                        }
                     }
-                }
-            }
-        } );
+                } );
     }
 
     m_matchCount->SetLabel( wxString::Format( wxS( "%d/%zu" ), m_currentMatch + 1, m_matchPos.size() ) );

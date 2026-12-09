@@ -126,8 +126,7 @@ public:
     }
 
 protected:
-    wxGridCellAttr* enhanceAttr( wxGridCellAttr* aInputAttr, int aRow, int aCol,
-                                 wxGridCellAttr::wxAttrKind aKind  );
+    wxGridCellAttr* enhanceAttr( wxGridCellAttr* aInputAttr, int aRow, int aCol, wxGridCellAttr::wxAttrKind aKind );
 
 protected:
     std::map<int, wxGridCellAttr*> m_colAttrs;
@@ -138,9 +137,8 @@ class KICOMMON_API WX_GRID : public wxGrid
 {
 public:
     // Constructor has to be wxFormBuilder-compatible
-    WX_GRID( wxWindow *parent, wxWindowID id, const wxPoint& pos = wxDefaultPosition,
-             const wxSize& size = wxDefaultSize, long style = wxWANTS_CHARS,
-             const wxString& name = wxGridNameStr );
+    WX_GRID( wxWindow* parent, wxWindowID id, const wxPoint& pos = wxDefaultPosition,
+             const wxSize& size = wxDefaultSize, long style = wxWANTS_CHARS, const wxString& name = wxGridNameStr );
 
     ~WX_GRID() override;
 
@@ -150,13 +148,13 @@ public:
      *
      * @param aHeight
      */
-    void SetColLabelSize( int aHeight );        // Yes, we're hiding a non-virtual method
+    void SetColLabelSize( int aHeight ); // Yes, we're hiding a non-virtual method
 
     /**
      * Hide wxGrid's SetLabelFont() because for some reason on MSW it's a one-shot and
      * subsequent calls to it have no effect.
      */
-    void SetLabelFont( const wxFont& aFont );   // Yes, we're hiding a non-virtual method
+    void SetLabelFont( const wxFont& aFont ); // Yes, we're hiding a non-virtual method
 
     /**
      * Enable alternate row highlighting, where every odd row has a different background
@@ -178,7 +176,7 @@ public:
      *
      * Tokens are separated by spaces.
      */
-    wxString GetShownColumnsAsString();
+    wxString        GetShownColumnsAsString();
     std::bitset<64> GetShownColumns();
 
     /**
@@ -215,8 +213,7 @@ public:
      */
     void OnDeleteRows( const std::function<void( int row )>& aDeleter );
 
-    void OnDeleteRows( const std::function<bool( int row )>& aFilter,
-                       const std::function<void( int row )>& aDeleter );
+    void OnDeleteRows( const std::function<bool( int row )>& aFilter, const std::function<void( int row )>& aDeleter );
 
     /**
      * These aren't that tricky, but might as well share code.
@@ -224,10 +221,8 @@ public:
     void SwapRows( int aRowA, int aRowB );
     void OnMoveRowUp( const std::function<void( int row )>& aMover );
     void OnMoveRowDown( const std::function<void( int row )>& aMover );
-    void OnMoveRowUp( const std::function<bool( int row )>& aFilter,
-                      const std::function<void( int row )>& aMover );
-    void OnMoveRowDown( const std::function<bool( int row )>& aFilter,
-                        const std::function<void( int row )>& aMover );
+    void OnMoveRowUp( const std::function<bool( int row )>& aFilter, const std::function<void( int row )>& aMover );
+    void OnMoveRowDown( const std::function<bool( int row )>& aFilter, const std::function<void( int row )>& aMover );
 
     /**
      * Set a EUNITS_PROVIDER to enable use of unit- and eval-based Getters.
@@ -363,8 +358,8 @@ public:
      * @param aRowHeights the height of each data row.
      * @param aMaxRows the row cap, or a negative value to return aMinHeight unchanged.
      */
-    static int CapHeightToVisibleRows( int aMinHeight, int aHeaderHeight,
-                                       const std::vector<int>& aRowHeights, int aMaxRows );
+    static int CapHeightToVisibleRows( int aMinHeight, int aHeaderHeight, const std::vector<int>& aRowHeights,
+                                       int aMaxRows );
 
     wxSize DoGetBestSize() const override
     {
@@ -413,7 +408,7 @@ protected:
     void onIdleRefreshHighlight( wxIdleEvent& aEvent );
 #endif
 
-    void onDPIChanged(wxDPIChangedEvent& event);
+    void onDPIChanged( wxDPIChangedEvent& event );
 
     UNITS_PROVIDER* getUnitsProvider( int aCol ) const
     {
@@ -432,23 +427,23 @@ private:
     void onSizeEvent( wxSizeEvent& aEvent );
 
 protected:
-    bool                       m_weOwnTable;
-    bool                       m_cursorRowColumnHighlight = false;
-    bool                       m_useNativeSelection = false;
+    bool m_weOwnTable;
+    bool m_cursorRowColumnHighlight = false;
+    bool m_useNativeSelection = false;
 
-    std::map<int, UNITS_PROVIDER*>                                 m_unitsProviders;
-    std::unique_ptr<NUMERIC_EVALUATOR>                             m_eval;
-    std::vector<int>                                               m_autoEvalCols;
-    std::unordered_map<int, std::pair<EDA_UNITS, EDA_DATA_TYPE>>   m_autoEvalColsUnits;
-    std::map< std::pair<int, int>, std::pair<wxString, wxString> > m_evalBeforeAfter;
+    std::map<int, UNITS_PROVIDER*>                               m_unitsProviders;
+    std::unique_ptr<NUMERIC_EVALUATOR>                           m_eval;
+    std::vector<int>                                             m_autoEvalCols;
+    std::unordered_map<int, std::pair<EDA_UNITS, EDA_DATA_TYPE>> m_autoEvalColsUnits;
+    std::map<std::pair<int, int>, std::pair<wxString, wxString>> m_evalBeforeAfter;
 
-    std::optional<wxSize>      m_minSizeOverride;
+    std::optional<wxSize> m_minSizeOverride;
 
-    std::map<int, int>         m_autosizedCols;     // map of col : min_width
-    int                        m_flexibleCol;
+    std::map<int, int> m_autosizedCols; // map of col : min_width
+    int                m_flexibleCol;
 
-    bool                       m_gridWidthsDirty = true;
-    int                        m_gridWidth = 0;
+    bool m_gridWidthsDirty = true;
+    int  m_gridWidth = 0;
 
-    ROW_ICON_PROVIDER*         m_rowIconProvider;
+    ROW_ICON_PROVIDER* m_rowIconProvider;
 };

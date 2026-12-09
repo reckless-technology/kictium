@@ -65,26 +65,26 @@ enum class IPC4761_FEATURES : int
 class DRILL_TOOL
 {
 public:
-    int m_Diameter;                 // the diameter of the used tool
-                                    // (for oblong, the smaller size)
-    int m_TotalCount;               // how many times it is used (round and oblong)
-    int m_OvalCount;                // oblong count
-    bool m_Hole_NotPlated;          // Is the hole plated or not plated
-    HOLE_ATTRIBUTE m_HoleAttribute; // Attribute (used in Excellon drill file)
-    bool m_IsBackdrill;             // True when drilling a backdrill span
-    bool m_HasPostMachining;        // True if any hole for this tool has post-machining
-    std::optional<int> m_MinStubLength; // Minimum stub length for this tool (IU)
-    std::optional<int> m_MaxStubLength; // Maximum stub length for this tool (IU)
+    int m_Diameter;                        // the diameter of the used tool
+                                           // (for oblong, the smaller size)
+    int                m_TotalCount;       // how many times it is used (round and oblong)
+    int                m_OvalCount;        // oblong count
+    bool               m_Hole_NotPlated;   // Is the hole plated or not plated
+    HOLE_ATTRIBUTE     m_HoleAttribute;    // Attribute (used in Excellon drill file)
+    bool               m_IsBackdrill;      // True when drilling a backdrill span
+    bool               m_HasPostMachining; // True if any hole for this tool has post-machining
+    std::optional<int> m_MinStubLength;    // Minimum stub length for this tool (IU)
+    std::optional<int> m_MaxStubLength;    // Maximum stub length for this tool (IU)
 
 public:
     DRILL_TOOL( int aDiameter, bool a_NotPlated )
     {
-        m_TotalCount     = 0;
-        m_OvalCount      = 0;
-        m_Diameter       = aDiameter;
+        m_TotalCount = 0;
+        m_OvalCount = 0;
+        m_Diameter = aDiameter;
         m_Hole_NotPlated = a_NotPlated;
-        m_HoleAttribute  = HOLE_ATTRIBUTE::HOLE_UNKNOWN;
-        m_IsBackdrill    = false;
+        m_HoleAttribute = HOLE_ATTRIBUTE::HOLE_UNKNOWN;
+        m_IsBackdrill = false;
         m_HasPostMachining = false;
     }
 };
@@ -98,7 +98,8 @@ class DRILL_PRECISION
 public:
     DRILL_PRECISION( int l = 2, int r = 4 )
     {
-        m_Lhs = l; m_Rhs = r;
+        m_Lhs = l;
+        m_Rhs = r;
     }
 
 
@@ -110,8 +111,8 @@ public:
         return text;
     }
 
-    int m_Lhs;      // Left digit number (integer value of coordinates)
-    int m_Rhs;      // Right digit number (decimal value of coordinates)
+    int m_Lhs; // Left digit number (integer value of coordinates)
+    int m_Rhs; // Right digit number (decimal value of coordinates)
 };
 
 
@@ -123,22 +124,22 @@ public:
 class GENDRILL_WRITER_BASE
 {
 public:
-    enum ZEROS_FMT {            // Zero format in coordinates
-        DECIMAL_FORMAT,         // Floating point coordinates
-        SUPPRESS_LEADING,       // Suppress leading zeros
-        SUPPRESS_TRAILING,      // Suppress trailing zeros
-        KEEP_ZEROS              // keep zeros
+    enum ZEROS_FMT
+    {                      // Zero format in coordinates
+        DECIMAL_FORMAT,    // Floating point coordinates
+        SUPPRESS_LEADING,  // Suppress leading zeros
+        SUPPRESS_TRAILING, // Suppress trailing zeros
+        KEEP_ZEROS         // keep zeros
     };
 
-    enum TYPE_FILE {            // type of holes in file: PTH, NPTH, mixed
-        PTH_FILE,               // PTH only, this is the default also for blind/buried holes
-        NPTH_FILE,              // NPTH only
-        MIXED_FILE              // PHT+NPTH (mixed)
+    enum TYPE_FILE
+    {              // type of holes in file: PTH, NPTH, mixed
+        PTH_FILE,  // PTH only, this is the default also for blind/buried holes
+        NPTH_FILE, // NPTH only
+        MIXED_FILE // PHT+NPTH (mixed)
     };
 
-    virtual ~GENDRILL_WRITER_BASE()
-    {
-    }
+    virtual ~GENDRILL_WRITER_BASE() {}
 
     /**
      * Set the option to make separate drill files for PTH and NPTH.
@@ -169,10 +170,7 @@ public:
      *                PLOT_FORMAT_SVG, PLOT_FORMAT_PDF
      *                the most useful are PLOT_FORMAT_PDF and PLOT_FORMAT_POST.
      */
-    void SetMapFileFormat( PLOT_FORMAT aMapFmt )
-    {
-        m_mapFileFmt = aMapFmt;
-    }
+    void SetMapFileFormat( PLOT_FORMAT aMapFmt ) { m_mapFileFmt = aMapFmt; }
 
     /**
      * Create the full set of map files for the board, in PS, PDF ... format
@@ -271,7 +269,7 @@ protected:
      */
     void buildHolesList( const DRILL_SPAN& aSpan, bool aGenerateNPTH_list );
 
-    int  getHolesCount() const { return m_holeListBuffer.size(); }
+    int getHolesCount() const { return m_holeListBuffer.size(); }
 
     /**
      * Write the drill marks in PDF, POSTSCRIPT or other supported formats/
@@ -287,9 +285,9 @@ protected:
     /// Selects which subset of m_toolListBuffer a summary covers.
     enum class TOOL_SUMMARY
     {
-        PLATED,     ///< Plated holes.
-        UNPLATED,   ///< Non-plated holes, excluding backdrills.
-        BACKDRILL   ///< Backdrills, which are non-plated by construction.
+        PLATED,   ///< Plated holes.
+        UNPLATED, ///< Non-plated holes, excluding backdrills.
+        BACKDRILL ///< Backdrills, which are non-plated by construction.
     };
 
     /**
@@ -322,8 +320,7 @@ protected:
      * it is the board name with the layer pair names added, and for separate
      * (PTH and NPTH) files, "-NPH" or "-NPTH" added
      */
-    virtual const wxString getDrillFileName( const DRILL_SPAN& aSpan, bool aNPTH,
-                                             bool aMerge_PTH_NPTH ) const;
+    virtual const wxString getDrillFileName( const DRILL_SPAN& aSpan, bool aNPTH, bool aMerge_PTH_NPTH ) const;
 
 
     /**
@@ -332,8 +329,7 @@ protected:
      * @return a filename which identifies the specific protection feature.
      * It is the board file name followed by the feature name and the layer(s) associated with it.
      */
-    virtual const wxString getProtectionFileName( const DRILL_SPAN& aSpan,
-                                                  IPC4761_FEATURES aFeature ) const;
+    virtual const wxString getProtectionFileName( const DRILL_SPAN& aSpan, IPC4761_FEATURES aFeature ) const;
 
 
     /**
@@ -348,8 +344,7 @@ protected:
      * @param aCompatNCdrill is true when generating NC (Excellon) compatible drill file
      * @return a wxString containing the .FileFunction attribute.
      */
-    const wxString BuildFileFunctionAttributeString( const DRILL_SPAN& aSpan,
-                                                     TYPE_FILE aHoleType,
+    const wxString BuildFileFunctionAttributeString( const DRILL_SPAN& aSpan, TYPE_FILE aHoleType,
                                                      bool aCompatNCdrill = false ) const;
 
 
@@ -357,39 +352,39 @@ protected:
     // Use derived classes to build a fully initialized GENDRILL_WRITER_BASE class.
     GENDRILL_WRITER_BASE( BOARD* aPcb )
     {
-        m_pcb             = aPcb;
+        m_pcb = aPcb;
         m_conversionUnits = 1.0;
-        m_unitsMetric     = true;
-        m_mapFileFmt      = PLOT_FORMAT::PDF;
-        m_pageInfo        = nullptr;
-        m_merge_PTH_NPTH  = false;
-        m_zeroFormat      = DECIMAL_FORMAT;
+        m_unitsMetric = true;
+        m_mapFileFmt = PLOT_FORMAT::PDF;
+        m_pageInfo = nullptr;
+        m_merge_PTH_NPTH = false;
+        m_zeroFormat = DECIMAL_FORMAT;
     }
 
     void AddCreatedFile( const wxString& aPath ) { m_createdFiles.emplace_back( aPath ); }
 
-    BOARD*                   m_pcb;
-    wxString                 m_drillFileExtension;      // .drl or .gbr, depending on format
-    bool                     m_unitsMetric;             // true = mm, false = inches
-    ZEROS_FMT                m_zeroFormat;              // the zero format option for output file
-    DRILL_PRECISION          m_precision;               // The current coordinate precision (not
-                                                        // used in decimal format).
-    double                   m_conversionUnits;         // scaling factor to convert the board
-                                                        // unites to Excellon/Gerber units (i.e
-                                                        // inches or mm)
-    VECTOR2I                 m_offset;                  // Drill offset coordinates
-    bool                     m_merge_PTH_NPTH;          // True to generate only one drill file
+    BOARD*          m_pcb;
+    wxString        m_drillFileExtension;          // .drl or .gbr, depending on format
+    bool            m_unitsMetric;                 // true = mm, false = inches
+    ZEROS_FMT       m_zeroFormat;                  // the zero format option for output file
+    DRILL_PRECISION m_precision;                   // The current coordinate precision (not
+                                                   // used in decimal format).
+    double m_conversionUnits;                      // scaling factor to convert the board
+                                                   // unites to Excellon/Gerber units (i.e
+                                                   // inches or mm)
+    VECTOR2I                     m_offset;         // Drill offset coordinates
+    bool                         m_merge_PTH_NPTH; // True to generate only one drill file
     std::vector<DRILL_OPERATION> m_holeListBuffer;
 
     // One-based tool numbers, indexed by the sorted operation list.
-    std::vector<int>         m_holeToolReferences;
-    std::vector<DRILL_TOOL>  m_toolListBuffer;          // Buffer containing tools
+    std::vector<int>        m_holeToolReferences;
+    std::vector<DRILL_TOOL> m_toolListBuffer; // Buffer containing tools
 
-    PLOT_FORMAT m_mapFileFmt;                           // the format of the map drill file,
-                                                        // if this map is needed
-    const PAGE_INFO*         m_pageInfo;                // the page info used to plot drill maps
-                                                        // If NULL, use a A4 page format
-    std::vector<wxString>    m_createdFiles;
+    PLOT_FORMAT m_mapFileFmt;    // the format of the map drill file,
+                                 // if this map is needed
+    const PAGE_INFO* m_pageInfo; // the page info used to plot drill maps
+                                 // If NULL, use a A4 page format
+    std::vector<wxString> m_createdFiles;
 };
 
-#endif      // #define GENDRILL_FILE_WRITER_BASE_H
+#endif // #define GENDRILL_FILE_WRITER_BASE_H

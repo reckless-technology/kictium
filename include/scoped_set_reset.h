@@ -88,7 +88,8 @@ class SCOPED_EXECUTION
 {
 public:
     SCOPED_EXECUTION( Func initFunc, Func destroyFunc ) :
-            m_initFunc( initFunc ), m_destroyFunc( destroyFunc )
+            m_initFunc( initFunc ),
+            m_destroyFunc( destroyFunc )
     {
         m_initFunc();
     }

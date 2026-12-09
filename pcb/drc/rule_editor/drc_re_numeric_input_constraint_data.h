@@ -43,12 +43,10 @@ public:
 
     BITMAPS GetOverlayBitmap() const override { return BITMAPS::constraint_minimum_track_width; }
 
-    std::vector<DRC_RE_FIELD_POSITION> GetFieldPositions() const override
-    {
-        return { { 20, 55, 32 } };
-    }
+    std::vector<DRC_RE_FIELD_POSITION> GetFieldPositions() const override { return { { 20, 55, 32 } }; }
 
-    std::vector<wxString> GetConstraintClauses( const RULE_GENERATION_CONTEXT& aContext [[maybe_unused]] ) const override
+    std::vector<wxString> GetConstraintClauses( const RULE_GENERATION_CONTEXT& aContext
+                                                [[maybe_unused]] ) const override
     {
         wxString code = GetConstraintCode();
         wxString valueStr;
@@ -94,7 +92,7 @@ public:
         VALIDATION_RESULT result;
 
         if( m_numericInputValue <= 0 )
-            result.AddError( _( "Numeric input value must be greater than 0" ));
+            result.AddError( _( "Numeric input value must be greater than 0" ) );
 
         return result;
     }

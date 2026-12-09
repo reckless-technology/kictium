@@ -38,7 +38,7 @@ BOOST_AUTO_TEST_SUITE( ApiSchHitTest )
 
 BOOST_AUTO_TEST_CASE( UnpackVector2RoundTripsThroughSchIuScale )
 {
-    const VECTOR2I nativeSchIu( 50000, 75000 );  // 5 mm x 7.5 mm in schematic IU
+    const VECTOR2I nativeSchIu( 50000, 75000 ); // 5 mm x 7.5 mm in schematic IU
 
     kiapi::common::types::Vector2 wire;
     kiapi::common::PackVector2( wire, nativeSchIu, schIUScale );
@@ -96,7 +96,7 @@ BOOST_AUTO_TEST_CASE( ToleranceScalesFromNanometersToSchIu )
     // tolerance argument actually reaches HitTest at the intended magnitude.
     VECTOR2I offLine( 50000, line.GetPenWidth() / 2 + 2 );
 
-    const int toleranceNm = 10 * 100;  // 10 schematic IU worth, expressed in nm (100 nm/IU)
+    const int toleranceNm = 10 * 100; // 10 schematic IU worth, expressed in nm (100 nm/IU)
     const int toleranceSchIu = schIUScale.NmToIU( toleranceNm );
 
     BOOST_CHECK_EQUAL( toleranceSchIu, 10 );

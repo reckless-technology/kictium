@@ -41,7 +41,10 @@ class RENDER_THREAD;
 class RHI_DEVICE_PROXY
 {
 public:
-    explicit RHI_DEVICE_PROXY( RENDER_THREAD& aRenderThread ) : m_renderThread( aRenderThread ) {}
+    explicit RHI_DEVICE_PROXY( RENDER_THREAD& aRenderThread ) :
+            m_renderThread( aRenderThread )
+    {
+    }
 
     RHI_DEVICE_PROXY( const RHI_DEVICE_PROXY& ) = delete;
     RHI_DEVICE_PROXY& operator=( const RHI_DEVICE_PROXY& ) = delete;

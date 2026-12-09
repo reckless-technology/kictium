@@ -34,8 +34,7 @@
 
 struct DRC_SOLDER_MASK_EXPANSION_TEST_FIXTURE
 {
-    DRC_SOLDER_MASK_EXPANSION_TEST_FIXTURE()
-    { }
+    DRC_SOLDER_MASK_EXPANSION_TEST_FIXTURE() {}
 
     SETTINGS_MANAGER       m_settingsManager;
     std::unique_ptr<BOARD> m_board;
@@ -206,9 +205,8 @@ BOOST_FIXTURE_TEST_CASE( SolderMaskExpansionPerformance, DRC_SOLDER_MASK_EXPANSI
     // Use a generous threshold to avoid flakiness on slow CI machines.
     if( KI_TEST::TimingBoundsApply() )
     {
-        BOOST_CHECK_MESSAGE( msecs < 500,
-                             wxString::Format( "GetSolderMaskExpansion too slow: %lld ms for %d calls", msecs,
-                                               totalCalls ) );
+        BOOST_CHECK_MESSAGE( msecs < 500, wxString::Format( "GetSolderMaskExpansion too slow: %lld ms for %d calls",
+                                                            msecs, totalCalls ) );
     }
 #endif
 }

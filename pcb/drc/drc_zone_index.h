@@ -33,7 +33,7 @@
  */
 template <typename BOX_FN>
 std::vector<std::pair<size_t, size_t>> CollectOverlappingPairs( const std::vector<size_t>& aOrderedIndices,
-                                                                BOX_FN aBox )
+                                                                BOX_FN                     aBox )
 {
     using PAIR_TREE = KIRTREE::PACKED_RTREE<size_t, int, 2>;
 
@@ -65,14 +65,13 @@ std::vector<std::pair<size_t, size_t>> CollectOverlappingPairs( const std::vecto
     size_t              pos = 0;
 
     // Positions, not caller indices, so the emission order matches the vector
-    auto visitor =
-            [&]( size_t aOther )
-            {
-                if( aOther > pos )
-                    overlaps.push_back( aOther );
+    auto visitor = [&]( size_t aOther )
+    {
+        if( aOther > pos )
+            overlaps.push_back( aOther );
 
-                return true;
-            };
+        return true;
+    };
 
     for( pos = 0; pos < aOrderedIndices.size(); ++pos )
     {
@@ -140,12 +139,11 @@ public:
         int                 max[2] = { bbox.GetRight(), bbox.GetBottom() };
         std::vector<size_t> ordinals;
 
-        auto visitor =
-                [&]( size_t aOrdinal )
-                {
-                    ordinals.push_back( aOrdinal );
-                    return true;
-                };
+        auto visitor = [&]( size_t aOrdinal )
+        {
+            ordinals.push_back( aOrdinal );
+            return true;
+        };
 
         treeIt->second.Search( min, max, visitor );
 

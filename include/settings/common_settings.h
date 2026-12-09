@@ -47,14 +47,14 @@ enum class APP_THEME
 
 enum class BACKUP_FORMAT
 {
-    INCREMENTAL = 0,    ///< Git-based local history (default)
-    ZIP         = 1     ///< Zip archive snapshots; autosave uses recovery files
+    INCREMENTAL = 0, ///< Git-based local history (default)
+    ZIP = 1          ///< Zip archive snapshots; autosave uses recovery files
 };
 
 enum class BACKUP_LOCATION
 {
-    PROJECT_DIR = 0,    ///< Inside the project directory (default)
-    USER_DIR    = 1     ///< Under the KiCad user data directory
+    PROJECT_DIR = 0, ///< Inside the project directory (default)
+    USER_DIR = 1     ///< Under the KiCad user data directory
 };
 
 enum class TOUCHPAD_MODE
@@ -71,7 +71,7 @@ public:
         bool       show_scrollbars;
         double     canvas_scale;
         ICON_THEME icon_theme;
-        APP_THEME app_theme;
+        APP_THEME  app_theme;
         bool       use_icons_in_menus;
         bool       apply_icon_scale_to_fonts;
         double     hicontrast_dimming_factor;
@@ -201,7 +201,7 @@ public:
 
     struct SESSION
     {
-        bool remember_open_files;
+        bool                  remember_open_files;
         std::vector<wxString> pinned_symbol_libs;
         std::vector<wxString> pinned_fp_libs;
         std::vector<wxString> pinned_design_block_libs;
@@ -209,15 +209,15 @@ public:
 
     struct SYSTEM
     {
-        int local_history_debounce;
+        int      local_history_debounce;
         wxString text_editor;
         wxString file_explorer;
-        int file_history_size;
+        int      file_history_size;
         wxString language;
         wxString pdf_viewer_name;
-        bool use_system_pdf_viewer;
+        bool     use_system_pdf_viewer;
         wxString working_dir;
-        int clear_3d_cache_interval;
+        int      clear_3d_cache_interval;
     };
 
     struct DO_NOT_SHOW_AGAIN
@@ -276,14 +276,14 @@ public:
     struct API
     {
         wxString python_interpreter;
-        bool enable_server;
+        bool     enable_server;
     };
 
     COMMON_SETTINGS();
 
     virtual ~COMMON_SETTINGS();
 
-    COMMON_SETTINGS_INTERNALS& CsInternals()             { return *m_csInternals; }
+    COMMON_SETTINGS_INTERNALS&       CsInternals() { return *m_csInternals; }
     const COMMON_SETTINGS_INTERNALS& CsInternals() const { return *m_csInternals; }
 
     virtual bool MigrateFromLegacy( wxConfigBase* aLegacyConfig ) override;
@@ -300,10 +300,7 @@ public:
      *
      * @return true when autosave should commit to the git local history.
      */
-    bool AutosaveUsesLocalHistory() const
-    {
-        return m_Backup.enabled && m_Backup.format == BACKUP_FORMAT::INCREMENTAL;
-    }
+    bool AutosaveUsesLocalHistory() const { return m_Backup.enabled && m_Backup.format == BACKUP_FORMAT::INCREMENTAL; }
 
 private:
     bool migrateSchema0to1();
@@ -322,28 +319,26 @@ private:
         wxString m_Description; // description of the aliased path
     };
 
-    static bool getLegacy3DHollerith( const std::string& aString, size_t& aIndex,
-                                      wxString& aResult );
-    bool readLegacy3DResolverCfg( const wxString& aPath,
-                                  std::vector<LEGACY_3D_SEARCH_PATH>& aSearchPaths );
+    static bool getLegacy3DHollerith( const std::string& aString, size_t& aIndex, wxString& aResult );
+    bool        readLegacy3DResolverCfg( const wxString& aPath, std::vector<LEGACY_3D_SEARCH_PATH>& aSearchPaths );
 
 public:
-    APPEARANCE          m_Appearance;
-    AUTO_BACKUP         m_Backup;
-    ENVIRONMENT         m_Env;
-    INPUT               m_Input;
+    APPEARANCE             m_Appearance;
+    AUTO_BACKUP            m_Backup;
+    ENVIRONMENT            m_Env;
+    INPUT                  m_Input;
     NAVIGATION             m_Navigation;
-    SPACEMOUSE          m_SpaceMouse;
-    GRAPHICS            m_Graphics;
-    SESSION             m_Session;
-    SYSTEM              m_System;
-    DO_NOT_SHOW_AGAIN   m_DoNotShowAgain;
-    EMBED_FILE_DEFAULTS m_EmbedFileDefaults;
+    SPACEMOUSE             m_SpaceMouse;
+    GRAPHICS               m_Graphics;
+    SESSION                m_Session;
+    SYSTEM                 m_System;
+    DO_NOT_SHOW_AGAIN      m_DoNotShowAgain;
+    EMBED_FILE_DEFAULTS    m_EmbedFileDefaults;
     RELATIVE_PATH_DEFAULTS m_RelativePathDefaults;
     BOARD_OPACITY_DEFAULTS m_BoardOpacityDefaults;
-    PACKAGE_MANAGER     m_PackageManager;
-    GIT                 m_Git;
-    API                 m_Api;
+    PACKAGE_MANAGER        m_PackageManager;
+    GIT                    m_Git;
+    API                    m_Api;
 
     /// A new project opens with the Altium-style transparent 2D look's board opacities in place of
     /// m_BoardOpacityDefaults: 1 is on (the default), 0 is off; -1, from older files, is on as well
@@ -380,7 +375,7 @@ public:
     bool ApplyMousePresetOnce();
 
     /// Global field name templates shared by all project editors.
-    TEMPLATES           m_FieldNameTemplates;
+    TEMPLATES m_FieldNameTemplates;
 
     /// Extra directories to search for 3D models, added by the user through
     /// the 3D model migration dialog.  Persists across sessions.

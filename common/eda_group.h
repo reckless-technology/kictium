@@ -75,7 +75,7 @@ public:
     wxString GetName() const { return m_name; }
     void     SetName( const wxString& aName ) { m_name = aName; }
 
-    std::unordered_set<EDA_ITEM*>& GetItems() { return m_items; }
+    std::unordered_set<EDA_ITEM*>&       GetItems() { return m_items; }
     const std::unordered_set<EDA_ITEM*>& GetItems() const { return m_items; }
 
     /**
@@ -98,13 +98,13 @@ public:
 
     bool HasDesignBlockLink() const { return m_designBlockLibId.IsValid(); }
 
-    void SetDesignBlockLibId( const LIB_ID& aLibId ) { m_designBlockLibId = aLibId; }
+    void          SetDesignBlockLibId( const LIB_ID& aLibId ) { m_designBlockLibId = aLibId; }
     const LIB_ID& GetDesignBlockLibId() const { return m_designBlockLibId; }
 
 protected:
-    std::unordered_set<EDA_ITEM*> m_items;             // Members of the group (no ownership)
-    wxString                      m_name;              // Optional group name
-    LIB_ID                        m_designBlockLibId;  // Optional link to a design block
+    std::unordered_set<EDA_ITEM*> m_items;            // Members of the group (no ownership)
+    wxString                      m_name;             // Optional group name
+    LIB_ID                        m_designBlockLibId; // Optional link to a design block
 
     std::unordered_set<EDA_ITEM*> m_deserializedItems;
 };

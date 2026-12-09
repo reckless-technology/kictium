@@ -68,10 +68,10 @@ static bool MatchCompOutline( IDF3_COMP_OUTLINE* aOutlineA, IDF3_COMP_OUTLINE* a
 
     while( olAs != olAe )
     {
-        if( !(*olAs)->MatchesStart( (*olBs)->startPoint ) )
+        if( !( *olAs )->MatchesStart( ( *olBs )->startPoint ) )
             return false;
 
-        if( !(*olAs)->MatchesEnd( (*olBs)->endPoint ) )
+        if( !( *olAs )->MatchesEnd( ( *olBs )->endPoint ) )
             return false;
 
         ++olAs;
@@ -93,8 +93,7 @@ IDF3_COMP_OUTLINE_DATA::IDF3_COMP_OUTLINE_DATA()
 }
 
 
-IDF3_COMP_OUTLINE_DATA::IDF3_COMP_OUTLINE_DATA( IDF3_COMPONENT* aParent,
-                                                IDF3_COMP_OUTLINE* aOutline )
+IDF3_COMP_OUTLINE_DATA::IDF3_COMP_OUTLINE_DATA( IDF3_COMPONENT* aParent, IDF3_COMP_OUTLINE* aOutline )
 {
     parent = aParent;
     outline = aOutline;
@@ -108,10 +107,8 @@ IDF3_COMP_OUTLINE_DATA::IDF3_COMP_OUTLINE_DATA( IDF3_COMPONENT* aParent,
 }
 
 
-IDF3_COMP_OUTLINE_DATA::IDF3_COMP_OUTLINE_DATA( IDF3_COMPONENT* aParent,
-                                                IDF3_COMP_OUTLINE* aOutline,
-                                                double aXoff, double aYoff,
-                                                double aZoff, double aAngleOff )
+IDF3_COMP_OUTLINE_DATA::IDF3_COMP_OUTLINE_DATA( IDF3_COMPONENT* aParent, IDF3_COMP_OUTLINE* aOutline, double aXoff,
+                                                double aYoff, double aZoff, double aAngleOff )
 {
     parent = aParent;
     outline = aOutline;
@@ -143,7 +140,7 @@ bool IDF3_COMP_OUTLINE_DATA::checkOwnership( int aSourceLine, const char* aSourc
     }
 
     IDF3::IDF_PLACEMENT placement = parent->GetPlacement();
-    IDF3::CAD_TYPE parentCAD = parent->GetCadType();
+    IDF3::CAD_TYPE      parentCAD = parent->GetCadType();
 
     if( placement == IDF_PLACEMENT::PS_PLACED || placement == IDF_PLACEMENT::PS_UNPLACED )
         return true;
@@ -175,8 +172,7 @@ bool IDF3_COMP_OUTLINE_DATA::checkOwnership( int aSourceLine, const char* aSourc
 #endif
 
 
-bool IDF3_COMP_OUTLINE_DATA::SetOffsets( double aXoff, double aYoff,
-                                         double aZoff, double aAngleOff )
+bool IDF3_COMP_OUTLINE_DATA::SetOffsets( double aXoff, double aYoff, double aZoff, double aAngleOff )
 {
 #ifndef DISABLE_IDF_OWNERSHIP
     if( !checkOwnership( __LINE__, __FUNCTION__ ) )
@@ -191,8 +187,7 @@ bool IDF3_COMP_OUTLINE_DATA::SetOffsets( double aXoff, double aYoff,
 }
 
 
-void IDF3_COMP_OUTLINE_DATA::GetOffsets( double& aXoff, double& aYoff,
-                                         double& aZoff, double& aAngleOff )
+void IDF3_COMP_OUTLINE_DATA::GetOffsets( double& aXoff, double& aYoff, double& aZoff, double& aAngleOff )
 {
     aXoff = xoff;
     aYoff = yoff;
@@ -235,21 +230,22 @@ bool IDF3_COMP_OUTLINE_DATA::readPlaceData( std::istream& aBoardFile, FILE_STATE
 
     // clear out data possibly left over from previous use of the object
     outline = nullptr;
-    parent  = nullptr;
+    parent = nullptr;
 
-    std::string iline;      // the input line
-    bool isComment;         // true if a line just read in is a comment line
-    std::streampos pos;
-    int idx = 0;
-    bool quoted = false;
-    std::string token;
-    std::string uid;
-    std::string refdes;
+    std::string         iline;     // the input line
+    bool                isComment; // true if a line just read in is a comment line
+    std::streampos      pos;
+    int                 idx = 0;
+    bool                quoted = false;
+    std::string         token;
+    std::string         uid;
+    std::string         refdes;
     IDF3::IDF_PLACEMENT placement = IDF3::IDF_PLACEMENT::PS_UNPLACED;
-    IDF3::IDF_LAYER side = IDF3::IDF_LAYER::LYR_TOP;
+    IDF3::IDF_LAYER     side = IDF3::IDF_LAYER::LYR_TOP;
 
     // RECORD 2: 'package name', 'part number', 'Refdes' (any, NOREFDES, BOARD)
-    while( !FetchIDFLine( aBoardFile, iline, isComment, pos ) && aBoardFile.good() );
+    while( !FetchIDFLine( aBoardFile, iline, isComment, pos ) && aBoardFile.good() )
+        ;
 
     if( ( !aBoardFile.good() && !aBoardFile.eof() ) || iline.empty() )
     {
@@ -364,7 +360,8 @@ bool IDF3_COMP_OUTLINE_DATA::readPlaceData( std::istream& aBoardFile, FILE_STATE
 
     // V2: RECORD 3: X, Y, ROT, SIDE (top/bot), PLACEMENT (fixed, placed, unplaced)
     // V3: RECORD 3: X, Y, Z, ROT, SIDE (top/bot), PLACEMENT (placed, unplaced, mcad, ecad)
-    while( !FetchIDFLine( aBoardFile, iline, isComment, pos ) && aBoardFile.good() );
+    while( !FetchIDFLine( aBoardFile, iline, isComment, pos ) && aBoardFile.good() )
+        ;
 
     if( !aBoardFile.good() )
     {
@@ -598,8 +595,7 @@ bool IDF3_COMP_OUTLINE_DATA::readPlaceData( std::istream& aBoardFile, FILE_STATE
         outline = aBoard->GetInvalidOutline( ngeom, npart );
 
         if( outline == nullptr )
-            throw( IDF_ERROR( __FILE__, __FUNCTION__, __LINE__,
-                              "\n* missing outline: cannot create default" ) );
+            throw( IDF_ERROR( __FILE__, __FUNCTION__, __LINE__, "\n* missing outline: cannot create default" ) );
     }
 
     if( aBoard->GetUnit() == IDF3::IDF_UNIT::UNIT_THOU )
@@ -623,8 +619,7 @@ bool IDF3_COMP_OUTLINE_DATA::readPlaceData( std::istream& aBoardFile, FILE_STATE
         {
             outline = nullptr;
 
-            throw( IDF_ERROR( __FILE__, __FUNCTION__, __LINE__,
-                              "cannot create component object" ) );
+            throw( IDF_ERROR( __FILE__, __FUNCTION__, __LINE__, "cannot create component object" ) );
         }
 
         cp->SetRefDes( refdes );
@@ -641,7 +636,7 @@ bool IDF3_COMP_OUTLINE_DATA::readPlaceData( std::istream& aBoardFile, FILE_STATE
     }
     else
     {
-        double tX, tY, tA;
+        double          tX, tY, tA;
         IDF3::IDF_LAYER tL;
 
         if( parent->GetPosition( tX, tY, tA, tL ) )
@@ -690,39 +685,35 @@ bool IDF3_COMP_OUTLINE_DATA::readPlaceData( std::istream& aBoardFile, FILE_STATE
 
             throw( IDF_ERROR( __FILE__, __FUNCTION__, __LINE__, ostr.str() ) );
         }
-
     }
 
     // copy internal data to a new object and push it into the component's outline list
     IDF3_COMP_OUTLINE_DATA* cdp = new IDF3_COMP_OUTLINE_DATA;
     *cdp = *this;
-    if( outline ) outline->incrementRef();
+    if( outline )
+        outline->incrementRef();
     outline = nullptr;
 
     if( !parent->AddOutlineData( cdp ) )
     {
         delete cdp;
 
-        throw( IDF_ERROR( __FILE__, __FUNCTION__, __LINE__,
-                          "could not add outline data object" ) );
+        throw( IDF_ERROR( __FILE__, __FUNCTION__, __LINE__, "could not add outline data object" ) );
     }
 
     return true;
 }
 
 
-void IDF3_COMP_OUTLINE_DATA::writePlaceData( std::ostream& aBoardFile,
-                                             double aXpos, double aYpos, double aAngle,
-                                             const std::string& aRefDes,
-                                             IDF3::IDF_PLACEMENT aPlacement,
+void IDF3_COMP_OUTLINE_DATA::writePlaceData( std::ostream& aBoardFile, double aXpos, double aYpos, double aAngle,
+                                             const std::string& aRefDes, IDF3::IDF_PLACEMENT aPlacement,
                                              IDF3::IDF_LAYER aSide )
 {
     if( outline == nullptr )
         return;
 
     if( outline->GetUID().empty() )
-        throw( IDF_ERROR( __FILE__, __FUNCTION__, __LINE__,
-                          "empty GEOM and PART names" ) );
+        throw( IDF_ERROR( __FILE__, __FUNCTION__, __LINE__, "empty GEOM and PART names" ) );
 
     if( aPlacement == IDF_PLACEMENT::PS_INVALID )
     {
@@ -744,27 +735,26 @@ void IDF3_COMP_OUTLINE_DATA::writePlaceData( std::ostream& aBoardFile,
 
     switch( aSide )
     {
-        case IDF_LAYER::LYR_TOP:
-            xpos = aXpos + xoff;
-            ypos = aYpos + yoff;
-            ang  = aAngle + aoff;
-            break;
+    case IDF_LAYER::LYR_TOP:
+        xpos = aXpos + xoff;
+        ypos = aYpos + yoff;
+        ang = aAngle + aoff;
+        break;
 
-        default:
-            xpos = aXpos - xoff;
-            ypos = aYpos + yoff;
-            ang  = aAngle - aoff;
-            break;
+    default:
+        xpos = aXpos - xoff;
+        ypos = aYpos + yoff;
+        ang = aAngle - aoff;
+        break;
     }
 
     std::string arefdes = aRefDes;
 
     if( arefdes.empty() || !arefdes.compare( "~" )
-        || ( arefdes.size() >= 8 && CompareToken( "NOREFDES", arefdes.substr(0, 8) ) ) )
+        || ( arefdes.size() >= 8 && CompareToken( "NOREFDES", arefdes.substr( 0, 8 ) ) ) )
         arefdes = "NOREFDES";
 
-    aBoardFile << "\"" << outline->GetGeomName() << "\" \"" << outline->GetPartName() << "\" "
-    << arefdes << "\n";
+    aBoardFile << "\"" << outline->GetGeomName() << "\" \"" << outline->GetPartName() << "\" " << arefdes << "\n";
 
     IDF3::IDF_UNIT unit = IDF_UNIT::UNIT_MM;
 
@@ -773,49 +763,40 @@ void IDF3_COMP_OUTLINE_DATA::writePlaceData( std::ostream& aBoardFile,
 
     if( unit == IDF_UNIT::UNIT_MM )
     {
-        aBoardFile << setiosflags(ios::fixed) << setprecision(5) << xpos << " "
-        << ypos << " " << setprecision(3) << zoff << " "
-        << ang << " ";
+        aBoardFile << setiosflags( ios::fixed ) << setprecision( 5 ) << xpos << " " << ypos << " " << setprecision( 3 )
+                   << zoff << " " << ang << " ";
     }
     else
     {
-        aBoardFile << setiosflags(ios::fixed) << setprecision(1) << (xpos / IDF_THOU_TO_MM) << " "
-        << (ypos / IDF_THOU_TO_MM) << " "  << (zoff / IDF_THOU_TO_MM) << " "
-        << setprecision(3) << ang << " ";
+        aBoardFile << setiosflags( ios::fixed ) << setprecision( 1 ) << ( xpos / IDF_THOU_TO_MM ) << " "
+                   << ( ypos / IDF_THOU_TO_MM ) << " " << ( zoff / IDF_THOU_TO_MM ) << " " << setprecision( 3 ) << ang
+                   << " ";
     }
 
     WriteLayersText( aBoardFile, aSide );
 
     switch( aPlacement )
     {
-        case IDF_PLACEMENT::PS_PLACED:
-            aBoardFile << " PLACED\n";
-            break;
+    case IDF_PLACEMENT::PS_PLACED: aBoardFile << " PLACED\n"; break;
 
-        case IDF_PLACEMENT::PS_UNPLACED:
-            aBoardFile << " UNPLACED\n";
-            break;
+    case IDF_PLACEMENT::PS_UNPLACED: aBoardFile << " UNPLACED\n"; break;
 
-        case IDF_PLACEMENT::PS_MCAD:
-            aBoardFile << " MCAD\n";
-            break;
+    case IDF_PLACEMENT::PS_MCAD: aBoardFile << " MCAD\n"; break;
 
-        default:
-            aBoardFile << " ECAD\n";
-            break;
+    default: aBoardFile << " ECAD\n"; break;
     }
 }
 
 
 IDF3_COMPONENT::IDF3_COMPONENT( IDF3_BOARD* aParent )
 {
-    xpos   = 0.0;
-    ypos   = 0.0;
-    angle  = 0.0;
+    xpos = 0.0;
+    ypos = 0.0;
+    angle = 0.0;
 
     hasPosition = false;
-    placement   = IDF_PLACEMENT::PS_INVALID;
-    layer       = IDF_LAYER::LYR_INVALID;
+    placement = IDF_PLACEMENT::PS_INVALID;
+    layer = IDF_LAYER::LYR_INVALID;
 
     parent = aParent;
 }
@@ -823,8 +804,8 @@ IDF3_COMPONENT::IDF3_COMPONENT( IDF3_BOARD* aParent )
 
 IDF3_COMPONENT::~IDF3_COMPONENT()
 {
-    std::list< IDF3_COMP_OUTLINE_DATA* >::iterator itcS = components.begin();
-    std::list< IDF3_COMP_OUTLINE_DATA* >::iterator itcE = components.end();
+    std::list<IDF3_COMP_OUTLINE_DATA*>::iterator itcS = components.begin();
+    std::list<IDF3_COMP_OUTLINE_DATA*>::iterator itcE = components.end();
 
     while( itcS != itcE )
     {
@@ -834,8 +815,8 @@ IDF3_COMPONENT::~IDF3_COMPONENT()
 
     components.clear();
 
-    std::list< IDF_DRILL_DATA* >::iterator itdS = drills.begin();
-    std::list< IDF_DRILL_DATA* >::iterator itdE = drills.end();
+    std::list<IDF_DRILL_DATA*>::iterator itdS = drills.begin();
+    std::list<IDF_DRILL_DATA*>::iterator itdE = drills.end();
 
     while( itdS != itdE )
     {
@@ -864,53 +845,52 @@ bool IDF3_COMPONENT::checkOwnership( int aSourceLine, const char* aSourceFunc )
 
     switch( placement )
     {
-        case IDF_PLACEMENT::PS_UNPLACED:
-        case IDF_PLACEMENT::PS_PLACED:
-        case IDF_PLACEMENT::PS_INVALID:
-            break;
+    case IDF_PLACEMENT::PS_UNPLACED:
+    case IDF_PLACEMENT::PS_PLACED:
+    case IDF_PLACEMENT::PS_INVALID: break;
 
-        case IDF_PLACEMENT::PS_MCAD:
+    case IDF_PLACEMENT::PS_MCAD:
 
-            if( pcad != CAD_TYPE::CAD_MECH )
-            {
-                ostringstream ostr;
-                ostr << __FILE__ << ":" << __LINE__ << ":" << __FUNCTION__ << "():\n";
-                ostr << "\n* ownership violation; internal CAD type (MCAD) conflicts with "
-                        "PLACEMENT (";
-                ostr << GetPlacementString( placement ) << ")";
-                errormsg = ostr.str();
+        if( pcad != CAD_TYPE::CAD_MECH )
+        {
+            ostringstream ostr;
+            ostr << __FILE__ << ":" << __LINE__ << ":" << __FUNCTION__ << "():\n";
+            ostr << "\n* ownership violation; internal CAD type (MCAD) conflicts with "
+                    "PLACEMENT (";
+            ostr << GetPlacementString( placement ) << ")";
+            errormsg = ostr.str();
 
-                return false;
-            }
+            return false;
+        }
 
-            break;
+        break;
 
-        case IDF_PLACEMENT::PS_ECAD:
+    case IDF_PLACEMENT::PS_ECAD:
 
-            if( pcad != CAD_TYPE::CAD_ELEC )
-            {
-                ostringstream ostr;
-                ostr << __FILE__ << ":" << __LINE__ << ":" << __FUNCTION__ << "():\n";
-                ostr << "\n* ownership violation; internal CAD type (MCAD) conflicts with "
-                        "PLACEMENT (";
-                ostr << GetPlacementString( placement ) << ")";
-                errormsg = ostr.str();
+        if( pcad != CAD_TYPE::CAD_ELEC )
+        {
+            ostringstream ostr;
+            ostr << __FILE__ << ":" << __LINE__ << ":" << __FUNCTION__ << "():\n";
+            ostr << "\n* ownership violation; internal CAD type (MCAD) conflicts with "
+                    "PLACEMENT (";
+            ostr << GetPlacementString( placement ) << ")";
+            errormsg = ostr.str();
 
-                return false;
-            }
-            break;
+            return false;
+        }
+        break;
 
-        default:
-            do
-            {
-                ostringstream ostr;
-                ostr << "\n* BUG: unhandled internal placement value (" << static_cast<int>( placement ) << ")";
-                errormsg = ostr.str();
+    default:
+        do
+        {
+            ostringstream ostr;
+            ostr << "\n* BUG: unhandled internal placement value (" << static_cast<int>( placement ) << ")";
+            errormsg = ostr.str();
 
-                return false;
-            } while( 0 );
+            return false;
+        } while( 0 );
 
-            break;
+        break;
     }
 
     return true;
@@ -960,7 +940,7 @@ bool IDF3_COMPONENT::SetRefDes( const std::string& aRefDes )
     {
         ostringstream ostr;
         ostr << __FILE__ << ":" << __LINE__ << ":" << __FUNCTION__ << "():\n";
-        ostr <<  "* BUG: PANEL is a reserved designator and may not be used by components";
+        ostr << "* BUG: PANEL is a reserved designator and may not be used by components";
         errormsg = ostr.str();
 
         return false;
@@ -977,10 +957,8 @@ const std::string& IDF3_COMPONENT::GetRefDes( void )
 }
 
 
-IDF_DRILL_DATA* IDF3_COMPONENT::AddDrill( double aDia, double aXpos, double aYpos,
-                                          IDF3::KEY_PLATING aPlating,
-                                          const std::string& aHoleType,
-                                          IDF3::KEY_OWNER aOwner )
+IDF_DRILL_DATA* IDF3_COMPONENT::AddDrill( double aDia, double aXpos, double aYpos, IDF3::KEY_PLATING aPlating,
+                                          const std::string& aHoleType, IDF3::KEY_OWNER aOwner )
 {
     IDF_DRILL_DATA* dp = nullptr;
 
@@ -1039,12 +1017,12 @@ bool IDF3_COMPONENT::DelDrill( double aDia, double aXpos, double aYpos )
 
     bool val = false;
 
-    list< IDF_DRILL_DATA* >::iterator itS = drills.begin();
-    list< IDF_DRILL_DATA* >::iterator itE = drills.end();
+    list<IDF_DRILL_DATA*>::iterator itS = drills.begin();
+    list<IDF_DRILL_DATA*>::iterator itE = drills.end();
 
     while( !drills.empty() && itS != itE )
     {
-        if( (*itS)->Matches( aDia, aXpos, aYpos ) )
+        if( ( *itS )->Matches( aDia, aXpos, aYpos ) )
         {
             val = true;
             delete *itS;
@@ -1071,8 +1049,8 @@ bool IDF3_COMPONENT::DelDrill( IDF_DRILL_DATA* aDrill )
     if( drills.empty() )
         return false;
 
-    list< IDF_DRILL_DATA* >::iterator itS = drills.begin();
-    list< IDF_DRILL_DATA* >::iterator itE = drills.end();
+    list<IDF_DRILL_DATA*>::iterator itS = drills.begin();
+    list<IDF_DRILL_DATA*>::iterator itE = drills.end();
 
     while( !drills.empty() && itS != itE )
     {
@@ -1100,8 +1078,7 @@ bool IDF3_COMPONENT::AddOutlineData( IDF3_COMP_OUTLINE_DATA* aComponentOutline )
     if( aComponentOutline == nullptr )
     {
         ostringstream ostr;
-        ostr << __FILE__ << ":" << __LINE__ << ":" << __FUNCTION__ <<
-                "(): invalid aComponentOutline (nullptr)";
+        ostr << __FILE__ << ":" << __LINE__ << ":" << __FUNCTION__ << "(): invalid aComponentOutline (nullptr)";
         errormsg = ostr.str();
 
         return false;
@@ -1133,8 +1110,7 @@ bool IDF3_COMPONENT::DeleteOutlineData( IDF3_COMP_OUTLINE_DATA* aComponentOutlin
     if( aComponentOutline == nullptr )
     {
         ostringstream ostr;
-        ostr << __FILE__ << ":" << __LINE__ << ":" << __FUNCTION__ <<
-                "(): invalid aComponentOutline (nullptr)";
+        ostr << __FILE__ << ":" << __LINE__ << ":" << __FUNCTION__ << "(): invalid aComponentOutline (nullptr)";
         errormsg = ostr.str();
 
         return false;
@@ -1142,8 +1118,8 @@ bool IDF3_COMPONENT::DeleteOutlineData( IDF3_COMP_OUTLINE_DATA* aComponentOutlin
 
     errormsg.clear();
 
-    std::list< IDF3_COMP_OUTLINE_DATA* >::iterator itS = components.begin();
-    std::list< IDF3_COMP_OUTLINE_DATA* >::iterator itE = components.end();
+    std::list<IDF3_COMP_OUTLINE_DATA*>::iterator itS = components.begin();
+    std::list<IDF3_COMP_OUTLINE_DATA*>::iterator itE = components.end();
 
     while( itS != itE )
     {
@@ -1178,9 +1154,9 @@ bool IDF3_COMPONENT::DeleteOutlineData( size_t aIndex )
         return false;
     }
 
-    std::list< IDF3_COMP_OUTLINE_DATA* >::iterator itS = components.begin();
-    std::list< IDF3_COMP_OUTLINE_DATA* >::iterator itE = components.end();
-    size_t idx = 0;
+    std::list<IDF3_COMP_OUTLINE_DATA*>::iterator itS = components.begin();
+    std::list<IDF3_COMP_OUTLINE_DATA*>::iterator itE = components.end();
+    size_t                                       idx = 0;
 
     while( itS != itE )
     {
@@ -1205,14 +1181,13 @@ size_t IDF3_COMPONENT::GetOutlinesSize( void )
 }
 
 
-const std::list< IDF3_COMP_OUTLINE_DATA* >* IDF3_COMPONENT::GetOutlinesData( void )
+const std::list<IDF3_COMP_OUTLINE_DATA*>* IDF3_COMPONENT::GetOutlinesData( void )
 {
     return &components;
 }
 
 
-bool IDF3_COMPONENT::GetPosition( double& aXpos, double& aYpos, double& aAngle,
-                                  IDF3::IDF_LAYER& aLayer )
+bool IDF3_COMPONENT::GetPosition( double& aXpos, double& aYpos, double& aAngle, IDF3::IDF_LAYER& aLayer )
 {
     errormsg.clear();
 
@@ -1233,8 +1208,7 @@ bool IDF3_COMPONENT::GetPosition( double& aXpos, double& aYpos, double& aAngle,
 }
 
 
-bool IDF3_COMPONENT::SetPosition( double aXpos, double aYpos, double aAngle,
-                                  IDF3::IDF_LAYER aLayer )
+bool IDF3_COMPONENT::SetPosition( double aXpos, double aYpos, double aAngle, IDF3::IDF_LAYER aLayer )
 {
 #ifndef DISABLE_IDF_OWNERSHIP
     if( !checkOwnership( __LINE__, __FUNCTION__ ) )
@@ -1245,23 +1219,21 @@ bool IDF3_COMPONENT::SetPosition( double aXpos, double aYpos, double aAngle,
 
     switch( aLayer )
     {
-        case IDF_LAYER::LYR_TOP:
-        case IDF_LAYER::LYR_BOTTOM:
-            break;
+    case IDF_LAYER::LYR_TOP:
+    case IDF_LAYER::LYR_BOTTOM: break;
 
-        default:
-            do
-            {
-                ostringstream ostr;
-                ostr << __FILE__ << ":" << __LINE__ << ":" << __FUNCTION__ << "():\n";
-                ostr << "\n* invalid side (must be TOP or BOTTOM only): " <<
-                        GetLayerString( aLayer );
-                errormsg = ostr.str();
+    default:
+        do
+        {
+            ostringstream ostr;
+            ostr << __FILE__ << ":" << __LINE__ << ":" << __FUNCTION__ << "():\n";
+            ostr << "\n* invalid side (must be TOP or BOTTOM only): " << GetLayerString( aLayer );
+            errormsg = ostr.str();
 
-                return false;
-            } while( 0 );
+            return false;
+        } while( 0 );
 
-            break;
+        break;
     }
 
     if( hasPosition )
@@ -1310,12 +1282,12 @@ bool IDF3_COMPONENT::writeDrillData( std::ostream& aBoardFile )
     if( drills.empty() )
         return true;
 
-    std::list< IDF_DRILL_DATA* >::iterator itS = drills.begin();
-    std::list< IDF_DRILL_DATA* >::iterator itE = drills.end();
+    std::list<IDF_DRILL_DATA*>::iterator itS = drills.begin();
+    std::list<IDF_DRILL_DATA*>::iterator itE = drills.end();
 
     while( itS != itE )
     {
-        (*itS)->write( aBoardFile, GetUnit() );
+        ( *itS )->write( aBoardFile, GetUnit() );
         ++itS;
     }
 
@@ -1328,12 +1300,12 @@ bool IDF3_COMPONENT::writePlaceData( std::ostream& aBoardFile )
     if( components.empty() )
         return true;
 
-    std::list< IDF3_COMP_OUTLINE_DATA* >::iterator itS = components.begin();
-    std::list< IDF3_COMP_OUTLINE_DATA* >::iterator itE = components.end();
+    std::list<IDF3_COMP_OUTLINE_DATA*>::iterator itS = components.begin();
+    std::list<IDF3_COMP_OUTLINE_DATA*>::iterator itE = components.end();
 
     while( itS != itE )
     {
-        (*itS)->writePlaceData( aBoardFile, xpos, ypos, angle, refdes, placement, layer );
+        ( *itS )->writePlaceData( aBoardFile, xpos, ypos, angle, refdes, placement, layer );
         ++itS;
     }
 
@@ -1343,16 +1315,16 @@ bool IDF3_COMPONENT::writePlaceData( std::ostream& aBoardFile )
 
 IDF3_BOARD::IDF3_BOARD( IDF3::CAD_TYPE aCadType )
 {
-    m_idfVer         = IDF_VERSION::IDF_V3;
-    m_cadType        = aCadType;
-    m_userPrec       = 5;
-    m_userScale      = 1.0;
-    m_userXoff       = 0.0;
-    m_userYoff       = 0.0;
+    m_idfVer = IDF_VERSION::IDF_V3;
+    m_cadType = aCadType;
+    m_userPrec = 5;
+    m_userScale = 1.0;
+    m_userXoff = 0.0;
+    m_userYoff = 0.0;
     m_brdFileVersion = 0;
     m_libFileVersion = 0;
-    m_refDesCounter  = 0;
-    m_unit           = IDF_UNIT::UNIT_MM;
+    m_refDesCounter = 0;
+    m_unit = IDF_UNIT::UNIT_MM;
 
     // unlike other outlines which are created as necessary,
     // the board outline always exists and its parent must
@@ -1384,8 +1356,7 @@ const std::string& IDF3_BOARD::GetNewRefDes( void )
 
 
 #ifndef DISABLE_IDF_OWNERSHIP
-bool IDF3_BOARD::checkComponentOwnership( int aSourceLine, const char* aSourceFunc,
-                                          IDF3_COMPONENT* aComponent )
+bool IDF3_BOARD::checkComponentOwnership( int aSourceLine, const char* aSourceFunc, IDF3_COMPONENT* aComponent )
 {
     if( !aComponent )
     {
@@ -1434,9 +1405,7 @@ bool IDF3_BOARD::setUnit( IDF3::IDF_UNIT aUnit, bool convert )
     switch( aUnit )
     {
     case IDF_UNIT::UNIT_MM:
-    case IDF_UNIT::UNIT_THOU:
-        m_unit = aUnit;
-        break;
+    case IDF_UNIT::UNIT_THOU: m_unit = aUnit; break;
 
     case IDF_UNIT::UNIT_TNM:
         ERROR_IDF << "\n* TNM unit is not supported; defaulting to mm\n";
@@ -1482,7 +1451,7 @@ bool IDF3_BOARD::setUnit( IDF3::IDF_UNIT aUnit, bool convert )
 
         while( its != ite )
         {
-            (*its)->SetUnit( aUnit );
+            ( *its )->SetUnit( aUnit );
             ++its;
         }
 
@@ -1495,7 +1464,7 @@ bool IDF3_BOARD::setUnit( IDF3::IDF_UNIT aUnit, bool convert )
 
         while( its != ite )
         {
-            (*its)->SetUnit( aUnit );
+            ( *its )->SetUnit( aUnit );
             ++its;
         }
 
@@ -1508,7 +1477,7 @@ bool IDF3_BOARD::setUnit( IDF3::IDF_UNIT aUnit, bool convert )
 
         while( its != ite )
         {
-            (*its)->SetUnit( aUnit );
+            ( *its )->SetUnit( aUnit );
             ++its;
         }
 
@@ -1521,7 +1490,7 @@ bool IDF3_BOARD::setUnit( IDF3::IDF_UNIT aUnit, bool convert )
 
         while( its != ite )
         {
-            (*its)->SetUnit( aUnit );
+            ( *its )->SetUnit( aUnit );
             ++its;
         }
 
@@ -1534,7 +1503,7 @@ bool IDF3_BOARD::setUnit( IDF3::IDF_UNIT aUnit, bool convert )
 
         while( its != ite )
         {
-            (*its)->SetUnit( aUnit );
+            ( *its )->SetUnit( aUnit );
             ++its;
         }
 
@@ -1565,7 +1534,6 @@ bool IDF3_BOARD::setUnit( IDF3::IDF_UNIT aUnit, bool convert )
             its->second->SetUnit( aUnit );
             ++its;
         }
-
     }
 
     return true;
@@ -1606,7 +1574,7 @@ void IDF3_BOARD::readBrdDrills( std::istream& aBoardFile, FILE_STATE& aBoardStat
 
     while( drill.read( aBoardFile, m_unit, aBoardState, m_idfVer ) )
     {
-        IDF_DRILL_DATA *dp = new IDF_DRILL_DATA;
+        IDF_DRILL_DATA* dp = new IDF_DRILL_DATA;
         *dp = drill;
 
         if( AddDrill( dp ) == nullptr )
@@ -1626,33 +1594,34 @@ void IDF3_BOARD::readBrdNotes( std::istream& aBoardFile, FILE_STATE& aBoardState
 
     while( note.readNote( aBoardFile, aBoardState, m_unit ) )
     {
-        IDF_NOTE *np = new IDF_NOTE;
+        IDF_NOTE* np = new IDF_NOTE;
         *np = note;
         m_notes.push_back( np );
     }
 }
 
 
-void IDF3_BOARD::readBrdPlacement( std::istream& aBoardFile, FILE_STATE& aBoardState,
-                                   bool aNoSubstituteOutlines )
+void IDF3_BOARD::readBrdPlacement( std::istream& aBoardFile, FILE_STATE& aBoardState, bool aNoSubstituteOutlines )
 {
     IDF3_COMP_OUTLINE_DATA oldata;
 
-    while( oldata.readPlaceData( aBoardFile, aBoardState, this, m_idfVer, aNoSubstituteOutlines ) );
+    while( oldata.readPlaceData( aBoardFile, aBoardState, this, m_idfVer, aNoSubstituteOutlines ) )
+        ;
 }
 
 
 void IDF3_BOARD::readBrdHeader( std::istream& aBoardFile, FILE_STATE& aBoardState )
 {
-    std::string iline;      // the input line
-    bool isComment;         // true if a line just read in is a comment line
+    std::string    iline;     // the input line
+    bool           isComment; // true if a line just read in is a comment line
     std::streampos pos;
-    int idx = 0;
-    bool quoted = false;
-    std::string token;
+    int            idx = 0;
+    bool           quoted = false;
+    std::string    token;
 
     // RECORD 1: ".HEADER" must be the very first line
-    while( !FetchIDFLine( aBoardFile, iline, isComment, pos ) && aBoardFile.good() );
+    while( !FetchIDFLine( aBoardFile, iline, isComment, pos ) && aBoardFile.good() )
+        ;
 
     if( !aBoardFile.good() )
         throw( IDF_ERROR( __FILE__, __FUNCTION__, __LINE__, "problems reading board header" ) );
@@ -1678,7 +1647,8 @@ void IDF3_BOARD::readBrdHeader( std::istream& aBoardFile, FILE_STATE& aBoardStat
     //      Source System [str]: ignored
     //      Date [str]: ignored
     //      Board File Version [int]: ignored
-    while( !FetchIDFLine( aBoardFile, iline, isComment, pos ) && aBoardFile.good() );
+    while( !FetchIDFLine( aBoardFile, iline, isComment, pos ) && aBoardFile.good() )
+        ;
 
     if( !aBoardFile.good() )
         throw( IDF_ERROR( __FILE__, __FUNCTION__, __LINE__, "problems reading board header, RECORD 2" ) );
@@ -1802,7 +1772,8 @@ void IDF3_BOARD::readBrdHeader( std::istream& aBoardFile, FILE_STATE& aBoardStat
     // RECORD 3:
     //      Board Name [str]: stored
     //      Units [str]: MM or THOU
-    while( !FetchIDFLine( aBoardFile, iline, isComment, pos ) && aBoardFile.good() );
+    while( !FetchIDFLine( aBoardFile, iline, isComment, pos ) && aBoardFile.good() )
+        ;
 
     if( !aBoardFile.good() )
         throw( IDF_ERROR( __FILE__, __FUNCTION__, __LINE__, "\n* problems reading board header, RECORD 2" ) );
@@ -1852,8 +1823,7 @@ void IDF3_BOARD::readBrdHeader( std::istream& aBoardFile, FILE_STATE& aBoardStat
         ostringstream ostr;
 
         ostr << "invalid IDF file\n";
-        ostr << "* HEADER section, RECORD 3, FIELD 2: expecting MM or THOU (got '" << token <<
-                "')\n";
+        ostr << "* HEADER section, RECORD 3, FIELD 2: expecting MM or THOU (got '" << token << "')\n";
 
         throw( IDF_ERROR( __FILE__, __FUNCTION__, __LINE__, ostr.str() ) );
     }
@@ -1862,7 +1832,8 @@ void IDF3_BOARD::readBrdHeader( std::istream& aBoardFile, FILE_STATE& aBoardStat
 
     // RECORD 4:
     //      .END_HEADER
-    while( !FetchIDFLine( aBoardFile, iline, isComment, pos ) && aBoardFile.good() );
+    while( !FetchIDFLine( aBoardFile, iline, isComment, pos ) && aBoardFile.good() )
+        ;
 
     if( ( !aBoardFile.good() && !aBoardFile.eof() ) || iline.empty() )
         throw( IDF_ERROR( __FILE__, __FUNCTION__, __LINE__, "problems reading board header, RECORD 4" ) );
@@ -1889,10 +1860,9 @@ void IDF3_BOARD::readBrdHeader( std::istream& aBoardFile, FILE_STATE& aBoardStat
 }
 
 
-void IDF3_BOARD::readBrdSection( std::istream& aBoardFile, FILE_STATE& aBoardState,
-                                 bool aNoSubstituteOutlines )
+void IDF3_BOARD::readBrdSection( std::istream& aBoardFile, FILE_STATE& aBoardState, bool aNoSubstituteOutlines )
 {
-    std::list< std::string > comments;  // comments associated with a section
+    std::list<std::string> comments; // comments associated with a section
 
     // Reads in .SECTION_ID or #COMMENTS
     // Expected SECTION IDs:
@@ -1908,21 +1878,21 @@ void IDF3_BOARD::readBrdSection( std::istream& aBoardFile, FILE_STATE& aBoardSta
     //      .DRILLED_HOLES
     //      .NOTES
     //      .PLACEMENT
-    std::string iline;      // the input line
-    bool isComment;         // true if a line just read in is a comment line
+    std::string    iline;     // the input line
+    bool           isComment; // true if a line just read in is a comment line
     std::streampos pos;
-    int idx = 0;
-    bool quoted = false;
-    std::string token;
+    int            idx = 0;
+    bool           quoted = false;
+    std::string    token;
 
     while( aBoardFile.good() )
     {
-        while( !FetchIDFLine( aBoardFile, iline, isComment, pos ) && aBoardFile.good() );
+        while( !FetchIDFLine( aBoardFile, iline, isComment, pos ) && aBoardFile.good() )
+            ;
 
         if( !aBoardFile.good() )
         {
-            if( aBoardFile.eof() && aBoardState >= FILE_STATE::FILE_HEADER &&
-                aBoardState < FILE_STATE::FILE_INVALID )
+            if( aBoardFile.eof() && aBoardState >= FILE_STATE::FILE_HEADER && aBoardState < FILE_STATE::FILE_INVALID )
             {
                 if( !comments.empty() )
                     ERROR_IDF << "[warning]: trailing comments in IDF file (comments will be lost)\n";
@@ -1930,8 +1900,7 @@ void IDF3_BOARD::readBrdSection( std::istream& aBoardFile, FILE_STATE& aBoardSta
                 return;
             }
 
-            throw( IDF_ERROR( __FILE__, __FUNCTION__, __LINE__,
-                              "problems reading board section" ) );
+            throw( IDF_ERROR( __FILE__, __FUNCTION__, __LINE__, "problems reading board section" ) );
         }
 
         if( isComment )
@@ -2001,13 +1970,12 @@ void IDF3_BOARD::readBrdSection( std::istream& aBoardFile, FILE_STATE& aBoardSta
             }
             catch( std::bad_alloc& )
             {
-                throw( IDF_ERROR( __FILE__, __FUNCTION__, __LINE__,
-                                  "could not create OTHER_OUTLINE object" ) );
+                throw( IDF_ERROR( __FILE__, __FUNCTION__, __LINE__, "could not create OTHER_OUTLINE object" ) );
             }
 
             if( op == nullptr )
 
-            op->SetUnit( m_unit );
+                op->SetUnit( m_unit );
             op->readData( aBoardFile, iline, m_idfVer );
 
             if( !comments.empty() )
@@ -2055,8 +2023,7 @@ void IDF3_BOARD::readBrdSection( std::istream& aBoardFile, FILE_STATE& aBoardSta
             }
             catch( std::bad_alloc& )
             {
-                throw( IDF_ERROR( __FILE__, __FUNCTION__, __LINE__,
-                                  "could not create ROUTE_OUTLINE object" ) );
+                throw( IDF_ERROR( __FILE__, __FUNCTION__, __LINE__, "could not create ROUTE_OUTLINE object" ) );
             }
 
             op->SetUnit( m_unit );
@@ -2096,8 +2063,7 @@ void IDF3_BOARD::readBrdSection( std::istream& aBoardFile, FILE_STATE& aBoardSta
             }
             catch( std::bad_alloc& )
             {
-                throw( IDF_ERROR( __FILE__, __FUNCTION__, __LINE__,
-                                  "could not create PLACE_OUTLINE object" ) );
+                throw( IDF_ERROR( __FILE__, __FUNCTION__, __LINE__, "could not create PLACE_OUTLINE object" ) );
             }
 
             op->SetUnit( m_unit );
@@ -2137,8 +2103,7 @@ void IDF3_BOARD::readBrdSection( std::istream& aBoardFile, FILE_STATE& aBoardSta
             }
             catch( std::bad_alloc& )
             {
-                throw( IDF_ERROR( __FILE__, __FUNCTION__, __LINE__,
-                                  "could not create ROUTE_KEEPOUT object" ) );
+                throw( IDF_ERROR( __FILE__, __FUNCTION__, __LINE__, "could not create ROUTE_KEEPOUT object" ) );
             }
 
             op->SetUnit( m_unit );
@@ -2374,7 +2339,7 @@ void IDF3_BOARD::readBoardFile( const std::string& aFileName, bool aNoSubstitute
 
     try
     {
-        brd.exceptions ( std::ios_base::badbit );
+        brd.exceptions( std::ios_base::badbit );
 
         if( brd.fail() )
         {
@@ -2385,10 +2350,10 @@ void IDF3_BOARD::readBoardFile( const std::string& aFileName, bool aNoSubstitute
         }
 
         brd.imbue( std::locale( "C" ) );
-        std::string iline;      // the input line
-        bool isComment;         // true if a line just read in is a comment line
+        std::string    iline;     // the input line
+        bool           isComment; // true if a line just read in is a comment line
         std::streampos pos;
-        FILE_STATE state = FILE_STATE::FILE_START;
+        FILE_STATE     state = FILE_STATE::FILE_START;
 
         // note: as per IDFv3 specification:
         //      "The Header section must be the first section in the file, the second
@@ -2429,7 +2394,8 @@ void IDF3_BOARD::readBoardFile( const std::string& aFileName, bool aNoSubstitute
             // and any non-comment item (non-compliance with IDFv3)
             while( brd.good() )
             {
-                while( !FetchIDFLine( brd, iline, isComment, pos ) && brd.good() );
+                while( !FetchIDFLine( brd, iline, isComment, pos ) && brd.good() )
+                    ;
 
                 // normally this is a fault but we have all the data in accordance with specs
                 if( ( !brd.good() && !brd.eof() ) || iline.empty() )
@@ -2453,7 +2419,7 @@ void IDF3_BOARD::readBoardFile( const std::string& aFileName, bool aNoSubstitute
     }
     catch( const std::exception& )
     {
-        brd.exceptions ( std::ios_base::goodbit );
+        brd.exceptions( std::ios_base::goodbit );
         CLOSE_STREAM( brd );
         throw;
     }
@@ -2462,24 +2428,22 @@ void IDF3_BOARD::readBoardFile( const std::string& aFileName, bool aNoSubstitute
 }
 
 
-void IDF3_BOARD::readLibSection( std::istream& aLibFile, FILE_STATE& aLibState [[maybe_unused]],
-                                 IDF3_BOARD* aBoard )
+void IDF3_BOARD::readLibSection( std::istream& aLibFile, FILE_STATE& aLibState [[maybe_unused]], IDF3_BOARD* aBoard )
 {
     if( aBoard == nullptr )
     {
-        throw( IDF_ERROR( __FILE__, __FUNCTION__, __LINE__,
-                          "\n* BUG: invoked with nullptr reference aBoard" ) );
+        throw( IDF_ERROR( __FILE__, __FUNCTION__, __LINE__, "\n* BUG: invoked with nullptr reference aBoard" ) );
     }
 
-    std::list< std::string > comments;  // comments associated with a section
+    std::list<std::string> comments; // comments associated with a section
 
     // Reads in .ELECTRICAL, .MECHANICAL or #COMMENTS
-    std::string iline;      // the input line
-    bool isComment;         // true if a line just read in is a comment line
-    std::streampos pos;
-    int idx = 0;
-    bool quoted = false;
-    std::string token;
+    std::string        iline;     // the input line
+    bool               isComment; // true if a line just read in is a comment line
+    std::streampos     pos;
+    int                idx = 0;
+    bool               quoted = false;
+    std::string        token;
     IDF3_COMP_OUTLINE* pout = nullptr;
 
     try
@@ -2493,7 +2457,8 @@ void IDF3_BOARD::readLibSection( std::istream& aLibFile, FILE_STATE& aLibState [
 
     while( aLibFile.good() )
     {
-        while( !FetchIDFLine( aLibFile, iline, isComment, pos ) && aLibFile.good() );
+        while( !FetchIDFLine( aLibFile, iline, isComment, pos ) && aLibFile.good() )
+            ;
 
         if( !aLibFile.good() && !aLibFile.eof() )
         {
@@ -2596,15 +2561,16 @@ void IDF3_BOARD::readLibSection( std::istream& aLibFile, FILE_STATE& aLibState [
 // read the library HEADER
 void IDF3_BOARD::readLibHeader( std::istream& aLibFile, FILE_STATE& aLibState )
 {
-    std::string iline;      // the input line
-    bool isComment;         // true if a line just read in is a comment line
+    std::string    iline;     // the input line
+    bool           isComment; // true if a line just read in is a comment line
     std::streampos pos;
-    int idx = 0;
-    bool quoted = false;
-    std::string token;
+    int            idx = 0;
+    bool           quoted = false;
+    std::string    token;
 
     // RECORD 1: ".HEADER" must be the very first line
-    while( !FetchIDFLine( aLibFile, iline, isComment, pos ) && aLibFile.good() );
+    while( !FetchIDFLine( aLibFile, iline, isComment, pos ) && aLibFile.good() )
+        ;
 
     if( !aLibFile.good() )
     {
@@ -2634,7 +2600,8 @@ void IDF3_BOARD::readLibHeader( std::istream& aLibFile, FILE_STATE& aLibState )
     //      Source System [str]: ignored
     //      Date [str]: ignored
     //      Library File Version [int]: ignored
-    while( !FetchIDFLine( aLibFile, iline, isComment, pos ) && aLibFile.good() );
+    while( !FetchIDFLine( aLibFile, iline, isComment, pos ) && aLibFile.good() )
+        ;
 
     if( !aLibFile.good() )
     {
@@ -2752,7 +2719,8 @@ void IDF3_BOARD::readLibHeader( std::istream& aLibFile, FILE_STATE& aLibState )
 
     // RECORD 3:
     //      .END_HEADER
-    while( !FetchIDFLine( aLibFile, iline, isComment, pos ) && aLibFile.good() );
+    while( !FetchIDFLine( aLibFile, iline, isComment, pos ) && aLibFile.good() )
+        ;
 
     if( ( !aLibFile.good() && !aLibFile.eof() ) || iline.empty() )
         throw( IDF_ERROR( __FILE__, __FUNCTION__, __LINE__, "problems reading library header, RECORD 3" ) );
@@ -2783,7 +2751,7 @@ void IDF3_BOARD::readLibFile( const std::string& aFileName )
 
     try
     {
-        lib.exceptions ( std::ios_base::badbit );
+        lib.exceptions( std::ios_base::badbit );
 
         if( lib.fail() )
         {
@@ -2798,11 +2766,12 @@ void IDF3_BOARD::readLibFile( const std::string& aFileName )
 
         readLibHeader( lib, state );
 
-        while( lib.good() ) readLibSection( lib, state, this );
+        while( lib.good() )
+            readLibSection( lib, state, this );
     }
     catch( const std::exception& )
     {
-        lib.exceptions ( std::ios_base::goodbit );
+        lib.exceptions( std::ios_base::goodbit );
         CLOSE_STREAM( lib );
         throw;
     }
@@ -2819,7 +2788,7 @@ bool IDF3_BOARD::ReadFile( const wxString& aFullFileName, bool aNoSubstituteOutl
 
     wxFileName brdname( aFullFileName );
     wxFileName libname( aFullFileName );
-    wxString ext = brdname.GetExt();
+    wxString   ext = brdname.GetExt();
 
     if( !ext.Cmp( wxT( "EMN" ) ) )
     {
@@ -2937,14 +2906,14 @@ bool IDF3_BOARD::writeLibFile( const std::string& aFileName )
             m_idfSource = "KiCad-IDF Framework";
 
         ostringstream fileDate;
-        fileDate << setfill( '0' ) << setw(4) << tdate.GetYear();
-        fileDate << "/" << setw(2) << tdate.GetMonth() << "/" << tdate.GetDay();
+        fileDate << setfill( '0' ) << setw( 4 ) << tdate.GetYear();
+        fileDate << "/" << setw( 2 ) << tdate.GetMonth() << "/" << tdate.GetDay();
         fileDate << "." << tdate.GetHour() << ":" << tdate.GetMinute() << ":" << tdate.GetSecond();
         m_libDate = fileDate.str();
 
         lib << ".HEADER\n";
         lib << "LIBRARY_FILE 3.0 \"Created by " << m_idfSource;
-        lib << "\" " << m_libDate << " " << (++m_libFileVersion ) << "\n";
+        lib << "\" " << m_libDate << " " << ( ++m_libFileVersion ) << "\n";
         lib << ".END_HEADER\n\n";
 
         std::map<std::string, IDF3_COMP_OUTLINE*>::iterator its = m_componentOutlines.begin();
@@ -2955,7 +2924,6 @@ bool IDF3_BOARD::writeLibFile( const std::string& aFileName )
             its->second->writeData( lib );
             ++its;
         }
-
     }
     catch( const std::exception& )
     {
@@ -2992,21 +2960,21 @@ void IDF3_BOARD::writeBoardFile( const std::string& aFileName )
             m_idfSource = "KiCad-IDF Framework";
 
         ostringstream fileDate;
-        fileDate << setfill( '0' ) << setw(4) << tdate.GetYear();
-        fileDate << "/" << setw(2) << tdate.GetMonth() << "/" << tdate.GetDay();
+        fileDate << setfill( '0' ) << setw( 4 ) << tdate.GetYear();
+        fileDate << "/" << setw( 2 ) << tdate.GetMonth() << "/" << tdate.GetDay();
         fileDate << "." << tdate.GetHour() << ":" << tdate.GetMinute() << ":" << tdate.GetSecond();
         m_brdDate = fileDate.str();
 
         brd << ".HEADER\n";
         brd << "BOARD_FILE 3.0 \"Created by " << m_idfSource;
-        brd << "\" " << m_brdDate << " " << (++m_brdFileVersion ) << "\n";
+        brd << "\" " << m_brdDate << " " << ( ++m_brdFileVersion ) << "\n";
 
         if( m_boardName.empty() )
             brd << "\"BOARD WITH NO NAME\" ";
         else
             brd << "\"" << m_boardName << "\" ";
 
-        brd << setw(1) << setfill( ' ' );
+        brd << setw( 1 ) << setfill( ' ' );
 
         if( m_unit == IDF3::IDF_UNIT::UNIT_MM )
             brd << "MM\n";
@@ -3024,7 +2992,7 @@ void IDF3_BOARD::writeBoardFile( const std::string& aFileName )
             std::map<std::string, OTHER_OUTLINE*>::iterator its = m_otherOutlines.begin();
             std::map<std::string, OTHER_OUTLINE*>::iterator ite = m_otherOutlines.end();
 
-            while(its != ite )
+            while( its != ite )
             {
                 its->second->writeData( brd );
                 ++its;
@@ -3040,7 +3008,7 @@ void IDF3_BOARD::writeBoardFile( const std::string& aFileName )
 
             while( its != ite )
             {
-                (*its)->writeData( brd );
+                ( *its )->writeData( brd );
                 ++its;
             }
 
@@ -3054,7 +3022,7 @@ void IDF3_BOARD::writeBoardFile( const std::string& aFileName )
 
             while( its != ite )
             {
-                (*its)->writeData( brd );
+                ( *its )->writeData( brd );
                 ++its;
             }
 
@@ -3068,7 +3036,7 @@ void IDF3_BOARD::writeBoardFile( const std::string& aFileName )
 
             while( its != ite )
             {
-                (*its)->writeData( brd );
+                ( *its )->writeData( brd );
                 ++its;
             }
 
@@ -3082,7 +3050,7 @@ void IDF3_BOARD::writeBoardFile( const std::string& aFileName )
 
             while( its != ite )
             {
-                (*its)->writeData( brd );
+                ( *its )->writeData( brd );
                 ++its;
             }
 
@@ -3096,7 +3064,7 @@ void IDF3_BOARD::writeBoardFile( const std::string& aFileName )
 
             while( its != ite )
             {
-                (*its)->writeData( brd );
+                ( *its )->writeData( brd );
                 ++its;
             }
 
@@ -3135,7 +3103,7 @@ void IDF3_BOARD::writeBoardFile( const std::string& aFileName )
 
             while( itbs != itbe )
             {
-                (*itbs)->write( brd, m_unit );
+                ( *itbs )->write( brd, m_unit );
                 ++itbs;
             }
 
@@ -3170,12 +3138,11 @@ void IDF3_BOARD::writeBoardFile( const std::string& aFileName )
 
             while( itns != itne )
             {
-                (*itns)->writeNote( brd, m_unit );
+                ( *itns )->writeNote( brd, m_unit );
                 ++itns;
             }
 
             brd << ".END_NOTES\n\n";
-
         }
 
         // Placement
@@ -3190,8 +3157,8 @@ void IDF3_BOARD::writeBoardFile( const std::string& aFileName )
                 ++itpcs;
             }
 
-            std::map< std::string, IDF3_COMPONENT*>::iterator itcs = m_components.begin();
-            std::map< std::string, IDF3_COMPONENT*>::iterator itce = m_components.end();
+            std::map<std::string, IDF3_COMPONENT*>::iterator itcs = m_components.begin();
+            std::map<std::string, IDF3_COMPONENT*>::iterator itce = m_components.end();
 
             // determine if there are any component outlines at all and avoid
             // writing an empty PLACEMENT section if there are no outlines.
@@ -3224,9 +3191,7 @@ void IDF3_BOARD::writeBoardFile( const std::string& aFileName )
 
                 brd << ".END_PLACEMENT\n";
             }
-
         }
-
     }
     catch( const std::exception& )
     {
@@ -3433,10 +3398,8 @@ size_t IDF3_BOARD::GetBoardOutlinesSize( void )
 }
 
 
-IDF_DRILL_DATA* IDF3_BOARD::AddBoardDrill( double aDia, double aXpos, double aYpos,
-                                           IDF3::KEY_PLATING aPlating,
-                                           const std::string& aHoleType,
-                                           IDF3::KEY_OWNER aOwner )
+IDF_DRILL_DATA* IDF3_BOARD::AddBoardDrill( double aDia, double aXpos, double aYpos, IDF3::KEY_PLATING aPlating,
+                                           const std::string& aHoleType, IDF3::KEY_OWNER aOwner )
 {
     IDF_DRILL_DATA* drill = nullptr;
 
@@ -3479,14 +3442,14 @@ bool IDF3_BOARD::DelBoardDrill( double aDia, double aXpos, double aYpos )
 
     std::list<IDF_DRILL_DATA*>::iterator sp = m_drills.begin();
     std::list<IDF_DRILL_DATA*>::iterator ep = m_drills.end();
-    bool rval = false;
+    bool                                 rval = false;
 
     while( sp != ep )
     {
-        if( (*sp)->Matches( aDia, aXpos, aYpos ) )
+        if( ( *sp )->Matches( aDia, aXpos, aYpos ) )
         {
 #ifndef DISABLE_IDF_OWNERSHIP
-            IDF3::KEY_OWNER keyo = (*sp)->GetDrillOwner();
+            IDF3::KEY_OWNER keyo = ( *sp )->GetDrillOwner();
 
             if( keyo == KEY_OWNER::UNOWNED || ( keyo == KEY_OWNER::MCAD && m_cadType == CAD_TYPE::CAD_MECH )
                 || ( keyo == KEY_OWNER::ECAD && m_cadType == CAD_TYPE::CAD_ELEC ) )
@@ -3504,17 +3467,11 @@ bool IDF3_BOARD::DelBoardDrill( double aDia, double aXpos, double aYpos )
 
                 switch( keyo )
                 {
-                case KEY_OWNER::ECAD:
-                    ostr << "ECAD";
-                    break;
+                case KEY_OWNER::ECAD: ostr << "ECAD"; break;
 
-                case KEY_OWNER::MCAD:
-                    ostr << "MCAD";
-                    break;
+                case KEY_OWNER::MCAD: ostr << "MCAD"; break;
 
-                default:
-                    ostr << "invalid: " << static_cast<int>( keyo );
-                    break;
+                default: ostr << "invalid: " << static_cast<int>( keyo ); break;
                 }
 
                 ostr << ") may not be modified by ";
@@ -3566,7 +3523,7 @@ bool IDF3_BOARD::AddSlot( double aWidth, double aLength, double aOrientation, do
         return false;
     }
 
-    IDF_POINT c[2];     // centers
+    IDF_POINT c[2]; // centers
     IDF_POINT pt[4];
 
     double a1 = aOrientation / 180.0 * M_PI;
@@ -3578,11 +3535,11 @@ bool IDF3_BOARD::AddSlot( double aWidth, double aLength, double aOrientation, do
     double dsa2 = d2 * sin( a2 );
     double dca2 = d2 * cos( a2 );
 
-    c[0].x  = aX + d1 * ca1;
-    c[0].y  = aY + d1 * sa1;
+    c[0].x = aX + d1 * ca1;
+    c[0].y = aY + d1 * sa1;
 
-    c[1].x  = aX - d1 * ca1;
-    c[1].y  = aY - d1 * sa1;
+    c[1].x = aX - d1 * ca1;
+    c[1].y = aY - d1 * sa1;
 
     pt[0].x = c[0].x - dca2;
     pt[0].y = c[0].y - dsa2;
@@ -3638,10 +3595,8 @@ bool IDF3_BOARD::AddSlot( double aWidth, double aLength, double aOrientation, do
 }
 
 
-IDF_DRILL_DATA* IDF3_BOARD::addCompDrill( double aDia, double aXpos, double aYpos,
-                                          IDF3::KEY_PLATING aPlating,
-                                          const std::string& aHoleType,
-                                          IDF3::KEY_OWNER aOwner,
+IDF_DRILL_DATA* IDF3_BOARD::addCompDrill( double aDia, double aXpos, double aYpos, IDF3::KEY_PLATING aPlating,
+                                          const std::string& aHoleType, IDF3::KEY_OWNER aOwner,
                                           const std::string& aRefDes )
 {
     // first find the matching component; if it doesn't exist we must create it somehow -
@@ -3850,7 +3805,8 @@ bool IDF3_BOARD::DelComponent( size_t aIndex )
 
     std::map<std::string, IDF3_COMPONENT*>::iterator it = m_components.begin();
 
-    while( aIndex-- > 0 ) ++it;
+    while( aIndex-- > 0 )
+        ++it;
 
 #ifndef DISABLE_IDF_OWNERSHIP
     if( !checkComponentOwnership( __LINE__, __FUNCTION__, it->second ) )
@@ -3870,7 +3826,7 @@ size_t IDF3_BOARD::GetComponentsSize( void )
 }
 
 
-std::map< std::string, IDF3_COMPONENT* >* IDF3_BOARD::GetComponents( void )
+std::map<std::string, IDF3_COMPONENT*>* IDF3_BOARD::GetComponents( void )
 {
     return &m_components;
 }
@@ -3890,7 +3846,7 @@ IDF3_COMPONENT* IDF3_BOARD::FindComponent( const std::string& aRefDes )
 IDF3_COMP_OUTLINE* IDF3_BOARD::GetComponentOutline( const wxString& aFullFileName )
 {
     std::string fname = TO_UTF8( aFullFileName );
-    wxFileName idflib( aFullFileName );
+    wxFileName  idflib( aFullFileName );
 
     if( !idflib.IsOk() )
     {
@@ -3906,7 +3862,7 @@ IDF3_COMP_OUTLINE* IDF3_BOARD::GetComponentOutline( const wxString& aFullFileNam
     {
         ostringstream ostr;
         ostr << __FILE__ << ":" << __LINE__ << ":" << __FUNCTION__ << "(): \n";
-        cerr << "* no such file: '" << fname  << "'";
+        cerr << "* no such file: '" << fname << "'";
         m_errormsg = ostr.str();
 
         return nullptr;
@@ -3948,7 +3904,7 @@ IDF3_COMP_OUTLINE* IDF3_BOARD::GetComponentOutline( const wxString& aFullFileNam
 
     try
     {
-        model.exceptions ( std::ios_base::badbit );
+        model.exceptions( std::ios_base::badbit );
 
         if( model.fail() )
         {
@@ -3959,13 +3915,14 @@ IDF3_COMP_OUTLINE* IDF3_BOARD::GetComponentOutline( const wxString& aFullFileNam
         }
 
         model.imbue( std::locale( "C" ) );
-        std::string iline;      // the input line
-        bool isComment;         // true if a line just read in is a comment line
+        std::string    iline;     // the input line
+        bool           isComment; // true if a line just read in is a comment line
         std::streampos pos;
 
         while( true )
         {
-            while( !FetchIDFLine( model, iline, isComment, pos ) && model.good() );
+            while( !FetchIDFLine( model, iline, isComment, pos ) && model.good() )
+                ;
 
             if( !model.good() )
             {
@@ -4000,7 +3957,7 @@ IDF3_COMP_OUTLINE* IDF3_BOARD::GetComponentOutline( const wxString& aFullFileNam
     catch( const std::exception& e )
     {
         delete cp;
-        model.exceptions ( std::ios_base::goodbit );
+        model.exceptions( std::ios_base::goodbit );
         CLOSE_STREAM( model );
         m_errormsg = e.what();
         return nullptr;
@@ -4016,7 +3973,7 @@ IDF3_COMP_OUTLINE* IDF3_BOARD::GetComponentOutline( const wxString& aFullFileNam
 
     while( lsts != lste )
     {
-        if( ! lsts->compare( uid ) )
+        if( !lsts->compare( uid ) )
         {
             oldp = GetComponentOutline( uid );
 
@@ -4081,7 +4038,7 @@ IDF3_COMP_OUTLINE* IDF3_BOARD::GetComponentOutline( const wxString& aFullFileNam
 
     while( ufls != ufle )
     {
-        if( ! ufls->second.compare( uid ) )
+        if( !ufls->second.compare( uid ) )
         {
             oldfname = ufls->first;
             break;
@@ -4103,7 +4060,7 @@ IDF3_COMP_OUTLINE* IDF3_BOARD::GetComponentOutline( const wxString& aFullFileNam
 
 IDF3_COMP_OUTLINE* IDF3_BOARD::GetComponentOutline( const std::string& aComponentID )
 {
-    std::map< std::string, IDF3_COMP_OUTLINE*>::iterator its = m_componentOutlines.find( aComponentID );
+    std::map<std::string, IDF3_COMP_OUTLINE*>::iterator its = m_componentOutlines.find( aComponentID );
 
     if( its != m_componentOutlines.end() )
         return its->second;
@@ -4112,8 +4069,7 @@ IDF3_COMP_OUTLINE* IDF3_BOARD::GetComponentOutline( const std::string& aComponen
 }
 
 
-IDF3_COMP_OUTLINE* IDF3_BOARD::GetComponentOutline( const std::string& aGeomName,
-                                                    const std::string& aPartName )
+IDF3_COMP_OUTLINE* IDF3_BOARD::GetComponentOutline( const std::string& aGeomName, const std::string& aPartName )
 {
     IDF3_COMP_OUTLINE* cp = GetComponentOutline( aGeomName + "_" + aPartName );
 
@@ -4142,11 +4098,10 @@ IDF3_COMP_OUTLINE* IDF3_BOARD::GetComponentOutline( const std::string& aGeomName
 }
 
 
-IDF3_COMP_OUTLINE* IDF3_BOARD::GetInvalidOutline( const std::string& aGeomName,
-                                                  const std::string& aPartName )
+IDF3_COMP_OUTLINE* IDF3_BOARD::GetInvalidOutline( const std::string& aGeomName, const std::string& aPartName )
 {
     std::string uid;
-    bool empty = false;
+    bool        empty = false;
 
     if( aGeomName.empty() && aPartName.empty() )
     {
@@ -4379,8 +4334,8 @@ void IDF3_BOARD::Clear( void )
     m_boardName.clear();
     m_boardOutline.setThickness( thickness );
 
-    m_unit      = IDF_UNIT::UNIT_MM;
+    m_unit = IDF_UNIT::UNIT_MM;
     m_userScale = 1.0;
-    m_userXoff  = 0.0;
-    m_userYoff  = 0.0;
+    m_userXoff = 0.0;
+    m_userYoff = 0.0;
 }

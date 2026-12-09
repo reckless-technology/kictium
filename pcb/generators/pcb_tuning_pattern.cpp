@@ -99,7 +99,8 @@ TUNING_STATUS_VIEW_ITEM::TUNING_STATUS_VIEW_ITEM( PCB_BASE_EDIT_FRAME* aFrame ) 
         m_max( 0.0 ),
         m_current( 0.0 ),
         m_isTimeDomain( false )
-{ }
+{
+}
 
 
 wxString TUNING_STATUS_VIEW_ITEM::GetClass() const
@@ -107,13 +108,21 @@ wxString TUNING_STATUS_VIEW_ITEM::GetClass() const
     return wxT( "TUNING_STATUS" );
 }
 
-#if defined(DEBUG)
-void TUNING_STATUS_VIEW_ITEM::Show( int nestLevel, std::ostream& os ) const  {}
+#if defined( DEBUG )
+void TUNING_STATUS_VIEW_ITEM::Show( int nestLevel, std::ostream& os ) const
+{
+}
 #endif
 
 
-VECTOR2I TUNING_STATUS_VIEW_ITEM::GetPosition() const  { return m_pos; }
-void     TUNING_STATUS_VIEW_ITEM::SetPosition( const VECTOR2I& aPos )  { m_pos = aPos; };
+VECTOR2I TUNING_STATUS_VIEW_ITEM::GetPosition() const
+{
+    return m_pos;
+}
+void TUNING_STATUS_VIEW_ITEM::SetPosition( const VECTOR2I& aPos )
+{
+    m_pos = aPos;
+};
 
 
 void TUNING_STATUS_VIEW_ITEM::SetMinMax( const double aMin, const double aMax )
@@ -211,10 +220,10 @@ void TUNING_STATUS_VIEW_ITEM::ViewDraw( int aLayer, KIGFX::VIEW* aView ) const
 
     int      glyphWidth = textDims.GlyphSize.x;
     VECTOR2I margin( KiROUND( glyphWidth * 0.4 ), glyphWidth );
-    int scopeLines = m_scopeLine.IsEmpty() ? 0 : 1;
-    int valueLines = 1 + ( m_hasSignalValue ? 1 : 0 );
-    int totalHeaderLines = scopeLines + 1;
-    int totalLines = totalHeaderLines + valueLines;
+    int      scopeLines = m_scopeLine.IsEmpty() ? 0 : 1;
+    int      valueLines = 1 + ( m_hasSignalValue ? 1 : 0 );
+    int      totalHeaderLines = scopeLines + 1;
+    int      totalLines = totalHeaderLines + valueLines;
     VECTOR2I size( glyphWidth * 38 + margin.x * 2,
                    headerDims.GlyphSize.y * totalLines + textDims.GlyphSize.y * valueLines );
     VECTOR2I offset( margin.x * 2, -( size.y + margin.y * 2 ) );
@@ -228,8 +237,7 @@ void TUNING_STATUS_VIEW_ITEM::ViewDraw( int aLayer, KIGFX::VIEW* aView ) const
         KIGFX::COLOR4D bgColor( wxSystemSettings::GetColour( wxSYS_COLOUR_BTNFACE ) );
         gal->SetFillColor( bgColor.WithAlpha( 0.9 ) );
 
-        gal->DrawRectangle( GetPosition() + offset - margin,
-                            GetPosition() + offset + size + margin );
+        gal->DrawRectangle( GetPosition() + offset - margin, GetPosition() + offset + size + margin );
         gal->Restore();
         return;
     }
@@ -341,10 +349,10 @@ static std::string tuningToString( const LENGTH_TUNING_MODE aTuning )
 {
     switch( aTuning )
     {
-    case LENGTH_TUNING_MODE::SINGLE:         return "single";
-    case LENGTH_TUNING_MODE::DIFF_PAIR:      return "diff_pair";
+    case LENGTH_TUNING_MODE::SINGLE: return "single";
+    case LENGTH_TUNING_MODE::DIFF_PAIR: return "diff_pair";
     case LENGTH_TUNING_MODE::DIFF_PAIR_SKEW: return "diff_pair_skew";
-    default:            wxFAIL;              return "";
+    default: wxFAIL; return "";
     }
 }
 
@@ -353,10 +361,10 @@ static LENGTH_TUNING_MODE fromPNSMode( PNS::ROUTER_MODE aRouterMode )
 {
     switch( aRouterMode )
     {
-    case PNS::PNS_MODE_TUNE_SINGLE:         return LENGTH_TUNING_MODE::SINGLE;
-    case PNS::PNS_MODE_TUNE_DIFF_PAIR:      return LENGTH_TUNING_MODE::DIFF_PAIR;
+    case PNS::PNS_MODE_TUNE_SINGLE: return LENGTH_TUNING_MODE::SINGLE;
+    case PNS::PNS_MODE_TUNE_DIFF_PAIR: return LENGTH_TUNING_MODE::DIFF_PAIR;
     case PNS::PNS_MODE_TUNE_DIFF_PAIR_SKEW: return LENGTH_TUNING_MODE::DIFF_PAIR_SKEW;
-    default:                                return LENGTH_TUNING_MODE::SINGLE;
+    default: return LENGTH_TUNING_MODE::SINGLE;
     }
 }
 
@@ -381,10 +389,10 @@ static std::string statusToString( const PNS::MEANDER_PLACER_BASE::TUNING_STATUS
 {
     switch( aStatus )
     {
-    case PNS::MEANDER_PLACER_BASE::TOO_LONG:  return "too_long";
+    case PNS::MEANDER_PLACER_BASE::TOO_LONG: return "too_long";
     case PNS::MEANDER_PLACER_BASE::TOO_SHORT: return "too_short";
-    case PNS::MEANDER_PLACER_BASE::TUNED:     return "tuned";
-    default:           wxFAIL;                return "";
+    case PNS::MEANDER_PLACER_BASE::TUNED: return "tuned";
+    default: wxFAIL; return "";
     }
 }
 
@@ -410,9 +418,9 @@ static std::string sideToString( const PNS::MEANDER_SIDE aValue )
     switch( aValue )
     {
     case PNS::MEANDER_SIDE_DEFAULT: return "default";
-    case PNS::MEANDER_SIDE_LEFT:    return "left";
-    case PNS::MEANDER_SIDE_RIGHT:   return "right";
-    default:        wxFAIL;         return "";
+    case PNS::MEANDER_SIDE_LEFT: return "left";
+    case PNS::MEANDER_SIDE_RIGHT: return "right";
+    default: wxFAIL; return "";
     }
 }
 
@@ -420,8 +428,7 @@ static std::string sideToString( const PNS::MEANDER_SIDE aValue )
 // Recompute if chain name changed, board pointer changed, or total pad count on the board changed.
 // Pad count change is a low-cost proxy for edits that might affect bridging.  The bridging
 // computation itself is delegated to the shared helper in net_chain_bridging.h.
-long long PCB_TUNING_PATTERN::GetCachedBridgingLength( BOARD* aBoard, const wxString& aNetChain,
-                                                       double* aDelayIUOut )
+long long PCB_TUNING_PATTERN::GetCachedBridgingLength( BOARD* aBoard, const wxString& aNetChain, double* aDelayIUOut )
 {
     if( !aBoard )
         return 0;
@@ -430,8 +437,7 @@ long long PCB_TUNING_PATTERN::GetCachedBridgingLength( BOARD* aBoard, const wxSt
     for( FOOTPRINT* fp : aBoard->Footprints() )
         padCount += fp->Pads().size();
 
-    bool invalid = ( aNetChain != m_cachedBridgingSignal )
-                   || ( aBoard != m_cachedBridgingBoardPtr )
+    bool invalid = ( aNetChain != m_cachedBridgingSignal ) || ( aBoard != m_cachedBridgingBoardPtr )
                    || ( padCount != m_cachedBridgingPadCount );
 
     if( invalid )
@@ -453,8 +459,7 @@ long long PCB_TUNING_PATTERN::GetCachedBridgingLength( BOARD* aBoard, const wxSt
 }
 
 
-PCB_TUNING_PATTERN::PCB_TUNING_PATTERN( BOARD_ITEM* aParent, PCB_LAYER_ID aLayer,
-                                        LENGTH_TUNING_MODE aMode ) :
+PCB_TUNING_PATTERN::PCB_TUNING_PATTERN( BOARD_ITEM* aParent, PCB_LAYER_ID aLayer, LENGTH_TUNING_MODE aMode ) :
         PCB_GENERATOR( aParent, aLayer ),
         m_trackWidth( 0 ),
         m_diffPairGap( 0 ),
@@ -479,20 +484,19 @@ bool PCB_TUNING_PATTERN::baselineValid()
 {
     if( m_tuningMode == DIFF_PAIR )
     {
-        return( m_baseLine && m_baseLine->PointCount() > 1
-                    && m_baseLineCoupled && m_baseLineCoupled->PointCount() > 1 );
+        return ( m_baseLine && m_baseLine->PointCount() > 1 && m_baseLineCoupled
+                 && m_baseLineCoupled->PointCount() > 1 );
     }
     else
     {
-        return( m_baseLine && m_baseLine->PointCount() > 1 );
+        return ( m_baseLine && m_baseLine->PointCount() > 1 );
     }
 }
 
 
-PCB_TUNING_PATTERN* PCB_TUNING_PATTERN::CreateNew( GENERATOR_TOOL* aTool [[maybe_unused]],
-                                                   PCB_BASE_EDIT_FRAME* aFrame [[maybe_unused]],
-                                                   BOARD_CONNECTED_ITEM* aStartItem,
-                                                   LENGTH_TUNING_MODE aMode )
+PCB_TUNING_PATTERN* PCB_TUNING_PATTERN::CreateNew( GENERATOR_TOOL*       aTool [[maybe_unused]],
+                                                   PCB_BASE_EDIT_FRAME*  aFrame [[maybe_unused]],
+                                                   BOARD_CONNECTED_ITEM* aStartItem, LENGTH_TUNING_MODE aMode )
 {
     BOARD*                 board = aStartItem->GetBoard();
     BOARD_DESIGN_SETTINGS& bds = board->GetDesignSettings();
@@ -544,25 +548,20 @@ PCB_TUNING_PATTERN* PCB_TUNING_PATTERN::CreateNew( GENERATOR_TOOL* aTool [[maybe
                 // Subtract bridging so the copper-only budget aligns with the DRC check.
                 MINOPTMAX<int> adjustedTarget = chainConstraint.GetValue();
                 double         bridgingDelayIU = 0.0;
-                long long      bridging = pattern->GetCachedBridgingLength( board, chainName,
-                                                                            &bridgingDelayIU );
+                long long      bridging = pattern->GetCachedBridgingLength( board, chainName, &bridgingDelayIU );
 
                 if( bridging > 0 )
                 {
-                    long long bridgingIU = isTimeDomain ? static_cast<long long>( bridgingDelayIU )
-                                                       : bridging;
+                    long long bridgingIU = isTimeDomain ? static_cast<long long>( bridgingDelayIU ) : bridging;
 
                     if( adjustedTarget.HasMin() )
-                        adjustedTarget.SetMin( SubtractBridgingClamped( adjustedTarget.Min(),
-                                                                        bridgingIU ) );
+                        adjustedTarget.SetMin( SubtractBridgingClamped( adjustedTarget.Min(), bridgingIU ) );
 
                     if( adjustedTarget.HasOpt() )
-                        adjustedTarget.SetOpt( SubtractBridgingClamped( adjustedTarget.Opt(),
-                                                                        bridgingIU ) );
+                        adjustedTarget.SetOpt( SubtractBridgingClamped( adjustedTarget.Opt(), bridgingIU ) );
 
                     if( adjustedTarget.HasMax() )
-                        adjustedTarget.SetMax( SubtractBridgingClamped( adjustedTarget.Max(),
-                                                                        bridgingIU ) );
+                        adjustedTarget.SetMax( SubtractBridgingClamped( adjustedTarget.Max(), bridgingIU ) );
                 }
 
                 pattern->m_hasRuleTarget = true;
@@ -647,10 +646,10 @@ PNS::MEANDER_SETTINGS& PCB_TUNING_PATTERN::DefaultSettings( BOARD_DESIGN_SETTING
 {
     switch( aMode )
     {
-    case DIFF_PAIR:      return aBds.m_DiffPairMeanderSettings;
+    case DIFF_PAIR: return aBds.m_DiffPairMeanderSettings;
     case DIFF_PAIR_SKEW: return aBds.m_SkewMeanderSettings;
     case SINGLE:
-    default:             return aBds.m_SingleTrackMeanderSettings;
+    default: return aBds.m_SingleTrackMeanderSettings;
     }
 }
 
@@ -738,15 +737,13 @@ void PCB_TUNING_PATTERN::EditStart( GENERATOR_TOOL* aTool, BOARD* aBoard, BOARD_
     {
         VECTOR2I centerlineOffsetEnd;
 
-        if( m_tuningMode == DIFF_PAIR && m_baseLineCoupled
-            && m_baseLineCoupled->SegmentCount() > 0 )
+        if( m_tuningMode == DIFF_PAIR && m_baseLineCoupled && m_baseLineCoupled->SegmentCount() > 0 )
         {
-            centerlineOffsetEnd =
-                    ( m_baseLineCoupled->CLastPoint() - m_baseLine->CLastPoint() ) / 2;
+            centerlineOffsetEnd = ( m_baseLineCoupled->CLastPoint() - m_baseLine->CLastPoint() ) / 2;
         }
 
-        SEG baseEnd = m_baseLine && m_baseLine->SegmentCount() > 0 ? m_baseLine->CSegment( -1 )
-                                                                   : SEG( m_origin, m_end );
+        SEG baseEnd =
+                m_baseLine && m_baseLine->SegmentCount() > 0 ? m_baseLine->CSegment( -1 ) : SEG( m_origin, m_end );
 
         baseEnd.A += centerlineOffsetEnd;
         baseEnd.B += centerlineOffsetEnd;
@@ -792,8 +789,7 @@ void PCB_TUNING_PATTERN::EditStart( GENERATOR_TOOL* aTool, BOARD* aBoard, BOARD_
 
         if( m_tuningMode == SINGLE )
         {
-            if( resolver->QueryConstraint( PNS::CONSTRAINT_TYPE::CT_LENGTH,
-                                           &pnsItem, nullptr, layer, &constraint ) )
+            if( resolver->QueryConstraint( PNS::CONSTRAINT_TYPE::CT_LENGTH, &pnsItem, nullptr, layer, &constraint ) )
             {
                 if( constraint.m_IsTimeDomain )
                 {
@@ -829,8 +825,8 @@ void PCB_TUNING_PATTERN::EditStart( GENERATOR_TOOL* aTool, BOARD* aBoard, BOARD_
 
             if( m_tuningMode == DIFF_PAIR )
             {
-                if( resolver->QueryConstraint( PNS::CONSTRAINT_TYPE::CT_LENGTH,
-                                               &pnsItem, &pnsCoupledItem, layer, &constraint ) )
+                if( resolver->QueryConstraint( PNS::CONSTRAINT_TYPE::CT_LENGTH, &pnsItem, &pnsCoupledItem, layer,
+                                               &constraint ) )
                 {
                     if( constraint.m_IsTimeDomain )
                     {
@@ -854,8 +850,8 @@ void PCB_TUNING_PATTERN::EditStart( GENERATOR_TOOL* aTool, BOARD* aBoard, BOARD_
             }
             else
             {
-                if( resolver->QueryConstraint( PNS::CONSTRAINT_TYPE::CT_DIFF_PAIR_SKEW,
-                                               &pnsItem, &pnsCoupledItem, layer, &constraint ) )
+                if( resolver->QueryConstraint( PNS::CONSTRAINT_TYPE::CT_DIFF_PAIR_SKEW, &pnsItem, &pnsCoupledItem,
+                                               layer, &constraint ) )
                 {
                     if( constraint.m_IsTimeDomain )
                     {
@@ -877,9 +873,8 @@ void PCB_TUNING_PATTERN::EditStart( GENERATOR_TOOL* aTool, BOARD* aBoard, BOARD_
 }
 
 
-static std::optional<PNS::LINE> getPNSLine( const VECTOR2I& aStart, const VECTOR2I& aEnd,
-                                            PNS::ROUTER* router, int layer, VECTOR2I& aStartOut,
-                                            VECTOR2I& aEndOut )
+static std::optional<PNS::LINE> getPNSLine( const VECTOR2I& aStart, const VECTOR2I& aEnd, PNS::ROUTER* router,
+                                            int layer, VECTOR2I& aStartOut, VECTOR2I& aEndOut )
 {
     PNS::NODE* world = router->GetWorld();
 
@@ -902,9 +897,8 @@ static std::optional<PNS::LINE> getPNSLine( const VECTOR2I& aStart, const VECTOR
 }
 
 
-bool PCB_TUNING_PATTERN::initBaseLine( PNS::ROUTER* aRouter, int aPNSLayer, BOARD* aBoard,
-                                       VECTOR2I& aStart, VECTOR2I& aEnd, NETINFO_ITEM* aNet,
-                                       std::optional<SHAPE_LINE_CHAIN>& aBaseLine )
+bool PCB_TUNING_PATTERN::initBaseLine( PNS::ROUTER* aRouter, int aPNSLayer, BOARD* aBoard, VECTOR2I& aStart,
+                                       VECTOR2I& aEnd, NETINFO_ITEM* aNet, std::optional<SHAPE_LINE_CHAIN>& aBaseLine )
 {
     PNS::NODE* world = aRouter->GetWorld();
 
@@ -965,8 +959,7 @@ bool PCB_TUNING_PATTERN::initBaseLines( PNS::ROUTER* aRouter, int aPNSLayer, BOA
             VECTOR2I coupledStart = PNS::HELPERS::SnapToNearestTrack( m_origin, aBoard, coupledNet, nullptr );
             VECTOR2I coupledEnd = PNS::HELPERS::SnapToNearestTrack( m_end, aBoard, coupledNet, nullptr );
 
-            return initBaseLine( aRouter, aPNSLayer, aBoard, coupledStart, coupledEnd, coupledNet,
-                                 m_baseLineCoupled );
+            return initBaseLine( aRouter, aPNSLayer, aBoard, coupledStart, coupledEnd, coupledNet, m_baseLineCoupled );
         }
 
         return false;
@@ -993,8 +986,8 @@ public:
     }
 
 private:
-    PCB_TUNING_PATTERN*  m_pattern;
-    bool                 m_wasLocked;
+    PCB_TUNING_PATTERN* m_pattern;
+    bool                m_wasLocked;
 };
 
 
@@ -1002,8 +995,8 @@ bool PCB_TUNING_PATTERN::removeToBaseline( PNS::ROUTER* aRouter, int aPNSLayer, 
 {
     VECTOR2I startSnapPoint, endSnapPoint;
 
-    std::optional<PNS::LINE> pnsLine = getPNSLine( aBaseLine.CPoint( 0 ), aBaseLine.CLastPoint(), aRouter,
-                                                   aPNSLayer, startSnapPoint, endSnapPoint );
+    std::optional<PNS::LINE> pnsLine = getPNSLine( aBaseLine.CPoint( 0 ), aBaseLine.CLastPoint(), aRouter, aPNSLayer,
+                                                   startSnapPoint, endSnapPoint );
 
     wxCHECK( pnsLine, false );
 
@@ -1043,7 +1036,7 @@ void PCB_TUNING_PATTERN::Remove( GENERATOR_TOOL* aTool, BOARD* aBoard [[maybe_un
 
     aTool->Router()->SyncWorld();
 
-    PNS::ROUTER* router = aTool->Router();
+    PNS::ROUTER*     router = aTool->Router();
     PNS_KICAD_IFACE* iface = aTool->GetInterface();
 
     aCommit->Remove( this );
@@ -1096,7 +1089,7 @@ bool PCB_TUNING_PATTERN::recoverBaseline( PNS::ROUTER* aRouter, int aPNSLayer )
     PNS::SOLID queryItem;
 
     SHAPE_LINE_CHAIN* chain = static_cast<SHAPE_LINE_CHAIN*>( getOutline().Clone() );
-    queryItem.SetShape( chain );        // PNS::SOLID takes ownership
+    queryItem.SetShape( chain ); // PNS::SOLID takes ownership
     queryItem.SetLayer( aPNSLayer );
 
     int lineWidth = 0;
@@ -1123,8 +1116,7 @@ bool PCB_TUNING_PATTERN::recoverBaseline( PNS::ROUTER* aRouter, int aPNSLayer )
                 lineWidth = li->Width();
         }
 
-        if( chain->PointInside( item->Anchor( 0 ), 10 )
-            && chain->PointInside( item->Anchor( 1 ), 10 ) )
+        if( chain->PointInside( item->Anchor( 0 ), 10 ) && chain->PointInside( item->Anchor( 1 ), 10 ) )
         {
             branch->Remove( item );
         }
@@ -1147,7 +1139,7 @@ bool PCB_TUNING_PATTERN::recoverBaseline( PNS::ROUTER* aRouter, int aPNSLayer )
         if( m_tuningMode == DIFF_PAIR )
         {
             NETINFO_ITEM* recoverCoupledNet = GetBoard()->DpCoupledNet( recoverNet );
-            PNS::LINE recoverLineCoupled;
+            PNS::LINE     recoverLineCoupled;
 
             recoverLineCoupled.SetLayer( aPNSLayer );
             recoverLineCoupled.SetWidth( lineWidth );
@@ -1173,8 +1165,8 @@ bool PCB_TUNING_PATTERN::resetToBaseline( GENERATOR_TOOL* aTool, int aPNSLayer, 
     PNS::NODE*       world = router->GetWorld();
     VECTOR2I         startSnapPoint, endSnapPoint;
 
-    std::optional<PNS::LINE> pnsLine = getPNSLine( aBaseLine.CPoint( 0 ), aBaseLine.CLastPoint(), router,
-                                                   aPNSLayer, startSnapPoint, endSnapPoint );
+    std::optional<PNS::LINE> pnsLine = getPNSLine( aBaseLine.CPoint( 0 ), aBaseLine.CLastPoint(), router, aPNSLayer,
+                                                   startSnapPoint, endSnapPoint );
 
     if( !pnsLine )
     {
@@ -1363,7 +1355,7 @@ bool PCB_TUNING_PATTERN::Update( GENERATOR_TOOL* aTool, BOARD* aBoard, BOARD_COM
             return false;
         }
 
-    if( m_tuningMode == DIFF_PAIR )
+        if( m_tuningMode == DIFF_PAIR )
         {
             if( !resetToBaseline( aTool, pnslayer, *m_baseLineCoupled, false ) )
             {
@@ -1410,8 +1402,8 @@ bool PCB_TUNING_PATTERN::Update( GENERATOR_TOOL* aTool, BOARD* aBoard, BOARD_COM
     {
         if( PNS::DP_MEANDER_PLACER* dpPlacer = dynamic_cast<PNS::DP_MEANDER_PLACER*>( placer ) )
         {
-        m_trackWidth = dpPlacer->GetOriginPair().Dimensions().Width();
-        m_diffPairGap = dpPlacer->GetOriginPair().Dimensions().Gap();
+            m_trackWidth = dpPlacer->GetOriginPair().Dimensions().Width();
+            m_diffPairGap = dpPlacer->GetOriginPair().Dimensions().Gap();
         }
         else
         {
@@ -1427,18 +1419,16 @@ bool PCB_TUNING_PATTERN::Update( GENERATOR_TOOL* aTool, BOARD* aBoard, BOARD_COM
 
     // Take the display units from the board, which tracks the frame's user units; time-domain
     // tuning always displays in picoseconds.
-    EDA_UNITS units = m_settings.m_isTimeDomain ? EDA_UNITS::PS
-                                                : ( aBoard ? aBoard->GetUserUnits() : EDA_UNITS::MM );
+    EDA_UNITS units = m_settings.m_isTimeDomain ? EDA_UNITS::PS : ( aBoard ? aBoard->GetUserUnits() : EDA_UNITS::MM );
     m_tuningInfo.Printf( wxS( "%s (%s)" ),
-                         EDA_UNIT_UTILS::UI::MessageTextFromValue( pcbIUScale, units,
-                                                                   (double) m_tuningLength ),
+                         EDA_UNIT_UTILS::UI::MessageTextFromValue( pcbIUScale, units, (double) m_tuningLength ),
                          StatusMessage( m_tuningStatus ) );
 
     return true;
 }
 
 
-void PCB_TUNING_PATTERN::EditFinish( GENERATOR_TOOL* aTool, BOARD* aBoard, BOARD_COMMIT* aCommit  )
+void PCB_TUNING_PATTERN::EditFinish( GENERATOR_TOOL* aTool, BOARD* aBoard, BOARD_COMMIT* aCommit )
 {
     if( !( GetFlags() & IN_EDIT ) )
     {
@@ -1447,11 +1437,11 @@ void PCB_TUNING_PATTERN::EditFinish( GENERATOR_TOOL* aTool, BOARD* aBoard, BOARD
     }
     ClearFlags( IN_EDIT ); // Clear the editing flag
 
-    KIGFX::VIEW*      view = aTool->GetManager()->GetView();
-    PNS::ROUTER*      router = aTool->Router();
-    PNS_KICAD_IFACE*  iface = aTool->GetInterface();
-    SHAPE_LINE_CHAIN  bounds = getOutline();
-    int               epsilon = aBoard->GetDesignSettings().GetDRCEpsilon();
+    KIGFX::VIEW*     view = aTool->GetManager()->GetView();
+    PNS::ROUTER*     router = aTool->Router();
+    PNS_KICAD_IFACE* iface = aTool->GetInterface();
+    SHAPE_LINE_CHAIN bounds = getOutline();
+    int              epsilon = aBoard->GetDesignSettings().GetDRCEpsilon();
 
     iface->EraseView();
 
@@ -1537,7 +1527,8 @@ void PCB_TUNING_PATTERN::EditFinish( GENERATOR_TOOL* aTool, BOARD* aBoard, BOARD
 }
 
 
-void PCB_TUNING_PATTERN::EditCancel( GENERATOR_TOOL* aTool, BOARD* aBoard [[maybe_unused]], BOARD_COMMIT* aCommit [[maybe_unused]] )
+void PCB_TUNING_PATTERN::EditCancel( GENERATOR_TOOL* aTool, BOARD* aBoard [[maybe_unused]],
+                                     BOARD_COMMIT* aCommit [[maybe_unused]] )
 {
     if( !( GetFlags() & IN_EDIT ) )
     {
@@ -1579,8 +1570,7 @@ bool PCB_TUNING_PATTERN::MakeEditPoints( EDIT_POINTS& aPoints ) const
     aPoints.AddPoint( m_origin + centerlineOffset );
     aPoints.AddPoint( m_end + centerlineOffsetEnd );
 
-    SEG base = m_baseLine && m_baseLine->SegmentCount() > 0 ? m_baseLine->CSegment( 0 )
-                                                            : SEG( m_origin, m_end );
+    SEG base = m_baseLine && m_baseLine->SegmentCount() > 0 ? m_baseLine->CSegment( 0 ) : SEG( m_origin, m_end );
 
     base.A += centerlineOffset;
     base.B += centerlineOffset;
@@ -1619,8 +1609,7 @@ bool PCB_TUNING_PATTERN::UpdateFromEditPoints( EDIT_POINTS& aEditPoints )
         centerlineOffsetEnd = ( m_baseLineCoupled->CLastPoint() - m_end ) / 2;
     }
 
-    SEG base = m_baseLine && m_baseLine->SegmentCount() > 0 ? m_baseLine->CSegment( 0 )
-                                                            : SEG( m_origin, m_end );
+    SEG base = m_baseLine && m_baseLine->SegmentCount() > 0 ? m_baseLine->CSegment( 0 ) : SEG( m_origin, m_end );
 
     base.A += centerlineOffset;
     base.B += centerlineOffset;
@@ -1674,8 +1663,7 @@ bool PCB_TUNING_PATTERN::UpdateEditPoints( EDIT_POINTS& aEditPoints )
         centerlineOffsetEnd = ( m_baseLineCoupled->CLastPoint() - m_end ) / 2;
     }
 
-    SEG base = m_baseLine && m_baseLine->SegmentCount() > 0 ? m_baseLine->CSegment( 0 )
-                                                            : SEG( m_origin, m_end );
+    SEG base = m_baseLine && m_baseLine->SegmentCount() > 0 ? m_baseLine->CSegment( 0 ) : SEG( m_origin, m_end );
 
     base.A += centerlineOffset;
     base.B += centerlineOffset;
@@ -1735,8 +1723,7 @@ SHAPE_LINE_CHAIN PCB_TUNING_PATTERN::getOutline() const
 
                 SHAPE_LINE_CHAIN chain;
 
-                if( clBase.OffsetLine( amplitude, CORNER_STRATEGY::ROUND_ALL_CORNERS, ARC_LOW_DEF, left, right,
-                                       true ) )
+                if( clBase.OffsetLine( amplitude, CORNER_STRATEGY::ROUND_ALL_CORNERS, ARC_LOW_DEF, left, right, true ) )
                 {
                     chain.Append( m_settings.m_initialSide >= 0 ? right : left );
                     chain.Append( clBase.Reverse() );
@@ -1752,8 +1739,7 @@ SHAPE_LINE_CHAIN PCB_TUNING_PATTERN::getOutline() const
                 SHAPE_LINE_CHAIN clCoupled = *m_baseLineCoupled;
                 SHAPE_LINE_CHAIN chain1, chain2;
 
-                if( clBase.OffsetLine( amplitude, CORNER_STRATEGY::ROUND_ALL_CORNERS, ARC_LOW_DEF, left, right,
-                                       true ) )
+                if( clBase.OffsetLine( amplitude, CORNER_STRATEGY::ROUND_ALL_CORNERS, ARC_LOW_DEF, left, right, true ) )
                 {
                     if( m_settings.m_initialSide >= 0 )
                         chain1.Append( right );
@@ -1816,8 +1802,8 @@ SHAPE_LINE_CHAIN PCB_TUNING_PATTERN::getOutline() const
         if( m_tuningMode == DIFF_PAIR && m_baseLineCoupled )
         {
             SHAPE_POLY_SET polyCoupled;
-            polyCoupled.OffsetLineChain( *m_baseLineCoupled, amplitude, CORNER_STRATEGY::ROUND_ALL_CORNERS,
-                                         ARC_LOW_DEF, false );
+            polyCoupled.OffsetLineChain( *m_baseLineCoupled, amplitude, CORNER_STRATEGY::ROUND_ALL_CORNERS, ARC_LOW_DEF,
+                                         false );
 
             poly.ClearArcs();
             polyCoupled.ClearArcs();
@@ -1851,29 +1837,28 @@ bool PCB_TUNING_PATTERN::HasMeanders() const
     const int64_t halfWidth = m_trackWidth / 2;
 
     // Stubs past the end caps project onto a baseline end and are not meanders
-    auto isMeanderPoint =
-            [&]( const VECTOR2I& aPt )
+    auto isMeanderPoint = [&]( const VECTOR2I& aPt )
+    {
+        const SHAPE_LINE_CHAIN* nearestLine = nullptr;
+        VECTOR2I                nearestPt;
+        int64_t                 nearestDistSq = std::numeric_limits<int64_t>::max();
+
+        for( const SHAPE_LINE_CHAIN* line : baseLines )
+        {
+            VECTOR2I pt = line->NearestPoint( aPt );
+            int64_t  distSq = ( aPt - pt ).SquaredEuclideanNorm();
+
+            if( distSq < nearestDistSq )
             {
-                const SHAPE_LINE_CHAIN* nearestLine = nullptr;
-                VECTOR2I                nearestPt;
-                int64_t                 nearestDistSq = std::numeric_limits<int64_t>::max();
+                nearestLine = line;
+                nearestPt = pt;
+                nearestDistSq = distSq;
+            }
+        }
 
-                for( const SHAPE_LINE_CHAIN* line : baseLines )
-                {
-                    VECTOR2I pt = line->NearestPoint( aPt );
-                    int64_t  distSq = ( aPt - pt ).SquaredEuclideanNorm();
-
-                    if( distSq < nearestDistSq )
-                    {
-                        nearestLine = line;
-                        nearestPt = pt;
-                        nearestDistSq = distSq;
-                    }
-                }
-
-                return nearestDistSq > halfWidth * halfWidth && nearestPt != nearestLine->CPoint( 0 )
-                       && nearestPt != nearestLine->CLastPoint();
-            };
+        return nearestDistSq > halfWidth * halfWidth && nearestPt != nearestLine->CPoint( 0 )
+               && nearestPt != nearestLine->CLastPoint();
+    };
 
     for( BOARD_ITEM* item : GetBoardItems() )
     {
@@ -2063,10 +2048,10 @@ wxString PCB_TUNING_PATTERN::StatusMessage( PNS::MEANDER_PLACER_BASE::TUNING_STA
 {
     switch( aStatus )
     {
-    case PNS::MEANDER_PLACER_BASE::TOO_LONG:  return _( "too long" );
+    case PNS::MEANDER_PLACER_BASE::TOO_LONG: return _( "too long" );
     case PNS::MEANDER_PLACER_BASE::TOO_SHORT: return _( "too short" );
-    case PNS::MEANDER_PLACER_BASE::TUNED:     return _( "tuned" );
-    default:                                  return _( "unknown" );
+    case PNS::MEANDER_PLACER_BASE::TUNED: return _( "tuned" );
+    default: return _( "unknown" );
     }
 }
 
@@ -2078,10 +2063,10 @@ void PCB_TUNING_PATTERN::rebuildTuningInfo()
 
     EDA_UNITS units = m_settings.m_isTimeDomain ? EDA_UNITS::PS : EDA_UNITS::MM;
 
-    m_tuningInfo.Printf( wxS( "%s (%s)" ),
-                         EDA_UNIT_UTILS::UI::MessageTextFromValue( pcbIUScale, units,
-                                                                   static_cast<double>( m_tuningLength ) ),
-                         StatusMessage( m_tuningStatus ) );
+    m_tuningInfo.Printf(
+            wxS( "%s (%s)" ),
+            EDA_UNIT_UTILS::UI::MessageTextFromValue( pcbIUScale, units, static_cast<double>( m_tuningLength ) ),
+            StatusMessage( m_tuningStatus ) );
 }
 
 
@@ -2410,8 +2395,8 @@ std::vector<EDA_ITEM*> PCB_TUNING_PATTERN::GetPreviewItems( GENERATOR_TOOL* aToo
 
             for( PNS::ITEM* item : items )
             {
-                previewItems.push_back( new ROUTER_PREVIEW_ITEM( item, aTool->Router()->GetInterface(), view,
-                                                                 PNS_HOVER_ITEM ) );
+                previewItems.push_back(
+                        new ROUTER_PREVIEW_ITEM( item, aTool->Router()->GetInterface(), view, PNS_HOVER_ITEM ) );
             }
         }
 
@@ -2422,7 +2407,7 @@ std::vector<EDA_ITEM*> PCB_TUNING_PATTERN::GetPreviewItems( GENERATOR_TOOL* aToo
 
         // Build first line: "Net-(R1-Pad2) | Chain: Chain1" OR just net if no chain
         wxString scopeLine;
-        BOARD* board = GetBoard();
+        BOARD*   board = GetBoard();
         wxString netName = m_lastNetName;
         wxString netChainName;
 
@@ -2480,8 +2465,8 @@ std::vector<EDA_ITEM*> PCB_TUNING_PATTERN::GetPreviewItems( GENERATOR_TOOL* aToo
 
                 if( netRepTrack )
                 {
-                    DRC_CONSTRAINT netC = engine->EvalRules( LENGTH_CONSTRAINT, netRepTrack, nullptr,
-                                                             netRepTrack->GetLayer() );
+                    DRC_CONSTRAINT netC =
+                            engine->EvalRules( LENGTH_CONSTRAINT, netRepTrack, nullptr, netRepTrack->GetLayer() );
 
                     if( !netC.IsNull() && netC.GetSeverity() != RPT_SEVERITY_IGNORE )
                     {
@@ -2501,7 +2486,7 @@ std::vector<EDA_ITEM*> PCB_TUNING_PATTERN::GetPreviewItems( GENERATOR_TOOL* aToo
         {
             DRC_ENGINE* engine = board->GetDesignSettings().m_DRCEngine.get();
             // Find a track on this net to evaluate the rule against
-            PCB_TRACK*  repTrack = nullptr;
+            PCB_TRACK* repTrack = nullptr;
 
             for( BOARD_ITEM* bi : board->Tracks() )
             {
@@ -2519,8 +2504,8 @@ std::vector<EDA_ITEM*> PCB_TUNING_PATTERN::GetPreviewItems( GENERATOR_TOOL* aToo
 
             if( repTrack )
             {
-                DRC_CONSTRAINT chainC = engine->EvalRules( NET_CHAIN_LENGTH_CONSTRAINT, repTrack, nullptr,
-                                                           repTrack->GetLayer() );
+                DRC_CONSTRAINT chainC =
+                        engine->EvalRules( NET_CHAIN_LENGTH_CONSTRAINT, repTrack, nullptr, repTrack->GetLayer() );
 
                 if( !chainC.IsNull() && chainC.GetSeverity() != RPT_SEVERITY_IGNORE )
                 {
@@ -2552,14 +2537,14 @@ std::vector<EDA_ITEM*> PCB_TUNING_PATTERN::GetPreviewItems( GENERATOR_TOOL* aToo
 
         // Value lines (lines 3 & 4)
         EDA_DATA_TYPE unitType = m_settings.m_isTimeDomain ? EDA_DATA_TYPE::TIME : EDA_DATA_TYPE::DISTANCE;
-        double netVal = m_settings.m_isTimeDomain ? static_cast<double>( placer->TuningDelayResult() )
-                                                  : static_cast<double>( placer->TuningLengthResult() );
+        double        netVal = m_settings.m_isTimeDomain ? static_cast<double>( placer->TuningDelayResult() )
+                                                         : static_cast<double>( placer->TuningLengthResult() );
         wxString      netStr = wxString::Format( m_tuningMode == DIFF_PAIR_SKEW ? _( "Skew: %s" ) : _( "Net: %s" ),
                                                  aFrame->MessageTextFromValue( netVal, true, unitType ) );
 
         // Chain total from board state (GetTrackLength for every net) plus live tuning delta.
         wxString sigStr;
-        bool hasSignal = false;
+        bool     hasSignal = false;
 
         if( !netChainName.IsEmpty() && board )
         {
@@ -2585,7 +2570,8 @@ std::vector<EDA_ITEM*> PCB_TUNING_PATTERN::GetPreviewItems( GENERATOR_TOOL* aToo
 
                 if( it != repByNet.end() && it->second )
                 {
-                    int cnt = 0; double trk = 0, pd = 0, tDel = 0, pdDel = 0;
+                    int    cnt = 0;
+                    double trk = 0, pd = 0, tDel = 0, pdDel = 0;
                     std::tie( cnt, trk, pd, tDel, pdDel ) = board->GetTrackLength( *it->second );
                     chainBoardLen += trk + pd;
                     chainBoardDelay += tDel + pdDel;
@@ -2601,11 +2587,10 @@ std::vector<EDA_ITEM*> PCB_TUNING_PATTERN::GetPreviewItems( GENERATOR_TOOL* aToo
                                                         : static_cast<double>( placer->TuningLengthDelta() );
             }
 
-            double sigVal = ( m_settings.m_isTimeDomain ? chainBoardDelay : chainBoardLen )
-                            + tuningDelta;
+            double sigVal = ( m_settings.m_isTimeDomain ? chainBoardDelay : chainBoardLen ) + tuningDelta;
 
             // Bridging: pad-to-pad gaps through series components.
-            double delayIU = 0.0;
+            double    delayIU = 0.0;
             long long bridging = GetCachedBridgingLength( board, netChainName, &delayIU );
 
             if( bridging > 0 )
@@ -2674,9 +2659,8 @@ void PCB_TUNING_PATTERN::GetMsgPanelInfo( EDA_DRAW_FRAME* aFrame, std::vector<MS
 
     if( coupledNet )
     {
-        aList.emplace_back( _( "Nets" ), UnescapeString( primaryNet->GetNetname() )
-                                         + wxS( ", " )
-                                         + UnescapeString( coupledNet->GetNetname() ) );
+        aList.emplace_back( _( "Nets" ), UnescapeString( primaryNet->GetNetname() ) + wxS( ", " )
+                                                 + UnescapeString( coupledNet->GetNetname() ) );
     }
     else if( primaryNet )
     {
@@ -2684,8 +2668,7 @@ void PCB_TUNING_PATTERN::GetMsgPanelInfo( EDA_DRAW_FRAME* aFrame, std::vector<MS
     }
 
     if( netclass )
-        aList.emplace_back( _( "Resolved Netclass" ),
-                            UnescapeString( netclass->GetHumanReadableName() ) );
+        aList.emplace_back( _( "Resolved Netclass" ), UnescapeString( netclass->GetHumanReadableName() ) );
 
     aList.emplace_back( _( "Layer" ), LayerMaskDescribe() );
 
@@ -2723,16 +2706,15 @@ void PCB_TUNING_PATTERN::GetMsgPanelInfo( EDA_DRAW_FRAME* aFrame, std::vector<MS
 
             if( trackDelay == 0.0 || coupledTrackDelay == 0.0 )
             {
-                aList.emplace_back( _( "Routed Lengths" ), aFrame->MessageTextFromValue( trackLen )
-                                                            + wxS( ", " )
-                                                            + aFrame->MessageTextFromValue( coupledLen ) );
+                aList.emplace_back( _( "Routed Lengths" ), aFrame->MessageTextFromValue( trackLen ) + wxS( ", " )
+                                                                   + aFrame->MessageTextFromValue( coupledLen ) );
             }
             else
             {
-                aList.emplace_back( _( "Routed Delays" ),
-                                    aFrame->MessageTextFromValue( trackDelay, true, EDA_DATA_TYPE::TIME )
-                                    + wxS( ", " )
-                                    + aFrame->MessageTextFromValue( coupledTrackDelay, true, EDA_DATA_TYPE::TIME ) );
+                aList.emplace_back(
+                        _( "Routed Delays" ),
+                        aFrame->MessageTextFromValue( trackDelay, true, EDA_DATA_TYPE::TIME ) + wxS( ", " )
+                                + aFrame->MessageTextFromValue( coupledTrackDelay, true, EDA_DATA_TYPE::TIME ) );
             }
         }
         else
@@ -2781,7 +2763,7 @@ void PCB_TUNING_PATTERN::GetMsgPanelInfo( EDA_DRAW_FRAME* aFrame, std::vector<MS
                         continue;
 
                     // Representative track length for this other net
-                    double oTrackLen = 0.0, oPadDieLen = 0.0, oTrackDelay = 0.0, oPadDieDelay = 0.0;
+                    double     oTrackLen = 0.0, oPadDieLen = 0.0, oTrackDelay = 0.0, oPadDieDelay = 0.0;
                     PCB_TRACK* anyTrack = nullptr;
 
                     for( BOARD_ITEM* bi : boardPtr->Tracks() )
@@ -2810,20 +2792,20 @@ void PCB_TUNING_PATTERN::GetMsgPanelInfo( EDA_DRAW_FRAME* aFrame, std::vector<MS
             // Bridging contribution (pad-to-pad gaps in 2-net series components of the chain)
             if( trackDelay == 0.0 )
             {
-                double delayIUDummy = 0.0; // not used in length mode
+                double    delayIUDummy = 0.0; // not used in length mode
                 long long bridging = GetCachedBridgingLength( boardPtr, chainName, &delayIUDummy );
-                aList.emplace_back( _( "Net Chain Full Length" ),
-                                    aFrame->MessageTextFromValue( trackLen + lenPadToDie + totalOtherLen
-                                                                   + (double) bridging ) );
+                aList.emplace_back(
+                        _( "Net Chain Full Length" ),
+                        aFrame->MessageTextFromValue( trackLen + lenPadToDie + totalOtherLen + (double) bridging ) );
             }
             else
             {
                 double bridgingDelayIU = 0.0;
                 GetCachedBridgingLength( boardPtr, chainName, &bridgingDelayIU );
-                aList.emplace_back( _( "Net Chain Full Delay" ),
-                                    aFrame->MessageTextFromValue( trackDelay + delayPadToDie + totalOtherDelay
-                                                                   + bridgingDelayIU,
-                                                                   true, EDA_DATA_TYPE::TIME ) );
+                aList.emplace_back(
+                        _( "Net Chain Full Delay" ),
+                        aFrame->MessageTextFromValue( trackDelay + delayPadToDie + totalOtherDelay + bridgingDelayIU,
+                                                      true, EDA_DATA_TYPE::TIME ) );
             }
         }
     }
@@ -2944,65 +2926,61 @@ int DRAWING_TOOL::PlaceTuningPattern( const TOOL_EVENT& aEvent )
         aPattern->ApplyToolSettings( meanderSettings );
     };
 
-    auto updateHoverStatus =
-            [&]()
-            {
-                std::unique_ptr<PCB_TUNING_PATTERN> dummyPattern;
+    auto updateHoverStatus = [&]()
+    {
+        std::unique_ptr<PCB_TUNING_PATTERN> dummyPattern;
 
-                if( m_pickerItem )
-                {
-                    dummyPattern.reset( PCB_TUNING_PATTERN::CreateNew( generatorTool, m_frame, m_pickerItem, mode ) );
-                    dummyPattern->SetPosition( m_pickerItem->GetFocusPosition() );
-                    dummyPattern->SetEnd( m_pickerItem->GetFocusPosition() );
-                }
+        if( m_pickerItem )
+        {
+            dummyPattern.reset( PCB_TUNING_PATTERN::CreateNew( generatorTool, m_frame, m_pickerItem, mode ) );
+            dummyPattern->SetPosition( m_pickerItem->GetFocusPosition() );
+            dummyPattern->SetEnd( m_pickerItem->GetFocusPosition() );
+        }
 
-                if( dummyPattern )
-                {
-                    applyCommonSettings( dummyPattern.get() );
+        if( dummyPattern )
+        {
+            applyCommonSettings( dummyPattern.get() );
 
-                    dummyPattern->EditStart( generatorTool, m_board, nullptr );
-                    dummyPattern->Update( generatorTool, m_board, nullptr );
+            dummyPattern->EditStart( generatorTool, m_board, nullptr );
+            dummyPattern->Update( generatorTool, m_board, nullptr );
 
-                    m_preview.FreeItems();
+            m_preview.FreeItems();
 
-                    for( EDA_ITEM* item : dummyPattern->GetPreviewItems( generatorTool, m_frame ) )
-                        m_preview.Add( item );
+            for( EDA_ITEM* item : dummyPattern->GetPreviewItems( generatorTool, m_frame ) )
+                m_preview.Add( item );
 
-                    generatorTool->Router()->StopRouting();
+            generatorTool->Router()->StopRouting();
 
-                    m_view->Update( &m_preview );
-                }
-                else
-                {
+            m_view->Update( &m_preview );
+        }
+        else
+        {
+            m_preview.FreeItems();
+            m_view->Update( &m_preview );
+        }
+    };
 
-                    m_preview.FreeItems();
-                    m_view->Update( &m_preview );
-                }
-            };
+    auto updateTuningPattern = [&]()
+    {
+        if( m_tuningPattern && m_tuningPattern->GetPosition() != m_tuningPattern->GetEnd() )
+        {
+            m_tuningPattern->EditStart( generatorTool, m_board, nullptr );
+            m_tuningPattern->Update( generatorTool, m_board, nullptr );
 
-    auto updateTuningPattern =
-            [&]()
-            {
-                if( m_tuningPattern && m_tuningPattern->GetPosition() != m_tuningPattern->GetEnd() )
-                {
-                    m_tuningPattern->EditStart( generatorTool, m_board, nullptr );
-                    m_tuningPattern->Update( generatorTool, m_board, nullptr );
+            m_preview.FreeItems();
 
-                    m_preview.FreeItems();
+            for( EDA_ITEM* item : m_tuningPattern->GetPreviewItems( generatorTool, m_frame, true ) )
+                m_preview.Add( item );
 
-                    for( EDA_ITEM* item : m_tuningPattern->GetPreviewItems( generatorTool, m_frame, true ) )
-                        m_preview.Add( item );
-
-                    m_view->Update( &m_preview );
-                }
-            };
+            m_view->Update( &m_preview );
+        }
+    };
 
     while( TOOL_EVENT* evt = Wait() )
     {
         VECTOR2D cursorPos = controls->GetMousePosition();
 
-        if( evt->IsCancelInteractive() || evt->IsActivate()
-            || ( m_tuningPattern && evt->IsAction( &ACTIONS::undo ) ) )
+        if( evt->IsCancelInteractive() || evt->IsActivate() || ( m_tuningPattern && evt->IsAction( &ACTIONS::undo ) ) )
         {
             if( m_tuningPattern )
             {
@@ -3124,7 +3102,7 @@ int DRAWING_TOOL::PlaceTuningPattern( const TOOL_EVENT& aEvent )
 
                 m_tuningPattern->EditStart( generatorTool, m_board, &commit );
 
-                bool updated = m_tuningPattern->Update( generatorTool, m_board, &commit );
+                bool  updated = m_tuningPattern->Update( generatorTool, m_board, &commit );
                 auto* placer = static_cast<PNS::MEANDER_PLACER_BASE*>( router->Placer() );
 
                 if( updated && placer && !placer->HasMeanders() )
@@ -3169,8 +3147,7 @@ int DRAWING_TOOL::PlaceTuningPattern( const TOOL_EVENT& aEvent )
             PCB_SELECTION dummy;
             m_menu->ShowContextMenu( dummy );
         }
-        else if( evt->IsAction( &PCB_ACTIONS::spacingIncrease )
-                 || evt->IsAction( &PCB_ACTIONS::spacingDecrease ) )
+        else if( evt->IsAction( &PCB_ACTIONS::spacingIncrease ) || evt->IsAction( &PCB_ACTIONS::spacingDecrease ) )
         {
             if( m_tuningPattern )
             {
@@ -3211,8 +3188,7 @@ int DRAWING_TOOL::PlaceTuningPattern( const TOOL_EVENT& aEvent )
                 m_frame->ShowInfoBarWarning( _( "Select a track to tune first." ) );
             }
         }
-        else if( evt->IsAction( &PCB_ACTIONS::amplIncrease )
-                 || evt->IsAction( &PCB_ACTIONS::amplDecrease ) )
+        else if( evt->IsAction( &PCB_ACTIONS::amplIncrease ) || evt->IsAction( &PCB_ACTIONS::amplDecrease ) )
         {
             if( m_tuningPattern )
             {
@@ -3233,8 +3209,7 @@ int DRAWING_TOOL::PlaceTuningPattern( const TOOL_EVENT& aEvent )
                 m_frame->ShowInfoBarWarning( _( "Select a track to tune first." ) );
             }
         }
-        else if( evt->IsAction( &PCB_ACTIONS::properties )
-                 || evt->IsAction( &PCB_ACTIONS::lengthTunerSettings ) )
+        else if( evt->IsAction( &PCB_ACTIONS::properties ) || evt->IsAction( &PCB_ACTIONS::lengthTunerSettings ) )
         {
             DRC_CONSTRAINT constraint;
 
@@ -3244,8 +3219,7 @@ int DRAWING_TOOL::PlaceTuningPattern( const TOOL_EVENT& aEvent )
                 {
                     BOARD_ITEM* startItem = *m_tuningPattern->GetBoardItems().begin();
 
-                    constraint = drcEngine->EvalRules( LENGTH_CONSTRAINT, startItem, nullptr,
-                                                       startItem->GetLayer() );
+                    constraint = drcEngine->EvalRules( LENGTH_CONSTRAINT, startItem, nullptr, startItem->GetLayer() );
                 }
             }
 
@@ -3355,144 +3329,154 @@ static struct PCB_TUNING_PATTERN_DESC
         }
 
         propMgr.ReplaceProperty( TYPE_HASH( BOARD_ITEM ), _HKI( "Layer" ),
-                    new PROPERTY_ENUM<PCB_TUNING_PATTERN, PCB_LAYER_ID>( _HKI( "Layer" ),
-                                &PCB_TUNING_PATTERN::SetLayer, &PCB_TUNING_PATTERN::GetLayer ) )
-                            .SetChoices( layerEnum.Choices() );
+                                 new PROPERTY_ENUM<PCB_TUNING_PATTERN, PCB_LAYER_ID>( _HKI( "Layer" ),
+                                                                                      &PCB_TUNING_PATTERN::SetLayer,
+                                                                                      &PCB_TUNING_PATTERN::GetLayer ) )
+                .SetChoices( layerEnum.Choices() );
 
-        propMgr.AddProperty( new PROPERTY<PCB_TUNING_PATTERN, int>( _HKI( "Width" ),
-                    &PCB_TUNING_PATTERN::SetWidth, &PCB_TUNING_PATTERN::GetWidth, PROPERTY_DISPLAY::PT_SIZE ) );
+        propMgr.AddProperty( new PROPERTY<PCB_TUNING_PATTERN, int>( _HKI( "Width" ), &PCB_TUNING_PATTERN::SetWidth,
+                                                                    &PCB_TUNING_PATTERN::GetWidth,
+                                                                    PROPERTY_DISPLAY::PT_SIZE ) );
 
-        propMgr.AddProperty( new PROPERTY_ENUM<PCB_TUNING_PATTERN, int>( _HKI( "Net" ),
-                    &PCB_TUNING_PATTERN::SetNetCode, &PCB_TUNING_PATTERN::GetNetCode, PT_NET ) );
+        propMgr.AddProperty( new PROPERTY_ENUM<PCB_TUNING_PATTERN, int>( _HKI( "Net" ), &PCB_TUNING_PATTERN::SetNetCode,
+                                                                         &PCB_TUNING_PATTERN::GetNetCode, PT_NET ) );
 
         const wxString groupTechLayers = _HKI( "Technical Layers" );
 
         propMgr.AddProperty( new PROPERTY<PCB_TUNING_PATTERN, bool>( _HKI( "Soldermask" ),
-                    &PCB_TUNING_PATTERN::SetHasSolderMask, &PCB_TUNING_PATTERN::HasSolderMask ),
-                    groupTechLayers );
+                                                                     &PCB_TUNING_PATTERN::SetHasSolderMask,
+                                                                     &PCB_TUNING_PATTERN::HasSolderMask ),
+                             groupTechLayers );
 
-        propMgr.AddProperty( new PROPERTY<PCB_TUNING_PATTERN, std::optional<int>>( _HKI( "Soldermask Margin Override" ),
-                    &PCB_TUNING_PATTERN::SetLocalSolderMaskMargin, &PCB_TUNING_PATTERN::GetLocalSolderMaskMargin,
-                    PROPERTY_DISPLAY::PT_SIZE ),
-                    groupTechLayers );
+        propMgr.AddProperty( new PROPERTY<PCB_TUNING_PATTERN, std::optional<int>>(
+                                     _HKI( "Soldermask Margin Override" ),
+                                     &PCB_TUNING_PATTERN::SetLocalSolderMaskMargin,
+                                     &PCB_TUNING_PATTERN::GetLocalSolderMaskMargin, PROPERTY_DISPLAY::PT_SIZE ),
+                             groupTechLayers );
 
         const wxString groupTab = _HKI( "Pattern Properties" );
 
-        propMgr.AddProperty( new PROPERTY<PCB_TUNING_PATTERN, int>( _HKI( "End X" ),
-                    &PCB_TUNING_PATTERN::SetEndX, &PCB_TUNING_PATTERN::GetEndX, PROPERTY_DISPLAY::PT_SIZE,
-                    ORIGIN_TRANSFORMS::ABS_X_COORD ),
-                    groupTab );
+        propMgr.AddProperty( new PROPERTY<PCB_TUNING_PATTERN, int>(
+                                     _HKI( "End X" ), &PCB_TUNING_PATTERN::SetEndX, &PCB_TUNING_PATTERN::GetEndX,
+                                     PROPERTY_DISPLAY::PT_SIZE, ORIGIN_TRANSFORMS::ABS_X_COORD ),
+                             groupTab );
 
-        propMgr.AddProperty( new PROPERTY<PCB_TUNING_PATTERN, int>( _HKI( "End Y" ),
-                    &PCB_TUNING_PATTERN::SetEndY, &PCB_TUNING_PATTERN::GetEndY, PROPERTY_DISPLAY::PT_SIZE,
-                    ORIGIN_TRANSFORMS::ABS_Y_COORD ),
-                    groupTab );
+        propMgr.AddProperty( new PROPERTY<PCB_TUNING_PATTERN, int>(
+                                     _HKI( "End Y" ), &PCB_TUNING_PATTERN::SetEndY, &PCB_TUNING_PATTERN::GetEndY,
+                                     PROPERTY_DISPLAY::PT_SIZE, ORIGIN_TRANSFORMS::ABS_Y_COORD ),
+                             groupTab );
 
-        propMgr.AddProperty( new PROPERTY_ENUM<PCB_TUNING_PATTERN, LENGTH_TUNING_MODE>( _HKI( "Tuning Mode" ),
-                    NO_SETTER( PCB_TUNING_PATTERN, LENGTH_TUNING_MODE ), &PCB_TUNING_PATTERN::GetTuningMode ),
-                    groupTab );
+        propMgr.AddProperty( new PROPERTY_ENUM<PCB_TUNING_PATTERN, LENGTH_TUNING_MODE>(
+                                     _HKI( "Tuning Mode" ), NO_SETTER( PCB_TUNING_PATTERN, LENGTH_TUNING_MODE ),
+                                     &PCB_TUNING_PATTERN::GetTuningMode ),
+                             groupTab );
 
-        propMgr.AddProperty( new PROPERTY<PCB_TUNING_PATTERN, int>( _HKI( "Min Amplitude" ),
-                    &PCB_TUNING_PATTERN::SetMinAmplitude, &PCB_TUNING_PATTERN::GetMinAmplitude,
-                    PROPERTY_DISPLAY::PT_SIZE, ORIGIN_TRANSFORMS::ABS_X_COORD ),
-                    groupTab );
+        propMgr.AddProperty(
+                new PROPERTY<PCB_TUNING_PATTERN, int>( _HKI( "Min Amplitude" ), &PCB_TUNING_PATTERN::SetMinAmplitude,
+                                                       &PCB_TUNING_PATTERN::GetMinAmplitude, PROPERTY_DISPLAY::PT_SIZE,
+                                                       ORIGIN_TRANSFORMS::ABS_X_COORD ),
+                groupTab );
 
-        propMgr.AddProperty( new PROPERTY<PCB_TUNING_PATTERN, int>( _HKI( "Max Amplitude" ),
-                    &PCB_TUNING_PATTERN::SetMaxAmplitude, &PCB_TUNING_PATTERN::GetMaxAmplitude,
-                    PROPERTY_DISPLAY::PT_SIZE, ORIGIN_TRANSFORMS::ABS_X_COORD ),
-                    groupTab );
+        propMgr.AddProperty(
+                new PROPERTY<PCB_TUNING_PATTERN, int>( _HKI( "Max Amplitude" ), &PCB_TUNING_PATTERN::SetMaxAmplitude,
+                                                       &PCB_TUNING_PATTERN::GetMaxAmplitude, PROPERTY_DISPLAY::PT_SIZE,
+                                                       ORIGIN_TRANSFORMS::ABS_X_COORD ),
+                groupTab );
 
-        propMgr.AddProperty( new PROPERTY_ENUM<PCB_TUNING_PATTERN, PNS::MEANDER_SIDE>( _HKI( "Initial Side" ),
-                    &PCB_TUNING_PATTERN::SetInitialSide, &PCB_TUNING_PATTERN::GetInitialSide ),
-                    groupTab );
+        propMgr.AddProperty( new PROPERTY_ENUM<PCB_TUNING_PATTERN, PNS::MEANDER_SIDE>(
+                                     _HKI( "Initial Side" ), &PCB_TUNING_PATTERN::SetInitialSide,
+                                     &PCB_TUNING_PATTERN::GetInitialSide ),
+                             groupTab );
 
-        propMgr.AddProperty( new PROPERTY<PCB_TUNING_PATTERN, int>( _HKI( "Min Spacing" ),
-                    &PCB_TUNING_PATTERN::SetSpacing, &PCB_TUNING_PATTERN::GetSpacing, PROPERTY_DISPLAY::PT_SIZE,
-                    ORIGIN_TRANSFORMS::ABS_X_COORD ),
-                    groupTab );
+        propMgr.AddProperty(
+                new PROPERTY<PCB_TUNING_PATTERN, int>( _HKI( "Min Spacing" ), &PCB_TUNING_PATTERN::SetSpacing,
+                                                       &PCB_TUNING_PATTERN::GetSpacing, PROPERTY_DISPLAY::PT_SIZE,
+                                                       ORIGIN_TRANSFORMS::ABS_X_COORD ),
+                groupTab );
 
-        propMgr.AddProperty( new PROPERTY<PCB_TUNING_PATTERN, int>( _HKI( "Corner Radius %" ),
-                    &PCB_TUNING_PATTERN::SetCornerRadiusPercentage, &PCB_TUNING_PATTERN::GetCornerRadiusPercentage,
-                    PROPERTY_DISPLAY::PT_DEFAULT, ORIGIN_TRANSFORMS::NOT_A_COORD ),
-                    groupTab );
+        propMgr.AddProperty( new PROPERTY<PCB_TUNING_PATTERN, int>(
+                                     _HKI( "Corner Radius %" ), &PCB_TUNING_PATTERN::SetCornerRadiusPercentage,
+                                     &PCB_TUNING_PATTERN::GetCornerRadiusPercentage, PROPERTY_DISPLAY::PT_DEFAULT,
+                                     ORIGIN_TRANSFORMS::NOT_A_COORD ),
+                             groupTab );
 
-        auto isSkew =
-                []( INSPECTABLE* aItem ) -> bool
-                {
-                    if( PCB_TUNING_PATTERN* pattern = dynamic_cast<PCB_TUNING_PATTERN*>( aItem ) )
-                        return pattern->GetTuningMode() == DIFF_PAIR_SKEW;
+        auto isSkew = []( INSPECTABLE* aItem ) -> bool
+        {
+            if( PCB_TUNING_PATTERN* pattern = dynamic_cast<PCB_TUNING_PATTERN*>( aItem ) )
+                return pattern->GetTuningMode() == DIFF_PAIR_SKEW;
 
-                    return false;
-                };
+            return false;
+        };
 
-        auto isTimeDomain =
-                []( INSPECTABLE* aItem ) -> bool
-                {
-                    if( PCB_TUNING_PATTERN* pattern = dynamic_cast<PCB_TUNING_PATTERN*>( aItem ) )
-                        return pattern->GetSettings().m_isTimeDomain;
+        auto isTimeDomain = []( INSPECTABLE* aItem ) -> bool
+        {
+            if( PCB_TUNING_PATTERN* pattern = dynamic_cast<PCB_TUNING_PATTERN*>( aItem ) )
+                return pattern->GetSettings().m_isTimeDomain;
 
-                    return false;
-                };
+            return false;
+        };
 
-        auto isLengthIsSpaceDomain =
-                [&]( INSPECTABLE* aItem ) -> bool
-                {
-                    return !isSkew( aItem ) && !isTimeDomain( aItem );
-                };
+        auto isLengthIsSpaceDomain = [&]( INSPECTABLE* aItem ) -> bool
+        {
+            return !isSkew( aItem ) && !isTimeDomain( aItem );
+        };
 
-        auto isLengthIsTimeDomain =
-                [&]( INSPECTABLE* aItem ) -> bool
-                {
-                    return !isSkew( aItem ) && isTimeDomain( aItem );
-                };
+        auto isLengthIsTimeDomain = [&]( INSPECTABLE* aItem ) -> bool
+        {
+            return !isSkew( aItem ) && isTimeDomain( aItem );
+        };
 
-        auto isSkewIsSpaceDomain =
-                [&]( INSPECTABLE* aItem ) -> bool
-                {
-                    return isSkew( aItem ) && !isTimeDomain( aItem );
-                };
+        auto isSkewIsSpaceDomain = [&]( INSPECTABLE* aItem ) -> bool
+        {
+            return isSkew( aItem ) && !isTimeDomain( aItem );
+        };
 
-        auto isSkewIsTimeDomain =
-                [&]( INSPECTABLE* aItem ) -> bool
-                {
-                    return isSkew( aItem ) && isTimeDomain( aItem );
-                };
+        auto isSkewIsTimeDomain = [&]( INSPECTABLE* aItem ) -> bool
+        {
+            return isSkew( aItem ) && isTimeDomain( aItem );
+        };
 
-        propMgr.AddProperty( new PROPERTY<PCB_TUNING_PATTERN, std::optional<int>>( _HKI( "Target Length" ),
-                    &PCB_TUNING_PATTERN::SetTargetLength, &PCB_TUNING_PATTERN::GetTargetLength,
-                    PROPERTY_DISPLAY::PT_SIZE, ORIGIN_TRANSFORMS::ABS_X_COORD ),
-                    groupTab )
+        propMgr.AddProperty( new PROPERTY<PCB_TUNING_PATTERN, std::optional<int>>(
+                                     _HKI( "Target Length" ), &PCB_TUNING_PATTERN::SetTargetLength,
+                                     &PCB_TUNING_PATTERN::GetTargetLength, PROPERTY_DISPLAY::PT_SIZE,
+                                     ORIGIN_TRANSFORMS::ABS_X_COORD ),
+                             groupTab )
                 .SetAvailableFunc( isLengthIsSpaceDomain );
 
-        propMgr.AddProperty( new PROPERTY<PCB_TUNING_PATTERN, std::optional<int>>( _HKI( "Target Delay" ),
-                    &PCB_TUNING_PATTERN::SetTargetDelay, &PCB_TUNING_PATTERN::GetTargetDelay,
-                    PROPERTY_DISPLAY::PT_TIME, ORIGIN_TRANSFORMS::NOT_A_COORD ),
-                    groupTab )
+        propMgr.AddProperty( new PROPERTY<PCB_TUNING_PATTERN, std::optional<int>>(
+                                     _HKI( "Target Delay" ), &PCB_TUNING_PATTERN::SetTargetDelay,
+                                     &PCB_TUNING_PATTERN::GetTargetDelay, PROPERTY_DISPLAY::PT_TIME,
+                                     ORIGIN_TRANSFORMS::NOT_A_COORD ),
+                             groupTab )
                 .SetAvailableFunc( isLengthIsTimeDomain );
 
-        propMgr.AddProperty( new PROPERTY<PCB_TUNING_PATTERN, int>( _HKI( "Target Skew" ),
-                    &PCB_TUNING_PATTERN::SetTargetSkew, &PCB_TUNING_PATTERN::GetTargetSkew,
-                    PROPERTY_DISPLAY::PT_SIZE, ORIGIN_TRANSFORMS::ABS_X_COORD ),
-                    groupTab )
+        propMgr.AddProperty( new PROPERTY<PCB_TUNING_PATTERN, int>(
+                                     _HKI( "Target Skew" ), &PCB_TUNING_PATTERN::SetTargetSkew,
+                                     &PCB_TUNING_PATTERN::GetTargetSkew, PROPERTY_DISPLAY::PT_SIZE,
+                                     ORIGIN_TRANSFORMS::ABS_X_COORD ),
+                             groupTab )
                 .SetAvailableFunc( isSkewIsSpaceDomain );
 
-        propMgr.AddProperty( new PROPERTY<PCB_TUNING_PATTERN, int>( _HKI( "Target Skew Delay" ),
-                    &PCB_TUNING_PATTERN::SetTargetSkewDelay, &PCB_TUNING_PATTERN::GetTargetSkewDelay,
-                    PROPERTY_DISPLAY::PT_TIME, ORIGIN_TRANSFORMS::NOT_A_COORD ),
-                    groupTab )
+        propMgr.AddProperty( new PROPERTY<PCB_TUNING_PATTERN, int>(
+                                     _HKI( "Target Skew Delay" ), &PCB_TUNING_PATTERN::SetTargetSkewDelay,
+                                     &PCB_TUNING_PATTERN::GetTargetSkewDelay, PROPERTY_DISPLAY::PT_TIME,
+                                     ORIGIN_TRANSFORMS::NOT_A_COORD ),
+                             groupTab )
                 .SetAvailableFunc( isSkewIsTimeDomain );
 
         propMgr.AddProperty( new PROPERTY<PCB_TUNING_PATTERN, bool>( _HKI( "Override Custom Rules" ),
-                    &PCB_TUNING_PATTERN::SetOverrideCustomRules, &PCB_TUNING_PATTERN::GetOverrideCustomRules ),
-                    groupTab );
+                                                                     &PCB_TUNING_PATTERN::SetOverrideCustomRules,
+                                                                     &PCB_TUNING_PATTERN::GetOverrideCustomRules ),
+                             groupTab );
 
         propMgr.AddProperty( new PROPERTY<PCB_TUNING_PATTERN, bool>( _HKI( "Single-sided" ),
-                    &PCB_TUNING_PATTERN::SetSingleSided, &PCB_TUNING_PATTERN::IsSingleSided ),
-                    groupTab );
+                                                                     &PCB_TUNING_PATTERN::SetSingleSided,
+                                                                     &PCB_TUNING_PATTERN::IsSingleSided ),
+                             groupTab );
 
-        propMgr.AddProperty( new PROPERTY<PCB_TUNING_PATTERN, bool>( _HKI( "Rounded" ),
-                    &PCB_TUNING_PATTERN::SetRounded, &PCB_TUNING_PATTERN::IsRounded ),
-                    groupTab );
+        propMgr.AddProperty( new PROPERTY<PCB_TUNING_PATTERN, bool>( _HKI( "Rounded" ), &PCB_TUNING_PATTERN::SetRounded,
+                                                                     &PCB_TUNING_PATTERN::IsRounded ),
+                             groupTab );
     }
 } _PCB_TUNING_PATTERN_DESC;
 

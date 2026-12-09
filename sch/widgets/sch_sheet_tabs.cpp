@@ -171,60 +171,57 @@ SCH_SHEET_TABS::SCH_SHEET_TABS( EDITOR_TABS_PANEL* aPanel, const SCH_SHEET_TAB_S
         m_panel( aPanel ),
         m_set( aRoot )
 {
-    m_panel->onActivateTab =
-            [this]( int aIndex )
-            {
-                if( m_syncing || aIndex < 0 || aIndex >= static_cast<int>( m_set.Tabs().size() ) )
-                    return;
+    m_panel->onActivateTab = [this]( int aIndex )
+    {
+        if( m_syncing || aIndex < 0 || aIndex >= static_cast<int>( m_set.Tabs().size() ) )
+            return;
 
-                // A click on a tab goes to the sheet; the frame answers with ShowSheet(), which finds the tab raised
-                const wxString key = m_set.Tabs()[aIndex].key;
+        // A click on a tab goes to the sheet; the frame answers with ShowSheet(), which finds the tab raised
+        const wxString key = m_set.Tabs()[aIndex].key;
 
-                if( currentKey && currentKey() == key )
-                    return;
+        if( currentKey && currentKey() == key )
+            return;
 
-                if( onNavigate )
-                    onNavigate( key );
-            };
+        if( onNavigate )
+            onNavigate( key );
+    };
 
-    m_panel->onCloseTabRequested =
-            [this]( int aIndex ) -> bool
-            {
-                // The model already dropped a tab that the strip is made to match
-                if( m_syncing )
-                    return true;
+    m_panel->onCloseTabRequested = [this]( int aIndex ) -> bool
+    {
+        // The model already dropped a tab that the strip is made to match
+        if( m_syncing )
+            return true;
 
-                if( aIndex < 0 || aIndex >= static_cast<int>( m_set.Tabs().size() ) )
-                    return false;
+        if( aIndex < 0 || aIndex >= static_cast<int>( m_set.Tabs().size() ) )
+            return false;
 
-                const wxString key = m_set.Tabs()[aIndex].key;
-                wxString       successor;
+        const wxString key = m_set.Tabs()[aIndex].key;
+        wxString       successor;
 
-                // Only the strip changes: the sheet and its screen are left alone
-                if( !m_set.Close( key, &successor ) )
-                    return false;
+        // Only the strip changes: the sheet and its screen are left alone
+        if( !m_set.Close( key, &successor ) )
+            return false;
 
-                // The panel removes the page after this returns, and selects the neighbor that takes its place
-                if( !successor.IsEmpty() && onNavigate )
-                {
-                    m_closing = true;
-                    onNavigate( successor );
-                    m_closing = false;
-                }
+        // The panel removes the page after this returns, and selects the neighbor that takes its place
+        if( !successor.IsEmpty() && onNavigate )
+        {
+            m_closing = true;
+            onNavigate( successor );
+            m_closing = false;
+        }
 
-                return true;
-            };
+        return true;
+    };
 
     m_panel->SetSuppressActivateOnClose( true );
 
-    m_panel->onQueryVisualState =
-            [this]( int aIndex ) -> TAB_VISUAL_STATE
-            {
-                if( aIndex < 0 || aIndex >= static_cast<int>( m_set.Tabs().size() ) )
-                    return TAB_VISUAL_STATE{};
+    m_panel->onQueryVisualState = [this]( int aIndex ) -> TAB_VISUAL_STATE
+    {
+        if( aIndex < 0 || aIndex >= static_cast<int>( m_set.Tabs().size() ) )
+            return TAB_VISUAL_STATE{};
 
-                return ResolveTabVisualState( false, isModified && isModified( m_set.Tabs()[aIndex].key ) );
-            };
+        return ResolveTabVisualState( false, isModified && isModified( m_set.Tabs()[aIndex].key ) );
+    };
 
     syncStrip();
 }

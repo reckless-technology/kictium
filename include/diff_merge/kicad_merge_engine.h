@@ -91,22 +91,22 @@ struct KICOMMON_API PROPERTY_RESOLUTION
 {
     wxString   name;
     PROP_RES   kind = PROP_RES::OURS;
-    DIFF_VALUE customValue;   // populated only when kind == CUSTOM
+    DIFF_VALUE customValue; // populated only when kind == CUSTOM
 
-    bool                  operator==( const PROPERTY_RESOLUTION& aOther ) const;
-    nlohmann::json        ToJson() const;
+    bool                       operator==( const PROPERTY_RESOLUTION& aOther ) const;
+    nlohmann::json             ToJson() const;
     static PROPERTY_RESOLUTION FromJson( const nlohmann::json& aJson );
 };
 
 
 struct KICOMMON_API ITEM_RESOLUTION
 {
-    KIID_PATH                          id;
-    ITEM_RES                           kind = ITEM_RES::KEEP;
-    std::vector<PROPERTY_RESOLUTION>   props;
+    KIID_PATH                        id;
+    ITEM_RES                         kind = ITEM_RES::KEEP;
+    std::vector<PROPERTY_RESOLUTION> props;
 
-    bool                  operator==( const ITEM_RESOLUTION& aOther ) const;
-    nlohmann::json        ToJson() const;
+    bool                   operator==( const ITEM_RESOLUTION& aOther ) const;
+    nlohmann::json         ToJson() const;
     static ITEM_RESOLUTION FromJson( const nlohmann::json& aJson );
 };
 
@@ -120,16 +120,16 @@ struct KICOMMON_API ITEM_RESOLUTION
  */
 struct KICOMMON_API MERGE_PLAN
 {
-    std::vector<ITEM_RESOLUTION>  actions;
-    std::vector<KIID_PATH>        unresolved;
-    bool                          requiresZoneRefill           = false;
-    bool                          requiresConnectivityRebuild  = false;
+    std::vector<ITEM_RESOLUTION> actions;
+    std::vector<KIID_PATH>       unresolved;
+    bool                         requiresZoneRefill = false;
+    bool                         requiresConnectivityRebuild = false;
 
-    bool                  Resolved() const { return unresolved.empty(); }
-    std::size_t           ConflictCount() const { return unresolved.size(); }
+    bool        Resolved() const { return unresolved.empty(); }
+    std::size_t ConflictCount() const { return unresolved.size(); }
 
-    nlohmann::json        ToJson() const;
-    static MERGE_PLAN     FromJson( const nlohmann::json& aJson );
+    nlohmann::json    ToJson() const;
+    static MERGE_PLAN FromJson( const nlohmann::json& aJson );
 };
 
 
@@ -160,7 +160,10 @@ public:
     };
 
     KICAD_MERGE_ENGINE() = default;
-    explicit KICAD_MERGE_ENGINE( const OPTIONS& aOptions ) : m_options( aOptions ) {}
+    explicit KICAD_MERGE_ENGINE( const OPTIONS& aOptions ) :
+            m_options( aOptions )
+    {
+    }
 
     const OPTIONS& GetOptions() const { return m_options; }
     void           SetOptions( const OPTIONS& aOptions ) { m_options = aOptions; }
@@ -171,8 +174,7 @@ public:
      * `aAncestorOurs` is the diff from ancestor to ours.
      * `aAncestorTheirs` is the diff from ancestor to theirs.
      */
-    MERGE_PLAN Plan( const DOCUMENT_DIFF& aAncestorOurs,
-                     const DOCUMENT_DIFF& aAncestorTheirs ) const;
+    MERGE_PLAN Plan( const DOCUMENT_DIFF& aAncestorOurs, const DOCUMENT_DIFF& aAncestorTheirs ) const;
 
 private:
     OPTIONS m_options;
@@ -189,7 +191,7 @@ private:
  */
 struct KICOMMON_API PROPERTY_RESOLUTION_OUTCOME
 {
-    PROP_RES kind         = PROP_RES::OURS;
+    PROP_RES kind = PROP_RES::OURS;
     bool     isUnresolved = false;
 };
 
@@ -220,9 +222,9 @@ struct KICOMMON_API PROPERTY_RESOLUTION_OUTCOME
  * Pure function — extracted so the decision table can be regression-tested
  * directly without driving PlanMerge through full DOCUMENT_DIFF fixtures.
  */
-KICOMMON_API PROPERTY_RESOLUTION_OUTCOME
-ResolvePropertyConflict( const PROPERTY_DELTA* aOurs, const PROPERTY_DELTA* aTheirs,
-                         const KICAD_MERGE_ENGINE::OPTIONS& aOptions );
+KICOMMON_API PROPERTY_RESOLUTION_OUTCOME ResolvePropertyConflict( const PROPERTY_DELTA*              aOurs,
+                                                                  const PROPERTY_DELTA*              aTheirs,
+                                                                  const KICAD_MERGE_ENGINE::OPTIONS& aOptions );
 
 } // namespace KICAD_DIFF
 

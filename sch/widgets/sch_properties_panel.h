@@ -55,9 +55,9 @@ protected:
     DOCUMENT_PROPERTIES documentProperties() override;
     wxString            documentTitle() override;
 
-    void rebuildProperties( const SELECTION& aSelection ) override;
+    void          rebuildProperties( const SELECTION& aSelection ) override;
     wxPGProperty* createPGProperty( const PROPERTY_BASE* aProperty ) const override;
-    bool getItemValue( EDA_ITEM* aItem, PROPERTY_BASE* aProperty, wxVariant& aValue ) override;
+    bool          getItemValue( EDA_ITEM* aItem, PROPERTY_BASE* aProperty, wxVariant& aValue ) override;
 
     PROPERTY_BASE* getPropertyFromEvent( const wxPropertyGridEvent& aEvent ) const;
 
@@ -77,8 +77,8 @@ protected:
     void removeCustomProperty( const wxString& aName );
     void onContextMenu( wxCommandEvent& aEvent );
 
-    bool handleSheetFilenameChange( SCH_EDIT_FRAME* aFrame, SCH_SHEET* aSheet,
-                                    SCH_COMMIT& aChanges, const wxString& aNewFilename );
+    bool handleSheetFilenameChange( SCH_EDIT_FRAME* aFrame, SCH_SHEET* aSheet, SCH_COMMIT& aChanges,
+                                    const wxString& aNewFilename );
 
     void OnLanguageChanged( wxCommandEvent& aEvent ) override;
 
@@ -117,9 +117,8 @@ protected:
     PG_FPID_EDITOR*     m_fpEditorInstance;
     PG_URL_EDITOR*      m_urlEditorInstance;
 
-    static bool               m_selContainsJunctions;
-    static bool               m_selContainsWiresOrBuses;
+    static bool m_selContainsJunctions;
+    static bool m_selContainsWiresOrBuses;
 
-    wxPGChoices               m_nets;
-
+    wxPGChoices m_nets;
 };

@@ -25,8 +25,7 @@
 
 using namespace KIGFX::PREVIEW;
 
-static SHAPE_POLY_SET getRectangleAlongCentreLine( const VECTOR2D& aClStart,
-                                                   const VECTOR2D& aClEnd, double aAspect )
+static SHAPE_POLY_SET getRectangleAlongCentreLine( const VECTOR2D& aClStart, const VECTOR2D& aClEnd, double aAspect )
 {
     SHAPE_POLY_SET poly;
     poly.NewOutline();
@@ -43,7 +42,7 @@ static SHAPE_POLY_SET getRectangleAlongCentreLine( const VECTOR2D& aClStart,
      */
 
     // vector down the centre line of the rectangle
-    VECTOR2D cl   = aClEnd - aClStart;
+    VECTOR2D cl = aClEnd - aClStart;
 
     // don't allow degenerate polygons
     if( cl.x == 0 && cl.y == 0 )
@@ -71,8 +70,7 @@ static SHAPE_POLY_SET getRectangleAlongCentreLine( const VECTOR2D& aClStart,
 }
 
 
-CENTRELINE_RECT_ITEM::CENTRELINE_RECT_ITEM( const TWO_POINT_GEOMETRY_MANAGER& aGeomMgr,
-                                            double aAspect ) :
+CENTRELINE_RECT_ITEM::CENTRELINE_RECT_ITEM( const TWO_POINT_GEOMETRY_MANAGER& aGeomMgr, double aAspect ) :
         m_geomMgr( aGeomMgr ),
         m_aspect( aAspect )
 {

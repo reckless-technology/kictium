@@ -32,8 +32,7 @@
 
 struct ISSUE_23719_FIXTURE
 {
-    ISSUE_23719_FIXTURE()
-    { }
+    ISSUE_23719_FIXTURE() {}
 
     SETTINGS_MANAGER           m_settingsManager;
     std::unique_ptr<SCHEMATIC> m_schematic;
@@ -101,13 +100,13 @@ BOOST_FIXTURE_TEST_CASE( Issue23719, ISSUE_23719_FIXTURE )
                 if( item->Type() != SCH_PIN_T )
                     continue;
 
-                SCH_PIN*    pin    = static_cast<SCH_PIN*>( item );
+                SCH_PIN*    pin = static_cast<SCH_PIN*>( item );
                 SCH_SYMBOL* symbol = dynamic_cast<SCH_SYMBOL*>( pin->GetParentSymbol() );
 
                 if( !symbol )
                     continue;
 
-                wxString ref    = symbol->GetRef( &subgraph->GetSheet() );
+                wxString ref = symbol->GetRef( &subgraph->GetSheet() );
                 wxString pinNum = pin->GetNumber();
 
                 symbolPins[ref][pinNum] = { key.Netcode, key.Name };
@@ -115,45 +114,38 @@ BOOST_FIXTURE_TEST_CASE( Issue23719, ISSUE_23719_FIXTURE )
         }
     }
 
-    BOOST_REQUIRE_MESSAGE( symbolPins.count( "J1" ),
-                           "J1 connector should appear in the netlist" );
-    BOOST_REQUIRE_MESSAGE( symbolPins.count( "TP1" ),
-                           "TP1 testpoint should appear in the netlist" );
+    BOOST_REQUIRE_MESSAGE( symbolPins.count( "J1" ), "J1 connector should appear in the netlist" );
+    BOOST_REQUIRE_MESSAGE( symbolPins.count( "TP1" ), "TP1 testpoint should appear in the netlist" );
 
-    const auto& j1Pins  = symbolPins["J1"];
+    const auto& j1Pins = symbolPins["J1"];
     const auto& tp1Pins = symbolPins["TP1"];
 
     // J1 has two wired-up pins (the other two are NC / dangling). Both wired
     // pins live on globally-labeled sheets and must end up on the shared net.
-    BOOST_REQUIRE_MESSAGE( j1Pins.size() >= 2,
-                           wxString::Format( "J1 should have >= 2 connected pins, found %zu",
-                                             j1Pins.size() ).ToStdString() );
+    BOOST_REQUIRE_MESSAGE(
+            j1Pins.size() >= 2,
+            wxString::Format( "J1 should have >= 2 connected pins, found %zu", j1Pins.size() ).ToStdString() );
 
     // TP1 has exactly one pin and it must be on the shared net.
-    BOOST_REQUIRE_MESSAGE( tp1Pins.size() == 1,
-                           wxString::Format( "TP1 should have exactly 1 connected pin, found %zu",
-                                             tp1Pins.size() ).ToStdString() );
+    BOOST_REQUIRE_MESSAGE(
+            tp1Pins.size() == 1,
+            wxString::Format( "TP1 should have exactly 1 connected pin, found %zu", tp1Pins.size() ).ToStdString() );
 
     const auto& tp1Pin = *tp1Pins.begin();
     const auto& j1PinA = *j1Pins.begin();
     const auto& j1PinB = *std::next( j1Pins.begin() );
 
-    auto sameNetMsg =
-            []( const wxString& aRefA, const auto& aPinA, const wxString& aRefB, const auto& aPinB )
-            {
-                return wxString::Format(
-                               "%s-%s (%s, code=%d) and %s-%s (%s, code=%d) should share a net",
-                               aRefA, aPinA.first, aPinA.second.name, aPinA.second.code,
-                               aRefB, aPinB.first, aPinB.second.name, aPinB.second.code )
-                        .ToStdString();
-            };
+    auto sameNetMsg = []( const wxString& aRefA, const auto& aPinA, const wxString& aRefB, const auto& aPinB )
+    {
+        return wxString::Format( "%s-%s (%s, code=%d) and %s-%s (%s, code=%d) should share a net", aRefA, aPinA.first,
+                                 aPinA.second.name, aPinA.second.code, aRefB, aPinB.first, aPinB.second.name,
+                                 aPinB.second.code )
+                .ToStdString();
+    };
 
-    BOOST_CHECK_MESSAGE( j1PinA.second.code == tp1Pin.second.code,
-                         sameNetMsg( "J1", j1PinA, "TP1", tp1Pin ) );
+    BOOST_CHECK_MESSAGE( j1PinA.second.code == tp1Pin.second.code, sameNetMsg( "J1", j1PinA, "TP1", tp1Pin ) );
 
-    BOOST_CHECK_MESSAGE( j1PinB.second.code == tp1Pin.second.code,
-                         sameNetMsg( "J1", j1PinB, "TP1", tp1Pin ) );
+    BOOST_CHECK_MESSAGE( j1PinB.second.code == tp1Pin.second.code, sameNetMsg( "J1", j1PinB, "TP1", tp1Pin ) );
 
-    BOOST_CHECK_MESSAGE( j1PinA.second.code == j1PinB.second.code,
-                         sameNetMsg( "J1", j1PinA, "J1", j1PinB ) );
+    BOOST_CHECK_MESSAGE( j1PinA.second.code == j1PinB.second.code, sameNetMsg( "J1", j1PinA, "J1", j1PinB ) );
 }

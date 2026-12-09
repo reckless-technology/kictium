@@ -44,8 +44,8 @@ bool ASSET_ARCHIVE::Load()
         return false;
 
     wxZlibInputStream stream( zipFile, wxZLIB_GZIP );
-    wxTarInputStream tarStream( stream );
-    wxTarEntry* entry;
+    wxTarInputStream  tarStream( stream );
+    wxTarEntry*       entry;
 
     // Avoid realloc while reading: we're not going to get better than 2:1 compression
     m_cache.resize( 2 * zipFile.GetLength() );
@@ -84,8 +84,8 @@ bool ASSET_ARCHIVE::Load()
 }
 
 
-long ASSET_ARCHIVE::GetFileContents( const wxString& aFilePath [[maybe_unused]], const unsigned char* aDest [[maybe_unused]],
-                                     size_t aMaxLen [[maybe_unused]] )
+long ASSET_ARCHIVE::GetFileContents( const wxString&      aFilePath [[maybe_unused]],
+                                     const unsigned char* aDest [[maybe_unused]], size_t aMaxLen [[maybe_unused]] )
 {
     wxFAIL_MSG( wxS( "Unimplemented" ) );
     return 0;

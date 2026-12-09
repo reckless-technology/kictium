@@ -78,8 +78,7 @@ public:
      * Map a PADS special_variant decal name and pin type to a power symbol style name for
      * BuildKiCadPowerSymbol(), or empty if unrecognized.
      */
-    static std::string GetPowerStyleFromVariant( const std::string& aDecalName,
-                                                 const std::string& aPinType );
+    static std::string GetPowerStyleFromVariant( const std::string& aDecalName, const std::string& aPinType );
 
     /**
      * Return the first 1-based ordinal that no "#PWRnnnn" reference under @a aSheet uses.
@@ -95,53 +94,45 @@ public:
      * types come from the GATE_DEF pin list because the decal carries only placeholder pin
      * data. Caller takes ownership.
      */
-    LIB_SYMBOL* BuildMultiUnitSymbol( const PARTTYPE_DEF& aPartType,
-                                       const std::vector<SYMBOL_DEF>& aSymbolDefs );
+    LIB_SYMBOL* BuildMultiUnitSymbol( const PARTTYPE_DEF& aPartType, const std::vector<SYMBOL_DEF>& aSymbolDefs );
 
     /**
      * Return the cached multi-unit symbol for the PARTTYPE, building it if needed, so all
      * instances of the same multi-gate part share one symbol.
      */
-    LIB_SYMBOL* GetOrCreateMultiUnitSymbol( const PARTTYPE_DEF& aPartType,
-                                             const std::vector<SYMBOL_DEF>& aSymbolDefs );
+    LIB_SYMBOL* GetOrCreateMultiUnitSymbol( const PARTTYPE_DEF& aPartType, const std::vector<SYMBOL_DEF>& aSymbolDefs );
 
     /**
      * Return a single-gate symbol with PARTTYPE pin overrides applied at build time. Cached
      * by PARTTYPE so distinct PARTTYPEs sharing one decal stay separate.
      */
-    LIB_SYMBOL* GetOrCreatePartTypeSymbol( const PARTTYPE_DEF& aPartType,
-                                            const SYMBOL_DEF& aSymbolDef );
+    LIB_SYMBOL* GetOrCreatePartTypeSymbol( const PARTTYPE_DEF& aPartType, const SYMBOL_DEF& aSymbolDef );
 
     /**
      * Return a connector symbol variant carrying a specific pin number, since PADS connectors
      * reuse one decal across every pin placement.
      */
-    LIB_SYMBOL* GetOrCreateConnectorPinSymbol( const PARTTYPE_DEF& aPartType,
-                                                const SYMBOL_DEF&   aSymbolDef,
-                                                const std::string&  aPinNumber );
+    LIB_SYMBOL* GetOrCreateConnectorPinSymbol( const PARTTYPE_DEF& aPartType, const SYMBOL_DEF& aSymbolDef,
+                                               const std::string& aPinNumber );
 
     /**
      * Build a multi-unit connector symbol with one unit per pin, letting all of a connector's
      * individually placed pins share one reference designator. Caller takes ownership.
      */
-    LIB_SYMBOL* BuildMultiUnitConnectorSymbol( const PARTTYPE_DEF&            aPartType,
-                                                const SYMBOL_DEF&              aSymbolDef,
-                                                const std::vector<std::string>& aPinNumbers );
+    LIB_SYMBOL* BuildMultiUnitConnectorSymbol( const PARTTYPE_DEF& aPartType, const SYMBOL_DEF& aSymbolDef,
+                                               const std::vector<std::string>& aPinNumbers );
 
     /**
      * Return the cached multi-unit connector symbol, building it if needed.
      */
-    LIB_SYMBOL* GetOrCreateMultiUnitConnectorSymbol(
-            const PARTTYPE_DEF&             aPartType,
-            const SYMBOL_DEF&               aSymbolDef,
-            const std::vector<std::string>& aPinNumbers,
-            const std::string&              aCacheKey );
+    LIB_SYMBOL* GetOrCreateMultiUnitConnectorSymbol( const PARTTYPE_DEF& aPartType, const SYMBOL_DEF& aSymbolDef,
+                                                     const std::vector<std::string>& aPinNumbers,
+                                                     const std::string&              aCacheKey );
 
     /**
      * Add hidden PT_POWER_IN pins from PARTTYPE SIGPIN entries, skipping duplicate numbers.
      */
-    void AddHiddenPowerPins( LIB_SYMBOL* aSymbol,
-                             const std::vector<PARTTYPE_DEF::SIGPIN>& aSigpins );
+    void AddHiddenPowerPins( LIB_SYMBOL* aSymbol, const std::vector<PARTTYPE_DEF::SIGPIN>& aSigpins );
 
 private:
     int toKiCadUnits( double aPadsValue ) const;
@@ -156,7 +147,7 @@ private:
 
     /// Return the decal's pins with the gate's name, number and type overrides applied.
     static std::vector<SYMBOL_PIN> applyGateOverrides( const std::vector<SYMBOL_PIN>& aDecalPins,
-                                                       const GATE_DEF&               aGate );
+                                                       const GATE_DEF&                aGate );
 
     /// True when @p aPins is a bare two-pin A/K pair, i.e. a PADS diode decal whose pins must be
     /// renumbered to the KiCad 1/2 convention.
@@ -170,7 +161,7 @@ private:
 
     int mapPinType( PIN_TYPE aPadsType );
 
-    const PARAMETERS& m_params;
+    const PARAMETERS&                                  m_params;
     std::map<std::string, std::unique_ptr<LIB_SYMBOL>> m_symbolCache;
 };
 

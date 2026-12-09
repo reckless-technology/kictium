@@ -33,9 +33,7 @@ class MATERIAL_GENERATOR
 public:
     MATERIAL_GENERATOR();
 
-    virtual ~MATERIAL_GENERATOR()
-    {
-    }
+    virtual ~MATERIAL_GENERATOR() {}
 
     /**
      * Generate a 3D vector based on the ray and hit information depending on the implementation.
@@ -51,12 +49,14 @@ public:
 class BOARD_NORMAL : public MATERIAL_GENERATOR
 {
 public:
-    BOARD_NORMAL() : MATERIAL_GENERATOR() { m_scale = 1.0f; }
+    BOARD_NORMAL() :
+            MATERIAL_GENERATOR()
+    {
+        m_scale = 1.0f;
+    }
     BOARD_NORMAL( float aScale );
 
-    virtual ~BOARD_NORMAL()
-    {
-    }
+    virtual ~BOARD_NORMAL() {}
 
     SFVEC3F Generate( const RAY& aRay, const HITINFO& aHitInfo ) const override;
 
@@ -71,7 +71,8 @@ private:
 class COPPER_NORMAL : public MATERIAL_GENERATOR
 {
 public:
-    COPPER_NORMAL() : MATERIAL_GENERATOR()
+    COPPER_NORMAL() :
+            MATERIAL_GENERATOR()
     {
         m_board_normal_generator = nullptr;
         m_scale = 1.0f;
@@ -79,34 +80,28 @@ public:
 
     COPPER_NORMAL( float aScale, const MATERIAL_GENERATOR* aBoardNormalGenerator );
 
-    virtual ~COPPER_NORMAL()
-    {
-    }
+    virtual ~COPPER_NORMAL() {}
 
     SFVEC3F Generate( const RAY& aRay, const HITINFO& aHitInfo ) const override;
 
 private:
     const MATERIAL_GENERATOR* m_board_normal_generator;
-    float                       m_scale;
+    float                     m_scale;
 };
 
 
 class PLATED_COPPER_NORMAL : public MATERIAL_GENERATOR
 {
 public:
-    PLATED_COPPER_NORMAL() : MATERIAL_GENERATOR()
+    PLATED_COPPER_NORMAL() :
+            MATERIAL_GENERATOR()
     {
         m_scale = 1.0f;
     }
 
-    PLATED_COPPER_NORMAL( float aScale )
-    {
-        m_scale = 1.0f / aScale;
-    }
+    PLATED_COPPER_NORMAL( float aScale ) { m_scale = 1.0f / aScale; }
 
-    virtual ~PLATED_COPPER_NORMAL()
-    {
-    }
+    virtual ~PLATED_COPPER_NORMAL() {}
 
     SFVEC3F Generate( const RAY& aRay, const HITINFO& aHitInfo ) const override;
 
@@ -121,12 +116,14 @@ private:
 class SOLDER_MASK_NORMAL : public MATERIAL_GENERATOR
 {
 public:
-    SOLDER_MASK_NORMAL() : MATERIAL_GENERATOR() { m_copper_normal_generator = nullptr; }
+    SOLDER_MASK_NORMAL() :
+            MATERIAL_GENERATOR()
+    {
+        m_copper_normal_generator = nullptr;
+    }
     SOLDER_MASK_NORMAL( const MATERIAL_GENERATOR* aCopperNormalGenerator );
 
-    virtual ~SOLDER_MASK_NORMAL()
-    {
-    }
+    virtual ~SOLDER_MASK_NORMAL() {}
 
     SFVEC3F Generate( const RAY& aRay, const HITINFO& aHitInfo ) const override;
 
@@ -141,16 +138,15 @@ private:
 class PLASTIC_NORMAL : public MATERIAL_GENERATOR
 {
 public:
-    PLASTIC_NORMAL() : MATERIAL_GENERATOR()
+    PLASTIC_NORMAL() :
+            MATERIAL_GENERATOR()
     {
         m_scale = 1.0f;
     }
 
     PLASTIC_NORMAL( float aScale );
 
-    virtual ~PLASTIC_NORMAL()
-    {
-    }
+    virtual ~PLASTIC_NORMAL() {}
 
     SFVEC3F Generate( const RAY& aRay, const HITINFO& aHitInfo ) const override;
 
@@ -165,16 +161,15 @@ private:
 class PLASTIC_SHINE_NORMAL : public MATERIAL_GENERATOR
 {
 public:
-    PLASTIC_SHINE_NORMAL() : MATERIAL_GENERATOR()
+    PLASTIC_SHINE_NORMAL() :
+            MATERIAL_GENERATOR()
     {
         m_scale = 1.0f;
     }
 
     PLASTIC_SHINE_NORMAL( float aScale );
 
-    virtual ~PLASTIC_SHINE_NORMAL()
-    {
-    }
+    virtual ~PLASTIC_SHINE_NORMAL() {}
 
     // Imported from MATERIAL_GENERATOR
     SFVEC3F Generate( const RAY& aRay, const HITINFO& aHitInfo ) const override;
@@ -190,16 +185,15 @@ private:
 class BRUSHED_METAL_NORMAL : public MATERIAL_GENERATOR
 {
 public:
-    BRUSHED_METAL_NORMAL() : MATERIAL_GENERATOR()
+    BRUSHED_METAL_NORMAL() :
+            MATERIAL_GENERATOR()
     {
         m_scale = 1.0f;
     }
 
     BRUSHED_METAL_NORMAL( float aScale );
 
-    virtual ~BRUSHED_METAL_NORMAL()
-    {
-    }
+    virtual ~BRUSHED_METAL_NORMAL() {}
 
     SFVEC3F Generate( const RAY& aRay, const HITINFO& aHitInfo ) const override;
 
@@ -211,16 +205,15 @@ private:
 class SILK_SCREEN_NORMAL : public MATERIAL_GENERATOR
 {
 public:
-    SILK_SCREEN_NORMAL() : MATERIAL_GENERATOR()
+    SILK_SCREEN_NORMAL() :
+            MATERIAL_GENERATOR()
     {
         m_scale = 1.0f;
     }
 
     SILK_SCREEN_NORMAL( float aScale );
 
-    virtual ~SILK_SCREEN_NORMAL()
-    {
-    }
+    virtual ~SILK_SCREEN_NORMAL() {}
 
     SFVEC3F Generate( const RAY& aRay, const HITINFO& aHitInfo ) const override;
 
@@ -235,15 +228,9 @@ private:
 class MATERIAL
 {
 public:
-    static void SetDefaultRefractionRayCount( unsigned int aCount )
-    {
-        m_defaultRefractionRayCount = aCount;
-    }
+    static void SetDefaultRefractionRayCount( unsigned int aCount ) { m_defaultRefractionRayCount = aCount; }
 
-    static void SetDefaultReflectionRayCount( unsigned int aCount )
-    {
-        m_defaultReflectionRayCount = aCount;
-    }
+    static void SetDefaultReflectionRayCount( unsigned int aCount ) { m_defaultReflectionRayCount = aCount; }
 
     static void SetDefaultRefractionRecursionCount( unsigned int aCount )
     {
@@ -256,44 +243,32 @@ public:
     }
 
     MATERIAL();
-    MATERIAL( const SFVEC3F& aAmbient, const SFVEC3F& aEmissive, const SFVEC3F& aSpecular,
-              float aShinness, float aTransparency, float aReflection );
+    MATERIAL( const SFVEC3F& aAmbient, const SFVEC3F& aEmissive, const SFVEC3F& aSpecular, float aShinness,
+              float aTransparency, float aReflection );
 
     virtual ~MATERIAL() {}
 
-    const SFVEC3F& GetAmbientColor()  const { return m_ambientColor; }
+    const SFVEC3F& GetAmbientColor() const { return m_ambientColor; }
     const SFVEC3F& GetEmissiveColor() const { return m_emissiveColor; }
     const SFVEC3F& GetSpecularColor() const { return m_specularColor; }
 
-    float GetReflectivity() const { return m_reflectivity; }
-    float GetTransparency() const { return m_transparency; }
-    float GetReflection()   const { return m_reflection; }
-    float GetAbsorvance()   const { return m_absorbance; }
+    float        GetReflectivity() const { return m_reflectivity; }
+    float        GetTransparency() const { return m_transparency; }
+    float        GetReflection() const { return m_reflection; }
+    float        GetAbsorvance() const { return m_absorbance; }
     unsigned int GetRefractionRayCount() const { return m_refractionRayCount; }
     unsigned int GetReflectionRayCount() const { return m_reflectionRayCount; }
     unsigned int GetReflectionRecursionCount() const { return m_reflectionRecursionCount; }
     unsigned int GetRefractionRecursionCount() const { return m_refractionRecursionCount; }
 
     void SetAbsorvance( float aAbsorvanceFactor ) { m_absorbance = aAbsorvanceFactor; }
-    void SetRefractionRayCount( unsigned int aCount )
-    {
-        m_refractionRayCount = aCount;
-    }
+    void SetRefractionRayCount( unsigned int aCount ) { m_refractionRayCount = aCount; }
 
-    void SetReflectionRayCount( unsigned int aCount )
-    {
-        m_reflectionRayCount = aCount;
-    }
+    void SetReflectionRayCount( unsigned int aCount ) { m_reflectionRayCount = aCount; }
 
-    void SetReflectionRecursionCount( unsigned int aCount )
-    {
-        m_reflectionRecursionCount = aCount;
-    }
+    void SetReflectionRecursionCount( unsigned int aCount ) { m_reflectionRecursionCount = aCount; }
 
-    void SetRefractionRecursionCount( unsigned int aCount )
-    {
-        m_refractionRecursionCount = aCount;
-    }
+    void SetRefractionRecursionCount( unsigned int aCount ) { m_refractionRecursionCount = aCount; }
 
     /**
      * Set if the material can receive shadows.
@@ -316,15 +291,11 @@ public:
      * @param aShadowAttenuationFactor 0.0f total in shadow, 1.0f completely not in shadow
      * @return the resultant color
      */
-    virtual SFVEC3F Shade( const RAY& aRay, const HITINFO& aHitInfo, float NdotL,
-                           const SFVEC3F& aDiffuseObjColor, const SFVEC3F& aDirToLight,
-                           const SFVEC3F& aLightColor,
+    virtual SFVEC3F Shade( const RAY& aRay, const HITINFO& aHitInfo, float NdotL, const SFVEC3F& aDiffuseObjColor,
+                           const SFVEC3F& aDirToLight, const SFVEC3F& aLightColor,
                            float aShadowAttenuationFactor ) const = 0;
 
-    void SetGenerator( const MATERIAL_GENERATOR* aGenerator )
-    {
-        m_generator = aGenerator;
-    }
+    void SetGenerator( const MATERIAL_GENERATOR* aGenerator ) { m_generator = aGenerator; }
 
     const MATERIAL_GENERATOR* GetGenerator() const { return m_generator; }
 
@@ -342,22 +313,22 @@ protected:
     float   m_reflectivity;
 
     /// 1.0 is completely transparent, 0.0 completely opaque.
-    float   m_transparency;
-    float   m_absorbance;                     ///< absorbance factor for the transparent material.
-    float   m_reflection;                     ///< 1.0 completely reflective, 0.0 no reflective.
-    bool    m_castShadows;                    ///< true if this object will block the light.
+    float m_transparency;
+    float m_absorbance;  ///< absorbance factor for the transparent material.
+    float m_reflection;  ///< 1.0 completely reflective, 0.0 no reflective.
+    bool  m_castShadows; ///< true if this object will block the light.
 
     /// Number of rays that will be interpolated for this material if it is transparent.
-    unsigned int     m_refractionRayCount;
+    unsigned int m_refractionRayCount;
 
     /// Number of rays that will be interpolated for this material if it is reflective.
-    unsigned int     m_reflectionRayCount;
+    unsigned int m_reflectionRayCount;
 
     /// Number of levels it allows for refraction recursiveness.
-    unsigned int     m_refractionRecursionCount;
+    unsigned int m_refractionRecursionCount;
 
     /// Number of levels it allows for reflection recursiveness.
-    unsigned int     m_reflectionRecursionCount;
+    unsigned int m_reflectionRecursionCount;
 
     const MATERIAL_GENERATOR* m_generator;
 
@@ -374,17 +345,21 @@ private:
 class BLINN_PHONG_MATERIAL : public MATERIAL
 {
 public:
-    BLINN_PHONG_MATERIAL() : MATERIAL() {}
+    BLINN_PHONG_MATERIAL() :
+            MATERIAL()
+    {
+    }
 
-    BLINN_PHONG_MATERIAL( const SFVEC3F& aAmbient, const SFVEC3F& aEmissive,
-                          const SFVEC3F& aSpecular, float aShinness, float aTransparency,
-                          float aReflection ) :
-        MATERIAL( aAmbient, aEmissive, aSpecular, aShinness, aTransparency, aReflection ) {}
+    BLINN_PHONG_MATERIAL( const SFVEC3F& aAmbient, const SFVEC3F& aEmissive, const SFVEC3F& aSpecular, float aShinness,
+                          float aTransparency, float aReflection ) :
+            MATERIAL( aAmbient, aEmissive, aSpecular, aShinness, aTransparency, aReflection )
+    {
+    }
 
     // Imported from MATERIAL
-    SFVEC3F Shade( const RAY& aRay, const HITINFO& aHitInfo, float NdotL,
-                   const SFVEC3F& aDiffuseObjColor, const SFVEC3F& aDirToLight,
-                   const SFVEC3F& aLightColor, float aShadowAttenuationFactor ) const override;
+    SFVEC3F Shade( const RAY& aRay, const HITINFO& aHitInfo, float NdotL, const SFVEC3F& aDiffuseObjColor,
+                   const SFVEC3F& aDirToLight, const SFVEC3F& aLightColor,
+                   float aShadowAttenuationFactor ) const override;
 };
 
 #endif // MATERIAL_H

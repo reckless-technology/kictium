@@ -34,7 +34,7 @@
 #include <connectivity/from_to_cache.h>
 
 
-void FROM_TO_CACHE::buildEndpointList( )
+void FROM_TO_CACHE::buildEndpointList()
 {
     m_ftEndpoints.clear();
 
@@ -54,7 +54,8 @@ void FROM_TO_CACHE::buildEndpointList( )
 }
 
 
-enum PATH_STATUS {
+enum PATH_STATUS
+{
     PS_OK = 0,
     PS_MULTIPLE_PATHS = -1,
     PS_NO_PATH = -2
@@ -65,7 +66,7 @@ static bool isVertexVisited( CN_ITEM* v, const std::vector<CN_ITEM*>& path )
 {
     for( CN_ITEM* u : path )
     {
-        if ( u == v )
+        if( u == v )
             return true;
     }
 
@@ -147,8 +148,7 @@ int FROM_TO_CACHE::cacheFromToPaths( const wxString& aFrom, const wxString& aTo 
     {
         int count = 0;
 
-        wxString fromName = path.from->GetParentFootprint()->GetReference()
-                                + wxT( "-" ) + path.from->GetNumber();
+        wxString fromName = path.from->GetParentFootprint()->GetReference() + wxT( "-" ) + path.from->GetNumber();
 
         auto padCandidates = connectivity->GetConnectedItems( path.from, EXCLUDE_ZONES );
         PAD* toPad = nullptr;
@@ -161,10 +161,9 @@ int FROM_TO_CACHE::cacheFromToPaths( const wxString& aFrom, const wxString& aTo 
             if( pitem->Type() != PCB_PAD_T )
                 continue;
 
-            const PAD *pad = static_cast<const PAD*>( pitem );
+            const PAD* pad = static_cast<const PAD*>( pitem );
 
-            wxString toName = pad->GetParentFootprint()->GetReference()
-                                    + wxT( "-" ) + pad->GetNumber();
+            wxString toName = pad->GetParentFootprint()->GetReference() + wxT( "-" ) + pad->GetNumber();
 
             for( const FT_ENDPOINT& endpoint : m_ftEndpoints )
             {
@@ -223,7 +222,7 @@ int FROM_TO_CACHE::cacheFromToPaths( const wxString& aFrom, const wxString& aTo 
     return newPaths;
 }
 
-bool  FROM_TO_CACHE::IsOnFromToPath( BOARD_CONNECTED_ITEM* aItem, const wxString& aFrom, const wxString& aTo )
+bool FROM_TO_CACHE::IsOnFromToPath( BOARD_CONNECTED_ITEM* aItem, const wxString& aFrom, const wxString& aTo )
 {
     std::lock_guard<std::recursive_mutex> lock( m_mutex );
 
@@ -272,7 +271,7 @@ FROM_TO_CACHE::FT_PATH* FROM_TO_CACHE::QueryFromToPath( const std::set<BOARD_CON
 
     for( FT_PATH& ftPath : m_ftPaths )
     {
-        if ( ftPath.pathItems == aItems )
+        if( ftPath.pathItems == aItems )
             return &ftPath;
     }
 

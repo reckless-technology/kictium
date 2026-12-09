@@ -101,8 +101,8 @@ BOOST_AUTO_TEST_CASE( VertexMemberOnRectangleReadsCorner )
     rect.SetEnd( VECTOR2I( 1000, 1000 ) );
 
     // Ordinals are 1 based matching the vertex editor pane rows so index 1 labels as corner 2
-    wxString label = ConstraintMemberLabel(
-            &rect, CONSTRAINT_MEMBER( rect.m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 1 ), nullptr );
+    wxString label =
+            ConstraintMemberLabel( &rect, CONSTRAINT_MEMBER( rect.m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 1 ), nullptr );
 
     BOOST_TEST( label.Contains( "(corner 2)" ), "unexpected label: " << label.ToStdString() );
 }
@@ -114,8 +114,8 @@ BOOST_AUTO_TEST_CASE( VertexMemberOnPolygonReadsVertex )
     poly.SetLayer( Edge_Cuts );
     poly.SetPolyPoints( { { 0, 0 }, { 1000, 0 }, { 1500, 800 }, { 500, 1400 }, { -300, 800 } } );
 
-    wxString label = ConstraintMemberLabel(
-            &poly, CONSTRAINT_MEMBER( poly.m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 2 ), nullptr );
+    wxString label =
+            ConstraintMemberLabel( &poly, CONSTRAINT_MEMBER( poly.m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 2 ), nullptr );
 
     BOOST_TEST( label.Contains( "(vertex 3)" ), "unexpected label: " << label.ToStdString() );
 }
@@ -130,8 +130,8 @@ BOOST_AUTO_TEST_CASE( VertexMemberIndexAtIntMaxDoesNotOverflow )
     rect.SetStart( VECTOR2I( 0, 0 ) );
     rect.SetEnd( VECTOR2I( 1000, 1000 ) );
 
-    wxString label = ConstraintMemberLabel(
-            &rect, CONSTRAINT_MEMBER( rect.m_Uuid, CONSTRAINT_ANCHOR::VERTEX, INT_MAX ), nullptr );
+    wxString label = ConstraintMemberLabel( &rect, CONSTRAINT_MEMBER( rect.m_Uuid, CONSTRAINT_ANCHOR::VERTEX, INT_MAX ),
+                                            nullptr );
 
     BOOST_TEST( label.Contains( "(corner 2147483648)" ), "unexpected label: " << label.ToStdString() );
 
@@ -139,8 +139,8 @@ BOOST_AUTO_TEST_CASE( VertexMemberIndexAtIntMaxDoesNotOverflow )
     poly.SetLayer( Edge_Cuts );
     poly.SetPolyPoints( { { 0, 0 }, { 1000, 0 }, { 500, 1000 } } );
 
-    label = ConstraintMemberLabel(
-            &poly, CONSTRAINT_MEMBER( poly.m_Uuid, CONSTRAINT_ANCHOR::VERTEX, INT_MAX ), nullptr );
+    label = ConstraintMemberLabel( &poly, CONSTRAINT_MEMBER( poly.m_Uuid, CONSTRAINT_ANCHOR::VERTEX, INT_MAX ),
+                                   nullptr );
 
     BOOST_TEST( label.Contains( "(vertex 2147483648)" ), "unexpected label: " << label.ToStdString() );
 }
@@ -153,8 +153,7 @@ BOOST_AUTO_TEST_CASE( NonVertexMemberLabelUnchanged )
     seg.SetStart( VECTOR2I( 0, 0 ) );
     seg.SetEnd( VECTOR2I( 1000, 0 ) );
 
-    wxString label = ConstraintMemberLabel(
-            &seg, CONSTRAINT_MEMBER( seg.m_Uuid, CONSTRAINT_ANCHOR::START ), nullptr );
+    wxString label = ConstraintMemberLabel( &seg, CONSTRAINT_MEMBER( seg.m_Uuid, CONSTRAINT_ANCHOR::START ), nullptr );
 
     BOOST_TEST( label.Contains( "(start)" ), "unexpected label: " << label.ToStdString() );
     BOOST_TEST( !label.Contains( "vertex" ) );
@@ -206,7 +205,7 @@ BOOST_AUTO_TEST_CASE( CircleExposesOnlyCenter )
 {
     PCB_SHAPE circle( nullptr, SHAPE_T::CIRCLE );
     circle.SetCenter( VECTOR2I( 500, 500 ) );
-    circle.SetEnd( VECTOR2I( 500, 1500 ) );   // radius handle
+    circle.SetEnd( VECTOR2I( 500, 1500 ) ); // radius handle
 
     std::vector<CONSTRAINT_ANCHOR_POINT> anchors = ConstraintShapeAnchors( &circle );
 

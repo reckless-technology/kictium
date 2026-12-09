@@ -32,14 +32,11 @@ namespace
 class EMPTY_MODEL : public wxDataViewModel
 {
 public:
-    void GetValue( wxVariant&, const wxDataViewItem&, unsigned int ) const override {}
-    bool SetValue( const wxVariant&, const wxDataViewItem&, unsigned int ) override { return false; }
+    void           GetValue( wxVariant&, const wxDataViewItem&, unsigned int ) const override {}
+    bool           SetValue( const wxVariant&, const wxDataViewItem&, unsigned int ) override { return false; }
     wxDataViewItem GetParent( const wxDataViewItem& ) const override { return wxDataViewItem(); }
     bool           IsContainer( const wxDataViewItem& ) const override { return false; }
-    unsigned int GetChildren( const wxDataViewItem&, wxDataViewItemArray& ) const override
-    {
-        return 0;
-    }
+    unsigned int   GetChildren( const wxDataViewItem&, wxDataViewItemArray& ) const override { return 0; }
 };
 } // namespace
 
@@ -51,7 +48,11 @@ BOOST_AUTO_TEST_CASE( EnsureVisibleCancellerFiresOnItemRemoval )
     EMPTY_MODEL* model = new EMPTY_MODEL; // wxRefCounter starts owned at refcount 1
     int          cancels = 0;
 
-    model->AddNotifier( new WX_ENSURE_VISIBLE_CANCELLER( [&]() { cancels++; } ) );
+    model->AddNotifier( new WX_ENSURE_VISIBLE_CANCELLER(
+            [&]()
+            {
+                cancels++;
+            } ) );
 
     const wxDataViewItem root;
     const wxDataViewItem item( reinterpret_cast<void*>( 0x1 ) );

@@ -479,9 +479,8 @@ std::vector<REGION> BuildRegions( const S3DMODEL& aModel, const glm::dvec3& aSca
             if( region.area <= 0 )
                 continue;
 
-            auto [previous, inserted] =
-                    known.emplace( std::make_pair( region.material, makeSignature( region, false, false ) ),
-                                   result.size() );
+            auto [previous, inserted] = known.emplace(
+                    std::make_pair( region.material, makeSignature( region, false, false ) ), result.size() );
 
             if( !inserted )
             {
@@ -685,9 +684,8 @@ std::vector<ALIGN_SOLUTION> SolveAlignment( const std::vector<REGION>& aRegions,
         if( contacts.empty() )
             continue;
 
-        M3 seat = down.z() > 1 - 1e-12
-                          ? Eigen::AngleAxisd( PI, V3::UnitX() ).toRotationMatrix()
-                          : Eigen::Quaterniond::FromTwoVectors( down, V3( 0, 0, -1 ) ).toRotationMatrix();
+        M3 seat = down.z() > 1 - 1e-12 ? Eigen::AngleAxisd( PI, V3::UnitX() ).toRotationMatrix()
+                                       : Eigen::Quaterniond::FromTwoVectors( down, V3( 0, 0, -1 ) ).toRotationMatrix();
         BOX2            contactBox;
         V2              centre = V2::Zero();
         std::vector<V2> points;
@@ -764,7 +762,7 @@ std::vector<ALIGN_SOLUTION> SolveAlignment( const std::vector<REGION>& aRegions,
                                                 []( const V2& a, const V2& b )
                                                 {
                                                   return a.squaredNorm() < b.squaredNorm();
-                                              } );
+                                                } );
             double maxPad = 0;
 
             for( const PAD& pad : aPadGroup )

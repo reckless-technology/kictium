@@ -21,22 +21,22 @@
 #include <wx/version.h>
 
 #if ( defined( __unix__ ) and not defined( __APPLE__ ) )
-    #if wxHAS_EGL or wxHAS_GLX
-        #if wxHAS_EGL
-            #include <glad/egl.h>
-        #endif
-        #if wxHAS_GLX
-            #include <glad/glx.h>
-        #endif
-    #else
-        #if wxUSE_GLCANVAS_EGL
-            #include <glad/egl.h>
-        #else
-            #include <glad/glx.h>
-        #endif
-    #endif
+#if wxHAS_EGL or wxHAS_GLX
+#if wxHAS_EGL
+#include <glad/egl.h>
+#endif
+#if wxHAS_GLX
+#include <glad/glx.h>
+#endif
+#else
+#if wxUSE_GLCANVAS_EGL
+#include <glad/egl.h>
+#else
+#include <glad/glx.h>
+#endif
+#endif
 #elif defined( _WIN32 )
-    #include <glad/wgl.h>
+#include <glad/wgl.h>
 #endif
 
 #include <kicad_gl/gl_utils.h>
@@ -52,23 +52,23 @@ wxString GL_UTILS::DetectGLBackend( wxGLCanvas* aCanvas [[maybe_unused]] )
     wxString backend;
 
 #ifdef __WXGTK__
-    #if wxCHECK_VERSION( 3, 3, 2 )
-        int eglMajor = 0, eglMinor = 0;
+#if wxCHECK_VERSION( 3, 3, 2 )
+    int eglMajor = 0, eglMinor = 0;
 
-        if( aCanvas->GetEGLVersion( &eglMajor, &eglMinor ) )
-            backend = wxString::Format( "EGL %d.%d", eglMajor, eglMinor );
-        else if( int glxVersion = aCanvas->GetGLXVersion() )
-            backend = wxString::Format( "GLX %d.%d", glxVersion / 10, glxVersion % 10 );
+    if( aCanvas->GetEGLVersion( &eglMajor, &eglMinor ) )
+        backend = wxString::Format( "EGL %d.%d", eglMajor, eglMinor );
+    else if( int glxVersion = aCanvas->GetGLXVersion() )
+        backend = wxString::Format( "GLX %d.%d", glxVersion / 10, glxVersion % 10 );
 
-    #else // !wxCHECK_VERSION( 3, 3, 2 )
-        #if wxUSE_GLCANVAS_EGL
-            backend = "EGL";
-        #else
-            if( int glxVersion = aCanvas->GetGLXVersion() )
-                backend = wxString::Format( "GLX %d.%d", glxVersion / 10, glxVersion % 10 );
-        #endif
+#else // !wxCHECK_VERSION( 3, 3, 2 )
+#if wxUSE_GLCANVAS_EGL
+    backend = "EGL";
+#else
+    if( int glxVersion = aCanvas->GetGLXVersion() )
+        backend = wxString::Format( "GLX %d.%d", glxVersion / 10, glxVersion % 10 );
+#endif
 
-    #endif // !wxCHECK_VERSION( 3, 3, 2 )
+#endif // !wxCHECK_VERSION( 3, 3, 2 )
 #endif // __WXGTK__
 
     return backend;
@@ -95,11 +95,9 @@ int GL_UTILS::SetSwapInterval( wxGLCanvas* aCanvas [[maybe_unused]], int aVal [[
             // A negative request enables adaptive vsync, which effectively runs at interval 1.
             return aVal < 0 ? 1 : aVal;
 
-        case wxGLCanvas::SwapInterval::NonAdaptive:
-            return 1;
+        case wxGLCanvas::SwapInterval::NonAdaptive: return 1;
 
-        case wxGLCanvas::SwapInterval::NotSet:
-            return 0;
+        case wxGLCanvas::SwapInterval::NotSet: return 0;
         }
 
         return 0;

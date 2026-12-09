@@ -33,7 +33,7 @@
 #include <wx/stattext.h>
 
 
-FOOTPRINT_WIZARD_PROPERTIES_PANEL::FOOTPRINT_WIZARD_PROPERTIES_PANEL( wxWindow* aParent,
+FOOTPRINT_WIZARD_PROPERTIES_PANEL::FOOTPRINT_WIZARD_PROPERTIES_PANEL( wxWindow*               aParent,
                                                                       FOOTPRINT_WIZARD_FRAME* aFrame ) :
         PROPERTIES_PANEL( aParent, aFrame ),
         m_frame( aFrame ),
@@ -47,7 +47,7 @@ FOOTPRINT_WIZARD_PROPERTIES_PANEL::FOOTPRINT_WIZARD_PROPERTIES_PANEL( wxWindow* 
     wxASSERT( wxPGGlobalVars );
 
     wxString editorKey = PG_UNIT_EDITOR::BuildEditorName( m_frame );
-    auto it = wxPGGlobalVars->m_mapEditorClasses.find( editorKey );
+    auto     it = wxPGGlobalVars->m_mapEditorClasses.find( editorKey );
 
     if( it != wxPGGlobalVars->m_mapEditorClasses.end() )
     {
@@ -151,30 +151,21 @@ wxPGProperty* FOOTPRINT_WIZARD_PROPERTIES_PANEL::createPGProperty( WIZARD_PARAME
         wxASSERT_MSG( false, "Volume properties are not currently implemented" );
         break;
 
-    case kiapi::common::types::WPDT_TIME:
-        ret = new wxFloatProperty();
-        break;
+    case kiapi::common::types::WPDT_TIME: ret = new wxFloatProperty(); break;
 
     case kiapi::common::types::WPDT_ANGLE:
-        ret = new PGPROPERTY_ANGLE();;
+        ret = new PGPROPERTY_ANGLE();
+        ;
         ret->SetEditor( PG_UNIT_EDITOR::BuildEditorName( m_frame ) );
         break;
 
-    case kiapi::common::types::WPDT_STRING:
-        ret = new PGPROPERTY_STRING();
-        break;
+    case kiapi::common::types::WPDT_STRING: ret = new PGPROPERTY_STRING(); break;
 
-    case kiapi::common::types::WPDT_INTEGER:
-        ret = new wxIntProperty();
-        break;
+    case kiapi::common::types::WPDT_INTEGER: ret = new wxIntProperty(); break;
 
-    case kiapi::common::types::WPDT_REAL:
-        ret = new wxFloatProperty();
-        break;
+    case kiapi::common::types::WPDT_REAL: ret = new wxFloatProperty(); break;
 
-    case kiapi::common::types::WPDT_BOOL:
-        ret = new PGPROPERTY_BOOL();
-        break;
+    case kiapi::common::types::WPDT_BOOL: ret = new PGPROPERTY_BOOL(); break;
 
     case kiapi::common::types::WPDT_ENUM:
     {
@@ -192,8 +183,7 @@ wxPGProperty* FOOTPRINT_WIZARD_PROPERTIES_PANEL::createPGProperty( WIZARD_PARAME
     }
 
     case kiapi::common::types::WPDT_UNKNOWN:
-    default:
-        break;
+    default: break;
     }
 
     if( ret )
@@ -232,14 +222,11 @@ wxString FOOTPRINT_WIZARD_PROPERTIES_PANEL::formatConstraintValue( const WIZARD_
     case kiapi::common::types::WPDT_DISTANCE:
         return m_frame->MessageTextFromValue( aValue, true, EDA_DATA_TYPE::DISTANCE );
 
-    case kiapi::common::types::WPDT_AREA:
-        return m_frame->MessageTextFromValue( aValue, true, EDA_DATA_TYPE::AREA );
+    case kiapi::common::types::WPDT_AREA: return m_frame->MessageTextFromValue( aValue, true, EDA_DATA_TYPE::AREA );
 
-    case kiapi::common::types::WPDT_TIME:
-        return m_frame->MessageTextFromValue( aValue, true, EDA_DATA_TYPE::TIME );
+    case kiapi::common::types::WPDT_TIME: return m_frame->MessageTextFromValue( aValue, true, EDA_DATA_TYPE::TIME );
 
-    default:
-        return wxString::Format( wxS( "%d" ), aValue );
+    default: return wxString::Format( wxS( "%d" ), aValue );
     }
 }
 
@@ -248,11 +235,9 @@ wxString FOOTPRINT_WIZARD_PROPERTIES_PANEL::formatConstraintValue( const WIZARD_
 {
     switch( aParam->type )
     {
-    case kiapi::common::types::WPDT_ANGLE:
-        return m_frame->MessageTextFromValue( EDA_ANGLE( aValue, DEGREES_T ) );
+    case kiapi::common::types::WPDT_ANGLE: return m_frame->MessageTextFromValue( EDA_ANGLE( aValue, DEGREES_T ) );
 
-    default:
-        return wxString::Format( wxS( "%.3f" ), aValue );
+    default: return wxString::Format( wxS( "%.3f" ), aValue );
     }
 }
 
@@ -273,8 +258,7 @@ void FOOTPRINT_WIZARD_PROPERTIES_PANEL::valueChanging( wxPropertyGridEvent& aEve
 
         if( ip->min && value < *ip->min )
         {
-            m_frame->SetBuildMessage( wxString::Format( _( "%s must be at least %s." ),
-                                                        wxGetTranslation( ip->name ),
+            m_frame->SetBuildMessage( wxString::Format( _( "%s must be at least %s." ), wxGetTranslation( ip->name ),
                                                         formatConstraintValue( ip, *ip->min ) ) );
             aEvent.Veto();
             return;
@@ -282,8 +266,7 @@ void FOOTPRINT_WIZARD_PROPERTIES_PANEL::valueChanging( wxPropertyGridEvent& aEve
 
         if( ip->max && value > *ip->max )
         {
-            m_frame->SetBuildMessage( wxString::Format( _( "%s must be at most %s." ),
-                                                        wxGetTranslation( ip->name ),
+            m_frame->SetBuildMessage( wxString::Format( _( "%s must be at most %s." ), wxGetTranslation( ip->name ),
                                                         formatConstraintValue( ip, *ip->max ) ) );
             aEvent.Veto();
             return;
@@ -304,8 +287,7 @@ void FOOTPRINT_WIZARD_PROPERTIES_PANEL::valueChanging( wxPropertyGridEvent& aEve
 
         if( rp->min && value < *rp->min )
         {
-            m_frame->SetBuildMessage( wxString::Format( _( "%s must be at least %s." ),
-                                                        wxGetTranslation( rp->name ),
+            m_frame->SetBuildMessage( wxString::Format( _( "%s must be at least %s." ), wxGetTranslation( rp->name ),
                                                         formatConstraintValue( rp, *rp->min ) ) );
             aEvent.Veto();
             return;
@@ -313,8 +295,7 @@ void FOOTPRINT_WIZARD_PROPERTIES_PANEL::valueChanging( wxPropertyGridEvent& aEve
 
         if( rp->max && value > *rp->max )
         {
-            m_frame->SetBuildMessage( wxString::Format( _( "%s must be at most %s." ),
-                                                        wxGetTranslation( rp->name ),
+            m_frame->SetBuildMessage( wxString::Format( _( "%s must be at most %s." ), wxGetTranslation( rp->name ),
                                                         formatConstraintValue( rp, *rp->max ) ) );
             aEvent.Veto();
             return;

@@ -85,40 +85,40 @@ BOOST_FIXTURE_TEST_CASE( DRCIssue23469_ReferenceReducesEdgeClearance, DRC_ISSUE2
     // verify rules that key on both A.Reference and B.Reference.
     auto countViolationsForRef =
             [&]( const std::vector<DRC_ITEM>& aViolations, const wxString& aRef, bool aRequireBothItems )
+    {
+        int count = 0;
+
+        for( const DRC_ITEM& item : aViolations )
+        {
+            int hits = 0;
+
+            for( KIID uuid : { item.GetMainItemID(), item.GetAuxItemID() } )
             {
-                int count = 0;
+                if( uuid == niluuid )
+                    continue;
 
-                for( const DRC_ITEM& item : aViolations )
-                {
-                    int hits = 0;
+                const EDA_ITEM* resolved = resolver.ResolveItemById( uuid );
 
-                    for( KIID uuid : { item.GetMainItemID(), item.GetAuxItemID() } )
-                    {
-                        if( uuid == niluuid )
-                            continue;
+                if( !resolved )
+                    continue;
 
-                        const EDA_ITEM* resolved = resolver.ResolveItemById( uuid );
+                const BOARD_ITEM* boardItem = dynamic_cast<const BOARD_ITEM*>( resolved );
 
-                        if( !resolved )
-                            continue;
+                if( !boardItem )
+                    continue;
 
-                        const BOARD_ITEM* boardItem = dynamic_cast<const BOARD_ITEM*>( resolved );
+                FOOTPRINT* fp = boardItem->GetParentFootprint();
 
-                        if( !boardItem )
-                            continue;
+                if( fp && fp->GetReference() == aRef )
+                    ++hits;
+            }
 
-                        FOOTPRINT* fp = boardItem->GetParentFootprint();
+            if( aRequireBothItems ? hits >= 2 : hits > 0 )
+                ++count;
+        }
 
-                        if( fp && fp->GetReference() == aRef )
-                            ++hits;
-                    }
-
-                    if( aRequireBothItems ? hits >= 2 : hits > 0 )
-                        ++count;
-                }
-
-                return count;
-            };
+        return count;
+    };
 
     // Primary assertion: the custom rule "(condition "A.Reference == 'J1'")" must reduce
     // the default edge clearance so that J1 pads no longer violate.

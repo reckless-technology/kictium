@@ -61,13 +61,13 @@
 // ADVANCED_CFG::GetCfg() cannot be used on msys2/mingw builds (link failure)
 // So we use the ADVANCED_CFG default values
 #if defined( __MINGW32__ )
-    #define TRIANGULATESIMPLIFICATIONLEVEL 50
-    #define TRIANGULATEMINIMUMAREA 1000
-    #define TRIANGULATEDELAUNAYREFINE true
+#define TRIANGULATESIMPLIFICATIONLEVEL 50
+#define TRIANGULATEMINIMUMAREA 1000
+#define TRIANGULATEDELAUNAYREFINE true
 #else
-    #define TRIANGULATESIMPLIFICATIONLEVEL ADVANCED_CFG::GetCfg().m_TriangulateSimplificationLevel
-    #define TRIANGULATEMINIMUMAREA ADVANCED_CFG::GetCfg().m_TriangulateMinimumArea
-    #define TRIANGULATEDELAUNAYREFINE ADVANCED_CFG::GetCfg().m_TriangulateDelaunayRefine
+#define TRIANGULATESIMPLIFICATIONLEVEL ADVANCED_CFG::GetCfg().m_TriangulateSimplificationLevel
+#define TRIANGULATEMINIMUMAREA ADVANCED_CFG::GetCfg().m_TriangulateMinimumArea
+#define TRIANGULATEDELAUNAYREFINE ADVANCED_CFG::GetCfg().m_TriangulateDelaunayRefine
 #endif
 
 #define TRIANGULATE_TRACE "triangulate"
@@ -84,16 +84,15 @@ class POLYGON_TRIANGULATION : public VERTEX_SET
 {
 public:
     POLYGON_TRIANGULATION( SHAPE_POLY_SET::TRIANGULATED_POLYGON& aResult ) :
-        VERTEX_SET( TRIANGULATESIMPLIFICATIONLEVEL ),
-        m_vertices_original_size( 0 ), m_result( aResult )
-    {};
+            VERTEX_SET( TRIANGULATESIMPLIFICATIONLEVEL ),
+            m_vertices_original_size( 0 ),
+            m_result( aResult ) {};
 
     /**
      * Triangulate a polygon with holes by bridging holes directly into the
      * outer ring's VERTEX linked list, avoiding the Fracture() intermediate step.
      */
-    bool TesselatePolygon( const SHAPE_POLY_SET::POLYGON& aPolygon,
-                           SHAPE_POLY_SET::TRIANGULATED_POLYGON* aHintData )
+    bool TesselatePolygon( const SHAPE_POLY_SET::POLYGON& aPolygon, SHAPE_POLY_SET::TRIANGULATED_POLYGON* aHintData )
     {
         if( aPolygon.empty() )
             return true;
@@ -119,7 +118,7 @@ public:
                 m_result.AddVertex( pt );
         }
 
-        int baseIndex = 0;
+        int     baseIndex = 0;
         VERTEX* outerRing = createRing( outline, baseIndex, true );
         baseIndex += outline.PointCount();
 
@@ -177,8 +176,7 @@ public:
         return retval;
     }
 
-    bool TesselatePolygon( const SHAPE_LINE_CHAIN& aPoly,
-                           SHAPE_POLY_SET::TRIANGULATED_POLYGON* aHintData )
+    bool TesselatePolygon( const SHAPE_LINE_CHAIN& aPoly, SHAPE_POLY_SET::TRIANGULATED_POLYGON* aHintData )
     {
         m_bbox = aPoly.BBox();
         m_result.Clear();
@@ -239,8 +237,7 @@ public:
         }
     }
 
-    std::vector<double> PartitionAreaFractionsForTesting( const SHAPE_LINE_CHAIN& aPoly,
-                                                          size_t aTargetLeaves ) const
+    std::vector<double> PartitionAreaFractionsForTesting( const SHAPE_LINE_CHAIN& aPoly, size_t aTargetLeaves ) const
     {
         std::vector<SHAPE_LINE_CHAIN> partitions = partitionPolygonBalanced( aPoly, aTargetLeaves );
         std::vector<double>           fractions;
@@ -256,6 +253,7 @@ public:
 
         return fractions;
     }
+
 private:
     friend struct POLYGON_TRIANGULATION_TEST_ACCESS;
     friend class SHAPE_POLY_SET;
@@ -325,8 +323,7 @@ private:
     }
 
     bool splitPolygonAtCoordinate( const SHAPE_LINE_CHAIN& aPoly, bool aVertical, int aCut,
-                                   std::array<SHAPE_LINE_CHAIN, 2>& aChildren, double& aAreaA,
-                                   double& aAreaB ) const
+                                   std::array<SHAPE_LINE_CHAIN, 2>& aChildren, double& aAreaA, double& aAreaB ) const
     {
         std::array<SCANLINE_HIT, 2> hits;
 
@@ -354,8 +351,7 @@ private:
         return aAreaA > 0.0 && aAreaB > 0.0;
     }
 
-    bool splitPolygonBalanced( const SHAPE_LINE_CHAIN& aPoly,
-                               std::array<SHAPE_LINE_CHAIN, 2>& aChildren ) const
+    bool splitPolygonBalanced( const SHAPE_LINE_CHAIN& aPoly, std::array<SHAPE_LINE_CHAIN, 2>& aChildren ) const
     {
         const BOX2I  bbox = aPoly.BBox();
         const bool   verticalFirst = bbox.GetWidth() >= bbox.GetHeight();
@@ -364,52 +360,49 @@ private:
         if( totalArea <= 0.0 )
             return false;
 
-        auto tryAxis =
-                [&]( bool aVertical ) -> bool
+        auto tryAxis = [&]( bool aVertical ) -> bool
+        {
+            const int low = ( aVertical ? bbox.GetX() : bbox.GetY() ) + 1;
+            const int high = ( aVertical ? bbox.GetRight() : bbox.GetBottom() ) - 1;
+
+            if( high <= low )
+                return false;
+
+            double                          bestImbalance = std::numeric_limits<double>::infinity();
+            std::array<SHAPE_LINE_CHAIN, 2> bestChildren;
+
+            constexpr int kSamples = 15;
+
+            for( int ii = 1; ii <= kSamples; ++ii )
+            {
+                int cut = low + static_cast<int>( ( static_cast<int64_t>( high ) - low ) * ii / ( kSamples + 1 ) );
+                std::array<SHAPE_LINE_CHAIN, 2> candidate;
+                double                          areaA = 0.0;
+                double                          areaB = 0.0;
+
+                if( !splitPolygonAtCoordinate( aPoly, aVertical, cut, candidate, areaA, areaB ) )
+                    continue;
+
+                double imbalance = std::abs( areaA - areaB ) / totalArea;
+
+                if( imbalance < bestImbalance )
                 {
-                    const int low = ( aVertical ? bbox.GetX() : bbox.GetY() ) + 1;
-                    const int high = ( aVertical ? bbox.GetRight() : bbox.GetBottom() ) - 1;
+                    bestImbalance = imbalance;
+                    bestChildren = std::move( candidate );
+                }
+            }
 
-                    if( high <= low )
-                        return false;
+            if( !std::isfinite( bestImbalance ) || bestImbalance > 0.35 )
+                return false;
 
-                    double bestImbalance = std::numeric_limits<double>::infinity();
-                    std::array<SHAPE_LINE_CHAIN, 2> bestChildren;
-
-                    constexpr int kSamples = 15;
-
-                    for( int ii = 1; ii <= kSamples; ++ii )
-                    {
-                        int cut = low
-                                  + static_cast<int>( ( static_cast<int64_t>( high ) - low ) * ii / ( kSamples + 1 ) );
-                        std::array<SHAPE_LINE_CHAIN, 2> candidate;
-                        double areaA = 0.0;
-                        double areaB = 0.0;
-
-                        if( !splitPolygonAtCoordinate( aPoly, aVertical, cut, candidate, areaA, areaB ) )
-                            continue;
-
-                        double imbalance = std::abs( areaA - areaB ) / totalArea;
-
-                        if( imbalance < bestImbalance )
-                        {
-                            bestImbalance = imbalance;
-                            bestChildren = std::move( candidate );
-                        }
-                    }
-
-                    if( !std::isfinite( bestImbalance ) || bestImbalance > 0.35 )
-                        return false;
-
-                    aChildren = std::move( bestChildren );
-                    return true;
-                };
+            aChildren = std::move( bestChildren );
+            return true;
+        };
 
         return tryAxis( verticalFirst ) || tryAxis( !verticalFirst );
     }
 
-    std::vector<SHAPE_LINE_CHAIN> partitionPolygonBalanced( const SHAPE_LINE_CHAIN& aPoly,
-                                                            size_t aTargetLeaves ) const
+    std::vector<SHAPE_LINE_CHAIN> partitionPolygonBalanced( const SHAPE_LINE_CHAIN& aPoly, size_t aTargetLeaves ) const
     {
         std::vector<SHAPE_LINE_CHAIN> leaves = { aPoly };
 
@@ -453,8 +446,7 @@ private:
         constexpr size_t kMaxLeaves = 8;
         size_t           leaves = 1;
 
-        while( leaves < kMaxLeaves
-               && static_cast<size_t>( aPoly.PointCount() ) / leaves > kVerticesPerLeaf )
+        while( leaves<kMaxLeaves&& static_cast<size_t>( aPoly.PointCount() ) / leaves> kVerticesPerLeaf )
         {
             leaves *= 2;
         }
@@ -486,10 +478,10 @@ private:
         if( aSeen )
             aSeen->insert( aStart );
 
-        int count = 1;
-        VERTEX* p = aStart->next;
-        wxString msg = wxString::Format( "Vertices: %d,%d,", static_cast<int>( aStart->x ),
-                                         static_cast<int>( aStart->y ) );
+        int      count = 1;
+        VERTEX*  p = aStart->next;
+        wxString msg =
+                wxString::Format( "Vertices: %d,%d,", static_cast<int>( aStart->x ), static_cast<int>( aStart->y ) );
 
         do
         {
@@ -502,7 +494,7 @@ private:
             count++;
         } while( p != aStart );
 
-        if( count < 3 )   // Don't log anything that only has 2 or fewer points
+        if( count < 3 ) // Don't log anything that only has 2 or fewer points
             return;
 
         msg.RemoveLast();
@@ -603,61 +595,59 @@ private:
         const double areaBudget = std::min( std::abs( aStart->area() ) * 2e-4, 2.5e8 );
         double       areaUsed = 0.0;
 
-        auto inBand =
-                []( const VERTEX* p, const VERTEX* a, const VERTEX* b, double aEpsSq )
-                {
-                    double dx = b->x - a->x;
-                    double dy = b->y - a->y;
-                    double vx = p->x - a->x;
-                    double vy = p->y - a->y;
-                    double lenSq = dx * dx + dy * dy;
-                    double dot = dx * vx + dy * vy;
+        auto inBand = []( const VERTEX* p, const VERTEX* a, const VERTEX* b, double aEpsSq )
+        {
+            double dx = b->x - a->x;
+            double dy = b->y - a->y;
+            double vx = p->x - a->x;
+            double vy = p->y - a->y;
+            double lenSq = dx * dx + dy * dy;
+            double dot = dx * vx + dy * vy;
 
-                    if( lenSq <= 0.0 )
-                        return vx * vx + vy * vy <= aEpsSq;
+            if( lenSq <= 0.0 )
+                return vx * vx + vy * vy <= aEpsSq;
 
-                    if( dot < 0.0 || dot > lenSq )
-                        return false;
+            if( dot < 0.0 || dot > lenSq )
+                return false;
 
-                    double cross = dx * vy - dy * vx;
+            double cross = dx * vy - dy * vx;
 
-                    return cross * cross <= aEpsSq * lenSq;
-                };
+            return cross * cross <= aEpsSq * lenSq;
+        };
 
         // Boundary-inclusive, mirroring isEar(): fracture-bridge feet land on the triangle
         // boundary and reject the removal.
-        auto triangleIsEmpty =
-                [this]( VERTEX* aA, VERTEX* aB, VERTEX* aC )
-                {
-                    VERTEX* a = aA;
-                    VERTEX* c = aC;
+        auto triangleIsEmpty = [this]( VERTEX* aA, VERTEX* aB, VERTEX* aC )
+        {
+            VERTEX* a = aA;
+            VERTEX* c = aC;
 
-                    // inTriangle() assumes the negative-area winding isEar() queries with.
-                    if( area( aA, aB, aC ) > 0 )
-                        std::swap( a, c );
+            // inTriangle() assumes the negative-area winding isEar() queries with.
+            if( area( aA, aB, aC ) > 0 )
+                std::swap( a, c );
 
-                    const double minTX = std::min( a->x, std::min( aB->x, c->x ) );
-                    const double minTY = std::min( a->y, std::min( aB->y, c->y ) );
-                    const double maxTX = std::max( a->x, std::max( aB->x, c->x ) );
-                    const double maxTY = std::max( a->y, std::max( aB->y, c->y ) );
+            const double minTX = std::min( a->x, std::min( aB->x, c->x ) );
+            const double minTY = std::min( a->y, std::min( aB->y, c->y ) );
+            const double maxTX = std::max( a->x, std::max( aB->x, c->x ) );
+            const double maxTY = std::max( a->y, std::max( aB->y, c->y ) );
 
-                    const uint32_t minZ = zOrder( minTX, minTY );
-                    const uint32_t maxZ = zOrder( maxTX, maxTY );
+            const uint32_t minZ = zOrder( minTX, minTY );
+            const uint32_t maxZ = zOrder( maxTX, maxTY );
 
-                    for( VERTEX* p = aB->nextZ; p && p->z <= maxZ; p = p->nextZ )
-                    {
-                        if( p != aA && p != aC && p->inTriangle( *a, *aB, *c ) )
-                            return false;
-                    }
+            for( VERTEX* p = aB->nextZ; p && p->z <= maxZ; p = p->nextZ )
+            {
+                if( p != aA && p != aC && p->inTriangle( *a, *aB, *c ) )
+                    return false;
+            }
 
-                    for( VERTEX* p = aB->prevZ; p && p->z >= minZ; p = p->prevZ )
-                    {
-                        if( p != aA && p != aC && p->inTriangle( *a, *aB, *c ) )
-                            return false;
-                    }
+            for( VERTEX* p = aB->prevZ; p && p->z >= minZ; p = p->prevZ )
+            {
+                if( p != aA && p != aC && p->inTriangle( *a, *aB, *c ) )
+                    return false;
+            }
 
-                    return true;
-                };
+            return true;
+        };
 
         std::vector<const VERTEX*> absorbed;
         absorbed.reserve( kMaxRun );
@@ -728,7 +718,7 @@ private:
      */
     VERTEX* removeNullTriangles( VERTEX* aStart )
     {
-        VERTEX* retval = nullptr;
+        VERTEX*                 retval = nullptr;
         [[maybe_unused]] size_t count = 0;
 
         if( ( retval = simplifyList( aStart ) ) )
@@ -777,8 +767,7 @@ private:
 
         // We needed an end point above that wouldn't be removed, so
         // here we do the final check for this as a Steiner point
-        VERTEX tmp( 0, 0.5 * ( p->prev->x + p->next->x ),
-                       0.5 * ( p->prev->y + p->next->y ), this );
+        VERTEX tmp( 0, 0.5 * ( p->prev->x + p->next->x ), 0.5 * ( p->prev->y + p->next->y ), this );
         double null_area = 4.0 * std::abs( area( p->prev, &tmp, p->next ) );
 
         if( std::abs( area( p->prev, p, p->next ) ) <= null_area )
@@ -830,10 +819,10 @@ private:
         if( !aPoint )
             return true;
 
-        VERTEX* stop = aPoint;
-        VERTEX* prev;
-        VERTEX* next;
-        int internal_pass = 1;
+        VERTEX*       stop = aPoint;
+        VERTEX*       prev;
+        VERTEX*       next;
+        int           internal_pass = 1;
         constexpr int kEarLookahead = 2;
 
         // Below this size, building the index costs more than the ear tests it saves
@@ -895,12 +884,10 @@ private:
 
             VERTEX* nextNext = next->next;
 
-            if( *prev != *nextNext && intersects( prev, aPoint, next, nextNext ) &&
-                    locallyInside( prev, nextNext ) &&
-                    locallyInside( nextNext, prev ) )
+            if( *prev != *nextNext && intersects( prev, aPoint, next, nextNext ) && locallyInside( prev, nextNext )
+                && locallyInside( nextNext, prev ) )
             {
-                wxLogTrace( TRIANGULATE_TRACE,
-                            "Local intersection detected.  Merging minor triangle with area %f",
+                wxLogTrace( TRIANGULATE_TRACE, "Local intersection detected.  Merging minor triangle with area %f",
                             area( prev, aPoint, nextNext ) );
                 m_result.AddTriangle( prev->i, aPoint->i, nextNext->i );
 
@@ -997,12 +984,12 @@ private:
     bool isTooSmall( const VERTEX* aPoint ) const
     {
         double min_area = TRIANGULATEMINIMUMAREA;
-        double prev_sq_len = ( aPoint->prev->x - aPoint->x ) * ( aPoint->prev->x - aPoint->x ) +
-                             ( aPoint->prev->y - aPoint->y ) * ( aPoint->prev->y - aPoint->y );
-        double next_sq_len = ( aPoint->next->x - aPoint->x ) * ( aPoint->next->x - aPoint->x ) +
-                             ( aPoint->next->y - aPoint->y ) * ( aPoint->next->y - aPoint->y );
-        double opp_sq_len = ( aPoint->next->x - aPoint->prev->x ) * ( aPoint->next->x - aPoint->prev->x ) +
-                            ( aPoint->next->y - aPoint->prev->y ) * ( aPoint->next->y - aPoint->prev->y );
+        double prev_sq_len = ( aPoint->prev->x - aPoint->x ) * ( aPoint->prev->x - aPoint->x )
+                             + ( aPoint->prev->y - aPoint->y ) * ( aPoint->prev->y - aPoint->y );
+        double next_sq_len = ( aPoint->next->x - aPoint->x ) * ( aPoint->next->x - aPoint->x )
+                             + ( aPoint->next->y - aPoint->y ) * ( aPoint->next->y - aPoint->y );
+        double opp_sq_len = ( aPoint->next->x - aPoint->prev->x ) * ( aPoint->next->x - aPoint->prev->x )
+                            + ( aPoint->next->y - aPoint->prev->y ) * ( aPoint->next->y - aPoint->prev->y );
 
         return ( prev_sq_len < min_area || next_sq_len < min_area || opp_sq_len < min_area );
     }
@@ -1118,7 +1105,10 @@ private:
         }
 
         std::sort( holes.begin(), holes.end(),
-                   []( const HoleInfo& a, const HoleInfo& b ) { return a.leftX < b.leftX; } );
+                   []( const HoleInfo& a, const HoleInfo& b )
+                   {
+                       return a.leftX < b.leftX;
+                   } );
 
         for( const HoleInfo& hi : holes )
         {
@@ -1132,8 +1122,8 @@ private:
             }
             else
             {
-                wxLogTrace( TRIANGULATE_TRACE, "Failed to find bridge for hole at (%f, %f)",
-                            hi.leftmost->x, hi.leftmost->y );
+                wxLogTrace( TRIANGULATE_TRACE, "Failed to find bridge for hole at (%f, %f)", hi.leftmost->x,
+                            hi.leftmost->y );
             }
         }
 
@@ -1161,7 +1151,7 @@ private:
             if( *p == *p->next )
             {
                 VERTEX* toRemove = p->next;
-                
+
                 if( toRemove == aEnd )
                     aEnd = p;
 
@@ -1199,8 +1189,7 @@ private:
         {
             if( hy <= p->y && hy >= p->next->y && p->next->y != p->y )
             {
-                double x = p->x + ( hy - p->y ) * ( p->next->x - p->x )
-                                                  / ( p->next->y - p->y );
+                double x = p->x + ( hy - p->y ) * ( p->next->x - p->x ) / ( p->next->y - p->y );
 
                 if( x <= hx && x > qx )
                 {
@@ -1243,12 +1232,10 @@ private:
                 bool inside;
 
                 if( hy < my )
-                    inside = triArea( hx, hy, mx, my, p->x, p->y ) >= 0
-                             && triArea( mx, my, qx, hy, p->x, p->y ) >= 0
+                    inside = triArea( hx, hy, mx, my, p->x, p->y ) >= 0 && triArea( mx, my, qx, hy, p->x, p->y ) >= 0
                              && triArea( qx, hy, hx, hy, p->x, p->y ) >= 0;
                 else
-                    inside = triArea( qx, hy, mx, my, p->x, p->y ) >= 0
-                             && triArea( mx, my, hx, hy, p->x, p->y ) >= 0
+                    inside = triArea( qx, hy, mx, my, p->x, p->y ) >= 0 && triArea( mx, my, hx, hy, p->x, p->y ) >= 0
                              && triArea( hx, hy, qx, hy, p->x, p->y ) >= 0;
 
                 if( inside )
@@ -1258,9 +1245,7 @@ private:
                     if( locallyInside( p, aHole )
                         && ( t < tanMin
                              || ( t == tanMin
-                                  && ( p->x > m->x
-                                       || ( p->x == m->x
-                                            && sectorContainsSector( m, p ) ) ) ) ) )
+                                  && ( p->x > m->x || ( p->x == m->x && sectorContainsSector( m, p ) ) ) ) ) )
                     {
                         m = p;
                         tanMin = t;
@@ -1277,8 +1262,7 @@ private:
     /**
      * Signed area of triangle (ax,ay), (bx,by), (cx,cy).
      */
-    static double triArea( double ax, double ay, double bx, double by,
-                           double cx, double cy )
+    static double triArea( double ax, double ay, double bx, double by, double cx, double cy )
     {
         return ( bx - ax ) * ( cy - ay ) - ( by - ay ) * ( cx - ax );
     }
@@ -1299,24 +1283,25 @@ private:
     {
         VERTEX* p = aStart;
 
-        struct VertexComparator {
-            bool operator()(const std::pair<VERTEX*,double>& a, const std::pair<VERTEX*,double>& b) const {
+        struct VertexComparator
+        {
+            bool operator()( const std::pair<VERTEX*, double>& a, const std::pair<VERTEX*, double>& b ) const
+            {
                 return a.second > b.second;
             }
         };
 
-        std::set<std::pair<VERTEX*,double>, VertexComparator> longest;
-        double avg = 0.0;
+        std::set<std::pair<VERTEX*, double>, VertexComparator> longest;
+        double                                                 avg = 0.0;
 
         do
         {
-            double len = ( p->x - p->next->x ) * ( p->x - p->next->x ) +
-                         ( p->y - p->next->y ) * ( p->y - p->next->y );
+            double len = ( p->x - p->next->x ) * ( p->x - p->next->x ) + ( p->y - p->next->y ) * ( p->y - p->next->y );
             longest.emplace( p, len );
 
             avg += len;
             p = p->next;
-        } while (p != aStart);
+        } while( p != aStart );
 
         avg /= longest.size();
         wxLogTrace( TRIANGULATE_TRACE, "Average length: %f", avg );
@@ -1324,8 +1309,7 @@ private:
         constexpr double kSubdivideThresholdFactor = 1.1;
         const double     subdivideThreshold = avg * kSubdivideThresholdFactor;
 
-        for( auto it = longest.begin(); it != longest.end() && it->second > subdivideThreshold;
-             ++it )
+        for( auto it = longest.begin(); it != longest.end() && it->second > subdivideThreshold; ++it )
         {
             wxLogTrace( TRIANGULATE_TRACE, "Subdividing edge with length %f", it->second );
             VERTEX* a = it->first;
@@ -1334,7 +1318,7 @@ private:
 
             // We adjust the number of divisions based on the pass in order to progressively
             // subdivide the polygon when triangulation fails
-            int divisions = avg / it->second + 2 + pass;
+            int    divisions = avg / it->second + 2 + pass;
             double step = 1.0 / divisions;
 
             for( int i = 1; i < divisions; i++ )
@@ -1360,8 +1344,7 @@ private:
         VERTEX* origPoly = start;
 
         // If we have fewer than 4 points, we cannot split the polygon
-        if( !start || !start->next || start->next == start->prev
-            || start->next->next == start->prev )
+        if( !start || !start->next || start->next == start->prev || start->next->next == start->prev )
         {
             return true;
         }
@@ -1373,9 +1356,9 @@ private:
         do
         {
             std::vector<VERTEX*> overlapPoints;
-            VERTEX* z_pt = origPoly;
+            VERTEX*              z_pt = origPoly;
 
-            while ( z_pt->prevZ && *z_pt->prevZ == *origPoly )
+            while( z_pt->prevZ && *z_pt->prevZ == *origPoly )
                 z_pt = z_pt->prevZ;
 
             overlapPoints.push_back( z_pt );
@@ -1400,7 +1383,8 @@ private:
                 continue;
             }
 
-            wxLogTrace( TRIANGULATE_TRACE, "Splitting at overlap point %f, %f", overlapPoints[0]->x, overlapPoints[0]->y );
+            wxLogTrace( TRIANGULATE_TRACE, "Splitting at overlap point %f, %f", overlapPoints[0]->x,
+                        overlapPoints[0]->y );
             std::swap( overlapPoints[0]->next, overlapPoints[1]->next );
             overlapPoints[0]->next->prev = overlapPoints[0];
             overlapPoints[1]->next->prev = overlapPoints[1];
@@ -1409,14 +1393,13 @@ private:
             overlapPoints[1]->updateList();
             logVertices( overlapPoints[0], nullptr );
             logVertices( overlapPoints[1], nullptr );
-            bool retval = earcutList( overlapPoints[0], aPass )
-                          && earcutList( overlapPoints[1], aPass );
+            bool retval = earcutList( overlapPoints[0], aPass ) && earcutList( overlapPoints[1], aPass );
 
             wxLogTrace( TRIANGULATE_TRACE, "%s at first overlap split", retval ? "Success" : "Failed" );
             return retval;
 
 
-        } while ( origPoly != start );
+        } while( origPoly != start );
 
         // If we've made it through the split algorithm and we still haven't found a
         // set of overlapping points, we need to create a new segment to split the polygon
@@ -1504,24 +1487,18 @@ private:
         bool pos_area = a->area( b ) > 0 && b->area( a ) > 0;
 
         return no_intersect && local_split && ( same_dir || has_len ) && !a_on_edge && !b_on_edge && pos_area;
-
     }
 
 
-    constexpr int sign( double aVal ) const
-    {
-        return ( aVal > 0 ) - ( aVal < 0 );
-    }
+    constexpr int sign( double aVal ) const { return ( aVal > 0 ) - ( aVal < 0 ); }
 
     /**
      * If p, q, and r are collinear and r lies between p and q, then return true.
     */
     constexpr bool overlapping( const VERTEX* p, const VERTEX* q, const VERTEX* r ) const
     {
-        return q->x <= std::max( p->x, r->x ) &&
-               q->x >= std::min( p->x, r->x ) &&
-               q->y <= std::max( p->y, r->y ) &&
-               q->y >= std::min( p->y, r->y );
+        return q->x <= std::max( p->x, r->x ) && q->x >= std::min( p->x, r->x ) && q->y <= std::max( p->y, r->y )
+               && q->y >= std::min( p->y, r->y );
     }
 
     /**

@@ -68,8 +68,7 @@ DIALOG_CLEANUP_TRACKS_AND_VIAS::DIALOG_CLEANUP_TRACKS_AND_VIAS( PCB_EDIT_FRAME* 
     setupOKButtonLabel();
 
     m_netFilter->Connect( FILTERED_ITEM_SELECTED,
-                          wxCommandEventHandler( DIALOG_CLEANUP_TRACKS_AND_VIAS::OnNetFilterSelect ),
-                          nullptr, this );
+                          wxCommandEventHandler( DIALOG_CLEANUP_TRACKS_AND_VIAS::OnNetFilterSelect ), nullptr, this );
 
     m_sdbSizer->SetSizeHints( this );
 
@@ -142,10 +141,10 @@ bool DIALOG_CLEANUP_TRACKS_AND_VIAS::TransferDataFromWindow()
 void DIALOG_CLEANUP_TRACKS_AND_VIAS::doCleanup( bool aDryRun )
 {
     m_tcReport->Clear();
-    wxSafeYield();      // Timeslice to update UI
+    wxSafeYield(); // Timeslice to update UI
 
-    wxBusyCursor busy;
-    BOARD_COMMIT commit( m_parentFrame );
+    wxBusyCursor   busy;
+    BOARD_COMMIT   commit( m_parentFrame );
     TRACKS_CLEANER cleaner( m_brd, commit );
 
     // Keep the filter's selection after clearing the live selection before deleting items.
@@ -209,9 +208,9 @@ void DIALOG_CLEANUP_TRACKS_AND_VIAS::doCleanup( bool aDryRun )
         if( m_cbRefillZones->GetValue() )
         {
             m_reporter->Report( _( "Checking zones..." ) );
-            wxSafeYield();      // Timeslice to update UI
+            wxSafeYield(); // Timeslice to update UI
             m_parentFrame->GetToolManager()->GetTool<ZONE_FILLER_TOOL>()->CheckAllZones( this );
-            wxSafeYield();      // Timeslice to close zone progress reporter
+            wxSafeYield(); // Timeslice to close zone progress reporter
         }
 
         m_firstRun = false;
@@ -219,16 +218,12 @@ void DIALOG_CLEANUP_TRACKS_AND_VIAS::doCleanup( bool aDryRun )
 
     // Old model has to be refreshed, GAL normally does not keep updating it
     m_reporter->Report( _( "Rebuilding connectivity..." ) );
-    wxSafeYield();      // Timeslice to update UI
+    wxSafeYield(); // Timeslice to update UI
     m_parentFrame->GetBoard()->CompileRatsnest();
 
-    cleaner.CleanupBoard( aDryRun, &m_items, m_cleanShortCircuitOpt->GetValue(),
-                                             m_cleanViasOpt->GetValue(),
-                                             m_mergeSegmOpt->GetValue(),
-                                             m_deleteUnconnectedOpt->GetValue(),
-                                             m_deleteTracksInPadsOpt->GetValue(),
-                                             m_deleteDanglingViasOpt->GetValue(),
-                                             m_reporter );
+    cleaner.CleanupBoard( aDryRun, &m_items, m_cleanShortCircuitOpt->GetValue(), m_cleanViasOpt->GetValue(),
+                          m_mergeSegmOpt->GetValue(), m_deleteUnconnectedOpt->GetValue(),
+                          m_deleteTracksInPadsOpt->GetValue(), m_deleteDanglingViasOpt->GetValue(), m_reporter );
 
     if( m_cbRefillZones->GetValue() == wxCHK_CHECKED && !aDryRun )
     {
@@ -240,8 +235,7 @@ void DIALOG_CLEANUP_TRACKS_AND_VIAS::doCleanup( bool aDryRun )
 
     if( aDryRun )
     {
-        m_changesTreeModel->Update( std::make_shared<VECTOR_CLEANUP_ITEMS_PROVIDER>( &m_items ),
-                                    RPT_SEVERITY_ACTION );
+        m_changesTreeModel->Update( std::make_shared<VECTOR_CLEANUP_ITEMS_PROVIDER>( &m_items ), RPT_SEVERITY_ACTION );
     }
     else if( !commit.Empty() )
     {

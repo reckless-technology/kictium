@@ -24,7 +24,7 @@
 #include <layer_ids.h>
 
 /// A sequence of layers, a sequence provides a certain order.
-typedef std::vector<PCB_LAYER_ID>   BASE_SEQ;
+typedef std::vector<PCB_LAYER_ID> BASE_SEQ;
 
 
 /**
@@ -46,18 +46,18 @@ typedef std::vector<PCB_LAYER_ID>   BASE_SEQ;
 class KICOMMON_API LSEQ : public BASE_SEQ
 {
 public:
-
-    LSEQ()
-    {}
+    LSEQ() {}
 
     template <class InputIterator>
     LSEQ( InputIterator aStart, InputIterator aEnd ) :
-        BASE_SEQ( aStart, aEnd )
-    {}
+            BASE_SEQ( aStart, aEnd )
+    {
+    }
 
     LSEQ( std::initializer_list<PCB_LAYER_ID> aLayers ) :
-        BASE_SEQ( aLayers )
-    {}
+            BASE_SEQ( aLayers )
+    {
+    }
 
     int TestLayers( PCB_LAYER_ID aRhs, PCB_LAYER_ID aLhs ) const;
 };

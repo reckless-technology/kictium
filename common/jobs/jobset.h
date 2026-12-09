@@ -72,18 +72,19 @@ private:
 };
 
 
-
 struct KICOMMON_API JOBSET_JOB
 {
     JOBSET_JOB() :
             m_job( nullptr )
-    {}
+    {
+    }
 
     JOBSET_JOB( const wxString& id, const wxString& type, JOB* job ) :
             m_id( id ),
             m_type( type ),
             m_job( job )
-    {}
+    {
+    }
 
     wxString             m_id;
     wxString             m_type;
@@ -105,14 +106,13 @@ enum class KICOMMON_API JOBSET_DESTINATION_T
 
 struct KICOMMON_API JOBSET_DESTINATION_T_INFO
 {
-    wxString    name;
-    BITMAPS     bitmap;
-    bool        outputPathIsFolder;
-    wxString    fileWildcard;
+    wxString name;
+    BITMAPS  bitmap;
+    bool     outputPathIsFolder;
+    wxString fileWildcard;
 };
 
-extern KICOMMON_API
-std::map<JOBSET_DESTINATION_T, JOBSET_DESTINATION_T_INFO> JobsetDestinationTypeInfos;
+extern KICOMMON_API std::map<JOBSET_DESTINATION_T, JOBSET_DESTINATION_T_INFO> JobsetDestinationTypeInfos;
 
 
 struct KICOMMON_API JOBSET_DESTINATION
@@ -124,18 +124,18 @@ struct KICOMMON_API JOBSET_DESTINATION
     void InitOutputHandler();
 
     wxString GetDescription() const;
-    void SetDescription( const wxString& aDescription );
+    void     SetDescription( const wxString& aDescription );
 
     wxString GetPathInfo() const;
 
     bool operator==( const JOBSET_DESTINATION& rhs ) const;
 
 public:
-    wxString              m_id;
-    JOBSET_DESTINATION_T  m_type;
-    wxString              m_description;
-    std::shared_ptr<JOBS_OUTPUT_HANDLER>  m_outputHandler;
-    std::vector<wxString> m_only;
+    wxString                             m_id;
+    JOBSET_DESTINATION_T                 m_type;
+    wxString                             m_description;
+    std::shared_ptr<JOBS_OUTPUT_HANDLER> m_outputHandler;
+    std::vector<wxString>                m_only;
 
     ///< Transient property, not stored for now
     std::optional<bool>                                                   m_lastRunSuccess;
@@ -152,10 +152,7 @@ public:
 
     virtual ~JOBSET() {}
 
-    std::vector<JOBSET_JOB>& GetJobs()
-    {
-        return m_jobs;
-    }
+    std::vector<JOBSET_JOB>& GetJobs() { return m_jobs; }
 
     std::vector<JOBSET_JOB> GetJobsForDestination( JOBSET_DESTINATION* aDestination );
 
@@ -174,7 +171,7 @@ public:
 
     wxString GetFullName() const { return m_fileNameWithoutPath; }
 
-    void AddNewJob( wxString aType, JOB* aJob );
+    void                AddNewJob( wxString aType, JOB* aJob );
     JOBSET_DESTINATION* AddNewDestination( JOBSET_DESTINATION_T aType );
 
     void RemoveDestination( JOBSET_DESTINATION* aDestination );
@@ -189,8 +186,8 @@ private:
     std::vector<JOBSET_JOB>         m_jobs;
     std::vector<JOBSET_DESTINATION> m_destinations;
 
-    bool                            m_dirty;
-    wxString                        m_fileNameWithoutPath;
+    bool     m_dirty;
+    wxString m_fileNameWithoutPath;
 };
 
 

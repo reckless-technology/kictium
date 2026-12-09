@@ -88,11 +88,13 @@ void DRC_TEST_PROVIDER::Init()
 }
 
 
-const wxString DRC_TEST_PROVIDER::GetName() const { return wxT( "<no name test>" ); }
+const wxString DRC_TEST_PROVIDER::GetName() const
+{
+    return wxT( "<no name test>" );
+}
 
 
-void DRC_TEST_PROVIDER::reportViolation( std::shared_ptr<DRC_ITEM>& item,
-                                         const VECTOR2I& aMarkerPos, int aMarkerLayer,
+void DRC_TEST_PROVIDER::reportViolation( std::shared_ptr<DRC_ITEM>& item, const VECTOR2I& aMarkerPos, int aMarkerLayer,
                                          const std::function<void( PCB_MARKER* )>& aPathGenerator )
 {
     item->SetViolatingTest( this );
@@ -137,8 +139,8 @@ void DRC_TEST_PROVIDER::reportTwoShapeGeometry( std::shared_ptr<DRC_ITEM>& aDrcI
 
 
 void DRC_TEST_PROVIDER::reportTwoItemGeometry( std::shared_ptr<DRC_ITEM>& aDrcItem, const VECTOR2I& aMarkerPos,
-                                               const BOARD_ITEM* aItem1, const BOARD_ITEM* aItem2,
-                                               PCB_LAYER_ID aLayer, int aDistance )
+                                               const BOARD_ITEM* aItem1, const BOARD_ITEM* aItem2, PCB_LAYER_ID aLayer,
+                                               int aDistance )
 {
     std::shared_ptr<SHAPE> aShape1 = aItem1->GetEffectiveShape( aLayer );
     std::shared_ptr<SHAPE> aShape2 = aItem2->GetEffectiveShape( aLayer );
@@ -149,7 +151,7 @@ void DRC_TEST_PROVIDER::reportTwoItemGeometry( std::shared_ptr<DRC_ITEM>& aDrcIt
 
 bool DRC_TEST_PROVIDER::reportProgress( size_t aCount, size_t aSize, size_t aDelta )
 {
-    if( ( aCount % aDelta ) == 0 || aCount == aSize -  1 )
+    if( ( aCount % aDelta ) == 0 || aCount == aSize - 1 )
     {
         if( !m_drcEngine->ReportProgress( static_cast<double>( aCount ) / aSize ) )
             return false;
@@ -213,38 +215,38 @@ std::vector<PAD*> DRC_TEST_PROVIDER::padsInScope() const
 
 
 int DRC_TEST_PROVIDER::forEachGeometryItem( const std::vector<KICAD_T>& aTypes, const LSET& aLayers,
-                                            const std::function<bool( BOARD_ITEM*)>& aFunc )
+                                            const std::function<bool( BOARD_ITEM* )>& aFunc )
 {
-    BOARD *brd = m_drcEngine->GetBoard();
+    BOARD*                          brd = m_drcEngine->GetBoard();
     std::bitset<MAX_STRUCT_TYPE_ID> typeMask;
-    int n = 0;
+    int                             n = 0;
 
     if( aTypes.size() == 0 )
     {
         for( int i = 0; i < MAX_STRUCT_TYPE_ID; i++ )
-            typeMask[ i ] = true;
+            typeMask[i] = true;
     }
     else
     {
         for( KICAD_T aType : aTypes )
-            typeMask[ aType ] = true;
+            typeMask[aType] = true;
     }
 
     for( PCB_TRACK* item : brd->Tracks() )
     {
-        if( (item->GetLayerSet() & aLayers).any() )
+        if( ( item->GetLayerSet() & aLayers ).any() )
         {
-            if( typeMask[ PCB_TRACE_T ] && item->Type() == PCB_TRACE_T )
+            if( typeMask[PCB_TRACE_T] && item->Type() == PCB_TRACE_T )
             {
                 aFunc( item );
                 n++;
             }
-            else if( typeMask[ PCB_VIA_T ] && item->Type() == PCB_VIA_T )
+            else if( typeMask[PCB_VIA_T] && item->Type() == PCB_VIA_T )
             {
                 aFunc( item );
                 n++;
             }
-            else if( typeMask[ PCB_ARC_T ] && item->Type() == PCB_ARC_T )
+            else if( typeMask[PCB_ARC_T] && item->Type() == PCB_ARC_T )
             {
                 aFunc( item );
                 n++;
@@ -254,37 +256,37 @@ int DRC_TEST_PROVIDER::forEachGeometryItem( const std::vector<KICAD_T>& aTypes, 
 
     for( BOARD_ITEM* item : brd->Drawings() )
     {
-        if( (item->GetLayerSet() & aLayers).any() )
+        if( ( item->GetLayerSet() & aLayers ).any() )
         {
-            if( typeMask[ PCB_DIMENSION_T ] && BaseType( item->Type() ) == PCB_DIMENSION_T )
+            if( typeMask[PCB_DIMENSION_T] && BaseType( item->Type() ) == PCB_DIMENSION_T )
             {
                 if( !aFunc( item ) )
                     return n;
 
                 n++;
             }
-            else if( typeMask[ PCB_SHAPE_T ] && item->Type() == PCB_SHAPE_T )
+            else if( typeMask[PCB_SHAPE_T] && item->Type() == PCB_SHAPE_T )
             {
                 if( !aFunc( item ) )
                     return n;
 
                 n++;
             }
-            else if( typeMask[ PCB_TEXT_T ] && item->Type() == PCB_TEXT_T )
+            else if( typeMask[PCB_TEXT_T] && item->Type() == PCB_TEXT_T )
             {
                 if( !aFunc( item ) )
                     return n;
 
                 n++;
             }
-            else if( typeMask[ PCB_TEXTBOX_T ] && item->Type() == PCB_TEXTBOX_T )
+            else if( typeMask[PCB_TEXTBOX_T] && item->Type() == PCB_TEXTBOX_T )
             {
                 if( !aFunc( item ) )
                     return n;
 
                 n++;
             }
-            else if( typeMask[ PCB_TARGET_T ] && item->Type() == PCB_TARGET_T )
+            else if( typeMask[PCB_TARGET_T] && item->Type() == PCB_TARGET_T )
             {
                 if( !aFunc( item ) )
                     return n;
@@ -295,7 +297,7 @@ int DRC_TEST_PROVIDER::forEachGeometryItem( const std::vector<KICAD_T>& aTypes, 
             {
                 // A drill chart is a table for clearance purposes, so a PCB_TABLE_T mask
                 // has to reach one or its artwork escapes DRC entirely
-                if( typeMask[ PCB_TABLE_T ] )
+                if( typeMask[PCB_TABLE_T] )
                 {
                     if( !aFunc( item ) )
                         return n;
@@ -303,7 +305,7 @@ int DRC_TEST_PROVIDER::forEachGeometryItem( const std::vector<KICAD_T>& aTypes, 
                     n++;
                 }
 
-                if( typeMask[ PCB_TABLECELL_T ] )
+                if( typeMask[PCB_TABLECELL_T] )
                 {
                     for( PCB_TABLECELL* cell : static_cast<PCB_TABLE*>( item )->GetCells() )
                     {
@@ -314,7 +316,7 @@ int DRC_TEST_PROVIDER::forEachGeometryItem( const std::vector<KICAD_T>& aTypes, 
                     }
                 }
             }
-            else if( typeMask[ PCB_BARCODE_T ] && item->Type() == PCB_BARCODE_T )
+            else if( typeMask[PCB_BARCODE_T] && item->Type() == PCB_BARCODE_T )
             {
                 if( !aFunc( item ) )
                     return n;
@@ -324,7 +326,7 @@ int DRC_TEST_PROVIDER::forEachGeometryItem( const std::vector<KICAD_T>& aTypes, 
         }
     }
 
-    if( typeMask[ PCB_ZONE_T ] )
+    if( typeMask[PCB_ZONE_T] )
     {
         for( ZONE* item : brd->Zones() )
         {
@@ -340,7 +342,7 @@ int DRC_TEST_PROVIDER::forEachGeometryItem( const std::vector<KICAD_T>& aTypes, 
 
     for( FOOTPRINT* footprint : brd->Footprints() )
     {
-        if( typeMask[ PCB_FIELD_T ] )
+        if( typeMask[PCB_FIELD_T] )
         {
             for( PCB_FIELD* field : footprint->GetFields() )
             {
@@ -354,7 +356,7 @@ int DRC_TEST_PROVIDER::forEachGeometryItem( const std::vector<KICAD_T>& aTypes, 
             }
         }
 
-        if( typeMask[ PCB_PAD_T ] )
+        if( typeMask[PCB_PAD_T] )
         {
             for( PAD* pad : footprint->Pads() )
             {
@@ -371,30 +373,30 @@ int DRC_TEST_PROVIDER::forEachGeometryItem( const std::vector<KICAD_T>& aTypes, 
 
         for( BOARD_ITEM* dwg : footprint->GraphicalItems() )
         {
-            if( (dwg->GetLayerSet() & aLayers).any() )
+            if( ( dwg->GetLayerSet() & aLayers ).any() )
             {
-                if( typeMask[ PCB_DIMENSION_T ] && BaseType( dwg->Type() ) == PCB_DIMENSION_T )
+                if( typeMask[PCB_DIMENSION_T] && BaseType( dwg->Type() ) == PCB_DIMENSION_T )
                 {
                     if( !aFunc( dwg ) )
                         return n;
 
                     n++;
                 }
-                else if( typeMask[ PCB_TEXT_T ] && dwg->Type() == PCB_TEXT_T )
+                else if( typeMask[PCB_TEXT_T] && dwg->Type() == PCB_TEXT_T )
                 {
                     if( !aFunc( dwg ) )
                         return n;
 
                     n++;
                 }
-                else if( typeMask[ PCB_TEXTBOX_T ] && dwg->Type() == PCB_TEXTBOX_T )
+                else if( typeMask[PCB_TEXTBOX_T] && dwg->Type() == PCB_TEXTBOX_T )
                 {
                     if( !aFunc( dwg ) )
                         return n;
 
                     n++;
                 }
-                else if( typeMask[ PCB_SHAPE_T ] && dwg->Type() == PCB_SHAPE_T )
+                else if( typeMask[PCB_SHAPE_T] && dwg->Type() == PCB_SHAPE_T )
                 {
                     if( !aFunc( dwg ) )
                         return n;
@@ -405,7 +407,7 @@ int DRC_TEST_PROVIDER::forEachGeometryItem( const std::vector<KICAD_T>& aTypes, 
                 {
                     // A drill chart is a table for clearance purposes, so a PCB_TABLE_T mask
                     // has to reach one or its artwork escapes DRC entirely
-                    if( typeMask[ PCB_TABLE_T ] )
+                    if( typeMask[PCB_TABLE_T] )
                     {
                         if( !aFunc( dwg ) )
                             return n;
@@ -413,7 +415,7 @@ int DRC_TEST_PROVIDER::forEachGeometryItem( const std::vector<KICAD_T>& aTypes, 
                         n++;
                     }
 
-                    if( typeMask[ PCB_TABLECELL_T ] )
+                    if( typeMask[PCB_TABLECELL_T] )
                     {
                         for( PCB_TABLECELL* cell : static_cast<PCB_TABLE*>( dwg )->GetCells() )
                         {
@@ -424,7 +426,7 @@ int DRC_TEST_PROVIDER::forEachGeometryItem( const std::vector<KICAD_T>& aTypes, 
                         }
                     }
                 }
-                else if( typeMask[ PCB_BARCODE_T ] && dwg->Type() == PCB_BARCODE_T )
+                else if( typeMask[PCB_BARCODE_T] && dwg->Type() == PCB_BARCODE_T )
                 {
                     if( !aFunc( dwg ) )
                         return n;
@@ -434,11 +436,11 @@ int DRC_TEST_PROVIDER::forEachGeometryItem( const std::vector<KICAD_T>& aTypes, 
             }
         }
 
-        if( typeMask[ PCB_ZONE_T ] )
+        if( typeMask[PCB_ZONE_T] )
         {
             for( ZONE* zone : footprint->Zones() )
             {
-                if( (zone->GetLayerSet() & aLayers).any() )
+                if( ( zone->GetLayerSet() & aLayers ).any() )
                 {
                     if( !aFunc( zone ) )
                         return n;
@@ -448,7 +450,7 @@ int DRC_TEST_PROVIDER::forEachGeometryItem( const std::vector<KICAD_T>& aTypes, 
             }
         }
 
-        if( typeMask[ PCB_FOOTPRINT_T ] )
+        if( typeMask[PCB_FOOTPRINT_T] )
         {
             if( !aFunc( footprint ) )
                 return n;
@@ -473,8 +475,8 @@ bool DRC_TEST_PROVIDER::isInvisibleText( const BOARD_ITEM* aItem ) const
 }
 
 
-wxString DRC_TEST_PROVIDER::formatMsg( const wxString& aFormatString, const wxString& aSource,
-                                       double aConstraint, double aActual, EDA_DATA_TYPE aType )
+wxString DRC_TEST_PROVIDER::formatMsg( const wxString& aFormatString, const wxString& aSource, double aConstraint,
+                                       double aActual, EDA_DATA_TYPE aType )
 {
     wxString constraint_str = MessageTextFromValue( aConstraint, true, aType );
     wxString actual_str = MessageTextFromValue( aActual, true, aType );
@@ -490,9 +492,8 @@ wxString DRC_TEST_PROVIDER::formatMsg( const wxString& aFormatString, const wxSt
 }
 
 
-wxString DRC_TEST_PROVIDER::formatMsg( const wxString& aFormatString, const wxString& aSource,
-                                       double aConstraint, double aActual, const wxString& aAdditionalParam,
-                                       EDA_DATA_TYPE aType )
+wxString DRC_TEST_PROVIDER::formatMsg( const wxString& aFormatString, const wxString& aSource, double aConstraint,
+                                       double aActual, const wxString& aAdditionalParam, EDA_DATA_TYPE aType )
 {
     wxString constraint_str = MessageTextFromValue( aConstraint, true, aType );
     wxString actual_str = MessageTextFromValue( aActual, true, aType );

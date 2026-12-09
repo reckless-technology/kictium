@@ -41,19 +41,17 @@ EDA_ITEM* SCH_SELECTION::GetTopLeftItem( bool onlyModules [[maybe_unused]] ) con
     EDA_ITEM* topLeftItem = nullptr;
     VECTOR2I  topLeftPos;
 
-    auto processItem =
-            []( EDA_ITEM* aItem, EDA_ITEM** aCurrent, VECTOR2I* aCurrentPos )
-            {
-                VECTOR2I pos = aItem->GetPosition();
+    auto processItem = []( EDA_ITEM* aItem, EDA_ITEM** aCurrent, VECTOR2I* aCurrentPos )
+    {
+        VECTOR2I pos = aItem->GetPosition();
 
-                if( ( *aCurrent == nullptr )
-                    || ( pos.x < aCurrentPos->x )
-                    || ( pos.x == aCurrentPos->x && pos.y < aCurrentPos->y ) )
-                {
-                    *aCurrent = aItem;
-                    *aCurrentPos = pos;
-                }
-            };
+        if( ( *aCurrent == nullptr ) || ( pos.x < aCurrentPos->x )
+            || ( pos.x == aCurrentPos->x && pos.y < aCurrentPos->y ) )
+        {
+            *aCurrent = aItem;
+            *aCurrentPos = pos;
+        }
+    };
 
     // Find the leftmost (smallest x coord) and highest (smallest y with the smallest x) item
     // in the selection
@@ -115,11 +113,10 @@ const std::vector<KIGFX::VIEW_ITEM*> SCH_SELECTION::updateDrawList() const
 {
     std::vector<VIEW_ITEM*> items;
 
-    auto addItem =
-            [&]( EDA_ITEM* item )
-            {
-                items.push_back( item );
-            };
+    auto addItem = [&]( EDA_ITEM* item )
+    {
+        items.push_back( item );
+    };
 
     // m_items is ordered by address, which would make the draw order vary from run to run
     for( EDA_ITEM* item : GetItemsSortedBySelectionOrder() )

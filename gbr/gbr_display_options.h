@@ -38,19 +38,19 @@ enum class GBR_INACTIVE_LAYER_MODE
 class GBR_DISPLAY_OPTIONS
 {
 public:
-    bool    m_DisplayFlashedItemsFill;  ///< Option to draw flashed items (filled/sketch)
-    bool    m_DisplayLinesFill;         ///< Option to draw line items (filled/sketch)
-    bool    m_DisplayPolygonsFill;      ///< Option to draw polygons (filled/sketch)
-    bool    m_DisplayPageLimits;
-    bool    m_IsPrinting;               ///< true when printing a page, false when drawing on screen
-    bool    m_ForceOpacityMode;         ///< Display layers in transparency (alpha channel) forced mode
-    bool    m_XORMode;                  ///< Display layers in exclusive-or mode
+    bool                    m_DisplayFlashedItemsFill; ///< Option to draw flashed items (filled/sketch)
+    bool                    m_DisplayLinesFill;        ///< Option to draw line items (filled/sketch)
+    bool                    m_DisplayPolygonsFill;     ///< Option to draw polygons (filled/sketch)
+    bool                    m_DisplayPageLimits;
+    bool                    m_IsPrinting;        ///< true when printing a page, false when drawing on screen
+    bool                    m_ForceOpacityMode;  ///< Display layers in transparency (alpha channel) forced mode
+    bool                    m_XORMode;           ///< Display layers in exclusive-or mode
     GBR_INACTIVE_LAYER_MODE m_InactiveLayerMode; ///< How inactive layers are displayed
-    bool    m_FlipGerberView;           ///< Display as a mirror image
-    COLOR4D m_NegativeDrawColor;        ///< The color used to draw negative objects, usually the
-                                        ///< background color, but not always, when negative objects
-                                        ///< must be visible
-    double m_OpacityModeAlphaValue;     ///< the alpha channel (opacity) value in opacity forced mode
+    bool                    m_FlipGerberView;    ///< Display as a mirror image
+    COLOR4D                 m_NegativeDrawColor; ///< The color used to draw negative objects, usually the
+                                                 ///< background color, but not always, when negative objects
+                                                 ///< must be visible
+    double m_OpacityModeAlphaValue;              ///< the alpha channel (opacity) value in opacity forced mode
 
 public:
     GBR_DISPLAY_OPTIONS()
@@ -69,4 +69,4 @@ public:
     }
 };
 
-#endif    // GBR_DISPLAY_OPTIONS_H
+#endif // GBR_DISPLAY_OPTIONS_H

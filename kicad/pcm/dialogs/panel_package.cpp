@@ -27,8 +27,8 @@
 #include <bitmaps/bitmaps_list.h>
 #include <i18n_utility.h>
 
-PANEL_PACKAGE::PANEL_PACKAGE( wxWindow* parent, const ActionCallback& aCallback,
-                              const PinCallback& aPinCallback, const PACKAGE_VIEW_DATA& aData ) :
+PANEL_PACKAGE::PANEL_PACKAGE( wxWindow* parent, const ActionCallback& aCallback, const PinCallback& aPinCallback,
+                              const PACKAGE_VIEW_DATA& aData ) :
         PANEL_PACKAGE_BASE( parent ),
         m_actionCallback( aCallback ),
         m_pinCallback( aPinCallback ),
@@ -65,7 +65,7 @@ PANEL_PACKAGE::PANEL_PACKAGE( wxWindow* parent, const ActionCallback& aCallback,
 #else
     m_desc->Wrap( m_descSizer->GetSize().GetWidth() );
 #endif
-    
+
     descLineHeight = wxSplit( m_desc->GetLabel(), '\n' ).size() * descLineHeight;
 
     int    nameLineHeight = m_name->GetTextExtent( wxT( "X" ) ).GetHeight();
@@ -77,11 +77,10 @@ PANEL_PACKAGE::PANEL_PACKAGE( wxWindow* parent, const ActionCallback& aCallback,
     m_splitButton->Bind( wxEVT_BUTTON, &PANEL_PACKAGE::OnButtonClicked, this );
 
     wxMenu* splitMenu = m_splitButton->GetSplitButtonMenu();
-    m_pinVersionMenuItem =
-            splitMenu->Append( wxID_ANY, _( "Pin package" ),
-                               _( "Pinned packages don't affect available update notification and "
-                                  "will not be updated with 'Update All' button." ),
-                               wxITEM_CHECK );
+    m_pinVersionMenuItem = splitMenu->Append( wxID_ANY, _( "Pin package" ),
+                                              _( "Pinned packages don't affect available update notification and "
+                                                 "will not be updated with 'Update All' button." ),
+                                              wxITEM_CHECK );
     splitMenu->Bind( wxEVT_COMMAND_MENU_SELECTED, &PANEL_PACKAGE::OnPinVersionClick, this,
                      m_pinVersionMenuItem->GetId() );
 
@@ -106,7 +105,7 @@ void PANEL_PACKAGE::OnSize( wxSizeEvent& event [[maybe_unused]] )
     m_desc->SetLabelText( m_data.package.description );
     m_desc->Wrap( m_descSizer->GetSize().GetWidth() );
 #endif
-    
+
     descLineHeight = wxSplit( m_desc->GetLabel(), '\n' ).size() * descLineHeight;
 
     int    nameLineHeight = m_name->GetTextExtent( wxT( "X" ) ).GetHeight();
@@ -170,9 +169,8 @@ void PANEL_PACKAGE::SetState( PCM_PACKAGE_STATE aState, bool aPinned )
 
             m_actionMenuItem->SetItemLabel( _( "Update" ) );
             m_splitButton->GetSplitButtonMenu()->Enable( m_actionMenuItem->GetId(), true );
-            m_splitButton->GetSplitButtonMenu()->Bind( wxEVT_COMMAND_MENU_SELECTED,
-                                                       &PANEL_PACKAGE::OnButtonClicked, this,
-                                                       m_actionMenuItem->GetId() );
+            m_splitButton->GetSplitButtonMenu()->Bind( wxEVT_COMMAND_MENU_SELECTED, &PANEL_PACKAGE::OnButtonClicked,
+                                                       this, m_actionMenuItem->GetId() );
         }
         else
         {
@@ -181,9 +179,8 @@ void PANEL_PACKAGE::SetState( PCM_PACKAGE_STATE aState, bool aPinned )
 
             m_actionMenuItem->SetItemLabel( _( "Uninstall" ) );
             m_splitButton->GetSplitButtonMenu()->Enable( m_actionMenuItem->GetId(), true );
-            m_splitButton->GetSplitButtonMenu()->Bind( wxEVT_COMMAND_MENU_SELECTED,
-                                                       &PANEL_PACKAGE::OnUninstallClick, this,
-                                                       m_actionMenuItem->GetId() );
+            m_splitButton->GetSplitButtonMenu()->Bind( wxEVT_COMMAND_MENU_SELECTED, &PANEL_PACKAGE::OnUninstallClick,
+                                                       this, m_actionMenuItem->GetId() );
         }
         break;
     case PCM_PACKAGE_STATE::PPS_PENDING_UPDATE:

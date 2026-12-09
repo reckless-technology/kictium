@@ -25,22 +25,19 @@
 class FILEDLG_NEW_PROJECT : public wxFileDialogCustomizeHook
 {
 public:
-    FILEDLG_NEW_PROJECT(){};
+    FILEDLG_NEW_PROJECT() {};
 
     virtual void AddCustomControls( wxFileDialogCustomize& customizer ) override
     {
 #ifdef __WXMAC__
-        customizer.AddStaticText( wxT( "\n\n" ) );  // Increase height of static box
+        customizer.AddStaticText( wxT( "\n\n" ) ); // Increase height of static box
 #endif
 
         m_cb = customizer.AddCheckBox( _( "Create a new folder for the project" ) );
         m_cb->SetValue( true );
     }
 
-    virtual void TransferDataFromCustomControls() override
-    {
-        m_createNewDir = m_cb->GetValue();
-    }
+    virtual void TransferDataFromCustomControls() override { m_createNewDir = m_cb->GetValue(); }
 
     /// Gets the selected state of the create new directory checkbox
     bool GetCreateNewDir() const { return m_createNewDir; }

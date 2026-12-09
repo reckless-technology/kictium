@@ -34,7 +34,7 @@
 #include <wx/checklst.h>
 
 // TODO(JE)
-#define OPTKEY_LAYERBASE             wxT( "PlotLayer_%d" )
+#define OPTKEY_LAYERBASE wxT( "PlotLayer_%d" )
 
 
 class DIALOG_PRINT_GERBVIEW : public DIALOG_PRINT_GENERIC
@@ -85,9 +85,9 @@ private:
 
     // Extra widgets
     wxCheckListBox* m_layerLists[LAYER_LIST_COUNT];
-    wxButton* m_buttonSelectAll;
-    wxButton* m_buttonDeselectAll;
-    wxCheckBox* m_checkboxMirror;
+    wxButton*       m_buttonSelectAll;
+    wxButton*       m_buttonDeselectAll;
+    wxCheckBox*     m_checkboxMirror;
 
     // Map layer numbers to items on the list
     std::unordered_map<int, int> m_layerToItemMap;
@@ -109,7 +109,7 @@ bool DIALOG_PRINT_GERBVIEW::TransferDataToWindow()
         return false;
 
     GERBER_FILE_IMAGE_LIST* images = m_parent->GetGerberLayout()->GetImagesList();
-    int itemIdx = 0;
+    int                     itemIdx = 0;
 
     // Create layer list
     for( unsigned ii = 0; ii < images->ImagesMaxCount(); ++ii )
@@ -127,11 +127,11 @@ bool DIALOG_PRINT_GERBVIEW::TransferDataToWindow()
         if( !gbrImage )
             continue;
 
-        wxFileName filename( gbrImage->m_FileName );
+        wxFileName      filename( gbrImage->m_FileName );
         wxCheckListBox* listBox = m_layerLists[listIdx];
         listBox->Append( filename.GetFullName() );
 
-        if( settings()->m_LayerSet.test( ii) )
+        if( settings()->m_LayerSet.test( ii ) )
             listBox->Check( itemIdx % LAYER_PER_LIST, true );
 
         wxASSERT( m_layerToItemMap.count( ii ) == 0 );
@@ -152,19 +152,19 @@ bool DIALOG_PRINT_GERBVIEW::TransferDataToWindow()
 void DIALOG_PRINT_GERBVIEW::createExtraOptions()
 {
     wxGridBagSizer* optionsSizer = getOptionsSizer();
-    wxStaticBox* box = getOptionsBox();
-    int rows = optionsSizer->GetEffectiveRowsCount();
-    int cols = optionsSizer->GetEffectiveColsCount();
+    wxStaticBox*    box = getOptionsBox();
+    int             rows = optionsSizer->GetEffectiveRowsCount();
+    int             cols = optionsSizer->GetEffectiveColsCount();
 
     // Print mirrored
     m_checkboxMirror = new wxCheckBox( box, wxID_ANY, _( "Print mirrored" ) );
-    optionsSizer->Add( m_checkboxMirror, wxGBPosition( rows, 0 ), wxGBSpan( 1, cols ), wxBOTTOM|wxRIGHT|wxLEFT, 5 );
+    optionsSizer->Add( m_checkboxMirror, wxGBPosition( rows, 0 ), wxGBSpan( 1, cols ), wxBOTTOM | wxRIGHT | wxLEFT, 5 );
 }
 
 
 void DIALOG_PRINT_GERBVIEW::createLeftPanel()
 {
-    wxStaticBox* box = new wxStaticBox( this, wxID_ANY, _( "Include Layers" ) );
+    wxStaticBox*      box = new wxStaticBox( this, wxID_ANY, _( "Include Layers" ) );
     wxStaticBoxSizer* sbLayersSizer = new wxStaticBoxSizer( box, wxVERTICAL );
 
     // Layer lists

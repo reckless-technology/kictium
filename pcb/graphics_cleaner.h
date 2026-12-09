@@ -47,9 +47,8 @@ public:
      * @param aFixBoardOutlines fixes board outlines one clean up if true.
      * @param aTolerance
      */
-    void CleanupBoard( bool aDryRun, std::vector<std::shared_ptr<CLEANUP_ITEM>>* aItemsList,
-                       bool aMergeRects, bool aDeleteRedundant, bool aMergePads,
-                       bool aFixBoardOutlines, int aTolerance );
+    void CleanupBoard( bool aDryRun, std::vector<std::shared_ptr<CLEANUP_ITEM>>* aItemsList, bool aMergeRects,
+                       bool aDeleteRedundant, bool aMergePads, bool aFixBoardOutlines, int aTolerance );
 
 private:
     bool isNullShape( PCB_SHAPE* aShape );
@@ -62,7 +61,7 @@ private:
 
 private:
     const DRAWINGS& m_drawings;
-    FOOTPRINT*      m_parentFootprint;  // nullptr if not in Footprint Editor
+    FOOTPRINT*      m_parentFootprint; // nullptr if not in Footprint Editor
     BOARD_COMMIT&   m_commit;
     TOOL_MANAGER*   m_toolMgr;
     bool            m_dryRun;

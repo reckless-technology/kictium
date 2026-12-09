@@ -32,19 +32,21 @@ namespace KIPLATFORM::WEBVIEW
 {
 
 // Opaque types
-typedef struct _WebKitWebView WebKitWebView;
-typedef struct _WebKitWebContext WebKitWebContext;
+typedef struct _WebKitWebView            WebKitWebView;
+typedef struct _WebKitWebContext         WebKitWebContext;
 typedef struct _WebKitWebsiteDataManager WebKitWebsiteDataManager;
 
 // Constants
-typedef enum {
+typedef enum
+{
     WEBKIT_WEBSITE_DATA_COOKIES = 1 << 8
 } WebKitWebsiteDataTypes;
 
 // Function pointers
-typedef WebKitWebContext* (*webkit_web_view_get_context_t)(WebKitWebView*);
-typedef WebKitWebsiteDataManager* (*webkit_web_context_get_website_data_manager_t)(WebKitWebContext*);
-typedef void (*webkit_website_data_manager_clear_t)(WebKitWebsiteDataManager*, WebKitWebsiteDataTypes, int64_t, void*, void*, void*);
+typedef WebKitWebContext* ( *webkit_web_view_get_context_t )( WebKitWebView* );
+typedef WebKitWebsiteDataManager* ( *webkit_web_context_get_website_data_manager_t )( WebKitWebContext* );
+typedef void ( *webkit_website_data_manager_clear_t )( WebKitWebsiteDataManager*, WebKitWebsiteDataTypes, int64_t,
+                                                       void*, void*, void* );
 
 bool SaveCookies( wxWebView* aWebView [[maybe_unused]], const wxString& aTargetFile [[maybe_unused]] )
 {
@@ -69,8 +71,9 @@ bool DeleteCookies( wxWebView* aWebView )
         return false;
 
     // Load symbols
-    auto get_context = (webkit_web_view_get_context_t) dlsym(RTLD_DEFAULT, "webkit_web_view_get_context");
-    auto get_data_manager = (webkit_web_context_get_website_data_manager_t) dlsym( RTLD_DEFAULT, "webkit_web_context_get_website_data_manager" );
+    auto get_context = (webkit_web_view_get_context_t) dlsym( RTLD_DEFAULT, "webkit_web_view_get_context" );
+    auto get_data_manager = (webkit_web_context_get_website_data_manager_t) dlsym(
+            RTLD_DEFAULT, "webkit_web_context_get_website_data_manager" );
     auto clear_data = (webkit_website_data_manager_clear_t) dlsym( RTLD_DEFAULT, "webkit_website_data_manager_clear" );
 
     if( !get_context || !get_data_manager || !clear_data )
@@ -79,13 +82,13 @@ bool DeleteCookies( wxWebView* aWebView )
         return false;
     }
 
-    WebKitWebView* webView = (WebKitWebView*) nativeBackend;
-    WebKitWebContext* context = get_context(webView);
+    WebKitWebView*    webView = (WebKitWebView*) nativeBackend;
+    WebKitWebContext* context = get_context( webView );
 
     if( !context )
         return false;
 
-    WebKitWebsiteDataManager* dataManager = get_data_manager(context);
+    WebKitWebsiteDataManager* dataManager = get_data_manager( context );
 
     if( !dataManager )
         return false;
@@ -96,4 +99,3 @@ bool DeleteCookies( wxWebView* aWebView )
 }
 
 } // namespace KIPLATFORM::WEBVIEW
-

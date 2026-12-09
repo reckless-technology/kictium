@@ -55,12 +55,12 @@ enum class SNAPSHOT_COMMIT_RESULT
  */
 struct KICOMMON_API HISTORY_FILE_DATA
 {
-    wxString    relativePath;   ///< Destination path relative to the project root
-    std::string content;        ///< Serialized content (mutually exclusive with sourcePath)
-    wxString    sourcePath;     ///< For file-copy savers (small files like .kicad_pro)
-    bool        prettify = false;
+    wxString                  relativePath; ///< Destination path relative to the project root
+    std::string               content;      ///< Serialized content (mutually exclusive with sourcePath)
+    wxString                  sourcePath;   ///< For file-copy savers (small files like .kicad_pro)
+    bool                      prettify = false;
     KICAD_FORMAT::FORMAT_MODE formatMode = KICAD_FORMAT::FORMAT_MODE::NORMAL;
-    bool        removed = false; ///< The file no longer exists and leaves the snapshot
+    bool                      removed = false; ///< The file no longer exists and leaves the snapshot
 };
 
 struct KICOMMON_API LOCAL_HISTORY_SNAPSHOT_INFO
@@ -106,10 +106,9 @@ public:
      *         callback that would dereference a freed document.  The autosave timer is shared across
      *         editor frames, so a saver can outlive the document it captures unless its lifetime is
      *         tracked here. */
-    void RegisterSaver(
-            const void* aSaverObject,
-            const std::function<void( const wxString&, std::vector<HISTORY_FILE_DATA>& )>& aSaver,
-            const std::weak_ptr<void>& aLifetime = {} );
+    void RegisterSaver( const void*                                                                    aSaverObject,
+                        const std::function<void( const wxString&, std::vector<HISTORY_FILE_DATA>& )>& aSaver,
+                        const std::weak_ptr<void>&                                                     aLifetime = {} );
 
     /** Register \a aProject's own files (project, rules and library tables) for history snapshots.
      *  Every editor may call this; the project is registered once. */
@@ -177,8 +176,7 @@ public:
      *   second - corresponding source path under the project directory
      */
     static std::vector<std::pair<wxString, wxString>>
-    CollectAutosaveFilePairs( const wxString& aAutosaveRoot, const wxString& aProjectPath,
-                              BACKUP_LOCATION aLocation );
+    CollectAutosaveFilePairs( const wxString& aAutosaveRoot, const wxString& aProjectPath, BACKUP_LOCATION aLocation );
 
     /**
      * Remove every autosave file under the project at @p aProjectPath regardless of
@@ -195,8 +193,7 @@ public:
      * touching unsaved siblings (e.g. a PCB save must not erase a dirty schematic
      * sheet's autosave when both editors are open).
      */
-    void RemoveAutosaveFiles( const wxString& aProjectPath,
-                              const std::vector<wxString>& aSourcePaths ) const;
+    void RemoveAutosaveFiles( const wxString& aProjectPath, const std::vector<wxString>& aSourcePaths ) const;
 
     /** Record that a file has been modified and should be included in the next snapshot. */
     void NoteFileChange( const wxString& aFile );
@@ -212,8 +209,7 @@ public:
 
     /** Create a new commit duplicating the tree pointed to by Last_Save_<fileType> and move the
      *  Last_Save_<fileType> tag to the new commit (used when user discards changes). */
-    bool CommitDuplicateOfLastSave( const wxString& aProjectPath, const wxString& aFileType,
-                                    const wxString& aMessage );
+    bool CommitDuplicateOfLastSave( const wxString& aProjectPath, const wxString& aFileType, const wxString& aMessage );
 
     /** Enforce total size limit by rebuilding trimmed history keeping newest commits whose
      *  cumulative unique blob sizes fit within limit. */
@@ -272,8 +268,7 @@ private:
 
     /** Execute file writes and git commit on a background thread. */
     SNAPSHOT_COMMIT_RESULT commitInBackground( const wxString& aProjectPath, const wxString& aTitle,
-                                               const std::vector<HISTORY_FILE_DATA>& aFileData,
-                                               bool aIsManualSave );
+                                               const std::vector<HISTORY_FILE_DATA>& aFileData, bool aIsManualSave );
 
     /** Start packing loose history objects on a background thread once they exceed @p aLooseLimit
      *  bytes, so the close-time size check rarely finds anything to do. */
@@ -301,4 +296,3 @@ private:
     std::atomic<bool> m_cancelCompaction{ false };
     std::future<void> m_compactFuture;
 };
-

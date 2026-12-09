@@ -39,13 +39,10 @@
 #include <wx/stattext.h>
 
 
-static const UTIL::CFG_MAP<TRACK_CLEARANCE_MODE> clearanceModeMap =
-{
-    { SHOW_WITH_VIA_WHILE_ROUTING,             2 },     // Default
-    { DO_NOT_SHOW_CLEARANCE,                   0 },
-    { SHOW_WHILE_ROUTING,                      1 },
-    { SHOW_WITH_VIA_WHILE_ROUTING_OR_DRAGGING, 3 },
-    { SHOW_WITH_VIA_ALWAYS,                    4 },
+static const UTIL::CFG_MAP<TRACK_CLEARANCE_MODE> clearanceModeMap = {
+    { SHOW_WITH_VIA_WHILE_ROUTING, 2 }, // Default
+    { DO_NOT_SHOW_CLEARANCE, 0 },       { SHOW_WHILE_ROUTING, 1 }, { SHOW_WITH_VIA_WHILE_ROUTING_OR_DRAGGING, 3 },
+    { SHOW_WITH_VIA_ALWAYS, 4 },
 };
 
 
@@ -54,7 +51,7 @@ PANEL_DISPLAY_OPTIONS::PANEL_DISPLAY_OPTIONS( wxWindow* aParent, APP_SETTINGS_BA
         m_isPCBEdit( dynamic_cast<PCBNEW_SETTINGS*>( aAppSettings ) != nullptr )
 {
     m_galOptsPanel = new PANEL_GAL_OPTIONS( this, aAppSettings );
-    m_galOptionsSizer->Add( m_galOptsPanel, 1, wxEXPAND|wxRIGHT, 5 );
+    m_galOptionsSizer->Add( m_galOptsPanel, 1, wxEXPAND | wxRIGHT, 5 );
 
     m_optionsBook->SetSelection( m_isPCBEdit ? 1 : 0 );
 

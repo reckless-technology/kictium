@@ -54,20 +54,22 @@ public:
             y1( 0 ),
             x2( 0 ),
             y2( 1 )
-    {}
+    {
+    }
 
     TRANSFORM( int ax1, int ay1, int ax2, int ay2 ) :
             x1( ax1 ),
             y1( ay1 ),
             x2( ax2 ),
             y2( ay2 )
-    {}
+    {
+    }
 
     bool operator==( const TRANSFORM& aTransform ) const;
 
     bool operator!=( const TRANSFORM& aTransform ) const { return !( *this == aTransform ); }
 
-   /**
+    /**
     * Calculate a new coordinate according to the mirror/rotation transform.
     * Useful to calculate actual coordinates of a point from coordinates relative to a symbol,
     * which are given for a non-rotated,-non mirrored item.
@@ -76,7 +78,7 @@ public:
     */
     VECTOR2I TransformCoordinate( const VECTOR2I& aPoint ) const;
 
-   /**
+    /**
     * Calculate a new rect according to the mirror/rotation transform.
     * Useful to calculate actual coordinates of a point from coordinates relative to a symbol,
     * which are given for a non-rotated,-non mirrored item.
@@ -91,24 +93,25 @@ public:
     * non-mirrored item from the actual coordinate.
     * @return The inverse transform.
     */
-    TRANSFORM InverseTransform( ) const;
+    TRANSFORM InverseTransform() const;
 
-   /**
+    /**
     * Calculate new angles according to the transform.
     *
     * @param aAngle1 = The first angle to transform
     * @param aAngle2 = The second angle to transform
     * @return True if the angles were swapped during the transform.
     */
-   bool MapAngles( EDA_ANGLE* aAngle1, EDA_ANGLE* aAngle2 ) const;
+    bool MapAngles( EDA_ANGLE* aAngle1, EDA_ANGLE* aAngle2 ) const;
 };
 
 namespace std
 {
-    template <> struct hash<TRANSFORM>
-    {
-        size_t operator() ( const TRANSFORM& k ) const;
-    };
-}
+template <>
+struct hash<TRANSFORM>
+{
+    size_t operator()( const TRANSFORM& k ) const;
+};
+} // namespace std
 
-#endif    // _TRANSFORM_H_
+#endif // _TRANSFORM_H_

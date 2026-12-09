@@ -28,8 +28,8 @@
 class FONT_CHOICE : public wxOwnerDrawnComboBox
 {
 public:
-    FONT_CHOICE( wxWindow* aParent, int aId, wxPoint aPosition, wxSize aSize, int nChoices,
-                 wxString* aChoices, int aStyle );
+    FONT_CHOICE( wxWindow* aParent, int aId, wxPoint aPosition, wxSize aSize, int nChoices, wxString* aChoices,
+                 int aStyle );
 
     virtual ~FONT_CHOICE();
 
@@ -70,21 +70,21 @@ protected:
 private:
     // Clear the wxOwnerDrawnComboBox list.
     // Same as wxOwnerDrawnComboBox::Clear(), but without issues related to Clear() (see code)
-    void clearList();
-    void DoAutoComplete( const wxString& aText );
-    void FilterFontList( const wxString& aFilter );
-    void RestoreFullFontList();
-    int FindBestMatch( const wxString& aText );
+    void     clearList();
+    void     DoAutoComplete( const wxString& aText );
+    void     FilterFontList( const wxString& aFilter );
+    void     RestoreFullFontList();
+    int      FindBestMatch( const wxString& aText );
     wxString FindBestPartialMatch( const wxString& aText );
     wxString GetDefaultFontName() const;
 
-    int                m_systemFontCount;
-    wxString           m_notFound;
-    wxArrayString      m_fullFontList;
-    bool               m_hasIndeterminateChoice;
-    bool               m_isFiltered;
-    wxString           m_lastText;
-    wxString           m_originalSelection;  // Store original selection when popup opens
+    int           m_systemFontCount;
+    wxString      m_notFound;
+    wxArrayString m_fullFontList;
+    bool          m_hasIndeterminateChoice;
+    bool          m_isFiltered;
+    wxString      m_lastText;
+    wxString      m_originalSelection; // Store original selection when popup opens
 };
 
 #endif // FONT_CHOICE_H

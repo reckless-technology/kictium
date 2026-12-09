@@ -51,5 +51,5 @@ void AddConstraintListColumns( wxListCtrl* aList );
  * can record its own row->constraint mapping (a KIID or a raw pointer).  The list is cleared first.
  */
 void PopulateConstraintList( wxListCtrl* aList, BOARD* aBoard, UNITS_PROVIDER* aUnits,
-                             const BOARD_CONSTRAINT_DIAGNOSTICS& aDiag,
+                             const BOARD_CONSTRAINT_DIAGNOSTICS&                 aDiag,
                              const std::function<void( long, PCB_CONSTRAINT* )>& aOnRow );

@@ -40,11 +40,11 @@ class UTF8;
  */
 struct FOOTPRINT_IMPORT_RECONCILE_RESULT
 {
-    int      m_linkedToSource = 0;   ///< board FPIDs re-pointed at a provenance source library
-    int      m_linkedToCache  = 0;   ///< board FPIDs re-pointed at the generated cache
-    int      m_unresolved     = 0;   ///< board FPIDs left unresolved
-    int      m_savedToCache   = 0;   ///< distinct definitions written into the cache library
-    wxString m_cacheNickname;        ///< nickname of the generated cache, empty if none written
+    int      m_linkedToSource = 0; ///< board FPIDs re-pointed at a provenance source library
+    int      m_linkedToCache = 0;  ///< board FPIDs re-pointed at the generated cache
+    int      m_unresolved = 0;     ///< board FPIDs left unresolved
+    int      m_savedToCache = 0;   ///< distinct definitions written into the cache library
+    wxString m_cacheNickname;      ///< nickname of the generated cache, empty if none written
 };
 
 /**
@@ -79,15 +79,14 @@ public:
      *                            for this import.
      */
     FOOTPRINT_IMPORT_RECONCILE_RESULT
-    Reconcile( BOARD* aBoard, std::vector<std::unique_ptr<FOOTPRINT>> aDefinitions,
-               const wxString& aCacheNickname, const std::vector<wxString>& aSourceLibNicknames );
+    Reconcile( BOARD* aBoard, std::vector<std::unique_ptr<FOOTPRINT>> aDefinitions, const wxString& aCacheNickname,
+               const std::vector<wxString>& aSourceLibNicknames );
 
 private:
     /// Write the residual definitions into an atomically-published .pretty and register its row.
     /// @p aCacheDefs is keyed by the item name each definition takes in the cache.
-    void writeAndRegisterCache( const wxString&                       aCacheNickname,
-                                const std::map<wxString, FOOTPRINT*>& aCacheDefs,
-                                FOOTPRINT_IMPORT_RECONCILE_RESULT&    aResult );
+    void writeAndRegisterCache( const wxString& aCacheNickname, const std::map<wxString, FOOTPRINT*>& aCacheDefs,
+                                FOOTPRINT_IMPORT_RECONCILE_RESULT& aResult );
 
     /// Insert or refresh the project footprint-library-table row for the generated cache.
     /// Returns false when no project table exists or the row could not be created.
@@ -115,16 +114,15 @@ private:
  * @param[in] aReporter is the #REPORTER object to write messages to.
  */
 FOOTPRINT_IMPORT_RECONCILE_RESULT
-ReconcileImportedFootprints( std::vector<std::unique_ptr<FOOTPRINT>> aDefinitions, BOARD& aBoard,
-                             PROJECT& aProject, const wxString& aBoardPath,
-                             const std::map<std::string, UTF8>* aProperties, REPORTER& aReporter );
+ReconcileImportedFootprints( std::vector<std::unique_ptr<FOOTPRINT>> aDefinitions, BOARD& aBoard, PROJECT& aProject,
+                             const wxString& aBoardPath, const std::map<std::string, UTF8>* aProperties,
+                             REPORTER& aReporter );
 
 /**
  * Overload taking the definitions straight from @p aPlugin, for callers that still hold it.
  */
 FOOTPRINT_IMPORT_RECONCILE_RESULT
-ReconcileImportedFootprints( PCB_IO& aPlugin, BOARD& aBoard, PROJECT& aProject,
-                             const wxString& aBoardPath,
+ReconcileImportedFootprints( PCB_IO& aPlugin, BOARD& aBoard, PROJECT& aProject, const wxString& aBoardPath,
                              const std::map<std::string, UTF8>* aProperties, REPORTER& aReporter );
 
 /**

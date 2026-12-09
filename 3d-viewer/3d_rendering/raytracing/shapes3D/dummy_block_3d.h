@@ -38,9 +38,9 @@ public:
 
     void SetColor( SFVEC3F aObjColor ) { m_diffusecolor = aObjColor; }
 
-    bool Intersect( const RAY& aRay, HITINFO& aHitInfo ) const override;
-    bool IntersectP(const RAY& aRay , float aMaxDistance ) const override;
-    bool Intersects( const BBOX_3D& aBBox ) const override;
+    bool    Intersect( const RAY& aRay, HITINFO& aHitInfo ) const override;
+    bool    IntersectP( const RAY& aRay, float aMaxDistance ) const override;
+    bool    Intersects( const BBOX_3D& aBBox ) const override;
     SFVEC3F GetDiffuseColor( const HITINFO& aHitInfo ) const override;
 
 private:

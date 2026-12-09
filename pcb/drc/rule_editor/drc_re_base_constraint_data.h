@@ -97,7 +97,7 @@ public:
 
     wxString GetRuleCondition() { return m_ruleCondition; }
 
-    void SetRuleCondition( const wxString &aRuleCondition ) { m_ruleCondition = aRuleCondition; }
+    void SetRuleCondition( const wxString& aRuleCondition ) { m_ruleCondition = aRuleCondition; }
 
     wxString GetConstraintCode() const { return m_constraintCode; }
 
@@ -167,10 +167,7 @@ public:
     }
 
 protected:
-    static wxString quoteString( const wxString& aCondition )
-    {
-        return EscapeString( aCondition, CTX_QUOTED_STR );
-    }
+    static wxString quoteString( const wxString& aCondition ) { return EscapeString( aCondition, CTX_QUOTED_STR ); }
 
     static wxString trimTrailingZeros( const wxString& aValue )
     {
@@ -194,8 +191,7 @@ protected:
         return trimTrailingZeros( formatted );
     }
 
-    wxString buildRule( const RULE_GENERATION_CONTEXT& aContext,
-                        const std::vector<wxString>& aConstraintClauses ) const
+    wxString buildRule( const RULE_GENERATION_CONTEXT& aContext, const std::vector<wxString>& aConstraintClauses ) const
     {
         wxString rule;
         rule << wxS( "(rule " ) << formatRuleName( aContext.ruleName ) << wxS( "\n" );
@@ -250,11 +246,11 @@ protected:
 
 private:
     std::vector<PCB_LAYER_ID> m_layers;
-    wxString m_layerSource;     ///< Original layer text: "inner", "outer", or layer name
-    wxString m_ruleCondition;
-    wxString m_constraintCode;
+    wxString                  m_layerSource; ///< Original layer text: "inner", "outer", or layer name
+    wxString                  m_ruleCondition;
+    wxString                  m_constraintCode;
     wxString                  m_generatedRule;
-    SEVERITY m_severity = RPT_SEVERITY_UNDEFINED;
+    SEVERITY                  m_severity = RPT_SEVERITY_UNDEFINED;
 };
 
 #endif // DRC_RE_BASE_CONSTRAINT_DATA_H_

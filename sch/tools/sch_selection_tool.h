@@ -47,9 +47,9 @@ class GAL;
 
 namespace PREVIEW
 {
-class SELECTION_AREA;
+    class SELECTION_AREA;
 }
-}
+} // namespace KIGFX
 
 
 class SCH_CONDITIONS : public SELECTION_CONDITIONS
@@ -125,8 +125,7 @@ public:
      * @param aPromoteGroups [optional] If true, group selections are promoted the items within the group
      */
     SCH_SELECTION& RequestSelection( const std::vector<KICAD_T>& aScanTypes = { SCH_LOCATE_ANY_T },
-                                     bool aPromoteCellSelections = false,
-                                     bool aPromoteGroups = false );
+                                     bool aPromoteCellSelections = false, bool aPromoteGroups = false );
 
     /**
      * In general we don't want to select both a parent and any of it's children.  This includes
@@ -277,13 +276,12 @@ private:
 
     enum class STOP_CONDITION
     {
-        STOP_AT_JUNCTION,   ///< Stop at the first junction, label, or pin reached
-        STOP_AT_PIN,        ///< Walk through junctions and labels but stop at pins
-        STOP_NEVER          ///< Include the whole net on the current sheet
+        STOP_AT_JUNCTION, ///< Stop at the first junction, label, or pin reached
+        STOP_AT_PIN,      ///< Walk through junctions and labels but stop at pins
+        STOP_NEVER        ///< Include the whole net on the current sheet
     };
 
-    std::set<SCH_ITEM*> expandConnectionWithGraph( const SCH_SELECTION& aItems,
-                                                   STOP_CONDITION aStopCondition );
+    std::set<SCH_ITEM*> expandConnectionWithGraph( const SCH_SELECTION& aItems, STOP_CONDITION aStopCondition );
     std::set<SCH_ITEM*> expandConnectionGraphically( const SCH_SELECTION& aItems );
 
     /**
@@ -297,8 +295,7 @@ private:
      * @param aRejected
      */
     void narrowSelection( SCH_COLLECTOR& aCollector, const VECTOR2I& aWhere, bool aCheckLocked,
-                          bool aSelectedOnly = false,
-                          SCH_SELECTION_FILTER_OPTIONS* aRejected = nullptr );
+                          bool aSelectedOnly = false, SCH_SELECTION_FILTER_OPTIONS* aRejected = nullptr );
 
     /**
      * Perform a click-type selection at a point (usually the cursor position).
@@ -330,8 +327,7 @@ private:
     int SetSelectRect( const TOOL_EVENT& aEvent );
     int SetSelectPoly( const TOOL_EVENT& aEvent );
 
-    void SelectMultiple( KIGFX::PREVIEW::SELECTION_AREA& aArea, bool aSubtractive = false,
-                         bool aExclusiveOr = false );
+    void SelectMultiple( KIGFX::PREVIEW::SELECTION_AREA& aArea, bool aSubtractive = false, bool aExclusiveOr = false );
 
     /**
      * Handle a table cell drag selection within a table.
@@ -444,9 +440,9 @@ private:
     int  m_unit;           // Fixed unit filter (for symbol editor)
     int  m_bodyStyle;      // Fixed DeMorgan filter (for symbol editor)
 
-    SCH_GROUP*        m_enteredGroup;         // If non-null, selections are limited to
-                                              // members of this group
-    KIGFX::VIEW_GROUP m_enteredGroupOverlay;  // Overlay for the entered group's frame.
+    SCH_GROUP* m_enteredGroup;               // If non-null, selections are limited to
+                                             // members of this group
+    KIGFX::VIEW_GROUP m_enteredGroupOverlay; // Overlay for the entered group's frame.
 
     SCH_SELECTION_FILTER_OPTIONS m_filter;
 

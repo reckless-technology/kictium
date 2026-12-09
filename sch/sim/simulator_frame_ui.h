@@ -94,7 +94,7 @@ public:
     std::vector<wxString> DeviceVoltages() const;
 
     const std::map<int, wxString>& UserDefinedSignals() { return m_userDefinedSignals; }
-    void SetUserDefinedSignals( const std::map<int, wxString>& aSignals );
+    void                           SetUserDefinedSignals( const std::map<int, wxString>& aSignals );
 
     /**
      * Creates a column at the end of m_signalsGrid named "Cursor n" ( n = m_customCursorsCnt ),
@@ -132,7 +132,7 @@ public:
 
     void SetCursorFormat( int aCursorId, int aValueCol, const SPICE_VALUE_FORMAT& aFormat )
     {
-        m_cursorFormatsDyn[ aCursorId ][ aValueCol ] = aFormat;
+        m_cursorFormatsDyn[aCursorId][aValueCol] = aFormat;
 
         wxCommandEvent dummy;
         onPlotCursorUpdate( dummy );
@@ -157,8 +157,8 @@ public:
      * @param aRef is the name of the  symbol field
      * @param aValue new value of the symbol field
      */
-    void UpdateTunerValue( const SCH_SHEET_PATH& aSheetPath, const KIID& aSymbol,
-                           const wxString& aRef, const wxString& aValue );
+    void UpdateTunerValue( const SCH_SHEET_PATH& aSheetPath, const KIID& aSymbol, const wxString& aRef,
+                           const wxString& aValue );
 
     /// Add a measurement to the measurements tree.
     void AddMeasurement( const wxString& aCmd );
@@ -173,7 +173,7 @@ public:
      * Get/Set the format of a value in the measurements grid.
      */
     SPICE_VALUE_FORMAT GetMeasureFormat( int aRow ) const;
-    void SetMeasureFormat( int aRow, const SPICE_VALUE_FORMAT& aFormat );
+    void               SetMeasureFormat( int aRow, const SPICE_VALUE_FORMAT& aFormat );
 
     /**
      * Update a measurement in the measurements grid.
@@ -236,10 +236,7 @@ public:
     /**
      * Return the currently opened plot panel (or NULL if there is none).
      */
-    SIM_TAB* GetCurrentSimTab() const
-    {
-        return dynamic_cast<SIM_TAB*>( m_plotNotebook->GetCurrentPage() );
-    }
+    SIM_TAB* GetCurrentSimTab() const { return dynamic_cast<SIM_TAB*>( m_plotNotebook->GetCurrentPage() ); }
 
     SIM_TAB* GetSimTab( SIM_TYPE aType ) const
     {
@@ -254,10 +251,7 @@ public:
         return nullptr;
     }
 
-    int GetSimTabIndex( SIM_TAB* aPlot ) const
-    {
-        return m_plotNotebook->GetPageIndex( aPlot );
-    }
+    int GetSimTabIndex( SIM_TAB* aPlot ) const { return m_plotNotebook->GetPageIndex( aPlot ); }
 
     /**
      * Return true if a tab other than @p aExcept records @p aPlotName as its ngspice plot.
@@ -440,12 +434,12 @@ private:
 
     struct MULTI_RUN_STEP;
 
-    void clearMultiRunState( bool aClearTraces );
-    void prepareMultiRunState();
+    void                        clearMultiRunState( bool aClearTraces );
+    void                        prepareMultiRunState();
     std::vector<MULTI_RUN_STEP> calculateMultiRunSteps( const std::vector<TUNER_SLIDER*>& aTuners ) const;
-    std::string multiRunTraceKey( const wxString& aVectorName, int aTraceType ) const;
-    void recordMultiRunData( const wxString& aVectorName, int aTraceType,
-                             const std::vector<double>& aX, const std::vector<double>& aY );
+    std::string                 multiRunTraceKey( const wxString& aVectorName, int aTraceType ) const;
+    void recordMultiRunData( const wxString& aVectorName, int aTraceType, const std::vector<double>& aX,
+                             const std::vector<double>& aY );
     bool hasMultiRunTrace( const wxString& aVectorName, int aTraceType ) const;
 
     wxString getNoiseSource() const;
@@ -453,7 +447,7 @@ private:
     void parseTraceParams( SIM_PLOT_TAB* aPlotTab, TRACE* aTrace, const wxString& aSignalName,
                            const wxString& aParams );
 
-    std::shared_ptr<SPICE_SIMULATOR> simulator() const;
+    std::shared_ptr<SPICE_SIMULATOR>     simulator() const;
     std::shared_ptr<SPICE_CIRCUIT_MODEL> circuitModel() const;
 
     // Event handlers
@@ -494,15 +488,15 @@ private:
 
     void OnUpdateUI( wxUpdateUIEvent& event ) override;
 
-    bool loadLegacyWorkbook( const wxString & aPath );
-    bool loadJsonWorkbook( const wxString & aPath );
+    bool loadLegacyWorkbook( const wxString& aPath );
+    bool loadJsonWorkbook( const wxString& aPath );
 
     void SaveCursorToWorkbook( nlohmann::json& aTraceJs, TRACE* aTrace, int aCursorId );
 
     void onPlotCursorUpdate( wxCommandEvent& aEvent );
 
 public:
-    int                          m_SuppressGridEvents;
+    int m_SuppressGridEvents;
 
 private:
     SIMULATOR_FRAME* m_simulatorFrame;
@@ -571,8 +565,8 @@ private:
 
     struct MULTI_RUN_TRACE
     {
-        int traceType = SPT_UNKNOWN;
-        std::vector<double> xValues;
+        int                              traceType = SPT_UNKNOWN;
+        std::vector<double>              xValues;
         std::vector<std::vector<double>> yValues;
 
         // smith traces carry Re(gamma) in x, different every run, stored per run here
@@ -586,12 +580,12 @@ private:
 
     struct MULTI_RUN_STATE
     {
-        bool active = false;
-        std::vector<TUNER_SLIDER*> tuners;
-        std::vector<MULTI_RUN_STEP> steps;
-        size_t currentStep = 0;
-        size_t storedSteps = 0;
-        bool storePending = false;
+        bool                                   active = false;
+        std::vector<TUNER_SLIDER*>             tuners;
+        std::vector<MULTI_RUN_STEP>            steps;
+        size_t                                 currentStep = 0;
+        size_t                                 storedSteps = 0;
+        bool                                   storePending = false;
         std::map<std::string, MULTI_RUN_TRACE> traces;
     };
 
@@ -631,14 +625,14 @@ private:
 
     /// SPICE expressions need quoted versions of the netnames since KiCad allows '-' and '/'
     /// in netnames.
-    std::vector<wxString>        m_netnames;
+    std::vector<wxString> m_netnames;
 
-    SPICE_VALUE_FORMAT           m_cursorFormats[3][2];
+    SPICE_VALUE_FORMAT m_cursorFormats[3][2];
 
     // Holds cursor formating for m_cursorsGrid, includes m_cursorFormats[3][2], TODO: merge.
     std::vector<std::vector<SPICE_VALUE_FORMAT>> m_cursorFormatsDyn;
 
-    wxString m_smithCursorColumns;
+    wxString         m_smithCursorColumns;
     std::vector<int> m_smithCursorWidths;
 
     // Variables for temporary storage:
@@ -656,5 +650,5 @@ private:
     SIM_PREFERENCES                   m_preferences;
 
     // Count all available cursors in m_signalsGrid
-    int                          m_customCursorsCnt; // Defaults to 2 + 1
+    int m_customCursorsCnt; // Defaults to 2 + 1
 };

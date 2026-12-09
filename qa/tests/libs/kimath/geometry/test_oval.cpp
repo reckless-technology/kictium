@@ -34,8 +34,8 @@
  * @param actual a collection of actual elements
  */
 template <typename T>
-void CHECK_COLLECTIONS_SAME_UNORDERED(const T& expected, const T& actual) {
-
+void CHECK_COLLECTIONS_SAME_UNORDERED( const T& expected, const T& actual )
+{
     for( const auto& p : expected )
     {
         BOOST_CHECK_MESSAGE( std::find( actual.begin(), actual.end(), p ) != actual.end(),
@@ -63,36 +63,34 @@ void DoOvalPointTestChecks( const OVAL_POINTS_TEST_CASE& testcase )
 {
     std::vector<TYPED_POINT2I> expected_points = testcase.m_expected_points;
 
-    std::vector<TYPED_POINT2I> actual_points =
-            KIGEOM::GetOvalKeyPoints( testcase.m_oval, KIGEOM::OVAL_ALL_KEY_POINTS );
+    std::vector<TYPED_POINT2I> actual_points = KIGEOM::GetOvalKeyPoints( testcase.m_oval, KIGEOM::OVAL_ALL_KEY_POINTS );
 
     CHECK_COLLECTIONS_SAME_UNORDERED( expected_points, actual_points );
 }
 
 BOOST_AUTO_TEST_CASE( SimpleOvalVertical )
 {
-    const OVAL_POINTS_TEST_CASE testcase
-    {
+    const OVAL_POINTS_TEST_CASE testcase{
         {
-            SEG{ { 0, -1000 }, { 0, 1000 } },
-            1000,
+                SEG{ { 0, -1000 }, { 0, 1000 } },
+                1000,
         },
         {
-            { { 0, 0 }, PT_CENTER },
-            // Main points
-            { { 0, 1500 }, PT_QUADRANT },
-            { { 0, -1500 }, PT_QUADRANT },
-            { { 500, 0 }, PT_MID },
-            { { -500, 0 }, PT_MID },
-            // Cap centres
-            { { 0, 1000 }, PT_CENTER },
-            { { 0, -1000 }, PT_CENTER },
-            // Side segment ends
-            { { 500, 1000 }, PT_END },
-            { { 500, -1000 }, PT_END },
-            { { -500, 1000 }, PT_END },
-            { { -500, -1000 }, PT_END },
-            // No quadrants
+                { { 0, 0 }, PT_CENTER },
+                // Main points
+                { { 0, 1500 }, PT_QUADRANT },
+                { { 0, -1500 }, PT_QUADRANT },
+                { { 500, 0 }, PT_MID },
+                { { -500, 0 }, PT_MID },
+                // Cap centres
+                { { 0, 1000 }, PT_CENTER },
+                { { 0, -1000 }, PT_CENTER },
+                // Side segment ends
+                { { 500, 1000 }, PT_END },
+                { { 500, -1000 }, PT_END },
+                { { -500, 1000 }, PT_END },
+                { { -500, -1000 }, PT_END },
+                // No quadrants
         },
     };
 
@@ -101,28 +99,27 @@ BOOST_AUTO_TEST_CASE( SimpleOvalVertical )
 
 BOOST_AUTO_TEST_CASE( SimpleOvalHorizontal )
 {
-    const OVAL_POINTS_TEST_CASE testcase
-    {
+    const OVAL_POINTS_TEST_CASE testcase{
         {
-            SEG{ { -1000, 0 }, { 1000, 0 } },
-            1000,
+                SEG{ { -1000, 0 }, { 1000, 0 } },
+                1000,
         },
         {
-            { { 0, 0 }, PT_CENTER },
-            // Main points
-            { { 0, 500 }, PT_MID },
-            { { 0, -500 }, PT_MID },
-            { { 1500, 0 }, PT_QUADRANT },
-            { { -1500, 0 }, PT_QUADRANT },
-            // Cap centres
-            { { 1000, 0 }, PT_CENTER },
-            { { -1000, 0 }, PT_CENTER },
-            // Side segment ends
-            { { 1000, 500 }, PT_END },
-            { { 1000, -500 }, PT_END },
-            { { -1000, 500 }, PT_END },
-            { { -1000, -500 }, PT_END },
-            // No quadrants
+                { { 0, 0 }, PT_CENTER },
+                // Main points
+                { { 0, 500 }, PT_MID },
+                { { 0, -500 }, PT_MID },
+                { { 1500, 0 }, PT_QUADRANT },
+                { { -1500, 0 }, PT_QUADRANT },
+                // Cap centres
+                { { 1000, 0 }, PT_CENTER },
+                { { -1000, 0 }, PT_CENTER },
+                // Side segment ends
+                { { 1000, 500 }, PT_END },
+                { { 1000, -500 }, PT_END },
+                { { -1000, 500 }, PT_END },
+                { { -1000, -500 }, PT_END },
+                // No quadrants
         },
     };
 
@@ -138,32 +135,31 @@ BOOST_AUTO_TEST_CASE( SimpleOval45Degrees )
     // 1500 / sqrt(2) = 1061
     // 2000 / sqrt(2) = 1414
 
-    const OVAL_POINTS_TEST_CASE testcase
-    {
+    const OVAL_POINTS_TEST_CASE testcase{
         {
-            SEG{ GetRotated( VECTOR2I{ -1500, 0 }, ANGLE_45 ), GetRotated( VECTOR2I{ 1500, 0 }, ANGLE_45 ) },
-            1000,
+                SEG{ GetRotated( VECTOR2I{ -1500, 0 }, ANGLE_45 ), GetRotated( VECTOR2I{ 1500, 0 }, ANGLE_45 ) },
+                1000,
         },
         {
-            { { 0, 0 }, PT_CENTER },
-            // Main points
-            { { 1414, -1414 }, PT_END },
-            { { -1414, 1414 }, PT_END },
-            { { 354, 354 }, PT_MID },
-            { { -354, -354 }, PT_MID },
-            // Side segment ends
-            { { -1414, 707 }, PT_END },
-            { { 1414, -707 }, PT_END },
-            { { -707, 1414 }, PT_END },
-            { { 707, -1414 }, PT_END },
-            // Cap centres
-            { { 1061, -1061 }, PT_CENTER },
-            { { -1061, 1061 }, PT_CENTER },
-            // Extremum points (always one of NSEW of a cap centre because 45 degrees)
-            { { -1061 - 500, 1061 }, PT_QUADRANT },
-            { { -1061, 1061 + 500 }, PT_QUADRANT },
-            { { 1061 + 500, -1061 }, PT_QUADRANT },
-            { { 1061, -1061 - 500 }, PT_QUADRANT },
+                { { 0, 0 }, PT_CENTER },
+                // Main points
+                { { 1414, -1414 }, PT_END },
+                { { -1414, 1414 }, PT_END },
+                { { 354, 354 }, PT_MID },
+                { { -354, -354 }, PT_MID },
+                // Side segment ends
+                { { -1414, 707 }, PT_END },
+                { { 1414, -707 }, PT_END },
+                { { -707, 1414 }, PT_END },
+                { { 707, -1414 }, PT_END },
+                // Cap centres
+                { { 1061, -1061 }, PT_CENTER },
+                { { -1061, 1061 }, PT_CENTER },
+                // Extremum points (always one of NSEW of a cap centre because 45 degrees)
+                { { -1061 - 500, 1061 }, PT_QUADRANT },
+                { { -1061, 1061 + 500 }, PT_QUADRANT },
+                { { 1061 + 500, -1061 }, PT_QUADRANT },
+                { { 1061, -1061 - 500 }, PT_QUADRANT },
         },
     };
 

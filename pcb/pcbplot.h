@@ -21,7 +21,7 @@
 #define PCBPLOT_H_
 
 #include <lset.h>
-#include <padstack.h>         // for PAD_DRILL_SHAPE
+#include <padstack.h> // for PAD_DRILL_SHAPE
 #include <pcb_plot_params.h>
 #include <settings/color_settings.h>
 #include <settings/settings_manager.h>
@@ -48,13 +48,12 @@ namespace KIFONT
 {
 class FONT;
 class METRICS;
-}
+} // namespace KIFONT
 
 
 // Define min and max reasonable values for plot/print scale
 #define PLOT_MIN_SCALE 0.01
 #define PLOT_MAX_SCALE 100.0
-
 
 
 // A helper class to plot board items
@@ -65,7 +64,8 @@ public:
             PCB_PLOT_PARAMS( aPlotOpts ),
             m_plotter( aPlotter ),
             m_board( aBoard )
-    { }
+    {
+    }
 
     /**
      * @return a 'width adjustment' for the postscript engine
@@ -162,16 +162,13 @@ private:
 };
 
 
-PLOTTER* StartPlotBoard( BOARD* aBoard, const PCB_PLOT_PARAMS* aPlotOpts, int aLayer,
-                         const wxString& aLayerName, const wxString& aFullFileName,
-                         const wxString& aSheetName, const wxString& aSheetPath,
-                         const wxString& aPageName = wxT( "1" ),
-                         const wxString& aPageNumber = wxEmptyString,
-                         const int aPageCount = 1);
+PLOTTER* StartPlotBoard( BOARD* aBoard, const PCB_PLOT_PARAMS* aPlotOpts, int aLayer, const wxString& aLayerName,
+                         const wxString& aFullFileName, const wxString& aSheetName, const wxString& aSheetPath,
+                         const wxString& aPageName = wxT( "1" ), const wxString& aPageNumber = wxEmptyString,
+                         const int aPageCount = 1 );
 
-void setupPlotterNewPDFPage( PLOTTER* aPlotter, BOARD* aBoard, PCB_PLOT_PARAMS* aPlotOpts,
-                             const wxString& aLayerName, const wxString& aSheetName,
-                             const wxString& aSheetPath, const wxString& aPageNumber,
+void setupPlotterNewPDFPage( PLOTTER* aPlotter, BOARD* aBoard, PCB_PLOT_PARAMS* aPlotOpts, const wxString& aLayerName,
+                             const wxString& aSheetName, const wxString& aSheetPath, const wxString& aPageNumber,
                              int aPageCount );
 /**
  * Plot a sequence of board layer IDs.
@@ -200,8 +197,8 @@ void PlotInteractiveLayer( BOARD* aBoard, PLOTTER* aPlotter, const PCB_PLOT_PARA
  * @param aPlotOpt is the plot options (files, sketch). Has meaning for some formats only.
  * @param isPrimaryLayer
  */
-void PlotOneBoardLayer( BOARD* aBoard, PLOTTER* aPlotter, PCB_LAYER_ID aLayer,
-                        const PCB_PLOT_PARAMS& aPlotOpt, bool isPrimaryLayer );
+void PlotOneBoardLayer( BOARD* aBoard, PLOTTER* aPlotter, PCB_LAYER_ID aLayer, const PCB_PLOT_PARAMS& aPlotOpt,
+                        bool isPrimaryLayer );
 
 /**
  * Plot copper or technical layers.
@@ -223,8 +220,7 @@ void PlotOneBoardLayer( BOARD* aBoard, PLOTTER* aPlotter, PCB_LAYER_ID aLayer,
  *    SetDrillMarksType( DrillMarksType aVal )
  *        aVal = no hole, small hole, actual hole size
  */
-void PlotStandardLayer( BOARD* aBoard, PLOTTER* aPlotter, const LSET& aLayerMask,
-                        const PCB_PLOT_PARAMS& aPlotOpt );
+void PlotStandardLayer( BOARD* aBoard, PLOTTER* aPlotter, const LSET& aLayerMask, const PCB_PLOT_PARAMS& aPlotOpt );
 
 /**
  * Plot copper outline of a copper layer.
@@ -234,8 +230,7 @@ void PlotStandardLayer( BOARD* aBoard, PLOTTER* aPlotter, const LSET& aLayerMask
  * @param aLayerMask is the mask to define the layers to plot.
  * @param aPlotOpt is the plot options. Has meaning for some formats only.
  */
-void PlotLayerOutlines( BOARD* aBoard, PLOTTER* aPlotter, const LSET& aLayerMask,
-                        const PCB_PLOT_PARAMS& aPlotOpt );
+void PlotLayerOutlines( BOARD* aBoard, PLOTTER* aPlotter, const LSET& aLayerMask, const PCB_PLOT_PARAMS& aPlotOpt );
 
 
 /**
@@ -270,8 +265,7 @@ const wxString GetGerberFileFunctionAttribute( const BOARD* aBoard, int aLayer )
  *        use X1 compatibility (X2 attributes added as structured comments,
  *        starting by "G04 #@! " followed by the X2 attribute
  */
-void AddGerberX2Header( PLOTTER* aPlotter, const BOARD* aBoard,
-                        bool aUseX1CompatibilityMode = false );
+void AddGerberX2Header( PLOTTER* aPlotter, const BOARD* aBoard, bool aUseX1CompatibilityMode = false );
 
 /**
  * Calculate some X2 attributes as defined in the Gerber file format specification and add them
@@ -290,7 +284,6 @@ void AddGerberX2Header( PLOTTER* aPlotter, const BOARD* aBoard,
  *        compatibility (X2 attributes added as structured comments, starting by "G04 #@! "
  *        followed by the X2 attribute.
  */
-void AddGerberX2Attribute( PLOTTER* aPlotter, const BOARD* aBoard, int aLayer,
-                           bool aUseX1CompatibilityMode );
+void AddGerberX2Attribute( PLOTTER* aPlotter, const BOARD* aBoard, int aLayer, bool aUseX1CompatibilityMode );
 
 #endif // PCBPLOT_H_

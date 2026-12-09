@@ -26,10 +26,8 @@
 #include <wx/image.h>
 #include <lib_symbol.h>
 
-std::unordered_map<uint32_t, SHAPE_POLY_SET> ConvertImageToPolygons( wxImage  img,
-                                                                     VECTOR2D pixelScale );
+std::unordered_map<uint32_t, SHAPE_POLY_SET> ConvertImageToPolygons( wxImage img, VECTOR2D pixelScale );
 
-void ConvertImageToLibShapes( LIB_SYMBOL* aSymbol, int unit, wxImage img, VECTOR2D pixelScale,
-                              VECTOR2D offset );
+void ConvertImageToLibShapes( LIB_SYMBOL* aSymbol, int unit, wxImage img, VECTOR2D pixelScale, VECTOR2D offset );
 
 #endif // GFX_IMPORT_UTILS_H_

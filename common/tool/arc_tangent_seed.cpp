@@ -126,13 +126,13 @@ static std::optional<ARC_TANGENT_SEED> polylineSeedAt( std::span<const VECTOR2I>
         }
     }
 
-    const size_t edges = aClosed ? count : count - 1;
+    const size_t       edges = aClosed ? count : count - 1;
     std::optional<SEG> best;
     double             bestDist = aTolerance;
 
     for( size_t i = 0; i < edges; ++i )
     {
-        const SEG edge( aVertices[i], aVertices[( i + 1 ) % count] );
+        const SEG    edge( aVertices[i], aVertices[( i + 1 ) % count] );
         const double dist = edge.Distance( aPoint );
 
         if( dist <= bestDist )
@@ -164,8 +164,7 @@ std::optional<ARC_TANGENT_SEED> ArcTangentSeedAt( const EDA_SHAPE& aShape, const
 {
     switch( aShape.GetShape() )
     {
-    case SHAPE_T::SEGMENT:
-        return ArcTangentSeedAt( SEG( aShape.GetStart(), aShape.GetEnd() ), aPoint, aTolerance );
+    case SHAPE_T::SEGMENT: return ArcTangentSeedAt( SEG( aShape.GetStart(), aShape.GetEnd() ), aPoint, aTolerance );
 
     case SHAPE_T::BEZIER:
     {
@@ -179,8 +178,7 @@ std::optional<ARC_TANGENT_SEED> ArcTangentSeedAt( const EDA_SHAPE& aShape, const
             return std::nullopt;
 
         std::vector<VECTOR2I> poly;
-        BEZIER_POLY           converter( aShape.GetStart(), aShape.GetBezierC1(), aShape.GetBezierC2(),
-                                         aShape.GetEnd() );
+        BEZIER_POLY converter( aShape.GetStart(), aShape.GetBezierC1(), aShape.GetBezierC2(), aShape.GetEnd() );
 
         // Keep the polyline much finer than the pick tolerance so the tangent follows the curve
         converter.GetPoly( poly, std::max( 1, aTolerance / 10 ) );
@@ -239,23 +237,22 @@ std::optional<ARC_TANGENT_SEED> ArcTangentSeedAt( const EDA_SHAPE& aShape, const
         double                          bestDist = 0.0;
         const SHAPE_POLY_SET&           poly = aShape.GetPolyShape();
 
-        auto considerContour =
-                [&]( const SHAPE_LINE_CHAIN& aChain )
-                {
-                    std::optional<ARC_TANGENT_SEED> seed =
-                            polylineSeedAt( aChain.CPoints(), aChain.IsClosed(), aPoint, aTolerance );
+        auto considerContour = [&]( const SHAPE_LINE_CHAIN& aChain )
+        {
+            std::optional<ARC_TANGENT_SEED> seed =
+                    polylineSeedAt( aChain.CPoints(), aChain.IsClosed(), aPoint, aTolerance );
 
-                    if( !seed )
-                        return;
+            if( !seed )
+                return;
 
-                    double dist = ( seed->m_start - aPoint ).EuclideanNorm();
+            double dist = ( seed->m_start - aPoint ).EuclideanNorm();
 
-                    if( !best || dist < bestDist )
-                    {
-                        best = seed;
-                        bestDist = dist;
-                    }
-                };
+            if( !best || dist < bestDist )
+            {
+                best = seed;
+                bestDist = dist;
+            }
+        };
 
         for( int outline = 0; outline < poly.OutlineCount(); ++outline )
         {

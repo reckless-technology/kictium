@@ -29,22 +29,21 @@
 #include "confirm.h"
 
 
-PANEL_SETUP_SEVERITIES::PANEL_SETUP_SEVERITIES( wxWindow* aParentWindow,
+PANEL_SETUP_SEVERITIES::PANEL_SETUP_SEVERITIES( wxWindow*                                    aParentWindow,
                                                 std::vector<std::reference_wrapper<RC_ITEM>> aItems,
-                                                std::map<int, SEVERITY>& aSeverities,
-                                                RC_ITEM* aPinMapSpecialCase ) :
+                                                std::map<int, SEVERITY>& aSeverities, RC_ITEM* aPinMapSpecialCase ) :
         wxPanel( aParentWindow ),
         m_severities( aSeverities ),
         m_items( std::move( aItems ) ),
         m_pinMapSpecialCase( aPinMapSpecialCase )
 {
-    wxString          severities[]  = { _( "Error" ), _( "Warning" ), _( "Ignore" ) };
+    wxString          severities[] = { _( "Error" ), _( "Warning" ), _( "Ignore" ) };
     int               severityCount = sizeof( severities ) / sizeof( wxString );
-    int               baseID        = 1000;
-    wxBoxSizer*       panelSizer    = new wxBoxSizer( wxVERTICAL );
-    wxScrolledWindow* scrollWin     = new wxScrolledWindow( this, wxID_ANY, wxDefaultPosition, wxDefaultSize,
-                                                            wxTAB_TRAVERSAL | wxVSCROLL );
-    bool              firstLine     = true;
+    int               baseID = 1000;
+    wxBoxSizer*       panelSizer = new wxBoxSizer( wxVERTICAL );
+    wxScrolledWindow* scrollWin =
+            new wxScrolledWindow( this, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxTAB_TRAVERSAL | wxVSCROLL );
+    bool firstLine = true;
 
     scrollWin->SetScrollRate( 0, 5 );
 
@@ -57,7 +56,7 @@ PANEL_SETUP_SEVERITIES::PANEL_SETUP_SEVERITIES( wxWindow* aParentWindow,
     for( const std::reference_wrapper<RC_ITEM>& item : m_items )
     {
         int      errorCode = item.get().GetErrorCode();
-        wxString msg       = item.get().GetErrorText( true );
+        wxString msg = item.get().GetErrorText( true );
 
         if( m_pinMapSpecialCase && errorCode == m_pinMapSpecialCase->GetErrorCode() )
             continue;
@@ -70,20 +69,20 @@ PANEL_SETUP_SEVERITIES::PANEL_SETUP_SEVERITIES( wxWindow* aParentWindow,
 
             if( !firstLine )
             {
-                gridSizer->AddSpacer( 5 );  // col 1
-                gridSizer->AddSpacer( 5 );  // col 2
+                gridSizer->AddSpacer( 5 ); // col 1
+                gridSizer->AddSpacer( 5 ); // col 2
             }
 
-            gridSizer->Add( heading, 0, wxLEFT | wxRIGHT | wxTOP | wxEXPAND, 13  );
-            gridSizer->AddSpacer( 0 );  // col 2
+            gridSizer->Add( heading, 0, wxLEFT | wxRIGHT | wxTOP | wxEXPAND, 13 );
+            gridSizer->AddSpacer( 0 ); // col 2
 
             gridSizer->Add( underline1, 0, wxTOP | wxBOTTOM | wxEXPAND, 2 );
-            gridSizer->Add( underline2, 0, wxTOP | wxBOTTOM | wxEXPAND, 2 );     // col 2
+            gridSizer->Add( underline2, 0, wxTOP | wxBOTTOM | wxEXPAND, 2 ); // col 2
         }
-        else if( !msg.IsEmpty() )   // items with no message are for internal use only
+        else if( !msg.IsEmpty() ) // items with no message are for internal use only
         {
             wxStaticText* errorLabel = new wxStaticText( scrollWin, wxID_ANY, msg + wxT( ":" ) );
-            gridSizer->Add( errorLabel, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, 7  );
+            gridSizer->Add( errorLabel, 0, wxALIGN_CENTER_VERTICAL | wxLEFT, 7 );
 
             // OSX can't handle more than 100 radio buttons in a single window (yes, seriously),
             // so we have to create a window for each set
@@ -92,17 +91,15 @@ PANEL_SETUP_SEVERITIES::PANEL_SETUP_SEVERITIES( wxWindow* aParentWindow,
 
             for( int i = 0; i < severityCount; ++i )
             {
-                m_buttonMap[ errorCode ][i] = new wxRadioButton( radioPanel,
-                                                                 baseID + errorCode * 10 + i,
-                                                                 severities[i],
-                                                                 wxDefaultPosition, wxDefaultSize,
-                                                                 i == 0 ? wxRB_GROUP : 0 );
-                radioSizer->Add( m_buttonMap[ errorCode ][i], 0, wxRIGHT | wxALIGN_CENTER_VERTICAL, 30 );
+                m_buttonMap[errorCode][i] =
+                        new wxRadioButton( radioPanel, baseID + errorCode * 10 + i, severities[i], wxDefaultPosition,
+                                           wxDefaultSize, i == 0 ? wxRB_GROUP : 0 );
+                radioSizer->Add( m_buttonMap[errorCode][i], 0, wxRIGHT | wxALIGN_CENTER_VERTICAL, 30 );
             }
 
             radioPanel->SetSizer( radioSizer );
             radioPanel->Layout();
-            gridSizer->Add( radioPanel, 0, wxTOP, 5  );
+            gridSizer->Add( radioPanel, 0, wxTOP, 5 );
         }
 
         firstLine = false;
@@ -111,15 +108,15 @@ PANEL_SETUP_SEVERITIES::PANEL_SETUP_SEVERITIES( wxWindow* aParentWindow,
 
     if( m_pinMapSpecialCase )
     {
-        gridSizer->AddSpacer( 5 );  // col 1
-        gridSizer->AddSpacer( 5 );  // col 2
+        gridSizer->AddSpacer( 5 ); // col 1
+        gridSizer->AddSpacer( 5 ); // col 2
 
         wxString pinMapSeverities[] = { _( "From Pin Conflicts Map" ), wxT( "" ), _( "Ignore" ) };
-        int      errorCode          = m_pinMapSpecialCase->GetErrorCode();
-        wxString msg                = m_pinMapSpecialCase->GetErrorText( true );
+        int      errorCode = m_pinMapSpecialCase->GetErrorCode();
+        wxString msg = m_pinMapSpecialCase->GetErrorText( true );
 
         wxStaticText* errorLabel = new wxStaticText( scrollWin, wxID_ANY, msg + wxT( ":" ) );
-        gridSizer->Add( errorLabel, 0, wxALIGN_CENTER_VERTICAL | wxALL | wxEXPAND, 7  );
+        gridSizer->Add( errorLabel, 0, wxALIGN_CENTER_VERTICAL | wxALL | wxEXPAND, 7 );
 
         wxPanel*    radioPanel = new wxPanel( scrollWin );
         wxBoxSizer* radioSizer = new wxBoxSizer( wxHORIZONTAL );
@@ -133,18 +130,16 @@ PANEL_SETUP_SEVERITIES::PANEL_SETUP_SEVERITIES( wxWindow* aParentWindow,
             }
             else
             {
-                m_buttonMap[ errorCode ][i] = new wxRadioButton( radioPanel,
-                                                                 baseID + errorCode * 10 + i,
-                                                                 pinMapSeverities[i],
-                                                                 wxDefaultPosition, wxDefaultSize,
-                                                                 i == 0 ? wxRB_GROUP : 0 );
-                radioSizer->Add( m_buttonMap[ errorCode ][i], 0, wxEXPAND );
+                m_buttonMap[errorCode][i] =
+                        new wxRadioButton( radioPanel, baseID + errorCode * 10 + i, pinMapSeverities[i],
+                                           wxDefaultPosition, wxDefaultSize, i == 0 ? wxRB_GROUP : 0 );
+                radioSizer->Add( m_buttonMap[errorCode][i], 0, wxEXPAND );
             }
         }
 
         radioPanel->SetSizer( radioSizer );
         radioPanel->Layout();
-        gridSizer->Add( radioPanel, 0, wxALIGN_CENTER_VERTICAL  );
+        gridSizer->Add( radioPanel, 0, wxALIGN_CENTER_VERTICAL );
     }
 
     scrollWinSizer->Add( gridSizer, 1, wxEXPAND | wxALL, 5 );
@@ -191,25 +186,25 @@ void PANEL_SETUP_SEVERITIES::ImportSettingsFrom( std::map<int, SEVERITY>& aSetti
 
         wxRadioButton* button = nullptr;
 
-        switch( aSettings[ errorCode ] )
+        switch( aSettings[errorCode] )
         {
-        case RPT_SEVERITY_ERROR:   button = m_buttonMap[ errorCode ][0]; break;
-        case RPT_SEVERITY_WARNING: button = m_buttonMap[ errorCode ][1]; break;
-        case RPT_SEVERITY_IGNORE:  button = m_buttonMap[ errorCode ][2]; break;
-        default:                                                         break;
+        case RPT_SEVERITY_ERROR: button = m_buttonMap[errorCode][0]; break;
+        case RPT_SEVERITY_WARNING: button = m_buttonMap[errorCode][1]; break;
+        case RPT_SEVERITY_IGNORE: button = m_buttonMap[errorCode][2]; break;
+        default: break;
         }
 
-        if( button )    // this entry must actually exist
+        if( button ) // this entry must actually exist
             button->SetValue( true );
     }
 
     if( m_pinMapSpecialCase )
     {
-        int pinMapCode  = m_pinMapSpecialCase->GetErrorCode();
-        int newSeverity = aSettings[ pinMapCode ];
+        int pinMapCode = m_pinMapSpecialCase->GetErrorCode();
+        int newSeverity = aSettings[pinMapCode];
 
-        m_buttonMap[ pinMapCode ][0]->SetValue( newSeverity != RPT_SEVERITY_IGNORE );
-        m_buttonMap[ pinMapCode ][2]->SetValue( newSeverity == RPT_SEVERITY_IGNORE );
+        m_buttonMap[pinMapCode][0]->SetValue( newSeverity != RPT_SEVERITY_IGNORE );
+        m_buttonMap[pinMapCode][2]->SetValue( newSeverity == RPT_SEVERITY_IGNORE );
     }
 }
 
@@ -222,28 +217,28 @@ bool PANEL_SETUP_SEVERITIES::TransferDataToWindow()
     {
         int errorCode = item.get().GetErrorCode();
 
-        if( !m_buttonMap[ errorCode ][0] )  // this entry does not actually exist
+        if( !m_buttonMap[errorCode][0] ) // this entry does not actually exist
             continue;
 
         if( m_pinMapSpecialCase && errorCode == m_pinMapSpecialCase->GetErrorCode() )
             continue;
 
-        switch( m_severities[ errorCode ] )
+        switch( m_severities[errorCode] )
         {
-        case RPT_SEVERITY_ERROR:   m_buttonMap[ errorCode ][0]->SetValue( true ); break;
-        case RPT_SEVERITY_WARNING: m_buttonMap[ errorCode ][1]->SetValue( true ); break;
-        case RPT_SEVERITY_IGNORE:  m_buttonMap[ errorCode ][2]->SetValue( true ); break;
-        default:                                                                  break;
+        case RPT_SEVERITY_ERROR: m_buttonMap[errorCode][0]->SetValue( true ); break;
+        case RPT_SEVERITY_WARNING: m_buttonMap[errorCode][1]->SetValue( true ); break;
+        case RPT_SEVERITY_IGNORE: m_buttonMap[errorCode][2]->SetValue( true ); break;
+        default: break;
         }
     }
 
     if( m_pinMapSpecialCase )
     {
         int pinMapCode = m_pinMapSpecialCase->GetErrorCode();
-        int severity   = m_severities[pinMapCode];
+        int severity = m_severities[pinMapCode];
 
-        m_buttonMap[ pinMapCode ][0]->SetValue( severity != RPT_SEVERITY_IGNORE );
-        m_buttonMap[ pinMapCode ][2]->SetValue( severity == RPT_SEVERITY_IGNORE );
+        m_buttonMap[pinMapCode][0]->SetValue( severity != RPT_SEVERITY_IGNORE );
+        m_buttonMap[pinMapCode][2]->SetValue( severity == RPT_SEVERITY_IGNORE );
     }
 
     return true;
@@ -259,27 +254,32 @@ bool PANEL_SETUP_SEVERITIES::TransferDataFromWindow()
         if( m_pinMapSpecialCase && m_pinMapSpecialCase->GetErrorCode() == errorCode )
             continue;
 
-        if( !m_buttonMap[ errorCode ][0] )  // this entry does not actually exist
+        if( !m_buttonMap[errorCode][0] ) // this entry does not actually exist
             continue;
 
         SEVERITY severity = RPT_SEVERITY_UNDEFINED;
 
-        if( m_buttonMap[ errorCode ][0]->GetValue() )      severity = RPT_SEVERITY_ERROR;
-        else if( m_buttonMap[ errorCode ][1]->GetValue() ) severity = RPT_SEVERITY_WARNING;
-        else if( m_buttonMap[ errorCode ][2]->GetValue() ) severity = RPT_SEVERITY_IGNORE;
+        if( m_buttonMap[errorCode][0]->GetValue() )
+            severity = RPT_SEVERITY_ERROR;
+        else if( m_buttonMap[errorCode][1]->GetValue() )
+            severity = RPT_SEVERITY_WARNING;
+        else if( m_buttonMap[errorCode][2]->GetValue() )
+            severity = RPT_SEVERITY_IGNORE;
 
-        m_severities[ errorCode ] = severity;
+        m_severities[errorCode] = severity;
     }
 
     if( m_pinMapSpecialCase )
     {
         int      pinMapCode = m_pinMapSpecialCase->GetErrorCode();
-        SEVERITY severity   = RPT_SEVERITY_UNDEFINED;
+        SEVERITY severity = RPT_SEVERITY_UNDEFINED;
 
-        if( m_buttonMap[ pinMapCode ][0]->GetValue() )      severity = RPT_SEVERITY_ERROR;
-        else if( m_buttonMap[ pinMapCode ][2]->GetValue() ) severity = RPT_SEVERITY_IGNORE;
+        if( m_buttonMap[pinMapCode][0]->GetValue() )
+            severity = RPT_SEVERITY_ERROR;
+        else if( m_buttonMap[pinMapCode][2]->GetValue() )
+            severity = RPT_SEVERITY_IGNORE;
 
-        m_severities[ pinMapCode ] = severity;
+        m_severities[pinMapCode] = severity;
     }
 
     return true;

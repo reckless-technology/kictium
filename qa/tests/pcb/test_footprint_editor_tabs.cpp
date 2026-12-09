@@ -52,7 +52,10 @@ static std::unique_ptr<BOARD> makeFpHolder( const wxString& aLib, const wxString
 class INSTRUMENTED_BOARD : public BOARD
 {
 public:
-    explicit INSTRUMENTED_BOARD( int* aDtorCounter ) : m_dtorCounter( aDtorCounter ) {}
+    explicit INSTRUMENTED_BOARD( int* aDtorCounter ) :
+            m_dtorCounter( aDtorCounter )
+    {
+    }
 
     ~INSTRUMENTED_BOARD() override
     {
@@ -79,23 +82,23 @@ BOOST_AUTO_TEST_CASE( ReusedPreviewTabBoardOutlivesInstall )
     BOARD* oldBoardRaw = oldBoard.get();
 
     std::vector<std::unique_ptr<FOOTPRINT_EDITOR_TAB_CONTEXT>> contexts;
-    contexts.push_back( std::make_unique<FOOTPRINT_EDITOR_TAB_CONTEXT>( wxS( "Lib" ), wxS( "A" ),
-                                                                        std::move( oldBoard ) ) );
+    contexts.push_back(
+            std::make_unique<FOOTPRINT_EDITOR_TAB_CONTEXT>( wxS( "Lib" ), wxS( "A" ), std::move( oldBoard ) ) );
 
-    auto newCtx = std::make_unique<FOOTPRINT_EDITOR_TAB_CONTEXT>(
-            wxS( "Lib" ), wxS( "B" ), makeFpHolder( wxS( "Lib" ), wxS( "B" ) ) );
+    auto newCtx = std::make_unique<FOOTPRINT_EDITOR_TAB_CONTEXT>( wxS( "Lib" ), wxS( "B" ),
+                                                                  makeFpHolder( wxS( "Lib" ), wxS( "B" ) ) );
     FOOTPRINT_EDITOR_TAB_CONTEXT* newRaw = newCtx.get();
 
-    int dtorCountDuringInstall = -1;
+    int    dtorCountDuringInstall = -1;
     BOARD* protectedBoardDuringInstall = nullptr;
 
-    FOOTPRINT_EDITOR_TAB_CONTEXT* installed = FOOTPRINT_EDIT_FRAME::placeReusedTabContext(
-            contexts, 0, std::move( newCtx ),
-            [&]( const FOOTPRINT_EDITOR_TAB_CONTEXT& aDisplaced )
-            {
-                dtorCountDuringInstall = dtorCount;
-                protectedBoardDuringInstall = aDisplaced.GetBoard();
-            } );
+    FOOTPRINT_EDITOR_TAB_CONTEXT* installed =
+            FOOTPRINT_EDIT_FRAME::placeReusedTabContext( contexts, 0, std::move( newCtx ),
+                                                         [&]( const FOOTPRINT_EDITOR_TAB_CONTEXT& aDisplaced )
+                                                         {
+                                                             dtorCountDuringInstall = dtorCount;
+                                                             protectedBoardDuringInstall = aDisplaced.GetBoard();
+                                                         } );
 
     // The displaced board is still alive and identifiable while the successor is installed, and freed only afterwards.
     BOOST_CHECK_EQUAL( dtorCountDuringInstall, 0 );
@@ -224,8 +227,7 @@ BOOST_AUTO_TEST_CASE( InstanceTabContextIsTransientAndKeyedByUuid )
     BOOST_CHECK_EQUAL( ctx.GetBoard(), raw );
     BOOST_CHECK_EQUAL( ctx.GetDisplayName( true ), wxS( "R5" ) );
 
-    BOOST_CHECK_EQUAL( ctx.GetTabKey(),
-                       FOOTPRINT_EDITOR_TAB_CONTEXT::MakeInstanceTabKey( sourceUuid ) );
+    BOOST_CHECK_EQUAL( ctx.GetTabKey(), FOOTPRINT_EDITOR_TAB_CONTEXT::MakeInstanceTabKey( sourceUuid ) );
     BOOST_CHECK( ctx.GetTabKey() != wxS( "Resistors:R_0402" ) );
     BOOST_CHECK( ctx.GetTabKey().StartsWith( wxString( wxT( "\x01" ) ) ) );
 

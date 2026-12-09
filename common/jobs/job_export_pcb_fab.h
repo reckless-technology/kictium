@@ -33,7 +33,7 @@ public:
     enum class UNITS
     {
         MM,
-        INCH    // Not IN because a Windows header defines it as a macro
+        INCH // Not IN because a Windows header defines it as a macro
     };
 
     /**
@@ -85,7 +85,7 @@ public:
     /// Section key that replaces the optional sections of the data set
     /// Unset lets the data set select them and an empty key selects none
     std::optional<wxString> m_sections;
-    NET_NAMES             m_netNames = NET_NAMES::INCLUDE;
+    NET_NAMES               m_netNames = NET_NAMES::INCLUDE;
 
 protected:
     explicit JOB_EXPORT_PCB_FAB( const std::string& aType );

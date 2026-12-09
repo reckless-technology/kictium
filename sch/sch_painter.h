@@ -79,8 +79,8 @@ private:
     void drawItemBoundingBox( const EDA_ITEM* aItem );
     void draw( const EDA_ITEM*, int, bool aDimmed );
     void draw( const SCH_PIN* aPin, int aLayer, bool aDimmed );
-    void draw( const LIB_SYMBOL* aSymbol, int, bool aDrawFields = true, int aUnit = 0,
-               int aBodyStyle = 0, bool aDimmed = false );
+    void draw( const LIB_SYMBOL* aSymbol, int, bool aDrawFields = true, int aUnit = 0, int aBodyStyle = 0,
+               bool aDimmed = false );
     void draw( const SCH_SYMBOL* aSymbol, int aLayer );
     void draw( const SCH_SHAPE* aShape, int aLayer, bool aDimmed );
     void draw( const SCH_JUNCTION* aJct, int aLayer );
@@ -100,23 +100,22 @@ private:
     void draw( const SCH_BUS_ENTRY_BASE* aEntry, int aLayer );
     void draw( const SCH_GROUP* aGroup, int aLayer );
 
-    void drawPinDanglingIndicator( const SCH_PIN& aPin, const COLOR4D& aColor, bool aDrawingShadows,
-                                   bool aBrightened );
+    void drawPinDanglingIndicator( const SCH_PIN& aPin, const COLOR4D& aColor, bool aDrawingShadows, bool aBrightened );
 
-    void drawLocalPowerIcon( const VECTOR2D& aPos, double aSize, bool aRotate,
-                             const COLOR4D& aColor, bool aDrawingShadows, bool aBrightened );
+    void drawLocalPowerIcon( const VECTOR2D& aPos, double aSize, bool aRotate, const COLOR4D& aColor,
+                             bool aDrawingShadows, bool aBrightened );
     /**
      * Draw the target (an open square) for a wire or label which has no connection or is
      * being moved.
      */
-    void drawDanglingIndicator( const VECTOR2I& aPos, const COLOR4D& aColor, int aWidth,
-                                bool aDangling, bool aDrawingShadows, bool aBrightened );
+    void drawDanglingIndicator( const VECTOR2I& aPos, const COLOR4D& aColor, int aWidth, bool aDangling,
+                                bool aDrawingShadows, bool aBrightened );
 
     /// Draw anchor indicating the anchor position of text objects, local labels, or fields.
     void drawAnchor( const VECTOR2I& aPos, bool aDrawingShadows );
 
-    int internalPinDecoSize( const SCH_PIN &aPin );
-    int externalPinDecoSize( const SCH_PIN &aPin );
+    int internalPinDecoSize( const SCH_PIN& aPin );
+    int externalPinDecoSize( const SCH_PIN& aPin );
 
     /// Indicates the item is drawn on a non-cached layer in OpenGL.
     bool nonCached( const EDA_ITEM* aItem );
@@ -128,12 +127,11 @@ private:
     /**
      * Whether a text item is drawn as bitmap text at this zoom, see SCH_ITEM::RenderAsBitmap().
      */
-    bool renderAsBitmap( const SCH_ITEM* aItem ) const;
-    COLOR4D getRenderColor( const SCH_ITEM* aItem, int aLayer, bool aDrawingShadows,
-                            bool aDimmed = false, bool aIgnoreNets = false ) const;
+    bool          renderAsBitmap( const SCH_ITEM* aItem ) const;
+    COLOR4D       getRenderColor( const SCH_ITEM* aItem, int aLayer, bool aDrawingShadows, bool aDimmed = false,
+                                  bool aIgnoreNets = false ) const;
     KIFONT::FONT* getFont( const EDA_TEXT* aText ) const;
-    float getLineWidth( const SCH_ITEM* aItem, bool aDrawingShadows,
-                        bool aDrawingWireColorHighlights = false ) const;
+    float getLineWidth( const SCH_ITEM* aItem, bool aDrawingShadows, bool aDrawingWireColorHighlights = false ) const;
     float getTextThickness( const SCH_ITEM* aItem ) const;
 
     int getOperatingPointTextSize() const;
@@ -142,7 +140,7 @@ private:
 
     wxString expandLibItemTextVars( const wxString& aSourceText, const SCH_SYMBOL* aSymbolContext );
 
-    void drawLine( const VECTOR2I& aStartPoint, const VECTOR2I& aEndPoint, LINE_STYLE aLineStyle, 
+    void drawLine( const VECTOR2I& aStartPoint, const VECTOR2I& aEndPoint, LINE_STYLE aLineStyle,
                    bool aDrawDirectLine = false, int aWidth = 0 );
 
 public:

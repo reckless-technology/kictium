@@ -56,7 +56,10 @@ double FootprintChainBridgingLength( const FOOTPRINT* aFootprint, const wxString
 
     int firstNet = chainPads.front()->GetNetCode();
 
-    auto crossesNet = [firstNet]( const PAD* p ) { return p->GetNetCode() != firstNet; };
+    auto crossesNet = [firstNet]( const PAD* p )
+    {
+        return p->GetNetCode() != firstNet;
+    };
 
     if( !std::any_of( chainPads.begin() + 1, chainPads.end(), crossesNet ) )
         return 0.0;
@@ -70,8 +73,7 @@ double FootprintChainBridgingLength( const FOOTPRINT* aFootprint, const wxString
             if( chainPads[i]->GetNetCode() == chainPads[j]->GetNetCode() )
                 continue;
 
-            VECTOR2D delta = VECTOR2D( chainPads[i]->GetCenter() )
-                           - VECTOR2D( chainPads[j]->GetCenter() );
+            VECTOR2D delta = VECTOR2D( chainPads[i]->GetCenter() ) - VECTOR2D( chainPads[j]->GetCenter() );
             maxSpan = std::max( maxSpan, delta.EuclideanNorm() );
         }
     }
@@ -174,8 +176,7 @@ std::vector<CHAIN_BRIDGE> EnumerateChainBridges( const BOARD* aBoard, const wxSt
                 if( chainPads[i]->GetNetCode() == chainPads[j]->GetNetCode() )
                     continue;
 
-                VECTOR2D delta = VECTOR2D( chainPads[i]->GetCenter() )
-                               - VECTOR2D( chainPads[j]->GetCenter() );
+                VECTOR2D delta = VECTOR2D( chainPads[i]->GetCenter() ) - VECTOR2D( chainPads[j]->GetCenter() );
                 double   length = delta.EuclideanNorm();
                 double   delay = delayIUPerMm * length / pcbIUScale.IU_PER_MM;
 
@@ -188,8 +189,8 @@ std::vector<CHAIN_BRIDGE> EnumerateChainBridges( const BOARD* aBoard, const wxSt
 }
 
 
-NET_CHAIN_PARTITION PartitionNetChainAroundNet( const BOARD* aBoard, int aQueryNet,
-                                                const PAD* aStartPad, const PAD* aEndPad )
+NET_CHAIN_PARTITION PartitionNetChainAroundNet( const BOARD* aBoard, int aQueryNet, const PAD* aStartPad,
+                                                const PAD* aEndPad )
 {
     NET_CHAIN_PARTITION result;
 
@@ -243,8 +244,7 @@ NET_CHAIN_PARTITION PartitionNetChainAroundNet( const BOARD* aBoard, int aQueryN
     std::set<int> endSeeds;
     bool          queryNetHasBridge = false;
 
-    auto seedIfEndpoint = [&]( const PAD* aBridgePad, int aNeighborNet,
-                               const PAD* aQueryPad, std::set<int>& aSeeds )
+    auto seedIfEndpoint = [&]( const PAD* aBridgePad, int aNeighborNet, const PAD* aQueryPad, std::set<int>& aSeeds )
     {
         if( aBridgePad == aQueryPad && aNeighborNet != aQueryNet )
             aSeeds.insert( aNeighborNet );

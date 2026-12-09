@@ -86,7 +86,7 @@ static bool isEdge( const PNS::ITEM* aItem )
     if( !aItem )
         return false;
 
-    const BOARD_ITEM *parent = aItem->BoardItem();
+    const BOARD_ITEM* parent = aItem->BoardItem();
 
     return parent && ( parent->IsOnLayer( Edge_Cuts ) || parent->IsOnLayer( Margin ) );
 }
@@ -95,7 +95,8 @@ static bool isEdge( const PNS::ITEM* aItem )
 class MOCK_RULE_RESOLVER : public PNS::RULE_RESOLVER
 {
 public:
-    MOCK_RULE_RESOLVER() : m_clearanceEpsilon( 10 )
+    MOCK_RULE_RESOLVER() :
+            m_clearanceEpsilon( 10 )
     {
     }
 
@@ -106,7 +107,7 @@ public:
     {
         PNS::CONSTRAINT constraint;
         int             rv = 0;
-        PNS_LAYER_RANGE     layers;
+        PNS_LAYER_RANGE layers;
 
         if( !aB )
             layers = aA->Layers();
@@ -188,7 +189,7 @@ public:
     bool HasUserDefinedPhysicalConstraint() override { return m_hasUserPhysicalRules; }
 
     virtual PNS::NET_HANDLE DpCoupledNet( PNS::NET_HANDLE aNet [[maybe_unused]] ) override { return nullptr; }
-    virtual int DpNetPolarity( PNS::NET_HANDLE aNet [[maybe_unused]] ) override { return -1; }
+    virtual int             DpNetPolarity( PNS::NET_HANDLE aNet [[maybe_unused]] ) override { return -1; }
 
     virtual bool DpNetPair( const PNS::ITEM* aItem [[maybe_unused]], PNS::NET_HANDLE& aNetP [[maybe_unused]],
                             PNS::NET_HANDLE& aNetN [[maybe_unused]] ) override
@@ -196,19 +197,12 @@ public:
         return false;
     }
 
-    virtual int NetCode( PNS::NET_HANDLE aNet [[maybe_unused]] ) override
-    {
-        return -1;
-    }
+    virtual int NetCode( PNS::NET_HANDLE aNet [[maybe_unused]] ) override { return -1; }
 
-    virtual wxString NetName( PNS::NET_HANDLE aNet [[maybe_unused]] ) override
-    {
-        return wxEmptyString;
-    }
+    virtual wxString NetName( PNS::NET_HANDLE aNet [[maybe_unused]] ) override { return wxEmptyString; }
 
-    virtual bool QueryConstraint( PNS::CONSTRAINT_TYPE aType, const PNS::ITEM* aItemA,
-                                  const PNS::ITEM* aItemB, int aLayer [[maybe_unused]],
-                                  PNS::CONSTRAINT* aConstraint ) override
+    virtual bool QueryConstraint( PNS::CONSTRAINT_TYPE aType, const PNS::ITEM* aItemA, const PNS::ITEM* aItemB,
+                                  int aLayer [[maybe_unused]], PNS::CONSTRAINT* aConstraint ) override
     {
         ITEM_KEY key;
 
@@ -223,8 +217,8 @@ public:
             int cl;
             switch( aType )
             {
-            case PNS::CONSTRAINT_TYPE::CT_CLEARANCE:      cl = m_defaultClearance;   break;
-            case PNS::CONSTRAINT_TYPE::CT_HOLE_TO_HOLE:   cl = m_defaultHole2Hole;   break;
+            case PNS::CONSTRAINT_TYPE::CT_CLEARANCE: cl = m_defaultClearance; break;
+            case PNS::CONSTRAINT_TYPE::CT_HOLE_TO_HOLE: cl = m_defaultHole2Hole; break;
             case PNS::CONSTRAINT_TYPE::CT_HOLE_CLEARANCE: cl = m_defaultHole2Copper; break;
             case PNS::CONSTRAINT_TYPE::CT_PHYSICAL_CLEARANCE:
                 if( m_defaultPhysicalClearance == 0 )
@@ -262,10 +256,7 @@ public:
         const PNS::ITEM*     b = nullptr;
         PNS::CONSTRAINT_TYPE type;
 
-        bool operator==( const ITEM_KEY& other ) const
-        {
-            return a == other.a && b == other.b && type == other.type;
-        }
+        bool operator==( const ITEM_KEY& other ) const { return a == other.a && b == other.b && type == other.type; }
 
         bool operator<( const ITEM_KEY& other ) const
         {
@@ -273,11 +264,11 @@ public:
             {
                 return true;
             }
-            else if ( a == other.a )
+            else if( a == other.a )
             {
                 if( b < other.b )
                     return true;
-                else if ( b == other.b )
+                else if( b == other.b )
                     return type < other.type;
             }
 
@@ -297,7 +288,8 @@ public:
 
     bool IsNonPlatedSlot( const PNS::ITEM* aItem [[maybe_unused]] ) override { return false; }
 
-    bool IsKeepout( const PNS::ITEM* aObstacle [[maybe_unused]], const PNS::ITEM* aItem [[maybe_unused]], bool* aEnforce [[maybe_unused]] ) override
+    bool IsKeepout( const PNS::ITEM* aObstacle [[maybe_unused]], const PNS::ITEM* aItem [[maybe_unused]],
+                    bool* aEnforce [[maybe_unused]] ) override
     {
         return false;
     }
@@ -331,19 +323,19 @@ struct PNS_TEST_FIXTURE;
 class MOCK_PNS_KICAD_IFACE : public PNS_KICAD_IFACE_BASE
 {
 public:
-    MOCK_PNS_KICAD_IFACE( PNS_TEST_FIXTURE *aFixture ) :
-        m_testFixture( aFixture )
-    {}
+    MOCK_PNS_KICAD_IFACE( PNS_TEST_FIXTURE* aFixture ) :
+            m_testFixture( aFixture )
+    {
+    }
 
     ~MOCK_PNS_KICAD_IFACE() override {}
 
-    void HideItem( PNS::ITEM* aItem [[maybe_unused]] ) override {};
-    void DisplayItem( const PNS::ITEM* aItem [[maybe_unused]], int aClearance [[maybe_unused]], bool aEdit [[maybe_unused]] = false,
-                      int aFlags [[maybe_unused]] = 0 ) override {};
+    void                HideItem( PNS::ITEM* aItem [[maybe_unused]] ) override {};
+    void                DisplayItem( const PNS::ITEM* aItem [[maybe_unused]], int aClearance [[maybe_unused]],
+                                     bool aEdit [[maybe_unused]] = false, int aFlags [[maybe_unused]] = 0 ) override {};
     PNS::RULE_RESOLVER* GetRuleResolver() override;
 
-    bool TestInheritTrackWidth( PNS::ITEM* aItem, int* aInheritedWidth,
-                                const VECTOR2I& aStartPosition = VECTOR2I() )
+    bool TestInheritTrackWidth( PNS::ITEM* aItem, int* aInheritedWidth, const VECTOR2I& aStartPosition = VECTOR2I() )
     {
         m_startLayer = aItem->Layer();
 
@@ -391,8 +383,7 @@ BOOST_FIXTURE_TEST_CASE( PNSShoveOwnsRootLineHistory, PNS_TEST_FIXTURE )
     PNS::NODE world;
     world.SetRuleResolver( &m_ruleResolver );
 
-    PNS::SEGMENT segment( SEG( VECTOR2I( 0, 0 ), VECTOR2I( 1000000, 0 ) ),
-                          reinterpret_cast<PNS::NET_HANDLE>( 1 ) );
+    PNS::SEGMENT segment( SEG( VECTOR2I( 0, 0 ), VECTOR2I( 1000000, 0 ) ), reinterpret_cast<PNS::NET_HANDLE>( 1 ) );
     segment.SetLayers( PNS_LAYER_RANGE( F_Cu ) );
 
     PNS::LINE line;
@@ -499,14 +490,13 @@ BOOST_FIXTURE_TEST_CASE( PNSViaStackHopIsAnObstacle, PNS_TEST_FIXTURE )
 }
 
 
-static void dumpObstacles( const PNS::NODE::OBSTACLES &obstacles )
+static void dumpObstacles( const PNS::NODE::OBSTACLES& obstacles )
 {
     for( const PNS::OBSTACLE& obs : obstacles )
     {
-        BOOST_TEST_MESSAGE( wxString::Format( "%p [%s] - %p [%s], clearance %d",
-                obs.m_head, obs.m_head->KindStr().c_str(),
-                obs.m_item, obs.m_item->KindStr().c_str(),
-                obs.m_clearance ) );
+        BOOST_TEST_MESSAGE( wxString::Format( "%p [%s] - %p [%s], clearance %d", obs.m_head,
+                                              obs.m_head->KindStr().c_str(), obs.m_item, obs.m_item->KindStr().c_str(),
+                                              obs.m_clearance ) );
     }
 }
 
@@ -515,7 +505,7 @@ BOOST_FIXTURE_TEST_CASE( PNSHoleCollisions, PNS_TEST_FIXTURE )
     PNS::VIA* v1 = new PNS::VIA( VECTOR2I( 0, 1000000 ), PNS_LAYER_RANGE( F_Cu, B_Cu ), 50000, 10000 );
     PNS::VIA* v2 = new PNS::VIA( VECTOR2I( 0, 2000000 ), PNS_LAYER_RANGE( F_Cu, B_Cu ), 50000, 10000 );
 
-    std::unique_ptr<PNS::NODE> world ( new PNS::NODE );
+    std::unique_ptr<PNS::NODE> world( new PNS::NODE );
 
     v1->SetNet( (PNS::NET_HANDLE) 1 );
     v2->SetNet( (PNS::NET_HANDLE) 2 );
@@ -529,7 +519,7 @@ BOOST_FIXTURE_TEST_CASE( PNSHoleCollisions, PNS_TEST_FIXTURE )
     BOOST_TEST_MESSAGE( "via to via, no violations" );
     {
         PNS::NODE::OBSTACLES obstacles;
-        int count = world->QueryColliding( v1, obstacles );
+        int                  count = world->QueryColliding( v1, obstacles );
         dumpObstacles( obstacles );
         BOOST_CHECK_EQUAL( obstacles.size(), 0 );
         BOOST_CHECK_EQUAL( count, 0 );
@@ -560,7 +550,7 @@ BOOST_FIXTURE_TEST_CASE( PNSHoleCollisions, PNS_TEST_FIXTURE )
         dumpObstacles( obstacles );
 
         BOOST_CHECK_EQUAL( obstacles.size(), 1 );
-        auto iter = obstacles.begin();
+        auto        iter = obstacles.begin();
         const auto& first = *iter++;
 
         BOOST_CHECK_EQUAL( first.m_head, v1->Hole() );
@@ -578,12 +568,12 @@ BOOST_FIXTURE_TEST_CASE( PNSHoleCollisions, PNS_TEST_FIXTURE )
         dumpObstacles( obstacles );
 
         BOOST_CHECK_EQUAL( obstacles.size(), 2 );
-        auto iter = obstacles.begin();
+        auto        iter = obstacles.begin();
         const auto& first = *iter++;
 
         // There is no guarantee on what order the two collisions will be in...
         BOOST_CHECK( ( first.m_head == v1 && first.m_item == v2->Hole() )
-                  || ( first.m_head == v1->Hole() && first.m_item == v2 ) );
+                     || ( first.m_head == v1->Hole() && first.m_item == v2 ) );
 
         BOOST_CHECK_EQUAL( first.m_clearance, m_ruleResolver.m_defaultHole2Copper );
     }
@@ -673,15 +663,16 @@ BOOST_FIXTURE_TEST_CASE( PNSObstaclesInTheOrderItemsWereMade, PNS_TEST_FIXTURE )
 
 BOOST_FIXTURE_TEST_CASE( PNSViaBackdrillRetention, PNS_TEST_FIXTURE )
 {
-    PNS::VIA via( VECTOR2I( 1000, 2000 ), PNS_LAYER_RANGE( F_Cu, B_Cu ), 40000, 20000, nullptr,
-                  VIATYPE::THROUGH );
+    PNS::VIA via( VECTOR2I( 1000, 2000 ), PNS_LAYER_RANGE( F_Cu, B_Cu ), 40000, 20000, nullptr, VIATYPE::THROUGH );
     via.SetHoleLayers( PNS_LAYER_RANGE( F_Cu, In2_Cu ) );
-    via.SetHolePostMachining( std::optional<PAD_DRILL_POST_MACHINING_MODE>( PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK ) );
+    via.SetHolePostMachining(
+            std::optional<PAD_DRILL_POST_MACHINING_MODE>( PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK ) );
     via.SetSecondaryDrill( std::optional<int>( 12000 ) );
     via.SetSecondaryHoleLayers( std::optional<PNS_LAYER_RANGE>( PNS_LAYER_RANGE( F_Cu, In1_Cu ) ) );
-    via.SetSecondaryHolePostMachining( std::optional<PAD_DRILL_POST_MACHINING_MODE>( PAD_DRILL_POST_MACHINING_MODE::NOT_POST_MACHINED ) );
+    via.SetSecondaryHolePostMachining(
+            std::optional<PAD_DRILL_POST_MACHINING_MODE>( PAD_DRILL_POST_MACHINING_MODE::NOT_POST_MACHINED ) );
 
-    PNS::VIA viaCopy( via );
+    PNS::VIA                  viaCopy( via );
     std::unique_ptr<PNS::VIA> viaClone( via.Clone() );
 
     auto checkVia = [&]( const PNS::VIA& candidate )
@@ -693,10 +684,8 @@ BOOST_FIXTURE_TEST_CASE( PNSViaBackdrillRetention, PNS_TEST_FIXTURE )
         BOOST_CHECK( candidate.SecondaryDrill().has_value() );
         BOOST_CHECK_EQUAL( candidate.SecondaryDrill().value(), via.SecondaryDrill().value() );
         BOOST_CHECK( candidate.SecondaryHoleLayers().has_value() );
-        BOOST_CHECK_EQUAL( candidate.SecondaryHoleLayers()->Start(),
-                           via.SecondaryHoleLayers()->Start() );
-        BOOST_CHECK_EQUAL( candidate.SecondaryHoleLayers()->End(),
-                           via.SecondaryHoleLayers()->End() );
+        BOOST_CHECK_EQUAL( candidate.SecondaryHoleLayers()->Start(), via.SecondaryHoleLayers()->Start() );
+        BOOST_CHECK_EQUAL( candidate.SecondaryHoleLayers()->End(), via.SecondaryHoleLayers()->End() );
         BOOST_CHECK( candidate.SecondaryHolePostMachining().has_value() );
 
         // run this BOOST_CHECK only if possible to avoid crash
@@ -711,22 +700,24 @@ BOOST_FIXTURE_TEST_CASE( PNSViaBackdrillRetention, PNS_TEST_FIXTURE )
 
 BOOST_AUTO_TEST_CASE( PCBViaBackdrillCloneRetainsData )
 {
-    BOARD board;
+    BOARD   board;
     PCB_VIA via( &board );
 
     via.SetPrimaryDrillStartLayer( F_Cu );
     via.SetPrimaryDrillEndLayer( B_Cu );
-    via.SetFrontPostMachining( std::optional<PAD_DRILL_POST_MACHINING_MODE>( PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK ) );
+    via.SetFrontPostMachining(
+            std::optional<PAD_DRILL_POST_MACHINING_MODE>( PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK ) );
     via.SetSecondaryDrillSize( std::optional<int>( 15000 ) );
     via.SetSecondaryDrillStartLayer( F_Cu );
     via.SetSecondaryDrillEndLayer( In2_Cu );
 
-    via.SetBackPostMachining( std::optional<PAD_DRILL_POST_MACHINING_MODE>( PAD_DRILL_POST_MACHINING_MODE::COUNTERBORE ) );
+    via.SetBackPostMachining(
+            std::optional<PAD_DRILL_POST_MACHINING_MODE>( PAD_DRILL_POST_MACHINING_MODE::COUNTERBORE ) );
     via.SetTertiaryDrillSize( std::optional<int>( 8000 ) );
     via.SetTertiaryDrillStartLayer( B_Cu );
     via.SetTertiaryDrillEndLayer( In4_Cu );
 
-    PCB_VIA viaCopy( via );
+    PCB_VIA                  viaCopy( via );
     std::unique_ptr<PCB_VIA> viaClone( static_cast<PCB_VIA*>( via.Clone() ) );
 
     auto checkVia = [&]( const PCB_VIA& candidate )
@@ -737,23 +728,17 @@ BOOST_AUTO_TEST_CASE( PCBViaBackdrillCloneRetainsData )
         BOOST_CHECK_EQUAL( static_cast<int>( candidate.GetFrontPostMachining().value() ),
                            static_cast<int>( via.GetFrontPostMachining().value() ) );
         BOOST_CHECK( candidate.GetSecondaryDrillSize().has_value() );
-        BOOST_CHECK_EQUAL( candidate.GetSecondaryDrillSize().value(),
-                           via.GetSecondaryDrillSize().value() );
-        BOOST_CHECK_EQUAL( candidate.GetSecondaryDrillStartLayer(),
-                           via.GetSecondaryDrillStartLayer() );
-        BOOST_CHECK_EQUAL( candidate.GetSecondaryDrillEndLayer(),
-                           via.GetSecondaryDrillEndLayer() );
+        BOOST_CHECK_EQUAL( candidate.GetSecondaryDrillSize().value(), via.GetSecondaryDrillSize().value() );
+        BOOST_CHECK_EQUAL( candidate.GetSecondaryDrillStartLayer(), via.GetSecondaryDrillStartLayer() );
+        BOOST_CHECK_EQUAL( candidate.GetSecondaryDrillEndLayer(), via.GetSecondaryDrillEndLayer() );
 
         BOOST_CHECK( candidate.GetBackPostMachining().has_value() );
         BOOST_CHECK_EQUAL( static_cast<int>( candidate.GetBackPostMachining().value() ),
                            static_cast<int>( via.GetBackPostMachining().value() ) );
         BOOST_CHECK( candidate.GetTertiaryDrillSize().has_value() );
-        BOOST_CHECK_EQUAL( candidate.GetTertiaryDrillSize().value(),
-                           via.GetTertiaryDrillSize().value() );
-        BOOST_CHECK_EQUAL( candidate.GetTertiaryDrillStartLayer(),
-                           via.GetTertiaryDrillStartLayer() );
-        BOOST_CHECK_EQUAL( candidate.GetTertiaryDrillEndLayer(),
-                           via.GetTertiaryDrillEndLayer() );
+        BOOST_CHECK_EQUAL( candidate.GetTertiaryDrillSize().value(), via.GetTertiaryDrillSize().value() );
+        BOOST_CHECK_EQUAL( candidate.GetTertiaryDrillStartLayer(), via.GetTertiaryDrillStartLayer() );
+        BOOST_CHECK_EQUAL( candidate.GetTertiaryDrillEndLayer(), via.GetTertiaryDrillEndLayer() );
     };
 
     checkVia( viaCopy );
@@ -776,16 +761,16 @@ BOOST_AUTO_TEST_CASE( PNSLayerRangeSwapBehavior )
     // Since start > end, the constructor swaps them to (0, 1), which would span
     // both F_Cu and B_Cu incorrectly.
 
-    PNS_LAYER_RANGE innerLayersRange2Layer( 1, 0 );  // What would happen on 2-layer board
+    PNS_LAYER_RANGE innerLayersRange2Layer( 1, 0 ); // What would happen on 2-layer board
 
     // Verify the swap behavior that causes the bug
     BOOST_CHECK_EQUAL( innerLayersRange2Layer.Start(), 0 );
     BOOST_CHECK_EQUAL( innerLayersRange2Layer.End(), 1 );
-    BOOST_CHECK( innerLayersRange2Layer.Overlaps( 0 ) );  // F_Cu
-    BOOST_CHECK( innerLayersRange2Layer.Overlaps( 1 ) );  // B_Cu
+    BOOST_CHECK( innerLayersRange2Layer.Overlaps( 0 ) ); // F_Cu
+    BOOST_CHECK( innerLayersRange2Layer.Overlaps( 1 ) ); // B_Cu
 
     // On a 4-layer board, inner layers are 1 and 2, so PNS_LAYER_RANGE(1, 4-2) = (1, 2)
-    PNS_LAYER_RANGE innerLayersRange4Layer( 1, 2 );  // Correct for 4-layer board
+    PNS_LAYER_RANGE innerLayersRange4Layer( 1, 2 ); // Correct for 4-layer board
 
     BOOST_CHECK_EQUAL( innerLayersRange4Layer.Start(), 1 );
     BOOST_CHECK_EQUAL( innerLayersRange4Layer.End(), 2 );
@@ -831,10 +816,8 @@ BOOST_FIXTURE_TEST_CASE( PNSSegmentSplitPreservesLockedState, PNS_TEST_FIXTURE )
     clone1->SetEnds( segStart, splitPt );
     clone2->SetEnds( splitPt, segEnd );
 
-    BOOST_CHECK_MESSAGE( clone1->IsLocked(),
-                         "First half of split locked segment must retain locked state" );
-    BOOST_CHECK_MESSAGE( clone2->IsLocked(),
-                         "Second half of split locked segment must retain locked state" );
+    BOOST_CHECK_MESSAGE( clone1->IsLocked(), "First half of split locked segment must retain locked state" );
+    BOOST_CHECK_MESSAGE( clone2->IsLocked(), "Second half of split locked segment must retain locked state" );
     BOOST_CHECK_EQUAL( clone1->Width(), lockedSeg->Width() );
     BOOST_CHECK_EQUAL( clone2->Width(), lockedSeg->Width() );
 }
@@ -853,7 +836,7 @@ BOOST_FIXTURE_TEST_CASE( PNSInheritTrackWidthCursorProximity, PNS_TEST_FIXTURE )
     world->SetMaxClearance( 10000000 );
     world->SetRuleResolver( &m_ruleResolver );
 
-    VECTOR2I padPos( 0, 0 );
+    VECTOR2I        padPos( 0, 0 );
     PNS::NET_HANDLE net = (PNS::NET_HANDLE) 1;
 
     // Pad at origin with a small circular shape
@@ -865,14 +848,14 @@ BOOST_FIXTURE_TEST_CASE( PNSInheritTrackWidthCursorProximity, PNS_TEST_FIXTURE )
     world->AddRaw( pad );
 
     // Narrow track going right (250um width)
-    int narrowWidth = 250000;
+    int           narrowWidth = 250000;
     PNS::SEGMENT* narrowSeg = new PNS::SEGMENT( SEG( padPos, VECTOR2I( 5000000, 0 ) ), net );
     narrowSeg->SetWidth( narrowWidth );
     narrowSeg->SetLayers( PNS_LAYER_RANGE( F_Cu ) );
     world->AddRaw( narrowSeg );
 
     // Wide track going up (500um width)
-    int wideWidth = 500000;
+    int           wideWidth = 500000;
     PNS::SEGMENT* wideSeg = new PNS::SEGMENT( SEG( padPos, VECTOR2I( 0, -5000000 ) ), net );
     wideSeg->SetWidth( wideWidth );
     wideSeg->SetLayers( PNS_LAYER_RANGE( F_Cu ) );
@@ -928,11 +911,9 @@ BOOST_AUTO_TEST_CASE( PCBExprGeometryDependentFunctionDetection )
         if( ok )
         {
             BOOST_CHECK_MESSAGE( ucode.HasGeometryDependentFunctions() == aExpectGeometry,
-                                 wxString::Format( "Expression '%s': expected geometry=%s, got %s",
-                                                   aExpr,
+                                 wxString::Format( "Expression '%s': expected geometry=%s, got %s", aExpr,
                                                    aExpectGeometry ? "true" : "false",
-                                                   ucode.HasGeometryDependentFunctions()
-                                                           ? "true" : "false" ) );
+                                                   ucode.HasGeometryDependentFunctions() ? "true" : "false" ) );
         }
     };
 
@@ -1030,7 +1011,7 @@ BOOST_FIXTURE_TEST_CASE( PNSCollideSimpleNullShapeGuard, PNS_TEST_FIXTURE )
 
     // Verify collision works normally with valid shapes
     PNS::NODE::OBSTACLES obstacles;
-    int count = world->QueryColliding( solid1, obstacles );
+    int                  count = world->QueryColliding( solid1, obstacles );
     BOOST_CHECK( count > 0 );
 
     // Exercise the null-shape guard in collideSimple by calling Collide() directly with a
@@ -1723,7 +1704,7 @@ BOOST_FIXTURE_TEST_CASE( PNSComponentDraggerBasicDrag, PNS_TEST_FIXTURE )
     pad1->SetNet( net1 );
     pad1->SetRoutable( true );
 
-    VECTOR2I traceEnd( 2500000, 2500000 );
+    VECTOR2I      traceEnd( 2500000, 2500000 );
     PNS::SEGMENT* trace = new PNS::SEGMENT( SEG( pad1Pos, traceEnd ), net1 );
     trace->SetWidth( 250000 );
     trace->SetLayers( PNS_LAYER_RANGE( F_Cu ) );
@@ -1741,13 +1722,8 @@ BOOST_FIXTURE_TEST_CASE( PNSComponentDraggerBasicDrag, PNS_TEST_FIXTURE )
     BOOST_REQUIRE( started );
 
     // Simulate multiple drag events (mimics mouse movement during drag)
-    VECTOR2I dragPositions[] = {
-        VECTOR2I( 100000, 100000 ),
-        VECTOR2I( 500000, 500000 ),
-        VECTOR2I( 1000000, 1000000 ),
-        VECTOR2I( 500000, 200000 ),
-        VECTOR2I( 0, 0 )
-    };
+    VECTOR2I dragPositions[] = { VECTOR2I( 100000, 100000 ), VECTOR2I( 500000, 500000 ), VECTOR2I( 1000000, 1000000 ),
+                                 VECTOR2I( 500000, 200000 ), VECTOR2I( 0, 0 ) };
 
     for( const VECTOR2I& pos : dragPositions )
     {
@@ -1998,8 +1974,7 @@ PNS::ITEM* queryFinishAnchor( PNS::NODE& aWorld, const PNS::LINE& aTrack )
     PNS_LAYER_RANGE anchorLayers;
     PNS::ITEM*      anchorItem = nullptr;
 
-    BOOST_REQUIRE( topo.NearestUnconnectedAnchorPoint( &aTrack, anchorPoint, anchorLayers,
-                                                       anchorItem ) );
+    BOOST_REQUIRE( topo.NearestUnconnectedAnchorPoint( &aTrack, anchorPoint, anchorLayers, anchorItem ) );
     return anchorItem;
 }
 } // namespace
@@ -2020,8 +1995,8 @@ BOOST_FIXTURE_TEST_CASE( PNSFinishAnchorNoDanglingBranchItem, PNS_TEST_FIXTURE )
     PNS::NET_HANDLE net = (PNS::NET_HANDLE) 1;
 
     // Persistent unconnected target on the same net, away from the track
-    PNS::SEGMENT* target = new PNS::SEGMENT( SEG( VECTOR2I( 10000000, 10000000 ),
-                                                 VECTOR2I( 12000000, 10000000 ) ), net );
+    PNS::SEGMENT* target =
+            new PNS::SEGMENT( SEG( VECTOR2I( 10000000, 10000000 ), VECTOR2I( 12000000, 10000000 ) ), net );
     target->SetWidth( 250000 );
     target->SetLayers( PNS_LAYER_RANGE( F_Cu ) );
     world.AddRaw( target );
@@ -2141,8 +2116,7 @@ BOOST_FIXTURE_TEST_CASE( PNSFinishAnchorCrossesArcInConnectivity, PNS_TEST_FIXTU
     PNS::NET_HANDLE net = (PNS::NET_HANDLE) 1;
 
     // Farther from the track end than its own far segment, wins only once that's subtracted
-    PNS::SEGMENT* target = new PNS::SEGMENT( SEG( VECTOR2I( 7000000, 0 ),
-                                                 VECTOR2I( 8000000, 0 ) ), net );
+    PNS::SEGMENT* target = new PNS::SEGMENT( SEG( VECTOR2I( 7000000, 0 ), VECTOR2I( 8000000, 0 ) ), net );
     target->SetWidth( 250000 );
     target->SetLayers( PNS_LAYER_RANGE( F_Cu ) );
     world.AddRaw( target );
@@ -2154,8 +2128,7 @@ BOOST_FIXTURE_TEST_CASE( PNSFinishAnchorCrossesArcInConnectivity, PNS_TEST_FIXTU
     track.SetWidth( 250000 );
     track.Line().Append( VECTOR2I( 0, 0 ) );
     track.Line().Append( VECTOR2I( 1000000, 0 ) );
-    track.Line().Append( SHAPE_ARC( VECTOR2I( 1000000, 0 ), VECTOR2I( 1500000, 500000 ),
-                                    VECTOR2I( 2000000, 0 ), 0 ) );
+    track.Line().Append( SHAPE_ARC( VECTOR2I( 1000000, 0 ), VECTOR2I( 1500000, 500000 ), VECTOR2I( 2000000, 0 ), 0 ) );
     track.Line().Append( VECTOR2I( 3000000, 0 ) );
 
     // Anchor must be the persistent target, not a branch-owned primitive across the arc
@@ -2471,7 +2444,8 @@ public:
         aWorld->Add( std::move( via ) );
     }
 
-    void DisplayItem( const PNS::ITEM* aItem, int aClearance [[maybe_unused]], bool aEdit [[maybe_unused]] = false, int aFlags [[maybe_unused]] = 0 ) override
+    void DisplayItem( const PNS::ITEM* aItem, int aClearance [[maybe_unused]], bool aEdit [[maybe_unused]] = false,
+                      int aFlags [[maybe_unused]] = 0 ) override
     {
         if( !aItem->OfKind( PNS::ITEM::VIA_T ) )
             return;

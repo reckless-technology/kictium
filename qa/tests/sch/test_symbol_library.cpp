@@ -50,11 +50,9 @@ protected:
     /// only lives in one place.
     SYMBOL_LIBRARY_ADAPTER* RegisterSymbolAdapter( LIBRARY_MANAGER& aManager )
     {
-        aManager.RegisterAdapter( LIBRARY_TABLE_TYPE::SYMBOL,
-                                  std::make_unique<SYMBOL_LIBRARY_ADAPTER>( aManager ) );
+        aManager.RegisterAdapter( LIBRARY_TABLE_TYPE::SYMBOL, std::make_unique<SYMBOL_LIBRARY_ADAPTER>( aManager ) );
 
-        std::optional<LIBRARY_MANAGER_ADAPTER*> adapterOpt =
-                aManager.Adapter( LIBRARY_TABLE_TYPE::SYMBOL );
+        std::optional<LIBRARY_MANAGER_ADAPTER*> adapterOpt = aManager.Adapter( LIBRARY_TABLE_TYPE::SYMBOL );
         BOOST_REQUIRE( adapterOpt.has_value() );
         return static_cast<SYMBOL_LIBRARY_ADAPTER*>( *adapterOpt );
     }
@@ -141,7 +139,7 @@ BOOST_AUTO_TEST_CASE( AsyncLoad )
 
     constexpr static int interval = 250;
     constexpr static int timeLimit = 20000;
-    int elapsed = 0;
+    int                  elapsed = 0;
 
     while( true )
     {
@@ -173,8 +171,7 @@ BOOST_AUTO_TEST_CASE( AsyncLoad )
     auto duration = std::chrono::high_resolution_clock::now() - tstart;
 
     BOOST_TEST_MESSAGE(
-        fmt::format( "took {}ms",
-        std::chrono::duration_cast<std::chrono::milliseconds>( duration ).count() ) );
+            fmt::format( "took {}ms", std::chrono::duration_cast<std::chrono::milliseconds>( duration ).count() ) );
 
     adapter.BlockUntilLoaded();
 
@@ -527,15 +524,13 @@ BOOST_AUTO_TEST_CASE( AsyncLoadSkipsDisabledRows )
     SYMBOL_LIBRARY_ADAPTER* adapter = RegisterSymbolAdapter( manager );
     manager.LoadProjectTables( fixtureDir.GetPath() );
 
-    std::vector<LIBRARY_TABLE_ROW*> rows = manager.Rows( LIBRARY_TABLE_TYPE::SYMBOL,
-                                                         LIBRARY_TABLE_SCOPE::PROJECT );
+    std::vector<LIBRARY_TABLE_ROW*> rows = manager.Rows( LIBRARY_TABLE_TYPE::SYMBOL, LIBRARY_TABLE_SCOPE::PROJECT );
     BOOST_REQUIRE_EQUAL( rows.size(), 2 );
 
     adapter->AsyncLoad();
     adapter->BlockUntilLoaded();
 
-    BOOST_CHECK_MESSAGE( adapter->IsLibraryLoaded( "DeviceEnabled" ),
-                         "Enabled library must be loaded by AsyncLoad" );
+    BOOST_CHECK_MESSAGE( adapter->IsLibraryLoaded( "DeviceEnabled" ), "Enabled library must be loaded by AsyncLoad" );
 
     BOOST_CHECK_MESSAGE( !adapter->IsLibraryLoaded( "DeviceDisabled" ),
                          "Disabled library must not be contacted by AsyncLoad" );
@@ -567,7 +562,7 @@ BOOST_AUTO_TEST_CASE( UnloadedProjectRowShadowsLoadedGlobal )
 
     std::unique_ptr<KI_TEST::SCOPED_PROCESS_ENV_VAR> scopedSymDirEnvVar = EnsureGlobalSymbolDir();
 
-    LIBRARY_MANAGER manager;
+    LIBRARY_MANAGER         manager;
     SYMBOL_LIBRARY_ADAPTER* adapter = RegisterSymbolAdapter( manager );
 
     manager.LoadGlobalTables();

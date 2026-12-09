@@ -29,9 +29,9 @@
 #include <project/board_project_settings.h>
 
 
-#define FOLLOW_PCB           wxT( "follow_pcb_editor" )
+#define FOLLOW_PCB wxT( "follow_pcb_editor" )
 #define FOLLOW_PLOT_SETTINGS wxT( "follow_plot_settings" )
-#define LEGACY_PRESET_FLAG   wxT( "legacy_preset_flag" )
+#define LEGACY_PRESET_FLAG wxT( "legacy_preset_flag" )
 
 enum class ANTIALIASING_MODE;
 
@@ -48,7 +48,7 @@ struct LAYER_PRESET_3D
     {
     }
 
-    wxString                      name;          ///< A name for this layer set
+    wxString                      name; ///< A name for this layer set
     std::bitset<LAYER_3D_END>     layers;
     std::map<int, KIGFX::COLOR4D> colors;
 };
@@ -67,8 +67,8 @@ private:
 private:
     std::vector<LAYER_PRESET_3D>* m_presets;
 
-    std::map<int, wxString>       m_layerToLayerNameMap;
-    std::map<wxString, int>       m_layerNameToLayerMap;
+    std::map<int, wxString> m_layerToLayerNameMap;
+    std::map<wxString, int> m_layerNameToLayerMap;
 };
 
 
@@ -88,16 +88,16 @@ public:
         ANTIALIASING_MODE opengl_AA_mode;
         MATERIAL_MODE     material_mode;
 
-        bool opengl_AA_disableOnMove;
-        bool opengl_thickness_disableOnMove;
-        bool opengl_microvias_disableOnMove;
-        bool opengl_holes_disableOnMove;
-        bool opengl_render_bbox_only_OnMove;
-        bool opengl_copper_thickness;
-        float board_layer_thickness_scale;
-        bool show_model_bbox;
-        bool show_off_board_silk;
-        bool highlight_on_rollover;
+        bool           opengl_AA_disableOnMove;
+        bool           opengl_thickness_disableOnMove;
+        bool           opengl_microvias_disableOnMove;
+        bool           opengl_holes_disableOnMove;
+        bool           opengl_render_bbox_only_OnMove;
+        bool           opengl_copper_thickness;
+        float          board_layer_thickness_scale;
+        bool           show_model_bbox;
+        bool           show_off_board_silk;
+        bool           highlight_on_rollover;
         KIGFX::COLOR4D opengl_selection_color;
 
         bool raytrace_anti_aliasing;
@@ -119,12 +119,12 @@ public:
         int raytrace_recursivelevel_reflections;
         int raytrace_recursivelevel_refractions;
 
-        KIGFX::COLOR4D raytrace_lightColorCamera;
-        KIGFX::COLOR4D raytrace_lightColorTop;
-        KIGFX::COLOR4D raytrace_lightColorBottom;
+        KIGFX::COLOR4D              raytrace_lightColorCamera;
+        KIGFX::COLOR4D              raytrace_lightColorTop;
+        KIGFX::COLOR4D              raytrace_lightColorBottom;
         std::vector<KIGFX::COLOR4D> raytrace_lightColor;
-        std::vector<int> raytrace_lightElevation;   // -90 .. 90
-        std::vector<int> raytrace_lightAzimuth;     // 0 .. 359
+        std::vector<int>            raytrace_lightElevation; // -90 .. 90
+        std::vector<int>            raytrace_lightAzimuth;   // 0 .. 359
 
         bool show_adhesive;
         bool show_navigator;
@@ -159,8 +159,8 @@ public:
         bool subtract_mask_from_silk;
         bool clip_silk_on_via_annuli;
         bool differentiate_plated_copper;
-        bool use_board_editor_copper_colors;    // OpenGL only
-        bool show_missing_models; // Show placeholder for missing 3D models
+        bool use_board_editor_copper_colors; // OpenGL only
+        bool show_missing_models;            // Show placeholder for missing 3D models
 
         /**
          * return true if platted copper aeras and non platted copper areas must be drawn
@@ -180,9 +180,9 @@ public:
      */
     struct CAMERA_SETTINGS
     {
-        bool            animation_enabled;
-        int             moving_speed_multiplier;
-        double          rotation_increment;
+        bool   animation_enabled;
+        int    moving_speed_multiplier;
+        double rotation_increment;
     };
 
     /**

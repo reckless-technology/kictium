@@ -21,7 +21,6 @@
  */
 
 
-
 #include <sch_io/orcad/orcad_converter.h>
 #include <sch_io/ole_image.h>
 
@@ -134,8 +133,8 @@ std::optional<std::chrono::sys_days> orcadCalendarDay( uint32_t aTimestamp )
 static std::string orcadMonthDayYear( std::chrono::sys_days aDate, bool aShortMonth )
 {
     static constexpr std::array<const char*, 12> months = { "January",   "February", "March",    "April",
-                                                             "May",       "June",     "July",     "August",
-                                                             "September", "October",  "November", "December" };
+                                                            "May",       "June",     "July",     "August",
+                                                            "September", "October",  "November", "December" };
 
     std::chrono::year_month_day ymd( aDate );
     std::string                 month = months[static_cast<unsigned>( ymd.month() ) - 1];
@@ -296,8 +295,7 @@ void pollProgress( PROGRESS_REPORTER* aReporter, const std::string& aPageName )
 
 
 SCH_SHAPE* makeSheetPoly( const std::vector<VECTOR2I>& aPoints, const ORCAD_PRIMITIVE& aPrimitive,
-                          const KIGFX::COLOR4D& aColor, bool aCanFill = false,
-                          bool aUseSymbolLineWidths = false )
+                          const KIGFX::COLOR4D& aColor, bool aCanFill = false, bool aUseSymbolLineWidths = false )
 {
     SCH_SHAPE* poly = new SCH_SHAPE( SHAPE_T::POLY, LAYER_NOTES );
 
@@ -450,7 +448,7 @@ void ORCAD_CONVERTER::assignPinUuids( SCH_SYMBOL* aSymbol, const std::string& aR
         VECTOR2I    position = pin->GetPosition();
         std::string pinRole = std::string( pin->GetNumber().ToUTF8() ) + ":" + std::string( pin->GetName().ToUTF8() )
                               + ":" + std::to_string( position.x ) + ":" + std::to_string( position.y );
-        size_t pinOrdinal = pinOrdinals[pinRole]++;
+        size_t      pinOrdinal = pinOrdinals[pinRole]++;
         const_cast<KIID&>( pin->m_Uuid ) = deterministicUuid( aRole + ":pin:" + pinRole, pinOrdinal );
     }
 
@@ -679,8 +677,7 @@ std::string ORCAD_CONVERTER::occurrenceBaseNetName( const std::string& aName ) c
 }
 
 
-std::string ORCAD_CONVERTER::occurrenceElectricalNetName( uint32_t aOccurrenceId,
-                                                          const std::string& aName ) const
+std::string ORCAD_CONVERTER::occurrenceElectricalNetName( uint32_t aOccurrenceId, const std::string& aName ) const
 {
     std::string electricalName = occurrenceBaseNetName( aName );
     auto        peers = m_scope.electricalKeyCounts.find( OrcadLower( electricalName ) );
@@ -942,8 +939,7 @@ static std::optional<VECTOR2I> rawWireIntersection( const ORCAD_WIRE& aFirst, co
         secondNumerator = -secondNumerator;
     }
 
-    if( firstNumerator < 0 || firstNumerator > denominator || secondNumerator < 0
-        || secondNumerator > denominator )
+    if( firstNumerator < 0 || firstNumerator > denominator || secondNumerator < 0 || secondNumerator > denominator )
     {
         return std::nullopt;
     }
@@ -1051,10 +1047,11 @@ static std::set<uint32_t> pageNetIdsNamed( const ORCAD_RAW_PAGE& aPage, std::str
 }
 
 
-std::set<const std::string*>
-ORCAD_CONVERTER::pinOccurrenceTargets( const ORCAD_RAW_PAGE& aPage, const ORCAD_BLOCK_PIN& aPin,
-                                       const std::map<uint32_t, std::string>& aScopeNets, bool aSkipGenerated,
-                                       std::set<std::string>* aSourceKeys ) const
+std::set<const std::string*> ORCAD_CONVERTER::pinOccurrenceTargets( const ORCAD_RAW_PAGE&                  aPage,
+                                                                    const ORCAD_BLOCK_PIN&                 aPin,
+                                                                    const std::map<uint32_t, std::string>& aScopeNets,
+                                                                    bool                   aSkipGenerated,
+                                                                    std::set<std::string>* aSourceKeys ) const
 {
     std::set<std::string> sourceKeys = { canonicalGlobalNetKey( aPin.name ) };
     std::set<uint32_t>    wireObjectIds;
@@ -1259,8 +1256,6 @@ static LABEL_FLAG_SHAPE hierarchicalPinShape( ORCAD_PORT_TYPE aType )
 }
 
 
-
-
 static uint32_t busNetAt( const ORCAD_RAW_PAGE& aPage, const ORCAD_BLOCK_PIN& aPin )
 {
     uint32_t endpointNet = 0;
@@ -1364,7 +1359,7 @@ static std::vector<const ORCAD_OCC_BLOCK*> sortedOccurrences( const ORCAD_OCC_SC
 
 
 void ORCAD_CONVERTER::forEachDesignPage( const std::function<void( const ORCAD_RAW_PAGE& )>& aVisit,
-                                         bool aUnreferenced ) const
+                                         bool                                                aUnreferenced ) const
 {
     for( const ORCAD_RAW_PAGE& page : m_design.pages )
         aVisit( page );
@@ -1445,7 +1440,7 @@ void ORCAD_CONVERTER::prepareOccurrenceNets()
     };
 
     std::map<std::string, SLASH_NAMES> slashNames;
-    auto collectSlashName = [&]( const std::string& aName )
+    auto                               collectSlashName = [&]( const std::string& aName )
     {
         if( aName.empty() || aName.find( '/' ) == std::string::npos )
             return;
@@ -1597,14 +1592,13 @@ ORCAD_CONVERTER::unconnectedInterfaceNetNames( const ORCAD_DRAWN_INSTANCE& aBloc
 
 SCH_SHEET* ORCAD_CONVERTER::createBlockSheet( SCH_SHEET* aParentSheet, const ORCAD_RAW_PAGE& aParentPage,
                                               const ORCAD_DRAWN_INSTANCE& aBlock, const ORCAD_OCC_BLOCK& aOccurrence,
-                                              const wxString& aName, const std::string& aFilePageName,
-                                              int aPageIndex )
+                                              const wxString& aName, const std::string& aFilePageName, int aPageIndex )
 {
     SCH_SCREEN* parentScreen = aParentSheet->GetScreen();
     SCH_SCREEN* screen = newScreen();
-    SCH_SHEET* sheet = new SCH_SHEET( aParentSheet, OrcadDbuToIu( aBlock.x1, aBlock.y1 ),
-                                      OrcadDbuToIu( aBlock.w, aBlock.h ) );
-    wxString   fileName = MakePageFileName( aPageIndex, aFilePageName );
+    SCH_SHEET*  sheet =
+            new SCH_SHEET( aParentSheet, OrcadDbuToIu( aBlock.x1, aBlock.y1 ), OrcadDbuToIu( aBlock.w, aBlock.h ) );
+    wxString fileName = MakePageFileName( aPageIndex, aFilePageName );
     const_cast<KIID&>( sheet->m_Uuid ) = deterministicUuid( "sheet", aPageIndex );
     sheet->GetField( FIELD_T::SHEET_NAME )->SetText( aName );
     sheet->GetField( FIELD_T::SHEET_FILENAME )->SetText( fileName );
@@ -1773,8 +1767,7 @@ bool ORCAD_CONVERTER::canBuildNativeHierarchy( const ORCAD_RAW_PAGE& aPage, cons
     {
         auto pages = m_design.childFolderPages.find( OrcadLower( occurrence.childFolder ) );
 
-        if( !matchedBlocks.insert( occurrence.targetDbId ).second
-            || !findDrawnBlock( aPage, occurrence.targetDbId )
+        if( !matchedBlocks.insert( occurrence.targetDbId ).second || !findDrawnBlock( aPage, occurrence.targetDbId )
             || pages == m_design.childFolderPages.end() || pages->second.size() != 1
             || !canBuildNativeHierarchy( pages->second.front(), occurrence.scope ) )
         {
@@ -1952,9 +1945,9 @@ void ORCAD_CONVERTER::placeFolder( FOLDER_WALK& aWalk, std::vector<ORCAD_RAW_PAG
     bool                        leafFolder = std::all_of( aPages.begin(), aPages.end(),
                                                           []( const ORCAD_RAW_PAGE& aPage )
                                                           {
-                                                              return aPage.blocks.empty();
+                                       return aPage.blocks.empty();
                                                           } );
-    PAGE_SCOPE scope = occurrenceScope( aScope );
+    PAGE_SCOPE                  scope = occurrenceScope( aScope );
     scope.flatNetSuffix = aOccurrenceSuffix;
     scope.namedFlatNets = m_simpleRepeatedLeafDesign && leafFolder;
     scope.generatedFlatNets = aRepeatedFolder;
@@ -2125,9 +2118,9 @@ void ORCAD_CONVERTER::placeFolder( FOLDER_WALK& aWalk, std::vector<ORCAD_RAW_PAG
 
         std::string                  childKey = OrcadLower( occurrence.childFolder );
         std::vector<ORCAD_RAW_PAGE>& childPages = m_design.childFolderPages.at( childKey );
-        std::string filePageName =
+        std::string                  filePageName =
                 childPages.size() == 1 ? childPages.front().name : occurrence.childFolder + " container";
-        wxString    sheetName;
+        wxString sheetName;
 
         if( aWalk.folderSheetNames )
         {
@@ -2135,8 +2128,8 @@ void ORCAD_CONVERTER::placeFolder( FOLDER_WALK& aWalk, std::vector<ORCAD_RAW_PAG
         }
         else
         {
-            sheetName = uniqueSheetName(
-                    FromOrcadString( drawn->reference.empty() ? filePageName : drawn->reference ) );
+            sheetName =
+                    uniqueSheetName( FromOrcadString( drawn->reference.empty() ? filePageName : drawn->reference ) );
         }
 
         SCH_SHEET* childSheet = createBlockSheet( parent->sheet, *parent->page, *drawn, occurrence, sheetName,
@@ -2225,7 +2218,7 @@ void ORCAD_CONVERTER::convertFlatPages( const SCH_SHEET_PATH& aRootPath )
                                                                              []( const ORCAD_RAW_PAGE& aPage )
                                                                              {
                                                    return aPage.blocks.empty();
-                                               } );
+                                                                             } );
                 std::map<std::string, std::string> unconnectedNames;
 
                 if( drawn )
@@ -2317,7 +2310,7 @@ void ORCAD_CONVERTER::convertFlatPages( const SCH_SHEET_PATH& aRootPath )
                                                    []( const std::string& aName )
                                                    {
                                                 return !aName.empty();
-                                            } );
+                                                   } );
 
             for( const auto& [occurrenceId, occurrenceName] : *job.netNames() )
             {
@@ -2552,8 +2545,7 @@ void ORCAD_CONVERTER::convertFlatPages( const SCH_SHEET_PATH& aRootPath )
         }
     }
 
-    std::function<void( const ORCAD_OCC_SCOPE& )> propagateInterfaceAliases =
-            [&]( const ORCAD_OCC_SCOPE& aParentScope )
+    std::function<void( const ORCAD_OCC_SCOPE& )> propagateInterfaceAliases = [&]( const ORCAD_OCC_SCOPE& aParentScope )
     {
         const auto& parentAliases = interfaceAliasesByScope[&aParentScope.netNames];
 
@@ -2571,7 +2563,7 @@ void ORCAD_CONVERTER::convertFlatPages( const SCH_SHEET_PATH& aRootPath )
                     std::set<std::string>        sourceNames;
                     std::set<const std::string*> targets =
                             pinOccurrenceTargets( *parentPage, pin, aParentScope.netNames, false, &sourceNames );
-                    std::string                  targetName;
+                    std::string targetName;
 
                     if( targets.size() == 1 )
                         targetName = canonicalGlobalNetName( **targets.begin() );
@@ -2792,9 +2784,8 @@ void ORCAD_CONVERTER::convertUnreferencedPages()
 }
 
 
-static std::optional<VECTOR2I> safeConnectivityLabelPosition(
-        SCH_SCREEN* aScreen, const VECTOR2I& aPosition,
-        const std::optional<std::vector<SEG>>& aSourceWires );
+static std::optional<VECTOR2I> safeConnectivityLabelPosition( SCH_SCREEN* aScreen, const VECTOR2I& aPosition,
+                                                              const std::optional<std::vector<SEG>>& aSourceWires );
 
 
 void ORCAD_CONVERTER::rememberInterfaceLabelSource( SCH_SCREEN* aScreen, SCH_LABEL_BASE* aLabel,
@@ -2858,11 +2849,11 @@ void ORCAD_CONVERTER::minimizeNetLabels()
     struct SOURCE_PARTITION
     {
         std::vector<MEMBER> members;
-        std::set<wxString> explicitNames;
-        wxString sourceName;
+        std::set<wxString>  explicitNames;
+        wxString            sourceName;
     };
 
-    SCH_SHEET_LIST sheets = m_schematic->BuildSheetListSortedByPageNumbers();
+    SCH_SHEET_LIST    sheets = m_schematic->BuildSheetListSortedByPageNumbers();
     CONNECTION_GRAPH* graph = m_schematic->ConnectionGraph();
     graph->Recalculate( sheets, true );
     std::map<SCH_ITEM*, bool> intents;
@@ -2883,9 +2874,9 @@ void ORCAD_CONVERTER::minimizeNetLabels()
         {
             for( const auto& [member, parents] : subgraph->GetBusParents() )
             {
-                wxString name = member->Name( true );
+                wxString        name = member->Name( true );
                 SCH_LABEL_BASE* selected = nullptr;
-                bool nativeDriver = false;
+                bool            nativeDriver = false;
 
                 for( SCH_ITEM* item : subgraph->GetItems() )
                 {
@@ -3011,7 +3002,7 @@ void ORCAD_CONVERTER::minimizeNetLabels()
     }
 
     std::map<SCH_SHEET_PATH, std::map<wxString, std::set<size_t>>> reservedNames;
-    std::map<wxString, std::set<size_t>> globalNames;
+    std::map<wxString, std::set<size_t>>                           globalNames;
 
     for( size_t index = 0; index < partitions.size(); ++index )
     {
@@ -3019,7 +3010,7 @@ void ORCAD_CONVERTER::minimizeNetLabels()
 
         for( const MEMBER& member : partitions[index].members )
         {
-            auto& names = reservedNames[member.first];
+            auto&           names = reservedNames[member.first];
             SCH_CONNECTION* connection = member.second->Connection( &member.first );
             memberSheets.insert( member.first );
 
@@ -3056,14 +3047,14 @@ void ORCAD_CONVERTER::minimizeNetLabels()
     for( size_t index = 0; index < partitions.size(); ++index )
     {
         SOURCE_PARTITION& partition = partitions[index];
-        auto sheetLess = []( const SCH_SHEET_PATH& aLeft, const SCH_SHEET_PATH& aRight )
+        auto              sheetLess = []( const SCH_SHEET_PATH& aLeft, const SCH_SHEET_PATH& aRight )
         {
             return aLeft.Cmp( aRight ) < 0;
         };
 
         std::map<SCH_SHEET_PATH, std::map<COMPONENT, std::vector<MEMBER>>, decltype( sheetLess )> bySheet( sheetLess );
-        bool hasExplicitDriver = false;
-        bool needsDriver = false;
+        bool     hasExplicitDriver = false;
+        bool     needsDriver = false;
         wxString name;
 
         for( const MEMBER& member : partition.members )
@@ -3094,7 +3085,10 @@ void ORCAD_CONVERTER::minimizeNetLabels()
         }
 
         bool needsBridge = std::any_of( bySheet.begin(), bySheet.end(),
-                                       []( const auto& sheet ) { return sheet.second.size() > 1; } );
+                                        []( const auto& sheet )
+                                        {
+                                            return sheet.second.size() > 1;
+                                        } );
         bool needsName = needsDriver || ( !hasExplicitDriver && !partition.explicitNames.empty() );
 
         if( !needsBridge && !needsName )
@@ -3122,23 +3116,29 @@ void ORCAD_CONVERTER::minimizeNetLabels()
                 name = wxS( "Net-(" ) + partition.members.front().second->m_Uuid.AsString() + wxS( ")" );
 
             const wxString base = name;
-            auto conflicts = [&]()
+            auto           conflicts = [&]()
             {
                 auto global = globalNames.find( name );
 
                 if( global != globalNames.end()
                     && std::any_of( global->second.begin(), global->second.end(),
-                                    [&]( size_t owner ) { return owner != index; } ) )
+                                    [&]( size_t owner )
+                                    {
+                                        return owner != index;
+                                    } ) )
                     return true;
 
                 for( const auto& [sheet, components] : bySheet )
                 {
                     const auto& names = reservedNames[sheet];
-                    auto reserved = names.find( name );
+                    auto        reserved = names.find( name );
 
                     if( reserved != names.end()
                         && std::any_of( reserved->second.begin(), reserved->second.end(),
-                                        [&]( size_t owner ) { return owner != index; } ) )
+                                        [&]( size_t owner )
+                                        {
+                                            return owner != index;
+                                        } ) )
                         return true;
                 }
 
@@ -3169,23 +3169,24 @@ void ORCAD_CONVERTER::minimizeNetLabels()
             for( const std::vector<MEMBER>* componentMembers : ordered )
             {
                 const std::vector<MEMBER>& members = *componentMembers;
-                bool alreadyNamed = std::any_of( members.begin(), members.end(),
-                        [&]( const MEMBER& member )
-                        {
-                            if( member.second->Type() == SCH_SHEET_PIN_T
-                                || CONNECTION_SUBGRAPH::GetDriverPriority( member.second )
-                                           <= CONNECTION_SUBGRAPH::PRIORITY::PIN )
-                                return false;
+                bool                       alreadyNamed =
+                        std::any_of( members.begin(), members.end(),
+                                     [&]( const MEMBER& member )
+                                     {
+                                         if( member.second->Type() == SCH_SHEET_PIN_T
+                                             || CONNECTION_SUBGRAPH::GetDriverPriority( member.second )
+                                                        <= CONNECTION_SUBGRAPH::PRIORITY::PIN )
+                                             return false;
 
-                            CONNECTION_SUBGRAPH* subgraph = graph->GetSubgraphForItem( member.second );
-                            return subgraph && subgraph->GetNameForDriver( member.second ) == name;
-                        } );
+                                         CONNECTION_SUBGRAPH* subgraph = graph->GetSubgraphForItem( member.second );
+                                         return subgraph && subgraph->GetNameForDriver( member.second ) == name;
+                                     } );
 
                 if( alreadyNamed )
                     continue;
 
                 std::vector<SEG> wires;
-                VECTOR2I preferred = members.front().second->GetPosition();
+                VECTOR2I         preferred = members.front().second->GetPosition();
 
                 for( const MEMBER& member : members )
                 {
@@ -3196,12 +3197,14 @@ void ORCAD_CONVERTER::minimizeNetLabels()
                 std::optional<VECTOR2I> anchor = safeConnectivityLabelPosition( sheet.LastScreen(), preferred, wires );
 
                 if( !anchor )
-                    THROW_IO_ERROR( wxString::Format( _( "Cannot place OrCAD net repair '%s' without a wire intersection." ), name ) );
+                    THROW_IO_ERROR( wxString::Format(
+                            _( "Cannot place OrCAD net repair '%s' without a wire intersection." ), name ) );
 
                 SCH_LABEL* label = new SCH_LABEL( *anchor, name );
                 const_cast<KIID&>( label->m_Uuid ) = deterministicUuid(
                         "net-repair:" + sheet.PathAsString().ToStdString() + ":"
-                                + itemKey( members.front().second ).ToStdString() + ":" + name.ToStdString(), 0 );
+                                + itemKey( members.front().second ).ToStdString() + ":" + name.ToStdString(),
+                        0 );
                 sheet.LastScreen()->Append( label );
                 reservedNames[sheet][name].insert( index );
                 needsName = false;
@@ -3231,15 +3234,14 @@ void ORCAD_CONVERTER::minimizeNetLabels()
                 SCH_CONNECTION* connection = member.second->Connection( &member.first );
                 THROW_IO_ERROR( wxString::Format(
                         _( "OrCAD net repair joins source nets '%s' and '%s' at '%s' on sheet '%s' (net '%s')." ),
-                        partitions[owner->second].sourceName, partitions[index].sourceName,
-                        itemKey( member.second ), member.first.Last()->GetName(),
-                        connection ? connection->Name() : wxString() ) );
+                        partitions[owner->second].sourceName, partitions[index].sourceName, itemKey( member.second ),
+                        member.first.Last()->GetName(), connection ? connection->Name() : wxString() ) );
             }
         }
 
         if( connected.size() > 1 )
         {
-            wxString detail;
+            wxString            detail;
             std::set<COMPONENT> described;
 
             for( const MEMBER& member : partitions[index].members )
@@ -3284,7 +3286,7 @@ void ORCAD_CONVERTER::recordNetNameMap()
     SCH_SHEET_LIST sheets = m_schematic->BuildSheetListSortedByPageNumbers();
     using TERMINAL = std::pair<SCH_SHEET_PATH, SCH_PIN*>;
     std::map<int, std::vector<TERMINAL>> terminals;
-    std::map<int, wxString> netNames;
+    std::map<int, wxString>              netNames;
 
     for( const auto& [key, subgraphs] : m_schematic->ConnectionGraph()->GetNetMap() )
     {
@@ -3294,7 +3296,7 @@ void ORCAD_CONVERTER::recordNetNameMap()
             {
                 if( item->Type() == SCH_PIN_T )
                 {
-                    SCH_PIN* pin = static_cast<SCH_PIN*>( item );
+                    SCH_PIN*        pin = static_cast<SCH_PIN*>( item );
                     SCH_CONNECTION* connection = pin->Connection( &subgraph->GetSheet() );
 
                     if( connection && connection->IsNet() )
@@ -3314,10 +3316,10 @@ void ORCAD_CONVERTER::recordNetNameMap()
 
     struct EXTRA_RECORD
     {
-        uint32_t id;
+        uint32_t    id;
         std::string name;
-        SCH_PIN* pin;
-        bool noConnect;
+        SCH_PIN*    pin;
+        bool        noConnect;
     };
 
     std::map<SCH_SCREEN*, std::vector<EXTRA_RECORD>> extraRecords;
@@ -3325,7 +3327,7 @@ void ORCAD_CONVERTER::recordNetNameMap()
     for( const SCH_SHEET_PATH& sheet : sheets )
     {
         SCH_SCREEN* screen = sheet.LastScreen();
-        auto page = m_sourcePages.find( screen );
+        auto        page = m_sourcePages.find( screen );
 
         if( page == m_sourcePages.end() )
             continue;
@@ -3333,17 +3335,17 @@ void ORCAD_CONVERTER::recordNetNameMap()
         for( SCH_ITEM* item : screen->Items().OfType( SCH_SYMBOL_T ) )
         {
             SCH_SYMBOL* symbol = static_cast<SCH_SYMBOL*>( item );
-            auto source = m_sourceInstances.find( symbol );
+            auto        source = m_sourceInstances.find( symbol );
 
             if( source == m_sourceInstances.end() )
                 continue;
 
             const ORCAD_PLACED_INSTANCE& instance = *source->second;
-            std::set<SCH_PIN*> assigned;
+            std::set<SCH_PIN*>           assigned;
 
             for( size_t index = 0; index < instance.pins.size(); ++index )
             {
-                const ORCAD_PIN_INST& sourcePin = instance.pins[index];
+                const ORCAD_PIN_INST&      sourcePin = instance.pins[index];
                 const SOURCE_PIN_IDENTITY& identity = m_sourcePinIdentities.at( symbol ).at( index );
 
                 if( identity.ignored )
@@ -3355,8 +3357,8 @@ void ORCAD_CONVERTER::recordNetNameMap()
                 {
                     if( candidate->GetNumber() == identity.number && candidate->GetPosition() == identity.position
                         && !assigned.count( candidate )
-                        && ( !identity.libraryPin || ( candidate->GetLibPin()
-                                                       && candidate->GetLibPin()->m_Uuid == *identity.libraryPin ) ) )
+                        && ( !identity.libraryPin
+                             || ( candidate->GetLibPin() && candidate->GetLibPin()->m_Uuid == *identity.libraryPin ) ) )
                     {
                         candidates.push_back( candidate );
                     }
@@ -3364,8 +3366,8 @@ void ORCAD_CONVERTER::recordNetNameMap()
 
                 if( candidates.size() != 1 )
                 {
-                    warn( wxString::Format( _( "Cannot uniquely map OrCAD source pin %zu of '%s'." ),
-                                             index + 1, symbol->GetRef( &sheet, false ) ) );
+                    warn( wxString::Format( _( "Cannot uniquely map OrCAD source pin %zu of '%s'." ), index + 1,
+                                            symbol->GetRef( &sheet, false ) ) );
                     continue;
                 }
 
@@ -3415,13 +3417,13 @@ void ORCAD_CONVERTER::recordNetNameMap()
     for( const SCH_SHEET_PATH& sheet : sheets )
     {
         SCH_SCREEN* screen = sheet.LastScreen();
-        auto page = m_sourcePages.find( screen );
+        auto        page = m_sourcePages.find( screen );
 
         if( page == m_sourcePages.end() )
             continue;
 
         std::map<uint32_t, std::vector<const SCH_CONNECTION*>> busMembers;
-        std::map<uint32_t, std::vector<KIID>> busMemberItems;
+        std::map<uint32_t, std::vector<KIID>>                  busMemberItems;
         auto busAliases = m_hierBusNamesByScreen.find( screen->GetUuid().AsStdString() );
 
         for( const ORCAD_NET_GROUP& group : page->second->netGroups )
@@ -3455,8 +3457,8 @@ void ORCAD_CONVERTER::recordNetNameMap()
 
                         if( busAliases != m_hierBusNamesByScreen.end() )
                         {
-                            memberNames.insert( FromOrcadString( kicadElectricalNetName(
-                                    scopedHierBusMember( sourceName, busAliases->second ) ) ) );
+                            memberNames.insert( FromOrcadString(
+                                    kicadElectricalNetName( scopedHierBusMember( sourceName, busAliases->second ) ) ) );
                         }
                     }
 
@@ -3475,8 +3477,8 @@ void ORCAD_CONVERTER::recordNetNameMap()
 
         const std::vector<wxString>& occurrence = m_sourceOccurrences[screen];
 
-        auto appendRecord = [&]( uint32_t id, const std::set<std::string>& names,
-                                 const std::vector<SCH_ITEM*>& items, bool noConnect )
+        auto appendRecord = [&]( uint32_t id, const std::set<std::string>& names, const std::vector<SCH_ITEM*>& items,
+                                 bool noConnect )
         {
             IMPORT_NET_MAP_ENTRY entry;
             entry.view = FromOrcadString( page->second->name );
@@ -3484,11 +3486,11 @@ void ORCAD_CONVERTER::recordNetNameMap()
             entry.occurrence = occurrence;
 
 
-            std::set<int> codes;
+            std::set<int>      codes;
             std::set<wxString> finalNames;
-            std::set<int> busCodes;
+            std::set<int>      busCodes;
             std::set<wxString> finalBusNames;
-            auto addNet = [&]( const SCH_CONNECTION* connection )
+            auto               addNet = [&]( const SCH_CONNECTION* connection )
             {
                 if( connection && connection->IsNet() && connection->NetCode() > 0 )
                 {
@@ -3501,8 +3503,8 @@ void ORCAD_CONVERTER::recordNetNameMap()
             for( SCH_ITEM* item : items )
             {
                 entry.itemUuids.push_back( item->Type() == SCH_PIN_T
-                                                  ? static_cast<SCH_PIN*>( item )->GetParentSymbol()->m_Uuid
-                                                  : item->m_Uuid );
+                                                   ? static_cast<SCH_PIN*>( item )->GetParentSymbol()->m_Uuid
+                                                   : item->m_Uuid );
                 SCH_CONNECTION* connection = item->Connection( &sheet );
 
                 if( connection && connection->IsBus() )
@@ -3545,11 +3547,11 @@ void ORCAD_CONVERTER::recordNetNameMap()
             for( const auto& [pinSheet, pin] : sourceTerminals )
             {
                 SCH_SYMBOL* symbol = static_cast<SCH_SYMBOL*>( pin->GetParentSymbol() );
-                unsigned duplicateIndex = 0;
-                auto pinIdentity = [&]( SCH_PIN* candidate )
+                unsigned    duplicateIndex = 0;
+                auto        pinIdentity = [&]( SCH_PIN* candidate )
                 {
                     const SCH_PIN* definition = candidate->GetLibPin() ? candidate->GetLibPin() : candidate;
-                    VECTOR2I position = definition->GetPosition();
+                    VECTOR2I       position = definition->GetPosition();
                     return std::tuple( definition->GetUnit(), definition->GetBodyStyle(), position.x, position.y,
                                        definition->GetOrientation(), definition->GetName(), definition->GetType(),
                                        sourcePinIds[candidate] );
@@ -3566,8 +3568,8 @@ void ORCAD_CONVERTER::recordNetNameMap()
                 if( !seen.emplace( symbol->m_Uuid, unit, pin->GetNumber(), duplicateIndex ).second )
                     continue;
 
-                entry.terminals.push_back( { symbol->m_Uuid, unit, sourcePinIds[pin], pin->GetNumber(),
-                                             duplicateIndex } );
+                entry.terminals.push_back(
+                        { symbol->m_Uuid, unit, sourcePinIds[pin], pin->GetNumber(), duplicateIndex } );
             }
 
             std::sort( entry.terminals.begin(), entry.terminals.end(),
@@ -3618,8 +3620,8 @@ void ORCAD_CONVERTER::recordNetNameMap()
         {
             auto items = m_sourceNetItems.find( it->first );
 
-            appendRecord( it->first.second, it->second,
-                          items != m_sourceNetItems.end() ? items->second : noItems, false );
+            appendRecord( it->first.second, it->second, items != m_sourceNetItems.end() ? items->second : noItems,
+                          false );
         }
 
         for( const EXTRA_RECORD& record : extraRecords[screen] )
@@ -3637,14 +3639,12 @@ void ORCAD_CONVERTER::recordNetNameMap()
                    if( leftKey != rightKey )
                        return leftKey < rightKey;
 
-                   return std::lexicographical_compare( left.terminals.begin(), left.terminals.end(),
-                                                        right.terminals.begin(), right.terminals.end(),
+                   return std::lexicographical_compare(
+                           left.terminals.begin(), left.terminals.end(), right.terminals.begin(), right.terminals.end(),
                            []( const IMPORT_NET_TERMINAL& a, const IMPORT_NET_TERMINAL& b )
                            {
-                               return std::tie( a.symbolUuid, a.unit, a.pinNumber, a.duplicateIndex,
-                                                a.sourcePinId )
-                                      < std::tie( b.symbolUuid, b.unit, b.pinNumber, b.duplicateIndex,
-                                                  b.sourcePinId );
+                               return std::tie( a.symbolUuid, a.unit, a.pinNumber, a.duplicateIndex, a.sourcePinId )
+                                      < std::tie( b.symbolUuid, b.unit, b.pinNumber, b.duplicateIndex, b.sourcePinId );
                            } );
                } );
 
@@ -3669,7 +3669,7 @@ void ORCAD_CONVERTER::finalizeNetNames()
     for( const auto& [label, sourceKey] : m_labelSourceNets )
     {
         std::vector<SEG> wires;
-        auto sourceItems = m_sourceNetItems.find( sourceKey );
+        auto             sourceItems = m_sourceNetItems.find( sourceKey );
 
         if( sourceItems != m_sourceNetItems.end() )
         {
@@ -3684,7 +3684,7 @@ void ORCAD_CONVERTER::finalizeNetNames()
 
         if( !position )
             THROW_IO_ERROR( wxString::Format( _( "Cannot place OrCAD label '%s' without a wire intersection." ),
-                                             label->GetText() ) );
+                                              label->GetText() ) );
 
         sourceKey.first->Remove( label );
         label->SetPosition( *position );
@@ -3704,7 +3704,7 @@ void ORCAD_CONVERTER::finalizeNetNames()
 
         if( !position )
             THROW_IO_ERROR( wxString::Format( _( "Cannot place OrCAD interface '%s' clear of wires and pins." ),
-                                             source.label->GetText() ) );
+                                              source.label->GetText() ) );
 
         source.screen->Remove( source.label );
         source.label->SetPosition( *position );
@@ -3731,9 +3731,8 @@ void ORCAD_CONVERTER::finalizeNetNames()
                 const VECTOR2I start = segment->GetStartPoint();
                 const VECTOR2I end = segment->GetEndPoint();
                 const_cast<KIID&>( segment->m_Uuid ) = KIID::FromName(
-                        "orcad-import:split:" + original->m_Uuid.AsStdString() + ":"
-                        + std::to_string( start.x ) + ":" + std::to_string( start.y ) + ":"
-                        + std::to_string( end.x ) + ":" + std::to_string( end.y ) );
+                        "orcad-import:split:" + original->m_Uuid.AsStdString() + ":" + std::to_string( start.x ) + ":"
+                        + std::to_string( start.y ) + ":" + std::to_string( end.x ) + ":" + std::to_string( end.y ) );
                 std::vector<std::pair<SCH_SCREEN*, uint32_t>> sources = wireSources[original];
 
                 for( const auto& source : sources )
@@ -3797,31 +3796,28 @@ void ORCAD_CONVERTER::convertPage( ORCAD_RAW_PAGE& aPage, SCH_SCREEN* aScreen, c
 
     placeJunctions( aPage, aScreen );
     placeBusEntries( aPage, aScreen );
-    bool hierarchical = aContainerPage || !aSheetPath.Last()->IsTopLevelSheet();
-    bool sharedFolderPage = aSharedFolderPage
-                            || std::any_of(
-                                    m_design.childFolderPages.begin(), m_design.childFolderPages.end(),
-                                    [&]( const auto& aFolder )
-                                    {
-                                        return aFolder.second.size() > 1
-                                               && std::any_of( aFolder.second.begin(), aFolder.second.end(),
-                                                               [&]( const ORCAD_RAW_PAGE& aCandidate )
-                                                               {
-                                                                   return &aCandidate == &aPage;
-                                                               } );
-                                    } );
+    bool     hierarchical = aContainerPage || !aSheetPath.Last()->IsTopLevelSheet();
+    bool     sharedFolderPage = aSharedFolderPage
+                                || std::any_of( m_design.childFolderPages.begin(), m_design.childFolderPages.end(),
+                                                [&]( const auto& aFolder )
+                                                {
+                                                return aFolder.second.size() > 1
+                                                       && std::any_of( aFolder.second.begin(), aFolder.second.end(),
+                                                                       [&]( const ORCAD_RAW_PAGE& aCandidate )
+                                                                       {
+                                                                           return &aCandidate == &aPage;
+                                                                       } );
+                                                } );
     wxString syntheticPageSuffix = aSheetPath.Last()->GetName().Mid( 5 );
     syntheticPageSuffix.Trim( true ).Trim( false );
-    bool syntheticPage = aSheetPath.Last()->GetName().StartsWith( wxS( "Sheet" ) )
-                         && !syntheticPageSuffix.empty()
+    bool syntheticPage = aSheetPath.Last()->GetName().StartsWith( wxS( "Sheet" ) ) && !syntheticPageSuffix.empty()
                          && std::all_of( syntheticPageSuffix.begin(), syntheticPageSuffix.end(),
                                          []( wxUniChar c )
                                          {
                                              return wxIsdigit( c );
                                          } );
     sharedFolderPage |= syntheticPage;
-    bool semanticNestedHierarchy = aSheetPath.size() > 2 && !sharedFolderPage
-                                   && !aSheetPath.Last()->GetPins().empty();
+    bool semanticNestedHierarchy = aSheetPath.size() > 2 && !sharedFolderPage && !aSheetPath.Last()->GetPins().empty();
     placeWires( aPage, aScreen, hierarchical, semanticNestedHierarchy, sharedFolderPage );
     placeOffpageConnectors( aPage, aScreen, aSheetPath, hierarchical );
     placePorts( aPage, aScreen, !aSheetPath.Last()->IsTopLevelSheet() );
@@ -3873,17 +3869,19 @@ void ORCAD_CONVERTER::placePageFrame( const ORCAD_RAW_PAGE& aPage, SCH_SCREEN* a
     if( !settings.gridRefPrinted )
         return;
 
-    int horizontalBand = KiROUND( settings.isMetric ? settings.horizontalWidth / 254.0
-                                                    : settings.horizontalWidth / 10.0 );
+    int horizontalBand =
+            KiROUND( settings.isMetric ? settings.horizontalWidth / 254.0 : settings.horizontalWidth / 10.0 );
     int verticalBand = KiROUND( settings.isMetric ? settings.verticalWidth / 254.0 : settings.verticalWidth / 10.0 );
     horizontalBand = std::clamp( horizontalBand, 0, heightDbu / 2 );
     verticalBand = std::clamp( verticalBand, 0, widthDbu / 2 );
 
     if( horizontalBand > 0 && verticalBand > 0 )
     {
-        addLine( { { verticalBand, horizontalBand }, { widthDbu - verticalBand, horizontalBand },
+        addLine( { { verticalBand, horizontalBand },
+                   { widthDbu - verticalBand, horizontalBand },
                    { widthDbu - verticalBand, heightDbu - horizontalBand },
-                   { verticalBand, heightDbu - horizontalBand }, { verticalBand, horizontalBand } } );
+                   { verticalBand, heightDbu - horizontalBand },
+                   { verticalBand, horizontalBand } } );
     }
 
     auto addLabel = [&]( const wxString& aContent, int aX, int aY )
@@ -3900,9 +3898,9 @@ void ORCAD_CONVERTER::placePageFrame( const ORCAD_RAW_PAGE& aPage, SCH_SCREEN* a
 
     for( int i = 0; i < settings.horizontalCount; ++i )
     {
-        int left = KiROUND( static_cast<double>( widthDbu ) * i / settings.horizontalCount );
-        int right = KiROUND( static_cast<double>( widthDbu ) * ( i + 1 ) / settings.horizontalCount );
-        int value = settings.horizontalAscending ? i : settings.horizontalCount - i - 1;
+        int      left = KiROUND( static_cast<double>( widthDbu ) * i / settings.horizontalCount );
+        int      right = KiROUND( static_cast<double>( widthDbu ) * ( i + 1 ) / settings.horizontalCount );
+        int      value = settings.horizontalAscending ? i : settings.horizontalCount - i - 1;
         wxString label = settings.horizontalChar ? wxString( static_cast<wxUniChar>( 'A' + value ) )
                                                  : wxString::Format( wxS( "%d" ), value + 1 );
 
@@ -3918,9 +3916,9 @@ void ORCAD_CONVERTER::placePageFrame( const ORCAD_RAW_PAGE& aPage, SCH_SCREEN* a
 
     for( int i = 0; i < settings.verticalCount; ++i )
     {
-        int top = KiROUND( static_cast<double>( heightDbu ) * i / settings.verticalCount );
-        int bottom = KiROUND( static_cast<double>( heightDbu ) * ( i + 1 ) / settings.verticalCount );
-        int value = settings.verticalAscending ? i : settings.verticalCount - i - 1;
+        int      top = KiROUND( static_cast<double>( heightDbu ) * i / settings.verticalCount );
+        int      bottom = KiROUND( static_cast<double>( heightDbu ) * ( i + 1 ) / settings.verticalCount );
+        int      value = settings.verticalAscending ? i : settings.verticalCount - i - 1;
         wxString label = settings.verticalChar ? wxString( static_cast<wxUniChar>( 'A' + value ) )
                                                : wxString::Format( wxS( "%d" ), value + 1 );
 
@@ -4237,8 +4235,7 @@ const ORCAD_SYMBOL_DEF* ORCAD_CONVERTER::graphicDefinition( const ORCAD_GRAPHIC_
 
     bool sourceMatched = false;
 
-    if( auto source = aInst.props.find( "Source Library" );
-        source != aInst.props.end() && !source->second.empty() )
+    if( auto source = aInst.props.find( "Source Library" ); source != aInst.props.end() && !source->second.empty() )
     {
         std::string sourceKey = normalizedPath( source->second );
 
@@ -4324,8 +4321,7 @@ void ORCAD_CONVERTER::applyTitleBlock( const ORCAD_RAW_PAGE& aPage, SCH_SCREEN* 
                     return value->second;
                 }
 
-                if( auto value = aPage.props.find( aKey );
-                    value != aPage.props.end() && !value->second.empty() )
+                if( auto value = aPage.props.find( aKey ); value != aPage.props.end() && !value->second.empty() )
                 {
                     return value->second;
                 }
@@ -4381,8 +4377,8 @@ void ORCAD_CONVERTER::applyTitleBlock( const ORCAD_RAW_PAGE& aPage, SCH_SCREEN* 
         if( symbolDef )
         {
             placeDefinitionVectors( *symbolDef, tbInst.bbox.x1, tbInst.bbox.y1,
-                                    OrcadOrientOf( tbInst.rotation, tbInst.mirror ), aScreen, 35.0 / 32.0,
-                                    6.0 / 5.0, true );
+                                    OrcadOrientOf( tbInst.rotation, tbInst.mirror ), aScreen, 35.0 / 32.0, 6.0 / 5.0,
+                                    true );
             placeDefinitionImages( *symbolDef, tbInst.bbox.x1, tbInst.bbox.y1,
                                    OrcadOrientOf( tbInst.rotation, tbInst.mirror ), aScreen );
         }
@@ -4767,15 +4763,15 @@ std::string ORCAD_CONVERTER::powerNet( const ORCAD_RAW_PAGE& aPage, const ORCAD_
 
 std::string ORCAD_CONVERTER::resolvePowerNet( const ORCAD_RAW_PAGE& aPage, const ORCAD_GRAPHIC_INST& aInst ) const
 {
-    VECTOR2I                                         pin = powerPinPos( aPage, aInst );
-    std::string                                      net = netAt( aPage, pin.x, pin.y );
-    auto                                             nameIt = aInst.props.find( "Name" );
+    VECTOR2I    pin = powerPinPos( aPage, aInst );
+    std::string net = netAt( aPage, pin.x, pin.y );
+    auto        nameIt = aInst.props.find( "Name" );
     std::string propertyName = nameIt != aInst.props.end() ? trimmed( nameIt->second ) : std::string();
     std::string logicalName = trimmed( aInst.logicalName );
 
     bool        authoritativeOccurrenceNet = false;
     const auto& occurrenceNamesByPageNetId = m_netIndex.occurrenceNamesByNetId;
-    auto occurrenceElectricalName = [&]( const std::string* aName )
+    auto        occurrenceElectricalName = [&]( const std::string* aName )
     {
         return aName ? *aName : std::string();
     };
@@ -4798,7 +4794,7 @@ std::string ORCAD_CONVERTER::resolvePowerNet( const ORCAD_RAW_PAGE& aPage, const
                                                     [&]( const ORCAD_WIRE& aWire )
                                                     {
                                                     return onSegment( placedPin.x, placedPin.y, aWire );
-                                                } );
+                                                    } );
 
                 if( electricalPosition != pin
                     || ( electricalPosition == VECTOR2I( placedPin.x, placedPin.y ) && touchesWire ) )
@@ -4990,8 +4986,7 @@ std::string ORCAD_CONVERTER::resolvePowerNet( const ORCAD_RAW_PAGE& aPage, const
                                                     return OrcadIEquals( aName, physicalName );
                                                 } );
 
-            if( ( !m_scope.occ || m_scope.occ->netNames.empty() ) && distinctNames.size() > 1
-                && hasPhysicalName )
+            if( ( !m_scope.occ || m_scope.occ->netNames.empty() ) && distinctNames.size() > 1 && hasPhysicalName )
                 return canonicalGlobalNetName( physicalName );
         }
     }
@@ -5243,9 +5238,9 @@ std::vector<int> ORCAD_CONVERTER::placedStackedPinOffsets( const ORCAD_PLACED_IN
 
 VECTOR2I ORCAD_CONVERTER::placedPinElectricalPosition( const ORCAD_PLACED_INSTANCE& aInstance, size_t aPinIndex ) const
 {
-    const ORCAD_PIN_INST& pin = aInstance.pins[aPinIndex];
-    std::vector<int>      offsets = placedStackedPinOffsets( aInstance );
-    int                   orient = OrcadOrientOf( aInstance.rotation, aInstance.mirror );
+    const ORCAD_PIN_INST&     pin = aInstance.pins[aPinIndex];
+    std::vector<int>          offsets = placedStackedPinOffsets( aInstance );
+    int                       orient = OrcadOrientOf( aInstance.rotation, aInstance.mirror );
     const ORCAD_ORIENT_ENTRY& transform = ORCAD_ORIENT_TABLE[orient];
 
     return VECTOR2I( pin.x + transform.a * offsets[aPinIndex], pin.y + transform.c * offsets[aPinIndex] );
@@ -5268,7 +5263,7 @@ std::vector<ORCAD_CONVERTER::OFFPAGE_NET> ORCAD_CONVERTER::offpageNets( const OR
         entry.index = static_cast<int>( i );
 
         std::set<const std::string*> occurrenceNets;
-        std::set<uint32_t> attachedNetIds;
+        std::set<uint32_t>           attachedNetIds;
 
         for( const ORCAD_WIRE& wire : aPage.wires )
         {
@@ -5297,19 +5292,19 @@ std::vector<ORCAD_CONVERTER::OFFPAGE_NET> ORCAD_CONVERTER::offpageNets( const OR
 
         if( occurrenceNets.size() == 1 )
         {
-            const std::string& occurrenceName = **occurrenceNets.begin();
+            const std::string&      occurrenceName = **occurrenceNets.begin();
             std::optional<uint32_t> objectId = occurrenceNetObjectId( occurrenceName );
-            bool instanceName = objectId
-                                && std::any_of( aPage.instances.begin(), aPage.instances.end(),
-                                                [&]( const ORCAD_PLACED_INSTANCE& instance )
-                                                {
+            bool                    instanceName = objectId
+                                                   && std::any_of( aPage.instances.begin(), aPage.instances.end(),
+                                                                   [&]( const ORCAD_PLACED_INSTANCE& instance )
+                                                                   {
                                                     return instance.dbId == *objectId;
-                                                } )
-                                && std::none_of( aPage.wires.begin(), aPage.wires.end(),
-                                                 [&]( const ORCAD_WIRE& wire )
-                                                 {
+                                                                   } )
+                                                   && std::none_of( aPage.wires.begin(), aPage.wires.end(),
+                                                                    [&]( const ORCAD_WIRE& wire )
+                                                                    {
                                                      return wire.dbId == *objectId;
-                                                 } );
+                                                                    } );
             bool declaredNet = attachedNetIds.size() == 1 && matchingNetIds.count( *attachedNetIds.begin() );
             bool declaredOccurrence = m_scope.occ
                                       && std::any_of( m_scope.occ->netNames.begin(), m_scope.occ->netNames.end(),
@@ -5320,8 +5315,8 @@ std::vector<ORCAD_CONVERTER::OFFPAGE_NET> ORCAD_CONVERTER::offpageNets( const OR
 
             // Capture can retain an obsolete instance-derived occurrence after off-page connectors
             // join its net. A wire-object occurrence override still identifies the connection directly.
-            entry.net = canonicalGlobalNetName( instanceName && declaredNet && declaredOccurrence
-                                                       ? conn.logicalName : occurrenceName );
+            entry.net = canonicalGlobalNetName( instanceName && declaredNet && declaredOccurrence ? conn.logicalName
+                                                                                                  : occurrenceName );
         }
         else
         {
@@ -5436,20 +5431,20 @@ void ORCAD_CONVERTER::placeJunctions( const ORCAD_RAW_PAGE& aPage [[maybe_unused
 }
 
 
-static std::optional<std::vector<SEG>> eligibleSourceConnectivityWires(
-        const ORCAD_RAW_PAGE& aPage, const VECTOR2I& aPosition, const std::set<std::string>& aNames,
-        bool aBus = false, uint32_t* aNetId = nullptr )
+static std::optional<std::vector<SEG>> eligibleSourceConnectivityWires( const ORCAD_RAW_PAGE&        aPage,
+                                                                        const VECTOR2I&              aPosition,
+                                                                        const std::set<std::string>& aNames,
+                                                                        bool aBus = false, uint32_t* aNetId = nullptr )
 {
     std::map<uint32_t, std::vector<SEG>> incidentNets;
-    std::set<uint32_t> matchingNets;
+    std::set<uint32_t>                   matchingNets;
 
     for( const ORCAD_WIRE& wire : aPage.wires )
     {
         if( wire.isBus != aBus || !rawPointOnSegment( aPosition.x, aPosition.y, wire ) )
             continue;
 
-        incidentNets[wire.id].emplace_back( OrcadDbuToIu( wire.x1, wire.y1 ),
-                                           OrcadDbuToIu( wire.x2, wire.y2 ) );
+        incidentNets[wire.id].emplace_back( OrcadDbuToIu( wire.x1, wire.y1 ), OrcadDbuToIu( wire.x2, wire.y2 ) );
         auto matchesName = [&]( const std::string& aName )
         {
             return std::any_of( aNames.begin(), aNames.end(),
@@ -5564,9 +5559,9 @@ void ORCAD_CONVERTER::placeWires( const ORCAD_RAW_PAGE& aPage, SCH_SCREEN* aScre
             {
                 const ORCAD_WIRE& rightWire = aPage.wires[indices[right]];
                 bool              connected = pointOnWire( VECTOR2I( leftWire.x1, leftWire.y1 ), rightWire )
-                                 || pointOnWire( VECTOR2I( leftWire.x2, leftWire.y2 ), rightWire )
-                                 || pointOnWire( VECTOR2I( rightWire.x1, rightWire.y1 ), leftWire )
-                                 || pointOnWire( VECTOR2I( rightWire.x2, rightWire.y2 ), leftWire );
+                                              || pointOnWire( VECTOR2I( leftWire.x2, leftWire.y2 ), rightWire )
+                                              || pointOnWire( VECTOR2I( rightWire.x1, rightWire.y1 ), leftWire )
+                                              || pointOnWire( VECTOR2I( rightWire.x2, rightWire.y2 ), leftWire );
 
                 if( !connected )
                 {
@@ -5717,19 +5712,19 @@ void ORCAD_CONVERTER::placeWires( const ORCAD_RAW_PAGE& aPage, SCH_SCREEN* aScre
             std::set<const std::string*> ownedCandidates;
             bool                         localizedOwnedCandidate = false;
 
-            bool directOffpage = std::any_of(
-                    aPage.offpage.begin(), aPage.offpage.end(),
-                    [&]( const ORCAD_GRAPHIC_INST& aConnector )
-                    {
-                        std::string connectorName = aConnector.logicalName.empty() ? aConnector.name
-                                                                                   : aConnector.logicalName;
-                        std::string connectorKey = OrcadLower( connectorName );
-                        return std::any_of( localNames.begin(), localNames.end(),
-                                            [&]( const std::string& aName )
-                                            {
-                                                return OrcadLower( aName ) == connectorKey;
-                                            } );
-                    } );
+            bool directOffpage = std::any_of( aPage.offpage.begin(), aPage.offpage.end(),
+                                              [&]( const ORCAD_GRAPHIC_INST& aConnector )
+                                              {
+                                                  std::string connectorName = aConnector.logicalName.empty()
+                                                                                      ? aConnector.name
+                                                                                      : aConnector.logicalName;
+                                                  std::string connectorKey = OrcadLower( connectorName );
+                                                  return std::any_of( localNames.begin(), localNames.end(),
+                                                                      [&]( const std::string& aName )
+                                                                      {
+                                                                          return OrcadLower( aName ) == connectorKey;
+                                                                      } );
+                                              } );
 
             for( const std::string& candidateLocalName : localNames )
             {
@@ -5743,24 +5738,23 @@ void ORCAD_CONVERTER::placeWires( const ORCAD_RAW_PAGE& aPage, SCH_SCREEN* aScre
 
                     if( std::optional<uint32_t> objectId = occurrenceNetObjectId( occurrenceName ) )
                     {
-                        occurrenceOwnedByNet = std::any_of(
-                                aPage.instances.begin(), aPage.instances.end(),
-                                [&]( const ORCAD_PLACED_INSTANCE& aInstance )
-                                {
-                                    if( aInstance.dbId != *objectId )
-                                        return false;
+                        occurrenceOwnedByNet =
+                                std::any_of( aPage.instances.begin(), aPage.instances.end(),
+                                             [&]( const ORCAD_PLACED_INSTANCE& aInstance )
+                                             {
+                                                 if( aInstance.dbId != *objectId )
+                                                     return false;
 
-                                    return std::any_of( aInstance.pins.begin(), aInstance.pins.end(),
-                                                        [&]( const ORCAD_PIN_INST& aPin )
-                                                        {
-                                                            return pinNetIds( aPin ).count( netId ) > 0;
-                                                        } );
-                                } );
+                                                 return std::any_of( aInstance.pins.begin(), aInstance.pins.end(),
+                                                                     [&]( const ORCAD_PIN_INST& aPin )
+                                                                     {
+                                                                         return pinNetIds( aPin ).count( netId ) > 0;
+                                                                     } );
+                                             } );
                     }
 
                     if( occurrenceKey == localKey
-                        || ( !implicitGenerated
-                             && ( !isOffpageNetName( candidateLocalName ) || occurrenceOwnedByNet )
+                        || ( !implicitGenerated && ( !isOffpageNetName( candidateLocalName ) || occurrenceOwnedByNet )
                              && !isPowerNetName( candidateLocalName ) && occurrenceKey.size() > localKey.size()
                              && occurrenceKey[localKey.size()] == '_'
                              && occurrenceKey.compare( 0, localKey.size(), localKey ) == 0 ) )
@@ -5794,16 +5788,16 @@ void ORCAD_CONVERTER::placeWires( const ORCAD_RAW_PAGE& aPage, SCH_SCREEN* aScre
                                      {
                                          return isOffpageNetName( aName ) && OrcadLower( aName ) == selectedKey;
                                      } );
-                bool competingSuffixedOccurrence = std::any_of(
-                        m_scope.occ->netNames.begin(), m_scope.occ->netNames.end(),
-                        [&]( const auto& aOccurrence )
-                        {
-                            std::string key = OrcadLower( kicadOccurrenceNetName( aOccurrence.second ) );
-                            return &aOccurrence.second != selected && key.size() > selectedKey.size()
-                                   && key[selectedKey.size()] == '_'
-                                   && key.compare( 0, selectedKey.size(), selectedKey ) == 0
-                                   && occurrenceNetObjectId( aOccurrence.second ).has_value();
-                        } );
+                bool competingSuffixedOccurrence =
+                        std::any_of( m_scope.occ->netNames.begin(), m_scope.occ->netNames.end(),
+                                     [&]( const auto& aOccurrence )
+                                     {
+                                         std::string key = OrcadLower( kicadOccurrenceNetName( aOccurrence.second ) );
+                                         return &aOccurrence.second != selected && key.size() > selectedKey.size()
+                                                && key[selectedKey.size()] == '_'
+                                                && key.compare( 0, selectedKey.size(), selectedKey ) == 0
+                                                && occurrenceNetObjectId( aOccurrence.second ).has_value();
+                                     } );
 
                 if( localOffpage && !directOffpage && competingSuffixedOccurrence )
                 {
@@ -5823,8 +5817,8 @@ void ORCAD_CONVERTER::placeWires( const ORCAD_RAW_PAGE& aPage, SCH_SCREEN* aScre
 
                     if( componentId )
                     {
-                        occurrenceElectricalNames[selected] = kicadOccurrenceNetName( *selected ) + "_"
-                                                              + std::to_string( *componentId );
+                        occurrenceElectricalNames[selected] =
+                                kicadOccurrenceNetName( *selected ) + "_" + std::to_string( *componentId );
 
                         if( !sharedFlatFolder )
                             localizedOwnedOccurrenceNetIds.insert( netId );
@@ -5875,9 +5869,9 @@ void ORCAD_CONVERTER::placeWires( const ORCAD_RAW_PAGE& aPage, SCH_SCREEN* aScre
             bool        collides = std::any_of( aPage.netmap.begin(), aPage.netmap.end(),
                                                 [&]( const auto& aPageNet )
                                                 {
-                                                    return aPageNet.first != netId
-                                                           && OrcadIEquals( kicadElectricalNetName( aPageNet.second ),
-                                                                            electricalName );
+                                             return aPageNet.first != netId
+                                                    && OrcadIEquals( kicadElectricalNetName( aPageNet.second ),
+                                                                     electricalName );
                                                 } );
 
             if( !collides )
@@ -5955,7 +5949,7 @@ void ORCAD_CONVERTER::placeWires( const ORCAD_RAW_PAGE& aPage, SCH_SCREEN* aScre
 
     for( const auto& [netId, sourceName] : generatedSourceNames )
     {
-        bool occurrenceOnly = !aPage.netmap.count( netId );
+        bool        occurrenceOnly = !aPage.netmap.count( netId );
         std::string generatedBase = occurrenceOnly ? sourceName.substr( 0, sourceName.find( '_' ) ) : sourceName;
 
         if( !isImplicitGeneratedName( generatedBase ) )
@@ -5973,9 +5967,9 @@ void ORCAD_CONVERTER::placeWires( const ORCAD_RAW_PAGE& aPage, SCH_SCREEN* aScre
                                  } ) ) )
             continue;
 
-        auto occurrence = occurrenceNamesByNetId.find( netId );
-        std::string name = occurrence != occurrenceNamesByNetId.end()
-                                   ? kicadOccurrenceNetName( *occurrence->second ) : sourceName;
+        auto        occurrence = occurrenceNamesByNetId.find( netId );
+        std::string name =
+                occurrence != occurrenceNamesByNetId.end() ? kicadOccurrenceNetName( *occurrence->second ) : sourceName;
 
         if( m_scope.generatedFlatNets && isImplicitGeneratedName( name ) )
         {
@@ -6005,8 +5999,8 @@ void ORCAD_CONVERTER::placeWires( const ORCAD_RAW_PAGE& aPage, SCH_SCREEN* aScre
             }
         }
 
-        if( ( isImplicitGeneratedName( name ) || name.starts_with( generatedBase + "_" ) )
-            && !isPowerNetName( name ) && !isOffpageNetName( name ) )
+        if( ( isImplicitGeneratedName( name ) || name.starts_with( generatedBase + "_" ) ) && !isPowerNetName( name )
+            && !isOffpageNetName( name ) )
         {
             m_sourceNetNames[{ aScreen, netId }].insert( name );
             m_sourceGeneratedNetNames[{ aScreen, netId }] = std::move( name );
@@ -6016,7 +6010,7 @@ void ORCAD_CONVERTER::placeWires( const ORCAD_RAW_PAGE& aPage, SCH_SCREEN* aScre
     for( const auto& [netId, occurrenceName] : occurrenceNamesByNetId )
     {
         std::string occurrenceKey = OrcadLower( kicadOccurrenceNetName( *occurrenceName ) );
-        auto occurrenceDepth = m_occurrenceNetNameMinDepth.find( occurrenceKey );
+        auto        occurrenceDepth = m_occurrenceNetNameMinDepth.find( occurrenceKey );
 
         if( occurrenceDepth == m_occurrenceNetNameMinDepth.end() )
             continue;
@@ -6030,7 +6024,7 @@ void ORCAD_CONVERTER::placeWires( const ORCAD_RAW_PAGE& aPage, SCH_SCREEN* aScre
         for( const std::string& sourceName : sourceNames )
         {
             std::string sourceKey = OrcadLower( sourceName );
-            auto sourceDepth = m_occurrenceNetNameMinDepth.find( sourceKey );
+            auto        sourceDepth = m_occurrenceNetNameMinDepth.find( sourceKey );
 
             if( sourceDepth != m_occurrenceNetNameMinDepth.end() && sourceDepth->second < occurrenceDepth->second )
                 candidatesByDepth[sourceDepth->second].insert( sourceName );
@@ -6125,15 +6119,13 @@ void ORCAD_CONVERTER::placeWires( const ORCAD_RAW_PAGE& aPage, SCH_SCREEN* aScre
     std::set<uint32_t>                        interfaceNetIds;
     std::map<uint32_t, std::set<std::string>> globalInterfaceNamesByNetId;
 
-    auto addInterfacePoint = [&]( const VECTOR2I& aPin, const std::string* aGlobalName,
-                                   std::optional<uint32_t> aNetId )
+    auto addInterfacePoint = [&]( const VECTOR2I& aPin, const std::string* aGlobalName, std::optional<uint32_t> aNetId )
     {
         for( const ORCAD_WIRE& wire : aPage.wires )
         {
             bool endpoint = ( aPin.x == wire.x1 && aPin.y == wire.y1 ) || ( aPin.x == wire.x2 && aPin.y == wire.y2 );
 
-            if( !wire.isBus && ( !aNetId || wire.id == *aNetId )
-                && ( endpoint || onSegment( aPin.x, aPin.y, wire ) ) )
+            if( !wire.isBus && ( !aNetId || wire.id == *aNetId ) && ( endpoint || onSegment( aPin.x, aPin.y, wire ) ) )
             {
                 interfaceNetIds.insert( wire.id );
 
@@ -6155,21 +6147,22 @@ void ORCAD_CONVERTER::placeWires( const ORCAD_RAW_PAGE& aPage, SCH_SCREEN* aScre
         if( !name.empty() )
             interfaceNames.insert( name );
 
-        VECTOR2I pin = aPower ? powerPinPos( aPage, aInstance ) : namedGraphicPinPos( aPage, aInstance );
+        VECTOR2I                pin = aPower ? powerPinPos( aPage, aInstance ) : namedGraphicPinPos( aPage, aInstance );
         std::optional<uint32_t> sourceNetId;
 
         if( !aPower )
         {
             uint32_t netId = 0;
-            bool bus = SCH_CONNECTION::IsBusLabel( FromOrcadString( name ) );
-            auto sourceWires = eligibleSourceConnectivityWires(
-                    aPage, pin, { aInstance.logicalName, name }, bus, &netId );
+            bool     bus = SCH_CONNECTION::IsBusLabel( FromOrcadString( name ) );
+            auto     sourceWires =
+                    eligibleSourceConnectivityWires( aPage, pin, { aInstance.logicalName, name }, bus, &netId );
 
             if( !sourceWires )
             {
                 THROW_IO_ERROR( wxString::Format( _( "Page '%s': cannot determine the source net for interface '%s' "
-                                                    "at (%d, %d)." ),
-                                                 FromOrcadString( aPage.name ), FromOrcadString( name ), pin.x, pin.y ) );
+                                                     "at (%d, %d)." ),
+                                                  FromOrcadString( aPage.name ), FromOrcadString( name ), pin.x,
+                                                  pin.y ) );
             }
 
             if( sourceWires->empty() || bus )
@@ -6200,8 +6193,7 @@ void ORCAD_CONVERTER::placeWires( const ORCAD_RAW_PAGE& aPage, SCH_SCREEN* aScre
         std::string sourceName = OrcadLower( kicadOccurrenceNetName( *name ) );
 
         if( !sharedFlatFolder && ( m_scope.namedFlatNets || m_scope.generatedFlatNets || aNestedHierarchy )
-            && !m_scope.interfaceNetAliases.count( sourceName )
-            && m_occurrenceNetNameScopeCounts[sourceName] > 1 )
+            && !m_scope.interfaceNetAliases.count( sourceName ) && m_occurrenceNetNameScopeCounts[sourceName] > 1 )
         {
             continue;
         }
@@ -6213,7 +6205,6 @@ void ORCAD_CONVERTER::placeWires( const ORCAD_RAW_PAGE& aPage, SCH_SCREEN* aScre
             globalInterfaceNamesByNetId[netId].clear();
             globalInterfaceNamesByNetId[netId].insert( occurrenceElectricalName( name ) );
         }
-
     }
 
     for( const ORCAD_DRAWN_INSTANCE& block : aPage.blocks )
@@ -6383,9 +6374,9 @@ void ORCAD_CONVERTER::placeWires( const ORCAD_RAW_PAGE& aPage, SCH_SCREEN* aScre
                 {
                     const ORCAD_WIRE& candidate = aPage.wires[*it];
                     bool              touches = onSegment( current.x1, current.y1, candidate )
-                                   || onSegment( current.x2, current.y2, candidate )
-                                   || onSegment( candidate.x1, candidate.y1, current )
-                                   || onSegment( candidate.x2, candidate.y2, current );
+                                                || onSegment( current.x2, current.y2, candidate )
+                                                || onSegment( candidate.x1, candidate.y1, current )
+                                                || onSegment( candidate.x2, candidate.y2, current );
 
                     if( touches )
                     {
@@ -6449,9 +6440,9 @@ void ORCAD_CONVERTER::placeWires( const ORCAD_RAW_PAGE& aPage, SCH_SCREEN* aScre
         };
         auto wireIntentPosition = [&]( const VECTOR2I& aStart, const VECTOR2I& aEnd )
         {
-            VECTOR2I midpoint = segmentMidpoint( aStart, aEnd );
-            VECTOR2I direction( aEnd.x == aStart.x ? 0 : ( aEnd.x > aStart.x ? 1 : -1 ),
-                                aEnd.y == aStart.y ? 0 : ( aEnd.y > aStart.y ? 1 : -1 ) );
+            VECTOR2I              midpoint = segmentMidpoint( aStart, aEnd );
+            VECTOR2I              direction( aEnd.x == aStart.x ? 0 : ( aEnd.x > aStart.x ? 1 : -1 ),
+                                             aEnd.y == aStart.y ? 0 : ( aEnd.y > aStart.y ? 1 : -1 ) );
             std::vector<VECTOR2I> candidates = { midpoint, aStart + direction, aEnd - direction };
 
             for( int numerator : { 1, 3, 2, 6 } )
@@ -6528,7 +6519,8 @@ void ORCAD_CONVERTER::placeWires( const ORCAD_RAW_PAGE& aPage, SCH_SCREEN* aScre
             }
 
             if( !ambiguousPhysicalNet )
-                names.insert( globalInterfaceNamesByNetId[wire.id].begin(), globalInterfaceNamesByNetId[wire.id].end() );
+                names.insert( globalInterfaceNamesByNetId[wire.id].begin(),
+                              globalInterfaceNamesByNetId[wire.id].end() );
             else if( globalInterfaceNamesByNetId[wire.id].size() == 1 )
                 names.insert( *globalInterfaceNamesByNetId[wire.id].begin() );
 
@@ -6545,8 +6537,8 @@ void ORCAD_CONVERTER::placeWires( const ORCAD_RAW_PAGE& aPage, SCH_SCREEN* aScre
                 if( name.empty() )
                     continue;
 
-                bool occurrenceName = occurrenceNamesByNetId.count( wire.id )
-                                      && name == *occurrenceNamesByNetId.at( wire.id );
+                bool occurrenceName =
+                        occurrenceNamesByNetId.count( wire.id ) && name == *occurrenceNamesByNetId.at( wire.id );
                 wxString electricalName = FromOrcadString(
                         occurrenceName ? occurrenceElectricalName( occurrenceNamesByNetId.at( wire.id ) )
                                        : kicadElectricalNetName( name ) );
@@ -6602,7 +6594,7 @@ void ORCAD_CONVERTER::placeWires( const ORCAD_RAW_PAGE& aPage, SCH_SCREEN* aScre
             if( hierBusNames )
             {
                 mappedName = wire.isBus ? scopedHierBusRange( electricalName, *hierBusNames )
-                                       : scopedHierBusMember( electricalName, *hierBusNames );
+                                        : scopedHierBusMember( electricalName, *hierBusNames );
             }
 
             bool     mappedBusAlias = mappedName != electricalName;
@@ -6627,14 +6619,14 @@ void ORCAD_CONVERTER::placeWires( const ORCAD_RAW_PAGE& aPage, SCH_SCREEN* aScre
 
             VECTOR2I electricalAnchor = anchor;
             bool     interiorCrossing = anchor != VECTOR2I( wire.x1, wire.y1 ) && anchor != VECTOR2I( wire.x2, wire.y2 )
-                                    && std::any_of( aPage.wires.begin(), aPage.wires.end(),
-                                                    [&]( const ORCAD_WIRE& aOther )
-                                                    {
+                                        && std::any_of( aPage.wires.begin(), aPage.wires.end(),
+                                                        [&]( const ORCAD_WIRE& aOther )
+                                                        {
                                                         return !aOther.isBus && aOther.id != wire.id
                                                                && anchor != VECTOR2I( aOther.x1, aOther.y1 )
                                                                && anchor != VECTOR2I( aOther.x2, aOther.y2 )
                                                                && onSegment( anchor.x, anchor.y, aOther );
-                                                    } );
+                                                        } );
 
             if( interiorCrossing && std::find( cuts.begin(), cuts.end(), anchor ) != cuts.end() )
             {
@@ -6679,8 +6671,8 @@ void ORCAD_CONVERTER::placeWires( const ORCAD_RAW_PAGE& aPage, SCH_SCREEN* aScre
 
         size_t wireGroup = wireRoot( wireIndex );
         bool   hasPowerAliases = powerAliasesByWireGroup.count( wireGroup )
-                               && powerAliasesByWireGroup.at( wireGroup ).size() > 1
-                               && powerGlobalNamesByWireGroup[wireGroup].size() > 1;
+                                 && powerAliasesByWireGroup.at( wireGroup ).size() > 1
+                                 && powerGlobalNamesByWireGroup[wireGroup].size() > 1;
 
         bool authoritativeInterface = globalInterfaceNamesByNetId[wire.id].size() == 1;
 
@@ -6691,7 +6683,6 @@ void ORCAD_CONVERTER::placeWires( const ORCAD_RAW_PAGE& aPage, SCH_SCREEN* aScre
         {
             appendWireNetIntents( wireIntentPosition( VECTOR2I( wire.x1, wire.y1 ), end ) );
         }
-
     }
 
     auto pinTouchesWire = [&aPage]( const ORCAD_PIN_INST& aPin )
@@ -6773,7 +6764,6 @@ void ORCAD_CONVERTER::placeWires( const ORCAD_RAW_PAGE& aPage, SCH_SCREEN* aScre
                                       || !( m_scope.namedFlatNets || m_scope.generatedFlatNets || aNestedHierarchy )
                                       || m_scope.interfaceNetAliases.count( key )
                                       || m_occurrenceNetNameScopeCounts[key] == 1 );
-
                 }
                 else if( !ambiguousNetIds.count( pin.wordB ) && pageName != aPage.netmap.end() )
                     name = pageName->second;
@@ -6856,8 +6846,7 @@ void ORCAD_CONVERTER::placeWires( const ORCAD_RAW_PAGE& aPage, SCH_SCREEN* aScre
             }
 
             // A source net pointer also records implicit power connectivity; it is not always an override.
-            if( globalNet && !pin.IsNoConnect() && !stackedPeer
-                && electricalPosition == VECTOR2I( pin.x, pin.y )
+            if( globalNet && !pin.IsNoConnect() && !stackedPeer && electricalPosition == VECTOR2I( pin.x, pin.y )
                 && hasImplicitPowerPinName( instance, pinIndex, scopedName ) )
             {
                 m_currentImplicitPowerPins.insert( &pin );
@@ -6865,7 +6854,7 @@ void ORCAD_CONVERTER::placeWires( const ORCAD_RAW_PAGE& aPage, SCH_SCREEN* aScre
             }
 
             SCH_LABEL* label = new SCH_LABEL( OrcadDbuToIu( electricalPosition.x, electricalPosition.y ),
-                                               FromOrcadString( name ) );
+                                              FromOrcadString( name ) );
 
             appendNetIntent( aScreen, label, !isImplicitGeneratedName( name ) );
 
@@ -6900,23 +6889,21 @@ void ORCAD_CONVERTER::placeHierarchicalBlockFields( SCH_SHEET* aSheet, const ORC
             valueDisplay = &display;
     }
 
-    auto applyDisplay =
-            [&]( SCH_FIELD& aField, const ORCAD_DISPLAY_PROP& aDisplay )
-            {
-                applyDisplayProp( aField, aDisplay, OrcadDbuToIu( aBlock.x1 + aDisplay.x, aBlock.y1 + aDisplay.y ),
-                                  false );
-            };
+    auto applyDisplay = [&]( SCH_FIELD& aField, const ORCAD_DISPLAY_PROP& aDisplay )
+    {
+        applyDisplayProp( aField, aDisplay, OrcadDbuToIu( aBlock.x1 + aDisplay.x, aBlock.y1 + aDisplay.y ), false );
+    };
 
     if( referenceDisplay )
         applyDisplay( *sheetName, *referenceDisplay );
 
     if( valueDisplay )
     {
-        auto value = std::find_if( aBlock.props.begin(), aBlock.props.end(),
-                                   [&]( const auto& aProperty )
-                                   {
+        auto        value = std::find_if( aBlock.props.begin(), aBlock.props.end(),
+                                          [&]( const auto& aProperty )
+                                          {
                                        return OrcadIEquals( aProperty.first, "Value" );
-                                   } );
+                                          } );
         std::string valueText;
 
         if( value != aBlock.props.end() )
@@ -6973,26 +6960,25 @@ void ORCAD_CONVERTER::placeBusEntries( const ORCAD_RAW_PAGE& aPage, SCH_SCREEN* 
 }
 
 
-void ORCAD_CONVERTER::placeGraphicDisplayText( const ORCAD_GRAPHIC_INST& aGraphic,
-                                               const ORCAD_DISPLAY_PROP& aDisplay,
+void ORCAD_CONVERTER::placeGraphicDisplayText( const ORCAD_GRAPHIC_INST& aGraphic, const ORCAD_DISPLAY_PROP& aDisplay,
                                                const std::string& aText, SCH_SCREEN* aScreen )
 {
-    int      fontId = displayFontId( aDisplay );
-    int      size = textSizeIU( fontId );
-    int      baseline = textBaselineOffset( size, fontId ) + KiROUND( size * 7.0 / 21.0 );
-    int      textRotation = aDisplay.rotation & 3;
-    bool     vertical = ( textRotation & 1 ) != 0;
-    int      baseX = std::min( aGraphic.bbox.x1, aGraphic.bbox.x2 );
-    int      baseY = std::min( aGraphic.bbox.y1, aGraphic.bbox.y2 );
-    VECTOR2I textPosition = OrcadDbuToIu( baseX + aDisplay.x, baseY + aDisplay.y )
-                            + ( vertical ? VECTOR2I( baseline, 0 ) : VECTOR2I( 0, baseline ) );
+    int       fontId = displayFontId( aDisplay );
+    int       size = textSizeIU( fontId );
+    int       baseline = textBaselineOffset( size, fontId ) + KiROUND( size * 7.0 / 21.0 );
+    int       textRotation = aDisplay.rotation & 3;
+    bool      vertical = ( textRotation & 1 ) != 0;
+    int       baseX = std::min( aGraphic.bbox.x1, aGraphic.bbox.x2 );
+    int       baseY = std::min( aGraphic.bbox.y1, aGraphic.bbox.y2 );
+    VECTOR2I  textPosition = OrcadDbuToIu( baseX + aDisplay.x, baseY + aDisplay.y )
+                             + ( vertical ? VECTOR2I( baseline, 0 ) : VECTOR2I( 0, baseline ) );
     SCH_TEXT* text = new SCH_TEXT( textPosition, FromOrcadString( aText ), LAYER_NOTES );
 
     switch( textRotation )
     {
-    case 1:  text->SetTextAngle( ANGLE_270 ); break;
-    case 2:  text->SetTextAngle( ANGLE_180 ); break;
-    case 3:  text->SetTextAngle( ANGLE_90 ); break;
+    case 1: text->SetTextAngle( ANGLE_270 ); break;
+    case 2: text->SetTextAngle( ANGLE_180 ); break;
+    case 3: text->SetTextAngle( ANGLE_90 ); break;
     default: text->SetTextAngle( ANGLE_0 ); break;
     }
 
@@ -7005,8 +6991,7 @@ void ORCAD_CONVERTER::placeGraphicDisplayText( const ORCAD_GRAPHIC_INST& aGraphi
         color = OrcadColor( 8 );
 
     text->SetTextColor( color );
-    text->SetHorizJustify( textRotation == 1 || textRotation == 2 ? GR_TEXT_H_ALIGN_RIGHT
-                                                                 : GR_TEXT_H_ALIGN_LEFT );
+    text->SetHorizJustify( textRotation == 1 || textRotation == 2 ? GR_TEXT_H_ALIGN_RIGHT : GR_TEXT_H_ALIGN_LEFT );
     text->SetVertJustify( GR_TEXT_V_ALIGN_TOP );
     text->SetVisible( OrcadDisplayPropVisible( aDisplay ) );
     appendPageItem( aScreen, text );
@@ -7034,7 +7019,7 @@ static std::optional<VECTOR2I> safeConnectivityLabelPosition( SCH_SCREEN* aScree
     if( !aSourceWires )
         return std::nullopt;
 
-    std::vector<SEG> wires;
+    std::vector<SEG>   wires;
     std::set<VECTOR2I> junctions;
     std::set<VECTOR2I> busEntries;
     std::set<VECTOR2I> pins;
@@ -7072,46 +7057,45 @@ static std::optional<VECTOR2I> safeConnectivityLabelPosition( SCH_SCREEN* aScree
         }
     }
 
-    auto safe =
-            [&]( const VECTOR2I& aCandidate )
-            {
-                if( busEntries.count( aCandidate ) )
-                    return false;
+    auto safe = [&]( const VECTOR2I& aCandidate )
+    {
+        if( busEntries.count( aCandidate ) )
+            return false;
 
-                int contacts = std::count_if( wires.begin(), wires.end(),
-                                              [&]( const SEG& wire )
-                                              {
-                                                  return wire.Contains( aCandidate );
-                                              } );
+        int contacts = std::count_if( wires.begin(), wires.end(),
+                                      [&]( const SEG& wire )
+                                      {
+                                          return wire.Contains( aCandidate );
+                                      } );
 
-                if( aSourceWires->empty() )
-                {
-                    // Coincident pins can require a junction dot without any crossing wires.
-                    return aCandidate == aPosition && contacts == 0
-                           && ( !junctions.count( aCandidate ) || pins.count( aCandidate ) );
-                }
+        if( aSourceWires->empty() )
+        {
+            // Coincident pins can require a junction dot without any crossing wires.
+            return aCandidate == aPosition && contacts == 0
+                   && ( !junctions.count( aCandidate ) || pins.count( aCandidate ) );
+        }
 
-                return !junctions.count( aCandidate ) && !pins.count( aCandidate ) && contacts <= 1;
-            };
+        return !junctions.count( aCandidate ) && !pins.count( aCandidate ) && contacts <= 1;
+    };
 
-    auto supported =
-            [&]( const SEG& aWire, const VECTOR2I& aCandidate )
-            {
-                return aWire.Contains( aCandidate )
-                       && std::any_of( aSourceWires->begin(), aSourceWires->end(),
-                                       [&]( const SEG& aSource )
-                                       {
-                                           return aSource.A != aSource.B && aSource.Contains( aCandidate )
-                                                  && ( aSource.B - aSource.A ).Cross( aWire.B - aWire.A ) == 0;
-                                       } );
-            };
+    auto supported = [&]( const SEG& aWire, const VECTOR2I& aCandidate )
+    {
+        return aWire.Contains( aCandidate )
+               && std::any_of( aSourceWires->begin(), aSourceWires->end(),
+                               [&]( const SEG& aSource )
+                               {
+                                   return aSource.A != aSource.B && aSource.Contains( aCandidate )
+                                          && ( aSource.B - aSource.A ).Cross( aWire.B - aWire.A ) == 0;
+                               } );
+    };
 
     if( safe( aPosition )
-        && ( aSourceWires->empty() || std::any_of( wires.begin(), wires.end(),
-                                                   [&]( const SEG& aWire )
-                                                   {
-                                                       return supported( aWire, aPosition );
-                                                   } ) ) )
+        && ( aSourceWires->empty()
+             || std::any_of( wires.begin(), wires.end(),
+                             [&]( const SEG& aWire )
+                             {
+                                 return supported( aWire, aPosition );
+                             } ) ) )
     {
         return aPosition;
     }
@@ -7124,43 +7108,40 @@ static std::optional<VECTOR2I> safeConnectivityLabelPosition( SCH_SCREEN* aScree
         if( !std::any_of( aSourceWires->begin(), aSourceWires->end(),
                           [&]( const SEG& aSource )
                           {
-                              return aSource.A != aSource.B
-                                     && ( aSource.B - aSource.A ).Cross( wire.B - wire.A ) == 0
+                              return aSource.A != aSource.B && ( aSource.B - aSource.A ).Cross( wire.B - wire.A ) == 0
                                      && ( aSource.Contains( wire.A ) || aSource.Contains( wire.B )
                                           || wire.Contains( aSource.A ) || wire.Contains( aSource.B ) );
                           } ) )
             continue;
 
         VECTOR2I delta = wire.B - wire.A;
-        int steps = std::gcd( std::abs( delta.x ), std::abs( delta.y ) );
+        int      steps = std::gcd( std::abs( delta.x ), std::abs( delta.y ) );
 
         if( !steps )
             continue;
 
-        VECTOR2I step = delta / steps;
+        VECTOR2I      step = delta / steps;
         std::set<int> offsets = { 0, steps, steps / 2 };
 
-        auto addOffset =
-                [&]( long double aOffset )
-                {
-                    if( aOffset < -2 || aOffset > steps + 2.0L )
-                        return;
+        auto addOffset = [&]( long double aOffset )
+        {
+            if( aOffset < -2 || aOffset > steps + 2.0L )
+                return;
 
-                    int offset = static_cast<int>( std::floor( aOffset ) );
+            int offset = static_cast<int>( std::floor( aOffset ) );
 
-                    for( int adjacent = -1; adjacent <= 2; ++adjacent )
-                    {
-                        if( offset + adjacent >= 0 && offset + adjacent <= steps )
-                            offsets.insert( offset + adjacent );
-                    }
-                };
+            for( int adjacent = -1; adjacent <= 2; ++adjacent )
+            {
+                if( offset + adjacent >= 0 && offset + adjacent <= steps )
+                    offsets.insert( offset + adjacent );
+            }
+        };
 
-        auto projection =
-                [&]( const VECTOR2I& aPoint ) -> long double
-                {
-                    return step.x ? ( (long double) aPoint.x - wire.A.x ) / step.x
-                                  : ( (long double) aPoint.y - wire.A.y ) / step.y;
-                };
+        auto projection = [&]( const VECTOR2I& aPoint ) -> long double
+        {
+            return step.x ? ( (long double) aPoint.x - wire.A.x ) / step.x
+                          : ( (long double) aPoint.y - wire.A.y ) / step.y;
+        };
 
         addOffset( projection( aPosition ) );
         long double inset = schIUScale.MilsToIU( 50 ) / std::hypot( step.x, step.y );
@@ -7172,7 +7153,7 @@ static std::optional<VECTOR2I> safeConnectivityLabelPosition( SCH_SCREEN* aScree
         {
             addOffset( projection( other.A ) );
             addOffset( projection( other.B ) );
-            VECTOR2I direction = other.B - other.A;
+            VECTOR2I    direction = other.B - other.A;
             long double denominator = (long double) step.x * direction.y - (long double) step.y * direction.x;
 
             if( denominator != 0 )
@@ -7216,8 +7197,8 @@ static std::optional<VECTOR2I> safeConnectivityLabelPosition( SCH_SCREEN* aScree
                                   int64_t left = ( aLeft - aPosition ).SquaredEuclideanNorm();
                                   int64_t right = ( aRight - aPosition ).SquaredEuclideanNorm();
                                   int64_t clearance = schIUScale.MilsToIU( 50 );
-                                  bool leftClear = left >= clearance * clearance;
-                                  bool rightClear = right >= clearance * clearance;
+                                  bool    leftClear = left >= clearance * clearance;
+                                  bool    rightClear = right >= clearance * clearance;
 
                                   return leftClear != rightClear ? leftClear : left < right;
                               } );
@@ -7252,15 +7233,15 @@ void ORCAD_CONVERTER::placeOffpageConnectors( const ORCAD_RAW_PAGE& aPage, SCH_S
         auto                      sourceWires = interfaceSourceWires( aPage, VECTOR2I( offpage.x, offpage.y ),
                                                                       { connector.logicalName, offpage.net }, net );
 
-        VECTOR2I originalPosition = OrcadDbuToIu( offpage.x, offpage.y );
+        VECTOR2I                originalPosition = OrcadDbuToIu( offpage.x, offpage.y );
         std::optional<VECTOR2I> position = safeConnectivityLabelPosition( aScreen, originalPosition, sourceWires );
 
         if( !position )
         {
             THROW_IO_ERROR( wxString::Format( _( "Page '%s': cannot place off-page connector '%s' at (%d, %d) "
-                                                "without a wire intersection." ),
-                                             FromOrcadString( aPage.name ), FromOrcadString( net ),
-                                             offpage.x, offpage.y ) );
+                                                 "without a wire intersection." ),
+                                              FromOrcadString( aPage.name ), FromOrcadString( net ), offpage.x,
+                                              offpage.y ) );
         }
 
         SCH_GLOBALLABEL* label = new SCH_GLOBALLABEL( *position, FromOrcadString( net ) );
@@ -7272,11 +7253,11 @@ void ORCAD_CONVERTER::placeOffpageConnectors( const ORCAD_RAW_PAGE& aPage, SCH_S
 
         // Some source off-page connectors also bind a drawn block's parent sheet pin.
         const auto& parentPins = aSheetPath.Last()->GetPins();
-        auto parentPin = std::find_if( parentPins.begin(), parentPins.end(),
-                                       [&]( const SCH_SHEET_PIN* aPin )
-                                       {
+        auto        parentPin = std::find_if( parentPins.begin(), parentPins.end(),
+                                              [&]( const SCH_SHEET_PIN* aPin )
+                                              {
                                            return aPin->GetText().CmpNoCase( label->GetText() ) == 0;
-                                       } );
+                                              } );
 
         if( aHierarchical && parentPin != parentPins.end() )
         {
@@ -7318,7 +7299,7 @@ void ORCAD_CONVERTER::placePorts( const ORCAD_RAW_PAGE& aPage, SCH_SCREEN* aScre
             for( const std::string& sourceName : sourceNames )
             {
                 std::string key = OrcadLower( sourceName );
-                auto depth = m_occurrenceNetNameMinDepth.find( key );
+                auto        depth = m_occurrenceNetNameMinDepth.find( key );
 
                 if( depth != m_occurrenceNetNameMinDepth.end() )
                     occurrenceNamesByDepth[depth->second].insert( sourceName );
@@ -7341,14 +7322,14 @@ void ORCAD_CONVERTER::placePorts( const ORCAD_RAW_PAGE& aPage, SCH_SCREEN* aScre
 
         auto sourceWires = interfaceSourceWires( aPage, pos, { port.logicalName, net }, net );
 
-        std::optional<VECTOR2I> position = safeConnectivityLabelPosition(
-                aScreen, OrcadDbuToIu( pos.x, pos.y ), sourceWires );
+        std::optional<VECTOR2I> position =
+                safeConnectivityLabelPosition( aScreen, OrcadDbuToIu( pos.x, pos.y ), sourceWires );
 
         if( !position )
         {
             THROW_IO_ERROR( wxString::Format( _( "Page '%s': cannot place port '%s' at (%d, %d) "
-                                                "without a wire intersection." ),
-                                             FromOrcadString( aPage.name ), FromOrcadString( net ), pos.x, pos.y ) );
+                                                 "without a wire intersection." ),
+                                              FromOrcadString( aPage.name ), FromOrcadString( net ), pos.x, pos.y ) );
         }
 
         // Symbol name encodes arrow direction, e.g. "PORTLEFT-L".
@@ -7478,10 +7459,8 @@ void ORCAD_CONVERTER::placeGraphics( const ORCAD_RAW_PAGE& aPage, SCH_SCREEN* aS
                     frame.lineWidth = 0;
                     frame.fillStyle = 1;
                     appendPageItem( aScreen,
-                                    makeSheetPoly( { OrcadDbuToIu( prim.x1, prim.y1 ),
-                                                     OrcadDbuToIu( prim.x2, prim.y1 ),
-                                                     OrcadDbuToIu( prim.x2, prim.y2 ),
-                                                     OrcadDbuToIu( prim.x1, prim.y2 ),
+                                    makeSheetPoly( { OrcadDbuToIu( prim.x1, prim.y1 ), OrcadDbuToIu( prim.x2, prim.y1 ),
+                                                     OrcadDbuToIu( prim.x2, prim.y2 ), OrcadDbuToIu( prim.x1, prim.y2 ),
                                                      OrcadDbuToIu( prim.x1, prim.y1 ) },
                                                    frame, frameColor, true, false ) );
                 }
@@ -7491,8 +7470,8 @@ void ORCAD_CONVERTER::placeGraphics( const ORCAD_RAW_PAGE& aPage, SCH_SCREEN* aS
 
             case ORCAD_PRIM_KIND::TEXT:
             {
-                wxString content = FromOrcadString( prim.text );
-                std::string sourceFace;
+                wxString          content = FromOrcadString( prim.text );
+                std::string       sourceFace;
                 const ORCAD_FONT* sourceFont = nullptr;
 
                 if( prim.fontIdx > 0 && prim.fontIdx <= static_cast<int>( m_design.library.fonts.size() ) )
@@ -7509,7 +7488,7 @@ void ORCAD_CONVERTER::placeGraphics( const ORCAD_RAW_PAGE& aPage, SCH_SCREEN* aS
                 if( content.IsEmpty() )
                     break;
 
-                VECTOR2I  scaledTextSize = textSize( prim.fontIdx, false );
+                VECTOR2I scaledTextSize = textSize( prim.fontIdx, false );
                 scaledTextSize.x = KiROUND( scaledTextSize.x * gfx.textScaleX );
                 scaledTextSize.y = KiROUND( scaledTextSize.y * gfx.textScaleY );
 
@@ -7524,18 +7503,17 @@ void ORCAD_CONVERTER::placeGraphics( const ORCAD_RAW_PAGE& aPage, SCH_SCREEN* aS
                 SCH_ITEM* item;
                 SCH_TEXT* multilineText = nullptr;
 
-                int anchorX = hasSourceAnchor || vertical || !hasBox ? prim.x1 : ( prim.x1 + prim.x2 ) / 2;
-                int anchorY = hasSourceAnchor || !vertical || !hasBox ? prim.y1 : ( prim.y1 + prim.y2 ) / 2;
-                VECTOR2I position = OrcadDbuToIu( anchorX, anchorY )
-                                    + ( vertical ? VECTOR2I( baseline, 0 ) : VECTOR2I( 0, baseline ) );
+                int       anchorX = hasSourceAnchor || vertical || !hasBox ? prim.x1 : ( prim.x1 + prim.x2 ) / 2;
+                int       anchorY = hasSourceAnchor || !vertical || !hasBox ? prim.y1 : ( prim.y1 + prim.y2 ) / 2;
+                VECTOR2I  position = OrcadDbuToIu( anchorX, anchorY )
+                                     + ( vertical ? VECTOR2I( baseline, 0 ) : VECTOR2I( 0, baseline ) );
                 SCH_TEXT* sheetText = new SCH_TEXT( position, content );
                 sheetText->SetMultilineAllowed( true );
                 multilineText = sheetText;
                 text = sheetText;
                 item = sheetText;
 
-                text->SetHorizJustify( hasBox && !hasSourceAnchor ? GR_TEXT_H_ALIGN_CENTER
-                                                                  : GR_TEXT_H_ALIGN_LEFT );
+                text->SetHorizJustify( hasBox && !hasSourceAnchor ? GR_TEXT_H_ALIGN_CENTER : GR_TEXT_H_ALIGN_LEFT );
                 text->SetVertJustify( GR_TEXT_V_ALIGN_TOP );
 
                 text->SetTextSize( scaledTextSize );
@@ -7553,8 +7531,7 @@ void ORCAD_CONVERTER::placeGraphics( const ORCAD_RAW_PAGE& aPage, SCH_SCREEN* aS
 
                     if( sourceFace == "arial narrow" && sourceFont->bold )
                     {
-                        sourceCellWidth = std::max( sourceCellWidth,
-                                                    ( std::abs( sourceFont->height ) + 1 ) / 2 );
+                        sourceCellWidth = std::max( sourceCellWidth, ( std::abs( sourceFont->height ) + 1 ) / 2 );
                     }
 
                     return sourceCellWidth;
@@ -7566,8 +7543,7 @@ void ORCAD_CONVERTER::placeGraphics( const ORCAD_RAW_PAGE& aPage, SCH_SCREEN* aS
                     int sourceHeightDbu = prim.y2 - prim.y1;
                     int sourceCellWidth = sourceCellWidthDbu();
 
-                    if( sourceWidthDbu > 0 && sourceCellWidth > 0
-                        && sourceHeightDbu <= std::abs( sourceFont->height )
+                    if( sourceWidthDbu > 0 && sourceCellWidth > 0 && sourceHeightDbu <= std::abs( sourceFont->height )
                         && static_cast<int>( text->GetText().length() ) * sourceCellWidth > sourceWidthDbu )
                     {
                         wxString original = text->GetText();
@@ -7603,7 +7579,7 @@ void ORCAD_CONVERTER::placeGraphics( const ORCAD_RAW_PAGE& aPage, SCH_SCREEN* aS
                 if( sourceFace == "elephant" )
                 {
                     VECTOR2I plotOffset = sheetText->GetSchematicTextOffset( nullptr )
-                                           + sheetText->GetOffsetToMatchSCH_FIELD( nullptr );
+                                          + sheetText->GetOffsetToMatchSCH_FIELD( nullptr );
                     sheetText->SetPosition( sheetText->GetPosition() - plotOffset );
                 }
 
@@ -7620,8 +7596,8 @@ void ORCAD_CONVERTER::placeGraphics( const ORCAD_RAW_PAGE& aPage, SCH_SCREEN* aS
                         while( lines.HasMoreTokens() )
                             maxCharacters = std::max( maxCharacters, lines.GetNextToken().length() );
 
-                        sourceLengthDbu = std::min( sourceLengthDbu,
-                                                    static_cast<int>( maxCharacters ) * sourceCellWidthDbu() );
+                        sourceLengthDbu =
+                                std::min( sourceLengthDbu, static_cast<int>( maxCharacters ) * sourceCellWidthDbu() );
                     }
 
                     int sourceLength = OrcadDbuToIu( sourceLengthDbu, 0 ).x;
@@ -7629,8 +7605,8 @@ void ORCAD_CONVERTER::placeGraphics( const ORCAD_RAW_PAGE& aPage, SCH_SCREEN* aS
 
                     if( sourceLength > 0 && renderedLength > 0 )
                     {
-                        scaledTextSize.x = KiROUND( static_cast<double>( scaledTextSize.x ) * sourceLength
-                                                   / renderedLength );
+                        scaledTextSize.x =
+                                KiROUND( static_cast<double>( scaledTextSize.x ) * sourceLength / renderedLength );
                         text->SetTextSize( scaledTextSize );
                     }
                 }
@@ -7650,17 +7626,14 @@ void ORCAD_CONVERTER::placeGraphics( const ORCAD_RAW_PAGE& aPage, SCH_SCREEN* aS
 
             case ORCAD_PRIM_KIND::LINE:
                 appendPageItem( aScreen,
-                                makeSheetPoly( { OrcadDbuToIu( prim.x1, prim.y1 ),
-                                                 OrcadDbuToIu( prim.x2, prim.y2 ) },
+                                makeSheetPoly( { OrcadDbuToIu( prim.x1, prim.y1 ), OrcadDbuToIu( prim.x2, prim.y2 ) },
                                                prim, graphicColor, false, gfx.useSymbolLineWidths ) );
                 break;
 
             case ORCAD_PRIM_KIND::RECTANGLE:
                 appendPageItem( aScreen,
-                                makeSheetPoly( { OrcadDbuToIu( prim.x1, prim.y1 ),
-                                                 OrcadDbuToIu( prim.x2, prim.y1 ),
-                                                 OrcadDbuToIu( prim.x2, prim.y2 ),
-                                                 OrcadDbuToIu( prim.x1, prim.y2 ),
+                                makeSheetPoly( { OrcadDbuToIu( prim.x1, prim.y1 ), OrcadDbuToIu( prim.x2, prim.y1 ),
+                                                 OrcadDbuToIu( prim.x2, prim.y2 ), OrcadDbuToIu( prim.x1, prim.y2 ),
                                                  OrcadDbuToIu( prim.x1, prim.y1 ) },
                                                prim, graphicColor, true, gfx.useSymbolLineWidths ) );
                 break;
@@ -7679,10 +7652,8 @@ void ORCAD_CONVERTER::placeGraphics( const ORCAD_RAW_PAGE& aPage, SCH_SCREEN* aS
                 if( prim.kind == ORCAD_PRIM_KIND::POLYGON )
                     pts.push_back( pts.front() );
 
-                appendPageItem( aScreen,
-                                makeSheetPoly( pts, prim, graphicColor,
-                                               prim.kind == ORCAD_PRIM_KIND::POLYGON,
-                                               gfx.useSymbolLineWidths ) );
+                appendPageItem( aScreen, makeSheetPoly( pts, prim, graphicColor, prim.kind == ORCAD_PRIM_KIND::POLYGON,
+                                                        gfx.useSymbolLineWidths ) );
                 break;
             }
 
@@ -7698,8 +7669,7 @@ void ORCAD_CONVERTER::placeGraphics( const ORCAD_RAW_PAGE& aPage, SCH_SCREEN* aS
                             pts.push_back( OrcadDbuToIu( pt.x, pt.y ) );
 
                         appendPageItem( aScreen,
-                                        makeSheetPoly( pts, prim, graphicColor, false,
-                                                       gfx.useSymbolLineWidths ) );
+                                        makeSheetPoly( pts, prim, graphicColor, false, gfx.useSymbolLineWidths ) );
                     }
 
                     break;
@@ -7715,8 +7685,7 @@ void ORCAD_CONVERTER::placeGraphics( const ORCAD_RAW_PAGE& aPage, SCH_SCREEN* aS
 
                     int lineWidth = gfx.useSymbolLineWidths ? OrcadLineWidthIu( prim.lineWidth )
                                                             : OrcadPageGraphicLineWidthIu( prim.lineWidth );
-                    shape->SetStroke( STROKE_PARAMS( lineWidth,
-                                                     OrcadLineStyle( prim.lineStyle ), graphicColor ) );
+                    shape->SetStroke( STROKE_PARAMS( lineWidth, OrcadLineStyle( prim.lineStyle ), graphicColor ) );
                     shape->SetFillMode( FILL_T::NO_FILL );
                     appendPageItem( aScreen, shape );
                 }
@@ -7764,10 +7733,8 @@ void ORCAD_CONVERTER::placeGraphics( const ORCAD_RAW_PAGE& aPage, SCH_SCREEN* aS
                     pts.push_back( dbuPointToIu( cx + rx * std::cos( a ), cy + ry * std::sin( a ) ) );
                 }
 
-                appendPageItem( aScreen,
-                                makeSheetPoly( pts, prim, graphicColor,
-                                               prim.kind == ORCAD_PRIM_KIND::ELLIPSE,
-                                               gfx.useSymbolLineWidths ) );
+                appendPageItem( aScreen, makeSheetPoly( pts, prim, graphicColor, prim.kind == ORCAD_PRIM_KIND::ELLIPSE,
+                                                        gfx.useSymbolLineWidths ) );
                 break;
             }
             }
@@ -7839,7 +7806,7 @@ void ORCAD_CONVERTER::placeBitmap( const ORCAD_PRIMITIVE& aPrim, SCH_SCREEN* aSc
             int maxHeight = static_cast<int>( std::clamp<int64_t>( static_cast<int64_t>( heightDbu ) * 4, 1, 4096 ) );
 
             if( OleRenderMetafilePreview( preview.data, maxWidth, maxHeight, image,
-                                            static_cast<double>( widthDbu ) / heightDbu, aUsedEmbeddedEmf ) )
+                                          static_cast<double>( widthDbu ) / heightDbu, aUsedEmbeddedEmf ) )
                 readOk = refImage.SetImage( image );
         }
     }
@@ -7854,8 +7821,8 @@ void ORCAD_CONVERTER::placeBitmap( const ORCAD_PRIMITIVE& aPrim, SCH_SCREEN* aSc
 
     if( const wxImage* sourceImage = refImage.GetImage().GetImageData() )
     {
-        VECTOR2I stretchedSize = OrcadStretchedImageSize( sourceImage->GetWidth(), sourceImage->GetHeight(),
-                                                         widthDbu, heightDbu );
+        VECTOR2I stretchedSize =
+                OrcadStretchedImageSize( sourceImage->GetWidth(), sourceImage->GetHeight(), widthDbu, heightDbu );
 
         if( stretchedSize.x != sourceImage->GetWidth() || stretchedSize.y != sourceImage->GetHeight() )
         {

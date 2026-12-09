@@ -17,8 +17,8 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef  UNITS_PROVIDER_H
-#define  UNITS_PROVIDER_H
+#ifndef UNITS_PROVIDER_H
+#define UNITS_PROVIDER_H
 
 #include <eda_units.h>
 #include <origin_transforms.h>
@@ -33,19 +33,18 @@ public:
     UNITS_PROVIDER( const EDA_IU_SCALE& aIuScale, EDA_UNITS aUnits ) :
             m_iuScale( aIuScale ),
             m_userUnits( aUnits )
-    {}
+    {
+    }
 
-    virtual ~UNITS_PROVIDER()
-    {}
+    virtual ~UNITS_PROVIDER() {}
 
     EDA_UNITS GetUserUnits() const { return m_userUnits; }
-    void SetUserUnits( EDA_UNITS aUnits ) { m_userUnits = aUnits; }
+    void      SetUserUnits( EDA_UNITS aUnits ) { m_userUnits = aUnits; }
 
     virtual void GetUnitPair( EDA_UNITS& aPrimaryUnit, EDA_UNITS& aSecondaryUnits )
     {
-        aPrimaryUnit    = GetUserUnits();
-        aSecondaryUnits = EDA_UNIT_UTILS::IsImperialUnit( aPrimaryUnit ) ? EDA_UNITS::MM
-                                                                         : EDA_UNITS::MILS;
+        aPrimaryUnit = GetUserUnits();
+        aSecondaryUnits = EDA_UNIT_UTILS::IsImperialUnit( aPrimaryUnit ) ? EDA_UNITS::MM : EDA_UNITS::MILS;
     }
 
     const EDA_IU_SCALE& GetIuScale() const { return m_iuScale; }
@@ -75,8 +74,8 @@ public:
     wxString StringFromValue( double aValue, bool aAddUnitLabel = false,
                               EDA_DATA_TYPE aType = EDA_DATA_TYPE::DISTANCE ) const
     {
-        return EDA_UNIT_UTILS::UI::StringFromValue( GetIuScale(), GetUnitsFromType( aType ), aValue,
-                                                    aAddUnitLabel, aType );
+        return EDA_UNIT_UTILS::UI::StringFromValue( GetIuScale(), GetUnitsFromType( aType ), aValue, aAddUnitLabel,
+                                                    aType );
     }
 
     /**
@@ -102,15 +101,14 @@ public:
         }
         else
         {
-            return EDA_UNIT_UTILS::UI::StringFromValue( GetIuScale(), GetUnitsFromType( aType ),
-                                                        aValue.value(), aAddUnitLabel, aType );
+            return EDA_UNIT_UTILS::UI::StringFromValue( GetIuScale(), GetUnitsFromType( aType ), aValue.value(),
+                                                        aAddUnitLabel, aType );
         }
     }
 
     wxString StringFromValue( const EDA_ANGLE& aValue, bool aAddUnitLabel = false ) const
     {
-        return EDA_UNIT_UTILS::UI::StringFromValue( unityScale, EDA_UNITS::DEGREES,
-                                                    aValue.AsDegrees(), aAddUnitLabel,
+        return EDA_UNIT_UTILS::UI::StringFromValue( unityScale, EDA_UNITS::DEGREES, aValue.AsDegrees(), aAddUnitLabel,
                                                     EDA_DATA_TYPE::DISTANCE );
     }
 
@@ -123,22 +121,21 @@ public:
     wxString MessageTextFromValue( double aValue, bool aAddUnitLabel = true,
                                    EDA_DATA_TYPE aType = EDA_DATA_TYPE::DISTANCE ) const
     {
-        return EDA_UNIT_UTILS::UI::MessageTextFromValue( GetIuScale(), GetUnitsFromType( aType ),
-                                                         aValue, aAddUnitLabel, aType );
+        return EDA_UNIT_UTILS::UI::MessageTextFromValue( GetIuScale(), GetUnitsFromType( aType ), aValue, aAddUnitLabel,
+                                                         aType );
     }
 
     wxString MessageTextFromValue( const EDA_ANGLE& aValue, bool aAddUnitLabel = true ) const
     {
-        return EDA_UNIT_UTILS::UI::MessageTextFromValue( unityScale, EDA_UNITS::DEGREES,
-                                                         aValue.AsDegrees(), aAddUnitLabel,
-                                                         EDA_DATA_TYPE::DISTANCE );
+        return EDA_UNIT_UTILS::UI::MessageTextFromValue( unityScale, EDA_UNITS::DEGREES, aValue.AsDegrees(),
+                                                         aAddUnitLabel, EDA_DATA_TYPE::DISTANCE );
     }
 
     wxString MessageTextFromUnscaledValue( double aValue, bool aAddUnitLabel = true,
                                            EDA_DATA_TYPE aType = EDA_DATA_TYPE::DISTANCE ) const
     {
-        return EDA_UNIT_UTILS::UI::MessageTextFromValue( unityScale, EDA_UNITS::UNSCALED,
-                                                         aValue, aAddUnitLabel, aType );
+        return EDA_UNIT_UTILS::UI::MessageTextFromValue( unityScale, EDA_UNITS::UNSCALED, aValue, aAddUnitLabel,
+                                                         aType );
     }
 
     wxString MessageTextFromMinOptMax( const MINOPTMAX<int>& aValue,
@@ -158,8 +155,8 @@ public:
      */
     int ValueFromString( const wxString& aTextValue, EDA_DATA_TYPE aType = EDA_DATA_TYPE::DISTANCE ) const
     {
-        double value = EDA_UNIT_UTILS::UI::DoubleValueFromString( GetIuScale(), GetUnitsFromType( aType ),
-                                                                  aTextValue, aType );
+        double value =
+                EDA_UNIT_UTILS::UI::DoubleValueFromString( GetIuScale(), GetUnitsFromType( aType ), aTextValue, aType );
 
 
         return KiROUND<double, int>( value );
@@ -182,16 +179,15 @@ public:
         if( aTextValue == NullUiString )
             return {};
 
-        double value = EDA_UNIT_UTILS::UI::DoubleValueFromString( GetIuScale(), GetUnitsFromType( aType ),
-                                                                  aTextValue, aType );
+        double value =
+                EDA_UNIT_UTILS::UI::DoubleValueFromString( GetIuScale(), GetUnitsFromType( aType ), aTextValue, aType );
 
         return KiROUND<double, int>( value );
     }
 
     EDA_ANGLE AngleValueFromString( const wxString& aTextValue ) const
     {
-        double angle = EDA_UNIT_UTILS::UI::DoubleValueFromString( GetIuScale(), EDA_UNITS::DEGREES,
-                                                                  aTextValue );
+        double angle = EDA_UNIT_UTILS::UI::DoubleValueFromString( GetIuScale(), EDA_UNITS::DEGREES, aTextValue );
 
         return EDA_ANGLE( angle, DEGREES_T );
     }
@@ -229,28 +225,23 @@ public:
         case EDA_UNITS::MM:
         case EDA_UNITS::UM:
         case EDA_UNITS::CM:
-        case EDA_UNITS::MILS:
-            return EDA_DATA_TYPE::DISTANCE;
+        case EDA_UNITS::MILS: return EDA_DATA_TYPE::DISTANCE;
 
-        case EDA_UNITS::DEGREES:
-            return EDA_DATA_TYPE::ANGLE;
+        case EDA_UNITS::DEGREES: return EDA_DATA_TYPE::ANGLE;
 
         case EDA_UNITS::PERCENT:
-        case EDA_UNITS::UNSCALED:
-            return EDA_DATA_TYPE::UNITLESS;
+        case EDA_UNITS::UNSCALED: return EDA_DATA_TYPE::UNITLESS;
 
         case EDA_UNITS::FS:
-        case EDA_UNITS::PS:
-            return EDA_DATA_TYPE::TIME;
+        case EDA_UNITS::PS: return EDA_DATA_TYPE::TIME;
 
         case EDA_UNITS::PS_PER_INCH:
         case EDA_UNITS::PS_PER_CM:
-        case EDA_UNITS::PS_PER_MM:
-            return EDA_DATA_TYPE::LENGTH_DELAY;
+        case EDA_UNITS::PS_PER_MM: return EDA_DATA_TYPE::LENGTH_DELAY;
         }
 
-        wxCHECK_MSG( false, EDA_DATA_TYPE::UNITLESS, wxString::Format( wxT( "Unhandled unit data type %d" ),
-                                                                       static_cast<int>( aUnits ) ) );
+        wxCHECK_MSG( false, EDA_DATA_TYPE::UNITLESS,
+                     wxString::Format( wxT( "Unhandled unit data type %d" ), static_cast<int>( aUnits ) ) );
 
         return EDA_DATA_TYPE::UNITLESS; // Note that this is unreachable but g++-12 doesn't know that.
     }
@@ -263,4 +254,4 @@ private:
     EDA_UNITS           m_userUnits;
 };
 
-#endif  // UNITS_PROVIDER_H
+#endif // UNITS_PROVIDER_H

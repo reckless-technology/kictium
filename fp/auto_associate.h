@@ -31,12 +31,12 @@
 class FOOTPRINT_EQUIVALENCE
 {
 public:
-    wxString    m_ComponentValue;   // The value of a component
-    wxString    m_FootprintFPID;    // the footprint LIB_ID corresponding to this value
+    wxString m_ComponentValue; // The value of a component
+    wxString m_FootprintFPID;  // the footprint LIB_ID corresponding to this value
 
     FOOTPRINT_EQUIVALENCE() {}
 };
 
-typedef boost::ptr_vector< FOOTPRINT_EQUIVALENCE > FOOTPRINT_EQUIVALENCE_LIST;
+typedef boost::ptr_vector<FOOTPRINT_EQUIVALENCE> FOOTPRINT_EQUIVALENCE_LIST;
 
-#endif      // ifndef AUTO_ASSOCIATE_H
+#endif // ifndef AUTO_ASSOCIATE_H

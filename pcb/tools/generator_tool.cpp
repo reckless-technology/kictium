@@ -99,20 +99,19 @@ void GENERATOR_TOOL::Reset( RESET_REASON aReason )
 
 bool GENERATOR_TOOL::Init()
 {
-    auto tuningPatternCondition =
-            []( const SELECTION& aSel )
+    auto tuningPatternCondition = []( const SELECTION& aSel )
+    {
+        for( EDA_ITEM* item : aSel )
+        {
+            if( PCB_GENERATOR* generator = dynamic_cast<PCB_GENERATOR*>( item ) )
             {
-                for( EDA_ITEM* item : aSel )
-                {
-                    if( PCB_GENERATOR* generator = dynamic_cast<PCB_GENERATOR*>( item ) )
-                    {
-                        if( generator->GetGeneratorType() == wxS( "tuning_pattern" ) )
-                            return true;
-                    }
-                }
+                if( generator->GetGeneratorType() == wxS( "tuning_pattern" ) )
+                    return true;
+            }
+        }
 
-                return false;
-            };
+        return false;
+    };
 
     // Add the generator control menus to relevant other tools
 
@@ -277,7 +276,8 @@ int GENERATOR_TOOL::RegenerateSelected( const TOOL_EVENT& aEvent [[maybe_unused]
     PCB_SELECTION_TOOL* selTool = m_toolMgr->GetTool<PCB_SELECTION_TOOL>();
 
     PCB_SELECTION sel = selTool->RequestSelection(
-            []( const VECTOR2I& aPt [[maybe_unused]], GENERAL_COLLECTOR& aCollector, PCB_SELECTION_TOOL* sTool [[maybe_unused]] )
+            []( const VECTOR2I& aPt [[maybe_unused]], GENERAL_COLLECTOR& aCollector,
+                PCB_SELECTION_TOOL* sTool [[maybe_unused]] )
             {
                 // Iterate from the back so we don't have to worry about removals.
                 for( int i = aCollector.GetCount() - 1; i >= 0; --i )
@@ -421,15 +421,15 @@ void GENERATOR_TOOL::setTransitions()
     // Generator actions
     Go( &GENERATOR_TOOL::ShowGeneratorsManager, PCB_ACTIONS::generatorsShowManager.MakeEvent() );
 
-    Go( &GENERATOR_TOOL::RegenerateAllOfType,   PCB_ACTIONS::regenerateAllTuning.MakeEvent() );
-    Go( &GENERATOR_TOOL::RegenerateAllOfType,   PCB_ACTIONS::regenerateAll.MakeEvent() );
-    Go( &GENERATOR_TOOL::RegenerateSelected,    PCB_ACTIONS::regenerateSelected.MakeEvent() );
+    Go( &GENERATOR_TOOL::RegenerateAllOfType, PCB_ACTIONS::regenerateAllTuning.MakeEvent() );
+    Go( &GENERATOR_TOOL::RegenerateAllOfType, PCB_ACTIONS::regenerateAll.MakeEvent() );
+    Go( &GENERATOR_TOOL::RegenerateSelected, PCB_ACTIONS::regenerateSelected.MakeEvent() );
 
-    Go( &GENERATOR_TOOL::GenEditAction,         PCB_ACTIONS::genStartEdit.MakeEvent() );
-    Go( &GENERATOR_TOOL::GenEditAction,         PCB_ACTIONS::genUpdateEdit.MakeEvent() );
-    Go( &GENERATOR_TOOL::GenEditAction,         PCB_ACTIONS::genFinishEdit.MakeEvent() );
-    Go( &GENERATOR_TOOL::GenEditAction,         PCB_ACTIONS::genCancelEdit.MakeEvent() );
-    Go( &GENERATOR_TOOL::GenEditAction,         PCB_ACTIONS::genRemove.MakeEvent() );
+    Go( &GENERATOR_TOOL::GenEditAction, PCB_ACTIONS::genStartEdit.MakeEvent() );
+    Go( &GENERATOR_TOOL::GenEditAction, PCB_ACTIONS::genUpdateEdit.MakeEvent() );
+    Go( &GENERATOR_TOOL::GenEditAction, PCB_ACTIONS::genFinishEdit.MakeEvent() );
+    Go( &GENERATOR_TOOL::GenEditAction, PCB_ACTIONS::genCancelEdit.MakeEvent() );
+    Go( &GENERATOR_TOOL::GenEditAction, PCB_ACTIONS::genRemove.MakeEvent() );
 
     Go( &GENERATOR_TOOL::MakeViaStackFromSelection, PCB_ACTIONS::makeViaStack.MakeEvent() );
 

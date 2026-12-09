@@ -68,7 +68,8 @@ BOOST_FIXTURE_TEST_CASE( DRCNetChainTuningProfiles, DRC_REGRESSION_TEST_FIXTURE 
         bds.m_DRCSeverities[DRCE_NET_CHAIN_TUNING_PROFILES] = SEVERITY::RPT_SEVERITY_ERROR;
 
         bds.m_DRCEngine->SetViolationHandler(
-                [&]( const std::shared_ptr<DRC_ITEM>& aItem, const VECTOR2I& aPos [[maybe_unused]], int aLayer [[maybe_unused]],
+                [&]( const std::shared_ptr<DRC_ITEM>& aItem, const VECTOR2I& aPos [[maybe_unused]],
+                     int                                       aLayer [[maybe_unused]],
                      const std::function<void( PCB_MARKER* )>& aPathGenerator [[maybe_unused]] )
                 {
                     if( bds.GetSeverity( aItem->GetErrorCode() ) == SEVERITY::RPT_SEVERITY_ERROR )

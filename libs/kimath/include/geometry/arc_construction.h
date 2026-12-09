@@ -33,9 +33,9 @@ namespace KIGEOM
 
 struct ARC_SOLUTION
 {
-    bool     valid = false;   ///< False for degenerate input (collinear points, zero chord, etc)
+    bool     valid = false; ///< False for degenerate input (collinear points, zero chord, etc)
     VECTOR2I start;
-    VECTOR2I mid;             ///< The point on the arc halfway along the sweep
+    VECTOR2I mid; ///< The point on the arc halfway along the sweep
     VECTOR2I end;
     VECTOR2D center;
     double   radius = 0.0;

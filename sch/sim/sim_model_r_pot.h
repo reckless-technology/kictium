@@ -41,7 +41,7 @@ public:
     SIM_MODEL_R_POT();
 
     const PARAM* GetTunerParam() const override { return FindParam( "pos" ); }
-    bool HasPrimaryValue() const override { return true; }
+    bool         HasPrimaryValue() const override { return true; }
 
     std::vector<std::string> GetPinNames() const override { return { "r0", "wiper", "r1" }; }
 

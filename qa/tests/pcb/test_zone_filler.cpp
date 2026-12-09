@@ -48,25 +48,23 @@
 
 /// Assert every outline in @p aFill has at least @p aMinArea — used to verify
 /// thieving stamps survived the fill unclipped.
-static void CheckAllOutlineAreasAtLeast( const std::shared_ptr<SHAPE_POLY_SET>& aFill,
-                                         double aMinArea, const wxString& aLabel )
+static void CheckAllOutlineAreasAtLeast( const std::shared_ptr<SHAPE_POLY_SET>& aFill, double aMinArea,
+                                         const wxString& aLabel )
 {
     for( int ii = 0; ii < aFill->OutlineCount(); ++ii )
     {
         const double area = std::abs( aFill->Outline( ii ).Area() );
 
-        BOOST_CHECK_MESSAGE( area >= aMinArea,
-                             wxString::Format( "%s %d area %.0f IU^2 below %.0f IU^2; partial "
-                                               "stamps should not survive.",
-                                               aLabel, ii, area, aMinArea ) );
+        BOOST_CHECK_MESSAGE( area >= aMinArea, wxString::Format( "%s %d area %.0f IU^2 below %.0f IU^2; partial "
+                                                                 "stamps should not survive.",
+                                                                 aLabel, ii, area, aMinArea ) );
     }
 }
 
 
 struct ZONE_FILL_TEST_FIXTURE
 {
-    ZONE_FILL_TEST_FIXTURE()
-    { }
+    ZONE_FILL_TEST_FIXTURE() {}
 
     SETTINGS_MANAGER       m_settingsManager;
     std::unique_ptr<BOARD> m_board;
@@ -123,10 +121,11 @@ BOOST_FIXTURE_TEST_CASE( BasicZoneFills, ZONE_FILL_TEST_FIXTURE )
     bool foundArc12Error = false;
     bool foundOtherError = false;
 
-    bds.m_DRCEngine->InitEngine( wxFileName() );     // Just to be sure to be sure
+    bds.m_DRCEngine->InitEngine( wxFileName() ); // Just to be sure to be sure
 
     bds.m_DRCEngine->SetViolationHandler(
-            [&]( const std::shared_ptr<DRC_ITEM>& aItem, const VECTOR2I& aPos [[maybe_unused]], int aLayer [[maybe_unused]],
+            [&]( const std::shared_ptr<DRC_ITEM>& aItem, const VECTOR2I& aPos [[maybe_unused]],
+                 int                                       aLayer [[maybe_unused]],
                  const std::function<void( PCB_MARKER* )>& aPathGenerator [[maybe_unused]] )
             {
                 if( aItem->GetErrorCode() == DRCE_CLEARANCE )
@@ -139,18 +138,28 @@ BOOST_FIXTURE_TEST_CASE( BasicZoneFills, ZONE_FILL_TEST_FIXTURE )
                     PAD*        pad_b = dynamic_cast<PAD*>( item_b );
                     PCB_TRACK*  trk_b = dynamic_cast<PCB_TRACK*>( item_b );
 
-                    if(      pad_a && pad_a->GetNumber() == "2" ) foundPad2Error = true;
-                    else if( pad_a && pad_a->GetNumber() == "4" ) foundPad4Error = true;
-                    else if( pad_a && pad_a->GetNumber() == "6" ) foundPad6Error = true;
-                    else if( pad_b && pad_b->GetNumber() == "2" ) foundPad2Error = true;
-                    else if( pad_b && pad_b->GetNumber() == "4" ) foundPad4Error = true;
-                    else if( pad_b && pad_b->GetNumber() == "6" ) foundPad6Error = true;
-                    else if( trk_a && trk_a->m_Uuid == arc8 )     foundArc8Error = true;
-                    else if( trk_a && trk_a->m_Uuid == arc12 )    foundArc12Error = true;
-                    else if( trk_b && trk_b->m_Uuid == arc8 )     foundArc8Error = true;
-                    else if( trk_b && trk_b->m_Uuid == arc12 )    foundArc12Error = true;
-                    else                                          foundOtherError = true;
-
+                    if( pad_a && pad_a->GetNumber() == "2" )
+                        foundPad2Error = true;
+                    else if( pad_a && pad_a->GetNumber() == "4" )
+                        foundPad4Error = true;
+                    else if( pad_a && pad_a->GetNumber() == "6" )
+                        foundPad6Error = true;
+                    else if( pad_b && pad_b->GetNumber() == "2" )
+                        foundPad2Error = true;
+                    else if( pad_b && pad_b->GetNumber() == "4" )
+                        foundPad4Error = true;
+                    else if( pad_b && pad_b->GetNumber() == "6" )
+                        foundPad6Error = true;
+                    else if( trk_a && trk_a->m_Uuid == arc8 )
+                        foundArc8Error = true;
+                    else if( trk_a && trk_a->m_Uuid == arc12 )
+                        foundArc12Error = true;
+                    else if( trk_b && trk_b->m_Uuid == arc8 )
+                        foundArc8Error = true;
+                    else if( trk_b && trk_b->m_Uuid == arc12 )
+                        foundArc12Error = true;
+                    else
+                        foundOtherError = true;
                 }
             } );
 
@@ -192,20 +201,10 @@ BOOST_FIXTURE_TEST_CASE( NotchedZones, ZONE_FILL_TEST_FIXTURE )
 
 
 static const std::vector<wxString> RegressionZoneFillTests_tests = {
-    "issue18",
-    "issue2568",
-    "issue3812",
-    "issue5102",
-    "issue5313",
-    "issue5320",
-    "issue5567",
-    "issue5830",
-    "issue6039",
-    "issue6260",
-    "issue6284",
-    "issue7086",
-    "issue14294",   // Bad Clipper2 fill
-    "fill_bad"      // Missing zone clearance expansion
+    "issue18",    "issue2568", "issue3812", "issue5102", "issue5313", "issue5320",
+    "issue5567",  "issue5830", "issue6039", "issue6260", "issue6284", "issue7086",
+    "issue14294", // Bad Clipper2 fill
+    "fill_bad"    // Missing zone clearance expansion
 };
 
 
@@ -221,7 +220,8 @@ BOOST_DATA_TEST_CASE_F( ZONE_FILL_TEST_FIXTURE, RegressionZoneFillTests,
     std::vector<DRC_ITEM> violations;
 
     bds.m_DRCEngine->SetViolationHandler(
-            [&]( const std::shared_ptr<DRC_ITEM>& aItem, const VECTOR2I& aPos [[maybe_unused]], int aLayer [[maybe_unused]],
+            [&]( const std::shared_ptr<DRC_ITEM>& aItem, const VECTOR2I& aPos [[maybe_unused]],
+                 int                                       aLayer [[maybe_unused]],
                  const std::function<void( PCB_MARKER* )>& aPathGenerator [[maybe_unused]] )
             {
                 if( aItem->GetErrorCode() == DRCE_CLEARANCE )
@@ -232,7 +232,7 @@ BOOST_DATA_TEST_CASE_F( ZONE_FILL_TEST_FIXTURE, RegressionZoneFillTests,
 
     if( violations.empty() )
     {
-        BOOST_CHECK_EQUAL( 1, 1 );  // quiet "did not check any assertions" warning
+        BOOST_CHECK_EQUAL( 1, 1 ); // quiet "did not check any assertions" warning
         BOOST_TEST_MESSAGE( wxString::Format( "Zone fill regression: %s passed", relPath ) );
     }
     else
@@ -278,8 +278,8 @@ BOOST_FIXTURE_TEST_CASE( ZoneFillClearsLineEndings, ZONE_FILL_TEST_FIXTURE )
         return;
     }
 
-    UNITS_PROVIDER            unitsProvider( pcbIUScale, EDA_UNITS::INCH );
-    BOARD_RC_ITEM_RESOLVER    resolver( *m_board );
+    UNITS_PROVIDER         unitsProvider( pcbIUScale, EDA_UNITS::INCH );
+    BOARD_RC_ITEM_RESOLVER resolver( *m_board );
 
     for( const DRC_ITEM& item : violations )
         BOOST_TEST_MESSAGE( item.ShowReport( &unitsProvider, RPT_SEVERITY_ERROR, resolver ) );
@@ -310,63 +310,64 @@ BOOST_FIXTURE_TEST_CASE( RegressionZoneClearanceWithIterativeRefill, ZONE_FILL_T
         ~ScopeGuard() { ref = orig; }
     } guard{ cfg.m_ZoneFillIterativeRefill, originalIterativeRefill };
 
-    auto runDrcClearanceCheck =
-            [this]( bool aIterative ) -> int
-            {
-                ADVANCED_CFG& innerCfg = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() );
-                innerCfg.m_ZoneFillIterativeRefill = aIterative;
+    auto runDrcClearanceCheck = [this]( bool aIterative ) -> int
+    {
+        ADVANCED_CFG& innerCfg = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() );
+        innerCfg.m_ZoneFillIterativeRefill = aIterative;
 
-                KI_TEST::LoadBoard( m_settingsManager, "issue23053/issue23053", m_board );
+        KI_TEST::LoadBoard( m_settingsManager, "issue23053/issue23053", m_board );
 
-                BOARD_DESIGN_SETTINGS& bds = m_board->GetDesignSettings();
+        BOARD_DESIGN_SETTINGS& bds = m_board->GetDesignSettings();
 
-                KI_TEST::FillZones( m_board.get() );
+        KI_TEST::FillZones( m_board.get() );
 
-                std::vector<DRC_ITEM> violations;
+        std::vector<DRC_ITEM> violations;
 
-                BOARD_RC_ITEM_RESOLVER resolver( *m_board );
-                UNITS_PROVIDER unitsProvider( pcbIUScale, EDA_UNITS::MM );
+        BOARD_RC_ITEM_RESOLVER resolver( *m_board );
+        UNITS_PROVIDER         unitsProvider( pcbIUScale, EDA_UNITS::MM );
 
-                bds.m_DRCEngine->SetViolationHandler(
-                        [&]( const std::shared_ptr<DRC_ITEM>& aItem, const VECTOR2I& aPos [[maybe_unused]], int aLayer [[maybe_unused]],
-                             const std::function<void( PCB_MARKER* )>& aPathGenerator [[maybe_unused]] )
+        bds.m_DRCEngine->SetViolationHandler(
+                [&]( const std::shared_ptr<DRC_ITEM>& aItem, const VECTOR2I& aPos [[maybe_unused]],
+                     int                                       aLayer [[maybe_unused]],
+                     const std::function<void( PCB_MARKER* )>& aPathGenerator [[maybe_unused]] )
+                {
+                    if( aItem->GetErrorCode() == DRCE_CLEARANCE )
+                    {
+                        BOARD_ITEM* itemA = m_board->ResolveItem( aItem->GetMainItemID() );
+                        BOARD_ITEM* itemB = m_board->ResolveItem( aItem->GetAuxItemID() );
+
+                        if( dynamic_cast<ZONE*>( itemA ) && dynamic_cast<ZONE*>( itemB ) )
                         {
-                            if( aItem->GetErrorCode() == DRCE_CLEARANCE )
-                            {
-                                BOARD_ITEM* itemA = m_board->ResolveItem( aItem->GetMainItemID() );
-                                BOARD_ITEM* itemB = m_board->ResolveItem( aItem->GetAuxItemID() );
+                            violations.push_back( *aItem );
 
-                                if( dynamic_cast<ZONE*>( itemA ) && dynamic_cast<ZONE*>( itemB ) )
-                                {
-                                    violations.push_back( *aItem );
+                            BOOST_TEST_MESSAGE( aItem->ShowReport( &unitsProvider, RPT_SEVERITY_ERROR, resolver ) );
+                        }
+                    }
+                } );
 
-                                    BOOST_TEST_MESSAGE( aItem->ShowReport( &unitsProvider, RPT_SEVERITY_ERROR,
-                                                                           resolver ) );
-                                }
-                            }
-                        } );
+        bds.m_DRCEngine->RunTests( EDA_UNITS::MM, true, false );
 
-                bds.m_DRCEngine->RunTests( EDA_UNITS::MM, true, false );
-
-                return static_cast<int>( violations.size() );
-            };
+        return static_cast<int>( violations.size() );
+    };
 
     int iterativeViolations = runDrcClearanceCheck( true );
 
     BOOST_CHECK_MESSAGE( iterativeViolations == 0,
                          wxString::Format( "Iterative refill produced %d zone-to-zone clearance "
-                                           "violations (expected 0)", iterativeViolations ) );
+                                           "violations (expected 0)",
+                                           iterativeViolations ) );
 
     int nonIterativeViolations = runDrcClearanceCheck( false );
 
     BOOST_CHECK_MESSAGE( nonIterativeViolations == 0,
                          wxString::Format( "Non-iterative refill produced %d zone-to-zone clearance "
-                                           "violations (expected 0)", nonIterativeViolations ) );
+                                           "violations (expected 0)",
+                                           nonIterativeViolations ) );
 }
 
 
 static const std::vector<wxString> RegressionSliverZoneFillTests_tests = {
-    "issue16182"    // Slivers
+    "issue16182" // Slivers
 };
 
 
@@ -382,7 +383,8 @@ BOOST_DATA_TEST_CASE_F( ZONE_FILL_TEST_FIXTURE, RegressionSliverZoneFillTests,
     std::vector<DRC_ITEM> violations;
 
     bds.m_DRCEngine->SetViolationHandler(
-            [&]( const std::shared_ptr<DRC_ITEM>& aItem, const VECTOR2I& aPos [[maybe_unused]], int aLayer [[maybe_unused]],
+            [&]( const std::shared_ptr<DRC_ITEM>& aItem, const VECTOR2I& aPos [[maybe_unused]],
+                 int                                       aLayer [[maybe_unused]],
                  const std::function<void( PCB_MARKER* )>& aPathGenerator [[maybe_unused]] )
             {
                 if( aItem->GetErrorCode() == DRCE_COPPER_SLIVER )
@@ -393,7 +395,7 @@ BOOST_DATA_TEST_CASE_F( ZONE_FILL_TEST_FIXTURE, RegressionSliverZoneFillTests,
 
     if( violations.empty() )
     {
-        BOOST_CHECK_EQUAL( 1, 1 );  // quiet "did not check any assertions" warning
+        BOOST_CHECK_EQUAL( 1, 1 ); // quiet "did not check any assertions" warning
         BOOST_TEST_MESSAGE( wxString::Format( "Zone fill copper sliver regression: %s passed", relPath ) );
     }
     else
@@ -410,8 +412,8 @@ BOOST_DATA_TEST_CASE_F( ZONE_FILL_TEST_FIXTURE, RegressionSliverZoneFillTests,
 }
 
 
-static const std::vector<std::pair<wxString,int>> RegressionTeardropFill_tests = {
-        { "teardrop_issue_JPC2", 5 },    // Arcs with teardrops connecting to pads
+static const std::vector<std::pair<wxString, int>> RegressionTeardropFill_tests = {
+    { "teardrop_issue_JPC2", 5 }, // Arcs with teardrops connecting to pads
 };
 
 
@@ -419,7 +421,7 @@ BOOST_DATA_TEST_CASE_F( ZONE_FILL_TEST_FIXTURE, RegressionTeardropFill,
                         boost::unit_test::data::make( RegressionTeardropFill_tests ), test )
 {
     const wxString& relPath = test.first;
-    const int count = test.second;
+    const int       count = test.second;
 
     KI_TEST::LoadBoard( m_settingsManager, relPath, m_board );
     KI_TEST::FillZones( m_board.get() );
@@ -432,16 +434,16 @@ BOOST_DATA_TEST_CASE_F( ZONE_FILL_TEST_FIXTURE, RegressionTeardropFill,
             zoneCount++;
     }
 
-    BOOST_CHECK_MESSAGE( zoneCount == count, "Expected " << count << " teardrop zones in " << relPath << ", found "
-                                                         << zoneCount );
+    BOOST_CHECK_MESSAGE( zoneCount == count,
+                         "Expected " << count << " teardrop zones in " << relPath << ", found " << zoneCount );
 }
 
 
 BOOST_FIXTURE_TEST_CASE( RegressionNetTie, ZONE_FILL_TEST_FIXTURE )
 {
-
-    std::vector<wxString> tests = { { "issue19956/issue19956" }    // Arcs with teardrops connecting to pads
-                                  };
+    std::vector<wxString> tests = {
+        { "issue19956/issue19956" } // Arcs with teardrops connecting to pads
+    };
 
     for( const wxString& relPath : tests )
     {
@@ -463,8 +465,7 @@ BOOST_FIXTURE_TEST_CASE( RegressionNetTie, ZONE_FILL_TEST_FIXTURE )
                                                            "is connected to zone with net code %s",
                                                            pad->GetNumber(),
                                                            pad->GetParentFootprint()->GetReferenceAsString(),
-                                                           pad->GetNetname(),
-                                                           zone->GetNetname() ) );
+                                                           pad->GetNetname(), zone->GetNetname() ) );
                 }
             }
         }
@@ -521,7 +522,7 @@ BOOST_FIXTURE_TEST_CASE( RegressionZonePriorityIsolatedIslands, ZONE_FILL_TEST_F
 
     // Calculate board outline area
     SHAPE_POLY_SET boardOutline;
-    bool hasOutline = m_board->GetBoardPolygonOutlines( boardOutline, true );
+    bool           hasOutline = m_board->GetBoardPolygonOutlines( boardOutline, true );
     BOOST_REQUIRE_MESSAGE( hasOutline, "Board outline not found" );
 
     double boardArea = 0.0;
@@ -538,9 +539,7 @@ BOOST_FIXTURE_TEST_CASE( RegressionZonePriorityIsolatedIslands, ZONE_FILL_TEST_F
     double fillRatio = gndFilledArea / boardArea;
 
     BOOST_TEST_MESSAGE( wxString::Format( "Board area: %.2f sq mm, GND filled area: %.2f sq mm, Fill ratio: %.1f%%",
-                                          boardArea / 1e6,
-                                          gndFilledArea / 1e6,
-                                          fillRatio * 100.0 ) );
+                                          boardArea / 1e6, gndFilledArea / 1e6, fillRatio * 100.0 ) );
 
     BOOST_CHECK_MESSAGE( fillRatio >= 0.25,
                          wxString::Format( "GND zone fill ratio %.1f%% is less than expected 25%%. This indicates "
@@ -637,8 +636,7 @@ BOOST_FIXTURE_TEST_CASE( RegressionViaFlashingUnreachableZone, ZONE_FILL_TEST_FI
     }
 
     BOOST_TEST_MESSAGE( wxString::Format( "Total conditional vias: %d, Vias with unreachable flashing: %d",
-                                          totalConditionalVias,
-                                          viasWithUnreachableFlashing ) );
+                                          totalConditionalVias, viasWithUnreachableFlashing ) );
 
     BOOST_CHECK_MESSAGE( viasWithUnreachableFlashing == 0,
                          wxString::Format( "Found %d vias flashed on zone layers where the zone fill doesn't "
@@ -699,24 +697,21 @@ BOOST_FIXTURE_TEST_CASE( RegressionViaZoneNetShort, ZONE_FILL_TEST_FIXTURE )
                     continue;
 
                 const std::shared_ptr<SHAPE_POLY_SET>& fill = zone->GetFilledPolysList( layer );
-                int viaRadius = via->GetWidth( layer ) / 2;
+                int                                    viaRadius = via->GetWidth( layer ) / 2;
 
                 if( fill->Contains( viaCenter, -1, viaRadius ) )
                 {
                     BOOST_TEST_MESSAGE( wxString::Format( "Via at (%d, %d) on net %s is flashing on layer %s where "
                                                           "zone net %s is filled - this creates a short!",
-                                                          viaCenter.x, viaCenter.y,
-                                                          via->GetNetname(),
-                                                          m_board->GetLayerName( layer ),
-                                                          zone->GetNetname() ) );
+                                                          viaCenter.x, viaCenter.y, via->GetNetname(),
+                                                          m_board->GetLayerName( layer ), zone->GetNetname() ) );
                     viasShortingZones++;
                 }
             }
         }
     }
 
-    BOOST_TEST_MESSAGE( wxString::Format( "Total conditional vias: %d, Vias shorting zones: %d",
-                                          totalConditionalVias,
+    BOOST_TEST_MESSAGE( wxString::Format( "Total conditional vias: %d, Vias shorting zones: %d", totalConditionalVias,
                                           viasShortingZones ) );
 
     BOOST_CHECK_MESSAGE( viasShortingZones == 0,
@@ -740,8 +735,7 @@ BOOST_FIXTURE_TEST_CASE( RegressionViaZoneNetShort, ZONE_FILL_TEST_FIXTURE )
  */
 BOOST_FIXTURE_TEST_CASE( HatchZoneThermalConnectivity, ZONE_FILL_TEST_FIXTURE )
 {
-    KI_TEST::LoadBoard( m_settingsManager, "hatch_thermal_connectivity/hatch_thermal_connectivity",
-                        m_board );
+    KI_TEST::LoadBoard( m_settingsManager, "hatch_thermal_connectivity/hatch_thermal_connectivity", m_board );
 
     KI_TEST::FillZones( m_board.get() );
 
@@ -843,7 +837,7 @@ BOOST_FIXTURE_TEST_CASE( RegressionIterativeRefillRespectsKeepouts, ZONE_FILL_TE
     struct ScopeGuard
     {
         bool& ref;
-        bool orig;
+        bool  orig;
         ~ScopeGuard() { ref = orig; }
     } guard{ cfg.m_ZoneFillIterativeRefill, originalIterativeRefill };
 
@@ -900,8 +894,7 @@ BOOST_FIXTURE_TEST_CASE( RegressionIterativeRefillRespectsKeepouts, ZONE_FILL_TE
                     if( intersectionArea > 1e6 )
                     {
                         BOOST_TEST_MESSAGE( wxString::Format( "Zone %s fill on layer %s overlaps keepout by %.2f sq mm",
-                                                              zone->GetNetname(),
-                                                              m_board->GetLayerName( layer ),
+                                                              zone->GetNetname(), m_board->GetLayerName( layer ),
                                                               intersectionArea / 1e6 ) );
                         violationCount++;
                     }
@@ -937,8 +930,8 @@ BOOST_FIXTURE_TEST_CASE( RegressionTHPadInnerLayerFlashing, ZONE_FILL_TEST_FIXTU
     KI_TEST::FillZones( m_board.get() );
 
     PCB_LAYER_ID in2Cu = m_board->GetLayerID( wxT( "In2.Cu" ) );
-    int padsWithMissingFlashing = 0;
-    int totalConditionalPads = 0;
+    int          padsWithMissingFlashing = 0;
+    int          totalConditionalPads = 0;
 
     for( FOOTPRINT* footprint : m_board->Footprints() )
     {
@@ -980,9 +973,7 @@ BOOST_FIXTURE_TEST_CASE( RegressionTHPadInnerLayerFlashing, ZONE_FILL_TEST_FIXTU
             {
                 BOOST_TEST_MESSAGE( wxString::Format( "Pad %s at (%d, %d) on net %s is inside zone but not flashing "
                                                       "on In2.Cu",
-                                                      pad->GetNumber(),
-                                                      pad->GetPosition().x,
-                                                      pad->GetPosition().y,
+                                                      pad->GetNumber(), pad->GetPosition().x, pad->GetPosition().y,
                                                       pad->GetNetname() ) );
                 padsWithMissingFlashing++;
             }
@@ -990,8 +981,7 @@ BOOST_FIXTURE_TEST_CASE( RegressionTHPadInnerLayerFlashing, ZONE_FILL_TEST_FIXTU
     }
 
     BOOST_TEST_MESSAGE( wxString::Format( "Total conditional pads: %d, Pads with missing flashing: %d",
-                                          totalConditionalPads,
-                                          padsWithMissingFlashing ) );
+                                          totalConditionalPads, padsWithMissingFlashing ) );
 
     BOOST_CHECK_MESSAGE( padsWithMissingFlashing == 0,
                          wxString::Format( "Found %d TH pads that should flash on inner layers but don't. This "
@@ -1056,11 +1046,9 @@ BOOST_FIXTURE_TEST_CASE( RegressionThermalReliefAnnularRing45, ZONE_FILL_TEST_FI
                 {
                     BOOST_TEST_MESSAGE( wxString::Format( "Pad %s (drill %.2f mm, spoke angle %.0f deg) on net %s "
                                                           "is inside the zone but not flashing on %s",
-                                                          pad->GetNumber(),
-                                                          pcbIUScale.IUTomm( pad->GetDrillSize().x ),
+                                                          pad->GetNumber(), pcbIUScale.IUTomm( pad->GetDrillSize().x ),
                                                           pad->GetThermalSpokeAngle( PADSTACK::ALL_LAYERS ).AsDegrees(),
-                                                          pad->GetNetname(),
-                                                          m_board->GetLayerName( layer ) ) );
+                                                          pad->GetNetname(), m_board->GetLayerName( layer ) ) );
                     padsWithMissingFlashing++;
                 }
             }
@@ -1068,8 +1056,7 @@ BOOST_FIXTURE_TEST_CASE( RegressionThermalReliefAnnularRing45, ZONE_FILL_TEST_FI
     }
 
     BOOST_TEST_MESSAGE( wxString::Format( "Pads inside inner-layer zones: %d, missing flashing: %d",
-                                          totalConditionalPads,
-                                          padsWithMissingFlashing ) );
+                                          totalConditionalPads, padsWithMissingFlashing ) );
 
     BOOST_CHECK_MESSAGE( padsWithMissingFlashing == 0,
                          wxString::Format( "Found %d TH pads inside a same-net inner-layer zone that lost their "
@@ -1098,7 +1085,7 @@ BOOST_FIXTURE_TEST_CASE( RegressionRoundRectTeardropGeometry, ZONE_FILL_TEST_FIX
     toolMgr.RegisterTool( dummyTool );
 
     // Generate teardrops
-    BOARD_COMMIT commit( dummyTool );
+    BOARD_COMMIT     commit( dummyTool );
     TEARDROP_MANAGER teardropMgr( m_board.get(), &toolMgr );
     teardropMgr.UpdateTeardrops( commit, nullptr, nullptr, true );
 
@@ -1106,7 +1093,7 @@ BOOST_FIXTURE_TEST_CASE( RegressionRoundRectTeardropGeometry, ZONE_FILL_TEST_FIX
         commit.Push( _( "Add teardrops" ), SKIP_UNDO | SKIP_SET_DIRTY );
 
     // Find teardrop zones
-    int teardropCount = 0;
+    int  teardropCount = 0;
     bool foundBadTeardrop = false;
 
     for( ZONE* zone : m_board->Zones() )
@@ -1153,7 +1140,7 @@ BOOST_FIXTURE_TEST_CASE( RegressionRoundRectTeardropGeometry, ZONE_FILL_TEST_FIX
         {
             BOOST_TEST_MESSAGE( wxString::Format( "Teardrop has %d concave vertices, indicating possible corner "
                                                   "intersection",
-                                                   concaveCount ) );
+                                                  concaveCount ) );
             foundBadTeardrop = true;
         }
     }
@@ -1180,7 +1167,7 @@ BOOST_FIXTURE_TEST_CASE( RegressionTeardropSpike, ZONE_FILL_TEST_FIXTURE )
     KI_TEST::DUMMY_TOOL* dummyTool = new KI_TEST::DUMMY_TOOL();
     toolMgr.RegisterTool( dummyTool );
 
-    BOARD_COMMIT commit( dummyTool );
+    BOARD_COMMIT     commit( dummyTool );
     TEARDROP_MANAGER teardropMgr( m_board.get(), &toolMgr );
     teardropMgr.UpdateTeardrops( commit, nullptr, nullptr, true );
 
@@ -1225,8 +1212,7 @@ BOOST_FIXTURE_TEST_CASE( RegressionTeardropSpike, ZONE_FILL_TEST_FIXTURE )
 
         // Inflate by a full track width so the teardrop's flare toward the pad, which is
         // legitimately wider than the bare track, is comfortably inside the corridor.
-        corridor.Inflate( pcbIUScale.mmToIU( 0.127 ), CORNER_STRATEGY::ROUND_ALL_CORNERS,
-                          maxError );
+        corridor.Inflate( pcbIUScale.mmToIU( 0.127 ), CORNER_STRATEGY::ROUND_ALL_CORNERS, maxError );
         corridor.Simplify();
 
         SHAPE_POLY_SET outside = *zone->Outline();
@@ -1237,18 +1223,14 @@ BOOST_FIXTURE_TEST_CASE( RegressionTeardropSpike, ZONE_FILL_TEST_FIXTURE )
         double ratio = tdArea > 0 ? outArea / tdArea : 0.0;
 
         BOOST_TEST_MESSAGE( wxString::Format( "Teardrop on layer %d: area %.0f, area outside corridor %.0f (%.1f%%)",
-                                              (int) layer,
-                                              tdArea,
-                                              outArea,
-                                              ratio * 100.0 ) );
+                                              (int) layer, tdArea, outArea, ratio * 100.0 ) );
 
         if( ratio > 0.02 )
         {
             foundSpike = true;
             BOOST_TEST_MESSAGE( wxString::Format( "Teardrop on layer %d sweeps %.1f%% of its area outside the "
                                                   "track/pad corridor (spike)",
-                                                  (int) layer,
-                                                  ratio * 100.0 ) );
+                                                  (int) layer, ratio * 100.0 ) );
         }
     }
 
@@ -1439,7 +1421,7 @@ BOOST_FIXTURE_TEST_CASE( OvalPadTeardropGeometry, ZONE_FILL_TEST_FIXTURE )
     toolMgr.RegisterTool( dummyTool );
 
     // Generate teardrops
-    BOARD_COMMIT commit( dummyTool );
+    BOARD_COMMIT     commit( dummyTool );
     TEARDROP_MANAGER teardropMgr( m_board.get(), &toolMgr );
     teardropMgr.UpdateTeardrops( commit, nullptr, nullptr, true );
 
@@ -1447,7 +1429,7 @@ BOOST_FIXTURE_TEST_CASE( OvalPadTeardropGeometry, ZONE_FILL_TEST_FIXTURE )
         commit.Push( _( "Add teardrops" ), SKIP_UNDO | SKIP_SET_DIRTY );
 
     // Find teardrop zones
-    int teardropCount = 0;
+    int  teardropCount = 0;
     bool foundBadTeardrop = false;
 
     for( ZONE* zone : m_board->Zones() )
@@ -1515,7 +1497,7 @@ BOOST_FIXTURE_TEST_CASE( LargeCircleTeardropGeometry, ZONE_FILL_TEST_FIXTURE )
     toolMgr.RegisterTool( dummyTool );
 
     // Generate teardrops
-    BOARD_COMMIT commit( dummyTool );
+    BOARD_COMMIT     commit( dummyTool );
     TEARDROP_MANAGER teardropMgr( m_board.get(), &toolMgr );
     teardropMgr.UpdateTeardrops( commit, nullptr, nullptr, true );
 
@@ -1539,11 +1521,11 @@ BOOST_FIXTURE_TEST_CASE( LargeCircleTeardropGeometry, ZONE_FILL_TEST_FIXTURE )
 
     BOOST_REQUIRE_MESSAGE( largePad != nullptr, "Expected a circular pad in test board" );
 
-    int padRadius = largePad->GetSize( F_Cu ).x / 2;
+    int      padRadius = largePad->GetSize( F_Cu ).x / 2;
     VECTOR2I padCenter = largePad->GetPosition();
 
     // Find teardrop zones
-    int teardropCount = 0;
+    int  teardropCount = 0;
     bool foundBadTeardrop = false;
 
     for( ZONE* zone : m_board->Zones() )
@@ -1590,7 +1572,7 @@ BOOST_FIXTURE_TEST_CASE( LargeCircleTeardropGeometry, ZONE_FILL_TEST_FIXTURE )
         for( int i = 0; i < chain.PointCount(); i++ )
         {
             VECTOR2I pt = chain.CPoint( i );
-            double dist = ( pt - padCenter ).EuclideanNorm();
+            double   dist = ( pt - padCenter ).EuclideanNorm();
 
             // Points that are close to the circle should be approximately on it
             if( dist > padRadius * 0.5 && dist < padRadius * 1.5 )
@@ -1600,10 +1582,10 @@ BOOST_FIXTURE_TEST_CASE( LargeCircleTeardropGeometry, ZONE_FILL_TEST_FIXTURE )
                 // Allow some tolerance for polygon approximation
                 if( deviation > maxError * 5 && deviation < padRadius * 0.2 )
                 {
-                    BOOST_TEST_MESSAGE( wxString::Format(
-                            "Teardrop point at distance %.2f from pad center (radius %.2f), "
-                            "deviation %.2f exceeds tolerance",
-                            dist / 1000.0, padRadius / 1000.0, deviation / 1000.0 ) );
+                    BOOST_TEST_MESSAGE(
+                            wxString::Format( "Teardrop point at distance %.2f from pad center (radius %.2f), "
+                                              "deviation %.2f exceeds tolerance",
+                                              dist / 1000.0, padRadius / 1000.0, deviation / 1000.0 ) );
                 }
             }
         }
@@ -1611,9 +1593,8 @@ BOOST_FIXTURE_TEST_CASE( LargeCircleTeardropGeometry, ZONE_FILL_TEST_FIXTURE )
 
     BOOST_CHECK_MESSAGE( teardropCount > 0, "Expected at least one teardrop zone" );
 
-    BOOST_CHECK_MESSAGE( !foundBadTeardrop,
-                         "Found teardrop with excessive concave vertices on large circle, "
-                         "indicating anchor points may not be on circle edge" );
+    BOOST_CHECK_MESSAGE( !foundBadTeardrop, "Found teardrop with excessive concave vertices on large circle, "
+                                            "indicating anchor points may not be on circle edge" );
 }
 
 
@@ -1658,27 +1639,25 @@ BOOST_FIXTURE_TEST_CASE( RegressionCoincidentPadClearance, ZONE_FILL_TEST_FIXTUR
                     continue;
 
                 std::shared_ptr<SHAPE> padShape = pad->GetEffectiveShape( layer );
-                int clearance = padShape->GetClearance( fill.get() );
+                int                    clearance = padShape->GetClearance( fill.get() );
 
                 if( clearance < 1 )
                 {
-                    BOOST_TEST_MESSAGE( wxString::Format(
-                            "Pad %s (net %s) at (%d, %d) has zero clearance to zone %s "
-                            "on layer %s",
-                            pad->GetNumber(), pad->GetNetname(),
-                            pad->GetPosition().x, pad->GetPosition().y,
-                            zone->GetNetname(), m_board->GetLayerName( layer ) ) );
+                    BOOST_TEST_MESSAGE( wxString::Format( "Pad %s (net %s) at (%d, %d) has zero clearance to zone %s "
+                                                          "on layer %s",
+                                                          pad->GetNumber(), pad->GetNetname(), pad->GetPosition().x,
+                                                          pad->GetPosition().y, zone->GetNetname(),
+                                                          m_board->GetLayerName( layer ) ) );
                     violations++;
                 }
             }
         }
     }
 
-    BOOST_CHECK_MESSAGE( violations == 0,
-                         wxString::Format( "Found %d pads with missing zone clearance. "
-                                           "Coincident pads with different nets must not be "
-                                           "deduplicated in zone fill knockout.",
-                                           violations ) );
+    BOOST_CHECK_MESSAGE( violations == 0, wxString::Format( "Found %d pads with missing zone clearance. "
+                                                            "Coincident pads with different nets must not be "
+                                                            "deduplicated in zone fill knockout.",
+                                                            violations ) );
 }
 
 
@@ -1704,7 +1683,8 @@ BOOST_FIXTURE_TEST_CASE( ZoneViaNetClearance, ZONE_FILL_TEST_FIXTURE )
     bds.m_DRCEngine->InitEngine( wxFileName() );
 
     bds.m_DRCEngine->SetViolationHandler(
-            [&]( const std::shared_ptr<DRC_ITEM>& aItem, const VECTOR2I& aPos [[maybe_unused]], int aLayer [[maybe_unused]],
+            [&]( const std::shared_ptr<DRC_ITEM>& aItem, const VECTOR2I& aPos [[maybe_unused]],
+                 int                                       aLayer [[maybe_unused]],
                  const std::function<void( PCB_MARKER* )>& aPathGenerator [[maybe_unused]] )
             {
                 if( aItem->GetErrorCode() == DRCE_CLEARANCE )
@@ -1760,15 +1740,15 @@ BOOST_FIXTURE_TEST_CASE( ZoneLayerSpecificRules, ZONE_FILL_TEST_FIXTURE )
     // Outer layer rule should give 4.6mm clearance on F.Cu
     DRC_CONSTRAINT outerConstraint = bds.m_DRCEngine->EvalRules( CLEARANCE_CONSTRAINT, hvZone, lvZone, F_Cu );
 
-    BOOST_TEST_MESSAGE( "F.Cu clearance: " << outerConstraint.GetValue().Min()
-                        << " (expected " << pcbIUScale.mmToIU( 4.6 ) << ")" );
+    BOOST_TEST_MESSAGE( "F.Cu clearance: " << outerConstraint.GetValue().Min() << " (expected "
+                                           << pcbIUScale.mmToIU( 4.6 ) << ")" );
     BOOST_CHECK_EQUAL( outerConstraint.GetValue().Min(), pcbIUScale.mmToIU( 4.6 ) );
 
     // Inner layer rule should give 2.3mm clearance on In1.Cu
     DRC_CONSTRAINT innerConstraint = bds.m_DRCEngine->EvalRules( CLEARANCE_CONSTRAINT, hvZone, lvZone, In1_Cu );
 
-    BOOST_TEST_MESSAGE( "In1.Cu clearance: " << innerConstraint.GetValue().Min()
-                        << " (expected " << pcbIUScale.mmToIU( 2.3 ) << ")" );
+    BOOST_TEST_MESSAGE( "In1.Cu clearance: " << innerConstraint.GetValue().Min() << " (expected "
+                                             << pcbIUScale.mmToIU( 2.3 ) << ")" );
     BOOST_CHECK_EQUAL( innerConstraint.GetValue().Min(), pcbIUScale.mmToIU( 2.3 ) );
 
     // Now fill zones and check that fills actually respect the clearances
@@ -1856,18 +1836,13 @@ BOOST_FIXTURE_TEST_CASE( RegressionZoneFillMinWidthAfterKnockout, ZONE_FILL_TEST
                 double areaLoss = ( originalArea - prunedArea ) / originalArea;
 
                 BOOST_TEST_MESSAGE( wxString::Format( "Zone %s layer %d island %d: area=%.0f, loss=%.4f%%",
-                                                      zone->GetNetname(),
-                                                      static_cast<int>( layer ),
-                                                      ii,
-                                                      originalArea,
+                                                      zone->GetNetname(), static_cast<int>( layer ), ii, originalArea,
                                                       areaLoss * 100.0 ) );
 
                 BOOST_CHECK_MESSAGE( areaLoss < 0.01,
                                      wxString::Format( "Zone %s layer %d island %d lost %.2f%% area from "
                                                        "min-width pruning (min_width=%.3fmm)",
-                                                       zone->GetNetname(),
-                                                       static_cast<int>( layer ),
-                                                       ii,
+                                                       zone->GetNetname(), static_cast<int>( layer ), ii,
                                                        areaLoss * 100.0,
                                                        zone->GetMinThickness() / (double) pcbIUScale.IU_PER_MM ) );
             }
@@ -1927,11 +1902,8 @@ BOOST_FIXTURE_TEST_CASE( RegressionSameNetOverlappingZones, ZONE_FILL_TEST_FIXTU
                                      wxString::Format( "Zone %s (priority %d) layer %d island %d lost %.2f%% area "
                                                        "from min-width pruning, suggesting degenerate geometry "
                                                        "from overlapping same-net zones",
-                                                       zone->GetNetname(),
-                                                       zone->GetAssignedPriority(),
-                                                       static_cast<int>( layer ),
-                                                       ii,
-                                                       areaLoss * 100.0 ) );
+                                                       zone->GetNetname(), zone->GetAssignedPriority(),
+                                                       static_cast<int>( layer ), ii, areaLoss * 100.0 ) );
             }
         }
     }
@@ -1950,72 +1922,66 @@ BOOST_FIXTURE_TEST_CASE( RegressionDiffNetOverlappingZones, ZONE_FILL_TEST_FIXTU
         ~ScopeGuard() { ref = orig; }
     } guard{ cfg.m_ZoneFillIterativeRefill, originalIterativeRefill };
 
-    auto runAreaLossCheck =
-            [this]( bool aIterative )
+    auto runAreaLossCheck = [this]( bool aIterative )
+    {
+        ADVANCED_CFG& innerCfg = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() );
+        innerCfg.m_ZoneFillIterativeRefill = aIterative;
+
+        KI_TEST::LoadBoard( m_settingsManager, "issue23418_diffnet/testing", m_board );
+        KI_TEST::FillZones( m_board.get() );
+
+        int epsilon = pcbIUScale.mmToIU( 0.001 );
+
+        for( ZONE* zone : m_board->Zones() )
+        {
+            int half_min_width = zone->GetMinThickness() / 2;
+
+            if( half_min_width - epsilon <= epsilon )
+                continue;
+
+            for( PCB_LAYER_ID layer : zone->GetLayerSet().Seq() )
             {
-                ADVANCED_CFG& innerCfg = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() );
-                innerCfg.m_ZoneFillIterativeRefill = aIterative;
+                if( !zone->HasFilledPolysForLayer( layer ) )
+                    continue;
 
-                KI_TEST::LoadBoard( m_settingsManager, "issue23418_diffnet/testing", m_board );
-                KI_TEST::FillZones( m_board.get() );
+                std::shared_ptr<SHAPE_POLY_SET> fill = zone->GetFilledPolysList( layer );
 
-                int epsilon = pcbIUScale.mmToIU( 0.001 );
+                if( !fill || fill->OutlineCount() == 0 )
+                    continue;
 
-                for( ZONE* zone : m_board->Zones() )
+                for( int ii = 0; ii < fill->OutlineCount(); ii++ )
                 {
-                    int half_min_width = zone->GetMinThickness() / 2;
+                    SHAPE_POLY_SET island;
+                    island.AddOutline( fill->Outline( ii ) );
 
-                    if( half_min_width - epsilon <= epsilon )
+                    for( int jj = 0; jj < fill->HoleCount( ii ); jj++ )
+                        island.AddHole( fill->Hole( ii, jj ) );
+
+                    double originalArea = island.Area();
+
+                    if( originalArea <= 0 )
                         continue;
 
-                    for( PCB_LAYER_ID layer : zone->GetLayerSet().Seq() )
-                    {
-                        if( !zone->HasFilledPolysForLayer( layer ) )
-                            continue;
+                    SHAPE_POLY_SET test = island.CloneDropTriangulation();
 
-                        std::shared_ptr<SHAPE_POLY_SET> fill = zone->GetFilledPolysList( layer );
+                    test.Deflate( half_min_width - epsilon, CORNER_STRATEGY::CHAMFER_ALL_CORNERS, ARC_HIGH_DEF );
 
-                        if( !fill || fill->OutlineCount() == 0 )
-                            continue;
+                    test.Inflate( half_min_width - epsilon, CORNER_STRATEGY::ROUND_ALL_CORNERS, ARC_HIGH_DEF, true );
 
-                        for( int ii = 0; ii < fill->OutlineCount(); ii++ )
-                        {
-                            SHAPE_POLY_SET island;
-                            island.AddOutline( fill->Outline( ii ) );
+                    double prunedArea = test.Area();
+                    double areaLoss = ( originalArea - prunedArea ) / originalArea;
 
-                            for( int jj = 0; jj < fill->HoleCount( ii ); jj++ )
-                                island.AddHole( fill->Hole( ii, jj ) );
-
-                            double originalArea = island.Area();
-
-                            if( originalArea <= 0 )
-                                continue;
-
-                            SHAPE_POLY_SET test = island.CloneDropTriangulation();
-
-                            test.Deflate( half_min_width - epsilon, CORNER_STRATEGY::CHAMFER_ALL_CORNERS,
-                                          ARC_HIGH_DEF );
-
-                            test.Inflate( half_min_width - epsilon, CORNER_STRATEGY::ROUND_ALL_CORNERS,
-                                          ARC_HIGH_DEF, true );
-
-                            double prunedArea = test.Area();
-                            double areaLoss = ( originalArea - prunedArea ) / originalArea;
-
-                            BOOST_CHECK_MESSAGE( areaLoss < 0.01,
-                                                 wxString::Format( "Zone %s (priority %d) layer %d island %d lost "
-                                                                   "%.2f%% area (iterative=%d), suggesting degenerate "
-                                                                   "geometry from different-net zone knockouts",
-                                                                   zone->GetNetname(),
-                                                                   zone->GetAssignedPriority(),
-                                                                   static_cast<int>( layer ),
-                                                                   ii,
-                                                                   areaLoss * 100.0,
-                                                                   aIterative ) );
-                        }
-                    }
+                    BOOST_CHECK_MESSAGE( areaLoss < 0.01,
+                                         wxString::Format( "Zone %s (priority %d) layer %d island %d lost "
+                                                           "%.2f%% area (iterative=%d), suggesting degenerate "
+                                                           "geometry from different-net zone knockouts",
+                                                           zone->GetNetname(), zone->GetAssignedPriority(),
+                                                           static_cast<int>( layer ), ii, areaLoss * 100.0,
+                                                           aIterative ) );
                 }
-            };
+            }
+        }
+    };
 
     runAreaLossCheck( false );
     runAreaLossCheck( true );
@@ -2112,7 +2078,7 @@ BOOST_FIXTURE_TEST_CASE( OffCenterTeardropSymmetry, ZONE_FILL_TEST_FIXTURE )
     KI_TEST::DUMMY_TOOL* dummyTool = new KI_TEST::DUMMY_TOOL();
     toolMgr.RegisterTool( dummyTool );
 
-    BOARD_COMMIT commit( dummyTool );
+    BOARD_COMMIT     commit( dummyTool );
     TEARDROP_MANAGER teardropMgr( m_board.get(), &toolMgr );
     teardropMgr.UpdateTeardrops( commit, nullptr, nullptr, true );
 
@@ -2157,22 +2123,19 @@ BOOST_FIXTURE_TEST_CASE( OffCenterTeardropSymmetry, ZONE_FILL_TEST_FIXTURE )
         }
 
         // Both sides should have some extent (the teardrop flares out on both sides)
-        BOOST_CHECK_MESSAGE( maxAbove > 0 && maxBelow > 0,
-                             "Teardrop should extend on both sides of the track axis" );
+        BOOST_CHECK_MESSAGE( maxAbove > 0 && maxBelow > 0, "Teardrop should extend on both sides of the track axis" );
 
         if( maxAbove > 0 && maxBelow > 0 )
         {
             // The two sides should be approximately equal. Allow 30% asymmetry tolerance
             // to account for polygon approximation of the circular pad and convex hull rounding.
             double ratio = static_cast<double>( std::min( maxAbove, maxBelow ) )
-                         / static_cast<double>( std::max( maxAbove, maxBelow ) );
+                           / static_cast<double>( std::max( maxAbove, maxBelow ) );
 
             BOOST_CHECK_MESSAGE( ratio > 0.7,
                                  wxString::Format( "Teardrop asymmetry ratio %.2f is too low (above=%d, below=%d). "
                                                    "Expected roughly symmetric about the track axis.",
-                                                   ratio,
-                                                   maxAbove,
-                                                   maxBelow ) );
+                                                   ratio, maxAbove, maxBelow ) );
         }
     }
 
@@ -2307,7 +2270,7 @@ BOOST_FIXTURE_TEST_CASE( ElongatedPadTeardropContainment, ZONE_FILL_TEST_FIXTURE
     KI_TEST::DUMMY_TOOL* dummyTool = new KI_TEST::DUMMY_TOOL();
     toolMgr.RegisterTool( dummyTool );
 
-    BOARD_COMMIT commit( dummyTool );
+    BOARD_COMMIT     commit( dummyTool );
     TEARDROP_MANAGER teardropMgr( m_board.get(), &toolMgr );
     teardropMgr.UpdateTeardrops( commit, nullptr, nullptr, true );
 
@@ -2365,8 +2328,8 @@ BOOST_FIXTURE_TEST_CASE( ElongatedPadTeardropContainment, ZONE_FILL_TEST_FIXTURE
         for( int i = 0; i < chain.PointCount(); i++ )
         {
             VECTOR2I pt = chain.CPoint( i );
-            double distToPad = ( VECTOR2D( pt ) - VECTOR2D( padCenter ) ).EuclideanNorm();
-            double distToTrack = ( VECTOR2D( pt ) - VECTOR2D( trackAnchor ) ).EuclideanNorm();
+            double   distToPad = ( VECTOR2D( pt ) - VECTOR2D( padCenter ) ).EuclideanNorm();
+            double   distToTrack = ( VECTOR2D( pt ) - VECTOR2D( trackAnchor ) ).EuclideanNorm();
 
             // Only check vertices on the pad side of the teardrop
             if( distToPad < distToTrack )
@@ -2374,8 +2337,7 @@ BOOST_FIXTURE_TEST_CASE( ElongatedPadTeardropContainment, ZONE_FILL_TEST_FIXTURE
                 BOOST_CHECK_MESSAGE( padPoly.Contains( pt ),
                                      wxString::Format( "Teardrop vertex (%d, %d) is outside the pad outline with "
                                                        "%d nm tolerance",
-                                                       pt.x, pt.y,
-                                                       tolerance ) );
+                                                       pt.x, pt.y, tolerance ) );
             }
         }
     }
@@ -2394,93 +2356,88 @@ BOOST_FIXTURE_TEST_CASE( ElongatedPadTeardropContainment, ZONE_FILL_TEST_FIXTURE
  */
 BOOST_FIXTURE_TEST_CASE( TwoSegmentAngledTeardropNoSelfIntersection, ZONE_FILL_TEST_FIXTURE )
 {
-    auto runVariant =
-            [&]( bool aCurvedEdges )
-            {
-                KI_TEST::LoadBoard( m_settingsManager, "two_segment_teardrop", m_board );
+    auto runVariant = [&]( bool aCurvedEdges )
+    {
+        KI_TEST::LoadBoard( m_settingsManager, "two_segment_teardrop", m_board );
 
-                for( PCB_TRACK* track : m_board->Tracks() )
+        for( PCB_TRACK* track : m_board->Tracks() )
+        {
+            if( track->Type() == PCB_VIA_T )
+            {
+                static_cast<PCB_VIA*>( track )->SetTeardropCurved( aCurvedEdges );
+                break;
+            }
+        }
+
+        TOOL_MANAGER toolMgr;
+        toolMgr.SetEnvironment( m_board.get(), nullptr, nullptr, nullptr, nullptr );
+
+        KI_TEST::DUMMY_TOOL* dummyTool = new KI_TEST::DUMMY_TOOL();
+        toolMgr.RegisterTool( dummyTool );
+
+        BOARD_COMMIT     commit( dummyTool );
+        TEARDROP_MANAGER teardropMgr( m_board.get(), &toolMgr );
+        teardropMgr.UpdateTeardrops( commit, nullptr, nullptr, true );
+
+        if( !commit.Empty() )
+            commit.Push( _( "Add teardrops" ), SKIP_UNDO | SKIP_SET_DIRTY );
+
+        int  teardropCount = 0;
+        bool foundSelfIntersection = false;
+
+        for( ZONE* zone : m_board->Zones() )
+        {
+            if( !zone->IsTeardropArea() )
+                continue;
+
+            teardropCount++;
+
+            const SHAPE_POLY_SET* outline = zone->Outline();
+
+            if( !outline || outline->OutlineCount() == 0 )
+                continue;
+
+            const SHAPE_LINE_CHAIN& chain = outline->Outline( 0 );
+            int                     n = chain.PointCount();
+
+            for( int i = 0; i < n && !foundSelfIntersection; i++ )
+            {
+                SEG segA( chain.CPoint( i ), chain.CPoint( ( i + 1 ) % n ) );
+
+                for( int j = i + 2; j < n; j++ )
                 {
-                    if( track->Type() == PCB_VIA_T )
+                    if( i == 0 && j == n - 1 )
+                        continue;
+
+                    SEG          segB( chain.CPoint( j ), chain.CPoint( ( j + 1 ) % n ) );
+                    OPT_VECTOR2I hit = segA.Intersect( segB );
+
+                    if( hit.has_value() )
                     {
-                        static_cast<PCB_VIA*>( track )->SetTeardropCurved( aCurvedEdges );
+                        BOOST_TEST_MESSAGE( wxString::Format( "Self-intersection at (%d, %d) between edges "
+                                                              "%d and %d (curved=%s)",
+                                                              hit->x, hit->y, i, j, aCurvedEdges ? "yes" : "no" ) );
+
+                        for( int k = 0; k < n; k++ )
+                        {
+                            BOOST_TEST_MESSAGE( wxString::Format( "  pt[%d] = (%d, %d)", k, chain.CPoint( k ).x,
+                                                                  chain.CPoint( k ).y ) );
+                        }
+
+                        foundSelfIntersection = true;
                         break;
                     }
                 }
+            }
+        }
 
-                TOOL_MANAGER toolMgr;
-                toolMgr.SetEnvironment( m_board.get(), nullptr, nullptr, nullptr, nullptr );
+        BOOST_CHECK_MESSAGE( teardropCount > 0, wxString::Format( "Expected at least one teardrop zone (curved=%s)",
+                                                                  aCurvedEdges ? "yes" : "no" ) );
 
-                KI_TEST::DUMMY_TOOL* dummyTool = new KI_TEST::DUMMY_TOOL();
-                toolMgr.RegisterTool( dummyTool );
-
-                BOARD_COMMIT commit( dummyTool );
-                TEARDROP_MANAGER teardropMgr( m_board.get(), &toolMgr );
-                teardropMgr.UpdateTeardrops( commit, nullptr, nullptr, true );
-
-                if( !commit.Empty() )
-                    commit.Push( _( "Add teardrops" ), SKIP_UNDO | SKIP_SET_DIRTY );
-
-                int  teardropCount = 0;
-                bool foundSelfIntersection = false;
-
-                for( ZONE* zone : m_board->Zones() )
-                {
-                    if( !zone->IsTeardropArea() )
-                        continue;
-
-                    teardropCount++;
-
-                    const SHAPE_POLY_SET* outline = zone->Outline();
-
-                    if( !outline || outline->OutlineCount() == 0 )
-                        continue;
-
-                    const SHAPE_LINE_CHAIN& chain = outline->Outline( 0 );
-                    int n = chain.PointCount();
-
-                    for( int i = 0; i < n && !foundSelfIntersection; i++ )
-                    {
-                        SEG segA( chain.CPoint( i ), chain.CPoint( ( i + 1 ) % n ) );
-
-                        for( int j = i + 2; j < n; j++ )
-                        {
-                            if( i == 0 && j == n - 1 )
-                                continue;
-
-                            SEG segB( chain.CPoint( j ), chain.CPoint( ( j + 1 ) % n ) );
-                            OPT_VECTOR2I hit = segA.Intersect( segB );
-
-                            if( hit.has_value() )
-                            {
-                                BOOST_TEST_MESSAGE( wxString::Format( "Self-intersection at (%d, %d) between edges "
-                                                                      "%d and %d (curved=%s)",
-                                                                      hit->x, hit->y,
-                                                                      i,
-                                                                      j,
-                                                                      aCurvedEdges ? "yes" : "no" ) );
-
-                                for( int k = 0; k < n; k++ )
-                                {
-                                    BOOST_TEST_MESSAGE( wxString::Format( "  pt[%d] = (%d, %d)", k,
-                                                                          chain.CPoint( k ).x, chain.CPoint( k ).y ) );
-                                }
-
-                                foundSelfIntersection = true;
-                                break;
-                            }
-                        }
-                    }
-                }
-
-                BOOST_CHECK_MESSAGE( teardropCount > 0,
-                                     wxString::Format( "Expected at least one teardrop zone (curved=%s)",
-                                                       aCurvedEdges ? "yes" : "no" ) );
-
-                BOOST_CHECK_MESSAGE( !foundSelfIntersection,
-                                     wxString::Format( "Teardrop polygon has self-intersecting edges (curved=%s)",
-                                                       aCurvedEdges ? "yes" : "no" ) );
-            };
+        BOOST_CHECK_MESSAGE( !foundSelfIntersection,
+                             wxString::Format( "Teardrop polygon has self-intersecting edges (curved=%s)",
+                                               aCurvedEdges ? "yes" : "no" ) );
+    };
 
     runVariant( true );
     runVariant( false );
@@ -2535,7 +2492,7 @@ BOOST_FIXTURE_TEST_CASE( OffCenterTwoSegmentTeardropNoSpike, ZONE_FILL_TEST_FIXT
         KI_TEST::DUMMY_TOOL* dummyTool = new KI_TEST::DUMMY_TOOL();
         toolMgr.RegisterTool( dummyTool );
 
-        BOARD_COMMIT commit( dummyTool );
+        BOARD_COMMIT     commit( dummyTool );
         TEARDROP_MANAGER teardropMgr( m_board.get(), &toolMgr );
         teardropMgr.UpdateTeardrops( commit, nullptr, nullptr, true );
 
@@ -2545,10 +2502,10 @@ BOOST_FIXTURE_TEST_CASE( OffCenterTwoSegmentTeardropNoSpike, ZONE_FILL_TEST_FIXT
         // The crafted board's first segment emerges from the via by ~10 um on a 100 um
         // track width; the emerging-length filter rejects it and no teardrop is built.
         const double maxBackSideDist = viaRadius * 1.2;
-        int      teardropCount = 0;
-        int      spikingPoints = 0;
-        VECTOR2I worstPoint;
-        double   worstDistance = 0.0;
+        int          teardropCount = 0;
+        int          spikingPoints = 0;
+        VECTOR2I     worstPoint;
+        double       worstDistance = 0.0;
 
         for( ZONE* zone : m_board->Zones() )
         {
@@ -2591,16 +2548,13 @@ BOOST_FIXTURE_TEST_CASE( OffCenterTwoSegmentTeardropNoSpike, ZONE_FILL_TEST_FIXT
         BOOST_CHECK_MESSAGE( teardropCount == 0,
                              wxString::Format( "Expected no teardrop on grazing-entry track (emergence below "
                                                "track width), got %d (curved=%s)",
-                                               teardropCount,
-                                               aCurvedEdges ? "yes" : "no" ) );
+                                               teardropCount, aCurvedEdges ? "yes" : "no" ) );
 
         BOOST_CHECK_MESSAGE( spikingPoints == 0,
                              wxString::Format( "Found %d teardrop polygon vertex/vertices outside the expected "
                                                "envelope (worst at (%d, %d), %f mm from via center; curved=%s)",
-                                               spikingPoints,
-                                               worstPoint.x, worstPoint.y,
-                                               worstDistance / pcbIUScale.IU_PER_MM,
-                                               aCurvedEdges ? "yes" : "no" ) );
+                                               spikingPoints, worstPoint.x, worstPoint.y,
+                                               worstDistance / pcbIUScale.IU_PER_MM, aCurvedEdges ? "yes" : "no" ) );
     };
 
     runVariant( true );
@@ -2640,7 +2594,7 @@ BOOST_FIXTURE_TEST_CASE( MultiTrackSharedInsideJunctionNoSelfIntersection, ZONE_
         KI_TEST::DUMMY_TOOL* dummyTool = new KI_TEST::DUMMY_TOOL();
         toolMgr.RegisterTool( dummyTool );
 
-        BOARD_COMMIT commit( dummyTool );
+        BOARD_COMMIT     commit( dummyTool );
         TEARDROP_MANAGER teardropMgr( m_board.get(), &toolMgr );
         teardropMgr.UpdateTeardrops( commit, nullptr, nullptr, true );
 
@@ -2683,10 +2637,7 @@ BOOST_FIXTURE_TEST_CASE( MultiTrackSharedInsideJunctionNoSelfIntersection, ZONE_
                     {
                         BOOST_TEST_MESSAGE( wxString::Format( "Teardrop polygon self-intersection at (%d, %d) "
                                                               "between edges %d and %d (curved=%s)",
-                                                              hit->x, hit->y,
-                                                              i,
-                                                              j,
-                                                              aCurvedEdges ? "yes" : "no" ) );
+                                                              hit->x, hit->y, i, j, aCurvedEdges ? "yes" : "no" ) );
 
                         worstPoint = hit.value();
                         intersected = true;
@@ -2699,16 +2650,13 @@ BOOST_FIXTURE_TEST_CASE( MultiTrackSharedInsideJunctionNoSelfIntersection, ZONE_
                 selfIntersectingCount++;
         }
 
-        BOOST_CHECK_MESSAGE( teardropCount > 0,
-                             wxString::Format( "Expected at least one teardrop zone (curved=%s)",
-                                               aCurvedEdges ? "yes" : "no" ) );
+        BOOST_CHECK_MESSAGE( teardropCount > 0, wxString::Format( "Expected at least one teardrop zone (curved=%s)",
+                                                                  aCurvedEdges ? "yes" : "no" ) );
 
         BOOST_CHECK_MESSAGE( selfIntersectingCount == 0,
                              wxString::Format( "%d of %d teardrop polygon(s) self-intersect (worst at (%d, %d); "
                                                "curved=%s)",
-                                               selfIntersectingCount,
-                                               teardropCount,
-                                               worstPoint.x, worstPoint.y,
+                                               selfIntersectingCount, teardropCount, worstPoint.x, worstPoint.y,
                                                aCurvedEdges ? "yes" : "no" ) );
     };
 
@@ -2768,9 +2716,7 @@ BOOST_FIXTURE_TEST_CASE( CloseViaShortRadialTrackTeardrop, ZONE_FILL_TEST_FIXTUR
         BOOST_CHECK_MESSAGE( padHasTeardrop,
                              wxString::Format( "Expected the pad-anchored teardrop on the short track joining the "
                                                "pad and the close via in %s, got %d teardrop(s) (curved=%s)",
-                                               aFixture,
-                                               teardropCount,
-                                               aCurvedEdges ? "yes" : "no" ) );
+                                               aFixture, teardropCount, aCurvedEdges ? "yes" : "no" ) );
     };
 
     runVariant( "teardrop_close_via", true );
@@ -2799,45 +2745,43 @@ BOOST_FIXTURE_TEST_CASE( RegressionKeepoutBoundaryMissingFill, ZONE_FILL_TEST_FI
         ~ScopeGuard() { ref = orig; }
     } guard{ cfg.m_ZoneFillIterativeRefill, originalIterativeRefill };
 
-    auto getTotalFilledArea =
-            [this]() -> double
+    auto getTotalFilledArea = [this]() -> double
+    {
+        double totalArea = 0;
+
+        for( ZONE* zone : m_board->Zones() )
+        {
+            if( zone->GetIsRuleArea() )
+                continue;
+
+            for( PCB_LAYER_ID layer : zone->GetLayerSet().Seq() )
             {
-                double totalArea = 0;
+                if( !zone->HasFilledPolysForLayer( layer ) )
+                    continue;
 
-                for( ZONE* zone : m_board->Zones() )
-                {
-                    if( zone->GetIsRuleArea() )
-                        continue;
+                std::shared_ptr<SHAPE_POLY_SET> fill = zone->GetFilledPolysList( layer );
 
-                    for( PCB_LAYER_ID layer : zone->GetLayerSet().Seq() )
-                    {
-                        if( !zone->HasFilledPolysForLayer( layer ) )
-                            continue;
+                if( fill )
+                    totalArea += std::abs( fill->Area() );
+            }
+        }
 
-                        std::shared_ptr<SHAPE_POLY_SET> fill = zone->GetFilledPolysList( layer );
+        return totalArea;
+    };
 
-                        if( fill )
-                            totalArea += std::abs( fill->Area() );
-                    }
-                }
+    auto refillAndMeasure = [this, &cfg, &getTotalFilledArea]( bool aIterative ) -> double
+    {
+        cfg.m_ZoneFillIterativeRefill = aIterative;
 
-                return totalArea;
-            };
+        KI_TEST::LoadBoard( m_settingsManager, "issue23515/issue23515", m_board );
 
-    auto refillAndMeasure =
-            [this, &cfg, &getTotalFilledArea]( bool aIterative ) -> double
-            {
-                cfg.m_ZoneFillIterativeRefill = aIterative;
+        double storedArea = getTotalFilledArea();
 
-                KI_TEST::LoadBoard( m_settingsManager, "issue23515/issue23515", m_board );
+        BOOST_REQUIRE_MESSAGE( storedArea > 0, "Stored v9 fill has zero area" );
 
-                double storedArea = getTotalFilledArea();
-
-                BOOST_REQUIRE_MESSAGE( storedArea > 0, "Stored v9 fill has zero area" );
-
-                KI_TEST::FillZones( m_board.get() );
-                return getTotalFilledArea();
-            };
+        KI_TEST::FillZones( m_board.get() );
+        return getTotalFilledArea();
+    };
 
     KI_TEST::LoadBoard( m_settingsManager, "issue23515/issue23515", m_board );
 
@@ -2854,16 +2798,14 @@ BOOST_FIXTURE_TEST_CASE( RegressionKeepoutBoundaryMissingFill, ZONE_FILL_TEST_FI
                          wxString::Format( "Non-iterative refill lost %.4f%% versus stored v9 fill "
                                            "(stored=%.2f mm^2, non-iterative=%.2f mm^2). This suggests "
                                            "missing pieces near keepout boundaries (issue 23515).",
-                                           ( 1.0 - nonIterativeAreaRatio ) * 100.0,
-                                           storedArea / 1e6,
+                                           ( 1.0 - nonIterativeAreaRatio ) * 100.0, storedArea / 1e6,
                                            nonIterativeArea / 1e6 ) );
 
     BOOST_CHECK_MESSAGE( iterativeAreaRatio > 0.99999,
                          wxString::Format( "Iterative refill lost %.4f%% versus stored v9 fill "
                                            "(stored=%.2f mm^2, iterative=%.2f mm^2). "
                                            "This suggests missing pieces near keepout boundaries (issue 23515).",
-                                           ( 1.0 - iterativeAreaRatio ) * 100.0,
-                                           storedArea / 1e6,
+                                           ( 1.0 - iterativeAreaRatio ) * 100.0, storedArea / 1e6,
                                            iterativeArea / 1e6 ) );
 }
 
@@ -2895,66 +2837,63 @@ BOOST_FIXTURE_TEST_CASE( HatchZoneViaConnectionRespectsSetting, ZONE_FILL_TEST_F
 
     // Via dimensions: 2.0mm diameter, 1.0mm drill - large enough to span multiple hatch cells
     // so the via always touches webbing lines regardless of position within the hatch grid.
-    int viaDiam  = pcbIUScale.mmToIU( 2.0 );
+    int viaDiam = pcbIUScale.mmToIU( 2.0 );
     int viaDrill = pcbIUScale.mmToIU( 1.0 );
 
     // Hatch zone parameters: 0.5mm gap, 0.3mm thickness.  The via (radius=1.0mm) is wider
     // than the gap, so it will always intersect webbing in FULL mode.  The thermal gap
     // (0.5mm) makes the knockout circle radius = 1.0+0.5 = 1.5mm.
-    int hatchGap       = pcbIUScale.mmToIU( 0.5 );
+    int hatchGap = pcbIUScale.mmToIU( 0.5 );
     int hatchThickness = pcbIUScale.mmToIU( 0.3 );
 
     // Via center at 10mm,10mm (middle of the zone)
     VECTOR2I viaPos( pcbIUScale.mmToIU( 10 ), pcbIUScale.mmToIU( 10 ) );
 
-    auto makeVia =
-            [&]() -> PCB_VIA*
-            {
-                PCB_VIA* via = new PCB_VIA( m_board.get() );
-                via->SetPadstackMode( PADSTACK::MODE::NORMAL );
-                via->SetPosition( viaPos );
-                via->SetLayerPair( F_Cu, B_Cu );
-                via->SetDrill( viaDrill );
-                via->SetWidth( PADSTACK::ALL_LAYERS, viaDiam );
-                via->SetNetCode( gndNetCode );
-                m_board->Add( via );
-                return via;
-            };
+    auto makeVia = [&]() -> PCB_VIA*
+    {
+        PCB_VIA* via = new PCB_VIA( m_board.get() );
+        via->SetPadstackMode( PADSTACK::MODE::NORMAL );
+        via->SetPosition( viaPos );
+        via->SetLayerPair( F_Cu, B_Cu );
+        via->SetDrill( viaDrill );
+        via->SetWidth( PADSTACK::ALL_LAYERS, viaDiam );
+        via->SetNetCode( gndNetCode );
+        m_board->Add( via );
+        return via;
+    };
 
-    auto makeHatchZone =
-            [&]( ZONE_CONNECTION aConnection ) -> ZONE*
-            {
-                ZONE* zone = new ZONE( m_board.get() );
-                zone->SetLayer( F_Cu );
-                zone->SetNetCode( gndNetCode );
-                zone->SetFillMode( ZONE_FILL_MODE::HATCH_PATTERN );
-                zone->SetHatchGap( hatchGap );
-                zone->SetHatchThickness( hatchThickness );
-                zone->SetPadConnection( aConnection );
-                zone->SetMinThickness( pcbIUScale.mmToIU( 0.2 ) );
-                zone->SetThermalReliefGap( pcbIUScale.mmToIU( 0.5 ) );
-                zone->SetThermalReliefSpokeWidth( pcbIUScale.mmToIU( 0.5 ) );
+    auto makeHatchZone = [&]( ZONE_CONNECTION aConnection ) -> ZONE*
+    {
+        ZONE* zone = new ZONE( m_board.get() );
+        zone->SetLayer( F_Cu );
+        zone->SetNetCode( gndNetCode );
+        zone->SetFillMode( ZONE_FILL_MODE::HATCH_PATTERN );
+        zone->SetHatchGap( hatchGap );
+        zone->SetHatchThickness( hatchThickness );
+        zone->SetPadConnection( aConnection );
+        zone->SetMinThickness( pcbIUScale.mmToIU( 0.2 ) );
+        zone->SetThermalReliefGap( pcbIUScale.mmToIU( 0.5 ) );
+        zone->SetThermalReliefSpokeWidth( pcbIUScale.mmToIU( 0.5 ) );
 
-                SHAPE_POLY_SET outline;
-                outline.NewOutline();
-                outline.Append( VECTOR2I( pcbIUScale.mmToIU( 1 ), pcbIUScale.mmToIU( 1 ) ) );
-                outline.Append( VECTOR2I( pcbIUScale.mmToIU( 19 ), pcbIUScale.mmToIU( 1 ) ) );
-                outline.Append( VECTOR2I( pcbIUScale.mmToIU( 19 ), pcbIUScale.mmToIU( 19 ) ) );
-                outline.Append( VECTOR2I( pcbIUScale.mmToIU( 1 ), pcbIUScale.mmToIU( 19 ) ) );
-                zone->AddPolygon( outline.COutline( 0 ) );
+        SHAPE_POLY_SET outline;
+        outline.NewOutline();
+        outline.Append( VECTOR2I( pcbIUScale.mmToIU( 1 ), pcbIUScale.mmToIU( 1 ) ) );
+        outline.Append( VECTOR2I( pcbIUScale.mmToIU( 19 ), pcbIUScale.mmToIU( 1 ) ) );
+        outline.Append( VECTOR2I( pcbIUScale.mmToIU( 19 ), pcbIUScale.mmToIU( 19 ) ) );
+        outline.Append( VECTOR2I( pcbIUScale.mmToIU( 1 ), pcbIUScale.mmToIU( 19 ) ) );
+        zone->AddPolygon( outline.COutline( 0 ) );
 
-                m_board->Add( zone );
-                return zone;
-            };
+        m_board->Add( zone );
+        return zone;
+    };
 
-    auto initDRC =
-            [&]()
-            {
-                m_board->BuildConnectivity();
-                auto drcEngine = std::make_shared<DRC_ENGINE>( m_board.get(), &bds );
-                drcEngine->InitEngine( wxFileName() );
-                bds.m_DRCEngine = drcEngine;
-            };
+    auto initDRC = [&]()
+    {
+        m_board->BuildConnectivity();
+        auto drcEngine = std::make_shared<DRC_ENGINE>( m_board.get(), &bds );
+        drcEngine->InitEngine( wxFileName() );
+        bds.m_DRCEngine = drcEngine;
+    };
 
     // The thermal relief adds a circular ring around the via that covers hatch holes which
     // would otherwise be open.  With viaRadius=1.0mm, thermalGap=0.5mm, spokeWidth=0.5mm:
@@ -2964,12 +2903,12 @@ BOOST_FIXTURE_TEST_CASE( HatchZoneViaConnectionRespectsSetting, ZONE_FILL_TEST_F
     // FULL connection skips both the knockout and the ring addition, so the THERMAL fill
     // should be measurably larger than the FULL fill.
 
-    double fullFillArea    = 0.0;
+    double fullFillArea = 0.0;
     double thermalFillArea = 0.0;
 
     // Test 1: FULL connection
     {
-        PCB_VIA* via  = makeVia();
+        PCB_VIA* via = makeVia();
         ZONE*    zone = makeHatchZone( ZONE_CONNECTION::FULL );
 
         initDRC();
@@ -2991,7 +2930,7 @@ BOOST_FIXTURE_TEST_CASE( HatchZoneViaConnectionRespectsSetting, ZONE_FILL_TEST_F
 
     // Test 2: THERMAL connection
     {
-        PCB_VIA* via  = makeVia();
+        PCB_VIA* via = makeVia();
         ZONE*    zone = makeHatchZone( ZONE_CONNECTION::THERMAL );
 
         initDRC();
@@ -3014,8 +2953,8 @@ BOOST_FIXTURE_TEST_CASE( HatchZoneViaConnectionRespectsSetting, ZONE_FILL_TEST_F
     // The THERMAL fill should have more area than the FULL fill because a thermal ring was
     // added around the via, filling hatch holes that would otherwise be open.
     // Use a 0.2 sq mm threshold to avoid sensitivity to small edge effects.
-    double iuPerMM       = pcbIUScale.IU_PER_MM;
-    double areaThreshold = 0.2 * iuPerMM * iuPerMM;  // 0.2 sq mm in IU^2
+    double iuPerMM = pcbIUScale.IU_PER_MM;
+    double areaThreshold = 0.2 * iuPerMM * iuPerMM; // 0.2 sq mm in IU^2
 
     double areaIU2toMM2 = 1.0 / ( iuPerMM * iuPerMM );
 
@@ -3025,8 +2964,7 @@ BOOST_FIXTURE_TEST_CASE( HatchZoneViaConnectionRespectsSetting, ZONE_FILL_TEST_F
                                            "equal or FULL is larger, thermal ring was not added for THERMAL "
                                            "connection, or thermal ring was incorrectly added for FULL connection "
                                            "(issue 23516 regression).",
-                                           thermalFillArea * areaIU2toMM2,
-                                           fullFillArea * areaIU2toMM2 ) );
+                                           thermalFillArea * areaIU2toMM2, fullFillArea * areaIU2toMM2 ) );
 }
 
 
@@ -3244,8 +3182,8 @@ BOOST_FIXTURE_TEST_CASE( CopperThievingZone_HatchSurvivesTrackBisection, ZONE_FI
     BOX2I fillBox = fill->BBox();
     BOX2I zoneBox = thievingZone->Outline()->BBox();
 
-    BOOST_CHECK_LT( fillBox.GetLeft(),   zoneBox.GetLeft()  + pcbIUScale.mmToIU( 2.0 ) );
-    BOOST_CHECK_GT( fillBox.GetRight(),  zoneBox.GetRight() - pcbIUScale.mmToIU( 2.0 ) );
+    BOOST_CHECK_LT( fillBox.GetLeft(), zoneBox.GetLeft() + pcbIUScale.mmToIU( 2.0 ) );
+    BOOST_CHECK_GT( fillBox.GetRight(), zoneBox.GetRight() - pcbIUScale.mmToIU( 2.0 ) );
 
     // The mesh must have real structure on both sides.
     BOOST_CHECK_GT( fill->TotalVertices(), 200 );
@@ -3361,9 +3299,9 @@ BOOST_FIXTURE_TEST_CASE( CopperThievingZone_NonCopperLayerStampsNotSolid, ZONE_F
     zone->SetFillMode( ZONE_FILL_MODE::COPPER_THIEVING );
 
     THIEVING_SETTINGS thieving;
-    thieving.pattern      = THIEVING_PATTERN::DOTS;
+    thieving.pattern = THIEVING_PATTERN::DOTS;
     thieving.element_size = pcbIUScale.mmToIU( 0.5 );
-    thieving.gap          = pcbIUScale.mmToIU( 1.5 );
+    thieving.gap = pcbIUScale.mmToIU( 1.5 );
     zone->SetThievingSettings( thieving );
     zone->SetIslandRemovalMode( ISLAND_REMOVAL_MODE::NEVER );
     m_board->Add( zone );
@@ -3402,12 +3340,12 @@ BOOST_FIXTURE_TEST_CASE( CopperThievingZone_DotsGrid, ZONE_FILL_TEST_FIXTURE )
     zone->SetFillMode( ZONE_FILL_MODE::COPPER_THIEVING );
 
     THIEVING_SETTINGS thieving;
-    thieving.pattern      = THIEVING_PATTERN::DOTS;
+    thieving.pattern = THIEVING_PATTERN::DOTS;
     thieving.element_size = pcbIUScale.mmToIU( 0.5 );
-    thieving.gap        = pcbIUScale.mmToIU( 2.0 );
-    thieving.line_width   = pcbIUScale.mmToIU( 0.3 );
-    thieving.stagger      = false;
-    thieving.orientation     = ANGLE_0;
+    thieving.gap = pcbIUScale.mmToIU( 2.0 );
+    thieving.line_width = pcbIUScale.mmToIU( 0.3 );
+    thieving.stagger = false;
+    thieving.orientation = ANGLE_0;
     zone->SetThievingSettings( thieving );
 
     zone->SetIslandRemovalMode( ISLAND_REMOVAL_MODE::NEVER );
@@ -3453,10 +3391,10 @@ BOOST_FIXTURE_TEST_CASE( CopperThievingZone_StaggerProducesDifferentLayout, ZONE
         zone->SetFillMode( ZONE_FILL_MODE::COPPER_THIEVING );
 
         THIEVING_SETTINGS thieving;
-        thieving.pattern      = THIEVING_PATTERN::DOTS;
+        thieving.pattern = THIEVING_PATTERN::DOTS;
         thieving.element_size = pcbIUScale.mmToIU( 0.5 );
-        thieving.gap        = pcbIUScale.mmToIU( 2.0 );
-        thieving.stagger      = stagger;
+        thieving.gap = pcbIUScale.mmToIU( 2.0 );
+        thieving.stagger = stagger;
         zone->SetThievingSettings( thieving );
         zone->SetIslandRemovalMode( ISLAND_REMOVAL_MODE::NEVER );
         board->Add( zone );
@@ -3465,7 +3403,7 @@ BOOST_FIXTURE_TEST_CASE( CopperThievingZone_StaggerProducesDifferentLayout, ZONE
         return zone->GetFilledPolysList( F_Cu )->OutlineCount();
     };
 
-    int plain     = countDots( false );
+    int plain = countDots( false );
     int staggered = countDots( true );
 
     BOOST_TEST_MESSAGE( "plain dots: " << plain << "  staggered dots: " << staggered );
@@ -3497,9 +3435,9 @@ BOOST_FIXTURE_TEST_CASE( CopperThievingZone_SquaresGrid, ZONE_FILL_TEST_FIXTURE 
     zone->SetFillMode( ZONE_FILL_MODE::COPPER_THIEVING );
 
     THIEVING_SETTINGS thieving;
-    thieving.pattern      = THIEVING_PATTERN::SQUARES;
+    thieving.pattern = THIEVING_PATTERN::SQUARES;
     thieving.element_size = pcbIUScale.mmToIU( 0.6 );
-    thieving.gap        = pcbIUScale.mmToIU( 2.0 );
+    thieving.gap = pcbIUScale.mmToIU( 2.0 );
     zone->SetThievingSettings( thieving );
     zone->SetIslandRemovalMode( ISLAND_REMOVAL_MODE::NEVER );
     m_board->Add( zone );
@@ -3542,18 +3480,17 @@ BOOST_FIXTURE_TEST_CASE( CopperThievingZone_HighDensityPerformance, ZONE_FILL_TE
     zone->SetFillMode( ZONE_FILL_MODE::COPPER_THIEVING );
 
     THIEVING_SETTINGS thieving;
-    thieving.pattern      = THIEVING_PATTERN::DOTS;
+    thieving.pattern = THIEVING_PATTERN::DOTS;
     thieving.element_size = pcbIUScale.mmToIU( 0.3 );
-    thieving.gap          = pcbIUScale.mmToIU( 1.0 );
+    thieving.gap = pcbIUScale.mmToIU( 1.0 );
     zone->SetThievingSettings( thieving );
     zone->SetIslandRemovalMode( ISLAND_REMOVAL_MODE::NEVER );
     m_board->Add( zone );
 
     auto start = std::chrono::steady_clock::now();
     KI_TEST::FillZones( m_board.get() );
-    auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(
-                           std::chrono::steady_clock::now() - start )
-                           .count();
+    auto elapsed =
+            std::chrono::duration_cast<std::chrono::milliseconds>( std::chrono::steady_clock::now() - start ).count();
 
     BOOST_TEST_MESSAGE( "5.9k-dot fill elapsed: " << elapsed << " ms" );
 
@@ -3589,8 +3526,8 @@ BOOST_FIXTURE_TEST_CASE( CopperThievingZone_HatchPattern, ZONE_FILL_TEST_FIXTURE
     zone->SetFillMode( ZONE_FILL_MODE::COPPER_THIEVING );
 
     THIEVING_SETTINGS thieving;
-    thieving.pattern    = THIEVING_PATTERN::HATCH;
-    thieving.gap        = pcbIUScale.mmToIU( 2.0 );
+    thieving.pattern = THIEVING_PATTERN::HATCH;
+    thieving.gap = pcbIUScale.mmToIU( 2.0 );
     thieving.line_width = pcbIUScale.mmToIU( 0.3 );
     zone->SetThievingSettings( thieving );
     zone->SetIslandRemovalMode( ISLAND_REMOVAL_MODE::NEVER );
@@ -3611,9 +3548,9 @@ BOOST_FIXTURE_TEST_CASE( CopperThievingZone_HatchPattern, ZONE_FILL_TEST_FIXTURE
     // border is what differentiates hatch from a dot grid.  Solid would also
     // reach the corners; the high vertex count below catches that case.
     BOX2I fillBox = fill->BBox();
-    BOOST_CHECK_LT( fillBox.GetLeft(),   pcbIUScale.mmToIU( 0.5 ) );
-    BOOST_CHECK_GT( fillBox.GetRight(),  pcbIUScale.mmToIU( 9.5 ) );
-    BOOST_CHECK_LT( fillBox.GetTop(),    pcbIUScale.mmToIU( 0.5 ) );
+    BOOST_CHECK_LT( fillBox.GetLeft(), pcbIUScale.mmToIU( 0.5 ) );
+    BOOST_CHECK_GT( fillBox.GetRight(), pcbIUScale.mmToIU( 9.5 ) );
+    BOOST_CHECK_LT( fillBox.GetTop(), pcbIUScale.mmToIU( 0.5 ) );
     BOOST_CHECK_GT( fillBox.GetBottom(), pcbIUScale.mmToIU( 9.5 ) );
 
     // A solid 10x10 mm rectangle would have ~4 vertices.  A hatched mesh has
@@ -3633,37 +3570,35 @@ BOOST_FIXTURE_TEST_CASE( RegressionNonCopperZoneKeepoutIslands, ZONE_FILL_TEST_F
 {
     KI_TEST::LoadBoard( m_settingsManager, "issue24089/issue24089", m_board );
 
-    auto countIslands =
-            [this]() -> int
+    auto countIslands = [this]() -> int
+    {
+        int total = 0;
+
+        for( ZONE* zone : m_board->Zones() )
+        {
+            if( zone->GetIsRuleArea() )
+                continue;
+
+            for( PCB_LAYER_ID layer : zone->GetLayerSet().Seq() )
             {
-                int total = 0;
+                if( !zone->HasFilledPolysForLayer( layer ) )
+                    continue;
 
-                for( ZONE* zone : m_board->Zones() )
-                {
-                    if( zone->GetIsRuleArea() )
-                        continue;
+                std::shared_ptr<SHAPE_POLY_SET> fill = zone->GetFilledPolysList( layer );
 
-                    for( PCB_LAYER_ID layer : zone->GetLayerSet().Seq() )
-                    {
-                        if( !zone->HasFilledPolysForLayer( layer ) )
-                            continue;
+                if( fill )
+                    total += fill->OutlineCount();
+            }
+        }
 
-                        std::shared_ptr<SHAPE_POLY_SET> fill = zone->GetFilledPolysList( layer );
-
-                        if( fill )
-                            total += fill->OutlineCount();
-                    }
-                }
-
-                return total;
-            };
+        return total;
+    };
 
     int storedIslands = countIslands();
 
-    BOOST_REQUIRE_MESSAGE( storedIslands >= 3,
-                           wxString::Format( "Stored v9 fill should have at least 3 silk islands; "
-                                             "found %d",
-                                             storedIslands ) );
+    BOOST_REQUIRE_MESSAGE( storedIslands >= 3, wxString::Format( "Stored v9 fill should have at least 3 silk islands; "
+                                                                 "found %d",
+                                                                 storedIslands ) );
 
     KI_TEST::FillZones( m_board.get() );
 
@@ -3710,10 +3645,10 @@ BOOST_FIXTURE_TEST_CASE( OverlappingPriorityPadFlashing, ZONE_FILL_TEST_FIXTURE 
     {
         SHAPE_POLY_SET outline;
         outline.NewOutline();
-        outline.Append( VECTOR2I( pcbIUScale.mmToIU( 0 ),  pcbIUScale.mmToIU( 0 ) ) );
+        outline.Append( VECTOR2I( pcbIUScale.mmToIU( 0 ), pcbIUScale.mmToIU( 0 ) ) );
         outline.Append( VECTOR2I( pcbIUScale.mmToIU( 30 ), pcbIUScale.mmToIU( 0 ) ) );
         outline.Append( VECTOR2I( pcbIUScale.mmToIU( 30 ), pcbIUScale.mmToIU( 20 ) ) );
-        outline.Append( VECTOR2I( pcbIUScale.mmToIU( 0 ),  pcbIUScale.mmToIU( 20 ) ) );
+        outline.Append( VECTOR2I( pcbIUScale.mmToIU( 0 ), pcbIUScale.mmToIU( 20 ) ) );
         gndZone->AddPolygon( outline.COutline( 0 ) );
     }
     m_board->Add( gndZone );
@@ -3733,12 +3668,12 @@ BOOST_FIXTURE_TEST_CASE( OverlappingPriorityPadFlashing, ZONE_FILL_TEST_FIXTURE 
         SHAPE_POLY_SET outline;
         outline.NewOutline();
         outline.Append( VECTOR2I( pcbIUScale.mmToIU( 13.5 ), pcbIUScale.mmToIU( 9.75 ) ) );
-        outline.Append( VECTOR2I( pcbIUScale.mmToIU( 18 ),   pcbIUScale.mmToIU( 9.75 ) ) );
-        outline.Append( VECTOR2I( pcbIUScale.mmToIU( 18 ),   pcbIUScale.mmToIU( 0 ) ) );
-        outline.Append( VECTOR2I( pcbIUScale.mmToIU( 30 ),   pcbIUScale.mmToIU( 0 ) ) );
-        outline.Append( VECTOR2I( pcbIUScale.mmToIU( 30 ),   pcbIUScale.mmToIU( 20 ) ) );
-        outline.Append( VECTOR2I( pcbIUScale.mmToIU( 18 ),   pcbIUScale.mmToIU( 20 ) ) );
-        outline.Append( VECTOR2I( pcbIUScale.mmToIU( 18 ),   pcbIUScale.mmToIU( 10.25 ) ) );
+        outline.Append( VECTOR2I( pcbIUScale.mmToIU( 18 ), pcbIUScale.mmToIU( 9.75 ) ) );
+        outline.Append( VECTOR2I( pcbIUScale.mmToIU( 18 ), pcbIUScale.mmToIU( 0 ) ) );
+        outline.Append( VECTOR2I( pcbIUScale.mmToIU( 30 ), pcbIUScale.mmToIU( 0 ) ) );
+        outline.Append( VECTOR2I( pcbIUScale.mmToIU( 30 ), pcbIUScale.mmToIU( 20 ) ) );
+        outline.Append( VECTOR2I( pcbIUScale.mmToIU( 18 ), pcbIUScale.mmToIU( 20 ) ) );
+        outline.Append( VECTOR2I( pcbIUScale.mmToIU( 18 ), pcbIUScale.mmToIU( 10.25 ) ) );
         outline.Append( VECTOR2I( pcbIUScale.mmToIU( 13.5 ), pcbIUScale.mmToIU( 10.25 ) ) );
         vccZone->AddPolygon( outline.COutline( 0 ) );
     }
@@ -3790,14 +3725,13 @@ BOOST_FIXTURE_TEST_CASE( OverlappingPriorityPadFlashing, ZONE_FILL_TEST_FIXTURE 
                          "PTH pad inside higher-priority different-net zone must still flash "
                          "when a same-net lower-priority zone covers it (issue 24175)." );
 
-    BOOST_REQUIRE_MESSAGE( gndZone->HasFilledPolysForLayer( In1_Cu ),
-                           "GND zone should have fill on In1.Cu" );
+    BOOST_REQUIRE_MESSAGE( gndZone->HasFilledPolysForLayer( In1_Cu ), "GND zone should have fill on In1.Cu" );
 
     const std::shared_ptr<SHAPE_POLY_SET>& gndFill = gndZone->GetFilledPolysList( In1_Cu );
 
     // Sampling a ring just outside the pad proves the GND fill actually surrounds it.
     int  samples = 16;
-    int  sampleR = pcbIUScale.mmToIU( 1.6 );  // just outside the pad (radius 0.75) + clearance
+    int  sampleR = pcbIUScale.mmToIU( 1.6 ); // just outside the pad (radius 0.75) + clearance
     bool foundCopperAround = false;
 
     for( int i = 0; i < samples; i++ )
@@ -3813,10 +3747,9 @@ BOOST_FIXTURE_TEST_CASE( OverlappingPriorityPadFlashing, ZONE_FILL_TEST_FIXTURE 
         }
     }
 
-    BOOST_CHECK_MESSAGE( foundCopperAround,
-                         "Lower-priority GND zone should have copper around GND pad even when "
-                         "a higher-priority different-net zone outline contains the pad "
-                         "(issue 24175)." );
+    BOOST_CHECK_MESSAGE( foundCopperAround, "Lower-priority GND zone should have copper around GND pad even when "
+                                            "a higher-priority different-net zone outline contains the pad "
+                                            "(issue 24175)." );
 }
 
 
@@ -3855,8 +3788,7 @@ BOOST_FIXTURE_TEST_CASE( RegressionApiSubsetFillPanelized, ZONE_FILL_TEST_FIXTUR
         toFill.push_back( zone );
     }
 
-    BOOST_REQUIRE_MESSAGE( !toFill.empty(),
-                           "Expected at least one unfilled B.Cu zone to exercise the API path." );
+    BOOST_REQUIRE_MESSAGE( !toFill.empty(), "Expected at least one unfilled B.Cu zone to exercise the API path." );
 
     // The API path builds the filler with a null commit (see new_ZONE_FILLER in the SWIG
     // wrapper) and fills only the selected subset.  This must complete without crashing
@@ -3905,40 +3837,39 @@ BOOST_FIXTURE_TEST_CASE( RegressionSameNetMergeAroundHigherPriorityZone, ZONE_FI
 
     // Areas legitimately free of this net's copper: keepouts and higher-priority
     // different-net fills (grown by a clearance allowance).
-    auto buildLegitVoids =
-            [&]( const ZONE* aLower, const ZONE* aHigher ) -> SHAPE_POLY_SET
+    auto buildLegitVoids = [&]( const ZONE* aLower, const ZONE* aHigher ) -> SHAPE_POLY_SET
+    {
+        SHAPE_POLY_SET voids;
+        int            allowance = pcbIUScale.mmToIU( 0.6 );
+
+        for( ZONE* other : m_board->Zones() )
+        {
+            if( !other->GetLayerSet().Contains( layer ) )
+                continue;
+
+            if( other->GetIsRuleArea() )
             {
-                SHAPE_POLY_SET voids;
-                int            allowance = pcbIUScale.mmToIU( 0.6 );
+                if( other->GetDoNotAllowZoneFills() )
+                    voids.BooleanAdd( *other->Outline() );
 
-                for( ZONE* other : m_board->Zones() )
-                {
-                    if( !other->GetLayerSet().Contains( layer ) )
-                        continue;
+                continue;
+            }
 
-                    if( other->GetIsRuleArea() )
-                    {
-                        if( other->GetDoNotAllowZoneFills() )
-                            voids.BooleanAdd( *other->Outline() );
+            if( other->GetNetCode() == aLower->GetNetCode()
+                || other->GetAssignedPriority() <= aLower->GetAssignedPriority()
+                || other->GetAssignedPriority() <= aHigher->GetAssignedPriority()
+                || !other->HasFilledPolysForLayer( layer ) )
+            {
+                continue;
+            }
 
-                        continue;
-                    }
+            SHAPE_POLY_SET fill = *other->GetFilledPolysList( layer );
+            fill.Inflate( allowance, CORNER_STRATEGY::ROUND_ALL_CORNERS, ARC_HIGH_DEF );
+            voids.BooleanAdd( fill );
+        }
 
-                    if( other->GetNetCode() == aLower->GetNetCode()
-                            || other->GetAssignedPriority() <= aLower->GetAssignedPriority()
-                            || other->GetAssignedPriority() <= aHigher->GetAssignedPriority()
-                            || !other->HasFilledPolysForLayer( layer ) )
-                    {
-                        continue;
-                    }
-
-                    SHAPE_POLY_SET fill = *other->GetFilledPolysList( layer );
-                    fill.Inflate( allowance, CORNER_STRATEGY::ROUND_ALL_CORNERS, ARC_HIGH_DEF );
-                    voids.BooleanAdd( fill );
-                }
-
-                return voids;
-            };
+        return voids;
+    };
 
     std::vector<ZONE*> zones;
 
@@ -3980,22 +3911,21 @@ BOOST_FIXTURE_TEST_CASE( RegressionSameNetMergeAroundHigherPriorityZone, ZONE_FI
             SHAPE_POLY_SET uncovered = overlap;
             uncovered.BooleanSubtract( mergedByNet[a->GetNetCode()] );
 
-            double uncoveredArea =
-                    uncovered.Area() / ( pcbIUScale.IU_PER_MM * (double) pcbIUScale.IU_PER_MM );
+            double uncoveredArea = uncovered.Area() / ( pcbIUScale.IU_PER_MM * (double) pcbIUScale.IU_PER_MM );
 
             BOOST_CHECK_MESSAGE( uncoveredArea < 0.01,
-                    wxString::Format( "Same-net zones (priorities %d and %d) left %.4f mm^2 of "
-                                      "their overlap unfilled; overlapping same-net zones must "
-                                      "merge (issue 23790).",
-                                      a->GetAssignedPriority(), b->GetAssignedPriority(),
-                                      uncoveredArea ) );
+                                 wxString::Format( "Same-net zones (priorities %d and %d) left %.4f mm^2 of "
+                                                   "their overlap unfilled; overlapping same-net zones must "
+                                                   "merge (issue 23790).",
+                                                   a->GetAssignedPriority(), b->GetAssignedPriority(),
+                                                   uncoveredArea ) );
             checkedPairs++;
         }
     }
 
-    BOOST_CHECK_MESSAGE( checkedPairs >= 2,
-                         wxString::Format( "Expected at least two overlapping same-net zone pairs "
-                                           "to exercise the merge, found %d.", checkedPairs ) );
+    BOOST_CHECK_MESSAGE( checkedPairs >= 2, wxString::Format( "Expected at least two overlapping same-net zone pairs "
+                                                              "to exercise the merge, found %d.",
+                                                              checkedPairs ) );
 }
 
 
@@ -4112,8 +4042,7 @@ BOOST_FIXTURE_TEST_CASE( RegressionSameNetZoneFillScheduler, ZONE_FILL_TEST_FIXT
             merged.BooleanAdd( *fill );
         }
 
-        BOOST_CHECK_MESSAGE( merged.Area() > 0.0,
-                             wxString::Format( "Fill pass %d produced no copper.", pass ) );
+        BOOST_CHECK_MESSAGE( merged.Area() > 0.0, wxString::Format( "Fill pass %d produced no copper.", pass ) );
     }
 }
 
@@ -4127,20 +4056,19 @@ BOOST_FIXTURE_TEST_CASE( RegressionHatchBorderAroundOverlap, ZONE_FILL_TEST_FIXT
 
     const PCB_LAYER_ID layer = F_Cu;
 
-    auto outlineNoArcs =
-            []( ZONE* z )
-            {
-                SHAPE_POLY_SET o = *z->Outline();
-                o.ClearArcs();
-                return o;
-            };
+    auto outlineNoArcs = []( ZONE* z )
+    {
+        SHAPE_POLY_SET o = *z->Outline();
+        o.ClearArcs();
+        return o;
+    };
 
     int checkedPairs = 0;
 
     for( ZONE* hatch : m_board->Zones() )
     {
         if( hatch->GetIsRuleArea() || hatch->GetFillMode() != ZONE_FILL_MODE::HATCH_PATTERN
-                || !hatch->HasFilledPolysForLayer( layer ) )
+            || !hatch->HasFilledPolysForLayer( layer ) )
         {
             continue;
         }
@@ -4151,7 +4079,7 @@ BOOST_FIXTURE_TEST_CASE( RegressionHatchBorderAroundOverlap, ZONE_FILL_TEST_FIXT
         for( ZONE* other : m_board->Zones() )
         {
             if( other == hatch || other->GetIsRuleArea() || !other->GetLayerSet().Contains( layer )
-                    || other->GetAssignedPriority() <= hatch->GetAssignedPriority() )
+                || other->GetAssignedPriority() <= hatch->GetAssignedPriority() )
             {
                 continue;
             }
@@ -4184,17 +4112,16 @@ BOOST_FIXTURE_TEST_CASE( RegressionHatchBorderAroundOverlap, ZONE_FILL_TEST_FIXT
             checkedPairs++;
 
             BOOST_CHECK_MESSAGE( coverage >= 0.85,
-                    wxString::Format( "Hatch zone %s carved by %s: border ring only %.0f%% filled; "
-                                      "the hatch border was not re-established around the carved "
-                                      "area (issue 24758).",
-                                      hatch->GetZoneName(), other->GetZoneName(),
-                                      coverage * 100.0 ) );
+                                 wxString::Format( "Hatch zone %s carved by %s: border ring only %.0f%% filled; "
+                                                   "the hatch border was not re-established around the carved "
+                                                   "area (issue 24758).",
+                                                   hatch->GetZoneName(), other->GetZoneName(), coverage * 100.0 ) );
         }
     }
 
-    BOOST_CHECK_MESSAGE( checkedPairs >= 3,
-                         wxString::Format( "Expected at least three carved hatch borders to check, "
-                                           "found %d.", checkedPairs ) );
+    BOOST_CHECK_MESSAGE( checkedPairs >= 3, wxString::Format( "Expected at least three carved hatch borders to check, "
+                                                              "found %d.",
+                                                              checkedPairs ) );
 }
 
 
@@ -4287,14 +4214,15 @@ BOOST_FIXTURE_TEST_CASE( RegressionZoneFillNarrowBridge, ZONE_FILL_TEST_FIXTURE 
 
     // Force connection-width severity so the regression assertion does not silently
     // weaken if the reproduction project is updated to ignore this code.
-    bds.m_DRCSeverities[ DRCE_CONNECTION_WIDTH ] = SEVERITY::RPT_SEVERITY_ERROR;
+    bds.m_DRCSeverities[DRCE_CONNECTION_WIDTH] = SEVERITY::RPT_SEVERITY_ERROR;
 
     KI_TEST::FillZones( m_board.get() );
 
     std::vector<DRC_ITEM> violations;
 
     bds.m_DRCEngine->SetViolationHandler(
-            [&]( const std::shared_ptr<DRC_ITEM>& aItem, const VECTOR2I& aPos [[maybe_unused]], int aLayer [[maybe_unused]],
+            [&]( const std::shared_ptr<DRC_ITEM>& aItem, const VECTOR2I& aPos [[maybe_unused]],
+                 int                                       aLayer [[maybe_unused]],
                  const std::function<void( PCB_MARKER* )>& aPathGenerator [[maybe_unused]] )
             {
                 if( aItem->GetErrorCode() == DRCE_CONNECTION_WIDTH )
@@ -4313,10 +4241,9 @@ BOOST_FIXTURE_TEST_CASE( RegressionZoneFillNarrowBridge, ZONE_FILL_TEST_FIXTURE 
             BOOST_TEST_MESSAGE( item.ShowReport( &unitsProvider, RPT_SEVERITY_ERROR, resolver ) );
     }
 
-    BOOST_CHECK_MESSAGE( violations.empty(),
-                         wxString::Format( "Zone fill produced %zu connection_width violations; "
-                                           "expected 0 (issue 24312).",
-                                           violations.size() ) );
+    BOOST_CHECK_MESSAGE( violations.empty(), wxString::Format( "Zone fill produced %zu connection_width violations; "
+                                                               "expected 0 (issue 24312).",
+                                                               violations.size() ) );
 }
 
 
@@ -4337,13 +4264,12 @@ BOOST_FIXTURE_TEST_CASE( RegressionIterativeRefillFullWidthBridge, ZONE_FILL_TES
 
     BOARD_DESIGN_SETTINGS& bds = m_board->GetDesignSettings();
     bds.m_MinConn = pcbIUScale.mmToIU( 0.1016 );
-    bds.m_DRCSeverities[ DRCE_CONNECTION_WIDTH ] = SEVERITY::RPT_SEVERITY_ERROR;
+    bds.m_DRCSeverities[DRCE_CONNECTION_WIDTH] = SEVERITY::RPT_SEVERITY_ERROR;
     bds.m_DRCEngine->InitEngine( wxFileName() );
 
     KI_TEST::FillZones( m_board.get() );
 
-    const VECTOR2I bridgeCenter( pcbIUScale.mmToIU( 104.220616 ),
-                                 pcbIUScale.mmToIU( 103.646866 ) );
+    const VECTOR2I bridgeCenter( pcbIUScale.mmToIU( 104.220616 ), pcbIUScale.mmToIU( 103.646866 ) );
 
     for( PCB_LAYER_ID layer : { In1_Cu, In4_Cu } )
     {
@@ -4355,8 +4281,8 @@ BOOST_FIXTURE_TEST_CASE( RegressionIterativeRefillFullWidthBridge, ZONE_FILL_TES
                 continue;
 
             std::shared_ptr<SHAPE_POLY_SET> fill = zone->GetFilledPolysList( layer );
-            SHAPE_POLY_SET                 local;
-            int                            radius = pcbIUScale.mmToIU( 0.2 );
+            SHAPE_POLY_SET                  local;
+            int                             radius = pcbIUScale.mmToIU( 0.2 );
 
             local.NewOutline();
             local.Append( bridgeCenter + VECTOR2I( -radius, -radius ) );
@@ -4390,10 +4316,9 @@ BOOST_FIXTURE_TEST_CASE( RegressionIterativeRefillFullWidthBridge, ZONE_FILL_TES
 
     bds.m_DRCEngine->RunTests( EDA_UNITS::MM, true, false );
 
-    BOOST_CHECK_MESSAGE( violations.empty(),
-                         wxString::Format( "Iterative refill produced %zu connection_width "
-                                           "violations; expected full-width bridges (issue 24835).",
-                                           violations.size() ) );
+    BOOST_CHECK_MESSAGE( violations.empty(), wxString::Format( "Iterative refill produced %zu connection_width "
+                                                               "violations; expected full-width bridges (issue 24835).",
+                                                               violations.size() ) );
 }
 
 
@@ -4413,13 +4338,12 @@ BOOST_FIXTURE_TEST_CASE( SameNetBorderIdenticalAcrossFillModes, ZONE_FILL_TEST_F
 
     const PCB_LAYER_ID layer = F_Cu;
 
-    auto fill =
-            [&]( bool aIterativeRefill, std::unique_ptr<BOARD>& aBoard )
-            {
-                cfg.m_ZoneFillIterativeRefill = aIterativeRefill;
-                KI_TEST::LoadBoard( m_settingsManager, "issue23790/issue23790", aBoard );
-                KI_TEST::FillZones( aBoard.get() );
-            };
+    auto fill = [&]( bool aIterativeRefill, std::unique_ptr<BOARD>& aBoard )
+    {
+        cfg.m_ZoneFillIterativeRefill = aIterativeRefill;
+        KI_TEST::LoadBoard( m_settingsManager, "issue23790/issue23790", aBoard );
+        KI_TEST::FillZones( aBoard.get() );
+    };
 
     std::unique_ptr<BOARD> incremental;
     std::unique_ptr<BOARD> oneShot;
@@ -4438,43 +4362,38 @@ BOOST_FIXTURE_TEST_CASE( SameNetBorderIdenticalAcrossFillModes, ZONE_FILL_TEST_F
     // The band in which a zone can be reached by an abutting same-net zone's copper.  Confining the
     // comparison to it excludes free outer corners, where the two modes legitimately round a little
     // differently.
-    auto sameNetBorderBand =
-            [&]( ZONE* aZone ) -> SHAPE_POLY_SET
+    auto sameNetBorderBand = [&]( ZONE* aZone ) -> SHAPE_POLY_SET
+    {
+        SHAPE_POLY_SET self = aZone->Outline()->CloneDropTriangulation();
+        self.ClearArcs();
+        self.Inflate( aZone->GetMinThickness(), CORNER_STRATEGY::ROUND_ALL_CORNERS, ARC_HIGH_DEF );
+
+        SHAPE_POLY_SET band;
+
+        for( ZONE* other : oneShot->Zones() )
+        {
+            if( other == aZone || other->GetIsRuleArea() || other->GetNetCode() != aZone->GetNetCode()
+                || !other->GetLayerSet().Contains( layer ) )
             {
-                SHAPE_POLY_SET self = aZone->Outline()->CloneDropTriangulation();
-                self.ClearArcs();
-                self.Inflate( aZone->GetMinThickness(), CORNER_STRATEGY::ROUND_ALL_CORNERS,
-                              ARC_HIGH_DEF );
+                continue;
+            }
 
-                SHAPE_POLY_SET band;
+            SHAPE_POLY_SET reach = other->Outline()->CloneDropTriangulation();
+            reach.ClearArcs();
+            reach.Inflate( other->GetMinThickness(), CORNER_STRATEGY::ROUND_ALL_CORNERS, ARC_HIGH_DEF );
+            reach.BooleanIntersection( self );
+            band.BooleanAdd( reach );
+        }
 
-                for( ZONE* other : oneShot->Zones() )
-                {
-                    if( other == aZone || other->GetIsRuleArea()
-                            || other->GetNetCode() != aZone->GetNetCode()
-                            || !other->GetLayerSet().Contains( layer ) )
-                    {
-                        continue;
-                    }
-
-                    SHAPE_POLY_SET reach = other->Outline()->CloneDropTriangulation();
-                    reach.ClearArcs();
-                    reach.Inflate( other->GetMinThickness(), CORNER_STRATEGY::ROUND_ALL_CORNERS,
-                                   ARC_HIGH_DEF );
-                    reach.BooleanIntersection( self );
-                    band.BooleanAdd( reach );
-                }
-
-                return band;
-            };
+        return band;
+    };
 
     const double sqMM = pcbIUScale.IU_PER_MM * (double) pcbIUScale.IU_PER_MM;
     int          checkedZones = 0;
 
     for( ZONE* zone : oneShot->Zones() )
     {
-        if( zone->GetIsRuleArea() || zone->GetNetCode() <= 0
-                || !zone->HasFilledPolysForLayer( layer ) )
+        if( zone->GetIsRuleArea() || zone->GetNetCode() <= 0 || !zone->HasFilledPolysForLayer( layer ) )
         {
             continue;
         }
@@ -4486,9 +4405,9 @@ BOOST_FIXTURE_TEST_CASE( SameNetBorderIdenticalAcrossFillModes, ZONE_FILL_TEST_F
 
         auto incrementalIt = incrementalFills.find( zone->m_Uuid );
 
-        BOOST_REQUIRE_MESSAGE( incrementalIt != incrementalFills.end(),
-                               wxString::Format( "Zone %s is missing from the incremental fill.",
-                                                 zone->m_Uuid.AsString() ) );
+        BOOST_REQUIRE_MESSAGE(
+                incrementalIt != incrementalFills.end(),
+                wxString::Format( "Zone %s is missing from the incremental fill.", zone->m_Uuid.AsString() ) );
 
         SHAPE_POLY_SET difference = *zone->GetFilledPolysList( layer );
         difference.BooleanXor( incrementalIt->second );
@@ -4497,17 +4416,16 @@ BOOST_FIXTURE_TEST_CASE( SameNetBorderIdenticalAcrossFillModes, ZONE_FILL_TEST_F
         const double differenceArea = difference.Area() / sqMM;
 
         BOOST_CHECK_MESSAGE( differenceArea < 0.01,
-                wxString::Format( "Zone %s (priority %d) fills %.4f mm^2 differently along a "
-                                  "shared same-net border depending on the fill mode; the two "
-                                  "must agree there (issue 23790).",
-                                  zone->m_Uuid.AsString(), zone->GetAssignedPriority(),
-                                  differenceArea ) );
+                             wxString::Format( "Zone %s (priority %d) fills %.4f mm^2 differently along a "
+                                               "shared same-net border depending on the fill mode; the two "
+                                               "must agree there (issue 23790).",
+                                               zone->m_Uuid.AsString(), zone->GetAssignedPriority(), differenceArea ) );
         checkedZones++;
     }
 
-    BOOST_REQUIRE_MESSAGE( checkedZones >= 3,
-                           wxString::Format( "Expected at least three zones sharing a same-net "
-                                             "border, found %d.", checkedZones ) );
+    BOOST_REQUIRE_MESSAGE( checkedZones >= 3, wxString::Format( "Expected at least three zones sharing a same-net "
+                                                                "border, found %d.",
+                                                                checkedZones ) );
 }
 
 
@@ -4574,8 +4492,7 @@ BOOST_FIXTURE_TEST_CASE( ThermalOverrideOnSolidZoneKeepsSpokes, ZONE_FILL_TEST_F
     std::shared_ptr<SHAPE_POLY_SET> fill = hostZone->GetFilledPolysList( hostLayer );
 
     BOOST_REQUIRE_MESSAGE( fill && !fill->IsEmpty(),
-                           wxString::Format( "Zone on %s did not fill.",
-                                             m_board->GetLayerName( hostLayer ) ) );
+                           wxString::Format( "Zone on %s did not fill.", m_board->GetLayerName( hostLayer ) ) );
 
     // A relief with spokes still overlaps the pad. A relief without them leaves a clear gap.
     std::shared_ptr<SHAPE> padShape = overriddenPad->GetEffectiveShape( hostLayer );
@@ -4583,8 +4500,7 @@ BOOST_FIXTURE_TEST_CASE( ThermalOverrideOnSolidZoneKeepsSpokes, ZONE_FILL_TEST_F
     BOOST_CHECK_MESSAGE( fill->Collide( padShape.get(), 0 ),
                          wxString::Format( "Pad %s on net %s overrides the zone to a thermal "
                                            "connection, but the fill no longer reaches it on %s.",
-                                           overriddenPad->GetNumber(),
-                                           overriddenPad->GetNetname(),
+                                           overriddenPad->GetNumber(), overriddenPad->GetNetname(),
                                            m_board->GetLayerName( hostLayer ) ) );
 }
 
@@ -4636,6 +4552,5 @@ BOOST_FIXTURE_TEST_CASE( RegressionSameNetTouchingZonesCorner, ZONE_FILL_TEST_FI
 
     double uncovered = seam.Area() / ( pcbIUScale.IU_PER_MM * (double) pcbIUScale.IU_PER_MM );
 
-    BOOST_CHECK_MESSAGE( uncovered < 0.01,
-                         wxString::Format( "%.4f mm^2 unfilled at the shared edge", uncovered ) );
+    BOOST_CHECK_MESSAGE( uncovered < 0.01, wxString::Format( "%.4f mm^2 unfilled at the shared edge", uncovered ) );
 }

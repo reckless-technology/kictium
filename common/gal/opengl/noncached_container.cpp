@@ -66,8 +66,7 @@ VERTEX* NONCACHED_CONTAINER::Allocate( unsigned int aSize )
     if( m_freeSpace < aSize )
     {
         // Double the space
-        VERTEX* newVertices =
-                static_cast<VERTEX*>( realloc( m_vertices, m_currentSize * 2 * sizeof( VERTEX ) ) );
+        VERTEX* newVertices = static_cast<VERTEX*>( realloc( m_vertices, m_currentSize * 2 * sizeof( VERTEX ) ) );
 
         if( newVertices != nullptr )
         {

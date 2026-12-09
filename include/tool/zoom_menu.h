@@ -34,13 +34,10 @@ public:
     void UpdateTitle() override;
 
 private:
-    ACTION_MENU* create() const override
-    {
-        return new ZOOM_MENU( m_parent );
-    }
+    ACTION_MENU* create() const override { return new ZOOM_MENU( m_parent ); }
 
     OPT_TOOL_EVENT eventHandler( const wxMenuEvent& aEvent ) override;
-    void update() override;
+    void           update() override;
 
     EDA_DRAW_FRAME* m_parent;
 };

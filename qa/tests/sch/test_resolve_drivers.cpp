@@ -33,7 +33,8 @@ class RESOLVE_DRIVERS_FIXTURE
 public:
     RESOLVE_DRIVERS_FIXTURE() :
             subgraph( &graph )
-    {}
+    {
+    }
 
     ~RESOLVE_DRIVERS_FIXTURE()
     {
@@ -49,7 +50,7 @@ public:
 
     SCH_LABEL* MakeLabel( const wxString& aText )
     {
-        SCH_LABEL* label = new SCH_LABEL( VECTOR2I( 0, 0 ), aText );
+        SCH_LABEL*      label = new SCH_LABEL( VECTOR2I( 0, 0 ), aText );
         SCH_CONNECTION* conn = label->GetOrInitConnection( sheetPath, &graph );
         conn->ConfigureFromLabel( aText );
         looseItems.push_back( label );
@@ -70,7 +71,7 @@ public:
         symbol->UpdatePins();
         symbols.push_back( symbol );
 
-        SCH_PIN* pin = symbol->GetPins( &sheetPath )[0];
+        SCH_PIN*        pin = symbol->GetPins( &sheetPath )[0];
         SCH_CONNECTION* conn = pin->GetOrInitConnection( sheetPath, &graph );
         conn->ConfigureFromLabel( "NET" );
         return pin;
@@ -111,10 +112,10 @@ public:
         return pin;
     }
 
-    CONNECTION_GRAPH     graph;
-    SCH_SHEET            sheet;
-    SCH_SHEET_PATH       sheetPath;
-    CONNECTION_SUBGRAPH  subgraph;
+    CONNECTION_GRAPH    graph;
+    SCH_SHEET           sheet;
+    SCH_SHEET_PATH      sheetPath;
+    CONNECTION_SUBGRAPH subgraph;
 
     std::vector<LIB_SYMBOL*> libs;
     std::vector<SCH_SYMBOL*> symbols;
@@ -202,4 +203,3 @@ BOOST_FIXTURE_TEST_CASE( SheetPinOutputBias, RESOLVE_DRIVERS_FIXTURE )
     subgraph.ResolveDrivers( false );
     BOOST_CHECK_EQUAL( subgraph.GetDriver(), output );
 }
-

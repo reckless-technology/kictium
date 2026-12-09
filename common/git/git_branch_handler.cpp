@@ -24,12 +24,15 @@
 #include <trace_helpers.h>
 #include <wx/log.h>
 
-GIT_BRANCH_HANDLER::GIT_BRANCH_HANDLER( KIGIT_COMMON* aCommon ) : KIGIT_REPO_MIXIN( aCommon )
-{}
+GIT_BRANCH_HANDLER::GIT_BRANCH_HANDLER( KIGIT_COMMON* aCommon ) :
+        KIGIT_REPO_MIXIN( aCommon )
+{
+}
 
 
 GIT_BRANCH_HANDLER::~GIT_BRANCH_HANDLER()
-{}
+{
+}
 
 
 BranchResult GIT_BRANCH_HANDLER::SwitchToBranch( const wxString& aBranchName )

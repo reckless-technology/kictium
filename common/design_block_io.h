@@ -48,26 +48,27 @@ public:
     /**
      * Convert a design block library to the latest KiCad format.
      */
-    static bool ConvertLibrary( std::map<std::string, UTF8>* aOldFileProps,
-                                const wxString& aOldFilePath, const wxString& aNewFilePath );
+    static bool ConvertLibrary( std::map<std::string, UTF8>* aOldFileProps, const wxString& aOldFilePath,
+                                const wxString& aNewFilePath );
 };
 
 
 class KICOMMON_API DESIGN_BLOCK_IO : public IO_BASE
 {
 public:
-    DESIGN_BLOCK_IO() : IO_BASE( wxS( "KiCad" ) ) {}
+    DESIGN_BLOCK_IO() :
+            IO_BASE( wxS( "KiCad" ) )
+    {
+    }
 
     const IO_BASE::IO_FILE_DESC GetLibraryDesc() const override;
     long long                   GetLibraryTimestamp( const wxString& aLibraryPath ) const;
 
-    void DesignBlockEnumerate( wxArrayString& aDesignBlockNames, const wxString& aLibraryPath,
-                               bool                               aBestEfforts,
+    void DesignBlockEnumerate( wxArrayString& aDesignBlockNames, const wxString& aLibraryPath, bool aBestEfforts,
                                const std::map<std::string, UTF8>* aProperties = nullptr );
 
-    const DESIGN_BLOCK*
-    GetEnumeratedDesignBlock( const wxString& aLibraryPath, const wxString& aDesignBlockName,
-                              const std::map<std::string, UTF8>* aProperties = nullptr )
+    const DESIGN_BLOCK* GetEnumeratedDesignBlock( const wxString& aLibraryPath, const wxString& aDesignBlockName,
+                                                  const std::map<std::string, UTF8>* aProperties = nullptr )
     {
         return DesignBlockLoad( aLibraryPath, aDesignBlockName, false, aProperties );
     }
@@ -93,8 +94,7 @@ public:
 
     // Allocates, caller responsible for design block lifetime
     DESIGN_BLOCK* DesignBlockLoad( const wxString& aLibraryPath, const wxString& aDesignBlockName,
-                                   bool                               aKeepUUID = false,
-                                   const std::map<std::string, UTF8>* aProperties = nullptr );
+                                   bool aKeepUUID = false, const std::map<std::string, UTF8>* aProperties = nullptr );
 
     void DesignBlockSave( const wxString& aLibraryPath, const DESIGN_BLOCK* aDesignBlock,
                           const std::map<std::string, UTF8>* aProperties = nullptr );

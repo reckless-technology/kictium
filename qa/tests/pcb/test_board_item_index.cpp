@@ -140,7 +140,7 @@ BOOST_AUTO_TEST_CASE( AttachedItemUuidRewriteDropsOldAlias )
 {
     BOARD* board = new BOARD();
 
-    auto shape = std::make_unique<PCB_SHAPE>( board );
+    auto       shape = std::make_unique<PCB_SHAPE>( board );
     PCB_SHAPE* liveShape = shape.get();
     const KIID oldId = liveShape->m_Uuid;
     const KIID newId;
@@ -160,7 +160,7 @@ BOOST_AUTO_TEST_CASE( ResolvingNewUuidPurgesStaleOldAlias )
 {
     BOARD* board = new BOARD();
 
-    auto shape = std::make_unique<PCB_SHAPE>( board );
+    auto       shape = std::make_unique<PCB_SHAPE>( board );
     PCB_SHAPE* liveShape = shape.get();
     const KIID oldId = liveShape->m_Uuid;
     const KIID newId;
@@ -180,7 +180,7 @@ BOOST_AUTO_TEST_CASE( RebindItemUuidUpdatesCacheAtomically )
 {
     BOARD* board = new BOARD();
 
-    auto shape = std::make_unique<PCB_SHAPE>( board );
+    auto       shape = std::make_unique<PCB_SHAPE>( board );
     PCB_SHAPE* liveShape = shape.get();
     const KIID oldId = liveShape->m_Uuid;
     const KIID newId;
@@ -201,9 +201,9 @@ BOOST_AUTO_TEST_CASE( AttachedChildSetUuidRebindsCache )
 {
     BOARD* board = new BOARD();
 
-    auto footprint = std::make_unique<FOOTPRINT>( board );
-    auto pad = new PAD( footprint.get() );
-    PAD* livePad = pad;
+    auto       footprint = std::make_unique<FOOTPRINT>( board );
+    auto       pad = new PAD( footprint.get() );
+    PAD*       livePad = pad;
     const KIID oldId = livePad->m_Uuid;
     const KIID newId;
 
@@ -225,7 +225,7 @@ BOOST_AUTO_TEST_CASE( CacheItemByIdCanonicalizesRewrittenUuid )
 {
     BOARD* board = new BOARD();
 
-    auto shape = std::make_unique<PCB_SHAPE>( board );
+    auto       shape = std::make_unique<PCB_SHAPE>( board );
     PCB_SHAPE* liveShape = shape.get();
     const KIID oldId = liveShape->m_Uuid;
     const KIID newId;
@@ -247,11 +247,11 @@ BOOST_AUTO_TEST_CASE( RepairDuplicateItemUuidsKeepsEarlierTraversalWinner )
 {
     BOARD* board = new BOARD();
 
-    auto footprint = std::make_unique<FOOTPRINT>( board );
+    auto       footprint = std::make_unique<FOOTPRINT>( board );
     FOOTPRINT* liveFootprint = footprint.get();
     const KIID claimedId = liveFootprint->m_Uuid;
 
-    auto shape = std::make_unique<PCB_SHAPE>( board );
+    auto       shape = std::make_unique<PCB_SHAPE>( board );
     PCB_SHAPE* liveShape = shape.get();
     const KIID originalShapeId = liveShape->m_Uuid;
 

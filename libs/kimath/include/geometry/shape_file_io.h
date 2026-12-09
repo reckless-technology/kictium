@@ -25,7 +25,7 @@
 #define __SHAPE_FILE_IO_H
 
 #include <cstdio>
-#include <string>  // for string
+#include <string> // for string
 
 class SHAPE;
 
@@ -46,21 +46,18 @@ public:
     SHAPE_FILE_IO( const std::string& aFilename, IO_MODE aMode = IOM_READ );
     ~SHAPE_FILE_IO();
 
-    void BeginGroup( const std::string& aName = "<noname>");
+    void BeginGroup( const std::string& aName = "<noname>" );
     void EndGroup();
 
     SHAPE* Read();
 
     void Write( const SHAPE* aShape, const std::string& aName = "<noname>" );
 
-    void Write( const SHAPE& aShape, const std::string& aName = "<noname>" )
-    {
-        Write( &aShape, aName );
-    }
+    void Write( const SHAPE& aShape, const std::string& aName = "<noname>" ) { Write( &aShape, aName ); }
 
 private:
-    FILE* m_file;
-    bool m_groupActive;
+    FILE*   m_file;
+    bool    m_groupActive;
     IO_MODE m_mode;
 };
 

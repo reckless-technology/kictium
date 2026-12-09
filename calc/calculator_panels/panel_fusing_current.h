@@ -28,8 +28,7 @@ class PCB_CALCULATOR_SETTINGS;
 class PANEL_FUSING_CURRENT : public PANEL_FUSING_CURRENT_BASE
 {
 public:
-    PANEL_FUSING_CURRENT( wxWindow* parent, wxWindowID id = wxID_ANY,
-                          const wxPoint& pos = wxDefaultPosition,
+    PANEL_FUSING_CURRENT( wxWindow* parent, wxWindowID id = wxID_ANY, const wxPoint& pos = wxDefaultPosition,
                           const wxSize& size = wxDefaultSize, long style = wxTAB_TRAVERSAL,
                           const wxString& name = wxEmptyString );
     ~PANEL_FUSING_CURRENT();

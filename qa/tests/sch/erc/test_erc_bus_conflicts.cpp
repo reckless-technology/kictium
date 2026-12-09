@@ -35,8 +35,8 @@
 
 BOOST_AUTO_TEST_CASE( ERCBusNetConflictsUsePublishedInstances )
 {
-    LOCALE_IO locale;
-    auto& enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
+    LOCALE_IO        locale;
+    auto&            enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
     SCOPED_SET_RESET restore( enabled, enabled );
 
     for( int variant = 0; variant < 6; ++variant )
@@ -44,10 +44,10 @@ BOOST_AUTO_TEST_CASE( ERCBusNetConflictsUsePublishedInstances )
         BOOST_TEST_CONTEXT( "variant=" << variant )
         {
             enabled = false;
-            SETTINGS_MANAGER settings;
+            SETTINGS_MANAGER           settings;
             std::unique_ptr<SCHEMATIC> schematic;
             KI_TEST::LoadSchematic( settings, "issue23840/BusAndVectors", schematic );
-            SCH_SCREEN* screen = nullptr;
+            SCH_SCREEN*         screen = nullptr;
             std::set<KIID_PATH> paths;
 
             for( const SCH_SHEET_PATH& path : schematic->Hierarchy() )
@@ -63,8 +63,8 @@ BOOST_AUTO_TEST_CASE( ERCBusNetConflictsUsePublishedInstances )
             BOOST_REQUIRE( screen );
             BOOST_REQUIRE_EQUAL( paths.size(), 2 );
             SCH_LABEL* labelSource = nullptr;
-            SCH_LINE* wireSource = nullptr;
-            BOX2I bounds;
+            SCH_LINE*  wireSource = nullptr;
+            BOX2I      bounds;
 
             for( SCH_ITEM* item : screen->Items() )
             {
@@ -88,7 +88,7 @@ BOOST_AUTO_TEST_CASE( ERCBusNetConflictsUsePublishedInstances )
             BOOST_REQUIRE( labelSource );
             BOOST_REQUIRE( wireSource );
             const VECTOR2I anchor = bounds.GetEnd() + VECTOR2I( 100000, 100000 );
-            auto* label = static_cast<SCH_LABEL*>( labelSource->Duplicate( false ) );
+            auto*          label = static_cast<SCH_LABEL*>( labelSource->Duplicate( false ) );
             label->SetPosition( anchor );
             label->SetText( variant == 1 || variant == 4 ? "ERC_BUS[0..1]" : "ERC_SIGNAL" );
             screen->Append( label );
@@ -125,14 +125,14 @@ BOOST_AUTO_TEST_CASE( ERCBusNetConflictsUsePublishedInstances )
             schematic->ErcSettings().m_ERCSeverities[ERCE_BUS_TO_NET_CONFLICT] = RPT_SEVERITY_ERROR;
             using DIAGNOSTIC = std::tuple<KIID_PATH, KIID, KIID, int, int>;
             std::set<KIID_PATH> excludedPaths;
-            const auto diagnostics = [&]( bool aRecordExclusions = false )
+            const auto          diagnostics = [&]( bool aRecordExclusions = false )
             {
                 std::multiset<DIAGNOSTIC> result;
-                std::vector<SCH_MARKER*> markers;
+                std::vector<SCH_MARKER*>  markers;
 
                 for( SCH_ITEM* item : screen->Items().OfType( SCH_MARKER_T ) )
                 {
-                    auto* marker = static_cast<SCH_MARKER*>( item );
+                    auto*      marker = static_cast<SCH_MARKER*>( item );
                     const auto error = std::static_pointer_cast<ERC_ITEM>( marker->GetRCItem() );
 
                     if( error->GetMainItemID() == label->m_Uuid || error->GetMainItemID() == other->m_Uuid )

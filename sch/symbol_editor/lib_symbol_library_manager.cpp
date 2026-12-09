@@ -41,7 +41,7 @@ LIB_SYMBOL_LIBRARY_MANAGER::LIB_SYMBOL_LIBRARY_MANAGER( SYMBOL_EDIT_FRAME& aFram
 }
 
 
-void LIB_SYMBOL_LIBRARY_MANAGER::Sync( const wxString& aForceRefresh,
+void LIB_SYMBOL_LIBRARY_MANAGER::Sync( const wxString&                                  aForceRefresh,
                                        std::function<void( int, int, const wxString& )> aProgressCallback )
 {
     m_logger->Activate();
@@ -53,7 +53,7 @@ void LIB_SYMBOL_LIBRARY_MANAGER::Sync( const wxString& aForceRefresh,
 
 
 std::unique_ptr<LIB_SYMBOL> LIB_SYMBOL_LIBRARY_MANAGER::CreateSymbol( const NEW_SYMBOL_PROPERTIES& aProps,
-                                                                      LIB_SYMBOL* aParent )
+                                                                      LIB_SYMBOL*                  aParent )
 {
     std::unique_ptr<LIB_SYMBOL> new_symbol = std::make_unique<LIB_SYMBOL>( aProps.name );
 
@@ -113,8 +113,7 @@ std::unique_ptr<LIB_SYMBOL> LIB_SYMBOL_LIBRARY_MANAGER::CreateSymbol( const NEW_
 
             switch( fieldId )
             {
-            case FIELD_T::REFERENCE:
-                break;
+            case FIELD_T::REFERENCE: break;
 
             case FIELD_T::VALUE:
                 if( aParent->IsPower() )
@@ -131,8 +130,7 @@ std::unique_ptr<LIB_SYMBOL> LIB_SYMBOL_LIBRARY_MANAGER::CreateSymbol( const NEW_
                     field->SetText( wxEmptyString );
                 break;
 
-            default:
-                break;
+            default: break;
             }
 
             field->SetParent( new_symbol.get() );

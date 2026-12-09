@@ -80,7 +80,7 @@ SCH_COMMIT::~SCH_COMMIT()
 }
 
 
-COMMIT& SCH_COMMIT::Stage( EDA_ITEM *aItem, CHANGE_TYPE aChangeType, BASE_SCREEN *aScreen, RECURSE_MODE aRecurse )
+COMMIT& SCH_COMMIT::Stage( EDA_ITEM* aItem, CHANGE_TYPE aChangeType, BASE_SCREEN* aScreen, RECURSE_MODE aRecurse )
 {
     wxCHECK( aItem, *this );
 
@@ -121,7 +121,7 @@ COMMIT& SCH_COMMIT::Stage( EDA_ITEM *aItem, CHANGE_TYPE aChangeType, BASE_SCREEN
 }
 
 
-COMMIT& SCH_COMMIT::Stage( std::vector<EDA_ITEM*> &container, CHANGE_TYPE aChangeType, BASE_SCREEN *aScreen )
+COMMIT& SCH_COMMIT::Stage( std::vector<EDA_ITEM*>& container, CHANGE_TYPE aChangeType, BASE_SCREEN* aScreen )
 {
     for( EDA_ITEM* item : container )
         Stage( item, aChangeType, aScreen );
@@ -173,7 +173,7 @@ void SCH_COMMIT::pushLibEdit( const wxString& aMessage, int aCommitFlags )
                 if( copy )
                 {
                     frame->PushSymbolToUndoList( aMessage, copy );
-                    copy = nullptr;   // we've transferred ownership to the undo stack
+                    copy = nullptr; // we've transferred ownership to the undo stack
                 }
             }
         }
@@ -194,8 +194,8 @@ void SCH_COMMIT::pushLibEdit( const wxString& aMessage, int aCommitFlags )
 void SCH_COMMIT::pushSchEdit( const wxString& aMessage, int aCommitFlags )
 {
     // Objects potentially interested in changes:
-    PICKED_ITEMS_LIST   undoList;
-    KIGFX::VIEW*        view = m_toolMgr->GetView();
+    PICKED_ITEMS_LIST undoList;
+    KIGFX::VIEW*      view = m_toolMgr->GetView();
 
     SCH_EDIT_FRAME*     frame = static_cast<SCH_EDIT_FRAME*>( m_toolMgr->GetToolHolder() );
     SCH_SCREEN*         currentScreen = frame ? frame->GetScreen() : nullptr;
@@ -226,45 +226,43 @@ void SCH_COMMIT::pushSchEdit( const wxString& aMessage, int aCommitFlags )
     std::vector<std::unique_ptr<SCH_ITEM>> cleanupRemovedItems;
     std::set<SCH_SCREEN*>                  connectivityScreens;
 
-    auto notifyModel =
-            [&]()
-            {
-                if( !schematic )
-                    return;
+    auto notifyModel = [&]()
+    {
+        if( !schematic )
+            return;
 
-                if( !bulkAddedItems.empty() )
-                    schematic->OnItemsAdded( bulkAddedItems );
+        if( !bulkAddedItems.empty() )
+            schematic->OnItemsAdded( bulkAddedItems );
 
-                if( !bulkRemovedItems.empty() )
-                    schematic->OnItemsRemoved( bulkRemovedItems );
+        if( !bulkRemovedItems.empty() )
+            schematic->OnItemsRemoved( bulkRemovedItems );
 
-                if( !itemsChanged.empty() )
-                    schematic->OnItemsChanged( itemsChanged );
+        if( !itemsChanged.empty() )
+            schematic->OnItemsChanged( itemsChanged );
 
-                if( refreshHierarchy )
-                    schematic->RefreshHierarchy();
+        if( refreshHierarchy )
+            schematic->RefreshHierarchy();
 
-                bulkAddedItems.clear();
-                bulkRemovedItems.clear();
-                itemsChanged.clear();
-            };
+        bulkAddedItems.clear();
+        bulkRemovedItems.clear();
+        itemsChanged.clear();
+    };
 
-    auto updateConnectivityFlag =
-            [&]( SCH_ITEM* schItem, SCH_SCREEN* screen, bool fullSheetUpdate = true )
-            {
-                if( schItem->IsConnectable() || ( schItem->Type() == SCH_RULE_AREA_T ) )
-                {
-                    dirtyConnectivity = true;
-                    connectivityScreens.insert( screen );
+    auto updateConnectivityFlag = [&]( SCH_ITEM* schItem, SCH_SCREEN* screen, bool fullSheetUpdate = true )
+    {
+        if( schItem->IsConnectable() || ( schItem->Type() == SCH_RULE_AREA_T ) )
+        {
+            dirtyConnectivity = true;
+            connectivityScreens.insert( screen );
 
-                    // Do a local clean up if there are any connectable objects in the commit.
-                    if( connectivityCleanUp == NO_CLEANUP )
-                        connectivityCleanUp = LOCAL_CLEANUP;
+            // Do a local clean up if there are any connectable objects in the commit.
+            if( connectivityCleanUp == NO_CLEANUP )
+                connectivityCleanUp = LOCAL_CLEANUP;
 
-                    if( schItem->Type() == SCH_SHEET_T && fullSheetUpdate )
-                        connectivityCleanUp = GLOBAL_CLEANUP;
-                }
-            };
+            if( schItem->Type() == SCH_SHEET_T && fullSheetUpdate )
+                connectivityCleanUp = GLOBAL_CLEANUP;
+        }
+    };
 
     // We don't know that anything will be added to the entered group, but it does no harm to
     // add it to the commit anyway (well, as long as we're not trying to remove it).
@@ -288,32 +286,31 @@ void SCH_COMMIT::pushSchEdit( const wxString& aMessage, int aCommitFlags )
         }
     }
 
-    auto stageRemovedGroups =
-            [&]()
-            {
-                // Modify() appends to m_entries, so collect before staging group changes.
-                std::vector<std::pair<EDA_GROUP*, BASE_SCREEN*>> removedItemGroups;
+    auto stageRemovedGroups = [&]()
+    {
+        // Modify() appends to m_entries, so collect before staging group changes.
+        std::vector<std::pair<EDA_GROUP*, BASE_SCREEN*>> removedItemGroups;
 
-                for( COMMIT_LINE& entry : m_entries )
-                {
-                    SCH_ITEM* schItem = dynamic_cast<SCH_ITEM*>( entry.m_item );
-                    int       changeType = entry.m_type & CHT_TYPE;
+        for( COMMIT_LINE& entry : m_entries )
+        {
+            SCH_ITEM* schItem = dynamic_cast<SCH_ITEM*>( entry.m_item );
+            int       changeType = entry.m_type & CHT_TYPE;
 
-                    wxCHECK2( schItem, continue );
+            wxCHECK2( schItem, continue );
 
-                    if( changeType == CHT_REMOVE && schItem->GetParentGroup() )
-                        removedItemGroups.emplace_back( schItem->GetParentGroup(), entry.m_screen );
-                }
+            if( changeType == CHT_REMOVE && schItem->GetParentGroup() )
+                removedItemGroups.emplace_back( schItem->GetParentGroup(), entry.m_screen );
+        }
 
-                for( const auto& [group, screen] : removedItemGroups )
-                    Modify( group->AsEdaItem(), screen );
-            };
+        for( const auto& [group, screen] : removedItemGroups )
+            Modify( group->AsEdaItem(), screen );
+    };
 
     stageRemovedGroups();
-    bool cleanupPending = true;
+    bool                  cleanupPending = true;
     std::set<SCH_SCREEN*> touchedScreens;
 
-    for( size_t index = 0; ; )
+    for( size_t index = 0;; )
     {
         if( index == m_entries.size() )
         {
@@ -383,7 +380,7 @@ void SCH_COMMIT::pushSchEdit( const wxString& aMessage, int aCommitFlags )
 
             if( !( changeFlags & CHT_DONE ) )
             {
-                if( !screen->CheckIfOnDrawList( schItem ) )  // don't want a loop!
+                if( !screen->CheckIfOnDrawList( schItem ) ) // don't want a loop!
                     screen->Append( schItem );
 
                 if( view && screen == currentScreen )
@@ -411,7 +408,7 @@ void SCH_COMMIT::pushSchEdit( const wxString& aMessage, int aCommitFlags )
             {
                 ITEM_PICKER itemWrapper( screen, schItem, UNDO_REDO::DELETED );
                 itemWrapper.SetLink( entry.m_copy );
-                entry.m_copy = nullptr;   // We've transferred ownership to the undo list
+                entry.m_copy = nullptr; // We've transferred ownership to the undo list
                 undoList.PushItem( itemWrapper );
             }
 
@@ -484,13 +481,11 @@ void SCH_COMMIT::pushSchEdit( const wxString& aMessage, int aCommitFlags )
                 }
 
                 // Stable ports are invalidated through their containing screen, including shared instances
-                fullSheetUpdate = !ADVANCED_CFG::GetCfg().m_ConnectivityEngine
-                                      || hierarchyChanged
-                                      || originalSheet->HasPinIdentityChanges( *modifiedSheet );
+                fullSheetUpdate = !ADVANCED_CFG::GetCfg().m_ConnectivityEngine || hierarchyChanged
+                                  || originalSheet->HasPinIdentityChanges( *modifiedSheet );
             }
 
-            if( itemCopy->HasConnectivityChanges( schItem, &currentSheet )
-                || ( itemCopy->Type() == SCH_RULE_AREA_T ) )
+            if( itemCopy->HasConnectivityChanges( schItem, &currentSheet ) || ( itemCopy->Type() == SCH_RULE_AREA_T ) )
             {
                 updateConnectivityFlag( schItem, screen, fullSheetUpdate );
             }
@@ -529,7 +524,7 @@ void SCH_COMMIT::pushSchEdit( const wxString& aMessage, int aCommitFlags )
 
                 ITEM_PICKER itemWrapper( screen, schItem, UNDO_REDO::CHANGED );
                 itemWrapper.SetLink( entry.m_copy );
-                entry.m_copy = nullptr;   // We've transferred ownership to the undo list
+                entry.m_copy = nullptr; // We've transferred ownership to the undo list
                 undoList.PushItem( itemWrapper );
             }
 
@@ -542,9 +537,7 @@ void SCH_COMMIT::pushSchEdit( const wxString& aMessage, int aCommitFlags )
             break;
         }
 
-        default:
-            wxASSERT( false );
-            break;
+        default: wxASSERT( false ); break;
         }
 
         // Delete any copies we still have ownership of
@@ -592,8 +585,8 @@ void SCH_COMMIT::pushSchEdit( const wxString& aMessage, int aCommitFlags )
         }
         else if( schematic )
         {
-            schematic->RecalculateConnections( this, connectivityCleanUp, m_toolMgr, nullptr, nullptr, nullptr,
-                                               nullptr, true );
+            schematic->RecalculateConnections( this, connectivityCleanUp, m_toolMgr, nullptr, nullptr, nullptr, nullptr,
+                                               true );
         }
     }
 
@@ -665,8 +658,8 @@ EDA_ITEM* SCH_COMMIT::makeImage( EDA_ITEM* aItem ) const
 
         if( frame && frame->GetCurSymbol() )
         {
-            LIB_SYMBOL*        symbol = frame->GetCurSymbol();
-            std::vector<KIID>  selected;
+            LIB_SYMBOL*       symbol = frame->GetCurSymbol();
+            std::vector<KIID> selected;
 
             // Cloning will clear the selected flags, but we want to keep them.
             for( const SCH_ITEM& item : symbol->GetDrawItems() )
@@ -810,11 +803,12 @@ void SCH_COMMIT::RevertToCheckpoint( int aCheckpoint )
             if( unselect )
             {
                 item->ClearSelected();
-                item->RunOnChildren( []( SCH_ITEM* aChild )
-                                     {
-                                         aChild->ClearSelected();
-                                     },
-                                     RECURSE_MODE::NO_RECURSE );
+                item->RunOnChildren(
+                        []( SCH_ITEM* aChild )
+                        {
+                            aChild->ClearSelected();
+                        },
+                        RECURSE_MODE::NO_RECURSE );
             }
 
             // Special cases for items which have instance data
@@ -872,9 +866,7 @@ void SCH_COMMIT::RevertToCheckpoint( int aCheckpoint )
             break;
         }
 
-        default:
-            wxASSERT( false );
-            break;
+        default: wxASSERT( false ); break;
         }
 
         delete copy;

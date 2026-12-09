@@ -55,7 +55,7 @@ public:
 
     void SelectCurrentWizard( wxCommandEvent& aDummy ); // Open the wizard selector dialog
 
-    void DefaultParameters();           // Reset the initial (default) values of the wizard prms
+    void DefaultParameters(); // Reset the initial (default) values of the wizard prms
 
     /**
      * Will let the caller exit from the wait loop, and get the built footprint.
@@ -70,7 +70,7 @@ public:
     void SetBuildMessage( const wxString& aMessage );
 
 private:
-    void                OnSize( wxSizeEvent& event ) override;
+    void OnSize( wxSizeEvent& event ) override;
 
     /**
      * Redraw the message panel.
@@ -139,21 +139,20 @@ private:
 
 protected:
     FOOTPRINT_WIZARD* m_currentWizard;
-    wxString        m_wizardStatus;         ///< current wizard status
-    FOOTPRINT*      m_builtFootprint;
+    wxString          m_wizardStatus; ///< current wizard status
+    FOOTPRINT*        m_builtFootprint;
 
 private:
     FOOTPRINT_WIZARD_PROPERTIES_PANEL* m_parametersPanel; ///< Panel for the parameter grid
-    wxTextCtrl*     m_buildMessageBox;
+    wxTextCtrl*                        m_buildMessageBox;
 
-    wxString        m_auiPerspective;       ///< Encoded string describing the AUI layout
+    wxString                        m_auiPerspective; ///< Encoded string describing the AUI layout
     std::unique_ptr<nlohmann::json> m_viewerAuiState;
 
-    bool            m_wizardListShown;      ///< A show-once flag for the wizard list
+    bool m_wizardListShown; ///< A show-once flag for the wizard list
 
     std::unique_ptr<FOOTPRINT_WIZARD_MANAGER> m_wizardManager;
 };
 
 
-
-#endif    // FOOTPRINT_WIZARD_FRM_H_
+#endif // FOOTPRINT_WIZARD_FRM_H_

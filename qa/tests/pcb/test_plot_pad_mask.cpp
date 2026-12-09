@@ -56,15 +56,15 @@ BOOST_AUTO_TEST_SUITE( PlotPadMask )
 // original pad outline inflated by mask_clearance.
 BOOST_AUTO_TEST_CASE( RoundRectMaskMatchesInflatedOutline )
 {
-    const int padW            = pcbIUScale.mmToIU( 2.0 );
-    const int padH            = pcbIUScale.mmToIU( 2.0 );
-    const int maskClearance   = pcbIUScale.mmToIU( 1.0 );
-    const double radiusRatio  = 0.125;
-    const int originalRadius  = KiROUND( std::min( padW, padH ) * radiusRatio );
-    const int maxError        = pcbIUScale.mmToIU( 0.005 );
+    const int    padW = pcbIUScale.mmToIU( 2.0 );
+    const int    padH = pcbIUScale.mmToIU( 2.0 );
+    const int    maskClearance = pcbIUScale.mmToIU( 1.0 );
+    const double radiusRatio = 0.125;
+    const int    originalRadius = KiROUND( std::min( padW, padH ) * radiusRatio );
+    const int    maxError = pcbIUScale.mmToIU( 0.005 );
 
     BOARD board;
-    auto footprint = std::make_unique<FOOTPRINT>( &board );
+    auto  footprint = std::make_unique<FOOTPRINT>( &board );
 
     auto pad = new PAD( footprint.get() );
     pad->SetPadstackMode( PADSTACK::MODE::NORMAL );
@@ -114,11 +114,11 @@ BOOST_AUTO_TEST_CASE( RoundRectMaskMatchesInflatedOutline )
 // correct (original_radius + mask_clearance) / (size + 2 * mask_clearance).
 BOOST_AUTO_TEST_CASE( RoundRectGerberMaskApertureHasCorrectRadius )
 {
-    const int padW            = pcbIUScale.mmToIU( 2.0 );
-    const int padH            = pcbIUScale.mmToIU( 2.0 );
-    const int maskClearance   = pcbIUScale.mmToIU( 1.0 );
-    const double radiusRatio  = 0.125;
-    const int originalRadius  = KiROUND( std::min( padW, padH ) * radiusRatio );
+    const int    padW = pcbIUScale.mmToIU( 2.0 );
+    const int    padH = pcbIUScale.mmToIU( 2.0 );
+    const int    maskClearance = pcbIUScale.mmToIU( 1.0 );
+    const double radiusRatio = 0.125;
+    const int    originalRadius = KiROUND( std::min( padW, padH ) * radiusRatio );
 
     BOARD board;
     board.GetDesignSettings().m_SolderMaskExpansion = 0;
@@ -138,7 +138,7 @@ BOOST_AUTO_TEST_CASE( RoundRectGerberMaskApertureHasCorrectRadius )
     footprint->Add( pad );
     board.Add( footprint.release() );
 
-    GERBER_PLOTTER plotter;
+    GERBER_PLOTTER         plotter;
     SIMPLE_RENDER_SETTINGS renderSettings;
     plotter.SetRenderSettings( &renderSettings );
 
@@ -178,8 +178,8 @@ BOOST_AUTO_TEST_CASE( RoundRectGerberMaskApertureHasCorrectRadius )
     // and every arc command (X..Y..I..J..D01) to read the corner radius. We
     // care only about ratios, so we don't need to interpret the Gerber unit.
     std::regex coordRe( R"(X(-?\d+)Y(-?\d+)D0[12]\*)" );
-    auto coordBegin = std::sregex_iterator( buffer.begin(), buffer.end(), coordRe );
-    auto coordEnd   = std::sregex_iterator();
+    auto       coordBegin = std::sregex_iterator( buffer.begin(), buffer.end(), coordRe );
+    auto       coordEnd = std::sregex_iterator();
 
     long long minX = std::numeric_limits<long long>::max();
     long long maxX = std::numeric_limits<long long>::min();
@@ -208,14 +208,14 @@ BOOST_AUTO_TEST_CASE( RoundRectGerberMaskApertureHasCorrectRadius )
     // expected bounding-box extent is (padW + 2 * maskClearance). With the
     // bug the ratio would be radiusRatio (= 0.125). The correct ratio for the
     // chosen inputs is 1.25 / 4.0 = 0.3125.
-    const double expectedRadiusRatio = static_cast<double>( originalRadius + maskClearance )
-                                       / static_cast<double>( padW + 2 * maskClearance );
-    const double buggyRadiusRatio    = radiusRatio;
+    const double expectedRadiusRatio =
+            static_cast<double>( originalRadius + maskClearance ) / static_cast<double>( padW + 2 * maskClearance );
+    const double buggyRadiusRatio = radiusRatio;
     BOOST_TEST_MESSAGE( "Expected r/bbox " << expectedRadiusRatio << " buggy " << buggyRadiusRatio );
 
     std::regex arcRe( R"(X(-?\d+)Y(-?\d+)I(-?\d+)J(-?\d+)D01\*)" );
-    auto arcBegin = std::sregex_iterator( buffer.begin(), buffer.end(), arcRe );
-    auto arcEnd   = std::sregex_iterator();
+    auto       arcBegin = std::sregex_iterator( buffer.begin(), buffer.end(), arcRe );
+    auto       arcEnd = std::sregex_iterator();
     BOOST_REQUIRE( arcBegin != arcEnd );
 
     int arcCount = 0;
@@ -227,7 +227,7 @@ BOOST_AUTO_TEST_CASE( RoundRectGerberMaskApertureHasCorrectRadius )
         double ratio = r / static_cast<double>( bboxExtent );
 
         BOOST_CHECK_MESSAGE( std::abs( ratio - expectedRadiusRatio ) < 1e-3,
-                             "Arc radius/bbox ratio " << ratio << " does not match expected "  << expectedRadiusRatio
+                             "Arc radius/bbox ratio " << ratio << " does not match expected " << expectedRadiusRatio
                                                       << " (buggy value would be " << buggyRadiusRatio << ")" );
         arcCount++;
     }

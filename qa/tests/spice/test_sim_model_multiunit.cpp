@@ -70,11 +70,11 @@ BOOST_AUTO_TEST_SUITE( SimModelMultiunit )
 
 BOOST_AUTO_TEST_CASE( ParsePinsPreservesOrder )
 {
-    std::vector<std::pair<wxString, wxString>> pairs =
-            ParseSimPinsTokens( wxS( "3=+IN 2=-IN 1=OUT" ), wxS( "U1" ) );
+    std::vector<std::pair<wxString, wxString>> pairs = ParseSimPinsTokens( wxS( "3=+IN 2=-IN 1=OUT" ), wxS( "U1" ) );
 
-    const std::vector<std::pair<wxString, wxString>> expected = {
-        { wxS( "3" ), wxS( "+IN" ) }, { wxS( "2" ), wxS( "-IN" ) }, { wxS( "1" ), wxS( "OUT" ) } };
+    const std::vector<std::pair<wxString, wxString>> expected = { { wxS( "3" ), wxS( "+IN" ) },
+                                                                  { wxS( "2" ), wxS( "-IN" ) },
+                                                                  { wxS( "1" ), wxS( "OUT" ) } };
 
     BOOST_CHECK( pairs == expected );
 }
@@ -89,8 +89,7 @@ BOOST_AUTO_TEST_CASE( ParsePinsAllowsSharedModelPinAcrossSymbolPins )
 
 BOOST_AUTO_TEST_CASE( ParsePinsDuplicateIdenticalIsDeduped )
 {
-    std::vector<std::pair<wxString, wxString>> pairs =
-            ParseSimPinsTokens( wxS( "3=+IN 3=+IN" ), wxS( "U1" ) );
+    std::vector<std::pair<wxString, wxString>> pairs = ParseSimPinsTokens( wxS( "3=+IN 3=+IN" ), wxS( "U1" ) );
 
     BOOST_REQUIRE_EQUAL( pairs.size(), 1 );
     BOOST_CHECK_EQUAL( pairs[0].first, wxS( "3" ) );
@@ -126,8 +125,7 @@ BOOST_AUTO_TEST_CASE( ParsePinsConflictThrows )
 BOOST_AUTO_TEST_CASE( WrapperSyntheticPinList )
 {
     std::unique_ptr<SIM_MODEL_SUBCKT> base = makeBaseOpamp();
-    SIM_MODEL_MULTIUNIT wrapper( *base, wxS( "uopamp_single" ), dualOpampMaps(),
-                                 { wxS( "VCC" ), wxS( "VEE" ) } );
+    SIM_MODEL_MULTIUNIT wrapper( *base, wxS( "uopamp_single" ), dualOpampMaps(), { wxS( "VCC" ), wxS( "VEE" ) } );
 
     BOOST_CHECK_EQUAL( wrapper.GetInstanceCount(), 2 );
     BOOST_REQUIRE_EQUAL( wrapper.GetPinCount(), 8 );
@@ -153,14 +151,13 @@ BOOST_AUTO_TEST_CASE( WrapperSyntheticPinList )
 BOOST_AUTO_TEST_CASE( WrapperModelLine )
 {
     std::unique_ptr<SIM_MODEL_SUBCKT> base = makeBaseOpamp();
-    SIM_MODEL_MULTIUNIT wrapper( *base, wxS( "uopamp_single" ), dualOpampMaps(),
-                                 { wxS( "VCC" ), wxS( "VEE" ) } );
+    SIM_MODEL_MULTIUNIT wrapper( *base, wxS( "uopamp_single" ), dualOpampMaps(), { wxS( "VCC" ), wxS( "VEE" ) } );
 
     SPICE_ITEM item;
     item.refName = "U1";
 
-    wxString          modelLine( wrapper.SpiceGenerator().ModelLine( item ) );
-    wxArrayString     lines = wxStringTokenize( modelLine, wxS( "\n" ), wxTOKEN_STRTOK );
+    wxString      modelLine( wrapper.SpiceGenerator().ModelLine( item ) );
+    wxArrayString lines = wxStringTokenize( modelLine, wxS( "\n" ), wxTOKEN_STRTOK );
 
     BOOST_REQUIRE_EQUAL( lines.size(), 4 );
 
@@ -170,9 +167,8 @@ BOOST_AUTO_TEST_CASE( WrapperModelLine )
     BOOST_CHECK_EQUAL( header[0], wxS( ".subckt" ) );
     BOOST_CHECK_EQUAL( header[1], wrapper.GetSignature() );
 
-    const std::vector<wxString> expectedNodes = { wxS( "n3" ), wxS( "n2" ), wxS( "n1" ),
-                                                  wxS( "n5" ), wxS( "n6" ), wxS( "n7" ),
-                                                  wxS( "n8" ), wxS( "n4" ) };
+    const std::vector<wxString> expectedNodes = { wxS( "n3" ), wxS( "n2" ), wxS( "n1" ), wxS( "n5" ),
+                                                  wxS( "n6" ), wxS( "n7" ), wxS( "n8" ), wxS( "n4" ) };
     std::vector<wxString>       headerNodes( header.begin() + 2, header.end() );
     BOOST_CHECK( headerNodes == expectedNodes );
 
@@ -189,17 +185,14 @@ BOOST_AUTO_TEST_CASE( WrapperDedupSignatureStable )
     std::unique_ptr<SIM_MODEL_SUBCKT> base1 = makeBaseOpamp();
     std::unique_ptr<SIM_MODEL_SUBCKT> base2 = makeBaseOpamp();
 
-    SIM_MODEL_MULTIUNIT a( *base1, wxS( "uopamp_single" ), dualOpampMaps(),
-                           { wxS( "VCC" ), wxS( "VEE" ) } );
-    SIM_MODEL_MULTIUNIT b( *base2, wxS( "uopamp_single" ), dualOpampMaps(),
-                           { wxS( "VCC" ), wxS( "VEE" ) } );
+    SIM_MODEL_MULTIUNIT a( *base1, wxS( "uopamp_single" ), dualOpampMaps(), { wxS( "VCC" ), wxS( "VEE" ) } );
+    SIM_MODEL_MULTIUNIT b( *base2, wxS( "uopamp_single" ), dualOpampMaps(), { wxS( "VCC" ), wxS( "VEE" ) } );
 
     // Identical components must share one wrapper definition.
     BOOST_CHECK_EQUAL( a.GetSignature(), b.GetSignature() );
 
     // A different base model must produce a different wrapper.
-    SIM_MODEL_MULTIUNIT c( *base1, wxS( "other_opamp" ), dualOpampMaps(),
-                           { wxS( "VCC" ), wxS( "VEE" ) } );
+    SIM_MODEL_MULTIUNIT c( *base1, wxS( "other_opamp" ), dualOpampMaps(), { wxS( "VCC" ), wxS( "VEE" ) } );
     BOOST_CHECK( a.GetSignature() != c.GetSignature() );
 }
 
@@ -207,8 +200,7 @@ BOOST_AUTO_TEST_CASE( WrapperDedupSignatureStable )
 BOOST_AUTO_TEST_CASE( WrapperCurrentNames )
 {
     std::unique_ptr<SIM_MODEL_SUBCKT> base = makeBaseOpamp();
-    SIM_MODEL_MULTIUNIT wrapper( *base, wxS( "uopamp_single" ), dualOpampMaps(),
-                                 { wxS( "VCC" ), wxS( "VEE" ) } );
+    SIM_MODEL_MULTIUNIT wrapper( *base, wxS( "uopamp_single" ), dualOpampMaps(), { wxS( "VCC" ), wxS( "VEE" ) } );
 
     SPICE_ITEM item;
     item.refName = "U1";
@@ -227,8 +219,7 @@ BOOST_AUTO_TEST_CASE( WrapperUnknownSharedPinThrows )
 {
     std::unique_ptr<SIM_MODEL_SUBCKT> base = makeBaseOpamp();
 
-    BOOST_CHECK_THROW( SIM_MODEL_MULTIUNIT( *base, wxS( "uopamp_single" ), dualOpampMaps(),
-                                            { wxS( "VGG" ) } ),
+    BOOST_CHECK_THROW( SIM_MODEL_MULTIUNIT( *base, wxS( "uopamp_single" ), dualOpampMaps(), { wxS( "VGG" ) } ),
                        IO_ERROR );
 }
 
@@ -244,8 +235,7 @@ BOOST_AUTO_TEST_CASE( WrapperUnassignedBasePinThrows )
         { 3, { { wxS( "4" ), wxS( "VEE" ) }, { wxS( "8" ), wxS( "VCC" ) } } },
     };
 
-    BOOST_CHECK_THROW( SIM_MODEL_MULTIUNIT( *base, wxS( "uopamp_single" ), maps,
-                                            { wxS( "VCC" ), wxS( "VEE" ) } ),
+    BOOST_CHECK_THROW( SIM_MODEL_MULTIUNIT( *base, wxS( "uopamp_single" ), maps, { wxS( "VCC" ), wxS( "VEE" ) } ),
                        IO_ERROR );
 }
 
@@ -261,8 +251,7 @@ BOOST_AUTO_TEST_CASE( WrapperSharedPinMissingNetThrows )
         { 3, { { wxS( "4" ), wxS( "VEE" ) } } },
     };
 
-    BOOST_CHECK_THROW( SIM_MODEL_MULTIUNIT( *base, wxS( "uopamp_single" ), maps,
-                                            { wxS( "VCC" ), wxS( "VEE" ) } ),
+    BOOST_CHECK_THROW( SIM_MODEL_MULTIUNIT( *base, wxS( "uopamp_single" ), maps, { wxS( "VCC" ), wxS( "VEE" ) } ),
                        IO_ERROR );
 }
 
@@ -273,14 +262,16 @@ BOOST_AUTO_TEST_CASE( WrapperSharedPinMultipleNetsThrows )
 
     // VCC is mapped to two different symbol pins (4 and 8), so it cannot resolve to one net.
     std::vector<UNIT_PIN_MAP> maps = {
-        { 1, { { wxS( "3" ), wxS( "+IN" ) }, { wxS( "2" ), wxS( "-IN" ) }, { wxS( "1" ), wxS( "OUT" ) },
-               { wxS( "4" ), wxS( "VCC" ) } } },
+        { 1,
+          { { wxS( "3" ), wxS( "+IN" ) },
+            { wxS( "2" ), wxS( "-IN" ) },
+            { wxS( "1" ), wxS( "OUT" ) },
+            { wxS( "4" ), wxS( "VCC" ) } } },
         { 2, { { wxS( "5" ), wxS( "+IN" ) }, { wxS( "6" ), wxS( "-IN" ) }, { wxS( "7" ), wxS( "OUT" ) } } },
         { 3, { { wxS( "9" ), wxS( "VEE" ) }, { wxS( "8" ), wxS( "VCC" ) } } },
     };
 
-    BOOST_CHECK_THROW( SIM_MODEL_MULTIUNIT( *base, wxS( "uopamp_single" ), maps,
-                                            { wxS( "VCC" ), wxS( "VEE" ) } ),
+    BOOST_CHECK_THROW( SIM_MODEL_MULTIUNIT( *base, wxS( "uopamp_single" ), maps, { wxS( "VCC" ), wxS( "VEE" ) } ),
                        IO_ERROR );
 }
 
@@ -310,8 +301,8 @@ BOOST_AUTO_TEST_CASE( WrapperFourInstancesSharedRails )
     SPICE_ITEM item;
     item.refName = "U1";
 
-    wxArrayString lines = wxStringTokenize( wxString( wrapper.SpiceGenerator().ModelLine( item ) ),
-                                            wxS( "\n" ), wxTOKEN_STRTOK );
+    wxArrayString lines =
+            wxStringTokenize( wxString( wrapper.SpiceGenerator().ModelLine( item ) ), wxS( "\n" ), wxTOKEN_STRTOK );
 
     std::vector<std::vector<wxString>> innerLines;
 
@@ -347,20 +338,22 @@ BOOST_AUTO_TEST_CASE( WrapperPrivatePerInstancePinIsNotConnected )
     base->AddPin( { "EN", "6" } );
 
     std::vector<UNIT_PIN_MAP> maps = {
-        { 1, { { wxS( "3" ), wxS( "+IN" ) }, { wxS( "2" ), wxS( "-IN" ) }, { wxS( "1" ), wxS( "OUT" ) },
-               { wxS( "9" ), wxS( "EN" ) } } },
+        { 1,
+          { { wxS( "3" ), wxS( "+IN" ) },
+            { wxS( "2" ), wxS( "-IN" ) },
+            { wxS( "1" ), wxS( "OUT" ) },
+            { wxS( "9" ), wxS( "EN" ) } } },
         { 2, { { wxS( "5" ), wxS( "+IN" ) }, { wxS( "6" ), wxS( "-IN" ) }, { wxS( "7" ), wxS( "OUT" ) } } },
         { 3, { { wxS( "4" ), wxS( "VEE" ) }, { wxS( "8" ), wxS( "VCC" ) } } },
     };
 
-    SIM_MODEL_MULTIUNIT wrapper( *base, wxS( "uopamp_single" ), maps,
-                                 { wxS( "VCC" ), wxS( "VEE" ) } );
+    SIM_MODEL_MULTIUNIT wrapper( *base, wxS( "uopamp_single" ), maps, { wxS( "VCC" ), wxS( "VEE" ) } );
 
     BOOST_CHECK_EQUAL( wrapper.GetInstanceCount(), 2 );
 
     SPICE_ITEM item;
     item.refName = "U1";
-    wxString    modelLine( wrapper.SpiceGenerator().ModelLine( item ) );
+    wxString modelLine( wrapper.SpiceGenerator().ModelLine( item ) );
 
     // Instance 2 has no EN mapping, so its EN node is an internal not-connected node.
     BOOST_CHECK_MESSAGE( modelLine.Contains( wxS( "nc_" ) ),

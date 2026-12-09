@@ -38,7 +38,6 @@ class TOOL_INTERACTIVE;
 class TOOL_MENU
 {
 public:
-
     /**
      * Construct a new TOOL_MENU for a specific tool.
      *
@@ -73,10 +72,7 @@ public:
     /**
      * @return the list of submenus from this menu
      */
-    std::vector<std::shared_ptr<ACTION_MENU> >& GetSubMenus()
-    {
-        return m_subMenus;
-    }
+    std::vector<std::shared_ptr<ACTION_MENU>>& GetSubMenus() { return m_subMenus; }
 
     /**
      * Helper function to set and immediately show a #CONDITIONAL_MENU in concert with the
@@ -114,7 +110,7 @@ private:
     /**
      * Lifetime-managing container of submenus.
      */
-    std::vector<std::shared_ptr<ACTION_MENU> > m_subMenus;
+    std::vector<std::shared_ptr<ACTION_MENU>> m_subMenus;
 };
 
-#endif    // TOOLS_TOOL_MENU__H_
+#endif // TOOLS_TOOL_MENU__H_

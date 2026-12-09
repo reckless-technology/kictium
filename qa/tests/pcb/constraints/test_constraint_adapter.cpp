@@ -40,7 +40,7 @@ int slopeDiffY( const PCB_SHAPE* aSeg )
 {
     return std::abs( aSeg->GetEnd().y - aSeg->GetStart().y );
 }
-}
+} // namespace
 
 
 BOOST_AUTO_TEST_SUITE( ConstraintSolverAdapter )
@@ -54,19 +54,16 @@ BOOST_AUTO_TEST_CASE( ParallelToFixedHorizontal )
     PCB_SHAPE* ref = addSegment( board, { 0, 0 }, { 10 * MM, 0 } );
     PCB_SHAPE* free = addSegment( board, { 1 * MM, 5 * MM }, { 9 * MM, 7 * MM } );
 
-    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION,
-                   { { ref->m_Uuid, CONSTRAINT_ANCHOR::START } } );
-    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION,
-                   { { ref->m_Uuid, CONSTRAINT_ANCHOR::END } } );
+    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION, { { ref->m_Uuid, CONSTRAINT_ANCHOR::START } } );
+    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION, { { ref->m_Uuid, CONSTRAINT_ANCHOR::END } } );
     addConstraint( board, PCB_CONSTRAINT_TYPE::PARALLEL,
-                   { { ref->m_Uuid, CONSTRAINT_ANCHOR::WHOLE },
-                     { free->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } } );
+                   { { ref->m_Uuid, CONSTRAINT_ANCHOR::WHOLE }, { free->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } } );
 
     std::vector<PCB_SHAPE*> shapes{ ref, free };
     solveAndApply( board, shapes );
 
     // free is now horizontal (endpoints share Y) and ref is untouched.
-    BOOST_CHECK_LE( slopeDiffY( free ), 100 );   // within 100 nm of horizontal
+    BOOST_CHECK_LE( slopeDiffY( free ), 100 ); // within 100 nm of horizontal
     BOOST_CHECK_EQUAL( ref->GetStart(), VECTOR2I( 0, 0 ) );
     BOOST_CHECK_EQUAL( ref->GetEnd(), VECTOR2I( 10 * MM, 0 ) );
 }
@@ -80,16 +77,12 @@ BOOST_AUTO_TEST_CASE( ConditioningFarFromOrigin )
     const VECTOR2I off( 500 * MM, 700 * MM );
 
     PCB_SHAPE* ref = addSegment( board, off, off + VECTOR2I( 10 * MM, 0 ) );
-    PCB_SHAPE* free = addSegment( board, off + VECTOR2I( 1 * MM, 5 * MM ),
-                                  off + VECTOR2I( 9 * MM, 7 * MM ) );
+    PCB_SHAPE* free = addSegment( board, off + VECTOR2I( 1 * MM, 5 * MM ), off + VECTOR2I( 9 * MM, 7 * MM ) );
 
-    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION,
-                   { { ref->m_Uuid, CONSTRAINT_ANCHOR::START } } );
-    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION,
-                   { { ref->m_Uuid, CONSTRAINT_ANCHOR::END } } );
+    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION, { { ref->m_Uuid, CONSTRAINT_ANCHOR::START } } );
+    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION, { { ref->m_Uuid, CONSTRAINT_ANCHOR::END } } );
     addConstraint( board, PCB_CONSTRAINT_TYPE::PARALLEL,
-                   { { ref->m_Uuid, CONSTRAINT_ANCHOR::WHOLE },
-                     { free->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } } );
+                   { { ref->m_Uuid, CONSTRAINT_ANCHOR::WHOLE }, { free->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } } );
 
     std::vector<PCB_SHAPE*> shapes{ ref, free };
     solveAndApply( board, shapes );
@@ -108,11 +101,10 @@ BOOST_AUTO_TEST_CASE( DragCoincidentCornerMovesNeighbor )
     PCB_SHAPE* b = addSegment( board, { 10 * MM, 0 }, { 10 * MM, 10 * MM } );
 
     addConstraint( board, PCB_CONSTRAINT_TYPE::COINCIDENT,
-                   { { a->m_Uuid, CONSTRAINT_ANCHOR::END },
-                     { b->m_Uuid, CONSTRAINT_ANCHOR::START } } );
+                   { { a->m_Uuid, CONSTRAINT_ANCHOR::END }, { b->m_Uuid, CONSTRAINT_ANCHOR::START } } );
 
     // Drag A.end to a new spot; B.start must follow to stay coincident.
-    CONSTRAINT_MEMBER dragged{ a->m_Uuid, CONSTRAINT_ANCHOR::END };
+    CONSTRAINT_MEMBER       dragged{ a->m_Uuid, CONSTRAINT_ANCHOR::END };
     std::vector<PCB_SHAPE*> modified;
 
     CONSTRAINT_DIAGNOSIS diag = SolveCluster( &board, dragged, { 12 * MM, 3 * MM }, &modified );
@@ -135,10 +127,9 @@ BOOST_AUTO_TEST_CASE( DiagnosisUnderConstrained )
     BOARD board;
 
     PCB_SHAPE* seg = addSegment( board, { 0, 0 }, { 10 * MM, 2 * MM } );
-    addConstraint( board, PCB_CONSTRAINT_TYPE::HORIZONTAL,
-                   { { seg->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } } );
+    addConstraint( board, PCB_CONSTRAINT_TYPE::HORIZONTAL, { { seg->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } } );
 
-    std::vector<PCB_SHAPE*> shapes{ seg };
+    std::vector<PCB_SHAPE*>      shapes{ seg };
     std::vector<PCB_CONSTRAINT*> constraints( board.Constraints().begin(), board.Constraints().end() );
 
     BOARD_CONSTRAINT_ADAPTER adapter;
@@ -159,12 +150,11 @@ BOOST_AUTO_TEST_CASE( DiagnosisRedundant )
 
     PCB_SHAPE* seg = addSegment( board, { 0, 0 }, { 10 * MM, 2 * MM } );
 
-    addConstraint( board, PCB_CONSTRAINT_TYPE::HORIZONTAL,
-                   { { seg->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } } );
-    PCB_CONSTRAINT* dup = addConstraint( board, PCB_CONSTRAINT_TYPE::HORIZONTAL,
-                                         { { seg->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } } );
+    addConstraint( board, PCB_CONSTRAINT_TYPE::HORIZONTAL, { { seg->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } } );
+    PCB_CONSTRAINT* dup =
+            addConstraint( board, PCB_CONSTRAINT_TYPE::HORIZONTAL, { { seg->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } } );
 
-    std::vector<PCB_SHAPE*> shapes{ seg };
+    std::vector<PCB_SHAPE*>      shapes{ seg };
     std::vector<PCB_CONSTRAINT*> constraints( board.Constraints().begin(), board.Constraints().end() );
 
     BOARD_CONSTRAINT_ADAPTER adapter;
@@ -201,16 +191,12 @@ BOOST_AUTO_TEST_CASE( DiagnosisWellConstrained )
     PCB_SHAPE* ref = addSegment( board, { 0, 0 }, { 10 * MM, 0 } );
     PCB_SHAPE* free = addSegment( board, { 1 * MM, 5 * MM }, { 9 * MM, 5 * MM } );
 
-    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION,
-                   { { free->m_Uuid, CONSTRAINT_ANCHOR::START } } );
-    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION,
-                   { { free->m_Uuid, CONSTRAINT_ANCHOR::END } } );
-    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION,
-                   { { ref->m_Uuid, CONSTRAINT_ANCHOR::START } } );
-    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION,
-                   { { ref->m_Uuid, CONSTRAINT_ANCHOR::END } } );
+    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION, { { free->m_Uuid, CONSTRAINT_ANCHOR::START } } );
+    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION, { { free->m_Uuid, CONSTRAINT_ANCHOR::END } } );
+    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION, { { ref->m_Uuid, CONSTRAINT_ANCHOR::START } } );
+    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION, { { ref->m_Uuid, CONSTRAINT_ANCHOR::END } } );
 
-    std::vector<PCB_SHAPE*> shapes{ ref, free };
+    std::vector<PCB_SHAPE*>      shapes{ ref, free };
     std::vector<PCB_CONSTRAINT*> constraints( board.Constraints().begin(), board.Constraints().end() );
 
     BOARD_CONSTRAINT_ADAPTER adapter;
@@ -220,7 +206,7 @@ BOOST_AUTO_TEST_CASE( DiagnosisWellConstrained )
     BOOST_REQUIRE( solved );
 
     CONSTRAINT_DIAGNOSIS diag = adapter.Diagnose();
-    diag.solved = solved;   // Diagnose() does not run a solve; carry the verdict like real callers.
+    diag.solved = solved; // Diagnose() does not run a solve; carry the verdict like real callers.
 
     // Every coordinate is grounded, so there is no remaining freedom.
     BOOST_CHECK_EQUAL( diag.freeDof, 0 );
@@ -236,18 +222,15 @@ BOOST_AUTO_TEST_CASE( PerpendicularToFixedHorizontal )
     PCB_SHAPE* ref = addSegment( board, { 0, 0 }, { 10 * MM, 0 } );
     PCB_SHAPE* free = addSegment( board, { 1 * MM, 5 * MM }, { 9 * MM, 7 * MM } );
 
-    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION,
-                   { { ref->m_Uuid, CONSTRAINT_ANCHOR::START } } );
-    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION,
-                   { { ref->m_Uuid, CONSTRAINT_ANCHOR::END } } );
+    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION, { { ref->m_Uuid, CONSTRAINT_ANCHOR::START } } );
+    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION, { { ref->m_Uuid, CONSTRAINT_ANCHOR::END } } );
     addConstraint( board, PCB_CONSTRAINT_TYPE::PERPENDICULAR,
-                   { { ref->m_Uuid, CONSTRAINT_ANCHOR::WHOLE },
-                     { free->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } } );
+                   { { ref->m_Uuid, CONSTRAINT_ANCHOR::WHOLE }, { free->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } } );
 
     std::vector<PCB_SHAPE*> shapes{ ref, free };
     solveAndApply( board, shapes );
 
-    BOOST_CHECK_LE( std::abs( free->GetEnd().x - free->GetStart().x ), 100 );   // vertical
+    BOOST_CHECK_LE( std::abs( free->GetEnd().x - free->GetStart().x ), 100 ); // vertical
 }
 
 
@@ -256,18 +239,14 @@ BOOST_AUTO_TEST_CASE( EqualLengthToFixedReference )
 {
     BOARD board;
 
-    PCB_SHAPE* ref = addSegment( board, { 0, 0 }, { 10 * MM, 0 } );           // length 10 mm
+    PCB_SHAPE* ref = addSegment( board, { 0, 0 }, { 10 * MM, 0 } );             // length 10 mm
     PCB_SHAPE* free = addSegment( board, { 0, 20 * MM }, { 4 * MM, 20 * MM } ); // length 4 mm
 
-    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION,
-                   { { ref->m_Uuid, CONSTRAINT_ANCHOR::START } } );
-    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION,
-                   { { ref->m_Uuid, CONSTRAINT_ANCHOR::END } } );
-    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION,
-                   { { free->m_Uuid, CONSTRAINT_ANCHOR::START } } );
+    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION, { { ref->m_Uuid, CONSTRAINT_ANCHOR::START } } );
+    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION, { { ref->m_Uuid, CONSTRAINT_ANCHOR::END } } );
+    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION, { { free->m_Uuid, CONSTRAINT_ANCHOR::START } } );
     addConstraint( board, PCB_CONSTRAINT_TYPE::EQUAL_LENGTH,
-                   { { ref->m_Uuid, CONSTRAINT_ANCHOR::WHOLE },
-                     { free->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } } );
+                   { { ref->m_Uuid, CONSTRAINT_ANCHOR::WHOLE }, { free->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } } );
 
     std::vector<PCB_SHAPE*> shapes{ ref, free };
     solveAndApply( board, shapes );
@@ -282,16 +261,13 @@ BOOST_AUTO_TEST_CASE( PointOnLineLandsOnSegment )
 {
     BOARD board;
 
-    PCB_SHAPE* line = addSegment( board, { 0, 0 }, { 10 * MM, 0 } );        // the y=0 line
+    PCB_SHAPE* line = addSegment( board, { 0, 0 }, { 10 * MM, 0 } ); // the y=0 line
     PCB_SHAPE* probe = addSegment( board, { 5 * MM, 5 * MM }, { 6 * MM, 6 * MM } );
 
-    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION,
-                   { { line->m_Uuid, CONSTRAINT_ANCHOR::START } } );
-    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION,
-                   { { line->m_Uuid, CONSTRAINT_ANCHOR::END } } );
+    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION, { { line->m_Uuid, CONSTRAINT_ANCHOR::START } } );
+    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION, { { line->m_Uuid, CONSTRAINT_ANCHOR::END } } );
     addConstraint( board, PCB_CONSTRAINT_TYPE::POINT_ON_LINE,
-                   { { probe->m_Uuid, CONSTRAINT_ANCHOR::START },
-                     { line->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } } );
+                   { { probe->m_Uuid, CONSTRAINT_ANCHOR::START }, { line->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } } );
 
     std::vector<PCB_SHAPE*> shapes{ line, probe };
     solveAndApply( board, shapes );
@@ -512,29 +488,27 @@ BOOST_AUTO_TEST_CASE( HoldingEditedCircleKeepsTypedRadius )
     PCB_SHAPE* neighbor = addCircle( board, { 20 * MM, 0 }, 5 * MM );
 
     addConstraint( board, PCB_CONSTRAINT_TYPE::EQUAL_RADIUS,
-                   { { edited->m_Uuid, CONSTRAINT_ANCHOR::WHOLE },
-                     { neighbor->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } } );
+                   { { edited->m_Uuid, CONSTRAINT_ANCHOR::WHOLE }, { neighbor->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } } );
 
     // The user typed a new radius on the edited circle through the properties panel.
     edited->SetRadius( 8 * MM );
 
     ReSolveShapeClustersHoldingEdited( &board, { edited }, nullptr );
 
-    BOOST_CHECK_EQUAL( edited->GetRadius(), 8 * MM );                    // typed value survives exactly
+    BOOST_CHECK_EQUAL( edited->GetRadius(), 8 * MM );                   // typed value survives exactly
     BOOST_CHECK_LE( std::abs( neighbor->GetRadius() - 8 * MM ), 5000 ); // neighbor adjusted to match
 }
 
 
 BOOST_AUTO_TEST_CASE( HoldingEditedReportsConflictBeforeWritingAnyCluster )
 {
-    BOARD board;
+    BOARD      board;
     PCB_SHAPE* edited = addSegment( board, { 0, 0 }, { 10 * MM, 0 } );
     PCB_SHAPE* locked = addSegment( board, { 10 * MM, 0 }, { 20 * MM, 0 } );
     locked->SetLocked( true );
 
     addConstraint( board, PCB_CONSTRAINT_TYPE::COINCIDENT,
-                   { { edited->m_Uuid, CONSTRAINT_ANCHOR::END },
-                     { locked->m_Uuid, CONSTRAINT_ANCHOR::START } } );
+                   { { edited->m_Uuid, CONSTRAINT_ANCHOR::END }, { locked->m_Uuid, CONSTRAINT_ANCHOR::START } } );
 
     edited->Move( { 5 * MM, 0 } );
     VECTOR2I lockedStart = locked->GetStart();
@@ -550,13 +524,11 @@ BOOST_AUTO_TEST_CASE( HoldingEditedPolygonResizeMovesBoundNeighbor )
 {
     BOARD board;
 
-    std::vector<VECTOR2I> pts = { { 0, 0 },
-                                  { 20 * MM, 5 * MM },
-                                  { 15 * MM, 20 * MM },
-                                  { 5 * MM, 20 * MM },
-                                  { -5 * MM, 10 * MM } };
-    PCB_SHAPE*            poly = addPoly( board, pts );
-    PCB_SHAPE*            seg = addSegment( board, pts[1], { 40 * MM, 0 } );
+    std::vector<VECTOR2I> pts = {
+        { 0, 0 }, { 20 * MM, 5 * MM }, { 15 * MM, 20 * MM }, { 5 * MM, 20 * MM }, { -5 * MM, 10 * MM }
+    };
+    PCB_SHAPE* poly = addPoly( board, pts );
+    PCB_SHAPE* seg = addSegment( board, pts[1], { 40 * MM, 0 } );
 
     addConstraint( board, PCB_CONSTRAINT_TYPE::COINCIDENT,
                    { { seg->m_Uuid, CONSTRAINT_ANCHOR::START }, { poly->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 1 } } );
@@ -642,16 +614,13 @@ BOOST_AUTO_TEST_CASE( MidpointOfFixedSegment )
 {
     BOARD board;
 
-    PCB_SHAPE* seg = addSegment( board, { 0, 0 }, { 10 * MM, 4 * MM } );   // midpoint (5,2) mm
+    PCB_SHAPE* seg = addSegment( board, { 0, 0 }, { 10 * MM, 4 * MM } ); // midpoint (5,2) mm
     PCB_SHAPE* probe = addSegment( board, { 1 * MM, 1 * MM }, { 2 * MM, 2 * MM } );
 
-    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION,
-                   { { seg->m_Uuid, CONSTRAINT_ANCHOR::START } } );
-    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION,
-                   { { seg->m_Uuid, CONSTRAINT_ANCHOR::END } } );
+    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION, { { seg->m_Uuid, CONSTRAINT_ANCHOR::START } } );
+    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION, { { seg->m_Uuid, CONSTRAINT_ANCHOR::END } } );
     addConstraint( board, PCB_CONSTRAINT_TYPE::MIDPOINT,
-                   { { probe->m_Uuid, CONSTRAINT_ANCHOR::START },
-                     { seg->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } } );
+                   { { probe->m_Uuid, CONSTRAINT_ANCHOR::START }, { seg->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } } );
 
     std::vector<PCB_SHAPE*> shapes{ seg, probe };
     solveAndApply( board, shapes );
@@ -665,16 +634,13 @@ BOOST_AUTO_TEST_CASE( CollinearWithFixedReference )
 {
     BOARD board;
 
-    PCB_SHAPE* ref = addSegment( board, { 0, 0 }, { 10 * MM, 0 } );   // the y=0 line
+    PCB_SHAPE* ref = addSegment( board, { 0, 0 }, { 10 * MM, 0 } ); // the y=0 line
     PCB_SHAPE* free = addSegment( board, { 2 * MM, 5 * MM }, { 8 * MM, 6 * MM } );
 
-    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION,
-                   { { ref->m_Uuid, CONSTRAINT_ANCHOR::START } } );
-    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION,
-                   { { ref->m_Uuid, CONSTRAINT_ANCHOR::END } } );
+    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION, { { ref->m_Uuid, CONSTRAINT_ANCHOR::START } } );
+    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION, { { ref->m_Uuid, CONSTRAINT_ANCHOR::END } } );
     addConstraint( board, PCB_CONSTRAINT_TYPE::COLLINEAR,
-                   { { ref->m_Uuid, CONSTRAINT_ANCHOR::WHOLE },
-                     { free->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } } );
+                   { { ref->m_Uuid, CONSTRAINT_ANCHOR::WHOLE }, { free->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } } );
 
     std::vector<PCB_SHAPE*> shapes{ ref, free };
     solveAndApply( board, shapes );
@@ -694,12 +660,9 @@ BOOST_AUTO_TEST_CASE( SymmetricAboutFixedAxis )
     PCB_SHAPE* segA = addSegment( board, { 2 * MM, 3 * MM }, { 2 * MM, 4 * MM } );
     PCB_SHAPE* segB = addSegment( board, { 9 * MM, 3 * MM }, { 9 * MM, 4 * MM } );
 
-    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION,
-                   { { axis->m_Uuid, CONSTRAINT_ANCHOR::START } } );
-    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION,
-                   { { axis->m_Uuid, CONSTRAINT_ANCHOR::END } } );
-    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION,
-                   { { segA->m_Uuid, CONSTRAINT_ANCHOR::START } } );
+    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION, { { axis->m_Uuid, CONSTRAINT_ANCHOR::START } } );
+    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION, { { axis->m_Uuid, CONSTRAINT_ANCHOR::END } } );
+    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION, { { segA->m_Uuid, CONSTRAINT_ANCHOR::START } } );
     addConstraint( board, PCB_CONSTRAINT_TYPE::SYMMETRIC,
                    { { segA->m_Uuid, CONSTRAINT_ANCHOR::START },
                      { segB->m_Uuid, CONSTRAINT_ANCHOR::START },
@@ -721,11 +684,10 @@ BOOST_AUTO_TEST_CASE( FixedLengthDrivesSegmentLength )
 
     PCB_SHAPE* seg = addSegment( board, { 0, 0 }, { 3 * MM, 0 } );
 
-    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION,
-                   { { seg->m_Uuid, CONSTRAINT_ANCHOR::START } } );
+    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION, { { seg->m_Uuid, CONSTRAINT_ANCHOR::START } } );
 
-    PCB_CONSTRAINT* len = addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_LENGTH,
-                                         { { seg->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } } );
+    PCB_CONSTRAINT* len =
+            addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_LENGTH, { { seg->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } } );
     len->SetValue( 8.0 * MM );
 
     std::vector<PCB_SHAPE*> shapes{ seg };
@@ -744,12 +706,11 @@ BOOST_AUTO_TEST_CASE( FixedLengthTwoPointDrivesDistance )
 
     PCB_SHAPE* seg = addSegment( board, { 0, 0 }, { 3 * MM, 0 } );
 
-    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION,
-                   { { seg->m_Uuid, CONSTRAINT_ANCHOR::START } } );
+    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION, { { seg->m_Uuid, CONSTRAINT_ANCHOR::START } } );
 
-    PCB_CONSTRAINT* len = addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_LENGTH,
-                                         { { seg->m_Uuid, CONSTRAINT_ANCHOR::START },
-                                           { seg->m_Uuid, CONSTRAINT_ANCHOR::END } } );
+    PCB_CONSTRAINT* len =
+            addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_LENGTH,
+                           { { seg->m_Uuid, CONSTRAINT_ANCHOR::START }, { seg->m_Uuid, CONSTRAINT_ANCHOR::END } } );
     len->SetValue( 8.0 * MM );
     len->SetDriving( true );
 
@@ -771,10 +732,10 @@ BOOST_AUTO_TEST_CASE( RectCornerFixedLengthDrivesWidth )
     PCB_SHAPE* rect = addRect( board, { 10 * MM, 10 * MM }, { 50 * MM, 40 * MM } );
 
     // VERTEX 0 and 1 are the top-left and top-right corners, so this drives the width.
-    PCB_CONSTRAINT* len = addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_LENGTH,
-                                         { { rect->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 0 },
-                                           { rect->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 1 } },
-                                         30.0 * MM );
+    PCB_CONSTRAINT* len = addConstraint(
+            board, PCB_CONSTRAINT_TYPE::FIXED_LENGTH,
+            { { rect->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 0 }, { rect->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 1 } },
+            30.0 * MM );
     len->SetDriving( true );
 
     std::vector<PCB_SHAPE*>      shapes{ rect };
@@ -807,10 +768,10 @@ BOOST_AUTO_TEST_CASE( RectSwappedStorageBindsSamePhysicalCorners )
     // Stored start is the bottom-right corner; the physical rect is (10,10)-(50,40).
     PCB_SHAPE* rect = addRect( board, { 50 * MM, 40 * MM }, { 10 * MM, 10 * MM } );
 
-    PCB_CONSTRAINT* len = addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_LENGTH,
-                                         { { rect->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 0 },
-                                           { rect->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 3 } },
-                                         20.0 * MM );
+    PCB_CONSTRAINT* len = addConstraint(
+            board, PCB_CONSTRAINT_TYPE::FIXED_LENGTH,
+            { { rect->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 0 }, { rect->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 3 } },
+            20.0 * MM );
     len->SetDriving( true );
 
     std::vector<PCB_SHAPE*>      shapes{ rect };
@@ -837,10 +798,10 @@ BOOST_AUTO_TEST_CASE( RectInvalidVertexIndexUnmapped )
 
     PCB_SHAPE* rect = addRect( board, { 10 * MM, 10 * MM }, { 50 * MM, 40 * MM } );
 
-    PCB_CONSTRAINT* len = addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_LENGTH,
-                                         { { rect->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 7 },
-                                           { rect->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 0 } },
-                                         30.0 * MM );
+    PCB_CONSTRAINT* len = addConstraint(
+            board, PCB_CONSTRAINT_TYPE::FIXED_LENGTH,
+            { { rect->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 7 }, { rect->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 0 } },
+            30.0 * MM );
     len->SetDriving( true );
 
     std::vector<PCB_SHAPE*>      shapes{ rect };
@@ -869,10 +830,10 @@ BOOST_AUTO_TEST_CASE( RectShrinkReclampsCornerRadius )
     PCB_SHAPE* rect = addRect( board, { 10 * MM, 10 * MM }, { 50 * MM, 40 * MM } );
     rect->SetCornerRadius( 10 * MM );
 
-    PCB_CONSTRAINT* len = addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_LENGTH,
-                                         { { rect->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 0 },
-                                           { rect->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 1 } },
-                                         8.0 * MM );
+    PCB_CONSTRAINT* len = addConstraint(
+            board, PCB_CONSTRAINT_TYPE::FIXED_LENGTH,
+            { { rect->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 0 }, { rect->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 1 } },
+            8.0 * MM );
     len->SetDriving( true );
 
     std::vector<PCB_SHAPE*>      shapes{ rect };
@@ -902,10 +863,10 @@ BOOST_AUTO_TEST_CASE( RectCollapseGuardHoldsGeometry )
     PCB_SHAPE* rect = addRect( board, { 10 * MM, 10 * MM }, { 50 * MM, 40 * MM } );
 
     // A driving width below the collapse floor (0.5 um) deterministically forces the collapse.
-    PCB_CONSTRAINT* len = addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_LENGTH,
-                                         { { rect->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 0 },
-                                           { rect->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 1 } },
-                                         0.0005 * MM );
+    PCB_CONSTRAINT* len = addConstraint(
+            board, PCB_CONSTRAINT_TYPE::FIXED_LENGTH,
+            { { rect->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 0 }, { rect->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 1 } },
+            0.0005 * MM );
     len->SetDriving( true );
 
     std::vector<PCB_SHAPE*>      shapes{ rect };
@@ -929,19 +890,17 @@ BOOST_AUTO_TEST_CASE( PolyVertexFixedLengthMovesBoundVerticesOnly )
 {
     BOARD board;
 
-    const std::vector<VECTOR2I> points{ { 30 * MM, 20 * MM },
-                                        { 39 * MM, 27 * MM },
-                                        { 36 * MM, 38 * MM },
-                                        { 24 * MM, 38 * MM },
-                                        { 21 * MM, 27 * MM } };
+    const std::vector<VECTOR2I> points{
+        { 30 * MM, 20 * MM }, { 39 * MM, 27 * MM }, { 36 * MM, 38 * MM }, { 24 * MM, 38 * MM }, { 21 * MM, 27 * MM }
+    };
 
     PCB_SHAPE* poly = addPoly( board, points );
 
     // Vertices 1 and 3 start ~18.6mm apart; drive them to 24mm.
-    PCB_CONSTRAINT* len = addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_LENGTH,
-                                         { { poly->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 1 },
-                                           { poly->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 3 } },
-                                         24.0 * MM );
+    PCB_CONSTRAINT* len = addConstraint(
+            board, PCB_CONSTRAINT_TYPE::FIXED_LENGTH,
+            { { poly->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 1 }, { poly->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 3 } },
+            24.0 * MM );
     len->SetDriving( true );
 
     std::vector<PCB_SHAPE*>      shapes{ poly };
@@ -971,18 +930,16 @@ BOOST_AUTO_TEST_CASE( PolyStaleVertexIndexUnmapped )
 {
     BOARD board;
 
-    const std::vector<VECTOR2I> points{ { 30 * MM, 20 * MM },
-                                        { 39 * MM, 27 * MM },
-                                        { 36 * MM, 38 * MM },
-                                        { 24 * MM, 38 * MM },
-                                        { 21 * MM, 27 * MM } };
+    const std::vector<VECTOR2I> points{
+        { 30 * MM, 20 * MM }, { 39 * MM, 27 * MM }, { 36 * MM, 38 * MM }, { 24 * MM, 38 * MM }, { 21 * MM, 27 * MM }
+    };
 
     PCB_SHAPE* poly = addPoly( board, points );
 
-    PCB_CONSTRAINT* len = addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_LENGTH,
-                                         { { poly->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 9 },
-                                           { poly->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 0 } },
-                                         30.0 * MM );
+    PCB_CONSTRAINT* len = addConstraint(
+            board, PCB_CONSTRAINT_TYPE::FIXED_LENGTH,
+            { { poly->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 9 }, { poly->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 0 } },
+            30.0 * MM );
     len->SetDriving( true );
 
     std::vector<PCB_SHAPE*>      shapes{ poly };
@@ -1010,10 +967,9 @@ BOOST_AUTO_TEST_CASE( PolyWithHoleStaysUnmapped )
 {
     BOARD board;
 
-    const std::vector<VECTOR2I> points{ { 10 * MM, 10 * MM },
-                                        { 50 * MM, 10 * MM },
-                                        { 50 * MM, 40 * MM },
-                                        { 10 * MM, 40 * MM } };
+    const std::vector<VECTOR2I> points{
+        { 10 * MM, 10 * MM }, { 50 * MM, 10 * MM }, { 50 * MM, 40 * MM }, { 10 * MM, 40 * MM }
+    };
 
     PCB_SHAPE* poly = addPoly( board, points );
 
@@ -1023,10 +979,10 @@ BOOST_AUTO_TEST_CASE( PolyWithHoleStaysUnmapped )
     polySet.Append( 30 * MM, 20 * MM, 0, 0 );
     polySet.Append( 30 * MM, 30 * MM, 0, 0 );
 
-    PCB_CONSTRAINT* len = addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_LENGTH,
-                                         { { poly->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 0 },
-                                           { poly->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 1 } },
-                                         30.0 * MM );
+    PCB_CONSTRAINT* len = addConstraint(
+            board, PCB_CONSTRAINT_TYPE::FIXED_LENGTH,
+            { { poly->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 0 }, { poly->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 1 } },
+            30.0 * MM );
     len->SetDriving( true );
 
     std::vector<PCB_SHAPE*>      shapes{ poly };
@@ -1070,10 +1026,10 @@ BOOST_AUTO_TEST_CASE( PolyArcOutlineStaysUnmapped )
 
     BOOST_REQUIRE_GT( poly->GetPolyShape().COutline( 0 ).ArcCount(), 0 );
 
-    PCB_CONSTRAINT* len = addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_LENGTH,
-                                         { { poly->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 0 },
-                                           { poly->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 1 } },
-                                         30.0 * MM );
+    PCB_CONSTRAINT* len = addConstraint(
+            board, PCB_CONSTRAINT_TYPE::FIXED_LENGTH,
+            { { poly->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 0 }, { poly->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 1 } },
+            30.0 * MM );
     len->SetDriving( true );
 
     std::vector<PCB_SHAPE*>      shapes{ poly };
@@ -1102,10 +1058,9 @@ BOOST_AUTO_TEST_CASE( PolyTwoOutlinesStaysUnmapped )
 {
     BOARD board;
 
-    const std::vector<VECTOR2I> points{ { 10 * MM, 10 * MM },
-                                        { 50 * MM, 10 * MM },
-                                        { 50 * MM, 40 * MM },
-                                        { 10 * MM, 40 * MM } };
+    const std::vector<VECTOR2I> points{
+        { 10 * MM, 10 * MM }, { 50 * MM, 10 * MM }, { 50 * MM, 40 * MM }, { 10 * MM, 40 * MM }
+    };
 
     PCB_SHAPE* poly = addPoly( board, points );
 
@@ -1115,10 +1070,10 @@ BOOST_AUTO_TEST_CASE( PolyTwoOutlinesStaysUnmapped )
     polySet.Append( 70 * MM, 10 * MM, 1 );
     polySet.Append( 70 * MM, 20 * MM, 1 );
 
-    PCB_CONSTRAINT* len = addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_LENGTH,
-                                         { { poly->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 0 },
-                                           { poly->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 1 } },
-                                         30.0 * MM );
+    PCB_CONSTRAINT* len = addConstraint(
+            board, PCB_CONSTRAINT_TYPE::FIXED_LENGTH,
+            { { poly->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 0 }, { poly->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 1 } },
+            30.0 * MM );
     len->SetDriving( true );
 
     std::vector<PCB_SHAPE*>      shapes{ poly };
@@ -1151,10 +1106,9 @@ BOOST_AUTO_TEST_CASE( PolyEmptyOutlineStaysUnmapped )
     PCB_SHAPE* poly = addPoly( board, {} );
     PCB_SHAPE* seg = addSegment( board, { 0, 0 }, { 3 * MM, 0 } );
 
-    PCB_CONSTRAINT* len = addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_LENGTH,
-                                         { { poly->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 0 },
-                                           { seg->m_Uuid, CONSTRAINT_ANCHOR::START } },
-                                         30.0 * MM );
+    PCB_CONSTRAINT* len = addConstraint(
+            board, PCB_CONSTRAINT_TYPE::FIXED_LENGTH,
+            { { poly->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 0 }, { seg->m_Uuid, CONSTRAINT_ANCHOR::START } }, 30.0 * MM );
     len->SetDriving( true );
 
     std::vector<PCB_SHAPE*>      shapes{ poly, seg };
@@ -1181,11 +1135,10 @@ BOOST_AUTO_TEST_CASE( FixedRadiusDrivesCircle )
 
     PCB_SHAPE* circle = addCircle( board, { 0, 0 }, 3 * MM );
 
-    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION,
-                   { { circle->m_Uuid, CONSTRAINT_ANCHOR::CENTER } } );
+    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION, { { circle->m_Uuid, CONSTRAINT_ANCHOR::CENTER } } );
 
-    PCB_CONSTRAINT* fr = addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_RADIUS,
-                                        { { circle->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } } );
+    PCB_CONSTRAINT* fr =
+            addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_RADIUS, { { circle->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } } );
     fr->SetValue( 5.0 * MM );
 
     std::vector<PCB_SHAPE*> shapes{ circle };
@@ -1203,14 +1156,12 @@ BOOST_AUTO_TEST_CASE( EqualRadiusMatchesReference )
     PCB_SHAPE* ref = addCircle( board, { 0, 0 }, 4 * MM );
     PCB_SHAPE* other = addCircle( board, { 30 * MM, 0 }, 1 * MM );
 
-    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION,
-                   { { ref->m_Uuid, CONSTRAINT_ANCHOR::CENTER } } );
-    PCB_CONSTRAINT* fr = addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_RADIUS,
-                                        { { ref->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } } );
+    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION, { { ref->m_Uuid, CONSTRAINT_ANCHOR::CENTER } } );
+    PCB_CONSTRAINT* fr =
+            addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_RADIUS, { { ref->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } } );
     fr->SetValue( 4.0 * MM );
     addConstraint( board, PCB_CONSTRAINT_TYPE::EQUAL_RADIUS,
-                   { { ref->m_Uuid, CONSTRAINT_ANCHOR::WHOLE },
-                     { other->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } } );
+                   { { ref->m_Uuid, CONSTRAINT_ANCHOR::WHOLE }, { other->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } } );
 
     std::vector<PCB_SHAPE*> shapes{ ref, other };
     solveAndApply( board, shapes );
@@ -1227,11 +1178,9 @@ BOOST_AUTO_TEST_CASE( ConcentricSharesCenter )
     PCB_SHAPE* ref = addCircle( board, { 5 * MM, 5 * MM }, 4 * MM );
     PCB_SHAPE* other = addCircle( board, { 30 * MM, 0 }, 2 * MM );
 
-    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION,
-                   { { ref->m_Uuid, CONSTRAINT_ANCHOR::CENTER } } );
+    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION, { { ref->m_Uuid, CONSTRAINT_ANCHOR::CENTER } } );
     addConstraint( board, PCB_CONSTRAINT_TYPE::CONCENTRIC,
-                   { { ref->m_Uuid, CONSTRAINT_ANCHOR::WHOLE },
-                     { other->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } } );
+                   { { ref->m_Uuid, CONSTRAINT_ANCHOR::WHOLE }, { other->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } } );
 
     std::vector<PCB_SHAPE*> shapes{ ref, other };
     solveAndApply( board, shapes );
@@ -1245,20 +1194,17 @@ BOOST_AUTO_TEST_CASE( AngularDimensionDrivesAngle )
 {
     BOARD board;
 
-    PCB_SHAPE* ref = addSegment( board, { 0, 0 }, { 10 * MM, 0 } );   // along +x
+    PCB_SHAPE* ref = addSegment( board, { 0, 0 }, { 10 * MM, 0 } ); // along +x
     PCB_SHAPE* arm = addSegment( board, { 0, 0 }, { 8 * MM, 1 * MM } );
 
-    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION,
-                   { { ref->m_Uuid, CONSTRAINT_ANCHOR::START } } );
-    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION,
-                   { { ref->m_Uuid, CONSTRAINT_ANCHOR::END } } );
-    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION,
-                   { { arm->m_Uuid, CONSTRAINT_ANCHOR::START } } );
+    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION, { { ref->m_Uuid, CONSTRAINT_ANCHOR::START } } );
+    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION, { { ref->m_Uuid, CONSTRAINT_ANCHOR::END } } );
+    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION, { { arm->m_Uuid, CONSTRAINT_ANCHOR::START } } );
 
-    PCB_CONSTRAINT* dim = addConstraint( board, PCB_CONSTRAINT_TYPE::ANGULAR_DIMENSION,
-                                         { { ref->m_Uuid, CONSTRAINT_ANCHOR::WHOLE },
-                                           { arm->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } } );
-    dim->SetValue( 90.0 );   // degrees
+    PCB_CONSTRAINT* dim =
+            addConstraint( board, PCB_CONSTRAINT_TYPE::ANGULAR_DIMENSION,
+                           { { ref->m_Uuid, CONSTRAINT_ANCHOR::WHOLE }, { arm->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } } );
+    dim->SetValue( 90.0 ); // degrees
 
     std::vector<PCB_SHAPE*> shapes{ ref, arm };
     solveAndApply( board, shapes );
@@ -1273,10 +1219,10 @@ BOOST_AUTO_TEST_CASE( FixedRadiusArc )
 {
     BOARD board;
 
-    PCB_SHAPE* arc = addArc( board, { 5 * MM, 0 }, { 3535533, 3535533 }, { 0, 5 * MM } );  // R = 5mm
+    PCB_SHAPE* arc = addArc( board, { 5 * MM, 0 }, { 3535533, 3535533 }, { 0, 5 * MM } ); // R = 5mm
 
-    PCB_CONSTRAINT* fr = addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_RADIUS,
-                                        { { arc->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } } );
+    PCB_CONSTRAINT* fr =
+            addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_RADIUS, { { arc->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } } );
     fr->SetValue( 6.0 * MM );
 
     std::vector<PCB_SHAPE*> shapes{ arc };
@@ -1291,16 +1237,15 @@ BOOST_AUTO_TEST_CASE( EqualRadiusArcs )
 {
     BOARD board;
 
-    PCB_SHAPE* ref = addArc( board, { 5 * MM, 0 }, { 3535533, 3535533 }, { 0, 5 * MM } );  // R = 5mm
+    PCB_SHAPE* ref = addArc( board, { 5 * MM, 0 }, { 3535533, 3535533 }, { 0, 5 * MM } ); // R = 5mm
     // A clean R = 4 mm quarter arc centred at (30,0).
     PCB_SHAPE* other = addArc( board, { 34 * MM, 0 }, { 32828427, 2828427 }, { 30 * MM, 4 * MM } );
 
-    PCB_CONSTRAINT* fr = addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_RADIUS,
-                                        { { ref->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } } );
+    PCB_CONSTRAINT* fr =
+            addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_RADIUS, { { ref->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } } );
     fr->SetValue( 5.0 * MM );
     addConstraint( board, PCB_CONSTRAINT_TYPE::EQUAL_RADIUS,
-                   { { ref->m_Uuid, CONSTRAINT_ANCHOR::WHOLE },
-                     { other->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } } );
+                   { { ref->m_Uuid, CONSTRAINT_ANCHOR::WHOLE }, { other->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } } );
 
     std::vector<PCB_SHAPE*> shapes{ ref, other };
     solveAndApply( board, shapes );
@@ -1323,13 +1268,11 @@ BOOST_AUTO_TEST_CASE( BezierEndpointCoincidentSnaps )
     const VECTOR2I c2Before = bezier->GetBezierC2();
     const VECTOR2I endBefore = bezier->GetEnd();
 
-    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION,
-                   { { anchor->m_Uuid, CONSTRAINT_ANCHOR::START } } );
+    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION, { { anchor->m_Uuid, CONSTRAINT_ANCHOR::START } } );
     addConstraint( board, PCB_CONSTRAINT_TYPE::COINCIDENT,
-                   { { bezier->m_Uuid, CONSTRAINT_ANCHOR::END },
-                     { anchor->m_Uuid, CONSTRAINT_ANCHOR::START } } );
+                   { { bezier->m_Uuid, CONSTRAINT_ANCHOR::END }, { anchor->m_Uuid, CONSTRAINT_ANCHOR::START } } );
 
-    std::vector<PCB_SHAPE*> shapes{ anchor, bezier };
+    std::vector<PCB_SHAPE*>      shapes{ anchor, bezier };
     std::vector<PCB_CONSTRAINT*> constraints( board.Constraints().begin(), board.Constraints().end() );
 
     BOARD_CONSTRAINT_ADAPTER adapter;
@@ -1364,8 +1307,7 @@ BOOST_AUTO_TEST_CASE( HorizontalAlignsTwoPoints )
     PCB_SHAPE* b = addSegment( board, { 10 * MM, 0 }, { 15 * MM, 8 * MM } );
 
     addConstraint( board, PCB_CONSTRAINT_TYPE::HORIZONTAL,
-                   { { a->m_Uuid, CONSTRAINT_ANCHOR::END },
-                     { b->m_Uuid, CONSTRAINT_ANCHOR::END } } );
+                   { { a->m_Uuid, CONSTRAINT_ANCHOR::END }, { b->m_Uuid, CONSTRAINT_ANCHOR::END } } );
 
     std::vector<PCB_SHAPE*>      shapes{ a, b };
     std::vector<PCB_CONSTRAINT*> constraints( board.Constraints().begin(), board.Constraints().end() );
@@ -1379,7 +1321,7 @@ BOOST_AUTO_TEST_CASE( HorizontalAlignsTwoPoints )
     BOOST_REQUIRE( adapter.Solve() );
     adapter.Apply();
 
-    BOOST_CHECK_LE( std::abs( a->GetEnd().y - b->GetEnd().y ), 1000 );   // within 1 um
+    BOOST_CHECK_LE( std::abs( a->GetEnd().y - b->GetEnd().y ), 1000 ); // within 1 um
 }
 
 
@@ -1392,8 +1334,7 @@ BOOST_AUTO_TEST_CASE( VerticalAlignsTwoPoints )
     PCB_SHAPE* b = addSegment( board, { 0, 10 * MM }, { 8 * MM, 15 * MM } );
 
     addConstraint( board, PCB_CONSTRAINT_TYPE::VERTICAL,
-                   { { a->m_Uuid, CONSTRAINT_ANCHOR::END },
-                     { b->m_Uuid, CONSTRAINT_ANCHOR::END } } );
+                   { { a->m_Uuid, CONSTRAINT_ANCHOR::END }, { b->m_Uuid, CONSTRAINT_ANCHOR::END } } );
 
     std::vector<PCB_SHAPE*>      shapes{ a, b };
     std::vector<PCB_CONSTRAINT*> constraints( board.Constraints().begin(), board.Constraints().end() );
@@ -1418,10 +1359,9 @@ BOOST_AUTO_TEST_CASE( DragBezierEndpointMovesCoincidentNeighbor )
     PCB_SHAPE* seg = addSegment( board, { 10 * MM, 0 }, { 10 * MM, 10 * MM } );
 
     addConstraint( board, PCB_CONSTRAINT_TYPE::COINCIDENT,
-                   { { bezier->m_Uuid, CONSTRAINT_ANCHOR::END },
-                     { seg->m_Uuid, CONSTRAINT_ANCHOR::START } } );
+                   { { bezier->m_Uuid, CONSTRAINT_ANCHOR::END }, { seg->m_Uuid, CONSTRAINT_ANCHOR::START } } );
 
-    CONSTRAINT_MEMBER dragged{ bezier->m_Uuid, CONSTRAINT_ANCHOR::END };
+    CONSTRAINT_MEMBER       dragged{ bezier->m_Uuid, CONSTRAINT_ANCHOR::END };
     std::vector<PCB_SHAPE*> modified;
 
     CONSTRAINT_DIAGNOSIS diag = SolveCluster( &board, dragged, { 13 * MM, 4 * MM }, &modified );
@@ -1444,19 +1384,22 @@ BOOST_AUTO_TEST_CASE( MinimalMovementSettleHoldsSlackFreeEnd )
 {
     BOARD board;
 
-    PCB_SHAPE* x = addSegment( board, { 0, 0 }, { 10 * MM, 2 * MM } );        // slightly sloped
+    PCB_SHAPE* x = addSegment( board, { 0, 0 }, { 10 * MM, 2 * MM } ); // slightly sloped
     PCB_SHAPE* y = addSegment( board, { 10 * MM, 2 * MM }, { 10 * MM, 12 * MM } );
 
     addConstraint( board, PCB_CONSTRAINT_TYPE::COINCIDENT,
                    { { x->m_Uuid, CONSTRAINT_ANCHOR::END }, { y->m_Uuid, CONSTRAINT_ANCHOR::START } } );
-    PCB_CONSTRAINT* horizontal = addConstraint( board, PCB_CONSTRAINT_TYPE::HORIZONTAL,
-                                                { { x->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } } );
+    PCB_CONSTRAINT* horizontal =
+            addConstraint( board, PCB_CONSTRAINT_TYPE::HORIZONTAL, { { x->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } } );
 
     const VECTOR2I xEnd0 = x->GetEnd();
     const VECTOR2I yEnd0 = y->GetEnd();
 
     std::vector<PCB_SHAPE*> modified;
-    ApplyConstraintImmediately( &board, horizontal, &modified, []( BOARD_ITEM* ) {} );
+    ApplyConstraintImmediately( &board, horizontal, &modified,
+                                []( BOARD_ITEM* )
+                                {
+                                } );
 
     // X turned horizontal, so its end dropped to y = 0.
     BOOST_CHECK_LE( slopeDiffY( x ), 100 );
@@ -1478,11 +1421,10 @@ BOOST_AUTO_TEST_CASE( MinimalMovementSettleExtendsWithoutRotating )
 {
     BOARD board;
 
-    PCB_SHAPE* x = addSegment( board, { 0, 0 }, { 4 * MM, 0 } );          // along +x, fixed start
+    PCB_SHAPE* x = addSegment( board, { 0, 0 }, { 4 * MM, 0 } ); // along +x, fixed start
     PCB_SHAPE* y = addSegment( board, { 4 * MM, 0 }, { 4 * MM, 10 * MM } );
 
-    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION,
-                   { { x->m_Uuid, CONSTRAINT_ANCHOR::START } } );
+    addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION, { { x->m_Uuid, CONSTRAINT_ANCHOR::START } } );
     addConstraint( board, PCB_CONSTRAINT_TYPE::COINCIDENT,
                    { { x->m_Uuid, CONSTRAINT_ANCHOR::END }, { y->m_Uuid, CONSTRAINT_ANCHOR::START } } );
     PCB_CONSTRAINT* len = addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_LENGTH,
@@ -1491,7 +1433,10 @@ BOOST_AUTO_TEST_CASE( MinimalMovementSettleExtendsWithoutRotating )
     const VECTOR2I yEnd0 = y->GetEnd();
 
     std::vector<PCB_SHAPE*> modified;
-    ApplyConstraintImmediately( &board, len, &modified, []( BOARD_ITEM* ) {} );
+    ApplyConstraintImmediately( &board, len, &modified,
+                                []( BOARD_ITEM* )
+                                {
+                                } );
 
     // Must move X extends straight to length 10 landing near x 10mm y 0 unrotated
     BOOST_CHECK_LE( ( x->GetEnd() - VECTOR2I( 10 * MM, 0 ) ).EuclideanNorm(), 5000.0 );
@@ -1512,14 +1457,13 @@ BOOST_AUTO_TEST_CASE( MinimalMovementDragHoldsNeighborFreeEnd )
     PCB_SHAPE* b = addSegment( board, { 10 * MM, 0 }, { 10 * MM, 10 * MM } );
 
     addConstraint( board, PCB_CONSTRAINT_TYPE::COINCIDENT,
-                   { { a->m_Uuid, CONSTRAINT_ANCHOR::END },
-                     { b->m_Uuid, CONSTRAINT_ANCHOR::START } } );
+                   { { a->m_Uuid, CONSTRAINT_ANCHOR::END }, { b->m_Uuid, CONSTRAINT_ANCHOR::START } } );
 
     const VECTOR2I bEnd0 = b->GetEnd();
 
     std::vector<PCB_SHAPE*> modified;
-    CONSTRAINT_DIAGNOSIS diag = SolveCluster( &board, { a->m_Uuid, CONSTRAINT_ANCHOR::END },
-                                              { 12 * MM, 3 * MM }, &modified );
+    CONSTRAINT_DIAGNOSIS    diag =
+            SolveCluster( &board, { a->m_Uuid, CONSTRAINT_ANCHOR::END }, { 12 * MM, 3 * MM }, &modified );
 
     BOOST_REQUIRE( diag.solved );
 
@@ -1577,7 +1521,7 @@ BOOST_AUTO_TEST_CASE( DimensionBindingPrefersSameObject )
 
     PCB_SHAPE* seg = addSegment( board, { 0, 0 }, { 10 * MM, 0 } );
 
-    KIID fakeDim;   // a dimension uuid that is not on the board, as during interactive draw
+    KIID                          fakeDim; // a dimension uuid that is not on the board, as during interactive draw
     std::vector<ENDPOINT_BINDING> bindings =
             SelectEndpointBindings( &board, fakeDim, { 0, 0 }, VECTOR2I( 10 * MM, 0 ), 1000.0 );
 
@@ -1600,7 +1544,7 @@ BOOST_AUTO_TEST_CASE( DimensionBindingPerEndpointDifferentObjects )
     PCB_SHAPE* a = addSegment( board, { 0, 0 }, { 5 * MM, 5 * MM } );
     PCB_SHAPE* b = addSegment( board, { 20 * MM, 0 }, { 25 * MM, 5 * MM } );
 
-    KIID fakeDim;
+    KIID                          fakeDim;
     std::vector<ENDPOINT_BINDING> bindings =
             SelectEndpointBindings( &board, fakeDim, { 0, 0 }, VECTOR2I( 20 * MM, 0 ), 1000.0 );
 
@@ -1617,7 +1561,7 @@ BOOST_AUTO_TEST_CASE( DimensionBindingPartial )
 
     PCB_SHAPE* a = addSegment( board, { 0, 0 }, { 5 * MM, 5 * MM } );
 
-    KIID fakeDim;
+    KIID                          fakeDim;
     std::vector<ENDPOINT_BINDING> bindings =
             SelectEndpointBindings( &board, fakeDim, { 0, 0 }, VECTOR2I( 50 * MM, 50 * MM ), 1000.0 );
 
@@ -1637,7 +1581,7 @@ BOOST_AUTO_TEST_CASE( DimensionBindingDistinctPairOverSplit )
     PCB_SHAPE* a = addSegment( board, { 0, 0 }, { 10 * MM, 0 } );
     PCB_SHAPE* b = addSegment( board, { 2 * MM, 1 * MM }, { 2 * MM, 20 * MM } );
 
-    KIID fakeDim;
+    KIID                          fakeDim;
     std::vector<ENDPOINT_BINDING> bindings =
             SelectEndpointBindings( &board, fakeDim, { 0, 0 }, VECTOR2I( 2 * MM, 0 ), 12.0 * MM );
 

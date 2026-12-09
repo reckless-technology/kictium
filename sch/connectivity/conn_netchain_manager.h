@@ -46,33 +46,35 @@ struct NETCHAIN_INPUT;
 class NETCHAIN_MANAGER
 {
 public:
-    explicit NETCHAIN_MANAGER( SCHEMATIC* aSchematic ) : m_schematic( aSchematic ) {}
+    explicit NETCHAIN_MANAGER( SCHEMATIC* aSchematic ) :
+            m_schematic( aSchematic )
+    {
+    }
 
-    void Rebuild( const NETCHAIN_INPUT& aConnectivity,
+    void Rebuild( const NETCHAIN_INPUT&                           aConnectivity,
                   const std::function<void( NETCHAIN_MANAGER& )>& aBeforePublish = {} );
     void ClearDerived();
     void RefreshTerminalReferences();
     void Merge( NETCHAIN_MANAGER& aOther );
     void SetSchematic( SCHEMATIC* aSchematic ) { m_schematic = aSchematic; }
 
-    SCH_NETCHAIN* FindPotentialNetChainBetweenPins( SCH_PIN* aPinA, const SCH_SHEET_PATH& aPathA,
-                                                   SCH_PIN* aPinB, const SCH_SHEET_PATH& aPathB );
+    SCH_NETCHAIN*   FindPotentialNetChainBetweenPins( SCH_PIN* aPinA, const SCH_SHEET_PATH& aPathA, SCH_PIN* aPinB,
+                                                      const SCH_SHEET_PATH& aPathB );
     static wxString NetKeyForItem( const SCH_ITEM& aItem, const SCH_SHEET_PATH& aPath );
 
     /**
      * Symbols from the last rebuild whose passthrough joins @p aNetKey to another member of
      * @p aChain, keyed to the screen that owns them.  Blocking them detaches the net.
      */
-    std::map<SCH_SYMBOL*, SCH_SCREEN*> GetBridgeSymbols( const SCH_NETCHAIN& aChain,
-                                                         const wxString& aNetKey ) const;
+    std::map<SCH_SYMBOL*, SCH_SCREEN*> GetBridgeSymbols( const SCH_NETCHAIN& aChain, const wxString& aNetKey ) const;
 
     SCH_NETCHAIN* GetNetChainForNet( const wxString& aNet );
     SCH_NETCHAIN* GetNetChainByName( const wxString& aName );
     struct TERMINAL_CHANGE
     {
-        wxString chain;
-        int endpoint = 0;
-        KIID pin = niluuid;
+        wxString  chain;
+        int       endpoint = 0;
+        KIID      pin = niluuid;
         KIID_PATH sheet;
     };
 
@@ -88,10 +90,7 @@ public:
         m_netChainNetClassOverrides = aOverrides;
     }
 
-    const std::map<wxString, wxString>& GetNetChainNetClassOverrides() const
-    {
-        return m_netChainNetClassOverrides;
-    }
+    const std::map<wxString, wxString>& GetNetChainNetClassOverrides() const { return m_netChainNetClassOverrides; }
 
     struct CHAIN_TERMINAL_REF
     {
@@ -115,10 +114,7 @@ public:
         m_netChainColorOverrides = aOverrides;
     }
 
-    const std::map<wxString, KIGFX::COLOR4D>& GetNetChainColorOverrides() const
-    {
-        return m_netChainColorOverrides;
-    }
+    const std::map<wxString, KIGFX::COLOR4D>& GetNetChainColorOverrides() const { return m_netChainColorOverrides; }
 
     /**
      * Stash per-chain member-net lists read from the schematic file.  Used by
@@ -160,11 +156,9 @@ public:
      * @return The new committed chain, or nullptr on name collision, name validation
      *         failure, or net-ownership collision with an existing committed chain.
      */
-    SCH_NETCHAIN* CreateManualNetChain( const wxString& aName,
-                                        const std::set<class SCH_SYMBOL*>& aSymbols,
-                                        const std::set<wxString>& aNets,
-                                        const KIID& aTerminalPinA, const KIID& aTerminalPinB,
-                                        const wxString& aRefA, const wxString& aPinNumA,
+    SCH_NETCHAIN* CreateManualNetChain( const wxString& aName, const std::set<class SCH_SYMBOL*>& aSymbols,
+                                        const std::set<wxString>& aNets, const KIID& aTerminalPinA,
+                                        const KIID& aTerminalPinB, const wxString& aRefA, const wxString& aPinNumA,
                                         const wxString& aRefB, const wxString& aPinNumB );
 
     /** Return user-created (committed) net chains (legacy accessor retained under net-chain API). */
@@ -219,8 +213,7 @@ private:
     std::shared_ptr<NET_SETTINGS> liveNetSettings() const;
 
     friend class ::CONNECTION_GRAPH;
-    friend void ::boost_test_inject_committed_net_chain( CONNECTION_GRAPH&,
-                                                        std::unique_ptr<SCH_NETCHAIN> );
+    friend void ::boost_test_inject_committed_net_chain( CONNECTION_GRAPH&, std::unique_ptr<SCH_NETCHAIN> );
 
     /**
      * Disambiguate the saved (refA.pinA, refB.pinB) terminal pair against the current set of
@@ -230,10 +223,8 @@ private:
      * via the boost_test_resolve_potential_chain_by_terminals friend shim.
      */
     static SCH_NETCHAIN* resolvePotentialChainByTerminals(
-            const CHAIN_TERMINAL_REFS& aTermRefs,
-            const std::map<std::pair<wxString, wxString>, wxString>& aRefPinToNet,
-            const std::vector<std::unique_ptr<SCH_NETCHAIN>>& aPotentials,
-            const wxString& aChainName );
+            const CHAIN_TERMINAL_REFS& aTermRefs, const std::map<std::pair<wxString, wxString>, wxString>& aRefPinToNet,
+            const std::vector<std::unique_ptr<SCH_NETCHAIN>>& aPotentials, const wxString& aChainName );
 
     static SCH_NETCHAIN* findPotentialChain( const std::vector<std::unique_ptr<SCH_NETCHAIN>>& aPotentials,
                                              const wxString& aNetA, const wxString& aNetB );
@@ -270,16 +261,16 @@ private:
 
     struct BRIDGE_EDGE
     {
-        wxString             a;
-        wxString             b;
-        class SCH_SYMBOL*    sym;
-        SCH_SCREEN*          screen;
+        wxString          a;
+        wxString          b;
+        class SCH_SYMBOL* sym;
+        SCH_SCREEN*       screen;
     };
 
     struct BRIDGE_NEIGHBOR
     {
-        wxString             other;
-        class SCH_SYMBOL*    sym;
+        wxString          other;
+        class SCH_SYMBOL* sym;
     };
 
     struct BRIDGE_GRAPH
@@ -304,12 +295,12 @@ private:
     std::vector<std::unique_ptr<SCH_NETCHAIN>> m_potentialNetChains; ///< last built potential (uncommitted) net chains
     std::vector<BRIDGE_EDGE>                   m_bridgeEdges;        ///< raw bridge edges from the last rebuild
     bool                                       m_netChainsBuilt = false;
-    std::map<wxString, wxString>              m_netChainNetClassOverrides;
+    std::map<wxString, wxString>               m_netChainNetClassOverrides;
     std::map<wxString, KIGFX::COLOR4D>         m_netChainColorOverrides;
     std::map<wxString, CHAIN_TERMINAL_REFS>    m_netChainTerminalRefOverrides;
-    std::map<wxString, std::set<wxString>>    m_netChainMemberNetOverrides;
+    std::map<wxString, std::set<wxString>>     m_netChainMemberNetOverrides;
 
     std::unordered_map<SCH_SYMBOL*, wxString>* m_pendingSymbolNames = nullptr;
-    SCHEMATIC* m_schematic;
+    SCHEMATIC*                                 m_schematic;
 };
 } // namespace SCH_CONNECTIVITY

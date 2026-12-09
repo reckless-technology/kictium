@@ -32,12 +32,12 @@
 
 struct SMATERIAL
 {
-    SFVEC3F m_Ambient;          //
-    SFVEC3F m_Diffuse;          ///< Default diffuse color if m_Color is NULL
-    SFVEC3F m_Emissive;         //
-    SFVEC3F m_Specular;         //
-    float   m_Shininess;        //
-    float   m_Transparency;     ///< 1.0 is completely transparent, 0.0 completely opaque
+    SFVEC3F m_Ambient;      //
+    SFVEC3F m_Diffuse;      ///< Default diffuse color if m_Color is NULL
+    SFVEC3F m_Emissive;     //
+    SFVEC3F m_Specular;     //
+    float   m_Shininess;    //
+    float   m_Transparency; ///< 1.0 is completely transparent, 0.0 completely opaque
 
     // !TODO: to be implemented
     /*struct textures
@@ -75,14 +75,14 @@ struct SMATERIAL
  */
 struct SMESH
 {
-    unsigned int    m_VertexSize;   ///< Number of vertex in the arrays
-    SFVEC3F        *m_Positions;    ///< Vertex position array
-    SFVEC3F        *m_Normals;      ///< Vertex normals array
-    SFVEC2F        *m_Texcoords;    ///< Vertex texture coordinates array, can be NULL
-    SFVEC3F        *m_Color;        ///< Vertex color array, can be NULL
-    unsigned int    m_FaceIdxSize;  ///< Number of elements of the m_FaceIdx array
-    unsigned int   *m_FaceIdx;      ///< Triangle Face Indexes
-    unsigned int    m_MaterialIdx;  ///< Material Index to be used in this mesh (must be < m_MaterialsSize )
+    unsigned int  m_VertexSize;  ///< Number of vertex in the arrays
+    SFVEC3F*      m_Positions;   ///< Vertex position array
+    SFVEC3F*      m_Normals;     ///< Vertex normals array
+    SFVEC2F*      m_Texcoords;   ///< Vertex texture coordinates array, can be NULL
+    SFVEC3F*      m_Color;       ///< Vertex color array, can be NULL
+    unsigned int  m_FaceIdxSize; ///< Number of elements of the m_FaceIdx array
+    unsigned int* m_FaceIdx;     ///< Triangle Face Indexes
+    unsigned int  m_MaterialIdx; ///< Material Index to be used in this mesh (must be < m_MaterialsSize )
 };
 
 
@@ -97,23 +97,21 @@ struct SMESH
  * @param aTriangleIdx  Offset of the triangle's first index into @p aFaceIdx.
  * @param aVertexCount  Number of vertices available (@ref SMESH::m_VertexSize).
  */
-inline bool IsTriangleInRange( const unsigned int* aFaceIdx, unsigned int aTriangleIdx,
-                               unsigned int aVertexCount )
+inline bool IsTriangleInRange( const unsigned int* aFaceIdx, unsigned int aTriangleIdx, unsigned int aVertexCount )
 {
-    return aFaceIdx[aTriangleIdx + 0] < aVertexCount
-        && aFaceIdx[aTriangleIdx + 1] < aVertexCount
-        && aFaceIdx[aTriangleIdx + 2] < aVertexCount;
+    return aFaceIdx[aTriangleIdx + 0] < aVertexCount && aFaceIdx[aTriangleIdx + 1] < aVertexCount
+           && aFaceIdx[aTriangleIdx + 2] < aVertexCount;
 }
 
 
 /// Store the a model based on meshes and materials
 struct S3DMODEL
 {
-    unsigned int    m_MeshesSize;       ///< Number of meshes in the array
-    SMESH          *m_Meshes;           ///< The meshes list of this model
+    unsigned int m_MeshesSize; ///< Number of meshes in the array
+    SMESH*       m_Meshes;     ///< The meshes list of this model
 
-    unsigned int    m_MaterialsSize;    ///< Number of materials in the material array
-    SMATERIAL      *m_Materials;        ///< The materials list of this model
+    unsigned int m_MaterialsSize; ///< Number of materials in the material array
+    SMATERIAL*   m_Materials;     ///< The materials list of this model
 };
 
 #endif // C3DMODEL_H

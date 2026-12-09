@@ -37,8 +37,7 @@ struct BOARD_LOADER_TEST_FIXTURE
 {
     PROJECT* loadProject( const wxString& aBoardName )
     {
-        wxFileName projectFile( wxString::FromUTF8( KI_TEST::GetPcbnewTestDataDir() )
-                                + aBoardName + ".kicad_pro" );
+        wxFileName projectFile( wxString::FromUTF8( KI_TEST::GetPcbnewTestDataDir() ) + aBoardName + ".kicad_pro" );
 
         m_settingsManager.LoadProject( projectFile.GetFullPath() );
 
@@ -62,9 +61,7 @@ BOOST_FIXTURE_TEST_CASE( BoardLoaderWithInit, BOARD_LOADER_TEST_FIXTURE )
     PROJECT* project = loadProject( "reference_images_load_save" );
 
     std::unique_ptr<BOARD> board =
-            BOARD_LOADER::Load( boardPath( "reference_images_load_save" ),
-                                PCB_IO_MGR::KICAD_SEXP,
-                                project );
+            BOARD_LOADER::Load( boardPath( "reference_images_load_save" ), PCB_IO_MGR::KICAD_SEXP, project );
 
     BOOST_REQUIRE( board );
     BOOST_CHECK_EQUAL( board->GetProject(), project );
@@ -82,10 +79,7 @@ BOOST_FIXTURE_TEST_CASE( BoardLoaderWithoutInit, BOARD_LOADER_TEST_FIXTURE )
     options.initialize_after_load = false;
 
     std::unique_ptr<BOARD> board =
-            BOARD_LOADER::Load( boardPath( "reference_images_load_save" ),
-                                PCB_IO_MGR::KICAD_SEXP,
-                                project,
-                                options );
+            BOARD_LOADER::Load( boardPath( "reference_images_load_save" ), PCB_IO_MGR::KICAD_SEXP, project, options );
 
     BOOST_REQUIRE( board );
     BOOST_CHECK_NE( board->GetProject(), project );
@@ -112,8 +106,7 @@ BOOST_AUTO_TEST_CASE( CollinearTrackArcLoadsAsTrack )
 
     BOOST_CHECK_EQUAL( track->GetStart(),
                        VECTOR2I( pcbIUScale.mmToIU( 81.471125 ), pcbIUScale.mmToIU( -136.690775 ) ) );
-    BOOST_CHECK_EQUAL( track->GetEnd(),
-                       VECTOR2I( pcbIUScale.mmToIU( 81.476825 ), pcbIUScale.mmToIU( -136.685025 ) ) );
+    BOOST_CHECK_EQUAL( track->GetEnd(), VECTOR2I( pcbIUScale.mmToIU( 81.476825 ), pcbIUScale.mmToIU( -136.685025 ) ) );
     BOOST_CHECK_EQUAL( track->GetWidth(), pcbIUScale.mmToIU( 0.15 ) );
     BOOST_CHECK_EQUAL( track->GetLayer(), In2_Cu );
     BOOST_CHECK_EQUAL( track->GetNetname(), wxString( "FMCP_HSPC_DP11_C2M_N" ) );

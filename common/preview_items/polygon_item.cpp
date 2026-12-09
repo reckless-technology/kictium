@@ -46,8 +46,8 @@ void POLYGON_ITEM::SetLeaderColor( KIGFX::COLOR4D leaderColor )
 }
 
 
-void POLYGON_ITEM::SetPoints( const SHAPE_LINE_CHAIN& aLockedInPts,
-                              const SHAPE_LINE_CHAIN& aLeaderPts, const SHAPE_LINE_CHAIN& aLoopPts )
+void POLYGON_ITEM::SetPoints( const SHAPE_LINE_CHAIN& aLockedInPts, const SHAPE_LINE_CHAIN& aLeaderPts,
+                              const SHAPE_LINE_CHAIN& aLoopPts )
 {
     m_lockedChain = aLockedInPts;
     m_leaderChain = aLeaderPts;

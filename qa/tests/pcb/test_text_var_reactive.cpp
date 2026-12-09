@@ -50,8 +50,8 @@ BOOST_AUTO_TEST_CASE( AdapterIsInstalledOnConstruction )
 
 BOOST_AUTO_TEST_CASE( AddingTextItemRegistersDependencies )
 {
-    BOARD         board;
-    TOOL_MANAGER  mgr;
+    BOARD        board;
+    TOOL_MANAGER mgr;
     mgr.SetEnvironment( &board, nullptr, nullptr, nullptr, nullptr );
     KI_TEST::DUMMY_TOOL* tool = new KI_TEST::DUMMY_TOOL();
     mgr.RegisterTool( tool );
@@ -63,15 +63,14 @@ BOOST_AUTO_TEST_CASE( AddingTextItemRegistersDependencies )
     commit.Push( wxT( "add text" ), 0 );
 
     const TEXT_VAR_DEPENDENCY_INDEX& index = board.GetTextVarAdapter()->Tracker().Index();
-    BOOST_CHECK_EQUAL(
-            index.DependentCount( TEXT_VAR_REF_KEY::FromToken( wxT( "U1:VALUE" ) ) ), 1u );
+    BOOST_CHECK_EQUAL( index.DependentCount( TEXT_VAR_REF_KEY::FromToken( wxT( "U1:VALUE" ) ) ), 1u );
 }
 
 
 BOOST_AUTO_TEST_CASE( FootprintChangeFiresInvalidation )
 {
-    BOARD         board;
-    TOOL_MANAGER  mgr;
+    BOARD        board;
+    TOOL_MANAGER mgr;
     mgr.SetEnvironment( &board, nullptr, nullptr, nullptr, nullptr );
     KI_TEST::DUMMY_TOOL* tool = new KI_TEST::DUMMY_TOOL();
     mgr.RegisterTool( tool );
@@ -96,7 +95,9 @@ BOOST_AUTO_TEST_CASE( FootprintChangeFiresInvalidation )
     std::vector<std::pair<EDA_ITEM*, TEXT_VAR_REF_KEY>> invalidations;
     (void) board.GetTextVarAdapter()->Tracker().AddInvalidateListener(
             [&]( EDA_ITEM* dep, const TEXT_VAR_REF_KEY& key )
-            { invalidations.emplace_back( dep, key ); } );
+            {
+                invalidations.emplace_back( dep, key );
+            } );
 
     FOOTPRINT* fp = board.Footprints().front();
 
@@ -108,8 +109,10 @@ BOOST_AUTO_TEST_CASE( FootprintChangeFiresInvalidation )
     // The adapter should have fanned out ${U1:Value} among others. Look for
     // at least one invalidation that targets a PCB_TEXT dependent.
     bool sawTextDependent = std::any_of( invalidations.begin(), invalidations.end(),
-                                          []( const auto& pair )
-                                          { return pair.first && pair.first->Type() == PCB_TEXT_T; } );
+                                         []( const auto& pair )
+                                         {
+                                             return pair.first && pair.first->Type() == PCB_TEXT_T;
+                                         } );
 
     BOOST_CHECK( sawTextDependent );
 }
@@ -117,8 +120,8 @@ BOOST_AUTO_TEST_CASE( FootprintChangeFiresInvalidation )
 
 BOOST_AUTO_TEST_CASE( RemovedItemsAreUnregistered )
 {
-    BOARD         board;
-    TOOL_MANAGER  mgr;
+    BOARD        board;
+    TOOL_MANAGER mgr;
     mgr.SetEnvironment( &board, nullptr, nullptr, nullptr, nullptr );
     KI_TEST::DUMMY_TOOL* tool = new KI_TEST::DUMMY_TOOL();
     mgr.RegisterTool( tool );
@@ -148,8 +151,8 @@ BOOST_AUTO_TEST_CASE( RemovedItemsAreUnregistered )
 
 BOOST_AUTO_TEST_CASE( SpiceOPTokensAreNotRegistered )
 {
-    BOARD         board;
-    TOOL_MANAGER  mgr;
+    BOARD        board;
+    TOOL_MANAGER mgr;
     mgr.SetEnvironment( &board, nullptr, nullptr, nullptr, nullptr );
     KI_TEST::DUMMY_TOOL* tool = new KI_TEST::DUMMY_TOOL();
     mgr.RegisterTool( tool );
@@ -168,8 +171,8 @@ BOOST_AUTO_TEST_CASE( SpiceOPTokensAreNotRegistered )
 
 BOOST_AUTO_TEST_CASE( VariantSwitchFiresCrossRefInvalidation )
 {
-    BOARD         board;
-    TOOL_MANAGER  mgr;
+    BOARD        board;
+    TOOL_MANAGER mgr;
     mgr.SetEnvironment( &board, nullptr, nullptr, nullptr, nullptr );
     KI_TEST::DUMMY_TOOL* tool = new KI_TEST::DUMMY_TOOL();
     mgr.RegisterTool( tool );
@@ -192,15 +195,20 @@ BOOST_AUTO_TEST_CASE( VariantSwitchFiresCrossRefInvalidation )
 
     std::vector<EDA_ITEM*> invalidations;
     (void) board.GetTextVarAdapter()->Tracker().AddInvalidateListener(
-            [&]( EDA_ITEM* dep, const TEXT_VAR_REF_KEY& ) { invalidations.push_back( dep ); } );
+            [&]( EDA_ITEM* dep, const TEXT_VAR_REF_KEY& )
+            {
+                invalidations.push_back( dep );
+            } );
 
     board.SetCurrentVariant( wxT( "HighPrecision" ) );
 
     // The PCB_TEXT that depends on ${U1:Value} must have been invalidated —
     // variant overrides change how that cross-ref resolves.
     bool sawPcbText = std::any_of( invalidations.begin(), invalidations.end(),
-                                    []( EDA_ITEM* item )
-                                    { return item && item->Type() == PCB_TEXT_T; } );
+                                   []( EDA_ITEM* item )
+                                   {
+                                       return item && item->Type() == PCB_TEXT_T;
+                                   } );
     BOOST_CHECK( sawPcbText );
 
     // Redundant switch to the same variant must be a no-op.

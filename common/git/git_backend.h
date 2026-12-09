@@ -194,10 +194,8 @@ public:
 
     virtual bool Clone( GIT_CLONE_HANDLER* aHandler ) = 0;
 
-    virtual CommitResult Commit( GIT_COMMIT_HANDLER* aHandler,
-                                 const std::vector<wxString>& aFiles,
-                                 const wxString& aMessage,
-                                 const wxString& aAuthorName,
+    virtual CommitResult Commit( GIT_COMMIT_HANDLER* aHandler, const std::vector<wxString>& aFiles,
+                                 const wxString& aMessage, const wxString& aAuthorName,
                                  const wxString& aAuthorEmail ) = 0;
 
     virtual CommitResult Amend( GIT_COMMIT_HANDLER* aHandler, const std::vector<wxString>& aFiles,
@@ -217,9 +215,8 @@ public:
 
     virtual wxString GetCurrentBranchName( GIT_STATUS_HANDLER* aHandler ) = 0;
 
-    virtual void UpdateRemoteStatus( GIT_STATUS_HANDLER* aHandler,
-                                     const std::set<wxString>& aLocalChanges,
-                                     const std::set<wxString>& aRemoteChanges,
+    virtual void UpdateRemoteStatus( GIT_STATUS_HANDLER* aHandler, const std::set<wxString>& aLocalChanges,
+                                     const std::set<wxString>&       aRemoteChanges,
                                      std::map<wxString, FileStatus>& aFileStatus ) = 0;
 
     virtual wxString GetWorkingDirectory( GIT_STATUS_HANDLER* aHandler ) = 0;
@@ -227,9 +224,9 @@ public:
     virtual bool GetConfigString( git_repository* aRepo, const wxString& aKey, wxString& aValue ) = 0;
     virtual bool SetConfigString( git_repository* aRepo, const wxString& aKey, const wxString& aValue ) = 0;
 
-    virtual bool IsRepository( GIT_INIT_HANDLER* aHandler, const wxString& aPath ) = 0;
+    virtual bool       IsRepository( GIT_INIT_HANDLER* aHandler, const wxString& aPath ) = 0;
     virtual InitResult InitializeRepository( GIT_INIT_HANDLER* aHandler, const wxString& aPath ) = 0;
-    virtual bool SetupRemote( GIT_INIT_HANDLER* aHandler, const RemoteConfig& aConfig ) = 0;
+    virtual bool       SetupRemote( GIT_INIT_HANDLER* aHandler, const RemoteConfig& aConfig ) = 0;
 
     virtual BranchResult SwitchToBranch( GIT_BRANCH_HANDLER* aHandler, const wxString& aBranchName ) = 0;
 
@@ -242,8 +239,8 @@ public:
     virtual git_repository* GetRepositoryForFile( const char* aFilename, wxString* aError,
                                                   wxString* aTrustCommand ) = 0;
     virtual int  CreateBranch( git_repository* aRepo, const wxString& aBranchName, const wxString& aFrom ) = 0;
-    virtual bool RemoveVCS( git_repository*& aRepo, const wxString& aProjectPath,
-                            bool aRemoveGitDir, wxString* aErrors ) = 0;
+    virtual bool RemoveVCS( git_repository*& aRepo, const wxString& aProjectPath, bool aRemoveGitDir,
+                            wxString* aErrors ) = 0;
 
     virtual bool DeleteBranch( git_repository* aRepo, const wxString& aBranchName ) = 0;
 
@@ -446,6 +443,6 @@ protected:
 };
 
 APIEXPORT GIT_BACKEND* GetGitBackend();
-APIEXPORT void SetGitBackend( GIT_BACKEND* aBackend );
+APIEXPORT void         SetGitBackend( GIT_BACKEND* aBackend );
 
 #endif

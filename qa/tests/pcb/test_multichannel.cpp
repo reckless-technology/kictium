@@ -58,8 +58,8 @@ struct MULTICHANNEL_TEST_FIXTURE
 class MOCK_TOOLS_HOLDER : public TOOLS_HOLDER
 {
 public:
-     MOCK_TOOLS_HOLDER(){};
-    ~MOCK_TOOLS_HOLDER(){};
+    MOCK_TOOLS_HOLDER() {};
+    ~MOCK_TOOLS_HOLDER() {};
 
     virtual wxWindow* GetToolCanvas() const override { return nullptr; }
 };
@@ -223,8 +223,8 @@ BOOST_FIXTURE_TEST_CASE( MultichannelToolRegressions, MULTICHANNEL_TEST_FIXTURE 
 
         auto ruleData = mtTool->GetData();
 
-        BOOST_TEST_MESSAGE( wxString::Format( "RA multichannel sheets = %d",
-                                              static_cast<int>( ruleData->m_areas.size() ) ) );
+        BOOST_TEST_MESSAGE(
+                wxString::Format( "RA multichannel sheets = %d", static_cast<int>( ruleData->m_areas.size() ) ) );
 
         // 73 counts the /fpga/ container sheet, now offered as a channel.
         BOOST_CHECK_EQUAL( ruleData->m_areas.size(), 73 );
@@ -235,8 +235,7 @@ BOOST_FIXTURE_TEST_CASE( MultichannelToolRegressions, MULTICHANNEL_TEST_FIXTURE 
 
         for( RULE_AREA& ra : ruleData->m_areas )
         {
-            if( ra.m_sheetName == wxT( "io_driver.kicad_sch" )
-                || ra.m_sheetName == wxT( "pp_driver_2x.kicad_sch" ) )
+            if( ra.m_sheetName == wxT( "io_driver.kicad_sch" ) || ra.m_sheetName == wxT( "pp_driver_2x.kicad_sch" ) )
             {
                 ra.m_generateEnabled = true;
                 cnt++;
@@ -252,8 +251,8 @@ BOOST_FIXTURE_TEST_CASE( MultichannelToolRegressions, MULTICHANNEL_TEST_FIXTURE 
 
         int n_areas_io = 0, n_areas_pp = 0, n_areas_other = 0;
 
-        BOOST_TEST_MESSAGE( wxString::Format( "Found %d RAs after commit",
-                                              static_cast<int>(ruleData->m_areas.size() ) ) );
+        BOOST_TEST_MESSAGE(
+                wxString::Format( "Found %d RAs after commit", static_cast<int>( ruleData->m_areas.size() ) ) );
 
         for( const RULE_AREA& ra : ruleData->m_areas )
         {
@@ -275,15 +274,14 @@ BOOST_FIXTURE_TEST_CASE( MultichannelToolRegressions, MULTICHANNEL_TEST_FIXTURE 
             }
         }
 
-        BOOST_TEST_MESSAGE( wxString::Format( "IO areas=%d, PP areas=%d, others=%d",
-                                              n_areas_io, n_areas_pp, n_areas_other ) );
+        BOOST_TEST_MESSAGE(
+                wxString::Format( "IO areas=%d, PP areas=%d, others=%d", n_areas_io, n_areas_pp, n_areas_other ) );
 
         BOOST_CHECK_EQUAL( n_areas_io, 16 );
         BOOST_CHECK_EQUAL( n_areas_pp, 16 );
         BOOST_CHECK_EQUAL( n_areas_other, 0 );
 
-        const std::vector<wxString> rulesToTest = { wxT( "io_drivers_fp" ),
-                                                    wxT( "io_drivers_pp" ) };
+        const std::vector<wxString> rulesToTest = { wxT( "io_drivers_fp" ), wxT( "io_drivers_pp" ) };
 
         for( const wxString& ruleName : rulesToTest )
         {
@@ -302,11 +300,10 @@ BOOST_FIXTURE_TEST_CASE( MultichannelToolRegressions, MULTICHANNEL_TEST_FIXTURE 
                     if( !targetArea.m_ruleName.Contains( ruleName ) )
                         continue;
 
-                    auto cgRef = CONNECTION_GRAPH::BuildFromFootprintSet( refArea.m_components,
-                                                                          targetArea.m_components );
+                    auto cgRef =
+                            CONNECTION_GRAPH::BuildFromFootprintSet( refArea.m_components, targetArea.m_components );
                     auto cgTarget =
-                        CONNECTION_GRAPH::BuildFromFootprintSet( targetArea.m_components,
-                                                                  refArea.m_components );
+                            CONNECTION_GRAPH::BuildFromFootprintSet( targetArea.m_components, refArea.m_components );
 
                     TMATCH::COMPONENT_MATCHES result;
 
@@ -320,8 +317,7 @@ BOOST_FIXTURE_TEST_CASE( MultichannelToolRegressions, MULTICHANNEL_TEST_FIXTURE 
 
                     for( const auto& iter : result )
                     {
-                        BOOST_TEST_MESSAGE( wxString::Format( "%s : %s",
-                                                              iter.second->GetReference(),
+                        BOOST_TEST_MESSAGE( wxString::Format( "%s : %s", iter.second->GetReference(),
                                                               iter.first->GetReference() ) );
                     }
 
@@ -377,8 +373,7 @@ BOOST_FIXTURE_TEST_CASE( RepeatLayoutCopiesFootprintProperties, MULTICHANNEL_TES
 
     auto ruleData = mtTool->GetData();
 
-    BOOST_TEST_MESSAGE( wxString::Format( "Found %d rule areas",
-                                          static_cast<int>( ruleData->m_areas.size() ) ) );
+    BOOST_TEST_MESSAGE( wxString::Format( "Found %d rule areas", static_cast<int>( ruleData->m_areas.size() ) ) );
 
     BOOST_CHECK( ruleData->m_areas.size() >= 2 );
 
@@ -402,8 +397,8 @@ BOOST_FIXTURE_TEST_CASE( RepeatLayoutCopiesFootprintProperties, MULTICHANNEL_TES
         return;
     }
 
-    BOOST_TEST_MESSAGE( wxString::Format( "Reference area: %s, Target area: %s",
-                                          refArea->m_ruleName, targetArea->m_ruleName ) );
+    BOOST_TEST_MESSAGE(
+            wxString::Format( "Reference area: %s, Target area: %s", refArea->m_ruleName, targetArea->m_ruleName ) );
 
     FOOTPRINT* refFP = nullptr;
     FOOTPRINT* targetFP = nullptr;
@@ -433,7 +428,7 @@ BOOST_FIXTURE_TEST_CASE( RepeatLayoutCopiesFootprintProperties, MULTICHANNEL_TES
     }
 
     PCB_FIELD* refValueField = refFP->GetField( FIELD_T::VALUE );
-    bool refValueVisible = refValueField ? refValueField->IsVisible() : true;
+    bool       refValueVisible = refValueField ? refValueField->IsVisible() : true;
 
     std::vector<FP_3DMODEL> refModels = refFP->Models();
 
@@ -451,16 +446,15 @@ BOOST_FIXTURE_TEST_CASE( RepeatLayoutCopiesFootprintProperties, MULTICHANNEL_TES
     if( targetValueField && refValueField )
     {
         BOOST_CHECK_EQUAL( targetValueField->IsVisible(), refValueVisible );
-        BOOST_TEST_MESSAGE( wxString::Format( "Value field visibility: ref=%d, target=%d",
-                                              refValueVisible, targetValueField->IsVisible() ) );
+        BOOST_TEST_MESSAGE( wxString::Format( "Value field visibility: ref=%d, target=%d", refValueVisible,
+                                              targetValueField->IsVisible() ) );
     }
 
     BOOST_CHECK_EQUAL( targetFP->Models().size(), refModels.size() );
 
     if( !refModels.empty() )
     {
-        BOOST_TEST_MESSAGE( wxString::Format( "3D models: ref=%d, target=%d",
-                                              static_cast<int>( refModels.size() ),
+        BOOST_TEST_MESSAGE( wxString::Format( "3D models: ref=%d, target=%d", static_cast<int>( refModels.size() ),
                                               static_cast<int>( targetFP->Models().size() ) ) );
     }
 }
@@ -489,8 +483,7 @@ BOOST_FIXTURE_TEST_CASE( RepeatLayoutDoesNotRemoveReferenceVias, MULTICHANNEL_TE
 
     auto ruleData = mtTool->GetData();
 
-    BOOST_TEST_MESSAGE( wxString::Format( "Found %d rule areas",
-                                          static_cast<int>( ruleData->m_areas.size() ) ) );
+    BOOST_TEST_MESSAGE( wxString::Format( "Found %d rule areas", static_cast<int>( ruleData->m_areas.size() ) ) );
 
     BOOST_CHECK_EQUAL( ruleData->m_areas.size(), 2 );
 
@@ -630,8 +623,8 @@ BOOST_FIXTURE_TEST_CASE( RepeatLayoutRespectsZoneLayerSetsForOtherItems, MULTICH
  */
 BOOST_FIXTURE_TEST_CASE( TopologyMatchDottedRefDes, MULTICHANNEL_TEST_FIXTURE )
 {
-    using TMATCH::CONNECTION_GRAPH;
     using TMATCH::COMPONENT;
+    using TMATCH::CONNECTION_GRAPH;
 
     // Create two connection graphs with components that have dotted reference designators
     auto cgRef = std::make_unique<CONNECTION_GRAPH>();
@@ -690,9 +683,9 @@ BOOST_FIXTURE_TEST_CASE( TopologyMatchDottedRefDes, MULTICHANNEL_TEST_FIXTURE )
     BOOST_CHECK( sameKind );
 
     // Test topology matching
-    TMATCH::COMPONENT_MATCHES result;
+    TMATCH::COMPONENT_MATCHES                     result;
     std::vector<TMATCH::TOPOLOGY_MISMATCH_REASON> details;
-    bool status = cgRef->FindIsomorphism( cgTarget.get(), result, details );
+    bool                                          status = cgRef->FindIsomorphism( cgTarget.get(), result, details );
 
     BOOST_TEST_MESSAGE( wxString::Format( "Topology match result: %d", status ? 1 : 0 ) );
 
@@ -700,8 +693,8 @@ BOOST_FIXTURE_TEST_CASE( TopologyMatchDottedRefDes, MULTICHANNEL_TEST_FIXTURE )
     {
         for( const auto& reason : details )
         {
-            BOOST_TEST_MESSAGE( wxString::Format( "Mismatch: %s <-> %s: %s",
-                                                  reason.m_reference, reason.m_candidate, reason.m_reason ) );
+            BOOST_TEST_MESSAGE( wxString::Format( "Mismatch: %s <-> %s: %s", reason.m_reference, reason.m_candidate,
+                                                  reason.m_reason ) );
         }
     }
 
@@ -722,8 +715,8 @@ BOOST_FIXTURE_TEST_CASE( TopologyMatchDottedRefDes, MULTICHANNEL_TEST_FIXTURE )
  */
 BOOST_FIXTURE_TEST_CASE( TopologyMatchUnannotatedReference, MULTICHANNEL_TEST_FIXTURE )
 {
-    using TMATCH::CONNECTION_GRAPH;
     using TMATCH::COMPONENT;
+    using TMATCH::CONNECTION_GRAPH;
 
     auto cgRef = std::make_unique<CONNECTION_GRAPH>();
     auto cgTarget = std::make_unique<CONNECTION_GRAPH>();
@@ -777,22 +770,21 @@ BOOST_FIXTURE_TEST_CASE( TopologyMatchUnannotatedReference, MULTICHANNEL_TEST_FI
                          "REF** placeholder must be the same kind as an annotated footprint "
                          "with matching FPID (issue 24585)" );
 
-    TMATCH::COMPONENT_MATCHES result;
+    TMATCH::COMPONENT_MATCHES                     result;
     std::vector<TMATCH::TOPOLOGY_MISMATCH_REASON> details;
-    bool status = cgRef->FindIsomorphism( cgTarget.get(), result, details );
+    bool                                          status = cgRef->FindIsomorphism( cgTarget.get(), result, details );
 
     if( !status )
     {
         for( const auto& reason : details )
         {
-            BOOST_TEST_MESSAGE( wxString::Format( "Mismatch: %s <-> %s: %s",
-                                                  reason.m_reference, reason.m_candidate, reason.m_reason ) );
+            BOOST_TEST_MESSAGE( wxString::Format( "Mismatch: %s <-> %s: %s", reason.m_reference, reason.m_candidate,
+                                                  reason.m_reason ) );
         }
     }
 
-    BOOST_CHECK_MESSAGE( status,
-                         "Design block layout with an un-annotated REF** footprint must match "
-                         "an annotated destination (issue 24585)" );
+    BOOST_CHECK_MESSAGE( status, "Design block layout with an un-annotated REF** footprint must match "
+                                 "an annotated destination (issue 24585)" );
     BOOST_CHECK( details.empty() );
 
     fpRef.Pads().clear();
@@ -947,10 +939,8 @@ BOOST_FIXTURE_TEST_CASE( FindIsomorphismCancellation, MULTICHANNEL_TEST_FIXTURE 
     BOOST_REQUIRE( refArea != nullptr );
     BOOST_REQUIRE( targetArea != nullptr );
 
-    auto cgRef = CONNECTION_GRAPH::BuildFromFootprintSet( refArea->m_components,
-                                                          targetArea->m_components );
-    auto cgTarget = CONNECTION_GRAPH::BuildFromFootprintSet( targetArea->m_components,
-                                                              refArea->m_components );
+    auto cgRef = CONNECTION_GRAPH::BuildFromFootprintSet( refArea->m_components, targetArea->m_components );
+    auto cgTarget = CONNECTION_GRAPH::BuildFromFootprintSet( targetArea->m_components, refArea->m_components );
 
     // Pre-cancelled: should return false immediately with empty result
     {
@@ -963,7 +953,7 @@ BOOST_FIXTURE_TEST_CASE( FindIsomorphismCancellation, MULTICHANNEL_TEST_FIXTURE 
         params.m_matchedComponents = &matched;
         params.m_totalComponents = &total;
 
-        TMATCH::COMPONENT_MATCHES result;
+        TMATCH::COMPONENT_MATCHES                     result;
         std::vector<TMATCH::TOPOLOGY_MISMATCH_REASON> details;
 
         bool status = cgRef->FindIsomorphism( cgTarget.get(), result, details, params );
@@ -985,7 +975,7 @@ BOOST_FIXTURE_TEST_CASE( FindIsomorphismCancellation, MULTICHANNEL_TEST_FIXTURE 
         params.m_matchedComponents = &matched;
         params.m_totalComponents = &total;
 
-        TMATCH::COMPONENT_MATCHES result;
+        TMATCH::COMPONENT_MATCHES                     result;
         std::vector<TMATCH::TOPOLOGY_MISMATCH_REASON> details;
 
         bool status = cgRef->FindIsomorphism( cgTarget.get(), result, details, params );
@@ -1003,7 +993,7 @@ BOOST_FIXTURE_TEST_CASE( FindIsomorphismCancellation, MULTICHANNEL_TEST_FIXTURE 
 
     // Sanity check: same graphs without params still succeed
     {
-        TMATCH::COMPONENT_MATCHES result;
+        TMATCH::COMPONENT_MATCHES                     result;
         std::vector<TMATCH::TOPOLOGY_MISMATCH_REASON> details;
 
         bool status = cgRef->FindIsomorphism( cgTarget.get(), result, details );
@@ -1044,8 +1034,7 @@ BOOST_FIXTURE_TEST_CASE( TopoMatchGlobalNetHierarchicalPins, MULTICHANNEL_TEST_F
 
     auto ruleData = mtTool->GetData();
 
-    BOOST_TEST_MESSAGE( wxString::Format( "Found %d rule areas",
-                                          static_cast<int>( ruleData->m_areas.size() ) ) );
+    BOOST_TEST_MESSAGE( wxString::Format( "Found %d rule areas", static_cast<int>( ruleData->m_areas.size() ) ) );
 
     BOOST_REQUIRE( ruleData->m_areas.size() >= 2 );
 
@@ -1074,28 +1063,24 @@ BOOST_FIXTURE_TEST_CASE( TopoMatchGlobalNetHierarchicalPins, MULTICHANNEL_TEST_F
 
     BOOST_CHECK_EQUAL( ch0Area->m_components.size(), ch1Area->m_components.size() );
 
-    auto cgRef = CONNECTION_GRAPH::BuildFromFootprintSet( ch0Area->m_components,
-                                                          ch1Area->m_components );
-    auto cgTarget = CONNECTION_GRAPH::BuildFromFootprintSet( ch1Area->m_components,
-                                                              ch0Area->m_components );
+    auto cgRef = CONNECTION_GRAPH::BuildFromFootprintSet( ch0Area->m_components, ch1Area->m_components );
+    auto cgTarget = CONNECTION_GRAPH::BuildFromFootprintSet( ch1Area->m_components, ch0Area->m_components );
 
-    TMATCH::COMPONENT_MATCHES result;
+    TMATCH::COMPONENT_MATCHES                     result;
     std::vector<TMATCH::TOPOLOGY_MISMATCH_REASON> details;
-    bool status = cgRef->FindIsomorphism( cgTarget.get(), result, details );
+    bool                                          status = cgRef->FindIsomorphism( cgTarget.get(), result, details );
 
     if( !status )
     {
         for( const auto& reason : details )
         {
-            BOOST_TEST_MESSAGE( wxString::Format( "Mismatch: %s <-> %s: %s",
-                                                  reason.m_reference, reason.m_candidate,
+            BOOST_TEST_MESSAGE( wxString::Format( "Mismatch: %s <-> %s: %s", reason.m_reference, reason.m_candidate,
                                                   reason.m_reason ) );
         }
     }
 
-    BOOST_CHECK_MESSAGE( status,
-                         "Topology match failed for channels with hierarchical pins "
-                         "tied to global nets (issue 21739)" );
+    BOOST_CHECK_MESSAGE( status, "Topology match failed for channels with hierarchical pins "
+                                 "tied to global nets (issue 21739)" );
 }
 
 
@@ -1122,7 +1107,7 @@ BOOST_FIXTURE_TEST_CASE( TopoMatchBoundarySignalNetNotExcluded, MULTICHANNEL_TES
     const int netGnd = addNet( wxT( "GND" ) );
     const int netVcc = addNet( wxT( "+5VP" ) );
     const int netChainInRef = addNet( wxT( "Net-(D-RefChainIn)" ) );
-    const int netBridge = addNet( wxT( "Net-(D38-DOUT)" ) );  // reference output AND target input
+    const int netBridge = addNet( wxT( "Net-(D38-DOUT)" ) ); // reference output AND target input
     const int netChainOutTgt = addNet( wxT( "Net-(D43-DOUT)" ) );
     const int netD2Dout = addNet( wxT( "unconnected-(D2-DOUT)" ) );
     const int netD3Dout = addNet( wxT( "unconnected-(D3-DOUT)" ) );
@@ -1132,35 +1117,32 @@ BOOST_FIXTURE_TEST_CASE( TopoMatchBoundarySignalNetNotExcluded, MULTICHANNEL_TES
     LIB_ID ledId( wxT( "TestLib" ), wxT( "WS2812" ) );
 
     // Four-pad addressable LED: pad 1 = DOUT, pad 2 = GND, pad 3 = DIN, pad 4 = VCC.
-    auto makeLed =
-            [&]( const wxString& aRef, int aDout, int aDin ) -> FOOTPRINT*
-            {
-                FOOTPRINT* fp = new FOOTPRINT( board.get() );
-                fp->SetFPID( ledId );
-                fp->SetReference( aRef );
-                board->Add( fp );
+    auto makeLed = [&]( const wxString& aRef, int aDout, int aDin ) -> FOOTPRINT*
+    {
+        FOOTPRINT* fp = new FOOTPRINT( board.get() );
+        fp->SetFPID( ledId );
+        fp->SetReference( aRef );
+        board->Add( fp );
 
-                auto addPad =
-                        [&]( const wxString& aNumber, int aNetCode )
-                        {
-                            PAD* pad = new PAD( fp );
-                            pad->SetPadstackMode( PADSTACK::MODE::NORMAL );
-                            pad->SetNumber( aNumber );
-                            pad->SetShape( PADSTACK::ALL_LAYERS, PAD_SHAPE::CIRCLE );
-                            pad->SetSize( PADSTACK::ALL_LAYERS, VECTOR2I( pcbIUScale.mmToIU( 1 ),
-                                                                          pcbIUScale.mmToIU( 1 ) ) );
-                            pad->SetLayerSet( LSET( { F_Cu } ) );
-                            pad->SetNetCode( aNetCode );
-                            fp->Add( pad );
-                        };
+        auto addPad = [&]( const wxString& aNumber, int aNetCode )
+        {
+            PAD* pad = new PAD( fp );
+            pad->SetPadstackMode( PADSTACK::MODE::NORMAL );
+            pad->SetNumber( aNumber );
+            pad->SetShape( PADSTACK::ALL_LAYERS, PAD_SHAPE::CIRCLE );
+            pad->SetSize( PADSTACK::ALL_LAYERS, VECTOR2I( pcbIUScale.mmToIU( 1 ), pcbIUScale.mmToIU( 1 ) ) );
+            pad->SetLayerSet( LSET( { F_Cu } ) );
+            pad->SetNetCode( aNetCode );
+            fp->Add( pad );
+        };
 
-                addPad( wxT( "1" ), aDout );
-                addPad( wxT( "2" ), netGnd );
-                addPad( wxT( "3" ), aDin );
-                addPad( wxT( "4" ), netVcc );
+        addPad( wxT( "1" ), aDout );
+        addPad( wxT( "2" ), netGnd );
+        addPad( wxT( "3" ), aDin );
+        addPad( wxT( "4" ), netVcc );
 
-                return fp;
-            };
+        return fp;
+    };
 
     // Reference area (design block source instance): three LEDs share the DIN rail; only the
     // representative LED drives the chain output (the bridge net), the other two are unconnected.
@@ -1179,23 +1161,21 @@ BOOST_FIXTURE_TEST_CASE( TopoMatchBoundarySignalNetNotExcluded, MULTICHANNEL_TES
     auto cgRef = CONNECTION_GRAPH::BuildFromFootprintSet( refFps, tgtFps );
     auto cgTarget = CONNECTION_GRAPH::BuildFromFootprintSet( tgtFps, refFps );
 
-    TMATCH::COMPONENT_MATCHES result;
+    TMATCH::COMPONENT_MATCHES                     result;
     std::vector<TMATCH::TOPOLOGY_MISMATCH_REASON> details;
-    bool status = cgRef->FindIsomorphism( cgTarget.get(), result, details );
+    bool                                          status = cgRef->FindIsomorphism( cgTarget.get(), result, details );
 
     if( !status )
     {
         for( const auto& reason : details )
         {
-            BOOST_TEST_MESSAGE( wxString::Format( "Mismatch: %s <-> %s: %s",
-                                                  reason.m_reference, reason.m_candidate,
+            BOOST_TEST_MESSAGE( wxString::Format( "Mismatch: %s <-> %s: %s", reason.m_reference, reason.m_candidate,
                                                   reason.m_reason ) );
         }
     }
 
-    BOOST_CHECK_MESSAGE( status,
-                         "Topology match failed because the design-block boundary signal net "
-                         "was misclassified as a global rail and excluded asymmetrically" );
+    BOOST_CHECK_MESSAGE( status, "Topology match failed because the design-block boundary signal net "
+                                 "was misclassified as a global rail and excluded asymmetrically" );
     BOOST_CHECK_EQUAL( result.size(), refFps.size() );
 }
 
@@ -1297,33 +1277,29 @@ BOOST_FIXTURE_TEST_CASE( ApplyDesignBlockLayoutCopiesSilkscreen, MULTICHANNEL_TE
     NETINFO_ITEM* net = new NETINFO_ITEM( m_board.get(), wxT( "NET1" ), 1 );
     m_board->Add( net );
 
-    auto makeFootprint =
-            [&]( const wxString& aRef, const VECTOR2I& aPos ) -> FOOTPRINT*
-            {
-                FOOTPRINT* fp = new FOOTPRINT( m_board.get() );
-                fp->SetFPID( LIB_ID( wxT( "TestLib" ), wxT( "R" ) ) );
-                fp->SetReference( aRef );
-                fp->SetPosition( aPos );
+    auto makeFootprint = [&]( const wxString& aRef, const VECTOR2I& aPos ) -> FOOTPRINT*
+    {
+        FOOTPRINT* fp = new FOOTPRINT( m_board.get() );
+        fp->SetFPID( LIB_ID( wxT( "TestLib" ), wxT( "R" ) ) );
+        fp->SetReference( aRef );
+        fp->SetPosition( aPos );
 
-                PAD* pad = new PAD( fp );
-                pad->SetNumber( wxT( "1" ) );
-                pad->SetNet( net );
-                pad->SetPosition( aPos );
-                pad->SetSize( F_Cu,
-                              VECTOR2I( pcbIUScale.mmToIU( 1 ), pcbIUScale.mmToIU( 1 ) ) );
-                pad->SetLayerSet( LSET( { F_Cu } ) );
-                fp->Add( pad );
+        PAD* pad = new PAD( fp );
+        pad->SetNumber( wxT( "1" ) );
+        pad->SetNet( net );
+        pad->SetPosition( aPos );
+        pad->SetSize( F_Cu, VECTOR2I( pcbIUScale.mmToIU( 1 ), pcbIUScale.mmToIU( 1 ) ) );
+        pad->SetLayerSet( LSET( { F_Cu } ) );
+        fp->Add( pad );
 
-                m_board->Add( fp );
-                return fp;
-            };
+        m_board->Add( fp );
+        return fp;
+    };
 
     // Source: a "design block" with two matched footprints, a silkscreen rectangle,
     // and a track that is not associated with any pad.
-    FOOTPRINT* refFp1 = makeFootprint( wxT( "R1" ),
-                                       VECTOR2I( pcbIUScale.mmToIU( 0 ), pcbIUScale.mmToIU( 0 ) ) );
-    FOOTPRINT* refFp2 = makeFootprint( wxT( "R2" ),
-                                       VECTOR2I( pcbIUScale.mmToIU( 10 ), pcbIUScale.mmToIU( 0 ) ) );
+    FOOTPRINT* refFp1 = makeFootprint( wxT( "R1" ), VECTOR2I( pcbIUScale.mmToIU( 0 ), pcbIUScale.mmToIU( 0 ) ) );
+    FOOTPRINT* refFp2 = makeFootprint( wxT( "R2" ), VECTOR2I( pcbIUScale.mmToIU( 10 ), pcbIUScale.mmToIU( 0 ) ) );
 
     PCB_SHAPE* silkRect = new PCB_SHAPE( m_board.get(), SHAPE_T::RECTANGLE );
     silkRect->SetStart( VECTOR2I( pcbIUScale.mmToIU( -2 ), pcbIUScale.mmToIU( -2 ) ) );
@@ -1352,10 +1328,8 @@ BOOST_FIXTURE_TEST_CASE( ApplyDesignBlockLayoutCopiesSilkscreen, MULTICHANNEL_TE
     m_board->Add( retainedTrack );
 
     // Destination: a group containing the matched pair so RepeatLayout can find a parent group.
-    FOOTPRINT* destFp1 = makeFootprint( wxT( "R3" ),
-                                        VECTOR2I( pcbIUScale.mmToIU( 50 ), pcbIUScale.mmToIU( 50 ) ) );
-    FOOTPRINT* destFp2 = makeFootprint( wxT( "R4" ),
-                                        VECTOR2I( pcbIUScale.mmToIU( 60 ), pcbIUScale.mmToIU( 50 ) ) );
+    FOOTPRINT* destFp1 = makeFootprint( wxT( "R3" ), VECTOR2I( pcbIUScale.mmToIU( 50 ), pcbIUScale.mmToIU( 50 ) ) );
+    FOOTPRINT* destFp2 = makeFootprint( wxT( "R4" ), VECTOR2I( pcbIUScale.mmToIU( 60 ), pcbIUScale.mmToIU( 50 ) ) );
 
     PCB_GROUP* destGroup = new PCB_GROUP( m_board.get() );
     destGroup->SetName( wxT( "design-block-dest" ) );
@@ -1398,9 +1372,9 @@ BOOST_FIXTURE_TEST_CASE( ApplyDesignBlockLayoutCopiesSilkscreen, MULTICHANNEL_TE
     dbRA.m_zone = new ZONE( m_board.get() );
     dbRA.m_zone->SetIsRuleArea( true );
     dbRA.m_zone->SetLayerSet( LSET::AllCuMask() );
-    dbRA.m_zone->AddPolygon( KIGEOM::BoxToLineChain(
-            BOX2I::ByCorners( VECTOR2I( pcbIUScale.mmToIU( -5 ), pcbIUScale.mmToIU( -5 ) ),
-                              VECTOR2I( pcbIUScale.mmToIU( 15 ), pcbIUScale.mmToIU( 5 ) ) ) ) );
+    dbRA.m_zone->AddPolygon(
+            KIGEOM::BoxToLineChain( BOX2I::ByCorners( VECTOR2I( pcbIUScale.mmToIU( -5 ), pcbIUScale.mmToIU( -5 ) ),
+                                                      VECTOR2I( pcbIUScale.mmToIU( 15 ), pcbIUScale.mmToIU( 5 ) ) ) ) );
 
     RULE_AREA destRA;
     destRA.m_sourceType = PLACEMENT_SOURCE_T::GROUP_PLACEMENT;
@@ -1491,17 +1465,14 @@ BOOST_FIXTURE_TEST_CASE( ApplyDesignBlockLayoutCopiesSilkscreen, MULTICHANNEL_TE
         }
     }
 
-    BOOST_CHECK_MESSAGE( silkAfter == 3,
-                         wxString::Format( "Expected 3 silkscreen shapes after Apply Design Block "
-                                           "Layout (2 original + 1 copy), found %d (issue 24372)",
-                                           silkAfter ) );
-    BOOST_CHECK_MESSAGE( silkInGroup == 1,
-                         wxString::Format( "Expected 1 silkscreen shape in destination group, "
-                                           "found %d (issue 24372)",
-                                           silkInGroup ) );
-    BOOST_CHECK_MESSAGE( unrelatedSurvived,
-                         "Unrelated silkscreen drawing outside the design block group was "
-                         "deleted by Apply Design Block Layout (issue 24372)" );
+    BOOST_CHECK_MESSAGE( silkAfter == 3, wxString::Format( "Expected 3 silkscreen shapes after Apply Design Block "
+                                                           "Layout (2 original + 1 copy), found %d (issue 24372)",
+                                                           silkAfter ) );
+    BOOST_CHECK_MESSAGE( silkInGroup == 1, wxString::Format( "Expected 1 silkscreen shape in destination group, "
+                                                             "found %d (issue 24372)",
+                                                             silkInGroup ) );
+    BOOST_CHECK_MESSAGE( unrelatedSurvived, "Unrelated silkscreen drawing outside the design block group was "
+                                            "deleted by Apply Design Block Layout (issue 24372)" );
     BOOST_REQUIRE( copiedRect != nullptr );
 
     // The copied rectangle should sit near the destination footprints (offset by ~50mm from
@@ -1650,49 +1621,46 @@ BOOST_FIXTURE_TEST_CASE( ApplyDesignBlockLayoutMatchesBySymbolPathWhenTopologyDi
             NETINFO_ITEM* shared = new NETINFO_ITEM( m_board.get(), wxT( "Net-(J1-Pin_1)" ) );
             m_board->Add( shared );
 
-            auto makeFootprint =
-                    [&]( const wxString& aRef, const VECTOR2I& aPos, const KIID_PATH& aPath,
-                         NETINFO_ITEM* aNet ) -> FOOTPRINT*
-                    {
-                        FOOTPRINT* fp = new FOOTPRINT( m_board.get() );
-                        fp->SetFPID( LIB_ID( wxT( "TestLib" ), wxT( "Receptacle" ) ) );
-                        fp->SetReference( aRef );
-                        fp->SetPosition( aPos );
+            auto makeFootprint = [&]( const wxString& aRef, const VECTOR2I& aPos, const KIID_PATH& aPath,
+                                      NETINFO_ITEM* aNet ) -> FOOTPRINT*
+            {
+                FOOTPRINT* fp = new FOOTPRINT( m_board.get() );
+                fp->SetFPID( LIB_ID( wxT( "TestLib" ), wxT( "Receptacle" ) ) );
+                fp->SetReference( aRef );
+                fp->SetPosition( aPos );
 
-                        // Symbol instance path, the link between a block footprint and its placed instance
-                        fp->SetPath( aPath );
+                // Symbol instance path, the link between a block footprint and its placed instance
+                fp->SetPath( aPath );
 
-                        PAD* pad = new PAD( fp );
-                        pad->SetPadstackMode( PADSTACK::MODE::NORMAL );
-                        pad->SetNumber( wxT( "1" ) );
-                        pad->SetShape( PADSTACK::ALL_LAYERS, PAD_SHAPE::CIRCLE );
-                        pad->SetPosition( aPos );
-                        pad->SetSize( PADSTACK::ALL_LAYERS,
-                                      VECTOR2I( pcbIUScale.mmToIU( 1 ), pcbIUScale.mmToIU( 1 ) ) );
-                        pad->SetLayerSet( LSET( { F_Cu } ) );
+                PAD* pad = new PAD( fp );
+                pad->SetPadstackMode( PADSTACK::MODE::NORMAL );
+                pad->SetNumber( wxT( "1" ) );
+                pad->SetShape( PADSTACK::ALL_LAYERS, PAD_SHAPE::CIRCLE );
+                pad->SetPosition( aPos );
+                pad->SetSize( PADSTACK::ALL_LAYERS, VECTOR2I( pcbIUScale.mmToIU( 1 ), pcbIUScale.mmToIU( 1 ) ) );
+                pad->SetLayerSet( LSET( { F_Cu } ) );
 
-                        if( aNet )
-                            pad->SetNet( aNet );
+                if( aNet )
+                    pad->SetNet( aNet );
 
-                        fp->Add( pad );
-                        m_board->Add( fp );
-                        return fp;
-                    };
+                fp->Add( pad );
+                m_board->Add( fp );
+                return fp;
+            };
 
             const KIID refSheet, destSheet, innerA, innerB, symA;
             const KIID symB = nested ? symA : KIID();
 
-            auto pathOf =
-                    [&]( const KIID& aSheet, const KIID& aInner, const KIID& aSymbol )
-                    {
-                        if( nested )
-                        {
-                            return KIID_PATH( wxString::Format( "/%s/%s/%s", aSheet.AsString(),
-                                                                aInner.AsString(), aSymbol.AsString() ) );
-                        }
+            auto pathOf = [&]( const KIID& aSheet, const KIID& aInner, const KIID& aSymbol )
+            {
+                if( nested )
+                {
+                    return KIID_PATH(
+                            wxString::Format( "/%s/%s/%s", aSheet.AsString(), aInner.AsString(), aSymbol.AsString() ) );
+                }
 
-                        return KIID_PATH( wxT( "/" ) + aSymbol.AsString() );
-                    };
+                return KIID_PATH( wxT( "/" ) + aSymbol.AsString() );
+            };
 
             // Block source: both receptacles unconnected, so each pad has zero connections
             FOOTPRINT* refFpA =
@@ -1735,10 +1703,9 @@ BOOST_FIXTURE_TEST_CASE( ApplyDesignBlockLayoutMatchesBySymbolPathWhenTopologyDi
             dbRA.m_zone = new ZONE( m_board.get() );
             dbRA.m_zone->SetIsRuleArea( true );
             dbRA.m_zone->SetLayerSet( LSET::AllCuMask() );
-            dbRA.m_zone->AddPolygon(
-                    KIGEOM::BoxToLineChain( BOX2I::ByCorners(
-                            VECTOR2I( pcbIUScale.mmToIU( -5 ), pcbIUScale.mmToIU( -5 ) ),
-                            VECTOR2I( pcbIUScale.mmToIU( 15 ), pcbIUScale.mmToIU( 5 ) ) ) ) );
+            dbRA.m_zone->AddPolygon( KIGEOM::BoxToLineChain(
+                    BOX2I::ByCorners( VECTOR2I( pcbIUScale.mmToIU( -5 ), pcbIUScale.mmToIU( -5 ) ),
+                                      VECTOR2I( pcbIUScale.mmToIU( 15 ), pcbIUScale.mmToIU( 5 ) ) ) ) );
 
             RULE_AREA destRA;
             destRA.m_sourceType = PLACEMENT_SOURCE_T::GROUP_PLACEMENT;
@@ -2543,8 +2510,7 @@ BOOST_FIXTURE_TEST_CASE( RepeatLayoutRefusesDuplicatePlacementAreas, MULTICHANNE
 
     auto ruleData = mtTool->GetData();
 
-    BOOST_TEST_MESSAGE( wxString::Format( "Found %d rule areas",
-                                          static_cast<int>( ruleData->m_areas.size() ) ) );
+    BOOST_TEST_MESSAGE( wxString::Format( "Found %d rule areas", static_cast<int>( ruleData->m_areas.size() ) ) );
 
     BOOST_REQUIRE_EQUAL( ruleData->m_areas.size(), 4 );
 
@@ -2564,9 +2530,8 @@ BOOST_FIXTURE_TEST_CASE( RepeatLayoutRefusesDuplicatePlacementAreas, MULTICHANNE
 
     for( const auto& [targetArea, compatData] : ruleData->m_compatMap )
     {
-        BOOST_CHECK_MESSAGE( !compatData.m_isOk,
-                             "Duplicate placement area was wrongly reported as a valid copy target "
-                             "(issue 22318)" );
+        BOOST_CHECK_MESSAGE( !compatData.m_isOk, "Duplicate placement area was wrongly reported as a valid copy target "
+                                                 "(issue 22318)" );
         BOOST_CHECK( !compatData.m_mismatchReasons.empty() );
     }
 
@@ -2578,9 +2543,8 @@ BOOST_FIXTURE_TEST_CASE( RepeatLayoutRefusesDuplicatePlacementAreas, MULTICHANNE
 
     int result = mtTool->RepeatLayout( TOOL_EVENT(), *refArea, *targetArea, opts, nullptr, &err );
 
-    BOOST_CHECK_MESSAGE( result < 0,
-                         "RepeatLayout copied a Rule Area onto an identical-component area "
-                         "(issue 22318)" );
+    BOOST_CHECK_MESSAGE( result < 0, "RepeatLayout copied a Rule Area onto an identical-component area "
+                                     "(issue 22318)" );
     BOOST_CHECK( !err.IsEmpty() );
 }
 
@@ -2612,8 +2576,7 @@ BOOST_FIXTURE_TEST_CASE( RepeatLayoutDoesNotDuplicateUnrelatedGroups, MULTICHANN
 
     auto ruleData = mtTool->GetData();
 
-    BOOST_TEST_MESSAGE( wxString::Format( "Found %d rule areas",
-                                          static_cast<int>( ruleData->m_areas.size() ) ) );
+    BOOST_TEST_MESSAGE( wxString::Format( "Found %d rule areas", static_cast<int>( ruleData->m_areas.size() ) ) );
 
     BOOST_REQUIRE_EQUAL( ruleData->m_areas.size(), 4 );
 
@@ -2663,10 +2626,9 @@ BOOST_FIXTURE_TEST_CASE( RepeatLayoutDoesNotDuplicateUnrelatedGroups, MULTICHANN
             clonedUserGroups++;
     }
 
-    BOOST_CHECK_MESSAGE( clonedUserGroups == 0,
-                         wxString::Format( "Repeat layout cloned %d unrelated user groups "
-                                           "(issue 22316)",
-                                           clonedUserGroups ) );
+    BOOST_CHECK_MESSAGE( clonedUserGroups == 0, wxString::Format( "Repeat layout cloned %d unrelated user groups "
+                                                                  "(issue 22316)",
+                                                                  clonedUserGroups ) );
 }
 
 
@@ -2713,14 +2675,12 @@ BOOST_FIXTURE_TEST_CASE( TopoMatchExternalLoopReportsConnectivity, MULTICHANNEL_
     // The component counts are identical; only the internal connectivity differs.
     BOOST_CHECK_EQUAL( refArea->m_components.size(), targetArea->m_components.size() );
 
-    auto cgRef = CONNECTION_GRAPH::BuildFromFootprintSet( refArea->m_components,
-                                                          targetArea->m_components );
-    auto cgTarget = CONNECTION_GRAPH::BuildFromFootprintSet( targetArea->m_components,
-                                                             refArea->m_components );
+    auto cgRef = CONNECTION_GRAPH::BuildFromFootprintSet( refArea->m_components, targetArea->m_components );
+    auto cgTarget = CONNECTION_GRAPH::BuildFromFootprintSet( targetArea->m_components, refArea->m_components );
 
-    TMATCH::COMPONENT_MATCHES result;
+    TMATCH::COMPONENT_MATCHES                     result;
     std::vector<TMATCH::TOPOLOGY_MISMATCH_REASON> details;
-    bool status = cgRef->FindIsomorphism( cgTarget.get(), result, details );
+    bool                                          status = cgRef->FindIsomorphism( cgTarget.get(), result, details );
 
     // The topology genuinely differs, so matching must fail and produce a reason.
     BOOST_CHECK( !status );
@@ -2741,15 +2701,14 @@ BOOST_FIXTURE_TEST_CASE( TopoMatchExternalLoopReportsConnectivity, MULTICHANNEL_
 
     for( const auto& reason : details )
     {
-        BOOST_TEST_MESSAGE( wxString::Format( "reason: %s <-> %s: %s", reason.m_reference,
-                                              reason.m_candidate, reason.m_reason ) );
+        BOOST_TEST_MESSAGE(
+                wxString::Format( "reason: %s <-> %s: %s", reason.m_reference, reason.m_candidate, reason.m_reason ) );
 
         // The generic fallback message must no longer be the only thing reported; instead the
         // connectivity difference detected by the per-pad isomorphism check must surface.
         BOOST_CHECK( !reason.m_reason.Contains( wxT( "No compatible component found" ) ) );
 
-        if( reason.m_reason.Contains( wxT( "connects to" ) )
-            || reason.m_reason.Contains( wxT( "connectivity" ) ) )
+        if( reason.m_reason.Contains( wxT( "connects to" ) ) || reason.m_reason.Contains( wxT( "connectivity" ) ) )
         {
             sawConnectivityReason = true;
 
@@ -2757,16 +2716,17 @@ BOOST_FIXTURE_TEST_CASE( TopoMatchExternalLoopReportsConnectivity, MULTICHANNEL_
             // the candidate from the target channel, not the other way around (codex-review).
             BOOST_CHECK_MESSAGE( refRefDes.count( reason.m_reference ) > 0,
                                  wxString::Format( "Reason reference '%s' should be a reference-area "
-                                                   "component", reason.m_reference ) );
+                                                   "component",
+                                                   reason.m_reference ) );
             BOOST_CHECK_MESSAGE( targetRefDes.count( reason.m_candidate ) > 0,
                                  wxString::Format( "Reason candidate '%s' should be a target-area "
-                                                   "component", reason.m_candidate ) );
+                                                   "component",
+                                                   reason.m_candidate ) );
         }
     }
 
-    BOOST_CHECK_MESSAGE( sawConnectivityReason,
-                         "Topology mismatch message should explain the connectivity difference "
-                         "rather than report a generic missing-component error (issue 24192)" );
+    BOOST_CHECK_MESSAGE( sawConnectivityReason, "Topology mismatch message should explain the connectivity difference "
+                                                "rather than report a generic missing-component error (issue 24192)" );
 }
 
 
@@ -2782,13 +2742,12 @@ BOOST_FIXTURE_TEST_CASE( TopoMatchCollidingAutoNetName, MULTICHANNEL_TEST_FIXTUR
 
     std::unique_ptr<BOARD> board = std::make_unique<BOARD>();
 
-    auto addNet =
-            [&]( const wxString& aName ) -> int
-            {
-                NETINFO_ITEM* net = new NETINFO_ITEM( board.get(), aName );
-                board->Add( net );
-                return net->GetNetCode();
-            };
+    auto addNet = [&]( const wxString& aName ) -> int
+    {
+        NETINFO_ITEM* net = new NETINFO_ITEM( board.get(), aName );
+        board->Add( net );
+        return net->GetNetCode();
+    };
 
     const int netGnd = addNet( wxT( "GND" ) );
     const int netP3V3 = addNet( wxT( "+3V3" ) );
@@ -2800,44 +2759,41 @@ BOOST_FIXTURE_TEST_CASE( TopoMatchCollidingAutoNetName, MULTICHANNEL_TEST_FIXTUR
     LIB_ID ledBId( wxT( "TestLib" ), wxT( "LED_B" ) );
     LIB_ID resId( wxT( "TestLib" ), wxT( "R" ) );
 
-    auto addPad =
-            [&]( FOOTPRINT* fp, const wxString& aNum, int aNet )
-            {
-                PAD* pad = new PAD( fp );
-                pad->SetPadstackMode( PADSTACK::MODE::NORMAL );
-                pad->SetNumber( aNum );
-                pad->SetShape( PADSTACK::ALL_LAYERS, PAD_SHAPE::CIRCLE );
-                pad->SetSize( PADSTACK::ALL_LAYERS, VECTOR2I( pcbIUScale.mmToIU( 1 ), pcbIUScale.mmToIU( 1 ) ) );
-                pad->SetLayerSet( LSET( { F_Cu } ) );
-                pad->SetNetCode( aNet );
-                fp->Add( pad );
-            };
+    auto addPad = [&]( FOOTPRINT* fp, const wxString& aNum, int aNet )
+    {
+        PAD* pad = new PAD( fp );
+        pad->SetPadstackMode( PADSTACK::MODE::NORMAL );
+        pad->SetNumber( aNum );
+        pad->SetShape( PADSTACK::ALL_LAYERS, PAD_SHAPE::CIRCLE );
+        pad->SetSize( PADSTACK::ALL_LAYERS, VECTOR2I( pcbIUScale.mmToIU( 1 ), pcbIUScale.mmToIU( 1 ) ) );
+        pad->SetLayerSet( LSET( { F_Cu } ) );
+        pad->SetNetCode( aNet );
+        fp->Add( pad );
+    };
 
-    auto addFp =
-            [&]( const LIB_ID& aId, const wxString& aRef ) -> FOOTPRINT*
-            {
-                FOOTPRINT* fp = new FOOTPRINT( board.get() );
-                fp->SetFPID( aId );
-                fp->SetReference( aRef );
-                board->Add( fp );
-                return fp;
-            };
+    auto addFp = [&]( const LIB_ID& aId, const wxString& aRef ) -> FOOTPRINT*
+    {
+        FOOTPRINT* fp = new FOOTPRINT( board.get() );
+        fp->SetFPID( aId );
+        fp->SetReference( aRef );
+        board->Add( fp );
+        return fp;
+    };
 
     // One LED plus its series resistor. The LED anode net is the one that can clash.
-    auto addLedAndRes =
-            [&]( const LIB_ID& aLedId, const wxString& aLedRef, const wxString& aResRef, int aAnodeNet,
-                 std::set<FOOTPRINT*>& aSet )
-            {
-                FOOTPRINT* led = addFp( aLedId, aLedRef );
-                addPad( led, wxT( "1" ), netGnd );
-                addPad( led, wxT( "2" ), aAnodeNet );
-                aSet.insert( led );
+    auto addLedAndRes = [&]( const LIB_ID& aLedId, const wxString& aLedRef, const wxString& aResRef, int aAnodeNet,
+                             std::set<FOOTPRINT*>& aSet )
+    {
+        FOOTPRINT* led = addFp( aLedId, aLedRef );
+        addPad( led, wxT( "1" ), netGnd );
+        addPad( led, wxT( "2" ), aAnodeNet );
+        aSet.insert( led );
 
-                FOOTPRINT* res = addFp( resId, aResRef );
-                addPad( res, wxT( "1" ), aAnodeNet );
-                addPad( res, wxT( "2" ), netP3V3 );
-                aSet.insert( res );
-            };
+        FOOTPRINT* res = addFp( resId, aResRef );
+        addPad( res, wxT( "1" ), aAnodeNet );
+        addPad( res, wxT( "2" ), netP3V3 );
+        aSet.insert( res );
+    };
 
     // The block: LED_A is D3 on the clashing net, LED_B is D4 on its own net.
     std::set<FOOTPRINT*> refFps;
@@ -2888,36 +2844,35 @@ BOOST_FIXTURE_TEST_CASE( TopoMatchTieBreaksIdenticalPartsByValue, MULTICHANNEL_T
     const LIB_ID receptacleId( wxT( "Don-Con" ), wxT( "Mill-Max-Pin_Receptacle" ) );
 
     // Unique net per footprint, so the four are a topological tie and only the value differs.
-    auto makeReceptacle =
-            [&]( const wxString& aRef, const wxString& aValue, bool aWithSymbolPath ) -> FOOTPRINT*
-            {
-                FOOTPRINT* fp = new FOOTPRINT( board.get() );
-                fp->SetFPID( receptacleId );
-                fp->SetReference( aRef );
-                fp->SetValue( aValue );
+    auto makeReceptacle = [&]( const wxString& aRef, const wxString& aValue, bool aWithSymbolPath ) -> FOOTPRINT*
+    {
+        FOOTPRINT* fp = new FOOTPRINT( board.get() );
+        fp->SetFPID( receptacleId );
+        fp->SetReference( aRef );
+        fp->SetValue( aValue );
 
-                if( aWithSymbolPath )
-                {
-                    KIID_PATH path;
-                    path.push_back( KIID() );
-                    fp->SetPath( path );
-                }
+        if( aWithSymbolPath )
+        {
+            KIID_PATH path;
+            path.push_back( KIID() );
+            fp->SetPath( path );
+        }
 
-                NETINFO_ITEM* net = new NETINFO_ITEM( board.get(), wxString::Format( "net_%s", aRef ) );
-                board->Add( net );
+        NETINFO_ITEM* net = new NETINFO_ITEM( board.get(), wxString::Format( "net_%s", aRef ) );
+        board->Add( net );
 
-                PAD* pad = new PAD( fp );
-                pad->SetPadstackMode( PADSTACK::MODE::NORMAL );
-                pad->SetNumber( wxT( "1" ) );
-                pad->SetShape( PADSTACK::ALL_LAYERS, PAD_SHAPE::CIRCLE );
-                pad->SetSize( PADSTACK::ALL_LAYERS, VECTOR2I( pcbIUScale.mmToIU( 1 ), pcbIUScale.mmToIU( 1 ) ) );
-                pad->SetLayerSet( LSET( { F_Cu } ) );
-                pad->SetNet( net );
-                fp->Add( pad );
+        PAD* pad = new PAD( fp );
+        pad->SetPadstackMode( PADSTACK::MODE::NORMAL );
+        pad->SetNumber( wxT( "1" ) );
+        pad->SetShape( PADSTACK::ALL_LAYERS, PAD_SHAPE::CIRCLE );
+        pad->SetSize( PADSTACK::ALL_LAYERS, VECTOR2I( pcbIUScale.mmToIU( 1 ), pcbIUScale.mmToIU( 1 ) ) );
+        pad->SetLayerSet( LSET( { F_Cu } ) );
+        pad->SetNet( net );
+        fp->Add( pad );
 
-                board->Add( fp );
-                return fp;
-            };
+        board->Add( fp );
+        return fp;
+    };
 
     // Block source: no symbol path (as after AppendBoard). Fixed order keeps the test deterministic.
     FOOTPRINT* refNC0 = makeReceptacle( wxT( "J3" ), wxT( "NC_0" ), false );
@@ -2974,31 +2929,30 @@ BOOST_FIXTURE_TEST_CASE( TopoMatchTieBreaksNestedSheetInstancesByPath, MULTICHAN
     const KIID outerRef, outerTarget, inner1, inner2, symbol;
 
     // Unique net per footprint and one shared value, so topology and value are both a tie
-    auto makePart =
-            [&]( const wxString& aRef, const KIID& aOuter, const KIID& aInner ) -> FOOTPRINT*
-            {
-                FOOTPRINT* fp = new FOOTPRINT( board.get() );
-                fp->SetFPID( LIB_ID( wxT( "TestLib" ), wxT( "R_0402" ) ) );
-                fp->SetReference( aRef );
-                fp->SetValue( wxT( "10k" ) );
-                fp->SetPath( KIID_PATH( wxString::Format( "/%s/%s/%s", aOuter.AsString(), aInner.AsString(),
-                                                          symbol.AsString() ) ) );
+    auto makePart = [&]( const wxString& aRef, const KIID& aOuter, const KIID& aInner ) -> FOOTPRINT*
+    {
+        FOOTPRINT* fp = new FOOTPRINT( board.get() );
+        fp->SetFPID( LIB_ID( wxT( "TestLib" ), wxT( "R_0402" ) ) );
+        fp->SetReference( aRef );
+        fp->SetValue( wxT( "10k" ) );
+        fp->SetPath(
+                KIID_PATH( wxString::Format( "/%s/%s/%s", aOuter.AsString(), aInner.AsString(), symbol.AsString() ) ) );
 
-                NETINFO_ITEM* net = new NETINFO_ITEM( board.get(), wxString::Format( "net_%s", aRef ) );
-                board->Add( net );
+        NETINFO_ITEM* net = new NETINFO_ITEM( board.get(), wxString::Format( "net_%s", aRef ) );
+        board->Add( net );
 
-                PAD* pad = new PAD( fp );
-                pad->SetPadstackMode( PADSTACK::MODE::NORMAL );
-                pad->SetNumber( wxT( "1" ) );
-                pad->SetShape( PADSTACK::ALL_LAYERS, PAD_SHAPE::CIRCLE );
-                pad->SetSize( PADSTACK::ALL_LAYERS, VECTOR2I( pcbIUScale.mmToIU( 1 ), pcbIUScale.mmToIU( 1 ) ) );
-                pad->SetLayerSet( LSET( { F_Cu } ) );
-                pad->SetNet( net );
-                fp->Add( pad );
+        PAD* pad = new PAD( fp );
+        pad->SetPadstackMode( PADSTACK::MODE::NORMAL );
+        pad->SetNumber( wxT( "1" ) );
+        pad->SetShape( PADSTACK::ALL_LAYERS, PAD_SHAPE::CIRCLE );
+        pad->SetSize( PADSTACK::ALL_LAYERS, VECTOR2I( pcbIUScale.mmToIU( 1 ), pcbIUScale.mmToIU( 1 ) ) );
+        pad->SetLayerSet( LSET( { F_Cu } ) );
+        pad->SetNet( net );
+        fp->Add( pad );
 
-                board->Add( fp );
-                return fp;
-            };
+        board->Add( fp );
+        return fp;
+    };
 
     FOOTPRINT* ref1 = makePart( wxT( "R101" ), outerRef, inner1 );
     FOOTPRINT* ref2 = makePart( wxT( "R201" ), outerRef, inner2 );
@@ -3035,52 +2989,49 @@ BOOST_FIXTURE_TEST_CASE( ApplyDesignBlockLayoutUnmirrorsIdenticalReceptacles, MU
     m_board = std::make_unique<BOARD>();
     m_board->SetEnabledLayers( LSET::AllCuMask() | LSET::AllTechMask() );
 
-    auto makeReceptacle =
-            [&]( const wxString& aRef, const wxString& aValue, const VECTOR2I& aPos,
-                 bool aWithSymbolPath ) -> FOOTPRINT*
-            {
-                FOOTPRINT* fp = new FOOTPRINT( m_board.get() );
-                fp->SetFPID( LIB_ID( wxT( "Don-Con" ), wxT( "Mill-Max-Pin_Receptacle" ) ) );
-                fp->SetReference( aRef );
-                fp->SetValue( aValue );
-                fp->SetPosition( aPos );
+    auto makeReceptacle = [&]( const wxString& aRef, const wxString& aValue, const VECTOR2I& aPos,
+                               bool aWithSymbolPath ) -> FOOTPRINT*
+    {
+        FOOTPRINT* fp = new FOOTPRINT( m_board.get() );
+        fp->SetFPID( LIB_ID( wxT( "Don-Con" ), wxT( "Mill-Max-Pin_Receptacle" ) ) );
+        fp->SetReference( aRef );
+        fp->SetValue( aValue );
+        fp->SetPosition( aPos );
 
-                if( aWithSymbolPath )
-                {
-                    KIID_PATH path;
-                    path.push_back( KIID() );
-                    fp->SetPath( path );
-                }
+        if( aWithSymbolPath )
+        {
+            KIID_PATH path;
+            path.push_back( KIID() );
+            fp->SetPath( path );
+        }
 
-                NETINFO_ITEM* net = new NETINFO_ITEM( m_board.get(), wxString::Format( "net_%s", aRef ) );
-                m_board->Add( net );
+        NETINFO_ITEM* net = new NETINFO_ITEM( m_board.get(), wxString::Format( "net_%s", aRef ) );
+        m_board->Add( net );
 
-                PAD* pad = new PAD( fp );
-                pad->SetPadstackMode( PADSTACK::MODE::NORMAL );
-                pad->SetNumber( wxT( "1" ) );
-                pad->SetShape( PADSTACK::ALL_LAYERS, PAD_SHAPE::CIRCLE );
-                pad->SetSize( PADSTACK::ALL_LAYERS, VECTOR2I( pcbIUScale.mmToIU( 1 ), pcbIUScale.mmToIU( 1 ) ) );
-                pad->SetLayerSet( LSET( { F_Cu } ) );
-                pad->SetNet( net );
-                pad->SetPosition( aPos );
-                fp->Add( pad );
+        PAD* pad = new PAD( fp );
+        pad->SetPadstackMode( PADSTACK::MODE::NORMAL );
+        pad->SetNumber( wxT( "1" ) );
+        pad->SetShape( PADSTACK::ALL_LAYERS, PAD_SHAPE::CIRCLE );
+        pad->SetSize( PADSTACK::ALL_LAYERS, VECTOR2I( pcbIUScale.mmToIU( 1 ), pcbIUScale.mmToIU( 1 ) ) );
+        pad->SetLayerSet( LSET( { F_Cu } ) );
+        pad->SetNet( net );
+        pad->SetPosition( aPos );
+        fp->Add( pad );
 
-                m_board->Add( fp );
-                return fp;
-            };
+        m_board->Add( fp );
+        return fp;
+    };
 
-    auto mm =
-            []( double a, double b )
-            {
-                return VECTOR2I( pcbIUScale.mmToIU( a ), pcbIUScale.mmToIU( b ) );
-            };
+    auto mm = []( double a, double b )
+    {
+        return VECTOR2I( pcbIUScale.mmToIU( a ), pcbIUScale.mmToIU( b ) );
+    };
 
     // Signed area of NC_0, NC_1, NO_0. Same sign as the block is correct, opposite sign is a mirror.
-    auto chirality =
-            []( const VECTOR2I& aNC0, const VECTOR2I& aNC1, const VECTOR2I& aNO0 ) -> double
-            {
-                return (double) ( aNC1.x - aNC0.x ) * ( aNO0.y - aNC0.y ) - (double) ( aNC1.y - aNC0.y ) * ( aNO0.x - aNC0.x );
-            };
+    auto chirality = []( const VECTOR2I& aNC0, const VECTOR2I& aNC1, const VECTOR2I& aNO0 ) -> double
+    {
+        return (double) ( aNC1.x - aNC0.x ) * ( aNO0.y - aNC0.y ) - (double) ( aNC1.y - aNC0.y ) * ( aNO0.x - aNC0.x );
+    };
 
     // Block source: the reference arrangement, no symbol path (as after AppendBoard).
     FOOTPRINT* srcNC0 = makeReceptacle( wxT( "J3" ), wxT( "NC_0" ), mm( 0, 0 ), false );
@@ -3174,13 +3125,12 @@ BOOST_FIXTURE_TEST_CASE( CheckRACompatGlobalRailAcrossChannels, MULTICHANNEL_TES
     m_board = std::make_unique<BOARD>();
     m_board->SetEnabledLayers( LSET::AllCuMask() | LSET::AllTechMask() );
 
-    auto addNet =
-            [&]( const wxString& aName ) -> int
-            {
-                NETINFO_ITEM* net = new NETINFO_ITEM( m_board.get(), aName );
-                m_board->Add( net );
-                return net->GetNetCode();
-            };
+    auto addNet = [&]( const wxString& aName ) -> int
+    {
+        NETINFO_ITEM* net = new NETINFO_ITEM( m_board.get(), aName );
+        m_board->Add( net );
+        return net->GetNetCode();
+    };
 
     const int netGnd = addNet( wxT( "GND" ) );
     const int netVcc = addNet( wxT( "+3V3" ) );
@@ -3190,45 +3140,42 @@ BOOST_FIXTURE_TEST_CASE( CheckRACompatGlobalRailAcrossChannels, MULTICHANNEL_TES
 
     // Each channel is an IC (OUT + GND) and a config resistor strapped to a rail: GND in channels
     // 1 and 2, +3V3 in channel 3.  That strap difference is intentional and must not defeat the match.
-    auto makeChannel =
-            [&]( int aIdx, int aStrapNet ) -> ZONE*
-            {
-                const int netOut = addNet( wxString::Format( wxT( "Net-(U%d-OUT)" ), aIdx ) );
-                const int netCfg = addNet( wxString::Format( wxT( "Net-(U%d-CFG)" ), aIdx ) );
+    auto makeChannel = [&]( int aIdx, int aStrapNet ) -> ZONE*
+    {
+        const int netOut = addNet( wxString::Format( wxT( "Net-(U%d-OUT)" ), aIdx ) );
+        const int netCfg = addNet( wxString::Format( wxT( "Net-(U%d-CFG)" ), aIdx ) );
 
-                auto addPad =
-                        [&]( FOOTPRINT* aFp, const wxString& aNumber, int aNetCode )
-                        {
-                            PAD* pad = new PAD( aFp );
-                            pad->SetPadstackMode( PADSTACK::MODE::NORMAL );
-                            pad->SetNumber( aNumber );
-                            pad->SetShape( PADSTACK::ALL_LAYERS, PAD_SHAPE::CIRCLE );
-                            pad->SetSize( PADSTACK::ALL_LAYERS, VECTOR2I( pcbIUScale.mmToIU( 1 ),
-                                                                          pcbIUScale.mmToIU( 1 ) ) );
-                            pad->SetLayerSet( LSET( { F_Cu } ) );
-                            pad->SetNetCode( aNetCode );
-                            aFp->Add( pad );
-                        };
+        auto addPad = [&]( FOOTPRINT* aFp, const wxString& aNumber, int aNetCode )
+        {
+            PAD* pad = new PAD( aFp );
+            pad->SetPadstackMode( PADSTACK::MODE::NORMAL );
+            pad->SetNumber( aNumber );
+            pad->SetShape( PADSTACK::ALL_LAYERS, PAD_SHAPE::CIRCLE );
+            pad->SetSize( PADSTACK::ALL_LAYERS, VECTOR2I( pcbIUScale.mmToIU( 1 ), pcbIUScale.mmToIU( 1 ) ) );
+            pad->SetLayerSet( LSET( { F_Cu } ) );
+            pad->SetNetCode( aNetCode );
+            aFp->Add( pad );
+        };
 
-                FOOTPRINT* ic = new FOOTPRINT( m_board.get() );
-                ic->SetFPID( icId );
-                ic->SetReference( wxString::Format( wxT( "U%d" ), aIdx ) );
-                m_board->Add( ic );
-                addPad( ic, wxT( "1" ), netOut );
-                addPad( ic, wxT( "2" ), netGnd );
+        FOOTPRINT* ic = new FOOTPRINT( m_board.get() );
+        ic->SetFPID( icId );
+        ic->SetReference( wxString::Format( wxT( "U%d" ), aIdx ) );
+        m_board->Add( ic );
+        addPad( ic, wxT( "1" ), netOut );
+        addPad( ic, wxT( "2" ), netGnd );
 
-                FOOTPRINT* r = new FOOTPRINT( m_board.get() );
-                r->SetFPID( rId );
-                r->SetReference( wxString::Format( wxT( "R%d" ), aIdx ) );
-                m_board->Add( r );
-                addPad( r, wxT( "1" ), netCfg );
-                addPad( r, wxT( "2" ), aStrapNet );
+        FOOTPRINT* r = new FOOTPRINT( m_board.get() );
+        r->SetFPID( rId );
+        r->SetReference( wxString::Format( wxT( "R%d" ), aIdx ) );
+        m_board->Add( r );
+        addPad( r, wxT( "1" ), netCfg );
+        addPad( r, wxT( "2" ), aStrapNet );
 
-                ZONE* zone = new ZONE( m_board.get() );
-                m_board->Add( zone );
+        ZONE* zone = new ZONE( m_board.get() );
+        m_board->Add( zone );
 
-                return zone;
-            };
+        return zone;
+    };
 
     std::vector<std::pair<int, int>> channelStraps = { { 1, netGnd }, { 2, netGnd }, { 3, netVcc } };
     std::vector<ZONE*>               zones;
@@ -3279,8 +3226,7 @@ BOOST_FIXTURE_TEST_CASE( CheckRACompatGlobalRailAcrossChannels, MULTICHANNEL_TES
         for( const wxString& reason : it->second.m_mismatchReasons )
             BOOST_TEST_MESSAGE( wxString::Format( "%s: %s", ra.m_ruleName, reason ) );
 
-        BOOST_CHECK_MESSAGE( it->second.m_isOk,
-                             wxString::Format( "Channel 2 must match %s", ra.m_ruleName ) );
+        BOOST_CHECK_MESSAGE( it->second.m_isOk, wxString::Format( "Channel 2 must match %s", ra.m_ruleName ) );
     }
 }
 
@@ -3295,44 +3241,41 @@ BOOST_FIXTURE_TEST_CASE( CheckRACompatOverlappingAreaKeepsLocalNet, MULTICHANNEL
     m_board = std::make_unique<BOARD>();
     m_board->SetEnabledLayers( LSET::AllCuMask() | LSET::AllTechMask() );
 
-    auto addNet =
-            [&]( const wxString& aName ) -> int
-            {
-                NETINFO_ITEM* net = new NETINFO_ITEM( m_board.get(), aName );
-                m_board->Add( net );
-                return net->GetNetCode();
-            };
+    auto addNet = [&]( const wxString& aName ) -> int
+    {
+        NETINFO_ITEM* net = new NETINFO_ITEM( m_board.get(), aName );
+        m_board->Add( net );
+        return net->GetNetCode();
+    };
 
     const int netGnd = addNet( wxT( "GND" ) );
 
     const LIB_ID icId( wxT( "TestLib" ), wxT( "SOT-23-6" ) );
     const LIB_ID rId( wxT( "TestLib" ), wxT( "R_0402" ) );
 
-    auto addPad =
-            [&]( FOOTPRINT* aFp, const wxString& aNumber, int aNetCode )
-            {
-                PAD* pad = new PAD( aFp );
-                pad->SetPadstackMode( PADSTACK::MODE::NORMAL );
-                pad->SetNumber( aNumber );
-                pad->SetShape( PADSTACK::ALL_LAYERS, PAD_SHAPE::CIRCLE );
-                pad->SetSize( PADSTACK::ALL_LAYERS, VECTOR2I( pcbIUScale.mmToIU( 1 ), pcbIUScale.mmToIU( 1 ) ) );
-                pad->SetLayerSet( LSET( { F_Cu } ) );
-                pad->SetNetCode( aNetCode );
-                aFp->Add( pad );
-            };
+    auto addPad = [&]( FOOTPRINT* aFp, const wxString& aNumber, int aNetCode )
+    {
+        PAD* pad = new PAD( aFp );
+        pad->SetPadstackMode( PADSTACK::MODE::NORMAL );
+        pad->SetNumber( aNumber );
+        pad->SetShape( PADSTACK::ALL_LAYERS, PAD_SHAPE::CIRCLE );
+        pad->SetSize( PADSTACK::ALL_LAYERS, VECTOR2I( pcbIUScale.mmToIU( 1 ), pcbIUScale.mmToIU( 1 ) ) );
+        pad->SetLayerSet( LSET( { F_Cu } ) );
+        pad->SetNetCode( aNetCode );
+        aFp->Add( pad );
+    };
 
-    auto makeFp =
-            [&]( const LIB_ID& aFpId, const wxString& aRef ) -> FOOTPRINT*
-            {
-                FOOTPRINT* fp = new FOOTPRINT( m_board.get() );
-                fp->SetFPID( aFpId );
-                fp->SetReference( aRef );
-                m_board->Add( fp );
-                return fp;
-            };
+    auto makeFp = [&]( const LIB_ID& aFpId, const wxString& aRef ) -> FOOTPRINT*
+    {
+        FOOTPRINT* fp = new FOOTPRINT( m_board.get() );
+        fp->SetFPID( aFpId );
+        fp->SetReference( aRef );
+        m_board->Add( fp );
+        return fp;
+    };
 
     // Channel 1: U1 pad 1 and R1 pad 1 share a per-channel net, giving that net two internal pads.
-    const int netLocal1 = addNet( wxT( "Net-(U1-SIG)" ) );
+    const int  netLocal1 = addNet( wxT( "Net-(U1-SIG)" ) );
     FOOTPRINT* u1 = makeFp( icId, wxT( "U1" ) );
     addPad( u1, wxT( "1" ), netLocal1 );
     addPad( u1, wxT( "2" ), netGnd );
@@ -3342,8 +3285,8 @@ BOOST_FIXTURE_TEST_CASE( CheckRACompatOverlappingAreaKeepsLocalNet, MULTICHANNEL
 
     // Channel 2: U2 pad 1 is on its own net, so R2 does not share it -- a real difference from
     // channel 1 that must be reported as a mismatch.
-    const int netLocal2a = addNet( wxT( "Net-(U2-SIG)" ) );
-    const int netLocal2b = addNet( wxT( "Net-(R2-SIG)" ) );
+    const int  netLocal2a = addNet( wxT( "Net-(U2-SIG)" ) );
+    const int  netLocal2b = addNet( wxT( "Net-(R2-SIG)" ) );
     FOOTPRINT* u2 = makeFp( icId, wxT( "U2" ) );
     addPad( u2, wxT( "1" ), netLocal2a );
     addPad( u2, wxT( "2" ), netGnd );
@@ -3404,9 +3347,8 @@ BOOST_FIXTURE_TEST_CASE( CheckRACompatOverlappingAreaKeepsLocalNet, MULTICHANNEL
     auto it = ruleData->m_compatMap.find( channel2 );
     BOOST_REQUIRE( it != ruleData->m_compatMap.end() );
 
-    BOOST_CHECK_MESSAGE( !it->second.m_isOk,
-                         "Channel 1 and channel 2 differ on a local net and must not match; an "
-                         "overlapping rule area must not hide that net by marking it global" );
+    BOOST_CHECK_MESSAGE( !it->second.m_isOk, "Channel 1 and channel 2 differ on a local net and must not match; an "
+                                             "overlapping rule area must not hide that net by marking it global" );
 }
 
 
@@ -3626,7 +3568,7 @@ BOOST_FIXTURE_TEST_CASE( SheetRuleAreaOutlineCoversMeanders, MULTICHANNEL_TEST_F
             && ( ra.m_sheetPath == wxT( "/FirstChannel/" ) || ra.m_sheetPath == wxT( "/SecondChannel/" ) ) )
         {
             ra.m_generateEnabled = true;
-            }
+        }
     }
 
     TOOL_EVENT dummy;
@@ -3784,28 +3726,27 @@ BOOST_FIXTURE_TEST_CASE( GenerateSheetRAIncludesLooseInterBlockRouting, MULTICHA
 
     board->Add( new NETINFO_ITEM( board, wxT( "N1" ), 1 ) );
 
-    auto addFootprint =
-            [&]( const wxString& aRef, const VECTOR2I& aPos )
-            {
-                FOOTPRINT* fp = new FOOTPRINT( board );
-                fp->SetReference( aRef );
-                fp->SetFPID( LIB_ID( wxT( "lib" ), wxT( "R_0402" ) ) );
-                fp->SetSheetname( wxT( "/ChannelA/" ) );
-                fp->SetSheetfile( wxT( "channelA.kicad_sch" ) );
+    auto addFootprint = [&]( const wxString& aRef, const VECTOR2I& aPos )
+    {
+        FOOTPRINT* fp = new FOOTPRINT( board );
+        fp->SetReference( aRef );
+        fp->SetFPID( LIB_ID( wxT( "lib" ), wxT( "R_0402" ) ) );
+        fp->SetSheetname( wxT( "/ChannelA/" ) );
+        fp->SetSheetfile( wxT( "channelA.kicad_sch" ) );
 
-                PAD* pad = new PAD( fp );
-                pad->SetPadstackMode( PADSTACK::MODE::NORMAL );
-                pad->SetNumber( wxT( "1" ) );
-                pad->SetAttribute( PAD_ATTRIB::SMD );
-                pad->SetLayerSet( LSET( { F_Cu } ) );
-                pad->SetSize( PADSTACK::ALL_LAYERS, VECTOR2I( pcbIUScale.mmToIU( 1.0 ), pcbIUScale.mmToIU( 1.0 ) ) );
-                fp->Add( pad );
+        PAD* pad = new PAD( fp );
+        pad->SetPadstackMode( PADSTACK::MODE::NORMAL );
+        pad->SetNumber( wxT( "1" ) );
+        pad->SetAttribute( PAD_ATTRIB::SMD );
+        pad->SetLayerSet( LSET( { F_Cu } ) );
+        pad->SetSize( PADSTACK::ALL_LAYERS, VECTOR2I( pcbIUScale.mmToIU( 1.0 ), pcbIUScale.mmToIU( 1.0 ) ) );
+        fp->Add( pad );
 
-                fp->SetPosition( aPos );
-                board->Add( fp );
+        fp->SetPosition( aPos );
+        board->Add( fp );
 
-                pad->SetNetCode( 1 );
-            };
+        pad->SetNetCode( 1 );
+    };
 
     addFootprint( wxT( "R1" ), VECTOR2I( 0, 0 ) );
     addFootprint( wxT( "R2" ), VECTOR2I( pcbIUScale.mmToIU( 10.0 ), 0 ) );
@@ -3920,7 +3861,7 @@ BOOST_FIXTURE_TEST_CASE( RepeatLayoutCopiesPadOverrides, MULTICHANNEL_TEST_FIXTU
     refPad->SetLocalSolderMaskMargin( pcbIUScale.mmToIU( 0.15 ) );
 
     BOOST_REQUIRE( targetFP->FindPadByNumber( wxT( "1" ) )->GetLocalZoneConnection( PADSTACK::TEMP_ALL_LAYERS )
-                    == ZONE_CONNECTION::INHERITED );
+                   == ZONE_CONNECTION::INHERITED );
 
     mtTool->CheckRACompatibility( refArea->m_zone );
 
@@ -4257,10 +4198,10 @@ BOOST_FIXTURE_TEST_CASE( LinkedRuleAreas, MULTICHANNEL_TEST_FIXTURE )
     }
 
     // The link and its options survive the file, and appended copies get a link set of their own
-    const KIID     pairSet = refZone->GetLinkSet();
-    wxString       path = wxFileName::CreateTempFileName( wxT( "linked_rule_areas" ) );
+    const KIID         pairSet = refZone->GetLinkSet();
+    wxString           path = wxFileName::CreateTempFileName( wxT( "linked_rule_areas" ) );
     PCB_IO_KICAD_SEXPR io;
-    wxString       text;
+    wxString           text;
 
     io.SaveBoard( path, *m_board );
 
@@ -4334,7 +4275,10 @@ static FOOTPRINT* railOnlyPart( BOARD* aBoard, const wxString& aSheet )
 
     for( FOOTPRINT* fp : aBoard->Footprints() )
     {
-        auto outside = [&]( PAD* aPad ) { return outsideNets.contains( aPad->GetNetCode() ); };
+        auto outside = [&]( PAD* aPad )
+        {
+            return outsideNets.contains( aPad->GetNetCode() );
+        };
 
         if( fp->GetSheetname() == aSheet && std::ranges::all_of( fp->Pads(), outside ) )
         {
@@ -4359,7 +4303,10 @@ struct REPEAT_TOOL_FIXTURE : public MULTICHANNEL_TEST_FIXTURE
     int candidates()
     {
         return std::ranges::count_if( m_tool->GetData()->m_compatMap,
-                                      []( const auto& aEntry ) { return aEntry.second.m_isOk; } );
+                                      []( const auto& aEntry )
+                                      {
+                                          return aEntry.second.m_isOk;
+                                      } );
     }
 
     TOOL_MANAGER       m_toolMgr;
@@ -4398,8 +4345,11 @@ BOOST_FIXTURE_TEST_CASE( RepeatFromSelection, REPEAT_TOOL_FIXTURE )
     BOOST_CHECK( m_tool->ExpandToMatchingTopology( { *sheet.begin() }, true ) == sheet );
 
     // Linked repeat places every channel part at its anchor counterpart and copies the routing in the area
-    const size_t areasBefore = std::ranges::count_if(
-            m_board->Zones(), []( ZONE* aZone ) { return aZone->GetPlacementAreaEnabled(); } );
+    const size_t areasBefore = std::ranges::count_if( m_board->Zones(),
+                                                      []( ZONE* aZone )
+                                                      {
+                                                          return aZone->GetPlacementAreaEnabled();
+                                                      } );
     const size_t tracksBefore = m_board->Tracks().size();
 
     m_tool->StartRepeatFromSelection( selected );
@@ -4416,7 +4366,7 @@ BOOST_FIXTURE_TEST_CASE( RepeatFromSelection, REPEAT_TOOL_FIXTURE )
 
     BOOST_REQUIRE( anchor );
 
-    std::vector<std::pair<FOOTPRINT*, VECTOR2I>> expected;
+    std::vector<std::pair<FOOTPRINT*, VECTOR2I>>   expected;
     std::vector<std::pair<FOOTPRINT*, FOOTPRINT*>> probes;
 
     for( const auto& [area, compat] : m_tool->GetData()->m_compatMap )
@@ -4479,8 +4429,11 @@ BOOST_FIXTURE_TEST_CASE( RepeatFromSelection, REPEAT_TOOL_FIXTURE )
     BOOST_CHECK_EQUAL( anchors.size(), 16 );
 
     // A part dragged out of the reference outline still follows on update
-    ZONE* refZone = *std::ranges::find_if( created, [&]( ZONE* aZone )
-                                           { return aZone->GetRepeatOptions().m_anchor == anchor->m_Uuid; } );
+    ZONE* refZone = *std::ranges::find_if( created,
+                                           [&]( ZONE* aZone )
+                                           {
+                                               return aZone->GetRepeatOptions().m_anchor == anchor->m_Uuid;
+                                           } );
 
     const VECTOR2I outside( refZone->Outline()->BBox().GetRight() + 10000000, probeRef->GetPosition().y );
     const VECTOR2I delta = outside - probeRef->GetPosition();
@@ -4501,47 +4454,45 @@ BOOST_FIXTURE_TEST_CASE( RepeatFromSelection, REPEAT_TOOL_FIXTURE )
     // repeats settle the target outlines, after which every repeat starts from identical geometry
     m_tool->UnlinkAreas( std::set<ZONE*>( created.begin(), created.end() ) );
 
-    auto repeat =
-            [&]()
+    auto repeat = [&]()
+    {
+        m_tool->FindExistingRuleAreas();
+        m_tool->CheckRACompatibility( refZone );
+
+        for( auto& [area, compat] : m_tool->GetData()->m_compatMap )
+            compat.m_doCopy = true;
+
+        m_tool->GetData()->m_options.m_connectedRoutingOnly = false;
+        m_tool->GetData()->m_options.m_groupItems = false;
+
+        std::set<KIID> before;
+
+        for( PCB_TRACK* track : m_board->Tracks() )
+            before.insert( track->m_Uuid );
+
+        BOOST_REQUIRE( m_tool->RepeatLayout( TOOL_EVENT(), refZone ) >= 0 );
+
+        // Every copy lying in a target keeps a net of that channel
+        for( const auto& [area, compat] : m_tool->GetData()->m_compatMap )
+        {
+            std::set<int> nets;
+
+            for( const auto& [refFp, targetFp] : compat.m_matchingComponents )
             {
-                m_tool->FindExistingRuleAreas();
-                m_tool->CheckRACompatibility( refZone );
+                for( PAD* pad : targetFp->Pads() )
+                    nets.insert( pad->GetNetCode() );
+            }
 
-                for( auto& [area, compat] : m_tool->GetData()->m_compatMap )
-                    compat.m_doCopy = true;
-
-                m_tool->GetData()->m_options.m_connectedRoutingOnly = false;
-                m_tool->GetData()->m_options.m_groupItems = false;
-
-                std::set<KIID> before;
-
-                for( PCB_TRACK* track : m_board->Tracks() )
-                    before.insert( track->m_Uuid );
-
-                BOOST_REQUIRE( m_tool->RepeatLayout( TOOL_EVENT(), refZone ) >= 0 );
-
-                // Every copy lying in a target keeps a net of that channel
-                for( const auto& [area, compat] : m_tool->GetData()->m_compatMap )
+            for( PCB_TRACK* track : m_board->Tracks() )
+            {
+                if( !before.contains( track->m_Uuid ) && area->m_zone->Outline()->Contains( track->GetStart() )
+                    && area->m_zone->Outline()->Contains( track->GetEnd() ) )
                 {
-                    std::set<int> nets;
-
-                    for( const auto& [refFp, targetFp] : compat.m_matchingComponents )
-                    {
-                        for( PAD* pad : targetFp->Pads() )
-                            nets.insert( pad->GetNetCode() );
-                    }
-
-                    for( PCB_TRACK* track : m_board->Tracks() )
-                    {
-                        if( !before.contains( track->m_Uuid ) && area->m_zone->Outline()->Contains( track->GetStart() )
-                            && area->m_zone->Outline()->Contains( track->GetEnd() ) )
-                        {
-                            BOOST_CHECK_MESSAGE( nets.contains( track->GetNetCode() ),
-                                                 track->GetNetname().ToStdString() );
-                        }
-                    }
+                    BOOST_CHECK_MESSAGE( nets.contains( track->GetNetCode() ), track->GetNetname().ToStdString() );
                 }
-            };
+            }
+        }
+    };
 
     repeat();
     repeat();
@@ -4597,9 +4548,13 @@ BOOST_FIXTURE_TEST_CASE( RepeatFromSelection, REPEAT_TOOL_FIXTURE )
 
     for( FOOTPRINT* fp : step )
     {
-        BOOST_CHECK( fp == seed || std::ranges::any_of( fp->Pads(), [&]( PAD* aPad )
-                                                        { return aPad->GetNetCode() > 0
-                                                                 && seedNets.contains( aPad->GetNetCode() ); } ) );
+        BOOST_CHECK( fp == seed
+                     || std::ranges::any_of( fp->Pads(),
+                                             [&]( PAD* aPad )
+                                             {
+                                                 return aPad->GetNetCode() > 0
+                                                        && seedNets.contains( aPad->GetNetCode() );
+                                             } ) );
     }
 }
 

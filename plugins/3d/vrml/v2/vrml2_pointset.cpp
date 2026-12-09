@@ -30,14 +30,16 @@
 #include "plugins/3dapi/ifsg_all.h"
 
 
-WRL2POINTSET::WRL2POINTSET() : WRL2NODE()
+WRL2POINTSET::WRL2POINTSET() :
+        WRL2NODE()
 {
     setDefaults();
     m_Type = WRL2NODES::WRL2_POINTSET;
 }
 
 
-WRL2POINTSET::WRL2POINTSET( WRL2NODE* aParent ) : WRL2NODE()
+WRL2POINTSET::WRL2POINTSET( WRL2NODE* aParent ) :
+        WRL2NODE()
 {
     setDefaults();
     m_Type = WRL2NODES::WRL2_POINTSET;
@@ -73,12 +75,9 @@ bool WRL2POINTSET::checkNodeType( WRL2NODES aType )
     switch( aType )
     {
     case WRL2NODES::WRL2_COLOR:
-    case WRL2NODES::WRL2_COORDINATE:
-        break;
+    case WRL2NODES::WRL2_COORDINATE: break;
 
-    default:
-        return false;
-        break;
+    default: return false; break;
     }
 
     return true;
@@ -199,15 +198,15 @@ bool WRL2POINTSET::AddChildNode( WRL2NODE* aNode )
 }
 
 
-
 bool WRL2POINTSET::Read( WRLPROC& proc, WRL2BASE* aTopNode )
 {
     char tok = proc.Peek();
 
     if( proc.eof() )
     {
-        wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                          " * [INFO] bad file format; unexpected eof %s." ),
+        wxLogTrace( traceVrmlPlugin,
+                    wxT( "%s:%s:%d\n"
+                         " * [INFO] bad file format; unexpected eof %s." ),
                     __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition() );
 
         return false;
@@ -236,9 +235,10 @@ bool WRL2POINTSET::Read( WRLPROC& proc, WRL2BASE* aTopNode )
 
         if( !proc.ReadName( glob ) )
         {
-            wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                              "%s" ),
-                        __FILE__, __FUNCTION__, __LINE__ , proc.GetError() );
+            wxLogTrace( traceVrmlPlugin,
+                        wxT( "%s:%s:%d\n"
+                             "%s" ),
+                        __FILE__, __FUNCTION__, __LINE__, proc.GetError() );
 
             return false;
         }
@@ -276,12 +276,11 @@ bool WRL2POINTSET::Read( WRLPROC& proc, WRL2BASE* aTopNode )
                         wxT( "%s:%s:%d\n"
                              " * [INFO] invalid PointSet %s (no closing brace)\n"
                              " * [INFO] file: '%s'\n" ),
-                        __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(),
-                        proc.GetFileName() );
+                        __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(), proc.GetFileName() );
 
             return false;
         }
-    }   // while( true ) -- reading contents of PointSet{}
+    } // while( true ) -- reading contents of PointSet{}
 
     return true;
 }
@@ -322,7 +321,6 @@ void WRL2POINTSET::unlinkRefNode( const WRL2NODE* aNode )
             color = nullptr;
         else if( aNode == coord )
             coord = nullptr;
-
     }
 
     WRL2NODE::unlinkRefNode( aNode );

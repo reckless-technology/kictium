@@ -36,7 +36,7 @@ wxString queryValue( const wxString& aQuery, const wxString& aKey )
     while( queryTokenizer.HasMoreTokens() )
     {
         const wxString pair = queryTokenizer.GetNextToken();
-        const int eqPos = pair.Find( '=' );
+        const int      eqPos = pair.Find( '=' );
 
         if( eqPos == wxNOT_FOUND )
             continue;
@@ -82,8 +82,7 @@ bool OAUTH_LOOPBACK_SERVER::Start()
     addr.Hostname( wxS( "127.0.0.1" ) );
     addr.Service( 0 );
 
-    std::unique_ptr<wxSocketServer> server =
-            std::make_unique<wxSocketServer>( addr, wxSOCKET_REUSEADDR );
+    std::unique_ptr<wxSocketServer> server = std::make_unique<wxSocketServer>( addr, wxSOCKET_REUSEADDR );
 
     if( !server->IsOk() )
         return false;
@@ -110,11 +109,9 @@ wxString OAUTH_LOOPBACK_SERVER::GetRedirectUri() const
 }
 
 
-bool OAUTH_LOOPBACK_SERVER::ParseAuthorizationResponse( const wxString& aRequestLine,
-                                                        const wxString& aExpectedPath,
-                                                        const wxString& aExpectedState,
-                                                        OAUTH_AUTHORIZATION_RESPONSE& aResponse,
-                                                        wxString& aError )
+bool OAUTH_LOOPBACK_SERVER::ParseAuthorizationResponse( const wxString& aRequestLine, const wxString& aExpectedPath,
+                                                        const wxString&               aExpectedState,
+                                                        OAUTH_AUTHORIZATION_RESPONSE& aResponse, wxString& aError )
 {
     aResponse = OAUTH_AUTHORIZATION_RESPONSE();
     aError.clear();
@@ -136,7 +133,7 @@ bool OAUTH_LOOPBACK_SERVER::ParseAuthorizationResponse( const wxString& aRequest
     }
 
     const wxString target = tokenizer.GetNextToken();
-    const int queryPos = target.Find( '?' );
+    const int      queryPos = target.Find( '?' );
     const wxString path = queryPos == wxNOT_FOUND ? target : target.Left( queryPos );
     const wxString query = queryPos == wxNOT_FOUND ? wxString() : target.Mid( queryPos + 1 );
 
@@ -225,13 +222,12 @@ void OAUTH_LOOPBACK_SERVER::HandleClient( wxSocketBase* aClient )
     }
 
     const wxString requestWx = wxString::FromUTF8( request.data(), request.size() );
-    const int endOfLine = requestWx.Find( wxS( "\r\n" ) );
+    const int      endOfLine = requestWx.Find( wxS( "\r\n" ) );
     const wxString requestLine = endOfLine == wxNOT_FOUND ? requestWx : requestWx.Mid( 0, endOfLine );
 
     OAUTH_AUTHORIZATION_RESPONSE response;
-    wxString error;
-    const bool success = ParseAuthorizationResponse( requestLine, m_callbackPath, m_expectedState,
-                                                     response, error );
+    wxString                     error;
+    const bool success = ParseAuthorizationResponse( requestLine, m_callbackPath, m_expectedState, response, error );
 
     if( success )
         m_response = response;
@@ -246,17 +242,14 @@ void OAUTH_LOOPBACK_SERVER::SendHttpResponse( wxSocketBase* aClient, bool aSucce
     if( !aClient )
         return;
 
-    const wxString body = aSuccess
-                                  ? wxS( "<!DOCTYPE html><html><body><p>Authentication complete.</p></body></html>" )
-                                  : wxS( "<!DOCTYPE html><html><body><p>Authentication failed.</p></body></html>" );
+    const wxString body = aSuccess ? wxS( "<!DOCTYPE html><html><body><p>Authentication complete.</p></body></html>" )
+                                   : wxS( "<!DOCTYPE html><html><body><p>Authentication failed.</p></body></html>" );
     wxScopedCharBuffer bodyUtf8 = body.ToUTF8();
 
     wxString response;
-    response << wxS( "HTTP/1.1 200 OK\r\n" )
-             << wxS( "Content-Type: text/html; charset=utf-8\r\n" )
-             << wxS( "Cache-Control: no-store\r\n" )
-             << wxS( "Connection: close\r\n" )
-             << wxS( "Content-Length: " ) << bodyUtf8.length() << wxS( "\r\n\r\n" );
+    response << wxS( "HTTP/1.1 200 OK\r\n" ) << wxS( "Content-Type: text/html; charset=utf-8\r\n" )
+             << wxS( "Cache-Control: no-store\r\n" ) << wxS( "Connection: close\r\n" ) << wxS( "Content-Length: " )
+             << bodyUtf8.length() << wxS( "\r\n\r\n" );
 
     wxScopedCharBuffer header = response.ToUTF8();
     aClient->Write( header.data(), header.length() );

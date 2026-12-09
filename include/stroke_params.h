@@ -42,8 +42,8 @@ class RENDER_SETTINGS;
  */
 enum class LINE_STYLE
 {
-    DEFAULT    = -1,
-    SOLID      = 0,
+    DEFAULT = -1,
+    SOLID = 0,
     FIRST_TYPE = SOLID,
     DASH,
     DOT,
@@ -64,14 +64,13 @@ struct LINE_STYLE_DESC
 // strings from the normal LINE_STYLE)
 enum class WIRE_STYLE
 {
-    DEFAULT    = -1,
-    SOLID      = 0,
+    DEFAULT = -1,
+    SOLID = 0,
     DASH,
     DOT,
     DASHDOT,
     DASHDOTDOT
 };
-
 
 
 /**
@@ -99,14 +98,14 @@ public:
     {
     }
 
-    int GetWidth() const { return m_width; }
+    int  GetWidth() const { return m_width; }
     void SetWidth( int aWidth ) { m_width = aWidth; }
 
     LINE_STYLE GetLineStyle() const { return m_lineStyle; }
     void       SetLineStyle( LINE_STYLE aLineStyle ) { m_lineStyle = aLineStyle; }
 
     KIGFX::COLOR4D GetColor() const { return m_color; }
-    void SetColor( const KIGFX::COLOR4D& aColor ) { m_color = aColor; }
+    void           SetColor( const KIGFX::COLOR4D& aColor ) { m_color = aColor; }
 
     bool operator==( const STROKE_PARAMS& aOther ) const
     {
@@ -119,17 +118,16 @@ public:
 
     void Format( OUTPUTFORMATTER* out, const EDA_IU_SCALE& aIuScale ) const;
 
-    void GetMsgPanelInfo( UNITS_PROVIDER* aUnitsProvider, std::vector<MSG_PANEL_ITEM>& aList,
-                          bool aIncludeStyle = true, bool aIncludeWidth = true );
+    void GetMsgPanelInfo( UNITS_PROVIDER* aUnitsProvider, std::vector<MSG_PANEL_ITEM>& aList, bool aIncludeStyle = true,
+                          bool aIncludeWidth = true );
 
     // Helper functions
 
     static wxString GetLineStyleToken( LINE_STYLE aStyle );
 
     static void Stroke( const SHAPE* aShape, LINE_STYLE aLineStyle, int aWidth,
-                        const KIGFX::RENDER_SETTINGS* aRenderSettings,
-                        const std::function<void( const VECTOR2I& a,
-                                                  const VECTOR2I& b )>& aStroker );
+                        const KIGFX::RENDER_SETTINGS*                                      aRenderSettings,
+                        const std::function<void( const VECTOR2I& a, const VECTOR2I& b )>& aStroker );
 
 private:
     int            m_width;

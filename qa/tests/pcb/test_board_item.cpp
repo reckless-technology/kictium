@@ -64,10 +64,7 @@ public:
     {
     }
 
-    ~TEST_BOARD_ITEM_FIXTURE()
-    {
-        m_text.SetParentGroup( nullptr );
-    }
+    ~TEST_BOARD_ITEM_FIXTURE() { m_text.SetParentGroup( nullptr ); }
 
     BOARD_ITEM* Instantiate( KICAD_T aType )
     {
@@ -79,10 +76,10 @@ public:
 
         switch( aType )
         {
-        case PCB_FOOTPRINT_T:         return new FOOTPRINT( &m_board );
-        case PCB_PAD_T:               return new PAD( &m_footprint );
-        case PCB_FIELD_T:             return new PCB_FIELD( &m_footprint, FIELD_T::USER );
-        case PCB_SHAPE_T:             return new PCB_SHAPE( &m_board );
+        case PCB_FOOTPRINT_T: return new FOOTPRINT( &m_board );
+        case PCB_PAD_T: return new PAD( &m_footprint );
+        case PCB_FIELD_T: return new PCB_FIELD( &m_footprint, FIELD_T::USER );
+        case PCB_SHAPE_T: return new PCB_SHAPE( &m_board );
 
         case PCB_BARCODE_T:
         {
@@ -92,8 +89,8 @@ public:
             return barcode;
         }
 
-        case PCB_TEXT_T:              return new PCB_TEXT( &m_board );
-        case PCB_TEXTBOX_T:           return new PCB_TEXTBOX( &m_board );
+        case PCB_TEXT_T: return new PCB_TEXT( &m_board );
+        case PCB_TEXTBOX_T: return new PCB_TEXTBOX( &m_board );
 
         case PCB_TABLE_T:
         {
@@ -132,19 +129,19 @@ public:
             return table;
         }
 
-        case PCB_REFERENCE_IMAGE_T:   return new PCB_REFERENCE_IMAGE( &m_board );
-        case PCB_TRACE_T:             return new PCB_TRACK( &m_board );
-        case PCB_VIA_T:               return new PCB_VIA( &m_board );
-        case PCB_ARC_T:               return new PCB_ARC( &m_board );
-        case PCB_MARKER_T:            return new PCB_MARKER( m_drcItem, VECTOR2I( 0, 0 ) );
-        case PCB_DIM_ALIGNED_T:       return new PCB_DIM_ALIGNED( &m_board, PCB_DIM_ALIGNED_T );
-        case PCB_DIM_LEADER_T:        return new PCB_DIM_LEADER( &m_board );
-        case PCB_DIM_CENTER_T:        return new PCB_DIM_CENTER( &m_board );
-        case PCB_DIM_RADIAL_T:        return new PCB_DIM_RADIAL( &m_board );
-        case PCB_DIM_ORTHOGONAL_T:    return new PCB_DIM_ORTHOGONAL( &m_board );
-        case PCB_TARGET_T:            return new PCB_TARGET( &m_board );
-        case PCB_POINT_T:             return new PCB_POINT( &m_board );
-        case PCB_GRID_ITEM_T:         return new PCB_GRID_ITEM( &m_board );
+        case PCB_REFERENCE_IMAGE_T: return new PCB_REFERENCE_IMAGE( &m_board );
+        case PCB_TRACE_T: return new PCB_TRACK( &m_board );
+        case PCB_VIA_T: return new PCB_VIA( &m_board );
+        case PCB_ARC_T: return new PCB_ARC( &m_board );
+        case PCB_MARKER_T: return new PCB_MARKER( m_drcItem, VECTOR2I( 0, 0 ) );
+        case PCB_DIM_ALIGNED_T: return new PCB_DIM_ALIGNED( &m_board, PCB_DIM_ALIGNED_T );
+        case PCB_DIM_LEADER_T: return new PCB_DIM_LEADER( &m_board );
+        case PCB_DIM_CENTER_T: return new PCB_DIM_CENTER( &m_board );
+        case PCB_DIM_RADIAL_T: return new PCB_DIM_RADIAL( &m_board );
+        case PCB_DIM_ORTHOGONAL_T: return new PCB_DIM_ORTHOGONAL( &m_board );
+        case PCB_TARGET_T: return new PCB_TARGET( &m_board );
+        case PCB_POINT_T: return new PCB_POINT( &m_board );
+        case PCB_GRID_ITEM_T: return new PCB_GRID_ITEM( &m_board );
 
         case PCB_DRILL_CHART_T:
         {
@@ -209,11 +206,11 @@ public:
         case PCB_ITEM_LIST_T:
         case PCB_NETINFO_T:
         case PCB_GENERATOR_T:
-        case PCB_CONSTRAINT_T:   // geometry-free; geometric behavior covered by ConstraintSolverItem
+        case PCB_CONSTRAINT_T: // geometry-free; geometric behavior covered by ConstraintSolverItem
         case PCB_BOARD_OUTLINE_T:
-        case PCB_DRILL_MAP_T:    // configuration only; its symbols are drawn by the holes
-        case PCB_3D_BODY_T:      // payload only; no 2D geometry of its own
-        case PCB_STACKUP_TABLE_T:  // @todo this may be testable below, added to prevent QA test failures.
+        case PCB_DRILL_MAP_T:     // configuration only; its symbols are drawn by the holes
+        case PCB_3D_BODY_T:       // payload only; no 2D geometry of its own
+        case PCB_STACKUP_TABLE_T: // @todo this may be testable below, added to prevent QA test failures.
             return nullptr;
 
         default:
@@ -240,20 +237,20 @@ BOOST_FIXTURE_TEST_SUITE( PcbItem, TEST_BOARD_ITEM_FIXTURE )
 
 BOOST_AUTO_TEST_CASE( Type )
 {
-   for( int i = 0; i < MAX_STRUCT_TYPE_ID; i++ )
-   {
-       KICAD_T type = static_cast<KICAD_T>( i );
+    for( int i = 0; i < MAX_STRUCT_TYPE_ID; i++ )
+    {
+        KICAD_T type = static_cast<KICAD_T>( i );
 
-       auto item = std::unique_ptr<BOARD_ITEM>( Instantiate( type ) );
+        auto item = std::unique_ptr<BOARD_ITEM>( Instantiate( type ) );
 
-       if( item == nullptr )
-           continue;
+        if( item == nullptr )
+            continue;
 
-       BOOST_TEST_CONTEXT( "Class: " << item->GetClass() )
-       {
-           BOOST_CHECK( !ENUM_MAP<KICAD_T>::Instance().ToString( type ).IsEmpty() );
-       }
-   }
+        BOOST_TEST_CONTEXT( "Class: " << item->GetClass() )
+        {
+            BOOST_CHECK( !ENUM_MAP<KICAD_T>::Instance().ToString( type ).IsEmpty() );
+        }
+    }
 }
 
 
@@ -683,9 +680,9 @@ BOOST_AUTO_TEST_CASE( TableFlipTiltsTheWayEverythingElseDoes )
 BOOST_AUTO_TEST_CASE( Issue23234_CustomPadstackFlip )
 {
     // Create a board with two copper layers so Flip works correctly
-    BOARD board;
+    BOARD     board;
     FOOTPRINT footprint( &board );
-    PAD pad( &footprint );
+    PAD       pad( &footprint );
 
     // Set up a circular SMD pad on F_Cu (NORMAL padstack mode)
     pad.SetAttribute( PAD_ATTRIB::SMD );

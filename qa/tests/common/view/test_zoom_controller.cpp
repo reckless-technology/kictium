@@ -81,8 +81,9 @@ class PREDEF_TIMESTAMPER : public ACCELERATING_ZOOM_CONTROLLER::TIMESTAMP_PROVID
 public:
     using STAMP_LIST = std::vector<int>;
 
-    PREDEF_TIMESTAMPER( const STAMP_LIST& aStamps )
-            : m_stamps( aStamps ), m_iter( m_stamps.begin() )
+    PREDEF_TIMESTAMPER( const STAMP_LIST& aStamps ) :
+            m_stamps( aStamps ),
+            m_iter( m_stamps.begin() )
     {
     }
 
@@ -114,7 +115,10 @@ static const std::vector<ACCEL_ZOOM_CASE> accel_cases = {
     // Scrolls widely spaced, just go up and down by a constant factor
     { 500, { 0, 1000, 2000, 3000, 4000 }, { 120, 120, -120, -120 }, { 1.05, 1.05, 1 / 1.05, 1 / 1.05 } },
     // Close scrolls - acceleration, apart from when changing direction
-    { 500, { 0, 1000, 1100, 1200, 1300, 1400 }, { 120, 120, -120, -120, 120 }, { 1.05, 2.05, 1 / 1.05, 1 / 2.05, 1.05 } },
+    { 500,
+      { 0, 1000, 1100, 1200, 1300, 1400 },
+      { 120, 120, -120, -120, 120 },
+      { 1.05, 2.05, 1 / 1.05, 1 / 2.05, 1.05 } },
 };
 
 
@@ -129,9 +133,8 @@ BOOST_AUTO_TEST_CASE( AccelController )
     {
         PREDEF_TIMESTAMPER timestamper( c.stamps );
 
-        ACCELERATING_ZOOM_CONTROLLER zoom_ctrl(
-                ACCELERATING_ZOOM_CONTROLLER::DEFAULT_ACCELERATION_SCALE,
-                std::chrono::milliseconds( c.timeout ), &timestamper );
+        ACCELERATING_ZOOM_CONTROLLER zoom_ctrl( ACCELERATING_ZOOM_CONTROLLER::DEFAULT_ACCELERATION_SCALE,
+                                                std::chrono::milliseconds( c.timeout ), &timestamper );
 
         for( unsigned i = 0; i < c.scrolls.size(); i++ )
         {

@@ -26,18 +26,18 @@
 class WX_LISTBOX : public wxListBox
 {
 public:
-    WX_LISTBOX( wxWindow *parent, wxWindowID winid, const wxPoint& pos = wxDefaultPosition,
-                const wxSize& size = wxDefaultSize, int n = 0, const wxString choices[] = NULL,
-                long style = 0 ) :
+    WX_LISTBOX( wxWindow* parent, wxWindowID winid, const wxPoint& pos = wxDefaultPosition,
+                const wxSize& size = wxDefaultSize, int n = 0, const wxString choices[] = NULL, long style = 0 ) :
             wxListBox( parent, winid, pos, size, n, choices, style )
-    { }
+    {
+    }
 
     wxString GetStringSelection() const override;
-    bool SetStringSelection( const wxString& s ) override;
-    bool SetStringSelection( const wxString& s, bool select ) override;
+    bool     SetStringSelection( const wxString& s ) override;
+    bool     SetStringSelection( const wxString& s, bool select ) override;
 
     wxString GetBaseString( int n ) const;
-    int FindString( const wxString& s, bool bCase = false ) const override;
+    int      FindString( const wxString& s, bool bCase = false ) const override;
 };
 
 #endif //KICAD_WX_LISTBOX_H

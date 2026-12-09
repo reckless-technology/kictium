@@ -41,15 +41,15 @@ public:
     WRL1COORDS( NAMEREGISTER* aDictionary, WRL1NODE* aParent );
     virtual ~WRL1COORDS();
 
-    bool Read( WRLPROC& proc, WRL1BASE* aTopNode ) override;
-    bool AddRefNode( WRL1NODE* aNode ) override;
-    bool AddChildNode( WRL1NODE* aNode ) override;
+    bool    Read( WRLPROC& proc, WRL1BASE* aTopNode ) override;
+    bool    AddRefNode( WRL1NODE* aNode ) override;
+    bool    AddChildNode( WRL1NODE* aNode ) override;
     SGNODE* TranslateToSG( SGNODE* aParent, WRL1STATUS* sp ) override;
 
     void GetCoords( WRLVEC3F*& aCoordList, size_t& aListSize );
 
 private:
-    std::vector< WRLVEC3F > points;
+    std::vector<WRLVEC3F> points;
 };
 
-#endif  // VRML1_COORDS_H
+#endif // VRML1_COORDS_H

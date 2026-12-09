@@ -1057,7 +1057,7 @@ void PCB_WRITER_V9::format( const FOOTPRINT* aFootprint ) const
     Format( (BOARD_ITEM*) &aFootprint->Reference() );
     Format( (BOARD_ITEM*) &aFootprint->Value() );
 
-    std::set<PAD*, FOOTPRINT::cmp_pads>            sorted_pads( aFootprint->Pads().begin(), aFootprint->Pads().end() );
+    std::set<PAD*, FOOTPRINT::cmp_pads> sorted_pads( aFootprint->Pads().begin(), aFootprint->Pads().end() );
     std::set<BOARD_ITEM*, KICAD_FORMAT::LEGACY::FP_DRAWING_ORDER_V9> sorted_drawings(
             aFootprint->GraphicalItems().begin(), aFootprint->GraphicalItems().end() );
     std::set<ZONE*, FOOTPRINT::cmp_zones>     sorted_zones( aFootprint->Zones().begin(), aFootprint->Zones().end() );

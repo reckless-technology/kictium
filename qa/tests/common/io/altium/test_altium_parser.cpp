@@ -117,9 +117,7 @@ static const std::vector<std::tuple<int, int>> altium_to_kicad_unit = {
 /**
  * Test conversation from Altium internal units into KiCad internal units
  */
-BOOST_DATA_TEST_CASE( ConvertToKicadUnit,
-                      boost::unit_test::data::make(altium_to_kicad_unit),
-                      input_value,
+BOOST_DATA_TEST_CASE( ConvertToKicadUnit, boost::unit_test::data::make( altium_to_kicad_unit ), input_value,
                       expected_result )
 {
     int result = ALTIUM_PROPS_UTILS::ConvertToKicadUnit( input_value );
@@ -182,9 +180,7 @@ static const std::vector<std::tuple<wxString, int>> read_kicad_unit_property = {
 /**
  * Test conversation from Unit property into KiCad internal units
  */
-BOOST_DATA_TEST_CASE( PropertiesReadKicadUnit,
-                      boost::unit_test::data::make(read_kicad_unit_property),
-                      input_value,
+BOOST_DATA_TEST_CASE( PropertiesReadKicadUnit, boost::unit_test::data::make( read_kicad_unit_property ), input_value,
                       expected_result )
 {
     std::map<wxString, wxString> properties = { { "TEST", input_value } };
@@ -265,10 +261,7 @@ static const std::vector<std::tuple<std::string, std::map<wxString, wxString>>> 
 /**
  * Test conversation from binary to properties
  */
-BOOST_DATA_TEST_CASE( ReadProperties,
-                      boost::unit_test::data::make(read_properties),
-                      input_value,
-                      expected_result )
+BOOST_DATA_TEST_CASE( ReadProperties, boost::unit_test::data::make( read_properties ), input_value, expected_result )
 {
     size_t                  size = 4 + input_value.size();
     std::unique_ptr<char[]> content = std::make_unique<char[]>( size );
@@ -283,8 +276,7 @@ BOOST_DATA_TEST_CASE( ReadProperties,
     BOOST_CHECK_EQUAL( parser.HasParsingError(), false );
     BOOST_CHECK_EQUAL( parser.GetRemainingBytes(), 0 );
 
-    BOOST_CHECK_EQUAL_COLLECTIONS( result.begin(), result.end(),
-                                   expected_result.begin(), expected_result.end() );
+    BOOST_CHECK_EQUAL_COLLECTIONS( result.begin(), result.end(), expected_result.begin(), expected_result.end() );
 }
 
 

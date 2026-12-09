@@ -86,8 +86,7 @@ BOOST_AUTO_TEST_CASE( ExportD356MidpointFlag )
 
     std::unique_ptr<BOARD> board = KI_TEST::RequireBoardFromPcbnewQAData( "issue3812.kicad_pcb" );
 
-    const std::filesystem::path outputPath =
-            std::filesystem::temp_directory_path() / "kicad_d356_midpoint_test.d356";
+    const std::filesystem::path outputPath = std::filesystem::temp_directory_path() / "kicad_d356_midpoint_test.d356";
 
     IPC356D_WRITER writer( board.get() );
     BOOST_REQUIRE( writer.Write( KI_TEST::ToWxPath( outputPath ) ) );
@@ -104,7 +103,7 @@ BOOST_AUTO_TEST_CASE( ExportD356MidpointFlag )
         if( track->Type() != PCB_VIA_T )
             continue;
 
-        PCB_VIA* via = static_cast<PCB_VIA*>( track );
+        PCB_VIA*  via = static_cast<PCB_VIA*>( track );
         const int mask = ( via->IsTented( F_Mask ) ? 1 : 0 ) | ( via->IsTented( B_Mask ) ? 2 : 0 );
 
         if( expectedViaMask < 0 )

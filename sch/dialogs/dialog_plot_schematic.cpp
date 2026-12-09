@@ -21,7 +21,7 @@
  */
 
 #include <bitmaps.h>
-#include <common.h>     // For ExpandEnvVarSubstitutions
+#include <common.h> // For ExpandEnvVarSubstitutions
 #include "string_utils.h"
 #include "widgets/wx_html_report_panel.h"
 #include <widgets/std_bitmap_button.h>
@@ -66,9 +66,9 @@ DIALOG_PLOT_SCHEMATIC::DIALOG_PLOT_SCHEMATIC( SCH_EDIT_FRAME* aEditFrame, wxWind
         m_browseButton->SetBitmap( KiBitmapBundle( BITMAPS::small_folder ) );
         m_MessagesBox->SetFileName( Prj().GetProjectPath() + wxT( "report.txt" ) );
 
-        SetupStandardButtons( { { wxID_OK,     _( "Plot All Pages" )    },
-                                { wxID_APPLY,  _( "Plot Current Page" ) },
-                                { wxID_CANCEL, _( "Close" )             } } );
+        SetupStandardButtons( { { wxID_OK, _( "Plot All Pages" ) },
+                                { wxID_APPLY, _( "Plot Current Page" ) },
+                                { wxID_CANCEL, _( "Close" ) } } );
     }
     else
     {
@@ -145,11 +145,11 @@ bool DIALOG_PLOT_SCHEMATIC::TransferDataToWindow()
         {
         default:
         case SCH_PLOT_FORMAT::POST: m_plotFormatOpt->SetSelection( 0 ); break;
-        case SCH_PLOT_FORMAT::PDF:  m_plotFormatOpt->SetSelection( 1 ); break;
-        case SCH_PLOT_FORMAT::SVG:  m_plotFormatOpt->SetSelection( 2 ); break;
-        case SCH_PLOT_FORMAT::DXF:  m_plotFormatOpt->SetSelection( 3 ); break;
-        case SCH_PLOT_FORMAT::PNG:  m_plotFormatOpt->SetSelection( 4 ); break;
-        case SCH_PLOT_FORMAT::HPGL: /* no longer supported */           break;
+        case SCH_PLOT_FORMAT::PDF: m_plotFormatOpt->SetSelection( 1 ); break;
+        case SCH_PLOT_FORMAT::SVG: m_plotFormatOpt->SetSelection( 2 ); break;
+        case SCH_PLOT_FORMAT::DXF: m_plotFormatOpt->SetSelection( 3 ); break;
+        case SCH_PLOT_FORMAT::PNG: m_plotFormatOpt->SetSelection( 4 ); break;
+        case SCH_PLOT_FORMAT::HPGL: /* no longer supported */ break;
         }
 
         if( JOB_EXPORT_SCH_PLOT_PNG* pngJob = dynamic_cast<JOB_EXPORT_SCH_PLOT_PNG*>( m_job ) )
@@ -219,7 +219,7 @@ void DIALOG_PLOT_SCHEMATIC::onOutputDirectoryBrowseClicked( wxCommandEvent& even
     wxFileName dirName = wxFileName::DirName( dirDialog.GetPath() );
 
     wxFileName fn( Prj().AbsolutePath( m_editFrame->Schematic().Root().GetFileName() ) );
-    wxString defaultPath = fn.GetPathWithSep();
+    wxString   defaultPath = fn.GetPathWithSep();
     wxFileName relPathTest; // Used to test if we can make the path relative
 
     relPathTest.Assign( dirDialog.GetPath() );
@@ -251,8 +251,7 @@ PLOT_FORMAT DIALOG_PLOT_SCHEMATIC::getPlotFileFormat()
 
 void DIALOG_PLOT_SCHEMATIC::onColorMode( wxCommandEvent& aEvent )
 {
-    bool backgroundColorAvailable = getPlotFileFormat() == PLOT_FORMAT::POST
-                                    || getPlotFileFormat() == PLOT_FORMAT::PDF
+    bool backgroundColorAvailable = getPlotFileFormat() == PLOT_FORMAT::POST || getPlotFileFormat() == PLOT_FORMAT::PDF
                                     || getPlotFileFormat() == PLOT_FORMAT::SVG
                                     || getPlotFileFormat() == PLOT_FORMAT::PNG;
 
@@ -307,8 +306,8 @@ void DIALOG_PLOT_SCHEMATIC::onPlotFormatSelection( wxCommandEvent& event )
 
     m_paperSizeOption->SetSelection( m_paperSizeOption->GetSelection() );
 
-    m_defaultLineWidth.Enable( fmt == PLOT_FORMAT::POST || fmt == PLOT_FORMAT::PDF
-                               || fmt == PLOT_FORMAT::SVG || fmt == PLOT_FORMAT::PNG );
+    m_defaultLineWidth.Enable( fmt == PLOT_FORMAT::POST || fmt == PLOT_FORMAT::PDF || fmt == PLOT_FORMAT::SVG
+                               || fmt == PLOT_FORMAT::PNG );
 
     m_sizerPNGOptions->GetStaticBox()->Show( fmt == PLOT_FORMAT::PNG );
     m_sizerPNGOptions->Show( fmt == PLOT_FORMAT::PNG );
@@ -405,18 +404,16 @@ void DIALOG_PLOT_SCHEMATIC::plotSchematic( bool aPlotAll )
 
 wxString DIALOG_PLOT_SCHEMATIC::getOutputPath()
 {
-    wxString extMsg = wxString::Format( _( "Falling back to user path '%s'." ),
-                                          KIPLATFORM::ENV::GetDocumentsPath() );
+    wxString extMsg = wxString::Format( _( "Falling back to user path '%s'." ), KIPLATFORM::ENV::GetDocumentsPath() );
 
     wxFileName fn;
 
     // Build the absolute path of current output directory to preselect it in the file browser.
-    std::function<bool( wxString* )> textResolver =
-            [&]( wxString* token ) -> bool
-            {
-                SCHEMATIC& schematic = m_editFrame->Schematic();
-                return schematic.ResolveTextVar( &schematic.CurrentSheet(), token, 0 );
-            };
+    std::function<bool( wxString* )> textResolver = [&]( wxString* token ) -> bool
+    {
+        SCHEMATIC& schematic = m_editFrame->Schematic();
+        return schematic.ResolveTextVar( &schematic.CurrentSheet(), token, 0 );
+    };
 
     wxString path = ExpandPathVariables( m_outputPath->GetValue(), &Prj(), &textResolver );
 

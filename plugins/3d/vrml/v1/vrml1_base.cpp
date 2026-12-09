@@ -35,7 +35,8 @@
 #include "plugins/3dapi/ifsg_all.h"
 
 
-WRL1BASE::WRL1BASE() : WRL1NODE( nullptr )
+WRL1BASE::WRL1BASE() :
+        WRL1NODE( nullptr )
 {
     m_Type = WRL1NODES::WRL1_BASE;
     m_dictionary = new NAMEREGISTER;
@@ -59,8 +60,7 @@ bool WRL1BASE::SetParent( WRL1NODE* aParent [[maybe_unused]], bool /* doUnlink *
 
 std::string WRL1BASE::GetName( void )
 {
-    wxCHECK_MSG( false, std::string( "" ),
-                 wxT( "Attempt to extract name from virtual base node." ) );
+    wxCHECK_MSG( false, std::string( "" ), wxT( "Attempt to extract name from virtual base node." ) );
 }
 
 
@@ -72,8 +72,7 @@ bool WRL1BASE::SetName( const std::string& aName [[maybe_unused]] )
 
 bool WRL1BASE::Read( WRLPROC& proc )
 {
-    wxCHECK_MSG( proc.GetVRMLType() == WRLVERSION::VRML_V1, false,
-                 wxT( "No open file or file is not a VRML1 file" ) );
+    wxCHECK_MSG( proc.GetVRMLType() == WRLVERSION::VRML_V1, false, wxT( "No open file or file is not a VRML1 file" ) );
 
     // Note: according to the VRML1 specification, a file may contain
     // only one grouping node at the top level. The following code
@@ -84,9 +83,8 @@ bool WRL1BASE::Read( WRLPROC& proc )
     {
         if( !ReadNode( proc, this, nullptr ) )
         {
-            wxLogTrace( traceVrmlPlugin,
-                        wxT( "%s:%s:%d\n * [INFO] bad file format; unexpected eof %s" ),
-                        __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition() );
+            wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n * [INFO] bad file format; unexpected eof %s" ), __FILE__,
+                        __FUNCTION__, __LINE__, proc.GetFilePosition() );
 
             return false;
         }
@@ -94,8 +92,7 @@ bool WRL1BASE::Read( WRLPROC& proc )
 
     if( !proc.eof() )
     {
-        wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n%s" ),
-                    __FILE__, __FUNCTION__, __LINE__, proc.GetError() );
+        wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n%s" ), __FILE__, __FUNCTION__, __LINE__, proc.GetError() );
 
         return false;
     }
@@ -125,18 +122,16 @@ bool WRL1BASE::implementUse( WRLPROC& proc, WRL1NODE* aParent, WRL1NODE** aNode 
     // return 'true' - the file may be defective but it may still be somewhat OK
     if( nullptr == ref )
     {
-        wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n * [INFO] node '%s' not found." ),
-                    __FILE__, __FUNCTION__, __LINE__, glob );
+        wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n * [INFO] node '%s' not found." ), __FILE__, __FUNCTION__,
+                    __LINE__, glob );
 
         return true;
     }
 
     if( !aParent->AddRefNode( ref ) )
     {
-        wxLogTrace( traceVrmlPlugin,
-                    wxT( "%s:%s:%d\n * [INFO] failed to add node '%s' (%s) to parent of type %s." ),
-                    __FILE__, __FUNCTION__, __LINE__, glob,
-                    ref->GetNodeTypeName( ref->GetNodeType() ),
+        wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n * [INFO] failed to add node '%s' (%s) to parent of type %s." ),
+                    __FILE__, __FUNCTION__, __LINE__, glob, ref->GetNodeTypeName( ref->GetNodeType() ),
                     aParent->GetNodeTypeName( aParent->GetNodeType() ) );
 
         return false;
@@ -157,12 +152,11 @@ bool WRL1BASE::implementDef( WRLPROC& proc, WRL1NODE* aParent, WRL1NODE** aNode 
     wxCHECK_MSG( nullptr != aParent, false, wxT( "Invalid parent pointer." ) );
 
     std::string glob;
-    WRL1NODE* lnode = nullptr;
+    WRL1NODE*   lnode = nullptr;
 
     if( !proc.ReadName( glob ) )
     {
-        wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n%s" ),
-                    __FILE__, __FUNCTION__, __LINE__, proc.GetError() );
+        wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n%s" ), __FILE__, __FUNCTION__, __LINE__, proc.GetError() );
 
         return false;
     }
@@ -174,9 +168,8 @@ bool WRL1BASE::implementDef( WRLPROC& proc, WRL1NODE* aParent, WRL1NODE** aNode 
 
         if( lnode && !lnode->SetName( glob ) )
         {
-            wxLogTrace( traceVrmlPlugin,
-                        wxT( "%s:%s:%d\n * [INFO] bad formatting (invalid name) %s." ),
-                        __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition() );
+            wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n * [INFO] bad formatting (invalid name) %s." ), __FILE__,
+                        __FUNCTION__, __LINE__, proc.GetFilePosition() );
 
             return false;
         }
@@ -207,14 +200,13 @@ bool WRL1BASE::ReadNode( WRLPROC& proc, WRL1NODE* aParent, WRL1NODE** aNode )
     wxCHECK_MSG( aParent, false, wxT( "Invalid parent pointer." ) );
 
     std::string glob;
-    WRL1NODES ntype;
+    WRL1NODES   ntype;
 
     if( !proc.ReadName( glob ) )
     {
         if( !proc.eof() )
         {
-            wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n%s" ),
-                        __FILE__, __FUNCTION__, __LINE__, proc.GetError() );
+            wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n%s" ), __FILE__, __FUNCTION__, __LINE__, proc.GetError() );
         }
 
         return false;
@@ -309,17 +301,15 @@ bool WRL1BASE::ReadNode( WRLPROC& proc, WRL1NODE* aParent, WRL1NODE** aNode )
     default:
         if( !proc.DiscardNode() )
         {
-            wxLogTrace( traceVrmlPlugin,
-                        wxT( "%s:%s:%d\n * [INFO] could not discard node %s." ),
-                        __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition() );
+            wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n * [INFO] could not discard node %s." ), __FILE__,
+                        __FUNCTION__, __LINE__, proc.GetFilePosition() );
 
             return false;
         }
         else
         {
-            wxLogTrace( traceVrmlPlugin,
-                        wxT( " * [INFO] discarded node '%s' %s (currently unsupported)." ),
-                        glob, proc.GetFilePosition() );
+            wxLogTrace( traceVrmlPlugin, wxT( " * [INFO] discarded node '%s' %s (currently unsupported)." ), glob,
+                        proc.GetFilePosition() );
         }
 
         break;
@@ -514,8 +504,7 @@ bool WRL1BASE::readShapeHints( WRLPROC& proc, WRL1NODE* aParent, WRL1NODE** aNod
 
 SGNODE* WRL1BASE::TranslateToSG( SGNODE* aParent [[maybe_unused]], WRL1STATUS* /*sp*/ )
 {
-    wxLogTrace( traceVrmlPlugin, wxT( " * [INFO] Translating VRML1 Base with %zu items." ),
-                m_Items.size() );
+    wxLogTrace( traceVrmlPlugin, wxT( " * [INFO] Translating VRML1 Base with %zu items." ), m_Items.size() );
 
     if( m_Items.empty() )
         return nullptr;
@@ -530,16 +519,16 @@ SGNODE* WRL1BASE::TranslateToSG( SGNODE* aParent [[maybe_unused]], WRL1STATUS* /
     m_current.Init();
 
     IFSG_TRANSFORM txNode( true );
-    bool hasContent = false;
+    bool           hasContent = false;
 
-    std::list< WRL1NODE* >::iterator sI = m_Items.begin();
-    std::list< WRL1NODE* >::iterator eI = m_Items.end();
+    std::list<WRL1NODE*>::iterator sI = m_Items.begin();
+    std::list<WRL1NODE*>::iterator eI = m_Items.end();
 
     SGNODE* node = txNode.GetRawPtr();
 
     while( sI != eI )
     {
-        if( nullptr != (*sI)->TranslateToSG( node, &m_current ) )
+        if( nullptr != ( *sI )->TranslateToSG( node, &m_current ) )
             hasContent = true;
 
         ++sI;

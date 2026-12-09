@@ -34,7 +34,7 @@ class GERBVIEW_CONTROL : public TOOL_INTERACTIVE
 {
 public:
     GERBVIEW_CONTROL();
-    ~GERBVIEW_CONTROL() override { }
+    ~GERBVIEW_CONTROL() override {}
 
     /// @copydoc TOOL_INTERACTIVE::Reset()
     void Reset( RESET_REASON aReason ) override;
@@ -76,10 +76,7 @@ public:
     void setTransitions() override;
 
 protected:
-    EDA_DRAW_PANEL_GAL* canvas()
-    {
-        return m_frame->GetCanvas();
-    }
+    EDA_DRAW_PANEL_GAL* canvas() { return m_frame->GetCanvas(); }
 
 private:
     GERBVIEW_FRAME* m_frame;

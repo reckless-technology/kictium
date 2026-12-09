@@ -49,4 +49,4 @@ public:
     bool AddCoord( const SGPOINT& aPoint );
 };
 
-#endif  // IFSG_COORDS_H
+#endif // IFSG_COORDS_H

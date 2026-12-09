@@ -42,12 +42,12 @@ struct RHI_GLYPH_ATLAS_DATA
 {
     uint32_t             width = 0;
     uint32_t             height = 0;
-    std::vector<uint8_t> rgba;    /**< width * height texels */
+    std::vector<uint8_t> rgba; /**< width * height texels */
 
     /**
      * RHI_GLYPH_TABLE_SIZE rects of x, y, width, height in texels, then one entry for the atlas size.
      */
-    std::vector<float>   table;
+    std::vector<float> table;
 };
 
 #endif // RHI_GLYPH_ATLAS_H

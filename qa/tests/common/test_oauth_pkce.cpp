@@ -39,9 +39,9 @@ BOOST_AUTO_TEST_CASE( GeneratedVerifierAndStateLookValid )
 
     BOOST_CHECK_GE( verifier.Length(), 43 );
     BOOST_CHECK_LE( verifier.Length(), 128 );
-    BOOST_CHECK( verifier.find_first_not_of(
-            wxS( "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~" ) )
-                 == wxString::npos );
+    BOOST_CHECK(
+            verifier.find_first_not_of( wxS( "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~" ) )
+            == wxString::npos );
     BOOST_CHECK_GE( state.Length(), 32 );
     BOOST_CHECK( !OAUTH_PKCE::CreateCodeChallenge( verifier ).IsEmpty() );
 }

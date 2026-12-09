@@ -61,10 +61,9 @@ void ROUTER_STATUS_VIEW_ITEM::ViewDraw( int aLayer, KIGFX::VIEW* aView ) const
     TEXT_ATTRIBUTES           textAttrs;
     int                       textWidth;
 
-    textWidth = std::max( GRTextWidth( m_status, font, textDims.GlyphSize, textDims.StrokeWidth,
-                                       false, false, fontMetrics ),
-                          GRTextWidth( m_hint, font, hintDims.GlyphSize, hintDims.StrokeWidth,
-                                       false, false, fontMetrics ) );
+    textWidth = std::max(
+            GRTextWidth( m_status, font, textDims.GlyphSize, textDims.StrokeWidth, false, false, fontMetrics ),
+            GRTextWidth( m_hint, font, hintDims.GlyphSize, hintDims.StrokeWidth, false, false, fontMetrics ) );
 
     VECTOR2I margin = KiROUND( textDims.GlyphSize.x * 0.4, textDims.GlyphSize.y * 0.6 );
     VECTOR2I size( textWidth + margin.x, KiROUND( textDims.GlyphSize.y * 1.7 ) );
@@ -82,8 +81,7 @@ void ROUTER_STATUS_VIEW_ITEM::ViewDraw( int aLayer, KIGFX::VIEW* aView ) const
         KIGFX::COLOR4D bgColor( wxSystemSettings::GetColour( wxSYS_COLOUR_BTNFACE ) );
         gal->SetFillColor( bgColor.WithAlpha( 0.9 ) );
 
-        gal->DrawRectangle( GetPosition() + offset - margin,
-                            GetPosition() + offset + size + margin );
+        gal->DrawRectangle( GetPosition() + offset - margin, GetPosition() + offset + size + margin );
         gal->Restore();
         return;
     }
@@ -126,4 +124,3 @@ void ROUTER_STATUS_VIEW_ITEM::ViewDraw( int aLayer, KIGFX::VIEW* aView ) const
 
     gal->Restore();
 }
-

@@ -29,7 +29,9 @@
 // {fmt} formatter for wxString
 FMT_BEGIN_NAMESPACE
 template <typename Char>
-struct formatter<wxString, Char> : basic_ostream_formatter<Char> {};
+struct formatter<wxString, Char> : basic_ostream_formatter<Char>
+{
+};
 FMT_END_NAMESPACE
 
 #endif //KICAD_FMT_H

@@ -108,7 +108,8 @@ bool PCB_IO_PADS_BINARY::CanReadLibrary( const wxString& aFileName ) const
 
 
 void PCB_IO_PADS_BINARY::loadBoard( const wxString& aFileName, BOARD& aBoard, bool aIsNewLoad,
-                                    const std::map<std::string, UTF8>* aProperties [[maybe_unused]], PROJECT* aProject [[maybe_unused]] )
+                                    const std::map<std::string, UTF8>* aProperties [[maybe_unused]],
+                                    PROJECT*                           aProject [[maybe_unused]] )
 {
     LOCALE_IO setlocale;
 
@@ -216,8 +217,8 @@ void PCB_IO_PADS_BINARY::loadNets()
     {
         for( const PADS_IO::NET_PIN& pin : padsNet.pins )
         {
-            wxString key = PADS_COMMON::ConvertText( pin.ref_des ) + wxT( "." )
-                           + PADS_COMMON::ConvertText( pin.pin_name );
+            wxString key =
+                    PADS_COMMON::ConvertText( pin.ref_des ) + wxT( "." ) + PADS_COMMON::ConvertText( pin.pin_name );
             m_pinToNetMap[key] = padsNet.name;
         }
     }
@@ -225,7 +226,7 @@ void PCB_IO_PADS_BINARY::loadNets()
     // One KiCad NETCLASS per PADS net class, with its member nets. Empty on boards with no
     // net classes (such as the v0x2021 dialect), where this is a no-op.
     const std::vector<PADS_IO::BIN_NET_CLASS_DEF>& netClasses = m_parser->GetNetClasses();
-    const std::vector<PADS_IO::DIFF_PAIR_DEF>& diffPairs = m_parser->GetDiffPairs();
+    const std::vector<PADS_IO::DIFF_PAIR_DEF>&     diffPairs = m_parser->GetDiffPairs();
 
     if( netClasses.empty() && diffPairs.empty() )
         return;
@@ -311,7 +312,7 @@ void PCB_IO_PADS_BINARY::loadFootprints()
         FOOTPRINT* footprint = new FOOTPRINT( m_loadBoard );
         footprint->SetReference( PADS_COMMON::ConvertText( padsPart.name ) );
 
-        KIID symbolUuid = PADS_COMMON::GenerateDeterministicUuid( padsPart.name );
+        KIID      symbolUuid = PADS_COMMON::GenerateDeterministicUuid( padsPart.name );
         KIID_PATH path;
         path.push_back( symbolUuid );
         footprint->SetPath( path );
@@ -329,8 +330,7 @@ void PCB_IO_PADS_BINARY::loadFootprints()
 
         // A part referencing a *PARTTYPE alias (often a manufacturer part number) shows that
         // alias as its value, not the physical decal it resolves to; see linkPartsToDecals().
-        footprint->SetValue( PADS_COMMON::ConvertText( padsPart.value.empty() ? padsPart.decal
-                                                                              : padsPart.value ) );
+        footprint->SetValue( PADS_COMMON::ConvertText( padsPart.value.empty() ? padsPart.decal : padsPart.value ) );
 
         footprint->SetPosition( scalePoint( padsPart.location.x, padsPart.location.y ) );
         footprint->SetOrientation( EDA_ANGLE( padsPart.rotation, DEGREES_T ) );
@@ -434,7 +434,7 @@ void PCB_IO_PADS_BINARY::buildPad( FOOTPRINT* aFootprint, const PADS_IO::PART_DE
                                    const EDA_ANGLE& aPartOrient )
 {
     const auto& term = aDecal.terminals[aTermIdx];
-    PAD* pad = new PAD( aFootprint );
+    PAD*        pad = new PAD( aFootprint );
     aFootprint->Add( pad );
 
     pad->SetNumber( PADS_COMMON::ConvertText( term.name ) );
@@ -443,7 +443,7 @@ void PCB_IO_PADS_BINARY::buildPad( FOOTPRINT* aFootprint, const PADS_IO::PART_DE
     RotatePoint( padPos, aPartOrient );
     pad->SetPosition( aFootprint->GetPosition() + padPos );
 
-    int pinNum = static_cast<int>( aTermIdx + 1 );
+    int  pinNum = static_cast<int>( aTermIdx + 1 );
     auto stackIt = aDecal.pad_stacks.find( pinNum );
 
     if( stackIt == aDecal.pad_stacks.end() )
@@ -452,7 +452,7 @@ void PCB_IO_PADS_BINARY::buildPad( FOOTPRINT* aFootprint, const PADS_IO::PART_DE
     if( stackIt != aDecal.pad_stacks.end() && !stackIt->second.empty() )
     {
         const std::vector<PADS_IO::PAD_STACK_LAYER>& stack = stackIt->second;
-        const PADS_IO::PAD_STACK_LAYER& layerDef = stack[0];
+        const PADS_IO::PAD_STACK_LAYER&              layerDef = stack[0];
 
         std::set<int> serializedLayers;
         bool          ambiguousLayers = false;
@@ -474,7 +474,7 @@ void PCB_IO_PADS_BINARY::buildPad( FOOTPRINT* aFootprint, const PADS_IO::PART_DE
         if( hasExplicitLayers )
         {
             pad->Padstack().SetMode( PADSTACK::MODE::FRONT_INNER_BACK );
-            bool appliedExplicitLayer = false;
+            bool                            appliedExplicitLayer = false;
             const PADS_IO::PAD_STACK_LAYER* inheritedLegacyShape = nullptr;
 
             if( legacyZeroDefaultSmd )
@@ -683,8 +683,7 @@ void PCB_IO_PADS_BINARY::buildPad( FOOTPRINT* aFootprint, const PADS_IO::PART_DE
     if( pad->GetAttribute() == PAD_ATTRIB::NPTH )
         return;
 
-    auto netIt = m_pinToNetMap.find( aFootprint->GetReference() + wxT( "." )
-                                     + PADS_COMMON::ConvertText( term.name ) );
+    auto netIt = m_pinToNetMap.find( aFootprint->GetReference() + wxT( "." ) + PADS_COMMON::ConvertText( term.name ) );
 
     if( netIt != m_pinToNetMap.end() )
     {
@@ -696,8 +695,7 @@ void PCB_IO_PADS_BINARY::buildPad( FOOTPRINT* aFootprint, const PADS_IO::PART_DE
 }
 
 
-void PCB_IO_PADS_BINARY::applyPadShape( PAD* aPad, const PADS_IO::PAD_STACK_LAYER& aLayer,
-                                        PCB_LAYER_ID aKiCadLayer )
+void PCB_IO_PADS_BINARY::applyPadShape( PAD* aPad, const PADS_IO::PAD_STACK_LAYER& aLayer, PCB_LAYER_ID aKiCadLayer )
 {
     auto scaledPadSize = [&]( double aValue )
     {
@@ -712,9 +710,8 @@ void PCB_IO_PADS_BINARY::applyPadShape( PAD* aPad, const PADS_IO::PAD_STACK_LAYE
         {
             int    radius = scaledPadSize( aLayer.corner_radius );
             int    minimumDimension = std::min( aSize.x, aSize.y );
-            double ratio = minimumDimension > 0
-                                   ? std::min( static_cast<double>( radius ) / minimumDimension, 0.5 )
-                                   : 0.25;
+            double ratio =
+                    minimumDimension > 0 ? std::min( static_cast<double>( radius ) / minimumDimension, 0.5 ) : 0.25;
 
             aPad->SetShape( aKiCadLayer, PAD_SHAPE::ROUNDRECT );
             aPad->SetRoundRectRadiusRatio( aKiCadLayer, ratio );
@@ -741,7 +738,7 @@ void PCB_IO_PADS_BINARY::applyPadShape( PAD* aPad, const PADS_IO::PAD_STACK_LAYE
 
         if( aLayer.finger_offset != 0 )
         {
-            int offset = scaleSize( aLayer.finger_offset );
+            int      offset = scaleSize( aLayer.finger_offset );
             VECTOR2I padOffset( offset, 0 );
             RotatePoint( padOffset, EDA_ANGLE( aLayer.rotation, DEGREES_T ) );
             aPad->SetOffset( aKiCadLayer, padOffset );
@@ -959,7 +956,7 @@ void PCB_IO_PADS_BINARY::loadTracksAndVias()
                 if( m_reporter )
                 {
                     m_reporter->Report( wxString::Format( _( "Route net '%s' not found, skipping" ), route.net_name ),
-                            RPT_SEVERITY_WARNING );
+                                        RPT_SEVERITY_WARNING );
                 }
 
                 continue;
@@ -1013,8 +1010,8 @@ void PCB_IO_PADS_BINARY::loadTracksAndVias()
                 // Route-cell endpoints retain quantization residue that the PADS writer
                 // collapses when exporting the same route to ASCII.
                 constexpr int MIN_ROUTE_LENGTH = 500;
-                int64_t deltaX = static_cast<int64_t>( end.x ) - start.x;
-                int64_t deltaY = static_cast<int64_t>( end.y ) - start.y;
+                int64_t       deltaX = static_cast<int64_t>( end.x ) - start.x;
+                int64_t       deltaY = static_cast<int64_t>( end.y ) - start.y;
 
                 if( deltaX * deltaX + deltaY * deltaY < MIN_ROUTE_LENGTH * MIN_ROUTE_LENGTH )
                     continue;
@@ -1105,8 +1102,7 @@ void PCB_IO_PADS_BINARY::loadTracksAndVias()
             // SetLayerPair sanitizes the span against the current via type and PCB_VIA is
             // constructed as THROUGH, so the type has to be set first or the decoded span is
             // overwritten with F_Cu/B_Cu and every blind or buried via becomes full stack
-            if( ( startLayer == F_Cu && endLayer == B_Cu )
-                || ( startLayer == B_Cu && endLayer == F_Cu ) )
+            if( ( startLayer == F_Cu && endLayer == B_Cu ) || ( startLayer == B_Cu && endLayer == F_Cu ) )
                 via->SetViaType( VIATYPE::THROUGH );
             else if( std::abs( via_def.start_layer - via_def.end_layer ) == 1
                      && ( startLayer == F_Cu || startLayer == B_Cu || endLayer == F_Cu || endLayer == B_Cu ) )
@@ -1199,7 +1195,7 @@ void PCB_IO_PADS_BINARY::loadZones()
             if( m_reporter )
             {
                 m_reporter->Report( wxString::Format( _( "Skipping pour on unmapped layer %d" ), pour_def.layer ),
-                        RPT_SEVERITY_WARNING );
+                                    RPT_SEVERITY_WARNING );
             }
 
             continue;

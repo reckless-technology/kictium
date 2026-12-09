@@ -38,7 +38,7 @@ BOOST_AUTO_TEST_CASE( ParallelDistancePinnedSegment )
     GCS::System sys;
 
     // Fixed horizontal reference segment A (endpoints not declared as unknowns).
-    double    ax0 = 0.0, ay0 = 0.0, ax1 = 10.0, ay1 = 0.0;
+    double     ax0 = 0.0, ay0 = 0.0, ax1 = 10.0, ay1 = 0.0;
     GCS::Point a0{ &ax0, &ay0 };
     GCS::Point a1{ &ax1, &ay1 };
     GCS::Line  lineA;

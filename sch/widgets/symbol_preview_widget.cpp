@@ -60,8 +60,8 @@ SYMBOL_PREVIEW_WIDGET::SYMBOL_PREVIEW_WIDGET( wxWindow* aParent, KIWAY* aKiway, 
         canvasType = EDA_DRAW_PANEL_GAL::GAL_TYPE_OPENGL;
     }
 
-    m_preview = new SCH_PREVIEW_PANEL( this, wxID_ANY, wxDefaultPosition, wxSize( -1, -1 ),
-                                       m_galDisplayOptions, canvasType );
+    m_preview = new SCH_PREVIEW_PANEL( this, wxID_ANY, wxDefaultPosition, wxSize( -1, -1 ), m_galDisplayOptions,
+                                       canvasType );
     m_preview->SetStealsFocus( false );
     m_preview->ShowScrollbars( wxSHOW_SB_NEVER, wxSHOW_SB_NEVER );
     m_preview->GetGAL()->SetAxesEnabled( false );
@@ -101,9 +101,9 @@ SYMBOL_PREVIEW_WIDGET::SYMBOL_PREVIEW_WIDGET( wxWindow* aParent, KIWAY* aKiway, 
         m_status = new wxStaticText( m_statusPanel, wxID_ANY, wxEmptyString );
         m_status->SetForegroundColour( m_renderSettings->GetLayerColor( LAYER_REFERENCEPART ).ToColour() );
         m_statusSizer = new wxBoxSizer( wxVERTICAL );
-        m_statusSizer->Add( 0, 0, 1 );  // add a spacer
+        m_statusSizer->Add( 0, 0, 1 ); // add a spacer
         m_statusSizer->Add( m_status, 0, wxALIGN_CENTER );
-        m_statusSizer->Add( 0, 0, 1 );  // add a spacer
+        m_statusSizer->Add( 0, 0, 1 ); // add a spacer
         m_statusPanel->SetSizer( m_statusSizer );
 
         // Give the status panel the same color scheme as the canvas so it isn't jarring when
@@ -176,8 +176,8 @@ void SYMBOL_PREVIEW_WIDGET::fitOnDrawArea()
     view->SetScale( 1.0 );
     VECTOR2D clientSize = view->ToWorld( ToVECTOR2D( m_preview->GetClientSize() ), false );
     // Calculate the draw scale to fit the drawing area
-    double    scale = std::min( fabs( clientSize.x / (double) m_itemBBox.GetWidth() ),
-                                fabs( clientSize.y / (double) m_itemBBox.GetHeight() ) );
+    double scale = std::min( fabs( clientSize.x / (double) m_itemBBox.GetWidth() ),
+                             fabs( clientSize.y / (double) m_itemBBox.GetHeight() ) );
 
     // Above calculation will yield an exact fit; add a bit of whitespace around symbol
     scale /= 1.2;
@@ -190,8 +190,8 @@ void SYMBOL_PREVIEW_WIDGET::fitOnDrawArea()
 
 void SYMBOL_PREVIEW_WIDGET::DisplaySymbol( const LIB_ID& aSymbolID, int aUnit, int aBodyStyle )
 {
-    KIGFX::VIEW* view = m_preview->GetView();
-    std::unique_ptr< LIB_SYMBOL > symbol;
+    KIGFX::VIEW*                view = m_preview->GetView();
+    std::unique_ptr<LIB_SYMBOL> symbol;
 
     try
     {
@@ -203,9 +203,7 @@ void SYMBOL_PREVIEW_WIDGET::DisplaySymbol( const LIB_ID& aSymbolID, int aUnit, i
     catch( const IO_ERROR& ioe )
     {
         wxLogError( _( "Error loading symbol %s from library '%s'." ) + wxS( "\n%s" ),
-                    aSymbolID.GetLibItemName().wx_str(),
-                    aSymbolID.GetLibNickname().wx_str(),
-                    ioe.What() );
+                    aSymbolID.GetLibItemName().wx_str(), aSymbolID.GetLibNickname().wx_str(), ioe.What() );
     }
 
     if( m_previewItem )
@@ -238,8 +236,8 @@ void SYMBOL_PREVIEW_WIDGET::DisplaySymbol( const LIB_ID& aSymbolID, int aUnit, i
         view->Add( m_previewItem );
 
         // Get the symbol size, in internal units
-        m_itemBBox = m_previewItem->GetUnitBoundingBox( m_renderSettings->m_ShowUnit,
-                                                        m_renderSettings->m_ShowBodyStyle );
+        m_itemBBox =
+                m_previewItem->GetUnitBoundingBox( m_renderSettings->m_ShowUnit, m_renderSettings->m_ShowBodyStyle );
 
         if( !m_preview->IsShownOnScreen() )
         {
@@ -248,7 +246,7 @@ void SYMBOL_PREVIEW_WIDGET::DisplaySymbol( const LIB_ID& aSymbolID, int aUnit, i
             if( m_statusPanel )
                 m_statusPanel->Hide();
 
-            Layout();   // Ensure panel size is up to date.
+            Layout(); // Ensure panel size is up to date.
         }
 
         // Calculate the draw scale to fit the drawing area
@@ -293,8 +291,7 @@ void SYMBOL_PREVIEW_WIDGET::DisplayPart( const LIB_SYMBOL* aSymbol, int aUnit, i
         view->Add( m_previewItem );
 
         // Get the symbol size, in internal units
-        m_itemBBox = m_previewItem->GetUnitBoundingBox( m_renderSettings->m_ShowUnit,
-                                                        m_renderSettings->m_ShowBodyStyle,
+        m_itemBBox = m_previewItem->GetUnitBoundingBox( m_renderSettings->m_ShowUnit, m_renderSettings->m_ShowBodyStyle,
                                                         true, false );
 
         // Calculate the draw scale to fit the drawing area

@@ -28,48 +28,48 @@
 //#define CUPS_LIST_PRINTERS
 
 #ifdef __WXMSW__
-    #include <windows.h>
-    #include <winspool.h>
+#include <windows.h>
+#include <winspool.h>
 #elif defined( CUPS_LIST_PRINTERS )
-    #include <cups/cups.h>
+#include <cups/cups.h>
 #endif
 
 // GetPrinterList code comes from samples on:
 // https://forums.wxwidgets.org/viewtopic.php?t=13251
 // https://forums.wxwidgets.org/viewtopic.php?t=43930
-static bool GetPrinterList(wxArrayString &aPrinterList, wxString &aDefaultPrinterName)
+static bool GetPrinterList( wxArrayString& aPrinterList, wxString& aDefaultPrinterName )
 {
     aPrinterList.Empty();
     aDefaultPrinterName.Empty();
 
 #ifdef __WXMSW__
     DWORD dwSize, dwPrinters;
-    BYTE *pBuffer;
+    BYTE* pBuffer;
 
     DWORD szz = 255;
     WCHAR c[256];
-    GetDefaultPrinter(&c[0], &szz);
+    GetDefaultPrinter( &c[0], &szz );
     aDefaultPrinterName = c;
 
-    ::EnumPrinters(PRINTER_ENUM_LOCAL, NULL, 5, NULL, 0, &dwSize, &dwPrinters);
+    ::EnumPrinters( PRINTER_ENUM_LOCAL, NULL, 5, NULL, 0, &dwSize, &dwPrinters );
 
-    if (GetLastError() != ERROR_INSUFFICIENT_BUFFER || dwSize == 0)
+    if( GetLastError() != ERROR_INSUFFICIENT_BUFFER || dwSize == 0 )
         return false;
 
     pBuffer = new BYTE[dwSize];
-    ::EnumPrinters(PRINTER_ENUM_LOCAL, NULL, 5, pBuffer, dwSize, &dwSize, &dwPrinters);
+    ::EnumPrinters( PRINTER_ENUM_LOCAL, NULL, 5, pBuffer, dwSize, &dwSize, &dwPrinters );
 
-    if (dwPrinters != 0)
+    if( dwPrinters != 0 )
     {
-        PRINTER_INFO_5 *pPrnInfo = (PRINTER_INFO_5 *)pBuffer;
+        PRINTER_INFO_5* pPrnInfo = (PRINTER_INFO_5*) pBuffer;
 
-        for (UINT i = 0; i < dwPrinters; i++)
+        for( UINT i = 0; i < dwPrinters; i++ )
         {
-            aPrinterList.Add(pPrnInfo->pPrinterName);
+            aPrinterList.Add( pPrnInfo->pPrinterName );
             pPrnInfo++;
         }
     }
-    if (pBuffer)
+    if( pBuffer )
     {
         delete[] pBuffer;
         pBuffer = NULL;
@@ -78,27 +78,27 @@ static bool GetPrinterList(wxArrayString &aPrinterList, wxString &aDefaultPrinte
     return true;
 #elif defined( CUPS_LIST_PRINTERS )
     cups_dest_t* dests;
-    int num_dests = cupsGetDests(&dests);
+    int          num_dests = cupsGetDests( &dests );
 
-    for (int i = 0; i < num_dests; i++)
+    for( int i = 0; i < num_dests; i++ )
     {
         wxString sz;
 
-        if (dests[i].instance)
-            sz = wxString::Format("%s%s", dests[i].name, dests[i].instance);
+        if( dests[i].instance )
+            sz = wxString::Format( "%s%s", dests[i].name, dests[i].instance );
         else
-            sz = wxString::Format("%s", dests[i].name);
+            sz = wxString::Format( "%s", dests[i].name );
 
-        if (dests[i].is_default)
+        if( dests[i].is_default )
             aDefaultPrinterName = sz;
 
-       aPrinterList.Add(sz);
+        aPrinterList.Add( sz );
     }
 
-   //free memory from cups data
-   cupsFreeDests(num_dests, dests);
+    //free memory from cups data
+    cupsFreeDests( num_dests, dests );
 
-    if(aPrinterList.GetCount())
+    if( aPrinterList.GetCount() )
         return true;
 
     return false;
@@ -110,13 +110,11 @@ static bool GetPrinterList(wxArrayString &aPrinterList, wxString &aDefaultPrinte
 
 wxString PANEL_PRINTER_LIST::m_selectedPrinterName;
 
-PANEL_PRINTER_LIST::PANEL_PRINTER_LIST( wxWindow* aParent, wxWindowID id,
-                        const wxPoint& pos, const wxSize& size, long style,
-                        const wxString& name ):
-            PANEL_PRINTER_LIST_BASE( aParent, id, pos, size, style, name )
+PANEL_PRINTER_LIST::PANEL_PRINTER_LIST( wxWindow* aParent, wxWindowID id, const wxPoint& pos, const wxSize& size,
+                                        long style, const wxString& name ) :
+        PANEL_PRINTER_LIST_BASE( aParent, id, pos, size, style, name )
 {
-
-    GetPrinterList( m_printer_list, m_defaultPrinterName);
+    GetPrinterList( m_printer_list, m_defaultPrinterName );
 
     if( m_printer_list.size() )
     {
@@ -164,7 +162,7 @@ PANEL_PRINTER_LIST::~PANEL_PRINTER_LIST()
 
 bool PANEL_PRINTER_LIST::HasPrintersAvailable()
 {
-    return  m_choicePrinter->GetCount() > 0;
+    return m_choicePrinter->GetCount() > 0;
 }
 
 

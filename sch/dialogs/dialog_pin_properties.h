@@ -41,7 +41,7 @@ enum COL_ORDER
     COL_TYPE,
     COL_SHAPE,
 
-    COL_COUNT       // keep as last
+    COL_COUNT // keep as last
 };
 
 
@@ -59,7 +59,7 @@ public:
     bool TransferDataFromWindow() override;
 
 protected:
-    void adjustGridColumns();
+    void     adjustGridColumns();
     wxString getSyncPinsMessage();
 
     void OnPropertiesChange( wxCommandEvent& event ) override;
@@ -69,33 +69,33 @@ protected:
     void OnUpdateUI( wxUpdateUIEvent& event ) override;
 
 private:
-    SYMBOL_EDIT_FRAME*     m_frame;
-    SCH_PIN*               m_pin;
+    SYMBOL_EDIT_FRAME* m_frame;
+    SCH_PIN*           m_pin;
 
     LIB_SYMBOL*            m_dummyParent;
-    SCH_PIN*               m_dummyPin;                   // a working copy used to show changes
+    SCH_PIN*               m_dummyPin; // a working copy used to show changes
     SYMBOL_PREVIEW_WIDGET* m_previewWidget;
 
-    WX_COLLAPSIBLE_PANE*   m_alternatesTurndown;
-    WX_GRID*               m_alternatesGrid;
-    STD_BITMAP_BUTTON*     m_addAlternate;
-    STD_BITMAP_BUTTON*     m_deleteAlternate;
+    WX_COLLAPSIBLE_PANE* m_alternatesTurndown;
+    WX_GRID*             m_alternatesGrid;
+    STD_BITMAP_BUTTON*   m_addAlternate;
+    STD_BITMAP_BUTTON*   m_deleteAlternate;
 
-    UNIT_BINDER            m_posX;
-    UNIT_BINDER            m_posY;
-    UNIT_BINDER            m_pinLength;
-    UNIT_BINDER            m_nameSize;
-    UNIT_BINDER            m_numberSize;
+    UNIT_BINDER m_posX;
+    UNIT_BINDER m_posY;
+    UNIT_BINDER m_pinLength;
+    UNIT_BINDER m_nameSize;
+    UNIT_BINDER m_numberSize;
 
-    VECTOR2I               m_origPos;
+    VECTOR2I m_origPos;
 
-    ALT_PIN_DATA_MODEL*    m_alternatesDataModel;
+    ALT_PIN_DATA_MODEL* m_alternatesDataModel;
 
-    int                    m_delayedFocusRow;
-    int                    m_delayedFocusColumn;
+    int m_delayedFocusRow;
+    int m_delayedFocusColumn;
 
-    std::map<int, int>     m_originalColWidths;          // map col-number : orig-col-width
-    wxSize                 m_size;
-    bool                   m_initialized;
-    inline static bool     s_alternatesTurndownOpen = false;
+    std::map<int, int> m_originalColWidths; // map col-number : orig-col-width
+    wxSize             m_size;
+    bool               m_initialized;
+    inline static bool s_alternatesTurndownOpen = false;
 };

@@ -37,22 +37,23 @@
 
 
 // Columns of netclasses grid
-enum {
+enum
+{
     GRID_NAME = 0,
     GRID_TRACKSIZE,
     GRID_VIASIZE,
     GRID_VIADRILL,
     GRID_uVIASIZE,
     GRID_uVIADRILL,
-    GRID_DIFF_PAIR_WIDTH,        // not currently included in grid
-    GRID_DIFF_PAIR_GAP,          // not currently included in grid
-    GRID_DIFF_PAIR_VIA_GAP       // not currently included in grid
+    GRID_DIFF_PAIR_WIDTH,  // not currently included in grid
+    GRID_DIFF_PAIR_GAP,    // not currently included in grid
+    GRID_DIFF_PAIR_VIA_GAP // not currently included in grid
 };
 
 
 // Globals to remember control settings during a session
-static wxString     g_netclassFilter;
-static wxString     g_netFilter;
+static wxString g_netclassFilter;
+static wxString g_netFilter;
 
 
 DIALOG_GLOBAL_EDIT_TRACKS_AND_VIAS::DIALOG_GLOBAL_EDIT_TRACKS_AND_VIAS( PCB_EDIT_FRAME* aParent ) :
@@ -94,12 +95,11 @@ DIALOG_GLOBAL_EDIT_TRACKS_AND_VIAS::DIALOG_GLOBAL_EDIT_TRACKS_AND_VIAS( PCB_EDIT
 
     m_protectionFeatures->Append( INDETERMINATE_ACTION );
 
-    SetupStandardButtons( { { wxID_OK, _( "Apply and Close" ) },
-                            { wxID_CANCEL, _( "Close" ) } } );
+    SetupStandardButtons( { { wxID_OK, _( "Apply and Close" ) }, { wxID_CANCEL, _( "Close" ) } } );
 
     m_netFilter->Connect( FILTERED_ITEM_SELECTED,
-                          wxCommandEventHandler( DIALOG_GLOBAL_EDIT_TRACKS_AND_VIAS::OnNetFilterSelect ),
-                          nullptr, this );
+                          wxCommandEventHandler( DIALOG_GLOBAL_EDIT_TRACKS_AND_VIAS::OnNetFilterSelect ), nullptr,
+                          this );
 
     m_parent->Bind( EDA_EVT_UNITS_CHANGED, &DIALOG_GLOBAL_EDIT_TRACKS_AND_VIAS::onUnitsChanged, this );
 
@@ -113,8 +113,8 @@ DIALOG_GLOBAL_EDIT_TRACKS_AND_VIAS::~DIALOG_GLOBAL_EDIT_TRACKS_AND_VIAS()
     g_netFilter = m_netFilter->GetSelectedNetname();
 
     m_netFilter->Disconnect( FILTERED_ITEM_SELECTED,
-                             wxCommandEventHandler( DIALOG_GLOBAL_EDIT_TRACKS_AND_VIAS::OnNetFilterSelect ),
-                             nullptr, this );
+                             wxCommandEventHandler( DIALOG_GLOBAL_EDIT_TRACKS_AND_VIAS::OnNetFilterSelect ), nullptr,
+                             this );
 
     m_parent->Unbind( EDA_EVT_UNITS_CHANGED, &DIALOG_GLOBAL_EDIT_TRACKS_AND_VIAS::onUnitsChanged, this );
 }
@@ -285,20 +285,11 @@ void DIALOG_GLOBAL_EDIT_TRACKS_AND_VIAS::processItem( PICKED_ITEMS_LIST* aUndoLi
 
             switch( m_annularRingsCtrl->GetSelection() )
             {
-            case 0:
-                v->Padstack().SetUnconnectedLayerMode( UNCONNECTED_LAYER_MODE::KEEP_ALL );
-                break;
-            case 1:
-                v->Padstack().SetUnconnectedLayerMode( UNCONNECTED_LAYER_MODE::REMOVE_EXCEPT_START_AND_END );
-                break;
-            case 2:
-                v->Padstack().SetUnconnectedLayerMode( UNCONNECTED_LAYER_MODE::REMOVE_ALL );
-                break;
-            case 3:
-                v->Padstack().SetUnconnectedLayerMode( UNCONNECTED_LAYER_MODE::START_END_ONLY );
-                break;
-            default:
-                break;
+            case 0: v->Padstack().SetUnconnectedLayerMode( UNCONNECTED_LAYER_MODE::KEEP_ALL ); break;
+            case 1: v->Padstack().SetUnconnectedLayerMode( UNCONNECTED_LAYER_MODE::REMOVE_EXCEPT_START_AND_END ); break;
+            case 2: v->Padstack().SetUnconnectedLayerMode( UNCONNECTED_LAYER_MODE::REMOVE_ALL ); break;
+            case 3: v->Padstack().SetUnconnectedLayerMode( UNCONNECTED_LAYER_MODE::START_END_ONLY ); break;
+            default: break;
             }
         }
 
@@ -397,7 +388,7 @@ bool DIALOG_GLOBAL_EDIT_TRACKS_AND_VIAS::TransferDataFromWindow()
         {
             visitItem( &itemsListPicker, track );
         }
-        else if ( track->Type() == PCB_ARC_T && m_tracks->GetValue() )
+        else if( track->Type() == PCB_ARC_T && m_tracks->GetValue() )
         {
             visitItem( &itemsListPicker, track );
         }

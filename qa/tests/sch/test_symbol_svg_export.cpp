@@ -45,10 +45,7 @@
 class SYMBOL_SVG_EXPORT_FIXTURE
 {
 public:
-    SYMBOL_SVG_EXPORT_FIXTURE()
-    {
-        m_symbol = std::make_unique<LIB_SYMBOL>( wxT( "TestSymbol" ), nullptr );
-    }
+    SYMBOL_SVG_EXPORT_FIXTURE() { m_symbol = std::make_unique<LIB_SYMBOL>( wxT( "TestSymbol" ), nullptr ); }
 
     ~SYMBOL_SVG_EXPORT_FIXTURE() = default;
 
@@ -103,9 +100,8 @@ public:
 
     void AddText( int x, int y, const wxString& text )
     {
-        std::unique_ptr<SCH_TEXT> txt = std::make_unique<SCH_TEXT>( VECTOR2I( schIUScale.MilsToIU( x ),
-                                                                               schIUScale.MilsToIU( y ) ),
-                                                                    text, LAYER_DEVICE );
+        std::unique_ptr<SCH_TEXT> txt = std::make_unique<SCH_TEXT>(
+                VECTOR2I( schIUScale.MilsToIU( x ), schIUScale.MilsToIU( y ) ), text, LAYER_DEVICE );
         txt->SetTextSize( VECTOR2I( schIUScale.MilsToIU( 50 ), schIUScale.MilsToIU( 50 ) ) );
         m_symbol->AddDrawItem( txt.release() );
     }
@@ -130,7 +126,7 @@ public:
             return wxEmptyString;
         }
 
-        wxFFile file( tempFile.GetFullPath(), wxT( "rb" ) );
+        wxFFile  file( tempFile.GetFullPath(), wxT( "rb" ) );
         wxString content;
 
         if( file.IsOpened() )
@@ -253,7 +249,7 @@ BOOST_AUTO_TEST_CASE( SvgExport_ComplexSymbol )
     BOOST_CHECK( svg.Contains( wxT( "</svg>" ) ) );
 
     // Should have multiple path elements for all the components
-    int pathCount = 0;
+    int    pathCount = 0;
     size_t pos = 0;
 
     while( ( pos = svg.find( wxT( "<path" ), pos ) ) != wxString::npos )

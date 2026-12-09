@@ -47,23 +47,23 @@ ZONE_SETTINGS::ZONE_SETTINGS()
     m_ZoneMinThickness = pcbIUScale.mmToIU( ZONE_THICKNESS_MM );
     // Arbitrary defaults for the hatch settings
     m_HatchThickness = std::max( m_ZoneMinThickness * 4, pcbIUScale.mmToIU( 1.0 ) );
-    m_HatchGap       = std::max( m_ZoneMinThickness * 6, pcbIUScale.mmToIU( 1.5 ) );
-    m_HatchOrientation = ANGLE_0;   // Grid style: orientation of grid lines
-    m_HatchSmoothingLevel = 0;      // Grid pattern smoothing type. 0 = no smoothing
-    m_HatchSmoothingValue = 0.1;    // Grid pattern chamfer value relative to the gap value
-    m_HatchHoleMinArea = 0.15;      // Min size before holes are dropped (ratio of hole size)
-    m_HatchBorderAlgorithm = 1;     // 0 = use zone min thickness; 1 = use hatch width
+    m_HatchGap = std::max( m_ZoneMinThickness * 6, pcbIUScale.mmToIU( 1.5 ) );
+    m_HatchOrientation = ANGLE_0; // Grid style: orientation of grid lines
+    m_HatchSmoothingLevel = 0;    // Grid pattern smoothing type. 0 = no smoothing
+    m_HatchSmoothingValue = 0.1;  // Grid pattern chamfer value relative to the gap value
+    m_HatchHoleMinArea = 0.15;    // Min size before holes are dropped (ratio of hole size)
+    m_HatchBorderAlgorithm = 1;   // 0 = use zone min thickness; 1 = use hatch width
 
     // Provisional defaults for copper thieving stamps.  Gap is the edge-to-edge
     // spacing between adjacent stamps, so the grid stride is element_size + gap.
-    m_ThievingSettings.pattern      = THIEVING_PATTERN::DOTS;
+    m_ThievingSettings.pattern = THIEVING_PATTERN::DOTS;
     m_ThievingSettings.element_size = pcbIUScale.mmToIU( 0.5 );
-    m_ThievingSettings.gap          = pcbIUScale.mmToIU( 1.0 );
-    m_ThievingSettings.line_width   = std::max( m_ZoneMinThickness, pcbIUScale.mmToIU( 0.3 ) );
-    m_ThievingSettings.stagger      = false;
-    m_ThievingSettings.orientation  = ANGLE_0;
+    m_ThievingSettings.gap = pcbIUScale.mmToIU( 1.0 );
+    m_ThievingSettings.line_width = std::max( m_ZoneMinThickness, pcbIUScale.mmToIU( 0.3 ) );
+    m_ThievingSettings.stagger = false;
+    m_ThievingSettings.orientation = ANGLE_0;
 
-    m_Netcode = 0;                  // Net code for the current zone
+    m_Netcode = 0;                                                       // Net code for the current zone
     m_ZoneBorderDisplayStyle = ZONE_BORDER_DISPLAY_STYLE::DIAGONAL_EDGE; // Option to show the zone
                                                                          // outlines only, short
                                                                          // hatches or full hatches
@@ -102,39 +102,72 @@ ZONE_SETTINGS::ZONE_SETTINGS()
 
 bool ZONE_SETTINGS::operator==( const ZONE_SETTINGS& aOther ) const
 {
-    if( m_ZonePriority                != aOther.m_ZonePriority ) return false;
-    if( m_FillMode                    != aOther.m_FillMode ) return false;
-    if( m_ZoneClearance               != aOther.m_ZoneClearance ) return false;
-    if( m_ZoneMinThickness            != aOther.m_ZoneMinThickness ) return false;
-    if( m_HatchThickness              != aOther.m_HatchThickness ) return false;
-    if( m_HatchGap                    != aOther.m_HatchGap ) return false;
-    if( m_HatchOrientation            != aOther.m_HatchOrientation ) return false;
-    if( m_HatchSmoothingLevel         != aOther.m_HatchSmoothingLevel ) return false;
-    if( m_HatchSmoothingValue         != aOther.m_HatchSmoothingValue ) return false;
-    if( m_HatchBorderAlgorithm        != aOther.m_HatchBorderAlgorithm ) return false;
-    if( m_HatchHoleMinArea            != aOther.m_HatchHoleMinArea ) return false;
-    if( m_ThievingSettings            != aOther.m_ThievingSettings ) return false;
-    if( m_Netcode                     != aOther.m_Netcode ) return false;
-    if( m_Name                        != aOther.m_Name ) return false;
-    if( m_ZoneBorderDisplayStyle      != aOther.m_ZoneBorderDisplayStyle ) return false;
-    if( m_BorderHatchPitch            != aOther.m_BorderHatchPitch ) return false;
-    if( m_ThermalReliefGap            != aOther.m_ThermalReliefGap ) return false;
-    if( m_ThermalReliefSpokeWidth     != aOther.m_ThermalReliefSpokeWidth ) return false;
-    if( m_padConnection               != aOther.m_padConnection ) return false;
-    if( m_cornerSmoothingType         != aOther.m_cornerSmoothingType ) return false;
-    if( m_cornerRadius                != aOther.m_cornerRadius ) return false;
-    if( m_isRuleArea                  != aOther.m_isRuleArea ) return false;
-    if( m_placementAreaEnabled        != aOther.m_placementAreaEnabled ) return false;
-    if( m_placementAreaSourceType     != aOther.m_placementAreaSourceType ) return false;
-    if( m_placementAreaSource         != aOther.m_placementAreaSource ) return false;
-    if( m_keepoutDoNotAllowZoneFills  != aOther.m_keepoutDoNotAllowZoneFills ) return false;
-    if( m_keepoutDoNotAllowVias       != aOther.m_keepoutDoNotAllowVias ) return false;
-    if( m_keepoutDoNotAllowTracks     != aOther.m_keepoutDoNotAllowTracks ) return false;
-    if( m_keepoutDoNotAllowPads       != aOther.m_keepoutDoNotAllowPads ) return false;
-    if( m_keepoutDoNotAllowFootprints != aOther.m_keepoutDoNotAllowFootprints ) return false;
-    if( m_Locked                      != aOther.m_Locked ) return false;
-    if( m_removeIslands               != aOther.m_removeIslands ) return false;
-    if( m_minIslandArea               != aOther.m_minIslandArea ) return false;
+    if( m_ZonePriority != aOther.m_ZonePriority )
+        return false;
+    if( m_FillMode != aOther.m_FillMode )
+        return false;
+    if( m_ZoneClearance != aOther.m_ZoneClearance )
+        return false;
+    if( m_ZoneMinThickness != aOther.m_ZoneMinThickness )
+        return false;
+    if( m_HatchThickness != aOther.m_HatchThickness )
+        return false;
+    if( m_HatchGap != aOther.m_HatchGap )
+        return false;
+    if( m_HatchOrientation != aOther.m_HatchOrientation )
+        return false;
+    if( m_HatchSmoothingLevel != aOther.m_HatchSmoothingLevel )
+        return false;
+    if( m_HatchSmoothingValue != aOther.m_HatchSmoothingValue )
+        return false;
+    if( m_HatchBorderAlgorithm != aOther.m_HatchBorderAlgorithm )
+        return false;
+    if( m_HatchHoleMinArea != aOther.m_HatchHoleMinArea )
+        return false;
+    if( m_ThievingSettings != aOther.m_ThievingSettings )
+        return false;
+    if( m_Netcode != aOther.m_Netcode )
+        return false;
+    if( m_Name != aOther.m_Name )
+        return false;
+    if( m_ZoneBorderDisplayStyle != aOther.m_ZoneBorderDisplayStyle )
+        return false;
+    if( m_BorderHatchPitch != aOther.m_BorderHatchPitch )
+        return false;
+    if( m_ThermalReliefGap != aOther.m_ThermalReliefGap )
+        return false;
+    if( m_ThermalReliefSpokeWidth != aOther.m_ThermalReliefSpokeWidth )
+        return false;
+    if( m_padConnection != aOther.m_padConnection )
+        return false;
+    if( m_cornerSmoothingType != aOther.m_cornerSmoothingType )
+        return false;
+    if( m_cornerRadius != aOther.m_cornerRadius )
+        return false;
+    if( m_isRuleArea != aOther.m_isRuleArea )
+        return false;
+    if( m_placementAreaEnabled != aOther.m_placementAreaEnabled )
+        return false;
+    if( m_placementAreaSourceType != aOther.m_placementAreaSourceType )
+        return false;
+    if( m_placementAreaSource != aOther.m_placementAreaSource )
+        return false;
+    if( m_keepoutDoNotAllowZoneFills != aOther.m_keepoutDoNotAllowZoneFills )
+        return false;
+    if( m_keepoutDoNotAllowVias != aOther.m_keepoutDoNotAllowVias )
+        return false;
+    if( m_keepoutDoNotAllowTracks != aOther.m_keepoutDoNotAllowTracks )
+        return false;
+    if( m_keepoutDoNotAllowPads != aOther.m_keepoutDoNotAllowPads )
+        return false;
+    if( m_keepoutDoNotAllowFootprints != aOther.m_keepoutDoNotAllowFootprints )
+        return false;
+    if( m_Locked != aOther.m_Locked )
+        return false;
+    if( m_removeIslands != aOther.m_removeIslands )
+        return false;
+    if( m_minIslandArea != aOther.m_minIslandArea )
+        return false;
 
     if( !std::equal( std::begin( m_LayerProperties ), std::end( m_LayerProperties ),
                      std::begin( aOther.m_LayerProperties ) ) )
@@ -143,55 +176,57 @@ bool ZONE_SETTINGS::operator==( const ZONE_SETTINGS& aOther ) const
     // Currently, the teardrop area type is not really a ZONE_SETTINGS parameter,
     // but a ZONE parameter only.
     // However it can be used in dialogs
-    if( m_TeardropType != aOther.m_TeardropType ) return false;
+    if( m_TeardropType != aOther.m_TeardropType )
+        return false;
 
-    if( m_Layers != aOther.m_Layers ) return false;
+    if( m_Layers != aOther.m_Layers )
+        return false;
 
     return true;
 }
 
 
-ZONE_SETTINGS& ZONE_SETTINGS::operator << ( const ZONE& aSource )
+ZONE_SETTINGS& ZONE_SETTINGS::operator<<( const ZONE& aSource )
 {
-    m_ZonePriority                = aSource.GetAssignedPriority();
-    m_FillMode                    = aSource.GetFillMode();
-    m_ZoneClearance               = aSource.GetLocalClearance().value();
-    m_ZoneMinThickness            = aSource.GetMinThickness();
-    m_HatchThickness              = aSource.GetHatchThickness();
-    m_HatchGap                    = aSource.GetHatchGap();
-    m_HatchOrientation            = aSource.GetHatchOrientation();
-    m_HatchSmoothingLevel         = aSource.GetHatchSmoothingLevel();
-    m_HatchSmoothingValue         = aSource.GetHatchSmoothingValue();
-    m_HatchBorderAlgorithm        = aSource.GetHatchBorderAlgorithm();
-    m_HatchHoleMinArea            = aSource.GetHatchHoleMinArea();
-    m_ThievingSettings            = aSource.GetThievingSettings();
-    m_Netcode                     = aSource.GetNetCode();
-    m_Name                        = aSource.GetZoneName();
-    m_ZoneBorderDisplayStyle      = aSource.GetHatchStyle();
-    m_BorderHatchPitch            = aSource.GetBorderHatchPitch();
-    m_ThermalReliefGap            = aSource.GetThermalReliefGap();
-    m_ThermalReliefSpokeWidth     = aSource.GetThermalReliefSpokeWidth();
-    m_padConnection               = aSource.GetPadConnection();
-    m_cornerSmoothingType         = aSource.GetCornerSmoothingType();
-    m_cornerRadius                = aSource.GetCornerRadius();
-    m_isRuleArea                  = aSource.GetIsRuleArea();
-    m_placementAreaEnabled        = aSource.GetPlacementAreaEnabled();
-    m_placementAreaSourceType     = aSource.GetPlacementAreaSourceType();
-    m_placementAreaSource         = aSource.GetPlacementAreaSource();
-    m_keepoutDoNotAllowZoneFills  = aSource.GetDoNotAllowZoneFills();
-    m_keepoutDoNotAllowVias       = aSource.GetDoNotAllowVias();
-    m_keepoutDoNotAllowTracks     = aSource.GetDoNotAllowTracks();
-    m_keepoutDoNotAllowPads       = aSource.GetDoNotAllowPads();
+    m_ZonePriority = aSource.GetAssignedPriority();
+    m_FillMode = aSource.GetFillMode();
+    m_ZoneClearance = aSource.GetLocalClearance().value();
+    m_ZoneMinThickness = aSource.GetMinThickness();
+    m_HatchThickness = aSource.GetHatchThickness();
+    m_HatchGap = aSource.GetHatchGap();
+    m_HatchOrientation = aSource.GetHatchOrientation();
+    m_HatchSmoothingLevel = aSource.GetHatchSmoothingLevel();
+    m_HatchSmoothingValue = aSource.GetHatchSmoothingValue();
+    m_HatchBorderAlgorithm = aSource.GetHatchBorderAlgorithm();
+    m_HatchHoleMinArea = aSource.GetHatchHoleMinArea();
+    m_ThievingSettings = aSource.GetThievingSettings();
+    m_Netcode = aSource.GetNetCode();
+    m_Name = aSource.GetZoneName();
+    m_ZoneBorderDisplayStyle = aSource.GetHatchStyle();
+    m_BorderHatchPitch = aSource.GetBorderHatchPitch();
+    m_ThermalReliefGap = aSource.GetThermalReliefGap();
+    m_ThermalReliefSpokeWidth = aSource.GetThermalReliefSpokeWidth();
+    m_padConnection = aSource.GetPadConnection();
+    m_cornerSmoothingType = aSource.GetCornerSmoothingType();
+    m_cornerRadius = aSource.GetCornerRadius();
+    m_isRuleArea = aSource.GetIsRuleArea();
+    m_placementAreaEnabled = aSource.GetPlacementAreaEnabled();
+    m_placementAreaSourceType = aSource.GetPlacementAreaSourceType();
+    m_placementAreaSource = aSource.GetPlacementAreaSource();
+    m_keepoutDoNotAllowZoneFills = aSource.GetDoNotAllowZoneFills();
+    m_keepoutDoNotAllowVias = aSource.GetDoNotAllowVias();
+    m_keepoutDoNotAllowTracks = aSource.GetDoNotAllowTracks();
+    m_keepoutDoNotAllowPads = aSource.GetDoNotAllowPads();
     m_keepoutDoNotAllowFootprints = aSource.GetDoNotAllowFootprints();
-    m_Locked                      = aSource.IsLocked();
-    m_removeIslands               = aSource.GetIslandRemovalMode();
-    m_minIslandArea               = aSource.GetMinIslandArea();
-    m_LayerProperties             = aSource.LayerProperties();
+    m_Locked = aSource.IsLocked();
+    m_removeIslands = aSource.GetIslandRemovalMode();
+    m_minIslandArea = aSource.GetMinIslandArea();
+    m_LayerProperties = aSource.LayerProperties();
 
     // Currently, the teardrop area type is not really a ZONE_SETTINGS parameter,
     // but a ZONE parameter only.
     // However it can be used in dialogs
-    m_TeardropType                = aSource.GetTeardropAreaType();
+    m_TeardropType = aSource.GetTeardropAreaType();
 
     m_Layers = aSource.GetLayerSet();
 
@@ -273,7 +308,7 @@ void ZONE_SETTINGS::SetCornerRadius( int aRadius )
 
 
 #ifdef __WXOSX_MAC__
-const static wxSize LAYER_BITMAP_SIZE( 28, 28 );  // wxCocoa impl unhappy if this isn't square...
+const static wxSize LAYER_BITMAP_SIZE( 28, 28 ); // wxCocoa impl unhappy if this isn't square...
 #else
 const static wxSize LAYER_BITMAP_SIZE( 24, 16 );
 #endif
@@ -293,7 +328,7 @@ const ZONE_SETTINGS& ZONE_SETTINGS::GetDefaultSettings()
 // zone settings dialogs.
 void ZONE_SETTINGS::SetupLayersList( wxDataViewListCtrl* aList, PCB_BASE_FRAME* aFrame, LSET aLayers )
 {
-    BOARD* board = aFrame->GetBoard();
+    BOARD*  board = aFrame->GetBoard();
     COLOR4D backgroundColor = aFrame->GetColorSettings()->GetColor( LAYER_PCB_BACKGROUND );
 
     wxDataViewColumn* checkColumn = aList->AppendToggleColumn( wxEmptyString, wxDATAVIEW_CELL_ACTIVATABLE,
@@ -313,9 +348,9 @@ void ZONE_SETTINGS::SetupLayersList( wxDataViewListCtrl* aList, PCB_BASE_FRAME* 
         textWidth = std::max( textWidth, KIUI::GetTextSize( layerName, aList ).x );
 
         COLOR4D layerColor = aFrame->GetColorSettings()->GetColor( layerID );
-        auto bitmap = COLOR_SWATCH::MakeBitmap( layerColor, backgroundColor, LAYER_BITMAP_SIZE,
-                                                CHECKERBOARD_SIZE, aList->GetBackgroundColour() );
-        wxIcon icon;
+        auto    bitmap = COLOR_SWATCH::MakeBitmap( layerColor, backgroundColor, LAYER_BITMAP_SIZE, CHECKERBOARD_SIZE,
+                                                   aList->GetBackgroundColour() );
+        wxIcon  icon;
         icon.CopyFromBitmap( bitmap );
 
         wxVector<wxVariant> row;
@@ -369,8 +404,8 @@ wxString LAYER_PROPERTIES_GRID_TABLE::GetValue( int aRow, int aCol )
 
     switch( aCol )
     {
-    case 1:  return m_frame->StringFromValue( offset.x, true );
-    case 2:  return m_frame->StringFromValue( offset.y, true );
+    case 1: return m_frame->StringFromValue( offset.x, true );
+    case 2: return m_frame->StringFromValue( offset.y, true );
 
     default:
         // we can't assert here because wxWidgets sometimes calls this without checking
@@ -386,8 +421,8 @@ void LAYER_PROPERTIES_GRID_TABLE::SetValue( int aRow, int aCol, const wxString& 
 
     switch( aCol )
     {
-    case 1:  offset.x = m_frame->ValueFromString( aValue );                           break;
-    case 2:  offset.y = m_frame->ValueFromString( aValue );                           break;
+    case 1: offset.x = m_frame->ValueFromString( aValue ); break;
+    case 2: offset.y = m_frame->ValueFromString( aValue ); break;
     default: wxFAIL_MSG( wxString::Format( wxT( "column %d isn't a long" ), aCol ) ); break;
     }
 
@@ -399,7 +434,7 @@ long LAYER_PROPERTIES_GRID_TABLE::GetValueAsLong( int aRow, int aCol )
 {
     switch( aCol )
     {
-    case 0:  return m_items[aRow].first;
+    case 0: return m_items[aRow].first;
     default: wxFAIL_MSG( wxString::Format( wxT( "column %d isn't a long" ), aCol ) ); return -1;
     }
 }
@@ -409,7 +444,7 @@ void LAYER_PROPERTIES_GRID_TABLE::SetValueAsLong( int aRow, int aCol, long aValu
 {
     switch( aCol )
     {
-    case 0:  m_items[aRow].first = ToLAYER_ID( (int) aValue );                        break;
+    case 0: m_items[aRow].first = ToLAYER_ID( (int) aValue ); break;
     default: wxFAIL_MSG( wxString::Format( wxT( "column %d isn't a long" ), aCol ) ); break;
     }
 }
@@ -431,17 +466,16 @@ bool LAYER_PROPERTIES_GRID_TABLE::AppendRows( size_t aNumRows [[maybe_unused]] )
 {
     PCB_LAYER_ID next = UNDEFINED_LAYER;
 
-    auto contains =
-            [&]( PCB_LAYER_ID candidate )
-            {
-                for( const auto& [l, props] : m_items )
-                {
-                    if( candidate == l )
-                        return true;
-                }
+    auto contains = [&]( PCB_LAYER_ID candidate )
+    {
+        for( const auto& [l, props] : m_items )
+        {
+            if( candidate == l )
+                return true;
+        }
 
-                return false;
-            };
+        return false;
+    };
 
     for( PCB_LAYER_ID layer : m_getLayersFunc().UIOrder() )
     {
@@ -489,5 +523,3 @@ void LAYER_PROPERTIES_GRID_TABLE::onUnitsChanged( wxCommandEvent& aEvent )
 
     aEvent.Skip();
 }
-
-

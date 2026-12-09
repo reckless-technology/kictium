@@ -38,7 +38,7 @@
 struct UNIT_PIN_MAP
 {
     int                                        unit = 0;
-    std::vector<std::pair<wxString, wxString>> pins;   // symbolPinNumber -> modelPinName
+    std::vector<std::pair<wxString, wxString>> pins; // symbolPinNumber -> modelPinName
 };
 
 
@@ -63,7 +63,7 @@ struct SIM_DECOMPOSITION
     };
 
     MODE                  mode = MODE::WHOLE_DEVICE;
-    std::vector<wxString> sharedModelPins;   // model-pin names common to all instances
+    std::vector<wxString> sharedModelPins; // model-pin names common to all instances
 
     static SIM_DECOMPOSITION Parse( const wxString& aField );
     wxString                 Format() const;
@@ -80,8 +80,7 @@ struct SIM_DECOMPOSITION
  *         symbol pin mapped to two different model pins).  Mapping different symbol pins to the
  *         same model pin within a unit is allowed.
  */
-std::vector<std::pair<wxString, wxString>> ParseSimPinsTokens( const wxString& aPins,
-                                                               const wxString& aRef );
+std::vector<std::pair<wxString, wxString>> ParseSimPinsTokens( const wxString& aPins, const wxString& aRef );
 
 
 class SIM_MODEL_MULTIUNIT;
@@ -99,8 +98,8 @@ class SPICE_GENERATOR_MULTIUNIT : public SPICE_GENERATOR
 public:
     using SPICE_GENERATOR::SPICE_GENERATOR;
 
-    std::string ModelName( const SPICE_ITEM& aItem ) const override;
-    std::string ModelLine( const SPICE_ITEM& aItem ) const override;
+    std::string              ModelName( const SPICE_ITEM& aItem ) const override;
+    std::string              ModelLine( const SPICE_ITEM& aItem ) const override;
     std::vector<std::string> CurrentNames( const SPICE_ITEM& aItem ) const override;
 
 private:
@@ -135,8 +134,7 @@ public:
      *         unsupported subcircuit instance parameters).
      */
     SIM_MODEL_MULTIUNIT( const SIM_MODEL& aBaseModel, const wxString& aBaseModelName,
-                         const std::vector<UNIT_PIN_MAP>& aUnitMaps,
-                         const std::vector<wxString>& aSharedModelPins );
+                         const std::vector<UNIT_PIN_MAP>& aUnitMaps, const std::vector<wxString>& aSharedModelPins );
 
     const wxString& GetSignature() const { return m_signature; }
     int             GetInstanceCount() const { return static_cast<int>( m_instances.size() ); }
@@ -145,13 +143,13 @@ private:
     struct INSTANCE
     {
         int                   unit = 0;
-        std::vector<wxString> nodes;   ///< one node per base-model pin, in base order
+        std::vector<wxString> nodes; ///< one node per base-model pin, in base order
     };
 
     wxString computeSignature() const;
 
-    wxString              m_baseModelName;   ///< name referenced by each inner instance line
-    wxString              m_signature;       ///< content-derived wrapper subckt name
+    wxString              m_baseModelName; ///< name referenced by each inner instance line
+    wxString              m_signature;     ///< content-derived wrapper subckt name
     std::vector<INSTANCE> m_instances;
 };
 

@@ -135,19 +135,14 @@ private:
      * from slot 1. The polygon shader reads only slot 0 and must be built without the instance
      * binding, or validation flags every polygon draw for the unbound slot.
      */
-    RHI_PipelineHandle createInstancedPipeline( const ShaderPair& aShaders,
-                                                bool aNegativeBlend = false,
-                                                bool aHasInstanceBinding = true,
-                                                bool aSingleCoverage = false,
-                                                bool aKnockoutMark = false,
-                                                bool aSquareAlpha = false,
+    RHI_PipelineHandle createInstancedPipeline( const ShaderPair& aShaders, bool aNegativeBlend = false,
+                                                bool aHasInstanceBinding = true, bool aSingleCoverage = false,
+                                                bool aKnockoutMark = false, bool aSquareAlpha = false,
                                                 bool aPremultiplied = false );
-    RHI_PipelineHandle createFullscreenPipeline(
-        const ShaderPair& aShaders, bool aBlendEnabled,
-        const std::vector<RHI_BIND_GROUP_LAYOUT_DESC>& aBindGroupLayouts = {},
-        bool aPremultipliedAlpha = false,
-        bool aRenderPassHasDepthStencil = false,
-        bool aSquareAlpha = false );
+    RHI_PipelineHandle createFullscreenPipeline( const ShaderPair& aShaders, bool aBlendEnabled,
+                                                 const std::vector<RHI_BIND_GROUP_LAYOUT_DESC>& aBindGroupLayouts = {},
+                                                 bool aPremultipliedAlpha = false,
+                                                 bool aRenderPassHasDepthStencil = false, bool aSquareAlpha = false );
 
     RHI_DEVICE& m_device;
     bool        m_initialized = false;
@@ -155,13 +150,13 @@ private:
     RHI_BindGroupLayoutHandle  m_frameUBOLayout;
     RHI_BIND_GROUP_LAYOUT_DESC m_frameUBOLayoutDesc;
 
-    RHI_BindGroupLayoutHandle  m_glyphLayout;
-    RHI_BIND_GROUP_LAYOUT_DESC m_glyphLayoutDesc;
+    RHI_BindGroupLayoutHandle       m_glyphLayout;
+    RHI_BIND_GROUP_LAYOUT_DESC      m_glyphLayoutDesc;
     std::vector<RHI_PipelineHandle> m_glyphPipelines;
 
-    RHI_BindGroupLayoutHandle  m_fullscreenUBOLayout;
-    RHI_BindGroupLayoutHandle  m_textureSamplerLayout;
-    RHI_BindGroupLayoutHandle  m_differenceLayout;
+    RHI_BindGroupLayoutHandle m_fullscreenUBOLayout;
+    RHI_BindGroupLayoutHandle m_textureSamplerLayout;
+    RHI_BindGroupLayoutHandle m_differenceLayout;
 
     static constexpr int DRAW_MODES = static_cast<int>( KIGFX::LAYER_DRAW_MODE::MARK ) + 1;
 

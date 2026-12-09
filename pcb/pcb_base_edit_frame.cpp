@@ -355,7 +355,7 @@ bool PCB_BASE_EDIT_FRAME::TryBefore( wxEvent& aEvent )
     if( wxGetKeyState( WXK_TAB ) )
 #else
     if( ( aEvent.GetEventType() == wxEVT_CHAR || aEvent.GetEventType() == wxEVT_CHAR_HOOK )
-            && static_cast<wxKeyEvent&>( aEvent ).GetKeyCode() == WXK_TAB )
+        && static_cast<wxKeyEvent&>( aEvent ).GetKeyCode() == WXK_TAB )
 #endif
     {
         // Ctrl+Tab and Ctrl+Shift+Tab belong to the document (or footprint) tabs in a frame that has them, whatever the
@@ -428,7 +428,7 @@ void PCB_BASE_EDIT_FRAME::SetBoard( BOARD* aBoard, PROGRESS_REPORTER* aReporter 
     if( is_new_board )
     {
         BOARD_DESIGN_SETTINGS& bds = aBoard->GetDesignSettings();
-        bds.m_DRCEngine            = std::make_shared<DRC_ENGINE>( aBoard, &bds );
+        bds.m_DRCEngine = std::make_shared<DRC_ENGINE>( aBoard, &bds );
     }
 
     // update the tool manager with the new board and its view.
@@ -437,8 +437,7 @@ void PCB_BASE_EDIT_FRAME::SetBoard( BOARD* aBoard, PROGRESS_REPORTER* aReporter 
         GetCanvas()->DisplayBoard( aBoard, aReporter );
 
         GetCanvas()->UpdateColors();
-        m_toolManager->SetEnvironment( aBoard, GetCanvas()->GetView(),
-                                       GetCanvas()->GetViewControls(), config(), this );
+        m_toolManager->SetEnvironment( aBoard, GetCanvas()->GetView(), GetCanvas()->GetViewControls(), config(), this );
 
         if( is_new_board )
             m_toolManager->ResetTools( TOOL_BASE::MODEL_RELOAD );
@@ -500,9 +499,14 @@ void PCB_BASE_EDIT_FRAME::CreateLayerTabBar( int aDockLayer )
 
     const wxSize best = m_layerTabBar->GetBestSize();
 
-    m_auimgr.AddPane( m_layerTabBar, EDA_PANE().HToolbar().Name( LayerTabBarPaneName() )
-                      .Bottom().Layer( aDockLayer )
-                      .MinSize( best ).BestSize( best ).Hide() );
+    m_auimgr.AddPane( m_layerTabBar, EDA_PANE()
+                                             .HToolbar()
+                                             .Name( LayerTabBarPaneName() )
+                                             .Bottom()
+                                             .Layer( aDockLayer )
+                                             .MinSize( best )
+                                             .BestSize( best )
+                                             .Hide() );
 }
 
 
@@ -1066,8 +1070,7 @@ void PCB_BASE_EDIT_FRAME::ToggleProperties()
 
     if( show )
     {
-        SetAuiPaneSize( m_auimgr, propertiesPaneInfo,
-                        settings->m_AuiPanels.properties_panel_width, -1 );
+        SetAuiPaneSize( m_auimgr, propertiesPaneInfo, settings->m_AuiPanels.properties_panel_width, -1 );
     }
     else
     {
@@ -1078,7 +1081,7 @@ void PCB_BASE_EDIT_FRAME::ToggleProperties()
 
 
 void PCB_BASE_EDIT_FRAME::GetContextualTextVars( BOARD_ITEM* aSourceItem, const wxString& aCrossRef,
-                                                 wxArrayString*  aTokens )
+                                                 wxArrayString* aTokens )
 {
     BOARD* board = aSourceItem->GetBoard();
 
@@ -1109,43 +1112,43 @@ void PCB_BASE_EDIT_FRAME::configureToolbars()
     PCB_BASE_FRAME::configureToolbars();
 
     // Layer selector
-    auto layerSelectorFactory =
-            [this]( ACTION_TOOLBAR* aToolbar )
-            {
-                if( !m_SelLayerBox )
+    auto layerSelectorFactory = [this]( ACTION_TOOLBAR* aToolbar )
+    {
+        if( !m_SelLayerBox )
+        {
+            m_SelLayerBox = new PCB_LAYER_BOX_SELECTOR( aToolbar, ID_ON_LAYER_SELECT );
+            m_SelLayerBox->SetBoardFrame( this );
+        }
+
+        m_SelLayerBox->SetToolTip( _( "+/- to switch" ) );
+        m_SelLayerBox->Resync();
+
+        aToolbar->Add( m_SelLayerBox );
+
+        // UI update handler for the control
+        aToolbar->Bind(
+                wxEVT_UPDATE_UI,
+                [this]( wxUpdateUIEvent& aEvent [[maybe_unused]] )
                 {
-                    m_SelLayerBox = new PCB_LAYER_BOX_SELECTOR( aToolbar, ID_ON_LAYER_SELECT );
-                    m_SelLayerBox->SetBoardFrame( this );
-                }
+                    if( m_SelLayerBox->GetCount() && ( m_SelLayerBox->GetLayerSelection() != GetActiveLayer() ) )
+                    {
+                        m_SelLayerBox->SetLayerSelection( GetActiveLayer() );
+                    }
+                },
+                m_SelLayerBox->GetId() );
 
-                m_SelLayerBox->SetToolTip( _( "+/- to switch" ) );
-                m_SelLayerBox->Resync();
+        // Event handler to respond to the user interacting with the control
+        aToolbar->Bind(
+                wxEVT_COMBOBOX,
+                [this]( wxCommandEvent& aEvent [[maybe_unused]] )
+                {
+                    SetActiveLayer( m_SelLayerBox->GetLayerIDSelection() );
 
-                aToolbar->Add( m_SelLayerBox );
-
-                // UI update handler for the control
-                aToolbar->Bind( wxEVT_UPDATE_UI,
-                                [this]( wxUpdateUIEvent& aEvent [[maybe_unused]] )
-                                    {
-                                        if( m_SelLayerBox->GetCount()
-                                            && ( m_SelLayerBox->GetLayerSelection() != GetActiveLayer() ) )
-                                        {
-                                            m_SelLayerBox->SetLayerSelection( GetActiveLayer() );
-                                        }
-                                    },
-                                m_SelLayerBox->GetId() );
-
-                // Event handler to respond to the user interacting with the control
-                aToolbar->Bind( wxEVT_COMBOBOX,
-                                [this]( wxCommandEvent& aEvent [[maybe_unused]] )
-                                    {
-                                        SetActiveLayer( m_SelLayerBox->GetLayerIDSelection() );
-
-                                        if( GetDisplayOptions().m_ContrastModeDisplay != HIGH_CONTRAST_MODE::NORMAL )
-                                            GetCanvas()->Refresh();
-                                    },
-                                m_SelLayerBox->GetId() );
-            };
+                    if( GetDisplayOptions().m_ContrastModeDisplay != HIGH_CONTRAST_MODE::NORMAL )
+                        GetCanvas()->Refresh();
+                },
+                m_SelLayerBox->GetId() );
+    };
 
     RegisterCustomToolbarControlFactory( ACTION_TOOLBAR_CONTROLS::layerSelector, layerSelectorFactory );
 }
@@ -1179,16 +1182,17 @@ void PCB_BASE_EDIT_FRAME::OpenVertexEditor( BOARD_ITEM* aItem )
     {
         m_vertexEditorPane = new PCB_VERTEX_EDITOR_PANE( this );
 
-        wxAuiPaneInfo paneInfo = EDA_PANE().Name( VertexEditorPaneName() )
-                                       .Float()
-                                       .Caption( _( "Edit Vertices" ) )
-                                       .PaneBorder( true )
-                                       .CloseButton( true )
-                                       .DestroyOnClose( true )
-                                       .Resizable( true )
-                                       .MinSize( FromDIP( wxSize( 260, 200 ) ) )
-                                       .BestSize( FromDIP( wxSize( 260, 320 ) ) )
-                                       .FloatingSize( FromDIP( wxSize( 320, 360 ) ) );
+        wxAuiPaneInfo paneInfo = EDA_PANE()
+                                         .Name( VertexEditorPaneName() )
+                                         .Float()
+                                         .Caption( _( "Edit Vertices" ) )
+                                         .PaneBorder( true )
+                                         .CloseButton( true )
+                                         .DestroyOnClose( true )
+                                         .Resizable( true )
+                                         .MinSize( FromDIP( wxSize( 260, 200 ) ) )
+                                         .BestSize( FromDIP( wxSize( 260, 320 ) ) )
+                                         .FloatingSize( FromDIP( wxSize( 320, 360 ) ) );
 
         m_auimgr.AddPane( m_vertexEditorPane, paneInfo );
         m_auimgr.Update();

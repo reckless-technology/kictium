@@ -18,13 +18,13 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
- /**
+/**
  * @file buffers_debug.cpp
  * @brief
  */
 
 #include "buffers_debug.h"
-#include <wx/image.h>   // Used for save an image to disk
+#include <wx/image.h> // Used for save an image to disk
 
 /**
  * The data given must have the size (width*height*3).
@@ -35,8 +35,8 @@
  * @param aXSize is the width of the buffer in pixels.
  * @param aYSize is the height of the buffer in pixels.
  */
-static void dbg_save_rgb_buffer( const wxString& aFileName, unsigned char *aRGBpixelBuffer,
-                                 unsigned int aXSize, unsigned int aYSize )
+static void dbg_save_rgb_buffer( const wxString& aFileName, unsigned char* aRGBpixelBuffer, unsigned int aXSize,
+                                 unsigned int aYSize )
 {
     wxImage image( aXSize, aYSize );
     image.SetData( aRGBpixelBuffer );
@@ -47,8 +47,7 @@ static void dbg_save_rgb_buffer( const wxString& aFileName, unsigned char *aRGBp
 
 
 static void dbg_save_rgb_a_buffer( const wxString& aFileName, unsigned char* aRGBpixelBuffer,
-                                   unsigned char* aAlphaBuffer, unsigned int aXSize,
-                                   unsigned int aYSize )
+                                   unsigned char* aAlphaBuffer, unsigned int aXSize, unsigned int aYSize )
 {
     wxImage image( aXSize, aYSize );
     image.SetData( aRGBpixelBuffer );
@@ -59,12 +58,12 @@ static void dbg_save_rgb_a_buffer( const wxString& aFileName, unsigned char* aRG
 }
 
 
-void DBG_SaveBuffer( const wxString& aFileName, const unsigned char *aInBuffer,
-                     unsigned int aXSize, unsigned int aYSize )
+void DBG_SaveBuffer( const wxString& aFileName, const unsigned char* aInBuffer, unsigned int aXSize,
+                     unsigned int aYSize )
 {
     const unsigned int wxh = aXSize * aYSize;
 
-    unsigned char *pixelbuffer = (unsigned char*) malloc( wxh * 3 );
+    unsigned char* pixelbuffer = (unsigned char*) malloc( wxh * 3 );
 
     for( unsigned int i = 0; i < wxh; ++i )
     {
@@ -80,16 +79,15 @@ void DBG_SaveBuffer( const wxString& aFileName, const unsigned char *aInBuffer,
 }
 
 
-void DBG_SaveBuffer( const wxString& aFileName, const float *aInBuffer,
-                     unsigned int aXSize, unsigned int aYSize )
+void DBG_SaveBuffer( const wxString& aFileName, const float* aInBuffer, unsigned int aXSize, unsigned int aYSize )
 {
     const unsigned int wxh = aXSize * aYSize;
 
-    unsigned char *pixelbuffer = (unsigned char*) malloc( wxh * 3 );
+    unsigned char* pixelbuffer = (unsigned char*) malloc( wxh * 3 );
 
     for( unsigned int i = 0; i < wxh; ++i )
     {
-        const unsigned char v = (unsigned char)glm::min( (int)(aInBuffer[i] * 255.0f), 255 );
+        const unsigned char v = (unsigned char) glm::min( (int) ( aInBuffer[i] * 255.0f ), 255 );
 
         // Set RGB value with all same values intensities
         pixelbuffer[i * 3 + 0] = v;
@@ -101,16 +99,15 @@ void DBG_SaveBuffer( const wxString& aFileName, const float *aInBuffer,
 }
 
 
-void DBG_SaveBuffer( const wxString& aFileName, const SFVEC3F *aInBuffer,
-                     unsigned int aXSize, unsigned int aYSize )
+void DBG_SaveBuffer( const wxString& aFileName, const SFVEC3F* aInBuffer, unsigned int aXSize, unsigned int aYSize )
 {
     const unsigned int wxh = aXSize * aYSize;
 
-    unsigned char *pixelbuffer = (unsigned char*) malloc( wxh * 3 );
+    unsigned char* pixelbuffer = (unsigned char*) malloc( wxh * 3 );
 
     for( unsigned int i = 0; i < wxh; ++i )
     {
-        const SFVEC3F &v = aInBuffer[i];
+        const SFVEC3F&     v = aInBuffer[i];
         const unsigned int ix3 = i * 3;
 
         // Set RGB value with all same values intensities
@@ -123,17 +120,16 @@ void DBG_SaveBuffer( const wxString& aFileName, const SFVEC3F *aInBuffer,
 }
 
 
-void DBG_SaveBuffer( const wxString& aFileName, const SFVEC4F *aInBuffer,
-                     unsigned int aXSize, unsigned int aYSize )
+void DBG_SaveBuffer( const wxString& aFileName, const SFVEC4F* aInBuffer, unsigned int aXSize, unsigned int aYSize )
 {
     const unsigned int wxh = aXSize * aYSize;
 
-    unsigned char *pixelbuffer = (unsigned char*) malloc( wxh * 4 );
-    unsigned char *alphabuffer = (unsigned char*) malloc( wxh );
+    unsigned char* pixelbuffer = (unsigned char*) malloc( wxh * 4 );
+    unsigned char* alphabuffer = (unsigned char*) malloc( wxh );
 
     for( unsigned int i = 0; i < wxh; ++i )
     {
-        const SFVEC4F &v = aInBuffer[i];
+        const SFVEC4F&     v = aInBuffer[i];
         const unsigned int ix3 = i * 3;
 
         // Set RGB value with all same values intensities
@@ -148,16 +144,16 @@ void DBG_SaveBuffer( const wxString& aFileName, const SFVEC4F *aInBuffer,
 }
 
 
-void DBG_SaveNormalsBuffer( const wxString& aFileName, const SFVEC3F *aInNormalsBuffer,
-                            unsigned int aXSize, unsigned int aYSize )
+void DBG_SaveNormalsBuffer( const wxString& aFileName, const SFVEC3F* aInNormalsBuffer, unsigned int aXSize,
+                            unsigned int aYSize )
 {
     const unsigned int wxh = aXSize * aYSize;
 
-    unsigned char *pixelbuffer = (unsigned char*) malloc( wxh * 3 );
+    unsigned char* pixelbuffer = (unsigned char*) malloc( wxh * 3 );
 
     for( unsigned int i = 0; i < wxh; ++i )
     {
-        const SFVEC3F &v = aInNormalsBuffer[i];
+        const SFVEC3F&     v = aInNormalsBuffer[i];
         const unsigned int ix3 = i * 3;
 
         // Set RGB value with all same values intensities

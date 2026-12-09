@@ -27,14 +27,14 @@
 #include <math/vector2d.h>
 
 /// Min and max page sizes for clamping, in mils.
-#define MIN_PAGE_SIZE_MILS          1000
-#define MAX_PAGE_SIZE_PCBNEW_MILS   48000
+#define MIN_PAGE_SIZE_MILS 1000
+#define MAX_PAGE_SIZE_PCBNEW_MILS 48000
 #define MAX_PAGE_SIZE_EESCHEMA_MILS 120000
 
 /// Min and max page sizes for clamping, in mm.
-#define MIN_PAGE_SIZE_MM            25.4
-#define MAX_PAGE_SIZE_PCBNEW_MM     48000*.0254
-#define MAX_PAGE_SIZE_EESCHEMA_MM   120000*.0254
+#define MIN_PAGE_SIZE_MM 25.4
+#define MAX_PAGE_SIZE_PCBNEW_MM 48000 * .0254
+#define MAX_PAGE_SIZE_EESCHEMA_MM 120000 * .0254
 
 class OUTPUTFORMATTER;
 
@@ -95,9 +95,9 @@ public:
     bool                  SetType( PAGE_SIZE_TYPE aPageSize, bool aIsPortrait = false );
     bool                  SetType( const wxString& aPageSize, bool aIsPortrait = false );
     const PAGE_SIZE_TYPE& GetType() const { return m_type; }
-    wxString       GetTypeAsString() const;
+    wxString              GetTypeAsString() const;
 
-    const wxString& GetPageFormatDescription() const { return m_description;  }
+    const wxString& GetPageFormatDescription() const { return m_description; }
 
     /**
      * @return True if the object has the default page settings which are A3, landscape.
@@ -125,20 +125,20 @@ public:
     /**
      * @return ws' style printing orientation (wxPORTRAIT or wxLANDSCAPE).
      */
-    wxPrintOrientation  GetWxOrientation() const { return IsPortrait() ? wxPORTRAIT : wxLANDSCAPE; }
+    wxPrintOrientation GetWxOrientation() const { return IsPortrait() ? wxPORTRAIT : wxLANDSCAPE; }
 
     /**
      * @return wxPrintData's style paper id associated with page type name.
      */
     wxPaperSize GetPaperId() const { return m_paper_id; }
 
-    void SetWidthMM(  double aWidthInMM ) { SetWidthMils( aWidthInMM * 1000 / 25.4 ); }
-    void SetWidthMils(  double aWidthInMils );
+    void   SetWidthMM( double aWidthInMM ) { SetWidthMils( aWidthInMM * 1000 / 25.4 ); }
+    void   SetWidthMils( double aWidthInMils );
     double GetWidthMils() const { return m_size.x; }
     double GetWidthMM() const { return m_size.x * 25.4 / 1000; }
 
-    void SetHeightMM( double aHeightInMM ) { SetHeightMils( aHeightInMM * 1000 / 25.4 ); }
-    void SetHeightMils( double aHeightInMils );
+    void   SetHeightMM( double aHeightInMM ) { SetHeightMils( aHeightInMM * 1000 / 25.4 ); }
+    void   SetHeightMils( double aHeightInMils );
     double GetHeightMils() const { return m_size.y; }
     double GetHeightMM() const { return m_size.y * 25.4 / 1000; }
 
@@ -211,20 +211,20 @@ protected:
     PAGE_INFO( const VECTOR2D& aSizeMils, const PAGE_SIZE_TYPE& aType, wxPaperSize aPaperId,
                const wxString& aDescription = wxEmptyString );
 
-    void    updatePortrait();
+    void updatePortrait();
 
 private:
     static std::vector<PAGE_INFO> standardPageSizes;
 
     // all dimensions here are in mils
 
-    PAGE_SIZE_TYPE m_type;             ///< paper type: A4, A3, etc.
-    VECTOR2D       m_size;             ///< mils
+    PAGE_SIZE_TYPE m_type; ///< paper type: A4, A3, etc.
+    VECTOR2D       m_size; ///< mils
 
-    bool           m_portrait;         ///< true if portrait, false if landscape
+    bool m_portrait; ///< true if portrait, false if landscape
 
-    wxPaperSize    m_paper_id;         ///< wx' style paper id.
-    wxString       m_description;      ///< more human friendly description of page size
+    wxPaperSize m_paper_id;    ///< wx' style paper id.
+    wxString    m_description; ///< more human friendly description of page size
 
     static double s_user_height;
     static double s_user_width;

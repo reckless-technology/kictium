@@ -46,8 +46,7 @@ static std::unique_ptr<DATABASE_BACKEND> odbcBackend( const std::string& aConnec
 
 BOOST_AUTO_TEST_CASE( Connect )
 {
-    std::string cs = fmt::format( "Driver={{SQLite3}};Database={}/database.sqlite",
-                                  QA_DATABASE_FILE_LOCATION );
+    std::string cs = fmt::format( "Driver={{SQLite3}};Database={}/database.sqlite", QA_DATABASE_FILE_LOCATION );
 
     // Construct and connect
     DATABASE_CONNECTION dc( odbcBackend( cs ), false );
@@ -101,8 +100,7 @@ BOOST_AUTO_TEST_CASE( Connect )
  */
 BOOST_AUTO_TEST_CASE( GeneratedColumns )
 {
-    std::string cs = fmt::format( "Driver={{SQLite3}};Database={}/database.sqlite",
-                                  QA_DATABASE_FILE_LOCATION );
+    std::string cs = fmt::format( "Driver={{SQLite3}};Database={}/database.sqlite", QA_DATABASE_FILE_LOCATION );
 
     DATABASE_CONNECTION dc( odbcBackend( cs ) );
     BOOST_CHECK( dc.IsConnected() );
@@ -143,10 +141,7 @@ struct SCRATCH_DATABASE
         std::filesystem::remove( m_path, ec );
     }
 
-    std::string ConnectionString() const
-    {
-        return fmt::format( "Driver={{SQLite3}};Database={}", m_path.string() );
-    }
+    std::string ConnectionString() const { return fmt::format( "Driver={{SQLite3}};Database={}", m_path.string() ); }
 
     void Execute( const std::string& aSql ) const
     {

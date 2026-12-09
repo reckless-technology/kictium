@@ -45,10 +45,11 @@
 #define ARG_LAYER_MAP "--layer-map"
 
 
-CLI::IMPORT_COMMAND::IMPORT_COMMAND() : COMMAND( "import" )
+CLI::IMPORT_COMMAND::IMPORT_COMMAND() :
+        COMMAND( "import" )
 {
-    m_argParser.add_description( UTF8STDSTR(
-            _( "Import non-KiCad board and/or schematic files into a new KiCad project" ) ) );
+    m_argParser.add_description(
+            UTF8STDSTR( _( "Import non-KiCad board and/or schematic files into a new KiCad project" ) ) );
 
     m_argParser.add_argument( ARG_INPUT )
             .help( UTF8STDSTR( _( "Input file(s) to import; each is autodetected as a board or "
@@ -75,7 +76,7 @@ CLI::IMPORT_COMMAND::IMPORT_COMMAND() : COMMAND( "import" )
 int CLI::IMPORT_COMMAND::doPerform( KIWAY& aKiway )
 {
     std::vector<std::string> rawInputs = m_argParser.get<std::vector<std::string>>( ARG_INPUT );
-    wxString outputArg = From_UTF8( m_argParser.get<std::string>( ARG_OUTPUT ).c_str() );
+    wxString                 outputArg = From_UTF8( m_argParser.get<std::string>( ARG_OUTPUT ).c_str() );
 
     if( rawInputs.empty() )
     {
@@ -89,7 +90,7 @@ int CLI::IMPORT_COMMAND::doPerform( KIWAY& aKiway )
         inputFiles.push_back( From_UTF8( raw.c_str() ) );
 
     std::map<wxString, wxString> layerMap;
-    wxString layerMapFile = From_UTF8( m_argParser.get<std::string>( ARG_LAYER_MAP ).c_str() );
+    wxString                     layerMapFile = From_UTF8( m_argParser.get<std::string>( ARG_LAYER_MAP ).c_str() );
 
     if( !layerMapFile.IsEmpty() )
     {
@@ -122,8 +123,7 @@ int CLI::IMPORT_COMMAND::doPerform( KIWAY& aKiway )
     projectFn.SetExt( FILEEXT::ProjectFileExtension );
     projectFn.MakeAbsolute();
 
-    if( !projectFn.DirExists()
-        && !wxFileName::Mkdir( projectFn.GetPath(), wxS_DIR_DEFAULT, wxPATH_MKDIR_FULL ) )
+    if( !projectFn.DirExists() && !wxFileName::Mkdir( projectFn.GetPath(), wxS_DIR_DEFAULT, wxPATH_MKDIR_FULL ) )
     {
         wxFprintf( stderr, _( "Could not create output directory: %s\n" ), projectFn.GetPath() );
         return EXIT_CODES::ERR_INVALID_OUTPUT_CONFLICT;
@@ -150,13 +150,13 @@ int CLI::IMPORT_COMMAND::doPerform( KIWAY& aKiway )
     }
     REPORTER& reporter = CLI_REPORTER::GetInstance();
 
-    bool haveBoard = false;
-    bool haveSch = false;
+    bool                        haveBoard = false;
+    bool                        haveSch = false;
     std::vector<FILE_INFO_PAIR> boards;
-    int  retCode = EXIT_CODES::SUCCESS;
+    int                         retCode = EXIT_CODES::SUCCESS;
 
     std::map<wxString, wxString> netNameMap;
-    wxString boardInput;
+    wxString                     boardInput;
 
     // The boards of a multi-board archive: imported once the schematic has supplied its names, as a
     // single board is
@@ -323,8 +323,10 @@ int CLI::IMPORT_COMMAND::doPerform( KIWAY& aKiway )
 
         if( haveBoard && haveSch )
         {
-            wxFprintf( stderr, _( "Could not import '%s': a board and a schematic have already "
-                                  "been imported for this project\n" ), input );
+            wxFprintf( stderr,
+                       _( "Could not import '%s': a board and a schematic have already "
+                          "been imported for this project\n" ),
+                       input );
         }
         else
         {
@@ -435,14 +437,12 @@ int CLI::IMPORT_COMMAND::doPerform( KIWAY& aKiway )
 
         if( mgr.SaveProject( projectFn.GetFullPath() ) )
         {
-            reporter.Report( wxString::Format( _( "Created project '%s'\n" ),
-                                               projectFn.GetFullPath() ),
+            reporter.Report( wxString::Format( _( "Created project '%s'\n" ), projectFn.GetFullPath() ),
                              RPT_SEVERITY_INFO );
         }
         else
         {
-            wxFprintf( stderr, _( "Failed to write project file: %s\n" ),
-                       projectFn.GetFullPath() );
+            wxFprintf( stderr, _( "Failed to write project file: %s\n" ), projectFn.GetFullPath() );
             retCode = EXIT_CODES::ERR_INVALID_OUTPUT_CONFLICT;
         }
     }

@@ -38,9 +38,9 @@
 
 // It works for table data on clipboard for an Excel spreadsheet,
 // why not us too for now.
-#define COL_SEP     wxT( '\t' )
-#define ROW_SEP     wxT( '\n' )
-#define ROW_SEP_R   wxT( '\r' )
+#define COL_SEP wxT( '\t' )
+#define ROW_SEP wxT( '\n' )
+#define ROW_SEP_R wxT( '\r' )
 
 
 // wxBitmapComboBox is a native wxComboBox on GTK and MSW but a generic wxComboCtrl on macOS
@@ -110,9 +110,8 @@ void GRID_TRICKS::init()
 bool GRID_TRICKS::isTextEntry( int aRow, int aCol )
 {
     wxGridCellEditor* editor = m_grid->GetCellEditor( aRow, aCol );
-    bool              retval = ( dynamic_cast<wxGridCellTextEditor*>( editor )
-                              || dynamic_cast<GRID_CELL_STC_EDITOR*>( editor )
-                              || dynamic_cast<GRID_CELL_TEXT_BUTTON*>( editor ) );
+    bool retval = ( dynamic_cast<wxGridCellTextEditor*>( editor ) || dynamic_cast<GRID_CELL_STC_EDITOR*>( editor )
+                    || dynamic_cast<GRID_CELL_TEXT_BUTTON*>( editor ) );
 
     editor->DecRef();
     return retval;
@@ -122,9 +121,9 @@ bool GRID_TRICKS::isTextEntry( int aRow, int aCol )
 bool GRID_TRICKS::isChoiceEditor( int aRow, int aCol )
 {
     wxGridCellEditor* editor = m_grid->GetCellEditor( aRow, aCol );
-    bool              retval = ( dynamic_cast<wxGridCellChoiceEditor*>( editor )
-                              || dynamic_cast<GRID_CELL_ICON_TEXT_POPUP*>( editor )
-                              || dynamic_cast<GRID_CELL_COMBOBOX*>( editor ) );
+    bool              retval =
+            ( dynamic_cast<wxGridCellChoiceEditor*>( editor ) || dynamic_cast<GRID_CELL_ICON_TEXT_POPUP*>( editor )
+              || dynamic_cast<GRID_CELL_COMBOBOX*>( editor ) );
 
     editor->DecRef();
     return retval;
@@ -187,11 +186,11 @@ bool GRID_TRICKS::toggleCell( int aRow, int aCol, bool aPreserveSelection )
         wxGridTableBase* model = m_grid->GetTable();
 
         if( model->CanGetValueAs( aRow, aCol, wxGRID_VALUE_BOOL )
-                && model->CanSetValueAs( aRow, aCol, wxGRID_VALUE_BOOL ) )
+            && model->CanSetValueAs( aRow, aCol, wxGRID_VALUE_BOOL ) )
         {
             model->SetValueAsBool( aRow, aCol, !model->GetValueAsBool( aRow, aCol ) );
         }
-        else    // fall back to string processing
+        else // fall back to string processing
         {
             if( model->GetValue( aRow, aCol ) == wxT( "1" ) )
                 model->SetValue( aRow, aCol, wxT( "0" ) );
@@ -801,7 +800,7 @@ void GRID_TRICKS::onGridMotion( wxMouseEvent& aEvent )
     // Always skip the event
     aEvent.Skip();
 
-    wxPoint pt  = aEvent.GetPosition();
+    wxPoint pt = aEvent.GetPosition();
     wxPoint pos = m_grid->CalcUnscrolledPosition( wxPoint( pt.x, pt.y ) );
 
     int col = m_grid->XToCol( pos.x );
@@ -850,11 +849,11 @@ void GRID_TRICKS::getSelectedArea()
         return;
     }
 
-    wxGridCellCoordsArray topLeft  = m_grid->GetSelectionBlockTopLeft();
+    wxGridCellCoordsArray topLeft = m_grid->GetSelectionBlockTopLeft();
     wxGridCellCoordsArray botRight = m_grid->GetSelectionBlockBottomRight();
 
-    wxArrayInt  cols = m_grid->GetSelectedCols();
-    wxArrayInt  rows = m_grid->GetSelectedRows();
+    wxArrayInt cols = m_grid->GetSelectedCols();
+    wxArrayInt rows = m_grid->GetSelectedRows();
 
     if( topLeft.Count() && botRight.Count() )
     {
@@ -888,7 +887,7 @@ void GRID_TRICKS::getSelectedArea()
 }
 
 
-void GRID_TRICKS::onGridCellRightClick( wxGridEvent& aEvent  )
+void GRID_TRICKS::onGridCellRightClick( wxGridEvent& aEvent )
 {
     if( !m_grid->CommitPendingChanges( !m_columnBulkEditEnabled ) )
         return;
@@ -928,7 +927,7 @@ void GRID_TRICKS::onGridLabelLeftClick( wxGridEvent& aEvent )
 }
 
 
-void GRID_TRICKS::onGridLabelRightClick( wxGridEvent&  )
+void GRID_TRICKS::onGridLabelRightClick( wxGridEvent& )
 {
     wxMenu menu;
 
@@ -947,47 +946,42 @@ void GRID_TRICKS::showPopupMenu( wxMenu& menu, wxGridEvent& aEvent [[maybe_unuse
 {
     menu.Append( GRIDTRICKS_ID_CUT, _( "Cut" ) + "\tCtrl+X",
                  _( "Clear selected cells placing original contents on clipboard" ) );
-    menu.Append( GRIDTRICKS_ID_COPY, _( "Copy" ) + "\tCtrl+C",
-                 _( "Copy selected cells to clipboard" ) );
+    menu.Append( GRIDTRICKS_ID_COPY, _( "Copy" ) + "\tCtrl+C", _( "Copy selected cells to clipboard" ) );
 
     if( m_multiCellEditEnabled )
     {
         menu.Append( GRIDTRICKS_ID_PASTE, _( "Paste" ) + "\tCtrl+V",
                      _( "Paste clipboard cells to matrix at current cell" ) );
-        menu.Append( GRIDTRICKS_ID_DELETE, _( "Delete" ) + "\tDel",
-                     _( "Clear contents of selected cells" ) );
+        menu.Append( GRIDTRICKS_ID_DELETE, _( "Delete" ) + "\tDel", _( "Clear contents of selected cells" ) );
     }
 
-    menu.Append( GRIDTRICKS_ID_SELECT, _( "Select All" ) + "\tCtrl+A",
-                 _( "Select all cells" ) );
+    menu.Append( GRIDTRICKS_ID_SELECT, _( "Select All" ) + "\tCtrl+A", _( "Select all cells" ) );
 
-    menu.Enable( GRIDTRICKS_ID_CUT,  false );
+    menu.Enable( GRIDTRICKS_ID_CUT, false );
     menu.Enable( GRIDTRICKS_ID_DELETE, false );
     menu.Enable( GRIDTRICKS_ID_PASTE, false );
 
     getSelectedArea();
 
-    auto anyCellsWritable =
-            [&]()
+    auto anyCellsWritable = [&]()
+    {
+        for( int row = m_sel_row_start; row < m_sel_row_start + m_sel_row_count; ++row )
+        {
+            for( int col = m_sel_col_start; col < m_sel_col_start + m_sel_col_count; ++col )
             {
-                for( int row = m_sel_row_start; row < m_sel_row_start + m_sel_row_count; ++row )
+                if( !isReadOnly( row, col ) && ( isTextEntry( row, col ) || isChoiceEditor( row, col ) ) )
                 {
-                    for( int col = m_sel_col_start; col < m_sel_col_start + m_sel_col_count; ++col )
-                    {
-                        if( !isReadOnly( row, col )
-                            && ( isTextEntry( row, col ) || isChoiceEditor( row, col ) ) )
-                        {
-                            return true;
-                        }
-                    }
+                    return true;
                 }
+            }
+        }
 
-                return false;
-            };
+        return false;
+    };
 
     if( anyCellsWritable() )
     {
-        menu.Enable( GRIDTRICKS_ID_CUT,  true );
+        menu.Enable( GRIDTRICKS_ID_CUT, true );
         menu.Enable( GRIDTRICKS_ID_DELETE, true );
     }
 
@@ -997,8 +991,7 @@ void GRID_TRICKS::showPopupMenu( wxMenu& menu, wxGridEvent& aEvent [[maybe_unuse
 
     if( wxTheClipboard->Open() )
     {
-        if( wxTheClipboard->IsSupported( wxDF_TEXT )
-            || wxTheClipboard->IsSupported( wxDF_UNICODETEXT ) )
+        if( wxTheClipboard->IsSupported( wxDF_TEXT ) || wxTheClipboard->IsSupported( wxDF_UNICODETEXT ) )
         {
             if( m_grid->IsEditable() )
                 menu.Enable( GRIDTRICKS_ID_PASTE, true );
@@ -1020,32 +1013,22 @@ void GRID_TRICKS::onPopupSelection( wxCommandEvent& event )
 
 void GRID_TRICKS::doPopupSelection( wxCommandEvent& event )
 {
-    int     menu_id = event.GetId();
+    int menu_id = event.GetId();
 
     // assume getSelectedArea() was called by rightClickPopupMenu() and there's
     // no way to have gotten here without that having been called.
 
     switch( menu_id )
     {
-    case GRIDTRICKS_ID_CUT:
-        cutcopy( true, true );
-        break;
+    case GRIDTRICKS_ID_CUT: cutcopy( true, true ); break;
 
-    case GRIDTRICKS_ID_COPY:
-        cutcopy( true, false );
-        break;
+    case GRIDTRICKS_ID_COPY: cutcopy( true, false ); break;
 
-    case GRIDTRICKS_ID_DELETE:
-        cutcopy( false, true );
-        break;
+    case GRIDTRICKS_ID_DELETE: cutcopy( false, true ); break;
 
-    case GRIDTRICKS_ID_PASTE:
-        paste_clipboard();
-        break;
+    case GRIDTRICKS_ID_PASTE: paste_clipboard(); break;
 
-    case GRIDTRICKS_ID_SELECT:
-        m_grid->SelectAll();
-        break;
+    case GRIDTRICKS_ID_SELECT: m_grid->SelectAll(); break;
 
     default:
         if( menu_id >= GRIDTRICKS_FIRST_SHOWHIDE && m_grid->CommitPendingChanges( false ) )
@@ -1184,12 +1167,11 @@ void GRID_TRICKS::onCharHook( wxKeyEvent& ev )
 
             if( wxTheClipboard->Open() )
             {
-                if( wxTheClipboard->IsSupported( wxDF_TEXT )
-                    || wxTheClipboard->IsSupported( wxDF_UNICODETEXT ) )
+                if( wxTheClipboard->IsSupported( wxDF_TEXT ) || wxTheClipboard->IsSupported( wxDF_UNICODETEXT ) )
                 {
                     wxTextDataObject data;
                     wxTheClipboard->GetData( data );
-                    wxString         text = data.GetText();
+                    wxString text = data.GetText();
 
                     bool hasMultipleCells = text.Contains( COL_SEP ) || text.Contains( ROW_SEP );
 
@@ -1315,10 +1297,10 @@ void GRID_TRICKS::onKeyDown( wxKeyEvent& ev )
         // If the user can select the individual cells, toggle each cell selected
         else if( m_grid->GetSelectionMode() == wxGrid::wxGridSelectCells )
         {
-            wxArrayInt            rowSel   = m_grid->GetSelectedRows();
-            wxArrayInt            colSel   = m_grid->GetSelectedCols();
-            wxGridCellCoordsArray cellSel  = m_grid->GetSelectedCells();
-            wxGridCellCoordsArray topLeft  = m_grid->GetSelectionBlockTopLeft();
+            wxArrayInt            rowSel = m_grid->GetSelectedRows();
+            wxArrayInt            colSel = m_grid->GetSelectedCols();
+            wxGridCellCoordsArray cellSel = m_grid->GetSelectedCells();
+            wxGridCellCoordsArray topLeft = m_grid->GetSelectionBlockTopLeft();
             wxGridCellCoordsArray botRight = m_grid->GetSelectionBlockBottomRight();
 
             // Iterate over every individually selected cell and try to toggle it
@@ -1345,7 +1327,7 @@ void GRID_TRICKS::onKeyDown( wxKeyEvent& ev )
             for( unsigned int blockInd = 0; blockInd < topLeft.GetCount(); blockInd++ )
             {
                 wxGridCellCoords start = topLeft[blockInd];
-                wxGridCellCoords end   = botRight[blockInd];
+                wxGridCellCoords end = botRight[blockInd];
 
                 for( int row = start.GetRow(); row <= end.GetRow(); row++ )
                 {
@@ -1421,10 +1403,9 @@ void GRID_TRICKS::paste_clipboard()
 
     if( m_grid->IsEditable() && ( wxTheClipboard->IsOpened() || wxTheClipboard->Open() ) )
     {
-        if( wxTheClipboard->IsSupported( wxDF_TEXT )
-            || wxTheClipboard->IsSupported( wxDF_UNICODETEXT ) )
+        if( wxTheClipboard->IsSupported( wxDF_TEXT ) || wxTheClipboard->IsSupported( wxDF_UNICODETEXT ) )
         {
-            wxTextDataObject    data;
+            wxTextDataObject data;
 
             wxTheClipboard->GetData( data );
 
@@ -1449,15 +1430,15 @@ void GRID_TRICKS::paste_text( const wxString& cb_text )
     if( !m_multiCellEditEnabled )
         return;
 
-    wxGridTableBase*   tbl = m_grid->GetTable();
+    wxGridTableBase* tbl = m_grid->GetTable();
 
     const int cur_row = m_grid->GetGridCursorRow();
     const int cur_col = m_grid->GetGridCursorCol();
-    int start_row;
-    int end_row;
-    int start_col;
-    int end_col;
-    bool is_selection = false;
+    int       start_row;
+    int       end_row;
+    int       start_col;
+    int       end_col;
+    bool      is_selection = false;
 
     if( cur_row < 0 || cur_col < 0 )
     {
@@ -1511,7 +1492,7 @@ void GRID_TRICKS::paste_text( const wxString& cb_text )
         end_col = start_col; // end_col actual value calculates later
     }
 
-    for( int row = start_row;  row < end_row;  ++row )
+    for( int row = start_row; row < end_row; ++row )
     {
         // If number of selected rows is larger than the count of rows on the clipboard, paste
         // again and again until the end of the selection is reached.
@@ -1525,7 +1506,7 @@ void GRID_TRICKS::paste_text( const wxString& cb_text )
         if( !is_selection )
             end_col = cur_col + cols.CountTokens();
 
-        for( int col = start_col;  col < end_col && col < tbl->GetNumberCols();  ++col )
+        for( int col = start_col; col < end_col && col < tbl->GetNumberCols(); ++col )
         {
             // Skip hidden columns
             if( !m_grid->IsColShown( col ) )
@@ -1573,16 +1554,16 @@ void GRID_TRICKS::cutcopy( bool doCopy, bool doDelete )
     if( doCopy && !wxTheClipboard->Open() )
         return;
 
-    wxGridTableBase*    tbl = m_grid->GetTable();
-    wxString            txt;
+    wxGridTableBase* tbl = m_grid->GetTable();
+    wxString         txt;
 
     // fill txt with a format that is compatible with most spreadsheets
-    for( int row = m_sel_row_start;  row < m_sel_row_start + m_sel_row_count;  ++row )
+    for( int row = m_sel_row_start; row < m_sel_row_start + m_sel_row_count; ++row )
     {
         if( row != m_sel_row_start )
             txt += ROW_SEP;
 
-        for( int col = m_sel_col_start;  col < m_sel_col_start + m_sel_col_count; ++col )
+        for( int col = m_sel_col_start; col < m_sel_col_start + m_sel_col_count; ++col )
         {
             if( !m_grid->IsColShown( col ) )
                 continue;
@@ -1593,7 +1574,7 @@ void GRID_TRICKS::cutcopy( bool doCopy, bool doDelete )
             if( selected )
                 txt += tbl->GetValue( row, col );
 
-            if( col < m_sel_col_start + m_sel_col_count - 1 )   // that was not last column
+            if( col < m_sel_col_start + m_sel_col_count - 1 ) // that was not last column
                 txt += COL_SEP;
 
             if( doDelete && selected )
@@ -1634,7 +1615,7 @@ void GRID_TRICKS::onUpdateUI( wxUpdateUIEvent& event )
 
     if( m_grid->GetSelectionMode() == wxGrid::wxGridSelectRows )
     {
-        int cursorRow = m_grid->GetGridCursorRow();
+        int  cursorRow = m_grid->GetGridCursorRow();
         bool cursorInSelectedRow = false;
 
         for( int row : m_grid->GetSelectedRows() )

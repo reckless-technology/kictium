@@ -186,7 +186,8 @@ BOOST_AUTO_TEST_CASE( SpecctraExportRotatedFootprintKeepout )
     BOARD     board;
 
     // A board outline, which the export requires.
-    const VECTOR2I corners[4] = { { 0, 0 }, { pcbIUScale.mmToIU( 150 ), 0 },
+    const VECTOR2I corners[4] = { { 0, 0 },
+                                  { pcbIUScale.mmToIU( 150 ), 0 },
                                   { pcbIUScale.mmToIU( 150 ), pcbIUScale.mmToIU( 100 ) },
                                   { 0, pcbIUScale.mmToIU( 100 ) } };
 
@@ -378,7 +379,7 @@ BOOST_AUTO_TEST_CASE( SpecctraExportReporterCapturesOutlineWarning )
     std::unique_ptr<BOARD> board = std::make_unique<BOARD>();
 
     WX_STRING_REPORTER reporter;
-    TEMP_FILE out( wxT( "kicad_specctra_reporter_" ) );
+    TEMP_FILE          out( wxT( "kicad_specctra_reporter_" ) );
     BOOST_REQUIRE_NO_THROW( ExportBoardToSpecctraFile( board.get(), out.WxStr(), &reporter ) );
 
     BOOST_CHECK( reporter.GetMessages().Contains( wxT( "Board outline is malformed" ) ) );

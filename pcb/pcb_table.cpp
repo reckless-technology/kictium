@@ -29,7 +29,7 @@
 #include <geometry/shape_compound.h>
 #include <geometry/geometry_utils.h>
 #include <convert_basic_shapes_to_polygon.h>
-#include <pcb_painter.h>    // for PCB_RENDER_SETTINGS
+#include <pcb_painter.h> // for PCB_RENDER_SETTINGS
 #include <view/view.h>
 #include <properties/property.h>
 #include <properties/property_mgr.h>
@@ -138,11 +138,12 @@ BOARD_ITEM* PCB_TABLE::Duplicate( bool addToParentGroup, BOARD_COMMIT* aCommit )
     BOARD_ITEM* dupe = static_cast<BOARD_ITEM*>( Clone() );
     dupe->ResetUuid();
 
-    dupe->RunOnChildren( []( BOARD_ITEM* aChild )
-                   {
-                       aChild->ResetUuid();
-                   },
-                   RECURSE_MODE::NO_RECURSE );
+    dupe->RunOnChildren(
+            []( BOARD_ITEM* aChild )
+            {
+                aChild->ResetUuid();
+            },
+            RECURSE_MODE::NO_RECURSE );
 
     SetDuplicateGroup( dupe, addToParentGroup, aCommit );
 
@@ -324,7 +325,7 @@ void PCB_TABLE::SetPosition( const VECTOR2I& aPos )
 VECTOR2I PCB_TABLE::GetPosition() const
 {
     if( m_cells.empty() )
-        return VECTOR2I( 0, 0 );  // Return origin if table has no cells
+        return VECTOR2I( 0, 0 ); // Return origin if table has no cells
 
     return m_cells[0]->GetPosition();
 }
@@ -704,7 +705,7 @@ double PCB_TABLE::ViewGetLOD( int aLayer, const KIGFX::VIEW* aView ) const
 void PCB_TABLE::DrawBorders( const std::function<void( const VECTOR2I& aPt1, const VECTOR2I& aPt2,
                                                        const STROKE_PARAMS& aStroke )>& aCallback ) const
 {
-    if( m_cells.empty() )   // Shouldn't be possible....
+    if( m_cells.empty() ) // Shouldn't be possible....
         return;
 
     EDA_ANGLE             drawAngle = GetCell( 0, 0 )->GetDrawRotation();
@@ -712,7 +713,7 @@ void PCB_TABLE::DrawBorders( const std::function<void( const VECTOR2I& aPt1, con
     std::vector<VECTOR2I> bottomLeft = GetCell( GetRowCount() - 1, 0 )->GetCornersInSequence( drawAngle );
     std::vector<VECTOR2I> topRight = GetCell( 0, GetColCount() - 1 )->GetCornersInSequence( drawAngle );
     std::vector<VECTOR2I> botRight = GetCell( GetRowCount() - 1, GetColCount() - 1 )->GetCornersInSequence( drawAngle );
-    STROKE_PARAMS stroke;
+    STROKE_PARAMS         stroke;
 
     for( int col = 0; col < GetColCount() - 1; ++col )
     {
@@ -776,7 +777,8 @@ void PCB_TABLE::DrawBorders( const std::function<void( const VECTOR2I& aPt1, con
 }
 
 
-std::shared_ptr<SHAPE> PCB_TABLE::GetEffectiveShape( PCB_LAYER_ID aLayer [[maybe_unused]], FLASHING, DRC_CONSTRAINT_T ) const
+std::shared_ptr<SHAPE> PCB_TABLE::GetEffectiveShape( PCB_LAYER_ID aLayer [[maybe_unused]], FLASHING,
+                                                     DRC_CONSTRAINT_T ) const
 {
     EDA_ANGLE             angle = GetCell( 0, 0 )->GetDrawRotation();
     std::vector<VECTOR2I> topLeft = GetCell( 0, 0 )->GetCornersInSequence( angle );
@@ -846,7 +848,8 @@ void PCB_TABLE::TransformGraphicItemsToPolySet( SHAPE_POLY_SET& aBuffer, int aMa
                     if( currSettings == nullptr )
                         currSettings = &defaultRenderSettings;
 
-                    STROKE_PARAMS::Stroke( &seg, lineStyle, lineWidth, currSettings,
+                    STROKE_PARAMS::Stroke(
+                            &seg, lineStyle, lineWidth, currSettings,
                             [&]( VECTOR2I a, VECTOR2I b )
                             {
                                 if( a == b )
@@ -864,8 +867,8 @@ void PCB_TABLE::TransformGraphicItemsToPolySet( SHAPE_POLY_SET& aBuffer, int aMa
 }
 
 
-void PCB_TABLE::TransformShapeToPolySet( SHAPE_POLY_SET& aBuffer, PCB_LAYER_ID aLayer [[maybe_unused]],
-                                         int aClearance, int aMaxError, ERROR_LOC aErrorLoc,
+void PCB_TABLE::TransformShapeToPolySet( SHAPE_POLY_SET& aBuffer, PCB_LAYER_ID aLayer [[maybe_unused]], int aClearance,
+                                         int aMaxError, ERROR_LOC aErrorLoc,
                                          KIGFX::RENDER_SETTINGS* aRenderSettings ) const
 {
     if( aClearance <= 0 )
@@ -904,7 +907,8 @@ INSPECT_RESULT PCB_TABLE::Visit( INSPECTOR aInspector, void* aTestData, const st
 }
 
 
-wxString PCB_TABLE::GetItemDescription( UNITS_PROVIDER* aUnitsProvider [[maybe_unused]], bool aFull [[maybe_unused]] ) const
+wxString PCB_TABLE::GetItemDescription( UNITS_PROVIDER* aUnitsProvider [[maybe_unused]],
+                                        bool            aFull [[maybe_unused]] ) const
 {
     return wxString::Format( _( "%d column table" ), m_colCount );
 }
@@ -1097,11 +1101,11 @@ static struct PCB_TABLE_DESC
 
         if( lineStyleEnum.Choices().GetCount() == 0 )
         {
-            lineStyleEnum.Map( LINE_STYLE::SOLID,      _HKI( "Solid" ) )
-                         .Map( LINE_STYLE::DASH,       _HKI( "Dashed" ) )
-                         .Map( LINE_STYLE::DOT,        _HKI( "Dotted" ) )
-                         .Map( LINE_STYLE::DASHDOT,    _HKI( "Dash-Dot" ) )
-                         .Map( LINE_STYLE::DASHDOTDOT, _HKI( "Dash-Dot-Dot" ) );
+            lineStyleEnum.Map( LINE_STYLE::SOLID, _HKI( "Solid" ) )
+                    .Map( LINE_STYLE::DASH, _HKI( "Dashed" ) )
+                    .Map( LINE_STYLE::DOT, _HKI( "Dotted" ) )
+                    .Map( LINE_STYLE::DASHDOT, _HKI( "Dash-Dot" ) )
+                    .Map( LINE_STYLE::DASHDOTDOT, _HKI( "Dash-Dot-Dot" ) );
         }
 
         PROPERTY_MANAGER& propMgr = PROPERTY_MANAGER::Instance();
@@ -1112,65 +1116,66 @@ static struct PCB_TABLE_DESC
         propMgr.InheritsAfter( TYPE_HASH( PCB_TABLE ), TYPE_HASH( BOARD_ITEM ) );
         propMgr.InheritsAfter( TYPE_HASH( PCB_TABLE ), TYPE_HASH( BOARD_ITEM_CONTAINER ) );
 
-        propMgr.AddProperty( new PROPERTY<PCB_TABLE, int>( _HKI( "Start X" ),
-                    &PCB_TABLE::SetPositionX, &PCB_TABLE::GetPositionX, PROPERTY_DISPLAY::PT_COORD,
-                    ORIGIN_TRANSFORMS::ABS_X_COORD ) );
-        propMgr.AddProperty( new PROPERTY<PCB_TABLE, int>( _HKI( "Start Y" ),
-                    &PCB_TABLE::SetPositionY, &PCB_TABLE::GetPositionY, PROPERTY_DISPLAY::PT_COORD,
-                    ORIGIN_TRANSFORMS::ABS_Y_COORD ) );
+        propMgr.AddProperty( new PROPERTY<PCB_TABLE, int>( _HKI( "Start X" ), &PCB_TABLE::SetPositionX,
+                                                           &PCB_TABLE::GetPositionX, PROPERTY_DISPLAY::PT_COORD,
+                                                           ORIGIN_TRANSFORMS::ABS_X_COORD ) );
+        propMgr.AddProperty( new PROPERTY<PCB_TABLE, int>( _HKI( "Start Y" ), &PCB_TABLE::SetPositionY,
+                                                           &PCB_TABLE::GetPositionY, PROPERTY_DISPLAY::PT_COORD,
+                                                           ORIGIN_TRANSFORMS::ABS_Y_COORD ) );
 
         const wxString tableProps = _( "Table Properties" );
 
-        propMgr.AddProperty( new PROPERTY<PCB_TABLE, bool>( _HKI( "External Border" ),
-                    &PCB_TABLE::SetStrokeExternal, &PCB_TABLE::StrokeExternal ),
-                    tableProps )
+        propMgr.AddProperty( new PROPERTY<PCB_TABLE, bool>( _HKI( "External Border" ), &PCB_TABLE::SetStrokeExternal,
+                                                            &PCB_TABLE::StrokeExternal ),
+                             tableProps )
                 .SetIsCopyable();
 
         propMgr.AddProperty( new PROPERTY<PCB_TABLE, bool>( _HKI( "Header Border" ),
-                    &PCB_TABLE::SetStrokeHeaderSeparator, &PCB_TABLE::StrokeHeaderSeparator ),
-                    tableProps )
+                                                            &PCB_TABLE::SetStrokeHeaderSeparator,
+                                                            &PCB_TABLE::StrokeHeaderSeparator ),
+                             tableProps )
                 .SetIsCopyable();
 
-        propMgr.AddProperty( new PROPERTY<PCB_TABLE, int>( _HKI( "Border Width" ),
-                    &PCB_TABLE::SetBorderWidth, &PCB_TABLE::GetBorderWidth,
-                    PROPERTY_DISPLAY::PT_SIZE ),
-                    tableProps )
+        propMgr.AddProperty( new PROPERTY<PCB_TABLE, int>( _HKI( "Border Width" ), &PCB_TABLE::SetBorderWidth,
+                                                           &PCB_TABLE::GetBorderWidth, PROPERTY_DISPLAY::PT_SIZE ),
+                             tableProps )
                 .SetIsCopyable();
 
-        propMgr.AddProperty( new PROPERTY_ENUM<PCB_TABLE, LINE_STYLE>( _HKI( "Border Style" ),
-                    &PCB_TABLE::SetBorderStyle, &PCB_TABLE::GetBorderStyle ),
-                    tableProps )
+        propMgr.AddProperty( new PROPERTY_ENUM<PCB_TABLE, LINE_STYLE>(
+                                     _HKI( "Border Style" ), &PCB_TABLE::SetBorderStyle, &PCB_TABLE::GetBorderStyle ),
+                             tableProps )
                 .SetIsCopyable();
 
-        propMgr.AddProperty( new PROPERTY<PCB_TABLE, COLOR4D>( _HKI( "Border Color" ),
-                    &PCB_TABLE::SetBorderColor, &PCB_TABLE::GetBorderColor ),
-                    tableProps )
+        propMgr.AddProperty( new PROPERTY<PCB_TABLE, COLOR4D>( _HKI( "Border Color" ), &PCB_TABLE::SetBorderColor,
+                                                               &PCB_TABLE::GetBorderColor ),
+                             tableProps )
                 .SetIsCopyable();
 
-        propMgr.AddProperty( new PROPERTY<PCB_TABLE, bool>( _HKI( "Row Separators" ),
-                    &PCB_TABLE::SetStrokeRows, &PCB_TABLE::StrokeRows ),
-                    tableProps )
+        propMgr.AddProperty( new PROPERTY<PCB_TABLE, bool>( _HKI( "Row Separators" ), &PCB_TABLE::SetStrokeRows,
+                                                            &PCB_TABLE::StrokeRows ),
+                             tableProps )
                 .SetIsCopyable();
 
-        propMgr.AddProperty( new PROPERTY<PCB_TABLE, bool>( _HKI( "Cell Separators" ),
-                    &PCB_TABLE::SetStrokeColumns, &PCB_TABLE::StrokeColumns ),
-                    tableProps )
+        propMgr.AddProperty( new PROPERTY<PCB_TABLE, bool>( _HKI( "Cell Separators" ), &PCB_TABLE::SetStrokeColumns,
+                                                            &PCB_TABLE::StrokeColumns ),
+                             tableProps )
                 .SetIsCopyable();
 
-        propMgr.AddProperty( new PROPERTY<PCB_TABLE, int>( _HKI( "Separators Width" ),
-                    &PCB_TABLE::SetSeparatorsWidth, &PCB_TABLE::GetSeparatorsWidth,
-                    PROPERTY_DISPLAY::PT_SIZE ),
-                    tableProps )
+        propMgr.AddProperty( new PROPERTY<PCB_TABLE, int>( _HKI( "Separators Width" ), &PCB_TABLE::SetSeparatorsWidth,
+                                                           &PCB_TABLE::GetSeparatorsWidth, PROPERTY_DISPLAY::PT_SIZE ),
+                             tableProps )
                 .SetIsCopyable();
 
         propMgr.AddProperty( new PROPERTY_ENUM<PCB_TABLE, LINE_STYLE>( _HKI( "Separators Style" ),
-                    &PCB_TABLE::SetSeparatorsStyle, &PCB_TABLE::GetSeparatorsStyle ),
-                    tableProps )
+                                                                       &PCB_TABLE::SetSeparatorsStyle,
+                                                                       &PCB_TABLE::GetSeparatorsStyle ),
+                             tableProps )
                 .SetIsCopyable();
 
         propMgr.AddProperty( new PROPERTY<PCB_TABLE, COLOR4D>( _HKI( "Separators Color" ),
-                    &PCB_TABLE::SetSeparatorsColor, &PCB_TABLE::GetSeparatorsColor ),
-                    tableProps )
+                                                               &PCB_TABLE::SetSeparatorsColor,
+                                                               &PCB_TABLE::GetSeparatorsColor ),
+                             tableProps )
                 .SetIsCopyable();
     }
 } _PCB_TABLE_DESC;

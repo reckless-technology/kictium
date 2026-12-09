@@ -48,10 +48,10 @@ struct CLIPPER_Z_VALUE
         m_SecondArcIdx = aShapeIndices.second;
 
         auto offsetVal = [&]( ssize_t& aVal )
-                         {
-                             if( aVal >= 0 )
-                                 aVal += aOffset;
-                         };
+        {
+            if( aVal >= 0 )
+                aVal += aOffset;
+        };
 
         offsetVal( m_FirstArcIdx );
         offsetVal( m_SecondArcIdx );
@@ -77,7 +77,7 @@ struct CLIPPER_Z_VALUE
 class SHAPE_LINE_CHAIN : public SHAPE_LINE_CHAIN_BASE
 {
 public:
-    typedef std::vector<VECTOR2I>::iterator point_iter;
+    typedef std::vector<VECTOR2I>::iterator       point_iter;
     typedef std::vector<VECTOR2I>::const_iterator point_citer;
 
     /**
@@ -109,11 +109,11 @@ public:
         bool valid;
 
         INTERSECTION() :
-            index_our( -1 ),
-            index_their( -1 ),
-            is_corner_our( false ),
-            is_corner_their( false ),
-            valid( false )
+                index_our( -1 ),
+                index_their( -1 ),
+                is_corner_our( false ),
+                is_corner_their( false ),
+                valid( false )
         {
         }
     };
@@ -132,15 +132,14 @@ public:
         bool IsInside();
 
     private:
-
-        bool processVertex ( const VECTOR2I& ip, const VECTOR2I& ipNext );
+        bool processVertex( const VECTOR2I& ip, const VECTOR2I& ipNext );
 
         VECTOR2I m_point;
         VECTOR2I m_lastPoint;
         VECTOR2I m_firstPoint;
-        bool m_finished;
-        int m_state;
-        int m_count;
+        bool     m_finished;
+        int      m_state;
+        int      m_count;
     };
 
 
@@ -152,7 +151,8 @@ public:
             m_accuracy( 0 ),
             m_closed( false ),
             m_width( 0 )
-    {}
+    {
+    }
 
     SHAPE_LINE_CHAIN( const SHAPE_LINE_CHAIN& aShape ) :
             SHAPE_LINE_CHAIN_BASE( SH_LINE_CHAIN ),
@@ -163,7 +163,8 @@ public:
             m_closed( aShape.m_closed ),
             m_width( aShape.m_width ),
             m_bbox( aShape.m_bbox )
-    {}
+    {
+    }
 
     SHAPE_LINE_CHAIN( const std::vector<int>& aV );
 
@@ -171,12 +172,10 @@ public:
 
     SHAPE_LINE_CHAIN( const SHAPE_ARC& aArc, bool aClosed = false, std::optional<int> aMaxError = {} );
 
-    SHAPE_LINE_CHAIN( const Clipper2Lib::Path64& aPath,
-                      const std::vector<CLIPPER_Z_VALUE>& aZValueBuffer,
+    SHAPE_LINE_CHAIN( const Clipper2Lib::Path64& aPath, const std::vector<CLIPPER_Z_VALUE>& aZValueBuffer,
                       const std::vector<SHAPE_ARC>& aArcBuffer );
 
-    virtual ~SHAPE_LINE_CHAIN()
-    {}
+    virtual ~SHAPE_LINE_CHAIN() {}
 
     /**
      * Check if point \a aP lies closer to us than \a aClearance.
@@ -220,14 +219,12 @@ public:
      */
     bool ClosestPoints( const SHAPE_LINE_CHAIN& aOther, VECTOR2I& aPt0, VECTOR2I& aPt1 ) const;
 
-    static bool ClosestPoints( const point_citer& aMyStart, const point_citer& aMyEnd,
-                               const point_citer& aOtherStart, const point_citer& aOtherEnd,
-                               VECTOR2I& aPt0, VECTOR2I& aPt1, int64_t& aDistSq );
+    static bool ClosestPoints( const point_citer& aMyStart, const point_citer& aMyEnd, const point_citer& aOtherStart,
+                               const point_citer& aOtherEnd, VECTOR2I& aPt0, VECTOR2I& aPt1, int64_t& aDistSq );
 
-    static bool ClosestSegments( const VECTOR2I& aMyPrevPt, const point_citer& aMyStart,
-                                 const point_citer& aMyEnd, const VECTOR2I& aOtherPrevPt,
-                                 const point_citer& aOtherStart, const point_citer& aOtherEnd,
-                                 VECTOR2I& aPt0, VECTOR2I& aPt1, int64_t& aDistSq );
+    static bool ClosestSegments( const VECTOR2I& aMyPrevPt, const point_citer& aMyStart, const point_citer& aMyEnd,
+                                 const VECTOR2I& aOtherPrevPt, const point_citer& aOtherStart,
+                                 const point_citer& aOtherEnd, VECTOR2I& aPt0, VECTOR2I& aPt1, int64_t& aDistSq );
 
     /**
      * Finds closest points between segments of this and the other line chain. Doesn't guarantee
@@ -239,15 +236,14 @@ public:
      * @param[out] aPt1 closest point on the other line chain.
      * @return true, if the operation was successful.
      */
-    bool ClosestSegmentsFast( const SHAPE_LINE_CHAIN& aOther, VECTOR2I& aPt0,
-                              VECTOR2I& aPt1 ) const;
+    bool ClosestSegmentsFast( const SHAPE_LINE_CHAIN& aOther, VECTOR2I& aPt0, VECTOR2I& aPt1 ) const;
 
     SHAPE_LINE_CHAIN& operator=( const SHAPE_LINE_CHAIN& ) = default;
 
     // Move assignment operator
     SHAPE_LINE_CHAIN& operator=( SHAPE_LINE_CHAIN&& aOther ) noexcept
     {
-        if (this != &aOther)
+        if( this != &aOther )
         {
             SHAPE_LINE_CHAIN_BASE::operator=( aOther );
 
@@ -292,30 +288,21 @@ public:
     /**
      * @return true when our line is closed.
      */
-    bool IsClosed() const override
-    {
-        return m_closed;
-    }
+    bool IsClosed() const override { return m_closed; }
 
     /**
      * Set the width of all segments in the chain.
      *
      * @param aWidth is the width in internal units.
      */
-    void SetWidth( int aWidth ) override
-    {
-        m_width = aWidth;
-    }
+    void SetWidth( int aWidth ) override { m_width = aWidth; }
 
     /**
      * Get the current width of the segments in the chain.
      *
      * @return the width in internal units.
      */
-    int Width() const
-    {
-        return m_width;
-    }
+    int Width() const { return m_width; }
 
     /**
      * Return the number of segments in this line chain.
@@ -364,10 +351,7 @@ public:
      *
      * @return the number of points.
      */
-    int PointCount() const
-    {
-        return m_points.size();
-    }
+    int PointCount() const { return m_points.size(); }
 
     /**
      * Return a copy of the aIndex-th segment in the line chain.
@@ -430,26 +414,17 @@ public:
     /**
      * Return the last point in the line chain.
      */
-    const VECTOR2I& CLastPoint() const
-    {
-        return m_points[static_cast<size_t>( PointCount() ) - 1];
-    }
+    const VECTOR2I& CLastPoint() const { return m_points[static_cast<size_t>( PointCount() ) - 1]; }
 
     /**
      * @return the vector of stored arcs.
      */
-    const std::vector<SHAPE_ARC>& CArcs() const
-    {
-        return m_arcs;
-    }
+    const std::vector<SHAPE_ARC>& CArcs() const { return m_arcs; }
 
     /**
      * @return the vector of values indicating shape type and location.
      */
-    const std::vector<std::pair<ssize_t, ssize_t>>& CShapes() const
-    {
-        return m_shapes;
-    }
+    const std::vector<std::pair<ssize_t, ssize_t>>& CShapes() const { return m_shapes; }
 
     /// @copydoc SHAPE::BBox()
     const BOX2I BBox( int aClearance = 0 ) const override
@@ -471,10 +446,7 @@ public:
             m_bbox.Inflate( m_width );
     }
 
-    BOX2I* GetCachedBBox() const override
-    {
-        return &m_bbox;
-    }
+    BOX2I* GetCachedBBox() const override { return &m_bbox; }
 
     /**
      * Reverse point order in the line chain.
@@ -589,10 +561,7 @@ public:
      *
      * @param aIndex is the index of the point to be removed.
      */
-    void Remove( int aIndex )
-    {
-        Remove( aIndex, aIndex );
-    }
+    void Remove( int aIndex ) { Remove( aIndex, aIndex ); }
 
     /**
      * Remove the shape at the given index from the line chain.
@@ -644,9 +613,10 @@ public:
 
     struct compareOriginDistance
     {
-        compareOriginDistance( const VECTOR2I& aOrigin ):
-            m_origin( aOrigin )
-        {}
+        compareOriginDistance( const VECTOR2I& aOrigin ) :
+                m_origin( aOrigin )
+        {
+        }
 
         bool operator()( const INTERSECTION& aA, const INTERSECTION& aB )
         {
@@ -656,7 +626,7 @@ public:
         VECTOR2I m_origin;
     };
 
-    bool Intersects( const SEG& aSeg) const;
+    bool Intersects( const SEG& aSeg ) const;
     bool Intersects( const SHAPE_LINE_CHAIN& aChain ) const;
 
     /**
@@ -695,7 +665,7 @@ public:
      * @param aDist is the distance in internal units.
      * @return true if the point is equal to or closer than \a aDist to the line chain.
      */
-    bool CheckClearance( const VECTOR2I& aP, const int aDist) const;
+    bool CheckClearance( const VECTOR2I& aP, const int aDist ) const;
 
     /**
      * Check if the line chain is self-intersecting. Only processes line segments (not arcs).
@@ -804,10 +774,7 @@ public:
      */
     void Rotate( const EDA_ANGLE& aAngle, const VECTOR2I& aCenter = { 0, 0 } ) override;
 
-    bool IsSolid() const override
-    {
-        return false;
-    }
+    bool IsSolid() const override { return false; }
 
     const VECTOR2I PointAlong( int aPathLength ) const;
 
@@ -827,8 +794,8 @@ public:
      * @param aMid part between aStart and aEnd.
      * @param aPost part after the aEnd point.
      */
-    void Split( const VECTOR2I& aStart, const VECTOR2I& aEnd, SHAPE_LINE_CHAIN& aPre,
-                SHAPE_LINE_CHAIN& aMid, SHAPE_LINE_CHAIN& aPost ) const;
+    void Split( const VECTOR2I& aStart, const VECTOR2I& aEnd, SHAPE_LINE_CHAIN& aPre, SHAPE_LINE_CHAIN& aMid,
+                SHAPE_LINE_CHAIN& aPost ) const;
 
     /**
      * Creates line chains \a aLeft and \a aRight offset to this line chain.
@@ -840,14 +807,10 @@ public:
      * @param aRight right line chain output.
      * @param aSimplify set to run Simplify on the inflated polygon.
      */
-    bool OffsetLine( int aAmount, CORNER_STRATEGY aCornerStrategy, int aMaxError,
-                     SHAPE_LINE_CHAIN& aLeft, SHAPE_LINE_CHAIN& aRight,
-                     bool aSimplify = false ) const;
+    bool OffsetLine( int aAmount, CORNER_STRATEGY aCornerStrategy, int aMaxError, SHAPE_LINE_CHAIN& aLeft,
+                     SHAPE_LINE_CHAIN& aRight, bool aSimplify = false ) const;
 
-    size_t ArcCount() const
-    {
-        return m_arcs.size();
-    }
+    size_t ArcCount() const { return m_arcs.size(); }
 
     /**
      * Return the arc index for the given segment index.
@@ -860,10 +823,7 @@ public:
             return m_shapes[aSegment].first;
     }
 
-    const SHAPE_ARC& Arc( size_t aArc ) const
-    {
-        return m_arcs[aArc];
-    }
+    const SHAPE_ARC& Arc( size_t aArc ) const { return m_arcs[aArc]; }
 
     /**
      * Test if a point is shared between multiple shapes
@@ -882,21 +842,16 @@ public:
 
     using SHAPE::Distance;
 
-    int Distance( const VECTOR2I& aP, bool aOutlineOnly ) const
-    {
-        return sqrt( SquaredDistance( aP, aOutlineOnly ) );
-    }
+    int Distance( const VECTOR2I& aP, bool aOutlineOnly ) const { return sqrt( SquaredDistance( aP, aOutlineOnly ) ); }
 
-    virtual const VECTOR2I GetPoint( int aIndex ) const override { return CPoint(aIndex); }
-    virtual const SEG GetSegment( int aIndex ) const override { return CSegment(aIndex); }
-    virtual size_t GetPointCount() const override { return PointCount(); }
-    virtual size_t GetSegmentCount() const override { return SegmentCount(); }
+    virtual const VECTOR2I GetPoint( int aIndex ) const override { return CPoint( aIndex ); }
+    virtual const SEG      GetSegment( int aIndex ) const override { return CSegment( aIndex ); }
+    virtual size_t         GetPointCount() const override { return PointCount(); }
+    virtual size_t         GetSegmentCount() const override { return SegmentCount(); }
 
-    bool PointInside( const VECTOR2I& aPt, int aAccuracy = 0,
-                      bool aUseBBoxCache = false ) const override;
+    bool PointInside( const VECTOR2I& aPt, int aAccuracy = 0, bool aUseBBoxCache = false ) const override;
 
-    void TransformToPolygon( SHAPE_POLY_SET& aBuffer, int aError,
-                             ERROR_LOC aErrorLoc ) const override;
+    void TransformToPolygon( SHAPE_POLY_SET& aBuffer, int aError, ERROR_LOC aErrorLoc ) const override;
 
 protected:
     friend class SHAPE_POLY_SET;
@@ -948,9 +903,8 @@ protected:
     /**
      * Create a new Clipper2 path from the SHAPE_LINE_CHAIN in a given orientation
      */
-    Clipper2Lib::Path64 convertToClipper2( bool aRequiredOrientation,
-            std::vector<CLIPPER_Z_VALUE> &aZValueBuffer,
-            std::vector<SHAPE_ARC> &aArcBuffer ) const;
+    Clipper2Lib::Path64 convertToClipper2( bool aRequiredOrientation, std::vector<CLIPPER_Z_VALUE>& aZValueBuffer,
+                                           std::vector<SHAPE_ARC>& aArcBuffer ) const;
 
     /**
      * Fix indices of this chain to ensure arcs are not split between the end and start indices
@@ -963,7 +917,6 @@ protected:
     void mergeFirstLastPointIfNeeded();
 
 private:
-
     static const ssize_t SHAPE_IS_PT;
 
     static const std::pair<ssize_t, ssize_t> SHAPES_ARE_PT;

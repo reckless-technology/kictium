@@ -28,7 +28,7 @@
 #include <wx/bitmap.h>
 #include <wx/dcmemory.h>
 
-#define ALPHA_MAX 100   // the max value returned by the alpha (opacity) slider
+#define ALPHA_MAX 100                  // the max value returned by the alpha (opacity) slider
 #define SLOPE_AXIS ( bmsize.y / 5.28 ) // was 50 at 264 size
 
 using KIGFX::COLOR4D;
@@ -37,7 +37,7 @@ using KIGFX::COLOR4D;
 void configureSpinCtrl( wxSpinCtrl* aCtrl )
 {
     wxSize textLength = aCtrl->GetTextExtent( "999" );
-    wxSize ctrlSize   = aCtrl->GetSizeFromTextSize( textLength );
+    wxSize ctrlSize = aCtrl->GetSizeFromTextSize( textLength );
 
     aCtrl->SetMinSize( ctrlSize );
     aCtrl->SetSize( ctrlSize );
@@ -46,7 +46,7 @@ void configureSpinCtrl( wxSpinCtrl* aCtrl )
 
 DIALOG_COLOR_PICKER::DIALOG_COLOR_PICKER( wxWindow* aParent, const COLOR4D& aCurrentColor, bool aAllowOpacityControl,
                                           std::vector<CUSTOM_COLOR_ITEM>* aUserColors, const COLOR4D& aDefaultColor ) :
-	DIALOG_COLOR_PICKER_BASE( aParent )
+        DIALOG_COLOR_PICKER_BASE( aParent )
 {
     m_allowMouseEvents = false;
     m_allowOpacityCtrl = aAllowOpacityControl;
@@ -72,7 +72,7 @@ DIALOG_COLOR_PICKER::DIALOG_COLOR_PICKER( wxWindow* aParent, const COLOR4D& aCur
         if( aCurrentColor != COLOR4D::UNSPECIFIED )
         {
             m_previousColor4D.a = 1.0;
-            m_newColor4D.a      = 1.0;
+            m_newColor4D.a = 1.0;
         }
     }
 
@@ -121,8 +121,7 @@ DIALOG_COLOR_PICKER::~DIALOG_COLOR_PICKER()
 
     for( wxStaticBitmap* swatch : m_colorSwatches )
     {
-        swatch->Disconnect( wxEVT_COMMAND_BUTTON_CLICKED,
-                            wxMouseEventHandler( DIALOG_COLOR_PICKER::buttColorClick ),
+        swatch->Disconnect( wxEVT_COMMAND_BUTTON_CLICKED, wxMouseEventHandler( DIALOG_COLOR_PICKER::buttColorClick ),
                             nullptr, this );
     }
 }
@@ -130,13 +129,12 @@ DIALOG_COLOR_PICKER::~DIALOG_COLOR_PICKER()
 
 void DIALOG_COLOR_PICKER::updatePreview( wxStaticBitmap* aStaticBitmap, COLOR4D& aColor4D )
 {
-    wxSize  swatchSize = aStaticBitmap->GetSize();
-    wxSize  checkerboardSize = ConvertDialogToPixels( CHECKERBOARD_SIZE_DU );
+    wxSize swatchSize = aStaticBitmap->GetSize();
+    wxSize checkerboardSize = ConvertDialogToPixels( CHECKERBOARD_SIZE_DU );
 
-    wxBitmap newBm = COLOR_SWATCH::MakeBitmap( aColor4D, COLOR4D::WHITE,
-                                               ToPhys( swatchSize ),
-                                               ToPhys( checkerboardSize ),
-                                               aStaticBitmap->GetParent()->GetBackgroundColour() );
+    wxBitmap newBm =
+            COLOR_SWATCH::MakeBitmap( aColor4D, COLOR4D::WHITE, ToPhys( swatchSize ), ToPhys( checkerboardSize ),
+                                      aStaticBitmap->GetParent()->GetBackgroundColour() );
 
     newBm.SetScaleFactor( GetDPIScaleFactor() );
     aStaticBitmap->SetBitmap( newBm );
@@ -169,7 +167,7 @@ bool DIALOG_COLOR_PICKER::TransferDataToWindow()
 
 void DIALOG_COLOR_PICKER::initDefinedColors( std::vector<CUSTOM_COLOR_ITEM>* aPredefinedColors )
 {
-    #define ID_COLOR_BLACK 2000 // colors_id = ID_COLOR_BLACK a ID_COLOR_BLACK + NBCOLORS-1
+#define ID_COLOR_BLACK 2000 // colors_id = ID_COLOR_BLACK a ID_COLOR_BLACK + NBCOLORS-1
 
     // Colors are built from the colorRefs() table (size NBCOLORS).
     // The look is better when colorRefs() order is displayed in a grid matrix
@@ -185,39 +183,32 @@ void DIALOG_COLOR_PICKER::initDefinedColors( std::vector<CUSTOM_COLOR_ITEM>* aPr
     wxSize  checkerboardSize = ConvertDialogToPixels( CHECKERBOARD_SIZE_DU );
     COLOR4D checkboardBackground = m_OldColorRect->GetParent()->GetBackgroundColour();
 
-    auto addSwatch =
-            [&]( int aId, COLOR4D aColor, const wxString& aColorName )
-            {
-                wxBitmap bm = COLOR_SWATCH::MakeBitmap( aColor, COLOR4D::WHITE,
-                                                        ToPhys( swatchSize ),
-                                                        ToPhys( checkerboardSize ),
-                                                        checkboardBackground );
+    auto addSwatch = [&]( int aId, COLOR4D aColor, const wxString& aColorName )
+    {
+        wxBitmap bm = COLOR_SWATCH::MakeBitmap( aColor, COLOR4D::WHITE, ToPhys( swatchSize ),
+                                                ToPhys( checkerboardSize ), checkboardBackground );
 
-                bm.SetScaleFactor( GetDPIScaleFactor() );
-                wxStaticBitmap* swatch = new wxStaticBitmap( m_panelDefinedColors, aId, bm );
+        bm.SetScaleFactor( GetDPIScaleFactor() );
+        wxStaticBitmap* swatch = new wxStaticBitmap( m_panelDefinedColors, aId, bm );
 
-                m_fgridColor->Add( swatch, 0, wxALIGN_CENTER_VERTICAL, 5 );
+        m_fgridColor->Add( swatch, 0, wxALIGN_CENTER_VERTICAL, 5 );
 
-                wxStaticText* label = new wxStaticText( m_panelDefinedColors, wxID_ANY, aColorName,
-                                                        wxDefaultPosition, wxDefaultSize, 0 );
-                m_fgridColor->Add( label, 1, wxALIGN_CENTER_VERTICAL | wxRIGHT, 15 );
+        wxStaticText* label =
+                new wxStaticText( m_panelDefinedColors, wxID_ANY, aColorName, wxDefaultPosition, wxDefaultSize, 0 );
+        m_fgridColor->Add( label, 1, wxALIGN_CENTER_VERTICAL | wxRIGHT, 15 );
 
-                m_colorSwatches.push_back( swatch );
+        m_colorSwatches.push_back( swatch );
 
-                swatch->Connect( wxEVT_LEFT_DOWN,
-                                 wxMouseEventHandler( DIALOG_COLOR_PICKER::buttColorClick ),
-                                 nullptr, this );
-                swatch->Connect( wxEVT_LEFT_DCLICK,
-                                 wxMouseEventHandler( DIALOG_COLOR_PICKER::colorDClick ),
-                                 nullptr, this );
-            };
+        swatch->Connect( wxEVT_LEFT_DOWN, wxMouseEventHandler( DIALOG_COLOR_PICKER::buttColorClick ), nullptr, this );
+        swatch->Connect( wxEVT_LEFT_DCLICK, wxMouseEventHandler( DIALOG_COLOR_PICKER::colorDClick ), nullptr, this );
+    };
 
     // If no predefined list is given, build the default predefined colors:
     if( aPredefinedColors )
     {
         for( unsigned jj = 0; jj < aPredefinedColors->size() && jj < NBCOLORS; ++jj )
         {
-            CUSTOM_COLOR_ITEM* item = & *aPredefinedColors->begin() + jj;
+            CUSTOM_COLOR_ITEM* item = &*aPredefinedColors->begin() + jj;
             int                butt_ID = ID_COLOR_BLACK + jj;
 
             addSwatch( butt_ID, item->m_Color, item->m_ColorName );
@@ -242,7 +233,7 @@ void DIALOG_COLOR_PICKER::initDefinedColors( std::vector<CUSTOM_COLOR_ITEM>* aPr
             COLOR4D buttcolor = COLOR4D( colorRefs()[ii].m_Numcolor );
 
             addSwatch( butt_ID, buttcolor, wxGetTranslation( colorRefs()[ii].m_ColorName ) );
-            m_Color4DList[ butt_ID - ID_COLOR_BLACK ] = buttcolor;
+            m_Color4DList[butt_ID - ID_COLOR_BLACK] = buttcolor;
         }
     }
 }
@@ -251,7 +242,7 @@ void DIALOG_COLOR_PICKER::initDefinedColors( std::vector<CUSTOM_COLOR_ITEM>* aPr
 void DIALOG_COLOR_PICKER::createRGBBitmap()
 {
     wxSize bmsize = ToPhys( m_RgbBitmap->GetSize() );
-    int half_size = std::min( bmsize.x, bmsize.y )/2;
+    int    half_size = std::min( bmsize.x, bmsize.y ) / 2;
 
     // We use here a Y axis from bottom to top and origin to center, So we need to map
     // coordinated to write pixel in a wxImage.  MAPX and MAPY are defined above so they
@@ -262,16 +253,16 @@ void DIALOG_COLOR_PICKER::createRGBBitmap()
 #define MAPY( yy ) bmsize.y / 2 - ( yy )
 
     // Reserve room to draw cursors inside the bitmap
-    half_size -= m_cursorsSize/2;
+    half_size -= m_cursorsSize / 2;
 
     COLOR4D color;
 
     // Red blue area in X Z 3d axis
     double inc = 255.0 / half_size;
-    double slope = SLOPE_AXIS/half_size;
+    double slope = SLOPE_AXIS / half_size;
     color.g = 0.0;
 
-    wxImage img( bmsize );  // a temporary buffer to build the color map
+    wxImage img( bmsize ); // a temporary buffer to build the color map
 
     // clear background (set the window bg color)
     wxColor bg = GetBackgroundColour();
@@ -283,7 +274,7 @@ void DIALOG_COLOR_PICKER::createRGBBitmap()
 
     for( int xx = 0; xx < bmsize.x; xx++ ) // blue axis
     {
-        for( int yy = 0; yy < bmsize.y; yy++ )  // Red axis
+        for( int yy = 0; yy < bmsize.y; yy++ ) // Red axis
             img.SetRGB( xx, yy, bgR, bgG, bgB );
     }
 
@@ -292,31 +283,31 @@ void DIALOG_COLOR_PICKER::createRGBBitmap()
     {
         color.b = inc * xx;
 
-        for( int yy = 0; yy < half_size; yy++ )  // Red axis
+        for( int yy = 0; yy < half_size; yy++ ) // Red axis
         {
             color.r = inc * yy;
-            img.SetRGB( MAPX( xx ), MAPY( yy - (slope*xx) ), color.r, color.g, color.b );
+            img.SetRGB( MAPX( xx ), MAPY( yy - ( slope * xx ) ), color.r, color.g, color.b );
         }
     }
 
     // Red green area in y Z 3d axis
     color.b = 0.0;
 
-    for( int xx = 0; xx < half_size; xx++ )     // green axis
+    for( int xx = 0; xx < half_size; xx++ ) // green axis
     {
         color.g = inc * xx;
 
         for( int yy = 0; yy < half_size; yy++ ) // Red axis
         {
             color.r = inc * yy;
-            img.SetRGB( MAPX( -xx ), MAPY( yy - (slope*xx) ), color.r, color.g, color.b );
+            img.SetRGB( MAPX( -xx ), MAPY( yy - ( slope * xx ) ), color.r, color.g, color.b );
         }
     }
 
     // Blue green area in x y 3d axis
     color.r = 0.0;
 
-    for( int xx = 0; xx < half_size; xx++ )     // green axis
+    for( int xx = 0; xx < half_size; xx++ ) // green axis
     {
         color.g = inc * xx;
 
@@ -329,9 +320,8 @@ void DIALOG_COLOR_PICKER::createRGBBitmap()
             // the blue axis is the (0, 0) to half_size, (-yy - SLOPE_AXIS)
             // the green axis is the (0, 0) to - half_size, (-yy - SLOPE_AXIS)
             int drawX = -xx + yy;
-            int drawY = - std::min( xx,yy ) * 0.9;
-            img.SetRGB( MAPX( drawX ),  MAPY( drawY - std::abs( slope*drawX ) ),
-                        color.r,  color.g,  color.b );
+            int drawY = -std::min( xx, yy ) * 0.9;
+            img.SetRGB( MAPX( drawX ), MAPY( drawY - std::abs( slope * drawX ) ), color.r, color.g, color.b );
         }
     }
 
@@ -345,14 +335,14 @@ void DIALOG_COLOR_PICKER::createRGBBitmap()
 void DIALOG_COLOR_PICKER::createHSVBitmap()
 {
     wxSize bmsize = ToPhys( m_HsvBitmap->GetSize() );
-    int half_size = std::min( bmsize.x, bmsize.y )/2;
+    int    half_size = std::min( bmsize.x, bmsize.y ) / 2;
 
-    // We use here a Y axis from bottom to top and origin to center, So we need to map
-    // coordinated to write pixel in a wxImage
-    #define MAPX( xx ) bmsize.x / 2 + ( xx )
-    #define MAPY( yy ) bmsize.y / 2 - ( yy )
+// We use here a Y axis from bottom to top and origin to center, So we need to map
+// coordinated to write pixel in a wxImage
+#define MAPX( xx ) bmsize.x / 2 + ( xx )
+#define MAPY( yy ) bmsize.y / 2 - ( yy )
 
-    wxImage img( bmsize );  // a temporary buffer to build the color map
+    wxImage img( bmsize ); // a temporary buffer to build the color map
 
     // clear background (set the window bg color)
     wxColor bg = GetBackgroundColour();
@@ -364,23 +354,23 @@ void DIALOG_COLOR_PICKER::createHSVBitmap()
 
     for( int xx = 0; xx < bmsize.x; xx++ ) // blue axis
     {
-        for( int yy = 0; yy < bmsize.y; yy++ )  // Red axis
+        for( int yy = 0; yy < bmsize.y; yy++ ) // Red axis
             img.SetRGB( xx, yy, bgR, bgG, bgB );
     }
 
     // Reserve room to draw cursors inside the bitmap
-    half_size -= m_cursorsSize/2;
+    half_size -= m_cursorsSize / 2;
 
     double  hue, sat;
     COLOR4D color;
-    int     sq_radius = half_size*half_size;
+    int     sq_radius = half_size * half_size;
 
     // Build the palette
     for( int xx = -half_size; xx < half_size; xx++ )
     {
         for( int yy = -half_size; yy < half_size; yy++ )
         {
-            sat = double(xx*xx + yy*yy) / sq_radius;
+            sat = double( xx * xx + yy * yy ) / sq_radius;
 
             // sat is <= 1.0
             // any value > 1.0 is not a valid HSB color:
@@ -389,7 +379,7 @@ void DIALOG_COLOR_PICKER::createHSVBitmap()
 
             // sat is the distance from center
             sat = sqrt( sat );
-            hue = atan2( (double)yy, (double)xx ) * 180 / M_PI;
+            hue = atan2( (double) yy, (double) xx ) * 180 / M_PI;
 
             if( hue < 0.0 )
                 hue += 360.0;
@@ -424,19 +414,19 @@ void DIALOG_COLOR_PICKER::drawRGBPalette()
         // Use Y axis from bottom to top and origin to center
         bitmapDC.SetAxisOrientation( true, true );
 
-    #if defined( __WXMSW__ ) && !wxCHECK_VERSION( 3, 3, 0 )
+#if defined( __WXMSW__ ) && !wxCHECK_VERSION( 3, 3, 0 )
         // For some reason, SetDeviceOrigin has changed in wxWidgets 3.1.6 or 3.1.7
         // It was fixed in wx >= 3.3
         bitmapDC.SetDeviceOrigin( half_size, -half_size );
-    #else
+#else
         bitmapDC.SetDeviceOrigin( half_size, half_size );
-    #endif
+#endif
 
         // Reserve room to draw cursors inside the bitmap
         half_size -= m_cursorsSize / 2;
 
         // Draw the 3 RGB cursors, using white color to make them always visible:
-        wxPen pen( wxColor( 255, 255, 255 ), 2 );       // use 2 pixels for pen size
+        wxPen   pen( wxColor( 255, 255, 255 ), 2 ); // use 2 pixels for pen size
         wxBrush brush( wxColor( 0, 0, 0 ), wxBRUSHSTYLE_TRANSPARENT );
         bitmapDC.SetPen( pen );
         bitmapDC.SetBrush( brush );
@@ -447,31 +437,28 @@ void DIALOG_COLOR_PICKER::drawRGBPalette()
         // Red axis cursor (Z 3Daxis):
         m_cursorBitmapRed.x = 0;
         m_cursorBitmapRed.y = m_newColor4D.r * half_size;
-        bitmapDC.DrawRectangle( m_cursorBitmapRed.x - half_csize,
-                                m_cursorBitmapRed.y - half_csize,
-                                m_cursorsSize, m_cursorsSize );
+        bitmapDC.DrawRectangle( m_cursorBitmapRed.x - half_csize, m_cursorBitmapRed.y - half_csize, m_cursorsSize,
+                                m_cursorsSize );
 
         // Blue axis cursor (X 3Daxis):
         m_cursorBitmapBlue.x = m_newColor4D.b * half_size;
-        m_cursorBitmapBlue.y = - slope*m_cursorBitmapBlue.x;
-        bitmapDC.DrawRectangle( m_cursorBitmapBlue.x - half_csize,
-                                m_cursorBitmapBlue.y - half_csize,
-                                m_cursorsSize, m_cursorsSize );
+        m_cursorBitmapBlue.y = -slope * m_cursorBitmapBlue.x;
+        bitmapDC.DrawRectangle( m_cursorBitmapBlue.x - half_csize, m_cursorBitmapBlue.y - half_csize, m_cursorsSize,
+                                m_cursorsSize );
 
         // Green axis cursor (Y 3Daxis):
         m_cursorBitmapGreen.x = m_newColor4D.g * half_size;
-        m_cursorBitmapGreen.y = - slope * m_cursorBitmapGreen.x;
+        m_cursorBitmapGreen.y = -slope * m_cursorBitmapGreen.x;
         m_cursorBitmapGreen.x = -m_cursorBitmapGreen.x;
 
-        bitmapDC.DrawRectangle( m_cursorBitmapGreen.x - half_csize,
-                                m_cursorBitmapGreen.y - half_csize,
-                                m_cursorsSize, m_cursorsSize );
+        bitmapDC.DrawRectangle( m_cursorBitmapGreen.x - half_csize, m_cursorBitmapGreen.y - half_csize, m_cursorsSize,
+                                m_cursorsSize );
 
         // Draw the 3 RGB axis:
-        half_size += half_size/5;
-        bitmapDC.DrawLine( 0, 0, 0, half_size );                    // Red axis (Z 3D axis)
-        bitmapDC.DrawLine( 0, 0, half_size, - half_size*slope );    // Blue axis (X 3D axis)
-        bitmapDC.DrawLine( 0, 0, -half_size, - half_size*slope );   // green axis (Y 3D axis)
+        half_size += half_size / 5;
+        bitmapDC.DrawLine( 0, 0, 0, half_size );                   // Red axis (Z 3D axis)
+        bitmapDC.DrawLine( 0, 0, half_size, -half_size * slope );  // Blue axis (X 3D axis)
+        bitmapDC.DrawLine( 0, 0, -half_size, -half_size * slope ); // green axis (Y 3D axis)
     }
 
     newBm.SetScaleFactor( GetDPIScaleFactor() );
@@ -495,13 +482,13 @@ void DIALOG_COLOR_PICKER::drawHSVPalette()
 
         // Use Y axis from bottom to top and origin to center
         bitmapDC.SetAxisOrientation( true, true );
-    #if defined( __WXMSW__ ) && !wxCHECK_VERSION(3,3,0)
+#if defined( __WXMSW__ ) && !wxCHECK_VERSION( 3, 3, 0 )
         // For some reason, SetDeviceOrigin has changed in wxWidgets 3.1.6 or 3.1.7
         // It was fixed in wx >= 3.3
         bitmapDC.SetDeviceOrigin( half_size, -half_size );
-    #else
+#else
         bitmapDC.SetDeviceOrigin( half_size, half_size );
-    #endif
+#endif
 
         // Reserve room to draw cursors inside the bitmap
         half_size -= m_cursorsSize / 2;
@@ -510,14 +497,13 @@ void DIALOG_COLOR_PICKER::drawHSVPalette()
         m_cursorBitmapHSV.x = cos( m_hue * M_PI / 180.0 ) * half_size * m_sat;
         m_cursorBitmapHSV.y = sin( m_hue * M_PI / 180.0 ) * half_size * m_sat;
 
-        wxPen pen( wxColor( 0, 0, 0 ), 2 );     // Use 2 pixels as pensize
+        wxPen   pen( wxColor( 0, 0, 0 ), 2 ); // Use 2 pixels as pensize
         wxBrush brush( wxColor( 0, 0, 0 ), wxBRUSHSTYLE_TRANSPARENT );
         bitmapDC.SetPen( pen );
         bitmapDC.SetBrush( brush );
 
         bitmapDC.DrawRectangle( m_cursorBitmapHSV.x - ( m_cursorsSize / 2 ),
-                                m_cursorBitmapHSV.y - ( m_cursorsSize / 2 ),
-                                m_cursorsSize, m_cursorsSize );
+                                m_cursorBitmapHSV.y - ( m_cursorsSize / 2 ), m_cursorsSize, m_cursorsSize );
     }
 
     newBm.SetScaleFactor( GetDPIScaleFactor() );
@@ -547,16 +533,16 @@ void DIALOG_COLOR_PICKER::SetEditVals( CHANGED_COLOR aChanged, bool aCheckTransp
         m_spinCtrlGreen->SetValue( normalizeToInt( m_newColor4D.g ) );
 
     if( aChanged != BLUE_CHANGED )
-        m_spinCtrlBlue->SetValue( normalizeToInt( m_newColor4D.b  ) );
+        m_spinCtrlBlue->SetValue( normalizeToInt( m_newColor4D.b ) );
 
     if( aChanged != HUE_CHANGED )
-        m_spinCtrlHue->SetValue( (int)m_hue );
+        m_spinCtrlHue->SetValue( (int) m_hue );
 
     if( aChanged != SAT_CHANGED )
         m_spinCtrlSaturation->SetValue( m_sat * 255 );
 
     if( aChanged != VAL_CHANGED )
-        m_sliderBrightness->SetValue(normalizeToInt( m_val ) );
+        m_sliderBrightness->SetValue( normalizeToInt( m_val ) );
 
     if( aChanged == INIT )
     {
@@ -582,7 +568,7 @@ void DIALOG_COLOR_PICKER::updateHandleSize()
 void DIALOG_COLOR_PICKER::drawAll()
 {
     updateHandleSize();
-    m_NewColorRect->Freeze();   // Avoid flicker
+    m_NewColorRect->Freeze(); // Avoid flicker
     m_HsvBitmap->Freeze();
     m_RgbBitmap->Freeze();
     updatePreview( m_NewColorRect, m_newColor4D );
@@ -605,7 +591,7 @@ void DIALOG_COLOR_PICKER::colorDClick( wxMouseEvent& event [[maybe_unused]] )
 
 void DIALOG_COLOR_PICKER::buttColorClick( wxMouseEvent& event )
 {
-    int id = event.GetId();
+    int     id = event.GetId();
     COLOR4D color( m_Color4DList[id - ID_COLOR_BLACK] );
     m_newColor4D.r = color.r;
     m_newColor4D.g = color.g;
@@ -632,11 +618,11 @@ void DIALOG_COLOR_PICKER::onRGBMouseClick( wxMouseEvent& event )
 
     mousePos.x -= half_size;
     mousePos.y -= half_size;
-    mousePos.y = -mousePos.y;       // Use the bottom to top vertical axis
+    mousePos.y = -mousePos.y; // Use the bottom to top vertical axis
 
     wxPoint dist = m_cursorBitmapRed - mousePos;
 
-    if( std::abs( dist.x ) <= m_cursorsSize/2 && std::abs( dist.y ) <= m_cursorsSize/2 )
+    if( std::abs( dist.x ) <= m_cursorsSize / 2 && std::abs( dist.y ) <= m_cursorsSize / 2 )
     {
         m_selectedCursor = &m_cursorBitmapRed;
         return;
@@ -670,9 +656,8 @@ void DIALOG_COLOR_PICKER::onRGBMouseDrag( wxMouseEvent& event )
         return;
     }
 
-    if( m_selectedCursor != &m_cursorBitmapRed
-     && m_selectedCursor != &m_cursorBitmapGreen
-     && m_selectedCursor != &m_cursorBitmapBlue )
+    if( m_selectedCursor != &m_cursorBitmapRed && m_selectedCursor != &m_cursorBitmapGreen
+        && m_selectedCursor != &m_cursorBitmapBlue )
     {
         return;
     }
@@ -685,15 +670,15 @@ void DIALOG_COLOR_PICKER::onRGBMouseDrag( wxMouseEvent& event )
 
     mousePos.x -= half_size;
     mousePos.y -= half_size;
-    mousePos.y = -mousePos.y;           // Use the bottom to top vertical axis
+    mousePos.y = -mousePos.y; // Use the bottom to top vertical axis
 
-    half_size -= m_cursorsSize / 2;     // the actual half_size of the palette area
+    half_size -= m_cursorsSize / 2; // the actual half_size of the palette area
 
     // Change colors according to the selected cursor:
     if( m_selectedCursor == &m_cursorBitmapRed )
     {
         if( mousePos.y >= 0 && mousePos.y <= half_size )
-            m_newColor4D.r = (double)mousePos.y / half_size;
+            m_newColor4D.r = (double) mousePos.y / half_size;
         else
             return;
     }
@@ -703,7 +688,7 @@ void DIALOG_COLOR_PICKER::onRGBMouseDrag( wxMouseEvent& event )
         mousePos.x = -mousePos.x;
 
         if( mousePos.x >= 0 && mousePos.x <= half_size )
-            m_newColor4D.g = (double)mousePos.x / half_size;
+            m_newColor4D.g = (double) mousePos.x / half_size;
         else
             return;
     }
@@ -711,7 +696,7 @@ void DIALOG_COLOR_PICKER::onRGBMouseDrag( wxMouseEvent& event )
     if( m_selectedCursor == &m_cursorBitmapBlue )
     {
         if( mousePos.x >= 0 && mousePos.x <= half_size )
-            m_newColor4D.b = (double)mousePos.x / half_size;
+            m_newColor4D.b = (double) mousePos.x / half_size;
         else
             return;
     }
@@ -769,10 +754,10 @@ bool DIALOG_COLOR_PICKER::setHSvaluesFromCursor( const wxPoint& aMouseCursor )
     // Make the cursor position relative to the m_bitmapHSV wxBitmap center
     mousePos.x -= half_size;
     mousePos.y -= half_size;
-    mousePos.y = -mousePos.y;   // Use the bottom to top vertical axis
+    mousePos.y = -mousePos.y; // Use the bottom to top vertical axis
 
     // The HS cursor position is restricted to a circle of radius half_size
-    double dist_from_centre = hypot( (double)mousePos.x, (double)mousePos.y );
+    double dist_from_centre = hypot( (double) mousePos.x, (double) mousePos.y );
 
     if( dist_from_centre > half_size )
     {
@@ -783,7 +768,7 @@ bool DIALOG_COLOR_PICKER::setHSvaluesFromCursor( const wxPoint& aMouseCursor )
     m_cursorBitmapHSV = mousePos;
 
     // Set saturation and hue from new cursor position:
-    half_size -= m_cursorsSize / 2;       // the actual half_size of the palette area
+    half_size -= m_cursorsSize / 2; // the actual half_size of the palette area
     m_sat = dist_from_centre / half_size;
 
     if( m_sat > 1.0 )
@@ -803,9 +788,9 @@ bool DIALOG_COLOR_PICKER::setHSvaluesFromCursor( const wxPoint& aMouseCursor )
 
 void DIALOG_COLOR_PICKER::OnChangeAlpha( wxScrollEvent& event )
 {
-    double alpha = (double)event.GetPosition() / ALPHA_MAX;
+    double alpha = (double) event.GetPosition() / ALPHA_MAX;
     m_newColor4D.a = alpha;
-    m_NewColorRect->Freeze();   // Avoid flicker
+    m_NewColorRect->Freeze(); // Avoid flicker
     updatePreview( m_NewColorRect, m_newColor4D );
     m_NewColorRect->Thaw();
     m_NewColorRect->Refresh();
@@ -815,7 +800,7 @@ void DIALOG_COLOR_PICKER::OnChangeAlpha( wxScrollEvent& event )
 
 void DIALOG_COLOR_PICKER::OnChangeEditRed( wxSpinEvent& event )
 {
-    double val = (double)event.GetPosition() / 255.0;
+    double val = (double) event.GetPosition() / 255.0;
     m_newColor4D.r = val;
     SetEditVals( RED_CHANGED, true );
 
@@ -825,7 +810,7 @@ void DIALOG_COLOR_PICKER::OnChangeEditRed( wxSpinEvent& event )
 
 void DIALOG_COLOR_PICKER::OnChangeEditGreen( wxSpinEvent& event )
 {
-    double val = (double)event.GetPosition() / 255.0;
+    double val = (double) event.GetPosition() / 255.0;
     m_newColor4D.g = val;
     SetEditVals( GREEN_CHANGED, true );
 
@@ -835,7 +820,7 @@ void DIALOG_COLOR_PICKER::OnChangeEditGreen( wxSpinEvent& event )
 
 void DIALOG_COLOR_PICKER::OnChangeEditBlue( wxSpinEvent& event )
 {
-    double val = (double)event.GetPosition() / 255.0;
+    double val = (double) event.GetPosition() / 255.0;
     m_newColor4D.b = val;
     SetEditVals( BLUE_CHANGED, true );
 
@@ -845,7 +830,7 @@ void DIALOG_COLOR_PICKER::OnChangeEditBlue( wxSpinEvent& event )
 
 void DIALOG_COLOR_PICKER::OnChangeEditHue( wxSpinEvent& event )
 {
-    m_hue = (double)event.GetPosition();
+    m_hue = (double) event.GetPosition();
 
     m_newColor4D.FromHSV( m_hue, m_sat, m_val );
 
@@ -857,7 +842,7 @@ void DIALOG_COLOR_PICKER::OnChangeEditHue( wxSpinEvent& event )
 
 void DIALOG_COLOR_PICKER::OnChangeEditSat( wxSpinEvent& event )
 {
-    m_sat = (double)event.GetPosition() / 255.0;
+    m_sat = (double) event.GetPosition() / 255.0;
 
     m_newColor4D.FromHSV( m_hue, m_sat, m_val );
 
@@ -869,7 +854,7 @@ void DIALOG_COLOR_PICKER::OnChangeEditSat( wxSpinEvent& event )
 
 void DIALOG_COLOR_PICKER::OnChangeBrightness( wxScrollEvent& event )
 {
-    m_val = (double)event.GetPosition() / 255.0;
+    m_val = (double) event.GetPosition() / 255.0;
 
     m_newColor4D.FromHSV( m_hue, m_sat, m_val );
 

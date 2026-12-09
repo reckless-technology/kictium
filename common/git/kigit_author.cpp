@@ -75,8 +75,8 @@ void KIGIT::ReadAuthorConfig( git_repository* aRepo, GitUserConfig& aLocal, GitU
 
     readLevel( config, GIT_CONFIG_LEVEL_LOCAL, aLocal );
 
-    for( git_config_level_t level : { GIT_CONFIG_LEVEL_GLOBAL, GIT_CONFIG_LEVEL_XDG, GIT_CONFIG_LEVEL_SYSTEM,
-                                      GIT_CONFIG_LEVEL_PROGRAMDATA } )
+    for( git_config_level_t level :
+         { GIT_CONFIG_LEVEL_GLOBAL, GIT_CONFIG_LEVEL_XDG, GIT_CONFIG_LEVEL_SYSTEM, GIT_CONFIG_LEVEL_PROGRAMDATA } )
     {
         readLevel( config, level, aGlobal );
     }
@@ -99,13 +99,13 @@ GitUserConfig KIGIT::ResolveAuthor( const COMMON_SETTINGS::GIT& aPrefs, const Gi
     };
 
     const wxString noValue;
-    const bool      custom = !aPrefs.useDefaultAuthor;
+    const bool     custom = !aPrefs.useDefaultAuthor;
 
     GitUserConfig author;
-    author.authorName = firstSet( { &aLocal.authorName, custom ? &aPrefs.authorName : &noValue, &aGlobal.authorName,
-                                    &aAccountName } );
-    author.authorEmail = firstSet( { &aLocal.authorEmail, custom ? &aPrefs.authorEmail : &noValue,
-                                     &aGlobal.authorEmail, &aAccountEmail } );
+    author.authorName = firstSet(
+            { &aLocal.authorName, custom ? &aPrefs.authorName : &noValue, &aGlobal.authorName, &aAccountName } );
+    author.authorEmail = firstSet(
+            { &aLocal.authorEmail, custom ? &aPrefs.authorEmail : &noValue, &aGlobal.authorEmail, &aAccountEmail } );
     author.hasName = !author.authorName.IsEmpty();
     author.hasEmail = !author.authorEmail.IsEmpty();
     return author;

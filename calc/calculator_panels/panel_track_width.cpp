@@ -37,18 +37,17 @@
 
 #include <widgets/unit_selector.h>
 
-#include <i18n_utility.h>   // For _HKI definition
+#include <i18n_utility.h> // For _HKI definition
 wxString tracks_width_versus_current_formula =
 #include "tracks_width_versus_current_formula.h"
 
 
-// The track width formula is valid only for copper material
-const double copper_resistivity = 1.72e-8;
+        // The track width formula is valid only for copper material
+        const double copper_resistivity = 1.72e-8;
 
 
-PANEL_TRACK_WIDTH::PANEL_TRACK_WIDTH( wxWindow* parent, wxWindowID id,
-                                const wxPoint& pos, const wxSize& size,
-                                long style, const wxString& name ) :
+PANEL_TRACK_WIDTH::PANEL_TRACK_WIDTH( wxWindow* parent, wxWindowID id, const wxPoint& pos, const wxSize& size,
+                                      long style, const wxString& name ) :
         PANEL_TRACK_WIDTH_BASE( parent, id, pos, size, style, name ),
         m_TWMode( TW_MASTER_CURRENT ),
         m_TWNested( false )
@@ -79,29 +78,29 @@ void PANEL_TRACK_WIDTH::ThemeChanged()
 
 void PANEL_TRACK_WIDTH::SaveSettings( PCB_CALCULATOR_SETTINGS* aCfg )
 {
-    aCfg->m_TrackWidth.current                   = m_TrackCurrentValue->GetValue();
-    aCfg->m_TrackWidth.delta_tc                  = m_TrackDeltaTValue->GetValue();
-    aCfg->m_TrackWidth.track_len                 = m_TrackLengthValue->GetValue();
-    aCfg->m_TrackWidth.track_len_units           = m_TW_CuLength_choiceUnit->GetSelection();
-    aCfg->m_TrackWidth.resistivity               = m_TWResistivity->GetValue();
-    aCfg->m_TrackWidth.ext_track_width           = m_ExtTrackWidthValue->GetValue();
-    aCfg->m_TrackWidth.ext_track_width_units     = m_TW_ExtTrackWidth_choiceUnit->GetSelection();
-    aCfg->m_TrackWidth.ext_track_thickness       = m_ExtTrackThicknessValue->GetValue();
+    aCfg->m_TrackWidth.current = m_TrackCurrentValue->GetValue();
+    aCfg->m_TrackWidth.delta_tc = m_TrackDeltaTValue->GetValue();
+    aCfg->m_TrackWidth.track_len = m_TrackLengthValue->GetValue();
+    aCfg->m_TrackWidth.track_len_units = m_TW_CuLength_choiceUnit->GetSelection();
+    aCfg->m_TrackWidth.resistivity = m_TWResistivity->GetValue();
+    aCfg->m_TrackWidth.ext_track_width = m_ExtTrackWidthValue->GetValue();
+    aCfg->m_TrackWidth.ext_track_width_units = m_TW_ExtTrackWidth_choiceUnit->GetSelection();
+    aCfg->m_TrackWidth.ext_track_thickness = m_ExtTrackThicknessValue->GetValue();
     aCfg->m_TrackWidth.ext_track_thickness_units = m_ExtTrackThicknessUnit->GetSelection();
-    aCfg->m_TrackWidth.int_track_width           = m_IntTrackWidthValue->GetValue();
-    aCfg->m_TrackWidth.int_track_width_units     = m_TW_IntTrackWidth_choiceUnit->GetSelection();
-    aCfg->m_TrackWidth.int_track_thickness       = m_IntTrackThicknessValue->GetValue();
+    aCfg->m_TrackWidth.int_track_width = m_IntTrackWidthValue->GetValue();
+    aCfg->m_TrackWidth.int_track_width_units = m_TW_IntTrackWidth_choiceUnit->GetSelection();
+    aCfg->m_TrackWidth.int_track_thickness = m_IntTrackThicknessValue->GetValue();
     aCfg->m_TrackWidth.int_track_thickness_units = m_IntTrackThicknessUnit->GetSelection();
 }
 
 
 void PANEL_TRACK_WIDTH::OnTWParametersChanged( wxCommandEvent& event )
 {
-    switch(m_TWMode)
+    switch( m_TWMode )
     {
-    case TW_MASTER_CURRENT:   OnTWCalculateFromCurrent( event );   break;
-    case TW_MASTER_EXT_WIDTH: OnTWCalculateFromExtWidth( event );  break;
-    case TW_MASTER_INT_WIDTH: OnTWCalculateFromIntWidth( event );  break;
+    case TW_MASTER_CURRENT: OnTWCalculateFromCurrent( event ); break;
+    case TW_MASTER_EXT_WIDTH: OnTWCalculateFromExtWidth( event ); break;
+    case TW_MASTER_INT_WIDTH: OnTWCalculateFromIntWidth( event ); break;
     }
 }
 
@@ -125,10 +124,10 @@ void PANEL_TRACK_WIDTH::OnTWCalculateFromCurrent( wxCommandEvent& event )
     }
 
     // Prepare parameters:
-    double current      = std::abs( DoubleFromString( m_TrackCurrentValue->GetValue() ) );
+    double current = std::abs( DoubleFromString( m_TrackCurrentValue->GetValue() ) );
     double extThickness = std::abs( DoubleFromString( m_ExtTrackThicknessValue->GetValue() ) );
     double intThickness = std::abs( DoubleFromString( m_IntTrackThicknessValue->GetValue() ) );
-    double deltaT_C     = std::abs( DoubleFromString( m_TrackDeltaTValue->GetValue() ) );
+    double deltaT_C = std::abs( DoubleFromString( m_TrackDeltaTValue->GetValue() ) );
 
     // Normalize by units.
     extThickness *= m_ExtTrackThicknessUnit->GetUnitScale();
@@ -165,15 +164,15 @@ void PANEL_TRACK_WIDTH::OnTWCalculateFromExtWidth( wxCommandEvent& event )
 
     // Load parameters.
     double current;
-    double extThickness  = std::abs( DoubleFromString( m_ExtTrackThicknessValue->GetValue() ) );
-    double intThickness  = std::abs( DoubleFromString( m_IntTrackThicknessValue->GetValue() ) );
-    double deltaT_C      = std::abs( DoubleFromString( m_TrackDeltaTValue->GetValue() ) );
+    double extThickness = std::abs( DoubleFromString( m_ExtTrackThicknessValue->GetValue() ) );
+    double intThickness = std::abs( DoubleFromString( m_IntTrackThicknessValue->GetValue() ) );
+    double deltaT_C = std::abs( DoubleFromString( m_TrackDeltaTValue->GetValue() ) );
     double extTrackWidth = std::abs( DoubleFromString( m_ExtTrackWidthValue->GetValue() ) );
     double intTrackWidth;
 
     // Normalize units.
-    extThickness  *= m_ExtTrackThicknessUnit->GetUnitScale();
-    intThickness  *= m_IntTrackThicknessUnit->GetUnitScale();
+    extThickness *= m_ExtTrackThicknessUnit->GetUnitScale();
+    intThickness *= m_IntTrackThicknessUnit->GetUnitScale();
     extTrackWidth *= m_TW_ExtTrackWidth_choiceUnit->GetUnitScale();
 
     // Calculate the maximum current.
@@ -210,15 +209,15 @@ void PANEL_TRACK_WIDTH::OnTWCalculateFromIntWidth( wxCommandEvent& event )
 
     // Load parameters.
     double current;
-    double extThickness  = std::abs( DoubleFromString( m_ExtTrackThicknessValue->GetValue() ) );
-    double intThickness  = std::abs( DoubleFromString( m_IntTrackThicknessValue->GetValue() ) );
-    double deltaT_C      = std::abs( DoubleFromString( m_TrackDeltaTValue->GetValue() ) );
+    double extThickness = std::abs( DoubleFromString( m_ExtTrackThicknessValue->GetValue() ) );
+    double intThickness = std::abs( DoubleFromString( m_IntTrackThicknessValue->GetValue() ) );
+    double deltaT_C = std::abs( DoubleFromString( m_TrackDeltaTValue->GetValue() ) );
     double extTrackWidth;
     double intTrackWidth = std::abs( DoubleFromString( m_IntTrackWidthValue->GetValue() ) );
 
     // Normalize units.
-    extThickness  *= m_ExtTrackThicknessUnit->GetUnitScale();
-    intThickness  *= m_IntTrackThicknessUnit->GetUnitScale();
+    extThickness *= m_ExtTrackThicknessUnit->GetUnitScale();
+    intThickness *= m_IntTrackThicknessUnit->GetUnitScale();
     intTrackWidth *= m_TW_IntTrackWidth_choiceUnit->GetUnitScale();
 
     // Calculate the maximum current.
@@ -259,8 +258,8 @@ void PANEL_TRACK_WIDTH::OnTWResetButtonClick( wxCommandEvent& event [[maybe_unus
 }
 
 
-void PANEL_TRACK_WIDTH::TWDisplayValues( double aCurrent, double aExtWidth, double aIntWidth,
-                                         double aExtThickness, double aIntThickness )
+void PANEL_TRACK_WIDTH::TWDisplayValues( double aCurrent, double aExtWidth, double aIntWidth, double aExtThickness,
+                                         double aIntThickness )
 {
     wxString msg;
 
@@ -289,9 +288,9 @@ void PANEL_TRACK_WIDTH::TWDisplayValues( double aCurrent, double aExtWidth, doub
     }
 
     // Display cross-sectional areas.
-    msg.Printf( wxT( "%g" ), (aExtWidth * aExtThickness) / (extScale * extScale) );
+    msg.Printf( wxT( "%g" ), ( aExtWidth * aExtThickness ) / ( extScale * extScale ) );
     m_ExtTrackAreaValue->SetLabel( msg );
-    msg.Printf( wxT( "%g" ), (aIntWidth * aIntThickness) / (intScale * intScale) );
+    msg.Printf( wxT( "%g" ), ( aIntWidth * aIntThickness ) / ( intScale * intScale ) );
     m_IntTrackAreaValue->SetLabel( msg );
 
     // Show area units.
@@ -303,7 +302,7 @@ void PANEL_TRACK_WIDTH::TWDisplayValues( double aCurrent, double aExtWidth, doub
     m_intTrackAreaUnitLabel->SetLabel( msg );
 
     // Load resistivity and length of traces.
-    double rho      = std::abs( DoubleFromString( m_TWResistivity->GetValue() ) );
+    double rho = std::abs( DoubleFromString( m_TWResistivity->GetValue() ) );
     double trackLen = std::abs( DoubleFromString( m_TrackLengthValue->GetValue() ) );
     trackLen *= m_TW_CuLength_choiceUnit->GetUnitScale();
 
@@ -339,7 +338,7 @@ void PANEL_TRACK_WIDTH::TWUpdateModeDisplay()
     wxFont controlfont;
 
     // Set the font weight of the current.
-    labelfont   = m_staticTextCurrent->GetFont();
+    labelfont = m_staticTextCurrent->GetFont();
     controlfont = m_TrackCurrentValue->GetFont();
 
     if( m_TWMode == TW_MASTER_CURRENT )
@@ -357,7 +356,7 @@ void PANEL_TRACK_WIDTH::TWUpdateModeDisplay()
     m_TrackCurrentValue->SetFont( controlfont );
 
     // Set the font weight of the external track width.
-    labelfont   = m_staticTextExtWidth->GetFont();
+    labelfont = m_staticTextExtWidth->GetFont();
     controlfont = m_ExtTrackWidthValue->GetFont();
 
     if( m_TWMode == TW_MASTER_EXT_WIDTH )
@@ -375,7 +374,7 @@ void PANEL_TRACK_WIDTH::TWUpdateModeDisplay()
     m_ExtTrackWidthValue->SetFont( controlfont );
 
     // Set the font weight of the internal track width.
-    labelfont   = m_staticTextIntWidth->GetFont();
+    labelfont = m_staticTextIntWidth->GetFont();
     controlfont = m_IntTrackWidthValue->GetFont();
 
     if( m_TWMode == TW_MASTER_INT_WIDTH )
@@ -403,18 +402,18 @@ void PANEL_TRACK_WIDTH::TWUpdateModeDisplay()
 double PANEL_TRACK_WIDTH::TWCalculateWidth( double aCurrent, double aThickness, double aDeltaT_C,
                                             bool aUseInternalLayer )
 {
-    double widthMils = TRACK_WIDTH_CALCULATIONS::WidthFromCurrent(
-            aCurrent, aThickness / UNIT_MIL, aDeltaT_C, aUseInternalLayer );
+    double widthMils =
+            TRACK_WIDTH_CALCULATIONS::WidthFromCurrent( aCurrent, aThickness / UNIT_MIL, aDeltaT_C, aUseInternalLayer );
 
-    return widthMils * UNIT_MIL;    // Convert back to internal units (meters)
+    return widthMils * UNIT_MIL; // Convert back to internal units (meters)
 }
 
 
 double PANEL_TRACK_WIDTH::TWCalculateCurrent( double aWidth, double aThickness, double aDeltaT_C,
                                               bool aUseInternalLayer )
 {
-    return TRACK_WIDTH_CALCULATIONS::CurrentFromWidth( aWidth / UNIT_MIL, aThickness / UNIT_MIL,
-                                                       aDeltaT_C, aUseInternalLayer );
+    return TRACK_WIDTH_CALCULATIONS::CurrentFromWidth( aWidth / UNIT_MIL, aThickness / UNIT_MIL, aDeltaT_C,
+                                                       aUseInternalLayer );
 }
 
 
@@ -428,7 +427,7 @@ void PANEL_TRACK_WIDTH::LoadSettings( PCB_CALCULATOR_SETTINGS* aCfg )
     m_TrackDeltaTValue->SetValue( aCfg->m_TrackWidth.delta_tc );
     m_TrackLengthValue->SetValue( aCfg->m_TrackWidth.track_len );
     m_TW_CuLength_choiceUnit->SetSelection( aCfg->m_TrackWidth.track_len_units );
-#if 0   // the IPC formula is valid for copper traces, so we do not currently adjust the resistivity
+#if 0 // the IPC formula is valid for copper traces, so we do not currently adjust the resistivity
     m_TWResistivity->SetValue( aCfg->m_TrackWidth.resistivity );
 #else
     m_TWResistivity->SetValue( wxString::Format( "%g", copper_resistivity ) );

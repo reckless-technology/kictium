@@ -64,16 +64,16 @@
  * simple example, though, so that is left as an Exercise for the
  * Programmer.
  */
-#define TRACKBALLSIZE  (0.8f)
+#define TRACKBALLSIZE ( 0.8f )
 
 /*
  * Local function prototypes (not defined in trackball.h)
  */
 static double tb_project_to_sphere( double, double, double );
-static void normalize_quat( double [4] );
+static void   normalize_quat( double[4] );
 
 
-void vzero( double *v )
+void vzero( double* v )
 {
     v[0] = 0.0;
     v[1] = 0.0;
@@ -81,7 +81,7 @@ void vzero( double *v )
 }
 
 
-void vset( double *v, double x, double y, double z )
+void vset( double* v, double x, double y, double z )
 {
     v[0] = x;
     v[1] = y;
@@ -89,7 +89,7 @@ void vset( double *v, double x, double y, double z )
 }
 
 
-void vsub( const double *src1, const double *src2, double *dst )
+void vsub( const double* src1, const double* src2, double* dst )
 {
     dst[0] = src1[0] - src2[0];
     dst[1] = src1[1] - src2[1];
@@ -97,33 +97,33 @@ void vsub( const double *src1, const double *src2, double *dst )
 }
 
 
-void vcopy( const double *v1, double *v2 )
+void vcopy( const double* v1, double* v2 )
 {
     int i;
 
-    for( i = 0 ; i < 3 ; i++ )
+    for( i = 0; i < 3; i++ )
         v2[i] = v1[i];
 }
 
 
-void vcross( const double *v1, const double *v2, double *cross )
+void vcross( const double* v1, const double* v2, double* cross )
 {
     double temp[3];
 
-    temp[0] = (v1[1] * v2[2]) - (v1[2] * v2[1]);
-    temp[1] = (v1[2] * v2[0]) - (v1[0] * v2[2]);
-    temp[2] = (v1[0] * v2[1]) - (v1[1] * v2[0]);
-    vcopy(temp, cross);
+    temp[0] = ( v1[1] * v2[2] ) - ( v1[2] * v2[1] );
+    temp[1] = ( v1[2] * v2[0] ) - ( v1[0] * v2[2] );
+    temp[2] = ( v1[0] * v2[1] ) - ( v1[1] * v2[0] );
+    vcopy( temp, cross );
 }
 
 
-double vlength( const double *v )
+double vlength( const double* v )
 {
     return (double) sqrt( v[0] * v[0] + v[1] * v[1] + v[2] * v[2] );
 }
 
 
-void vscale( double *v, double div )
+void vscale( double* v, double div )
 {
     v[0] *= div;
     v[1] *= div;
@@ -131,19 +131,19 @@ void vscale( double *v, double div )
 }
 
 
-void vnormal( double *v )
+void vnormal( double* v )
 {
     vscale( v, 1.0f / vlength( v ) );
 }
 
 
-double vdot( const double *v1, const double *v2 )
+double vdot( const double* v1, const double* v2 )
 {
-    return v1[0]*v2[0] + v1[1]*v2[1] + v1[2]*v2[2];
+    return v1[0] * v2[0] + v1[1] * v2[1] + v1[2] * v2[2];
 }
 
 
-void vadd( const double *src1, const double *src2, double *dst )
+void vadd( const double* src1, const double* src2, double* dst )
 {
     dst[0] = src1[0] + src2[0];
     dst[1] = src1[1] + src2[1];
@@ -218,7 +218,7 @@ void axis_to_quat( double a[3], double phi, double q[4] )
 {
     vnormal( a );
     vcopy( a, q );
-    vscale( q, (double) sin( phi / 2.0) );
+    vscale( q, (double) sin( phi / 2.0 ) );
     q[3] = (double) cos( phi / 2.0 );
 }
 
@@ -231,16 +231,16 @@ static double tb_project_to_sphere( double r, double x, double y )
 {
     double d, z;
 
-    d = (double) sqrt( x*x + y*y );
+    d = (double) sqrt( x * x + y * y );
 
     if( d < r * 0.70710678118654752440 )
-    {    /* Inside sphere */
-        z = (double) sqrt( r*r - d*d );
+    { /* Inside sphere */
+        z = (double) sqrt( r * r - d * d );
     }
     else
-    {           /* On hyperbola */
+    { /* On hyperbola */
         const double t = r / 1.41421356237309504880f;
-        z = t*t / d;
+        z = t * t / d;
     }
 
     return z;
@@ -263,8 +263,8 @@ static double tb_project_to_sphere( double r, double x, double y )
 void add_quats( double q1[4], double q2[4], double dest[4] )
 {
     static int count = 0;
-    double t1[4], t2[4], t3[4];
-    double tf[4];
+    double     t1[4], t2[4], t3[4];
+    double     tf[4];
 
     vcopy( q1, t1 );
     vscale( t1, q2[3] );
@@ -305,7 +305,7 @@ void add_quats( double q1[4], double q2[4], double dest[4] )
  */
 static void normalize_quat( double q[4] )
 {
-    int i;
+    int    i;
     double mag;
 
     mag = ( q[0] * q[0] + q[1] * q[1] + q[2] * q[2] + q[3] * q[3] );
@@ -340,4 +340,3 @@ void build_rotmatrix( float m[4][4], double q[4] )
     m[3][2] = 0.0f;
     m[3][3] = 1.0f;
 }
-

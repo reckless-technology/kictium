@@ -93,7 +93,10 @@ class any
     // Holds either a pointer to a heap object or the contained object itself
     union Storage
     {
-        constexpr Storage() : m_ptr{ nullptr } {}
+        constexpr Storage() :
+                m_ptr{ nullptr }
+        {
+        }
 
         // Prevent trivial copies of this type as the buffer might hold a non-POD
         Storage( const Storage& ) = delete;
@@ -104,8 +107,7 @@ class any
     };
 
     template <typename T, bool Safe = std::is_nothrow_move_constructible_v<T>,
-              bool Fits = ( sizeof( T ) <= sizeof( Storage ) )
-                          && ( alignof( T ) <= alignof( Storage ) )>
+              bool Fits = ( sizeof( T ) <= sizeof( Storage ) ) && ( alignof( T ) <= alignof( Storage ) )>
     using Use_Internal_Storage = std::integral_constant<bool, Safe && Fits>;
 
     template <typename T>
@@ -115,8 +117,7 @@ class any
     struct Manager_External; // creates contained object on the heap
 
     template <typename T>
-    using Manager = std::conditional_t<Use_Internal_Storage<T>::value, Manager_Internal<T>,
-                                       Manager_External<T>>;
+    using Manager = std::conditional_t<Use_Internal_Storage<T>::value, Manager_Internal<T>, Manager_External<T>>;
 
     template <typename T, typename V = std::decay_t<T>>
     using decay_if_not_any = std::enable_if_t<!std::is_same_v<V, any>, V>;
@@ -141,8 +142,7 @@ class any
 
     template <typename Res, typename T, typename... Args>
     using any_constructible =
-            std::enable_if<std::is_copy_constructible_v<T> && std::is_constructible_v<T, Args...>,
-                           Res>;
+            std::enable_if<std::is_copy_constructible_v<T> && std::is_constructible_v<T, Args...>, Res>;
 
     template <typename T, typename... Args>
     using any_constructible_t = typename any_constructible<bool, T, Args...>::type;
@@ -152,7 +152,10 @@ class any
 
 public:
     /// Default constructor, creates an empty object.
-    constexpr any() noexcept : m_manager( nullptr ) {}
+    constexpr any() noexcept :
+            m_manager( nullptr )
+    {
+    }
 
     /// Copy constructor, copies the state of @p other.
     any( const any& other )
@@ -186,10 +189,10 @@ public:
 
     /// Construct with a copy of @p value as the contained object.
     template <typename T, typename V = decay_if_not_any<T>, typename Mgr = Manager<V>,
-              std::enable_if_t<std::is_copy_constructible_v<V> && !is_in_place_type_v<V>, bool> =
-                      true>
+              std::enable_if_t<std::is_copy_constructible_v<V> && !is_in_place_type_v<V>, bool> = true>
 
-    any( T&& value ) : m_manager( &Mgr::m_manage_fn )
+    any( T&& value ) :
+            m_manager( &Mgr::m_manage_fn )
     {
         Mgr::do_create( m_storage, std::forward<T>( value ) );
     }
@@ -197,14 +200,14 @@ public:
     /// Construct with an object created from @p args as the contained object.
     template <typename T, typename... Args, typename V = std::decay_t<T>, typename Mgr = Manager<V>,
               any_constructible_t<V, Args&&...> = false>
-    explicit any( std::in_place_type_t<T>, Args&&... args ) : m_manager( &Mgr::m_manage_fn )
+    explicit any( std::in_place_type_t<T>, Args&&... args ) :
+            m_manager( &Mgr::m_manage_fn )
     {
         Mgr::do_create( m_storage, std::forward<Args>( args )... );
     }
 
     /// Construct with an object created from @p il and @p args as the contained object.
-    template <typename T, typename U, typename... Args, typename V = std::decay_t<T>,
-              typename Mgr = Manager<V>,
+    template <typename T, typename U, typename... Args, typename V = std::decay_t<T>, typename Mgr = Manager<V>,
               any_constructible_t<V, std::initializer_list<U>&, Args&&...> = false>
     explicit any( std::in_place_type_t<T>, std::initializer_list<U> il, Args&&... args ) :
             m_manager( &Mgr::m_manage_fn )
@@ -259,8 +262,8 @@ public:
 
     /// Emplace with an object created from @p il and @p args as the contained object.
     template <typename T, typename U, typename... Args>
-    any_emplace_t<std::decay_t<T>, std::initializer_list<U>&, Args&&...>
-    emplace( std::initializer_list<U> il, Args&&... args )
+    any_emplace_t<std::decay_t<T>, std::initializer_list<U>&, Args&&...> emplace( std::initializer_list<U> il,
+                                                                                  Args&&... args )
     {
         using V = std::decay_t<T>;
         do_emplace<V, U>( il, std::forward<Args>( args )... );
@@ -415,17 +418,14 @@ inline void swap( any& x, any& y ) noexcept
 
 /// Create a `any` holding a `T` constructed from `args...`.
 template <typename T, typename... Args>
-std::enable_if_t<std::is_constructible_v<any, std::in_place_type_t<T>, Args...>, any>
-make_any( Args&&... args )
+std::enable_if_t<std::is_constructible_v<any, std::in_place_type_t<T>, Args...>, any> make_any( Args&&... args )
 {
     return any( std::in_place_type<T>, std::forward<Args>( args )... );
 }
 
 /// Create an `any` holding a `T` constructed from `il` and `args...`.
 template <typename T, typename U, typename... Args>
-std::enable_if_t<
-        std::is_constructible_v<any, std::in_place_type_t<T>, std::initializer_list<U>&, Args...>,
-        any>
+std::enable_if_t<std::is_constructible_v<any, std::in_place_type_t<T>, std::initializer_list<U>&, Args...>, any>
 make_any( std::initializer_list<U> il, Args&&... args )
 {
     return any( std::in_place_type<T>, il, std::forward<Args>( args )... );
@@ -477,8 +477,7 @@ ValueType any_cast( any& any )
 
     static_assert( any::is_valid_any_cast<ValueType>(),
                    "Template argument must be a reference or CopyConstructible type" );
-    static_assert( std::is_constructible_v<ValueType, U&>,
-                   "Template argument must be constructible from an lvalue" );
+    static_assert( std::is_constructible_v<ValueType, U&>, "Template argument must be constructible from an lvalue" );
 
     auto p = any_cast<U>( &any );
 
@@ -495,8 +494,7 @@ ValueType any_cast( any&& any )
 
     static_assert( any::is_valid_any_cast<ValueType>(),
                    "Template argument must be a reference or CopyConstructible type" );
-    static_assert( std::is_constructible_v<ValueType, U>,
-                   "Template argument must be constructible from an rvalue" );
+    static_assert( std::is_constructible_v<ValueType, U>, "Template argument must be constructible from an rvalue" );
 
     // An any only ever holds an object, so for a function type the pointer cast is always null and there is
     // nothing to move from: don't form the cast at all.

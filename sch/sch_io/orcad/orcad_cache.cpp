@@ -901,9 +901,9 @@ void OrcadParseCache( const std::vector<char>& aData, const std::vector<std::str
 
                 for( uint16_t variant = 0; variant < variantCount; ++variant )
                 {
-                    stream.ReadLzt();  // source library
-                    stream.ReadU32();  // created
-                    stream.ReadU32();  // modified
+                    stream.ReadLzt(); // source library
+                    stream.ReadU32(); // created
+                    stream.ReadU32(); // modified
 
                     int typeId = stream.ReadU8();
 
@@ -936,8 +936,8 @@ void OrcadParseCache( const std::vector<char>& aData, const std::vector<std::str
                         // where the next one starts.
                         if( aWarn )
                         {
-                            aWarn( wxString::Format( wxS( "cache struct type %d at 0x%zx: %s" ), typeId,
-                                                     prefixes.start, e.Problem() ) );
+                            aWarn( wxString::Format( wxS( "cache struct type %d at 0x%zx: %s" ), typeId, prefixes.start,
+                                                     e.Problem() ) );
                         }
                     }
 

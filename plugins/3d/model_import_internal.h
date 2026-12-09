@@ -66,8 +66,8 @@ enum class MODEL_IMPORT_GZIP_RESULT
 /**
  * Expand a gzip stream into @a aExpanded, refusing anything over @a aMaxExpandedBytes.
  */
-MODEL_IMPORT_GZIP_RESULT DecompressBoundedModel( const char* aData, std::size_t aSize,
-                                                 std::uint64_t aMaxExpandedBytes, std::string& aExpanded );
+MODEL_IMPORT_GZIP_RESULT DecompressBoundedModel( const char* aData, std::size_t aSize, std::uint64_t aMaxExpandedBytes,
+                                                 std::string& aExpanded );
 
 
 struct MODEL_IMPORT_STATUS

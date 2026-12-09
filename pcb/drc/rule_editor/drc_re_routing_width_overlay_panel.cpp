@@ -30,10 +30,9 @@
 #include <wx/stattext.h>
 
 
-DRC_RE_ROUTING_WIDTH_OVERLAY_PANEL::DRC_RE_ROUTING_WIDTH_OVERLAY_PANEL(
-        wxWindow* aParent,
-        DRC_RE_ROUTING_WIDTH_CONSTRAINT_DATA* aData,
-        EDA_UNITS aUnits ) :
+DRC_RE_ROUTING_WIDTH_OVERLAY_PANEL::DRC_RE_ROUTING_WIDTH_OVERLAY_PANEL( wxWindow*                             aParent,
+                                                                        DRC_RE_ROUTING_WIDTH_CONSTRAINT_DATA* aData,
+                                                                        EDA_UNITS                             aUnits ) :
         DRC_RE_BITMAP_OVERLAY_PANEL( aParent ),
         m_data( aData ),
         m_unitsProvider( pcbIUScale, aUnits )
@@ -101,8 +100,7 @@ bool DRC_RE_ROUTING_WIDTH_OVERLAY_PANEL::TransferDataFromWindow()
 }
 
 
-bool DRC_RE_ROUTING_WIDTH_OVERLAY_PANEL::ValidateInputs( int* aErrorCount,
-                                                         wxString* aValidationMessage )
+bool DRC_RE_ROUTING_WIDTH_OVERLAY_PANEL::ValidateInputs( int* aErrorCount, wxString* aValidationMessage )
 {
     TransferDataFromWindow();
 

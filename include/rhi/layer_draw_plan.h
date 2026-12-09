@@ -30,10 +30,10 @@ namespace KIGFX
 
 enum class LAYER_DRAW_MODE : uint8_t
 {
-    BLEND,      /**< ordinary alpha blending */
-    NEGATIVE,   /**< erase what the layer has drawn so far, inside a temp target */
-    ONCE,       /**< blend, but let each pixel take the layer only once */
-    MARK        /**< write depth only, so the layer's later draws stay out of these pixels */
+    BLEND,    /**< ordinary alpha blending */
+    NEGATIVE, /**< erase what the layer has drawn so far, inside a temp target */
+    ONCE,     /**< blend, but let each pixel take the layer only once */
+    MARK      /**< write depth only, so the layer's later draws stay out of these pixels */
 };
 
 /**
@@ -43,10 +43,10 @@ struct LAYER_DRAW_STEP
 {
     RHI_SHAPE       shape;
     LAYER_DRAW_MODE mode;
-    bool            negatives;  /**< draws the range's negative elements instead of its normal ones */
-    bool            nearHalf;   /**< drawn in the nearer half of the layer's depth slice */
-    bool            ordered;    /**< part of a polarity run, taken from the range's drawing order */
-    uint32_t        start;      /**< first element, or first vertex of a polygon step */
+    bool            negatives; /**< draws the range's negative elements instead of its normal ones */
+    bool            nearHalf;  /**< drawn in the nearer half of the layer's depth slice */
+    bool            ordered;   /**< part of a polarity run, taken from the range's drawing order */
+    uint32_t        start;     /**< first element, or first vertex of a polygon step */
     uint32_t        count;
 };
 
@@ -73,8 +73,8 @@ inline std::vector<LAYER_DRAW_STEP> RhiPlanLayerDraws( const LAYER_RANGE&       
 
             for( int shape = 0; shape < RHI_SHAPES; ++shape )
             {
-                steps.push_back( { RHI_SHAPE( shape ), mode, run.negative, false, true, run.start[shape],
-                                   run.count[shape] } );
+                steps.push_back(
+                        { RHI_SHAPE( shape ), mode, run.negative, false, true, run.start[shape], run.count[shape] } );
             }
         }
 

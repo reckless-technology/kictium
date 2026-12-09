@@ -51,10 +51,7 @@ public:
     /**
      * Selections aren't currently supported in the footprint viewer.
      */
-    SELECTION& GetSelection()
-    {
-        return m_selection;
-    }
+    SELECTION& GetSelection() { return m_selection; }
 
     void clearSelection() {}
 

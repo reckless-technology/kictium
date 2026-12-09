@@ -84,8 +84,7 @@ BOOST_AUTO_TEST_CASE( NoTeardropOnZoneConnectedThermalPad )
     SHAPE_POLY_SET padPoly;
     int            teardropsOnPad = 0;
 
-    exposedPad->TransformShapeToPolygon( padPoly, F_Cu, 0,
-                                         board->GetDesignSettings().m_MaxError, ERROR_INSIDE );
+    exposedPad->TransformShapeToPolygon( padPoly, F_Cu, 0, board->GetDesignSettings().m_MaxError, ERROR_INSIDE );
 
     for( ZONE* zone : board->Zones() )
     {

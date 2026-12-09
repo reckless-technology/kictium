@@ -53,8 +53,8 @@ wxString PropertyLabel( const wxString& aKey );
 std::set<wxString> FamiliesFor( const wxString& aKey );
 
 /// Whether aFamily registers a property of that name.  Used to prune the common table.
-bool PropertyIsRegistered( const wxString& aFamily, const wxString& aName );
-bool Compatible( const EDA_ITEM& aSource, const EDA_ITEM& aTarget );
+bool                   PropertyIsRegistered( const wxString& aFamily, const wxString& aName );
+bool                   Compatible( const EDA_ITEM& aSource, const EDA_ITEM& aTarget );
 std::vector<EDA_ITEM*> CompatibleTargets( const EDA_ITEM& aSource, const std::vector<EDA_ITEM*>& aCandidates );
 
 /// True if any enabled key names a property of this item's family.
@@ -71,9 +71,8 @@ const std::set<wxString>& AllSafeKeys();
 /// The subset enabled until the user says otherwise.
 const std::set<wxString>& DefaultKeys();
 
-MATCH_PROPERTIES_RESULT Copy( const EDA_ITEM& aSource, EDA_ITEM& aTarget,
-                              const std::set<wxString>& aEnabledKeys );
+MATCH_PROPERTIES_RESULT Copy( const EDA_ITEM& aSource, EDA_ITEM& aTarget, const std::set<wxString>& aEnabledKeys );
 
-}
+} // namespace MATCH_PROPERTIES_CATALOG
 
 #endif

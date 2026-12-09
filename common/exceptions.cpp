@@ -27,9 +27,9 @@
 const wxString IO_ERROR::What() const
 {
 #ifdef DEBUG
-     return wxString( wxS( "IO_ERROR: " ) ) + Problem() + wxS("\n\n" ) + Where();
+    return wxString( wxS( "IO_ERROR: " ) ) + Problem() + wxS( "\n\n" ) + Where();
 #else
-     return Problem();
+    return Problem();
 #endif
 }
 
@@ -46,8 +46,8 @@ const wxString IO_ERROR::Problem() const
 }
 
 
-void IO_ERROR::init( const wxString& aProblem, const char* aThrowersFile,
-                     const char* aThrowersFunction, int aThrowersLineNumber )
+void IO_ERROR::init( const wxString& aProblem, const char* aThrowersFile, const char* aThrowersFunction,
+                     int aThrowersLineNumber )
 {
     problem = aProblem;
 
@@ -57,9 +57,7 @@ void IO_ERROR::init( const wxString& aProblem, const char* aThrowersFile,
 
     // No need for translations of source code file/line messages (and wxWidget's translation
     // stuff has bitten us before.  May be related to KICAD-YP.
-    where.Printf( wxS( "from %s : %s() line %d" ),
-                  srcname.AfterLast( '/' ),
-                  wxString( aThrowersFunction ),
+    where.Printf( wxS( "from %s : %s() line %d" ), srcname.AfterLast( '/' ), wxString( aThrowersFunction ),
                   aThrowersLineNumber );
 
     updateWhat();
@@ -86,22 +84,17 @@ IO_CANCELLED::IO_CANCELLED( const char* aThrowersFile, const char* aThrowersFunc
 }
 
 
-void PARSE_ERROR::init( const wxString& aProblem, const char* aThrowersFile,
-                        const char* aThrowersFunction, int aThrowersLineNumber,
-                        const wxString& aSource, const char* aInputLine, int aLineNumber,
+void PARSE_ERROR::init( const wxString& aProblem, const char* aThrowersFile, const char* aThrowersFunction,
+                        int aThrowersLineNumber, const wxString& aSource, const char* aInputLine, int aLineNumber,
                         int aByteIndex )
 {
     parseProblem = aProblem;
 
-    problem.Printf( _( "%s in '%s', line %d, offset %d." ),
-                    aProblem,
-                    aSource,
-                    aLineNumber,
-                    aByteIndex );
+    problem.Printf( _( "%s in '%s', line %d, offset %d." ), aProblem, aSource, aLineNumber, aByteIndex );
 
-    inputLine  = aInputLine;
+    inputLine = aInputLine;
     lineNumber = aLineNumber;
-    byteIndex  = aByteIndex;
+    byteIndex = aByteIndex;
 
     // The throwers filename is a full filename, depending on KiCad source location.
     // a short filename will be printed (it is better for user, the full filename has no meaning).
@@ -109,17 +102,14 @@ void PARSE_ERROR::init( const wxString& aProblem, const char* aThrowersFile,
 
     // No need for translations of source code file/line messages (and wxWidget's translation
     // stuff has bitten us before.  May be related to KICAD-YP.
-    where.Printf( wxS( "from %s : %s() line %d" ),
-                  srcname.AfterLast( '/' ),
-                  wxString( aThrowersFunction ),
+    where.Printf( wxS( "from %s : %s() line %d" ), srcname.AfterLast( '/' ), wxString( aThrowersFunction ),
                   aThrowersLineNumber );
 
     updateWhat();
 }
 
 
-void FUTURE_FORMAT_ERROR::init( const wxString& aRequiredVersion,
-                                const wxString& aRequiredGenerator )
+void FUTURE_FORMAT_ERROR::init( const wxString& aRequiredVersion, const wxString& aRequiredGenerator )
 {
     requiredVersion = aRequiredVersion;
     requiredGenerator = aRequiredGenerator;
@@ -145,8 +135,7 @@ void FUTURE_FORMAT_ERROR::init( const wxString& aRequiredVersion,
 }
 
 
-FUTURE_FORMAT_ERROR::FUTURE_FORMAT_ERROR( const wxString& aRequiredVersion,
-                                          const wxString& aRequiredGenerator ) :
+FUTURE_FORMAT_ERROR::FUTURE_FORMAT_ERROR( const wxString& aRequiredVersion, const wxString& aRequiredGenerator ) :
         PARSE_ERROR()
 {
     init( aRequiredVersion, aRequiredGenerator );
@@ -156,8 +145,7 @@ FUTURE_FORMAT_ERROR::FUTURE_FORMAT_ERROR( const wxString& aRequiredVersion,
 }
 
 
-FUTURE_FORMAT_ERROR::FUTURE_FORMAT_ERROR( const PARSE_ERROR& aParseError,
-                                          const wxString& aRequiredVersion,
+FUTURE_FORMAT_ERROR::FUTURE_FORMAT_ERROR( const PARSE_ERROR& aParseError, const wxString& aRequiredVersion,
                                           const wxString& aRequiredGenerator ) :
         PARSE_ERROR()
 {
@@ -172,8 +160,7 @@ FUTURE_FORMAT_ERROR::FUTURE_FORMAT_ERROR( const PARSE_ERROR& aParseError,
         init( aRequiredVersion, aRequiredGenerator );
 
         if( !aParseError.Problem().IsEmpty() )
-            problem += wxS( "\n\n" ) + _( "Full error text:" ) + wxS( "\n" ) +
-                       aParseError.Problem();
+            problem += wxS( "\n\n" ) + _( "Full error text:" ) + wxS( "\n" ) + aParseError.Problem();
     }
 
     lineNumber = aParseError.lineNumber;

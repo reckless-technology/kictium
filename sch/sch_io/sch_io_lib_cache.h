@@ -112,13 +112,13 @@ public:
 protected:
     LIB_SYMBOL* removeSymbol( LIB_SYMBOL* aAlias );
 
-    int               m_modHash;      // Keep track of the modification status of the library.
-    std::mutex        m_modHashMutex;
+    int        m_modHash; // Keep track of the modification status of the library.
+    std::mutex m_modHashMutex;
 
-    wxString          m_fileName;     // Absolute path and file name.
-    wxFileName        m_libFileName;  // Absolute path and file name is required here.
-    long long         m_fileModTime;
-    LIB_SYMBOL_MAP    m_symbols;      // Map of names of #LIB_SYMBOL pointers.
+    wxString       m_fileName;    // Absolute path and file name.
+    wxFileName     m_libFileName; // Absolute path and file name is required here.
+    long long      m_fileModTime;
+    LIB_SYMBOL_MAP m_symbols; // Map of names of #LIB_SYMBOL pointers.
 
     /// For folder-based libraries, track which source file each symbol was loaded from.
     /// Key is symbol name, value is the full path to the source file.
@@ -126,10 +126,10 @@ protected:
     /// individual files for each symbol.
     std::map<wxString, wxString> m_symbolSourceFiles;
 
-    bool              m_isWritable;
-    bool              m_isModified;
-    bool              m_hasParseError; // True if library had parse error during load.
-    SCH_LIB_TYPE      m_libType;      // Is this cache a symbol or symbol library.
+    bool         m_isWritable;
+    bool         m_isModified;
+    bool         m_hasParseError; // True if library had parse error during load.
+    SCH_LIB_TYPE m_libType;       // Is this cache a symbol or symbol library.
 };
 
-#endif   // _SCH_IO_LIB_CACHE_H_
+#endif // _SCH_IO_LIB_CACHE_H_

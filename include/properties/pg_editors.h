@@ -39,16 +39,14 @@ public:
 
     wxString GetName() const override { return m_editorName; }
 
-    wxPGWindowList CreateControls( wxPropertyGrid* aPropGrid, wxPGProperty* aProperty,
-                                   const wxPoint& aPos, const wxSize& aSize ) const override;
+    wxPGWindowList CreateControls( wxPropertyGrid* aPropGrid, wxPGProperty* aProperty, const wxPoint& aPos,
+                                   const wxSize& aSize ) const override;
 
-    bool GetValueFromControl( wxVariant& aVariant, wxPGProperty* aProperty,
-                              wxWindow* aCtrl ) const override;
+    bool GetValueFromControl( wxVariant& aVariant, wxPGProperty* aProperty, wxWindow* aCtrl ) const override;
 
     void UpdateControl( wxPGProperty* aProperty, wxWindow* aCtrl ) const override;
 
-    bool OnEvent( wxPropertyGrid* aPropGrid, wxPGProperty* aProperty, wxWindow* aCtrl,
-                  wxEvent& aEvent ) const override;
+    bool OnEvent( wxPropertyGrid* aPropGrid, wxPGProperty* aProperty, wxWindow* aCtrl, wxEvent& aEvent ) const override;
 
     /**
      * When restarting an editor, the instance of PG_UNIT_EDITOR may be the same
@@ -80,8 +78,8 @@ public:
 
     wxString GetName() const override { return EDITOR_NAME; }
 
-    wxPGWindowList CreateControls( wxPropertyGrid* aGrid, wxPGProperty* aProperty,
-                                   const wxPoint& aPos, const wxSize& aSize ) const override;
+    wxPGWindowList CreateControls( wxPropertyGrid* aGrid, wxPGProperty* aProperty, const wxPoint& aPos,
+                                   const wxSize& aSize ) const override;
 };
 
 
@@ -96,13 +94,12 @@ public:
 
     wxString GetName() const override { return EDITOR_NAME; }
 
-    wxPGWindowList CreateControls( wxPropertyGrid* aGrid, wxPGProperty* aProperty,
-                                   const wxPoint& aPos, const wxSize& aSize ) const override;
+    wxPGWindowList CreateControls( wxPropertyGrid* aGrid, wxPGProperty* aProperty, const wxPoint& aPos,
+                                   const wxSize& aSize ) const override;
 
     void UpdateControl( wxPGProperty* aProperty, wxWindow* aCtrl ) const override;
 
-    bool OnEvent( wxPropertyGrid* aGrid, wxPGProperty* aProperty, wxWindow* aWindow,
-                  wxEvent& aEvent ) const override;
+    bool OnEvent( wxPropertyGrid* aGrid, wxPGProperty* aProperty, wxWindow* aWindow, wxEvent& aEvent ) const override;
 
 private:
     KIGFX::COLOR4D colorFromVariant( const wxVariant& aVariant ) const;
@@ -118,8 +115,7 @@ public:
 
     wxString GetName() const override { return EDITOR_NAME; }
 
-    bool GetValueFromControl( wxVariant& aVariant, wxPGProperty* aProperty,
-                              wxWindow* aCtrl ) const override;
+    bool GetValueFromControl( wxVariant& aVariant, wxPGProperty* aProperty, wxWindow* aCtrl ) const override;
 
     void UpdateControl( wxPGProperty* aProperty, wxWindow* aCtrl ) const override;
 };
@@ -142,11 +138,10 @@ public:
 
     static wxString BuildEditorName( EDA_DRAW_FRAME* aFrame );
 
-    wxPGWindowList CreateControls( wxPropertyGrid* aGrid, wxPGProperty* aProperty,
-                                   const wxPoint& aPos, const wxSize& aSize ) const override;
+    wxPGWindowList CreateControls( wxPropertyGrid* aGrid, wxPGProperty* aProperty, const wxPoint& aPos,
+                                   const wxSize& aSize ) const override;
 
-    bool OnEvent( wxPropertyGrid* aGrid, wxPGProperty* aProperty, wxWindow* aCtrl,
-                  wxEvent& aEvent ) const override;
+    bool OnEvent( wxPropertyGrid* aGrid, wxPGProperty* aProperty, wxWindow* aCtrl, wxEvent& aEvent ) const override;
 
 private:
     EDA_DRAW_FRAME*              m_frame;
@@ -170,11 +165,10 @@ public:
 
     static wxString BuildEditorName( EDA_DRAW_FRAME* aFrame );
 
-    wxPGWindowList CreateControls( wxPropertyGrid* aGrid, wxPGProperty* aProperty,
-                                   const wxPoint& aPos, const wxSize& aSize ) const override;
+    wxPGWindowList CreateControls( wxPropertyGrid* aGrid, wxPGProperty* aProperty, const wxPoint& aPos,
+                                   const wxSize& aSize ) const override;
 
-    bool OnEvent( wxPropertyGrid* aGrid, wxPGProperty* aProperty, wxWindow* aCtrl,
-                  wxEvent& aEvent ) const override;
+    bool OnEvent( wxPropertyGrid* aGrid, wxPGProperty* aProperty, wxWindow* aCtrl, wxEvent& aEvent ) const override;
 
 private:
     EDA_DRAW_FRAME* m_frame;

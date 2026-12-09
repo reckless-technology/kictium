@@ -24,11 +24,12 @@
 struct EXCELLON_DEFAULTS;
 
 
-enum drill_M_code_t {
+enum drill_M_code_t
+{
     DRILL_M_UNKNOWN,
     DRILL_M_END,
-    DRILL_M_TOOL_DOWN,      // tool down (starting a routed hole)
-    DRILL_M_TOOL_UP,        // tool up (ending a routed hole)
+    DRILL_M_TOOL_DOWN, // tool down (starting a routed hole)
+    DRILL_M_TOOL_UP,   // tool up (ending a routed hole)
     DRILL_M_ENDFILE,
     DRILL_M_MESSAGE,
     DRILL_M_LONGMESSAGE,
@@ -55,18 +56,19 @@ enum drill_M_code_t {
     DRILL_HEADER_SKIP,
     DRILL_SKIP,
     DRILL_TOOL_INFORMATION,
-    DRILL_M_END_LIST                // not used: sentinel
+    DRILL_M_END_LIST // not used: sentinel
 };
 
 
-enum drill_G_code_t {
-    DRILL_G_UNKNOWN = DRILL_M_END_LIST+1,     // Use next available value
+enum drill_G_code_t
+{
+    DRILL_G_UNKNOWN = DRILL_M_END_LIST + 1, // Use next available value
     DRILL_G_ABSOLUTE,
     DRILL_G_INCREMENTAL,
     DRILL_G_ZEROSET,
     DRILL_G_ROUT,
     DRILL_G_DRILL,
-    DRILL_G_DRILL_IN_HEADER,                // a G05 in file header (unusual, but happens
+    DRILL_G_DRILL_IN_HEADER, // a G05 in file header (unusual, but happens
     DRILL_G_SLOT,
     DRILL_G_ZERO_SET,
     DRILL_G_LINEARMOVE,
@@ -78,8 +80,8 @@ enum drill_G_code_t {
 struct EXCELLON_CMD
 {
     std::string m_Name;     // key string
-    int    m_Code;          // internal code, used as id in functions
-    int    m_asParams;      // 0 = no param, -1 = skip params, 1 = read params
+    int         m_Code;     // internal code, used as id in functions
+    int         m_asParams; // 0 = no param, -1 = skip params, 1 = read params
 };
 
 // Helper struct to store Excellon points in routing mode
@@ -88,38 +90,59 @@ struct EXCELLON_CMD
 
 struct EXCELLON_ROUTE_COORD
 {
-    int m_x;        // X coordinate
-    int m_y;        // y coordinate
-    int m_cx;       // center X coordinate in circular routing mode
-                    // (when the IJ command is used)
-    int m_cy;       // center y coordinate in circular routing mode
-                    // (when the IJ command is used)
-    int m_radius;   // radius in circular routing mode (when the A## command is used)
-    int m_rmode;    // routing mode: 0 = circular, ROUTE_CCW (1) = ccw, ROUTE_CW (-1) = cw
+    int m_x;             // X coordinate
+    int m_y;             // y coordinate
+    int m_cx;            // center X coordinate in circular routing mode
+                         // (when the IJ command is used)
+    int m_cy;            // center y coordinate in circular routing mode
+                         // (when the IJ command is used)
+    int m_radius;        // radius in circular routing mode (when the A## command is used)
+    int m_rmode;         // routing mode: 0 = circular, ROUTE_CCW (1) = ccw, ROUTE_CW (-1) = cw
     int m_arc_type_info; // arc using radius or center coordinates
 
-    EXCELLON_ROUTE_COORD():
-        m_x( 0 ),  m_y( 0 ), m_cx( 0 ), m_cy( 0 ), m_radius( 0 ),
-        m_rmode( 0 ), m_arc_type_info( 0 )
-    {}
+    EXCELLON_ROUTE_COORD() :
+            m_x( 0 ),
+            m_y( 0 ),
+            m_cx( 0 ),
+            m_cy( 0 ),
+            m_radius( 0 ),
+            m_rmode( 0 ),
+            m_arc_type_info( 0 )
+    {
+    }
 
     EXCELLON_ROUTE_COORD( const VECTOR2I& aPos ) :
-        m_x( aPos.x ),  m_y( aPos.y ),
-        m_cx( 0 ), m_cy( 0 ), m_radius( 0 ), m_rmode( 0 ),
-        m_arc_type_info( ARC_INFO_TYPE_NONE )
-    {}
+            m_x( aPos.x ),
+            m_y( aPos.y ),
+            m_cx( 0 ),
+            m_cy( 0 ),
+            m_radius( 0 ),
+            m_rmode( 0 ),
+            m_arc_type_info( ARC_INFO_TYPE_NONE )
+    {
+    }
 
     EXCELLON_ROUTE_COORD( const VECTOR2I& aPos, const VECTOR2I& aCenter, int aMode ) :
-        m_x( aPos.x ),  m_y( aPos.y ),
-        m_cx( aCenter.x ), m_cy( aCenter.y ), m_radius( 0 ),  m_rmode( aMode ),
-        m_arc_type_info( ARC_INFO_TYPE_CENTER )
-    {}
+            m_x( aPos.x ),
+            m_y( aPos.y ),
+            m_cx( aCenter.x ),
+            m_cy( aCenter.y ),
+            m_radius( 0 ),
+            m_rmode( aMode ),
+            m_arc_type_info( ARC_INFO_TYPE_CENTER )
+    {
+    }
 
     EXCELLON_ROUTE_COORD( const VECTOR2I& aPos, int aRadius, int aMode ) :
-        m_x( aPos.x ),  m_y( aPos.y ),
-        m_cx( 0 ), m_cy( 0 ), m_radius( aRadius ),  m_rmode( aMode ),
-        m_arc_type_info( ARC_INFO_TYPE_RADIUS )
-    {}
+            m_x( aPos.x ),
+            m_y( aPos.y ),
+            m_cx( 0 ),
+            m_cy( 0 ),
+            m_radius( aRadius ),
+            m_rmode( aMode ),
+            m_arc_type_info( ARC_INFO_TYPE_RADIUS )
+    {
+    }
 
     VECTOR2I GetPos() { return VECTOR2I( m_x, m_y ); }
 };
@@ -133,10 +156,11 @@ struct EXCELLON_ROUTE_COORD
  */
 class EXCELLON_IMAGE : public GERBER_FILE_IMAGE
 {
-public: EXCELLON_IMAGE( int layer ) :
-        GERBER_FILE_IMAGE( layer )
+public:
+    EXCELLON_IMAGE( int layer ) :
+            GERBER_FILE_IMAGE( layer )
     {
-        m_State  = READ_HEADER_STATE;
+        m_State = READ_HEADER_STATE;
         m_SlotOn = false;
         m_RouteModeOn = false;
         m_hasFormat = false;
@@ -204,23 +228,24 @@ private:
     void SelectUnits( bool aMetric, EXCELLON_DEFAULTS* aDefaults );
 
 private:
-    enum EXCELLON_STATE {
-        READ_HEADER_STATE,          // When we are in this state, we are reading header
-        READ_PROGRAM_STATE          // When we are in this state, we are reading drill data
+    enum EXCELLON_STATE
+    {
+        READ_HEADER_STATE, // When we are in this state, we are reading header
+        READ_PROGRAM_STATE // When we are in this state, we are reading drill data
     };
 
-    EXCELLON_STATE m_State;         // state of excellon file analysis
-    bool           m_SlotOn;        // true during an oblong drill definition
-                                    // by G85 (canned slot) command
-    bool           m_RouteModeOn;   // true during a route mode (for instance a oval hole) or
-                                    // a cutout.
-    std::vector<EXCELLON_ROUTE_COORD> m_RoutePositions;  // The list of points in a route mode
+    EXCELLON_STATE m_State;                             // state of excellon file analysis
+    bool           m_SlotOn;                            // true during an oblong drill definition
+                                                        // by G85 (canned slot) command
+    bool m_RouteModeOn;                                 // true during a route mode (for instance a oval hole) or
+                                                        // a cutout.
+    std::vector<EXCELLON_ROUTE_COORD> m_RoutePositions; // The list of points in a route mode
 
     /// Excellon file do not have a format statement to specify the coordinate format
     /// like nn:mm.
     /// However Altium files have a comment to specify it (";FILE_FORMET_"
     /// m_hasFormat is set to true if this comment is found, and coordinate format is known.
-    bool           m_hasFormat;
+    bool m_hasFormat;
 };
 
 
@@ -398,4 +423,4 @@ private:
  *  M95             End of the header
  */
 
-#endif  // EXCELLON_IMAGE_H
+#endif // EXCELLON_IMAGE_H

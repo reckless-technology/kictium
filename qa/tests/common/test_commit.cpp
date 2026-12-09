@@ -28,7 +28,10 @@ namespace
 class TEST_EDA_ITEM : public EDA_ITEM
 {
 public:
-    TEST_EDA_ITEM( KICAD_T aType ) : EDA_ITEM( aType ) {}
+    TEST_EDA_ITEM( KICAD_T aType ) :
+            EDA_ITEM( aType )
+    {
+    }
 
     wxString GetClass() const override { return wxT( "TEST_EDA_ITEM" ); }
 
@@ -41,9 +44,9 @@ public:
 class TEST_COMMIT : public COMMIT
 {
 public:
-    void Push( const wxString&, int ) override {}
-    void Revert() override {}
-    void RevertToCheckpoint(int aCheckpoint [[maybe_unused]]) override {}
+    void      Push( const wxString&, int ) override {}
+    void      Revert() override {}
+    void      RevertToCheckpoint( int aCheckpoint [[maybe_unused]] ) override {}
     EDA_ITEM* ResolveItem( KIID& aID [[maybe_unused]] ) override { return nullptr; }
 
 protected:
@@ -57,7 +60,7 @@ BOOST_AUTO_TEST_SUITE( Commit )
 
 BOOST_AUTO_TEST_CASE( StageAndStatus )
 {
-    TEST_COMMIT commit;
+    TEST_COMMIT   commit;
     TEST_EDA_ITEM itemAdd( PCB_T );
     TEST_EDA_ITEM itemRemove( PCB_T );
     TEST_EDA_ITEM itemModify( PCB_T );
@@ -77,9 +80,9 @@ BOOST_AUTO_TEST_CASE( StageAndStatus )
 
 BOOST_AUTO_TEST_CASE( StageContainers )
 {
-    TEST_COMMIT commit;
-    TEST_EDA_ITEM a( PCB_T );
-    TEST_EDA_ITEM b( PCB_T );
+    TEST_COMMIT            commit;
+    TEST_EDA_ITEM          a( PCB_T );
+    TEST_EDA_ITEM          b( PCB_T );
     std::vector<EDA_ITEM*> items = { &a, &b };
 
     commit.Stage( items, CHT_ADD );
@@ -91,13 +94,13 @@ BOOST_AUTO_TEST_CASE( StageContainers )
 
 BOOST_AUTO_TEST_CASE( StagePickedItemsList )
 {
-    TEST_COMMIT commit;
-    TEST_EDA_ITEM newItem( PCB_T );
-    TEST_EDA_ITEM modItem( PCB_T );
+    TEST_COMMIT    commit;
+    TEST_EDA_ITEM  newItem( PCB_T );
+    TEST_EDA_ITEM  modItem( PCB_T );
     TEST_EDA_ITEM* modCopy = static_cast<TEST_EDA_ITEM*>( modItem.Clone() );
 
     PICKED_ITEMS_LIST list;
-    ITEM_PICKER p1( nullptr, &newItem, UNDO_REDO::NEWITEM );
+    ITEM_PICKER       p1( nullptr, &newItem, UNDO_REDO::NEWITEM );
     list.PushItem( p1 );
 
     ITEM_PICKER p2( nullptr, &modItem, UNDO_REDO::CHANGED );
@@ -113,7 +116,7 @@ BOOST_AUTO_TEST_CASE( StagePickedItemsList )
 
 BOOST_AUTO_TEST_CASE( UnstageRemovesNewItem )
 {
-    TEST_COMMIT commit;
+    TEST_COMMIT    commit;
     TEST_EDA_ITEM* item = new TEST_EDA_ITEM( PCB_T );
     item->SetFlags( IS_NEW );
 

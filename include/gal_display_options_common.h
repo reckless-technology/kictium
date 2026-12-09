@@ -56,8 +56,7 @@ public:
      * @param aWindowConfig the application config base.
      * @param aWindow       the wx parent window (used for DPI scaling).
      */
-    void ReadConfig( COMMON_SETTINGS& aCommonConfig, WINDOW_SETTINGS& aWindowConfig,
-                     wxWindow* aWindow );
+    void ReadConfig( COMMON_SETTINGS& aCommonConfig, WINDOW_SETTINGS& aWindowConfig, wxWindow* aWindow );
 
     void WriteConfig( WINDOW_SETTINGS& aCfg );
 

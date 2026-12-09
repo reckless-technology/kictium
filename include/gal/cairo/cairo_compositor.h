@@ -53,10 +53,7 @@ public:
     virtual unsigned int CreateBuffer() override;
 
     /// @copydoc COMPOSITOR::GetBuffer()
-    inline virtual unsigned int GetBuffer() const override
-    {
-        return m_current + 1;
-    }
+    inline virtual unsigned int GetBuffer() const override { return m_current + 1; }
 
     /// @copydoc COMPOSITOR::SetBuffer()
     virtual void SetBuffer( unsigned int aBufferHandle ) override;
@@ -82,17 +79,14 @@ public:
     /// @copydoc COMPOSITOR::Present()
     virtual void Present() override;
 
-    void SetAntialiasingMode( GAL_ANTIALIASING_MODE aMode ); // clears all buffers
+    void                  SetAntialiasingMode( GAL_ANTIALIASING_MODE aMode ); // clears all buffers
     GAL_ANTIALIASING_MODE GetAntialiasingMode() const
     {
         switch( m_currentAntialiasingMode )
         {
-        case CAIRO_ANTIALIAS_FAST:
-            return GAL_ANTIALIASING_MODE::AA_FAST;
-        case CAIRO_ANTIALIAS_GOOD:
-            return GAL_ANTIALIASING_MODE::AA_HIGHQUALITY;
-        default:
-            return GAL_ANTIALIASING_MODE::AA_NONE;
+        case CAIRO_ANTIALIAS_FAST: return GAL_ANTIALIASING_MODE::AA_FAST;
+        case CAIRO_ANTIALIAS_GOOD: return GAL_ANTIALIASING_MODE::AA_HIGHQUALITY;
+        default: return GAL_ANTIALIASING_MODE::AA_NONE;
         }
     }
 
@@ -117,38 +111,35 @@ protected:
     void clean();
 
     /// Return number of currently used buffers.
-    unsigned int usedBuffers()
-    {
-        return m_buffers.size();
-    }
+    unsigned int usedBuffers() { return m_buffers.size(); }
 
     typedef uint8_t* BitmapPtr;
     struct CAIRO_BUFFER
     {
-        cairo_t*            context;        ///< Main texture handle
-        cairo_surface_t*    surface;        ///< Point to which an image from texture is attached
-        BitmapPtr           bitmap;         ///< Pixel storage
+        cairo_t*         context; ///< Main texture handle
+        cairo_surface_t* surface; ///< Point to which an image from texture is attached
+        BitmapPtr        bitmap;  ///< Pixel storage
     };
 
-    unsigned int            m_current;      ///< Currently used buffer handle
+    unsigned int                     m_current; ///< Currently used buffer handle
     typedef std::deque<CAIRO_BUFFER> CAIRO_BUFFERS;
 
     /// Pointer to the current context, so it can be changed
-    cairo_t**               m_currentContext;
+    cairo_t** m_currentContext;
 
     /// Rendering target used for compositing (the main display)
-    cairo_t*                m_mainContext;
+    cairo_t* m_mainContext;
 
     /// Transformation matrix
-    cairo_matrix_t          m_matrix;
+    cairo_matrix_t m_matrix;
 
     /// Stores information about initialized buffers
-    CAIRO_BUFFERS           m_buffers;
+    CAIRO_BUFFERS m_buffers;
 
-    unsigned int m_stride;              ///< Stride to use given the desired format and width
-    unsigned int m_bufferSize;          ///< Amount of memory needed to store a buffer
+    unsigned int m_stride;     ///< Stride to use given the desired format and width
+    unsigned int m_bufferSize; ///< Amount of memory needed to store a buffer
 
-    cairo_antialias_t       m_currentAntialiasingMode;
+    cairo_antialias_t m_currentAntialiasingMode;
 };
 } // namespace KIGFX
 

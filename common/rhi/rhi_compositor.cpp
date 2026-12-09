@@ -27,7 +27,7 @@
 
 
 RHI_COMPOSITOR::RHI_COMPOSITOR( RHI_DEVICE& aDevice ) :
-    m_device( aDevice )
+        m_device( aDevice )
 {
 }
 
@@ -40,11 +40,11 @@ RHI_COMPOSITOR::~RHI_COMPOSITOR()
 
 bool RHI_COMPOSITOR::Initialize( RHI_BindGroupLayoutHandle aSingleTexLayout )
 {
-    RHI_RENDER_PASS_DESC clearRpDesc;
+    RHI_RENDER_PASS_DESC      clearRpDesc;
     RHI_COLOR_ATTACHMENT_DESC clearAttach;
-    clearAttach.format    = RHI_TEXTURE_FORMAT::RGBA8;
-    clearAttach.loadOp    = RHI_LOAD_OP::CLEAR;
-    clearAttach.storeOp   = RHI_STORE_OP::STORE;
+    clearAttach.format = RHI_TEXTURE_FORMAT::RGBA8;
+    clearAttach.loadOp = RHI_LOAD_OP::CLEAR;
+    clearAttach.storeOp = RHI_STORE_OP::STORE;
     clearAttach.clearColor[0] = 0.0f;
     clearAttach.clearColor[1] = 0.0f;
     clearAttach.clearColor[2] = 0.0f;
@@ -72,18 +72,15 @@ bool RHI_COMPOSITOR::Initialize( RHI_BindGroupLayoutHandle aSingleTexLayout )
     constexpr uint16_t H1 = 0x3C00;
 
     QuadVertex verts[6] = {
-        { -1.0f, -1.0f, 255, 255, 255, 255, H0, H0 },
-        {  1.0f, -1.0f, 255, 255, 255, 255, H1, H0 },
-        {  1.0f,  1.0f, 255, 255, 255, 255, H1, H1 },
-        { -1.0f, -1.0f, 255, 255, 255, 255, H0, H0 },
-        {  1.0f,  1.0f, 255, 255, 255, 255, H1, H1 },
-        { -1.0f,  1.0f, 255, 255, 255, 255, H0, H1 },
+        { -1.0f, -1.0f, 255, 255, 255, 255, H0, H0 }, { 1.0f, -1.0f, 255, 255, 255, 255, H1, H0 },
+        { 1.0f, 1.0f, 255, 255, 255, 255, H1, H1 },   { -1.0f, -1.0f, 255, 255, 255, 255, H0, H0 },
+        { 1.0f, 1.0f, 255, 255, 255, 255, H1, H1 },   { -1.0f, 1.0f, 255, 255, 255, 255, H0, H1 },
     };
 
     RHI_BUFFER_DESC bufDesc;
-    bufDesc.type      = RHI_BUFFER_TYPE::VERTEX;
+    bufDesc.type = RHI_BUFFER_TYPE::VERTEX;
     bufDesc.sizeBytes = sizeof( verts );
-    bufDesc.mappable  = false;
+    bufDesc.mappable = false;
 
     m_quadVB = m_device.CreateBuffer( bufDesc );
 
@@ -145,7 +142,7 @@ void RHI_COMPOSITOR::SetCompositorPipeline( RHI_PipelineHandle aPipeline )
 
 RHI_FramebufferHandle RHI_COMPOSITOR::Composite( RHI_FramebufferHandle aAccumulationFBO, uint32_t aWidth,
                                                  uint32_t aHeight, const std::vector<COMPOSITOR_LAYER>& aLayers,
-                                                 const float* aBackgroundColor,
+                                                 const float*                 aBackgroundColor,
                                                  const std::function<void()>& aDrawOnTop )
 {
     if( !m_initialized )
@@ -155,7 +152,7 @@ RHI_FramebufferHandle RHI_COMPOSITOR::Composite( RHI_FramebufferHandle aAccumula
         return {};
 
     RHI_RENDER_PASS_BEGIN_DESC beginDesc;
-    beginDesc.renderPass  = m_clearRenderPass;
+    beginDesc.renderPass = m_clearRenderPass;
     beginDesc.framebuffer = aAccumulationFBO;
 
     if( aBackgroundColor )
@@ -173,12 +170,12 @@ RHI_FramebufferHandle RHI_COMPOSITOR::Composite( RHI_FramebufferHandle aAccumula
         return {};
 
     RHI_VIEWPORT viewport;
-    viewport.width  = static_cast<float>( aWidth );
+    viewport.width = static_cast<float>( aWidth );
     viewport.height = static_cast<float>( aHeight );
     m_device.SetViewport( viewport );
 
     RHI_SCISSOR_RECT scissor;
-    scissor.width  = aWidth;
+    scissor.width = aWidth;
     scissor.height = aHeight;
     m_device.SetScissor( scissor );
 
@@ -203,8 +200,7 @@ RHI_FramebufferHandle RHI_COMPOSITOR::Composite( RHI_FramebufferHandle aAccumula
 }
 
 
-RHI_BindGroupHandle RHI_COMPOSITOR::bindFBOTexture( RHI_FramebufferHandle aFBO,
-                                                    RHI_BindGroupLayoutHandle aLayout,
+RHI_BindGroupHandle RHI_COMPOSITOR::bindFBOTexture( RHI_FramebufferHandle aFBO, RHI_BindGroupLayoutHandle aLayout,
                                                     uint32_t aGroupIndex )
 {
     RHI_TextureHandle tex = m_device.GetFramebufferColorTexture( aFBO, 0 );
@@ -212,13 +208,12 @@ RHI_BindGroupHandle RHI_COMPOSITOR::bindFBOTexture( RHI_FramebufferHandle aFBO,
     if( !tex )
     {
         wxLogTrace( traceRhi, wxS( "Compositor: missing FBO color texture fbo=%u layout=%u" ),
-                    static_cast<unsigned>( aFBO.value ),
-                    static_cast<unsigned>( aLayout.value ) );
+                    static_cast<unsigned>( aFBO.value ), static_cast<unsigned>( aLayout.value ) );
         return {};
     }
 
     uint64_t key = ( static_cast<uint64_t>( tex.value ) << 32 ) | aLayout.value;
-    auto     it  = m_fboBindGroups.find( key );
+    auto     it = m_fboBindGroups.find( key );
 
     if( it != m_fboBindGroups.end() )
     {
@@ -235,8 +230,7 @@ RHI_BindGroupHandle RHI_COMPOSITOR::bindFBOTexture( RHI_FramebufferHandle aFBO,
     if( !bg )
     {
         wxLogTrace( traceRhi, wxS( "Compositor: CreateBindGroup FAILED fbo=%u tex=%u layout=%u" ),
-                    static_cast<unsigned>( aFBO.value ),
-                    static_cast<unsigned>( tex.value ),
+                    static_cast<unsigned>( aFBO.value ), static_cast<unsigned>( tex.value ),
                     static_cast<unsigned>( aLayout.value ) );
         return {};
     }

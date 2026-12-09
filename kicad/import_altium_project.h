@@ -35,12 +35,12 @@
  */
 struct ALTIUM_PROJECT_FILES
 {
-    std::set<wxString>    m_schematics;          ///< the schematic sheets (.SchDoc)
-    wxString              m_board;               ///< the first board the project lists, if any
-    int                   m_boardType;           ///< the PCB_IO_MGR plugin type of m_board
-    std::set<wxString>    m_symbolLibraries;     ///< the project's own .SchLib files
-    std::set<wxString>    m_footprintLibraries;  ///< the project's own .PcbLib files
-    std::vector<wxString> m_outputJobs;          ///< the .OutJob files that exist
+    std::set<wxString>    m_schematics;         ///< the schematic sheets (.SchDoc)
+    wxString              m_board;              ///< the first board the project lists, if any
+    int                   m_boardType;          ///< the PCB_IO_MGR plugin type of m_board
+    std::set<wxString>    m_symbolLibraries;    ///< the project's own .SchLib files
+    std::set<wxString>    m_footprintLibraries; ///< the project's own .PcbLib files
+    std::vector<wxString> m_outputJobs;         ///< the .OutJob files that exist
 };
 
 /**
@@ -75,7 +75,7 @@ std::map<std::string, UTF8> AltiumProjectImportProperties( const ALTIUM_PROJECT_
  * @param aOnError is told of each output job that could not be read, with the error.
  */
 void ConvertAltiumOutputJobs( const std::vector<wxString>& aOutputJobs, const wxFileName& aTargetProject,
-                              const std::set<wxString>& aCopperLayers,
+                              const std::set<wxString>&                                      aCopperLayers,
                               const std::function<void( const wxString&, const wxString& )>& aOnError );
 
 #endif // IMPORT_ALTIUM_PROJECT_H

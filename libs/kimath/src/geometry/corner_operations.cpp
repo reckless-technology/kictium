@@ -42,8 +42,7 @@ SEG GetBisectorOfCornerSegments( const SEG& aSegA, const SEG& aSegB, int aLength
     const std::optional<VECTOR2I> corner = KIGEOM::GetSharedEndpoint( aSegA, aSegB );
 
     // Get the vector of a segment pointing away from a point
-    const auto getSegVectorPointingAwayFrom = []( const SEG&      aSeg,
-                                                  const VECTOR2I& aPoint ) -> VECTOR2I
+    const auto getSegVectorPointingAwayFrom = []( const SEG& aSeg, const VECTOR2I& aPoint ) -> VECTOR2I
     {
         const int distA = ( aSeg.A - aPoint ).EuclideanNorm();
         const int distB = ( aSeg.B - aPoint ).EuclideanNorm();
@@ -124,8 +123,7 @@ std::optional<CHAMFER_RESULT> ComputeChamferPoints( const SEG& aSegA, const SEG&
 }
 
 
-std::optional<DOGBONE_RESULT> ComputeDogbone( const SEG& aSegA, const SEG& aSegB,
-                                              int aDogboneRadius, bool aAddSlots )
+std::optional<DOGBONE_RESULT> ComputeDogbone( const SEG& aSegA, const SEG& aSegB, int aDogboneRadius, bool aAddSlots )
 {
     const std::optional<VECTOR2I> corner = KIGEOM::GetSharedEndpoint( aSegA, aSegB );
 
@@ -151,8 +149,7 @@ std::optional<DOGBONE_RESULT> ComputeDogbone( const SEG& aSegA, const SEG& aSegB
     // There can be a little bit of error in the intersection calculation
     static int s_epsilon = 8;
 
-    const auto getPointNotOnCorner =
-            [&]( const std::vector<VECTOR2I>& aIntersections, const VECTOR2I& aCorner )
+    const auto getPointNotOnCorner = [&]( const std::vector<VECTOR2I>& aIntersections, const VECTOR2I& aCorner )
     {
         std::optional<VECTOR2I> result;
         for( const VECTOR2I& pt : aIntersections )
@@ -181,7 +178,7 @@ std::optional<DOGBONE_RESULT> ComputeDogbone( const SEG& aSegA, const SEG& aSegB
     const VECTOR2I& aOtherPtB = KIGEOM::GetOtherEnd( aSegB, *corner );
 
     const EDA_ANGLE angle_epsilon( 1e-3, EDA_ANGLE_T::DEGREES_T );
-    const bool small_arc_mouth = std::abs( arc.GetCentralAngle() ) > ( ANGLE_180 + angle_epsilon );
+    const bool      small_arc_mouth = std::abs( arc.GetCentralAngle() ) > ( ANGLE_180 + angle_epsilon );
 
     {
         // See if we need to update the original segments
@@ -256,9 +253,8 @@ std::optional<DOGBONE_RESULT> ComputeDogbone( const SEG& aSegA, const SEG& aSegB
 }
 
 
-SHAPE_POLY_SET::POLYGON SHAPE_POLY_SET::chamferFilletPolygon( CORNER_MODE aMode,
-                                                              unsigned int aDistance,
-                                                              int aIndex, int aErrorMax )
+SHAPE_POLY_SET::POLYGON SHAPE_POLY_SET::chamferFilletPolygon( CORNER_MODE aMode, unsigned int aDistance, int aIndex,
+                                                              int aErrorMax )
 {
     // Null segments create serious issues in calculations. Remove them:
     RemoveNullSegments();
@@ -307,14 +303,14 @@ SHAPE_POLY_SET::POLYGON SHAPE_POLY_SET::chamferFilletPolygon( CORNER_MODE aMode,
 
             // Avoid segments that will generate nans below
             if( std::abs( xa + xb ) < std::numeric_limits<double>::epsilon()
-                    && std::abs( ya + yb ) < std::numeric_limits<double>::epsilon() )
+                && std::abs( ya + yb ) < std::numeric_limits<double>::epsilon() )
             {
                 continue;
             }
 
             // Compute the new distances
-            double  lena    = hypot( xa, ya );
-            double  lenb    = hypot( xb, yb );
+            double lena = hypot( xa, ya );
+            double lenb = hypot( xb, yb );
 
             // Make the final computations depending on the mode selected, chamfered or filleted.
             if( aMode == CORNER_MODE::CHAMFERED )
@@ -338,12 +334,12 @@ SHAPE_POLY_SET::POLYGON SHAPE_POLY_SET::chamferFilletPolygon( CORNER_MODE aMode,
 
                 newContour.Append( x1 + nx2, y1 + ny2 );
             }
-            else    // CORNER_MODE = FILLETED
+            else // CORNER_MODE = FILLETED
             {
                 double cosine = ( xa * xb + ya * yb ) / ( lena * lenb );
 
-                double  radius  = aDistance;
-                double  denom   = sqrt( 2.0 / ( 1 + cosine ) - 1 );
+                double radius = aDistance;
+                double denom = sqrt( 2.0 / ( 1 + cosine ) - 1 );
 
                 // Do nothing in case of parallel edges
                 if( std::isinf( denom ) )
@@ -357,18 +353,18 @@ SHAPE_POLY_SET::POLYGON SHAPE_POLY_SET::chamferFilletPolygon( CORNER_MODE aMode,
                     radius = 0.5 * lenb * denom;
 
                 // Calculate fillet arc absolute center point (xc, yx)
-                double  k = radius / sqrt( .5 * ( 1 - cosine ) );
-                double  lenab = sqrt( ( xa / lena + xb / lenb ) * ( xa / lena + xb / lenb ) +
-                        ( ya / lena + yb / lenb ) * ( ya / lena + yb / lenb ) );
-                double  xc  = x1 + k * ( xa / lena + xb / lenb ) / lenab;
-                double  yc  = y1 + k * ( ya / lena + yb / lenb ) / lenab;
+                double k = radius / sqrt( .5 * ( 1 - cosine ) );
+                double lenab = sqrt( ( xa / lena + xb / lenb ) * ( xa / lena + xb / lenb )
+                                     + ( ya / lena + yb / lenb ) * ( ya / lena + yb / lenb ) );
+                double xc = x1 + k * ( xa / lena + xb / lenb ) / lenab;
+                double yc = y1 + k * ( ya / lena + yb / lenb ) / lenab;
 
                 // Calculate arc start and end vectors
                 k = radius / sqrt( 2 / ( 1 + cosine ) - 1 );
-                double  xs  = x1 + k * xa / lena - xc;
-                double  ys  = y1 + k * ya / lena - yc;
-                double  xe  = x1 + k * xb / lenb - xc;
-                double  ye  = y1 + k * yb / lenb - yc;
+                double xs = x1 + k * xa / lena - xc;
+                double ys = y1 + k * ya / lena - yc;
+                double xe = x1 + k * xb / lenb - xc;
+                double ye = y1 + k * yb / lenb - yc;
 
                 // Cosine of arc angle
                 double argument = ( xs * xe + ys * ye ) / ( radius * radius );
@@ -381,8 +377,7 @@ SHAPE_POLY_SET::POLYGON SHAPE_POLY_SET::chamferFilletPolygon( CORNER_MODE aMode,
                     argument = 1;
 
                 double arcAngle = acos( argument );
-                int    segments = GetArcToSegmentCount( radius, aErrorMax,
-                                                        EDA_ANGLE( arcAngle, RADIANS_T ) );
+                int    segments = GetArcToSegmentCount( radius, aErrorMax, EDA_ANGLE( arcAngle, RADIANS_T ) );
 
                 double deltaAngle = arcAngle / segments;
                 double startAngle = atan2( -ys, xs );
@@ -391,8 +386,8 @@ SHAPE_POLY_SET::POLYGON SHAPE_POLY_SET::chamferFilletPolygon( CORNER_MODE aMode,
                 if( xa * yb - ya * xb <= 0 )
                     deltaAngle *= -1;
 
-                double  nx  = xc + xs;
-                double  ny  = yc + ys;
+                double nx = xc + xs;
+                double ny = yc + ys;
 
                 if( std::isnan( nx ) || std::isnan( ny ) )
                     continue;
@@ -400,8 +395,8 @@ SHAPE_POLY_SET::POLYGON SHAPE_POLY_SET::chamferFilletPolygon( CORNER_MODE aMode,
                 newContour.Append( KiROUND( nx ), KiROUND( ny ) );
 
                 // Store the previous added corner to make a sanity check
-                int prevX   = KiROUND( nx );
-                int prevY   = KiROUND( ny );
+                int prevX = KiROUND( nx );
+                int prevY = KiROUND( ny );
 
                 for( int j = 0; j < segments; j++ )
                 {
@@ -415,8 +410,8 @@ SHAPE_POLY_SET::POLYGON SHAPE_POLY_SET::chamferFilletPolygon( CORNER_MODE aMode,
                     if( KiROUND( nx ) != prevX || KiROUND( ny ) != prevY )
                     {
                         newContour.Append( KiROUND( nx ), KiROUND( ny ) );
-                        prevX   = KiROUND( nx );
-                        prevY   = KiROUND( ny );
+                        prevX = KiROUND( nx );
+                        prevY = KiROUND( ny );
                     }
                 }
             }
@@ -429,5 +424,3 @@ SHAPE_POLY_SET::POLYGON SHAPE_POLY_SET::chamferFilletPolygon( CORNER_MODE aMode,
 
     return newPoly;
 }
-
-

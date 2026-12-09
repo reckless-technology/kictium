@@ -297,4 +297,4 @@ using GitStatusListPtr = std::unique_ptr<git_status_list,
 
 } // namespace KIGIT
 
-#endif  // KICAD_GIT_MEMORY_H
+#endif // KICAD_GIT_MEMORY_H

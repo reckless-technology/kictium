@@ -75,7 +75,7 @@ BOOST_FIXTURE_TEST_CASE( Issue21798DuplicatedSheetBusConnectivity, ISSUE21798_FI
     KI_TEST::LoadSchematic( m_settingsManager, "issue21798/issue21798", m_schematic );
 
     SCH_SHEET_LIST    sheets = m_schematic->BuildSheetListSortedByPageNumbers();
-    CONNECTION_GRAPH* graph  = m_schematic->ConnectionGraph();
+    CONNECTION_GRAPH* graph = m_schematic->ConnectionGraph();
 
     BOOST_REQUIRE( graph != nullptr );
     BOOST_REQUIRE( sheets.size() >= 1 );
@@ -104,7 +104,7 @@ BOOST_FIXTURE_TEST_CASE( Issue21798DuplicatedSheetBusConnectivity, ISSUE21798_FI
             if( !conn || conn->IsBus() )
                 continue;
 
-            bool hasLabel = false;
+            bool     hasLabel = false;
             wxString labelText;
 
             for( SCH_ITEM* item : subgraph->GetItems() )
@@ -138,31 +138,25 @@ BOOST_FIXTURE_TEST_CASE( Issue21798DuplicatedSheetBusConnectivity, ISSUE21798_FI
                         allBusParents.insert( parent );
                 }
 
-                BOOST_TEST_MESSAGE( "Label subgraph '" << labelText
-                                    << "' net='" << conn->Name()
-                                    << "' has " << busParents.size()
-                                    << " bus parent entries" );
+                BOOST_TEST_MESSAGE( "Label subgraph '" << labelText << "' net='" << conn->Name() << "' has "
+                                                       << busParents.size() << " bus parent entries" );
             }
             else
             {
-                BOOST_TEST_MESSAGE( "Label subgraph '" << labelText
-                                    << "' net='" << conn->Name()
-                                    << "' has NO bus parents (BUG)" );
+                BOOST_TEST_MESSAGE( "Label subgraph '" << labelText << "' net='" << conn->Name()
+                                                       << "' has NO bus parents (BUG)" );
             }
         }
     }
 
-    BOOST_CHECK_MESSAGE( labelSubgraphsTotal > 0,
-                         "Should find at least one label subgraph for D0/D1" );
+    BOOST_CHECK_MESSAGE( labelSubgraphsTotal > 0, "Should find at least one label subgraph for D0/D1" );
 
     BOOST_CHECK_MESSAGE( labelSubgraphsWithBusParents == labelSubgraphsTotal,
-                         "All " << labelSubgraphsTotal
-                         << " label subgraphs should have bus parents, but only "
-                         << labelSubgraphsWithBusParents << " do" );
+                         "All " << labelSubgraphsTotal << " label subgraphs should have bus parents, but only "
+                                << labelSubgraphsWithBusParents << " do" );
 
     // With the fix, labels should be linked to BOTH bus subgraphs (Sheet1 and Sheet2).
     // Without the fix, labels only link to the unrenamed bus (1 parent instead of 2).
     BOOST_CHECK_MESSAGE( allBusParents.size() == 2,
-                         "Labels should have bus parents from both sheets (2), found "
-                         << allBusParents.size() );
+                         "Labels should have bus parents from both sheets (2), found " << allBusParents.size() );
 }

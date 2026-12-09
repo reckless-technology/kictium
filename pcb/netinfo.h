@@ -49,19 +49,12 @@ class REPORTER;
 class NETINFO_ITEM : public BOARD_ITEM
 {
 public:
-
     NETINFO_ITEM( BOARD* aParent, const wxString& aNetName = wxEmptyString, int aNetCode = -1 );
     ~NETINFO_ITEM();
 
-    static inline bool ClassOf( const EDA_ITEM* aItem )
-    {
-        return aItem && PCB_NETINFO_T == aItem->Type();
-    }
+    static inline bool ClassOf( const EDA_ITEM* aItem ) { return aItem && PCB_NETINFO_T == aItem->Type(); }
 
-    wxString GetClass() const override
-    {
-        return wxT( "NETINFO_ITEM" );
-    }
+    wxString GetClass() const override { return wxT( "NETINFO_ITEM" ); }
 
     PCB_LAYER_ID GetLayer() const override
     {
@@ -69,10 +62,8 @@ public:
         return UNDEFINED_LAYER;
     }
 
-#if defined(DEBUG)
-    void Show( int nestLevel, std::ostream& os ) const override
-    {
-    }
+#if defined( DEBUG )
+    void Show( int nestLevel, std::ostream& os ) const override {}
 #endif
 
     const BOX2I GetBoundingBox() const override;
@@ -83,14 +74,9 @@ public:
         return dummy;
     }
 
-    void SetPosition( const VECTOR2I& aPos [[maybe_unused]] ) override
-    {
-    }
+    void SetPosition( const VECTOR2I& aPos [[maybe_unused]] ) override {}
 
-    EDA_ITEM* Clone() const override
-    {
-        return new NETINFO_ITEM( *this );
-    }
+    EDA_ITEM* Clone() const override { return new NETINFO_ITEM( *this ); }
 
     void SetNetClass( const std::shared_ptr<NETCLASS>& aNetClass );
 
@@ -98,10 +84,10 @@ public:
      * @note Do **not** return a std::shared_ptr from this.  It is used heavily in DRC, and the
      *       std::shared_ptr stuff shows up large in performance profiling.
      */
-    NETCLASS* GetNetClass() { return m_netClass.get(); }
+    NETCLASS*       GetNetClass() { return m_netClass.get(); }
     const NETCLASS* GetNetClass() const { return m_netClass.get(); }
 
-    int GetNetCode() const { return m_netCode; }
+    int  GetNetCode() const { return m_netCode; }
     void SetNetCode( int aNetCode ) { m_netCode = aNetCode; }
 
     /**
@@ -120,11 +106,11 @@ public:
     const wxString& GetDisplayNetname() const { return m_displayNetname; }
 
     const wxString& GetNetChain() const { return m_netChain; }
-    void SetNetChain( const wxString& aNetChain ) { m_netChain = aNetChain; }
+    void            SetNetChain( const wxString& aNetChain ) { m_netChain = aNetChain; }
 
-    PAD* GetTerminalPad( int aIndex ) const { return m_terminalPads[aIndex]; }
-    void SetTerminalPad( int aIndex, PAD* aPad ) { m_terminalPads[aIndex] = aPad; }
-    void SetTerminalPadUuid( int aIndex, const KIID& aUuid ) { m_terminalPadUuids[aIndex] = aUuid; }
+    PAD*        GetTerminalPad( int aIndex ) const { return m_terminalPads[aIndex]; }
+    void        SetTerminalPad( int aIndex, PAD* aPad ) { m_terminalPads[aIndex] = aPad; }
+    void        SetTerminalPadUuid( int aIndex, const KIID& aUuid ) { m_terminalPadUuids[aIndex] = aUuid; }
     const KIID& GetTerminalPadUuid( int aIndex ) const { return m_terminalPadUuids[aIndex]; }
 
     /**
@@ -173,23 +159,17 @@ public:
      */
     void Clear();
 
-    void SetParent( BOARD* aParent ) { m_parent = aParent; }
-    BOARD* GetParent() const      // Replace EDA_ITEM::GetParent() with a more useful return-type
+    void   SetParent( BOARD* aParent ) { m_parent = aParent; }
+    BOARD* GetParent() const // Replace EDA_ITEM::GetParent() with a more useful return-type
     {
         return m_parent;
     }
 
     bool Matches( const EDA_SEARCH_DATA& aSearchData, void* aAuxData ) const override;
 
-    double Similarity( const BOARD_ITEM& aBoardItem [[maybe_unused]] ) const override
-    {
-        return 0.0;
-    }
+    double Similarity( const BOARD_ITEM& aBoardItem [[maybe_unused]] ) const override { return 0.0; }
 
-    bool operator==( const BOARD_ITEM& aBoardItem [[maybe_unused]] ) const override
-    {
-        return 0.0;
-    }
+    bool operator==( const BOARD_ITEM& aBoardItem [[maybe_unused]] ) const override { return 0.0; }
 
 protected:
     // Hide base SetParent method to make the BOARD* method the prefered method for this class
@@ -198,32 +178,32 @@ protected:
 private:
     friend class NETINFO_LIST;
 
-    int         m_netCode;         ///< A number equivalent to the net name.
-    wxString    m_netname;         ///< Full net name like /sheet/subsheet/vout used by Eeschema.
-    wxString    m_shortNetname;    ///< Short net name, like vout from /sheet/subsheet/vout.
+    int      m_netCode;      ///< A number equivalent to the net name.
+    wxString m_netname;      ///< Full net name like /sheet/subsheet/vout used by Eeschema.
+    wxString m_shortNetname; ///< Short net name, like vout from /sheet/subsheet/vout.
 
-    wxString    m_displayNetname;  ///< Unescaped netname for display.  Usually the short netname,
-                                  ///< but will be the full netname if disambiguation required.
-                                  ///< The NETINFO_LIST is repsonsible for the management of when
-                                  ///< these need to be updated/disambiguated.
+    wxString m_displayNetname; ///< Unescaped netname for display.  Usually the short netname,
+                               ///< but will be the full netname if disambiguation required.
+                               ///< The NETINFO_LIST is repsonsible for the management of when
+                               ///< these need to be updated/disambiguated.
 
-    wxString    m_netChain;
+    wxString m_netChain;
 
-    PAD*        m_terminalPads[2];
-    KIID        m_terminalPadUuids[2];
+    PAD* m_terminalPads[2];
+    KIID m_terminalPadUuids[2];
 
     std::shared_ptr<NETCLASS> m_netClass;
 
-    bool        m_isCurrent;       ///< Indicates the net is currently in use.  We still store
-                                   ///< those that are not during a session for undo/redo and to
-                                   ///< keep netclass membership information.
+    bool m_isCurrent; ///< Indicates the net is currently in use.  We still store
+                      ///< those that are not during a session for undo/redo and to
+                      ///< keep netclass membership information.
 
-    BOARD*      m_parent;          ///< The parent board the net belongs to.
+    BOARD* m_parent; ///< The parent board the net belongs to.
 };
 
 
 typedef std::map<wxString, NETINFO_ITEM*> NETNAMES_MAP;
-typedef std::map<int, NETINFO_ITEM*> NETCODES_MAP;
+typedef std::map<int, NETINFO_ITEM*>      NETCODES_MAP;
 
 /**
  * Container for #NETINFO_ITEM elements, which are the nets.
@@ -255,10 +235,10 @@ public:
     unsigned GetNetCount() const { return m_netNames.size(); }
 
     /// Return the name map, at least for python.
-    const NETNAMES_MAP& NetsByName() const      { return  m_netNames; }
+    const NETNAMES_MAP& NetsByName() const { return m_netNames; }
 
     /// Return the netcode map, at least for python.
-    const NETCODES_MAP& NetsByNetcode() const   { return m_netCodes; }
+    const NETCODES_MAP& NetsByNetcode() const { return m_netCodes; }
 
     void RebuildDisplayNetnames() const;
 
@@ -301,7 +281,8 @@ public:
     class iterator
     {
     public:
-        iterator( NETNAMES_MAP::const_iterator aIter ) : m_iterator( aIter )
+        iterator( NETNAMES_MAP::const_iterator aIter ) :
+                m_iterator( aIter )
         {
         }
 
@@ -320,46 +301,25 @@ public:
             return ret;
         }
 
-        NETINFO_ITEM* operator*() const
-        {
-            return m_iterator->second;
-        }
+        NETINFO_ITEM* operator*() const { return m_iterator->second; }
 
-        NETINFO_ITEM* operator->() const
-        {
-            return m_iterator->second;
-        }
+        NETINFO_ITEM* operator->() const { return m_iterator->second; }
 
-        bool operator!=( const iterator& aOther ) const
-        {
-            return m_iterator != aOther.m_iterator;
-        }
+        bool operator!=( const iterator& aOther ) const { return m_iterator != aOther.m_iterator; }
 
-        bool operator==( const iterator& aOther ) const
-        {
-            return m_iterator == aOther.m_iterator;
-        }
+        bool operator==( const iterator& aOther ) const { return m_iterator == aOther.m_iterator; }
 
     private:
         NETNAMES_MAP::const_iterator m_iterator;
     };
 
-    iterator begin() const
-    {
-        return iterator( m_netNames.begin() );
-    }
+    iterator begin() const { return iterator( m_netNames.begin() ); }
 
-    iterator end() const
-    {
-        return iterator( m_netNames.end() );
-    }
+    iterator end() const { return iterator( m_netNames.end() ); }
 
-    BOARD* GetParent() const
-    {
-        return m_parent;
-    }
+    BOARD* GetParent() const { return m_parent; }
 
-protected:  // Access is through the BOARD, which is a friend class
+protected: // Access is through the BOARD, which is a friend class
     /**
      * Add \a aNewElement to the end of the net list. Negative net code means it is going to be
      * auto-assigned.
@@ -409,10 +369,10 @@ public:
     mutable bool m_DisplayNetnamesDirty;
 
 private:
-    BOARD*       m_parent;
+    BOARD* m_parent;
 
-    NETNAMES_MAP m_netNames;        ///< map of <wxString, NETINFO_ITEM*>, is NETINFO_ITEM owner
-    NETCODES_MAP m_netCodes;        ///< map of <int, NETINFO_ITEM*> is NOT owner
+    NETNAMES_MAP m_netNames; ///< map of <wxString, NETINFO_ITEM*>, is NETINFO_ITEM owner
+    NETCODES_MAP m_netCodes; ///< map of <int, NETINFO_ITEM*> is NOT owner
 
-    int          m_newNetCode;      ///< possible value for new net code assignment
+    int m_newNetCode; ///< possible value for new net code assignment
 };

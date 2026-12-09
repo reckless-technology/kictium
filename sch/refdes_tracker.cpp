@@ -28,7 +28,8 @@
 #include "refdes_tracker.h"
 
 REFDES_TRACKER::REFDES_TRACKER( bool aThreadSafe ) :
-    m_threadSafe( aThreadSafe ), m_reuseRefDes( true )
+        m_threadSafe( aThreadSafe ),
+        m_reuseRefDes( true )
 {
 }
 
@@ -99,9 +100,11 @@ int REFDES_TRACKER::GetNextRefDesForUnits( const SCH_REFERENCE&                 
 
     // Filter out negative unit numbers
     std::vector<int> validUnits;
-    std::copy_if( aRequiredUnits.begin(), aRequiredUnits.end(),
-                  std::back_inserter( validUnits ),
-                  []( int unit ) { return unit >= 0; } );
+    std::copy_if( aRequiredUnits.begin(), aRequiredUnits.end(), std::back_inserter( validUnits ),
+                  []( int unit )
+                  {
+                      return unit >= 0;
+                  } );
 
     int candidate = aMinValue;
 
@@ -162,8 +165,7 @@ int REFDES_TRACKER::GetNextRefDesForUnits( const SCH_REFERENCE&                 
 }
 
 
-bool REFDES_TRACKER::areUnitsAvailable( const SCH_REFERENCE& aRef,
-                                        const std::vector<SCH_REFERENCE>& aRefVector,
+bool REFDES_TRACKER::areUnitsAvailable( const SCH_REFERENCE& aRef, const std::vector<SCH_REFERENCE>& aRefVector,
                                         const std::vector<int>& aRequiredUnits ) const
 {
     for( const int& unit : aRequiredUnits )
@@ -173,16 +175,14 @@ bool REFDES_TRACKER::areUnitsAvailable( const SCH_REFERENCE& aRef,
             // If we have a different library or different value,
             // we cannot share a reference designator.  Also, if the unit matches,
             // the reference designator + unit is already in use.
-            if( ref.CompareLibId( aRef ) != 0
-                || ref.CompareValue( aRef ) != 0
-                || ref.GetUnit() == unit )
+            if( ref.CompareLibId( aRef ) != 0 || ref.CompareValue( aRef ) != 0 || ref.GetUnit() == unit )
             {
-                return false;  // Conflict found
+                return false; // Conflict found
             }
         }
     }
 
-    return true;  // All required units are available
+    return true; // All required units are available
 }
 
 
@@ -204,7 +204,7 @@ std::pair<std::string, int> REFDES_TRACKER::parseRefDes( const std::string& aRef
     if( pos == aRefDes.size() )
         return { aRefDes, 0 };
 
-    int number = 0;
+    int         number = 0;
     const char* first = aRefDes.data() + pos;
     const char* last = aRefDes.data() + aRefDes.size();
     auto [ptr, ec] = std::from_chars( first, last, number );
@@ -225,14 +225,14 @@ void REFDES_TRACKER::updateBaseNext( PREFIX_DATA& aData ) const
     for( int used : aData.m_usedNumbers )
     {
         if( used <= 0 )
-            continue;  // Skip non-positive numbers (like our 0 marker)
+            continue; // Skip non-positive numbers (like our 0 marker)
         if( used == candidate )
         {
             candidate++;
         }
         else if( used > candidate )
         {
-            break;  // Found a gap
+            break; // Found a gap
         }
     }
 
@@ -311,7 +311,7 @@ std::string REFDES_TRACKER::Serialize() const
         lock = std::unique_lock<std::mutex>( m_mutex );
 
     std::ostringstream result;
-    bool first = true;
+    bool               first = true;
 
     using PREFIX_ENTRY = std::pair<const std::string, PREFIX_DATA>;
 
@@ -340,7 +340,7 @@ std::string REFDES_TRACKER::Serialize() const
 
         // Separate numbers from prefix-only entries
         std::vector<int> numbers;
-        bool hasPrefix = false;
+        bool             hasPrefix = false;
 
         for( int num : data.m_usedNumbers )
         {
@@ -351,7 +351,7 @@ std::string REFDES_TRACKER::Serialize() const
         }
 
         if( numbers.empty() && !hasPrefix )
-            continue;  // No data for this prefix
+            continue; // No data for this prefix
 
         // Create ranges for numbered entries
         std::vector<std::pair<int, int>> ranges;
@@ -426,7 +426,7 @@ bool REFDES_TRACKER::Deserialize( const std::string& aData )
     {
         const char* first = std::to_address( aMatch.first );
         const char* last = std::to_address( aMatch.second );
-        int value = 0;
+        int         value = 0;
         auto [ptr, ec] = std::from_chars( first, last, value );
 
         if( ec != std::errc() || ptr != last || value <= 0 )
@@ -452,8 +452,8 @@ bool REFDES_TRACKER::Deserialize( const std::string& aData )
         if( std::regex_match( unescaped, match, rangePattern ) )
         {
             std::string prefix = match[1].str();
-            int start = 0;
-            int end = 0;
+            int         start = 0;
+            int         end = 0;
 
             if( !parsePositiveInt( match[2], start ) || !parsePositiveInt( match[3], end ) )
             {
@@ -467,7 +467,7 @@ bool REFDES_TRACKER::Deserialize( const std::string& aData )
         else if( std::regex_match( unescaped, match, numberedPattern ) )
         {
             std::string prefix = match[1].str();
-            int number = 0;
+            int         number = 0;
 
             if( !parsePositiveInt( match[2], number ) )
             {
@@ -563,8 +563,8 @@ std::string REFDES_TRACKER::unescapeFromSerialization( const std::string& aStr )
 std::vector<std::string> REFDES_TRACKER::splitString( const std::string& aStr, char aDelimiter ) const
 {
     std::vector<std::string> result;
-    std::string current;
-    bool escaped = false;
+    std::string              current;
+    bool                     escaped = false;
 
     for( char c : aStr )
     {

@@ -87,8 +87,7 @@ BOOST_AUTO_TEST_CASE( CommonPropertyCopiesAcrossKinds )
     source.SetWidth( 400000 );
     target.SetWidth( 200000 );
 
-    MATCH_PROPERTIES_RESULT result =
-            MATCH_PROPERTIES_CATALOG::Copy( source, target, { wxS( "common/Line Width" ) } );
+    MATCH_PROPERTIES_RESULT result = MATCH_PROPERTIES_CATALOG::Copy( source, target, { wxS( "common/Line Width" ) } );
 
     BOOST_CHECK( result );
     BOOST_CHECK_EQUAL( target.GetWidth(), 400000 );
@@ -105,8 +104,7 @@ BOOST_AUTO_TEST_CASE( CommonPropertyCopiesWithinOneKind )
     source.SetWidth( 400000 );
     target.SetWidth( 200000 );
 
-    MATCH_PROPERTIES_RESULT result =
-            MATCH_PROPERTIES_CATALOG::Copy( source, target, { wxS( "common/Line Width" ) } );
+    MATCH_PROPERTIES_RESULT result = MATCH_PROPERTIES_CATALOG::Copy( source, target, { wxS( "common/Line Width" ) } );
 
     BOOST_CHECK( result );
     BOOST_CHECK_EQUAL( target.GetWidth(), 400000 );
@@ -147,8 +145,7 @@ BOOST_AUTO_TEST_CASE( CommonKeysReplaceTheFamilyKeysTheyCover )
     BOOST_CHECK( families.contains( wxS( "shape" ) ) );
 
     // A family key still answers for itself.
-    BOOST_CHECK( MATCH_PROPERTIES_CATALOG::FamiliesFor( wxS( "via/Diameter" ) )
-                 == std::set<wxString>{ wxS( "via" ) } );
+    BOOST_CHECK( MATCH_PROPERTIES_CATALOG::FamiliesFor( wxS( "via/Diameter" ) ) == std::set<wxString>{ wxS( "via" ) } );
 }
 
 
@@ -334,8 +331,7 @@ BOOST_AUTO_TEST_CASE( CopyDoesNotCountIdenticalValuesAsChanges )
     target.SetWidth( 400000 );
 
     BOOST_CHECK_EQUAL( MATCH_PROPERTIES_CATALOG::Copy( source, target, { wxS( "route/Width" ) } ).m_Changed, 0 );
-    BOOST_CHECK_EQUAL(
-            MATCH_PROPERTIES_CATALOG::Copy( textSource, textTarget, { wxS( "text/Font" ) } ).m_Changed, 0 );
+    BOOST_CHECK_EQUAL( MATCH_PROPERTIES_CATALOG::Copy( textSource, textTarget, { wxS( "text/Font" ) } ).m_Changed, 0 );
 }
 
 
@@ -432,10 +428,10 @@ BOOST_AUTO_TEST_CASE( EveryFamilyAdvertisesSomething )
             advertised.insert( family );
     }
 
-    for( const wxString& family : { wxS( "route" ), wxS( "via" ), wxS( "pad" ), wxS( "shape" ), wxS( "text" ),
-                                    wxS( "textbox" ), wxS( "dimension" ), wxS( "zone" ), wxS( "rule_area" ),
-                                    wxS( "footprint" ), wxS( "table" ), wxS( "table_cell" ), wxS( "target" ),
-                                    wxS( "reference_image" ), wxS( "barcode" ) } )
+    for( const wxString& family :
+         { wxS( "route" ), wxS( "via" ), wxS( "pad" ), wxS( "shape" ), wxS( "text" ), wxS( "textbox" ),
+           wxS( "dimension" ), wxS( "zone" ), wxS( "rule_area" ), wxS( "footprint" ), wxS( "table" ),
+           wxS( "table_cell" ), wxS( "target" ), wxS( "reference_image" ), wxS( "barcode" ) } )
     {
         BOOST_CHECK_MESSAGE( advertised.contains( family ), "Nothing copyable for family: " << family );
     }

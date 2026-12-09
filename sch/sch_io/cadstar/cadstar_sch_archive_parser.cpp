@@ -42,14 +42,16 @@ void CADSTAR_SCH_ARCHIVE_PARSER::Parse()
     {
         m_progressReporter->BeginPhase( 1 ); // Parse File
 
-        std::vector<wxString> subNodeChildrenToCount = { wxT( "LIBRARY" ), wxT( "PARTS" ),
-                                                         wxT( "SCHEMATIC" ) };
+        std::vector<wxString> subNodeChildrenToCount = { wxT( "LIBRARY" ), wxT( "PARTS" ), wxT( "SCHEMATIC" ) };
 
         long numOfSteps = GetNumberOfStepsForReporting( m_rootNode, subNodeChildrenToCount );
         m_progressReporter->SetMaxProgress( numOfSteps );
     }
 
-    m_context.CheckPointCallback = [&](){ checkPoint(); };
+    m_context.CheckPointCallback = [&]()
+    {
+        checkPoint();
+    };
 
     XNODE* cNode = m_rootNode->GetChildren();
 
@@ -64,13 +66,9 @@ void CADSTAR_SCH_ARCHIVE_PARSER::Parse()
 
             switch( Header.Resolution )
             {
-            case RESOLUTION::HUNDREDTH_MICRON:
-                KiCadUnitDivider = (long) 1e5 / (long) SCH_IU_PER_MM;
-                break;
+            case RESOLUTION::HUNDREDTH_MICRON: KiCadUnitDivider = (long) 1e5 / (long) SCH_IU_PER_MM; break;
 
-            default:
-                wxASSERT_MSG( true, wxT( "Unknown File Resolution" ) );
-                break;
+            default: wxASSERT_MSG( true, wxT( "Unknown File Resolution" ) ); break;
             }
         }
         else if( cNode->GetName() == wxT( "ASSIGNMENTS" ) )
@@ -136,7 +134,6 @@ void CADSTAR_SCH_ARCHIVE_PARSER::Parse()
                     // In the future these settings could be converted to KiCad
                 }
             }
-
         }
         else
         {
@@ -151,8 +148,8 @@ void CADSTAR_SCH_ARCHIVE_PARSER::Parse()
 }
 
 
-CADSTAR_SCH_ARCHIVE_PARSER::TERMINAL_SHAPE_TYPE CADSTAR_SCH_ARCHIVE_PARSER::ParseTermShapeType(
-        const wxString& aShapeStr )
+CADSTAR_SCH_ARCHIVE_PARSER::TERMINAL_SHAPE_TYPE
+CADSTAR_SCH_ARCHIVE_PARSER::ParseTermShapeType( const wxString& aShapeStr )
 {
     if( aShapeStr == wxT( "ANNULUS" ) )
         return TERMINAL_SHAPE_TYPE::ANNULUS;
@@ -200,7 +197,7 @@ void CADSTAR_SCH_ARCHIVE_PARSER::TERMINAL_SHAPE::Parse( XNODE* aNode, PARSER_CON
     wxCHECK( IsTermShape( aNode ), );
 
     ShapeType = ParseTermShapeType( aNode->GetName() );
-    Size      = GetXmlAttributeIDLong( aNode, 0 );
+    Size = GetXmlAttributeIDLong( aNode, 0 );
 
     switch( ShapeType )
     {
@@ -208,13 +205,9 @@ void CADSTAR_SCH_ARCHIVE_PARSER::TERMINAL_SHAPE::Parse( XNODE* aNode, PARSER_CON
     case TERMINAL_SHAPE_TYPE::BOX:
     case TERMINAL_SHAPE_TYPE::CROSS:
     case TERMINAL_SHAPE_TYPE::PLUS:
-    case TERMINAL_SHAPE_TYPE::STAR:
-        InternalFeature = GetXmlAttributeIDLong( aNode, 1 );
-        break;
+    case TERMINAL_SHAPE_TYPE::STAR: InternalFeature = GetXmlAttributeIDLong( aNode, 1 ); break;
 
-    case TERMINAL_SHAPE_TYPE::ROUNDED_RECT:
-        InternalFeature = GetXmlAttributeIDLong( aNode, 3 );
-        KI_FALLTHROUGH;
+    case TERMINAL_SHAPE_TYPE::ROUNDED_RECT: InternalFeature = GetXmlAttributeIDLong( aNode, 3 ); KI_FALLTHROUGH;
 
     case TERMINAL_SHAPE_TYPE::BULLET:
     case TERMINAL_SHAPE_TYPE::FINGER:
@@ -222,7 +215,7 @@ void CADSTAR_SCH_ARCHIVE_PARSER::TERMINAL_SHAPE::Parse( XNODE* aNode, PARSER_CON
     case TERMINAL_SHAPE_TYPE::RECTANGLE:
     case TERMINAL_SHAPE_TYPE::TRIANGLE:
         RightLength = GetXmlAttributeIDLong( aNode, 2, false ); // Optional
-        LeftLength  = GetXmlAttributeIDLong( aNode, 1 );
+        LeftLength = GetXmlAttributeIDLong( aNode, 1 );
         break;
 
     case TERMINAL_SHAPE_TYPE::CIRCLE:
@@ -232,9 +225,7 @@ void CADSTAR_SCH_ARCHIVE_PARSER::TERMINAL_SHAPE::Parse( XNODE* aNode, PARSER_CON
         //don't do anything
         break;
 
-    case TERMINAL_SHAPE_TYPE::UNDEFINED:
-        wxASSERT_MSG( false, "Unknown terminal shape type" );
-        break;
+    case TERMINAL_SHAPE_TYPE::UNDEFINED: wxASSERT_MSG( false, "Unknown terminal shape type" ); break;
     }
 
     if( aNode->GetChildren() )
@@ -257,10 +248,10 @@ void CADSTAR_SCH_ARCHIVE_PARSER::TERMINALCODE::Parse( XNODE* aNode, PARSER_CONTE
 {
     wxCHECK( aNode->GetName() == wxT( "TERMINALCODE" ), );
 
-    ID   = GetXmlAttributeIDString( aNode, 0 );
+    ID = GetXmlAttributeIDString( aNode, 0 );
     Name = GetXmlAttributeIDString( aNode, 1 );
 
-    XNODE*   cNode    = aNode->GetChildren();
+    XNODE*   cNode = aNode->GetChildren();
     wxString location = wxString::Format( "TERMINALCODE -> %s", Name );
 
     for( ; cNode; cNode = cNode->GetNext() )
@@ -309,7 +300,7 @@ void CADSTAR_SCH_ARCHIVE_PARSER::ASSIGNMENTS_SCM::Parse( XNODE* aNode, PARSER_CO
 {
     wxCHECK( aNode->GetName() == wxT( "ASSIGNMENTS" ), );
 
-    XNODE* cNode          = aNode->GetChildren();
+    XNODE* cNode = aNode->GetChildren();
     bool   settingsParsed = false;
 
     for( ; cNode; cNode = cNode->GetNext() )
@@ -350,10 +341,10 @@ void CADSTAR_SCH_ARCHIVE_PARSER::TERMINAL::Parse( XNODE* aNode, PARSER_CONTEXT* 
 {
     wxCHECK( aNode->GetName() == wxT( "TERMINAL" ), );
 
-    ID             = GetXmlAttributeIDLong( aNode, 0 );
+    ID = GetXmlAttributeIDLong( aNode, 0 );
     TerminalCodeID = GetXmlAttributeIDString( aNode, 1 );
 
-    XNODE*   cNode    = aNode->GetChildren();
+    XNODE*   cNode = aNode->GetChildren();
     wxString location = wxString::Format( "TERMINAL %ld", ID );
 
     if( !cNode )
@@ -375,8 +366,7 @@ void CADSTAR_SCH_ARCHIVE_PARSER::TERMINAL::Parse( XNODE* aNode, PARSER_CONTEXT* 
 
 void CADSTAR_SCH_ARCHIVE_PARSER::PIN_NUM_LABEL_LOC::Parse( XNODE* aNode, PARSER_CONTEXT* aContext )
 {
-    wxCHECK( aNode->GetName() == wxT( "PINLABELLOC" )
-                     || aNode->GetName() == wxT( "PINNUMNAMELOC" ), );
+    wxCHECK( aNode->GetName() == wxT( "PINLABELLOC" ) || aNode->GetName() == wxT( "PINNUMNAMELOC" ), );
 
     TerminalID = GetXmlAttributeIDLong( aNode, 0 );
     TextCodeID = GetXmlAttributeIDString( aNode, 1 );
@@ -486,7 +476,7 @@ void CADSTAR_SCH_ARCHIVE_PARSER::SHEETS::Parse( XNODE* aNode, PARSER_CONTEXT* aC
     {
         if( cNode->GetName() == wxT( "SHEET" ) )
         {
-            LAYER_ID   id   = GetXmlAttributeIDString( cNode, 0 );
+            LAYER_ID   id = GetXmlAttributeIDString( cNode, 0 );
             SHEET_NAME name = GetXmlAttributeIDString( cNode, 1 );
             SheetNames.insert( std::make_pair( id, name ) );
             SheetOrder.push_back( id );
@@ -581,7 +571,7 @@ void CADSTAR_SCH_ARCHIVE_PARSER::SYMPINNAME_LABEL::Parse( XNODE* aNode, PARSER_C
 {
     wxCHECK( aNode->GetName() == wxT( "SYMPINNAME" ) || aNode->GetName() == wxT( "SYMPINLABEL" ), );
 
-    TerminalID  = GetXmlAttributeIDLong( aNode, 0 );
+    TerminalID = GetXmlAttributeIDLong( aNode, 0 );
     NameOrLabel = GetXmlAttributeIDString( aNode, 1 );
 
     XNODE* cNode = aNode->GetChildren();
@@ -606,7 +596,7 @@ void CADSTAR_SCH_ARCHIVE_PARSER::SYMBOL::PIN_NUM::Parse( XNODE* aNode, PARSER_CO
     wxCHECK( aNode->GetName() == wxT( "PINNUM" ), );
 
     TerminalID = GetXmlAttributeIDLong( aNode, 0 );
-    PinNum     = GetXmlAttributeIDLong( aNode, 1 );
+    PinNum = GetXmlAttributeIDLong( aNode, 1 );
 
     XNODE* cNode = aNode->GetChildren();
 
@@ -642,7 +632,7 @@ void CADSTAR_SCH_ARCHIVE_PARSER::SYMBOLVARIANT::Parse( XNODE* aNode, PARSER_CONT
         }
         else if( cNodeName == wxT( "GLOBALSIGNAL" ) )
         {
-            Type      = TYPE::GLOBALSIGNAL;
+            Type = TYPE::GLOBALSIGNAL;
             Reference = GetXmlAttributeIDString( cNode, 0 );
         }
         else if( cNodeName == wxT( "TESTPOINT" ) )
@@ -663,7 +653,7 @@ void CADSTAR_SCH_ARCHIVE_PARSER::SIGNALREFERENCELINK::Parse( XNODE* aNode, PARSE
     wxCHECK( aNode->GetName() == wxT( "SIGNALREFERENCELINK" ), );
 
     TextCodeID = GetXmlAttributeIDString( aNode, 0 );
-    LayerID    = GetXmlAttributeIDString( aNode, 2 );
+    LayerID = GetXmlAttributeIDString( aNode, 2 );
 
     //Parse child nodes
     XNODE* cNode = aNode->GetChildren();
@@ -687,13 +677,13 @@ void CADSTAR_SCH_ARCHIVE_PARSER::SYMBOL::Parse( XNODE* aNode, PARSER_CONTEXT* aC
 {
     wxCHECK( aNode->GetName() == wxT( "SYMBOL" ), );
 
-    ID       = GetXmlAttributeIDString( aNode, 0 );
+    ID = GetXmlAttributeIDString( aNode, 0 );
     SymdefID = GetXmlAttributeIDString( aNode, 1 );
-    LayerID  = GetXmlAttributeIDString( aNode, 2 );
+    LayerID = GetXmlAttributeIDString( aNode, 2 );
 
-    XNODE*   cNode        = aNode->GetChildren();
+    XNODE*   cNode = aNode->GetChildren();
     bool     originParsed = false;
-    wxString location     = wxString::Format( "SYMBOL -> %s", ID );
+    wxString location = wxString::Format( "SYMBOL -> %s", ID );
 
     for( ; cNode; cNode = cNode->GetNext() )
     {
@@ -721,7 +711,7 @@ void CADSTAR_SCH_ARCHIVE_PARSER::SYMBOL::Parse( XNODE* aNode, PARSER_CONTEXT* aC
         else if( cNodeName == wxT( "VSYMMASTER" ) )
         {
             VariantParentSymbolID = GetXmlAttributeIDString( cNode, 0 );
-            VariantID             = GetXmlAttributeIDString( cNode, 1 );
+            VariantID = GetXmlAttributeIDString( cNode, 1 );
         }
         else if( cNodeName == wxT( "GROUPREF" ) )
         {
@@ -749,7 +739,7 @@ void CADSTAR_SCH_ARCHIVE_PARSER::SYMBOL::Parse( XNODE* aNode, PARSER_CONTEXT* aC
         }
         else if( cNodeName == wxT( "SCALE" ) )
         {
-            ScaleRatioNumerator   = GetXmlAttributeIDLong( cNode, 0 );
+            ScaleRatioNumerator = GetXmlAttributeIDLong( cNode, 0 );
             ScaleRatioDenominator = GetXmlAttributeIDLong( cNode, 1 );
         }
         else if( cNodeName == wxT( "READABILITY" ) )
@@ -832,9 +822,9 @@ void CADSTAR_SCH_ARCHIVE_PARSER::BUS::Parse( XNODE* aNode, PARSER_CONTEXT* aCont
 {
     wxCHECK( aNode->GetName() == wxT( "BUS" ), );
 
-    ID         = GetXmlAttributeIDString( aNode, 0 );
+    ID = GetXmlAttributeIDString( aNode, 0 );
     LineCodeID = GetXmlAttributeIDString( aNode, 1 );
-    LayerID    = GetXmlAttributeIDString( aNode, 2 );
+    LayerID = GetXmlAttributeIDString( aNode, 2 );
 
     XNODE* cNode = aNode->GetChildren();
 
@@ -877,7 +867,7 @@ void CADSTAR_SCH_ARCHIVE_PARSER::BLOCK::Parse( XNODE* aNode, PARSER_CONTEXT* aCo
 {
     wxCHECK( aNode->GetName() == wxT( "BLOCK" ), );
 
-    ID      = GetXmlAttributeIDString( aNode, 0 );
+    ID = GetXmlAttributeIDString( aNode, 0 );
     LayerID = GetXmlAttributeIDString( aNode, 2 );
 
     XNODE* cNode = aNode->GetChildren();
@@ -892,17 +882,17 @@ void CADSTAR_SCH_ARCHIVE_PARSER::BLOCK::Parse( XNODE* aNode, PARSER_CONTEXT* aCo
         }
         else if( cNodeName == wxT( "PARENT" ) )
         {
-            Type         = TYPE::PARENT;
+            Type = TYPE::PARENT;
             AssocLayerID = GetXmlAttributeIDString( cNode, 0 );
         }
         else if( cNodeName == wxT( "CHILD" ) )
         {
-            Type         = TYPE::CHILD;
+            Type = TYPE::CHILD;
             AssocLayerID = GetXmlAttributeIDString( cNode, 0 );
         }
         else if( cNodeName == wxT( "BLOCKNAME" ) )
         {
-            Name           = GetXmlAttributeIDString( cNode, 0 );
+            Name = GetXmlAttributeIDString( cNode, 0 );
             XNODE* subNode = cNode->GetChildren();
 
             if( subNode )
@@ -942,8 +932,8 @@ void CADSTAR_SCH_ARCHIVE_PARSER::NET_SCH::SYM_TERM::Parse( XNODE* aNode, PARSER_
 {
     wxASSERT( aNode->GetName() == wxT( "TERM" ) );
 
-    ID         = GetXmlAttributeIDString( aNode, 0 );
-    SymbolID   = GetXmlAttributeIDString( aNode, 1 );
+    ID = GetXmlAttributeIDString( aNode, 0 );
+    SymbolID = GetXmlAttributeIDString( aNode, 1 );
     TerminalID = GetXmlAttributeIDLong( aNode, 2 );
 
 
@@ -970,12 +960,12 @@ void CADSTAR_SCH_ARCHIVE_PARSER::NET_SCH::BUS_TERM::Parse( XNODE* aNode, PARSER_
 {
     wxASSERT( aNode->GetName() == wxT( "BUSTERM" ) );
 
-    ID    = GetXmlAttributeIDString( aNode, 0 );
+    ID = GetXmlAttributeIDString( aNode, 0 );
     BusID = GetXmlAttributeIDString( aNode, 1 );
 
 
-    XNODE* cNode             = aNode->GetChildren();
-    bool   firstPointParsed  = false;
+    XNODE* cNode = aNode->GetChildren();
+    bool   firstPointParsed = false;
     bool   secondPointParsed = false;
 
     for( ; cNode; cNode = cNode->GetNext() )
@@ -1019,8 +1009,8 @@ void CADSTAR_SCH_ARCHIVE_PARSER::NET_SCH::BLOCK_TERM::Parse( XNODE* aNode, PARSE
 {
     wxASSERT( aNode->GetName() == wxT( "BLOCKTERM" ) );
 
-    ID         = GetXmlAttributeIDString( aNode, 0 );
-    BlockID    = GetXmlAttributeIDString( aNode, 1 );
+    ID = GetXmlAttributeIDString( aNode, 0 );
+    BlockID = GetXmlAttributeIDString( aNode, 1 );
     TerminalID = GetXmlAttributeIDLong( aNode, 2 );
 
     XNODE* cNode = aNode->GetChildren();
@@ -1223,7 +1213,7 @@ void CADSTAR_SCH_ARCHIVE_PARSER::NET_SCH::JUNCTION_SCH::Parse( XNODE* aNode, PAR
     ParseIdentifiers( aNode, aContext );
 
     TerminalCodeID = GetXmlAttributeIDString( aNode, 1 );
-    LayerID        = GetXmlAttributeIDString( aNode, 2 );
+    LayerID = GetXmlAttributeIDString( aNode, 2 );
 
     XNODE* cNode = aNode->GetChildren();
 
@@ -1243,7 +1233,6 @@ void CADSTAR_SCH_ARCHIVE_PARSER::NET_SCH::JUNCTION_SCH::Parse( XNODE* aNode, PAR
             WARN_UNKNOWN_NODE_IO_ERROR( cNode->GetName(), aNode->GetName() );
         }
     }
-
 }
 
 
@@ -1251,11 +1240,11 @@ void CADSTAR_SCH_ARCHIVE_PARSER::NET_SCH::DANGLER::Parse( XNODE* aNode, PARSER_C
 {
     wxASSERT( aNode->GetName() == wxT( "DANGLER" ) );
 
-    ID             = GetXmlAttributeIDString( aNode, 0 );
+    ID = GetXmlAttributeIDString( aNode, 0 );
     TerminalCodeID = GetXmlAttributeIDString( aNode, 1 );
-    LayerID        = GetXmlAttributeIDString( aNode, 2 );
+    LayerID = GetXmlAttributeIDString( aNode, 2 );
 
-    XNODE* cNode          = aNode->GetChildren();
+    XNODE* cNode = aNode->GetChildren();
     bool   positionParsed = false;
 
     for( ; cNode; cNode = cNode->GetNext() )

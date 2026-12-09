@@ -30,18 +30,17 @@
 class RING_2D : public OBJECT_2D
 {
 public:
-    RING_2D( const SFVEC2F& aCenter, float aInnerRadius, float aOuterRadius,
-             const BOARD_ITEM& aBoardItem );
+    RING_2D( const SFVEC2F& aCenter, float aInnerRadius, float aOuterRadius, const BOARD_ITEM& aBoardItem );
 
-    bool Overlaps( const BBOX_2D& aBBox ) const override;
-    bool Intersects( const BBOX_2D& aBBox ) const override;
-    bool Intersect( const RAYSEG2D& aSegRay, float* aOutT, SFVEC2F* aNormalOut ) const override;
+    bool                Overlaps( const BBOX_2D& aBBox ) const override;
+    bool                Intersects( const BBOX_2D& aBBox ) const override;
+    bool                Intersect( const RAYSEG2D& aSegRay, float* aOutT, SFVEC2F* aNormalOut ) const override;
     INTERSECTION_RESULT IsBBoxInside( const BBOX_2D& aBBox ) const override;
-    bool IsPointInside( const SFVEC2F& aPoint ) const override;
+    bool                IsPointInside( const SFVEC2F& aPoint ) const override;
 
     const SFVEC2F& GetCenter() const { return m_center; }
-    float GetInnerRadius() const { return m_inner_radius; }
-    float GetOuterRadius() const { return m_outer_radius; }
+    float          GetInnerRadius() const { return m_inner_radius; }
+    float          GetOuterRadius() const { return m_outer_radius; }
 
     float GetInnerRadiusSquared() const { return m_inner_radius_squared; }
     float GetOuterRadiusSquared() const { return m_outer_radius_squared; }

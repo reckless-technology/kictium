@@ -27,12 +27,12 @@
 
 
 PANEL_GERBVIEW_DISPLAY_OPTIONS::PANEL_GERBVIEW_DISPLAY_OPTIONS( wxWindow* aParent ) :
-     PANEL_GERBVIEW_DISPLAY_OPTIONS_BASE( aParent, wxID_ANY )
+        PANEL_GERBVIEW_DISPLAY_OPTIONS_BASE( aParent, wxID_ANY )
 {
     GERBVIEW_SETTINGS* cfg = GetAppSettings<GERBVIEW_SETTINGS>( "gbr" );
 
     m_galOptsPanel = new PANEL_GAL_OPTIONS( this, cfg );
-    m_galOptionsSizer->Add( m_galOptsPanel, 0, wxEXPAND|wxRIGHT, 15 );
+    m_galOptionsSizer->Add( m_galOptsPanel, 0, wxEXPAND | wxRIGHT, 15 );
 }
 
 
@@ -108,11 +108,9 @@ bool PANEL_GERBVIEW_DISPLAY_OPTIONS::TransferDataFromWindow()
 void PANEL_GERBVIEW_DISPLAY_OPTIONS::ResetPanel()
 {
     GERBVIEW_SETTINGS cfg;
-    cfg.Load();             // Loading without a file will init to defaults
+    cfg.Load(); // Loading without a file will init to defaults
 
     loadSettings( &cfg );
 
     m_galOptsPanel->ResetPanel( &cfg );
 }
-
-

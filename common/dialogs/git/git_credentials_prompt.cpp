@@ -47,7 +47,7 @@ static void resolveMissingRemote( KIGIT_COMMON* aCommon )
         return;
 
     // A status read holds the lock for moments at a time, so a short wait usually gets it
-    wxBusyCursor                 busy;
+    wxBusyCursor       busy;
     KIGIT::ACTION_LOCK lock = aCommon->TryLockActionFor( KIGIT_COMMON::ACTION_LOCK_WAIT );
 
     if( !lock.owns_lock() )
@@ -365,7 +365,7 @@ bool KIGIT::EditGitIdentity( wxWindow* aParent, EDA_BASE_FRAME* aFrame, const st
 
     wxWeakRef<EDA_BASE_FRAME> frame( aFrame );
     wxWeakRef<wxWindow>       parent( aParent );
-    GitUserConfig config = PrefillAuthor( aIdentity );
+    GitUserConfig             config = PrefillAuthor( aIdentity );
 
     {
         DIALOG_GIT_IDENTITY dlg( aParent, _( "Set Author" ), config.authorName, config.authorEmail );

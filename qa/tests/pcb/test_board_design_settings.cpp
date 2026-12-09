@@ -47,9 +47,10 @@ struct BDS_TEST_FIXTURE
 {
     BDS_TEST_FIXTURE() :
             m_board( new BOARD() )
-    { }
+    {
+    }
 
-    std::filesystem::path LoadCtrlBoard( const std::filesystem::path&                aDir,
+    std::filesystem::path LoadCtrlBoard( const std::filesystem::path&                  aDir,
                                          const std::function<void( nlohmann::json& )>& aEdit )
     {
         namespace fs = std::filesystem;
@@ -378,8 +379,14 @@ BOOST_AUTO_TEST_CASE( TrackWidthSwitchAdvancesFromConnectedWidth )
     bds.SetTrackWidthIndex( 0 );
     BOOST_CHECK_EQUAL( bds.GetTrackWidthIndex(), 0 );
 
-    auto incIndex = [&]() { bds.SetTrackWidthIndex( bds.GetNextTrackWidthIndex( bds.GetTrackWidthIndex(), true ) ); };
-    auto decIndex = [&]() { bds.SetTrackWidthIndex( bds.GetNextTrackWidthIndex( bds.GetTrackWidthIndex(), false ) ); };
+    auto incIndex = [&]()
+    {
+        bds.SetTrackWidthIndex( bds.GetNextTrackWidthIndex( bds.GetTrackWidthIndex(), true ) );
+    };
+    auto decIndex = [&]()
+    {
+        bds.SetTrackWidthIndex( bds.GetNextTrackWidthIndex( bds.GetTrackWidthIndex(), false ) );
+    };
 
     // First "Next" press must move to the first real predefined size, not no-op.
     incIndex();
@@ -415,8 +422,7 @@ BOOST_AUTO_TEST_CASE( SeededBoardValueSurvivesRoundTrip )
 {
     BDS_TEST_PARENT parent;
 
-    ( *parent.Internals() )["/board/design_settings"_json_pointer] =
-            nlohmann::json{ { "meta", { { "version", 2 } } } };
+    ( *parent.Internals() )["/board/design_settings"_json_pointer] = nlohmann::json{ { "meta", { { "version", 2 } } } };
 
     const int negativeValue = pcbIUScale.mmToIU( -0.1 );
 
@@ -632,13 +638,12 @@ BOOST_AUTO_TEST_CASE( LegacyProjectImportKeepsCourtyardRulesAndFillets )
     // The file's values match the defaults, so flip them to tell a conversion apart
     std::string text = legacy.str();
 
-    auto flip =
-            [&]( const std::string& aFrom, const std::string& aTo )
-            {
-                size_t pos = text.find( aFrom );
-                BOOST_REQUIRE( pos != std::string::npos );
-                text.replace( pos, aFrom.size(), aTo );
-            };
+    auto flip = [&]( const std::string& aFrom, const std::string& aTo )
+    {
+        size_t pos = text.find( aFrom );
+        BOOST_REQUIRE( pos != std::string::npos );
+        text.replace( pos, aFrom.size(), aTo );
+    };
 
     flip( "RequireCourtyardDefinitions=0", "RequireCourtyardDefinitions=1" );
     flip( "ProhibitOverlappingCourtyards=1", "ProhibitOverlappingCourtyards=0" );

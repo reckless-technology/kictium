@@ -93,8 +93,8 @@ BOOST_AUTO_TEST_CASE( InCircleDelaunayLegalExact )
     BOOST_CHECK( KIGEOM::InCircleDelaunayLegal( a, b, c, VECTOR2I( 1000001, 1000001 ) ) );
 
     // Exact determinant is 999999999000000000, far below the tolerance of a filtered double test
-    BOOST_CHECK( !KIGEOM::InCircleDelaunayLegal( VECTOR2I( 0, 0 ), VECTOR2I( 1000000000, 0 ),
-                                                 VECTOR2I( 1000000000, 1 ), VECTOR2I( 1, 1 ) ) );
+    BOOST_CHECK( !KIGEOM::InCircleDelaunayLegal( VECTOR2I( 0, 0 ), VECTOR2I( 1000000000, 0 ), VECTOR2I( 1000000000, 1 ),
+                                                 VECTOR2I( 1, 1 ) ) );
 }
 
 

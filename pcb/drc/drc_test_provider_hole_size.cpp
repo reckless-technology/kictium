@@ -38,8 +38,7 @@
 class DRC_TEST_PROVIDER_HOLE_SIZE : public DRC_TEST_PROVIDER
 {
 public:
-    DRC_TEST_PROVIDER_HOLE_SIZE()
-    {}
+    DRC_TEST_PROVIDER_HOLE_SIZE() {}
 
     virtual ~DRC_TEST_PROVIDER_HOLE_SIZE() = default;
 
@@ -60,7 +59,7 @@ bool DRC_TEST_PROVIDER_HOLE_SIZE::Run()
     if( !m_drcEngine->IsErrorLimitExceeded( DRCE_DRILL_OUT_OF_RANGE ) )
     {
         if( !reportPhase( _( "Checking pad holes..." ) ) )
-            return false;   // DRC cancelled
+            return false; // DRC cancelled
 
         for( PAD* pad : padsInScope() )
         {
@@ -70,17 +69,17 @@ bool DRC_TEST_PROVIDER_HOLE_SIZE::Run()
     }
 
     if( !m_drcEngine->IsErrorLimitExceeded( DRCE_MICROVIA_DRILL_OUT_OF_RANGE )
-            || !m_drcEngine->IsErrorLimitExceeded( DRCE_DRILL_OUT_OF_RANGE ) )
+        || !m_drcEngine->IsErrorLimitExceeded( DRCE_DRILL_OUT_OF_RANGE ) )
     {
         if( !m_drcEngine->IsErrorLimitExceeded( DRCE_DRILL_OUT_OF_RANGE ) )
         {
             if( !reportPhase( _( "Checking via holes..." ) ) )
-                return false;   // DRC cancelled
+                return false; // DRC cancelled
         }
         else
         {
             if( !reportPhase( _( "Checking micro-via holes..." ) ) )
-                return false;   // DRC cancelled
+                return false; // DRC cancelled
         }
 
         for( PCB_TRACK* track : tracksInScope() )
@@ -110,8 +109,8 @@ void DRC_TEST_PROVIDER_HOLE_SIZE::checkPadHole( PAD* aPad )
     if( holeMinor == 0 )
         return;
 
-    auto constraint = m_drcEngine->EvalRules( HOLE_SIZE_CONSTRAINT, aPad, nullptr,
-                                              UNDEFINED_LAYER /* holes are not layer-specific */ );
+    auto     constraint = m_drcEngine->EvalRules( HOLE_SIZE_CONSTRAINT, aPad, nullptr,
+                                                  UNDEFINED_LAYER /* holes are not layer-specific */ );
     bool     fail_min = false;
     bool     fail_max = false;
     int      constraintValue = 0;
@@ -122,7 +121,7 @@ void DRC_TEST_PROVIDER_HOLE_SIZE::checkPadHole( PAD* aPad )
 
     if( constraint.Value().HasMax() && holeMajor > constraint.Value().Max() )
     {
-        fail_max        = true;
+        fail_max = true;
         constraintValue = constraint.Value().Max();
 
         ptA = aPad->GetPosition();
@@ -137,7 +136,7 @@ void DRC_TEST_PROVIDER_HOLE_SIZE::checkPadHole( PAD* aPad )
 
     if( constraint.Value().HasMin() && holeMinor < constraint.Value().Min() )
     {
-        fail_min        = true;
+        fail_min = true;
         constraintValue = constraint.Value().Min();
 
         ptA = aPad->GetPosition();
@@ -153,25 +152,21 @@ void DRC_TEST_PROVIDER_HOLE_SIZE::checkPadHole( PAD* aPad )
     if( fail_min || fail_max )
     {
         std::shared_ptr<DRC_ITEM> drcItem = DRC_ITEM::Create( DRCE_DRILL_OUT_OF_RANGE );
-        wxString constraintName = constraint.GetName();
+        wxString                  constraintName = constraint.GetName();
 
         if( fail_min )
         {
             if( constraint.GetParentRule() && constraint.GetParentRule()->IsImplicit() )
                 constraintName = _( "board setup constraints" );
 
-            drcItem->SetErrorDetail( formatMsg( _( "(%s min hole %s; actual %s)" ),
-                                                constraintName,
-                                                constraintValue,
-                                                holeMinor ) );
+            drcItem->SetErrorDetail(
+                    formatMsg( _( "(%s min hole %s; actual %s)" ), constraintName, constraintValue, holeMinor ) );
             drcItem->SetMeasurement( DRC_MEASUREMENT( constraintValue, holeMinor ) );
         }
         else
         {
-            drcItem->SetErrorDetail( formatMsg( _( "(%s max hole %s; actual %s)" ),
-                                                constraintName,
-                                                constraintValue,
-                                                holeMajor ) );
+            drcItem->SetErrorDetail(
+                    formatMsg( _( "(%s max hole %s; actual %s)" ), constraintName, constraintValue, holeMajor ) );
             drcItem->SetMeasurement( DRC_MEASUREMENT( constraintValue, holeMajor ) );
         }
 
@@ -213,38 +208,34 @@ void DRC_TEST_PROVIDER_HOLE_SIZE::checkViaHole( PCB_VIA* via, bool aExceedMicro,
 
     if( constraint.Value().HasMin() && drill < constraint.Value().Min() )
     {
-        fail_min        = true;
+        fail_min = true;
         constraintValue = constraint.Value().Min();
     }
 
     if( constraint.Value().HasMax() && drill > constraint.Value().Max() )
     {
-        fail_max        = true;
+        fail_max = true;
         constraintValue = constraint.Value().Max();
     }
 
     if( fail_min || fail_max )
     {
         std::shared_ptr<DRC_ITEM> drcItem = DRC_ITEM::Create( errorCode );
-        wxString constraintName = constraint.GetName();
+        wxString                  constraintName = constraint.GetName();
 
         if( fail_min )
         {
             if( constraint.m_ImplicitMin )
                 constraintName = _( "board setup constraints" );
 
-            drcItem->SetErrorDetail( formatMsg( _( "(%s min hole %s; actual %s)" ),
-                                                constraintName,
-                                                constraintValue,
-                                                drill ) );
+            drcItem->SetErrorDetail(
+                    formatMsg( _( "(%s min hole %s; actual %s)" ), constraintName, constraintValue, drill ) );
             drcItem->SetMeasurement( DRC_MEASUREMENT( constraintValue, drill ) );
         }
         else
         {
-            drcItem->SetErrorDetail( formatMsg( _( "(%s max hole %s; actual %s)" ),
-                                                constraintName,
-                                                constraintValue,
-                                                drill ) );
+            drcItem->SetErrorDetail(
+                    formatMsg( _( "(%s max hole %s; actual %s)" ), constraintName, constraintValue, drill ) );
             drcItem->SetMeasurement( DRC_MEASUREMENT( constraintValue, drill ) );
         }
 

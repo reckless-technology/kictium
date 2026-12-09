@@ -24,11 +24,10 @@
 
 namespace SCH_CONNECTIVITY
 {
-wxString RenderPinNetName( const PIN_NAME_FACT& aPin, const PIN_NAME_REFERENCE& aReference,
-                          bool aForceNoConnect )
+wxString RenderPinNetName( const PIN_NAME_FACT& aPin, const PIN_NAME_REFERENCE& aReference, bool aForceNoConnect )
 {
     const bool unconnected = aForceNoConnect || aPin.noConnect;
-    wxString name = unconnected ? "unconnected-(" : "Net-(";
+    wxString   name = unconnected ? "unconnected-(" : "Net-(";
 
     if( aReference.reference.IsEmpty() || aReference.reference.Last() == '?' )
     {
@@ -63,4 +62,4 @@ wxString RenderPinNetName( const PIN_NAME_FACT& aPin, const PIN_NAME_REFERENCE& 
 
     return name;
 }
-}
+} // namespace SCH_CONNECTIVITY

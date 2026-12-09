@@ -51,10 +51,7 @@ struct NodeKey
     int y;
     int layer;
 
-    bool operator==( const NodeKey& aOther ) const
-    {
-        return x == aOther.x && y == aOther.y && layer == aOther.layer;
-    }
+    bool operator==( const NodeKey& aOther ) const { return x == aOther.x && y == aOther.y && layer == aOther.layer; }
 };
 
 
@@ -78,28 +75,27 @@ struct Edge
     int                   nodeB;
     double                length;
     double                delay;
-    BOARD_CONNECTED_ITEM* sourceItem;  // can be null for synthetic split halves
-    PCB_LAYER_ID          layer;       // signal layer for stub markers
+    BOARD_CONNECTED_ITEM* sourceItem; // can be null for synthetic split halves
+    PCB_LAYER_ID          layer;      // signal layer for stub markers
 };
 
 
 struct Graph
 {
-    std::vector<VECTOR2I>     nodePos;
-    std::vector<PCB_LAYER_ID> nodeLayer;
-    std::vector<Edge>         edges;
-    std::vector<std::vector<int>> adj;   // node -> list of edge indices
+    std::vector<VECTOR2I>         nodePos;
+    std::vector<PCB_LAYER_ID>     nodeLayer;
+    std::vector<Edge>             edges;
+    std::vector<std::vector<int>> adj; // node -> list of edge indices
 
     // Pad anchors: nodes that originated from terminal pads.  Used to tag the
     // chain's two trunk endpoints.
     std::map<PAD*, std::vector<int>> padNodes;
 
-    int addNode( const VECTOR2I& aPos, PCB_LAYER_ID aLayer,
-                 std::unordered_map<NodeKey, int, NodeKeyHash>& aIndex )
+    int addNode( const VECTOR2I& aPos, PCB_LAYER_ID aLayer, std::unordered_map<NodeKey, int, NodeKeyHash>& aIndex )
     {
-        int rx = ( aPos.x / NODE_COALESCE_EPSILON ) * NODE_COALESCE_EPSILON;
-        int ry = ( aPos.y / NODE_COALESCE_EPSILON ) * NODE_COALESCE_EPSILON;
-        NodeKey key { rx, ry, static_cast<int>( aLayer ) };
+        int     rx = ( aPos.x / NODE_COALESCE_EPSILON ) * NODE_COALESCE_EPSILON;
+        int     ry = ( aPos.y / NODE_COALESCE_EPSILON ) * NODE_COALESCE_EPSILON;
+        NodeKey key{ rx, ry, static_cast<int>( aLayer ) };
 
         auto it = aIndex.find( key );
 
@@ -114,8 +110,8 @@ struct Graph
         return idx;
     }
 
-    int addEdge( int aNodeA, int aNodeB, double aLength, double aDelay,
-                 BOARD_CONNECTED_ITEM* aSrc, PCB_LAYER_ID aLayer )
+    int addEdge( int aNodeA, int aNodeB, double aLength, double aDelay, BOARD_CONNECTED_ITEM* aSrc,
+                 PCB_LAYER_ID aLayer )
     {
         if( aNodeA == aNodeB )
             return -1;
@@ -138,8 +134,8 @@ double euclidean( const VECTOR2I& a, const VECTOR2I& b )
 // Per-track item delay: derive an IU-per-mm delay from the existing per-item
 // length-calculation API.  Falls back to the chain-wide default if the
 // per-item query reports no delay (e.g., uninitialized stackup).
-double trackDelay( const PCB_TRACK* aTrack, double aLength,
-                   LENGTH_DELAY_CALCULATION* aCalc, double aFallbackDelayPerMm )
+double trackDelay( const PCB_TRACK* aTrack, double aLength, LENGTH_DELAY_CALCULATION* aCalc,
+                   double aFallbackDelayPerMm )
 {
     if( !aCalc || aLength <= 0.0 )
         return 0.0;
@@ -150,15 +146,13 @@ double trackDelay( const PCB_TRACK* aTrack, double aLength,
         return aFallbackDelayPerMm * aLength / pcbIUScale.IU_PER_MM;
 
     constexpr PATH_OPTIMISATIONS opts = {
-        .OptimiseVias = false, .MergeTracks = false, .OptimiseTracesInPads = false,
-        .InferViaInPad = false
+        .OptimiseVias = false, .MergeTracks = false, .OptimiseTracesInPads = false, .InferViaInPad = false
     };
 
     std::vector<LENGTH_DELAY_CALCULATION_ITEM> items{ lengthItem };
-    LENGTH_DELAY_STATS stats = aCalc->CalculateLengthDetails(
-            items, opts, nullptr, nullptr,
-            LENGTH_DELAY_LAYER_OPT::NO_LAYER_DETAIL,
-            LENGTH_DELAY_DOMAIN_OPT::WITH_DELAY_DETAIL );
+    LENGTH_DELAY_STATS                         stats =
+            aCalc->CalculateLengthDetails( items, opts, nullptr, nullptr, LENGTH_DELAY_LAYER_OPT::NO_LAYER_DETAIL,
+                                           LENGTH_DELAY_DOMAIN_OPT::WITH_DELAY_DETAIL );
 
     return static_cast<double>( stats.TrackDelay );
 }
@@ -166,8 +160,7 @@ double trackDelay( const PCB_TRACK* aTrack, double aLength,
 
 // Build per-via per-adjacent-layer edges with apportioned delay per the plan.
 // Returns the number of edges added.
-int addViaEdges( Graph& aGraph, PCB_VIA* aVia,
-                 LENGTH_DELAY_CALCULATION* aCalc,
+int addViaEdges( Graph& aGraph, PCB_VIA* aVia, LENGTH_DELAY_CALCULATION* aCalc,
                  std::unordered_map<NodeKey, int, NodeKeyHash>& aIndex )
 {
     LSEQ stack = aVia->GetLayerSet().CuStack();
@@ -187,15 +180,13 @@ int addViaEdges( Graph& aGraph, PCB_VIA* aVia,
         if( lengthItem.Type() != LENGTH_DELAY_CALCULATION_ITEM::TYPE::UNKNOWN )
         {
             constexpr PATH_OPTIMISATIONS opts = {
-                .OptimiseVias = false, .MergeTracks = false, .OptimiseTracesInPads = false,
-                .InferViaInPad = false
+                .OptimiseVias = false, .MergeTracks = false, .OptimiseTracesInPads = false, .InferViaInPad = false
             };
 
             std::vector<LENGTH_DELAY_CALCULATION_ITEM> items{ lengthItem };
-            LENGTH_DELAY_STATS stats = aCalc->CalculateLengthDetails(
-                    items, opts, nullptr, nullptr,
-                    LENGTH_DELAY_LAYER_OPT::NO_LAYER_DETAIL,
-                    LENGTH_DELAY_DOMAIN_OPT::WITH_DELAY_DETAIL );
+            LENGTH_DELAY_STATS stats = aCalc->CalculateLengthDetails( items, opts, nullptr, nullptr,
+                                                                      LENGTH_DELAY_LAYER_OPT::NO_LAYER_DETAIL,
+                                                                      LENGTH_DELAY_DOMAIN_OPT::WITH_DELAY_DETAIL );
 
             totalDelay = static_cast<double>( stats.ViaDelay );
             totalLength = static_cast<double>( stats.ViaLength );
@@ -231,7 +222,7 @@ int addViaEdges( Graph& aGraph, PCB_VIA* aVia,
         if( totalLength > 0.0 )
             segDelay = totalDelay * ( segLen / totalLength );
         else if( !heights.empty() )
-            segDelay = totalDelay / static_cast<double>( heights.size() );  // equal split fallback
+            segDelay = totalDelay / static_cast<double>( heights.size() ); // equal split fallback
 
         if( aGraph.addEdge( nA, nB, segLen, segDelay, aVia, stack[i] ) >= 0 )
             edges++;
@@ -243,9 +234,8 @@ int addViaEdges( Graph& aGraph, PCB_VIA* aVia,
 
 // Append nodes for a pad: one per copper layer in its LSET.  Returns the list
 // of (layer, nodeIdx) pairs.
-std::vector<std::pair<PCB_LAYER_ID, int>>
-addPadNodes( Graph& aGraph, PAD* aPad,
-             std::unordered_map<NodeKey, int, NodeKeyHash>& aIndex )
+std::vector<std::pair<PCB_LAYER_ID, int>> addPadNodes( Graph& aGraph, PAD* aPad,
+                                                       std::unordered_map<NodeKey, int, NodeKeyHash>& aIndex )
 {
     std::vector<std::pair<PCB_LAYER_ID, int>> nodes;
 
@@ -275,8 +265,7 @@ bool isInteriorParametric( double t )
 // not coincident with another node, check whether it lies on the interior of
 // any other track edge on the same layer; if so, split that edge.  Mutates
 // `graph` in-place by adding nodes / edges.
-void splitTrackTJunctions( Graph& aGraph,
-                           std::unordered_map<NodeKey, int, NodeKeyHash>& aIndex )
+void splitTrackTJunctions( Graph& aGraph, std::unordered_map<NodeKey, int, NodeKeyHash>& aIndex )
 {
     // Copy the current edge index list because we may mutate edges as we go.
     // We only consider track edges (sourceItem is a PCB_TRACK and not an arc)
@@ -295,18 +284,15 @@ void splitTrackTJunctions( Graph& aGraph,
     {
         for( int endpointNodeSel = 0; endpointNodeSel < 2; ++endpointNodeSel )
         {
-            const Edge& srcEdge = aGraph.edges[endpointEdge];
-            int         endpointNode =
-                    endpointNodeSel == 0 ? srcEdge.nodeA : srcEdge.nodeB;
-            VECTOR2I    endpointPos = aGraph.nodePos[endpointNode];
+            const Edge&  srcEdge = aGraph.edges[endpointEdge];
+            int          endpointNode = endpointNodeSel == 0 ? srcEdge.nodeA : srcEdge.nodeB;
+            VECTOR2I     endpointPos = aGraph.nodePos[endpointNode];
             PCB_LAYER_ID endpointLayer = aGraph.nodeLayer[endpointNode];
 
             // Check this endpoint against every other track edge on the same
             // layer.  Iterate by index so any newly inserted edges from a
             // previous split are re-considered.
-            for( int otherIdx = 0;
-                 otherIdx < static_cast<int>( aGraph.edges.size() );
-                 ++otherIdx )
+            for( int otherIdx = 0; otherIdx < static_cast<int>( aGraph.edges.size() ); ++otherIdx )
             {
                 if( otherIdx == endpointEdge )
                     continue;
@@ -336,8 +322,7 @@ void splitTrackTJunctions( Graph& aGraph,
                     continue;
 
                 VECTOR2D projD = VECTOR2D( aPos ) + ab * t;
-                VECTOR2I proj { static_cast<int>( std::round( projD.x ) ),
-                                static_cast<int>( std::round( projD.y ) ) };
+                VECTOR2I proj{ static_cast<int>( std::round( projD.x ) ), static_cast<int>( std::round( projD.y ) ) };
 
                 // Use the track's effective shape (which is width-aware) for
                 // the actual contact test — KiCad's connectivity engine does
@@ -347,11 +332,9 @@ void splitTrackTJunctions( Graph& aGraph,
                 // centerline are still recognized as a T-junction.  The
                 // centerline projection above gave us the candidate split
                 // point; Collide gates whether to actually split.
-                if( PCB_TRACK* otherTrack =
-                            dynamic_cast<PCB_TRACK*>( other.sourceItem ) )
+                if( PCB_TRACK* otherTrack = dynamic_cast<PCB_TRACK*>( other.sourceItem ) )
                 {
-                    std::shared_ptr<SHAPE> shape =
-                            otherTrack->GetEffectiveShape( endpointLayer );
+                    std::shared_ptr<SHAPE> shape = otherTrack->GetEffectiveShape( endpointLayer );
 
                     if( !shape || !shape->Collide( endpointPos, 0 ) )
                     {
@@ -370,24 +353,23 @@ void splitTrackTJunctions( Graph& aGraph,
                 // Split the other edge at the projected point.  Replace the
                 // single Edge with two halves that share a new junction node,
                 // each carrying half the length / delay scaled by t.
-                double          fullLen = other.length;
-                double          fullDelay = other.delay;
-                int             oldA = other.nodeA;
-                int             oldB = other.nodeB;
+                double                fullLen = other.length;
+                double                fullDelay = other.delay;
+                int                   oldA = other.nodeA;
+                int                   oldB = other.nodeB;
                 BOARD_CONNECTED_ITEM* oldSrc = other.sourceItem;
-                PCB_LAYER_ID    oldLayer = other.layer;
+                PCB_LAYER_ID          oldLayer = other.layer;
 
-                int junctionNode =
-                        aGraph.addNode( proj, endpointLayer, aIndex );
+                int junctionNode = aGraph.addNode( proj, endpointLayer, aIndex );
 
                 if( junctionNode == oldA || junctionNode == oldB )
-                    continue;  // would have collapsed back; skip
+                    continue; // would have collapsed back; skip
 
                 // Remove the old edge from adjacency lists; we'll rewrite it.
-                auto removeFromAdj = [&]( int node, int edgeIdx ) {
+                auto removeFromAdj = [&]( int node, int edgeIdx )
+                {
                     auto& v = aGraph.adj[node];
-                    v.erase( std::remove( v.begin(), v.end(), edgeIdx ),
-                             v.end() );
+                    v.erase( std::remove( v.begin(), v.end(), edgeIdx ), v.end() );
                 };
 
                 removeFromAdj( oldA, otherIdx );
@@ -402,10 +384,7 @@ void splitTrackTJunctions( Graph& aGraph,
                 aGraph.adj[junctionNode].push_back( otherIdx );
 
                 // Add the second half as a new edge (junction -> oldB).
-                aGraph.addEdge( junctionNode, oldB,
-                                fullLen * ( 1.0 - t ),
-                                fullDelay * ( 1.0 - t ),
-                                oldSrc, oldLayer );
+                aGraph.addEdge( junctionNode, oldB, fullLen * ( 1.0 - t ), fullDelay * ( 1.0 - t ), oldSrc, oldLayer );
 
                 // Connect the original endpoint to the junction explicitly.
                 // (The endpoint's edge already terminates at endpointNode and
@@ -415,8 +394,7 @@ void splitTrackTJunctions( Graph& aGraph,
                 // to avoid a graph break.)
                 if( endpointNode != junctionNode )
                 {
-                    aGraph.addEdge( endpointNode, junctionNode, 0.0, 0.0,
-                                    nullptr, endpointLayer );
+                    aGraph.addEdge( endpointNode, junctionNode, 0.0, 0.0, nullptr, endpointLayer );
                 }
             }
         }
@@ -428,16 +406,14 @@ void splitTrackTJunctions( Graph& aGraph,
 // back-edge to a non-parent visited node.  Returns true if a cycle is
 // detected.  Fills `parentNode[i]` and `parentEdge[i]` for every reachable
 // node (or -1).
-bool dfsSpanningTree( const Graph& aGraph, int aRoot,
-                      std::vector<int>& aParentNode,
-                      std::vector<int>& aParentEdge,
+bool dfsSpanningTree( const Graph& aGraph, int aRoot, std::vector<int>& aParentNode, std::vector<int>& aParentEdge,
                       std::vector<bool>& aVisited )
 {
     aParentNode.assign( aGraph.nodePos.size(), -1 );
     aParentEdge.assign( aGraph.nodePos.size(), -1 );
     aVisited.assign( aGraph.nodePos.size(), false );
 
-    std::stack<std::pair<int, int>> stack;  // (node, parentEdgeIdx)
+    std::stack<std::pair<int, int>> stack; // (node, parentEdgeIdx)
     stack.push( { aRoot, -1 } );
 
     bool cycle = false;
@@ -480,7 +456,7 @@ bool dfsSpanningTree( const Graph& aGraph, int aRoot,
     return cycle;
 }
 
-}  // namespace
+} // namespace
 
 
 CHAIN_TOPOLOGY::CHAIN_TOPOLOGY( BOARD* aBoard, const wxString& aChainName,
@@ -523,9 +499,9 @@ CHAIN_TOPOLOGY::CHAIN_TOPOLOGY( BOARD* aBoard, const wxString& aChainName,
     }
 
     // Build the graph.
-    Graph                                          graph;
+    Graph                                         graph;
     std::unordered_map<NodeKey, int, NodeKeyHash> index;
-    LENGTH_DELAY_CALCULATION*                      calc = aBoard->GetLengthCalculation();
+    LENGTH_DELAY_CALCULATION*                     calc = aBoard->GetLengthCalculation();
     double fallbackDelayPerMm = ChainBridgingDelayPerMm( aBoard, m_chainName, aDefaultUnitDelay );
 
     // Collect pads belonging to chain-member nets — including ones not in
@@ -590,8 +566,7 @@ CHAIN_TOPOLOGY::CHAIN_TOPOLOGY( BOARD* aBoard, const wxString& aChainName,
             registerAllPadLayers( pad );
             break;
         }
-        default:
-            break;
+        default: break;
         }
     }
 
@@ -605,7 +580,7 @@ CHAIN_TOPOLOGY::CHAIN_TOPOLOGY( BOARD* aBoard, const wxString& aChainName,
 
         // Pick the bridge's anchor layer: footprint placement layer for SMD
         // pads, topmost shared copper layer for THT.
-        FOOTPRINT* fp = br.padA->GetParentFootprint();
+        FOOTPRINT*   fp = br.padA->GetParentFootprint();
         PCB_LAYER_ID anchorLayer = fp ? fp->GetLayer() : F_Cu;
 
         LSET commonCu = ( br.padA->GetLayerSet() & br.padB->GetLayerSet() ) & LSET::AllCuMask();
@@ -651,8 +626,7 @@ CHAIN_TOPOLOGY::CHAIN_TOPOLOGY( BOARD* aBoard, const wxString& aChainName,
         const std::vector<int>& nodes = graph.padNodes[aPad];
 
         for( size_t i = 1; i < nodes.size(); ++i )
-            graph.addEdge( nodes[0], nodes[i], 0.0, 0.0, nullptr,
-                           graph.nodeLayer[nodes[i]] );
+            graph.addEdge( nodes[0], nodes[i], 0.0, 0.0, nullptr, graph.nodeLayer[nodes[i]] );
     };
 
     for( auto& [pad, nodes] : graph.padNodes )
@@ -717,13 +691,11 @@ CHAIN_TOPOLOGY::CHAIN_TOPOLOGY( BOARD* aBoard, const wxString& aChainName,
     // Stub identification: BFS from each non-trunk node not yet on a stub
     // component, following non-trunk edges only, and find the unique
     // trunk-touching node.
-    std::set<int> trunkNodeSet( trunkNodes.begin(), trunkNodes.end() );
-    std::set<int> trunkEdgeSet( trunkEdges.begin(), trunkEdges.end() );
+    std::set<int>     trunkNodeSet( trunkNodes.begin(), trunkNodes.end() );
+    std::set<int>     trunkEdgeSet( trunkEdges.begin(), trunkEdges.end() );
     std::vector<bool> nodeInStubComponent( graph.nodePos.size(), false );
 
-    for( int startNode = 0;
-         startNode < static_cast<int>( graph.nodePos.size() );
-         ++startNode )
+    for( int startNode = 0; startNode < static_cast<int>( graph.nodePos.size() ); ++startNode )
     {
         if( !visited[startNode] )
             continue;
@@ -735,13 +707,13 @@ CHAIN_TOPOLOGY::CHAIN_TOPOLOGY( BOARD* aBoard, const wxString& aChainName,
         // BFS this stub component (via edges *not* in trunkEdgeSet) and
         // collect all of its nodes + items + length/delay + every trunk node
         // it touches.
-        std::set<int>                       compNodes;
-        std::set<int>                       compEdges;
-        std::set<int>                       trunkTouches;
-        std::vector<BOARD_CONNECTED_ITEM*>   items;
-        double                              compLength = 0.0;
-        double                              compDelay = 0.0;
-        PCB_LAYER_ID                        anyLayer = UNDEFINED_LAYER;
+        std::set<int>                      compNodes;
+        std::set<int>                      compEdges;
+        std::set<int>                      trunkTouches;
+        std::vector<BOARD_CONNECTED_ITEM*> items;
+        double                             compLength = 0.0;
+        double                             compDelay = 0.0;
+        PCB_LAYER_ID                       anyLayer = UNDEFINED_LAYER;
 
         std::queue<int> q;
         q.push( startNode );
@@ -817,8 +789,7 @@ CHAIN_TOPOLOGY::CHAIN_TOPOLOGY( BOARD* aBoard, const wxString& aChainName,
 
         STUB stub;
         stub.branchPoint = graph.nodePos[branchNode];
-        stub.branchLayer = anyLayer != UNDEFINED_LAYER ? anyLayer
-                                                       : graph.nodeLayer[branchNode];
+        stub.branchLayer = anyLayer != UNDEFINED_LAYER ? anyLayer : graph.nodeLayer[branchNode];
         stub.items = std::move( items );
         stub.length = compLength;
         stub.delay = compDelay;

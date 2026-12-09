@@ -102,20 +102,16 @@ PADS_FILE_TYPE DetectPadsFileType( const wxString& aFilePath )
 
     // The header tag may carry a version and code page suffix, so match the
     // prefix only and anchor at position 0 to require it at the line start.
-    if( line.rfind( "*PADS-POWERPCB", 0 ) == 0
-        || line.rfind( "!PADS-POWERPCB", 0 ) == 0 )
+    if( line.rfind( "*PADS-POWERPCB", 0 ) == 0 || line.rfind( "!PADS-POWERPCB", 0 ) == 0 )
         return PADS_FILE_TYPE::PCB_ASCII;
 
-    if( line.rfind( "*PADS2000", 0 ) == 0
-        || line.rfind( "!PADS2000", 0 ) == 0 )
+    if( line.rfind( "*PADS2000", 0 ) == 0 || line.rfind( "!PADS2000", 0 ) == 0 )
         return PADS_FILE_TYPE::PCB_ASCII;
 
-    if( line.rfind( "*PADS-POWERLOGIC", 0 ) == 0
-        || line.rfind( "!PADS-POWERLOGIC", 0 ) == 0 )
+    if( line.rfind( "*PADS-POWERLOGIC", 0 ) == 0 || line.rfind( "!PADS-POWERLOGIC", 0 ) == 0 )
         return PADS_FILE_TYPE::SCHEMATIC_ASCII;
 
-    if( line.rfind( "*PADS-LOGIC", 0 ) == 0
-        || line.rfind( "!PADS-LOGIC", 0 ) == 0 )
+    if( line.rfind( "*PADS-LOGIC", 0 ) == 0 || line.rfind( "!PADS-LOGIC", 0 ) == 0 )
         return PADS_FILE_TYPE::SCHEMATIC_ASCII;
 
     return PADS_FILE_TYPE::UNKNOWN;
@@ -149,16 +145,15 @@ RELATED_FILES FindRelatedPadsFiles( const wxString& aFilePath )
     if( !dir.IsOpened() )
         return result;
 
-    static const std::vector<wxString> extensions = { wxS( "asc" ), wxS( "ASC" ), wxS( "txt" ),
-                                                      wxS( "TXT" ) };
+    static const std::vector<wxString> extensions = { wxS( "asc" ), wxS( "ASC" ), wxS( "txt" ), wxS( "TXT" ) };
 
     wxString filename;
-    bool cont = dir.GetFirst( &filename );
+    bool     cont = dir.GetFirst( &filename );
 
     while( cont )
     {
         wxFileName candidateFn( sourceDir, filename );
-        wxString candidatePath = candidateFn.GetFullPath();
+        wxString   candidatePath = candidateFn.GetFullPath();
 
         if( candidatePath == aFilePath )
         {
@@ -167,7 +162,7 @@ RELATED_FILES FindRelatedPadsFiles( const wxString& aFilePath )
         }
 
         wxString ext = candidateFn.GetExt().Lower();
-        bool validExt = false;
+        bool     validExt = false;
 
         for( const wxString& validExtension : extensions )
         {
@@ -188,8 +183,7 @@ RELATED_FILES FindRelatedPadsFiles( const wxString& aFilePath )
 
         PADS_FILE_TYPE candidateType = DetectPadsFileType( candidatePath );
 
-        if( sourceType == PADS_FILE_TYPE::PCB_ASCII
-            && candidateType == PADS_FILE_TYPE::SCHEMATIC_ASCII )
+        if( sourceType == PADS_FILE_TYPE::PCB_ASCII && candidateType == PADS_FILE_TYPE::SCHEMATIC_ASCII )
         {
             if( matchingBase || result.schematicFile.IsEmpty() )
             {
@@ -203,8 +197,7 @@ RELATED_FILES FindRelatedPadsFiles( const wxString& aFilePath )
                 }
             }
         }
-        else if( sourceType == PADS_FILE_TYPE::SCHEMATIC_ASCII
-                 && candidateType == PADS_FILE_TYPE::PCB_ASCII )
+        else if( sourceType == PADS_FILE_TYPE::SCHEMATIC_ASCII && candidateType == PADS_FILE_TYPE::PCB_ASCII )
         {
             if( matchingBase || result.pcbFile.IsEmpty() )
             {
@@ -304,45 +297,44 @@ LINE_STYLE PadsLineStyleToKiCad( int aPadsStyle )
 
     switch( s )
     {
-    case 0:   return LINE_STYLE::DASH;
-    case 1:   return LINE_STYLE::SOLID;
-    case -1:  return LINE_STYLE::SOLID;
-    case -2:  return LINE_STYLE::DASH;
-    case -3:  return LINE_STYLE::DOT;
-    case -4:  return LINE_STYLE::DASHDOT;
-    case -5:  return LINE_STYLE::DASHDOTDOT;
-    default:  return LINE_STYLE::SOLID;
+    case 0: return LINE_STYLE::DASH;
+    case 1: return LINE_STYLE::SOLID;
+    case -1: return LINE_STYLE::SOLID;
+    case -2: return LINE_STYLE::DASH;
+    case -3: return LINE_STYLE::DOT;
+    case -4: return LINE_STYLE::DASHDOT;
+    case -5: return LINE_STYLE::DASHDOTDOT;
+    default: return LINE_STYLE::SOLID;
     }
 }
 
 
-void DecodeJustification( int aJustification, GR_TEXT_H_ALIGN_T& aHJustify,
-                          GR_TEXT_V_ALIGN_T& aVJustify )
+void DecodeJustification( int aJustification, GR_TEXT_H_ALIGN_T& aHJustify, GR_TEXT_V_ALIGN_T& aVJustify )
 {
     int hCode = 0;
     int vGroup = 0;
 
     if( aJustification >= 8 )
     {
-        vGroup = 2;  // middle
+        vGroup = 2; // middle
         hCode = aJustification - 8;
     }
     else if( aJustification >= 2 )
     {
-        vGroup = 1;  // top
+        vGroup = 1; // top
         hCode = aJustification - 2;
     }
     else
     {
-        vGroup = 0;  // bottom
+        vGroup = 0; // bottom
         hCode = aJustification;
     }
 
     switch( hCode )
     {
     default:
-    case 0: aHJustify = GR_TEXT_H_ALIGN_LEFT;   break;
-    case 1: aHJustify = GR_TEXT_H_ALIGN_RIGHT;  break;
+    case 0: aHJustify = GR_TEXT_H_ALIGN_LEFT; break;
+    case 1: aHJustify = GR_TEXT_H_ALIGN_RIGHT; break;
     case 4: aHJustify = GR_TEXT_H_ALIGN_CENTER; break;
     }
 
@@ -350,7 +342,7 @@ void DecodeJustification( int aJustification, GR_TEXT_H_ALIGN_T& aHJustify,
     {
     default:
     case 0: aVJustify = GR_TEXT_V_ALIGN_BOTTOM; break;
-    case 1: aVJustify = GR_TEXT_V_ALIGN_TOP;    break;
+    case 1: aVJustify = GR_TEXT_V_ALIGN_TOP; break;
     case 2: aVJustify = GR_TEXT_V_ALIGN_CENTER; break;
     }
 }
@@ -365,8 +357,8 @@ int PadsScaleCoord( double aVal, bool aIsX, double aOriginX, double aOriginY, do
 
     long long result = aIsX ? ( val_nm - origin_nm ) : ( origin_nm - val_nm );
 
-    return static_cast<int>( std::clamp<long long>( result, std::numeric_limits<int>::min(),
-                                                    std::numeric_limits<int>::max() ) );
+    return static_cast<int>(
+            std::clamp<long long>( result, std::numeric_limits<int>::min(), std::numeric_limits<int>::max() ) );
 }
 
 } // namespace PADS_COMMON

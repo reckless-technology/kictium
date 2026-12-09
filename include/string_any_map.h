@@ -39,8 +39,10 @@ class STRING_ANY_MAP : public std::map<std::string, wxAny>
     double m_iuScale;
 
 public:
-
-    STRING_ANY_MAP( double aIUScale = 1.0 ) : m_iuScale( aIUScale ) {}
+    STRING_ANY_MAP( double aIUScale = 1.0 ) :
+            m_iuScale( aIUScale )
+    {
+    }
 
     template <typename T>
     bool get_to( const std::string& aKey, T& aVar ) const
@@ -91,7 +93,7 @@ public:
     }
 
     template <typename T>
-    void set_iu( const std::string& aKey, const T& aVar)
+    void set_iu( const std::string& aKey, const T& aVar )
     {
         emplace( aKey, aVar / m_iuScale );
     }

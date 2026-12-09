@@ -38,7 +38,7 @@ class PANEL_SETUP_RULES : public PANEL_SETUP_RULES_BASE
 {
 public:
     PANEL_SETUP_RULES( wxWindow* aParentWindow, PCB_EDIT_FRAME* aFrame, DRC_RULE_DOCUMENT* aDocument );
-    ~PANEL_SETUP_RULES( ) override;
+    ~PANEL_SETUP_RULES() override;
 
     /**
      * @return true if the rules text differs from what was loaded and can be saved.
@@ -53,7 +53,7 @@ public:
     const DRC_RULE_DOCUMENT& GetSearchDocument() const;
 
 private:
-    void onScintillaCharAdded( wxStyledTextEvent &aEvent );
+    void onScintillaCharAdded( wxStyledTextEvent& aEvent );
 
     void OnSyntaxHelp( wxHyperlinkEvent& aEvent ) override;
     void OnCompile( wxCommandEvent& event ) override;
@@ -67,27 +67,27 @@ private:
     bool TransferDataToWindow() override;
     bool TransferDataFromWindow() override;
 
-    PCB_EDIT_FRAME*   m_frame;
+    PCB_EDIT_FRAME*    m_frame;
     DRC_RULE_DOCUMENT* m_document;
-    SCINTILLA_TRICKS* m_scintillaTricks;
-    wxString          m_originalText;
+    SCINTILLA_TRICKS*  m_scintillaTricks;
+    wxString           m_originalText;
 
     mutable std::unique_ptr<DRC_RULE_DOCUMENT> m_searchSnapshot;
 
-    wxRegEx           m_netClassRegex;
-    wxRegEx           m_netNameRegex;
-    wxRegEx           m_typeRegex;
-    wxRegEx           m_viaTypeRegex;
-    wxRegEx           m_padTypeRegex;
-    wxRegEx           m_pinTypeRegex;
-    wxRegEx           m_fabPropRegex;
-    wxRegEx           m_shapeRegex;
-    wxRegEx           m_padShapeRegex;
-    wxRegEx           m_padConnectionsRegex;
-    wxRegEx           m_zoneConnStyleRegex;
-    wxRegEx           m_lineStyleRegex;
-    wxRegEx           m_hJustRegex;
-    wxRegEx           m_vJustRegex;
+    wxRegEx m_netClassRegex;
+    wxRegEx m_netNameRegex;
+    wxRegEx m_typeRegex;
+    wxRegEx m_viaTypeRegex;
+    wxRegEx m_padTypeRegex;
+    wxRegEx m_pinTypeRegex;
+    wxRegEx m_fabPropRegex;
+    wxRegEx m_shapeRegex;
+    wxRegEx m_padShapeRegex;
+    wxRegEx m_padConnectionsRegex;
+    wxRegEx m_zoneConnStyleRegex;
+    wxRegEx m_lineStyleRegex;
+    wxRegEx m_hJustRegex;
+    wxRegEx m_vJustRegex;
 
     HTML_MESSAGE_BOX* m_helpWindow;
 };

@@ -166,4 +166,4 @@ enum main_id
     ID_END_LIST
 };
 
-#endif  // ID_H_
+#endif // ID_H_

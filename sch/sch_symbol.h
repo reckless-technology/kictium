@@ -41,7 +41,7 @@
 #include <symbol.h>
 #include <sch_field.h>
 #include <sch_pin.h>
-#include <sch_sheet_path.h>    // SCH_SYMBOL_INSTANCE
+#include <sch_sheet_path.h> // SCH_SYMBOL_INSTANCE
 #include <transform.h>
 
 struct PICKED_SYMBOL;
@@ -88,9 +88,8 @@ public:
      * @param aPosition is the position of the symbol.
      * @param aParent is the parent object of the newly created symbol.
      */
-    SCH_SYMBOL( const LIB_SYMBOL& aSymbol, const LIB_ID& aLibId, const SCH_SHEET_PATH* aSheet,
-                int aUnit, int aBodyStyle = 0, const VECTOR2I& aPosition = VECTOR2I( 0, 0 ),
-                EDA_ITEM* aParent = nullptr );
+    SCH_SYMBOL( const LIB_SYMBOL& aSymbol, const LIB_ID& aLibId, const SCH_SHEET_PATH* aSheet, int aUnit,
+                int aBodyStyle = 0, const VECTOR2I& aPosition = VECTOR2I( 0, 0 ), EDA_ITEM* aParent = nullptr );
 
     SCH_SYMBOL( const LIB_SYMBOL& aSymbol, const SCH_SHEET_PATH* aSheet, const PICKED_SYMBOL& aSel,
                 const VECTOR2I& aPosition = VECTOR2I( 0, 0 ), EDA_ITEM* aParent = nullptr );
@@ -108,15 +107,9 @@ public:
 
     ~SCH_SYMBOL();
 
-    static inline bool ClassOf( const EDA_ITEM* aItem )
-    {
-        return aItem && SCH_SYMBOL_T == aItem->Type();
-    }
+    static inline bool ClassOf( const EDA_ITEM* aItem ) { return aItem && SCH_SYMBOL_T == aItem->Type(); }
 
-    wxString GetClass() const override
-    {
-        return wxT( "SCH_SYMBOL" );
-    }
+    wxString GetClass() const override { return wxT( "SCH_SYMBOL" ); }
 
     /**
      * Check to see if the library symbol is set to the dummy library symbol.
@@ -133,13 +126,9 @@ public:
      */
     bool IsMissingLibSymbol() const;
 
-    const std::vector<SCH_SYMBOL_INSTANCE>& GetInstances() const
-    {
-        return m_instances;
-    }
+    const std::vector<SCH_SYMBOL_INSTANCE>& GetInstances() const { return m_instances; }
 
-    bool GetInstance( SCH_SYMBOL_INSTANCE& aInstance,
-                      const KIID_PATH& aSheetPath, bool aTestFromEnd = false ) const;
+    bool GetInstance( SCH_SYMBOL_INSTANCE& aInstance, const KIID_PATH& aSheetPath, bool aTestFromEnd = false ) const;
 
     void RemoveInstance( const SCH_SHEET_PATH& aInstancePath );
 
@@ -178,12 +167,12 @@ public:
      * the library at some point in the future.  If this name is empty, then the library item
      * name from #LIB_ID is used.
      */
-    void SetSchSymbolLibraryName( const wxString& aName ) { m_schLibSymbolName = aName; }
+    void     SetSchSymbolLibraryName( const wxString& aName ) { m_schLibSymbolName = aName; }
     wxString GetSchSymbolLibraryName() const;
-    bool UseLibIdLookup() const { return m_schLibSymbolName.IsEmpty(); }
+    bool     UseLibIdLookup() const { return m_schLibSymbolName.IsEmpty(); }
 
-    std::unique_ptr< LIB_SYMBOL >& GetLibSymbolRef() { return m_part; }
-    const std::unique_ptr< LIB_SYMBOL >& GetLibSymbolRef() const { return m_part; }
+    std::unique_ptr<LIB_SYMBOL>&       GetLibSymbolRef() { return m_part; }
+    const std::unique_ptr<LIB_SYMBOL>& GetLibSymbolRef() const { return m_part; }
 
     bool HasEffectiveAssociatedFootprint() const;
 
@@ -239,7 +228,7 @@ public:
     void SetBodyStyle( int aBodyStyle ) override;
 
     wxString GetPrefix() const { return m_prefix; }
-    void SetPrefix( const wxString& aPrefix ) { m_prefix = aPrefix; }
+    void     SetPrefix( const wxString& aPrefix ) { m_prefix = aPrefix; }
 
     /**
      * Set the prefix based on the current reference designator.
@@ -315,8 +304,8 @@ public:
         {
         default:
         case SYM_NORMAL:
-        case SYM_ORIENT_0:   return SYMBOL_ORIENTATION_PROP::SYMBOL_ANGLE_0;
-        case SYM_ORIENT_90:  return SYMBOL_ORIENTATION_PROP::SYMBOL_ANGLE_90;
+        case SYM_ORIENT_0: return SYMBOL_ORIENTATION_PROP::SYMBOL_ANGLE_0;
+        case SYM_ORIENT_90: return SYMBOL_ORIENTATION_PROP::SYMBOL_ANGLE_90;
         case SYM_ORIENT_180: return SYMBOL_ORIENTATION_PROP::SYMBOL_ANGLE_180;
         case SYM_ORIENT_270: return SYMBOL_ORIENTATION_PROP::SYMBOL_ANGLE_270;
         }
@@ -334,10 +323,7 @@ public:
         SetOrientation( orientation );
     }
 
-    bool GetMirrorX() const
-    {
-        return GetOrientation() & SYMBOL_ORIENTATION_T::SYM_MIRROR_X;
-    }
+    bool GetMirrorX() const { return GetOrientation() & SYMBOL_ORIENTATION_T::SYM_MIRROR_X; }
 
     void SetMirrorY( bool aMirror )
     {
@@ -351,10 +337,7 @@ public:
         SetOrientation( orientation );
     }
 
-    bool GetMirrorY() const
-    {
-        return GetOrientation() & SYMBOL_ORIENTATION_T::SYM_MIRROR_Y;
-    }
+    bool GetMirrorY() const { return GetOrientation() & SYMBOL_ORIENTATION_T::SYM_MIRROR_Y; }
 
     /**
      * Return the list of system text vars & fields for this symbol.
@@ -378,8 +361,8 @@ public:
      * @param aVariantName optional variant name to resolve field values for a specific variant.
      * @param aDepth a counter to limit recursion and circular references.
      */
-    bool ResolveTextVar( const SCH_SHEET_PATH* aPath, wxString* token,
-                         const wxString& aVariantName, int aDepth = 0 ) const;
+    bool ResolveTextVar( const SCH_SHEET_PATH* aPath, wxString* token, const wxString& aVariantName,
+                         int aDepth = 0 ) const;
 
     void GetMsgPanelInfo( EDA_DRAW_FRAME* aFrame, std::vector<MSG_PANEL_ITEM>& aList ) override;
 
@@ -437,7 +420,7 @@ public:
      * Return a mandatory field in this symbol.  The const version will return nullptr if the
      * field is not found; non-const version will create the field.
      */
-    SCH_FIELD* GetField( FIELD_T aFieldType );
+    SCH_FIELD*       GetField( FIELD_T aFieldType );
     const SCH_FIELD* GetField( FIELD_T aFieldNdx ) const;
 
     /**
@@ -447,7 +430,7 @@ public:
      *
      * @return Both non-const and const versions return nullptr if the field is not found.
      */
-    SCH_FIELD* GetField( const wxString& aFieldName );
+    SCH_FIELD*       GetField( const wxString& aFieldName );
     const SCH_FIELD* GetField( const wxString& aFieldName ) const;
 
     /**
@@ -461,7 +444,7 @@ public:
     /**
      * Return a reference to the vector holding the symbol's fields
      */
-    std::vector<SCH_FIELD>& GetFields() { return m_fields; }
+    std::vector<SCH_FIELD>&       GetFields() { return m_fields; }
     const std::vector<SCH_FIELD>& GetFields() const { return m_fields; }
 
     std::vector<PROPERTY_BASE*> GetDynamicProperties() const override;
@@ -503,8 +486,7 @@ public:
      * @return the reference for the instance on the given sheet, with the unit after the base and
      *         the sheet path's reference suffix last, as in U12A_M4.
      */
-    const wxString GetRef( const SCH_SHEET_PATH* aSheet,
-                           bool aIncludeUnit = false ) const override;
+    const wxString GetRef( const SCH_SHEET_PATH* aSheet, bool aIncludeUnit = false ) const override;
 
     /**
      * @return the reference of \a aUnit of this symbol's package, with that unit's sheet suffix
@@ -544,7 +526,7 @@ public:
 
     const wxString GetFootprintFieldText( const SCH_SHEET_PATH* aPath, RESOLUTION_CONTEXT aContext,
                                           const wxString& aVariantName = wxEmptyString ) const;
-    void SetFootprintFieldText( const wxString& aFootprint );
+    void           SetFootprintFieldText( const wxString& aFootprint );
 
     /*
      * Field access for property manager
@@ -555,7 +537,7 @@ public:
 
     wxString GetValueProp() const;
 
-    void SetValueProp( const wxString& aValue );  // Implemented in sch_symbol.cpp for tracing
+    void SetValueProp( const wxString& aValue ); // Implemented in sch_symbol.cpp for tracing
 
     int GetUnitProp() const;
 
@@ -573,10 +555,7 @@ public:
 
     void SetUnitProp( int aUnit );
 
-    wxString GetBodyStyleProp() const override
-    {
-        return GetBodyStyleDescription( GetBodyStyle(), false );
-    }
+    wxString GetBodyStyleProp() const override { return GetBodyStyleDescription( GetBodyStyle(), false ); }
 
     void SetBodyStyleProp( const wxString& aBodyStyle ) override
     {
@@ -600,8 +579,8 @@ public:
      * @param aResetRef selects whether the reference should be reset to the library value.
      * @param aResetOtherFields selects whether non-reference fields should be reset to library values.
      */
-    void UpdateFields( const SCH_SHEET_PATH* aPath, bool aUpdateStyle, bool aUpdateRef,
-                       bool aUpdateOtherFields, bool aResetRef, bool aResetOtherFields );
+    void UpdateFields( const SCH_SHEET_PATH* aPath, bool aUpdateStyle, bool aUpdateRef, bool aUpdateOtherFields,
+                       bool aResetRef, bool aResetOtherFields );
 
     /**
      * Keep fields other than the reference, include/exclude flags, and alternate pin assignments
@@ -613,8 +592,7 @@ public:
      *                  alternate pin assignments, and all fields bar the reference will be synced.)
      * @param aVariantName is the name of the variant to use. An empty string is the default variant.
      */
-    void SyncOtherUnits( const SCH_SHEET_PATH& aSourceSheet, SCH_COMMIT& aCommit,
-                         PROPERTY_BASE* aProperty,
+    void SyncOtherUnits( const SCH_SHEET_PATH& aSourceSheet, SCH_COMMIT& aCommit, PROPERTY_BASE* aProperty,
                          const wxString& aVariantName = wxEmptyString );
 
     /**
@@ -707,12 +685,12 @@ public:
      * @return a vector of pointers (non-owning) to SCH_PINs
      */
     std::vector<const SCH_PIN*> GetPins( const SCH_SHEET_PATH* aSheet ) const;
-    std::vector<SCH_PIN*> GetPins( const SCH_SHEET_PATH* aSheet );
+    std::vector<SCH_PIN*>       GetPins( const SCH_SHEET_PATH* aSheet );
 
     std::vector<SCH_PIN*> GetGraphicalPins( int aUnit, int aBodyStyle ) const override;
 
 
-    std::vector<std::unique_ptr<SCH_PIN>>& GetRawPins() { return m_pins; }
+    std::vector<std::unique_ptr<SCH_PIN>>&       GetRawPins() { return m_pins; }
     const std::vector<std::unique_ptr<SCH_PIN>>& GetRawPins() const { return m_pins; }
 
     /**
@@ -760,9 +738,7 @@ public:
      * @param aRef is the local reference like C45, R56.
      * @param aUnit is the unit selection used for symbols with multiple units per package.
      */
-    void AddHierarchicalReference( const KIID_PATH& aPath,
-                                   const wxString&  aRef,
-                                   int              aUnit );
+    void AddHierarchicalReference( const KIID_PATH& aPath, const wxString& aRef, int aUnit );
 
     void AddHierarchicalReference( const SCH_SYMBOL_INSTANCE& aInstance );
 
@@ -778,7 +754,7 @@ public:
     virtual void SetDNP( bool aEnable, const SCH_SHEET_PATH* aInstance = nullptr,
                          const wxString& aVariantName = wxEmptyString ) override;
     virtual bool GetDNP( const SCH_SHEET_PATH* aInstance = nullptr,
-                         const wxString& aVariantName = wxEmptyString ) const override;
+                         const wxString&       aVariantName = wxEmptyString ) const override;
 
     bool GetDNPProp() const;
 
@@ -810,7 +786,7 @@ public:
     void SetExcludedFromBOM( bool aEnable, const SCH_SHEET_PATH* aInstance = nullptr,
                              const wxString& aVariantName = wxEmptyString ) override;
     bool GetExcludedFromBOM( const SCH_SHEET_PATH* aInstance = nullptr,
-                             const wxString& aVariantName = wxEmptyString ) const override;
+                             const wxString&       aVariantName = wxEmptyString ) const override;
 
     bool GetExcludedFromBOMProp() const;
 
@@ -819,7 +795,7 @@ public:
     void SetExcludedFromSim( bool aEnable, const SCH_SHEET_PATH* aInstance = nullptr,
                              const wxString& aVariantName = wxEmptyString ) override;
     bool GetExcludedFromSim( const SCH_SHEET_PATH* aInstance = nullptr,
-                             const wxString& aVariantName = wxEmptyString ) const override;
+                             const wxString&       aVariantName = wxEmptyString ) const override;
 
     bool GetExcludedFromSimProp() const;
 
@@ -828,7 +804,7 @@ public:
     void SetExcludedFromBoard( bool aEnable, const SCH_SHEET_PATH* aInstance = nullptr,
                                const wxString& aVariantName = wxEmptyString ) override;
     bool GetExcludedFromBoard( const SCH_SHEET_PATH* aInstance = nullptr,
-                               const wxString& aVariantName = wxEmptyString ) const override;
+                               const wxString&       aVariantName = wxEmptyString ) const override;
 
     bool GetExcludedFromBoardProp() const;
 
@@ -837,7 +813,7 @@ public:
     void SetExcludedFromPosFiles( bool aEnable, const SCH_SHEET_PATH* aInstance = nullptr,
                                   const wxString& aVariantName = wxEmptyString ) override;
     bool GetExcludedFromPosFiles( const SCH_SHEET_PATH* aInstance = nullptr,
-                                  const wxString& aVariantName = wxEmptyString ) const override;
+                                  const wxString&       aVariantName = wxEmptyString ) const override;
 
     bool GetExcludedFromPosFilesProp() const;
 
@@ -888,19 +864,15 @@ public:
 
     bool IsConnectable() const override { return true; }
 
-    bool HasConnectivityChanges( const SCH_ITEM* aItem,
-                                 const SCH_SHEET_PATH* aInstance = nullptr ) const override;
+    bool HasConnectivityChanges( const SCH_ITEM* aItem, const SCH_SHEET_PATH* aInstance = nullptr ) const override;
 
     bool CanConnect( const SCH_ITEM* aItem ) const override
     {
-        return ( aItem->Type() == SCH_LINE_T && aItem->GetLayer() == LAYER_WIRE ) ||
-               ( aItem->Type() == SCH_NO_CONNECT_T ) ||
-               ( aItem->Type() == SCH_JUNCTION_T ) ||
-               ( aItem->Type() == SCH_SYMBOL_T ) ||
-               ( aItem->Type() == SCH_DIRECTIVE_LABEL_T ) ||
-               ( aItem->Type() == SCH_LABEL_T ) ||
-               ( aItem->Type() == SCH_HIER_LABEL_T ) ||
-               ( aItem->Type() == SCH_GLOBAL_LABEL_T );
+        return ( aItem->Type() == SCH_LINE_T && aItem->GetLayer() == LAYER_WIRE )
+               || ( aItem->Type() == SCH_NO_CONNECT_T ) || ( aItem->Type() == SCH_JUNCTION_T )
+               || ( aItem->Type() == SCH_SYMBOL_T ) || ( aItem->Type() == SCH_DIRECTIVE_LABEL_T )
+               || ( aItem->Type() == SCH_LABEL_T ) || ( aItem->Type() == SCH_HIER_LABEL_T )
+               || ( aItem->Type() == SCH_GLOBAL_LABEL_T );
     }
 
     /**
@@ -916,7 +888,7 @@ public:
     };
 
     PASSTHROUGH_MODE GetPassthroughMode() const { return m_passthroughMode; }
-    void SetPassthroughMode( PASSTHROUGH_MODE aMode )
+    void             SetPassthroughMode( PASSTHROUGH_MODE aMode )
     {
         if( m_passthroughMode != aMode )
         {
@@ -926,12 +898,11 @@ public:
     }
 
     const wxString& GetNetChainName() const { return m_signalName; }
-    void SetNetChainName( wxString aName ) noexcept { m_signalName.swap( aName ); }
+    void            SetNetChainName( wxString aName ) noexcept { m_signalName.swap( aName ); }
 
     std::vector<VECTOR2I> GetConnectionPoints() const override;
 
-    INSPECT_RESULT Visit( INSPECTOR inspector, void* testData,
-                          const std::vector<KICAD_T>& aScanTypes ) override;
+    INSPECT_RESULT Visit( INSPECTOR inspector, void* testData, const std::vector<KICAD_T>& aScanTypes ) override;
 
     /**
      * Return the symbol library item at \a aPosition that is part of this symbol.
@@ -946,30 +917,30 @@ public:
 
     BITMAPS GetMenuImage() const override;
 
-    bool operator <( const SCH_ITEM& aItem ) const override;
+    bool operator<( const SCH_ITEM& aItem ) const override;
 
-    bool operator==( const SCH_SYMBOL& aSymbol) const;
-    bool operator!=( const SCH_SYMBOL& aSymbol) const;
+    bool operator==( const SCH_SYMBOL& aSymbol ) const;
+    bool operator!=( const SCH_SYMBOL& aSymbol ) const;
 
     SCH_SYMBOL& operator=( const SCH_SYMBOL& aItem );
 
     bool IsReplaceable() const override { return true; }
 
     VECTOR2I GetPosition() const override { return m_pos; }
-    void    SetPosition( const VECTOR2I& aPosition ) override { Move( aPosition - m_pos ); }
+    void     SetPosition( const VECTOR2I& aPosition ) override { Move( aPosition - m_pos ); }
 
-    int GetX() const { return GetPosition().x; };
+    int  GetX() const { return GetPosition().x; };
     void SetX( int aX ) { SetPosition( VECTOR2I( aX, GetY() ) ); }
 
-    int GetY() const { return GetPosition().y; }
+    int  GetY() const { return GetPosition().y; }
     void SetY( int aY ) { SetPosition( VECTOR2I( GetX(), aY ) ); }
 
     bool HitTest( const VECTOR2I& aPosition, int aAccuracy = 0 ) const override;
     bool HitTest( const BOX2I& aRect, bool aContained, int aAccuracy = 0 ) const override;
     bool HitTest( const SHAPE_LINE_CHAIN& aPoly, bool aContained ) const override;
 
-    void Plot( PLOTTER* aPlotter, bool aBackground, const SCH_PLOT_OPTS& aPlotOpts,
-               int aUnit, int aBodyStyle, const VECTOR2I& aOffset, bool aDimmed ) override;
+    void Plot( PLOTTER* aPlotter, bool aBackground, const SCH_PLOT_OPTS& aPlotOpts, int aUnit, int aBodyStyle,
+               const VECTOR2I& aOffset, bool aDimmed ) override;
 
     /**
      * Plot just the symbol pins.  This is separated to match the GAL display order.  The pins
@@ -1005,8 +976,8 @@ public:
      * @param aLineWidth is the line width used to build shapes
      * @param aHorizontal = false for a vertical icon, true for a horizontal icon shape
      */
-    static void BuildLocalPowerIconShape( std::vector<SCH_SHAPE>& aShapeList, const VECTOR2D& aPos,
-                                          double aSize, double aLineWidth, bool aHorizontal );
+    static void BuildLocalPowerIconShape( std::vector<SCH_SHAPE>& aShapeList, const VECTOR2D& aPos, double aSize,
+                                          double aLineWidth, bool aHorizontal );
 
     EDA_ITEM* Clone() const override;
 
@@ -1016,7 +987,7 @@ public:
     void Serialize( kiapi::schematic::types::SchematicSymbolInstance& aSymbol ) const;
     bool Deserialize( const kiapi::schematic::types::SchematicSymbolInstance& aSymbol );
 
-#if defined(DEBUG)
+#if defined( DEBUG )
     void Show( int nestLevel, std::ostream& os ) const override;
 #endif
 
@@ -1051,29 +1022,26 @@ public:
 
     /// Return the component classes this symbol belongs in.
     std::unordered_set<wxString> GetComponentClassNames( const SCH_SHEET_PATH* aPath,
-                                                         const wxString& aVariantName ) const;
+                                                         const wxString&       aVariantName ) const;
 
     void DeleteVariant( const KIID_PATH& aPath, const wxString& aVariantName );
 
     // Remove a variant's override of one field
-    void ClearVariantField( const KIID_PATH& aPath, const wxString& aVariantName,
-                            const wxString& aFieldName );
+    void ClearVariantField( const KIID_PATH& aPath, const wxString& aVariantName, const wxString& aFieldName );
 
     void RenameVariant( const KIID_PATH& aPath, const wxString& aOldName, const wxString& aNewName );
 
-    void CopyVariant( const KIID_PATH& aPath, const wxString& aSourceVariant,
-                      const wxString& aNewVariant );
+    void CopyVariant( const KIID_PATH& aPath, const wxString& aSourceVariant, const wxString& aNewVariant );
 
     std::optional<SCH_SYMBOL_VARIANT> GetVariant( const SCH_SHEET_PATH& aInstance, const wxString& aVariantName ) const;
-    void AddVariant( const SCH_SHEET_PATH& aInstance, const SCH_SYMBOL_VARIANT& aVariant );
+    void                              AddVariant( const SCH_SHEET_PATH& aInstance, const SCH_SYMBOL_VARIANT& aVariant );
 
     /**
      * Set the alternate-symbol override for a given variant and sheet instance.
      *
      * Creates the variant if it does not already exist.
      */
-    void SetVariantSymbolOverride( const SCH_SHEET_PATH& aPath, const wxString& aVariantName,
-                                   const LIB_ID& aLibId );
+    void SetVariantSymbolOverride( const SCH_SHEET_PATH& aPath, const wxString& aVariantName, const LIB_ID& aLibId );
 
     /**
      * Remove the alternate-symbol override for a given variant and sheet instance.
@@ -1105,8 +1073,7 @@ public:
      * @param aPath the sheet path for this instance.
      * @return the resolved flattened library symbol, or nullptr.
      */
-    LIB_SYMBOL* GetVariantLibSymbol( const wxString& aVariantName,
-                                     const SCH_SHEET_PATH& aPath ) const;
+    LIB_SYMBOL* GetVariantLibSymbol( const wxString& aVariantName, const SCH_SHEET_PATH& aPath ) const;
 
     /**
      * Return the library symbol to use for rendering and bounding box calculations.
@@ -1142,8 +1109,7 @@ public:
         RenameVariant( aInstance.Path(), aOldName, aNewName );
     }
 
-    void CopyVariant( const SCH_SHEET_PATH& aInstance, const wxString& aSourceVariant,
-                      const wxString& aNewVariant )
+    void CopyVariant( const SCH_SHEET_PATH& aInstance, const wxString& aSourceVariant, const wxString& aNewVariant )
     {
         CopyVariant( aInstance.Path(), aSourceVariant, aNewVariant );
     }
@@ -1155,10 +1121,7 @@ protected:
 
     struct cmp_pins
     {
-        bool operator()( const SCH_PIN* aFirst, const SCH_PIN* aSecond ) const
-        {
-            return *aFirst < *aSecond;
-        }
+        bool operator()( const SCH_PIN* aFirst, const SCH_PIN* aSecond ) const { return *aFirst < *aSecond; }
     };
 
 private:
@@ -1172,12 +1135,12 @@ private:
     void Init( const VECTOR2I& pos = VECTOR2I( 0, 0 ) );
 
     void setVariantAttribute( bool aEnable, const SCH_SHEET_PATH* aInstance, const wxString& aVariantName,
-                              bool SCH_SYMBOL::*aBase, bool SCH_SYMBOL_VARIANT::*aOverride );
+                              bool SCH_SYMBOL::* aBase, bool SCH_SYMBOL_VARIANT::* aOverride );
 
-    SCH_SYMBOL_INSTANCE* getInstance( const KIID_PATH& aPath );
+    SCH_SYMBOL_INSTANCE*       getInstance( const KIID_PATH& aPath );
     const SCH_SYMBOL_INSTANCE* getInstance( const KIID_PATH& aPath ) const;
 
-    SCH_SYMBOL_INSTANCE* getInstance( const SCH_SHEET_PATH& aPath ) { return getInstance( aPath.Path() ); }
+    SCH_SYMBOL_INSTANCE*       getInstance( const SCH_SHEET_PATH& aPath ) { return getInstance( aPath.Path() ); }
     const SCH_SYMBOL_INSTANCE* getInstance( const SCH_SHEET_PATH& aPath ) const { return getInstance( aPath.Path() ); }
 
     /// Return unit 1's pin-map override for a unit that delegates to it (issue #2282).
@@ -1193,12 +1156,12 @@ private:
                      std::optional<int> aUnit = std::nullopt ) const;
 
 private:
-    VECTOR2I              m_pos;
-    LIB_ID                m_lib_id;       ///< Name and library the symbol was loaded from, i.e. 74xx:74LS00.
-    wxString              m_prefix;       ///< C, R, U, Q etc - the first character(s) which typically
-                                          ///<   indicate what the symbol is. Determined, upon placement,
-                                          ///<   from the library symbol.  Created upon file load, by the
-                                          ///<   first non-digits in the reference fields.
+    VECTOR2I m_pos;
+    LIB_ID   m_lib_id; ///< Name and library the symbol was loaded from, i.e. 74xx:74LS00.
+    wxString m_prefix; ///< C, R, U, Q etc - the first character(s) which typically
+                       ///<   indicate what the symbol is. Determined, upon placement,
+                       ///<   from the library symbol.  Created upon file load, by the
+                       ///<   first non-digits in the reference fields.
 
     /**
      * The name used to look up a symbol in the symbol library embedded in a schematic.
@@ -1207,9 +1170,9 @@ private:
      * multiple variants of the same library symbol.  Set this member in order to preserve the
      * link to the original symbol library.  If empty, #LIB_ID::GetLibItemName() should be used.
      */
-    wxString                               m_schLibSymbolName;
+    wxString m_schLibSymbolName;
 
-    std::vector<SCH_FIELD>                 m_fields;        ///< Variable length list of fields.
+    std::vector<SCH_FIELD> m_fields; ///< Variable length list of fields.
 
     /// Per-object cache of dynamic property descriptors for custom fields, keyed by descriptor name
     /// and populated lazily.  Entries linger after a key is removed but are simply not enumerated.
@@ -1219,33 +1182,33 @@ private:
     /// and could have collisions.  Entries linger after a key is removed but are simply not enumerated.
     mutable std::map<wxString, std::unique_ptr<PROPERTY_BASE>> m_pinMapPropsStorageCache;
 
-    std::unique_ptr<LIB_SYMBOL>            m_part;          ///< A flattened copy of the #LIB_SYMBOL from the
-                                                            ///< #PROJECT object's libraries.
-    bool                                   m_doNetlist;     ///< True if the symbol should appear in netlist
+    std::unique_ptr<LIB_SYMBOL> m_part; ///< A flattened copy of the #LIB_SYMBOL from the
+                                        ///< #PROJECT object's libraries.
+    bool m_doNetlist;                   ///< True if the symbol should appear in netlist
 
-    PASSTHROUGH_MODE                       m_passthroughMode;
+    PASSTHROUGH_MODE m_passthroughMode;
 
-    wxString                               m_signalName;
+    wxString m_signalName;
 
-    std::vector<std::unique_ptr<SCH_PIN>>  m_pins;     ///< A copy of #SCH_PIN objects from the library symbol.
-    std::unordered_map<SCH_PIN*, SCH_PIN*> m_pinMap;   ///< Library pin pointer : #SCH_PIN indices.
+    std::vector<std::unique_ptr<SCH_PIN>>  m_pins;   ///< A copy of #SCH_PIN objects from the library symbol.
+    std::unordered_map<SCH_PIN*, SCH_PIN*> m_pinMap; ///< Library pin pointer : #SCH_PIN indices.
 
     /// Base (no-variant) pin-to-pad map override applied when no variant override exists for the
     /// sheet path (issue #2282).
-    PIN_MAP_INSTANCE_OVERRIDE              m_pinMapOverride;
+    PIN_MAP_INSTANCE_OVERRIDE m_pinMapOverride;
 
     /**
      * Define the hierarchical path and reference of the symbol.
      *
      * This allows support for multiple references to a single sub-sheet.
      */
-    std::vector<SCH_SYMBOL_INSTANCE>       m_instances;
+    std::vector<SCH_SYMBOL_INSTANCE> m_instances;
 
     /**
      * Index from an instance's sheet path to its position in m_instances for O(1) lookups.
      * Maintained by AddHierarchicalReference() and RemoveInstance().
      */
-    std::unordered_map<KIID_PATH, size_t>  m_instancePathIndex;
+    std::unordered_map<KIID_PATH, size_t> m_instancePathIndex;
 
     mutable std::map<wxString, std::unique_ptr<LIB_SYMBOL>> m_variantSymbolCache;
 

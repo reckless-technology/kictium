@@ -66,10 +66,7 @@ public:
      * @return the board coordinate corresponding to the routing matrix origin ( board
      *         coordinate offset ).
      */
-    VECTOR2I GetBrdCoordOrigin()
-    {
-        return m_BrdBox.GetOrigin();
-    }
+    VECTOR2I GetBrdCoordOrigin() { return m_BrdBox.GetOrigin(); }
 
     /**
      * Calculate the number of rows and columns of dimensions of \a aBoundingBox for routing and
@@ -128,15 +125,14 @@ public:
     MATRIX_CELL* m_BoardSide[AR_MAX_ROUTING_LAYERS_COUNT]; // the image map of 2 board sides
     DIST_CELL*   m_DistSide[AR_MAX_ROUTING_LAYERS_COUNT];  // the image map of 2 board sides:
                                                            // distance to cells
-    int          m_RoutingLayersCount; // Number of layers for autorouting (0 or 1)
-    int          m_GridRouting;        // Size of grid for autoplace/autoroute
-    BOX2I        m_BrdBox;             // Actual board bounding box
-    int          m_Nrows, m_Ncols;     // Matrix size
-    int          m_MemSize;            // Memory requirement, just for statistics
-    int          m_RouteCount;         // Number of routes
+    int   m_RoutingLayersCount;                            // Number of layers for autorouting (0 or 1)
+    int   m_GridRouting;                                   // Size of grid for autoplace/autoroute
+    BOX2I m_BrdBox;                                        // Actual board bounding box
+    int   m_Nrows, m_Ncols;                                // Matrix size
+    int   m_MemSize;                                       // Memory requirement, just for statistics
+    int   m_RouteCount;                                    // Number of routes
 
 private:
     // a pointer to the current selected cell operation
     void ( AR_MATRIX::*m_opWriteCell )( int aRow, int aCol, int aSide, MATRIX_CELL aCell );
 };
-

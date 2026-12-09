@@ -33,9 +33,8 @@
 extern wxString getElectricalTypeLabel( LABEL_FLAG_SHAPE aType );
 
 
-SHEET_SYNCHRONIZATION_MODEL::SHEET_SYNCHRONIZATION_MODEL( SHEET_SYNCHRONIZATION_AGENT& aAgent,
-                                                          SCH_SHEET*                   aSheet,
-                                                          const SCH_SHEET_PATH&        aPath ) :
+SHEET_SYNCHRONIZATION_MODEL::SHEET_SYNCHRONIZATION_MODEL( SHEET_SYNCHRONIZATION_AGENT& aAgent, SCH_SHEET* aSheet,
+                                                          const SCH_SHEET_PATH& aPath ) :
         m_selectedIndex( std::optional<unsigned>() ),
         m_agent( aAgent ),
         m_sheet( aSheet ),
@@ -47,25 +46,20 @@ SHEET_SYNCHRONIZATION_MODEL::SHEET_SYNCHRONIZATION_MODEL( SHEET_SYNCHRONIZATION_
 SHEET_SYNCHRONIZATION_MODEL::~SHEET_SYNCHRONIZATION_MODEL() = default;
 
 
-void SHEET_SYNCHRONIZATION_MODEL::GetValueByRow( wxVariant& aVariant, unsigned row,
-                                                 unsigned col ) const
+void SHEET_SYNCHRONIZATION_MODEL::GetValueByRow( wxVariant& aVariant, unsigned row, unsigned col ) const
 {
     const std::shared_ptr<SHEET_SYNCHRONIZATION_ITEM>& item = m_items[row];
 
     switch( col )
     {
-    case NAME:
-        aVariant << wxDataViewIconText( item->GetName(), item->GetBitmap() );
-        break;
-    case SHAPE:
-        aVariant = getElectricalTypeLabel( static_cast<LABEL_FLAG_SHAPE>( item->GetShape() ) );
-        break;
+    case NAME: aVariant << wxDataViewIconText( item->GetName(), item->GetBitmap() ); break;
+    case SHAPE: aVariant = getElectricalTypeLabel( static_cast<LABEL_FLAG_SHAPE>( item->GetShape() ) ); break;
     }
 }
 
 
-bool SHEET_SYNCHRONIZATION_MODEL::SetValueByRow( const wxVariant& aVariant [[maybe_unused]], unsigned row [[maybe_unused]],
-                                                 unsigned col [[maybe_unused]] )
+bool SHEET_SYNCHRONIZATION_MODEL::SetValueByRow( const wxVariant& aVariant [[maybe_unused]],
+                                                 unsigned row [[maybe_unused]], unsigned col [[maybe_unused]] )
 {
     WXUNUSED( aVariant )
     WXUNUSED( row )
@@ -205,8 +199,7 @@ void SHEET_SYNCHRONIZATION_MODEL::UpdateItems( SHEET_SYNCHRONIZATION_ITEM_LIST a
 }
 
 
-void SHEET_SYNCHRONIZATION_MODEL::AddNotifier(
-        std::shared_ptr<SHEET_SYNCHRONIZATION_NOTIFIER> aNotifier )
+void SHEET_SYNCHRONIZATION_MODEL::AddNotifier( std::shared_ptr<SHEET_SYNCHRONIZATION_NOTIFIER> aNotifier )
 {
     m_notifiers.push_back( std::move( aNotifier ) );
 }

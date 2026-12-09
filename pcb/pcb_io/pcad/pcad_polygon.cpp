@@ -24,28 +24,29 @@
 #include <board.h>
 #include <footprint.h>
 #include <pcb_shape.h>
-#include <math/util.h>      // for KiROUND
+#include <math/util.h> // for KiROUND
 #include <xnode.h>
 #include <zone.h>
 
 #include <wx/string.h>
 
-namespace PCAD2KICAD {
+namespace PCAD2KICAD
+{
 
 PCAD_POLYGON::PCAD_POLYGON( PCAD_CALLBACKS* aCallbacks, BOARD* aBoard, int aPCadLayer ) :
         PCAD_PCB_COMPONENT( aCallbacks, aBoard )
 {
-    m_Width      = 0;
+    m_Width = 0;
 
     // P-CAD polygons are similar to zones (and we're going to convert them as such), except
     // that they don't avoid other copper pours.  So effectively they're very-high-priority
     // zones.
-    m_Priority   = 100000;
+    m_Priority = 100000;
 
     m_ObjType = wxT( 'Z' );
-    m_PCadLayer  = aPCadLayer;
+    m_PCadLayer = aPCadLayer;
     m_KiCadLayer = GetKiCadLayer();
-    m_filled     = true;
+    m_filled = true;
 }
 
 
@@ -59,7 +60,7 @@ PCAD_POLYGON::~PCAD_POLYGON()
     for( island = 0; island < (int) m_Cutouts.GetCount(); island++ )
     {
         for( i = 0; i < (int) m_Cutouts[island]->GetCount(); i++ )
-            delete (*m_Cutouts[island])[i];
+            delete( *m_Cutouts[island] )[i];
 
         delete m_Cutouts[island];
     }
@@ -67,7 +68,7 @@ PCAD_POLYGON::~PCAD_POLYGON()
     for( island = 0; island < (int) m_Islands.GetCount(); island++ )
     {
         for( i = 0; i < (int) m_Islands[island]->GetCount(); i++ )
-            delete (*m_Islands[island])[i];
+            delete( *m_Islands[island] )[i];
 
         delete m_Islands[island];
     }
@@ -86,7 +87,7 @@ void PCAD_POLYGON::SetOutline( VERTICES_ARRAY* aOutline )
     m_Outline.Empty();
 
     for( i = 0; i < (int) aOutline->GetCount(); i++ )
-        m_Outline.Add( new wxRealPoint( (*aOutline)[i]->x, (*aOutline)[i]->y ) );
+        m_Outline.Add( new wxRealPoint( ( *aOutline )[i]->x, ( *aOutline )[i]->y ) );
 
     if( m_Outline.Count() > 0 )
     {
@@ -95,11 +96,11 @@ void PCAD_POLYGON::SetOutline( VERTICES_ARRAY* aOutline )
     }
 }
 
-void PCAD_POLYGON::FormPolygon( XNODE* aNode, VERTICES_ARRAY* aPolygon,
-                                const wxString& aDefaultUnits, const wxString& aActualConversion )
+void PCAD_POLYGON::FormPolygon( XNODE* aNode, VERTICES_ARRAY* aPolygon, const wxString& aDefaultUnits,
+                                const wxString& aActualConversion )
 {
-    XNODE*      lNode;
-    double      x, y;
+    XNODE* lNode;
+    double x, y;
 
     lNode = FindNode( aNode, wxT( "pt" ) );
 
@@ -107,8 +108,7 @@ void PCAD_POLYGON::FormPolygon( XNODE* aNode, VERTICES_ARRAY* aPolygon,
     {
         if( lNode->GetName() == wxT( "pt" ) )
         {
-            SetDoublePrecisionPosition( lNode->GetNodeContent(), aDefaultUnits, &x, &y,
-                                        aActualConversion );
+            SetDoublePrecisionPosition( lNode->GetNodeContent(), aDefaultUnits, &x, &y, aActualConversion );
             aPolygon->Add( new wxRealPoint( x, y ) );
         }
 
@@ -117,11 +117,10 @@ void PCAD_POLYGON::FormPolygon( XNODE* aNode, VERTICES_ARRAY* aPolygon,
 }
 
 
-bool PCAD_POLYGON::Parse( XNODE* aNode, const wxString& aDefaultUnits,
-                          const wxString& aActualConversion )
+bool PCAD_POLYGON::Parse( XNODE* aNode, const wxString& aDefaultUnits, const wxString& aActualConversion )
 {
-    XNODE*      lNode;
-    wxString    propValue;
+    XNODE*   lNode;
+    wxString propValue;
 
     lNode = FindNode( aNode, wxT( "netNameRef" ) );
 
@@ -191,10 +190,9 @@ void PCAD_POLYGON::AddToBoard( FOOTPRINT* aFootprint )
 
             zone->SetAssignedPriority( m_Priority );
 
-            zone->SetBorderDisplayStyle( ZONE_BORDER_DISPLAY_STYLE::DIAGONAL_EDGE,
-                                         zone->GetDefaultHatchPitch(), true );
+            zone->SetBorderDisplayStyle( ZONE_BORDER_DISPLAY_STYLE::DIAGONAL_EDGE, zone->GetDefaultHatchPitch(), true );
 
-            if ( m_ObjType == wxT( 'K' ) )
+            if( m_ObjType == wxT( 'K' ) )
             {
                 zone->SetIsRuleArea( true );
                 zone->SetDoNotAllowTracks( true );
@@ -245,8 +243,8 @@ void PCAD_POLYGON::SetPosOffset( int aX_offs, int aY_offs )
     {
         for( i = 0; i < (int) m_Islands[island]->GetCount(); i++ )
         {
-            (*m_Islands[island])[i]->x  += aX_offs;
-            (*m_Islands[island])[i]->y  += aY_offs;
+            ( *m_Islands[island] )[i]->x += aX_offs;
+            ( *m_Islands[island] )[i]->y += aY_offs;
         }
     }
 
@@ -254,8 +252,8 @@ void PCAD_POLYGON::SetPosOffset( int aX_offs, int aY_offs )
     {
         for( i = 0; i < (int) m_Cutouts[island]->GetCount(); i++ )
         {
-            (*m_Cutouts[island])[i]->x  += aX_offs;
-            (*m_Cutouts[island])[i]->y  += aY_offs;
+            ( *m_Cutouts[island] )[i]->x += aX_offs;
+            ( *m_Cutouts[island] )[i]->y += aY_offs;
         }
     }
 }

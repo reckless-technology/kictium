@@ -33,7 +33,7 @@
 
 namespace PNS
 {
-    class ROUTING_SETTINGS;
+class ROUTING_SETTINGS;
 }
 
 
@@ -91,14 +91,14 @@ public:
     struct VIEWERS_DISPLAY_OPTIONS
     {
         LEADER_MODE m_AngleSnapMode;
-        bool    m_DisplayGraphicsFill;
-        bool    m_DisplayTextFill;
-        bool    m_DisplayPadNumbers;
-        bool    m_DisplayPadFill;
+        bool        m_DisplayGraphicsFill;
+        bool        m_DisplayTextFill;
+        bool        m_DisplayPadNumbers;
+        bool        m_DisplayPadFill;
     };
 
-    double m_FootprintViewerZoom;               ///< The last zoom level used (0 for auto)
-    bool   m_FootprintViewerAutoZoomOnSelect;   ///< true to use automatic zoom on fp selection
+    double m_FootprintViewerZoom;             ///< The last zoom level used (0 for auto)
+    bool   m_FootprintViewerAutoZoomOnSelect; ///< true to use automatic zoom on fp selection
 
     VIEWERS_DISPLAY_OPTIONS m_ViewersDisplay;
 
@@ -134,10 +134,10 @@ public:
     bool           m_IsLiveHighlightShiftOnly = true;
     KIGFX::COLOR4D m_LiveHighlightOutlineColor = KIGFX::COLOR4D( 1.0, 0.96, 0.62, 1.0 );
 
-    PCB_VIEWERS_SETTINGS_BASE( const std::string& aFilename, int aSchemaVersion ):
-        APP_SETTINGS_BASE( aFilename, aSchemaVersion ),
-        m_FootprintViewerZoom( 1.0 ),
-        m_FootprintViewerAutoZoomOnSelect( true )
+    PCB_VIEWERS_SETTINGS_BASE( const std::string& aFilename, int aSchemaVersion ) :
+            APP_SETTINGS_BASE( aFilename, aSchemaVersion ),
+            m_FootprintViewerZoom( 1.0 ),
+            m_FootprintViewerAutoZoomOnSelect( true )
     {
         m_ViewersDisplay.m_AngleSnapMode = LEADER_MODE::DIRECT;
         m_ViewersDisplay.m_DisplayGraphicsFill = true;
@@ -240,32 +240,32 @@ public:
         // Note: Display options common to  Cvpcb and Pcbnew are stored in
         // VIEWERS_DISPLAY_OPTIONS m_ViewersDisplay, because the section DISPLAY_OPTIONS
         // exists only for Pcbnew
-        bool                 m_DisplayViaFill;
-        bool                 m_DisplayPcbTrackFill;
+        bool m_DisplayViaFill;
+        bool m_DisplayPcbTrackFill;
 
         TRACK_CLEARANCE_MODE m_TrackClearance;
         bool                 m_PadClearance;
         bool                 m_UseViaColorForNormalTHPadstacks;
 
-        int                  m_NetNames;
+        int m_NetNames;
 
-        RATSNEST_MODE        m_RatsnestMode;
+        RATSNEST_MODE m_RatsnestMode;
 
-        int                  m_MaxLinksShowed;
-        bool                 m_ShowModuleRatsnest;
-        bool                 m_ShowGlobalRatsnest;
-        bool                 m_DisplayRatsnestLinesCurved;
-        double               m_RatsnestThickness;
+        int    m_MaxLinksShowed;
+        bool   m_ShowModuleRatsnest;
+        bool   m_ShowGlobalRatsnest;
+        bool   m_DisplayRatsnestLinesCurved;
+        double m_RatsnestThickness;
 
-        PCB_DISPLAY_ORIGIN   m_DisplayOrigin;
-        bool                 m_DisplayInvertXAxis;
-        bool                 m_DisplayInvertYAxis;
+        PCB_DISPLAY_ORIGIN m_DisplayOrigin;
+        bool               m_DisplayInvertXAxis;
+        bool               m_DisplayInvertYAxis;
 
-        bool                 m_ForceShowFieldsWhenFPSelected;
+        bool m_ForceShowFieldsWhenFPSelected;
 
         /// Refresh an open 3D viewer as the board is edited. The older switch, still read and written; see
         /// m_Live3DRefreshMode.
-        bool                 m_Live3DRefresh;
+        bool m_Live3DRefresh;
 
         /// The same, as 1 is on (the default) and 0 is off; -1, from older files, is on as well. Read it through
         /// IsLive3DRefreshOn().
@@ -295,70 +295,70 @@ protected:
     virtual std::string getLegacyFrameName() const override { return "PcbFrame"; }
 
 public:
-    AUI_PANELS         m_AuiPanels;
+    AUI_PANELS m_AuiPanels;
 
     /// Find Similar Objects: how the rest of the board is drawn after a search, 0 Normal, 1 Mask, 2 Dim
     int m_FindSimilarDisplayMode = 0;
 
-    DIALOG_EXPORT_D356 m_ExportD356;
+    DIALOG_EXPORT_D356           m_ExportD356;
     DIALOG_POSITIONAL_REANNOTATE m_PositionalReannotate;
-    DIALOG_DRC         m_DRCDialog;
-    FOOTPRINT_CHOOSER  m_FootprintChooser;
+    DIALOG_DRC                   m_DRCDialog;
+    FOOTPRINT_CHOOSER            m_FootprintChooser;
 
-    WINDOW_SETTINGS    m_FootprintViewer;
-    WINDOW_SETTINGS    m_FootprintWizard;
+    WINDOW_SETTINGS m_FootprintViewer;
+    WINDOW_SETTINGS m_FootprintWizard;
 
-    DISPLAY_OPTIONS    m_Display;
+    DISPLAY_OPTIONS m_Display;
 
     FIELDS_TABLE_SETTINGS m_FieldEditorPanel;
 
-    MAGNETIC_SETTINGS  m_MagneticItems;
+    MAGNETIC_SETTINGS       m_MagneticItems;
     SNAP_INFERENCE_SETTINGS m_SnapInference;
-    TRACK_DRAG_ACTION  m_TrackDragAction;
-    ARC_EDIT_MODE      m_ArcEditMode;
+    TRACK_DRAG_ACTION       m_TrackDragAction;
+    ARC_EDIT_MODE           m_ArcEditMode;
 
-    bool               m_CtrlClickHighlight;
+    bool m_CtrlClickHighlight;
 
     /// The Altium-style profile's mouse preset has turned Ctrl+click highlight on once, and does not do it again
     bool m_AltiumMousePresetApplied;
 
-    LEADER_MODE        m_AngleSnapMode;        // Constrain tool actions to horizontal/vertical or 45°/90°
-    FLIP_DIRECTION     m_FlipDirection;
+    LEADER_MODE    m_AngleSnapMode; // Constrain tool actions to horizontal/vertical or 45°/90°
+    FLIP_DIRECTION m_FlipDirection;
 
     bool m_AutoConstraints;
 
-    bool      m_ESCClearsNetHighlight;
+    bool m_ESCClearsNetHighlight;
 
-    bool      m_PolarCoords;
+    bool m_PolarCoords;
 
     EDA_ANGLE m_RotationAngle;
 
-    bool      m_ShowPageLimits;
-    bool      m_ShowCourtyardCollisions;
+    bool m_ShowPageLimits;
+    bool m_ShowCourtyardCollisions;
 
     /// @todo Implement real auto zone filling (not just after zone properties are edited)
-    bool      m_AutoRefillZones; // Fill zones after editing the zone using the Zone Properties dialog
-    bool      m_OnlineDrc;       // Run the on-line design rule check after each committed edit (off by default)
+    bool m_AutoRefillZones; // Fill zones after editing the zone using the Zone Properties dialog
+    bool m_OnlineDrc;       // Run the on-line design rule check after each committed edit (off by default)
 
-    bool      m_AllowFreePads;  // True: unlocked pads can be moved freely with respect to the footprint.
-                                // False (default): all pads are treated as locked for the purposes of
-                                // movement and any attempt to move them will move the footprint instead.
+    bool m_AllowFreePads; // True: unlocked pads can be moved freely with respect to the footprint.
+                          // False (default): all pads are treated as locked for the purposes of
+                          // movement and any attempt to move them will move the footprint instead.
 
     bool m_AreaAnchorPointSelection; // True: every reshapeable item in a multi-selection
     // shows its own anchor point handles
 
-    bool      m_ImportKeepKiCadLayerNames;
+    bool m_ImportKeepKiCadLayerNames;
 
     std::unique_ptr<PNS::ROUTING_SETTINGS> m_PnsSettings;
 
     /// The layer drawing order, nearest the viewer first, as class keys (see LAYER_DRAWING_CLASS). Both editors read it.
     std::vector<wxString> m_LayerDrawingOrder;
 
-    int       m_FootprintViewerLibListWidth;
-    int       m_FootprintViewerFPListWidth;
+    int m_FootprintViewerLibListWidth;
+    int m_FootprintViewerFPListWidth;
 
-    wxString  m_LastFootprintLibDir;
-    wxString  m_LastFootprint3dDir;
+    wxString m_LastFootprintLibDir;
+    wxString m_LastFootprint3dDir;
 
     DIFF_PHASE_SKEW_SETTINGS m_DiffPhaseSkewSettings;
 };

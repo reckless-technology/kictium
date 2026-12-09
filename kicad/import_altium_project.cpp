@@ -134,8 +134,7 @@ static wxString joinLibraryNicknames( const std::set<wxString>& aPaths )
 
 
 std::map<std::string, UTF8> AltiumProjectImportProperties( const ALTIUM_PROJECT_FILES& aFiles,
-                                                           const wxFileName&           aProjectFile,
-                                                           const wxString&             aTargetStem )
+                                                           const wxFileName& aProjectFile, const wxString& aTargetStem )
 {
     std::map<std::string, UTF8> properties;
 
@@ -163,7 +162,7 @@ std::map<std::string, UTF8> AltiumProjectImportProperties( const ALTIUM_PROJECT_
 
 
 void ConvertAltiumOutputJobs( const std::vector<wxString>& aOutputJobs, const wxFileName& aTargetProject,
-                              const std::set<wxString>& aCopperLayers,
+                              const std::set<wxString>&                                      aCopperLayers,
                               const std::function<void( const wxString&, const wxString& )>& aOnError )
 {
     const wxString projectName = aTargetProject.GetName();

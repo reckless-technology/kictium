@@ -58,8 +58,9 @@ void PL_EDITOR_FRAME::OnFileHistory( wxCommandEvent& event )
     {
         if( IsContentModified() )
         {
-            if( !HandleUnsavedChanges( this, _( "The current drawing sheet has been modified. "
-                                                "Save changes?" ),
+            if( !HandleUnsavedChanges( this,
+                                       _( "The current drawing sheet has been modified. "
+                                          "Save changes?" ),
                                        [&]() -> bool
                                        {
                                            return saveCurrentPageLayout();
@@ -74,7 +75,7 @@ void PL_EDITOR_FRAME::OnFileHistory( wxCommandEvent& event )
         if( LoadDrawingSheetFile( filename ) )
         {
             wxString msg;
-            msg.Printf( _( "File '%s' loaded"), filename );
+            msg.Printf( _( "File '%s' loaded" ), filename );
             SetStatusText( msg );
         }
 
@@ -102,8 +103,9 @@ void PL_EDITOR_FRAME::Files_io( wxCommandEvent& event )
 
     if( ( id == wxID_NEW || id == wxID_OPEN ) && IsContentModified() )
     {
-        if( !HandleUnsavedChanges( this, _( "The current drawing sheet has been modified. "
-                                            "Save changes?" ),
+        if( !HandleUnsavedChanges( this,
+                                   _( "The current drawing sheet has been modified. "
+                                      "Save changes?" ),
                                    [&]() -> bool
                                    {
                                        return saveCurrentPageLayout();
@@ -124,9 +126,8 @@ void PL_EDITOR_FRAME::Files_io( wxCommandEvent& event )
 
     case ID_APPEND_DESCR_FILE:
     {
-         wxFileDialog openFileDialog( this, _( "Append Existing Drawing Sheet" ),
-                                      wxEmptyString, wxEmptyString,
-                                      FILEEXT::DrawingSheetFileWildcard(), wxFD_OPEN );
+        wxFileDialog openFileDialog( this, _( "Append Existing Drawing Sheet" ), wxEmptyString, wxEmptyString,
+                                     FILEEXT::DrawingSheetFileWildcard(), wxFD_OPEN );
 
         KIPLATFORM::UI::AllowNetworkFileSystems( &openFileDialog );
 
@@ -153,7 +154,7 @@ void PL_EDITOR_FRAME::Files_io( wxCommandEvent& event )
 
     case wxID_OPEN:
     {
-         wxFileDialog openFileDialog( this, _( "Open Drawing Sheet" ), wxEmptyString, wxEmptyString,
+        wxFileDialog openFileDialog( this, _( "Open Drawing Sheet" ), wxEmptyString, wxEmptyString,
                                      FILEEXT::DrawingSheetFileWildcard(), wxFD_OPEN );
 
         KIPLATFORM::UI::AllowNetworkFileSystems( &openFileDialog );
@@ -186,7 +187,7 @@ void PL_EDITOR_FRAME::Files_io( wxCommandEvent& event )
         }
         else
         {
-            msg.Printf( _("File '%s' saved."), filename );
+            msg.Printf( _( "File '%s' saved." ), filename );
             SetStatusText( msg );
         }
 
@@ -196,8 +197,7 @@ void PL_EDITOR_FRAME::Files_io( wxCommandEvent& event )
     {
         wxString     dir = PATHS::MadeIfMissing( PATHS::GetUserTemplatesPath() );
         wxFileDialog openFileDialog( this, _( "Save Drawing Sheet As" ), dir, wxEmptyString,
-                                     FILEEXT::DrawingSheetFileWildcard(),
-                                     wxFD_SAVE | wxFD_OVERWRITE_PROMPT );
+                                     FILEEXT::DrawingSheetFileWildcard(), wxFD_SAVE | wxFD_OVERWRITE_PROMPT );
 
         KIPLATFORM::UI::AllowNetworkFileSystems( &openFileDialog );
 
@@ -209,7 +209,7 @@ void PL_EDITOR_FRAME::Files_io( wxCommandEvent& event )
         // because a name like name.subname.subsubname is legal,
         // add the right extension without replacing the wxFileName
         // extension
-        wxFileName fn(filename);
+        wxFileName fn( filename );
 
         if( fn.GetExt() != FILEEXT::DrawingSheetFileExtension )
             filename << wxT( "." ) << FILEEXT::DrawingSheetFileExtension;
@@ -231,8 +231,7 @@ void PL_EDITOR_FRAME::Files_io( wxCommandEvent& event )
         break;
     }
 
-    default:
-        break;
+    default: break;
     }
 }
 
@@ -245,9 +244,7 @@ bool PL_EDITOR_FRAME::LoadDrawingSheetFile( const wxString& aFullFileName )
 
         if( !DS_DATA_MODEL::GetTheInstance().LoadDrawingSheet( aFullFileName, &msg ) )
         {
-            DisplayErrorMessage( this,
-                                 wxString::Format( _( "Error loading drawing sheet '%s'." ),
-                                                   aFullFileName ),
+            DisplayErrorMessage( this, wxString::Format( _( "Error loading drawing sheet '%s'." ), aFullFileName ),
                                  msg );
             return false;
         }
@@ -272,8 +269,8 @@ bool PL_EDITOR_FRAME::LoadDrawingSheetFile( const wxString& aFullFileName )
         {
             m_infoBar->RemoveAllButtons();
             m_infoBar->AddCloseButton();
-            m_infoBar->ShowMessage( _( "Layout file is read only." ),
-                                    wxICON_WARNING, WX_INFOBAR::MESSAGE_TYPE::OUTDATED_SAVE );
+            m_infoBar->ShowMessage( _( "Layout file is read only." ), wxICON_WARNING,
+                                    WX_INFOBAR::MESSAGE_TYPE::OUTDATED_SAVE );
         }
 
         return true;
@@ -310,7 +307,7 @@ bool PL_EDITOR_FRAME::SaveDrawingSheetFile( const wxString& aFullFileName )
         catch( const IO_ERROR& )
         {
             // In case we started a file but didn't fully write it, clean up
-            wxRemoveFile( tempFile);
+            wxRemoveFile( tempFile );
 
             return false;
         }

@@ -34,10 +34,10 @@
 #include <i18n_utility.h>
 
 
-#define ARG_KIND     "--kind"
+#define ARG_KIND "--kind"
 #define ARG_ANCESTOR "ancestor"
-#define ARG_OURS     "ours"
-#define ARG_THEIRS   "theirs"
+#define ARG_OURS "ours"
+#define ARG_THEIRS "theirs"
 #define ARG_OUTPUT_F "--output"
 
 
@@ -68,38 +68,38 @@ CLI::GIT_MERGEDRIVER_COMMAND::GIT_MERGEDRIVER_COMMAND() :
 
 int CLI::GIT_MERGEDRIVER_COMMAND::doPerform( KIWAY& aKiway )
 {
-    const std::string kindStr  = m_argParser.get<std::string>( ARG_KIND );
+    const std::string kindStr = m_argParser.get<std::string>( ARG_KIND );
     const wxString    ancestor = From_UTF8( m_argParser.get<std::string>( ARG_ANCESTOR ).c_str() );
-    const wxString    ours     = From_UTF8( m_argParser.get<std::string>( ARG_OURS ).c_str() );
-    const wxString    theirs   = From_UTF8( m_argParser.get<std::string>( ARG_THEIRS ).c_str() );
-    const wxString    output   = From_UTF8( m_argParser.get<std::string>( ARG_OUTPUT_F ).c_str() );
+    const wxString    ours = From_UTF8( m_argParser.get<std::string>( ARG_OURS ).c_str() );
+    const wxString    theirs = From_UTF8( m_argParser.get<std::string>( ARG_THEIRS ).c_str() );
+    const wxString    output = From_UTF8( m_argParser.get<std::string>( ARG_OUTPUT_F ).c_str() );
 
-    KICAD_DIFF::DOC_KIND kind       = KICAD_DIFF::DOC_KIND::UNKNOWN;
+    KICAD_DIFF::DOC_KIND kind = KICAD_DIFF::DOC_KIND::UNKNOWN;
     bool                 singleFile = false;
     wxString             ext;
 
     if( kindStr == "pcb" )
     {
         kind = KICAD_DIFF::DOC_KIND::PCB;
-        ext  = FILEEXT::KiCadPcbFileExtension;
+        ext = FILEEXT::KiCadPcbFileExtension;
     }
     else if( kindStr == "sch" )
     {
         kind = KICAD_DIFF::DOC_KIND::SCH;
-        ext  = FILEEXT::KiCadSchematicFileExtension;
+        ext = FILEEXT::KiCadSchematicFileExtension;
     }
     else if( kindStr == "sym" )
     {
         kind = KICAD_DIFF::DOC_KIND::SYM_LIB;
-        ext  = FILEEXT::KiCadSymbolLibFileExtension;
+        ext = FILEEXT::KiCadSymbolLibFileExtension;
     }
     else if( kindStr == "fp" )
     {
         // Git invokes the footprint driver per-file on extension-less temp
         // blobs, so it is always the single-.kicad_mod form.
-        kind       = KICAD_DIFF::DOC_KIND::FP_LIB;
+        kind = KICAD_DIFF::DOC_KIND::FP_LIB;
         singleFile = true;
-        ext        = FILEEXT::KiCadFootprintFileExtension;
+        ext = FILEEXT::KiCadFootprintFileExtension;
     }
     else
     {
@@ -112,10 +112,9 @@ int CLI::GIT_MERGEDRIVER_COMMAND::doPerform( KIWAY& aKiway )
     // KiCad loaders pick their IO plugin by extension. Stage the three inputs
     // into a temp directory under the correct extension so they load, then copy
     // the merged result back to git's output path (%A).
-    const wxString tmpDir = wxFileName::CreateTempFileName( wxStandardPaths::Get().GetTempDir()
-                                                            + wxFileName::GetPathSeparator()
-                                                            + wxS( "kicad_mergedriver_" ) );
-    wxRemoveFile( tmpDir );   // CreateTempFileName makes a file; we want a dir at that name
+    const wxString tmpDir = wxFileName::CreateTempFileName(
+            wxStandardPaths::Get().GetTempDir() + wxFileName::GetPathSeparator() + wxS( "kicad_mergedriver_" ) );
+    wxRemoveFile( tmpDir ); // CreateTempFileName makes a file; we want a dir at that name
 
     if( !wxFileName::Mkdir( tmpDir, wxS_DIR_DEFAULT, wxPATH_MKDIR_FULL ) )
     {
@@ -129,9 +128,9 @@ int CLI::GIT_MERGEDRIVER_COMMAND::doPerform( KIWAY& aKiway )
     };
 
     const wxString stagedAncestor = staged( wxS( "ancestor" ) );
-    const wxString stagedOurs     = staged( wxS( "ours" ) );
-    const wxString stagedTheirs   = staged( wxS( "theirs" ) );
-    const wxString stagedOut      = staged( wxS( "merged" ) );
+    const wxString stagedOurs = staged( wxS( "ours" ) );
+    const wxString stagedTheirs = staged( wxS( "theirs" ) );
+    const wxString stagedOut = staged( wxS( "merged" ) );
 
     bool copied = wxCopyFile( ancestor, stagedAncestor ) && wxCopyFile( ours, stagedOurs )
                   && wxCopyFile( theirs, stagedTheirs );
@@ -146,14 +145,13 @@ int CLI::GIT_MERGEDRIVER_COMMAND::doPerform( KIWAY& aKiway )
     // Batch merge: interactive=false. Returns 0 on a clean merge (git records
     // it) or non-zero when conflicts remain (git leaves the path unmerged for
     // `git mergetool`). Either way a valid file is written to stagedOut.
-    int rc = KICAD_DIFF::DispatchMerge( aKiway, kind, stagedAncestor, stagedOurs, stagedTheirs,
-                                        stagedOut, /* interactive */ false, singleFile, nullptr );
+    int rc = KICAD_DIFF::DispatchMerge( aKiway, kind, stagedAncestor, stagedOurs, stagedTheirs, stagedOut,
+                                        /* interactive */ false, singleFile, nullptr );
 
     // Copy the merged result back to %A whenever one was produced (clean merge
     // or recorded conflict). On a hard load/parse error nothing usable exists,
     // so leave git's output untouched.
-    if( ( rc == EXIT_CODES::SUCCESS || rc == EXIT_CODES::ERR_RC_VIOLATIONS )
-        && wxFileExists( stagedOut ) )
+    if( ( rc == EXIT_CODES::SUCCESS || rc == EXIT_CODES::ERR_RC_VIOLATIONS ) && wxFileExists( stagedOut ) )
     {
         if( !wxCopyFile( stagedOut, output ) )
         {

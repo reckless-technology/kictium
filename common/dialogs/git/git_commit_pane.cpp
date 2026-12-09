@@ -93,7 +93,7 @@ enum
     ID_OPEN_ADVANCED = wxID_HIGHEST + 1,
     ID_SET_AUTHOR
 };
-}
+} // namespace
 
 
 // Pin both the branch (including an unborn one) and its tip while a commit's status reads run.
@@ -908,8 +908,7 @@ void GIT_COMMIT_PANE::onIdle( wxIdleEvent& aEvent )
     // The clamp follows the frame, which resizes without the pane's layout changing
     wxAuiManager* manager = wxAuiManager::GetManager( this );
 
-    if( manager && manager->GetManagedWindow()
-        && manager->GetManagedWindow()->GetClientSize().y != m_dockFrameHeight )
+    if( manager && manager->GetManagedWindow() && manager->GetManagedWindow()->GetClientSize().y != m_dockFrameHeight )
     {
         m_dockUpdatePending = true;
     }
@@ -945,23 +944,25 @@ void GIT_COMMIT_PANE::onSettings( wxCommandEvent& aEvent [[maybe_unused]] )
     if( !m_inAdvancedWindow )
     {
         menu.Append( ID_OPEN_ADVANCED, _( "Open Advanced Git Window..." ) );
-        menu.Bind( wxEVT_MENU,
-                   [this]( wxCommandEvent& )
-                   {
-                       // The window belongs to the session, not to this panel, so all three
-                       // frames raise the same one.
-                       GIT_ADVANCED_DIALOG::ShowForFrame( m_frame, this );
-                   },
-                   ID_OPEN_ADVANCED );
+        menu.Bind(
+                wxEVT_MENU,
+                [this]( wxCommandEvent& )
+                {
+                    // The window belongs to the session, not to this panel, so all three
+                    // frames raise the same one.
+                    GIT_ADVANCED_DIALOG::ShowForFrame( m_frame, this );
+                },
+                ID_OPEN_ADVANCED );
     }
 
     menu.Append( ID_SET_AUTHOR, _( "Set Author..." ) );
-    menu.Bind( wxEVT_MENU,
-               [this]( wxCommandEvent& )
-               {
-                   setAuthor();
-               },
-               ID_SET_AUTHOR );
+    menu.Bind(
+            wxEVT_MENU,
+            [this]( wxCommandEvent& )
+            {
+                setAuthor();
+            },
+            ID_SET_AUTHOR );
 
     PopupMenu( &menu );
 }
@@ -1011,10 +1012,10 @@ wxString GIT_COMMIT_PANE::operationNoun() const
 {
     switch( m_operation )
     {
-    case GitOperation::Merge:      return _( "merge" );
-    case GitOperation::Rebase:     return _( "rebase" );
+    case GitOperation::Merge: return _( "merge" );
+    case GitOperation::Rebase: return _( "rebase" );
     case GitOperation::CherryPick: return _( "cherry-pick" );
-    case GitOperation::Revert:     return _( "revert" );
+    case GitOperation::Revert: return _( "revert" );
     default: return _( "git operation" );
     }
 }
@@ -1024,10 +1025,10 @@ wxString GIT_COMMIT_PANE::abandonLabel() const
 {
     switch( m_operation )
     {
-    case GitOperation::Merge:      return _( "Abandon Merge" );
-    case GitOperation::Rebase:     return _( "Abandon Rebase" );
+    case GitOperation::Merge: return _( "Abandon Merge" );
+    case GitOperation::Rebase: return _( "Abandon Rebase" );
     case GitOperation::CherryPick: return _( "Abandon Cherry-pick" );
-    case GitOperation::Revert:     return _( "Abandon Revert" );
+    case GitOperation::Revert: return _( "Abandon Revert" );
     default: return _( "Abandon Operation" );
     }
 }
@@ -1350,8 +1351,8 @@ void GIT_COMMIT_PANE::updateSummary()
     int staged = static_cast<int>( m_checklist->GetCheckedPaths().size() );
     int unstaged = static_cast<int>( m_shownPaths.size() ) - staged;
 
-    m_changesLabel->SetLabel( wxString::Format( _( "Changes to Commit (%d of %d)" ), staged,
-                                                static_cast<int>( m_shownPaths.size() ) ) );
+    m_changesLabel->SetLabel(
+            wxString::Format( _( "Changes to Commit (%d of %d)" ), staged, static_cast<int>( m_shownPaths.size() ) ) );
     m_showDiffButton->Enable( m_checklist->GetSelection().IsOk() );
 
     if( m_summaryFiles )
@@ -1387,7 +1388,7 @@ void GIT_COMMIT_PANE::onChecklistContextMenu( wxDataViewEvent& aEvent )
 
     {
         std::shared_ptr<KIGIT_COMMON> common = m_frame->Prj().GetGitCommon();
-        KIGIT::ACTION_LOCK  lock = common->TryLockAction();
+        KIGIT::ACTION_LOCK            lock = common->TryLockAction();
 
         if( lock.owns_lock() )
         {
@@ -1427,16 +1428,13 @@ void GIT_COMMIT_PANE::onChecklistContextMenu( wxDataViewEvent& aEvent )
 
         break;
 
-    case 2:
-        discardFile( m_frame->Prj().GetGitCommon(), path );
-        break;
+    case 2: discardFile( m_frame->Prj().GetGitCommon(), path ); break;
 
     case 3: ChangeGitIgnore( m_frame, this, GIT_IGNORE_CHANGE::IGNORE_PATH, { target } ); break;
 
     case 4: ChangeGitIgnore( m_frame, this, GIT_IGNORE_CHANGE::IGNORE_EXTENSION, { target } ); break;
 
-    default:
-        break;
+    default: break;
     }
 }
 
@@ -1539,8 +1537,7 @@ void GIT_COMMIT_PANE::confirmDiscardFile( std::shared_ptr<KIGIT_COMMON> aCommon,
     if( !aCommon->DiscardChanges( { aPath }, error ) )
     {
         lock.unlock();
-        DisplayErrorMessage( this, wxString::Format( _( "Could not discard the changes to '%s'." ), name ),
-                             error );
+        DisplayErrorMessage( this, wxString::Format( _( "Could not discard the changes to '%s'." ), name ), error );
         return;
     }
 
@@ -1662,8 +1659,8 @@ bool GIT_COMMIT_PANE::transferCanStart()
 
     if( m_operationInProgress )
     {
-        DisplayInfoMessage( this, wxString::Format( _( "Finish or abandon the %s in progress first." ),
-                                                    operationNoun() ) );
+        DisplayInfoMessage( this,
+                            wxString::Format( _( "Finish or abandon the %s in progress first." ), operationNoun() ) );
         return false;
     }
 
@@ -2586,12 +2583,12 @@ void GIT_COMMIT_PANE::startPush( std::shared_ptr<KIGIT_COMMON> aCommon, const wx
              pane = this]( const KIGIT_COMMON::CANCEL_TOKEN& aToken )
             {
                 GIT_PUSH_HANDLER handler( aCommon.get() );
-                handler.SetProgressReporter( std::make_unique<KIGIT_STATUS_REPORTER>(
-                        alive,
-                        [pane]( const wxString& aText )
-                        {
-                            pane->ShowTransferProgress( aText );
-                        } ) );
+                handler.SetProgressReporter( std::make_unique<KIGIT_STATUS_REPORTER>( alive,
+                                                                                      [pane]( const wxString& aText )
+                                                                                      {
+                                                                                          pane->ShowTransferProgress(
+                                                                                                  aText );
+                                                                                      } ) );
                 handler.SetWaitForActionLock( true );
                 handler.SetExpectedTarget( aBranch, aHead );
                 handler.SetCancelToken( aToken );
@@ -2707,10 +2704,9 @@ void GIT_COMMIT_PANE::onPushDone( std::shared_ptr<KIGIT_COMMON> aCommon, int aRe
     }
 
     setBusy( false, _( "Push failed." ) );
-    DisplayErrorMessage( this,
-                         aError.IsEmpty() ? KIGIT::UnexplainedFailure( KIGIT_OPERATION::PUSH, aCommon->GetRemote() )
-                                          : aError,
-                         aDetails );
+    DisplayErrorMessage(
+            this, aError.IsEmpty() ? KIGIT::UnexplainedFailure( KIGIT_OPERATION::PUSH, aCommon->GetRemote() ) : aError,
+            aDetails );
 }
 
 
@@ -2928,12 +2924,11 @@ void GIT_COMMIT_PANE::finishPullConflictPreparation( std::shared_ptr<KIGIT_COMMO
 
         if( sel < 0 )
         {
-            wxString warning = handMerged == 1
-                                       ? _( "Stop resolving? The file you merged by hand is discarded "
-                                            "with the rest." )
-                                       : wxString::Format( _( "Stop resolving? The %d files you merged by "
-                                                              "hand are discarded with the rest." ),
-                                                           handMerged );
+            wxString warning = handMerged == 1 ? _( "Stop resolving? The file you merged by hand is discarded "
+                                                    "with the rest." )
+                                               : wxString::Format( _( "Stop resolving? The %d files you merged by "
+                                                                      "hand are discarded with the rest." ),
+                                                                   handMerged );
 
             if( handMerged > 0 && !IsOK( this, warning ) )
                 continue;
@@ -2951,9 +2946,9 @@ void GIT_COMMIT_PANE::finishPullConflictPreparation( std::shared_ptr<KIGIT_COMMO
                                  + wxFileName( conflict.path ).GetFullName();
 
             WX_STRING_REPORTER reporter;
-            int                rc = KICAD_DIFF::DispatchMerge(
-                    m_frame->Kiway(), kind, conflict.ancestorFile, conflict.oursFile, conflict.theirsFile, mergedOut,
-                    /* interactive */ true, false, &reporter );
+            int rc = KICAD_DIFF::DispatchMerge( m_frame->Kiway(), kind, conflict.ancestorFile, conflict.oursFile,
+                                                conflict.theirsFile, mergedOut,
+                                                /* interactive */ true, false, &reporter );
 
             if( rc != 0 )
             {
@@ -3192,12 +3187,12 @@ void GIT_COMMIT_PANE::startPull( std::shared_ptr<KIGIT_COMMON> aCommon, bool aTh
              pane = this]( const KIGIT_COMMON::CANCEL_TOKEN& aToken )
             {
                 GIT_PULL_HANDLER handler( aCommon.get() );
-                handler.SetProgressReporter( std::make_unique<KIGIT_STATUS_REPORTER>(
-                        alive,
-                        [pane]( const wxString& aText )
-                        {
-                            pane->ShowTransferProgress( aText );
-                        } ) );
+                handler.SetProgressReporter( std::make_unique<KIGIT_STATUS_REPORTER>( alive,
+                                                                                      [pane]( const wxString& aText )
+                                                                                      {
+                                                                                          pane->ShowTransferProgress(
+                                                                                                  aText );
+                                                                                      } ) );
                 handler.SetWaitForActionLock( true );
                 handler.SetCancelToken( aToken );
                 outcome->result = handler.PerformPull();
@@ -3322,8 +3317,7 @@ void GIT_COMMIT_PANE::onPullDone( std::shared_ptr<KIGIT_COMMON> aCommon, int aRe
     // report the backend's actual error rather than guessing at a cause.
     setBusy( false, _( "Could not get changes." ) );
     aCommon->NotifyRefreshListeners();
-    DisplayErrorMessage( this,
-                         aError.IsEmpty() ? KIGIT::UnexplainedFailure( KIGIT_OPERATION::FETCH, aCommon->GetRemote() )
-                                          : aError,
-                         aDetails );
+    DisplayErrorMessage(
+            this, aError.IsEmpty() ? KIGIT::UnexplainedFailure( KIGIT_OPERATION::FETCH, aCommon->GetRemote() ) : aError,
+            aDetails );
 }

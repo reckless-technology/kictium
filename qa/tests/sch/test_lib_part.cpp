@@ -45,14 +45,13 @@
 
 #include "lib_field_test_utils.h"
 
-extern void CheckDuplicatePins( LIB_SYMBOL* aSymbol, std::vector<wxString>& aMessages,
-                               UNITS_PROVIDER* aUnitsProvider );
+extern void CheckDuplicatePins( LIB_SYMBOL* aSymbol, std::vector<wxString>& aMessages, UNITS_PROVIDER* aUnitsProvider );
 
 class TEST_LIB_SYMBOL_FIXTURE
 {
 public:
     TEST_LIB_SYMBOL_FIXTURE() :
-        m_part_no_data( "part_name", nullptr )
+            m_part_no_data( "part_name", nullptr )
     {
     }
 
@@ -221,15 +220,15 @@ BOOST_AUTO_TEST_CASE( DefaultFields )
 
     // also check the default field accessors
     BOOST_CHECK_PREDICATE( KI_TEST::FieldNameIdMatches,
-            ( m_part_no_data.GetReferenceField() )( "Reference" )( (int) FIELD_T::REFERENCE ) );
+                           ( m_part_no_data.GetReferenceField() )( "Reference" )( (int) FIELD_T::REFERENCE ) );
     BOOST_CHECK_PREDICATE( KI_TEST::FieldNameIdMatches,
-            ( m_part_no_data.GetValueField() )( "Value" )( (int) FIELD_T::VALUE ) );
+                           ( m_part_no_data.GetValueField() )( "Value" )( (int) FIELD_T::VALUE ) );
     BOOST_CHECK_PREDICATE( KI_TEST::FieldNameIdMatches,
-            ( m_part_no_data.GetFootprintField() )( "Footprint" )( (int) FIELD_T::FOOTPRINT ) );
+                           ( m_part_no_data.GetFootprintField() )( "Footprint" )( (int) FIELD_T::FOOTPRINT ) );
     BOOST_CHECK_PREDICATE( KI_TEST::FieldNameIdMatches,
-            ( m_part_no_data.GetDatasheetField() )( "Datasheet" )( (int) FIELD_T::DATASHEET ) );
+                           ( m_part_no_data.GetDatasheetField() )( "Datasheet" )( (int) FIELD_T::DATASHEET ) );
     BOOST_CHECK_PREDICATE( KI_TEST::FieldNameIdMatches,
-            ( m_part_no_data.GetDescriptionField() )( "Description" )( (int) FIELD_T::DESCRIPTION ) );
+                           ( m_part_no_data.GetDescriptionField() )( "Description" )( (int) FIELD_T::DESCRIPTION ) );
 }
 
 
@@ -260,7 +259,7 @@ BOOST_AUTO_TEST_CASE( AddedFields )
     SCH_FIELD* gotNewField = m_part_no_data.GetField( newFieldName );
 
     BOOST_REQUIRE_NE( gotNewField, nullptr );
-    BOOST_CHECK_PREDICATE( KI_TEST::FieldNameIdMatches, ( *gotNewField )( newFieldName )( 0 ) );
+    BOOST_CHECK_PREDICATE( KI_TEST::FieldNameIdMatches, ( *gotNewField )(newFieldName) ( 0 ) );
 }
 
 
@@ -347,176 +346,175 @@ BOOST_AUTO_TEST_CASE( SubReference )
 {
     const std::vector<TEST_LIB_SYMBOL_SUBREF_CASE> cases = {
         {
-            1,
-            false,
-            "A",
+                1,
+                false,
+                "A",
         },
         {
-            2,
-            false,
-            "B",
+                2,
+                false,
+                "B",
         },
         {
-            26,
-            false,
-            "Z",
+                26,
+                false,
+                "Z",
         },
         {
-            27,
-            false,
-            "AA",
+                27,
+                false,
+                "AA",
         },
         {
-            28,
-            false,
-            "AB",
+                28,
+                false,
+                "AB",
         },
         {
-            53,
-            false,
-            "BA",
+                53,
+                false,
+                "BA",
         },
         {
-            79,
-            false,
-            "CA",
+                79,
+                false,
+                "CA",
         },
         {
-            105,
-            false,
-            "DA",
+                105,
+                false,
+                "DA",
         },
         {
-            131,
-            false,
-            "EA",
+                131,
+                false,
+                "EA",
         },
         {
-            157,
-            false,
-            "FA",
+                157,
+                false,
+                "FA",
         },
         {
-            183,
-            false,
-            "GA",
+                183,
+                false,
+                "GA",
         },
         {
-            209,
-            false,
-            "HA",
+                209,
+                false,
+                "HA",
         },
         {
-            235,
-            false,
-            "IA",
+                235,
+                false,
+                "IA",
         },
         {
-            261,
-            false,
-            "JA",
+                261,
+                false,
+                "JA",
         },
         {
-            287,
-            false,
-            "KA",
+                287,
+                false,
+                "KA",
         },
         {
-            313,
-            false,
-            "LA",
+                313,
+                false,
+                "LA",
         },
         {
-            339,
-            false,
-            "MA",
+                339,
+                false,
+                "MA",
         },
         {
-            365,
-            false,
-            "NA",
+                365,
+                false,
+                "NA",
         },
         {
-            391,
-            false,
-            "OA",
+                391,
+                false,
+                "OA",
         },
         {
-            417,
-            false,
-            "PA",
+                417,
+                false,
+                "PA",
         },
         {
-            443,
-            false,
-            "QA",
+                443,
+                false,
+                "QA",
         },
         {
-            469,
-            false,
-            "RA",
+                469,
+                false,
+                "RA",
         },
         {
-            495,
-            false,
-            "SA",
+                495,
+                false,
+                "SA",
         },
         {
-            521,
-            false,
-            "TA",
+                521,
+                false,
+                "TA",
         },
         {
-            547,
-            false,
-            "UA",
+                547,
+                false,
+                "UA",
         },
         {
-            573,
-            false,
-            "VA",
+                573,
+                false,
+                "VA",
         },
         {
-            599,
-            false,
-            "WA",
+                599,
+                false,
+                "WA",
         },
         {
-            625,
-            false,
-            "XA",
+                625,
+                false,
+                "XA",
         },
         {
-            651,
-            false,
-            "YA",
+                651,
+                false,
+                "YA",
         },
         {
-            677,
-            false,
-            "ZA",
+                677,
+                false,
+                "ZA",
         },
         {
-            702,
-            false,
-            "ZZ",
+                702,
+                false,
+                "ZZ",
         },
         {
-            703,
-            false,
-            "AAA",
+                703,
+                false,
+                "AAA",
         },
         {
-            728,
-            false,
-            "AAZ",
+                728,
+                false,
+                "AAZ",
         },
     };
 
     for( const auto& c : cases )
     {
-        BOOST_TEST_CONTEXT(
-                "Subref: " << c.m_index << ", " << c.m_addSep << " -> '" << c.m_expSubRef << "'" )
+        BOOST_TEST_CONTEXT( "Subref: " << c.m_index << ", " << c.m_addSep << " -> '" << c.m_expSubRef << "'" )
         {
             const auto subref = LIB_SYMBOL::LetterSubReference( c.m_index, 'A' );
             BOOST_CHECK_EQUAL( subref, c.m_expSubRef );
@@ -528,7 +526,7 @@ BOOST_AUTO_TEST_CASE( SubReference )
 BOOST_AUTO_TEST_CASE( NativeBezierComparisonHandlesUnequalCaches )
 {
     LOCALE_IO locale;
-    auto symbol = loadDeMorganSymbol();
+    auto      symbol = loadDeMorganSymbol();
     BOOST_REQUIRE( symbol );
     SCH_SHAPE* shape = nullptr;
 
@@ -558,10 +556,10 @@ BOOST_AUTO_TEST_CASE( NativeBezierComparisonHandlesUnequalCaches )
 
 BOOST_AUTO_TEST_CASE( NativeCapturedDuplicatePinsMatchChecker )
 {
-    LOCALE_IO locale;
+    LOCALE_IO  locale;
     const auto original = loadDeMorganSymbol();
     BOOST_REQUIRE( original );
-    UNITS_PROVIDER units( schIUScale, EDA_UNITS::MILS );
+    UNITS_PROVIDER        units( schIUScale, EDA_UNITS::MILS );
     std::vector<wxString> messages;
     CheckDuplicatePins( original.get(), messages, &units );
     BOOST_REQUIRE( messages.empty() );
@@ -570,7 +568,7 @@ BOOST_AUTO_TEST_CASE( NativeCapturedDuplicatePinsMatchChecker )
     {
         BOOST_TEST_CONTEXT( "native duplicate pin change=" << change )
         {
-            auto changed = std::make_unique<LIB_SYMBOL>( *original );
+            auto       changed = std::make_unique<LIB_SYMBOL>( *original );
             const auto pins = changed->GetGraphicalPins( 0, 0 );
             BOOST_REQUIRE( !pins.empty() );
             auto* extra = static_cast<SCH_PIN*>( pins.front()->Clone() );
@@ -601,14 +599,20 @@ BOOST_AUTO_TEST_CASE( NativeCapturedDuplicatePinsMatchChecker )
 BOOST_AUTO_TEST_CASE( NativeLibrarySnapshotsMatchLiveComparison )
 {
     LOCALE_IO locale;
-    auto original = loadDeMorganSymbol();
+    auto      original = loadDeMorganSymbol();
     BOOST_REQUIRE( original );
     const auto captured = SCH_CONNECTIVITY::ExtractLibrarySymbolFact( *original );
     using FLAGS = SCH_ITEM::COMPARE_FLAGS;
-    const int baseFlags = ~( FLAGS::UUID | FLAGS::UNIT | FLAGS::IDENTITY );
-    const std::vector<int> masks{ 0, FLAGS::PIN_VISIBILITIES, FLAGS::PIN_ALT_DEFS, FLAGS::FIELD_TEXT,
-            FLAGS::FIELD_POSITIONS, FLAGS::FIELD_SIZE_AND_STYLE, FLAGS::FIELD_VISIBILITY,
-            FLAGS::MISSING_FIELDS, FLAGS::EXTRA_FIELDS };
+    const int              baseFlags = ~( FLAGS::UUID | FLAGS::UNIT | FLAGS::IDENTITY );
+    const std::vector<int> masks{ 0,
+                                  FLAGS::PIN_VISIBILITIES,
+                                  FLAGS::PIN_ALT_DEFS,
+                                  FLAGS::FIELD_TEXT,
+                                  FLAGS::FIELD_POSITIONS,
+                                  FLAGS::FIELD_SIZE_AND_STYLE,
+                                  FLAGS::FIELD_VISIBILITY,
+                                  FLAGS::MISSING_FIELDS,
+                                  FLAGS::EXTRA_FIELDS };
 
     for( int change = 0; change < 13; ++change )
     {
@@ -617,7 +621,7 @@ BOOST_AUTO_TEST_CASE( NativeLibrarySnapshotsMatchLiveComparison )
             LIB_SYMBOL changed( *original );
             const auto pins = changed.GetGraphicalPins( 0, 0 );
             BOOST_REQUIRE( !pins.empty() );
-            SCH_PIN* pin = pins.front();
+            SCH_PIN*   pin = pins.front();
             SCH_FIELD* field = changed.GetField( FIELD_T::VALUE );
             BOOST_REQUIRE( field );
 
@@ -627,9 +631,9 @@ BOOST_AUTO_TEST_CASE( NativeLibrarySnapshotsMatchLiveComparison )
             case 1: pin->SetName( pin->GetName() + "_Changed" ); break;
             case 2: pin->SetVisible( !pin->IsVisible() ); break;
             case 3:
-                pin->GetAlternates().emplace( wxS( "CapturedAlt" ),
-                        SCH_PIN::ALT{ wxS( "CapturedAlt" ), GRAPHIC_PINSHAPE::CLOCK,
-                                      ELECTRICAL_PINTYPE::PT_OUTPUT } );
+                pin->GetAlternates().emplace(
+                        wxS( "CapturedAlt" ),
+                        SCH_PIN::ALT{ wxS( "CapturedAlt" ), GRAPHIC_PINSHAPE::CLOCK, ELECTRICAL_PINTYPE::PT_OUTPUT } );
                 break;
             case 4:
             {
@@ -679,36 +683,89 @@ BOOST_AUTO_TEST_CASE( NativeLibrarySnapshotsMatchLiveComparison )
 BOOST_AUTO_TEST_CASE( NativeSymbolAttributesMatchCompareFlags )
 {
     LOCALE_IO locale;
-    auto original = loadDeMorganSymbol();
+    auto      original = loadDeMorganSymbol();
     BOOST_REQUIRE( original );
     const auto captured = original->ComparisonAttributes();
     using FLAGS = SCH_ITEM::COMPARE_FLAGS;
     const int flags = ~( FLAGS::UUID | FLAGS::UNIT | FLAGS::IDENTITY );
     const std::vector<std::pair<int, std::function<void( LIB_SYMBOL& )>>> changes{
-        { 0, []( auto& symbol ) { symbol.SetLocalPower(); } },
-        { 0, []( auto& symbol ) { symbol.SetUnitCount( symbol.GetUnitCount() + 1, false ); } },
-        { 0, []( auto& symbol ) { symbol.SetKeyWords( symbol.GetKeyWords() + " CapturedKeyword" ); } },
-        { 0, []( auto& symbol ) { symbol.SetPinNameOffset( symbol.GetPinNameOffset() + 1 ); } },
-        { 0, []( auto& symbol ) { symbol.LockUnits( !symbol.UnitsLocked() ); } },
-        { 0, []( auto& symbol ) { symbol.GetUnitDisplayNames()[1] = wxS( "CapturedUnit" ); } },
-        { 0, []( auto& symbol ) { symbol.SetBodyStyleNames( { wxS( "CapturedBody" ) } ); } },
-        { 0, []( auto& symbol )
-            {
-                auto filters = symbol.GetFPFilters();
-                filters.Add( wxS( "CapturedFilter*" ) );
-                symbol.SetFPFilters( filters );
-            } },
-        { FLAGS::PIN_VISIBILITIES, []( auto& symbol ) { symbol.SetShowPinNames( !symbol.GetShowPinNames() ); } },
-        { FLAGS::PIN_VISIBILITIES, []( auto& symbol ) { symbol.SetShowPinNumbers( !symbol.GetShowPinNumbers() ); } },
+        { 0,
+          []( auto& symbol )
+          {
+              symbol.SetLocalPower();
+          } },
+        { 0,
+          []( auto& symbol )
+          {
+              symbol.SetUnitCount( symbol.GetUnitCount() + 1, false );
+          } },
+        { 0,
+          []( auto& symbol )
+          {
+              symbol.SetKeyWords( symbol.GetKeyWords() + " CapturedKeyword" );
+          } },
+        { 0,
+          []( auto& symbol )
+          {
+              symbol.SetPinNameOffset( symbol.GetPinNameOffset() + 1 );
+          } },
+        { 0,
+          []( auto& symbol )
+          {
+              symbol.LockUnits( !symbol.UnitsLocked() );
+          } },
+        { 0,
+          []( auto& symbol )
+          {
+              symbol.GetUnitDisplayNames()[1] = wxS( "CapturedUnit" );
+          } },
+        { 0,
+          []( auto& symbol )
+          {
+              symbol.SetBodyStyleNames( { wxS( "CapturedBody" ) } );
+          } },
+        { 0,
+          []( auto& symbol )
+          {
+              auto filters = symbol.GetFPFilters();
+              filters.Add( wxS( "CapturedFilter*" ) );
+              symbol.SetFPFilters( filters );
+          } },
+        { FLAGS::PIN_VISIBILITIES,
+          []( auto& symbol )
+          {
+              symbol.SetShowPinNames( !symbol.GetShowPinNames() );
+          } },
+        { FLAGS::PIN_VISIBILITIES,
+          []( auto& symbol )
+          {
+              symbol.SetShowPinNumbers( !symbol.GetShowPinNumbers() );
+          } },
         { FLAGS::EXCLUDE_FROM_SIM,
-          []( auto& symbol ) { symbol.SetExcludedFromSim( !symbol.GetExcludedFromSim() ); } },
+          []( auto& symbol )
+          {
+              symbol.SetExcludedFromSim( !symbol.GetExcludedFromSim() );
+          } },
         { FLAGS::EXCLUDE_FROM_BOM,
-          []( auto& symbol ) { symbol.SetExcludedFromBOM( !symbol.GetExcludedFromBOM() ); } },
+          []( auto& symbol )
+          {
+              symbol.SetExcludedFromBOM( !symbol.GetExcludedFromBOM() );
+          } },
         { FLAGS::EXCLUDE_FROM_BOARD,
-          []( auto& symbol ) { symbol.SetExcludedFromBoard( !symbol.GetExcludedFromBoard() ); } },
+          []( auto& symbol )
+          {
+              symbol.SetExcludedFromBoard( !symbol.GetExcludedFromBoard() );
+          } },
         { FLAGS::EXCLUDE_FROM_POS_FILES,
-          []( auto& symbol ) { symbol.SetExcludedFromPosFiles( !symbol.GetExcludedFromPosFiles() ); } },
-        { FLAGS::DNP, []( auto& symbol ) { symbol.SetDNP( !symbol.GetDNP() ); } }
+          []( auto& symbol )
+          {
+              symbol.SetExcludedFromPosFiles( !symbol.GetExcludedFromPosFiles() );
+          } },
+        { FLAGS::DNP,
+          []( auto& symbol )
+          {
+              symbol.SetDNP( !symbol.GetDNP() );
+          } }
     };
 
     for( size_t i = 0; i < changes.size(); ++i )
@@ -1165,7 +1222,7 @@ BOOST_AUTO_TEST_CASE( CopyConstructor )
 BOOST_AUTO_TEST_CASE( IsPowerTest )
 {
     std::unique_ptr<LIB_SYMBOL> symbol = std::make_unique<LIB_SYMBOL>( "power" );
-    SCH_PIN* pin = new SCH_PIN( symbol.get() );
+    SCH_PIN*                    pin = new SCH_PIN( symbol.get() );
     pin->SetNumber( "1" );
     pin->SetType( ELECTRICAL_PINTYPE::PT_POWER_IN );
     pin->SetVisible( false );
@@ -1295,7 +1352,7 @@ BOOST_AUTO_TEST_CASE( OrphanedBodyStyleItemsAreNotLoaded )
     saveToLib( tempLib.GetPath(), *symbol );
 
     IO_RELEASER<SCH_IO> pi( SCH_IO_MGR::FindPlugin( SCH_IO_MGR::SCH_KICAD ) );
-    LIB_SYMBOL* reloaded = pi->LoadSymbol( tempLib.GetPath(), wxS( "4001" ) );
+    LIB_SYMBOL*         reloaded = pi->LoadSymbol( tempLib.GetPath(), wxS( "4001" ) );
 
     BOOST_REQUIRE( reloaded );
     BOOST_CHECK_EQUAL( reloaded->GetBodyStyleCount(), 1 );
@@ -1309,19 +1366,19 @@ BOOST_AUTO_TEST_CASE( OrphanedBodyStyleItemsAreNotLoaded )
 
 BOOST_AUTO_TEST_CASE( NativeComparisonDetectsPinTypeChanges )
 {
-    LOCALE_IO locale;
+    LOCALE_IO  locale;
     const auto original = loadDeMorganSymbol();
     BOOST_REQUIRE( original );
     LIB_SYMBOL changed( *original );
-    const int flags = ~( SCH_ITEM::COMPARE_FLAGS::UUID | SCH_ITEM::COMPARE_FLAGS::UNIT
-                        | SCH_ITEM::COMPARE_FLAGS::IDENTITY );
+    const int  flags =
+            ~( SCH_ITEM::COMPARE_FLAGS::UUID | SCH_ITEM::COMPARE_FLAGS::UNIT | SCH_ITEM::COMPARE_FLAGS::IDENTITY );
     BOOST_REQUIRE_EQUAL( original->Compare( changed, flags ), 0 );
     BOOST_REQUIRE_EQUAL( changed.Compare( *original, flags ), 0 );
     SCH_PIN* pin = changed.GetGraphicalPins( 0, 0 ).front();
     BOOST_REQUIRE( pin );
     const auto previous = pin->GetType();
     pin->SetType( previous == ELECTRICAL_PINTYPE::PT_INPUT ? ELECTRICAL_PINTYPE::PT_OUTPUT
-                                                         : ELECTRICAL_PINTYPE::PT_INPUT );
+                                                           : ELECTRICAL_PINTYPE::PT_INPUT );
     BOOST_REQUIRE( pin->GetType() != previous );
     BOOST_CHECK_NE( original->Compare( changed, flags ), 0 );
     BOOST_CHECK_NE( changed.Compare( *original, flags ), 0 );
@@ -1330,12 +1387,12 @@ BOOST_AUTO_TEST_CASE( NativeComparisonDetectsPinTypeChanges )
 
 BOOST_AUTO_TEST_CASE( NativeComparisonDetectsAddedPins )
 {
-    LOCALE_IO locale;
+    LOCALE_IO  locale;
     const auto original = loadDeMorganSymbol();
     BOOST_REQUIRE( original );
     LIB_SYMBOL changed( *original );
-    const int flags = ~( SCH_ITEM::COMPARE_FLAGS::UUID | SCH_ITEM::COMPARE_FLAGS::UNIT
-                        | SCH_ITEM::COMPARE_FLAGS::IDENTITY );
+    const int  flags =
+            ~( SCH_ITEM::COMPARE_FLAGS::UUID | SCH_ITEM::COMPARE_FLAGS::UNIT | SCH_ITEM::COMPARE_FLAGS::IDENTITY );
     BOOST_REQUIRE_EQUAL( original->Compare( changed, flags ), 0 );
     BOOST_REQUIRE_EQUAL( changed.Compare( *original, flags ), 0 );
     const auto pins = original->GetGraphicalPins( 0, 0 );
@@ -1351,12 +1408,12 @@ BOOST_AUTO_TEST_CASE( NativeComparisonDetectsAddedPins )
 
 BOOST_AUTO_TEST_CASE( NativeComparisonHonorsMissingAndExtraFieldFlags )
 {
-    LOCALE_IO locale;
+    LOCALE_IO  locale;
     const auto original = loadDeMorganSymbol();
     BOOST_REQUIRE( original );
     LIB_SYMBOL changed( *original );
-    const int flags = ~( SCH_ITEM::COMPARE_FLAGS::UUID | SCH_ITEM::COMPARE_FLAGS::UNIT
-                        | SCH_ITEM::COMPARE_FLAGS::IDENTITY );
+    const int  flags =
+            ~( SCH_ITEM::COMPARE_FLAGS::UUID | SCH_ITEM::COMPARE_FLAGS::UNIT | SCH_ITEM::COMPARE_FLAGS::IDENTITY );
     BOOST_REQUIRE_EQUAL( original->Compare( changed, flags ), 0 );
     BOOST_REQUIRE_EQUAL( changed.Compare( *original, flags ), 0 );
     const wxString name( "Native comparison field" );
@@ -1372,12 +1429,12 @@ BOOST_AUTO_TEST_CASE( NativeComparisonHonorsMissingAndExtraFieldFlags )
 
 BOOST_AUTO_TEST_CASE( NativeComparisonHonorsPinVisibilityFlag )
 {
-    LOCALE_IO locale;
+    LOCALE_IO  locale;
     const auto original = loadDeMorganSymbol();
     BOOST_REQUIRE( original );
     LIB_SYMBOL changed( *original );
-    const int flags = ~( SCH_ITEM::COMPARE_FLAGS::UUID | SCH_ITEM::COMPARE_FLAGS::UNIT
-                        | SCH_ITEM::COMPARE_FLAGS::IDENTITY );
+    const int  flags =
+            ~( SCH_ITEM::COMPARE_FLAGS::UUID | SCH_ITEM::COMPARE_FLAGS::UNIT | SCH_ITEM::COMPARE_FLAGS::IDENTITY );
     BOOST_REQUIRE_EQUAL( original->Compare( changed, flags ), 0 );
     BOOST_REQUIRE_EQUAL( changed.Compare( *original, flags ), 0 );
     const auto pins = changed.GetGraphicalPins( 0, 0 );
@@ -1393,21 +1450,20 @@ BOOST_AUTO_TEST_CASE( NativeComparisonHonorsPinVisibilityFlag )
 
 BOOST_AUTO_TEST_CASE( NativeComparisonHonorsAlternateDefinitionFlag )
 {
-    LOCALE_IO locale;
+    LOCALE_IO  locale;
     const auto original = loadDeMorganSymbol();
     BOOST_REQUIRE( original );
     LIB_SYMBOL changed( *original );
-    const int flags = ~( SCH_ITEM::COMPARE_FLAGS::UUID | SCH_ITEM::COMPARE_FLAGS::UNIT
-                        | SCH_ITEM::COMPARE_FLAGS::IDENTITY );
+    const int  flags =
+            ~( SCH_ITEM::COMPARE_FLAGS::UUID | SCH_ITEM::COMPARE_FLAGS::UNIT | SCH_ITEM::COMPARE_FLAGS::IDENTITY );
     BOOST_REQUIRE_EQUAL( original->Compare( changed, flags ), 0 );
     BOOST_REQUIRE_EQUAL( changed.Compare( *original, flags ), 0 );
     const auto pins = changed.GetGraphicalPins( 0, 0 );
     BOOST_REQUIRE( !pins.empty() );
-    SCH_PIN* pin = pins.front();
+    SCH_PIN*       pin = pins.front();
     const wxString name( "Native alternate" );
     BOOST_REQUIRE( !pin->GetAlternates().contains( name ) );
-    pin->GetAlternates().emplace( name, SCH_PIN::ALT{ name, GRAPHIC_PINSHAPE::LINE,
-                                                     ELECTRICAL_PINTYPE::PT_INPUT } );
+    pin->GetAlternates().emplace( name, SCH_PIN::ALT{ name, GRAPHIC_PINSHAPE::LINE, ELECTRICAL_PINTYPE::PT_INPUT } );
     BOOST_CHECK_EQUAL( original->Compare( changed, flags & ~SCH_ITEM::COMPARE_FLAGS::PIN_ALT_DEFS ), 0 );
     BOOST_CHECK_EQUAL( changed.Compare( *original, flags & ~SCH_ITEM::COMPARE_FLAGS::PIN_ALT_DEFS ), 0 );
     BOOST_CHECK_NE( original->Compare( changed, flags ), 0 );

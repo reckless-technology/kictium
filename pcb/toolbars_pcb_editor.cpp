@@ -79,8 +79,8 @@ static wxBitmapBundle LayerPairBitmap;
 
 void PCB_EDIT_FRAME::PrepareLayerIndicator( bool aForceRebuild )
 {
-    COLOR4D    top_color, bottom_color, background_color;
-    bool       change = aForceRebuild;
+    COLOR4D top_color, bottom_color, background_color;
+    bool    change = aForceRebuild;
 
     int icon_size = Pgm().GetCommonSettings()->m_Appearance.toolbar_icon_size;
 
@@ -119,19 +119,16 @@ void PCB_EDIT_FRAME::PrepareLayerIndicator( bool aForceRebuild )
 }
 
 
-ACTION_TOOLBAR_CONTROL PCB_ACTION_TOOLBAR_CONTROLS::trackWidth( "control.PCBTrackWidth",
-                                                                _( "Track width selector" ),
+ACTION_TOOLBAR_CONTROL PCB_ACTION_TOOLBAR_CONTROLS::trackWidth( "control.PCBTrackWidth", _( "Track width selector" ),
                                                                 _( "Control to select the track width" ),
                                                                 { FRAME_PCB_EDITOR } );
-ACTION_TOOLBAR_CONTROL PCB_ACTION_TOOLBAR_CONTROLS::viaDiameter( "control.PCBViaDia",
-                                                                 _( "Via diameter selector" ),
+ACTION_TOOLBAR_CONTROL PCB_ACTION_TOOLBAR_CONTROLS::viaDiameter( "control.PCBViaDia", _( "Via diameter selector" ),
                                                                  _( "Control to select the via diameter" ),
                                                                  { FRAME_PCB_EDITOR } );
 ACTION_TOOLBAR_CONTROL PCB_ACTION_TOOLBAR_CONTROLS::viaStack( "control.PCBViaStack", _( "Microvia stack selector" ),
                                                               _( "Control to select the microvia stack preset" ),
                                                               { FRAME_PCB_EDITOR } );
-ACTION_TOOLBAR_CONTROL PCB_ACTION_TOOLBAR_CONTROLS::currentVariant( "control.PCBCurrentVariant",
-                                                                    _( "Current variant" ),
+ACTION_TOOLBAR_CONTROL PCB_ACTION_TOOLBAR_CONTROLS::currentVariant( "control.PCBCurrentVariant", _( "Current variant" ),
                                                                     _( "Control to select the current variant" ),
                                                                     { FRAME_PCB_EDITOR } );
 
@@ -462,41 +459,39 @@ void PCB_EDIT_FRAME::configureToolbars()
     PCB_BASE_EDIT_FRAME::configureToolbars();
 
     // Box to display and choose track widths
-    auto trackWidthSelectorFactory =
-            [this]( ACTION_TOOLBAR* aToolbar )
-            {
-                if( !m_SelTrackWidthBox )
-                {
-                    m_SelTrackWidthBox = new wxChoice( aToolbar, ID_AUX_TOOLBAR_PCB_TRACK_WIDTH,
-                                                       wxDefaultPosition, wxDefaultSize, 0, nullptr );
-                }
+    auto trackWidthSelectorFactory = [this]( ACTION_TOOLBAR* aToolbar )
+    {
+        if( !m_SelTrackWidthBox )
+        {
+            m_SelTrackWidthBox = new wxChoice( aToolbar, ID_AUX_TOOLBAR_PCB_TRACK_WIDTH, wxDefaultPosition,
+                                               wxDefaultSize, 0, nullptr );
+        }
 
-                m_SelTrackWidthBox->SetToolTip( _( "Select the default width for new tracks. Note that this "
-                                                   "width can be overridden by the board minimum width, or by "
-                                                   "the width of an existing track if the 'Use Existing Track "
-                                                   "Width' feature is enabled." ) );
+        m_SelTrackWidthBox->SetToolTip( _( "Select the default width for new tracks. Note that this "
+                                           "width can be overridden by the board minimum width, or by "
+                                           "the width of an existing track if the 'Use Existing Track "
+                                           "Width' feature is enabled." ) );
 
-                UpdateTrackWidthSelectBox( m_SelTrackWidthBox, true, true );
+        UpdateTrackWidthSelectBox( m_SelTrackWidthBox, true, true );
 
-                aToolbar->Add( m_SelTrackWidthBox );
-            };
+        aToolbar->Add( m_SelTrackWidthBox );
+    };
 
     RegisterCustomToolbarControlFactory( PCB_ACTION_TOOLBAR_CONTROLS::trackWidth, trackWidthSelectorFactory );
 
 
     // Box to display and choose vias diameters
-    auto viaDiaSelectorFactory =
-            [this]( ACTION_TOOLBAR* aToolbar )
-            {
-                if( !m_SelViaSizeBox )
-                {
-                    m_SelViaSizeBox = new wxChoice( aToolbar, ID_AUX_TOOLBAR_PCB_VIA_SIZE,
-                                                    wxDefaultPosition, wxDefaultSize, 0, nullptr );
-                }
+    auto viaDiaSelectorFactory = [this]( ACTION_TOOLBAR* aToolbar )
+    {
+        if( !m_SelViaSizeBox )
+        {
+            m_SelViaSizeBox =
+                    new wxChoice( aToolbar, ID_AUX_TOOLBAR_PCB_VIA_SIZE, wxDefaultPosition, wxDefaultSize, 0, nullptr );
+        }
 
-                UpdateViaSizeSelectBox( m_SelViaSizeBox, true, true );
-                aToolbar->Add( m_SelViaSizeBox );
-            };
+        UpdateViaSizeSelectBox( m_SelViaSizeBox, true, true );
+        aToolbar->Add( m_SelViaSizeBox );
+    };
 
     RegisterCustomToolbarControlFactory( PCB_ACTION_TOOLBAR_CONTROLS::viaDiameter, viaDiaSelectorFactory );
 
@@ -519,39 +514,37 @@ void PCB_EDIT_FRAME::configureToolbars()
     RegisterCustomToolbarControlFactory( PCB_ACTION_TOOLBAR_CONTROLS::viaStack, viaStackSelectorFactory );
 
     // Variant selection drop down control on main tool bar
-    auto variantSelectionCtrlFactory =
-            [this]( ACTION_TOOLBAR* aToolbar )
-            {
-                if( !m_CurrentVariantCtrl )
-                {
-                    m_CurrentVariantCtrl = new wxChoice( aToolbar, ID_AUX_TOOLBAR_PCB_VARIANT_SELECT,
-                                                         wxDefaultPosition, wxDefaultSize, 0, nullptr );
-                }
+    auto variantSelectionCtrlFactory = [this]( ACTION_TOOLBAR* aToolbar )
+    {
+        if( !m_CurrentVariantCtrl )
+        {
+            m_CurrentVariantCtrl = new wxChoice( aToolbar, ID_AUX_TOOLBAR_PCB_VARIANT_SELECT, wxDefaultPosition,
+                                                 wxDefaultSize, 0, nullptr );
+        }
 
-                m_CurrentVariantCtrl->SetToolTip( _( "Select the current variant to display and edit." ) );
+        m_CurrentVariantCtrl->SetToolTip( _( "Select the current variant to display and edit." ) );
 
-                UpdateVariantSelectionCtrl();
+        UpdateVariantSelectionCtrl();
 
-                aToolbar->Add( m_CurrentVariantCtrl );
-            };
+        aToolbar->Add( m_CurrentVariantCtrl );
+    };
 
     RegisterCustomToolbarControlFactory( PCB_ACTION_TOOLBAR_CONTROLS::currentVariant, variantSelectionCtrlFactory );
 
     // IPC/Scripting plugin control
     // TODO (ISM): Clean this up to make IPC actions just normal tool actions to get rid of this entire
     // control
-    auto pluginControlFactory =
-            [this]( ACTION_TOOLBAR* aToolbar )
-            {
-                bool haveApiPlugins = Pgm().GetCommonSettings()->m_Api.enable_server
-                                        && !Pgm().GetPluginManager().GetActionsForScope( PluginActionScope() ).empty();
+    auto pluginControlFactory = [this]( ACTION_TOOLBAR* aToolbar )
+    {
+        bool haveApiPlugins = Pgm().GetCommonSettings()->m_Api.enable_server
+                              && !Pgm().GetPluginManager().GetActionsForScope( PluginActionScope() ).empty();
 
-                if( haveApiPlugins )
-                {
-                    aToolbar->AddScaledSeparator( aToolbar->GetParent() );
-                    AddApiPluginTools( aToolbar );
-                }
-            };
+        if( haveApiPlugins )
+        {
+            aToolbar->AddScaledSeparator( aToolbar->GetParent() );
+            AddApiPluginTools( aToolbar );
+        }
+    };
 
     RegisterCustomToolbarControlFactory( ACTION_TOOLBAR_CONTROLS::ipcScripting, pluginControlFactory );
 }
@@ -563,8 +556,8 @@ void PCB_EDIT_FRAME::ClearToolbarControl( int aId )
 
     switch( aId )
     {
-    case ID_AUX_TOOLBAR_PCB_TRACK_WIDTH:    m_SelTrackWidthBox = nullptr;   break;
-    case ID_AUX_TOOLBAR_PCB_VIA_SIZE:       m_SelViaSizeBox = nullptr;      break;
+    case ID_AUX_TOOLBAR_PCB_TRACK_WIDTH: m_SelTrackWidthBox = nullptr; break;
+    case ID_AUX_TOOLBAR_PCB_VIA_SIZE: m_SelViaSizeBox = nullptr; break;
     case ID_AUX_TOOLBAR_PCB_VIA_STACK: m_SelViaStackBox = nullptr; break;
     case ID_AUX_TOOLBAR_PCB_VARIANT_SELECT: m_CurrentVariantCtrl = nullptr; break;
     }
@@ -583,7 +576,7 @@ void PCB_EDIT_FRAME::UpdateVariantSelectionCtrl()
 
     m_CurrentVariantCtrl->Set( variantNames );
 
-    int selectionIndex = 0;
+    int      selectionIndex = 0;
     wxString currentVariant = GetBoard()->GetCurrentVariant();
 
     if( !currentVariant.IsEmpty() )
@@ -684,13 +677,11 @@ static wxString ComboBoxUnits( EDA_UNITS aUnits, double aValue, bool aIncludeLab
 
     switch( aUnits )
     {
-    default:
-        wxASSERT_MSG( false, wxT( "Invalid unit" ) );
-        KI_FALLTHROUGH;
+    default: wxASSERT_MSG( false, wxT( "Invalid unit" ) ); KI_FALLTHROUGH;
     case EDA_UNITS::UNSCALED: format = wxT( "%.0f" ); break;
-    case EDA_UNITS::MM:       format = wxT( "%.3f" ); break;
-    case EDA_UNITS::MILS:     format = wxT( "%.2f" ); break;
-    case EDA_UNITS::INCH:     format = wxT( "%.5f" ); break;
+    case EDA_UNITS::MM: format = wxT( "%.3f" ); break;
+    case EDA_UNITS::MILS: format = wxT( "%.2f" ); break;
+    case EDA_UNITS::INCH: format = wxT( "%.5f" ); break;
     }
 
     text.Printf( format, EDA_UNIT_UTILS::UI::ToUserUnit( pcbIUScale, aUnits, aValue ) );
@@ -702,8 +693,7 @@ static wxString ComboBoxUnits( EDA_UNITS aUnits, double aValue, bool aIncludeLab
 }
 
 
-void PCB_EDIT_FRAME::UpdateTrackWidthSelectBox( wxChoice* aTrackWidthSelectBox, bool aShowNetclass,
-                                                bool aShowEdit )
+void PCB_EDIT_FRAME::UpdateTrackWidthSelectBox( wxChoice* aTrackWidthSelectBox, bool aShowNetclass, bool aShowEdit )
 {
     if( aTrackWidthSelectBox == nullptr )
         return;
@@ -724,8 +714,7 @@ void PCB_EDIT_FRAME::UpdateTrackWidthSelectBox( wxChoice* aTrackWidthSelectBox, 
     {
         int size = GetDesignSettings().m_TrackWidthList[ii];
 
-        msg.Printf( _( "Track: %s (%s)" ), ComboBoxUnits( primaryUnit, size ),
-                                           ComboBoxUnits( secondaryUnit, size ) );
+        msg.Printf( _( "Track: %s (%s)" ), ComboBoxUnits( primaryUnit, size ), ComboBoxUnits( secondaryUnit, size ) );
 
         aTrackWidthSelectBox->Append( msg );
     }
@@ -745,17 +734,16 @@ void PCB_EDIT_FRAME::UpdateTrackWidthSelectBox( wxChoice* aTrackWidthSelectBox, 
 }
 
 
-void PCB_EDIT_FRAME::UpdateViaSizeSelectBox( wxChoice* aViaSizeSelectBox, bool aShowNetclass,
-                                             bool aShowEdit )
+void PCB_EDIT_FRAME::UpdateViaSizeSelectBox( wxChoice* aViaSizeSelectBox, bool aShowNetclass, bool aShowEdit )
 {
     if( aViaSizeSelectBox == nullptr )
         return;
 
     aViaSizeSelectBox->Clear();
 
-    COMMON_TOOLS* cmnTool   = m_toolManager->GetTool<COMMON_TOOLS>();
-    EDA_UNITS primaryUnit   = GetUserUnits();
-    EDA_UNITS secondaryUnit = EDA_UNITS::MILS;
+    COMMON_TOOLS* cmnTool = m_toolManager->GetTool<COMMON_TOOLS>();
+    EDA_UNITS     primaryUnit = GetUserUnits();
+    EDA_UNITS     secondaryUnit = EDA_UNITS::MILS;
 
     if( EDA_UNIT_UTILS::IsImperialUnit( primaryUnit ) )
         secondaryUnit = cmnTool ? cmnTool->GetLastMetricUnits() : EDA_UNITS::MM;
@@ -775,10 +763,10 @@ void PCB_EDIT_FRAME::UpdateViaSizeSelectBox( wxChoice* aViaSizeSelectBox, bool a
 
         if( hole > 0 )
         {
-            priStr = ComboBoxUnits( primaryUnit, diam, false ) + wxT( " / " )
-                        + ComboBoxUnits( primaryUnit, hole, true );
+            priStr =
+                    ComboBoxUnits( primaryUnit, diam, false ) + wxT( " / " ) + ComboBoxUnits( primaryUnit, hole, true );
             secStr = ComboBoxUnits( secondaryUnit, diam, false ) + wxT( " / " )
-                        + ComboBoxUnits( secondaryUnit, hole, true );
+                     + ComboBoxUnits( secondaryUnit, hole, true );
         }
         else
         {
@@ -851,7 +839,7 @@ void PCB_EDIT_FRAME::ReCreateLayerBox( bool aForceResizeToolbar )
 
 void PCB_EDIT_FRAME::ToggleLayersManager()
 {
-    PCBNEW_SETTINGS* settings      = GetPcbNewSettings();
+    PCBNEW_SETTINGS* settings = GetPcbNewSettings();
     wxAuiPaneInfo&   layersManager = m_auimgr.GetPane( AppearancePanelName() );
     wxAuiPaneInfo&   selectionFilter = m_auimgr.GetPane( "SelectionFilter" );
 
@@ -877,7 +865,7 @@ void PCB_EDIT_FRAME::ToggleLayersManager()
 
 void PCB_EDIT_FRAME::ToggleNetInspector()
 {
-    PCBNEW_SETTINGS* settings          = GetPcbNewSettings();
+    PCBNEW_SETTINGS* settings = GetPcbNewSettings();
     wxAuiPaneInfo&   netInspectorPanel = m_auimgr.GetPane( NetInspectorPanelName() );
 
     m_ShowNetInspector = netInspectorPanel.IsShown();
@@ -919,14 +907,12 @@ void PCB_EDIT_FRAME::ToggleSearch()
         if( settings->m_AuiPanels.search_panel_dock_direction == wxAUI_DOCK_TOP
             || settings->m_AuiPanels.search_panel_dock_direction == wxAUI_DOCK_BOTTOM )
         {
-            SetAuiPaneSize( m_auimgr, searchPaneInfo,
-                            -1, settings->m_AuiPanels.search_panel_height );
+            SetAuiPaneSize( m_auimgr, searchPaneInfo, -1, settings->m_AuiPanels.search_panel_height );
         }
         else if( settings->m_AuiPanels.search_panel_dock_direction == wxAUI_DOCK_LEFT
                  || settings->m_AuiPanels.search_panel_dock_direction == wxAUI_DOCK_RIGHT )
         {
-            SetAuiPaneSize( m_auimgr, searchPaneInfo,
-                            settings->m_AuiPanels.search_panel_width, -1 );
+            SetAuiPaneSize( m_auimgr, searchPaneInfo, settings->m_AuiPanels.search_panel_width, -1 );
         }
         m_searchPane->FocusSearch();
         m_searchPane->RefreshSearch();

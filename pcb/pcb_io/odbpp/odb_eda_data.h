@@ -39,13 +39,12 @@ class EDA_DATA : public ATTR_MANAGER
 public:
     EDA_DATA();
 
-    void                                    Write( std::ostream& ost, const ODB_FORMAT& aFormat ) const;
-    void                                    WriteShortf( std::ostream& ost, const ODB_FORMAT& aFormat ) const;
-    size_t                                  GetLyrIdx( const wxString& aLayerName );
-    void                                    AssignNetUids( PCB_IO_ODBPP& aPlugin );
-    bool                                    AddShort( const std::set<int>& aNetCodes, const wxString& aLayer,
-                                                      size_t aFeatureIndex, uint32_t aUid );
-    bool                                    HasShorts() const { return !m_shorts.empty(); }
+    void   Write( std::ostream& ost, const ODB_FORMAT& aFormat ) const;
+    void   WriteShortf( std::ostream& ost, const ODB_FORMAT& aFormat ) const;
+    size_t GetLyrIdx( const wxString& aLayerName );
+    void   AssignNetUids( PCB_IO_ODBPP& aPlugin );
+    bool   AddShort( const std::set<int>& aNetCodes, const wxString& aLayer, size_t aFeatureIndex, uint32_t aUid );
+    bool   HasShorts() const { return !m_shorts.empty(); }
     std::vector<std::shared_ptr<FOOTPRINT>> GetEdaFootprints() const { return m_eda_footprints; }
 
     class FEATURE_ID
@@ -60,7 +59,12 @@ public:
             HOLE
         };
 
-        FEATURE_ID( TYPE t, size_t l, size_t fid ) : type( t ), layer( l ), feature_id( fid ) {}
+        FEATURE_ID( TYPE t, size_t l, size_t fid ) :
+                type( t ),
+                layer( l ),
+                feature_id( fid )
+        {
+        }
 
         TYPE   type;
         size_t layer;
@@ -72,12 +76,16 @@ public:
     class SUB_NET
     {
     public:
-        SUB_NET( size_t aIndex, EDA_DATA* aEda ) : m_index( aIndex ), m_edadata( aEda ) {}
+        SUB_NET( size_t aIndex, EDA_DATA* aEda ) :
+                m_index( aIndex ),
+                m_edadata( aEda )
+        {
+        }
         const size_t m_index;
         void         Write( std::ostream& ost ) const;
 
         std::list<FEATURE_ID> feature_ids;
-        void AddFeatureID( FEATURE_ID::TYPE type, const wxString& layer, size_t feature_id );
+        void                  AddFeatureID( FEATURE_ID::TYPE type, const wxString& layer, size_t feature_id );
 
         virtual ~SUB_NET() {}
 
@@ -89,14 +97,20 @@ public:
     class SUB_NET_VIA : public SUB_NET
     {
     public:
-        SUB_NET_VIA( size_t aIndex, EDA_DATA* aEda ) : SUB_NET( aIndex, aEda ) {}
+        SUB_NET_VIA( size_t aIndex, EDA_DATA* aEda ) :
+                SUB_NET( aIndex, aEda )
+        {
+        }
         void WriteSubnet( std::ostream& ost ) const override;
     };
 
     class SUB_NET_TRACE : public SUB_NET
     {
     public:
-        SUB_NET_TRACE( size_t aIndex, EDA_DATA* aEda ) : SUB_NET( aIndex, aEda ) {}
+        SUB_NET_TRACE( size_t aIndex, EDA_DATA* aEda ) :
+                SUB_NET( aIndex, aEda )
+        {
+        }
         void WriteSubnet( std::ostream& ost ) const override;
     };
 
@@ -117,9 +131,10 @@ public:
             EXACT
         };
 
-        SUB_NET_PLANE( size_t aIndex, EDA_DATA* aEda, FILL_TYPE aFill, CUTOUT_TYPE aCutout,
-                       size_t aFillSize ) :
-                SUB_NET( aIndex, aEda ), fill_type( aFill ), cutout_type( aCutout ),
+        SUB_NET_PLANE( size_t aIndex, EDA_DATA* aEda, FILL_TYPE aFill, CUTOUT_TYPE aCutout, size_t aFillSize ) :
+                SUB_NET( aIndex, aEda ),
+                fill_type( aFill ),
+                cutout_type( aCutout ),
                 fill_size( aFillSize )
         {
         }
@@ -140,9 +155,11 @@ public:
             BOTTOM
         };
 
-        SUB_NET_TOEPRINT( size_t aIndex, EDA_DATA* aEda, SIDE aSide, size_t aCompNum,
-                          size_t aToepNum ) :
-                SUB_NET( aIndex, aEda ), side( aSide ), comp_num( aCompNum ), toep_num( aToepNum )
+        SUB_NET_TOEPRINT( size_t aIndex, EDA_DATA* aEda, SIDE aSide, size_t aCompNum, size_t aToepNum ) :
+                SUB_NET( aIndex, aEda ),
+                side( aSide ),
+                comp_num( aCompNum ),
+                toep_num( aToepNum )
         {
         }
 
@@ -159,7 +176,11 @@ public:
     class NET : public ATTR_RECORD_WRITER
     {
     public:
-        NET( size_t aIndex, const wxString& aName ) : m_index( aIndex ), m_name( aName ) {}
+        NET( size_t aIndex, const wxString& aName ) :
+                m_index( aIndex ),
+                m_name( aName )
+        {
+        }
 
         const size_t                        m_index;
         wxString                            m_name;
@@ -184,7 +205,11 @@ public:
     class PIN
     {
     public:
-        PIN( const size_t aIndex, const wxString& aName ) : m_index( aIndex ), m_name( aName ) {}
+        PIN( const size_t aIndex, const wxString& aName ) :
+                m_index( aIndex ),
+                m_name( aName )
+        {
+        }
 
         const size_t m_index;
         wxString     m_name;
@@ -231,10 +256,13 @@ public:
     {
     public:
         PACKAGE( const size_t aIndex, const wxString& afpName ) :
-                m_index( aIndex ), m_name( afpName ),
+                m_index( aIndex ),
+                m_name( afpName ),
                 m_pitch( 0 ),
-                m_xmin( 0 ), m_ymin( 0 ),
-                m_xmax( 0 ), m_ymax( 0 )
+                m_xmin( 0 ),
+                m_ymin( 0 ),
+                m_xmax( 0 ),
+                m_ymax( 0 )
 
         {
         }
@@ -242,16 +270,13 @@ public:
         const size_t m_index; /// <! Reference number of the package to be used in CMP.
         wxString     m_name;
 
-        uint64_t  m_pitch;
-        int64_t m_xmin, m_ymin, m_xmax, m_ymax; // Box points: leftlow, rightup
+        uint64_t m_pitch;
+        int64_t  m_xmin, m_ymin, m_xmax, m_ymax; // Box points: leftlow, rightup
 
         std::list<std::unique_ptr<PKG_OUTLINE>> m_pkgOutlines;
 
         void                       AddPin( const PAD* aPad, size_t aPinNum, const ODB_FORMAT& aFormat );
-        const std::shared_ptr<PIN> GetEdaPkgPin( size_t aPadIndex ) const
-        {
-            return m_pinsVec.at( aPadIndex );
-        }
+        const std::shared_ptr<PIN> GetEdaPkgPin( size_t aPadIndex ) const { return m_pinsVec.at( aPadIndex ); }
 
         void Write( std::ostream& ost, const ODB_FORMAT& aFormat ) const;
 
@@ -271,8 +296,8 @@ private:
         uint32_t           m_uid;
     };
 
-    std::map<size_t, NET> nets_map;
-    std::list<NET*> nets;
+    std::map<size_t, NET>  nets_map;
+    std::list<NET*>        nets;
     std::vector<SHORT_NET> m_shorts;
 
     std::map<size_t, PACKAGE> packages_map; //hash value, package
@@ -295,7 +320,9 @@ class OUTLINE_RECT : public PKG_OUTLINE
 {
 public:
     OUTLINE_RECT( const VECTOR2I& aLowerLeft, size_t aWidth, size_t aHeight ) :
-            m_lower_left( aLowerLeft ), m_width( aWidth ), m_height( aHeight )
+            m_lower_left( aLowerLeft ),
+            m_width( aWidth ),
+            m_height( aHeight )
     {
     }
 
@@ -315,8 +342,7 @@ class ODB_SURFACE_DATA;
 class OUTLINE_CONTOUR : public PKG_OUTLINE
 {
 public:
-    OUTLINE_CONTOUR( const SHAPE_POLY_SET::POLYGON& aPolygon,
-                     FILL_T                         aFillType = FILL_T::FILLED_SHAPE )
+    OUTLINE_CONTOUR( const SHAPE_POLY_SET::POLYGON& aPolygon, FILL_T aFillType = FILL_T::FILLED_SHAPE )
     {
         if( !aPolygon.empty() && aPolygon[0].PointCount() >= 3 )
         {
@@ -337,7 +363,8 @@ class OUTLINE_SQUARE : public PKG_OUTLINE
 {
 public:
     OUTLINE_SQUARE( const VECTOR2I& aCenter, size_t aHalfSide ) :
-            m_center( aCenter ), m_halfSide( aHalfSide )
+            m_center( aCenter ),
+            m_halfSide( aHalfSide )
     {
     }
     VECTOR2I m_center;
@@ -350,7 +377,8 @@ class OUTLINE_CIRCLE : public PKG_OUTLINE
 {
 public:
     OUTLINE_CIRCLE( const VECTOR2I& aCenter, size_t aRadius ) :
-            m_center( aCenter ), m_radius( aRadius )
+            m_center( aCenter ),
+            m_radius( aRadius )
     {
     }
     VECTOR2I m_center;

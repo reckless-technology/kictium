@@ -27,29 +27,29 @@ struct IWbemClassObject;
 
 namespace KIPLATFORM
 {
-    class SYSINFO : SYSINFO_BASE
-    {
-    public:
-        SYSINFO();
-        ~SYSINFO();
+class SYSINFO : SYSINFO_BASE
+{
+public:
+    SYSINFO();
+    ~SYSINFO();
 
-        bool GetCPUInfo( std::vector<CPU_INFO>& aCpuInfos ) override;
-        bool GetGPUInfo( std::vector<GPU_INFO>& aGpuInfos ) override;
-        bool GetMemoryInfo( MEMORY_INFO& aMemoryInfo ) override;
+    bool GetCPUInfo( std::vector<CPU_INFO>& aCpuInfos ) override;
+    bool GetGPUInfo( std::vector<GPU_INFO>& aGpuInfos ) override;
+    bool GetMemoryInfo( MEMORY_INFO& aMemoryInfo ) override;
 
-    private:
-        HRESULT openWmi();
-        HRESULT freeWmi();
+private:
+    HRESULT openWmi();
+    HRESULT freeWmi();
 
-        /**
+    /**
          * Fetche gpu info from directx and registry.
          *
          * WMI unfortunately has a uint32 max value issue for reporting gpu memory, meanwhile directx does not
          * have this issue.  We only lightly poke directx to get the info we need and don't actually use it.
          */
-        bool gpuFromDirectX( std::vector<GPU_INFO>& aGpuInfos );
+    bool gpuFromDirectX( std::vector<GPU_INFO>& aGpuInfos );
 
-        /**
+    /**
          * Extract the driver version for an adapter from the directx section of the registry.
          *
          * @param aAdapterLuid is the unique adapter (gpu) id to look for in the registry.
@@ -57,9 +57,9 @@ namespace KIPLATFORM
          *
          * @return True if successfully retrieved the driver version.
          */
-        bool getVersionFromDXRegistry( int64_t aAdapterLuid, std::string& aDriverVersion );
+    bool getVersionFromDXRegistry( int64_t aAdapterLuid, std::string& aDriverVersion );
 
-        /**
+    /**
          * Attempt to convert the Windows driver version string to the vendor version string if possible.
          *
          * @param aManufacturer is the name of the vendor.
@@ -67,21 +67,21 @@ namespace KIPLATFORM
          *
          * @return Vendor version string.
          */
-        std::string improveDriverVersion( const std::string& aManufacturer, const std::string& aVersion );
+    std::string improveDriverVersion( const std::string& aManufacturer, const std::string& aVersion );
 
-        /**
+    /**
          * Convert a win32 LPVARIANT to a string.
          *
          * @param aVar is the LPVARIANT to be converted.
          * @param aReturnString is the string to store the variant within.
          */
-        void variantToString( const LPVARIANT aVar, std::string& aReturnString ) const;
+    void variantToString( const LPVARIANT aVar, std::string& aReturnString ) const;
 
-        IWbemLocator*         m_pLoc = nullptr;
-        IWbemServices*        m_pSvc = nullptr;
-        IEnumWbemClassObject* m_pEnumerator = nullptr;
-        IWbemClassObject*     m_pClassObject = nullptr;
-    };
-}
+    IWbemLocator*         m_pLoc = nullptr;
+    IWbemServices*        m_pSvc = nullptr;
+    IEnumWbemClassObject* m_pEnumerator = nullptr;
+    IWbemClassObject*     m_pClassObject = nullptr;
+};
+} // namespace KIPLATFORM
 
 #endif // SYSINFO_WINDOWS_H

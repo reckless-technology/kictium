@@ -66,12 +66,9 @@ BOOST_AUTO_TEST_CASE( LibraryItemKiidPath_DistinctNames )
 {
     // Different names must produce different paths. Collision probability
     // is 2^-128, but at least check the common short-string cases.
-    BOOST_CHECK( LibraryItemKiidPath( wxS( "R_0402" ) )
-                 != LibraryItemKiidPath( wxS( "R_0603" ) ) );
-    BOOST_CHECK( LibraryItemKiidPath( wxS( "C_0402" ) )
-                 != LibraryItemKiidPath( wxS( "R_0402" ) ) );
-    BOOST_CHECK( LibraryItemKiidPath( wxS( "A" ) )
-                 != LibraryItemKiidPath( wxS( "B" ) ) );
+    BOOST_CHECK( LibraryItemKiidPath( wxS( "R_0402" ) ) != LibraryItemKiidPath( wxS( "R_0603" ) ) );
+    BOOST_CHECK( LibraryItemKiidPath( wxS( "C_0402" ) ) != LibraryItemKiidPath( wxS( "R_0402" ) ) );
+    BOOST_CHECK( LibraryItemKiidPath( wxS( "A" ) ) != LibraryItemKiidPath( wxS( "B" ) ) );
 }
 
 
@@ -111,7 +108,7 @@ BOOST_AUTO_TEST_CASE( SchScreenSentinelKiid_Stable )
     const KIID& a = SchScreenSentinelKiid();
     const KIID& b = SchScreenSentinelKiid();
     BOOST_CHECK( a == b );
-    BOOST_CHECK( &a == &b );  // returned by const ref to the same static
+    BOOST_CHECK( &a == &b ); // returned by const ref to the same static
 }
 
 
@@ -129,8 +126,7 @@ BOOST_AUTO_TEST_CASE( SchScreenSentinelKiid_PinnedLiteral )
     // value so an accidental change is loud. Any consumer that has stored
     // this UUID in a marker file or test fixture would break silently
     // otherwise.
-    BOOST_CHECK_EQUAL( SchScreenSentinelKiid().AsStdString(),
-                       "5c50ee00-0000-4000-8000-000000000000" );
+    BOOST_CHECK_EQUAL( SchScreenSentinelKiid().AsStdString(), "5c50ee00-0000-4000-8000-000000000000" );
 }
 
 
@@ -225,13 +221,8 @@ BOOST_AUTO_TEST_CASE( DocPropConstants_AllDistinct )
     // silently desync PCB and SCH. Verify all DOC_PROP_* strings are
     // distinct.
     const std::set<wxString> all = {
-        DOC_PROP_PAGE_FORMAT,
-        DOC_PROP_PAGE_ORIENTATION,
-        DOC_PROP_BOARD_THICKNESS,
-        DOC_PROP_LAYER_STACKUP,
-        DOC_PROP_DRC_SEVERITIES,
-        DOC_PROP_ERC_SEVERITIES,
-        DOC_PROP_DRAWING_SHEET,
+        DOC_PROP_PAGE_FORMAT,    DOC_PROP_PAGE_ORIENTATION, DOC_PROP_BOARD_THICKNESS, DOC_PROP_LAYER_STACKUP,
+        DOC_PROP_DRC_SEVERITIES, DOC_PROP_ERC_SEVERITIES,   DOC_PROP_DRAWING_SHEET,
     };
 
     BOOST_CHECK_EQUAL( all.size(), 7 );
@@ -243,13 +234,13 @@ BOOST_AUTO_TEST_CASE( DocPropConstants_PinnedValues )
     // These names are the document-level delta keys written into .kicad_merge
     // markers; changing a value silently breaks marker compatibility. Pin the
     // exact strings (also catches a single empty/typo that _AllDistinct misses).
-    BOOST_CHECK( DOC_PROP_PAGE_FORMAT      == wxString( "Page Format" ) );
+    BOOST_CHECK( DOC_PROP_PAGE_FORMAT == wxString( "Page Format" ) );
     BOOST_CHECK( DOC_PROP_PAGE_ORIENTATION == wxString( "Page Orientation" ) );
-    BOOST_CHECK( DOC_PROP_BOARD_THICKNESS  == wxString( "Board Thickness" ) );
-    BOOST_CHECK( DOC_PROP_LAYER_STACKUP    == wxString( "Layer Stackup" ) );
-    BOOST_CHECK( DOC_PROP_DRC_SEVERITIES   == wxString( "DRC Severity Overrides" ) );
-    BOOST_CHECK( DOC_PROP_ERC_SEVERITIES   == wxString( "ERC Severity Overrides" ) );
-    BOOST_CHECK( DOC_PROP_DRAWING_SHEET    == wxString( "Drawing Sheet File" ) );
+    BOOST_CHECK( DOC_PROP_BOARD_THICKNESS == wxString( "Board Thickness" ) );
+    BOOST_CHECK( DOC_PROP_LAYER_STACKUP == wxString( "Layer Stackup" ) );
+    BOOST_CHECK( DOC_PROP_DRC_SEVERITIES == wxString( "DRC Severity Overrides" ) );
+    BOOST_CHECK( DOC_PROP_ERC_SEVERITIES == wxString( "ERC Severity Overrides" ) );
+    BOOST_CHECK( DOC_PROP_DRAWING_SHEET == wxString( "Drawing Sheet File" ) );
 }
 
 
@@ -382,7 +373,7 @@ BOOST_AUTO_TEST_CASE( IndexChangesByKiid_FlatList )
 {
     DOCUMENT_DIFF diff;
     diff.changes.push_back( MakeChangeWithId( wxS( "FOOTPRINT" ), wxS( "F1" ) ) );
-    diff.changes.push_back( MakeChangeWithId( wxS( "ZONE" ),      wxS( "Z1" ) ) );
+    diff.changes.push_back( MakeChangeWithId( wxS( "ZONE" ), wxS( "Z1" ) ) );
 
     const auto index = IndexChangesByKiid( diff );
 
@@ -441,15 +432,15 @@ BOOST_AUTO_TEST_CASE( IndexChangesByKiid_DuplicateKiidLastWins )
     DOCUMENT_DIFF diff;
 
     ITEM_CHANGE first;
-    first.id       = sharedId;
+    first.id = sharedId;
     first.typeName = wxS( "FIRST" );
-    first.kind     = CHANGE_KIND::MODIFIED;
+    first.kind = CHANGE_KIND::MODIFIED;
     diff.changes.push_back( first );
 
     ITEM_CHANGE second;
-    second.id       = sharedId;
+    second.id = sharedId;
     second.typeName = wxS( "SECOND" );
-    second.kind     = CHANGE_KIND::MODIFIED;
+    second.kind = CHANGE_KIND::MODIFIED;
     diff.changes.push_back( second );
 
     const auto index = IndexChangesByKiid( diff );
@@ -467,17 +458,17 @@ BOOST_AUTO_TEST_CASE( IndexChangesByKiid_EmptyDiff )
 
 BOOST_AUTO_TEST_CASE( IndexPropertiesByName_FlatList )
 {
-    ITEM_CHANGE c;
+    ITEM_CHANGE    c;
     PROPERTY_DELTA p1;
     p1.name = wxS( "Width" );
     p1.before = DIFF_VALUE::FromInt( 10 );
-    p1.after  = DIFF_VALUE::FromInt( 20 );
+    p1.after = DIFF_VALUE::FromInt( 20 );
     c.properties.push_back( p1 );
 
     PROPERTY_DELTA p2;
     p2.name = wxS( "Layer" );
     p2.before = DIFF_VALUE::FromInt( 1 );
-    p2.after  = DIFF_VALUE::FromInt( 2 );
+    p2.after = DIFF_VALUE::FromInt( 2 );
     c.properties.push_back( p2 );
 
     const auto index = IndexPropertiesByName( c );

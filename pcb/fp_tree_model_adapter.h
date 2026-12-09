@@ -36,8 +36,7 @@ public:
      * @param aParent is the parent window.
      * @param aLibs library set from which parts will be loaded
      */
-    static wxObjectDataPtr<LIB_TREE_MODEL_ADAPTER> Create( PCB_BASE_FRAME* aParent,
-                                                           FOOTPRINT_LIBRARY_ADAPTER* aLibs );
+    static wxObjectDataPtr<LIB_TREE_MODEL_ADAPTER> Create( PCB_BASE_FRAME* aParent, FOOTPRINT_LIBRARY_ADAPTER* aLibs );
 
     void AddLibraries( EDA_BASE_FRAME* aParent );
 

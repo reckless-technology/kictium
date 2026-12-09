@@ -63,8 +63,8 @@ bool VariantSymbolPinsMatch( const SCH_PIN& aBase, const SCH_PIN& aCandidate );
 struct VARIANT_COMPAT_RESULT
 {
     VARIANT_COMPAT_ERROR error = VARIANT_COMPAT_ERROR::NONE;
-    wxString             detail;     ///< human-readable description
-    wxString             pinNumber;  ///< pin that failed, if applicable
+    wxString             detail;        ///< human-readable description
+    wxString             pinNumber;     ///< pin that failed, if applicable
     int                  unit = 0;      ///< unit that failed, if applicable
     int                  bodyStyle = 0; ///< body style that failed, if applicable
 };
@@ -91,10 +91,10 @@ using SYMBOL_COMPAT_FUNC = std::function<std::vector<VARIANT_COMPAT_RESULT>( con
  * @return a vector of all compatibility issues found; empty if the symbols are compatible.
  */
 std::vector<VARIANT_COMPAT_RESULT> ValidateVariantSymbolCompatibility( const LIB_SYMBOL& aBase,
-                                                                        const LIB_SYMBOL& aCandidate );
+                                                                       const LIB_SYMBOL& aCandidate );
 
 // Compare an owned embedded symbol snapshot against a freshly loaded alternate.
-std::vector<VARIANT_COMPAT_RESULT> ValidateVariantSymbolCompatibility(
-        const SCH_CONNECTIVITY::LIBRARY_SYMBOL_FACT& aBase, const LIB_SYMBOL& aCandidate );
+std::vector<VARIANT_COMPAT_RESULT>
+ValidateVariantSymbolCompatibility( const SCH_CONNECTIVITY::LIBRARY_SYMBOL_FACT& aBase, const LIB_SYMBOL& aCandidate );
 
 #endif // VARIANT_SYMBOL_UTILS_H

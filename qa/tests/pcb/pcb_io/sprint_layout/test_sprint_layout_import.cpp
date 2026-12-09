@@ -88,8 +88,8 @@ BOOST_AUTO_TEST_CASE( Gpio2nescBoardLoad )
 
 BOOST_AUTO_TEST_CASE( ReedDoorbellBoardLoad )
 {
-    std::string dataPath = KI_TEST::GetPcbnewTestDataDir()
-                           + "/plugins/sprint_layout/cacazi-a8-zigbee_cr2032_1.2mm.lay6";
+    std::string dataPath =
+            KI_TEST::GetPcbnewTestDataDir() + "/plugins/sprint_layout/cacazi-a8-zigbee_cr2032_1.2mm.lay6";
 
     std::unique_ptr<BOARD> board = m_plugin.LoadBoard( dataPath );
 
@@ -100,8 +100,7 @@ BOOST_AUTO_TEST_CASE( ReedDoorbellBoardLoad )
 
 BOOST_AUTO_TEST_CASE( MdbRs232BoardLoad )
 {
-    std::string dataPath = KI_TEST::GetPcbnewTestDataDir()
-                           + "/plugins/sprint_layout/mdb-rs232.lay6";
+    std::string dataPath = KI_TEST::GetPcbnewTestDataDir() + "/plugins/sprint_layout/mdb-rs232.lay6";
 
     std::unique_ptr<BOARD> board = m_plugin.LoadBoard( dataPath );
 
@@ -215,8 +214,7 @@ BOOST_AUTO_TEST_CASE( PadsInsideBoardOutline )
         }
     }
 
-    BOOST_CHECK_MESSAGE( outsideCount == 0,
-                         wxString::Format( "%d pads found outside board outline", outsideCount ) );
+    BOOST_CHECK_MESSAGE( outsideCount == 0, wxString::Format( "%d pads found outside board outline", outsideCount ) );
 }
 
 
@@ -276,8 +274,7 @@ BOOST_AUTO_TEST_CASE( PadsHaveAttributes )
     }
 
     // This board should have at least some through-hole pads
-    BOOST_CHECK_MESSAGE( thtCount > 0 || smdCount > 0,
-                         "Board should have at least some pads" );
+    BOOST_CHECK_MESSAGE( thtCount > 0 || smdCount > 0, "Board should have at least some pads" );
 }
 
 
@@ -377,7 +374,8 @@ BOOST_AUTO_TEST_CASE( AllTestFilesLoadWithoutCrash )
 // Outline edges drawn more than once must come out once, or DRC calls the outline malformed
 BOOST_AUTO_TEST_CASE( OutlineEdgesAreNotRepeated )
 {
-    std::string dataPath = KI_TEST::GetPcbnewTestDataDir() + "/plugins/sprint_layout/karpaty-rx-pcb6-mainboard-orig.lay6";
+    std::string dataPath =
+            KI_TEST::GetPcbnewTestDataDir() + "/plugins/sprint_layout/karpaty-rx-pcb6-mainboard-orig.lay6";
 
     std::unique_ptr<BOARD> board = m_plugin.LoadBoard( dataPath );
 
@@ -420,8 +418,7 @@ BOOST_AUTO_TEST_CASE( ZonesHaveLayers )
 
 BOOST_AUTO_TEST_CASE( MmJoy2BoardLoad )
 {
-    std::string dataPath = KI_TEST::GetPcbnewTestDataDir()
-                           + "/plugins/sprint_layout/mmjoy2-74hc165.lay6";
+    std::string dataPath = KI_TEST::GetPcbnewTestDataDir() + "/plugins/sprint_layout/mmjoy2-74hc165.lay6";
 
     std::map<std::string, UTF8> props;
     props["pcb_id"] = "0";
@@ -442,8 +439,7 @@ BOOST_AUTO_TEST_CASE( MmJoy2BoardLoad )
 
 BOOST_AUTO_TEST_CASE( SmallDualRgbBoardLoad )
 {
-    std::string dataPath = KI_TEST::GetPcbnewTestDataDir()
-                           + "/plugins/sprint_layout/smalldualrgb-withmask.lay6";
+    std::string dataPath = KI_TEST::GetPcbnewTestDataDir() + "/plugins/sprint_layout/smalldualrgb-withmask.lay6";
 
     std::unique_ptr<BOARD> board = m_plugin.LoadBoard( dataPath );
 
@@ -454,8 +450,7 @@ BOOST_AUTO_TEST_CASE( SmallDualRgbBoardLoad )
 
 BOOST_AUTO_TEST_CASE( MdbMasterRev2aBoardLoad )
 {
-    std::string dataPath = KI_TEST::GetPcbnewTestDataDir()
-                           + "/plugins/sprint_layout/mdb-master-rev2a.lay6";
+    std::string dataPath = KI_TEST::GetPcbnewTestDataDir() + "/plugins/sprint_layout/mdb-master-rev2a.lay6";
 
     std::unique_ptr<BOARD> board = m_plugin.LoadBoard( dataPath );
 
@@ -471,8 +466,7 @@ BOOST_AUTO_TEST_CASE( MdbMasterRev2aBoardLoad )
 
 BOOST_AUTO_TEST_CASE( KarpatyBpfBoardLoad )
 {
-    std::string dataPath = KI_TEST::GetPcbnewTestDataDir()
-                           + "/plugins/sprint_layout/karpaty-rx-pcb1-bpf-orig.lay6";
+    std::string dataPath = KI_TEST::GetPcbnewTestDataDir() + "/plugins/sprint_layout/karpaty-rx-pcb1-bpf-orig.lay6";
 
     std::unique_ptr<BOARD> board = m_plugin.LoadBoard( dataPath );
 
@@ -483,8 +477,8 @@ BOOST_AUTO_TEST_CASE( KarpatyBpfBoardLoad )
 
 BOOST_AUTO_TEST_CASE( KarpatyRfAmpBoardLoad )
 {
-    std::string dataPath = KI_TEST::GetPcbnewTestDataDir()
-                           + "/plugins/sprint_layout/karpaty-rx-pcb2-rfamp-1st-mixer-orig.lay6";
+    std::string dataPath =
+            KI_TEST::GetPcbnewTestDataDir() + "/plugins/sprint_layout/karpaty-rx-pcb2-rfamp-1st-mixer-orig.lay6";
 
     std::unique_ptr<BOARD> board = m_plugin.LoadBoard( dataPath );
 
@@ -495,8 +489,7 @@ BOOST_AUTO_TEST_CASE( KarpatyRfAmpBoardLoad )
 
 BOOST_AUTO_TEST_CASE( KarpatyVfoBoardLoad )
 {
-    std::string dataPath = KI_TEST::GetPcbnewTestDataDir()
-                           + "/plugins/sprint_layout/karpaty-rx-pcb3-vfo-orig.lay6";
+    std::string dataPath = KI_TEST::GetPcbnewTestDataDir() + "/plugins/sprint_layout/karpaty-rx-pcb3-vfo-orig.lay6";
 
     std::unique_ptr<BOARD> board = m_plugin.LoadBoard( dataPath );
 
@@ -507,8 +500,8 @@ BOOST_AUTO_TEST_CASE( KarpatyVfoBoardLoad )
 
 BOOST_AUTO_TEST_CASE( KarpatyBufferBoardLoad )
 {
-    std::string dataPath = KI_TEST::GetPcbnewTestDataDir()
-                           + "/plugins/sprint_layout/karpaty-rx-pcb5-buffer-freq-doubler-orig.lay6";
+    std::string dataPath =
+            KI_TEST::GetPcbnewTestDataDir() + "/plugins/sprint_layout/karpaty-rx-pcb5-buffer-freq-doubler-orig.lay6";
 
     std::unique_ptr<BOARD> board = m_plugin.LoadBoard( dataPath );
 
@@ -519,8 +512,8 @@ BOOST_AUTO_TEST_CASE( KarpatyBufferBoardLoad )
 
 BOOST_AUTO_TEST_CASE( KarpatyMainboardBoardLoad )
 {
-    std::string dataPath = KI_TEST::GetPcbnewTestDataDir()
-                           + "/plugins/sprint_layout/karpaty-rx-pcb6-mainboard-orig.lay6";
+    std::string dataPath =
+            KI_TEST::GetPcbnewTestDataDir() + "/plugins/sprint_layout/karpaty-rx-pcb6-mainboard-orig.lay6";
 
     std::unique_ptr<BOARD> board = m_plugin.LoadBoard( dataPath );
 
@@ -531,8 +524,8 @@ BOOST_AUTO_TEST_CASE( KarpatyMainboardBoardLoad )
 
 BOOST_AUTO_TEST_CASE( KarpatyPowerSupplyBoardLoad )
 {
-    std::string dataPath = KI_TEST::GetPcbnewTestDataDir()
-                           + "/plugins/sprint_layout/karpaty-rx-pcb7-power-supply-orig.lay6";
+    std::string dataPath =
+            KI_TEST::GetPcbnewTestDataDir() + "/plugins/sprint_layout/karpaty-rx-pcb7-power-supply-orig.lay6";
 
     std::unique_ptr<BOARD> board = m_plugin.LoadBoard( dataPath );
 
@@ -547,8 +540,7 @@ BOOST_AUTO_TEST_CASE( KarpatyPowerSupplyBoardLoad )
 
 BOOST_AUTO_TEST_CASE( Ku14194RevBBoardLoad )
 {
-    std::string dataPath = KI_TEST::GetPcbnewTestDataDir()
-                           + "/plugins/sprint_layout/ku14194revb.lay6";
+    std::string dataPath = KI_TEST::GetPcbnewTestDataDir() + "/plugins/sprint_layout/ku14194revb.lay6";
 
     std::unique_ptr<BOARD> board = m_plugin.LoadBoard( dataPath );
 
@@ -559,8 +551,7 @@ BOOST_AUTO_TEST_CASE( Ku14194RevBBoardLoad )
 
 BOOST_AUTO_TEST_CASE( AntennaSwitchBoardLoad )
 {
-    std::string dataPath = KI_TEST::GetPcbnewTestDataDir()
-                           + "/plugins/sprint_layout/pcb100x40_v5.lay6";
+    std::string dataPath = KI_TEST::GetPcbnewTestDataDir() + "/plugins/sprint_layout/pcb100x40_v5.lay6";
 
     std::unique_ptr<BOARD> board = m_plugin.LoadBoard( dataPath );
 
@@ -571,8 +562,7 @@ BOOST_AUTO_TEST_CASE( AntennaSwitchBoardLoad )
 
 BOOST_AUTO_TEST_CASE( TfccBoardLoad )
 {
-    std::string dataPath = KI_TEST::GetPcbnewTestDataDir()
-                           + "/plugins/sprint_layout/tfcc.lay6";
+    std::string dataPath = KI_TEST::GetPcbnewTestDataDir() + "/plugins/sprint_layout/tfcc.lay6";
 
     std::unique_ptr<BOARD> board = m_plugin.LoadBoard( dataPath );
 
@@ -587,16 +577,15 @@ BOOST_AUTO_TEST_CASE( TfccBoardLoad )
 
 BOOST_AUTO_TEST_CASE( Amiga2000BoardLoad )
 {
-    std::string dataPath = KI_TEST::GetPcbnewTestDataDir()
-                           + "/plugins/sprint_layout/amiga2000-remake.lay6";
+    std::string dataPath = KI_TEST::GetPcbnewTestDataDir() + "/plugins/sprint_layout/amiga2000-remake.lay6";
 
     std::unique_ptr<BOARD> board = m_plugin.LoadBoard( dataPath );
 
     BOOST_REQUIRE( board );
 
-    BOOST_CHECK_MESSAGE( board->Footprints().size() > 50,
-                         wxString::Format( "Amiga 2000 should have many footprints, got %zu",
-                                           board->Footprints().size() ) );
+    BOOST_CHECK_MESSAGE(
+            board->Footprints().size() > 50,
+            wxString::Format( "Amiga 2000 should have many footprints, got %zu", board->Footprints().size() ) );
 
     BOOST_CHECK( board->GetCopperLayerCount() >= 2 );
 }
@@ -652,9 +641,8 @@ BOOST_AUTO_TEST_CASE( AllBoardsHaveConsistentPadCoordinates )
                 }
             }
 
-            BOOST_CHECK_MESSAGE( badCount == 0,
-                                 wxString::Format( "%d pads have coordinates outside +-10m in %s",
-                                                    badCount, wxString::FromUTF8( file ) ) );
+            BOOST_CHECK_MESSAGE( badCount == 0, wxString::Format( "%d pads have coordinates outside +-10m in %s",
+                                                                  badCount, wxString::FromUTF8( file ) ) );
         }
     }
 }
@@ -666,8 +654,7 @@ BOOST_AUTO_TEST_CASE( AllBoardsHaveConsistentPadCoordinates )
 
 BOOST_AUTO_TEST_CASE( MultiBoardFileHasFiveBoards )
 {
-    std::string dataPath = KI_TEST::GetPcbnewTestDataDir()
-                           + "/plugins/sprint_layout/mmjoy2-74hc165.lay6";
+    std::string dataPath = KI_TEST::GetPcbnewTestDataDir() + "/plugins/sprint_layout/mmjoy2-74hc165.lay6";
 
     SPRINT_LAYOUT_PARSER parser;
     BOOST_REQUIRE( parser.ParseBoard( dataPath ) );
@@ -679,8 +666,7 @@ BOOST_AUTO_TEST_CASE( MultiBoardFileHasFiveBoards )
 
 BOOST_AUTO_TEST_CASE( MultiBoardSelectByIndex )
 {
-    std::string dataPath = KI_TEST::GetPcbnewTestDataDir()
-                           + "/plugins/sprint_layout/mmjoy2-74hc165.lay6";
+    std::string dataPath = KI_TEST::GetPcbnewTestDataDir() + "/plugins/sprint_layout/mmjoy2-74hc165.lay6";
 
     SPRINT_LAYOUT_PARSER parser;
     BOOST_REQUIRE( parser.ParseBoard( dataPath ) );
@@ -695,7 +681,7 @@ BOOST_AUTO_TEST_CASE( MultiBoardSelectByIndex )
             std::map<std::string, UTF8> props;
             props["pcb_id"] = std::to_string( i );
 
-            PCB_IO_SPRINT_LAYOUT plugin;
+            PCB_IO_SPRINT_LAYOUT   plugin;
             std::unique_ptr<BOARD> board = plugin.LoadBoard( dataPath, &props );
 
             BOOST_REQUIRE( board );
@@ -706,8 +692,7 @@ BOOST_AUTO_TEST_CASE( MultiBoardSelectByIndex )
 
 BOOST_AUTO_TEST_CASE( MultiBoardCallbackInvoked )
 {
-    std::string dataPath = KI_TEST::GetPcbnewTestDataDir()
-                           + "/plugins/sprint_layout/mmjoy2-74hc165.lay6";
+    std::string dataPath = KI_TEST::GetPcbnewTestDataDir() + "/plugins/sprint_layout/mmjoy2-74hc165.lay6";
 
     PCB_IO_SPRINT_LAYOUT plugin;
     bool                 callbackInvoked = false;
@@ -735,8 +720,7 @@ BOOST_AUTO_TEST_CASE( MultiBoardCallbackInvoked )
 
 BOOST_AUTO_TEST_CASE( MultiBoardCallbackCancelThrows )
 {
-    std::string dataPath = KI_TEST::GetPcbnewTestDataDir()
-                           + "/plugins/sprint_layout/mmjoy2-74hc165.lay6";
+    std::string dataPath = KI_TEST::GetPcbnewTestDataDir() + "/plugins/sprint_layout/mmjoy2-74hc165.lay6";
 
     PCB_IO_SPRINT_LAYOUT plugin;
 
@@ -752,8 +736,7 @@ BOOST_AUTO_TEST_CASE( MultiBoardCallbackCancelThrows )
 
 BOOST_AUTO_TEST_CASE( SingleBoardFileSkipsCallback )
 {
-    std::string dataPath = KI_TEST::GetPcbnewTestDataDir()
-                           + "/plugins/sprint_layout/gpio2nesc.lay6";
+    std::string dataPath = KI_TEST::GetPcbnewTestDataDir() + "/plugins/sprint_layout/gpio2nesc.lay6";
 
     PCB_IO_SPRINT_LAYOUT plugin;
     bool                 callbackInvoked = false;
@@ -781,8 +764,7 @@ BOOST_AUTO_TEST_CASE( Pic12F629SmdPadPositions )
     // GitLab #23538: SMD pad x,y fields in some Sprint Layout files store
     // component-relative offsets rather than absolute positions, causing
     // all SMD pads to pile up near (0,0).
-    std::string dataPath = KI_TEST::GetPcbnewTestDataDir()
-                           + "/plugins/sprint_layout/12F629_SM.lay6";
+    std::string dataPath = KI_TEST::GetPcbnewTestDataDir() + "/plugins/sprint_layout/12F629_SM.lay6";
 
     std::unique_ptr<BOARD> board = m_plugin.LoadBoard( dataPath );
 
@@ -832,12 +814,10 @@ BOOST_AUTO_TEST_CASE( Pic12F629SmdPadPositions )
         }
     }
 
-    BOOST_CHECK_MESSAGE( smdCount > 0,
-                         "PIC12F629 board should have SMD pads" );
+    BOOST_CHECK_MESSAGE( smdCount > 0, "PIC12F629 board should have SMD pads" );
 
     BOOST_CHECK_MESSAGE( outsideCount == 0,
-                         wxString::Format( "%d of %d SMD pads outside board outline",
-                                           outsideCount, smdCount ) );
+                         wxString::Format( "%d of %d SMD pads outside board outline", outsideCount, smdCount ) );
 }
 
 

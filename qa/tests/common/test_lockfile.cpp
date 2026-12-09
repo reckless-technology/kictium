@@ -203,8 +203,7 @@ BOOST_AUTO_TEST_CASE( AbandonedSelfLockIsReclaimed )
         BOOST_CHECK_EQUAL( lock.GetUsername(), wxGetUserId() );
 
         // Reclaim must replace the owner record, or release would refuse to clean up
-        BOOST_CHECK( readLockJson( lockPath ).value( "token", std::string() )
-                     != "0123456789abcdef0123456789abcdef" );
+        BOOST_CHECK( readLockJson( lockPath ).value( "token", std::string() ) != "0123456789abcdef0123456789abcdef" );
     }
 
     BOOST_CHECK( !wxFileName::FileExists( lockPath ) );

@@ -91,7 +91,8 @@ struct SCOPED_PGM_BACKUP_SETTINGS
 // active-project state isolated even when a test aborts partway through.
 struct SCOPED_PROJECT_LOAD
 {
-    SCOPED_PROJECT_LOAD( SETTINGS_MANAGER& aMgr, const wxString& aProjectFile ) : m_mgr( aMgr )
+    SCOPED_PROJECT_LOAD( SETTINGS_MANAGER& aMgr, const wxString& aProjectFile ) :
+            m_mgr( aMgr )
     {
         m_mgr.LoadProject( aProjectFile.ToStdString() );
     }
@@ -180,7 +181,7 @@ std::string snapshotProjectBytes( PROJECT& aProject )
 
     return historyEntryBytes( *it );
 }
-}  // namespace
+} // namespace
 
 
 BOOST_AUTO_TEST_SUITE( PcbHistoryAutosave )
@@ -249,7 +250,7 @@ BOOST_AUTO_TEST_CASE( NoSnapshotWithoutProjectFile )
     SCOPED_PGM_BACKUP_SETTINGS restorePgmBackup;
 
     KI_TEST::SCOPED_TEMP_DIR notAProject( wxS( "kicad_qa_no_project" ) );
-    const wxString& path = notAProject.PathStr();
+    const wxString&          path = notAProject.PathStr();
 
     // Drop a board file in but no .kicad_pro - this mirrors saving a board to /tmp
     // from standalone pcbnew.
@@ -282,7 +283,7 @@ BOOST_AUTO_TEST_CASE( CommitFullProjectSnapshotHandlesSubdirectories )
     SCOPED_PGM_BACKUP_SETTINGS restorePgmBackup;
 
     KI_TEST::SCOPED_TEMP_DIR project( wxS( "kicad_qa_subdirs" ) );
-    const wxString& path = project.PathStr();
+    const wxString&          path = project.PathStr();
 
     writeTextFile( path + wxFileName::GetPathSeparator() + wxS( "subdirs.kicad_pro" ), wxS( "{}\n" ) );
     writeTextFile( path + wxFileName::GetPathSeparator() + wxS( "subdirs.kicad_pcb" ),
@@ -292,8 +293,7 @@ BOOST_AUTO_TEST_CASE( CommitFullProjectSnapshotHandlesSubdirectories )
     // project root, exercising the subdirectory-first iteration order.
     wxString subDir = path + wxFileName::GetPathSeparator() + wxS( "libs" );
     BOOST_REQUIRE( wxFileName::Mkdir( subDir, 0777, wxPATH_MKDIR_FULL ) );
-    writeTextFile( subDir + wxFileName::GetPathSeparator() + wxS( "fp.kicad_mod" ),
-                   wxS( "(footprint test)\n" ) );
+    writeTextFile( subDir + wxFileName::GetPathSeparator() + wxS( "fp.kicad_mod" ), wxS( "(footprint test)\n" ) );
 
     LOCAL_HISTORY history;
     BOOST_REQUIRE( history.CommitFullProjectSnapshot( path, wxS( "Initial" ) ) );
@@ -329,16 +329,14 @@ BOOST_AUTO_TEST_CASE( RestoreCommitPreservesZipBackupsDirectory )
     SCOPED_PGM_BACKUP_SETTINGS restorePgmBackup;
 
     KI_TEST::SCOPED_TEMP_DIR tempProject( wxS( "kicad_qa_issue24016" ) );
-    const wxString& projectPath = tempProject.PathStr();
+    const wxString&          projectPath = tempProject.PathStr();
 
-    wxString boardPath =
-            projectPath + wxFileName::GetPathSeparator() + wxS( "issue24016.kicad_pcb" );
+    wxString boardPath = projectPath + wxFileName::GetPathSeparator() + wxS( "issue24016.kicad_pcb" );
     writeTextFile( boardPath, wxS( "(kicad_pcb (version 20240108))\n" ) );
 
     // LOCAL_HISTORY refuses to operate on directories without a project file, so seed
     // the fixture with a minimal one to mirror a real KiCad project layout.
-    wxString projectFile =
-            projectPath + wxFileName::GetPathSeparator() + wxS( "issue24016.kicad_pro" );
+    wxString projectFile = projectPath + wxFileName::GetPathSeparator() + wxS( "issue24016.kicad_pro" );
     writeTextFile( projectFile, wxS( "{}\n" ) );
 
     LOCAL_HISTORY history;
@@ -349,20 +347,17 @@ BOOST_AUTO_TEST_CASE( RestoreCommitPreservesZipBackupsDirectory )
 
     // Mirror SETTINGS_MANAGER::BackupProject output: a sibling "<name>-backups" directory
     // containing one or more .zip archives.
-    wxString backupsDir =
-            projectPath + wxFileName::GetPathSeparator() + wxS( "issue24016-backups" );
+    wxString backupsDir = projectPath + wxFileName::GetPathSeparator() + wxS( "issue24016-backups" );
     BOOST_REQUIRE( wxFileName::Mkdir( backupsDir, 0777, wxPATH_MKDIR_FULL ) );
 
-    wxString zipPath = backupsDir + wxFileName::GetPathSeparator()
-                       + wxS( "issue24016-2026-04-22_120000.zip" );
+    wxString zipPath = backupsDir + wxFileName::GetPathSeparator() + wxS( "issue24016-2026-04-22_120000.zip" );
     writeTextFile( zipPath, wxS( "pretend-zip-contents" ) );
 
     writeTextFile( boardPath, wxS( "(kicad_pcb (version 20240108) (dirty yes))\n" ) );
 
     BOOST_REQUIRE( history.RestoreCommit( projectPath, headHash, nullptr ) );
 
-    BOOST_CHECK_MESSAGE( wxDirExists( backupsDir ),
-                         "zip backups directory must survive RestoreCommit" );
+    BOOST_CHECK_MESSAGE( wxDirExists( backupsDir ), "zip backups directory must survive RestoreCommit" );
     BOOST_CHECK_MESSAGE( wxFileExists( zipPath ),
                          ".zip archive inside the backups directory must survive RestoreCommit" );
 }
@@ -388,7 +383,7 @@ BOOST_AUTO_TEST_CASE( RestoreCommitPreservesNestedProject )
     SCOPED_PGM_BACKUP_SETTINGS restorePgmBackup;
 
     KI_TEST::SCOPED_TEMP_DIR tempProject( wxS( "kicad_qa_nested_project" ) );
-    const wxString& projectPath = tempProject.PathStr();
+    const wxString&          projectPath = tempProject.PathStr();
 
     // Parent project (projectA): minimal .kicad_pro plus a board file.
     wxString parentPro = projectPath + wxFileName::GetPathSeparator() + wxS( "projectA.kicad_pro" );
@@ -421,14 +416,10 @@ BOOST_AUTO_TEST_CASE( RestoreCommitPreservesNestedProject )
     BOOST_REQUIRE( history.RestoreCommit( projectPath, headHash, nullptr ) );
 
     // The nested project's directory and every one of its files MUST survive the restore.
-    BOOST_CHECK_MESSAGE( wxDirExists( nestedDir ),
-                         "nested project directory must survive RestoreCommit" );
-    BOOST_CHECK_MESSAGE( wxFileExists( nestedPro ),
-                         "nested .kicad_pro must survive RestoreCommit" );
-    BOOST_CHECK_MESSAGE( wxFileExists( nestedPcb ),
-                         "nested .kicad_pcb must survive RestoreCommit" );
-    BOOST_CHECK_MESSAGE( wxFileExists( nestedSch ),
-                         "nested .kicad_sch must survive RestoreCommit" );
+    BOOST_CHECK_MESSAGE( wxDirExists( nestedDir ), "nested project directory must survive RestoreCommit" );
+    BOOST_CHECK_MESSAGE( wxFileExists( nestedPro ), "nested .kicad_pro must survive RestoreCommit" );
+    BOOST_CHECK_MESSAGE( wxFileExists( nestedPcb ), "nested .kicad_pcb must survive RestoreCommit" );
+    BOOST_CHECK_MESSAGE( wxFileExists( nestedSch ), "nested .kicad_sch must survive RestoreCommit" );
 
     // Parent project files were correctly restored.
     BOOST_CHECK( wxFileExists( parentPro ) );
@@ -448,7 +439,7 @@ BOOST_AUTO_TEST_CASE( RestoreCommitRetainsTimestampedBackup )
     SCOPED_PGM_BACKUP_SETTINGS restorePgmBackup;
 
     KI_TEST::SCOPED_TEMP_DIR tempProject( wxS( "kicad_qa_retained_backup" ) );
-    const wxString& projectPath = tempProject.PathStr();
+    const wxString&          projectPath = tempProject.PathStr();
 
     wxString boardPath = projectPath + wxFileName::GetPathSeparator() + wxS( "rb.kicad_pcb" );
     wxString projectFile = projectPath + wxFileName::GetPathSeparator() + wxS( "rb.kicad_pro" );
@@ -478,17 +469,15 @@ BOOST_AUTO_TEST_CASE( RestoreCommitRetainsTimestampedBackup )
     bool     foundLegacyBackup = false;
 
     wxString name;
-    for( bool cont = dir.GetFirst( &name, wxEmptyString, wxDIR_DIRS ); cont;
-         cont = dir.GetNext( &name ) )
+    for( bool cont = dir.GetFirst( &name, wxEmptyString, wxDIR_DIRS ); cont; cont = dir.GetNext( &name ) )
     {
         if( name.StartsWith( leafPrefix ) )
         {
             retainedBackup = parentDir + wxFileName::GetPathSeparator() + name;
 
             // No colons - Windows path-safe.
-            BOOST_CHECK_MESSAGE( name.Find( ':' ) == wxNOT_FOUND,
-                                 "retained backup directory name must not contain ':' "
-                                 "(Windows-illegal in path components)" );
+            BOOST_CHECK_MESSAGE( name.Find( ':' ) == wxNOT_FOUND, "retained backup directory name must not contain ':' "
+                                                                  "(Windows-illegal in path components)" );
         }
         else if( name == wxFileName( projectPath ).GetFullName() + wxS( "_restore_backup" ) )
         {
@@ -496,12 +485,10 @@ BOOST_AUTO_TEST_CASE( RestoreCommitRetainsTimestampedBackup )
         }
     }
 
-    BOOST_CHECK_MESSAGE(
-            !retainedBackup.IsEmpty(),
-            "RestoreCommit must retain a timestamped _restore_backup_<ts>/ sibling directory" );
-    BOOST_CHECK_MESSAGE(
-            !foundLegacyBackup,
-            "RestoreCommit must not leave the legacy non-timestamped _restore_backup/ behind" );
+    BOOST_CHECK_MESSAGE( !retainedBackup.IsEmpty(),
+                         "RestoreCommit must retain a timestamped _restore_backup_<ts>/ sibling directory" );
+    BOOST_CHECK_MESSAGE( !foundLegacyBackup,
+                         "RestoreCommit must not leave the legacy non-timestamped _restore_backup/ behind" );
 
     // Clean up the retained backup so the test does not leak files into /tmp.
     if( !retainedBackup.IsEmpty() && wxDirExists( retainedBackup ) )
@@ -519,7 +506,7 @@ BOOST_AUTO_TEST_CASE( CommitFullProjectSnapshotExcludesNonKiCadFiles )
     SCOPED_PGM_BACKUP_SETTINGS restorePgmBackup;
 
     KI_TEST::SCOPED_TEMP_DIR project( wxS( "kicad_qa_privacy" ) );
-    const wxString& path = project.PathStr();
+    const wxString&          path = project.PathStr();
 
     writeTextFile( path + wxFileName::GetPathSeparator() + wxS( "p.kicad_pro" ), wxS( "{}\n" ) );
     writeTextFile( path + wxFileName::GetPathSeparator() + wxS( "p.kicad_pcb" ),
@@ -596,7 +583,7 @@ BOOST_AUTO_TEST_CASE( FirstAutosaveSkipsCommitWhenStagedMatchesDisk )
     SCOPED_PGM_BACKUP_SETTINGS restorePgmBackup;
 
     KI_TEST::SCOPED_TEMP_DIR project( wxS( "kicad_qa_first_idle_autosave" ) );
-    const wxString& path = project.PathStr();
+    const wxString&          path = project.PathStr();
 
     writeTextFile( path + wxFileName::GetPathSeparator() + wxS( "p.kicad_pro" ), wxS( "{}\n" ) );
     writeTextFile( path + wxFileName::GetPathSeparator() + wxS( "p.kicad_pcb" ),
@@ -655,8 +642,8 @@ BOOST_AUTO_TEST_CASE( SaverSkippedAfterOwningDocumentDestroyed )
     SCOPED_PGM_BACKUP_SETTINGS restorePgmBackup;
 
     KI_TEST::SCOPED_TEMP_DIR project( wxS( "kicad_qa_saver_lifetime" ) );
-    const wxString&  path = project.PathStr();
-    const wxString   sep = wxFileName::GetPathSeparator();
+    const wxString&          path = project.PathStr();
+    const wxString           sep = wxFileName::GetPathSeparator();
 
     writeTextFile( path + sep + wxS( "p.kicad_pro" ), wxS( "{}\n" ) );
     writeTextFile( path + sep + wxS( "p.kicad_pcb" ), wxS( "(kicad_pcb (version 20240108))\n" ) );
@@ -668,7 +655,8 @@ BOOST_AUTO_TEST_CASE( SaverSkippedAfterOwningDocumentDestroyed )
     auto                   runCount = std::make_shared<int>( 0 );
     std::unique_ptr<BOARD> board = std::make_unique<BOARD>();
 
-    history.RegisterSaver( board.get(),
+    history.RegisterSaver(
+            board.get(),
             [runCount]( const wxString&, std::vector<HISTORY_FILE_DATA>& aFileData )
             {
                 ++( *runCount );
@@ -709,7 +697,7 @@ BOOST_AUTO_TEST_CASE( FirstManualSaveAlwaysCommitsOnFreshProject )
     SCOPED_PGM_BACKUP_SETTINGS restorePgmBackup;
 
     KI_TEST::SCOPED_TEMP_DIR project( wxS( "kicad_qa_first_manual_save" ) );
-    const wxString& path = project.PathStr();
+    const wxString&          path = project.PathStr();
 
     writeTextFile( path + wxFileName::GetPathSeparator() + wxS( "p.kicad_pro" ), wxS( "{}\n" ) );
     writeTextFile( path + wxFileName::GetPathSeparator() + wxS( "p.kicad_pcb" ),
@@ -751,7 +739,7 @@ BOOST_AUTO_TEST_CASE( ZipFormatSkipsIncrementalAutosave )
     Pgm().GetCommonSettings()->m_Backup.location = BACKUP_LOCATION::PROJECT_DIR;
 
     KI_TEST::SCOPED_TEMP_DIR project( wxS( "kicad_qa_zip_skips_incremental" ) );
-    const wxString& path = project.PathStr();
+    const wxString&          path = project.PathStr();
 
     writeTextFile( path + wxFileName::GetPathSeparator() + wxS( "p.kicad_pro" ), wxS( "{}\n" ) );
     writeTextFile( path + wxFileName::GetPathSeparator() + wxS( "p.kicad_pcb" ),
@@ -788,8 +776,8 @@ BOOST_AUTO_TEST_CASE( ZipFormatWritesRecoveryFiles )
     Pgm().GetCommonSettings()->m_Backup.location = BACKUP_LOCATION::PROJECT_DIR;
 
     KI_TEST::SCOPED_TEMP_DIR project( wxS( "kicad_qa_zip_recovery_files" ) );
-    const wxString& path = project.PathStr();
-    const wxString  sep = wxFileName::GetPathSeparator();
+    const wxString&          path = project.PathStr();
+    const wxString           sep = wxFileName::GetPathSeparator();
 
     writeTextFile( path + sep + wxS( "p.kicad_pro" ), wxS( "{}\n" ) );
 
@@ -811,8 +799,7 @@ BOOST_AUTO_TEST_CASE( ZipFormatWritesRecoveryFiles )
     BOOST_REQUIRE( history.RunRegisteredSaversAsAutosaveFiles( path ) );
 
     wxString autosavePath = path + sep + wxS( "_autosave-p.kicad_pcb" );
-    BOOST_CHECK_MESSAGE( wxFileExists( autosavePath ),
-                         "zip backup format must write autosave recovery files" );
+    BOOST_CHECK_MESSAGE( wxFileExists( autosavePath ), "zip backup format must write autosave recovery files" );
 
     history.UnregisterSaver( &history );
 }
@@ -826,8 +813,8 @@ BOOST_AUTO_TEST_CASE( CloudSyncTouchedAutosaveFalselyFlaggedStale )
     Pgm().GetCommonSettings()->m_Backup.location = BACKUP_LOCATION::PROJECT_DIR;
 
     KI_TEST::SCOPED_TEMP_DIR project( wxS( "kicad_qa_cloudsync_autosave" ) );
-    const wxString& path = project.PathStr();
-    const wxString  sep = wxFileName::GetPathSeparator();
+    const wxString&          path = project.PathStr();
+    const wxString           sep = wxFileName::GetPathSeparator();
 
     // FindStaleAutosaveFiles resolves the autosave root through the active project, so it must
     // be loaded; the .kicad_pro must exist on disk first for LoadProject to succeed.
@@ -854,9 +841,8 @@ BOOST_AUTO_TEST_CASE( CloudSyncTouchedAutosaveFalselyFlaggedStale )
     std::vector<wxString> exts{ wxS( "kicad_pcb" ) };
     auto                  stale = history.FindStaleAutosaveFiles( path, exts );
 
-    BOOST_CHECK_MESSAGE( stale.empty(),
-                         "Content-identical autosave with newer mtime was flagged stale, "
-                         "triggering a spurious recovery prompt (issue 24126)" );
+    BOOST_CHECK_MESSAGE( stale.empty(), "Content-identical autosave with newer mtime was flagged stale, "
+                                        "triggering a spurious recovery prompt (issue 24126)" );
 }
 
 
@@ -868,8 +854,8 @@ BOOST_AUTO_TEST_CASE( DivergentAutosaveStillFlaggedStale )
     Pgm().GetCommonSettings()->m_Backup.location = BACKUP_LOCATION::PROJECT_DIR;
 
     KI_TEST::SCOPED_TEMP_DIR project( wxS( "kicad_qa_divergent_autosave" ) );
-    const wxString& path = project.PathStr();
-    const wxString  sep = wxFileName::GetPathSeparator();
+    const wxString&          path = project.PathStr();
+    const wxString           sep = wxFileName::GetPathSeparator();
 
     writeTextFile( path + sep + wxS( "p.kicad_pro" ), wxS( "{}\n" ) );
 
@@ -892,8 +878,7 @@ BOOST_AUTO_TEST_CASE( DivergentAutosaveStillFlaggedStale )
     std::vector<wxString> exts{ wxS( "kicad_pcb" ) };
     auto                  stale = history.FindStaleAutosaveFiles( path, exts );
 
-    BOOST_CHECK_MESSAGE( stale.size() == 1,
-                         "Genuinely divergent autosave must still be flagged stale for recovery" );
+    BOOST_CHECK_MESSAGE( stale.size() == 1, "Genuinely divergent autosave must still be flagged stale for recovery" );
 }
 
 
@@ -904,8 +889,8 @@ BOOST_AUTO_TEST_CASE( RevertDiscardsTheReloadedDocumentsAutosave )
     Pgm().GetCommonSettings()->m_Backup.location = BACKUP_LOCATION::PROJECT_DIR;
 
     KI_TEST::SCOPED_TEMP_DIR project( wxS( "kicad_qa_revert_autosave" ) );
-    const wxString& path = project.PathStr();
-    const wxString  sep = wxFileName::GetPathSeparator();
+    const wxString&          path = project.PathStr();
+    const wxString           sep = wxFileName::GetPathSeparator();
 
     writeTextFile( path + sep + wxS( "p.kicad_pro" ), wxS( "{}\n" ) );
 
@@ -948,8 +933,8 @@ BOOST_AUTO_TEST_CASE( EnforceSizeLimitKeepsUnstagedFilesInNextSnapshot )
     SCOPED_PGM_BACKUP_SETTINGS restorePgmBackup;
 
     KI_TEST::SCOPED_TEMP_DIR project( wxS( "kicad_qa_trim_partial_save" ) );
-    const wxString& path = project.PathStr();
-    const wxString  sep = wxFileName::GetPathSeparator();
+    const wxString&          path = project.PathStr();
+    const wxString           sep = wxFileName::GetPathSeparator();
 
     writeTextFile( path + sep + wxS( "trim.kicad_pro" ), wxS( "{}\n" ) );
     writeTextFile( path + sep + wxS( "trim.kicad_pcb" ), wxS( "(kicad_pcb (version 20240108))\n" ) );

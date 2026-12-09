@@ -45,9 +45,9 @@ public:
     const KIGFX::COLOR4D& GetCursorColor() override { return m_cursor; }
 
 private:
-    KIGFX::COLOR4D        m_background;
-    KIGFX::COLOR4D        m_grid;
-    KIGFX::COLOR4D        m_cursor;
+    KIGFX::COLOR4D m_background;
+    KIGFX::COLOR4D m_grid;
+    KIGFX::COLOR4D m_cursor;
 };
 
 /**
@@ -58,8 +58,8 @@ private:
  * @param aBold         Bold flag
  * @param aItalic       Italic flag
  */
-TEXT_ATTRIBUTES BuildTextAttributes( int aSizeIu = 3000, int aStrokeWidth = 300,
-                                     bool aBold = false, bool aItalic = false );
+TEXT_ATTRIBUTES BuildTextAttributes( int aSizeIu = 3000, int aStrokeWidth = 300, bool aBold = false,
+                                     bool aItalic = false );
 
 /**
  * Load the default stroke font and return a unique_ptr for RAII deletion.
@@ -97,7 +97,6 @@ inline bool PdfContains( const std::string& aBuffer, const char* aNeedle )
  * @return true if rasterization succeeded and dark pixel count is valid. False if tool not
  *         available or conversion failed.
  */
-bool RasterizePdfCountDark( const wxString& aPdfPath, int aDpi, int aNearWhiteThresh,
-                            long& aOutDarkPixels );
+bool RasterizePdfCountDark( const wxString& aPdfPath, int aDpi, int aNearWhiteThresh, long& aOutDarkPixels );
 
 #endif // QA_UTILS_PDF_TEST_UTILS_H

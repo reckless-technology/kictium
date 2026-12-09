@@ -40,25 +40,25 @@
 #include <geometry/shape_line_chain.h>
 #include <bezier_curves.h>
 #include <callback_gal.h>
-#include <math/util.h>      // for KiROUND
+#include <math/util.h> // for KiROUND
 #include <convert_basic_shapes_to_polygon.h>
 
 PLOTTER::PLOTTER( const PROJECT* aProject ) :
-    m_project( aProject )
+        m_project( aProject )
 {
     m_plotScale = 1;
-    m_currentPenWidth = -1;       // To-be-set marker
-    m_penState = 'Z';             // End-of-path idle
-    m_plotMirror = false;       // Plot mirror option flag
+    m_currentPenWidth = -1; // To-be-set marker
+    m_penState = 'Z';       // End-of-path idle
+    m_plotMirror = false;   // Plot mirror option flag
     m_mirrorIsHorizontal = true;
     m_yaxisReversed = false;
     m_outputFile = nullptr;
-    m_colorMode = false;          // Starts as a BW plot
+    m_colorMode = false; // Starts as a BW plot
     m_negativeMode = false;
 
     // Temporary init to avoid not initialized vars, will be set later
-    m_IUsPerDecimil = 1;        // will be set later to the actual value
-    m_iuPerDeviceUnit = 1;        // will be set later to the actual value
+    m_IUsPerDecimil = 1;   // will be set later to the actual value
+    m_iuPerDeviceUnit = 1; // will be set later to the actual value
     m_renderSettings = nullptr;
     m_layer = PCB_LAYER_ID::UNDEFINED_LAYER;
 }
@@ -82,7 +82,7 @@ bool PLOTTER::OpenFile( const wxString& aFullFilename )
     m_outputFile = wxFopen( m_filename, wxT( "wt" ) );
 
     if( m_outputFile == nullptr )
-        return false ;
+        return false;
 
     return true;
 }
@@ -115,8 +115,7 @@ VECTOR2D PLOTTER::userToDeviceCoordinates( const VECTOR2I& aCoordinate )
 
 VECTOR2D PLOTTER::userToDeviceSize( const VECTOR2I& size )
 {
-    return VECTOR2D( size.x * m_plotScale * m_iuPerDeviceUnit,
-                     size.y * m_plotScale * m_iuPerDeviceUnit );
+    return VECTOR2D( size.x * m_plotScale * m_iuPerDeviceUnit, size.y * m_plotScale * m_iuPerDeviceUnit );
 }
 
 
@@ -147,8 +146,7 @@ double PLOTTER::GetDashGapLenIU( int aLineWidth ) const
 }
 
 
-void PLOTTER::Arc( const VECTOR2D& aStart, const VECTOR2D& aMid, const VECTOR2D& aEnd, FILL_T aFill,
-                   int aWidth )
+void PLOTTER::Arc( const VECTOR2D& aStart, const VECTOR2D& aMid, const VECTOR2D& aEnd, FILL_T aFill, int aWidth )
 {
     VECTOR2D aCenter = CalcArcCenter( aStart, aMid, aEnd );
 
@@ -171,15 +169,15 @@ void PLOTTER::Arc( const VECTOR2D& aStart, const VECTOR2D& aMid, const VECTOR2D&
 }
 
 
-void PLOTTER::Arc( const VECTOR2D& aCenter, const EDA_ANGLE& aStartAngle, const EDA_ANGLE& aAngle,
-                   double aRadius, FILL_T aFill, int aWidth )
+void PLOTTER::Arc( const VECTOR2D& aCenter, const EDA_ANGLE& aStartAngle, const EDA_ANGLE& aAngle, double aRadius,
+                   FILL_T aFill, int aWidth )
 {
     polyArc( aCenter, aStartAngle, aAngle, aRadius, aFill, aWidth );
 }
 
 
-void PLOTTER::polyArc( const VECTOR2D& aCenter, const EDA_ANGLE& aStartAngle,
-                       const EDA_ANGLE& aAngle, double aRadius, FILL_T aFill, int aWidth )
+void PLOTTER::polyArc( const VECTOR2D& aCenter, const EDA_ANGLE& aStartAngle, const EDA_ANGLE& aAngle, double aRadius,
+                       FILL_T aFill, int aWidth )
 {
     EDA_ANGLE       startAngle = aStartAngle;
     EDA_ANGLE       endAngle = startAngle + aAngle;
@@ -227,9 +225,8 @@ void PLOTTER::polyArc( const VECTOR2D& aCenter, const EDA_ANGLE& aStartAngle,
 }
 
 
-void PLOTTER::BezierCurve( const VECTOR2I& aStart, const VECTOR2I& aControl1,
-                           const VECTOR2I& aControl2, const VECTOR2I& aEnd,
-                           int aTolerance, int aLineThickness )
+void PLOTTER::BezierCurve( const VECTOR2I& aStart, const VECTOR2I& aControl1, const VECTOR2I& aControl2,
+                           const VECTOR2I& aEnd, int aTolerance, int aLineThickness )
 {
     // Generic fallback: Quadratic Bezier curve plotted as a polyline
     std::vector<VECTOR2I> ctrlPoints;
@@ -248,14 +245,15 @@ void PLOTTER::BezierCurve( const VECTOR2I& aStart, const VECTOR2I& aControl1,
     SetCurrentLineWidth( aLineThickness );
     MoveTo( aStart );
 
-    for( unsigned ii = 1; ii < approxPoints.size()-1; ii++ )
+    for( unsigned ii = 1; ii < approxPoints.size() - 1; ii++ )
         LineTo( approxPoints[ii] );
 
     FinishTo( aEnd );
 }
 
 
-void PLOTTER::PlotImage( const wxImage& aImage, const VECTOR2I& aPos, double aScaleFactor, double aAlpha [[maybe_unused]] )
+void PLOTTER::PlotImage( const wxImage& aImage, const VECTOR2I& aPos, double aScaleFactor,
+                         double aAlpha [[maybe_unused]] )
 {
     // This is the fallback plotter implementation for plotting an image as a rectangle.
     VECTOR2I size( aImage.GetWidth() * aScaleFactor, aImage.GetHeight() * aScaleFactor );
@@ -317,8 +315,7 @@ void PLOTTER::markerLozenge( const VECTOR2I& position, int radius )
     corner.y = position.y + radius;
     corner_list.push_back( corner );
     corner.x = position.x + radius;
-    corner.y = position.y,
-    corner_list.push_back( corner );
+    corner.y = position.y, corner_list.push_back( corner );
     corner.x = position.x;
     corner.y = position.y - radius;
     corner_list.push_back( corner );
@@ -386,8 +383,8 @@ void PLOTTER::Marker( const VECTOR2I& position, int diametre, unsigned aShapeId 
 }
 
 
-void PLOTTER::ThickOval( const VECTOR2I& aPos, const VECTOR2I& aSize, const EDA_ANGLE& aOrient,
-                         int aWidth, void* aData )
+void PLOTTER::ThickOval( const VECTOR2I& aPos, const VECTOR2I& aSize, const EDA_ANGLE& aOrient, int aWidth,
+                         void* aData )
 {
     SetCurrentLineWidth( aWidth, aData );
 
@@ -400,8 +397,8 @@ void PLOTTER::ThickOval( const VECTOR2I& aPos, const VECTOR2I& aSize, const EDA_
         orient += ANGLE_90;
     }
 
-    int deltaxy = size.y - size.x;       /* distance between centers of the oval */
-    int radius  = size.x / 2;
+    int deltaxy = size.y - size.x; /* distance between centers of the oval */
+    int radius = size.x / 2;
 
     // Build a vertical oval shape giving the start and end points of arcs and edges,
     // and the middle point of arcs
@@ -460,8 +457,7 @@ void PLOTTER::ThickSegment( const VECTOR2I& start, const VECTOR2I& end, int widt
             diameter = GetCurrentLineWidth();
         }
 
-        wxCHECK2_MSG( diameter >= 0, return,
-                      wxT( "Plotter called with unresolved line width sentinel" ) );
+        wxCHECK2_MSG( diameter >= 0, return, wxT( "Plotter called with unresolved line width sentinel" ) );
 
         Circle( start, diameter, FILL_T::FILLED_SHAPE, 0 );
     }
@@ -474,8 +470,8 @@ void PLOTTER::ThickSegment( const VECTOR2I& start, const VECTOR2I& end, int widt
 }
 
 
-void PLOTTER::ThickArc( const VECTOR2D& centre, const EDA_ANGLE& aStartAngle,
-                        const EDA_ANGLE& aAngle, double aRadius, int aWidth, void* aData [[maybe_unused]] )
+void PLOTTER::ThickArc( const VECTOR2D& centre, const EDA_ANGLE& aStartAngle, const EDA_ANGLE& aAngle, double aRadius,
+                        int aWidth, void* aData [[maybe_unused]] )
 {
     Arc( centre, aStartAngle, aAngle, aRadius, FILL_T::NO_FILL, aWidth );
 }
@@ -545,20 +541,10 @@ void PLOTTER::PlotPoly( const SHAPE_LINE_CHAIN& aLineChain, FILL_T aFill, int aW
 }
 
 
-void PLOTTER::Text( const VECTOR2I&        aPos,
-                    const COLOR4D&         aColor,
-                    const wxString&        aText,
-                    const EDA_ANGLE&       aOrient,
-                    const VECTOR2I&        aSize,
-                    enum GR_TEXT_H_ALIGN_T aH_justify,
-                    enum GR_TEXT_V_ALIGN_T aV_justify,
-                    int                    aPenWidth,
-                    bool                   aItalic,
-                    bool                   aBold,
-                    bool                   aMultilineAllowed [[maybe_unused]],
-                    KIFONT::FONT*          aFont,
-                    const KIFONT::METRICS& aFontMetrics,
-                    void*                  aData )
+void PLOTTER::Text( const VECTOR2I& aPos, const COLOR4D& aColor, const wxString& aText, const EDA_ANGLE& aOrient,
+                    const VECTOR2I& aSize, enum GR_TEXT_H_ALIGN_T aH_justify, enum GR_TEXT_V_ALIGN_T aV_justify,
+                    int aPenWidth, bool aItalic, bool aBold, bool aMultilineAllowed [[maybe_unused]],
+                    KIFONT::FONT* aFont, const KIFONT::METRICS& aFontMetrics, void* aData )
 {
     KIGFX::GAL_DISPLAY_OPTIONS empty_opts;
     wxString                   text( aText );
@@ -577,7 +563,8 @@ void PLOTTER::Text( const VECTOR2I&        aPos,
     if( aPenWidth < 0 )
         aPenWidth = -aPenWidth;
 
-    CALLBACK_GAL callback_gal( empty_opts,
+    CALLBACK_GAL callback_gal(
+            empty_opts,
             // Stroke callback
             [&]( const VECTOR2I& aPt1, const VECTOR2I& aPt2 )
             {
@@ -615,13 +602,9 @@ void PLOTTER::Text( const VECTOR2I&        aPos,
 }
 
 
-void PLOTTER::PlotText( const VECTOR2I&        aPos,
-                        const COLOR4D&         aColor,
-                        const wxString&        aText,
-                        const TEXT_ATTRIBUTES& aAttributes,
-                        KIFONT::FONT*          aFont,
-                        const KIFONT::METRICS& aFontMetrics,
-                        void*                  aData )
+void PLOTTER::PlotText( const VECTOR2I& aPos, const COLOR4D& aColor, const wxString& aText,
+                        const TEXT_ATTRIBUTES& aAttributes, KIFONT::FONT* aFont, const KIFONT::METRICS& aFontMetrics,
+                        void* aData )
 {
     KIGFX::GAL_DISPLAY_OPTIONS empty_opts;
     wxString                   text( aText );
@@ -633,7 +616,7 @@ void PLOTTER::PlotText( const VECTOR2I&        aPos,
     }
 
     TEXT_ATTRIBUTES attributes = aAttributes;
-    int penWidth = attributes.m_StrokeWidth;
+    int             penWidth = attributes.m_StrokeWidth;
 
     SetColor( aColor );
     SetCurrentLineWidth( penWidth, aData );
@@ -646,7 +629,8 @@ void PLOTTER::PlotText( const VECTOR2I&        aPos,
 
     attributes.m_StrokeWidth = penWidth;
 
-    CALLBACK_GAL callback_gal( empty_opts,
+    CALLBACK_GAL callback_gal(
+            empty_opts,
             // Stroke callback
             [&]( const VECTOR2I& aPt1, const VECTOR2I& aPt2 )
             {

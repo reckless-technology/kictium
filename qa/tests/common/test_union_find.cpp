@@ -39,7 +39,9 @@ namespace
 class REFERENCE_SET
 {
 public:
-    explicit REFERENCE_SET( size_t aCount ) : m_parent( aCount ), m_size( aCount, 1 )
+    explicit REFERENCE_SET( size_t aCount ) :
+            m_parent( aCount ),
+            m_size( aCount, 1 )
     {
         for( size_t ii = 0; ii < aCount; ++ii )
             m_parent[ii] = ii;
@@ -79,8 +81,7 @@ private:
 };
 
 
-std::vector<std::pair<size_t, size_t>> randomEdges( std::mt19937& aRng, size_t aNodes,
-                                                    size_t aCount )
+std::vector<std::pair<size_t, size_t>> randomEdges( std::mt19937& aRng, size_t aNodes, size_t aCount )
 {
     std::vector<std::pair<size_t, size_t>> edges;
     edges.reserve( aCount );
@@ -131,8 +132,7 @@ BOOST_AUTO_TEST_CASE( MatchesReferenceImplementation )
         {
             for( size_t j = 0; j < nodes; ++j )
             {
-                BOOST_REQUIRE_EQUAL( under.Connected( i, j ),
-                                     reference.Find( i ) == reference.Find( j ) );
+                BOOST_REQUIRE_EQUAL( under.Connected( i, j ), reference.Find( i ) == reference.Find( j ) );
             }
         }
     }
@@ -218,7 +218,7 @@ BOOST_AUTO_TEST_CASE( ConcurrentUniteMatchesSerial )
     KI_UNION_FIND    under( nodes );
     std::atomic<int> merges{ 0 };
 
-    const unsigned threadCount = std::max( 2u, std::thread::hardware_concurrency() );
+    const unsigned           threadCount = std::max( 2u, std::thread::hardware_concurrency() );
     std::vector<std::thread> threads;
 
     for( unsigned t = 0; t < threadCount; ++t )
@@ -250,8 +250,7 @@ BOOST_AUTO_TEST_CASE( ConcurrentUniteMatchesSerial )
     for( size_t ii = 0; ii < nodes; ++ii )
     {
         size_t other = ( ii * 7919 ) % nodes;
-        BOOST_REQUIRE_EQUAL( under.Connected( ii, other ),
-                             reference.Find( ii ) == reference.Find( other ) );
+        BOOST_REQUIRE_EQUAL( under.Connected( ii, other ), reference.Find( ii ) == reference.Find( other ) );
     }
 }
 
@@ -267,7 +266,7 @@ BOOST_AUTO_TEST_CASE( ReverseChainUnderContention )
     KI_UNION_FIND    under( nodes );
     std::atomic<int> merges{ 0 };
 
-    const unsigned threadCount = std::max( 2u, std::thread::hardware_concurrency() );
+    const unsigned           threadCount = std::max( 2u, std::thread::hardware_concurrency() );
     std::vector<std::thread> threads;
 
     for( unsigned t = 0; t < threadCount; ++t )

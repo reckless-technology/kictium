@@ -32,7 +32,8 @@ class wxStatusBar;
 class wxString;
 class XNODE;
 
-namespace PCAD2KICAD {
+namespace PCAD2KICAD
+{
 
 class PCAD_FOOTPRINT : public PCAD_PCB_COMPONENT
 {
@@ -40,32 +41,30 @@ public:
     PCAD_FOOTPRINT( PCAD_CALLBACKS* aCallbacks, BOARD* aBoard );
     ~PCAD_FOOTPRINT();
 
-    XNODE*  FindModulePatternDefName( XNODE* aNode, const wxString& aName );
+    XNODE* FindModulePatternDefName( XNODE* aNode, const wxString& aName );
 
-    void DoLayerContentsObjects( XNODE* aNode, PCAD_FOOTPRINT* aFootprint,
-                                 PCAD_COMPONENTS_ARRAY* aList, wxStatusBar* aStatusBar,
-                                 const wxString&  aDefaultMeasurementUnit,
+    void DoLayerContentsObjects( XNODE* aNode, PCAD_FOOTPRINT* aFootprint, PCAD_COMPONENTS_ARRAY* aList,
+                                 wxStatusBar* aStatusBar, const wxString& aDefaultMeasurementUnit,
                                  const wxString& aActualConversion );
 
     void SetName( const wxString& aPin, const wxString& aName );
 
-    virtual void Parse( XNODE* aNode, wxStatusBar* aStatusBar,
-                        const wxString& aDefaultMeasurementUnit,
+    virtual void Parse( XNODE* aNode, wxStatusBar* aStatusBar, const wxString& aDefaultMeasurementUnit,
                         const wxString& aActualConversion );
 
     virtual void Flip() override;
-    void AddToBoard( FOOTPRINT* aFootprint = nullptr ) override;
+    void         AddToBoard( FOOTPRINT* aFootprint = nullptr ) override;
 
 private:
-    XNODE*   FindPatternMultilayerSection( XNODE* aNode, wxString* aPatGraphRefName );
+    XNODE* FindPatternMultilayerSection( XNODE* aNode, wxString* aPatGraphRefName );
 
 public:
-    TTEXTVALUE            m_Value;           // has reference (Name from parent) and value
-    PCAD_COMPONENTS_ARRAY m_FootprintItems;  // set of objects like PCAD_LINE, PCAD_PAD, PCAD_VIA....
+    TTEXTVALUE            m_Value;          // has reference (Name from parent) and value
+    PCAD_COMPONENTS_ARRAY m_FootprintItems; // set of objects like PCAD_LINE, PCAD_PAD, PCAD_VIA....
     int                   m_Mirror;
     VERTICES_ARRAY        m_BoardOutline;
 };
 
 } // namespace PCAD2KICAD
 
-#endif    // PCAD_FOOTPRINT_H
+#endif // PCAD_FOOTPRINT_H

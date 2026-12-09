@@ -31,8 +31,8 @@
 #include <settings/app_settings.h>
 
 
-BOARD_PRINTOUT_SETTINGS::BOARD_PRINTOUT_SETTINGS( const PAGE_INFO& aPageInfo )
-    : PRINTOUT_SETTINGS( aPageInfo )
+BOARD_PRINTOUT_SETTINGS::BOARD_PRINTOUT_SETTINGS( const PAGE_INFO& aPageInfo ) :
+        PRINTOUT_SETTINGS( aPageInfo )
 {
     m_LayerSet.set();
     m_Mirror = false;
@@ -66,10 +66,10 @@ void BOARD_PRINTOUT_SETTINGS::Save( APP_SETTINGS_BASE* aConfig )
 }
 
 
-BOARD_PRINTOUT::BOARD_PRINTOUT( const BOARD_PRINTOUT_SETTINGS& aParams,
-                                const KIGFX::VIEW* aView, const wxString& aTitle ) :
-    wxPrintout( aTitle ),
-    m_settings( aParams )
+BOARD_PRINTOUT::BOARD_PRINTOUT( const BOARD_PRINTOUT_SETTINGS& aParams, const KIGFX::VIEW* aView,
+                                const wxString& aTitle ) :
+        wxPrintout( aTitle ),
+        m_settings( aParams )
 {
     m_view = aView;
     m_gerbviewPrint = false;
@@ -78,23 +78,24 @@ BOARD_PRINTOUT::BOARD_PRINTOUT( const BOARD_PRINTOUT_SETTINGS& aParams,
 
 void BOARD_PRINTOUT::GetPageInfo( int* minPage, int* maxPage, int* selPageFrom, int* selPageTo )
 {
-    *minPage     = 1;
+    *minPage = 1;
     *selPageFrom = 1;
 
-    *maxPage   = m_settings.m_pageCount;
+    *maxPage = m_settings.m_pageCount;
     *selPageTo = m_settings.m_pageCount;
 }
 
 
-void BOARD_PRINTOUT::DrawPage( const wxString& aLayerName, int aPageNum [[maybe_unused]], int aPageCount [[maybe_unused]] )
+void BOARD_PRINTOUT::DrawPage( const wxString& aLayerName, int aPageNum [[maybe_unused]],
+                               int aPageCount [[maybe_unused]] )
 {
-    wxDC* dc = GetDC();
-    KIGFX::GAL_DISPLAY_OPTIONS options;
+    wxDC*                             dc = GetDC();
+    KIGFX::GAL_DISPLAY_OPTIONS        options;
     std::unique_ptr<KIGFX::GAL_PRINT> galPrint = KIGFX::GAL_PRINT::Create( options, dc );
-    KIGFX::GAL* gal = galPrint->GetGAL();
-    KIGFX::PRINT_CONTEXT* printCtx = galPrint->GetPrintCtx();
-    std::unique_ptr<KIGFX::PAINTER> painter = getPainter( gal );
-    std::unique_ptr<KIGFX::VIEW> view( m_view->DataReference() );
+    KIGFX::GAL*                       gal = galPrint->GetGAL();
+    KIGFX::PRINT_CONTEXT*             printCtx = galPrint->GetPrintCtx();
+    std::unique_ptr<KIGFX::PAINTER>   painter = getPainter( gal );
+    std::unique_ptr<KIGFX::VIEW>      view( m_view->DataReference() );
 
     // Target paper size
     wxRect         pageSizePx = GetLogicalPageRect();
@@ -142,8 +143,7 @@ void BOARD_PRINTOUT::DrawPage( const wxString& aLayerName, int aPageNum [[maybe_
     dstSettings->SetLayerName( aLayerName );
 
     VECTOR2I sheetSizeMils = m_settings.m_pageInfo.GetSizeMils();
-    VECTOR2I sheetSizeIU( milsToIU( sheetSizeMils.x ),
-                          milsToIU( sheetSizeMils.y ) );
+    VECTOR2I sheetSizeIU( milsToIU( sheetSizeMils.x ), milsToIU( sheetSizeMils.y ) );
     BOX2I    drawingAreaBBox = BOX2I( VECTOR2I( 0, 0 ), VECTOR2I( sheetSizeIU ) );
 
     // When printing the board without worksheet items, move board center to the
@@ -179,7 +179,7 @@ void BOARD_PRINTOUT::DrawPage( const wxString& aLayerName, int aPageNum [[maybe_
     // in pixels.  This can ?somehow? prevent some but not all foreground elements from being printed
     // TODO: figure out what's going on here and fix printing.  See also sch_printout
     VECTOR2I size = gal->GetScreenPixelSize();
-    gal->ResizeScreen( pageSizePx.GetWidth(),pageSizePx.GetHeight() );
+    gal->ResizeScreen( pageSizePx.GetWidth(), pageSizePx.GetHeight() );
     gal->ClearScreen();
     gal->ResizeScreen( size.x, size.y );
 

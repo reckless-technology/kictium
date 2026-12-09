@@ -105,32 +105,22 @@ public:
     OBJECT_2D_TYPE GetObjectType() const { return m_obj_type; }
 
 protected:
-    BBOX_2D          m_bbox;
-    SFVEC2F          m_centroid;
-    OBJECT_2D_TYPE   m_obj_type;
+    BBOX_2D        m_bbox;
+    SFVEC2F        m_centroid;
+    OBJECT_2D_TYPE m_obj_type;
 
     const BOARD_ITEM& m_boardItem;
 };
 
 
-
 class OBJECT_2D_STATS
 {
 public:
-    void ResetStats()
-    {
-        memset( m_counter, 0, sizeof( unsigned int ) * static_cast<int>( OBJECT_2D_TYPE::MAX ) );
-    }
+    void ResetStats() { memset( m_counter, 0, sizeof( unsigned int ) * static_cast<int>( OBJECT_2D_TYPE::MAX ) ); }
 
-    unsigned int GetCountOf( OBJECT_2D_TYPE aObjType ) const
-    {
-        return m_counter[static_cast<int>( aObjType )];
-    }
+    unsigned int GetCountOf( OBJECT_2D_TYPE aObjType ) const { return m_counter[static_cast<int>( aObjType )]; }
 
-    void AddOne( OBJECT_2D_TYPE aObjType )
-    {
-        m_counter[static_cast<int>( aObjType )]++;
-    }
+    void AddOne( OBJECT_2D_TYPE aObjType ) { m_counter[static_cast<int>( aObjType )]++; }
 
     static OBJECT_2D_STATS& Instance()
     {
@@ -141,10 +131,10 @@ public:
     }
 
 private:
-    OBJECT_2D_STATS(){ ResetStats(); }
+    OBJECT_2D_STATS() { ResetStats(); }
     OBJECT_2D_STATS( const OBJECT_2D_STATS& old );
     const OBJECT_2D_STATS& operator=( const OBJECT_2D_STATS& old );
-    ~OBJECT_2D_STATS(){}
+    ~OBJECT_2D_STATS() {}
 
     unsigned int m_counter[static_cast<int>( OBJECT_2D_TYPE::MAX )];
 

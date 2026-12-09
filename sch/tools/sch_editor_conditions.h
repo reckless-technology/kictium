@@ -35,7 +35,10 @@ class EDA_DRAW_FRAME;
 class SCH_EDITOR_CONDITIONS : public EDITOR_CONDITIONS
 {
 public:
-    SCH_EDITOR_CONDITIONS( SCH_BASE_FRAME* aFrame ) : EDITOR_CONDITIONS( aFrame ) {}
+    SCH_EDITOR_CONDITIONS( SCH_BASE_FRAME* aFrame ) :
+            EDITOR_CONDITIONS( aFrame )
+    {
+    }
 
     /**
      * Create a functor that tests if the frame is in the specified line drawing mode.
@@ -46,8 +49,7 @@ public:
 
 protected:
     /// Helper function used by LineMode().
-    static bool lineModeFunc( const SELECTION& aSelection, SCH_BASE_FRAME* aFrame,
-                              LINE_MODE aMode );
+    static bool lineModeFunc( const SELECTION& aSelection, SCH_BASE_FRAME* aFrame, LINE_MODE aMode );
 };
 
 #endif /* SCH_EDITOR_CONDITIONS_H_ */

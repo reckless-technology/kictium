@@ -34,7 +34,7 @@ class PANEL_FP_PROPERTIES_3D_MODEL;
 class PANEL_EMBEDDED_FILES;
 class PCB_FIELDS_GRID_TABLE;
 
-class DIALOG_FOOTPRINT_PROPERTIES: public DIALOG_FOOTPRINT_PROPERTIES_BASE
+class DIALOG_FOOTPRINT_PROPERTIES : public DIALOG_FOOTPRINT_PROPERTIES_BASE
 {
 public:
     // The dialog can be closed for several reasons.
@@ -61,14 +61,14 @@ public:
 
 private:
     // virtual event functions
-    void EditFootprint( wxCommandEvent&  ) override;
-    void EditLibraryFootprint( wxCommandEvent&  ) override;
-    void UpdateFootprint( wxCommandEvent&  ) override;
-    void ChangeFootprint( wxCommandEvent&  ) override;
-    void OnAddField( wxCommandEvent&  ) override;
-    void OnDeleteField( wxCommandEvent&  ) override;
+    void EditFootprint( wxCommandEvent& ) override;
+    void EditLibraryFootprint( wxCommandEvent& ) override;
+    void UpdateFootprint( wxCommandEvent& ) override;
+    void ChangeFootprint( wxCommandEvent& ) override;
+    void OnAddField( wxCommandEvent& ) override;
+    void OnDeleteField( wxCommandEvent& ) override;
     void OnGridCellChanging( wxGridEvent& aEvent );
-    void OnUpdateUI( wxUpdateUIEvent&  ) override;
+    void OnUpdateUI( wxUpdateUIEvent& ) override;
     void OnPageChanging( wxNotebookEvent& event ) override;
     void OnCombobox( wxCommandEvent& event ) override;
     void OnText( wxCommandEvent& event ) override;
@@ -76,35 +76,35 @@ private:
     void OnCheckBox( wxCommandEvent& event ) override;
 
 private:
-    PCB_EDIT_FRAME*                  m_frame;
-    FOOTPRINT*                       m_footprint;
+    PCB_EDIT_FRAME* m_frame;
+    FOOTPRINT*      m_footprint;
 
-    static int                       m_page;       // remember the last open page during session
+    static int m_page; // remember the last open page during session
 
-    PCB_FIELDS_GRID_TABLE*           m_fields;
-    UNIT_BINDER                      m_posX;
-    UNIT_BINDER                      m_posY;
-    UNIT_BINDER                      m_orientation;
-    UNIT_BINDER                      m_height;
+    PCB_FIELDS_GRID_TABLE* m_fields;
+    UNIT_BINDER            m_posX;
+    UNIT_BINDER            m_posY;
+    UNIT_BINDER            m_orientation;
+    UNIT_BINDER            m_height;
 
-    UNIT_BINDER                      m_netClearance;
-    UNIT_BINDER                      m_solderMask;
-    MARGIN_OFFSET_BINDER             m_solderPaste;
+    UNIT_BINDER          m_netClearance;
+    UNIT_BINDER          m_solderMask;
+    MARGIN_OFFSET_BINDER m_solderPaste;
 
-    wxString                         m_delayedErrorMessage;
-    wxGrid*                          m_delayedFocusGrid;
-    int                              m_delayedFocusRow;
-    int                              m_delayedFocusColumn;
-    bool                             m_initialFocus;
+    wxString m_delayedErrorMessage;
+    wxGrid*  m_delayedFocusGrid;
+    int      m_delayedFocusRow;
+    int      m_delayedFocusColumn;
+    bool     m_initialFocus;
 
-    enum FP_PROPS_RETVALUE           m_returnValue; // the option that closed the dialog
+    enum FP_PROPS_RETVALUE m_returnValue; // the option that closed the dialog
 
-    PANEL_FP_PROPERTIES_3D_MODEL*    m_3dPanel;
+    PANEL_FP_PROPERTIES_3D_MODEL* m_3dPanel;
 
-    bool                             m_initialized;
+    bool m_initialized;
 
-    PANEL_EMBEDDED_FILES*            m_embeddedFiles;
+    PANEL_EMBEDDED_FILES* m_embeddedFiles;
 };
 
 
-#endif      // DIALOG_FOOTPRINT_PROPERTIES_H
+#endif // DIALOG_FOOTPRINT_PROPERTIES_H

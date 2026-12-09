@@ -36,7 +36,8 @@
 #include <wx/log.h>
 
 
-PANEL_GIT_REPOS::PANEL_GIT_REPOS( wxWindow* aParent ) : PANEL_GIT_REPOS_BASE( aParent)
+PANEL_GIT_REPOS::PANEL_GIT_REPOS( wxWindow* aParent ) :
+        PANEL_GIT_REPOS_BASE( aParent )
 {
 }
 
@@ -55,8 +56,8 @@ void PANEL_GIT_REPOS::ResetPanel()
 
 static std::pair<wxString, wxString> getDefaultAuthorAndEmail()
 {
-    wxString name;
-    wxString email;
+    wxString          name;
+    wxString          email;
     git_config_entry* name_c = nullptr;
     git_config_entry* email_c = nullptr;
 
@@ -113,7 +114,7 @@ bool PANEL_GIT_REPOS::TransferDataFromWindow()
 
 bool PANEL_GIT_REPOS::TransferDataToWindow()
 {
-    COMMON_SETTINGS* settings = Pgm().GetCommonSettings();
+    COMMON_SETTINGS*              settings = Pgm().GetCommonSettings();
     std::pair<wxString, wxString> defaultAuthor = getDefaultAuthorAndEmail();
 
     m_enableGit->SetValue( settings->m_Git.enableGit );

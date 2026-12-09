@@ -68,20 +68,20 @@ public:
 protected:
     void onSize( wxSizeEvent& aEvent );
 
-    void fitOnDrawArea();    // set the view scale to fit the item on screen and center
+    void fitOnDrawArea(); // set the view scale to fit the item on screen and center
 
-    GAL_DISPLAY_OPTIONS_IMPL   m_galDisplayOptions;
-    EDA_DRAW_PANEL_GAL*        m_preview;
+    GAL_DISPLAY_OPTIONS_IMPL m_galDisplayOptions;
+    EDA_DRAW_PANEL_GAL*      m_preview;
 
-    wxStaticText*              m_status;
-    wxPanel*                   m_statusPanel;
-    wxSizer*                   m_statusSizer;
-    wxSizer*                   m_outerSizer;
+    wxStaticText* m_status;
+    wxPanel*      m_statusPanel;
+    wxSizer*      m_statusSizer;
+    wxSizer*      m_outerSizer;
 
-    SCHEMATIC*                 m_previewItem;
+    SCHEMATIC* m_previewItem;
 
     /// The bounding box of the current item
-    BOX2I                      m_itemBBox;
+    BOX2I m_itemBBox;
 };
 
 

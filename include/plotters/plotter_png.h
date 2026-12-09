@@ -42,10 +42,7 @@ public:
     PNG_PLOTTER();
     virtual ~PNG_PLOTTER();
 
-    virtual PLOT_FORMAT GetPlotterType() const override
-    {
-        return PLOT_FORMAT::PNG;
-    }
+    virtual PLOT_FORMAT GetPlotterType() const override { return PLOT_FORMAT::PNG; }
 
     static wxString GetDefaultFileExtension() { return wxString( wxT( "png" ) ); }
 

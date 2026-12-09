@@ -83,8 +83,7 @@ int findPresetIndexByPointer( const wxChoice* aChoice, const PRESET* aPreset )
 
 
 template <typename PRESET>
-int findPresetIndexByName( const wxChoice* aChoice, const std::map<wxString, PRESET>& aPresets,
-                           const wxString& aName )
+int findPresetIndexByName( const wxChoice* aChoice, const std::map<wxString, PRESET>& aPresets, const wxString& aName )
 {
     auto presetIt = aPresets.find( aName );
 
@@ -133,10 +132,8 @@ void FIELDS_TABLE_GRID_TRICKS::showPopupMenu( wxMenu& aMenu, wxGridEvent& aEvent
     int row = m_grid->GetGridCursorRow();
     int col = m_grid->GetGridCursorCol();
 
-    wxMenuItem* revertMenu = aMenu.Append( MYID_REVERT_ROW, _( "Revert Row" ),
-                                           _( "Revert the fields in this row" ) );
-    wxMenuItem* clearMenu = aMenu.Append( MYID_CLEAR_CELL, _( "Clear Cell" ),
-                                          _( "Clear the cell value" ) );
+    wxMenuItem* revertMenu = aMenu.Append( MYID_REVERT_ROW, _( "Revert Row" ), _( "Revert the fields in this row" ) );
+    wxMenuItem* clearMenu = aMenu.Append( MYID_CLEAR_CELL, _( "Clear Cell" ), _( "Clear the cell value" ) );
     aMenu.AppendSeparator();
 
     if( row >= 0 && col >= 0 )
@@ -276,8 +273,7 @@ void FIELDS_TABLE_GRID_TRICKS::doFieldsTablePopupSelection( wxCommandEvent& aEve
 
 
 DIALOG_FIELDS_TABLE::DIALOG_FIELDS_TABLE( wxWindow* aParent, FIELDS_TABLE_SETTINGS& aPanelSettings,
-                                          FIELDS_TABLE_BOM_SETTINGS& aBomSettings,
-                                          JOB_EXPORT_BOM* aJob ) :
+                                          FIELDS_TABLE_BOM_SETTINGS& aBomSettings, JOB_EXPORT_BOM* aJob ) :
         DIALOG_FIELDS_TABLE_BASE( aParent ),
         m_cfgDialogSettings( aPanelSettings ),
         m_cfgBomSettings( aBomSettings ),
@@ -370,8 +366,7 @@ void DIALOG_FIELDS_TABLE::ShowHideColumn( int aCol, bool aShow )
 
     getDataModel()->SetShowColumn( aCol, aShow );
 
-    if( getDataModel()->GetFilterScope() == BOM_FILTER_SCOPE::VISIBLE
-        && !getDataModel()->GetFilter().IsEmpty() )
+    if( getDataModel()->GetFilterScope() == BOM_FILTER_SCOPE::VISIBLE && !getDataModel()->GetFilter().IsEmpty() )
     {
         getDataModel()->RebuildRows();
     }
@@ -1158,9 +1153,9 @@ void DIALOG_FIELDS_TABLE::OnRemoveField( wxCommandEvent& aEvent [[maybe_unused]]
 
                 if( col != -1 && getDataModel()->ColIsItemIdentifier( col ) )
                 {
-                    DisplayError( this, wxString::Format( _( "The '%s' field cannot be removed." ),
-                                                          m_viewControlsDataModel->GetValue(
-                                                                  row, DISPLAY_NAME_COLUMN ) ) );
+                    DisplayError( this,
+                                  wxString::Format( _( "The '%s' field cannot be removed." ),
+                                                    m_viewControlsDataModel->GetValue( row, DISPLAY_NAME_COLUMN ) ) );
                     return false;
                 }
 
@@ -1419,8 +1414,7 @@ void DIALOG_FIELDS_TABLE::OnGridMouseWheel( wxMouseEvent& aEvent )
     if( lines == 0 )
         return;
 
-    int scrollLines = aEvent.IsPageScroll() ? m_grid->GetScrollPageSize( wxHORIZONTAL )
-                                            : aEvent.GetLinesPerAction();
+    int scrollLines = aEvent.IsPageScroll() ? m_grid->GetScrollPageSize( wxHORIZONTAL ) : aEvent.GetLinesPerAction();
 
     wxPoint viewStart = m_grid->GetViewStart();
     m_grid->Scroll( viewStart.x - lines * scrollLines, viewStart.y );
@@ -1490,11 +1484,10 @@ void DIALOG_FIELDS_TABLE::OnExport( wxCommandEvent& aEvent [[maybe_unused]] )
     // Create output directory if it does not exist (also transform it in absolute form).
     // Bail if it fails.
 
-    std::function<bool( wxString* )> textResolver =
-            [&]( wxString* token ) -> bool
-            {
-                return resolveTextVar( token );
-            };
+    std::function<bool( wxString* )> textResolver = [&]( wxString* token ) -> bool
+    {
+        return resolveTextVar( token );
+    };
 
     wxString sourceFileName = m_parentFrame->GetCurrentFileName();
     wxString path = m_outputFileName->GetValue();
@@ -1841,41 +1834,40 @@ void DIALOG_FIELDS_TABLE::syncBomPresetSelection()
     BOM_PRESET current = getDataModelBomPreset();
 
     auto it = std::find_if( m_bomPresets.begin(), m_bomPresets.end(),
-            [&]( const std::pair<const wxString, BOM_PRESET>& aPair )
-            {
-                const BOM_PRESET& preset = aPair.second;
+                            [&]( const std::pair<const wxString, BOM_PRESET>& aPair )
+                            {
+                                const BOM_PRESET& preset = aPair.second;
 
-                // Check the simple settings first
-                if( !( preset.sortAsc == current.sortAsc
-                       && preset.filterString == current.filterString
-                       && preset.filterScope == current.filterScope
-                       && preset.groupSymbols == current.groupSymbols
-                       && preset.excludeDNP == current.excludeDNP
-                       && preset.includeExcludedFromBOM == current.includeExcludedFromBOM ) )
-                {
-                    return false;
-                }
+                                // Check the simple settings first
+                                if( !( preset.sortAsc == current.sortAsc && preset.filterString == current.filterString
+                                       && preset.filterScope == current.filterScope
+                                       && preset.groupSymbols == current.groupSymbols
+                                       && preset.excludeDNP == current.excludeDNP
+                                       && preset.includeExcludedFromBOM == current.includeExcludedFromBOM ) )
+                                {
+                                    return false;
+                                }
 
-                if( preset.sortField != current.sortField )
-                    return false;
+                                if( preset.sortField != current.sortField )
+                                    return false;
 
-                // Only compare shown or grouped fields
-                std::vector<BOM_FIELD> A, B;
+                                // Only compare shown or grouped fields
+                                std::vector<BOM_FIELD> A, B;
 
-                for( const BOM_FIELD& field : preset.fieldsOrdered )
-                {
-                    if( field.show || field.groupBy )
-                        A.emplace_back( field );
-                }
+                                for( const BOM_FIELD& field : preset.fieldsOrdered )
+                                {
+                                    if( field.show || field.groupBy )
+                                        A.emplace_back( field );
+                                }
 
-                for( const BOM_FIELD& field : current.fieldsOrdered )
-                {
-                    if( field.show || field.groupBy )
-                        B.emplace_back( field );
-                }
+                                for( const BOM_FIELD& field : current.fieldsOrdered )
+                                {
+                                    if( field.show || field.groupBy )
+                                        B.emplace_back( field );
+                                }
 
-                return A == B;
-            } );
+                                return A == B;
+                            } );
 
     if( it != m_bomPresets.end() )
     {
@@ -1911,16 +1903,15 @@ void DIALOG_FIELDS_TABLE::onBomPresetChanged( wxCommandEvent& aEvent [[maybe_unu
     int count = m_cbBomPresets->GetCount();
     int index = m_cbBomPresets->GetSelection();
 
-    auto resetSelection =
-            [&]()
-            {
-                int presetIndex = findPresetIndexByPointer( m_cbBomPresets, m_currentBomPreset );
+    auto resetSelection = [&]()
+    {
+        int presetIndex = findPresetIndexByPointer( m_cbBomPresets, m_currentBomPreset );
 
-                if( presetIndex == wxNOT_FOUND )
-                    m_cbBomPresets->SetSelection( presetDashDashDashIndex( m_cbBomPresets->GetCount() ) );
-                else
-                    m_cbBomPresets->SetSelection( presetIndex );
-            };
+        if( presetIndex == wxNOT_FOUND )
+            m_cbBomPresets->SetSelection( presetDashDashDashIndex( m_cbBomPresets->GetCount() ) );
+        else
+            m_cbBomPresets->SetSelection( presetIndex );
+    };
 
     if( index == presetDashDashDashIndex( count ) )
     {
@@ -1962,8 +1953,8 @@ void DIALOG_FIELDS_TABLE::onBomPresetChanged( wxCommandEvent& aEvent [[maybe_unu
         }
         else if( preset->readOnly )
         {
-            wxMessageBox( _( "Default presets cannot be modified.\nPlease use a different name." ),
-                          _( "Error" ), wxOK | wxICON_ERROR, this );
+            wxMessageBox( _( "Default presets cannot be modified.\nPlease use a different name." ), _( "Error" ),
+                          wxOK | wxICON_ERROR, this );
             resetSelection();
             return;
         }
@@ -2142,7 +2133,7 @@ void DIALOG_FIELDS_TABLE::ApplyBomFmtPreset( const BOM_FMT_PRESET& aPreset )
         m_currentBomFmtPreset = &m_bomFmtPresets[aPreset.name];
 
     if( m_currentBomFmtPreset && !m_currentBomFmtPreset->readOnly )
-        m_lastSelectedBomFmtPreset =m_currentBomFmtPreset;
+        m_lastSelectedBomFmtPreset = m_currentBomFmtPreset;
 
     updateBomFmtPresetSelection( aPreset.name );
     doApplyBomFmtPreset( aPreset );
@@ -2274,16 +2265,15 @@ void DIALOG_FIELDS_TABLE::onBomFmtPresetChanged( wxCommandEvent& aEvent [[maybe_
     int count = m_cbBomFmtPresets->GetCount();
     int index = m_cbBomFmtPresets->GetSelection();
 
-    auto resetSelection =
-            [&]()
-            {
-                int presetIndex = findPresetIndexByPointer( m_cbBomFmtPresets, m_currentBomFmtPreset );
+    auto resetSelection = [&]()
+    {
+        int presetIndex = findPresetIndexByPointer( m_cbBomFmtPresets, m_currentBomFmtPreset );
 
-                if( presetIndex == wxNOT_FOUND )
-                    m_cbBomFmtPresets->SetSelection( presetDashDashDashIndex( m_cbBomFmtPresets->GetCount() ) );
-                else
-                    m_cbBomFmtPresets->SetSelection( presetIndex );
-            };
+        if( presetIndex == wxNOT_FOUND )
+            m_cbBomFmtPresets->SetSelection( presetDashDashDashIndex( m_cbBomFmtPresets->GetCount() ) );
+        else
+            m_cbBomFmtPresets->SetSelection( presetIndex );
+    };
 
     if( index == presetDashDashDashIndex( count ) )
     {
@@ -2325,8 +2315,8 @@ void DIALOG_FIELDS_TABLE::onBomFmtPresetChanged( wxCommandEvent& aEvent [[maybe_
         }
         else if( preset->readOnly )
         {
-            wxMessageBox( _( "Default presets cannot be modified.\nPlease use a different name." ),
-                          _( "Error" ), wxOK | wxICON_ERROR, this );
+            wxMessageBox( _( "Default presets cannot be modified.\nPlease use a different name." ), _( "Error" ),
+                          wxOK | wxICON_ERROR, this );
             resetSelection();
             return;
         }

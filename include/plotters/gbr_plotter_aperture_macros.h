@@ -35,8 +35,8 @@
 
 #define APER_MACRO_ROUNDRECT_NAME "RoundRect"
 
-#define APER_MACRO_ROUNDRECT_HEADER \
-"%AMRoundRect*\n\
+#define APER_MACRO_ROUNDRECT_HEADER                                                                                    \
+    "%AMRoundRect*\n\
 0 Rectangle with rounded corners*\n\
 0 $1 Rounding radius*\n\
 0 $2 $3 $4 $5 $6 $7 $8 $9 X,Y pos of 4 corners*\n\
@@ -57,8 +57,8 @@
 // A aperture macro to define a rotated rect pad shape
 #define APER_MACRO_ROT_RECT_NAME "RotRect"
 
-#define APER_MACRO_ROT_RECT_HEADER \
-"%AMRotRect*\n\
+#define APER_MACRO_ROT_RECT_HEADER                                                                                     \
+    "%AMRotRect*\n\
 0 Rectangle, with rotation*\n\
 0 The origin of the aperture is its center*\n\
 0 $1 length*\n\
@@ -74,8 +74,8 @@
 // plotted
 #define APER_MACRO_SHAPE_OVAL_NAME "HorizOval"
 
-#define APER_MACRO_SHAPE_OVAL_HEADER \
-"%AMHorizOval*\n\
+#define APER_MACRO_SHAPE_OVAL_HEADER                                                                                   \
+    "%AMHorizOval*\n\
 0 Thick line with rounded ends*\n\
 0 $1 width*\n\
 0 $2 $3 position (X,Y) of the first rounded end (center of the circle)*\n\
@@ -90,8 +90,8 @@
 // and a rotation angle
 #define APER_MACRO_OUTLINE4P_NAME "Outline4P"
 
-#define APER_MACRO_OUTLINE4P_HEADER \
-"%AMOutline4P*\n\
+#define APER_MACRO_OUTLINE4P_HEADER                                                                                    \
+    "%AMOutline4P*\n\
 0 Free polygon, 4 corners , with rotation*\n\
 0 The origin of the aperture is its center*\n\
 0 number of corners: always 4*\n\
@@ -104,8 +104,8 @@
 // and a rotation angle (useful for chamfered rect pads)
 #define APER_MACRO_OUTLINE5P_NAME "Outline5P"
 
-#define APER_MACRO_OUTLINE5P_HEADER \
-"%AMOutline5P*\n\
+#define APER_MACRO_OUTLINE5P_HEADER                                                                                    \
+    "%AMOutline5P*\n\
 0 Free polygon, 5 corners , with rotation*\n\
 0 The origin of the aperture is its center*\n\
 0 number of corners: always 5*\n\
@@ -118,8 +118,8 @@
 // and a rotation angle (useful for chamfered rect pads)
 #define APER_MACRO_OUTLINE6P_NAME "Outline6P"
 
-#define APER_MACRO_OUTLINE6P_HEADER \
-"%AMOutline6P*\n\
+#define APER_MACRO_OUTLINE6P_HEADER                                                                                    \
+    "%AMOutline6P*\n\
 0 Free polygon, 6 corners , with rotation*\n\
 0 The origin of the aperture is its center*\n\
 0 number of corners: always 6*\n\
@@ -132,8 +132,8 @@
 // and a rotation angle (useful for chamfered rect pads)
 #define APER_MACRO_OUTLINE7P_NAME "Outline7P"
 
-#define APER_MACRO_OUTLINE7P_HEADER \
-"%AMOutline7P*\n\
+#define APER_MACRO_OUTLINE7P_HEADER                                                                                    \
+    "%AMOutline7P*\n\
 0 Free polygon, 7 corners , with rotation*\n\
 0 The origin of the aperture is its center*\n\
 0 number of corners: always 7*\n\
@@ -146,8 +146,8 @@
 // and a rotation angle (useful for chamfered rect pads)
 #define APER_MACRO_OUTLINE8P_NAME "Outline8P"
 
-#define APER_MACRO_OUTLINE8P_HEADER \
-"%AMOutline8P*\n\
+#define APER_MACRO_OUTLINE8P_HEADER                                                                                    \
+    "%AMOutline8P*\n\
 0 Free polygon, 8 corners , with rotation*\n\
 0 The origin of the aperture is its center*\n\
 0 number of corners: always 8*\n\

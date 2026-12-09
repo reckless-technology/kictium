@@ -34,18 +34,17 @@ void checkRange( std::vector<std::string>& aErrors, const std::string& aLabel, c
         aErrors.push_back( aLabel + ": the minimum is bigger than the maximum." );
 }
 
-}  // anonymous namespace
+} // anonymous namespace
 
 
 const std::vector<IPC_WIZARD_FAMILY>& IpcWizardFamilies()
 {
     static const std::vector<IPC_WIZARD_FAMILY> families = {
         { PACKAGE_FAMILY::CHIP, "Chip", "Two-terminal resistors and capacitors", "0201 to 2512" },
-        { PACKAGE_FAMILY::SOIC, "SOIC / SOP", "Gull-wing leads on two sides",
-          "SOIC, SOP, SSOP, TSSOP" },
+        { PACKAGE_FAMILY::SOIC, "SOIC / SOP", "Gull-wing leads on two sides", "SOIC, SOP, SSOP, TSSOP" },
         { PACKAGE_FAMILY::QFN, "QFN / DFN", "No-lead, terminals on four sides", "QFN, VQFN, WQFN, DFN" },
-        { PACKAGE_FAMILY::QFP, "QFP", "Gull-wing leads on four sides",
-          "QFP, LQFP, TQFP, VQFP" } };
+        { PACKAGE_FAMILY::QFP, "QFP", "Gull-wing leads on four sides", "QFP, LQFP, TQFP, VQFP" }
+    };
 
     return families;
 }
@@ -193,10 +192,12 @@ std::vector<std::string> IPC_WIZARD_MODEL::Validate() const
     }
 
     // The pins of a row run along the body
-    if( leaded.m_pinsY > 0 && ( leaded.m_pinsY - 1 ) * leaded.m_pitch + leaded.m_leadWidth.m_max > leaded.m_bodyY.m_max )
+    if( leaded.m_pinsY > 0
+        && ( leaded.m_pinsY - 1 ) * leaded.m_pitch + leaded.m_leadWidth.m_max > leaded.m_bodyY.m_max )
         errors.push_back( "The pins on a left or right side do not fit along D, the body length." );
 
-    if( leaded.m_pinsX > 0 && ( leaded.m_pinsX - 1 ) * leaded.m_pitch + leaded.m_leadWidth.m_max > leaded.m_bodyX.m_max )
+    if( leaded.m_pinsX > 0
+        && ( leaded.m_pinsX - 1 ) * leaded.m_pitch + leaded.m_leadWidth.m_max > leaded.m_bodyX.m_max )
         errors.push_back( "The pins on the top or bottom do not fit along E1, the body width." );
 
     if( leaded.m_leadWidth.m_max > leaded.m_pitch )
@@ -207,7 +208,7 @@ std::vector<std::string> IPC_WIZARD_MODEL::Validate() const
         // The model has to leave a land with a length
         LAND_PATTERN_OPTIONS options = m_options;
 
-        const LEAD_STYLE style = gullWing ? GullWingStyleForPitch( leaded.m_pitch ) : LEAD_STYLE::FLAT_NO_LEAD;
+        const LEAD_STYLE  style = gullWing ? GullWingStyleForPitch( leaded.m_pitch ) : LEAD_STYLE::FLAT_NO_LEAD;
         const LAND_EXTENT extent = CalculateLandExtent( style, options.m_density, options.m_process,
                                                         gullWing ? leaded.m_overallX : leaded.m_bodyX,
                                                         leaded.m_leadLength, leaded.m_leadWidth );

@@ -38,18 +38,14 @@
 class PCB_POINT : public BOARD_ITEM
 {
 public:
-
     PCB_POINT( BOARD_ITEM* aParent );
 
     /**
      * Construct a point at the given location.
      */
-    PCB_POINT( BOARD_ITEM* aParent, const VECTOR2I& aPos, const int aSize);
+    PCB_POINT( BOARD_ITEM* aParent, const VECTOR2I& aPos, const int aSize );
 
-    static inline bool ClassOf( const EDA_ITEM* aItem )
-    {
-        return aItem && PCB_POINT_T == aItem->Type();
-    }
+    static inline bool ClassOf( const EDA_ITEM* aItem ) { return aItem && PCB_POINT_T == aItem->Type(); }
 
     struct cmp_points
     {
@@ -70,7 +66,7 @@ public:
 
     void Move( const VECTOR2I& aMoveVector ) override { SetPosition( GetPosition() + aMoveVector ); }
 
-    double ViewGetLOD( int aLayer, const KIGFX::VIEW* aView ) const override;
+    double           ViewGetLOD( int aLayer, const KIGFX::VIEW* aView ) const override;
     std::vector<int> ViewGetLayers() const override;
 
     void Rotate( const VECTOR2I& aRotCentre, const EDA_ANGLE& aAngle ) override;
@@ -81,10 +77,7 @@ public:
 
     void Flip( const VECTOR2I& aCentre, FLIP_DIRECTION aFlipDirection ) override;
 
-    wxString GetClass() const override
-    {
-        return wxT( "PCB_POINT" );
-    }
+    wxString GetClass() const override { return wxT( "PCB_POINT" ); }
 
     bool HitTest( const VECTOR2I& aPosition, int aAccuracy = 0 ) const override;
     bool HitTest( const BOX2I& aRect, bool aContained, int aAccuracy = 0 ) const override;
@@ -92,8 +85,8 @@ public:
     // Virtual function
     const BOX2I GetBoundingBox() const override;
 
-    std::shared_ptr<SHAPE> GetEffectiveShape( PCB_LAYER_ID aLayer = UNDEFINED_LAYER,
-                                              FLASHING aFlash = FLASHING::DEFAULT,
+    std::shared_ptr<SHAPE> GetEffectiveShape( PCB_LAYER_ID     aLayer = UNDEFINED_LAYER,
+                                              FLASHING         aFlash = FLASHING::DEFAULT,
                                               DRC_CONSTRAINT_T aUsage = NULL_CONSTRAINT ) const override;
 
     wxString GetItemDescription( UNITS_PROVIDER* aUnitsProvider, bool aFull ) const override;
@@ -122,9 +115,8 @@ public:
      * @param ignoreLineWidth is used for edge cut items where the line width is only for
      *                        visualization
      */
-    void TransformShapeToPolygon( SHAPE_POLY_SET& aBuffer, PCB_LAYER_ID aLayer, int aClearance,
-                                  int aError, ERROR_LOC aErrorLoc,
-                                  bool ignoreLineWidth = false ) const override;
+    void TransformShapeToPolygon( SHAPE_POLY_SET& aBuffer, PCB_LAYER_ID aLayer, int aClearance, int aError,
+                                  ERROR_LOC aErrorLoc, bool ignoreLineWidth = false ) const override;
 
     double Similarity( const BOARD_ITEM& aBoardItem ) const override;
 

@@ -47,15 +47,16 @@
 #include <length_delay_calculation/length_delay_calculation.h>
 #include <pad.h>
 
-namespace PNS {
+namespace PNS
+{
 
 bool TOPOLOGY::SimplifyLine( LINE* aLine )
 {
     if( !aLine->IsLinked() || !aLine->SegmentCount() )
         return false;
 
-    LINKED_ITEM* root = aLine->GetLink( 0 );
-    LINE l = m_world->AssembleLine( root, nullptr, false, false, false );
+    LINKED_ITEM*     root = aLine->GetLink( 0 );
+    LINE             l = m_world->AssembleLine( root, nullptr, false, false, false );
     SHAPE_LINE_CHAIN simplified( l.CLine() );
 
     simplified.Simplify();
@@ -90,8 +91,10 @@ const TOPOLOGY::JOINT_SET TOPOLOGY::ConnectedJoints( const JOINT* aStart )
         {
             if( item->OfKind( ITEM::SEGMENT_T | ITEM::ARC_T ) )
             {
-                const JOINT* a = m_world->FindJoint( item->Anchor( 0 ), item );;
-                const JOINT* b = m_world->FindJoint( item->Anchor( 1 ), item );;
+                const JOINT* a = m_world->FindJoint( item->Anchor( 0 ), item );
+                ;
+                const JOINT* b = m_world->FindJoint( item->Anchor( 1 ), item );
+                ;
                 const JOINT* next = ( *a == *current ) ? b : a;
 
                 if( processed.find( next ) == processed.end() )
@@ -107,10 +110,10 @@ const TOPOLOGY::JOINT_SET TOPOLOGY::ConnectedJoints( const JOINT* aStart )
 }
 
 
-bool TOPOLOGY::NearestUnconnectedAnchorPoint( const LINE* aTrack, VECTOR2I& aPoint,
-                                              PNS_LAYER_RANGE& aLayers, ITEM*& aItem )
+bool TOPOLOGY::NearestUnconnectedAnchorPoint( const LINE* aTrack, VECTOR2I& aPoint, PNS_LAYER_RANGE& aLayers,
+                                              ITEM*& aItem )
 {
-    LINE track( *aTrack );
+    LINE     track( *aTrack );
     VECTOR2I end;
 
     if( !track.PointCount() )
@@ -124,12 +127,12 @@ bool TOPOLOGY::NearestUnconnectedAnchorPoint( const LINE* aTrack, VECTOR2I& aPoi
     const JOINT* jt = tmpNode->FindJoint( track.CLastPoint(), &track );
 
     if( !jt || m_world->GetRuleResolver()->NetCode( jt->Net() ) <= 0 )
-       return false;
+        return false;
 
     ITEM* connected = nullptr;
 
     if( ( !track.EndsWithVia() && jt->LinkCount() >= 2 )
-            || ( track.EndsWithVia() && jt->LinkCount() >= 3 ) ) // we got something connected
+        || ( track.EndsWithVia() && jt->LinkCount() >= 3 ) ) // we got something connected
     {
         // tmpNode's own track is freed on return, skip it to avoid a dangling anchor item
         for( ITEM* link : jt->LinkList() )
@@ -174,7 +177,7 @@ bool TOPOLOGY::LeadingRatLine( const LINE* aTrack, SHAPE_LINE_CHAIN& aRatLine )
     VECTOR2I end;
     // Ratline doesn't care about the layer
     PNS_LAYER_RANGE layers;
-    ITEM*       unusedItem;
+    ITEM*           unusedItem;
 
     if( !NearestUnconnectedAnchorPoint( aTrack, end, layers, unusedItem ) )
         return false;
@@ -265,8 +268,7 @@ ITEM* TOPOLOGY::NearestUnconnectedItem( const JOINT* aStart, int* aAnchor, int a
 }
 
 
-TOPOLOGY::PATH_RESULT TOPOLOGY::followBranch( const JOINT* aStartJoint, LINKED_ITEM* aPrev,
-                                              std::set<ITEM*>& aVisited,
+TOPOLOGY::PATH_RESULT TOPOLOGY::followBranch( const JOINT* aStartJoint, LINKED_ITEM* aPrev, std::set<ITEM*>& aVisited,
                                               bool aFollowLockedSegments )
 {
     using clock = std::chrono::steady_clock;
@@ -275,18 +277,18 @@ TOPOLOGY::PATH_RESULT TOPOLOGY::followBranch( const JOINT* aStartJoint, LINKED_I
     best.m_end = aStartJoint;
 
     const int timeoutMs = ADVANCED_CFG::GetCfg().m_FollowBranchTimeout;
-    auto startTime = clock::now();
+    auto      startTime = clock::now();
 
     // State for iterative DFS: current joint, previous item, accumulated path items,
     // accumulated length, and the set of visited joints for this path
     struct STATE
     {
-        const JOINT*            joint;
-        LINKED_ITEM*            prev;
-        ITEM_SET                pathItems;
-        int                     pathLength;
-        std::set<const JOINT*>  visitedJoints;
-        ITEM*                   via;
+        const JOINT*           joint;
+        LINKED_ITEM*           prev;
+        ITEM_SET               pathItems;
+        int                    pathLength;
+        std::set<const JOINT*> visitedJoints;
+        ITEM*                  via;
     };
 
     std::stack<STATE> stateStack;
@@ -304,13 +306,11 @@ TOPOLOGY::PATH_RESULT TOPOLOGY::followBranch( const JOINT* aStartJoint, LINKED_I
     while( !stateStack.empty() )
     {
         // Check timeout
-        auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(
-                clock::now() - startTime ).count();
+        auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>( clock::now() - startTime ).count();
 
         if( elapsed > timeoutMs )
         {
-            wxLogTrace( wxT( "PNS_TUNE" ),
-                        wxT( "followBranch: timeout after %lld ms, returning best path found" ),
+            wxLogTrace( wxT( "PNS_TUNE" ), wxT( "followBranch: timeout after %lld ms, returning best path found" ),
                         elapsed );
             break;
         }
@@ -319,7 +319,7 @@ TOPOLOGY::PATH_RESULT TOPOLOGY::followBranch( const JOINT* aStartJoint, LINKED_I
         stateStack.pop();
 
         const JOINT* joint = current.joint;
-        ITEM_SET links( joint->CLinks() );
+        ITEM_SET     links( joint->CLinks() );
 
         // Check for via at this joint
         ITEM* via = nullptr;
@@ -347,8 +347,7 @@ TOPOLOGY::PATH_RESULT TOPOLOGY::followBranch( const JOINT* aStartJoint, LINKED_I
             if( aVisited.contains( link ) )
                 continue;
 
-            LINE l = m_world->AssembleLine( static_cast<LINKED_ITEM*>( link ), nullptr,
-                                            false, aFollowLockedSegments );
+            LINE l = m_world->AssembleLine( static_cast<LINKED_ITEM*>( link ), nullptr, false, aFollowLockedSegments );
 
             if( l.CPoint( 0 ) != joint->Pos() )
                 l.Reverse();
@@ -392,16 +391,14 @@ TOPOLOGY::PATH_RESULT TOPOLOGY::followBranch( const JOINT* aStartJoint, LINKED_I
         }
     }
 
-    wxLogTrace( wxT( "PNS_TUNE" ),
-                wxT( "followBranch: completed with best path length=%d, %d items" ),
-                best.m_length, best.m_items.Size() );
+    wxLogTrace( wxT( "PNS_TUNE" ), wxT( "followBranch: completed with best path length=%d, %d items" ), best.m_length,
+                best.m_items.Size() );
 
     return best;
 }
 
 
-ITEM_SET TOPOLOGY::followTrivialPath( LINE* aLine2, const JOINT** aTerminalJointA,
-                                      const JOINT** aTerminalJointB,
+ITEM_SET TOPOLOGY::followTrivialPath( LINE* aLine2, const JOINT** aTerminalJointA, const JOINT** aTerminalJointB,
                                       bool aFollowLockedSegments )
 {
     assert( aLine2->IsLinked() );
@@ -410,8 +407,7 @@ ITEM_SET TOPOLOGY::followTrivialPath( LINE* aLine2, const JOINT** aTerminalJoint
     wxLogTrace( wxT( "PNS_TUNE" ), wxT( "followTrivialPath: initial line has %d segments, %zu links" ),
                 aLine2->SegmentCount(), aLine2->Links().size() );
     wxLogTrace( wxT( "PNS_TUNE" ), wxT( "followTrivialPath: line endpoints: (%d,%d) to (%d,%d)" ),
-                aLine2->CPoint( 0 ).x, aLine2->CPoint( 0 ).y,
-                aLine2->CLastPoint().x, aLine2->CLastPoint().y );
+                aLine2->CPoint( 0 ).x, aLine2->CPoint( 0 ).y, aLine2->CLastPoint().x, aLine2->CLastPoint().y );
 
     ITEM_SET path;
     path.Add( *aLine2 );
@@ -424,17 +420,17 @@ ITEM_SET TOPOLOGY::followTrivialPath( LINE* aLine2, const JOINT** aTerminalJoint
     const JOINT* jtA = m_world->FindJoint( aLine2->CPoint( 0 ), aLine2 );
     const JOINT* jtB = m_world->FindJoint( aLine2->CLastPoint(), aLine2 );
 
-    wxLogTrace( wxT( "PNS_TUNE" ), wxT( "followTrivialPath: LEFT branch starting from joint at (%d,%d)" ),
-                jtA->Pos().x, jtA->Pos().y );
+    wxLogTrace( wxT( "PNS_TUNE" ), wxT( "followTrivialPath: LEFT branch starting from joint at (%d,%d)" ), jtA->Pos().x,
+                jtA->Pos().y );
     PATH_RESULT left = followBranch( jtA, aLine2->Links().front(), visited, aFollowLockedSegments );
-    wxLogTrace( wxT( "PNS_TUNE" ), wxT( "followTrivialPath: LEFT branch result: length=%d, %d items" ),
-                left.m_length, left.m_items.Size() );
+    wxLogTrace( wxT( "PNS_TUNE" ), wxT( "followTrivialPath: LEFT branch result: length=%d, %d items" ), left.m_length,
+                left.m_items.Size() );
 
     wxLogTrace( wxT( "PNS_TUNE" ), wxT( "followTrivialPath: RIGHT branch starting from joint at (%d,%d)" ),
                 jtB->Pos().x, jtB->Pos().y );
     PATH_RESULT right = followBranch( jtB, aLine2->Links().back(), visited, aFollowLockedSegments );
-    wxLogTrace( wxT( "PNS_TUNE" ), wxT( "followTrivialPath: RIGHT branch result: length=%d, %d items" ),
-                right.m_length, right.m_items.Size() );
+    wxLogTrace( wxT( "PNS_TUNE" ), wxT( "followTrivialPath: RIGHT branch result: length=%d, %d items" ), right.m_length,
+                right.m_items.Size() );
 
     if( aTerminalJointA )
         *aTerminalJointA = left.m_end;
@@ -486,9 +482,11 @@ ITEM_SET TOPOLOGY::followTrivialPath( LINE* aLine2, const JOINT** aTerminalJoint
     wxLogTrace( wxT( "PNS_TUNE" ), wxT( "=== followTrivialPath SUMMARY ===" ) );
     wxLogTrace( wxT( "PNS_TUNE" ), wxT( "Starting segment count: %d" ), initialSegCount );
     wxLogTrace( wxT( "PNS_TUNE" ), wxT( "Left branch: %d segments, length=%d" ), leftSegCount, left.m_length );
-    wxLogTrace( wxT( "PNS_TUNE" ), wxT( "Initial line: %d segments, length=%lld" ), initialSegCount, aLine2->CLine().Length() );
+    wxLogTrace( wxT( "PNS_TUNE" ), wxT( "Initial line: %d segments, length=%lld" ), initialSegCount,
+                aLine2->CLine().Length() );
     wxLogTrace( wxT( "PNS_TUNE" ), wxT( "Right branch: %d segments, length=%d" ), rightSegCount, right.m_length );
-    wxLogTrace( wxT( "PNS_TUNE" ), wxT( "Total segments in path: %d" ), leftSegCount + initialSegCount + rightSegCount );
+    wxLogTrace( wxT( "PNS_TUNE" ), wxT( "Total segments in path: %d" ),
+                leftSegCount + initialSegCount + rightSegCount );
     wxLogTrace( wxT( "PNS_TUNE" ), wxT( "Total path length: %d" ), totalLength );
     wxLogTrace( wxT( "PNS_TUNE" ), wxT( "Total items in result: %d" ), path.Size() );
     wxLogTrace( wxT( "PNS_TUNE" ), wxT( "=== followTrivialPath END ===" ) );
@@ -498,22 +496,21 @@ ITEM_SET TOPOLOGY::followTrivialPath( LINE* aLine2, const JOINT** aTerminalJoint
 }
 
 
-const ITEM_SET TOPOLOGY::AssembleTrivialPath( ITEM* aStart,
-                                              std::pair<const JOINT*, const JOINT*>* aTerminalJoints,
+const ITEM_SET TOPOLOGY::AssembleTrivialPath( ITEM* aStart, std::pair<const JOINT*, const JOINT*>* aTerminalJoints,
                                               bool aFollowLockedSegments )
 {
     wxLogTrace( wxT( "PNS_TUNE" ), wxT( "*** AssembleTrivialPath: START ***" ) );
-    wxLogTrace( wxT( "PNS_TUNE" ), wxT( "AssembleTrivialPath: aStart=%p, kind=%s" ),
-                aStart, aStart->KindStr().c_str() );
+    wxLogTrace( wxT( "PNS_TUNE" ), wxT( "AssembleTrivialPath: aStart=%p, kind=%s" ), aStart,
+                aStart->KindStr().c_str() );
 
-    ITEM_SET        path;
-    LINKED_ITEM*    seg = nullptr;
+    ITEM_SET     path;
+    LINKED_ITEM* seg = nullptr;
 
     if( aStart->Kind() == ITEM::VIA_T )
     {
         wxLogTrace( wxT( "PNS_TUNE" ), wxT( "AssembleTrivialPath: starting from VIA" ) );
         VIA*         via = static_cast<VIA*>( aStart );
-        const JOINT* jt  = m_world->FindJoint( via->Pos(), via );
+        const JOINT* jt = m_world->FindJoint( via->Pos(), via );
 
         if( !jt->IsNonFanoutVia() )
         {
@@ -726,7 +723,7 @@ TOPOLOGY::WALK_RESULT TOPOLOGY::walkTuningPath( ROUTER_IFACE* aRouterIface, LINE
 
                 VECTOR2I ep = current.endpoint;
                 bool     startNear = ( contLine.CPoint( 0 ) - ep ).SquaredEuclideanNorm()
-                                 <= ( contLine.CLastPoint() - ep ).SquaredEuclideanNorm();
+                                     <= ( contLine.CLastPoint() - ep ).SquaredEuclideanNorm();
 
                 STATE nextState;
                 nextState.endpoint = startNear ? contLine.CLastPoint() : contLine.CPoint( 0 );
@@ -766,7 +763,7 @@ TOPOLOGY::WALK_RESULT TOPOLOGY::walkTuningPath( ROUTER_IFACE* aRouterIface, LINE
             {
                 VECTOR2I ep = current.endpoint;
                 bool     startNearVia = ( contLine.CPoint( 0 ) - ep ).SquaredEuclideanNorm()
-                                    <= ( contLine.CLastPoint() - ep ).SquaredEuclideanNorm();
+                                        <= ( contLine.CLastPoint() - ep ).SquaredEuclideanNorm();
 
                 VECTOR2I forwardEndpoint = startNearVia ? contLine.CLastPoint() : contLine.CPoint( 0 );
 
@@ -774,9 +771,9 @@ TOPOLOGY::WALK_RESULT TOPOLOGY::walkTuningPath( ROUTER_IFACE* aRouterIface, LINE
 
                 if( const BOARD_ITEM* parent = via->Parent(); parent && parent->Type() == PCB_VIA_T )
                 {
-                    const PCB_VIA*      pcbVia = static_cast<const PCB_VIA*>( parent );
-                    SHAPE_LINE_CHAIN    clipped = contLine.Line();
-                    const PCB_LAYER_ID  pcbLayer = aRouterIface->GetBoardLayerFromPNSLayer( contLine.Layer() );
+                    const PCB_VIA*     pcbVia = static_cast<const PCB_VIA*>( parent );
+                    SHAPE_LINE_CHAIN   clipped = contLine.Line();
+                    const PCB_LAYER_ID pcbLayer = aRouterIface->GetBoardLayerFromPNSLayer( contLine.Layer() );
 
                     LENGTH_DELAY_CALCULATION::OptimiseTraceInVia( clipped, pcbVia, pcbLayer );
                     contLength = clipped.Length();
@@ -830,8 +827,7 @@ const ITEM_SET TOPOLOGY::AssembleTuningPath( ROUTER_IFACE* aRouterIface, ITEM* a
 {
     wxLogTrace( wxT( "PNS_TUNE" ), wxT( "" ) );
     wxLogTrace( wxT( "PNS_TUNE" ), wxT( "########## AssembleTuningPath: START ##########" ) );
-    wxLogTrace( wxT( "PNS_TUNE" ), wxT( "AssembleTuningPath: aStart=%p, kind=%s" ),
-                aStart, aStart->KindStr().c_str() );
+    wxLogTrace( wxT( "PNS_TUNE" ), wxT( "AssembleTuningPath: aStart=%p, kind=%s" ), aStart, aStart->KindStr().c_str() );
 
     LINKED_ITEM* seg = nullptr;
 
@@ -1071,7 +1067,7 @@ const ITEM_SET TOPOLOGY::ConnectedItems( ITEM* aStart [[maybe_unused]], int aKin
 }
 
 
-bool commonParallelProjection( SEG p, SEG n, SEG &pClip, SEG& nClip );
+bool commonParallelProjection( SEG p, SEG n, SEG& pClip, SEG& nClip );
 
 
 bool TOPOLOGY::AssembleDiffPair( ITEM* aStart, DIFF_PAIR& aPair )
@@ -1206,7 +1202,7 @@ bool TOPOLOGY::AssembleDiffPair( ITEM* aStart, DIFF_PAIR& aPair )
     if( refItem && refItem->Kind() == ITEM::SEGMENT_T )
     {
         // Segments are parallel -> compute pair gap
-        const VECTOR2I refDir       = refItem->Anchor( 1 ) - refItem->Anchor( 0 );
+        const VECTOR2I refDir = refItem->Anchor( 1 ) - refItem->Anchor( 0 );
         const VECTOR2I displacement = refItem->Anchor( 1 ) - coupledItem->Anchor( 1 );
         gap = (int) std::abs( refDir.Cross( displacement ) / refDir.EuclideanNorm() ) - lp.Width();
     }
@@ -1223,9 +1219,10 @@ bool TOPOLOGY::AssembleDiffPair( ITEM* aStart, DIFF_PAIR& aPair )
     return true;
 }
 
-const TOPOLOGY::CLUSTER TOPOLOGY::AssembleCluster( ITEM* aStart, int aLayer, double aAreaExpansionLimit, NET_HANDLE aExcludedNet, int aOverrideClearance )
+const TOPOLOGY::CLUSTER TOPOLOGY::AssembleCluster( ITEM* aStart, int aLayer, double aAreaExpansionLimit,
+                                                   NET_HANDLE aExcludedNet, int aOverrideClearance )
 {
-    CLUSTER cluster;
+    CLUSTER           cluster;
     std::deque<ITEM*> pending;
 
     COLLISION_SEARCH_OPTIONS opts;
@@ -1249,7 +1246,7 @@ const TOPOLOGY::CLUSTER TOPOLOGY::AssembleCluster( ITEM* aStart, int aLayer, dou
             break;
 
         NODE::OBSTACLES obstacles;
-        ITEM* top = pending.front();
+        ITEM*           top = pending.front();
 
         pending.pop_front();
 
@@ -1264,7 +1261,8 @@ const TOPOLOGY::CLUSTER TOPOLOGY::AssembleCluster( ITEM* aStart, int aLayer, dou
 
         for( const OBSTACLE& obs : obstacles )
         {
-            bool trackOnTrack = ( obs.m_item->Net() != top->Net() ) &&  obs.m_item->OfKind( ITEM::SEGMENT_T ) && top->OfKind( ITEM::SEGMENT_T );
+            bool trackOnTrack = ( obs.m_item->Net() != top->Net() ) && obs.m_item->OfKind( ITEM::SEGMENT_T )
+                                && top->OfKind( ITEM::SEGMENT_T );
 
             if( trackOnTrack )
                 continue;
@@ -1291,8 +1289,8 @@ const TOPOLOGY::CLUSTER TOPOLOGY::AssembleCluster( ITEM* aStart, int aLayer, dou
                     break;
             }
 
-            if( processed.find( obs.m_item ) == processed.end() &&
-                obs.m_item->Layers().Overlaps( aLayer ) && !( obs.m_item->Marker() & MK_HEAD ) )
+            if( processed.find( obs.m_item ) == processed.end() && obs.m_item->Layers().Overlaps( aLayer )
+                && !( obs.m_item->Marker() & MK_HEAD ) )
             {
                 processed.insert( obs.m_item );
                 cluster.m_items.push_back( obs.m_item );
@@ -1304,4 +1302,4 @@ const TOPOLOGY::CLUSTER TOPOLOGY::AssembleCluster( ITEM* aStart, int aLayer, dou
     return cluster;
 }
 
-}
+} // namespace PNS

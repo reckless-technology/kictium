@@ -68,7 +68,7 @@ bool PCB_SELECTION_CONDITIONS::sameNetFunc( const SELECTION& aSelection, bool aA
     if( aSelection.Empty() )
         return false;
 
-    int netcode = -1;   // -1 stands for 'net code is not yet determined'
+    int netcode = -1; // -1 stands for 'net code is not yet determined'
 
     for( const EDA_ITEM* aitem : aSelection )
     {
@@ -121,7 +121,7 @@ bool PCB_SELECTION_CONDITIONS::sameLayerFunc( const SELECTION& aSelection )
         const BOARD_ITEM* item = static_cast<const BOARD_ITEM*>( i );
         layerSet &= item->GetLayerSet();
 
-        if( !layerSet.any() )       // there are no common layers left
+        if( !layerSet.any() ) // there are no common layers left
             return false;
     }
 

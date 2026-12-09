@@ -39,4 +39,4 @@ class TRANSFORM;
  */
 extern TRANSFORM DefaultTransform;
 
-#endif    // _GENERAL_H_
+#endif // _GENERAL_H_

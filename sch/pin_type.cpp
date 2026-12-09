@@ -269,5 +269,3 @@ wxString PinOrientationName( PIN_ORIENTATION aOrientation )
 
     return it->second.name;
 }
-
-

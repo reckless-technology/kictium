@@ -22,7 +22,7 @@
 #include <map>
 #include <memory>
 #include <vector>
-#include <wx/bitmap.h>          // Needed for the auibar include
+#include <wx/bitmap.h> // Needed for the auibar include
 #include <wx/aui/auibar.h>
 #include <wx/aui/framemanager.h>
 #include <wx/popupwin.h>
@@ -163,29 +163,28 @@ public:
     /**
      * Set the action group that this palette contains the actions for
      */
-    void SetGroup( ACTION_GROUP* aGroup ) { m_group = aGroup; }
+    void          SetGroup( ACTION_GROUP* aGroup ) { m_group = aGroup; }
     ACTION_GROUP* GetGroup() { return m_group; }
 
 #ifdef __WXMSW__
-    bool MSWHandleMessage( WXLRESULT* aResult, WXUINT aMessage, WXWPARAM aWParam,
-                           WXLPARAM aLParam ) override;
+    bool MSWHandleMessage( WXLRESULT* aResult, WXUINT aMessage, WXWPARAM aWParam, WXLPARAM aLParam ) override;
 #endif
 
 protected:
     void onCharHook( wxKeyEvent& aEvent );
 
     /// The group that the buttons in the palette are part of
-     ACTION_GROUP* m_group;
+    ACTION_GROUP* m_group;
 
     /// The size each button on the toolbar should be
-    wxRect         m_buttonSize;
+    wxRect m_buttonSize;
 
     /// True if the palette uses vertical buttons, false for horizontal buttons
-    bool           m_isVertical;
+    bool m_isVertical;
 
-    wxPanel*       m_panel;
-    wxBoxSizer*    m_mainSizer;
-    wxBoxSizer*    m_buttonSizer;
+    wxPanel*    m_panel;
+    wxBoxSizer* m_mainSizer;
+    wxBoxSizer* m_buttonSizer;
 
     /// The buttons that act as the toolbar on the palette
     std::map<int, BITMAP_BUTTON*> m_buttons;
@@ -200,9 +199,8 @@ class ACTION_TOOLBAR_CONTROL;
 class ACTION_TOOLBAR : public wxAuiToolBar
 {
 public:
-    ACTION_TOOLBAR( EDA_BASE_FRAME* parent, wxWindowID id = wxID_ANY,
-                    const wxPoint& pos = wxDefaultPosition, const wxSize& size = wxDefaultSize,
-                    long style = wxAUI_TB_DEFAULT_STYLE );
+    ACTION_TOOLBAR( EDA_BASE_FRAME* parent, wxWindowID id = wxID_ANY, const wxPoint& pos = wxDefaultPosition,
+                    const wxSize& size = wxDefaultSize, long style = wxAUI_TB_DEFAULT_STYLE );
 
     virtual ~ACTION_TOOLBAR();
 
@@ -235,8 +233,7 @@ public:
      * @param aIsToggleEntry makes the toolbar item a toggle entry when true.
      * @param aIsCancellable when true, cancels the tool if clicked when tool is active.
      */
-    void Add( const TOOL_ACTION& aAction, bool aIsToggleEntry,
-              bool aIsCancellable = false );
+    void Add( const TOOL_ACTION& aAction, bool aIsToggleEntry, bool aIsCancellable = false );
 
     /**
      * Add a large button such as used in the KiCad Manager Frame's launch bar.
@@ -407,7 +404,7 @@ protected:
     /// Handle the palette timer triggering
     void onTimerDone( wxTimerEvent& aEvent );
 
-    void onThemeChanged( wxSysColourChangedEvent &aEvent );
+    void onThemeChanged( wxSysColourChangedEvent& aEvent );
 
     /// Render the triangle in the lower-right corner that represents that an action palette
     /// is available for an item
@@ -417,16 +414,16 @@ protected:
 
 protected:
     // Timer used to determine when the palette should be opened after a group item is pressed
-    EDA_BASE_FRAME*         m_parent;
-    wxTimer*                m_paletteTimer;
+    EDA_BASE_FRAME* m_parent;
+    wxTimer*        m_paletteTimer;
 
     wxAuiManager*           m_auiManager;
     TOOL_MANAGER*           m_toolManager;
     ACTION_TOOLBAR_PALETTE* m_palette;
 
-    std::map<int, bool>                m_toolKinds;
-    std::map<int, bool>                m_toolCancellable;
-    std::map<int, const TOOL_ACTION*>  m_toolActions;
+    std::map<int, bool>               m_toolKinds;
+    std::map<int, bool>               m_toolCancellable;
+    std::map<int, const TOOL_ACTION*> m_toolActions;
 
     /// IDs for all the control items in this toolbar
     std::vector<int> m_controlIDs;
@@ -445,7 +442,7 @@ protected:
  * add the controls to the toolbar, instead they should use the `ACTION_TOOLBAR::Add` functions
  * to ensure proper registration of the control.
  */
-typedef std::function<void ( ACTION_TOOLBAR* )> ACTION_TOOLBAR_CONTROL_FACTORY;
+typedef std::function<void( ACTION_TOOLBAR* )> ACTION_TOOLBAR_CONTROL_FACTORY;
 
 
 /**
@@ -454,12 +451,12 @@ typedef std::function<void ( ACTION_TOOLBAR* )> ACTION_TOOLBAR_CONTROL_FACTORY;
 class ACTION_TOOLBAR_CONTROL
 {
 public:
-    ACTION_TOOLBAR_CONTROL( const std::string& aName, const wxString& aUiName,
-                            const wxString& aDescription, std::vector<FRAME_T> aSupportedContexts ) :
-        m_name( aName ),
-        m_uiname( aUiName ),
-        m_description( aDescription ),
-        m_supportedContexts( aSupportedContexts )
+    ACTION_TOOLBAR_CONTROL( const std::string& aName, const wxString& aUiName, const wxString& aDescription,
+                            std::vector<FRAME_T> aSupportedContexts ) :
+            m_name( aName ),
+            m_uiname( aUiName ),
+            m_description( aDescription ),
+            m_supportedContexts( aSupportedContexts )
     {
         wxASSERT_MSG( aName.starts_with( "control" ),
                       wxString::Format( "Control name \"%s\" must start with \"control\"", aName ) );
@@ -468,8 +465,8 @@ public:
     }
 
     const std::string& GetName() const { return m_name; }
-    const wxString& GetUiName() const { return m_uiname; }
-    const wxString& GetDescription() const { return m_description; }
+    const wxString&    GetUiName() const { return m_uiname; }
+    const wxString&    GetDescription() const { return m_description; }
 
     bool SupportedFor( FRAME_T aFrame ) const
     {

@@ -40,21 +40,21 @@
 
 
 FOOTPRINT_NAME_VALIDATOR::FOOTPRINT_NAME_VALIDATOR( wxString* aValue ) :
-    wxTextValidator( wxFILTER_EXCLUDE_CHAR_LIST, aValue )
+        wxTextValidator( wxFILTER_EXCLUDE_CHAR_LIST, aValue )
 {
     SetCharExcludes( GetLibFilenameForbiddenChars() );
 }
 
 
 ENV_VAR_NAME_VALIDATOR::ENV_VAR_NAME_VALIDATOR( wxString* aValue [[maybe_unused]] ) :
-    wxTextValidator()
+        wxTextValidator()
 {
     Connect( wxEVT_CHAR, wxKeyEventHandler( ENV_VAR_NAME_VALIDATOR::OnChar ) );
 }
 
 
-ENV_VAR_NAME_VALIDATOR::ENV_VAR_NAME_VALIDATOR( const ENV_VAR_NAME_VALIDATOR& val )
-    : wxTextValidator()
+ENV_VAR_NAME_VALIDATOR::ENV_VAR_NAME_VALIDATOR( const ENV_VAR_NAME_VALIDATOR& val ) :
+        wxTextValidator()
 {
     wxValidator::Copy( val );
 
@@ -68,7 +68,7 @@ ENV_VAR_NAME_VALIDATOR::~ENV_VAR_NAME_VALIDATOR()
 }
 
 
-void ENV_VAR_NAME_VALIDATOR::OnChar( wxKeyEvent& aEvent  )
+void ENV_VAR_NAME_VALIDATOR::OnChar( wxKeyEvent& aEvent )
 {
     if( !m_validatorWindow )
     {
@@ -126,7 +126,7 @@ void ENV_VAR_NAME_VALIDATOR::OnChar( wxKeyEvent& aEvent  )
             if( textCtrl )
             {
                 textCtrl->Connect( textCtrl->GetId(), wxEVT_COMMAND_TEXT_UPDATED,
-                        wxCommandEventHandler( ENV_VAR_NAME_VALIDATOR::OnTextChanged ) );
+                                   wxCommandEventHandler( ENV_VAR_NAME_VALIDATOR::OnTextChanged ) );
             }
         }
 
@@ -158,9 +158,9 @@ void ENV_VAR_NAME_VALIDATOR::OnTextChanged( wxCommandEvent& event )
 }
 
 
-NETNAME_VALIDATOR::NETNAME_VALIDATOR( wxString *aVal [[maybe_unused]] ) :
-         wxTextValidator(),
-         m_allowSpaces( true )
+NETNAME_VALIDATOR::NETNAME_VALIDATOR( wxString* aVal [[maybe_unused]] ) :
+        wxTextValidator(),
+        m_allowSpaces( true )
 {
 }
 
@@ -179,15 +179,15 @@ NETNAME_VALIDATOR::NETNAME_VALIDATOR( bool aAllowSpaces ) :
 }
 
 
-bool NETNAME_VALIDATOR::Validate( wxWindow *aParent )
+bool NETNAME_VALIDATOR::Validate( wxWindow* aParent )
 {
     // If window is disabled, simply return
-    if ( !m_validatorWindow->IsEnabled() )
+    if( !m_validatorWindow->IsEnabled() )
         return true;
 
-    wxTextEntry * const text = GetTextEntry();
+    wxTextEntry* const text = GetTextEntry();
 
-    if ( !text )
+    if( !text )
         return false;
 
     const wxString& errormsg = IsValid( text->GetValue() );
@@ -251,9 +251,7 @@ FIELD_VALIDATOR::FIELD_VALIDATOR( FIELD_T aFieldId, wxString* aValue ) :
     long style = GetStyle();
 
     // The reference, sheetname and sheetfilename fields cannot be empty.
-    if( aFieldId == FIELD_T::REFERENCE
-        || aFieldId == FIELD_T::SHEET_NAME
-        || aFieldId == FIELD_T::SHEET_FILENAME )
+    if( aFieldId == FIELD_T::REFERENCE || aFieldId == FIELD_T::SHEET_NAME || aFieldId == FIELD_T::SHEET_FILENAME )
     {
         style |= wxFILTER_EMPTY;
     }
@@ -304,9 +302,9 @@ wxString GetFieldValidationErrorMessage( FIELD_T aFieldId, const wxString& aValu
     {
         switch( aFieldId )
         {
-        case FIELD_T::SHEET_NAME:     msg = _( "A sheet must have a name." );               break;
-        case FIELD_T::SHEET_FILENAME: msg = _( "A sheet must have a file specified." );     break;
-        default:                      msg = _( "The value of the field cannot be empty." ); break;
+        case FIELD_T::SHEET_NAME: msg = _( "A sheet must have a name." ); break;
+        case FIELD_T::SHEET_FILENAME: msg = _( "A sheet must have a file specified." ); break;
+        default: msg = _( "The value of the field cannot be empty." ); break;
         }
     }
 
@@ -361,9 +359,7 @@ wxString GetFieldValidationErrorMessage( FIELD_T aFieldId, const wxString& aValu
                 msg.Printf( _( "The reference designator cannot contain %s character(s)." ), badChars );
                 break;
 
-            case FIELD_T::VALUE:
-                msg.Printf( _( "The value field cannot contain %s character(s)." ), badChars );
-                break;
+            case FIELD_T::VALUE: msg.Printf( _( "The value field cannot contain %s character(s)." ), badChars ); break;
 
             case FIELD_T::FOOTPRINT:
                 msg.Printf( _( "The footprint field cannot contain %s character(s)." ), badChars );
@@ -385,9 +381,7 @@ wxString GetFieldValidationErrorMessage( FIELD_T aFieldId, const wxString& aValu
                 msg.Printf( _( "The reference suffix cannot contain %s character(s)." ), badChars );
                 break;
 
-            default:
-                msg.Printf( _( "The field cannot contain %s character(s)." ), badChars );
-                break;
+            default: msg.Printf( _( "The field cannot contain %s character(s)." ), badChars ); break;
             };
         }
     }

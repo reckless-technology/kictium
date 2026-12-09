@@ -62,23 +62,23 @@ const wxChar* EDA_3D_MODEL_VIEWER::m_logTrace = wxT( "KI_TRACE_EDA_3D_MODEL_VIEW
 
 
 BEGIN_EVENT_TABLE( EDA_3D_MODEL_VIEWER, wxGLCanvas )
-    EVT_PAINT( EDA_3D_MODEL_VIEWER::OnPaint )
+EVT_PAINT( EDA_3D_MODEL_VIEWER::OnPaint )
 
-    // mouse events
-    EVT_LEFT_DOWN( EDA_3D_MODEL_VIEWER::OnLeftDown )
-    EVT_LEFT_UP( EDA_3D_MODEL_VIEWER::OnLeftUp )
-    EVT_MIDDLE_UP( EDA_3D_MODEL_VIEWER::OnMiddleUp )
-    EVT_MIDDLE_DOWN( EDA_3D_MODEL_VIEWER::OnMiddleDown)
-    EVT_RIGHT_DOWN( EDA_3D_MODEL_VIEWER::OnRightClick )
-    EVT_MOUSEWHEEL( EDA_3D_MODEL_VIEWER::OnMouseWheel )
-    EVT_MOTION( EDA_3D_MODEL_VIEWER::OnMouseMove )
+// mouse events
+EVT_LEFT_DOWN( EDA_3D_MODEL_VIEWER::OnLeftDown )
+EVT_LEFT_UP( EDA_3D_MODEL_VIEWER::OnLeftUp )
+EVT_MIDDLE_UP( EDA_3D_MODEL_VIEWER::OnMiddleUp )
+EVT_MIDDLE_DOWN( EDA_3D_MODEL_VIEWER::OnMiddleDown )
+EVT_RIGHT_DOWN( EDA_3D_MODEL_VIEWER::OnRightClick )
+EVT_MOUSEWHEEL( EDA_3D_MODEL_VIEWER::OnMouseWheel )
+EVT_MOTION( EDA_3D_MODEL_VIEWER::OnMouseMove )
 
 #ifdef USE_OSX_MAGNIFY_EVENT
-     EVT_MAGNIFY(   EDA_3D_MODEL_VIEWER::OnMagnify )
+EVT_MAGNIFY( EDA_3D_MODEL_VIEWER::OnMagnify )
 #endif
 
-    // other events
-    EVT_ERASE_BACKGROUND( EDA_3D_MODEL_VIEWER::OnEraseBackground )
+// other events
+EVT_ERASE_BACKGROUND( EDA_3D_MODEL_VIEWER::OnEraseBackground )
 END_EVENT_TABLE()
 
 
@@ -90,9 +90,8 @@ END_EVENT_TABLE()
 
 EDA_3D_MODEL_VIEWER::EDA_3D_MODEL_VIEWER( wxWindow* aParent, const wxGLAttributes& aGLAttribs,
                                           S3D_CACHE* aCacheManager ) :
-        HIDPI_GL_CANVAS( EDA_DRAW_PANEL_GAL::GetVcSettings(), aParent, aGLAttribs, wxID_ANY,
-                         wxDefaultPosition, wxDefaultSize,
-                         wxFULL_REPAINT_ON_RESIZE ),
+        HIDPI_GL_CANVAS( EDA_DRAW_PANEL_GAL::GetVcSettings(), aParent, aGLAttribs, wxID_ANY, wxDefaultPosition,
+                         wxDefaultSize, wxFULL_REPAINT_ON_RESIZE ),
         m_trackBallCamera( RANGE_SCALE_3D * 4.0f ),
         m_cacheManager( aCacheManager )
 {
@@ -148,8 +147,8 @@ void EDA_3D_MODEL_VIEWER::Set3DModel( const S3DMODEL& a3DModel )
 
     m_3d_model = nullptr;
 
-    if( ( a3DModel.m_Materials != nullptr ) && ( a3DModel.m_Meshes != nullptr )
-      && ( a3DModel.m_MaterialsSize > 0 ) && ( a3DModel.m_MeshesSize > 0 ) )
+    if( ( a3DModel.m_Materials != nullptr ) && ( a3DModel.m_Meshes != nullptr ) && ( a3DModel.m_MaterialsSize > 0 )
+        && ( a3DModel.m_MeshesSize > 0 ) )
     {
         m_3d_model = &a3DModel;
         m_reload_is_needed = true;
@@ -159,7 +158,7 @@ void EDA_3D_MODEL_VIEWER::Set3DModel( const S3DMODEL& a3DModel )
 }
 
 
-void EDA_3D_MODEL_VIEWER::Set3DModel( const wxString& aModelPathName)
+void EDA_3D_MODEL_VIEWER::Set3DModel( const wxString& aModelPathName )
 {
     wxLogTrace( m_logTrace, wxT( "EDA_3D_MODEL_VIEWER::Set3DModel with a wxString" ) );
 
@@ -168,7 +167,7 @@ void EDA_3D_MODEL_VIEWER::Set3DModel( const wxString& aModelPathName)
         const S3DMODEL* model = m_cacheManager->GetModel( aModelPathName, wxEmptyString, {} );
 
         if( model )
-            Set3DModel( (const S3DMODEL &)*model );
+            Set3DModel( (const S3DMODEL&) *model );
         else
             Clear3DModel();
     }
@@ -220,8 +219,8 @@ bool EDA_3D_MODEL_VIEWER::ogl_initialize()
 
     // Setup light
     // https://www.opengl.org/sdk/docs/man2/xhtml/glLight.xml
-    const GLfloat ambient[]  = { 0.01f, 0.01f, 0.01f, 1.0f };
-    const GLfloat diffuse[]  = { 1.0f, 1.0f, 1.0f, 1.0f };
+    const GLfloat ambient[] = { 0.01f, 0.01f, 0.01f, 1.0f };
+    const GLfloat diffuse[] = { 1.0f, 1.0f, 1.0f, 1.0f };
     const GLfloat specular[] = { 1.0f, 1.0f, 1.0f, 1.0f };
 
     // defines a directional light that points along the negative z-axis
@@ -229,8 +228,8 @@ bool EDA_3D_MODEL_VIEWER::ogl_initialize()
 
     const GLfloat lmodel_ambient[] = { 0.0f, 0.0f, 0.0f, 1.0f };
 
-    glLightfv( GL_LIGHT0, GL_AMBIENT,  ambient );
-    glLightfv( GL_LIGHT0, GL_DIFFUSE,  diffuse );
+    glLightfv( GL_LIGHT0, GL_AMBIENT, ambient );
+    glLightfv( GL_LIGHT0, GL_DIFFUSE, diffuse );
     glLightfv( GL_LIGHT0, GL_SPECULAR, specular );
     glLightfv( GL_LIGHT0, GL_POSITION, position );
     glLightModelfv( GL_LIGHT_MODEL_AMBIENT, lmodel_ambient );
@@ -247,7 +246,7 @@ void EDA_3D_MODEL_VIEWER::ogl_set_arrow_material()
     const SFVEC4F specular = SFVEC4F( 0.1f, 0.1f, 0.1f, 1.0f );
 
     glMaterialfv( GL_FRONT_AND_BACK, GL_SPECULAR, &specular.r );
-    glMaterialf(  GL_FRONT_AND_BACK, GL_SHININESS, 96.0f );
+    glMaterialf( GL_FRONT_AND_BACK, GL_SHININESS, 96.0f );
 }
 
 
@@ -311,13 +310,12 @@ void EDA_3D_MODEL_VIEWER::OnPaint( wxPaintEvent& event )
         wxLogTrace( m_logTrace, wxT( "EDA_3D_MODEL_VIEWER::OnPaint m_reload_is_needed" ) );
 
         m_reload_is_needed = false;
-        m_ogl_3dmodel      = new MODEL_3D( *m_3d_model, MATERIAL_MODE::NORMAL );
+        m_ogl_3dmodel = new MODEL_3D( *m_3d_model, MATERIAL_MODE::NORMAL );
 
         // It convert a model as it was a board, so get the max size dimension of the board
         // and compute the conversion scale
         m_BiuTo3dUnits =
-                (double) RANGE_SCALE_3D
-                / ( (double) m_ogl_3dmodel->GetBBox().GetMaxDimension() * UNITS3D_TO_UNITSPCB );
+                (double) RANGE_SCALE_3D / ( (double) m_ogl_3dmodel->GetBBox().GetMaxDimension() * UNITS3D_TO_UNITSPCB );
     }
 
     glViewport( 0, 0, clientSize.x, clientSize.y );
@@ -345,8 +343,7 @@ void EDA_3D_MODEL_VIEWER::OnPaint( wxPaintEvent& event )
 
         double modelunit_to_3d_units_factor = m_BiuTo3dUnits * UNITS3D_TO_UNITSPCB;
 
-        glScaled( modelunit_to_3d_units_factor, modelunit_to_3d_units_factor,
-                  modelunit_to_3d_units_factor );
+        glScaled( modelunit_to_3d_units_factor, modelunit_to_3d_units_factor, modelunit_to_3d_units_factor );
 
         // Center model in the render viewport
         const SFVEC3F model_center = m_ogl_3dmodel->GetBBox().GetCenter();
@@ -372,7 +369,7 @@ void EDA_3D_MODEL_VIEWER::OnPaint( wxPaintEvent& event )
     }
 
     // YxY squared view port
-    glViewport( 0, 0, clientSize.y / 8 , clientSize.y / 8 );
+    glViewport( 0, 0, clientSize.y / 8, clientSize.y / 8 );
     glClear( GL_DEPTH_BUFFER_BIT );
 
     glMatrixMode( GL_PROJECTION );
@@ -382,8 +379,7 @@ void EDA_3D_MODEL_VIEWER::OnPaint( wxPaintEvent& event )
     glMatrixMode( GL_MODELVIEW );
     glLoadIdentity();
 
-    const glm::mat4 TranslationMatrix = glm::translate( glm::mat4(1.0f),
-                                                        SFVEC3F( 0.0f, 0.0f, -RANGE_SCALE_3D ) );
+    const glm::mat4 TranslationMatrix = glm::translate( glm::mat4( 1.0f ), SFVEC3F( 0.0f, 0.0f, -RANGE_SCALE_3D ) );
 
     const glm::mat4 ViewMatrix = TranslationMatrix * m_trackBallCamera.GetRotationMatrix();
 
@@ -392,16 +388,13 @@ void EDA_3D_MODEL_VIEWER::OnPaint( wxPaintEvent& event )
     ogl_set_arrow_material();
 
     glColor3f( 0.9f, 0.0f, 0.0f );
-    DrawRoundArrow( SFVEC3F( 0.0f, 0.0f, 0.0f ), SFVEC3F( RANGE_SCALE_3D / 2.65f, 0.0f, 0.0f ),
-                    0.275f );
+    DrawRoundArrow( SFVEC3F( 0.0f, 0.0f, 0.0f ), SFVEC3F( RANGE_SCALE_3D / 2.65f, 0.0f, 0.0f ), 0.275f );
 
     glColor3f( 0.0f, 0.9f, 0.0f );
-    DrawRoundArrow( SFVEC3F( 0.0f, 0.0f, 0.0f ), SFVEC3F( 0.0f, RANGE_SCALE_3D / 2.65f, 0.0f ),
-                    0.275f );
+    DrawRoundArrow( SFVEC3F( 0.0f, 0.0f, 0.0f ), SFVEC3F( 0.0f, RANGE_SCALE_3D / 2.65f, 0.0f ), 0.275f );
 
     glColor3f( 0.0f, 0.0f, 0.9f );
-    DrawRoundArrow( SFVEC3F( 0.0f, 0.0f, 0.0f ), SFVEC3F( 0.0f, 0.0f, RANGE_SCALE_3D / 2.65f ),
-                    0.275f );
+    DrawRoundArrow( SFVEC3F( 0.0f, 0.0f, 0.0f ), SFVEC3F( 0.0f, 0.0f, RANGE_SCALE_3D / 2.65f ), 0.275f );
 
     // "Swaps the double-buffer of this window, making the back-buffer the
     //  front-buffer and vice versa, so that the output of the previous OpenGL
@@ -426,20 +419,20 @@ void EDA_3D_MODEL_VIEWER::OnMouseWheel( wxMouseEvent& event )
     if( event.ShiftDown() )
     {
         //if( event.GetWheelRotation() < 0 )
-            //SetView3D( VIEW_3D_TYPE::VIEW3D_PAN_UP );    // move up
+        //SetView3D( VIEW_3D_TYPE::VIEW3D_PAN_UP );    // move up
         //else
-            //SetView3D( VIEW_3D_TYPE::VIEW3D_PAN_DOWN );  // move down
+        //SetView3D( VIEW_3D_TYPE::VIEW3D_PAN_DOWN );  // move down
     }
     else if( event.ControlDown() )
     {
         //if( event.GetWheelRotation() > 0 )
-            //SetView3D( VIEW_3D_TYPE::VIEW3D_PAN_RIGHT ); // move right
+        //SetView3D( VIEW_3D_TYPE::VIEW3D_PAN_RIGHT ); // move right
         //else
-            //SetView3D( VIEW_3D_TYPE::VIEW3D_PAN_LEFT );  // move left
+        //SetView3D( VIEW_3D_TYPE::VIEW3D_PAN_LEFT );  // move left
     }
     else
     {
-        m_trackBallCamera.Zoom( event.GetWheelRotation() > 0 ? 1.1f : 1/1.1f );
+        m_trackBallCamera.Zoom( event.GetWheelRotation() > 0 ? 1.1f : 1 / 1.1f );
 
         //DisplayStatus();
         Refresh( false );
@@ -458,14 +451,14 @@ void EDA_3D_MODEL_VIEWER::OnMagnify( wxMouseEvent& event )
 
 void EDA_3D_MODEL_VIEWER::OnMouseMove( wxMouseEvent& event )
 {
-    const wxSize&  nativeWinSize  = GetNativePixelSize();
+    const wxSize&  nativeWinSize = GetNativePixelSize();
     const wxPoint& nativePosition = GetNativePosition( event.GetPosition() );
 
     m_trackBallCamera.SetCurWindowSize( nativeWinSize );
 
     if( event.Dragging() )
     {
-        if( event.LeftIsDown() )            // Drag
+        if( event.LeftIsDown() ) // Drag
             m_trackBallCamera.Drag( nativePosition );
 
         // orientation has changed, redraw mesh
@@ -504,4 +497,3 @@ void EDA_3D_MODEL_VIEWER::OnRightClick( wxMouseEvent& event )
 {
     event.Skip();
 }
-

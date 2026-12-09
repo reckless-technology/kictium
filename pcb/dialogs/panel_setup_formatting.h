@@ -39,7 +39,7 @@ public:
     void ImportSettingsFrom( BOARD* aBoard );
 
 private:
-    PCB_EDIT_FRAME*    m_frame;
+    PCB_EDIT_FRAME* m_frame;
 };
 
 

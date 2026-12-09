@@ -72,9 +72,9 @@ enum EDA_COLOR_T
     ORANGE,
     LIGHTORANGE,
     PUREORANGE,
-    NBCOLORS,                     ///< Number of colors
+    NBCOLORS, ///< Number of colors
     HIGHLIGHT_FLAG = ( 1 << 19 ),
-    MASKCOLOR      =   31         ///< mask for color index into colorRefs()[]
+    MASKCOLOR = 31 ///< mask for color index into colorRefs()[]
 };
 
 
@@ -102,10 +102,10 @@ class KICOMMON_API COLOR4D
 public:
     // Constructor (creates the Color 0,0,0,0)
     COLOR4D() :
-        r( 0 ),
-        g( 0 ),
-        b( 0 ),
-        a( 1.0 )
+            r( 0 ),
+            g( 0 ),
+            b( 0 ),
+            a( 1.0 )
     {
     }
 
@@ -116,10 +116,10 @@ public:
      * @param aAlpha is the alpha value     [0.0 .. 1.0].
      */
     COLOR4D( double aRed, double aGreen, double aBlue, double aAlpha ) :
-        r( aRed ),
-        g( aGreen ),
-        b( aBlue ),
-        a( aAlpha )
+            r( aRed ),
+            g( aGreen ),
+            b( aBlue ),
+            a( aAlpha )
     {
         wxASSERT( r >= 0.0 && r <= 1.0 );
         wxASSERT( g >= 0.0 && g <= 1.0 );
@@ -163,7 +163,7 @@ public:
 
     wxString ToCSSString() const;
 
-    bool SetFromHexString( const wxString& aColorString );
+    bool     SetFromHexString( const wxString& aColorString );
     wxString ToHexString() const;
 
     wxColour ToColour() const;
@@ -294,10 +294,8 @@ public:
     {
         wxASSERT( aFactor >= 0.0 && aFactor <= 1.0 );
 
-        return COLOR4D( aColor.r * ( 1.0 - aFactor ) + r * aFactor,
-                        aColor.g * ( 1.0 - aFactor ) + g * aFactor,
-                        aColor.b * ( 1.0 - aFactor ) + b * aFactor,
-                        a );
+        return COLOR4D( aColor.r * ( 1.0 - aFactor ) + r * aFactor, aColor.g * ( 1.0 - aFactor ) + g * aFactor,
+                        aColor.b * ( 1.0 - aFactor ) + b * aFactor, a );
     }
 
     /**
@@ -306,22 +304,19 @@ public:
      * @param aAlpha specifies the alpha of the new color
      * @return COLOR4D color with that alpha
      */
-     COLOR4D WithAlpha( double aAlpha ) const
-     {
-         wxASSERT( aAlpha >= 0.0 && aAlpha <= 1.0 );
+    COLOR4D WithAlpha( double aAlpha ) const
+    {
+        wxASSERT( aAlpha >= 0.0 && aAlpha <= 1.0 );
 
-         return COLOR4D( r, g, b, aAlpha );
-     }
+        return COLOR4D( r, g, b, aAlpha );
+    }
 
     /**
      * Returns an inverted color, alpha remains the same.
      *
      * @return COLOR4D& Inverted color.
      */
-    COLOR4D Inverted() const
-    {
-        return COLOR4D( 1.0 - r, 1.0 - g, 1.0 - b, a );
-    }
+    COLOR4D Inverted() const { return COLOR4D( 1.0 - r, 1.0 - g, 1.0 - b, a ); }
 
     /**
      * Returns the brightness value of the color ranged from 0.0 to 1.0.
@@ -346,8 +341,7 @@ public:
      * this option is useful to convert a 4D color to a legacy color, because Red has hue = 0,
      * therefore aAlwaysDefineHue = false makes difference between Red and Gray colors.
      */
-    void ToHSV( double& aOutHue, double& aOutSaturation, double& aOutValue,
-                bool aAlwaysDefineHue = false ) const;
+    void ToHSV( double& aOutHue, double& aOutSaturation, double& aOutValue, bool aAlwaysDefineHue = false ) const;
 
     /**
      * Changes currently used color to the one given by hue, saturation and value parameters.
@@ -424,7 +418,7 @@ KICOMMON_API void from_json( const nlohmann::json& aJson, COLOR4D& aColor );
 
 } // namespace KIGFX
 
-template<>
+template <>
 struct KICOMMON_API std::hash<KIGFX::COLOR4D>
 {
     std::size_t operator()( const KIGFX::COLOR4D& aColor ) const

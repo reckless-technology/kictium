@@ -97,9 +97,11 @@ BOOST_AUTO_TEST_CASE( NonCopperLayerTypes )
     PADS_LAYER_MAPPER mapper;
 
     BOOST_CHECK( mapper.GetLayerType( PADS_LAYER_MAPPER::LAYER_SILKSCREEN_TOP ) == PADS_LAYER_TYPE::SILKSCREEN_TOP );
-    BOOST_CHECK( mapper.GetLayerType( PADS_LAYER_MAPPER::LAYER_SILKSCREEN_BOTTOM ) == PADS_LAYER_TYPE::SILKSCREEN_BOTTOM );
+    BOOST_CHECK( mapper.GetLayerType( PADS_LAYER_MAPPER::LAYER_SILKSCREEN_BOTTOM )
+                 == PADS_LAYER_TYPE::SILKSCREEN_BOTTOM );
     BOOST_CHECK( mapper.GetLayerType( PADS_LAYER_MAPPER::LAYER_SOLDERMASK_TOP ) == PADS_LAYER_TYPE::SOLDERMASK_TOP );
-    BOOST_CHECK( mapper.GetLayerType( PADS_LAYER_MAPPER::LAYER_SOLDERMASK_BOTTOM ) == PADS_LAYER_TYPE::SOLDERMASK_BOTTOM );
+    BOOST_CHECK( mapper.GetLayerType( PADS_LAYER_MAPPER::LAYER_SOLDERMASK_BOTTOM )
+                 == PADS_LAYER_TYPE::SOLDERMASK_BOTTOM );
     BOOST_CHECK( mapper.GetLayerType( PADS_LAYER_MAPPER::LAYER_PASTE_TOP ) == PADS_LAYER_TYPE::PASTE_TOP );
     BOOST_CHECK( mapper.GetLayerType( PADS_LAYER_MAPPER::LAYER_PASTE_BOTTOM ) == PADS_LAYER_TYPE::PASTE_BOTTOM );
     BOOST_CHECK( mapper.GetLayerType( PADS_LAYER_MAPPER::LAYER_ASSEMBLY_TOP ) == PADS_LAYER_TYPE::ASSEMBLY_TOP );
@@ -297,11 +299,9 @@ BOOST_AUTO_TEST_CASE( BuildInputLayerDescriptions )
     PADS_LAYER_MAPPER mapper;
     mapper.SetCopperLayerCount( 4 );
 
-    std::vector<PADS_LAYER_INFO> infos = {
-        { 1, "Top Copper", PADS_LAYER_TYPE::COPPER_TOP, true },
-        { 4, "Bottom Copper", PADS_LAYER_TYPE::COPPER_BOTTOM, true },
-        { 26, "Silkscreen Top", PADS_LAYER_TYPE::SILKSCREEN_TOP, false }
-    };
+    std::vector<PADS_LAYER_INFO> infos = { { 1, "Top Copper", PADS_LAYER_TYPE::COPPER_TOP, true },
+                                           { 4, "Bottom Copper", PADS_LAYER_TYPE::COPPER_BOTTOM, true },
+                                           { 26, "Silkscreen Top", PADS_LAYER_TYPE::SILKSCREEN_TOP, false } };
 
     std::vector<INPUT_LAYER_DESC> descs = mapper.BuildInputLayerDescriptions( infos );
 

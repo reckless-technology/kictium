@@ -51,15 +51,15 @@ public:
 public:
     IPC2581_VERSION m_version;
 
-    bool            m_compress;
+    bool m_compress;
 
-    wxString        m_colInternalId;
-    wxString        m_colMfg;
-    wxString        m_colDistPn;
-    wxString        m_colDist;
-    wxString        m_bomRev;
+    wxString m_colInternalId;
+    wxString m_colMfg;
+    wxString m_colDistPn;
+    wxString m_colDist;
+    wxString m_bomRev;
 
-    REF_DES         m_refDes = REF_DES::INCLUDE;
+    REF_DES m_refDes = REF_DES::INCLUDE;
 };
 
 #endif

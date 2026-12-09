@@ -28,14 +28,14 @@
 
 namespace base64
 {
-    size_t encode_length( size_t aInputLen );
+size_t encode_length( size_t aInputLen );
 
-    size_t decode_length( size_t aInputLen );
+size_t decode_length( size_t aInputLen );
 
-    void encode( const std::vector<uint8_t>& aInput, std::vector<uint8_t>& aOutput );
+void encode( const std::vector<uint8_t>& aInput, std::vector<uint8_t>& aOutput );
 
-    void decode( const std::vector<uint8_t>& aInput, std::vector<uint8_t>& aOutput );
-}
+void decode( const std::vector<uint8_t>& aInput, std::vector<uint8_t>& aOutput );
+} // namespace base64
 
 
 #endif /* INCLUDE_BASE64_H_ */

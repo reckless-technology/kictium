@@ -38,8 +38,8 @@ struct EAGLE_LBR_IMPORT_FIXTURE
 {
     EAGLE_LBR_IMPORT_FIXTURE() {}
 
-    PCB_IO_EAGLE eaglePlugin;
-    PCB_IO_KICAD_SEXPR   kicadPlugin;
+    PCB_IO_EAGLE       eaglePlugin;
+    PCB_IO_KICAD_SEXPR kicadPlugin;
 };
 
 
@@ -79,8 +79,7 @@ BOOST_AUTO_TEST_CASE( EagleLbrLibImport )
         {
             wxString footprintName = eagleFootprintNames[i];
 
-            BOOST_TEST_CONTEXT( wxString::Format( wxT( "Import '%s' from '%s'" ), footprintName,
-                                                  libName.first ) )
+            BOOST_TEST_CONTEXT( wxString::Format( wxT( "Import '%s' from '%s'" ), footprintName, libName.first ) )
             {
                 std::unique_ptr<FOOTPRINT> eagleFp =
                         eaglePlugin.FootprintLoad( eagleLibraryPath, footprintName, false, nullptr );

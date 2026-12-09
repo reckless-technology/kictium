@@ -118,7 +118,8 @@ nlohmann::json PCB_IO_EASYEDAPRO_PARSER::NormalizeSafeSpacing( const nlohmann::j
 }
 
 
-PCB_IO_EASYEDAPRO_PARSER::PCB_IO_EASYEDAPRO_PARSER( BOARD* aBoard, PROGRESS_REPORTER* aProgressReporter [[maybe_unused]] )
+PCB_IO_EASYEDAPRO_PARSER::PCB_IO_EASYEDAPRO_PARSER( BOARD*             aBoard,
+                                                    PROGRESS_REPORTER* aProgressReporter [[maybe_unused]] )
 {
     m_board = aBoard;
 }
@@ -331,13 +332,16 @@ std::vector<VECTOR2D> chordsForUnstorableArc( const VECTOR2D& aStart, const VECT
     double   startAngle = std::atan2( v.y, v.x );
     auto     rotated = [&]( double aRotation )
     {
-        return center + VECTOR2D( v.x * std::cos( aRotation ) - v.y * std::sin( aRotation ),
-                                  v.x * std::sin( aRotation ) + v.y * std::cos( aRotation ) );
+        return center
+               + VECTOR2D( v.x * std::cos( aRotation ) - v.y * std::sin( aRotation ),
+                           v.x * std::sin( aRotation ) + v.y * std::cos( aRotation ) );
     };
 
-    bool curveFits = radius > 0
-                     && std::max( { std::abs( aStart.x ), std::abs( aStart.y ), std::abs( aEnd.x ),
-                                    std::abs( aEnd.y ) } ) * NM_PER_UNIT <= limit;
+    bool curveFits =
+            radius > 0
+            && std::max( { std::abs( aStart.x ), std::abs( aStart.y ), std::abs( aEnd.x ), std::abs( aEnd.y ) } )
+                               * NM_PER_UNIT
+                       <= limit;
 
     for( int quadrant = 0; quadrant < 4 && curveFits; quadrant++ )
     {
@@ -1162,7 +1166,8 @@ void PCB_IO_EASYEDAPRO_PARSER::ParseBoard( BOARD* aBoard, const nlohmann::json& 
                                            std::map<wxString, std::unique_ptr<FOOTPRINT>>&    aFootprintMap,
                                            const std::map<wxString, EASYEDAPRO::BLOB>&        aBlobMap,
                                            const std::multimap<wxString, EASYEDAPRO::POURED>& aPouredMap,
-                                           const std::vector<nlohmann::json>& aLines, const wxString& aFpLibName [[maybe_unused]] )
+                                           const std::vector<nlohmann::json>&                 aLines,
+                                           const wxString& aFpLibName [[maybe_unused]] )
 {
     std::map<wxString, std::vector<nlohmann::json>> componentLines;
     std::map<wxString, std::vector<nlohmann::json>> ruleLines;
@@ -1174,23 +1179,19 @@ void PCB_IO_EASYEDAPRO_PARSER::ParseBoard( BOARD* aBoard, const nlohmann::json& 
 
     BOARD_DESIGN_SETTINGS& bds = aBoard->GetDesignSettings();
 
-    auto zoneClearance =
-            [&]() -> int
-            {
-                if( m_safeSpacing.is_array()
-                        && m_safeSpacing.size() > 7
-                        && m_safeSpacing.at( 7 ).is_array()
-                        && !m_safeSpacing.at( 7 ).empty()
-                        && m_safeSpacing.at( 7 ).at( 0 ).is_number() )
-                {
-                    const int clearance = ScaleSize( m_safeSpacing.at( 7 ).at( 0 ).get<double>() );
+    auto zoneClearance = [&]() -> int
+    {
+        if( m_safeSpacing.is_array() && m_safeSpacing.size() > 7 && m_safeSpacing.at( 7 ).is_array()
+            && !m_safeSpacing.at( 7 ).empty() && m_safeSpacing.at( 7 ).at( 0 ).is_number() )
+        {
+            const int clearance = ScaleSize( m_safeSpacing.at( 7 ).at( 0 ).get<double>() );
 
-                    if( clearance > 0 )
-                        return clearance;
-                }
+            if( clearance > 0 )
+                return clearance;
+        }
 
-                return bds.m_MinClearance;
-            };
+        return bds.m_MinClearance;
+    };
 
     const int zoneMinThickness = bds.GetDefaultZoneSettings().m_ZoneMinThickness;
 
@@ -1252,7 +1253,7 @@ void PCB_IO_EASYEDAPRO_PARSER::ParseBoard( BOARD* aBoard, const nlohmann::json& 
         }
         else if( type == wxS( "RULE" ) )
         {
-            wxString       ruleType = line.at( 1 );
+            wxString ruleType = line.at( 1 );
             // wxString ruleName = line.at( 2 );
             int            isDefault = line.at( 3 );
             nlohmann::json ruleData = line.at( 4 );

@@ -223,8 +223,7 @@ BOOST_AUTO_TEST_CASE( ViaExplicitTentingSerialized )
     BOOST_REQUIRE( viaStart != std::string::npos );
 
     size_t tentingPos = output.find( "(tenting", viaStart );
-    BOOST_CHECK_MESSAGE( tentingPos != std::string::npos,
-                         "Via with explicit tenting should have a (tenting) block" );
+    BOOST_CHECK_MESSAGE( tentingPos != std::string::npos, "Via with explicit tenting should have a (tenting) block" );
 }
 
 

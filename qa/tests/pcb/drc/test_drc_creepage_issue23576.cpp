@@ -132,10 +132,8 @@ BOOST_FIXTURE_TEST_CASE( CreepagePathStartPointIssue23576, DRC_CREEPAGE_PATH_FIX
     {
         const ViolationInfo& vi = violations[i];
 
-        BOOST_TEST_MESSAGE( wxString::Format( "Violation %zu: %s", i,
-                                              vi.item->GetErrorMessage( false ) ) );
-        BOOST_TEST_MESSAGE( wxString::Format( "  Pos: (%.4f, %.4f) mm, shapes: %d",
-                                              vi.pos.x / 1e6, vi.pos.y / 1e6,
+        BOOST_TEST_MESSAGE( wxString::Format( "Violation %zu: %s", i, vi.item->GetErrorMessage( false ) ) );
+        BOOST_TEST_MESSAGE( wxString::Format( "  Pos: (%.4f, %.4f) mm, shapes: %d", vi.pos.x / 1e6, vi.pos.y / 1e6,
                                               (int) vi.errorLegendShapes.size() ) );
 
         for( size_t j = 0; j < vi.errorLegendShapes.size(); j++ )
@@ -144,18 +142,16 @@ BOOST_FIXTURE_TEST_CASE( CreepagePathStartPointIssue23576, DRC_CREEPAGE_PATH_FIX
 
             if( s.GetShape() == SHAPE_T::SEGMENT )
             {
-                BOOST_TEST_MESSAGE( wxString::Format(
-                        "  [%zu] SEG: (%.4f,%.4f)->(%.4f,%.4f) mm", j,
-                        s.GetStart().x / 1e6, s.GetStart().y / 1e6,
-                        s.GetEnd().x / 1e6, s.GetEnd().y / 1e6 ) );
+                BOOST_TEST_MESSAGE( wxString::Format( "  [%zu] SEG: (%.4f,%.4f)->(%.4f,%.4f) mm", j,
+                                                      s.GetStart().x / 1e6, s.GetStart().y / 1e6, s.GetEnd().x / 1e6,
+                                                      s.GetEnd().y / 1e6 ) );
             }
             else if( s.GetShape() == SHAPE_T::ARC )
             {
-                BOOST_TEST_MESSAGE( wxString::Format(
-                        "  [%zu] ARC: (%.4f,%.4f)->(%.4f,%.4f) c=(%.4f,%.4f) mm", j,
-                        s.GetStart().x / 1e6, s.GetStart().y / 1e6,
-                        s.GetEnd().x / 1e6, s.GetEnd().y / 1e6,
-                        s.GetCenter().x / 1e6, s.GetCenter().y / 1e6 ) );
+                BOOST_TEST_MESSAGE( wxString::Format( "  [%zu] ARC: (%.4f,%.4f)->(%.4f,%.4f) c=(%.4f,%.4f) mm", j,
+                                                      s.GetStart().x / 1e6, s.GetStart().y / 1e6, s.GetEnd().x / 1e6,
+                                                      s.GetEnd().y / 1e6, s.GetCenter().x / 1e6,
+                                                      s.GetCenter().y / 1e6 ) );
             }
         }
 
@@ -180,16 +176,14 @@ BOOST_FIXTURE_TEST_CASE( CreepagePathStartPointIssue23576, DRC_CREEPAGE_PATH_FIX
 
         if( itemA )
         {
-            BOOST_TEST_MESSAGE( wxString::Format( "  ItemA: %s at (%.4f, %.4f) mm",
-                    itemA->GetClass(),
-                    itemA->GetPosition().x / 1e6, itemA->GetPosition().y / 1e6 ) );
+            BOOST_TEST_MESSAGE( wxString::Format( "  ItemA: %s at (%.4f, %.4f) mm", itemA->GetClass(),
+                                                  itemA->GetPosition().x / 1e6, itemA->GetPosition().y / 1e6 ) );
         }
 
         if( itemB )
         {
-            BOOST_TEST_MESSAGE( wxString::Format( "  ItemB: %s at (%.4f, %.4f) mm",
-                    itemB->GetClass(),
-                    itemB->GetPosition().x / 1e6, itemB->GetPosition().y / 1e6 ) );
+            BOOST_TEST_MESSAGE( wxString::Format( "  ItemB: %s at (%.4f, %.4f) mm", itemB->GetClass(),
+                                                  itemB->GetPosition().x / 1e6, itemB->GetPosition().y / 1e6 ) );
         }
 
         // The reported violation position (vi.pos) is m_pathStart — the arrow tip the user
@@ -203,67 +197,58 @@ BOOST_FIXTURE_TEST_CASE( CreepagePathStartPointIssue23576, DRC_CREEPAGE_PATH_FIX
         //   (b) For the track that the path originates from, the point is at halfWidth
         //       from its centerline (on the copper edge).
 
-        auto validateOnOuterBoundary =
-                [&]( const BOARD_ITEM* anchor, const VECTOR2I& pt, const char* label )
-                {
-                    if( !anchor || anchor->Type() != PCB_TRACE_T )
-                        return;
+        auto validateOnOuterBoundary = [&]( const BOARD_ITEM* anchor, const VECTOR2I& pt, const char* label )
+        {
+            if( !anchor || anchor->Type() != PCB_TRACE_T )
+                return;
 
-                    const PCB_TRACK* anchorTrack = static_cast<const PCB_TRACK*>( anchor );
-                    int              anchorHalfWidth = anchorTrack->GetWidth() / 2;
-                    int              netCode = anchorTrack->GetNetCode();
-                    int              tolerance = 10000; // 10um
+            const PCB_TRACK* anchorTrack = static_cast<const PCB_TRACK*>( anchor );
+            int              anchorHalfWidth = anchorTrack->GetWidth() / 2;
+            int              netCode = anchorTrack->GetNetCode();
+            int              tolerance = 10000; // 10um
 
-                    SEG anchorSeg( anchorTrack->GetStart(), anchorTrack->GetEnd() );
-                    int distToAnchor = anchorSeg.Distance( pt );
+            SEG anchorSeg( anchorTrack->GetStart(), anchorTrack->GetEnd() );
+            int distToAnchor = anchorSeg.Distance( pt );
 
-                    BOOST_TEST_MESSAGE( wxString::Format(
-                            "  %s at (%.4f, %.4f): dist to anchor centerline=%d (hw=%d)",
-                            label, pt.x / 1e6, pt.y / 1e6, distToAnchor, anchorHalfWidth ) );
+            BOOST_TEST_MESSAGE( wxString::Format( "  %s at (%.4f, %.4f): dist to anchor centerline=%d (hw=%d)", label,
+                                                  pt.x / 1e6, pt.y / 1e6, distToAnchor, anchorHalfWidth ) );
 
-                    BOOST_CHECK_MESSAGE(
-                            std::abs( distToAnchor - anchorHalfWidth ) <= tolerance,
-                            wxString::Format( "Violation %zu %s: path endpoint is %d nm from "
-                                              "anchor track centerline, expected %d nm (halfWidth)",
-                                              i, label, distToAnchor, anchorHalfWidth ) );
+            BOOST_CHECK_MESSAGE( std::abs( distToAnchor - anchorHalfWidth ) <= tolerance,
+                                 wxString::Format( "Violation %zu %s: path endpoint is %d nm from "
+                                                   "anchor track centerline, expected %d nm (halfWidth)",
+                                                   i, label, distToAnchor, anchorHalfWidth ) );
 
-                    // Ensure the point is not inside any other same-net track's copper body.
-                    for( PCB_TRACK* other : m_board->Tracks() )
-                    {
-                        if( other == anchorTrack )
-                            continue;
+            // Ensure the point is not inside any other same-net track's copper body.
+            for( PCB_TRACK* other : m_board->Tracks() )
+            {
+                if( other == anchorTrack )
+                    continue;
 
-                        if( other->GetNetCode() != netCode )
-                            continue;
+                if( other->GetNetCode() != netCode )
+                    continue;
 
-                        if( !other->IsOnLayer( anchorTrack->GetLayer() ) )
-                            continue;
+                if( !other->IsOnLayer( anchorTrack->GetLayer() ) )
+                    continue;
 
-                        SEG otherSeg( other->GetStart(), other->GetEnd() );
-                        int otherHalfWidth = other->GetWidth() / 2;
-                        int distToOther = otherSeg.Distance( pt );
+                SEG otherSeg( other->GetStart(), other->GetEnd() );
+                int otherHalfWidth = other->GetWidth() / 2;
+                int distToOther = otherSeg.Distance( pt );
 
-                        // A point strictly inside another same-net track's copper body
-                        // (distance less than halfWidth by more than tolerance) means the
-                        // creepage path starts at an "interior" point that isn't a physical
-                        // copper edge once adjacent segments are accounted for.
-                        BOOST_CHECK_MESSAGE(
-                                distToOther >= otherHalfWidth - tolerance,
-                                wxString::Format(
-                                        "Violation %zu %s: path endpoint (%.4f, %.4f) is "
-                                        "%d nm inside adjacent same-net track "
-                                        "(%.4f,%.4f)->(%.4f,%.4f) hw=%d. The path starts "
-                                        "at an interior point, not a physical copper edge.",
-                                        i, label,
-                                        pt.x / 1e6, pt.y / 1e6,
-                                        otherHalfWidth - distToOther,
-                                        other->GetStart().x / 1e6,
-                                        other->GetStart().y / 1e6,
-                                        other->GetEnd().x / 1e6,
-                                        other->GetEnd().y / 1e6,
-                                        otherHalfWidth ) );
-                    }
-                };
+                // A point strictly inside another same-net track's copper body
+                // (distance less than halfWidth by more than tolerance) means the
+                // creepage path starts at an "interior" point that isn't a physical
+                // copper edge once adjacent segments are accounted for.
+                BOOST_CHECK_MESSAGE( distToOther >= otherHalfWidth - tolerance,
+                                     wxString::Format( "Violation %zu %s: path endpoint (%.4f, %.4f) is "
+                                                       "%d nm inside adjacent same-net track "
+                                                       "(%.4f,%.4f)->(%.4f,%.4f) hw=%d. The path starts "
+                                                       "at an interior point, not a physical copper edge.",
+                                                       i, label, pt.x / 1e6, pt.y / 1e6, otherHalfWidth - distToOther,
+                                                       other->GetStart().x / 1e6, other->GetStart().y / 1e6,
+                                                       other->GetEnd().x / 1e6, other->GetEnd().y / 1e6,
+                                                       otherHalfWidth ) );
+            }
+        };
 
         validateOnOuterBoundary( itemA, vi.pos, "startPoint" );
 

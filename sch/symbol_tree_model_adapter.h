@@ -46,8 +46,7 @@ public:
      * @param aParent is the parent window.
      * @param aLibs library set from which parts will be loaded.
      */
-    static wxObjectDataPtr<LIB_TREE_MODEL_ADAPTER> Create( SCH_BASE_FRAME* aParent,
-                                                           SYMBOL_LIBRARY_ADAPTER* aLibs );
+    static wxObjectDataPtr<LIB_TREE_MODEL_ADAPTER> Create( SCH_BASE_FRAME* aParent, SYMBOL_LIBRARY_ADAPTER* aLibs );
 
     /**
      * Add all the libraries in a #LIBRARY_TABLE to the model.
@@ -64,8 +63,7 @@ public:
         m_compatCache.clear();
     }
 
-    bool GetAttr( const wxDataViewItem& aItem, unsigned int aCol,
-                  wxDataViewItemAttr& aAttr ) const override;
+    bool GetAttr( const wxDataViewItem& aItem, unsigned int aCol, wxDataViewItemAttr& aAttr ) const override;
 
     wxString GenerateInfo( LIB_ID const& aLibId, int aUnit ) override;
 
@@ -80,13 +78,13 @@ protected:
     PROJECT::LIB_TYPE_T getLibType() override { return PROJECT::LIB_TYPE_T::SYMBOL_LIB; }
 
 private:
-    SYMBOL_LIBRARY_ADAPTER*  m_adapter;
+    SYMBOL_LIBRARY_ADAPTER* m_adapter;
 
-    std::set<wxString> m_pending_load_libraries;
+    std::set<wxString>       m_pending_load_libraries;
     std::unique_ptr<wxTimer> m_check_pending_libraries_timer;
 
-    SYMBOL_COMPAT_FUNC                    m_compatCallback;
-    mutable std::map<LIB_ID, bool>        m_compatCache;
+    SYMBOL_COMPAT_FUNC             m_compatCallback;
+    mutable std::map<LIB_ID, bool> m_compatCache;
 };
 
 #endif // SYMBOL_TREE_MODEL_ADAPTER_H

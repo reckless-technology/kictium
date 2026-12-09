@@ -69,7 +69,7 @@ BOOST_AUTO_TEST_CASE( WxAnyToDiffValue_Int )
 BOOST_AUTO_TEST_CASE( WxAnyToDiffValue_OptionalIntPresent )
 {
     std::optional<int> opt = 100;
-    DIFF_VALUE         d   = WxAnyToDiffValue( wxAny( opt ) );
+    DIFF_VALUE         d = WxAnyToDiffValue( wxAny( opt ) );
     BOOST_CHECK( d.GetType() == DIFF_VALUE::T::INT );
     BOOST_CHECK_EQUAL( d.AsInt(), 100 );
 }
@@ -87,7 +87,7 @@ BOOST_AUTO_TEST_CASE( WxAnyToDiffValue_OptionalIntEmpty )
 BOOST_AUTO_TEST_CASE( WxAnyToDiffValue_OptionalDouble )
 {
     std::optional<double> opt = 3.14;
-    DIFF_VALUE            d   = WxAnyToDiffValue( wxAny( opt ) );
+    DIFF_VALUE            d = WxAnyToDiffValue( wxAny( opt ) );
     BOOST_CHECK( d.GetType() == DIFF_VALUE::T::DOUBLE );
     BOOST_CHECK_CLOSE( d.AsDouble(), 3.14, 0.001 );
 
@@ -107,7 +107,7 @@ BOOST_AUTO_TEST_CASE( WxAnyToDiffValue_Double )
 
 BOOST_AUTO_TEST_CASE( WxAnyToDiffValue_Float )
 {
-    float v = 2.5f;
+    float      v = 2.5f;
     DIFF_VALUE d = WxAnyToDiffValue( wxAny( v ) );
     BOOST_CHECK( d.GetType() == DIFF_VALUE::T::DOUBLE );
     BOOST_CHECK_CLOSE( d.AsDouble(), 2.5, 0.001 );
@@ -185,7 +185,7 @@ BOOST_AUTO_TEST_CASE( WxAnyToDiffValue_Color )
 BOOST_AUTO_TEST_CASE( WxAnyToDiffValue_PcbLayerId )
 {
     PCB_LAYER_ID lyr = F_Cu;
-    DIFF_VALUE   d   = WxAnyToDiffValue( wxAny( lyr ) );
+    DIFF_VALUE   d = WxAnyToDiffValue( wxAny( lyr ) );
     BOOST_CHECK( d.GetType() == DIFF_VALUE::T::LAYER );
     BOOST_CHECK( d.AsLayer() == F_Cu );
 }
@@ -195,7 +195,10 @@ BOOST_AUTO_TEST_CASE( WxAnyToDiffValue_UnsupportedReturnsNone )
 {
     // wxAny holding an unsupported user type (no PROPERTY_BASE for enum
     // fallback) returns DIFF_VALUE::T::NONE.
-    struct Custom { int n; };
+    struct Custom
+    {
+        int n;
+    };
     Custom     c{ 5 };
     DIFF_VALUE d = WxAnyToDiffValue( wxAny( c ) );
     BOOST_CHECK( d.GetType() == DIFF_VALUE::T::NONE );

@@ -35,7 +35,8 @@
 #include "pns_linked_item.h"
 #include "pns_hole.h"
 
-namespace PNS {
+namespace PNS
+{
 
 class NODE;
 
@@ -44,17 +45,18 @@ class NODE;
 // in PNS::NODE. Sooner or later I'll have to fix it for good using smart pointers - twl
 struct VIA_HANDLE
 {
-    VIA_HANDLE() : valid( false ) {};
+    VIA_HANDLE() :
+            valid( false ) {};
     VIA_HANDLE( VECTOR2I aPos, PNS_LAYER_RANGE aLayers, NET_HANDLE aNet ) :
-        valid( true ),
-        pos( aPos ),
-        layers (aLayers),
-        net (aNet ) {};
+            valid( true ),
+            pos( aPos ),
+            layers( aLayers ),
+            net( aNet ) {};
 
-    bool        valid = false;
-    VECTOR2I    pos;
+    bool            valid = false;
+    VECTOR2I        pos;
     PNS_LAYER_RANGE layers;
-    NET_HANDLE  net = nullptr;
+    NET_HANDLE      net = nullptr;
 };
 
 class VIA : public LINKED_ITEM
@@ -79,8 +81,8 @@ public:
     static constexpr int INNER_LAYERS = 1;
 
     VIA() :
-        LINKED_ITEM( VIA_T ),
-        m_hole( nullptr )
+            LINKED_ITEM( VIA_T ),
+            m_hole( nullptr )
     {
         m_stackMode = STACK_MODE::NORMAL;
         m_diameters[0] = 2; // Dummy value
@@ -97,10 +99,10 @@ public:
         SetHoleLayers( PNS_LAYER_RANGE() );
     }
 
-    VIA( const VECTOR2I& aPos, const PNS_LAYER_RANGE& aLayers, int aDiameter, int aDrill,
-         NET_HANDLE aNet = nullptr, VIATYPE aViaType = VIATYPE::THROUGH ) :
-        LINKED_ITEM( VIA_T ),
-        m_hole( nullptr )
+    VIA( const VECTOR2I& aPos, const PNS_LAYER_RANGE& aLayers, int aDiameter, int aDrill, NET_HANDLE aNet = nullptr,
+         VIATYPE aViaType = VIATYPE::THROUGH ) :
+            LINKED_ITEM( VIA_T ),
+            m_hole( nullptr )
     {
         SetNet( aNet );
         SetLayers( aLayers );
@@ -122,8 +124,8 @@ public:
     }
 
     VIA( const VIA& aB ) :
-        LINKED_ITEM( aB ),
-        m_hole( nullptr )
+            LINKED_ITEM( aB ),
+            m_hole( nullptr )
     {
         SetNet( aB.Net() );
         SetLayers( aB.Layers() );
@@ -151,7 +153,7 @@ public:
 
     virtual ~VIA()
     {
-        if ( m_hole && m_hole->BelongsTo( this ) )
+        if( m_hole && m_hole->BelongsTo( this ) )
             delete m_hole;
     }
 
@@ -188,10 +190,7 @@ public:
         return *this;
     }
 
-    static inline bool ClassOf( const ITEM* aItem )
-    {
-        return aItem && VIA_T == aItem->Kind();
-    }
+    static inline bool ClassOf( const ITEM* aItem ) { return aItem && VIA_T == aItem->Kind(); }
 
     STACK_MODE StackMode() const { return m_stackMode; }
 
@@ -217,10 +216,10 @@ public:
     }
 
     VIATYPE ViaType() const { return m_viaType; }
-    void SetViaType( VIATYPE aViaType ) { m_viaType = aViaType; }
+    void    SetViaType( VIATYPE aViaType ) { m_viaType = aViaType; }
 
     UNCONNECTED_LAYER_MODE UnconnectedLayerMode() const { return m_unconnectedLayerMode; }
-    void SetUnconnectedLayerMode( UNCONNECTED_LAYER_MODE aMode ) { m_unconnectedLayerMode = aMode; }
+    void                   SetUnconnectedLayerMode( UNCONNECTED_LAYER_MODE aMode ) { m_unconnectedLayerMode = aMode; }
 
     bool ConnectsLayer( int aLayer ) const;
 
@@ -254,7 +253,7 @@ public:
             m_hole->SetRadius( m_drill / 2 );
     }
 
-    void SetHoleLayers( const PNS_LAYER_RANGE& aLayers );
+    void                   SetHoleLayers( const PNS_LAYER_RANGE& aLayers );
     const PNS_LAYER_RANGE& HoleLayers() const { return m_holeLayers; }
 
     void SetHolePostMachining( const std::optional<PAD_DRILL_POST_MACHINING_MODE>& aPostMachining )
@@ -264,38 +263,26 @@ public:
 
     std::optional<PAD_DRILL_POST_MACHINING_MODE> HolePostMachining() const { return m_primaryPostMachining; }
 
-    void SetSecondaryDrill( const std::optional<int>& aDrill )
-    {
-        m_secondaryDrill = aDrill;
-    }
+    void SetSecondaryDrill( const std::optional<int>& aDrill ) { m_secondaryDrill = aDrill; }
 
     std::optional<int> SecondaryDrill() const { return m_secondaryDrill; }
 
-    void SetSecondaryHoleLayers( const std::optional<PNS_LAYER_RANGE>& aLayers )
-    {
-        m_secondaryHoleLayers = aLayers;
-    }
+    void SetSecondaryHoleLayers( const std::optional<PNS_LAYER_RANGE>& aLayers ) { m_secondaryHoleLayers = aLayers; }
 
-    std::optional<PNS_LAYER_RANGE> SecondaryHoleLayers() const
-    {
-        return m_secondaryHoleLayers;
-    }
+    std::optional<PNS_LAYER_RANGE> SecondaryHoleLayers() const { return m_secondaryHoleLayers; }
 
     void SetSecondaryHolePostMachining( const std::optional<PAD_DRILL_POST_MACHINING_MODE>& aPostMachining )
     {
         m_secondaryPostMachining = aPostMachining;
     }
 
-    std::optional<PAD_DRILL_POST_MACHINING_MODE> SecondaryHolePostMachining() const
-    {
-        return m_secondaryPostMachining;
-    }
+    std::optional<PAD_DRILL_POST_MACHINING_MODE> SecondaryHolePostMachining() const { return m_secondaryPostMachining; }
 
     bool IsFree() const { return m_isFree; }
     void SetIsFree( bool aIsFree ) { m_isFree = aIsFree; }
 
-    bool PushoutForce( NODE* aNode, const VECTOR2I& aDirection, VECTOR2I& aForce,
-                       int aCollisionMask = ITEM::ANY_T, int aMaxIterations = 10 );
+    bool PushoutForce( NODE* aNode, const VECTOR2I& aDirection, VECTOR2I& aForce, int aCollisionMask = ITEM::ANY_T,
+                       int aMaxIterations = 10 );
 
     bool PushoutForce( NODE* aNode, const ITEM* aOther, VECTOR2I& aForce );
 
@@ -308,18 +295,11 @@ public:
 
     VIA* Clone() const override;
 
-    const SHAPE_LINE_CHAIN Hull( int aClearance = 0, int aWalkaroundThickness = 0,
-                                 int aLayer = -1 ) const override;
+    const SHAPE_LINE_CHAIN Hull( int aClearance = 0, int aWalkaroundThickness = 0, int aLayer = -1 ) const override;
 
-    virtual VECTOR2I Anchor( int n [[maybe_unused]] ) const override
-    {
-        return m_pos;
-    }
+    virtual VECTOR2I Anchor( int n [[maybe_unused]] ) const override { return m_pos; }
 
-    virtual int AnchorCount() const override
-    {
-        return 1;
-    }
+    virtual int AnchorCount() const override { return 1; }
 
     OPT_BOX2I ChangedArea( const VIA* aOther ) const;
 
@@ -336,25 +316,25 @@ public:
         m_hole->SetLayers( m_holeLayers );
     }
 
-    virtual bool HasHole() const override { return true; }
-    virtual HOLE *Hole() const override { return m_hole; }
+    virtual bool  HasHole() const override { return true; }
+    virtual HOLE* Hole() const override { return m_hole; }
 
     virtual const std::string Format() const override;
 
 private:
-    STACK_MODE                     m_stackMode;
+    STACK_MODE m_stackMode;
 
     /// May contain 1..n diameters depending on m_stackMode
-    std::map<int, int>             m_diameters;
-    std::map<int, SHAPE_CIRCLE>    m_shapes;
+    std::map<int, int>          m_diameters;
+    std::map<int, SHAPE_CIRCLE> m_shapes;
 
-    int                            m_drill;
-    VECTOR2I                       m_pos;
-    VIATYPE                        m_viaType;
-    UNCONNECTED_LAYER_MODE         m_unconnectedLayerMode;
-    bool                           m_isFree;
-    HOLE*                          m_hole;
-    PNS_LAYER_RANGE                m_holeLayers;
+    int                    m_drill;
+    VECTOR2I               m_pos;
+    VIATYPE                m_viaType;
+    UNCONNECTED_LAYER_MODE m_unconnectedLayerMode;
+    bool                   m_isFree;
+    HOLE*                  m_hole;
+    PNS_LAYER_RANGE        m_holeLayers;
 
     std::optional<PNS_LAYER_RANGE> m_secondaryHoleLayers;
     std::optional<int>             m_secondaryDrill;
@@ -368,7 +348,7 @@ class VVIA : public VIA
 {
 public:
     VVIA( const VECTOR2I& aPos, int aLayer, int aDiameter, NET_HANDLE aNet ) :
-        VIA( aPos, PNS_LAYER_RANGE( aLayer, aLayer ), aDiameter, aDiameter / 2, aNet )
+            VIA( aPos, PNS_LAYER_RANGE( aLayer, aLayer ), aDiameter, aDiameter / 2, aNet )
     {
         m_isVirtual = true;
     }
@@ -376,6 +356,6 @@ public:
     bool HasHole() const override { return false; }
 };
 
-}
+} // namespace PNS
 
 #endif

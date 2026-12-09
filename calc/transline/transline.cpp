@@ -67,7 +67,7 @@ void SetPropertyBgColorInDialog( enum PRMS_ID aPrmId, const KIGFX::COLOR4D* aCol
 TRANSLINE::TRANSLINE()
 {
     m_parameters[MURC_PRM] = 1.0;
-    m_Name                 = nullptr;
+    m_Name = nullptr;
     Init();
 }
 
@@ -80,10 +80,10 @@ TRANSLINE::~TRANSLINE()
 void TRANSLINE::Init()
 {
     wxColour wxcol = wxSystemSettings::GetColour( wxSYS_COLOUR_WINDOW );
-    okCol          = KIGFX::COLOR4D( wxcol );
-    okCol.r        = wxcol.Red() / 255.0;
-    okCol.g        = wxcol.Green() / 255.0;
-    okCol.b        = wxcol.Blue() / 255.0;
+    okCol = KIGFX::COLOR4D( wxcol );
+    okCol.r = wxcol.Red() / 255.0;
+    okCol.g = wxcol.Green() / 255.0;
+    okCol.b = wxcol.Blue() / 255.0;
     int i;
 
     // Initialize these variables mainly to avoid warnings from a static analyzer
@@ -145,9 +145,9 @@ void TRANSLINE::getProperties()
         setErrorLevel( (PRMS_ID) i, TRANSLINE_OK );
     }
 
-    m_parameters[SIGMA_PRM]       = 1.0 / getProperty( RHO_PRM );
+    m_parameters[SIGMA_PRM] = 1.0 / getProperty( RHO_PRM );
     m_parameters[EPSILON_EFF_PRM] = 1.0;
-    m_parameters[SKIN_DEPTH_PRM]  = skin_depth();
+    m_parameters[SKIN_DEPTH_PRM] = skin_depth();
 }
 
 
@@ -168,8 +168,7 @@ void TRANSLINE::checkProperties()
     if( !std::isfinite( m_parameters[H_PRM] ) || m_parameters[H_PRM] < 0 )
         setErrorLevel( H_PRM, TRANSLINE_WARNING );
 
-    if( !std::isfinite( m_parameters[TWISTEDPAIR_TWIST_PRM] )
-            || m_parameters[TWISTEDPAIR_TWIST_PRM] < 0 )
+    if( !std::isfinite( m_parameters[TWISTEDPAIR_TWIST_PRM] ) || m_parameters[TWISTEDPAIR_TWIST_PRM] < 0 )
         setErrorLevel( TWISTEDPAIR_TWIST_PRM, TRANSLINE_WARNING );
 
     if( !std::isfinite( m_parameters[STRIPLINE_A_PRM] ) || m_parameters[STRIPLINE_A_PRM] <= 0 )
@@ -179,9 +178,8 @@ void TRANSLINE::checkProperties()
     // correction breaks down (air gap below roughly the conductor thickness plus 10 percent
     // of the substrate height).
     if( !std::isfinite( m_parameters[H_T_PRM] ) || m_parameters[H_T_PRM] <= 0
-            || ( std::isfinite( m_parameters[H_PRM] ) && m_parameters[H_PRM] > 0
-                 && std::isfinite( m_parameters[T_PRM] )
-                 && m_parameters[H_T_PRM] < ( m_parameters[T_PRM] + 0.1 * m_parameters[H_PRM] ) ) )
+        || ( std::isfinite( m_parameters[H_PRM] ) && m_parameters[H_PRM] > 0 && std::isfinite( m_parameters[T_PRM] )
+             && m_parameters[H_T_PRM] < ( m_parameters[T_PRM] + 0.1 * m_parameters[H_PRM] ) ) )
     {
         setErrorLevel( H_T_PRM, TRANSLINE_WARNING );
     }
@@ -190,10 +188,8 @@ void TRANSLINE::checkProperties()
     // plane sits inside 0.2 < a/h < 0.8 and the strip-thickness ratio t/h stays below 0.2.  Flag
     // STRIPLINE_A_PRM and T_PRM when we leave that regime so the UI can warn that the offset
     // correction is extrapolating outside its fit range.
-    if( std::isfinite( m_parameters[STRIPLINE_A_PRM] )
-            && m_parameters[STRIPLINE_A_PRM] > 0
-            && std::isfinite( m_parameters[H_PRM] )
-            && m_parameters[H_PRM] > 0 )
+    if( std::isfinite( m_parameters[STRIPLINE_A_PRM] ) && m_parameters[STRIPLINE_A_PRM] > 0
+        && std::isfinite( m_parameters[H_PRM] ) && m_parameters[H_PRM] > 0 )
     {
         const double aRatio = m_parameters[STRIPLINE_A_PRM] / m_parameters[H_PRM];
 
@@ -201,11 +197,8 @@ void TRANSLINE::checkProperties()
             setErrorLevel( STRIPLINE_A_PRM, TRANSLINE_WARNING );
     }
 
-    if( std::isfinite( m_parameters[T_PRM] )
-            && m_parameters[T_PRM] > 0
-            && std::isfinite( m_parameters[H_PRM] )
-            && m_parameters[H_PRM] > 0
-            && ( m_parameters[T_PRM] / m_parameters[H_PRM] ) > 0.2 )
+    if( std::isfinite( m_parameters[T_PRM] ) && m_parameters[T_PRM] > 0 && std::isfinite( m_parameters[H_PRM] )
+        && m_parameters[H_PRM] > 0 && ( m_parameters[T_PRM] / m_parameters[H_PRM] ) > 0.2 )
     {
         setErrorLevel( T_PRM, TRANSLINE_WARNING );
     }
@@ -216,7 +209,7 @@ void TRANSLINE::checkProperties()
         setErrorLevel( MUR_PRM, TRANSLINE_WARNING );
 
     if( !std::isfinite( m_parameters[TWISTEDPAIR_EPSILONR_ENV_PRM] )
-            || m_parameters[TWISTEDPAIR_EPSILONR_ENV_PRM] <= 0 )
+        || m_parameters[TWISTEDPAIR_EPSILONR_ENV_PRM] <= 0 )
         setErrorLevel( TWISTEDPAIR_EPSILONR_ENV_PRM, TRANSLINE_WARNING );
 
     if( !std::isfinite( m_parameters[MURC_PRM] ) || m_parameters[MURC_PRM] < 0 )
@@ -250,9 +243,7 @@ void TRANSLINE::synthesize()
 double TRANSLINE::skin_depth()
 {
     double depth;
-    depth = 1.0
-            / sqrt( M_PI * m_parameters[FREQUENCY_PRM] * m_parameters[MURC_PRM] * MU0
-                    * m_parameters[SIGMA_PRM] );
+    depth = 1.0 / sqrt( M_PI * m_parameters[FREQUENCY_PRM] * m_parameters[MURC_PRM] * MU0 * m_parameters[SIGMA_PRM] );
     return depth;
 }
 
@@ -261,9 +252,9 @@ void TRANSLINE::setErrorLevel( PRMS_ID aP, char aErrorLevel )
 {
     switch( aErrorLevel )
     {
-    case TRANSLINE_WARNING:  SetPropertyBgColorInDialog( aP, &warnCol );  break;
-    case TRANSLINE_ERROR:    SetPropertyBgColorInDialog( aP, &errCol );   break;
-    default:                 SetPropertyBgColorInDialog( aP, &okCol );    break;
+    case TRANSLINE_WARNING: SetPropertyBgColorInDialog( aP, &warnCol ); break;
+    case TRANSLINE_ERROR: SetPropertyBgColorInDialog( aP, &errCol ); break;
+    default: SetPropertyBgColorInDialog( aP, &okCol ); break;
     }
 }
 
@@ -281,8 +272,7 @@ char TRANSLINE::convertParameterStatusCode( TRANSLINE_STATUS aStatus )
 }
 
 
-void TRANSLINE::pushSoldermaskParameters( TRANSLINE_CALCULATION_BASE& aCalc,
-                                          bool aIncludeFillsGaps ) const
+void TRANSLINE::pushSoldermaskParameters( TRANSLINE_CALCULATION_BASE& aCalc, bool aIncludeFillsGaps ) const
 {
     using TCP = TRANSLINE_PARAMETERS;
 

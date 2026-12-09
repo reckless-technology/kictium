@@ -32,7 +32,7 @@ class TOOL_ACTION;
 
 namespace KIGFX
 {
-    enum class CROSS_HAIR_MODE;
+enum class CROSS_HAIR_MODE;
 }
 
 /**
@@ -47,8 +47,9 @@ public:
      * @param aFrame is the frame to query for the conditions
      */
     EDITOR_CONDITIONS( EDA_BASE_FRAME* aFrame ) :
-        m_frame( aFrame )
-    {}
+            m_frame( aFrame )
+    {
+    }
 
     /**
      * Create a functor that tests if the content of the frame is modified.
@@ -146,8 +147,7 @@ protected:
     static bool unitsFunc( const SELECTION& aSelection, EDA_BASE_FRAME* aFrame, EDA_UNITS aUnits );
 
     /// Helper function used by CurrentTool().
-    static bool toolFunc( const SELECTION& aSelection, EDA_BASE_FRAME* aFrame,
-                          const TOOL_ACTION& aTool );
+    static bool toolFunc( const SELECTION& aSelection, EDA_BASE_FRAME* aFrame, const TOOL_ACTION& aTool );
 
     /// Helper function used by NoActiveTool().
     static bool noToolFunc( const SELECTION& aSelection, EDA_BASE_FRAME* aFrame );
@@ -162,8 +162,7 @@ protected:
     static bool polarCoordFunc( const SELECTION& aSelection, EDA_DRAW_FRAME* aFrame );
 
     /// Helper function used by FullscreenCursor().
-    static bool cursorFunc( const SELECTION& aSelection, EDA_DRAW_FRAME* aFrame,
-                            KIGFX::CROSS_HAIR_MODE aMode );
+    static bool cursorFunc( const SELECTION& aSelection, EDA_DRAW_FRAME* aFrame, KIGFX::CROSS_HAIR_MODE aMode );
 
     /// Helper function used by DrawBoundingBoxes().
     static bool bboxesFunc( const SELECTION& aSelection, EDA_DRAW_FRAME* aFrame );

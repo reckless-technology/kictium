@@ -45,8 +45,7 @@ public:
      * @throws std::invalid_argument if f1 <= 0, f2 <= f1, or f_spec is
      *         outside [f1, f2].
      */
-    void Fit( double aEpsRSpec, double aTanDSpec, double aFSpec, double aF1 = 1.0e3,
-              double aF2 = 1.0e12 );
+    void Fit( double aEpsRSpec, double aTanDSpec, double aFSpec, double aF1 = 1.0e3, double aF2 = 1.0e12 );
 
     /// Complex relative permittivity at aF.  Imag part is non-positive (loss).
     std::complex<double> ComplexEpsilonAt( double aF ) const;
@@ -62,13 +61,13 @@ public:
     bool   IsLossless() const { return m_lossless; }
 
 private:
-    double m_epsInf   = 1.0;
-    double m_m        = 0.0;
-    double m_f1       = 1.0e3;
-    double m_f2       = 1.0e12;
+    double m_epsInf = 1.0;
+    double m_m = 0.0;
+    double m_f1 = 1.0e3;
+    double m_f2 = 1.0e12;
 
     // Avoids a complex-log evaluation on every query when tan delta is zero.
-    bool   m_lossless = true;
+    bool m_lossless = true;
 };
 
 #endif

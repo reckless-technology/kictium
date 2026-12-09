@@ -66,8 +66,7 @@ public:
      * @param aReference is the placed footprint reference shown on the tab.
      * @param aBoard is the board being edited.
      */
-    FOOTPRINT_EDITOR_TAB_CONTEXT( const KIID& aSourceUuid, const wxString& aReference,
-                                  std::unique_ptr<BOARD> aBoard );
+    FOOTPRINT_EDITOR_TAB_CONTEXT( const KIID& aSourceUuid, const wxString& aReference, std::unique_ptr<BOARD> aBoard );
 
     ~FOOTPRINT_EDITOR_TAB_CONTEXT() override;
 
@@ -104,8 +103,8 @@ public:
         switch( m_kind )
         {
         case KIND::BOARD_INSTANCE: return MakeInstanceTabKey( m_sourceUuid );
-        case KIND::UNSAVED:        return MakeUnsavedTabKey( m_sessionId );
-        default:                   return m_libNickname + wxT( ":" ) + m_footprintName;
+        case KIND::UNSAVED: return MakeUnsavedTabKey( m_sessionId );
+        default: return m_libNickname + wxT( ":" ) + m_footprintName;
         }
     }
 
@@ -124,10 +123,10 @@ public:
      */
     bool IsTransient() const { return m_kind != KIND::LIBRARY; }
 
-    bool        IsFromBoard() const            { return m_kind == KIND::BOARD_INSTANCE; }
-    bool        IsUnsaved() const              { return m_kind == KIND::UNSAVED; }
-    const KIID& GetSourceUuid() const          { return m_sourceUuid; }
-    const wxString& GetReference() const       { return m_reference; }
+    bool            IsFromBoard() const { return m_kind == KIND::BOARD_INSTANCE; }
+    bool            IsUnsaved() const { return m_kind == KIND::UNSAVED; }
+    const KIID&     GetSourceUuid() const { return m_sourceUuid; }
+    const wxString& GetReference() const { return m_reference; }
 
     /**
      * Editor-to-board UUID remap captured at load, used by SaveFootprintToBoard to restore the
@@ -147,11 +146,11 @@ public:
      */
     BOARD* GetBoard() const { return m_board.get(); }
 
-    const wxString& GetLibNickname() const  { return m_libNickname; }
-    void SetLibNickname( const wxString& aNickname ) { m_libNickname = aNickname; }
+    const wxString& GetLibNickname() const { return m_libNickname; }
+    void            SetLibNickname( const wxString& aNickname ) { m_libNickname = aNickname; }
 
     const wxString& GetFootprintName() const { return m_footprintName; }
-    void SetFootprintName( const wxString& aFootprintName ) { m_footprintName = aFootprintName; }
+    void            SetFootprintName( const wxString& aFootprintName ) { m_footprintName = aFootprintName; }
 
     /**
      * Baseline clone captured at load, used to detect edits and to revert.
@@ -160,7 +159,7 @@ public:
     void       SetOriginalFootprintCopy( std::unique_ptr<FOOTPRINT> aCopy );
 
     const wxString& GetFootprintNameWhenLoaded() const { return m_footprintNameWhenLoaded; }
-    void SetFootprintNameWhenLoaded( const wxString& aName ) { m_footprintNameWhenLoaded = aName; }
+    void            SetFootprintNameWhenLoaded( const wxString& aName ) { m_footprintNameWhenLoaded = aName; }
 
 private:
     FOOTPRINT_EDITOR_TAB_CONTEXT( KIND aKind, std::unique_ptr<BOARD> aBoard );
@@ -172,19 +171,19 @@ private:
     wxString                   m_footprintNameWhenLoaded;
     bool                       m_modified = false;
 
-    KIND                       m_kind = KIND::LIBRARY;
+    KIND m_kind = KIND::LIBRARY;
 
     /// Source board footprint UUID, used as the de-dup key and save-back target.
-    KIID                       m_sourceUuid;
+    KIID m_sourceUuid;
 
     /// Identity of an unsaved import, which has no library:name pair to key on.
-    KIID                       m_sessionId;
+    KIID m_sessionId;
 
     /// Reference designator of the source footprint, shown as the tab label.
-    wxString                   m_reference;
+    wxString m_reference;
 
     /// Editor-to-board UUID remap used to save instance edits back to the original board items.
-    std::map<KIID, KIID>       m_boardFootprintUuids;
+    std::map<KIID, KIID> m_boardFootprintUuids;
 };
 
 #endif // FOOTPRINT_EDITOR_TAB_CONTEXT_H

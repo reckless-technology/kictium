@@ -40,15 +40,15 @@
 #include <wx/settings.h>
 
 
-wxObjectDataPtr<LIB_TREE_MODEL_ADAPTER>
-FP_TREE_SYNCHRONIZING_ADAPTER::Create( FOOTPRINT_EDIT_FRAME* aFrame, FOOTPRINT_LIBRARY_ADAPTER* aLibs )
+wxObjectDataPtr<LIB_TREE_MODEL_ADAPTER> FP_TREE_SYNCHRONIZING_ADAPTER::Create( FOOTPRINT_EDIT_FRAME*      aFrame,
+                                                                               FOOTPRINT_LIBRARY_ADAPTER* aLibs )
 {
     auto* adapter = new FP_TREE_SYNCHRONIZING_ADAPTER( aFrame, aLibs );
     return wxObjectDataPtr<LIB_TREE_MODEL_ADAPTER>( adapter );
 }
 
 
-FP_TREE_SYNCHRONIZING_ADAPTER::FP_TREE_SYNCHRONIZING_ADAPTER( FOOTPRINT_EDIT_FRAME* aFrame,
+FP_TREE_SYNCHRONIZING_ADAPTER::FP_TREE_SYNCHRONIZING_ADAPTER( FOOTPRINT_EDIT_FRAME*      aFrame,
                                                               FOOTPRINT_LIBRARY_ADAPTER* aLibs ) :
         FP_TREE_MODEL_ADAPTER( aFrame, aLibs ),
         m_frame( aFrame )
@@ -93,16 +93,12 @@ void FP_TREE_SYNCHRONIZING_ADAPTER::Sync( FOOTPRINT_LIBRARY_ADAPTER* aLibs )
         try
         {
             // Check the table row directly
-            std::optional<LIBRARY_TABLE_ROW*> optRow    = m_libs->GetRow( name );
+            std::optional<LIBRARY_TABLE_ROW*> optRow = m_libs->GetRow( name );
             std::optional<LIB_STATUS>         libStatus = m_libs->GetLibraryStatus( name );
 
-            bool loadFailed = libStatus.has_value()
-                            && libStatus->load_status == LOAD_STATUS::LOAD_ERROR;
+            bool loadFailed = libStatus.has_value() && libStatus->load_status == LOAD_STATUS::LOAD_ERROR;
 
-            if( !optRow.has_value()
-                || ( *optRow )->Disabled()
-                || ( *optRow )->Hidden()
-                || loadFailed )
+            if( !optRow.has_value() || ( *optRow )->Disabled() || ( *optRow )->Hidden() || loadFailed )
             {
                 it = deleteLibrary( it );
                 continue;
@@ -139,9 +135,9 @@ void FP_TREE_SYNCHRONIZING_ADAPTER::Sync( FOOTPRINT_LIBRARY_ADAPTER* aLibs )
             continue;
 
         bool pinned = alg::contains( cfg->m_Session.pinned_fp_libs, libName )
-                        || alg::contains( project.m_PinnedFootprintLibs, libName );
+                      || alg::contains( project.m_PinnedFootprintLibs, libName );
 
-        std::vector<FOOTPRINT*> footprints = m_libs->GetFootprints( libName, true );
+        std::vector<FOOTPRINT*>     footprints = m_libs->GetFootprints( libName, true );
         std::vector<LIB_TREE_ITEM*> treeItems;
         treeItems.reserve( footprints.size() );
 
@@ -182,7 +178,7 @@ void FP_TREE_SYNCHRONIZING_ADAPTER::updateLibrary( LIB_TREE_NODE_LIBRARY& aLibNo
     // Remove items that no longer exist
     for( auto nodeIt = aLibNode.m_Children.begin(); nodeIt != aLibNode.m_Children.end(); )
     {
-        auto fpIt = fpMap.find( (*nodeIt)->m_Name );
+        auto fpIt = fpMap.find( ( *nodeIt )->m_Name );
 
         if( fpIt != fpMap.end() )
         {
@@ -244,8 +240,7 @@ void FP_TREE_SYNCHRONIZING_ADAPTER::GetValue( wxVariant& aVariant, wxDataViewIte
         if( node->m_LibId == m_frame->GetLoadedFPID() && !m_frame->IsCurrentFPFromBoard() )
         {
             // Do not use GetLoadedFPID(); it returns m_footprintNameWhenLoaded.
-            node->m_Name =
-                    m_frame->GetBoard()->GetFirstFootprint()->GetFPID().GetUniStringLibItemName();
+            node->m_Name = m_frame->GetBoard()->GetFirstFootprint()->GetFPID().GetUniStringLibItemName();
 
             // mark modified part with an asterisk
             if( m_frame->GetScreen()->IsContentModified() )
@@ -273,8 +268,8 @@ void FP_TREE_SYNCHRONIZING_ADAPTER::GetValue( wxVariant& aVariant, wxDataViewIte
         }
         else if( node->m_Type == LIB_TREE_NODE::TYPE::LIBRARY )
         {
-            if( std::optional<wxString> optDesc = PROJECT_PCB::FootprintLibAdapter( &m_frame->Prj() )->
-                    GetLibraryDescription( node->m_LibId.GetLibNickname() ) )
+            if( std::optional<wxString> optDesc = PROJECT_PCB::FootprintLibAdapter( &m_frame->Prj() )
+                                                          ->GetLibraryDescription( node->m_LibId.GetLibNickname() ) )
             {
                 node->m_Desc = *optDesc;
             }
@@ -319,8 +314,8 @@ bool FP_TREE_SYNCHRONIZING_ADAPTER::GetAttr( wxDataViewItem const& aItem, unsign
             // mark the current library if it's collapsed
             if( !m_widget->IsExpanded( ToItem( node ) ) )
             {
-                aAttr.SetStrikethrough( true );   // LIB_TREE_RENDERER uses strikethrough as a
-                                                  // proxy for "is canvas item"
+                aAttr.SetStrikethrough( true ); // LIB_TREE_RENDERER uses strikethrough as a
+                                                // proxy for "is canvas item"
             }
 
             // mark modified libs with bold font
@@ -333,8 +328,8 @@ bool FP_TREE_SYNCHRONIZING_ADAPTER::GetAttr( wxDataViewItem const& aItem, unsign
         if( node->m_LibId == m_frame->GetLoadedFPID() )
         {
             // mark the current (on-canvas) part
-            aAttr.SetStrikethrough( true );     // LIB_TREE_RENDERER uses strikethrough as a
-                                                // proxy for "is canvas item"
+            aAttr.SetStrikethrough( true ); // LIB_TREE_RENDERER uses strikethrough as a
+                                            // proxy for "is canvas item"
 
             // mark modified part with bold font
             if( m_frame->GetScreen()->IsContentModified() && !m_frame->IsCurrentFPFromBoard() )
@@ -342,8 +337,7 @@ bool FP_TREE_SYNCHRONIZING_ADAPTER::GetAttr( wxDataViewItem const& aItem, unsign
         }
         break;
 
-    default:
-        return false;
+    default: return false;
     }
 
     return true;
@@ -367,7 +361,7 @@ void FP_TREE_SYNCHRONIZING_ADAPTER::ShowPreview( wxWindow* aParent, const wxData
     LIB_TREE_NODE* node = ToNode( aItem );
     wxCHECK( node, /* void */ );
 
-    wxWindow* previewWindow = wxWindow::FindWindowByName( c_previewName, aParent );
+    wxWindow*                previewWindow = wxWindow::FindWindowByName( c_previewName, aParent );
     FOOTPRINT_PREVIEW_PANEL* preview = dynamic_cast<FOOTPRINT_PREVIEW_PANEL*>( previewWindow );
 
     if( !preview )

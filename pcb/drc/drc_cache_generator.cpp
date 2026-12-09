@@ -327,18 +327,17 @@ std::vector<ZONE*> DRC_CACHE_GENERATOR::collectZones()
 
     std::vector<ZONE*> allZones;
 
-    auto cacheBBoxes =
-            []( ZONE* zone, const LSET& copperLayers )
-            {
-                if( !zone->GetParentFootprint() )
-                    zone->Outline()->BuildBBoxCaches();
+    auto cacheBBoxes = []( ZONE* zone, const LSET& copperLayers )
+    {
+        if( !zone->GetParentFootprint() )
+            zone->Outline()->BuildBBoxCaches();
 
-                for( PCB_LAYER_ID layer : copperLayers )
-                {
-                    if( SHAPE_POLY_SET* fill = zone->GetFill( layer ) )
-                        fill->BuildBBoxCaches();
-                }
-            };
+        for( PCB_LAYER_ID layer : copperLayers )
+        {
+            if( SHAPE_POLY_SET* fill = zone->GetFill( layer ) )
+                fill->BuildBBoxCaches();
+        }
+    };
 
     for( ZONE* zone : m_board->Zones() )
     {
@@ -483,7 +482,7 @@ bool DRC_CACHE_GENERATOR::RebuildCopperItemTree()
     std::atomic<size_t> done( 1 );
 
     if( !reportPhase( _( "Gathering copper items..." ) ) )
-        return false;   // DRC cancelled
+        return false; // DRC cancelled
 
     auto tree = std::make_shared<DRC_COPPER_ITEM_TREE>( largestClearance, boardCopperLayers );
 

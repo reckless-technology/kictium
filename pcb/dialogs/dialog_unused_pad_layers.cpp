@@ -29,13 +29,12 @@
 #include <tools/pcb_selection_tool.h>
 
 
-DIALOG_UNUSED_PAD_LAYERS::DIALOG_UNUSED_PAD_LAYERS( PCB_BASE_FRAME* aParent,
-                                                    const PCB_SELECTION& aItems,
-                                                    COMMIT& aCommit  )
-    : DIALOG_UNUSED_PAD_LAYERS_BASE( aParent ),
-      m_frame( aParent ),
-      m_items( aItems ),
-      m_commit( aCommit )
+DIALOG_UNUSED_PAD_LAYERS::DIALOG_UNUSED_PAD_LAYERS( PCB_BASE_FRAME* aParent, const PCB_SELECTION& aItems,
+                                                    COMMIT& aCommit ) :
+        DIALOG_UNUSED_PAD_LAYERS_BASE( aParent ),
+        m_frame( aParent ),
+        m_items( aItems ),
+        m_commit( aCommit )
 {
     m_image->SetBitmap( KiBitmapBundle( BITMAPS::pads_remove_unused ) );
 
@@ -44,9 +43,9 @@ DIALOG_UNUSED_PAD_LAYERS::DIALOG_UNUSED_PAD_LAYERS( PCB_BASE_FRAME* aParent,
     // is probably not frequent
     m_cbPreserveExternalLayers->SetValue( true );
 
-    SetupStandardButtons( { { wxID_OK,     _( "Remove Unused Layers" ) },
-                            { wxID_APPLY,  _( "Restore All Layers" )   },
-                            { wxID_CANCEL, _( "Cancel" )               } } );
+    SetupStandardButtons( { { wxID_OK, _( "Remove Unused Layers" ) },
+                            { wxID_APPLY, _( "Restore All Layers" ) },
+                            { wxID_CANCEL, _( "Cancel" ) } } );
 
     updateImage();
 
@@ -79,33 +78,31 @@ void DIALOG_UNUSED_PAD_LAYERS::onApply( wxCommandEvent& event [[maybe_unused]] )
 
 void DIALOG_UNUSED_PAD_LAYERS::onOK( wxCommandEvent& event )
 {
-    updatePadsAndVias( true );   // called only with wxID_OK
+    updatePadsAndVias( true ); // called only with wxID_OK
     event.Skip();
 }
 
 
-void  DIALOG_UNUSED_PAD_LAYERS::updatePadsAndVias( bool aRemoveLayers )
+void DIALOG_UNUSED_PAD_LAYERS::updatePadsAndVias( bool aRemoveLayers )
 {
-    auto viaHasPotentiallyUnusedLayers =
-            [&]( PCB_VIA* via )
-            {
-                if( via->GetViaType() == VIATYPE::THROUGH )
-                    return m_frame->GetBoard()->GetCopperLayerCount() > 2;
+    auto viaHasPotentiallyUnusedLayers = [&]( PCB_VIA* via )
+    {
+        if( via->GetViaType() == VIATYPE::THROUGH )
+            return m_frame->GetBoard()->GetCopperLayerCount() > 2;
 
-                PCB_LAYER_ID startLayer = via->Padstack().StartLayer();
-                PCB_LAYER_ID endLayer = via->Padstack().EndLayer();
+        PCB_LAYER_ID startLayer = via->Padstack().StartLayer();
+        PCB_LAYER_ID endLayer = via->Padstack().EndLayer();
 
-                if( startLayer < 0 || endLayer < 0 )
-                    return m_frame->GetBoard()->GetCopperLayerCount() > 2;
-                else
-                    return m_frame->GetBoard()->LayerDepth( startLayer, endLayer ) > 1;
-            };
+        if( startLayer < 0 || endLayer < 0 )
+            return m_frame->GetBoard()->GetCopperLayerCount() > 2;
+        else
+            return m_frame->GetBoard()->LayerDepth( startLayer, endLayer ) > 1;
+    };
 
-    auto padHasPotentiallyUnusedLayers =
-            [&]( PAD* pad )
-            {
-                return pad->GetAttribute() == PAD_ATTRIB::PTH;
-            };
+    auto padHasPotentiallyUnusedLayers = [&]( PAD* pad )
+    {
+        return pad->GetAttribute() == PAD_ATTRIB::PTH;
+    };
 
     if( m_cbSelectedOnly->IsChecked() )
     {

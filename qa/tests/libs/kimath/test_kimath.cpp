@@ -54,8 +54,7 @@ need special code to check for the case where one of the slopes is zero.
 
 see https://web.archive.org/web/20171223103555/http://mathforum.org/library/drmath/view/54323.html
 */
-static bool Ref0CircleCenterFrom3Points( const VECTOR2D& p1, const VECTOR2D& p2, const VECTOR2D& p3,
-                                        VECTOR2D* aCenter )
+static bool Ref0CircleCenterFrom3Points( const VECTOR2D& p1, const VECTOR2D& p2, const VECTOR2D& p3, VECTOR2D* aCenter )
 {
     // Move coordinate origin to p2, to simplify calculations
     VECTOR2D b = p1 - p2;
@@ -89,8 +88,7 @@ static const VECTOR2D Ref1CalcArcCenter( const VECTOR2D& aStart, const VECTOR2D&
     // This is a special case for aMid as the half-way point when aSlope = 0 and bSlope = inf
     // or the other way around.  In that case, the center lies in a straight line between
     // aStart and aEnd
-    if( ( ( xDelta_21 == 0.0 ) && ( yDelta_32 == 0.0 ) )
-        || ( ( yDelta_21 == 0.0 ) && ( xDelta_32 == 0.0 ) ) )
+    if( ( ( xDelta_21 == 0.0 ) && ( yDelta_32 == 0.0 ) ) || ( ( yDelta_21 == 0.0 ) && ( xDelta_32 == 0.0 ) ) )
     {
         center.x = ( aStart.x + aEnd.x ) / 2.0;
         center.y = ( aStart.y + aEnd.y ) / 2.0;
@@ -127,19 +125,17 @@ static const VECTOR2D Ref1CalcArcCenter( const VECTOR2D& aStart, const VECTOR2D&
         }
     }
 
-    center.x = ( aSlope * bSlope * ( aStart.y - aEnd.y ) + bSlope * ( aStart.x + aMid.x )
-                 - aSlope * ( aMid.x + aEnd.x ) )
-               / ( 2 * ( bSlope - aSlope ) );
+    center.x =
+            ( aSlope * bSlope * ( aStart.y - aEnd.y ) + bSlope * ( aStart.x + aMid.x ) - aSlope * ( aMid.x + aEnd.x ) )
+            / ( 2 * ( bSlope - aSlope ) );
 
     if( std::abs( aSlope ) > std::abs( bSlope ) )
     {
-        center.y = ( ( ( aStart.x + aMid.x ) / 2.0 - center.x ) / aSlope
-                     + ( aStart.y + aMid.y ) / 2.0 );
+        center.y = ( ( ( aStart.x + aMid.x ) / 2.0 - center.x ) / aSlope + ( aStart.y + aMid.y ) / 2.0 );
     }
     else
     {
-        center.y =
-                ( ( ( aMid.x + aEnd.x ) / 2.0 - center.x ) / bSlope + ( aMid.y + aEnd.y ) / 2.0 );
+        center.y = ( ( ( aMid.x + aEnd.x ) / 2.0 - center.x ) / bSlope + ( aMid.y + aEnd.y ) / 2.0 );
     }
 
     return center;
@@ -378,8 +374,7 @@ BOOST_AUTO_TEST_CASE( TestMMH3Hash )
         HASH_128 h128 = mmh3.digest();
 
         HASH_128 orig128;
-        MurmurHash3_x64_128( (void*) vec.data(), vec.size() * sizeof( vec[0] ), seed,
-                             (void*) orig128.Value64 );
+        MurmurHash3_x64_128( (void*) vec.data(), vec.size() * sizeof( vec[0] ), seed, (void*) orig128.Value64 );
 
         BOOST_CHECK( h128 == orig128 );
 
@@ -395,129 +390,134 @@ BOOST_AUTO_TEST_CASE( TestMMH3Hash )
 
 // Microsoft Visual Studio
 #if defined( _MSC_VER )
-    #define FORCE_INLINE __forceinline
-    #include <stdlib.h>
-    #define ROTL64( x, y ) _rotl64( x, y )
-    #define BIG_CONSTANT( x ) ( x )
-    // Other compilers
+#define FORCE_INLINE __forceinline
+#include <stdlib.h>
+#define ROTL64( x, y ) _rotl64( x, y )
+#define BIG_CONSTANT( x ) ( x )
+// Other compilers
 #else // defined(_MSC_VER)
-    #define FORCE_INLINE inline __attribute__( ( always_inline ) )
-    inline uint64_t rotl64( uint64_t x, int8_t r )
-    {
-        return ( x << r ) | ( x >> ( 64 - r ) );
-    }
-    #define ROTL64( x, y ) rotl64( x, y )
-    #define BIG_CONSTANT( x ) ( x##LLU )
+#define FORCE_INLINE inline __attribute__( ( always_inline ) )
+inline uint64_t rotl64( uint64_t x, int8_t r )
+{
+    return ( x << r ) | ( x >> ( 64 - r ) );
+}
+#define ROTL64( x, y ) rotl64( x, y )
+#define BIG_CONSTANT( x ) ( x##LLU )
 #endif // !defined(_MSC_VER)
 
 
-FORCE_INLINE uint64_t getblock64 ( const uint64_t * p, int i )
+FORCE_INLINE uint64_t getblock64( const uint64_t* p, int i )
 {
-  return p[i];
+    return p[i];
 }
 
-FORCE_INLINE uint64_t fmix64 ( uint64_t k )
+FORCE_INLINE uint64_t fmix64( uint64_t k )
 {
-  k ^= k >> 33;
-  k *= BIG_CONSTANT(0xff51afd7ed558ccd);
-  k ^= k >> 33;
-  k *= BIG_CONSTANT(0xc4ceb9fe1a85ec53);
-  k ^= k >> 33;
+    k ^= k >> 33;
+    k *= BIG_CONSTANT( 0xff51afd7ed558ccd );
+    k ^= k >> 33;
+    k *= BIG_CONSTANT( 0xc4ceb9fe1a85ec53 );
+    k ^= k >> 33;
 
-  return k;
+    return k;
 }
 
-void MurmurHash3_x64_128 ( const void * key, const int len,
-                           const uint32_t seed, void * out )
+void MurmurHash3_x64_128( const void* key, const int len, const uint32_t seed, void* out )
 {
-  const uint8_t * data = (const uint8_t*)key;
-  const int nblocks = len / 16;
+    const uint8_t* data = (const uint8_t*) key;
+    const int      nblocks = len / 16;
 
-  uint64_t h1 = seed;
-  uint64_t h2 = seed;
+    uint64_t h1 = seed;
+    uint64_t h2 = seed;
 
-  const uint64_t c1 = BIG_CONSTANT(0x87c37b91114253d5);
-  const uint64_t c2 = BIG_CONSTANT(0x4cf5ad432745937f);
+    const uint64_t c1 = BIG_CONSTANT( 0x87c37b91114253d5 );
+    const uint64_t c2 = BIG_CONSTANT( 0x4cf5ad432745937f );
 
-  //----------
-  // body
+    //----------
+    // body
 
-  const uint64_t * blocks = (const uint64_t *)(data);
+    const uint64_t* blocks = (const uint64_t*) ( data );
 
-  for(int i = 0; i < nblocks; i++)
-  {
-    uint64_t k1 = getblock64(blocks,i*2+0);
-    uint64_t k2 = getblock64(blocks,i*2+1);
+    for( int i = 0; i < nblocks; i++ )
+    {
+        uint64_t k1 = getblock64( blocks, i * 2 + 0 );
+        uint64_t k2 = getblock64( blocks, i * 2 + 1 );
 
-    k1 *= c1; k1  = ROTL64(k1,31); k1 *= c2; h1 ^= k1;
+        k1 *= c1;
+        k1 = ROTL64( k1, 31 );
+        k1 *= c2;
+        h1 ^= k1;
 
-    h1 = ROTL64(h1,27); h1 += h2; h1 = h1*5+0x52dce729;
+        h1 = ROTL64( h1, 27 );
+        h1 += h2;
+        h1 = h1 * 5 + 0x52dce729;
 
-    k2 *= c2; k2  = ROTL64(k2,33); k2 *= c1; h2 ^= k2;
+        k2 *= c2;
+        k2 = ROTL64( k2, 33 );
+        k2 *= c1;
+        h2 ^= k2;
 
-    h2 = ROTL64(h2,31); h2 += h1; h2 = h2*5+0x38495ab5;
-  }
+        h2 = ROTL64( h2, 31 );
+        h2 += h1;
+        h2 = h2 * 5 + 0x38495ab5;
+    }
 
-  //----------
-  // tail
+    //----------
+    // tail
 
-  const uint8_t * tail = (const uint8_t*)(data + nblocks*16);
+    const uint8_t* tail = (const uint8_t*) ( data + nblocks * 16 );
 
-  uint64_t k1 = 0;
-  uint64_t k2 = 0;
+    uint64_t k1 = 0;
+    uint64_t k2 = 0;
 
-  switch(len & 15)
-  {
-  case 15: k2 ^= ((uint64_t)tail[14]) << 48;
-  [[fallthrough]];
-  case 14: k2 ^= ((uint64_t)tail[13]) << 40;
-  [[fallthrough]];
-  case 13: k2 ^= ((uint64_t)tail[12]) << 32;
-  [[fallthrough]];
-  case 12: k2 ^= ((uint64_t)tail[11]) << 24;
-  [[fallthrough]];
-  case 11: k2 ^= ((uint64_t)tail[10]) << 16;
-  [[fallthrough]];
-  case 10: k2 ^= ((uint64_t)tail[ 9]) << 8;
-  [[fallthrough]];
-  case  9: k2 ^= ((uint64_t)tail[ 8]) << 0;
-           k2 *= c2; k2  = ROTL64(k2,33); k2 *= c1; h2 ^= k2;
-  [[fallthrough]];
+    switch( len & 15 )
+    {
+    case 15: k2 ^= ( (uint64_t) tail[14] ) << 48; [[fallthrough]];
+    case 14: k2 ^= ( (uint64_t) tail[13] ) << 40; [[fallthrough]];
+    case 13: k2 ^= ( (uint64_t) tail[12] ) << 32; [[fallthrough]];
+    case 12: k2 ^= ( (uint64_t) tail[11] ) << 24; [[fallthrough]];
+    case 11: k2 ^= ( (uint64_t) tail[10] ) << 16; [[fallthrough]];
+    case 10: k2 ^= ( (uint64_t) tail[9] ) << 8; [[fallthrough]];
+    case 9:
+        k2 ^= ( (uint64_t) tail[8] ) << 0;
+        k2 *= c2;
+        k2 = ROTL64( k2, 33 );
+        k2 *= c1;
+        h2 ^= k2;
+        [[fallthrough]];
 
-  case  8: k1 ^= ((uint64_t)tail[ 7]) << 56;
-  [[fallthrough]];
-  case  7: k1 ^= ((uint64_t)tail[ 6]) << 48;
-  [[fallthrough]];
-  case  6: k1 ^= ((uint64_t)tail[ 5]) << 40;
-  [[fallthrough]];
-  case  5: k1 ^= ((uint64_t)tail[ 4]) << 32;
-  [[fallthrough]];
-  case  4: k1 ^= ((uint64_t)tail[ 3]) << 24;
-  [[fallthrough]];
-  case  3: k1 ^= ((uint64_t)tail[ 2]) << 16;
-  [[fallthrough]];
-  case  2: k1 ^= ((uint64_t)tail[ 1]) << 8;
-  [[fallthrough]];
-  case  1: k1 ^= ((uint64_t)tail[ 0]) << 0;
-           k1 *= c1; k1  = ROTL64(k1,31); k1 *= c2; h1 ^= k1;
-  };
+    case 8: k1 ^= ( (uint64_t) tail[7] ) << 56; [[fallthrough]];
+    case 7: k1 ^= ( (uint64_t) tail[6] ) << 48; [[fallthrough]];
+    case 6: k1 ^= ( (uint64_t) tail[5] ) << 40; [[fallthrough]];
+    case 5: k1 ^= ( (uint64_t) tail[4] ) << 32; [[fallthrough]];
+    case 4: k1 ^= ( (uint64_t) tail[3] ) << 24; [[fallthrough]];
+    case 3: k1 ^= ( (uint64_t) tail[2] ) << 16; [[fallthrough]];
+    case 2: k1 ^= ( (uint64_t) tail[1] ) << 8; [[fallthrough]];
+    case 1:
+        k1 ^= ( (uint64_t) tail[0] ) << 0;
+        k1 *= c1;
+        k1 = ROTL64( k1, 31 );
+        k1 *= c2;
+        h1 ^= k1;
+    };
 
-  //----------
-  // finalization
+    //----------
+    // finalization
 
-  h1 ^= len; h2 ^= len;
+    h1 ^= len;
+    h2 ^= len;
 
-  h1 += h2;
-  h2 += h1;
+    h1 += h2;
+    h2 += h1;
 
-  h1 = fmix64(h1);
-  h2 = fmix64(h2);
+    h1 = fmix64( h1 );
+    h2 = fmix64( h2 );
 
-  h1 += h2;
-  h2 += h1;
+    h1 += h2;
+    h2 += h1;
 
-  ((uint64_t*)out)[0] = h1;
-  ((uint64_t*)out)[1] = h2;
+    ( (uint64_t*) out )[0] = h1;
+    ( (uint64_t*) out )[1] = h2;
 }
 
 //-----------------------------------------------------------------------------

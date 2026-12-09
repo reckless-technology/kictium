@@ -23,8 +23,7 @@ class FOOTPRINT;
 /**
  * Load a footprint from the project library table and apply board default settings.
  */
-FOOTPRINT* LoadFootprintFromProject( BOARD* aBoard, const LIB_ID& aFootprintId,
-                                     bool aKeepUuid = false );
+FOOTPRINT* LoadFootprintFromProject( BOARD* aBoard, const LIB_ID& aFootprintId, bool aKeepUuid = false );
 
 /**
  * Load the footprints for each #SCH_SYMBOL in \a aNetlist from the list of libraries.

@@ -85,11 +85,11 @@ protected:
     SYMBOL_EDIT_FRAME*    m_editFrame;
     bool                  m_initialized = false;
     bool                  m_summaryDirty = false;
-    int                   m_originalColWidths[ COL_COUNT ];
+    int                   m_originalColWidths[COL_COUNT];
     std::bitset<64>       m_columnsShown;
     LIB_SYMBOL*           m_symbol;
-    std::vector<SCH_PIN*> m_pins;       // a copy of the pins owned by the dialog
-    bool                  m_modified;   ///< true when there are unsaved changes
+    std::vector<SCH_PIN*> m_pins;     // a copy of the pins owned by the dialog
+    bool                  m_modified; ///< true when there are unsaved changes
     wxSize                m_size;
 
     PIN_TABLE_DATA_MODEL* m_dataModel;

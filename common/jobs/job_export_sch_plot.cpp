@@ -23,22 +23,20 @@
 #include <i18n_utility.h>
 #include <plotters/plotter_png.h>
 
-NLOHMANN_JSON_SERIALIZE_ENUM( JOB_PAGE_SIZE,
-                              {
-                                      { JOB_PAGE_SIZE::PAGE_SIZE_AUTO, "auto" },
-                                      { JOB_PAGE_SIZE::PAGE_SIZE_A4, "A4" },
-                                      { JOB_PAGE_SIZE::PAGE_SIZE_A, "A" },
-                              } )
+NLOHMANN_JSON_SERIALIZE_ENUM( JOB_PAGE_SIZE, {
+                                                     { JOB_PAGE_SIZE::PAGE_SIZE_AUTO, "auto" },
+                                                     { JOB_PAGE_SIZE::PAGE_SIZE_A4, "A4" },
+                                                     { JOB_PAGE_SIZE::PAGE_SIZE_A, "A" },
+                                             } )
 
-NLOHMANN_JSON_SERIALIZE_ENUM( SCH_PLOT_FORMAT,
-                              {
-                                      { SCH_PLOT_FORMAT::HPGL, "hpgl" },
-                                      { SCH_PLOT_FORMAT::PDF, "pdf" },
-                                      { SCH_PLOT_FORMAT::POST, "post" },
-                                      { SCH_PLOT_FORMAT::SVG, "svg" },
-                                      { SCH_PLOT_FORMAT::DXF, "dxf" },
-                                      { SCH_PLOT_FORMAT::PNG, "png" },
-                              } )
+NLOHMANN_JSON_SERIALIZE_ENUM( SCH_PLOT_FORMAT, {
+                                                       { SCH_PLOT_FORMAT::HPGL, "hpgl" },
+                                                       { SCH_PLOT_FORMAT::PDF, "pdf" },
+                                                       { SCH_PLOT_FORMAT::POST, "post" },
+                                                       { SCH_PLOT_FORMAT::SVG, "svg" },
+                                                       { SCH_PLOT_FORMAT::DXF, "dxf" },
+                                                       { SCH_PLOT_FORMAT::PNG, "png" },
+                                               } )
 
 JOB_EXPORT_SCH_PLOT::JOB_EXPORT_SCH_PLOT( bool aOutputIsDirectory ) :
         JOB( "plot", aOutputIsDirectory ),
@@ -58,57 +56,43 @@ JOB_EXPORT_SCH_PLOT::JOB_EXPORT_SCH_PLOT( bool aOutputIsDirectory ) :
         m_theme(),
         m_variantNames()
 {
-    m_params.emplace_back( new JOB_PARAM<SCH_PLOT_FORMAT>( "format",
-            &m_plotFormat, m_plotFormat ) );
+    m_params.emplace_back( new JOB_PARAM<SCH_PLOT_FORMAT>( "format", &m_plotFormat, m_plotFormat ) );
 
-    m_params.emplace_back( new JOB_PARAM<wxString>( "drawing_sheet",
-            &m_drawingSheet, m_drawingSheet ) );
+    m_params.emplace_back( new JOB_PARAM<wxString>( "drawing_sheet", &m_drawingSheet, m_drawingSheet ) );
 
-    m_params.emplace_back( new JOB_PARAM<bool>( "plot_all",
-            &m_plotAll, m_plotAll ) );
+    m_params.emplace_back( new JOB_PARAM<bool>( "plot_all", &m_plotAll, m_plotAll ) );
 
-    m_params.emplace_back( new JOB_PARAM<wxString>( "sheet_path",
-            &m_sheetPath, m_sheetPath ) );
+    m_params.emplace_back( new JOB_PARAM<wxString>( "sheet_path", &m_sheetPath, m_sheetPath ) );
 
-    m_params.emplace_back( new JOB_PARAM<bool>( "plot_drawing_sheet",
-            &m_plotDrawingSheet, m_plotDrawingSheet ) );
+    m_params.emplace_back( new JOB_PARAM<bool>( "plot_drawing_sheet", &m_plotDrawingSheet, m_plotDrawingSheet ) );
 
-    m_params.emplace_back( new JOB_PARAM<bool>( "black_and_white",
-            &m_blackAndWhite, m_blackAndWhite ) );
+    m_params.emplace_back( new JOB_PARAM<bool>( "black_and_white", &m_blackAndWhite, m_blackAndWhite ) );
 
-    m_params.emplace_back( new JOB_PARAM<bool>( "show_hop_over",
-            &m_show_hop_over, m_show_hop_over ) );
+    m_params.emplace_back( new JOB_PARAM<bool>( "show_hop_over", &m_show_hop_over, m_show_hop_over ) );
 
-    m_params.emplace_back( new JOB_PARAM<JOB_PAGE_SIZE>( "page_size",
-            &m_pageSizeSelect, m_pageSizeSelect ) );
+    m_params.emplace_back( new JOB_PARAM<JOB_PAGE_SIZE>( "page_size", &m_pageSizeSelect, m_pageSizeSelect ) );
 
-    m_params.emplace_back( new JOB_PARAM<bool>( "use_background_color",
-            &m_useBackgroundColor, m_useBackgroundColor ) );
+    m_params.emplace_back( new JOB_PARAM<bool>( "use_background_color", &m_useBackgroundColor, m_useBackgroundColor ) );
 
-    m_params.emplace_back( new JOB_PARAM<int>( "min_pen_width",
-            &m_minPenWidth, m_minPenWidth ) );
+    m_params.emplace_back( new JOB_PARAM<int>( "min_pen_width", &m_minPenWidth, m_minPenWidth ) );
 
-    m_params.emplace_back( new JOB_PARAM<bool>( "pdf_property_popups",
-            &m_PDFPropertyPopups, m_PDFPropertyPopups ) );
+    m_params.emplace_back( new JOB_PARAM<bool>( "pdf_property_popups", &m_PDFPropertyPopups, m_PDFPropertyPopups ) );
 
-    m_params.emplace_back( new JOB_PARAM<bool>( "pdf_hierarchical_links",
-            &m_PDFHierarchicalLinks, m_PDFHierarchicalLinks ) );
+    m_params.emplace_back(
+            new JOB_PARAM<bool>( "pdf_hierarchical_links", &m_PDFHierarchicalLinks, m_PDFHierarchicalLinks ) );
 
-    m_params.emplace_back( new JOB_PARAM<bool>( "pdf_metadata",
-            &m_PDFMetadata, m_PDFMetadata ) );
+    m_params.emplace_back( new JOB_PARAM<bool>( "pdf_metadata", &m_PDFMetadata, m_PDFMetadata ) );
 
-    m_params.emplace_back( new JOB_PARAM<wxString>( "color_theme",
-            &m_theme, m_theme ) );
+    m_params.emplace_back( new JOB_PARAM<wxString>( "color_theme", &m_theme, m_theme ) );
 
     m_params.emplace_back( new JOB_PARAM<wxString>( "variant_name", &m_variant, m_variant ) );
 
-    m_params.emplace_back( new JOB_PARAM_LIST<wxString>( "variant_names", &m_variantNames,
-                                                         m_variantNames ) );
+    m_params.emplace_back( new JOB_PARAM_LIST<wxString>( "variant_names", &m_variantNames, m_variantNames ) );
 }
 
 
 JOB_EXPORT_SCH_PLOT_PDF::JOB_EXPORT_SCH_PLOT_PDF( bool aOutputIsDirectory ) :
-		JOB_EXPORT_SCH_PLOT( aOutputIsDirectory )
+        JOB_EXPORT_SCH_PLOT( aOutputIsDirectory )
 {
     m_plotFormat = SCH_PLOT_FORMAT::PDF;
 }
@@ -129,7 +113,7 @@ wxString JOB_EXPORT_SCH_PLOT_PDF::GetSettingsDialogTitle() const
 JOB_EXPORT_SCH_PLOT_DXF::JOB_EXPORT_SCH_PLOT_DXF( bool aOutputIsDirectory ) :
         JOB_EXPORT_SCH_PLOT( aOutputIsDirectory )
 {
-	m_plotFormat = SCH_PLOT_FORMAT::DXF;
+    m_plotFormat = SCH_PLOT_FORMAT::DXF;
 }
 
 
@@ -148,7 +132,7 @@ wxString JOB_EXPORT_SCH_PLOT_DXF::GetSettingsDialogTitle() const
 JOB_EXPORT_SCH_PLOT_SVG::JOB_EXPORT_SCH_PLOT_SVG( bool aOutputIsDirectory ) :
         JOB_EXPORT_SCH_PLOT( aOutputIsDirectory )
 {
-	m_plotFormat = SCH_PLOT_FORMAT::SVG;
+    m_plotFormat = SCH_PLOT_FORMAT::SVG;
 }
 
 
@@ -167,7 +151,7 @@ wxString JOB_EXPORT_SCH_PLOT_SVG::GetSettingsDialogTitle() const
 JOB_EXPORT_SCH_PLOT_PS::JOB_EXPORT_SCH_PLOT_PS( bool aOutputIsDirectory ) :
         JOB_EXPORT_SCH_PLOT( aOutputIsDirectory )
 {
-	m_plotFormat = SCH_PLOT_FORMAT::POST;
+    m_plotFormat = SCH_PLOT_FORMAT::POST;
 }
 
 
@@ -184,9 +168,9 @@ wxString JOB_EXPORT_SCH_PLOT_PS::GetSettingsDialogTitle() const
 
 
 JOB_EXPORT_SCH_PLOT_HPGL::JOB_EXPORT_SCH_PLOT_HPGL() :
-		JOB_EXPORT_SCH_PLOT( true )
+        JOB_EXPORT_SCH_PLOT( true )
 {
-	m_plotFormat = SCH_PLOT_FORMAT::HPGL;
+    m_plotFormat = SCH_PLOT_FORMAT::HPGL;
 }
 
 
@@ -219,15 +203,10 @@ wxString JOB_EXPORT_SCH_PLOT_PNG::GetSettingsDialogTitle() const
 }
 
 
-REGISTER_JOB( sch_export_plot_svg, _HKI( "Schematic: Export SVG" ), KIWAY::FACE_SCH,
-              JOB_EXPORT_SCH_PLOT_SVG );
+REGISTER_JOB( sch_export_plot_svg, _HKI( "Schematic: Export SVG" ), KIWAY::FACE_SCH, JOB_EXPORT_SCH_PLOT_SVG );
 REGISTER_DEPRECATED_JOB( sch_export_plot_hpgl, _HKI( "Schematic: Export HPGL" ), KIWAY::FACE_SCH,
-              JOB_EXPORT_SCH_PLOT_HPGL );
-REGISTER_JOB( sch_export_plot_ps, _HKI( "Schematic: Export Postscript" ), KIWAY::FACE_SCH,
-              JOB_EXPORT_SCH_PLOT_PS );
-REGISTER_JOB( sch_export_plot_dxf, _HKI( "Schematic: Export DXF" ), KIWAY::FACE_SCH,
-              JOB_EXPORT_SCH_PLOT_DXF );
-REGISTER_JOB( sch_export_plot_pdf, _HKI( "Schematic: Export PDF" ), KIWAY::FACE_SCH,
-              JOB_EXPORT_SCH_PLOT_PDF );
-REGISTER_JOB( sch_export_plot_png, _HKI( "Schematic: Export PNG" ), KIWAY::FACE_SCH,
-              JOB_EXPORT_SCH_PLOT_PNG );
+                         JOB_EXPORT_SCH_PLOT_HPGL );
+REGISTER_JOB( sch_export_plot_ps, _HKI( "Schematic: Export Postscript" ), KIWAY::FACE_SCH, JOB_EXPORT_SCH_PLOT_PS );
+REGISTER_JOB( sch_export_plot_dxf, _HKI( "Schematic: Export DXF" ), KIWAY::FACE_SCH, JOB_EXPORT_SCH_PLOT_DXF );
+REGISTER_JOB( sch_export_plot_pdf, _HKI( "Schematic: Export PDF" ), KIWAY::FACE_SCH, JOB_EXPORT_SCH_PLOT_PDF );
+REGISTER_JOB( sch_export_plot_png, _HKI( "Schematic: Export PNG" ), KIWAY::FACE_SCH, JOB_EXPORT_SCH_PLOT_PNG );

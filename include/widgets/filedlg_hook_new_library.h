@@ -26,8 +26,7 @@ class FILEDLG_HOOK_NEW_LIBRARY : public wxFileDialogCustomizeHook
 {
 public:
     FILEDLG_HOOK_NEW_LIBRARY( bool aDefaultUseGlobalTable ) :
-            m_useGlobalTable( aDefaultUseGlobalTable )
-    {};
+            m_useGlobalTable( aDefaultUseGlobalTable ) {};
 
     virtual void AddCustomControls( wxFileDialogCustomize& customizer ) override
     {
@@ -39,7 +38,7 @@ public:
 
         // Radio buttons are only grouped if they are consecutive.  If we want padding, we need to add it to the
         // first radio button
-        m_addGlobalTableEntry  = customizer.AddRadioButton( _( "Add new library to global library table" ) + padding );
+        m_addGlobalTableEntry = customizer.AddRadioButton( _( "Add new library to global library table" ) + padding );
         m_addProjectTableEntry = customizer.AddRadioButton( _( "Add new library to project library table" ) );
 
         if( m_useGlobalTable )
@@ -48,10 +47,7 @@ public:
             m_addProjectTableEntry->SetValue( true );
     }
 
-    virtual void TransferDataFromCustomControls() override
-    {
-        m_useGlobalTable = m_addGlobalTableEntry->GetValue();
-    }
+    virtual void TransferDataFromCustomControls() override { m_useGlobalTable = m_addGlobalTableEntry->GetValue(); }
 
     bool GetUseGlobalTable() const { return m_useGlobalTable; }
 
@@ -63,4 +59,3 @@ private:
 
     wxDECLARE_NO_COPY_CLASS( FILEDLG_HOOK_NEW_LIBRARY );
 };
-

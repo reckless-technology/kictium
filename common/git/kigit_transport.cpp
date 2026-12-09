@@ -421,8 +421,7 @@ namespace
     }
 
 
-    extern "C" int updateTipsCb( const char* aRefname, const git_oid* aFirst, const git_oid* aSecond,
-                                 void* aPayload )
+    extern "C" int updateTipsCb( const char* aRefname, const git_oid* aFirst, const git_oid* aSecond, void* aPayload )
     {
         constexpr int cstring_len = 8;
         char          a_str[cstring_len + 1];

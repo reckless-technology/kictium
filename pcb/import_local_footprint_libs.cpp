@@ -35,8 +35,7 @@
 
 
 std::vector<wxString> RegisterLocalFootprintLibraries( PROJECT& aProject, const wxString& aSourceProjectDir,
-                                                       const std::vector<wxString>& aLibraries,
-                                                       REPORTER&                    aReporter )
+                                                       const std::vector<wxString>& aLibraries, REPORTER& aReporter )
 {
     std::vector<wxString> added;
 
@@ -58,7 +57,7 @@ std::vector<wxString> RegisterLocalFootprintLibraries( PROJECT& aProject, const 
         if( file.empty() )
             continue;
 
-        wxFileName             fn( file );
+        wxFileName fn( file );
 
         // a project can list a library that was never shipped
         if( !fn.FileExists() && !wxDirExists( fn.GetFullPath() ) )
@@ -134,8 +133,7 @@ std::vector<wxString> RegisterLocalFootprintLibraries( PROJECT& aProject, const 
     table->Save().map_error(
             [&]( const LIBRARY_ERROR& aError )
             {
-                aReporter.Report( _( "Error saving project library table:\n\n" ) + aError.message,
-                                  RPT_SEVERITY_ERROR );
+                aReporter.Report( _( "Error saving project library table:\n\n" ) + aError.message, RPT_SEVERITY_ERROR );
                 success = false;
             } );
 

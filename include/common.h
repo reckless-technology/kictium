@@ -93,7 +93,7 @@ enum RESOLUTION_CONTEXT
     FOR_GUI,
     FOR_NETNAME,
     FOR_ERC_DRC,
-    INTERNAL,       // Importantly, keeps the escape on literal variable references (such as "\${foo}")
+    INTERNAL, // Importantly, keeps the escape on literal variable references (such as "\${foo}")
     RESOLVED,
     RAW_VALUE,
     FOR_URI // A backslash is a path separator here, so no escapes are recognized
@@ -104,8 +104,7 @@ KICOMMON_API void FinalizeTextVarExpansion( wxString& aText, RESOLUTION_CONTEXT 
 KICOMMON_API wxString ExpandTextVars( const wxString& aSource, const std::function<bool( wxString* )>* aResolver,
                                       RESOLUTION_CONTEXT aContext, int aDepth = 0 );
 
-KICOMMON_API wxString ExpandTextVars( const wxString& aSource, const PROJECT* aProject,
-                                      RESOLUTION_CONTEXT aContext );
+KICOMMON_API wxString ExpandTextVars( const wxString& aSource, const PROJECT* aProject, RESOLUTION_CONTEXT aContext );
 
 /**
  * Normalize a file path so its text variables survive ExpandTextVars.

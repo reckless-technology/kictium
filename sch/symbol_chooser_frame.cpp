@@ -34,12 +34,11 @@ static void AddSymbolToHistory( const PICKED_SYMBOL& aSymbol )
 {
     // Remove duplicates
     std::erase_if( s_SymbolHistoryList,
-                    [&]( const PICKED_SYMBOL& candidate ) -> bool
-                    {
-                        return candidate.LibId == aSymbol.LibId
-                                && candidate.Unit == aSymbol.Unit
-                                && candidate.BodyStyle == aSymbol.BodyStyle;
-                    } );
+                   [&]( const PICKED_SYMBOL& candidate ) -> bool
+                   {
+                       return candidate.LibId == aSymbol.LibId && candidate.Unit == aSymbol.Unit
+                              && candidate.BodyStyle == aSymbol.BodyStyle;
+                   } );
 
     // Add the new name at the beginning of the history list
     s_SymbolHistoryList.insert( s_SymbolHistoryList.begin(), aSymbol );
@@ -51,23 +50,23 @@ static void AddSymbolToHistory( const PICKED_SYMBOL& aSymbol )
 
 
 BEGIN_EVENT_TABLE( SYMBOL_CHOOSER_FRAME, SCH_BASE_FRAME )
-    // Menu (and/or hotkey) events
-    EVT_MENU( wxID_CLOSE, SYMBOL_CHOOSER_FRAME::CloseSymbolChooser )
-    EVT_BUTTON( wxID_OK, SYMBOL_CHOOSER_FRAME::OnOK )
-    EVT_BUTTON( wxID_CANCEL, SYMBOL_CHOOSER_FRAME::CloseSymbolChooser )
-    EVT_PAINT( SYMBOL_CHOOSER_FRAME::OnPaint )
+// Menu (and/or hotkey) events
+EVT_MENU( wxID_CLOSE, SYMBOL_CHOOSER_FRAME::CloseSymbolChooser )
+EVT_BUTTON( wxID_OK, SYMBOL_CHOOSER_FRAME::OnOK )
+EVT_BUTTON( wxID_CANCEL, SYMBOL_CHOOSER_FRAME::CloseSymbolChooser )
+EVT_PAINT( SYMBOL_CHOOSER_FRAME::OnPaint )
 END_EVENT_TABLE()
 
 
-#define PARENT_STYLE ( wxRESIZE_BORDER | wxSYSTEM_MENU | wxCAPTION | wxCLOSE_BOX | wxCLIP_CHILDREN \
-                      | wxWANTS_CHARS | wxFRAME_NO_TASKBAR | wxFRAME_FLOAT_ON_PARENT )
-#define MODAL_STYLE ( wxRESIZE_BORDER | wxSYSTEM_MENU | wxCAPTION | wxCLOSE_BOX | wxCLIP_CHILDREN \
-                      | wxWANTS_CHARS | wxFRAME_NO_TASKBAR )
+#define PARENT_STYLE                                                                                                   \
+    ( wxRESIZE_BORDER | wxSYSTEM_MENU | wxCAPTION | wxCLOSE_BOX | wxCLIP_CHILDREN | wxWANTS_CHARS | wxFRAME_NO_TASKBAR \
+      | wxFRAME_FLOAT_ON_PARENT )
+#define MODAL_STYLE                                                                                                    \
+    ( wxRESIZE_BORDER | wxSYSTEM_MENU | wxCAPTION | wxCLOSE_BOX | wxCLIP_CHILDREN | wxWANTS_CHARS | wxFRAME_NO_TASKBAR )
 
 SYMBOL_CHOOSER_FRAME::SYMBOL_CHOOSER_FRAME( KIWAY* aKiway, wxWindow* aParent, bool& aCancelled ) :
-        SCH_BASE_FRAME( aKiway, aParent, FRAME_SYMBOL_CHOOSER, _( "Symbol Chooser" ),
-                        wxDefaultPosition, wxDefaultSize, aParent ? PARENT_STYLE : MODAL_STYLE,
-                        SYMBOL_CHOOSER_FRAME_NAME ),
+        SCH_BASE_FRAME( aKiway, aParent, FRAME_SYMBOL_CHOOSER, _( "Symbol Chooser" ), wxDefaultPosition, wxDefaultSize,
+                        aParent ? PARENT_STYLE : MODAL_STYLE, SYMBOL_CHOOSER_FRAME_NAME ),
         m_firstPaintEvent( true )
 {
     SetModal( true );
@@ -77,20 +76,19 @@ SYMBOL_CHOOSER_FRAME::SYMBOL_CHOOSER_FRAME( KIWAY* aKiway, wxWindow* aParent, bo
     wxBoxSizer* frameSizer = new wxBoxSizer( wxVERTICAL );
 
     std::vector<PICKED_SYMBOL> dummyAlreadyPlaced;
-    m_chooserPanel = new PANEL_SYMBOL_CHOOSER( this, this, nullptr /* no filter */,
-                                               s_SymbolHistoryList,
-                                               dummyAlreadyPlaced, false, false, aCancelled,
-                                               // Accept handler
-                                               [this]()
-                                               {
-                                                   wxCommandEvent dummy;
-                                                   OnOK( dummy );
-                                               },
-                                               // Escape handler
-                                               [this]()
-                                               {
-                                                   DismissModal( false );
-                                               } );
+    m_chooserPanel = new PANEL_SYMBOL_CHOOSER(
+            this, this, nullptr /* no filter */, s_SymbolHistoryList, dummyAlreadyPlaced, false, false, aCancelled,
+            // Accept handler
+            [this]()
+            {
+                wxCommandEvent dummy;
+                OnOK( dummy );
+            },
+            // Escape handler
+            [this]()
+            {
+                DismissModal( false );
+            } );
 
 
     frameSizer->Add( m_chooserPanel, 1, wxEXPAND );
@@ -193,7 +191,7 @@ WINDOW_SETTINGS* SYMBOL_CHOOSER_FRAME::GetWindowSettings( APP_SETTINGS_BASE* aCf
         return &cfg->m_LibViewPanel.window;
 
     wxFAIL_MSG( wxT( "SYMBOL_CHOOSER not running with EESCHEMA_SETTINGS" ) );
-    return &aCfg->m_Window;     // non-null fail-safe
+    return &aCfg->m_Window; // non-null fail-safe
 }
 
 

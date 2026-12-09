@@ -52,7 +52,7 @@ struct GRAPHIC_EDIT_GEOMETRY
 {
     /// A result need not be the same kind as the source.  A circle carries its centre in
     /// m_Start and a point on the rim in m_End.
-    SHAPE_T  m_Shape = SHAPE_T::SEGMENT;
+    SHAPE_T m_Shape = SHAPE_T::SEGMENT;
 
     VECTOR2I m_Start;
 
@@ -74,7 +74,7 @@ struct GRAPHIC_EDIT_RESULT
     /// Left empty, the tool falls back to m_Geometry.
     std::vector<GRAPHIC_EDIT_GEOMETRY> m_Preview;
 
-    std::vector<const BOARD_ITEM*>     m_Boundaries;
+    std::vector<const BOARD_ITEM*> m_Boundaries;
 };
 
 /// Any graphical shape a planner or a boundary search might use.  Anything else gives null.
@@ -87,7 +87,7 @@ bool IsGraphicExtendSource( const PCB_SHAPE& aShape );
 bool IsGraphicTrimSource( const PCB_SHAPE& aShape );
 
 /// The shape to edit, or null with the reason in aResult.  aAccepts decides the kinds.
-const PCB_SHAPE* GraphicEditSource( const BOARD_ITEM& aSource, bool ( *aAccepts )( const PCB_SHAPE& ),
+const PCB_SHAPE* GraphicEditSource( const BOARD_ITEM&    aSource, bool ( *aAccepts )( const PCB_SHAPE& ),
                                     GRAPHIC_EDIT_RESULT& aResult );
 
 /// A boundary usable against aSource.  Null if it is the source, off-layer or unusable.

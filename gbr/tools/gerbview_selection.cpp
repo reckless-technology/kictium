@@ -61,5 +61,3 @@ const BOX2I GERBVIEW_SELECTION::ViewBBox() const
 
     return bbox;
 }
-
-

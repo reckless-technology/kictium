@@ -56,9 +56,8 @@ wxString AltiumSchSpecialStringsToKiCadVariables( const wxString&               
  * @param[out] aUnmapped, when not null, collects each variable that is not an override, which KiCad
  *             cannot resolve by itself.
  */
-wxString AltiumPcbSpecialStringsToKiCadStrings( const wxString&                     aString,
-                                                const std::map<wxString, wxString>& aOverrides,
-                                                std::set<wxString>*                 aUnmapped = nullptr );
+wxString AltiumPcbSpecialStringsToKiCadStrings( const wxString& aString, const std::map<wxString, wxString>& aOverrides,
+                                                std::set<wxString>* aUnmapped = nullptr );
 
 wxString AltiumPinNamesToKiCad( wxString& aString );
 

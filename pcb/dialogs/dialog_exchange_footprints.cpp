@@ -41,15 +41,15 @@
 #include <ranges>
 
 
-#define ID_MATCH_FP_ALL      4200
+#define ID_MATCH_FP_ALL 4200
 #define ID_MATCH_FP_SELECTED 4201
-#define ID_MATCH_FP_REF      4202
-#define ID_MATCH_FP_VAL      4203
-#define ID_MATCH_FP_ID       4204
+#define ID_MATCH_FP_REF 4202
+#define ID_MATCH_FP_VAL 4203
+#define ID_MATCH_FP_ID 4204
 
-int g_matchModeForUpdate           = ID_MATCH_FP_ALL;
-int g_matchModeForUpdateSelected   = ID_MATCH_FP_SELECTED;
-int g_matchModeForExchange         = ID_MATCH_FP_REF;
+int g_matchModeForUpdate = ID_MATCH_FP_ALL;
+int g_matchModeForUpdateSelected = ID_MATCH_FP_SELECTED;
+int g_matchModeForExchange = ID_MATCH_FP_REF;
 int g_matchModeForExchangeSelected = ID_MATCH_FP_SELECTED;
 
 
@@ -59,8 +59,8 @@ static wxString formatPadChanges( const PAD_CHANGE_SUMMARY& aChanges )
 }
 
 
-DIALOG_EXCHANGE_FOOTPRINTS::DIALOG_EXCHANGE_FOOTPRINTS( PCB_EDIT_FRAME* aParent, FOOTPRINT* aFootprint,
-                                                        bool updateMode, bool selectedMode ) :
+DIALOG_EXCHANGE_FOOTPRINTS::DIALOG_EXCHANGE_FOOTPRINTS( PCB_EDIT_FRAME* aParent, FOOTPRINT* aFootprint, bool updateMode,
+                                                        bool selectedMode ) :
         DIALOG_EXCHANGE_FOOTPRINTS_BASE( aParent ),
         m_commit( aParent ),
         m_parent( aParent ),
@@ -84,7 +84,7 @@ DIALOG_EXCHANGE_FOOTPRINTS::DIALOG_EXCHANGE_FOOTPRINTS( PCB_EDIT_FRAME* aParent,
         m_reset3DModels->SetLabel( _( "Update 3D models" ) );
     }
 
-#if 0  // translator hint
+#if 0 // translator hint
     wxString x = _( "Update/reset strings: there are two cases these descriptions need to cover: "
                     "the user made overrides to a footprint on the PCB and wants to remove them, "
                     "or the user made changes to the library footprint and wants to propagate "
@@ -107,16 +107,16 @@ DIALOG_EXCHANGE_FOOTPRINTS::DIALOG_EXCHANGE_FOOTPRINTS( PCB_EDIT_FRAME* aParent,
     m_upperSizer->Layout();
 
     // initialize controls based on update mode in case there is no saved state yet
-    m_removeExtraBox->SetValue(          false );
-    m_resetTextItemLayers->SetValue(     m_updateMode ? false : true  );
-    m_resetTextItemEffects->SetValue(    m_updateMode ? false : true  );
-    m_resetTextItemPositions->SetValue(  m_updateMode ? false : true  );
-    m_resetTextItemContent->SetValue(    m_updateMode ? false : true  );
-    m_resetFabricationAttrs->SetValue(   m_updateMode ? false : true  );
+    m_removeExtraBox->SetValue( false );
+    m_resetTextItemLayers->SetValue( m_updateMode ? false : true );
+    m_resetTextItemEffects->SetValue( m_updateMode ? false : true );
+    m_resetTextItemPositions->SetValue( m_updateMode ? false : true );
+    m_resetTextItemContent->SetValue( m_updateMode ? false : true );
+    m_resetFabricationAttrs->SetValue( m_updateMode ? false : true );
     m_resetClearanceOverrides->SetValue( true );
-    m_reset3DModels->SetValue(           true );
-    m_resetTransform->SetValue(          m_updateMode ? false : true );
-    m_matchPadPositions->SetValue(       true );
+    m_reset3DModels->SetValue( true );
+    m_resetTransform->SetValue( m_updateMode ? false : true );
+    m_matchPadPositions->SetValue( true );
 
     // initialize match-mode
     if( m_updateMode )
@@ -133,8 +133,7 @@ DIALOG_EXCHANGE_FOOTPRINTS::DIALOG_EXCHANGE_FOOTPRINTS( PCB_EDIT_FRAME* aParent,
 
     wxString okLabel = m_updateMode ? _( "Update" ) : _( "Change" );
 
-    SetupStandardButtons( { { wxID_OK,     okLabel      },
-                            { wxID_CANCEL, _( "Close" ) } } );
+    SetupStandardButtons( { { wxID_OK, okLabel }, { wxID_CANCEL, _( "Close" ) } } );
 
     // Now all widgets have the size fixed, call FinishDialogSettings
     finishDialogSettings();
@@ -159,12 +158,12 @@ bool DIALOG_EXCHANGE_FOOTPRINTS::TransferDataToWindow()
 
     switch( *m_matchMode )
     {
-    case ID_MATCH_FP_ALL:      OnMatchAllClicked( event );      break;
+    case ID_MATCH_FP_ALL: OnMatchAllClicked( event ); break;
     case ID_MATCH_FP_SELECTED: OnMatchSelectedClicked( event ); break;
-    case ID_MATCH_FP_REF:      OnMatchRefClicked( event );      break;
-    case ID_MATCH_FP_VAL:      OnMatchValueClicked( event );    break;
-    case ID_MATCH_FP_ID:       OnMatchIDClicked( event );       break;
-    default:                                                    break;
+    case ID_MATCH_FP_REF: OnMatchRefClicked( event ); break;
+    case ID_MATCH_FP_VAL: OnMatchValueClicked( event ); break;
+    case ID_MATCH_FP_ID: OnMatchIDClicked( event ); break;
+    default: break;
     }
 
     return true;
@@ -177,19 +176,12 @@ bool DIALOG_EXCHANGE_FOOTPRINTS::isMatch( FOOTPRINT* aFootprint )
 
     switch( *m_matchMode )
     {
-    case ID_MATCH_FP_ALL:
-        return true;
-    case ID_MATCH_FP_SELECTED:
-        return aFootprint == m_currentFootprint || aFootprint->IsSelected();
-    case ID_MATCH_FP_REF:
-        return WildCompareString( m_specifiedRef->GetValue(), aFootprint->GetReference(), false );
-    case ID_MATCH_FP_VAL:
-        return WildCompareString( m_specifiedValue->GetValue(), aFootprint->GetValue(), false );
-    case ID_MATCH_FP_ID:
-        specifiedID.Parse( m_specifiedID->GetValue() );
-        return aFootprint->GetFPID() == specifiedID;
-    default:
-        return false;   // just to quiet compiler warnings....
+    case ID_MATCH_FP_ALL: return true;
+    case ID_MATCH_FP_SELECTED: return aFootprint == m_currentFootprint || aFootprint->IsSelected();
+    case ID_MATCH_FP_REF: return WildCompareString( m_specifiedRef->GetValue(), aFootprint->GetReference(), false );
+    case ID_MATCH_FP_VAL: return WildCompareString( m_specifiedValue->GetValue(), aFootprint->GetValue(), false );
+    case ID_MATCH_FP_ID: specifiedID.Parse( m_specifiedID->GetValue() ); return aFootprint->GetFPID() == specifiedID;
+    default: return false; // just to quiet compiler warnings....
     }
 }
 
@@ -198,12 +190,12 @@ wxRadioButton* DIALOG_EXCHANGE_FOOTPRINTS::getRadioButtonForMode()
 {
     switch( *m_matchMode )
     {
-    case ID_MATCH_FP_ALL:      return m_matchAll;
+    case ID_MATCH_FP_ALL: return m_matchAll;
     case ID_MATCH_FP_SELECTED: return m_matchSelected;
-    case ID_MATCH_FP_REF:      return m_matchSpecifiedRef;
-    case ID_MATCH_FP_VAL:      return m_matchSpecifiedValue;
-    case ID_MATCH_FP_ID:       return m_matchSpecifiedID;
-    default:                   return nullptr;
+    case ID_MATCH_FP_REF: return m_matchSpecifiedRef;
+    case ID_MATCH_FP_VAL: return m_matchSpecifiedValue;
+    case ID_MATCH_FP_ID: return m_matchSpecifiedID;
+    default: return nullptr;
     }
 }
 
@@ -212,14 +204,9 @@ void DIALOG_EXCHANGE_FOOTPRINTS::updateMatchModeRadioButtons( wxUpdateUIEvent& )
 {
     wxRadioButton* rb_button = getRadioButtonForMode();
 
-    wxRadioButton* rb_butt_list[] =
-    {
-        m_matchAll,
-        m_matchSelected,
-        m_matchSpecifiedRef,
-        m_matchSpecifiedValue,
-        m_matchSpecifiedID,
-        nullptr     // end of list
+    wxRadioButton* rb_butt_list[] = {
+        m_matchAll, m_matchSelected, m_matchSpecifiedRef, m_matchSpecifiedValue, m_matchSpecifiedID,
+        nullptr // end of list
     };
 
     // Ensure the button state is ok. Only one button can be checked
@@ -293,15 +280,15 @@ void DIALOG_EXCHANGE_FOOTPRINTS::OnMatchIDClicked( wxCommandEvent& aEvent )
 void DIALOG_EXCHANGE_FOOTPRINTS::checkAll( bool aCheck )
 {
     m_removeExtraBox->SetValue( aCheck );
-        m_resetTextItemLayers->SetValue( aCheck );
-        m_resetTextItemEffects->SetValue( aCheck );
-        m_resetTextItemPositions->SetValue( aCheck );
-        m_resetTextItemContent->SetValue( aCheck );
-        m_resetFabricationAttrs->SetValue( aCheck );
-        m_resetClearanceOverrides->SetValue( aCheck );
-        m_reset3DModels->SetValue( aCheck );
-        m_resetTransform->SetValue( aCheck );
-        m_matchPadPositions->SetValue( aCheck );
+    m_resetTextItemLayers->SetValue( aCheck );
+    m_resetTextItemEffects->SetValue( aCheck );
+    m_resetTextItemPositions->SetValue( aCheck );
+    m_resetTextItemContent->SetValue( aCheck );
+    m_resetFabricationAttrs->SetValue( aCheck );
+    m_resetClearanceOverrides->SetValue( aCheck );
+    m_reset3DModels->SetValue( aCheck );
+    m_resetTransform->SetValue( aCheck );
+    m_matchPadPositions->SetValue( aCheck );
 }
 
 
@@ -378,7 +365,7 @@ void DIALOG_EXCHANGE_FOOTPRINTS::OnOKClicked( wxCommandEvent& aEvent [[maybe_unu
 
 void DIALOG_EXCHANGE_FOOTPRINTS::processMatchingFootprints()
 {
-    LIB_ID   newFPID;
+    LIB_ID newFPID;
 
     if( m_parent->GetBoard()->Footprints().empty() )
         return;
@@ -410,22 +397,19 @@ void DIALOG_EXCHANGE_FOOTPRINTS::processMatchingFootprints()
 
 void DIALOG_EXCHANGE_FOOTPRINTS::processFootprint( FOOTPRINT* aFootprint, const LIB_ID& aNewFPID )
 {
-    LIB_ID    oldFPID = aFootprint->GetFPID();
-    wxString  msg;
+    LIB_ID   oldFPID = aFootprint->GetFPID();
+    wxString msg;
 
     // Load new footprint.
     if( m_updateMode )
     {
-        msg.Printf( _( "Updated footprint %s (%s)" ) + wxS( ": " ),
-                    aFootprint->GetReference(),
+        msg.Printf( _( "Updated footprint %s (%s)" ) + wxS( ": " ), aFootprint->GetReference(),
                     oldFPID.Format().c_str() );
     }
     else
     {
-        msg.Printf( _( "Changed footprint %s from '%s' to '%s'" ) + wxS( ": " ),
-                    aFootprint->GetReference(),
-                    oldFPID.Format().c_str(),
-                    aNewFPID.Format().c_str() );
+        msg.Printf( _( "Changed footprint %s from '%s' to '%s'" ) + wxS( ": " ), aFootprint->GetReference(),
+                    oldFPID.Format().c_str(), aNewFPID.Format().c_str() );
     }
 
     FOOTPRINT* newFootprint = m_parent->LoadFootprint( aNewFPID );
@@ -442,19 +426,13 @@ void DIALOG_EXCHANGE_FOOTPRINTS::processFootprint( FOOTPRINT* aFootprint, const 
 
     PAD_CHANGE_SUMMARY padChanges = m_updateMode ? ComparePads( *aFootprint, *newFootprint ) : PAD_CHANGE_SUMMARY();
 
-    m_parent->GetBoard()->ExchangeFootprint( aFootprint, newFootprint, m_commit,
-                                             m_parent->GetPcbNewSettings()->m_FlipDirection,
-                                             m_matchPadPositions->GetValue(),
-                                             m_removeExtraBox->GetValue(),
-                                             m_resetTextItemLayers->GetValue(),
-                                             m_resetTextItemEffects->GetValue(),
-                                             m_resetTextItemPositions->GetValue(),
-                                             m_resetTextItemContent->GetValue(),
-                                             m_resetFabricationAttrs->GetValue(),
-                                             m_resetClearanceOverrides->GetValue(),
-                                             m_reset3DModels->GetValue(),
-                                             m_resetTransform->GetValue(),
-                                             &updated, &shifted );
+    m_parent->GetBoard()->ExchangeFootprint(
+            aFootprint, newFootprint, m_commit, m_parent->GetPcbNewSettings()->m_FlipDirection,
+            m_matchPadPositions->GetValue(), m_removeExtraBox->GetValue(), m_resetTextItemLayers->GetValue(),
+            m_resetTextItemEffects->GetValue(), m_resetTextItemPositions->GetValue(),
+            m_resetTextItemContent->GetValue(), m_resetFabricationAttrs->GetValue(),
+            m_resetClearanceOverrides->GetValue(), m_reset3DModels->GetValue(), m_resetTransform->GetValue(), &updated,
+            &shifted );
 
     if( aFootprint == m_currentFootprint )
         m_currentFootprint = newFootprint;
@@ -511,7 +489,7 @@ void DIALOG_EXCHANGE_FOOTPRINTS::ViewAndSelectFootprint( wxCommandEvent& event )
 
             netlist << EscapeString( m_currentFootprint->GetFilters(), CTX_LINE ) << wxS( "\r" );
 
-            std::string payload( netlist.ToStdString() );
+            std::string      payload( netlist.ToStdString() );
             KIWAY_MAIL_EVENT mail( FRAME_FOOTPRINT_CHOOSER, MAIL_SYMBOL_NETLIST, payload );
             frame->KiwayMailIn( mail );
         }

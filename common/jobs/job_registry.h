@@ -52,27 +52,29 @@ public:
         return registry[aName].createFunc();
     }
 
-    static const REGISTRY_MAP_T& GetRegistry() {
-        return getRegistry();
-    }
+    static const REGISTRY_MAP_T& GetRegistry() { return getRegistry(); }
 
 private:
     // Use Meyer's singleton to prevent SIOF
     static REGISTRY_MAP_T& getRegistry();
 };
 
-#define REGISTER_JOB( job_name, title, face, T ) bool job_name##_entry = JOB_REGISTRY::Add( #job_name, \
-                                                            { face, []()                               \
-                                                            {                                          \
-                                                                return new T();                        \
-                                                            },                                         \
+#define REGISTER_JOB( job_name, title, face, T )                                                                       \
+    bool job_name##_entry = JOB_REGISTRY::Add( #job_name, { face,                                                      \
+                                                            []()                                                       \
+                                                            {                                                          \
+                                                                return new T();                                        \
+                                                            },                                                         \
                                                             title } )
 // newline required to appease warning for REGISTER_JOB macro
 
-#define REGISTER_DEPRECATED_JOB( job_name, title, face, T ) bool job_name##_entry = JOB_REGISTRY::Add( #job_name, \
-                                                            { face, []()                                          \
-                                                            {                                                     \
-                                                                return new T();                                   \
-                                                            },                                                    \
-                                                            title }, true )
+#define REGISTER_DEPRECATED_JOB( job_name, title, face, T )                                                            \
+    bool job_name##_entry = JOB_REGISTRY::Add( #job_name,                                                              \
+                                               { face,                                                                 \
+                                                 []()                                                                  \
+                                                 {                                                                     \
+                                                     return new T();                                                   \
+                                                 },                                                                    \
+                                                 title },                                                              \
+                                               true )
 // newline required to appease warning for REGISTER_DEPRECATED_JOB macro

@@ -39,7 +39,8 @@ COMMIT::~COMMIT()
 }
 
 
-COMMIT& COMMIT::Stage( EDA_ITEM* aItem, CHANGE_TYPE aChangeType, BASE_SCREEN* aScreen, RECURSE_MODE aRecurse [[maybe_unused]] )
+COMMIT& COMMIT::Stage( EDA_ITEM* aItem, CHANGE_TYPE aChangeType, BASE_SCREEN* aScreen,
+                       RECURSE_MODE aRecurse [[maybe_unused]] )
 {
     int       flags = aChangeType & CHT_FLAGS;
     int       changeType = aChangeType & CHT_TYPE;
@@ -56,22 +57,20 @@ COMMIT& COMMIT::Stage( EDA_ITEM* aItem, CHANGE_TYPE aChangeType, BASE_SCREEN* aS
 
     wxASSERT( changeType != CHT_MODIFY || ( flags & CHT_DONE ) == 0 );
 
-    auto removeExistingLinesMatchingType =
-        [this, aItem, aScreen]( const CHANGE_TYPE aType )
-        {
-            std::erase_if( m_entries,
-                           [&]( const COMMIT_LINE& line )
+    auto removeExistingLinesMatchingType = [this, aItem, aScreen]( const CHANGE_TYPE aType )
+    {
+        std::erase_if( m_entries,
+                       [&]( const COMMIT_LINE& line )
+                       {
+                           if( line.m_item == aItem && line.m_screen == aScreen && ( line.m_type & CHT_TYPE ) == aType )
                            {
-                               if( line.m_item == aItem && line.m_screen == aScreen
-                                   && ( line.m_type & CHT_TYPE ) == aType )
-                               {
-                                   delete line.m_copy;
-                                   return true;
-                               }
+                               delete line.m_copy;
+                               return true;
+                           }
 
-                               return false;
-                           } );
-        };
+                           return false;
+                       } );
+    };
 
     switch( changeType )
     {
@@ -130,24 +129,23 @@ COMMIT& COMMIT::Stage( EDA_ITEM* aItem, CHANGE_TYPE aChangeType, BASE_SCREEN* aS
         makeEntry( undoItem, CHT_MODIFY | flags, makeImage( undoItem ), aScreen );
         break;
 
-    default:
-        UNIMPLEMENTED_FOR( undoItem->GetClass() );
+    default: UNIMPLEMENTED_FOR( undoItem->GetClass() );
     }
 
     return *this;
 }
 
 
-COMMIT& COMMIT::Stage( std::vector<EDA_ITEM*> &container, CHANGE_TYPE aChangeType, BASE_SCREEN *aScreen )
+COMMIT& COMMIT::Stage( std::vector<EDA_ITEM*>& container, CHANGE_TYPE aChangeType, BASE_SCREEN* aScreen )
 {
     for( EDA_ITEM* item : container )
-        Stage( item, aChangeType, aScreen);
+        Stage( item, aChangeType, aScreen );
 
     return *this;
 }
 
 
-COMMIT& COMMIT::Stage( const PICKED_ITEMS_LIST &aItems, UNDO_REDO aModFlag, BASE_SCREEN *aScreen )
+COMMIT& COMMIT::Stage( const PICKED_ITEMS_LIST& aItems, UNDO_REDO aModFlag, BASE_SCREEN* aScreen )
 {
     for( unsigned int i = 0; i < aItems.GetCount(); i++ )
     {
@@ -221,7 +219,7 @@ void COMMIT::Unmodify( EDA_ITEM* aItem, BASE_SCREEN* aScreen )
 }
 
 
-COMMIT& COMMIT::Modified( EDA_ITEM* aItem, EDA_ITEM* aCopy, BASE_SCREEN *aScreen )
+COMMIT& COMMIT::Modified( EDA_ITEM* aItem, EDA_ITEM* aCopy, BASE_SCREEN* aScreen )
 {
     if( undoLevelItem( aItem ) != aItem )
         wxFAIL_MSG( "We've no way to get a copy of the undo level item at this point" );
@@ -232,7 +230,7 @@ COMMIT& COMMIT::Modified( EDA_ITEM* aItem, EDA_ITEM* aCopy, BASE_SCREEN *aScreen
 }
 
 
-int COMMIT::GetStatus( EDA_ITEM* aItem, BASE_SCREEN *aScreen )
+int COMMIT::GetStatus( EDA_ITEM* aItem, BASE_SCREEN* aScreen )
 {
     COMMIT_LINE* entry = findEntry( undoLevelItem( aItem ), aScreen );
 
@@ -240,7 +238,7 @@ int COMMIT::GetStatus( EDA_ITEM* aItem, BASE_SCREEN *aScreen )
 }
 
 
-void COMMIT::makeEntry( EDA_ITEM* aItem, CHANGE_TYPE aType, EDA_ITEM* aCopy, BASE_SCREEN *aScreen )
+void COMMIT::makeEntry( EDA_ITEM* aItem, CHANGE_TYPE aType, EDA_ITEM* aCopy, BASE_SCREEN* aScreen )
 {
     COMMIT_LINE ent;
 
@@ -254,17 +252,17 @@ void COMMIT::makeEntry( EDA_ITEM* aItem, CHANGE_TYPE aType, EDA_ITEM* aCopy, BAS
 
     switch( aType & CHT_TYPE )
     {
-    case CHT_ADD:    m_addedItems.insert( { aItem, aScreen } );   break;
+    case CHT_ADD: m_addedItems.insert( { aItem, aScreen } ); break;
     case CHT_REMOVE: m_deletedItems.insert( { aItem, aScreen } ); break;
     case CHT_MODIFY: m_changedItems.insert( { aItem, aScreen } ); break;
-    default:         wxFAIL;                                      break;
+    default: wxFAIL; break;
     }
 
     m_entries.push_back( ent );
 }
 
 
-COMMIT::COMMIT_LINE* COMMIT::findEntry( EDA_ITEM* aItem, BASE_SCREEN *aScreen )
+COMMIT::COMMIT_LINE* COMMIT::findEntry( EDA_ITEM* aItem, BASE_SCREEN* aScreen )
 {
     for( COMMIT_LINE& entry : m_entries )
     {
@@ -283,7 +281,7 @@ CHANGE_TYPE COMMIT::convert( UNDO_REDO aType ) const
     case UNDO_REDO::NEWITEM: return CHT_ADD;
     case UNDO_REDO::DELETED: return CHT_REMOVE;
     case UNDO_REDO::CHANGED: return CHT_MODIFY;
-    default:     wxFAIL;     return CHT_MODIFY;
+    default: wxFAIL; return CHT_MODIFY;
     }
 }
 
@@ -292,10 +290,9 @@ UNDO_REDO COMMIT::convert( CHANGE_TYPE aType ) const
 {
     switch( aType )
     {
-    case CHT_ADD:    return UNDO_REDO::NEWITEM;
+    case CHT_ADD: return UNDO_REDO::NEWITEM;
     case CHT_REMOVE: return UNDO_REDO::DELETED;
     case CHT_MODIFY: return UNDO_REDO::CHANGED;
     default: wxFAIL; return UNDO_REDO::CHANGED;
     }
 }
-

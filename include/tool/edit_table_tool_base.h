@@ -34,7 +34,7 @@ class BASE_SCREEN;
  */
 
 
-template<typename T_TABLE, typename T_TABLECELL, typename T_COMMIT>
+template <typename T_TABLE, typename T_TABLECELL, typename T_COMMIT>
 class EDIT_TABLE_TOOL_BASE
 {
 protected:
@@ -95,21 +95,21 @@ protected:
         selToolMenu.AddSeparator( 100 );
         auto structureSelection = cellSelection && structureEditable;
 
-        selToolMenu.AddItem( ACTIONS::addRowAbove,   structureSelection && SELECTION_CONDITIONS::Idle, 100 );
-        selToolMenu.AddItem( ACTIONS::addRowBelow,   structureSelection && SELECTION_CONDITIONS::Idle, 100 );
-        selToolMenu.AddItem( ACTIONS::addColBefore,  structureSelection && SELECTION_CONDITIONS::Idle, 100 );
-        selToolMenu.AddItem( ACTIONS::addColAfter,   structureSelection && SELECTION_CONDITIONS::Idle, 100 );
+        selToolMenu.AddItem( ACTIONS::addRowAbove, structureSelection && SELECTION_CONDITIONS::Idle, 100 );
+        selToolMenu.AddItem( ACTIONS::addRowBelow, structureSelection && SELECTION_CONDITIONS::Idle, 100 );
+        selToolMenu.AddItem( ACTIONS::addColBefore, structureSelection && SELECTION_CONDITIONS::Idle, 100 );
+        selToolMenu.AddItem( ACTIONS::addColAfter, structureSelection && SELECTION_CONDITIONS::Idle, 100 );
 
         selToolMenu.AddSeparator( 100 );
-        selToolMenu.AddItem( ACTIONS::deleteRows,    structureSelection && SELECTION_CONDITIONS::Idle, 100 );
+        selToolMenu.AddItem( ACTIONS::deleteRows, structureSelection && SELECTION_CONDITIONS::Idle, 100 );
         selToolMenu.AddItem( ACTIONS::deleteColumns, structureSelection && SELECTION_CONDITIONS::Idle, 100 );
 
         selToolMenu.AddSeparator( 100 );
-        selToolMenu.AddItem( ACTIONS::mergeCells,    structureSelection && cellBlockSelection, 100 );
-        selToolMenu.AddItem( ACTIONS::unmergeCells,  structureSelection && mergedCellsSelection, 100 );
+        selToolMenu.AddItem( ACTIONS::mergeCells, structureSelection && cellBlockSelection, 100 );
+        selToolMenu.AddItem( ACTIONS::unmergeCells, structureSelection && mergedCellsSelection, 100 );
 
         selToolMenu.AddSeparator( 100 );
-        selToolMenu.AddItem( ACTIONS::editTable,     cellSelection && SELECTION_CONDITIONS::Idle, 100 );
+        selToolMenu.AddItem( ACTIONS::editTable, cellSelection && SELECTION_CONDITIONS::Idle, 100 );
 
         selToolMenu.AddSeparator( 100 );
         selToolMenu.AddItem( ACTIONS::exportTableCSV, cellSelection && SELECTION_CONDITIONS::Idle, 100 );

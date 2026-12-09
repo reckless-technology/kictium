@@ -63,7 +63,7 @@ protected:
     void OnColorChanged( wxCommandEvent& aEvent );
 
     virtual void createSwatches() = 0;
-    void updateSwatches();
+    void         updateSwatches();
 
     /**
      * Builds the theme listbox and sets the selection to the current theme
@@ -88,10 +88,7 @@ protected:
      * @param aQuiet will suppress any warning output (prompt dialogs)
      * @return true if save is allowed
      */
-    virtual bool validateSave( bool aQuiet [[maybe_unused]] = false )
-    {
-        return true;
-    }
+    virtual bool validateSave( bool aQuiet [[maybe_unused]] = false ) { return true; }
 
     /**
      * Event fired when a new theme is selected that can be overridden in children

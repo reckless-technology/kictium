@@ -23,8 +23,8 @@
  * @file design_inspector.h
  */
 
-#ifndef  _DESIGN_INSPECTOR_H
-#define  _DESIGN_INSPECTOR_H
+#ifndef _DESIGN_INSPECTOR_H
+#define _DESIGN_INSPECTOR_H
 
 #include <vector>
 
@@ -40,7 +40,7 @@ public:
     DIALOG_INSPECTOR( PL_EDITOR_FRAME* aParent );
     ~DIALOG_INSPECTOR();
 
-    void    ReCreateDesignList();
+    void ReCreateDesignList();
 
     /**
      * @return the DS_DATA_ITEM item managed by the grid row
@@ -54,12 +54,11 @@ private:
     friend class PL_EDITOR_FRAME;
 
     wxGrid* GetGridList() const { return m_gridListItems; }
-	void onCellClicked( wxGridEvent& event ) override;
+    void    onCellClicked( wxGridEvent& event ) override;
 
     // The list of DS_DATA_ITEM found in drawing sheet
     std::vector<DS_DATA_ITEM*> m_itemsList;
-    PL_EDITOR_FRAME* m_editorFrame;
-
+    PL_EDITOR_FRAME*           m_editorFrame;
 };
 
 #endif /* _DESIGN_INSPECTOR_H */

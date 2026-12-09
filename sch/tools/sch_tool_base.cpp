@@ -48,12 +48,14 @@ SCH_TOOL_BASE<T>::SCH_TOOL_BASE( const std::string& aName ) :
         m_selectionTool( nullptr ),
         m_isSymbolEditor( false ),
         m_pickerItem( nullptr )
-{}
+{
+}
 
 
 template <class T>
 SCH_TOOL_BASE<T>::~SCH_TOOL_BASE()
-{}
+{
+}
 
 
 template <class T>
@@ -101,10 +103,7 @@ bool SCH_TOOL_BASE<T>::IsSymbolEditor() const
 template <class T>
 int SCH_TOOL_BASE<T>::Increment( const TOOL_EVENT& aEvent )
 {
-    static const std::vector<KICAD_T> incrementable = { SCH_LABEL_T,
-                                                        SCH_GLOBAL_LABEL_T,
-                                                        SCH_HIER_LABEL_T,
-                                                        SCH_PIN_T,
+    static const std::vector<KICAD_T> incrementable = { SCH_LABEL_T, SCH_GLOBAL_LABEL_T, SCH_HIER_LABEL_T, SCH_PIN_T,
                                                         SCH_TEXT_T };
 
     ACTIONS::INCREMENT param = { 1, 0 };
@@ -147,18 +146,17 @@ int SCH_TOOL_BASE<T>::Increment( const TOOL_EVENT& aEvent )
     if( !commit )
         commit = &localCommit;
 
-    const auto modifyItem =
-            [&]( EDA_ITEM& aItem )
-            {
-                // A preview item is not on a screen yet, and its placement records the undo step
-                if( aItem.IsNew() )
-                {
-                    m_toolMgr->PostAction( ACTIONS::refreshPreview );
-                    return;
-                }
+    const auto modifyItem = [&]( EDA_ITEM& aItem )
+    {
+        // A preview item is not on a screen yet, and its placement records the undo step
+        if( aItem.IsNew() )
+        {
+            m_toolMgr->PostAction( ACTIONS::refreshPreview );
+            return;
+        }
 
-                commit->Modify( &aItem, m_frame->GetScreen() );
-            };
+        commit->Modify( &aItem, m_frame->GetScreen() );
+    };
 
     for( EDA_ITEM* item : selection )
     {
@@ -174,8 +172,7 @@ int SCH_TOOL_BASE<T>::Increment( const TOOL_EVENT& aEvent )
 
             if( bbox && bbox->Contains( mousePosition ) )
             {
-                std::optional<wxString> nextNumber = incrementer.Increment( pin.GetNumber(), param.Delta,
-                                                                            param.Index );
+                std::optional<wxString> nextNumber = incrementer.Increment( pin.GetNumber(), param.Delta, param.Index );
 
                 if( nextNumber )
                 {
@@ -192,8 +189,7 @@ int SCH_TOOL_BASE<T>::Increment( const TOOL_EVENT& aEvent )
 
                 if( bbox && bbox->Contains( mousePosition ) )
                 {
-                    std::optional<wxString> nextName = incrementer.Increment( pin.GetName(), param.Delta,
-                                                                              param.Index );
+                    std::optional<wxString> nextName = incrementer.Increment( pin.GetName(), param.Delta, param.Index );
 
                     if( nextName )
                     {
@@ -214,8 +210,7 @@ int SCH_TOOL_BASE<T>::Increment( const TOOL_EVENT& aEvent )
         {
             SCH_TEXT& label = static_cast<SCH_TEXT&>( *item );
 
-            std::optional<wxString> newLabel = incrementer.Increment( label.GetText(), param.Delta,
-                                                                      param.Index );
+            std::optional<wxString> newLabel = incrementer.Increment( label.GetText(), param.Delta, param.Index );
 
             if( newLabel )
             {
@@ -284,14 +279,14 @@ int SCH_TOOL_BASE<T>::InteractiveDelete( const TOOL_EVENT& aEvent )
                 // Remove unselectable items
                 for( int i = collector.GetCount() - 1; i >= 0; --i )
                 {
-                    if( !selectionTool->Selectable( collector[ i ] ) )
+                    if( !selectionTool->Selectable( collector[i] ) )
                         collector.Remove( i );
                 }
 
                 if( collector.GetCount() > 1 )
                     selectionTool->GuessSelectionCandidates( collector, aPos );
 
-                EDA_ITEM* item = collector.GetCount() == 1 ? collector[ 0 ] : nullptr;
+                EDA_ITEM* item = collector.GetCount() == 1 ? collector[0] : nullptr;
 
                 if( m_pickerItem != item )
                 {
@@ -341,7 +336,8 @@ void SCH_TOOL_BASE<T>::updateItem( EDA_ITEM* aItem, bool aUpdateRTree ) const
 
 
 template <class T>
-void SCH_TOOL_BASE<T>::saveCopyInUndoList( EDA_ITEM* aItem, UNDO_REDO aType [[maybe_unused]], bool aAppend, bool aDirtyConnectivity )
+void SCH_TOOL_BASE<T>::saveCopyInUndoList( EDA_ITEM* aItem, UNDO_REDO aType [[maybe_unused]], bool aAppend,
+                                           bool aDirtyConnectivity )
 {
     if( !aItem->IsSCH_ITEM() )
         return;
@@ -364,10 +360,9 @@ void SCH_TOOL_BASE<T>::saveCopyInUndoList( EDA_ITEM* aItem, UNDO_REDO aType [[ma
 
         if( aDirtyConnectivity )
         {
-            if( !item->IsConnectivityDirty()
-                && item->Connection()
+            if( !item->IsConnectivityDirty() && item->Connection()
                 && ( item->Connection()->Name() == schematicFrame->GetHighlightedConnection()
-                         || item->Connection()->HasDriverChanged() ) )
+                     || item->Connection()->HasDriverChanged() ) )
             {
                 schematicFrame->DirtyHighlightedConnection();
             }

@@ -77,7 +77,7 @@ public:
      * @param aLoadNow loads the settings on registration when true.
      * @return a handle to the owned pointer.
      */
-    template<typename T>
+    template <typename T>
     T* RegisterSettings( T* aSettings, bool aLoadNow = true )
     {
         return static_cast<T*>( registerSettings( aSettings, aLoadNow ) );
@@ -121,21 +121,21 @@ public:
      *                  RTTI doesn't work across compile boundaries).
      * @return a pointer to a loaded settings object.
      */
-    template<typename T>
+    template <typename T>
     T* GetAppSettings( const char* aFilename )
     {
         std::lock_guard lock( m_app_settings_mutex );
 
-        T*     ret      = nullptr;
+        T*     ret = nullptr;
         size_t typeHash = typeid( T ).hash_code();
 
-         if( m_app_settings_cache.count( typeHash ) )
+        if( m_app_settings_cache.count( typeHash ) )
             ret = static_cast<T*>( m_app_settings_cache.at( typeHash ) );
 
         if( ret )
             return ret;
 
-#if defined(__clang__)
+#if defined( __clang__ )
         auto it = std::find_if( m_settings.begin(), m_settings.end(),
                                 [&]( const std::unique_ptr<JSON_SETTINGS>& aSettings )
                                 {
@@ -182,7 +182,7 @@ public:
     {
         T* ret = nullptr;
 
-#if defined(__clang__)
+#if defined( __clang__ )
         auto it = std::find_if( m_settings.begin(), m_settings.end(),
                                 [&]( const std::unique_ptr<JSON_SETTINGS>& aSettings )
                                 {
@@ -563,8 +563,7 @@ private:
      * @param aMinor will store the second part.
      * @return true if extraction succeeded.
      */
-    static bool extractVersion( const std::string& aVersionString, int* aMajor = nullptr,
-                                int* aMinor = nullptr );
+    static bool extractVersion( const std::string& aVersionString, int* aMajor = nullptr, int* aMinor = nullptr );
 
     /**
      * Attempt to load a color theme by name (the color theme directory and .json ext are assumed).
@@ -614,7 +613,6 @@ private:
     void registerBuiltinColorSettings();
 
 private:
-
     /// The kiway this settings manager interacts with.
     KIWAY* m_kiway;
 
@@ -624,7 +622,7 @@ private:
 
     /// Cache for app settings
     std::unordered_map<size_t, JSON_SETTINGS*> m_app_settings_cache;
-    std::mutex m_app_settings_mutex;
+    std::mutex                                 m_app_settings_mutex;
 
     // Convenience shortcut
     COMMON_SETTINGS* m_common_settings;
@@ -648,7 +646,7 @@ private:
 };
 
 
-template<typename T>
+template <typename T>
 T* GetAppSettings( const char* aFilename )
 {
     if( PGM_BASE* pgm = PgmOrNull() )
@@ -658,7 +656,7 @@ T* GetAppSettings( const char* aFilename )
 }
 
 
-template<typename T>
+template <typename T>
 T* GetToolbarSettings( const wxString& aFilename )
 {
     if( PGM_BASE* pgm = PgmOrNull() )

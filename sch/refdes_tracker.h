@@ -138,11 +138,15 @@ private:
         mutable int                m_baseNext;    ///< Next available from 1 (cached)
         mutable bool               m_cacheValid;  ///< True if m_baseNext cache is valid
 
-        PREFIX_DATA() : m_baseNext( 1 ), m_cacheValid( false ) {}
+        PREFIX_DATA() :
+                m_baseNext( 1 ),
+                m_cacheValid( false )
+        {
+        }
     };
 
-    mutable std::mutex      m_mutex;            ///< Mutex for thread safety
-    bool                    m_threadSafe;       ///< True if thread safety is enabled
+    mutable std::mutex m_mutex;      ///< Mutex for thread safety
+    bool               m_threadSafe; ///< True if thread safety is enabled
 
     /// Map from prefix to its tracking data
     std::unordered_map<std::string, PREFIX_DATA> m_prefixData;
@@ -206,8 +210,7 @@ private:
      * @param aRequiredUnits vector of unit numbers needed (negative values ignored)
      * @return true if all required units are available (not conflicting)
      */
-    bool areUnitsAvailable( const SCH_REFERENCE& aRef,
-                            const std::vector<SCH_REFERENCE>& aRefVector,
+    bool areUnitsAvailable( const SCH_REFERENCE& aRef, const std::vector<SCH_REFERENCE>& aRefVector,
                             const std::vector<int>& aRequiredUnits ) const;
 
     /**

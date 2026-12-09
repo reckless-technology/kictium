@@ -59,4 +59,4 @@ protected:
                     const std::map<std::string, UTF8>* aProperties = nullptr, PROJECT* aProject = nullptr ) override;
 };
 
-#endif    // PCB_IO_PCAD_H_
+#endif // PCB_IO_PCAD_H_

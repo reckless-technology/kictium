@@ -32,16 +32,18 @@
 #include <settings/settings_manager.h>
 
 
-PANEL_DATA_COLLECTION::PANEL_DATA_COLLECTION( std::shared_ptr<PANEL_DATA_COLLECTION_MODEL> aModel,
-                                              wxWindow* aParent, bool aWizard ) :
+PANEL_DATA_COLLECTION::PANEL_DATA_COLLECTION( std::shared_ptr<PANEL_DATA_COLLECTION_MODEL> aModel, wxWindow* aParent,
+                                              bool aWizard ) :
         PANEL_DATA_COLLECTION_BASE( aParent ),
-        m_model( aModel ), m_wizard( aWizard )
+        m_model( aModel ),
+        m_wizard( aWizard )
 {
 }
 
 
 PANEL_DATA_COLLECTION::PANEL_DATA_COLLECTION( wxWindow* aParent ) :
-        PANEL_DATA_COLLECTION_BASE( aParent ), m_wizard( false )
+        PANEL_DATA_COLLECTION_BASE( aParent ),
+        m_wizard( false )
 {
     m_model = std::make_shared<PANEL_DATA_COLLECTION_MODEL>();
 }
@@ -53,8 +55,7 @@ bool PANEL_DATA_COLLECTION::TransferDataToWindow()
     {
         applySettingsToPanel();
 
-        KIPLATFORM::POLICY::PBOOL policyState =
-                KIPLATFORM::POLICY::GetPolicyBool( POLICY_KEY_DATACOLLECTION );
+        KIPLATFORM::POLICY::PBOOL policyState = KIPLATFORM::POLICY::GetPolicyBool( POLICY_KEY_DATACOLLECTION );
 
         if( policyState != KIPLATFORM::POLICY::PBOOL::NOT_CONFIGURED )
             Disable();

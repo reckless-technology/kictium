@@ -58,10 +58,10 @@ namespace IO
         size_t         m_size = 0;
 
 #ifdef _WIN32
-        void*          m_fileHandle = nullptr;
-        void*          m_mapHandle = nullptr;
+        void* m_fileHandle = nullptr;
+        void* m_mapHandle = nullptr;
 #else
-        bool           m_isMapped = false;
+        bool m_isMapped = false;
 #endif
 
         std::vector<uint8_t> m_fallbackBuffer;
@@ -92,10 +92,10 @@ namespace IO
     public:
         enum class STATE
         {
-            NONE,           ///< No file is open
-            HELD,           ///< We hold the lock
-            BUSY,           ///< Another process holds the lock
-            UNSUPPORTED     ///< The file is open but the filesystem cannot answer
+            NONE,       ///< No file is open
+            HELD,       ///< We hold the lock
+            BUSY,       ///< Another process holds the lock
+            UNSUPPORTED ///< The file is open but the filesystem cannot answer
         };
 
         FILE_LOCK() = default;
@@ -153,7 +153,7 @@ namespace IO
 #ifdef _WIN32
         void* m_handle = nullptr;
 #else
-        int   m_fd = -1;
+        int m_fd = -1;
 #endif
         STATE m_state = STATE::NONE;
     };
@@ -279,8 +279,8 @@ namespace IO
      *
      * Callers own the FILE* and must fclose/remove the temp file as appropriate.
      */
-    FILE* OpenUniqueSiblingTempFile( const wxString& aTargetPath, const wxString& aMode,
-                                     wxString* aTempPathOut, wxString* aError = nullptr );
+    FILE* OpenUniqueSiblingTempFile( const wxString& aTargetPath, const wxString& aMode, wxString* aTempPathOut,
+                                     wxString* aError = nullptr );
 
     /**
      * If @p aPath is a symlink, returns the canonical path of its referent so
@@ -300,7 +300,7 @@ namespace IO
      */
     struct TARGET_ATTRS
     {
-        std::uint32_t value    = 0;
+        std::uint32_t value = 0;
         bool          captured = false;
     };
 
@@ -338,8 +338,7 @@ namespace IO
      * @param aError      optional human-readable failure message.
      * @return true on durable commit.
      */
-    bool CommitTempFile( const wxString& aTempPath, const wxString& aTargetPath,
-                         wxString* aError = nullptr );
+    bool CommitTempFile( const wxString& aTempPath, const wxString& aTargetPath, wxString* aError = nullptr );
 
     /**
      * Writes @p aData to @p aTargetPath via a sibling temp file, fsyncs the data and
@@ -358,8 +357,7 @@ namespace IO
      *                    message on failure.
      * @return true on durable commit of aData to aTargetPath.
      */
-    bool AtomicWriteFile( const wxString& aTargetPath, const void* aData, size_t aSize,
-                          wxString* aError = nullptr );
+    bool AtomicWriteFile( const wxString& aTargetPath, const void* aData, size_t aSize, wxString* aError = nullptr );
 } // namespace IO
 } // namespace KIPLATFORM
 

@@ -106,8 +106,7 @@ void LoadNetlistFootprints( BOARD* aBoard, NETLIST& aNetlist, REPORTER& aReporte
         {
             if( component->GetFPID().IsLegacy() )
             {
-                footprintMisMatch = fpOnBoard->GetFPID().GetLibItemName()
-                                    != component->GetFPID().GetLibItemName();
+                footprintMisMatch = fpOnBoard->GetFPID().GetLibItemName() != component->GetFPID().GetLibItemName();
             }
             else
             {
@@ -118,8 +117,7 @@ void LoadNetlistFootprints( BOARD* aBoard, NETLIST& aNetlist, REPORTER& aReporte
         if( footprintMisMatch && !aNetlist.GetReplaceFootprints() )
         {
             msg.Printf( _( "Footprint of %s changed: board footprint '%s', netlist footprint '%s'." ),
-                        component->GetReference(),
-                        fpOnBoard->GetFPID().Format().wx_str(),
+                        component->GetReference(), fpOnBoard->GetFPID().Format().wx_str(),
                         component->GetFPID().Format().wx_str() );
             aReporter.Report( msg, RPT_SEVERITY_WARNING );
             continue;
@@ -137,8 +135,7 @@ void LoadNetlistFootprints( BOARD* aBoard, NETLIST& aNetlist, REPORTER& aReporte
 
             if( !component->GetFPID().GetLibItemName().size() )
             {
-                msg.Printf( _( "%s footprint ID '%s' is not valid." ),
-                            component->GetReference(),
+                msg.Printf( _( "%s footprint ID '%s' is not valid." ), component->GetReference(),
                             component->GetFPID().Format().wx_str() );
                 aReporter.Report( msg, RPT_SEVERITY_ERROR );
                 continue;
@@ -154,8 +151,7 @@ void LoadNetlistFootprints( BOARD* aBoard, NETLIST& aNetlist, REPORTER& aReporte
             {
                 msg.Printf( _( "%s footprint '%s' not found in any libraries in the footprint "
                                "library table." ),
-                            component->GetReference(),
-                            component->GetFPID().GetLibItemName().wx_str() );
+                            component->GetReference(), component->GetFPID().GetLibItemName().wx_str() );
                 aReporter.Report( msg, RPT_SEVERITY_ERROR );
                 continue;
             }

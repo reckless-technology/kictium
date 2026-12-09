@@ -37,10 +37,7 @@ public:
      * which is owned by me ( and deleted by me) to read
      * the component footprint link file.
      */
-    CMP_READER( LINE_READER* aLineReader )
-    {
-        m_lineReader = aLineReader;
-    }
+    CMP_READER( LINE_READER* aLineReader ) { m_lineReader = aLineReader; }
 
     ~CMP_READER();
 
@@ -73,7 +70,7 @@ public:
     bool Load( NETLIST* aNetlist );
 
 private:
-    LINE_READER* m_lineReader;            ///< The line reader to read.
+    LINE_READER* m_lineReader; ///< The line reader to read.
 };
 
 
@@ -87,7 +84,6 @@ private:
 class NETLIST_READER
 {
 public:
-
     enum NETLIST_FILE_T
     {
         UNKNOWN = -1,
@@ -105,17 +101,15 @@ public:
      * @param aNetlist the #NETLIST object to read into.
      * @param aFootprintLinkReader ownership is taken of this #CMP_READER.
      */
-    NETLIST_READER( LINE_READER*  aLineReader,
-                    NETLIST*      aNetlist,
-                    CMP_READER*   aFootprintLinkReader = nullptr )
+    NETLIST_READER( LINE_READER* aLineReader, NETLIST* aNetlist, CMP_READER* aFootprintLinkReader = nullptr )
     {
         wxASSERT( aLineReader != nullptr );
 
-        m_lineReader           = aLineReader;
-        m_footprintReader      = aFootprintLinkReader;
-        m_netlist              = aNetlist;
+        m_lineReader = aLineReader;
+        m_footprintReader = aFootprintLinkReader;
+        m_netlist = aNetlist;
         m_loadFootprintFilters = true;
-        m_loadNets             = true;
+        m_loadNets = true;
     }
 
     virtual ~NETLIST_READER();
@@ -141,8 +135,7 @@ public:
      * @return the appropriate NETLIST_READER if \a aNetlistFileName is a valid netlist or
      *         NULL if \a aNetlistFileName is not a valid netlist files.
      */
-    static NETLIST_READER* GetNetlistReader( NETLIST*        aNetlist,
-                                             const wxString& aNetlistFileName,
+    static NETLIST_READER* GetNetlistReader( NETLIST* aNetlist, const wxString& aNetlistFileName,
                                              const wxString& aCompFootprintFileName = wxEmptyString );
 
     /**
@@ -154,13 +147,13 @@ public:
     virtual void LoadNetlist() = 0;
 
 protected:
-    NETLIST*     m_netlist;               ///< The net list to read the file(s) into.
-    bool         m_loadFootprintFilters;  ///< Load the component footprint filters section if true.
-    bool         m_loadNets;              ///< Load the nets section of the netlist file if true.
-    LINE_READER* m_lineReader;            ///< The line reader of the netlist.
+    NETLIST*     m_netlist;              ///< The net list to read the file(s) into.
+    bool         m_loadFootprintFilters; ///< Load the component footprint filters section if true.
+    bool         m_loadNets;             ///< Load the nets section of the netlist file if true.
+    LINE_READER* m_lineReader;           ///< The line reader of the netlist.
 
     /// The reader used to load the footprint links.  If NULL, footprint links are not read.
-    CMP_READER*  m_footprintReader;
+    CMP_READER* m_footprintReader;
 };
 
 
@@ -216,11 +209,8 @@ class LEGACY_NETLIST_READER : public NETLIST_READER
     void loadNet( char* aText, COMPONENT* aComponent );
 
 public:
-
-    LEGACY_NETLIST_READER( LINE_READER*  aLineReader,
-                           NETLIST*      aNetlist,
-                           CMP_READER*   aFootprintLinkReader = nullptr ) :
-        NETLIST_READER( aLineReader, aNetlist, aFootprintLinkReader )
+    LEGACY_NETLIST_READER( LINE_READER* aLineReader, NETLIST* aNetlist, CMP_READER* aFootprintLinkReader = nullptr ) :
+            NETLIST_READER( aLineReader, aNetlist, aFootprintLinkReader )
     {
     }
 
@@ -254,14 +244,12 @@ public:
 class KICAD_NETLIST_READER : public NETLIST_READER
 {
 public:
-    KICAD_NETLIST_READER( LINE_READER*  aLineReader,
-                          NETLIST*      aNetlist,
-                          CMP_READER*   aFootprintLinkReader = nullptr ) :
-        NETLIST_READER( aLineReader, aNetlist, aFootprintLinkReader )
-    { }
+    KICAD_NETLIST_READER( LINE_READER* aLineReader, NETLIST* aNetlist, CMP_READER* aFootprintLinkReader = nullptr ) :
+            NETLIST_READER( aLineReader, aNetlist, aFootprintLinkReader )
+    {
+    }
 
-    virtual ~KICAD_NETLIST_READER()
-    { }
+    virtual ~KICAD_NETLIST_READER() {}
 
     virtual void LoadNetlist() override;
 };

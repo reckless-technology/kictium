@@ -32,52 +32,45 @@
 // the space between the cell edge and the checkbox mark
 const int GRID_CELL_CHECKBOX_MARGIN = 2;
 
-wxRect
-wxGetContentRect(wxSize contentSize,
-                 const wxRect& cellRect,
-                 int hAlign,
-                 int vAlign)
+wxRect wxGetContentRect( wxSize contentSize, const wxRect& cellRect, int hAlign, int vAlign )
 {
     // Keep square aspect ratio for the checkbox, but ensure that it fits into
     // the available space, even if it's smaller than the standard size.
-    const wxCoord minSize = wxMin(cellRect.width, cellRect.height);
-    if ( contentSize.x >= minSize || contentSize.y >= minSize )
+    const wxCoord minSize = wxMin( cellRect.width, cellRect.height );
+    if( contentSize.x >= minSize || contentSize.y >= minSize )
     {
         // It must still have positive size, however.
-        const int fittingSize = wxMax(1, minSize - 2*GRID_CELL_CHECKBOX_MARGIN);
+        const int fittingSize = wxMax( 1, minSize - 2 * GRID_CELL_CHECKBOX_MARGIN );
 
-        contentSize.x =
-        contentSize.y = fittingSize;
+        contentSize.x = contentSize.y = fittingSize;
     }
 
-    wxRect contentRect(contentSize);
+    wxRect contentRect( contentSize );
 
-    if ( hAlign & wxALIGN_CENTER_HORIZONTAL )
+    if( hAlign & wxALIGN_CENTER_HORIZONTAL )
     {
-        contentRect = contentRect.CentreIn(cellRect, wxHORIZONTAL);
+        contentRect = contentRect.CentreIn( cellRect, wxHORIZONTAL );
     }
-    else if ( hAlign & wxALIGN_RIGHT )
+    else if( hAlign & wxALIGN_RIGHT )
     {
-        contentRect.SetX(cellRect.x + cellRect.width
-                          - contentSize.x - GRID_CELL_CHECKBOX_MARGIN);
+        contentRect.SetX( cellRect.x + cellRect.width - contentSize.x - GRID_CELL_CHECKBOX_MARGIN );
     }
     else // ( hAlign == wxALIGN_LEFT ) and invalid alignment value
     {
-        contentRect.SetX(cellRect.x + GRID_CELL_CHECKBOX_MARGIN);
+        contentRect.SetX( cellRect.x + GRID_CELL_CHECKBOX_MARGIN );
     }
 
-    if ( vAlign & wxALIGN_CENTER_VERTICAL )
+    if( vAlign & wxALIGN_CENTER_VERTICAL )
     {
-        contentRect = contentRect.CentreIn(cellRect, wxVERTICAL);
+        contentRect = contentRect.CentreIn( cellRect, wxVERTICAL );
     }
-    else if ( vAlign & wxALIGN_BOTTOM )
+    else if( vAlign & wxALIGN_BOTTOM )
     {
-        contentRect.SetY(cellRect.y + cellRect.height
-                          - contentSize.y - GRID_CELL_CHECKBOX_MARGIN);
+        contentRect.SetY( cellRect.y + cellRect.height - contentSize.y - GRID_CELL_CHECKBOX_MARGIN );
     }
     else // wxALIGN_TOP
     {
-        contentRect.SetY(cellRect.y + GRID_CELL_CHECKBOX_MARGIN);
+        contentRect.SetY( cellRect.y + GRID_CELL_CHECKBOX_MARGIN );
     }
 
     return contentRect;
@@ -88,41 +81,35 @@ wxGetContentRect(wxSize contentSize,
 // ------------ This section copied from wxwidgets/src/generic/gridctrl.cpp, with changes
 //              noted
 
-void GRID_CELL_CHECKBOX_RENDERER::Draw(wxGrid& grid,
-                                       wxGridCellAttr& attr,
-                                       wxDC& dc,
-                                       const wxRect& rect,
-                                       int row, int col,
-                                       bool isSelected)
+void GRID_CELL_CHECKBOX_RENDERER::Draw( wxGrid& grid, wxGridCellAttr& attr, wxDC& dc, const wxRect& rect, int row,
+                                        int col, bool isSelected )
 {
-    wxGridCellRenderer::Draw(grid, attr, dc, rect, row, col, isSelected);
+    wxGridCellRenderer::Draw( grid, attr, dc, rect, row, col, isSelected );
 
     int hAlign = wxALIGN_LEFT;
     int vAlign = wxALIGN_CENTRE_VERTICAL;
-    attr.GetNonDefaultAlignment(&hAlign, &vAlign);
+    attr.GetNonDefaultAlignment( &hAlign, &vAlign );
 
-    const wxRect checkBoxRect =
-        wxGetContentRect(GetBestSize(grid, attr, dc, row, col),
-                         rect, hAlign, vAlign);
+    const wxRect checkBoxRect = wxGetContentRect( GetBestSize( grid, attr, dc, row, col ), rect, hAlign, vAlign );
 
     bool value;
-    if ( grid.GetTable()->CanGetValueAs(row, col, wxGRID_VALUE_BOOL) )
+    if( grid.GetTable()->CanGetValueAs( row, col, wxGRID_VALUE_BOOL ) )
     {
-        value = grid.GetTable()->GetValueAsBool(row, col);
+        value = grid.GetTable()->GetValueAsBool( row, col );
     }
     else
     {
-        wxString cellval( grid.GetTable()->GetValue(row, col) );
-        value = wxGridCellBoolEditor::IsTrueValue(cellval);
+        wxString cellval( grid.GetTable()->GetValue( row, col ) );
+        value = wxGridCellBoolEditor::IsTrueValue( cellval );
     }
 
     int flags = wxCONTROL_CELL;
-#if 1   // KiCad change
+#if 1 // KiCad change
     if( grid.GetTable()->GetValue( row, col ) == INDETERMINATE_STATE )
         flags |= wxCONTROL_UNDETERMINED;
     else
 #endif
-    if (value)
+            if( value )
         flags |= wxCONTROL_CHECKED;
 
     wxRendererNative::Get().DrawCheckBox( &grid, dc, checkBoxRect, flags );
@@ -131,9 +118,6 @@ void GRID_CELL_CHECKBOX_RENDERER::Draw(wxGrid& grid,
 // ------------ End copied section
 
 
-
 //-------- Editor -----------------------------------------------------------------------
 //
 // None required; interactivity delegated to GRID_TRICKS.
-
-

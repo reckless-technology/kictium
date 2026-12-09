@@ -35,7 +35,7 @@ public:
 
     bool IsContainer( const wxDataViewItem& aItem ) const override;
 
-    void Sync( const wxString& aForceRefresh, std::function<void( int, int, const wxString&)> aProgressCallback );
+    void Sync( const wxString& aForceRefresh, std::function<void( int, int, const wxString& )> aProgressCallback );
 
     int GetLibrariesCount() const override;
 
@@ -68,5 +68,5 @@ protected:
     std::map<wxString, int> m_libHashes;
 
     /// #SYMBOL_LIBRARY_MANAGER hash value returned in the last synchronization.
-    int                     m_lastSyncHash;
+    int m_lastSyncHash;
 };

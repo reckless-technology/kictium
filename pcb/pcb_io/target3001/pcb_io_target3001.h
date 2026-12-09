@@ -41,10 +41,7 @@ public:
         return IO_BASE::IO_FILE_DESC( _HKI( "TARGET 3001! project files" ), { "T3001" } );
     }
 
-    const IO_BASE::IO_FILE_DESC GetLibraryDesc() const override
-    {
-        return IO_BASE::IO_FILE_DESC( wxEmptyString, {} );
-    }
+    const IO_BASE::IO_FILE_DESC GetLibraryDesc() const override { return IO_BASE::IO_FILE_DESC( wxEmptyString, {} ); }
 
     bool CanReadBoard( const wxString& aFileName ) const override;
 
@@ -59,8 +56,8 @@ protected:
                     const std::map<std::string, UTF8>* aProperties = nullptr, PROJECT* aProject = nullptr ) override;
 
 private:
-    wxString                                            m_importedDesignRules;
-    std::map<wxString, std::unique_ptr<FOOTPRINT>>      m_libraryFootprints;   ///< by package name
+    wxString                                       m_importedDesignRules;
+    std::map<wxString, std::unique_ptr<FOOTPRINT>> m_libraryFootprints; ///< by package name
 };
 
 #endif // PCB_IO_TARGET3001_H_

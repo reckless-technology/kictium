@@ -70,8 +70,7 @@ bool DRC_RE_PERMITTED_LAYERS_OVERLAY_PANEL::TransferDataFromWindow()
 }
 
 
-bool DRC_RE_PERMITTED_LAYERS_OVERLAY_PANEL::ValidateInputs( int* aErrorCount,
-                                                            wxString* aValidationMessage )
+bool DRC_RE_PERMITTED_LAYERS_OVERLAY_PANEL::ValidateInputs( int* aErrorCount, wxString* aValidationMessage )
 {
     TransferDataFromWindow();
 

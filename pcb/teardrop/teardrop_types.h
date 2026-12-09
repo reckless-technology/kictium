@@ -26,13 +26,13 @@
  */
 enum class TEARDROP_TYPE
 {
-    TD_NONE = 0,        // Not a teardrop: just a standard zone
-    TD_UNSPECIFIED,     // Not specified/unknown teardrop type
-    TD_VIAPAD,          // a teardrop on a via or pad
-    TD_TRACKEND         // a teardrop on a track end
-                        // (when 2 tracks having different widths have a teardrop on the
-                        // end of the largest track)
+    TD_NONE = 0,    // Not a teardrop: just a standard zone
+    TD_UNSPECIFIED, // Not specified/unknown teardrop type
+    TD_VIAPAD,      // a teardrop on a via or pad
+    TD_TRACKEND     // a teardrop on a track end
+                    // (when 2 tracks having different widths have a teardrop on the
+                    // end of the largest track)
 };
 
 
-#endif  // ifndef TEARDROP_TYPES_H
+#endif // ifndef TEARDROP_TYPES_H

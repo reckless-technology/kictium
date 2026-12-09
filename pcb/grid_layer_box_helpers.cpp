@@ -47,8 +47,8 @@ GRID_CELL_LAYER_RENDERER::~GRID_CELL_LAYER_RENDERER()
 }
 
 
-void GRID_CELL_LAYER_RENDERER::Draw( wxGrid& aGrid, wxGridCellAttr& aAttr, wxDC& aDC,
-                                     const wxRect& aRect, int aRow, int aCol, bool isSelected )
+void GRID_CELL_LAYER_RENDERER::Draw( wxGrid& aGrid, wxGridCellAttr& aAttr, wxDC& aDC, const wxRect& aRect, int aRow,
+                                     int aCol, bool isSelected )
 {
     int             value = aGrid.GetTable()->GetValueAsLong( aRow, aCol );
     COLOR_SETTINGS* cs = ::GetColorSettings( DEFAULT_THEME );
@@ -66,19 +66,18 @@ void GRID_CELL_LAYER_RENDERER::Draw( wxGrid& aGrid, wxGridCellAttr& aAttr, wxDC&
 
     // draw the swatch
 #ifdef __WXMAC__
-    int      size = 14;
+    int size = 14;
 #else
-    int      size = KiROUND( 14 * aDC.GetContentScaleFactor() );
+    int size = KiROUND( 14 * aDC.GetContentScaleFactor() );
 #endif
     if( !m_bitmap.IsOk() || m_bitmap.GetWidth() != size || m_bitmap.GetHeight() != size )
         m_bitmap = wxBitmap( size, size );
 
-    LAYER_PRESENTATION::DrawColorSwatch( m_bitmap,
-                                         cs->GetColor( ToLAYER_ID( LAYER_PCB_BACKGROUND ) ),
+    LAYER_PRESENTATION::DrawColorSwatch( m_bitmap, cs->GetColor( ToLAYER_ID( LAYER_PCB_BACKGROUND ) ),
                                          cs->GetColor( ToLAYER_ID( value ) ) );
 
-    aDC.DrawBitmap( m_bitmap, rect.GetLeft() + 4,
-                    rect.GetTop() + ( rect.GetHeight() - m_bitmap.GetHeight() ) / 2, true );
+    aDC.DrawBitmap( m_bitmap, rect.GetLeft() + 4, rect.GetTop() + ( rect.GetHeight() - m_bitmap.GetHeight() ) / 2,
+                    true );
 
     // draw the text
     PCB_LAYER_ID layer = ToLAYER_ID( value );
@@ -93,7 +92,6 @@ void GRID_CELL_LAYER_RENDERER::Draw( wxGrid& aGrid, wxGridCellAttr& aAttr, wxDC&
     SetTextColoursAndFont( aGrid, aAttr, aDC, isSelected );
     aGrid.DrawTextRectangle( aDC, layerName, rect, wxALIGN_LEFT, wxALIGN_CENTRE );
 }
-
 
 
 //-------- Custom wxGridCellEditors ----------------------------------------------------
@@ -117,19 +115,17 @@ wxGridCellEditor* GRID_CELL_LAYER_SELECTOR::Clone() const
 }
 
 
-void GRID_CELL_LAYER_SELECTOR::Create( wxWindow* aParent, wxWindowID aId,
-                                        wxEvtHandler* aEventHandler )
+void GRID_CELL_LAYER_SELECTOR::Create( wxWindow* aParent, wxWindowID aId, wxEvtHandler* aEventHandler )
 {
-    m_control = new PCB_LAYER_BOX_SELECTOR( aParent, aId, wxEmptyString,
-                    wxDefaultPosition, wxDefaultSize, 0, nullptr,
-                    wxCB_READONLY | wxTE_PROCESS_ENTER | wxTE_PROCESS_TAB | wxBORDER_NONE );
+    m_control = new PCB_LAYER_BOX_SELECTOR( aParent, aId, wxEmptyString, wxDefaultPosition, wxDefaultSize, 0, nullptr,
+                                            wxCB_READONLY | wxTE_PROCESS_ENTER | wxTE_PROCESS_TAB | wxBORDER_NONE );
 
     LayerBox()->SetLayersHotkeys( false );
     LayerBox()->SetBoardFrame( m_frame );
     LayerBox()->SetNotAllowedLayerSet( m_mask );
     LayerBox()->ShowNonActivatedLayers( m_showNonActivated );
 
-    wxGridCellEditor::Create(aParent, aId, aEventHandler);
+    wxGridCellEditor::Create( aParent, aId, aEventHandler );
 }
 
 
@@ -158,7 +154,7 @@ void GRID_CELL_LAYER_SELECTOR::SetSize( const wxRect& aRect )
 #endif
 
 #if defined( __WXMAC__ )
-    rect.Inflate( 3 );      // no FOCUS_RING, even on Mac
+    rect.Inflate( 3 ); // no FOCUS_RING, even on Mac
 #endif
 
     LayerBox()->SetSize( rect, wxSIZE_ALLOW_MINUS_ONE );
@@ -173,8 +169,8 @@ void GRID_CELL_LAYER_SELECTOR::BeginEdit( int aRow, int aCol, wxGrid* aGrid )
     evtHandler->SetInSetFocus( true );
 
     // These event handlers are needed to properly dismiss the editor when the popup is closed
-    m_control->Bind(wxEVT_COMBOBOX_DROPDOWN, &GRID_CELL_LAYER_SELECTOR::onComboDropDown, this);
-    m_control->Bind(wxEVT_COMBOBOX_CLOSEUP,  &GRID_CELL_LAYER_SELECTOR::onComboCloseUp,  this);
+    m_control->Bind( wxEVT_COMBOBOX_DROPDOWN, &GRID_CELL_LAYER_SELECTOR::onComboDropDown, this );
+    m_control->Bind( wxEVT_COMBOBOX_CLOSEUP, &GRID_CELL_LAYER_SELECTOR::onComboCloseUp, this );
 
     m_value = aGrid->GetTable()->GetValueAsLong( aRow, aCol );
 
@@ -199,22 +195,22 @@ void GRID_CELL_LAYER_SELECTOR::BeginEdit( int aRow, int aCol, wxGrid* aGrid )
 
     // When dropping down the menu, a kill focus event
     // happens after this point, so we can't reset the flag yet.
-#if !defined(__WXGTK__)
+#if !defined( __WXGTK__ )
     evtHandler->SetInSetFocus( false );
 #endif
 }
 
 
-bool GRID_CELL_LAYER_SELECTOR::EndEdit( int , int , const wxGrid* , const wxString& , wxString *newval )
+bool GRID_CELL_LAYER_SELECTOR::EndEdit( int, int, const wxGrid*, const wxString&, wxString* newval )
 {
     const int value = LayerBox()->GetLayerSelection();
 
-    if ( value == m_value )
+    if( value == m_value )
         return false;
 
     m_value = value;
 
-    if ( newval )
+    if( newval )
         *newval = GetValue();
 
     return true;
@@ -236,7 +232,7 @@ void GRID_CELL_LAYER_SELECTOR::Reset()
 void GRID_CELL_LAYER_SELECTOR::onComboDropDown( wxCommandEvent& aEvent [[maybe_unused]] )
 {
     // On other platforms this is done in BeginEdit()
-#if defined(__WXGTK__)
+#if defined( __WXGTK__ )
     auto evtHandler = static_cast<wxGridCellEditorEvtHandler*>( m_control->GetEventHandler() );
 
     // Once the combobox is dropped, reset the flag to allow the focus-loss handler

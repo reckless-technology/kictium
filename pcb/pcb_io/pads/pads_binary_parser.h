@@ -159,7 +159,7 @@ public:
      */
     static bool IsBinaryPadsFile( const wxString& aFileName );
 
-    const PARAMETERS&                        GetParameters() const { return m_parameters; }
+    const PARAMETERS& GetParameters() const { return m_parameters; }
 
     const std::vector<PART>&                 GetParts() const { return m_parts; }
     const std::vector<NET>&                  GetNets() const { return m_nets; }
@@ -253,10 +253,10 @@ private:
     SDB_RECORD arcRecordFor( const SDB_SECTION& aArcParameters, int32_t aArcStart, int32_t aAttr,
                              const char* aWhat ) const;
 
-    void parseNetNames();
-    void parseNetNamesNew();
-    void parseNetNamesOld();
-    void parseNetConnectionsNew();
+    void                       parseNetNames();
+    void                       parseNetNamesNew();
+    void                       parseNetNamesOld();
+    void                       parseNetConnectionsNew();
     std::map<uint32_t, size_t> parseRouteJunctionNets() const;
 
     // Offsets of the legacy serialized net table in dense-index order. Its logical ring starts

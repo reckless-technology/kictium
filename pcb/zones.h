@@ -54,10 +54,10 @@ inline wxString PrintZoneConnection( ZONE_CONNECTION aConnection )
     switch( aConnection )
     {
     default:
-    case ZONE_CONNECTION::INHERITED:   return _( "inherited" );
-    case ZONE_CONNECTION::NONE:        return _( "none" );
-    case ZONE_CONNECTION::THERMAL:     return _( "thermal reliefs" );
-    case ZONE_CONNECTION::FULL:        return _( "solid" );
+    case ZONE_CONNECTION::INHERITED: return _( "inherited" );
+    case ZONE_CONNECTION::NONE: return _( "none" );
+    case ZONE_CONNECTION::THERMAL: return _( "thermal reliefs" );
+    case ZONE_CONNECTION::FULL: return _( "solid" );
     case ZONE_CONNECTION::THT_THERMAL: return _( "thermal reliefs for PTH" );
     }
 }
@@ -103,5 +103,5 @@ int InvokeCopperZonesEditor( PCB_BASE_FRAME* aCaller, ZONE* aZone, ZONE_SETTINGS
  * @param aConvertSettings
  * @return if user aborted, changed only one zone, or all of them.
  */
-int InvokeRuleAreaEditor( PCB_BASE_FRAME* aCaller, ZONE_SETTINGS* aSettings,
-                          BOARD* aBoard = nullptr, CONVERT_SETTINGS* aConvertSettings = nullptr );
+int InvokeRuleAreaEditor( PCB_BASE_FRAME* aCaller, ZONE_SETTINGS* aSettings, BOARD* aBoard = nullptr,
+                          CONVERT_SETTINGS* aConvertSettings = nullptr );

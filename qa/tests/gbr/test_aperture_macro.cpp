@@ -49,13 +49,12 @@ int circlePrimitiveSegmentCount( double aDiameterMm )
     APERTURE_MACRO macro;
     AM_PRIMITIVE   prim( true, AMP_CIRCLE );
 
-    auto pushValue =
-            []( AM_PRIMITIVE& aPrim, double aValue )
-            {
-                AM_PARAM param;
-                param.PushOperator( PUSHVALUE, aValue );
-                aPrim.m_Params.push_back( param );
-            };
+    auto pushValue = []( AM_PRIMITIVE& aPrim, double aValue )
+    {
+        AM_PARAM param;
+        param.PushOperator( PUSHVALUE, aValue );
+        aPrim.m_Params.push_back( param );
+    };
 
     // exposure ON, diameter, center x, center y
     pushValue( prim, 1.0 );

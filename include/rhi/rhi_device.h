@@ -121,8 +121,7 @@ public:
     /**
      * The buffer need not be mappable. The backend may go through a staging copy.
      */
-    virtual void UpdateBuffer( RHI_BufferHandle handle, const void* data,
-                               size_t sizeBytes, size_t offset = 0 ) = 0;
+    virtual void UpdateBuffer( RHI_BufferHandle handle, const void* data, size_t sizeBytes, size_t offset = 0 ) = 0;
 
     /**
      * Reserve and realize in one call, so render thread only. Returns a null handle on failure.
@@ -183,12 +182,11 @@ public:
      * The texture lets a later pass sample the framebuffer. Returns a null handle if the framebuffer
      * or attachment index is invalid. The framebuffer owns the texture, so never destroy or release it.
      */
-    virtual RHI_TextureHandle GetFramebufferColorTexture(
-            RHI_FramebufferHandle handle, uint32_t attachmentIndex = 0 ) const = 0;
+    virtual RHI_TextureHandle GetFramebufferColorTexture( RHI_FramebufferHandle handle,
+                                                          uint32_t              attachmentIndex = 0 ) const = 0;
 
     /** Returns a null handle on failure. */
-    virtual RHI_BindGroupLayoutHandle CreateBindGroupLayout(
-            const RHI_BIND_GROUP_LAYOUT_DESC& desc ) = 0;
+    virtual RHI_BindGroupLayoutHandle CreateBindGroupLayout( const RHI_BIND_GROUP_LAYOUT_DESC& desc ) = 0;
 
     virtual void DestroyBindGroupLayout( RHI_BindGroupLayoutHandle handle ) = 0;
 
@@ -233,9 +231,8 @@ public:
     virtual void Draw( uint32_t vertexCount, uint32_t firstVertex = 0 ) = 0;
 
     /** Non-indexed, so vertexOffset is ignored. */
-    virtual void DrawInstanced( uint32_t vertexCount, uint32_t instanceCount,
-                                uint32_t firstVertex = 0, int32_t vertexOffset = 0,
-                                uint32_t firstInstance = 0 ) = 0;
+    virtual void DrawInstanced( uint32_t vertexCount, uint32_t instanceCount, uint32_t firstVertex = 0,
+                                int32_t vertexOffset = 0, uint32_t firstInstance = 0 ) = 0;
 
     /** Reads 16-bit indices from the bound index buffer. */
     virtual void DrawIndexedInstanced( uint32_t indexCount, uint32_t instanceCount, uint32_t firstIndex = 0,
@@ -251,8 +248,7 @@ public:
     virtual RHI_SwapchainHandle CreateSwapchain( const RHI_SWAPCHAIN_DESC& desc ) = 0;
 
     /** Call when the window size or DPI scale changes. Returns false on failure. */
-    virtual bool ResizeSwapchain( RHI_SwapchainHandle handle, uint32_t width,
-                                  uint32_t height, float dpiScale ) = 0;
+    virtual bool ResizeSwapchain( RHI_SwapchainHandle handle, uint32_t width, uint32_t height, float dpiScale ) = 0;
 
     virtual void DestroySwapchain( RHI_SwapchainHandle handle ) = 0;
 
@@ -276,15 +272,14 @@ public:
      *                    CopyFramebufferDepth(), or all of it when null.
      */
     virtual RHI_FRAME_OP_RESULT Present( RHI_SwapchainHandle handle, RHI_FramebufferHandle aSrcFBO = {},
-                                          const RHI_SCISSOR_RECT* aSourceRect = nullptr ) = 0;
+                                         const RHI_SCISSOR_RECT* aSourceRect = nullptr ) = 0;
 
     /**
      * @p buffer must hold at least width * height * bpp bytes. Returns false if the handle or
      * attachment index is invalid or the backend cannot read back.
      */
-    virtual bool ReadbackFramebufferPixels( RHI_FramebufferHandle handle,
-                                            uint32_t attachmentIndex,
-                                            void* buffer, size_t bufferSize ) = 0;
+    virtual bool ReadbackFramebufferPixels( RHI_FramebufferHandle handle, uint32_t attachmentIndex, void* buffer,
+                                            size_t bufferSize ) = 0;
 
     /**
      * Fill all of @p aDestination with source depth from (@p aSourceX, @p aSourceY) on, ordered
@@ -294,7 +289,8 @@ public:
      * @return false if either framebuffer lacks depth, the region does not fit in the source, the
      *         source has not been rendered yet or the device cannot copy depth.
      */
-    virtual bool CopyFramebufferDepth( RHI_FramebufferHandle aSource [[maybe_unused]], RHI_FramebufferHandle aDestination [[maybe_unused]],
+    virtual bool CopyFramebufferDepth( RHI_FramebufferHandle aSource [[maybe_unused]],
+                                       RHI_FramebufferHandle aDestination [[maybe_unused]],
                                        uint32_t aSourceX [[maybe_unused]] = 0, uint32_t aSourceY [[maybe_unused]] = 0 )
     {
         return false;
@@ -306,8 +302,9 @@ public:
      *
      * @return true if it had to wait.
      */
-    virtual bool WaitForPresentSlot( RHI_SwapchainHandle aSwapchain [[maybe_unused]], std::chrono::milliseconds aTimeout [[maybe_unused]],
-                                     int aAllowed [[maybe_unused]] )
+    virtual bool WaitForPresentSlot( RHI_SwapchainHandle       aSwapchain [[maybe_unused]],
+                                     std::chrono::milliseconds aTimeout [[maybe_unused]],
+                                     int                       aAllowed [[maybe_unused]] )
     {
         return false;
     }
@@ -334,8 +331,8 @@ public:
      * The vertical blank at which the display last showed a frame, or nothing if the backend
      * cannot tell.
      */
-    virtual std::optional<std::chrono::steady_clock::time_point>
-    LastDisplayRefresh( RHI_SwapchainHandle aSwapchain [[maybe_unused]] ) const
+    virtual std::optional<std::chrono::steady_clock::time_point> LastDisplayRefresh( RHI_SwapchainHandle aSwapchain
+                                                                                     [[maybe_unused]] ) const
     {
         return std::nullopt;
     }
@@ -362,8 +359,7 @@ protected:
      * handle cannot free it twice.
      */
     template <typename Tag>
-    void deferDestroy( RHI_HANDLE_POOL<Tag>& aPool, RHI_DEFERRED_RESOURCE_TYPE aType,
-                       RHI_HANDLE<Tag> aHandle )
+    void deferDestroy( RHI_HANDLE_POOL<Tag>& aPool, RHI_DEFERRED_RESOURCE_TYPE aType, RHI_HANDLE<Tag> aHandle )
     {
         if( aPool.MarkPendingDestroy( aHandle ) )
             m_deferredReleaseQueue.Enqueue( aType, aHandle.value, m_frameCounter );

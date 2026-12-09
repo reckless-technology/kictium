@@ -58,21 +58,15 @@ bool PIN::IsIsomorphic( const PIN& b, TOPOLOGY_MISMATCH_REASON& aReason ) const
         wxLogTrace( traceTopoMatch,
                     wxT( "[conns mismatch n1 %d n2 %d c-ref %d c-other %d thispin %s-%s "
                          "otherpin %s-%s" ),
-            m_netcode,
-            b.m_netcode,
-            (int) m_conns.size(),
-            (int) b.m_conns.size(),
-            m_parent->m_reference,
-            m_ref,
-            b.m_parent->m_reference,
-            b.m_ref );
+                    m_netcode, b.m_netcode, (int) m_conns.size(), (int) b.m_conns.size(), m_parent->m_reference, m_ref,
+                    b.m_parent->m_reference, b.m_ref );
 
         aReason.m_reference = m_parent->GetParent()->GetReferenceAsString();
         aReason.m_candidate = b.m_parent->GetParent()->GetReferenceAsString();
-        aReason.m_reason = wxString::Format(
-                _( "Pad %s of %s connects to %lu pads, but candidate pad %s of %s connects to %lu." ), m_ref,
-                aReason.m_reference, static_cast<unsigned long>( m_conns.size() ), b.m_ref, aReason.m_candidate,
-                static_cast<unsigned long>( b.m_conns.size() ) );
+        aReason.m_reason =
+                wxString::Format( _( "Pad %s of %s connects to %lu pads, but candidate pad %s of %s connects to %lu." ),
+                                  m_ref, aReason.m_reference, static_cast<unsigned long>( m_conns.size() ), b.m_ref,
+                                  aReason.m_candidate, static_cast<unsigned long>( b.m_conns.size() ) );
 
         for( auto c : m_conns )
         {
@@ -154,10 +148,8 @@ std::unordered_map<int, int> buildBaseNetMapping( const BACKTRACK_STAGE& aMatche
 }
 
 
-bool checkCandidateNetConsistency( const std::unordered_map<int, int>& aBaseMapping,
-                                   COMPONENT* aRef, COMPONENT* aTgt,
-                                   TOPOLOGY_MISMATCH_REASON& aReason,
-                                   const std::unordered_set<int>& aExternalNets )
+bool checkCandidateNetConsistency( const std::unordered_map<int, int>& aBaseMapping, COMPONENT* aRef, COMPONENT* aTgt,
+                                   TOPOLOGY_MISMATCH_REASON& aReason, const std::unordered_set<int>& aExternalNets )
 {
     if( aRef->Pins().size() != aTgt->Pins().size() )
     {
@@ -218,10 +210,10 @@ bool checkCandidateNetConsistency( const std::unordered_map<int, int>& aBaseMapp
                 if( tgtNetName.IsEmpty() )
                     tgtNetName = wxString::Format( _( "net %d" ), tgtNet );
 
-                aReason.m_reason = wxString::Format(
-                        _( "Pad %s of %s is on net %s but its match in candidate %s is on net %s." ),
-                        aRef->Pins()[i]->GetReference(), aReason.m_reference, refNetName,
-                        aReason.m_candidate, tgtNetName );
+                aReason.m_reason =
+                        wxString::Format( _( "Pad %s of %s is on net %s but its match in candidate %s is on net %s." ),
+                                          aRef->Pins()[i]->GetReference(), aReason.m_reference, refNetName,
+                                          aReason.m_candidate, tgtNetName );
 
                 return false;
             }
@@ -239,10 +231,9 @@ bool checkCandidateNetConsistency( const std::unordered_map<int, int>& aBaseMapp
 
                 aReason.m_reference = aRef->GetParent()->GetReferenceAsString();
                 aReason.m_candidate = aTgt->GetParent()->GetReferenceAsString();
-                aReason.m_reason = wxString::Format(
-                        _( "Pad %s of %s has inconsistent net mapping in candidate %s." ),
-                        aRef->Pins()[i]->GetReference(), aReason.m_reference,
-                        aReason.m_candidate );
+                aReason.m_reason =
+                        wxString::Format( _( "Pad %s of %s has inconsistent net mapping in candidate %s." ),
+                                          aRef->Pins()[i]->GetReference(), aReason.m_reference, aReason.m_candidate );
 
                 return false;
             }
@@ -257,13 +248,10 @@ bool checkCandidateNetConsistency( const std::unordered_map<int, int>& aBaseMapp
 }
 
 
-std::vector<COMPONENT*>
-CONNECTION_GRAPH::findMatchingComponents( COMPONENT*                             aRef,
-                                          const std::vector<COMPONENT*>&         aStructuralMatches,
-                                          const TOPOLOGY_MISMATCH_REASON&        aStructuralReason,
-                                          const BACKTRACK_STAGE&                 partialMatches,
-                                          std::vector<TOPOLOGY_MISMATCH_REASON>& aMismatchReasons,
-                                          const std::atomic<bool>*               aCancelled )
+std::vector<COMPONENT*> CONNECTION_GRAPH::findMatchingComponents(
+        COMPONENT* aRef, const std::vector<COMPONENT*>& aStructuralMatches,
+        const TOPOLOGY_MISMATCH_REASON& aStructuralReason, const BACKTRACK_STAGE& partialMatches,
+        std::vector<TOPOLOGY_MISMATCH_REASON>& aMismatchReasons, const std::atomic<bool>* aCancelled )
 {
     if( aCancelled && aCancelled->load( std::memory_order_relaxed ) )
         return {};
@@ -272,7 +260,7 @@ CONNECTION_GRAPH::findMatchingComponents( COMPONENT*                            
 
     aMismatchReasons.clear();
     std::vector<COMPONENT*> matches;
-    int  candidatesChecked = 0;
+    int                     candidatesChecked = 0;
 
     // Build the net consistency map from locked pairs once for this entire evaluation
     // pass, rather than rebuilding it from scratch for every candidate.
@@ -287,16 +275,14 @@ CONNECTION_GRAPH::findMatchingComponents( COMPONENT*                            
 
         candidatesChecked++;
 
-        wxLogTrace( traceTopoMatch, wxT( "Check '%s'/'%s' " ), aRef->m_reference,
-                    cmpTarget->m_reference );
+        wxLogTrace( traceTopoMatch, wxT( "Check '%s'/'%s' " ), aRef->m_reference, cmpTarget->m_reference );
 
         TOPOLOGY_MISMATCH_REASON localReason;
         localReason.m_reference = aRef->GetParent()->GetReferenceAsString();
         localReason.m_candidate = cmpTarget->GetParent()->GetReferenceAsString();
 
         PROF_TIMER timerNet;
-        bool netResult = checkCandidateNetConsistency( baseNetMapping, aRef, cmpTarget, localReason,
-                                                       m_externalNets );
+        bool netResult = checkCandidateNetConsistency( baseNetMapping, aRef, cmpTarget, localReason, m_externalNets );
         timerNet.Stop();
         netCheckMs += timerNet.msecs();
 
@@ -339,8 +325,7 @@ CONNECTION_GRAPH::findMatchingComponents( COMPONENT*                            
                    if( simA != simB )
                        return simA > simB;
 
-                   return a->GetParent()->GetReferenceAsString()
-                          < b->GetParent()->GetReferenceAsString();
+                   return a->GetParent()->GetReferenceAsString() < b->GetParent()->GetReferenceAsString();
                } );
 
     timerScore.Stop();
@@ -370,10 +355,8 @@ CONNECTION_GRAPH::findMatchingComponents( COMPONENT*                            
     wxLogTrace( traceTopoMatchDetail,
                 wxT( "  findMatch '%s' (%d pins): %s total, checked %d/%d structural, "
                      "netCheck %0.3f ms, score %0.3f ms, %d matches" ),
-                aRef->m_reference, aRef->GetPinCount(), timerFmc.to_string(),
-                candidatesChecked, (int) aStructuralMatches.size(),
-                netCheckMs, timerScore.msecs(),
-                (int) matches.size() );
+                aRef->m_reference, aRef->GetPinCount(), timerFmc.to_string(), candidatesChecked,
+                (int) aStructuralMatches.size(), netCheckMs, timerScore.msecs(), (int) matches.size() );
 
     return matches;
 }
@@ -394,8 +377,8 @@ void CONNECTION_GRAPH::breakTie( COMPONENT* aRef, std::vector<COMPONENT*>& aMatc
         candidateRefs += aMatches[i]->GetParent()->GetReferenceAsString();
     }
 
-    wxLogTrace( traceTopoMatch, wxT( "Topology tie for %s: %s" ),
-                aRef->GetParent()->GetReferenceAsString(), candidateRefs );
+    wxLogTrace( traceTopoMatch, wxT( "Topology tie for %s: %s" ), aRef->GetParent()->GetReferenceAsString(),
+                candidateRefs );
 
     if( breakTieBySymbolPath( aRef, aMatches ) )
     {
@@ -572,8 +555,7 @@ void CONNECTION_GRAPH::BuildConnectivity( const std::unordered_set<int>& aExtern
         if( aExternalNets.count( netcode ) )
             continue;
 
-        wxLogTrace( traceTopoMatch, wxT( "net %d: %d connections\n" ), netcode,
-                    (int) pins.size() );
+        wxLogTrace( traceTopoMatch, wxT( "net %d: %d connections\n" ), netcode, (int) pins.size() );
 
         for( PIN* p : pins )
         {
@@ -587,7 +569,7 @@ void CONNECTION_GRAPH::BuildConnectivity( const std::unordered_set<int>& aExtern
         }
     }
 
-/*    for( auto c : m_components )
+    /*    for( auto c : m_components )
         for( auto p : c->Pins() )
         {
             printf("pin %s: \n", p->m_ref.c_str().AsChar() );
@@ -780,7 +762,7 @@ static bool sameFootprintInventory( const std::vector<COMPONENT*>&         aRefC
 
 bool CONNECTION_GRAPH::FindIsomorphism( CONNECTION_GRAPH* aTarget, COMPONENT_MATCHES& aResult,
                                         std::vector<TOPOLOGY_MISMATCH_REASON>& aMismatchReasons,
-                                        const ISOMORPHISM_PARAMS& aParams )
+                                        const ISOMORPHISM_PARAMS&              aParams )
 {
     std::vector<BACKTRACK_STAGE> stack;
     BACKTRACK_STAGE              top;
@@ -796,7 +778,7 @@ bool CONNECTION_GRAPH::FindIsomorphism( CONNECTION_GRAPH* aTarget, COMPONENT_MAT
 
     std::vector<TOPOLOGY_MISMATCH_REASON> localReasons;
 
-    if( m_components.empty()|| aTarget->m_components.empty() )
+    if( m_components.empty() || aTarget->m_components.empty() )
     {
         TOPOLOGY_MISMATCH_REASON reason;
 
@@ -827,7 +809,7 @@ bool CONNECTION_GRAPH::FindIsomorphism( CONNECTION_GRAPH* aTarget, COMPONENT_MAT
     // Structural compatibility (MatchesWith) depends only on pin count, footprint ID, and
     // pin connection topology -- all immutable graph properties.  Precompute it once per
     // source component so the backtracking loop never repeats these comparisons.
-    size_t numRef = m_components.size();
+    size_t                               numRef = m_components.size();
     std::vector<std::vector<COMPONENT*>> structuralMatches( numRef );
 
     // When a source component has no structural match at all, keep a representative reason so we
@@ -837,7 +819,7 @@ bool CONNECTION_GRAPH::FindIsomorphism( CONNECTION_GRAPH* aTarget, COMPONENT_MAT
 
     PROF_TIMER timerPrecompute;
     {
-        thread_pool& tp = GetKiCadThreadPool();
+        thread_pool&                   tp = GetKiCadThreadPool();
         std::vector<std::future<void>> futures;
         futures.reserve( numRef );
 
@@ -851,7 +833,7 @@ bool CONNECTION_GRAPH::FindIsomorphism( CONNECTION_GRAPH* aTarget, COMPONENT_MAT
                         if( cancelled && cancelled->load( std::memory_order_relaxed ) )
                             return;
 
-                        COMPONENT* ref = m_components[i];
+                        COMPONENT*               ref = m_components[i];
                         TOPOLOGY_MISMATCH_REASON reason;
                         TOPOLOGY_MISMATCH_REASON bestReason;
                         int                      bestRank = -1;
@@ -891,10 +873,8 @@ bool CONNECTION_GRAPH::FindIsomorphism( CONNECTION_GRAPH* aTarget, COMPONENT_MAT
     }
     timerPrecompute.Stop();
 
-    wxLogTrace( traceTopoMatchDetail,
-                wxT( "Structural precomputation: %s (%d source x %d target)" ),
-                timerPrecompute.to_string(), (int) numRef,
-                (int) aTarget->m_components.size() );
+    wxLogTrace( traceTopoMatchDetail, wxT( "Structural precomputation: %s (%d source x %d target)" ),
+                timerPrecompute.to_string(), (int) numRef, (int) aTarget->m_components.size() );
 
     if( aParams.m_cancelled && aParams.m_cancelled->load( std::memory_order_relaxed ) )
         return false;
@@ -904,7 +884,7 @@ bool CONNECTION_GRAPH::FindIsomorphism( CONNECTION_GRAPH* aTarget, COMPONENT_MAT
 
     stack.push_back( top );
 
-    int  nloops = 0;
+    int nloops = 0;
 
     while( !stack.empty() )
     {
@@ -916,10 +896,9 @@ bool CONNECTION_GRAPH::FindIsomorphism( CONNECTION_GRAPH* aTarget, COMPONENT_MAT
 
         for( auto it = current.m_locked.begin(); it != current.m_locked.end(); it++ )
         {
-            if (it->second == current.m_ref)
+            if( it->second == current.m_ref )
             {
-                wxLogTrace( traceTopoMatch, wxT( "stk: Remove %s from locked\n" ),
-                            current.m_ref->m_reference );
+                wxLogTrace( traceTopoMatch, wxT( "stk: Remove %s from locked\n" ), current.m_ref->m_reference );
                 current.m_locked.erase( it );
                 break;
             }
@@ -949,17 +928,15 @@ bool CONNECTION_GRAPH::FindIsomorphism( CONNECTION_GRAPH* aTarget, COMPONENT_MAT
             PROF_TIMER timerInitMatch;
 
             localReasons.clear();
-            current.m_matches = aTarget->findMatchingComponents(
-                    current.m_ref, structuralMatches[current.m_refIndex],
-                    structuralReasons[current.m_refIndex], current, localReasons,
-                    aParams.m_cancelled );
+            current.m_matches = aTarget->findMatchingComponents( current.m_ref, structuralMatches[current.m_refIndex],
+                                                                 structuralReasons[current.m_refIndex], current,
+                                                                 localReasons, aParams.m_cancelled );
 
             timerInitMatch.Stop();
 
-            wxLogTrace( traceTopoMatchDetail,
-                        wxT( "iter %d: initial match for '%s' (%d pins): %s, %d candidates" ),
-                        nloops, current.m_ref->m_reference, current.m_ref->GetPinCount(),
-                        timerInitMatch.to_string(), (int) current.m_matches.size() );
+            wxLogTrace( traceTopoMatchDetail, wxT( "iter %d: initial match for '%s' (%d pins): %s, %d candidates" ),
+                        nloops, current.m_ref->m_reference, current.m_ref->GetPinCount(), timerInitMatch.to_string(),
+                        (int) current.m_matches.size() );
 
             if( current.m_matches.empty() && aMismatchReasons.empty() && !localReasons.empty() )
                 aMismatchReasons = localReasons;
@@ -969,26 +946,22 @@ bool CONNECTION_GRAPH::FindIsomorphism( CONNECTION_GRAPH* aTarget, COMPONENT_MAT
 
         wxLogTrace( traceTopoMatch, wxT( "stk: Current '%s' stack %d cm %d/%d locked %d/%d\n" ),
                     current.m_ref->m_reference, (int) stack.size(), current.m_currentMatch,
-                    (int) current.m_matches.size(), (int) current.m_locked.size(),
-                    (int) m_components.size() );
+                    (int) current.m_matches.size(), (int) current.m_locked.size(), (int) m_components.size() );
 
         if( current.m_currentMatch == 0 && current.m_matches.size() > 1 )
             breakTie( current.m_ref, current.m_matches );
 
-        if ( current.m_matches.empty() )
+        if( current.m_matches.empty() )
         {
-            wxLogTrace( traceTopoMatch, wxT( "stk: No matches at all, going up [level=%d]\n" ),
-                        (int) stack.size() );
+            wxLogTrace( traceTopoMatch, wxT( "stk: No matches at all, going up [level=%d]\n" ), (int) stack.size() );
             stack.pop_back();
             backtrackCount++;
             continue;
         }
 
-        if( current.m_currentMatch >= 0
-            && static_cast<size_t>( current.m_currentMatch ) >= current.m_matches.size() )
+        if( current.m_currentMatch >= 0 && static_cast<size_t>( current.m_currentMatch ) >= current.m_matches.size() )
         {
-            wxLogTrace( traceTopoMatch, wxT( "stk: No more matches, going up [level=%d]\n" ),
-                        (int) stack.size() );
+            wxLogTrace( traceTopoMatch, wxT( "stk: No more matches, going up [level=%d]\n" ), (int) stack.size() );
             stack.pop_back();
             backtrackCount++;
             continue;
@@ -1009,8 +982,7 @@ bool CONNECTION_GRAPH::FindIsomorphism( CONNECTION_GRAPH* aTarget, COMPONENT_MAT
 
         if( aParams.m_matchedComponents )
         {
-            aParams.m_matchedComponents->store( (int) current.m_locked.size(),
-                                                std::memory_order_relaxed );
+            aParams.m_matchedComponents->store( (int) current.m_locked.size(), std::memory_order_relaxed );
         }
 
         if( current.m_locked.size() == m_components.size() )
@@ -1021,14 +993,13 @@ bool CONNECTION_GRAPH::FindIsomorphism( CONNECTION_GRAPH* aTarget, COMPONENT_MAT
             aMismatchReasons.clear();
 
             for( auto iter : current.m_locked )
-                aResult[ iter.second->GetParent() ] = iter.first->GetParent();
+                aResult[iter.second->GetParent()] = iter.first->GetParent();
 
             timerTotal.Stop();
             wxLogTrace( traceTopoMatch,
                         wxT( "Isomorphism: %s, %d iterations, %d backtracks, "
                              "MRV total %0.1f ms (%d candidates)" ),
-                        timerTotal.to_string(), nloops, backtrackCount, mrvTotalMs,
-                        (int) m_components.size() );
+                        timerTotal.to_string(), nloops, backtrackCount, mrvTotalMs, (int) m_components.size() );
 
             return true;
         }
@@ -1069,7 +1040,7 @@ bool CONNECTION_GRAPH::FindIsomorphism( CONNECTION_GRAPH* aTarget, COMPONENT_MAT
 
         if( mrvCandidates.size() >= MRV_PARALLEL_THRESHOLD )
         {
-            thread_pool& tp = GetKiCadThreadPool();
+            thread_pool&                   tp = GetKiCadThreadPool();
             std::vector<std::future<void>> futures;
             futures.reserve( mrvCandidates.size() );
 
@@ -1080,10 +1051,9 @@ bool CONNECTION_GRAPH::FindIsomorphism( CONNECTION_GRAPH* aTarget, COMPONENT_MAT
                 futures.emplace_back( tp.submit_task(
                         [&c, aTarget, &current, &structuralMatches, &structuralReasons, cancelled]()
                         {
-                            c.m_matches = aTarget->findMatchingComponents(
-                                    c.m_cmp, structuralMatches[c.m_index],
-                                    structuralReasons[c.m_index], current, c.m_reasons,
-                                    cancelled );
+                            c.m_matches = aTarget->findMatchingComponents( c.m_cmp, structuralMatches[c.m_index],
+                                                                           structuralReasons[c.m_index], current,
+                                                                           c.m_reasons, cancelled );
                         } ) );
             }
 
@@ -1094,10 +1064,9 @@ bool CONNECTION_GRAPH::FindIsomorphism( CONNECTION_GRAPH* aTarget, COMPONENT_MAT
         {
             for( MRV_CANDIDATE& c : mrvCandidates )
             {
-                c.m_matches = aTarget->findMatchingComponents(
-                        c.m_cmp, structuralMatches[c.m_index],
-                        structuralReasons[c.m_index], current, c.m_reasons,
-                        aParams.m_cancelled );
+                c.m_matches = aTarget->findMatchingComponents( c.m_cmp, structuralMatches[c.m_index],
+                                                               structuralReasons[c.m_index], current, c.m_reasons,
+                                                               aParams.m_cancelled );
             }
         }
 
@@ -1105,9 +1074,8 @@ bool CONNECTION_GRAPH::FindIsomorphism( CONNECTION_GRAPH* aTarget, COMPONENT_MAT
         double mrvMs = timerMrv.msecs();
         mrvTotalMs += mrvMs;
 
-        wxLogTrace( traceTopoMatchDetail,
-                    wxT( "iter %d: MRV scan %0.3f ms, %d unlocked candidates" ),
-                    nloops, mrvMs, (int) mrvCandidates.size() );
+        wxLogTrace( traceTopoMatchDetail, wxT( "iter %d: MRV scan %0.3f ms, %d unlocked candidates" ), nloops, mrvMs,
+                    (int) mrvCandidates.size() );
 
         if( aParams.m_cancelled && aParams.m_cancelled->load( std::memory_order_relaxed ) )
             return false;
@@ -1151,10 +1119,8 @@ bool CONNECTION_GRAPH::FindIsomorphism( CONNECTION_GRAPH* aTarget, COMPONENT_MAT
 
         if( bestNextRef )
         {
-            wxLogTrace( traceTopoMatchDetail,
-                        wxT( "iter %d: MRV picked '%s' (%d matches, best of %d)" ),
-                        nloops, bestNextRef->m_reference,
-                        (int) bestMatches.size(), (int) mrvCandidates.size() );
+            wxLogTrace( traceTopoMatchDetail, wxT( "iter %d: MRV picked '%s' (%d matches, best of %d)" ), nloops,
+                        bestNextRef->m_reference, (int) bestMatches.size(), (int) mrvCandidates.size() );
 
             next.m_ref = bestNextRef;
             next.m_refIndex = bestRefIndex;
@@ -1163,9 +1129,8 @@ bool CONNECTION_GRAPH::FindIsomorphism( CONNECTION_GRAPH* aTarget, COMPONENT_MAT
         }
         else
         {
-            wxLogTrace( traceTopoMatchDetail,
-                        wxT( "iter %d: MRV dead end, alt='%s'" ),
-                        nloops, altNextRef ? altNextRef->m_reference : wxString( "(none)" ) );
+            wxLogTrace( traceTopoMatchDetail, wxT( "iter %d: MRV dead end, alt='%s'" ), nloops,
+                        altNextRef ? altNextRef->m_reference : wxString( "(none)" ) );
 
             next.m_ref = altNextRef;
             next.m_refIndex = altRefIndex;
@@ -1179,8 +1144,7 @@ bool CONNECTION_GRAPH::FindIsomorphism( CONNECTION_GRAPH* aTarget, COMPONENT_MAT
     wxLogTrace( traceTopoMatch,
                 wxT( "Isomorphism: %s, %d iterations, %d backtracks, "
                      "MRV total %0.1f ms (%d candidates)" ),
-                timerTotal.to_string(), nloops, backtrackCount, mrvTotalMs,
-                (int) m_components.size() );
+                timerTotal.to_string(), nloops, backtrackCount, mrvTotalMs, (int) m_components.size() );
 
     return false;
 }
@@ -1246,8 +1210,7 @@ int main()
 #endif
 
 
-COMPONENT::COMPONENT( const wxString& aRef, FOOTPRINT* aParentFp,
-                      std::optional<VECTOR2I> aRaOffset ) :
+COMPONENT::COMPONENT( const wxString& aRef, FOOTPRINT* aParentFp, std::optional<VECTOR2I> aRaOffset ) :
         m_raOffset( aRaOffset ),
         m_reference( aRef ),
         m_parentFootprint( aParentFp )
@@ -1342,9 +1305,9 @@ bool COMPONENT::MatchesWith( COMPONENT* b, TOPOLOGY_MISMATCH_REASON& aReason )
         if( !isUnannotatedRef( m_reference ) && !isUnannotatedRef( b->m_reference )
             && !prefixesShareCommonBase( m_prefix, b->m_prefix ) )
         {
-            aReason.m_reason = wxString::Format(
-                    _( "Reference prefix mismatch: %s uses prefix '%s' but candidate %s uses '%s'." ),
-                    aReason.m_reference, m_prefix, aReason.m_candidate, b->m_prefix );
+            aReason.m_reason =
+                    wxString::Format( _( "Reference prefix mismatch: %s uses prefix '%s' but candidate %s uses '%s'." ),
+                                      aReason.m_reference, m_prefix, aReason.m_candidate, b->m_prefix );
         }
         else
         {
@@ -1381,7 +1344,6 @@ bool COMPONENT::MatchesWith( COMPONENT* b, TOPOLOGY_MISMATCH_REASON& aReason )
 
             return false;
         }
-
     }
 
     return true;
@@ -1394,7 +1356,7 @@ void CONNECTION_GRAPH::AddFootprint( FOOTPRINT* aFp, const VECTOR2I& aOffset [[m
 
     for( auto pad : aFp->Pads() )
     {
-        auto pin = new PIN( );
+        auto pin = new PIN();
         pin->m_netcode = pad->GetNetCode();
         pin->m_ref = pad->GetNumber();
         cmp->AddPin( pin );
@@ -1404,16 +1366,15 @@ void CONNECTION_GRAPH::AddFootprint( FOOTPRINT* aFp, const VECTOR2I& aOffset [[m
 }
 
 
-std::unique_ptr<CONNECTION_GRAPH>
-CONNECTION_GRAPH::BuildFromFootprintSet( const std::set<FOOTPRINT*>& aFps,
-                                         const std::set<FOOTPRINT*>& aOtherChannelFps,
-                                         const std::unordered_set<int>& aGlobalNets )
+std::unique_ptr<CONNECTION_GRAPH> CONNECTION_GRAPH::BuildFromFootprintSet( const std::set<FOOTPRINT*>& aFps,
+                                                                           const std::set<FOOTPRINT*>& aOtherChannelFps,
+                                                                           const std::unordered_set<int>& aGlobalNets )
 {
-    auto cgraph = std::make_unique<CONNECTION_GRAPH>();
-    VECTOR2I ref(0, 0);
+    auto     cgraph = std::make_unique<CONNECTION_GRAPH>();
+    VECTOR2I ref( 0, 0 );
 
     if( aFps.size() > 0 )
-        ref = (*aFps.begin())->GetPosition();
+        ref = ( *aFps.begin() )->GetPosition();
 
     for( auto fp : aFps )
         cgraph->AddFootprint( fp, fp->GetPosition() - ref );
@@ -1460,7 +1421,6 @@ CONNECTION_GRAPH::BuildFromFootprintSet( const std::set<FOOTPRINT*>& aFps,
 
 CONNECTION_GRAPH::CONNECTION_GRAPH()
 {
-
 }
 
 

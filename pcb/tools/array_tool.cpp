@@ -213,8 +213,7 @@ void ARRAY_TOOL::onDialogClosed( wxCloseEvent& aEvent [[maybe_unused]] )
         return;
     }
 
-    FOOTPRINT* const fp = m_isFootprintEditor ? editFrame->GetBoard()->GetFirstFootprint()
-                                              : nullptr;
+    FOOTPRINT* const fp = m_isFootprintEditor ? editFrame->GetBoard()->GetFirstFootprint() : nullptr;
 
     // Collect a list of pad numbers that will _not_ be counted as "used"
     // when finding the next pad numbers.
@@ -318,9 +317,7 @@ void ARRAY_TOOL::onDialogClosed( wxCloseEvent& aEvent [[maybe_unused]] )
                     case PCB_DIM_LEADER_T:
                     case PCB_POINT_T:
                     case PCB_TARGET_T:
-                    case PCB_ZONE_T:
-                        this_item = item->Duplicate( true, &commit );
-                        break;
+                    case PCB_ZONE_T: this_item = item->Duplicate( true, &commit ); break;
 
                     case PCB_GENERATOR_T:
                     case PCB_GROUP_T:
@@ -351,8 +348,7 @@ void ARRAY_TOOL::onDialogClosed( wxCloseEvent& aEvent [[maybe_unused]] )
                     TransformItem( *m_array_opts, arraySize - ptN - 1, *this_item );
 
                     // If a group is duplicated, add also created members to the board
-                    if( this_item->Type() == PCB_GROUP_T  ||
-                        this_item->Type() == PCB_GENERATOR_T )
+                    if( this_item->Type() == PCB_GROUP_T || this_item->Type() == PCB_GENERATOR_T )
                     {
                         this_item->RunOnChildren(
                                 [&]( BOARD_ITEM* aItem )
@@ -393,8 +389,7 @@ void ARRAY_TOOL::onDialogClosed( wxCloseEvent& aEvent [[maybe_unused]] )
         // the array annotations will shift by one cell.
         if( will_reannotate && ptN != arraySize - 1 )
         {
-            m_toolMgr->GetTool<BOARD_REANNOTATE_TOOL>()->ReannotateDuplicates( items_for_this_block,
-                                                                               all_added_items );
+            m_toolMgr->GetTool<BOARD_REANNOTATE_TOOL>()->ReannotateDuplicates( items_for_this_block, all_added_items );
         }
 
         for( EDA_ITEM* item : items_for_this_block )

@@ -97,8 +97,7 @@ BOOST_AUTO_TEST_CASE( AssignmentSizeDifferencesAffectEquality )
 
 // Returns true if the effective netclass for aNetName resolves to a netclass named aExpected,
 // either directly or as a constituent of a composite effective netclass.
-static bool resolvesToNetclass( NET_SETTINGS& aSettings, const wxString& aNetName,
-                                const wxString& aExpected )
+static bool resolvesToNetclass( NET_SETTINGS& aSettings, const wxString& aNetName, const wxString& aExpected )
 {
     std::shared_ptr<NETCLASS> resolved = aSettings.GetEffectiveNetClass( aNetName );
 
@@ -125,7 +124,7 @@ BOOST_AUTO_TEST_CASE( ChainPatternAssignmentResolvesAndClears )
 {
     NET_SETTINGS settings( nullptr, "" );
 
-    std::shared_ptr<NETCLASS> highSpeed = std::make_shared<NETCLASS>( wxS( "HighSpeed" ), false );
+    std::shared_ptr<NETCLASS>                     highSpeed = std::make_shared<NETCLASS>( wxS( "HighSpeed" ), false );
     std::map<wxString, std::shared_ptr<NETCLASS>> classes;
     classes[wxS( "HighSpeed" )] = highSpeed;
     settings.SetNetclasses( classes );
@@ -145,8 +144,8 @@ BOOST_AUTO_TEST_CASE( ClearChainPatternAssignmentsLeavesUserPatterns )
 {
     NET_SETTINGS settings( nullptr, "" );
 
-    std::shared_ptr<NETCLASS> highSpeed = std::make_shared<NETCLASS>( wxS( "HighSpeed" ), false );
-    std::shared_ptr<NETCLASS> power = std::make_shared<NETCLASS>( wxS( "Power" ), false );
+    std::shared_ptr<NETCLASS>                     highSpeed = std::make_shared<NETCLASS>( wxS( "HighSpeed" ), false );
+    std::shared_ptr<NETCLASS>                     power = std::make_shared<NETCLASS>( wxS( "Power" ), false );
     std::map<wxString, std::shared_ptr<NETCLASS>> classes;
     classes[wxS( "HighSpeed" )] = highSpeed;
     classes[wxS( "Power" )] = power;
@@ -197,17 +196,15 @@ BOOST_AUTO_TEST_CASE( ChainPatternAssignmentSourcesAreIndependent )
 {
     NET_SETTINGS settings( nullptr, "" );
 
-    std::shared_ptr<NETCLASS> highSpeed = std::make_shared<NETCLASS>( wxS( "HighSpeed" ), false );
-    std::shared_ptr<NETCLASS> power = std::make_shared<NETCLASS>( wxS( "Power" ), false );
+    std::shared_ptr<NETCLASS>                     highSpeed = std::make_shared<NETCLASS>( wxS( "HighSpeed" ), false );
+    std::shared_ptr<NETCLASS>                     power = std::make_shared<NETCLASS>( wxS( "Power" ), false );
     std::map<wxString, std::shared_ptr<NETCLASS>> classes;
     classes[wxS( "HighSpeed" )] = highSpeed;
     classes[wxS( "Power" )] = power;
     settings.SetNetclasses( classes );
 
-    settings.SetChainPatternAssignment( NET_CHAIN_SOURCE::SCHEMATIC, wxS( "DDR_DQ0" ),
-                                        wxS( "HighSpeed" ) );
-    settings.SetChainPatternAssignment( NET_CHAIN_SOURCE::BOARD, wxS( "VCC_3V3" ),
-                                        wxS( "Power" ) );
+    settings.SetChainPatternAssignment( NET_CHAIN_SOURCE::SCHEMATIC, wxS( "DDR_DQ0" ), wxS( "HighSpeed" ) );
+    settings.SetChainPatternAssignment( NET_CHAIN_SOURCE::BOARD, wxS( "VCC_3V3" ), wxS( "Power" ) );
 
     BOOST_REQUIRE( resolvesToNetclass( settings, wxS( "DDR_DQ0" ), wxS( "HighSpeed" ) ) );
     BOOST_REQUIRE( resolvesToNetclass( settings, wxS( "VCC_3V3" ), wxS( "Power" ) ) );
@@ -251,8 +248,8 @@ BOOST_AUTO_TEST_CASE( ChainPatternAssignmentExcludedFromEquality )
     NET_SETTINGS a( nullptr, "" );
     NET_SETTINGS b( nullptr, "" );
 
-    std::shared_ptr<NETCLASS> highSpeed = std::make_shared<NETCLASS>( wxS( "HighSpeed" ), false );
-    std::shared_ptr<NETCLASS> power = std::make_shared<NETCLASS>( wxS( "Power" ), false );
+    std::shared_ptr<NETCLASS>                     highSpeed = std::make_shared<NETCLASS>( wxS( "HighSpeed" ), false );
+    std::shared_ptr<NETCLASS>                     power = std::make_shared<NETCLASS>( wxS( "Power" ), false );
     std::map<wxString, std::shared_ptr<NETCLASS>> classes;
     classes[wxS( "HighSpeed" )] = highSpeed;
     classes[wxS( "Power" )] = power;
@@ -296,7 +293,7 @@ BOOST_AUTO_TEST_CASE( NetChainClassesJsonRoundTrip )
     // Round-trip through the text form so a renamed key, broken serializer, or broken
     // parser all surface as a test failure.  FormatAsString -> parse mirrors what
     // SaveToFile / LoadFromFile do on disk.
-    std::string serialized = source.FormatAsString();
+    std::string    serialized = source.FormatAsString();
     nlohmann::json reparsed = nlohmann::json::parse( serialized );
 
     BOOST_REQUIRE( reparsed.contains( "net_chain_classes" ) );
@@ -317,8 +314,7 @@ BOOST_AUTO_TEST_CASE( NetChainClassesJsonRoundTrip )
     BOOST_CHECK( sink.GetNetChainClasses() == source.GetNetChainClasses() );
     BOOST_CHECK( sink.GetNetChainClass( wxS( "CHAIN_A" ) ) == wxS( "Default" ) );
     BOOST_CHECK( sink.GetNetChainClass( wxS( "CHAIN_B" ) ) == wxS( "HighSpeed" ) );
-    BOOST_CHECK( sink.GetNetChainClass( wxS( "CHAIN_WITH_SPACES and: punctuation!" ) )
-                 == wxS( "Power" ) );
+    BOOST_CHECK( sink.GetNetChainClass( wxS( "CHAIN_WITH_SPACES and: punctuation!" ) ) == wxS( "Power" ) );
     BOOST_CHECK( sink.GetNetChainClass( wxS( "Unicode_éèê" ) ) == wxS( "RF_µwave" ) );
     BOOST_CHECK( sink.GetNetChainClass( wxS( "STALE_CHAIN" ) ).IsEmpty() );
     BOOST_CHECK( source == sink );
@@ -333,7 +329,7 @@ BOOST_AUTO_TEST_CASE( NetChainClassesJsonRoundTripEmpty )
 
     BOOST_REQUIRE( source.Store() );
 
-    std::string serialized = source.FormatAsString();
+    std::string    serialized = source.FormatAsString();
     nlohmann::json reparsed = nlohmann::json::parse( serialized );
 
     BOOST_REQUIRE( reparsed.contains( "net_chain_classes" ) );
@@ -522,8 +518,7 @@ BOOST_AUTO_TEST_CASE( RemovedChainNetclassIsDroppedFromProjectFile )
     }
 
     std::ifstream in( tempFile.GetFullPath().fn_str(), std::ios::in | std::ios::binary );
-    std::string   contents( ( std::istreambuf_iterator<char>( in ) ),
-                            std::istreambuf_iterator<char>() );
+    std::string   contents( ( std::istreambuf_iterator<char>( in ) ), std::istreambuf_iterator<char>() );
 
     nlohmann::json onDisk = nlohmann::json::parse( contents );
 
@@ -659,7 +654,7 @@ BOOST_AUTO_TEST_CASE( CopyFromDropsPreExistingSinkState )
     NET_SETTINGS sink( nullptr, "" );
     sink.GetDefaultNetclass()->SetClearance( 999999 );
 
-    std::shared_ptr<NETCLASS> stale = std::make_shared<NETCLASS>( wxS( "StaleClass" ), false );
+    std::shared_ptr<NETCLASS>                     stale = std::make_shared<NETCLASS>( wxS( "StaleClass" ), false );
     std::map<wxString, std::shared_ptr<NETCLASS>> staleClasses;
     staleClasses[wxS( "StaleClass" )] = stale;
     sink.SetNetclasses( staleClasses );
@@ -683,7 +678,7 @@ BOOST_AUTO_TEST_CASE( CopyFromClearsStaleDerivedCaches )
 {
     NET_SETTINGS sink( nullptr, "" );
 
-    std::shared_ptr<NETCLASS> stalePower = std::make_shared<NETCLASS>( wxS( "StalePower" ), false );
+    std::shared_ptr<NETCLASS>                     stalePower = std::make_shared<NETCLASS>( wxS( "StalePower" ), false );
     std::map<wxString, std::shared_ptr<NETCLASS>> staleClasses;
     staleClasses[wxS( "StalePower" )] = stalePower;
     sink.SetNetclasses( staleClasses );
@@ -708,8 +703,8 @@ BOOST_AUTO_TEST_CASE( CopyFromClearsStaleDerivedCaches )
 // CopyFrom -- otherwise the sink's prior chain mappings leak past the swap.
 BOOST_AUTO_TEST_CASE( CopyFromClearsStaleChainDerivedPatterns )
 {
-    NET_SETTINGS sink( nullptr, "" );
-    std::shared_ptr<NETCLASS> highSpeed = std::make_shared<NETCLASS>( wxS( "HighSpeed" ), false );
+    NET_SETTINGS                                  sink( nullptr, "" );
+    std::shared_ptr<NETCLASS>                     highSpeed = std::make_shared<NETCLASS>( wxS( "HighSpeed" ), false );
     std::map<wxString, std::shared_ptr<NETCLASS>> classes;
     classes[wxS( "HighSpeed" )] = highSpeed;
     sink.SetNetclasses( classes );
@@ -790,8 +785,8 @@ BOOST_AUTO_TEST_CASE( SharedParserRejectsMalformedBoundsWithoutExpansion )
 
 BOOST_AUTO_TEST_CASE( SharedParserExpandsLargestVectorIndex )
 {
-    const long last = std::numeric_limits<long>::max();
-    const wxString text = wxString::Format( "D[%ld..%ld]", last - 1, last );
+    const long            last = std::numeric_limits<long>::max();
+    const wxString        text = wxString::Format( "D[%ld..%ld]", last - 1, last );
     std::vector<wxString> members;
     BOOST_REQUIRE( NET_SETTINGS::ParseBusVector( text, nullptr, &members ) );
     BOOST_REQUIRE_EQUAL( members.size(), 2 );

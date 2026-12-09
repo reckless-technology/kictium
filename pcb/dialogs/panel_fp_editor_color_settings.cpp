@@ -29,7 +29,7 @@
 PANEL_FP_EDITOR_COLOR_SETTINGS::PANEL_FP_EDITOR_COLOR_SETTINGS( wxWindow* aParent ) :
         PANEL_COLOR_SETTINGS( aParent )
 {
-     // Currently this only applies to eeschema
+    // Currently this only applies to eeschema
     m_optOverrideColors->Hide();
 
     m_colorNamespace = "board";
@@ -44,16 +44,13 @@ PANEL_FP_EDITOR_COLOR_SETTINGS::PANEL_FP_EDITOR_COLOR_SETTINGS( wxWindow* aParen
     createThemeList( cfg ? cfg->m_ColorTheme : DEFAULT_THEME );
 
     m_validLayers.push_back( F_Cu );
-    m_validLayers.push_back( In1_Cu );  // "Internal Layers"
+    m_validLayers.push_back( In1_Cu ); // "Internal Layers"
     m_validLayers.push_back( B_Cu );
 
     for( int id = GAL_LAYER_ID_START; id < GAL_LAYER_ID_END; id++ )
     {
-        if( id == LAYER_VIAS
-         || id == LAYER_VIA_HOLES
-         || id == LAYER_VIA_HOLEWALLS
-         || id == LAYER_PAD_PLATEDHOLES
-         || id == LAYER_PAD_HOLEWALLS )
+        if( id == LAYER_VIAS || id == LAYER_VIA_HOLES || id == LAYER_VIA_HOLEWALLS || id == LAYER_PAD_PLATEDHOLES
+            || id == LAYER_PAD_HOLEWALLS )
         {
             continue;
         }

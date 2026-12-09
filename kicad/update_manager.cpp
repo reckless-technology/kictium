@@ -86,7 +86,8 @@ static int fetchKictiumFeed( std::ostream* aOutput )
 }
 
 
-UPDATE_MANAGER::UPDATE_MANAGER() : m_working( false )
+UPDATE_MANAGER::UPDATE_MANAGER() :
+        m_working( false )
 {
 }
 
@@ -104,13 +105,13 @@ UPDATE_MANAGER::~UPDATE_MANAGER()
 }
 
 
-int UPDATE_MANAGER::PostRequest( const wxString& aUrl, std::string aRequestBody,
-                                  std::ostream* aOutput, PROGRESS_REPORTER* aReporter,
-                                  const size_t aSizeLimit )
+int UPDATE_MANAGER::PostRequest( const wxString& aUrl, std::string aRequestBody, std::ostream* aOutput,
+                                 PROGRESS_REPORTER* aReporter, const size_t aSizeLimit )
 {
     bool size_exceeded = false;
 
-    TRANSFER_CALLBACK callback = [&]( size_t dltotal, size_t dlnow, size_t ultotal [[maybe_unused]], size_t ulnow [[maybe_unused]] )
+    TRANSFER_CALLBACK callback =
+            [&]( size_t dltotal, size_t dlnow, size_t ultotal [[maybe_unused]], size_t ulnow [[maybe_unused]] )
     {
         if( aSizeLimit > 0 && ( dltotal > aSizeLimit || dlnow > aSizeLimit ) )
         {
@@ -125,8 +126,7 @@ int UPDATE_MANAGER::PostRequest( const wxString& aUrl, std::string aRequestBody,
             if( dltotal > 1000 )
             {
                 aReporter->SetCurrentProgress( dlnow / (double) dltotal );
-                aReporter->Report( wxString::Format( _( "Downloading %lld/%lld kB" ), dlnow / 1000,
-                                                     dltotal / 1000 ) );
+                aReporter->Report( wxString::Format( _( "Downloading %lld/%lld kB" ), dlnow / 1000, dltotal / 1000 ) );
             }
             else
             {

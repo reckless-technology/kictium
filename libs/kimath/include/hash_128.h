@@ -44,9 +44,8 @@ struct HASH_128
     std::string ToString() const
     {
         std::stringstream ss;
-        ss << std::hex << std::uppercase << std::setfill( '0' )
-           << std::setw( 16 ) << Value64[0]
-           << std::setw( 16 ) << Value64[1];
+        ss << std::hex << std::uppercase << std::setfill( '0' ) << std::setw( 16 ) << Value64[0] << std::setw( 16 )
+           << Value64[1];
         return ss.str();
     }
 

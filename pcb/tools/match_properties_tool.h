@@ -33,7 +33,7 @@ public:
     MATCH_PROPERTIES_TOOL();
 
     bool Init() override;
-    int Match( const TOOL_EVENT& aEvent );
+    int  Match( const TOOL_EVENT& aEvent );
 
 protected:
     void setTransitions() override;

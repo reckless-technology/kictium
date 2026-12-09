@@ -143,8 +143,7 @@ protected:
     bool setAttributeValue( const FOOTPRINT_REF& aReference, const wxString& aAttributeName, const wxString& aValue,
                             const wxString& aVariantName = wxEmptyString );
 
-    bool getLiveFieldValue( const FOOTPRINT_REF& aRef, const wxString& aFieldName,
-                            wxString& aValue ) override;
+    bool getLiveFieldValue( const FOOTPRINT_REF& aRef, const wxString& aFieldName, wxString& aValue ) override;
 
 private:
     std::vector<FOOTPRINT_REF> getAllItems() const override;
@@ -179,14 +178,13 @@ private:
     bool fieldSupportsVariants( const wxString& aFieldName [[maybe_unused]] ) const override { return false; }
     bool fieldIsItemProperty( const wxString& aFieldName ) const override;
 
-    bool getLiveFieldValueForVariant( const FOOTPRINT_REF& aRef, const wxString& aFieldName, const wxString& aVariant [[maybe_unused]],
-                                      wxString& aValue ) override
+    bool getLiveFieldValueForVariant( const FOOTPRINT_REF& aRef, const wxString& aFieldName,
+                                      const wxString& aVariant [[maybe_unused]], wxString& aValue ) override
     {
         return getLiveFieldValue( aRef, aFieldName, aValue );
     }
 
-    bool getLiveFieldValue( const FOOTPRINT_REF& aRef, const wxString& aFieldName,
-                            wxString& aValue ) override;
+    bool getLiveFieldValue( const FOOTPRINT_REF& aRef, const wxString& aFieldName, wxString& aValue ) override;
 
     wxString getItemIdentifier( const FOOTPRINT_REF& aRef ) const override;
 

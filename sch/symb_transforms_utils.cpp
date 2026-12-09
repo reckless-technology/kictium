@@ -36,26 +36,23 @@ struct ORIENT_MIRROR
 // like returned by SCH_SYMBOL::GetOrientation()
 // Some transforms are equivalent, like rotation 180 + mirror X = mirror Y
 
-static ORIENT_MIRROR symbols_orientations_list[] =
-{
-    { SYM_ORIENT_0,                  0, 0, 0 },
-    { SYM_ORIENT_90,                 1, 0, 0 },
-    { SYM_ORIENT_180,                2, 0, 0 },
-    { SYM_ORIENT_270,                3, 0, 0 },
-    { SYM_MIRROR_X + SYM_ORIENT_0,   0, 1, 0 },
-    { SYM_MIRROR_X + SYM_ORIENT_90,  1, 1, 0 },
-    { SYM_MIRROR_Y,                  0, 0, 1 },
-    { SYM_MIRROR_X + SYM_ORIENT_270, 3, 1, 0 },
-    { SYM_MIRROR_Y + SYM_ORIENT_0,   0, 0, 1 },
-    { SYM_MIRROR_Y + SYM_ORIENT_90,  1, 0, 1 },
-    { SYM_MIRROR_Y + SYM_ORIENT_180, 2, 0, 1 },
-    { SYM_MIRROR_Y + SYM_ORIENT_270, 3, 0, 1 }
-};
+static ORIENT_MIRROR symbols_orientations_list[] = { { SYM_ORIENT_0, 0, 0, 0 },
+                                                     { SYM_ORIENT_90, 1, 0, 0 },
+                                                     { SYM_ORIENT_180, 2, 0, 0 },
+                                                     { SYM_ORIENT_270, 3, 0, 0 },
+                                                     { SYM_MIRROR_X + SYM_ORIENT_0, 0, 1, 0 },
+                                                     { SYM_MIRROR_X + SYM_ORIENT_90, 1, 1, 0 },
+                                                     { SYM_MIRROR_Y, 0, 0, 1 },
+                                                     { SYM_MIRROR_X + SYM_ORIENT_270, 3, 1, 0 },
+                                                     { SYM_MIRROR_Y + SYM_ORIENT_0, 0, 0, 1 },
+                                                     { SYM_MIRROR_Y + SYM_ORIENT_90, 1, 0, 1 },
+                                                     { SYM_MIRROR_Y + SYM_ORIENT_180, 2, 0, 1 },
+                                                     { SYM_MIRROR_Y + SYM_ORIENT_270, 3, 0, 1 } };
 
 
 void OrientAndMirrorSymbolItems( LIB_SYMBOL* aSymbol, int aOrientation )
 {
-    ORIENT_MIRROR o = symbols_orientations_list[ 0 ];
+    ORIENT_MIRROR o = symbols_orientations_list[0];
 
     for( ORIENT_MIRROR& i : symbols_orientations_list )
     {
@@ -80,10 +77,9 @@ void OrientAndMirrorSymbolItems( LIB_SYMBOL* aSymbol, int aOrientation )
 }
 
 
-
 void RotateAndMirrorPin( SCH_PIN& aPin, int aOrientMirror )
 {
-    ORIENT_MIRROR o = symbols_orientations_list[ 0 ];
+    ORIENT_MIRROR o = symbols_orientations_list[0];
 
     for( ORIENT_MIRROR& i : symbols_orientations_list )
     {
@@ -118,8 +114,7 @@ SPIN_STYLE GetPinSpinStyle( const SCH_PIN& aPin, const SCH_SYMBOL& aSymbol )
     else if( aPin.GetOrientation() == PIN_ORIENTATION::PIN_DOWN )
         ret = SPIN_STYLE::UP;
 
-    switch( static_cast<SYMBOL_ORIENTATION_T>( aSymbol.GetOrientation()
-                                               & ( ~( SYM_MIRROR_X | SYM_MIRROR_Y ) ) ) )
+    switch( static_cast<SYMBOL_ORIENTATION_T>( aSymbol.GetOrientation() & ( ~( SYM_MIRROR_X | SYM_MIRROR_Y ) ) ) )
     {
     case SYM_ROTATE_CLOCKWISE:
     case SYM_ORIENT_90:

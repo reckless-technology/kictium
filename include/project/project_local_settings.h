@@ -34,8 +34,8 @@ class PROJECT;
 
 struct KICOMMON_API PROJECT_FILE_STATE
 {
-    wxString fileName;
-    bool open = false;
+    wxString            fileName;
+    bool                open = false;
     struct WINDOW_STATE window;
 };
 
@@ -85,18 +85,11 @@ public:
     bool ShouldAutoSave() const { return !m_wasMigrated && !m_isFutureFormat; }
 
 protected:
-    wxString getFileExt() const override
-    {
-        return FILEEXT::ProjectLocalSettingsFileExtension;
-    }
+    wxString getFileExt() const override { return FILEEXT::ProjectLocalSettingsFileExtension; }
 
-    wxString getLegacyFileExt() const override
-    {
-        return wxT( "NO_SUCH_FILE_EXTENSION" );
-    }
+    wxString getLegacyFileExt() const override { return wxT( "NO_SUCH_FILE_EXTENSION" ); }
 
 public:
-
     /**
      * Project scope
      */
@@ -104,7 +97,7 @@ public:
     /// File based state
     std::vector<PROJECT_FILE_STATE> m_files;
 
-    std::vector<wxString>           m_OpenJobSets;
+    std::vector<wxString> m_OpenJobSets;
 
     /**
      * Board settings
@@ -144,12 +137,12 @@ public:
     /// Whether Zone fill should always be solid for performance with large boards.
     bool m_PrototypeZoneFill;
 
-    double m_TrackOpacity;     ///< Opacity override for all tracks
-    double m_ViaOpacity;       ///< Opacity override for all types of via
-    double m_PadOpacity;       ///< Opacity override for SMD pads and PTH
-    double m_ZoneOpacity;      ///< Opacity override for filled zones
-    double m_ShapeOpacity;     ///< Opacity override for graphic shapes
-    double m_ImageOpacity;     ///< Opacity override for user images
+    double m_TrackOpacity;        ///< Opacity override for all tracks
+    double m_ViaOpacity;          ///< Opacity override for all types of via
+    double m_PadOpacity;          ///< Opacity override for SMD pads and PTH
+    double m_ZoneOpacity;         ///< Opacity override for filled zones
+    double m_ShapeOpacity;        ///< Opacity override for graphic shapes
+    double m_ImageOpacity;        ///< Opacity override for user images
     double m_OutsideGroupOpacity; ///< Opacity override for items outside the entered group
 
     /**
@@ -164,7 +157,7 @@ public:
     /// kept them. The board file holds the state now; this is only read, to move it there once, and is emptied when
     /// the board is saved. Nothing sets it but the file.
     std::vector<wxString> m_ShelvedPours;
-    std::set<wxString> m_HiddenNetclasses;
+    std::set<wxString>    m_HiddenNetclasses;
 
     /// State of the selection filter widgets
     PCB_SELECTION_FILTER_OPTIONS m_PcbSelectionFilter;

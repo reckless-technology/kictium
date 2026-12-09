@@ -46,15 +46,13 @@ struct REMOTE_SYMBOL_FETCHED_ASSET
 class REMOTE_SYMBOL_DOWNLOAD_MANAGER
 {
 public:
-    using FETCH_HANDLER =
-            std::function<bool( const wxString&, REMOTE_SYMBOL_FETCH_RESPONSE&, wxString& )>;
+    using FETCH_HANDLER = std::function<bool( const wxString&, REMOTE_SYMBOL_FETCH_RESPONSE&, wxString& )>;
 
     REMOTE_SYMBOL_DOWNLOAD_MANAGER();
     explicit REMOTE_SYMBOL_DOWNLOAD_MANAGER( FETCH_HANDLER aHandler );
 
-    bool DownloadAndVerify( const REMOTE_PROVIDER_METADATA& aProvider,
-                            const REMOTE_PROVIDER_PART_ASSET& aAsset, long long aRemainingBudget,
-                            REMOTE_SYMBOL_FETCHED_ASSET& aFetched, wxString& aError ) const;
+    bool DownloadAndVerify( const REMOTE_PROVIDER_METADATA& aProvider, const REMOTE_PROVIDER_PART_ASSET& aAsset,
+                            long long aRemainingBudget, REMOTE_SYMBOL_FETCHED_ASSET& aFetched, wxString& aError ) const;
 
 private:
     FETCH_HANDLER m_handler;

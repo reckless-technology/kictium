@@ -47,16 +47,17 @@
 
 typedef VECTOR2I::extended_type ecoord;
 
-namespace PNS {
+namespace PNS
+{
 
-void SHOVE::replaceItems( ITEM* aOld, std::unique_ptr< ITEM > aNew )
+void SHOVE::replaceItems( ITEM* aOld, std::unique_ptr<ITEM> aNew )
 {
     OPT_BOX2I changed_area = ChangedArea( aOld, aNew.get() );
 
     if( changed_area )
         m_affectedArea = m_affectedArea ? m_affectedArea->Merge( *changed_area ) : *changed_area;
 
-    ROOT_LINE_ENTRY *re = nullptr;
+    ROOT_LINE_ENTRY*     re = nullptr;
     LINKED_ITEM::UNIQ_ID newId;
 
     if( aOld->OfKind( ITEM::VIA_T ) )
@@ -68,19 +69,20 @@ void SHOVE::replaceItems( ITEM* aOld, std::unique_ptr< ITEM > aNew )
         newId = static_cast<VIA*>( aNew.get() )->Uid();
 
         PNS_DBG( Dbg(), Message,
-                 wxString::Format( "replace-via node=%p vold=%p [%d %d]-> vnew=%p [%d %d] nid %llu", m_currentNode, aOld,
-                                   vold->Pos().x, vold->Pos().y, aNew.get(), vnew->Pos().x,
-                                   vnew->Pos().y, newId ) );
+                 wxString::Format( "replace-via node=%p vold=%p [%d %d]-> vnew=%p [%d %d] nid %llu", m_currentNode,
+                                   aOld, vold->Pos().x, vold->Pos().y, aNew.get(), vnew->Pos().x, vnew->Pos().y,
+                                   newId ) );
     }
 
     m_currentNode->Replace( aOld, std::move( aNew ) );
 
     if( re )
-        m_rootLineHistory[ newId ] = re;
+        m_rootLineHistory[newId] = re;
 }
 
 
-SHOVE::ROOT_LINE_ENTRY* SHOVE::replaceLine( LINE& aOld, LINE& aNew, bool aIncludeInChangedArea, bool aAllowRedundantSegments, NODE* aNode )
+SHOVE::ROOT_LINE_ENTRY* SHOVE::replaceLine( LINE& aOld, LINE& aNew, bool aIncludeInChangedArea,
+                                            bool aAllowRedundantSegments, NODE* aNode )
 {
     if( aIncludeInChangedArea )
     {
@@ -91,8 +93,7 @@ SHOVE::ROOT_LINE_ENTRY* SHOVE::replaceLine( LINE& aOld, LINE& aNew, bool aInclud
             SHAPE_RECT r( *changed_area );
             PNS_DBG( Dbg(), AddShape, &r, BLUE, 0, wxT( "shove-changed-area" ) );
 
-            m_affectedArea = m_affectedArea ? m_affectedArea->Merge( *changed_area )
-                                            : *changed_area;
+            m_affectedArea = m_affectedArea ? m_affectedArea->Merge( *changed_area ) : *changed_area;
         }
     }
 
@@ -111,8 +112,8 @@ SHOVE::ROOT_LINE_ENTRY* SHOVE::replaceLine( LINE& aOld, LINE& aNew, bool aInclud
             aOld.Unlink( viaLink );
     }
 
-    bool  foundPredecessor = false;
-    ROOT_LINE_ENTRY *rootEntry = nullptr;
+    bool             foundPredecessor = false;
+    ROOT_LINE_ENTRY* rootEntry = nullptr;
 
     // Keep track of the 'root lines', i.e. the unmodified (pre-shove) versions
     // of the affected tracks in a map. The optimizer can then query the pre-shove shape
@@ -136,7 +137,7 @@ SHOVE::ROOT_LINE_ENTRY* SHOVE::replaceLine( LINE& aOld, LINE& aNew, bool aInclud
     // If found, use it, otherwise, create new entry in the map (we have a genuine new 'root' line)
     if( !foundPredecessor )
     {
-        if( ! rootEntry )
+        if( !rootEntry )
         {
             rootEntry = allocRootLine( std::unique_ptr<LINE>( aOld.Clone() ) );
         }
@@ -157,7 +158,7 @@ SHOVE::ROOT_LINE_ENTRY* SHOVE::replaceLine( LINE& aOld, LINE& aNew, bool aInclud
     // point the Links() of the new line to its oldest ancestor
     for( LINKED_ITEM* link : aNew.Links() )
     {
-        m_rootLineHistory[ link->Uid() ] = rootEntry;
+        m_rootLineHistory[link->Uid()] = rootEntry;
     }
 
     rootEntry->newLine = aNew;
@@ -174,7 +175,7 @@ int SHOVE::getClearance( const ITEM* aA, const ITEM* aB, CLEARANCE_ASPECT aAspec
         if( overriddenClearance >= 0 )
             return overriddenClearance;
     }
-    
+
     int clearance = m_currentNode->GetClearance( aA, aB, false );
 
     if( aA->HasHole() )
@@ -195,7 +196,7 @@ void SHOVE::sanityCheck( LINE* aOld [[maybe_unused]], LINE* aNew [[maybe_unused]
 
 
 SHOVE::SHOVE( NODE* aWorld, ROUTER* aRouter ) :
-    ALGO_BASE( aRouter )
+        ALGO_BASE( aRouter )
 {
     m_optFlagDisableMask = 0;
     m_overrideClearance = nullptr;
@@ -227,7 +228,7 @@ LINE SHOVE::assembleLine( const LINKED_ITEM* aSeg, int* aIndex, bool aPreCleanup
     {
         LINE cleaned;
 
-        if (preShoveCleanup( &cur, &cleaned ) )
+        if( preShoveCleanup( &cur, &cleaned ) )
             return cleaned;
     }
 
@@ -244,13 +245,12 @@ LINE SHOVE::assembleLine( const LINKED_ITEM* aSeg, int* aIndex, bool aPreCleanup
 // Update 2: Tom has learnt a bit more geometry and understood we may need another
 // heuristic/external hint here: We've always assumed it's the last point of the head line is the
 // "pusher", but dragging a trace corner (instead of routing)
-bool SHOVE::checkShoveDirection( const LINE& aCurLine, const LINE& aObstacleLine,
-                                 const LINE& aShovedLine ) const
+bool SHOVE::checkShoveDirection( const LINE& aCurLine, const LINE& aObstacleLine, const LINE& aShovedLine ) const
 {
     auto root = findRootLine( aCurLine );
 
-    bool loneVia = aCurLine.PointCount() == 0 && aCurLine.EndsWithVia();
-    VECTOR2I cp = loneVia ? aCurLine.Via().Pos() : aCurLine.CPoint( 0);
+    bool     loneVia = aCurLine.PointCount() == 0 && aCurLine.EndsWithVia();
+    VECTOR2I cp = loneVia ? aCurLine.Via().Pos() : aCurLine.CPoint( 0 );
 
     // head is reversed (first vertex being the pusher - as in segment endpoint dragging)
     // take the last point as the checker instead.
@@ -265,8 +265,7 @@ bool SHOVE::checkShoveDirection( const LINE& aCurLine, const LINE& aObstacleLine
 
     bool inside = checker.IsInside();
 
-    PNS_DBG( Dbg(), AddPoint, cp, YELLOW, 100000,
-        wxString::Format( "chkdir %d", inside?1:0 ) );
+    PNS_DBG( Dbg(), AddPoint, cp, YELLOW, 100000, wxString::Format( "chkdir %d", inside ? 1 : 0 ) );
 
     return !inside;
 }
@@ -279,8 +278,7 @@ bool SHOVE::checkShoveDirection( const LINE& aCurLine, const LINE& aObstacleLine
  * Must be called only when aCurLine itself is on another layer (or has no segments) so that it
  * can be ignored.
  */
-bool SHOVE::shoveLineFromLoneVia( const LINE& aCurLine, const LINE& aObstacleLine,
-                                                 LINE& aResultLine )
+bool SHOVE::shoveLineFromLoneVia( const LINE& aCurLine, const LINE& aObstacleLine, LINE& aResultLine )
 {
     // Build a hull for aCurLine's via and re-walk aObstacleLine around it.
 
@@ -297,10 +295,10 @@ bool SHOVE::shoveLineFromLoneVia( const LINE& aCurLine, const LINE& aObstacleLin
     SHAPE_LINE_CHAIN path_cw;
     SHAPE_LINE_CHAIN path_ccw;
 
-    if( ! aObstacleLine.Walkaround( hull, path_cw, true ) )
+    if( !aObstacleLine.Walkaround( hull, path_cw, true ) )
         return false;
 
-    if( ! aObstacleLine.Walkaround( hull, path_ccw, false ) )
+    if( !aObstacleLine.Walkaround( hull, path_ccw, false ) )
         return false;
 
     aResultLine.SetShape( path_cw );
@@ -330,12 +328,11 @@ bool SHOVE::shoveLineFromLoneVia( const LINE& aCurLine, const LINE& aObstacleLin
  * Re-walk aObstacleLine around the given set of hulls, returning the result in aResultLine.
  */
 bool SHOVE::shoveLineToHullSet( const LINE& aCurLine, const LINE& aObstacleLine, LINE& aResultLine,
-                                const HULL_SET& aHulls, bool aPermitAdjustingStart,
-                                bool aPermitAdjustingEnd )
+                                const HULL_SET& aHulls, bool aPermitAdjustingStart, bool aPermitAdjustingEnd )
 {
     const int c_ENDPOINT_ON_HULL_THRESHOLD = 1000;
-    int attempt;
-    bool permitAdjustingEndpoints = aPermitAdjustingStart || aPermitAdjustingEnd;
+    int       attempt;
+    bool      permitAdjustingEndpoints = aPermitAdjustingStart || aPermitAdjustingEnd;
 
     PNS_DBG( Dbg(), BeginGroup, "shove-details", 1 );
 
@@ -346,11 +343,11 @@ bool SHOVE::shoveLineToHullSet( const LINE& aCurLine, const LINE& aObstacleLine,
         if( MOVE_DEADLINE::IsCurrentExpired() )
             break;
 
-        bool invertTraversal = ( attempt >= 2 );
-        bool clockwise = attempt % 2;
-        int vFirst = -1, vLast = -1;
+        bool             invertTraversal = ( attempt >= 2 );
+        bool             clockwise = attempt % 2;
+        int              vFirst = -1, vLast = -1;
         SHAPE_LINE_CHAIN obs = aObstacleLine.CLine();
-        LINE l( aObstacleLine );
+        LINE             l( aObstacleLine );
         SHAPE_LINE_CHAIN path( l.CLine() );
 
         if( permitAdjustingEndpoints && l.SegmentCount() >= 1 )
@@ -362,10 +359,9 @@ bool SHOVE::shoveLineToHullSet( const LINE& aCurLine, const LINE& aObstacleLine,
 
                 for( int i = 0; i < (int) aHulls.size(); i++ )
                 {
-                    const SHAPE_LINE_CHAIN& hull =
-                            aHulls[invertTraversal ? aHulls.size() - 1 - i : i];
-                    int  dist;
-                    const VECTOR2I p = hull.NearestPoint( pref, true );
+                    const SHAPE_LINE_CHAIN& hull = aHulls[invertTraversal ? aHulls.size() - 1 - i : i];
+                    int                     dist;
+                    const VECTOR2I          p = hull.NearestPoint( pref, true );
 
                     if( hull.PointInside( pref ) )
                         dist = 0;
@@ -392,7 +388,8 @@ bool SHOVE::shoveLineToHullSet( const LINE& aCurLine, const LINE& aObstacleLine,
             VECTOR2I p0 = minDistP( l.CPoint( 0 ), minDist0, minhull0 );
             VECTOR2I p1 = minDistP( l.CLastPoint(), minDist1, minhull1 );
 
-            PNS_DBG( Dbg(), Message, wxString::Format( "mindists : %d %d hulls %d %d\n", minDist0, minDist1, minhull0, minhull1 ) );
+            PNS_DBG( Dbg(), Message,
+                     wxString::Format( "mindists : %d %d hulls %d %d\n", minDist0, minDist1, minhull0, minhull1 ) );
 
             if( minDist1 < c_ENDPOINT_ON_HULL_THRESHOLD && aPermitAdjustingEnd )
             {
@@ -424,14 +421,13 @@ bool SHOVE::shoveLineToHullSet( const LINE& aCurLine, const LINE& aObstacleLine,
 
             PNS_DBG( Dbg(), AddShape, &hull, YELLOW, 10000, wxString::Format( "hull[%d]", i ) );
             PNS_DBG( Dbg(), AddShape, &path, WHITE, l.Width(), wxString::Format( "path[%d]", i ) );
-            PNS_DBG( Dbg(), AddShape, &obs, LIGHTGRAY, aObstacleLine.Width(),  wxString::Format( "obs[%d]", i ) );
+            PNS_DBG( Dbg(), AddShape, &obs, LIGHTGRAY, aObstacleLine.Width(), wxString::Format( "obs[%d]", i ) );
 
             if( !l.Walkaround( hull, path, clockwise ) )
             {
-                PNS_DBG( Dbg(), Message, wxString::Format( wxT( "Fail-Walk %s %s %d\n" ),
-                                                           hull.Format().c_str(),
-                                                           l.CLine().Format().c_str(),
-                                                           clockwise? 1 : 0) );
+                PNS_DBG( Dbg(), Message,
+                         wxString::Format( wxT( "Fail-Walk %s %s %d\n" ), hull.Format().c_str(),
+                                           l.CLine().Format().c_str(), clockwise ? 1 : 0 ) );
 
                 failWalk = true;
                 break;
@@ -466,36 +462,32 @@ bool SHOVE::shoveLineToHullSet( const LINE& aCurLine, const LINE& aObstacleLine,
 
         if( ( vFirst < 0 || vLast < 0 ) && !path.CompareGeometry( obs ) )
         {
-            PNS_DBG( Dbg(), Message, wxString::Format( wxT( "attempt %d fail vfirst-last" ),
-                                                       attempt ) );
+            PNS_DBG( Dbg(), Message, wxString::Format( wxT( "attempt %d fail vfirst-last" ), attempt ) );
             continue;
         }
 
         if( path.CLastPoint() != obs.CLastPoint() || path.CPoint( 0 ) != obs.CPoint( 0 ) )
         {
-            PNS_DBG( Dbg(), Message, wxString::Format( wxT( "attempt %d fail vend-start\n" ),
-                                                       attempt ) );
+            PNS_DBG( Dbg(), Message, wxString::Format( wxT( "attempt %d fail vend-start\n" ), attempt ) );
             continue;
         }
 
         if( !checkShoveDirection( aCurLine, aObstacleLine, l ) )
         {
-            PNS_DBG( Dbg(), Message, wxString::Format( wxT( "attempt %d fail direction-check" ),
-                                                       attempt ) );
+            PNS_DBG( Dbg(), Message, wxString::Format( wxT( "attempt %d fail direction-check" ), attempt ) );
             aResultLine.SetShape( l.CLine() );
             continue;
         }
 
         if( path.SelfIntersecting() )
         {
-            PNS_DBG( Dbg(), Message, wxString::Format( wxT( "attempt %d fail self-intersect" ),
-                                                       attempt ) );
+            PNS_DBG( Dbg(), Message, wxString::Format( wxT( "attempt %d fail self-intersect" ), attempt ) );
             continue;
         }
 
         bool colliding = l.Collide( &aCurLine, m_currentNode, l.Layer() );
 
-      #if 0
+#if 0
         if(( aCurLine.Marker() & MK_HEAD ) && !colliding )
         {
             const JOINT* jtStart = m_currentNode->FindJoint( aCurLine.CPoint( 0 ), &aCurLine );
@@ -506,12 +498,11 @@ bool SHOVE::shoveLineToHullSet( const LINE& aCurLine, const LINE& aObstacleLine,
                     colliding = true;
             }
         }
-      #endif
+#endif
 
         if( colliding )
         {
-            PNS_DBG( Dbg(), Message, wxString::Format( wxT( "attempt %d fail coll-check" ),
-                                                       attempt ) );
+            PNS_DBG( Dbg(), Message, wxString::Format( wxT( "attempt %d fail coll-check" ), attempt ) );
             continue;
         }
 
@@ -528,18 +519,16 @@ bool SHOVE::shoveLineToHullSet( const LINE& aCurLine, const LINE& aObstacleLine,
 }
 
 
-
 /*
  * Push aObstacleLine line away from aCurLine by the clearance distance, and return the result in
  * aResultLine.
  */
-bool SHOVE::ShoveObstacleLine( const LINE& aCurLine, const LINE& aObstacleLine,
-                                              LINE& aResultLine )
+bool SHOVE::ShoveObstacleLine( const LINE& aCurLine, const LINE& aObstacleLine, LINE& aResultLine )
 {
     const int cHullFailureExpansionFactor = 1000;
-    int extraHullExpansion = 0;
+    int       extraHullExpansion = 0;
 
-    bool voeStart = false, voeEnd = false;
+    bool         voeStart = false, voeEnd = false;
     const JOINT* jtStart = nullptr;
     const JOINT* jtEnd = nullptr;
 
@@ -557,7 +546,7 @@ bool SHOVE::ShoveObstacleLine( const LINE& aCurLine, const LINE& aObstacleLine,
     aResultLine.ClearLinks();
     bool viaOnEnd = aCurLine.EndsWithVia();
 
-    LINE obstacleLine( aObstacleLine );
+    LINE               obstacleLine( aObstacleLine );
     std::optional<VIA> obsVia;
 
     if( obstacleLine.EndsWithVia() )
@@ -566,8 +555,9 @@ bool SHOVE::ShoveObstacleLine( const LINE& aCurLine, const LINE& aObstacleLine,
         obstacleLine.RemoveVia();
     }
 
-    PNS_DBG( Dbg(), Message, wxString::Format( wxT( "shove process-single: voe-cur %d voe-obs %d" ),
-                                          aCurLine.EndsWithVia()?1:0, aObstacleLine.EndsWithVia()?1:0 ) );
+    PNS_DBG( Dbg(), Message,
+             wxString::Format( wxT( "shove process-single: voe-cur %d voe-obs %d" ), aCurLine.EndsWithVia() ? 1 : 0,
+                               aObstacleLine.EndsWithVia() ? 1 : 0 ) );
 
 
     if( viaOnEnd && ( !aCurLine.LayersOverlap( &obstacleLine ) || aCurLine.SegmentCount() == 0 ) )
@@ -581,9 +571,9 @@ bool SHOVE::ShoveObstacleLine( const LINE& aCurLine, const LINE& aObstacleLine,
         // distance + obstacleLine's linewidth so that when re-walking obstacleLine along the
         // hull it will be at the appropriate clearance.
 
-        int      obstacleLineWidth = obstacleLine.Width();
-        int      clearance = getClearance( &aCurLine, &obstacleLine );
-        int      currentLineSegmentCount = aCurLine.SegmentCount();
+        int obstacleLineWidth = obstacleLine.Width();
+        int clearance = getClearance( &aCurLine, &obstacleLine );
+        int currentLineSegmentCount = aCurLine.SegmentCount();
 
         /*PNS_DBG( Dbg(), Message, wxString::Format( wxT( "shove process-single: cur net %d obs %d cl %d" ),
                                                    m_router->GetInterface()->GetNetCode( aCurLine.Net() ),
@@ -603,12 +593,14 @@ bool SHOVE::ShoveObstacleLine( const LINE& aCurLine, const LINE& aObstacleLine,
                 // Arcs need additional clearance to ensure the hulls are always bigger than the arc
                 if( aCurLine.CLine().IsArcSegment( i ) )
                 {
-                    PNS_DBG( Dbg(), Message, wxString::Format( wxT( "shove add-extra-clearance %d" ),
-                                                            SHAPE_ARC::DefaultAccuracyForPCB() ) );
+                    PNS_DBG( Dbg(), Message,
+                             wxString::Format( wxT( "shove add-extra-clearance %d" ),
+                                               SHAPE_ARC::DefaultAccuracyForPCB() ) );
                     clearance += KiROUND( SHAPE_ARC::DefaultAccuracyForPCB() );
                 }
 
-                SHAPE_LINE_CHAIN hull = seg.Hull( clearance + extraHullExpansion, obstacleLineWidth, obstacleLine.Layer() );
+                SHAPE_LINE_CHAIN hull =
+                        seg.Hull( clearance + extraHullExpansion, obstacleLineWidth, obstacleLine.Layer() );
 
                 hulls.push_back( hull );
             }
@@ -629,10 +621,10 @@ bool SHOVE::ShoveObstacleLine( const LINE& aCurLine, const LINE& aObstacleLine,
                 hulls.push_back( aCurLine.Via().Hull( viaClearance, obstacleLineWidth, layer ) );
             }
 
-            bool permitMovingStart = (attempt >= 2) && !voeStart;
-            bool permitMovingEnd = (attempt >= 2) && !voeEnd;
+            bool permitMovingStart = ( attempt >= 2 ) && !voeStart;
+            bool permitMovingEnd = ( attempt >= 2 ) && !voeEnd;
 
-            if (shoveLineToHullSet( aCurLine, obstacleLine, aResultLine, hulls, permitMovingStart, permitMovingEnd ) )
+            if( shoveLineToHullSet( aCurLine, obstacleLine, aResultLine, hulls, permitMovingStart, permitMovingEnd ) )
             {
                 if( obsVia )
                     aResultLine.AppendVia( *obsVia );
@@ -655,13 +647,13 @@ SHOVE::SHOVE_STATUS SHOVE::onCollidingSegment( LINE& aCurrent, SEGMENT* aObstacl
 {
     int segIndex;
 
-    LINE obstacleLine = assembleLine( aObstacleSeg, &segIndex, true );
-    LINE shovedLine( obstacleLine );
+    LINE    obstacleLine = assembleLine( aObstacleSeg, &segIndex, true );
+    LINE    shovedLine( obstacleLine );
     SEGMENT tmp( *aObstacleSeg );
 
     if( obstacleLine.HasLockedSegments() )
     {
-        PNS_DBG(Dbg(), Message, "try walk (locked segments)");
+        PNS_DBG( Dbg(), Message, "try walk (locked segments)" );
         return SH_TRY_WALK;
     }
 
@@ -672,8 +664,12 @@ SHOVE::SHOVE_STATUS SHOVE::onCollidingSegment( LINE& aCurrent, SEGMENT* aObstacl
     if( Dbg() )
     {
         PNS_DBG( Dbg(), AddItem, aObstacleSeg, BLUE, 0, wxT( "colliding-segment" ) );
-        PNS_DBG( Dbg(), AddItem, &aCurrent, RED, 10000, wxString::Format( "current-line [links %d l %d v %d]", aCurrent.LinkCount(), aCurrent.Layer(), aCurrent.EndsWithVia() ) );
-        PNS_DBG( Dbg(), AddItem, &obstacleLine, GREEN, 10000, wxString::Format( "obstacle-line [links %d l %d v %d]", obstacleLine.LinkCount(), obstacleLine.Layer(), obstacleLine.EndsWithVia() ) );
+        PNS_DBG( Dbg(), AddItem, &aCurrent, RED, 10000,
+                 wxString::Format( "current-line [links %d l %d v %d]", aCurrent.LinkCount(), aCurrent.Layer(),
+                                   aCurrent.EndsWithVia() ) );
+        PNS_DBG( Dbg(), AddItem, &obstacleLine, GREEN, 10000,
+                 wxString::Format( "obstacle-line [links %d l %d v %d]", obstacleLine.LinkCount(), obstacleLine.Layer(),
+                                   obstacleLine.EndsWithVia() ) );
         PNS_DBG( Dbg(), AddItem, &shovedLine, BLUE, 10000, wxT( "shoved-line" ) );
     }
 
@@ -703,10 +699,10 @@ SHOVE::SHOVE_STATUS SHOVE::onCollidingSegment( LINE& aCurrent, SEGMENT* aObstacl
  */
 SHOVE::SHOVE_STATUS SHOVE::onCollidingArc( LINE& aCurrent, ARC* aObstacleArc )
 {
-    int segIndex;
+    int  segIndex;
     LINE obstacleLine = assembleLine( aObstacleArc, &segIndex );
     LINE shovedLine( obstacleLine );
-    ARC tmp( *aObstacleArc );
+    ARC  tmp( *aObstacleArc );
 
     if( obstacleLine.HasLockedSegments() )
         return SH_TRY_WALK;
@@ -794,7 +790,7 @@ SHOVE::SHOVE_STATUS SHOVE::onCollidingSolid( LINE& aCurrent, ITEM* aObstacle, OB
 
     if( aCurrent.EndsWithVia() )
     {
-        VIA vh = aCurrent.Via();
+        VIA  vh = aCurrent.Via();
         VIA* via = nullptr;
         // Look the joint up by the via: a line holding only a pushed stitching via has no net or
         // layers of its own, so a lookup by the line finds nothing.
@@ -817,7 +813,7 @@ SHOVE::SHOVE_STATUS SHOVE::onCollidingSolid( LINE& aCurrent, ITEM* aObstacle, OB
             return onCollidingVia( aObstacle, via, aObstacleInfo, aObstacle->Rank() - 1 );
     }
 
-    TOPOLOGY topo( m_currentNode );
+    TOPOLOGY          topo( m_currentNode );
     TOPOLOGY::CLUSTER cluster = topo.AssembleCluster( aObstacle, aCurrent.Layers().Start(), 10.0 );
 
     PNS_DBG( Dbg(), BeginGroup, "walk-cluster", 1 );
@@ -848,22 +844,22 @@ SHOVE::SHOVE_STATUS SHOVE::onCollidingSolid( LINE& aCurrent, ITEM* aObstacle, OB
         else
             nextRank = currentRank + 10000;
 
-    	WALKAROUND::RESULT status = walkaround.Route( aCurrent );
+        WALKAROUND::RESULT status = walkaround.Route( aCurrent );
 
         // Out of time for the router step: the shove fails as at its own limit
         if( MOVE_DEADLINE::IsCurrentExpired() )
             break;
 
-        if( status.status[ WALKAROUND::WP_SHORTEST ] != WALKAROUND::ST_DONE )//fixme policies!
+        if( status.status[WALKAROUND::WP_SHORTEST] != WALKAROUND::ST_DONE ) //fixme policies!
             continue;
 
-        walkaroundLine = status.lines[ WALKAROUND::WP_SHORTEST ];
+        walkaroundLine = status.lines[WALKAROUND::WP_SHORTEST];
 
         walkaroundLine.ClearLinks();
         walkaroundLine.Unmark();
-    	walkaroundLine.Line().Simplify2();
+        walkaroundLine.Line().Simplify2();
 
-    	if( walkaroundLine.HasLoops() )
+        if( walkaroundLine.HasLoops() )
             continue;
 
         PNS_DBG( Dbg(), AddItem, &walkaroundLine, BLUE, 10000, wxT( "walk-line" ) );
@@ -903,7 +899,7 @@ SHOVE::SHOVE_STATUS SHOVE::onCollidingSolid( LINE& aCurrent, ITEM* aObstacle, OB
         }
     }
 
-    if(!success)
+    if( !success )
         return SH_INCOMPLETE;
 
     replaceLine( aCurrent, walkaroundLine, true, false );
@@ -919,21 +915,21 @@ SHOVE::SHOVE_STATUS SHOVE::onCollidingSolid( LINE& aCurrent, ITEM* aObstacle, OB
 }
 
 
-void SHOVE::pruneRootLines( NODE *aRemovedNode )
+void SHOVE::pruneRootLines( NODE* aRemovedNode )
 {
-    PNS_DBG( Dbg(), Message, wxString::Format("prune called" ) );
+    PNS_DBG( Dbg(), Message, wxString::Format( "prune called" ) );
 
     NODE::ITEM_VECTOR added, removed;
     aRemovedNode->GetUpdatedItems( removed, added );
 
     for( const ITEM* item : added )
     {
-            if( item->OfKind( ITEM::LINKED_ITEM_MASK_T ) )
-            {
-                const LINKED_ITEM* litem = static_cast<const LINKED_ITEM*>( item );
+        if( item->OfKind( ITEM::LINKED_ITEM_MASK_T ) )
+        {
+            const LINKED_ITEM* litem = static_cast<const LINKED_ITEM*>( item );
 
-                m_rootLineHistory.erase( litem->Uid() );
-            }
+            m_rootLineHistory.erase( litem->Uid() );
+        }
     }
 }
 
@@ -957,7 +953,8 @@ NODE* SHOVE::reduceSpringback( const ITEM_SET& aHeadSet )
 
         if( !obs && !spTag.m_locked )
         {
-            PNS_DBG( Dbg(), Message, wxString::Format( "pop-sp node=%p depth=%d", spTag.m_node, spTag.m_node->Depth() ) );
+            PNS_DBG( Dbg(), Message,
+                     wxString::Format( "pop-sp node=%p depth=%d", spTag.m_node, spTag.m_node->Depth() ) );
 
             pruneRootLines( spTag.m_node );
 
@@ -967,7 +964,7 @@ NODE* SHOVE::reduceSpringback( const ITEM_SET& aHeadSet )
         }
         else
         {
-           break;
+            break;
         }
     }
 
@@ -978,17 +975,14 @@ NODE* SHOVE::reduceSpringback( const ITEM_SET& aHeadSet )
 
     for( int i = 0; i < (int) spTag.m_draggedVias.size(); i++ )
     {
-        if (spTag.m_draggedVias[i].valid)
+        if( spTag.m_draggedVias[i].valid )
         {
             m_headLines[i].prevVia = m_headLines[i].theVia = spTag.m_draggedVias[i];
             m_headLines[i].geometryModified = true;
             PNS_DBG( Dbg(), Message,
-                     wxString::Format( "restore-springback-via depth=%d %d %d %d %d ",
-                                       spTag.m_node->Depth(),
-                                       (int) m_nodeStack.size(),
-                                       m_headLines[i].theVia->pos.x,
-                                       m_headLines[i].theVia->pos.y,
-                                       m_headLines[i].theVia->layers.Start(),
+                     wxString::Format( "restore-springback-via depth=%d %d %d %d %d ", spTag.m_node->Depth(),
+                                       (int) m_nodeStack.size(), m_headLines[i].theVia->pos.x,
+                                       m_headLines[i].theVia->pos.y, m_headLines[i].theVia->layers.Start(),
                                        m_headLines[i].theVia->layers.End() ) );
         }
     }
@@ -1004,7 +998,7 @@ NODE* SHOVE::reduceSpringback( const ITEM_SET& aHeadSet )
 bool SHOVE::pushSpringback( NODE* aNode, const OPT_BOX2I& aAffectedArea )
 {
     SPRINGBACK_TAG st;
-    OPT_BOX2I prev_area;
+    OPT_BOX2I      prev_area;
 
     if( !m_nodeStack.empty() )
         prev_area = m_nodeStack.back().m_affectedArea;
@@ -1014,15 +1008,13 @@ bool SHOVE::pushSpringback( NODE* aNode, const OPT_BOX2I& aAffectedArea )
 
     for( HEAD_LINE_ENTRY& head : m_headLines )
     {
-        if ( head.theVia )
+        if( head.theVia )
         {
             VIA_HANDLE vhandle = *head.theVia;
 
             PNS_DBG( Dbg(), Message,
-                                wxString::Format( "push-sp via depth=%d %d %d %d %d ", aNode->Depth(), vhandle.pos.x,
-                                                vhandle.pos.y,
-                                                vhandle.layers.Start(),
-                                                vhandle.layers.End() ) );
+                     wxString::Format( "push-sp via depth=%d %d %d %d %d ", aNode->Depth(), vhandle.pos.x,
+                                       vhandle.pos.y, vhandle.layers.Start(), vhandle.layers.End() ) );
 
             st.m_draggedVias[n] = vhandle;
         }
@@ -1062,14 +1054,14 @@ bool SHOVE::pushSpringback( NODE* aNode, const OPT_BOX2I& aAffectedArea )
 SHOVE::SHOVE_STATUS SHOVE::pushOrShoveVia( VIA* aVia, const VECTOR2I& aForce, int aNewRank, bool aDontUnwindStack )
 {
     LINE_PAIR_VEC draggedLines;
-    VECTOR2I p0( aVia->Pos() );
-    const JOINT* jt = m_currentNode->FindJoint( p0, aVia );
-    VECTOR2I p0_pushed( p0 + aForce );
+    VECTOR2I      p0( aVia->Pos() );
+    const JOINT*  jt = m_currentNode->FindJoint( p0, aVia );
+    VECTOR2I      p0_pushed( p0 + aForce );
 
     PNS_DBG( Dbg(), Message, wxString::Format( wxT( "via force [%d %d]\n" ), aForce.x, aForce.y ) );
 
     // nothing to do...
-    if ( aForce.x == 0 && aForce.y == 0 )
+    if( aForce.x == 0 && aForce.y == 0 )
         return SH_OK;
 
     if( !jt )
@@ -1104,8 +1096,8 @@ SHOVE::SHOVE_STATUS SHOVE::pushOrShoveVia( VIA* aVia, const VECTOR2I& aForce, in
         if( item->OfKind( ITEM::SEGMENT_T | ITEM::ARC_T ) )
         {
             LINKED_ITEM* li = static_cast<LINKED_ITEM*>( item );
-            LINE_PAIR lp;
-            int segIndex;
+            LINE_PAIR    lp;
+            int          segIndex;
 
             lp.first = assembleLine( li, &segIndex );
 
@@ -1126,12 +1118,13 @@ SHOVE::SHOVE_STATUS SHOVE::pushOrShoveVia( VIA* aVia, const VECTOR2I& aForce, in
     }
 
     pushedVia->SetRank( aNewRank );
-    PNS_DBG( Dbg(), Message, wxString::Format("via rank %d, fanout %d\n", pushedVia->Rank(), (int) draggedLines.size() ) );
+    PNS_DBG( Dbg(), Message,
+             wxString::Format( "via rank %d, fanout %d\n", pushedVia->Rank(), (int) draggedLines.size() ) );
 
     PNS_DBG( Dbg(), AddPoint, aVia->Pos(), LIGHTGREEN, 100000, "via-pre" );
     PNS_DBG( Dbg(), AddPoint, pushedVia->Pos(), LIGHTRED, 100000, "via-post" );
 
-    VIA *v2 = pushedVia.get();
+    VIA* v2 = pushedVia.get();
 
     if( !aDontUnwindStack )
         unwindLineStack( aVia );
@@ -1152,7 +1145,7 @@ SHOVE::SHOVE_STATUS SHOVE::pushOrShoveVia( VIA* aVia, const VECTOR2I& aForce, in
         if( !aDontUnwindStack )
             unwindLineStack( &lp.first );
 
-        PNS_DBG( Dbg(), Message, wxString::Format("fan %d/%d\n", n, (int) draggedLines.size() ) );
+        PNS_DBG( Dbg(), Message, wxString::Format( "fan %d/%d\n", n, (int) draggedLines.size() ) );
         n++;
 
         if( lp.second.SegmentCount() )
@@ -1171,7 +1164,9 @@ SHOVE::SHOVE_STATUS SHOVE::pushOrShoveVia( VIA* aVia, const VECTOR2I& aForce, in
                 rootEntry->newLine = lp.second; // fixme: it's inelegant
 
 
-            PNS_DBG( Dbg(), Message, wxString::Format("PushViaF %p %d eov %d\n", &lp.second, lp.second.SegmentCount(), lp.second.EndsWithVia()?1:0 ) );
+            PNS_DBG( Dbg(), Message,
+                     wxString::Format( "PushViaF %p %d eov %d\n", &lp.second, lp.second.SegmentCount(),
+                                       lp.second.EndsWithVia() ? 1 : 0 ) );
 
             if( !pushLineStack( lp.second ) ) //, true ) ) // WHY?
                 return SH_INCOMPLETE;
@@ -1197,23 +1192,22 @@ SHOVE::SHOVE_STATUS SHOVE::onCollidingVia( ITEM* aCurrent, VIA* aObstacleVia, OB
 {
     assert( aObstacleVia );
 
-    int clearance = getClearance( aCurrent, aObstacleVia );
+    int      clearance = getClearance( aCurrent, aObstacleVia );
     VECTOR2I mtv;
 
-    bool lineCollision = false;
-    bool viaCollision = false;
-    bool solidCollision = false;
+    bool     lineCollision = false;
+    bool     viaCollision = false;
+    bool     solidCollision = false;
     VECTOR2I mtvLine, mtvVia, mtvSolid;
 
     PNS_DBG( Dbg(), BeginGroup, "push-via-by-line", 1 );
 
     if( aCurrent->OfKind( ITEM::LINE_T ) )
     {
-        VIA vtmp ( *aObstacleVia );
+        VIA vtmp( *aObstacleVia );
         int layer = aCurrent->Layer();
 
-        if( aObstacleInfo.m_maxFanoutWidth > 0
-            && aObstacleInfo.m_maxFanoutWidth > aObstacleVia->Diameter( layer ) )
+        if( aObstacleInfo.m_maxFanoutWidth > 0 && aObstacleInfo.m_maxFanoutWidth > aObstacleVia->Diameter( layer ) )
         {
             vtmp.SetDiameter( layer, aObstacleInfo.m_maxFanoutWidth );
         }
@@ -1229,9 +1223,8 @@ SHOVE::SHOVE_STATUS SHOVE::onCollidingVia( ITEM* aCurrent, VIA* aObstacleVia, OB
 
         PNS_DBG( Dbg(), AddItem, &vtmp, LIGHTRED, 100000, wxT( "orig-via" ) );
 
-        lineCollision = vtmp.Shape( layer )->Collide( currentLine->Shape( -1 ),
-                                                        clearance + currentLine->Width() / 2,
-                                                        &mtvLine );
+        lineCollision = vtmp.Shape( layer )->Collide( currentLine->Shape( -1 ), clearance + currentLine->Width() / 2,
+                                                      &mtvLine );
 
         // Check the via if present. Via takes priority.
         if( currentLine->EndsWithVia() )
@@ -1242,9 +1235,8 @@ SHOVE::SHOVE_STATUS SHOVE::onCollidingVia( ITEM* aCurrent, VIA* aObstacleVia, OB
 
             for( int viaLayer : currentVia.RelevantShapeLayers( &vtmp ) )
             {
-                viaCollision |= currentVia.Shape( viaLayer )->Collide( vtmp.Shape( viaLayer ),
-                                                                       viaClearance,
-                                                                       &layerMtv );
+                viaCollision |=
+                        currentVia.Shape( viaLayer )->Collide( vtmp.Shape( viaLayer ), viaClearance, &layerMtv );
 
                 if( layerMtv.SquaredEuclideanNorm() > mtvVia.SquaredEuclideanNorm() )
                     mtvVia = layerMtv;
@@ -1253,13 +1245,12 @@ SHOVE::SHOVE_STATUS SHOVE::onCollidingVia( ITEM* aCurrent, VIA* aObstacleVia, OB
     }
     else if( aCurrent->OfKind( ITEM::SOLID_T ) )
     {
-        PNS_DBG( Dbg(), Message, wxT("collidee-is-solid" ) );
+        PNS_DBG( Dbg(), Message, wxT( "collidee-is-solid" ) );
         // TODO(JE) if this case is real, handle via stacks
-        solidCollision = aCurrent->Shape( -1 )->Collide( aObstacleVia->Shape( -1 ), clearance,
-                                                        &mtvSolid );
+        solidCollision = aCurrent->Shape( -1 )->Collide( aObstacleVia->Shape( -1 ), clearance, &mtvSolid );
         //PNS_DBGN( Dbg(), EndGroup );
 
-       // TODO: is this possible at all? We don't shove solids.
+        // TODO: is this possible at all? We don't shove solids.
         //return SH_INCOMPLETE;
     }
     else if( aCurrent->OfKind( ITEM::HOLE_T ) )
@@ -1288,15 +1279,15 @@ SHOVE::SHOVE_STATUS SHOVE::onCollidingVia( ITEM* aCurrent, VIA* aObstacleVia, OB
     // fixme: we may have a sign issue in Collide(CIRCLE, LINE_CHAIN)
     if( viaCollision )
         mtv = -mtvVia;
-    else if ( lineCollision )
+    else if( lineCollision )
         mtv = -mtvLine;
-    else if ( solidCollision )
+    else if( solidCollision )
         mtv = -mtvSolid;
     else
-        mtv = VECTOR2I(0, 0);
+        mtv = VECTOR2I( 0, 0 );
 
     SHOVE::SHOVE_STATUS st = pushOrShoveVia( aObstacleVia, -mtv, aNextRank );
-    PNS_DBG( Dbg(), Message, wxString::Format("push-or-shove-via st %d", st ) );
+    PNS_DBG( Dbg(), Message, wxString::Format( "push-or-shove-via st %d", st ) );
 
     PNS_DBGN( Dbg(), EndGroup );
 
@@ -1317,26 +1308,26 @@ SHOVE::SHOVE_STATUS SHOVE::onReverseCollidingVia( LINE& aCurrent, VIA* aObstacle
         const VECTOR2I p1 = aObstacleVia->Pos();
 
         int layer = aCurrent.Layer();
-        int dist = (p0 - p1).EuclideanNorm() - aCurrent.Via().Diameter( layer ) / 2
+        int dist = ( p0 - p1 ).EuclideanNorm() - aCurrent.Via().Diameter( layer ) / 2
                    - aObstacleVia->Diameter( layer ) / 2;
 
         int clearance = getClearance( &aCurrent.Via(), aObstacleVia );
 
-        const SHAPE_LINE_CHAIN& hull = m_currentNode->GetRuleResolver()->HullCache(
-                aObstacleVia, clearance, aCurrent.Width(), layer );
+        const SHAPE_LINE_CHAIN& hull =
+                m_currentNode->GetRuleResolver()->HullCache( aObstacleVia, clearance, aCurrent.Width(), layer );
 
         bool epInsideHull = hull.PointInside( p0 );
 
-        PNS_DBG( Dbg(), AddShape, &hull, LIGHTYELLOW,   100000, wxT( "obstacle-via-hull" ) );
-        PNS_DBG( Dbg(), Message, wxString::Format("via2via coll check dist %d cl %d delta %d pi %d\n", dist, clearance, dist - clearance, epInsideHull ? 1 : 0) );
+        PNS_DBG( Dbg(), AddShape, &hull, LIGHTYELLOW, 100000, wxT( "obstacle-via-hull" ) );
+        PNS_DBG( Dbg(), Message,
+                 wxString::Format( "via2via coll check dist %d cl %d delta %d pi %d\n", dist, clearance,
+                                   dist - clearance, epInsideHull ? 1 : 0 ) );
 
         bool viaCollision = false;
 
         for( int viaLayer : aCurrent.Via().RelevantShapeLayers( aObstacleVia ) )
         {
-            viaCollision |=
-                    aCurrent.Via().Shape( viaLayer )->Collide( aObstacleVia->Shape( viaLayer ),
-                                                               clearance );
+            viaCollision |= aCurrent.Via().Shape( viaLayer )->Collide( aObstacleVia->Shape( viaLayer ), clearance );
         }
 
         if( viaCollision )
@@ -1349,7 +1340,7 @@ SHOVE::SHOVE_STATUS SHOVE::onReverseCollidingVia( LINE& aCurrent, VIA* aObstacle
     cur.ClearLinks();
 
     const JOINT* jt = m_currentNode->FindJoint( aObstacleVia->Pos(), aObstacleVia );
-    LINE shoved( aCurrent );
+    LINE         shoved( aCurrent );
     shoved.ClearLinks();
 
     cur.RemoveVia();
@@ -1360,7 +1351,7 @@ SHOVE::SHOVE_STATUS SHOVE::onReverseCollidingVia( LINE& aCurrent, VIA* aObstacle
         if( item->OfKind( ITEM::SEGMENT_T | ITEM::ARC_T ) && item->LayersOverlap( &aCurrent ) )
         {
             LINKED_ITEM* li = static_cast<LINKED_ITEM*>( item );
-            LINE head = assembleLine( li );
+            LINE         head = assembleLine( li );
 
             head.AppendVia( *aObstacleVia );
 
@@ -1369,13 +1360,13 @@ SHOVE::SHOVE_STATUS SHOVE::onReverseCollidingVia( LINE& aCurrent, VIA* aObstacle
             if( !shoveOK )
             {
                 PNS_DBG( Dbg(), BeginGroup, "on-reverse-via-fail-shove", m_iter );
-                PNS_DBG( Dbg(), AddItem, aObstacleVia, LIGHTRED,   100000, wxT( "obstacle-via" ) );
-                PNS_DBG( Dbg(), AddItem, &aCurrent,    LIGHTGREEN, 10000,  wxT( "current-line" ) );
-                PNS_DBG( Dbg(), AddItem, &shoved,      LIGHTRED,   10000,  wxT( "shoved-line" ) );
+                PNS_DBG( Dbg(), AddItem, aObstacleVia, LIGHTRED, 100000, wxT( "obstacle-via" ) );
+                PNS_DBG( Dbg(), AddItem, &aCurrent, LIGHTGREEN, 10000, wxT( "current-line" ) );
+                PNS_DBG( Dbg(), AddItem, &shoved, LIGHTRED, 10000, wxT( "shoved-line" ) );
 
                 if( aCurrent.EndsWithVia() )
                 {
-                    PNS_DBG( Dbg(), AddItem, &aCurrent.Via(),    LIGHTGREEN, 100000,  wxT( "current-line-via" ) );
+                    PNS_DBG( Dbg(), AddItem, &aCurrent.Via(), LIGHTGREEN, 100000, wxT( "current-line-via" ) );
                 }
 
                 PNS_DBGN( Dbg(), EndGroup );
@@ -1432,13 +1423,12 @@ SHOVE::SHOVE_STATUS SHOVE::onReverseCollidingVia( LINE& aCurrent, VIA* aObstacle
 
 void SHOVE::unwindLineStack( const LINKED_ITEM* aSeg )
 {
-    for( std::vector<LINE>::iterator i = m_lineStack.begin(); i != m_lineStack.end() ; )
+    for( std::vector<LINE>::iterator i = m_lineStack.begin(); i != m_lineStack.end(); )
     {
         if( i->ContainsLink( aSeg ) )
         {
-
-// note to my future self: if we have a "tadpole" in the stack, keep track of the via even if the parent line has been deleted.
-// otherwise - the via will be ignored in the case of collisions with tracks on another layer. Can happen pretty often in densely packed PCBs.
+            // note to my future self: if we have a "tadpole" in the stack, keep track of the via even if the parent line has been deleted.
+            // otherwise - the via will be ignored in the case of collisions with tracks on another layer. Can happen pretty often in densely packed PCBs.
             if( i->EndsWithVia() && !aSeg->OfKind( ITEM::VIA_T ) )
             {
                 VIA* via = nullptr;
@@ -1470,7 +1460,7 @@ void SHOVE::unwindLineStack( const LINKED_ITEM* aSeg )
         }
     }
 
-    for( std::vector<LINE>::iterator i = m_optimizerQueue.begin(); i != m_optimizerQueue.end() ; )
+    for( std::vector<LINE>::iterator i = m_optimizerQueue.begin(); i != m_optimizerQueue.end(); )
     {
         if( i->ContainsLink( aSeg ) && !aSeg->OfKind( ITEM::VIA_T ) )
             i = m_optimizerQueue.erase( i );
@@ -1505,7 +1495,7 @@ bool SHOVE::pushLineStack( const LINE& aL, bool aKeepCurrentOnTop )
         return false;
     }
 
-    if( aKeepCurrentOnTop && m_lineStack.size() > 0)
+    if( aKeepCurrentOnTop && m_lineStack.size() > 0 )
     {
         m_lineStack.insert( m_lineStack.begin() + m_lineStack.size() - 1, aL );
     }
@@ -1535,7 +1525,6 @@ bool SHOVE::pruneLineFromOptimizerQueue( const LINE& aLine )
 
             if( i->ContainsLink( s ) && !s->OfKind( ITEM::VIA_T ) )
             {
-
                 i = m_optimizerQueue.erase( i );
                 found = true;
                 break;
@@ -1549,7 +1538,7 @@ bool SHOVE::pruneLineFromOptimizerQueue( const LINE& aLine )
     return true;
 }
 
-void SHOVE::popLineStack( )
+void SHOVE::popLineStack()
 {
     LINE& l = m_lineStack.back();
     pruneLineFromOptimizerQueue( l );
@@ -1594,8 +1583,7 @@ bool SHOVE::fixupViaCollisions( const LINE* aCurrent, OBSTACLE& obs )
         if( maxw > 0 && maxw >= v->Diameter( layer ) )
         {
             obs.m_maxFanoutWidth = maxw + 1;
-            PNS_DBG( Dbg(), Message,
-                     wxString::Format( "Fixup via: new-w %d via-w %d", maxw, v->Diameter( layer ) ) );
+            PNS_DBG( Dbg(), Message, wxString::Format( "Fixup via: new-w %d via-w %d", maxw, v->Diameter( layer ) ) );
 
             return true;
         }
@@ -1608,7 +1596,7 @@ bool SHOVE::fixupViaCollisions( const LINE* aCurrent, OBSTACLE& obs )
         return false;
 
     const SEGMENT* s = static_cast<const SEGMENT*>( obs.m_item );
-    int sl = s->Layer();
+    int            sl = s->Layer();
 
     const JOINT* ja = m_currentNode->FindJoint( s->Seg().A, s );
     const JOINT* jb = m_currentNode->FindJoint( s->Seg().B, s );
@@ -1641,26 +1629,26 @@ bool SHOVE::fixupViaCollisions( const LINE* aCurrent, OBSTACLE& obs )
 
 bool SHOVE::patchTadpoleVia( ITEM* nearest [[maybe_unused]], LINE& current )
 {
-    if (current.CLine().PointCount() < 1 )
+    if( current.CLine().PointCount() < 1 )
         return false;
 
-//    PNS_DBG(Dbg(), Message, wxString::Format( "cp %d %d", current.CLine().CLastPoint().x, current.CLine().CLastPoint().y ) );
+    //    PNS_DBG(Dbg(), Message, wxString::Format( "cp %d %d", current.CLine().CLastPoint().x, current.CLine().CLastPoint().y ) );
 
     auto jtViaEnd = m_currentNode->FindJoint( current.CLine().CLastPoint(), &current );
 
-//    PNS_DBG(Dbg(), Message, wxString::Format( "jt %p",  jtViaEnd ) );
+    //    PNS_DBG(Dbg(), Message, wxString::Format( "jt %p",  jtViaEnd ) );
 
-    if ( !jtViaEnd )
+    if( !jtViaEnd )
         return false;
 
     auto viaEnd = jtViaEnd->Via();
 
-    if (! viaEnd )
+    if( !viaEnd )
         return false;
 
     bool colliding = m_currentNode->CheckColliding( viaEnd ).has_value();
 
-//    PNS_DBG(Dbg(), Message, wxString::Format( "patch-tadpole viaEnd %p colliding %d", viaEnd, colliding?1:0 ) );
+    //    PNS_DBG(Dbg(), Message, wxString::Format( "patch-tadpole viaEnd %p colliding %d", viaEnd, colliding?1:0 ) );
 
     if( viaEnd && !current.EndsWithVia() && colliding )
     {
@@ -1675,9 +1663,9 @@ bool SHOVE::patchTadpoleVia( ITEM* nearest [[maybe_unused]], LINE& current )
  */
 SHOVE::SHOVE_STATUS SHOVE::shoveIteration( int aIter )
 {
-    LINE currentLine = m_lineStack.back();
+    LINE               currentLine = m_lineStack.back();
     NODE::OPT_OBSTACLE nearest;
-    SHOVE_STATUS st = SH_NULL;
+    SHOVE_STATUS       st = SH_NULL;
 
     ROUTER_IFACE* iface = Router()->GetInterface();
 
@@ -1685,27 +1673,25 @@ SHOVE::SHOVE_STATUS SHOVE::shoveIteration( int aIter )
         Dbg()->SetIteration( aIter );
 
     PNS_DBG( Dbg(), AddItem, &currentLine, RED, currentLine.Width(),
-             wxString::Format( wxT( "current sc=%d net=%s evia=%d" ),
-             currentLine.SegmentCount(),
-             iface->GetNetName( currentLine.Net() ),
-             currentLine.EndsWithVia() ? 1 : 0 ) );
+             wxString::Format( wxT( "current sc=%d net=%s evia=%d" ), currentLine.SegmentCount(),
+                               iface->GetNetName( currentLine.Net() ), currentLine.EndsWithVia() ? 1 : 0 ) );
 
     for( ITEM::PnsKind search_order : { ITEM::SOLID_T, ITEM::VIA_T, ITEM::SEGMENT_T, ITEM::HOLE_T } )
     {
         COLLISION_SEARCH_OPTIONS opts;
         opts.m_kindMask = search_order;
         opts.m_overrideClearance = m_overrideClearance;
-        opts.m_filter = [ this ] ( const ITEM* item, const ITEM* aRefItem ) -> bool
+        opts.m_filter = [this]( const ITEM* item, const ITEM* aRefItem ) -> bool
         {
             bool rv = true;
 
-            if( m_collisionFilter && ! m_collisionFilter( item, aRefItem ) )
+            if( m_collisionFilter && !m_collisionFilter( item, aRefItem ) )
                 return false;
 
             if( item->OfKind( ITEM::SEGMENT_T | ITEM::ARC_T | ITEM::VIA_T | ITEM::SOLID_T | ITEM::HOLE_T ) )
             {
                 const LINKED_ITEM* litem = static_cast<const LINKED_ITEM*>( item );
-                ROOT_LINE_ENTRY* ent = this->findRootLine( litem );
+                ROOT_LINE_ENTRY*   ent = this->findRootLine( litem );
 
                 if( !ent && m_defaultPolicy & SHP_IGNORE )
                     rv = false;
@@ -1724,40 +1710,37 @@ SHOVE::SHOVE_STATUS SHOVE::shoveIteration( int aIter )
 
         nearest = m_currentNode->NearestObstacle( &currentLine, opts );
 
-         if( nearest )
-         {
+        if( nearest )
+        {
             PNS_DBG( Dbg(), AddShape, nearest->m_item->Shape( currentLine.Layer() ), YELLOW, 10000,
-            wxString::Format( "nearest %p %s rank %d",
-                                                        nearest->m_item,
-                                                        nearest->m_item->KindStr(),
-                                                        nearest->m_item->Rank() ) );
-         }
+                     wxString::Format( "nearest %p %s rank %d", nearest->m_item, nearest->m_item->KindStr(),
+                                       nearest->m_item->Rank() ) );
+        }
 
-         if( nearest )
+        if( nearest )
             break;
     }
 
     if( !nearest )
     {
         m_lineStack.pop_back();
-        PNS_DBG( Dbg(), Message, wxT( "no-nearest-item ") );
+        PNS_DBG( Dbg(), Message, wxT( "no-nearest-item " ) );
         return SH_OK;
     }
 
     bool viaFixup = fixupViaCollisions( &currentLine, *nearest );
 
-    PNS_DBG( Dbg(), Message, wxString::Format( wxT( "iter %d: via-fixup %d" ), aIter, viaFixup?1:0 ) );
+    PNS_DBG( Dbg(), Message, wxString::Format( wxT( "iter %d: via-fixup %d" ), aIter, viaFixup ? 1 : 0 ) );
 
 
     ITEM* ni = nearest->m_item;
 
     UNITS_PROVIDER up( pcbIUScale, EDA_UNITS::MM );
-    PNS_DBG( Dbg(), Message, wxString::Format( wxT( "NI: %s (%s) %p %d" ),
-                                               ni->Format(),
-                                               ni->Parent() ? ni->Parent()->GetItemDescription( &up, false )
-                                                            : wxString( wxT( "null" ) ),
-                                               ni,
-                                               ni->OwningNode()->Depth() ) );
+    PNS_DBG(
+            Dbg(), Message,
+            wxString::Format( wxT( "NI: %s (%s) %p %d" ), ni->Format(),
+                              ni->Parent() ? ni->Parent()->GetItemDescription( &up, false ) : wxString( wxT( "null" ) ),
+                              ni, ni->OwningNode()->Depth() ) );
 
     unwindLineStack( ni );
 
@@ -1775,10 +1758,9 @@ SHOVE::SHOVE_STATUS SHOVE::shoveIteration( int aIter )
 
             // TODO(JE) viastacks -- via-via collisions here?
             if( currentLine.EndsWithVia()
-                && nearest->m_item->Collide( &currentLine.Via(), m_currentNode,
-                                             nearest->m_item->Layer() ) )
+                && nearest->m_item->Collide( &currentLine.Via(), m_currentNode, nearest->m_item->Layer() ) )
             {
-                PNS_DBG( Dbg(), AddItem, nearest->m_item, YELLOW, 100000, wxT("v2v nearesti" ) );
+                PNS_DBG( Dbg(), AddItem, nearest->m_item, YELLOW, 100000, wxT( "v2v nearesti" ) );
                 //PNS_DBG( Dbg(), AddItem, nearest->m_head,RED, 100000, wxString::Format("v2v nearesth force=%d,%d" ) );
 
                 st = onCollidingVia( &currentLine, (VIA*) ni, *nearest, ni->Rank() + 1 );
@@ -1797,10 +1779,9 @@ SHOVE::SHOVE_STATUS SHOVE::shoveIteration( int aIter )
 
         case ITEM::SEGMENT_T:
         {
-            PNS_DBG( Dbg(), BeginGroup, wxString::Format( wxT( "iter %d: reverse-collide-segment" ),
-                                                          aIter ), 0 );
+            PNS_DBG( Dbg(), BeginGroup, wxString::Format( wxT( "iter %d: reverse-collide-segment" ), aIter ), 0 );
 
-            PNS_DBG( Dbg(), AddItem, ni, YELLOW, 100000, wxT("head" ) );
+            PNS_DBG( Dbg(), AddItem, ni, YELLOW, 100000, wxT( "head" ) );
 
             LINE revLine = assembleLine( static_cast<SEGMENT*>( ni ) );
 
@@ -1813,11 +1794,11 @@ SHOVE::SHOVE_STATUS SHOVE::shoveIteration( int aIter )
             {
                 VIA_HANDLE vh;
                 vh.layers = currentLine.Via().Layers();
-                vh.net =  currentLine.Via().Net();
-                vh.pos =  currentLine.Via().Pos();
+                vh.net = currentLine.Via().Net();
+                vh.pos = currentLine.Via().Pos();
                 vh.valid = true;
                 auto rvia = m_currentNode->FindViaByHandle( vh );
-                if ( !rvia )
+                if( !rvia )
                     st = SH_INCOMPLETE;
                 else
                     st = onCollidingVia( &revLine, rvia, *nearest, revLine.Rank() + 1 );
@@ -1854,8 +1835,7 @@ SHOVE::SHOVE_STATUS SHOVE::shoveIteration( int aIter )
             break;
         }
 
-        default:
-            assert( false );
+        default: assert( false );
         }
     }
     else
@@ -1902,15 +1882,14 @@ SHOVE::SHOVE_STATUS SHOVE::shoveIteration( int aIter )
 
         case ITEM::HOLE_T:
         case ITEM::SOLID_T:
-            PNS_DBG( Dbg(), BeginGroup, wxString::Format( wxT( "iter %d: walk-solid " ), aIter ), 0);
+            PNS_DBG( Dbg(), BeginGroup, wxString::Format( wxT( "iter %d: walk-solid " ), aIter ), 0 );
             st = onCollidingSolid( currentLine, ni, *nearest );
 
             PNS_DBGN( Dbg(), EndGroup );
 
             break;
 
-        default:
-            break;
+        default: break;
         }
     }
 
@@ -1930,9 +1909,9 @@ SHOVE::SHOVE_STATUS SHOVE::shoveMainLoop()
 
     m_affectedArea = OPT_BOX2I();
 
-    PNS_DBG( Dbg(), Message, wxString::Format( "ShoveStart [root: %d jts, current: %d jts]",
-                                               m_root->JointCount(),
-                                               m_currentNode->JointCount() ) );
+    PNS_DBG( Dbg(), Message,
+             wxString::Format( "ShoveStart [root: %d jts, current: %d jts]", m_root->JointCount(),
+                               m_currentNode->JointCount() ) );
 
     int iterLimit = Settings().ShoveIterationLimit();
 
@@ -1956,8 +1935,8 @@ SHOVE::SHOVE_STATUS SHOVE::shoveMainLoop()
             break;
         }
 
-        PNS_DBG( Dbg(), Message, wxString::Format( "iter %d: node %p stack %d ", m_iter,
-                                                   m_currentNode, (int) m_lineStack.size() ) );
+        PNS_DBG( Dbg(), Message,
+                 wxString::Format( "iter %d: node %p stack %d ", m_iter, m_currentNode, (int) m_lineStack.size() ) );
 
         st = shoveIteration( m_iter );
 
@@ -1982,7 +1961,7 @@ OPT_BOX2I SHOVE::totalAffectedArea() const
     if( !m_nodeStack.empty() )
         area = m_nodeStack.back().m_affectedArea;
 
-    if( area  && m_affectedArea)
+    if( area && m_affectedArea )
         area->Merge( *m_affectedArea );
     else if( !area )
         area = m_affectedArea;
@@ -1993,8 +1972,7 @@ OPT_BOX2I SHOVE::totalAffectedArea() const
 
 SHOVE::ROOT_LINE_ENTRY* SHOVE::allocRootLine( std::unique_ptr<LINE> aLine, int aPolicy )
 {
-    m_rootLineHistoryEntries.push_back(
-            std::make_unique<ROOT_LINE_ENTRY>( std::move( aLine ), aPolicy ) );
+    m_rootLineHistoryEntries.push_back( std::make_unique<ROOT_LINE_ENTRY>( std::move( aLine ), aPolicy ) );
 
     return m_rootLineHistoryEntries.back().get();
 }
@@ -2002,23 +1980,23 @@ SHOVE::ROOT_LINE_ENTRY* SHOVE::allocRootLine( std::unique_ptr<LINE> aLine, int a
 
 SHOVE::ROOT_LINE_ENTRY* SHOVE::findRootLine( const LINE& aLine ) const
 {
-        for( const LINKED_ITEM* link : aLine.Links() )
-        {
-                auto it = m_rootLineHistory.find( link->Uid() );
-
-                if( it != m_rootLineHistory.end() )
-                    return it->second;
-        }
-
-        return nullptr;
-}
-
-SHOVE::ROOT_LINE_ENTRY* SHOVE::findRootLine( const LINKED_ITEM *aItem ) const
-{
-        auto it = m_rootLineHistory.find( aItem->Uid() );
+    for( const LINKED_ITEM* link : aLine.Links() )
+    {
+        auto it = m_rootLineHistory.find( link->Uid() );
 
         if( it != m_rootLineHistory.end() )
             return it->second;
+    }
+
+    return nullptr;
+}
+
+SHOVE::ROOT_LINE_ENTRY* SHOVE::findRootLine( const LINKED_ITEM* aItem ) const
+{
+    auto it = m_rootLineHistory.find( aItem->Uid() );
+
+    if( it != m_rootLineHistory.end() )
+        return it->second;
 
     return nullptr;
 }
@@ -2032,7 +2010,8 @@ SHOVE::ROOT_LINE_ENTRY* SHOVE::touchRootLine( const LINE& aLine )
 
         if( it != m_rootLineHistory.end() )
         {
-            PNS_DBG( Dbg(), Message, wxString::Format( wxT( "touch [found] uid=%llu type=%s"), link->Uid(), link->KindStr() ) );
+            PNS_DBG( Dbg(), Message,
+                     wxString::Format( wxT( "touch [found] uid=%llu type=%s" ), link->Uid(), link->KindStr() ) );
 
             return it->second;
         }
@@ -2043,7 +2022,8 @@ SHOVE::ROOT_LINE_ENTRY* SHOVE::touchRootLine( const LINE& aLine )
 
     for( const LINKED_ITEM* link : aLine.Links() )
     {
-        PNS_DBG( Dbg(), Message, wxString::Format( wxT( "touch [create] uid=%llu type=%s"), link->Uid(), link->KindStr() ) );
+        PNS_DBG( Dbg(), Message,
+                 wxString::Format( wxT( "touch [create] uid=%llu type=%s" ), link->Uid(), link->KindStr() ) );
         m_rootLineHistory[link->Uid()] = rootEntry;
     }
 
@@ -2058,14 +2038,14 @@ SHOVE::ROOT_LINE_ENTRY* SHOVE::touchRootLine( const LINKED_ITEM* aItem )
 
     if( it != m_rootLineHistory.end() )
     {
-        PNS_DBG( Dbg(), Message, wxString::Format( wxT( "touch [create] uid=%llu"), aItem->Uid() ) );
+        PNS_DBG( Dbg(), Message, wxString::Format( wxT( "touch [create] uid=%llu" ), aItem->Uid() ) );
         return it->second;
     }
 
     auto rootEntry = allocRootLine( nullptr );
 
-    PNS_DBG( Dbg(), Message, wxString::Format( wxT( "touch [create] uid=%llu"), aItem->Uid() ) );
-    m_rootLineHistory[ aItem->Uid() ] = rootEntry;
+    PNS_DBG( Dbg(), Message, wxString::Format( wxT( "touch [create] uid=%llu" ), aItem->Uid() ) );
+    m_rootLineHistory[aItem->Uid()] = rootEntry;
 
     return rootEntry;
 }
@@ -2074,8 +2054,8 @@ SHOVE::ROOT_LINE_ENTRY* SHOVE::touchRootLine( const LINKED_ITEM* aItem )
 void SHOVE::runOptimizer( NODE* aNode )
 {
     OPTIMIZER optimizer( aNode );
-    int optFlags = 0;
-    int n_passes = 0;
+    int       optFlags = 0;
+    int       n_passes = 0;
 
     PNS_OPTIMIZATION_EFFORT effort = Settings().OptimizerEffort();
 
@@ -2109,8 +2089,7 @@ void SHOVE::runOptimizer( NODE* aNode )
         n_passes = 2;
         break;
 
-    default:
-        break;
+    default: break;
     }
 
     optFlags |= OPTIMIZER::LIMIT_CORNER_COUNT;
@@ -2128,8 +2107,7 @@ void SHOVE::runOptimizer( NODE* aNode )
     DIRECTION_45::CORNER_MODE cornerMode = Settings().GetCornerMode();
 
     // Smart Pads is incompatible with 90-degree mode for now
-    if( Settings().SmartPads()
-            && ( cornerMode == DIRECTION_45::MITERED_45 || cornerMode == DIRECTION_45::ROUNDED_45 ) )
+    if( Settings().SmartPads() && ( cornerMode == DIRECTION_45::MITERED_45 || cornerMode == DIRECTION_45::ROUNDED_45 ) )
     {
         optFlags |= OPTIMIZER::SMART_PADS;
     }
@@ -2144,13 +2122,14 @@ void SHOVE::runOptimizer( NODE* aNode )
     {
         std::reverse( m_optimizerQueue.begin(), m_optimizerQueue.end() );
 
-        PNS_DBG( Dbg(), Message, wxString::Format( wxT( "optimize %d lines, pass %d"), (int)m_optimizerQueue.size(), (int)pass ) );
+        PNS_DBG( Dbg(), Message,
+                 wxString::Format( wxT( "optimize %d lines, pass %d" ), (int) m_optimizerQueue.size(), (int) pass ) );
 
         for( int i = 0; i < (int) m_optimizerQueue.size(); i++ )
         {
             LINE& lineToOpt = m_optimizerQueue[i];
             LINE* rootLine = nullptr;
-            auto rootEntry = findRootLine( lineToOpt );
+            auto  rootEntry = findRootLine( lineToOpt );
 
             if( rootEntry )
             {
@@ -2169,7 +2148,7 @@ void SHOVE::runOptimizer( NODE* aNode )
 
                 //PNS_DBG( Dbg(), AddShape, &lineToOpt.CLine(), BLUE, 0, wxT( "shove-pre-opt" ) );
                 //if( rootLine )
-                  //  PNS_DBG( Dbg(), AddItem, rootLine, RED, 0, wxT( "shove-root-opt" ) );
+                //  PNS_DBG( Dbg(), AddItem, rootLine, RED, 0, wxT( "shove-root-opt" ) );
 
                 replaceLine( lineToOpt, optimized, false, aNode );
                 m_optimizerQueue[i] = std::move( optimized ); // keep links in the lines in the queue up to date
@@ -2193,9 +2172,10 @@ bool SHOVE::AddLockedSpringbackNode( NODE* aNode )
     sp.m_node = aNode;
     sp.m_locked = true;
 
-    m_nodeStack.push_back(sp);
+    m_nodeStack.push_back( sp );
 
-    PNS_DBG( Dbg(), Message, wxString::Format( "addLockedSPNode node=%p stack=%d\n", sp.m_node, (int) m_nodeStack.size() ) );
+    PNS_DBG( Dbg(), Message,
+             wxString::Format( "addLockedSPNode node=%p stack=%d\n", sp.m_node, (int) m_nodeStack.size() ) );
 
     return true;
 }
@@ -2209,7 +2189,7 @@ bool SHOVE::RewindSpringbackTo( NODE* aNode )
 
     while( iter != m_nodeStack.end() )
     {
-        if ( iter->m_node == aNode )
+        if( iter->m_node == aNode )
         {
             found = true;
             break;
@@ -2255,7 +2235,7 @@ void SHOVE::UnlockSpringbackNode( NODE* aNode )
 
     while( iter != m_nodeStack.end() )
     {
-        if ( iter->m_node == aNode )
+        if( iter->m_node == aNode )
         {
             iter->m_locked = false;
             break;
@@ -2272,7 +2252,7 @@ void SHOVE::DisablePostShoveOptimizations( int aMask )
 }
 
 
-void SHOVE::SetSpringbackDoNotTouchNode( const NODE *aNode )
+void SHOVE::SetSpringbackDoNotTouchNode( const NODE* aNode )
 {
     m_springbackDoNotTouchNode = aNode;
 }
@@ -2303,7 +2283,7 @@ void SHOVE::ClearHeads()
 }
 
 
-void SHOVE::AddHeads( const LINE& aHead,  int aPolicy )
+void SHOVE::AddHeads( const LINE& aHead, int aPolicy )
 {
     m_headLines.push_back( SHOVE::HEAD_LINE_ENTRY( aHead, aPolicy ) );
     SetShovePolicy( aHead, aPolicy );
@@ -2319,9 +2299,9 @@ void SHOVE::AddHeads( VIA_HANDLE aHead, VECTOR2I aNewPos, int aPolicy )
     m_headLines.push_back( std::move( ent ) );
 }
 
-void removeHead( NODE *aNode, LINE& head )
+void removeHead( NODE* aNode, LINE& head )
 {
-    for (auto lnk : head.Links() )
+    for( auto lnk : head.Links() )
     {
         if( lnk->BelongsTo( aNode ) )
             aNode->Remove( lnk );
@@ -2350,7 +2330,7 @@ void SHOVE::reconstructHeads( bool aShoveFailed [[maybe_unused]] )
     int  i = 0;
     auto iface = Router()->GetInterface();
 
-    PNS_DBG( Dbg(), Message, wxString::Format("reconstructing %zu heads", m_headLines.size() ) );
+    PNS_DBG( Dbg(), Message, wxString::Format( "reconstructing %zu heads", m_headLines.size() ) );
 
     for( auto& headEntry : m_headLines )
     {
@@ -2358,7 +2338,8 @@ void SHOVE::reconstructHeads( bool aShoveFailed [[maybe_unused]] )
         {
             auto rootEntry = findRootLine( *headEntry.origHead );
 
-            PNS_DBG( Dbg(), Message, wxString::Format("orig LinkC=%d RE=%p", headEntry.origHead->LinkCount(), rootEntry ) );
+            PNS_DBG( Dbg(), Message,
+                     wxString::Format( "orig LinkC=%d RE=%p", headEntry.origHead->LinkCount(), rootEntry ) );
 
             assert( rootEntry );
             assert( rootEntry->rootLine );
@@ -2366,33 +2347,37 @@ void SHOVE::reconstructHeads( bool aShoveFailed [[maybe_unused]] )
             if( rootEntry->newLine )
             {
                 headEntry.newHead = rootEntry->newLine;
-                headEntry.geometryModified = !rootEntry->newLine->CLine().CompareGeometry( rootEntry->rootLine->CLine() );
+                headEntry.geometryModified =
+                        !rootEntry->newLine->CLine().CompareGeometry( rootEntry->rootLine->CLine() );
 
                 wxString msg = wxString::Format(
                         "head %d/%d [net %-20s]: root %p, lc-root %d, lc-new %d\n", i, (int) m_headLines.size(),
-                        iface->GetNetName( rootEntry->rootLine->Net() ).c_str().AsChar(), rootEntry->rootLine.get(), rootEntry->rootLine->LinkCount(), headEntry.newHead->LinkCount() );
+                        iface->GetNetName( rootEntry->rootLine->Net() ).c_str().AsChar(), rootEntry->rootLine.get(),
+                        rootEntry->rootLine->LinkCount(), headEntry.newHead->LinkCount() );
                 PNS_DBG( Dbg(), AddItem, rootEntry->rootLine.get(), CYAN, 0, msg );
                 PNS_DBG( Dbg(), Message, msg );
-
             }
             else
             {
-                wxString msg = wxString::Format(
-                        "head %d/%d [net %-20s]: unmodified, lc-orig %d\n", i, (int) m_headLines.size(),
-                        iface->GetNetName( headEntry.origHead->Net() ).c_str().AsChar(),
-                        headEntry.origHead->LinkCount() );
+                wxString msg = wxString::Format( "head %d/%d [net %-20s]: unmodified, lc-orig %d\n", i,
+                                                 (int) m_headLines.size(),
+                                                 iface->GetNetName( headEntry.origHead->Net() ).c_str().AsChar(),
+                                                 headEntry.origHead->LinkCount() );
                 PNS_DBG( Dbg(), Message, msg );
             }
 
             i++;
-        } else {
+        }
+        else
+        {
             auto rootEntry = findRootLine( headEntry.draggedVia );
 
             if( rootEntry->newVia )
             {
                 headEntry.geometryModified = true;
-                headEntry.theVia = VIA_HANDLE( rootEntry->newVia->Pos(), rootEntry->newVia->Layers(), rootEntry->newVia->Net() );
-                auto chk = m_currentNode->FindViaByHandle( *headEntry.theVia );
+                headEntry.theVia =
+                        VIA_HANDLE( rootEntry->newVia->Pos(), rootEntry->newVia->Layers(), rootEntry->newVia->Net() );
+                auto     chk = m_currentNode->FindViaByHandle( *headEntry.theVia );
                 wxString msg = wxString::Format( "[modif] via orig %p chk %p\n", headEntry.draggedVia, chk );
 
                 PNS_DBG( Dbg(), Message, msg );
@@ -2400,21 +2385,18 @@ void SHOVE::reconstructHeads( bool aShoveFailed [[maybe_unused]] )
             }
             else
             {
-                headEntry.theVia = VIA_HANDLE( rootEntry->oldVia->Pos(), rootEntry->oldVia->Layers(), rootEntry->oldVia->Net() );
-                auto chk = m_currentNode->FindViaByHandle( *headEntry.theVia );
+                headEntry.theVia =
+                        VIA_HANDLE( rootEntry->oldVia->Pos(), rootEntry->oldVia->Layers(), rootEntry->oldVia->Net() );
+                auto     chk = m_currentNode->FindViaByHandle( *headEntry.theVia );
                 wxString msg = wxString::Format( "[unmodif] via orig %p chk %p\n", headEntry.draggedVia, chk );
                 PNS_DBG( Dbg(), Message, msg );
                 assert( chk != nullptr );
-
             }
-
-
         }
 
         m_headsModified |= headEntry.geometryModified;
     }
 }
-
 
 
 bool SHOVE::preShoveCleanup( LINE* aOld, LINE* aNew )
@@ -2462,13 +2444,17 @@ SHOVE::SHOVE_STATUS SHOVE::Run()
     std::vector<std::unique_ptr<ITEM>> heads;
     ITEM_SET                           headSet;
 
-    PNS_DBG( Dbg(), Message, wxString::Format("shove run (heads: %d, currentNode=%p, depth=%d)", (int) m_headLines.size(), m_currentNode, m_currentNode->Depth() ) );
+    PNS_DBG( Dbg(), Message,
+             wxString::Format( "shove run (heads: %d, currentNode=%p, depth=%d)", (int) m_headLines.size(),
+                               m_currentNode, m_currentNode->Depth() ) );
 
     for( auto& l : m_headLines )
     {
         if( l.theVia )
         {
-            PNS_DBG( Dbg(), Message, wxString::Format("process head-via [%d %d] node=%p", l.theVia->pos.x, l.theVia->pos.y, m_currentNode ) );
+            PNS_DBG( Dbg(), Message,
+                     wxString::Format( "process head-via [%d %d] node=%p", l.theVia->pos.x, l.theVia->pos.y,
+                                       m_currentNode ) );
             auto realVia = m_currentNode->FindViaByHandle( *l.theVia );
             assert( realVia != nullptr );
             heads.emplace_back( realVia->Clone() );
@@ -2482,7 +2468,7 @@ SHOVE::SHOVE_STATUS SHOVE::Run()
     }
 
     // Pop NODEs containing previous shoves which are no longer necessary
-    NODE*      parent = reduceSpringback( headSet );
+    NODE* parent = reduceSpringback( headSet );
     m_currentNode = parent->Branch();
     m_currentNode->ClearRanks();
 
@@ -2523,12 +2509,9 @@ SHOVE::SHOVE_STATUS SHOVE::Run()
             //nodeStats( Dbg(), m_currentNode, "add-head" );
 
 
-
             PNS_DBG( Dbg(), Message,
-                     wxString::Format( "touchRoot ohlc %d roots %d re=%p\n",
-                                       headLineEntry.origHead->LinkCount(),
-                                       (int) m_rootLineHistory.size(),
-                                       findRootLine( *headLineEntry.origHead ) ) );
+                     wxString::Format( "touchRoot ohlc %d roots %d re=%p\n", headLineEntry.origHead->LinkCount(),
+                                       (int) m_rootLineHistory.size(), findRootLine( *headLineEntry.origHead ) ) );
 
 
             LINE head( *headLineEntry.origHead );
@@ -2544,11 +2527,11 @@ SHOVE::SHOVE_STATUS SHOVE::Run()
 
             if( !( headLineEntry.policy & SHP_DONT_LOCK_ENDPOINTS ) )
             {
-		    if( head.PointCount() > 0 )
-		        m_currentNode->LockJoint( head.CPoint( 0 ), &head, true );
+                if( head.PointCount() > 0 )
+                    m_currentNode->LockJoint( head.CPoint( 0 ), &head, true );
 
-		    if( !head.EndsWithVia() )
-		        m_currentNode->LockJoint( head.CLastPoint(), &head, true );
+                if( !head.EndsWithVia() )
+                    m_currentNode->LockJoint( head.CLastPoint(), &head, true );
             }
 
             SetShovePolicy( head, headLineEntry.policy );
@@ -2571,22 +2554,20 @@ SHOVE::SHOVE_STATUS SHOVE::Run()
             headRoot->policy = headLineEntry.policy;
             if( head.EndsWithVia() )
             {
-                m_rootLineHistory[ headLineEntry.origHead->Via().Uid() ] = headRoot;
+                m_rootLineHistory[headLineEntry.origHead->Via().Uid()] = headRoot;
             }
 
 
             PNS_DBG( Dbg(), Message,
                      wxString::Format( "headLC %d, rlLC %d oolc %d eov %d\n", head.LinkCount(),
-                                       headRoot->rootLine->LinkCount(),
-                                       headLineEntry.origHead->LinkCount(),
-                                       head.EndsWithVia()?1:0 ) );
+                                       headRoot->rootLine->LinkCount(), headLineEntry.origHead->LinkCount(),
+                                       head.EndsWithVia() ? 1 : 0 ) );
 
             //auto rootEntry = findRootLine( &head );
 
             PNS_DBG( Dbg(), Message,
-                     wxString::Format( "Shove heads %d/%d h-lc=%d net=%s Line=%d Policy=%s",
-                                       currentHeadId, totalHeads, head.LinkCount(),
-                                       iface->GetNetName( head.Net() ), headRoot->newLine ? 1 : 0,
+                     wxString::Format( "Shove heads %d/%d h-lc=%d net=%s Line=%d Policy=%s", currentHeadId, totalHeads,
+                                       head.LinkCount(), iface->GetNetName( head.Net() ), headRoot->newLine ? 1 : 0,
                                        headRoot ? formatPolicy( headRoot->policy )
                                                 : wxString( wxT( "default[ne]" ) ) ) );
 
@@ -2608,10 +2589,10 @@ SHOVE::SHOVE_STATUS SHOVE::Run()
             break;
     };
 
-   PNS_DBG( Dbg(), Message,
-                 wxString::Format( "Shove status : %s after %d iterations, heads: %d",
-                                   ( ( st == SH_OK || st == SH_HEAD_MODIFIED ) ? "OK" : "FAILURE" ),
-                                   m_iter, (int) m_headLines.size() ) );
+    PNS_DBG( Dbg(), Message,
+             wxString::Format( "Shove status : %s after %d iterations, heads: %d",
+                               ( ( st == SH_OK || st == SH_HEAD_MODIFIED ) ? "OK" : "FAILURE" ), m_iter,
+                               (int) m_headLines.size() ) );
     if( st == SH_OK )
     {
         //nodeStats( Dbg(), m_currentNode, "pre-opt" );
@@ -2632,13 +2613,10 @@ SHOVE::SHOVE_STATUS SHOVE::Run()
         {
             if( headEntry.prevVia )
             {
-
-                 PNS_DBG( Dbg(), Message,
-                 wxString::Format( "Fail-restore via mod [%d, %d] orig [%d, %d]",
-                    headEntry.theVia->pos.x,
-                    headEntry.theVia->pos.y,
-                    headEntry.prevVia->pos.x,
-                    headEntry.prevVia->pos.y ) );
+                PNS_DBG( Dbg(), Message,
+                         wxString::Format( "Fail-restore via mod [%d, %d] orig [%d, %d]", headEntry.theVia->pos.x,
+                                           headEntry.theVia->pos.y, headEntry.prevVia->pos.x,
+                                           headEntry.prevVia->pos.y ) );
 
                 headEntry.theVia = headEntry.prevVia;
                 headEntry.geometryModified = true;
@@ -2646,8 +2624,8 @@ SHOVE::SHOVE_STATUS SHOVE::Run()
             }
         }
 
-	// NODE's destructor invalidates all linked items in the LINEs stored in the stack/queue
-	// Erase them first to avoid a use-after-free issue.
+        // NODE's destructor invalidates all linked items in the LINEs stored in the stack/queue
+        // Erase them first to avoid a use-after-free issue.
         m_lineStack.clear();
         m_optimizerQueue.clear();
 
@@ -2661,14 +2639,14 @@ SHOVE::SHOVE_STATUS SHOVE::Run()
 }
 
 enum SHOVE_POLICY
-    {
-        SHP_DEFAULT = 0,
-        SHP_SHOVE = 0x1,
-        SHP_WALK_FORWARD = 0x2,
-        SHP_WALK_BACK = 0x4,
-        SHP_IGNORE = 0x8,
-        SHP_DONT_OPTIMIZE = 0x10
-    };
+{
+    SHP_DEFAULT = 0,
+    SHP_SHOVE = 0x1,
+    SHP_WALK_FORWARD = 0x2,
+    SHP_WALK_BACK = 0x4,
+    SHP_IGNORE = 0x8,
+    SHP_DONT_OPTIMIZE = 0x10
+};
 
 const wxString SHOVE::formatPolicy( int aPolicy )
 {
@@ -2678,15 +2656,15 @@ const wxString SHOVE::formatPolicy( int aPolicy )
     wxString rv;
 
     if( aPolicy & SHP_SHOVE )
-        rv.Append( "shove ");
+        rv.Append( "shove " );
     if( aPolicy & SHP_WALK_FORWARD )
-        rv.Append( "walk-forward ");
+        rv.Append( "walk-forward " );
     if( aPolicy & SHP_WALK_FORWARD )
-        rv.Append( "walk-back ");
+        rv.Append( "walk-back " );
     if( aPolicy & SHP_IGNORE )
-        rv.Append( "ignore ");
+        rv.Append( "ignore " );
     if( aPolicy & SHP_IGNORE )
-        rv.Append( "dont-optimize ");
+        rv.Append( "dont-optimize " );
 
     return rv;
 }
@@ -2696,17 +2674,17 @@ bool SHOVE::HeadsModified( int aIndex ) const
     if( aIndex < 0 )
         return m_headsModified;
     else
-        return m_headLines[ aIndex ].geometryModified;
+        return m_headLines[aIndex].geometryModified;
 }
 
 const PNS::LINE SHOVE::GetModifiedHead( int aIndex ) const
 {
-    return *m_headLines[ aIndex ].newHead;
+    return *m_headLines[aIndex].newHead;
 }
 
 const VIA_HANDLE SHOVE::GetModifiedHeadVia( int aIndex ) const
 {
-    return *m_headLines[ aIndex ].theVia;
+    return *m_headLines[aIndex].theVia;
 }
 
 void SHOVE::SetCollisionFilter( COLLISION_FILTER_FUNC aFunc )
@@ -2720,5 +2698,4 @@ void SHOVE::SetClearanceOverride( CLEARANCE_OVERRIDE_FUNC aFunc )
 }
 
 
-
-}
+} // namespace PNS

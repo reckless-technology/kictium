@@ -46,8 +46,7 @@
 
 struct ISSUE22576_FIXTURE
 {
-    ISSUE22576_FIXTURE()
-    { }
+    ISSUE22576_FIXTURE() {}
 
     SETTINGS_MANAGER           m_settingsManager;
     std::unique_ptr<SCHEMATIC> m_schematic;
@@ -69,7 +68,7 @@ BOOST_FIXTURE_TEST_CASE( Issue22576MissingInstancesFallback, ISSUE22576_FIXTURE 
     m_schematic = std::make_unique<SCHEMATIC>( nullptr );
     m_schematic->Reset();
 
-    SCH_SHEET* rootSheet = new SCH_SHEET( m_schematic.get() );
+    SCH_SHEET*  rootSheet = new SCH_SHEET( m_schematic.get() );
     SCH_SCREEN* screen = new SCH_SCREEN( m_schematic.get() );
     rootSheet->SetScreen( screen );
 
@@ -84,8 +83,8 @@ BOOST_FIXTURE_TEST_CASE( Issue22576MissingInstancesFallback, ISSUE22576_FIXTURE 
     // Add an instance for a "different" project path (simulating the parent hierarchy)
     // This is what would exist if the file was saved as part of a hierarchical project
     KIID_PATH existingPath;
-    existingPath.push_back( KIID() );  // Some other root sheet UUID
-    existingPath.push_back( KIID() );  // This sheet's UUID in that hierarchy
+    existingPath.push_back( KIID() ); // Some other root sheet UUID
+    existingPath.push_back( KIID() ); // This sheet's UUID in that hierarchy
 
     SCH_SYMBOL_INSTANCE existingInstance;
     existingInstance.m_Path = existingPath;
@@ -114,10 +113,8 @@ BOOST_FIXTURE_TEST_CASE( Issue22576MissingInstancesFallback, ISSUE22576_FIXTURE 
     BOOST_TEST_MESSAGE( "Reference after CheckForMissingSymbolInstances: " << ref );
 
     // The reference should be "R202" (from existing instance), NOT "R?" (unannotated)
-    BOOST_CHECK_MESSAGE( ref == wxT( "R202" ),
-                         "Symbol reference should use existing instance data, not unannotated" );
-    BOOST_CHECK_MESSAGE( !ref.EndsWith( wxT( "?" ) ),
-                         "Symbol reference should NOT be unannotated" );
+    BOOST_CHECK_MESSAGE( ref == wxT( "R202" ), "Symbol reference should use existing instance data, not unannotated" );
+    BOOST_CHECK_MESSAGE( !ref.EndsWith( wxT( "?" ) ), "Symbol reference should NOT be unannotated" );
 }
 
 
@@ -134,7 +131,7 @@ BOOST_FIXTURE_TEST_CASE( Issue22576NoInstancesFallback, ISSUE22576_FIXTURE )
     m_schematic = std::make_unique<SCHEMATIC>( nullptr );
     m_schematic->Reset();
 
-    SCH_SHEET* rootSheet = new SCH_SHEET( m_schematic.get() );
+    SCH_SHEET*  rootSheet = new SCH_SHEET( m_schematic.get() );
     SCH_SCREEN* screen = new SCH_SCREEN( m_schematic.get() );
     rootSheet->SetScreen( screen );
 
@@ -163,8 +160,7 @@ BOOST_FIXTURE_TEST_CASE( Issue22576NoInstancesFallback, ISSUE22576_FIXTURE )
     BOOST_TEST_MESSAGE( "Reference after CheckForMissingSymbolInstances (no prior instances): " << ref );
 
     // Should use the field text "C101"
-    BOOST_CHECK_MESSAGE( ref == wxT( "C101" ),
-                         "Symbol reference should use field text when no instances exist" );
+    BOOST_CHECK_MESSAGE( ref == wxT( "C101" ), "Symbol reference should use field text when no instances exist" );
 }
 
 
@@ -181,7 +177,7 @@ BOOST_FIXTURE_TEST_CASE( Issue22576MultipleSymbolsFallback, ISSUE22576_FIXTURE )
     m_schematic = std::make_unique<SCHEMATIC>( nullptr );
     m_schematic->Reset();
 
-    SCH_SHEET* rootSheet = new SCH_SHEET( m_schematic.get() );
+    SCH_SHEET*  rootSheet = new SCH_SHEET( m_schematic.get() );
     SCH_SCREEN* screen = new SCH_SCREEN( m_schematic.get() );
     rootSheet->SetScreen( screen );
 
@@ -201,7 +197,7 @@ BOOST_FIXTURE_TEST_CASE( Issue22576MultipleSymbolsFallback, ISSUE22576_FIXTURE )
     SCH_SYMBOL* symbol1 = new SCH_SYMBOL();
     symbol1->SetLibId( LIB_ID( wxT( "Device" ), wxT( "R" ) ) );
     symbol1->SetPosition( VECTOR2I( 0, 0 ) );
-    symbol1->GetField( FIELD_T::REFERENCE )->SetText( wxT( "R?" ) );  // Field is unannotated
+    symbol1->GetField( FIELD_T::REFERENCE )->SetText( wxT( "R?" ) ); // Field is unannotated
     symbol1->SetPrefix( wxT( "R" ) );
 
     SCH_SYMBOL_INSTANCE inst1;
@@ -241,10 +237,7 @@ BOOST_FIXTURE_TEST_CASE( Issue22576MultipleSymbolsFallback, ISSUE22576_FIXTURE )
     BOOST_TEST_MESSAGE( "Symbol2 (current instance): " << ref2 );
     BOOST_TEST_MESSAGE( "Symbol3 (no instances): " << ref3 );
 
-    BOOST_CHECK_MESSAGE( ref1 == wxT( "R202" ),
-                         "Symbol with other-path instance should use that reference" );
-    BOOST_CHECK_MESSAGE( ref2 == wxT( "C101" ),
-                         "Symbol with current-path instance should keep its reference" );
-    BOOST_CHECK_MESSAGE( ref3 == wxT( "L1" ),
-                         "Symbol with no instances should use field text" );
+    BOOST_CHECK_MESSAGE( ref1 == wxT( "R202" ), "Symbol with other-path instance should use that reference" );
+    BOOST_CHECK_MESSAGE( ref2 == wxT( "C101" ), "Symbol with current-path instance should keep its reference" );
+    BOOST_CHECK_MESSAGE( ref3 == wxT( "L1" ), "Symbol with no instances should use field text" );
 }

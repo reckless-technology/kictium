@@ -20,36 +20,28 @@
 
 #include <dialogs/dialog_move_exact.h>
 #include <math/box2.h>
-#include <math/util.h>      // for KiROUND
+#include <math/util.h> // for KiROUND
 #include <pcb_edit_frame.h>
 #include <trigo.h>
 
 
-
-DIALOG_MOVE_EXACT::DIALOG_MOVE_EXACT( PCB_BASE_FRAME *aParent, VECTOR2I& aTranslate, EDA_ANGLE& aRotate,
+DIALOG_MOVE_EXACT::DIALOG_MOVE_EXACT( PCB_BASE_FRAME* aParent, VECTOR2I& aTranslate, EDA_ANGLE& aRotate,
                                       ROTATION_ANCHOR& aAnchor, const BOX2I& aBbox ) :
-    DIALOG_MOVE_EXACT_BASE( aParent ),
-    m_translation( aTranslate ),
-    m_rotation( aRotate ),
-    m_rotationAnchor( aAnchor ),
-    m_bbox( aBbox ),
-    m_moveX( aParent, m_xLabel, m_xEntry, m_xUnit ),
-    m_moveY( aParent, m_yLabel, m_yEntry, m_yUnit ),
-    m_rotate( aParent, m_rotLabel, m_rotEntry, m_rotUnit ),
-    m_stateX( 0.0 ),
-    m_stateY( 0.0 ),
-    m_stateRadius( 0.0 )
+        DIALOG_MOVE_EXACT_BASE( aParent ),
+        m_translation( aTranslate ),
+        m_rotation( aRotate ),
+        m_rotationAnchor( aAnchor ),
+        m_bbox( aBbox ),
+        m_moveX( aParent, m_xLabel, m_xEntry, m_xUnit ),
+        m_moveY( aParent, m_yLabel, m_yEntry, m_yUnit ),
+        m_rotate( aParent, m_rotLabel, m_rotEntry, m_rotUnit ),
+        m_stateX( 0.0 ),
+        m_stateY( 0.0 ),
+        m_stateRadius( 0.0 )
 {
     // We can't set the tab order through wxWidgets due to shortcomings in their mnemonics
     // implementation on MSW
-    m_tabOrder = {
-        m_xEntry,
-        m_yEntry,
-        m_rotEntry,
-        m_anchorOptions,
-        m_stdButtonsOK,
-        m_stdButtonsCancel
-    };
+    m_tabOrder = { m_xEntry, m_yEntry, m_rotEntry, m_anchorOptions, m_stdButtonsOK, m_stdButtonsCancel };
 
     // Configure display origin transforms
     m_moveX.SetCoordType( ORIGIN_TRANSFORMS::REL_X_COORD );
@@ -88,10 +80,10 @@ void DIALOG_MOVE_EXACT::buildRotationAnchorMenu()
     {
         switch( anchorID )
         {
-        case ROTATE_AROUND_ITEM_ANCHOR: menuItems.push_back( _( "Rotate around item anchor" ) );              break;
-        case ROTATE_AROUND_SEL_CENTER:  menuItems.push_back( _( "Rotate around selection center" ) );         break;
+        case ROTATE_AROUND_ITEM_ANCHOR: menuItems.push_back( _( "Rotate around item anchor" ) ); break;
+        case ROTATE_AROUND_SEL_CENTER: menuItems.push_back( _( "Rotate around selection center" ) ); break;
         case ROTATE_AROUND_USER_ORIGIN: menuItems.push_back( _( "Rotate around local coordinates origin" ) ); break;
-        case ROTATE_AROUND_AUX_ORIGIN:  menuItems.push_back( _( "Rotate around drill/place origin" ) );       break;
+        case ROTATE_AROUND_AUX_ORIGIN: menuItems.push_back( _( "Rotate around drill/place origin" ) ); break;
         }
     }
 
@@ -109,7 +101,7 @@ void DIALOG_MOVE_EXACT::ToPolarDeg( double x, double y, double& r, EDA_ANGLE& q 
     // convert to polar coordinates
     r = hypot( x, y );
 
-    q = ( r != 0) ? EDA_ANGLE( VECTOR2D( x, y ) ) : ANGLE_0;
+    q = ( r != 0 ) ? EDA_ANGLE( VECTOR2D( x, y ) ) : ANGLE_0;
 }
 
 
@@ -137,7 +129,7 @@ bool DIALOG_MOVE_EXACT::GetTranslationInIU( wxRealPoint& val, bool polar )
 
 void DIALOG_MOVE_EXACT::OnPolarChanged( wxCommandEvent& event [[maybe_unused]] )
 {
-    bool newPolar = m_polarCoords->IsChecked();
+    bool   newPolar = m_polarCoords->IsChecked();
     double moveX = m_moveX.GetDoubleValue();
     double moveY = m_moveY.GetDoubleValue();
     updateDialogControls( newPolar );
@@ -188,8 +180,8 @@ void DIALOG_MOVE_EXACT::updateDialogControls( bool aPolar )
 {
     if( aPolar )
     {
-        m_moveX.SetLabel( _( "Distance:" ) );     // Polar radius
-        m_moveY.SetLabel( _( "Angle:" ) );        // Polar theta or angle
+        m_moveX.SetLabel( _( "Distance:" ) ); // Polar radius
+        m_moveY.SetLabel( _( "Angle:" ) );    // Polar theta or angle
         m_moveY.SetUnits( EDA_UNITS::DEGREES );
     }
     else
@@ -237,9 +229,9 @@ bool DIALOG_MOVE_EXACT::TransferDataFromWindow()
 {
     // for the output, we only deliver a Cartesian vector
     wxRealPoint translation;
-    bool ok = GetTranslationInIU( translation, m_polarCoords->IsChecked() );
-    m_translation.x = KiROUND(translation.x);
-    m_translation.y = KiROUND(translation.y);
+    bool        ok = GetTranslationInIU( translation, m_polarCoords->IsChecked() );
+    m_translation.x = KiROUND( translation.x );
+    m_translation.y = KiROUND( translation.y );
     m_rotation = m_rotate.GetAngleValue();
 
     const int anchorSelection = m_anchorOptions->GetSelection();
@@ -269,10 +261,8 @@ void DIALOG_MOVE_EXACT::OnTextChanged( wxCommandEvent& event )
     double delta_y = m_moveY.GetDoubleValue();
     double max_border = std::numeric_limits<int>::max() * M_SQRT1_2;
 
-    if( m_bbox.GetLeft() + delta_x < -max_border ||
-            m_bbox.GetRight() + delta_x > max_border ||
-            m_bbox.GetTop() + delta_y < -max_border ||
-            m_bbox.GetBottom() + delta_y > max_border )
+    if( m_bbox.GetLeft() + delta_x < -max_border || m_bbox.GetRight() + delta_x > max_border
+        || m_bbox.GetTop() + delta_y < -max_border || m_bbox.GetBottom() + delta_y > max_border )
     {
         const wxString invalid_length = _( "Invalid movement values.  Movement would place selection "
                                            "outside of the maximum board area." );

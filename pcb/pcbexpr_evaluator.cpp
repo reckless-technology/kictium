@@ -45,7 +45,7 @@ BOARD_ITEM* PCBEXPR_VAR_REF::GetObject( const LIBEVAL::CONTEXT* aCtx ) const
     wxCHECK( dynamic_cast<const PCBEXPR_CONTEXT*>( aCtx ), nullptr );
 
     const PCBEXPR_CONTEXT* ctx = static_cast<const PCBEXPR_CONTEXT*>( aCtx );
-    BOARD_ITEM*            item  = ctx->GetItem( m_itemIndex );
+    BOARD_ITEM*            item = ctx->GetItem( m_itemIndex );
 
     for( PCBEXPR_NAV_STEP step : m_navigation )
     {
@@ -68,9 +68,8 @@ class PCBEXPR_LAYER_VALUE : public LIBEVAL::VALUE
 {
 public:
     PCBEXPR_LAYER_VALUE( PCB_LAYER_ID aLayer ) :
-        LIBEVAL::VALUE( LayerName( aLayer ) ),
-        m_layer( aLayer )
-    {};
+            LIBEVAL::VALUE( LayerName( aLayer ) ),
+            m_layer( aLayer ) {};
 
     virtual bool EqualTo( LIBEVAL::CONTEXT* aCtx, const VALUE* b ) const override
     {
@@ -103,7 +102,7 @@ public:
 
         {
             std::unique_lock<std::shared_mutex> writeLock( board->m_CachesMutex );
-            board->m_LayerExpressionCache[ layerName ] = mask;
+            board->m_LayerExpressionCache[layerName] = mask;
         }
 
         return mask.Contains( m_layer );
@@ -118,8 +117,7 @@ class PCBEXPR_PINTYPE_VALUE : public LIBEVAL::VALUE
 {
 public:
     PCBEXPR_PINTYPE_VALUE( const wxString& aPinTypeName ) :
-            LIBEVAL::VALUE( aPinTypeName )
-    {};
+            LIBEVAL::VALUE( aPinTypeName ) {};
 
     bool EqualTo( LIBEVAL::CONTEXT* aCtx [[maybe_unused]], const VALUE* b ) const override
     {
@@ -167,8 +165,7 @@ class PCBEXPR_NETCLASS_VALUE : public LIBEVAL::VALUE
 public:
     PCBEXPR_NETCLASS_VALUE( BOARD_CONNECTED_ITEM* aItem ) :
             LIBEVAL::VALUE( wxEmptyString ),
-            m_item( aItem )
-    {};
+            m_item( aItem ) {};
 
     const wxString& AsString() const override
     {
@@ -256,8 +253,7 @@ class PCBEXPR_COMPONENT_CLASS_VALUE : public LIBEVAL::VALUE
 public:
     PCBEXPR_COMPONENT_CLASS_VALUE( BOARD_ITEM* aItem ) :
             LIBEVAL::VALUE( wxEmptyString ),
-            m_item( dynamic_cast<FOOTPRINT*>( aItem ) )
-    {};
+            m_item( dynamic_cast<FOOTPRINT*>( aItem ) ) {};
 
     const wxString& AsString() const override
     {
@@ -366,8 +362,7 @@ class PCBEXPR_NET_VALUE : public LIBEVAL::VALUE
 public:
     PCBEXPR_NET_VALUE( BOARD_CONNECTED_ITEM* aItem ) :
             LIBEVAL::VALUE( wxEmptyString ),
-            m_item( aItem )
-    {};
+            m_item( aItem ) {};
 
     const wxString& AsString() const override
     {
@@ -549,8 +544,7 @@ LIBEVAL::VALUE* PCBEXPR_VAR_REF::GetValue( LIBEVAL::CONTEXT* aCtx )
         case PCBEXPR_PROPERTY_KIND::LONG_LONG:
             return new LIBEVAL::VALUE( (double) item->Get<long long int>( it->second.property ) );
 
-        case PCBEXPR_PROPERTY_KIND::DOUBLE:
-            return new LIBEVAL::VALUE( item->Get<double>( it->second.property ) );
+        case PCBEXPR_PROPERTY_KIND::DOUBLE: return new LIBEVAL::VALUE( item->Get<double>( it->second.property ) );
 
         case PCBEXPR_PROPERTY_KIND::OPTIONAL_DOUBLE:
         {
@@ -610,8 +604,7 @@ LIBEVAL::VALUE* PCBEXPR_VAR_REF::GetValue( LIBEVAL::CONTEXT* aCtx )
         case PCBEXPR_PROPERTY_KIND::COLOR:
             return new LIBEVAL::VALUE( item->Get<COLOR4D>( it->second.property ).ToCSSString() );
 
-        case PCBEXPR_PROPERTY_KIND::UNSUPPORTED:
-            return new LIBEVAL::VALUE();
+        case PCBEXPR_PROPERTY_KIND::UNSUPPORTED: return new LIBEVAL::VALUE();
         }
     }
 
@@ -723,10 +716,9 @@ bool isMeasuredProperty( const PROPERTY_BASE* aProperty, PCBEXPR_PROPERTY_KIND a
 } // namespace
 
 
-std::unique_ptr<LIBEVAL::VAR_REF> PCBEXPR_UCODE::CreateVarRef( const wxString& aVar,
-                                                               const wxString& aField )
+std::unique_ptr<LIBEVAL::VAR_REF> PCBEXPR_UCODE::CreateVarRef( const wxString& aVar, const wxString& aField )
 {
-    PROPERTY_MANAGER& propMgr = PROPERTY_MANAGER::Instance();
+    PROPERTY_MANAGER&                propMgr = PROPERTY_MANAGER::Instance();
     std::unique_ptr<PCBEXPR_VAR_REF> vref;
 
     if( aVar.IsSameAs( wxT( "null" ), false ) )
@@ -773,14 +765,13 @@ std::unique_ptr<LIBEVAL::VAR_REF> PCBEXPR_UCODE::CreateVarRef( const wxString& a
     if( baseVar == wxT( "B" ) )
         m_referencesItemB = true;
 
-    auto withNav =
-            [&navigation]( std::unique_ptr<PCBEXPR_VAR_REF> aRef ) -> std::unique_ptr<PCBEXPR_VAR_REF>
-            {
-                if( aRef && !navigation.empty() )
-                    aRef->SetNavigation( navigation );
+    auto withNav = [&navigation]( std::unique_ptr<PCBEXPR_VAR_REF> aRef ) -> std::unique_ptr<PCBEXPR_VAR_REF>
+    {
+        if( aRef && !navigation.empty() )
+            aRef->SetNavigation( navigation );
 
-                return aRef;
-            };
+        return aRef;
+    };
 
     // Check for a couple of very common cases and compile them straight to "object code".
 
@@ -836,7 +827,7 @@ std::unique_ptr<LIBEVAL::VAR_REF> PCBEXPR_UCODE::CreateVarRef( const wxString& a
         return vref;
 
     wxString field( aField );
-    field.Replace( wxT( "_" ),  wxT( " " ) );
+    field.Replace( wxT( "_" ), wxT( " " ) );
 
     // Alias renamed properties so that older custom rules keep working.
     if( !field.CmpNoCase( wxT( "Origin X" ) ) )
@@ -986,14 +977,14 @@ PCBEXPR_EVALUATOR::~PCBEXPR_EVALUATOR()
 
 bool PCBEXPR_EVALUATOR::Evaluate( const wxString& aExpr )
 {
-    PCBEXPR_UCODE    ucode;
-    PCBEXPR_CONTEXT  preflightContext( NULL_CONSTRAINT, F_Cu );
+    PCBEXPR_UCODE   ucode;
+    PCBEXPR_CONTEXT preflightContext( NULL_CONSTRAINT, F_Cu );
 
     if( !m_compiler.Compile( aExpr.ToUTF8().data(), &ucode, &preflightContext ) )
         return false;
 
-    PCBEXPR_CONTEXT  evaluationContext( NULL_CONSTRAINT, F_Cu );
-    LIBEVAL::VALUE*  result = ucode.Run( &evaluationContext );
+    PCBEXPR_CONTEXT evaluationContext( NULL_CONSTRAINT, F_Cu );
+    LIBEVAL::VALUE* result = ucode.Run( &evaluationContext );
 
     if( result->GetType() == LIBEVAL::VT_NUMERIC )
     {

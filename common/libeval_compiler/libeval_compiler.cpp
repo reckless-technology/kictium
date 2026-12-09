@@ -55,28 +55,27 @@ namespace LIBEVAL
 #endif
 
 
-#define libeval_dbg(level, fmt, ...) \
-    wxLogTrace( "libeval_compiler", fmt, __VA_ARGS__ );
+#define libeval_dbg( level, fmt, ... ) wxLogTrace( "libeval_compiler", fmt, __VA_ARGS__ );
 
 
 TREE_NODE* newNode( LIBEVAL::COMPILER* compiler, int op, const T_TOKEN_VALUE& value )
 {
-    TREE_NODE* t2    = new TREE_NODE();
+    TREE_NODE* t2 = new TREE_NODE();
 
-    t2->valid        = true;
-    t2->value.str    = value.str ? new wxString( *value.str ) : nullptr;
-    t2->value.num    = value.num;
-    t2->value.idx    = value.idx;
-    t2->op           = op;
-    t2->leaf[0]      = nullptr;
-    t2->leaf[1]      = nullptr;
-    t2->isTerminal   = false;
-    t2->srcPos       = compiler->GetSourcePos();
-    t2->uop          = nullptr;
+    t2->valid = true;
+    t2->value.str = value.str ? new wxString( *value.str ) : nullptr;
+    t2->value.num = value.num;
+    t2->value.idx = value.idx;
+    t2->op = op;
+    t2->leaf[0] = nullptr;
+    t2->leaf[1] = nullptr;
+    t2->isTerminal = false;
+    t2->srcPos = compiler->GetSourcePos();
+    t2->uop = nullptr;
 
-    libeval_dbg(10, " ostr %p nstr %p nnode %p op %d", value.str, t2->value.str, t2, t2->op );
+    libeval_dbg( 10, " ostr %p nstr %p nnode %p op %d", value.str, t2->value.str, t2, t2->op );
 
-    if(t2->value.str)
+    if( t2->value.str )
         compiler->GcItem( t2->value.str );
 
     compiler->GcItem( t2 );
@@ -91,24 +90,20 @@ static const wxString formatOpName( int op )
     {
         int      op;
         wxString mnemonic;
-    }
-    simpleOps[] =
-    {
-        { TR_OP_MUL, "MUL" },
-        { TR_OP_DIV, "DIV" },
-        { TR_OP_ADD, "ADD" },
-        { TR_OP_SUB, "SUB" },
-        { TR_OP_LESS, "LESS" },
-        { TR_OP_GREATER, "GREATER" },
-        { TR_OP_LESS_EQUAL, "LESS_EQUAL" },
-        { TR_OP_GREATER_EQUAL, "GREATER_EQUAL" },
-        { TR_OP_EQUAL, "EQUAL" },
-        { TR_OP_NOT_EQUAL, "NEQUAL" },
-        { TR_OP_BOOL_AND, "AND" },
-        { TR_OP_BOOL_OR, "OR" },
-        { TR_OP_BOOL_NOT, "NOT" },
-        { -1, "" }
-    };
+    } simpleOps[] = { { TR_OP_MUL, "MUL" },
+                      { TR_OP_DIV, "DIV" },
+                      { TR_OP_ADD, "ADD" },
+                      { TR_OP_SUB, "SUB" },
+                      { TR_OP_LESS, "LESS" },
+                      { TR_OP_GREATER, "GREATER" },
+                      { TR_OP_LESS_EQUAL, "LESS_EQUAL" },
+                      { TR_OP_GREATER_EQUAL, "GREATER_EQUAL" },
+                      { TR_OP_EQUAL, "EQUAL" },
+                      { TR_OP_NOT_EQUAL, "NEQUAL" },
+                      { TR_OP_BOOL_AND, "AND" },
+                      { TR_OP_BOOL_OR, "OR" },
+                      { TR_OP_BOOL_NOT, "NOT" },
+                      { -1, "" } };
 
     for( int i = 0; simpleOps[i].op >= 0; i++ )
     {
@@ -159,9 +154,7 @@ wxString UOP::Format() const
 
     switch( m_op )
     {
-    case TR_UOP_PUSH_VAR:
-        str = wxString::Format( "PUSH VAR [%p]", m_ref.get() );
-        break;
+    case TR_UOP_PUSH_VAR: str = wxString::Format( "PUSH VAR [%p]", m_ref.get() ); break;
 
     case TR_UOP_PUSH_VALUE:
         if( !m_value )
@@ -172,25 +165,15 @@ wxString UOP::Format() const
             str = wxString::Format( "PUSH STR [%ls]", m_value->AsString() );
         break;
 
-    case TR_OP_METHOD_CALL:
-        str = wxString::Format( "MCALL" );
-        break;
+    case TR_OP_METHOD_CALL: str = wxString::Format( "MCALL" ); break;
 
-    case TR_OP_FUNC_CALL:
-        str = wxString::Format( "FCALL" );
-        break;
+    case TR_OP_FUNC_CALL: str = wxString::Format( "FCALL" ); break;
 
-    case TR_OP_JZ:
-        str = wxString::Format( "JZ -> %d", m_jumpTarget );
-        break;
+    case TR_OP_JZ: str = wxString::Format( "JZ -> %d", m_jumpTarget ); break;
 
-    case TR_OP_JNZ:
-        str = wxString::Format( "JNZ -> %d", m_jumpTarget );
-        break;
+    case TR_OP_JNZ: str = wxString::Format( "JNZ -> %d", m_jumpTarget ); break;
 
-    default:
-        str = wxString::Format( "%s %d", formatOpName( m_op ).c_str(), m_op );
-        break;
+    default: str = wxString::Format( "%s %d", formatOpName( m_op ).c_str(), m_op ); break;
     }
 
     return str;
@@ -222,12 +205,12 @@ wxString TOKENIZER::GetString()
 {
     wxString rv;
 
-    while( m_pos < m_str.length() && m_str[ m_pos ] != '\'' )
+    while( m_pos < m_str.length() && m_str[m_pos] != '\'' )
     {
-        if( m_str[ m_pos ] == '\\' && m_pos + 1 < m_str.length() && m_str[ m_pos + 1 ] == '\'' )
+        if( m_str[m_pos] == '\\' && m_pos + 1 < m_str.length() && m_str[m_pos + 1] == '\'' )
             m_pos++;
 
-        rv.append( 1, m_str[ m_pos++ ] );
+        rv.append( 1, m_str[m_pos++] );
     }
 
     m_pos++;
@@ -239,7 +222,7 @@ wxString TOKENIZER::GetString()
 wxString TOKENIZER::GetChars( const std::function<bool( wxUniChar )>& cond ) const
 {
     wxString rv;
-    size_t      p = m_pos;
+    size_t   p = m_pos;
 
     while( p < m_str.length() && cond( m_str[p] ) )
     {
@@ -251,8 +234,7 @@ wxString TOKENIZER::GetChars( const std::function<bool( wxUniChar )>& cond ) con
 }
 
 
-bool TOKENIZER::MatchAhead( const wxString& match,
-                            const std::function<bool( wxUniChar )>& stopCond ) const
+bool TOKENIZER::MatchAhead( const wxString& match, const std::function<bool( wxUniChar )>& stopCond ) const
 {
     int remaining = (int) m_str.Length() - m_pos;
 
@@ -312,7 +294,7 @@ void COMPILER::Clear()
     for( TREE_NODE* tok : m_gcItems )
         delete tok;
 
-    for( wxString* tok: m_gcStrings )
+    for( wxString* tok : m_gcStrings )
         delete tok;
 
     m_gcItems.clear();
@@ -348,7 +330,7 @@ bool COMPILER::Compile( const wxString& aString, UCODE* aCode, CONTEXT* aPreflig
     m_parseFinished = false;
     T_TOKEN tok( defaultToken );
 
-    libeval_dbg(0, "str: '%s' empty: %d\n", aString.c_str(), !!aString.empty() );
+    libeval_dbg( 0, "str: '%s' empty: %d\n", aString.c_str(), !!aString.empty() );
 
     if( aString.empty() )
     {
@@ -365,10 +347,10 @@ bool COMPILER::Compile( const wxString& aString, UCODE* aCode, CONTEXT* aPreflig
         if( tok.value.str )
             GcItem( tok.value.str );
 
-        libeval_dbg(10, "parse: tok %d valstr %p\n", tok.token, tok.value.str );
+        libeval_dbg( 10, "parse: tok %d valstr %p\n", tok.token, tok.value.str );
         Parse( m_parser, tok.token, tok, this );
 
-        if ( m_errorStatus.pendingError )
+        if( m_errorStatus.pendingError )
             return false;
 
         if( m_parseFinished || tok.token == G_ENDS )
@@ -398,19 +380,15 @@ T_TOKEN COMPILER::getToken()
     T_TOKEN rv;
     rv.value = defaultTokenValue;
 
-    bool    done = false;
+    bool done = false;
 
     do
     {
         switch( m_lexerState )
         {
-        case LS_DEFAULT:
-            done = lexDefault( rv );
-            break;
+        case LS_DEFAULT: done = lexDefault( rv ); break;
 
-        case LS_STRING:
-            done = lexString( rv );
-            break;
+        case LS_STRING: done = lexString( rv ); break;
         }
     } while( !done );
 
@@ -440,7 +418,7 @@ int COMPILER::resolveUnits()
                                         return !isalnum( c );
                                     } ) )
         {
-            libeval_dbg(10, "Match unit '%s'\n", unitName.c_str() );
+            libeval_dbg( 10, "Match unit '%s'\n", unitName.c_str() );
             m_tokenizer.NextChar( unitName.length() );
             return unitId;
         }
@@ -470,50 +448,48 @@ bool COMPILER::lexDefault( T_TOKEN& aToken )
     }
 
     // Lambda: get value as string, store into clToken.token and update current index.
-    auto extractNumber =
-            [&]()
-            {
-                bool      haveSeparator = false;
-                bool      haveDigit = false;
-                wxUniChar ch = m_tokenizer.GetChar();
+    auto extractNumber = [&]()
+    {
+        bool      haveSeparator = false;
+        bool      haveDigit = false;
+        wxUniChar ch = m_tokenizer.GetChar();
 
-                auto isDecimalSeparator =
-                        [&]( wxUniChar c ) -> bool
-                            {
-                                double dummy;
+        auto isDecimalSeparator = [&]( wxUniChar c ) -> bool
+        {
+            double dummy;
 
-                                if( c == m_localeDecimalSeparator || c == '.' || c == ',' )
-                                    return true;
+            if( c == m_localeDecimalSeparator || c == '.' || c == ',' )
+                return true;
 
-                                // Infix only between digits so 4k7 scales while 5mm and 100ps keep their units
-                                return haveDigit && wxIsdigit( m_tokenizer.GetChar( 1 ) )
-                                       && NUMERIC_EVALUATOR::IsOldSchoolDecimalSeparator( c, &dummy );
-                            };
+            // Infix only between digits so 4k7 scales while 5mm and 100ps keep their units
+            return haveDigit && wxIsdigit( m_tokenizer.GetChar( 1 ) )
+                   && NUMERIC_EVALUATOR::IsOldSchoolDecimalSeparator( c, &dummy );
+        };
 
-                do
-                {
-                    if( isDecimalSeparator( ch ) && haveSeparator )
-                        break;
+        do
+        {
+            if( isDecimalSeparator( ch ) && haveSeparator )
+                break;
 
-                    current.append( 1, ch );
+            current.append( 1, ch );
 
-                    if( isDecimalSeparator( ch ) )
-                        haveSeparator = true;
-                    else
-                        haveDigit = true;
+            if( isDecimalSeparator( ch ) )
+                haveSeparator = true;
+            else
+                haveDigit = true;
 
-                    m_tokenizer.NextChar();
-                    ch = m_tokenizer.GetChar();
-                } while( isdigit( ch ) || isDecimalSeparator( ch ) );
+            m_tokenizer.NextChar();
+            ch = m_tokenizer.GetChar();
+        } while( isdigit( ch ) || isDecimalSeparator( ch ) );
 
-                // Ensure that the systems decimal separator is used.  Keep infix for now, as we'll need it later
-                // to scale the number.
-                for( int i = current.length(); i; i-- )
-                {
-                    if( current[i - 1] == '.' || current[i - 1] == ',' )
-                        current[i - 1] = m_localeDecimalSeparator;
-                }
-            };
+        // Ensure that the systems decimal separator is used.  Keep infix for now, as we'll need it later
+        // to scale the number.
+        for( int i = current.length(); i; i-- )
+        {
+            if( current[i - 1] == '.' || current[i - 1] == ',' )
+                current[i - 1] = m_localeDecimalSeparator;
+        }
+    };
 
     int ch;
 
@@ -528,7 +504,7 @@ bool COMPILER::lexDefault( T_TOKEN& aToken )
             break;
     }
 
-    libeval_dbg(10, "LEX ch '%c' pos %lu\n", ch, (unsigned long)m_tokenizer.GetPos() );
+    libeval_dbg( 10, "LEX ch '%c' pos %lu\n", ch, (unsigned long) m_tokenizer.GetPos() );
 
     if( ch == 0 )
     {
@@ -549,8 +525,8 @@ bool COMPILER::lexDefault( T_TOKEN& aToken )
         // Example: Default is mm, unit is inch: factor is 25.4
         // The factor is assigned to the terminal UNIT. The actual
         // conversion is done within a parser action.
-        retval.token            = G_UNIT;
-        retval.value.idx        = convertFrom;
+        retval.token = G_UNIT;
+        retval.value.idx = convertFrom;
     }
     else if( ch == '\'' ) // string literal
     {
@@ -560,37 +536,65 @@ bool COMPILER::lexDefault( T_TOKEN& aToken )
     }
     else if( isalpha( ch ) || ch == '_' )
     {
-        current = m_tokenizer.GetChars( []( int c ) -> bool { return isalnum( c ) || c == '_'; } );
+        current = m_tokenizer.GetChars(
+                []( int c ) -> bool
+                {
+                    return isalnum( c ) || c == '_';
+                } );
         retval.token = G_IDENTIFIER;
         retval.value.str = new wxString( current );
         m_tokenizer.NextChar( current.length() );
     }
-    else if( m_tokenizer.MatchAhead( "==", []( int c ) -> bool { return c != '='; } ) )
+    else if( m_tokenizer.MatchAhead( "==",
+                                     []( int c ) -> bool
+                                     {
+                                         return c != '=';
+                                     } ) )
     {
         retval.token = G_EQUAL;
         m_tokenizer.NextChar( 2 );
     }
-    else if( m_tokenizer.MatchAhead( "!=", []( int c ) -> bool { return c != '='; } ) )
+    else if( m_tokenizer.MatchAhead( "!=",
+                                     []( int c ) -> bool
+                                     {
+                                         return c != '=';
+                                     } ) )
     {
         retval.token = G_NOT_EQUAL;
         m_tokenizer.NextChar( 2 );
     }
-    else if( m_tokenizer.MatchAhead( "<=", []( int c ) -> bool { return c != '='; } ) )
+    else if( m_tokenizer.MatchAhead( "<=",
+                                     []( int c ) -> bool
+                                     {
+                                         return c != '=';
+                                     } ) )
     {
         retval.token = G_LESS_EQUAL_THAN;
         m_tokenizer.NextChar( 2 );
     }
-    else if( m_tokenizer.MatchAhead( ">=", []( int c ) -> bool { return c != '='; } ) )
+    else if( m_tokenizer.MatchAhead( ">=",
+                                     []( int c ) -> bool
+                                     {
+                                         return c != '=';
+                                     } ) )
     {
         retval.token = G_GREATER_EQUAL_THAN;
         m_tokenizer.NextChar( 2 );
     }
-    else if( m_tokenizer.MatchAhead( "&&", []( int c ) -> bool { return c != '&'; } ) )
+    else if( m_tokenizer.MatchAhead( "&&",
+                                     []( int c ) -> bool
+                                     {
+                                         return c != '&';
+                                     } ) )
     {
         retval.token = G_BOOL_AND;
         m_tokenizer.NextChar( 2 );
     }
-    else if( m_tokenizer.MatchAhead( "||", []( int c ) -> bool { return c != '|'; } ) )
+    else if( m_tokenizer.MatchAhead( "||",
+                                     []( int c ) -> bool
+                                     {
+                                         return c != '|';
+                                     } ) )
     {
         retval.token = G_BOOL_OR;
         m_tokenizer.NextChar( 2 );
@@ -600,21 +604,25 @@ bool COMPILER::lexDefault( T_TOKEN& aToken )
         // Single char tokens
         switch( ch )
         {
-        case '+': retval.token = G_PLUS;         break;
-        case '!': retval.token = G_BOOL_NOT;     break;
-        case '-': retval.token = G_MINUS;        break;
-        case '*': retval.token = G_MULT;         break;
-        case '/': retval.token = G_DIVIDE;       break;
-        case '<': retval.token = G_LESS_THAN;    break;
+        case '+': retval.token = G_PLUS; break;
+        case '!': retval.token = G_BOOL_NOT; break;
+        case '-': retval.token = G_MINUS; break;
+        case '*': retval.token = G_MULT; break;
+        case '/': retval.token = G_DIVIDE; break;
+        case '<': retval.token = G_LESS_THAN; break;
         case '>': retval.token = G_GREATER_THAN; break;
-        case '(': retval.token = G_PARENL;       break;
-        case ')': retval.token = G_PARENR;       break;
-        case ';': retval.token = G_SEMCOL;       break;
-        case '.': retval.token = G_STRUCT_REF;   break;
-        case ',': retval.token = G_COMMA;        break;
+        case '(': retval.token = G_PARENL; break;
+        case ')': retval.token = G_PARENR; break;
+        case ';': retval.token = G_SEMCOL; break;
+        case '.': retval.token = G_STRUCT_REF; break;
+        case ',': retval.token = G_COMMA; break;
 
         default:
-            if( m_tokenizer.MatchAhead( "${", []( int c ) -> bool { return c != '{'; } ) )
+            if( m_tokenizer.MatchAhead( "${",
+                                        []( int c ) -> bool
+                                        {
+                                            return c != '{';
+                                        } ) )
                 reportError( CST_PARSE, _( "Unresolved text variable reference" ), m_sourcePos + 2 );
             else
                 reportError( CST_PARSE, wxString::Format( _( "Unrecognized character '%c'" ), (char) ch ) );
@@ -631,7 +639,7 @@ bool COMPILER::lexDefault( T_TOKEN& aToken )
 
 const wxString formatNode( TREE_NODE* node )
 {
-    return node->value.str ? *(node->value.str) : wxString( wxEmptyString );
+    return node->value.str ? *( node->value.str ) : wxString( wxEmptyString );
 }
 
 
@@ -679,7 +687,7 @@ void dumpNode( wxString& buf, TREE_NODE* tok, int depth = 0 )
 
     case TR_STRING:
         buf += "STRING: ";
-        buf +=  formatNode( tok );
+        buf += formatNode( tok );
         break;
 
     case TR_IDENTIFIER:
@@ -693,7 +701,7 @@ void dumpNode( wxString& buf, TREE_NODE* tok, int depth = 0 )
         dumpNode( buf, tok->leaf[1], depth + 1 );
         break;
 
-     case TR_OP_FUNC_CALL:
+    case TR_OP_FUNC_CALL:
         buf += "CALL '";
         buf += formatNode( tok->leaf[0] );
         buf += "': ";
@@ -741,18 +749,18 @@ void COMPILER::reportError( COMPILATION_STAGE stage, const wxString& aErrorMsg, 
 }
 
 
-void COMPILER::setRoot( TREE_NODE *root )
+void COMPILER::setRoot( TREE_NODE* root )
 {
     m_tree = root;
 }
 
 
-void COMPILER::freeTree( LIBEVAL::TREE_NODE *tree )
+void COMPILER::freeTree( LIBEVAL::TREE_NODE* tree )
 {
-    if ( tree->leaf[0] )
+    if( tree->leaf[0] )
         freeTree( tree->leaf[0] );
 
-    if ( tree->leaf[1] )
+    if( tree->leaf[1] )
         freeTree( tree->leaf[1] );
 
     delete tree->uop;
@@ -795,7 +803,7 @@ void TREE_NODE::SetUop( int aOp, FUNC_CALL_REF aFunc, std::unique_ptr<VAR_REF> a
 }
 
 
-static void prepareTree( LIBEVAL::TREE_NODE *node )
+static void prepareTree( LIBEVAL::TREE_NODE* node )
 {
     node->isVisited = false;
 
@@ -807,10 +815,10 @@ static void prepareTree( LIBEVAL::TREE_NODE *node )
         node->leaf[0]->leaf[1] = nullptr;
     }
 
-    if ( node->leaf[0] )
+    if( node->leaf[0] )
         prepareTree( node->leaf[0] );
 
-    if ( node->leaf[1] )
+    if( node->leaf[1] )
         prepareTree( node->leaf[1] );
 }
 
@@ -828,14 +836,14 @@ static std::vector<TREE_NODE*> squashParamList( TREE_NODE* root )
     }
     else
     {
-        TREE_NODE *n = root;
+        TREE_NODE* n = root;
         do
         {
             if( n->leaf[1] )
-                args.push_back(n->leaf[1]);
+                args.push_back( n->leaf[1] );
 
             n = n->leaf[0];
-        } while ( n && n->op == TR_ARG_LIST );
+        } while( n && n->op == TR_ARG_LIST );
 
         if( n )
             args.push_back( n );
@@ -863,8 +871,7 @@ static bool flattenVarChain( TREE_NODE* aNode, wxString& aResult )
         return true;
     }
 
-    if( aNode->op == TR_STRUCT_REF && aNode->leaf[0] && aNode->leaf[1]
-            && aNode->leaf[1]->op == TR_IDENTIFIER )
+    if( aNode->op == TR_STRUCT_REF && aNode->leaf[0] && aNode->leaf[1] && aNode->leaf[1]->op == TR_IDENTIFIER )
     {
         wxString base;
 
@@ -897,7 +904,7 @@ bool COMPILER::generateUCode( UCODE* aCode, CONTEXT* aPreflightContext )
     {
         std::unique_ptr<VALUE> val = std::make_unique<VALUE>( 1.0 );
         // Empty expression returns true
-        aCode->AddOp( new UOP( TR_UOP_PUSH_VALUE, std::move(val) ) );
+        aCode->AddOp( new UOP( TR_UOP_PUSH_VALUE, std::move( val ) ) );
         return true;
     }
 
@@ -914,7 +921,7 @@ bool COMPILER::generateUCode( UCODE* aCode, CONTEXT* aPreflightContext )
     {
         TREE_NODE* node = stack.back();
 
-        libeval_dbg( 4, "process node %p [op %d] [stack %lu]\n", node, node->op, (unsigned long)stack.size() );
+        libeval_dbg( 4, "process node %p [op %d] [stack %lu]\n", node, node->op, (unsigned long) stack.size() );
 
         // process terminal nodes first
         switch( node->op )
@@ -946,7 +953,7 @@ bool COMPILER::generateUCode( UCODE* aCode, CONTEXT* aPreflightContext )
                 if( node->leaf[0]->value.str )
                     pos -= static_cast<int>( formatNode( node->leaf[0] ).length() );
 
-                reportError( CST_CODEGEN,  _( "Unknown parent of property" ), pos );
+                reportError( CST_CODEGEN, _( "Unknown parent of property" ), pos );
 
                 node->leaf[0]->isVisited = true;
                 node->leaf[1]->isVisited = true;
@@ -958,147 +965,147 @@ bool COMPILER::generateUCode( UCODE* aCode, CONTEXT* aPreflightContext )
 
             switch( node->leaf[1]->op )
             {
-                case TR_IDENTIFIER:
+            case TR_IDENTIFIER:
+            {
+                // leaf[0]: object
+                // leaf[1]: field
+
+                wxString                 propName = formatNode( node->leaf[1] );
+                std::unique_ptr<VAR_REF> vref = aCode->CreateVarRef( itemName, propName );
+
+                if( !vref )
                 {
-                    // leaf[0]: object
-                    // leaf[1]: field
-
-                    wxString propName = formatNode( node->leaf[1] );
-                    std::unique_ptr<VAR_REF> vref = aCode->CreateVarRef( itemName, propName );
-
-                    if( !vref )
-                    {
-                        msg.Printf( _( "Unrecognized item '%s'" ), itemName );
-                        reportError( CST_CODEGEN, msg, node->leaf[0]->srcPos - (int) itemName.length() );
-                    }
-                    else if( vref->GetType() == VT_PARSE_ERROR )
-                    {
-                        msg.Printf( _( "Unrecognized property '%s'" ), propName );
-                        reportError( CST_CODEGEN, msg, node->leaf[1]->srcPos - (int) propName.length() );
-                    }
-
-                    node->leaf[1]->isVisited = true;
-
-                    node->SetUop( TR_UOP_PUSH_VAR, std::move( vref ) );
-                    node->isTerminal = true;
-                    break;
+                    msg.Printf( _( "Unrecognized item '%s'" ), itemName );
+                    reportError( CST_CODEGEN, msg, node->leaf[0]->srcPos - (int) itemName.length() );
                 }
-                case TR_OP_FUNC_CALL:
+                else if( vref->GetType() == VT_PARSE_ERROR )
                 {
-                    // leaf[0]: object
-                    // leaf[1]: TR_OP_FUNC_CALL
-                    //    leaf[0]: function name
-                    //    leaf[1]: parameter
+                    msg.Printf( _( "Unrecognized property '%s'" ), propName );
+                    reportError( CST_CODEGEN, msg, node->leaf[1]->srcPos - (int) propName.length() );
+                }
 
-                    std::unique_ptr<VAR_REF> vref = aCode->CreateVarRef( itemName, "" );
+                node->leaf[1]->isVisited = true;
 
-                    if( !vref )
-                    {
-                        msg.Printf( _( "Unrecognized item '%s'" ), itemName );
-                        reportError( CST_CODEGEN, msg, node->leaf[0]->srcPos - (int) itemName.length() );
-                    }
+                node->SetUop( TR_UOP_PUSH_VAR, std::move( vref ) );
+                node->isTerminal = true;
+                break;
+            }
+            case TR_OP_FUNC_CALL:
+            {
+                // leaf[0]: object
+                // leaf[1]: TR_OP_FUNC_CALL
+                //    leaf[0]: function name
+                //    leaf[1]: parameter
 
-                    wxString functionName = formatNode( node->leaf[1]->leaf[0] );
-                    auto  func = aCode->CreateFuncCall( functionName );
-                    std::vector<TREE_NODE*> params = squashParamList( node->leaf[1]->leaf[1] );
+                std::unique_ptr<VAR_REF> vref = aCode->CreateVarRef( itemName, "" );
 
-                    libeval_dbg( 10, "emit func call: %s\n", functionName );
+                if( !vref )
+                {
+                    msg.Printf( _( "Unrecognized item '%s'" ), itemName );
+                    reportError( CST_CODEGEN, msg, node->leaf[0]->srcPos - (int) itemName.length() );
+                }
 
-                    if( !func )
-                    {
-                        msg.Printf( _( "Unrecognized function '%s'" ), functionName );
-                        reportError( CST_CODEGEN, msg, node->leaf[0]->srcPos + 1 );
-                    }
+                wxString                functionName = formatNode( node->leaf[1]->leaf[0] );
+                auto                    func = aCode->CreateFuncCall( functionName );
+                std::vector<TREE_NODE*> params = squashParamList( node->leaf[1]->leaf[1] );
 
-                    // Expressions have no value until runtime; formatNode() would turn
-                    // them into empty strings and falsely report missing arguments
-                    const bool literalArgs = std::all_of( params.begin(), params.end(),
-                            []( const TREE_NODE* param )
+                libeval_dbg( 10, "emit func call: %s\n", functionName );
+
+                if( !func )
+                {
+                    msg.Printf( _( "Unrecognized function '%s'" ), functionName );
+                    reportError( CST_CODEGEN, msg, node->leaf[0]->srcPos + 1 );
+                }
+
+                // Expressions have no value until runtime; formatNode() would turn
+                // them into empty strings and falsely report missing arguments
+                const bool literalArgs = std::all_of( params.begin(), params.end(),
+                                                      []( const TREE_NODE* param )
+                                                      {
+                                                          return param->op == TR_STRING || param->op == TR_NUMBER;
+                                                      } );
+
+                if( func && literalArgs )
+                {
+                    bool overflow = false;
+
+                    auto previousCallback = aPreflightContext->ExchangeErrorCallback(
+                            [&]( const wxString& aMessage, int aOffset [[maybe_unused]] )
                             {
-                                return param->op == TR_STRING || param->op == TR_NUMBER;
+                                size_t loc = node->leaf[1]->leaf[1]->srcPos;
+                                reportError( CST_CODEGEN, aMessage, (int) loc - 1 );
                             } );
 
-                    if( func && literalArgs )
+                    try
                     {
-                        bool overflow = false;
-
-                        auto previousCallback = aPreflightContext->ExchangeErrorCallback(
-                                [&]( const wxString& aMessage, int aOffset [[maybe_unused]] )
-                                {
-                                    size_t loc = node->leaf[1]->leaf[1]->srcPos;
-                                    reportError( CST_CODEGEN, aMessage, (int) loc - 1 );
-                                } );
-
-                        try
+                        for( TREE_NODE* pnode : params )
                         {
-                            for( TREE_NODE* pnode : params )
-                            {
-                                VALUE* param = aPreflightContext->AllocValue();
-                                param->Set( formatNode( pnode ) );
-                                aPreflightContext->Push( param );
-                            }
-
-                            func( aPreflightContext, vref.get() );
-                            aPreflightContext->Pop();           // return value
-                        }
-                        catch( const CONTEXT::STACK_OVERFLOW& )
-                        {
-                            overflow = true;
-                        }
-                        catch( ... )
-                        {
+                            VALUE* param = aPreflightContext->AllocValue();
+                            param->Set( formatNode( pnode ) );
+                            aPreflightContext->Push( param );
                         }
 
-                        // Each preflight checks one call.
-                        // Also reset the error callback, so we don't leak the local variables
-                        aPreflightContext->ClearStack();
-                        aPreflightContext->SetErrorCallback( std::move( previousCallback ) );
-
-                        if( overflow )
-                            return false;
+                        func( aPreflightContext, vref.get() );
+                        aPreflightContext->Pop(); // return value
+                    }
+                    catch( const CONTEXT::STACK_OVERFLOW& )
+                    {
+                        overflow = true;
+                    }
+                    catch( ... )
+                    {
                     }
 
-                    node->leaf[0]->isVisited = true;
-                    node->leaf[1]->isVisited = true;
-                    node->leaf[1]->leaf[0]->isVisited = true;
-                    node->leaf[1]->leaf[1]->isVisited = true;
+                    // Each preflight checks one call.
+                    // Also reset the error callback, so we don't leak the local variables
+                    aPreflightContext->ClearStack();
+                    aPreflightContext->SetErrorCallback( std::move( previousCallback ) );
 
-                    // Our non-terminal-node stacking algorithm can't handle doubly-nested
-                    // structures so we need to pop a level by replacing the TR_STRUCT_REF with
-                    // a TR_OP_FUNC_CALL and its function parameter
-                    stack.pop_back();
-                    stack.push_back( node->leaf[1] );
-
-                    for( TREE_NODE* pnode : params )
-                        stack.push_back( pnode );
-
-                    node->leaf[1]->SetUop( TR_OP_METHOD_CALL, std::move( func ), std::move( vref ) );
-                    node->isTerminal = false;
-                    break;
+                    if( overflow )
+                        return false;
                 }
 
-                default:
-                    // leaf[0]: object
-                    // leaf[1]: malformed syntax
+                node->leaf[0]->isVisited = true;
+                node->leaf[1]->isVisited = true;
+                node->leaf[1]->leaf[0]->isVisited = true;
+                node->leaf[1]->leaf[1]->isVisited = true;
 
-                    wxString propName = formatNode( node->leaf[1] );
-                    std::unique_ptr<VAR_REF> vref = aCode->CreateVarRef( itemName, propName );
+                // Our non-terminal-node stacking algorithm can't handle doubly-nested
+                // structures so we need to pop a level by replacing the TR_STRUCT_REF with
+                // a TR_OP_FUNC_CALL and its function parameter
+                stack.pop_back();
+                stack.push_back( node->leaf[1] );
 
-                    if( !vref )
-                    {
-                        msg.Printf( _( "Unrecognized item '%s'" ), itemName );
-                        reportError( CST_CODEGEN, msg, node->leaf[0]->srcPos - (int) itemName.length() );
-                    }
+                for( TREE_NODE* pnode : params )
+                    stack.push_back( pnode );
 
-                    msg.Printf( _( "Unrecognized property '%s'" ), propName );
-                    reportError( CST_CODEGEN, msg, node->leaf[0]->srcPos + 1 );
+                node->leaf[1]->SetUop( TR_OP_METHOD_CALL, std::move( func ), std::move( vref ) );
+                node->isTerminal = false;
+                break;
+            }
 
-                    node->leaf[0]->isVisited = true;
-                    node->leaf[1]->isVisited = true;
+            default:
+                // leaf[0]: object
+                // leaf[1]: malformed syntax
 
-                    node->SetUop( TR_UOP_PUSH_VALUE, 0.0, EDA_UNITS::UNSCALED );
-                    node->isTerminal = true;
-                    break;
+                wxString                 propName = formatNode( node->leaf[1] );
+                std::unique_ptr<VAR_REF> vref = aCode->CreateVarRef( itemName, propName );
+
+                if( !vref )
+                {
+                    msg.Printf( _( "Unrecognized item '%s'" ), itemName );
+                    reportError( CST_CODEGEN, msg, node->leaf[0]->srcPos - (int) itemName.length() );
+                }
+
+                msg.Printf( _( "Unrecognized property '%s'" ), propName );
+                reportError( CST_CODEGEN, msg, node->leaf[0]->srcPos + 1 );
+
+                node->leaf[0]->isVisited = true;
+                node->leaf[1]->isVisited = true;
+
+                node->SetUop( TR_UOP_PUSH_VALUE, 0.0, EDA_UNITS::UNSCALED );
+                node->isTerminal = true;
+                break;
             }
 
             break;
@@ -1124,15 +1131,14 @@ bool COMPILER::generateUCode( UCODE* aCode, CONTEXT* aPreflightContext )
 
                 int units = son->value.idx;
                 unitsType = m_unitResolver->GetSupportedUnitsTypes().at( units );
-                value =  m_unitResolver->Convert( formatNode( node ), units );
+                value = m_unitResolver->Convert( formatNode( node ), units );
                 son->isVisited = true;
             }
             else
             {
                 if( !m_unitResolver->GetSupportedUnitsMessage().empty() )
                 {
-                    missingUnitsMsg.Printf( _( "Missing units for '%s'| (%s)" ),
-                                            formatNode( node ),
+                    missingUnitsMsg.Printf( _( "Missing units for '%s'| (%s)" ), formatNode( node ),
                                             m_unitResolver->GetSupportedUnitsMessage() );
                     missingUnitsSrcPos = node->srcPos;
                 }
@@ -1149,7 +1155,7 @@ bool COMPILER::generateUCode( UCODE* aCode, CONTEXT* aPreflightContext )
         case TR_STRING:
         {
             wxString str = formatNode( node );
-            bool isWildcard = str.Contains("?") || str.Contains("*");
+            bool     isWildcard = str.Contains( "?" ) || str.Contains( "*" );
             node->SetUop( TR_UOP_PUSH_VALUE, str, isWildcard );
             node->isTerminal = true;
             break;
@@ -1172,8 +1178,8 @@ bool COMPILER::generateUCode( UCODE* aCode, CONTEXT* aPreflightContext )
 
         default:
             node->SetUop( node->op );
-            node->isTerminal = ( !node->leaf[0] || node->leaf[0]->isVisited )
-                                    && ( !node->leaf[1] || node->leaf[1]->isVisited );
+            node->isTerminal =
+                    ( !node->leaf[0] || node->leaf[0]->isVisited ) && ( !node->leaf[1] || node->leaf[1]->isVisited );
             break;
         }
 
@@ -1232,7 +1238,7 @@ bool COMPILER::generateUCode( UCODE* aCode, CONTEXT* aPreflightContext )
     if( !missingUnitsMsg.IsEmpty() && numericValueCount == 1 )
         reportError( CST_CODEGEN, missingUnitsMsg, missingUnitsSrcPos );
 
-    libeval_dbg(2,"dump: \n%s\n", aCode->Dump().c_str() );
+    libeval_dbg( 2, "dump: \n%s\n", aCode->Dump().c_str() );
 
     return true;
 }
@@ -1308,8 +1314,7 @@ int UOP::Exec( CONTEXT* ctx )
 
         return -1;
 
-    default:
-        break;
+    default: break;
     }
 
 #define AS_DOUBLE( arg ) ( arg ? arg->AsDouble() : 0.0 )
@@ -1332,8 +1337,7 @@ int UOP::Exec( CONTEXT* ctx )
             }
             else if( ctx->HasErrorCallback() )
             {
-                ctx->ReportError( wxString::Format( _( "Type mismatch between '%s' and %lf" ),
-                                                    arg1->AsString(),
+                ctx->ReportError( wxString::Format( _( "Type mismatch between '%s' and %lf" ), arg1->AsString(),
                                                     arg2->AsDouble() ) );
             }
         }
@@ -1348,8 +1352,7 @@ int UOP::Exec( CONTEXT* ctx )
             }
             else if( ctx->HasErrorCallback() )
             {
-                ctx->ReportError( wxString::Format( _( "Type mismatch between %lf and '%s'" ),
-                                                    arg1->AsDouble(),
+                ctx->ReportError( wxString::Format( _( "Type mismatch between %lf and '%s'" ), arg1->AsDouble(),
                                                     arg2->AsString() ) );
             }
         }
@@ -1358,20 +1361,19 @@ int UOP::Exec( CONTEXT* ctx )
         // TODO: (and do this independently of unit specifics - e.g. MM + INCH needs to return one of the dimension
         // TODO: types, but our units framework doesn't currently allow this. Therefore, use some heuristics to
         // TODO: determine the resulting operation unit type for now
-        auto getOpResultUnits =
-                []( const VALUE* aVal1, const VALUE* aVal2 )
-                {
-                    wxCHECK( aVal1 && aVal2, EDA_UNITS::UNSCALED );
+        auto getOpResultUnits = []( const VALUE* aVal1, const VALUE* aVal2 )
+        {
+            wxCHECK( aVal1 && aVal2, EDA_UNITS::UNSCALED );
 
-                    // This condition can occur in, e.g., a unary negation operation
-                    if( aVal1->GetUnits() == EDA_UNITS::UNSCALED && aVal2->GetUnits() != EDA_UNITS::UNSCALED )
-                        return aVal2->GetUnits();
+            // This condition can occur in, e.g., a unary negation operation
+            if( aVal1->GetUnits() == EDA_UNITS::UNSCALED && aVal2->GetUnits() != EDA_UNITS::UNSCALED )
+                return aVal2->GetUnits();
 
-                    if( aVal1->GetUnits() != EDA_UNITS::UNSCALED && aVal2->GetUnits() == EDA_UNITS::UNSCALED )
-                        return aVal1->GetUnits();
+            if( aVal1->GetUnits() != EDA_UNITS::UNSCALED && aVal2->GetUnits() == EDA_UNITS::UNSCALED )
+                return aVal1->GetUnits();
 
-                    return aVal2->GetUnits();
-                };
+            return aVal2->GetUnits();
+        };
 
         EDA_UNITS resultUnits = EDA_UNITS::UNSCALED;
 
@@ -1397,20 +1399,12 @@ int UOP::Exec( CONTEXT* ctx )
             resultUnits = getOpResultUnits( arg1, arg2 );
             break;
 
-        case TR_OP_LESS_EQUAL:
-            result = AS_DOUBLE( arg1 ) <= AS_DOUBLE( arg2 ) ? 1 : 0;
-            break;
+        case TR_OP_LESS_EQUAL: result = AS_DOUBLE( arg1 ) <= AS_DOUBLE( arg2 ) ? 1 : 0; break;
 
-        case TR_OP_GREATER_EQUAL:
-            result = AS_DOUBLE( arg1 ) >= AS_DOUBLE( arg2 ) ? 1 : 0;
-            break;
+        case TR_OP_GREATER_EQUAL: result = AS_DOUBLE( arg1 ) >= AS_DOUBLE( arg2 ) ? 1 : 0; break;
 
-        case TR_OP_LESS:
-            result = AS_DOUBLE( arg1 ) < AS_DOUBLE( arg2 ) ? 1 : 0;
-            break;
-        case TR_OP_GREATER:
-            result = AS_DOUBLE( arg1 ) > AS_DOUBLE( arg2 ) ? 1 : 0;
-            break;
+        case TR_OP_LESS: result = AS_DOUBLE( arg1 ) < AS_DOUBLE( arg2 ) ? 1 : 0; break;
+        case TR_OP_GREATER: result = AS_DOUBLE( arg1 ) > AS_DOUBLE( arg2 ) ? 1 : 0; break;
 
         case TR_OP_EQUAL:
             if( !arg1 || !arg2 )
@@ -1430,17 +1424,11 @@ int UOP::Exec( CONTEXT* ctx )
                 result = arg1->NotEqualTo( ctx, arg2 ) ? 1 : 0;
             break;
 
-        case TR_OP_BOOL_AND:
-            result = AS_DOUBLE( arg1 ) != 0.0 && AS_DOUBLE( arg2 ) != 0.0 ? 1 : 0;
-            break;
+        case TR_OP_BOOL_AND: result = AS_DOUBLE( arg1 ) != 0.0 && AS_DOUBLE( arg2 ) != 0.0 ? 1 : 0; break;
 
-        case TR_OP_BOOL_OR:
-            result = AS_DOUBLE( arg1 ) != 0.0 || AS_DOUBLE( arg2 ) != 0.0 ? 1 : 0;
-            break;
+        case TR_OP_BOOL_OR: result = AS_DOUBLE( arg1 ) != 0.0 || AS_DOUBLE( arg2 ) != 0.0 ? 1 : 0; break;
 
-        default:
-            result = 0.0;
-            break;
+        default: result = 0.0; break;
         }
 
         VALUE* rp = ctx->AllocValue();
@@ -1458,12 +1446,8 @@ int UOP::Exec( CONTEXT* ctx )
 
         switch( m_op )
         {
-        case TR_OP_BOOL_NOT:
-            result = ARG1VALUE != 0.0 ? 0 : 1;
-            break;
-        default:
-            result = ARG1VALUE != 0.0 ? 1 : 0;
-            break;
+        case TR_OP_BOOL_NOT: result = ARG1VALUE != 0.0 ? 0 : 1; break;
+        default: result = ARG1VALUE != 0.0 ? 1 : 0; break;
         }
 
         VALUE* rp = ctx->AllocValue();

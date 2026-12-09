@@ -67,15 +67,15 @@ private:
     static uint64_t toKb( uint64_t aValue );
 
 private:
-    std::atomic_int64_t  m_downloaded;
-    std::atomic_int64_t  m_downloadTotal;
+    std::atomic_int64_t m_downloaded;
+    std::atomic_int64_t m_downloadTotal;
 
-    std::atomic_int64_t  m_currentProgress;
-    std::atomic_int64_t  m_currentProgressTotal;
+    std::atomic_int64_t m_currentProgress;
+    std::atomic_int64_t m_currentProgressTotal;
 
-    std::atomic_bool     m_finished;
+    std::atomic_bool m_finished;
 
-    std::vector< std::pair<wxString, SEVERITY> > m_reports;
+    std::vector<std::pair<wxString, SEVERITY>> m_reports;
 
     wxWindowDisabler m_disabler;
 

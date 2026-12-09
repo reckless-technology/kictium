@@ -47,15 +47,14 @@ const wxString DESIGN_BLOCK_IO_MGR::ShowType( DESIGN_BLOCK_FILE_T aFileType )
     // locale-independent. "KiCad" is a product name and is never translated.
     switch( aFileType )
     {
-    case KICAD_SEXP:   return wxT( "KiCad" );
+    case KICAD_SEXP: return wxT( "KiCad" );
     case NESTED_TABLE: return LIBRARY_TABLE_ROW::TABLE_TYPE_NAME;
-    default:           return wxString::Format( wxT( "UNKNOWN (%d)" ), aFileType );
+    default: return wxString::Format( wxT( "UNKNOWN (%d)" ), aFileType );
     }
 }
 
 
-DESIGN_BLOCK_IO_MGR::DESIGN_BLOCK_FILE_T
-DESIGN_BLOCK_IO_MGR::EnumFromStr( const wxString& aFileType )
+DESIGN_BLOCK_IO_MGR::DESIGN_BLOCK_FILE_T DESIGN_BLOCK_IO_MGR::EnumFromStr( const wxString& aFileType )
 {
     if( aFileType.CmpNoCase( wxT( "KiCad" ) ) == 0 )
         return DESIGN_BLOCK_FILE_T::KICAD_SEXP;
@@ -76,14 +75,14 @@ DESIGN_BLOCK_IO* DESIGN_BLOCK_IO_MGR::FindPlugin( DESIGN_BLOCK_FILE_T aFileType 
 {
     switch( aFileType )
     {
-    case KICAD_SEXP:  return new DESIGN_BLOCK_IO();
-    default:          return nullptr;
+    case KICAD_SEXP: return new DESIGN_BLOCK_IO();
+    default: return nullptr;
     }
 }
 
 
-DESIGN_BLOCK_IO_MGR::DESIGN_BLOCK_FILE_T
-DESIGN_BLOCK_IO_MGR::GuessPluginTypeFromLibPath( const wxString& aLibPath, int aCtl )
+DESIGN_BLOCK_IO_MGR::DESIGN_BLOCK_FILE_T DESIGN_BLOCK_IO_MGR::GuessPluginTypeFromLibPath( const wxString& aLibPath,
+                                                                                          int             aCtl )
 {
     LIBRARY_TABLE_PARSER parser;
 
@@ -91,7 +90,7 @@ DESIGN_BLOCK_IO_MGR::GuessPluginTypeFromLibPath( const wxString& aLibPath, int a
         return NESTED_TABLE;
 
     if( IO_RELEASER<DESIGN_BLOCK_IO>( FindPlugin( KICAD_SEXP ) )->CanReadLibrary( aLibPath )
-            && aCtl != KICTL_NONKICAD_ONLY )
+        && aCtl != KICTL_NONKICAD_ONLY )
     {
         return KICAD_SEXP;
     }
@@ -100,9 +99,8 @@ DESIGN_BLOCK_IO_MGR::GuessPluginTypeFromLibPath( const wxString& aLibPath, int a
 }
 
 
-bool DESIGN_BLOCK_IO_MGR::ConvertLibrary( std::map<std::string, UTF8>* aOldFileProps,
-                                          const wxString&              aOldFilePath,
-                                          const wxString&              aNewFilePath )
+bool DESIGN_BLOCK_IO_MGR::ConvertLibrary( std::map<std::string, UTF8>* aOldFileProps, const wxString& aOldFilePath,
+                                          const wxString& aNewFilePath )
 {
     DESIGN_BLOCK_IO_MGR::DESIGN_BLOCK_FILE_T oldFileType =
             DESIGN_BLOCK_IO_MGR::GuessPluginTypeFromLibPath( aOldFilePath );
@@ -204,7 +202,8 @@ void DESIGN_BLOCK_IO::CreateLibrary( const wxString&                    aLibrary
     if( !dir.Mkdir() )
     {
         THROW_IO_ERRORF( _( "Library path '%s' could not be created.\n\n"
-                            "Make sure you have write permissions and try again." ), dir.GetPath() );
+                            "Make sure you have write permissions and try again." ),
+                         dir.GetPath() );
     }
 }
 
@@ -242,8 +241,7 @@ bool DESIGN_BLOCK_IO::DeleteLibrary( const wxString&                    aLibrary
 
             if( tmp.GetExt() != FILEEXT::KiCadDesignBlockPathExtension )
             {
-                THROW_IO_ERRORF( _( "Unexpected folder '%s' found in library path '%s'." ),
-                                 dirs[i].GetData(),
+                THROW_IO_ERRORF( _( "Unexpected folder '%s' found in library path '%s'." ), dirs[i].GetData(),
                                  aLibraryPath.GetData() );
             }
         }
@@ -270,8 +268,8 @@ bool DESIGN_BLOCK_IO::DeleteLibrary( const wxString&                    aLibrary
 }
 
 
-void DESIGN_BLOCK_IO::DesignBlockEnumerate( wxArrayString&  aDesignBlockNames,
-                                            const wxString& aLibraryPath, bool aBestEfforts [[maybe_unused]],
+void DESIGN_BLOCK_IO::DesignBlockEnumerate( wxArrayString& aDesignBlockNames, const wxString& aLibraryPath,
+                                            bool                               aBestEfforts [[maybe_unused]],
                                             const std::map<std::string, UTF8>* aProperties [[maybe_unused]] )
 {
     // From the starting directory, look for all directories ending in the .kicad_block extension
@@ -292,14 +290,13 @@ void DESIGN_BLOCK_IO::DesignBlockEnumerate( wxArrayString&  aDesignBlockNames,
 }
 
 
-DESIGN_BLOCK* DESIGN_BLOCK_IO::DesignBlockLoad( const wxString& aLibraryPath,
-                                                const wxString& aDesignBlockName, bool aKeepUUID [[maybe_unused]],
+DESIGN_BLOCK* DESIGN_BLOCK_IO::DesignBlockLoad( const wxString& aLibraryPath, const wxString& aDesignBlockName,
+                                                bool                               aKeepUUID [[maybe_unused]],
                                                 const std::map<std::string, UTF8>* aProperties [[maybe_unused]] )
 {
     wxString dbPath = aLibraryPath + wxFileName::GetPathSeparator() + aDesignBlockName + wxT( "." )
                       + FILEEXT::KiCadDesignBlockPathExtension + wxFileName::GetPathSeparator();
-    wxString dbSchPath = dbPath + aDesignBlockName + wxT( "." )
-                         + FILEEXT::KiCadSchematicFileExtension;
+    wxString dbSchPath = dbPath + aDesignBlockName + wxT( "." ) + FILEEXT::KiCadSchematicFileExtension;
     wxString dbPcbPath = dbPath + aDesignBlockName + wxT( "." ) + FILEEXT::KiCadPcbFileExtension;
     wxString dbMetadataPath = dbPath + aDesignBlockName + wxT( "." ) + FILEEXT::JsonFileExtension;
 
@@ -357,8 +354,7 @@ DESIGN_BLOCK* DESIGN_BLOCK_IO::DesignBlockLoad( const wxString& aLibraryPath,
 }
 
 
-bool DESIGN_BLOCK_IO::DesignBlockExists( const wxString&                    aLibraryPath,
-                                         const wxString&                    aDesignBlockName,
+bool DESIGN_BLOCK_IO::DesignBlockExists( const wxString& aLibraryPath, const wxString& aDesignBlockName,
                                          const std::map<std::string, UTF8>* aProperties [[maybe_unused]] )
 {
     wxString dbPath = aLibraryPath + wxFileName::GetPathSeparator() + aDesignBlockName + wxT( "." )
@@ -368,8 +364,7 @@ bool DESIGN_BLOCK_IO::DesignBlockExists( const wxString&                    aLib
 }
 
 
-void DESIGN_BLOCK_IO::DesignBlockSave( const wxString&                    aLibraryPath,
-                                       const DESIGN_BLOCK*                aDesignBlock,
+void DESIGN_BLOCK_IO::DesignBlockSave( const wxString& aLibraryPath, const DESIGN_BLOCK* aDesignBlock,
                                        const std::map<std::string, UTF8>* aProperties [[maybe_unused]] )
 {
     // Make sure we have a valid LIB_ID or we can't save the design block
@@ -389,10 +384,8 @@ void DESIGN_BLOCK_IO::DesignBlockSave( const wxString&                    aLibra
         THROW_IO_ERRORF( _( "Board source file '%s' does not exist." ), boardFile.GetFullPath() );
 
     // Create the design block folder
-    wxFileName dbFolder( aLibraryPath + wxFileName::GetPathSeparator()
-                         + aDesignBlock->GetLibId().GetLibItemName() + wxT( "." )
-                         + FILEEXT::KiCadDesignBlockPathExtension
-                         + wxFileName::GetPathSeparator() );
+    wxFileName dbFolder( aLibraryPath + wxFileName::GetPathSeparator() + aDesignBlock->GetLibId().GetLibItemName()
+                         + wxT( "." ) + FILEEXT::KiCadDesignBlockPathExtension + wxFileName::GetPathSeparator() );
 
     if( !dbFolder.DirExists() )
     {
@@ -414,8 +407,7 @@ void DESIGN_BLOCK_IO::DesignBlockSave( const wxString&                    aLibra
             if( !wxCopyFile( schematicFile.GetFullPath(), dbSchematicFile ) )
             {
                 THROW_IO_ERRORF( _( "Schematic file '%s' could not be saved as design block at '%s'." ),
-                                 schematicFile.GetFullPath(),
-                                 dbSchematicFile );
+                                 schematicFile.GetFullPath(), dbSchematicFile );
             }
         }
     }
@@ -434,14 +426,13 @@ void DESIGN_BLOCK_IO::DesignBlockSave( const wxString&                    aLibra
             if( !wxCopyFile( boardFile.GetFullPath(), dbBoardFile ) )
             {
                 THROW_IO_ERRORF( _( "Board file '%s' could not be saved as design block at '%s'." ),
-                                 boardFile.GetFullPath(),
-                                 dbBoardFile );
+                                 boardFile.GetFullPath(), dbBoardFile );
             }
         }
     }
 
-    wxString dbMetadataFile = dbFolder.GetFullPath() + aDesignBlock->GetLibId().GetLibItemName()
-                              + wxT( "." ) + FILEEXT::JsonFileExtension;
+    wxString dbMetadataFile = dbFolder.GetFullPath() + aDesignBlock->GetLibId().GetLibItemName() + wxT( "." )
+                              + FILEEXT::JsonFileExtension;
 
     // Write the metadata file
     nlohmann::ordered_json dbMetadata;
@@ -473,8 +464,8 @@ void DESIGN_BLOCK_IO::DesignBlockSave( const wxString&                    aLibra
 void DESIGN_BLOCK_IO::DesignBlockDelete( const wxString& aLibPath, const wxString& aDesignBlockName,
                                          const std::map<std::string, UTF8>* aProperties [[maybe_unused]] )
 {
-    wxFileName dbDir = wxFileName( aLibPath + wxFileName::GetPathSeparator() + aDesignBlockName
-                                   + wxT( "." ) + FILEEXT::KiCadDesignBlockPathExtension );
+    wxFileName dbDir = wxFileName( aLibPath + wxFileName::GetPathSeparator() + aDesignBlockName + wxT( "." )
+                                   + FILEEXT::KiCadDesignBlockPathExtension );
 
     if( !wxFileName::DirExists( dbDir.GetFullPath() ) )
         THROW_IO_ERRORF( _( "Design block '%s' does not exist." ), dbDir.GetFullName() );

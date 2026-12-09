@@ -56,8 +56,7 @@ bool equivalent( SIM_MODEL::DEVICE_T a, SIM_MODEL::DEVICE_T b )
 {
     // A helper to handle SPICE's use of 'E' and 'H' for voltage sources and 'F' and 'G' for
     // current sources
-    return a == b
-           || SIM_MODEL::DeviceInfo( a ).description == SIM_MODEL::DeviceInfo( b ).description;
+    return a == b || SIM_MODEL::DeviceInfo( a ).description == SIM_MODEL::DeviceInfo( b ).description;
 };
 
 
@@ -82,7 +81,7 @@ DIALOG_SIM_MODEL<T>::DIALOG_SIM_MODEL( wxWindow* aParent, EDA_BASE_FRAME* aFrame
     m_browseButton->SetBitmap( KiBitmapBundle( BITMAPS::small_folder ) );
     m_infoBar->AddCloseButton();
 
-    if constexpr (std::is_same_v<T, SCH_SYMBOL>)
+    if constexpr( std::is_same_v<T, SCH_SYMBOL> )
     {
         SCH_SYMBOL* symbol = static_cast<SCH_SYMBOL*>( &aSymbol );
         m_filesStack.push_back( symbol->Schematic()->GetEmbeddedFiles() );
@@ -90,7 +89,7 @@ DIALOG_SIM_MODEL<T>::DIALOG_SIM_MODEL( wxWindow* aParent, EDA_BASE_FRAME* aFrame
         if( symbol->GetLibSymbolRef() )
             symbol->GetLibSymbolRef()->AppendParentEmbeddedFiles( m_filesStack );
     }
-    else if constexpr (std::is_same_v<T, LIB_SYMBOL>)
+    else if constexpr( std::is_same_v<T, LIB_SYMBOL> )
     {
         LIB_SYMBOL* symbol = static_cast<LIB_SYMBOL*>( &aSymbol );
         symbol->AppendParentEmbeddedFiles( m_filesStack );
@@ -187,8 +186,8 @@ bool DIALOG_SIM_MODEL<T>::TransferDataToWindow()
     WX_STRING_REPORTER reporter;
 
     // Infer RLC and VI models if they aren't specified
-    if( SIM_MODEL::InferSimModel( m_symbol, &m_fields, false, 0, SIM_VALUE_GRAMMAR::NOTATION::SI,
-                                  &deviceType, &modelType, &modelParams, &pinMap ) )
+    if( SIM_MODEL::InferSimModel( m_symbol, &m_fields, false, 0, SIM_VALUE_GRAMMAR::NOTATION::SI, &deviceType,
+                                  &modelType, &modelParams, &pinMap ) )
     {
         SetFieldValue( m_fields, SIM_DEVICE_FIELD, deviceType.ToStdString() );
 
@@ -210,7 +209,7 @@ bool DIALOG_SIM_MODEL<T>::TransferDataToWindow()
         valueField->SetText( wxT( "${SIM.PARAMS}" ) );
     }
 
-    wxString libraryFilename = GetFieldValue( &m_fields, SIM_LIBRARY::LIBRARY_FIELD, true, 0 );
+    wxString   libraryFilename = GetFieldValue( &m_fields, SIM_LIBRARY::LIBRARY_FIELD, true, 0 );
     wxFileName tmp( libraryFilename );
 
     if( !tmp.GetFullName().IsEmpty() )
@@ -305,11 +304,9 @@ bool DIALOG_SIM_MODEL<T>::TransferDataToWindow()
 
                 // SetIbisModel derives the IO mode from KIBIS_MODEL::m_type
                 // (Series / Series_switch override the differential layout).
-                auto ibisLibrary = static_cast<const SIM_LIBRARY_IBIS*>( library() );
-                std::string pinNum = GetFieldValue( &m_fields, SIM_LIBRARY_IBIS::PIN_FIELD,
-                                                    true, 0 );
-                std::string modelNm = GetFieldValue( &m_fields, SIM_LIBRARY_IBIS::MODEL_FIELD,
-                                                     true, 0 );
+                auto        ibisLibrary = static_cast<const SIM_LIBRARY_IBIS*>( library() );
+                std::string pinNum = GetFieldValue( &m_fields, SIM_LIBRARY_IBIS::PIN_FIELD, true, 0 );
+                std::string modelNm = GetFieldValue( &m_fields, SIM_LIBRARY_IBIS::MODEL_FIELD, true, 0 );
 
                 if( ibisLibrary && !pinNum.empty() && !modelNm.empty() )
                     ibismodel->SetIbisModel( *ibisLibrary, pinNum, modelNm );
@@ -317,7 +314,7 @@ bool DIALOG_SIM_MODEL<T>::TransferDataToWindow()
         }
     }
     else if( !GetFieldValue( &m_fields, SIM_DEVICE_FIELD, false, 0 ).empty()
-                || !GetFieldValue( &m_fields, SIM_DEVICE_SUBTYPE_FIELD, false, 0 ).empty() )
+             || !GetFieldValue( &m_fields, SIM_DEVICE_SUBTYPE_FIELD, false, 0 ).empty() )
     {
         // The model is sourced from the instance.
         m_rbBuiltinModel->SetValue( true );
@@ -338,8 +335,8 @@ bool DIALOG_SIM_MODEL<T>::TransferDataToWindow()
 
             if( reporter.HasMessage() )
             {
-                DisplayErrorMessage( this, _( "Failed to read simulation model from fields." )
-                                                   + wxT( "\n\n" ) + reporter.GetMessages() );
+                DisplayErrorMessage( this, _( "Failed to read simulation model from fields." ) + wxT( "\n\n" )
+                                                   + reporter.GetMessages() );
             }
         }
         else
@@ -377,7 +374,7 @@ bool DIALOG_SIM_MODEL<T>::TransferDataFromWindow()
     if( !DIALOG_SIM_MODEL_BASE::TransferDataFromWindow() )
         return false;
 
-    SIM_MODEL& model = curModel();
+    SIM_MODEL&  model = curModel();
     std::string path;
     std::string name;
 
@@ -409,8 +406,7 @@ bool DIALOG_SIM_MODEL<T>::TransferDataFromWindow()
         if( m_modelListBoxEntryToLibraryIdx.contains( sel ) )
             idx = m_modelListBoxEntryToLibraryIdx.at( sel );
 
-        auto* ibismodel =
-                static_cast<SIM_MODEL_IBIS*>( &m_libraryModelsMgr.GetModels().at( idx ).get() );
+        auto* ibismodel = static_cast<SIM_MODEL_IBIS*>( &m_libraryModelsMgr.GetModels().at( idx ).get() );
 
         if( ibismodel )
         {
@@ -454,8 +450,7 @@ bool DIALOG_SIM_MODEL<T>::TransferDataFromWindow()
 
     curModel().WriteFields( m_fields );
 
-    RestoreInferredValue( m_fields, m_inferredValueRestore, m_inferredValueOverwritten,
-                          model.IsStoredInValue() );
+    RestoreInferredValue( m_fields, m_inferredValueRestore, m_inferredValueOverwritten, model.IsStoredInValue() );
 
     // Decomposition is a component-level choice and is independent of the model fields written
     // above.  Only multi-unit symbols expose it; write it after WriteFields() so it is preserved.
@@ -467,16 +462,14 @@ bool DIALOG_SIM_MODEL<T>::TransferDataFromWindow()
         {
             decomposition.mode = SIM_DECOMPOSITION::MODE::REPEAT_PER_UNIT;
 
-            wxStringTokenizer sharedTokens( m_sharedPinsText->GetValue(), wxS( ", \t" ),
-                                            wxTOKEN_STRTOK );
+            wxStringTokenizer sharedTokens( m_sharedPinsText->GetValue(), wxS( ", \t" ), wxTOKEN_STRTOK );
 
             while( sharedTokens.HasMoreTokens() )
                 decomposition.sharedModelPins.push_back( sharedTokens.GetNextToken() );
         }
 
         // Whole-device formats to an empty string, which clears any previous repeat selection.
-        SetFieldValue( m_fields, SIM_DECOMPOSITION_FIELD, decomposition.Format().ToStdString(),
-                       false );
+        SetFieldValue( m_fields, SIM_DECOMPOSITION_FIELD, decomposition.Format().ToStdString(), false );
     }
 
     return true;
@@ -484,9 +477,8 @@ bool DIALOG_SIM_MODEL<T>::TransferDataFromWindow()
 
 
 template <typename T>
-void DIALOG_SIM_MODEL<T>::RestoreInferredValue( std::vector<SCH_FIELD>& aFields,
-                                                const wxString& aOriginalValue, bool aOverwritten,
-                                                bool aStoredInValue )
+void DIALOG_SIM_MODEL<T>::RestoreInferredValue( std::vector<SCH_FIELD>& aFields, const wxString& aOriginalValue,
+                                                bool aOverwritten, bool aStoredInValue )
 {
     if( !aOverwritten || aStoredInValue )
         return;
@@ -508,8 +500,8 @@ void DIALOG_SIM_MODEL<T>::updateDecompositionControls()
 
     if( multiUnit )
     {
-        SIM_DECOMPOSITION decomposition = SIM_DECOMPOSITION::Parse(
-                GetFieldValue( &m_fields, SIM_DECOMPOSITION_FIELD, false, 0 ) );
+        SIM_DECOMPOSITION decomposition =
+                SIM_DECOMPOSITION::Parse( GetFieldValue( &m_fields, SIM_DECOMPOSITION_FIELD, false, 0 ) );
 
         bool repeat = decomposition.mode == SIM_DECOMPOSITION::MODE::REPEAT_PER_UNIT;
 
@@ -615,16 +607,13 @@ void DIALOG_SIM_MODEL<T>::updateIbisWidgets( SIM_MODEL* aModel )
 
         if( isIbisLoaded() )
         {
-            for( SIM_MODEL::TYPE type : { SIM_MODEL::TYPE::KIBIS_DEVICE,
-                                          SIM_MODEL::TYPE::KIBIS_DRIVER_DC,
-                                          SIM_MODEL::TYPE::KIBIS_DRIVER_RECT,
-                                          SIM_MODEL::TYPE::KIBIS_DRIVER_PRBS } )
+            for( SIM_MODEL::TYPE type : { SIM_MODEL::TYPE::KIBIS_DEVICE, SIM_MODEL::TYPE::KIBIS_DRIVER_DC,
+                                          SIM_MODEL::TYPE::KIBIS_DRIVER_RECT, SIM_MODEL::TYPE::KIBIS_DRIVER_PRBS } )
             {
                 SIM_MODEL::DEVICE_T deviceType = SIM_MODEL::TypeInfo( type ).deviceType;
-                const std::string& deviceTypeDesc = SIM_MODEL::DeviceInfo( deviceType ).description;
+                const std::string&  deviceTypeDesc = SIM_MODEL::DeviceInfo( deviceType ).description;
 
-                if( deviceType == aModel->GetDeviceType()
-                    || deviceTypeDesc == aModel->GetDeviceInfo().description )
+                if( deviceType == aModel->GetDeviceType() || deviceTypeDesc == aModel->GetDeviceInfo().description )
                 {
                     m_waveformChoice->Append( SIM_MODEL::TypeInfo( type ).description );
 
@@ -664,19 +653,16 @@ void DIALOG_SIM_MODEL<T>::updateBuiltinModelWidgets( SIM_MODEL* aModel )
 
             for( SIM_MODEL::TYPE type : SIM_MODEL::TYPE_ITERATOR() )
             {
-                if( type == SIM_MODEL::TYPE::KIBIS_DEVICE
-                        || type == SIM_MODEL::TYPE::KIBIS_DRIVER_DC
-                        || type == SIM_MODEL::TYPE::KIBIS_DRIVER_RECT
-                        || type == SIM_MODEL::TYPE::KIBIS_DRIVER_PRBS )
+                if( type == SIM_MODEL::TYPE::KIBIS_DEVICE || type == SIM_MODEL::TYPE::KIBIS_DRIVER_DC
+                    || type == SIM_MODEL::TYPE::KIBIS_DRIVER_RECT || type == SIM_MODEL::TYPE::KIBIS_DRIVER_PRBS )
                 {
                     continue;
                 }
 
                 SIM_MODEL::DEVICE_T deviceType = SIM_MODEL::TypeInfo( type ).deviceType;
-                const std::string& deviceTypeDesc = SIM_MODEL::DeviceInfo( deviceType ).description;
+                const std::string&  deviceTypeDesc = SIM_MODEL::DeviceInfo( deviceType ).description;
 
-                if( deviceType == aModel->GetDeviceType()
-                    || deviceTypeDesc == aModel->GetDeviceInfo().description )
+                if( deviceType == aModel->GetDeviceType() || deviceTypeDesc == aModel->GetDeviceInfo().description )
                 {
                     m_deviceSubtypeChoice->Append( SIM_MODEL::TypeInfo( type ).description );
 
@@ -701,8 +687,7 @@ void DIALOG_SIM_MODEL<T>::updateBuiltinModelWidgets( SIM_MODEL* aModel )
 
         m_saveInValueCheckbox->SetLabel( wxString::Format( _( "Save parameter '%s (%s)' in Value "
                                                               "field" ),
-                                                           primary.info.description,
-                                                           primary.info.name ) );
+                                                           primary.info.description, primary.info.name ) );
         m_saveInValueCheckbox->Enable( true );
     }
     else
@@ -998,9 +983,7 @@ bool DIALOG_SIM_MODEL<T>::loadLibrary( const wxString& aLibraryPath, REPORTER& a
 
     if( !modelNameExists )
     {
-        m_infoBar->ShowMessage( wxString::Format( _( "No model named '%s' in '%s'." ),
-                                                  modelName,
-                                                  aLibraryPath ) );
+        m_infoBar->ShowMessage( wxString::Format( _( "No model named '%s' in '%s'." ), modelName, aLibraryPath ) );
         return false;
     }
 
@@ -1017,7 +1000,7 @@ bool DIALOG_SIM_MODEL<T>::loadLibrary( const wxString& aLibraryPath, REPORTER& a
 
     if( m_modelListBox->GetSelection() < 0 && m_modelListBox->GetCount() > 0 )
     {
-        m_modelListBox->SetSelection( 0 );  // WARNING: SetSelection() does NOT fire events
+        m_modelListBox->SetSelection( 0 ); // WARNING: SetSelection() does NOT fire events
         wxCommandEvent dummy;
         onModelNameChoice( dummy );
     }
@@ -1097,13 +1080,10 @@ void DIALOG_SIM_MODEL<T>::addParamPropertyIfRelevant( SIM_MODEL* aModel, int aPa
         m_paramGrid->AppendIn( "Flags", newParamProperty( aModel, aParamIndex ) );
         break;
 
-    default:
-        m_paramGrid->Insert( m_firstCategory, newParamProperty( aModel, aParamIndex ) );
-        break;
+    default: m_paramGrid->Insert( m_firstCategory, newParamProperty( aModel, aParamIndex ) ); break;
 
     case CATEGORY::INITIAL_CONDITIONS:
-    case CATEGORY::SUPERFLUOUS:
-        return;
+    case CATEGORY::SUPERFLUOUS: return;
     }
 }
 
@@ -1112,7 +1092,7 @@ template <typename T>
 wxPGProperty* DIALOG_SIM_MODEL<T>::newParamProperty( SIM_MODEL* aModel, int aParamIndex ) const
 {
     const SIM_MODEL::PARAM& param = aModel->GetParam( aParamIndex );
-    wxString paramDescription;
+    wxString                paramDescription;
 
     if( param.info.description == "" )
         paramDescription = wxString::Format( "%s", param.info.name );
@@ -1129,8 +1109,7 @@ wxPGProperty* DIALOG_SIM_MODEL<T>::newParamProperty( SIM_MODEL* aModel, int aPar
         break;
 
     case SIM_VALUE::TYPE_INT:
-        prop = new SIM_STRING_PROPERTY( paramDescription, param.info.name, *aModel, aParamIndex,
-                                        SIM_VALUE::TYPE_INT );
+        prop = new SIM_STRING_PROPERTY( paramDescription, param.info.name, *aModel, aParamIndex, SIM_VALUE::TYPE_INT );
         break;
 
     case SIM_VALUE::TYPE_FLOAT:
@@ -1138,14 +1117,14 @@ wxPGProperty* DIALOG_SIM_MODEL<T>::newParamProperty( SIM_MODEL* aModel, int aPar
                                         SIM_VALUE::TYPE_FLOAT );
         break;
 
-    //case TYPE_COMPLEX:
-    //  break;
+        //case TYPE_COMPLEX:
+        //  break;
 
     case SIM_VALUE::TYPE_STRING:
         // Special case: K-line mutual inductance statement parameters l1 and l2 are references
         // to other inductors in the circuit.
         if( dynamic_cast<SIM_MODEL_L_MUTUAL*>( aModel ) != nullptr
-                    && ( param.info.name == "l1" || param.info.name == "l2" ) )
+            && ( param.info.name == "l1" || param.info.name == "l2" ) )
         {
             wxArrayString inductors;
 
@@ -1176,8 +1155,7 @@ wxPGProperty* DIALOG_SIM_MODEL<T>::newParamProperty( SIM_MODEL* aModel, int aPar
             }
             else
             {
-                prop = new SIM_ENUM_PROPERTY( paramDescription, param.info.name, *aModel, aParamIndex,
-                                              inductors );
+                prop = new SIM_ENUM_PROPERTY( paramDescription, param.info.name, *aModel, aParamIndex, inductors );
             }
         }
         else if( param.info.enumValues.empty() )
@@ -1192,14 +1170,11 @@ wxPGProperty* DIALOG_SIM_MODEL<T>::newParamProperty( SIM_MODEL* aModel, int aPar
             for( const std::string& string : aModel->GetParam( aParamIndex ).info.enumValues )
                 values.Add( string );
 
-            prop = new SIM_ENUM_PROPERTY( paramDescription, param.info.name, *aModel, aParamIndex,
-                                          values );
+            prop = new SIM_ENUM_PROPERTY( paramDescription, param.info.name, *aModel, aParamIndex, values );
         }
         break;
 
-    default:
-        prop = new wxStringProperty( paramDescription, param.info.name );
-        break;
+    default: prop = new wxStringProperty( paramDescription, param.info.name ); break;
     }
 
     prop->SetAttribute( wxPG_ATTR_UNITS, wxString::FromUTF8( param.info.unit.c_str() ) );
@@ -1211,14 +1186,14 @@ wxPGProperty* DIALOG_SIM_MODEL<T>::newParamProperty( SIM_MODEL* aModel, int aPar
 
     switch( param.info.type )
     {
-    case SIM_VALUE::TYPE_BOOL:           typeStr = wxT( "Bool"           ); break;
-    case SIM_VALUE::TYPE_INT:            typeStr = wxT( "Int"            ); break;
-    case SIM_VALUE::TYPE_FLOAT:          typeStr = wxT( "Float"          ); break;
-    case SIM_VALUE::TYPE_COMPLEX:        typeStr = wxT( "Complex"        ); break;
-    case SIM_VALUE::TYPE_STRING:         typeStr = wxT( "String"         ); break;
-    case SIM_VALUE::TYPE_BOOL_VECTOR:    typeStr = wxT( "Bool Vector"    ); break;
-    case SIM_VALUE::TYPE_INT_VECTOR:     typeStr = wxT( "Int Vector"     ); break;
-    case SIM_VALUE::TYPE_FLOAT_VECTOR:   typeStr = wxT( "Float Vector"   ); break;
+    case SIM_VALUE::TYPE_BOOL: typeStr = wxT( "Bool" ); break;
+    case SIM_VALUE::TYPE_INT: typeStr = wxT( "Int" ); break;
+    case SIM_VALUE::TYPE_FLOAT: typeStr = wxT( "Float" ); break;
+    case SIM_VALUE::TYPE_COMPLEX: typeStr = wxT( "Complex" ); break;
+    case SIM_VALUE::TYPE_STRING: typeStr = wxT( "String" ); break;
+    case SIM_VALUE::TYPE_BOOL_VECTOR: typeStr = wxT( "Bool Vector" ); break;
+    case SIM_VALUE::TYPE_INT_VECTOR: typeStr = wxT( "Int Vector" ); break;
+    case SIM_VALUE::TYPE_FLOAT_VECTOR: typeStr = wxT( "Float Vector" ); break;
     case SIM_VALUE::TYPE_COMPLEX_VECTOR: typeStr = wxT( "Complex Vector" ); break;
     }
 
@@ -1336,7 +1311,7 @@ int DIALOG_SIM_MODEL<T>::getModelPinIndex( const wxString& aModelPinString ) con
 template <typename T>
 void DIALOG_SIM_MODEL<T>::onRadioButton( wxCommandEvent& aEvent [[maybe_unused]] )
 {
-    m_prevModel = nullptr;  // Ensure the Model panel will be rebuild after updating other params.
+    m_prevModel = nullptr; // Ensure the Model panel will be rebuild after updating other params.
     updateWidgets();
 }
 
@@ -1379,7 +1354,7 @@ void DIALOG_SIM_MODEL<T>::onLibraryPathTextKillFocus( wxFocusEvent& aEvent )
                 onLibraryPathTextEnter( dummy );
             } );
 
-    aEvent.Skip();  // mandatory in wxFocusEvent events
+    aEvent.Skip(); // mandatory in wxFocusEvent events
 }
 
 
@@ -1457,16 +1432,12 @@ void DIALOG_SIM_MODEL<T>::onFilterCharHook( wxKeyEvent& aKeyStroke )
 
         break;
 
-    case WXK_RETURN:
-        wxPostEvent( this, wxCommandEvent( wxEVT_COMMAND_BUTTON_CLICKED, wxID_OK ) );
-        return;
+    case WXK_RETURN: wxPostEvent( this, wxCommandEvent( wxEVT_COMMAND_BUTTON_CLICKED, wxID_OK ) ); return;
 
-    default:
-        aKeyStroke.Skip();
-        return;
+    default: aKeyStroke.Skip(); return;
     }
 
-    m_modelListBox->SetSelection( sel );  // WARNING: SetSelection() does NOT fire events
+    m_modelListBox->SetSelection( sel ); // WARNING: SetSelection() does NOT fire events
     wxCommandEvent dummy;
     onModelNameChoice( dummy );
 }
@@ -1475,7 +1446,7 @@ void DIALOG_SIM_MODEL<T>::onFilterCharHook( wxKeyEvent& aKeyStroke )
 template <typename T>
 void DIALOG_SIM_MODEL<T>::onModelFilter( wxCommandEvent& aEvent [[maybe_unused]] )
 {
-    if( library() == nullptr )  // No library loaded
+    if( library() == nullptr ) // No library loaded
         return;
 
     wxArrayString modelNames;
@@ -1499,7 +1470,7 @@ void DIALOG_SIM_MODEL<T>::onModelFilter( wxCommandEvent& aEvent [[maybe_unused]]
     {
         if( !m_modelListBox->SetStringSelection( current ) )
         {
-            m_modelListBox->SetSelection( 0 );  // WARNING: SetSelection() does NOT fire events
+            m_modelListBox->SetSelection( 0 ); // WARNING: SetSelection() does NOT fire events
             wxCommandEvent dummy;
             onModelNameChoice( dummy );
         }
@@ -1512,7 +1483,7 @@ void DIALOG_SIM_MODEL<T>::onModelNameChoice( wxCommandEvent& aEvent [[maybe_unus
 {
     if( isIbisLoaded() )
     {
-        wxArrayString    pinLabels;
+        wxArrayString   pinLabels;
         SIM_MODEL_IBIS* modelkibis = dynamic_cast<SIM_MODEL_IBIS*>( &curModel() );
 
         wxCHECK2( modelkibis, return );
@@ -1528,11 +1499,10 @@ void DIALOG_SIM_MODEL<T>::onModelNameChoice( wxCommandEvent& aEvent [[maybe_unus
 
     m_rbLibraryModel->SetValue( true );
 
-    if( SIM_MODEL_SPICE_FALLBACK* fallback =
-                dynamic_cast<SIM_MODEL_SPICE_FALLBACK*>( &curModel() ) )
+    if( SIM_MODEL_SPICE_FALLBACK* fallback = dynamic_cast<SIM_MODEL_SPICE_FALLBACK*>( &curModel() ) )
     {
         wxArrayString lines = wxSplit( fallback->GetSpiceCode(), '\n' );
-        wxString code;
+        wxString      code;
 
         for( const wxString& line : lines )
         {
@@ -1567,7 +1537,7 @@ void DIALOG_SIM_MODEL<T>::onPinCombobox( wxCommandEvent& aEvent [[maybe_unused]]
     SIM_MODEL_IBIS& ibisModel = static_cast<SIM_MODEL_IBIS&>( curModel() );
 
     std::vector<std::pair<std::string, std::string>> strs = ibisModel.GetIbisPins();
-    std::string pinNumber = strs.at( m_pinCombobox->GetSelection() ).first;
+    std::string                                      pinNumber = strs.at( m_pinCombobox->GetSelection() ).first;
 
     const SIM_LIBRARY_IBIS* ibisLibrary = dynamic_cast<const SIM_LIBRARY_IBIS*>( library() );
 
@@ -1606,13 +1576,9 @@ void DIALOG_SIM_MODEL<T>::onPinModelCombobox( wxCommandEvent& aEvent [[maybe_unu
         const SIM_LIBRARY_IBIS* ibisLibrary = dynamic_cast<const SIM_LIBRARY_IBIS*>( library() );
 
         // Skip uncommitted combobox text so SetIbisModel doesn't silently fail.
-        if( ibisLibrary
-            && m_pinCombobox->GetSelection() >= 0
-            && m_pinModelCombobox->GetSelection() >= 0 )
+        if( ibisLibrary && m_pinCombobox->GetSelection() >= 0 && m_pinModelCombobox->GetSelection() >= 0 )
         {
-            std::string pinNumber = ibismodel->GetIbisPins()
-                                            .at( m_pinCombobox->GetSelection() )
-                                            .first;
+            std::string pinNumber = ibismodel->GetIbisPins().at( m_pinCombobox->GetSelection() ).first;
             std::string modelName = m_pinModelCombobox->GetStringSelection().ToStdString();
 
             ibismodel->SetIbisModel( *ibisLibrary, pinNumber, modelName );
@@ -1667,10 +1633,8 @@ void DIALOG_SIM_MODEL<T>::onWaveformChoice( wxCommandEvent& aEvent [[maybe_unuse
     SIM_MODEL::DEVICE_T deviceType = curModel().GetDeviceType();
     wxString            typeDescription = m_waveformChoice->GetStringSelection();
 
-    for( SIM_MODEL::TYPE type : { SIM_MODEL::TYPE::KIBIS_DEVICE,
-                                  SIM_MODEL::TYPE::KIBIS_DRIVER_DC,
-                                  SIM_MODEL::TYPE::KIBIS_DRIVER_RECT,
-                                  SIM_MODEL::TYPE::KIBIS_DRIVER_PRBS } )
+    for( SIM_MODEL::TYPE type : { SIM_MODEL::TYPE::KIBIS_DEVICE, SIM_MODEL::TYPE::KIBIS_DRIVER_DC,
+                                  SIM_MODEL::TYPE::KIBIS_DRIVER_RECT, SIM_MODEL::TYPE::KIBIS_DRIVER_PRBS } )
     {
         if( equivalent( deviceType, SIM_MODEL::TypeInfo( type ).deviceType )
             && typeDescription == SIM_MODEL::TypeInfo( type ).description )
@@ -1687,8 +1651,8 @@ void DIALOG_SIM_MODEL<T>::onWaveformChoice( wxCommandEvent& aEvent [[maybe_unuse
 
             try
             {
-                m_libraryModelsMgr.GetModels()[idx].get().ReadDataFields(
-                        &m_fields, true, 0, SIM_MODEL::PinNumbers( m_sortedPartPins ) );
+                m_libraryModelsMgr.GetModels()[idx].get().ReadDataFields( &m_fields, true, 0,
+                                                                          SIM_MODEL::PinNumbers( m_sortedPartPins ) );
             }
             catch( IO_ERROR& err )
             {
@@ -1909,11 +1873,11 @@ void DIALOG_SIM_MODEL<T>::adjustParamGridColumns( int aWidth, bool aForce )
             else
                 colWidths.push_back( 60 + margin );
 
-            aWidth -= colWidths[ ii ];
+            aWidth -= colWidths[ii];
         }
 
         for( size_t ii = 0; ii < grid->GetColumnCount(); ii++ )
-            grid->SetColumnProportion( ii, colWidths[ ii ] );
+            grid->SetColumnProportion( ii, colWidths[ii] );
 
         grid->ResetColumnSizes();
         grid->RefreshEditor();

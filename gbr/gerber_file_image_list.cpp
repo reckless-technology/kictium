@@ -60,7 +60,7 @@ GERBER_FILE_IMAGE_LIST& GERBER_FILE_IMAGE_LIST::GetImagesList()
 
 GERBER_FILE_IMAGE* GERBER_FILE_IMAGE_LIST::GetGbrImage( int aIdx )
 {
-    if( (unsigned)aIdx < m_GERBER_List.size() )
+    if( (unsigned) aIdx < m_GERBER_List.size() )
         return m_GERBER_List[aIdx];
 
     return nullptr;
@@ -83,15 +83,15 @@ int GERBER_FILE_IMAGE_LIST::AddGbrImage( GERBER_FILE_IMAGE* aGbrImage, int aIdx 
 
     if( idx < 0 )
     {
-        for( idx = 0; idx < (int)m_GERBER_List.size(); idx++ )
+        for( idx = 0; idx < (int) m_GERBER_List.size(); idx++ )
         {
             if( m_GERBER_List[idx] == nullptr )
                 break;
         }
     }
 
-    if( idx >= (int)m_GERBER_List.size() )
-        return -1;  // No room
+    if( idx >= (int) m_GERBER_List.size() )
+        return -1; // No room
 
     m_GERBER_List[idx] = aGbrImage;
 
@@ -116,7 +116,7 @@ void GERBER_FILE_IMAGE_LIST::DeleteImage( unsigned int aIdx )
     GERBER_FILE_IMAGE* gbr_image = GetGbrImage( static_cast<int>( aIdx ) );
 
     delete gbr_image;
-    m_GERBER_List[ aIdx ] = nullptr;
+    m_GERBER_List[aIdx] = nullptr;
 }
 
 
@@ -126,7 +126,7 @@ const wxString GERBER_FILE_IMAGE_LIST::GetDisplayName( int aIdx, bool aNameOnly,
 
     GERBER_FILE_IMAGE* gerber = nullptr;
 
-    if( aIdx >= 0 && aIdx < (int)m_GERBER_List.size() )
+    if( aIdx >= 0 && aIdx < (int) m_GERBER_List.size() )
         gerber = m_GERBER_List[aIdx];
 
     // if a file is loaded, build the name:
@@ -136,14 +136,14 @@ const wxString GERBER_FILE_IMAGE_LIST::GetDisplayName( int aIdx, bool aNameOnly,
     if( gerber )
     {
         wxFileName fn( gerber->m_FileName );
-        wxString filename = fn.GetFullName();
+        wxString   filename = fn.GetFullName();
 
         // If the filename is too long, display a shortened name if requested
         const int maxlen = 30;
 
         if( !aFullName && filename.Length() > maxlen )
         {
-            wxString shortenedfn = filename.Left(2) + wxT( "..." ) + filename.Right(maxlen-5);
+            wxString shortenedfn = filename.Left( 2 ) + wxT( "..." ) + filename.Right( maxlen - 5 );
             filename = shortenedfn;
         }
 
@@ -151,26 +151,18 @@ const wxString GERBER_FILE_IMAGE_LIST::GetDisplayName( int aIdx, bool aNameOnly,
         {
             if( gerber->m_FileFunction->IsCopper() )
             {
-                name.Printf( wxT( "%s (%s, %s, %s)" ),
-                             filename.GetData(),
-                             gerber->m_FileFunction->GetFileType(),
-                             gerber->m_FileFunction->GetBrdLayerId(),
-                             gerber->m_FileFunction->GetBrdLayerSide() );
+                name.Printf( wxT( "%s (%s, %s, %s)" ), filename.GetData(), gerber->m_FileFunction->GetFileType(),
+                             gerber->m_FileFunction->GetBrdLayerId(), gerber->m_FileFunction->GetBrdLayerSide() );
             }
             if( gerber->m_FileFunction->IsDrillFile() )
             {
-                name.Printf( wxT( "%s (%s,%s,%s,%s)" ),
-                             filename.GetData(),
-                             gerber->m_FileFunction->GetFileType(),
-                             gerber->m_FileFunction->GetDrillLayerPair(),
-                             gerber->m_FileFunction->GetLPType(),
+                name.Printf( wxT( "%s (%s,%s,%s,%s)" ), filename.GetData(), gerber->m_FileFunction->GetFileType(),
+                             gerber->m_FileFunction->GetDrillLayerPair(), gerber->m_FileFunction->GetLPType(),
                              gerber->m_FileFunction->GetRouteType() );
             }
             else
             {
-                name.Printf( wxT( "%s (%s, %s)" ),
-                             filename.GetData(),
-                             gerber->m_FileFunction->GetFileType(),
+                name.Printf( wxT( "%s (%s, %s)" ), filename.GetData(), gerber->m_FileFunction->GetFileType(),
                              gerber->m_FileFunction->GetBrdLayerId() );
             }
         }
@@ -301,9 +293,8 @@ static struct GERBER_ORDER gerberFileExtensionOrder[] =
 // clang-format on
 
 
-void GERBER_FILE_IMAGE_LIST::GetGerberLayerFromFilename( const wxString&         filename,
-                                                         enum GERBER_ORDER_ENUM& order,
-                                                         wxString&               matchedExtension )
+void GERBER_FILE_IMAGE_LIST::GetGerberLayerFromFilename( const wxString& filename, enum GERBER_ORDER_ENUM& order,
+                                                         wxString& matchedExtension )
 {
     order = GERBER_ORDER_ENUM::GERBER_LAYER_UNKNOWN;
     matchedExtension = "";
@@ -322,8 +313,7 @@ void GERBER_FILE_IMAGE_LIST::GetGerberLayerFromFilename( const wxString&        
 }
 
 
-static bool sortFileExtension( const GERBER_FILE_IMAGE* const& ref,
-                               const GERBER_FILE_IMAGE* const& test )
+static bool sortFileExtension( const GERBER_FILE_IMAGE* const& ref, const GERBER_FILE_IMAGE* const& test )
 {
     // Do not change order: no criteria to sort items
     if( !ref && !test )
@@ -342,14 +332,11 @@ static bool sortFileExtension( const GERBER_FILE_IMAGE* const& ref,
     wxString               ref_extension;
     wxString               test_extension;
 
-    GERBER_FILE_IMAGE_LIST::GetGerberLayerFromFilename( ref->m_FileName, ref_layer,
-                                                               ref_extension );
-    GERBER_FILE_IMAGE_LIST::GetGerberLayerFromFilename( test->m_FileName, test_layer,
-                                                               test_extension );
+    GERBER_FILE_IMAGE_LIST::GetGerberLayerFromFilename( ref->m_FileName, ref_layer, ref_extension );
+    GERBER_FILE_IMAGE_LIST::GetGerberLayerFromFilename( test->m_FileName, test_layer, test_extension );
 
     // Inner layers have a numeric code that we can compare against
-    if( ref_layer == GERBER_ORDER_ENUM::GERBER_INNER
-        && test_layer == GERBER_ORDER_ENUM::GERBER_INNER )
+    if( ref_layer == GERBER_ORDER_ENUM::GERBER_INNER && test_layer == GERBER_ORDER_ENUM::GERBER_INNER )
     {
         unsigned long ref_layer_number = 0;
         unsigned long test_layer_number = 0;
@@ -384,16 +371,16 @@ static bool sortFileExtension( const GERBER_FILE_IMAGE* const& ref,
 static bool sortZorder( const GERBER_FILE_IMAGE* const& ref, const GERBER_FILE_IMAGE* const& test )
 {
     if( !ref && !test )
-        return false;        // do not change order: no criteria to sort items
+        return false; // do not change order: no criteria to sort items
 
     if( !ref || !ref->m_InUse )
-        return false;       // Not used: ref ordered after
+        return false; // Not used: ref ordered after
 
     if( !test || !test->m_InUse )
-        return true;        // Not used: ref ordered before
+        return true; // Not used: ref ordered before
 
     if( !ref->m_FileFunction && !test->m_FileFunction )
-        return false;        // do not change order: no criteria to sort items
+        return false; // do not change order: no criteria to sort items
 
     if( !ref->m_FileFunction )
         return false;
@@ -424,15 +411,14 @@ std::unordered_map<int, int> GERBER_FILE_IMAGE_LIST::GetLayerRemap()
             continue;
 
         tab_lyr[gerber->m_GraphicLayer] = layer;
-        gerber->m_GraphicLayer = layer ;
+        gerber->m_GraphicLayer = layer;
     }
 
     return tab_lyr;
 }
 
 
-std::unordered_map<int, int>
-GERBER_FILE_IMAGE_LIST::SortImagesByFunction( LayerSortFunction sortFunction )
+std::unordered_map<int, int> GERBER_FILE_IMAGE_LIST::SortImagesByFunction( LayerSortFunction sortFunction )
 {
     std::sort( m_GERBER_List.begin(), m_GERBER_List.end(), sortFunction );
     return GetLayerRemap();
@@ -451,8 +437,7 @@ std::unordered_map<int, int> GERBER_FILE_IMAGE_LIST::SortImagesByZOrder()
 }
 
 
-std::unordered_map<int, int> GERBER_FILE_IMAGE_LIST::SwapImages( unsigned int layer1,
-                                                                 unsigned int layer2 )
+std::unordered_map<int, int> GERBER_FILE_IMAGE_LIST::SwapImages( unsigned int layer1, unsigned int layer2 )
 {
     if( ( layer1 >= m_GERBER_List.size() ) || ( layer2 >= m_GERBER_List.size() ) )
         return std::unordered_map<int, int>();
@@ -468,7 +453,6 @@ std::unordered_map<int, int> GERBER_FILE_IMAGE_LIST::RemoveImage( unsigned int l
 
     DeleteImage( layer );
     // Move deleted image to end of list, move all other images up
-    std::rotate( m_GERBER_List.begin() + layer, m_GERBER_List.begin() + layer + 1,
-                 m_GERBER_List.end() );
+    std::rotate( m_GERBER_List.begin() + layer, m_GERBER_List.begin() + layer + 1, m_GERBER_List.end() );
     return GetLayerRemap();
 }

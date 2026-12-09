@@ -88,53 +88,53 @@ public:
 public:
     // Default sizes are all stored in IU here, and in mils in the JSON file
 
-    int       m_DefaultLineWidth;
-    int       m_DefaultTextSize;
-    double    m_LabelSizeRatio;
-    double    m_TextOffsetRatio;
-    int       m_PinSymbolSize;
+    int    m_DefaultLineWidth;
+    int    m_DefaultTextSize;
+    double m_LabelSizeRatio;
+    double m_TextOffsetRatio;
+    int    m_PinSymbolSize;
 
-    int       m_JunctionSizeChoice;     // none = 0, smallest = 1, small = 2, etc.
-    int       m_HopOverSizeChoice;      // none = 0, smallest = 1, etc.
-    bool      m_ShowDNPMarkers;
+    int  m_JunctionSizeChoice; // none = 0, smallest = 1, small = 2, etc.
+    int  m_HopOverSizeChoice;  // none = 0, smallest = 1, etc.
+    bool m_ShowDNPMarkers;
 
-    int       m_ConnectionGridSize;     // usually 50mils (IU internally; mils in the JSON file)
+    int m_ConnectionGridSize; // usually 50mils (IU internally; mils in the JSON file)
 
-    int       m_AnnotateStartNum;       // Starting value for annotation
-    int       m_AnnotateSortOrder;      // Annotation sort order
-    int       m_AnnotateMethod;         // Annotation numbering method (linear, sheet * 100, etc)
-    bool      m_AnnotateReusedSheetSuffixes; // Instances of a reused sheet share base references
-    bool      m_IncrementPastedSuffix;  // Pasted sheets take the next free reference suffix
+    int  m_AnnotateStartNum;            // Starting value for annotation
+    int  m_AnnotateSortOrder;           // Annotation sort order
+    int  m_AnnotateMethod;              // Annotation numbering method (linear, sheet * 100, etc)
+    bool m_AnnotateReusedSheetSuffixes; // Instances of a reused sheet share base references
+    bool m_IncrementPastedSuffix;       // Pasted sheets take the next free reference suffix
 
-    int       m_SubpartIdSeparator;     // the separator char between the subpart id and the
-                                        //   reference like U1A, U1.A or U1-A
-    int       m_SubpartFirstId;         // the ASCII char value to calculate the subpart symbol
-                                        //   id from the symbol number: only 'A', 'a' or '1' can
-                                        //   be used, other values have no sense.
+    int m_SubpartIdSeparator; // the separator char between the subpart id and the
+                              //   reference like U1A, U1.A or U1-A
+    int m_SubpartFirstId;     // the ASCII char value to calculate the subpart symbol
+                              //   id from the symbol number: only 'A', 'a' or '1' can
+                              //   be used, other values have no sense.
 
-    bool      m_IntersheetRefsShow;
-    bool      m_IntersheetRefsListOwnPage;
-    bool      m_IntersheetRefsFormatShort;
-    wxString  m_IntersheetRefsPrefix;
-    wxString  m_IntersheetRefsSuffix;
+    bool     m_IntersheetRefsShow;
+    bool     m_IntersheetRefsListOwnPage;
+    bool     m_IntersheetRefsFormatShort;
+    wxString m_IntersheetRefsPrefix;
+    wxString m_IntersheetRefsSuffix;
 
-    double    m_DashedLineDashRatio;        // Dash length as ratio of the lineWidth
-    double    m_DashedLineGapRatio;         // Gap length as ratio of the lineWidth
+    double m_DashedLineDashRatio; // Dash length as ratio of the lineWidth
+    double m_DashedLineGapRatio;  // Gap length as ratio of the lineWidth
 
-    int       m_OPO_VPrecision;         // Operating-point overlay voltage significant digits
-    wxString  m_OPO_VRange;             // Operating-point overlay voltage range
-    int       m_OPO_IPrecision;         // Operating-point overlay current significant digits
-    wxString  m_OPO_IRange;             // Operating-point overlay current range
+    int      m_OPO_VPrecision; // Operating-point overlay voltage significant digits
+    wxString m_OPO_VRange;     // Operating-point overlay voltage range
+    int      m_OPO_IPrecision; // Operating-point overlay current significant digits
+    wxString m_OPO_IRange;     // Operating-point overlay current range
 
-    wxString  m_SchDrawingSheetFileName;
-    wxString  m_PlotDirectoryName;
+    wxString m_SchDrawingSheetFileName;
+    wxString m_PlotDirectoryName;
 
-    KIFONT::METRICS             m_FontMetrics;
+    KIFONT::METRICS m_FontMetrics;
 
     /// Max deviation allowable when approximating circles and curves (in IU).
-    int                         m_MaxError;
+    int m_MaxError;
 
-    SYMBOL_PARITY_SETTINGS      m_SymbolParity;
+    SYMBOL_PARITY_SETTINGS m_SymbolParity;
 
     /**
      * Ngspice simulator settings.

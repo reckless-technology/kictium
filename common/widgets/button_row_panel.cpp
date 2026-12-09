@@ -24,8 +24,7 @@
 #include <wx/sizer.h>
 
 
-BUTTON_ROW_PANEL::BUTTON_ROW_PANEL( wxWindow* aWindow, const BTN_DEF_LIST& aLeftBtns,
-                                    const BTN_DEF_LIST& aRightBtns ) :
+BUTTON_ROW_PANEL::BUTTON_ROW_PANEL( wxWindow* aWindow, const BTN_DEF_LIST& aLeftBtns, const BTN_DEF_LIST& aRightBtns ) :
         wxPanel( aWindow, wxID_ANY )
 {
     m_sizer = new wxBoxSizer( wxHORIZONTAL );
@@ -50,7 +49,7 @@ void BUTTON_ROW_PANEL::addButtons( bool aLeft, const BTN_DEF_LIST& aDefs )
     for( size_t i = 0; i < aDefs.size(); ++i )
     {
         const auto& def = aDefs[i];
-        wxButton* btn = new wxButton( this, def.m_id, def.m_text );
+        wxButton*   btn = new wxButton( this, def.m_id, def.m_text );
 
         int this_style = wxTOP | wxBOTTOM;
 

@@ -33,9 +33,10 @@
 #include <design_block_tree_model_adapter.h>
 #include <kiplatform/ui.h>
 
-wxObjectDataPtr<LIB_TREE_MODEL_ADAPTER>
-DESIGN_BLOCK_TREE_MODEL_ADAPTER::Create( EDA_BASE_FRAME* aParent, DESIGN_BLOCK_LIBRARY_ADAPTER* aLibs,
-                                         APP_SETTINGS_BASE::LIB_TREE& aSettings, TOOL_INTERACTIVE* aContextMenuTool )
+wxObjectDataPtr<LIB_TREE_MODEL_ADAPTER> DESIGN_BLOCK_TREE_MODEL_ADAPTER::Create( EDA_BASE_FRAME*               aParent,
+                                                                                 DESIGN_BLOCK_LIBRARY_ADAPTER* aLibs,
+                                                                                 APP_SETTINGS_BASE::LIB_TREE& aSettings,
+                                                                                 TOOL_INTERACTIVE* aContextMenuTool )
 {
     auto* adapter = new DESIGN_BLOCK_TREE_MODEL_ADAPTER( aParent, aLibs, aSettings, aContextMenuTool );
     return wxObjectDataPtr<LIB_TREE_MODEL_ADAPTER>( adapter );
@@ -124,22 +125,20 @@ std::vector<LIB_TREE_ITEM*> DESIGN_BLOCK_TREE_MODEL_ADAPTER::getDesignBlocks( ED
 
 wxString DESIGN_BLOCK_TREE_MODEL_ADAPTER::GenerateInfo( LIB_ID const& aLibId, int aUnit [[maybe_unused]] )
 {
-    static const wxString DescriptionFormat = wxT(
-            "<b>__NAME__</b>"
-            "__DESC__"
-            "__KEY__"
-            "<hr><table border=0>"
-            "__FIELDS__"
-            "</table>" );
+    static const wxString DescriptionFormat = wxT( "<b>__NAME__</b>"
+                                                   "__DESC__"
+                                                   "__KEY__"
+                                                   "<hr><table border=0>"
+                                                   "__FIELDS__"
+                                                   "</table>" );
 
-    static const wxString DescFormat =      wxS( "<br>%s" );
-    static const wxString KeywordsFormat =  wxS( "<br>" ) + _( "Keywords" ) + wxS( ": %s" );
+    static const wxString DescFormat = wxS( "<br>%s" );
+    static const wxString KeywordsFormat = wxS( "<br>" ) + _( "Keywords" ) + wxS( ": %s" );
 
-    static const wxString FieldFormat = wxT(
-            "<tr>"
-            "   <td><b>__FIELD_NAME__</b></td>"
-            "   <td>__FIELD_VALUE__</td>"
-            "</tr>" );
+    static const wxString FieldFormat = wxT( "<tr>"
+                                             "   <td><b>__FIELD_NAME__</b></td>"
+                                             "   <td>__FIELD_VALUE__</td>"
+                                             "</tr>" );
 
 
     if( !aLibId.IsValid() )

@@ -38,10 +38,10 @@ public:
     public:
         SPICE_TEST_REPORTER( std::shared_ptr<wxString> aLog ) :
                 m_log( std::move( aLog ) )
-        {}
+        {
+        }
 
-        REPORTER& Report( const wxString& aText,
-                          SEVERITY aSeverity [[maybe_unused]] = RPT_SEVERITY_UNDEFINED ) override
+        REPORTER& Report( const wxString& aText, SEVERITY aSeverity [[maybe_unused]] = RPT_SEVERITY_UNDEFINED ) override
         {
             *m_log << aText << "\n";
 
@@ -228,8 +228,7 @@ public:
         ngspice->Command( "listing runnable" );
     }
 
-    void TestOpPoint( double aRefValue, const std::string& aVectorName,
-                      double aMaxRelError = MAX_DEFAULT_REL_ERROR )
+    void TestOpPoint( double aRefValue, const std::string& aVectorName, double aMaxRelError = MAX_DEFAULT_REL_ERROR )
     {
         BOOST_TEST_CONTEXT( "Vector name: " << aVectorName )
         {
@@ -245,7 +244,7 @@ public:
 
     void TestPoint( const std::string& aXVectorName, double aXValue,
                     const std::map<const std::string, double> aTestVectorsAndValues,
-                    double aMaxRelError = MAX_DEFAULT_REL_ERROR )
+                    double                                    aMaxRelError = MAX_DEFAULT_REL_ERROR )
     {
         // The default aMaxRelError is fairly large because we have some problems with determinism
         // in QA pipeline. We don't need to fix this for now because, if this has to be fixed in
@@ -256,9 +255,9 @@ public:
             NGSPICE* ngspice = static_cast<NGSPICE*>( m_simulator.get() );
 
             std::vector<double> xVector = ngspice->GetRealVector( aXVectorName );
-            std::size_t i = 0;
+            std::size_t         i = 0;
 
-            for(; i < xVector.size(); ++i )
+            for( ; i < xVector.size(); ++i )
             {
                 double inf = std::numeric_limits<double>::infinity();
 
@@ -267,8 +266,7 @@ public:
                 double rightDelta = ( aXValue - ( i < xVector.size() - 1 ? xVector[i + 1] : inf ) );
 
                 // Check if this point is the closest one.
-                if( abs( middleDelta ) <= abs( leftDelta )
-                    && abs( middleDelta ) <= abs( rightDelta ) )
+                if( abs( middleDelta ) <= abs( leftDelta ) && abs( middleDelta ) <= abs( rightDelta ) )
                 {
                     break;
                 }
@@ -282,9 +280,8 @@ public:
 
                 BOOST_REQUIRE_GE( yVector.size(), i + 1 );
 
-                BOOST_TEST_CONTEXT( "Y vector name: " << vectorName
-                                    << ", Ref value: " << refValue
-                                    << ", Actual value: " << yVector[i] )
+                BOOST_TEST_CONTEXT( "Y vector name: " << vectorName << ", Ref value: " << refValue
+                                                      << ", Actual value: " << yVector[i] )
                 {
                     double maxError = abs( refValue * aMaxRelError );
 
@@ -300,15 +297,13 @@ public:
         }
     }
 
-    void TestTranPoint( double aTime,
-                        const std::map<const std::string, double> aTestVectorsAndValues,
+    void TestTranPoint( double aTime, const std::map<const std::string, double> aTestVectorsAndValues,
                         double aMaxRelError = MAX_DEFAULT_REL_ERROR )
     {
         TestPoint( "time", aTime, aTestVectorsAndValues, aMaxRelError );
     }
 
-    void TestACPoint( double aFrequency,
-                      const std::map<const std::string, double> aTestVectorsAndValues,
+    void TestACPoint( double aFrequency, const std::map<const std::string, double> aTestVectorsAndValues,
                       double aMaxRelError = MAX_DEFAULT_REL_ERROR )
     {
         TestPoint( "frequency", aFrequency, aTestVectorsAndValues, aMaxRelError );
@@ -324,16 +319,13 @@ public:
 
     unsigned GetNetlistOptions() override
     {
-        return NETLIST_EXPORTER_SPICE::OPTION_SAVE_ALL_VOLTAGES
-               | NETLIST_EXPORTER_SPICE::OPTION_SAVE_ALL_CURRENTS
-               | NETLIST_EXPORTER_SPICE::OPTION_SAVE_ALL_DISSIPATIONS
-               | NETLIST_EXPORTER_SPICE::OPTION_SAVE_ALL_EVENTS
-               | NETLIST_EXPORTER_SPICE::OPTION_ADJUST_INCLUDE_PATHS
-               | NETLIST_EXPORTER_SPICE::OPTION_SIM_COMMAND;
+        return NETLIST_EXPORTER_SPICE::OPTION_SAVE_ALL_VOLTAGES | NETLIST_EXPORTER_SPICE::OPTION_SAVE_ALL_CURRENTS
+               | NETLIST_EXPORTER_SPICE::OPTION_SAVE_ALL_DISSIPATIONS | NETLIST_EXPORTER_SPICE::OPTION_SAVE_ALL_EVENTS
+               | NETLIST_EXPORTER_SPICE::OPTION_ADJUST_INCLUDE_PATHS | NETLIST_EXPORTER_SPICE::OPTION_SIM_COMMAND;
     }
 
     std::shared_ptr<SPICE_SIMULATOR>     m_simulator;
     std::shared_ptr<wxString>            m_log;
     std::unique_ptr<SPICE_TEST_REPORTER> m_reporter;
-    bool m_abort;       // set to true to force abort durint a test
+    bool                                 m_abort; // set to true to force abort durint a test
 };

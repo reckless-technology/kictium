@@ -63,7 +63,10 @@ class EDA_GROUP;
 class MSG_PANEL_ITEM;
 class EMBEDDED_FILES;
 
-namespace google::protobuf { class Any; }
+namespace google::protobuf
+{
+class Any;
+}
 
 
 /**
@@ -85,7 +88,7 @@ namespace google::protobuf { class Any; }
  * @return A #INSPECT_RESULT type #INSPECT_RESULT::QUIT if the iterator function is to
  *          stop the scan, else #INSPECT_RESULT::CONTINUE.
  */
-typedef std::function< INSPECT_RESULT ( EDA_ITEM* aItem, void* aTestData ) > INSPECTOR_FUNC;
+typedef std::function<INSPECT_RESULT( EDA_ITEM* aItem, void* aTestData )> INSPECTOR_FUNC;
 
 /// std::function passed to nested users by ref, avoids copying std::function.
 typedef const INSPECTOR_FUNC& INSPECTOR;
@@ -109,10 +112,10 @@ public:
      */
     inline KICAD_T Type() const { return m_structType; }
 
-    EDA_ITEM* GetParent() const { return m_parent; }
+    EDA_ITEM*    GetParent() const { return m_parent; }
     virtual void SetParent( EDA_ITEM* aParent );
 
-    virtual void SetParentGroup( EDA_GROUP* aGroup ) { m_group = aGroup; }
+    virtual void       SetParentGroup( EDA_GROUP* aGroup ) { m_group = aGroup; }
     virtual EDA_GROUP* GetParentGroup() const { return m_group; }
 
     KIID GetParentGroupId() const;
@@ -139,9 +142,9 @@ public:
     bool IsNetHighlighted() const;
     void SetNetHighlighted( bool aHighlighted );
 
-    inline bool IsRollover() const { return m_isRollover; }
+    inline bool     IsRollover() const { return m_isRollover; }
     inline VECTOR2I GetRolloverPos() const { return m_rolloverPos; }
-    inline void SetIsRollover( bool aIsRollover, const VECTOR2I& aMousePos )
+    inline void     SetIsRollover( bool aIsRollover, const VECTOR2I& aMousePos )
     {
         m_isRollover = aIsRollover;
         m_rolloverPos = aMousePos;
@@ -155,8 +158,8 @@ public:
 
     void SetModified();
 
-    void           SetFlags( EDA_ITEM_FLAGS aMask ) { m_flags |= aMask; }
-    void           XorFlags( EDA_ITEM_FLAGS aMask ) { m_flags ^= aMask; }
+    void SetFlags( EDA_ITEM_FLAGS aMask ) { m_flags |= aMask; }
+    void XorFlags( EDA_ITEM_FLAGS aMask ) { m_flags ^= aMask; }
     void ClearFlags( EDA_ITEM_FLAGS aMask = EDA_ITEM_ALL_FLAGS )
     {
         m_flags &= ~aMask;
@@ -169,16 +172,12 @@ public:
 
     EDA_ITEM_FLAGS GetEditFlags() const
     {
-        constexpr int mask =
-                ( IS_NEW | IS_PASTED | IS_MOVING | IS_BROKEN | IS_CHANGED | STRUCT_DELETED );
+        constexpr int mask = ( IS_NEW | IS_PASTED | IS_MOVING | IS_BROKEN | IS_CHANGED | STRUCT_DELETED );
 
         return m_flags & mask;
     }
 
-    virtual void ClearEditFlags()
-    {
-        ClearFlags( GetEditFlags() );
-    }
+    virtual void ClearEditFlags() { ClearFlags( GetEditFlags() ); }
 
     EDA_ITEM_FLAGS GetTempFlags() const
     {
@@ -188,10 +187,7 @@ public:
         return m_flags & mask;
     }
 
-    virtual void ClearTempFlags()
-    {
-        ClearFlags( GetTempFlags() );
-    }
+    virtual void ClearTempFlags() { ClearFlags( GetTempFlags() ); }
 
     virtual bool RenderAsBitmap( double aWorldScale [[maybe_unused]] ) const { return false; }
 
@@ -239,22 +235,19 @@ public:
      * The only constraint is that keys may not duplicate a built-in property (or field name,
      * for items that have fields).
      */
-    const std::map<wxString, wxString>& GetCustomProperties() const
-    {
-        return m_customProperties;
-    }
+    const std::map<wxString, wxString>& GetCustomProperties() const { return m_customProperties; }
 
     void SetCustomProperties( const std::map<wxString, wxString>& aProps )
     {
         m_customProperties.clear();
 
-        for( const auto& [ key, value ] : aProps )
+        for( const auto& [key, value] : aProps )
             SetCustomProperty( key, value );
     }
 
     void SetCustomProperty( const wxString& aKey, const wxString& aValue )
     {
-        for( auto& [ key, value ] : m_customProperties )
+        for( auto& [key, value] : m_customProperties )
         {
             if( key.CmpNoCase( aKey ) == 0 )
             {
@@ -293,7 +286,8 @@ public:
      * @param aFrame is the EDA_DRAW_FRAME that displays the message panel
      * @param aList is the list to populate.
      */
-    virtual void GetMsgPanelInfo( EDA_DRAW_FRAME* aFrame [[maybe_unused]], std::vector<MSG_PANEL_ITEM>& aList [[maybe_unused]] )
+    virtual void GetMsgPanelInfo( EDA_DRAW_FRAME*              aFrame [[maybe_unused]],
+                                  std::vector<MSG_PANEL_ITEM>& aList [[maybe_unused]] )
     {
     }
 
@@ -308,7 +302,7 @@ public:
      */
     virtual bool HitTest( const VECTOR2I& aPosition [[maybe_unused]], int aAccuracy [[maybe_unused]] = 0 ) const
     {
-        return false;   // derived classes should override this function
+        return false; // derived classes should override this function
     }
 
     /**
@@ -319,9 +313,10 @@ public:
      * @param aAccuracy Increase \a aRect by this amount.
      * @return True if \a aRect contains or intersects the item bounding box.
      */
-    virtual bool HitTest( const BOX2I& aRect [[maybe_unused]], bool aContained [[maybe_unused]], int aAccuracy [[maybe_unused]] = 0 ) const
+    virtual bool HitTest( const BOX2I& aRect [[maybe_unused]], bool aContained [[maybe_unused]],
+                          int aAccuracy [[maybe_unused]] = 0 ) const
     {
-        return false;   // derived classes should override this function
+        return false; // derived classes should override this function
     }
 
     /**
@@ -346,7 +341,7 @@ public:
     virtual const BOX2I GetBoundingBox() const;
 
     virtual VECTOR2I GetPosition() const { return VECTOR2I(); }
-    virtual void     SetPosition( const VECTOR2I& aPos [[maybe_unused]] ){};
+    virtual void     SetPosition( const VECTOR2I& aPos [[maybe_unused]] ) {};
 
     /**
      * Similar to GetPosition() but allows items to return their visual center rather
@@ -391,13 +386,12 @@ public:
      * @return #INSPECT_RESULT #INSPECT_RESULT::QUIT if the Iterator is to stop the scan,
      *         else #INSPECT_RESULT::CONTINUE, and determined by the inspector.
      */
-    virtual INSPECT_RESULT Visit( INSPECTOR aInspector, void* aTestData,
-                                  const std::vector<KICAD_T>& aScanTypes );
+    virtual INSPECT_RESULT Visit( INSPECTOR aInspector, void* aTestData, const std::vector<KICAD_T>& aScanTypes );
 
     /**
      * This changes first parameter to avoid the DList and use the main queue instead.
      */
-    template< class T >
+    template <class T>
     static INSPECT_RESULT IterateForward( std::deque<T>& aList, INSPECTOR inspector, void* testData,
                                           const std::vector<KICAD_T>& scanTypes )
     {
@@ -418,8 +412,8 @@ public:
      * Change first parameter to avoid the DList and use std::vector instead.
      */
     template <class T>
-    static INSPECT_RESULT IterateForward( std::vector<T>& aList, INSPECTOR inspector,
-                                          void* testData, const std::vector<KICAD_T>& scanTypes )
+    static INSPECT_RESULT IterateForward( std::vector<T>& aList, INSPECTOR inspector, void* testData,
+                                          const std::vector<KICAD_T>& scanTypes )
     {
         for( const auto& it : aList )
         {
@@ -508,7 +502,8 @@ public:
      * @param aAuxData A pointer to optional data required for the search or NULL if not used.
      * @return True if the item text was modified, otherwise false.
      */
-    virtual bool Replace( const EDA_SEARCH_DATA& aSearchData [[maybe_unused]], void* aAuxData [[maybe_unused]] = nullptr )
+    virtual bool Replace( const EDA_SEARCH_DATA& aSearchData [[maybe_unused]],
+                          void*                  aAuxData [[maybe_unused]] = nullptr )
     {
         return false;
     }
@@ -548,10 +543,10 @@ public:
 
     virtual std::vector<int> ViewGetLayers() const override;
 
-    virtual EMBEDDED_FILES* GetEmbeddedFiles() { return nullptr; }
+    virtual EMBEDDED_FILES*              GetEmbeddedFiles() { return nullptr; }
     virtual const std::vector<wxString>* GetEmbeddedFonts() { return nullptr; }
 
-#if defined(DEBUG)
+#if defined( DEBUG )
 
     /**
      * Output the object tree, currently for debugging only.
@@ -564,7 +559,7 @@ public:
      */
     virtual void Show( int nestLevel, std::ostream& os ) const { ShowDummy( os ); };
 
-    void ShowDummy( std::ostream& os ) const;  ///< call this if you are a lazy developer
+    void ShowDummy( std::ostream& os ) const; ///< call this if you are a lazy developer
 
     /**
      * Output nested space for pretty indenting.
@@ -596,23 +591,23 @@ protected:
     EDA_ITEM* findParent( KICAD_T aType ) const;
 
 public:
-    const KIID     m_Uuid;
+    const KIID m_Uuid;
 
 private:
     /**
      * Run time identification, _keep private_ so it can never be changed after a ctor sets it.
      */
-    KICAD_T        m_structType;
+    KICAD_T m_structType;
 
 protected:
     EDA_ITEM_FLAGS m_flags;
-    EDA_ITEM*      m_parent;        ///< Owner.
-    EDA_GROUP*     m_group;         ///< The group this item belongs to, if any.  No ownership implied.
+    EDA_ITEM*      m_parent; ///< Owner.
+    EDA_GROUP*     m_group;  ///< The group this item belongs to, if any.  No ownership implied.
 
-    VECTOR2I       m_rolloverPos;
-    bool           m_isRollover;
-    bool           m_forceVisible;
-    bool           m_netHighlighted = false;
+    VECTOR2I m_rolloverPos;
+    bool     m_isRollover;
+    bool     m_forceVisible;
+    bool     m_netHighlighted = false;
 
     std::map<wxString, wxString> m_customProperties;
 
@@ -629,14 +624,17 @@ protected:
  * @param aItem EDA_ITEM to clone.
  * @return Clone of \a aItem.
  */
-inline EDA_ITEM* new_clone( const EDA_ITEM& aItem ) { return aItem.Clone(); }
+inline EDA_ITEM* new_clone( const EDA_ITEM& aItem )
+{
+    return aItem.Clone();
+}
 
 /**
  * Comparison functor for sorting EDA_ITEM pointers by their UUID.
  */
 struct CompareByUuid
 {
-    bool operator()(const EDA_ITEM* item1, const EDA_ITEM* item2) const
+    bool operator()( const EDA_ITEM* item1, const EDA_ITEM* item2 ) const
     {
         assert( item1 != nullptr && item2 != nullptr );
 
@@ -654,8 +652,8 @@ struct CompareByUuid
  * The standard C++ container was chosen so the pointer can be removed  from a list without
  * it being destroyed.
  */
-typedef std::vector< EDA_ITEM* > EDA_ITEMS;
+typedef std::vector<EDA_ITEM*> EDA_ITEMS;
 
-typedef std::set< EDA_ITEM*, CompareByUuid > EDA_ITEM_SET;
+typedef std::set<EDA_ITEM*, CompareByUuid> EDA_ITEM_SET;
 
 #endif // EDA_ITEM_H

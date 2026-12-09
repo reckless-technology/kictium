@@ -38,8 +38,7 @@ class KICOMMON_API BITMAP_BUTTON : public wxPanel
 {
 public:
     BITMAP_BUTTON( wxWindow* aParent, wxWindowID aId, const wxPoint& aPos = wxDefaultPosition,
-                   const wxSize& aSize = wxDefaultSize,
-                   int aStyles = wxBORDER_NONE | wxTAB_TRAVERSAL );
+                   const wxSize& aSize = wxDefaultSize, int aStyles = wxBORDER_NONE | wxTAB_TRAVERSAL );
 
     // For use with wxFormBuilder on a sub-classed wxBitmapButton
     BITMAP_BUTTON( wxWindow* aParent, wxWindowID aId, const wxBitmap& aDummyBitmap,
@@ -112,10 +111,7 @@ public:
         m_badgeTextColor = aBadgeTextColor;
     }
 
-    void SetBitmapCentered( bool aCentered = true )
-    {
-        m_centerBitmap = aCentered;
-    }
+    void SetBitmapCentered( bool aCentered = true ) { m_centerBitmap = aCentered; }
 
     void SetIsToolbarButton( bool aIsToolbar = true ) { m_isToolbarButton = aIsToolbar; }
     bool IsToolbarButton() const { return m_isToolbarButton; }
@@ -134,20 +130,11 @@ protected:
 
     virtual wxSize DoGetBestSize() const override;
 
-    void setFlag( int aFlag )
-    {
-        m_buttonState |= aFlag;
-    }
+    void setFlag( int aFlag ) { m_buttonState |= aFlag; }
 
-    void clearFlag( int aFlag )
-    {
-        m_buttonState &= ~aFlag;
-    }
+    void clearFlag( int aFlag ) { m_buttonState &= ~aFlag; }
 
-    bool hasFlag( int aFlag ) const
-    {
-        return m_buttonState & aFlag;
-    }
+    bool hasFlag( int aFlag ) const { return m_buttonState & aFlag; }
 
     void invalidateBestSize();
 
@@ -155,22 +142,22 @@ private:
     wxBitmapBundle m_normalBitmap;
     wxBitmapBundle m_disabledBitmap;
 
-    bool      m_isRadioButton;
-    bool      m_showBadge;
-    wxString  m_badgeText;
-    wxColor   m_badgeColor;
-    wxColor   m_badgeTextColor;
-    wxFont    m_badgeFont;
-    int       m_buttonState;
-    int       m_padding;
-    wxSize    m_dipSize;
-    bool      m_isToolbarButton;
+    bool     m_isRadioButton;
+    bool     m_showBadge;
+    wxString m_badgeText;
+    wxColor  m_badgeColor;
+    wxColor  m_badgeTextColor;
+    wxFont   m_badgeFont;
+    int      m_buttonState;
+    int      m_padding;
+    wxSize   m_dipSize;
+    bool     m_isToolbarButton;
 
     /// Accept mouse-up as click even if mouse-down happened outside of the control.
-    bool      m_acceptDraggedInClicks;
+    bool m_acceptDraggedInClicks;
 
     /// Draw bitmap centered in the control.
-    bool      m_centerBitmap;
+    bool m_centerBitmap;
 };
 
 #endif /*BITMAP_BUTTON_H_*/

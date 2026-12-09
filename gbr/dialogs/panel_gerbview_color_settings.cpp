@@ -90,17 +90,15 @@ void PANEL_GERBVIEW_COLOR_SETTINGS::createSwatches()
     {
         switch( layer )
         {
-        case LAYER_DCODES:                layerName = _( "DCodes" );           break;
-        case LAYER_NEGATIVE_OBJECTS:      layerName = _( "Negative Objects" ); break;
-        case LAYER_GERBVIEW_GRID:         layerName = _( "Grid" );             break;
-        case LAYER_GERBVIEW_AXES:         layerName = _( "Axes" );             break;
-        case LAYER_GERBVIEW_DRAWINGSHEET: layerName = _( "Drawing Sheet" );    break;
-        case LAYER_GERBVIEW_PAGE_LIMITS:  layerName = _( "Page Limits" );      break;
-        case LAYER_GERBVIEW_BACKGROUND:   layerName = _( "Background" );       break;
+        case LAYER_DCODES: layerName = _( "DCodes" ); break;
+        case LAYER_NEGATIVE_OBJECTS: layerName = _( "Negative Objects" ); break;
+        case LAYER_GERBVIEW_GRID: layerName = _( "Grid" ); break;
+        case LAYER_GERBVIEW_AXES: layerName = _( "Axes" ); break;
+        case LAYER_GERBVIEW_DRAWINGSHEET: layerName = _( "Drawing Sheet" ); break;
+        case LAYER_GERBVIEW_PAGE_LIMITS: layerName = _( "Page Limits" ); break;
+        case LAYER_GERBVIEW_BACKGROUND: layerName = _( "Background" ); break;
 
-        default:
-            layerName = wxString::Format( _( "Graphic Layer %d" ), layer + 1 - GERBVIEW_LAYER_ID_START );
-            break;
+        default: layerName = wxString::Format( _( "Graphic Layer %d" ), layer + 1 - GERBVIEW_LAYER_ID_START ); break;
         }
 
         createSwatch( layer, layerName );
@@ -108,5 +106,3 @@ void PANEL_GERBVIEW_COLOR_SETTINGS::createSwatches()
 
     Layout();
 }
-
-

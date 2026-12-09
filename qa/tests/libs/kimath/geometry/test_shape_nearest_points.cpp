@@ -40,7 +40,7 @@ BOOST_AUTO_TEST_CASE( NearestPoints_CircleToCircle_Separate )
     SHAPE_CIRCLE circleB( VECTOR2I( 20, 0 ), 5 );
 
     VECTOR2I ptA, ptB;
-    bool result = circleA.NearestPoints( &circleB, ptA, ptB );
+    bool     result = circleA.NearestPoints( &circleB, ptA, ptB );
 
     BOOST_CHECK( result );
     BOOST_CHECK_MESSAGE( ptA == VECTOR2I( 5, 0 ), "Expected: " << VECTOR2I( 5, 0 ) << " Actual: " << ptA );
@@ -53,7 +53,7 @@ BOOST_AUTO_TEST_CASE( NearestPoints_CircleToCircle_Concentric )
     SHAPE_CIRCLE circleB( VECTOR2I( 0, 0 ), 10 );
 
     VECTOR2I ptA, ptB;
-    bool result = circleA.NearestPoints( &circleB, ptA, ptB );
+    bool     result = circleA.NearestPoints( &circleB, ptA, ptB );
 
     BOOST_CHECK( result );
     // For concentric circles, points should be on arbitrary direction (positive X by convention)
@@ -67,7 +67,7 @@ BOOST_AUTO_TEST_CASE( NearestPoints_CircleToCircle_Overlapping )
     SHAPE_CIRCLE circleB( VECTOR2I( 6, 0 ), 5 );
 
     VECTOR2I ptA, ptB;
-    bool result = circleA.NearestPoints( &circleB, ptA, ptB );
+    bool     result = circleA.NearestPoints( &circleB, ptA, ptB );
 
     BOOST_CHECK( result );
     BOOST_CHECK_MESSAGE( ptA == VECTOR2I( 5, 0 ), "Expected: " << VECTOR2I( 5, 0 ) << " Actual: " << ptA );
@@ -78,10 +78,10 @@ BOOST_AUTO_TEST_CASE( NearestPoints_CircleToCircle_Overlapping )
 BOOST_AUTO_TEST_CASE( NearestPoints_CircleToRect_Outside )
 {
     SHAPE_CIRCLE circle( VECTOR2I( -10, 5 ), 3 );
-    SHAPE_RECT rect( VECTOR2I( 0, 0 ), VECTOR2I( 10, 10 ) );
+    SHAPE_RECT   rect( VECTOR2I( 0, 0 ), VECTOR2I( 10, 10 ) );
 
     VECTOR2I ptA, ptB;
-    bool result = circle.NearestPoints( &rect, ptA, ptB );
+    bool     result = circle.NearestPoints( &rect, ptA, ptB );
 
     BOOST_CHECK( result );
     BOOST_CHECK_MESSAGE( ptA == VECTOR2I( -7, 5 ), "Expected: " << VECTOR2I( -7, 5 ) << " Actual: " << ptA );
@@ -91,10 +91,10 @@ BOOST_AUTO_TEST_CASE( NearestPoints_CircleToRect_Outside )
 BOOST_AUTO_TEST_CASE( NearestPoints_CircleToRect_Inside )
 {
     SHAPE_CIRCLE circle( VECTOR2I( 5, 5 ), 2 );
-    SHAPE_RECT rect( VECTOR2I( 0, 0 ), VECTOR2I( 10, 10 ) );
+    SHAPE_RECT   rect( VECTOR2I( 0, 0 ), VECTOR2I( 10, 10 ) );
 
     VECTOR2I ptA, ptB;
-    bool result = circle.NearestPoints( &rect, ptA, ptB );
+    bool     result = circle.NearestPoints( &rect, ptA, ptB );
 
     BOOST_CHECK( result );
     // Circle center is inside rectangle, should find nearest edge
@@ -107,11 +107,11 @@ BOOST_AUTO_TEST_CASE( NearestPoints_CircleToRect_Inside )
 // Circle to Segment tests
 BOOST_AUTO_TEST_CASE( NearestPoints_CircleToSegment )
 {
-    SHAPE_CIRCLE circle( VECTOR2I( 0, 5 ), 2 );
+    SHAPE_CIRCLE  circle( VECTOR2I( 0, 5 ), 2 );
     SHAPE_SEGMENT segment( VECTOR2I( -5, 0 ), VECTOR2I( 5, 0 ) );
 
     VECTOR2I ptA, ptB;
-    bool result = circle.NearestPoints( &segment, ptA, ptB );
+    bool     result = circle.NearestPoints( &segment, ptA, ptB );
 
     BOOST_CHECK( result );
     BOOST_CHECK_MESSAGE( ptA == VECTOR2I( 0, 3 ), "Expected: " << VECTOR2I( 0, 3 ) << " Actual: " << ptA );
@@ -120,11 +120,11 @@ BOOST_AUTO_TEST_CASE( NearestPoints_CircleToSegment )
 
 BOOST_AUTO_TEST_CASE( NearestPoints_CircleToSegment_CenterOnSegment )
 {
-    SHAPE_CIRCLE circle( VECTOR2I( 0, 0 ), 3 );
+    SHAPE_CIRCLE  circle( VECTOR2I( 0, 0 ), 3 );
     SHAPE_SEGMENT segment( VECTOR2I( -5, 0 ), VECTOR2I( 5, 0 ) );
 
     VECTOR2I ptA, ptB;
-    bool result = circle.NearestPoints( &segment, ptA, ptB );
+    bool     result = circle.NearestPoints( &segment, ptA, ptB );
 
     BOOST_CHECK( result );
     // When center is on segment, should pick perpendicular direction
@@ -139,7 +139,7 @@ BOOST_AUTO_TEST_CASE( NearestPoints_RectToRect_Separate )
     SHAPE_RECT rectB( VECTOR2I( 10, 0 ), VECTOR2I( 25, 25 ) );
 
     VECTOR2I ptA, ptB;
-    bool result = rectA.NearestPoints( &rectB, ptA, ptB );
+    bool     result = rectA.NearestPoints( &rectB, ptA, ptB );
 
     BOOST_CHECK( result );
     BOOST_CHECK_MESSAGE( ptA == VECTOR2I( 5, 0 ), "Expected: " << VECTOR2I( 5, 0 ) << " Actual: " << ptA );
@@ -152,7 +152,7 @@ BOOST_AUTO_TEST_CASE( NearestPoints_RectToRect_Corner )
     SHAPE_RECT rectB( VECTOR2I( 7, 7 ), VECTOR2I( 25, 25 ) );
 
     VECTOR2I ptA, ptB;
-    bool result = rectA.NearestPoints( &rectB, ptA, ptB );
+    bool     result = rectA.NearestPoints( &rectB, ptA, ptB );
 
     BOOST_CHECK( result );
     BOOST_CHECK_MESSAGE( ptA == VECTOR2I( 5, 5 ), "Expected: " << VECTOR2I( 5, 5 ) << " Actual: " << ptA );
@@ -172,7 +172,7 @@ BOOST_AUTO_TEST_CASE( NearestPoints_LineChainToLineChain )
     chainB.Append( VECTOR2I( 15, 5 ) );
 
     VECTOR2I ptA, ptB;
-    bool result = chainA.NearestPoints( &chainB, ptA, ptB );
+    bool     result = chainA.NearestPoints( &chainB, ptA, ptB );
 
     BOOST_CHECK( result );
     BOOST_CHECK_MESSAGE( ptA == VECTOR2I( 10, 5 ), "Expected: " << VECTOR2I( 10, 5 ) << " Actual: " << ptA );
@@ -189,7 +189,7 @@ BOOST_AUTO_TEST_CASE( NearestPoints_LineChainWithArc )
     chainB.Append( SHAPE_ARC( VECTOR2I( 5, 10 ), VECTOR2I( 10, 5 ), VECTOR2I( 15, 10 ), 0 ) );
 
     VECTOR2I ptA, ptB;
-    bool result = chainA.NearestPoints( &chainB, ptA, ptB );
+    bool     result = chainA.NearestPoints( &chainB, ptA, ptB );
 
     BOOST_CHECK( result );
     BOOST_CHECK_MESSAGE( ptA == VECTOR2I( 10, 0 ), "Expected: " << VECTOR2I( 10, 0 ) << " Actual: " << ptA );
@@ -203,8 +203,8 @@ BOOST_AUTO_TEST_CASE( NearestPoints_ArcToArc )
     SHAPE_ARC arcB( VECTOR2I( 15, 0 ), VECTOR2I( 20, 5 ), VECTOR2I( 25, 0 ), 0 );
 
     VECTOR2I ptA, ptB;
-    int64_t distSq;
-    bool result = arcA.NearestPoints( arcB, ptA, ptB, distSq );
+    int64_t  distSq;
+    bool     result = arcA.NearestPoints( arcB, ptA, ptB, distSq );
 
     BOOST_CHECK( result );
     // Points should be on the arcs closest to each other
@@ -214,12 +214,12 @@ BOOST_AUTO_TEST_CASE( NearestPoints_ArcToArc )
 
 BOOST_AUTO_TEST_CASE( NearestPoints_ArcToCircle )
 {
-    SHAPE_ARC arc( VECTOR2I( 0, 0 ), VECTOR2I( 5, 5 ), VECTOR2I( 10, 0 ), 0 );
+    SHAPE_ARC    arc( VECTOR2I( 0, 0 ), VECTOR2I( 5, 5 ), VECTOR2I( 10, 0 ), 0 );
     SHAPE_CIRCLE circle( VECTOR2I( 5, 10 ), 3 );
 
     VECTOR2I ptA, ptB;
-    int64_t distSq;
-    bool result = arc.NearestPoints( circle, ptA, ptB, distSq );
+    int64_t  distSq;
+    bool     result = arc.NearestPoints( circle, ptA, ptB, distSq );
 
     BOOST_CHECK( result );
     // Arc point should be at or near the top of the arc
@@ -235,7 +235,7 @@ BOOST_AUTO_TEST_CASE( NearestPoints_SegmentToSegment )
     SHAPE_SEGMENT segB( SEG( VECTOR2I( 5, 5 ), VECTOR2I( 5, 15 ) ), 2 );
 
     VECTOR2I ptA, ptB;
-    bool result = segA.NearestPoints( &segB, ptA, ptB );
+    bool     result = segA.NearestPoints( &segB, ptA, ptB );
 
     BOOST_CHECK( result );
     // Points should account for segment width
@@ -246,10 +246,10 @@ BOOST_AUTO_TEST_CASE( NearestPoints_SegmentToSegment )
 BOOST_AUTO_TEST_CASE( NearestPoints_SegmentToCircle )
 {
     SHAPE_SEGMENT segment( SEG( VECTOR2I( 0, 0 ), VECTOR2I( 10, 0 ) ), 4 );
-    SHAPE_CIRCLE circle( VECTOR2I( 5, 10 ), 3 );
+    SHAPE_CIRCLE  circle( VECTOR2I( 5, 10 ), 3 );
 
     VECTOR2I ptA, ptB;
-    bool result = segment.NearestPoints( &circle, ptA, ptB );
+    bool     result = segment.NearestPoints( &circle, ptA, ptB );
 
     BOOST_CHECK( result );
     BOOST_CHECK_MESSAGE( ptA == VECTOR2I( 5, 2 ), "Expected: " << VECTOR2I( 5, 2 ) << " Actual: " << ptA );
@@ -267,7 +267,7 @@ BOOST_AUTO_TEST_CASE( NearestPoints_CompoundShapes )
     compoundB.AddShape( new SHAPE_CIRCLE( VECTOR2I( 20, 0 ), 3 ) );
 
     VECTOR2I ptA, ptB;
-    bool result = compoundA.NearestPoints( &compoundB, ptA, ptB );
+    bool     result = compoundA.NearestPoints( &compoundB, ptA, ptB );
 
     BOOST_CHECK( result );
     // Should find nearest points between rectangle in A and circle in B
@@ -288,7 +288,7 @@ BOOST_AUTO_TEST_CASE( NearestPoints_PolySetToCircle )
     SHAPE_CIRCLE circle( VECTOR2I( 15, 5 ), 3 );
 
     VECTOR2I ptA, ptB;
-    bool result = polySet.NearestPoints( &circle, ptA, ptB );
+    bool     result = polySet.NearestPoints( &circle, ptA, ptB );
 
     BOOST_CHECK( result );
     BOOST_CHECK_MESSAGE( ptB == VECTOR2I( 12, 5 ), "Expected: " << VECTOR2I( 12, 5 ) << " Actual: " << ptB );
@@ -297,11 +297,11 @@ BOOST_AUTO_TEST_CASE( NearestPoints_PolySetToCircle )
 // Missing Basic Shape Combinations
 BOOST_AUTO_TEST_CASE( NearestPoints_RectToSegment )
 {
-    SHAPE_RECT rect( VECTOR2I( 0, 0 ), VECTOR2I( 10, 10 ) );
+    SHAPE_RECT    rect( VECTOR2I( 0, 0 ), VECTOR2I( 10, 10 ) );
     SHAPE_SEGMENT segment( VECTOR2I( 15, 5 ), VECTOR2I( 25, 5 ) );
 
     VECTOR2I ptA, ptB;
-    bool result = rect.NearestPoints( &segment, ptA, ptB );
+    bool     result = rect.NearestPoints( &segment, ptA, ptB );
 
     BOOST_CHECK( result );
     BOOST_CHECK_MESSAGE( ptA == VECTOR2I( 10, 5 ), "Expected: " << VECTOR2I( 10, 5 ) << " Actual: " << ptA );
@@ -318,7 +318,7 @@ BOOST_AUTO_TEST_CASE( NearestPoints_RectToLineChain )
     chain.Append( VECTOR2I( 10, 10 ) );
 
     VECTOR2I ptA, ptB;
-    bool result = rect.NearestPoints( &chain, ptA, ptB );
+    bool     result = rect.NearestPoints( &chain, ptA, ptB );
 
     BOOST_CHECK( result );
     BOOST_CHECK_MESSAGE( ptA == VECTOR2I( 5, 0 ), "Expected: " << VECTOR2I( 5, 0 ) << " Actual: " << ptA );
@@ -335,7 +335,7 @@ BOOST_AUTO_TEST_CASE( NearestPoints_SegmentToLineChain )
     chain.Append( VECTOR2I( 150, 50 ) );
 
     VECTOR2I ptA, ptB;
-    bool result = segment.NearestPoints( &chain, ptA, ptB );
+    bool     result = segment.NearestPoints( &chain, ptA, ptB );
 
     BOOST_CHECK( result );
     BOOST_CHECK_MESSAGE( ptA == VECTOR2I( 107, 7 ), "Expected: " << VECTOR2I( 107, 7 ) << " Actual: " << ptA );
@@ -352,7 +352,7 @@ BOOST_AUTO_TEST_CASE( NearestPoints_CircleToLineChain )
     chain.Append( VECTOR2I( 10, 5 ) );
 
     VECTOR2I ptA, ptB;
-    bool result = circle.NearestPoints( &chain, ptA, ptB );
+    bool     result = circle.NearestPoints( &chain, ptA, ptB );
 
     BOOST_CHECK( result );
     BOOST_CHECK_MESSAGE( ptA == VECTOR2I( 3, 0 ), "Expected: " << VECTOR2I( 3, 0 ) << " Actual: " << ptA );
@@ -361,27 +361,26 @@ BOOST_AUTO_TEST_CASE( NearestPoints_CircleToLineChain )
 
 BOOST_AUTO_TEST_CASE( NearestPoints_ArcToRect )
 {
-    SHAPE_ARC arc( VECTOR2I( 0, 0 ), VECTOR2I( 5, 5 ), VECTOR2I( 10, 0 ), 0 );
+    SHAPE_ARC  arc( VECTOR2I( 0, 0 ), VECTOR2I( 5, 5 ), VECTOR2I( 10, 0 ), 0 );
     SHAPE_RECT rect( VECTOR2I( 150, 2 ), VECTOR2I( 50, 6 ) );
 
     VECTOR2I ptA, ptB;
-    int64_t distSq;
-    bool result = arc.NearestPoints( rect, ptA, ptB, distSq );
+    int64_t  distSq;
+    bool     result = arc.NearestPoints( rect, ptA, ptB, distSq );
 
     BOOST_CHECK( result );
     BOOST_CHECK_MESSAGE( ptA == VECTOR2I( 10, 0 ), "Expected: " << VECTOR2I( 10, 0 ) << " Actual: " << ptA );
     BOOST_CHECK_MESSAGE( ptB == VECTOR2I( 50, 2 ), "Expected: " << VECTOR2I( 50, 2 ) << " Actual: " << ptB );
-
 }
 
 BOOST_AUTO_TEST_CASE( NearestPoints_ArcToSegment )
 {
-    SHAPE_ARC arc( VECTOR2I( 0, 0 ), VECTOR2I( 0, 10 ), VECTOR2I( 0, 20 ), 0 );  // Semicircle
-    SEG segment( VECTOR2I( 15, 10 ), VECTOR2I( 25, 10 ) );
+    SHAPE_ARC arc( VECTOR2I( 0, 0 ), VECTOR2I( 0, 10 ), VECTOR2I( 0, 20 ), 0 ); // Semicircle
+    SEG       segment( VECTOR2I( 15, 10 ), VECTOR2I( 25, 10 ) );
 
     VECTOR2I ptA, ptB;
-    int64_t distSq;
-    bool result = arc.NearestPoints( segment, ptA, ptB, distSq );
+    int64_t  distSq;
+    bool     result = arc.NearestPoints( segment, ptA, ptB, distSq );
 
     BOOST_CHECK( result );
     // Arc point should be on the rightmost part of the arc
@@ -399,7 +398,7 @@ BOOST_AUTO_TEST_CASE( NearestPoints_ArcToLineChain )
     chain.Append( VECTOR2I( 15, 10 ) );
 
     VECTOR2I ptA, ptB;
-    bool result = chain.NearestPoints( &arc, ptB, ptA );
+    bool     result = chain.NearestPoints( &arc, ptB, ptA );
 
     BOOST_CHECK( result );
     // Arc point should be near the top of the arc
@@ -414,36 +413,36 @@ BOOST_AUTO_TEST_CASE( NearestPoints_DistanceValidation )
     SHAPE_CIRCLE circleB( VECTOR2I( 20, 0 ), 3 );
 
     VECTOR2I ptA, ptB;
-    bool result = circleA.NearestPoints( &circleB, ptA, ptB );
+    bool     result = circleA.NearestPoints( &circleB, ptA, ptB );
 
     BOOST_CHECK( result );
 
     // Calculate expected distance: center distance - both radii
-    int expectedDistance = 20 - 5 - 3;  // 12
-    int actualDistance = (ptB - ptA).EuclideanNorm();
+    int expectedDistance = 20 - 5 - 3; // 12
+    int actualDistance = ( ptB - ptA ).EuclideanNorm();
 
     BOOST_CHECK_MESSAGE( actualDistance == expectedDistance,
-                        "Expected distance: " << expectedDistance << " Actual: " << actualDistance );
+                         "Expected distance: " << expectedDistance << " Actual: " << actualDistance );
 }
 
 BOOST_AUTO_TEST_CASE( NearestPoints_SymmetryTest )
 {
-    SHAPE_RECT rectA( VECTOR2I( 0, 0 ), VECTOR2I( 5, 5 ) );
+    SHAPE_RECT   rectA( VECTOR2I( 0, 0 ), VECTOR2I( 5, 5 ) );
     SHAPE_CIRCLE circleB( VECTOR2I( 10, 2 ), 2 );
 
     // Test A->B
     VECTOR2I ptA1, ptB1;
-    bool result1 = rectA.NearestPoints( &circleB, ptA1, ptB1 );
+    bool     result1 = rectA.NearestPoints( &circleB, ptA1, ptB1 );
 
     // Test B->A
     VECTOR2I ptA2, ptB2;
-    bool result2 = circleB.NearestPoints( &rectA, ptA2, ptB2 );
+    bool     result2 = circleB.NearestPoints( &rectA, ptA2, ptB2 );
 
     BOOST_CHECK( result1 && result2 );
 
     // Distance should be the same both ways
-    int dist1 = (ptB1 - ptA1).EuclideanNorm();
-    int dist2 = (ptB2 - ptA2).EuclideanNorm();
+    int dist1 = ( ptB1 - ptA1 ).EuclideanNorm();
+    int dist2 = ( ptB2 - ptA2 ).EuclideanNorm();
 
     BOOST_CHECK_MESSAGE( dist1 == dist2, "Distance A->B: " << dist1 << " Distance B->A: " << dist2 );
 
@@ -455,26 +454,25 @@ BOOST_AUTO_TEST_CASE( NearestPoints_SymmetryTest )
 BOOST_AUTO_TEST_CASE( NearestPoints_MinimumDistanceValidation )
 {
     SHAPE_SEGMENT segment( SEG( VECTOR2I( 0, 0 ), VECTOR2I( 10, 0 ) ), 0 );
-    SHAPE_CIRCLE circle( VECTOR2I( 5, 5 ), 2 );
+    SHAPE_CIRCLE  circle( VECTOR2I( 5, 5 ), 2 );
 
     VECTOR2I ptA, ptB;
-    bool result = segment.NearestPoints( &circle, ptA, ptB );
+    bool     result = segment.NearestPoints( &circle, ptA, ptB );
 
     BOOST_CHECK( result );
 
     // Verify that this is indeed the minimum distance by checking nearby points
-    int minDist = (ptB - ptA).EuclideanNorm();
+    int minDist = ( ptB - ptA ).EuclideanNorm();
 
     // Check a few other points on the segment
     for( int x = 0; x <= 10; x += 2 )
     {
         VECTOR2I testPt( x, 0 );
-        VECTOR2I circleClosest = circle.GetCenter() +
-            (testPt - circle.GetCenter()).Resize( circle.GetRadius() );
-        int testDist = (circleClosest - testPt).EuclideanNorm();
+        VECTOR2I circleClosest = circle.GetCenter() + ( testPt - circle.GetCenter() ).Resize( circle.GetRadius() );
+        int      testDist = ( circleClosest - testPt ).EuclideanNorm();
 
         BOOST_CHECK_MESSAGE( minDist <= testDist,
-                            "Found shorter distance at x=" << x << ": " << testDist << " vs " << minDist );
+                             "Found shorter distance at x=" << x << ": " << testDist << " vs " << minDist );
     }
 }
 
@@ -490,7 +488,7 @@ BOOST_AUTO_TEST_CASE( NearestPoints_LineChainWithMixedArcs )
     SHAPE_CIRCLE circle( VECTOR2I( 15, 15 ), 3 );
 
     VECTOR2I ptA, ptB;
-    bool result = chainA.NearestPoints( &circle, ptA, ptB );
+    bool     result = chainA.NearestPoints( &circle, ptA, ptB );
 
     BOOST_CHECK( result );
     BOOST_CHECK_MESSAGE( ptB == VECTOR2I( 15, 12 ), "Expected: " << VECTOR2I( 15, 12 ) << " Actual: " << ptB );
@@ -499,11 +497,11 @@ BOOST_AUTO_TEST_CASE( NearestPoints_LineChainWithMixedArcs )
 // Degenerate Shape Tests
 BOOST_AUTO_TEST_CASE( NearestPoints_DegenerateShapes_ZeroWidthRect )
 {
-    SHAPE_RECT rectA( VECTOR2I( 0, 0 ), VECTOR2I( 0, 10 ) );  // Zero width
+    SHAPE_RECT   rectA( VECTOR2I( 0, 0 ), VECTOR2I( 0, 10 ) ); // Zero width
     SHAPE_CIRCLE circle( VECTOR2I( 5, 5 ), 2 );
 
     VECTOR2I ptA, ptB;
-    bool result = rectA.NearestPoints( &circle, ptA, ptB );
+    bool     result = rectA.NearestPoints( &circle, ptA, ptB );
 
     BOOST_CHECK( result );
     BOOST_CHECK_MESSAGE( ptA == VECTOR2I( 0, 5 ), "Expected: " << VECTOR2I( 0, 5 ) << " Actual: " << ptA );
@@ -512,11 +510,11 @@ BOOST_AUTO_TEST_CASE( NearestPoints_DegenerateShapes_ZeroWidthRect )
 
 BOOST_AUTO_TEST_CASE( NearestPoints_DegenerateShapes_ZeroLengthSegment )
 {
-    SHAPE_SEGMENT zeroSeg( VECTOR2I( 5, 5 ), VECTOR2I( 5, 5 ) );  // Point segment
-    SHAPE_CIRCLE circle( VECTOR2I( 10, 5 ), 3 );
+    SHAPE_SEGMENT zeroSeg( VECTOR2I( 5, 5 ), VECTOR2I( 5, 5 ) ); // Point segment
+    SHAPE_CIRCLE  circle( VECTOR2I( 10, 5 ), 3 );
 
     VECTOR2I ptA, ptB;
-    bool result = circle.NearestPoints( &zeroSeg, ptA, ptB );
+    bool     result = circle.NearestPoints( &zeroSeg, ptA, ptB );
 
     BOOST_CHECK( result );
     BOOST_CHECK_MESSAGE( ptA == VECTOR2I( 7, 5 ), "Expected: " << VECTOR2I( 7, 5 ) << " Actual: " << ptA );
@@ -531,7 +529,7 @@ BOOST_AUTO_TEST_CASE( NearestPoints_SinglePointLineChain )
     SHAPE_CIRCLE circle( VECTOR2I( 5, 0 ), 2 );
 
     VECTOR2I ptA, ptB;
-    bool result = singlePoint.NearestPoints( &circle, ptA, ptB );
+    bool     result = singlePoint.NearestPoints( &circle, ptA, ptB );
 
     BOOST_CHECK( !result );
 }
@@ -540,10 +538,10 @@ BOOST_AUTO_TEST_CASE( NearestPoints_SinglePointLineChain )
 BOOST_AUTO_TEST_CASE( NearestPoints_NegativeCoordinates )
 {
     SHAPE_CIRCLE circleA( VECTOR2I( -10, -5 ), 3 );
-    SHAPE_RECT rect( VECTOR2I( 0, -2 ), VECTOR2I( 5, 4 ) );
+    SHAPE_RECT   rect( VECTOR2I( 0, -2 ), VECTOR2I( 5, 4 ) );
 
     VECTOR2I ptA, ptB;
-    bool result = circleA.NearestPoints( &rect, ptA, ptB );
+    bool     result = circleA.NearestPoints( &rect, ptA, ptB );
 
     BOOST_CHECK( result );
     BOOST_CHECK_MESSAGE( ptA == VECTOR2I( -7, -4 ), "Expected: " << VECTOR2I( -7, -4 ) << " Actual: " << ptA );
@@ -557,7 +555,7 @@ BOOST_AUTO_TEST_CASE( NearestPoints_IdenticalShapes )
     SHAPE_CIRCLE circleB( VECTOR2I( 5, 5 ), 3 );
 
     VECTOR2I ptA, ptB;
-    bool result = circleA.NearestPoints( &circleB, ptA, ptB );
+    bool     result = circleA.NearestPoints( &circleB, ptA, ptB );
 
     BOOST_CHECK( result );
     // Identical concentric circles - should return arbitrary points
@@ -571,7 +569,7 @@ BOOST_AUTO_TEST_CASE( NearestPoints_ZeroSizeShapes )
     SHAPE_CIRCLE circleB( VECTOR2I( 10, 0 ), 5 );
 
     VECTOR2I ptA, ptB;
-    bool result = circleA.NearestPoints( &circleB, ptA, ptB );
+    bool     result = circleA.NearestPoints( &circleB, ptA, ptB );
 
     BOOST_CHECK( result );
     BOOST_CHECK_MESSAGE( ptA == VECTOR2I( 0, 0 ), "Expected: " << VECTOR2I( 0, 0 ) << " Actual: " << ptA );
@@ -581,10 +579,10 @@ BOOST_AUTO_TEST_CASE( NearestPoints_ZeroSizeShapes )
 BOOST_AUTO_TEST_CASE( NearestPoints_VeryCloseShapes )
 {
     SHAPE_CIRCLE circleA( VECTOR2I( 0, 0 ), 5 );
-    SHAPE_CIRCLE circleB( VECTOR2I( 10, 0 ), 5 );  // Just touching
+    SHAPE_CIRCLE circleB( VECTOR2I( 10, 0 ), 5 ); // Just touching
 
     VECTOR2I ptA, ptB;
-    bool result = circleA.NearestPoints( &circleB, ptA, ptB );
+    bool     result = circleA.NearestPoints( &circleB, ptA, ptB );
 
     BOOST_CHECK( result );
     BOOST_CHECK_MESSAGE( ptA == VECTOR2I( 5, 0 ), "Expected: " << VECTOR2I( 5, 0 ) << " Actual: " << ptA );

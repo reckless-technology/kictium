@@ -67,10 +67,7 @@ public:
         m_sheet.SetSize( VECTOR2I( schIUScale.mmToIU( 50 ), schIUScale.mmToIU( 100 ) ) );
     }
 
-    ~TEST_EE_ITEM_FIXTURE()
-    {
-        m_text.SetParentGroup( nullptr );
-    }
+    ~TEST_EE_ITEM_FIXTURE() { m_text.SetParentGroup( nullptr ); }
 
     EDA_ITEM* Instantiate( KICAD_T aType )
     {
@@ -82,12 +79,12 @@ public:
 
         switch( aType )
         {
-        case SCH_MARKER_T:          return new SCH_MARKER( m_ercItem, VECTOR2I( 0, 0 ) );
-        case SCH_JUNCTION_T:        return new SCH_JUNCTION();
-        case SCH_NO_CONNECT_T:      return new SCH_NO_CONNECT();
-        case SCH_BUS_WIRE_ENTRY_T:  return new SCH_BUS_WIRE_ENTRY();
-        case SCH_BUS_BUS_ENTRY_T:   return new SCH_BUS_BUS_ENTRY();
-        case SCH_LINE_T:            return new SCH_LINE();
+        case SCH_MARKER_T: return new SCH_MARKER( m_ercItem, VECTOR2I( 0, 0 ) );
+        case SCH_JUNCTION_T: return new SCH_JUNCTION();
+        case SCH_NO_CONNECT_T: return new SCH_NO_CONNECT();
+        case SCH_BUS_WIRE_ENTRY_T: return new SCH_BUS_WIRE_ENTRY();
+        case SCH_BUS_BUS_ENTRY_T: return new SCH_BUS_BUS_ENTRY();
+        case SCH_LINE_T: return new SCH_LINE();
 
         case SCH_RULE_AREA_T:
         {
@@ -95,10 +92,10 @@ public:
 
             ruleShape.NewOutline();
             auto& outline = ruleShape.Outline( 0 );
-            outline.Append( VECTOR2I( 20000, 20000) );
-            outline.Append( VECTOR2I( 22000, 20000) );
-            outline.Append( VECTOR2I( 22000, 22000) );
-            outline.Append( VECTOR2I( 20000, 22000) );
+            outline.Append( VECTOR2I( 20000, 20000 ) );
+            outline.Append( VECTOR2I( 22000, 20000 ) );
+            outline.Append( VECTOR2I( 22000, 22000 ) );
+            outline.Append( VECTOR2I( 20000, 22000 ) );
             outline.SetClosed( true );
             outline.Simplify( true );
 
@@ -108,10 +105,10 @@ public:
             return ruleArea;
         }
 
-        case SCH_SHAPE_T:           return new SCH_SHAPE( SHAPE_T::ARC, LAYER_NOTES );
-        case SCH_BITMAP_T:          return new SCH_BITMAP();
-        case SCH_TEXT_T:            return new SCH_TEXT( VECTOR2I( 0, 0 ), "test text" );
-        case SCH_TEXTBOX_T:         return new SCH_TEXTBOX( LAYER_NOTES, 0, FILL_T::NO_FILL, "test textbox" );
+        case SCH_SHAPE_T: return new SCH_SHAPE( SHAPE_T::ARC, LAYER_NOTES );
+        case SCH_BITMAP_T: return new SCH_BITMAP();
+        case SCH_TEXT_T: return new SCH_TEXT( VECTOR2I( 0, 0 ), "test text" );
+        case SCH_TEXTBOX_T: return new SCH_TEXTBOX( LAYER_NOTES, 0, FILL_T::NO_FILL, "test textbox" );
 
         case SCH_TABLE_T:
         {
@@ -125,22 +122,21 @@ public:
             return table;
         }
 
-        case SCH_LABEL_T:           return new SCH_LABEL( VECTOR2I( 0, 0 ), "test label" );
+        case SCH_LABEL_T: return new SCH_LABEL( VECTOR2I( 0, 0 ), "test label" );
         case SCH_DIRECTIVE_LABEL_T: return new SCH_DIRECTIVE_LABEL( VECTOR2I( 0, 0 ) );
-        case SCH_GLOBAL_LABEL_T:    return new SCH_GLOBALLABEL();
-        case SCH_HIER_LABEL_T:      return new SCH_HIERLABEL();
-        case SCH_FIELD_T:           return new SCH_FIELD( nullptr, FIELD_T::USER );
-        case SCH_SYMBOL_T:          return new SCH_SYMBOL();
+        case SCH_GLOBAL_LABEL_T: return new SCH_GLOBALLABEL();
+        case SCH_HIER_LABEL_T: return new SCH_HIERLABEL();
+        case SCH_FIELD_T: return new SCH_FIELD( nullptr, FIELD_T::USER );
+        case SCH_SYMBOL_T: return new SCH_SYMBOL();
 
         case SCH_SHEET_PIN_T:
             // XXX: m_sheet pins currently have to have their initial positions calculated manually.
-            return new SCH_SHEET_PIN( &m_sheet,
-                                      VECTOR2I( m_sheet.GetPosition().x,
-                                                m_sheet.GetPosition().y + schIUScale.mmToIU( 40 ) ),
-                                      "test aPin" );
+            return new SCH_SHEET_PIN(
+                    &m_sheet, VECTOR2I( m_sheet.GetPosition().x, m_sheet.GetPosition().y + schIUScale.mmToIU( 40 ) ),
+                    "test aPin" );
 
-        case SCH_SHEET_T:           return new SCH_SHEET();
-        case SCH_PIN_T:             return new SCH_PIN( &m_symbol );
+        case SCH_SHEET_T: return new SCH_SHEET();
+        case SCH_PIN_T: return new SCH_PIN( &m_symbol );
 
         case SCH_GROUP_T:
         {
@@ -153,13 +149,12 @@ public:
         }
 
         case SCHEMATIC_T:
-        case LIB_SYMBOL_T:          return nullptr;
+        case LIB_SYMBOL_T: return nullptr;
 
         default:
-            BOOST_FAIL( wxString::Format(
-                    "Unhandled type: %d "
-                    "(if you created a new type you need to handle it in this switch statement)",
-                    aType ) );
+            BOOST_FAIL( wxString::Format( "Unhandled type: %d "
+                                          "(if you created a new type you need to handle it in this switch statement)",
+                                          aType ) );
             return nullptr;
         }
     }
@@ -167,14 +162,10 @@ public:
     static void CompareItems( EDA_ITEM* aItem, EDA_ITEM* aOriginalItem )
     {
         BOOST_CHECK_EQUAL( aItem->GetPosition(), aOriginalItem->GetPosition() );
-        BOOST_CHECK_EQUAL( aItem->GetBoundingBox().GetTop(),
-                           aOriginalItem->GetBoundingBox().GetTop() );
-        BOOST_CHECK_EQUAL( aItem->GetBoundingBox().GetLeft(),
-                           aOriginalItem->GetBoundingBox().GetLeft() );
-        BOOST_CHECK_EQUAL( aItem->GetBoundingBox().GetBottom(),
-                           aOriginalItem->GetBoundingBox().GetBottom() );
-        BOOST_CHECK_EQUAL( aItem->GetBoundingBox().GetRight(),
-                           aOriginalItem->GetBoundingBox().GetRight() );
+        BOOST_CHECK_EQUAL( aItem->GetBoundingBox().GetTop(), aOriginalItem->GetBoundingBox().GetTop() );
+        BOOST_CHECK_EQUAL( aItem->GetBoundingBox().GetLeft(), aOriginalItem->GetBoundingBox().GetLeft() );
+        BOOST_CHECK_EQUAL( aItem->GetBoundingBox().GetBottom(), aOriginalItem->GetBoundingBox().GetBottom() );
+        BOOST_CHECK_EQUAL( aItem->GetBoundingBox().GetRight(), aOriginalItem->GetBoundingBox().GetRight() );
     }
 };
 
@@ -199,7 +190,7 @@ BOOST_AUTO_TEST_CASE( Move )
                     item.get(),
                     []( EDA_ITEM* aOriginalItem, VECTOR2I aRef )
                     {
-                        auto item = std::unique_ptr<EDA_ITEM>( aOriginalItem->Clone() );
+                        auto     item = std::unique_ptr<EDA_ITEM>( aOriginalItem->Clone() );
                         VECTOR2I originalPos = item->GetPosition();
 
                         SCH_ITEM* schItem = dynamic_cast<SCH_ITEM*>( item.get() );
@@ -321,25 +312,25 @@ BOOST_AUTO_TEST_CASE( MirrorHorizontally )
 
         BOOST_TEST_CONTEXT( "Class: " << item->GetClass() )
         {
-            IterateOverPositionsAndReferences<EDA_ITEM>(
-                    item.get(),
-                    []( EDA_ITEM* aOriginalItem, VECTOR2I aRef )
-                    {
-                        auto item = std::unique_ptr<EDA_ITEM>( aOriginalItem->Clone() );
+            IterateOverPositionsAndReferences<EDA_ITEM>( item.get(),
+                                                         []( EDA_ITEM* aOriginalItem, VECTOR2I aRef )
+                                                         {
+                                                             auto item = std::unique_ptr<EDA_ITEM>(
+                                                                     aOriginalItem->Clone() );
 
-                        SCH_ITEM* schItem = dynamic_cast<SCH_ITEM*>( item.get() );
+                                                             SCH_ITEM* schItem = dynamic_cast<SCH_ITEM*>( item.get() );
 
-                        // Two mirrorings are an identity
-                        // (warning: only for text items having no autoplaced fields).
-                        if( schItem != nullptr )
-                        {
-                            schItem->SetFieldsAutoplaced( AUTOPLACE_NONE );
-                            schItem->MirrorHorizontally( aRef.x );
-                            schItem->MirrorHorizontally( aRef.x );
-                        }
+                                                             // Two mirrorings are an identity
+                                                             // (warning: only for text items having no autoplaced fields).
+                                                             if( schItem != nullptr )
+                                                             {
+                                                                 schItem->SetFieldsAutoplaced( AUTOPLACE_NONE );
+                                                                 schItem->MirrorHorizontally( aRef.x );
+                                                                 schItem->MirrorHorizontally( aRef.x );
+                                                             }
 
-                        CompareItems( item.get(), aOriginalItem );
-                    } );
+                                                             CompareItems( item.get(), aOriginalItem );
+                                                         } );
         }
     }
 }
@@ -358,26 +349,26 @@ BOOST_AUTO_TEST_CASE( MirrorVertically )
 
         BOOST_TEST_CONTEXT( "Class: " << item->GetClass() )
         {
-            IterateOverPositionsAndReferences<EDA_ITEM>(
-                    item.get(),
-                    []( EDA_ITEM* aOriginalItem, VECTOR2I aRef )
-                    {
-                        auto item = std::unique_ptr<EDA_ITEM>( aOriginalItem->Clone() );
+            IterateOverPositionsAndReferences<EDA_ITEM>( item.get(),
+                                                         []( EDA_ITEM* aOriginalItem, VECTOR2I aRef )
+                                                         {
+                                                             auto item = std::unique_ptr<EDA_ITEM>(
+                                                                     aOriginalItem->Clone() );
 
-                        SCH_ITEM* schItem = dynamic_cast<SCH_ITEM*>( item.get() );
+                                                             SCH_ITEM* schItem = dynamic_cast<SCH_ITEM*>( item.get() );
 
-                        // Two mirrorings are an identity
-                        // (warning only for text items having no autoplaced fields).
+                                                             // Two mirrorings are an identity
+                                                             // (warning only for text items having no autoplaced fields).
 
-                        if( schItem != nullptr )
-                        {
-                            schItem->SetFieldsAutoplaced( AUTOPLACE_NONE );
-                            schItem->MirrorVertically( aRef.y );
-                            schItem->MirrorVertically( aRef.y );
-                        }
+                                                             if( schItem != nullptr )
+                                                             {
+                                                                 schItem->SetFieldsAutoplaced( AUTOPLACE_NONE );
+                                                                 schItem->MirrorVertically( aRef.y );
+                                                                 schItem->MirrorVertically( aRef.y );
+                                                             }
 
-                        CompareItems( item.get(), aOriginalItem );
-                    } );
+                                                             CompareItems( item.get(), aOriginalItem );
+                                                         } );
         }
     }
 }

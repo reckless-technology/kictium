@@ -58,8 +58,7 @@ public:
     /// caller retains ownership of the symbols.
     using SYMBOL_MAP = std::map<wxString, const LIB_SYMBOL*>;
 
-    SYM_LIB_DIFFER( const SYMBOL_MAP& aBefore, const SYMBOL_MAP& aAfter,
-                    const wxString& aPath = wxEmptyString );
+    SYM_LIB_DIFFER( const SYMBOL_MAP& aBefore, const SYMBOL_MAP& aAfter, const wxString& aPath = wxEmptyString );
     ~SYM_LIB_DIFFER() override;
 
     DOCUMENT_DIFF Diff() override;
@@ -67,8 +66,7 @@ public:
     /// Convenience: load a .kicad_sym path into a SYMBOL_MAP using
     /// SCH_IO_KICAD_SEXPR::EnumerateSymbolLib. Symbol ownership is held by
     /// the returned vector; the caller must not delete entries individually.
-    static std::pair<std::vector<std::unique_ptr<LIB_SYMBOL>>, SYMBOL_MAP>
-    LoadLibrary( const wxString& aPath );
+    static std::pair<std::vector<std::unique_ptr<LIB_SYMBOL>>, SYMBOL_MAP> LoadLibrary( const wxString& aPath );
 
     /// True when aMerged differs from each side of a three-way merge exactly as the other side differs
     /// from aAncestor, so no edit from either side was dropped, altered or added to

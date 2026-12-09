@@ -88,22 +88,22 @@ public:
     DRILL_SYMBOL_PROFILE();
 
     const KIID& Uuid() const { return m_uuid; }
-    void SetUuid( const KIID& aUuid ) { m_uuid = aUuid; }
+    void        SetUuid( const KIID& aUuid ) { m_uuid = aUuid; }
 
     const wxString& GetName() const { return m_name; }
-    void SetName( const wxString& aName ) { m_name = aName; }
+    void            SetName( const wxString& aName ) { m_name = aName; }
 
-    bool IsGroupedBy( DRILL_GROUP_KEY aKey ) const { return m_groupBy.count( aKey ) > 0; }
-    void SetGroupedBy( DRILL_GROUP_KEY aKey, bool aOn );
+    bool                             IsGroupedBy( DRILL_GROUP_KEY aKey ) const { return m_groupBy.count( aKey ) > 0; }
+    void                             SetGroupedBy( DRILL_GROUP_KEY aKey, bool aOn );
     const std::set<DRILL_GROUP_KEY>& GroupKeys() const { return m_groupBy; }
 
     DRILL_MARK_POLICY GetMarkPolicy() const { return m_markPolicy; }
-    void SetMarkPolicy( DRILL_MARK_POLICY aPolicy ) { m_markPolicy = aPolicy; }
+    void              SetMarkPolicy( DRILL_MARK_POLICY aPolicy ) { m_markPolicy = aPolicy; }
 
-    int GetSymbolSize() const { return m_symbolSize; }
+    int  GetSymbolSize() const { return m_symbolSize; }
     void SetSymbolSize( int aSize ) { m_symbolSize = aSize; }
 
-    int GetSymbolWidth() const { return m_symbolWidth; }
+    int  GetSymbolWidth() const { return m_symbolWidth; }
     void SetSymbolWidth( int aWidth ) { m_symbolWidth = aWidth; }
 
     bool GetFreezeAssignments() const { return m_freezeAssignments; }
@@ -121,7 +121,7 @@ public:
     const std::map<std::string, DRILL_SYMBOL_ASSIGNMENT>& Assignments() const { return m_assignments; }
 
     const DRILL_SYMBOL_ASSIGNMENT* GetAssignment( const std::string& aKey ) const;
-    void SetAssignment( const std::string& aKey, const DRILL_SYMBOL_ASSIGNMENT& aAssignment );
+    void                           SetAssignment( const std::string& aKey, const DRILL_SYMBOL_ASSIGNMENT& aAssignment );
 
     /**
      * Assignments whose key no longer matches any hole are kept, so deleting and restoring

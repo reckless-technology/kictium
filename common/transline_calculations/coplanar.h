@@ -41,13 +41,30 @@ class COPLANAR : public TRANSLINE_CALCULATION_BASE
 
 public:
     COPLANAR() :
-            TRANSLINE_CALCULATION_BASE( { TCP::EPSILONR, TCP::TAND, TCP::SIGMA, TCP::MURC, TCP::PHYS_WIDTH, TCP::PHYS_S,
-                                          TCP::H, TCP::T, TCP::PHYS_LEN, TCP::FREQUENCY, TCP::Z0, TCP::ANG_L,
-                                          TCP::LOSS_CONDUCTOR, TCP::LOSS_DIELECTRIC, TCP::SKIN_DEPTH, TCP::EPSILON_EFF,
-                                          TCP::UNIT_PROP_DELAY, TCP::CPW_BACKMETAL,
-                                          TCP::DIELECTRIC_MODEL_SEL, TCP::EPSILONR_SPEC_FREQ,
-                                          TCP::SOLDERMASK_PRESENT, TCP::SOLDERMASK_THICKNESS,
-                                          TCP::SOLDERMASK_EPSILONR, TCP::SOLDERMASK_TAND,
+            TRANSLINE_CALCULATION_BASE( { TCP::EPSILONR,
+                                          TCP::TAND,
+                                          TCP::SIGMA,
+                                          TCP::MURC,
+                                          TCP::PHYS_WIDTH,
+                                          TCP::PHYS_S,
+                                          TCP::H,
+                                          TCP::T,
+                                          TCP::PHYS_LEN,
+                                          TCP::FREQUENCY,
+                                          TCP::Z0,
+                                          TCP::ANG_L,
+                                          TCP::LOSS_CONDUCTOR,
+                                          TCP::LOSS_DIELECTRIC,
+                                          TCP::SKIN_DEPTH,
+                                          TCP::EPSILON_EFF,
+                                          TCP::UNIT_PROP_DELAY,
+                                          TCP::CPW_BACKMETAL,
+                                          TCP::DIELECTRIC_MODEL_SEL,
+                                          TCP::EPSILONR_SPEC_FREQ,
+                                          TCP::SOLDERMASK_PRESENT,
+                                          TCP::SOLDERMASK_THICKNESS,
+                                          TCP::SOLDERMASK_EPSILONR,
+                                          TCP::SOLDERMASK_TAND,
                                           TCP::SOLDERMASK_FILLS_GAPS } )
     {
         m_synthesizeTarget = TCP::PHYS_WIDTH;

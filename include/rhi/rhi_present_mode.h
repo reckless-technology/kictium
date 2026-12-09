@@ -39,9 +39,9 @@ constexpr int RHI_PRESENTS_IN_FLIGHT = 2;
  */
 enum class RHI_PRESENT_MODE : uint8_t
 {
-    FIFO,       /**< Waits for a vertical blank, never tears, adds up to a refresh of latency */
-    MAILBOX,    /**< Replaces the queued image at each blank, never tears, no wait */
-    IMMEDIATE   /**< Shows the image at once, tears unless a compositor owns the final present */
+    FIFO,     /**< Waits for a vertical blank, never tears, adds up to a refresh of latency */
+    MAILBOX,  /**< Replaces the queued image at each blank, never tears, no wait */
+    IMMEDIATE /**< Shows the image at once, tears unless a compositor owns the final present */
 };
 
 

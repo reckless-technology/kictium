@@ -78,7 +78,7 @@ void DIALOG_BOARD_STATS_JOB::OnFormatChoice( wxCommandEvent& event [[maybe_unuse
         switch( selectedFormat )
         {
         case JOB_EXPORT_PCB_STATS::OUTPUT_FORMAT::REPORT: fn.SetExt( FILEEXT::ReportFileExtension ); break;
-        case JOB_EXPORT_PCB_STATS::OUTPUT_FORMAT::JSON:   fn.SetExt( FILEEXT::JsonFileExtension );   break;
+        case JOB_EXPORT_PCB_STATS::OUTPUT_FORMAT::JSON: fn.SetExt( FILEEXT::JsonFileExtension ); break;
         }
 
         m_textCtrlOutputPath->SetValue( fn.GetFullPath() );
@@ -103,8 +103,8 @@ bool DIALOG_BOARD_STATS_JOB::TransferDataFromWindow()
 {
     m_job->SetConfiguredOutputPath( m_textCtrlOutputPath->GetValue() );
     m_job->m_format = getSelectedFormat();
-    m_job->m_units = m_choiceUnits->GetSelection() == 0 ? JOB_EXPORT_PCB_STATS::UNITS::MM
-                                                        : JOB_EXPORT_PCB_STATS::UNITS::INCH;
+    m_job->m_units =
+            m_choiceUnits->GetSelection() == 0 ? JOB_EXPORT_PCB_STATS::UNITS::MM : JOB_EXPORT_PCB_STATS::UNITS::INCH;
     m_job->m_excludeFootprintsWithoutPads = m_checkBoxExcludeFootprintsWithoutPads->GetValue();
     m_job->m_subtractHolesFromBoardArea = m_checkBoxSubtractHoles->GetValue();
     m_job->m_subtractHolesFromCopperAreas = m_checkBoxSubtractHolesFromCopper->GetValue();

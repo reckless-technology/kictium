@@ -96,12 +96,12 @@ private:
 
     /// The view's own settings, so its colors do not follow the separate viewer's preset.
     EDA_3D_VIEWER_SETTINGS m_settings;
-    BOARD_ADAPTER   m_boardAdapter;
-    TRACK_BALL      m_trackBallCamera;
-    CAMERA&         m_currentCamera;
-    EDA_3D_CANVAS*  m_canvas;
-    WX_INFOBAR*     m_infoBar;
-    bool            m_isStale;
+    BOARD_ADAPTER          m_boardAdapter;
+    TRACK_BALL             m_trackBallCamera;
+    CAMERA&                m_currentCamera;
+    EDA_3D_CANVAS*         m_canvas;
+    WX_INFOBAR*            m_infoBar;
+    bool                   m_isStale;
 };
 
 #endif // PCB_3D_VIEW_H

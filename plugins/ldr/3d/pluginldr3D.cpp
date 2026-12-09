@@ -70,9 +70,10 @@ bool KICAD_PLUGIN_LDR_3D::Open( const wxString& aFullFileName )
             m_error = ostr.str();
         }
 
-        wxLogTrace( tracePluginLoader, wxT( "%s:%s:%d\n"
-                                            " * [INFO] failed on file '%s'\n"
-                                            " * [INFO] error: " ),
+        wxLogTrace( tracePluginLoader,
+                    wxT( "%s:%s:%d\n"
+                         " * [INFO] failed on file '%s'\n"
+                         " * [INFO] error: " ),
                     __FILE__, __FUNCTION__, __LINE__, aFullFileName.ToUTF8(), m_error );
 
         return false;
@@ -186,8 +187,7 @@ bool KICAD_PLUGIN_LDR_3D::Open( const wxString& aFullFileName )
 
 #endif
 
-    if( !m_getNExtensions || !m_getModelExtension || !m_getNFilters
-      || !m_getFileFilter || !m_canRender || !m_load )
+    if( !m_getNExtensions || !m_getModelExtension || !m_getNFilters || !m_getFileFilter || !m_canRender || !m_load )
     {
         Close();
 
@@ -208,8 +208,9 @@ void KICAD_PLUGIN_LDR_3D::Close( void )
 #ifdef DEBUG
     if( ok )
     {
-        wxLogTrace( tracePluginLoader, wxT( "%s:%s:%d\n"
-                                            " * [INFO] closing plugin" ),
+        wxLogTrace( tracePluginLoader,
+                    wxT( "%s:%s:%d\n"
+                         " * [INFO] closing plugin" ),
                     __FILE__, __FUNCTION__, __LINE__ );
     }
 #endif
@@ -227,8 +228,8 @@ void KICAD_PLUGIN_LDR_3D::Close( void )
 }
 
 
-void KICAD_PLUGIN_LDR_3D::GetLoaderVersion( unsigned char* Major, unsigned char* Minor,
-                                            unsigned char* Patch, unsigned char* Revision ) const
+void KICAD_PLUGIN_LDR_3D::GetLoaderVersion( unsigned char* Major, unsigned char* Minor, unsigned char* Patch,
+                                            unsigned char* Revision ) const
 {
     if( Major )
         *Major = PLUGIN_3D_MAJOR;
@@ -262,9 +263,11 @@ int KICAD_PLUGIN_LDR_3D::GetNExtensions( void )
     {
         m_error = "[BUG] GetNExtensions is not linked";
 
-        wxLogTrace( tracePluginLoader, wxT( "%s:%s:%d\n"
-                                            "%s" ),
-                    __FILE__, __FUNCTION__, __LINE__, m_error );;
+        wxLogTrace( tracePluginLoader,
+                    wxT( "%s:%s:%d\n"
+                         "%s" ),
+                    __FILE__, __FUNCTION__, __LINE__, m_error );
+        ;
 
         return 0;
     }
@@ -289,9 +292,11 @@ char const* KICAD_PLUGIN_LDR_3D::GetModelExtension( int aIndex )
     {
         m_error = "[BUG] GetModelExtension is not linked";
 
-        wxLogTrace( tracePluginLoader, wxT( "%s:%s:%d\n"
-                                            "%s" ),
-                    __FILE__, __FUNCTION__, __LINE__, m_error );;
+        wxLogTrace( tracePluginLoader,
+                    wxT( "%s:%s:%d\n"
+                         "%s" ),
+                    __FILE__, __FUNCTION__, __LINE__, m_error );
+        ;
 
         return nullptr;
     }
@@ -316,9 +321,11 @@ int KICAD_PLUGIN_LDR_3D::GetNFilters( void )
     {
         m_error = "[BUG] GetNFilters is not linked";
 
-        wxLogTrace( tracePluginLoader, wxT( "%s:%s:%d\n"
-                                            "%s" ),
-                    __FILE__, __FUNCTION__, __LINE__, m_error );;
+        wxLogTrace( tracePluginLoader,
+                    wxT( "%s:%s:%d\n"
+                         "%s" ),
+                    __FILE__, __FUNCTION__, __LINE__, m_error );
+        ;
 
         return 0;
     }
@@ -343,9 +350,11 @@ char const* KICAD_PLUGIN_LDR_3D::GetFileFilter( int aIndex )
     {
         m_error = "[BUG] GetFileFilter is not linked";
 
-        wxLogTrace( tracePluginLoader, wxT( "%s:%s:%d\n"
-                                            "%s" ),
-                    __FILE__, __FUNCTION__, __LINE__, m_error );;
+        wxLogTrace( tracePluginLoader,
+                    wxT( "%s:%s:%d\n"
+                         "%s" ),
+                    __FILE__, __FUNCTION__, __LINE__, m_error );
+        ;
 
         return nullptr;
     }
@@ -370,9 +379,11 @@ bool KICAD_PLUGIN_LDR_3D::CanRender( void )
     {
         m_error = "[BUG] CanRender is not linked";
 
-        wxLogTrace( tracePluginLoader, wxT( "%s:%s:%d\n"
-                                            "%s" ),
-                    __FILE__, __FUNCTION__, __LINE__, m_error );;
+        wxLogTrace( tracePluginLoader,
+                    wxT( "%s:%s:%d\n"
+                         "%s" ),
+                    __FILE__, __FUNCTION__, __LINE__, m_error );
+        ;
 
         return false;
     }
@@ -397,9 +408,11 @@ SCENEGRAPH* KICAD_PLUGIN_LDR_3D::Load( char const* aFileName )
     {
         m_error = "[BUG] Load is not linked";
 
-        wxLogTrace( tracePluginLoader, wxT( "%s:%s:%d\n"
-                                            "%s" ),
-                    __FILE__, __FUNCTION__, __LINE__, m_error );;
+        wxLogTrace( tracePluginLoader,
+                    wxT( "%s:%s:%d\n"
+                         "%s" ),
+                    __FILE__, __FUNCTION__, __LINE__, m_error );
+        ;
 
         return nullptr;
     }

@@ -62,7 +62,8 @@ class COMPONENT
     friend class CONNECTION_GRAPH;
 
 public:
-    COMPONENT( const wxString& aRef, FOOTPRINT* aParentFp, std::optional<VECTOR2I> aRaOffset = std::optional<VECTOR2I>() );
+    COMPONENT( const wxString& aRef, FOOTPRINT* aParentFp,
+               std::optional<VECTOR2I> aRaOffset = std::optional<VECTOR2I>() );
     ~COMPONENT();
 
     bool               IsSameKind( const COMPONENT& b ) const;
@@ -70,9 +71,9 @@ public:
     int                GetPinCount() const { return m_pins.size(); }
     bool               MatchesWith( COMPONENT* b, TOPOLOGY_MISMATCH_REASON& aDetail );
     std::vector<PIN*>& Pins() { return m_pins; }
-    FOOTPRINT* GetParent() const { return m_parentFootprint; }
+    FOOTPRINT*         GetParent() const { return m_parentFootprint; }
 
-    bool HasRAOffset() const { return m_raOffset.has_value(); }
+    bool           HasRAOffset() const { return m_raOffset.has_value(); }
     const VECTOR2I GetRAOffset() const { return *m_raOffset; }
 
 private:
@@ -102,10 +103,10 @@ private:
     static bool isUnannotatedRef( const wxString& aRef );
 
     std::optional<VECTOR2I> m_raOffset;
-    wxString          m_reference;
-    wxString          m_prefix;
-    FOOTPRINT*        m_parentFootprint = nullptr;
-    std::vector<PIN*> m_pins;
+    wxString                m_reference;
+    wxString                m_prefix;
+    FOOTPRINT*              m_parentFootprint = nullptr;
+    std::vector<PIN*>       m_pins;
 };
 
 class PIN
@@ -113,7 +114,11 @@ class PIN
     friend class CONNECTION_GRAPH;
 
 public:
-    PIN() : m_netcode( 0 ), m_parent( nullptr ) {}
+    PIN() :
+            m_netcode( 0 ),
+            m_parent( nullptr )
+    {
+    }
     ~PIN() {}
 
     void SetParent( COMPONENT* parent ) { m_parent = parent; }
@@ -141,7 +146,6 @@ public:
     COMPONENT* GetParent() const { return m_parent; }
 
 private:
-
     wxString          m_ref;
     int               m_netcode;
     COMPONENT*        m_parent;
@@ -171,18 +175,15 @@ public:
         m_refIndex = other.m_refIndex;
     }
 
-    const std::unordered_map<COMPONENT*, COMPONENT*>& GetMatchingComponentPairs() const
-    {
-        return m_locked;
-    }
+    const std::unordered_map<COMPONENT*, COMPONENT*>& GetMatchingComponentPairs() const { return m_locked; }
 
 private:
-    COMPONENT*                       m_ref;
-    int                              m_currentMatch = -1;
-    int                              m_nloops;
-    std::vector<COMPONENT*>          m_matches;
+    COMPONENT*                                 m_ref;
+    int                                        m_currentMatch = -1;
+    int                                        m_nloops;
+    std::vector<COMPONENT*>                    m_matches;
     std::unordered_map<COMPONENT*, COMPONENT*> m_locked;
-    int m_refIndex;
+    int                                        m_refIndex;
 };
 
 typedef std::map<FOOTPRINT*, FOOTPRINT*> COMPONENT_MATCHES;
@@ -206,11 +207,11 @@ public:
     CONNECTION_GRAPH();
     ~CONNECTION_GRAPH();
 
-    void   BuildConnectivity( const std::unordered_set<int>& aExternalNets = {} );
-    void   AddFootprint( FOOTPRINT* aFp, const VECTOR2I& aOffset );
-    bool   FindIsomorphism( CONNECTION_GRAPH* target, COMPONENT_MATCHES& result,
-                            std::vector<TOPOLOGY_MISMATCH_REASON>& aFailureDetails,
-                            const ISOMORPHISM_PARAMS& aParams = {} );
+    void BuildConnectivity( const std::unordered_set<int>& aExternalNets = {} );
+    void AddFootprint( FOOTPRINT* aFp, const VECTOR2I& aOffset );
+    bool FindIsomorphism( CONNECTION_GRAPH* target, COMPONENT_MATCHES& result,
+                          std::vector<TOPOLOGY_MISMATCH_REASON>& aFailureDetails,
+                          const ISOMORPHISM_PARAMS&              aParams = {} );
     /**
      * @param aFps             the channel whose graph is built.
      * @param aOtherChannelFps the channel it is matched against, used to spot a rail shared by both.
@@ -219,9 +220,9 @@ public:
      *                         channel is still ignored consistently across targets.
      */
     static std::unique_ptr<CONNECTION_GRAPH> BuildFromFootprintSet( const std::set<FOOTPRINT*>& aFps,
-                                                                     const std::set<FOOTPRINT*>& aOtherChannelFps = {},
-                                                                     const std::unordered_set<int>& aGlobalNets = {} );
-    std::vector<COMPONENT*> &Components() { return m_components; }
+                                                                    const std::set<FOOTPRINT*>& aOtherChannelFps = {},
+                                                                    const std::unordered_set<int>& aGlobalNets = {} );
+    std::vector<COMPONENT*>&                 Components() { return m_components; }
 
 private:
     /**
@@ -245,16 +246,14 @@ private:
     void sortByPinCount();
 
 
-    std::vector<COMPONENT*> findMatchingComponents( COMPONENT*                     ref,
-                                                    const std::vector<COMPONENT*>& aStructuralMatches,
-                                                    const TOPOLOGY_MISMATCH_REASON& aStructuralReason,
-                                                    const BACKTRACK_STAGE&         partialMatches,
+    std::vector<COMPONENT*> findMatchingComponents( COMPONENT* ref, const std::vector<COMPONENT*>& aStructuralMatches,
+                                                    const TOPOLOGY_MISMATCH_REASON&        aStructuralReason,
+                                                    const BACKTRACK_STAGE&                 partialMatches,
                                                     std::vector<TOPOLOGY_MISMATCH_REASON>& aFailureDetails,
-                                                    const std::atomic<bool>* aCancelled = nullptr );
+                                                    const std::atomic<bool>*               aCancelled = nullptr );
 
-    std::vector<COMPONENT*>   m_components;
-    std::unordered_set<int>   m_externalNets;
-
+    std::vector<COMPONENT*> m_components;
+    std::unordered_set<int> m_externalNets;
 };
 
 }; // namespace TMATCH

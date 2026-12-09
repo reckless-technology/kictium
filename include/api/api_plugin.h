@@ -61,8 +61,8 @@ struct PLUGIN_RUNTIME
 {
     tl::expected<bool, wxString> FromJson( const nlohmann::json& aJson );
 
-    PLUGIN_RUNTIME_TYPE type;
-    wxString min_version;
+    PLUGIN_RUNTIME_TYPE            type;
+    wxString                       min_version;
     std::vector<PLUGIN_DEPENDENCY> dependencies;
 };
 
@@ -74,17 +74,18 @@ struct PLUGIN_ACTION
 {
     PLUGIN_ACTION( const API_PLUGIN& aPlugin ) :
             plugin( aPlugin )
-    {}
+    {
+    }
 
-    wxString identifier;
-    wxString name;
-    wxString description;
-    bool show_button = false;
-    wxString entrypoint;
+    wxString                      identifier;
+    wxString                      name;
+    wxString                      description;
+    bool                          show_button = false;
+    wxString                      entrypoint;
     std::set<PLUGIN_ACTION_SCOPE> scopes;
-    std::vector<wxString> args;
-    std::vector<wxImage> icon_light;
-    std::vector<wxImage> icon_dark;
+    std::vector<wxString>         args;
+    std::vector<wxImage>          icon_light;
+    std::vector<wxImage>          icon_dark;
 
     const API_PLUGIN& plugin;
 };
@@ -107,11 +108,11 @@ public:
 
     static bool IsValidIdentifier( const wxString& aIdentifier );
 
-    const wxString& Identifier() const;
-    const wxString& Name() const;
-    const wxString& Description() const;
+    const wxString&       Identifier() const;
+    const wxString&       Name() const;
+    const wxString&       Description() const;
     const PLUGIN_RUNTIME& Runtime() const;
-    wxString BasePath() const;
+    wxString              BasePath() const;
 
     const std::vector<PLUGIN_ACTION>& Actions() const;
 
@@ -132,8 +133,7 @@ private:
  */
 struct CompareApiPluginIdentifiers
 {
-    bool operator()( const std::unique_ptr<API_PLUGIN>& item1,
-                     const std::unique_ptr<API_PLUGIN>& item2 ) const
+    bool operator()( const std::unique_ptr<API_PLUGIN>& item1, const std::unique_ptr<API_PLUGIN>& item2 ) const
     {
         return item1->Identifier() < item2->Identifier();
     }
@@ -153,7 +153,7 @@ public:
                 const std::string& message ) override;
 
 private:
-    bool m_hasError;
+    bool     m_hasError;
     wxString m_errorMessage;
 };
 

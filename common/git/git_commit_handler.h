@@ -38,10 +38,8 @@ public:
     GIT_COMMIT_HANDLER( git_repository* aRepo );
     virtual ~GIT_COMMIT_HANDLER();
 
-    CommitResult PerformCommit( const std::vector<wxString>& aFiles,
-                               const wxString&               aMessage,
-                               const wxString&               aAuthorName,
-                               const wxString&               aAuthorEmail );
+    CommitResult PerformCommit( const std::vector<wxString>& aFiles, const wxString& aMessage,
+                                const wxString& aAuthorName, const wxString& aAuthorEmail );
 
     CommitResult PerformAmend( const std::vector<wxString>& aFiles, const wxString& aMessage,
                                const wxString& aAuthorName, const wxString& aAuthorEmail );

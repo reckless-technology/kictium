@@ -31,8 +31,8 @@
 /// leading asterisk, and modified wins over preview.
 struct TAB_VISUAL_STATE
 {
-    bool italic       = false;
-    bool bold         = false;
+    bool italic = false;
+    bool bold = false;
     bool showAsterisk = false;
 };
 
@@ -59,19 +59,16 @@ public:
     // wxWidgets 3.3 rewrote wxAUI to a page-based art interface and the tab strip now renders through
     // DrawPageTab/GetPageTabSize. The legacy DrawTab/GetTabSize are no longer on the draw path for the
     // default (flat) art, so the decorations must hook the page-based methods instead.
-    int DrawPageTab( wxDC& aDc, wxWindow* aWnd, wxAuiNotebookPage& aPage,
-                     const wxRect& aRect ) override;
+    int DrawPageTab( wxDC& aDc, wxWindow* aWnd, wxAuiNotebookPage& aPage, const wxRect& aRect ) override;
 
     wxSize GetPageTabSize( wxReadOnlyDC& aDc, wxWindow* aWnd, const wxAuiNotebookPage& aPage,
                            int* aXExtent = nullptr ) override;
 #else
     void DrawTab( wxDC& aDc, wxWindow* aWnd, const wxAuiNotebookPage& aPage, const wxRect& aInRect,
-                  int aCloseButtonState, wxRect* aOutTabRect, wxRect* aOutButtonRect,
-                  int* aXExtent ) override;
+                  int aCloseButtonState, wxRect* aOutTabRect, wxRect* aOutButtonRect, int* aXExtent ) override;
 
-    wxSize GetTabSize( wxDC& aDc, wxWindow* aWnd, const wxString& aCaption,
-                       const wxBitmapBundle& aBitmap, bool aActive, int aCloseButtonState,
-                       int* aXExtent ) override;
+    wxSize GetTabSize( wxDC& aDc, wxWindow* aWnd, const wxString& aCaption, const wxBitmapBundle& aBitmap, bool aActive,
+                       int aCloseButtonState, int* aXExtent ) override;
 #endif
 
 private:

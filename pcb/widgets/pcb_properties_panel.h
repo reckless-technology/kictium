@@ -56,9 +56,9 @@ protected:
     DOCUMENT_PROPERTIES documentProperties() override;
     wxString            documentTitle() override;
 
-    void rebuildProperties( const SELECTION& aSelection ) override;
+    void          rebuildProperties( const SELECTION& aSelection ) override;
     wxPGProperty* createPGProperty( const PROPERTY_BASE* aProperty ) const override;
-    bool getItemValue( EDA_ITEM* aItem, PROPERTY_BASE* aProperty, wxVariant& aValue ) override;
+    bool          getItemValue( EDA_ITEM* aItem, PROPERTY_BASE* aProperty, wxVariant& aValue ) override;
 
     PROPERTY_BASE* getPropertyFromEvent( const wxPropertyGridEvent& aEvent ) const;
 
@@ -108,15 +108,15 @@ protected:
     static SELECTION filterOutReadOnlyGenChildren( const SELECTION& aSelection );
 
 protected:
-    PCB_BASE_EDIT_FRAME* m_frame;
-    PROPERTY_MANAGER&    m_propMgr;
-    PG_UNIT_EDITOR*      m_unitEditorInstance;
-    PG_CHECKBOX_EDITOR*  m_checkboxEditorInstance;
-    PG_RATIO_EDITOR*     m_ratioEditorInstance;
+    PCB_BASE_EDIT_FRAME*    m_frame;
+    PROPERTY_MANAGER&       m_propMgr;
+    PG_UNIT_EDITOR*         m_unitEditorInstance;
+    PG_CHECKBOX_EDITOR*     m_checkboxEditorInstance;
+    PG_RATIO_EDITOR*        m_ratioEditorInstance;
     PG_NET_SELECTOR_EDITOR* m_netSelectorEditorInstance;
     PG_TRACK_WIDTH_EDITOR*  m_trackWidthEditorInstance;
-    PG_FPID_EDITOR*      m_fpEditorInstance;
-    PG_URL_EDITOR*       m_urlEditorInstance;
+    PG_FPID_EDITOR*         m_fpEditorInstance;
+    PG_URL_EDITOR*          m_urlEditorInstance;
 
     wxPGChoices m_nets;
 

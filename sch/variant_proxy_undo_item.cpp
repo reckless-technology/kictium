@@ -51,4 +51,3 @@ void VARIANT_PROXY_UNDO_ITEM::Restore( SCHEMATIC* aSchematic )
     if( m_currentVariant != aSchematic->GetCurrentVariant() )
         aSchematic->SetCurrentVariant( m_currentVariant );
 }
-

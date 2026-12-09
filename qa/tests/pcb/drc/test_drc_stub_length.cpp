@@ -156,12 +156,9 @@ BOOST_AUTO_TEST_CASE( StubLengthFiresOnIntermediateNetOnly )
     bool bFlagged = matchesNet( netB->GetNetname() );
     bool cFlagged = matchesNet( netC->GetNetname() );
 
-    BOOST_CHECK_MESSAGE( bFlagged,
-                         "Intermediate stub net MID_B should fire stub_length violation" );
-    BOOST_CHECK_MESSAGE( !aFlagged,
-                         "Trunk endpoint net TRUNK_A (owns terminal_pad_0) must not fire" );
-    BOOST_CHECK_MESSAGE( !cFlagged,
-                         "Trunk endpoint net TRUNK_C (owns terminal_pad_1) must not fire" );
+    BOOST_CHECK_MESSAGE( bFlagged, "Intermediate stub net MID_B should fire stub_length violation" );
+    BOOST_CHECK_MESSAGE( !aFlagged, "Trunk endpoint net TRUNK_A (owns terminal_pad_0) must not fire" );
+    BOOST_CHECK_MESSAGE( !cFlagged, "Trunk endpoint net TRUNK_C (owns terminal_pad_1) must not fire" );
 
     std::error_code ec;
     fs::remove( druPath, ec );
@@ -255,10 +252,9 @@ BOOST_AUTO_TEST_CASE( StubLengthQuietOnTwoNetChain )
 
     drcEngine->RunTests( EDA_UNITS::MM, true, false );
 
-    BOOST_CHECK_MESSAGE( stubCount == 0,
-                         "Two-net chain with both ends owning terminal pads must not "
-                         "fire any stub_length violation, got "
-                                 << stubCount );
+    BOOST_CHECK_MESSAGE( stubCount == 0, "Two-net chain with both ends owning terminal pads must not "
+                                         "fire any stub_length violation, got "
+                                                 << stubCount );
 
     std::error_code ec;
     fs::remove( druPath, ec );
@@ -393,28 +389,26 @@ BOOST_AUTO_TEST_CASE( StubLengthAcceptsTimeDomainUnits )
     // value would be rejected with "Time based units not allowed for
     // constraint type." The rule must parse cleanly and the resulting
     // constraint must be flagged as TIME_DOMAIN.
-    const wxString DRU_TIME = wxS(
-            "(version 1)\n"
-            "(rule \"StubBudgetTime\"\n"
-            "    (condition \"A.NetClass == 'Default'\")\n"
-            "    (constraint stub_length (max 100ps))\n"
-            ")\n" );
+    const wxString DRU_TIME = wxS( "(version 1)\n"
+                                   "(rule \"StubBudgetTime\"\n"
+                                   "    (condition \"A.NetClass == 'Default'\")\n"
+                                   "    (constraint stub_length (max 100ps))\n"
+                                   ")\n" );
 
     DRC_RULES_PARSER parser( DRU_TIME, wxS( "stub_length_time_test" ) );
 
-    WX_STRING_REPORTER reporter;
+    WX_STRING_REPORTER                     reporter;
     std::vector<std::shared_ptr<DRC_RULE>> rules;
 
     parser.Parse( rules, &reporter );
 
-    BOOST_CHECK_MESSAGE( !reporter.HasMessageOfSeverity( RPT_SEVERITY_ERROR ),
-                         "stub_length with ps units must parse without error, got: "
-                                 << reporter.GetMessages().ToStdString() );
+    BOOST_CHECK_MESSAGE(
+            !reporter.HasMessageOfSeverity( RPT_SEVERITY_ERROR ),
+            "stub_length with ps units must parse without error, got: " << reporter.GetMessages().ToStdString() );
 
     BOOST_REQUIRE_EQUAL( rules.size(), 1u );
 
-    std::optional<DRC_CONSTRAINT> stubConstraint =
-            rules.front()->FindConstraint( NET_CHAIN_STUB_LENGTH_CONSTRAINT );
+    std::optional<DRC_CONSTRAINT> stubConstraint = rules.front()->FindConstraint( NET_CHAIN_STUB_LENGTH_CONSTRAINT );
 
     BOOST_REQUIRE( stubConstraint.has_value() );
     BOOST_CHECK( stubConstraint->GetOption( DRC_CONSTRAINT::OPTIONS::TIME_DOMAIN ) );
@@ -432,28 +426,26 @@ BOOST_AUTO_TEST_CASE( ReturnPathDoesNotCarryTimeDomainOption )
     // (max ...) subtrees. The return_path branch in the parser ignores any
     // unknown sub-options (it only consumes (layer ...)), so we verify the
     // resulting constraint stays in space-domain configuration.
-    const wxString DRU_LAYER = wxS(
-            "(version 1)\n"
-            "(rule \"GoodReturnPath\"\n"
-            "    (condition \"A.NetClass == 'Default'\")\n"
-            "    (constraint return_path (layer \"B.Cu\"))\n"
-            ")\n" );
+    const wxString DRU_LAYER = wxS( "(version 1)\n"
+                                    "(rule \"GoodReturnPath\"\n"
+                                    "    (condition \"A.NetClass == 'Default'\")\n"
+                                    "    (constraint return_path (layer \"B.Cu\"))\n"
+                                    ")\n" );
 
     DRC_RULES_PARSER parser( DRU_LAYER, wxS( "return_path_layer_test" ) );
 
-    WX_STRING_REPORTER reporter;
+    WX_STRING_REPORTER                     reporter;
     std::vector<std::shared_ptr<DRC_RULE>> rules;
 
     parser.Parse( rules, &reporter );
 
-    BOOST_CHECK_MESSAGE( !reporter.HasMessageOfSeverity( RPT_SEVERITY_ERROR ),
-                         "return_path with a layer must parse without error, got: "
-                                 << reporter.GetMessages().ToStdString() );
+    BOOST_CHECK_MESSAGE(
+            !reporter.HasMessageOfSeverity( RPT_SEVERITY_ERROR ),
+            "return_path with a layer must parse without error, got: " << reporter.GetMessages().ToStdString() );
 
     BOOST_REQUIRE_EQUAL( rules.size(), 1u );
 
-    std::optional<DRC_CONSTRAINT> rpConstraint =
-            rules.front()->FindConstraint( NET_CHAIN_RETURN_PATH_CONSTRAINT );
+    std::optional<DRC_CONSTRAINT> rpConstraint = rules.front()->FindConstraint( NET_CHAIN_RETURN_PATH_CONSTRAINT );
 
     BOOST_REQUIRE( rpConstraint.has_value() );
     BOOST_CHECK( !rpConstraint->GetOption( DRC_CONSTRAINT::OPTIONS::TIME_DOMAIN ) );

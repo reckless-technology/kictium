@@ -48,8 +48,8 @@ public:
     virtual bool SetParent( SGNODE* aParent, bool notify = true ) override;
 
     SGNODE* FindNode( const char* aNodeName, const SGNODE* aCaller ) override;
-    bool AddRefNode( SGNODE* aNode ) override;
-    bool AddChildNode( SGNODE* aNode ) override;
+    bool    AddRefNode( SGNODE* aNode ) override;
+    bool    AddChildNode( SGNODE* aNode ) override;
 
     bool CalcNormals( SGNODE** aPtr );
 
@@ -63,7 +63,7 @@ public:
      * Add all internal coordinate indices to the given list in preparation for a normals
      * calculation.
      */
-    void GatherCoordIndices( std::vector< int >& aIndexList );
+    void GatherCoordIndices( std::vector<int>& aIndexList );
 
     void unlinkChildNode( const SGNODE* aNode ) override;
     void unlinkRefNode( const SGNODE* aNode ) override;
@@ -72,22 +72,21 @@ public:
     bool validate( void );
 
     // owned objects
-    SGCOLORS*       m_Colors;
-    SGCOORDS*       m_Coords;
-    SGCOORDINDEX*   m_CoordIndices;
-    SGNORMALS*      m_Normals;
+    SGCOLORS*     m_Colors;
+    SGCOORDS*     m_Coords;
+    SGCOORDINDEX* m_CoordIndices;
+    SGNORMALS*    m_Normals;
 
     // referenced objects
-    SGCOLORS*       m_RColors;
-    SGCOORDS*       m_RCoords;
-    SGNORMALS*      m_RNormals;
+    SGCOLORS*  m_RColors;
+    SGCOORDS*  m_RCoords;
+    SGNORMALS* m_RNormals;
 
 private:
     bool valid;
     bool validated;
     void unlinkNode( const SGNODE* aNode, bool isChild );
     bool addNode( SGNODE* aNode, bool isChild );
-
 };
 
 /*
@@ -110,4 +109,4 @@ private:
     }
 */
 
-#endif  // SG_FACESET_H
+#endif // SG_FACESET_H

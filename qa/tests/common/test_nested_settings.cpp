@@ -63,8 +63,7 @@ public:
 class TEST_NESTED_SETTINGS : public NESTED_SETTINGS
 {
 public:
-    TEST_NESTED_SETTINGS( JSON_SETTINGS* aParent, const std::string& aPath,
-                          bool aResetParamsIfMissing = true ) :
+    TEST_NESTED_SETTINGS( JSON_SETTINGS* aParent, const std::string& aPath, bool aResetParamsIfMissing = true ) :
             NESTED_SETTINGS( "test_nested", 0, aParent, aPath, false ),
             m_testValue( 0 ),
             m_extraValue( 42 )
@@ -123,10 +122,7 @@ BOOST_AUTO_TEST_CASE( ReleaseDoesNotMarkParentModified )
 {
     // Seed the parent with partial nested data that only contains "test_value".
     // This simulates an older project file that doesn't have the "extra_value" key.
-    nlohmann::json nestedJson = {
-        { "meta", { { "version", 0 } } },
-        { "test_value", 5 }
-    };
+    nlohmann::json nestedJson = { { "meta", { { "version", 0 } } }, { "test_value", 5 } };
 
     ( *m_parent.Internals() )["/test_nested"_json_pointer] = nestedJson;
 
@@ -146,9 +142,8 @@ BOOST_AUTO_TEST_CASE( ReleaseDoesNotMarkParentModified )
 
     // The parent must NOT be marked modified. Before the fix for #22972, the extra_value
     // param (absent from the original JSON) created a diff that falsely marked the parent.
-    BOOST_CHECK_MESSAGE( !m_parent.IsModified(),
-                         "Parent should not be marked modified after releasing nested settings "
-                         "when no intentional changes were made" );
+    BOOST_CHECK_MESSAGE( !m_parent.IsModified(), "Parent should not be marked modified after releasing nested settings "
+                                                 "when no intentional changes were made" );
 
     delete nested;
 }
@@ -160,11 +155,7 @@ BOOST_AUTO_TEST_CASE( ReleaseDoesNotMarkParentModified )
  */
 BOOST_AUTO_TEST_CASE( ExplicitSaveDetectsModifications )
 {
-    nlohmann::json nestedJson = {
-        { "meta", { { "version", 0 } } },
-        { "test_value", 5 },
-        { "extra_value", 42 }
-    };
+    nlohmann::json nestedJson = { { "meta", { { "version", 0 } } }, { "test_value", 5 }, { "extra_value", 42 } };
 
     ( *m_parent.Internals() )["/test_nested"_json_pointer] = nestedJson;
 
@@ -196,10 +187,7 @@ BOOST_AUTO_TEST_CASE( ExplicitSaveDetectsModifications )
  */
 BOOST_AUTO_TEST_CASE( ReleaseFlushesDataToParent )
 {
-    nlohmann::json nestedJson = {
-        { "meta", { { "version", 0 } } },
-        { "test_value", 5 }
-    };
+    nlohmann::json nestedJson = { { "meta", { { "version", 0 } } }, { "test_value", 5 } };
 
     ( *m_parent.Internals() )["/test_nested"_json_pointer] = nestedJson;
 
@@ -228,10 +216,7 @@ BOOST_AUTO_TEST_CASE( ReleaseFlushesDataToParent )
  */
 BOOST_AUTO_TEST_CASE( AbsentDefaultIsModifiedWhenNotResetIfMissing )
 {
-    nlohmann::json nestedJson = {
-        { "meta", { { "version", 0 } } },
-        { "test_value", 5 }
-    };
+    nlohmann::json nestedJson = { { "meta", { { "version", 0 } } }, { "test_value", 5 } };
 
     ( *m_parent.Internals() )["/test_nested"_json_pointer] = nestedJson;
 
@@ -274,10 +259,7 @@ public:
         LoadFromFile();
     }
 
-    ~MIGRATING_NESTED_SETTINGS() override
-    {
-        m_parent = nullptr;
-    }
+    ~MIGRATING_NESTED_SETTINGS() override { m_parent = nullptr; }
 };
 
 
@@ -288,9 +270,7 @@ public:
  */
 BOOST_AUTO_TEST_CASE( MigrationFlushesToParent )
 {
-    nlohmann::json nestedJson = {
-        { "meta", { { "version", 0 } } }
-    };
+    nlohmann::json nestedJson = { { "meta", { { "version", 0 } } } };
 
     ( *m_parent.Internals() )["/test_nested"_json_pointer] = nestedJson;
 
@@ -450,8 +430,7 @@ BOOST_AUTO_TEST_CASE( ReleasedNestedChangePersistsToDisk )
 
     // Re-read the file from disk and confirm the changed nested value was written.
     std::ifstream  in( tempFile.GetFullPath().fn_str(), std::ios::in | std::ios::binary );
-    std::string    contents( ( std::istreambuf_iterator<char>( in ) ),
-                             std::istreambuf_iterator<char>() );
+    std::string    contents( ( std::istreambuf_iterator<char>( in ) ), std::istreambuf_iterator<char>() );
     nlohmann::json onDisk = nlohmann::json::parse( contents );
 
     BOOST_CHECK_EQUAL( onDisk["test_nested"]["test_value"].get<int>(), 123 );
@@ -485,8 +464,7 @@ BOOST_AUTO_TEST_CASE( DefaultFillDoesNotChurnExistingFile )
     BOOST_REQUIRE( parent.SaveToFile( wxEmptyString, true ) );
 
     std::ifstream in0( tempFile.GetFullPath().fn_str(), std::ios::binary );
-    std::string   before( ( std::istreambuf_iterator<char>( in0 ) ),
-                          std::istreambuf_iterator<char>() );
+    std::string   before( ( std::istreambuf_iterator<char>( in0 ) ), std::istreambuf_iterator<char>() );
 
     BOOST_REQUIRE( before.find( "extra_value" ) == std::string::npos );
 
@@ -499,12 +477,10 @@ BOOST_AUTO_TEST_CASE( DefaultFillDoesNotChurnExistingFile )
     BOOST_CHECK( !parent.SaveToFile() );
 
     std::ifstream in1( tempFile.GetFullPath().fn_str(), std::ios::binary );
-    std::string   after( ( std::istreambuf_iterator<char>( in1 ) ),
-                         std::istreambuf_iterator<char>() );
+    std::string   after( ( std::istreambuf_iterator<char>( in1 ) ), std::istreambuf_iterator<char>() );
 
-    BOOST_CHECK_MESSAGE( before == after,
-                         "Releasing an unchanged nested setting must not add default keys or "
-                         "rewrite the existing file" );
+    BOOST_CHECK_MESSAGE( before == after, "Releasing an unchanged nested setting must not add default keys or "
+                                          "rewrite the existing file" );
 
     wxRemoveFile( tempFile.GetFullPath() );
     wxFileName::Rmdir( tempDir.GetPath() );

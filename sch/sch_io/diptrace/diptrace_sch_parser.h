@@ -436,15 +436,15 @@ private:
 
     // -- Member data ----------------------------------------------------------
 
-    BINARY_READER      m_reader;
-    SCHEMATIC*         m_schematic;
-    SCH_SHEET*         m_rootSheet;
-    REPORTER*          m_reporter;
-    int                m_version;
-    int                m_magicMajor;
-    int                m_componentCount;
-    int                m_componentBoundaryScanCount = 0;
-    wxString           m_fileName;
+    BINARY_READER m_reader;
+    SCHEMATIC*    m_schematic;
+    SCH_SHEET*    m_rootSheet;
+    REPORTER*     m_reporter;
+    int           m_version;
+    int           m_magicMajor;
+    int           m_componentCount;
+    int           m_componentBoundaryScanCount = 0;
+    wxString      m_fileName;
 
     // Parsed intermediate data
     int                          m_numSheets;

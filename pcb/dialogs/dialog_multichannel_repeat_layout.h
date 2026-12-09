@@ -35,21 +35,20 @@ class wxGridEvent;
 class DIALOG_MULTICHANNEL_REPEAT_LAYOUT : public DIALOG_MULTICHANNEL_REPEAT_LAYOUT_BASE
 {
 public:
-    DIALOG_MULTICHANNEL_REPEAT_LAYOUT(
-        PCB_BASE_FRAME* aFrame,
-        MULTICHANNEL_TOOL* aParentTool );
+    DIALOG_MULTICHANNEL_REPEAT_LAYOUT( PCB_BASE_FRAME* aFrame, MULTICHANNEL_TOOL* aParentTool );
     ~DIALOG_MULTICHANNEL_REPEAT_LAYOUT();
 
     bool TransferDataFromWindow() override;
     bool TransferDataToWindow() override;
 
 private:
-    struct TABLE_ENTRY {
-        RULE_AREA *m_targetRA;
-        bool m_isOK;
-        bool m_doCopy;
-        wxString m_raName;
-        wxString m_errMsg;
+    struct TABLE_ENTRY
+    {
+        RULE_AREA*            m_targetRA;
+        bool                  m_isOK;
+        bool                  m_doCopy;
+        wxString              m_raName;
+        wxString              m_errMsg;
         std::vector<wxString> m_mismatchReasons;
     };
 

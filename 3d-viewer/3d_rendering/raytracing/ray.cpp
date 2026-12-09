@@ -34,7 +34,7 @@ void RAY::Init( const SFVEC3F& o, const SFVEC3F& d )
     m_Dir = d;
     m_InvDir = 1.0f / d;
 
-    rayID = 0;  // Not used, just set to 0
+    rayID = 0; // Not used, just set to 0
     //rayID = gs_next_rayID;
     //gs_next_rayID++;
 
@@ -174,13 +174,12 @@ void RAY::Init( const SFVEC3F& o, const SFVEC3F& d )
 }
 
 
-bool IntersectSegment( const SFVEC2F &aStartA, const SFVEC2F &aEnd_minus_startA,
-                       const SFVEC2F &aStartB, const SFVEC2F &aEnd_minus_startB )
+bool IntersectSegment( const SFVEC2F& aStartA, const SFVEC2F& aEnd_minus_startA, const SFVEC2F& aStartB,
+                       const SFVEC2F& aEnd_minus_startB )
 {
-    float rxs = aEnd_minus_startA.x * aEnd_minus_startB.y - aEnd_minus_startA.y *
-                aEnd_minus_startB.x;
+    float rxs = aEnd_minus_startA.x * aEnd_minus_startB.y - aEnd_minus_startA.y * aEnd_minus_startB.x;
 
-    if( std::abs( rxs ) >  glm::epsilon<float>() )
+    if( std::abs( rxs ) > glm::epsilon<float>() )
     {
         float inv_rxs = 1.0f / rxs;
 
@@ -204,12 +203,11 @@ bool IntersectSegment( const SFVEC2F &aStartA, const SFVEC2F &aEnd_minus_startA,
 
 
 /// @todo: not tested
-bool RAY::IntersectSphere( const SFVEC3F &aCenter, float aRadius, float &aOutT0,
-                           float &aOutT1 ) const
+bool RAY::IntersectSphere( const SFVEC3F& aCenter, float aRadius, float& aOutT0, float& aOutT1 ) const
 {
     // Ray-sphere intersection: geometric
     SFVEC3F OC = aCenter - m_Origin;
-    float p_dot_d = glm::dot( OC, m_Dir );
+    float   p_dot_d = glm::dot( OC, m_Dir );
 
     if( p_dot_d < 0.0f )
         return 0.0f;
@@ -217,10 +215,10 @@ bool RAY::IntersectSphere( const SFVEC3F &aCenter, float aRadius, float &aOutT0,
     float p_dot_p = glm::dot( OC, OC );
     float discriminant = p_dot_p - p_dot_d * p_dot_d;
 
-    if( discriminant > aRadius*aRadius )
+    if( discriminant > aRadius * aRadius )
         return false;
 
-    discriminant = sqrtf( aRadius*aRadius - discriminant );
+    discriminant = sqrtf( aRadius * aRadius - discriminant );
 
     aOutT0 = p_dot_d - discriminant;
     aOutT1 = p_dot_d + discriminant;
@@ -255,13 +253,11 @@ RAYSEG2D::RAYSEG2D( const SFVEC2F& s, const SFVEC2F& e )
 }
 
 
-bool RAYSEG2D::IntersectSegment( const SFVEC2F &aStart, const SFVEC2F &aEnd_minus_start,
-                                 float *aOutT ) const
+bool RAYSEG2D::IntersectSegment( const SFVEC2F& aStart, const SFVEC2F& aEnd_minus_start, float* aOutT ) const
 {
-    float rxs = m_End_minus_start.x * aEnd_minus_start.y - m_End_minus_start.y *
-            aEnd_minus_start.x;
+    float rxs = m_End_minus_start.x * aEnd_minus_start.y - m_End_minus_start.y * aEnd_minus_start.x;
 
-    if( std::abs( rxs ) >  glm::epsilon<float>() )
+    if( std::abs( rxs ) > glm::epsilon<float>() )
     {
         const float inv_rxs = 1.0f / rxs;
 
@@ -287,7 +283,7 @@ bool RAYSEG2D::IntersectSegment( const SFVEC2F &aStart, const SFVEC2F &aEnd_minu
 
 
 // http://geomalgorithms.com/a02-_lines.html
-float RAYSEG2D::DistanceToPointSquared( const SFVEC2F &aPoint ) const
+float RAYSEG2D::DistanceToPointSquared( const SFVEC2F& aPoint ) const
 {
     SFVEC2F p = aPoint - m_Start;
 
@@ -302,7 +298,7 @@ float RAYSEG2D::DistanceToPointSquared( const SFVEC2F &aPoint ) const
     }
     else
     {
-        const float b = c1 / m_DOT_End_minus_start;
+        const float   b = c1 / m_DOT_End_minus_start;
         const SFVEC2F pb = m_Start + m_End_minus_start * b;
 
         p = aPoint - pb;
@@ -312,8 +308,8 @@ float RAYSEG2D::DistanceToPointSquared( const SFVEC2F &aPoint ) const
 }
 
 
-bool RAYSEG2D::IntersectCircle( const SFVEC2F &aCenter, float aRadius, float *aOutT0,
-                                float *aOutT1, SFVEC2F *aOutNormalT0, SFVEC2F *aOutNormalT1 ) const
+bool RAYSEG2D::IntersectCircle( const SFVEC2F& aCenter, float aRadius, float* aOutT0, float* aOutT1,
+                                SFVEC2F* aOutNormalT0, SFVEC2F* aOutNormalT1 ) const
 {
     // This code used directly from Steve Marschner's CS667 framework
     // http://cs665pd.googlecode.com/svn/trunk/photon/sphere.cpp
@@ -327,7 +323,7 @@ bool RAYSEG2D::IntersectCircle( const SFVEC2F &aCenter, float aRadius, float *aO
 
     // solving the quadratic equation for t at the pts of intersection
     // dd*t^2 + (2*qd)*t + (qq-r^2) = 0
-    const float discriminantsqr = (qd * qd - (qq - aRadius * aRadius));
+    const float discriminantsqr = ( qd * qd - ( qq - aRadius * aRadius ) );
 
     // If the discriminant is less than zero, there is no intersection
     if( discriminantsqr < FLT_EPSILON )
@@ -336,8 +332,8 @@ bool RAYSEG2D::IntersectCircle( const SFVEC2F &aCenter, float aRadius, float *aO
     // Otherwise check and make sure that the intersections occur on the ray (t
     // > 0) and return the closer one
     const float discriminant = std::sqrt( discriminantsqr );
-    const float t1           = ( -qd - discriminant );
-    const float t2           = ( -qd + discriminant );
+    const float t1 = ( -qd - discriminant );
+    const float t2 = ( -qd + discriminant );
 
     if( ( ( t1 < 0.0f ) || ( t1 > m_Length ) ) && ( ( t2 < 0.0f ) || ( t2 > m_Length ) ) )
         return false; // Neither intersection was in the ray's half line.

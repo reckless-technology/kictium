@@ -26,9 +26,7 @@
 class DIALOG_UPDATE_NOTICE : public DIALOG_UPDATE_NOTICE_BASE
 {
 public:
-    DIALOG_UPDATE_NOTICE( wxWindow* aWindow,
-                          const wxString& aNewVersion,
-                          const wxString& aDetailsUrl,
+    DIALOG_UPDATE_NOTICE( wxWindow* aWindow, const wxString& aNewVersion, const wxString& aDetailsUrl,
                           const wxString& aDownloadsUrl );
 
 private:

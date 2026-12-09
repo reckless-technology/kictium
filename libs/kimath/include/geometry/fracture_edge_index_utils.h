@@ -39,8 +39,8 @@ constexpr size_t   MIN_HOLE_COUNT = 8;
 
 inline uint32_t StripeCountFor( size_t aEdgeCount )
 {
-    const double count = std::clamp( std::sqrt( static_cast<double>( aEdgeCount ) ), 1.0,
-                                     static_cast<double>( MAX_STRIPES ) );
+    const double count =
+            std::clamp( std::sqrt( static_cast<double>( aEdgeCount ) ), 1.0, static_cast<double>( MAX_STRIPES ) );
     return static_cast<uint32_t>( count );
 }
 
@@ -104,11 +104,10 @@ inline bool ActualCapacityFits( size_t aBucketIds, size_t aLongIds, size_t aOffs
 {
     size_t bytes = 0;
 
-    const bool valid = CheckedAdd( bytes, aBucketIds, sizeof( uint32_t ) )
-                       && CheckedAdd( bytes, aLongIds, sizeof( uint32_t ) )
-                       && CheckedAdd( bytes, aOffsets, sizeof( uint32_t ) )
-                       && CheckedAdd( bytes, aScratch, sizeof( uint32_t ) )
-                       && CheckedAdd( bytes, aHeads, sizeof( uint32_t ) ) && CheckedAdd( bytes, aNodes, aNodeSize );
+    const bool valid =
+            CheckedAdd( bytes, aBucketIds, sizeof( uint32_t ) ) && CheckedAdd( bytes, aLongIds, sizeof( uint32_t ) )
+            && CheckedAdd( bytes, aOffsets, sizeof( uint32_t ) ) && CheckedAdd( bytes, aScratch, sizeof( uint32_t ) )
+            && CheckedAdd( bytes, aHeads, sizeof( uint32_t ) ) && CheckedAdd( bytes, aNodes, aNodeSize );
 
     if( aBytes )
         *aBytes = valid ? bytes : 0;

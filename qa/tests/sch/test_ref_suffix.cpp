@@ -89,8 +89,8 @@ public:
         wxRemoveFile( m_dir );
         wxFileName::Mkdir( m_dir );
 
-        for( const wxString& name : { wxS( "issue13212" ), wxS( "issue13212_subsheet_1" ),
-                                      wxS( "issue13212_subsheet_2" ) } )
+        for( const wxString& name :
+             { wxS( "issue13212" ), wxS( "issue13212_subsheet_1" ), wxS( "issue13212_subsheet_2" ) } )
         {
             wxFileName src( KI_TEST::GetEeschemaTestDataDir(), name, FILEEXT::KiCadSchematicFileExtension );
             wxFileName dst( m_dir, name, FILEEXT::KiCadSchematicFileExtension );
@@ -280,10 +280,13 @@ BOOST_AUTO_TEST_CASE( SuffixTextRules )
     for( const wxString& bad : { wxS( "_M 1" ), wxS( "_M?" ), wxS( "_M1,_M2" ), wxS( "2" ) } )
         BOOST_CHECK_MESSAGE( !GetFieldValidationErrorMessage( FIELD_T::SHEET_REF_SUFFIX, bad ).IsEmpty(), bad );
 
-    const std::set<wxString> inUse = { wxS( "_M1" ), wxS( "_M3" ), wxS( "_M09" ), wxS( "_K01" ), wxS( "_A" ),
-                                       wxS( "_AY" ), wxS( "_b" ), wxS( "_z" ), wxS( "_LEFT" ), wxS( "_N2X" ),
-                                       wxS( "_1ZZ" ), wxS( "_1AAA" ), wxS( "_W0" ),
-                                       wxS( "_W18446744073709551615" ) };
+    const std::set<wxString> inUse = { wxS( "_M1" ),   wxS( "_M3" ),
+                                       wxS( "_M09" ),  wxS( "_K01" ),
+                                       wxS( "_A" ),    wxS( "_AY" ),
+                                       wxS( "_b" ),    wxS( "_z" ),
+                                       wxS( "_LEFT" ), wxS( "_N2X" ),
+                                       wxS( "_1ZZ" ),  wxS( "_1AAA" ),
+                                       wxS( "_W0" ),   wxS( "_W18446744073709551615" ) };
 
     BOOST_CHECK_EQUAL( SCH_SHEET::NextRefSuffix( wxS( "_M1" ), inUse ), wxS( "_M10" ) );
     BOOST_CHECK_EQUAL( SCH_SHEET::NextRefSuffix( wxS( "_A" ), inUse ), wxS( "_AZ" ) );
@@ -304,14 +307,12 @@ BOOST_AUTO_TEST_CASE( SaveAndLoad )
     symbol->SetRef( &channels[1], wxS( "R92" ) );
 
     // Older readers show the stored reference, so it must already carry the suffix
-    auto storesComposed =
-            []( const wxString& aFile )
-            {
-                wxString text;
-                BOOST_REQUIRE( wxFFile( aFile, wxS( "rb" ) ).ReadAll( &text ) );
-                return text.Contains( wxS( "(reference \"R91_M1\")" ) )
-                       && text.Contains( wxS( "(reference \"R92_M2\")" ) );
-            };
+    auto storesComposed = []( const wxString& aFile )
+    {
+        wxString text;
+        BOOST_REQUIRE( wxFFile( aFile, wxS( "rb" ) ).ReadAll( &text ) );
+        return text.Contains( wxS( "(reference \"R91_M1\")" ) ) && text.Contains( wxS( "(reference \"R92_M2\")" ) );
+    };
 
     SCH_IO_KICAD_SEXPR io;
     io.SaveSchematicFile( RootFile().GetFullPath(), m_schematic->GetTopLevelSheets()[0], m_schematic.get() );
@@ -500,7 +501,11 @@ BOOST_AUTO_TEST_CASE( ChannelRefsCompose )
     for( const SCH_SHEET_PATH& channel : channels )
     {
         wxString prefix = wxS( "(" ) + symbol->GetRef( &channel ) + wxS( "-" );
-        BOOST_CHECK( std::ranges::any_of( names, [&]( const wxString& n ) { return n.Contains( prefix ); } ) );
+        BOOST_CHECK( std::ranges::any_of( names,
+                                          [&]( const wxString& n )
+                                          {
+                                              return n.Contains( prefix );
+                                          } ) );
     }
 }
 
@@ -517,10 +522,10 @@ BOOST_AUTO_TEST_CASE( UserTextMapsToBase )
     channels[1].AppendSymbol( refs, symbol, SYMBOL_FILTER_ALL );
 
     // The board carries composed references, and channels of one file must not split onto two bases
-    std::vector<BACKANNOTATE_REF> same = ResolveBackannotatedRefs( { { &refs[0], wxS( "R7_M1" ) },
-                                                                     { &refs[1], wxS( "R7_M2" ) } }, true );
-    std::vector<BACKANNOTATE_REF> split = ResolveBackannotatedRefs( { { &refs[0], wxS( "R7_M1" ) },
-                                                                      { &refs[1], wxS( "R1_M2" ) } }, true );
+    std::vector<BACKANNOTATE_REF> same =
+            ResolveBackannotatedRefs( { { &refs[0], wxS( "R7_M1" ) }, { &refs[1], wxS( "R7_M2" ) } }, true );
+    std::vector<BACKANNOTATE_REF> split =
+            ResolveBackannotatedRefs( { { &refs[0], wxS( "R7_M1" ) }, { &refs[1], wxS( "R1_M2" ) } }, true );
 
     BOOST_CHECK_EQUAL( same[0].m_base, wxS( "R7" ) );
     BOOST_CHECK( !split[0].m_error.IsEmpty() );
@@ -665,8 +670,9 @@ BOOST_AUTO_TEST_CASE( SuffixModeSharesOneBase )
             bases.insert( static_cast<SCH_SYMBOL*>( item )->GetBaseRef( &path ) );
     }
 
-    BOOST_CHECK( bases == std::set<wxString>( { wxS( "R1" ), wxS( "R2" ), wxS( "R3" ), wxS( "R4" ), wxS( "R5" ),
-                                                wxS( "R6" ), wxS( "R7" ) } ) );
+    BOOST_CHECK( bases
+                 == std::set<wxString>( { wxS( "R1" ), wxS( "R2" ), wxS( "R3" ), wxS( "R4" ), wxS( "R5" ), wxS( "R6" ),
+                                          wxS( "R7" ) } ) );
 
     // A symbol placed on a reused sheet takes one base for every channel
     for( const SCH_SHEET_PATH& channel : channels )
@@ -918,13 +924,12 @@ BOOST_AUTO_TEST_CASE( OutputsAgreeOnComposedRefs )
     const wxString           netFile = temp.PathStr() + wxS( "/netlist.net" );
     const wxString           xmlFile = temp.PathStr() + wxS( "/netlist.xml" );
 
-    auto read =
-            []( const wxString& aFile )
-            {
-                wxString text;
-                BOOST_REQUIRE( wxFFile( aFile, wxS( "r" ) ).ReadAll( &text ) );
-                return text;
-            };
+    auto read = []( const wxString& aFile )
+    {
+        wxString text;
+        BOOST_REQUIRE( wxFFile( aFile, wxS( "r" ) ).ReadAll( &text ) );
+        return text;
+    };
 
     // Allegro groups like parts by prefix and number, and R30_V sorts after R301_H as text
     low->SetRef( &channels[0], wxS( "R30" ) );
@@ -974,23 +979,22 @@ BOOST_AUTO_TEST_CASE( OutputsAgreeOnComposedRefs )
         }
     }
 
-    auto refsIn =
-            []( const wxString& aText, const wxString& aPattern )
-            {
-                std::set<wxString> refs;
-                wxRegEx            re( aPattern, wxRE_ADVANCED );
-                wxString           rest = aText;
-                size_t             start = 0;
-                size_t             len = 0;
+    auto refsIn = []( const wxString& aText, const wxString& aPattern )
+    {
+        std::set<wxString> refs;
+        wxRegEx            re( aPattern, wxRE_ADVANCED );
+        wxString           rest = aText;
+        size_t             start = 0;
+        size_t             len = 0;
 
-                while( re.Matches( rest ) && re.GetMatch( &start, &len, 0 ) )
-                {
-                    refs.insert( re.GetMatch( rest, 1 ) );
-                    rest = rest.Mid( start + len );
-                }
+        while( re.Matches( rest ) && re.GetMatch( &start, &len, 0 ) )
+        {
+            refs.insert( re.GetMatch( rest, 1 ) );
+            rest = rest.Mid( start + len );
+        }
 
-                return refs;
-            };
+        return refs;
+    };
 
     // Update PCB reads this netlist
     STRING_FORMATTER formatter;

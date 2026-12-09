@@ -45,7 +45,7 @@ class FONT;
 }
 
 // Circle diameter drawn at the active end of pins:
-#define TARGET_PIN_RADIUS   schIUScale.MilsToIU( 15 )
+#define TARGET_PIN_RADIUS schIUScale.MilsToIU( 15 )
 
 /**
  * Break a stacked pin number of the form "[A,B,C]" into one number per line when it is too wide
@@ -53,8 +53,8 @@ class FONT;
  *
  * Everything that draws, plots or measures a pin number goes through here.
  */
-wxString FormatStackedPinForDisplay( const wxString& aPinNumber, int aPinLength, int aTextSize,
-                                     KIFONT::FONT* aFont, const KIFONT::METRICS& aFontMetrics );
+wxString FormatStackedPinForDisplay( const wxString& aPinNumber, int aPinLength, int aTextSize, KIFONT::FONT* aFont,
+                                     const KIFONT::METRICS& aFontMetrics );
 
 
 class SCH_PIN : public SCH_ITEM
@@ -66,9 +66,9 @@ public:
 
     SCH_PIN( LIB_SYMBOL* aParentSymbol );
 
-    SCH_PIN( LIB_SYMBOL* aParentSymbol, const wxString& aName, const wxString& aNumber,
-             PIN_ORIENTATION aOrientation, ELECTRICAL_PINTYPE aPinType, int aLength,
-             int aNameTextSize, int aNumTextSize, int aBodyStyle, const VECTOR2I& aPos, int aUnit );
+    SCH_PIN( LIB_SYMBOL* aParentSymbol, const wxString& aName, const wxString& aNumber, PIN_ORIENTATION aOrientation,
+             ELECTRICAL_PINTYPE aPinType, int aLength, int aNameTextSize, int aNumTextSize, int aBodyStyle,
+             const VECTOR2I& aPos, int aUnit );
 
     SCH_PIN( SCH_SYMBOL* aParentSymbol, SCH_PIN* aLibPin );
 
@@ -79,8 +79,7 @@ public:
      *
      * @see SCH_SYMBOL::UpdatePins().
      */
-    SCH_PIN( SCH_SYMBOL* aParentSymbol, const wxString& aNumber, const wxString& aAlt,
-             const KIID& aUuid );
+    SCH_PIN( SCH_SYMBOL* aParentSymbol, const wxString& aNumber, const wxString& aAlt, const KIID& aUuid );
 
     SCH_PIN( const SCH_PIN& aPin );
 
@@ -91,31 +90,22 @@ public:
     void Serialize( google::protobuf::Any& aContainer ) const override;
     bool Deserialize( const google::protobuf::Any& aContainer ) override;
 
-    wxString GetClass() const override
-    {
-        return wxT( "SCH_PIN" );
-    }
+    wxString GetClass() const override { return wxT( "SCH_PIN" ); }
 
-    static bool ClassOf( const EDA_ITEM* aItem )
-    {
-        return aItem && aItem->Type() == SCH_PIN_T;
-    }
+    static bool ClassOf( const EDA_ITEM* aItem ) { return aItem && aItem->Type() == SCH_PIN_T; }
 
-    wxString GetFriendlyName() const override
-    {
-        return _( "Pin" );
-    }
+    wxString GetFriendlyName() const override { return _( "Pin" ); }
 
     SCH_PIN* GetLibPin() const { return m_libPin; }
-    void SetLibPin( SCH_PIN* aLibPin ) { m_libPin = aLibPin; }
+    void     SetLibPin( SCH_PIN* aLibPin ) { m_libPin = aLibPin; }
 
     PIN_ORIENTATION GetOrientation() const;
-    void SetOrientation( PIN_ORIENTATION aOrientation ) { m_orientation = aOrientation; }
+    void            SetOrientation( PIN_ORIENTATION aOrientation ) { m_orientation = aOrientation; }
 
     GRAPHIC_PINSHAPE GetShape() const;
-    void SetShape( GRAPHIC_PINSHAPE aShape ) { m_shape = aShape; }
+    void             SetShape( GRAPHIC_PINSHAPE aShape ) { m_shape = aShape; }
 
-    int GetLength() const;
+    int  GetLength() const;
     void SetLength( int aLength ) { m_length = aLength; }
 
     /**
@@ -126,9 +116,9 @@ public:
     void ChangeLength( int aLength );
 
     ELECTRICAL_PINTYPE GetType() const;
-    void SetType( ELECTRICAL_PINTYPE aType );
-    wxString GetCanonicalElectricalTypeName() const;
-    wxString GetElectricalTypeName() const;
+    void               SetType( ELECTRICAL_PINTYPE aType );
+    wxString           GetCanonicalElectricalTypeName() const;
+    wxString           GetElectricalTypeName() const;
 
     bool IsVisible() const;
     void SetVisible( bool aVisible ) { m_hidden = !aVisible; }
@@ -210,10 +200,10 @@ public:
 
     void SetNumber( const wxString& aNumber );
 
-    int GetNameTextSize() const;
+    int  GetNameTextSize() const;
     void SetNameTextSize( int aSize );
 
-    int GetNumberTextSize() const;
+    int  GetNumberTextSize() const;
     void SetNumberTextSize( int aSize );
 
     const std::map<wxString, ALT>& GetAlternates() const
@@ -226,14 +216,10 @@ public:
 
     std::map<wxString, ALT>& GetAlternates()
     {
-        return const_cast<std::map<wxString, ALT>&>(
-                static_cast<const SCH_PIN*>( this )->GetAlternates() );
+        return const_cast<std::map<wxString, ALT>&>( static_cast<const SCH_PIN*>( this )->GetAlternates() );
     }
 
-    ALT GetAlt( const wxString& aAlt )
-    {
-        return GetAlternates()[ aAlt ];
-    }
+    ALT GetAlt( const wxString& aAlt ) { return GetAlternates()[aAlt]; }
 
     wxString GetAlt() const { return m_alt; }
 
@@ -262,7 +248,7 @@ public:
      */
     bool StackedTextSideFlipped( const TRANSFORM& aTransform ) const;
 
-#if defined(DEBUG)
+#if defined( DEBUG )
     void Show( int nestLevel, std::ostream& os ) const override;
 #endif
 
@@ -277,10 +263,7 @@ public:
     std::vector<int> ViewGetLayers() const override;
 
     /* Cannot use a default parameter here as it will not be compatible with the virtual. */
-    const BOX2I GetBoundingBox() const override
-    {
-        return GetBoundingBox( false, true, m_flags & SHOW_ELEC_TYPE );
-    }
+    const BOX2I GetBoundingBox() const override { return GetBoundingBox( false, true, m_flags & SHOW_ELEC_TYPE ); }
 
     /**
      * @param aIncludeLabelsOnInvisiblePins - if false, do not include labels for invisible pins
@@ -315,12 +298,12 @@ public:
 
     VECTOR2I GetPosition() const override;
     VECTOR2I GetLocalPosition() const { return m_position; }
-    void SetPosition( const VECTOR2I& aPos ) override { m_position = aPos; }
+    void     SetPosition( const VECTOR2I& aPos ) override { m_position = aPos; }
 
     // For properties system
-    int GetX() const { return m_position.x; }
+    int  GetX() const { return m_position.x; }
     void SetX( int aX ) { m_position.x = aX; }
-    int GetY() const { return m_position.y; }
+    int  GetY() const { return m_position.y; }
     void SetY( int aY ) { m_position.y = aY; }
 
     VECTOR2I GetPinRoot() const;
@@ -351,14 +334,13 @@ public:
      * @param aDrawPinName
      * @param aDimmed
      */
-    void PlotPinTexts( PLOTTER *aPlotter, const VECTOR2I &aPinPos, PIN_ORIENTATION aPinOrient,
-                       int aTextInside, bool aDrawPinNum, bool aDrawPinName, bool aDimmed ) const;
+    void PlotPinTexts( PLOTTER* aPlotter, const VECTOR2I& aPinPos, PIN_ORIENTATION aPinOrient, int aTextInside,
+                       bool aDrawPinNum, bool aDrawPinName, bool aDimmed ) const;
 
-    void PlotPinType( PLOTTER *aPlotter, const VECTOR2I &aPosition, PIN_ORIENTATION aOrientation,
-                      bool aDimmed ) const;
+    void PlotPinType( PLOTTER* aPlotter, const VECTOR2I& aPosition, PIN_ORIENTATION aOrientation, bool aDimmed ) const;
 
-    void Plot( PLOTTER* aPlotter, bool aBackground, const SCH_PLOT_OPTS& aPlotOpts,
-               int aUnit, int aBodyStyle, const VECTOR2I& aOffset, bool aDimmed ) override;
+    void Plot( PLOTTER* aPlotter, bool aBackground, const SCH_PLOT_OPTS& aPlotOpts, int aUnit, int aBodyStyle,
+               const VECTOR2I& aOffset, bool aDimmed ) override;
 
     BITMAPS GetMenuImage() const override;
 
@@ -387,10 +369,9 @@ public:
 
     bool IsLocked() const override;
 
-    bool HasConnectivityChanges( const SCH_ITEM* aItem,
-                                 const SCH_SHEET_PATH* aInstance = nullptr ) const override;
+    bool HasConnectivityChanges( const SCH_ITEM* aItem, const SCH_SHEET_PATH* aInstance = nullptr ) const override;
 
-    void ClearDefaultNetName( const SCH_SHEET_PATH* aPath );
+    void     ClearDefaultNetName( const SCH_SHEET_PATH* aPath );
     wxString GetDefaultNetName( const SCH_SHEET_PATH& aPath, bool aForceNoConnect = false );
 
     bool IsDangling() const override;
@@ -402,15 +383,12 @@ public:
      */
     bool IsStacked( const SCH_PIN* aPin ) const;
 
-    bool IsPointClickableAnchor( const VECTOR2I& aPos ) const override
-    {
-        return m_isDangling && GetPosition() == aPos;
-    }
+    bool IsPointClickableAnchor( const VECTOR2I& aPos ) const override { return m_isDangling && GetPosition() == aPos; }
 
     bool ConnectionPropagatesTo( const EDA_ITEM* aItem ) const override;
 
     const wxString& GetOperatingPoint() const { return m_operatingPoint; }
-    void SetOperatingPoint( const wxString& aText ) { m_operatingPoint = aText; }
+    void            SetOperatingPoint( const wxString& aText ) { m_operatingPoint = aText; }
 
     /**
      * Transient, render-only original pin number for a pad-remapped pin (issue #2282).
@@ -483,33 +461,33 @@ private:
     int compare( const SCH_ITEM& aOther, int aCompareFlags = 0 ) const override;
 
 protected:
-    SCH_PIN*                m_libPin;          // The corresponding pin in the LIB_SYMBOL
-                                               //   (nullptr for a pin *in* the LIB_SYMBOL)
+    SCH_PIN* m_libPin; // The corresponding pin in the LIB_SYMBOL
+                       //   (nullptr for a pin *in* the LIB_SYMBOL)
 
-    std::map<wxString, ALT> m_alternates;      // Map of alternate name to ALT structure
-                                               //   (only valid for pins in LIB_SYMBOLS)
+    std::map<wxString, ALT> m_alternates; // Map of alternate name to ALT structure
+                                          //   (only valid for pins in LIB_SYMBOLS)
 
-    VECTOR2I                m_position;        // Position of the pin.
-    std::optional<int>      m_length;          // Length of the pin.
-    PIN_ORIENTATION         m_orientation;     // Pin orientation (Up, Down, Left, Right)
-    GRAPHIC_PINSHAPE        m_shape;           // Shape drawn around pin
-    ELECTRICAL_PINTYPE      m_type;            // Electrical type of the pin.
-    std::optional<bool>     m_hidden;
-    wxString                m_name;
-    wxString                m_number;
-    std::optional<int>      m_numTextSize;     // Pin num and Pin name sizes
-    std::optional<int>      m_nameTextSize;
-    wxString                m_alt;             // The current alternate for an instance
+    VECTOR2I            m_position;    // Position of the pin.
+    std::optional<int>  m_length;      // Length of the pin.
+    PIN_ORIENTATION     m_orientation; // Pin orientation (Up, Down, Left, Right)
+    GRAPHIC_PINSHAPE    m_shape;       // Shape drawn around pin
+    ELECTRICAL_PINTYPE  m_type;        // Electrical type of the pin.
+    std::optional<bool> m_hidden;
+    wxString            m_name;
+    wxString            m_number;
+    std::optional<int>  m_numTextSize; // Pin num and Pin name sizes
+    std::optional<int>  m_nameTextSize;
+    wxString            m_alt; // The current alternate for an instance
 
-    wxString                m_operatingPoint;
+    wxString m_operatingPoint;
 
     /// Render-only original number for a pad-remapped pin; see GetRemappedFromNumber().  Not saved.
-    wxString                m_remappedFromNumber;
+    wxString m_remappedFromNumber;
 
     /// Render-only stacked block side hint, see GetFlipStackedTextSide().  Not saved.
-    bool                    m_flipStackedTextSide = false;
+    bool m_flipStackedTextSide = false;
 
-    bool                    m_isDangling;
+    bool m_isDangling;
 
     /**
      * The layout cache for this pin.

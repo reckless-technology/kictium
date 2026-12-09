@@ -351,7 +351,7 @@ int pcb_parser_main_func( int argc, char** argv )
         return ( cmd_parsed_ok == -1 ) ? KI_TEST::RET_CODES::OK : KI_TEST::RET_CODES::BAD_CMDLINE;
     }
 
-    const bool   verbose = cl_parser.Found( "verbose" );
+    const bool verbose = cl_parser.Found( "verbose" );
 
     if( cl_parser.Found( "list-plugins" ) )
     {
@@ -441,6 +441,4 @@ int pcb_parser_main_func( int argc, char** argv )
 }
 
 
-static bool registered = UTILITY_REGISTRY::Register( { "pcb_parser",
-                                                       "Parse a PCB file",
-                                                       pcb_parser_main_func } );
+static bool registered = UTILITY_REGISTRY::Register( { "pcb_parser", "Parse a PCB file", pcb_parser_main_func } );

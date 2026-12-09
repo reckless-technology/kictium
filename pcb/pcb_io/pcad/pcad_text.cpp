@@ -28,7 +28,8 @@
 
 #include <wx/string.h>
 
-namespace PCAD2KICAD {
+namespace PCAD2KICAD
+{
 
 PCAD_TEXT::PCAD_TEXT( PCAD_CALLBACKS* aCallbacks, BOARD* aBoard ) :
         PCAD_PCB_COMPONENT( aCallbacks, aBoard )
@@ -42,23 +43,21 @@ PCAD_TEXT::~PCAD_TEXT()
 }
 
 
-void PCAD_TEXT::Parse( XNODE* aNode, int aLayer, const wxString& aDefaultUnits,
-                      const wxString& aActualConversion )
+void PCAD_TEXT::Parse( XNODE* aNode, int aLayer, const wxString& aDefaultUnits, const wxString& aActualConversion )
 {
-    XNODE*      lNode;
-    wxString    str;
+    XNODE*   lNode;
+    wxString str;
 
-    m_PCadLayer     = aLayer;
-    m_KiCadLayer    = GetKiCadLayer();
-    m_PositionX     = 0;
-    m_PositionY     = 0;
-    m_Name.mirror   = 0;    // Normal, not mirrored
+    m_PCadLayer = aLayer;
+    m_KiCadLayer = GetKiCadLayer();
+    m_PositionX = 0;
+    m_PositionY = 0;
+    m_Name.mirror = 0; // Normal, not mirrored
     lNode = FindNode( aNode, wxT( "pt" ) );
 
     if( lNode )
     {
-        SetPosition( lNode->GetNodeContent(), aDefaultUnits, &m_PositionX, &m_PositionY,
-                     aActualConversion );
+        SetPosition( lNode->GetNodeContent(), aDefaultUnits, &m_PositionX, &m_PositionY, aActualConversion );
     }
 
     lNode = FindNode( aNode, wxT( "rotation" ) );

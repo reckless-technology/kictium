@@ -59,9 +59,8 @@ class PCB_VERTEX_EDITOR_PANE;
 class PCB_BASE_EDIT_FRAME : public PCB_BASE_FRAME
 {
 public:
-    PCB_BASE_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent, FRAME_T aFrameType,
-                         const wxString& aTitle, const wxPoint& aPos, const wxSize& aSize,
-                         long aStyle, const wxString& aFrameName );
+    PCB_BASE_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent, FRAME_T aFrameType, const wxString& aTitle,
+                         const wxPoint& aPos, const wxSize& aSize, long aStyle, const wxString& aFrameName );
 
     virtual ~PCB_BASE_EDIT_FRAME();
 
@@ -191,8 +190,7 @@ public:
     /**
      * As SaveCopyInUndoList, but appends the changes to the last undo item on the stack.
      */
-    void AppendCopyToUndoList( const PICKED_ITEMS_LIST& aItemsList,
-                               UNDO_REDO aCommandType ) override;
+    void AppendCopyToUndoList( const PICKED_ITEMS_LIST& aItemsList, UNDO_REDO aCommandType ) override;
 
     /**
      * Redo the last edit:
@@ -227,18 +225,12 @@ public:
     /**
      * Check if the undo and redo operations are currently blocked.
      */
-    bool UndoRedoBlocked() const
-    {
-        return m_undoRedoBlocked;
-    }
+    bool UndoRedoBlocked() const { return m_undoRedoBlocked; }
 
     /**
      * Enable/disable undo and redo operations.
      */
-    void UndoRedoBlock( bool aBlock = true )
-    {
-        m_undoRedoBlocked = aBlock;
-    }
+    void UndoRedoBlock( bool aBlock = true ) { m_undoRedoBlocked = aBlock; }
 
     /**
      * Override this function in the PCB_BASE_EDIT_FRAME to refill the layer widget
@@ -257,14 +249,14 @@ public:
     void ShowBarcodePropertiesDialog( PCB_BARCODE* aText );
     void ShowReferenceImagePropertiesDialog( BOARD_ITEM* aBitmap );
     void ShowTextPropertiesDialog( PCB_TEXT* aText );
-    int ShowTextBoxPropertiesDialog( PCB_TEXTBOX* aTextBox );
+    int  ShowTextBoxPropertiesDialog( PCB_TEXTBOX* aTextBox );
     void ShowGraphicItemPropertiesDialog( PCB_SHAPE* aShape );
     void ShowGridItemPropertiesDialog( PCB_GRID_ITEM* aGridItem );
 
-    void OpenVertexEditor( BOARD_ITEM* aItem );
-    void CloseVertexEditor();
-    void UpdateVertexEditorSelection( BOARD_ITEM* aItem );
-    void OnVertexEditorPaneClosed( PCB_VERTEX_EDITOR_PANE* aPane );
+    void            OpenVertexEditor( BOARD_ITEM* aItem );
+    void            CloseVertexEditor();
+    void            UpdateVertexEditorSelection( BOARD_ITEM* aItem );
+    void            OnVertexEditorPaneClosed( PCB_VERTEX_EDITOR_PANE* aPane );
     static wxString VertexEditorPaneName();
 
     wxAuiManager& GetAuiManager() { return m_auimgr; }
@@ -418,8 +410,7 @@ public:
 
     void ToggleProperties() override;
 
-    void GetContextualTextVars( BOARD_ITEM* aSourceItem, const wxString& aCrossRef,
-                                wxArrayString* aTokens );
+    void GetContextualTextVars( BOARD_ITEM* aSourceItem, const wxString& aCrossRef, wxArrayString* aTokens );
 
     void HighlightSelectionFilter( const PCB_SELECTION_FILTER_OPTIONS& aOptions );
 
@@ -431,8 +422,8 @@ protected:
     /**
      * Create a new library in the given table.  (The user will be consulted if the table is null.)
      */
-    wxString createNewLibrary( const wxString& aDialogTitle, const wxString& aLibName,
-                               const wxString& aInitialPath, std::optional<LIBRARY_TABLE_SCOPE> aScope = std::nullopt );
+    wxString createNewLibrary( const wxString& aDialogTitle, const wxString& aLibName, const wxString& aInitialPath,
+                               std::optional<LIBRARY_TABLE_SCOPE> aScope = std::nullopt );
 
     void handleActivateEvent( wxActivateEvent& aEvent ) override;
 
@@ -446,42 +437,42 @@ protected:
     void onDarkModeToggle( wxSysColourChangedEvent& aEvent );
 
 protected:
-    bool                    m_undoRedoBlocked;
+    bool m_undoRedoBlocked;
 
-    PANEL_SELECTION_FILTER*              m_selectionFilterPanel;
-    APPEARANCE_CONTROLS*                 m_appearancePanel;
-    PCB_LAYER_TAB_BAR*                   m_layerTabBar;
-    std::unique_ptr<PCB_HEADS_UP>        m_headsUp;
-    std::unique_ptr<LIVE_HIGHLIGHT>      m_liveHighlight; ///< Altium's live net highlighting (#222), board editor only
-    std::unique_ptr<PCB_HEADS_UP>        m_hoverBox; ///< Board Insight's hover mode: a second display, at the cursor
-    wxTimer                              m_hoverTimer;
-    std::optional<wxPoint>               m_hoverRestPointer; ///< where the canvas last saw the pointer move, if it has
-    bool                                   m_isHoverLearningPointer = true; ///< the next motion only learns the pointer
-    std::unique_ptr<PCB_DRC_RUN_BOX>       m_drcRunBox;
+    PANEL_SELECTION_FILTER*          m_selectionFilterPanel;
+    APPEARANCE_CONTROLS*             m_appearancePanel;
+    PCB_LAYER_TAB_BAR*               m_layerTabBar;
+    std::unique_ptr<PCB_HEADS_UP>    m_headsUp;
+    std::unique_ptr<LIVE_HIGHLIGHT>  m_liveHighlight; ///< Altium's live net highlighting (#222), board editor only
+    std::unique_ptr<PCB_HEADS_UP>    m_hoverBox;      ///< Board Insight's hover mode: a second display, at the cursor
+    wxTimer                          m_hoverTimer;
+    std::optional<wxPoint>           m_hoverRestPointer; ///< where the canvas last saw the pointer move, if it has
+    bool                             m_isHoverLearningPointer = true; ///< the next motion only learns the pointer
+    std::unique_ptr<PCB_DRC_RUN_BOX> m_drcRunBox;
     std::unique_ptr<DRC_VIOLATION_OVERLAY> m_drcOverlay;
     KIGFX::COLOR4D                         m_drcOverlayColor; ///< the DRC color the violators were last drawn in
     bool                                   m_isDrcOverlayColorSet = false;
-    std::optional<HEADS_UP_ROUTE>        m_headsUpRoute;
-    std::optional<HEADS_UP_MOVE>         m_headsUpMove;
+    std::optional<HEADS_UP_ROUTE>          m_headsUpRoute;
+    std::optional<HEADS_UP_MOVE>           m_headsUpMove;
     std::optional<HEADS_UP_MEASURE>        m_headsUpMeasure;
-    NET_LINE_CONNECT_MODE                m_netLineConnectMode = NET_LINE_CONNECT_MODE::PAD_TO_PAD;
+    NET_LINE_CONNECT_MODE                  m_netLineConnectMode = NET_LINE_CONNECT_MODE::PAD_TO_PAD;
     bool                                   m_isComponentRerouteOn = false;
     bool                                   m_isAxisAlignmentOn = false;
     std::optional<MOVE_HAND_OVER>          m_moveHandOver;
-    VECTOR2D                             m_headsUpLookupPosition;
-    PCB_LAYER_ID                         m_headsUpLookupLayer;
-    bool                                 m_isHeadsUpLookupValid;
-    HEADS_UP_ITEM                        m_headsUpItem;
+    VECTOR2D                               m_headsUpLookupPosition;
+    PCB_LAYER_ID                           m_headsUpLookupLayer;
+    bool                                   m_isHeadsUpLookupValid;
+    HEADS_UP_ITEM                          m_headsUpItem;
     std::optional<HEADS_UP_HIGHLIGHT>      m_headsUpHighlight;
     int                                    m_headsUpHighlightNetCode = -1;
     bool                                   m_isHeadsUpHighlightValid = false;
-    std::unique_ptr<LAYER_PAIR_SETTINGS> m_layerPairSettings;
+    std::unique_ptr<LAYER_PAIR_SETTINGS>   m_layerPairSettings;
 
     PCB_VERTEX_EDITOR_PANE* m_vertexEditorPane;
 
     PCB_LAYER_BOX_SELECTOR* m_SelLayerBox; // a combo box to display and select active layer
 
-    wxAuiNotebook*          m_tabbedPanel;        ///< Panel with Layers and Object Inspector tabs
+    wxAuiNotebook* m_tabbedPanel; ///< Panel with Layers and Object Inspector tabs
 };
 
 #endif

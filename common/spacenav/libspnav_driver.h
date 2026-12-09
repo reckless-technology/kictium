@@ -20,7 +20,7 @@
 #ifndef KICAD_LIBSPNAV_DRIVER_H
 #define KICAD_LIBSPNAV_DRIVER_H
 
-#if defined(__linux__) || defined(__FreeBSD__)
+#if defined( __linux__ ) || defined( __FreeBSD__ )
 #include <spnav.h>
 #endif
 
@@ -42,8 +42,8 @@ public:
 private:
     // Shared connection management
     static std::mutex s_mutex;
-    static int s_connection_count;
-    static bool s_spnav_connected;
+    static int        s_connection_count;
+    static bool       s_spnav_connected;
 
     bool m_client_connected = false;
 };

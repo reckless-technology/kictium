@@ -65,15 +65,15 @@ D_CODE::~D_CODE()
 
 void D_CODE::Clear_D_CODE_Data()
 {
-    m_Size.x     = DCODE_DEFAULT_SIZE;
-    m_Size.y     = DCODE_DEFAULT_SIZE;
-    m_ApertType  = APT_CIRCLE;
-    m_Drill.x    = m_Drill.y = 0;
+    m_Size.x = DCODE_DEFAULT_SIZE;
+    m_Size.y = DCODE_DEFAULT_SIZE;
+    m_ApertType = APT_CIRCLE;
+    m_Drill.x = m_Drill.y = 0;
     m_DrillShape = APT_DEF_NO_HOLE;
-    m_InUse      = false;
-    m_Defined    = false;
-    m_Macro      = nullptr;
-    m_Rotation   = ANGLE_0;
+    m_InUse = false;
+    m_Defined = false;
+    m_Macro = nullptr;
+    m_Rotation = ANGLE_0;
     m_EdgesCount = 0;
     m_Polygon.RemoveAllContours();
 }
@@ -85,23 +85,17 @@ const wxChar* D_CODE::ShowApertureType( APERTURE_T aType )
 
     switch( aType )
     {
-    case APT_CIRCLE:
-        ret = wxT( "Round" );   break;
+    case APT_CIRCLE: ret = wxT( "Round" ); break;
 
-    case APT_RECT:
-        ret = wxT( "Rect" );    break;
+    case APT_RECT: ret = wxT( "Rect" ); break;
 
-    case APT_OVAL:
-        ret = wxT( "Oval" );    break;
+    case APT_OVAL: ret = wxT( "Oval" ); break;
 
-    case APT_POLYGON:
-        ret = wxT( "Poly" );    break;
+    case APT_POLYGON: ret = wxT( "Poly" ); break;
 
-    case APT_MACRO:
-        ret = wxT( "Macro" );   break;
+    case APT_MACRO: ret = wxT( "Macro" ); break;
 
-    default:
-        ret = wxT( "???" );     break;
+    default: ret = wxT( "???" ); break;
     }
 
     return ret;
@@ -114,18 +108,12 @@ int D_CODE::GetShapeDim( GERBER_DRAW_ITEM* aParent )
 
     switch( m_ApertType )
     {
-    case APT_CIRCLE:
-        dim = m_Size.x;
-        break;
+    case APT_CIRCLE: dim = m_Size.x; break;
 
     case APT_RECT:
-    case APT_OVAL:
-        dim = std::min( m_Size.x, m_Size.y );
-        break;
+    case APT_OVAL: dim = std::min( m_Size.x, m_Size.y ); break;
 
-    case APT_POLYGON:
-        dim = std::min( m_Size.x, m_Size.y );
-        break;
+    case APT_POLYGON: dim = std::min( m_Size.x, m_Size.y ); break;
 
     case APT_MACRO:
         if( m_Macro )
@@ -138,8 +126,7 @@ int D_CODE::GetShapeDim( GERBER_DRAW_ITEM* aParent )
         }
         break;
 
-    default:
-        break;
+    default: break;
     }
 
     return dim;
@@ -158,18 +145,18 @@ void D_CODE::DrawFlashedShape( const GERBER_DRAW_ITEM* aParent, wxDC* aDC, const
 
         if( !aFilledShape )
         {
-            GRCircle( aDC, aParent->GetABPosition(aShapePos), radius, 0, aColor );
+            GRCircle( aDC, aParent->GetABPosition( aShapePos ), radius, 0, aColor );
         }
         else if( m_DrillShape == APT_DEF_NO_HOLE )
         {
-            GRFilledCircle( aDC, aParent->GetABPosition(aShapePos), radius, 0, aColor, aColor );
+            GRFilledCircle( aDC, aParent->GetABPosition( aShapePos ), radius, 0, aColor, aColor );
         }
-        else if( m_DrillShape == APT_DEF_ROUND_HOLE )    // round hole in shape
+        else if( m_DrillShape == APT_DEF_ROUND_HOLE ) // round hole in shape
         {
-            int width = (m_Size.x - m_Drill.x ) / 2;
-            GRCircle( aDC,  aParent->GetABPosition(aShapePos), radius - (width / 2), width, aColor );
+            int width = ( m_Size.x - m_Drill.x ) / 2;
+            GRCircle( aDC, aParent->GetABPosition( aShapePos ), radius - ( width / 2 ), width, aColor );
         }
-        else                            // rectangular hole
+        else // rectangular hole
         {
             if( m_Polygon.OutlineCount() == 0 )
                 ConvertShapeToPolygon( aParent );
@@ -211,19 +198,19 @@ void D_CODE::DrawFlashedShape( const GERBER_DRAW_ITEM* aParent, wxDC* aDC, const
         VECTOR2I start = aShapePos;
         VECTOR2I end = aShapePos;
 
-        if( m_Size.x > m_Size.y )   // horizontal oval
+        if( m_Size.x > m_Size.y ) // horizontal oval
         {
             int delta = ( m_Size.x - m_Size.y ) / 2;
             start.x -= delta;
-            end.x   += delta;
-            radius   = m_Size.y;    // Width in fact
+            end.x += delta;
+            radius = m_Size.y; // Width in fact
         }
-        else   // vertical oval
+        else // vertical oval
         {
             int delta = ( m_Size.y - m_Size.x ) / 2;
             start.y -= delta;
-            end.y   += delta;
-            radius   = m_Size.x;    // Width in fact
+            end.y += delta;
+            radius = m_Size.x; // Width in fact
         }
 
         start = aParent->GetABPosition( start );
@@ -259,14 +246,13 @@ void D_CODE::DrawFlashedShape( const GERBER_DRAW_ITEM* aParent, wxDC* aDC, const
 }
 
 
-void D_CODE::DrawFlashedPolygon( const GERBER_DRAW_ITEM* aParent, wxDC* aDC,
-                                 const COLOR4D& aColor,
-                                 bool aFilled, const VECTOR2I& aPosition )
+void D_CODE::DrawFlashedPolygon( const GERBER_DRAW_ITEM* aParent, wxDC* aDC, const COLOR4D& aColor, bool aFilled,
+                                 const VECTOR2I& aPosition )
 {
     if( m_Polygon.OutlineCount() == 0 )
         return;
 
-    int pointCount = m_Polygon.VertexCount();
+    int                   pointCount = m_Polygon.VertexCount();
     std::vector<VECTOR2I> points( pointCount );
 
     for( int ii = 0; ii < pointCount; ii++ )
@@ -281,8 +267,8 @@ void D_CODE::DrawFlashedPolygon( const GERBER_DRAW_ITEM* aParent, wxDC* aDC,
 
 
 // A helper function for D_CODE::ConvertShapeToPolygon().   Add a hole to a polygon
-static void addHoleToPolygon( SHAPE_POLY_SET* aPolygon, APERTURE_DEF_HOLETYPE aHoleShape,
-                              const VECTOR2I& aSize, const VECTOR2I& aAnchorPos );
+static void addHoleToPolygon( SHAPE_POLY_SET* aPolygon, APERTURE_DEF_HOLETYPE aHoleShape, const VECTOR2I& aSize,
+                              const VECTOR2I& aAnchorPos );
 
 
 void D_CODE::ConvertShapeToPolygon( const GERBER_DRAW_ITEM* aParent )
@@ -294,20 +280,19 @@ void D_CODE::ConvertShapeToPolygon( const GERBER_DRAW_ITEM* aParent )
 
     switch( m_ApertType )
     {
-    case APT_CIRCLE:        // creates only a circle with rectangular hole
-        {
+    case APT_CIRCLE: // creates only a circle with rectangular hole
+    {
         // Adjust the allowed approx error to convert arcs to segments:
-        int arc_to_seg_error = gerbIUScale.mmToIU( 0.005 );    // Allow 5 microns
-        TransformCircleToPolygon( m_Polygon, initialpos, m_Size.x >> 1, arc_to_seg_error,
-                                  ERROR_INSIDE );
+        int arc_to_seg_error = gerbIUScale.mmToIU( 0.005 ); // Allow 5 microns
+        TransformCircleToPolygon( m_Polygon, initialpos, m_Size.x >> 1, arc_to_seg_error, ERROR_INSIDE );
         addHoleToPolygon( &m_Polygon, m_DrillShape, m_Drill, initialpos );
-        }
-        break;
+    }
+    break;
 
     case APT_RECT:
         m_Polygon.NewOutline();
-        currpos.x  = m_Size.x / 2;
-        currpos.y  = m_Size.y / 2;
+        currpos.x = m_Size.x / 2;
+        currpos.y = m_Size.y / 2;
         initialpos = currpos;
         m_Polygon.Append( VECTOR2I( currpos ) );
         currpos.x -= m_Size.x;
@@ -317,7 +302,7 @@ void D_CODE::ConvertShapeToPolygon( const GERBER_DRAW_ITEM* aParent )
         currpos.x += m_Size.x;
         m_Polygon.Append( VECTOR2I( currpos ) );
         currpos.y += m_Size.y;
-        m_Polygon.Append( VECTOR2I( currpos ) );    // close polygon
+        m_Polygon.Append( VECTOR2I( currpos ) ); // close polygon
         m_Polygon.Append( VECTOR2I( initialpos ) );
 
         addHoleToPolygon( &m_Polygon, m_DrillShape, m_Drill, initialpos );
@@ -327,16 +312,16 @@ void D_CODE::ConvertShapeToPolygon( const GERBER_DRAW_ITEM* aParent )
     {
         // Use the shared tessellator so flashed ovals follow the same size-and-accuracy
         // convention as circle apertures and drawn oval segments.
-        int arc_to_seg_error = gerbIUScale.mmToIU( 0.005 );    // Allow 5 microns
+        int      arc_to_seg_error = gerbIUScale.mmToIU( 0.005 ); // Allow 5 microns
         VECTOR2I delta;
         int      width;
 
-        if( m_Size.x > m_Size.y )   // horizontal oval
+        if( m_Size.x > m_Size.y ) // horizontal oval
         {
             delta = VECTOR2I( ( m_Size.x - m_Size.y ) / 2, 0 );
             width = m_Size.y;
         }
-        else   // vertical oval
+        else // vertical oval
         {
             delta = VECTOR2I( 0, ( m_Size.y - m_Size.x ) / 2 );
             width = m_Size.x;
@@ -346,11 +331,11 @@ void D_CODE::ConvertShapeToPolygon( const GERBER_DRAW_ITEM* aParent )
 
         addHoleToPolygon( &m_Polygon, m_DrillShape, m_Drill, initialpos );
     }
-        break;
+    break;
 
     case APT_POLYGON:
         m_Polygon.NewOutline();
-        currpos.x  = m_Size.x >> 1;     // first point is on X axis
+        currpos.x = m_Size.x >> 1; // first point is on X axis
         initialpos = currpos;
 
         // rs274x said: m_EdgesCount = 3 ... 12
@@ -369,7 +354,7 @@ void D_CODE::ConvertShapeToPolygon( const GERBER_DRAW_ITEM* aParent )
 
         addHoleToPolygon( &m_Polygon, m_DrillShape, m_Drill, initialpos );
 
-        if( !m_Rotation.IsZero() )    // rotate polygonal shape:
+        if( !m_Rotation.IsZero() ) // rotate polygonal shape:
             m_Polygon.Rotate( -m_Rotation );
 
         break;
@@ -385,8 +370,8 @@ void D_CODE::ConvertShapeToPolygon( const GERBER_DRAW_ITEM* aParent )
 
 // The helper function for D_CODE::ConvertShapeToPolygon().
 // Add a hole to a polygon
-static void addHoleToPolygon( SHAPE_POLY_SET* aPolygon, APERTURE_DEF_HOLETYPE aHoleShape,
-                              const VECTOR2I& aSize, const VECTOR2I& aAnchorPos [[maybe_unused]] )
+static void addHoleToPolygon( SHAPE_POLY_SET* aPolygon, APERTURE_DEF_HOLETYPE aHoleShape, const VECTOR2I& aSize,
+                              const VECTOR2I& aAnchorPos [[maybe_unused]] )
 {
     VECTOR2I       currpos;
     SHAPE_POLY_SET holeBuffer;
@@ -394,16 +379,15 @@ static void addHoleToPolygon( SHAPE_POLY_SET* aPolygon, APERTURE_DEF_HOLETYPE aH
     if( aHoleShape == APT_DEF_ROUND_HOLE )
     {
         // Adjust the allowed approx error to convert arcs to segments:
-        int arc_to_seg_error = gerbIUScale.mmToIU( 0.005 );    // Allow 5 microns
-        TransformCircleToPolygon( holeBuffer, VECTOR2I( 0, 0 ), aSize.x / 2, arc_to_seg_error,
-                                  ERROR_INSIDE );
+        int arc_to_seg_error = gerbIUScale.mmToIU( 0.005 ); // Allow 5 microns
+        TransformCircleToPolygon( holeBuffer, VECTOR2I( 0, 0 ), aSize.x / 2, arc_to_seg_error, ERROR_INSIDE );
     }
     else if( aHoleShape == APT_DEF_RECT_HOLE )
     {
         holeBuffer.NewOutline();
         currpos.x = aSize.x / 2;
         currpos.y = aSize.y / 2;
-        holeBuffer.Append( VECTOR2I( currpos ) );       // link to hole and begin hole
+        holeBuffer.Append( VECTOR2I( currpos ) ); // link to hole and begin hole
         currpos.x -= aSize.x;
         holeBuffer.Append( VECTOR2I( currpos ) );
         currpos.y -= aSize.y;
@@ -411,7 +395,7 @@ static void addHoleToPolygon( SHAPE_POLY_SET* aPolygon, APERTURE_DEF_HOLETYPE aH
         currpos.x += aSize.x;
         holeBuffer.Append( VECTOR2I( currpos ) );
         currpos.y += aSize.y;
-        holeBuffer.Append( VECTOR2I( currpos ) );       // close hole
+        holeBuffer.Append( VECTOR2I( currpos ) ); // close hole
     }
 
     aPolygon->BooleanSubtract( holeBuffer );

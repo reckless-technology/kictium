@@ -36,8 +36,8 @@
 // shares nets with R3 (issue 15792)
 BOOST_AUTO_TEST_CASE( Issue15792BusBreakoutsJoinAcrossHierarchy )
 {
-    LOCALE_IO locale;
-    auto& enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
+    LOCALE_IO        locale;
+    auto&            enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
     SCOPED_SET_RESET restore( enabled, enabled );
 
     for( bool useEngine : { false, true } )
@@ -45,7 +45,7 @@ BOOST_AUTO_TEST_CASE( Issue15792BusBreakoutsJoinAcrossHierarchy )
         BOOST_TEST_CONTEXT( "engine=" << useEngine )
         {
             enabled = useEngine;
-            SETTINGS_MANAGER settings;
+            SETTINGS_MANAGER           settings;
             std::unique_ptr<SCHEMATIC> schematic;
             KI_TEST::LoadSchematic( settings, "issue15792/bustests", schematic );
             schematic->RebuildConnectivity();
@@ -55,7 +55,7 @@ BOOST_AUTO_TEST_CASE( Issue15792BusBreakoutsJoinAcrossHierarchy )
             {
                 for( SCH_ITEM* item : path.LastScreen()->Items().OfType( SCH_SYMBOL_T ) )
                 {
-                    auto* symbol = static_cast<SCH_SYMBOL*>( item );
+                    auto*          symbol = static_cast<SCH_SYMBOL*>( item );
                     const wxString ref = symbol->GetRef( &path );
 
                     if( ref != wxS( "R1" ) && ref != wxS( "R3" ) )

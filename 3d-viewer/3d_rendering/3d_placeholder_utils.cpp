@@ -326,8 +326,7 @@ bool GetExtrusionOutline( const FOOTPRINT* aFootprint, SHAPE_POLY_SET& aOutline,
     if( buildFilledPolygonFromShapes( aFootprint, fabLayer, aOutline ) )
         return true;
 
-    wxLogTrace( wxT( "KI_TRACE_3D_RENDER" ),
-                wxT( "Extrusion: fab layer outline failed for '%s', trying silkscreen" ),
+    wxLogTrace( wxT( "KI_TRACE_3D_RENDER" ), wxT( "Extrusion: fab layer outline failed for '%s', trying silkscreen" ),
                 aFootprint->GetReference() );
 
     PCB_LAYER_ID silkLayer = isBack ? B_SilkS : F_SilkS;
@@ -335,8 +334,7 @@ bool GetExtrusionOutline( const FOOTPRINT* aFootprint, SHAPE_POLY_SET& aOutline,
     if( buildFilledPolygonFromShapes( aFootprint, silkLayer, aOutline ) )
         return true;
 
-    wxLogTrace( wxT( "KI_TRACE_3D_RENDER" ),
-                wxT( "Extrusion: silkscreen outline failed for '%s', trying pad bbox" ),
+    wxLogTrace( wxT( "KI_TRACE_3D_RENDER" ), wxT( "Extrusion: silkscreen outline failed for '%s', trying pad bbox" ),
                 aFootprint->GetReference() );
 
     if( buildPadBoundingBox( aFootprint, aOutline ) )

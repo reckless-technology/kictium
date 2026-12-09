@@ -46,8 +46,7 @@ void DIALOG_CONSTRAINT_LIST::Populate()
 {
     m_rows.clear();
 
-    BOARD_CONSTRAINT_DIAGNOSTICS diag =
-            m_board ? DiagnoseBoardConstraints( m_board ) : BOARD_CONSTRAINT_DIAGNOSTICS();
+    BOARD_CONSTRAINT_DIAGNOSTICS diag = m_board ? DiagnoseBoardConstraints( m_board ) : BOARD_CONSTRAINT_DIAGNOSTICS();
 
     PopulateConstraintList( m_list, m_board, m_parentFrame, diag,
                             [&]( long aRow [[maybe_unused]], PCB_CONSTRAINT* aConstraint )
@@ -85,6 +84,6 @@ void DIALOG_CONSTRAINT_LIST::onDelete( wxCommandEvent& aEvent [[maybe_unused]] )
     if( PCB_CONSTRAINT* constraint = selectedConstraint() )
     {
         m_remove( constraint );
-        Populate();   // the constraint set changed
+        Populate(); // the constraint set changed
     }
 }

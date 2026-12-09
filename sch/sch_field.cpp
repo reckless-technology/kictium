@@ -61,45 +61,45 @@ static const std::vector<KICAD_T> labelTypes = { SCH_LABEL_LOCATE_ANY_T };
 static const std::vector<wxString>& GetKnownNetclassFieldTranslations()
 {
     static const std::vector<wxString> translations = {
-            wxString::FromUTF8( "Net Class" ),
-            wxString::FromUTF8( "صنف الشبكة" ),       // ar
-            wxString::FromUTF8( "Верига Клас" ),       // bg
-            wxString::FromUTF8( "Classe de xarxa" ),   // ca
-            wxString::FromUTF8( "Třídy spojů" ),       // cs
-            wxString::FromUTF8( "Netklasse" ),         // da, nl
-            wxString::FromUTF8( "Netzklasse" ),        // de
-            wxString::FromUTF8( "Κλάση Δικτύου" ),     // el
-            wxString::FromUTF8( "Clase de red" ),      // es, es_MX
-            wxString::FromUTF8( "Ühendusniidiklass" ), // et
-            wxString::FromUTF8( "Verkkoluokka" ),      // fi
-            wxString::FromUTF8( "Classe d'Equipot" ),  // fr
-            wxString::FromUTF8( "מחלקת רשת" ),         // he
-            wxString::FromUTF8( "नेट क्लास" ),            // hi
-            wxString::FromUTF8( "Hálózatosztály" ),    // hu
-            wxString::FromUTF8( "Kelas Net" ),         // id
-            wxString::FromUTF8( "Netclass" ),          // it, ro (same as untranslated)
-            wxString::FromUTF8( "ネットクラス" ),          // ja
-            wxString::FromUTF8( "ქსელის კლასი" ),      // ka
-            wxString::FromUTF8( "네트 클래스" ),           // ko
-            wxString::FromUTF8( "Grandinių klasė" ),   // lt
-            wxString::FromUTF8( "Tīklu klase" ),       // lv
-            wxString::FromUTF8( "Nettklasse" ),        // no
-            wxString::FromUTF8( "Klasy sieci" ),       // pl
-            wxString::FromUTF8( "Classes da rede" ),   // pt_BR
-            wxString::FromUTF8( "Classe de Rede" ),    // pt
-            wxString::FromUTF8( "Класс цепей" ),       // ru
-            wxString::FromUTF8( "Triedy spojov" ),     // sk
-            wxString::FromUTF8( "Razred vozlišča" ),   // sl
-            wxString::FromUTF8( "Класа везе" ),        // sr
-            wxString::FromUTF8( "Nätklass" ),          // sv
-            wxString::FromUTF8( "நிகர வகுப்பு" ),       // ta
-            wxString::FromUTF8( "నెట్ క్లాస్" ),           // te
-            wxString::FromUTF8( "เน็ตคลาส" ),            // th
-            wxString::FromUTF8( "Ağ Sınıfı" ),         // tr
-            wxString::FromUTF8( "Клас зв'язків" ),     // uk
-            wxString::FromUTF8( "Lớp mạng" ),          // vi
-            wxString::FromUTF8( "网络类" ),               // zh_CN
-            wxString::FromUTF8( "網路類" )                // zh_TW
+        wxString::FromUTF8( "Net Class" ),
+        wxString::FromUTF8( "صنف الشبكة" ),        // ar
+        wxString::FromUTF8( "Верига Клас" ),       // bg
+        wxString::FromUTF8( "Classe de xarxa" ),   // ca
+        wxString::FromUTF8( "Třídy spojů" ),       // cs
+        wxString::FromUTF8( "Netklasse" ),         // da, nl
+        wxString::FromUTF8( "Netzklasse" ),        // de
+        wxString::FromUTF8( "Κλάση Δικτύου" ),     // el
+        wxString::FromUTF8( "Clase de red" ),      // es, es_MX
+        wxString::FromUTF8( "Ühendusniidiklass" ), // et
+        wxString::FromUTF8( "Verkkoluokka" ),      // fi
+        wxString::FromUTF8( "Classe d'Equipot" ),  // fr
+        wxString::FromUTF8( "מחלקת רשת" ),         // he
+        wxString::FromUTF8( "नेट क्लास" ),           // hi
+        wxString::FromUTF8( "Hálózatosztály" ),    // hu
+        wxString::FromUTF8( "Kelas Net" ),         // id
+        wxString::FromUTF8( "Netclass" ),          // it, ro (same as untranslated)
+        wxString::FromUTF8( "ネットクラス" ),      // ja
+        wxString::FromUTF8( "ქსელის კლასი" ),      // ka
+        wxString::FromUTF8( "네트 클래스" ),       // ko
+        wxString::FromUTF8( "Grandinių klasė" ),   // lt
+        wxString::FromUTF8( "Tīklu klase" ),       // lv
+        wxString::FromUTF8( "Nettklasse" ),        // no
+        wxString::FromUTF8( "Klasy sieci" ),       // pl
+        wxString::FromUTF8( "Classes da rede" ),   // pt_BR
+        wxString::FromUTF8( "Classe de Rede" ),    // pt
+        wxString::FromUTF8( "Класс цепей" ),       // ru
+        wxString::FromUTF8( "Triedy spojov" ),     // sk
+        wxString::FromUTF8( "Razred vozlišča" ),   // sl
+        wxString::FromUTF8( "Класа везе" ),        // sr
+        wxString::FromUTF8( "Nätklass" ),          // sv
+        wxString::FromUTF8( "நிகர வகுப்பு" ),       // ta
+        wxString::FromUTF8( "నెట్ క్లాస్" ),            // te
+        wxString::FromUTF8( "เน็ตคลาส" ),           // th
+        wxString::FromUTF8( "Ağ Sınıfı" ),         // tr
+        wxString::FromUTF8( "Клас зв'язків" ),     // uk
+        wxString::FromUTF8( "Lớp mạng" ),          // vi
+        wxString::FromUTF8( "网络类" ),            // zh_CN
+        wxString::FromUTF8( "網路類" )             // zh_TW
     };
 
     return translations;
@@ -350,7 +350,7 @@ wxString SCH_FIELD::GetShownText( RESOLUTION_CONTEXT aContext, int aDepth ) cons
     if( SCHEMATIC* schematic = Schematic() )
     {
         const SCH_SHEET_PATH& currentSheet = schematic->CurrentSheet();
-        wxString variantName = schematic->GetCurrentVariant();
+        wxString              variantName = schematic->GetCurrentVariant();
 
         // Path() builds a KIID_PATH, so keep it off the render path unless the trace is on
         if( wxLog::IsAllowedTraceMask( traceSchFieldRendering ) )
@@ -524,14 +524,14 @@ SCH_LAYER_ID SCH_FIELD::GetDefaultLayer() const
 
     switch( m_id )
     {
-    case FIELD_T::REFERENCE:       return LAYER_REFERENCEPART;
-    case FIELD_T::VALUE:           return LAYER_VALUEPART;
-    case FIELD_T::SHEET_NAME:      return LAYER_SHEETNAME;
-    case FIELD_T::SHEET_FILENAME:  return LAYER_SHEETFILENAME;
+    case FIELD_T::REFERENCE: return LAYER_REFERENCEPART;
+    case FIELD_T::VALUE: return LAYER_VALUEPART;
+    case FIELD_T::SHEET_NAME: return LAYER_SHEETNAME;
+    case FIELD_T::SHEET_FILENAME: return LAYER_SHEETFILENAME;
     case FIELD_T::SHEET_USER:
     case FIELD_T::SHEET_REF_SUFFIX: return LAYER_SHEETFIELDS;
     case FIELD_T::INTERSHEET_REFS: return LAYER_INTERSHEET_REFS;
-    default:                       return LAYER_FIELDS;
+    default: return LAYER_FIELDS;
     }
 }
 
@@ -605,8 +605,7 @@ bool SCH_FIELD::IsHorizJustifyFlipped() const
         else
             return render_center.x > pos.x;
 
-    default:
-        return false;
+    default: return false;
     }
 }
 
@@ -626,9 +625,9 @@ GR_TEXT_H_ALIGN_T SCH_FIELD::GetEffectiveHorizJustify() const
 {
     switch( GetHorizJustify() )
     {
-    case GR_TEXT_H_ALIGN_LEFT:  return IsHorizJustifyFlipped() ? GR_TEXT_H_ALIGN_RIGHT : GR_TEXT_H_ALIGN_LEFT;
+    case GR_TEXT_H_ALIGN_LEFT: return IsHorizJustifyFlipped() ? GR_TEXT_H_ALIGN_RIGHT : GR_TEXT_H_ALIGN_LEFT;
     case GR_TEXT_H_ALIGN_RIGHT: return IsHorizJustifyFlipped() ? GR_TEXT_H_ALIGN_LEFT : GR_TEXT_H_ALIGN_RIGHT;
-    default:                    return GR_TEXT_H_ALIGN_CENTER;
+    default: return GR_TEXT_H_ALIGN_CENTER;
     }
 }
 
@@ -652,8 +651,7 @@ bool SCH_FIELD::IsVertJustifyFlipped() const
         else
             return render_center.y > pos.y;
 
-    default:
-        return false;
+    default: return false;
     }
 }
 
@@ -671,9 +669,9 @@ GR_TEXT_V_ALIGN_T SCH_FIELD::GetEffectiveVertJustify() const
 {
     switch( GetVertJustify() )
     {
-    case GR_TEXT_V_ALIGN_TOP:    return IsVertJustifyFlipped() ? GR_TEXT_V_ALIGN_BOTTOM : GR_TEXT_V_ALIGN_TOP;
+    case GR_TEXT_V_ALIGN_TOP: return IsVertJustifyFlipped() ? GR_TEXT_V_ALIGN_BOTTOM : GR_TEXT_V_ALIGN_TOP;
     case GR_TEXT_V_ALIGN_BOTTOM: return IsVertJustifyFlipped() ? GR_TEXT_V_ALIGN_TOP : GR_TEXT_V_ALIGN_BOTTOM;
-    default:                     return GR_TEXT_V_ALIGN_CENTER;
+    default: return GR_TEXT_V_ALIGN_CENTER;
     }
 }
 
@@ -763,11 +761,10 @@ void SCH_FIELD::OnScintillaCharAdded( SCINTILLA_TRICKS* aScintillaTricks, wxStyl
         return;
     }
 
-    auto textVarRef =
-            [&]( int pt )
-            {
-                return pt >= 2 && scintilla->GetCharAt( pt - 2 ) == '$' && scintilla->GetCharAt( pt - 1 ) == '{';
-            };
+    auto textVarRef = [&]( int pt )
+    {
+        return pt >= 2 && scintilla->GetCharAt( pt - 2 ) == '$' && scintilla->GetCharAt( pt - 1 ) == '{';
+    };
 
     // Check for cross-reference
     if( start > 1 && scintilla->GetCharAt( start - 1 ) == ':' )
@@ -979,8 +976,7 @@ void SCH_FIELD::Rotate( const VECTOR2I& aCenter, bool aRotateCCW )
             break;
 
         case GR_TEXT_H_ALIGN_CENTER:
-        case GR_TEXT_H_ALIGN_INDETERMINATE:
-            break;
+        case GR_TEXT_H_ALIGN_INDETERMINATE: break;
         }
 
         SetTextAngle( ANGLE_HORIZONTAL );
@@ -1002,8 +998,7 @@ void SCH_FIELD::Rotate( const VECTOR2I& aCenter, bool aRotateCCW )
             break;
 
         case GR_TEXT_H_ALIGN_CENTER:
-        case GR_TEXT_H_ALIGN_INDETERMINATE:
-            break;
+        case GR_TEXT_H_ALIGN_INDETERMINATE: break;
         }
 
         SetTextAngle( ANGLE_VERTICAL );
@@ -1086,9 +1081,9 @@ void SCH_FIELD::GetMsgPanelInfo( EDA_DRAW_FRAME* aFrame, std::vector<MSG_PANEL_I
 
     switch( GetHorizJustify() )
     {
-    case GR_TEXT_H_ALIGN_LEFT:          msg = _( "Left" );         break;
-    case GR_TEXT_H_ALIGN_CENTER:        msg = _( "Center" );       break;
-    case GR_TEXT_H_ALIGN_RIGHT:         msg = _( "Right" );        break;
+    case GR_TEXT_H_ALIGN_LEFT: msg = _( "Left" ); break;
+    case GR_TEXT_H_ALIGN_CENTER: msg = _( "Center" ); break;
+    case GR_TEXT_H_ALIGN_RIGHT: msg = _( "Right" ); break;
     case GR_TEXT_H_ALIGN_INDETERMINATE: msg = INDETERMINATE_STATE; break;
     }
 
@@ -1096,9 +1091,9 @@ void SCH_FIELD::GetMsgPanelInfo( EDA_DRAW_FRAME* aFrame, std::vector<MSG_PANEL_I
 
     switch( GetVertJustify() )
     {
-    case GR_TEXT_V_ALIGN_TOP:           msg = _( "Top" );          break;
-    case GR_TEXT_V_ALIGN_CENTER:        msg = _( "Center" );       break;
-    case GR_TEXT_V_ALIGN_BOTTOM:        msg = _( "Bottom" );       break;
+    case GR_TEXT_V_ALIGN_TOP: msg = _( "Top" ); break;
+    case GR_TEXT_V_ALIGN_CENTER: msg = _( "Center" ); break;
+    case GR_TEXT_V_ALIGN_BOTTOM: msg = _( "Bottom" ); break;
     case GR_TEXT_V_ALIGN_INDETERMINATE: msg = INDETERMINATE_STATE; break;
     }
 
@@ -1133,8 +1128,7 @@ void SCH_FIELD::DoHypertextAction( EDA_DRAW_FRAME* aFrame, const VECTOR2I& aMous
 
         for( int i = 0; i < (int) pages.size(); ++i )
         {
-            menu.Append( i + START_ID,
-                         wxString::Format( _( "Go to Page %s (%s)" ), pages[i].first, pages[i].second ) );
+            menu.Append( i + START_ID, wxString::Format( _( "Go to Page %s (%s)" ), pages[i].first, pages[i].second ) );
         }
 
         menu.AppendSeparator();
@@ -1186,7 +1180,7 @@ void SCH_FIELD::SetText( const wxString& aText )
 
     // Mandatory fields should not have leading or trailing whitespace.
     const wxString text = IsMandatory() ? aText.Strip( wxString::both ) : aText;
-    const bool changed = EDA_TEXT::GetText() != text;
+    const bool     changed = EDA_TEXT::GetText() != text;
     EDA_TEXT::SetText( text );
 
     if( changed )
@@ -1229,9 +1223,7 @@ void SCH_FIELD::SetText( const wxString& aText, const SCH_SHEET_PATH* aPath, con
         break;
     }
 
-    default:
-        SCH_FIELD::SetText( text );
-        break;
+    default: SCH_FIELD::SetText( text ); break;
     }
 }
 
@@ -1268,9 +1260,7 @@ wxString SCH_FIELD::GetText( const SCH_SHEET_PATH* aPath, const wxString& aVaria
         break;
     }
 
-    default:
-        retv = GetText();
-        break;
+    default: retv = GetText(); break;
     }
 
     return retv;
@@ -1315,9 +1305,9 @@ BITMAPS SCH_FIELD::GetMenuImage() const
         switch( m_id )
         {
         case FIELD_T::REFERENCE: return BITMAPS::edit_comp_ref;
-        case FIELD_T::VALUE:     return BITMAPS::edit_comp_value;
+        case FIELD_T::VALUE: return BITMAPS::edit_comp_value;
         case FIELD_T::FOOTPRINT: return BITMAPS::edit_comp_footprint;
-        default:                 return BITMAPS::text;
+        default: return BITMAPS::text;
         }
     }
 
@@ -1397,8 +1387,9 @@ bool SCH_FIELD::HitTest( const SHAPE_LINE_CHAIN& aPoly, bool aContained ) const
 }
 
 
-void SCH_FIELD::Plot( PLOTTER* aPlotter, bool aBackground, const SCH_PLOT_OPTS& aPlotOpts [[maybe_unused]], int aUnit [[maybe_unused]], int aBodyStyle [[maybe_unused]],
-                      const VECTOR2I& aOffset, bool aDimmed )
+void SCH_FIELD::Plot( PLOTTER* aPlotter, bool aBackground, const SCH_PLOT_OPTS& aPlotOpts [[maybe_unused]],
+                      int aUnit [[maybe_unused]], int aBodyStyle [[maybe_unused]], const VECTOR2I& aOffset,
+                      bool aDimmed )
 {
     wxString text;
 
@@ -1845,9 +1836,8 @@ wxString SCH_FIELD::getUnescapedText( const SCH_SHEET_PATH* aPath, const wxStrin
                 {
                     const SCH_SHEET_INSTANCE* instance = sheet->GetInstance( aPath->Path() );
 
-                    if( instance
-                            && instance->m_Variants.contains( aVariantName )
-                            && instance->m_Variants.at( aVariantName ).m_Fields.contains( GetName() ) )
+                    if( instance && instance->m_Variants.contains( aVariantName )
+                        && instance->m_Variants.at( aVariantName ).m_Fields.contains( GetName() ) )
                     {
                         return instance->m_Variants.at( aVariantName ).m_Fields.at( GetName() );
                     }
@@ -1856,8 +1846,7 @@ wxString SCH_FIELD::getUnescapedText( const SCH_SHEET_PATH* aPath, const wxStrin
 
             break;
 
-        default:
-            break;
+        default: break;
         }
     }
 
@@ -1908,20 +1897,22 @@ static struct SCH_FIELD_DESC
         const wxString textProps = _HKI( "Text Properties" );
 
         propMgr.ReplaceProperty( TYPE_HASH( EDA_TEXT ), _HKI( "Horizontal Justification" ),
-                    new PROPERTY_ENUM<SCH_FIELD, GR_TEXT_H_ALIGN_T>( _HKI( "Horizontal Justification" ),
-                                &SCH_FIELD::SetEffectiveHorizJustify, &SCH_FIELD::GetEffectiveHorizJustify ),
-                                textProps );
+                                 new PROPERTY_ENUM<SCH_FIELD, GR_TEXT_H_ALIGN_T>(
+                                         _HKI( "Horizontal Justification" ), &SCH_FIELD::SetEffectiveHorizJustify,
+                                         &SCH_FIELD::GetEffectiveHorizJustify ),
+                                 textProps );
 
         propMgr.ReplaceProperty( TYPE_HASH( EDA_TEXT ), _HKI( "Vertical Justification" ),
-                    new PROPERTY_ENUM<SCH_FIELD, GR_TEXT_V_ALIGN_T>( _HKI( "Vertical Justification" ),
-                                &SCH_FIELD::SetEffectiveVertJustify, &SCH_FIELD::GetEffectiveVertJustify ),
-                                textProps );
+                                 new PROPERTY_ENUM<SCH_FIELD, GR_TEXT_V_ALIGN_T>( _HKI( "Vertical Justification" ),
+                                                                                  &SCH_FIELD::SetEffectiveVertJustify,
+                                                                                  &SCH_FIELD::GetEffectiveVertJustify ),
+                                 textProps );
 
-        propMgr.AddProperty( new PROPERTY<SCH_FIELD, bool>( _HKI( "Show Field Name" ),
-                    &SCH_FIELD::SetNameShown, &SCH_FIELD::IsNameShown ) );
+        propMgr.AddProperty( new PROPERTY<SCH_FIELD, bool>( _HKI( "Show Field Name" ), &SCH_FIELD::SetNameShown,
+                                                            &SCH_FIELD::IsNameShown ) );
 
-        propMgr.AddProperty( new PROPERTY<SCH_FIELD, bool>( _HKI( "Allow Autoplacement" ),
-                    &SCH_FIELD::SetCanAutoplace, &SCH_FIELD::CanAutoplace ) );
+        propMgr.AddProperty( new PROPERTY<SCH_FIELD, bool>( _HKI( "Allow Autoplacement" ), &SCH_FIELD::SetCanAutoplace,
+                                                            &SCH_FIELD::CanAutoplace ) );
 
         propMgr.Mask( TYPE_HASH( SCH_FIELD ), TYPE_HASH( EDA_TEXT ), _HKI( "Hyperlink" ) );
         propMgr.Mask( TYPE_HASH( SCH_FIELD ), TYPE_HASH( EDA_TEXT ), _HKI( "Thickness" ) );
@@ -1930,9 +1921,9 @@ static struct SCH_FIELD_DESC
         propMgr.Mask( TYPE_HASH( SCH_FIELD ), TYPE_HASH( EDA_TEXT ), _HKI( "Height" ) );
 
 
-        propMgr.AddProperty( new PROPERTY<SCH_FIELD, int>( _HKI( "Text Size" ),
-                    &SCH_FIELD::SetSchTextSize, &SCH_FIELD::GetSchTextSize, PROPERTY_DISPLAY::PT_SIZE ),
-                    _HKI( "Text Properties" ) );
+        propMgr.AddProperty( new PROPERTY<SCH_FIELD, int>( _HKI( "Text Size" ), &SCH_FIELD::SetSchTextSize,
+                                                           &SCH_FIELD::GetSchTextSize, PROPERTY_DISPLAY::PT_SIZE ),
+                             _HKI( "Text Properties" ) );
 
         propMgr.Mask( TYPE_HASH( SCH_FIELD ), TYPE_HASH( EDA_TEXT ), _HKI( "Orientation" ) );
 

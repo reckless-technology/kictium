@@ -35,15 +35,15 @@ enum class EDA_SEARCH_MATCH_MODE
 
 struct EDA_SEARCH_DATA
 {
-    wxString         findString;
-    wxString         replaceString;
+    wxString findString;
+    wxString replaceString;
 
     mutable wxRegEx  regex;
     mutable wxString regex_string;
 
-    bool             searchAndReplace;
-    bool             searchAllFields;
-    bool             searchMetadata;
+    bool searchAndReplace;
+    bool searchAllFields;
+    bool searchMetadata;
 
     bool                  matchCase;
     bool                  markersOnly;

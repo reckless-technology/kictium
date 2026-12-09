@@ -26,10 +26,9 @@
 wxDEFINE_EVENT( EDA_EVT_CLOSE_DIALOG_BOOK_REPORTER, wxCommandEvent );
 
 
-DIALOG_BOOK_REPORTER::DIALOG_BOOK_REPORTER( KIWAY_PLAYER* aParent, const wxString& aName,
-                                            const wxString& aTitle ) :
-    DIALOG_BOOK_REPORTER_BASE( aParent, wxID_ANY, aTitle ),
-    m_frame( aParent )
+DIALOG_BOOK_REPORTER::DIALOG_BOOK_REPORTER( KIWAY_PLAYER* aParent, const wxString& aName, const wxString& aTitle ) :
+        DIALOG_BOOK_REPORTER_BASE( aParent, wxID_ANY, aTitle ),
+        m_frame( aParent )
 {
     SetName( aName );
     SetupStandardButtons();
@@ -52,23 +51,20 @@ void DIALOG_BOOK_REPORTER::OnErrorLinkClicked( wxHtmlLinkEvent& aEvent )
 
 WX_HTML_REPORT_BOX* DIALOG_BOOK_REPORTER::AddHTMLPage( const wxString& aTitle )
 {
-    wxPanel* panel = new wxPanel( m_notebook, wxID_ANY, wxDefaultPosition, wxDefaultSize,
-                                  wxTAB_TRAVERSAL  );
+    wxPanel*    panel = new wxPanel( m_notebook, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxTAB_TRAVERSAL );
     wxBoxSizer* sizer = new wxBoxSizer( wxVERTICAL );
 
-    WX_HTML_REPORT_BOX* reporter = new WX_HTML_REPORT_BOX( panel, wxID_ANY, wxDefaultPosition,
-                                                           wxDefaultSize,
+    WX_HTML_REPORT_BOX* reporter = new WX_HTML_REPORT_BOX( panel, wxID_ANY, wxDefaultPosition, wxDefaultSize,
                                                            wxHW_SCROLLBAR_AUTO | wxBORDER_SIMPLE );
 
-   	sizer->Add( reporter, 1, wxEXPAND | wxALL, 5 );
-   	panel->SetSizer( sizer );
-   	panel->Layout();
+    sizer->Add( reporter, 1, wxEXPAND | wxALL, 5 );
+    panel->SetSizer( sizer );
+    panel->Layout();
     m_notebook->AddPage( panel, aTitle );
 
     reporter->SetUnits( m_frame->GetUserUnits() );
     reporter->Connect( wxEVT_COMMAND_HTML_LINK_CLICKED,
-                       wxHtmlLinkEventHandler( DIALOG_BOOK_REPORTER::OnErrorLinkClicked ),
-                       nullptr, this );
+                       wxHtmlLinkEventHandler( DIALOG_BOOK_REPORTER::OnErrorLinkClicked ), nullptr, this );
 
     return reporter;
 }
@@ -76,8 +72,7 @@ WX_HTML_REPORT_BOX* DIALOG_BOOK_REPORTER::AddHTMLPage( const wxString& aTitle )
 
 wxPanel* DIALOG_BOOK_REPORTER::AddBlankPage( const wxString& aTitle )
 {
-    wxPanel* panel = new wxPanel( m_notebook, wxID_ANY, wxDefaultPosition, wxDefaultSize,
-                                  wxTAB_TRAVERSAL  );
+    wxPanel* panel = new wxPanel( m_notebook, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxTAB_TRAVERSAL );
     m_notebook->AddPage( panel, aTitle );
 
     return panel;

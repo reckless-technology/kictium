@@ -49,11 +49,11 @@ private:
     void setupDialog();
     void onRadioButtonsChanged( wxCommandEvent& event );
 
-    void ApplySettings( const IDF_EXPORT_SETTINGS& aSettings );
+    void                ApplySettings( const IDF_EXPORT_SETTINGS& aSettings );
     IDF_EXPORT_SETTINGS GetSettings() const;
 
-    UNIT_BINDER     m_xPos;
-    UNIT_BINDER     m_yPos;
+    UNIT_BINDER m_xPos;
+    UNIT_BINDER m_yPos;
 
     PCB_EDIT_FRAME*     m_parent = nullptr;
     JOB_EXPORT_PCB_IDF* m_job = nullptr;

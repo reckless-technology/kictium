@@ -35,8 +35,8 @@ class FRAME_MAILBOX;
 
 struct RHI_PHASE_STALL_RESULT
 {
-    bool                      shouldLog          = false;
-    int                       phase              = -1;
+    bool                      shouldLog = false;
+    int                       phase = -1;
     uint64_t                  stalledGenerations = 0;
     std::chrono::milliseconds stallAge{ 0 };
 };
@@ -46,21 +46,19 @@ struct RHI_PHASE_STALL_TRACKER
 {
     using CLOCK = std::chrono::steady_clock;
 
-    int               observedPhase           = -1;
+    int               observedPhase = -1;
     uint64_t          generationAtPhaseStart = 0;
     CLOCK::time_point phaseStartTime;
     CLOCK::time_point lastLogTime;
 };
 
 
-inline RHI_PHASE_STALL_RESULT EvaluateRenderThreadPhaseStall(
-        RHI_PHASE_STALL_TRACKER& aTracker,
-        int aPhase,
-        uint64_t aGeneration,
-        RHI_PHASE_STALL_TRACKER::CLOCK::time_point aNow,
-        std::chrono::milliseconds aStallThreshold = std::chrono::milliseconds( 1000 ),
-        uint64_t aGenerationThreshold = 60,
-        std::chrono::milliseconds aRepeatThreshold = std::chrono::milliseconds( 1000 ) )
+inline RHI_PHASE_STALL_RESULT
+EvaluateRenderThreadPhaseStall( RHI_PHASE_STALL_TRACKER& aTracker, int aPhase, uint64_t aGeneration,
+                                RHI_PHASE_STALL_TRACKER::CLOCK::time_point aNow,
+                                std::chrono::milliseconds aStallThreshold = std::chrono::milliseconds( 1000 ),
+                                uint64_t                  aGenerationThreshold = 60,
+                                std::chrono::milliseconds aRepeatThreshold = std::chrono::milliseconds( 1000 ) )
 {
     RHI_PHASE_STALL_RESULT result;
     result.phase = aPhase;
@@ -79,18 +77,15 @@ inline RHI_PHASE_STALL_RESULT EvaluateRenderThreadPhaseStall(
     }
 
     result.stalledGenerations = aGeneration - aTracker.generationAtPhaseStart;
-    result.stallAge = std::chrono::duration_cast<std::chrono::milliseconds>(
-            aNow - aTracker.phaseStartTime );
+    result.stallAge = std::chrono::duration_cast<std::chrono::milliseconds>( aNow - aTracker.phaseStartTime );
 
-    if( result.stalledGenerations < aGenerationThreshold
-        || result.stallAge < aStallThreshold )
+    if( result.stalledGenerations < aGenerationThreshold || result.stallAge < aStallThreshold )
     {
         return result;
     }
 
     if( aTracker.lastLogTime.time_since_epoch().count() != 0
-        && std::chrono::duration_cast<std::chrono::milliseconds>(
-                   aNow - aTracker.lastLogTime ) < aRepeatThreshold )
+        && std::chrono::duration_cast<std::chrono::milliseconds>( aNow - aTracker.lastLogTime ) < aRepeatThreshold )
     {
         return result;
     }
@@ -120,8 +115,7 @@ public:
      * @param aHandle is only used by the first call.
      * @return true if the commands were submitted.
      */
-    bool OnPaint( const RHI_NATIVE_WINDOW_HANDLE& aHandle,
-                  uint32_t aWidth, uint32_t aHeight, float aDpiScale = 1.0f );
+    bool OnPaint( const RHI_NATIVE_WINDOW_HANDLE& aHandle, uint32_t aWidth, uint32_t aHeight, float aDpiScale = 1.0f );
 
     /**
      * @return true if the size is unchanged or the resize was submitted.
@@ -139,8 +133,7 @@ public:
      *
      * @return true if the destroy was processed within the timeout.
      */
-    bool OnCloseSync(
-            std::chrono::milliseconds aTimeout = std::chrono::milliseconds( 2000 ) );
+    bool OnCloseSync( std::chrono::milliseconds aTimeout = std::chrono::milliseconds( 2000 ) );
 
     void SetFrameMailbox( FRAME_MAILBOX* aMailbox ) { m_frameMailbox = aMailbox; }
 
@@ -148,16 +141,16 @@ public:
     void SetRefreshRate( float aHz ) { m_refreshHz = aHz; }
 
 private:
-    RENDER_THREAD& m_renderThread;
-    RHI_WINDOW_ID  m_windowId;
-    bool           m_created       = false;
-    uint64_t       m_generation    = 0;
-    uint32_t       m_width         = 0;
-    uint32_t       m_height        = 0;
-    float          m_dpiScale      = 1.0f;
-    float          m_refreshHz     = 0.0f;
-    FRAME_MAILBOX* m_frameMailbox  = nullptr;
-    uint64_t       m_lastLoggedGeneration = 0;
+    RENDER_THREAD&          m_renderThread;
+    RHI_WINDOW_ID           m_windowId;
+    bool                    m_created = false;
+    uint64_t                m_generation = 0;
+    uint32_t                m_width = 0;
+    uint32_t                m_height = 0;
+    float                   m_dpiScale = 1.0f;
+    float                   m_refreshHz = 0.0f;
+    FRAME_MAILBOX*          m_frameMailbox = nullptr;
+    uint64_t                m_lastLoggedGeneration = 0;
     RHI_PHASE_STALL_TRACKER m_phaseStallTracker;
 };
 

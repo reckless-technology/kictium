@@ -22,7 +22,7 @@
 #include <thread_pool.h>
 
 static thread_pool* tp = nullptr;
-static bool         tp_owned = false;  // True if we created the thread pool ourselves
+static bool         tp_owned = false; // True if we created the thread pool ourselves
 
 thread_pool& GetKiCadThreadPool()
 {

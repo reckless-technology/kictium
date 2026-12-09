@@ -137,10 +137,10 @@ HEADS_UP_WIDTH_SOURCE HeadsUpWidthSource( bool aIsCustomSizeInUse, bool aIsNetCl
 /// What the router is doing, as the display's routing line shows it. Read from the router, never kept beside it.
 struct HEADS_UP_ROUTE
 {
-    HEADS_UP_CORNER_MODE  cornerMode = HEADS_UP_CORNER_MODE::MITERED_45;
-    HEADS_UP_ROUTER_MODE  routerMode = HEADS_UP_ROUTER_MODE::SHOVE;
+    HEADS_UP_CORNER_MODE cornerMode = HEADS_UP_CORNER_MODE::MITERED_45;
+    HEADS_UP_ROUTER_MODE routerMode = HEADS_UP_ROUTER_MODE::SHOVE;
     bool isLookAheadOn = false; ///< the segment ahead of the last click is shown but not fixed (fix_all_segments off)
-    int                   trackWidth = 0; ///< internal units
+    int  trackWidth = 0;        ///< internal units
     HEADS_UP_WIDTH_SOURCE widthSource = HEADS_UP_WIDTH_SOURCE::NET_CLASS;
     int                   viaDiameter = 0; ///< internal units
     int                   viaDrill = 0;    ///< internal units
@@ -205,8 +205,8 @@ struct HEADS_UP_MOVE
     std::optional<double> rotationDegrees; ///< since the pick-up, counterclockwise; set for a single footprint
     std::optional<bool>   isOnBackSide;    ///< where the footprint is now; set for a single footprint
     std::optional<NET_LINE_CONNECT_MODE> netLineMode; ///< how the net lines are shown ("N" cycles it)
-    bool                  isSnapSuspended = false;    ///< Ctrl is held: no snapping, so the display has no snap line
-    wxString              notice;          ///< a refused key's reason, one row per line of text, until the move ends
+    bool     isSnapSuspended = false;                 ///< Ctrl is held: no snapping, so the display has no snap line
+    wxString notice; ///< a refused key's reason, one row per line of text, until the move ends
 
     bool operator==( const HEADS_UP_MOVE& aOther ) const = default;
 };
@@ -254,8 +254,8 @@ struct HEADS_UP_STATE
     /// None when the cursor is over nothing with a violation.
     std::optional<std::vector<wxString>> violationLines;
 
-    std::optional<HEADS_UP_ROUTE> route;
-    std::optional<HEADS_UP_MOVE>  move;
+    std::optional<HEADS_UP_ROUTE>   route;
+    std::optional<HEADS_UP_MOVE>    move;
     std::optional<HEADS_UP_MEASURE> measure; ///< a measuring command's prompt and the distance it is showing
 
     /// The highlighted net when exactly one net is highlighted

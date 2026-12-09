@@ -52,7 +52,7 @@ public:
 
     // deleted operators
     IFSG_NODE( const IFSG_NODE& aParent ) = delete;
-    IFSG_NODE& operator= ( const IFSG_NODE& ) = delete;
+    IFSG_NODE& operator=( const IFSG_NODE& ) = delete;
 
     /**
      * Delete the object held by this wrapper.
@@ -107,13 +107,13 @@ public:
      *
      * @return true on success.
      */
-    bool SetName( const char *aName );
+    bool SetName( const char* aName );
 
     /**
      * Return the text representation of the node type or NULL if the node somehow has an
      * invalid type.
      */
-    const char * GetNodeTypeName( S3D::SGTYPES aNodeType ) const;
+    const char* GetNodeTypeName( S3D::SGTYPES aNodeType ) const;
 
     /**
      * Search the tree of linked nodes and returns a reference to the first node found with
@@ -124,7 +124,7 @@ public:
      * @param aNodeName is the name of the node to search for.
      * @return is a valid node pointer on success, otherwise NULL.
      */
-    SGNODE* FindNode( const char *aNodeName );
+    SGNODE* FindNode( const char* aNodeName );
 
     /**
      * Add a reference to an existing node which is not owned by (not a child of) this node.
@@ -143,4 +143,4 @@ public:
     bool AddChildNode( IFSG_NODE& aNode );
 };
 
-#endif  // IFSG_NODE_H
+#endif // IFSG_NODE_H

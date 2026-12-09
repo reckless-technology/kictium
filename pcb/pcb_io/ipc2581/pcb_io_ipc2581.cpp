@@ -88,24 +88,20 @@ static const wxChar traceIpc2581[] = wxT( "KICAD_IPC_2581" );
 // backdrill configuration do not collapse onto the same padstack entry.
 static void mixBackdrillIntoPadstackHash( size_t& aHash, const PADSTACK& aPadstack )
 {
-    auto mixDrill =
-            [&]( const PADSTACK::DRILL_PROPS& aDrill )
-            {
-                hash_combine( aHash, static_cast<int>( aDrill.start ),
-                              static_cast<int>( aDrill.end ), aDrill.size.x, aDrill.size.y,
-                              static_cast<int>( aDrill.shape ), aDrill.is_capped.has_value(),
-                              aDrill.is_capped.value_or( false ), aDrill.is_filled.has_value(),
-                              aDrill.is_filled.value_or( false ) );
-            };
+    auto mixDrill = [&]( const PADSTACK::DRILL_PROPS& aDrill )
+    {
+        hash_combine( aHash, static_cast<int>( aDrill.start ), static_cast<int>( aDrill.end ), aDrill.size.x,
+                      aDrill.size.y, static_cast<int>( aDrill.shape ), aDrill.is_capped.has_value(),
+                      aDrill.is_capped.value_or( false ), aDrill.is_filled.has_value(),
+                      aDrill.is_filled.value_or( false ) );
+    };
 
-    auto mixPostMachining =
-            [&]( const PADSTACK::POST_MACHINING_PROPS& aPost )
-            {
-                hash_combine( aHash, aPost.mode.has_value(),
-                              static_cast<int>(
-                                      aPost.mode.value_or( PAD_DRILL_POST_MACHINING_MODE::UNKNOWN ) ),
-                              aPost.size, aPost.depth, aPost.angle );
-            };
+    auto mixPostMachining = [&]( const PADSTACK::POST_MACHINING_PROPS& aPost )
+    {
+        hash_combine( aHash, aPost.mode.has_value(),
+                      static_cast<int>( aPost.mode.value_or( PAD_DRILL_POST_MACHINING_MODE::UNKNOWN ) ), aPost.size,
+                      aPost.depth, aPost.angle );
+    };
 
     mixDrill( aPadstack.SecondaryDrill() );
     mixDrill( aPadstack.TertiaryDrill() );
@@ -121,9 +117,8 @@ static size_t ipcPadstackHash( const PCB_VIA* aVia, const DRILL_OPERATION* aOper
 
     if( aOperation )
     {
-        hash_combine( hash, aOperation->m_Filled, aOperation->m_Capped,
-                      aOperation->m_TopCovered, aOperation->m_BottomCovered,
-                      aOperation->m_TopPlugged, aOperation->m_BottomPlugged,
+        hash_combine( hash, aOperation->m_Filled, aOperation->m_Capped, aOperation->m_TopCovered,
+                      aOperation->m_BottomCovered, aOperation->m_TopPlugged, aOperation->m_BottomPlugged,
                       aOperation->m_TopTented, aOperation->m_BottomTented );
     }
 
@@ -153,42 +148,35 @@ static size_t ipcPadstackHash( const PAD* aPad )
 /**
  * Map KiCad surface finish strings to IPC-6012 surfaceFinishType enum.
  */
-static const std::map<wxString, surfaceFinishType> surfaceFinishMap =
-{
-    { wxEmptyString,             surfaceFinishType::NONE },
-    { wxT( "ENIG" ),             surfaceFinishType::ENIG_N },
-    { wxT( "ENEPIG" ),           surfaceFinishType::ENEPIG_N },
-    { wxT( "HAL SNPB" ),         surfaceFinishType::S },
-    { wxT( "HAL LEAD-FREE" ),    surfaceFinishType::S },
-    { wxT( "HARD GOLD" ),        surfaceFinishType::G },
-    { wxT( "IMMERSION TIN" ),    surfaceFinishType::ISN },
+static const std::map<wxString, surfaceFinishType> surfaceFinishMap = {
+    { wxEmptyString, surfaceFinishType::NONE },
+    { wxT( "ENIG" ), surfaceFinishType::ENIG_N },
+    { wxT( "ENEPIG" ), surfaceFinishType::ENEPIG_N },
+    { wxT( "HAL SNPB" ), surfaceFinishType::S },
+    { wxT( "HAL LEAD-FREE" ), surfaceFinishType::S },
+    { wxT( "HARD GOLD" ), surfaceFinishType::G },
+    { wxT( "IMMERSION TIN" ), surfaceFinishType::ISN },
     { wxT( "IMMERSION NICKEL" ), surfaceFinishType::N },
     { wxT( "IMMERSION SILVER" ), surfaceFinishType::IAG },
-    { wxT( "IMMERSION GOLD" ),   surfaceFinishType::DIG },
-    { wxT( "HT_OSP" ),           surfaceFinishType::HT_OSP },
-    { wxT( "OSP" ),              surfaceFinishType::OSP },
-    { wxT( "NONE" ),             surfaceFinishType::NONE },
-    { wxT( "NOT SPECIFIED" ),    surfaceFinishType::NONE },
-    { wxT( "USER DEFINED" ),     surfaceFinishType::NONE },
+    { wxT( "IMMERSION GOLD" ), surfaceFinishType::DIG },
+    { wxT( "HT_OSP" ), surfaceFinishType::HT_OSP },
+    { wxT( "OSP" ), surfaceFinishType::OSP },
+    { wxT( "NONE" ), surfaceFinishType::NONE },
+    { wxT( "NOT SPECIFIED" ), surfaceFinishType::NONE },
+    { wxT( "USER DEFINED" ), surfaceFinishType::NONE },
 };
 
 
 /**
  * Map surfaceFinishType enum to IPC-2581 XML string values.
  */
-static const std::map<surfaceFinishType, wxString> surfaceFinishTypeToString =
-{
-    { surfaceFinishType::ENIG_N,   wxT( "ENIG-N" ) },
-    { surfaceFinishType::ENEPIG_N, wxT( "ENEPIG-N" ) },
-    { surfaceFinishType::OSP,      wxT( "OSP" ) },
-    { surfaceFinishType::HT_OSP,   wxT( "HT_OSP" ) },
-    { surfaceFinishType::IAG,      wxT( "IAg" ) },
-    { surfaceFinishType::ISN,      wxT( "ISn" ) },
-    { surfaceFinishType::G,        wxT( "G" ) },
-    { surfaceFinishType::N,        wxT( "N" ) },
-    { surfaceFinishType::DIG,      wxT( "DIG" ) },
-    { surfaceFinishType::S,        wxT( "S" ) },
-    { surfaceFinishType::OTHER,    wxT( "OTHER" ) },
+static const std::map<surfaceFinishType, wxString> surfaceFinishTypeToString = {
+    { surfaceFinishType::ENIG_N, wxT( "ENIG-N" ) }, { surfaceFinishType::ENEPIG_N, wxT( "ENEPIG-N" ) },
+    { surfaceFinishType::OSP, wxT( "OSP" ) },       { surfaceFinishType::HT_OSP, wxT( "HT_OSP" ) },
+    { surfaceFinishType::IAG, wxT( "IAg" ) },       { surfaceFinishType::ISN, wxT( "ISn" ) },
+    { surfaceFinishType::G, wxT( "G" ) },           { surfaceFinishType::N, wxT( "N" ) },
+    { surfaceFinishType::DIG, wxT( "DIG" ) },       { surfaceFinishType::S, wxT( "S" ) },
+    { surfaceFinishType::OTHER, wxT( "OTHER" ) },
 };
 
 
@@ -298,8 +286,7 @@ void PCB_IO_IPC2581::appendNode( wxXmlNode* aParent, wxXmlNode* aNode )
     // that if possible.  When we share a parent and our next sibling is null,
     // then we are the last child and can just append to the end of the list.
 
-    if( m_lastAppendedNode && m_lastAppendedNode->GetParent() == aParent
-        && m_lastAppendedNode->GetNext() == nullptr )
+    if( m_lastAppendedNode && m_lastAppendedNode->GetParent() == aParent && m_lastAppendedNode->GetNext() == nullptr )
     {
         aNode->SetParent( aParent );
         m_lastAppendedNode->SetNext( aNode );
@@ -411,16 +398,16 @@ wxString PCB_IO_IPC2581::stackupLayerName( const BOARD_STACKUP_ITEM* aItem, int 
 
 wxString PCB_IO_IPC2581::genLayersString( PCB_LAYER_ID aTop, PCB_LAYER_ID aBottom, const char* aPrefix ) const
 {
-    return genString( wxString::Format( wxS( "%s_%s" ),
-                                        m_board->GetLayerName( aTop ),
-                                        m_board->GetLayerName( aBottom ) ), aPrefix );
+    return genString(
+            wxString::Format( wxS( "%s_%s" ), m_board->GetLayerName( aTop ), m_board->GetLayerName( aBottom ) ),
+            aPrefix );
 }
 
 
 wxString PCB_IO_IPC2581::pinName( const PAD* aPad ) const
 {
     FOOTPRINT* footprint = aPad->GetParentFootprint();
-    size_t index = 0;
+    size_t     index = 0;
 
     if( ( aPad->GetAttribute() == PAD_ATTRIB::NPTH || aPad->GetNumber().IsEmpty() ) && footprint )
     {
@@ -441,21 +428,20 @@ wxString PCB_IO_IPC2581::pinName( const PAD* aPad ) const
 
 wxString PCB_IO_IPC2581::componentName( FOOTPRINT* aFootprint )
 {
-    auto tryInsert =
-            [&]( const wxString& aName )
-            {
-                if( m_footprint_refdes_dict.count( aName ) )
-                {
-                    if( m_footprint_refdes_dict.at( aName ) != aFootprint )
-                        return false;
-                }
-                else
-                {
-                    m_footprint_refdes_dict.insert( { aName, aFootprint } );
-                }
+    auto tryInsert = [&]( const wxString& aName )
+    {
+        if( m_footprint_refdes_dict.count( aName ) )
+        {
+            if( m_footprint_refdes_dict.at( aName ) != aFootprint )
+                return false;
+        }
+        else
+        {
+            m_footprint_refdes_dict.insert( { aName, aFootprint } );
+        }
 
-                return true;
-            };
+        return true;
+    };
 
     if( m_footprint_refdes_reverse_dict.count( aFootprint ) )
         return m_footprint_refdes_reverse_dict.at( aFootprint );
@@ -499,14 +485,14 @@ wxString PCB_IO_IPC2581::floatVal( double aVal, int aSigFig ) const
 void PCB_IO_IPC2581::addXY( wxXmlNode* aNode, const VECTOR2I& aVec, const char* aXName, const char* aYName )
 {
     if( aXName )
-        addAttribute( aNode,  aXName, floatVal( m_scale * aVec.x ) );
+        addAttribute( aNode, aXName, floatVal( m_scale * aVec.x ) );
     else
-        addAttribute( aNode,  "x", floatVal( m_scale * aVec.x ) );
+        addAttribute( aNode, "x", floatVal( m_scale * aVec.x ) );
 
     if( aYName )
-        addAttribute( aNode,  aYName, floatVal( -m_scale * aVec.y ) );
+        addAttribute( aNode, aYName, floatVal( -m_scale * aVec.y ) );
     else
-        addAttribute( aNode,  "y", floatVal( -m_scale * aVec.y ) );
+        addAttribute( aNode, "y", floatVal( -m_scale * aVec.y ) );
 }
 
 
@@ -519,11 +505,11 @@ void PCB_IO_IPC2581::addAttribute( wxXmlNode* aNode, const wxString& aName, cons
 
 wxXmlNode* PCB_IO_IPC2581::generateXmlHeader()
 {
-    wxXmlNode* xmlHeaderNode = new wxXmlNode(wxXML_ELEMENT_NODE, "IPC-2581");
+    wxXmlNode* xmlHeaderNode = new wxXmlNode( wxXML_ELEMENT_NODE, "IPC-2581" );
     addAttribute( xmlHeaderNode, "revision", m_revision == IPC2581::REVISION::C ? wxT( "C" ) : wxT( "B" ) );
-    addAttribute( xmlHeaderNode, "xmlns", "http://webstds.ipc.org/2581");
-    addAttribute( xmlHeaderNode, "xmlns:xsi", "http://www.w3.org/2001/XMLSchema-instance");
-    addAttribute( xmlHeaderNode, "xmlns:xsd", "http://www.w3.org/2001/XMLSchema");
+    addAttribute( xmlHeaderNode, "xmlns", "http://webstds.ipc.org/2581" );
+    addAttribute( xmlHeaderNode, "xmlns:xsi", "http://www.w3.org/2001/XMLSchema-instance" );
+    addAttribute( xmlHeaderNode, "xmlns:xsd", "http://www.w3.org/2001/XMLSchema" );
 
     if( m_revision == IPC2581::REVISION::B )
     {
@@ -548,10 +534,10 @@ wxXmlNode* PCB_IO_IPC2581::generateContentSection()
 
     m_contentNode = appendNode( m_xml_root, "Content" );
     wxXmlNode* contentNode = m_contentNode;
-    addAttribute( contentNode,  "roleRef", "Owner" );
+    addAttribute( contentNode, "roleRef", "Owner" );
 
     wxXmlNode* node = appendNode( contentNode, "FunctionMode" );
-    addAttribute( node,  "mode", IPC2581::ModeToken( m_mode ) );
+    addAttribute( node, "mode", IPC2581::ModeToken( m_mode ) );
 
     // Revision B grades each function mode from 1 to 3 and sets USERDEF to 1
     // Revision C removed the attribute
@@ -565,12 +551,12 @@ wxXmlNode* PCB_IO_IPC2581::generateContentSection()
     {
         node = appendNode( contentNode, "StepRef" );
         wxFileName fn( m_board->GetFileName() );
-        addAttribute( node,  "name", genString( fn.GetName(), "BOARD" ) );
+        addAttribute( node, "name", genString( fn.GetName(), "BOARD" ) );
     }
 
     wxXmlNode* color_node = included( IPC2581::SECTION::STACKUP )
-                                                       ? generateContentStackup( contentNode )
-                                                       : new wxXmlNode( wxXML_ELEMENT_NODE, "DictionaryColor" );
+                                    ? generateContentStackup( contentNode )
+                                    : new wxXmlNode( wxXML_ELEMENT_NODE, "DictionaryColor" );
 
     if( m_revision == IPC2581::REVISION::C )
     {
@@ -638,8 +624,8 @@ void PCB_IO_IPC2581::addLocationNode( wxXmlNode* aNode, const PCB_SHAPE& aShape 
     {
     // Rectangles in KiCad are mapped by their corner while IPC2581 uses the center
     case SHAPE_T::RECTANGLE:
-        pos = aShape.GetPosition() + VECTOR2I( KiROUND( aShape.GetRectangleWidth() / 2.0 ),
-                                               KiROUND( aShape.GetRectangleHeight() / 2.0 ) );
+        pos = aShape.GetPosition()
+              + VECTOR2I( KiROUND( aShape.GetRectangleWidth() / 2.0 ), KiROUND( aShape.GetRectangleHeight() / 2.0 ) );
         break;
     // Both KiCad and IPC2581 use the center of the circle
     case SHAPE_T::CIRCLE:
@@ -650,12 +636,9 @@ void PCB_IO_IPC2581::addLocationNode( wxXmlNode* aNode, const PCB_SHAPE& aShape 
     case SHAPE_T::POLY:
     case SHAPE_T::BEZIER:
     case SHAPE_T::SEGMENT:
-    case SHAPE_T::ARC:
-        pos = VECTOR2D( 0, 0 );
-        break;
+    case SHAPE_T::ARC: pos = VECTOR2D( 0, 0 ); break;
 
-    case SHAPE_T::UNDEFINED:
-        wxFAIL;
+    case SHAPE_T::UNDEFINED: wxFAIL;
     }
 
     addLocationNode( aNode, pos.x, pos.y );
@@ -677,7 +660,7 @@ wxXmlNode* PCB_IO_IPC2581::generateContentStackup( wxXmlNode* aContentNode [[may
 
     wxXmlNode* color_node = new wxXmlNode( wxXML_ELEMENT_NODE, "DictionaryColor" );
 
-    for( BOARD_STACKUP_ITEM* item: stackup.GetList() )
+    for( BOARD_STACKUP_ITEM* item : stackup.GetList() )
     {
         for( int sub_idx = 0; sub_idx < item->GetSublayersCount(); sub_idx++ )
         {
@@ -690,17 +673,17 @@ wxXmlNode* PCB_IO_IPC2581::generateContentStackup( wxXmlNode* aContentNode [[may
                 continue;
 
             wxXmlNode* entry_color = appendNode( color_node, "EntryColor" );
-            addAttribute( entry_color,  "id", genString( sub_layer_name, "COLOR" ) );
+            addAttribute( entry_color, "id", genString( sub_layer_name, "COLOR" ) );
             wxXmlNode* color = appendNode( entry_color, "Color" );
 
             wxString colorName = item->GetColor( sub_idx );
 
-            if( colorName.StartsWith( wxT( "#" ) ) )    // This is a user defined color, not in standard color list.
+            if( colorName.StartsWith( wxT( "#" ) ) ) // This is a user defined color, not in standard color list.
             {
                 COLOR4D layer_color( colorName );
-                addAttribute( color,  "r", wxString::Format( "%d", KiROUND( layer_color.r * 255 ) ) );
-                addAttribute( color,  "g", wxString::Format( "%d", KiROUND( layer_color.g * 255 ) ) );
-                addAttribute( color,  "b", wxString::Format( "%d", KiROUND( layer_color.b * 255 ) ) );
+                addAttribute( color, "r", wxString::Format( "%d", KiROUND( layer_color.r * 255 ) ) );
+                addAttribute( color, "g", wxString::Format( "%d", KiROUND( layer_color.g * 255 ) ) );
+                addAttribute( color, "b", wxString::Format( "%d", KiROUND( layer_color.b * 255 ) ) );
             }
             else
             {
@@ -709,9 +692,9 @@ wxXmlNode* PCB_IO_IPC2581::generateContentStackup( wxXmlNode* aContentNode [[may
                     if( fab_color.GetName() == colorName )
                     {
                         KIGFX::COLOR4D fab_color_for_type = fab_color.GetColor( item->GetType() );
-                        addAttribute( color,  "r", wxString::Format( "%d", KiROUND( fab_color_for_type.r * 255 ) ) );
-                        addAttribute( color,  "g", wxString::Format( "%d", KiROUND( fab_color_for_type.g * 255 ) ) );
-                        addAttribute( color,  "b", wxString::Format( "%d", KiROUND( fab_color_for_type.b * 255 ) ) );
+                        addAttribute( color, "r", wxString::Format( "%d", KiROUND( fab_color_for_type.r * 255 ) ) );
+                        addAttribute( color, "g", wxString::Format( "%d", KiROUND( fab_color_for_type.g * 255 ) ) );
+                        addAttribute( color, "b", wxString::Format( "%d", KiROUND( fab_color_for_type.b * 255 ) ) );
                         break;
                     }
                 }
@@ -792,44 +775,42 @@ IPC2581::SECTION_SET PCB_IO_IPC2581::emittedSections() const
     if( !m_xml_root )
         return sections;
 
-    std::function<void( wxXmlNode* )> visit =
-            [&]( wxXmlNode* aNode )
+    std::function<void( wxXmlNode* )> visit = [&]( wxXmlNode* aNode )
+    {
+        for( wxXmlNode* child = aNode->GetChildren(); child; child = child->GetNext() )
+        {
+            const wxString& name = child->GetName();
+
+            if( name == "Layer" )
             {
-                for( wxXmlNode* child = aNode->GetChildren(); child; child = child->GetNext() )
-                {
-                    const wxString& name = child->GetName();
+                std::optional<IPC2581::SECTION> section = IPC2581::SectionForLayerFunction(
+                        child->GetAttribute( "layerFunction" ), child->GetAttribute( "side" ) );
 
-                    if( name == "Layer" )
-                    {
-                        std::optional<IPC2581::SECTION> section = IPC2581::SectionForLayerFunction(
-                                child->GetAttribute( "layerFunction" ),
-                                child->GetAttribute( "side" ) );
+                if( section )
+                    sections.Set( *section );
+            }
+            else if( name == "Bom" )
+                sections.Set( IPC2581::SECTION::BOM_AVL );
+            else if( name == "PadStackDef" )
+                sections.Set( IPC2581::SECTION::PADSTACKS );
+            else if( name == "Package" )
+                sections.Set( IPC2581::SECTION::PACKAGES );
+            else if( name == "Component" )
+                sections.Set( IPC2581::SECTION::COMPONENTS );
+            else if( name == "Stackup" )
+                sections.Set( IPC2581::SECTION::STACKUP );
+            else if( name == "Profile" )
+                sections.Set( IPC2581::SECTION::PROFILE );
+            else if( name == "LogicalNet" )
+                sections.Set( IPC2581::SECTION::LOGICAL_NET );
+            else if( name == "PhyNetGroup" )
+                sections.Set( IPC2581::SECTION::PHYSICAL_NET );
+            else if( name == "Dfx" )
+                sections.Set( IPC2581::SECTION::DFX );
 
-                        if( section )
-                            sections.Set( *section );
-                    }
-                    else if( name == "Bom" )
-                        sections.Set( IPC2581::SECTION::BOM_AVL );
-                    else if( name == "PadStackDef" )
-                        sections.Set( IPC2581::SECTION::PADSTACKS );
-                    else if( name == "Package" )
-                        sections.Set( IPC2581::SECTION::PACKAGES );
-                    else if( name == "Component" )
-                        sections.Set( IPC2581::SECTION::COMPONENTS );
-                    else if( name == "Stackup" )
-                        sections.Set( IPC2581::SECTION::STACKUP );
-                    else if( name == "Profile" )
-                        sections.Set( IPC2581::SECTION::PROFILE );
-                    else if( name == "LogicalNet" )
-                        sections.Set( IPC2581::SECTION::LOGICAL_NET );
-                    else if( name == "PhyNetGroup" )
-                        sections.Set( IPC2581::SECTION::PHYSICAL_NET );
-                    else if( name == "Dfx" )
-                        sections.Set( IPC2581::SECTION::DFX );
-
-                    visit( child );
-                }
-            };
+            visit( child );
+        }
+    };
 
     visit( m_xml_root );
 
@@ -897,13 +878,13 @@ void PCB_IO_IPC2581::addFillDesc( wxXmlNode* aNode, FILL_T aFill, bool aForce )
         if( aForce )
         {
             wxXmlNode* fillDesc_node = appendNode( aNode, "FillDesc" );
-            addAttribute( fillDesc_node,  "fillProperty", "FILL" );
+            addAttribute( fillDesc_node, "fillProperty", "FILL" );
         }
     }
     else
     {
         wxXmlNode* fillDesc_node = appendNode( aNode, "FillDesc" );
-        addAttribute( fillDesc_node,  "fillProperty", "HOLLOW" );
+        addAttribute( fillDesc_node, "fillProperty", "HOLLOW" );
     }
 }
 
@@ -919,19 +900,19 @@ void PCB_IO_IPC2581::addLineDesc( wxXmlNode* aNode, int aWidth, LINE_STYLE aDash
 
     if( !aForce )
     {
-        size_t hash = lineHash( aWidth, aDashType );
+        size_t   hash = lineHash( aWidth, aDashType );
         wxString name = wxString::Format( "LINE_%zu", m_line_dict.size() + 1 );
-        auto[ iter, inserted ] = m_line_dict.emplace( hash, name );
+        auto [iter, inserted] = m_line_dict.emplace( hash, name );
 
         // Either add a new entry or reference an existing one
         wxXmlNode* lineDesc_node = appendNode( aNode, "LineDescRef" );
-        addAttribute( lineDesc_node,  "id", iter->second );
+        addAttribute( lineDesc_node, "id", iter->second );
 
         if( !inserted )
             return;
 
         entry_node = appendNode( m_line_node, "EntryLineDesc" );
-        addAttribute( entry_node,  "id", name );
+        addAttribute( entry_node, "id", name );
     }
     else
     {
@@ -940,16 +921,16 @@ void PCB_IO_IPC2581::addLineDesc( wxXmlNode* aNode, int aWidth, LINE_STYLE aDash
     }
 
     wxXmlNode* line_node = appendNode( entry_node, "LineDesc" );
-    addAttribute( line_node,  "lineWidth", floatVal( m_scale * aWidth ) );
-    addAttribute( line_node,  "lineEnd", "ROUND" );
+    addAttribute( line_node, "lineWidth", floatVal( m_scale * aWidth ) );
+    addAttribute( line_node, "lineEnd", "ROUND" );
 
     switch( aDashType )
     {
-    case LINE_STYLE::DOT:        addAttribute( line_node,  "lineProperty", "DOTTED" );  break;
-    case LINE_STYLE::DASH:       addAttribute( line_node,  "lineProperty", "DASHED" );  break;
-    case LINE_STYLE::DASHDOT:    addAttribute( line_node,  "lineProperty", "CENTER" );  break;
-    case LINE_STYLE::DASHDOTDOT: addAttribute( line_node,  "lineProperty", "PHANTOM" ); break;
-    default:                                                                            break;
+    case LINE_STYLE::DOT: addAttribute( line_node, "lineProperty", "DOTTED" ); break;
+    case LINE_STYLE::DASH: addAttribute( line_node, "lineProperty", "DASHED" ); break;
+    case LINE_STYLE::DASHDOT: addAttribute( line_node, "lineProperty", "CENTER" ); break;
+    case LINE_STYLE::DASHDOTDOT: addAttribute( line_node, "lineProperty", "PHANTOM" ); break;
+    default: break;
     }
 }
 
@@ -997,42 +978,42 @@ void PCB_IO_IPC2581::addText( wxXmlNode* aContentNode, EDA_TEXT* aText, const KI
 
     std::list<VECTOR2I> pts;
 
-    auto push_pts =
-            [&]()
+    auto push_pts = [&]()
+    {
+        if( pts.size() < 2 )
+            return;
+
+        wxXmlNode* line_node = nullptr;
+
+        // Polylines are only allowed for more than 3 points (in version B).
+        // Otherwise, we have to use a line
+        if( pts.size() < 3 )
+        {
+            line_node = appendNode( text_node, "Line" );
+            addXY( line_node, pts.front(), "startX", "startY" );
+            addXY( line_node, pts.back(), "endX", "endY" );
+        }
+        else
+        {
+            line_node = appendNode( text_node, "Polyline" );
+            wxXmlNode* point_node = appendNode( line_node, "PolyBegin" );
+            addXY( point_node, pts.front() );
+
+            auto iter = pts.begin();
+
+            for( ++iter; iter != pts.end(); ++iter )
             {
-                if( pts.size() < 2 )
-                    return;
+                wxXmlNode* step_node = appendNode( line_node, "PolyStepSegment" );
+                addXY( step_node, *iter );
+            }
+        }
 
-                wxXmlNode* line_node = nullptr;
+        addLineDesc( line_node, attrs.m_StrokeWidth, LINE_STYLE::SOLID );
+        pts.clear();
+    };
 
-                // Polylines are only allowed for more than 3 points (in version B).
-                // Otherwise, we have to use a line
-                if( pts.size() < 3 )
-                {
-                    line_node = appendNode( text_node, "Line" );
-                    addXY( line_node, pts.front(), "startX", "startY" );
-                    addXY( line_node, pts.back(), "endX", "endY" );
-                }
-                else
-                {
-                    line_node = appendNode( text_node, "Polyline" );
-                    wxXmlNode* point_node = appendNode( line_node, "PolyBegin" );
-                    addXY( point_node, pts.front() );
-
-                    auto iter = pts.begin();
-
-                    for( ++iter; iter != pts.end(); ++iter )
-                    {
-                        wxXmlNode* step_node = appendNode( line_node, "PolyStepSegment" );
-                        addXY( step_node, *iter );
-                    }
-                }
-
-                addLineDesc( line_node, attrs.m_StrokeWidth, LINE_STYLE::SOLID );
-                pts.clear();
-            };
-
-    CALLBACK_GAL callback_gal( empty_opts,
+    CALLBACK_GAL callback_gal(
+            empty_opts,
             // Stroke callback
             [&]( const VECTOR2I& aPt1, const VECTOR2I& aPt2 )
             {
@@ -1070,7 +1051,7 @@ void PCB_IO_IPC2581::addText( wxXmlNode* aContentNode, EDA_TEXT* aText, const KI
                 addLineDesc( outline_node, 0, LINE_STYLE::SOLID );
 
                 const std::vector<VECTOR2I>& polyPts = aPoly.CPoints();
-                wxXmlNode* point_node = appendNode( poly_node, "PolyBegin" );
+                wxXmlNode*                   point_node = appendNode( poly_node, "PolyBegin" );
                 addXY( point_node, polyPts.front() );
 
                 for( size_t ii = 1; ii < polyPts.size(); ++ii )
@@ -1117,7 +1098,7 @@ void PCB_IO_IPC2581::addShape( wxXmlNode* aContentNode, const PAD& aPad, PCB_LAY
     if( iter != m_std_shape_dict.end() )
     {
         wxXmlNode* shape_node = appendNode( aContentNode, "StandardPrimitiveRef" );
-        addAttribute( shape_node,  "id", iter->second );
+        addAttribute( shape_node, "id", iter->second );
         return;
     }
 
@@ -1132,7 +1113,7 @@ void PCB_IO_IPC2581::addShape( wxXmlNode* aContentNode, const PAD& aPad, PCB_LAY
         m_std_shape_dict.emplace( hash, name );
 
         wxXmlNode* entry_node = appendNode( m_shape_std_node, "EntryStandard" );
-        addAttribute( entry_node,  "id", name );
+        addAttribute( entry_node, "id", name );
 
         int diameter = resolved.GetSize( aLayer ).x;
 
@@ -1147,7 +1128,7 @@ void PCB_IO_IPC2581::addShape( wxXmlNode* aContentNode, const PAD& aPad, PCB_LAY
         m_std_shape_dict.emplace( hash, name );
 
         wxXmlNode* entry_node = appendNode( m_shape_std_node, "EntryStandard" );
-        addAttribute( entry_node,  "id", name );
+        addAttribute( entry_node, "id", name );
 
         VECTOR2I pad_size = resolved.GetSize( aLayer );
 
@@ -1181,13 +1162,13 @@ void PCB_IO_IPC2581::addShape( wxXmlNode* aContentNode, const PAD& aPad, PCB_LAY
         m_std_shape_dict.emplace( hash, name );
 
         wxXmlNode* entry_node = appendNode( m_shape_std_node, "EntryStandard" );
-        addAttribute( entry_node,  "id", name );
+        addAttribute( entry_node, "id", name );
 
         VECTOR2I pad_size = resolved.GetSize( aLayer );
 
         wxXmlNode* oval_node = appendNode( entry_node, "Oval" );
-        addAttribute( oval_node,  "width", floatVal( m_scale * pad_size.x ) );
-        addAttribute( oval_node,  "height", floatVal( m_scale * pad_size.y ) );
+        addAttribute( oval_node, "width", floatVal( m_scale * pad_size.x ) );
+        addAttribute( oval_node, "height", floatVal( m_scale * pad_size.y ) );
 
         break;
     }
@@ -1198,19 +1179,19 @@ void PCB_IO_IPC2581::addShape( wxXmlNode* aContentNode, const PAD& aPad, PCB_LAY
         m_std_shape_dict.emplace( hash, name );
 
         wxXmlNode* entry_node = appendNode( m_shape_std_node, "EntryStandard" );
-        addAttribute( entry_node,  "id", name );
+        addAttribute( entry_node, "id", name );
 
         VECTOR2I pad_size = resolved.GetSize( aLayer );
         int      radius = geometry.CornerRadius();
 
         wxXmlNode* roundrect_node = appendNode( entry_node, "RectRound" );
-        addAttribute( roundrect_node,  "width", floatVal( m_scale * pad_size.x ) );
-        addAttribute( roundrect_node,  "height", floatVal( m_scale * pad_size.y ) );
+        addAttribute( roundrect_node, "width", floatVal( m_scale * pad_size.x ) );
+        addAttribute( roundrect_node, "height", floatVal( m_scale * pad_size.y ) );
         addAttribute( roundrect_node, "radius", floatVal( m_scale * radius ) );
-        addAttribute( roundrect_node,  "upperRight", "true" );
-        addAttribute( roundrect_node,  "upperLeft", "true" );
-        addAttribute( roundrect_node,  "lowerRight", "true" );
-        addAttribute( roundrect_node,  "lowerLeft", "true" );
+        addAttribute( roundrect_node, "upperRight", "true" );
+        addAttribute( roundrect_node, "upperLeft", "true" );
+        addAttribute( roundrect_node, "lowerRight", "true" );
+        addAttribute( roundrect_node, "lowerLeft", "true" );
 
         break;
     }
@@ -1221,7 +1202,7 @@ void PCB_IO_IPC2581::addShape( wxXmlNode* aContentNode, const PAD& aPad, PCB_LAY
         m_std_shape_dict.emplace( hash, name );
 
         wxXmlNode* entry_node = appendNode( m_shape_std_node, "EntryStandard" );
-        addAttribute( entry_node,  "id", name );
+        addAttribute( entry_node, "id", name );
 
         if( margin.x <= 0 || margin.x != margin.y )
         {
@@ -1267,7 +1248,7 @@ void PCB_IO_IPC2581::addShape( wxXmlNode* aContentNode, const PAD& aPad, PCB_LAY
         m_std_shape_dict.emplace( hash, name );
 
         wxXmlNode* entry_node = appendNode( m_shape_std_node, "EntryStandard" );
-        addAttribute( entry_node,  "id", name );
+        addAttribute( entry_node, "id", name );
 
         addContourNode( entry_node, geometry.Contour() );
 
@@ -1279,35 +1260,33 @@ void PCB_IO_IPC2581::addShape( wxXmlNode* aContentNode, const PAD& aPad, PCB_LAY
         m_std_shape_dict.emplace( hash, name );
 
         wxXmlNode* entry_node = appendNode( m_shape_std_node, "EntryStandard" );
-        addAttribute( entry_node,  "id", name );
+        addAttribute( entry_node, "id", name );
 
         addContourNode( entry_node, geometry.Contour() );
         break;
     }
-    default:
-        Report( _( "Pad has unsupported type; it was skipped." ), RPT_SEVERITY_WARNING );
-        break;
+    default: Report( _( "Pad has unsupported type; it was skipped." ), RPT_SEVERITY_WARNING ); break;
     }
 
     if( !name.empty() )
     {
         wxXmlNode* shape_node = appendNode( aContentNode, "StandardPrimitiveRef" );
-        addAttribute( shape_node,  "id", name );
+        addAttribute( shape_node, "id", name );
     }
 }
 
 
 void PCB_IO_IPC2581::addShape( wxXmlNode* aContentNode, const PCB_SHAPE& aShape, bool aInline )
 {
-    size_t hash = hash_fp_item( &aShape, HASH_POS );
-    auto iter = m_user_shape_dict.find( hash );
+    size_t   hash = hash_fp_item( &aShape, HASH_POS );
+    auto     iter = m_user_shape_dict.find( hash );
     wxString name;
 
     // When not inline, check for existing shape in dictionary and reference it
     if( !aInline && iter != m_user_shape_dict.end() )
     {
         wxXmlNode* shape_node = appendNode( aContentNode, "UserPrimitiveRef" );
-        addAttribute( shape_node,  "id", iter->second );
+        addAttribute( shape_node, "id", iter->second );
         return;
     }
 
@@ -1360,20 +1339,20 @@ void PCB_IO_IPC2581::addShape( wxXmlNode* aContentNode, const PCB_SHAPE& aShape,
 
 
         wxXmlNode* entry_node = appendNode( m_shape_user_node, "EntryUser" );
-        addAttribute( entry_node,  "id", name );
+        addAttribute( entry_node, "id", name );
         wxXmlNode* special_node = appendNode( entry_node, "UserSpecial" );
 
         wxXmlNode* circle_node = appendNode( special_node, "Circle" );
 
         if( aShape.GetFillMode() == FILL_T::NO_FILL )
         {
-            addAttribute( circle_node,  "diameter", floatVal( m_scale * diameter ) );
+            addAttribute( circle_node, "diameter", floatVal( m_scale * diameter ) );
             addLineDesc( circle_node, width, dash, true );
         }
         else
         {
             // IPC2581 does not allow strokes on filled elements
-            addAttribute( circle_node,  "diameter", floatVal( m_scale * ( diameter + width ) ) );
+            addAttribute( circle_node, "diameter", floatVal( m_scale * ( diameter + width ) ) );
         }
 
         addFillDesc( circle_node, aShape.GetFillMode() );
@@ -1416,7 +1395,7 @@ void PCB_IO_IPC2581::addShape( wxXmlNode* aContentNode, const PCB_SHAPE& aShape,
         m_user_shape_dict.emplace( hash, name );
 
         wxXmlNode* entry_node = appendNode( m_shape_user_node, "EntryUser" );
-        addAttribute( entry_node,  "id", name );
+        addAttribute( entry_node, "id", name );
         wxXmlNode* special_node = appendNode( entry_node, "UserSpecial" );
 
         int width = std::abs( aShape.GetRectangleWidth() );
@@ -1473,7 +1452,7 @@ void PCB_IO_IPC2581::addShape( wxXmlNode* aContentNode, const PCB_SHAPE& aShape,
                 if( outline.PointCount() < 2 )
                     continue;
 
-                wxXmlNode* polyline_node = appendNode( aContentNode, "Polyline" );
+                wxXmlNode*                   polyline_node = appendNode( aContentNode, "Polyline" );
                 const std::vector<VECTOR2I>& pts = outline.CPoints();
 
                 wxXmlNode* begin_node = appendNode( polyline_node, "PolyBegin" );
@@ -1502,7 +1481,7 @@ void PCB_IO_IPC2581::addShape( wxXmlNode* aContentNode, const PCB_SHAPE& aShape,
         m_user_shape_dict.emplace( hash, name );
 
         wxXmlNode* entry_node = appendNode( m_shape_user_node, "EntryUser" );
-        addAttribute( entry_node,  "id", name );
+        addAttribute( entry_node, "id", name );
 
         // If we are stroking a polygon, we need two contours.  This is only allowed
         // inside a "UserSpecial" shape
@@ -1533,7 +1512,7 @@ void PCB_IO_IPC2581::addShape( wxXmlNode* aContentNode, const PCB_SHAPE& aShape,
         addXY( arc_node, aShape.GetCenter(), "centerX", "centerY" );
 
         //N.B. because our coordinate system is flipped, we need to flip the arc direction
-        addAttribute( arc_node,  "clockwise", !aShape.IsClockwiseArc() ? "true" : "false" );
+        addAttribute( arc_node, "clockwise", !aShape.IsClockwiseArc() ? "true" : "false" );
 
         addLineDesc( arc_node, aShape.GetStroke().GetWidth(), aShape.GetStroke().GetLineStyle(), true );
 
@@ -1646,17 +1625,15 @@ void PCB_IO_IPC2581::addShape( wxXmlNode* aContentNode, const PCB_SHAPE& aShape,
         break;
     }
 
-    case SHAPE_T::UNDEFINED:
-        wxFAIL;
+    case SHAPE_T::UNDEFINED: wxFAIL;
     }
 
     // Only add UserPrimitiveRef when not in inline mode and a dictionary entry was created
     if( !aInline && !name.empty() )
     {
         wxXmlNode* shape_node = appendNode( aContentNode, "UserPrimitiveRef" );
-        addAttribute( shape_node,  "id", name );
+        addAttribute( shape_node, "id", name );
     }
-
 }
 
 
@@ -1664,8 +1641,7 @@ void PCB_IO_IPC2581::addSlotCavity( wxXmlNode* aNode, const PAD& aPad, const wxS
 {
     wxXmlNode* slotNode = appendNode( aNode, "SlotCavity" );
     addAttribute( slotNode, "name", aName );
-    addAttribute( slotNode, "platingStatus", aPad.GetAttribute() == PAD_ATTRIB::PTH ? "PLATED"
-                                                                                    : "NONPLATED" );
+    addAttribute( slotNode, "platingStatus", aPad.GetAttribute() == PAD_ATTRIB::PTH ? "PLATED" : "NONPLATED" );
     addAttribute( slotNode, "plusTol", "0.0" );
     addAttribute( slotNode, "minusTol", "0.0" );
 
@@ -1731,17 +1707,17 @@ wxXmlNode* PCB_IO_IPC2581::generateLogisticSection()
     wxXmlNode* logisticNode = appendNode( m_xml_root, "LogisticHeader" );
 
     wxXmlNode* roleNode = appendNode( logisticNode, "Role" );
-    addAttribute( roleNode,  "id", "Owner" );
-    addAttribute( roleNode,  "roleFunction", "SENDER" );
+    addAttribute( roleNode, "id", "Owner" );
+    addAttribute( roleNode, "roleFunction", "SENDER" );
 
     m_enterpriseNode = appendNode( logisticNode, "Enterprise" );
-    addAttribute( m_enterpriseNode,  "id", "UNKNOWN" );
-    addAttribute( m_enterpriseNode,  "code", "NONE" );
+    addAttribute( m_enterpriseNode, "id", "UNKNOWN" );
+    addAttribute( m_enterpriseNode, "code", "NONE" );
 
     wxXmlNode* personNode = appendNode( logisticNode, "Person" );
-    addAttribute( personNode,  "name", "UNKNOWN" );
-    addAttribute( personNode,  "enterpriseRef", "UNKNOWN" );
-    addAttribute( personNode,  "roleRef", "Owner" );
+    addAttribute( personNode, "name", "UNKNOWN" );
+    addAttribute( personNode, "enterpriseRef", "UNKNOWN" );
+    addAttribute( personNode, "roleRef", "Owner" );
 
     return logisticNode;
 }
@@ -1752,15 +1728,15 @@ wxXmlNode* PCB_IO_IPC2581::generateHistorySection()
     reportPhase( _( "Generating history section" ) );
 
     wxXmlNode* historyNode = appendNode( m_xml_root, "HistoryRecord" );
-    addAttribute( historyNode,  "number", "1" );
-    addAttribute( historyNode,  "origination", wxDateTime::Now().FormatISOCombined() );
+    addAttribute( historyNode, "number", "1" );
+    addAttribute( historyNode, "origination", wxDateTime::Now().FormatISOCombined() );
     addAttribute( historyNode, "software", GetProductName() + wxS( " EDA" ) );
-    addAttribute( historyNode,  "lastChange", wxDateTime::Now().FormatISOCombined() );
+    addAttribute( historyNode, "lastChange", wxDateTime::Now().FormatISOCombined() );
 
     wxXmlNode* fileRevisionNode = appendNode( historyNode, "FileRevision" );
-    addAttribute( fileRevisionNode,  "fileRevisionId", "1" );
-    addAttribute( fileRevisionNode,  "comment", "NO COMMENT" );
-    addAttribute( fileRevisionNode,  "label", "NO LABEL" );
+    addAttribute( fileRevisionNode, "fileRevisionId", "1" );
+    addAttribute( fileRevisionNode, "comment", "NO COMMENT" );
+    addAttribute( fileRevisionNode, "label", "NO LABEL" );
 
     wxXmlNode* softwarePackageNode = appendNode( fileRevisionNode, "SoftwarePackage" );
     addAttribute( softwarePackageNode, "name", GetProductName() );
@@ -1768,7 +1744,7 @@ wxXmlNode* PCB_IO_IPC2581::generateHistorySection()
     addAttribute( softwarePackageNode, "vendor", GetProductName() + wxS( " EDA" ) );
 
     wxXmlNode* certificationNode = appendNode( softwarePackageNode, "Certification" );
-    addAttribute( certificationNode,  "certificationStatus", "SELFTEST" );
+    addAttribute( certificationNode, "certificationStatus", "SELFTEST" );
 
     return historyNode;
 }
@@ -1811,23 +1787,24 @@ wxXmlNode* PCB_IO_IPC2581::generateBOMSection( wxXmlNode* aEcadNode )
         wxString m_type;
         wxString m_description;
 
-        std::vector<REFDES>* m_refdes;
+        std::vector<REFDES>*          m_refdes;
         std::map<wxString, wxString>* m_props;
     };
 
     std::set<std::unique_ptr<BOM_ENTRY>,
-             std::function<bool( const std::unique_ptr<BOM_ENTRY>&, const std::unique_ptr<BOM_ENTRY>& )>> bom_entries(
-             []( const std::unique_ptr<BOM_ENTRY>& a, const std::unique_ptr<BOM_ENTRY>& b )
-             {
-                 return a->m_OEMDesignRef < b->m_OEMDesignRef;
-             } );
+             std::function<bool( const std::unique_ptr<BOM_ENTRY>&, const std::unique_ptr<BOM_ENTRY>& )>>
+            bom_entries(
+                    []( const std::unique_ptr<BOM_ENTRY>& a, const std::unique_ptr<BOM_ENTRY>& b )
+                    {
+                        return a->m_OEMDesignRef < b->m_OEMDesignRef;
+                    } );
 
     for( FOOTPRINT* fp_it : m_board->Footprints() )
     {
-        FAB_COMPONENT_ROW row = MakeFabComponentRow( *fp_it, m_variantName );
+        FAB_COMPONENT_ROW          row = MakeFabComponentRow( *fp_it, m_variantName );
         std::unique_ptr<FOOTPRINT> fp( static_cast<FOOTPRINT*>( fp_it->Clone() ) );
         fp->SetParentGroup( nullptr );
-        fp->SetPosition( {0, 0} );
+        fp->SetPosition( { 0, 0 } );
         fp->SetOrientation( ANGLE_0 );
 
         // Normalize to unflipped state to match hash computed in addPackage
@@ -1835,7 +1812,7 @@ wxXmlNode* PCB_IO_IPC2581::generateBOMSection( wxXmlNode* aEcadNode )
             fp->Flip( fp->GetPosition(), FLIP_DIRECTION::TOP_BOTTOM );
 
         size_t hash = hash_fp_item( fp.get(), HASH_POS | RELATIVE_TO_PARENT_COORDS );
-        auto iter = m_footprint_dict.find( hash );
+        auto   iter = m_footprint_dict.find( hash );
 
         if( iter == m_footprint_dict.end() )
         {
@@ -1877,7 +1854,7 @@ wxXmlNode* PCB_IO_IPC2581::generateBOMSection( wxXmlNode* aEcadNode )
         if( descField && !descField->GetShownText( FOR_GUI ).IsEmpty() )
             entry->m_description = descField->GetShownText( FOR_GUI );
 
-        auto[ bom_iter, inserted ] = bom_entries.insert( std::move( entry ) );
+        auto [bom_iter, inserted] = bom_entries.insert( std::move( entry ) );
 
         if( !inserted )
             ( *bom_iter )->m_count++;
@@ -1911,10 +1888,10 @@ wxXmlNode* PCB_IO_IPC2581::generateBOMSection( wxXmlNode* aEcadNode )
 
     wxXmlNode* bomNode = new wxXmlNode( wxXML_ELEMENT_NODE, "Bom" );
     m_xml_root->InsertChild( bomNode, aEcadNode );
-    addAttribute( bomNode,  "name", genString( fn.GetName(), "BOM" ) );
+    addAttribute( bomNode, "name", genString( fn.GetName(), "BOM" ) );
 
     wxXmlNode* bomHeaderNode = appendNode( bomNode, "BomHeader" );
-    wxString bomRevision = m_bomRev;
+    wxString   bomRevision = m_bomRev;
 
     if( bomRevision.IsEmpty() )
         bomRevision = m_board->GetTitleBlock().GetRevision();
@@ -1922,22 +1899,22 @@ wxXmlNode* PCB_IO_IPC2581::generateBOMSection( wxXmlNode* aEcadNode )
     if( bomRevision.IsEmpty() )
         bomRevision = wxS( "1.0" );
 
-    addAttribute( bomHeaderNode,  "revision", bomRevision );
-    addAttribute( bomHeaderNode,  "assembly", genString( fn.GetName() ) );
+    addAttribute( bomHeaderNode, "revision", bomRevision );
+    addAttribute( bomHeaderNode, "assembly", genString( fn.GetName() ) );
 
     if( m_haveCadData )
     {
         wxXmlNode* stepRefNode = appendNode( bomHeaderNode, "StepRef" );
-        addAttribute( stepRefNode,  "name", genString( fn.GetName(), "BOARD" ) );
+        addAttribute( stepRefNode, "name", genString( fn.GetName(), "BOARD" ) );
     }
 
     for( const std::unique_ptr<BOM_ENTRY>& entry : bom_entries )
     {
         wxXmlNode* bomEntryNode = appendNode( bomNode, "BomItem" );
-        addAttribute( bomEntryNode,  "OEMDesignNumberRef", entry->m_OEMDesignRef );
-        addAttribute( bomEntryNode,  "quantity", wxString::Format( "%d", entry->m_count ) );
-        addAttribute( bomEntryNode,  "pinCount", wxString::Format( "%d", entry->m_pads ) );
-        addAttribute( bomEntryNode,  "category", entry->m_type );
+        addAttribute( bomEntryNode, "OEMDesignNumberRef", entry->m_OEMDesignRef );
+        addAttribute( bomEntryNode, "quantity", wxString::Format( "%d", entry->m_count ) );
+        addAttribute( bomEntryNode, "pinCount", wxString::Format( "%d", entry->m_pads ) );
+        addAttribute( bomEntryNode, "category", entry->m_type );
 
         if( !entry->m_description.IsEmpty() )
             addAttribute( bomEntryNode, "description", entry->m_description );
@@ -1948,26 +1925,26 @@ wxXmlNode* PCB_IO_IPC2581::generateBOMSection( wxXmlNode* aEcadNode )
                 break;
 
             wxXmlNode* refdesNode = appendNode( bomEntryNode, "RefDes" );
-            addAttribute( refdesNode,  "name", refdes.m_name );
+            addAttribute( refdesNode, "name", refdes.m_name );
 
             if( !suppressed( IPC2581::SUPPRESS::BOM_REFDES_PACKAGEREF ) && !refdes.m_pkg.IsEmpty() )
-                addAttribute( refdesNode,  "packageRef", refdes.m_pkg );
+                addAttribute( refdesNode, "packageRef", refdes.m_pkg );
 
-            addAttribute( refdesNode,  "populate", refdes.m_populate ? "true" : "false" );
+            addAttribute( refdesNode, "populate", refdes.m_populate ? "true" : "false" );
 
             if( !suppressed( IPC2581::SUPPRESS::BOM_REFDES_LAYERREF ) && !refdes.m_layer.IsEmpty() )
-                addAttribute( refdesNode,  "layerRef", refdes.m_layer );
+                addAttribute( refdesNode, "layerRef", refdes.m_layer );
         }
 
         wxXmlNode* characteristicsNode = appendNode( bomEntryNode, "Characteristics" );
-        addAttribute( characteristicsNode,  "category", entry->m_type );
+        addAttribute( characteristicsNode, "category", entry->m_type );
 
         for( const auto& [propName, propValue] : *( entry->m_props ) )
         {
             wxXmlNode* textualDefNode = appendNode( characteristicsNode, "Textual" );
-            addAttribute( textualDefNode,  "definitionSource", "KICAD" );
-            addAttribute( textualDefNode,  "textualCharacteristicName", propName );
-            addAttribute( textualDefNode,  "textualCharacteristicValue", propValue );
+            addAttribute( textualDefNode, "definitionSource", "KICAD" );
+            addAttribute( textualDefNode, "textualCharacteristicName", propName );
+            addAttribute( textualDefNode, "textualCharacteristicValue", propValue );
         }
     }
 
@@ -1980,7 +1957,7 @@ wxXmlNode* PCB_IO_IPC2581::generateEcadSection()
     reportPhase( _( "Generating CAD data" ) );
 
     wxXmlNode* ecadNode = appendNode( m_xml_root, "Ecad" );
-    addAttribute( ecadNode,  "name", "Design" );
+    addAttribute( ecadNode, "name", "Design" );
 
     addCadHeader( ecadNode );
 
@@ -2033,7 +2010,7 @@ void PCB_IO_IPC2581::generateCadSpecs( wxXmlNode* aCadLayerNode )
     const BOARD_STACKUP& stackup = m_fabStackup->Stackup();
 
     std::vector<BOARD_STACKUP_ITEM*> layers = stackup.GetList();
-    std::set<PCB_LAYER_ID> added_layers;
+    std::set<PCB_LAYER_ID>           added_layers;
 
     for( int i = 0; i < stackup.GetCount(); i++ )
     {
@@ -2044,12 +2021,12 @@ void PCB_IO_IPC2581::generateCadSpecs( wxXmlNode* aCadLayerNode )
             wxString ly_name = stackupLayerName( stackup_item, sublayer_id, "SPEC_LAYER" );
 
             wxXmlNode* specNode = appendNode( aCadLayerNode, "Spec" );
-            addAttribute( specNode,  "name", ly_name );
+            addAttribute( specNode, "name", ly_name );
             wxXmlNode* generalNode = appendNode( specNode, "General" );
-            addAttribute( generalNode,  "type", "MATERIAL" );
+            addAttribute( generalNode, "type", "MATERIAL" );
             wxXmlNode* propertyNode = appendNode( generalNode, "Property" );
 
-            switch ( stackup_item->GetType() )
+            switch( stackup_item->GetType() )
             {
             case BS_ITEM_TYPE_COPPER:
             {
@@ -2066,8 +2043,7 @@ void PCB_IO_IPC2581::generateCadSpecs( wxXmlNode* aCadLayerNode )
             {
                 addAttribute( propertyNode, "text", stackup_item->GetMaterial() );
                 propertyNode = appendNode( generalNode, "Property" );
-                addAttribute( propertyNode,  "text", wxString::Format( "Type : %s",
-                                                                    stackup_item->GetTypeName() ) );
+                addAttribute( propertyNode, "text", wxString::Format( "Type : %s", stackup_item->GetTypeName() ) );
                 wxXmlNode* dielectricNode = appendNode( specNode, "Dielectric" );
                 addAttribute( dielectricNode, "type", "DIELECTRIC_CONSTANT" );
                 propertyNode = appendNode( dielectricNode, "Property" );
@@ -2080,20 +2056,20 @@ void PCB_IO_IPC2581::generateCadSpecs( wxXmlNode* aCadLayerNode )
             }
 
             case BS_ITEM_TYPE_SILKSCREEN:
-                addAttribute( propertyNode,  "text", stackup_item->GetTypeName() );
+                addAttribute( propertyNode, "text", stackup_item->GetTypeName() );
                 propertyNode = appendNode( generalNode, "Property" );
-                addAttribute( propertyNode,  "text", wxString::Format( "Color : %s", stackup_item->GetColor() ) );
+                addAttribute( propertyNode, "text", wxString::Format( "Color : %s", stackup_item->GetColor() ) );
                 propertyNode = appendNode( generalNode, "Property" );
-                addAttribute( propertyNode,  "text", wxString::Format( "Type : %s", stackup_item->GetTypeName() ) );
+                addAttribute( propertyNode, "text", wxString::Format( "Type : %s", stackup_item->GetTypeName() ) );
                 break;
 
             case BS_ITEM_TYPE_SOLDERMASK:
             {
-                addAttribute( propertyNode,  "text", "SOLDERMASK" );
+                addAttribute( propertyNode, "text", "SOLDERMASK" );
                 propertyNode = appendNode( generalNode, "Property" );
-                addAttribute( propertyNode,  "text", wxString::Format( "Color : %s", stackup_item->GetColor() ) );
+                addAttribute( propertyNode, "text", wxString::Format( "Color : %s", stackup_item->GetColor() ) );
                 propertyNode = appendNode( generalNode, "Property" );
-                addAttribute( propertyNode,  "text", wxString::Format( "Type : %s", stackup_item->GetTypeName() ) );
+                addAttribute( propertyNode, "text", wxString::Format( "Type : %s", stackup_item->GetTypeName() ) );
 
                 // Generate Epsilon R if > 1.0 (value <= 1.0 means not specified)
                 if( stackup_item->GetEpsilonR( sublayer_id ) > 1.0 )
@@ -2116,8 +2092,7 @@ void PCB_IO_IPC2581::generateCadSpecs( wxXmlNode* aCadLayerNode )
                 break;
             }
 
-            default:
-                break;
+            default: break;
             }
         }
     }
@@ -2145,7 +2120,7 @@ void PCB_IO_IPC2581::generateCadSpecs( wxXmlNode* aCadLayerNode )
 void PCB_IO_IPC2581::addCadHeader( wxXmlNode* aEcadNode )
 {
     wxXmlNode* cadHeaderNode = appendNode( aEcadNode, "CadHeader" );
-    addAttribute( cadHeaderNode,  "units", m_units_str );
+    addAttribute( cadHeaderNode, "units", m_units_str );
 
     m_cad_header_node = cadHeaderNode;
 
@@ -2160,50 +2135,50 @@ void PCB_IO_IPC2581::addLayerAttributes( wxXmlNode* aNode, PCB_LAYER_ID aLayer )
     {
     case F_Adhes:
     case B_Adhes:
-        addAttribute( aNode,  "layerFunction", "GLUE" );
-        addAttribute( aNode,  "polarity", "POSITIVE" );
-        addAttribute( aNode,  "side", aLayer == F_Adhes ? "TOP" : "BOTTOM" );
+        addAttribute( aNode, "layerFunction", "GLUE" );
+        addAttribute( aNode, "polarity", "POSITIVE" );
+        addAttribute( aNode, "side", aLayer == F_Adhes ? "TOP" : "BOTTOM" );
         break;
 
     case F_Paste:
     case B_Paste:
-        addAttribute( aNode,  "layerFunction", "SOLDERPASTE" );
-        addAttribute( aNode,  "polarity", "POSITIVE" );
-        addAttribute( aNode,  "side", aLayer == F_Paste ? "TOP" : "BOTTOM" );
+        addAttribute( aNode, "layerFunction", "SOLDERPASTE" );
+        addAttribute( aNode, "polarity", "POSITIVE" );
+        addAttribute( aNode, "side", aLayer == F_Paste ? "TOP" : "BOTTOM" );
         break;
 
     case F_SilkS:
     case B_SilkS:
-        addAttribute( aNode,  "layerFunction", "SILKSCREEN" );
-        addAttribute( aNode,  "polarity", "POSITIVE" );
-        addAttribute( aNode,  "side", aLayer == F_SilkS ? "TOP" : "BOTTOM" );
+        addAttribute( aNode, "layerFunction", "SILKSCREEN" );
+        addAttribute( aNode, "polarity", "POSITIVE" );
+        addAttribute( aNode, "side", aLayer == F_SilkS ? "TOP" : "BOTTOM" );
         break;
 
     case F_Mask:
     case B_Mask:
-        addAttribute( aNode,  "layerFunction", "SOLDERMASK" );
-        addAttribute( aNode,  "polarity", "POSITIVE" );
-        addAttribute( aNode,  "side", aLayer == F_Mask ? "TOP" : "BOTTOM" );
+        addAttribute( aNode, "layerFunction", "SOLDERMASK" );
+        addAttribute( aNode, "polarity", "POSITIVE" );
+        addAttribute( aNode, "side", aLayer == F_Mask ? "TOP" : "BOTTOM" );
         break;
 
     case Edge_Cuts:
-        addAttribute( aNode,  "layerFunction", "BOARD_OUTLINE" );
-        addAttribute( aNode,  "polarity", "POSITIVE" );
-        addAttribute( aNode,  "side", "ALL" );
+        addAttribute( aNode, "layerFunction", "BOARD_OUTLINE" );
+        addAttribute( aNode, "polarity", "POSITIVE" );
+        addAttribute( aNode, "side", "ALL" );
         break;
 
     case B_CrtYd:
     case F_CrtYd:
-        addAttribute( aNode,  "layerFunction", "COURTYARD" );
-        addAttribute( aNode,  "polarity", "POSITIVE" );
-        addAttribute( aNode,  "side", aLayer == F_CrtYd ? "TOP" : "BOTTOM" );
+        addAttribute( aNode, "layerFunction", "COURTYARD" );
+        addAttribute( aNode, "polarity", "POSITIVE" );
+        addAttribute( aNode, "side", aLayer == F_CrtYd ? "TOP" : "BOTTOM" );
         break;
 
     case B_Fab:
     case F_Fab:
-        addAttribute( aNode,  "layerFunction", "ASSEMBLY" );
-        addAttribute( aNode,  "polarity", "POSITIVE" );
-        addAttribute( aNode,  "side", aLayer == F_Fab ? "TOP" : "BOTTOM" );
+        addAttribute( aNode, "layerFunction", "ASSEMBLY" );
+        addAttribute( aNode, "polarity", "POSITIVE" );
+        addAttribute( aNode, "side", aLayer == F_Fab ? "TOP" : "BOTTOM" );
         break;
 
     case Dwgs_User:
@@ -2211,9 +2186,9 @@ void PCB_IO_IPC2581::addLayerAttributes( wxXmlNode* aNode, PCB_LAYER_ID aLayer )
     case Eco1_User:
     case Eco2_User:
     case Margin:
-        addAttribute( aNode,  "layerFunction", "DOCUMENT" );
-        addAttribute( aNode,  "polarity", "POSITIVE" );
-        addAttribute( aNode,  "side", "NONE" );
+        addAttribute( aNode, "layerFunction", "DOCUMENT" );
+        addAttribute( aNode, "polarity", "POSITIVE" );
+        addAttribute( aNode, "side", "NONE" );
         break;
 
     default:
@@ -2221,9 +2196,7 @@ void PCB_IO_IPC2581::addLayerAttributes( wxXmlNode* aNode, PCB_LAYER_ID aLayer )
         {
             addAttribute( aNode, "layerFunction", "CONDUCTOR" );
             addAttribute( aNode, "polarity", "POSITIVE" );
-            addAttribute( aNode, "side", aLayer == F_Cu ? "TOP"
-                                                        : aLayer == B_Cu ? "BOTTOM"
-                                                                         : "INTERNAL" );
+            addAttribute( aNode, "side", aLayer == F_Cu ? "TOP" : aLayer == B_Cu ? "BOTTOM" : "INTERNAL" );
         }
         else if( IsUserLayer( aLayer ) )
         {
@@ -2243,9 +2216,8 @@ void PCB_IO_IPC2581::generateStackup( wxXmlNode* aCadLayerNode )
 
     // The coating goes with the miscellaneous fab layers and its Spec needs IPC-2581C
     surfaceFinishType finishType = getSurfaceFinishType( stackup.m_FinishType );
-    bool hasCoating = ( m_revision == IPC2581::REVISION::C
-                        && finishType != surfaceFinishType::NONE
-                        && included( IPC2581::SECTION::MISC_FAB ) );
+    bool              hasCoating = ( m_revision == IPC2581::REVISION::C && finishType != surfaceFinishType::NONE
+                                     && included( IPC2581::SECTION::MISC_FAB ) );
 
     wxXmlNode* stackupNode = appendNode( aCadLayerNode, "Stackup" );
     addAttribute( stackupNode, "name", "Primary_Stackup" );
@@ -2264,8 +2236,8 @@ void PCB_IO_IPC2581::generateStackup( wxXmlNode* aCadLayerNode )
     addAttribute( stackupGroup, "tolMinus", "0.0" );
 
     std::vector<BOARD_STACKUP_ITEM*> layers = stackup.GetList();
-    std::set<PCB_LAYER_ID> added_layers;
-    int sequence = 0;
+    std::set<PCB_LAYER_ID>           added_layers;
+    int                              sequence = 0;
 
     for( int i = 0; i < stackup.GetCount(); i++ )
     {
@@ -2297,11 +2269,11 @@ void PCB_IO_IPC2581::generateStackup( wxXmlNode* aCadLayerNode )
             wxString   spec_name = stackupLayerName( stackup_item, sublayer_id, "SPEC_LAYER" );
             wxString   ly_name = stackupLayerName( stackup_item, sublayer_id, "LAYER" );
 
-            addAttribute( stackupLayer,  "layerOrGroupRef", ly_name );
-            addAttribute( stackupLayer,  "thickness", floatVal( m_scale * stackup_item->GetThickness() ) );
-            addAttribute( stackupLayer,  "tolPlus", "0.0" );
-            addAttribute( stackupLayer,  "tolMinus", "0.0" );
-            addAttribute( stackupLayer,  "sequence", wxString::Format( "%d", sequence++ ) );
+            addAttribute( stackupLayer, "layerOrGroupRef", ly_name );
+            addAttribute( stackupLayer, "thickness", floatVal( m_scale * stackup_item->GetThickness() ) );
+            addAttribute( stackupLayer, "tolPlus", "0.0" );
+            addAttribute( stackupLayer, "tolMinus", "0.0" );
+            addAttribute( stackupLayer, "sequence", wxString::Format( "%d", sequence++ ) );
 
             wxXmlNode* specLayerNode = appendNode( stackupLayer, "SpecRef" );
             addAttribute( specLayerNode, "id", spec_name );
@@ -2329,7 +2301,7 @@ void PCB_IO_IPC2581::generateCadLayers( wxXmlNode* aCadLayerNode )
     const BOARD_STACKUP& stackup = m_fabStackup->Stackup();
 
     std::vector<BOARD_STACKUP_ITEM*> layers = stackup.GetList();
-    std::set<PCB_LAYER_ID> added_layers;
+    std::set<PCB_LAYER_ID>           added_layers;
 
     for( int i = 0; i < stackup.GetCount(); i++ )
     {
@@ -2349,18 +2321,17 @@ void PCB_IO_IPC2581::generateCadLayers( wxXmlNode* aCadLayerNode )
             }
 
             wxXmlNode* cadLayerNode = appendNode( aCadLayerNode, "Layer" );
-            addAttribute( cadLayerNode,  "name", ly_name );
+            addAttribute( cadLayerNode, "name", ly_name );
 
             if( isDielectric )
             {
-
                 if( stackup_item->GetTypeName() == KEY_CORE )
-                    addAttribute( cadLayerNode,  "layerFunction", "DIELCORE" );
+                    addAttribute( cadLayerNode, "layerFunction", "DIELCORE" );
                 else
-                    addAttribute( cadLayerNode,  "layerFunction", "DIELPREG" );
+                    addAttribute( cadLayerNode, "layerFunction", "DIELPREG" );
 
-                addAttribute( cadLayerNode,  "polarity", "POSITIVE" );
-                addAttribute( cadLayerNode,  "side", "INTERNAL" );
+                addAttribute( cadLayerNode, "polarity", "POSITIVE" );
+                addAttribute( cadLayerNode, "side", "INTERNAL" );
                 continue;
             }
             else
@@ -2383,7 +2354,7 @@ void PCB_IO_IPC2581::generateCadLayers( wxXmlNode* aCadLayerNode )
         m_layer_name_map.emplace( layer, layerName );
         added_layers.insert( layer );
         wxXmlNode* cadLayerNode = appendNode( aCadLayerNode, "Layer" );
-        addAttribute( cadLayerNode,  "name", layerName );
+        addAttribute( cadLayerNode, "name", layerName );
 
         addLayerAttributes( cadLayerNode, layer );
     }
@@ -2432,9 +2403,9 @@ void PCB_IO_IPC2581::generateDrillLayers( wxXmlNode* aCadLayerNode )
     {
         wxXmlNode* drillNode = appendNode( aCadLayerNode, "Layer" );
         drillNode->AddAttribute( "name", genLayersString( span.TopLayer(), span.BottomLayer(), "DRILL" ) );
-        addAttribute( drillNode,  "layerFunction", "DRILL" );
-        addAttribute( drillNode,  "polarity", "POSITIVE" );
-        addAttribute( drillNode,  "side", "ALL" );
+        addAttribute( drillNode, "layerFunction", "DRILL" );
+        addAttribute( drillNode, "polarity", "POSITIVE" );
+        addAttribute( drillNode, "side", "ALL" );
 
         wxXmlNode* spanNode = appendNode( drillNode, "Span" );
         addAttribute( spanNode, "fromLayer", genLayerString( span.TopLayer(), "LAYER" ) );
@@ -2446,13 +2417,13 @@ void PCB_IO_IPC2581::generateDrillLayers( wxXmlNode* aCadLayerNode )
         wxXmlNode* drillNode = appendNode( aCadLayerNode, "Layer" );
         drillNode->AddAttribute( "name", genLayersString( layers.first, layers.second, "SLOT" ) );
 
-        addAttribute( drillNode,  "layerFunction", "ROUT" );
-        addAttribute( drillNode,  "polarity", "POSITIVE" );
-        addAttribute( drillNode,  "side", "ALL" );
+        addAttribute( drillNode, "layerFunction", "ROUT" );
+        addAttribute( drillNode, "polarity", "POSITIVE" );
+        addAttribute( drillNode, "side", "ALL" );
 
         wxXmlNode* spanNode = appendNode( drillNode, "Span" );
-        addAttribute( spanNode,  "fromLayer", genLayerString( layers.first, "LAYER" ) );
-        addAttribute( spanNode,  "toLayer", genLayerString( layers.second, "LAYER" ) );
+        addAttribute( spanNode, "fromLayer", genLayerString( layers.first, "LAYER" ) );
+        addAttribute( spanNode, "toLayer", genLayerString( layers.second, "LAYER" ) );
     }
 }
 
@@ -2464,9 +2435,9 @@ void PCB_IO_IPC2581::generateAuxilliaryLayers( wxXmlNode* aCadLayerNode )
         if( item->Type() != PCB_VIA_T )
             continue;
 
-        PCB_VIA* via = static_cast<PCB_VIA*>( item );
-        const DRILL_OPERATION* op = m_fabDrillModel->Find(
-                DRILL_SPAN( via->TopLayer(), via->BottomLayer(), false, false ), via );
+        PCB_VIA*               via = static_cast<PCB_VIA*>( item );
+        const DRILL_OPERATION* op =
+                m_fabDrillModel->Find( DRILL_SPAN( via->TopLayer(), via->BottomLayer(), false, false ), via );
 
         if( !op )
             continue;
@@ -2546,8 +2517,8 @@ void PCB_IO_IPC2581::generateAuxilliaryLayers( wxXmlNode* aCadLayerNode )
             }
             else
             {
-                addAttribute( node, "name", genLayersString( std::get<1>( layers ), std::get<2>( layers ),
-                                                             TO_UTF8( name ) ) );
+                addAttribute( node, "name",
+                              genLayersString( std::get<1>( layers ), std::get<2>( layers ), TO_UTF8( name ) ) );
 
                 const bool first_external = std::get<1>( layers ) == F_Cu || std::get<1>( layers ) == B_Cu;
                 const bool second_external = std::get<2>( layers ) == F_Cu || std::get<2>( layers ) == B_Cu;
@@ -2581,14 +2552,14 @@ void PCB_IO_IPC2581::generateStepSection( wxXmlNode* aCadNode )
     wxXmlNode* stepNode = appendNode( aCadNode, "Step" );
     m_step_node = stepNode;
     wxFileName fn( m_board->GetFileName() );
-    addAttribute( stepNode,  "name", genString( fn.GetName(), "BOARD" ) );
+    addAttribute( stepNode, "name", genString( fn.GetName(), "BOARD" ) );
 
     if( m_revision == IPC2581::REVISION::C )
-        addAttribute( stepNode,  "type", "BOARD" );
+        addAttribute( stepNode, "type", "BOARD" );
 
     wxXmlNode* datumNode = appendNode( stepNode, "Datum" );
-    addAttribute( datumNode,  "x", "0.0" );
-    addAttribute( datumNode,  "y", "0.0" );
+    addAttribute( datumNode, "x", "0.0" );
+    addAttribute( datumNode, "y", "0.0" );
 
     if( included( IPC2581::SECTION::PROFILE ) )
         generateProfile( stepNode );
@@ -2599,9 +2570,9 @@ void PCB_IO_IPC2581::generateStepSection( wxXmlNode* aCadNode )
     if( componentRefEmitted() )
     {
         m_last_padstack = insertNode( stepNode, "NonstandardAttribute" );
-        addAttribute( m_last_padstack,  "name", "FOOTPRINT_COUNT" );
-        addAttribute( m_last_padstack,  "type", "INTEGER" );
-        addAttribute( m_last_padstack,  "value", wxString::Format( "%zu", m_board->Footprints().size() ) );
+        addAttribute( m_last_padstack, "name", "FOOTPRINT_COUNT" );
+        addAttribute( m_last_padstack, "type", "INTEGER" );
+        addAttribute( m_last_padstack, "value", wxString::Format( "%zu", m_board->Footprints().size() ) );
     }
 
     if( included( IPC2581::SECTION::LOGICAL_NET ) )
@@ -2626,7 +2597,7 @@ void PCB_IO_IPC2581::addPad( wxXmlNode* aContentNode, const PAD* aPad, PCB_LAYER
     if( aPad->GetOrientation() != ANGLE_0 )
     {
         wxXmlNode* xformNode = appendNode( padNode, "Xform" );
-        EDA_ANGLE angle = aPad->GetOrientation().Normalize();
+        EDA_ANGLE  angle = aPad->GetOrientation().Normalize();
 
         xformNode->AddAttribute( "rotation", floatVal( angle.AsDegrees() ) );
     }
@@ -2639,9 +2610,9 @@ void PCB_IO_IPC2581::addPad( wxXmlNode* aContentNode, const PAD* aPad, PCB_LAYER
         wxXmlNode* pinRefNode = appendNode( padNode, "PinRef" );
 
         if( !suppressed( IPC2581::SUPPRESS::PINREF_COMPONENTREF ) && refDesEmitted() )
-            addAttribute( pinRefNode,  "componentRef", componentName( fp ) );
+            addAttribute( pinRefNode, "componentRef", componentName( fp ) );
 
-        addAttribute( pinRefNode,  "pin", pinName( aPad ) );
+        addAttribute( pinRefNode, "pin", pinName( aPad ) );
     }
 }
 
@@ -2675,12 +2646,12 @@ void PCB_IO_IPC2581::addVia( wxXmlNode* aContentNode, const PCB_VIA* aVia, PCB_L
 
 void PCB_IO_IPC2581::addPadStack( wxXmlNode* aPadNode, const PAD* aPad )
 {
-    size_t hash = ipcPadstackHash( aPad );
+    size_t   hash = ipcPadstackHash( aPad );
     wxString name = wxString::Format( "PADSTACK_%zu", m_padstack_dict.size() + 1 );
-    auto [ th_pair, success ] = m_padstack_dict.emplace( hash, name );
+    auto [th_pair, success] = m_padstack_dict.emplace( hash, name );
 
     if( !suppressed( IPC2581::SUPPRESS::PAD_PADSTACKDEFREF ) )
-        addAttribute( aPadNode,  "padstackDefRef", th_pair->second );
+        addAttribute( aPadNode, "padstackDefRef", th_pair->second );
 
     // If we did not insert a new padstack, then we have already added it to the XML
     // and we don't need to add it again.
@@ -2688,7 +2659,7 @@ void PCB_IO_IPC2581::addPadStack( wxXmlNode* aPadNode, const PAD* aPad )
         return;
 
     wxXmlNode* padStackDefNode = new wxXmlNode( wxXML_ELEMENT_NODE, "PadStackDef" );
-    addAttribute( padStackDefNode,  "name", name );
+    addAttribute( padStackDefNode, "name", name );
     ensureBackdrillSpecs( name, aPad->Padstack() );
 
     // Use the anchor that exists and queue the node only if there is no anchor
@@ -2713,18 +2684,17 @@ void PCB_IO_IPC2581::addPadStack( wxXmlNode* aPadNode, const PAD* aPad )
     if( aPad->HasHole() && !IsDrillSlot( *aPad ) )
     {
         wxXmlNode* padStackHoleNode = appendNode( padStackDefNode, "PadstackHoleDef" );
-        padStackHoleNode->AddAttribute( "name", wxString::Format( "%s%d_%d",
-                                                                  aPad->GetAttribute() == PAD_ATTRIB::PTH ? "PTH"
-                                                                                                          : "NPTH",
-                                                                  aPad->GetDrillSize().x, aPad->GetDrillSize().y ) );
+        padStackHoleNode->AddAttribute(
+                "name", wxString::Format( "%s%d_%d", aPad->GetAttribute() == PAD_ATTRIB::PTH ? "PTH" : "NPTH",
+                                          aPad->GetDrillSize().x, aPad->GetDrillSize().y ) );
 
         // A round drill with unequal axes is drilled at its smaller axis, like its layer hole
         int diameter = std::min( aPad->GetDrillSize().x, aPad->GetDrillSize().y );
-        addAttribute( padStackHoleNode,  "diameter", floatVal( m_scale * diameter ) );
-        addAttribute( padStackHoleNode,  "platingStatus", aPad->GetAttribute() == PAD_ATTRIB::PTH ? "PLATED"
-                                                                                                  : "NONPLATED" );
-        addAttribute( padStackHoleNode,  "plusTol", "0.0" );
-        addAttribute( padStackHoleNode,  "minusTol", "0.0" );
+        addAttribute( padStackHoleNode, "diameter", floatVal( m_scale * diameter ) );
+        addAttribute( padStackHoleNode, "platingStatus",
+                      aPad->GetAttribute() == PAD_ATTRIB::PTH ? "PLATED" : "NONPLATED" );
+        addAttribute( padStackHoleNode, "plusTol", "0.0" );
+        addAttribute( padStackHoleNode, "minusTol", "0.0" );
         // A padstack has one hole, so it takes the front-side offset
         addXY( padStackHoleNode, aPad->GetOffset( aPad->Padstack().EffectiveLayerFor( F_Cu ) ) );
     }
@@ -2739,8 +2709,8 @@ void PCB_IO_IPC2581::addPadStack( wxXmlNode* aPadNode, const PAD* aPad )
         const VECTOR2I& offset = aPad->GetOffset( aPad->Padstack().EffectiveLayerFor( layer ) );
 
         wxXmlNode* padStackPadDefNode = appendNode( padStackDefNode, "PadstackPadDef" );
-        addAttribute( padStackPadDefNode,  "layerRef", m_layer_name_map[layer] );
-        addAttribute( padStackPadDefNode,  "padUse", "REGULAR" );
+        addAttribute( padStackPadDefNode, "layerRef", m_layer_name_map[layer] );
+        addAttribute( padStackPadDefNode, "padUse", "REGULAR" );
         addLocationNode( padStackPadDefNode, offset.x, offset.y );
 
         if( !aPad->FlashLayer( layer ) )
@@ -2760,14 +2730,14 @@ void PCB_IO_IPC2581::addPadStack( wxXmlNode* aPadNode, const PAD* aPad )
 
 void PCB_IO_IPC2581::addPadStack( wxXmlNode* aContentNode, const PCB_VIA* aVia )
 {
-    const DRILL_OPERATION* op = m_fabDrillModel->Find( DRILL_SPAN( aVia->TopLayer(), aVia->BottomLayer(), false, false ),
-                                                       aVia );
-    size_t hash = ipcPadstackHash( aVia, op );
+    const DRILL_OPERATION* op =
+            m_fabDrillModel->Find( DRILL_SPAN( aVia->TopLayer(), aVia->BottomLayer(), false, false ), aVia );
+    size_t   hash = ipcPadstackHash( aVia, op );
     wxString name = wxString::Format( "PADSTACK_%zu", m_padstack_dict.size() + 1 );
-    auto [ via_pair, success ] = m_padstack_dict.emplace( hash, name );
+    auto [via_pair, success] = m_padstack_dict.emplace( hash, name );
 
     if( !suppressed( IPC2581::SUPPRESS::PAD_PADSTACKDEFREF ) )
-        addAttribute( aContentNode,  "padstackDefRef", via_pair->second );
+        addAttribute( aContentNode, "padstackDefRef", via_pair->second );
 
     // If we did not insert a new padstack, then we have already added it to the XML
     // and we don't need to add it again.
@@ -2782,7 +2752,7 @@ void PCB_IO_IPC2581::addPadStack( wxXmlNode* aContentNode, const PCB_VIA* aVia )
         insertNode( m_step_node, padStackDefNode );
 
     m_last_padstack = padStackDefNode;
-    addAttribute( padStackDefNode,  "name", name );
+    addAttribute( padStackDefNode, "name", name );
     ensureBackdrillSpecs( name, aVia->Padstack() );
 
     wxXmlNode* padStackHoleNode = appendNode( padStackDefNode, "PadstackHoleDef" );
@@ -2796,35 +2766,35 @@ void PCB_IO_IPC2581::addPadStack( wxXmlNode* aContentNode, const PCB_VIA* aVia )
 
     LSEQ layer_seq = aVia->GetLayerSet().Seq();
 
-    auto addPadShape =
-            [&]( PCB_LAYER_ID aLayer, const PCB_VIA* aViaShape, const wxString& aLayerRef, bool aDrill ) -> void
-            {
-                PCB_SHAPE shape( nullptr, SHAPE_T::CIRCLE );
+    auto addPadShape = [&]( PCB_LAYER_ID aLayer, const PCB_VIA* aViaShape, const wxString& aLayerRef,
+                            bool aDrill ) -> void
+    {
+        PCB_SHAPE shape( nullptr, SHAPE_T::CIRCLE );
 
-                if( aDrill )
-                {
-                    shape.SetEnd( { KiROUND( aViaShape->GetDrillValue() / 2.0 ), 0 } );
-                }
-                else
-                {
-                    int width = aViaShape->GetWidth( aLayer );
+        if( aDrill )
+        {
+            shape.SetEnd( { KiROUND( aViaShape->GetDrillValue() / 2.0 ), 0 } );
+        }
+        else
+        {
+            int width = aViaShape->GetWidth( aLayer );
 
-                    // Mask entries of untented vias include the solder mask expansion,
-                    // matching the plotted artwork. Clamp, or a negative expansion
-                    // returns as an opening of that size.
-                    if( IsSolderMaskLayer( aLayer ) )
-                        width = std::max( 0, width + 2 * aViaShape->GetSolderMaskExpansion() );
+            // Mask entries of untented vias include the solder mask expansion,
+            // matching the plotted artwork. Clamp, or a negative expansion
+            // returns as an opening of that size.
+            if( IsSolderMaskLayer( aLayer ) )
+                width = std::max( 0, width + 2 * aViaShape->GetSolderMaskExpansion() );
 
-                    shape.SetEnd( { KiROUND( width / 2.0 ), 0 } );
-                }
+            shape.SetEnd( { KiROUND( width / 2.0 ), 0 } );
+        }
 
-                wxXmlNode* padStackPadDefNode = appendNode( padStackDefNode, "PadstackPadDef" );
-                addAttribute( padStackPadDefNode, "layerRef", aLayerRef );
-                addAttribute( padStackPadDefNode, "padUse", "REGULAR" );
+        wxXmlNode* padStackPadDefNode = appendNode( padStackDefNode, "PadstackPadDef" );
+        addAttribute( padStackPadDefNode, "layerRef", aLayerRef );
+        addAttribute( padStackPadDefNode, "padUse", "REGULAR" );
 
-                addLocationNode( padStackPadDefNode, 0.0, 0.0 );
-                addShape( padStackPadDefNode, shape );
-            };
+        addLocationNode( padStackPadDefNode, 0.0, 0.0 );
+        addShape( padStackPadDefNode, shape );
+    };
 
     for( PCB_LAYER_ID layer : layer_seq )
     {
@@ -2890,12 +2860,11 @@ void PCB_IO_IPC2581::ensureBackdrillSpecs( const wxString& aPadstackName, const 
     const PADSTACK::DRILL_PROPS& secondary = aPadstack.SecondaryDrill();
     const PADSTACK::DRILL_PROPS& tertiary = aPadstack.TertiaryDrill();
 
-    auto hasBackdrill =
-            []( const PADSTACK::DRILL_PROPS& aDrill )
-            {
-                return aDrill.start != UNDEFINED_LAYER && aDrill.end != UNDEFINED_LAYER
-                        && ( aDrill.size.x > 0 || aDrill.size.y > 0 );
-            };
+    auto hasBackdrill = []( const PADSTACK::DRILL_PROPS& aDrill )
+    {
+        return aDrill.start != UNDEFINED_LAYER && aDrill.end != UNDEFINED_LAYER
+               && ( aDrill.size.x > 0 || aDrill.size.y > 0 );
+    };
 
     if( !hasBackdrill( secondary ) && !hasBackdrill( tertiary ) )
         return;
@@ -2903,20 +2872,17 @@ void PCB_IO_IPC2581::ensureBackdrillSpecs( const wxString& aPadstackName, const 
     if( !m_cad_header_node )
         return;
 
-    auto layerHasRef =
-            [&]( PCB_LAYER_ID aLayer ) -> bool
-            {
-                return m_layer_name_map.find( aLayer ) != m_layer_name_map.end();
-            };
+    auto layerHasRef = [&]( PCB_LAYER_ID aLayer ) -> bool
+    {
+        return m_layer_name_map.find( aLayer ) != m_layer_name_map.end();
+    };
 
-    if( hasBackdrill( secondary )
-            && ( !layerHasRef( secondary.start ) || !layerHasRef( secondary.end ) ) )
+    if( hasBackdrill( secondary ) && ( !layerHasRef( secondary.start ) || !layerHasRef( secondary.end ) ) )
     {
         return;
     }
 
-    if( hasBackdrill( tertiary )
-            && ( !layerHasRef( tertiary.start ) || !layerHasRef( tertiary.end ) ) )
+    if( hasBackdrill( tertiary ) && ( !layerHasRef( tertiary.start ) || !layerHasRef( tertiary.end ) ) )
     {
         return;
     }
@@ -2925,69 +2891,68 @@ void PCB_IO_IPC2581::ensureBackdrillSpecs( const wxString& aPadstackName, const 
 
     LSEQ cuStack = m_board->GetEnabledLayers().CuStack();
 
-    auto createSpec =
-            [&]( const PADSTACK::DRILL_PROPS& aDrill, const wxString& aSpecName ) -> wxString
-            {
-                if( !hasBackdrill( aDrill ) )
-                    return wxString();
+    auto createSpec = [&]( const PADSTACK::DRILL_PROPS& aDrill, const wxString& aSpecName ) -> wxString
+    {
+        if( !hasBackdrill( aDrill ) )
+            return wxString();
 
-                auto startLayer = m_layer_name_map.find( aDrill.start );
+        auto startLayer = m_layer_name_map.find( aDrill.start );
 
-                if( startLayer == m_layer_name_map.end() )
-                    return wxString();
+        if( startLayer == m_layer_name_map.end() )
+            return wxString();
 
-                PCB_LAYER_ID mustNotCut = FabBackdrillMustNotCut( cuStack, aDrill.start, aDrill.end );
-                auto         mustNotCutEntry = m_layer_name_map.find( mustNotCut );
+        PCB_LAYER_ID mustNotCut = FabBackdrillMustNotCut( cuStack, aDrill.start, aDrill.end );
+        auto         mustNotCutEntry = m_layer_name_map.find( mustNotCut );
 
-                wxXmlNode* specNode = appendNode( m_cad_header_node, "Spec" );
-                addAttribute( specNode, "name", aSpecName );
+        wxXmlNode* specNode = appendNode( m_cad_header_node, "Spec" );
+        addAttribute( specNode, "name", aSpecName );
 
-                // START_LAYER
-                {
-                    wxXmlNode* bd = appendNode( specNode, "Backdrill" );
-                    addAttribute( bd, "type", wxT( "START_LAYER" ) );
+        // START_LAYER
+        {
+            wxXmlNode* bd = appendNode( specNode, "Backdrill" );
+            addAttribute( bd, "type", wxT( "START_LAYER" ) );
 
-                    wxXmlNode* p = appendNode( bd, "Property" );
-                    addAttribute( p, "layerOrGroupRef", startLayer->second );
-                }
+            wxXmlNode* p = appendNode( bd, "Property" );
+            addAttribute( p, "layerOrGroupRef", startLayer->second );
+        }
 
-                // MUST_NOT_CUT_LAYER (only when a deeper signal layer exists)
-                if( mustNotCut != UNDEFINED_LAYER && mustNotCutEntry != m_layer_name_map.end() )
-                {
-                    wxXmlNode* bd = appendNode( specNode, "Backdrill" );
-                    addAttribute( bd, "type", wxT( "MUST_NOT_CUT_LAYER" ) );
+        // MUST_NOT_CUT_LAYER (only when a deeper signal layer exists)
+        if( mustNotCut != UNDEFINED_LAYER && mustNotCutEntry != m_layer_name_map.end() )
+        {
+            wxXmlNode* bd = appendNode( specNode, "Backdrill" );
+            addAttribute( bd, "type", wxT( "MUST_NOT_CUT_LAYER" ) );
 
-                    wxXmlNode* p = appendNode( bd, "Property" );
-                    addAttribute( p, "layerOrGroupRef", mustNotCutEntry->second );
-                }
+            wxXmlNode* p = appendNode( bd, "Property" );
+            addAttribute( p, "layerOrGroupRef", mustNotCutEntry->second );
+        }
 
-                // MAX_STUB_LENGTH: the maximum residual copper allowed above/below the signal layers (ie:
-                // between the last signal layer and the must-cut layer).  KiCad has no explicit fabricator
-                // tolerance, so use half the dielectric thickness between must-cut and must-not-cut as a
-                // nominal midpoint. Falls back to zero if no inner signal exists.
-                int stubLength = 0;
+        // MAX_STUB_LENGTH: the maximum residual copper allowed above/below the signal layers (ie:
+        // between the last signal layer and the must-cut layer).  KiCad has no explicit fabricator
+        // tolerance, so use half the dielectric thickness between must-cut and must-not-cut as a
+        // nominal midpoint. Falls back to zero if no inner signal exists.
+        int stubLength = 0;
 
-                if( mustNotCut != UNDEFINED_LAYER )
-                {
-                    int dielectric = stackup.GetLayerDistance( aDrill.end, mustNotCut );
+        if( mustNotCut != UNDEFINED_LAYER )
+        {
+            int dielectric = stackup.GetLayerDistance( aDrill.end, mustNotCut );
 
-                    if( dielectric > 0 )
-                        stubLength = dielectric / 2;
-                }
+            if( dielectric > 0 )
+                stubLength = dielectric / 2;
+        }
 
-                {
-                    wxXmlNode* bd = appendNode( specNode, "Backdrill" );
-                    addAttribute( bd, "type", wxT( "MAX_STUB_LENGTH" ) );
+        {
+            wxXmlNode* bd = appendNode( specNode, "Backdrill" );
+            addAttribute( bd, "type", wxT( "MAX_STUB_LENGTH" ) );
 
-                    wxXmlNode* p = appendNode( bd, "Property" );
-                    addAttribute( p, "value", floatVal( m_scale * stubLength ) );
-                    addAttribute( p, "unit", propertyUnitForCadUnits( m_units_str ) );
-                }
+            wxXmlNode* p = appendNode( bd, "Property" );
+            addAttribute( p, "value", floatVal( m_scale * stubLength ) );
+            addAttribute( p, "unit", propertyUnitForCadUnits( m_units_str ) );
+        }
 
-                m_backdrill_spec_nodes[aSpecName] = specNode;
+        m_backdrill_spec_nodes[aSpecName] = specNode;
 
-                return aSpecName;
-            };
+        return aSpecName;
+    };
 
     int specIndex = m_backdrill_spec_index + 1;
 
@@ -3009,16 +2974,15 @@ void PCB_IO_IPC2581::addBackdrillSpecRefs( wxXmlNode* aHoleNode, const wxString&
     if( it == m_padstack_backdrill_specs.end() )
         return;
 
-    auto addRef =
-            [&]( const wxString& aSpecName )
-            {
-                if( aSpecName.IsEmpty() )
-                    return;
+    auto addRef = [&]( const wxString& aSpecName )
+    {
+        if( aSpecName.IsEmpty() )
+            return;
 
-                wxXmlNode* specRefNode = appendNode( aHoleNode, "SpecRef" );
-                addAttribute( specRefNode,  "id", aSpecName );
-                m_backdrill_spec_used.insert( aSpecName );
-            };
+        wxXmlNode* specRefNode = appendNode( aHoleNode, "SpecRef" );
+        addAttribute( specRefNode, "id", aSpecName );
+        m_backdrill_spec_used.insert( aSpecName );
+    };
 
     for( const wxString& specName : it->second )
         addRef( specName );
@@ -3030,64 +2994,59 @@ void PCB_IO_IPC2581::addPostMachiningSpecRefs( wxXmlNode* aHoleNode, const DRILL
     if( m_revision != IPC2581::REVISION::C || !m_cad_header_node || aOperation.IsBackdrill() )
         return;
 
-    auto addSide =
-            [&]( const DRILL_POST_MACHINING& aMachining, bool aFront )
+    auto addSide = [&]( const DRILL_POST_MACHINING& aMachining, bool aFront )
+    {
+        bool countersink = aMachining.m_Mode == PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK;
+        bool counterbore = aMachining.m_Mode == PAD_DRILL_POST_MACHINING_MODE::COUNTERBORE;
+
+        if( aMachining.m_Size <= 0 || ( !countersink && !counterbore ) )
+            return;
+
+        auto key = std::make_tuple( aFront, static_cast<int>( aMachining.m_Mode ), aMachining.m_Size,
+                                    counterbore ? aMachining.m_Depth : 0, countersink ? aMachining.m_Angle : 0 );
+        auto [it, inserted] = m_post_machining_specs.try_emplace( key );
+
+        if( inserted )
+        {
+            it->second = wxString::Format( countersink ? wxT( "CSK_%zu" ) : wxT( "CBORE_%zu" ),
+                                           m_post_machining_specs.size() );
+            wxXmlNode* spec = appendNode( m_cad_header_node, "Spec" );
+            addAttribute( spec, "name", it->second );
+
+            auto addValue = [&]( const wxString& aType, const wxString& aValue, const wxString& aUnit )
             {
-                bool countersink = aMachining.m_Mode == PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK;
-                bool counterbore = aMachining.m_Mode == PAD_DRILL_POST_MACHINING_MODE::COUNTERBORE;
-
-                if( aMachining.m_Size <= 0 || ( !countersink && !counterbore ) )
-                    return;
-
-                auto key = std::make_tuple( aFront,
-                                            static_cast<int>( aMachining.m_Mode ),
-                                            aMachining.m_Size,
-                                            counterbore ? aMachining.m_Depth : 0,
-                                            countersink ? aMachining.m_Angle : 0 );
-                auto [it, inserted] = m_post_machining_specs.try_emplace( key );
-
-                if( inserted )
-                {
-                    it->second = wxString::Format( countersink ? wxT( "CSK_%zu" ) : wxT( "CBORE_%zu" ),
-                                                   m_post_machining_specs.size() );
-                    wxXmlNode* spec = appendNode( m_cad_header_node, "Spec" );
-                    addAttribute( spec, "name", it->second );
-
-                    auto addValue =
-                            [&]( const wxString& aType, const wxString& aValue, const wxString& aUnit )
-                            {
-                                wxXmlNode* drill = appendNode( spec, "SecondaryDrill" );
-                                addAttribute( drill, "type", aType );
-                                wxXmlNode* property = appendNode( drill, "Property" );
-                                addAttribute( property, "value", aValue );
-                                addAttribute( property, "unit", aUnit );
-                            };
-
-                    wxString lengthUnit = propertyUnitForCadUnits( m_units_str );
-                    addValue( wxT( "MAJOR_DIAMETER" ), floatVal( m_scale * aMachining.m_Size ), lengthUnit );
-
-                    if( counterbore && aMachining.m_Depth > 0 )
-                        addValue( wxT( "DEPTH" ), floatVal( m_scale * aMachining.m_Depth ), lengthUnit );
-
-                    if( countersink && aMachining.m_Angle > 0 )
-                        addValue( wxT( "ANGLE" ), floatVal( aMachining.m_Angle / 10.0 ), wxT( "DEGREES" ) );
-
-                    wxXmlNode* side = appendNode( spec, "SecondaryDrill" );
-                    addAttribute( side, "type", "SIDE" );
-                    wxXmlNode* property = appendNode( side, "Property" );
-                    addAttribute( property, "text", aFront ? wxT( "TOP" ) : wxT( "BOTTOM" ) );
-
-                    if( ( counterbore && aMachining.m_Depth <= 0 ) || ( countersink && aMachining.m_Angle <= 0 ) )
-                    {
-                        wxXmlNode* other = appendNode( spec, "SecondaryDrill" );
-                        addAttribute( other, "type", "OTHER" );
-                        addAttribute( other, "comment", counterbore ? wxT( "COUNTERBORE" ) : wxT( "COUNTERSINK" ) );
-                    }
-                }
-
-                wxXmlNode* ref = appendNode( aHoleNode, "SpecRef" );
-                addAttribute( ref, "id", it->second );
+                wxXmlNode* drill = appendNode( spec, "SecondaryDrill" );
+                addAttribute( drill, "type", aType );
+                wxXmlNode* property = appendNode( drill, "Property" );
+                addAttribute( property, "value", aValue );
+                addAttribute( property, "unit", aUnit );
             };
+
+            wxString lengthUnit = propertyUnitForCadUnits( m_units_str );
+            addValue( wxT( "MAJOR_DIAMETER" ), floatVal( m_scale * aMachining.m_Size ), lengthUnit );
+
+            if( counterbore && aMachining.m_Depth > 0 )
+                addValue( wxT( "DEPTH" ), floatVal( m_scale * aMachining.m_Depth ), lengthUnit );
+
+            if( countersink && aMachining.m_Angle > 0 )
+                addValue( wxT( "ANGLE" ), floatVal( aMachining.m_Angle / 10.0 ), wxT( "DEGREES" ) );
+
+            wxXmlNode* side = appendNode( spec, "SecondaryDrill" );
+            addAttribute( side, "type", "SIDE" );
+            wxXmlNode* property = appendNode( side, "Property" );
+            addAttribute( property, "text", aFront ? wxT( "TOP" ) : wxT( "BOTTOM" ) );
+
+            if( ( counterbore && aMachining.m_Depth <= 0 ) || ( countersink && aMachining.m_Angle <= 0 ) )
+            {
+                wxXmlNode* other = appendNode( spec, "SecondaryDrill" );
+                addAttribute( other, "type", "OTHER" );
+                addAttribute( other, "comment", counterbore ? wxT( "COUNTERBORE" ) : wxT( "COUNTERSINK" ) );
+            }
+        }
+
+        wxXmlNode* ref = appendNode( aHoleNode, "SpecRef" );
+        addAttribute( ref, "id", it->second );
+    };
 
     addSide( aOperation.m_FrontPostMachining, true );
     addSide( aOperation.m_BackPostMachining, false );
@@ -3131,24 +3090,23 @@ bool PCB_IO_IPC2581::addPolygonNode( wxXmlNode* aParentNode, const SHAPE_LINE_CH
     if( aPolygon.PointCount() < 3 )
         return false;
 
-    auto make_node =
-            [&]()
-            {
-                polygonNode = appendNode( aParentNode, "Polygon" );
-                wxXmlNode* polybeginNode = appendNode( polygonNode, "PolyBegin" );
+    auto make_node = [&]()
+    {
+        polygonNode = appendNode( aParentNode, "Polygon" );
+        wxXmlNode* polybeginNode = appendNode( polygonNode, "PolyBegin" );
 
-                const std::vector<VECTOR2I>& pts = aPolygon.CPoints();
-                addXY( polybeginNode, pts[0] );
+        const std::vector<VECTOR2I>& pts = aPolygon.CPoints();
+        addXY( polybeginNode, pts[0] );
 
-                for( size_t ii = 1; ii < pts.size(); ++ii )
-                {
-                    wxXmlNode* polyNode = appendNode( polygonNode, "PolyStepSegment" );
-                    addXY( polyNode, pts[ii] );
-                }
+        for( size_t ii = 1; ii < pts.size(); ++ii )
+        {
+            wxXmlNode* polyNode = appendNode( polygonNode, "PolyStepSegment" );
+            addXY( polyNode, pts[ii] );
+        }
 
-                wxXmlNode* polyendNode = appendNode( polygonNode, "PolyStepSegment" );
-                addXY( polyendNode, pts[0] );
-            };
+        wxXmlNode* polyendNode = appendNode( polygonNode, "PolyStepSegment" );
+        addXY( polyendNode, pts[0] );
+    };
 
     // Allow the case where we don't want line/fill information in the polygon
     if( aFillType == FILL_T::NO_FILL )
@@ -3237,8 +3195,8 @@ bool PCB_IO_IPC2581::addOutlineNode( wxXmlNode* aParentNode, const SHAPE_POLY_SE
 }
 
 
-bool PCB_IO_IPC2581::addContourNode( wxXmlNode* aParentNode, const SHAPE_POLY_SET& aPolySet,
-                                     int aOutline, FILL_T aFillType, int aWidth, LINE_STYLE aDashType )
+bool PCB_IO_IPC2581::addContourNode( wxXmlNode* aParentNode, const SHAPE_POLY_SET& aPolySet, int aOutline,
+                                     FILL_T aFillType, int aWidth, LINE_STYLE aDashType )
 {
     if( aPolySet.OutlineCount() < ( aOutline + 1 ) )
         return false;
@@ -3317,15 +3275,14 @@ wxXmlNode* PCB_IO_IPC2581::addPackage( wxXmlNode* aContentNode, FOOTPRINT* aFp )
     if( fp->IsFlipped() )
         fp->Flip( fp->GetPosition(), FLIP_DIRECTION::TOP_BOTTOM );
 
-    size_t hash = hash_fp_item( fp.get(), HASH_POS | RELATIVE_TO_PARENT_COORDS );
-    wxString name = genString( wxString::Format( "%s_%zu",
-                                                 fp->GetFPID().GetLibItemName().wx_str(),
-                                                 m_footprint_dict.size() + 1 ) );
+    size_t   hash = hash_fp_item( fp.get(), HASH_POS | RELATIVE_TO_PARENT_COORDS );
+    wxString name = genString(
+            wxString::Format( "%s_%zu", fp->GetFPID().GetLibItemName().wx_str(), m_footprint_dict.size() + 1 ) );
 
-    auto [ iter, success ] = m_footprint_dict.emplace( hash, name );
+    auto [iter, success] = m_footprint_dict.emplace( hash, name );
 
     if( !suppressed( IPC2581::SUPPRESS::COMPONENT_PACKAGEREF ) )
-        addAttribute( aContentNode,  "packageRef", iter->second );
+        addAttribute( aContentNode, "packageRef", iter->second );
 
     // The BOM needs the name but the geometry below goes into the shape dictionaries
     // The export removes the Package thus it must not keep the geometry
@@ -3337,26 +3294,26 @@ wxXmlNode* PCB_IO_IPC2581::addPackage( wxXmlNode* aContentNode, FOOTPRINT* aFp )
     wxXmlNode* packageNode = new wxXmlNode( wxXML_ELEMENT_NODE, "Package" );
     wxXmlNode* otherSideViewNode = nullptr; // Only set this if we have elements on the back side
 
-    addAttribute( packageNode,  "name", name );
-    addAttribute( packageNode,  "type", "OTHER" ); // TODO: Replace with actual package type once we encode this
+    addAttribute( packageNode, "name", name );
+    addAttribute( packageNode, "type", "OTHER" ); // TODO: Replace with actual package type once we encode this
 
     // We don't specially identify pin 1 in our footprints, so we need to guess
     if( fp->FindPadByNumber( "1" ) )
-        addAttribute( packageNode,  "pinOne", "1" );
-    else if ( fp->FindPadByNumber( "A1" ) )
-        addAttribute( packageNode,  "pinOne", "A1" );
-    else if ( fp->FindPadByNumber( "A" ) )
-        addAttribute( packageNode,  "pinOne", "A" );
-    else if ( fp->FindPadByNumber( "a" ) )
-        addAttribute( packageNode,  "pinOne", "a" );
-    else if ( fp->FindPadByNumber( "a1" ) )
-        addAttribute( packageNode,  "pinOne", "a1" );
-    else if ( fp->FindPadByNumber( "Anode" ) )
-        addAttribute( packageNode,  "pinOne", "Anode" );
-    else if ( fp->FindPadByNumber( "ANODE" ) )
-        addAttribute( packageNode,  "pinOne", "ANODE" );
+        addAttribute( packageNode, "pinOne", "1" );
+    else if( fp->FindPadByNumber( "A1" ) )
+        addAttribute( packageNode, "pinOne", "A1" );
+    else if( fp->FindPadByNumber( "A" ) )
+        addAttribute( packageNode, "pinOne", "A" );
+    else if( fp->FindPadByNumber( "a" ) )
+        addAttribute( packageNode, "pinOne", "a" );
+    else if( fp->FindPadByNumber( "a1" ) )
+        addAttribute( packageNode, "pinOne", "a1" );
+    else if( fp->FindPadByNumber( "Anode" ) )
+        addAttribute( packageNode, "pinOne", "Anode" );
+    else if( fp->FindPadByNumber( "ANODE" ) )
+        addAttribute( packageNode, "pinOne", "ANODE" );
     else
-        addAttribute( packageNode,  "pinOne", "UNKNOWN" );
+        addAttribute( packageNode, "pinOne", "UNKNOWN" );
 
     // Infer pinOneOrientation from pin 1 position relative to package centroid.
     // IPC-2581C 8.2.3.6 requires a comment attribute when OTHER is used.
@@ -3409,10 +3366,8 @@ wxXmlNode* PCB_IO_IPC2581::addPackage( wxXmlNode* aContentNode, FOOTPRINT* aFp )
 
     // After normalization: F_CrtYd is top, B_CrtYd is bottom.
     // For bottom components (wasFlipped), these are swapped from original orientation.
-    const SHAPE_POLY_SET& courtyard_primary = wasFlipped ? fp->GetCourtyard( B_CrtYd )
-                                                         : fp->GetCourtyard( F_CrtYd );
-    const SHAPE_POLY_SET& courtyard_other = wasFlipped ? fp->GetCourtyard( F_CrtYd )
-                                                       : fp->GetCourtyard( B_CrtYd );
+    const SHAPE_POLY_SET& courtyard_primary = wasFlipped ? fp->GetCourtyard( B_CrtYd ) : fp->GetCourtyard( F_CrtYd );
+    const SHAPE_POLY_SET& courtyard_other = wasFlipped ? fp->GetCourtyard( F_CrtYd ) : fp->GetCourtyard( B_CrtYd );
 
     if( courtyard_primary.OutlineCount() > 0 )
     {
@@ -3435,8 +3390,8 @@ wxXmlNode* PCB_IO_IPC2581::addPackage( wxXmlNode* aContentNode, FOOTPRINT* aFp )
     }
 
     wxXmlNode* pickupPointNode = appendNode( packageNode, "PickupPoint" );
-    addAttribute( pickupPointNode,  "x", "0.0" );
-    addAttribute( pickupPointNode,  "y", "0.0" );
+    addAttribute( pickupPointNode, "x", "0.0" );
+    addAttribute( pickupPointNode, "y", "0.0" );
 
     std::map<PCB_LAYER_ID, std::map<bool, std::vector<BOARD_ITEM*>>> elements;
 
@@ -3468,52 +3423,50 @@ wxXmlNode* PCB_IO_IPC2581::addPackage( wxXmlNode* aContentNode, FOOTPRINT* aFp )
         elements[item->GetLayer()][is_abs].push_back( item );
     }
 
-    auto add_base_node =
-            [&]( PCB_LAYER_ID aLayer ) -> wxXmlNode*
-            {
-                wxXmlNode* parent = packageNode;
+    auto add_base_node = [&]( PCB_LAYER_ID aLayer ) -> wxXmlNode*
+    {
+        wxXmlNode* parent = packageNode;
 
-                // Determine if this layer content should go in OtherSideView.
-                // Per IPC-2581C, OtherSideView contains geometry visible from the opposite
-                // side of the package body from the primary view.
-                //
-                // For non-flipped (top) components: B_SilkS/B_Fab → OtherSideView
-                // For flipped (bottom) components after normalization: F_SilkS/F_Fab → OtherSideView
-                //   (because after flip, B_SilkS/B_Fab contains the original primary graphics)
-                bool is_other_side = wasFlipped ? ( aLayer == F_SilkS || aLayer == F_Fab )
-                                                : ( aLayer == B_SilkS || aLayer == B_Fab );
+        // Determine if this layer content should go in OtherSideView.
+        // Per IPC-2581C, OtherSideView contains geometry visible from the opposite
+        // side of the package body from the primary view.
+        //
+        // For non-flipped (top) components: B_SilkS/B_Fab → OtherSideView
+        // For flipped (bottom) components after normalization: F_SilkS/F_Fab → OtherSideView
+        //   (because after flip, B_SilkS/B_Fab contains the original primary graphics)
+        bool is_other_side =
+                wasFlipped ? ( aLayer == F_SilkS || aLayer == F_Fab ) : ( aLayer == B_SilkS || aLayer == B_Fab );
 
-                if( is_other_side && m_revision == IPC2581::REVISION::C )
-                {
-                    if( !otherSideViewNode )
-                        otherSideViewNode = new wxXmlNode( wxXML_ELEMENT_NODE, "OtherSideView" );
+        if( is_other_side && m_revision == IPC2581::REVISION::C )
+        {
+            if( !otherSideViewNode )
+                otherSideViewNode = new wxXmlNode( wxXML_ELEMENT_NODE, "OtherSideView" );
 
-                    parent = otherSideViewNode;
-                }
+            parent = otherSideViewNode;
+        }
 
-                wxString nodeName;
+        wxString nodeName;
 
-                if( aLayer == F_SilkS || aLayer == B_SilkS )
-                    nodeName = "SilkScreen";
-                else if( aLayer == F_Fab || aLayer == B_Fab )
-                    nodeName = "AssemblyDrawing";
-                else
-                    wxASSERT( false );
+        if( aLayer == F_SilkS || aLayer == B_SilkS )
+            nodeName = "SilkScreen";
+        else if( aLayer == F_Fab || aLayer == B_Fab )
+            nodeName = "AssemblyDrawing";
+        else
+            wxASSERT( false );
 
-                wxXmlNode* new_node = appendNode( parent, nodeName );
-                return new_node;
-            };
+        wxXmlNode* new_node = appendNode( parent, nodeName );
+        return new_node;
+    };
 
-    auto add_marking_node =
-            [&]( wxXmlNode* aNode ) -> wxXmlNode*
-            {
-                wxXmlNode* marking_node = appendNode( aNode, "Marking" );
-                addAttribute( marking_node,  "markingUsage", "NONE" );
-                return marking_node;
-            };
+    auto add_marking_node = [&]( wxXmlNode* aNode ) -> wxXmlNode*
+    {
+        wxXmlNode* marking_node = appendNode( aNode, "Marking" );
+        addAttribute( marking_node, "markingUsage", "NONE" );
+        return marking_node;
+    };
 
     std::map<PCB_LAYER_ID, wxXmlNode*> layer_nodes;
-    std::map<PCB_LAYER_ID, BOX2I> layer_bbox;
+    std::map<PCB_LAYER_ID, BOX2I>      layer_bbox;
 
     for( PCB_LAYER_ID layer : { F_Fab, B_Fab } )
     {
@@ -3531,7 +3484,7 @@ wxXmlNode* PCB_IO_IPC2581::addPackage( wxXmlNode* aContentNode, FOOTPRINT* aFp )
         wxXmlNode* layer_node = add_base_node( layer );
         wxXmlNode* marking_node = add_marking_node( layer_node );
         wxXmlNode* group_node = appendNode( marking_node, "UserSpecial" );
-        bool update_bbox = false;
+        bool       update_bbox = false;
 
         if( layer == F_Fab || layer == B_Fab )
         {
@@ -3615,7 +3568,7 @@ wxXmlNode* PCB_IO_IPC2581::addPackage( wxXmlNode* aContentNode, FOOTPRINT* aFp )
         {
             wxXmlNode* outlineNode = insertNode( layer_nodes[layer], "Outline" );
 
-            SHAPE_LINE_CHAIN outline;
+            SHAPE_LINE_CHAIN      outline;
             std::vector<VECTOR2I> points( 4 );
             points[0] = bbox.GetPosition();
             points[2] = bbox.GetEnd();
@@ -3634,36 +3587,36 @@ wxXmlNode* PCB_IO_IPC2581::addPackage( wxXmlNode* aContentNode, FOOTPRINT* aFp )
 
     for( size_t ii = 0; ii < fp->Pads().size(); ++ii )
     {
-        PAD* pad = fp->Pads()[ii];
-        FAB_PIN fabPin = MakeFabPin( *pad, ii );
-        wxString pin_name = sanitizeId( fabPin.m_name );
+        PAD*       pad = fp->Pads()[ii];
+        FAB_PIN    fabPin = MakeFabPin( *pad, ii );
+        wxString   pin_name = sanitizeId( fabPin.m_name );
         wxXmlNode* pinNode = nullptr;
 
-        auto [ it, inserted ] = pin_nodes.emplace( pin_name, nullptr );
+        auto [it, inserted] = pin_nodes.emplace( pin_name, nullptr );
 
         if( inserted )
         {
             pinNode = appendNode( packageNode, "Pin" );
             it->second = pinNode;
 
-            addAttribute( pinNode,  "number", pin_name );
+            addAttribute( pinNode, "number", pin_name );
 
             switch( fabPin.m_electrical )
             {
             case FAB_ELECTRICAL::MECHANICAL: addAttribute( pinNode, "electricalType", "MECHANICAL" ); break;
             case FAB_ELECTRICAL::ELECTRICAL: addAttribute( pinNode, "electricalType", "ELECTRICAL" ); break;
-            case FAB_ELECTRICAL::UNDEFINED:  addAttribute( pinNode, "electricalType", "UNDEFINED" );  break;
+            case FAB_ELECTRICAL::UNDEFINED: addAttribute( pinNode, "electricalType", "UNDEFINED" ); break;
             }
 
             if( pad->HasHole() )
-                addAttribute( pinNode,  "type", "THRU" );
+                addAttribute( pinNode, "type", "THRU" );
             else
-                addAttribute( pinNode,  "type", "SURFACE" );
+                addAttribute( pinNode, "type", "SURFACE" );
 
-            if( pad->GetFPRelativeOrientation() != ANGLE_0 )//|| fp->IsFlipped() )
+            if( pad->GetFPRelativeOrientation() != ANGLE_0 ) //|| fp->IsFlipped() )
             {
                 wxXmlNode* xformNode = appendNode( pinNode, "Xform" );
-                EDA_ANGLE pad_angle = pad->GetFPRelativeOrientation().Normalize();
+                EDA_ANGLE  pad_angle = pad->GetFPRelativeOrientation().Normalize();
 
                 if( fp->IsFlipped() )
                     pad_angle = pad_angle.Invert().Normalize();
@@ -3693,7 +3646,7 @@ void PCB_IO_IPC2581::generateComponents( wxXmlNode* aStepNode )
 {
     std::vector<wxXmlNode*> componentNodes;
     std::vector<wxXmlNode*> packageNodes;
-    std::set<wxString> packageNames;
+    std::set<wxString>      packageNames;
 
     bool generate_unique = m_OEMRef.empty();
 
@@ -3710,7 +3663,7 @@ void PCB_IO_IPC2581::generateComponents( wxXmlNode* aStepNode )
         wxXmlNode* componentNode = new wxXmlNode( wxXML_ELEMENT_NODE, "Component" );
 
         if( refDesEmitted() )
-            addAttribute( componentNode,  "refDes", componentName( fp ) );
+            addAttribute( componentNode, "refDes", componentName( fp ) );
 
         // addPackage gets a copy without the duplicates
         // Thus it records only the first footprint of each Package
@@ -3729,10 +3682,8 @@ void PCB_IO_IPC2581::generateComponents( wxXmlNode* aStepNode )
 
         if( name.IsEmpty() )
         {
-            name = wxString::Format( "%s_%s_%s",
-                                     fp->GetFPID().GetFullLibraryName(),
-                                     fp->GetFPID().GetLibItemName().wx_str(),
-                                     row.Value() );
+            name = wxString::Format( "%s_%s_%s", fp->GetFPID().GetFullLibraryName(),
+                                     fp->GetFPID().GetLibItemName().wx_str(), row.Value() );
         }
 
         if( !m_OEMRef_dict.emplace( fp, name ).second )
@@ -3741,15 +3692,15 @@ void PCB_IO_IPC2581::generateComponents( wxXmlNode* aStepNode )
                     RPT_SEVERITY_ERROR );
         }
 
-        addAttribute( componentNode,  "part", genString( name, "REF" ) );
-        addAttribute( componentNode,  "layerRef", m_layer_name_map[fp->GetLayer()] );
+        addAttribute( componentNode, "part", genString( name, "REF" ) );
+        addAttribute( componentNode, "layerRef", m_layer_name_map[fp->GetLayer()] );
 
         if( row.m_mount == FAB_MOUNT::THT )
-            addAttribute( componentNode,  "mountType", "THMT" );
+            addAttribute( componentNode, "mountType", "THMT" );
         else if( row.m_mount == FAB_MOUNT::SMT )
-            addAttribute( componentNode,  "mountType", "SMT" );
+            addAttribute( componentNode, "mountType", "SMT" );
         else
-            addAttribute( componentNode,  "mountType", "OTHER" );
+            addAttribute( componentNode, "mountType", "OTHER" );
 
         if( fp->GetOrientation() != ANGLE_0 || fp->IsFlipped() )
         {
@@ -3764,7 +3715,7 @@ void PCB_IO_IPC2581::generateComponents( wxXmlNode* aStepNode )
                 addAttribute( xformNode, "rotation", floatVal( fp_angle.AsDegrees(), 2 ) );
 
             if( fp->IsFlipped() )
-                addAttribute( xformNode,  "mirror", "true" );
+                addAttribute( xformNode, "mirror", "true" );
         }
 
         addLocationNode( componentNode, fp->GetPosition().x, fp->GetPosition().y );
@@ -3774,31 +3725,30 @@ void PCB_IO_IPC2581::generateComponents( wxXmlNode* aStepNode )
 
     // The loop above fills the dictionaries that the BOM and the LogicalNet read
     // Thus it always runs and only the attachments below use the function mode
-    auto attachOrDrop =
-            [&]( std::vector<wxXmlNode*>& aNodes, IPC2581::SECTION aSection, bool aInsert )
+    auto attachOrDrop = [&]( std::vector<wxXmlNode*>& aNodes, IPC2581::SECTION aSection, bool aInsert )
+    {
+        bool keep = included( aSection );
+
+        for( wxXmlNode*& node : aNodes )
+        {
+            if( !keep )
             {
-                bool keep = included( aSection );
+                deleteNode( node );
+            }
+            else if( aInsert )
+            {
+                insertNode( aStepNode, node );
+                m_last_padstack = node;
+            }
+            else
+            {
+                aStepNode->AddChild( node );
+            }
+        }
 
-                for( wxXmlNode*& node : aNodes )
-                {
-                    if( !keep )
-                    {
-                        deleteNode( node );
-                    }
-                    else if( aInsert )
-                    {
-                        insertNode( aStepNode, node );
-                        m_last_padstack = node;
-                    }
-                    else
-                    {
-                        aStepNode->AddChild( node );
-                    }
-                }
-
-                if( !keep )
-                    aNodes.clear();
-            };
+        if( !keep )
+            aNodes.clear();
+    };
 
     attachOrDrop( m_padstacks, IPC2581::SECTION::PADSTACKS, true );
     attachOrDrop( packageNodes, IPC2581::SECTION::PACKAGES, false );
@@ -3810,19 +3760,19 @@ void PCB_IO_IPC2581::generateLogicalNets( wxXmlNode* aStepNode )
 {
     reportPhase( _( "Generating logical netlist" ) );
 
-    for( auto& [ net, pin_pair] : m_net_pin_dict )
+    for( auto& [net, pin_pair] : m_net_pin_dict )
     {
         wxXmlNode* netNode = appendNode( aStepNode, "LogicalNet" );
-        addAttribute( netNode,  "name", netName( m_board->GetNetInfo().GetNetItem( net )->GetNetname() ) ) ;
+        addAttribute( netNode, "name", netName( m_board->GetNetInfo().GetNetItem( net )->GetNetname() ) );
 
         for( auto& [cmp, pin] : pin_pair )
         {
             wxXmlNode* netPinNode = appendNode( netNode, "PinRef" );
 
             if( !suppressed( IPC2581::SUPPRESS::PINREF_COMPONENTREF ) && refDesEmitted() )
-                addAttribute( netPinNode,  "componentRef", cmp );
+                addAttribute( netPinNode, "componentRef", cmp );
 
-            addAttribute( netPinNode,  "pin", pin );
+            addAttribute( netPinNode, "pin", pin );
         }
         //TODO: Finish
     }
@@ -3854,23 +3804,22 @@ void PCB_IO_IPC2581::generatePhyNetGroup( wxXmlNode* aStepNode )
 
     // Section 8.2.3.9.1 makes a physical net point a location that you can probe
     // Thus only a feature on an outer layer applies
-    auto exposure =
-            []( const FAB_TEST_POINT& aPoint ) -> wxString
-            {
-                bool frontOpen = !aPoint.m_front || aPoint.m_frontMask;
-                bool backOpen = !aPoint.m_back || aPoint.m_backMask;
+    auto exposure = []( const FAB_TEST_POINT& aPoint ) -> wxString
+    {
+        bool frontOpen = !aPoint.m_front || aPoint.m_frontMask;
+        bool backOpen = !aPoint.m_back || aPoint.m_backMask;
 
-                if( frontOpen && backOpen )
-                    return wxT( "EXPOSED" );
+        if( frontOpen && backOpen )
+            return wxT( "EXPOSED" );
 
-                if( backOpen )
-                    return wxT( "COVERED_PRIMARY" );
+        if( backOpen )
+            return wxT( "COVERED_PRIMARY" );
 
-                if( frontOpen )
-                    return wxT( "COVERED_SECONDARY" );
+        if( frontOpen )
+            return wxT( "COVERED_SECONDARY" );
 
-                return wxT( "COVERED" );
-            };
+        return wxT( "COVERED" );
+    };
 
     // Keep IPC-2581's pad-first order within each physical net
     for( bool wantPad : { true, false } )
@@ -3878,8 +3827,7 @@ void PCB_IO_IPC2581::generatePhyNetGroup( wxXmlNode* aStepNode )
         for( const FAB_TEST_POINT& testPoint : testPoints )
         {
             // Buried vias and inner-only pads cannot be probed
-            if( ( testPoint.m_pad != nullptr ) != wantPad
-                || testPoint.m_netCode <= 0
+            if( ( testPoint.m_pad != nullptr ) != wantPad || testPoint.m_netCode <= 0
                 || ( !testPoint.m_front && !testPoint.m_back ) )
             {
                 continue;
@@ -3956,9 +3904,9 @@ void PCB_IO_IPC2581::generatePhyNetGroup( wxXmlNode* aStepNode )
 
 void PCB_IO_IPC2581::generateLayerFeatures( wxXmlNode* aStepNode )
 {
-    LSEQ layers = m_board->GetEnabledLayers().Seq();
+    LSEQ                layers = m_board->GetEnabledLayers().Seq();
     const NETINFO_LIST& nets = m_board->GetNetInfo();
-    FAB_LAYER_INDEX index( *m_board );
+    FAB_LAYER_INDEX     index( *m_board );
 
     for( PCB_LAYER_ID layer : layers )
     {
@@ -3970,25 +3918,23 @@ void PCB_IO_IPC2581::generateLayerFeatures( wxXmlNode* aStepNode )
 
 
         wxXmlNode* layerNode = appendNode( aStepNode, "LayerFeature" );
-        addAttribute( layerNode,  "layerRef", m_layer_name_map[layer] );
+        addAttribute( layerNode, "layerRef", m_layer_name_map[layer] );
 
         const FAB_LAYER_INDEX::NET_ITEMS& netsOnLayer = index.Items( layer );
 
-        auto process_net =
-                [&]( int net )
-                {
-                    auto netItems = netsOnLayer.find( net );
+        auto process_net = [&]( int net )
+        {
+            auto netItems = netsOnLayer.find( net );
 
-                    if( netItems == netsOnLayer.end() || netItems->second.empty() )
-                        return;
+            if( netItems == netsOnLayer.end() || netItems->second.empty() )
+                return;
 
-                    generateLayerSetNet( layerNode, layer, netItems->second );
-                };
+            generateLayerSetNet( layerNode, layer, netItems->second );
+        };
 
         for( const NETINFO_ITEM* net : nets )
         {
-            tickProgress( wxString::Format( _( "Exporting layer %s, net %s" ),
-                                            m_board->GetLayerName( layer ),
+            tickProgress( wxString::Format( _( "Exporting layer %s, net %s" ), m_board->GetLayerName( layer ),
                                             net->GetNetname() ) );
 
             process_net( net->GetNetCode() );
@@ -4019,7 +3965,7 @@ void PCB_IO_IPC2581::generateLayerSetDrill( wxXmlNode* aLayerNode )
         {
             if( item->Type() == PCB_VIA_T )
             {
-                PCB_VIA* via = static_cast<PCB_VIA*>( item );
+                PCB_VIA*               via = static_cast<PCB_VIA*>( item );
                 const DRILL_OPERATION* operation = m_fabDrillModel->Find( span, via );
 
                 if( !operation )
@@ -4034,24 +3980,24 @@ void PCB_IO_IPC2581::generateLayerSetDrill( wxXmlNode* aLayerNode )
                 }
 
                 wxXmlNode* padNode = appendNode( layerNode, "Set" );
-                addAttribute( padNode,  "geometry", it->second );
+                addAttribute( padNode, "geometry", it->second );
 
                 if( via->GetNetCode() > 0 )
-                    addAttribute( padNode,  "net", netName( via->GetNetname() ) );
+                    addAttribute( padNode, "net", netName( via->GetNetname() ) );
 
                 wxXmlNode* holeNode = appendNode( padNode, "Hole" );
-                addAttribute( holeNode,  "name", wxString::Format( "H%d", hole_count++ ) );
-                addAttribute( holeNode,  "diameter", floatVal( m_scale * operation->m_Diameter ) );
-                addAttribute( holeNode,  "platingStatus", "VIA" );
-                addAttribute( holeNode,  "plusTol", "0.0" );
-                addAttribute( holeNode,  "minusTol", "0.0" );
+                addAttribute( holeNode, "name", wxString::Format( "H%d", hole_count++ ) );
+                addAttribute( holeNode, "diameter", floatVal( m_scale * operation->m_Diameter ) );
+                addAttribute( holeNode, "platingStatus", "VIA" );
+                addAttribute( holeNode, "plusTol", "0.0" );
+                addAttribute( holeNode, "minusTol", "0.0" );
                 addXY( holeNode, via->GetPosition() );
                 addBackdrillSpecRefs( holeNode, it->second );
                 addPostMachiningSpecRefs( holeNode, *operation );
             }
             else if( item->Type() == PCB_PAD_T )
             {
-                PAD* pad = static_cast<PAD*>( item );
+                PAD*                   pad = static_cast<PAD*>( item );
                 const DRILL_OPERATION* operation = m_fabDrillModel->Find( span, pad, true );
 
                 if( !operation )
@@ -4067,16 +4013,16 @@ void PCB_IO_IPC2581::generateLayerSetDrill( wxXmlNode* aLayerNode )
                 }
 
                 wxXmlNode* padNode = appendNode( layerNode, "Set" );
-                addAttribute( padNode,  "geometry", it->second );
+                addAttribute( padNode, "geometry", it->second );
 
                 if( pad->GetNetCode() > 0 )
-                    addAttribute( padNode,  "net", netName( pad->GetNetname() ) );
+                    addAttribute( padNode, "net", netName( pad->GetNetname() ) );
 
                 wxXmlNode* holeNode = appendNode( padNode, "Hole" );
                 addAttribute( holeNode, "name", wxString::Format( "H%d", hole_count++ ) );
                 addAttribute( holeNode, "diameter", floatVal( m_scale * operation->m_Diameter ) );
-                addAttribute( holeNode, "platingStatus", pad->GetAttribute() == PAD_ATTRIB::PTH ? "PLATED"
-                                                                                                : "NONPLATED" );
+                addAttribute( holeNode, "platingStatus",
+                              pad->GetAttribute() == PAD_ATTRIB::PTH ? "PLATED" : "NONPLATED" );
                 addAttribute( holeNode, "plusTol", "0.0" );
                 addAttribute( holeNode, "minusTol", "0.0" );
                 addXY( holeNode, pad->GetPosition() );
@@ -4115,7 +4061,7 @@ void PCB_IO_IPC2581::generateLayerSetDrill( wxXmlNode* aLayerNode )
 void PCB_IO_IPC2581::generateLayerSetNet( wxXmlNode* aLayerNode, PCB_LAYER_ID aLayer,
                                           const std::vector<BOARD_ITEM*>& aItems )
 {
-    auto it = aItems.begin();
+    auto       it = aItems.begin();
     wxXmlNode* layerSetNode = appendNode( aLayerNode, "Set" );
     wxXmlNode* featureSetNode = appendNode( layerSetNode, "Features" );
     wxXmlNode* specialNode = appendNode( featureSetNode, "UserSpecial" );
@@ -4132,267 +4078,260 @@ void PCB_IO_IPC2581::generateLayerSetNet( wxXmlNode* aLayerNode, PCB_LAYER_ID aL
 
     bool teardrop_warning = false;
 
-    if( BOARD_CONNECTED_ITEM* item = dynamic_cast<BOARD_CONNECTED_ITEM*>( *it );
-        IsCopperLayer( aLayer ) && item )
+    if( BOARD_CONNECTED_ITEM* item = dynamic_cast<BOARD_CONNECTED_ITEM*>( *it ); IsCopperLayer( aLayer ) && item )
     {
         if( item->GetNetCode() > 0 )
             addAttribute( layerSetNode, "net", netName( item->GetNetname() ) );
     }
 
-    auto add_track =
-            [&]( PCB_TRACK* track )
-            {
-                if( track->Type() == PCB_TRACE_T )
-                {
-                    PCB_SHAPE shape( nullptr, SHAPE_T::SEGMENT );
-                    shape.SetStart( track->GetStart() );
-                    shape.SetEnd( track->GetEnd() );
-                    shape.SetWidth( FabTrackWidth( *track, aLayer ) );
-                    addShape( specialNode, shape );
-                }
-                else if( track->Type() == PCB_ARC_T )
-                {
-                    const PCB_ARC* arc = static_cast<const PCB_ARC*>( track );
+    auto add_track = [&]( PCB_TRACK* track )
+    {
+        if( track->Type() == PCB_TRACE_T )
+        {
+            PCB_SHAPE shape( nullptr, SHAPE_T::SEGMENT );
+            shape.SetStart( track->GetStart() );
+            shape.SetEnd( track->GetEnd() );
+            shape.SetWidth( FabTrackWidth( *track, aLayer ) );
+            addShape( specialNode, shape );
+        }
+        else if( track->Type() == PCB_ARC_T )
+        {
+            const PCB_ARC* arc = static_cast<const PCB_ARC*>( track );
 
-                    // Too small arcs cannot be really handled: arc center (and arc radius)
-                    // cannot be safely computed
-                    if( !arc->IsDegenerated( 10 /* in IU */ ) )
-                    {
-                        PCB_SHAPE shape( nullptr, SHAPE_T::ARC );
-                        shape.SetArcGeometry( arc->GetStart(), arc->GetMid(), arc->GetEnd() );
-                        shape.SetWidth( FabTrackWidth( *arc, aLayer ) );
-                        addShape( specialNode, shape );
-                    }
-                    else
-                    {
-                        // Approximate this very small arc by a segment.
-                        PCB_SHAPE shape( nullptr, SHAPE_T::SEGMENT );
-                        shape.SetStart( track->GetStart() );
-                        shape.SetEnd( track->GetEnd() );
-                        shape.SetWidth( FabTrackWidth( *track, aLayer ) );
-                        addShape( specialNode, shape );
-                    }
+            // Too small arcs cannot be really handled: arc center (and arc radius)
+            // cannot be safely computed
+            if( !arc->IsDegenerated( 10 /* in IU */ ) )
+            {
+                PCB_SHAPE shape( nullptr, SHAPE_T::ARC );
+                shape.SetArcGeometry( arc->GetStart(), arc->GetMid(), arc->GetEnd() );
+                shape.SetWidth( FabTrackWidth( *arc, aLayer ) );
+                addShape( specialNode, shape );
+            }
+            else
+            {
+                // Approximate this very small arc by a segment.
+                PCB_SHAPE shape( nullptr, SHAPE_T::SEGMENT );
+                shape.SetStart( track->GetStart() );
+                shape.SetEnd( track->GetEnd() );
+                shape.SetWidth( FabTrackWidth( *track, aLayer ) );
+                addShape( specialNode, shape );
+            }
+        }
+        else
+        {
+            if( !viaSetNode )
+            {
+                if( !has_pad )
+                {
+                    viaSetNode = layerSetNode;
+                    has_via = true;
                 }
                 else
                 {
-                    if( !viaSetNode )
-                    {
-                        if( !has_pad )
-                        {
-                            viaSetNode = layerSetNode;
-                            has_via = true;
-                        }
-                        else
-                        {
-                            viaSetNode = appendNode( layerSetNode, "Set" );
+                    viaSetNode = appendNode( layerSetNode, "Set" );
 
-                            if( track->GetNetCode() > 0 )
-                                addAttribute( viaSetNode,  "net", netName( track->GetNetname() ) );
-                        }
-
-                        addAttribute( viaSetNode,  "padUsage", "VIA" );
-                    }
-
-                    addVia( viaSetNode, static_cast<PCB_VIA*>( track ), aLayer );
+                    if( track->GetNetCode() > 0 )
+                        addAttribute( viaSetNode, "net", netName( track->GetNetname() ) );
                 }
-            };
 
-    auto add_zone =
-            [&]( ZONE* zone )
+                addAttribute( viaSetNode, "padUsage", "VIA" );
+            }
+
+            addVia( viaSetNode, static_cast<PCB_VIA*>( track ), aLayer );
+        }
+    };
+
+    auto add_zone = [&]( ZONE* zone )
+    {
+        wxXmlNode* zoneFeatureNode = specialNode;
+
+        if( zone->IsTeardropArea() )
+        {
+            if( m_revision == IPC2581::REVISION::C )
             {
-                wxXmlNode* zoneFeatureNode = specialNode;
-
-                if( zone->IsTeardropArea() )
+                if( !teardropFeatureSetNode )
                 {
-                    if( m_revision == IPC2581::REVISION::C )
-                    {
-                        if( !teardropFeatureSetNode )
-                        {
-                            teardropLayerSetNode = appendNode( aLayerNode, "Set" );
-                            addAttribute( teardropLayerSetNode,  "geometryUsage", "TEARDROP" );
+                    teardropLayerSetNode = appendNode( aLayerNode, "Set" );
+                    addAttribute( teardropLayerSetNode, "geometryUsage", "TEARDROP" );
 
-                            if( zone->GetNetCode() > 0 )
-                                addAttribute( teardropLayerSetNode,  "net", netName( zone->GetNetname() ) );
+                    if( zone->GetNetCode() > 0 )
+                        addAttribute( teardropLayerSetNode, "net", netName( zone->GetNetname() ) );
 
-                            wxXmlNode* new_teardrops = appendNode( teardropLayerSetNode, "Features" );
-                            addLocationNode( new_teardrops, 0.0, 0.0 );
-                            teardropFeatureSetNode = appendNode( new_teardrops, "UserSpecial" );
-                        }
-
-                        zoneFeatureNode = teardropFeatureSetNode;
-                    }
-                    else if( !teardrop_warning )
-                    {
-                        Report( _( "Teardrops are not supported in IPC-2581 revision B; they were exported as zones." ),
-                                RPT_SEVERITY_WARNING );
-                        teardrop_warning = true;
-                    }
-                }
-                else
-                {
-                    if( FOOTPRINT* fp = zone->GetParentFootprint() )
-                    {
-                        wxXmlNode* tempSetNode = appendNode( aLayerNode, "Set" );
-                        wxString refDes = componentName( fp );
-
-                        if( componentRefEmitted() )
-                            addAttribute( tempSetNode,  "componentRef", refDes );
-
-                        wxXmlNode* newFeatures = appendNode( tempSetNode, "Features" );
-                        addLocationNode( newFeatures, 0.0, 0.0 );
-                        zoneFeatureNode = appendNode( newFeatures, "UserSpecial" );
-                    }
+                    wxXmlNode* new_teardrops = appendNode( teardropLayerSetNode, "Features" );
+                    addLocationNode( new_teardrops, 0.0, 0.0 );
+                    teardropFeatureSetNode = appendNode( new_teardrops, "UserSpecial" );
                 }
 
-                SHAPE_POLY_SET& zone_shape = *zone->GetFilledPolysList( aLayer );
-
-                for( int ii = 0; ii < zone_shape.OutlineCount(); ++ii )
-                    addContourNode( zoneFeatureNode, zone_shape, ii );
-            };
-
-    auto add_shape =
-            [&] ( PCB_SHAPE* shape )
+                zoneFeatureNode = teardropFeatureSetNode;
+            }
+            else if( !teardrop_warning )
             {
-                PCB_SHAPE adjusted( nullptr );
-
-                if( FabMaskShape( *shape, aLayer, adjusted ) )
-                    shape = &adjusted;
-
-                FOOTPRINT* fp = shape->GetParentFootprint();
-
-                if( fp )
-                {
-                    wxXmlNode* tempSetNode = appendNode( aLayerNode, "Set" );
-
-                    if( m_revision == IPC2581::REVISION::C )
-                        addAttribute( tempSetNode,  "geometryUsage", "GRAPHIC" );
-
-                    bool link_to_component = true;
-
-                    if( m_revision == IPC2581::REVISION::B && isOppositeSideSilk( fp, shape->GetLayer() ) )
-                        link_to_component = false;
-
-                    if( link_to_component )
-                    {
-                        if( componentRefEmitted() )
-                            addAttribute( tempSetNode,  "componentRef", componentName( fp ) );
-                    }
-
-                    wxXmlNode* tempFeature = appendNode( tempSetNode, "Features" );
-
-                    addLocationNode( tempFeature, *shape );
-                    addShape( tempFeature, *shape );
-                }
-                else if( shape->GetShape() == SHAPE_T::CIRCLE
-                        || shape->GetShape() == SHAPE_T::RECTANGLE
-                        || shape->GetShape() == SHAPE_T::POLY )
-                {
-                    wxXmlNode* tempSetNode = appendNode( aLayerNode, "Set" );
-
-                    // The net only belongs on the copper feature; the mask copy of a netted
-                    // copper shape must not carry a net attribute.
-                    if( shape->GetNetCode() > 0 && IsCopperLayer( aLayer ) )
-                        addAttribute( tempSetNode,  "net", netName( shape->GetNetname() ) );
-
-                    wxXmlNode* tempFeature = appendNode( tempSetNode, "Features" );
-                    addLocationNode( tempFeature, *shape );
-                    addShape( tempFeature, *shape );
-                }
-                else
-                {
-                    addShape( specialNode, *shape );
-                }
-            };
-
-    auto add_text =
-            [&] ( BOARD_ITEM* text )
+                Report( _( "Teardrops are not supported in IPC-2581 revision B; they were exported as zones." ),
+                        RPT_SEVERITY_WARNING );
+                teardrop_warning = true;
+            }
+        }
+        else
+        {
+            if( FOOTPRINT* fp = zone->GetParentFootprint() )
             {
-                EDA_TEXT*  text_item = nullptr;
-                FOOTPRINT* fp = text->GetParentFootprint();
-
-                if( PCB_TEXT* pcb_text = dynamic_cast<PCB_TEXT*>( text ) )
-                    text_item = static_cast<EDA_TEXT*>( pcb_text );
-                else if( PCB_TEXTBOX* pcb_textbox = dynamic_cast<PCB_TEXTBOX*>( text ) )
-                    text_item = static_cast<EDA_TEXT*>( pcb_textbox );
-
-                if( !text_item || !text_item->IsVisible() )
-                    return;
-
-                wxString content = text_item->GetShownText( RESOLVED );
-
-                if( content.empty() )
-                    return;
-
-                bool isWhitespace = content.Strip( wxString::both ).empty();
-                bool isKnockout = text->Type() == PCB_TEXT_T && static_cast<PCB_TEXT*>( text )->IsKnockout();
-                bool hasBorder = text->Type() == PCB_TEXTBOX_T && static_cast<PCB_TEXTBOX*>( text )->IsBorderEnabled();
-
-                if( isWhitespace && !isKnockout && !hasBorder )
-                    return;
-
                 wxXmlNode* tempSetNode = appendNode( aLayerNode, "Set" );
+                wxString   refDes = componentName( fp );
 
-                if( m_revision == IPC2581::REVISION::C )
-                    addAttribute( tempSetNode,  "geometryUsage", "TEXT" );
+                if( componentRefEmitted() )
+                    addAttribute( tempSetNode, "componentRef", refDes );
 
-                bool link_to_component = fp != nullptr;
+                wxXmlNode* newFeatures = appendNode( tempSetNode, "Features" );
+                addLocationNode( newFeatures, 0.0, 0.0 );
+                zoneFeatureNode = appendNode( newFeatures, "UserSpecial" );
+            }
+        }
 
-                if( m_revision == IPC2581::REVISION::B && fp && isOppositeSideSilk( fp, text->GetLayer() ) )
-                    link_to_component = false;
+        SHAPE_POLY_SET& zone_shape = *zone->GetFilledPolysList( aLayer );
 
-                if( link_to_component )
-                {
-                    if( componentRefEmitted() )
-                        addAttribute( tempSetNode, "componentRef", componentName( fp ) );
-                }
+        for( int ii = 0; ii < zone_shape.OutlineCount(); ++ii )
+            addContourNode( zoneFeatureNode, zone_shape, ii );
+    };
 
-                wxXmlNode* nonStandardAttributeNode = appendNode( tempSetNode, "NonstandardAttribute" );
-                addAttribute( nonStandardAttributeNode,  "name", "TEXT" );
-                addAttribute( nonStandardAttributeNode,  "value", content );
-                addAttribute( nonStandardAttributeNode,  "type", "STRING" );
+    auto add_shape = [&]( PCB_SHAPE* shape )
+    {
+        PCB_SHAPE adjusted( nullptr );
 
-                if( !isWhitespace || isKnockout )
-                {
-                    wxXmlNode* glyphFeature = appendNode( tempSetNode, "Features" );
-                    addLocationNode( glyphFeature, 0.0, 0.0 );
+        if( FabMaskShape( *shape, aLayer, adjusted ) )
+            shape = &adjusted;
 
-                    if( isKnockout )
-                        addKnockoutText( glyphFeature, static_cast<PCB_TEXT*>( text ) );
-                    else
-                        addText( glyphFeature, text_item, text->GetFontMetrics() );
-                }
+        FOOTPRINT* fp = shape->GetParentFootprint();
 
-                if( hasBorder )
-                {
-                    PCB_SHAPE* border = static_cast<PCB_TEXTBOX*>( text );
-                    wxXmlNode* borderFeature = appendNode( tempSetNode, "Features" );
+        if( fp )
+        {
+            wxXmlNode* tempSetNode = appendNode( aLayerNode, "Set" );
 
-                    addLocationNode( borderFeature, *border );
-                    addShape( borderFeature, *border );
-                }
-            };
+            if( m_revision == IPC2581::REVISION::C )
+                addAttribute( tempSetNode, "geometryUsage", "GRAPHIC" );
 
-    auto add_pad =
-            [&]( PAD* pad )
+            bool link_to_component = true;
+
+            if( m_revision == IPC2581::REVISION::B && isOppositeSideSilk( fp, shape->GetLayer() ) )
+                link_to_component = false;
+
+            if( link_to_component )
             {
-                if( !padSetNode )
-                {
-                    if( !has_via )
-                    {
-                        padSetNode = layerSetNode;
-                        has_pad = true;
-                    }
-                    else
-                    {
-                        padSetNode = appendNode( aLayerNode, "Set" );
+                if( componentRefEmitted() )
+                    addAttribute( tempSetNode, "componentRef", componentName( fp ) );
+            }
 
-                        if( pad->GetNetCode() > 0 )
-                            addAttribute( padSetNode,  "net", netName( pad->GetNetname() ) );
-                    }
-                }
+            wxXmlNode* tempFeature = appendNode( tempSetNode, "Features" );
 
-                addPad( padSetNode, pad, aLayer );
-            };
+            addLocationNode( tempFeature, *shape );
+            addShape( tempFeature, *shape );
+        }
+        else if( shape->GetShape() == SHAPE_T::CIRCLE || shape->GetShape() == SHAPE_T::RECTANGLE
+                 || shape->GetShape() == SHAPE_T::POLY )
+        {
+            wxXmlNode* tempSetNode = appendNode( aLayerNode, "Set" );
+
+            // The net only belongs on the copper feature; the mask copy of a netted
+            // copper shape must not carry a net attribute.
+            if( shape->GetNetCode() > 0 && IsCopperLayer( aLayer ) )
+                addAttribute( tempSetNode, "net", netName( shape->GetNetname() ) );
+
+            wxXmlNode* tempFeature = appendNode( tempSetNode, "Features" );
+            addLocationNode( tempFeature, *shape );
+            addShape( tempFeature, *shape );
+        }
+        else
+        {
+            addShape( specialNode, *shape );
+        }
+    };
+
+    auto add_text = [&]( BOARD_ITEM* text )
+    {
+        EDA_TEXT*  text_item = nullptr;
+        FOOTPRINT* fp = text->GetParentFootprint();
+
+        if( PCB_TEXT* pcb_text = dynamic_cast<PCB_TEXT*>( text ) )
+            text_item = static_cast<EDA_TEXT*>( pcb_text );
+        else if( PCB_TEXTBOX* pcb_textbox = dynamic_cast<PCB_TEXTBOX*>( text ) )
+            text_item = static_cast<EDA_TEXT*>( pcb_textbox );
+
+        if( !text_item || !text_item->IsVisible() )
+            return;
+
+        wxString content = text_item->GetShownText( RESOLVED );
+
+        if( content.empty() )
+            return;
+
+        bool isWhitespace = content.Strip( wxString::both ).empty();
+        bool isKnockout = text->Type() == PCB_TEXT_T && static_cast<PCB_TEXT*>( text )->IsKnockout();
+        bool hasBorder = text->Type() == PCB_TEXTBOX_T && static_cast<PCB_TEXTBOX*>( text )->IsBorderEnabled();
+
+        if( isWhitespace && !isKnockout && !hasBorder )
+            return;
+
+        wxXmlNode* tempSetNode = appendNode( aLayerNode, "Set" );
+
+        if( m_revision == IPC2581::REVISION::C )
+            addAttribute( tempSetNode, "geometryUsage", "TEXT" );
+
+        bool link_to_component = fp != nullptr;
+
+        if( m_revision == IPC2581::REVISION::B && fp && isOppositeSideSilk( fp, text->GetLayer() ) )
+            link_to_component = false;
+
+        if( link_to_component )
+        {
+            if( componentRefEmitted() )
+                addAttribute( tempSetNode, "componentRef", componentName( fp ) );
+        }
+
+        wxXmlNode* nonStandardAttributeNode = appendNode( tempSetNode, "NonstandardAttribute" );
+        addAttribute( nonStandardAttributeNode, "name", "TEXT" );
+        addAttribute( nonStandardAttributeNode, "value", content );
+        addAttribute( nonStandardAttributeNode, "type", "STRING" );
+
+        if( !isWhitespace || isKnockout )
+        {
+            wxXmlNode* glyphFeature = appendNode( tempSetNode, "Features" );
+            addLocationNode( glyphFeature, 0.0, 0.0 );
+
+            if( isKnockout )
+                addKnockoutText( glyphFeature, static_cast<PCB_TEXT*>( text ) );
+            else
+                addText( glyphFeature, text_item, text->GetFontMetrics() );
+        }
+
+        if( hasBorder )
+        {
+            PCB_SHAPE* border = static_cast<PCB_TEXTBOX*>( text );
+            wxXmlNode* borderFeature = appendNode( tempSetNode, "Features" );
+
+            addLocationNode( borderFeature, *border );
+            addShape( borderFeature, *border );
+        }
+    };
+
+    auto add_pad = [&]( PAD* pad )
+    {
+        if( !padSetNode )
+        {
+            if( !has_via )
+            {
+                padSetNode = layerSetNode;
+                has_pad = true;
+            }
+            else
+            {
+                padSetNode = appendNode( aLayerNode, "Set" );
+
+                if( pad->GetNetCode() > 0 )
+                    addAttribute( padSetNode, "net", netName( pad->GetNetname() ) );
+            }
+        }
+
+        addPad( padSetNode, pad, aLayer );
+    };
 
     for( BOARD_ITEM* item : aItems )
     {
@@ -4400,27 +4339,17 @@ void PCB_IO_IPC2581::generateLayerSetNet( wxXmlNode* aLayerNode, PCB_LAYER_ID aL
         {
         case PCB_TRACE_T:
         case PCB_ARC_T:
-        case PCB_VIA_T:
-            add_track( static_cast<PCB_TRACK*>( item ) );
-            break;
+        case PCB_VIA_T: add_track( static_cast<PCB_TRACK*>( item ) ); break;
 
-        case PCB_ZONE_T:
-            add_zone( static_cast<ZONE*>( item ) );
-            break;
+        case PCB_ZONE_T: add_zone( static_cast<ZONE*>( item ) ); break;
 
-        case PCB_PAD_T:
-            add_pad( static_cast<PAD*>( item ) );
-            break;
+        case PCB_PAD_T: add_pad( static_cast<PAD*>( item ) ); break;
 
-        case PCB_SHAPE_T:
-            add_shape( static_cast<PCB_SHAPE*>( item ) );
-            break;
+        case PCB_SHAPE_T: add_shape( static_cast<PCB_SHAPE*>( item ) ); break;
 
         case PCB_TEXT_T:
         case PCB_TEXTBOX_T:
-        case PCB_FIELD_T:
-            add_text( item );
-            break;
+        case PCB_FIELD_T: add_text( item ); break;
 
         case PCB_DIMENSION_T:
         case PCB_TARGET_T:
@@ -4507,8 +4436,8 @@ void PCB_IO_IPC2581::generateLayerSetAuxilliary( wxXmlNode* aStepNode )
         }
         else
         {
-            layerNode->AddAttribute( "layerRef", genLayersString( std::get<1>( layers ),
-                                                                  std::get<2>( layers ), TO_UTF8( name ) ) );
+            layerNode->AddAttribute( "layerRef",
+                                     genLayersString( std::get<1>( layers ), std::get<2>( layers ), TO_UTF8( name ) ) );
         }
 
         wxXmlNode* setNode = appendNode( layerNode, "Set" );
@@ -4550,19 +4479,19 @@ wxXmlNode* PCB_IO_IPC2581::generateAvlSection()
         return nullptr;
 
     wxXmlNode* avl = appendNode( m_xml_root, "Avl" );
-    addAttribute( avl,  "name", "Primary_Vendor_List" );
+    addAttribute( avl, "name", "Primary_Vendor_List" );
 
     wxXmlNode* header = appendNode( avl, "AvlHeader" );
-    addAttribute( header,  "title", "BOM" );
+    addAttribute( header, "title", "BOM" );
     addAttribute( header, "source", GetProductName() );
-    addAttribute( header,  "author", "OWNER" );
-    addAttribute( header,  "datetime", wxDateTime::Now().FormatISOCombined() );
-    addAttribute( header,  "version", "1" );
+    addAttribute( header, "author", "OWNER" );
+    addAttribute( header, "datetime", wxDateTime::Now().FormatISOCombined() );
+    addAttribute( header, "version", "1" );
 
-    std::set<wxString> unique_parts;
-    std::map<wxString,wxString> unique_vendors;
-    std::vector<FOOTPRINT*>     footprints;
-    std::vector<AVL_ROW>        rows;
+    std::set<wxString>           unique_parts;
+    std::map<wxString, wxString> unique_vendors;
+    std::vector<FOOTPRINT*>      footprints;
+    std::vector<AVL_ROW>         rows;
 
     for( FOOTPRINT* fp : m_board->Footprints() )
     {
@@ -4579,19 +4508,19 @@ wxXmlNode* PCB_IO_IPC2581::generateAvlSection()
     {
         FOOTPRINT*      fp = footprints[index];
         const wxString& name = rows[index].m_oemName;
-        auto [ it, success ] = unique_parts.insert( name );
+        auto [it, success] = unique_parts.insert( name );
 
         if( !success )
             continue;
 
         wxXmlNode* part = appendNode( avl, "AvlItem" );
-        addAttribute( part,  "OEMDesignNumber", genString( name, "REF" ) );
+        addAttribute( part, "OEMDesignNumber", genString( name, "REF" ) );
 
         PCB_FIELD* nums[2] = { fp->GetField( m_mpn ), fp->GetField( m_distpn ) };
         PCB_FIELD* company[2] = { fp->GetField( m_mfg ), nullptr };
-        wxString company_name[2] = { m_mfg, m_dist };
+        wxString   company_name[2] = { m_mfg, m_dist };
 
-        for ( int ii = 0; ii < 2; ++ii )
+        for( int ii = 0; ii < 2; ++ii )
         {
             if( nums[ii] )
             {
@@ -4601,11 +4530,11 @@ wxXmlNode* PCB_IO_IPC2581::generateAvlSection()
                     continue;
 
                 wxXmlNode* vmpn = appendNode( part, "AvlVmpn" );
-                addAttribute( vmpn,  "qualified", "false" );
-                addAttribute( vmpn,  "chosen", "false" );
+                addAttribute( vmpn, "qualified", "false" );
+                addAttribute( vmpn, "chosen", "false" );
 
                 wxXmlNode* mpn = appendNode( vmpn, "AvlMpn" );
-                addAttribute( mpn,  "name", mpn_name );
+                addAttribute( mpn, "name", mpn_name );
 
                 wxXmlNode* vendor = appendNode( vmpn, "AvlVendor" );
 
@@ -4629,18 +4558,17 @@ wxXmlNode* PCB_IO_IPC2581::generateAvlSection()
                     vendor_name = m_dist;
                 }
 
-                auto [vendor_id, inserted] = unique_vendors.emplace( vendor_name,
-                                                                     wxString::Format( "VENDOR_%zu",
-                                                                                       unique_vendors.size() ) );
+                auto [vendor_id, inserted] =
+                        unique_vendors.emplace( vendor_name, wxString::Format( "VENDOR_%zu", unique_vendors.size() ) );
 
-                addAttribute( vendor,  "enterpriseRef", vendor_id->second );
+                addAttribute( vendor, "enterpriseRef", vendor_id->second );
 
                 if( inserted )
                 {
                     wxXmlNode* new_vendor = new wxXmlNode( wxXML_ELEMENT_NODE, "Enterprise" );
-                    addAttribute( new_vendor,  "id", vendor_id->second );
-                    addAttribute( new_vendor,  "name", vendor_name );
-                    addAttribute( new_vendor,  "code", "NONE" );
+                    addAttribute( new_vendor, "id", vendor_id->second );
+                    addAttribute( new_vendor, "name", vendor_name );
+                    addAttribute( new_vendor, "code", "NONE" );
                     insertNodeAfter( m_enterpriseNode, new_vendor );
                     m_enterpriseNode = new_vendor;
                 }
@@ -4859,20 +4787,19 @@ void PCB_IO_IPC2581::SaveBoard( const wxString& aFileName, BOARD& aBoard,
             }
         }
 
-        auto insertRef =
-                [&]( const wxString& aNodeName, wxXmlNode* aSection )
-                {
-                    if( !aSection )
-                        return;
+        auto insertRef = [&]( const wxString& aNodeName, wxXmlNode* aSection )
+        {
+            if( !aSection )
+                return;
 
-                    wxXmlNode* ref = new wxXmlNode( wxXML_ELEMENT_NODE, aNodeName );
-                    ref->AddAttribute( "name", aSection->GetAttribute( "name" ) );
+            wxXmlNode* ref = new wxXmlNode( wxXML_ELEMENT_NODE, aNodeName );
+            ref->AddAttribute( "name", aSection->GetAttribute( "name" ) );
 
-                    if( insertBefore )
-                        m_contentNode->InsertChild( ref, insertBefore );
-                    else
-                        m_contentNode->AddChild( ref );
-                };
+            if( insertBefore )
+                m_contentNode->InsertChild( ref, insertBefore );
+            else
+                m_contentNode->AddChild( ref );
+        };
 
         insertRef( "BomRef", bom_node );
         insertRef( "AvlRef", avl_node );
@@ -4886,31 +4813,30 @@ void PCB_IO_IPC2581::SaveBoard( const wxString& aFileName, BOARD& aBoard,
     reportPhase( _( "Saving file" ) );
 
     wxFileOutputStreamWithProgress out_stream( aFileName );
-    double written_bytes = 0.0;
-    double last_yield = 0.0;
+    double                         written_bytes = 0.0;
+    double                         last_yield = 0.0;
 
     // This is a rough estimation of the size of the spaces in the file
     // We just need to total to be slightly larger than the value of the
     // progress bar, so accurately counting spaces is not terribly important
     m_total_bytes += m_total_bytes / 10;
 
-    auto update_progress =
-            [&]( size_t aBytes )
-            {
-                written_bytes += aBytes;
-                double percent = written_bytes / static_cast<double>( m_total_bytes );
+    auto update_progress = [&]( size_t aBytes )
+    {
+        written_bytes += aBytes;
+        double percent = written_bytes / static_cast<double>( m_total_bytes );
 
-                if( m_progressReporter )
-                {
-                    // Only update every percent
-                    if( last_yield + 0.01 < percent )
-                    {
-                        last_yield = percent;
-                        m_progressReporter->SetCurrentProgress( percent );
-                        m_progressReporter->KeepRefreshing();
-                    }
-                }
-            };
+        if( m_progressReporter )
+        {
+            // Only update every percent
+            if( last_yield + 0.01 < percent )
+            {
+                last_yield = percent;
+                m_progressReporter->SetCurrentProgress( percent );
+                m_progressReporter->KeepRefreshing();
+            }
+        }
+    };
 
     out_stream.SetProgressCallback( update_progress );
 

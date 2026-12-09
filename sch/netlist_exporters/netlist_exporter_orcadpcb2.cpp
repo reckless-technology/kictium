@@ -36,13 +36,13 @@
 
 
 bool NETLIST_EXPORTER_ORCADPCB2::writeNetlist( const wxString& aOutFileName, unsigned /* aNetlistOptions */,
-                                               REPORTER& aReporter )
+                                               REPORTER&       aReporter )
 {
-    FILE* f = nullptr;
-    wxString    field;
-    wxString    footprint;
-    bool        success = true;
-    wxString    netName;
+    FILE*    f = nullptr;
+    wxString field;
+    wxString footprint;
+    bool     success = true;
+    wxString netName;
 
 
     if( ( f = wxFopen( aOutFileName, wxT( "wt" ) ) ) == nullptr )
@@ -52,12 +52,11 @@ bool NETLIST_EXPORTER_ORCADPCB2::writeNetlist( const wxString& aOutFileName, uns
         return false;
     }
 
-    std::vector< SCH_REFERENCE > cmpList;
+    std::vector<SCH_REFERENCE> cmpList;
 
     try
     {
-        fmt::print( f, "( {{ {} created  {} }}\n",
-                        NETLIST_HEAD_STRING, TO_UTF8( GetISO8601CurrentDateTime() ) );
+        fmt::print( f, "( {{ {} created  {} }}\n", NETLIST_HEAD_STRING, TO_UTF8( GetISO8601CurrentDateTime() ) );
 
         // Create netlist footprints section
         m_referencesAlreadyFound.Clear();
@@ -74,11 +73,10 @@ bool NETLIST_EXPORTER_ORCADPCB2::writeNetlist( const wxString& aOutFileName, uns
             for( EDA_ITEM* item : sheet.LastScreen()->Items().OfType( SCH_SYMBOL_T ) )
                 sheetItems.push_back( item );
 
-            auto pred =
-                    []( const EDA_ITEM* item1, const EDA_ITEM* item2 )
-                    {
-                        return item1->m_Uuid < item2->m_Uuid;
-                    };
+            auto pred = []( const EDA_ITEM* item1, const EDA_ITEM* item2 )
+            {
+                return item1->m_Uuid < item2->m_Uuid;
+            };
 
             std::sort( sheetItems.begin(), sheetItems.end(), pred );
 
@@ -92,8 +90,7 @@ bool NETLIST_EXPORTER_ORCADPCB2::writeNetlist( const wxString& aOutFileName, uns
 
                 std::vector<PIN_INFO> pins = CreatePinList( symbol, sheet, excluded );
 
-                if( symbol->GetLibSymbolRef()
-                      && symbol->GetLibSymbolRef()->GetFPFilters().GetCount() != 0  )
+                if( symbol->GetLibSymbolRef() && symbol->GetLibSymbolRef()->GetFPFilters().GetCount() != 0 )
                 {
                     cmpList.push_back( SCH_REFERENCE( symbol, sheet ) );
                 }
@@ -104,8 +101,7 @@ bool NETLIST_EXPORTER_ORCADPCB2::writeNetlist( const wxString& aOutFileName, uns
                 if( footprint.IsEmpty() )
                     footprint = wxT( "$noname" );
 
-                fmt::print( f, " ( {} {}",
-                            TO_UTF8( sheet.PathAsString() + symbol->m_Uuid.AsString() ),
+                fmt::print( f, " ( {} {}", TO_UTF8( sheet.PathAsString() + symbol->m_Uuid.AsString() ),
                             TO_UTF8( footprint ) );
 
                 field = symbol->GetRef( &sheet );
@@ -120,7 +116,7 @@ bool NETLIST_EXPORTER_ORCADPCB2::writeNetlist( const wxString& aOutFileName, uns
                 // Write pin list:
                 for( const PIN_INFO& pin : pins )
                 {
-                    if( pin.num.IsEmpty() )     // Erased pin in list
+                    if( pin.num.IsEmpty() ) // Erased pin in list
                         continue;
 
                     netName = pin.netName;

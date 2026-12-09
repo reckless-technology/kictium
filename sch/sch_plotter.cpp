@@ -64,8 +64,8 @@ SCH_PLOTTER::SCH_PLOTTER( SCH_EDIT_FRAME* aFrame ) :
 }
 
 
-wxFileName SCH_PLOTTER::getOutputFilenameSingle( const SCH_PLOT_OPTS& aPlotOpts,
-                                                 REPORTER* aReporter, const wxString& aExt )
+wxFileName SCH_PLOTTER::getOutputFilenameSingle( const SCH_PLOT_OPTS& aPlotOpts, REPORTER* aReporter,
+                                                 const wxString& aExt )
 {
     if( !aPlotOpts.m_outputFile.empty() )
     {
@@ -83,7 +83,6 @@ wxFileName SCH_PLOTTER::getOutputFilenameSingle( const SCH_PLOT_OPTS& aPlotOpts,
 
         return createPlotFileName( aPlotOpts, fname, aExt, aReporter );
     }
-
 }
 
 
@@ -160,8 +159,8 @@ void SCH_PLOTTER::createPDFFile( const SCH_PLOT_OPTS& aPlotOpts, SCH_RENDER_SETT
     plotter->SetRenderSettings( aRenderSettings );
     plotter->SetColorMode( !aPlotOpts.m_blackAndWhite );
     plotter->SetCreator( wxT( "Eeschema-PDF" ) );
-    plotter->SetTitle( ExpandTextVars( m_schematic->RootScreen()->GetTitleBlock().GetTitle(),
-                                       &m_schematic->Project(), FOR_GUI ) );
+    plotter->SetTitle(
+            ExpandTextVars( m_schematic->RootScreen()->GetTitleBlock().GetTitle(), &m_schematic->Project(), FOR_GUI ) );
 
     wxString   msg;
     wxFileName plotFileName;
@@ -262,8 +261,7 @@ void SCH_PLOTTER::createPDFFile( const SCH_PLOT_OPTS& aPlotOpts, SCH_RENDER_SETT
 }
 
 
-void SCH_PLOTTER::plotOneSheetPDF( PLOTTER* aPlotter, SCH_SCREEN* aScreen,
-                                   const SCH_PLOT_OPTS& aPlotOpts )
+void SCH_PLOTTER::plotOneSheetPDF( PLOTTER* aPlotter, SCH_SCREEN* aScreen, const SCH_PLOT_OPTS& aPlotOpts )
 {
     if( aPlotOpts.m_useBackgroundColor && aPlotter->GetColorMode() )
     {
@@ -271,8 +269,8 @@ void SCH_PLOTTER::plotOneSheetPDF( PLOTTER* aPlotter, SCH_SCREEN* aScreen,
 
         // Use page size selected in schematic to know the schematic bg area
         const PAGE_INFO& actualPage = aScreen->GetPageSettings(); // page size selected in schematic
-        VECTOR2I end( actualPage.GetWidthIU( schIUScale.IU_PER_MILS ),
-                      actualPage.GetHeightIU( schIUScale.IU_PER_MILS ) );
+        VECTOR2I         end( actualPage.GetWidthIU( schIUScale.IU_PER_MILS ),
+                              actualPage.GetHeightIU( schIUScale.IU_PER_MILS ) );
 
         aPlotter->Rect( VECTOR2I( 0, 0 ), end, FILL_T::FILLED_SHAPE, 1.0 );
     }
@@ -284,8 +282,8 @@ void SCH_PLOTTER::plotOneSheetPDF( PLOTTER* aPlotter, SCH_SCREEN* aScreen,
         if( aPlotter->GetColorMode() )
             color = aPlotter->RenderSettings()->GetLayerColor( LAYER_SCHEMATIC_DRAWINGSHEET );
 
-        wxString sheetName = m_schematic->CurrentSheet().Last()->GetName();
-        wxString sheetPath = m_schematic->CurrentSheet().PathHumanReadable();
+        wxString         sheetName = m_schematic->CurrentSheet().Last()->GetName();
+        wxString         sheetPath = m_schematic->CurrentSheet().PathHumanReadable();
         const PAGE_INFO& actualPage = aScreen->GetPageSettings(); // page size selected in schematic
 
         SCHEMATIC* sch = aScreen->Schematic();
@@ -302,10 +300,9 @@ void SCH_PLOTTER::plotOneSheetPDF( PLOTTER* aPlotter, SCH_SCREEN* aScreen,
 }
 
 
-void SCH_PLOTTER::setupPlotPagePDF( PLOTTER* aPlotter, SCH_SCREEN* aScreen,
-                                    const SCH_PLOT_OPTS& aPlotOpts )
+void SCH_PLOTTER::setupPlotPagePDF( PLOTTER* aPlotter, SCH_SCREEN* aScreen, const SCH_PLOT_OPTS& aPlotOpts )
 {
-    PAGE_INFO   plotPage;                               // page size selected to plot
+    PAGE_INFO plotPage; // page size selected to plot
 
     // Considerations on page size and scaling requests
     const PAGE_INFO& actualPage = aScreen->GetPageSettings(); // page size selected in schematic
@@ -323,14 +320,12 @@ void SCH_PLOTTER::setupPlotPagePDF( PLOTTER* aPlotter, SCH_SCREEN* aScreen,
         break;
 
     case PAGE_SIZE_AUTO:
-    default:
-        plotPage = actualPage;
-        break;
+    default: plotPage = actualPage; break;
     }
 
-    double  scalex  = (double) plotPage.GetWidthMils() / actualPage.GetWidthMils();
-    double  scaley  = (double) plotPage.GetHeightMils() / actualPage.GetHeightMils();
-    double  scale   = std::min( scalex, scaley );
+    double scalex = (double) plotPage.GetWidthMils() / actualPage.GetWidthMils();
+    double scaley = (double) plotPage.GetHeightMils() / actualPage.GetHeightMils();
+    double scale = std::min( scalex, scaley );
     aPlotter->SetPageSettings( plotPage );
 
     // Currently, plot units are in decimil
@@ -338,8 +333,8 @@ void SCH_PLOTTER::setupPlotPagePDF( PLOTTER* aPlotter, SCH_SCREEN* aScreen,
 }
 
 
-void SCH_PLOTTER::createPSFiles( const SCH_PLOT_OPTS& aPlotOpts,
-                                 SCH_RENDER_SETTINGS* aRenderSettings, REPORTER* aReporter )
+void SCH_PLOTTER::createPSFiles( const SCH_PLOT_OPTS& aPlotOpts, SCH_RENDER_SETTINGS* aRenderSettings,
+                                 REPORTER* aReporter )
 {
     SCH_SHEET_PATH oldsheetpath = m_schematic->CurrentSheet(); // sheetpath is saved here
     PAGE_INFO      plotPage;                                   // page size selected to plot
@@ -398,14 +393,12 @@ void SCH_PLOTTER::createPSFiles( const SCH_PLOT_OPTS& aPlotOpts,
             break;
 
         case PAGE_SIZE_AUTO:
-        default:
-            plotPage = actualPage;
-            break;
+        default: plotPage = actualPage; break;
         }
 
-        double  scalex = (double) plotPage.GetWidthMils() / actualPage.GetWidthMils();
-        double  scaley = (double) plotPage.GetHeightMils() / actualPage.GetHeightMils();
-        double  scale = std::min( scalex, scaley );
+        double   scalex = (double) plotPage.GetWidthMils() / actualPage.GetWidthMils();
+        double   scaley = (double) plotPage.GetHeightMils() / actualPage.GetHeightMils();
+        double   scale = std::min( scalex, scaley );
         VECTOR2I plot_offset;
 
         try
@@ -429,8 +422,7 @@ void SCH_PLOTTER::createPSFiles( const SCH_PLOT_OPTS& aPlotOpts,
                 fname.Replace( "/", "_" );
                 fname.Replace( "\\", "_" );
 
-                plotFileName = createPlotFileName( aPlotOpts, fname, PS_PLOTTER::GetDefaultFileExtension(),
-                                                   aReporter );
+                plotFileName = createPlotFileName( aPlotOpts, fname, PS_PLOTTER::GetDefaultFileExtension(), aReporter );
             }
 
             m_lastOutputFilePath = plotFileName.GetFullPath();
@@ -445,8 +437,8 @@ void SCH_PLOTTER::createPSFiles( const SCH_PLOT_OPTS& aPlotOpts,
                     aReporter->Report( msg, RPT_SEVERITY_ERROR );
                 }
             }
-            else if( plotOneSheetPS( plotFileName.GetFullPath(), screen, aRenderSettings,
-                                     actualPage, plot_offset, scale, aPlotOpts ) )
+            else if( plotOneSheetPS( plotFileName.GetFullPath(), screen, aRenderSettings, actualPage, plot_offset,
+                                     scale, aPlotOpts ) )
             {
                 if( aReporter )
                 {
@@ -482,9 +474,8 @@ void SCH_PLOTTER::createPSFiles( const SCH_PLOT_OPTS& aPlotOpts,
 }
 
 
-bool SCH_PLOTTER::plotOneSheetPS( const wxString& aFileName, SCH_SCREEN* aScreen,
-                                  RENDER_SETTINGS* aRenderSettings, const PAGE_INFO& aPageInfo,
-                                  const VECTOR2I& aPlot0ffset, double aScale,
+bool SCH_PLOTTER::plotOneSheetPS( const wxString& aFileName, SCH_SCREEN* aScreen, RENDER_SETTINGS* aRenderSettings,
+                                  const PAGE_INFO& aPageInfo, const VECTOR2I& aPlot0ffset, double aScale,
                                   const SCH_PLOT_OPTS& aPlotOpts )
 {
     PS_PLOTTER* plotter = new PS_PLOTTER();
@@ -512,8 +503,8 @@ bool SCH_PLOTTER::plotOneSheetPS( const wxString& aFileName, SCH_SCREEN* aScreen
 
         // Use page size selected in schematic to know the schematic bg area
         const PAGE_INFO& actualPage = aScreen->GetPageSettings(); // page size selected in schematic
-        VECTOR2I end( actualPage.GetWidthIU( schIUScale.IU_PER_MILS ),
-                      actualPage.GetHeightIU( schIUScale.IU_PER_MILS ) );
+        VECTOR2I         end( actualPage.GetWidthIU( schIUScale.IU_PER_MILS ),
+                              actualPage.GetHeightIU( schIUScale.IU_PER_MILS ) );
 
         plotter->Rect( VECTOR2I( 0, 0 ), end, FILL_T::FILLED_SHAPE, 1.0, 0 );
     }
@@ -543,8 +534,8 @@ bool SCH_PLOTTER::plotOneSheetPS( const wxString& aFileName, SCH_SCREEN* aScreen
 }
 
 
-void SCH_PLOTTER::createSVGFiles( const SCH_PLOT_OPTS& aPlotOpts,
-                                  SCH_RENDER_SETTINGS* aRenderSettings, REPORTER* aReporter )
+void SCH_PLOTTER::createSVGFiles( const SCH_PLOT_OPTS& aPlotOpts, SCH_RENDER_SETTINGS* aRenderSettings,
+                                  REPORTER* aReporter )
 {
     wxString       msg;
     SCH_SHEET_PATH oldsheetpath = m_schematic->CurrentSheet();
@@ -605,8 +596,8 @@ void SCH_PLOTTER::createSVGFiles( const SCH_PLOT_OPTS& aPlotOpts,
                 fname.Replace( "/", "_" );
                 fname.Replace( "\\", "_" );
 
-                plotFileName = createPlotFileName( aPlotOpts, fname, SVG_PLOTTER::GetDefaultFileExtension(),
-                                                   aReporter );
+                plotFileName =
+                        createPlotFileName( aPlotOpts, fname, SVG_PLOTTER::GetDefaultFileExtension(), aReporter );
             }
 
             m_lastOutputFilePath = plotFileName.GetFullPath();
@@ -655,8 +646,7 @@ void SCH_PLOTTER::createSVGFiles( const SCH_PLOT_OPTS& aPlotOpts,
 }
 
 
-bool SCH_PLOTTER::plotOneSheetSVG( const wxString& aFileName, SCH_SCREEN* aScreen,
-                                   RENDER_SETTINGS* aRenderSettings,
+bool SCH_PLOTTER::plotOneSheetSVG( const wxString& aFileName, SCH_SCREEN* aScreen, RENDER_SETTINGS* aRenderSettings,
                                    const SCH_PLOT_OPTS& aPlotOpts )
 {
     PAGE_INFO plotPage;
@@ -677,9 +667,7 @@ bool SCH_PLOTTER::plotOneSheetSVG( const wxString& aFileName, SCH_SCREEN* aScree
         break;
 
     case PAGE_SIZE_AUTO:
-    default:
-        plotPage = actualPage;
-        break;
+    default: plotPage = actualPage; break;
     }
 
     SVG_PLOTTER* plotter = new SVG_PLOTTER();
@@ -688,9 +676,9 @@ bool SCH_PLOTTER::plotOneSheetSVG( const wxString& aFileName, SCH_SCREEN* aScree
     plotter->SetColorMode( aPlotOpts.m_blackAndWhite ? false : true );
     VECTOR2I plot_offset;
 
-    double  scalex = (double) plotPage.GetWidthMils() / actualPage.GetWidthMils();
-    double  scaley = (double) plotPage.GetHeightMils() / actualPage.GetHeightMils();
-    double  scale = std::min( scalex, scaley );
+    double scalex = (double) plotPage.GetWidthMils() / actualPage.GetWidthMils();
+    double scaley = (double) plotPage.GetHeightMils() / actualPage.GetHeightMils();
+    double scale = std::min( scalex, scaley );
 
     // Currently, plot units are in decimil
     plotter->SetViewport( plot_offset, schIUScale.IU_PER_MILS / 10, scale, false );
@@ -742,8 +730,8 @@ bool SCH_PLOTTER::plotOneSheetSVG( const wxString& aFileName, SCH_SCREEN* aScree
 }
 
 
-void SCH_PLOTTER::createPNGFiles( const SCH_PLOT_OPTS& aPlotOpts,
-                                  SCH_RENDER_SETTINGS* aRenderSettings, REPORTER* aReporter )
+void SCH_PLOTTER::createPNGFiles( const SCH_PLOT_OPTS& aPlotOpts, SCH_RENDER_SETTINGS* aRenderSettings,
+                                  REPORTER* aReporter )
 {
     wxString       msg;
     SCH_SHEET_PATH oldsheetpath = m_schematic->CurrentSheet();
@@ -799,8 +787,8 @@ void SCH_PLOTTER::createPNGFiles( const SCH_PLOT_OPTS& aPlotOpts,
                 fname.Replace( "/", "_" );
                 fname.Replace( "\\", "_" );
 
-                plotFileName = createPlotFileName( aPlotOpts, fname, PNG_PLOTTER::GetDefaultFileExtension(),
-                                                   aReporter );
+                plotFileName =
+                        createPlotFileName( aPlotOpts, fname, PNG_PLOTTER::GetDefaultFileExtension(), aReporter );
             }
 
             m_lastOutputFilePath = plotFileName.GetFullPath();
@@ -809,8 +797,7 @@ void SCH_PLOTTER::createPNGFiles( const SCH_PLOT_OPTS& aPlotOpts,
             if( !plotFileName.IsOk() )
                 return;
 
-            bool success = plotOneSheetPNG( plotFileName.GetFullPath(), screen, aRenderSettings,
-                                            aPlotOpts );
+            bool success = plotOneSheetPNG( plotFileName.GetFullPath(), screen, aRenderSettings, aPlotOpts );
 
             if( aReporter )
             {
@@ -846,8 +833,7 @@ void SCH_PLOTTER::createPNGFiles( const SCH_PLOT_OPTS& aPlotOpts,
 }
 
 
-bool SCH_PLOTTER::plotOneSheetPNG( const wxString& aFileName, SCH_SCREEN* aScreen,
-                                   RENDER_SETTINGS* aRenderSettings,
+bool SCH_PLOTTER::plotOneSheetPNG( const wxString& aFileName, SCH_SCREEN* aScreen, RENDER_SETTINGS* aRenderSettings,
                                    const SCH_PLOT_OPTS& aPlotOpts )
 {
     PAGE_INFO        plotPage;
@@ -866,9 +852,7 @@ bool SCH_PLOTTER::plotOneSheetPNG( const wxString& aFileName, SCH_SCREEN* aScree
         break;
 
     case PAGE_SIZE_AUTO:
-    default:
-        plotPage = actualPage;
-        break;
+    default: plotPage = actualPage; break;
     }
 
     int dpi = std::clamp( aPlotOpts.m_pngDPI, MIN_PNG_DPI, MAX_PNG_DPI );
@@ -925,10 +909,9 @@ bool SCH_PLOTTER::plotOneSheetPNG( const wxString& aFileName, SCH_SCREEN* aScree
         wxString   variantName = sch->GetCurrentVariant();
         wxString   variantDesc = sch->GetVariantDescription( variantName );
 
-        PlotDrawingSheet( plotter, &sch->Project(), aScreen->GetTitleBlock(), actualPage,
-                          sch->GetProperties(), aScreen->GetPageNumber(), aScreen->GetPageCount(),
-                          sheetName, sheetPath, aScreen->GetFileName(),
-                          plotter->GetColorMode() ? color : COLOR4D::BLACK,
+        PlotDrawingSheet( plotter, &sch->Project(), aScreen->GetTitleBlock(), actualPage, sch->GetProperties(),
+                          aScreen->GetPageNumber(), aScreen->GetPageCount(), sheetName, sheetPath,
+                          aScreen->GetFileName(), plotter->GetColorMode() ? color : COLOR4D::BLACK,
                           aScreen->GetVirtualPageNumber() == 1, variantName, variantDesc );
     }
 
@@ -1007,8 +990,8 @@ void SCH_PLOTTER::createDXFFiles( const SCH_PLOT_OPTS& aPlotOpts, SCH_RENDER_SET
                 fname.Replace( "/", "_" );
                 fname.Replace( "\\", "_" );
 
-                plotFileName = createPlotFileName( aPlotOpts, fname, DXF_PLOTTER::GetDefaultFileExtension(),
-                                                   aReporter );
+                plotFileName =
+                        createPlotFileName( aPlotOpts, fname, DXF_PLOTTER::GetDefaultFileExtension(), aReporter );
             }
 
             m_lastOutputFilePath = plotFileName.GetFullPath();
@@ -1017,8 +1000,7 @@ void SCH_PLOTTER::createDXFFiles( const SCH_PLOT_OPTS& aPlotOpts, SCH_RENDER_SET
             if( !plotFileName.IsOk() )
                 return;
 
-            if( plotOneSheetDXF( plotFileName.GetFullPath(), screen, aRenderSettings, plot_offset,
-                                 1.0, aPlotOpts ) )
+            if( plotOneSheetDXF( plotFileName.GetFullPath(), screen, aRenderSettings, plot_offset, 1.0, aPlotOpts ) )
             {
                 if( aReporter )
                 {
@@ -1055,9 +1037,8 @@ void SCH_PLOTTER::createDXFFiles( const SCH_PLOT_OPTS& aPlotOpts, SCH_RENDER_SET
 }
 
 
-bool SCH_PLOTTER::plotOneSheetDXF( const wxString& aFileName, SCH_SCREEN* aScreen,
-                                   RENDER_SETTINGS* aRenderSettings, const VECTOR2I& aPlotOffset,
-                                   double aScale, const SCH_PLOT_OPTS& aPlotOpts )
+bool SCH_PLOTTER::plotOneSheetDXF( const wxString& aFileName, SCH_SCREEN* aScreen, RENDER_SETTINGS* aRenderSettings,
+                                   const VECTOR2I& aPlotOffset, double aScale, const SCH_PLOT_OPTS& aPlotOpts )
 {
     aRenderSettings->LoadColors( m_colorSettings );
     aRenderSettings->SetDefaultPenWidth( 0 );
@@ -1110,8 +1091,7 @@ bool SCH_PLOTTER::plotOneSheetDXF( const wxString& aFileName, SCH_SCREEN* aScree
 }
 
 
-wxFileName SCH_PLOTTER::createPlotFileName( const SCH_PLOT_OPTS& aPlotOpts,
-                                            const wxString& aPlotFileName,
+wxFileName SCH_PLOTTER::createPlotFileName( const SCH_PLOT_OPTS& aPlotOpts, const wxString& aPlotFileName,
                                             const wxString& aExtension, REPORTER* aReporter )
 {
     wxFileName retv;
@@ -1131,8 +1111,7 @@ wxFileName SCH_PLOTTER::createPlotFileName( const SCH_PLOT_OPTS& aPlotOpts,
     {
         if( aReporter )
         {
-            wxString msg = wxString::Format( _( "Failed to write plot files to folder '%s'." ),
-                                             tmp.GetPath() );
+            wxString msg = wxString::Format( _( "Failed to write plot files to folder '%s'." ), tmp.GetPath() );
             aReporter->Report( msg, RPT_SEVERITY_ERROR );
         }
 
@@ -1152,8 +1131,8 @@ wxFileName SCH_PLOTTER::createPlotFileName( const SCH_PLOT_OPTS& aPlotOpts,
 }
 
 
-void SCH_PLOTTER::Plot( PLOT_FORMAT aPlotFormat, const SCH_PLOT_OPTS& aPlotOpts,
-                        SCH_RENDER_SETTINGS* aRenderSettings, REPORTER* aReporter )
+void SCH_PLOTTER::Plot( PLOT_FORMAT aPlotFormat, const SCH_PLOT_OPTS& aPlotOpts, SCH_RENDER_SETTINGS* aRenderSettings,
+                        REPORTER* aReporter )
 {
     m_outputFilePaths.clear();
 
@@ -1164,12 +1143,12 @@ void SCH_PLOTTER::Plot( PLOT_FORMAT aPlotFormat, const SCH_PLOT_OPTS& aPlotOpts,
     switch( aPlotFormat )
     {
     default:
-    case PLOT_FORMAT::POST: createPSFiles( aPlotOpts, aRenderSettings, aReporter );   break;
-    case PLOT_FORMAT::DXF:  createDXFFiles( aPlotOpts, aRenderSettings, aReporter );  break;
-    case PLOT_FORMAT::PDF:  createPDFFile( aPlotOpts, aRenderSettings, aReporter );   break;
-    case PLOT_FORMAT::SVG:  createSVGFiles( aPlotOpts, aRenderSettings, aReporter );  break;
-    case PLOT_FORMAT::PNG:  createPNGFiles( aPlotOpts, aRenderSettings, aReporter );  break;
-    case PLOT_FORMAT::HPGL: /* no longer supported */                                 break;
+    case PLOT_FORMAT::POST: createPSFiles( aPlotOpts, aRenderSettings, aReporter ); break;
+    case PLOT_FORMAT::DXF: createDXFFiles( aPlotOpts, aRenderSettings, aReporter ); break;
+    case PLOT_FORMAT::PDF: createPDFFile( aPlotOpts, aRenderSettings, aReporter ); break;
+    case PLOT_FORMAT::SVG: createSVGFiles( aPlotOpts, aRenderSettings, aReporter ); break;
+    case PLOT_FORMAT::PNG: createPNGFiles( aPlotOpts, aRenderSettings, aReporter ); break;
+    case PLOT_FORMAT::HPGL: /* no longer supported */ break;
     }
 
     m_schematic->SetCurrentVariant( oldVariant );
@@ -1219,8 +1198,7 @@ bool PlotSymbolToSVG( LIB_SYMBOL& aDrawSymbol, LIB_SYMBOL& aFieldsSymbol, int aU
     {
         if( aReporter )
         {
-            aReporter->Report( wxString::Format( _( "Unable to open destination '%s'" ) + wxS( "\n" ),
-                                                 aFileName ),
+            aReporter->Report( wxString::Format( _( "Unable to open destination '%s'" ) + wxS( "\n" ), aFileName ),
                                RPT_SEVERITY_ERROR );
         }
         return false;

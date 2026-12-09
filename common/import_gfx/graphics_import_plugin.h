@@ -35,7 +35,7 @@ class GRAPHICS_IMPORTER;
 class GRAPHICS_IMPORT_PLUGIN
 {
 public:
-    virtual ~GRAPHICS_IMPORT_PLUGIN() { }
+    virtual ~GRAPHICS_IMPORT_PLUGIN() {}
 
     /**
      * Set the receiver of the imported shapes.
@@ -61,7 +61,7 @@ public:
     wxString GetWildcards() const
     {
         wxString ret;
-        bool first = true;
+        bool     first = true;
 
         for( const auto& extension : GetFileExtensions() )
         {

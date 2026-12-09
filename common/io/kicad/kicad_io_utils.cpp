@@ -36,7 +36,8 @@
 #include <richio.h>
 #include <string_utils.h>
 
-namespace KICAD_FORMAT {
+namespace KICAD_FORMAT
+{
 
 void FormatBool( OUTPUTFORMATTER* aOut, const wxString& aKey, bool aValue )
 {
@@ -119,15 +120,15 @@ void Prettify( std::string& aSource, FORMAT_MODE aMode )
 
     // In order to visually compress PCB files, it is helpful to special-case long lists of (xy ...)
     // lists, which we allow to exist on a single line until we reach column 99.
-    const int  xySpecialCaseColumnLimit = 99;
+    const int xySpecialCaseColumnLimit = 99;
 
     // If whitespace occurs inside a list after this threshold, it will be converted into a newline
     // and the indentation will be increased.  This is mainly used for image and group objects,
     // which contain potentially long sets of string tokens within a single list.
-    const int  consecutiveTokenWrapThreshold = 72;
+    const int consecutiveTokenWrapThreshold = 72;
 
     const bool textSpecialCase = aMode == FORMAT_MODE::COMPACT_TEXT_PROPERTIES;
-    const bool libSpecialCase  = aMode == FORMAT_MODE::LIBRARY_TABLE;
+    const bool libSpecialCase = aMode == FORMAT_MODE::LIBRARY_TABLE;
 
     std::string formatted;
     formatted.reserve( aSource.length() );
@@ -146,68 +147,64 @@ void Prettify( std::string& aSource, FORMAT_MODE aMode )
     bool inLibRow = false;
     int  shortFormDepth = 0;
     int  column = 0;
-    int  backslashCount = 0;    // Count of successive backslash read since any other char
+    int  backslashCount = 0; // Count of successive backslash read since any other char
 
     auto isWhitespace = []( const char aChar )
-            {
-                return ( aChar == ' ' || aChar == '\t' || aChar == '\n' || aChar == '\r' );
-            };
+    {
+        return ( aChar == ' ' || aChar == '\t' || aChar == '\n' || aChar == '\r' );
+    };
 
-    auto nextNonWhitespace =
-            [&]( std::string::iterator aIt )
-            {
-                seek = aIt;
+    auto nextNonWhitespace = [&]( std::string::iterator aIt )
+    {
+        seek = aIt;
 
-                while( seek != aSource.end() && isWhitespace( *seek ) )
-                    seek++;
+        while( seek != aSource.end() && isWhitespace( *seek ) )
+            seek++;
 
-                if( seek == aSource.end() )
-                    return (char)0;
+        if( seek == aSource.end() )
+            return (char) 0;
 
-                return *seek;
-            };
+        return *seek;
+    };
 
-    auto isXY =
-            [&]( std::string::iterator aIt )
-            {
-                seek = aIt;
+    auto isXY = [&]( std::string::iterator aIt )
+    {
+        seek = aIt;
 
-                if( ++seek == aSource.end() || *seek != 'x' )
-                    return false;
+        if( ++seek == aSource.end() || *seek != 'x' )
+            return false;
 
-                if( ++seek == aSource.end() || *seek != 'y' )
-                    return false;
+        if( ++seek == aSource.end() || *seek != 'y' )
+            return false;
 
-                if( ++seek == aSource.end() || *seek != ' ' )
-                    return false;
+        if( ++seek == aSource.end() || *seek != ' ' )
+            return false;
 
-                return true;
-            };
+        return true;
+    };
 
-    auto isShortForm =
-            [&]( std::string::iterator aIt )
-            {
-                seek = aIt;
-                std::string token;
+    auto isShortForm = [&]( std::string::iterator aIt )
+    {
+        seek = aIt;
+        std::string token;
 
-                while( ++seek != aSource.end() && isalpha( *seek ) )
-                    token += *seek;
+        while( ++seek != aSource.end() && isalpha( *seek ) )
+            token += *seek;
 
-                return token == "font" || token == "stroke" || token == "fill" || token == "teardrop"
-                        || token == "offset" || token == "rotate" || token == "scale";
-            };
+        return token == "font" || token == "stroke" || token == "fill" || token == "teardrop" || token == "offset"
+               || token == "rotate" || token == "scale";
+    };
 
-    auto isLib =
-            [&]( std::string::iterator aIt )
-            {
-                seek = aIt;
-                std::string token;
+    auto isLib = [&]( std::string::iterator aIt )
+    {
+        seek = aIt;
+        std::string token;
 
-                while( ++seek != aSource.end() && isalpha( *seek ) )
-                    token += *seek;
+        while( ++seek != aSource.end() && isalpha( *seek ) )
+            token += *seek;
 
-                return token == "lib";
-            };
+        return token == "lib";
+    };
 
     while( cursor != aSource.end() )
     {
@@ -249,8 +246,7 @@ void Prettify( std::string& aSource, FORMAT_MODE aMode )
                 }
                 else
                 {
-                    formatted += fmt::format( "\n{}",
-                                              std::string( listDepth * indentSize, indentChar ) );
+                    formatted += fmt::format( "\n{}", std::string( listDepth * indentSize, indentChar ) );
                     column = listDepth * indentSize;
                     inMultiLineList = true;
                 }
@@ -286,8 +282,7 @@ void Prettify( std::string& aSource, FORMAT_MODE aMode )
                 }
                 else
                 {
-                    formatted += fmt::format( "\n{}(",
-                                              std::string( listDepth * indentSize, indentChar ) );
+                    formatted += fmt::format( "\n{}(", std::string( listDepth * indentSize, indentChar ) );
                     column = listDepth * indentSize + 1;
                 }
 
@@ -323,8 +318,7 @@ void Prettify( std::string& aSource, FORMAT_MODE aMode )
                 }
                 else if( lastNonWhitespace == ')' || inMultiLineList )
                 {
-                    formatted += fmt::format( "\n{})",
-                                              std::string( listDepth * indentSize, indentChar ) );
+                    formatted += fmt::format( "\n{})", std::string( listDepth * indentSize, indentChar ) );
                     column = listDepth * indentSize + 1;
                     inMultiLineList = false;
                 }

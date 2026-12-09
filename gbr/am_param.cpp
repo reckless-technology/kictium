@@ -33,7 +33,7 @@ extern double ReadDouble( char*& text, bool aSkipSeparator = true );
 extern double Evaluate( AM_PARAM_EVAL_STACK& aExp );
 
 
-AM_PARAM::AM_PARAM( )
+AM_PARAM::AM_PARAM()
 {
     m_index = -1;
 }
@@ -45,7 +45,7 @@ bool AM_PARAM::IsImmediate() const
     for( unsigned ii = 0; ii < m_paramStack.size(); ii++ )
     {
         if( m_paramStack[ii].IsDefered() )
-        {   // a defered value is found in operand list,
+        { // a defered value is found in operand list,
             // so the parameter is not immediate
             is_immediate = false;
             break;
@@ -66,7 +66,7 @@ double AM_PARAM::GetValueFromMacro( APERTURE_MACRO* aApertureMacro ) const
     //
     // Then the stack with all values resolved is parsed and numeric values
     // calculated according to the precedence of operators
-    double curr_value = 0.0;
+    double         curr_value = 0.0;
     parm_item_type op_code;
 
     AM_PARAM_EVAL_STACK ops;
@@ -77,40 +77,39 @@ double AM_PARAM::GetValueFromMacro( APERTURE_MACRO* aApertureMacro ) const
 
         switch( item.GetType() )
         {
-            case ADD:
-            case SUB:
-            case MUL:
-            case DIV:       // just an operator for next parameter value
-            case OPEN_PAR:
-            case CLOSE_PAR: // Priority modifiers: store in stack
-                op_code = item.GetType();
-                ops.emplace_back( op_code );
-                break;
+        case ADD:
+        case SUB:
+        case MUL:
+        case DIV: // just an operator for next parameter value
+        case OPEN_PAR:
+        case CLOSE_PAR: // Priority modifiers: store in stack
+            op_code = item.GetType();
+            ops.emplace_back( op_code );
+            break;
 
-            case PUSHPARM:
-                // a defered value: get the actual parameter from the aperture macro
-                if( aApertureMacro )    // should be always true here
-                {
-                    // Get the actual value
-                    curr_value = aApertureMacro->GetLocalParamValue( item.GetIndex() );
-               }
-                else
-                {
-                    wxFAIL_MSG( wxT( "AM_PARAM::GetValue(): NULL param aApertureMacro" ) );
-                }
+        case PUSHPARM:
+            // a defered value: get the actual parameter from the aperture macro
+            if( aApertureMacro ) // should be always true here
+            {
+                // Get the actual value
+                curr_value = aApertureMacro->GetLocalParamValue( item.GetIndex() );
+            }
+            else
+            {
+                wxFAIL_MSG( wxT( "AM_PARAM::GetValue(): NULL param aApertureMacro" ) );
+            }
 
-                ops.emplace_back( curr_value );
-                break;
+            ops.emplace_back( curr_value );
+            break;
 
-            case PUSHVALUE: // a value is on the stack:
-                curr_value = item.GetValue();
-                ops.emplace_back( curr_value );
-                break;
+        case PUSHVALUE: // a value is on the stack:
+            curr_value = item.GetValue();
+            ops.emplace_back( curr_value );
+            break;
 
-            default:
-                wxFAIL_MSG( wxString::Format( wxT( "AM_PARAM::GetValue(): unexpected prm type %d" ),
-                                                   item.GetType() ) );
-                break;
+        default:
+            wxFAIL_MSG( wxString::Format( wxT( "AM_PARAM::GetValue(): unexpected prm type %d" ), item.GetType() ) );
+            break;
         }
     }
 
@@ -122,24 +121,24 @@ double AM_PARAM::GetValueFromMacro( APERTURE_MACRO* aApertureMacro ) const
 
 void AM_PARAM::PushOperator( parm_item_type aType, double aValue )
 {
-    AM_PARAM_ITEM item( aType, aValue);
+    AM_PARAM_ITEM item( aType, aValue );
     m_paramStack.push_back( item );
 }
 
 
 void AM_PARAM::PushOperator( parm_item_type aType, int aValue )
 {
-    AM_PARAM_ITEM item( aType, aValue);
+    AM_PARAM_ITEM item( aType, aValue );
     m_paramStack.push_back( item );
 }
 
 
-bool AM_PARAM::ReadParamFromAmDef( char*& aText  )
+bool AM_PARAM::ReadParamFromAmDef( char*& aText )
 {
-    bool found = false;
-    int ivalue;
+    bool   found = false;
+    int    ivalue;
     double dvalue;
-    bool end = false;
+    bool   end = false;
 
     while( !end )
     {
@@ -148,21 +147,19 @@ bool AM_PARAM::ReadParamFromAmDef( char*& aText  )
         case ',':
             aText++;
 
-            if( !found )    // happens when a string starts by ',' before any param
-                break;      // just skip this separator
+            if( !found ) // happens when a string starts by ',' before any param
+                break;   // just skip this separator
 
             KI_FALLTHROUGH;
 
         case '\n':
         case '\r':
-        case 0:     // EOL
-        case '*':   // Terminator in a gerber command
+        case 0:   // EOL
+        case '*': // Terminator in a gerber command
             end = true;
             break;
 
-        case ' ':
-            aText++;
-            break;
+        case ' ': aText++; break;
 
         case '$':
             // defered value defined later, in ADD command which define defered parameters
@@ -181,12 +178,12 @@ bool AM_PARAM::ReadParamFromAmDef( char*& aText  )
             aText++;
             break;
 
-        case '(':   // Open a block to evaluate an expression between '(' and ')'
+        case '(': // Open a block to evaluate an expression between '(' and ')'
             PushOperator( OPEN_PAR );
             aText++;
             break;
 
-        case ')':   // close a block between '(' and ')'
+        case ')': // close a block between '(' and ')'
             PushOperator( CLOSE_PAR );
             aText++;
             break;
@@ -201,19 +198,19 @@ bool AM_PARAM::ReadParamFromAmDef( char*& aText  )
         case '+':
             // Test if this is an operator between 2 params, or the sign of a value
             if( m_paramStack.size() > 0 && !m_paramStack.back().IsOperator() )
-            {   // Seems an operator
+            { // Seems an operator
                 PushOperator( *aText == '+' ? ADD : SUB );
                 aText++;
             }
             else
-            {   // seems the sign of a value
+            { // seems the sign of a value
                 dvalue = ReadDouble( aText, false );
                 PushOperator( PUSHVALUE, dvalue );
                 found = true;
             }
             break;
 
-        case '=':   // A local definition found like $4=$3/2
+        case '=': // A local definition found like $4=$3/2
             // At this point, one defered parameter is expected to be read.
             // this parameter value (the index) is stored in m_index.
             // The list of items is cleared

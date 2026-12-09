@@ -30,8 +30,8 @@ struct PIN_NAME_FACT
     wxString shownNumber;
     wxString number;
     wxString padNumber;
-    bool noConnect = false;
-    bool hasDuplicateName = false;
+    bool     noConnect = false;
+    bool     hasDuplicateName = false;
 };
 
 struct PIN_NAME_REFERENCE
@@ -43,5 +43,5 @@ struct PIN_NAME_REFERENCE
 
 /** Render a non-power pin name from unescaped values; an absent reference uses the symbol UUID. */
 wxString RenderPinNetName( const PIN_NAME_FACT& aPin, const PIN_NAME_REFERENCE& aReference,
-                          bool aForceNoConnect = false );
-}
+                           bool aForceNoConnect = false );
+} // namespace SCH_CONNECTIVITY

@@ -274,12 +274,11 @@ bool SCHEMATIC::Contains( const SCH_REFERENCE& aRef ) const
 
     // Bases can differ where composed references meet, as U1 on _M2 and U1_M2 on the root, so the
     // package is the composed reference and the unit is compared by number
-    auto packageUnit =
-            []( const SCH_REFERENCE& aReference )
-            {
-                int unit = aReference.GetSymbol()->GetUnitCount() > 1 ? aReference.GetUnit() : 0;
-                return std::make_pair( aReference.GetComposedRef(), unit );
-            };
+    auto packageUnit = []( const SCH_REFERENCE& aReference )
+    {
+        int unit = aReference.GetSymbol()->GetUnitCount() > 1 ? aReference.GetUnit() : 0;
+        return std::make_pair( aReference.GetComposedRef(), unit );
+    };
 
     return std::any_of( references.begin(), references.end(),
                         [&]( const SCH_REFERENCE& ref )
@@ -862,7 +861,7 @@ void SCHEMATIC::updatePackageSuffixes() const
                 continue;
 
             if( auto [it, inserted] = firstUnit.emplace( symbol->m_Uuid, instance.m_Unit );
-                    !inserted && it->second != instance.m_Unit )
+                !inserted && it->second != instance.m_Unit )
             {
                 m_unitSplitSymbols.insert( symbol->m_Uuid );
             }
@@ -900,7 +899,11 @@ void SCHEMATIC::updatePackageSuffixes() const
                 m_packageSuffixes[{ member.symbol, member.path }] = lowest;
         }
 
-        if( std::ranges::any_of( members, [&]( const MEMBER& m ) { return m.suffix != lowest; } ) )
+        if( std::ranges::any_of( members,
+                                 [&]( const MEMBER& m )
+                                 {
+                                     return m.suffix != lowest;
+                                 } ) )
         {
             for( const MEMBER& member : members )
                 m_packageUnitSuffixes[key][member.unit] = member.suffix;
@@ -935,12 +938,11 @@ std::vector<std::pair<SCH_SHEET_PATH, SCH_SHEET_PATH>> SCHEMATIC::RefSuffixColli
 
 void SCHEMATIC::GetContextualTextVars( wxArrayString* aVars ) const
 {
-    auto add =
-            [&]( const wxString& aVar )
-            {
-                if( !alg::contains( *aVars, aVar ) )
-                    aVars->push_back( aVar );
-            };
+    auto add = [&]( const wxString& aVar )
+    {
+        if( !alg::contains( *aVars, aVar ) )
+            aVars->push_back( aVar );
+    };
 
     add( wxT( "#" ) );
     add( wxT( "##" ) );
@@ -1019,7 +1021,7 @@ bool SCHEMATIC::ResolveTextVar( const SCH_SHEET_PATH* aSheetPath, wxString* toke
 
     // aSheetPath->LastScreen() can be null during schematic loading
     if( aSheetPath->LastScreen()
-            && aSheetPath->LastScreen()->GetTitleBlock().TextVarResolver( token, m_project, INTERNAL ) )
+        && aSheetPath->LastScreen()->GetTitleBlock().TextVarResolver( token, m_project, INTERNAL ) )
     {
         return true;
     }
@@ -1101,316 +1103,303 @@ std::vector<SCH_MARKER*> SCHEMATIC::ResolveERCExclusions()
     std::map<GROUP_KEY, SCH_MARKER*> groupMarkers;
     using NC_GROUPS = std::map<std::pair<KIID_PATH, VECTOR2I>, SCH_CONNECTIVITY::NO_CONNECT_PIN_CONFLICT,
                                SCH_CONNECTIVITY::SHEET_POSITION_LESS>;
-    std::optional<NC_GROUPS> ncGroups;
-    std::optional<std::map<GROUP_KEY, KIID>> ncFlagGroups;
-    std::optional<std::map<GROUP_KEY, KIID>> hierarchyGroups;
+    std::optional<NC_GROUPS>                                          ncGroups;
+    std::optional<std::map<GROUP_KEY, KIID>>                          ncFlagGroups;
+    std::optional<std::map<GROUP_KEY, KIID>>                          hierarchyGroups;
     std::optional<std::vector<SCH_CONNECTIVITY::LABEL_WIRE_CONFLICT>> labelWireGroups;
-    std::optional<std::vector<SCH_CONNECTIVITY::FOUR_WAY_JUNCTION>> fourWayGroups;
+    std::optional<std::vector<SCH_CONNECTIVITY::FOUR_WAY_JUNCTION>>   fourWayGroups;
 
-    const auto groupKey =
-            [&]( const SCH_MARKER& aMarker ) -> std::optional<GROUP_KEY>
+    const auto groupKey = [&]( const SCH_MARKER& aMarker ) -> std::optional<GROUP_KEY>
+    {
+        const auto error = std::static_pointer_cast<ERC_ITEM>( aMarker.GetRCItem() );
+
+        const bool ncPin = error->GetErrorCode() == ERCE_NOCONNECT_CONNECTED && !error->MainItemHasSheetPath()
+                           && !error->AuxItemHasSheetPath();
+
+        static const std::set<int> groupedCodes = { ERCE_WIRE_DANGLING,           ERCE_BUS_TO_NET_CONFLICT,
+                                                    ERCE_BUS_TO_BUS_CONFLICT,     ERCE_NOCONNECT_CONNECTED,
+                                                    ERCE_NOCONNECT_NOT_CONNECTED, ERCE_PIN_NOT_CONNECTED,
+                                                    ERCE_LABEL_MULTIPLE_WIRES,    ERCE_FOUR_WAY_JUNCTION,
+                                                    ERCE_HIERACHICAL_LABEL };
+
+        if( !ADVANCED_CFG::GetCfg().m_ConnectivityEngine || !groupedCodes.contains( error->GetErrorCode() )
+            || !error->IsSheetSpecific() )
+        {
+            return std::nullopt;
+        }
+
+        if( error->GetErrorCode() == ERCE_FOUR_WAY_JUNCTION )
+        {
+            if( error->MainItemHasSheetPath() || error->AuxItemHasSheetPath() )
+                return std::nullopt;
+
+            if( !fourWayGroups )
+                fourWayGroups = m_connectivity->Engine().FourWayJunctions();
+
+            const KIID_PATH& path = error->GetSpecificSheetPath().PathRef();
+            const VECTOR2I   position = aMarker.GetPosition();
+            const auto       group = std::lower_bound(
+                    fourWayGroups->begin(), fourWayGroups->end(), std::tie( path, position.x, position.y ),
+                    []( const auto& junction, const auto& location )
+                    {
+                        return std::tie( junction.sheet, junction.position.x, junction.position.y ) < location;
+                    } );
+
+            if( group == fourWayGroups->end() || group->sheet != path || group->position != position )
+                return std::nullopt;
+
+            for( const KIID& id : error->GetIDs() )
             {
-                const auto error = std::static_pointer_cast<ERC_ITEM>( aMarker.GetRCItem() );
+                if( !std::binary_search( group->equivalentItems.begin(), group->equivalentItems.end(), id ) )
+                    return std::nullopt;
+            }
 
-                const bool ncPin = error->GetErrorCode() == ERCE_NOCONNECT_CONNECTED
-                                   && !error->MainItemHasSheetPath() && !error->AuxItemHasSheetPath();
+            return GROUP_KEY{ ERCE_FOUR_WAY_JUNCTION, path, std::pair{ position.x, position.y } };
+        }
 
-                static const std::set<int> groupedCodes = { ERCE_WIRE_DANGLING, ERCE_BUS_TO_NET_CONFLICT,
-                                                            ERCE_BUS_TO_BUS_CONFLICT, ERCE_NOCONNECT_CONNECTED,
-                                                            ERCE_NOCONNECT_NOT_CONNECTED, ERCE_PIN_NOT_CONNECTED,
-                                                            ERCE_LABEL_MULTIPLE_WIRES, ERCE_FOUR_WAY_JUNCTION,
-                                                            ERCE_HIERACHICAL_LABEL };
+        const SCH_ITEM* main = ResolveItem( error->GetMainItemID(), nullptr, true );
 
-                if( !ADVANCED_CFG::GetCfg().m_ConnectivityEngine || !groupedCodes.contains( error->GetErrorCode() )
-                    || !error->IsSheetSpecific() )
+        if( !main || main->GetPosition() != aMarker.GetPosition() )
+            return std::nullopt;
+
+        if( error->GetErrorCode() == ERCE_PIN_NOT_CONNECTED )
+        {
+            if( main->Type() != SCH_PIN_T )
+                return std::nullopt;
+
+            // Power-symbol errors identify individual pins, not a canonical witness for an island
+            if( static_cast<const SCH_PIN*>( main )->GetParentSymbol()->IsPower() )
+                return std::nullopt;
+        }
+
+        const KIID_PATH& path = error->GetSpecificSheetPath().PathRef();
+        const auto       instance = m_connectivity->Keys().FindInstance( path );
+
+        if( !instance )
+            return std::nullopt;
+
+        if( error->GetErrorCode() == ERCE_LABEL_MULTIPLE_WIRES )
+        {
+            if( ( main->Type() != SCH_LABEL_T && main->Type() != SCH_GLOBAL_LABEL_T
+                  && main->Type() != SCH_HIER_LABEL_T )
+                || error->MainItemHasSheetPath() || error->AuxItemHasSheetPath() )
+            {
+                return std::nullopt;
+            }
+
+            if( !labelWireGroups )
+                labelWireGroups = m_connectivity->Engine().LabelWireConflicts();
+
+            const auto group =
+                    std::find_if( labelWireGroups->begin(), labelWireGroups->end(),
+                                  [&]( const auto& conflict )
+                                  {
+                                      return conflict.sheet == path && conflict.position == aMarker.GetPosition();
+                                  } );
+
+            if( group == labelWireGroups->end() )
+                return std::nullopt;
+
+            for( const KIID& id : error->GetIDs() )
+            {
+                if( id != main->m_Uuid && !std::binary_search( group->wires.begin(), group->wires.end(), id ) )
+                    return std::nullopt;
+            }
+
+            return GROUP_KEY{ ERCE_LABEL_MULTIPLE_WIRES, path, group->label };
+        }
+
+        if( error->GetErrorCode() == ERCE_HIERACHICAL_LABEL )
+        {
+            if( !error->MainItemHasSheetPath() || error->AuxItemHasSheetPath()
+                || error->GetMainItemSheetPath().PathRef() != path )
+            {
+                return std::nullopt;
+            }
+
+            if( !hierarchyGroups )
+            {
+                hierarchyGroups.emplace();
+
+                for( const auto& diagnostic : m_connectivity->Engine().HierarchyErrors() )
+                {
+                    for( const KIID& id : diagnostic.equivalentItems )
+                    {
+                        hierarchyGroups->emplace( GROUP_KEY{ ERCE_HIERACHICAL_LABEL, diagnostic.sheet, id },
+                                                  diagnostic.item );
+                    }
+                }
+            }
+
+            const auto found = hierarchyGroups->find( { ERCE_HIERACHICAL_LABEL, path, main->m_Uuid } );
+
+            if( found == hierarchyGroups->end() )
+                return std::nullopt;
+
+            return GROUP_KEY{ ERCE_HIERACHICAL_LABEL, path, found->second };
+        }
+
+        if( ncPin )
+        {
+            if( !ncGroups )
+            {
+                ncGroups.emplace();
+
+                for( auto& group : m_connectivity->Engine().NoConnectPinConflicts() )
+                    ncGroups->emplace( std::make_pair( group.sheet, group.position ), std::move( group ) );
+            }
+
+            const auto found = ncGroups->find( { path, aMarker.GetPosition() } );
+
+            if( found == ncGroups->end() )
+                return std::nullopt;
+
+            const auto& group = found->second;
+            const auto  isPin = [&]( const KIID& id )
+            {
+                return std::binary_search( group.pins.begin(), group.pins.end(), id );
+            };
+
+            if( !isPin( error->GetMainItemID() ) )
+                return std::nullopt;
+
+            for( const KIID& id : error->GetIDs() )
+            {
+                if( id == niluuid )
+                    continue;
+
+                if( !m_connectivity->GetSubgraphForItem( id, path )
+                    || ( !isPin( id ) && !std::binary_search( group.others.begin(), group.others.end(), id ) ) )
                 {
                     return std::nullopt;
                 }
+            }
 
-                if( error->GetErrorCode() == ERCE_FOUR_WAY_JUNCTION )
+            return GROUP_KEY{ error->GetErrorCode(), path, group.pins.front() };
+        }
+
+        if( error->GetErrorCode() == ERCE_NOCONNECT_CONNECTED || error->GetErrorCode() == ERCE_NOCONNECT_NOT_CONNECTED )
+        {
+            if( !error->MainItemHasSheetPath() || error->AuxItemHasSheetPath()
+                || error->GetMainItemSheetPath().PathRef() != path )
+            {
+                return std::nullopt;
+            }
+
+            KIID flag = niluuid;
+
+            for( const KIID& id : error->GetIDs() )
+            {
+                const SCH_ITEM* item = ResolveItem( id, nullptr, true );
+
+                if( item && item->Type() == SCH_NO_CONNECT_T )
+                    flag = id;
+            }
+
+            const auto& islandOf = m_connectivity->Published().Auxiliary().IslandOf();
+            const auto  flagIsland = islandOf.find( { flag, *instance } );
+
+            if( flagIsland == islandOf.end() )
+                return std::nullopt;
+
+            if( !ncFlagGroups )
+            {
+                ncFlagGroups.emplace();
+
+                for( const auto& diagnostic : m_connectivity->Engine().NoConnectFlagErrors() )
                 {
-                    if( error->MainItemHasSheetPath() || error->AuxItemHasSheetPath() )
-                        return std::nullopt;
+                    const auto inst = m_connectivity->Keys().FindInstance( diagnostic.sheet );
+                    const auto record = inst ? islandOf.find( { diagnostic.flag, *inst } ) : islandOf.end();
 
-                    if( !fourWayGroups )
-                        fourWayGroups = m_connectivity->Engine().FourWayJunctions();
-
-                    const KIID_PATH& path = error->GetSpecificSheetPath().PathRef();
-                    const VECTOR2I position = aMarker.GetPosition();
-                    const auto group = std::lower_bound( fourWayGroups->begin(), fourWayGroups->end(),
-                            std::tie( path, position.x, position.y ),
-                            []( const auto& junction, const auto& location )
-                            {
-                                return std::tie( junction.sheet, junction.position.x, junction.position.y ) < location;
-                            } );
-
-                    if( group == fourWayGroups->end() || group->sheet != path || group->position != position )
-                        return std::nullopt;
-
-                    for( const KIID& id : error->GetIDs() )
-                    {
-                        if( !std::binary_search( group->equivalentItems.begin(), group->equivalentItems.end(), id ) )
-                            return std::nullopt;
-                    }
-
-                    return GROUP_KEY{ ERCE_FOUR_WAY_JUNCTION, path, std::pair{ position.x, position.y } };
-                }
-
-                const SCH_ITEM* main = ResolveItem( error->GetMainItemID(), nullptr, true );
-
-                if( !main || main->GetPosition() != aMarker.GetPosition() )
-                    return std::nullopt;
-
-                if( error->GetErrorCode() == ERCE_PIN_NOT_CONNECTED )
-                {
-                    if( main->Type() != SCH_PIN_T )
-                        return std::nullopt;
-
-                    // Power-symbol errors identify individual pins, not a canonical witness for an island
-                    if( static_cast<const SCH_PIN*>( main )->GetParentSymbol()->IsPower() )
-                        return std::nullopt;
-                }
-
-                const KIID_PATH& path = error->GetSpecificSheetPath().PathRef();
-                const auto instance = m_connectivity->Keys().FindInstance( path );
-
-                if( !instance )
-                    return std::nullopt;
-
-                if( error->GetErrorCode() == ERCE_LABEL_MULTIPLE_WIRES )
-                {
-                    if( ( main->Type() != SCH_LABEL_T
-                            && main->Type() != SCH_GLOBAL_LABEL_T
-                            && main->Type() != SCH_HIER_LABEL_T )
-                        || error->MainItemHasSheetPath()
-                        || error->AuxItemHasSheetPath() )
-                    {
-                        return std::nullopt;
-                    }
-
-                    if( !labelWireGroups )
-                        labelWireGroups = m_connectivity->Engine().LabelWireConflicts();
-
-                    const auto group = std::find_if( labelWireGroups->begin(), labelWireGroups->end(),
-                                                     [&]( const auto& conflict )
-                                                     {
-                                                         return conflict.sheet == path
-                                                                 && conflict.position == aMarker.GetPosition();
-                                                     } );
-
-                    if( group == labelWireGroups->end() )
-                        return std::nullopt;
-
-                    for( const KIID& id : error->GetIDs() )
-                    {
-                        if( id != main->m_Uuid && !std::binary_search( group->wires.begin(), group->wires.end(), id ) )
-                            return std::nullopt;
-                    }
-
-                    return GROUP_KEY{ ERCE_LABEL_MULTIPLE_WIRES, path, group->label };
-                }
-
-                if( error->GetErrorCode() == ERCE_HIERACHICAL_LABEL )
-                {
-                    if( !error->MainItemHasSheetPath()
-                        || error->AuxItemHasSheetPath()
-                        || error->GetMainItemSheetPath().PathRef() != path )
-                    {
-                        return std::nullopt;
-                    }
-
-                    if( !hierarchyGroups )
-                    {
-                        hierarchyGroups.emplace();
-
-                        for( const auto& diagnostic : m_connectivity->Engine().HierarchyErrors() )
-                        {
-                            for( const KIID& id : diagnostic.equivalentItems )
-                            {
-                                hierarchyGroups->emplace( GROUP_KEY{ ERCE_HIERACHICAL_LABEL, diagnostic.sheet, id },
-                                                          diagnostic.item );
-                            }
-                        }
-                    }
-
-                    const auto found = hierarchyGroups->find( { ERCE_HIERACHICAL_LABEL, path, main->m_Uuid } );
-
-                    if( found == hierarchyGroups->end() )
-                        return std::nullopt;
-
-                    return GROUP_KEY{ ERCE_HIERACHICAL_LABEL, path, found->second };
-                }
-
-                if( ncPin )
-                {
-                    if( !ncGroups )
-                    {
-                        ncGroups.emplace();
-
-                        for( auto& group : m_connectivity->Engine().NoConnectPinConflicts() )
-                            ncGroups->emplace( std::make_pair( group.sheet, group.position ), std::move( group ) );
-                    }
-
-                    const auto found = ncGroups->find( { path, aMarker.GetPosition() } );
-
-                    if( found == ncGroups->end() )
-                        return std::nullopt;
-
-                    const auto& group = found->second;
-                    const auto isPin =
-                            [&]( const KIID& id )
-                            {
-                                return std::binary_search( group.pins.begin(), group.pins.end(), id );
-                            };
-
-                    if( !isPin( error->GetMainItemID() ) )
-                        return std::nullopt;
-
-                    for( const KIID& id : error->GetIDs() )
-                    {
-                        if( id == niluuid )
-                            continue;
-
-                        if( !m_connectivity->GetSubgraphForItem( id, path )
-                            || ( !isPin( id ) && !std::binary_search( group.others.begin(), group.others.end(), id ) ) )
-                        {
-                            return std::nullopt;
-                        }
-                    }
-
-                    return GROUP_KEY{ error->GetErrorCode(), path, group.pins.front() };
-                }
-
-                if( error->GetErrorCode() == ERCE_NOCONNECT_CONNECTED
-                    || error->GetErrorCode() == ERCE_NOCONNECT_NOT_CONNECTED )
-                {
-                    if( !error->MainItemHasSheetPath()
-                        || error->AuxItemHasSheetPath()
-                        || error->GetMainItemSheetPath().PathRef() != path )
-                    {
-                        return std::nullopt;
-                    }
-
-                    KIID flag = niluuid;
-
-                    for( const KIID& id : error->GetIDs() )
-                    {
-                        const SCH_ITEM* item = ResolveItem( id, nullptr, true );
-
-                        if( item && item->Type() == SCH_NO_CONNECT_T )
-                            flag = id;
-                    }
-
-                    const auto& islandOf = m_connectivity->Published().Auxiliary().IslandOf();
-                    const auto flagIsland = islandOf.find( { flag, *instance } );
-
-                    if( flagIsland == islandOf.end() )
-                        return std::nullopt;
-
-                    if( !ncFlagGroups )
-                    {
-                        ncFlagGroups.emplace();
-
-                        for( const auto& diagnostic : m_connectivity->Engine().NoConnectFlagErrors() )
-                        {
-                            const auto inst = m_connectivity->Keys().FindInstance( diagnostic.sheet );
-                            const auto record = inst ? islandOf.find( { diagnostic.flag, *inst } ) : islandOf.end();
-
-                            if( record == islandOf.end() )
-                                continue;
-
-                            const int code = diagnostic.connected ? ERCE_NOCONNECT_CONNECTED
-                                                                  : ERCE_NOCONNECT_NOT_CONNECTED;
-                            ncFlagGroups->emplace( GROUP_KEY{ code, diagnostic.sheet, record->second.anchor },
-                                                   diagnostic.flag );
-                        }
-                    }
-
-                    const auto group = ncFlagGroups->find( { error->GetErrorCode(), path, flagIsland->second.anchor } );
-
-                    if( group == ncFlagGroups->end() )
-                        return std::nullopt;
-
-                    const auto& rows = m_connectivity->Published().Rows();
-                    const auto flagRow = rows.find( { flag, *instance } );
-
-                    if( flagRow == rows.end() )
-                        return std::nullopt;
-
-                    for( const KIID& id : error->GetIDs() )
-                    {
-                        if( id == niluuid || id == flag )
-                            continue;
-
-                        const SCH_ITEM* item = ResolveItem( id, nullptr, true );
-                        const auto row = rows.find( { id, *instance } );
-
-                        if( !item || item->Type() != SCH_PIN_T
-                            || row == rows.end()
-                            || row->second.component != flagRow->second.component
-                            || !m_connectivity->GetSubgraphForItem( id, path ) )
-                        {
-                            return std::nullopt;
-                        }
-                    }
-
-                    return GROUP_KEY{ error->GetErrorCode(), path, group->second };
-                }
-
-                const auto& islands = m_connectivity->Published().Auxiliary().IslandOf();
-                std::optional<GROUP_KEY> key;
-
-                for( const KIID& id : error->GetIDs() )
-                {
-                    if( id == niluuid )
+                    if( record == islandOf.end() )
                         continue;
 
-                    const auto island = islands.find( { id, *instance } );
-
-                    if( !m_connectivity->GetSubgraphForItem( id, path )
-                        || island == islands.end()
-                        || ( key && std::get<2>( *key ) != GROUP_ANCHOR{ island->second.anchor } ) )
-                    {
-                        return std::nullopt;
-                    }
-
-                    key = GROUP_KEY{ error->GetErrorCode(), path, island->second.anchor };
+                    const int code = diagnostic.connected ? ERCE_NOCONNECT_CONNECTED : ERCE_NOCONNECT_NOT_CONNECTED;
+                    ncFlagGroups->emplace( GROUP_KEY{ code, diagnostic.sheet, record->second.anchor },
+                                           diagnostic.flag );
                 }
+            }
 
-                return key;
-            };
+            const auto group = ncFlagGroups->find( { error->GetErrorCode(), path, flagIsland->second.anchor } );
 
-    std::set<ERC_EXCLUSION, ERC_EXCLUSION_COMPARE> legacyPathlessExclusions;
+            if( group == ncFlagGroups->end() )
+                return std::nullopt;
+
+            const auto& rows = m_connectivity->Published().Rows();
+            const auto  flagRow = rows.find( { flag, *instance } );
+
+            if( flagRow == rows.end() )
+                return std::nullopt;
+
+            for( const KIID& id : error->GetIDs() )
+            {
+                if( id == niluuid || id == flag )
+                    continue;
+
+                const SCH_ITEM* item = ResolveItem( id, nullptr, true );
+                const auto      row = rows.find( { id, *instance } );
+
+                if( !item || item->Type() != SCH_PIN_T || row == rows.end()
+                    || row->second.component != flagRow->second.component
+                    || !m_connectivity->GetSubgraphForItem( id, path ) )
+                {
+                    return std::nullopt;
+                }
+            }
+
+            return GROUP_KEY{ error->GetErrorCode(), path, group->second };
+        }
+
+        const auto&              islands = m_connectivity->Published().Auxiliary().IslandOf();
+        std::optional<GROUP_KEY> key;
+
+        for( const KIID& id : error->GetIDs() )
+        {
+            if( id == niluuid )
+                continue;
+
+            const auto island = islands.find( { id, *instance } );
+
+            if( !m_connectivity->GetSubgraphForItem( id, path ) || island == islands.end()
+                || ( key && std::get<2>( *key ) != GROUP_ANCHOR{ island->second.anchor } ) )
+            {
+                return std::nullopt;
+            }
+
+            key = GROUP_KEY{ error->GetErrorCode(), path, island->second.anchor };
+        }
+
+        return key;
+    };
+
+    std::set<ERC_EXCLUSION, ERC_EXCLUSION_COMPARE>                  legacyPathlessExclusions;
     std::optional<std::vector<SCH_CONNECTIVITY::OFF_GRID_ENDPOINT>> offGridEndpoints;
 
-    const auto findPathless =
-            [&]( const ERC_EXCLUSION& aLookup )
-            {
-                kiapi::schematic::ErcExclusion legacy = aLookup.ToProto();
-                legacy.mutable_marker()->clear_sheet_specific_path();
-                legacy.mutable_marker()->clear_main_item_sheet_path();
-                legacy.mutable_marker()->clear_aux_item_sheet_path();
-                auto found = settings.m_ErcExclusions.find( ERC_EXCLUSION::FromProto( legacy ) );
+    const auto findPathless = [&]( const ERC_EXCLUSION& aLookup )
+    {
+        kiapi::schematic::ErcExclusion legacy = aLookup.ToProto();
+        legacy.mutable_marker()->clear_sheet_specific_path();
+        legacy.mutable_marker()->clear_main_item_sheet_path();
+        legacy.mutable_marker()->clear_aux_item_sheet_path();
+        auto found = settings.m_ErcExclusions.find( ERC_EXCLUSION::FromProto( legacy ) );
 
-                if( found != settings.m_ErcExclusions.end() )
-                    legacyPathlessExclusions.insert( *found );
+        if( found != settings.m_ErcExclusions.end() )
+            legacyPathlessExclusions.insert( *found );
 
-                return found;
-            };
+        return found;
+    };
 
     for( const SCH_SHEET_PATH& sheet : sheetList )
     {
         for( SCH_ITEM* item : sheet.LastScreen()->Items().OfType( SCH_MARKER_T ) )
         {
-            SCH_MARKER* marker = static_cast<SCH_MARKER*>( item );
+            SCH_MARKER*   marker = static_cast<SCH_MARKER*>( item );
             ERC_EXCLUSION lookup = ERC_EXCLUSION::FromMarker( *marker );
             auto          it = settings.m_ErcExclusions.find( lookup );
 
             const auto error = std::static_pointer_cast<ERC_ITEM>( marker->GetRCItem() );
 
-            if( it == settings.m_ErcExclusions.end()
-                && !settings.m_ErcExclusions.empty()
-                && error->IsSheetSpecific()
+            if( it == settings.m_ErcExclusions.end() && !settings.m_ErcExclusions.empty() && error->IsSheetSpecific()
                 && error->GetSpecificSheetPath().PathRef() == sheet.PathRef() )
             {
                 const bool engine = ADVANCED_CFG::GetCfg().m_ConnectivityEngine;
@@ -1460,10 +1449,7 @@ std::vector<SCH_MARKER*> SCHEMATIC::ResolveERCExclusions()
                     if( !marker->IsExcluded() && mainHere && !hasAux )
                         it = findPathless( lookup );
 
-                    if( it == settings.m_ErcExclusions.end()
-                        && engine
-                        && mainHere
-                        && !hasAux
+                    if( it == settings.m_ErcExclusions.end() && engine && mainHere && !hasAux
                         && error->GetErrorCode() == ERCE_ENDPOINT_OFF_GRID )
                     {
                         if( !offGridEndpoints )
@@ -1474,8 +1460,7 @@ std::vector<SCH_MARKER*> SCHEMATIC::ResolveERCExclusions()
 
                         for( const SCH_CONNECTIVITY::OFF_GRID_ENDPOINT& endpoint : *offGridEndpoints )
                         {
-                            if( endpoint.sheet != sheet.PathRef()
-                                || endpoint.item != error->GetMainItemID()
+                            if( endpoint.sheet != sheet.PathRef() || endpoint.item != error->GetMainItemID()
                                 || endpoint.position != marker->GetPosition() )
                             {
                                 continue;
@@ -1487,7 +1472,7 @@ std::vector<SCH_MARKER*> SCHEMATIC::ResolveERCExclusions()
                                 alternate->SetItems( std::vector<KIID>{ pin } );
                                 alternate->SetSheetSpecificPath( sheet );
                                 alternate->SetItemsSheetPaths( sheet );
-                                SCH_MARKER witness( std::move( alternate ), position );
+                                SCH_MARKER          witness( std::move( alternate ), position );
                                 const ERC_EXCLUSION candidate = ERC_EXCLUSION::FromMarker( witness );
                                 it = settings.m_ErcExclusions.find( candidate );
 
@@ -1518,8 +1503,7 @@ std::vector<SCH_MARKER*> SCHEMATIC::ResolveERCExclusions()
 
                     break;
 
-                default:
-                    break;
+                default: break;
                 }
             }
 
@@ -1553,18 +1537,16 @@ std::vector<SCH_MARKER*> SCHEMATIC::ResolveERCExclusions()
             if( const std::optional<GROUP_KEY> key = groupKey( *marker ) )
             {
                 const auto current = groupMarkers.find( *key );
-                const auto itemCount =
-                        []( const SCH_MARKER& aMarker )
-                        {
-                            return std::ranges::count_if( aMarker.GetRCItem()->GetIDs(),
-                                                          []( const KIID& id )
-                                                          {
-                                                              return id != niluuid;
-                                                          } );
-                        };
+                const auto itemCount = []( const SCH_MARKER& aMarker )
+                {
+                    return std::ranges::count_if( aMarker.GetRCItem()->GetIDs(),
+                                                  []( const KIID& id )
+                                                  {
+                                                      return id != niluuid;
+                                                  } );
+                };
 
-                if( current != groupMarkers.end()
-                    && itemCount( *current->second ) == itemCount( *marker ) )
+                if( current != groupMarkers.end() && itemCount( *current->second ) == itemCount( *marker ) )
                 {
                     current->second->SetExcluded( true, exclusion.GetComment() );
                     groupMarkers.erase( current );
@@ -1607,13 +1589,10 @@ void SCHEMATIC::AddBusAlias( std::shared_ptr<BUS_ALIAS> aAlias )
     if( !aAlias )
         return;
 
-    auto sameDefinition =
-            [&]( const std::shared_ptr<BUS_ALIAS>& candidate ) -> bool
-            {
-                return candidate
-                        && candidate->GetName() == aAlias->GetName()
-                        && candidate->Members() == aAlias->Members();
-            };
+    auto sameDefinition = [&]( const std::shared_ptr<BUS_ALIAS>& candidate ) -> bool
+    {
+        return candidate && candidate->GetName() == aAlias->GetName() && candidate->Members() == aAlias->Members();
+    };
 
     auto it = std::find_if( m_busAliases.begin(), m_busAliases.end(), sameDefinition );
 
@@ -1637,13 +1616,10 @@ void SCHEMATIC::SetBusAliases( const std::vector<std::shared_ptr<BUS_ALIAS>>& aA
 
         std::shared_ptr<BUS_ALIAS> clone = alias->Clone();
 
-        auto sameDefinition =
-                [&]( const std::shared_ptr<BUS_ALIAS>& candidate ) -> bool
-                {
-                    return candidate
-                            && candidate->GetName() == clone->GetName()
-                            && candidate->Members() == clone->Members();
-                };
+        auto sameDefinition = [&]( const std::shared_ptr<BUS_ALIAS>& candidate ) -> bool
+        {
+            return candidate && candidate->GetName() == clone->GetName() && candidate->Members() == clone->Members();
+        };
 
         auto it = std::find_if( aliases.begin(), aliases.end(), sameDefinition );
 
@@ -1720,8 +1696,7 @@ SCHEMATIC::BUS_ALIAS_RELOAD SCHEMATIC::ReloadProjectBusAliases()
 
     loadBusAliasesFromProject();
 
-    return inUse != m_project->GetProjectFile().m_BusAliases ? BUS_ALIAS_RELOAD::CHANGED
-                                                              : BUS_ALIAS_RELOAD::UNCHANGED;
+    return inUse != m_project->GetProjectFile().m_BusAliases ? BUS_ALIAS_RELOAD::CHANGED : BUS_ALIAS_RELOAD::UNCHANGED;
 }
 
 
@@ -1764,8 +1739,8 @@ std::set<wxString> SCHEMATIC::GetNetClassAssignmentCandidates()
 
             const auto& net = group.instances.front();
 
-            if( net.IsNet() && CONNECTION_SUBGRAPH::GetDriverPriority( net.Driver() )
-                                      >= CONNECTION_SUBGRAPH::PRIORITY::PIN )
+            if( net.IsNet()
+                && CONNECTION_SUBGRAPH::GetDriverPriority( net.Driver() ) >= CONNECTION_SUBGRAPH::PRIORITY::PIN )
             {
                 names.insert( group.name );
             }
@@ -1797,7 +1772,7 @@ bool SCHEMATIC::ResolveCrossReference( wxString* token, int aDepth ) const
         return resolveCrossReference( token, aDepth );
 
     const TEXT_EVAL::ENVIRONMENT::CROSS_REFERENCE_KEY key{ *token, aDepth };
-    const bool resolved = resolveCrossReference( token, aDepth );
+    const bool                                        resolved = resolveCrossReference( token, aDepth );
     environment->RecordCrossReference( key, { *token, resolved } );
     return resolved;
 }
@@ -1805,10 +1780,10 @@ bool SCHEMATIC::ResolveCrossReference( wxString* token, int aDepth ) const
 
 bool SCHEMATIC::resolveCrossReference( wxString* token, int aDepth ) const
 {
-    wxString       remainder;
-    wxString       ref = token->BeforeFirst( ':', &remainder );
-    KIID_PATH      path( ref );
-    KIID           uuid( 0 );
+    wxString  remainder;
+    wxString  ref = token->BeforeFirst( ':', &remainder );
+    KIID_PATH path( ref );
+    KIID      uuid( 0 );
 
     if( path.size() > 0 )
         uuid = path.back();
@@ -1850,12 +1825,11 @@ bool SCHEMATIC::resolveCrossReference( wxString* token, int aDepth ) const
         else
         {
             // Field/function not found on symbol
-            *token = wxString::Format( wxT( "<Unresolved: %s:%s>" ),
-                                       refSymbol->GetRef( &sheetPath, false ),
-                                       fieldName );
+            *token =
+                    wxString::Format( wxT( "<Unresolved: %s:%s>" ), refSymbol->GetRef( &sheetPath, false ), fieldName );
         }
 
-        return true;    // Stop looking
+        return true; // Stop looking
     }
     else if( refItem && refItem->Type() == SCH_SHEET_T )
     {
@@ -1870,12 +1844,10 @@ bool SCHEMATIC::resolveCrossReference( wxString* token, int aDepth ) const
         else
         {
             // Field/function not found on sheet
-            *token = wxString::Format( wxT( "<Unresolved: %s:%s>" ),
-                                       refSheet->GetName(),
-                                       remainder );
+            *token = wxString::Format( wxT( "<Unresolved: %s:%s>" ), refSheet->GetName(), remainder );
         }
 
-        return true;    // Stop looking
+        return true; // Stop looking
     }
 
     // If UUID resolution failed, try to resolve by reference designator
@@ -1886,37 +1858,36 @@ bool SCHEMATIC::resolveCrossReference( wxString* token, int aDepth ) const
         SCH_SHEET_PATH foundPath;
 
         // Walk symbols directly since an SCH_REFERENCE_LIST resolves fields that may refer back here
-        auto findSymbol =
-                [&]()
+        auto findSymbol = [&]()
+        {
+            for( const SCH_SHEET_PATH& sheet : Hierarchy() )
+            {
+                for( SCH_ITEM* item : sheet.LastScreen()->Items().OfType( SCH_SYMBOL_T ) )
                 {
-                    for( const SCH_SHEET_PATH& sheet : Hierarchy() )
+                    SCH_SYMBOL*    symbol = static_cast<SCH_SYMBOL*>( item );
+                    const wxString baseRef = symbol->GetRef( &sheet, false );
+
+                    if( !symbol->GetLibSymbolRef() || baseRef.StartsWith( wxT( "#" ) ) )
+                        continue;
+
+                    // A unit reference (J601A) names one unit exactly
+                    if( symbol->GetRef( &sheet, true ) == ref )
                     {
-                        for( SCH_ITEM* item : sheet.LastScreen()->Items().OfType( SCH_SYMBOL_T ) )
-                        {
-                            SCH_SYMBOL*    symbol = static_cast<SCH_SYMBOL*>( item );
-                            const wxString baseRef = symbol->GetRef( &sheet, false );
-
-                            if( !symbol->GetLibSymbolRef() || baseRef.StartsWith( wxT( "#" ) ) )
-                                continue;
-
-                            // A unit reference (J601A) names one unit exactly
-                            if( symbol->GetRef( &sheet, true ) == ref )
-                            {
-                                foundSymbol = symbol;
-                                foundPath = sheet;
-                                return;
-                            }
-
-                            // The parent reference (J601) names any unit, so keep looking for an
-                            // exact match
-                            if( !foundSymbol && baseRef == ref )
-                            {
-                                foundSymbol = symbol;
-                                foundPath = sheet;
-                            }
-                        }
+                        foundSymbol = symbol;
+                        foundPath = sheet;
+                        return;
                     }
-                };
+
+                    // The parent reference (J601) names any unit, so keep looking for an
+                    // exact match
+                    if( !foundSymbol && baseRef == ref )
+                    {
+                        foundSymbol = symbol;
+                        foundPath = sheet;
+                    }
+                }
+            }
+        };
 
         findSymbol();
 
@@ -1929,12 +1900,11 @@ bool SCHEMATIC::resolveCrossReference( wxString* token, int aDepth ) const
             else
             {
                 // Field/function not found on symbol
-                *token = wxString::Format( wxT( "<Unresolved: %s:%s>" ),
-                                           foundSymbol->GetRef( &foundPath, false ),
+                *token = wxString::Format( wxT( "<Unresolved: %s:%s>" ), foundSymbol->GetRef( &foundPath, false ),
                                            fieldName );
             }
 
-            return true;    // Stop looking
+            return true; // Stop looking
         }
 
         // Symbol not found - set unresolved error
@@ -1984,8 +1954,8 @@ wxString SCHEMATIC::ConvertRefsToKIIDs( const wxString& aSource ) const
     {
         // Check for escaped expressions: \${ or \@{
         // These should be copied verbatim without any ref→KIID conversion
-        if( aSource[i] == '\\' && i + 2 < sourceLen && aSource[i + 2] == '{' &&
-            ( aSource[i + 1] == '$' || aSource[i + 1] == '@' ) )
+        if( aSource[i] == '\\' && i + 2 < sourceLen && aSource[i + 2] == '{'
+            && ( aSource[i + 1] == '$' || aSource[i + 1] == '@' ) )
         {
             // Copy the escape sequence and the entire escaped expression
             newbuf.append( aSource[i] );     // backslash
@@ -2079,8 +2049,8 @@ wxString SCHEMATIC::ConvertKIIDsToRefs( const wxString& aSource ) const
     {
         // Check for escaped expressions: \${ or \@{
         // These should be copied verbatim without any KIID→ref conversion
-        if( aSource[i] == '\\' && i + 2 < sourceLen && aSource[i + 2] == '{' &&
-            ( aSource[i + 1] == '$' || aSource[i + 1] == '@' ) )
+        if( aSource[i] == '\\' && i + 2 < sourceLen && aSource[i + 2] == '{'
+            && ( aSource[i + 1] == '$' || aSource[i + 1] == '@' ) )
         {
             // Copy the escape sequence and the entire escaped expression
             newbuf.append( aSource[i] );     // backslash
@@ -2470,19 +2440,19 @@ void SCHEMATIC::RemoveAllListeners()
 void SCHEMATIC::ClearUnresolvedERCExclusions( int aErrorCode )
 {
     std::erase_if( m_unresolvedErcExclusions,
-            [&]( const ERC_EXCLUSION& exclusion )
-            {
-                if( aErrorCode >= 0 )
-                {
-                    kiapi::schematic::ErcErrorType error = exclusion.ToProto().marker().error_type();
+                   [&]( const ERC_EXCLUSION& exclusion )
+                   {
+                       if( aErrorCode >= 0 )
+                       {
+                           kiapi::schematic::ErcErrorType error = exclusion.ToProto().marker().error_type();
 
-                    if( FromProtoEnum<ERCE_T, kiapi::schematic::ErcErrorType>( error ) != aErrorCode )
-                        return false;
-                }
+                           if( FromProtoEnum<ERCE_T, kiapi::schematic::ErcErrorType>( error ) != aErrorCode )
+                               return false;
+                       }
 
-                ErcSettings().m_ErcExclusions.erase( exclusion );
-                return true;
-            } );
+                       ErcSettings().m_ErcExclusions.erase( exclusion );
+                       return true;
+                   } );
 }
 
 
@@ -2490,7 +2460,7 @@ void SCHEMATIC::RecordERCExclusions()
 {
     // Use a sorted sheetList to reduce file churn
     SCH_SHEET_LIST sheetList = Hierarchy();
-    ERC_SETTINGS& ercSettings = ErcSettings();
+    ERC_SETTINGS&  ercSettings = ErcSettings();
 
     ercSettings.m_ErcExclusions.clear();
     ercSettings.m_ErcExclusions.insert( m_unresolvedErcExclusions.begin(), m_unresolvedErcExclusions.end() );
@@ -2537,7 +2507,7 @@ std::vector<SCH_MARKER*> SCHEMATIC::ReloadERCExclusions()
     m_unresolvedErcExclusions.clear();
 
     std::vector<std::pair<SCH_MARKER*, SCH_SCREEN*>> wereExcluded;
-    SCH_SCREENS                                       screens( Root() );
+    SCH_SCREENS                                      screens( Root() );
 
     for( SCH_SCREEN* screen = screens.GetFirst(); screen; screen = screens.GetNext() )
     {
@@ -2701,45 +2671,44 @@ bool SCHEMATIC::IsComplexHierarchy() const
 
 void SCHEMATIC::CleanUp( SCH_COMMIT* aCommit, SCH_SCREEN* aScreen )
 {
-    SCH_SELECTION_TOOL*          selectionTool = m_schematicHolder ? m_schematicHolder->GetSelectionTool() : nullptr;
-    std::vector<SCH_LINE*>       lines;
-    std::vector<SCH_JUNCTION*>   junctions;
-    std::vector<SCH_NO_CONNECT*> ncs;
-    std::vector<SCH_ITEM*>       items_to_remove;
+    SCH_SELECTION_TOOL*           selectionTool = m_schematicHolder ? m_schematicHolder->GetSelectionTool() : nullptr;
+    std::vector<SCH_LINE*>        lines;
+    std::vector<SCH_JUNCTION*>    junctions;
+    std::vector<SCH_NO_CONNECT*>  ncs;
+    std::vector<SCH_ITEM*>        items_to_remove;
     std::unordered_set<SCH_LINE*> generatedLines;
     std::vector<std::unique_ptr<SCH_LINE>> retiredLines;
-    bool                         changed = true;
+    bool                                   changed = true;
 
     if( aScreen == nullptr )
         aScreen = GetCurrentScreen();
 
-    auto remove_item =
-            [&]( SCH_ITEM* aItem ) -> void
+    auto remove_item = [&]( SCH_ITEM* aItem ) -> void
+    {
+        changed = true;
+
+        if( !( aItem->GetFlags() & STRUCT_DELETED ) )
+        {
+            aItem->SetFlags( STRUCT_DELETED );
+
+            if( aItem->IsSelected() && selectionTool )
+                selectionTool->RemoveItemFromSel( aItem, true /*quiet mode*/ );
+
+            if( m_schematicHolder )
+                m_schematicHolder->RemoveFromScreen( aItem, aScreen );
+            else
+                aScreen->Remove( aItem );
+
+            aCommit->RemovedForCleanup( aItem, aScreen );
+
+            if( aItem->Type() == SCH_LINE_T && generatedLines.erase( static_cast<SCH_LINE*>( aItem ) )
+                && !aCommit->GetStatus( aItem, aScreen ) )
             {
-                changed = true;
-
-                if( !( aItem->GetFlags() & STRUCT_DELETED ) )
-                {
-                    aItem->SetFlags( STRUCT_DELETED );
-
-                    if( aItem->IsSelected() && selectionTool )
-                        selectionTool->RemoveItemFromSel( aItem, true /*quiet mode*/ );
-
-                    if( m_schematicHolder )
-                        m_schematicHolder->RemoveFromScreen( aItem, aScreen );
-                    else
-                        aScreen->Remove( aItem );
-
-                    aCommit->RemovedForCleanup( aItem, aScreen );
-
-                    if( aItem->Type() == SCH_LINE_T && generatedLines.erase( static_cast<SCH_LINE*>( aItem ) )
-                        && !aCommit->GetStatus( aItem, aScreen ) )
-                    {
-                        // An intermediate merge has no undo owner when its Add/Remove entries cancel.
-                        retiredLines.emplace_back( static_cast<SCH_LINE*>( aItem ) );
-                    }
-                }
-            };
+                // An intermediate merge has no undo owner when its Add/Remove entries cancel.
+                retiredLines.emplace_back( static_cast<SCH_LINE*>( aItem ) );
+            }
+        }
+    };
 
     for( SCH_ITEM* item : aScreen->Items().OfType( SCH_JUNCTION_T ) )
     {
@@ -2787,29 +2756,25 @@ void SCHEMATIC::CleanUp( SCH_COMMIT* aCommit, SCH_SCREEN* aScreen )
                         } );
 
 
-    auto minX =
-            []( const SCH_LINE* l )
-            {
-                return std::min( l->GetStartPoint().x, l->GetEndPoint().x );
-            };
+    auto minX = []( const SCH_LINE* l )
+    {
+        return std::min( l->GetStartPoint().x, l->GetEndPoint().x );
+    };
 
-    auto maxX =
-            []( const SCH_LINE* l )
-            {
-                return std::max( l->GetStartPoint().x, l->GetEndPoint().x );
-            };
+    auto maxX = []( const SCH_LINE* l )
+    {
+        return std::max( l->GetStartPoint().x, l->GetEndPoint().x );
+    };
 
-    auto minY =
-            []( const SCH_LINE* l )
-            {
-                return std::min( l->GetStartPoint().y, l->GetEndPoint().y );
-            };
+    auto minY = []( const SCH_LINE* l )
+    {
+        return std::min( l->GetStartPoint().y, l->GetEndPoint().y );
+    };
 
-    auto maxY =
-            []( const SCH_LINE* l )
-            {
-                return std::max( l->GetStartPoint().y, l->GetEndPoint().y );
-            };
+    auto maxY = []( const SCH_LINE* l )
+    {
+        return std::max( l->GetStartPoint().y, l->GetEndPoint().y );
+    };
 
     // Would be nice to put lines in a canonical form here by swapping
     //  start <-> end as needed but I don't know what swapping breaks.
@@ -2953,8 +2918,7 @@ void SCHEMATIC::CleanUpConnections( SCH_COMMIT* aCommit, SCH_CLEANUP_FLAGS aClea
 
 
 void SCHEMATIC::RebuildConnectivity( std::function<void( SCH_ITEM* )>* aChangedItemHandler,
-                                      PROGRESS_REPORTER* aProgressReporter,
-                                      KIGFX::SCH_VIEW* aSchView )
+                                     PROGRESS_REPORTER* aProgressReporter, KIGFX::SCH_VIEW* aSchView )
 {
     // Some importers populate screens after installing the hierarchy
     if( m_textVarAdapter )
@@ -2975,8 +2939,7 @@ void SCHEMATIC::RebuildConnectivity( std::function<void( SCH_ITEM* )>* aChangedI
     if( ADVANCED_CFG::GetCfg().m_ConnectivityEngine )
     {
         m_connectivity->Recalculate( *this, true,
-                                    aChangedItemHandler ? *aChangedItemHandler
-                                                        : std::function<void( SCH_ITEM* )>() );
+                                     aChangedItemHandler ? *aChangedItemHandler : std::function<void( SCH_ITEM* )>() );
     }
     else
     {
@@ -2987,7 +2950,7 @@ void SCHEMATIC::RebuildConnectivity( std::function<void( SCH_ITEM* )>* aChangedI
 
 void SCHEMATIC::RecalculateConnections( SCH_COMMIT* aCommit, SCH_CLEANUP_FLAGS aCleanupFlags,
                                         TOOL_MANAGER* aToolManager, PROGRESS_REPORTER* aProgressReporter,
-                                        KIGFX::SCH_VIEW* aSchView,
+                                        KIGFX::SCH_VIEW*                  aSchView,
                                         std::function<void( SCH_ITEM* )>* aChangedItemHandler,
                                         PICKED_ITEMS_LIST* aLastChangeList, bool aCleanupDone )
 {
@@ -3023,8 +2986,8 @@ void SCHEMATIC::RecalculateConnections( SCH_COMMIT* aCommit, SCH_CLEANUP_FLAGS a
         if( !localCommit.Empty() )
             localCommit.Push( _( "Schematic Cleanup" ), SKIP_CONNECTIVITY | DELETE_REMOVED_ITEMS );
 
-        m_connectivity->Recalculate( *this, false, aChangedItemHandler ? *aChangedItemHandler
-                                                                       : std::function<void( SCH_ITEM* )>() );
+        m_connectivity->Recalculate( *this, false,
+                                     aChangedItemHandler ? *aChangedItemHandler : std::function<void( SCH_ITEM* )>() );
         return;
     }
 
@@ -3057,36 +3020,35 @@ void SCHEMATIC::RecalculateConnections( SCH_COMMIT* aCommit, SCH_CLEANUP_FLAGS a
         std::vector<CHANGED_ITEM>                        changed_connectable_items;
 
         // Lambda to add an item to the connectivity update sets
-        auto addItemToChangeSet =
-                [&changed_items, &pts, &item_paths]( CHANGED_ITEM itemData )
-                {
-                    std::vector<SCH_SHEET_PATH>& paths = itemData.screen->GetClientSheetPaths();
+        auto addItemToChangeSet = [&changed_items, &pts, &item_paths]( CHANGED_ITEM itemData )
+        {
+            std::vector<SCH_SHEET_PATH>& paths = itemData.screen->GetClientSheetPaths();
 
-                    std::vector<VECTOR2I> tmp_pts = itemData.item->GetConnectionPoints();
-                    pts.insert( tmp_pts.begin(), tmp_pts.end() );
-                    changed_items.insert( itemData.item );
+            std::vector<VECTOR2I> tmp_pts = itemData.item->GetConnectionPoints();
+            pts.insert( tmp_pts.begin(), tmp_pts.end() );
+            changed_items.insert( itemData.item );
 
-                    for( SCH_SHEET_PATH& path : paths )
-                        item_paths.insert( std::make_pair( path, itemData.item ) );
+            for( SCH_SHEET_PATH& path : paths )
+                item_paths.insert( std::make_pair( path, itemData.item ) );
 
-                    if( !itemData.linked_item || !itemData.linked_item->IsConnectable() )
-                        return;
+            if( !itemData.linked_item || !itemData.linked_item->IsConnectable() )
+                return;
 
-                    tmp_pts = itemData.linked_item->GetConnectionPoints();
-                    pts.insert( tmp_pts.begin(), tmp_pts.end() );
-                    changed_items.insert( itemData.linked_item );
+            tmp_pts = itemData.linked_item->GetConnectionPoints();
+            pts.insert( tmp_pts.begin(), tmp_pts.end() );
+            changed_items.insert( itemData.linked_item );
 
-                    // We have to directly add the pins here because the link may not exist on the schematic
-                    // anymore and so won't be picked up by GetScreen()->Items().Overlapping() below.
-                    if( SCH_SYMBOL* symbol = dynamic_cast<SCH_SYMBOL*>( itemData.linked_item ) )
-                    {
-                        std::vector<SCH_PIN*> pins = symbol->GetGraphicalPins( ALL_UNITS, ALL_BODY_STYLES );
-                        changed_items.insert( pins.begin(), pins.end() );
-                    }
+            // We have to directly add the pins here because the link may not exist on the schematic
+            // anymore and so won't be picked up by GetScreen()->Items().Overlapping() below.
+            if( SCH_SYMBOL* symbol = dynamic_cast<SCH_SYMBOL*>( itemData.linked_item ) )
+            {
+                std::vector<SCH_PIN*> pins = symbol->GetGraphicalPins( ALL_UNITS, ALL_BODY_STYLES );
+                changed_items.insert( pins.begin(), pins.end() );
+            }
 
-                    for( SCH_SHEET_PATH& path : paths )
-                        item_paths.insert( std::make_pair( path, itemData.linked_item ) );
-                };
+            for( SCH_SHEET_PATH& path : paths )
+                item_paths.insert( std::make_pair( path, itemData.linked_item ) );
+        };
 
         // Get all changed connectable items and determine all changed screens
         for( unsigned ii = 0; ii < aLastChangeList->GetCount(); ++ii )
@@ -3137,18 +3099,17 @@ void SCHEMATIC::RecalculateConnections( SCH_COMMIT* aCommit, SCH_CLEANUP_FLAGS a
         std::unordered_map<KIID, EDA_ITEM*> itemMap;
         list.FillItemMap( itemMap );
 
-        auto addPastAndPresentContainedItems =
-                [&]( SCH_RULE_AREA* changedRuleArea, SCH_SCREEN* screen )
-                {
-                    for( const KIID& pastItem : changedRuleArea->GetPastContainedItems() )
-                    {
-                        if( itemMap.contains( pastItem ) )
-                            addItemToChangeSet( { static_cast<SCH_ITEM*>( itemMap[pastItem] ), nullptr, screen } );
-                    }
+        auto addPastAndPresentContainedItems = [&]( SCH_RULE_AREA* changedRuleArea, SCH_SCREEN* screen )
+        {
+            for( const KIID& pastItem : changedRuleArea->GetPastContainedItems() )
+            {
+                if( itemMap.contains( pastItem ) )
+                    addItemToChangeSet( { static_cast<SCH_ITEM*>( itemMap[pastItem] ), nullptr, screen } );
+            }
 
-                    for( SCH_ITEM* containedItem : changedRuleArea->GetContainedItems() )
-                        addItemToChangeSet( { containedItem, nullptr, screen } );
-                };
+            for( SCH_ITEM* containedItem : changedRuleArea->GetContainedItems() )
+                addItemToChangeSet( { containedItem, nullptr, screen } );
+        };
 
         for( const auto& [changedRuleArea, screen] : changed_rule_areas )
             addPastAndPresentContainedItems( changedRuleArea, screen );
@@ -3164,8 +3125,8 @@ void SCHEMATIC::RecalculateConnections( SCH_COMMIT* aCommit, SCH_CLEANUP_FLAGS a
             {
                 const std::vector<VECTOR2I> labelConnectionPoints = changed_item.item->GetConnectionPoints();
 
-                auto candidateRuleAreas = changed_item.screen->Items()
-                                            .Overlapping( SCH_RULE_AREA_T, changed_item.item->GetBoundingBox() );
+                auto candidateRuleAreas = changed_item.screen->Items().Overlapping(
+                        SCH_RULE_AREA_T, changed_item.item->GetBoundingBox() );
 
                 for( SCH_ITEM* candidateRuleArea : candidateRuleAreas )
                 {
@@ -3185,7 +3146,7 @@ void SCHEMATIC::RecalculateConnections( SCH_COMMIT* aCommit, SCH_CLEANUP_FLAGS a
                 if( !item->IsConnectable() )
                     continue;
 
-                SCH_SCREEN* screen = GetCurrentScreen();
+                SCH_SCREEN*                  screen = GetCurrentScreen();
                 std::vector<SCH_SHEET_PATH>& paths = screen->GetClientSheetPaths();
 
                 if( item->Type() == SCH_LINE_T )
@@ -3293,7 +3254,6 @@ void SCHEMATIC::RecalculateConnections( SCH_COMMIT* aCommit, SCH_CLEANUP_FLAGS a
 
     if( !localCommit.Empty() )
         localCommit.Push( _( "Schematic Cleanup" ), SKIP_CONNECTIVITY | DELETE_REMOVED_ITEMS );
-
 }
 
 
@@ -3378,11 +3338,11 @@ bool SCHEMATIC::TopLevelSheetsMatch( const std::vector<TOP_LEVEL_SHEET_INFO>& aS
         wxFileName have( loaded[ii].filename );
         have.MakeAbsolute( projectPath );
 
-        wxFileName want = TopLevelSheetFile( aSheets[ii], projectPath,
-                                             have.GetExt() == FILEEXT::LegacySchematicFileExtension );
+        wxFileName want =
+                TopLevelSheetFile( aSheets[ii], projectPath, have.GetExt() == FILEEXT::LegacySchematicFileExtension );
 
         if( ( aSheets[ii].uuid != niluuid && aSheets[ii].uuid != loaded[ii].uuid )
-                || aSheets[ii].name != loaded[ii].name || !have.SameAs( want ) )
+            || aSheets[ii].name != loaded[ii].name || !have.SameAs( want ) )
         {
             return false;
         }
@@ -3573,7 +3533,7 @@ wxArrayString SCHEMATIC::GetVariantNamesForUI() const
     for( const wxString& name : m_variantNames )
         variantNames.Add( name );
 
-    variantNames.Sort( SortVariantNames );  // SortVariantNames ensures the default is always first
+    variantNames.Sort( SortVariantNames ); // SortVariantNames ensures the default is always first
 
     return variantNames;
 }
@@ -3691,8 +3651,7 @@ void SCHEMATIC::RenameVariant( const wxString& aOldName, const wxString& aNewNam
 }
 
 
-void SCHEMATIC::CopyVariant( const wxString& aSourceVariant, const wxString& aNewVariant,
-                             SCH_COMMIT* aCommit )
+void SCHEMATIC::CopyVariant( const wxString& aSourceVariant, const wxString& aNewVariant, SCH_COMMIT* aCommit )
 {
     wxCHECK( m_rootSheet, /* void */ );
     wxCHECK( !aSourceVariant.IsEmpty() && !aNewVariant.IsEmpty(), /* void */ );
@@ -3714,7 +3673,7 @@ void SCHEMATIC::CopyVariant( const wxString& aSourceVariant, const wxString& aNe
 wxString SCHEMATIC::GetVariantDescription( const wxString& aVariantName ) const
 {
     const std::map<wxString, wxString>& descriptions = Settings().m_VariantDescriptions;
-    auto it = descriptions.find( aVariantName );
+    auto                                it = descriptions.find( aVariantName );
 
     if( it != descriptions.end() )
         return it->second;
@@ -3862,14 +3821,13 @@ void SCHEMATIC::SaveToHistory( const wxString& aProjectPath, std::vector<HISTORY
             entry.formatMode = mode;
             aFileData.push_back( std::move( entry ) );
 
-            wxLogTrace( traceAutoSave,
-                        wxS( "[history] sch saver serialized %zu bytes for '%s' -> '%s'" ),
+            wxLogTrace( traceAutoSave, wxS( "[history] sch saver serialized %zu bytes for '%s' -> '%s'" ),
                         aFileData.back().content.size(), absPath, rel );
         }
         catch( const IO_ERROR& ioe )
         {
-            wxLogTrace( traceAutoSave, wxS( "[history] sch saver serialize failed for '%s': %s" ),
-                        absPath, wxString::FromUTF8( ioe.What() ) );
+            wxLogTrace( traceAutoSave, wxS( "[history] sch saver serialize failed for '%s': %s" ), absPath,
+                        wxString::FromUTF8( ioe.What() ) );
         }
     }
 }

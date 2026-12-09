@@ -53,7 +53,7 @@ SCH_PRINTOUT::SCH_PRINTOUT( SCH_EDIT_FRAME* aParent, const wxString& aTitle ) :
 void SCH_PRINTOUT::GetPageInfo( int* minPage, int* maxPage, int* selPageFrom, int* selPageTo )
 {
     *minPage = *selPageFrom = 1;
-    *maxPage = *selPageTo   = m_parent->Schematic().Root().CountActiveSheets();
+    *maxPage = *selPageTo = m_parent->Schematic().Root().CountActiveSheets();
 }
 
 
@@ -77,20 +77,18 @@ bool SCH_PRINTOUT::OnPrintPage( int page )
     SCH_SHEET_LIST sheetList = m_parent->Schematic().Hierarchy();
     sheetList.SortByPageNumbers( false );
 
-    wxCHECK_MSG( page >= 1 && page <= (int)sheetList.size(), false,
-                 wxT( "Cannot print invalid page number." ) );
+    wxCHECK_MSG( page >= 1 && page <= (int) sheetList.size(), false, wxT( "Cannot print invalid page number." ) );
 
-    wxCHECK_MSG( sheetList[ page - 1].LastScreen() != nullptr, false,
-                 wxT( "Cannot print page with NULL screen." ) );
+    wxCHECK_MSG( sheetList[page - 1].LastScreen() != nullptr, false, wxT( "Cannot print page with NULL screen." ) );
 
     wxString msg;
     msg.Printf( _( "Print page %d" ), page );
     m_parent->SetMsgPanel( msg, wxEmptyString );
 
-    SCH_SHEET_PATH  oldsheetpath = m_parent->GetCurrentSheet();
+    SCH_SHEET_PATH oldsheetpath = m_parent->GetCurrentSheet();
 
     // Switch to the new current sheet
-    m_parent->SetCurrentSheet( sheetList[ page - 1 ] );
+    m_parent->SetCurrentSheet( sheetList[page - 1] );
     m_parent->GetCurrentSheet().UpdateAllScreenReferences();
     m_parent->SetSheetNumberAndCount();
     m_parent->RecomputeIntersheetRefs();
@@ -131,11 +129,11 @@ bool SCH_PRINTOUT::PrintPage( SCH_SCREEN* aScreen, wxDC* aDC, bool aForPrinting 
     m_view = m_parent->GetCanvas()->GetView();
     KIGFX::GAL_DISPLAY_OPTIONS options;
     options.antialiasing_mode = KIGFX::GAL_ANTIALIASING_MODE::AA_HIGHQUALITY;
-    std::unique_ptr<KIGFX::GAL_PRINT> galPrint = KIGFX::GAL_PRINT::Create( options, dc );
-    KIGFX::GAL* gal = galPrint->GetGAL();
-    KIGFX::PRINT_CONTEXT* printCtx = galPrint->GetPrintCtx();
+    std::unique_ptr<KIGFX::GAL_PRINT>   galPrint = KIGFX::GAL_PRINT::Create( options, dc );
+    KIGFX::GAL*                         gal = galPrint->GetGAL();
+    KIGFX::PRINT_CONTEXT*               printCtx = galPrint->GetPrintCtx();
     std::unique_ptr<KIGFX::SCH_PAINTER> painter = std::make_unique<KIGFX::SCH_PAINTER>( gal );
-    std::unique_ptr<KIGFX::VIEW> view( m_view->DataReference() );
+    std::unique_ptr<KIGFX::VIEW>        view( m_view->DataReference() );
 
     painter->SetSchematic( &m_parent->Schematic() );
 
@@ -166,8 +164,7 @@ bool SCH_PRINTOUT::PrintPage( SCH_SCREEN* aScreen, wxDC* aDC, bool aForPrinting 
         }
     }
 
-    const VECTOR2D pageSizeIn( (double) pageSizePix.width / dcPPI.x,
-                               (double) pageSizePix.height / dcPPI.y );
+    const VECTOR2D pageSizeIn( (double) pageSizePix.width / dcPPI.x, (double) pageSizePix.height / dcPPI.y );
     const VECTOR2D pageSizeIU( milsToIU( pageSizeIn.x * 1000 ), milsToIU( pageSizeIn.y * 1000 ) );
 
     galPrint->SetSheetSize( pageSizeIn );
@@ -210,8 +207,7 @@ bool SCH_PRINTOUT::PrintPage( SCH_SCREEN* aScreen, wxDC* aDC, bool aForPrinting 
 
     // The drawing-sheet-item print code is shared between PCBNew and Eeschema, so it's easier
     // if they just use the PCB layer.
-    dstSettings->SetLayerColor( LAYER_DRAWINGSHEET,
-                               dstSettings->GetLayerColor( LAYER_SCHEMATIC_DRAWINGSHEET ) );
+    dstSettings->SetLayerColor( LAYER_DRAWINGSHEET, dstSettings->GetLayerColor( LAYER_SCHEMATIC_DRAWINGSHEET ) );
 
     dstSettings->SetDefaultFont( cfg ? cfg->m_Appearance.default_font : wxString( "" ) );
 
@@ -277,11 +273,11 @@ bool SCH_PRINTOUT::PrintPage( SCH_SCREEN* aScreen, wxDC* aDC, bool aForPrinting 
     gal->SetZoomFactor( print_scale );
     gal->SetClearColor( dstSettings->GetBackgroundColor() );
 
-// Clearing the screen for the background color needs the screen set to the page size
-// in pixels.  This can ?somehow? prevent some but not all foreground elements from being printed
-// TODO: figure out what's going on here and fix printing.  See also board_printout
+    // Clearing the screen for the background color needs the screen set to the page size
+    // in pixels.  This can ?somehow? prevent some but not all foreground elements from being printed
+    // TODO: figure out what's going on here and fix printing.  See also board_printout
     VECTOR2I size = gal->GetScreenPixelSize();
-    gal->ResizeScreen( pageSizePix.GetWidth(),pageSizePix.GetHeight() );
+    gal->ResizeScreen( pageSizePix.GetWidth(), pageSizePix.GetHeight() );
     gal->ClearScreen();
     gal->ResizeScreen( size.x, size.y );
 

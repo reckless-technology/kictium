@@ -61,15 +61,15 @@ struct SCOPED_NATIVE_LIBRARY : KI_TEST::SCOPED_PROJECT_SYMBOL_LIBRARY
 
     LIB_SYMBOL* external;
 };
-}
+} // namespace
 
 
 BOOST_AUTO_TEST_SUITE( ERCLibSymbolMismatch )
 
 BOOST_FIXTURE_TEST_CASE( LibraryIssuesPreserveSharedPathsAndExclusions, ERC_LIB_SYMBOL_MISMATCH_FIXTURE )
 {
-    LOCALE_IO locale;
-    auto& enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
+    LOCALE_IO        locale;
+    auto&            enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
     SCOPED_SET_RESET restore( enabled, enabled );
     KI_TEST::LoadSchematic( m_settingsManager, "issue23840/BusAndVectors", m_schematic );
     std::vector<SCH_SHEET_PATH> paths;
@@ -88,18 +88,18 @@ BOOST_FIXTURE_TEST_CASE( LibraryIssuesPreserveSharedPathsAndExclusions, ERC_LIB_
     auto* symbol = static_cast<SCH_SYMBOL*>( *symbols.begin() );
     BOOST_REQUIRE( symbol->GetLibSymbolRef() );
     SCOPED_NATIVE_LIBRARY library( m_schematic->Project() );
-    const auto native = library.external->Flatten();
+    const auto            native = library.external->Flatten();
     symbol->SetLibSymbol( new LIB_SYMBOL( *native ) );
     symbol->GetLibSymbolRef()->SetKeyWords( "Native shared mismatch" );
     m_schematic->ErcSettings().SetSeverity( ERCE_LIB_SYMBOL_ISSUES, RPT_SEVERITY_WARNING );
-    auto& exclusions = m_schematic->ErcSettings().m_ErcExclusions;
+    auto&      exclusions = m_schematic->ErcSettings().m_ErcExclusions;
     const auto markers = [&]( int aCode )
     {
         std::vector<SCH_MARKER*> result;
 
         for( SCH_ITEM* item : screen->Items().OfType( SCH_MARKER_T ) )
         {
-            auto* marker = static_cast<SCH_MARKER*>( item );
+            auto*      marker = static_cast<SCH_MARKER*>( item );
             const auto error = marker->GetRCItem();
 
             if( error->GetErrorCode() == aCode && error->GetMainItemID() == symbol->m_Uuid )
@@ -112,7 +112,7 @@ BOOST_FIXTURE_TEST_CASE( LibraryIssuesPreserveSharedPathsAndExclusions, ERC_LIB_
     for( int code : { ERCE_LIB_SYMBOL_ISSUES, ERCE_LIB_SYMBOL_MISMATCH } )
     {
         symbol->SetLibId( code == ERCE_LIB_SYMBOL_ISSUES ? LIB_ID( "CapturedMissingLibrary", "NativeSymbol" )
-                                                       : LIB_ID( library.row->Nickname(), "4001" ) );
+                                                         : LIB_ID( library.row->Nickname(), "4001" ) );
         m_schematic->ErcSettings().SetSeverity( code, RPT_SEVERITY_WARNING );
         for( bool backend : { true, false } )
         {
@@ -164,24 +164,23 @@ BOOST_FIXTURE_TEST_CASE( LibraryIssuesPreserveSharedPathsAndExclusions, ERC_LIB_
                 for( SCH_MARKER* marker : markers( code ) )
                 {
                     const auto error = std::static_pointer_cast<ERC_ITEM>( marker->GetRCItem() );
-                    const bool expected = historical
-                                          || error->GetSpecificSheetPath().PathRef() == paths.front().PathRef();
+                    const bool expected =
+                            historical || error->GetSpecificSheetPath().PathRef() == paths.front().PathRef();
                     BOOST_CHECK_EQUAL( marker->IsExcluded(), expected );
-                    BOOST_CHECK_EQUAL( marker->GetComment(), expected ? wxString( "Retained library exclusion" )
-                                                                     : wxString() );
+                    BOOST_CHECK_EQUAL( marker->GetComment(),
+                                       expected ? wxString( "Retained library exclusion" ) : wxString() );
                     screen->DeleteItem( marker );
                 }
             }
         }
     }
-
 }
 
 
 BOOST_FIXTURE_TEST_CASE( VariantExclusionsWithoutItemSheetPathStillApply, ERC_LIB_SYMBOL_MISMATCH_FIXTURE )
 {
-    LOCALE_IO locale;
-    auto& enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
+    LOCALE_IO        locale;
+    auto&            enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
     SCOPED_SET_RESET restore( enabled, false );
     KI_TEST::LoadSchematic( m_settingsManager, "issue23840/BusAndVectors", m_schematic );
     std::vector<SCH_SHEET_PATH> paths;
@@ -197,13 +196,13 @@ BOOST_FIXTURE_TEST_CASE( VariantExclusionsWithoutItemSheetPathStillApply, ERC_LI
     BOOST_REQUIRE( screen == paths.back().LastScreen() );
     auto symbols = screen->Items().OfType( SCH_SYMBOL_T );
     BOOST_REQUIRE( symbols.begin() != symbols.end() );
-    auto* symbol = static_cast<SCH_SYMBOL*>( *symbols.begin() );
+    auto*                 symbol = static_cast<SCH_SYMBOL*>( *symbols.begin() );
     SCOPED_NATIVE_LIBRARY library( m_schematic->Project() );
-    const auto native = library.external->Flatten();
+    const auto            native = library.external->Flatten();
     symbol->SetLibSymbol( new LIB_SYMBOL( *native ) );
     symbol->SetLibId( LIB_ID( "Embedded", "Base" ) );
-    const LIB_ID alternate( library.row->Nickname(), "4001" );
-    const LIB_ID missing( library.row->Nickname(), "MissingVariantSymbol" );
+    const LIB_ID   alternate( library.row->Nickname(), "4001" );
+    const LIB_ID   missing( library.row->Nickname(), "MissingVariantSymbol" );
     const wxString variant = wxS( "Captured variant" );
     m_schematic->AddVariant( variant );
     symbol->SetVariantSymbolOverride( paths[0], variant, alternate );
@@ -216,7 +215,7 @@ BOOST_FIXTURE_TEST_CASE( VariantExclusionsWithoutItemSheetPathStillApply, ERC_LI
 
     // Exclusions saved before variant markers carried the item's sheet path must still apply
     ERC_TESTER tester( m_schematic.get() );
-    const int count = tester.TestVariantSymbols();
+    const int  count = tester.TestVariantSymbols();
     BOOST_REQUIRE_GT( count, 1 );
     std::vector<SCH_MARKER*> legacy;
 
@@ -252,13 +251,13 @@ BOOST_FIXTURE_TEST_CASE( Issue22371LegacyLibrary, ERC_LIB_SYMBOL_MISMATCH_FIXTUR
     KI_TEST::LoadSchematic( m_settingsManager, wxString( "issue22371/issue22371" ), m_schematic );
 
     std::string dataDir = KI_TEST::GetEeschemaTestDataDir();
-    wxString legacyLibPath = wxString( dataDir + "issue22371/lib.sch/74xx.lib" );
+    wxString    legacyLibPath = wxString( dataDir + "issue22371/lib.sch/74xx.lib" );
 
     SCH_IO_KICAD_LEGACY_LIB_CACHE legacyCache( legacyLibPath );
     legacyCache.Load();
 
     const LIB_SYMBOL_MAP& symbols = legacyCache.GetSymbolMap();
-    auto it = symbols.find( "74LS00" );
+    auto                  it = symbols.find( "74LS00" );
     BOOST_REQUIRE_MESSAGE( it != symbols.end(), "74LS00 not found in legacy library" );
 
     std::unique_ptr<LIB_SYMBOL> flattenedLibSymbol = it->second->Flatten();
@@ -288,7 +287,7 @@ BOOST_FIXTURE_TEST_CASE( Issue22371LegacyLibrary, ERC_LIB_SYMBOL_MISMATCH_FIXTUR
 
             // The default Compare Symbol settings should also not find changes
             SCHEMATIC_SETTINGS defaultSettings( nullptr, "empty" );
-            int defaultFlags = defaultSettings.SymbolCompareFlags();
+            int                defaultFlags = defaultSettings.SymbolCompareFlags();
 
             result = flattenedLibSymbol->Compare( *libSymbolInSchematic, defaultFlags );
 

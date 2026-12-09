@@ -31,9 +31,13 @@ namespace
 
 wxColour blend( const wxColour& aFirst, const wxColour& aSecond, double aWeightOfFirst )
 {
-    auto mix = []( int a, int b, double w ) { return static_cast<unsigned char>( std::lround( a * w + b * ( 1.0 - w ) ) ); };
+    auto mix = []( int a, int b, double w )
+    {
+        return static_cast<unsigned char>( std::lround( a * w + b * ( 1.0 - w ) ) );
+    };
 
-    return wxColour( mix( aFirst.Red(), aSecond.Red(), aWeightOfFirst ), mix( aFirst.Green(), aSecond.Green(), aWeightOfFirst ),
+    return wxColour( mix( aFirst.Red(), aSecond.Red(), aWeightOfFirst ),
+                     mix( aFirst.Green(), aSecond.Green(), aWeightOfFirst ),
                      mix( aFirst.Blue(), aSecond.Blue(), aWeightOfFirst ) );
 }
 
@@ -42,7 +46,8 @@ wxColour blend( const wxColour& aFirst, const wxColour& aSecond, double aWeightO
 class DIAGRAM_PEN
 {
 public:
-    DIAGRAM_PEN( wxDC& aDc, const wxSize& aSize ) : m_dc( aDc )
+    DIAGRAM_PEN( wxDC& aDc, const wxSize& aSize ) :
+            m_dc( aDc )
     {
         m_text = wxSystemSettings::GetColour( wxSYS_COLOUR_WINDOWTEXT );
         m_background = wxSystemSettings::GetColour( wxSYS_COLOUR_WINDOW );
@@ -232,7 +237,6 @@ void drawGullWing( DIAGRAM_PEN& aPen, bool aLabels, int aLeadsPerSide, bool aFou
     aPen.guide( tipX, leadYn + width / 2, tipX, leadYn + width / 2 + 7 );
     aPen.guide( left, leadYn + width / 2, left, leadYn + width / 2 + 7 );
     aPen.dimension( tipX, leadYn + width / 2 + 5, left, leadYn + width / 2 + 5, wxS( "L" ), 0, 5 );
-
 }
 
 
@@ -293,7 +297,7 @@ void drawNoLead( DIAGRAM_PEN& aPen, bool aLabels )
     aPen.dimension( left, leadYn + width / 2 + 5, left + reach, leadYn + width / 2 + 5, wxS( "L" ), 0, 4 );
 }
 
-}  // anonymous namespace
+} // anonymous namespace
 
 
 IPC_PACKAGE_DIAGRAM::IPC_PACKAGE_DIAGRAM( wxWindow* aParent, const wxSize& aSize ) :
@@ -341,8 +345,8 @@ void IPC_PACKAGE_DIAGRAM::onPaint( wxPaintEvent& )
         {
         case PACKAGE_FAMILY::CHIP: drawChip( pen, m_labels ); break;
         case PACKAGE_FAMILY::SOIC: drawGullWing( pen, m_labels, 4, false ); break;
-        case PACKAGE_FAMILY::QFP:  drawGullWing( pen, m_labels, 5, true ); break;
-        case PACKAGE_FAMILY::QFN:  drawNoLead( pen, m_labels ); break;
+        case PACKAGE_FAMILY::QFP: drawGullWing( pen, m_labels, 5, true ); break;
+        case PACKAGE_FAMILY::QFN: drawNoLead( pen, m_labels ); break;
         }
 
         return;
@@ -407,5 +411,6 @@ void IPC_PACKAGE_DIAGRAM::onPaint( wxPaintEvent& )
     dc.SetPen( *wxTRANSPARENT_PEN );
 
     for( const LAND_DOT& dot : m_pattern.m_silkscreenDots )
-        dc.DrawCircle( map( dot.m_center.m_x, dot.m_center.m_y ), std::max( 2, static_cast<int>( dot.m_radius * scale ) ) );
+        dc.DrawCircle( map( dot.m_center.m_x, dot.m_center.m_y ),
+                       std::max( 2, static_cast<int>( dot.m_radius * scale ) ) );
 }

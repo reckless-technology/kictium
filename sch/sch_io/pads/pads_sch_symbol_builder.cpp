@@ -647,7 +647,7 @@ SCH_TEXT* PADS_SCH_SYMBOL_BUILDER::createSymbolText( const SYMBOL_TEXT& aText, i
 
 
 std::vector<SYMBOL_PIN> PADS_SCH_SYMBOL_BUILDER::applyGateOverrides( const std::vector<SYMBOL_PIN>& aDecalPins,
-                                                                     const GATE_DEF&               aGate )
+                                                                     const GATE_DEF&                aGate )
 {
     std::vector<SYMBOL_PIN> pins = aDecalPins;
 
@@ -776,11 +776,11 @@ SCH_PIN* PADS_SCH_SYMBOL_BUILDER::createPin( const SYMBOL_PIN& aPin, LIB_SYMBOL*
 /// a shape, so the name maps to a style and the style alone decides the geometry.
 enum class POWER_STYLE
 {
-    GROUND_BARS,   // three descending horizontal bars, body below the pin
-    FILLED_BAR,    // one thick filled bar, body below the pin
-    FILLED_ARROW,  // filled triangle, body above the pin
-    OPEN_ARROW,    // two open arrow strokes, body below the pin
-    OPEN_CIRCLE    // open circle, body above the pin
+    GROUND_BARS,  // three descending horizontal bars, body below the pin
+    FILLED_BAR,   // one thick filled bar, body below the pin
+    FILLED_ARROW, // filled triangle, body above the pin
+    OPEN_ARROW,   // two open arrow strokes, body below the pin
+    OPEN_CIRCLE   // open circle, body above the pin
 };
 
 
@@ -888,10 +888,8 @@ LIB_SYMBOL* PADS_SCH_SYMBOL_BUILDER::BuildKiCadPowerSymbol( const std::string& a
 
     case POWER_STYLE::FILLED_ARROW:
     {
-        SCH_SHAPE* tri = addPolyline( sym, { VECTOR2I( mm( 0.762 ), mm( 1.27 ) ),
-                                             VECTOR2I( mm( -0.762 ), mm( 1.27 ) ),
-                                             VECTOR2I( mm( 0 ), mm( 2.54 ) ),
-                                             VECTOR2I( mm( 0.762 ), mm( 1.27 ) ) } );
+        SCH_SHAPE* tri = addPolyline( sym, { VECTOR2I( mm( 0.762 ), mm( 1.27 ) ), VECTOR2I( mm( -0.762 ), mm( 1.27 ) ),
+                                             VECTOR2I( mm( 0 ), mm( 2.54 ) ), VECTOR2I( mm( 0.762 ), mm( 1.27 ) ) } );
         tri->SetFillMode( FILL_T::FILLED_SHAPE );
 
         addPolyline( sym, { VECTOR2I( mm( 0 ), mm( 0 ) ), VECTOR2I( mm( 0 ), mm( 1.27 ) ) } );

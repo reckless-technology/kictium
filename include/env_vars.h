@@ -37,7 +37,7 @@ class ENV_VAR_ITEM;
 
 namespace ENV_VAR
 {
-    /**
+/**
      * Determine if an environment variable is "predefined", i.e. if the
      * name of the variable is special to KiCad, and isn't just a user-specified
      * substitution name.
@@ -45,27 +45,27 @@ namespace ENV_VAR
      * @param  aEnvVar the variable to check.
      * @return         true if predefined.
      */
-    KICOMMON_API bool IsEnvVarImmutable( const wxString& aEnvVar );
+KICOMMON_API bool IsEnvVarImmutable( const wxString& aEnvVar );
 
-    /**
+/**
      * Get the list of pre-defined environment variables.
      */
-    KICOMMON_API const std::vector<wxString>& GetPredefinedEnvVars();
+KICOMMON_API const std::vector<wxString>& GetPredefinedEnvVars();
 
-    /**
+/**
      * Return autocomplete tokens for environment variables for Scintilla.
      */
-    KICOMMON_API void GetEnvVarAutocompleteTokens( wxArrayString* aVars );
+KICOMMON_API void GetEnvVarAutocompleteTokens( wxArrayString* aVars );
 
-    /**
+/**
      * Construct a versioned environment variable based on this KiCad major version.
      *
      * @param aBaseName is the suffix, like TEMPLATE_DIR.
      * @return an environment variable name, like KICAD8_TEMPLATE_DIR.
      */
-    KICOMMON_API wxString GetVersionedEnvVarName( const wxString& aBaseName );
+KICOMMON_API wxString GetVersionedEnvVarName( const wxString& aBaseName );
 
-    /**
+/**
      * Test whether a name is a versioned KiCad environment variable for the given base,
      * i.e. KICAD followed by one or more digits and then _<aBaseName> (KICAD8_FOOTPRINT_DIR).
      *
@@ -76,9 +76,9 @@ namespace ENV_VAR
      * @param aName is the variable name to test.
      * @param aBaseName is the suffix, like FOOTPRINT_DIR.
      */
-    KICOMMON_API bool IsVersionedEnvVar( const wxString& aName, const wxString& aBaseName );
+KICOMMON_API bool IsVersionedEnvVar( const wxString& aName, const wxString& aBaseName );
 
-    /**
+/**
      * Attempt to retrieve the value of a versioned environment variable, such as
      * KICAD8_TEMPLATE_DIR.
      *
@@ -90,11 +90,10 @@ namespace ENV_VAR
      * @param aMap is an #ENV_VAR_MAP (@see environment.h).
      * @param aBaseName is the suffix for the environment variable (@see GetVersionedEnvVarName).
      */
-    KICOMMON_API std::optional<wxString>
-                 GetVersionedEnvVarValue( const std::map<wxString, ENV_VAR_ITEM>& aMap,
-                                          const wxString&                         aBaseName );
+KICOMMON_API std::optional<wxString> GetVersionedEnvVarValue( const std::map<wxString, ENV_VAR_ITEM>& aMap,
+                                                              const wxString&                         aBaseName );
 
-    /**
+/**
      * Look up long-form help text for a given environment variable.
      *
      * This is intended for use in more verbose help resources (as opposed to tooltip text).
@@ -103,35 +102,35 @@ namespace ENV_VAR
      * @return         A string with help for that variable. Empty if
      *                 no help available for this variable.
      */
-    KICOMMON_API wxString LookUpEnvVarHelp( const wxString& aEnvVar );
+KICOMMON_API wxString LookUpEnvVarHelp( const wxString& aEnvVar );
 
-    /**
+/**
      * Get an environment variable as a specific type, if set correctly.
      *
      * @param aEnvVarName the name of the environment variable.
      * @return an std::optional containing the value, if set and parseable, otherwise empty.
      */
-    template <typename VAL_TYPE>
-    KICOMMON_API std::optional<VAL_TYPE> GetEnvVar( const wxString& aEnvVarName );
+template <typename VAL_TYPE>
+KICOMMON_API std::optional<VAL_TYPE> GetEnvVar( const wxString& aEnvVarName );
 
-    /**
+/**
      * Get a string environment variable, if it is set.
      *
      * @param aEnvVarName the name of the environment variable
      * @return an std::optional containing the value, if set, otherwise empty.
      */
-    template<>
-    KICOMMON_API std::optional<wxString> GetEnvVar( const wxString& aEnvVarName );
+template <>
+KICOMMON_API std::optional<wxString> GetEnvVar( const wxString& aEnvVarName );
 
-    /**
+/**
      * Get a double from an environment variable, if set.
      *
      * @param aEnvVarName the name of the environment variable
      * @return an std::optional containing the value, if set and parseable as a double,
      * otherwise empty.
      */
-    template <>
-    KICOMMON_API std::optional<double> GetEnvVar( const wxString& aEnvVarName );
-};
+template <>
+KICOMMON_API std::optional<double> GetEnvVar( const wxString& aEnvVarName );
+}; // namespace ENV_VAR
 
 #endif /* ENV_VARS_H */

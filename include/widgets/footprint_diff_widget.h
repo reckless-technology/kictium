@@ -28,7 +28,7 @@ class wxBitmapButton;
 class wxSlider;
 
 
-class FOOTPRINT_DIFF_WIDGET: public FOOTPRINT_PREVIEW_WIDGET
+class FOOTPRINT_DIFF_WIDGET : public FOOTPRINT_PREVIEW_WIDGET
 {
 public:
     /**

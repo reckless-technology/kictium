@@ -27,14 +27,14 @@
  * Because we are before wx, we must explicitly define we are building with unicode.
  * wxWidgets defaults to supporting unicode now, so this should be safe.
  */
-#if defined(_WIN32)
-    #ifndef UNICODE
-    #    define UNICODE
-    #endif
+#if defined( _WIN32 )
+#ifndef UNICODE
+#define UNICODE
+#endif
 
-    #ifndef _UNICODE
-    #    define _UNICODE
-    #endif
+#ifndef _UNICODE
+#define _UNICODE
+#endif
 #endif
 
 #include <kicommon.h>
@@ -44,11 +44,11 @@
 
 // CURL_EXTERN expands to dllimport on MinGW which causes gcc warnings.  This really should
 // expand to nothing on MinGW.
-#if defined( __MINGW32__)
-#  if defined( CURL_EXTERN )
-#    undef CURL_EXTERN
-#    define CURL_EXTERN
-#  endif
+#if defined( __MINGW32__ )
+#if defined( CURL_EXTERN )
+#undef CURL_EXTERN
+#define CURL_EXTERN
+#endif
 #endif
 
 /**
@@ -88,10 +88,7 @@ public:
      * @return String reported by libcurl and owned by it.
      * @throw IO_ERROR on failure, hopefully with helpful text in it.
      */
-    static const char* GetVersion()
-    {
-        return curl_version();
-    }
+    static const char* GetVersion() { return curl_version(); }
 };
 
 #endif // KICAD_CURL_H_

@@ -34,7 +34,7 @@ class GAL;
 namespace PREVIEW
 {
 
-/**
+    /**
  * SIMPLE_OVERLAY_ITEM is class that represents a visual area drawn on
  * a canvas, used to temporarily demarcate an area or show something
  * on an overlay. An example could be the drag select lasso box.
@@ -47,63 +47,47 @@ namespace PREVIEW
  * If this doesn't suit a particular preview, it may mean you should
  * implement your own EDA_ITEM derivative rather than inheriting this.
  */
-class SIMPLE_OVERLAY_ITEM : public EDA_ITEM
-{
-public:
+    class SIMPLE_OVERLAY_ITEM : public EDA_ITEM
+    {
+    public:
+        SIMPLE_OVERLAY_ITEM();
 
-    SIMPLE_OVERLAY_ITEM();
-
-    /**
+        /**
      * Set the overlay layer only. You can override this if
      * you have more layers to draw on.
      */
-    std::vector<int> ViewGetLayers() const override;
+        std::vector<int> ViewGetLayers() const override;
 
-    /**
+        /**
      * Draw the preview.
      *
      * This is done by calling setupGal() and drawPreviewShape(). If you need more than this,
      * or direct access to the #VIEW, you probably should make a new?.
      */
-    void ViewDraw( int aLayer, KIGFX::VIEW* aView ) const override;
+        void ViewDraw( int aLayer, KIGFX::VIEW* aView ) const override;
 
 
-#if defined(DEBUG)
-    void Show( int x, std::ostream& st ) const override
-    {
-    }
+#if defined( DEBUG )
+        void Show( int x, std::ostream& st ) const override {}
 #endif
 
-    /**
+        /**
      * Get class name
      * @return  string "SIMPLE_OVERLAY_ITEM"
      */
-    virtual wxString GetClass() const override
-    {
-        return "SIMPLE_OVERLAY_ITEM";
-    }
+        virtual wxString GetClass() const override { return "SIMPLE_OVERLAY_ITEM"; }
 
-    /// Set the stroke color to set before drawing preview
-    void SetStrokeColor( const COLOR4D& aNewColor )
-    {
-        m_strokeColor = aNewColor;
-    }
+        /// Set the stroke color to set before drawing preview
+        void SetStrokeColor( const COLOR4D& aNewColor ) { m_strokeColor = aNewColor; }
 
-    /// Set the fill color to set before drawing preview
-    void SetFillColor( const COLOR4D& aNewColor )
-    {
-        m_fillColor = aNewColor;
-    }
+        /// Set the fill color to set before drawing preview
+        void SetFillColor( const COLOR4D& aNewColor ) { m_fillColor = aNewColor; }
 
-    /// Set the line width to set before drawing preview
-    void SetLineWidth( double aNewWidth )
-    {
-        m_lineWidth = aNewWidth;
-    }
+        /// Set the line width to set before drawing preview
+        void SetLineWidth( double aNewWidth ) { m_lineWidth = aNewWidth; }
 
-private:
-
-    /**
+    private:
+        /**
      * Set up the GAL canvas - this provides a default implementation,
      * that sets fill, stroke and width.
      *
@@ -111,22 +95,22 @@ private:
      * updatePreviewShape(), but you might find that defining a new
      * EDA_ITEM derivative is easier for heavily customized cases.
      */
-    void setupGal( KIGFX::GAL& aGal ) const;
+        void setupGal( KIGFX::GAL& aGal ) const;
 
-    /**
+        /**
      * Draw the preview onto the given GAL. setupGal() will be called before this function.
      *
      * Subclasses should implement this in terms of their own graphical data.
      */
-    virtual void drawPreviewShape( KIGFX::VIEW* aView [[maybe_unused]] ) const { };
+        virtual void drawPreviewShape( KIGFX::VIEW* aView [[maybe_unused]] ) const {};
 
 
-    COLOR4D m_fillColor;
-    COLOR4D m_strokeColor;
-    double  m_lineWidth;
-};
+        COLOR4D m_fillColor;
+        COLOR4D m_strokeColor;
+        double  m_lineWidth;
+    };
 
-} // PREVIEW
-} // KIGFX
+} // namespace PREVIEW
+} // namespace KIGFX
 
-#endif  // PREVIEW_SIMPLE_OUTLINE_ITEM__H_
+#endif // PREVIEW_SIMPLE_OUTLINE_ITEM__H_

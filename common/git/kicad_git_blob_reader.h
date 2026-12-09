@@ -34,30 +34,23 @@ public:
         // Yay C++
         setg( const_cast<char*>( static_cast<const char*>( git_blob_rawcontent( aBlob ) ) ),
               const_cast<char*>( static_cast<const char*>( git_blob_rawcontent( aBlob ) ) ),
-              const_cast<char*>( static_cast<const char*>( git_blob_rawcontent( aBlob ) ) ) +
-              git_blob_rawsize( aBlob ) );
+              const_cast<char*>( static_cast<const char*>( git_blob_rawcontent( aBlob ) ) )
+                      + git_blob_rawsize( aBlob ) );
     }
 
-    ~BLOB_BUFFER_STREAM() override
-    {
-    }
+    ~BLOB_BUFFER_STREAM() override {}
 
-    int overflow( int c ) override
-    {
-        return traits_type::eof();
-    }
+    int overflow( int c ) override { return traits_type::eof(); }
 
-    std::streamsize xsputn( const char* s, std::streamsize n ) override
-    {
-        return 0;
-    }
+    std::streamsize xsputn( const char* s, std::streamsize n ) override { return 0; }
 };
 
 // Build a class that implements LINE_READER for git_blobs
 class APIEXPORT BLOB_READER : public LINE_READER
 {
 public:
-    BLOB_READER( git_blob* aBlob ) : m_blob( aBlob )
+    BLOB_READER( git_blob* aBlob ) :
+            m_blob( aBlob )
     {
         m_stream = new BLOB_BUFFER_STREAM( m_blob );
         m_istream = new std::istream( m_stream );
@@ -88,8 +81,8 @@ public:
     }
 
 private:
-    git_blob* m_blob;
+    git_blob*           m_blob;
     BLOB_BUFFER_STREAM* m_stream;
-    std::istream* m_istream;
-    std::string   m_buffer;
+    std::istream*       m_istream;
+    std::string         m_buffer;
 };

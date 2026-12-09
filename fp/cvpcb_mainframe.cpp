@@ -68,22 +68,21 @@
 
 
 CVPCB_MAINFRAME::CVPCB_MAINFRAME( KIWAY* aKiway, wxWindow* aParent ) :
-        KIWAY_PLAYER( aKiway, aParent, FRAME_CVPCB, _( "Assign Footprints" ), wxDefaultPosition,
-                      wxDefaultSize, KICAD_DEFAULT_DRAWFRAME_STYLE, wxT( "CvpcbFrame" ),
-                      unityScale ),
+        KIWAY_PLAYER( aKiway, aParent, FRAME_CVPCB, _( "Assign Footprints" ), wxDefaultPosition, wxDefaultSize,
+                      KICAD_DEFAULT_DRAWFRAME_STYLE, wxT( "CvpcbFrame" ), unityScale ),
         m_footprintListBox( nullptr ),
         m_librariesListBox( nullptr ),
         m_symbolsListBox( nullptr ),
         m_tcFilterString( nullptr ),
         m_viewerPendingUpdate( false )
 {
-    m_modified            = false;
-    m_cannotClose         = false;
+    m_modified = false;
+    m_cannotClose = false;
     m_skipComponentSelect = false;
-    m_filteringOptions    = FOOTPRINTS_LISTBOX::UNFILTERED_FP_LIST;
-    m_FootprintsList      = new FOOTPRINT_LIST_IMPL();
-    m_initialized         = false;
-    m_aboutTitle          = _( "Assign Footprints" );
+    m_filteringOptions = FOOTPRINTS_LISTBOX::UNFILTERED_FP_LIST;
+    m_FootprintsList = new FOOTPRINT_LIST_IMPL();
+    m_initialized = false;
+    m_aboutTitle = _( "Assign Footprints" );
 
     // Give an icon
     wxIcon icon;
@@ -115,18 +114,30 @@ CVPCB_MAINFRAME::CVPCB_MAINFRAME( KIWAY* aKiway, wxWindow* aParent ) :
 
     m_auimgr.SetManagedWindow( this );
 
-    m_auimgr.AddPane( m_tbTopMain, EDA_PANE().HToolbar().Name( "TopMainToolbar" ).Top().Layer(6) );
+    m_auimgr.AddPane( m_tbTopMain, EDA_PANE().HToolbar().Name( "TopMainToolbar" ).Top().Layer( 6 ) );
 
-    m_auimgr.AddPane( m_librariesListBox, EDA_PANE().Palette().Name( "Libraries" ).Left().Layer(1)
-                      .Caption( _( "Footprint Libraries" ) )
-                      .BestSize((int) ( m_frameSize.x * 0.20 ), m_frameSize.y ) );
+    m_auimgr.AddPane( m_librariesListBox, EDA_PANE()
+                                                  .Palette()
+                                                  .Name( "Libraries" )
+                                                  .Left()
+                                                  .Layer( 1 )
+                                                  .Caption( _( "Footprint Libraries" ) )
+                                                  .BestSize( (int) ( m_frameSize.x * 0.20 ), m_frameSize.y ) );
 
-    m_auimgr.AddPane( m_symbolsListBox, EDA_PANE().Palette().Name( "Symbols" ).Center().Layer(0)
-                      .Caption( _( "Symbol : Footprint Assignments" ) ) );
+    m_auimgr.AddPane( m_symbolsListBox, EDA_PANE()
+                                                .Palette()
+                                                .Name( "Symbols" )
+                                                .Center()
+                                                .Layer( 0 )
+                                                .Caption( _( "Symbol : Footprint Assignments" ) ) );
 
-    m_auimgr.AddPane( m_footprintListBox, EDA_PANE().Palette().Name( "Footprints" ).Right().Layer(1)
-                      .Caption( _( "Filtered Footprints" ) )
-                      .BestSize((int) ( m_frameSize.x * 0.30 ), m_frameSize.y ) );
+    m_auimgr.AddPane( m_footprintListBox, EDA_PANE()
+                                                  .Palette()
+                                                  .Name( "Footprints" )
+                                                  .Right()
+                                                  .Layer( 1 )
+                                                  .Caption( _( "Filtered Footprints" ) )
+                                                  .BestSize( (int) ( m_frameSize.x * 0.30 ), m_frameSize.y ) );
 
     // Build the bottom panel, to display 2 status texts and the buttons:
     auto bottomPanel = new wxPanel( this );
@@ -145,7 +156,7 @@ CVPCB_MAINFRAME::CVPCB_MAINFRAME( KIWAY* aKiway, wxWindow* aParent ) :
     m_statusLine3 = new wxStaticText( bottomPanel, wxID_ANY, wxEmptyString );
     fgSizerStatus->Add( m_statusLine3, 0, 0, 5 );
 
-    panelSizer->Add( fgSizerStatus, 1, wxEXPAND|wxLEFT, 2 );
+    panelSizer->Add( fgSizerStatus, 1, wxEXPAND | wxLEFT, 2 );
 
     m_statusLine1->SetFont( KIUI::GetStatusFont( this ) );
     m_statusLine2->SetFont( KIUI::GetStatusFont( this ) );
@@ -156,7 +167,7 @@ CVPCB_MAINFRAME::CVPCB_MAINFRAME( KIWAY* aKiway, wxWindow* aParent ) :
     auto sdbSizer = new wxStdDialogButtonSizer();
 
     m_saveAndContinue = new wxButton( bottomPanel, wxID_ANY, _( "Apply, Save Schematic && Continue" ) );
-    buttonsSizer->Add( m_saveAndContinue, 0, wxALIGN_CENTER_VERTICAL|wxRIGHT, 20 );
+    buttonsSizer->Add( m_saveAndContinue, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, 20 );
 
     auto sdbSizerOK = new wxButton( bottomPanel, wxID_OK );
     sdbSizer->AddButton( sdbSizerOK );
@@ -165,7 +176,7 @@ CVPCB_MAINFRAME::CVPCB_MAINFRAME( KIWAY* aKiway, wxWindow* aParent ) :
     sdbSizer->Realize();
 
     buttonsSizer->Add( sdbSizer, 0, 0, 5 );
-    panelSizer->Add( buttonsSizer, 0, wxALIGN_RIGHT|wxALL, 5 );
+    panelSizer->Add( buttonsSizer, 0, wxALIGN_RIGHT | wxALL, 5 );
 
     bottomPanel->SetSizer( panelSizer );
     bottomPanel->Fit();
@@ -173,27 +184,26 @@ CVPCB_MAINFRAME::CVPCB_MAINFRAME( KIWAY* aKiway, wxWindow* aParent ) :
     sdbSizerOK->SetDefault();
     KIPLATFORM::UI::FixupButtonCmdKeyCollisions( this );
 
-    m_auimgr.AddPane( bottomPanel, EDA_PANE().HToolbar().Name( "Buttons" ).Bottom().Layer(6) );
+    m_auimgr.AddPane( bottomPanel, EDA_PANE().HToolbar().Name( "Buttons" ).Bottom().Layer( 6 ) );
 
     m_auimgr.Update();
     m_initialized = true;
 
-    auto setPaneWidth =
-            [this]( wxAuiPaneInfo& pane, int width )
-            {
-                // wxAUI hack: force width by setting MinSize() and then Fixed()
-                // thanks to ZenJu http://trac.wxwidgets.org/ticket/13180
-                pane.MinSize( width, -1 );
-                pane.BestSize( width, -1 );
-                pane.MaxSize( width, -1 );
-                pane.Fixed();
-                m_auimgr.Update();
+    auto setPaneWidth = [this]( wxAuiPaneInfo& pane, int width )
+    {
+        // wxAUI hack: force width by setting MinSize() and then Fixed()
+        // thanks to ZenJu http://trac.wxwidgets.org/ticket/13180
+        pane.MinSize( width, -1 );
+        pane.BestSize( width, -1 );
+        pane.MaxSize( width, -1 );
+        pane.Fixed();
+        m_auimgr.Update();
 
-                // now make it resizable again
-                pane.MinSize( 20, -1 );
-                pane.Resizable();
-                m_auimgr.Update();
-            };
+        // now make it resizable again
+        pane.MinSize( 20, -1 );
+        pane.Resizable();
+        m_auimgr.Update();
+    };
 
     if( CVPCB_SETTINGS* cfg = dynamic_cast<CVPCB_SETTINGS*>( config() ) )
     {
@@ -293,34 +303,31 @@ void CVPCB_MAINFRAME::setupUIConditions()
     wxCHECK2( mgr, return );
 
 #define ENABLE( x ) ACTION_CONDITIONS().Enable( x )
-#define CHECK( x )  ACTION_CONDITIONS().Check( x )
+#define CHECK( x ) ACTION_CONDITIONS().Check( x )
 
     mgr->SetConditions( CVPCB_ACTIONS::saveAssociationsToSchematic, ENABLE( cond.ContentModified() ) );
-    mgr->SetConditions( CVPCB_ACTIONS::saveAssociationsToFile,      ENABLE( cond.ContentModified() ) );
-    mgr->SetConditions( ACTIONS::undo,                              ENABLE( cond.UndoAvailable() ) );
-    mgr->SetConditions( ACTIONS::redo,                              ENABLE( cond.RedoAvailable() ) );
+    mgr->SetConditions( CVPCB_ACTIONS::saveAssociationsToFile, ENABLE( cond.ContentModified() ) );
+    mgr->SetConditions( ACTIONS::undo, ENABLE( cond.UndoAvailable() ) );
+    mgr->SetConditions( ACTIONS::redo, ENABLE( cond.RedoAvailable() ) );
 
-    auto compFilter =
-            [this] ( const SELECTION& )
-            {
-                return m_filteringOptions & FOOTPRINTS_LISTBOX::FILTERING_BY_COMPONENT_FP_FILTERS;
-            };
+    auto compFilter = [this]( const SELECTION& )
+    {
+        return m_filteringOptions & FOOTPRINTS_LISTBOX::FILTERING_BY_COMPONENT_FP_FILTERS;
+    };
 
-    auto libFilter =
-            [this] ( const SELECTION& )
-            {
-                return m_filteringOptions & FOOTPRINTS_LISTBOX::FILTERING_BY_LIBRARY;
-            };
+    auto libFilter = [this]( const SELECTION& )
+    {
+        return m_filteringOptions & FOOTPRINTS_LISTBOX::FILTERING_BY_LIBRARY;
+    };
 
-    auto pinFilter =
-            [this] ( const SELECTION& )
-            {
-                return m_filteringOptions & FOOTPRINTS_LISTBOX::FILTERING_BY_PIN_COUNT;
-            };
+    auto pinFilter = [this]( const SELECTION& )
+    {
+        return m_filteringOptions & FOOTPRINTS_LISTBOX::FILTERING_BY_PIN_COUNT;
+    };
 
     mgr->SetConditions( CVPCB_ACTIONS::FilterFPbyFPFilters, CHECK( compFilter ) );
-    mgr->SetConditions( CVPCB_ACTIONS::FilterFPbyLibrary,   CHECK( libFilter ) );
-    mgr->SetConditions( CVPCB_ACTIONS::filterFPbyPin,       CHECK( pinFilter ) );
+    mgr->SetConditions( CVPCB_ACTIONS::FilterFPbyLibrary, CHECK( libFilter ) );
+    mgr->SetConditions( CVPCB_ACTIONS::filterFPbyPin, CHECK( pinFilter ) );
 
 #undef CHECK
 #undef ENABLE
@@ -331,51 +338,59 @@ void CVPCB_MAINFRAME::setupEventHandlers()
 {
     // Connect the handlers to launch the context menus in the listboxes
     m_footprintListBox->Bind( wxEVT_RIGHT_DOWN,
-            [this]( wxMouseEvent& )
-            {
-                PopupMenu( m_footprintContextMenu );
-            } );
+                              [this]( wxMouseEvent& )
+                              {
+                                  PopupMenu( m_footprintContextMenu );
+                              } );
 
     m_symbolsListBox->Bind( wxEVT_RIGHT_DOWN,
-            [this]( wxMouseEvent& )
-            {
-                PopupMenu( m_symbolsContextMenu );
-            } );
+                            [this]( wxMouseEvent& )
+                            {
+                                PopupMenu( m_symbolsContextMenu );
+                            } );
 
     // Connect the handler for the save button
     m_saveAndContinue->Bind( wxEVT_COMMAND_BUTTON_CLICKED,
-            [this]( wxCommandEvent& )
-            {
-                // saveAssociations must be run immediately
-                GetToolManager()->RunAction( CVPCB_ACTIONS::saveAssociationsToFile );
-            } );
+                             [this]( wxCommandEvent& )
+                             {
+                                 // saveAssociations must be run immediately
+                                 GetToolManager()->RunAction( CVPCB_ACTIONS::saveAssociationsToFile );
+                             } );
 
     // Connect the handlers for the ok/cancel buttons
-    Bind( wxEVT_BUTTON,
+    Bind(
+            wxEVT_BUTTON,
             [this]( wxCommandEvent& )
             {
                 // saveAssociations must be run immediately, before running Close( true )
                 GetToolManager()->RunAction( CVPCB_ACTIONS::saveAssociationsToSchematic );
                 Close( true );
-            }, wxID_OK );
+            },
+            wxID_OK );
 
-    Bind( wxEVT_BUTTON,
+    Bind(
+            wxEVT_BUTTON,
             [this]( wxCommandEvent& )
             {
                 Close( false );
-            }, wxID_CANCEL );
+            },
+            wxID_CANCEL );
 
     // Connect the handlers for the close events
-    Bind( wxEVT_MENU,
+    Bind(
+            wxEVT_MENU,
             [this]( wxCommandEvent& )
             {
                 Close( false );
-            }, wxID_CLOSE );
-    Bind( wxEVT_MENU,
+            },
+            wxID_CLOSE );
+    Bind(
+            wxEVT_MENU,
             [this]( wxCommandEvent& )
             {
                 Close( false );
-            }, wxID_EXIT );
+            },
+            wxID_EXIT );
 
     // Just skip the resize events
     Bind( wxEVT_SIZE,
@@ -453,8 +468,8 @@ void CVPCB_MAINFRAME::onTextFilterChangedTimer( wxTimerEvent& aEvent [[maybe_unu
     COMPONENT* symbol = GetSelectedComponent();
     wxString   libraryName = m_librariesListBox->GetSelectedLibrary();
 
-    m_footprintListBox->SetFootprints( *m_FootprintsList, libraryName, symbol,
-                                       m_tcFilterString->GetValue(), m_filteringOptions );
+    m_footprintListBox->SetFootprints( *m_FootprintsList, libraryName, symbol, m_tcFilterString->GetValue(),
+                                       m_filteringOptions );
 
     if( symbol && symbol->GetFPID().IsValid() )
         m_footprintListBox->SetSelectedFootprint( symbol->GetFPID() );
@@ -481,8 +496,8 @@ void CVPCB_MAINFRAME::OnSelectComponent( wxListEvent& event [[maybe_unused]] )
     COMPONENT* symbol = GetSelectedComponent();
     wxString   libraryName = m_librariesListBox->GetSelectedLibrary();
 
-    m_footprintListBox->SetFootprints( *m_FootprintsList, libraryName, symbol,
-                                       m_tcFilterString->GetValue(), m_filteringOptions );
+    m_footprintListBox->SetFootprints( *m_FootprintsList, libraryName, symbol, m_tcFilterString->GetValue(),
+                                       m_filteringOptions );
 
     if( symbol && symbol->GetFPID().IsValid() )
         m_footprintListBox->SetSelectedFootprint( symbol->GetFPID() );
@@ -594,8 +609,8 @@ void CVPCB_MAINFRAME::RedoAssociation()
 }
 
 
-wxString CVPCB_MAINFRAME::formatSymbolDesc( int idx, const wxString& aReference,
-                                            const wxString& aValue, const wxString& aFootprint )
+wxString CVPCB_MAINFRAME::formatSymbolDesc( int idx, const wxString& aReference, const wxString& aValue,
+                                            const wxString& aFootprint )
 {
     // Work around a bug in wxString::Format with double-byte chars (and double-quote, for some
     // reason).
@@ -615,8 +630,7 @@ wxString CVPCB_MAINFRAME::formatSymbolDesc( int idx, const wxString& aReference,
 }
 
 
-void CVPCB_MAINFRAME::AssociateFootprint( const CVPCB_ASSOCIATION& aAssociation,
-                                          bool aNewEntry, bool aAddUndoItem )
+void CVPCB_MAINFRAME::AssociateFootprint( const CVPCB_ASSOCIATION& aAssociation, bool aNewEntry, bool aAddUndoItem )
 {
     if( m_netlist.IsEmpty() )
         return;
@@ -626,14 +640,13 @@ void CVPCB_MAINFRAME::AssociateFootprint( const CVPCB_ASSOCIATION& aAssociation,
     if( symbol == nullptr )
         return;
 
-    LIB_ID fpid    = aAssociation.GetNewFootprint();
+    LIB_ID fpid = aAssociation.GetNewFootprint();
     LIB_ID oldFpid = symbol->GetFPID();
 
     // Test for validity of the requested footprint
     if( !fpid.empty() && !fpid.IsValid() )
     {
-        wxString msg = wxString::Format( _( "'%s' is not a valid footprint." ),
-                                         fpid.Format().wx_str() );
+        wxString msg = wxString::Format( _( "'%s' is not a valid footprint." ), fpid.Format().wx_str() );
         DisplayErrorMessage( this, msg );
         return;
     }
@@ -643,7 +656,7 @@ void CVPCB_MAINFRAME::AssociateFootprint( const CVPCB_ASSOCIATION& aAssociation,
     // Set new footprint to all instances of the selected symbol
     for( unsigned int idx : GetComponentIndices() )
     {
-        COMPONENT* candidate = m_netlist.GetComponent( idx );
+        COMPONENT*               candidate = m_netlist.GetComponent( idx );
         const std::vector<KIID>& kiids = candidate->GetKIIDs();
 
         if( std::find( kiids.begin(), kiids.end(), id ) != kiids.end() )
@@ -652,9 +665,7 @@ void CVPCB_MAINFRAME::AssociateFootprint( const CVPCB_ASSOCIATION& aAssociation,
             candidate->SetFPID( fpid );
 
             // create the new symbol description and set it
-            wxString description = formatSymbolDesc( idx + 1,
-                                                     candidate->GetReference(),
-                                                     candidate->GetValue(),
+            wxString description = formatSymbolDesc( idx + 1, candidate->GetReference(), candidate->GetValue(),
                                                      candidate->GetFPID().Format().wx_str() );
             m_symbolsListBox->SetString( idx, description );
 
@@ -676,12 +687,12 @@ void CVPCB_MAINFRAME::AssociateFootprint( const CVPCB_ASSOCIATION& aAssociation,
         return;
 
     // Update the undo list
-    if ( aNewEntry )
+    if( aNewEntry )
     {
         // Create a new entry for this association
         CVPCB_UNDO_REDO_ENTRIES newEntry;
-        newEntry.emplace_back( CVPCB_ASSOCIATION( aAssociation.GetComponentIndex(), oldFpid,
-                                                  aAssociation.GetNewFootprint() ) );
+        newEntry.emplace_back(
+                CVPCB_ASSOCIATION( aAssociation.GetComponentIndex(), oldFpid, aAssociation.GetNewFootprint() ) );
         m_undoList.emplace_back( newEntry );
 
         // Clear the redo list
@@ -689,15 +700,14 @@ void CVPCB_MAINFRAME::AssociateFootprint( const CVPCB_ASSOCIATION& aAssociation,
     }
     else
     {
-        m_undoList.back().emplace_back( CVPCB_ASSOCIATION( aAssociation.GetComponentIndex(),
-                                                           oldFpid,
-                                                           aAssociation.GetNewFootprint() ) );
+        m_undoList.back().emplace_back(
+                CVPCB_ASSOCIATION( aAssociation.GetComponentIndex(), oldFpid, aAssociation.GetNewFootprint() ) );
     }
-
 }
 
 
-bool CVPCB_MAINFRAME::OpenProjectFiles( const std::vector<wxString>& aFileSet [[maybe_unused]], int aCtl [[maybe_unused]] )
+bool CVPCB_MAINFRAME::OpenProjectFiles( const std::vector<wxString>& aFileSet [[maybe_unused]],
+                                        int                          aCtl [[maybe_unused]] )
 {
     return true;
 }
@@ -706,8 +716,8 @@ bool CVPCB_MAINFRAME::OpenProjectFiles( const std::vector<wxString>& aFileSet [[
 void CVPCB_MAINFRAME::refreshAfterSymbolSearch( COMPONENT* aSymbol )
 {
     // Tell AuiMgr that objects are changed !
-    if( m_auimgr.GetManagedWindow() )   // Be sure Aui Manager is initialized
-        m_auimgr.Update();              // (could be not the case when starting CvPcb)
+    if( m_auimgr.GetManagedWindow() ) // Be sure Aui Manager is initialized
+        m_auimgr.Update();            // (could be not the case when starting CvPcb)
 
     if( aSymbol == nullptr )
     {
@@ -747,7 +757,7 @@ void CVPCB_MAINFRAME::refreshAfterSymbolSearch( COMPONENT* aSymbol )
 }
 
 
-void CVPCB_MAINFRAME::SetFootprintFilter( FOOTPRINTS_LISTBOX::FP_FILTER_T aFilter,
+void CVPCB_MAINFRAME::SetFootprintFilter( FOOTPRINTS_LISTBOX::FP_FILTER_T      aFilter,
                                           CVPCB_MAINFRAME::CVPCB_FILTER_ACTION aAction )
 {
     int option = aFilter;
@@ -756,8 +766,8 @@ void CVPCB_MAINFRAME::SetFootprintFilter( FOOTPRINTS_LISTBOX::FP_FILTER_T aFilte
     switch( aAction )
     {
     case CVPCB_MAINFRAME::FILTER_DISABLE: m_filteringOptions &= ~option; break;
-    case CVPCB_MAINFRAME::FILTER_ENABLE:  m_filteringOptions |= option;  break;
-    case CVPCB_MAINFRAME::FILTER_TOGGLE:  m_filteringOptions ^= option;  break;
+    case CVPCB_MAINFRAME::FILTER_ENABLE: m_filteringOptions |= option; break;
+    case CVPCB_MAINFRAME::FILTER_TOGGLE: m_filteringOptions ^= option; break;
     }
 
     wxListEvent l_event;
@@ -801,8 +811,8 @@ void CVPCB_MAINFRAME::DisplayStatus()
         if( symbol )
         {
             int pc = symbol->GetPinCount();
-            wxLogTrace( "CVPCB_PINCOUNT", wxT( "DisplayStatus: selected '%s' pinCount=%d" ),
-                        symbol->GetReference(), pc );
+            wxLogTrace( "CVPCB_PINCOUNT", wxT( "DisplayStatus: selected '%s' pinCount=%d" ), symbol->GetReference(),
+                        pc );
             msg = wxString::Format( wxT( "%i" ), pc );
         }
 
@@ -853,11 +863,9 @@ void CVPCB_MAINFRAME::DisplayStatus()
 
     FOOTPRINT_INFO* fp = m_FootprintsList->GetFootprintInfo( footprintName );
 
-    if( fp )    // can be NULL if no netlist loaded
+    if( fp ) // can be NULL if no netlist loaded
     {
-        msg = wxString::Format( _( "Description: %s;  Keywords: %s" ),
-                                fp->GetDesc(),
-                                fp->GetKeywords() );
+        msg = wxString::Format( _( "Description: %s;  Keywords: %s" ), fp->GetDesc(), fp->GetKeywords() );
     }
 
     SetStatusText( msg, 1 );
@@ -901,7 +909,8 @@ bool CVPCB_MAINFRAME::LoadFootprintFiles()
     if( !adapter || !adapter->Rows().size() )
     {
         wxMessageBox( _( "No PCB footprint libraries are listed in the current footprint "
-                         "library table." ), _( "Configuration Error" ), wxOK | wxICON_ERROR );
+                         "library table." ),
+                      _( "Configuration Error" ), wxOK | wxICON_ERROR );
         return false;
     }
 
@@ -965,8 +974,7 @@ int CVPCB_MAINFRAME::readSchematicNetlist( const std::string& aNetlist )
     m_netlist.Clear();
 
     // Trace basic payload characteristics to verify libparts are present and visible here
-    wxLogTrace( "CVPCB_PINCOUNT",
-                wxT( "readSchematicNetlist: payload size=%zu has_libparts=%d has_libpart=%d" ),
+    wxLogTrace( "CVPCB_PINCOUNT", wxT( "readSchematicNetlist: payload size=%zu has_libparts=%d has_libpart=%d" ),
                 aNetlist.size(), aNetlist.find( "(libparts" ) != std::string::npos,
                 aNetlist.find( "(libpart" ) != std::string::npos );
 
@@ -976,8 +984,7 @@ int CVPCB_MAINFRAME::readSchematicNetlist( const std::string& aNetlist )
     }
     catch( const IO_ERROR& ioe )
     {
-        wxString msg = wxString::Format( _( "Error loading schematic.\n%s" ),
-                                         ioe.What().GetData() );
+        wxString msg = wxString::Format( _( "Error loading schematic.\n%s" ), ioe.What().GetData() );
         wxMessageBox( msg, _( "Load Error" ), wxOK | wxICON_ERROR );
         return 1;
     }
@@ -1007,8 +1014,8 @@ void CVPCB_MAINFRAME::BuildFootprintsList()
 
 void CVPCB_MAINFRAME::BuildLibrariesList()
 {
-    COMMON_SETTINGS*   cfg = Pgm().GetCommonSettings();
-    PROJECT_FILE&      project = Kiway().Prj().GetProjectFile();
+    COMMON_SETTINGS*           cfg = Pgm().GetCommonSettings();
+    PROJECT_FILE&              project = Kiway().Prj().GetProjectFile();
     FOOTPRINT_LIBRARY_ADAPTER* adapter = PROJECT_PCB::FootprintLibAdapter( &Prj() );
 
     // Use same sorting algorithm as LIB_TREE_NODE::AssignIntrinsicRanks
@@ -1025,19 +1032,18 @@ void CVPCB_MAINFRAME::BuildLibrariesList()
 
     m_librariesListBox->ClearList();
 
-    auto process =
-            [&]( const wxString& aNickname )
-            {
-                if( alg::contains( project.m_PinnedFootprintLibs, aNickname )
-                        || alg::contains( cfg->m_Session.pinned_fp_libs, aNickname ) )
-                {
-                    pinnedMatches.insert( aNickname );
-                }
-                else
-                {
-                    otherMatches.insert( aNickname );
-                }
-            };
+    auto process = [&]( const wxString& aNickname )
+    {
+        if( alg::contains( project.m_PinnedFootprintLibs, aNickname )
+            || alg::contains( cfg->m_Session.pinned_fp_libs, aNickname ) )
+        {
+            pinnedMatches.insert( aNickname );
+        }
+        else
+        {
+            otherMatches.insert( aNickname );
+        }
+    };
 
 
     if( adapter )
@@ -1088,8 +1094,7 @@ void CVPCB_MAINFRAME::SetSelectedComponent( int aIndex, bool aSkipUpdate )
 }
 
 
-std::vector<unsigned int>
-CVPCB_MAINFRAME::GetComponentIndices( CVPCB_MAINFRAME::CRITERIA aCriteria )
+std::vector<unsigned int> CVPCB_MAINFRAME::GetComponentIndices( CVPCB_MAINFRAME::CRITERIA aCriteria )
 {
     std::vector<unsigned int> idx;
     int                       lastIdx;
@@ -1138,8 +1143,7 @@ CVPCB_MAINFRAME::GetComponentIndices( CVPCB_MAINFRAME::CRITERIA aCriteria )
         }
         break;
 
-    default:
-        wxASSERT_MSG( false, "Invalid symbol selection criteria" );
+    default: wxASSERT_MSG( false, "Invalid symbol selection criteria" );
     }
 
     return idx;
@@ -1162,10 +1166,14 @@ wxWindow* CVPCB_MAINFRAME::GetToolCanvas() const
 
 CVPCB_MAINFRAME::CONTROL_TYPE CVPCB_MAINFRAME::GetFocusedControl() const
 {
-    if( m_librariesListBox->HasFocus() )      return CVPCB_MAINFRAME::CONTROL_LIBRARY;
-    else if( m_symbolsListBox->HasFocus() )   return CVPCB_MAINFRAME::CONTROL_COMPONENT;
-    else if( m_footprintListBox->HasFocus() ) return CVPCB_MAINFRAME::CONTROL_FOOTPRINT;
-    else                                      return CVPCB_MAINFRAME::CONTROL_NONE;
+    if( m_librariesListBox->HasFocus() )
+        return CVPCB_MAINFRAME::CONTROL_LIBRARY;
+    else if( m_symbolsListBox->HasFocus() )
+        return CVPCB_MAINFRAME::CONTROL_COMPONENT;
+    else if( m_footprintListBox->HasFocus() )
+        return CVPCB_MAINFRAME::CONTROL_FOOTPRINT;
+    else
+        return CVPCB_MAINFRAME::CONTROL_NONE;
 }
 
 
@@ -1173,10 +1181,10 @@ void CVPCB_MAINFRAME::SetFocusedControl( CVPCB_MAINFRAME::CONTROL_TYPE aLB )
 {
     switch( aLB )
     {
-    case CVPCB_MAINFRAME::CONTROL_LIBRARY:   m_librariesListBox->SetFocus(); break;
-    case CVPCB_MAINFRAME::CONTROL_COMPONENT: m_symbolsListBox->SetFocus();   break;
+    case CVPCB_MAINFRAME::CONTROL_LIBRARY: m_librariesListBox->SetFocus(); break;
+    case CVPCB_MAINFRAME::CONTROL_COMPONENT: m_symbolsListBox->SetFocus(); break;
     case CVPCB_MAINFRAME::CONTROL_FOOTPRINT: m_footprintListBox->SetFocus(); break;
-    default:                                                                 break;
+    default: break;
     }
 }
 
@@ -1193,9 +1201,9 @@ void CVPCB_MAINFRAME::SetStatusText( const wxString& aText, int aNumber )
 {
     switch( aNumber )
     {
-    case 0:  m_statusLine1->SetLabel( aText );                 break;
-    case 1:  m_statusLine2->SetLabel( aText );                 break;
-    case 2:  m_statusLine3->SetLabel( aText );                 break;
+    case 0: m_statusLine1->SetLabel( aText ); break;
+    case 1: m_statusLine2->SetLabel( aText ); break;
+    case 2: m_statusLine3->SetLabel( aText ); break;
     default: wxFAIL_MSG( wxT( "Invalid status row number" ) ); break;
     }
 }
@@ -1233,7 +1241,6 @@ void CVPCB_MAINFRAME::KiwayMailIn( KIWAY_MAIL_EVENT& mail )
         m_cannotClose = false;
         break;
 
-    default:
-        ;       // ignore most
+    default:; // ignore most
     }
 }

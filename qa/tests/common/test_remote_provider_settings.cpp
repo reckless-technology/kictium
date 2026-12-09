@@ -26,8 +26,7 @@
 
 namespace
 {
-REMOTE_PROVIDER_ENTRY makeProvider( const wxString& aId, const wxString& aUrl,
-                                    const wxString& aLabel = wxEmptyString,
+REMOTE_PROVIDER_ENTRY makeProvider( const wxString& aId, const wxString& aUrl, const wxString& aLabel = wxEmptyString,
                                     const wxString& aStatus = wxEmptyString )
 {
     REMOTE_PROVIDER_ENTRY provider;
@@ -57,7 +56,7 @@ BOOST_AUTO_TEST_CASE( MultipleProvidersRoundTrip )
     settings.library_prefix = wxS( "vendor" );
     settings.add_to_global_table = true;
 
-    nlohmann::json serialized = settings;
+    nlohmann::json           serialized = settings;
     REMOTE_PROVIDER_SETTINGS roundTrip = serialized.get<REMOTE_PROVIDER_SETTINGS>();
 
     BOOST_CHECK_EQUAL( roundTrip.providers.size(), 2 );
@@ -73,16 +72,14 @@ BOOST_AUTO_TEST_CASE( MultipleProvidersRoundTrip )
 BOOST_AUTO_TEST_CASE( SecretsAreNotPersisted )
 {
     REMOTE_PROVIDER_SETTINGS settings;
-    settings.providers = {
-        makeProvider( wxS( "acme" ), wxS( "https://provider.example.test/.well-known/kicad-remote-provider" ),
-                      wxS( "Acme User" ), wxS( "signed_in" ) )
-    };
+    settings.providers = { makeProvider( wxS( "acme" ),
+                                         wxS( "https://provider.example.test/.well-known/kicad-remote-provider" ),
+                                         wxS( "Acme User" ), wxS( "signed_in" ) ) };
 
-    nlohmann::json serialized = settings;
+    nlohmann::json    serialized = settings;
     const std::string dumped = serialized.dump();
 
-    BOOST_CHECK_EQUAL( serialized["providers"][0]["last_account_label"].get<wxString>(),
-                       wxString( "Acme User" ) );
+    BOOST_CHECK_EQUAL( serialized["providers"][0]["last_account_label"].get<wxString>(), wxString( "Acme User" ) );
     BOOST_CHECK( dumped.find( "token" ) == std::string::npos );
     BOOST_CHECK( dumped.find( "refresh" ) == std::string::npos );
     BOOST_CHECK( dumped.find( "secret" ) == std::string::npos );

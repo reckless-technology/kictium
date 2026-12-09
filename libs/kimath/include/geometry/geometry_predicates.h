@@ -51,32 +51,30 @@ inline int OrientationSign( const VECTOR2I& a, const VECTOR2I& b, const VECTOR2I
 
 namespace detail
 {
-/// Filtered-double legality test; the tie margin treats a near-cocircular quad as legal to keep a
-/// flip loop from oscillating.
-inline bool inCircleLegalDouble( const VECTOR2I& a, const VECTOR2I& b, const VECTOR2I& c,
-                                 const VECTOR2I& p )
-{
-    double paX = static_cast<double>( a.x ) - p.x, paY = static_cast<double>( a.y ) - p.y;
-    double pbX = static_cast<double>( b.x ) - p.x, pbY = static_cast<double>( b.y ) - p.y;
-    double pcX = static_cast<double>( c.x ) - p.x, pcY = static_cast<double>( c.y ) - p.y;
+    /// Filtered-double legality test; the tie margin treats a near-cocircular quad as legal to keep a
+    /// flip loop from oscillating.
+    inline bool inCircleLegalDouble( const VECTOR2I& a, const VECTOR2I& b, const VECTOR2I& c, const VECTOR2I& p )
+    {
+        double paX = static_cast<double>( a.x ) - p.x, paY = static_cast<double>( a.y ) - p.y;
+        double pbX = static_cast<double>( b.x ) - p.x, pbY = static_cast<double>( b.y ) - p.y;
+        double pcX = static_cast<double>( c.x ) - p.x, pcY = static_cast<double>( c.y ) - p.y;
 
-    double paSq = paX * paX + paY * paY;
-    double pbSq = pbX * pbX + pbY * pbY;
-    double pcSq = pcX * pcX + pcY * pcY;
+        double paSq = paX * paX + paY * paY;
+        double pbSq = pbX * pbX + pbY * pbY;
+        double pcSq = pcX * pcX + pcY * pcY;
 
-    double det = paX * ( pbY * pcSq - pbSq * pcY ) - paY * ( pbX * pcSq - pbSq * pcX )
-                 + paSq * ( pbX * pcY - pbY * pcX );
-    double sumSq = paSq + pbSq + pcSq;
+        double det = paX * ( pbY * pcSq - pbSq * pcY ) - paY * ( pbX * pcSq - pbSq * pcX )
+                     + paSq * ( pbX * pcY - pbY * pcX );
+        double sumSq = paSq + pbSq + pcSq;
 
-    return det <= 1e-13 * sumSq * sumSq;
-}
+        return det <= 1e-13 * sumSq * sumSq;
+    }
 } // namespace detail
 
 
 /// True when p is outside the circumcircle of CCW triangle (a, b, c): the shared edge is already
 /// Delaunay and must not be flipped. Exact, so an exact cocircular result never oscillates a flip.
-inline bool InCircleDelaunayLegal( const VECTOR2I& a, const VECTOR2I& b, const VECTOR2I& c,
-                                   const VECTOR2I& p )
+inline bool InCircleDelaunayLegal( const VECTOR2I& a, const VECTOR2I& b, const VECTOR2I& c, const VECTOR2I& p )
 {
     // Widen before subtracting; an int32 difference overflows past ~2.1e9 nm.
     int64_t paX = static_cast<int64_t>( a.x ) - p.x, paY = static_cast<int64_t>( a.y ) - p.y;
@@ -86,9 +84,8 @@ inline bool InCircleDelaunayLegal( const VECTOR2I& a, const VECTOR2I& b, const V
     // Beyond this the degree-4 determinant (~12*M^4) can exceed signed int128.
     constexpr int64_t kMaxSafeDiff = 1500000000LL;
 
-    if( std::abs( paX ) > kMaxSafeDiff || std::abs( paY ) > kMaxSafeDiff
-        || std::abs( pbX ) > kMaxSafeDiff || std::abs( pbY ) > kMaxSafeDiff
-        || std::abs( pcX ) > kMaxSafeDiff || std::abs( pcY ) > kMaxSafeDiff )
+    if( std::abs( paX ) > kMaxSafeDiff || std::abs( paY ) > kMaxSafeDiff || std::abs( pbX ) > kMaxSafeDiff
+        || std::abs( pbY ) > kMaxSafeDiff || std::abs( pcX ) > kMaxSafeDiff || std::abs( pcY ) > kMaxSafeDiff )
     {
         return detail::inCircleLegalDouble( a, b, c, p );
     }
@@ -117,7 +114,7 @@ inline bool IsSliverTriangle( const VECTOR2I& a, const VECTOR2I& b, const VECTOR
     double bcSquared = bcX * bcX + bcY * bcY;
     double caSquared = caX * caX + caY * caY;
 
-    double longestSquared  = std::max( { abSquared, bcSquared, caSquared } );
+    double longestSquared = std::max( { abSquared, bcSquared, caSquared } );
     double shortestSquared = std::min( { abSquared, bcSquared, caSquared } );
 
     return shortestSquared > 0.0 && longestSquared > 100.0 * shortestSquared;

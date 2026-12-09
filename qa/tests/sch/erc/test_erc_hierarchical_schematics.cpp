@@ -46,18 +46,15 @@ struct ERC_REGRESSION_TEST_FIXTURE
 
 BOOST_FIXTURE_TEST_CASE( ERCHierarchicalSchematics, ERC_REGRESSION_TEST_FIXTURE )
 {
-    LOCALE_IO dummy;
-    auto& enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
+    LOCALE_IO        dummy;
+    auto&            enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
     SCOPED_SET_RESET restore( enabled, enabled );
 
     // Check not-connected ERC errors
 
-    std::vector<std::pair<wxString, int>> tests =
-            {
-                { "issue10926_1",                  3 },
-                { "issue12814",                    0 },
-                { "ERC_dynamic_power_symbol_test", 2 }
-            };
+    std::vector<std::pair<wxString, int>> tests = { { "issue10926_1", 3 },
+                                                    { "issue12814", 0 },
+                                                    { "ERC_dynamic_power_symbol_test", 2 } };
 
     for( bool useEngine : { false, true } )
     {
@@ -100,7 +97,6 @@ BOOST_FIXTURE_TEST_CASE( ERCHierarchicalSchematics, ERC_REGRESSION_TEST_FIXTURE 
                                      "Expected " << test.second << " errors in " << test.first.ToStdString()
                                                  << " but got " << errors.GetCount() << "\n"
                                                  << reportWriter.GetTextReport() );
-
             }
         }
     }

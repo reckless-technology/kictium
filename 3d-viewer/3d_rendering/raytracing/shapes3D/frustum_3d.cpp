@@ -31,8 +31,8 @@
 
 
 TRUNCATED_CONE::TRUNCATED_CONE( SFVEC2F aCenterPoint, float aZmin, float aZmax, float aRadiusMin,
-                                float aRadiusMax )
-        : OBJECT_3D( OBJECT_3D_TYPE::CYLINDER ) // Reuse CYLINDER type for now
+                                float aRadiusMax ) :
+        OBJECT_3D( OBJECT_3D_TYPE::CYLINDER ) // Reuse CYLINDER type for now
 {
     m_center = aCenterPoint;
     m_zMin = aZmin;
@@ -62,14 +62,14 @@ bool TRUNCATED_CONE::Intersect( const RAY& aRay, HITINFO& aHitInfo ) const
 
     const double OCx = aRay.m_Origin.x - m_center.x;
     const double OCy = aRay.m_Origin.y - m_center.y;
-    const double OCz = aRay.m_Origin.z - m_zMin;  // Z relative to cone base
+    const double OCz = aRay.m_Origin.z - m_zMin; // Z relative to cone base
 
     const double Dx = aRay.m_Dir.x;
     const double Dy = aRay.m_Dir.y;
     const double Dz = aRay.m_Dir.z;
 
     const double r0 = m_radiusMin;
-    const double k = m_slope;  // dr/dz
+    const double k = m_slope; // dr/dz
 
     // Expanding the equation gives us a quadratic: a*t^2 + 2*b*t + c = 0
     // Note: we use 2*b to simplify the quadratic formula
@@ -82,8 +82,8 @@ bool TRUNCATED_CONE::Intersect( const RAY& aRay, HITINFO& aHitInfo ) const
     if( discriminant < 0.0 )
         return false;
 
-    bool hitResult = false;
-    float tHit = aHitInfo.m_tHit;
+    bool    hitResult = false;
+    float   tHit = aHitInfo.m_tHit;
     SFVEC3F hitNormal;
 
     const double sqrtDisc = std::sqrt( discriminant );
@@ -99,7 +99,7 @@ bool TRUNCATED_CONE::Intersect( const RAY& aRay, HITINFO& aHitInfo ) const
                 continue;
             t = -c / ( 2.0 * b );
             if( i == 1 )
-                continue;  // Only one solution in linear case
+                continue; // Only one solution in linear case
         }
         else
         {
@@ -119,7 +119,7 @@ bool TRUNCATED_CONE::Intersect( const RAY& aRay, HITINFO& aHitInfo ) const
         hitResult = true;
 
         const SFVEC3F hitPoint = aRay.at( t );
-        const float hitRadius = m_radiusMin + m_slope * ( z - m_zMin );
+        const float   hitRadius = m_radiusMin + m_slope * ( z - m_zMin );
 
         if( hitRadius > 1e-6f )
         {
@@ -138,7 +138,7 @@ bool TRUNCATED_CONE::Intersect( const RAY& aRay, HITINFO& aHitInfo ) const
             hitNormal = SFVEC3F( 0.0f, 0.0f, -1.0f );
         }
 
-        break;  // Take the first valid hit (closer one)
+        break; // Take the first valid hit (closer one)
     }
 
     if( hitResult )

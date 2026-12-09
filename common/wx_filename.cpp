@@ -23,8 +23,10 @@
 #include <wx/arrstr.h>
 
 
-WX_FILENAME::WX_FILENAME( const wxString& aPath, const wxString& aFilename )
-        : m_fn( aPath, aFilename ), m_path( aPath ), m_fullName( aFilename )
+WX_FILENAME::WX_FILENAME( const wxString& aPath, const wxString& aFilename ) :
+        m_fn( aPath, aFilename ),
+        m_path( aPath ),
+        m_fullName( aFilename )
 {
 }
 
@@ -91,7 +93,7 @@ void WX_FILENAME::ResolvePossibleSymlinks( wxFileName& aFilename [[maybe_unused]
 #ifndef __WINDOWS__
     if( aFilename.Exists( wxFILE_EXISTS_SYMLINK ) )
     {
-        char buffer[PATH_MAX];
+        char  buffer[PATH_MAX];
         char* realPath = realpath( TO_UTF8( aFilename.GetFullPath() ), buffer );
 
         if( realPath )

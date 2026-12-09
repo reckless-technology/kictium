@@ -84,7 +84,7 @@ static const std::map<wxString, FAMILY>& families()
 struct COMMON_PROPERTY
 {
     wxString                     m_Label;
-    std::map<wxString, wxString> m_Names;   ///< family -> the name it is registered under there
+    std::map<wxString, wxString> m_Names; ///< family -> the name it is registered under there
 };
 
 
@@ -216,62 +216,46 @@ wxString MATCH_PROPERTIES_CATALOG::Family( const EDA_ITEM& aItem )
     switch( aItem.Type() )
     {
     case PCB_TRACE_T:
-    case PCB_ARC_T:
-        return wxS( "route" );
+    case PCB_ARC_T: return wxS( "route" );
 
-    case PCB_VIA_T:
-        return wxS( "via" );
+    case PCB_VIA_T: return wxS( "via" );
 
-    case PCB_PAD_T:
-        return wxS( "pad" );
+    case PCB_PAD_T: return wxS( "pad" );
 
-    case PCB_SHAPE_T:
-        return wxS( "shape" );
+    case PCB_SHAPE_T: return wxS( "shape" );
 
     case PCB_TEXT_T:
-    case PCB_FIELD_T:
-        return wxS( "text" );
+    case PCB_FIELD_T: return wxS( "text" );
 
-    case PCB_TEXTBOX_T:
-        return wxS( "textbox" );
+    case PCB_TEXTBOX_T: return wxS( "textbox" );
 
     case PCB_DIM_ALIGNED_T:
     case PCB_DIM_LEADER_T:
     case PCB_DIM_CENTER_T:
     case PCB_DIM_RADIAL_T:
-    case PCB_DIM_ORTHOGONAL_T:
-        return wxS( "dimension" );
+    case PCB_DIM_ORTHOGONAL_T: return wxS( "dimension" );
 
-    case PCB_FOOTPRINT_T:
-        return wxS( "footprint" );
+    case PCB_FOOTPRINT_T: return wxS( "footprint" );
 
-    case PCB_TABLE_T:
-        return wxS( "table" );
+    case PCB_TABLE_T: return wxS( "table" );
 
     // Their own family, since plain tables advertise colors and Cell Separators they mask and
     // lack the Row Height and Font they add
     case PCB_DRILL_CHART_T:
-    case PCB_STACKUP_TABLE_T:
-        return wxS( "generated_table" );
+    case PCB_STACKUP_TABLE_T: return wxS( "generated_table" );
 
-    case PCB_TABLECELL_T:
-        return wxS( "table_cell" );
+    case PCB_TABLECELL_T: return wxS( "table_cell" );
 
-    case PCB_TARGET_T:
-        return wxS( "target" );
+    case PCB_TARGET_T: return wxS( "target" );
 
-    case PCB_REFERENCE_IMAGE_T:
-        return wxS( "reference_image" );
+    case PCB_REFERENCE_IMAGE_T: return wxS( "reference_image" );
 
-    case PCB_BARCODE_T:
-        return wxS( "barcode" );
+    case PCB_BARCODE_T: return wxS( "barcode" );
 
 
-    case PCB_ZONE_T:
-        return static_cast<const ZONE&>( aItem ).GetIsRuleArea() ? wxS( "rule_area" ) : wxS( "zone" );
+    case PCB_ZONE_T: return static_cast<const ZONE&>( aItem ).GetIsRuleArea() ? wxS( "rule_area" ) : wxS( "zone" );
 
-    default:
-        return wxEmptyString;
+    default: return wxEmptyString;
     }
 }
 
@@ -418,36 +402,34 @@ static std::vector<PENDING_PROPERTY> plan( const EDA_ITEM& aSource, const EDA_IT
     const TYPE_ID                 sourceType = TYPE_HASH( aSource );
     const TYPE_ID                 targetType = TYPE_HASH( aTarget );
 
-    auto stage =
-            [&]( const wxString& aSourceName, const wxString& aTargetName, bool aOptional )
-            {
-                PROPERTY_BASE* sourceProperty = mgr.GetProperty( sourceType, aSourceName );
-                PROPERTY_BASE* targetProperty = mgr.GetProperty( targetType, aTargetName );
+    auto stage = [&]( const wxString& aSourceName, const wxString& aTargetName, bool aOptional )
+    {
+        PROPERTY_BASE* sourceProperty = mgr.GetProperty( sourceType, aSourceName );
+        PROPERTY_BASE* targetProperty = mgr.GetProperty( targetType, aTargetName );
 
-                if( !sourceProperty || !targetProperty )
-                    return;
+        if( !sourceProperty || !targetProperty )
+            return;
 
-                // The enabled set is persisted and hand-editable.  It can name a stale property.
-                if( !sourceProperty->IsCopyable() || sourceProperty->IsHiddenFromPropertiesManager()
-                    || !mgr.IsAvailableFor( sourceType, sourceProperty, source )
-                    || !mgr.IsWriteableFor( sourceType, sourceProperty, source ) )
-                {
-                    return;
-                }
+        // The enabled set is persisted and hand-editable.  It can name a stale property.
+        if( !sourceProperty->IsCopyable() || sourceProperty->IsHiddenFromPropertiesManager()
+            || !mgr.IsAvailableFor( sourceType, sourceProperty, source )
+            || !mgr.IsWriteableFor( sourceType, sourceProperty, source ) )
+        {
+            return;
+        }
 
-                // A mixed value has no single value to copy, only whichever part the getter reads
-                if( sourceProperty->IsIndeterminate( source ) )
-                    return;
+        // A mixed value has no single value to copy, only whichever part the getter reads
+        if( sourceProperty->IsIndeterminate( source ) )
+            return;
 
-                pending.push_back( { targetProperty, aSource.Get( sourceProperty ), aOptional } );
-            };
+        pending.push_back( { targetProperty, aSource.Get( sourceProperty ), aOptional } );
+    };
 
     // Enabled keys are the short list.  Walk their prefix range, not every property of the type.
     // GetProperty() is a linear scan, so one lookup per property is quadratic.
     if( !acrossKinds )
     {
-        for( auto it = aEnabledKeys.lower_bound( prefix ); it != aEnabledKeys.end() && it->StartsWith( prefix );
-             ++it )
+        for( auto it = aEnabledKeys.lower_bound( prefix ); it != aEnabledKeys.end() && it->StartsWith( prefix ); ++it )
         {
             const wxString name = it->Mid( prefix.length() );
 
@@ -486,10 +468,10 @@ MATCH_PROPERTIES_RESULT MATCH_PROPERTIES_CATALOG::Copy( const EDA_ITEM& aSource,
         return result;
     }
 
-    PROPERTY_MANAGER&             mgr = PROPERTY_MANAGER::Instance();
-    const TYPE_ID                 targetType = TYPE_HASH( aTarget );
-    std::unique_ptr<EDA_ITEM>     staged( aTarget.Clone() );
-    std::vector<PENDING_PROPERTY> pending = plan( aSource, aTarget, aEnabledKeys );
+    PROPERTY_MANAGER&                            mgr = PROPERTY_MANAGER::Instance();
+    const TYPE_ID                                targetType = TYPE_HASH( aTarget );
+    std::unique_ptr<EDA_ITEM>                    staged( aTarget.Clone() );
+    std::vector<PENDING_PROPERTY>                pending = plan( aSource, aTarget, aEnabledKeys );
     std::vector<std::pair<PROPERTY_BASE*, bool>> stagedProperties;
 
     // Setting one property can make another writeable.  Sweep until nothing moves.  What is
@@ -597,8 +579,7 @@ const std::set<wxString>& MATCH_PROPERTIES_CATALOG::AllSafeKeys()
                 if( !property->IsCopyable() || property->IsHiddenFromPropertiesManager() )
                     continue;
 
-                if( type == TYPE_HASH( ZONE )
-                    && mgr.IsAvailableFor( type, property, &ruleArea ) != ruleAreaFamily )
+                if( type == TYPE_HASH( ZONE ) && mgr.IsAvailableFor( type, property, &ruleArea ) != ruleAreaFamily )
                 {
                     continue;
                 }
@@ -667,14 +648,22 @@ const std::map<wxString, std::map<wxString, wxString>>& commonReach()
 
 const std::set<wxString>& MATCH_PROPERTIES_CATALOG::DefaultKeys()
 {
-    static const std::set<wxString> keys = {
-        wxS( "common/Layer" ),      wxS( "common/Line Width" ),    wxS( "shape/Fill" ),
-        wxS( "common/Soldermask" ), wxS( "common/Soldermask Margin Override" ),
-        wxS( "common/Font" ),       wxS( "common/Text Width" ),    wxS( "common/Text Height" ),
-        wxS( "common/Text Thickness" ), wxS( "common/Bold" ),      wxS( "common/Italic" ),
-        wxS( "shape/Line Style" ),  wxS( "via/Diameter" ),         wxS( "via/Hole" ),
-        wxS( "zone/Fill Mode" ),    wxS( "table/Border Style" )
-    };
+    static const std::set<wxString> keys = { wxS( "common/Layer" ),
+                                             wxS( "common/Line Width" ),
+                                             wxS( "shape/Fill" ),
+                                             wxS( "common/Soldermask" ),
+                                             wxS( "common/Soldermask Margin Override" ),
+                                             wxS( "common/Font" ),
+                                             wxS( "common/Text Width" ),
+                                             wxS( "common/Text Height" ),
+                                             wxS( "common/Text Thickness" ),
+                                             wxS( "common/Bold" ),
+                                             wxS( "common/Italic" ),
+                                             wxS( "shape/Line Style" ),
+                                             wxS( "via/Diameter" ),
+                                             wxS( "via/Hole" ),
+                                             wxS( "zone/Fill Mode" ),
+                                             wxS( "table/Border Style" ) };
 
     return keys;
 }

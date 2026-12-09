@@ -41,21 +41,21 @@ public:
     bool TransferDataFromWindow() override;
 
     bool GetApplyToAllConversions() { return m_checkApplyToAllBodyStyles->IsChecked(); }
-    bool GetApplyToAllUnits()       { return m_checkApplyToAllUnits->IsChecked(); }
+    bool GetApplyToAllUnits() { return m_checkApplyToAllUnits->IsChecked(); }
 
 protected:
-    void onBorderChecked( wxCommandEvent& aEvent) override;
+    void onBorderChecked( wxCommandEvent& aEvent ) override;
     void onFillChoice( wxCommandEvent& event ) override;
-    void onFillRadioButton(wxCommandEvent &aEvent) override;
+    void onFillRadioButton( wxCommandEvent& aEvent ) override;
 
 private:
     void onBorderSwatch( wxCommandEvent& aEvent );
     void onCustomColorSwatch( wxCommandEvent& aEvent );
 
 private:
-    SCH_BASE_FRAME*   m_frame;
-    SCH_SHAPE*        m_shape;
-    UNIT_BINDER       m_borderWidth;
+    SCH_BASE_FRAME* m_frame;
+    SCH_SHAPE*      m_shape;
+    UNIT_BINDER     m_borderWidth;
 
     wxStaticText*     m_startShapeLabel;
     wxBitmapComboBox* m_startShapeChoice;

@@ -24,7 +24,7 @@
 #include <gr_basic.h>
 #include <plotters/plotter.h>
 #include <trigo.h>
-#include <math/util.h>          // for KiROUND
+#include <math/util.h> // for KiROUND
 #include <font/font.h>
 #include <text_eval/text_eval_wrapper.h>
 
@@ -69,7 +69,7 @@ int GetPenSizeForNormal( const wxSize& aTextSize )
 
 int ClampTextPenSize( int aPenSize, int aSize, bool aStrict )
 {
-    double scale    = aStrict ? 0.18 : 0.25;
+    double scale = aStrict ? 0.18 : 0.25;
     int    maxWidth = KiROUND( (double) aSize * scale );
 
     return std::min( aPenSize, maxWidth );
@@ -78,8 +78,8 @@ int ClampTextPenSize( int aPenSize, int aSize, bool aStrict )
 
 float ClampTextPenSize( float aPenSize, int aSize, bool aStrict )
 {
-    double scale    = aStrict ? 0.18 : 0.25;
-    float maxWidth = (float) aSize * scale;
+    double scale = aStrict ? 0.18 : 0.25;
+    float  maxWidth = (float) aSize * scale;
 
     return std::min( aPenSize, maxWidth );
 }
@@ -93,8 +93,8 @@ int ClampTextPenSize( int aPenSize, const VECTOR2I& aSize, bool aStrict )
 }
 
 
-int GRTextWidth( const wxString& aText, KIFONT::FONT* aFont, const VECTOR2I& aSize,
-                 int aThickness, bool aBold, bool aItalic, const KIFONT::METRICS& aFontMetrics )
+int GRTextWidth( const wxString& aText, KIFONT::FONT* aFont, const VECTOR2I& aSize, int aThickness, bool aBold,
+                 bool aItalic, const KIFONT::METRICS& aFontMetrics )
 {
     if( !aFont )
         aFont = KIFONT::FONT::GetFont();
@@ -106,15 +106,13 @@ int GRTextWidth( const wxString& aText, KIFONT::FONT* aFont, const VECTOR2I& aSi
         evaluated = evaluator.Evaluate( evaluated );
     }
 
-    return KiROUND( aFont->StringBoundaryLimits( evaluated, aSize, aThickness, aBold, aItalic,
-                                                 aFontMetrics ).x );
+    return KiROUND( aFont->StringBoundaryLimits( evaluated, aSize, aThickness, aBold, aItalic, aFontMetrics ).x );
 }
 
 
 void GRPrintText( wxDC* aDC, const VECTOR2I& aPos, const COLOR4D& aColor, const wxString& aText,
-                  const EDA_ANGLE& aOrient, const VECTOR2I& aSize,
-                  enum GR_TEXT_H_ALIGN_T aH_justify, enum GR_TEXT_V_ALIGN_T aV_justify,
-                  int aWidth, bool aItalic, bool aBold, KIFONT::FONT* aFont,
+                  const EDA_ANGLE& aOrient, const VECTOR2I& aSize, enum GR_TEXT_H_ALIGN_T aH_justify,
+                  enum GR_TEXT_V_ALIGN_T aV_justify, int aWidth, bool aItalic, bool aBold, KIFONT::FONT* aFont,
                   const KIFONT::METRICS& aFontMetrics )
 {
     KIGFX::GAL_DISPLAY_OPTIONS empty_opts;
@@ -144,7 +142,8 @@ void GRPrintText( wxDC* aDC, const VECTOR2I& aPos, const COLOR4D& aColor, const 
         fill_mode = false;
     }
 
-    CALLBACK_GAL callback_gal( empty_opts,
+    CALLBACK_GAL callback_gal(
+            empty_opts,
             // Stroke callback
             [&]( const VECTOR2I& aPt1, const VECTOR2I& aPt2 )
             {

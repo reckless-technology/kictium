@@ -49,8 +49,7 @@ namespace
 // under a different name still yields a parseable .kicad_sym.
 std::string symbolPayload( const char* aName )
 {
-    wxString libPath = wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir() )
-                       + wxS( "remote_symbol_lib.kicad_sym" );
+    wxString libPath = wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir() ) + wxS( "remote_symbol_lib.kicad_sym" );
 
     wxFFile file( libPath, wxS( "rb" ) );
     BOOST_REQUIRE_MESSAGE( file.IsOpened(), "Could not open " << libPath );
@@ -109,7 +108,7 @@ REMOTE_PROVIDER_PART_MANIFEST manifest()
     manifest.display_name = wxString( "RC0603FR-0710KL" );
 
     REMOTE_PROVIDER_PART_ASSET symbol;
-    const std::string symbolBlob = symbolPayload( "R" );
+    const std::string          symbolBlob = symbolPayload( "R" );
     symbol.asset_type = wxString( "symbol" );
     symbol.name = wxString( "acme-res-10k.kicad_sym" );
     symbol.content_type = wxString( "application/x-kicad-symbol" );
@@ -141,7 +140,7 @@ BOOST_AUTO_TEST_SUITE( RemoteSymbolImportTests )
 
 BOOST_AUTO_TEST_CASE( ImportWritesDownloadedAssets )
 {
-    const wxString outputDir = tempDir();
+    const wxString     outputDir = tempDir();
     EESCHEMA_SETTINGS* settings = GetAppSettings<EESCHEMA_SETTINGS>( "sch" );
     BOOST_REQUIRE( settings );
     settings->m_RemoteSymbol.destination_dir = outputDir;
@@ -169,7 +168,7 @@ BOOST_AUTO_TEST_CASE( ImportWritesDownloadedAssets )
             } );
 
     REMOTE_SYMBOL_IMPORT_JOB job( nullptr, &downloader );
-    wxString error;
+    wxString                 error;
 
     BOOST_REQUIRE( job.Import( provider(), importContext(), manifest(), false, error ) );
 
@@ -197,7 +196,7 @@ BOOST_AUTO_TEST_CASE( ImportWritesDownloadedAssets )
 
 BOOST_AUTO_TEST_CASE( ImportRejectsSymbolPayloadThatDoesNotContainExpectedName )
 {
-    const wxString outputDir = tempDir();
+    const wxString     outputDir = tempDir();
     EESCHEMA_SETTINGS* settings = GetAppSettings<EESCHEMA_SETTINGS>( "sch" );
     BOOST_REQUIRE( settings );
     settings->m_RemoteSymbol.destination_dir = outputDir;
@@ -225,7 +224,7 @@ BOOST_AUTO_TEST_CASE( ImportRejectsSymbolPayloadThatDoesNotContainExpectedName )
             } );
 
     REMOTE_SYMBOL_IMPORT_JOB job( nullptr, &downloader );
-    wxString error;
+    wxString                 error;
 
     BOOST_CHECK( !job.Import( provider(), importContext(), manifest(), false, error ) );
     BOOST_CHECK( !error.IsEmpty() );
@@ -233,7 +232,7 @@ BOOST_AUTO_TEST_CASE( ImportRejectsSymbolPayloadThatDoesNotContainExpectedName )
 
 BOOST_AUTO_TEST_CASE( ImportLinksFirstFootprintAndAddsAlternatesAsFilters )
 {
-    const wxString outputDir = tempDir();
+    const wxString     outputDir = tempDir();
     EESCHEMA_SETTINGS* settings = GetAppSettings<EESCHEMA_SETTINGS>( "sch" );
     BOOST_REQUIRE( settings );
     settings->m_RemoteSymbol.destination_dir = outputDir;
@@ -244,7 +243,7 @@ BOOST_AUTO_TEST_CASE( ImportLinksFirstFootprintAndAddsAlternatesAsFilters )
     multiManifest.part_id = wxString( "acme-res-10k" );
 
     REMOTE_PROVIDER_PART_ASSET symbolAsset;
-    const std::string symbolBlob = symbolPayload( "R" );
+    const std::string          symbolBlob = symbolPayload( "R" );
     symbolAsset.asset_type = wxString( "symbol" );
     symbolAsset.name = wxString( "acme-res-10k.kicad_sym" );
     symbolAsset.content_type = wxString( "application/x-kicad-symbol" );
@@ -307,7 +306,7 @@ BOOST_AUTO_TEST_CASE( ImportLinksFirstFootprintAndAddsAlternatesAsFilters )
             } );
 
     REMOTE_SYMBOL_IMPORT_JOB job( nullptr, &downloader );
-    wxString error;
+    wxString                 error;
     BOOST_REQUIRE( job.Import( provider(), importContext(), multiManifest, false, error ) );
 
     wxFileName symbolPath( outputDir, wxString() );
@@ -346,8 +345,8 @@ BOOST_AUTO_TEST_CASE( SaveCreatesMissingSymbolLibrary )
     const std::string payload = symbolPayload( "R" );
     wxString          error;
 
-    std::unique_ptr<LIB_SYMBOL> symbol = LoadRemoteSymbolFromPayload(
-            std::vector<uint8_t>( payload.begin(), payload.end() ), wxS( "R" ), error );
+    std::unique_ptr<LIB_SYMBOL> symbol =
+            LoadRemoteSymbolFromPayload( std::vector<uint8_t>( payload.begin(), payload.end() ), wxS( "R" ), error );
     BOOST_REQUIRE( symbol );
 
     const wxString nickname = wxS( "testremote_device" );

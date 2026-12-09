@@ -48,26 +48,23 @@ public:
     bool CanImportSourceLayer( const wxString& aSourceLayer ) const override;
     void SetCurrentSourceLayer( const wxString& aSourceLayer ) override;
 
-    void AddLine( const VECTOR2D& aStart, const VECTOR2D& aEnd,
-                  const IMPORTED_STROKE& aStroke ) override;
+    void AddLine( const VECTOR2D& aStart, const VECTOR2D& aEnd, const IMPORTED_STROKE& aStroke ) override;
 
-    void AddCircle( const VECTOR2D& aCenter, double aRadius, const IMPORTED_STROKE& aStroke,
-                    bool aFilled, const COLOR4D& aFillColor = COLOR4D::UNSPECIFIED ) override;
+    void AddCircle( const VECTOR2D& aCenter, double aRadius, const IMPORTED_STROKE& aStroke, bool aFilled,
+                    const COLOR4D& aFillColor = COLOR4D::UNSPECIFIED ) override;
 
     void AddArc( const VECTOR2D& aCenter, const VECTOR2D& aStart, const EDA_ANGLE& aAngle,
                  const IMPORTED_STROKE& aStroke ) override;
 
-    void AddPolygon( const std::vector<VECTOR2D>& aVertices, const IMPORTED_STROKE& aStroke,
-                     bool aFilled, const COLOR4D& aFillColor = COLOR4D::UNSPECIFIED ) override;
+    void AddPolygon( const std::vector<VECTOR2D>& aVertices, const IMPORTED_STROKE& aStroke, bool aFilled,
+                     const COLOR4D& aFillColor = COLOR4D::UNSPECIFIED ) override;
 
-    void AddText( const VECTOR2D& aOrigin, const wxString& aText, double aHeight, double aWidth,
-                  double aThickness, double aOrientation, GR_TEXT_H_ALIGN_T aHJustify,
-                  GR_TEXT_V_ALIGN_T aVJustify,
-                  const COLOR4D&    aColor = COLOR4D::UNSPECIFIED ) override;
+    void AddText( const VECTOR2D& aOrigin, const wxString& aText, double aHeight, double aWidth, double aThickness,
+                  double aOrientation, GR_TEXT_H_ALIGN_T aHJustify, GR_TEXT_V_ALIGN_T aVJustify,
+                  const COLOR4D& aColor = COLOR4D::UNSPECIFIED ) override;
 
-    void AddSpline( const VECTOR2D& aStart, const VECTOR2D& aBezierControl1,
-                    const VECTOR2D& aBezierControl2, const VECTOR2D& aEnd,
-                    const IMPORTED_STROKE& aStroke ) override;
+    void AddSpline( const VECTOR2D& aStart, const VECTOR2D& aBezierControl1, const VECTOR2D& aBezierControl2,
+                    const VECTOR2D& aEnd, const IMPORTED_STROKE& aStroke ) override;
 
     void AddEllipse( const VECTOR2D& aCenter, double aMajorRadius, double aMinorRadius, const EDA_ANGLE& aRotation,
                      const IMPORTED_STROKE& aStroke, bool aFilled,
@@ -97,13 +94,12 @@ public:
 
 protected:
     /// Target layer for the imported shapes.
-    PCB_LAYER_ID          m_layer;
+    PCB_LAYER_ID                     m_layer;
     PCB_LAYER_ID                     m_defaultLayer;
-    BOARD_ITEM_CONTAINER* m_parent;
+    BOARD_ITEM_CONTAINER*            m_parent;
     bool                             m_useLayerMap;
     std::map<wxString, PCB_LAYER_ID> m_layerMap;
 };
-
 
 
 #endif /* GRAPHICS_IMPORTER_PCBNEW_H */

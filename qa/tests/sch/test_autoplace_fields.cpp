@@ -137,10 +137,10 @@ BOOST_AUTO_TEST_CASE( FieldDrawRotationForRotatedSymbol )
     // For a 90-degree rotated symbol with horizontal field angle,
     // GetDrawRotation should return vertical (the visual orientation)
     EDA_ANGLE drawRotation = refField->GetDrawRotation();
-    BOOST_CHECK_MESSAGE( drawRotation.IsVertical(),
-                         wxString::Format( "Expected vertical draw rotation for 90-degree "
-                                           "rotated symbol with horizontal field angle. "
-                                           "Got %f degrees", drawRotation.AsDegrees() ) );
+    BOOST_CHECK_MESSAGE( drawRotation.IsVertical(), wxString::Format( "Expected vertical draw rotation for 90-degree "
+                                                                      "rotated symbol with horizontal field angle. "
+                                                                      "Got %f degrees",
+                                                                      drawRotation.AsDegrees() ) );
 }
 
 
@@ -304,15 +304,14 @@ BOOST_AUTO_TEST_CASE( RotatedSymbolFieldSizingDimensions )
 
     // The height (used for vertical spacing) should be comparable between the two.
     // Both represent the text height for horizontal display.
-    int normalH = normalBBox.GetHeight();
-    int rotatedH = rotatedBBox.GetHeight();
+    int    normalH = normalBBox.GetHeight();
+    int    rotatedH = rotatedBBox.GetHeight();
     double heightRatio = static_cast<double>( std::max( normalH, rotatedH ) )
-                       / static_cast<double>( std::max( 1, std::min( normalH, rotatedH ) ) );
+                         / static_cast<double>( std::max( 1, std::min( normalH, rotatedH ) ) );
 
-    BOOST_CHECK_MESSAGE( heightRatio < 2.0,
-                         wxString::Format( wxS( "Field height ratio should be < 2.0. "
-                                                "Normal=%d, Rotated=%d, Ratio=%.2f" ),
-                                           normalH, rotatedH, heightRatio ) );
+    BOOST_CHECK_MESSAGE( heightRatio < 2.0, wxString::Format( wxS( "Field height ratio should be < 2.0. "
+                                                                   "Normal=%d, Rotated=%d, Ratio=%.2f" ),
+                                                              normalH, rotatedH, heightRatio ) );
 
     // Verify that using HORIZONTAL angle on the rotated symbol would produce wrong
     // dimensions (height > width, swapped). This is what the bug looked like.

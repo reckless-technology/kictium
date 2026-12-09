@@ -59,22 +59,21 @@
 
 
 BEGIN_EVENT_TABLE( PCB_CALCULATOR_FRAME, KIWAY_PLAYER )
-    EVT_MENU( wxID_CLOSE, PCB_CALCULATOR_FRAME::OnExit )
-    EVT_MENU( wxID_EXIT, PCB_CALCULATOR_FRAME::OnExit )
+EVT_MENU( wxID_CLOSE, PCB_CALCULATOR_FRAME::OnExit )
+EVT_MENU( wxID_EXIT, PCB_CALCULATOR_FRAME::OnExit )
 END_EVENT_TABLE()
 
 
 PCB_CALCULATOR_FRAME::PCB_CALCULATOR_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
-    KIWAY_PLAYER( aKiway, aParent, FRAME_CALC, _( "Calculator Tools" ), wxDefaultPosition,
-                  wxDefaultSize,
-                  wxDEFAULT_FRAME_STYLE|wxRESIZE_BORDER|wxFULL_REPAINT_ON_RESIZE|wxTAB_TRAVERSAL,
-                  wxT( "calculator_tools" ), unityScale ),
-    m_lastNotebookPage( -1 )
+        KIWAY_PLAYER( aKiway, aParent, FRAME_CALC, _( "Calculator Tools" ), wxDefaultPosition, wxDefaultSize,
+                      wxDEFAULT_FRAME_STYLE | wxRESIZE_BORDER | wxFULL_REPAINT_ON_RESIZE | wxTAB_TRAVERSAL,
+                      wxT( "calculator_tools" ), unityScale ),
+        m_lastNotebookPage( -1 )
 {
     m_aboutTitle = _HKI( "{product} Calculator Tools" );
 
-    SHAPE_POLY_SET dummy;   // A ugly trick to force the linker to include
-                            // some methods in code and avoid link errors
+    SHAPE_POLY_SET dummy; // A ugly trick to force the linker to include
+                          // some methods in code and avoid link errors
 
     SetSizeHints( wxDefaultSize, wxDefaultSize );
 
@@ -91,7 +90,7 @@ PCB_CALCULATOR_FRAME::PCB_CALCULATOR_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
     loadPages();
 
     // Give an icon
-    wxIcon icon;
+    wxIcon       icon;
     wxIconBundle icon_bundle;
 
     icon.CopyFromBitmap( KiBitmap( BITMAPS::icon_pcbcalculator, 48 ) );
@@ -133,20 +132,19 @@ PCB_CALCULATOR_FRAME::PCB_CALCULATOR_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
 
     // Connect Events
     Bind( wxEVT_CLOSE_WINDOW, wxCloseEventHandler( PCB_CALCULATOR_FRAME::OnClosePcbCalc ), this );
-    Bind( wxEVT_UPDATE_UI,    wxUpdateUIEventHandler( PCB_CALCULATOR_FRAME::OnUpdateUI ),  this );
+    Bind( wxEVT_UPDATE_UI, wxUpdateUIEventHandler( PCB_CALCULATOR_FRAME::OnUpdateUI ), this );
 
-    Bind( wxEVT_SYS_COLOUR_CHANGED,
-          wxSysColourChangedEventHandler( PCB_CALCULATOR_FRAME::onThemeChanged ), this );
+    Bind( wxEVT_SYS_COLOUR_CHANGED, wxSysColourChangedEventHandler( PCB_CALCULATOR_FRAME::onThemeChanged ), this );
 
-    m_treebook->Connect( wxEVT_COMMAND_TREEBOOK_PAGE_CHANGED, wxTreebookEventHandler(
-                         PCB_CALCULATOR_FRAME::OnPageChanged  ), nullptr, this );
+    m_treebook->Connect( wxEVT_COMMAND_TREEBOOK_PAGE_CHANGED,
+                         wxTreebookEventHandler( PCB_CALCULATOR_FRAME::OnPageChanged ), nullptr, this );
 }
 
 
 PCB_CALCULATOR_FRAME::~PCB_CALCULATOR_FRAME()
 {
-    m_treebook->Disconnect( wxEVT_COMMAND_TREEBOOK_PAGE_CHANGED, wxTreebookEventHandler(
-                            PCB_CALCULATOR_FRAME::OnPageChanged ), nullptr, this );
+    m_treebook->Disconnect( wxEVT_COMMAND_TREEBOOK_PAGE_CHANGED,
+                            wxTreebookEventHandler( PCB_CALCULATOR_FRAME::OnPageChanged ), nullptr, this );
     // This needed for OSX: avoids further OnDraw processing after this destructor and before
     // the native window is destroyed
     this->Freeze();
@@ -187,7 +185,7 @@ void PCB_CALCULATOR_FRAME::loadPages()
 
     AddCalculator( new PANEL_WAVELENGTH( m_treebook ), _( "Wavelength" ) );
     AddCalculator( new PANEL_RF_ATTENUATORS( m_treebook ), _( "RF Attenuators" ) );
-    AddCalculator( new PANEL_TRANSLINE( m_treebook ), _( "Transmission Lines") );
+    AddCalculator( new PANEL_TRANSLINE( m_treebook ), _( "Transmission Lines" ) );
 
     m_treebook->AddPage( nullptr, _( "Memo" ) );
 
@@ -214,7 +212,7 @@ void PCB_CALCULATOR_FRAME::doReCreateMenuBar()
     // wxWidgets handles the OSX Application menu behind the scenes, but that means
     // we always have to start from scratch with a new wxMenuBar.
     wxMenuBar*  oldMenuBar = base_frame->GetMenuBar();
-    WX_MENUBAR* menuBar    = new WX_MENUBAR();
+    WX_MENUBAR* menuBar = new WX_MENUBAR();
 
     //-- File menu -----------------------------------------------------------
     //
@@ -268,12 +266,12 @@ void PCB_CALCULATOR_FRAME::ShowChangedLanguage()
 }
 
 
-void PCB_CALCULATOR_FRAME::OnPageChanged ( wxTreebookEvent& aEvent )
+void PCB_CALCULATOR_FRAME::OnPageChanged( wxTreebookEvent& aEvent )
 {
     int page = aEvent.GetSelection();
 
     // If the selected page is a top level page
-    if ( m_treebook->GetPageParent( page ) == wxNOT_FOUND )
+    if( m_treebook->GetPageParent( page ) == wxNOT_FOUND )
     {
         m_treebook->ExpandNode( page );
 
@@ -284,11 +282,11 @@ void PCB_CALCULATOR_FRAME::OnPageChanged ( wxTreebookEvent& aEvent )
 }
 
 
-void PCB_CALCULATOR_FRAME::AddCalculator( CALCULATOR_PANEL *aPanel, const wxString& panelUIName )
+void PCB_CALCULATOR_FRAME::AddCalculator( CALCULATOR_PANEL* aPanel, const wxString& panelUIName )
 {
     // Update internal structures
     m_panels.push_back( aPanel );
-    m_panelTypes[ typeid( *aPanel ).hash_code() ] = aPanel;
+    m_panelTypes[typeid( *aPanel ).hash_code()] = aPanel;
 
     m_treebook->AddSubPage( aPanel, panelUIName );
 }
@@ -362,10 +360,10 @@ void PCB_CALCULATOR_FRAME::OnUpdateUI( wxUpdateUIEvent& event [[maybe_unused]] )
     {
         // Kick all the things that wxWidgets can't seem to redraw on its own.
         // This is getting seriously ridiculous....
-        PANEL_TRANSLINE*          translinePanel   = GetCalculator<PANEL_TRANSLINE>();
-        PANEL_RF_ATTENUATORS*     attenPanel       = GetCalculator<PANEL_RF_ATTENUATORS>();
-        PANEL_VIA_SIZE*           viaSizePanel     = GetCalculator<PANEL_VIA_SIZE>();
-        PANEL_REGULATOR*          regulPanel       = GetCalculator<PANEL_REGULATOR>();
+        PANEL_TRANSLINE*      translinePanel = GetCalculator<PANEL_TRANSLINE>();
+        PANEL_RF_ATTENUATORS* attenPanel = GetCalculator<PANEL_RF_ATTENUATORS>();
+        PANEL_VIA_SIZE*       viaSizePanel = GetCalculator<PANEL_VIA_SIZE>();
+        PANEL_REGULATOR*      regulPanel = GetCalculator<PANEL_REGULATOR>();
 
         wxCHECK2( translinePanel, return );
         wxCHECK2( attenPanel, return );
@@ -394,8 +392,8 @@ void PCB_CALCULATOR_FRAME::OnUpdateUI( wxUpdateUIEvent& event [[maybe_unused]] )
         }
 
         attenPanel->UpdateUI();
-   	    viaSizePanel->Layout();
-  	    regulPanel->Layout();
+        viaSizePanel->Layout();
+        regulPanel->Layout();
 
         // Until it's shown on screen the above won't work; but doing it anyway at least keeps
         // putting new OnUpdateUI events into the queue until it *is* shown on screen.
@@ -429,7 +427,7 @@ void PCB_CALCULATOR_FRAME::OnClosePcbCalc( wxCloseEvent& event )
             if( !regPanel->WriteDataFile() )
             {
                 msg.Printf( _( "Unable to write file '%s'\n"
-                               "Do you want to exit and abandon your changes?"),
+                               "Do you want to exit and abandon your changes?" ),
                             regPanel->GetDataFilename() );
 
                 if( wxMessageBox( msg, title, wxYES_NO | wxICON_ERROR ) == wxNO )
@@ -475,5 +473,4 @@ void PCB_CALCULATOR_FRAME::SaveSettings( APP_SETTINGS_BASE* aCfg )
         for( CALCULATOR_PANEL* panel : m_panels )
             panel->SaveSettings( cfg );
     }
-
 }

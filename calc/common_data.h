@@ -59,4 +59,4 @@ wxArrayString StandardCableConductorList();
  */
 wxArrayString StandardCableTempCoefList();
 
-#endif  // #ifndef COMMON_DATA_H
+#endif // #ifndef COMMON_DATA_H

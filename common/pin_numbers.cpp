@@ -33,8 +33,8 @@ wxString PIN_NUMBERS::getNextSymbol( const wxString& str, wxString::size_type& c
     wxChar c = str[cursor];
 
     // Need to check that there is a digit in the string before we parse it as a numeric
-    if( ( wxIsdigit( c ) || ( ( c == '+' || c == '-' )  && ( cursor < str.size() - 1 )
-                            && wxIsdigit( str[cursor + 1] ) ) ) )
+    if( ( wxIsdigit( c )
+          || ( ( c == '+' || c == '-' ) && ( cursor < str.size() - 1 ) && wxIsdigit( str[cursor + 1] ) ) ) )
     {
         // number, possibly with sign
         while( ++cursor < str.size() )
@@ -135,7 +135,7 @@ int PIN_NUMBERS::Compare( const wxString& lhs, const wxString& rhs )
 
     wxString symbol1, symbol2;
 
-    for( ; ; )
+    for( ;; )
     {
         symbol1 = getNextSymbol( lhs, cursor1 );
         symbol2 = getNextSymbol( rhs, cursor2 );

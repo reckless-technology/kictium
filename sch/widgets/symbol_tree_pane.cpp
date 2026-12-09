@@ -37,7 +37,7 @@ SYMBOL_TREE_PANE::SYMBOL_TREE_PANE( SYMBOL_EDIT_FRAME* aParent, LIB_SYMBOL_LIBRA
     m_tree = new LIB_TREE( this, wxT( "symbols" ), m_libMgr->GetAdapter(), LIB_TREE::SEARCH | LIB_TREE::MULTISELECT );
     boxSizer->Add( m_tree, 1, wxEXPAND, 5 );
 
-    SetSizer( boxSizer );      // should remove the previous sizer according to wxWidgets docs
+    SetSizer( boxSizer ); // should remove the previous sizer according to wxWidgets docs
     Layout();
     boxSizer->Fit( this );
 

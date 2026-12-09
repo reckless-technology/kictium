@@ -44,8 +44,7 @@
 class DRC_TEST_PROVIDER_ZONE_CONNECTIONS : public DRC_TEST_PROVIDER
 {
 public:
-    DRC_TEST_PROVIDER_ZONE_CONNECTIONS()
-    {}
+    DRC_TEST_PROVIDER_ZONE_CONNECTIONS() {}
 
     virtual ~DRC_TEST_PROVIDER_ZONE_CONNECTIONS() = default;
 
@@ -141,12 +140,12 @@ void DRC_TEST_PROVIDER_ZONE_CONNECTIONS::testZoneLayer( ZONE* aZone, PCB_LAYER_I
 
                 for( const SHAPE_LINE_CHAIN::INTERSECTION& i : intersections )
                 {
-                    const auto found = std::find_if(
-                            std::begin( unique_intersections ), std::end( unique_intersections ),
-                            [&]( const SHAPE_LINE_CHAIN::INTERSECTION& j ) -> bool
-                            {
-                                return ( j.p == i.p );
-                            } );
+                    const auto found =
+                            std::find_if( std::begin( unique_intersections ), std::end( unique_intersections ),
+                                          [&]( const SHAPE_LINE_CHAIN::INTERSECTION& j ) -> bool
+                                          {
+                                              return ( j.p == i.p );
+                                          } );
 
                     if( found == std::end( unique_intersections ) )
                         unique_intersections.emplace_back( i );
@@ -169,7 +168,7 @@ void DRC_TEST_PROVIDER_ZONE_CONNECTIONS::testZoneLayer( ZONE* aZone, PCB_LAYER_I
                 }
             }
 
-            if( spokes == 0 && ignoredSpokes == 0 )     // Not connected at all
+            if( spokes == 0 && ignoredSpokes == 0 ) // Not connected at all
                 continue;
 
             int customSpokes = 0;
@@ -192,18 +191,16 @@ void DRC_TEST_PROVIDER_ZONE_CONNECTIONS::testZoneLayer( ZONE* aZone, PCB_LAYER_I
 
                     if( ignoredSpokes )
                     {
-                        drce->SetErrorDetail( wxString::Format( _( "(layer %s; %d spokes connected to isolated island)" ),
-                                                                board->GetLayerName( aLayer ),
-                                                                ignoredSpokes ) );
+                        drce->SetErrorDetail(
+                                wxString::Format( _( "(layer %s; %d spokes connected to isolated island)" ),
+                                                  board->GetLayerName( aLayer ), ignoredSpokes ) );
                         pos = ignoredSpokePos;
                     }
                     else
                     {
                         drce->SetErrorDetail( wxString::Format( _( "(layer %s; %s custom spoke count %d; actual %d)" ),
-                                                                board->GetLayerName( aLayer ),
-                                                                constraint.GetName(),
-                                                                customSpokes,
-                                                                spokes ) );
+                                                                board->GetLayerName( aLayer ), constraint.GetName(),
+                                                                customSpokes, spokes ) );
                         pos = pad->GetPosition();
                     }
 
@@ -216,7 +213,7 @@ void DRC_TEST_PROVIDER_ZONE_CONNECTIONS::testZoneLayer( ZONE* aZone, PCB_LAYER_I
                 continue;
             }
 
-            if( spokes >= minCount )                    // We already have enough
+            if( spokes >= minCount ) // We already have enough
                 continue;
 
             //
@@ -288,17 +285,14 @@ void DRC_TEST_PROVIDER_ZONE_CONNECTIONS::testZoneLayer( ZONE* aZone, PCB_LAYER_I
                 if( ignoredSpokes )
                 {
                     drce->SetErrorDetail( wxString::Format( _( "(layer %s; %d spokes connected to isolated island)" ),
-                                                            board->GetLayerName( aLayer ),
-                                                            ignoredSpokes ) );
+                                                            board->GetLayerName( aLayer ), ignoredSpokes ) );
                     pos = ignoredSpokePos;
                 }
                 else
                 {
                     drce->SetErrorDetail( wxString::Format( _( "(layer %s; %s min spoke count %d; actual %d)" ),
-                                                            board->GetLayerName( aLayer ),
-                                                            constraint.GetName(),
-                                                            minCount,
-                                                            spokes ) );
+                                                            board->GetLayerName( aLayer ), constraint.GetName(),
+                                                            minCount, spokes ) );
                     pos = pad->GetPosition();
                 }
 
@@ -319,11 +313,11 @@ bool DRC_TEST_PROVIDER_ZONE_CONNECTIONS::Run()
     DRC_CONSTRAINT                     constraint;
 
     if( !reportPhase( _( "Checking thermal reliefs..." ) ) )
-        return false;   // DRC cancelled
+        return false; // DRC cancelled
 
-    std::vector< std::pair<ZONE*, PCB_LAYER_ID> > zoneLayers;
-    std::atomic<size_t> done( 1 );
-    size_t total_effort = 0;
+    std::vector<std::pair<ZONE*, PCB_LAYER_ID>> zoneLayers;
+    std::atomic<size_t>                         done( 1 );
+    size_t                                      total_effort = 0;
 
     for( ZONE* zone : board->m_DRCCopperZones )
     {

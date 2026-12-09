@@ -28,7 +28,8 @@ class BOARD;
 class wxString;
 class XNODE;
 
-namespace PCAD2KICAD {
+namespace PCAD2KICAD
+{
 
 class PCAD_CUTOUT : public PCAD_POLYGON
 {
@@ -36,11 +37,10 @@ public:
     PCAD_CUTOUT( PCAD_CALLBACKS* aCallbacks, BOARD* aBoard, int aPCadLayer );
     ~PCAD_CUTOUT();
 
-    virtual bool Parse( XNODE*          aNode,
-                        const wxString& aDefaultMeasurementUnit,
+    virtual bool Parse( XNODE* aNode, const wxString& aDefaultMeasurementUnit,
                         const wxString& actualConversion ) override;
 };
 
 } // namespace PCAD2KICAD
 
-#endif    // PCB_CUTOUT_H_
+#endif // PCB_CUTOUT_H_

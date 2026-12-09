@@ -20,7 +20,7 @@
  */
 
 #include <advanced_config.h>
-#include <common.h>     // for ProcessExecute
+#include <common.h> // for ProcessExecute
 #include <string_utils.h>
 #include <gestfich.h>
 #include <sch_edit_frame.h>
@@ -44,8 +44,8 @@
 #include <netlist_exporter_xml.h>
 
 
-bool SCH_EDIT_FRAME::WriteNetListFile( int aFormat, const wxString& aFullFileName,
-                                       unsigned aNetlistOptions, REPORTER* aReporter )
+bool SCH_EDIT_FRAME::WriteNetListFile( int aFormat, const wxString& aFullFileName, unsigned aNetlistOptions,
+                                       REPORTER* aReporter )
 {
     if( !ReadyToNetlist( _( "Exporting netlist requires a fully annotated schematic." ) ) )
         return false;
@@ -55,41 +55,27 @@ bool SCH_EDIT_FRAME::WriteNetListFile( int aFormat, const wxString& aFullFileNam
     bool res = true;
     bool executeCommandLine = false;
 
-    wxString    fileName = aFullFileName;
+    wxString fileName = aFullFileName;
 
-    NETLIST_EXPORTER_BASE *helper = nullptr;
+    NETLIST_EXPORTER_BASE* helper = nullptr;
 
     SCHEMATIC* sch = &Schematic();
 
     switch( aFormat )
     {
-    case NET_TYPE_PCBNEW:
-        helper = new NETLIST_EXPORTER_KICAD( sch, &Kiway() );
-        break;
+    case NET_TYPE_PCBNEW: helper = new NETLIST_EXPORTER_KICAD( sch, &Kiway() ); break;
 
-    case NET_TYPE_ORCADPCB2:
-        helper = new NETLIST_EXPORTER_ORCADPCB2( sch, &Kiway() );
-        break;
+    case NET_TYPE_ORCADPCB2: helper = new NETLIST_EXPORTER_ORCADPCB2( sch, &Kiway() ); break;
 
-    case NET_TYPE_CADSTAR:
-        helper = new NETLIST_EXPORTER_CADSTAR( sch, &Kiway() );
-        break;
+    case NET_TYPE_CADSTAR: helper = new NETLIST_EXPORTER_CADSTAR( sch, &Kiway() ); break;
 
-    case NET_TYPE_SPICE:
-        helper = new NETLIST_EXPORTER_SPICE( sch, &Kiway() );
-        break;
+    case NET_TYPE_SPICE: helper = new NETLIST_EXPORTER_SPICE( sch, &Kiway() ); break;
 
-    case NET_TYPE_SPICE_MODEL:
-        helper = new NETLIST_EXPORTER_SPICE_MODEL( sch, &Kiway() );
-        break;
+    case NET_TYPE_SPICE_MODEL: helper = new NETLIST_EXPORTER_SPICE_MODEL( sch, &Kiway() ); break;
 
-    case NET_TYPE_ALLEGRO:
-        helper = new NETLIST_EXPORTER_ALLEGRO( sch, &Kiway() );
-        break;
+    case NET_TYPE_ALLEGRO: helper = new NETLIST_EXPORTER_ALLEGRO( sch, &Kiway() ); break;
 
-    case NET_TYPE_PADS:
-        helper = new NETLIST_EXPORTER_PADS( sch, &Kiway() );
-        break;
+    case NET_TYPE_PADS: helper = new NETLIST_EXPORTER_PADS( sch, &Kiway() ); break;
 
     case NET_TYPE_BOM:
         // When generating the BOM, we have a bare filename so don't strip
@@ -102,14 +88,14 @@ bool SCH_EDIT_FRAME::WriteNetListFile( int aFormat, const wxString& aFullFileNam
 
     default:
     {
-        wxFileName  tmpFile = fileName;
+        wxFileName tmpFile = fileName;
         tmpFile.SetExt( GENERIC_INTERMEDIATE_NETLIST_EXT );
         fileName = tmpFile.GetFullPath();
 
         helper = new NETLIST_EXPORTER_XML( sch, &Kiway() );
         executeCommandLine = true;
     }
-        break;
+    break;
     }
 
     NULL_REPORTER devnull;
@@ -136,8 +122,8 @@ bool SCH_EDIT_FRAME::WriteNetListFile( int aFormat, const wxString& aFullFileNam
         // For instance, "xsltproc -o %O /usr/local/lib/kicad/plugins/netlist_form_pads-pcb.xsl %I"
         // becomes, after the user selects /tmp/s1.net as the output file from the file dialog:
         // "xsltproc -o /tmp/s1.net /usr/local/lib/kicad/plugins/netlist_form_pads-pcb.xsl /tmp/s1.xml"
-        wxString commandLine = NETLIST_EXPORTER_BASE::MakeCommandLine( m_netListerCommand, fileName,
-                                                                       aFullFileName, prj_dir );
+        wxString commandLine =
+                NETLIST_EXPORTER_BASE::MakeCommandLine( m_netListerCommand, fileName, aFullFileName, prj_dir );
 
         // Clear AppImage / embedded Python env so system interpreters used by BOM
         // generators (e.g. /usr/bin/python3) do not inherit PYTHONHOME/PYTHONPATH
@@ -198,16 +184,20 @@ bool SCH_EDIT_FRAME::ReadyToNetlist( const wxString& aAnnotateMessage, bool* aUs
         *aUserCancelled = false;
 
     // Symbols must be annotated
-    if( CheckAnnotate( []( ERCE_T, const wxString&, SCH_REFERENCE*, SCH_REFERENCE* )
-                       {},
-                       ANNOTATE_ALL, true ) )
+    if( CheckAnnotate(
+                []( ERCE_T, const wxString&, SCH_REFERENCE*, SCH_REFERENCE* )
+                {
+                },
+                ANNOTATE_ALL, true ) )
     {
         // Schematic must be annotated: call Annotate dialog and tell the user why.
         ModalAnnotate( aAnnotateMessage );
 
-        if( CheckAnnotate( []( ERCE_T, const wxString&, SCH_REFERENCE*, SCH_REFERENCE* )
-                           {},
-                           ANNOTATE_ALL, true ) )
+        if( CheckAnnotate(
+                    []( ERCE_T, const wxString&, SCH_REFERENCE*, SCH_REFERENCE* )
+                    {
+                    },
+                    ANNOTATE_ALL, true ) )
         {
             return false;
         }
@@ -243,7 +233,7 @@ void SCH_EDIT_FRAME::sendNetlistToCvpcb()
         // @todo : trim GNL_ALL down to minimum for CVPCB
         exporter.Format( &formatter, GNL_ALL | GNL_OPT_KICAD );
 
-        packet = formatter.GetString();  // an abbreviated "kicad" (s-expr) netlist
+        packet = formatter.GetString(); // an abbreviated "kicad" (s-expr) netlist
 
         // NETLIST_EXPORTER_KICAD must go out of scope so it can clean up things like the
         // current sheet setting before sending expressmail

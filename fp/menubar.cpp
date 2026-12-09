@@ -36,11 +36,11 @@ void CVPCB_MAINFRAME::doReCreateMenuBar()
     // wxWidgets handles the Mac Application menu behind the scenes, but that means
     // we always have to start from scratch with a new wxMenuBar.
     wxMenuBar*  oldMenuBar = GetMenuBar();
-    WX_MENUBAR* menuBar    = new WX_MENUBAR();
+    WX_MENUBAR* menuBar = new WX_MENUBAR();
 
     //-- File menu -----------------------------------------------------------
     //
-    ACTION_MENU*   fileMenu = new ACTION_MENU( false, tool );
+    ACTION_MENU* fileMenu = new ACTION_MENU( false, tool );
 
     fileMenu->Add( CVPCB_ACTIONS::saveAssociationsToSchematic );
     fileMenu->AppendSeparator();
@@ -64,8 +64,8 @@ void CVPCB_MAINFRAME::doReCreateMenuBar()
 
     prefsMenu->Add( ACTIONS::configurePaths );
     prefsMenu->Add( ACTIONS::showFootprintLibTable );
-    prefsMenu->Add( CVPCB_ACTIONS::showEquFileTable);
-    prefsMenu->Add( ACTIONS::openPreferences);
+    prefsMenu->Add( CVPCB_ACTIONS::showEquFileTable );
+    prefsMenu->Add( ACTIONS::openPreferences );
 
     prefsMenu->AppendSeparator();
     AddMenuLanguageList( prefsMenu, tool );

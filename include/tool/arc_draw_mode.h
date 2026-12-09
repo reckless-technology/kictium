@@ -26,11 +26,11 @@
  */
 enum class ARC_DRAW_MODE
 {
-    CENTER_START_END = 0,   ///< Center, then start (sets radius), then sweep to the end
-    START_END_MID,          ///< Start, end, then the arc midpoint dragged along the chord bisector
-    START_END_CENTER,       ///< Start, end, then the center dragged along the chord bisector
-    TANGENT,                ///< End only; start and departure direction come from a tangent seed
-    START_DIR_END,          ///< Start, a point giving the departure direction, then the end
+    CENTER_START_END = 0, ///< Center, then start (sets radius), then sweep to the end
+    START_END_MID,        ///< Start, end, then the arc midpoint dragged along the chord bisector
+    START_END_CENTER,     ///< Start, end, then the center dragged along the chord bisector
+    TANGENT,              ///< End only; start and departure direction come from a tangent seed
+    START_DIR_END,        ///< Start, a point giving the departure direction, then the end
 };
 
 
@@ -40,10 +40,10 @@ inline ARC_DRAW_MODE IncrementArcDrawMode( ARC_DRAW_MODE aMode )
     switch( aMode )
     {
     case ARC_DRAW_MODE::CENTER_START_END: return ARC_DRAW_MODE::START_END_MID;
-    case ARC_DRAW_MODE::START_END_MID:    return ARC_DRAW_MODE::START_END_CENTER;
+    case ARC_DRAW_MODE::START_END_MID: return ARC_DRAW_MODE::START_END_CENTER;
     case ARC_DRAW_MODE::START_END_CENTER: return ARC_DRAW_MODE::TANGENT;
-    case ARC_DRAW_MODE::TANGENT:          return ARC_DRAW_MODE::START_DIR_END;
-    case ARC_DRAW_MODE::START_DIR_END:    return ARC_DRAW_MODE::CENTER_START_END;
+    case ARC_DRAW_MODE::TANGENT: return ARC_DRAW_MODE::START_DIR_END;
+    case ARC_DRAW_MODE::START_DIR_END: return ARC_DRAW_MODE::CENTER_START_END;
     }
 
     return ARC_DRAW_MODE::CENTER_START_END;

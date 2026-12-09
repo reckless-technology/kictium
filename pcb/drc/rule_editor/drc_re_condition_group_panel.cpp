@@ -42,8 +42,7 @@ DRC_RE_CONDITION_GROUP_PANEL::DRC_RE_CONDITION_GROUP_PANEL( wxWindow* aParent, B
     m_mainSizer = new wxBoxSizer( wxVERTICAL );
 
     // Label
-    wxString labelText = aTwoObjectConstraint ? _( "Where conditions match:" )
-                                              : _( "Where object matches:" );
+    wxString labelText = aTwoObjectConstraint ? _( "Where conditions match:" ) : _( "Where object matches:" );
     m_labelText = new wxStaticText( this, wxID_ANY, labelText );
     m_mainSizer->Add( m_labelText, 0, wxALL, 5 );
 
@@ -110,8 +109,8 @@ void DRC_RE_CONDITION_GROUP_PANEL::ParseCondition( const wxString& aConditionExp
     // Create rows for each part
     for( size_t i = 0; i < parts.size(); ++i )
     {
-        wxLogTrace( TRACE_COND, wxS( "[ParseCondition] part[%zu] op=%d expr='%s'" ),
-                    i, static_cast<int>( parts[i].first ), parts[i].second );
+        wxLogTrace( TRACE_COND, wxS( "[ParseCondition] part[%zu] op=%d expr='%s'" ), i,
+                    static_cast<int>( parts[i].first ), parts[i].second );
 
         if( i == 0 )
         {
@@ -154,10 +153,10 @@ wxString DRC_RE_CONDITION_GROUP_PANEL::BuildCondition() const
         {
             switch( m_conditions[i].boolOp )
             {
-            case BOOL_OPERATOR::AND:     result += " && ";   break;
-            case BOOL_OPERATOR::OR:      result += " || ";   break;
-            case BOOL_OPERATOR::AND_NOT: result += " && !";  break;
-            case BOOL_OPERATOR::OR_NOT:  result += " || !";  break;
+            case BOOL_OPERATOR::AND: result += " && "; break;
+            case BOOL_OPERATOR::OR: result += " || "; break;
+            case BOOL_OPERATOR::AND_NOT: result += " && !"; break;
+            case BOOL_OPERATOR::OR_NOT: result += " || !"; break;
             }
         }
 
@@ -174,8 +173,8 @@ bool DRC_RE_CONDITION_GROUP_PANEL::HasCustomQuerySelected() const
     {
         bool hasCustom = m_conditions[i].panel->HasCustomQuerySelected();
 
-        wxLogTrace( TRACE_COND, wxS( "[HasCustomQuerySelected] row[%zu] type=%d hasCustom=%d" ),
-                    i, static_cast<int>( m_conditions[i].panel->GetConditionType() ), hasCustom ? 1 : 0 );
+        wxLogTrace( TRACE_COND, wxS( "[HasCustomQuerySelected] row[%zu] type=%d hasCustom=%d" ), i,
+                    static_cast<int>( m_conditions[i].panel->GetConditionType() ), hasCustom ? 1 : 0 );
 
         if( hasCustom )
             return true;
@@ -210,22 +209,21 @@ void DRC_RE_CONDITION_GROUP_PANEL::addConditionRow( BOOL_OPERATOR aOp )
         wxChoice* opChoice = entry.operatorChoice;
 
         opChoice->Bind( wxEVT_CHOICE,
-                [this, opChoice]( wxCommandEvent& )
-                {
-                    // Find this entry and update its operator
-                    for( size_t i = 0; i < m_conditions.size(); ++i )
-                    {
-                        if( m_conditions[i].operatorChoice == opChoice )
+                        [this, opChoice]( wxCommandEvent& )
                         {
-                            m_conditions[i].boolOp =
-                                    static_cast<BOOL_OPERATOR>( opChoice->GetSelection() );
-                            break;
-                        }
-                    }
+                            // Find this entry and update its operator
+                            for( size_t i = 0; i < m_conditions.size(); ++i )
+                            {
+                                if( m_conditions[i].operatorChoice == opChoice )
+                                {
+                                    m_conditions[i].boolOp = static_cast<BOOL_OPERATOR>( opChoice->GetSelection() );
+                                    break;
+                                }
+                            }
 
-                    if( m_changeCallback && !m_suppressCallbacks )
-                        m_changeCallback();
-                } );
+                            if( m_changeCallback && !m_suppressCallbacks )
+                                m_changeCallback();
+                        } );
     }
 
     wxLogTrace( TRACE_COND, wxS( "[addConditionRow] creating row panel" ) );
@@ -340,12 +338,12 @@ void DRC_RE_CONDITION_GROUP_PANEL::updateDeleteButtonVisibility()
 }
 
 
-bool DRC_RE_CONDITION_GROUP_PANEL::tokenizeCondition(
-        const wxString& aExpr, std::vector<std::pair<BOOL_OPERATOR, wxString>>& aParts )
+bool DRC_RE_CONDITION_GROUP_PANEL::tokenizeCondition( const wxString&                                  aExpr,
+                                                      std::vector<std::pair<BOOL_OPERATOR, wxString>>& aParts )
 {
-    wxString remaining = aExpr;
+    wxString      remaining = aExpr;
     BOOL_OPERATOR nextOp = BOOL_OPERATOR::AND;
-    bool first = true;
+    bool          first = true;
 
     while( !remaining.IsEmpty() )
     {
@@ -393,8 +391,8 @@ bool DRC_RE_CONDITION_GROUP_PANEL::tokenizeCondition(
         }
 
         // Find end of this expression (next operator at depth 0)
-        int depth = 0;
-        bool inQuote = false;
+        int    depth = 0;
+        bool   inQuote = false;
         size_t end = 0;
 
         for( size_t i = 0; i < remaining.length(); ++i )
@@ -403,7 +401,7 @@ bool DRC_RE_CONDITION_GROUP_PANEL::tokenizeCondition(
 
             if( c == '\\' && i + 1 < remaining.length() )
             {
-                i++;  // Skip escaped char
+                i++; // Skip escaped char
                 continue;
             }
 

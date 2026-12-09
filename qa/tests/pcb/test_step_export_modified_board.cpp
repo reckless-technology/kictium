@@ -66,7 +66,7 @@ BOOST_AUTO_TEST_CASE( ModifiedBoardStagesCurrentState )
     // Stage the board's "saved" copy in an isolated temp directory so the helper writes its
     // temporary export file alongside it rather than into the shared test data tree.
     const KI_TEST::SCOPED_TEMP_DIR workDir( wxS( "kicad_step_export_23704_" ) );
-    const std::filesystem::path& onDisk = workDir.Path() / "panel.kicad_pcb";
+    const std::filesystem::path&   onDisk = workDir.Path() / "panel.kicad_pcb";
     KI_TEST::DumpBoardToFile( *board, onDisk );
     const wxString onDiskPath = KI_TEST::ToWxPath( onDisk );
 

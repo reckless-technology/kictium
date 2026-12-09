@@ -34,8 +34,8 @@ DIALOG_PNS_SETTINGS::DIALOG_PNS_SETTINGS( wxWindow* aParent, PNS::ROUTING_SETTIN
     switch( m_settings.Mode() )
     {
     case PNS::RM_MarkObstacles: m_rbMarkObstacles->SetValue( true ); break;
-    case PNS::RM_Shove:         m_rbShove->SetValue( true );         break;
-    case PNS::RM_Walkaround:    m_rbWalkaround->SetValue( true );    break;
+    case PNS::RM_Shove: m_rbShove->SetValue( true ); break;
+    case PNS::RM_Walkaround: m_rbWalkaround->SetValue( true ); break;
     }
 
     m_shoveVias->SetValue( m_settings.ShoveVias() );
@@ -68,14 +68,17 @@ DIALOG_PNS_SETTINGS::DIALOG_PNS_SETTINGS( wxWindow* aParent, PNS::ROUTING_SETTIN
 bool DIALOG_PNS_SETTINGS::TransferDataFromWindow()
 {
     // Save widgets' values to settings
-    if     ( m_rbMarkObstacles->GetValue() ) m_settings.SetMode( PNS::RM_MarkObstacles );
-    else if( m_rbShove->GetValue() )         m_settings.SetMode( PNS::RM_Shove );
-    else if( m_rbWalkaround->GetValue() )    m_settings.SetMode( PNS::RM_Walkaround );
+    if( m_rbMarkObstacles->GetValue() )
+        m_settings.SetMode( PNS::RM_MarkObstacles );
+    else if( m_rbShove->GetValue() )
+        m_settings.SetMode( PNS::RM_Shove );
+    else if( m_rbWalkaround->GetValue() )
+        m_settings.SetMode( PNS::RM_Walkaround );
 
     m_settings.SetShoveVias( m_shoveVias->GetValue() );
     m_settings.SetJumpOverObstacles( m_backPressure->GetValue() );
     m_settings.SetRemoveLoops( m_removeLoops->GetValue() );
-    m_settings.SetSuggestFinish ( m_suggestEnding->GetValue() );
+    m_settings.SetSuggestFinish( m_suggestEnding->GetValue() );
     m_settings.SetSmartPads( m_smartPads->GetValue() );
     m_settings.SetSmoothDraggedSegments( m_smoothDragged->GetValue() );
     m_settings.SetOptimizeEntireDraggedTrack( m_optimizeEntireDraggedTrack->GetValue() );

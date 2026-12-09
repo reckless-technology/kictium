@@ -41,16 +41,15 @@
 
 PLACEFILE_GERBER_WRITER::PLACEFILE_GERBER_WRITER( BOARD* aPcb )
 {
-    m_pcb                 = aPcb;
-    m_plotPad1Marker      = true; // Place a marker to pin 1 (or A1) position
-    m_plotOtherPadsMarker = true; // Place a marker to other pins position
-    m_layer               = PCB_LAYER_ID::UNDEFINED_LAYER; // No layer set
+    m_pcb = aPcb;
+    m_plotPad1Marker = true;                 // Place a marker to pin 1 (or A1) position
+    m_plotOtherPadsMarker = true;            // Place a marker to other pins position
+    m_layer = PCB_LAYER_ID::UNDEFINED_LAYER; // No layer set
 }
 
 
-int PLACEFILE_GERBER_WRITER::CreatePlaceFile( const wxString& aFullFilename, PCB_LAYER_ID aLayer,
-                                              bool aIncludeBrdEdges, bool aExcludeDNP,
-                                              bool aExcludeBOM )
+int PLACEFILE_GERBER_WRITER::CreatePlaceFile( const wxString& aFullFilename, PCB_LAYER_ID aLayer, bool aIncludeBrdEdges,
+                                              bool aExcludeDNP, bool aExcludeBOM )
 {
     m_layer = aLayer;
 
@@ -65,7 +64,7 @@ int PLACEFILE_GERBER_WRITER::CreatePlaceFile( const wxString& aFullFilename, PCB
     for( FOOTPRINT* footprint : m_pcb->Footprints() )
     {
         if( footprint->GetExcludedFromPosFilesForVariant( m_variant ) )
-             continue;
+            continue;
 
         if( aExcludeDNP && footprint->GetDNPForVariant( m_variant ) )
             continue;
@@ -74,10 +73,10 @@ int PLACEFILE_GERBER_WRITER::CreatePlaceFile( const wxString& aFullFilename, PCB
             continue;
 
         if( footprint->GetLayer() == aLayer )
-           fp_list.push_back( footprint );
+            fp_list.push_back( footprint );
     }
 
-    LOCALE_IO dummy_io;     // Use the standard notation for float numbers
+    LOCALE_IO dummy_io; // Use the standard notation for float numbers
 
     GERBER_PLOTTER plotter;
 
@@ -87,7 +86,7 @@ int PLACEFILE_GERBER_WRITER::CreatePlaceFile( const wxString& aFullFilename, PCB
 
     // Add the standard X2 header, without FileFunction
     AddGerberX2Header( &plotter, m_pcb );
-    plotter.SetViewport( m_offset, pcbIUScale.IU_PER_MILS/10, /* scale */ 1.0, /* mirror */false );
+    plotter.SetViewport( m_offset, pcbIUScale.IU_PER_MILS / 10, /* scale */ 1.0, /* mirror */ false );
 
     // has meaning only for gerber plotter. Must be called only after SetViewport
     plotter.SetGerberCoordinatesFormat( 6 );
@@ -96,8 +95,7 @@ int PLACEFILE_GERBER_WRITER::CreatePlaceFile( const wxString& aFullFilename, PCB
     // Add the standard X2 FileFunction for P&P files
     // %TF.FileFunction,Component,Ln,[top][bottom]*%
     wxString text;
-    text.Printf( wxT( "%%TF.FileFunction,Component,L%d,%s*%%" ),
-                 aLayer == B_Cu ? m_pcb->GetCopperLayerCount() : 1,
+    text.Printf( wxT( "%%TF.FileFunction,Component,L%d,%s*%%" ), aLayer == B_Cu ? m_pcb->GetCopperLayerCount() : 1,
                  aLayer == B_Cu ? wxT( "Bot" ) : wxT( "Top" ) );
     plotter.AddLineToHeader( text );
 
@@ -132,7 +130,7 @@ int PLACEFILE_GERBER_WRITER::CreatePlaceFile( const wxString& aFullFilename, PCB
     int line_thickness = pcbIUScale.mmToIU( 0.1 );
 
     brd_plotter.SetLayerSet( LSET( { aLayer } ) );
-    int cmp_count = 0;
+    int        cmp_count = 0;
     const bool allowUtf8 = true;
     const bool quoteOption = false;
 
@@ -145,8 +143,8 @@ int PLACEFILE_GERBER_WRITER::CreatePlaceFile( const wxString& aFullFilename, PCB
 
         // Add object attribute: component reference to flash (mainly useful for users)
         // using not quoted UTF8 string
-        wxString ref = ConvertNotAllowedCharsInGerber( footprint->Reference().GetShownText( FOR_GUI ),
-                                                       allowUtf8, quoteOption );
+        wxString ref = ConvertNotAllowedCharsInGerber( footprint->Reference().GetShownText( FOR_GUI ), allowUtf8,
+                                                       quoteOption );
 
         metadata.SetCmpReference( ref );
         metadata.SetNetAttribType( GBR_NETLIST_METADATA::GBR_NETINFO_CMP );
@@ -155,8 +153,7 @@ int PLACEFILE_GERBER_WRITER::CreatePlaceFile( const wxString& aFullFilename, PCB
         GBR_CMP_PNP_METADATA pnpAttrib;
 
         // Add rotation info (rotation is CCW, in degrees):
-        pnpAttrib.m_Orientation = mapRotationAngle( footprint->GetOrientationDegrees(),
-                                                    aLayer == B_Cu ? true : false );
+        pnpAttrib.m_Orientation = mapRotationAngle( footprint->GetOrientationDegrees(), aLayer == B_Cu ? true : false );
 
         pnpAttrib.m_MountType = GBR_CMP_PNP_METADATA::MOUNT_TYPE_UNSPECIFIED;
 
@@ -167,8 +164,7 @@ int PLACEFILE_GERBER_WRITER::CreatePlaceFile( const wxString& aFullFilename, PCB
 
         // Add component value info:
         wxString fpValue = UnescapeString(
-                footprint->GetFieldValueForVariant( m_variant,
-                                                    GetDefaultFieldName( FIELD_T::VALUE, UNTRANSLATED ) ) );
+                footprint->GetFieldValueForVariant( m_variant, GetDefaultFieldName( FIELD_T::VALUE, UNTRANSLATED ) ) );
         pnpAttrib.m_Value = ConvertNotAllowedCharsInGerber( fpValue, allowUtf8, quoteOption );
 
         // Add component footprint info:
@@ -228,10 +224,10 @@ int PLACEFILE_GERBER_WRITER::CreatePlaceFile( const wxString& aFullFilename, PCB
             int y_sign = aLayer == B_Cu ? -1 : 1;
 
             SHAPE_LINE_CHAIN poly;
-            poly.Append( bbox.GetLeft(), y_sign*bbox.GetTop() );
-            poly.Append( bbox.GetLeft(), y_sign*bbox.GetBottom() );
-            poly.Append( bbox.GetRight(), y_sign*bbox.GetBottom() );
-            poly.Append( bbox.GetRight(), y_sign*bbox.GetTop() );
+            poly.Append( bbox.GetLeft(), y_sign * bbox.GetTop() );
+            poly.Append( bbox.GetLeft(), y_sign * bbox.GetBottom() );
+            poly.Append( bbox.GetRight(), y_sign * bbox.GetBottom() );
+            poly.Append( bbox.GetRight(), y_sign * bbox.GetTop() );
             poly.SetClosed( true );
 
             poly.Rotate( footprint->GetOrientation() );
@@ -239,7 +235,7 @@ int PLACEFILE_GERBER_WRITER::CreatePlaceFile( const wxString& aFullFilename, PCB
             plotter.PLOTTER::PlotPoly( poly, FILL_T::NO_FILL, line_thickness, &metadata );
         }
 
-        std::vector<PAD*>pad_key_list;
+        std::vector<PAD*> pad_key_list;
 
         if( m_plotPad1Marker )
         {
@@ -253,8 +249,7 @@ int PLACEFILE_GERBER_WRITER::CreatePlaceFile( const wxString& aFullFilename, PCB
                 metadata.SetNetAttribType( GBR_NETLIST_METADATA::GBR_NETINFO_PAD );
 
                 // Flashes a diamond at pad position:
-                plotter.FlashRegularPolygon( pad1->GetPosition(), pad1_mark_size, 4, ANGLE_0,
-                                             &metadata );
+                plotter.FlashRegularPolygon( pad1->GetPosition(), pad1_mark_size, 4, ANGLE_0, &metadata );
             }
         }
 
@@ -263,13 +258,13 @@ int PLACEFILE_GERBER_WRITER::CreatePlaceFile( const wxString& aFullFilename, PCB
             metadata.SetApertureAttrib( GBR_APERTURE_METADATA::GBR_APERTURE_ATTRIB_PADOTHER_POS );
             metadata.SetNetAttribType( GBR_NETLIST_METADATA::GBR_NETINFO_PAD );
 
-            for( PAD* pad: footprint->Pads() )
+            for( PAD* pad : footprint->Pads() )
             {
                 bool skip_pad = false;
 
                 for( PAD* pad1 : pad_key_list )
                 {
-                    if( pad == pad1 )   // Already plotted
+                    if( pad == pad1 ) // Already plotted
                     {
                         skip_pad = true;
                         break;
@@ -292,7 +287,7 @@ int PLACEFILE_GERBER_WRITER::CreatePlaceFile( const wxString& aFullFilename, PCB
             }
         }
 
-        plotter.ClearAllAttributes();    // Unconditionally close all .TO attributes
+        plotter.ClearAllAttributes(); // Unconditionally close all .TO attributes
 
         cmp_count++;
     }
@@ -361,18 +356,17 @@ void PLACEFILE_GERBER_WRITER::findPads1( std::vector<PAD*>& aPadList, FOOTPRINT*
         if( !pad->IsOnLayer( m_layer ) )
             continue;
 
-        if( pad->GetNumber() == wxT( "1" )  || pad->GetNumber() == wxT( "A1" ) )
+        if( pad->GetNumber() == wxT( "1" ) || pad->GetNumber() == wxT( "A1" ) )
             aPadList.push_back( pad );
     }
 }
 
 
-const wxString PLACEFILE_GERBER_WRITER::GetPlaceFileName( const wxString& aFullBaseFilename,
-                                                          PCB_LAYER_ID aLayer ) const
+const wxString PLACEFILE_GERBER_WRITER::GetPlaceFileName( const wxString& aFullBaseFilename, PCB_LAYER_ID aLayer ) const
 {
     // Gerber files extension is always .gbr.
     // Therefore, to mark pnp files, add "-pnp" to the filename, and a layer id.
-    wxFileName  fn = aFullBaseFilename;
+    wxFileName fn = aFullBaseFilename;
 
     wxString post_id = wxT( "-pnp_" );
     post_id += aLayer == B_Cu ? wxT( "bottom" ) : wxT( "top" );

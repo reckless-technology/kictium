@@ -81,7 +81,8 @@ using namespace PCB_KEYS_T;
 FP_CACHE_ENTRY::FP_CACHE_ENTRY( FOOTPRINT* aFootprint, const WX_FILENAME& aFileName ) :
         m_filename( aFileName ),
         m_footprint( aFootprint )
-{ }
+{
+}
 
 
 FP_CACHE::FP_CACHE( PCB_IO_KICAD_SEXPR* aOwner, const wxString& aLibraryPath )
@@ -178,14 +179,14 @@ void FP_CACHE::Load()
             try
             {
                 boost::ptr_map<wxString, FP_CACHE_ENTRY> tmp;
-                FILE_LINE_READER reader( fn.GetFullPath() );
-                PCB_IO_KICAD_SEXPR_PARSER parser( &reader, nullptr, nullptr );
+                FILE_LINE_READER                         reader( fn.GetFullPath() );
+                PCB_IO_KICAD_SEXPR_PARSER                parser( &reader, nullptr, nullptr );
 
                 parser.ParseFootprintLib( tmp );
                 wxString fpName = fn.GetName();
 
                 if( tmp.empty() )
-                    THROW_IO_ERROR( wxEmptyString );   // caught locally, just below...
+                    THROW_IO_ERROR( wxEmptyString ); // caught locally, just below...
 
                 // The parser's entry has no file name, and saving uses the one cached here
                 FOOTPRINT* footprint = tmp.release( tmp.begin() )->GetFootprint().release();
@@ -205,8 +206,7 @@ void FP_CACHE::Load()
                 if( !cacheError.IsEmpty() )
                     cacheError += wxT( "\n\n" );
 
-                cacheError += wxString::Format( _( "Unable to read file '%s'" ) + '\n',
-                                                fn.GetFullPath() );
+                cacheError += wxString::Format( _( "Unable to read file '%s'" ) + '\n', fn.GetFullPath() );
                 cacheError += ioe.What();
             }
         } while( dir.GetNext( &fullName ) );
@@ -225,9 +225,7 @@ void FP_CACHE::Remove( const wxString& aFootprintName )
 
     if( it == m_footprints.end() )
     {
-        THROW_IO_ERRORF( _( "Library '%s' has no footprint '%s'." ),
-                         m_lib_raw_path,
-                         aFootprintName );
+        THROW_IO_ERRORF( _( "Library '%s' has no footprint '%s'." ), m_lib_raw_path, aFootprintName );
     }
 
     // Remove the footprint from the cache and delete the footprint file from the library.
@@ -277,8 +275,8 @@ bool PCB_IO_KICAD_SEXPR::CanReadBoard( const wxString& aFileName ) const
 
     try
     {
-        FILE_LINE_READER reader( aFileName );
-        PCB_IO_KICAD_SEXPR_PARSER       parser( &reader, nullptr, m_queryUserCallback );
+        FILE_LINE_READER          reader( aFileName );
+        PCB_IO_KICAD_SEXPR_PARSER parser( &reader, nullptr, m_queryUserCallback );
 
         return parser.IsValidBoardHeader();
     }
@@ -297,11 +295,11 @@ void PCB_IO_KICAD_SEXPR::SaveBoard( const wxString& aFileName, BOARD& aBoard,
 
     if( sanityResult != wxEmptyString && m_queryUserCallback )
     {
-        if( !m_queryUserCallback(
-                    _( "Internal Group Data Error" ), wxICON_ERROR,
-                    wxString::Format( _( "Please report this bug.  Error validating group "
-                                         "structure: %s\n\nSave anyway?" ), sanityResult ),
-                    _( "Save Anyway" ) ) )
+        if( !m_queryUserCallback( _( "Internal Group Data Error" ), wxICON_ERROR,
+                                  wxString::Format( _( "Please report this bug.  Error validating group "
+                                                       "structure: %s\n\nSave anyway?" ),
+                                                    sanityResult ),
+                                  _( "Save Anyway" ) ) )
         {
             return;
         }
@@ -314,11 +312,11 @@ void PCB_IO_KICAD_SEXPR::SaveBoard( const wxString& aFileName, BOARD& aBoard,
 
 
 void PCB_IO_KICAD_SEXPR::FormatBoardToFormatter( OUTPUTFORMATTER* aOut, BOARD* aBoard,
-                                                  const std::map<std::string, UTF8>* aProperties )
+                                                 const std::map<std::string, UTF8>* aProperties )
 {
     init( aProperties );
 
-    m_board = aBoard;       // after init()
+    m_board = aBoard; // after init()
 
     // If the user wants fonts embedded, make sure that they are added to the board.  Otherwise,
     // remove any fonts that were previously embedded.
@@ -344,8 +342,8 @@ BOARD_ITEM* PCB_IO_KICAD_SEXPR::Parse( const wxString& aClipboardSourceInput )
 {
     std::string input = TO_UTF8( aClipboardSourceInput );
 
-    STRING_LINE_READER reader( input, wxT( "clipboard" ) );
-    PCB_IO_KICAD_SEXPR_PARSER         parser( &reader, nullptr, m_queryUserCallback );
+    STRING_LINE_READER        reader( input, wxT( "clipboard" ) );
+    PCB_IO_KICAD_SEXPR_PARSER parser( &reader, nullptr, m_queryUserCallback );
 
     try
     {
@@ -380,8 +378,7 @@ void PCB_IO_KICAD_SEXPR::FormatFootprintLibFile( FOOTPRINT* aFootprint ) const
 
     m_out->Print( "(kicad_footprint_lib (version %d) (generator \"kicad_footprint_editor\")"
                   " (generator_version \"%s\")\n",
-                  SEXPR_FOOTPRINT_LIB_FILE_VERSION,
-                  GetMajorMinorVersion().c_str().AsChar() );
+                  SEXPR_FOOTPRINT_LIB_FILE_VERSION, GetMajorMinorVersion().c_str().AsChar() );
     format( aFootprint, true );
     m_out->Print( ")\n" );
 }
@@ -391,99 +388,58 @@ void PCB_IO_KICAD_SEXPR::Format( const BOARD_ITEM* aItem ) const
 {
     switch( aItem->Type() )
     {
-    case PCB_T:
-        format( static_cast<const BOARD*>( aItem ) );
-        break;
+    case PCB_T: format( static_cast<const BOARD*>( aItem ) ); break;
 
     case PCB_DIM_ALIGNED_T:
     case PCB_DIM_CENTER_T:
     case PCB_DIM_RADIAL_T:
     case PCB_DIM_ORTHOGONAL_T:
-    case PCB_DIM_LEADER_T:
-        format( static_cast<const PCB_DIMENSION_BASE*>( aItem ) );
-        break;
+    case PCB_DIM_LEADER_T: format( static_cast<const PCB_DIMENSION_BASE*>( aItem ) ); break;
 
-    case PCB_SHAPE_T:
-        format( static_cast<const PCB_SHAPE*>( aItem ) );
-        break;
+    case PCB_SHAPE_T: format( static_cast<const PCB_SHAPE*>( aItem ) ); break;
 
-    case PCB_REFERENCE_IMAGE_T:
-        format( static_cast<const PCB_REFERENCE_IMAGE*>( aItem ) );
-        break;
+    case PCB_REFERENCE_IMAGE_T: format( static_cast<const PCB_REFERENCE_IMAGE*>( aItem ) ); break;
 
-    case PCB_POINT_T:
-        format( static_cast<const PCB_POINT*>( aItem ) );
-        break;
+    case PCB_POINT_T: format( static_cast<const PCB_POINT*>( aItem ) ); break;
 
-    case PCB_TARGET_T:
-        format( static_cast<const PCB_TARGET*>( aItem ) );
-        break;
+    case PCB_TARGET_T: format( static_cast<const PCB_TARGET*>( aItem ) ); break;
 
-    case PCB_GRID_ITEM_T:
-        format( static_cast<const PCB_GRID_ITEM*>( aItem ) );
-        break;
+    case PCB_GRID_ITEM_T: format( static_cast<const PCB_GRID_ITEM*>( aItem ) ); break;
 
-    case PCB_FOOTPRINT_T:
-        format( static_cast<const FOOTPRINT*>( aItem ) );
-        break;
+    case PCB_FOOTPRINT_T: format( static_cast<const FOOTPRINT*>( aItem ) ); break;
 
-    case PCB_PAD_T:
-        format( static_cast<const PAD*>( aItem ) );
-        break;
+    case PCB_PAD_T: format( static_cast<const PAD*>( aItem ) ); break;
 
     case PCB_FIELD_T:
         // Handled in the footprint formatter when properties are formatted
         break;
 
-    case PCB_TEXT_T:
-        format( static_cast<const PCB_TEXT*>( aItem ) );
-        break;
+    case PCB_TEXT_T: format( static_cast<const PCB_TEXT*>( aItem ) ); break;
 
-    case PCB_TEXTBOX_T:
-        format( static_cast<const PCB_TEXTBOX*>( aItem ) );
-        break;
+    case PCB_TEXTBOX_T: format( static_cast<const PCB_TEXTBOX*>( aItem ) ); break;
 
-    case PCB_BARCODE_T:
-        format( static_cast<const PCB_BARCODE*>( aItem ) );
-        break;
+    case PCB_BARCODE_T: format( static_cast<const PCB_BARCODE*>( aItem ) ); break;
 
-    case PCB_TABLE_T:
-        format( static_cast<const PCB_TABLE*>( aItem ) );
-        break;
+    case PCB_TABLE_T: format( static_cast<const PCB_TABLE*>( aItem ) ); break;
 
     case PCB_DRILL_CHART_T:
-    case PCB_STACKUP_TABLE_T:
-        format( static_cast<const PCB_GENERATED_TABLE*>( aItem ) );
-        break;
+    case PCB_STACKUP_TABLE_T: format( static_cast<const PCB_GENERATED_TABLE*>( aItem ) ); break;
 
-    case PCB_DRILL_MAP_T:
-        format( static_cast<const PCB_DRILL_MAP*>( aItem ) );
-        break;
+    case PCB_DRILL_MAP_T: format( static_cast<const PCB_DRILL_MAP*>( aItem ) ); break;
 
-    case PCB_GROUP_T:
-        format( static_cast<const PCB_GROUP*>( aItem ) );
-        break;
+    case PCB_GROUP_T: format( static_cast<const PCB_GROUP*>( aItem ) ); break;
 
-    case PCB_GENERATOR_T:
-        format( static_cast<const PCB_GENERATOR*>( aItem ) );
-        break;
+    case PCB_GENERATOR_T: format( static_cast<const PCB_GENERATOR*>( aItem ) ); break;
 
-    case PCB_CONSTRAINT_T:
-        format( static_cast<const PCB_CONSTRAINT*>( aItem ) );
-        break;
+    case PCB_CONSTRAINT_T: format( static_cast<const PCB_CONSTRAINT*>( aItem ) ); break;
 
     case PCB_TRACE_T:
     case PCB_ARC_T:
-    case PCB_VIA_T:
-        format( static_cast<const PCB_TRACK*>( aItem ) );
-        break;
+    case PCB_VIA_T: format( static_cast<const PCB_TRACK*>( aItem ) ); break;
 
-    case PCB_ZONE_T:
-        format( static_cast<const ZONE*>( aItem ) );
-        break;
+    case PCB_ZONE_T: format( static_cast<const ZONE*>( aItem ) ); break;
 
-    default:
-        wxFAIL_MSG( wxT( "Cannot format item " ) + aItem->GetClass() );
+    default: wxFAIL_MSG( wxT( "Cannot format item " ) + aItem->GetClass() );
     }
 }
 
@@ -545,31 +501,26 @@ static int unbakeLinear( int aValue, const FOOTPRINT* aParentFP )
 
 void PCB_IO_KICAD_SEXPR::formatLayer( PCB_LAYER_ID aLayer, bool aIsKnockout ) const
 {
-    m_out->Print( "(layer %s %s)",
-                  m_out->Quotew( LSET::Name( aLayer ) ).c_str(),
-                  aIsKnockout ? "knockout" : "" );
+    m_out->Print( "(layer %s %s)", m_out->Quotew( LSET::Name( aLayer ) ).c_str(), aIsKnockout ? "knockout" : "" );
 }
 
 
-void PCB_IO_KICAD_SEXPR::formatPolyPts( const SHAPE_LINE_CHAIN& outline,
-                                        const FOOTPRINT* aParentFP ) const
+void PCB_IO_KICAD_SEXPR::formatPolyPts( const SHAPE_LINE_CHAIN& outline, const FOOTPRINT* aParentFP ) const
 {
     m_out->Print( "(pts" );
 
-    for( int ii = 0; ii < outline.PointCount();  ++ii )
+    for( int ii = 0; ii < outline.PointCount(); ++ii )
     {
         int ind = outline.ArcIndex( ii );
 
         if( ind < 0 )
         {
-            m_out->Print( "(xy %s)",
-                          formatInternalUnits( outline.CPoint( ii ), aParentFP ).c_str() );
+            m_out->Print( "(xy %s)", formatInternalUnits( outline.CPoint( ii ), aParentFP ).c_str() );
         }
         else
         {
             const SHAPE_ARC& arc = outline.Arc( ind );
-            m_out->Print( "(arc (start %s) (mid %s) (end %s))",
-                          formatInternalUnits( arc.GetP0(), aParentFP ).c_str(),
+            m_out->Print( "(arc (start %s) (mid %s) (end %s))", formatInternalUnits( arc.GetP0(), aParentFP ).c_str(),
                           formatInternalUnits( arc.GetArcMid(), aParentFP ).c_str(),
                           formatInternalUnits( arc.GetP1(), aParentFP ).c_str() );
 
@@ -588,24 +539,22 @@ void PCB_IO_KICAD_SEXPR::formatPolyPts( const SHAPE_LINE_CHAIN& outline,
 
 void PCB_IO_KICAD_SEXPR::formatRenderCache( const EDA_TEXT* aText ) const
 {
-    wxString resolvedText( aText->GetShownText( FOR_CANVAS ) );
-    std::vector<std::unique_ptr<KIFONT::GLYPH>>* cache = aText->GetRenderCache( aText->GetFont(),
-                                                                                resolvedText );
+    wxString                                     resolvedText( aText->GetShownText( FOR_CANVAS ) );
+    std::vector<std::unique_ptr<KIFONT::GLYPH>>* cache = aText->GetRenderCache( aText->GetFont(), resolvedText );
 
-    m_out->Print( "(render_cache %s %s",
-                  m_out->Quotew( resolvedText ).c_str(),
+    m_out->Print( "(render_cache %s %s", m_out->Quotew( resolvedText ).c_str(),
                   EDA_UNIT_UTILS::FormatAngle( aText->GetDrawRotation() ).c_str() );
 
     KIGFX::GAL_DISPLAY_OPTIONS empty_opts;
 
     CALLBACK_GAL callback_gal( empty_opts,
-            // Polygon callback
-            [&]( const SHAPE_LINE_CHAIN& aPoly )
-            {
-                m_out->Print( "(polygon" );
-                formatPolyPts( aPoly );
-                m_out->Print( ")" );
-            } );
+                               // Polygon callback
+                               [&]( const SHAPE_LINE_CHAIN& aPoly )
+                               {
+                                   m_out->Print( "(polygon" );
+                                   formatPolyPts( aPoly );
+                                   m_out->Print( ")" );
+                               } );
 
     callback_gal.SetLineWidth( aText->GetTextThickness() );
     callback_gal.DrawGlyphs( *cache );
@@ -672,8 +621,7 @@ void PCB_IO_KICAD_SEXPR::formatSetup( const BOARD* aBoard ) const
 
     if( origin != VECTOR2I( 0, 0 ) )
     {
-        m_out->Print( "(aux_axis_origin %s %s)",
-                      formatInternalUnits( origin.x ).c_str(),
+        m_out->Print( "(aux_axis_origin %s %s)", formatInternalUnits( origin.x ).c_str(),
                       formatInternalUnits( origin.y ).c_str() );
     }
 
@@ -681,8 +629,7 @@ void PCB_IO_KICAD_SEXPR::formatSetup( const BOARD* aBoard ) const
 
     if( origin != VECTOR2I( 0, 0 ) )
     {
-        m_out->Print( "(grid_origin %s %s)",
-                      formatInternalUnits( origin.x ).c_str(),
+        m_out->Print( "(grid_origin %s %s)", formatInternalUnits( origin.x ).c_str(),
                       formatInternalUnits( origin.y ).c_str() );
     }
 
@@ -740,8 +687,7 @@ void PCB_IO_KICAD_SEXPR::formatDrillSymbolProfile( const BOARD_DESIGN_SETTINGS& 
 
     for( const auto& [key, assignment] : profile.Assignments() )
     {
-        m_out->Print( "(assignment (key %s) (mark %s",
-                      m_out->Quotew( wxString::FromUTF8( key ) ).c_str(),
+        m_out->Print( "(assignment (key %s) (mark %s", m_out->Quotew( wxString::FromUTF8( key ) ).c_str(),
                       DrillMarkModeToken( assignment.m_MarkMode ) );
 
         if( assignment.m_MarkMode == DRILL_MARK_MODE::SHAPE )
@@ -786,14 +732,11 @@ void PCB_IO_KICAD_SEXPR::formatBoardLayers( const BOARD* aBoard ) const
 
     for( PCB_LAYER_ID layer : aBoard->GetEnabledLayers().CuStack() )
     {
-        m_out->Print( "(%d %s %s %s)",
-                      layer,
-                      m_out->Quotew( LSET::Name( layer ) ).c_str(),
+        m_out->Print( "(%d %s %s %s)", layer, m_out->Quotew( LSET::Name( layer ) ).c_str(),
                       LAYER::ShowType( aBoard->GetLayerType( layer ) ),
                       LSET::Name( layer ) == aBoard->GetLayerName( layer )
-                            ? ""
-                            : m_out->Quotew( aBoard->GetLayerName( layer ) ).c_str() );
-
+                              ? ""
+                              : m_out->Quotew( aBoard->GetLayerName( layer ) ).c_str() );
     }
 
     // Save used non-copper layers in the order they are defined.
@@ -810,20 +753,15 @@ void PCB_IO_KICAD_SEXPR::formatBoardLayers( const BOARD* aBoard ) const
             if( IsCopperLayer( layer ) )
                 print_type = true;
 
-            if( aBoard->GetLayerType( layer ) == LT_FRONT
-                || aBoard->GetLayerType( layer ) == LT_BACK )
+            if( aBoard->GetLayerType( layer ) == LT_FRONT || aBoard->GetLayerType( layer ) == LT_BACK )
                 print_type = true;
         }
 
-        m_out->Print( "(%d %s %s %s)",
-                      layer,
-                      m_out->Quotew( LSET::Name( layer ) ).c_str(),
-                      print_type
-                            ? LAYER::ShowType( aBoard->GetLayerType( layer ) )
-                            : "user",
+        m_out->Print( "(%d %s %s %s)", layer, m_out->Quotew( LSET::Name( layer ) ).c_str(),
+                      print_type ? LAYER::ShowType( aBoard->GetLayerType( layer ) ) : "user",
                       aBoard->GetLayerName( layer ) == LSET::Name( layer )
-                            ? ""
-                            : m_out->Quotew( aBoard->GetLayerName( layer ) ).c_str() );
+                              ? ""
+                              : m_out->Quotew( aBoard->GetLayerName( layer ) ).c_str() );
     }
 
     m_out->Print( ")" );
@@ -834,9 +772,7 @@ void PCB_IO_KICAD_SEXPR::formatProperties( const BOARD* aBoard ) const
 {
     for( const std::pair<const wxString, wxString>& prop : aBoard->GetProperties() )
     {
-        m_out->Print( "(property %s %s)",
-                      m_out->Quotew( prop.first ).c_str(),
-                      m_out->Quotew( prop.second ).c_str() );
+        m_out->Print( "(property %s %s)", m_out->Quotew( prop.first ).c_str(), m_out->Quotew( prop.second ).c_str() );
     }
 }
 
@@ -888,15 +824,12 @@ bool isDefaultTeardropParameters( const TEARDROP_PARAMETERS& tdParams )
 {
     static const TEARDROP_PARAMETERS defaults;
 
-    return tdParams.m_Enabled == defaults.m_Enabled
-            && tdParams.m_BestLengthRatio == defaults.m_BestLengthRatio
-            && tdParams.m_TdMaxLen == defaults.m_TdMaxLen
-            && tdParams.m_BestWidthRatio == defaults.m_BestWidthRatio
-            && tdParams.m_TdMaxWidth == defaults.m_TdMaxWidth
-            && tdParams.m_CurvedEdges == defaults.m_CurvedEdges
-            && tdParams.m_WidthtoSizeFilterRatio == defaults.m_WidthtoSizeFilterRatio
-            && tdParams.m_AllowUseTwoTracks == defaults.m_AllowUseTwoTracks
-            && tdParams.m_TdOnPadsInZones == defaults.m_TdOnPadsInZones;
+    return tdParams.m_Enabled == defaults.m_Enabled && tdParams.m_BestLengthRatio == defaults.m_BestLengthRatio
+           && tdParams.m_TdMaxLen == defaults.m_TdMaxLen && tdParams.m_BestWidthRatio == defaults.m_BestWidthRatio
+           && tdParams.m_TdMaxWidth == defaults.m_TdMaxWidth && tdParams.m_CurvedEdges == defaults.m_CurvedEdges
+           && tdParams.m_WidthtoSizeFilterRatio == defaults.m_WidthtoSizeFilterRatio
+           && tdParams.m_AllowUseTwoTracks == defaults.m_AllowUseTwoTracks
+           && tdParams.m_TdOnPadsInZones == defaults.m_TdOnPadsInZones;
 }
 
 
@@ -911,8 +844,7 @@ void PCB_IO_KICAD_SEXPR::formatTeardropParameters( const TEARDROP_PARAMETERS& td
 
     KICAD_FORMAT::FormatBool( m_out, "curved_edges", tdParams.m_CurvedEdges );
 
-    m_out->Print( "(filter_ratio %s)",
-                  FormatDouble2Str( tdParams.m_WidthtoSizeFilterRatio ).c_str() );
+    m_out->Print( "(filter_ratio %s)", FormatDouble2Str( tdParams.m_WidthtoSizeFilterRatio ).c_str() );
 
     KICAD_FORMAT::FormatBool( m_out, "enabled", tdParams.m_Enabled );
     KICAD_FORMAT::FormatBool( m_out, "allow_two_segments", tdParams.m_AllowUseTwoTracks );
@@ -923,18 +855,13 @@ void PCB_IO_KICAD_SEXPR::formatTeardropParameters( const TEARDROP_PARAMETERS& td
 
 void PCB_IO_KICAD_SEXPR::format( const BOARD* aBoard ) const
 {
-    std::set<BOARD_ITEM*, BOARD_ITEM::ptr_cmp> sorted_footprints( aBoard->Footprints().begin(),
-                                                                  aBoard->Footprints().end() );
-    std::set<BOARD_ITEM*, BOARD::cmp_drawings> sorted_drawings( aBoard->Drawings().begin(),
-                                                                aBoard->Drawings().end() );
-    std::set<PCB_TRACK*, PCB_TRACK::cmp_tracks> sorted_tracks( aBoard->Tracks().begin(),
-                                                               aBoard->Tracks().end() );
-    std::set<PCB_POINT*, PCB_POINT::cmp_points> sorted_points( aBoard->Points().begin(),
-                                                               aBoard->Points().end() );
-    std::set<BOARD_ITEM*, BOARD_ITEM::ptr_cmp> sorted_zones( aBoard->Zones().begin(),
-                                                             aBoard->Zones().end() );
-    std::set<BOARD_ITEM*, BOARD_ITEM::ptr_cmp> sorted_groups( aBoard->Groups().begin(),
-                                                              aBoard->Groups().end() );
+    std::set<BOARD_ITEM*, BOARD_ITEM::ptr_cmp>  sorted_footprints( aBoard->Footprints().begin(),
+                                                                   aBoard->Footprints().end() );
+    std::set<BOARD_ITEM*, BOARD::cmp_drawings>  sorted_drawings( aBoard->Drawings().begin(), aBoard->Drawings().end() );
+    std::set<PCB_TRACK*, PCB_TRACK::cmp_tracks> sorted_tracks( aBoard->Tracks().begin(), aBoard->Tracks().end() );
+    std::set<PCB_POINT*, PCB_POINT::cmp_points> sorted_points( aBoard->Points().begin(), aBoard->Points().end() );
+    std::set<BOARD_ITEM*, BOARD_ITEM::ptr_cmp>  sorted_zones( aBoard->Zones().begin(), aBoard->Zones().end() );
+    std::set<BOARD_ITEM*, BOARD_ITEM::ptr_cmp>  sorted_groups( aBoard->Groups().begin(), aBoard->Groups().end() );
     std::set<BOARD_ITEM*, BOARD_ITEM::ptr_cmp>  sorted_generators( aBoard->Generators().begin(),
                                                                    aBoard->Generators().end() );
     std::set<BOARD_ITEM*, BOARD_ITEM::ptr_cmp>  sorted_constraints( aBoard->Constraints().begin(),
@@ -979,7 +906,7 @@ void PCB_IO_KICAD_SEXPR::format( const BOARD* aBoard ) const
     struct CHAIN_INFO
     {
         std::vector<NETINFO_ITEM*> nets;
-        PAD* pads[2] = { nullptr, nullptr };
+        PAD*                       pads[2] = { nullptr, nullptr };
     };
 
     // Simple lexicographic ordering using ValueStringCompare comparator logic
@@ -1016,7 +943,7 @@ void PCB_IO_KICAD_SEXPR::format( const BOARD* aBoard ) const
     for( const auto& kv : chains )
     {
         const CHAIN_INFO& si = kv.second;
-        const wxString& chainName = kv.first;
+        const wxString&   chainName = kv.first;
         // Persist if: multi-net OR terminal pads OR explicit (non-empty) chain name
         if( si.nets.size() > 1 || si.pads[0] || si.pads[1] || !chainName.IsEmpty() )
             ++count;
@@ -1027,7 +954,7 @@ void PCB_IO_KICAD_SEXPR::format( const BOARD* aBoard ) const
         m_out->Print( "(net_chains" );
         for( const auto& kv : chains )
         {
-            const wxString& name = kv.first;
+            const wxString&   name = kv.first;
             const CHAIN_INFO& si = kv.second;
 
             if( si.nets.size() == 1 && !si.pads[0] && !si.pads[1] && name.IsEmpty() )
@@ -1044,8 +971,7 @@ void PCB_IO_KICAD_SEXPR::format( const BOARD* aBoard ) const
             for( int i = 0; i < 2; ++i )
             {
                 if( si.pads[i] )
-                    m_out->Print( " (terminal_pad %s)",
-                                   m_out->Quotew( si.pads[i]->m_Uuid.AsString() ).c_str() );
+                    m_out->Print( " (terminal_pad %s)", m_out->Quotew( si.pads[i]->m_Uuid.AsString() ).c_str() );
             }
 
             m_out->Print( ")" );
@@ -1069,8 +995,7 @@ void PCB_IO_KICAD_SEXPR::format( const BOARD* aBoard ) const
             files_to_write.AddFile( file.second );
     }
 
-    m_out->Print( "(embedded_fonts %s)",
-                  aBoard->GetEmbeddedFiles()->GetAreFontsEmbedded() ? "yes" : "no" );
+    m_out->Print( "(embedded_fonts %s)", aBoard->GetEmbeddedFiles()->GetAreFontsEmbedded() ? "yes" : "no" );
 
     if( !files_to_write.IsEmpty() )
         files_to_write.WriteEmbeddedFiles( *m_out, ( m_ctl & CTL_FOR_BOARD ) );
@@ -1083,10 +1008,10 @@ void PCB_IO_KICAD_SEXPR::format( const BOARD* aBoard ) const
 void PCB_IO_KICAD_SEXPR::format( const PCB_DIMENSION_BASE* aDimension ) const
 {
     const PCB_DIM_ALIGNED*    aligned = dynamic_cast<const PCB_DIM_ALIGNED*>( aDimension );
-    const PCB_DIM_ORTHOGONAL* ortho   = dynamic_cast<const PCB_DIM_ORTHOGONAL*>( aDimension );
-    const PCB_DIM_CENTER*     center  = dynamic_cast<const PCB_DIM_CENTER*>( aDimension );
-    const PCB_DIM_RADIAL*     radial  = dynamic_cast<const PCB_DIM_RADIAL*>( aDimension );
-    const PCB_DIM_LEADER*     leader  = dynamic_cast<const PCB_DIM_LEADER*>( aDimension );
+    const PCB_DIM_ORTHOGONAL* ortho = dynamic_cast<const PCB_DIM_ORTHOGONAL*>( aDimension );
+    const PCB_DIM_CENTER*     center = dynamic_cast<const PCB_DIM_CENTER*>( aDimension );
+    const PCB_DIM_RADIAL*     radial = dynamic_cast<const PCB_DIM_RADIAL*>( aDimension );
+    const PCB_DIM_LEADER*     leader = dynamic_cast<const PCB_DIM_LEADER*>( aDimension );
 
     m_out->Print( "(dimension" );
 
@@ -1111,8 +1036,7 @@ void PCB_IO_KICAD_SEXPR::format( const PCB_DIMENSION_BASE* aDimension ) const
 
     KICAD_FORMAT::FormatUuid( m_out, aDimension->m_Uuid );
 
-    m_out->Print( "(pts (xy %s %s) (xy %s %s))",
-                  formatInternalUnits( aDimension->GetStart().x ).c_str(),
+    m_out->Print( "(pts (xy %s %s) (xy %s %s))", formatInternalUnits( aDimension->GetStart().x ).c_str(),
                   formatInternalUnits( aDimension->GetStart().y ).c_str(),
                   formatInternalUnits( aDimension->GetEnd().x ).c_str(),
                   formatInternalUnits( aDimension->GetEnd().y ).c_str() );
@@ -1122,8 +1046,7 @@ void PCB_IO_KICAD_SEXPR::format( const PCB_DIMENSION_BASE* aDimension ) const
 
     if( radial )
     {
-        m_out->Print( "(leader_length %s)",
-                      formatInternalUnits( radial->GetLeaderLength() ).c_str() );
+        m_out->Print( "(leader_length %s)", formatInternalUnits( radial->GetLeaderLength() ).c_str() );
     }
 
     if( ortho )
@@ -1133,15 +1056,13 @@ void PCB_IO_KICAD_SEXPR::format( const PCB_DIMENSION_BASE* aDimension ) const
     {
         m_out->Print( "(format (prefix %s) (suffix %s) (units %d) (units_format %d) (precision %d)",
                       m_out->Quotew( aDimension->GetPrefix() ).c_str(),
-                      m_out->Quotew( aDimension->GetSuffix() ).c_str(),
-                      static_cast<int>( aDimension->GetUnitsMode() ),
+                      m_out->Quotew( aDimension->GetSuffix() ).c_str(), static_cast<int>( aDimension->GetUnitsMode() ),
                       static_cast<int>( aDimension->GetUnitsFormat() ),
-                      static_cast<int>(  aDimension->GetPrecision() ) );
+                      static_cast<int>( aDimension->GetPrecision() ) );
 
         if( aDimension->GetOverrideTextEnabled() )
         {
-            m_out->Print( "(override_value %s)",
-                          m_out->Quotew( aDimension->GetOverrideText() ).c_str() );
+            m_out->Print( "(override_value %s)", m_out->Quotew( aDimension->GetOverrideText() ).c_str() );
         }
 
         if( aDimension->GetSuppressZeroes() )
@@ -1159,27 +1080,23 @@ void PCB_IO_KICAD_SEXPR::format( const PCB_DIMENSION_BASE* aDimension ) const
     {
         switch( aDimension->GetArrowDirection() )
         {
-        case DIM_ARROW_DIRECTION::OUTWARD:
-            m_out->Print( "(arrow_direction outward)" );
-            break;
+        case DIM_ARROW_DIRECTION::OUTWARD: m_out->Print( "(arrow_direction outward)" ); break;
         case DIM_ARROW_DIRECTION::INWARD:
             m_out->Print( "(arrow_direction inward)" );
             break;
-        // No default, handle all cases
+            // No default, handle all cases
         }
     }
 
     if( aligned )
     {
-        m_out->Print( "(extension_height %s)",
-                      formatInternalUnits( aligned->GetExtensionHeight() ).c_str() );
+        m_out->Print( "(extension_height %s)", formatInternalUnits( aligned->GetExtensionHeight() ).c_str() );
     }
 
     if( leader )
         m_out->Print( "(text_frame %d)", static_cast<int>( leader->GetTextBorder() ) );
 
-    m_out->Print( "(extension_offset %s)",
-                  formatInternalUnits( aDimension->GetExtensionOffset() ).c_str() );
+    m_out->Print( "(extension_offset %s)", formatInternalUnits( aDimension->GetExtensionOffset() ).c_str() );
 
     if( aDimension->GetKeepTextAligned() )
         KICAD_FORMAT::FormatBool( m_out, "keep_text_aligned", true );
@@ -1204,8 +1121,7 @@ void PCB_IO_KICAD_SEXPR::format( const PCB_SHAPE* aShape ) const
     switch( aShape->GetLibraryShape() )
     {
     case SHAPE_T::SEGMENT:
-        m_out->Print( "(%s_line (start %s) (end %s)",
-                      prefix.c_str(),
+        m_out->Print( "(%s_line (start %s) (end %s)", prefix.c_str(),
                       formatInternalUnits( aShape->GetLibraryStart() ).c_str(),
                       formatInternalUnits( aShape->GetLibraryEnd() ).c_str() );
         break;
@@ -1236,7 +1152,7 @@ void PCB_IO_KICAD_SEXPR::format( const PCB_SHAPE* aShape ) const
     case SHAPE_T::POLY:
         if( aShape->IsPolyShapeValid() )
         {
-            const SHAPE_POLY_SET& poly = aShape->GetPolyShape();
+            const SHAPE_POLY_SET&   poly = aShape->GetPolyShape();
             const SHAPE_LINE_CHAIN& outline = poly.Outline( 0 );
 
             m_out->Print( "(%s_poly", prefix.c_str() );
@@ -1250,8 +1166,7 @@ void PCB_IO_KICAD_SEXPR::format( const PCB_SHAPE* aShape ) const
         break;
 
     case SHAPE_T::BEZIER:
-        m_out->Print( "(%s_curve (pts (xy %s) (xy %s) (xy %s) (xy %s))",
-                      prefix.c_str(),
+        m_out->Print( "(%s_curve (pts (xy %s) (xy %s) (xy %s) (xy %s))", prefix.c_str(),
                       formatInternalUnits( aShape->GetStart(), parentFP ).c_str(),
                       formatInternalUnits( aShape->GetBezierC1(), parentFP ).c_str(),
                       formatInternalUnits( aShape->GetBezierC2(), parentFP ).c_str(),
@@ -1261,8 +1176,7 @@ void PCB_IO_KICAD_SEXPR::format( const PCB_SHAPE* aShape ) const
     case SHAPE_T::ELLIPSE:
         m_out->Print( "(%s_ellipse (center %s) (major_radius %s) (minor_radius %s) "
                       "(rotation_angle %s)",
-                      prefix.c_str(),
-                      formatInternalUnits( aShape->GetLibraryEllipseCenter() ).c_str(),
+                      prefix.c_str(), formatInternalUnits( aShape->GetLibraryEllipseCenter() ).c_str(),
                       formatInternalUnits( aShape->GetLibraryEllipseMajorRadius() ).c_str(),
                       formatInternalUnits( aShape->GetLibraryEllipseMinorRadius() ).c_str(),
                       EDA_UNIT_UTILS::FormatAngle( aShape->GetLibraryEllipseRotation() ).c_str() );
@@ -1271,8 +1185,7 @@ void PCB_IO_KICAD_SEXPR::format( const PCB_SHAPE* aShape ) const
     case SHAPE_T::ELLIPSE_ARC:
         m_out->Print( "(%s_ellipse_arc (center %s) (major_radius %s) (minor_radius %s) "
                       "(rotation_angle %s) (start_angle %s) (end_angle %s)",
-                      prefix.c_str(),
-                      formatInternalUnits( aShape->GetLibraryEllipseCenter() ).c_str(),
+                      prefix.c_str(), formatInternalUnits( aShape->GetLibraryEllipseCenter() ).c_str(),
                       formatInternalUnits( aShape->GetLibraryEllipseMajorRadius() ).c_str(),
                       formatInternalUnits( aShape->GetLibraryEllipseMinorRadius() ).c_str(),
                       EDA_UNIT_UTILS::FormatAngle( aShape->GetLibraryEllipseRotation() ).c_str(),
@@ -1280,9 +1193,7 @@ void PCB_IO_KICAD_SEXPR::format( const PCB_SHAPE* aShape ) const
                       EDA_UNIT_UTILS::FormatAngle( aShape->GetLibraryEllipseEndAngle() ).c_str() );
         break;
 
-    default:
-        UNIMPLEMENTED_FOR( aShape->SHAPE_T_asString() );
-        return;
+    default: UNIMPLEMENTED_FOR( aShape->SHAPE_T_asString() ); return;
     };
 
     {
@@ -1300,25 +1211,15 @@ void PCB_IO_KICAD_SEXPR::format( const PCB_SHAPE* aShape ) const
     {
         switch( aShape->GetFillMode() )
         {
-        case FILL_T::HATCH:
-            m_out->Print( "(fill hatch)" );
-            break;
+        case FILL_T::HATCH: m_out->Print( "(fill hatch)" ); break;
 
-        case FILL_T::REVERSE_HATCH:
-            m_out->Print( "(fill reverse_hatch)" );
-            break;
+        case FILL_T::REVERSE_HATCH: m_out->Print( "(fill reverse_hatch)" ); break;
 
-        case FILL_T::CROSS_HATCH:
-            m_out->Print( "(fill cross_hatch)" );
-            break;
+        case FILL_T::CROSS_HATCH: m_out->Print( "(fill cross_hatch)" ); break;
 
-        case FILL_T::FILLED_SHAPE:
-            KICAD_FORMAT::FormatBool( m_out, "fill", true );
-            break;
+        case FILL_T::FILLED_SHAPE: KICAD_FORMAT::FormatBool( m_out, "fill", true ); break;
 
-        default:
-            KICAD_FORMAT::FormatBool( m_out, "fill", false );
-            break;
+        default: KICAD_FORMAT::FormatBool( m_out, "fill", false ); break;
         }
     }
 
@@ -1330,8 +1231,7 @@ void PCB_IO_KICAD_SEXPR::format( const PCB_SHAPE* aShape ) const
     else
         formatLayer( aShape->GetLayer() );
 
-    if( aShape->HasSolderMask()
-        && aShape->GetLocalSolderMaskMargin().has_value()
+    if( aShape->HasSolderMask() && aShape->GetLocalSolderMaskMargin().has_value()
         && IsExternalCopperLayer( aShape->GetLayer() ) )
     {
         m_out->Print( "(solder_mask_margin %s)",
@@ -1357,8 +1257,7 @@ void PCB_IO_KICAD_SEXPR::format( const PCB_REFERENCE_IMAGE* aBitmap ) const
 
     wxCHECK_RET( image != nullptr, "wxImage* is NULL" );
 
-    m_out->Print( "(image (at %s %s)",
-                  formatInternalUnits( aBitmap->GetPosition().x ).c_str(),
+    m_out->Print( "(image (at %s %s)", formatInternalUnits( aBitmap->GetPosition().x ).c_str(),
                   formatInternalUnits( aBitmap->GetPosition().y ).c_str() );
 
     formatLayer( aBitmap->GetLayer() );
@@ -1367,7 +1266,7 @@ void PCB_IO_KICAD_SEXPR::format( const PCB_REFERENCE_IMAGE* aBitmap ) const
         m_out->Print( "(rotate %s)", EDA_UNIT_UTILS::FormatAngle( refImage.GetOrientation() ).c_str() );
 
     if( refImage.GetImageScale() != 1.0 )
-        m_out->Print( "%s", fmt::format("(scale {:g})", refImage.GetImageScale()).c_str() );
+        m_out->Print( "%s", fmt::format( "(scale {:g})", refImage.GetImageScale() ).c_str() );
 
     if( refImage.GetOpacity() < 1.0 )
         m_out->Print( "%s", fmt::format( "(opacity {:g})", refImage.GetOpacity() ).c_str() );
@@ -1382,7 +1281,7 @@ void PCB_IO_KICAD_SEXPR::format( const PCB_REFERENCE_IMAGE* aBitmap ) const
 
     KICAD_FORMAT::FormatUuid( m_out, aBitmap->m_Uuid );
     KICAD_FORMAT::FormatCustomProperties( m_out, *aBitmap );
-    m_out->Print( ")" );      // Closes image token.
+    m_out->Print( ")" ); // Closes image token.
 }
 
 
@@ -1401,8 +1300,7 @@ void PCB_IO_KICAD_SEXPR::format( const PCB_POINT* aPoint ) const
 
 void PCB_IO_KICAD_SEXPR::format( const PCB_TARGET* aTarget ) const
 {
-    m_out->Print( "(target %s (at %s) (size %s)",
-                  ( aTarget->GetShape() ) ? "x" : "plus",
+    m_out->Print( "(target %s (at %s) (size %s)", ( aTarget->GetShape() ) ? "x" : "plus",
                   formatInternalUnits( aTarget->GetPosition() ).c_str(),
                   formatInternalUnits( aTarget->GetSize() ).c_str() );
 
@@ -1451,10 +1349,8 @@ void PCB_IO_KICAD_SEXPR::format( const PCB_GRID_ITEM* aGridItem ) const
         m_out->Print( " (tick_interval %u)", aGridItem->GetTickInterval() );
 
     const PCB_GRID_AFFECTS& aff = aGridItem->Affects();
-    m_out->Print( " (affects (cursor %s) (routing %s) (placement %s))",
-                  aff.cursor ? "yes" : "no",
-                  aff.routing ? "yes" : "no",
-                  aff.placement ? "yes" : "no" );
+    m_out->Print( " (affects (cursor %s) (routing %s) (placement %s))", aff.cursor ? "yes" : "no",
+                  aff.routing ? "yes" : "no", aff.placement ? "yes" : "no" );
 
     if( aGridItem->IsLocked() )
         KICAD_FORMAT::FormatBool( m_out, "locked", true );
@@ -1474,7 +1370,7 @@ void PCB_IO_KICAD_SEXPR::formatInitialComments( const FOOTPRINT* aFootprint ) co
         if( initial_comments )
         {
             for( unsigned i = 0; i < initial_comments->GetCount(); ++i )
-                m_out->Print( "%s\n", TO_UTF8( (*initial_comments)[i] ) );
+                m_out->Print( "%s\n", TO_UTF8( ( *initial_comments )[i] ) );
         }
     }
 }
@@ -1487,13 +1383,11 @@ void PCB_IO_KICAD_SEXPR::format( const FOOTPRINT* aFootprint, bool aInLibFile ) 
 
     if( m_ctl & CTL_OMIT_LIBNAME )
     {
-        m_out->Print( "(footprint %s",
-                      m_out->Quotes( aFootprint->GetFPID().GetLibItemName() ).c_str() );
+        m_out->Print( "(footprint %s", m_out->Quotes( aFootprint->GetFPID().GetLibItemName() ).c_str() );
     }
     else
     {
-        m_out->Print( "(footprint %s",
-                      m_out->Quotes( aFootprint->GetFPID().Format() ).c_str() );
+        m_out->Print( "(footprint %s", m_out->Quotes( aFootprint->GetFPID().Format() ).c_str() );
     }
 
     if( !aInLibFile && !( m_ctl & CTL_OMIT_FOOTPRINT_VERSION ) )
@@ -1536,8 +1430,7 @@ void PCB_IO_KICAD_SEXPR::format( const FOOTPRINT* aFootprint, bool aInLibFile ) 
         if( !field )
             continue;
 
-        m_out->Print( "(property %s %s",
-                      m_out->Quotew( field->GetUntranslatedName() ).c_str(),
+        m_out->Print( "(property %s %s", m_out->Quotew( field->GetUntranslatedName() ).c_str(),
                       m_out->Quotew( field->GetText() ).c_str() );
 
         format( field );
@@ -1560,8 +1453,7 @@ void PCB_IO_KICAD_SEXPR::format( const FOOTPRINT* aFootprint, bool aInLibFile ) 
 
     if( !aFootprint->GetFilters().empty() )
     {
-        m_out->Print( "(property ki_fp_filters %s)",
-                      m_out->Quotew( aFootprint->GetFilters() ).c_str() );
+        m_out->Print( "(property ki_fp_filters %s)", m_out->Quotew( aFootprint->GetFilters() ).c_str() );
     }
 
     if( !( m_ctl & CTL_OMIT_PATH ) && !aFootprint->GetPath().empty() )
@@ -1613,20 +1505,16 @@ void PCB_IO_KICAD_SEXPR::format( const FOOTPRINT* aFootprint, bool aInLibFile ) 
 
     if( aFootprint->GetLocalClearance().has_value() )
     {
-        m_out->Print( "(clearance %s)",
-                      formatInternalUnits( aFootprint->GetLocalClearance().value() ).c_str() );
+        m_out->Print( "(clearance %s)", formatInternalUnits( aFootprint->GetLocalClearance().value() ).c_str() );
     }
 
     if( aFootprint->GetLocalZoneConnection() != ZONE_CONNECTION::INHERITED )
     {
-        m_out->Print( "(zone_connect %d)",
-                      static_cast<int>( aFootprint->GetLocalZoneConnection() ) );
+        m_out->Print( "(zone_connect %d)", static_cast<int>( aFootprint->GetLocalZoneConnection() ) );
     }
 
     // Attributes
-    if( aFootprint->GetAttributes()
-            || aFootprint->AllowMissingCourtyard()
-            || aFootprint->AllowSolderMaskBridges() )
+    if( aFootprint->GetAttributes() || aFootprint->AllowMissingCourtyard() || aFootprint->AllowSolderMaskBridges() )
     {
         m_out->Print( "(attr" );
 
@@ -1723,18 +1611,13 @@ void PCB_IO_KICAD_SEXPR::format( const FOOTPRINT* aFootprint, bool aInLibFile ) 
     Format( &aFootprint->Reference() );
     Format( &aFootprint->Value() );
 
-    std::set<PAD*, FOOTPRINT::cmp_pads> sorted_pads( aFootprint->Pads().begin(),
-                                                     aFootprint->Pads().end() );
-    std::set<BOARD_ITEM*, FOOTPRINT::cmp_drawings> sorted_drawings(
-            aFootprint->GraphicalItems().begin(),
-            aFootprint->GraphicalItems().end() );
-    std::set<PCB_POINT*, PCB_POINT::cmp_points> sorted_points(
-            aFootprint->Points().begin(),
-            aFootprint->Points().end() );
-    std::set<ZONE*, FOOTPRINT::cmp_zones> sorted_zones( aFootprint->Zones().begin(),
-                                                        aFootprint->Zones().end() );
-    std::set<BOARD_ITEM*, PCB_GROUP::ptr_cmp> sorted_groups( aFootprint->Groups().begin(),
-                                                             aFootprint->Groups().end() );
+    std::set<PAD*, FOOTPRINT::cmp_pads>            sorted_pads( aFootprint->Pads().begin(), aFootprint->Pads().end() );
+    std::set<BOARD_ITEM*, FOOTPRINT::cmp_drawings> sorted_drawings( aFootprint->GraphicalItems().begin(),
+                                                                    aFootprint->GraphicalItems().end() );
+    std::set<PCB_POINT*, PCB_POINT::cmp_points>    sorted_points( aFootprint->Points().begin(),
+                                                                  aFootprint->Points().end() );
+    std::set<ZONE*, FOOTPRINT::cmp_zones>     sorted_zones( aFootprint->Zones().begin(), aFootprint->Zones().end() );
+    std::set<BOARD_ITEM*, PCB_GROUP::ptr_cmp> sorted_groups( aFootprint->Groups().begin(), aFootprint->Groups().end() );
     std::set<BOARD_ITEM*, PCB_GROUP::ptr_cmp> sorted_constraints( aFootprint->Constraints().begin(),
                                                                   aFootprint->Constraints().end() );
 
@@ -1783,28 +1666,25 @@ void PCB_IO_KICAD_SEXPR::format( const FOOTPRINT* aFootprint, bool aInLibFile ) 
 
         if( variant.GetExcludedFromPosFiles() != baseExcludedFromPosFiles )
         {
-            KICAD_FORMAT::FormatBool( m_out, "exclude_from_pos_files",
-                                      variant.GetExcludedFromPosFiles() );
+            KICAD_FORMAT::FormatBool( m_out, "exclude_from_pos_files", variant.GetExcludedFromPosFiles() );
         }
 
         for( const auto& [fieldName, fieldValue] : variant.GetFields() )
         {
             const PCB_FIELD* baseField = aFootprint->GetField( fieldName );
-            const wxString baseValue = baseField ? baseField->GetText() : wxString();
+            const wxString   baseValue = baseField ? baseField->GetText() : wxString();
 
             if( fieldValue == baseValue )
                 continue;
 
-            m_out->Print( "(field (name %s) (value %s))",
-                          m_out->Quotew( fieldName ).c_str(),
+            m_out->Print( "(field (name %s) (value %s))", m_out->Quotew( fieldName ).c_str(),
                           m_out->Quotew( fieldValue ).c_str() );
         }
 
         m_out->Print( ")" );
     }
 
-    KICAD_FORMAT::FormatBool( m_out, "embedded_fonts",
-                              aFootprint->GetEmbeddedFiles()->GetAreFontsEmbedded() );
+    KICAD_FORMAT::FormatBool( m_out, "embedded_fonts", aFootprint->GetEmbeddedFiles()->GetAreFontsEmbedded() );
 
     if( !aFootprint->GetEmbeddedFiles()->IsEmpty() )
         aFootprint->WriteEmbeddedFiles( *m_out, !( m_ctl & CTL_FOR_BOARD ) );
@@ -1872,20 +1752,15 @@ void PCB_IO_KICAD_SEXPR::format( const FOOTPRINT* aFootprint, bool aInLibFile ) 
                 KICAD_FORMAT::FormatBool( m_out, "hide", !bs3D->m_Show );
 
             if( bs3D->m_Opacity != 1.0 )
-                m_out->Print( "%s", fmt::format("(opacity {:.4f})", bs3D->m_Opacity).c_str() );
+                m_out->Print( "%s", fmt::format( "(opacity {:.4f})", bs3D->m_Opacity ).c_str() );
 
-            m_out->Print( "(offset (xyz %s %s %s))",
-                          FormatDouble2Str( bs3D->m_Offset.x ).c_str(),
-                          FormatDouble2Str( bs3D->m_Offset.y ).c_str(),
-                          FormatDouble2Str( bs3D->m_Offset.z ).c_str() );
+            m_out->Print( "(offset (xyz %s %s %s))", FormatDouble2Str( bs3D->m_Offset.x ).c_str(),
+                          FormatDouble2Str( bs3D->m_Offset.y ).c_str(), FormatDouble2Str( bs3D->m_Offset.z ).c_str() );
 
-            m_out->Print( "(scale (xyz %s %s %s))",
-                          FormatDouble2Str( bs3D->m_Scale.x ).c_str(),
-                          FormatDouble2Str( bs3D->m_Scale.y ).c_str(),
-                          FormatDouble2Str( bs3D->m_Scale.z ).c_str() );
+            m_out->Print( "(scale (xyz %s %s %s))", FormatDouble2Str( bs3D->m_Scale.x ).c_str(),
+                          FormatDouble2Str( bs3D->m_Scale.y ).c_str(), FormatDouble2Str( bs3D->m_Scale.z ).c_str() );
 
-            m_out->Print( "(rotate (xyz %s %s %s))",
-                          FormatDouble2Str( bs3D->m_Rotation.x ).c_str(),
+            m_out->Print( "(rotate (xyz %s %s %s))", FormatDouble2Str( bs3D->m_Rotation.x ).c_str(),
                           FormatDouble2Str( bs3D->m_Rotation.y ).c_str(),
                           FormatDouble2Str( bs3D->m_Rotation.z ).c_str() );
 
@@ -1903,13 +1778,13 @@ void PCB_IO_KICAD_SEXPR::format( const FOOTPRINT* aFootprint, bool aInLibFile ) 
 void PCB_IO_KICAD_SEXPR::formatLayers( LSET aLayerMask, bool aEnumerateLayers, bool aIsZone ) const
 {
     static const LSET cu_all( LSET::AllCuMask() );
-    static const LSET fr_bk(  { B_Cu, F_Cu } );
-    static const LSET adhes(  { B_Adhes, F_Adhes } );
-    static const LSET paste(  { B_Paste, F_Paste } );
-    static const LSET silks(  { B_SilkS, F_SilkS } );
-    static const LSET mask(   { B_Mask, F_Mask } );
+    static const LSET fr_bk( { B_Cu, F_Cu } );
+    static const LSET adhes( { B_Adhes, F_Adhes } );
+    static const LSET paste( { B_Paste, F_Paste } );
+    static const LSET silks( { B_SilkS, F_SilkS } );
+    static const LSET mask( { B_Mask, F_Mask } );
     static const LSET crt_yd( { B_CrtYd, F_CrtYd } );
-    static const LSET fab(    { B_Fab, F_Fab } );
+    static const LSET fab( { B_Fab, F_Fab } );
 
     LSET cu_board_mask = LSET::AllCuMask( m_board ? m_board->GetCopperLayerCount() : MAX_CU_LAYERS );
 
@@ -1990,54 +1865,50 @@ void PCB_IO_KICAD_SEXPR::format( const PAD* aPad ) const
     const BOARD*     board = aPad->GetBoard();
     const FOOTPRINT* parentFP = aPad->GetParentFootprint();
 
-    auto shapeName =
-        [&]( PCB_LAYER_ID aLayer )
+    auto shapeName = [&]( PCB_LAYER_ID aLayer )
+    {
+        switch( aPad->GetShape( aLayer ) )
         {
-            switch( aPad->GetShape( aLayer ) )
-            {
-            case PAD_SHAPE::CIRCLE:          return "circle";
-            case PAD_SHAPE::RECTANGLE:       return "rect";
-            case PAD_SHAPE::OVAL:            return "oval";
-            case PAD_SHAPE::TRAPEZOID:       return "trapezoid";
-            case PAD_SHAPE::CHAMFERED_RECT:
-            case PAD_SHAPE::ROUNDRECT:       return "roundrect";
-            case PAD_SHAPE::CUSTOM:          return "custom";
+        case PAD_SHAPE::CIRCLE: return "circle";
+        case PAD_SHAPE::RECTANGLE: return "rect";
+        case PAD_SHAPE::OVAL: return "oval";
+        case PAD_SHAPE::TRAPEZOID: return "trapezoid";
+        case PAD_SHAPE::CHAMFERED_RECT:
+        case PAD_SHAPE::ROUNDRECT: return "roundrect";
+        case PAD_SHAPE::CUSTOM: return "custom";
 
-            default:
-                THROW_IO_ERRORF( _( "unknown pad type: %d" ), aPad->GetShape( aLayer ) );
-            }
-        };
+        default: THROW_IO_ERRORF( _( "unknown pad type: %d" ), aPad->GetShape( aLayer ) );
+        }
+    };
 
     const char* type = nullptr;
 
     switch( aPad->GetAttribute() )
     {
-    case PAD_ATTRIB::PTH:           type = "thru_hole";      break;
-    case PAD_ATTRIB::SMD:           type = "smd";            break;
-    case PAD_ATTRIB::CONN:          type = "connect";        break;
-    case PAD_ATTRIB::NON_COMPONENT: type = "non_component";  break;
-    case PAD_ATTRIB::NPTH:          type = "np_thru_hole";   break;
+    case PAD_ATTRIB::PTH: type = "thru_hole"; break;
+    case PAD_ATTRIB::SMD: type = "smd"; break;
+    case PAD_ATTRIB::CONN: type = "connect"; break;
+    case PAD_ATTRIB::NON_COMPONENT: type = "non_component"; break;
+    case PAD_ATTRIB::NPTH: type = "np_thru_hole"; break;
 
-    default:
-        THROW_IO_ERRORF( _( "unknown pad attribute: %d" ), aPad->GetAttribute() );
+    default: THROW_IO_ERRORF( _( "unknown pad attribute: %d" ), aPad->GetAttribute() );
     }
 
     const char* property = nullptr;
 
     switch( aPad->GetProperty() )
     {
-    case PAD_PROP::NONE:                                                  break;  // could be "none"
-    case PAD_PROP::BGA:              property = "pad_prop_bga";           break;
-    case PAD_PROP::FIDUCIAL_GLBL:    property = "pad_prop_fiducial_glob"; break;
-    case PAD_PROP::FIDUCIAL_LOCAL:   property = "pad_prop_fiducial_loc";  break;
-    case PAD_PROP::TESTPOINT:        property = "pad_prop_testpoint";     break;
-    case PAD_PROP::HEATSINK:         property = "pad_prop_heatsink";      break;
-    case PAD_PROP::CASTELLATED:      property = "pad_prop_castellated";   break;
-    case PAD_PROP::MECHANICAL:       property = "pad_prop_mechanical";    break;
-    case PAD_PROP::PRESSFIT:         property = "pad_prop_pressfit";      break;
+    case PAD_PROP::NONE: break; // could be "none"
+    case PAD_PROP::BGA: property = "pad_prop_bga"; break;
+    case PAD_PROP::FIDUCIAL_GLBL: property = "pad_prop_fiducial_glob"; break;
+    case PAD_PROP::FIDUCIAL_LOCAL: property = "pad_prop_fiducial_loc"; break;
+    case PAD_PROP::TESTPOINT: property = "pad_prop_testpoint"; break;
+    case PAD_PROP::HEATSINK: property = "pad_prop_heatsink"; break;
+    case PAD_PROP::CASTELLATED: property = "pad_prop_castellated"; break;
+    case PAD_PROP::MECHANICAL: property = "pad_prop_mechanical"; break;
+    case PAD_PROP::PRESSFIT: property = "pad_prop_pressfit"; break;
 
-    default:
-        THROW_IO_ERRORF( _( "unknown pad property: %d" ), aPad->GetProperty() );
+    default: THROW_IO_ERRORF( _( "unknown pad property: %d" ), aPad->GetProperty() );
     }
 
     const char* simElectricalType = nullptr;
@@ -2045,17 +1916,13 @@ void PCB_IO_KICAD_SEXPR::format( const PAD* aPad ) const
     switch( aPad->GetSimElectricalType() )
     {
     case PAD_SIM_ELECTRICAL_TYPE::SOURCE: simElectricalType = "source"; break;
-    case PAD_SIM_ELECTRICAL_TYPE::SINK:   simElectricalType = "sink";   break;
-    default:                              simElectricalType = nullptr;  break;
+    case PAD_SIM_ELECTRICAL_TYPE::SINK: simElectricalType = "sink"; break;
+    default: simElectricalType = nullptr; break;
     }
 
-    m_out->Print( "(pad %s %s %s",
-                  m_out->Quotew( aPad->GetNumber() ).c_str(),
-                  type,
-                  shapeName( F_Cu ) );
+    m_out->Print( "(pad %s %s %s", m_out->Quotew( aPad->GetNumber() ).c_str(), type, shapeName( F_Cu ) );
 
-    m_out->Print( "(at %s %s)",
-                  formatInternalUnits( aPad->GetFPRelativePosition() ).c_str(),
+    m_out->Print( "(at %s %s)", formatInternalUnits( aPad->GetFPRelativePosition() ).c_str(),
                   aPad->GetOrientation().IsZero() ? ""
                                                   : EDA_UNIT_UTILS::FormatAngle( aPad->GetOrientation() ).c_str() );
 
@@ -2067,11 +1934,11 @@ void PCB_IO_KICAD_SEXPR::format( const PAD* aPad ) const
     if( aPad->GetDelta( F_Cu ).x != 0 || aPad->GetDelta( F_Cu ).y != 0 )
         m_out->Print( "(rect_delta %s)", formatInternalUnits( aPad->GetDelta( F_Cu ) ).c_str() );
 
-    const VECTOR2I  drill = aPad->GetDrillShape() == PAD_DRILL_SHAPE::CIRCLE
-                                                                ? unbakeSizeUniform( aPad->GetDrillSize(), parentFP )
-                                                                : unbakeSize( aPad->GetDrillSize(), parentFP );
-    VECTOR2I        shapeoffset = aPad->GetOffset( F_Cu );
-    bool            forceShapeOffsetOutput = false;
+    const VECTOR2I drill = aPad->GetDrillShape() == PAD_DRILL_SHAPE::CIRCLE
+                                   ? unbakeSizeUniform( aPad->GetDrillSize(), parentFP )
+                                   : unbakeSize( aPad->GetDrillSize(), parentFP );
+    VECTOR2I       shapeoffset = aPad->GetOffset( F_Cu );
+    bool           forceShapeOffsetOutput = false;
 
     aPad->Padstack().ForEachUniqueLayer(
             [&]( PCB_LAYER_ID layer )
@@ -2109,41 +1976,38 @@ void PCB_IO_KICAD_SEXPR::format( const PAD* aPad ) const
     if( aPad->Padstack().SecondaryDrill().size.x > 0 && aPad->Padstack().SecondaryDrill().start != UNDEFINED_LAYER )
     {
         m_out->Print( "(backdrill (size %s) (layers %s %s))",
-                        formatInternalUnits( aPad->Padstack().SecondaryDrill().size.x ).c_str(),
-                        m_out->Quotew( LSET::Name( aPad->Padstack().SecondaryDrill().start ) ).c_str(),
-                        m_out->Quotew( LSET::Name( aPad->Padstack().SecondaryDrill().end ) ).c_str() );
+                      formatInternalUnits( aPad->Padstack().SecondaryDrill().size.x ).c_str(),
+                      m_out->Quotew( LSET::Name( aPad->Padstack().SecondaryDrill().start ) ).c_str(),
+                      m_out->Quotew( LSET::Name( aPad->Padstack().SecondaryDrill().end ) ).c_str() );
     }
 
     if( aPad->Padstack().TertiaryDrill().size.x > 0 && aPad->Padstack().TertiaryDrill().start != UNDEFINED_LAYER )
     {
         m_out->Print( "(tertiary_drill (size %s) (layers %s %s))",
-                        formatInternalUnits( aPad->Padstack().TertiaryDrill().size.x ).c_str(),
-                        m_out->Quotew( LSET::Name( aPad->Padstack().TertiaryDrill().start ) ).c_str(),
-                        m_out->Quotew( LSET::Name( aPad->Padstack().TertiaryDrill().end ) ).c_str() );
+                      formatInternalUnits( aPad->Padstack().TertiaryDrill().size.x ).c_str(),
+                      m_out->Quotew( LSET::Name( aPad->Padstack().TertiaryDrill().start ) ).c_str(),
+                      m_out->Quotew( LSET::Name( aPad->Padstack().TertiaryDrill().end ) ).c_str() );
     }
 
-    auto formatPostMachining =
-            [&]( const char* aName, const PADSTACK::POST_MACHINING_PROPS& aProps )
-            {
-                if( !aProps.mode.has_value() || aProps.mode == PAD_DRILL_POST_MACHINING_MODE::NOT_POST_MACHINED )
-                    return;
+    auto formatPostMachining = [&]( const char* aName, const PADSTACK::POST_MACHINING_PROPS& aProps )
+    {
+        if( !aProps.mode.has_value() || aProps.mode == PAD_DRILL_POST_MACHINING_MODE::NOT_POST_MACHINED )
+            return;
 
-                m_out->Print( "(%s %s",
-                              aName,
-                              aProps.mode == PAD_DRILL_POST_MACHINING_MODE::COUNTERBORE ? "counterbore"
-                                                                                        : "countersink" );
+        m_out->Print( "(%s %s", aName,
+                      aProps.mode == PAD_DRILL_POST_MACHINING_MODE::COUNTERBORE ? "counterbore" : "countersink" );
 
-                if( aProps.size > 0 )
-                    m_out->Print( " (size %s)", formatInternalUnits( aProps.size ).c_str() );
+        if( aProps.size > 0 )
+            m_out->Print( " (size %s)", formatInternalUnits( aProps.size ).c_str() );
 
-                if( aProps.depth > 0 )
-                    m_out->Print( " (depth %s)", formatInternalUnits( aProps.depth ).c_str() );
+        if( aProps.depth > 0 )
+            m_out->Print( " (depth %s)", formatInternalUnits( aProps.depth ).c_str() );
 
-                if( aProps.angle > 0 )
-                    m_out->Print( " (angle %s)", FormatDouble2Str( aProps.angle / 10.0 ).c_str() );
+        if( aProps.angle > 0 )
+            m_out->Print( " (angle %s)", FormatDouble2Str( aProps.angle / 10.0 ).c_str() );
 
-                m_out->Print( ")" );
-            };
+        m_out->Print( ")" );
+    };
 
     formatPostMachining( "front_post_machining", aPad->Padstack().FrontPostMachining() );
     formatPostMachining( "back_post_machining", aPad->Padstack().BackPostMachining() );
@@ -2165,7 +2029,7 @@ void PCB_IO_KICAD_SEXPR::format( const PAD* aPad ) const
         {
             KICAD_FORMAT::FormatBool( m_out, "keep_end_layers", aPad->GetKeepTopBottom() );
 
-            if( board )     // Will be nullptr in footprint library
+            if( board ) // Will be nullptr in footprint library
             {
                 m_out->Print( "(zone_layer_connections" );
 
@@ -2180,41 +2044,37 @@ void PCB_IO_KICAD_SEXPR::format( const PAD* aPad ) const
         }
     }
 
-    auto formatCornerProperties =
-            [&]( PCB_LAYER_ID aLayer )
-            {
-                // Output the radius ratio for rounded and chamfered rect pads
-                if( aPad->GetShape( aLayer ) == PAD_SHAPE::ROUNDRECT
-                    || aPad->GetShape( aLayer ) == PAD_SHAPE::CHAMFERED_RECT)
-                {
-                    m_out->Print( "(roundrect_rratio %s)",
-                                  FormatDouble2Str( aPad->GetRoundRectRadiusRatio( aLayer ) ).c_str() );
-                }
+    auto formatCornerProperties = [&]( PCB_LAYER_ID aLayer )
+    {
+        // Output the radius ratio for rounded and chamfered rect pads
+        if( aPad->GetShape( aLayer ) == PAD_SHAPE::ROUNDRECT || aPad->GetShape( aLayer ) == PAD_SHAPE::CHAMFERED_RECT )
+        {
+            m_out->Print( "(roundrect_rratio %s)",
+                          FormatDouble2Str( aPad->GetRoundRectRadiusRatio( aLayer ) ).c_str() );
+        }
 
-                // Output the chamfer corners for chamfered rect pads
-                if( aPad->GetShape( aLayer ) == PAD_SHAPE::CHAMFERED_RECT)
-                {
-                    m_out->Print( "(chamfer_ratio %s)",
-                                  FormatDouble2Str( aPad->GetChamferRectRatio( aLayer ) ).c_str() );
+        // Output the chamfer corners for chamfered rect pads
+        if( aPad->GetShape( aLayer ) == PAD_SHAPE::CHAMFERED_RECT )
+        {
+            m_out->Print( "(chamfer_ratio %s)", FormatDouble2Str( aPad->GetChamferRectRatio( aLayer ) ).c_str() );
 
-                    m_out->Print( "(chamfer" );
+            m_out->Print( "(chamfer" );
 
-                    if( ( aPad->GetChamferPositions( aLayer ) & RECT_CHAMFER_TOP_LEFT ) )
-                        m_out->Print( " top_left" );
+            if( ( aPad->GetChamferPositions( aLayer ) & RECT_CHAMFER_TOP_LEFT ) )
+                m_out->Print( " top_left" );
 
-                    if( ( aPad->GetChamferPositions( aLayer ) & RECT_CHAMFER_TOP_RIGHT ) )
-                        m_out->Print( " top_right" );
+            if( ( aPad->GetChamferPositions( aLayer ) & RECT_CHAMFER_TOP_RIGHT ) )
+                m_out->Print( " top_right" );
 
-                    if( ( aPad->GetChamferPositions( aLayer ) & RECT_CHAMFER_BOTTOM_LEFT ) )
-                        m_out->Print( " bottom_left" );
+            if( ( aPad->GetChamferPositions( aLayer ) & RECT_CHAMFER_BOTTOM_LEFT ) )
+                m_out->Print( " bottom_left" );
 
-                    if( ( aPad->GetChamferPositions( aLayer ) & RECT_CHAMFER_BOTTOM_RIGHT ) )
-                        m_out->Print( " bottom_right" );
+            if( ( aPad->GetChamferPositions( aLayer ) & RECT_CHAMFER_BOTTOM_RIGHT ) )
+                m_out->Print( " bottom_right" );
 
-                    m_out->Print( ")" );
-                }
-
-            };
+            m_out->Print( ")" );
+        }
+    };
 
     // For normal padstacks, this is the one and only set of properties.  For complex ones, this
     // will represent the front layer properties, and other layers will be formatted below
@@ -2237,14 +2097,12 @@ void PCB_IO_KICAD_SEXPR::format( const PAD* aPad ) const
 
     if( aPad->GetPadToDieLength() != 0 )
     {
-        m_out->Print( "(die_length %s)",
-                      formatInternalUnits( aPad->GetPadToDieLength() ).c_str() );
+        m_out->Print( "(die_length %s)", formatInternalUnits( aPad->GetPadToDieLength() ).c_str() );
     }
 
     if( aPad->GetPadToDieDelay() != 0 )
     {
-        m_out->Print( "(die_delay %s)",
-                      formatInternalUnits( aPad->GetPadToDieDelay(), EDA_DATA_TYPE::TIME ).c_str() );
+        m_out->Print( "(die_delay %s)", formatInternalUnits( aPad->GetPadToDieDelay(), EDA_DATA_TYPE::TIME ).c_str() );
     }
 
     if( aPad->GetLocalSolderMaskMargin().has_value() )
@@ -2267,14 +2125,12 @@ void PCB_IO_KICAD_SEXPR::format( const PAD* aPad ) const
 
     if( aPad->GetLocalClearance().has_value() )
     {
-        m_out->Print( "(clearance %s)",
-                      formatInternalUnits( aPad->GetLocalClearance().value() ).c_str() );
+        m_out->Print( "(clearance %s)", formatInternalUnits( aPad->GetLocalClearance().value() ).c_str() );
     }
 
     if( aPad->GetLocalZoneConnection( F_Cu ) != ZONE_CONNECTION::INHERITED )
     {
-        m_out->Print( "(zone_connect %d)",
-                      static_cast<int>( aPad->GetLocalZoneConnection( F_Cu ) ) );
+        m_out->Print( "(zone_connect %d)", static_cast<int>( aPad->GetLocalZoneConnection( F_Cu ) ) );
     }
 
     if( aPad->GetLocalThermalSpokeWidthOverride( F_Cu ).has_value() )
@@ -2295,118 +2151,115 @@ void PCB_IO_KICAD_SEXPR::format( const PAD* aPad ) const
                       formatInternalUnits( aPad->GetLocalThermalGapOverride( F_Cu ).value() ).c_str() );
     }
 
-    auto anchorShape =
-            [&]( PCB_LAYER_ID aLayer )
+    auto anchorShape = [&]( PCB_LAYER_ID aLayer )
+    {
+        switch( aPad->GetAnchorPadShape( aLayer ) )
+        {
+        case PAD_SHAPE::RECTANGLE: return "rect";
+        default:
+        case PAD_SHAPE::CIRCLE: return "circle";
+        }
+    };
+
+    auto formatPrimitives = [&]( PCB_LAYER_ID aLayer )
+    {
+        m_out->Print( "(primitives" );
+
+        // Output all basic shapes
+        for( const std::shared_ptr<PCB_SHAPE>& primitive : aPad->GetPrimitives( aLayer ) )
+        {
+            const SHAPE_T libShape = primitive->GetLibraryShape();
+
+            switch( libShape )
             {
-                switch( aPad->GetAnchorPadShape( aLayer ) )
+            case SHAPE_T::SEGMENT:
+                if( primitive->IsProxyItem() )
                 {
-                case PAD_SHAPE::RECTANGLE:  return "rect";
-                default:
-                case PAD_SHAPE::CIRCLE:     return "circle";
+                    m_out->Print( "(gr_vector (start %s) (end %s)",
+                                  formatInternalUnits( primitive->GetLibraryStart() ).c_str(),
+                                  formatInternalUnits( primitive->GetLibraryEnd() ).c_str() );
                 }
-            };
+                else
+                {
+                    m_out->Print( "(gr_line (start %s) (end %s)",
+                                  formatInternalUnits( primitive->GetLibraryStart() ).c_str(),
+                                  formatInternalUnits( primitive->GetLibraryEnd() ).c_str() );
+                }
+                break;
 
-    auto formatPrimitives =
-            [&]( PCB_LAYER_ID aLayer )
+            case SHAPE_T::RECTANGLE:
+                if( primitive->IsProxyItem() )
+                {
+                    m_out->Print( "(gr_bbox (start %s) (end %s)",
+                                  formatInternalUnits( primitive->GetLibraryStart() ).c_str(),
+                                  formatInternalUnits( primitive->GetLibraryEnd() ).c_str() );
+                }
+                else
+                {
+                    m_out->Print( "(gr_rect (start %s) (end %s)",
+                                  formatInternalUnits( primitive->GetLibraryStart() ).c_str(),
+                                  formatInternalUnits( primitive->GetLibraryEnd() ).c_str() );
+
+                    if( primitive->GetCornerRadius() > 0 )
+                    {
+                        m_out->Print( " (radius %s)",
+                                      formatInternalUnits( primitive->GetLibraryCornerRadius() ).c_str() );
+                    }
+                }
+                break;
+
+            case SHAPE_T::ARC:
+                m_out->Print( "(gr_arc (start %s) (mid %s) (end %s)",
+                              formatInternalUnits( primitive->GetLibraryStart() ).c_str(),
+                              formatInternalUnits( primitive->GetLibraryArcMid() ).c_str(),
+                              formatInternalUnits( primitive->GetLibraryEnd() ).c_str() );
+                break;
+
+            case SHAPE_T::CIRCLE:
+                m_out->Print( "(gr_circle (center %s) (end %s)",
+                              formatInternalUnits( primitive->GetLibraryStart() ).c_str(),
+                              formatInternalUnits( primitive->GetLibraryEnd() ).c_str() );
+                break;
+
+            case SHAPE_T::BEZIER:
+                // Pad primitives are stored in raw library coordinates and read back
+                // raw, so emit library coordinates like the other primitive types above.
+                m_out->Print( "(gr_curve (pts (xy %s) (xy %s) (xy %s) (xy %s))",
+                              formatInternalUnits( primitive->GetLibraryStart() ).c_str(),
+                              formatInternalUnits( primitive->GetLibraryBezierC1() ).c_str(),
+                              formatInternalUnits( primitive->GetLibraryBezierC2() ).c_str(),
+                              formatInternalUnits( primitive->GetLibraryEnd() ).c_str() );
+                break;
+
+            case SHAPE_T::POLY:
+                if( primitive->IsPolyShapeValid() )
+                {
+                    const SHAPE_POLY_SET    poly = primitive->GetLibraryPolyShape();
+                    const SHAPE_LINE_CHAIN& outline = poly.Outline( 0 );
+
+                    m_out->Print( "(gr_poly" );
+                    formatPolyPts( outline );
+                }
+                break;
+
+            default: break;
+            }
+
+            if( !primitive->IsProxyItem() )
+                m_out->Print( "(width %s)", formatInternalUnits( primitive->GetWidth() ).c_str() );
+
+            // The filled flag represents if a solid fill is present on circles,
+            // rectangles and polygons
+            if( libShape == SHAPE_T::POLY || libShape == SHAPE_T::RECTANGLE || libShape == SHAPE_T::CIRCLE )
             {
-                m_out->Print( "(primitives" );
+                KICAD_FORMAT::FormatBool( m_out, "fill", primitive->IsSolidFill() );
+            }
 
-                // Output all basic shapes
-                for( const std::shared_ptr<PCB_SHAPE>& primitive : aPad->GetPrimitives( aLayer ) )
-                {
-                    const SHAPE_T libShape = primitive->GetLibraryShape();
+            m_out->Print( ")" );
+        }
 
-                    switch( libShape )
-                    {
-                    case SHAPE_T::SEGMENT:
-                        if( primitive->IsProxyItem() )
-                        {
-                            m_out->Print( "(gr_vector (start %s) (end %s)",
-                                          formatInternalUnits( primitive->GetLibraryStart() ).c_str(),
-                                          formatInternalUnits( primitive->GetLibraryEnd() ).c_str() );
-                        }
-                        else
-                        {
-                            m_out->Print( "(gr_line (start %s) (end %s)",
-                                          formatInternalUnits( primitive->GetLibraryStart() ).c_str(),
-                                          formatInternalUnits( primitive->GetLibraryEnd() ).c_str() );
-                        }
-                        break;
-
-                    case SHAPE_T::RECTANGLE:
-                        if( primitive->IsProxyItem() )
-                        {
-                            m_out->Print( "(gr_bbox (start %s) (end %s)",
-                                          formatInternalUnits( primitive->GetLibraryStart() ).c_str(),
-                                          formatInternalUnits( primitive->GetLibraryEnd() ).c_str() );
-                        }
-                        else
-                        {
-                            m_out->Print( "(gr_rect (start %s) (end %s)",
-                                          formatInternalUnits( primitive->GetLibraryStart() ).c_str(),
-                                          formatInternalUnits( primitive->GetLibraryEnd() ).c_str() );
-
-                            if( primitive->GetCornerRadius() > 0 )
-                            {
-                                m_out->Print( " (radius %s)",
-                                              formatInternalUnits( primitive->GetLibraryCornerRadius() ).c_str() );
-                            }
-                        }
-                        break;
-
-                    case SHAPE_T::ARC:
-                        m_out->Print( "(gr_arc (start %s) (mid %s) (end %s)",
-                                      formatInternalUnits( primitive->GetLibraryStart() ).c_str(),
-                                      formatInternalUnits( primitive->GetLibraryArcMid() ).c_str(),
-                                      formatInternalUnits( primitive->GetLibraryEnd() ).c_str() );
-                        break;
-
-                    case SHAPE_T::CIRCLE:
-                        m_out->Print( "(gr_circle (center %s) (end %s)",
-                                      formatInternalUnits( primitive->GetLibraryStart() ).c_str(),
-                                      formatInternalUnits( primitive->GetLibraryEnd() ).c_str() );
-                        break;
-
-                    case SHAPE_T::BEZIER:
-                        // Pad primitives are stored in raw library coordinates and read back
-                        // raw, so emit library coordinates like the other primitive types above.
-                        m_out->Print( "(gr_curve (pts (xy %s) (xy %s) (xy %s) (xy %s))",
-                                      formatInternalUnits( primitive->GetLibraryStart() ).c_str(),
-                                      formatInternalUnits( primitive->GetLibraryBezierC1() ).c_str(),
-                                      formatInternalUnits( primitive->GetLibraryBezierC2() ).c_str(),
-                                      formatInternalUnits( primitive->GetLibraryEnd() ).c_str() );
-                        break;
-
-                    case SHAPE_T::POLY:
-                        if( primitive->IsPolyShapeValid() )
-                        {
-                            const SHAPE_POLY_SET    poly = primitive->GetLibraryPolyShape();
-                            const SHAPE_LINE_CHAIN& outline = poly.Outline( 0 );
-
-                            m_out->Print( "(gr_poly" );
-                            formatPolyPts( outline );
-                        }
-                        break;
-
-                    default:
-                        break;
-                    }
-
-                    if( !primitive->IsProxyItem() )
-                        m_out->Print( "(width %s)", formatInternalUnits( primitive->GetWidth() ).c_str() );
-
-                    // The filled flag represents if a solid fill is present on circles,
-                    // rectangles and polygons
-                    if( libShape == SHAPE_T::POLY || libShape == SHAPE_T::RECTANGLE || libShape == SHAPE_T::CIRCLE )
-                    {
-                        KICAD_FORMAT::FormatBool( m_out, "fill", primitive->IsSolidFill() );
-                    }
-
-                    m_out->Print( ")" );
-                }
-
-                m_out->Print( ")" );   // end of (primitives
-            };
+        m_out->Print( ")" ); // end of (primitives
+    };
 
     if( aPad->GetShape( F_Cu ) == PAD_SHAPE::CUSTOM )
     {
@@ -2420,7 +2273,7 @@ void PCB_IO_KICAD_SEXPR::format( const PAD* aPad ) const
         // Output the anchor pad shape (circle/rect)
         m_out->Print( "(anchor %s)", anchorShape( F_Cu ) );
 
-        m_out->Print( ")");  // end of (options ...
+        m_out->Print( ")" ); // end of (options ...
 
         // Output graphic primitive of the pad shape
         formatPrimitives( F_Cu );
@@ -2433,96 +2286,89 @@ void PCB_IO_KICAD_SEXPR::format( const PAD* aPad ) const
         || aPad->Padstack().BackOuterLayers().has_solder_mask.has_value() )
     {
         m_out->Print( 0, " (tenting " );
-        KICAD_FORMAT::FormatOptBool( m_out, "front",
-                                     aPad->Padstack().FrontOuterLayers().has_solder_mask );
-        KICAD_FORMAT::FormatOptBool( m_out, "back",
-                                     aPad->Padstack().BackOuterLayers().has_solder_mask );
+        KICAD_FORMAT::FormatOptBool( m_out, "front", aPad->Padstack().FrontOuterLayers().has_solder_mask );
+        KICAD_FORMAT::FormatOptBool( m_out, "back", aPad->Padstack().BackOuterLayers().has_solder_mask );
         m_out->Print( 0, ")" );
     }
 
     KICAD_FORMAT::FormatUuid( m_out, aPad->m_Uuid );
 
     // TODO: Refactor so that we call formatPadLayer( ALL_LAYERS ) above instead of redundant code
-    auto formatPadLayer =
-            [&]( PCB_LAYER_ID aLayer )
-            {
-                const PADSTACK& padstack = aPad->Padstack();
+    auto formatPadLayer = [&]( PCB_LAYER_ID aLayer )
+    {
+        const PADSTACK& padstack = aPad->Padstack();
 
-                m_out->Print( "(shape %s)", shapeName( aLayer ) );
+        m_out->Print( "(shape %s)", shapeName( aLayer ) );
 
-                m_out->Print( "(size %s)", formatInternalUnits( padstack.Size( aLayer ) ).c_str() );
+        m_out->Print( "(size %s)", formatInternalUnits( padstack.Size( aLayer ) ).c_str() );
 
-                const VECTOR2I& delta = aPad->GetDelta( aLayer );
+        const VECTOR2I& delta = aPad->GetDelta( aLayer );
 
-                if( delta.x != 0 || delta.y != 0 )
-                    m_out->Print( "(rect_delta %s)", formatInternalUnits( delta ).c_str() );
+        if( delta.x != 0 || delta.y != 0 )
+            m_out->Print( "(rect_delta %s)", formatInternalUnits( delta ).c_str() );
 
-                shapeoffset = aPad->GetOffset( aLayer );
+        shapeoffset = aPad->GetOffset( aLayer );
 
-                if( shapeoffset.x != 0 || shapeoffset.y != 0 )
-                    m_out->Print( "(offset %s)", formatInternalUnits( padstack.Offset( aLayer ) ).c_str() );
+        if( shapeoffset.x != 0 || shapeoffset.y != 0 )
+            m_out->Print( "(offset %s)", formatInternalUnits( padstack.Offset( aLayer ) ).c_str() );
 
-                formatCornerProperties( aLayer );
+        formatCornerProperties( aLayer );
 
-                if( aPad->GetShape( aLayer ) == PAD_SHAPE::CUSTOM )
-                {
-                    m_out->Print( "(options" );
+        if( aPad->GetShape( aLayer ) == PAD_SHAPE::CUSTOM )
+        {
+            m_out->Print( "(options" );
 
-                    if( aPad->GetCustomShapeInZoneOpt() == CUSTOM_SHAPE_ZONE_MODE::CONVEXHULL )
-                        m_out->Print( "(clearance convexhull)" );
-                    else
-                        m_out->Print( "(clearance outline)" );
+            if( aPad->GetCustomShapeInZoneOpt() == CUSTOM_SHAPE_ZONE_MODE::CONVEXHULL )
+                m_out->Print( "(clearance convexhull)" );
+            else
+                m_out->Print( "(clearance outline)" );
 
-                    // Output the anchor pad shape (circle/rect)
-                    m_out->Print( "(anchor %s)", anchorShape( aLayer ) );
+            // Output the anchor pad shape (circle/rect)
+            m_out->Print( "(anchor %s)", anchorShape( aLayer ) );
 
-                    m_out->Print( ")" ); // end of (options ...
+            m_out->Print( ")" ); // end of (options ...
 
-                    // Output graphic primitive of the pad shape
-                    formatPrimitives( aLayer );
-                }
+            // Output graphic primitive of the pad shape
+            formatPrimitives( aLayer );
+        }
 
-                EDA_ANGLE defaultLayerAngle = ANGLE_90;
+        EDA_ANGLE defaultLayerAngle = ANGLE_90;
 
-                if( aPad->GetShape( aLayer ) == PAD_SHAPE::CIRCLE
-                    || (   aPad->GetShape( aLayer ) == PAD_SHAPE::CUSTOM
-                        && aPad->GetAnchorPadShape( aLayer ) == PAD_SHAPE::CIRCLE ) )
-                {
-                    defaultLayerAngle = ANGLE_45;
-                }
+        if( aPad->GetShape( aLayer ) == PAD_SHAPE::CIRCLE
+            || ( aPad->GetShape( aLayer ) == PAD_SHAPE::CUSTOM
+                 && aPad->GetAnchorPadShape( aLayer ) == PAD_SHAPE::CIRCLE ) )
+        {
+            defaultLayerAngle = ANGLE_45;
+        }
 
-                EDA_ANGLE layerSpokeAngle = padstack.ThermalSpokeAngle( aLayer );
+        EDA_ANGLE layerSpokeAngle = padstack.ThermalSpokeAngle( aLayer );
 
-                if( layerSpokeAngle != defaultLayerAngle )
-                {
-                    m_out->Print( "(thermal_bridge_angle %s)",
-                                  EDA_UNIT_UTILS::FormatAngle( layerSpokeAngle ).c_str() );
-                }
+        if( layerSpokeAngle != defaultLayerAngle )
+        {
+            m_out->Print( "(thermal_bridge_angle %s)", EDA_UNIT_UTILS::FormatAngle( layerSpokeAngle ).c_str() );
+        }
 
-                if( padstack.ThermalGap( aLayer ).has_value() )
-                {
-                    m_out->Print( "(thermal_gap %s)",
-                                  formatInternalUnits( *padstack.ThermalGap( aLayer ) ).c_str() );
-                }
+        if( padstack.ThermalGap( aLayer ).has_value() )
+        {
+            m_out->Print( "(thermal_gap %s)", formatInternalUnits( *padstack.ThermalGap( aLayer ) ).c_str() );
+        }
 
-                if( padstack.ThermalSpokeWidth( aLayer ).has_value() )
-                {
-                    m_out->Print( "(thermal_bridge_width %s)",
-                                  formatInternalUnits( *padstack.ThermalSpokeWidth( aLayer ) ).c_str() );
-                }
+        if( padstack.ThermalSpokeWidth( aLayer ).has_value() )
+        {
+            m_out->Print( "(thermal_bridge_width %s)",
+                          formatInternalUnits( *padstack.ThermalSpokeWidth( aLayer ) ).c_str() );
+        }
 
-                if( padstack.Clearance( aLayer ).has_value() )
-                {
-                    m_out->Print( "(clearance %s)",
-                                  formatInternalUnits( *padstack.Clearance( aLayer ) ).c_str() );
-                }
+        if( padstack.Clearance( aLayer ).has_value() )
+        {
+            m_out->Print( "(clearance %s)", formatInternalUnits( *padstack.Clearance( aLayer ) ).c_str() );
+        }
 
-                if( padstack.ZoneConnection( aLayer ).has_value() )
-                {
-                    m_out->Print( "(zone_connect %d)",
-                                  static_cast<int>( *padstack.ZoneConnection( aLayer ) ) );
-                }
-            };
+        if( padstack.ZoneConnection( aLayer ).has_value() )
+        {
+            m_out->Print( "(zone_connect %d)", static_cast<int>( *padstack.ZoneConnection( aLayer ) ) );
+        }
+    };
 
 
     if( aPad->Padstack().Mode() != PADSTACK::MODE::NORMAL )
@@ -2576,14 +2422,12 @@ void PCB_IO_KICAD_SEXPR::format( const PCB_BARCODE* aBarcode ) const
     if( aBarcode->IsLocked() )
         KICAD_FORMAT::FormatBool( m_out, "locked", true );
 
-    m_out->Print( "(at %s %s)",
-                  formatInternalUnits( aBarcode->GetPosition() ).c_str(),
+    m_out->Print( "(at %s %s)", formatInternalUnits( aBarcode->GetPosition() ).c_str(),
                   EDA_UNIT_UTILS::FormatAngle( aBarcode->GetAngle() ).c_str() );
 
     formatLayer( aBarcode->GetLayer() );
 
-    m_out->Print( "(size %s %s)",
-                  formatInternalUnits( aBarcode->GetWidth() ).c_str(),
+    m_out->Print( "(size %s %s)", formatInternalUnits( aBarcode->GetWidth() ).c_str(),
                   formatInternalUnits( aBarcode->GetHeight() ).c_str() );
 
     m_out->Print( "(text %s)", m_out->Quotew( aBarcode->GetText() ).c_str() );
@@ -2594,17 +2438,16 @@ void PCB_IO_KICAD_SEXPR::format( const PCB_BARCODE* aBarcode ) const
 
     switch( aBarcode->GetKind() )
     {
-    case BARCODE_T::CODE_39:       typeStr = "code39";     break;
-    case BARCODE_T::CODE_128:      typeStr = "code128";    break;
-    case BARCODE_T::DATA_MATRIX:   typeStr = "datamatrix"; break;
-    case BARCODE_T::QR_CODE:       typeStr = "qr";         break;
-    case BARCODE_T::MICRO_QR_CODE: typeStr = "microqr";    break;
+    case BARCODE_T::CODE_39: typeStr = "code39"; break;
+    case BARCODE_T::CODE_128: typeStr = "code128"; break;
+    case BARCODE_T::DATA_MATRIX: typeStr = "datamatrix"; break;
+    case BARCODE_T::QR_CODE: typeStr = "qr"; break;
+    case BARCODE_T::MICRO_QR_CODE: typeStr = "microqr"; break;
     }
 
     m_out->Print( "(type %s)", typeStr );
 
-    if( aBarcode->GetKind() == BARCODE_T::QR_CODE
-        || aBarcode->GetKind() == BARCODE_T::MICRO_QR_CODE )
+    if( aBarcode->GetKind() == BARCODE_T::QR_CODE || aBarcode->GetKind() == BARCODE_T::MICRO_QR_CODE )
     {
         const char* eccStr = "L";
         switch( aBarcode->GetErrorCorrection() )
@@ -2636,14 +2479,13 @@ void PCB_IO_KICAD_SEXPR::format( const PCB_BARCODE* aBarcode ) const
 
 void PCB_IO_KICAD_SEXPR::format( const PCB_TEXT* aText ) const
 {
-    FOOTPRINT*       parentFP = aText->GetParentFootprint();
-    std::string      prefix;
-    std::string      type;
-    VECTOR2I         pos = aText->GetTextPos();
+    FOOTPRINT*  parentFP = aText->GetParentFootprint();
+    std::string prefix;
+    std::string type;
+    VECTOR2I    pos = aText->GetTextPos();
     // Match the Type() dispatch in Format(); a field body is headerless, so it is only valid
     // inside the (property ...) its caller opened
-    const PCB_FIELD* field = aText->Type() == PCB_FIELD_T ? static_cast<const PCB_FIELD*>( aText )
-                                                          : nullptr;
+    const PCB_FIELD* field = aText->Type() == PCB_FIELD_T ? static_cast<const PCB_FIELD*>( aText ) : nullptr;
 
     // Always format dimension text as gr_text
     if( dynamic_cast<const PCB_DIMENSION_BASE*>( aText ) )
@@ -2663,17 +2505,13 @@ void PCB_IO_KICAD_SEXPR::format( const PCB_TEXT* aText ) const
 
     if( !field )
     {
-        m_out->Print( "(%s_text %s %s",
-                        prefix.c_str(),
-                        type.c_str(),
-                        m_out->Quotew( aText->GetText() ).c_str() );
+        m_out->Print( "(%s_text %s %s", prefix.c_str(), type.c_str(), m_out->Quotew( aText->GetText() ).c_str() );
     }
 
     if( aText->IsLocked() )
         KICAD_FORMAT::FormatBool( m_out, "locked", true );
 
-    m_out->Print( "(at %s %s)",
-                  formatInternalUnits( pos ).c_str(),
+    m_out->Print( "(at %s %s)", formatInternalUnits( pos ).c_str(),
                   EDA_UNIT_UTILS::FormatAngle( aText->GetTextAngle() ).c_str() );
 
     if( parentFP && !aText->IsKeepUpright() )
@@ -2714,12 +2552,12 @@ void PCB_IO_KICAD_SEXPR::format( const PCB_TEXT* aText ) const
 
 void PCB_IO_KICAD_SEXPR::format( const PCB_TEXTBOX* aTextBox ) const
 {
-    FOOTPRINT*  parentFP = aTextBox->GetParentFootprint();
+    FOOTPRINT* parentFP = aTextBox->GetParentFootprint();
 
     m_out->Print( "(%s %s",
                   aTextBox->Type() == PCB_TABLECELL_T ? "table_cell"
-                                                      : parentFP ? "fp_text_box"
-                                                                 : "gr_text_box",
+                  : parentFP                          ? "fp_text_box"
+                                                      : "gr_text_box",
                   m_out->Quotew( aTextBox->GetText() ).c_str() );
 
     if( aTextBox->IsLocked() )
@@ -2749,8 +2587,7 @@ void PCB_IO_KICAD_SEXPR::format( const PCB_TEXTBOX* aTextBox ) const
         UNIMPLEMENTED_FOR( aTextBox->SHAPE_T_asString() );
     }
 
-    m_out->Print( "(margins %s %s %s %s)",
-                  formatInternalUnits( aTextBox->GetMarginLeft() ).c_str(),
+    m_out->Print( "(margins %s %s %s %s)", formatInternalUnits( aTextBox->GetMarginLeft() ).c_str(),
                   formatInternalUnits( aTextBox->GetMarginTop() ).c_str(),
                   formatInternalUnits( aTextBox->GetMarginRight() ).c_str(),
                   formatInternalUnits( aTextBox->GetMarginBottom() ).c_str() );
@@ -2804,7 +2641,7 @@ void PCB_IO_KICAD_SEXPR::formatTableData( const PCB_TABLE* aTable ) const
     if( aTable->StrokeExternal() || aTable->StrokeHeaderSeparator() )
         aTable->GetBorderStroke().Format( m_out, pcbIUScale );
 
-    m_out->Print( ")" );                // Close `border` token.
+    m_out->Print( ")" ); // Close `border` token.
 
     m_out->Print( "(separators" );
     KICAD_FORMAT::FormatBool( m_out, "rows", aTable->StrokeRows() );
@@ -2813,7 +2650,7 @@ void PCB_IO_KICAD_SEXPR::formatTableData( const PCB_TABLE* aTable ) const
     if( aTable->StrokeRows() || aTable->StrokeColumns() )
         aTable->GetSeparatorsStroke().Format( m_out, pcbIUScale );
 
-    m_out->Print( ")" );               // Close `separators` token.
+    m_out->Print( ")" ); // Close `separators` token.
 
     m_out->Print( "(column_widths" );
 
@@ -2834,7 +2671,7 @@ void PCB_IO_KICAD_SEXPR::formatTableData( const PCB_TABLE* aTable ) const
     for( PCB_TABLECELL* cell : aTable->GetCells() )
         format( static_cast<PCB_TEXTBOX*>( cell ) );
 
-    m_out->Print( ")" );        // Close `cells` token.
+    m_out->Print( ")" ); // Close `cells` token.
 
     KICAD_FORMAT::FormatCustomProperties( m_out, *aTable );
 }
@@ -2873,7 +2710,7 @@ void PCB_IO_KICAD_SEXPR::format( const PCB_DRILL_MAP* aMap ) const
     KICAD_FORMAT::FormatBool( m_out, "guide_cross", aMap->GetGuideCross() );
     KICAD_FORMAT::FormatCustomProperties( m_out, *aMap );
 
-    m_out->Print( ")" );        // Close `drill_map` token.
+    m_out->Print( ")" ); // Close `drill_map` token.
 }
 
 
@@ -2883,12 +2720,10 @@ void PCB_IO_KICAD_SEXPR::format( const PCB_GENERATED_TABLE* aTable ) const
 
     switch( aTable->Type() )
     {
-    case PCB_DRILL_CHART_T:   m_out->Print( "(drill_chart " );   break;
+    case PCB_DRILL_CHART_T: m_out->Print( "(drill_chart " ); break;
     case PCB_STACKUP_TABLE_T: m_out->Print( "(stackup_table " ); break;
 
-    default:
-        wxFAIL_MSG( wxT( "Unhandled generated table type " ) + aTable->GetClass() );
-        return;
+    default: wxFAIL_MSG( wxT( "Unhandled generated table type " ) + aTable->GetClass() ); return;
     }
 
     KICAD_FORMAT::FormatUuid( m_out, aTable->m_Uuid );
@@ -2948,7 +2783,7 @@ void PCB_IO_KICAD_SEXPR::format( const PCB_GENERATED_TABLE* aTable ) const
     // The geometry and cells a generated table shares with any other table, written the same way
     formatTableData( aTable );
 
-    m_out->Print( ")" );        // Close the table's kind token
+    m_out->Print( ")" ); // Close the table's kind token
 }
 
 
@@ -2992,8 +2827,7 @@ void PCB_IO_KICAD_SEXPR::formatGeneratedTableExtras( const PCB_GENERATED_TABLE* 
         break;
     }
 
-    default:
-        break;
+    default: break;
     }
 }
 
@@ -3013,7 +2847,7 @@ void PCB_IO_KICAD_SEXPR::format( const PCB_TABLE* aTable ) const
 
     formatTableData( aTable );
 
-    m_out->Print( ")" );        // Close `table` token.
+    m_out->Print( ")" ); // Close `table` token.
 }
 
 
@@ -3034,8 +2868,7 @@ void PCB_IO_KICAD_SEXPR::format( const PCB_GROUP* aGroup ) const
 
     for( EDA_ITEM* member : aGroup->GetItems() )
     {
-        if( !validateAgainstBoard
-                || m_board->IsItemIndexedById( static_cast<const BOARD_ITEM*>( member ) ) )
+        if( !validateAgainstBoard || m_board->IsItemIndexedById( static_cast<const BOARD_ITEM*>( member ) ) )
         {
             memberIds.Add( member->m_Uuid.AsString() );
         }
@@ -3061,10 +2894,10 @@ void PCB_IO_KICAD_SEXPR::format( const PCB_GROUP* aGroup ) const
     for( const wxString& memberId : memberIds )
         m_out->Print( " %s", m_out->Quotew( memberId ).c_str() );
 
-    m_out->Print( ")" );        // Close `members` token.
+    m_out->Print( ")" ); // Close `members` token.
 
     KICAD_FORMAT::FormatCustomProperties( m_out, *aGroup );
-    m_out->Print( ")" );        // Close `group` token.
+    m_out->Print( ")" ); // Close `group` token.
 }
 
 
@@ -3099,7 +2932,7 @@ void PCB_IO_KICAD_SEXPR::format( const PCB_CONSTRAINT* aConstraint ) const
         }
     }
 
-    m_out->Print( ")" );        // Close `members` token.
+    m_out->Print( ")" ); // Close `members` token.
 
     if( aConstraint->HasValue() )
     {
@@ -3117,7 +2950,7 @@ void PCB_IO_KICAD_SEXPR::format( const PCB_CONSTRAINT* aConstraint ) const
         KICAD_FORMAT::FormatBool( m_out, "driving", false );
 
     KICAD_FORMAT::FormatCustomProperties( m_out, *aConstraint );
-    m_out->Print( ")" );        // Close `constraint` token.
+    m_out->Print( ")" ); // Close `constraint` token.
 }
 
 
@@ -3137,8 +2970,7 @@ void PCB_IO_KICAD_SEXPR::format( const PCB_GENERATOR* aGenerator ) const
 
     KICAD_FORMAT::FormatUuid( m_out, aGenerator->m_Uuid );
 
-    m_out->Print( "(type %s) (name %s) (layer %s)",
-                  TO_UTF8( aGenerator->GetGeneratorType() ),
+    m_out->Print( "(type %s) (name %s) (layer %s)", TO_UTF8( aGenerator->GetGeneratorType() ),
                   m_out->Quotew( aGenerator->GetName() ).c_str(),
                   m_out->Quotew( LSET::Name( aGenerator->GetLayer() ) ).c_str() );
 
@@ -3172,9 +3004,7 @@ void PCB_IO_KICAD_SEXPR::format( const PCB_GENERATOR* aGenerator ) const
             VECTOR2I val;
             value.GetAs( &val );
 
-            m_out->Print( "(%s (xy %s))",
-                          key.c_str(),
-                          formatInternalUnits( val ).c_str() );
+            m_out->Print( "(%s (xy %s))", key.c_str(), formatInternalUnits( val ).c_str() );
         }
         else if( value.CheckType<SHAPE_LINE_CHAIN>() )
         {
@@ -3249,10 +3079,10 @@ void PCB_IO_KICAD_SEXPR::format( const PCB_GENERATOR* aGenerator ) const
     for( const wxString& memberId : memberIds )
         m_out->Print( " %s", m_out->Quotew( memberId ).c_str() );
 
-    m_out->Print( ")" );        // Close `members` token.
+    m_out->Print( ")" ); // Close `members` token.
 
     KICAD_FORMAT::FormatCustomProperties( m_out, *aGenerator );
-    m_out->Print( ")" );        // Close `generated` token.
+    m_out->Print( ")" ); // Close `generated` token.
 }
 
 
@@ -3260,7 +3090,7 @@ void PCB_IO_KICAD_SEXPR::format( const PCB_TRACK* aTrack ) const
 {
     if( aTrack->Type() == PCB_VIA_T )
     {
-        PCB_LAYER_ID  layer1, layer2;
+        PCB_LAYER_ID layer1, layer2;
 
         const PCB_VIA* via = static_cast<const PCB_VIA*>( aTrack );
         const BOARD*   board = via->GetBoard();
@@ -3276,24 +3106,16 @@ void PCB_IO_KICAD_SEXPR::format( const PCB_TRACK* aTrack ) const
         case VIATYPE::THROUGH: //  Default shape not saved.
             break;
 
-        case VIATYPE::BLIND:
-            m_out->Print( " blind " );
-            break;
+        case VIATYPE::BLIND: m_out->Print( " blind " ); break;
 
-        case VIATYPE::BURIED:
-            m_out->Print( " buried " );
-            break;
+        case VIATYPE::BURIED: m_out->Print( " buried " ); break;
 
-        case VIATYPE::MICROVIA:
-            m_out->Print( " micro " );
-            break;
+        case VIATYPE::MICROVIA: m_out->Print( " micro " ); break;
 
-        default:
-            THROW_IO_ERRORF( _( "unknown via type %d"  ), via->GetViaType() );
+        default: THROW_IO_ERRORF( _( "unknown via type %d" ), via->GetViaType() );
         }
 
-        m_out->Print( "(at %s) (size %s)",
-                      formatInternalUnits( aTrack->GetStart() ).c_str(),
+        m_out->Print( "(at %s) (size %s)", formatInternalUnits( aTrack->GetStart() ).c_str(),
                       formatInternalUnits( via->GetWidth( F_Cu ) ).c_str() );
 
         // Old boards were using UNDEFINED_DRILL_DIAMETER value in file for via drill when
@@ -3328,7 +3150,7 @@ void PCB_IO_KICAD_SEXPR::format( const PCB_TRACK* aTrack ) const
                 return;
 
             m_out->Print( "(%s %s", aName,
-                            aProps.mode == PAD_DRILL_POST_MACHINING_MODE::COUNTERBORE ? "counterbore" : "countersink" );
+                          aProps.mode == PAD_DRILL_POST_MACHINING_MODE::COUNTERBORE ? "counterbore" : "countersink" );
 
             if( aProps.size > 0 )
                 m_out->Print( " (size %s)", formatInternalUnits( aProps.size ).c_str() );
@@ -3345,8 +3167,7 @@ void PCB_IO_KICAD_SEXPR::format( const PCB_TRACK* aTrack ) const
         formatPostMachining( "front_post_machining", via->Padstack().FrontPostMachining() );
         formatPostMachining( "back_post_machining", via->Padstack().BackPostMachining() );
 
-        m_out->Print( "(layers %s %s)",
-                      m_out->Quotew( LSET::Name( layer1 ) ).c_str(),
+        m_out->Print( "(layers %s %s)", m_out->Quotew( LSET::Name( layer1 ) ).c_str(),
                       m_out->Quotew( LSET::Name( layer2 ) ).c_str() );
 
         switch( via->Padstack().UnconnectedLayerMode() )
@@ -3361,12 +3182,9 @@ void PCB_IO_KICAD_SEXPR::format( const PCB_TRACK* aTrack ) const
             KICAD_FORMAT::FormatBool( m_out, "keep_end_layers", true );
             break;
 
-        case UNCONNECTED_LAYER_MODE::START_END_ONLY:
-            KICAD_FORMAT::FormatBool( m_out, "start_end_only", true );
-            break;
+        case UNCONNECTED_LAYER_MODE::START_END_ONLY: KICAD_FORMAT::FormatBool( m_out, "start_end_only", true ); break;
 
-        case UNCONNECTED_LAYER_MODE::KEEP_ALL:
-            break;
+        case UNCONNECTED_LAYER_MODE::KEEP_ALL: break;
         }
 
         if( via->IsLocked() )
@@ -3394,10 +3212,8 @@ void PCB_IO_KICAD_SEXPR::format( const PCB_TRACK* aTrack ) const
             || padstack.BackOuterLayers().has_solder_mask.has_value() )
         {
             m_out->Print( 0, " (tenting " );
-            KICAD_FORMAT::FormatOptBool( m_out, "front",
-                                         padstack.FrontOuterLayers().has_solder_mask );
-            KICAD_FORMAT::FormatOptBool( m_out, "back",
-                                         padstack.BackOuterLayers().has_solder_mask );
+            KICAD_FORMAT::FormatOptBool( m_out, "front", padstack.FrontOuterLayers().has_solder_mask );
+            KICAD_FORMAT::FormatOptBool( m_out, "back", padstack.BackOuterLayers().has_solder_mask );
             m_out->Print( 0, ")" );
         }
 
@@ -3408,10 +3224,8 @@ void PCB_IO_KICAD_SEXPR::format( const PCB_TRACK* aTrack ) const
             || padstack.BackOuterLayers().has_covering.has_value() )
         {
             m_out->Print( 0, " (covering " );
-            KICAD_FORMAT::FormatOptBool( m_out, "front",
-                                         padstack.FrontOuterLayers().has_covering );
-            KICAD_FORMAT::FormatOptBool( m_out, "back",
-                                         padstack.BackOuterLayers().has_covering );
+            KICAD_FORMAT::FormatOptBool( m_out, "front", padstack.FrontOuterLayers().has_covering );
+            KICAD_FORMAT::FormatOptBool( m_out, "back", padstack.BackOuterLayers().has_covering );
             m_out->Print( 0, ")" );
         }
 
@@ -3419,10 +3233,8 @@ void PCB_IO_KICAD_SEXPR::format( const PCB_TRACK* aTrack ) const
             || padstack.BackOuterLayers().has_plugging.has_value() )
         {
             m_out->Print( 0, " (plugging " );
-            KICAD_FORMAT::FormatOptBool( m_out, "front",
-                                         padstack.FrontOuterLayers().has_plugging );
-            KICAD_FORMAT::FormatOptBool( m_out, "back",
-                                         padstack.BackOuterLayers().has_plugging );
+            KICAD_FORMAT::FormatOptBool( m_out, "front", padstack.FrontOuterLayers().has_plugging );
+            KICAD_FORMAT::FormatOptBool( m_out, "back", padstack.BackOuterLayers().has_plugging );
             m_out->Print( 0, ")" );
         }
 
@@ -3438,12 +3250,10 @@ void PCB_IO_KICAD_SEXPR::format( const PCB_TRACK* aTrack ) const
                 m_out->Print( "(mode front_inner_back)" );
 
                 m_out->Print( "(layer \"Inner\"" );
-                m_out->Print( "(size %s)",
-                              formatInternalUnits( padstack.Size( PADSTACK::INNER_LAYERS ).x ).c_str() );
+                m_out->Print( "(size %s)", formatInternalUnits( padstack.Size( PADSTACK::INNER_LAYERS ).x ).c_str() );
                 m_out->Print( ")" );
                 m_out->Print( "(layer \"B.Cu\"" );
-                m_out->Print( "(size %s)",
-                              formatInternalUnits( padstack.Size( B_Cu ).x ).c_str() );
+                m_out->Print( "(size %s)", formatInternalUnits( padstack.Size( B_Cu ).x ).c_str() );
                 m_out->Print( ")" );
             }
             else
@@ -3456,8 +3266,7 @@ void PCB_IO_KICAD_SEXPR::format( const PCB_TRACK* aTrack ) const
                         continue;
 
                     m_out->Print( "(layer %s", m_out->Quotew( LSET::Name( layer ) ).c_str() );
-                    m_out->Print( "(size %s)",
-                                  formatInternalUnits( padstack.Size( layer ).x ).c_str() );
+                    m_out->Print( "(size %s)", formatInternalUnits( padstack.Size( layer ).x ).c_str() );
                     m_out->Print( ")" );
                 }
             }
@@ -3475,15 +3284,13 @@ void PCB_IO_KICAD_SEXPR::format( const PCB_TRACK* aTrack ) const
             const PCB_ARC* arc = static_cast<const PCB_ARC*>( aTrack );
 
             m_out->Print( "(arc (start %s) (mid %s) (end %s) (width %s)",
-                          formatInternalUnits( arc->GetStart() ).c_str(),
-                          formatInternalUnits( arc->GetMid() ).c_str(),
+                          formatInternalUnits( arc->GetStart() ).c_str(), formatInternalUnits( arc->GetMid() ).c_str(),
                           formatInternalUnits( arc->GetEnd() ).c_str(),
                           formatInternalUnits( arc->GetWidth() ).c_str() );
         }
         else
         {
-            m_out->Print( "(segment (start %s) (end %s) (width %s)",
-                          formatInternalUnits( aTrack->GetStart() ).c_str(),
+            m_out->Print( "(segment (start %s) (end %s) (width %s)", formatInternalUnits( aTrack->GetStart() ).c_str(),
                           formatInternalUnits( aTrack->GetEnd() ).c_str(),
                           formatInternalUnits( aTrack->GetWidth() ).c_str() );
         }
@@ -3496,9 +3303,8 @@ void PCB_IO_KICAD_SEXPR::format( const PCB_TRACK* aTrack ) const
         else
             formatLayer( aTrack->GetLayer() );
 
-        if( aTrack->HasSolderMask()
-                && aTrack->GetLocalSolderMaskMargin().has_value()
-                && IsExternalCopperLayer( aTrack->GetLayer() ) )
+        if( aTrack->HasSolderMask() && aTrack->GetLocalSolderMaskMargin().has_value()
+            && IsExternalCopperLayer( aTrack->GetLayer() ) )
         {
             m_out->Print( "(solder_mask_margin %s)",
                           formatInternalUnits( aTrack->GetLocalSolderMaskMargin().value() ).c_str() );
@@ -3519,7 +3325,7 @@ void PCB_IO_KICAD_SEXPR::format( const ZONE* aZone ) const
     m_out->Print( "(zone" );
 
     if( !( m_ctl & CTL_OMIT_PAD_NETS ) && aZone->IsOnCopperLayer() && !aZone->GetIsRuleArea()
-            && aZone->GetNetCode() > 0 )
+        && aZone->GetNetCode() > 0 )
     {
         m_out->Print( "(net %s)", m_out->Quotew( aZone->GetNetname() ).c_str() );
     }
@@ -3551,14 +3357,12 @@ void PCB_IO_KICAD_SEXPR::format( const ZONE* aZone ) const
     switch( aZone->GetHatchStyle() )
     {
     default:
-    case ZONE_BORDER_DISPLAY_STYLE::NO_HATCH:      hatch = "none"; break;
+    case ZONE_BORDER_DISPLAY_STYLE::NO_HATCH: hatch = "none"; break;
     case ZONE_BORDER_DISPLAY_STYLE::DIAGONAL_EDGE: hatch = "edge"; break;
     case ZONE_BORDER_DISPLAY_STYLE::DIAGONAL_FULL: hatch = "full"; break;
     }
 
-    m_out->Print( "(hatch %s %s)", hatch.c_str(),
-                  formatInternalUnits( aZone->GetBorderHatchPitch() ).c_str() );
-
+    m_out->Print( "(hatch %s %s)", hatch.c_str(), formatInternalUnits( aZone->GetBorderHatchPitch() ).c_str() );
 
 
     if( aZone->GetAssignedPriority() > 0 )
@@ -3568,8 +3372,7 @@ void PCB_IO_KICAD_SEXPR::format( const ZONE* aZone ) const
     if( aZone->IsTeardropArea() )
     {
         m_out->Print( "(attr (teardrop (type %s)))",
-                      aZone->GetTeardropAreaType() == TEARDROP_TYPE::TD_VIAPAD ? "padvia"
-                                                                               : "track_end" );
+                      aZone->GetTeardropAreaType() == TEARDROP_TYPE::TD_VIAPAD ? "padvia" : "track_end" );
     }
 
     m_out->Print( "(connect_pads" );
@@ -3580,26 +3383,18 @@ void PCB_IO_KICAD_SEXPR::format( const ZONE* aZone ) const
     case ZONE_CONNECTION::THERMAL: // Default option not saved or loaded.
         break;
 
-    case ZONE_CONNECTION::THT_THERMAL:
-        m_out->Print( " thru_hole_only" );
-        break;
+    case ZONE_CONNECTION::THT_THERMAL: m_out->Print( " thru_hole_only" ); break;
 
-    case ZONE_CONNECTION::FULL:
-        m_out->Print( " yes" );
-        break;
+    case ZONE_CONNECTION::FULL: m_out->Print( " yes" ); break;
 
-    case ZONE_CONNECTION::NONE:
-        m_out->Print( " no" );
-        break;
+    case ZONE_CONNECTION::NONE: m_out->Print( " no" ); break;
     }
 
-    m_out->Print( "(clearance %s)",
-                  formatInternalUnits( aZone->GetLocalClearance().value() ).c_str() );
+    m_out->Print( "(clearance %s)", formatInternalUnits( aZone->GetLocalClearance().value() ).c_str() );
 
     m_out->Print( ")" );
 
-    m_out->Print( "(min_thickness %s)",
-                  formatInternalUnits( aZone->GetMinThickness() ).c_str() );
+    m_out->Print( "(min_thickness %s)", formatInternalUnits( aZone->GetMinThickness() ).c_str() );
 
     if( aZone->GetIsRuleArea() )
     {
@@ -3627,8 +3422,7 @@ void PCB_IO_KICAD_SEXPR::format( const ZONE* aZone ) const
             m_out->Print( "(group %s)", m_out->Quotew( aZone->GetPlacementAreaSource() ).c_str() );
             break;
         // These are transitory and should not be saved
-        case PLACEMENT_SOURCE_T::DESIGN_BLOCK:
-            break;
+        case PLACEMENT_SOURCE_T::DESIGN_BLOCK: break;
         }
 
         if( aZone->GetLinkSet() != niluuid )
@@ -3675,24 +3469,18 @@ void PCB_IO_KICAD_SEXPR::format( const ZONE* aZone ) const
     {
         switch( aZone->GetCornerSmoothingType() )
         {
-        case ZONE_SETTINGS::CORNER_SMOOTHING::CHAMFER:
-            m_out->Print( "(smoothing chamfer)" );
-            break;
+        case ZONE_SETTINGS::CORNER_SMOOTHING::CHAMFER: m_out->Print( "(smoothing chamfer)" ); break;
 
-        case ZONE_SETTINGS::CORNER_SMOOTHING::FILLET:
-            m_out->Print( "(smoothing fillet)" );
-            break;
+        case ZONE_SETTINGS::CORNER_SMOOTHING::FILLET: m_out->Print( "(smoothing fillet)" ); break;
 
-        default:
-            THROW_IO_ERRORF( _( "unknown zone corner smoothing type %d"  ), aZone->GetCornerSmoothingType() );
+        default: THROW_IO_ERRORF( _( "unknown zone corner smoothing type %d" ), aZone->GetCornerSmoothingType() );
         }
 
         if( aZone->GetCornerRadius() != 0 )
             m_out->Print( "(radius %s)", formatInternalUnits( aZone->GetCornerRadius() ).c_str() );
     }
 
-    m_out->Print( "(island_removal_mode %d)",
-                  static_cast<int>( aZone->GetIslandRemovalMode() ) );
+    m_out->Print( "(island_removal_mode %d)", static_cast<int>( aZone->GetIslandRemovalMode() ) );
 
     if( aZone->GetIslandRemovalMode() == ISLAND_REMOVAL_MODE::AREA )
     {
@@ -3709,8 +3497,7 @@ void PCB_IO_KICAD_SEXPR::format( const ZONE* aZone ) const
 
         if( aZone->GetHatchSmoothingLevel() > 0 )
         {
-            m_out->Print( "(hatch_smoothing_level %d) (hatch_smoothing_value %s)",
-                          aZone->GetHatchSmoothingLevel(),
+            m_out->Print( "(hatch_smoothing_level %d) (hatch_smoothing_value %s)", aZone->GetHatchSmoothingLevel(),
                           FormatDouble2Str( aZone->GetHatchSmoothingValue() ).c_str() );
         }
 
@@ -3721,22 +3508,20 @@ void PCB_IO_KICAD_SEXPR::format( const ZONE* aZone ) const
     else if( aZone->GetFillMode() == ZONE_FILL_MODE::COPPER_THIEVING )
     {
         const THIEVING_SETTINGS& thieving = aZone->GetThievingSettings();
-        const char* patternStr = "dots";
+        const char*              patternStr = "dots";
 
         switch( thieving.pattern )
         {
         case THIEVING_PATTERN::SQUARES: patternStr = "squares"; break;
-        case THIEVING_PATTERN::HATCH:   patternStr = "hatch";   break;
+        case THIEVING_PATTERN::HATCH: patternStr = "hatch"; break;
         case THIEVING_PATTERN::DOTS:
-        default:                        patternStr = "dots";    break;
+        default: patternStr = "dots"; break;
         }
 
         m_out->Print( "(thieving (type %s) (size %s) (gap %s) (width %s) "
                       "(stagger %s) (orientation %s))",
-                      patternStr,
-                      formatInternalUnits( thieving.element_size ).c_str(),
-                      formatInternalUnits( thieving.gap ).c_str(),
-                      formatInternalUnits( thieving.line_width ).c_str(),
+                      patternStr, formatInternalUnits( thieving.element_size ).c_str(),
+                      formatInternalUnits( thieving.gap ).c_str(), formatInternalUnits( thieving.line_width ).c_str(),
                       thieving.stagger ? "yes" : "no",
                       FormatDouble2Str( thieving.orientation.GetAngle().AsDegrees() ).c_str() );
     }
@@ -3750,7 +3535,7 @@ void PCB_IO_KICAD_SEXPR::format( const ZONE* aZone ) const
 
     if( aZone->GetNumCorners() )
     {
-        SHAPE_POLY_SET::POLYGON poly = aZone->Outline()->Polygon(0);
+        SHAPE_POLY_SET::POLYGON poly = aZone->Outline()->Polygon( 0 );
 
         for( const SHAPE_LINE_CHAIN& chain : poly )
         {
@@ -3947,8 +3732,8 @@ void PCB_IO_KICAD_SEXPR::DoLoad( LINE_READER& aReader, BOARD& aBoard, bool aIsNe
     if( board != &aBoard )
     {
         // The parser loaded something that was valid, but wasn't a board.
-        THROW_PARSE_ERROR( _( "This file does not contain a PCB." ), parser.CurSource(),
-                           parser.CurLine(), parser.CurLineNumber(), parser.CurOffset() );
+        THROW_PARSE_ERROR( _( "This file does not contain a PCB." ), parser.CurSource(), parser.CurLine(),
+                           parser.CurLineNumber(), parser.CurOffset() );
     }
 
     // Report any non-fatal parse warnings to the load info reporter
@@ -3980,12 +3765,11 @@ void PCB_IO_KICAD_SEXPR::validateCache( const wxString& aLibraryPath, bool check
 }
 
 
-void PCB_IO_KICAD_SEXPR::FootprintEnumerate( wxArrayString& aFootprintNames,
-                                             const wxString& aLibPath, bool aBestEfforts,
-                                             const std::map<std::string, UTF8>* aProperties )
+void PCB_IO_KICAD_SEXPR::FootprintEnumerate( wxArrayString& aFootprintNames, const wxString& aLibPath,
+                                             bool aBestEfforts, const std::map<std::string, UTF8>* aProperties )
 {
-    wxDir     dir( aLibPath );
-    wxString  errorMsg;
+    wxDir    dir( aLibPath );
+    wxString errorMsg;
 
     init( aProperties );
 
@@ -4012,10 +3796,8 @@ void PCB_IO_KICAD_SEXPR::FootprintEnumerate( wxArrayString& aFootprintNames,
 }
 
 
-const FOOTPRINT* PCB_IO_KICAD_SEXPR::getFootprint( const wxString& aLibraryPath,
-                                                   const wxString& aFootprintName,
-                                                   const std::map<std::string, UTF8>* aProperties,
-                                                   bool checkModified )
+const FOOTPRINT* PCB_IO_KICAD_SEXPR::getFootprint( const wxString& aLibraryPath, const wxString& aFootprintName,
+                                                   const std::map<std::string, UTF8>* aProperties, bool checkModified )
 {
     init( aProperties );
 
@@ -4037,16 +3819,15 @@ const FOOTPRINT* PCB_IO_KICAD_SEXPR::getFootprint( const wxString& aLibraryPath,
 }
 
 
-const FOOTPRINT* PCB_IO_KICAD_SEXPR::GetEnumeratedFootprint( const wxString& aLibraryPath,
-                                                             const wxString& aFootprintName,
+const FOOTPRINT* PCB_IO_KICAD_SEXPR::GetEnumeratedFootprint( const wxString&                    aLibraryPath,
+                                                             const wxString&                    aFootprintName,
                                                              const std::map<std::string, UTF8>* aProperties )
 {
     return getFootprint( aLibraryPath, aFootprintName, aProperties, false );
 }
 
 
-bool PCB_IO_KICAD_SEXPR::FootprintExists( const wxString& aLibraryPath,
-                                          const wxString& aFootprintName,
+bool PCB_IO_KICAD_SEXPR::FootprintExists( const wxString& aLibraryPath, const wxString& aFootprintName,
                                           const std::map<std::string, UTF8>* aProperties [[maybe_unused]] )
 {
     // Note: checking the cache sounds like a good idea, but won't catch files which differ
@@ -4064,7 +3845,8 @@ bool PCB_IO_KICAD_SEXPR::FootprintExists( const wxString& aLibraryPath,
 
 std::unique_ptr<FOOTPRINT> PCB_IO_KICAD_SEXPR::ImportFootprint( const wxString&                    aFootprintPath,
                                                                 wxString&                          aFootprintNameOut,
-                                                                const std::map<std::string, UTF8>* aProperties [[maybe_unused]] )
+                                                                const std::map<std::string, UTF8>* aProperties
+                                                                [[maybe_unused]] )
 {
     boost::ptr_map<wxString, FP_CACHE_ENTRY> footprints;
 
@@ -4081,7 +3863,7 @@ std::unique_ptr<FOOTPRINT> PCB_IO_KICAD_SEXPR::ImportFootprint( const wxString& 
     auto it = footprints.begin();
 
     aFootprintNameOut = wxFileName( aFootprintPath ).GetName();
-    FOOTPRINT* fp = it->second->GetFootprint().release();
+    FOOTPRINT*                 fp = it->second->GetFootprint().release();
     std::unique_ptr<FOOTPRINT> retv;
     retv.reset( fp );
 
@@ -4126,9 +3908,9 @@ void PCB_IO_KICAD_SEXPR::FootprintSave( const wxString& aLibraryPath, const FOOT
 
     // Support saving to a single-file path like "/tmp/foo.kicad_mod" by treating the directory
     // as the library path and the file base-name as the footprint name.
-    wxString  libPath = aLibraryPath;
-    wxString  singleFileBaseName;    // without extension
-    bool      saveSingleFile = false;
+    wxString libPath = aLibraryPath;
+    wxString singleFileBaseName; // without extension
+    bool     saveSingleFile = false;
 
     {
         wxFileName asFile( aLibraryPath );
@@ -4148,8 +3930,8 @@ void PCB_IO_KICAD_SEXPR::FootprintSave( const wxString& aLibraryPath, const FOOT
         if( !m_cache->Exists() )
         {
             const wxString msg = wxString::Format( _( "Library '%s' does not exist.\n"
-                                                      "Would you like to create it?"),
-                                                      libPath );
+                                                      "Would you like to create it?" ),
+                                                   libPath );
 
             if( !Pgm().IsGUI() || wxMessageBox( msg, _( "Library Not Found" ), wxYES_NO | wxICON_QUESTION ) != wxYES )
                 return;
@@ -4164,11 +3946,9 @@ void PCB_IO_KICAD_SEXPR::FootprintSave( const wxString& aLibraryPath, const FOOT
     }
 
     // The map key used by the cache and the on-disk filename base.
-    wxString footprintName = saveSingleFile ? singleFileBaseName
-                                            : aFootprint->GetFPID().GetUniStringLibItemName();
+    wxString footprintName = saveSingleFile ? singleFileBaseName : aFootprint->GetFPID().GetUniStringLibItemName();
 
-    wxString fpName = saveSingleFile ? singleFileBaseName
-                                     : aFootprint->GetFPID().GetUniStringLibItemName();
+    wxString fpName = saveSingleFile ? singleFileBaseName : aFootprint->GetFPID().GetUniStringLibItemName();
     ReplaceIllegalFileNameChars( fpName, '_' );
 
     // Quietly overwrite footprint and delete footprint file from path for any by same name.
@@ -4224,14 +4004,12 @@ void PCB_IO_KICAD_SEXPR::FootprintSave( const wxString& aLibraryPath, const FOOT
 
     wxLogTrace( traceKicadPcbPlugin, wxT( "Creating s-expr footprint file '%s'." ), fullPath );
     m_cache->GetFootprints().insert( footprintName,
-                                     new FP_CACHE_ENTRY( footprint,
-                                                         WX_FILENAME( fn.GetPath(), fullName ) ) );
+                                     new FP_CACHE_ENTRY( footprint, WX_FILENAME( fn.GetPath(), fullName ) ) );
     m_cache->Save( footprint );
 }
 
 
-void PCB_IO_KICAD_SEXPR::FootprintDelete( const wxString& aLibraryPath,
-                                          const wxString& aFootprintName,
+void PCB_IO_KICAD_SEXPR::FootprintDelete( const wxString& aLibraryPath, const wxString& aFootprintName,
                                           const std::map<std::string, UTF8>* aProperties )
 {
     init( aProperties );
@@ -4261,8 +4039,7 @@ long long PCB_IO_KICAD_SEXPR::GetLibraryTimestamp( const wxString& aLibraryPath 
 }
 
 
-void PCB_IO_KICAD_SEXPR::CreateLibrary( const wxString& aLibraryPath,
-                                        const std::map<std::string, UTF8>* aProperties )
+void PCB_IO_KICAD_SEXPR::CreateLibrary( const wxString& aLibraryPath, const std::map<std::string, UTF8>* aProperties )
 {
     if( wxDir::Exists( aLibraryPath ) )
         THROW_IO_ERRORF( _( "Cannot overwrite library path '%s'." ), aLibraryPath.GetData() );
@@ -4275,7 +4052,7 @@ void PCB_IO_KICAD_SEXPR::CreateLibrary( const wxString& aLibraryPath,
 }
 
 
-bool PCB_IO_KICAD_SEXPR::DeleteLibrary( const wxString& aLibraryPath,
+bool PCB_IO_KICAD_SEXPR::DeleteLibrary( const wxString&                    aLibraryPath,
                                         const std::map<std::string, UTF8>* aProperties [[maybe_unused]] )
 {
     wxFileName fn;
@@ -4302,24 +4079,22 @@ bool PCB_IO_KICAD_SEXPR::DeleteLibrary( const wxString& aLibraryPath,
 
         CollectFilesLoopSafe( aLibraryPath, files );
 
-        for( i = 0;  i < files.GetCount();  i++ )
+        for( i = 0; i < files.GetCount(); i++ )
         {
             tmp = files[i];
 
             if( tmp.GetExt() != FILEEXT::KiCadFootprintFileExtension )
             {
-                THROW_IO_ERRORF( _( "Unexpected file '%s' found in library path '%s'." ),
-                                 files[i].GetData(),
+                THROW_IO_ERRORF( _( "Unexpected file '%s' found in library path '%s'." ), files[i].GetData(),
                                  aLibraryPath.GetData() );
             }
         }
 
-        for( i = 0;  i < files.GetCount();  i++ )
+        for( i = 0; i < files.GetCount(); i++ )
             wxRemoveFile( files[i] );
     }
 
-    wxLogTrace( traceKicadPcbPlugin, wxT( "Removing footprint library '%s'." ),
-                aLibraryPath.GetData() );
+    wxLogTrace( traceKicadPcbPlugin, wxT( "Removing footprint library '%s'." ), aLibraryPath.GetData() );
 
     // Some of the more elaborate wxRemoveFile() crap puts up its own wxLog dialog
     // we don't want that.  we want bare metal portability with no UI here.

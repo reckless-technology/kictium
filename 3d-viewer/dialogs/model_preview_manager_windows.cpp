@@ -40,10 +40,10 @@ namespace
 // dllmain.cpp has the same ones)
 constexpr wchar_t HANDLER_CLSID[] = L"{7313BC6A-9201-440B-988A-7EC5E02105E6}";
 constexpr wchar_t HANDLER_APPID[] = L"{2B9C83BB-D2BD-4151-9767-37DF65069ED7}";
-constexpr wchar_t                       HANDLER_VERSION_VALUE[] = L"KictiumHandlerVersion";
-constexpr wchar_t                       PREVIEW_HANDLER_IID[] = L"{8895B1C6-B41F-4C1C-A562-0D564250836F}";
-constexpr wchar_t                       REQUIREMENT_ID[] = L"windows-preview-handler-v1";
-constexpr wchar_t                       HANDLER_NAME[] = L"kictium_3d_model_previewer.dll";
+constexpr wchar_t HANDLER_VERSION_VALUE[] = L"KictiumHandlerVersion";
+constexpr wchar_t PREVIEW_HANDLER_IID[] = L"{8895B1C6-B41F-4C1C-A562-0D564250836F}";
+constexpr wchar_t REQUIREMENT_ID[] = L"windows-preview-handler-v1";
+constexpr wchar_t HANDLER_NAME[] = L"kictium_3d_model_previewer.dll";
 // Must match fileTypes[] in the preview handler's dllmain.cpp, which writes the registration.
 constexpr std::array<const wchar_t*, 9> EXTENSIONS = { L".stp",  L".stpz", L".step", L".stepz", L".igs",
                                                        L".iges", L".wrl",  L".wrz",  L".x3d" };
@@ -59,9 +59,8 @@ READ_RESULT ReadRegistryString( HKEY aRoot, const wxString& aKey, const wchar_t*
 {
     std::array<wchar_t, 2048> value;
     DWORD                     size = static_cast<DWORD>( value.size() * sizeof( wchar_t ) );
-    LONG                      result = RegGetValueW( aRoot, aKey.wc_str(), aValueName,
-                                                     RRF_RT_REG_SZ | RRF_RT_REG_EXPAND_SZ | RRF_NOEXPAND, nullptr,
-                                                     value.data(), &size );
+    LONG result = RegGetValueW( aRoot, aKey.wc_str(), aValueName, RRF_RT_REG_SZ | RRF_RT_REG_EXPAND_SZ | RRF_NOEXPAND,
+                                nullptr, value.data(), &size );
 
     if( result == ERROR_FILE_NOT_FOUND )
         return READ_RESULT::MISSING;
@@ -149,7 +148,7 @@ MODEL_PREVIEW_STATUS GetPlatformModelPreviewStatus()
 {
     WINDOWS_MODEL_PREVIEW_SNAPSHOT snapshot;
     snapshot.requirementId = REQUIREMENT_ID;
-    wxString                       bundledPath = BundledHandlerPath();
+    wxString bundledPath = BundledHandlerPath();
 
     if( bundledPath.empty() || !wxFileName::FileExists( bundledPath ) )
     {
@@ -170,17 +169,13 @@ MODEL_PREVIEW_STATUS GetPlatformModelPreviewStatus()
 
         switch( ReadClassString( mergedKey, nullptr, owner ) )
         {
-        case READ_RESULT::MISSING:
-            missingAssociation = true;
-            break;
+        case READ_RESULT::MISSING: missingAssociation = true; break;
 
         case READ_RESULT::READ_ERROR:
             snapshot.associations = MODEL_PREVIEW_OBSERVATION::UNREADABLE;
             return ClassifyWindowsModelPreviewStatus( snapshot );
 
-        case READ_RESULT::FOUND:
-            foreignOwner = foreignOwner || owner.CmpNoCase( HANDLER_CLSID ) != 0;
-            break;
+        case READ_RESULT::FOUND: foreignOwner = foreignOwner || owner.CmpNoCase( HANDLER_CLSID ) != 0; break;
         }
     }
 
@@ -223,7 +218,7 @@ MODEL_PREVIEW_STATUS GetPlatformModelPreviewStatus()
     snapshot.module = MODEL_PREVIEW_OBSERVATION::PRESENT;
     snapshot.sameModule = true;
 
-    wxString registeredVersion;
+    wxString    registeredVersion;
     READ_RESULT registeredVersionResult = ReadString( inprocKey, HANDLER_VERSION_VALUE, registeredVersion );
 
     if( registeredVersionResult == READ_RESULT::READ_ERROR )
@@ -325,7 +320,7 @@ bool RepairPlatformModelPreviewRegistration( wxString& aError )
     // FARPROC erases the export's type, and only a hop through void* restores it without C4191
     REGISTER_SERVER registerServer = reinterpret_cast<REGISTER_SERVER>(
             reinterpret_cast<void*>( GetProcAddress( module, "DllRegisterServer" ) ) );
-    HRESULT         result = registerServer ? registerServer() : HRESULT_FROM_WIN32( ERROR_PROC_NOT_FOUND );
+    HRESULT result = registerServer ? registerServer() : HRESULT_FROM_WIN32( ERROR_PROC_NOT_FOUND );
     FreeLibrary( module );
 
     if( FAILED( result ) )

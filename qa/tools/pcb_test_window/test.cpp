@@ -5,12 +5,9 @@
 class OED_TEST_FRAME : public PCB_TEST_FRAME
 {
 public:
-    OED_TEST_FRAME( wxFrame* frame,
-            const wxString& title,
-            const wxPoint& pos  = wxDefaultPosition,
-            const wxSize& size  = wxDefaultSize,
-            long style = wxDEFAULT_FRAME_STYLE ) :
-        PCB_TEST_FRAME( frame, title, pos, size, style )
+    OED_TEST_FRAME( wxFrame* frame, const wxString& title, const wxPoint& pos = wxDefaultPosition,
+                    const wxSize& size = wxDefaultSize, long style = wxDEFAULT_FRAME_STYLE ) :
+            PCB_TEST_FRAME( frame, title, pos, size, style )
     {
         registerTools();
     }
@@ -34,7 +31,7 @@ wxFrame* CreateMainFrame( const std::string& aFileName )
 
 void OED_TEST_FRAME::registerTools()
 {
-//    m_toolManager->RegisterTool( new OUTLINE_EDITOR );
+    //    m_toolManager->RegisterTool( new OUTLINE_EDITOR );
     m_toolManager->InitTools();
     m_toolManager->ResetTools( TOOL_BASE::MODEL_RELOAD );
 }

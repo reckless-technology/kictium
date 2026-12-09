@@ -52,20 +52,14 @@ public:
      *
      * @return Number of vertices.
      */
-    inline unsigned int GetSize() const
-    {
-        return m_size;
-    }
+    inline unsigned int GetSize() const { return m_size; }
 
     /**
      * Return data offset in the container.
      *
      * @return Data offset expressed as a number of vertices.
      */
-    inline unsigned int GetOffset() const
-    {
-        return m_offset;
-    }
+    inline unsigned int GetOffset() const { return m_offset; }
 
     /**
      * Return pointer to the data used by the VERTEX_ITEM.
@@ -78,24 +72,18 @@ private:
      *
      * @param aOffset is the offset expressed as a number of vertices.
      */
-    inline void setOffset( unsigned int aOffset )
-    {
-        m_offset = aOffset;
-    }
+    inline void setOffset( unsigned int aOffset ) { m_offset = aOffset; }
 
     /**
      * Set data size in the container.
      *
      * @param aSize is the size expressed as a number of vertices.
      */
-    inline void setSize( unsigned int aSize )
-    {
-        m_size = aSize;
-    }
+    inline void setSize( unsigned int aSize ) { m_size = aSize; }
 
-    const VERTEX_MANAGER&   m_manager;
-    unsigned int            m_offset;
-    unsigned int            m_size;
+    const VERTEX_MANAGER& m_manager;
+    unsigned int          m_offset;
+    unsigned int          m_size;
 };
 } // namespace KIGFX
 

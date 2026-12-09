@@ -47,16 +47,13 @@ public:
          * confused with numerals and are often not used for pin numbering on BGAs, etc.
          */
         NUMBERING_ALPHA_NO_IOSQXZ,
-        NUMBERING_ALPHA_FULL,      ///< Full 26-character alphabet
+        NUMBERING_ALPHA_FULL, ///< Full 26-character alphabet
     };
 
     /**
      * Check if a numbering type is a numeric type.
      */
-    static bool TypeIsNumeric( NUMBERING_TYPE type )
-    {
-        return type == NUMBERING_NUMERIC || type == NUMBERING_HEX;
-    };
+    static bool TypeIsNumeric( NUMBERING_TYPE type ) { return type == NUMBERING_NUMERIC || type == NUMBERING_HEX; };
 
     ARRAY_AXIS();
 

@@ -129,6 +129,5 @@ BOOST_AUTO_TEST_CASE( OdbDimensionExport )
 
     BOOST_REQUIRE_MESSAGE( foundSilk, "ODB++ export produced no silkscreen features file" );
 
-    BOOST_CHECK_MESSAGE( lineCount > 0,
-                         "Dimensions were dropped from the ODB++ export (no line features emitted)" );
+    BOOST_CHECK_MESSAGE( lineCount > 0, "Dimensions were dropped from the ODB++ export (no line features emitted)" );
 }

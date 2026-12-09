@@ -50,10 +50,10 @@ std::string SPICE_GENERATOR::ModelLine( const SPICE_ITEM& aItem ) const
     const SIM_MODEL::SPICE_INFO& spiceInfo = m_model.GetSpiceInfo();
     result.append( spiceInfo.modelType );
 
-    if ( !spiceInfo.isDefaultLevel && !spiceInfo.level.empty() )
+    if( !spiceInfo.isDefaultLevel && !spiceInfo.level.empty() )
         result.append( fmt::format( " level={}", spiceInfo.level ) );
 
-    if ( !spiceInfo.version.empty() )
+    if( !spiceInfo.version.empty() )
         result.append( fmt::format( " version={}", spiceInfo.version ) );
 
     result.append( "\n" );
@@ -94,10 +94,7 @@ std::string SPICE_GENERATOR::ModelLine( const SPICE_ITEM& aItem ) const
         }
         else
         {
-            result.append( fmt::format( "+{}{}={}\n",
-                                        std::string( indentLength - 1, ' ' ),
-                                        name,
-                                        value ) );
+            result.append( fmt::format( "+{}{}={}\n", std::string( indentLength - 1, ' ' ), name, value ) );
         }
     }
 
@@ -147,12 +144,11 @@ std::string SPICE_GENERATOR::ItemName( const SPICE_ITEM& aItem ) const
 std::string SPICE_GENERATOR::ItemPins( const SPICE_ITEM& aItem ) const
 {
     std::string result;
-    int ncCounter = 0;
+    int         ncCounter = 0;
 
     for( const SIM_MODEL_PIN& pin : GetPins() )
     {
-        auto it = std::find( aItem.pinNumbers.begin(), aItem.pinNumbers.end(),
-                             pin.symbolPinNumber );
+        auto it = std::find( aItem.pinNumbers.begin(), aItem.pinNumbers.end(), pin.symbolPinNumber );
 
         if( it == aItem.pinNumbers.end() )
         {
@@ -186,8 +182,7 @@ std::string SPICE_GENERATOR::ItemParams() const
         if( !param.info.isSpiceInstanceParam )
             continue;
 
-        std::string name = param.info.spiceInstanceName.empty() ? param.info.name
-                                                                : param.info.spiceInstanceName;
+        std::string name = param.info.spiceInstanceName.empty() ? param.info.name : param.info.spiceInstanceName;
         std::string value = SIM_VALUE::ToSpice( param.value );
 
         if( param.info.category == SIM_MODEL::PARAM::CATEGORY::FLAGS )
@@ -206,7 +201,8 @@ std::string SPICE_GENERATOR::ItemParams() const
 }
 
 
-std::string SPICE_GENERATOR::TunerCommand( const SPICE_ITEM& aItem [[maybe_unused]], double aValue [[maybe_unused]] ) const
+std::string SPICE_GENERATOR::TunerCommand( const SPICE_ITEM& aItem [[maybe_unused]],
+                                           double            aValue [[maybe_unused]] ) const
 {
     // No tuning available by default.
     return "";
@@ -231,5 +227,3 @@ std::string SPICE_GENERATOR::Preview( const SPICE_ITEM& aItem ) const
     spiceCode.append( itemLine );
     return boost::trim_copy( spiceCode );
 }
-
-

@@ -38,7 +38,8 @@
 class GROUP_CONTEXT_MENU : public ACTION_MENU
 {
 public:
-    GROUP_CONTEXT_MENU() : ACTION_MENU( true )
+    GROUP_CONTEXT_MENU() :
+            ACTION_MENU( true )
     {
         SetIcon( BITMAPS::group ); // fixme
         SetTitle( _( "Grouping" ) );
@@ -92,9 +93,9 @@ protected:
             }
         }
 
-        Enable( ACTIONS::group.GetUIId(),           selectionCount >= 2 );
-        Enable( ACTIONS::ungroup.GetUIId(),         hasGroup );
-        Enable( ACTIONS::addToGroup.GetUIId(),      onlyOneGroup && hasNonGroupItems );
+        Enable( ACTIONS::group.GetUIId(), selectionCount >= 2 );
+        Enable( ACTIONS::ungroup.GetUIId(), hasGroup );
+        Enable( ACTIONS::addToGroup.GetUIId(), onlyOneGroup && hasNonGroupItems );
         Enable( ACTIONS::removeFromGroup.GetUIId(), hasMember );
     }
 
@@ -103,7 +104,8 @@ private:
 };
 
 
-GROUP_TOOL::GROUP_TOOL() : TOOL_INTERACTIVE( "common.Groups" )
+GROUP_TOOL::GROUP_TOOL() :
+        TOOL_INTERACTIVE( "common.Groups" )
 {
 }
 
@@ -343,13 +345,13 @@ int GROUP_TOOL::LeaveGroup( const TOOL_EVENT& aEvent [[maybe_unused]] )
 
 void GROUP_TOOL::setTransitions()
 {
-    Go( &GROUP_TOOL::GroupProperties,         ACTIONS::groupProperties.MakeEvent() );
-    Go( &GROUP_TOOL::PickNewMember,           ACTIONS::pickNewGroupMember.MakeEvent() );
+    Go( &GROUP_TOOL::GroupProperties, ACTIONS::groupProperties.MakeEvent() );
+    Go( &GROUP_TOOL::PickNewMember, ACTIONS::pickNewGroupMember.MakeEvent() );
 
-    Go( &GROUP_TOOL::Group,                   ACTIONS::group.MakeEvent() );
-    Go( &GROUP_TOOL::Ungroup,                 ACTIONS::ungroup.MakeEvent() );
-    Go( &GROUP_TOOL::AddToGroup,              ACTIONS::addToGroup.MakeEvent() );
-    Go( &GROUP_TOOL::RemoveFromGroup,         ACTIONS::removeFromGroup.MakeEvent() );
-    Go( &GROUP_TOOL::EnterGroup,              ACTIONS::groupEnter.MakeEvent() );
-    Go( &GROUP_TOOL::LeaveGroup,              ACTIONS::groupLeave.MakeEvent() );
+    Go( &GROUP_TOOL::Group, ACTIONS::group.MakeEvent() );
+    Go( &GROUP_TOOL::Ungroup, ACTIONS::ungroup.MakeEvent() );
+    Go( &GROUP_TOOL::AddToGroup, ACTIONS::addToGroup.MakeEvent() );
+    Go( &GROUP_TOOL::RemoveFromGroup, ACTIONS::removeFromGroup.MakeEvent() );
+    Go( &GROUP_TOOL::EnterGroup, ACTIONS::groupEnter.MakeEvent() );
+    Go( &GROUP_TOOL::LeaveGroup, ACTIONS::groupLeave.MakeEvent() );
 }

@@ -71,7 +71,7 @@ public:
                 // PCB_PAINTER tints normal items via the layer color, not via
                 // LAYER_BRIGHTENED. Swap the colors of the layer we are drawing on
                 // and the layer it takes its color from so the override paints the item.
-                KIGFX::PCB_RENDER_SETTINGS* settings = GetSettings();
+                KIGFX::PCB_RENDER_SETTINGS*                 settings = GetSettings();
                 std::vector<std::pair<int, KIGFX::COLOR4D>> saved;
 
                 for( int layer : colorSourceLayers( aLayer ) )
@@ -176,8 +176,7 @@ std::vector<KIGFX::VIEW_ITEM*> CollectBoardDiffContextItems( BOARD& aBoard )
 }
 
 
-void ConfigurePcbDiffContextRenderSettings( KIGFX::PCB_RENDER_SETTINGS& aSettings,
-                                            const KIGFX::COLOR4D& aColor )
+void ConfigurePcbDiffContextRenderSettings( KIGFX::PCB_RENDER_SETTINGS& aSettings, const KIGFX::COLOR4D& aColor )
 {
     const KIGFX::COLOR4D gray( 0.45, 0.45, 0.45, 1.0 );
     const KIGFX::COLOR4D background( 0.97, 0.97, 0.97, 1.0 );

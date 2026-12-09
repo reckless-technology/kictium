@@ -31,7 +31,7 @@ class SHAPE_LINE_CHAIN;
 
 namespace KIGFX
 {
-    class RENDER_SETTINGS;
+class RENDER_SETTINGS;
 }
 
 using KIGFX::RENDER_SETTINGS;
@@ -60,7 +60,7 @@ public:
     /**
      * The scaling factor to convert polygonal shape coordinates to internal units.
      */
-    int MarkerScale() const { return m_scalingFactor; }
+    int  MarkerScale() const { return m_scalingFactor; }
     void SetMarkerScale( int aScale ) const { m_scalingFactor = aScale; }
 
     /**
@@ -82,7 +82,7 @@ public:
     /**
      * Accessors to set/get marker type (DRC, ERC, or other)
      */
-    void SetMarkerType( enum MARKER_T aMarkerType ) { m_markerType = aMarkerType; }
+    void          SetMarkerType( enum MARKER_T aMarkerType ) { m_markerType = aMarkerType; }
     enum MARKER_T GetMarkerType() const { return m_markerType; }
 
     bool IsExcluded() const { return m_excluded; }
@@ -100,10 +100,7 @@ public:
      * A marker is treated as excluded when the user has dismissed it through the DRC UI
      * (m_excluded) or when a custom rule has pinned its severity to "exclusion".
      */
-    bool IsTreatedAsExcluded() const
-    {
-        return m_excluded || GetSeverity() == RPT_SEVERITY_EXCLUSION;
-    }
+    bool IsTreatedAsExcluded() const { return m_excluded || GetSeverity() == RPT_SEVERITY_EXCLUSION; }
 
     /**
      * @return the #RC_ITEM held within this marker so that its interface may be used.
@@ -142,17 +139,16 @@ protected:
     virtual KIGFX::COLOR4D getColor() const = 0;
 
 public:
-    VECTOR2I                 m_Pos;               ///< Position of the marker.
+    VECTOR2I m_Pos; ///< Position of the marker.
 
 protected:
-    MARKER_T                 m_markerType;        ///< The type of marker.
-    bool                     m_excluded;          ///< User has excluded this specific error.
-    wxString                 m_comment;           ///< User supplied comment.
+    MARKER_T                 m_markerType; ///< The type of marker.
+    bool                     m_excluded;   ///< User has excluded this specific error.
+    wxString                 m_comment;    ///< User supplied comment.
     std::shared_ptr<RC_ITEM> m_rcItem;
 
-    mutable int              m_scalingFactor;     ///< Scaling factor to convert corners coordinates to internal
-                                                  ///< units.  Dependant on current zoom.
-    BOX2I                    m_shapeBoundingBox;  ///< Bounding box of the graphic symbol relative to the position
-                                                  ///< of the shape in marker shape units.
+    mutable int m_scalingFactor; ///< Scaling factor to convert corners coordinates to internal
+                                 ///< units.  Dependant on current zoom.
+    BOX2I m_shapeBoundingBox;    ///< Bounding box of the graphic symbol relative to the position
+                                 ///< of the shape in marker shape units.
 };
-

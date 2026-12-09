@@ -128,8 +128,7 @@ public:
      * Build a SHAPE_ARC from two consecutive PADS points. The midpoint is computed in PADS
      * space before the Y-axis flip so the 3-point constructor gets the correct winding.
      */
-    SHAPE_ARC MakeMidpointArc( const PADS_IO::ARC_POINT& aPrev, const PADS_IO::ARC_POINT& aCurr,
-                               int aWidth ) const;
+    SHAPE_ARC MakeMidpointArc( const PADS_IO::ARC_POINT& aPrev, const PADS_IO::ARC_POINT& aCurr, int aWidth ) const;
 
     void LoadTexts( const std::vector<PADS_IO::TEXT>& aTexts );
 
@@ -154,8 +153,7 @@ public:
      * Write a .kicad_dru beside @p aFileName carrying one clearance rule per differential
      * pair with a gap. No file is written when no pair yields a rule.
      */
-    void WriteDiffPairRules( const wxString& aFileName,
-                             const std::vector<PADS_IO::DIFF_PAIR_DEF>& aDiffPairs );
+    void WriteDiffPairRules( const wxString& aFileName, const std::vector<PADS_IO::DIFF_PAIR_DEF>& aDiffPairs );
 
     void ReportStatistics();
 

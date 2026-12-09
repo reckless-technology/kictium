@@ -27,7 +27,8 @@
 
 extern long g_cRefModule;
 
-KICAD_3D_PREVIEW_CLASS_FACTORY::KICAD_3D_PREVIEW_CLASS_FACTORY() : m_cRef( 1 )
+KICAD_3D_PREVIEW_CLASS_FACTORY::KICAD_3D_PREVIEW_CLASS_FACTORY() :
+        m_cRef( 1 )
 {
     InterlockedIncrement( &g_cRefModule );
 }
@@ -40,22 +41,22 @@ KICAD_3D_PREVIEW_CLASS_FACTORY::~KICAD_3D_PREVIEW_CLASS_FACTORY()
 IFACEMETHODIMP KICAD_3D_PREVIEW_CLASS_FACTORY::QueryInterface( REFIID aRiid, void** aPpv )
 {
     static const QITAB qit[] = {
-        QITABENT(KICAD_3D_PREVIEW_CLASS_FACTORY, IClassFactory),
+        QITABENT( KICAD_3D_PREVIEW_CLASS_FACTORY, IClassFactory ),
         { 0 },
     };
     return QISearch( this, qit, aRiid, aPpv );
 }
 
-IFACEMETHODIMP_(ULONG) KICAD_3D_PREVIEW_CLASS_FACTORY::AddRef()
+IFACEMETHODIMP_( ULONG ) KICAD_3D_PREVIEW_CLASS_FACTORY::AddRef()
 {
     return InterlockedIncrement( &m_cRef );
 }
 
-IFACEMETHODIMP_(ULONG) KICAD_3D_PREVIEW_CLASS_FACTORY::Release()
+IFACEMETHODIMP_( ULONG ) KICAD_3D_PREVIEW_CLASS_FACTORY::Release()
 {
     ULONG cRef = InterlockedDecrement( &m_cRef );
 
-    if ( 0 == cRef )
+    if( 0 == cRef )
     {
         delete this;
     }
@@ -71,7 +72,7 @@ IFACEMETHODIMP KICAD_3D_PREVIEW_CLASS_FACTORY::CreateInstance( IUnknown* aPunkOu
     {
         hr = E_OUTOFMEMORY;
 
-        KICAD_3D_PREVIEW_HANDLER* pExt = new(std::nothrow) KICAD_3D_PREVIEW_HANDLER();
+        KICAD_3D_PREVIEW_HANDLER* pExt = new( std::nothrow ) KICAD_3D_PREVIEW_HANDLER();
 
         if( pExt )
         {
@@ -83,7 +84,7 @@ IFACEMETHODIMP KICAD_3D_PREVIEW_CLASS_FACTORY::CreateInstance( IUnknown* aPunkOu
     return hr;
 }
 
-IFACEMETHODIMP KICAD_3D_PREVIEW_CLASS_FACTORY::LockServer(BOOL aLock)
+IFACEMETHODIMP KICAD_3D_PREVIEW_CLASS_FACTORY::LockServer( BOOL aLock )
 {
     if( aLock )
     {

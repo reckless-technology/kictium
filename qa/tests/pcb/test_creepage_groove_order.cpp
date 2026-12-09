@@ -25,9 +25,9 @@
 
 BOOST_AUTO_TEST_CASE( CreepageCrossingOrderUsesCorrectAxis )
 {
-    BOARD board;
+    BOARD                                   board;
     std::vector<std::unique_ptr<PCB_SHAPE>> owned;
-    std::vector<BOARD_ITEM*> edges;
+    std::vector<BOARD_ITEM*>                edges;
 
     for( int x : { 100, 500, 200, 600 } )
     {

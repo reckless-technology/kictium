@@ -34,9 +34,9 @@ enum class ANTIALIASING_MODE
 {
     // Do not change these numbers, they are stored in the config file
     AA_NONE = 0,
-    AA_2X   = 1,
-    AA_4X   = 2,
-    AA_8X   = 3
+    AA_2X = 1,
+    AA_4X = 2,
+    AA_8X = 3
 };
 
 /**
@@ -44,7 +44,6 @@ enum class ANTIALIASING_MODE
  */
 class OGL_ATT_LIST
 {
-
 public:
     /**
      *  Get a list of attributes to pass to wxGLCanvas.
@@ -54,8 +53,7 @@ public:
      *  @param aAlpha set to enable alpha channel.
      *  @return wxGLAttributes to be passed in the creation of a EDA_3D_CANVAS class
      */
-    static const wxGLAttributes GetAttributesList( ANTIALIASING_MODE aAntiAliasingMode,
-                                                   bool              aAlpha = false );
+    static const wxGLAttributes GetAttributesList( ANTIALIASING_MODE aAntiAliasingMode, bool aAlpha = false );
 };
 
 #endif // _OGL_ATT_LIST_H

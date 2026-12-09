@@ -28,7 +28,8 @@
 #include "plugins/3dapi/ifsg_all.h"
 
 
-WRL2INLINE::WRL2INLINE() : WRL2NODE()
+WRL2INLINE::WRL2INLINE() :
+        WRL2NODE()
 {
     m_VRML2Base = nullptr;
     m_Type = WRL2NODES::WRL2_INLINE;
@@ -36,7 +37,8 @@ WRL2INLINE::WRL2INLINE() : WRL2NODE()
 }
 
 
-WRL2INLINE::WRL2INLINE( WRL2NODE* aParent ) : WRL2NODE()
+WRL2INLINE::WRL2INLINE( WRL2NODE* aParent ) :
+        WRL2NODE()
 {
     m_VRML2Base = nullptr;
     m_Type = WRL2NODES::WRL2_INLINE;
@@ -70,8 +72,9 @@ bool WRL2INLINE::Read( WRLPROC& proc, WRL2BASE* aTopNode )
 
     if( proc.eof() )
     {
-        wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                          " * [INFO] bad file format; unexpected eof %s." ),
+        wxLogTrace( traceVrmlPlugin,
+                    wxT( "%s:%s:%d\n"
+                         " * [INFO] bad file format; unexpected eof %s." ),
                     __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition() );
 
         return false;
@@ -101,9 +104,10 @@ bool WRL2INLINE::Read( WRLPROC& proc, WRL2BASE* aTopNode )
 
         if( !proc.ReadName( glob ) )
         {
-            wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                              "%s" ),
-                        __FILE__, __FUNCTION__, __LINE__ , proc.GetError() );
+            wxLogTrace( traceVrmlPlugin,
+                        wxT( "%s:%s:%d\n"
+                             "%s" ),
+                        __FILE__, __FUNCTION__, __LINE__, proc.GetError() );
 
             return false;
         }
@@ -113,12 +117,13 @@ bool WRL2INLINE::Read( WRLPROC& proc, WRL2BASE* aTopNode )
         {
             if( !proc.ReadMFString( url ) )
             {
-                wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                                  " * [INFO] invalid url %s\n"
-                                                  " * [INFO] file: '%s'\n"
-                                                  "%s" ),
-                            __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(),
-                            proc.GetFileName(), proc.GetError() );
+                wxLogTrace( traceVrmlPlugin,
+                            wxT( "%s:%s:%d\n"
+                                 " * [INFO] invalid url %s\n"
+                                 " * [INFO] file: '%s'\n"
+                                 "%s" ),
+                            __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(), proc.GetFileName(),
+                            proc.GetError() );
 
                 return false;
             }
@@ -127,12 +132,13 @@ bool WRL2INLINE::Read( WRLPROC& proc, WRL2BASE* aTopNode )
         {
             if( !proc.ReadSFVec3f( bboxCenter ) )
             {
-                wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                                  " * [INFO] invalid bboxCenter %s\n"
-                                                  " * [INFO] file: '%s'\n"
-                                                  "%s" ),
-                            __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(),
-                            proc.GetFileName(), proc.GetError() );
+                wxLogTrace( traceVrmlPlugin,
+                            wxT( "%s:%s:%d\n"
+                                 " * [INFO] invalid bboxCenter %s\n"
+                                 " * [INFO] file: '%s'\n"
+                                 "%s" ),
+                            __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(), proc.GetFileName(),
+                            proc.GetError() );
 
                 return false;
             }
@@ -141,12 +147,13 @@ bool WRL2INLINE::Read( WRLPROC& proc, WRL2BASE* aTopNode )
         {
             if( !proc.ReadSFVec3f( bboxSize ) )
             {
-                wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                                  " * [INFO] invalid bboxSize %s\n"
-                                                  " * [INFO] file: '%s'\n"
-                                                  "%s" ),
-                            __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(),
-                            proc.GetFileName(), proc.GetError() );
+                wxLogTrace( traceVrmlPlugin,
+                            wxT( "%s:%s:%d\n"
+                                 " * [INFO] invalid bboxSize %s\n"
+                                 " * [INFO] file: '%s'\n"
+                                 "%s" ),
+                            __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(), proc.GetFileName(),
+                            proc.GetError() );
 
                 return false;
             }
@@ -157,8 +164,7 @@ bool WRL2INLINE::Read( WRLPROC& proc, WRL2BASE* aTopNode )
                         wxT( "%s:%s:%d\n"
                              " * [INFO] invalid Inline %s\n"
                              " * [INFO] file: '%s'\n" ),
-                        __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(),
-                        proc.GetFileName() );
+                        __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(), proc.GetFileName() );
 
             return false;
         }
@@ -168,8 +174,7 @@ bool WRL2INLINE::Read( WRLPROC& proc, WRL2BASE* aTopNode )
                 wxT( "%s:%s:%d\n"
                      " * [INFO] invalid Inline %s (no closing brace)\n"
                      " * [INFO] file: '%s'\n" ),
-                __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(),
-                proc.GetFileName() );
+                __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(), proc.GetFileName() );
 
     return false;
 }
@@ -203,7 +208,8 @@ SGNODE* WRL2INLINE::TranslateToSG( SGNODE* aParent )
 
     wxCHECK_MSG( aParent && ( ptype == S3D::SGTYPE_TRANSFORM ), nullptr,
                  wxString::Format( wxT( " * [BUG] Appearance does not have a Transform parent "
-                                        "(parent ID: %d)." ), ptype ) );
+                                        "(parent ID: %d)." ),
+                                   ptype ) );
 
     SGNODE* np = m_VRML2Base->GetInlineData( url.front() );
 

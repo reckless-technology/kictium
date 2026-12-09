@@ -22,7 +22,7 @@
 
 #include "opengl_utils.h"
 #include <trigo.h>
-#include <wx/debug.h>   // For the wxASSERT
+#include <wx/debug.h> // For the wxASSERT
 
 #define RADPERDEG 0.0174533f
 
@@ -31,68 +31,66 @@ void DrawRoundArrow( SFVEC3F aPosition, SFVEC3F aTargetPos, float aSize )
     wxASSERT( aSize > 0.0f );
 
     SFVEC3F vec = aTargetPos - aPosition;
-    float length = glm::length( vec );
+    float   length = glm::length( vec );
 
-    GLUquadricObj *quadObj;
+    GLUquadricObj* quadObj;
 
-    glPushMatrix ();
+    glPushMatrix();
 
-      glTranslatef( aPosition.x, aPosition.y, aPosition.z );
+    glTranslatef( aPosition.x, aPosition.y, aPosition.z );
 
-      if( ( vec.x != 0.0f ) || ( vec.y != 0.0f ) )
-      {
-          glRotatef( atan2( vec.y, vec.x ) / RADPERDEG, 0.0f, 0.0f, 1.0f );
-          glRotatef( atan2( sqrt( vec.x * vec.x + vec.y * vec.y ), vec.z ) / RADPERDEG,
-                     0.0f, 1.0f, 0.0f );
-
-      }
-      else if( vec.z < 0.0f )
-      {
+    if( ( vec.x != 0.0f ) || ( vec.y != 0.0f ) )
+    {
+        glRotatef( atan2( vec.y, vec.x ) / RADPERDEG, 0.0f, 0.0f, 1.0f );
+        glRotatef( atan2( sqrt( vec.x * vec.x + vec.y * vec.y ), vec.z ) / RADPERDEG, 0.0f, 1.0f, 0.0f );
+    }
+    else if( vec.z < 0.0f )
+    {
         glRotatef( 180.0f, 1.0f, 0.0f, 0.0f );
-      }
+    }
 
-      glTranslatef( 0.0f, 0.0f, length - 4.0f * aSize );
+    glTranslatef( 0.0f, 0.0f, length - 4.0f * aSize );
 
-      quadObj = gluNewQuadric();
-      gluQuadricDrawStyle( quadObj, GLU_FILL );
-      gluQuadricNormals( quadObj, GLU_SMOOTH );
-      gluCylinder( quadObj, 2.0 * aSize, 0.0, 4.0 * aSize, 12, 1 );
-      gluDeleteQuadric( quadObj );
+    quadObj = gluNewQuadric();
+    gluQuadricDrawStyle( quadObj, GLU_FILL );
+    gluQuadricNormals( quadObj, GLU_SMOOTH );
+    gluCylinder( quadObj, 2.0 * aSize, 0.0, 4.0 * aSize, 12, 1 );
+    gluDeleteQuadric( quadObj );
 
-      quadObj = gluNewQuadric();
-      gluQuadricDrawStyle( quadObj, GLU_FILL );
-      gluQuadricNormals( quadObj, GLU_SMOOTH );
-      gluDisk( quadObj, 0.0, 2.0 * aSize, 12, 1 );
-      gluDeleteQuadric( quadObj );
+    quadObj = gluNewQuadric();
+    gluQuadricDrawStyle( quadObj, GLU_FILL );
+    gluQuadricNormals( quadObj, GLU_SMOOTH );
+    gluDisk( quadObj, 0.0, 2.0 * aSize, 12, 1 );
+    gluDeleteQuadric( quadObj );
 
-      quadObj = gluNewQuadric();
-      gluQuadricDrawStyle( quadObj, GLU_FILL );
-      gluQuadricNormals( quadObj, GLU_SMOOTH );
-      gluDisk( quadObj, 0.0, aSize, 12, 1 );
-      gluDeleteQuadric( quadObj );
+    quadObj = gluNewQuadric();
+    gluQuadricDrawStyle( quadObj, GLU_FILL );
+    gluQuadricNormals( quadObj, GLU_SMOOTH );
+    gluDisk( quadObj, 0.0, aSize, 12, 1 );
+    gluDeleteQuadric( quadObj );
 
 
-      quadObj = gluNewQuadric();
-      gluQuadricDrawStyle( quadObj, GLU_FILL );
-      gluQuadricNormals( quadObj, GLU_SMOOTH );
-      gluSphere( quadObj, aSize, 24, 24 );
-      gluDeleteQuadric( quadObj );
+    quadObj = gluNewQuadric();
+    gluQuadricDrawStyle( quadObj, GLU_FILL );
+    gluQuadricNormals( quadObj, GLU_SMOOTH );
+    gluSphere( quadObj, aSize, 24, 24 );
+    gluDeleteQuadric( quadObj );
 
-      glTranslatef( 0.0f , 0.0f ,-length + 4.0f * aSize );
+    glTranslatef( 0.0f, 0.0f, -length + 4.0f * aSize );
 
-      quadObj = gluNewQuadric();
-      gluQuadricDrawStyle( quadObj, GLU_FILL );
-      gluQuadricNormals( quadObj, GLU_SMOOTH );
-      gluCylinder( quadObj, aSize, aSize, length - 4.0 * aSize, 12, 1 );
-      gluDeleteQuadric( quadObj );
+    quadObj = gluNewQuadric();
+    gluQuadricDrawStyle( quadObj, GLU_FILL );
+    gluQuadricNormals( quadObj, GLU_SMOOTH );
+    gluCylinder( quadObj, aSize, aSize, length - 4.0 * aSize, 12, 1 );
+    gluDeleteQuadric( quadObj );
 
-      quadObj = gluNewQuadric();
-      gluQuadricDrawStyle( quadObj, GLU_FILL );
-      gluQuadricNormals( quadObj, GLU_SMOOTH );
-      gluDisk( quadObj, 0.0, aSize, 12, 1 );
-      gluDeleteQuadric( quadObj );
+    quadObj = gluNewQuadric();
+    gluQuadricDrawStyle( quadObj, GLU_FILL );
+    gluQuadricNormals( quadObj, GLU_SMOOTH );
+    gluDisk( quadObj, 0.0, aSize, 12, 1 );
+    gluDeleteQuadric( quadObj );
 
-    glPopMatrix ();
+    glPopMatrix();
 }
 
 
@@ -140,13 +138,13 @@ void DrawHalfOpenCylinder( unsigned int aNrSidesPerCircle )
 {
     if( aNrSidesPerCircle > 1 )
     {
-        const float radius = 0.5f;
+        const float     radius = 0.5f;
         const EDA_ANGLE delta = ANGLE_360 / aNrSidesPerCircle;
 
         // Generate bottom
-        glNormal3f( 0.0f, 0.0f,-1.0f );
+        glNormal3f( 0.0f, 0.0f, -1.0f );
         glBegin( GL_TRIANGLE_FAN );
-        glVertex3f( 0.0, 0.0, 0.0 );  // This is the V0 of the FAN
+        glVertex3f( 0.0, 0.0, 0.0 ); // This is the V0 of the FAN
 
         for( EDA_ANGLE ii = ANGLE_0; ii < ANGLE_180; ii += delta )
         {
@@ -161,7 +159,7 @@ void DrawHalfOpenCylinder( unsigned int aNrSidesPerCircle )
         // Generate top
         glNormal3f( 0.0f, 0.0f, 1.0f );
         glBegin( GL_TRIANGLE_FAN );
-        glVertex3f( 0.0, 0.0, 1.0 );  // This is the V0 of the FAN
+        glVertex3f( 0.0, 0.0, 1.0 ); // This is the V0 of the FAN
 
         for( EDA_ANGLE ii = ANGLE_180; ii > ANGLE_0; ii -= delta )
         {
@@ -182,8 +180,7 @@ void DrawHalfOpenCylinder( unsigned int aNrSidesPerCircle )
             SFVEC2D corner = SFVEC2D( 0.0, radius );
 
             RotatePoint( &corner.x, &corner.y, ii );
-            glNormal3f( static_cast<GLfloat>( corner.x * 2.0f ),
-                        static_cast<GLfloat>( corner.y * 2.0f ), 0.0f );
+            glNormal3f( static_cast<GLfloat>( corner.x * 2.0f ), static_cast<GLfloat>( corner.y * 2.0f ), 0.0f );
             glVertex3f( static_cast<GLfloat>( corner.x ), static_cast<GLfloat>( corner.y ), 1.0f );
             glVertex3f( static_cast<GLfloat>( corner.x ), static_cast<GLfloat>( corner.y ), 0.0f );
         }
@@ -202,9 +199,9 @@ void DrawSegment( const ROUND_SEGMENT_2D& aSegment, unsigned int aNrSidesPerCirc
 
     const SFVEC2F& start = aSegment.GetStart();
     const SFVEC2F& end_minus_start = aSegment.GetEnd_minus_Start();
-    const float radius = aSegment.GetRadius();
-    const float width  = aSegment.GetWidth();
-    const float length = aSegment.GetLength();
+    const float    radius = aSegment.GetRadius();
+    const float    width = aSegment.GetWidth();
+    const float    length = aSegment.GetLength();
 
     glTranslatef( start.x, start.y, 0.0f );
 
@@ -220,34 +217,34 @@ void DrawSegment( const ROUND_SEGMENT_2D& aSegment, unsigned int aNrSidesPerCirc
     glPopMatrix();
 
     glBegin( GL_QUADS );
-    glNormal3f( 0.0,-1.0, 0.0 );
-    glVertex3f( length,-radius, 1.0 );
-    glVertex3f( 0.0,   -radius, 1.0 );
-    glVertex3f( 0.0,   -radius, 0.0 );
-    glVertex3f( length,-radius, 0.0 );
+    glNormal3f( 0.0, -1.0, 0.0 );
+    glVertex3f( length, -radius, 1.0 );
+    glVertex3f( 0.0, -radius, 1.0 );
+    glVertex3f( 0.0, -radius, 0.0 );
+    glVertex3f( length, -radius, 0.0 );
     glEnd();
 
     glBegin( GL_QUADS );
-    glNormal3f( 0.0,  1.0, 0.0 );
+    glNormal3f( 0.0, 1.0, 0.0 );
     glVertex3f( length, radius, 0.0 );
-    glVertex3f( 0.0,    radius, 0.0 );
-    glVertex3f( 0.0,    radius, 1.0 );
+    glVertex3f( 0.0, radius, 0.0 );
+    glVertex3f( 0.0, radius, 1.0 );
     glVertex3f( length, radius, 1.0 );
     glEnd();
 
     glBegin( GL_QUADS );
     glNormal3f( 0.0, 0.0, 1.0 );
     glVertex3f( length, radius, 1.0 );
-    glVertex3f( 0.0,    radius, 1.0 );
-    glVertex3f( 0.0,   -radius, 1.0 );
-    glVertex3f( length,-radius, 1.0 );
+    glVertex3f( 0.0, radius, 1.0 );
+    glVertex3f( 0.0, -radius, 1.0 );
+    glVertex3f( length, -radius, 1.0 );
     glEnd();
 
     glBegin( GL_QUADS );
-    glNormal3f( 0.0, 0.0,-1.0 );
-    glVertex3f( length,-radius, 0.0 );
-    glVertex3f( 0.0,   -radius, 0.0 );
-    glVertex3f( 0.0,    radius, 0.0 );
+    glNormal3f( 0.0, 0.0, -1.0 );
+    glVertex3f( length, -radius, 0.0 );
+    glVertex3f( 0.0, -radius, 0.0 );
+    glVertex3f( 0.0, radius, 0.0 );
     glVertex3f( length, radius, 0.0 );
     glEnd();
 
@@ -255,5 +252,5 @@ void DrawSegment( const ROUND_SEGMENT_2D& aSegment, unsigned int aNrSidesPerCirc
     glRotatef( 180, 0.0, 0.0, 1.0 );
     DrawHalfOpenCylinder( aNrSidesPerCircle );
 
-    glPopMatrix ();
+    glPopMatrix();
 }

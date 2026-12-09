@@ -40,7 +40,7 @@ double DoubleFromString( const wxString& TextValue )
     double value = 0;
 
     /* Acquire the 'right' decimal point separator */
-    const struct lconv* lc            = localeconv();
+    const struct lconv* lc = localeconv();
     wxChar              decimal_point = lc->decimal_point[0];
     wxString            buf( TextValue.Strip( wxString::both ) );
 
@@ -59,8 +59,8 @@ double DoubleFromString( const wxString& TextValue )
     while( brk_point < buf.Len() )
     {
         wxChar ch = buf[brk_point];
-        if( !( ( ch >= '0' && ch <= '9' ) || ( ch == decimal_point ) || ( ch == '-' )
-                    || ( ch == '+' ) || ( ch == 'e' ) || ( ch == 'E' ) ) )
+        if( !( ( ch >= '0' && ch <= '9' ) || ( ch == decimal_point ) || ( ch == '-' ) || ( ch == '+' ) || ( ch == 'e' )
+               || ( ch == 'E' ) ) )
         {
             break;
         }
@@ -82,7 +82,7 @@ double DoubleFromString( const wxString& TextValue )
 // A helper function to get a reference to the PANEL_TRANSLINE
 PANEL_TRANSLINE* getTranslinePanel()
 {
-    PCB_CALCULATOR_FRAME* frame     = (PCB_CALCULATOR_FRAME*) wxTheApp->GetTopWindow();
+    PCB_CALCULATOR_FRAME* frame = (PCB_CALCULATOR_FRAME*) wxTheApp->GetTopWindow();
     PANEL_TRANSLINE*      transline = frame->GetCalculator<PANEL_TRANSLINE>();
 
     wxCHECK( transline, nullptr );
@@ -109,7 +109,7 @@ void SetPropertyBgColorInDialog( enum PRMS_ID aPrmId, const KIGFX::COLOR4D* aCol
  */
 void SetResultInDialog( int line, const char* aText )
 {
-    wxString msg   = wxString::FromUTF8( aText );
+    wxString msg = wxString::FromUTF8( aText );
     getTranslinePanel()->SetResult( line, msg );
 }
 
@@ -119,8 +119,8 @@ void SetResultInDialog( int line, const char* aText )
  */
 void SetResultInDialog( int aLineNumber, double aValue, const char* aText )
 {
-    wxString              msg   = wxString::FromUTF8( aText );
-    wxString              fullmsg;
+    wxString msg = wxString::FromUTF8( aText );
+    wxString fullmsg;
     fullmsg.Printf( wxT( "%g " ), aValue );
     fullmsg += msg;
     getTranslinePanel()->SetResult( aLineNumber, fullmsg );
@@ -168,8 +168,8 @@ void PANEL_TRANSLINE::SetPrmValue( enum PRMS_ID aPrmId, double aValue )
 
         if( aPrmId == prm->m_Id )
         {
-            prm->m_NormalizedValue                = aValue;
-            prm->m_Value                          = prm->m_NormalizedValue * prm->ToUserUnit();
+            prm->m_NormalizedValue = aValue;
+            prm->m_Value = prm->m_NormalizedValue * prm->ToUserUnit();
             wxString msg;
             msg.Printf( wxT( "%g" ), prm->m_Value );
             ( (wxTextCtrl*) prm->m_ValueCtrl )->SetValue( msg );
@@ -183,8 +183,7 @@ void PANEL_TRANSLINE::SetPrmValue( enum PRMS_ID aPrmId, double aValue )
 
 void PANEL_TRANSLINE::SetPrmBgColor( enum PRMS_ID aPrmId, const KIGFX::COLOR4D* aCol )
 {
-    wxColour wxcol = wxColour( static_cast<unsigned char>( aCol->r * 255 ),
-                               static_cast<unsigned char>( aCol->g * 255 ),
+    wxColour wxcol = wxColour( static_cast<unsigned char>( aCol->r * 255 ), static_cast<unsigned char>( aCol->g * 255 ),
                                static_cast<unsigned char>( aCol->b * 255 ) );
 
     if( !wxcol.IsOk() )
@@ -195,7 +194,7 @@ void PANEL_TRANSLINE::SetPrmBgColor( enum PRMS_ID aPrmId, const KIGFX::COLOR4D* 
     for( unsigned ii = 0; ii < tr_ident->GetPrmsCount(); ii++ )
     {
         TRANSLINE_PRM* prm = tr_ident->GetPrm( ii );
-        wxTextCtrl* ctl = static_cast<wxTextCtrl*>( prm->m_ValueCtrl );
+        wxTextCtrl*    ctl = static_cast<wxTextCtrl*>( prm->m_ValueCtrl );
 
         if( aPrmId == prm->m_Id )
         {
@@ -203,7 +202,6 @@ void PANEL_TRANSLINE::SetPrmBgColor( enum PRMS_ID aPrmId, const KIGFX::COLOR4D* 
             ctl->SetStyle( 0, -1, ctl->GetDefaultStyle() );
             return;
         }
-
     }
 }
 
@@ -230,19 +228,13 @@ bool PANEL_TRANSLINE::IsPrmSelected( enum PRMS_ID aPrmId ) const
 {
     switch( aPrmId )
     {
-    default:
-        wxMessageBox( wxT( "IsPrmSelected() error" ) );
-        break;
+    default: wxMessageBox( wxT( "IsPrmSelected() error" ) ); break;
 
     case PHYS_WIDTH_PRM:
-    case PHYS_DIAM_IN_PRM:
-        return m_radioBtnPrm1->GetValue();
-        break;
+    case PHYS_DIAM_IN_PRM: return m_radioBtnPrm1->GetValue(); break;
 
     case PHYS_S_PRM:
-    case PHYS_DIAM_OUT_PRM:
-        return m_radioBtnPrm2->GetValue();
-        break;
+    case PHYS_DIAM_OUT_PRM: return m_radioBtnPrm2->GetValue(); break;
     }
     return false;
 }

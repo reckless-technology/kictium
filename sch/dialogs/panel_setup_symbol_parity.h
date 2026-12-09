@@ -30,7 +30,7 @@ class SYMBOL_PARITY_SETTINGS;
 class PANEL_SETUP_SYMBOL_PARITY : public PANEL_SETUP_SYMBOL_PARITY_BASE
 {
 public:
-    PANEL_SETUP_SYMBOL_PARITY( wxWindow* aWindow, SCH_EDIT_FRAME* aFrame  );
+    PANEL_SETUP_SYMBOL_PARITY( wxWindow* aWindow, SCH_EDIT_FRAME* aFrame );
 
     bool TransferDataToWindow() override;
     bool TransferDataFromWindow() override;
@@ -41,7 +41,5 @@ private:
     void transferSettingsToWindow( SYMBOL_PARITY_SETTINGS& aSettings );
 
 private:
-    SCH_EDIT_FRAME*    m_frame;
+    SCH_EDIT_FRAME* m_frame;
 };
-
-

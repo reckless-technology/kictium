@@ -29,8 +29,7 @@
 
 using namespace JUNCTION_HELPERS;
 
-POINT_INFO JUNCTION_HELPERS::AnalyzePoint( const EE_RTREE& aItems, const VECTOR2I& aPosition,
-                                           bool aBreakCrossings )
+POINT_INFO JUNCTION_HELPERS::AnalyzePoint( const EE_RTREE& aItems, const VECTOR2I& aPosition, bool aBreakCrossings )
 {
     enum layers
     {
@@ -56,7 +55,7 @@ POINT_INFO JUNCTION_HELPERS::AnalyzePoint( const EE_RTREE& aItems, const VECTOR2
     // Bus segments terminating here; a real fork ends at least one bus, a crossing ends none
     int busEndpointSegments = 0;
 
-    EE_RTREE filtered;
+    EE_RTREE                             filtered;
     std::list<std::unique_ptr<SCH_LINE>> mergedLines;
 
     // Ignore items that are currently being moved or flagged to skip
@@ -68,7 +67,7 @@ POINT_INFO JUNCTION_HELPERS::AnalyzePoint( const EE_RTREE& aItems, const VECTOR2
 
         switch( item->Type() )
         {
-        case  SCH_LINE_T:
+        case SCH_LINE_T:
         {
             SCH_LINE* line = static_cast<SCH_LINE*>( item );
 
@@ -94,12 +93,9 @@ POINT_INFO JUNCTION_HELPERS::AnalyzePoint( const EE_RTREE& aItems, const VECTOR2
         case SCH_SYMBOL_T:
         case SCH_LABEL_T:
         case SCH_HIER_LABEL_T:
-        case SCH_GLOBAL_LABEL_T:
-            filtered.insert( item );
-            break;
+        case SCH_GLOBAL_LABEL_T: filtered.insert( item ); break;
 
-        default:
-            break;
+        default: break;
         }
     }
 
@@ -251,8 +247,7 @@ POINT_INFO JUNCTION_HELPERS::AnalyzePoint( const EE_RTREE& aItems, const VECTOR2
 
             break;
 
-        default:
-            break;
+        default: break;
         }
     }
 
@@ -288,10 +283,10 @@ POINT_INFO JUNCTION_HELPERS::AnalyzePoint( const EE_RTREE& aItems, const VECTOR2
 }
 
 
-std::vector<SCH_JUNCTION*> JUNCTION_HELPERS::PreviewJunctions( const SCH_SCREEN* aScreen,
+std::vector<SCH_JUNCTION*> JUNCTION_HELPERS::PreviewJunctions( const SCH_SCREEN*             aScreen,
                                                                const std::vector<SCH_ITEM*>& aItems )
 {
-    EE_RTREE combined;
+    EE_RTREE                            combined;
     std::unordered_set<const SCH_ITEM*> previewSet( aItems.begin(), aItems.end() );
 
     // Existing items, skipping any that are also in aItems to avoid double-counting

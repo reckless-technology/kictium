@@ -26,14 +26,15 @@
 
 #include <wx/string.h>
 
-namespace PCAD2KICAD {
+namespace PCAD2KICAD
+{
 
 PCAD_PAD_SHAPE::PCAD_PAD_SHAPE( PCAD_CALLBACKS* aCallbacks, BOARD* aBoard ) :
         PCAD_PCB_COMPONENT( aCallbacks, aBoard )
 {
-    m_Shape     = wxEmptyString;
-    m_Width     = 0;
-    m_Height    = 0;
+    m_Shape = wxEmptyString;
+    m_Width = 0;
+    m_Height = 0;
 }
 
 
@@ -42,13 +43,12 @@ PCAD_PAD_SHAPE::~PCAD_PAD_SHAPE()
 }
 
 
-void PCAD_PAD_SHAPE::Parse( XNODE* aNode, const wxString& aDefaultUnits,
-                            const wxString& aActualConversion )
+void PCAD_PAD_SHAPE::Parse( XNODE* aNode, const wxString& aDefaultUnits, const wxString& aActualConversion )
 {
-    wxString    str, s;
-    long        num;
-    int         minX, maxX, minY, maxY, x, y;
-    XNODE*  lNode;
+    wxString str, s;
+    long     num;
+    int      minX, maxX, minY, maxY, x, y;
+    XNODE*   lNode;
 
     lNode = FindNode( aNode, wxT( "padShapeType" ) );
 
@@ -69,11 +69,8 @@ void PCAD_PAD_SHAPE::Parse( XNODE* aNode, const wxString& aDefaultUnits,
 
     m_KiCadLayer = GetKiCadLayer();
 
-    if( m_Shape == wxT( "Oval" )
-        || m_Shape == wxT( "Rect" )
-        || m_Shape == wxT( "Ellipse" )
-        || m_Shape == wxT( "MtHole" )
-        || m_Shape == wxT( "RndRect" ) )
+    if( m_Shape == wxT( "Oval" ) || m_Shape == wxT( "Rect" ) || m_Shape == wxT( "Ellipse" )
+        || m_Shape == wxT( "MtHole" ) || m_Shape == wxT( "RndRect" ) )
     {
         lNode = FindNode( aNode, wxT( "shapeWidth" ) );
 
@@ -93,10 +90,10 @@ void PCAD_PAD_SHAPE::Parse( XNODE* aNode, const wxString& aDefaultUnits,
         if( lNode )
             lNode = FindNode( lNode, wxT( "pt" ) );
 
-        minX    = 0;
-        maxX    = 0;
-        minY    = 0;
-        maxY    = 0;
+        minX = 0;
+        maxX = 0;
+        minY = 0;
+        maxY = 0;
 
         while( lNode )
         {
@@ -118,8 +115,8 @@ void PCAD_PAD_SHAPE::Parse( XNODE* aNode, const wxString& aDefaultUnits,
             lNode = lNode->GetNext();
         }
 
-        m_Width     = maxX - minX;
-        m_Height    = maxY - minY;
+        m_Width = maxX - minX;
+        m_Height = maxY - minY;
     }
 }
 

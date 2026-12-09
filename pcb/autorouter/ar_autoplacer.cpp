@@ -38,25 +38,25 @@
 #include <memory>
 #include <ratsnest/ratsnest_data.h>
 
-#define AR_GAIN            16
-#define AR_KEEPOUT_MARGIN  500
+#define AR_GAIN 16
+#define AR_KEEPOUT_MARGIN 500
 #define AR_ABORT_PLACEMENT -1
 
 #define STEP_AR_MM 1.0
 
 /* Bits characterizing cell */
-#define CELL_IS_EMPTY  0x00
-#define CELL_IS_HOLE   0x01   /* a conducting hole or obstacle */
-#define CELL_IS_MODULE 0x02   /* auto placement occupied by a footprint */
-#define CELL_IS_EDGE   0x20   /* Area and auto-placement: limiting cell contour (Board, Zone) */
-#define CELL_IS_FRIEND 0x40   /* Area and auto-placement: cell part of the net */
-#define CELL_IS_ZONE   0x80   /* Area and auto-placement: cell available */
+#define CELL_IS_EMPTY 0x00
+#define CELL_IS_HOLE 0x01   /* a conducting hole or obstacle */
+#define CELL_IS_MODULE 0x02 /* auto placement occupied by a footprint */
+#define CELL_IS_EDGE 0x20   /* Area and auto-placement: limiting cell contour (Board, Zone) */
+#define CELL_IS_FRIEND 0x40 /* Area and auto-placement: cell part of the net */
+#define CELL_IS_ZONE 0x80   /* Area and auto-placement: cell available */
 
 
 AR_AUTOPLACER::AR_AUTOPLACER( BOARD* aBoard )
 {
     m_board = aBoard;
-    m_connectivity = std::make_unique<CONNECTIVITY_DATA>( );
+    m_connectivity = std::make_unique<CONNECTIVITY_DATA>();
 
     for( FOOTPRINT* footprint : m_board->Footprints() )
         m_connectivity->Add( footprint );
@@ -68,7 +68,8 @@ AR_AUTOPLACER::AR_AUTOPLACER( BOARD* aBoard )
 }
 
 
-void AR_AUTOPLACER::placeFootprint( FOOTPRINT* aFootprint, bool aDoNotRecreateRatsnest [[maybe_unused]], const VECTOR2I& aPos )
+void AR_AUTOPLACER::placeFootprint( FOOTPRINT* aFootprint, bool aDoNotRecreateRatsnest [[maybe_unused]],
+                                    const VECTOR2I& aPos )
 {
     if( !aFootprint )
         return;
@@ -116,8 +117,7 @@ int AR_AUTOPLACER::genPlacementRoutingMatrix()
 
             break;
 
-        default:
-            break;
+        default: break;
         }
     }
 
@@ -125,7 +125,7 @@ int AR_AUTOPLACER::genPlacementRoutingMatrix()
     if( m_matrix.m_BoardSide[AR_SIDE_TOP] )
     {
         memcpy( m_matrix.m_BoardSide[AR_SIDE_TOP], m_matrix.m_BoardSide[AR_SIDE_BOTTOM],
-                nbCells * sizeof(AR_MATRIX::MATRIX_CELL) );
+                nbCells * sizeof( AR_MATRIX::MATRIX_CELL ) );
     }
 
     return 1;
@@ -142,15 +142,15 @@ bool AR_AUTOPLACER::fillMatrix()
     // Create a single board outline:
     SHAPE_POLY_SET brd_shape = m_boardShape.CloneDropTriangulation();
     brd_shape.Fracture();
-    const          SHAPE_LINE_CHAIN& outline = brd_shape.Outline(0);
-    const          BOX2I& rect = outline.BBox();
+    const SHAPE_LINE_CHAIN& outline = brd_shape.Outline( 0 );
+    const BOX2I&            rect = outline.BBox();
 
     // Creates the horizontal segments
     // Calculate the y limits of the area
     for( int refy = rect.GetY(), endy = rect.GetBottom(); refy < endy; refy += step )
     {
         // The row index (vertical position) of current line scan inside the placement matrix
-        int idy = (refy - coord_orgin.y) / step;
+        int idy = ( refy - coord_orgin.y ) / step;
 
         // Ensure we are still inside the placement matrix
         if( idy >= m_matrix.m_Nrows )
@@ -167,15 +167,15 @@ bool AR_AUTOPLACER::fillMatrix()
         {
             int seg_startX = outline.CPoint( v ).x;
             int seg_startY = outline.CPoint( v ).y;
-            int seg_endX   = outline.CPoint( v + 1 ).x;
-            int seg_endY   = outline.CPoint( v + 1 ).y;
+            int seg_endX = outline.CPoint( v + 1 ).x;
+            int seg_endY = outline.CPoint( v + 1 ).y;
 
             /* Trivial cases: skip if ref above or below the segment to test */
             if( ( seg_startY > refy ) && ( seg_endY > refy ) )
                 continue;
 
             // segment below ref point, or its Y end pos on Y coordinate ref point: skip
-            if( ( seg_startY <= refy ) && (seg_endY <= refy ) )
+            if( ( seg_startY <= refy ) && ( seg_endY <= refy ) )
                 continue;
 
             /* at this point refy is between seg_startY and seg_endY
@@ -190,7 +190,7 @@ bool AR_AUTOPLACER::fillMatrix()
             double newrefy = refy - seg_startY;
             double intersec_x;
 
-            if ( seg_endY == 0 )    // horizontal segment on the same line: skip
+            if( seg_endY == 0 ) // horizontal segment on the same line: skip
                 continue;
 
             // Now calculate the x intersection coordinate of the horizontal line at
@@ -240,7 +240,7 @@ bool AR_AUTOPLACER::fillMatrix()
                     m_matrix.SetCell( idy, idx, AR_SIDE_BOTTOM, CELL_IS_ZONE );
             }
         }
-    }   // End examine segments in one area
+    } // End examine segments in one area
 
     return success;
 }
@@ -249,7 +249,7 @@ bool AR_AUTOPLACER::fillMatrix()
 void AR_AUTOPLACER::addFpBody( const VECTOR2I& aStart, const VECTOR2I& aEnd, const LSET& aLayerMask )
 {
     // Add a polygonal shape (rectangle) to m_fpAreaFront and/or m_fpAreaBack
-    if( aLayerMask[ F_Cu ] )
+    if( aLayerMask[F_Cu] )
     {
         m_fpAreaTop.NewOutline();
         m_fpAreaTop.Append( aStart.x, aStart.y );
@@ -258,7 +258,7 @@ void AR_AUTOPLACER::addFpBody( const VECTOR2I& aStart, const VECTOR2I& aEnd, con
         m_fpAreaTop.Append( aStart.x, aEnd.y );
     }
 
-    if( aLayerMask[ B_Cu ] )
+    if( aLayerMask[B_Cu] )
     {
         m_fpAreaBottom.NewOutline();
         m_fpAreaBottom.Append( aStart.x, aStart.y );
@@ -322,7 +322,7 @@ void AR_AUTOPLACER::buildFpAreas( FOOTPRINT* aFootprint, int aFpClearance )
     // Trace pads + clearance areas.
     for( PAD* pad : aFootprint->Pads() )
     {
-        int margin = (m_matrix.m_GridRouting / 2) + pad->GetOwnClearance( pad->GetLayer() );
+        int margin = ( m_matrix.m_GridRouting / 2 ) + pad->GetOwnClearance( pad->GetLayer() );
         addPad( pad, margin );
     }
 }
@@ -333,17 +333,17 @@ void AR_AUTOPLACER::genModuleOnRoutingMatrix( FOOTPRINT* aFootprint )
     BOX2I fpBBox = aFootprint->GetBoundingBox( false );
     fpBBox.Inflate( m_matrix.m_GridRouting / 2 );
 
-    int ox  = fpBBox.GetX();
-    int fx  = fpBBox.GetRight();
-    int oy  = fpBBox.GetY();
-    int fy  = fpBBox.GetBottom();
+    int ox = fpBBox.GetX();
+    int fx = fpBBox.GetRight();
+    int oy = fpBBox.GetY();
+    int fy = fpBBox.GetBottom();
 
     ox = std::max( m_matrix.m_BrdBox.GetX(), std::min( ox, m_matrix.m_BrdBox.GetRight() ) );
     fx = std::max( m_matrix.m_BrdBox.GetX(), std::min( fx, m_matrix.m_BrdBox.GetRight() ) );
     oy = std::max( m_matrix.m_BrdBox.GetY(), std::min( oy, m_matrix.m_BrdBox.GetBottom() ) );
     fy = std::max( m_matrix.m_BrdBox.GetY(), std::min( fy, m_matrix.m_BrdBox.GetBottom() ) );
 
-    LSET  layerMask;
+    LSET layerMask;
 
     if( aFootprint->GetLayer() == F_Cu )
         layerMask.set( F_Cu );
@@ -356,13 +356,13 @@ void AR_AUTOPLACER::genModuleOnRoutingMatrix( FOOTPRINT* aFootprint )
     // Trace pads + clearance areas.
     for( PAD* pad : aFootprint->Pads() )
     {
-        int margin = (m_matrix.m_GridRouting / 2) + pad->GetOwnClearance( pad->GetLayer() );
+        int margin = ( m_matrix.m_GridRouting / 2 ) + pad->GetOwnClearance( pad->GetLayer() );
         m_matrix.PlacePad( pad, CELL_IS_MODULE, margin, AR_MATRIX::WRITE_OR_CELL );
     }
 
     // Trace clearance.
     int margin = KiROUND( ( m_matrix.m_GridRouting * aFootprint->GetPadCount() ) / AR_GAIN );
-    m_matrix.CreateKeepOutRectangle( ox, oy, fx, fy, margin, AR_KEEPOUT_MARGIN , layerMask );
+    m_matrix.CreateKeepOutRectangle( ox, oy, fx, fy, margin, AR_KEEPOUT_MARGIN, layerMask );
 
     // Build the footprint courtyard
     buildFpAreas( aFootprint, margin );
@@ -379,7 +379,7 @@ int AR_AUTOPLACER::testRectangle( const BOX2I& aRect, int side )
     rect.Inflate( m_matrix.m_GridRouting / 2 );
 
     VECTOR2I start = rect.GetOrigin() - m_matrix.m_BrdBox.GetOrigin();
-    VECTOR2I end   = rect.GetEnd() - m_matrix.m_BrdBox.GetOrigin();
+    VECTOR2I end = rect.GetEnd() - m_matrix.m_BrdBox.GetOrigin();
 
     int row_min = start.y / m_matrix.m_GridRouting;
     int row_max = end.y / m_matrix.m_GridRouting;
@@ -406,7 +406,7 @@ int AR_AUTOPLACER::testRectangle( const BOX2I& aRect, int side )
             if( ( data & CELL_IS_ZONE ) == 0 )
                 return AR_OUT_OF_BOARD;
 
-            if( (data & CELL_IS_MODULE) )
+            if( ( data & CELL_IS_MODULE ) )
                 return AR_OCCUIPED_BY_MODULE;
         }
     }
@@ -466,7 +466,7 @@ int AR_AUTOPLACER::testFootprintOnBoard( FOOTPRINT* aFootprint, bool TstOtherSid
     }
 
     BOX2I fpBBox = aFootprint->GetBoundingBox( false );
-    fpBBox.Move( -1*aOffset );
+    fpBBox.Move( -1 * aOffset );
 
     int diag = testRectangle( fpBBox, side );
 
@@ -490,9 +490,9 @@ int AR_AUTOPLACER::testFootprintOnBoard( FOOTPRINT* aFootprint, bool TstOtherSid
 
 int AR_AUTOPLACER::getOptimalFPPlacement( FOOTPRINT* aFootprint )
 {
-    int      error = 1;
-    double   min_cost, curr_cost, Score;
-    bool     testOtherSide;
+    int    error = 1;
+    double min_cost, curr_cost, Score;
+    bool   testOtherSide;
 
     VECTOR2I lastPosOK = m_matrix.m_BrdBox.GetOrigin();
 
@@ -509,8 +509,8 @@ int AR_AUTOPLACER::getOptimalFPPlacement( FOOTPRINT* aFootprint )
     VECTOR2I initialPos = m_matrix.m_BrdBox.GetOrigin() - fpBBoxOrg;
 
     // Stay on grid.
-    initialPos.x    -= initialPos.x % m_matrix.m_GridRouting;
-    initialPos.y    -= initialPos.y % m_matrix.m_GridRouting;
+    initialPos.x -= initialPos.x % m_matrix.m_GridRouting;
+    initialPos.y -= initialPos.y % m_matrix.m_GridRouting;
 
     m_curPosition = initialPos;
     VECTOR2I fpOffset = fpPos - m_curPosition;
@@ -535,7 +535,7 @@ int AR_AUTOPLACER::getOptimalFPPlacement( FOOTPRINT* aFootprint )
     fpBBox.SetOrigin( fpBBoxOrg + m_curPosition );
 
     min_cost = -1.0;
-//    m_frame->SetStatusText( wxT( "Score ??, pos ??" ) );
+    //    m_frame->SetStatusText( wxT( "Score ??, pos ??" ) );
 
 
     for( ; m_curPosition.x < xylimit.x; m_curPosition.x += m_matrix.m_GridRouting )
@@ -544,22 +544,21 @@ int AR_AUTOPLACER::getOptimalFPPlacement( FOOTPRINT* aFootprint )
 
         for( ; m_curPosition.y < xylimit.y; m_curPosition.y += m_matrix.m_GridRouting )
         {
-
             fpBBox.SetOrigin( fpBBoxOrg + m_curPosition );
             fpOffset = fpPos - m_curPosition;
             int keepOutCost = testFootprintOnBoard( aFootprint, testOtherSide, fpOffset );
 
-            if( keepOutCost >= 0 )    // i.e. if the footprint can be put here
+            if( keepOutCost >= 0 ) // i.e. if the footprint can be put here
             {
                 error = 0;
                 // m_frame->build_ratsnest_footprint( aFootprint ); // fixme
-                curr_cost   = computePlacementRatsnestCost( aFootprint, fpOffset );
-                Score       = curr_cost + keepOutCost;
+                curr_cost = computePlacementRatsnestCost( aFootprint, fpOffset );
+                Score = curr_cost + keepOutCost;
 
-                if( (min_cost >= Score ) || (min_cost < 0 ) )
+                if( ( min_cost >= Score ) || ( min_cost < 0 ) )
                 {
-                    lastPosOK   = m_curPosition;
-                    min_cost    = Score;
+                    lastPosOK = m_curPosition;
+                    min_cost = Score;
                 }
             }
         }
@@ -580,21 +579,21 @@ const PAD* AR_AUTOPLACER::nearestPad( FOOTPRINT* aRefFP, PAD* aRefPad, const VEC
 
     for( FOOTPRINT* footprint : m_board->Footprints() )
     {
-        if ( footprint == aRefFP )
+        if( footprint == aRefFP )
             continue;
 
         if( !m_matrix.m_BrdBox.Contains( footprint->GetPosition() ) )
             continue;
 
-        for( PAD* pad: footprint->Pads() )
+        for( PAD* pad : footprint->Pads() )
         {
             if( pad->GetNetCode() != aRefPad->GetNetCode() || pad->GetNetCode() <= 0 )
                 continue;
 
-            auto dist = ( VECTOR2I( aRefPad->GetPosition() - aOffset ) -
-                          VECTOR2I( pad->GetPosition() ) ).EuclideanNorm();
+            auto dist =
+                    ( VECTOR2I( aRefPad->GetPosition() - aOffset ) - VECTOR2I( pad->GetPosition() ) ).EuclideanNorm();
 
-            if ( dist < nearestDist )
+            if( dist < nearestDist )
             {
                 nearestDist = dist;
                 nearest = pad;
@@ -617,8 +616,8 @@ double AR_AUTOPLACER::computePlacementRatsnestCost( FOOTPRINT* aFootprint, const
         if( !nearest )
             continue;
 
-        VECTOR2I start   = VECTOR2I( pad->GetPosition() ) - VECTOR2I(aOffset);
-        VECTOR2I end     = VECTOR2I( nearest->GetPosition() );
+        VECTOR2I start = VECTOR2I( pad->GetPosition() ) - VECTOR2I( aOffset );
+        VECTOR2I end = VECTOR2I( nearest->GetPosition() );
 
         //m_overlay->SetIsStroke( true );
         //m_overlay->SetStrokeColor( COLOR4D(0.0, 1.0, 0.0, 1.0) );
@@ -638,7 +637,7 @@ double AR_AUTOPLACER::computePlacementRatsnestCost( FOOTPRINT* aFootprint, const
         // and 0 for horizontal or vertical ratsnests.
         // For Horizontal and Vertical ratsnests, dy = 0;
         double conn_cost = hypot( dx, dy * 2.0 );
-        curr_cost += conn_cost;    // Total cost = sum of costs of each connection
+        curr_cost += conn_cost; // Total cost = sum of costs of each connection
     }
 
     return curr_cost;
@@ -687,14 +686,14 @@ FOOTPRINT* AR_AUTOPLACER::pickFootprint()
     {
         auto edges = m_connectivity->GetRatsnestForComponent( footprint, true );
 
-        footprint->SetFlag( edges.size() ) ;
+        footprint->SetFlag( edges.size() );
     }
 
     sort( fpList.begin(), fpList.end(), sortFootprintsByRatsnestSize );
 
     // Search for "best" footprint.
-    FOOTPRINT* bestFootprint  = nullptr;
-    FOOTPRINT* altFootprint   = nullptr;
+    FOOTPRINT* bestFootprint = nullptr;
+    FOOTPRINT* altFootprint = nullptr;
 
     for( FOOTPRINT* footprint : fpList )
     {
@@ -717,7 +716,7 @@ FOOTPRINT* AR_AUTOPLACER::pickFootprint()
 }
 
 
-void AR_AUTOPLACER::drawPlacementRoutingMatrix( )
+void AR_AUTOPLACER::drawPlacementRoutingMatrix()
 {
     // Draw the board free area
     m_overlay->Clear();
@@ -732,7 +731,7 @@ void AR_AUTOPLACER::drawPlacementRoutingMatrix( )
     {
         m_overlay->SetIsFill( true );
         m_overlay->SetIsStroke( false );
-        m_overlay->SetFillColor( COLOR4D(0.7, 0.0, 0.1, 0.2) );
+        m_overlay->SetFillColor( COLOR4D( 0.7, 0.0, 0.1, 0.2 ) );
         m_overlay->Polygon( freeArea );
     }
 
@@ -742,14 +741,13 @@ void AR_AUTOPLACER::drawPlacementRoutingMatrix( )
     // Draw the free polygon areas, bottom side:
     if( freeArea.OutlineCount() > 0 )
     {
-        m_overlay->SetFillColor( COLOR4D(0.0, 0.7, 0.0, 0.2) );
+        m_overlay->SetFillColor( COLOR4D( 0.0, 0.7, 0.0, 0.2 ) );
         m_overlay->Polygon( freeArea );
     }
 }
 
 
-AR_RESULT AR_AUTOPLACER::AutoplaceFootprints( std::vector<FOOTPRINT*>& aFootprints,
-                                              BOARD_COMMIT* aCommit,
+AR_RESULT AR_AUTOPLACER::AutoplaceFootprints( std::vector<FOOTPRINT*>& aFootprints, BOARD_COMMIT* aCommit,
                                               bool aPlaceOffboardModules )
 {
     VECTOR2I memopos;
@@ -765,7 +763,7 @@ AR_RESULT AR_AUTOPLACER::AutoplaceFootprints( std::vector<FOOTPRINT*>& aFootprin
         m_matrix.m_GridRouting = pcbIUScale.mmToIU( 0.25 );
 
     // Compute footprint parameters used in autoplace
-    if( genPlacementRoutingMatrix( ) == 0 )
+    if( genPlacementRoutingMatrix() == 0 )
         return AR_FAILURE;
 
     int placedCount = 0;
@@ -798,7 +796,7 @@ AR_RESULT AR_AUTOPLACER::AutoplaceFootprints( std::vector<FOOTPRINT*>& aFootprin
 
     for( FOOTPRINT* footprint : m_board->Footprints() )
     {
-        if( footprint->NeedsPlaced() )    // Erase from screen
+        if( footprint->NeedsPlaced() ) // Erase from screen
             placedCount++;
         else
             genModuleOnRoutingMatrix( footprint );
@@ -822,8 +820,7 @@ AR_RESULT AR_AUTOPLACER::AutoplaceFootprints( std::vector<FOOTPRINT*>& aFootprin
         // Display some info about activity, footprint placement can take a while:
 
         if( m_progressReporter )
-            m_progressReporter->SetTitle( wxString::Format( _( "Autoplacing %s" ),
-                                                            footprint->GetReference() ) );
+            m_progressReporter->SetTitle( wxString::Format( _( "Autoplacing %s" ), footprint->GetReference() ) );
 
         error = getOptimalFPPlacement( footprint );
 
@@ -845,7 +842,7 @@ AR_RESULT AR_AUTOPLACER::AutoplaceFootprints( std::vector<FOOTPRINT*>& aFootprin
         {
             m_progressReporter->AdvanceProgress();
 
-            if ( !m_progressReporter->KeepRefreshing( false ) )
+            if( !m_progressReporter->KeepRefreshing( false ) )
             {
                 cancelled = true;
                 break;

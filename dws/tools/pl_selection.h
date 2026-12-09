@@ -30,4 +30,4 @@ public:
     EDA_ITEM* GetTopLeftItem( bool onlyModules = false ) const override;
 };
 
-#endif  //  PL_SELECTION_H
+#endif //  PL_SELECTION_H

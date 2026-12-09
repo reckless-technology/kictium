@@ -38,8 +38,8 @@ static const wxChar* traceGalDispOpts = wxT( "KICAD_GAL_DISPLAY_OPTIONS" );
 
 
 GAL_DISPLAY_OPTIONS_IMPL::GAL_DISPLAY_OPTIONS_IMPL() :
-    GAL_DISPLAY_OPTIONS(),
-    m_dpi( { nullptr, nullptr } )
+        GAL_DISPLAY_OPTIONS(),
+        m_dpi( { nullptr, nullptr } )
 {
 }
 
@@ -77,8 +77,8 @@ void GAL_DISPLAY_OPTIONS_IMPL::ReadCommonConfig( COMMON_SETTINGS& aSettings, wxW
 }
 
 
-void GAL_DISPLAY_OPTIONS_IMPL::ReadConfig( COMMON_SETTINGS& aCommonConfig,
-                                           WINDOW_SETTINGS& aWindowConfig, wxWindow* aWindow )
+void GAL_DISPLAY_OPTIONS_IMPL::ReadConfig( COMMON_SETTINGS& aCommonConfig, WINDOW_SETTINGS& aWindowConfig,
+                                           wxWindow* aWindow )
 {
     wxLogTrace( traceGalDispOpts, wxS( "Reading common and app config" ) );
 

@@ -49,8 +49,7 @@ bool IsHeuristicParserWarning( const wxString& aMessage )
     return aMessage.Contains( wxS( "design rule set" ) )
            || aMessage.Contains( wxS( "inter-ruleset transition marker" ) )
            || aMessage.Contains( wxS( "no validated component boundaries found" ) )
-           || aMessage.Contains( wxS( "parse error" ) )
-           || aMessage.Contains( wxS( "parsing failed" ) )
+           || aMessage.Contains( wxS( "parse error" ) ) || aMessage.Contains( wxS( "parsing failed" ) )
            || aMessage.Contains( wxS( "outline traversal aborted" ) );
 }
 
@@ -61,8 +60,7 @@ public:
     std::vector<wxString> m_warnings;
 
 protected:
-    void DoLogRecord( wxLogLevel aLevel, const wxString& aMessage,
-                      const wxLogRecordInfo& ) override
+    void DoLogRecord( wxLogLevel aLevel, const wxString& aMessage, const wxLogRecordInfo& ) override
     {
         if( aLevel == wxLOG_Warning )
             m_warnings.push_back( aMessage );
@@ -407,10 +405,16 @@ int NormalizeDeg( double aDegrees )
 int DipXmlSpokeMode( std::string aSpoke )
 {
     aSpoke.erase( std::remove_if( aSpoke.begin(), aSpoke.end(),
-                                  []( unsigned char c ) { return std::isspace( c ) != 0; } ),
+                                  []( unsigned char c )
+                                  {
+                                      return std::isspace( c ) != 0;
+                                  } ),
                   aSpoke.end() );
     std::transform( aSpoke.begin(), aSpoke.end(), aSpoke.begin(),
-                    []( unsigned char c ) { return static_cast<char>( std::tolower( c ) ); } );
+                    []( unsigned char c )
+                    {
+                        return static_cast<char>( std::tolower( c ) );
+                    } );
 
     if( aSpoke == "direct" )
         return 0;
@@ -431,8 +435,7 @@ int DipXmlSpokeMode( std::string aSpoke )
 }
 
 
-ISLAND_REMOVAL_MODE DipXmlIslandModeToKiCad( bool aIslandRegion, bool aIslandInternal,
-                                             bool aIslandConnection )
+ISLAND_REMOVAL_MODE DipXmlIslandModeToKiCad( bool aIslandRegion, bool aIslandInternal, bool aIslandConnection )
 {
     if( aIslandInternal || aIslandConnection )
         return ISLAND_REMOVAL_MODE::ALWAYS;
@@ -493,10 +496,10 @@ struct DIPXML_BOARD_MODEL
     };
 
     std::vector<DIPXML_COPPER_POUR> copperPours;
-    int                              traceViaPointsRaw = 0;
-    int                              traceViaPointsStyleZeroRaw = 0;
-    int                              traceViaPointsUniqueNetPos = 0;
-    int                              viaComponentCount = 0;
+    int                             traceViaPointsRaw = 0;
+    int                             traceViaPointsStyleZeroRaw = 0;
+    int                             traceViaPointsUniqueNetPos = 0;
+    int                             viaComponentCount = 0;
 };
 
 
@@ -779,9 +782,9 @@ bool LoadDipXmlModel( const std::string& aPath, DIPXML_BOARD_MODEL& aOut )
                                 node->GetAttribute( wxT( "IslandRegion" ), wxT( "N" ) ).CmpNoCase( wxT( "Y" ) ) == 0;
                         pour.islandInternal =
                                 node->GetAttribute( wxT( "IslandInternal" ), wxT( "N" ) ).CmpNoCase( wxT( "Y" ) ) == 0;
-                        pour.islandConnection = node->GetAttribute( wxT( "IslandConnection" ), wxT( "N" ) )
-                                                        .CmpNoCase( wxT( "Y" ) )
-                                                == 0;
+                        pour.islandConnection =
+                                node->GetAttribute( wxT( "IslandConnection" ), wxT( "N" ) ).CmpNoCase( wxT( "Y" ) )
+                                == 0;
                         aOut.copperPours.push_back( pour );
                     }
                 }
@@ -1991,8 +1994,8 @@ BOOST_AUTO_TEST_CASE( ViewerExamplesOptional )
 
             wxString netName = pad->GetNet()->GetNetname();
 
-            if( netName != wxString( "GND" ) && netName != wxString( "3V3" )
-                && netName != wxString( "5V" ) && netName != wxString( "VCC" ) )
+            if( netName != wxString( "GND" ) && netName != wxString( "3V3" ) && netName != wxString( "5V" )
+                && netName != wxString( "VCC" ) )
             {
                 continue;
             }
@@ -2174,13 +2177,12 @@ BOOST_AUTO_TEST_CASE( ViewerExamplesDipXmlParityOptional )
 
         int expectedViaCount = model.traceViaPointsUniqueNetPos + model.viaComponentCount;
 
-        BOOST_CHECK_MESSAGE( importedViaCount == expectedViaCount,
-                             std::string( sample.dip ) + ": via parity mismatch; imported="
-                                     + std::to_string( importedViaCount )
-                                     + " expected(trace-via unique net+xy="
-                                     + std::to_string( model.traceViaPointsUniqueNetPos )
-                                     + ", standalone via components=" + std::to_string( model.viaComponentCount )
-                                     + ", trace-via raw points=" + std::to_string( model.traceViaPointsRaw ) + ")" );
+        BOOST_CHECK_MESSAGE(
+                importedViaCount == expectedViaCount,
+                std::string( sample.dip ) + ": via parity mismatch; imported=" + std::to_string( importedViaCount )
+                        + " expected(trace-via unique net+xy=" + std::to_string( model.traceViaPointsUniqueNetPos )
+                        + ", standalone via components=" + std::to_string( model.viaComponentCount )
+                        + ", trace-via raw points=" + std::to_string( model.traceViaPointsRaw ) + ")" );
 
         int                      comparedFootprints = 0;
         int                      footprintAngleMismatches = 0;
@@ -2305,19 +2307,19 @@ BOOST_AUTO_TEST_CASE( ViewerExamplesDipXmlParityOptional )
 
         if( !model.copperPours.empty() )
         {
-            std::map<std::string, std::vector<int>> expectedZonesByKey;
-            std::map<std::string, std::vector<int>> expectedZoneMinWidthsByKey;
-            std::map<std::string, std::vector<int>> expectedZoneConnectionsByKey;
-            std::map<std::string, std::vector<int>> expectedZoneSpokeWidthsByKey;
-            std::map<std::string, std::vector<int>> expectedZoneIslandModesByKey;
+            std::map<std::string, std::vector<int>>       expectedZonesByKey;
+            std::map<std::string, std::vector<int>>       expectedZoneMinWidthsByKey;
+            std::map<std::string, std::vector<int>>       expectedZoneConnectionsByKey;
+            std::map<std::string, std::vector<int>>       expectedZoneSpokeWidthsByKey;
+            std::map<std::string, std::vector<int>>       expectedZoneIslandModesByKey;
             std::map<std::string, std::vector<long long>> expectedZoneMinAreaByKey;
-            std::map<std::string, std::vector<int>> expectedZonePrioritiesByKey;
-            std::map<std::string, std::vector<int>> importedZonePrioritiesByKey;
-            std::map<std::string, std::vector<int>> importedZonesByKey;
-            std::map<std::string, std::vector<int>> importedZoneMinWidthsByKey;
-            std::map<std::string, std::vector<int>> importedZoneConnectionsByKey;
-            std::map<std::string, std::vector<int>> importedZoneSpokeWidthsByKey;
-            std::map<std::string, std::vector<int>> importedZoneIslandModesByKey;
+            std::map<std::string, std::vector<int>>       expectedZonePrioritiesByKey;
+            std::map<std::string, std::vector<int>>       importedZonePrioritiesByKey;
+            std::map<std::string, std::vector<int>>       importedZonesByKey;
+            std::map<std::string, std::vector<int>>       importedZoneMinWidthsByKey;
+            std::map<std::string, std::vector<int>>       importedZoneConnectionsByKey;
+            std::map<std::string, std::vector<int>>       importedZoneSpokeWidthsByKey;
+            std::map<std::string, std::vector<int>>       importedZoneIslandModesByKey;
             std::map<std::string, std::vector<long long>> importedZoneMinAreaByKey;
 
             for( const auto& pour : model.copperPours )
@@ -2340,14 +2342,13 @@ BOOST_AUTO_TEST_CASE( ViewerExamplesDipXmlParityOptional )
                 int connection = ( spokeMode == 0 ) ? 0 : 1;
                 expectedZoneConnectionsByKey[key].push_back( connection );
 
-                ISLAND_REMOVAL_MODE islandMode = DipXmlIslandModeToKiCad(
-                        pour.islandRegion, pour.islandInternal, pour.islandConnection );
+                ISLAND_REMOVAL_MODE islandMode =
+                        DipXmlIslandModeToKiCad( pour.islandRegion, pour.islandInternal, pour.islandConnection );
                 expectedZoneIslandModesByKey[key].push_back( static_cast<int>( islandMode ) );
 
                 if( islandMode == ISLAND_REMOVAL_MODE::AREA )
                 {
-                    expectedZoneMinAreaByKey[key].push_back(
-                            DipXmlMinimumAreaToKiCadIu2( pour.minimumAreaMm ) );
+                    expectedZoneMinAreaByKey[key].push_back( DipXmlMinimumAreaToKiCadIu2( pour.minimumAreaMm ) );
                 }
             }
 
@@ -2367,7 +2368,8 @@ BOOST_AUTO_TEST_CASE( ViewerExamplesDipXmlParityOptional )
                 std::string key = std::to_string( dipLayer ) + "|" + netName;
                 int         clearanceUm = static_cast<int>(
                         std::lround( pcbIUScale.IUTomm( zone->GetLocalClearance().value_or( 0 ) ) * 1000.0 ) );
-                int minWidthUm = static_cast<int>( std::lround( pcbIUScale.IUTomm( zone->GetMinThickness() ) * 1000.0 ) );
+                int minWidthUm =
+                        static_cast<int>( std::lround( pcbIUScale.IUTomm( zone->GetMinThickness() ) * 1000.0 ) );
                 int spokeWidthUm = static_cast<int>(
                         std::lround( pcbIUScale.IUTomm( zone->GetThermalReliefSpokeWidth() ) * 1000.0 ) );
                 int connection = zone->GetPadConnection() == ZONE_CONNECTION::FULL ? 0 : 1;
@@ -2439,12 +2441,9 @@ BOOST_AUTO_TEST_CASE( ViewerExamplesDipXmlParityOptional )
                 std::sort( expMinAreaVals.begin(), expMinAreaVals.end() );
                 std::sort( gotMinAreaVals.begin(), gotMinAreaVals.end() );
 
-                if( expVals.size() != gotVals.size()
-                    || expWidthVals.size() != gotWidthVals.size()
-                    || expConnVals.size() != gotConnVals.size()
-                    || expSpokeWidthVals.size() != gotSpokeWidthVals.size()
-                    || expIslandVals.size() != gotIslandVals.size()
-                    || expMinAreaVals.size() != gotMinAreaVals.size()
+                if( expVals.size() != gotVals.size() || expWidthVals.size() != gotWidthVals.size()
+                    || expConnVals.size() != gotConnVals.size() || expSpokeWidthVals.size() != gotSpokeWidthVals.size()
+                    || expIslandVals.size() != gotIslandVals.size() || expMinAreaVals.size() != gotMinAreaVals.size()
                     || expPriorityVals.size() != gotPriorityVals.size() )
                 {
                     zoneKeyMismatches++;
@@ -2617,7 +2616,8 @@ BOOST_AUTO_TEST_CASE( ViewerExamplesViaParityOptional )
 
         if( !std::filesystem::exists( dipPath ) || !std::filesystem::exists( xmlPath ) )
         {
-            BOOST_TEST_MESSAGE( "Skipping " + std::string( sample.dip ) + " via parity check; missing .dip or .dipxml" );
+            BOOST_TEST_MESSAGE( "Skipping " + std::string( sample.dip )
+                                + " via parity check; missing .dip or .dipxml" );
             continue;
         }
 
@@ -2637,15 +2637,13 @@ BOOST_AUTO_TEST_CASE( ViewerExamplesViaParityOptional )
 
         int expectedViaCount = model.traceViaPointsUniqueNetPos + model.viaComponentCount;
 
-        BOOST_CHECK_MESSAGE( importedViaCount == expectedViaCount,
-                             std::string( sample.dip ) + ": via parity mismatch; imported="
-                                     + std::to_string( importedViaCount )
-                                     + " expected(trace-via unique net+xy="
-                                     + std::to_string( model.traceViaPointsUniqueNetPos )
-                                     + ", standalone via components=" + std::to_string( model.viaComponentCount )
-                                     + ", trace-via raw points=" + std::to_string( model.traceViaPointsRaw )
-                                     + ", trace-via style0 raw="
-                                     + std::to_string( model.traceViaPointsStyleZeroRaw ) + ")" );
+        BOOST_CHECK_MESSAGE(
+                importedViaCount == expectedViaCount,
+                std::string( sample.dip ) + ": via parity mismatch; imported=" + std::to_string( importedViaCount )
+                        + " expected(trace-via unique net+xy=" + std::to_string( model.traceViaPointsUniqueNetPos )
+                        + ", standalone via components=" + std::to_string( model.viaComponentCount )
+                        + ", trace-via raw points=" + std::to_string( model.traceViaPointsRaw )
+                        + ", trace-via style0 raw=" + std::to_string( model.traceViaPointsStyleZeroRaw ) + ")" );
 
         if( sample.expectAllTraceViaStyleZero )
         {
@@ -2727,9 +2725,9 @@ BOOST_AUTO_TEST_CASE( ExternalCorpusImportOptional )
 
         for( const wxString& warning : capture.m_warnings )
         {
-            BOOST_CHECK_MESSAGE( !IsHeuristicParserWarning( warning ),
-                                 path.string() + ": unexpected heuristic parser warning: "
-                                         + std::string( warning.utf8_str() ) );
+            BOOST_CHECK_MESSAGE(
+                    !IsHeuristicParserWarning( warning ),
+                    path.string() + ": unexpected heuristic parser warning: " + std::string( warning.utf8_str() ) );
         }
 
         int outlineEndpoints = 0;
@@ -2757,9 +2755,8 @@ BOOST_AUTO_TEST_CASE( ExternalCorpusImportOptional )
  */
 BOOST_AUTO_TEST_CASE( ZoneDesignRulesValid )
 {
-    static const std::array<const char*, 5> boards = {
-        "z80_board.dip", "keyboard.dip", "logic_probe.dip", "project4.dip", "156bus_narrow.dip"
-    };
+    static const std::array<const char*, 5> boards = { "z80_board.dip", "keyboard.dip", "logic_probe.dip",
+                                                       "project4.dip", "156bus_narrow.dip" };
 
     int boardsWithRules = 0;
 
@@ -2783,13 +2780,11 @@ BOOST_AUTO_TEST_CASE( ZoneDesignRulesValid )
         BOOST_REQUIRE_NO_THROW( rulesParser.Parse( rules, &reporter ) );
         BOOST_CHECK_MESSAGE( !reporter.HasMessageOfSeverity( RPT_SEVERITY_ERROR | RPT_SEVERITY_WARNING ),
                              std::string( name ) + " rules should parse without error:\n"
-                                     + reporter.GetMessages().ToStdString() + "\n--- rules ---\n"
-                                     + dru.ToStdString() );
+                                     + reporter.GetMessages().ToStdString() + "\n--- rules ---\n" + dru.ToStdString() );
         BOOST_CHECK_GT( rules.size(), 0u );
     }
 
-    BOOST_CHECK_MESSAGE( boardsWithRules > 0,
-                         "Expected at least one committed board to generate zone DRC rules" );
+    BOOST_CHECK_MESSAGE( boardsWithRules > 0, "Expected at least one committed board to generate zone DRC rules" );
 }
 
 
@@ -2826,8 +2821,8 @@ BOOST_AUTO_TEST_CASE( ZoneDesignRulesParityOptional )
     BOOST_CHECK_MESSAGE( !reporter.HasMessageOfSeverity( RPT_SEVERITY_ERROR | RPT_SEVERITY_WARNING ),
                          "CNC rules should parse without error:\n" + reporter.GetMessages().ToStdString() );
 
-    int  edgeClearanceIU = 0;
-    int  solidViaRules = 0;
+    int edgeClearanceIU = 0;
+    int solidViaRules = 0;
 
     for( const std::shared_ptr<DRC_RULE>& rule : rules )
     {
@@ -2857,12 +2852,12 @@ BOOST_AUTO_TEST_CASE( PlacementRotationAngles )
 {
     struct CASE
     {
-        std::string file;
+        std::string                   file;
         std::map<std::string, double> expected; // refdes -> degrees
     };
 
     const std::vector<CASE> cases = {
-        { "rotate.dip",  { { "C1", 0.0 }, { "C2", 45.0 }, { "C3", 90.0 }, { "C4", 309.33 } } },
+        { "rotate.dip", { { "C1", 0.0 }, { "C2", 45.0 }, { "C3", 90.0 }, { "C4", 309.33 } } },
         { "rotate4.dip", { { "C1", 0.0 }, { "C2", 90.0 }, { "C3", 45.0 }, { "C4", 327.96 } } },
     };
 

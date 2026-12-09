@@ -182,24 +182,23 @@ wxString PCB_TEXT::GetShownText( RESOLUTION_CONTEXT aContext, int aDepth ) const
     const FOOTPRINT* parentFootprint = GetParentFootprint();
     const BOARD*     board = GetBoard();
 
-    std::function<bool( wxString* )> resolver =
-            [&]( wxString* token ) -> bool
-            {
-                if( token->IsSameAs( wxT( "LAYER" ) ) )
-                {
-                    *token = GetLayerName();
-                    return true;
-                }
+    std::function<bool( wxString* )> resolver = [&]( wxString* token ) -> bool
+    {
+        if( token->IsSameAs( wxT( "LAYER" ) ) )
+        {
+            *token = GetLayerName();
+            return true;
+        }
 
-                if( parentFootprint && parentFootprint->ResolveTextVar( token, aDepth + 1 ) )
-                    return true;
+        if( parentFootprint && parentFootprint->ResolveTextVar( token, aDepth + 1 ) )
+            return true;
 
-                // board can be null in some cases when saving a footprint in FP editor
-                if( board && board->ResolveTextVar( token, aDepth + 1 ) )
-                    return true;
+        // board can be null in some cases when saving a footprint in FP editor
+        if( board && board->ResolveTextVar( token, aDepth + 1 ) )
+            return true;
 
-                return false;
-            };
+        return false;
+    };
 
     wxString text = EDA_TEXT::GetShownText( aContext, aDepth );
 
@@ -707,7 +706,8 @@ void PCB_TEXT::swapData( BOARD_ITEM* aImage )
 }
 
 
-std::shared_ptr<SHAPE> PCB_TEXT::GetEffectiveShape( PCB_LAYER_ID aLayer [[maybe_unused]], FLASHING, DRC_CONSTRAINT_T ) const
+std::shared_ptr<SHAPE> PCB_TEXT::GetEffectiveShape( PCB_LAYER_ID aLayer [[maybe_unused]], FLASHING,
+                                                    DRC_CONSTRAINT_T ) const
 {
     if( IsKnockout() )
     {
@@ -722,20 +722,19 @@ std::shared_ptr<SHAPE> PCB_TEXT::GetEffectiveShape( PCB_LAYER_ID aLayer [[maybe_
 }
 
 
-const SHAPE_POLY_SET& PCB_TEXT::GetKnockoutCache( const KIFONT::FONT* aFont [[maybe_unused]], const wxString& forResolvedText,
-                                                  int aMaxError ) const
+const SHAPE_POLY_SET& PCB_TEXT::GetKnockoutCache( const KIFONT::FONT* aFont [[maybe_unused]],
+                                                  const wxString& forResolvedText, int aMaxError ) const
 {
     TEXT_ATTRIBUTES attrs = GetAttributes();
     attrs.m_Size = GetTextSize();
-    EDA_ANGLE       drawAngle = GetDrawRotation();
-    VECTOR2I        drawPos = GetDrawPos();
+    EDA_ANGLE drawAngle = GetDrawRotation();
+    VECTOR2I  drawPos = GetDrawPos();
 
     if( !m_knockout_cache )
         m_knockout_cache = std::make_unique<PCB_TEXT_KNOCKOUT_CACHE_DATA>();
 
     if( m_knockout_cache->cache.IsEmpty() || m_knockout_cache->text_attrs != attrs
-        || m_knockout_cache->text != forResolvedText
-        || m_knockout_cache->angle != drawAngle )
+        || m_knockout_cache->text != forResolvedText || m_knockout_cache->angle != drawAngle )
     {
         m_knockout_cache->cache.RemoveAllContours();
 
@@ -858,8 +857,9 @@ double PCB_TEXT::GetCoverageArea( int aTextMargin ) const
 }
 
 
-void PCB_TEXT::TransformShapeToPolygon( SHAPE_POLY_SET& aBuffer, PCB_LAYER_ID aLayer [[maybe_unused]], int aClearance, int aMaxError,
-                                        ERROR_LOC aErrorLoc, bool aIgnoreLineWidth [[maybe_unused]] ) const
+void PCB_TEXT::TransformShapeToPolygon( SHAPE_POLY_SET& aBuffer, PCB_LAYER_ID aLayer [[maybe_unused]], int aClearance,
+                                        int aMaxError, ERROR_LOC aErrorLoc,
+                                        bool aIgnoreLineWidth [[maybe_unused]] ) const
 {
     SHAPE_POLY_SET poly;
 
@@ -931,24 +931,23 @@ static struct PCB_TEXT_DESC
 
         propMgr.Mask( TYPE_HASH( PCB_TEXT ), TYPE_HASH( EDA_TEXT ), _HKI( "Color" ) );
 
-        propMgr.AddProperty( new PROPERTY<PCB_TEXT, bool, BOARD_ITEM>( _HKI( "Knockout" ),
-                    &BOARD_ITEM::SetIsKnockout, &BOARD_ITEM::IsKnockout ),
-                    _HKI( "Text Properties" ) )
+        propMgr.AddProperty( new PROPERTY<PCB_TEXT, bool, BOARD_ITEM>( _HKI( "Knockout" ), &BOARD_ITEM::SetIsKnockout,
+                                                                       &BOARD_ITEM::IsKnockout ),
+                             _HKI( "Text Properties" ) )
                 .SetIsCopyable();
 
-        propMgr.AddProperty( new PROPERTY<PCB_TEXT, bool, EDA_TEXT>( _HKI( "Keep Upright" ),
-                    &PCB_TEXT::SetKeepUpright, &PCB_TEXT::IsKeepUpright ),
-                    _HKI( "Text Properties" ) )
+        propMgr.AddProperty( new PROPERTY<PCB_TEXT, bool, EDA_TEXT>( _HKI( "Keep Upright" ), &PCB_TEXT::SetKeepUpright,
+                                                                     &PCB_TEXT::IsKeepUpright ),
+                             _HKI( "Text Properties" ) )
                 .SetIsCopyable();
 
-        auto isFootprintText =
-                []( INSPECTABLE* aItem ) -> bool
-                {
-                    if( PCB_TEXT* text = dynamic_cast<PCB_TEXT*>( aItem ) )
-                        return text->GetParentFootprint();
+        auto isFootprintText = []( INSPECTABLE* aItem ) -> bool
+        {
+            if( PCB_TEXT* text = dynamic_cast<PCB_TEXT*>( aItem ) )
+                return text->GetParentFootprint();
 
-                    return false;
-                };
+            return false;
+        };
 
         propMgr.OverrideAvailability( TYPE_HASH( PCB_TEXT ), TYPE_HASH( EDA_TEXT ), _HKI( "Keep Upright" ),
                                       isFootprintText );

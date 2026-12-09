@@ -44,8 +44,7 @@ struct DRC_COPPER_THIEVING_FIXTURE
  * in drc_cache_generator and drc_test_provider_connectivity.  Verify that a
  * thieving zone produces zero isolated-copper violations.
  */
-BOOST_FIXTURE_TEST_CASE( ThievingZoneProducesNoIsolatedCopperViolations,
-                         DRC_COPPER_THIEVING_FIXTURE )
+BOOST_FIXTURE_TEST_CASE( ThievingZoneProducesNoIsolatedCopperViolations, DRC_COPPER_THIEVING_FIXTURE )
 {
     m_board = KI_TEST::RequireBoardFromPcbnewQAData( "drc_copper_thieving/copper_thieving.kicad_pcb" );
 
@@ -58,7 +57,7 @@ BOOST_FIXTURE_TEST_CASE( ThievingZoneProducesNoIsolatedCopperViolations,
     BOOST_REQUIRE( zone->GetFillMode() == ZONE_FILL_MODE::COPPER_THIEVING );
     BOOST_REQUIRE_GT( zone->GetFilledPolysList( F_Cu )->OutlineCount(), 1 );
 
-    int isolatedCount = 0;
+    int                    isolatedCount = 0;
     BOARD_DESIGN_SETTINGS& bds = m_board->GetDesignSettings();
 
     // The QA loader does not wire up the DRC engine the way board_loader.cpp does.
@@ -72,7 +71,7 @@ BOOST_FIXTURE_TEST_CASE( ThievingZoneProducesNoIsolatedCopperViolations,
     for( int code = 0; code < DRCE_LAST; ++code )
     {
         if( code != DRCE_ISOLATED_COPPER )
-            bds.m_DRCSeverities[ code ] = SEVERITY::RPT_SEVERITY_IGNORE;
+            bds.m_DRCSeverities[code] = SEVERITY::RPT_SEVERITY_IGNORE;
     }
 
     bds.m_DRCEngine->SetViolationHandler(

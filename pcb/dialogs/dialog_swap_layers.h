@@ -29,8 +29,7 @@ class LAYER_GRID_TABLE;
 class DIALOG_SWAP_LAYERS : public DIALOG_SWAP_LAYERS_BASE
 {
 public:
-    DIALOG_SWAP_LAYERS( PCB_BASE_EDIT_FRAME* aParent,
-                        std::map<PCB_LAYER_ID, PCB_LAYER_ID>& aArray );
+    DIALOG_SWAP_LAYERS( PCB_BASE_EDIT_FRAME* aParent, std::map<PCB_LAYER_ID, PCB_LAYER_ID>& aArray );
     ~DIALOG_SWAP_LAYERS() override;
 
 private:
@@ -45,7 +44,7 @@ private:
     PCB_BASE_EDIT_FRAME*                  m_parent;
     std::map<PCB_LAYER_ID, PCB_LAYER_ID>& m_layerMap;
 
-    LAYER_GRID_TABLE*                     m_gridTable;
+    LAYER_GRID_TABLE* m_gridTable;
 };
 
-#endif  // DIALOG_SWAP_LAYERS_H
+#endif // DIALOG_SWAP_LAYERS_H

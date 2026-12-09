@@ -90,7 +90,7 @@ bool PANEL_3D_DISPLAY_OPTIONS::TransferDataFromWindow()
 void PANEL_3D_DISPLAY_OPTIONS::ResetPanel()
 {
     EDA_3D_VIEWER_SETTINGS cfg;
-    cfg.Load();                     // Loading without a file will init to defaults
+    cfg.Load(); // Loading without a file will init to defaults
 
     loadViewSettings( &cfg );
 }

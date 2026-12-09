@@ -31,8 +31,8 @@ class DIALOG_PLUGIN_OPTIONS : public DIALOG_PLUGIN_OPTIONS_BASE
 {
 public:
     DIALOG_PLUGIN_OPTIONS( wxWindow* aParent, const wxString& aNickname,
-                           const std::map<std::string, UTF8>& aPluginOptions,
-                           const wxString& aFormattedOptions, wxString* aResult );
+                           const std::map<std::string, UTF8>& aPluginOptions, const wxString& aFormattedOptions,
+                           wxString* aResult );
 
     ~DIALOG_PLUGIN_OPTIONS() override;
 
@@ -41,11 +41,11 @@ public:
     bool TransferDataFromWindow() override;
 
 private:
-    const wxString& m_callers_options;
-    wxString*       m_result;
+    const wxString&             m_callers_options;
+    wxString*                   m_result;
     std::map<std::string, UTF8> m_choices;
-    wxString        m_initial_help;
-    bool            m_grid_widths_dirty;
+    wxString                    m_initial_help;
+    bool                        m_grid_widths_dirty;
 
     int appendRow();
 
@@ -71,4 +71,3 @@ private:
 
 
 #endif // _DIALOG_PLUGIN_OPTIONS_H_
-

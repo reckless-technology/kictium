@@ -76,14 +76,13 @@ bool CN_CONNECTIVITY_ALGO::Remove( BOARD_ITEM* aItem )
         if( m_itemMap.find( aItem ) != m_itemMap.end() ) // prevent double deletion
         {
             m_itemMap[aItem].MarkItemsAsInvalid();
-            m_itemMap.erase ( aItem );
+            m_itemMap.erase( aItem );
             m_itemList.SetDirty( true );
             anythingDeleted = true;
         }
         break;
 
-    default:
-        return false;
+    default: return false;
     }
 
 
@@ -117,23 +116,20 @@ void CN_CONNECTIVITY_ALGO::markItemNetAsDirty( const BOARD_ITEM* aItem )
 
 bool CN_CONNECTIVITY_ALGO::Add( BOARD_ITEM* aItem )
 {
-    auto alreadyAdded =
-            [this]( BOARD_ITEM* item )
-            {
-                auto it = m_itemMap.find( item );
+    auto alreadyAdded = [this]( BOARD_ITEM* item )
+    {
+        auto it = m_itemMap.find( item );
 
-                if( it == m_itemMap.end() )
-                    return false;
+        if( it == m_itemMap.end() )
+            return false;
 
-                // Don't be fooled by an empty ITEM_MAP_ENTRY auto-created by operator[].
-                return !it->second.GetItems().empty();
-            };
+        // Don't be fooled by an empty ITEM_MAP_ENTRY auto-created by operator[].
+        return !it->second.GetItems().empty();
+    };
 
     switch( aItem->Type() )
     {
-    case PCB_NETINFO_T:
-        MarkNetAsDirty( static_cast<NETINFO_ITEM*>( aItem )->GetNetCode() );
-        break;
+    case PCB_NETINFO_T: MarkNetAsDirty( static_cast<NETINFO_ITEM*>( aItem )->GetNetCode() ); break;
 
     case PCB_FOOTPRINT_T:
     {
@@ -221,7 +217,7 @@ bool CN_CONNECTIVITY_ALGO::Add( BOARD_ITEM* aItem )
         // Don't check for connections on layers that only exist in the zone but
         // were disabled in the board
         BOARD* board = zone->GetBoard();
-        LSET layerset = board->GetEnabledLayers() & zone->GetLayerSet();
+        LSET   layerset = board->GetEnabledLayers() & zone->GetLayerSet();
 
         layerset.RunOnLayers(
                 [&]( PCB_LAYER_ID layer )
@@ -233,8 +229,7 @@ bool CN_CONNECTIVITY_ALGO::Add( BOARD_ITEM* aItem )
         break;
     }
 
-    default:
-        return false;
+    default: return false;
     }
 
     markItemNetAsDirty( aItem );
@@ -274,10 +269,10 @@ void CN_CONNECTIVITY_ALGO::searchConnections()
     PROF_TIMER search_basic( "search-basic" );
 #endif
 
-    thread_pool& tp = GetKiCadThreadPool();
+    thread_pool&          tp = GetKiCadThreadPool();
     std::vector<CN_ITEM*> dirtyItems;
     std::copy_if( m_itemList.begin(), m_itemList.end(), std::back_inserter( dirtyItems ),
-                  [] ( CN_ITEM* aItem )
+                  []( CN_ITEM* aItem )
                   {
                       return aItem->Dirty();
                   } );
@@ -296,22 +291,23 @@ void CN_CONNECTIVITY_ALGO::searchConnections()
         // Vias connected to zones have their net codes updated after all parallel work
         // completes, but only if the via has no higher-priority connections (tracks, pads).
         std::vector<std::pair<CN_ITEM*, int>> deferredNetCodes;
-        std::mutex deferredNetCodesMutex;
+        std::mutex                            deferredNetCodesMutex;
 
         // One task per item made the queue and its futures cost more than the searches they
         // carried, so hand the pool blocks of items instead.
-        auto returns = tp.submit_loop( size_t( 0 ), dirtyItems.size(),
-                [&dirtyItems, this, &deferredNetCodes, &deferredNetCodesMutex]( const size_t ii )
-                {
-                    if( m_progressReporter && m_progressReporter->IsCancelled() )
-                        return;
+        auto returns =
+                tp.submit_loop( size_t( 0 ), dirtyItems.size(),
+                                [&dirtyItems, this, &deferredNetCodes, &deferredNetCodesMutex]( const size_t ii )
+                                {
+                                    if( m_progressReporter && m_progressReporter->IsCancelled() )
+                                        return;
 
-                    CN_VISITOR visitor( dirtyItems[ii], &deferredNetCodes, &deferredNetCodesMutex );
-                    m_itemList.FindNearby( dirtyItems[ii], visitor );
+                                    CN_VISITOR visitor( dirtyItems[ii], &deferredNetCodes, &deferredNetCodesMutex );
+                                    m_itemList.FindNearby( dirtyItems[ii], visitor );
 
-                    if( m_progressReporter )
-                        m_progressReporter->AdvanceProgress();
-                } );
+                                    if( m_progressReporter )
+                                        m_progressReporter->AdvanceProgress();
+                                } );
 
         // Here we balance returns with a 250ms timeout to allow UI updating
         while( !returns.wait_for( std::chrono::milliseconds( 250 ) ) )
@@ -334,7 +330,10 @@ void CN_CONNECTIVITY_ALGO::searchConnections()
         // deterministic choice (lowest net code) when the current net no longer touches
         // any zone.
         std::sort( deferredNetCodes.begin(), deferredNetCodes.end(),
-                   []( const auto& a, const auto& b ) { return a.first < b.first; } );
+                   []( const auto& a, const auto& b )
+                   {
+                       return a.first < b.first;
+                   } );
 
         for( auto it = deferredNetCodes.begin(); it != deferredNetCodes.end(); )
         {
@@ -383,7 +382,7 @@ void CN_CONNECTIVITY_ALGO::searchConnections()
     }
 
 #ifdef PROFILE
-        search_basic.Show();
+    search_basic.Show();
 #endif
 
     m_itemList.ClearDirtyFlags();
@@ -396,8 +395,8 @@ const CN_CONNECTIVITY_ALGO::CLUSTERS CN_CONNECTIVITY_ALGO::SearchClusters( CLUST
 }
 
 
-const CN_CONNECTIVITY_ALGO::CLUSTERS
-CN_CONNECTIVITY_ALGO::SearchClusters( CLUSTER_SEARCH_MODE aMode, bool aExcludeZones, int aSingleNet )
+const CN_CONNECTIVITY_ALGO::CLUSTERS CN_CONNECTIVITY_ALGO::SearchClusters( CLUSTER_SEARCH_MODE aMode,
+                                                                           bool aExcludeZones, int aSingleNet )
 {
     bool withinAnyNet = ( aMode != CSM_PROPAGATE );
 
@@ -420,8 +419,7 @@ CN_CONNECTIVITY_ALGO::SearchClusters( CLUSTER_SEARCH_MODE aMode, bool aExcludeZo
 
     for( CN_ITEM* item : m_itemList )
     {
-        bool participates = item->Valid()
-                            && !( withinAnyNet && item->Net() <= 0 )
+        bool participates = item->Valid() && !( withinAnyNet && item->Net() <= 0 )
                             && !( withinAnyNet && aSingleNet >= 0 && item->Net() != aSingleNet )
                             && !( aExcludeZones && item->Parent()->Type() == PCB_ZONE_T );
 
@@ -535,7 +533,7 @@ void CN_CONNECTIVITY_ALGO::Build( BOARD* aBoard, PROGRESS_REPORTER* aReporter )
             // Don't check for connections on layers that only exist in the zone but
             // were disabled in the board
             BOARD* board = zone->GetBoard();
-            LSET layerset = board->GetEnabledLayers() & zone->GetLayerSet() & LSET::AllCuMask();
+            LSET   layerset = board->GetEnabledLayers() & zone->GetLayerSet() & LSET::AllCuMask();
 
             layerset.RunOnLayers(
                     [&]( PCB_LAYER_ID layer )
@@ -551,33 +549,33 @@ void CN_CONNECTIVITY_ALGO::Build( BOARD* aBoard, PROGRESS_REPORTER* aReporter )
     int    progressDelta = 50;
     double size = 0.0;
 
-    size += zitems.size();        // Once for building RTrees
-    size += zitems.size();        // Once for adding to connectivity
+    size += zitems.size(); // Once for building RTrees
+    size += zitems.size(); // Once for adding to connectivity
     size += aBoard->Tracks().size();
     size += aBoard->Drawings().size();
 
     for( FOOTPRINT* footprint : aBoard->Footprints() )
         size += footprint->Pads().size();
 
-    size *= 1.5;                  // Our caller gets the other third of the progress bar
+    size *= 1.5; // Our caller gets the other third of the progress bar
 
     progressDelta = std::max( progressDelta, (int) size / 4 );
 
-    auto report =
-            [&]( int progress )
-            {
-                if( aReporter && ( progress % progressDelta ) == 0 )
-                {
-                    aReporter->SetCurrentProgress( progress / size );
-                    aReporter->KeepRefreshing( false );
-                }
-            };
+    auto report = [&]( int progress )
+    {
+        if( aReporter && ( progress % progressDelta ) == 0 )
+        {
+            aReporter->SetCurrentProgress( progress / size );
+            aReporter->KeepRefreshing( false );
+        }
+    };
 
     // Generate RTrees for CN_ZONE_LAYER items (in parallel)
     //
     thread_pool& tp = GetKiCadThreadPool();
     // Extra blocks let the pool balance islands with different fill sizes
-    auto returns = tp.submit_loop( size_t( 0 ), zitems.size(),
+    auto returns = tp.submit_loop(
+            size_t( 0 ), zitems.size(),
             [aReporter, &zitems]( const size_t ii )
             {
                 try
@@ -594,7 +592,8 @@ void CN_CONNECTIVITY_ALGO::Build( BOARD* aBoard, PROGRESS_REPORTER* aReporter )
                 {
                     // Preserve per-island failure isolation within a shared task
                 }
-            }, 4 * tp.get_thread_count() );
+            },
+            4 * tp.get_thread_count() );
 
     try
     {
@@ -618,7 +617,7 @@ void CN_CONNECTIVITY_ALGO::Build( BOARD* aBoard, PROGRESS_REPORTER* aReporter )
     for( CN_ZONE_LAYER* zitem : zitems )
     {
         m_itemList.Add( zitem );
-        m_itemMap[ zitem->Parent() ].Link( zitem );
+        m_itemMap[zitem->Parent()].Link( zitem );
         report( ++ii );
     }
 
@@ -657,7 +656,7 @@ void CN_CONNECTIVITY_ALGO::Build( BOARD* aBoard, PROGRESS_REPORTER* aReporter )
 
 
 void CN_CONNECTIVITY_ALGO::LocalBuild( const std::shared_ptr<CONNECTIVITY_DATA>& aGlobalConnectivity,
-                                       const std::vector<BOARD_ITEM*>& aLocalItems )
+                                       const std::vector<BOARD_ITEM*>&           aLocalItems )
 {
     m_isLocal = true;
     m_globalConnectivityData = aGlobalConnectivity;
@@ -671,12 +670,9 @@ void CN_CONNECTIVITY_ALGO::LocalBuild( const std::shared_ptr<CONNECTIVITY_DATA>&
         case PCB_VIA_T:
         case PCB_PAD_T:
         case PCB_FOOTPRINT_T:
-        case PCB_SHAPE_T:
-            Add( item );
-            break;
+        case PCB_SHAPE_T: Add( item ); break;
 
-        default:
-            break;
+        default: break;
         }
     }
 }
@@ -690,8 +686,7 @@ void CN_CONNECTIVITY_ALGO::propagateConnections( BOARD_COMMIT* aCommit )
         {
             // Conflicting pads in cluster: we don't know the user's intent so best to do
             // nothing.
-            wxLogTrace( wxT( "CN" ), wxT( "Conflicting pads in cluster %p; skipping propagation" ),
-                        cluster.get() );
+            wxLogTrace( wxT( "CN" ), wxT( "Conflicting pads in cluster %p; skipping propagation" ), cluster.get() );
         }
         else if( cluster->HasValidNet() )
         {
@@ -701,8 +696,7 @@ void CN_CONNECTIVITY_ALGO::propagateConnections( BOARD_COMMIT* aCommit )
 
             for( CN_ITEM* item : *cluster )
             {
-                if( item->Valid() && item->CanChangeNet()
-                        && item->Parent()->GetNetCode() != cluster->OriginNet() )
+                if( item->Valid() && item->CanChangeNet() && item->Parent()->GetNetCode() != cluster->OriginNet() )
                 {
                     MarkNetAsDirty( item->Parent()->GetNetCode() );
                     MarkNetAsDirty( cluster->OriginNet() );
@@ -717,21 +711,17 @@ void CN_CONNECTIVITY_ALGO::propagateConnections( BOARD_COMMIT* aCommit )
 
             if( n_changed )
             {
-                wxLogTrace( wxT( "CN" ), wxT( "Cluster %p: net: %d %s" ),
-                            cluster.get(),
-                            cluster->OriginNet(),
+                wxLogTrace( wxT( "CN" ), wxT( "Cluster %p: net: %d %s" ), cluster.get(), cluster->OriginNet(),
                             (const char*) cluster->OriginNetName().c_str() );
             }
             else
             {
-                wxLogTrace( wxT( "CN" ), wxT( "Cluster %p: no changeable items to propagate to" ),
-                            cluster.get() );
+                wxLogTrace( wxT( "CN" ), wxT( "Cluster %p: no changeable items to propagate to" ), cluster.get() );
             }
         }
         else
         {
-            wxLogTrace( wxT( "CN" ), wxT( "Cluster %p: connected to unused net" ),
-                        cluster.get() );
+            wxLogTrace( wxT( "CN" ), wxT( "Cluster %p: connected to unused net" ), cluster.get() );
         }
     }
 }
@@ -755,7 +745,7 @@ void CN_CONNECTIVITY_ALGO::FillIsolatedIslandsMap( std::map<ZONE*, std::map<PCB_
 
     if( !aConnectivityAlreadyRebuilt )
     {
-        for( const auto& [ zone, islands ] : aMap )
+        for( const auto& [zone, islands] : aMap )
         {
             Remove( zone );
             Add( zone );
@@ -782,10 +772,9 @@ void CN_CONNECTIVITY_ALGO::FillIsolatedIslandsMap( std::map<ZONE*, std::map<PCB_
         bool           m_orphaned;
     };
 
-    std::unordered_map<const BOARD_ITEM*, std::map<PCB_LAYER_ID, std::vector<ZONE_CLUSTER_ITEM>>>
-            zoneItems;
+    std::unordered_map<const BOARD_ITEM*, std::map<PCB_LAYER_ID, std::vector<ZONE_CLUSTER_ITEM>>> zoneItems;
 
-    for( const auto& [ zone, zoneIslands ] : aMap )
+    for( const auto& [zone, zoneIslands] : aMap )
         zoneItems[zone];
 
     for( const std::shared_ptr<CN_CLUSTER>& cluster : m_connClusters )
@@ -798,17 +787,16 @@ void CN_CONNECTIVITY_ALGO::FillIsolatedIslandsMap( std::map<ZONE*, std::map<PCB_
 
             if( it != zoneItems.end() )
             {
-                it->second[item->GetBoardLayer()].push_back(
-                        { static_cast<CN_ZONE_LAYER*>( item ), orphaned } );
+                it->second[item->GetBoardLayer()].push_back( { static_cast<CN_ZONE_LAYER*>( item ), orphaned } );
             }
         }
     }
 
-    for( auto& [ zone, zoneIslands ] : aMap )
+    for( auto& [zone, zoneIslands] : aMap )
     {
         const auto& layerItems = zoneItems[zone];
 
-        for( auto& [ layer, layerIslands ] : zoneIslands )
+        for( auto& [layer, layerIslands] : zoneIslands )
         {
             if( zone->GetFilledPolysList( layer )->IsEmpty() )
                 continue;
@@ -879,28 +867,26 @@ void CN_VISITOR::checkZoneItemConnection( CN_ZONE_LAYER* aZoneLayer, CN_ITEM* aI
     if( !item->IsOnLayer( layer ) )
         return;
 
-    auto connect =
-            [&]()
-            {
-                // We don't propagate nets from zones, so via-zone net changes are deferred
-                // and applied only if the via has no higher-priority connections (tracks, pads).
-                if( aItem->Parent()->Type() == PCB_VIA_T && aItem->CanChangeNet() )
-                {
-                    std::lock_guard<std::mutex> lock( *m_deferredNetCodesMutex );
-                    m_deferredNetCodes->emplace_back( aItem, aZoneLayer->Net() );
-                }
+    auto connect = [&]()
+    {
+        // We don't propagate nets from zones, so via-zone net changes are deferred
+        // and applied only if the via has no higher-priority connections (tracks, pads).
+        if( aItem->Parent()->Type() == PCB_VIA_T && aItem->CanChangeNet() )
+        {
+            std::lock_guard<std::mutex> lock( *m_deferredNetCodesMutex );
+            m_deferredNetCodes->emplace_back( aItem, aZoneLayer->Net() );
+        }
 
-                aZoneLayer->Connect( aItem );
-                aItem->Connect( aZoneLayer );
-            };
+        aZoneLayer->Connect( aItem );
+        aItem->Connect( aZoneLayer );
+    };
 
     // Try quick checks first...
     if( item->Type() == PCB_PAD_T )
     {
         PAD* pad = static_cast<PAD*>( item );
 
-        if( pad->ConditionallyFlashed( layer )
-            && pad->GetZoneLayerOverride( layer ) == ZLO_FORCE_NO_ZONE_CONNECTION )
+        if( pad->ConditionallyFlashed( layer ) && pad->GetZoneLayerOverride( layer ) == ZLO_FORCE_NO_ZONE_CONNECTION )
         {
             return;
         }
@@ -913,8 +899,7 @@ void CN_VISITOR::checkZoneItemConnection( CN_ZONE_LAYER* aZoneLayer, CN_ITEM* aI
     {
         PCB_VIA* via = static_cast<PCB_VIA*>( item );
 
-        if( via->ConditionallyFlashed( layer )
-            && via->GetZoneLayerOverride( layer ) == ZLO_FORCE_NO_ZONE_CONNECTION )
+        if( via->ConditionallyFlashed( layer ) && via->GetZoneLayerOverride( layer ) == ZLO_FORCE_NO_ZONE_CONNECTION )
         {
             return;
         }
@@ -1044,10 +1029,9 @@ bool CN_VISITOR::operator()( CN_ITEM* aCandidate )
         return true;
 
     // We should handle zone-zone connection separately
-    if ( parentA->Type() == PCB_ZONE_T && parentB->Type() == PCB_ZONE_T )
+    if( parentA->Type() == PCB_ZONE_T && parentB->Type() == PCB_ZONE_T )
     {
-        checkZoneZoneConnection( static_cast<CN_ZONE_LAYER*>( m_item ),
-                                 static_cast<CN_ZONE_LAYER*>( aCandidate ) );
+        checkZoneZoneConnection( static_cast<CN_ZONE_LAYER*>( m_item ), static_cast<CN_ZONE_LAYER*>( aCandidate ) );
         return true;
     }
 
@@ -1088,7 +1072,6 @@ void CN_CONNECTIVITY_ALGO::Clear()
     m_connClusters.clear();
     m_itemMap.clear();
     m_itemList.Clear();
-
 }
 
 void CN_CONNECTIVITY_ALGO::SetProgressReporter( PROGRESS_REPORTER* aReporter )
@@ -1111,7 +1094,7 @@ void CN_CONNECTIVITY_ALGO::updateJumperPads()
 
         FOOTPRINT* fp = pad->GetParentFootprint();
 
-        padsByFootprint[fp][ pad->GetNumber() ].emplace_back( item );
+        padsByFootprint[fp][pad->GetNumber()].emplace_back( item );
     }
 
     for( auto& [footprint, padsMap] : padsByFootprint )

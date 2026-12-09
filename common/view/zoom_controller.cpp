@@ -56,15 +56,12 @@ static double notchCount( int aRotation, int aWheelDelta )
 class SIMPLE_TIMESTAMPER : public ACCELERATING_ZOOM_CONTROLLER::TIMESTAMP_PROVIDER
 {
 public:
-    ACCELERATING_ZOOM_CONTROLLER::TIME_PT GetTimestamp() override
-    {
-        return ACCELERATING_ZOOM_CONTROLLER::CLOCK::now();
-    }
+    ACCELERATING_ZOOM_CONTROLLER::TIME_PT GetTimestamp() override { return ACCELERATING_ZOOM_CONTROLLER::CLOCK::now(); }
 };
 
 
-ACCELERATING_ZOOM_CONTROLLER::ACCELERATING_ZOOM_CONTROLLER(
-        double aScale, const TIMEOUT& aAccTimeout, TIMESTAMP_PROVIDER* aTimestampProv ) :
+ACCELERATING_ZOOM_CONTROLLER::ACCELERATING_ZOOM_CONTROLLER( double aScale, const TIMEOUT& aAccTimeout,
+                                                            TIMESTAMP_PROVIDER* aTimestampProv ) :
         m_accTimeout( aAccTimeout ),
         m_scale( aScale )
 {
@@ -92,14 +89,12 @@ double ACCELERATING_ZOOM_CONTROLLER::GetScaleForRotation( int aRotation, int aWh
 
     m_prevTimestamp = timestamp;
 
-    wxLogTrace( traceZoomScroll,
-            wxString::Format( "Rot %d, time diff: %ldms", aRotation, (long)timeDiff.count() ) );
+    wxLogTrace( traceZoomScroll, wxString::Format( "Rot %d, time diff: %ldms", aRotation, (long) timeDiff.count() ) );
 
     double zoomScale;
 
     // Set scaling speed depending on scroll wheel event interval
-    if( timeDiff < m_accTimeout
-        && ( (aRotation > 0) == m_prevRotationPositive ) )
+    if( timeDiff < m_accTimeout && ( ( aRotation > 0 ) == m_prevRotationPositive ) )
     {
         zoomScale = ( 2.05 * m_scale / 5.0 ) - timeDiff / m_accTimeout;
 
@@ -128,11 +123,12 @@ double ACCELERATING_ZOOM_CONTROLLER::GetScaleForRotation( int aRotation, int aWh
 // (undefined reference to ACCELERATING_ZOOM_CONTROLLER::DEFAULT_TIMEOUT
 // and GAL_API CONSTANT_ZOOM_CONTROLLER::MSW_SCALE)
 constexpr ACCELERATING_ZOOM_CONTROLLER::TIMEOUT ACCELERATING_ZOOM_CONTROLLER::DEFAULT_TIMEOUT;
-constexpr double GAL_API CONSTANT_ZOOM_CONTROLLER::MSW_SCALE;
+constexpr double GAL_API                        CONSTANT_ZOOM_CONTROLLER::MSW_SCALE;
 #endif
 
 
-CONSTANT_ZOOM_CONTROLLER::CONSTANT_ZOOM_CONTROLLER( double aScale ) : m_scale( aScale )
+CONSTANT_ZOOM_CONTROLLER::CONSTANT_ZOOM_CONTROLLER( double aScale ) :
+        m_scale( aScale )
 {
 }
 

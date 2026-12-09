@@ -23,7 +23,7 @@
 #include <limits>
 
 #include <base_units.h>
-#include <math/util.h>      // for KiROUND
+#include <math/util.h> // for KiROUND
 
 #include <gerbview.h>
 #include <gerber_file_image.h>
@@ -34,11 +34,11 @@
 #include <gbr_metadata.h>
 #include <wx/log.h>
 
-extern int ReadInt( char*& text, bool aSkipSeparator = true );
+extern int    ReadInt( char*& text, bool aSkipSeparator = true );
 extern double ReadDouble( char*& text, bool aSkipSeparator = true );
 
 
-#define CODE( x, y ) ( ( (x) << 8 ) + (y) )
+#define CODE( x, y ) ( ( ( x ) << 8 ) + ( y ) )
 
 // See rs274xrevd_e.pdf, table 1: RS-274X parameters order of entry
 // in gerber files, when a coordinate is given (like X78Y600 or I0J80):
@@ -51,29 +51,30 @@ extern double ReadDouble( char*& text, bool aSkipSeparator = true );
 //  Layer is just a set of data blocks with their parameters. An image can have more than one
 //   layer so a gerber layer is not like a board layer or the graphic layers used in GerbView
 //   to show a file.
-enum RS274X_PARAMETERS {
+enum RS274X_PARAMETERS
+{
     // Directive parameters: single usage recommended
     // Must be at the beginning of the file
-    AXIS_SELECT   = CODE( 'A', 'S' ),           // Default: A=X, B=Y
-    FORMAT_STATEMENT = CODE( 'F', 'S' ),        // no default: this command must exists
-    MIRROR_IMAGE  = CODE( 'M', 'I' ),           // Default: mo mirror
-    MODE_OF_UNITS = CODE( 'M', 'O' ),           // Default:  inch
-    INCH   = CODE( 'I', 'N' ),
+    AXIS_SELECT = CODE( 'A', 'S' ),      // Default: A=X, B=Y
+    FORMAT_STATEMENT = CODE( 'F', 'S' ), // no default: this command must exists
+    MIRROR_IMAGE = CODE( 'M', 'I' ),     // Default: mo mirror
+    MODE_OF_UNITS = CODE( 'M', 'O' ),    // Default:  inch
+    INCH = CODE( 'I', 'N' ),
     MILLIMETER = CODE( 'M', 'M' ),
-    OFFSET = CODE( 'O', 'F' ),                  // Default: A = 0, B = 0
-    SCALE_FACTOR   = CODE( 'S', 'F' ),          // Default:  A = 1.0, B = 1.0
+    OFFSET = CODE( 'O', 'F' ),       // Default: A = 0, B = 0
+    SCALE_FACTOR = CODE( 'S', 'F' ), // Default:  A = 1.0, B = 1.0
 
     // Image parameters:
     // commands used only once at the beginning of the file, and are deprecated
-    IMAGE_JUSTIFY  = CODE( 'I', 'J' ),          // Default: no justification
-    IMAGE_NAME     = CODE( 'I', 'N' ),          // Default: void
-    IMAGE_OFFSET   = CODE( 'I', 'O' ),          // Default: A = 0, B = 0
-    IMAGE_POLARITY = CODE( 'I', 'P' ),          // Default: Positive
-    IMAGE_ROTATION = CODE( 'I', 'R' ),          // Default: 0
+    IMAGE_JUSTIFY = CODE( 'I', 'J' ),  // Default: no justification
+    IMAGE_NAME = CODE( 'I', 'N' ),     // Default: void
+    IMAGE_OFFSET = CODE( 'I', 'O' ),   // Default: A = 0, B = 0
+    IMAGE_POLARITY = CODE( 'I', 'P' ), // Default: Positive
+    IMAGE_ROTATION = CODE( 'I', 'R' ), // Default: 0
 
     // Aperture parameters:
     // Usually for the whole file
-    AP_DEFINITION   = CODE( 'A', 'D' ),
+    AP_DEFINITION = CODE( 'A', 'D' ),
     AP_MACRO = CODE( 'A', 'M' ),
 
     // X2 extension attribute commands
@@ -81,32 +82,32 @@ enum RS274X_PARAMETERS {
     // standard attributes commands are:
     // TF (file attribute) TO (net attribute)
     // TA (aperture attribute) and TD (delete aperture attribute)
-    FILE_ATTRIBUTE   = CODE( 'T', 'F' ),
+    FILE_ATTRIBUTE = CODE( 'T', 'F' ),
 
     // X2 extension Net attribute info
     // Net attribute options are:
     // TO (net attribute data): TO.CN or TO.P TO.N or TO.C
-    NET_ATTRIBUTE   = CODE( 'T', 'O' ),
+    NET_ATTRIBUTE = CODE( 'T', 'O' ),
 
     // X2 extension Aperture attribute TA
-    APERTURE_ATTRIBUTE   = CODE( 'T', 'A' ),
+    APERTURE_ATTRIBUTE = CODE( 'T', 'A' ),
 
     // TD (delete aperture/object attribute):
     // Delete aperture attribute added by %TA or Oblect attribute added b %TO
     // TD (delete all) or %TD<attr name> to delete <attr name>.
     // eg: TD.P or TD.N or TD.C ...
-    REMOVE_APERTURE_ATTRIBUTE   = CODE( 'T', 'D' ),
+    REMOVE_APERTURE_ATTRIBUTE = CODE( 'T', 'D' ),
 
     // Layer specific parameters
     // May be used singly or may be layer specific
     // These parameters are at the beginning of the file or layer
     // and reset some layer parameters (like interpolation)
-    KNOCKOUT = CODE( 'K', 'O' ),                // Default: off
-    STEP_AND_REPEAT = CODE( 'S', 'R' ),         //  Default: A = 1, B = 1
-    ROTATE = CODE( 'R', 'O' ),                  //  Default: 0
+    KNOCKOUT = CODE( 'K', 'O' ),        // Default: off
+    STEP_AND_REPEAT = CODE( 'S', 'R' ), //  Default: A = 1, B = 1
+    ROTATE = CODE( 'R', 'O' ),          //  Default: 0
 
-    LOAD_POLARITY  = CODE( 'L', 'P' ),          //LPC or LPD. Default: Dark (LPD)
-    LOAD_NAME      = CODE( 'L', 'N' ),          // Deprecated: equivalent to G04
+    LOAD_POLARITY = CODE( 'L', 'P' ), //LPC or LPD. Default: Dark (LPD)
+    LOAD_NAME = CODE( 'L', 'N' ),     // Deprecated: equivalent to G04
 };
 
 
@@ -138,33 +139,29 @@ int GERBER_FILE_IMAGE::ReadXCommandID( char*& text )
 }
 
 
-bool GERBER_FILE_IMAGE::ReadRS274XCommand( char *aBuff, unsigned int aBuffSize, char*& aText )
+bool GERBER_FILE_IMAGE::ReadRS274XCommand( char* aBuff, unsigned int aBuffSize, char*& aText )
 {
     bool ok = true;
     int  code_command;
 
     aText++;
 
-    for( ; ; )
+    for( ;; )
     {
         while( *aText )
         {
             switch( *aText )
             {
-            case '%':       // end of command
+            case '%': // end of command
                 aText++;
                 m_CommandState = CMD_IDLE;
-                goto exit;  // success completion
+                goto exit; // success completion
 
             case ' ':
             case '\r':
-            case '\n':
-                aText++;
-                break;
+            case '\n': aText++; break;
 
-            case '*':
-                aText++;
-                break;
+            case '*': aText++; break;
 
             default:
                 code_command = ReadXCommandID( aText );
@@ -194,11 +191,10 @@ exit:
 }
 
 
-bool GERBER_FILE_IMAGE::ExecuteRS274XCommand( int aCommand, char* aBuff,
-                                              unsigned int aBuffSize, char*& aText )
+bool GERBER_FILE_IMAGE::ExecuteRS274XCommand( int aCommand, char* aBuff, unsigned int aBuffSize, char*& aText )
 {
     int      code;
-    int      seq_len;    // not used, just provided
+    int      seq_len; // not used, just provided
     int      seq_char;
     bool     ok = true;
     wxString msg;
@@ -207,7 +203,7 @@ bool GERBER_FILE_IMAGE::ExecuteRS274XCommand( int aCommand, char* aBuff,
     bool     y_fmt_known = false;
 
     // conv_scale = scaling factor from inch to Internal Unit
-    double   conv_scale = gerbIUScale.IU_PER_MILS * 1000;
+    double conv_scale = gerbIUScale.IU_PER_MILS * 1000;
 
     X2_ATTRIBUTE dummy;
 
@@ -223,74 +219,70 @@ bool GERBER_FILE_IMAGE::ExecuteRS274XCommand( int aCommand, char* aBuff,
         {
             switch( *aText )
             {
-            case ' ':
-                aText++;
-                break;
+            case ' ': aText++; break;
 
-            case 'D':       // Non-standard option for all zeros (leading + tailing)
-                msg.Printf( _( "RS274X: Invalid GERBER format command '%c' at line %d: '%s'" ),
-                        'D', m_LineNum, aBuff );
+            case 'D': // Non-standard option for all zeros (leading + tailing)
+                msg.Printf( _( "RS274X: Invalid GERBER format command '%c' at line %d: '%s'" ), 'D', m_LineNum, aBuff );
                 AddMessageToList( msg );
-                msg.Printf( _("GERBER file '%s' may not display as intended." ),
-                        m_FileName.ToAscii() );
+                msg.Printf( _( "GERBER file '%s' may not display as intended." ), m_FileName.ToAscii() );
                 AddMessageToList( msg );
                 KI_FALLTHROUGH;
 
-            case 'L':       // No Leading 0
+            case 'L': // No Leading 0
                 m_NoTrailingZeros = false;
                 aText++;
                 break;
 
-            case 'T':       // No trailing 0
+            case 'T': // No trailing 0
                 m_NoTrailingZeros = true;
                 aText++;
                 break;
 
-            case 'A':       // Absolute coord
+            case 'A': // Absolute coord
                 m_Relative = false;
                 aText++;
                 break;
 
-            case 'I':       // Relative coord
+            case 'I': // Relative coord
                 m_Relative = true;
                 aText++;
                 break;
 
             case 'G':
-            case 'N':       // Sequence code (followed by one digit: the sequence len)
-                            // (sometimes found before the X,Y sequence)
-                            // Obscure option
+            case 'N': // Sequence code (followed by one digit: the sequence len)
+                      // (sometimes found before the X,Y sequence)
+                      // Obscure option
                 aText++;
                 seq_char = *aText++;
 
-                if( (seq_char >= '0') && (seq_char <= '9') )
+                if( ( seq_char >= '0' ) && ( seq_char <= '9' ) )
                     seq_len = seq_char - '0';
 
                 break;
 
-            case 'M':       // Sequence code (followed by one digit: the sequence len)
-                            // (sometimes found after the X,Y sequence)
-                            // Obscure option
+            case 'M': // Sequence code (followed by one digit: the sequence len)
+                      // (sometimes found after the X,Y sequence)
+                      // Obscure option
                 aText++;
                 code = *aText;
 
                 if( ( code >= '0' ) && ( code <= '9' ) )
-                    aText++;     // skip the digit
+                    aText++; // skip the digit
 
                 break;
 
             case 'X':
             case 'Y':
             {
-                code = *(aText++);
-                char ctmp = *(aText++) - '0';
+                code = *( aText++ );
+                char ctmp = *( aText++ ) - '0';
 
                 if( code == 'X' )
                 {
                     x_fmt_known = true;
                     // number of digits after the decimal point (0 to 7 allowed)
                     m_FmtScale.x = *aText - '0';
-                    m_FmtLen.x   = ctmp + m_FmtScale.x;
+                    m_FmtLen.x = ctmp + m_FmtScale.x;
 
                     // m_FmtScale is 0 to 7
                     // (Old Gerber specification was 0 to 6)
@@ -304,7 +296,7 @@ bool GERBER_FILE_IMAGE::ExecuteRS274XCommand( int aCommand, char* aBuff,
                 {
                     y_fmt_known = true;
                     m_FmtScale.y = *aText - '0';
-                    m_FmtLen.y   = ctmp + m_FmtScale.y;
+                    m_FmtLen.y = ctmp + m_FmtScale.y;
 
                     if( m_FmtScale.y < 0 )
                         m_FmtScale.y = 0;
@@ -317,8 +309,7 @@ bool GERBER_FILE_IMAGE::ExecuteRS274XCommand( int aCommand, char* aBuff,
                 break;
             }
 
-            case '*':
-                break;
+            case '*': break;
 
             default:
                 msg.Printf( wxT( "Unknown id (%c) in FS command" ), *aText );
@@ -334,7 +325,7 @@ bool GERBER_FILE_IMAGE::ExecuteRS274XCommand( int aCommand, char* aBuff,
 
         break;
 
-    case AXIS_SELECT:       // command ASAXBY*% or %ASAYBX*%
+    case AXIS_SELECT: // command ASAXBY*% or %ASAYBX*%
         m_SwapAxis = false;
 
         if( strncasecmp( aText, "AYBX", 4 ) == 0 )
@@ -342,14 +333,14 @@ bool GERBER_FILE_IMAGE::ExecuteRS274XCommand( int aCommand, char* aBuff,
 
         break;
 
-    case MIRROR_IMAGE:      // command %MIA0B0*%, %MIA0B1*%, %MIA1B0*%, %MIA1B1*%
+    case MIRROR_IMAGE: // command %MIA0B0*%, %MIA0B1*%, %MIA1B0*%, %MIA1B1*%
         m_MirrorA = m_MirrorB = false;
 
         while( *aText && *aText != '*' )
         {
             switch( *aText )
             {
-            case 'A':       // Mirror A axis ?
+            case 'A': // Mirror A axis ?
                 aText++;
 
                 if( *aText == '1' )
@@ -357,7 +348,7 @@ bool GERBER_FILE_IMAGE::ExecuteRS274XCommand( int aCommand, char* aBuff,
 
                 break;
 
-            case 'B':       // Mirror B axis ?
+            case 'B': // Mirror B axis ?
                 aText++;
 
                 if( *aText == '1' )
@@ -365,9 +356,7 @@ bool GERBER_FILE_IMAGE::ExecuteRS274XCommand( int aCommand, char* aBuff,
 
                 break;
 
-            default:
-                aText++;
-                break;
+            default: aText++; break;
             }
         }
         break;
@@ -383,7 +372,7 @@ bool GERBER_FILE_IMAGE::ExecuteRS274XCommand( int aCommand, char* aBuff,
         conv_scale = m_GerbMetric ? gerbIUScale.IU_PER_MILS / 25.4 : gerbIUScale.IU_PER_MILS;
         break;
 
-    case FILE_ATTRIBUTE:    // Command %TF ...
+    case FILE_ATTRIBUTE: // Command %TF ...
         dummy.ParseAttribCmd( m_Current_File, aBuff, aBuffSize, aText, m_LineNum );
 
         if( dummy.IsFileFunction() )
@@ -406,7 +395,7 @@ bool GERBER_FILE_IMAGE::ExecuteRS274XCommand( int aCommand, char* aBuff,
 
         break;
 
-    case APERTURE_ATTRIBUTE:    // Command %TA
+    case APERTURE_ATTRIBUTE: // Command %TA
         dummy.ParseAttribCmd( m_Current_File, aBuff, aBuffSize, aText, m_LineNum );
 
         if( dummy.GetAttribute() == wxT( ".AperFunction" ) )
@@ -420,7 +409,7 @@ bool GERBER_FILE_IMAGE::ExecuteRS274XCommand( int aCommand, char* aBuff,
 
         break;
 
-    case NET_ATTRIBUTE:    // Command %TO currently %TO.P %TO.N and %TO.C
+    case NET_ATTRIBUTE: // Command %TO currently %TO.P %TO.N and %TO.C
         dummy.ParseAttribCmd( m_Current_File, aBuff, aBuffSize, aText, m_LineNum );
 
         if( dummy.GetAttribute() == wxT( ".N" ) )
@@ -441,8 +430,7 @@ bool GERBER_FILE_IMAGE::ExecuteRS274XCommand( int aCommand, char* aBuff,
 
             if( dummy.GetPrmCount() > 3 )
             {
-                m_NetAttributeDict.m_PadPinFunction.SetField( FormatStringFromGerber( dummy.GetPrm( 3 ) ),
-                                                              true, true );
+                m_NetAttributeDict.m_PadPinFunction.SetField( FormatStringFromGerber( dummy.GetPrm( 3 ) ), true, true );
             }
             else
             {
@@ -452,28 +440,28 @@ bool GERBER_FILE_IMAGE::ExecuteRS274XCommand( int aCommand, char* aBuff,
 
         break;
 
-    case REMOVE_APERTURE_ATTRIBUTE:    // Command %TD ...
+    case REMOVE_APERTURE_ATTRIBUTE: // Command %TD ...
         dummy.ParseAttribCmd( m_Current_File, aBuff, aBuffSize, aText, m_LineNum );
         RemoveAttribute( dummy );
 
         break;
 
-    case OFFSET:        // command: OFAnnBnn (nn = float number) = layer Offset
+    case OFFSET: // command: OFAnnBnn (nn = float number) = layer Offset
         m_Offset.x = m_Offset.y = 0;
 
         while( *aText != '*' )
         {
             switch( *aText )
             {
-            case 'A':       // A axis offset in current unit (inch or mm)
+            case 'A': // A axis offset in current unit (inch or mm)
                 aText++;
-                fcoord     = ReadDouble( aText );
+                fcoord = ReadDouble( aText );
                 m_Offset.x = KiROUND( fcoord * conv_scale );
                 break;
 
-            case 'B':       // B axis offset in current unit (inch or mm)
+            case 'B': // B axis offset in current unit (inch or mm)
                 aText++;
-                fcoord     = ReadDouble( aText );
+                fcoord = ReadDouble( aText );
                 m_Offset.y = KiROUND( fcoord * conv_scale );
                 break;
             }
@@ -488,12 +476,12 @@ bool GERBER_FILE_IMAGE::ExecuteRS274XCommand( int aCommand, char* aBuff,
         {
             switch( *aText )
             {
-            case 'A':       // A axis scale
+            case 'A': // A axis scale
                 aText++;
                 m_Scale.x = ReadDouble( aText );
                 break;
 
-            case 'B':       // B axis scale
+            case 'B': // B axis scale
                 aText++;
                 m_Scale.y = ReadDouble( aText );
                 break;
@@ -502,22 +490,22 @@ bool GERBER_FILE_IMAGE::ExecuteRS274XCommand( int aCommand, char* aBuff,
 
         break;
 
-    case IMAGE_OFFSET:  // command: IOAnnBnn (nn = float number) = Image Offset
+    case IMAGE_OFFSET: // command: IOAnnBnn (nn = float number) = Image Offset
         m_ImageOffset.x = m_ImageOffset.y = 0;
 
         while( *aText != '*' )
         {
             switch( *aText )
             {
-            case 'A':       // A axis offset in current unit (inch or mm)
+            case 'A': // A axis offset in current unit (inch or mm)
                 aText++;
-                fcoord     = ReadDouble( aText );
+                fcoord = ReadDouble( aText );
                 m_ImageOffset.x = KiROUND( fcoord * conv_scale );
                 break;
 
-            case 'B':       // B axis offset in current unit (inch or mm)
+            case 'B': // B axis offset in current unit (inch or mm)
                 aText++;
-                fcoord     = ReadDouble( aText );
+                fcoord = ReadDouble( aText );
                 m_ImageOffset.y = KiROUND( fcoord * conv_scale );
                 break;
             }
@@ -525,7 +513,7 @@ bool GERBER_FILE_IMAGE::ExecuteRS274XCommand( int aCommand, char* aBuff,
 
         break;
 
-    case IMAGE_ROTATION:    // command IR0* or IR90* or IR180* or IR270*
+    case IMAGE_ROTATION: // command IR0* or IR90* or IR180* or IR270*
         if( strncasecmp( aText, "0*", 2 ) == 0 )
             m_ImageRotation = 0;
         else if( strncasecmp( aText, "90*", 3 ) == 0 )
@@ -539,44 +527,42 @@ bool GERBER_FILE_IMAGE::ExecuteRS274XCommand( int aCommand, char* aBuff,
 
         break;
 
-    case STEP_AND_REPEAT:   // command SR, like %SRX3Y2I5.0J2*%
+    case STEP_AND_REPEAT: // command SR, like %SRX3Y2I5.0J2*%
         // Close any previously active SR block before starting a new one
         FinishStepAndRepeatBlock();
 
-        m_Iterpolation = GERB_INTERPOL_LINEAR_1X;       // Start a new Gerber layer
+        m_Iterpolation = GERB_INTERPOL_LINEAR_1X; // Start a new Gerber layer
         GetLayerParams().m_StepForRepeat.x = 0.0;
-        GetLayerParams().m_StepForRepeat.y = 0.0;       // offset for Step and Repeat command
+        GetLayerParams().m_StepForRepeat.y = 0.0; // offset for Step and Repeat command
         GetLayerParams().m_XRepeatCount = 1;
-        GetLayerParams().m_YRepeatCount = 1;            // The repeat count
-        GetLayerParams().m_StepForRepeatMetric = m_GerbMetric;  // the step units
+        GetLayerParams().m_YRepeatCount = 1;                   // The repeat count
+        GetLayerParams().m_StepForRepeatMetric = m_GerbMetric; // the step units
 
         while( *aText && *aText != '*' )
         {
             switch( *aText )
             {
-            case 'I':       // X axis offset
+            case 'I': // X axis offset
                 aText++;
                 GetLayerParams().m_StepForRepeat.x = ReadDouble( aText );
                 break;
 
-            case 'J':       // Y axis offset
+            case 'J': // Y axis offset
                 aText++;
                 GetLayerParams().m_StepForRepeat.y = ReadDouble( aText );
                 break;
 
-            case 'X':       // X axis repeat count
+            case 'X': // X axis repeat count
                 aText++;
                 GetLayerParams().m_XRepeatCount = ReadInt( aText );
                 break;
 
-            case 'Y':       // Y axis offset
+            case 'Y': // Y axis offset
                 aText++;
                 GetLayerParams().m_YRepeatCount = ReadInt( aText );
                 break;
 
-            default:
-                aText++;
-                break;
+            default: aText++; break;
             }
         }
 
@@ -590,7 +576,7 @@ bool GERBER_FILE_IMAGE::ExecuteRS274XCommand( int aCommand, char* aBuff,
 
         break;
 
-    case IMAGE_JUSTIFY: // Command IJAnBn*
+    case IMAGE_JUSTIFY:                          // Command IJAnBn*
         m_ImageJustifyXCenter = false;           // Image Justify Center on X axis (default = false)
         m_ImageJustifyYCenter = false;           // Image Justify Center on Y axis (default = false)
         m_ImageJustifyOffset = VECTOR2I( 0, 0 ); // Image Justify Offset on XY axis (default = 0,0)
@@ -600,7 +586,7 @@ bool GERBER_FILE_IMAGE::ExecuteRS274XCommand( int aCommand, char* aBuff,
             // IJ command is (for A or B axis) AC or AL or A<coordinate>
             switch( *aText )
             {
-            case 'A':       // A axis justify
+            case 'A': // A axis justify
                 aText++;
 
                 if( *aText == 'C' )
@@ -615,12 +601,12 @@ bool GERBER_FILE_IMAGE::ExecuteRS274XCommand( int aCommand, char* aBuff,
                 }
                 else
                 {
-                    m_ImageJustifyOffset.x = KiROUND( ReadDouble( aText ) * conv_scale);
+                    m_ImageJustifyOffset.x = KiROUND( ReadDouble( aText ) * conv_scale );
                 }
 
                 break;
 
-            case 'B':       // B axis justify
+            case 'B': // B axis justify
                 aText++;
 
                 if( *aText == 'C' )
@@ -635,14 +621,12 @@ bool GERBER_FILE_IMAGE::ExecuteRS274XCommand( int aCommand, char* aBuff,
                 }
                 else
                 {
-                    m_ImageJustifyOffset.y = KiROUND( ReadDouble( aText ) * conv_scale);
+                    m_ImageJustifyOffset.y = KiROUND( ReadDouble( aText ) * conv_scale );
                 }
 
                 break;
 
-            default:
-                aText++;
-                break;
+            default: aText++; break;
             }
         }
 
@@ -655,14 +639,14 @@ bool GERBER_FILE_IMAGE::ExecuteRS274XCommand( int aCommand, char* aBuff,
         break;
 
     case KNOCKOUT:
-        m_Iterpolation = GERB_INTERPOL_LINEAR_1X;       // Start a new Gerber layer
-        msg = _( "RS274X: Command KNOCKOUT ignored by GerbView" ) ;
+        m_Iterpolation = GERB_INTERPOL_LINEAR_1X; // Start a new Gerber layer
+        msg = _( "RS274X: Command KNOCKOUT ignored by GerbView" );
         AddMessageToList( msg );
         break;
 
-    case ROTATE:        // Layer rotation: command like %RO45*%
-        m_Iterpolation  = GERB_INTERPOL_LINEAR_1X;       // Start a new Gerber layer
-        m_LocalRotation = ReadDouble( aText );           // Store layer rotation in degrees
+    case ROTATE:                                  // Layer rotation: command like %RO45*%
+        m_Iterpolation = GERB_INTERPOL_LINEAR_1X; // Start a new Gerber layer
+        m_LocalRotation = ReadDouble( aText );    // Store layer rotation in degrees
         break;
 
     case IMAGE_NAME:
@@ -707,9 +691,9 @@ bool GERBER_FILE_IMAGE::ExecuteRS274XCommand( int aCommand, char* aBuff,
 
         break;
 
-    case AP_MACRO:  // lines like %AMMYMACRO*
-                    // 5,1,8,0,0,1.08239X$1,22.5*
-                    // %
+    case AP_MACRO: // lines like %AMMYMACRO*
+                   // 5,1,8,0,0,1.08239X$1,22.5*
+                   // %
         // A malformed macro is reported and skipped. Only a macro cut off at the end of the file
         // stops the command, through GetEndOfBlock below.
         ReadApertureMacro( aBuff, aBuffSize, aText, m_Current_File );
@@ -748,15 +732,15 @@ bool GERBER_FILE_IMAGE::ExecuteRS274XCommand( int aCommand, char* aBuff,
         {
             char stdAperture = *aText;
 
-            aText += 2;              // skip "C," for example
+            aText += 2; // skip "C," for example
 
             // First parameter is the size X:
             dcode->m_Size.x = KiROUND( ReadDouble( aText ) * conv_scale );
             dcode->m_Size.y = dcode->m_Size.x;
 
-            switch( stdAperture )   // Aperture desceiption has optional parameters. Read them
+            switch( stdAperture ) // Aperture desceiption has optional parameters. Read them
             {
-            case 'C':               // Circle
+            case 'C': // Circle
                 dcode->m_ApertType = APT_CIRCLE;
                 while( *aText == ' ' )
                     aText++;
@@ -764,8 +748,7 @@ bool GERBER_FILE_IMAGE::ExecuteRS274XCommand( int aCommand, char* aBuff,
                 if( *aText == 'X' )
                 {
                     aText++;
-                    dcode->m_Drill.x = dcode->m_Drill.y =
-                                           KiROUND( ReadDouble( aText ) * conv_scale );
+                    dcode->m_Drill.x = dcode->m_Drill.y = KiROUND( ReadDouble( aText ) * conv_scale );
                     dcode->m_DrillShape = APT_DEF_ROUND_HOLE;
                 }
 
@@ -775,8 +758,7 @@ bool GERBER_FILE_IMAGE::ExecuteRS274XCommand( int aCommand, char* aBuff,
                 if( *aText == 'X' )
                 {
                     aText++;
-                    dcode->m_Drill.y =
-                        KiROUND( ReadDouble( aText ) * conv_scale );
+                    dcode->m_Drill.y = KiROUND( ReadDouble( aText ) * conv_scale );
 
                     dcode->m_DrillShape = APT_DEF_RECT_HOLE;
                 }
@@ -784,9 +766,9 @@ bool GERBER_FILE_IMAGE::ExecuteRS274XCommand( int aCommand, char* aBuff,
                 dcode->m_Defined = true;
                 break;
 
-            case 'O':               // oval
-            case 'R':               // rect
-                dcode->m_ApertType = (stdAperture == 'O') ? APT_OVAL : APT_RECT;
+            case 'O': // oval
+            case 'R': // rect
+                dcode->m_ApertType = ( stdAperture == 'O' ) ? APT_OVAL : APT_RECT;
 
                 while( *aText == ' ' )
                     aText++;
@@ -871,7 +853,7 @@ bool GERBER_FILE_IMAGE::ExecuteRS274XCommand( int aCommand, char* aBuff,
                 break;
             }
         }
-        else    // aText[0] starts an aperture macro name
+        else // aText[0] starts an aperture macro name
         {
             APERTURE_MACRO am_lookup;
 
@@ -881,8 +863,8 @@ bool GERBER_FILE_IMAGE::ExecuteRS274XCommand( int aCommand, char* aBuff,
             // When an aperture definition is like %AMLINE2* 22,1,$1,$2,0,0,-45*
             // the ADDxx<MACRO_NAME> command has parameters, like %ADD14LINE2,0.8X0.5*%
             if( *aText == ',' )
-            {   // Read aperture macro parameters and store them
-                aText++;     // aText points the first parameter
+            {            // Read aperture macro parameters and store them
+                aText++; // aText points the first parameter
 
                 while( *aText && *aText != '*' )
                 {
@@ -913,8 +895,7 @@ bool GERBER_FILE_IMAGE::ExecuteRS274XCommand( int aCommand, char* aBuff,
 
             if( !pam )
             {
-                msg.Printf( wxT( "RS274X: aperture macro %s not found\n" ),
-                           TO_UTF8( am_lookup.m_AmName ) );
+                msg.Printf( wxT( "RS274X: aperture macro %s not found\n" ), TO_UTF8( am_lookup.m_AmName ) );
                 AddMessageToList( msg );
                 ok = false;
                 break;
@@ -927,9 +908,7 @@ bool GERBER_FILE_IMAGE::ExecuteRS274XCommand( int aCommand, char* aBuff,
 
         break;
 
-    default:
-        ok = false;
-        break;
+    default: ok = false; break;
     }
 
     ignore_unused( seq_len );
@@ -948,9 +927,9 @@ bool GERBER_FILE_IMAGE::GetEndOfBlock( char* aBuff, unsigned int aBuffSize, char
     if( aText == nullptr )
         return false;
 
-    for( ; ; )
+    for( ;; )
     {
-        while( (aText < aBuff + aBuffSize) && *aText )
+        while( ( aText < aBuff + aBuffSize ) && *aText )
         {
             if( *aText == '*' )
                 return true;
@@ -972,19 +951,19 @@ bool GERBER_FILE_IMAGE::GetEndOfBlock( char* aBuff, unsigned int aBuffSize, char
 }
 
 
-char* GERBER_FILE_IMAGE::GetNextLine( char *aBuff, unsigned int aBuffSize, char* aText, FILE* aFile )
+char* GERBER_FILE_IMAGE::GetNextLine( char* aBuff, unsigned int aBuffSize, char* aText, FILE* aFile )
 {
-    for( ; ; )
+    for( ;; )
     {
-        switch (*aText )
+        switch( *aText )
         {
-        case ' ':     // skip blanks
+        case ' ': // skip blanks
         case '\n':
-        case '\r':    // Skip line terminators
+        case '\r': // Skip line terminators
             ++aText;
             break;
 
-        case 0:    // End of text found in aBuff: Read a new string
+        case 0: // End of text found in aBuff: Read a new string
             if( fgets( aBuff, aBuffSize, aFile ) == nullptr )
                 return nullptr;
 
@@ -992,15 +971,13 @@ char* GERBER_FILE_IMAGE::GetNextLine( char *aBuff, unsigned int aBuffSize, char*
             aText = aBuff;
             return aText;
 
-        default:
-            return aText;
+        default: return aText;
         }
     }
 }
 
 
-bool GERBER_FILE_IMAGE::ReadApertureMacro( char *aBuff, unsigned int aBuffSize, char*& aText,
-                                           FILE* gerber_file )
+bool GERBER_FILE_IMAGE::ReadApertureMacro( char* aBuff, unsigned int aBuffSize, char*& aText, FILE* gerber_file )
 {
     wxString       msg;
     APERTURE_MACRO am;
@@ -1018,14 +995,14 @@ bool GERBER_FILE_IMAGE::ReadApertureMacro( char *aBuff, unsigned int aBuffSize, 
     }
 
     // Read aperture macro parameters
-    for( ; ; )
+    for( ;; )
     {
         if( *aText == '*' )
             ++aText;
 
         aText = GetNextLine( aBuff, aBuffSize, aText, gerber_file );
 
-        if( aText == nullptr )  // End of File
+        if( aText == nullptr ) // End of File
             return false;
 
         // aText points the beginning of a new line.
@@ -1036,7 +1013,7 @@ bool GERBER_FILE_IMAGE::ReadApertureMacro( char *aBuff, unsigned int aBuffSize, 
             ++aText;
 
         if( *aText == '%' )
-            break;      // exit with aText still pointing at %
+            break; // exit with aText still pointing at %
 
         int paramCount = 0; // will be set to the minimal parameters count,
                             // depending on the actual primitive
@@ -1045,22 +1022,22 @@ bool GERBER_FILE_IMAGE::ReadApertureMacro( char *aBuff, unsigned int aBuffSize, 
         // it can be: a parameter declaration like $1=$2/4
         // or a digit (macro primitive selection)
         // all other symbols are illegal.
-        if( *aText == '$' )  // local parameter declaration, inside the aperture macro
+        if( *aText == '$' ) // local parameter declaration, inside the aperture macro
         {
             am.AddLocalParamDefToStack();
             AM_PARAM& param = am.GetLastLocalParamDefFromStack();
-            aText = GetNextLine(  aBuff, aBuffSize, aText, gerber_file );
+            aText = GetNextLine( aBuff, aBuffSize, aText, gerber_file );
 
-            if( aText == nullptr)   // End of File
+            if( aText == nullptr ) // End of File
                 return false;
 
             param.ReadParamFromAmDef( aText );
             continue;
         }
-        else if( !isdigit(*aText)  )     // Ill. symbol
+        else if( !isdigit( *aText ) ) // Ill. symbol
         {
-            msg.Printf( wxT( "RS274X: Aperture Macro \"%s\": ill. symbol, line: \"%s\"" ),
-                        am.m_AmName, From_UTF8( aBuff ) );
+            msg.Printf( wxT( "RS274X: Aperture Macro \"%s\": ill. symbol, line: \"%s\"" ), am.m_AmName,
+                        From_UTF8( aBuff ) );
             AddMessageToList( msg );
             primitive_type = AMP_COMMENT;
         }
@@ -1073,7 +1050,7 @@ bool GERBER_FILE_IMAGE::ReadApertureMacro( char *aBuff, unsigned int aBuffSize, 
 
         switch( primitive_type )
         {
-        case AMP_COMMENT:     // lines starting by 0 are a comment
+        case AMP_COMMENT: // lines starting by 0 are a comment
             paramCount = 0;
             is_comment = true;
 
@@ -1087,31 +1064,21 @@ bool GERBER_FILE_IMAGE::ReadApertureMacro( char *aBuff, unsigned int aBuffSize, 
             break;
 
         case AMP_LINE2:
-        case AMP_LINE20:
-            paramCount = 7;
-            break;
+        case AMP_LINE20: paramCount = 7; break;
 
         case AMP_LINE_CENTER:
-        case AMP_LINE_LOWER_LEFT:
-            paramCount = 6;
-            break;
+        case AMP_LINE_LOWER_LEFT: paramCount = 6; break;
 
         case AMP_OUTLINE:
             paramCount = 4; // partial count. other parameters are vertices and rotation
                             // Second parameter is vertice (coordinate pairs) count.
             break;
 
-        case AMP_POLYGON:
-            paramCount = 6;
-            break;
+        case AMP_POLYGON: paramCount = 6; break;
 
-        case AMP_MOIRE:
-            paramCount = 9;
-            break;
+        case AMP_MOIRE: paramCount = 9; break;
 
-        case AMP_THERMAL:
-            paramCount = 6;
-            break;
+        case AMP_THERMAL: paramCount = 6; break;
 
         default:
             msg.Printf( wxT( "RS274X: Aperture Macro \"%s\": Invalid primitive id code %d, line %d: \"%s\"" ),
@@ -1131,7 +1098,7 @@ bool GERBER_FILE_IMAGE::ReadApertureMacro( char *aBuff, unsigned int aBuffSize, 
         {
             aText = GetNextLine( aBuff, aBuffSize, aText, gerber_file );
 
-            if( aText == nullptr)   // End of File
+            if( aText == nullptr ) // End of File
                 return false;
 
             if( *aText == '*' || *aText == '%' )
@@ -1169,8 +1136,7 @@ bool GERBER_FILE_IMAGE::ReadApertureMacro( char *aBuff, unsigned int aBuffSize, 
             double pointCount = prim.m_Params[1].GetValueFromMacro( nullptr );
 
             if( !std::isfinite( pointCount ) || pointCount < 1
-                || pointCount > ( std::numeric_limits<int>::max() - 5 ) / 2
-                || std::floor( pointCount ) != pointCount )
+                || pointCount > ( std::numeric_limits<int>::max() - 5 ) / 2 || std::floor( pointCount ) != pointCount )
             {
                 AddMessageToList( wxT( "RS274X: invalid aperture macro outline count" ) );
                 return false;
@@ -1183,7 +1149,7 @@ bool GERBER_FILE_IMAGE::ReadApertureMacro( char *aBuff, unsigned int aBuffSize, 
             {
                 aText = GetNextLine( aBuff, aBuffSize, aText, gerber_file );
 
-                if( aText == nullptr )  // End of File
+                if( aText == nullptr ) // End of File
                     return false;
 
                 if( *aText == '*' || *aText == '%' )
@@ -1217,4 +1183,3 @@ bool GERBER_FILE_IMAGE::ReadApertureMacro( char *aBuff, unsigned int aBuffSize, 
 
     return true;
 }
-

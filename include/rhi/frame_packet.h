@@ -66,20 +66,20 @@ using RHI_SHAPE_COUNTS = std::array<uint32_t, RHI_SHAPES>;
 struct alignas( 16 ) GRID_UBO_DATA
 {
     float invProjection[16] = {};
-    float viewport[2]       = {};
-    float gridOrigin[2]     = {};
-    float gridSpacing[2]    = {};   /**< visible spacing from GetVisibleGridSize */
-    float gridAngle         = 0.0f;
-    int   gridStyle         = 0;    /**< 0 = lines, 1 = dots, 2 = small cross */
-    float gridColor[4]      = {};
-    float axisColorX[4]     = {};
-    float axisColorY[4]     = {};
-    float minorLineWidth    = 1.0f; /**< pixels, at least 1 and drawn rounded to whole pixels */
-    float majorLineWorld    = 2.0f; /**< world units, see GAL::gridMinorLineWidth() */
-    int   gridTick          = 10;   /**< coarse grid multiplier */
-    float renderScale       = 1.0f; /**< as FRAME_UBO_DATA::renderScale */
-    float worldPixelSize    = 1.0f; /**< world units that majorLineWorld is divided by */
-    float _pad0[3]          = {};
+    float viewport[2] = {};
+    float gridOrigin[2] = {};
+    float gridSpacing[2] = {}; /**< visible spacing from GetVisibleGridSize */
+    float gridAngle = 0.0f;
+    int   gridStyle = 0; /**< 0 = lines, 1 = dots, 2 = small cross */
+    float gridColor[4] = {};
+    float axisColorX[4] = {};
+    float axisColorY[4] = {};
+    float minorLineWidth = 1.0f; /**< pixels, at least 1 and drawn rounded to whole pixels */
+    float majorLineWorld = 2.0f; /**< world units, see GAL::gridMinorLineWidth() */
+    int   gridTick = 10;         /**< coarse grid multiplier */
+    float renderScale = 1.0f;    /**< as FRAME_UBO_DATA::renderScale */
+    float worldPixelSize = 1.0f; /**< world units that majorLineWorld is divided by */
+    float _pad0[3] = {};
 
     bool operator==( const GRID_UBO_DATA& aOther ) const = default;
 };
@@ -90,16 +90,16 @@ struct alignas( 16 ) GRID_UBO_DATA
  */
 struct alignas( 16 ) CURSOR_UBO_DATA
 {
-    float cursorPos[2]      = {};   /**< NDC [-1, 1] */
-    float viewport[2]       = {};
+    float cursorPos[2] = {}; /**< NDC [-1, 1] */
+    float viewport[2] = {};
     float crosshairColor[4] = {};
-    float snapColor[4]      = {};
-    float crosshairWidth    = 1.0f;
-    float snapRadius        = 5.0f;
-    int   showSnap          = 0;
-    int   cursorType        = 1;    /**< 0 = small cross, 1 = fullscreen, 2 = diagonal 45° */
-    float cursorSize        = 80.0f; /**< small cross extent in pixels */
-    float _pad0[3]          = {};
+    float snapColor[4] = {};
+    float crosshairWidth = 1.0f;
+    float snapRadius = 5.0f;
+    int   showSnap = 0;
+    int   cursorType = 1;     /**< 0 = small cross, 1 = fullscreen, 2 = diagonal 45° */
+    float cursorSize = 80.0f; /**< small cross extent in pixels */
+    float _pad0[3] = {};
 };
 
 
@@ -108,10 +108,10 @@ struct alignas( 16 ) CURSOR_UBO_DATA
  */
 struct alignas( 16 ) FRAME_UBO_DATA
 {
-    float projection[16] = {};   /**< column-major for GLSL */
-    float viewport[2]    = {};
-    float viewScale      = 0.0f; /**< the view's scale, which levels of detail are compared with */
-    float renderScale    = 1.0f; /**< target texels per viewport pixel, above 1 in a supersampled target */
+    float projection[16] = {}; /**< column-major for GLSL */
+    float viewport[2] = {};
+    float viewScale = 0.0f;   /**< the view's scale, which levels of detail are compared with */
+    float renderScale = 1.0f; /**< target texels per viewport pixel, above 1 in a supersampled target */
 
     bool operator==( const FRAME_UBO_DATA& aOther ) const = default;
 };
@@ -142,7 +142,11 @@ struct POLARITY_RUN
 
     bool Empty() const
     {
-        return std::ranges::all_of( count, []( uint32_t aCount ) { return aCount == 0; } );
+        return std::ranges::all_of( count,
+                                    []( uint32_t aCount )
+                                    {
+                                        return aCount == 0;
+                                    } );
     }
 };
 
@@ -154,7 +158,7 @@ struct POLARITY_RUN
 struct RHI_LAYER_DIM
 {
     float toward[3] = { 0.0f, 0.0f, 0.0f };
-    float keep      = 1.0f;     /**< 1 leaves the layer as it is */
+    float keep = 1.0f; /**< 1 leaves the layer as it is */
 
     bool operator==( const RHI_LAYER_DIM& aOther ) const = default;
 };
@@ -170,18 +174,18 @@ struct RHI_RUN_TABLE;
  */
 struct LAYER_RANGE
 {
-    float    depth = 0.0f;
+    float depth = 0.0f;
 
     /**
      * Compositing alpha. Below 1 the layer goes through a temp FBO, and a layer of mixed alpha keeps 1
      * with per-instance alpha.
      */
-    float    alpha = 1.0f;
+    float alpha = 1.0f;
 
     /**
      * Subtractive instances go through a temp FBO so their erasure stays within the layer.
      */
-    bool     hasNegatives = false;
+    bool hasNegatives = false;
 
     /**
      * Picks the static (cached) or dynamic scene pool for this range.
@@ -210,14 +214,14 @@ struct LAYER_RANGE
      * rewrites no geometry, and the default keeps the elements' own depth.
      */
     float depthNear = 0.0f;
-    float depthFar  = 1.0f;
+    float depthFar = 1.0f;
 
     /**
      * Draw straight into the target using the range's own depth slice, either taking each pixel once
      * at translucent alpha or marking knockouts in depth before the rest.
      */
     bool singleCoverage = false;
-    bool depthKnockout  = false;
+    bool depthKnockout = false;
 
     /**
      * Elements flagged RHI_INSTANCE_OVERLAY_ALPHA, drawn with RHI_GAL_PIPELINES::GetPremultipliedVariant.
@@ -283,9 +287,9 @@ struct FRAME_DRAW_DESC
     std::vector<LAYER_RANGE>      layerRanges;
     std::vector<POLARITY_RUN>     polarityRuns;
 
-    bool drawGrid        = false;
-    bool drawCursor      = false;
-    bool reuseStaticFBO  = false;
+    bool drawGrid = false;
+    bool drawCursor = false;
+    bool reuseStaticFBO = false;
     bool reuseDynamicFBO = false;
 
     /**
@@ -325,7 +329,12 @@ struct FRAME_DRAW_DESC
 
     bool HasGeometry() const
     {
-        return std::ranges::any_of( count, []( uint32_t aCount ) { return aCount > 0; } ) || !bitmapDraws.empty();
+        return std::ranges::any_of( count,
+                                    []( uint32_t aCount )
+                                    {
+                                        return aCount > 0;
+                                    } )
+               || !bitmapDraws.empty();
     }
 };
 
@@ -342,14 +351,14 @@ struct FRAME_PACKET
      */
     FRAME_DRAW_DESC staticDrawDesc;
     FRAME_DRAW_DESC dynamicDrawDesc;
-    bool            staticChanged  = true;
+    bool            staticChanged = true;
     bool            dynamicChanged = true;
 
     /**
      * Content generation of each pool. A displaced packet can lose a change flag but not a generation,
      * and zero leaves the decision to the flags.
      */
-    uint64_t staticEpoch  = 0;
+    uint64_t staticEpoch = 0;
     uint64_t dynamicEpoch = 0;
 
     /**

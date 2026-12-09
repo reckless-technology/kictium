@@ -55,7 +55,7 @@ public:
     RENDER_SETTINGS();
     virtual ~RENDER_SETTINGS();
 
-    virtual void LoadColors( const COLOR_SETTINGS* aSettings [[maybe_unused]] ) { }
+    virtual void LoadColors( const COLOR_SETTINGS* aSettings [[maybe_unused]] ) {}
 
     /**
      * Set the specified layer as high-contrast.
@@ -76,18 +76,12 @@ public:
      *
      * @return True if the queried layer is marked as active.
      */
-    inline bool GetLayerIsHighContrast( int aLayerId ) const
-    {
-        return ( m_highContrastLayers.count( aLayerId ) > 0 );
-    }
+    inline bool GetLayerIsHighContrast( int aLayerId ) const { return ( m_highContrastLayers.count( aLayerId ) > 0 ); }
 
     /**
      * Returns the set of currently high-contrast layers.
      */
-    const std::set<int> GetHighContrastLayers() const
-    {
-        return m_highContrastLayers;
-    }
+    const std::set<int> GetHighContrastLayers() const { return m_highContrastLayers; }
 
     /**
      * Return the board layer which is in high-contrast mode.
@@ -107,10 +101,10 @@ public:
     }
 
     PCB_LAYER_ID GetActiveLayer() const { return m_activeLayer; }
-    void SetActiveLayer( PCB_LAYER_ID aLayer ) { m_activeLayer = aLayer; }
+    void         SetActiveLayer( PCB_LAYER_ID aLayer ) { m_activeLayer = aLayer; }
 
     const wxString& GetLayerName() const { return m_layerName; }
-    void SetLayerName( const wxString& aLayerName ) { m_layerName = aLayerName; }
+    void            SetLayerName( const wxString& aLayerName ) { m_layerName = aLayerName; }
 
     LSET GetPrintLayers() const { return m_printLayers; }
     void SetPrintLayers( const LSET& aLayerSet ) { m_printLayers = aLayerSet; }
@@ -118,30 +112,21 @@ public:
     /**
      * Clear the list of active layers.
      */
-    inline void ClearHighContrastLayers()
-    {
-        m_highContrastLayers.clear();
-    }
+    inline void ClearHighContrastLayers() { m_highContrastLayers.clear(); }
 
     /**
      * Return current highlight setting.
      *
      * @return True if highlight is enabled, false otherwise.
      */
-    inline bool IsHighlightEnabled() const
-    {
-        return m_highlightEnabled;
-    }
+    inline bool IsHighlightEnabled() const { return m_highlightEnabled; }
 
     /**
      * Return the netcode of currently highlighted net.
      *
      * @return Netcode of currently highlighted net.
      */
-    inline const std::set<int>& GetHighlightNetCodes() const
-    {
-        return m_highlightNetcodes;
-    }
+    inline const std::set<int>& GetHighlightNetCodes() const { return m_highlightNetcodes; }
 
     /**
      * Turns on/off highlighting.
@@ -175,7 +160,7 @@ public:
      */
     inline void SetHighlight( std::set<int>& aHighlight, bool aEnabled = true )
     {
-        m_highlightEnabled  = aEnabled;
+        m_highlightEnabled = aEnabled;
 
         if( aEnabled )
             m_highlightNetcodes = aHighlight;
@@ -211,7 +196,11 @@ public:
      * @param aKeep receives the share of each colour kept, 1 when the layer is not dimmed.
      * @return false for a layer whose items GetColor dims itself.
      */
-    virtual bool GetLayerDim( int aLayer [[maybe_unused]], COLOR4D& aToward [[maybe_unused]], double& aKeep [[maybe_unused]] ) const { return false; }
+    virtual bool GetLayerDim( int aLayer [[maybe_unused]], COLOR4D& aToward [[maybe_unused]],
+                              double& aKeep [[maybe_unused]] ) const
+    {
+        return false;
+    }
 
     /**
      * Return true for an item that keeps its colour on a layer the canvas fades, such as a
@@ -221,19 +210,19 @@ public:
 
     float GetDrawingSheetLineWidth() const { return m_drawingSheetLineWidth; }
 
-    int GetDefaultPenWidth() const { return m_defaultPenWidth; }
+    int  GetDefaultPenWidth() const { return m_defaultPenWidth; }
     void SetDefaultPenWidth( int aWidth ) { m_defaultPenWidth = aWidth; }
 
-    int GetMinPenWidth() const { return m_minPenWidth; }
+    int  GetMinPenWidth() const { return m_minPenWidth; }
     void SetMinPenWidth( int aWidth ) { m_minPenWidth = aWidth; }
 
     double GetDashLengthRatio() const { return m_dashLengthRatio; }
-    void SetDashLengthRatio( double aRatio ) { m_dashLengthRatio = aRatio; }
+    void   SetDashLengthRatio( double aRatio ) { m_dashLengthRatio = aRatio; }
     double GetDashLength( int aLineWidth ) const;
     double GetDotLength( int aLineWidth ) const;
 
     double GetGapLengthRatio() const { return m_gapLengthRatio; }
-    void SetGapLengthRatio( double aRatio ) { m_gapLengthRatio = aRatio; }
+    void   SetGapLengthRatio( double aRatio ) { m_gapLengthRatio = aRatio; }
     double GetGapLength( int aLineWidth ) const;
 
     virtual bool GetShowPageLimits() const { return true; }
@@ -242,15 +231,9 @@ public:
     void SetIsPrinting( bool isPrinting ) { m_isPrinting = isPrinting; }
 
     bool IsPrintBlackAndWhite() const { return m_printBlackAndWite; }
-    void SetPrintBlackAndWhite( bool aPrintBlackAndWhite )
-    {
-        m_printBlackAndWite = aPrintBlackAndWhite;
-    }
+    void SetPrintBlackAndWhite( bool aPrintBlackAndWhite ) { m_printBlackAndWite = aPrintBlackAndWhite; }
 
-    bool PrintBlackAndWhiteReq() const
-    {
-        return m_printBlackAndWite && m_isPrinting;
-    }
+    bool PrintBlackAndWhiteReq() const { return m_printBlackAndWite && m_isPrinting; }
 
     /**
      * Return current background color settings.
@@ -296,7 +279,7 @@ public:
     {
         m_layerColors[aLayer] = aColor;
 
-        update();       // recompute other shades of the color
+        update(); // recompute other shades of the color
     }
 
     /**
@@ -313,28 +296,25 @@ public:
         update();
     }
 
-    virtual bool IsBackgroundDark() const
-    {
-        return false;
-    }
+    virtual bool IsBackgroundDark() const { return false; }
 
     /**
      * Set line width used for drawing outlines.
      *
      * @param aWidth is the new width.
      */
-    void SetOutlineWidth( float aWidth ) { m_outlineWidth = aWidth; }
+    void  SetOutlineWidth( float aWidth ) { m_outlineWidth = aWidth; }
     float GetOutlineWidth() const { return m_outlineWidth; }
 
     void SetHighlightFactor( float aFactor ) { m_highlightFactor = aFactor; }
     void SetSelectFactor( float aFactor ) { m_selectFactor = aFactor; }
 
-    void SetDefaultFont( const wxString& aFont ) { m_defaultFont = aFont; }
+    void            SetDefaultFont( const wxString& aFont ) { m_defaultFont = aFont; }
     const wxString& GetDefaultFont() const { return m_defaultFont; }
 
     // TODO: these can go away once the drawing sheet is moved to Cairo-based printing
     wxDC* GetPrintDC() const { return m_printDC; }
-    void SetPrintDC( wxDC* aDC ) { m_printDC = aDC; }
+    void  SetPrintDC( wxDC* aDC ) { m_printDC = aDC; }
 
 protected:
     /**
@@ -343,50 +323,50 @@ protected:
      */
     virtual void update();
 
-    PCB_LAYER_ID           m_activeLayer;        // The active layer (as shown by appearance mgr)
-    wxString               m_layerName;
-    std::set<int>          m_highContrastLayers; // High-contrast layers (both board layers and
-                                                 //   synthetic GAL layers)
-    std::map<int, COLOR4D> m_layerColors;        // Layer colors
-    std::map<int, COLOR4D> m_layerColorsHi;      // Layer colors for highlighted objects
-    std::map<int, COLOR4D> m_layerColorsSel;     // Layer colors for selected objects
-    std::map<int, COLOR4D> m_hiContrastColor;    // High-contrast mode layer colors
-    std::map<int, COLOR4D> m_layerColorsDark;    // Darkened layer colors (for high-contrast mode)
+    PCB_LAYER_ID  m_activeLayer; // The active layer (as shown by appearance mgr)
+    wxString      m_layerName;
+    std::set<int> m_highContrastLayers;       // High-contrast layers (both board layers and
+                                              //   synthetic GAL layers)
+    std::map<int, COLOR4D> m_layerColors;     // Layer colors
+    std::map<int, COLOR4D> m_layerColorsHi;   // Layer colors for highlighted objects
+    std::map<int, COLOR4D> m_layerColorsSel;  // Layer colors for selected objects
+    std::map<int, COLOR4D> m_hiContrastColor; // High-contrast mode layer colors
+    std::map<int, COLOR4D> m_layerColorsDark; // Darkened layer colors (for high-contrast mode)
 
-    COLOR4D m_backgroundColor;                   // The background color
+    COLOR4D m_backgroundColor; // The background color
 
     /// Parameters for display modes
-    bool          m_hiContrastEnabled;    // High contrast display mode on/off
-    float         m_hiContrastFactor;     // Factor used for computing high contrast color
+    bool  m_hiContrastEnabled; // High contrast display mode on/off
+    float m_hiContrastFactor;  // Factor used for computing high contrast color
 
-    bool          m_highlightEnabled;     // Highlight display mode on/off
-    std::set<int> m_highlightNetcodes;    // Set of net cods to be highlighted
-    float         m_highlightFactor;      // Factor used for computing highlight color
-    float         m_highlightDimFactor;   // Share of its color a net highlight leaves to an item it does not highlight
+    bool          m_highlightEnabled;   // Highlight display mode on/off
+    std::set<int> m_highlightNetcodes;  // Set of net cods to be highlighted
+    float         m_highlightFactor;    // Factor used for computing highlight color
+    float         m_highlightDimFactor; // Share of its color a net highlight leaves to an item it does not highlight
 
-    bool          m_drawBoundingBoxes;    // Visual aid for debugging
+    bool m_drawBoundingBoxes; // Visual aid for debugging
 
-    float         m_selectFactor;         // Specifies how color of selected items is changed
-    float         m_outlineWidth;         // Line width used when drawing outlines
-    float         m_drawingSheetLineWidth;// Line width used for borders and titleblock
+    float m_selectFactor;          // Specifies how color of selected items is changed
+    float m_outlineWidth;          // Line width used when drawing outlines
+    float m_drawingSheetLineWidth; // Line width used for borders and titleblock
 
-    int           m_defaultPenWidth;
-    int           m_minPenWidth;          // Some clients (such as PDF) don't like ultra-thin
-                                          // lines.  This sets an absolute minimum.
-    double        m_dashLengthRatio;
-    double        m_gapLengthRatio;
+    int m_defaultPenWidth;
+    int m_minPenWidth; // Some clients (such as PDF) don't like ultra-thin
+                       // lines.  This sets an absolute minimum.
+    double m_dashLengthRatio;
+    double m_gapLengthRatio;
 
-    wxString      m_defaultFont;
+    wxString m_defaultFont;
 
-    bool          m_isPrinting;           // true when draw to a printer
-    bool          m_printBlackAndWite;    // true if black and white printing is requested: some
-                                          // backgrounds are not printed to avoid not visible items
-    LSET          m_printLayers;
+    bool m_isPrinting;        // true when draw to a printer
+    bool m_printBlackAndWite; // true if black and white printing is requested: some
+                              // backgrounds are not printed to avoid not visible items
+    LSET m_printLayers;
 
-    wxDC*         m_printDC;              // This can go away once the drawing sheet is moved to
-                                          // Cairo-based printing.
+    wxDC* m_printDC; // This can go away once the drawing sheet is moved to
+                     // Cairo-based printing.
 };
 
-}
+} // namespace KIGFX
 
 #endif /* RENDER_SETTINGS_H */

@@ -31,14 +31,16 @@
 #include "plugins/3dapi/ifsg_all.h"
 
 
-WRL2FACESET::WRL2FACESET() : WRL2NODE()
+WRL2FACESET::WRL2FACESET() :
+        WRL2NODE()
 {
     setDefaults();
     m_Type = WRL2NODES::WRL2_INDEXEDFACESET;
 }
 
 
-WRL2FACESET::WRL2FACESET( WRL2NODE* aParent ) : WRL2NODE()
+WRL2FACESET::WRL2FACESET( WRL2NODE* aParent ) :
+        WRL2NODE()
 {
     setDefaults();
     m_Type = WRL2NODES::WRL2_INDEXEDFACESET;
@@ -89,12 +91,9 @@ bool WRL2FACESET::checkNodeType( WRL2NODES aType )
     case WRL2NODES::WRL2_COLOR:
     case WRL2NODES::WRL2_COORDINATE:
     case WRL2NODES::WRL2_NORMAL:
-    case WRL2NODES::WRL2_TEXTURECOORDINATE:
-        break;
+    case WRL2NODES::WRL2_TEXTURECOORDINATE: break;
 
-    default:
-        return false;
-        break;
+    default: return false; break;
     }
 
     return true;
@@ -176,15 +175,14 @@ bool WRL2FACESET::AddRefNode( WRL2NODE* aNode )
         return WRL2NODE::AddRefNode( aNode );
     }
 
-    wxCHECK_MSG( WRL2NODES::WRL2_TEXTURECOORDINATE == type, false,
-                 wxT( "Unexpected code branch." ) );
+    wxCHECK_MSG( WRL2NODES::WRL2_TEXTURECOORDINATE == type, false, wxT( "Unexpected code branch." ) );
 
     if( nullptr != texCoord )
     {
-            wxLogTrace( traceVrmlPlugin,
-                        wxT( "%s:%s:%d\n"
-                             " * [INFO] bad file format; multiple texCoord nodes." ),
-                        __FILE__, __FUNCTION__, __LINE__ );
+        wxLogTrace( traceVrmlPlugin,
+                    wxT( "%s:%s:%d\n"
+                         " * [INFO] bad file format; multiple texCoord nodes." ),
+                    __FILE__, __FUNCTION__, __LINE__ );
 
         return false;
     }
@@ -258,8 +256,7 @@ bool WRL2FACESET::AddChildNode( WRL2NODE* aNode )
         return WRL2NODE::AddChildNode( aNode );
     }
 
-    wxCHECK_MSG( WRL2NODES::WRL2_TEXTURECOORDINATE == type, false,
-                 wxT( "Unexpected code branch." ) );
+    wxCHECK_MSG( WRL2NODES::WRL2_TEXTURECOORDINATE == type, false, wxT( "Unexpected code branch." ) );
 
     if( nullptr != texCoord )
     {
@@ -276,15 +273,15 @@ bool WRL2FACESET::AddChildNode( WRL2NODE* aNode )
 }
 
 
-
 bool WRL2FACESET::Read( WRLPROC& proc, WRL2BASE* aTopNode )
 {
     char tok = proc.Peek();
 
     if( proc.eof() )
     {
-        wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                          " * [INFO] bad file format; unexpected eof %s." ),
+        wxLogTrace( traceVrmlPlugin,
+                    wxT( "%s:%s:%d\n"
+                         " * [INFO] bad file format; unexpected eof %s." ),
                     __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition() );
 
         return false;
@@ -313,9 +310,10 @@ bool WRL2FACESET::Read( WRLPROC& proc, WRL2BASE* aTopNode )
 
         if( !proc.ReadName( glob ) )
         {
-            wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                              "%s" ),
-                        __FILE__, __FUNCTION__, __LINE__ , proc.GetError() );
+            wxLogTrace( traceVrmlPlugin,
+                        wxT( "%s:%s:%d\n"
+                             "%s" ),
+                        __FILE__, __FUNCTION__, __LINE__, proc.GetError() );
 
             return false;
         }
@@ -343,12 +341,13 @@ bool WRL2FACESET::Read( WRLPROC& proc, WRL2BASE* aTopNode )
         {
             if( !proc.ReadSFBool( ccw ) )
             {
-                wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                                   " * [INFO] invalid ccw %s\n"
-                                                   " * [INFO] file: '%s'\n"
-                                                   "%s" ),
-                            __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(),
-                            proc.GetFileName(), proc.GetError() );
+                wxLogTrace( traceVrmlPlugin,
+                            wxT( "%s:%s:%d\n"
+                                 " * [INFO] invalid ccw %s\n"
+                                 " * [INFO] file: '%s'\n"
+                                 "%s" ),
+                            __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(), proc.GetFileName(),
+                            proc.GetError() );
 
                 return false;
             }
@@ -357,12 +356,13 @@ bool WRL2FACESET::Read( WRLPROC& proc, WRL2BASE* aTopNode )
         {
             if( !proc.ReadSFBool( colorPerVertex ) )
             {
-                wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                                   " * [INFO] invalid colorPerVertex %s\n"
-                                                   " * [INFO] file: '%s'\n"
-                                                   "%s" ),
-                            __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(),
-                            proc.GetFileName(), proc.GetError() );
+                wxLogTrace( traceVrmlPlugin,
+                            wxT( "%s:%s:%d\n"
+                                 " * [INFO] invalid colorPerVertex %s\n"
+                                 " * [INFO] file: '%s'\n"
+                                 "%s" ),
+                            __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(), proc.GetFileName(),
+                            proc.GetError() );
 
                 return false;
             }
@@ -371,12 +371,13 @@ bool WRL2FACESET::Read( WRLPROC& proc, WRL2BASE* aTopNode )
         {
             if( !proc.ReadSFBool( convex ) )
             {
-                wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                                   " * [INFO] invalid convex %s\n"
-                                                   " * [INFO] file: '%s'\n"
-                                                   "%s" ),
-                            __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(),
-                            proc.GetFileName(), proc.GetError() );
+                wxLogTrace( traceVrmlPlugin,
+                            wxT( "%s:%s:%d\n"
+                                 " * [INFO] invalid convex %s\n"
+                                 " * [INFO] file: '%s'\n"
+                                 "%s" ),
+                            __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(), proc.GetFileName(),
+                            proc.GetError() );
 
                 return false;
             }
@@ -385,12 +386,13 @@ bool WRL2FACESET::Read( WRLPROC& proc, WRL2BASE* aTopNode )
         {
             if( !proc.ReadSFBool( normalPerVertex ) )
             {
-                wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                                   " * [INFO] invalid normalPerVertex %s\n"
-                                                   " * [INFO] file: '%s'\n"
-                                                   "%s" ),
-                            __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(),
-                            proc.GetFileName(), proc.GetError() );
+                wxLogTrace( traceVrmlPlugin,
+                            wxT( "%s:%s:%d\n"
+                                 " * [INFO] invalid normalPerVertex %s\n"
+                                 " * [INFO] file: '%s'\n"
+                                 "%s" ),
+                            __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(), proc.GetFileName(),
+                            proc.GetError() );
 
                 return false;
             }
@@ -399,12 +401,13 @@ bool WRL2FACESET::Read( WRLPROC& proc, WRL2BASE* aTopNode )
         {
             if( !proc.ReadSFBool( solid ) )
             {
-                wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                                   " * [INFO] invalid solid %s\n"
-                                                   " * [INFO] file: '%s'\n"
-                                                   "%s" ),
-                            __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(),
-                            proc.GetFileName(), proc.GetError() );
+                wxLogTrace( traceVrmlPlugin,
+                            wxT( "%s:%s:%d\n"
+                                 " * [INFO] invalid solid %s\n"
+                                 " * [INFO] file: '%s'\n"
+                                 "%s" ),
+                            __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(), proc.GetFileName(),
+                            proc.GetError() );
 
                 return false;
             }
@@ -413,12 +416,13 @@ bool WRL2FACESET::Read( WRLPROC& proc, WRL2BASE* aTopNode )
         {
             if( !proc.ReadSFFloat( creaseAngle ) )
             {
-                wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                                   " * [INFO] invalid creaseAngle %s\n"
-                                                   " * [INFO] file: '%s'\n"
-                                                   "%s" ),
-                            __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(),
-                            proc.GetFileName(), proc.GetError() );
+                wxLogTrace( traceVrmlPlugin,
+                            wxT( "%s:%s:%d\n"
+                                 " * [INFO] invalid creaseAngle %s\n"
+                                 " * [INFO] file: '%s'\n"
+                                 "%s" ),
+                            __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(), proc.GetFileName(),
+                            proc.GetError() );
 
                 return false;
             }
@@ -434,12 +438,13 @@ bool WRL2FACESET::Read( WRLPROC& proc, WRL2BASE* aTopNode )
         {
             if( !proc.ReadMFInt( colorIndex ) )
             {
-                wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                                   " * [INFO] invalid colorIndex %s\n"
-                                                   " * [INFO] file: '%s'\n"
-                                                   "%s" ),
-                            __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(),
-                            proc.GetFileName(), proc.GetError() );
+                wxLogTrace( traceVrmlPlugin,
+                            wxT( "%s:%s:%d\n"
+                                 " * [INFO] invalid colorIndex %s\n"
+                                 " * [INFO] file: '%s'\n"
+                                 "%s" ),
+                            __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(), proc.GetFileName(),
+                            proc.GetError() );
 
                 return false;
             }
@@ -448,12 +453,13 @@ bool WRL2FACESET::Read( WRLPROC& proc, WRL2BASE* aTopNode )
         {
             if( !proc.ReadMFInt( coordIndex ) )
             {
-                wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                                   " * [INFO] invalid coordIndex %s\n"
-                                                   " * [INFO] file: '%s'\n"
-                                                   "%s" ),
-                            __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(),
-                            proc.GetFileName(), proc.GetError() );
+                wxLogTrace( traceVrmlPlugin,
+                            wxT( "%s:%s:%d\n"
+                                 " * [INFO] invalid coordIndex %s\n"
+                                 " * [INFO] file: '%s'\n"
+                                 "%s" ),
+                            __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(), proc.GetFileName(),
+                            proc.GetError() );
 
                 return false;
             }
@@ -462,12 +468,13 @@ bool WRL2FACESET::Read( WRLPROC& proc, WRL2BASE* aTopNode )
         {
             if( !proc.ReadMFInt( normalIndex ) )
             {
-                wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                                   " * [INFO] invalid normalIndex %s\n"
-                                                   " * [INFO] file: '%s'\n"
-                                                   "%s" ),
-                            __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(),
-                            proc.GetFileName(), proc.GetError() );
+                wxLogTrace( traceVrmlPlugin,
+                            wxT( "%s:%s:%d\n"
+                                 " * [INFO] invalid normalIndex %s\n"
+                                 " * [INFO] file: '%s'\n"
+                                 "%s" ),
+                            __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(), proc.GetFileName(),
+                            proc.GetError() );
 
                 return false;
             }
@@ -526,12 +533,11 @@ bool WRL2FACESET::Read( WRLPROC& proc, WRL2BASE* aTopNode )
                         wxT( "%s:%s:%d\n"
                              " * [INFO] invalid IndexedFaceSet %s (no closing brace)\n"
                              " * [INFO] file: '%s'\n" ),
-                        __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(),
-                        proc.GetFileName() );
+                        __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(), proc.GetFileName() );
 
             return false;
         }
-    }   // while( true ) -- reading contents of IndexedFaceSet{}
+    } // while( true ) -- reading contents of IndexedFaceSet{}
 
     return true;
 }
@@ -543,7 +549,8 @@ SGNODE* WRL2FACESET::TranslateToSG( SGNODE* aParent )
 
     wxCHECK_MSG( aParent && ( ptype == S3D::SGTYPE_SHAPE ), nullptr,
                  wxString::Format( wxT( "IndexedFaceSet does not have a Shape parent (parent "
-                                        "ID: %d)." ), ptype ) );
+                                        "ID: %d)." ),
+                                   ptype ) );
 
     wxLogTrace( traceVrmlPlugin,
                 wxT( " * [INFO] Translating IndexedFaceSet with %zu children, %zu references, "
@@ -554,13 +561,11 @@ SGNODE* WRL2FACESET::TranslateToSG( SGNODE* aParent )
     {
         if( nullptr != aParent )
         {
-            if( nullptr == S3D::GetSGNodeParent( m_sgNode )
-                && !S3D::AddSGNodeChild( aParent, m_sgNode ) )
+            if( nullptr == S3D::GetSGNodeParent( m_sgNode ) && !S3D::AddSGNodeChild( aParent, m_sgNode ) )
             {
                 return nullptr;
             }
-            else if( aParent != S3D::GetSGNodeParent( m_sgNode )
-                     && !S3D::AddSGNodeRef( aParent, m_sgNode ) )
+            else if( aParent != S3D::GetSGNodeParent( m_sgNode ) && !S3D::AddSGNodeRef( aParent, m_sgNode ) )
             {
                 return nullptr;
             }
@@ -575,8 +580,8 @@ SGNODE* WRL2FACESET::TranslateToSG( SGNODE* aParent )
         return nullptr;
 
     WRLVEC3F* pcoords;
-    size_t coordsize;
-    ((WRL2COORDS*) coord)->GetCoords( pcoords, coordsize );
+    size_t    coordsize;
+    ( (WRL2COORDS*) coord )->GetCoords( pcoords, coordsize );
 
     if( coordsize < 3 )
         return nullptr;
@@ -587,15 +592,15 @@ SGNODE* WRL2FACESET::TranslateToSG( SGNODE* aParent )
         if( coordIndex[idx] < 0 )
             continue;
 
-        if( coordIndex[idx] >= (int)coordsize )
+        if( coordIndex[idx] >= (int) coordsize )
             return nullptr;
     }
 
     SHAPE   lShape;
     FACET*  fp = nullptr;
     size_t  iCoord;
-    int     idx;        // coordinate index
-    size_t  cidx = 0;   // color index
+    int     idx;      // coordinate index
+    size_t  cidx = 0; // color index
     SGCOLOR pc1;
 
     if( nullptr == color )
@@ -619,7 +624,7 @@ SGNODE* WRL2FACESET::TranslateToSG( SGNODE* aParent )
             }
 
             // if the coordinate is bad then skip it
-            if( idx >= (int)coordsize )
+            if( idx >= (int) coordsize )
                 continue;
 
             if( nullptr == fp )
@@ -632,7 +637,7 @@ SGNODE* WRL2FACESET::TranslateToSG( SGNODE* aParent )
     else
     {
         WRL2COLOR* cn = (WRL2COLOR*) color;
-        WRLVEC3F tc;
+        WRLVEC3F   tc;
 
         for( iCoord = 0; iCoord < vsize; ++iCoord )
         {
@@ -655,7 +660,7 @@ SGNODE* WRL2FACESET::TranslateToSG( SGNODE* aParent )
             }
 
             // if the coordinate is bad then skip it
-            if( idx >= (int)coordsize )
+            if( idx >= (int) coordsize )
                 continue;
 
             if( nullptr == fp )

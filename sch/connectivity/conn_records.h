@@ -40,7 +40,7 @@ public:
     // Frame and inputs must come from the same INPUT_STORE capture and key session.
     void Update( const std::vector<FRAME_INSTANCE>& aFrame, INPUT_STORE& aInputs, const BUS_ALIASES& aAliases );
     const RECORD_CACHE& Records() const { return m_records; }
-    void               Clear();
+    void                Clear();
 
     // Presentation is stored separately from the electrical schemas retained by claims.
     std::shared_ptr<const BUS_SCHEMA::NODE> FindTree( const wxString& aText ) const

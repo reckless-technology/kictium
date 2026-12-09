@@ -69,7 +69,7 @@ public:
      */
     virtual void DeleteItem( int aIndex, bool aDeep ) = 0;
 
-    virtual ~RC_ITEMS_PROVIDER() { }
+    virtual ~RC_ITEMS_PROVIDER() {}
 };
 
 
@@ -145,22 +145,19 @@ public:
 
     RC_ITEM( const std::shared_ptr<RC_ITEM>& aItem )
     {
-        m_errorCode    = aItem->m_errorCode;
+        m_errorCode = aItem->m_errorCode;
         m_errorMessage = aItem->m_errorMessage;
-        m_errorTitle   = aItem->m_errorTitle;
-        m_settingsKey  = aItem->m_settingsKey;
-        m_parent       = aItem->m_parent;
-        m_ids          = aItem->m_ids;
+        m_errorTitle = aItem->m_errorTitle;
+        m_settingsKey = aItem->m_settingsKey;
+        m_parent = aItem->m_parent;
+        m_ids = aItem->m_ids;
     }
 
-    virtual ~RC_ITEM() { }
+    virtual ~RC_ITEM() {}
 
     void SetErrorMessage( const wxString& aMessage ) { m_errorMessage = aMessage; }
 
-    void SetErrorDetail( const wxString& aMsg )
-    {
-        SetErrorMessage( GetErrorText( true ) + wxS( " " ) + aMsg );
-    }
+    void SetErrorDetail( const wxString& aMsg ) { SetErrorMessage( GetErrorText( true ) + wxS( " " ) + aMsg ); }
 
     void SetItems( const std::vector<KIID>& aIds ) { m_ids = aIds; }
 
@@ -187,7 +184,7 @@ public:
 
     std::vector<KIID> GetIDs() const { return m_ids; }
 
-    void SetParent( MARKER_BASE* aMarker ) { m_parent = aMarker; }
+    void         SetParent( MARKER_BASE* aMarker ) { m_parent = aMarker; }
     MARKER_BASE* GetParent() const { return m_parent; }
 
 
@@ -231,15 +228,9 @@ public:
             return m_errorTitle;
     }
 
-    wxString GetSettingsKey() const
-    {
-        return m_settingsKey;
-    }
+    wxString GetSettingsKey() const { return m_settingsKey; }
 
-    virtual wxString GetViolatingRuleDesc( bool aTranslate [[maybe_unused]] ) const
-    {
-        return wxEmptyString;
-    }
+    virtual wxString GetViolatingRuleDesc( bool aTranslate [[maybe_unused]] ) const { return wxEmptyString; }
 
 protected:
     static wxString getSeverityString( SEVERITY aSeverity );
@@ -257,11 +248,11 @@ protected:
     virtual wxString getItemDescription( EDA_ITEM* aItem, int aIndex, UNITS_PROVIDER* aUnitsProvider ) const;
 
 protected:
-    int               m_errorCode;         ///< The error code's numeric value
-    wxString          m_errorMessage;      ///< A message describing the details of this specific error
-    wxString          m_errorTitle;        ///< The string describing the type of error
-    wxString          m_settingsKey;       ///< The key used to describe this type of error in settings
-    MARKER_BASE*      m_parent;            ///< The marker this item belongs to, if any
+    int          m_errorCode;    ///< The error code's numeric value
+    wxString     m_errorMessage; ///< A message describing the details of this specific error
+    wxString     m_errorTitle;   ///< The string describing the type of error
+    wxString     m_settingsKey;  ///< The key used to describe this type of error in settings
+    MARKER_BASE* m_parent;       ///< The marker this item belongs to, if any
 
     std::vector<KIID> m_ids;
 };
@@ -284,7 +275,8 @@ public:
             m_Type( aType ),
             m_RcItem( aRcItem ),
             m_Parent( aParent )
-    {}
+    {
+    }
 
     ~RC_TREE_NODE()
     {
@@ -303,8 +295,8 @@ public:
     };
 
 public:
-    NODE_TYPE                  m_Type;
-    std::shared_ptr<RC_ITEM>   m_RcItem;
+    NODE_TYPE                m_Type;
+    std::shared_ptr<RC_ITEM> m_RcItem;
 
     HANDLE*                    m_Handle = nullptr;
     RC_TREE_NODE*              m_Parent;
@@ -356,7 +348,7 @@ public:
 
     wxDataViewItem GetParent( wxDataViewItem const& aItem ) const override;
 
-    unsigned int GetChildren( wxDataViewItem const& aItem, wxDataViewItemArray&  aChildren ) const override;
+    unsigned int GetChildren( wxDataViewItem const& aItem, wxDataViewItemArray& aChildren ) const override;
 
     bool HasContainerColumns( wxDataViewItem const& aItem [[maybe_unused]] ) const override { return true; }
 
@@ -376,7 +368,8 @@ public:
     /**
      * Called by the wxDataView to edit an item's content.
      */
-    bool SetValue( wxVariant const& aVariant [[maybe_unused]], wxDataViewItem const& aItem [[maybe_unused]], unsigned int aCol [[maybe_unused]] ) override
+    bool SetValue( wxVariant const& aVariant [[maybe_unused]], wxDataViewItem const& aItem [[maybe_unused]],
+                   unsigned int aCol [[maybe_unused]] ) override
     {
         // Editing not supported
         return false;
@@ -402,8 +395,8 @@ public:
 protected:
     RC_TREE_NODE* createNode( RC_TREE_NODE* aParent, const std::shared_ptr<RC_ITEM>& aRcItem,
                               RC_TREE_NODE::NODE_TYPE aType );
-    void retireNodeTree( RC_TREE_NODE* aNode );
-    void deleteNodeTree( RC_TREE_NODE* aNode );
+    void          retireNodeTree( RC_TREE_NODE* aNode );
+    void          deleteNodeTree( RC_TREE_NODE* aNode );
 
     /**
      * Retire and destroy every node in the tree.
@@ -432,6 +425,6 @@ protected:
     /// Stable wx item IDs.  Handles are retired but never freed before the model dies because
     /// wxDataViewCtrl hands back item IDs long after the rows they named were destroyed; the
     /// deque keeps existing handle addresses valid as more are appended.
-    std::deque<RC_TREE_NODE::HANDLE>   m_handles;
-    std::vector<RC_TREE_NODE*>         m_tree;              // I own this
+    std::deque<RC_TREE_NODE::HANDLE> m_handles;
+    std::vector<RC_TREE_NODE*>       m_tree; // I own this
 };

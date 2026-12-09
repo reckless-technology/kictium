@@ -39,10 +39,10 @@ public:
     X3DSHAPE( X3DNODE* aParent );
     virtual ~X3DSHAPE();
 
-    bool Read( wxXmlNode* aNode, X3DNODE* aTopNode, X3D_DICT& aDict ) override;
-    bool SetParent( X3DNODE* aParent, bool doUnlink = true ) override;
-    bool AddChildNode( X3DNODE* aNode ) override;
-    bool AddRefNode( X3DNODE* aNode ) override;
+    bool    Read( wxXmlNode* aNode, X3DNODE* aTopNode, X3D_DICT& aDict ) override;
+    bool    SetParent( X3DNODE* aParent, bool doUnlink = true ) override;
+    bool    AddChildNode( X3DNODE* aNode ) override;
+    bool    AddRefNode( X3DNODE* aNode ) override;
     SGNODE* TranslateToSG( SGNODE* aParent ) override;
 
     virtual void unlinkChildNode( const X3DNODE* aNode ) override;
@@ -53,4 +53,4 @@ private:
     X3DNODE* geometry;
 };
 
-#endif  // X3D_SHAPE_H
+#endif // X3D_SHAPE_H

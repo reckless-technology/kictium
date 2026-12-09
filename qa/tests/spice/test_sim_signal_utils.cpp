@@ -78,8 +78,7 @@ BOOST_AUTO_TEST_CASE( MeasurableSignalMatchesPlot )
 
 BOOST_AUTO_TEST_CASE( ExpandDeviceVoltagesSinglePass )
 {
-    std::map<wxString, wxString> devices = { { wxS( "C1" ), wxS( "V(r2) - V(n1)" ) },
-                                             { wxS( "R2" ), wxS( "V(x)" ) } };
+    std::map<wxString, wxString> devices = { { wxS( "C1" ), wxS( "V(r2) - V(n1)" ) }, { wxS( "R2" ), wxS( "V(x)" ) } };
 
     // A net spelled like another part inside an expansion is not expanded again
     BOOST_CHECK_EQUAL( ExpandDeviceVoltages( wxS( "2*V(C1)" ), devices ), wxS( "2*(V(r2) - V(n1))" ) );

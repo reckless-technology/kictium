@@ -57,7 +57,7 @@ bool ConstraintFullySelected( const PCB_CONSTRAINT* aConstraint, const std::set<
  * keys is cloned with a fresh UUID and remapped to the duplicates one referencing an item outside
  * the map is dropped Caller owns the returned constraints
  */
-std::vector<PCB_CONSTRAINT*> CloneFullySelectedConstraints( const CONSTRAINTS& aSource,
+std::vector<PCB_CONSTRAINT*> CloneFullySelectedConstraints( const CONSTRAINTS&          aSource,
                                                             const std::map<KIID, KIID>& aIdMap );
 
 #endif // CONSTRAINT_COPY_H

@@ -48,15 +48,11 @@ public:
      * @param aDeleteDanglingVias = true to remove a via that is only connected to a single layer
      * @param aReporter is a REPORTER to print activity and info
      */
-    void CleanupBoard( bool aDryRun, std::vector<std::shared_ptr<CLEANUP_ITEM> >* aItemsList,
-                       bool aCleanVias, bool aRemoveMisConnected, bool aMergeSegments,
-                       bool aDeleteUnconnected, bool aDeleteTracksinPad, bool aDeleteDanglingVias,
-                       REPORTER* aReporter = nullptr );
+    void CleanupBoard( bool aDryRun, std::vector<std::shared_ptr<CLEANUP_ITEM>>* aItemsList, bool aCleanVias,
+                       bool aRemoveMisConnected, bool aMergeSegments, bool aDeleteUnconnected, bool aDeleteTracksinPad,
+                       bool aDeleteDanglingVias, REPORTER* aReporter = nullptr );
 
-    void SetFilter( const std::function<bool( BOARD_CONNECTED_ITEM* aItem )>& aFilter )
-    {
-        m_filter = aFilter;
-    }
+    void SetFilter( const std::function<bool( BOARD_CONNECTED_ITEM* aItem )>& aFilter ) { m_filter = aFilter; }
 
 private:
     bool filterItem( BOARD_CONNECTED_ITEM* aItem );
@@ -79,8 +75,8 @@ private:
     /**
      * Geometry-based cleanup: duplicate items, null items, colinear items.
      */
-    void cleanup( bool aDeleteDuplicateVias, bool aDeleteNullSegments,
-                  bool aDeleteDuplicateSegments, bool aMergeSegments );
+    void cleanup( bool aDeleteDuplicateVias, bool aDeleteNullSegments, bool aDeleteDuplicateSegments,
+                  bool aMergeSegments );
 
     /**
      * Merge \a aSeg1 and \a aSeg2, when possible,
@@ -115,16 +111,16 @@ private:
 
 private:
     BOARD*                                      m_brd;
-    BOARD_COMMIT&                               m_commit;       // caller owns
+    BOARD_COMMIT&                               m_commit; // caller owns
     bool                                        m_dryRun;
-    std::vector<std::shared_ptr<CLEANUP_ITEM>>* m_itemsList;    // caller owns
+    std::vector<std::shared_ptr<CLEANUP_ITEM>>* m_itemsList; // caller owns
     REPORTER*                                   m_reporter;
 
     // Cache connections.  O(n^2) is awful, but it beats O(2n^3).
     std::map<PCB_TRACK*, std::vector<BOARD_CONNECTED_ITEM*>> m_connectedItemsCache;
 
-    std::function<bool( BOARD_CONNECTED_ITEM* aItem )>       m_filter;
-    std::mutex m_mutex;
+    std::function<bool( BOARD_CONNECTED_ITEM* aItem )> m_filter;
+    std::mutex                                         m_mutex;
 };
 
 

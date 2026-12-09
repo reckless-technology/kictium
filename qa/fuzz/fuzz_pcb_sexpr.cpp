@@ -41,18 +41,25 @@ extern "C" int LLVMFuzzerInitialize( int* argc, char*** argv )
     return 0;
 }
 
-extern "C" int LLVMFuzzerTestOneInput(const uint8_t *Data, size_t Size) {
-    std::string input(reinterpret_cast<const char*>(Data), Size);
-    STRING_LINE_READER reader(input, "fuzz");
-    
-    auto callback = [](wxString, int, wxString, wxString) { return true; };
+extern "C" int LLVMFuzzerTestOneInput( const uint8_t* Data, size_t Size )
+{
+    std::string        input( reinterpret_cast<const char*>( Data ), Size );
+    STRING_LINE_READER reader( input, "fuzz" );
+
+    auto callback = []( wxString, int, wxString, wxString )
+    {
+        return true;
+    };
 
     // We need to handle exceptions as the parser throws on invalid input
-    try {
-        PCB_IO_KICAD_SEXPR_PARSER parser(&reader, nullptr, callback);
-        std::unique_ptr<BOARD_ITEM> item(parser.Parse());
-    } catch (...) {
+    try
+    {
+        PCB_IO_KICAD_SEXPR_PARSER   parser( &reader, nullptr, callback );
+        std::unique_ptr<BOARD_ITEM> item( parser.Parse() );
     }
-    
+    catch( ... )
+    {
+    }
+
     return 0;
 }

@@ -50,8 +50,8 @@ KICOMMON_API bool IsLoopbackHost( const wxString& aHost );
  * \a aAllowInsecureLocalhost is true.  On failure, \a aError is populated
  * with a diagnostic that includes \a aLabel.
  */
-KICOMMON_API bool ValidateRemoteUrlSecurity( const wxString& aUrl, bool aAllowInsecureLocalhost,
-                                             wxString& aError, const wxString& aLabel );
+KICOMMON_API bool ValidateRemoteUrlSecurity( const wxString& aUrl, bool aAllowInsecureLocalhost, wxString& aError,
+                                             const wxString& aLabel );
 
 /**
  * Return a normalized scheme://host:port origin string for \a aUrl.

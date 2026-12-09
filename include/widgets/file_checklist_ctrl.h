@@ -39,8 +39,8 @@
 struct KICOMMON_API FILE_CHECKLIST_ENTRY
 {
     wxString section;
-    wxString path;    ///< Row identity, and what the row shows.
-    wxString status;  ///< Free text, e.g. "Modified".
+    wxString path;         ///< Row identity, and what the row shows.
+    wxString status;       ///< Free text, e.g. "Modified".
     wxColour statusColour; ///< Text colour for the status, or the default when not set.
     BITMAPS  icon = BITMAPS::INVALID_BITMAP;
     bool     checked = false;

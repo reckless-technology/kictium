@@ -52,7 +52,7 @@ int LinkImportedFootprints( SCHEMATIC& aSchematic, const std::map<wxString, wxSt
             const wxString ref = symbol->GetRef( &path );
 
             // an unannotated reference names no single part, and still counts against sharing instances
-            auto footprint = ref.EndsWith( wxS( "?" ) ) ? aFootprintsByRef.end() : aFootprintsByRef.find( ref );
+            auto     footprint = ref.EndsWith( wxS( "?" ) ) ? aFootprintsByRef.end() : aFootprintsByRef.find( ref );
             wxString target = footprint == aFootprintsByRef.end() ? wxString() : footprint->second;
 
             if( !current.IsEmpty() )
@@ -90,9 +90,9 @@ int LinkImportedFootprints( SCHEMATIC& aSchematic, const std::map<wxString, wxSt
 
     if( linked > 0 )
     {
-        aReporter.Report( wxString::Format( _( "Linked %d symbol(s) to the footprint with the same reference.\n" ),
-                                            linked ),
-                          RPT_SEVERITY_INFO );
+        aReporter.Report(
+                wxString::Format( _( "Linked %d symbol(s) to the footprint with the same reference.\n" ), linked ),
+                RPT_SEVERITY_INFO );
     }
 
     return linked;

@@ -403,8 +403,7 @@ bool PANEL_DRC_RULE_EDITOR::TransferDataFromWindow()
     wxString generatedRule = m_constraintPanel->GenerateRule( context );
     m_constraintData->SetGeneratedRule( generatedRule );
 
-    wxLogTrace( KI_TRACE_DRC_RULE_EDITOR, wxS( "Generated rule '%s':\n%s" ),
-                context.ruleName, generatedRule );
+    wxLogTrace( KI_TRACE_DRC_RULE_EDITOR, wxS( "Generated rule '%s':\n%s" ), context.ruleName, generatedRule );
 
     return true;
 }
@@ -428,9 +427,7 @@ PANEL_DRC_RULE_EDITOR::getConstraintPanel( wxWindow* aParent, const DRC_RULE_EDI
     {
     case VIA_STYLE:
         return new DRC_RE_VIA_STYLE_OVERLAY_PANEL(
-                aParent,
-                dynamic_pointer_cast<DRC_RE_VIA_STYLE_CONSTRAINT_DATA>( m_constraintData ).get(),
-                units );
+                aParent, dynamic_pointer_cast<DRC_RE_VIA_STYLE_CONSTRAINT_DATA>( m_constraintData ).get(), units );
 
     case MINIMUM_TEXT_HEIGHT_AND_THICKNESS:
         return new DRC_RE_MIN_TXT_HT_TH_OVERLAY_PANEL(
@@ -440,25 +437,20 @@ PANEL_DRC_RULE_EDITOR::getConstraintPanel( wxWindow* aParent, const DRC_RULE_EDI
 
     case ROUTING_DIFF_PAIR:
         return new DRC_RE_ROUTING_DIFF_PAIR_OVERLAY_PANEL(
-                aParent,
-                dynamic_pointer_cast<DRC_RE_ROUTING_DIFF_PAIR_CONSTRAINT_DATA>( m_constraintData ).get(),
+                aParent, dynamic_pointer_cast<DRC_RE_ROUTING_DIFF_PAIR_CONSTRAINT_DATA>( m_constraintData ).get(),
                 units );
 
     case ROUTING_WIDTH:
         return new DRC_RE_ROUTING_WIDTH_OVERLAY_PANEL(
-                aParent,
-                dynamic_pointer_cast<DRC_RE_ROUTING_WIDTH_CONSTRAINT_DATA>( m_constraintData ).get(),
-                units );
+                aParent, dynamic_pointer_cast<DRC_RE_ROUTING_WIDTH_CONSTRAINT_DATA>( m_constraintData ).get(), units );
 
     case PERMITTED_LAYERS:
         return new DRC_RE_PERMITTED_LAYERS_OVERLAY_PANEL(
-                aParent,
-                dynamic_pointer_cast<DRC_RE_PERMITTED_LAYERS_CONSTRAINT_DATA>( m_constraintData ).get() );
+                aParent, dynamic_pointer_cast<DRC_RE_PERMITTED_LAYERS_CONSTRAINT_DATA>( m_constraintData ).get() );
 
     case ALLOWED_ORIENTATION:
         return new DRC_RE_ALLOWED_ORIENTATION_OVERLAY_PANEL(
-                aParent,
-                dynamic_pointer_cast<DRC_RE_ALLOWED_ORIENTATION_CONSTRAINT_DATA>( m_constraintData ).get() );
+                aParent, dynamic_pointer_cast<DRC_RE_ALLOWED_ORIENTATION_CONSTRAINT_DATA>( m_constraintData ).get() );
 
     case VIAS_UNDER_SMD:
         return new DRC_RE_VIAS_UNDER_SMD_OVERLAY_PANEL(
@@ -476,23 +468,20 @@ PANEL_DRC_RULE_EDITOR::getConstraintPanel( wxWindow* aParent, const DRC_RULE_EDI
 
     case ABSOLUTE_LENGTH:
         return new DRC_RE_ABS_LENGTH_TWO_OVERLAY_PANEL(
-                aParent,
-                dynamic_pointer_cast<DRC_RE_ABSOLUTE_LENGTH_TWO_CONSTRAINT_DATA>( m_constraintData ).get(),
+                aParent, dynamic_pointer_cast<DRC_RE_ABSOLUTE_LENGTH_TWO_CONSTRAINT_DATA>( m_constraintData ).get(),
                 units );
 
     default:
         if( DRC_RULE_EDITOR_UTILS::IsNumericInputType( aConstraintType ) )
         {
             return new DRC_RE_NUMERIC_INPUT_OVERLAY_PANEL(
-                    aParent,
-                    dynamic_pointer_cast<DRC_RE_NUMERIC_INPUT_CONSTRAINT_DATA>( m_constraintData ).get(),
+                    aParent, dynamic_pointer_cast<DRC_RE_NUMERIC_INPUT_CONSTRAINT_DATA>( m_constraintData ).get(),
                     units );
         }
         else if( DRC_RULE_EDITOR_UTILS::IsBoolInputType( aConstraintType ) )
         {
             return new DRC_RE_BOOL_INPUT_OVERLAY_PANEL(
-                    aParent,
-                    dynamic_pointer_cast<DRC_RE_BOOL_INPUT_CONSTRAINT_DATA>( m_constraintData ).get() );
+                    aParent, dynamic_pointer_cast<DRC_RE_BOOL_INPUT_CONSTRAINT_DATA>( m_constraintData ).get() );
         }
         else
         {
@@ -567,7 +556,7 @@ void PANEL_DRC_RULE_EDITOR::onSaveButtonClicked( wxCommandEvent& aEvent [[maybe_
 }
 
 
-void PANEL_DRC_RULE_EDITOR::OnEnterKey( wxCommandEvent& aEvent )                                                      
+void PANEL_DRC_RULE_EDITOR::OnEnterKey( wxCommandEvent& aEvent )
 {
     onSaveButtonClicked( aEvent );
 }
@@ -1004,16 +993,15 @@ void PANEL_DRC_RULE_EDITOR::onCheckSyntax( wxCommandEvent& event [[maybe_unused]
     try
     {
         std::vector<std::shared_ptr<DRC_RULE>> dummyRules;
-        wxString ruleTemplate = L"(version 2)\n(rule default\n   (condition \"%s\")\n)";
-        wxString formattedRule = wxString::Format( ruleTemplate, condition );
-        DRC_RULES_PARSER ruleParser( formattedRule, _( "DRC rule" ) );
+        wxString                               ruleTemplate = L"(version 2)\n(rule default\n   (condition \"%s\")\n)";
+        wxString                               formattedRule = wxString::Format( ruleTemplate, condition );
+        DRC_RULES_PARSER                       ruleParser( formattedRule, _( "DRC rule" ) );
         ruleParser.Parse( dummyRules, m_syntaxErrorReport );
     }
     catch( PARSE_ERROR& pe )
     {
-        wxString msg = wxString::Format( wxT( "%s <a href='%d:%d'>%s</a>" ),
-                                         _( "ERROR:" ),
-                                         pe.lineNumber, pe.byteIndex, pe.ParseProblem() );
+        wxString msg = wxString::Format( wxT( "%s <a href='%d:%d'>%s</a>" ), _( "ERROR:" ), pe.lineNumber, pe.byteIndex,
+                                         pe.ParseProblem() );
 
         m_syntaxErrorReport->Report( msg, RPT_SEVERITY_ERROR );
     }
@@ -1103,10 +1091,8 @@ void PANEL_DRC_RULE_EDITOR::onShowMatchesButtonClicked( wxCommandEvent& event [[
         return;
     }
 
-    wxLogTrace( KI_TRACE_DRC_RULE_EDITOR,
-                wxS( "Show Matches clicked: nodeId=%d, rule='%s', code='%s'" ),
-                m_constraintData->GetId(), m_constraintData->GetRuleName(),
-                m_constraintData->GetConstraintCode() );
+    wxLogTrace( KI_TRACE_DRC_RULE_EDITOR, wxS( "Show Matches clicked: nodeId=%d, rule='%s', code='%s'" ),
+                m_constraintData->GetId(), m_constraintData->GetRuleName(), m_constraintData->GetConstraintCode() );
 
     if( m_callBackShowMatches )
     {
@@ -1239,20 +1225,17 @@ wxString PANEL_DRC_RULE_EDITOR::buildLayerClause() const
         case LAYER_SEL_INNER:
             return wxString::Format( wxS( "(layer %s)" ), DRC_RULES_LEXER::TokenName( DRCRULE_T::T_inner ) );
 
-        case LAYER_SEL_TOP:
-            return DRC_RULE_EDITOR_UTILS::TranslateTopBottomLayer( m_constraintType, true );
+        case LAYER_SEL_TOP: return DRC_RULE_EDITOR_UTILS::TranslateTopBottomLayer( m_constraintType, true );
 
-        case LAYER_SEL_BOTTOM:
-            return DRC_RULE_EDITOR_UTILS::TranslateTopBottomLayer( m_constraintType, false );
+        case LAYER_SEL_BOTTOM: return DRC_RULE_EDITOR_UTILS::TranslateTopBottomLayer( m_constraintType, false );
 
-        default:
-            return wxEmptyString;
+        default: return wxEmptyString;
         }
     }
 
     // Real layer ID
     PCB_LAYER_ID layerId = static_cast<PCB_LAYER_ID>( layerValue );
-    wxString clause = wxString::Format( wxS( "(layer \"%s\")" ), LSET::Name( layerId ) );
+    wxString     clause = wxString::Format( wxS( "(layer \"%s\")" ), LSET::Name( layerId ) );
     wxLogTrace( KI_TRACE_DRC_RULE_EDITOR, wxS( "Layer clause: %s" ), clause );
     return clause;
 }
@@ -1291,8 +1274,7 @@ std::vector<PCB_LAYER_ID> PANEL_DRC_RULE_EDITOR::getSelectedLayers()
 }
 
 
-void PANEL_DRC_RULE_EDITOR::setSelectedLayers( const std::vector<PCB_LAYER_ID>& aLayers,
-                                                const wxString& aLayerSource )
+void PANEL_DRC_RULE_EDITOR::setSelectedLayers( const std::vector<PCB_LAYER_ID>& aLayers, const wxString& aLayerSource )
 {
     // Check for synthetic layer keywords first (for round-trip preservation)
     if( aLayerSource == DRC_RULES_LEXER::TokenName( DRCRULE_T::T_outer ) )

@@ -31,7 +31,8 @@
 #include "3d_cache/sg/sg_helpers.h"
 
 
-SCENEGRAPH::SCENEGRAPH( SGNODE* aParent ) : SGNODE( aParent )
+SCENEGRAPH::SCENEGRAPH( SGNODE* aParent ) :
+        SGNODE( aParent )
 {
     m_SGtype = S3D::SGTYPE_TRANSFORM;
     rotation_angle = 0.0;
@@ -45,10 +46,8 @@ SCENEGRAPH::SCENEGRAPH( SGNODE* aParent ) : SGNODE( aParent )
     {
         m_Parent = nullptr;
 
-        wxLogTrace( MASK_3D_SG,
-                    wxT( "%s:%s:%d * [BUG] inappropriate parent to SCENEGRAPH (type %d)" ),
-                    __FILE__, __FUNCTION__, __LINE__,
-                    aParent->GetNodeType() );
+        wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [BUG] inappropriate parent to SCENEGRAPH (type %d)" ), __FILE__,
+                    __FUNCTION__, __LINE__, aParent->GetNodeType() );
     }
     else if( nullptr != aParent && S3D::SGTYPE_TRANSFORM == aParent->GetNodeType() )
     {
@@ -99,7 +98,7 @@ bool SCENEGRAPH::SetParent( SGNODE* aParent, bool notify )
 }
 
 
-SGNODE* SCENEGRAPH::FindNode(const char *aNodeName, const SGNODE *aCaller)
+SGNODE* SCENEGRAPH::FindNode( const char* aNodeName, const SGNODE* aCaller )
 {
     if( nullptr == aNodeName || 0 == aNodeName[0] )
         return nullptr;
@@ -126,20 +125,16 @@ void SCENEGRAPH::unlinkNode( const SGNODE* aNode, bool isChild )
     switch( aNode->GetNodeType() )
     {
     case S3D::SGTYPE_TRANSFORM:
-        UNLINK_NODE( S3D::SGTYPE_TRANSFORM, SCENEGRAPH, aNode, m_Transforms, m_RTransforms,
-                     isChild );
+        UNLINK_NODE( S3D::SGTYPE_TRANSFORM, SCENEGRAPH, aNode, m_Transforms, m_RTransforms, isChild );
         break;
 
-    case S3D::SGTYPE_SHAPE:
-        UNLINK_NODE( S3D::SGTYPE_SHAPE, SGSHAPE, aNode, m_Shape, m_RShape, isChild );
-        break;
+    case S3D::SGTYPE_SHAPE: UNLINK_NODE( S3D::SGTYPE_SHAPE, SGSHAPE, aNode, m_Shape, m_RShape, isChild ); break;
 
-    default:
-        break;
+    default: break;
     }
 
-    wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [BUG] unlinkNode() did not find its target" ),
-                __FILE__, __FUNCTION__, __LINE__ );
+    wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [BUG] unlinkNode() did not find its target" ), __FILE__, __FUNCTION__,
+                __LINE__ );
 }
 
 
@@ -164,11 +159,8 @@ bool SCENEGRAPH::addNode( SGNODE* aNode, bool isChild )
     ADD_NODE( S3D::SGTYPE_TRANSFORM, SCENEGRAPH, aNode, m_Transforms, m_RTransforms, isChild );
     ADD_NODE( S3D::SGTYPE_SHAPE, SGSHAPE, aNode, m_Shape, m_RShape, isChild );
 
-    wxLogTrace( MASK_3D_SG,
-                wxT( "%s:%s:%d * [BUG] object '%s' is not a valid type for this object (%d)" ),
-                __FILE__, __FUNCTION__, __LINE__,
-                aNode->GetName(),
-                aNode->GetNodeType() );
+    wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [BUG] object '%s' is not a valid type for this object (%d)" ), __FILE__,
+                __FUNCTION__, __LINE__, aNode->GetName(), aNode->GetNodeType() );
 
     return false;
 }
@@ -197,12 +189,12 @@ void SCENEGRAPH::ReNameNodes( void )
     // rename all shapes
     do
     {
-        std::vector< SGSHAPE* >::iterator sL = m_Shape.begin();
-        std::vector< SGSHAPE* >::iterator eL = m_Shape.end();
+        std::vector<SGSHAPE*>::iterator sL = m_Shape.begin();
+        std::vector<SGSHAPE*>::iterator eL = m_Shape.end();
 
         while( sL != eL )
         {
-            (*sL)->ReNameNodes();
+            ( *sL )->ReNameNodes();
             ++sL;
         }
 
@@ -211,12 +203,12 @@ void SCENEGRAPH::ReNameNodes( void )
     // rename all transforms
     do
     {
-        std::vector< SCENEGRAPH* >::iterator sL = m_Transforms.begin();
-        std::vector< SCENEGRAPH* >::iterator eL = m_Transforms.end();
+        std::vector<SCENEGRAPH*>::iterator sL = m_Transforms.begin();
+        std::vector<SCENEGRAPH*>::iterator eL = m_Transforms.end();
 
         while( sL != eL )
         {
-            (*sL)->ReNameNodes();
+            ( *sL )->ReNameNodes();
             ++sL;
         }
 
@@ -278,48 +270,48 @@ bool SCENEGRAPH::WriteVRML( std::ostream& aFile, bool aReuseFlag )
 
     if( !m_Transforms.empty() )
     {
-        std::vector< SCENEGRAPH* >::iterator sL = m_Transforms.begin();
-        std::vector< SCENEGRAPH* >::iterator eL = m_Transforms.end();
+        std::vector<SCENEGRAPH*>::iterator sL = m_Transforms.begin();
+        std::vector<SCENEGRAPH*>::iterator eL = m_Transforms.end();
 
         while( sL != eL )
         {
-            (*sL)->WriteVRML( aFile, aReuseFlag );
+            ( *sL )->WriteVRML( aFile, aReuseFlag );
             ++sL;
         }
     }
 
     if( !m_RTransforms.empty() )
     {
-        std::vector< SCENEGRAPH* >::iterator sL = m_RTransforms.begin();
-        std::vector< SCENEGRAPH* >::iterator eL = m_RTransforms.end();
+        std::vector<SCENEGRAPH*>::iterator sL = m_RTransforms.begin();
+        std::vector<SCENEGRAPH*>::iterator eL = m_RTransforms.end();
 
         while( sL != eL )
         {
-            (*sL)->WriteVRML( aFile, aReuseFlag );
+            ( *sL )->WriteVRML( aFile, aReuseFlag );
             ++sL;
         }
     }
 
     if( !m_Shape.empty() )
     {
-        std::vector< SGSHAPE* >::iterator sL = m_Shape.begin();
-        std::vector< SGSHAPE* >::iterator eL = m_Shape.end();
+        std::vector<SGSHAPE*>::iterator sL = m_Shape.begin();
+        std::vector<SGSHAPE*>::iterator eL = m_Shape.end();
 
         while( sL != eL )
         {
-            (*sL)->WriteVRML( aFile, aReuseFlag );
+            ( *sL )->WriteVRML( aFile, aReuseFlag );
             ++sL;
         }
     }
 
     if( !m_RShape.empty() )
     {
-        std::vector< SGSHAPE* >::iterator sL = m_RShape.begin();
-        std::vector< SGSHAPE* >::iterator eL = m_RShape.end();
+        std::vector<SGSHAPE*>::iterator sL = m_RShape.begin();
+        std::vector<SGSHAPE*>::iterator eL = m_RShape.end();
 
         while( sL != eL )
         {
-            (*sL)->WriteVRML( aFile, aReuseFlag );
+            ( *sL )->WriteVRML( aFile, aReuseFlag );
             ++sL;
         }
     }
@@ -359,8 +351,7 @@ bool SCENEGRAPH::WriteCache( std::ostream& aFile, SGNODE* parentNode )
 
     if( aFile.fail() )
     {
-        wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [INFO] bad stream" ),
-                    __FILE__, __FUNCTION__, __LINE__ );
+        wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [INFO] bad stream" ), __FILE__, __FUNCTION__, __LINE__ );
 
         return false;
     }
@@ -369,10 +360,10 @@ bool SCENEGRAPH::WriteCache( std::ostream& aFile, SGNODE* parentNode )
     S3D::WritePoint( aFile, center );
     S3D::WritePoint( aFile, translation );
     S3D::WriteVector( aFile, rotation_axis );
-    aFile.write( (char*)&rotation_angle, sizeof( rotation_angle ) );
+    aFile.write( (char*) &rotation_angle, sizeof( rotation_angle ) );
     S3D::WritePoint( aFile, scale );
     S3D::WriteVector( aFile, scale_axis );
-    aFile.write( (char*)&scale_angle, sizeof( scale_angle ) );
+    aFile.write( (char*) &scale_angle, sizeof( scale_angle ) );
 
     // Transfer ownership of any Transform references which hadn't been written
     size_t asize = m_RTransforms.size();
@@ -402,13 +393,13 @@ bool SCENEGRAPH::WriteCache( std::ostream& aFile, SGNODE* parentNode )
     }
 
     asize = m_Transforms.size();
-    aFile.write( (char*)&asize, sizeof( size_t ) );
+    aFile.write( (char*) &asize, sizeof( size_t ) );
     asize = m_RTransforms.size();
-    aFile.write( (char*)&asize, sizeof( size_t ) );
+    aFile.write( (char*) &asize, sizeof( size_t ) );
     asize = m_Shape.size();
-    aFile.write( (char*)&asize, sizeof( size_t ) );
+    aFile.write( (char*) &asize, sizeof( size_t ) );
     asize = m_RShape.size();
-    aFile.write( (char*)&asize, sizeof( size_t ) );
+    aFile.write( (char*) &asize, sizeof( size_t ) );
     asize = m_Transforms.size();
 
     // write child transforms
@@ -416,9 +407,8 @@ bool SCENEGRAPH::WriteCache( std::ostream& aFile, SGNODE* parentNode )
     {
         if( !m_Transforms[i]->WriteCache( aFile, this ) )
         {
-            wxLogTrace( MASK_3D_SG,
-                        wxT( "%s:%s:%d * [INFO] bad stream while writing child transforms" ),
-                        __FILE__, __FUNCTION__, __LINE__ );
+            wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [INFO] bad stream while writing child transforms" ), __FILE__,
+                        __FUNCTION__, __LINE__ );
 
             return false;
         }
@@ -437,9 +427,8 @@ bool SCENEGRAPH::WriteCache( std::ostream& aFile, SGNODE* parentNode )
     {
         if( !m_Shape[i]->WriteCache( aFile, this ) )
         {
-            wxLogTrace( MASK_3D_SG,
-                        wxT( "%s:%s:%d * [INFO] bad stream while writing child shapes" ),
-                        __FILE__, __FUNCTION__, __LINE__ );
+            wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [INFO] bad stream while writing child shapes" ), __FILE__,
+                        __FUNCTION__, __LINE__ );
 
             return false;
         }
@@ -461,20 +450,19 @@ bool SCENEGRAPH::WriteCache( std::ostream& aFile, SGNODE* parentNode )
 
 bool SCENEGRAPH::ReadCache( std::istream& aFile, SGNODE* parentNode )
 {
-    wxCHECK( m_Transforms.empty() && m_RTransforms.empty() && m_Shape.empty() && m_RShape.empty(),
-             false );
+    wxCHECK( m_Transforms.empty() && m_RTransforms.empty() && m_Shape.empty() && m_RShape.empty(), false );
 
-    std::string name;   // name of the node
+    std::string name; // name of the node
 
     if( nullptr == parentNode )
     {
         // we need to read the tag and verify its type
         if( S3D::SGTYPE_TRANSFORM != S3D::ReadTag( aFile, name ) )
         {
-            wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [INFO] corrupt data; tag mismatch at position "
-                                         "%ul" ),
-                        __FILE__, __FUNCTION__, __LINE__,
-                        static_cast<unsigned long>( aFile.tellg() ) );
+            wxLogTrace( MASK_3D_SG,
+                        wxT( "%s:%s:%d * [INFO] corrupt data; tag mismatch at position "
+                             "%ul" ),
+                        __FILE__, __FUNCTION__, __LINE__, static_cast<unsigned long>( aFile.tellg() ) );
 
             return false;
         }
@@ -486,20 +474,20 @@ bool SCENEGRAPH::ReadCache( std::istream& aFile, SGNODE* parentNode )
     S3D::ReadPoint( aFile, center );
     S3D::ReadPoint( aFile, translation );
     S3D::ReadVector( aFile, rotation_axis );
-    aFile.read( (char*)&rotation_angle, sizeof( rotation_angle ) );
+    aFile.read( (char*) &rotation_angle, sizeof( rotation_angle ) );
     S3D::ReadPoint( aFile, scale );
     S3D::ReadVector( aFile, scale_axis );
-    aFile.read( (char*)&scale_angle, sizeof( scale_angle ) );
+    aFile.read( (char*) &scale_angle, sizeof( scale_angle ) );
 
-    size_t sizeCT = 0;  // child transforms
-    size_t sizeRT = 0;  // referenced transforms
-    size_t sizeCS = 0;  // child shapes
-    size_t sizeRS = 0;  // referenced shapes
+    size_t sizeCT = 0; // child transforms
+    size_t sizeRT = 0; // referenced transforms
+    size_t sizeCS = 0; // child shapes
+    size_t sizeRS = 0; // referenced shapes
 
-    aFile.read( (char*)&sizeCT, sizeof( size_t ) );
-    aFile.read( (char*)&sizeRT, sizeof( size_t ) );
-    aFile.read( (char*)&sizeCS, sizeof( size_t ) );
-    aFile.read( (char*)&sizeRS, sizeof( size_t ) );
+    aFile.read( (char*) &sizeCT, sizeof( size_t ) );
+    aFile.read( (char*) &sizeRT, sizeof( size_t ) );
+    aFile.read( (char*) &sizeCS, sizeof( size_t ) );
+    aFile.read( (char*) &sizeRS, sizeof( size_t ) );
 
     size_t i;
 
@@ -508,10 +496,10 @@ bool SCENEGRAPH::ReadCache( std::istream& aFile, SGNODE* parentNode )
     {
         if( S3D::SGTYPE_TRANSFORM != S3D::ReadTag( aFile, name ) )
         {
-            wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [INFO] corrupt data; bad child transform tag "
-                                         "at position %ul" ),
-                        __FILE__, __FUNCTION__, __LINE__,
-                        static_cast<unsigned long>( aFile.tellg() ) );
+            wxLogTrace( MASK_3D_SG,
+                        wxT( "%s:%s:%d * [INFO] corrupt data; bad child transform tag "
+                             "at position %ul" ),
+                        __FILE__, __FUNCTION__, __LINE__, static_cast<unsigned long>( aFile.tellg() ) );
 
             return false;
         }
@@ -521,10 +509,10 @@ bool SCENEGRAPH::ReadCache( std::istream& aFile, SGNODE* parentNode )
 
         if( !sp->ReadCache( aFile, this ) )
         {
-            wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [INFO] corrupt data while reading transform "
-                                         "%ul" ),
-                        __FILE__, __FUNCTION__, __LINE__,
-                        static_cast<unsigned long>( aFile.tellg() ) );
+            wxLogTrace( MASK_3D_SG,
+                        wxT( "%s:%s:%d * [INFO] corrupt data while reading transform "
+                             "%ul" ),
+                        __FILE__, __FUNCTION__, __LINE__, static_cast<unsigned long>( aFile.tellg() ) );
 
             return false;
         }
@@ -535,10 +523,10 @@ bool SCENEGRAPH::ReadCache( std::istream& aFile, SGNODE* parentNode )
     {
         if( S3D::SGTYPE_TRANSFORM != S3D::ReadTag( aFile, name ) )
         {
-            wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [INFO] corrupt data; bad ref transform tag at "
-                                         "position %ul" ),
-                        __FILE__, __FUNCTION__, __LINE__,
-                        static_cast<unsigned long>( aFile.tellg() ) );
+            wxLogTrace( MASK_3D_SG,
+                        wxT( "%s:%s:%d * [INFO] corrupt data; bad ref transform tag at "
+                             "position %ul" ),
+                        __FILE__, __FUNCTION__, __LINE__, static_cast<unsigned long>( aFile.tellg() ) );
 
             return false;
         }
@@ -547,20 +535,20 @@ bool SCENEGRAPH::ReadCache( std::istream& aFile, SGNODE* parentNode )
 
         if( !sp )
         {
-            wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [INFO] corrupt data: cannot find ref "
-                                         "transform at position %ul" ),
-                        __FILE__, __FUNCTION__, __LINE__,
-                        static_cast<unsigned long>( aFile.tellg() ) );
+            wxLogTrace( MASK_3D_SG,
+                        wxT( "%s:%s:%d * [INFO] corrupt data: cannot find ref "
+                             "transform at position %ul" ),
+                        __FILE__, __FUNCTION__, __LINE__, static_cast<unsigned long>( aFile.tellg() ) );
 
             return false;
         }
 
         if( S3D::SGTYPE_TRANSFORM != sp->GetNodeType() )
         {
-            wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [INFO] corrupt data: type is not TRANSFORM "
-                                         "at position %ul" ),
-                        __FILE__, __FUNCTION__, __LINE__,
-                        static_cast<unsigned long>( aFile.tellg() ) );
+            wxLogTrace( MASK_3D_SG,
+                        wxT( "%s:%s:%d * [INFO] corrupt data: type is not TRANSFORM "
+                             "at position %ul" ),
+                        __FILE__, __FUNCTION__, __LINE__, static_cast<unsigned long>( aFile.tellg() ) );
 
             return false;
         }
@@ -573,10 +561,10 @@ bool SCENEGRAPH::ReadCache( std::istream& aFile, SGNODE* parentNode )
     {
         if( S3D::SGTYPE_SHAPE != S3D::ReadTag( aFile, name ) )
         {
-            wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [INFO] corrupt data; bad child shape tag at "
-                                         "position %ul" ),
-                        __FILE__, __FUNCTION__, __LINE__,
-                        static_cast<unsigned long>( aFile.tellg() ) );
+            wxLogTrace( MASK_3D_SG,
+                        wxT( "%s:%s:%d * [INFO] corrupt data; bad child shape tag at "
+                             "position %ul" ),
+                        __FILE__, __FUNCTION__, __LINE__, static_cast<unsigned long>( aFile.tellg() ) );
 
             return false;
         }
@@ -586,10 +574,10 @@ bool SCENEGRAPH::ReadCache( std::istream& aFile, SGNODE* parentNode )
 
         if( !sp->ReadCache( aFile, this ) )
         {
-            wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [INFO] corrupt data; corrupt data while "
-                                        "reading shape at position %ul" ),
-                        __FILE__, __FUNCTION__, __LINE__,
-                        static_cast<unsigned long>( aFile.tellg() ) );
+            wxLogTrace( MASK_3D_SG,
+                        wxT( "%s:%s:%d * [INFO] corrupt data; corrupt data while "
+                             "reading shape at position %ul" ),
+                        __FILE__, __FUNCTION__, __LINE__, static_cast<unsigned long>( aFile.tellg() ) );
 
             return false;
         }
@@ -600,10 +588,10 @@ bool SCENEGRAPH::ReadCache( std::istream& aFile, SGNODE* parentNode )
     {
         if( S3D::SGTYPE_SHAPE != S3D::ReadTag( aFile, name ) )
         {
-            wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [INFO] corrupt data; bad ref shape tag at "
-                                         "position %ul" ),
-                        __FILE__, __FUNCTION__, __LINE__,
-                        static_cast<unsigned long>( aFile.tellg() ) );
+            wxLogTrace( MASK_3D_SG,
+                        wxT( "%s:%s:%d * [INFO] corrupt data; bad ref shape tag at "
+                             "position %ul" ),
+                        __FILE__, __FUNCTION__, __LINE__, static_cast<unsigned long>( aFile.tellg() ) );
 
             return false;
         }
@@ -612,20 +600,20 @@ bool SCENEGRAPH::ReadCache( std::istream& aFile, SGNODE* parentNode )
 
         if( !sp )
         {
-            wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [INFO] corrupt data: cannot find ref shape "
-                                         "at position %ul" ),
-                        __FILE__, __FUNCTION__, __LINE__,
-                        static_cast<unsigned long>( aFile.tellg() ) );
+            wxLogTrace( MASK_3D_SG,
+                        wxT( "%s:%s:%d * [INFO] corrupt data: cannot find ref shape "
+                             "at position %ul" ),
+                        __FILE__, __FUNCTION__, __LINE__, static_cast<unsigned long>( aFile.tellg() ) );
 
             return false;
         }
 
         if( S3D::SGTYPE_SHAPE != sp->GetNodeType() )
         {
-            wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [INFO] corrupt data: type is not SGSHAPE at "
-                                         "position %ul" ),
-                        __FILE__, __FUNCTION__, __LINE__,
-                        static_cast<unsigned long>( aFile.tellg() ) );
+            wxLogTrace( MASK_3D_SG,
+                        wxT( "%s:%s:%d * [INFO] corrupt data: type is not SGSHAPE at "
+                             "position %ul" ),
+                        __FILE__, __FUNCTION__, __LINE__, static_cast<unsigned long>( aFile.tellg() ) );
 
             return false;
         }
@@ -640,8 +628,7 @@ bool SCENEGRAPH::ReadCache( std::istream& aFile, SGNODE* parentNode )
 }
 
 
-bool SCENEGRAPH::Prepare( const glm::dmat4* aTransform, S3D::MATLIST& materials,
-                          std::vector< SMESH >& meshes )
+bool SCENEGRAPH::Prepare( const glm::dmat4* aTransform, S3D::MATLIST& materials, std::vector<SMESH>& meshes )
 {
     // calculate the accumulated transform
     double rX, rY, rZ;
@@ -651,12 +638,10 @@ bool SCENEGRAPH::Prepare( const glm::dmat4* aTransform, S3D::MATLIST& materials,
     glm::dmat4 rM = glm::rotate( glm::dmat4( 1.0 ), rotation_angle, glm::dvec3( rX, rY, rZ ) );
 
     // translation
-    glm::dmat4 tM = glm::translate( glm::dmat4( 1.0 ), glm::dvec3( translation.x, translation.y,
-                                                                   translation.z ) );
+    glm::dmat4 tM = glm::translate( glm::dmat4( 1.0 ), glm::dvec3( translation.x, translation.y, translation.z ) );
     // center
     glm::dmat4 cM = glm::translate( glm::dmat4( 1.0 ), glm::dvec3( center.x, center.y, center.z ) );
-    glm::dmat4 ncM = glm::translate( glm::dmat4( 1.0 ), glm::dvec3( -center.x, -center.y,
-                                                                  -center.z ) );
+    glm::dmat4 ncM = glm::translate( glm::dmat4( 1.0 ), glm::dvec3( -center.x, -center.y, -center.z ) );
 
     // scale
     glm::dmat4 sM = glm::scale( glm::dmat4( 1.0 ), glm::dvec3( scale.x, scale.y, scale.z ) );
@@ -673,21 +658,21 @@ bool SCENEGRAPH::Prepare( const glm::dmat4* aTransform, S3D::MATLIST& materials,
     glm::dmat4 tx0;
 
     if( nullptr != aTransform )
-        tx0  = (*aTransform) * tM * cM * rM * srM * sM * nsrM * ncM;
+        tx0 = ( *aTransform ) * tM * cM * rM * srM * sM * nsrM * ncM;
     else
-        tx0  = tM * cM * rM * srM * sM * nsrM * ncM;
+        tx0 = tM * cM * rM * srM * sM * nsrM * ncM;
 
     bool ok = true;
 
     // prepare all shapes
     do
     {
-        std::vector< SGSHAPE* >::iterator sL = m_Shape.begin();
-        std::vector< SGSHAPE* >::iterator eL = m_Shape.end();
+        std::vector<SGSHAPE*>::iterator sL = m_Shape.begin();
+        std::vector<SGSHAPE*>::iterator eL = m_Shape.end();
 
         while( sL != eL && ok )
         {
-            ok = (*sL)->Prepare( &tx0, materials, meshes );
+            ok = ( *sL )->Prepare( &tx0, materials, meshes );
             ++sL;
         }
 
@@ -696,7 +681,7 @@ bool SCENEGRAPH::Prepare( const glm::dmat4* aTransform, S3D::MATLIST& materials,
 
         while( sL != eL && ok )
         {
-            ok = (*sL)->Prepare( &tx0, materials, meshes );
+            ok = ( *sL )->Prepare( &tx0, materials, meshes );
             ++sL;
         }
 
@@ -705,12 +690,12 @@ bool SCENEGRAPH::Prepare( const glm::dmat4* aTransform, S3D::MATLIST& materials,
     // prepare all transforms
     do
     {
-        std::vector< SCENEGRAPH* >::iterator sL = m_Transforms.begin();
-        std::vector< SCENEGRAPH* >::iterator eL = m_Transforms.end();
+        std::vector<SCENEGRAPH*>::iterator sL = m_Transforms.begin();
+        std::vector<SCENEGRAPH*>::iterator eL = m_Transforms.end();
 
         while( sL != eL && ok )
         {
-            ok = (*sL)->Prepare( &tx0, materials, meshes );
+            ok = ( *sL )->Prepare( &tx0, materials, meshes );
             ++sL;
         }
 
@@ -719,7 +704,7 @@ bool SCENEGRAPH::Prepare( const glm::dmat4* aTransform, S3D::MATLIST& materials,
 
         while( sL != eL && ok )
         {
-            ok = (*sL)->Prepare( &tx0, materials, meshes );
+            ok = ( *sL )->Prepare( &tx0, materials, meshes );
             ++sL;
         }
 

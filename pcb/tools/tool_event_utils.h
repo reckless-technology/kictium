@@ -36,15 +36,15 @@ class PCB_BASE_EDIT_FRAME;
  */
 namespace TOOL_EVT_UTILS
 {
-    /**
+/**
      * Function isRotateToolEvt()
      *
      * @param aEvt event to check
      * @return true if the event is a rotation action tool event
      */
-    bool IsRotateToolEvt( const TOOL_EVENT& aEvt );
+bool IsRotateToolEvt( const TOOL_EVENT& aEvt );
 
-    /**
+/**
      * Function getEventRotationAngle()
      *
      * Helper function to get a rotation angle based on a frame's configured angle and the
@@ -56,7 +56,7 @@ namespace TOOL_EVT_UTILS
      *
      * @return the clockwise rotation angle
      */
-    EDA_ANGLE GetEventRotationAngle( const PCB_BASE_EDIT_FRAME& aFrame, const TOOL_EVENT& aEvent );
-}
+EDA_ANGLE GetEventRotationAngle( const PCB_BASE_EDIT_FRAME& aFrame, const TOOL_EVENT& aEvent );
+} // namespace TOOL_EVT_UTILS
 
 #endif // TOOL_EVENT_UTILS_H

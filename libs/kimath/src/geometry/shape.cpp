@@ -50,7 +50,7 @@ const std::string SHAPE::Format( bool aCplusPlus [[maybe_unused]] ) const
 
 int SHAPE::GetClearance( const SHAPE* aOther ) const
 {
-    int actual_clearance = std::numeric_limits<int>::max();
+    int                       actual_clearance = std::numeric_limits<int>::max();
     std::vector<const SHAPE*> a_shapes;
     std::vector<const SHAPE*> b_shapes;
 

@@ -31,13 +31,13 @@
 
 // WebView2 does not exist when compiling on msys2/mingw. So disable cookies management
 // not buildable on msys2 (there are also compil issues with client.h and event.h)
-#if !defined(__MINGW32__)
-    #include <wrl/client.h>
-    #include <wrl/event.h>
-    #include <WebView2.h>
+#if !defined( __MINGW32__ )
+#include <wrl/client.h>
+#include <wrl/event.h>
+#include <WebView2.h>
 
-using Microsoft::WRL::ComPtr;
 using Microsoft::WRL::Callback;
+using Microsoft::WRL::ComPtr;
 #endif
 
 namespace KIPLATFORM::WEBVIEW
@@ -52,7 +52,7 @@ bool SaveCookies( wxWebView* aWebView, const wxString& aTargetFile )
 
     if( !nativeBackend )
         return false;
-#if defined(__MINGW32__)
+#if defined( __MINGW32__ )
     return false;
 #else
 
@@ -156,7 +156,8 @@ bool SaveCookies( wxWebView* aWebView, const wxString& aTargetFile )
                         success = true;
                         callbackFinished = true;
                         return S_OK;
-                    } ).Get() );
+                    } )
+                    .Get() );
 
     if( FAILED( hr ) )
     {
@@ -215,7 +216,7 @@ bool LoadCookies( wxWebView* aWebView, const wxString& aSourceFile )
     if( !nativeBackend )
         return false;
 
-#if defined(__MINGW32__)
+#if defined( __MINGW32__ )
     return false;
 #else
 
@@ -282,12 +283,10 @@ bool LoadCookies( wxWebView* aWebView, const wxString& aSourceFile )
         int64_t     expires = cookieObj.value( "expires", 0 );
 
         ComPtr<ICoreWebView2Cookie> cookie;
-        if( FAILED( cookieManager->CreateCookie(
-                    wxString::FromUTF8( name.c_str() ).wc_str(),
-                    wxString::FromUTF8( value.c_str() ).wc_str(),
-                    wxString::FromUTF8( domain.c_str() ).wc_str(),
-                    wxString::FromUTF8( path.c_str() ).wc_str(),
-                    &cookie ) ) )
+        if( FAILED( cookieManager->CreateCookie( wxString::FromUTF8( name.c_str() ).wc_str(),
+                                                 wxString::FromUTF8( value.c_str() ).wc_str(),
+                                                 wxString::FromUTF8( domain.c_str() ).wc_str(),
+                                                 wxString::FromUTF8( path.c_str() ).wc_str(), &cookie ) ) )
         {
             continue;
         }
@@ -312,7 +311,7 @@ bool DeleteCookies( wxWebView* aWebView )
 
     if( !nativeBackend )
         return false;
-#if defined(__MINGW32__)
+#if defined( __MINGW32__ )
     return false;
 #else
 

@@ -41,27 +41,22 @@ int AlignToFontH( const wxString& aAlign );
 class SCH_EASYEDAPRO_V3_PARSER
 {
 public:
-    explicit SCH_EASYEDAPRO_V3_PARSER( SCHEMATIC*         aSchematic,
-                                       PROGRESS_REPORTER* aProgressReporter );
+    explicit SCH_EASYEDAPRO_V3_PARSER( SCHEMATIC* aSchematic, PROGRESS_REPORTER* aProgressReporter );
 
-    EASYEDAPRO::SYM_INFO ParseSymbol(
-            const EASYEDAPRO::V3_DOC_RAW&       aDoc,
-            const std::map<wxString, wxString>&  aDeviceAttributes,
-            const std::map<wxString, EASYEDAPRO::BLOB>& aBlobMap = {} );
+    EASYEDAPRO::SYM_INFO ParseSymbol( const EASYEDAPRO::V3_DOC_RAW&               aDoc,
+                                      const std::map<wxString, wxString>&         aDeviceAttributes,
+                                      const std::map<wxString, EASYEDAPRO::BLOB>& aBlobMap = {} );
 
-    void ParseSchematic( SCHEMATIC* aSchematic, SCH_SHEET* aRootSheet,
-                         const nlohmann::json&                       aProject,
+    void ParseSchematic( SCHEMATIC* aSchematic, SCH_SHEET* aRootSheet, const nlohmann::json& aProject,
                          std::map<wxString, EASYEDAPRO::SYM_INFO>&   aSymbolMap,
-                         const std::map<wxString, EASYEDAPRO::BLOB>& aBlobMap,
-                         const EASYEDAPRO::V3_DOC_RAW&               aDoc,
-                         const wxString&                              aLibName );
+                         const std::map<wxString, EASYEDAPRO::BLOB>& aBlobMap, const EASYEDAPRO::V3_DOC_RAW& aDoc,
+                         const wxString& aLibName );
 
 private:
     SCHEMATIC* m_schematic;
 
     template <typename T>
-    void ApplyV3FontStyle( T& text, const nlohmann::json& aInner,
-                           const char* aAlignField = "align" );
+    void ApplyV3FontStyle( T& text, const nlohmann::json& aInner, const char* aAlignField = "align" );
 
     template <typename T>
     void ApplyV3LineStyle( T& shape, const nlohmann::json& aInner );

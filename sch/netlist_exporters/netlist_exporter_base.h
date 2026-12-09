@@ -45,7 +45,7 @@ public:
     /**
      * Erase the record.
      */
-    void Clear()  {  m_set.clear();  }
+    void Clear() { m_set.clear(); }
 
     /**
      * @return true if \a aString already exists in the set, otherwise return false and
@@ -58,7 +58,7 @@ public:
         return !pair.second;
     }
 
-    std::set<wxString>      m_set;    ///< set of wxStrings already found
+    std::set<wxString> m_set; ///< set of wxStrings already found
 
     typedef std::set<wxString>::iterator us_iterator;
 };
@@ -81,7 +81,8 @@ struct PIN_INFO
             netName( aNetName ),
             pinName( aPinName ),
             srcPin( aSourcePin )
-    {}
+    {
+    }
 
     wxString num; ///< Resolved footprint pad number.
     wxString netName;
@@ -145,8 +146,7 @@ public:
      *  </ul>
      */
     static wxString MakeCommandLine( const wxString& aFormatString, const wxString& aNetlistFile,
-                                     const wxString& aFinalFile,
-                                     const wxString& aProjectDirectory );
+                                     const wxString& aFinalFile, const wxString& aProjectDirectory );
 
 protected:
     class CONNECTIVITY_SCOPE
@@ -161,24 +161,25 @@ protected:
         NETLIST_EXPORTER_BASE& m_exporter;
     };
 
-    virtual bool writeNetlist( const wxString& aOutFileName [[maybe_unused]], unsigned aNetlistOptions [[maybe_unused]], REPORTER& aReporter [[maybe_unused]] )
+    virtual bool writeNetlist( const wxString& aOutFileName [[maybe_unused]], unsigned aNetlistOptions [[maybe_unused]],
+                               REPORTER& aReporter [[maybe_unused]] )
     {
         return false;
     }
 
     struct EXPORT_NET
     {
-        wxString name;
-        bool hasNoConnect = false;
+        wxString                                         name;
+        bool                                             hasNoConnect = false;
         std::vector<std::pair<SCH_PIN*, SCH_SHEET_PATH>> pins;
     };
 
-    void rebuildConnectivity();
+    void                    rebuildConnectivity();
     std::optional<wxString> itemNetName( const SCH_ITEM& aItem, const SCH_SHEET_PATH& aPath ) const;
-    SCH_SHEET_LIST m_exportSheets;
+    SCH_SHEET_LIST          m_exportSheets;
     std::vector<EXPORT_NET> m_exportNets;
     std::map<SCH_SHEET_PATH, std::unordered_map<KIID, wxString>> m_exportItemNets;
-    unsigned m_connectivityDepth = 0;
+    unsigned                                                     m_connectivityDepth = 0;
 
     /**
      * Find a symbol from the DrawList and builds its pin list.
@@ -252,21 +253,21 @@ protected:
      * Search the entire design for all units of \a aSymbol based on matching reference
      * designator, and for each unit, add all its pins to the sorted pin list.
      */
-    void findAllUnitsOfSymbol( SCH_SYMBOL* aSchSymbol, const SCH_SHEET_PATH& aSheetPath,
-                               std::vector<PIN_INFO>& aPins, const EXPORT_EXCLUSION& aExcluded = nullptr );
+    void findAllUnitsOfSymbol( SCH_SYMBOL* aSchSymbol, const SCH_SHEET_PATH& aSheetPath, std::vector<PIN_INFO>& aPins,
+                               const EXPORT_EXCLUSION& aExcluded = nullptr );
 
 protected:
     /// Used for "multiple symbols per package" symbols to avoid processing a lib symbol more than once
-    UNIQUE_STRINGS                              m_referencesAlreadyFound;
+    UNIQUE_STRINGS m_referencesAlreadyFound;
 
     /// unique library symbols used. LIB_SYMBOL items are sorted by names
     std::set<LIB_SYMBOL*, LIB_SYMBOL_LESS_THAN> m_libParts;
 
 
-    SCHEMATIC*      m_schematic;        /// The schematic we're generating a netlist for
-    wxString        m_exportVariant;    /// The variant of the schematic to export
+    SCHEMATIC* m_schematic;     /// The schematic we're generating a netlist for
+    wxString   m_exportVariant; /// The variant of the schematic to export
 
-    KIWAY*          m_kiway = nullptr;
+    KIWAY* m_kiway = nullptr;
 
     mutable std::map<wxString, std::set<wxString>> m_footprintPadCache;
 };

@@ -71,8 +71,7 @@ static std::vector<wxString> listDirEntries( const wxString& aPath )
     if( !dir.IsOpened() )
         return entries;
 
-    for( bool more = dir.GetFirst( &name, wxEmptyString, wxDIR_DIRS | wxDIR_FILES ); more;
-         more = dir.GetNext( &name ) )
+    for( bool more = dir.GetFirst( &name, wxEmptyString, wxDIR_DIRS | wxDIR_FILES ); more; more = dir.GetNext( &name ) )
     {
         entries.push_back( name );
     }

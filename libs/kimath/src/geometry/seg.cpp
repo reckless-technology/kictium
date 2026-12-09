@@ -19,12 +19,12 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#include <algorithm>        // for min
+#include <algorithm> // for min
 #include <geometry/seg.h>
-#include <math/util.h>      // for rescale
-#include <math/vector2d.h>  // for VECTOR2I, VECTOR2
+#include <math/util.h>     // for rescale
+#include <math/vector2d.h> // for VECTOR2I, VECTOR2
 #include <math/wide_int.h>
-#include <trigo.h>          // for RAD2DEG
+#include <trigo.h> // for RAD2DEG
 
 template <typename T>
 int sgn( T aVal )
@@ -46,13 +46,8 @@ SEG::ecoord SEG::SquaredDistance( const SEG& aSeg ) const
     if( Intersects( aSeg ) )
         return 0;
 
-    const VECTOR2I pts[4] =
-    {
-        aSeg.NearestPoint( A ) - A,
-        aSeg.NearestPoint( B ) - B,
-        NearestPoint( aSeg.A ) - aSeg.A,
-        NearestPoint( aSeg.B ) - aSeg.B
-    };
+    const VECTOR2I pts[4] = { aSeg.NearestPoint( A ) - A, aSeg.NearestPoint( B ) - B, NearestPoint( aSeg.A ) - aSeg.A,
+                              NearestPoint( aSeg.B ) - aSeg.B };
 
     ecoord m = VECTOR2I::ECOORD_MAX;
 
@@ -77,30 +72,16 @@ const VECTOR2I SEG::NearestPoint( const SEG& aSeg ) const
     if( OPT_VECTOR2I p = Intersect( aSeg ) )
         return *p;
 
-    const VECTOR2I pts_origin[4] =
-    {
-        aSeg.NearestPoint( A ),
-        aSeg.NearestPoint( B ),
-        NearestPoint( aSeg.A ),
-        NearestPoint( aSeg.B )
-    };
+    const VECTOR2I pts_origin[4] = { aSeg.NearestPoint( A ), aSeg.NearestPoint( B ), NearestPoint( aSeg.A ),
+                                     NearestPoint( aSeg.B ) };
 
 
-    const VECTOR2I* pts_out[4] =
-    {
-        &A,
-        &B,
-        &pts_origin[2],
-        &pts_origin[3]
-    };
+    const VECTOR2I* pts_out[4] = { &A, &B, &pts_origin[2], &pts_origin[3] };
 
-    const ecoord pts_dist[4] =
-    {
-        ( pts_origin[0] - A ).SquaredEuclideanNorm(),
-        ( pts_origin[1] - B ).SquaredEuclideanNorm(),
-        ( pts_origin[2] - aSeg.A ).SquaredEuclideanNorm(),
-        ( pts_origin[3] - aSeg.B ).SquaredEuclideanNorm()
-    };
+    const ecoord pts_dist[4] = { ( pts_origin[0] - A ).SquaredEuclideanNorm(),
+                                 ( pts_origin[1] - B ).SquaredEuclideanNorm(),
+                                 ( pts_origin[2] - aSeg.A ).SquaredEuclideanNorm(),
+                                 ( pts_origin[3] - aSeg.B ).SquaredEuclideanNorm() };
 
     int min_i = 0;
 
@@ -124,37 +105,17 @@ bool SEG::NearestPoints( const SEG& aSeg, VECTOR2I& aPtA, VECTOR2I& aPtB, int64_
         return true;
     }
 
-    const VECTOR2I pts_origin[4] =
-    {
-        aSeg.NearestPoint( A ),
-        aSeg.NearestPoint( B ),
-        NearestPoint( aSeg.A ),
-        NearestPoint( aSeg.B )
-    };
+    const VECTOR2I pts_origin[4] = { aSeg.NearestPoint( A ), aSeg.NearestPoint( B ), NearestPoint( aSeg.A ),
+                                     NearestPoint( aSeg.B ) };
 
-    const VECTOR2I* pts_a_out[4] =
-    {
-        &A,
-        &B,
-        &pts_origin[2],
-        &pts_origin[3]
-    };
+    const VECTOR2I* pts_a_out[4] = { &A, &B, &pts_origin[2], &pts_origin[3] };
 
-    const VECTOR2I* pts_b_out[4] =
-    {
-        &pts_origin[0],
-        &pts_origin[1],
-        &aSeg.A,
-        &aSeg.B
-    };
+    const VECTOR2I* pts_b_out[4] = { &pts_origin[0], &pts_origin[1], &aSeg.A, &aSeg.B };
 
-    const ecoord pts_dist[4] =
-    {
-        ( pts_origin[0] - A ).SquaredEuclideanNorm(),
-        ( pts_origin[1] - B ).SquaredEuclideanNorm(),
-        ( pts_origin[2] - aSeg.A ).SquaredEuclideanNorm(),
-        ( pts_origin[3] - aSeg.B ).SquaredEuclideanNorm()
-    };
+    const ecoord pts_dist[4] = { ( pts_origin[0] - A ).SquaredEuclideanNorm(),
+                                 ( pts_origin[1] - B ).SquaredEuclideanNorm(),
+                                 ( pts_origin[2] - aSeg.A ).SquaredEuclideanNorm(),
+                                 ( pts_origin[3] - aSeg.B ).SquaredEuclideanNorm() };
 
     int min_i = 0;
 
@@ -180,15 +141,21 @@ bool SEG::checkCollinearOverlap( const SEG& aSeg, bool useXAxis, bool aIgnoreEnd
 
     if( useXAxis )
     {
-        seg1_start = A.x;       seg1_end = B.x;
-        seg2_start = aSeg.A.x;  seg2_end = aSeg.B.x;
-        coord1_start = A.y;     coord1_end = B.y;
+        seg1_start = A.x;
+        seg1_end = B.x;
+        seg2_start = aSeg.A.x;
+        seg2_end = aSeg.B.x;
+        coord1_start = A.y;
+        coord1_end = B.y;
     }
     else
     {
-        seg1_start = A.y;       seg1_end = B.y;
-        seg2_start = aSeg.A.y;  seg2_end = aSeg.B.y;
-        coord1_start = A.x;     coord1_end = B.x;
+        seg1_start = A.y;
+        seg1_end = B.y;
+        seg2_start = aSeg.A.y;
+        seg2_end = aSeg.B.y;
+        coord1_start = A.x;
+        coord1_end = B.x;
     }
 
     // Find segment ranges on the projection axis
@@ -227,7 +194,7 @@ bool SEG::checkCollinearOverlap( const SEG& aSeg, bool useXAxis, bool aIgnoreEnd
             }
 
             if( isEndpointTouch )
-                return false;  // Ignore endpoint-only intersection
+                return false; // Ignore endpoint-only intersection
         }
     }
 
@@ -244,8 +211,9 @@ bool SEG::checkCollinearOverlap( const SEG& aSeg, bool useXAxis, bool aIgnoreEnd
         if( seg1_end != seg1_start )
         {
             // Use this segment's line equation to find other coordinate
-            intersection_other = coord1_start + static_cast<int>(
-                rescale( intersection_proj - seg1_start, coord1_end - coord1_start, seg1_end - seg1_start ) );
+            intersection_other = coord1_start
+                                 + static_cast<int>( rescale( intersection_proj - seg1_start, coord1_end - coord1_start,
+                                                              seg1_end - seg1_start ) );
         }
         else
         {
@@ -280,8 +248,8 @@ bool SEG::intersects( const SEG& aSeg, bool aIgnoreEndpoints, bool aLines, VECTO
         const int other_min_y = std::min( aSeg.A.y, aSeg.B.y );
         const int other_max_y = std::max( aSeg.A.y, aSeg.B.y );
 
-        if( this_max_x < other_min_x || other_max_x < this_min_x ||
-            this_max_y < other_min_y || other_max_y < this_min_y )
+        if( this_max_x < other_min_x || other_max_x < this_min_x || this_max_y < other_min_y
+            || other_max_y < this_min_y )
         {
             return false;
         }
@@ -292,7 +260,7 @@ bool SEG::intersects( const SEG& aSeg, bool aIgnoreEndpoints, bool aLines, VECTO
     const VECTOR2L dir1 = VECTOR2L( B ) - A;           // direction vector e
     const VECTOR2L dir2 = VECTOR2L( aSeg.B ) - aSeg.A; // direction vector f
     const VECTOR2L offset = VECTOR2L( aSeg.A ) - A;    // offset vector ac
-    const ecoord determinant = dir2.Cross( dir1 );
+    const ecoord   determinant = dir2.Cross( dir1 );
 
     // Handle parallel/collinear case
     if( determinant == 0 )
@@ -302,7 +270,7 @@ bool SEG::intersects( const SEG& aSeg, bool aIgnoreEndpoints, bool aLines, VECTO
         const ecoord collinear_test = dir1.Cross( offset );
 
         if( collinear_test != 0 )
-            return false;  // Parallel but not collinear
+            return false; // Parallel but not collinear
 
         // Lines are collinear - for infinite lines, they always intersect
         if( aLines )
@@ -347,22 +315,19 @@ bool SEG::intersects( const SEG& aSeg, bool aIgnoreEndpoints, bool aLines, VECTO
         if( determinant > 0 )
         {
             // d > 0: check 0 ≤ q ≤ d and 0 ≤ p ≤ d
-            if( param1_num < 0 || param1_num > determinant ||
-                param2_num < 0 || param2_num > determinant )
+            if( param1_num < 0 || param1_num > determinant || param2_num < 0 || param2_num > determinant )
                 return false;
         }
         else
         {
             // d < 0: check d ≤ q ≤ 0 and d ≤ p ≤ 0
-            if( param1_num > 0 || param1_num < determinant ||
-                param2_num > 0 || param2_num < determinant )
+            if( param1_num > 0 || param1_num < determinant || param2_num > 0 || param2_num < determinant )
                 return false;
         }
 
         // Optionally exclude endpoint intersections (when segments share vertices)
-        if( aIgnoreEndpoints &&
-            ( param1_num == 0 || param1_num == determinant ) &&
-            ( param2_num == 0 || param2_num == determinant ) )
+        if( aIgnoreEndpoints && ( param1_num == 0 || param1_num == determinant )
+            && ( param2_num == 0 || param2_num == determinant ) )
         {
             return false;
         }
@@ -372,17 +337,16 @@ bool SEG::intersects( const SEG& aSeg, bool aIgnoreEndpoints, bool aLines, VECTO
     {
         // Use parametric equation: intersection = aSeg.A + (q/d) * f
         const VECTOR2L scaled_dir2( rescale( param1_num, dir2.x, determinant ),
-                                   rescale( param1_num, dir2.y, determinant ) );
+                                    rescale( param1_num, dir2.y, determinant ) );
         const VECTOR2L result = VECTOR2L( aSeg.A ) + scaled_dir2;
 
         // Verify result fits in coordinate type range
         constexpr ecoord max_coord = std::numeric_limits<VECTOR2I::coord_type>::max();
         constexpr ecoord min_coord = std::numeric_limits<VECTOR2I::coord_type>::min();
 
-        if( result.x > max_coord || result.x < min_coord ||
-            result.y > max_coord || result.y < min_coord )
+        if( result.x > max_coord || result.x < min_coord || result.y > max_coord || result.y < min_coord )
         {
-            return false;  // Intersection exists but coordinates overflow
+            return false; // Intersection exists but coordinates overflow
         }
 
         *aPt = VECTOR2I( static_cast<int>( result.x ), static_cast<int>( result.y ) );
@@ -435,7 +399,7 @@ bool SEG::IntersectsLine( double aSlope, double aOffset, VECTOR2I& aIntersection
     }
 
     const VECTOR2L lineDir( 1000, static_cast<ecoord>( aSlope * 1000 ) );
-    const ecoord cross_product = segDir.Cross( lineDir );
+    const ecoord   cross_product = segDir.Cross( lineDir );
 
     if( cross_product == 0 )
     {
@@ -538,7 +502,7 @@ bool SEG::Collide( const SEG& aSeg, int aClearance, int* aActual ) const
     }
 
     const ecoord clearance_sq = static_cast<ecoord>( aClearance ) * aClearance;
-    ecoord min_dist_sq = VECTOR2I::ECOORD_MAX;
+    ecoord       min_dist_sq = VECTOR2I::ECOORD_MAX;
 
     auto checkDistance = [&]( ecoord dist, ecoord& min_dist ) -> bool
     {
@@ -556,10 +520,10 @@ bool SEG::Collide( const SEG& aSeg, int aClearance, int* aActual ) const
 
     // There are 4 points to check: start and end of this segment, and
     // start and end of the other segment.
-    if( checkDistance( SquaredDistance( aSeg.A ), min_dist_sq ) ||
-        checkDistance( SquaredDistance( aSeg.B ), min_dist_sq ) ||
-        checkDistance( aSeg.SquaredDistance( A ), min_dist_sq ) ||
-        checkDistance( aSeg.SquaredDistance( B ), min_dist_sq ) )
+    if( checkDistance( SquaredDistance( aSeg.A ), min_dist_sq )
+        || checkDistance( SquaredDistance( aSeg.B ), min_dist_sq )
+        || checkDistance( aSeg.SquaredDistance( A ), min_dist_sq )
+        || checkDistance( aSeg.SquaredDistance( B ), min_dist_sq ) )
     {
         return true;
     }
@@ -603,7 +567,7 @@ const VECTOR2I SEG::NearestPoint( const VECTOR2I& aP ) const
     d.x = static_cast<int64_t>( B.x ) - A.x;
     d.y = static_cast<int64_t>( B.y ) - A.y;
 
-    ecoord   l_squared( d.x * d.x + d.y * d.y );
+    ecoord l_squared( d.x * d.x + d.y * d.y );
 
     if( l_squared == 0 )
         return A;
@@ -718,7 +682,7 @@ int SEG::LineDistance( const VECTOR2I& aP, bool aDetermineSide ) const
 
     if( l > 0 )
     {
-        dist_sq  = rescale( det, det, l );
+        dist_sq = rescale( det, det, l );
     }
 
     ecoord dist = isqrt( dist_sq );
@@ -733,7 +697,7 @@ bool SEG::mutualDistanceSquared( const SEG& aSeg, ecoord& aD1, ecoord& aD2 ) con
     SEG b( aSeg );
 
     if( a.SquaredLength() < b.SquaredLength() )
-        std::swap(a, b);
+        std::swap( a, b );
 
     ecoord p = ecoord{ a.A.y } - a.B.y;
     ecoord q = ecoord{ a.B.x } - a.A.x;
@@ -773,7 +737,7 @@ bool SEG::ApproxParallel( const SEG& aSeg, int aDistanceThreshold ) const
     ecoord thresholdSquared = Square( aDistanceThreshold );
     ecoord d1_sq, d2_sq;
 
-    if( ! mutualDistanceSquared( aSeg, d1_sq, d2_sq ) )
+    if( !mutualDistanceSquared( aSeg, d1_sq, d2_sq ) )
         return false;
 
     return std::abs( d1_sq - d2_sq ) <= thresholdSquared;

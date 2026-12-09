@@ -55,10 +55,10 @@ void SCH_EDITOR_CONTROL::AssignFootprints( const std::string& aChangedSetOfRefer
     {
         Scan( &doc, &lexer );
 
-        CPTREE& back_anno = doc.get_child( "cvpcb_netlist" );
+        CPTREE&  back_anno = doc.get_child( "cvpcb_netlist" );
         wxString footprint;
 
-        for( PTREE::const_iterator ref = back_anno.begin();  ref != back_anno.end();  ++ref )
+        for( PTREE::const_iterator ref = back_anno.begin(); ref != back_anno.end(); ++ref )
         {
             wxASSERT( ref->first == "ref" );
 
@@ -74,19 +74,19 @@ void SCH_EDITOR_CONTROL::AssignFootprints( const std::string& aChangedSetOfRefer
                 footprint.Empty();
 
             // Search the symbol in the flat list
-            for( unsigned ii = 0;  ii < refs.GetCount();  ++ii )
+            for( unsigned ii = 0; ii < refs.GetCount(); ++ii )
             {
                 if( reference == refs[ii].GetComposedRef() )
                 {
                     // We have found a candidate.
                     // Note: it can be not unique (multiple parts per package)
                     // So we *do not* stop the search here
-                    SCH_SYMBOL*  symbol = refs[ ii ].GetSymbol();
+                    SCH_SYMBOL* symbol = refs[ii].GetSymbol();
 
                     // For backwards-compatibility CvPcb currently updates all instances of a
                     // symbol (even though it lists these instances separately).
-                    wxString        oldfp = refs[ii].GetFootprint();
-                    SCH_FIELD*      footprintField = symbol->GetField( FIELD_T::FOOTPRINT );
+                    wxString   oldfp = refs[ii].GetFootprint();
+                    SCH_FIELD* footprintField = symbol->GetField( FIELD_T::FOOTPRINT );
 
                     if( oldfp.IsEmpty() && footprintField->IsVisible() )
                         footprintField->SetVisible( false );
@@ -117,8 +117,7 @@ void SCH_EDITOR_CONTROL::AssignFootprints( const std::string& aChangedSetOfRefer
 }
 
 
-bool SCH_EDITOR_CONTROL::processCmpToFootprintLinkFile( const wxString& aFullFilename,
-                                                        bool aForceVisibilityState,
+bool SCH_EDITOR_CONTROL::processCmpToFootprintLinkFile( const wxString& aFullFilename, bool aForceVisibilityState,
                                                         bool aVisibilityState )
 {
     // Build a flat list of symbols in schematic:
@@ -161,8 +160,8 @@ bool SCH_EDITOR_CONTROL::processCmpToFootprintLinkFile( const wxString& aFullFil
             // store string value, stored between '=' and ';' delimiters.
             value = buffer.AfterFirst( '=' );
             value = value.BeforeLast( ';' );
-            value.Trim(true);
-            value.Trim(false);
+            value.Trim( true );
+            value.Trim( false );
 
             if( buffer.StartsWith( wxT( "Reference" ) ) )
                 reference = value;
@@ -176,14 +175,14 @@ bool SCH_EDITOR_CONTROL::processCmpToFootprintLinkFile( const wxString& aFullFil
             continue;
 
         // Search the symbol in the flat list
-        for( unsigned ii = 0;  ii < referencesList.GetCount();  ii++ )
+        for( unsigned ii = 0; ii < referencesList.GetCount(); ii++ )
         {
             if( reference == referencesList[ii].GetComposedRef() )
             {
                 // We have found a candidate.
                 // Note: it can be not unique (multiple units per part)
                 // So we *do not* stop the search here
-                SCH_SYMBOL* symbol = referencesList[ ii ].GetSymbol();
+                SCH_SYMBOL* symbol = referencesList[ii].GetSymbol();
 
                 symbol->SetFootprintFieldText( footprint );
 
@@ -201,10 +200,8 @@ int SCH_EDITOR_CONTROL::ImportFPAssignments( const TOOL_EVENT& aEvent [[maybe_un
 {
     wxString path = wxPathOnly( m_frame->Prj().GetProjectFullName() );
 
-    wxFileDialog dlg( m_frame, _( "Load Symbol Footprint Link File" ),
-                      path, wxEmptyString,
-                      FILEEXT::FootprintAssignmentFileWildcard(),
-                      wxFD_OPEN | wxFD_FILE_MUST_EXIST );
+    wxFileDialog dlg( m_frame, _( "Load Symbol Footprint Link File" ), path, wxEmptyString,
+                      FILEEXT::FootprintAssignmentFileWildcard(), wxFD_OPEN | wxFD_FILE_MUST_EXIST );
 
     KIPLATFORM::UI::AllowNetworkFileSystems( &dlg );
 
@@ -224,13 +221,12 @@ int SCH_EDITOR_CONTROL::ImportFPAssignments( const TOOL_EVENT& aEvent [[maybe_un
     if( choiceDlg.ShowModal() == wxID_CANCEL )
         return 0;
 
-    bool forceVisibility = (choiceDlg.GetSelection() != 0 );
-    bool visibilityState = (choiceDlg.GetSelection() == 1 );
+    bool forceVisibility = ( choiceDlg.GetSelection() != 0 );
+    bool visibilityState = ( choiceDlg.GetSelection() == 1 );
 
     if( !processCmpToFootprintLinkFile( filename, forceVisibility, visibilityState ) )
     {
-        wxString msg = wxString::Format( _( "Failed to open symbol-footprint link file '%s'." ),
-                                         filename.GetData() );
+        wxString msg = wxString::Format( _( "Failed to open symbol-footprint link file '%s'." ), filename.GetData() );
 
         DisplayError( m_frame, msg );
         return 0;

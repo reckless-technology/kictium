@@ -90,8 +90,8 @@ FILE* KIPLATFORM::IO::OpenUniqueSiblingTempFile( const wxString& aTargetPath, co
 
                 if( aError )
                 {
-                    *aError = wxString::Format( wxT( "fdopen failed for temp file '%s': %s" ),
-                                                candidate, wxString::FromUTF8( strerror( err ) ) );
+                    *aError = wxString::Format( wxT( "fdopen failed for temp file '%s': %s" ), candidate,
+                                                wxString::FromUTF8( strerror( err ) ) );
                 }
 
                 return nullptr;
@@ -145,7 +145,7 @@ bool KIPLATFORM::IO::FlushDirectory( const wxString& aDirPath )
 {
     int fd = open( aDirPath.fn_str(), O_RDONLY
 #if defined( O_DIRECTORY )
-                                          | O_DIRECTORY
+                                              | O_DIRECTORY
 #endif
     );
 
@@ -178,8 +178,7 @@ bool KIPLATFORM::IO::AtomicRename( const wxString& aSrc, const wxString& aDst, w
 #endif // !_WIN32
 
 
-bool KIPLATFORM::IO::CommitTempFile( const wxString& aTempPath, const wxString& aTargetPath,
-                                     wxString* aError )
+bool KIPLATFORM::IO::CommitTempFile( const wxString& aTempPath, const wxString& aTargetPath, wxString* aError )
 {
     TARGET_ATTRS snapshot;
     const bool   targetExists = wxFileName::FileExists( aTargetPath );
@@ -195,8 +194,8 @@ bool KIPLATFORM::IO::CommitTempFile( const wxString& aTempPath, const wxString& 
         // and the temp then keeps the permissions it was created with
         if( !DuplicatePermissions( aTargetPath, aTempPath ) )
         {
-            wxLogTrace( wxT( "KICAD_ATOMIC_SAVE" ), wxT( "Cannot copy permissions from '%s' to '%s'" ),
-                        aTargetPath, aTempPath );
+            wxLogTrace( wxT( "KICAD_ATOMIC_SAVE" ), wxT( "Cannot copy permissions from '%s' to '%s'" ), aTargetPath,
+                        aTempPath );
         }
 
 #if defined( _WIN32 )
@@ -222,8 +221,7 @@ bool KIPLATFORM::IO::CommitTempFile( const wxString& aTempPath, const wxString& 
         // only the attribute bits are off.
         if( !ApplyTargetAttributes( aTargetPath, snapshot ) )
         {
-            wxLogWarning( wxT( "Could not restore file attributes on '%s' after save" ),
-                          aTargetPath );
+            wxLogWarning( wxT( "Could not restore file attributes on '%s' after save" ), aTargetPath );
         }
     }
 
@@ -231,8 +229,7 @@ bool KIPLATFORM::IO::CommitTempFile( const wxString& aTempPath, const wxString& 
     {
         if( aError )
         {
-            *aError = wxString::Format( wxT( "Cannot rename temp file over '%s': %s" ),
-                                        aTargetPath, renameError );
+            *aError = wxString::Format( wxT( "Cannot rename temp file over '%s': %s" ), aTargetPath, renameError );
         }
 
         return false;
@@ -260,8 +257,7 @@ bool KIPLATFORM::IO::CommitTempFile( const wxString& aTempPath, const wxString& 
 }
 
 
-bool KIPLATFORM::IO::AtomicWriteFile( const wxString& aTargetPath, const void* aData, size_t aSize,
-                                      wxString* aError )
+bool KIPLATFORM::IO::AtomicWriteFile( const wxString& aTargetPath, const void* aData, size_t aSize, wxString* aError )
 {
     wxString target = ResolveSymlinkTarget( aTargetPath );
     wxString tempPath;
@@ -319,9 +315,6 @@ bool KIPLATFORM::IO::AtomicWriteFile( const wxString& aTargetPath, const void* a
 }
 
 
-
-
-
 void KIPLATFORM::IO::MAPPED_FILE::readIntoBuffer( const wxString& aFileName )
 {
     FILE* fp = wxFopen( aFileName, wxS( "rb" ) );
@@ -335,8 +328,7 @@ void KIPLATFORM::IO::MAPPED_FILE::readIntoBuffer( const wxString& aFileName )
     if( len < 0 )
     {
         fclose( fp );
-        throw std::runtime_error( std::string( "Cannot determine file size: " )
-                                  + aFileName.ToStdString() );
+        throw std::runtime_error( std::string( "Cannot determine file size: " ) + aFileName.ToStdString() );
     }
 
     m_fallbackBuffer.resize( static_cast<size_t>( len ) );
@@ -347,8 +339,7 @@ void KIPLATFORM::IO::MAPPED_FILE::readIntoBuffer( const wxString& aFileName )
 
     if( bytesRead != static_cast<size_t>( len ) )
     {
-        throw std::runtime_error( std::string( "Failed to read file: " )
-                                  + aFileName.ToStdString() );
+        throw std::runtime_error( std::string( "Failed to read file: " ) + aFileName.ToStdString() );
     }
 
     m_data = m_fallbackBuffer.data();
@@ -359,8 +350,7 @@ void KIPLATFORM::IO::MAPPED_FILE::readIntoBuffer( const wxString& aFileName )
 #if !defined( _WIN32 )
 
 
-KIPLATFORM::IO::FILE_LOCK::STATE KIPLATFORM::IO::FILE_LOCK::Acquire( const wxString& aPath,
-                                                                     bool& aCreated )
+KIPLATFORM::IO::FILE_LOCK::STATE KIPLATFORM::IO::FILE_LOCK::Acquire( const wxString& aPath, bool& aCreated )
 {
     Release();
 
@@ -473,7 +463,6 @@ void KIPLATFORM::IO::FILE_LOCK::Release()
 }
 
 #endif // !_WIN32
-
 
 
 KIPLATFORM::IO::FILE_LOCK::~FILE_LOCK()

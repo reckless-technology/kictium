@@ -75,7 +75,11 @@ struct TYPED_POINT2I
     int m_types;
 
     // Clang needs this apparently
-    TYPED_POINT2I( const VECTOR2I& aVec, int aTypes ) : m_point( aVec ), m_types( aTypes ) {}
+    TYPED_POINT2I( const VECTOR2I& aVec, int aTypes ) :
+            m_point( aVec ),
+            m_types( aTypes )
+    {
+    }
 
     bool operator==( const TYPED_POINT2I& ) const = default;
 };

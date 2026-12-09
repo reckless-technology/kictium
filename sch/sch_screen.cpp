@@ -87,13 +87,13 @@ static uint64_t nextConnectivityId()
 
 
 SCH_SCREEN::SCH_SCREEN( EDA_ITEM* aParent ) :
-    BASE_SCREEN( aParent, SCH_SCREEN_T ),
-    m_connectivityId( nextConnectivityId() ),
-    m_connectivitySource( std::make_shared<CONNECTIVITY_SOURCE>( CONNECTIVITY_SOURCE{ this } ) ),
-    m_fileFormatVersionAtLoad( 0 ),
-    m_paper( PAGE_SIZE_TYPE::A4 ),
-    m_isReadOnly( false ),
-    m_fileExists( false )
+        BASE_SCREEN( aParent, SCH_SCREEN_T ),
+        m_connectivityId( nextConnectivityId() ),
+        m_connectivitySource( std::make_shared<CONNECTIVITY_SOURCE>( CONNECTIVITY_SOURCE{ this } ) ),
+        m_fileFormatVersionAtLoad( 0 ),
+        m_paper( PAGE_SIZE_TYPE::A4 ),
+        m_isReadOnly( false ),
+        m_fileExists( false )
 {
     m_modification_sync = 0;
     m_refCount = 0;
@@ -189,8 +189,7 @@ void SCH_SCREEN::Append( SCH_ITEM* aItem, bool aUpdateLibSymbol )
 
                 if( it == m_libSymbols.end() || !it->second )
                 {
-                    m_libSymbols[symbol->GetSchSymbolLibraryName()] =
-                            new LIB_SYMBOL( *symbol->GetLibSymbolRef() );
+                    m_libSymbols[symbol->GetSchSymbolLibraryName()] = new LIB_SYMBOL( *symbol->GetLibSymbolRef() );
                 }
                 else
                 {
@@ -204,7 +203,7 @@ void SCH_SCREEN::Append( SCH_ITEM* aItem, bool aUpdateLibSymbol )
 
                     if( *foundSymbol != *symbol->GetLibSymbolRef() )
                     {
-                        wxString newName;
+                        wxString              newName;
                         std::vector<wxString> matches;
 
                         getLibSymbolNameMatches( *symbol, matches );
@@ -242,16 +241,12 @@ void SCH_SCREEN::Append( SCH_ITEM* aItem, bool aUpdateLibSymbol )
                         {
                             int cnt = 1;
 
-                            newName.Printf( wxT( "%s_%d" ),
-                                            symbol->GetLibId().GetUniStringLibItemName(),
-                                            cnt );
+                            newName.Printf( wxT( "%s_%d" ), symbol->GetLibId().GetUniStringLibItemName(), cnt );
 
                             while( m_libSymbols.find( newName ) != m_libSymbols.end() )
                             {
                                 cnt += 1;
-                                newName.Printf( wxT( "%s_%d" ),
-                                                symbol->GetLibId().GetUniStringLibItemName(),
-                                                cnt );
+                                newName.Printf( wxT( "%s_%d" ), symbol->GetLibId().GetUniStringLibItemName(), cnt );
                             }
                         }
 
@@ -263,7 +258,7 @@ void SCH_SCREEN::Append( SCH_ITEM* aItem, bool aUpdateLibSymbol )
                         {
                             // Update the schematic symbol library link as this symbol does not
                             // exist in any symbol library.
-                            LIB_ID newLibId( wxEmptyString, newName );
+                            LIB_ID      newLibId( wxEmptyString, newName );
                             LIB_SYMBOL* newLibSymbol = new LIB_SYMBOL( *symbol->GetLibSymbolRef() );
 
                             newLibSymbol->SetLibId( newLibId );
@@ -337,10 +332,10 @@ void SCH_SCREEN::FreeDrawList()
     std::vector<SCH_ITEM*> delete_list;
 
     std::copy_if( m_rtree.begin(), m_rtree.end(), std::back_inserter( delete_list ),
-            []( SCH_ITEM* aItem )
-            {
-                return ( aItem->Type() != SCH_SHEET_PIN_T && aItem->Type() != SCH_FIELD_T );
-            } );
+                  []( SCH_ITEM* aItem )
+                  {
+                      return ( aItem->Type() != SCH_SHEET_PIN_T && aItem->Type() != SCH_FIELD_T );
+                  } );
 
     m_rtree.clear();
 
@@ -426,7 +421,7 @@ void SCH_SCREEN::DeleteItem( SCH_ITEM* aItem )
     {
         // This structure is attached to a sheet, get the parent sheet object.
         SCH_SHEET_PIN* sheetPin = (SCH_SHEET_PIN*) aItem;
-        SCH_SHEET* sheet = sheetPin->GetParent();
+        SCH_SHEET*     sheet = sheetPin->GetParent();
         wxCHECK_RET( sheet, wxT( "Sheet pin parent not properly set, bad programmer!" ) );
         sheet->RemovePin( sheetPin );
         return;
@@ -460,7 +455,7 @@ SCH_ITEM* SCH_SCREEN::GetItem( const VECTOR2I& aPosition, int aAccuracy, KICAD_T
 
 std::set<SCH_ITEM*> SCH_SCREEN::MarkConnections( SCH_ITEM* aItem, bool aSecondPass )
 {
-#define PROCESSED CANDIDATE     // Don't use SKIP_STRUCT; IsConnected() returns false if it's set.
+#define PROCESSED CANDIDATE // Don't use SKIP_STRUCT; IsConnected() returns false if it's set.
 
     std::set<SCH_ITEM*>   retval;
     std::stack<SCH_ITEM*> toSearch;
@@ -562,16 +557,14 @@ std::set<SCH_ITEM*> SCH_SCREEN::MarkConnections( SCH_ITEM* aItem, bool aSecondPa
 
 bool SCH_SCREEN::IsJunction( const VECTOR2I& aPosition ) const
 {
-    const JUNCTION_HELPERS::POINT_INFO info =
-            JUNCTION_HELPERS::AnalyzePoint( Items(), aPosition, false );
+    const JUNCTION_HELPERS::POINT_INFO info = JUNCTION_HELPERS::AnalyzePoint( Items(), aPosition, false );
     return info.isJunction;
 }
 
 
 bool SCH_SCREEN::IsExplicitJunction( const VECTOR2I& aPosition ) const
 {
-    const JUNCTION_HELPERS::POINT_INFO info =
-            JUNCTION_HELPERS::AnalyzePoint( Items(), aPosition, false );
+    const JUNCTION_HELPERS::POINT_INFO info = JUNCTION_HELPERS::AnalyzePoint( Items(), aPosition, false );
 
     return info.AllowsExplicitJunction();
 }
@@ -579,8 +572,7 @@ bool SCH_SCREEN::IsExplicitJunction( const VECTOR2I& aPosition ) const
 
 bool SCH_SCREEN::IsExplicitJunctionNeeded( const VECTOR2I& aPosition ) const
 {
-    const JUNCTION_HELPERS::POINT_INFO info =
-            JUNCTION_HELPERS::AnalyzePoint( Items(), aPosition, false );
+    const JUNCTION_HELPERS::POINT_INFO info = JUNCTION_HELPERS::AnalyzePoint( Items(), aPosition, false );
 
     return info.AllowsExplicitJunction() && !info.hasExplicitJunctionDot;
 }
@@ -588,15 +580,13 @@ bool SCH_SCREEN::IsExplicitJunctionNeeded( const VECTOR2I& aPosition ) const
 
 bool SCH_SCREEN::IsExplicitJunctionAllowed( const VECTOR2I& aPosition ) const
 {
-    const JUNCTION_HELPERS::POINT_INFO info =
-            JUNCTION_HELPERS::AnalyzePoint( Items(), aPosition, true );
+    const JUNCTION_HELPERS::POINT_INFO info = JUNCTION_HELPERS::AnalyzePoint( Items(), aPosition, true );
 
     return info.AllowsExplicitJunction();
 }
 
 
-SPIN_STYLE SCH_SCREEN::GetLabelOrientationForPoint( const VECTOR2I&       aPosition,
-                                                    SPIN_STYLE            aDefaultOrientation,
+SPIN_STYLE SCH_SCREEN::GetLabelOrientationForPoint( const VECTOR2I& aPosition, SPIN_STYLE aDefaultOrientation,
                                                     const SCH_SHEET_PATH* aSheet ) const
 {
     auto ret = aDefaultOrientation;
@@ -689,7 +679,7 @@ bool SCH_SCREEN::IsTerminalPoint( const VECTOR2I& aPosition, int aLayer ) const
     wxCHECK_MSG( aLayer == LAYER_NOTES || aLayer == LAYER_BUS || aLayer == LAYER_WIRE, false,
                  wxT( "Invalid layer type passed to SCH_SCREEN::IsTerminalPoint()." ) );
 
-    SCH_SHEET_PIN* sheetPin;
+    SCH_SHEET_PIN*  sheetPin;
     SCH_LABEL_BASE* label;
 
     switch( aLayer )
@@ -741,8 +731,7 @@ bool SCH_SCREEN::IsTerminalPoint( const VECTOR2I& aPosition, int aLayer ) const
 
         break;
 
-    default:
-        break;
+    default: break;
     }
 
     return false;
@@ -750,14 +739,13 @@ bool SCH_SCREEN::IsTerminalPoint( const VECTOR2I& aPosition, int aLayer ) const
 
 
 void SCH_SCREEN::UpdateSymbolLinks( REPORTER* aReporter, LEGACY_SYMBOL_LIBS* aLegacyLibs,
-                                   SYMBOL_LIBRARY_ADAPTER* aLibraries )
+                                    SYMBOL_LIBRARY_ADAPTER* aLibraries )
 {
     wxCHECK_RET( Schematic(), "Cannot call SCH_SCREEN::UpdateSymbolLinks with no SCHEMATIC" );
 
-    wxString msg;
+    wxString                 msg;
     std::vector<SCH_SYMBOL*> symbols;
-    SYMBOL_LIBRARY_ADAPTER* libs = aLibraries ? aLibraries
-                                            : PROJECT_SCH::SymbolLibAdapter( &Schematic()->Project() );
+    SYMBOL_LIBRARY_ADAPTER*  libs = aLibraries ? aLibraries : PROJECT_SCH::SymbolLibAdapter( &Schematic()->Project() );
 
     // Headless GUI callers can share an adapter with the editor's preload worker.
     if( aLegacyLibs )
@@ -815,8 +803,8 @@ void SCH_SCREEN::UpdateSymbolLinks( REPORTER* aReporter, LEGACY_SYMBOL_LIBS* aLe
         // is not found in the table so check if the library still exists in the table
         // before attempting to load the symbol.
         std::optional<LIBRARY_TABLE_ROW*> libRow = libs->GetRow( symbol->GetLibId().GetLibNickname() );
-        bool hasLibraryRow = libRow.has_value();
-        bool hasLoadedLibrary = libs->HasLibrary( symbol->GetLibId().GetLibNickname() );
+        bool                              hasLibraryRow = libRow.has_value();
+        bool                              hasLoadedLibrary = libs->HasLibrary( symbol->GetLibId().GetLibNickname() );
 
         if( !hasLibraryRow && !legacyLibs )
         {
@@ -869,8 +857,7 @@ void SCH_SCREEN::UpdateSymbolLinks( REPORTER* aReporter, LEGACY_SYMBOL_LIBS* aLe
             {
                 msg.Printf( _( "Falling back to cache to set symbol '%s:%s' link '%s'." ),
                             symbol->GetField( FIELD_T::REFERENCE )->GetText(),
-                            symbol->GetField( FIELD_T::VALUE )->GetText(),
-                            UnescapeString( id ) );
+                            symbol->GetField( FIELD_T::VALUE )->GetText(), UnescapeString( id ) );
                 aReporter->ReportTail( msg, RPT_SEVERITY_WARNING );
             }
 
@@ -883,8 +870,7 @@ void SCH_SCREEN::UpdateSymbolLinks( REPORTER* aReporter, LEGACY_SYMBOL_LIBS* aLe
             std::unique_ptr<LIB_SYMBOL> libSymbol = tmp->Flatten();
             libSymbol->SetParent();
 
-            m_libSymbols.insert( { symbol->GetSchSymbolLibraryName(),
-                                   new LIB_SYMBOL( *libSymbol ) } );
+            m_libSymbols.insert( { symbol->GetSchSymbolLibraryName(), new LIB_SYMBOL( *libSymbol ) } );
 
             if( aReporter )
             {
@@ -964,14 +950,11 @@ bool SCH_SCREEN::IsConnectivitySource( const SCH_ITEM* aItem )
     case SCH_MARKER_T:
     case SCH_BITMAP_T:
     case SCH_SHAPE_T:
-    case SCH_GROUP_T:
-        return false;
+    case SCH_GROUP_T: return false;
 
-    case SCH_LINE_T:
-        return aItem->IsConnectable();
+    case SCH_LINE_T: return aItem->IsConnectable();
 
-    default:
-        return true;
+    default: return true;
     }
 }
 
@@ -982,14 +965,13 @@ SCH_ITEM* SCH_SCREEN::GetConnectivityItem( const KIID& aId ) const
     {
         auto& index = m_connectivityItems.emplace();
 
-        const auto add =
-                [&]( SCH_ITEM* aItem )
-                {
-                    auto [it, inserted] = index.emplace( aItem->m_Uuid, aItem );
+        const auto add = [&]( SCH_ITEM* aItem )
+        {
+            auto [it, inserted] = index.emplace( aItem->m_Uuid, aItem );
 
-                    if( !inserted && it->second != aItem )
-                        it->second = nullptr;
-                };
+            if( !inserted && it->second != aItem )
+                it->second = nullptr;
+        };
 
         for( SCH_ITEM* item : Items() )
         {
@@ -1073,13 +1055,13 @@ void SCH_SCREEN::Plot( PLOTTER* aPlotter, const SCH_PLOT_OPTS& aPlotOpts, const 
     std::sort( other.begin(), other.end(),
                []( const SCH_ITEM* a, const SCH_ITEM* b )
                {
-                    if( a->Type() == b->Type() )
-                        return a->GetLayer() > b->GetLayer();
+                   if( a->Type() == b->Type() )
+                       return a->GetLayer() > b->GetLayer();
 
-                    return a->Type() > b->Type();
-                } );
+                   return a->Type() > b->Type();
+               } );
 
-    auto* renderSettings = static_cast<SCH_RENDER_SETTINGS*>( aPlotter->RenderSettings() );
+    auto*          renderSettings = static_cast<SCH_RENDER_SETTINGS*>( aPlotter->RenderSettings() );
     constexpr bool background = true;
 
     // Bitmaps are drawn first to ensure they are in the background
@@ -1101,7 +1083,7 @@ void SCH_SCREEN::Plot( PLOTTER* aPlotter, const SCH_PLOT_OPTS& aPlotOpts, const 
     // Plot the foreground items
     for( SCH_ITEM* item : other )
     {
-        double   lineWidth = item->GetEffectivePenWidth( renderSettings );
+        double lineWidth = item->GetEffectivePenWidth( renderSettings );
         aPlotter->SetCurrentLineWidth( lineWidth );
 
         if( item->Type() != SCH_LINE_T )
@@ -1118,7 +1100,7 @@ void SCH_SCREEN::Plot( PLOTTER* aPlotter, const SCH_PLOT_OPTS& aPlotOpts, const 
             }
             else
             {
-                double arcRadius = defaultLineWidth * hopOverScale;
+                double                arcRadius = defaultLineWidth * hopOverScale;
                 std::vector<VECTOR3I> curr_wire_shape = aLine->BuildWireWithHopShape( this, arcRadius );
 
                 // The hop pieces are standalone copies/shapes without the connection map, so
@@ -1129,10 +1111,10 @@ void SCH_SCREEN::Plot( PLOTTER* aPlotter, const SCH_PLOT_OPTS& aPlotOpts, const 
 
                 for( size_t ii = 1; ii < curr_wire_shape.size(); ii++ )
                 {
-                    VECTOR2I start( curr_wire_shape[ii-1].x, curr_wire_shape[ii-1].y );
+                    VECTOR2I start( curr_wire_shape[ii - 1].x, curr_wire_shape[ii - 1].y );
 
-                    if( curr_wire_shape[ii-1].z == 0 )  // This is the start point of a segment
-                                                        // there are always 2 points in list for a segment
+                    if( curr_wire_shape[ii - 1].z == 0 ) // This is the start point of a segment
+                                                         // there are always 2 points in list for a segment
                     {
                         VECTOR2I end( curr_wire_shape[ii].x, curr_wire_shape[ii].y );
 
@@ -1144,7 +1126,7 @@ void SCH_SCREEN::Plot( PLOTTER* aPlotter, const SCH_PLOT_OPTS& aPlotOpts, const 
                         curr_line.SetLineStyle( lineStyle );
                         curr_line.Plot( aPlotter, !background, aPlotOpts, 0, 0, { 0, 0 }, false );
                     }
-                    else   // This is the start point of a arc. there are always 3 points in list for an arc
+                    else // This is the start point of a arc. there are always 3 points in list for an arc
                     {
                         VECTOR2I arc_middle( curr_wire_shape[ii].x, curr_wire_shape[ii].y );
                         ii++;
@@ -1171,7 +1153,7 @@ void SCH_SCREEN::Plot( PLOTTER* aPlotter, const SCH_PLOT_OPTS& aPlotOpts, const 
     wxString        variant = Schematic()->GetCurrentVariant();
     SCH_SHEET_PATH* sheet = &Schematic()->CurrentSheet();
 
-    for( const SCH_SYMBOL* sym :symbols )
+    for( const SCH_SYMBOL* sym : symbols )
     {
         renderSettings->m_Transform = sym->GetTransform();
         aPlotter->SetCurrentLineWidth( sym->GetEffectivePenWidth( renderSettings ) );
@@ -1183,9 +1165,8 @@ void SCH_SCREEN::Plot( PLOTTER* aPlotter, const SCH_PLOT_OPTS& aPlotOpts, const 
             field.ClearRenderCache();
             field.Plot( aPlotter, false, aPlotOpts, sym->GetUnit(), sym->GetBodyStyle(), { 0, 0 }, dnp );
 
-            if( sym->IsSymbolLikePowerLocalLabel()
-                    && field.GetId() == FIELD_T::VALUE
-                    && ( field.IsVisible() || field.IsForceVisible() ) )
+            if( sym->IsSymbolLikePowerLocalLabel() && field.GetId() == FIELD_T::VALUE
+                && ( field.IsVisible() || field.IsForceVisible() ) )
             {
                 sym->PlotLocalPowerIconShape( aPlotter );
             }
@@ -1214,11 +1195,10 @@ void SCH_SCREEN::ClearDrawingState()
 }
 
 
-SCH_PIN* SCH_SCREEN::GetPin( const VECTOR2I& aPosition, SCH_SYMBOL** aSymbol,
-                             bool aEndPointOnly ) const
+SCH_PIN* SCH_SCREEN::GetPin( const VECTOR2I& aPosition, SCH_SYMBOL** aSymbol, bool aEndPointOnly ) const
 {
-    SCH_SYMBOL*  candidate = nullptr;
-    SCH_PIN*     pin = nullptr;
+    SCH_SYMBOL* candidate = nullptr;
+    SCH_PIN*    pin = nullptr;
 
     for( SCH_ITEM* item : Items().Overlapping( SCH_SYMBOL_T, aPosition ) )
     {
@@ -1293,7 +1273,6 @@ size_t SCH_SCREEN::CountConnectedItems( const VECTOR2I& aPos, bool aTestJunction
 
 void SCH_SCREEN::ClearAnnotation( SCH_SHEET_PATH* aSheetPath, bool aResetPrefix )
 {
-
     for( SCH_ITEM* item : Items().OfType( SCH_SYMBOL_T ) )
     {
         SCH_SYMBOL* symbol = static_cast<SCH_SYMBOL*>( item );
@@ -1321,9 +1300,7 @@ void SCH_SCREEN::EnsureAlternateReferencesExist()
 
 void SCH_SCREEN::GetHierarchicalItems( std::vector<SCH_ITEM*>* aItems ) const
 {
-    static const std::vector<KICAD_T> hierarchicalTypes = { SCH_SYMBOL_T,
-                                                            SCH_SHEET_T,
-                                                            SCH_LABEL_LOCATE_ANY_T };
+    static const std::vector<KICAD_T> hierarchicalTypes = { SCH_SYMBOL_T, SCH_SHEET_T, SCH_LABEL_LOCATE_ANY_T };
 
     for( SCH_ITEM* item : Items() )
     {
@@ -1357,7 +1334,7 @@ void SCH_SCREEN::GetSheets( std::vector<SCH_ITEM*>* aItems ) const
 }
 
 
-void SCH_SCREEN::TestDanglingEnds( const SCH_SHEET_PATH* aPath,
+void SCH_SCREEN::TestDanglingEnds( const SCH_SHEET_PATH*             aPath,
                                    std::function<void( SCH_ITEM* )>* aChangedHandler ) const
 {
     PROF_TIMER timer( __FUNCTION__ );
@@ -1365,22 +1342,20 @@ void SCH_SCREEN::TestDanglingEnds( const SCH_SHEET_PATH* aPath,
     std::vector<DANGLING_END_ITEM> endPointsByPos;
     std::vector<DANGLING_END_ITEM> endPointsByType;
 
-    auto get_ends =
-            [&]( SCH_ITEM* item )
-            {
-                if( item->IsConnectable() )
-                    item->GetEndPoints( endPointsByType );
-            };
+    auto get_ends = [&]( SCH_ITEM* item )
+    {
+        if( item->IsConnectable() )
+            item->GetEndPoints( endPointsByType );
+    };
 
-    auto update_state =
-            [&]( SCH_ITEM* item )
-            {
-                if( item->UpdateDanglingState( endPointsByType, endPointsByPos, aPath ) )
-                {
-                    if( aChangedHandler )
-                        ( *aChangedHandler )( item );
-                }
-            };
+    auto update_state = [&]( SCH_ITEM* item )
+    {
+        if( item->UpdateDanglingState( endPointsByType, endPointsByPos, aPath ) )
+        {
+            if( aChangedHandler )
+                ( *aChangedHandler )( item );
+        }
+    };
 
     for( SCH_ITEM* item : Items() )
     {
@@ -1407,8 +1382,7 @@ void SCH_SCREEN::TestDanglingEnds( const SCH_SHEET_PATH* aPath,
 }
 
 
-SCH_LINE* SCH_SCREEN::GetLine( const VECTOR2I& aPosition, int aAccuracy, int aLayer,
-                               SCH_LINE_TEST_T aSearchType ) const
+SCH_LINE* SCH_SCREEN::GetLine( const VECTOR2I& aPosition, int aAccuracy, int aLayer, SCH_LINE_TEST_T aSearchType ) const
 {
     // an accuracy of 0 had problems with rounding errors; use at least 1
     aAccuracy = std::max( aAccuracy, 1 );
@@ -1426,8 +1400,7 @@ SCH_LINE* SCH_SCREEN::GetLine( const VECTOR2I& aPosition, int aAccuracy, int aLa
 
         switch( aSearchType )
         {
-        case ENTIRE_LENGTH_T:
-            return (SCH_LINE*) item;
+        case ENTIRE_LENGTH_T: return (SCH_LINE*) item;
 
         case EXCLUDE_END_POINTS_T:
             if( !( (SCH_LINE*) item )->IsEndPoint( aPosition ) )
@@ -1444,8 +1417,7 @@ SCH_LINE* SCH_SCREEN::GetLine( const VECTOR2I& aPosition, int aAccuracy, int aLa
 }
 
 
-std::vector<SCH_LINE*> SCH_SCREEN::GetBusesAndWires( const VECTOR2I& aPosition,
-                                                     bool            aIgnoreEndpoints ) const
+std::vector<SCH_LINE*> SCH_SCREEN::GetBusesAndWires( const VECTOR2I& aPosition, bool aIgnoreEndpoints ) const
 {
     std::vector<SCH_LINE*> retVal;
 
@@ -1559,8 +1531,7 @@ SCH_LABEL_BASE* SCH_SCREEN::GetLabel( const VECTOR2I& aPosition, int aAccuracy )
 
             break;
 
-        default:
-            ;
+        default:;
         }
     }
 
@@ -1700,8 +1671,7 @@ void SCH_SCREEN::SetLegacySymbolInstanceData()
         // Add missing value and footprint instance data for legacy schematics.
         for( const SCH_SYMBOL_INSTANCE& instance : symbol->GetInstances() )
         {
-            symbol->AddHierarchicalReference( instance.m_Path, instance.m_Reference,
-                                              instance.m_Unit );
+            symbol->AddHierarchicalReference( instance.m_Path, instance.m_Reference, instance.m_Unit );
         }
     }
 }
@@ -1715,10 +1685,8 @@ void SCH_SCREEN::FixLegacyPowerSymbolMismatches()
 
         // Fix pre-8.0 legacy power symbols with invisible pins
         // that have mismatched pin names and value fields
-        if( symbol->GetLibSymbolRef()
-            && symbol->GetLibSymbolRef()->IsGlobalPower()
-            && symbol->GetAllLibPins().size() > 0
-            && symbol->GetAllLibPins()[0]->IsGlobalPower()
+        if( symbol->GetLibSymbolRef() && symbol->GetLibSymbolRef()->IsGlobalPower()
+            && symbol->GetAllLibPins().size() > 0 && symbol->GetAllLibPins()[0]->IsGlobalPower()
             && !symbol->GetAllLibPins()[0]->IsVisible() )
         {
             symbol->SetValueFieldText( symbol->GetAllLibPins()[0]->GetName() );
@@ -1727,8 +1695,7 @@ void SCH_SCREEN::FixLegacyPowerSymbolMismatches()
 }
 
 
-size_t SCH_SCREEN::getLibSymbolNameMatches( const SCH_SYMBOL& aSymbol,
-                                            std::vector<wxString>& aMatches )
+size_t SCH_SCREEN::getLibSymbolNameMatches( const SCH_SYMBOL& aSymbol, std::vector<wxString>& aMatches )
 {
     wxString searchName = aSymbol.GetLibId().GetUniStringLibId();
 
@@ -1737,7 +1704,7 @@ size_t SCH_SCREEN::getLibSymbolNameMatches( const SCH_SYMBOL& aSymbol,
 
     searchName = aSymbol.GetLibId().GetUniStringLibItemName() + wxS( "_" );
 
-    long tmp;
+    long     tmp;
     wxString suffix;
 
     for( auto& pair : m_libSymbols )
@@ -1750,8 +1717,7 @@ size_t SCH_SCREEN::getLibSymbolNameMatches( const SCH_SYMBOL& aSymbol,
 }
 
 
-void SCH_SCREEN::PruneOrphanedSymbolInstances( const wxString& aProjectName,
-                                               const SCH_SHEET_LIST& aValidSheetPaths )
+void SCH_SCREEN::PruneOrphanedSymbolInstances( const wxString& aProjectName, const SCH_SHEET_LIST& aValidSheetPaths )
 {
     // The project name cannot be empty.  Projects older than 7.0 did not save project names
     // when saving instance data.  Running this algorithm with an empty project name would
@@ -1767,7 +1733,7 @@ void SCH_SCREEN::PruneOrphanedSymbolInstances( const wxString& aProjectName,
 
         wxCHECK2( symbol, continue );
 
-        std::set<KIID_PATH> pathsToPrune;
+        std::set<KIID_PATH>                    pathsToPrune;
         const std::vector<SCH_SYMBOL_INSTANCE> instances = symbol->GetInstances();
 
         for( const SCH_SYMBOL_INSTANCE& instance : instances )
@@ -1776,8 +1742,7 @@ void SCH_SCREEN::PruneOrphanedSymbolInstances( const wxString& aProjectName,
             if( aProjectName != instance.m_ProjectName )
                 continue;
 
-            std::optional<SCH_SHEET_PATH> pathFound =
-                    aValidSheetPaths.GetSheetPathByKIIDPath( instance.m_Path );
+            std::optional<SCH_SHEET_PATH> pathFound = aValidSheetPaths.GetSheetPathByKIIDPath( instance.m_Path );
 
             // Check for paths that do not exist in the current project and paths that do
             // not contain the current symbol.
@@ -1789,16 +1754,15 @@ void SCH_SCREEN::PruneOrphanedSymbolInstances( const wxString& aProjectName,
 
         for( const KIID_PATH& sheetPath : pathsToPrune )
         {
-            wxLogTrace( traceSchSheetPaths, wxS( "Pruning project '%s' symbol instance %s." ),
-                        aProjectName, sheetPath.AsString() );
+            wxLogTrace( traceSchSheetPaths, wxS( "Pruning project '%s' symbol instance %s." ), aProjectName,
+                        sheetPath.AsString() );
             symbol->RemoveInstance( sheetPath );
         }
     }
 }
 
 
-void SCH_SCREEN::PruneOrphanedSheetInstances( const wxString& aProjectName,
-                                              const SCH_SHEET_LIST& aValidSheetPaths )
+void SCH_SCREEN::PruneOrphanedSheetInstances( const wxString& aProjectName, const SCH_SHEET_LIST& aValidSheetPaths )
 {
     // The project name cannot be empty.  Projects older than 7.0 did not save project names
     // when saving instance data.  Running this algorithm with an empty project name would
@@ -1814,7 +1778,7 @@ void SCH_SCREEN::PruneOrphanedSheetInstances( const wxString& aProjectName,
 
         wxCHECK2( sheet, continue );
 
-        std::set<KIID_PATH> pathsToPrune;
+        std::set<KIID_PATH>                   pathsToPrune;
         const std::vector<SCH_SHEET_INSTANCE> instances = sheet->GetInstances();
 
         for( const SCH_SHEET_INSTANCE& instance : instances )
@@ -1823,8 +1787,7 @@ void SCH_SCREEN::PruneOrphanedSheetInstances( const wxString& aProjectName,
             if( aProjectName != instance.m_ProjectName )
                 continue;
 
-            std::optional<SCH_SHEET_PATH> pathFound =
-                    aValidSheetPaths.GetSheetPathByKIIDPath( instance.m_Path );
+            std::optional<SCH_SHEET_PATH> pathFound = aValidSheetPaths.GetSheetPathByKIIDPath( instance.m_Path );
 
             // Check for paths that do not exist in the current project and paths that do
             // not contain the current symbol.
@@ -1836,8 +1799,8 @@ void SCH_SCREEN::PruneOrphanedSheetInstances( const wxString& aProjectName,
 
         for( const KIID_PATH& sheetPath : pathsToPrune )
         {
-            wxLogTrace( traceSchSheetPaths, wxS( "Pruning project '%s' sheet instance %s." ),
-                        aProjectName, sheetPath.AsString() );
+            wxLogTrace( traceSchSheetPaths, wxS( "Pruning project '%s' sheet instance %s." ), aProjectName,
+                        sheetPath.AsString() );
             sheet->RemoveInstance( sheetPath );
         }
     }
@@ -2129,8 +2092,7 @@ void SCH_SCREEN::DeleteVariant( const wxString& aVariantName, SCH_COMMIT* aCommi
 }
 
 
-void SCH_SCREEN::RenameVariant( const wxString& aOldName, const wxString& aNewName,
-                                SCH_COMMIT* aCommit )
+void SCH_SCREEN::RenameVariant( const wxString& aOldName, const wxString& aNewName, SCH_COMMIT* aCommit )
 {
     wxCHECK( !aOldName.IsEmpty() && !aNewName.IsEmpty(), /* void */ );
 
@@ -2189,8 +2151,7 @@ void SCH_SCREEN::RenameVariant( const wxString& aOldName, const wxString& aNewNa
 }
 
 
-void SCH_SCREEN::CopyVariant( const wxString& aSourceVariant, const wxString& aNewVariant,
-                              SCH_COMMIT* aCommit )
+void SCH_SCREEN::CopyVariant( const wxString& aSourceVariant, const wxString& aNewVariant, SCH_COMMIT* aCommit )
 {
     wxCHECK( !aSourceVariant.IsEmpty() && !aNewVariant.IsEmpty(), /* void */ );
 
@@ -2249,7 +2210,7 @@ void SCH_SCREEN::CopyVariant( const wxString& aSourceVariant, const wxString& aN
 }
 
 
-#if defined(DEBUG)
+#if defined( DEBUG )
 void SCH_SCREEN::Show( int nestLevel, std::ostream& os ) const
 {
     // for now, make it look like XML, expand on this later.
@@ -2298,7 +2259,7 @@ SCH_SCREEN* SCH_SCREENS::GetNext()
 SCH_SCREEN* SCH_SCREENS::GetScreen( unsigned int aIndex ) const
 {
     if( aIndex < m_screens.size() )
-        return m_screens[ aIndex ];
+        return m_screens[aIndex];
 
     return nullptr;
 }
@@ -2307,7 +2268,7 @@ SCH_SCREEN* SCH_SCREENS::GetScreen( unsigned int aIndex ) const
 SCH_SHEET* SCH_SCREENS::GetSheet( unsigned int aIndex ) const
 {
     if( aIndex < m_sheets.size() )
-        return m_sheets[ aIndex ];
+        return m_sheets[aIndex];
 
     return nullptr;
 }
@@ -2358,8 +2319,8 @@ void SCH_SCREENS::ClearAnnotationOfNewSheetPaths( SCH_SHEET_LIST& aInitialSheetP
     wxCHECK_RET( sch, "Null schematic in SCH_SCREENS::ClearAnnotationOfNewSheetPaths" );
 
     // Clear the annotation for symbols inside new sheetpaths not already in aInitialSheetList
-    SCH_SCREENS screensList( sch->Root() );     // The list of screens, shared by sheet paths
-    screensList.BuildClientSheetPathList();     // build the shared by sheet paths, by screen
+    SCH_SCREENS screensList( sch->Root() ); // The list of screens, shared by sheet paths
+    screensList.BuildClientSheetPathList(); // build the shared by sheet paths, by screen
 
     // Search for new sheet paths, not existing in aInitialSheetPathList
     // and existing in sheetpathList
@@ -2367,7 +2328,7 @@ void SCH_SCREENS::ClearAnnotationOfNewSheetPaths( SCH_SHEET_LIST& aInitialSheetP
     {
         bool path_exists = false;
 
-        for( const SCH_SHEET_PATH& existing_sheetpath: aInitialSheetPathList )
+        for( const SCH_SHEET_PATH& existing_sheetpath : aInitialSheetPathList )
         {
             if( existing_sheetpath.Path() == sheetpath.Path() )
             {
@@ -2395,12 +2356,12 @@ void SCH_SCREENS::ClearAnnotationOfNewSheetPaths( SCH_SHEET_LIST& aInitialSheetP
 int SCH_SCREENS::ReplaceDuplicateTimeStamps()
 {
     std::vector<SCH_ITEM*> items;
-    int count = 0;
+    int                    count = 0;
 
     auto timestamp_cmp = []( const EDA_ITEM* a, const EDA_ITEM* b ) -> bool
-                         {
-                             return a->m_Uuid < b->m_Uuid;
-                         };
+    {
+        return a->m_Uuid < b->m_Uuid;
+    };
 
     std::set<EDA_ITEM*, decltype( timestamp_cmp )> unique_stamps( timestamp_cmp );
 
@@ -2467,8 +2428,7 @@ void SCH_SCREENS::DeleteMarker( SCH_MARKER* aMarker )
 }
 
 
-void SCH_SCREENS::DeleteMarkers( enum MARKER_BASE::MARKER_T aMarkerType, int aErrorCode,
-                                 bool aIncludeExclusions )
+void SCH_SCREENS::DeleteMarkers( enum MARKER_BASE::MARKER_T aMarkerType, int aErrorCode, bool aIncludeExclusions )
 {
     for( SCH_SCREEN* screen = GetFirst(); screen; screen = GetNext() )
     {
@@ -2476,12 +2436,12 @@ void SCH_SCREENS::DeleteMarkers( enum MARKER_BASE::MARKER_T aMarkerType, int aEr
 
         for( SCH_ITEM* item : screen->Items().OfType( SCH_MARKER_T ) )
         {
-            SCH_MARKER* marker = static_cast<SCH_MARKER*>( item );
-            std::shared_ptr<RC_ITEM>rcItem = marker->GetRCItem();
+            SCH_MARKER*              marker = static_cast<SCH_MARKER*>( item );
+            std::shared_ptr<RC_ITEM> rcItem = marker->GetRCItem();
 
             if( marker->GetMarkerType() == aMarkerType
-                    && ( aErrorCode == ERCE_UNSPECIFIED || rcItem->GetErrorCode() == aErrorCode )
-                    && ( !marker->IsExcluded() || aIncludeExclusions ) )
+                && ( aErrorCode == ERCE_UNSPECIFIED || rcItem->GetErrorCode() == aErrorCode )
+                && ( !marker->IsExcluded() || aIncludeExclusions ) )
             {
                 markers.push_back( item );
             }
@@ -2493,8 +2453,7 @@ void SCH_SCREENS::DeleteMarkers( enum MARKER_BASE::MARKER_T aMarkerType, int aEr
 }
 
 
-void SCH_SCREENS::DeleteAllMarkers( enum MARKER_BASE::MARKER_T aMarkerType,
-                                    bool aIncludeExclusions )
+void SCH_SCREENS::DeleteAllMarkers( enum MARKER_BASE::MARKER_T aMarkerType, bool aIncludeExclusions )
 {
     DeleteMarkers( aMarkerType, ERCE_UNSPECIFIED, aIncludeExclusions );
 }
@@ -2546,7 +2505,7 @@ size_t SCH_SCREENS::GetLibNicknames( wxArrayString& aLibNicknames )
     {
         for( SCH_ITEM* item : screen->Items().OfType( SCH_SYMBOL_T ) )
         {
-            SCH_SYMBOL* symbol   = static_cast<SCH_SYMBOL*>( item );
+            SCH_SYMBOL* symbol = static_cast<SCH_SYMBOL*>( item );
             const UTF8& nickname = symbol->GetLibId().GetLibNickname();
 
             if( !nickname.empty() && ( aLibNicknames.Index( nickname ) == wxNOT_FOUND ) )
@@ -2561,7 +2520,7 @@ size_t SCH_SCREENS::GetLibNicknames( wxArrayString& aLibNicknames )
 int SCH_SCREENS::ChangeSymbolLibNickname( const wxString& aFrom, const wxString& aTo )
 {
     SCH_SCREEN* screen;
-    int cnt = 0;
+    int         cnt = 0;
 
     for( screen = GetFirst(); screen; screen = GetNext() )
     {
@@ -2691,8 +2650,7 @@ void SCH_SCREEN::MigrateSimModels()
 }
 
 
-void SCH_SCREENS::PruneOrphanedSymbolInstances( const wxString& aProjectName,
-                                                const SCH_SHEET_LIST& aValidSheetPaths )
+void SCH_SCREENS::PruneOrphanedSymbolInstances( const wxString& aProjectName, const SCH_SHEET_LIST& aValidSheetPaths )
 {
     if( aProjectName.IsEmpty() )
         return;
@@ -2702,8 +2660,7 @@ void SCH_SCREENS::PruneOrphanedSymbolInstances( const wxString& aProjectName,
 }
 
 
-void SCH_SCREENS::PruneOrphanedSheetInstances( const wxString& aProjectName,
-                                               const SCH_SHEET_LIST& aValidSheetPaths )
+void SCH_SCREENS::PruneOrphanedSheetInstances( const wxString& aProjectName, const SCH_SHEET_LIST& aValidSheetPaths )
 {
     if( aProjectName.IsEmpty() )
         return;
@@ -2748,8 +2705,7 @@ void SCH_SCREENS::DeleteVariant( const wxString& aVariantName, SCH_COMMIT* aComm
 }
 
 
-void SCH_SCREENS::RenameVariant( const wxString& aOldName, const wxString& aNewName,
-                                 SCH_COMMIT* aCommit )
+void SCH_SCREENS::RenameVariant( const wxString& aOldName, const wxString& aNewName, SCH_COMMIT* aCommit )
 {
     wxCHECK( !aOldName.IsEmpty() && !aNewName.IsEmpty(), /* void */ );
 
@@ -2758,8 +2714,7 @@ void SCH_SCREENS::RenameVariant( const wxString& aOldName, const wxString& aNewN
 }
 
 
-void SCH_SCREENS::CopyVariant( const wxString& aSourceVariant, const wxString& aNewVariant,
-                               SCH_COMMIT* aCommit )
+void SCH_SCREENS::CopyVariant( const wxString& aSourceVariant, const wxString& aNewVariant, SCH_COMMIT* aCommit )
 {
     wxCHECK( !aSourceVariant.IsEmpty() && !aNewVariant.IsEmpty(), /* void */ );
 

@@ -43,9 +43,9 @@ public:
     /// lands on the chain that matches their right-click instead of the full potentials list.
     struct FOCUS_HINT
     {
-        wxString fromRef;   ///< Selected symbol reference (or first of two)
-        wxString toRef;     ///< Second selected symbol reference, if any
-        wxString netName;   ///< Net name from a selected pin or wire/bus
+        wxString fromRef; ///< Selected symbol reference (or first of two)
+        wxString toRef;   ///< Second selected symbol reference, if any
+        wxString netName; ///< Net name from a selected pin or wire/bus
     };
 
     DIALOG_CREATE_NET_CHAIN( SCH_EDIT_FRAME* aParent, const FOCUS_HINT& aHint = {} );
@@ -132,7 +132,7 @@ private:
     /// an empty-state message when no row matches.
     void applyFocusHint();
 
-    int  selectedRow() const;
+    int selectedRow() const;
 
     /**
      * Tear down row state, optionally trigger a connectivity recalculation, then reload

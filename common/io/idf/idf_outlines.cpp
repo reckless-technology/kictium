@@ -38,35 +38,25 @@ static std::string GetOutlineTypeString( IDF3::OUTLINE_TYPE aOutlineType )
 {
     switch( aOutlineType )
     {
-    case OUTLINE_TYPE::OTLN_BOARD:
-        return ".BOARD_OUTLINE";
+    case OUTLINE_TYPE::OTLN_BOARD: return ".BOARD_OUTLINE";
 
-    case OUTLINE_TYPE::OTLN_OTHER:
-        return ".OTHER_OUTLINE";
+    case OUTLINE_TYPE::OTLN_OTHER: return ".OTHER_OUTLINE";
 
-    case OUTLINE_TYPE::OTLN_PLACE:
-        return ".PLACEMENT_OUTLINE";
+    case OUTLINE_TYPE::OTLN_PLACE: return ".PLACEMENT_OUTLINE";
 
-    case OUTLINE_TYPE::OTLN_ROUTE:
-        return ".ROUTE_OUTLINE";
+    case OUTLINE_TYPE::OTLN_ROUTE: return ".ROUTE_OUTLINE";
 
-    case OUTLINE_TYPE::OTLN_PLACE_KEEPOUT:
-        return ".PLACE_KEEPOUT";
+    case OUTLINE_TYPE::OTLN_PLACE_KEEPOUT: return ".PLACE_KEEPOUT";
 
-    case OUTLINE_TYPE::OTLN_ROUTE_KEEPOUT:
-        return ".ROUTE_KEEPOUT";
+    case OUTLINE_TYPE::OTLN_ROUTE_KEEPOUT: return ".ROUTE_KEEPOUT";
 
-    case OUTLINE_TYPE::OTLN_VIA_KEEPOUT:
-        return ".VIA_KEEPOUT";
+    case OUTLINE_TYPE::OTLN_VIA_KEEPOUT: return ".VIA_KEEPOUT";
 
-    case OUTLINE_TYPE::OTLN_GROUP_PLACE:
-        return ".PLACE_REGION";
+    case OUTLINE_TYPE::OTLN_GROUP_PLACE: return ".PLACE_REGION";
 
-    case OUTLINE_TYPE::OTLN_COMPONENT:
-        return "COMPONENT OUTLINE";
+    case OUTLINE_TYPE::OTLN_COMPONENT: return "COMPONENT OUTLINE";
 
-    default:
-        break;
+    default: break;
     }
 
     std::ostringstream ostr;
@@ -77,8 +67,7 @@ static std::string GetOutlineTypeString( IDF3::OUTLINE_TYPE aOutlineType )
 
 
 #ifndef DISABLE_IDF_OWNERSHIP
-static bool CheckOwnership( int aSourceLine, const char* aSourceFunc,
-                            IDF3_BOARD* aParent, IDF3::KEY_OWNER aOwnerCAD,
+static bool CheckOwnership( int aSourceLine, const char* aSourceFunc, IDF3_BOARD* aParent, IDF3::KEY_OWNER aOwnerCAD,
                             IDF3::OUTLINE_TYPE aOutlineType, std::string& aErrorString )
 {
     if( aParent == nullptr )
@@ -153,23 +142,23 @@ IDF3::OUTLINE_TYPE BOARD_OUTLINE::GetOutlineType( void )
 void BOARD_OUTLINE::readOutlines( std::istream& aBoardFile, IDF3::IDF_VERSION aIdfVersion )
 {
     // reads the outline data from a file
-    double x, y, ang;
-    double dLoc  = 1e-5;    // distances are equal when closer than 0.1 micron
-    bool comment = false;
-    bool quoted  = false;
-    bool closed  = false;
-    int idx      = 0;
-    int loopidx  = -1;
-    int tmp      = 0;
-    int npts     = 0;
-    std::string iline;
-    std::string entry;
+    double            x, y, ang;
+    double            dLoc = 1e-5; // distances are equal when closer than 0.1 micron
+    bool              comment = false;
+    bool              quoted = false;
+    bool              closed = false;
+    int               idx = 0;
+    int               loopidx = -1;
+    int               tmp = 0;
+    int               npts = 0;
+    std::string       iline;
+    std::string       entry;
     std::stringstream tstr;
-    IDF_OUTLINE* op = nullptr;
-    IDF_SEGMENT* sp = nullptr;
-    IDF_POINT prePt;
-    IDF_POINT curPt;
-    std::streampos pos;
+    IDF_OUTLINE*      op = nullptr;
+    IDF_SEGMENT*      sp = nullptr;
+    IDF_POINT         prePt;
+    IDF_POINT         curPt;
+    std::streampos    pos;
 
     // destroy any existing outline data
     clearOutlines();
@@ -186,8 +175,7 @@ void BOARD_OUTLINE::readOutlines( std::istream& aBoardFile, IDF3::IDF_VERSION aI
         {
             ostringstream ostr;
 
-            ostr << "\n* invalid outline: RECORD 3, FIELD 1 of " <<
-                    GetOutlineTypeString( outlineType );
+            ostr << "\n* invalid outline: RECORD 3, FIELD 1 of " << GetOutlineTypeString( outlineType );
             ostr << " is quoted\n";
             ostr << "* line: '" << iline << "'";
 
@@ -226,8 +214,7 @@ void BOARD_OUTLINE::readOutlines( std::istream& aBoardFile, IDF3::IDF_VERSION aI
                         return;
                     }
 
-                    if( outlines.size() > 1 && outlines.back()->IsCCW() &&
-                        !outlines.back()->IsCircle() )
+                    if( outlines.size() > 1 && outlines.back()->IsCCW() && !outlines.back()->IsCircle() )
                     {
                         ERROR_IDF << "invalid IDF3 file (BOARD_OUTLINE)\n";
                         cerr << "* WARNING: final cutout does not have points in CW order\n";
@@ -257,8 +244,7 @@ void BOARD_OUTLINE::readOutlines( std::istream& aBoardFile, IDF3::IDF_VERSION aI
             {
                 ostringstream ostr;
 
-                ostr << "\n* invalid outline: RECORD 3, FIELD 1 of " <<
-                GetOutlineTypeString( outlineType );
+                ostr << "\n* invalid outline: RECORD 3, FIELD 1 of " << GetOutlineTypeString( outlineType );
                 ostr << " is not numeric\n";
                 ostr << "* line: '" << iline << "'\n";
                 ostr << "* file position: " << pos;
@@ -284,8 +270,7 @@ void BOARD_OUTLINE::readOutlines( std::istream& aBoardFile, IDF3::IDF_VERSION aI
             {
                 ostringstream ostr;
 
-                ostr << "\n* invalid outline: RECORD 3, FIELD 1 of " <<
-                        GetOutlineTypeString( outlineType );
+                ostr << "\n* invalid outline: RECORD 3, FIELD 1 of " << GetOutlineTypeString( outlineType );
                 ostr << " is invalid\n";
                 ostr << "* line: '" << iline << "'\n";
                 ostr << "* file position: " << pos;
@@ -308,8 +293,7 @@ void BOARD_OUTLINE::readOutlines( std::istream& aBoardFile, IDF3::IDF_VERSION aI
                         catch( std::bad_alloc& )
                         {
                             clearOutlines();
-                            throw( IDF_ERROR( __FILE__, __FUNCTION__, __LINE__,
-                                              "memory allocation failed" ) );
+                            throw( IDF_ERROR( __FILE__, __FUNCTION__, __LINE__, "memory allocation failed" ) );
                         }
 
                         outlines.push_back( op );
@@ -319,8 +303,7 @@ void BOARD_OUTLINE::readOutlines( std::istream& aBoardFile, IDF3::IDF_VERSION aI
                     {
                         ostringstream ostr;
 
-                        ostr << "\n* invalid outline: RECORD 3, FIELD 1 of " <<
-                                GetOutlineTypeString( outlineType );
+                        ostr << "\n* invalid outline: RECORD 3, FIELD 1 of " << GetOutlineTypeString( outlineType );
                         ostr << " is invalid (must be 0 or 1)\n";
                         ostr << "* line: '" << iline << "'\n";
                         ostr << "* file position: " << pos;
@@ -335,8 +318,7 @@ void BOARD_OUTLINE::readOutlines( std::istream& aBoardFile, IDF3::IDF_VERSION aI
                     {
                         ostringstream ostr;
 
-                        ostr << "\n* invalid outline: RECORD 3, FIELD 1 of " <<
-                                GetOutlineTypeString( outlineType );
+                        ostr << "\n* invalid outline: RECORD 3, FIELD 1 of " << GetOutlineTypeString( outlineType );
                         ostr << " is invalid (must be 0)\n";
                         ostr << "* line: '" << iline << "'\n";
                         ostr << "* file position: " << pos;
@@ -351,8 +333,7 @@ void BOARD_OUTLINE::readOutlines( std::istream& aBoardFile, IDF3::IDF_VERSION aI
                     catch( std::bad_alloc& )
                     {
                         clearOutlines();
-                        throw( IDF_ERROR( __FILE__, __FUNCTION__, __LINE__,
-                                          "memory allocation failed" ) );
+                        throw( IDF_ERROR( __FILE__, __FUNCTION__, __LINE__, "memory allocation failed" ) );
                     }
 
                     outlines.push_back( op );
@@ -387,14 +368,12 @@ void BOARD_OUTLINE::readOutlines( std::istream& aBoardFile, IDF3::IDF_VERSION aI
                 }
 
                 // verify winding of previous outline
-                if( ( loopidx == 0 && !op->IsCCW() )
-                    || ( loopidx > 0 && op->IsCCW() && !op->IsCircle() ) )
+                if( ( loopidx == 0 && !op->IsCCW() ) || ( loopidx > 0 && op->IsCCW() && !op->IsCircle() ) )
                 {
                     ostringstream ostr;
 
                     ostr << "\n* invalid outline: " << GetOutlineTypeString( outlineType ) << "\n";
-                    ostr << "* violation of loop point order rules by Loop Index " << loopidx <<
-                            "\n";
+                    ostr << "* violation of loop point order rules by Loop Index " << loopidx << "\n";
                     ostr << "* line: '" << iline << "'\n";
                     ostr << "* file position: " << pos;
 
@@ -408,8 +387,7 @@ void BOARD_OUTLINE::readOutlines( std::istream& aBoardFile, IDF3::IDF_VERSION aI
                 catch( std::bad_alloc& )
                 {
                     clearOutlines();
-                    throw( IDF_ERROR( __FILE__, __FUNCTION__, __LINE__,
-                                      "memory allocation failed" ) );
+                    throw( IDF_ERROR( __FILE__, __FUNCTION__, __LINE__, "memory allocation failed" ) );
                 }
 
                 outlines.push_back( op );
@@ -424,8 +402,7 @@ void BOARD_OUTLINE::readOutlines( std::istream& aBoardFile, IDF3::IDF_VERSION aI
         {
             ostringstream ostr;
 
-            ostr << "\n* invalid outline: RECORD 3, FIELD 1 of " <<
-                    GetOutlineTypeString( outlineType );
+            ostr << "\n* invalid outline: RECORD 3, FIELD 1 of " << GetOutlineTypeString( outlineType );
             ostr << " is invalid\n";
             ostr << "* line: '" << iline << "'\n";
             ostr << "* file position: " << pos;
@@ -628,8 +605,7 @@ void BOARD_OUTLINE::readOutlines( std::istream& aBoardFile, IDF3::IDF_VERSION aI
             catch( std::bad_alloc& )
             {
                 clearOutlines();
-                throw( IDF_ERROR( __FILE__, __FUNCTION__, __LINE__,
-                                  "memory allocation failed" ) );
+                throw( IDF_ERROR( __FILE__, __FUNCTION__, __LINE__, "memory allocation failed" ) );
             }
 
             if( sp->IsCircle() )
@@ -667,8 +643,7 @@ void BOARD_OUTLINE::readOutlines( std::istream& aBoardFile, IDF3::IDF_VERSION aI
     // NOTE:
     // 1. ideally we would ensure that there are no arcs with a radius of 0
 
-    throw( IDF_ERROR( __FILE__, __FUNCTION__, __LINE__,
-                      "problems reading file (premature end of outline)" ) );
+    throw( IDF_ERROR( __FILE__, __FUNCTION__, __LINE__, "problems reading file (premature end of outline)" ) );
 
     return;
 }
@@ -679,8 +654,8 @@ bool BOARD_OUTLINE::writeComments( std::ostream& aBoardFile )
     if( comments.empty() )
         return true;
 
-    list< string >::const_iterator itS = comments.begin();
-    list< string >::const_iterator itE = comments.end();
+    list<string>::const_iterator itS = comments.begin();
+    list<string>::const_iterator itE = comments.end();
 
     while( itS != itE )
     {
@@ -696,17 +671,11 @@ bool BOARD_OUTLINE::writeOwner( std::ostream& aBoardFile )
 {
     switch( owner )
     {
-    case KEY_OWNER::ECAD:
-        aBoardFile << "ECAD\n";
-        break;
+    case KEY_OWNER::ECAD: aBoardFile << "ECAD\n"; break;
 
-    case KEY_OWNER::MCAD:
-        aBoardFile << "MCAD\n";
-        break;
+    case KEY_OWNER::MCAD: aBoardFile << "MCAD\n"; break;
 
-    default:
-        aBoardFile << "UNOWNED\n";
-        break;
+    default: aBoardFile << "UNOWNED\n"; break;
     }
 
     return !aBoardFile.fail();
@@ -719,14 +688,12 @@ void BOARD_OUTLINE::writeOutline( std::ostream& aBoardFile, IDF_OUTLINE* aOutlin
     std::list<IDF_SEGMENT*>::iterator eo;
 
     if( !aOutline )
-        throw( IDF_ERROR( __FILE__, __FUNCTION__, __LINE__,
-                          "\n* BUG: nullptr outline pointer" ) );
+        throw( IDF_ERROR( __FILE__, __FUNCTION__, __LINE__, "\n* BUG: nullptr outline pointer" ) );
 
     if( aOutline->size() == 1 )
     {
         if( !aOutline->front()->IsCircle() )
-            throw( IDF_ERROR( __FILE__, __FUNCTION__, __LINE__,
-                              "bad outline (single segment item, not circle)" ) );
+            throw( IDF_ERROR( __FILE__, __FUNCTION__, __LINE__, "bad outline (single segment item, not circle)" ) );
 
         if( single )
             aIndex = 0;
@@ -735,23 +702,21 @@ void BOARD_OUTLINE::writeOutline( std::ostream& aBoardFile, IDF_OUTLINE* aOutlin
         // otherwise SolidWorks chokes on the file.
         if( unit != IDF_UNIT::UNIT_THOU )
         {
-            aBoardFile << aIndex << " " << setiosflags(ios::fixed) << setprecision(5)
-            << aOutline->front()->startPoint.x << " "
-            << aOutline->front()->startPoint.y << " 0\n";
+            aBoardFile << aIndex << " " << setiosflags( ios::fixed ) << setprecision( 5 )
+                       << aOutline->front()->startPoint.x << " " << aOutline->front()->startPoint.y << " 0\n";
 
-            aBoardFile << aIndex << " " << setiosflags(ios::fixed) << setprecision(5)
-            << aOutline->front()->endPoint.x << " "
-            << aOutline->front()->endPoint.y << " 360\n";
+            aBoardFile << aIndex << " " << setiosflags( ios::fixed ) << setprecision( 5 )
+                       << aOutline->front()->endPoint.x << " " << aOutline->front()->endPoint.y << " 360\n";
         }
         else
         {
-            aBoardFile << aIndex << " " << setiosflags(ios::fixed) << setprecision(1)
-            << (aOutline->front()->startPoint.x / IDF_THOU_TO_MM) << " "
-            << (aOutline->front()->startPoint.y / IDF_THOU_TO_MM) << " 0\n";
+            aBoardFile << aIndex << " " << setiosflags( ios::fixed ) << setprecision( 1 )
+                       << ( aOutline->front()->startPoint.x / IDF_THOU_TO_MM ) << " "
+                       << ( aOutline->front()->startPoint.y / IDF_THOU_TO_MM ) << " 0\n";
 
-            aBoardFile << aIndex << " " << setiosflags(ios::fixed) << setprecision(1)
-            << (aOutline->front()->endPoint.x / IDF_THOU_TO_MM) << " "
-            << (aOutline->front()->endPoint.y / IDF_THOU_TO_MM) << " 360\n";
+            aBoardFile << aIndex << " " << setiosflags( ios::fixed ) << setprecision( 1 )
+                       << ( aOutline->front()->endPoint.x / IDF_THOU_TO_MM ) << " "
+                       << ( aOutline->front()->endPoint.y / IDF_THOU_TO_MM ) << " 360\n";
         }
 
         return;
@@ -771,8 +736,8 @@ void BOARD_OUTLINE::writeOutline( std::ostream& aBoardFile, IDF_OUTLINE* aOutlin
     // check if we must reverse things
     if( ( aOutline->IsCCW() && ( aIndex > 0 ) ) || ( ( !aOutline->IsCCW() ) && ( aIndex == 0 ) ) )
     {
-        eo  = aOutline->begin();
-        bo  = aOutline->end();
+        eo = aOutline->begin();
+        bo = aOutline->end();
         --bo;
 
         // ensure that the very last point is the same as the very first point
@@ -780,7 +745,7 @@ void BOARD_OUTLINE::writeOutline( std::ostream& aBoardFile, IDF_OUTLINE* aOutlin
         {
             std::list<IDF_SEGMENT*>::iterator to = eo;
             ++to;
-            (*to)->startPoint = (*eo)->endPoint;
+            ( *to )->startPoint = ( *eo )->endPoint;
         }
 
         // for the first item we write out both points
@@ -789,23 +754,19 @@ void BOARD_OUTLINE::writeOutline( std::ostream& aBoardFile, IDF_OUTLINE* aOutlin
             if( aOutline->front()->angle < MIN_ANG && aOutline->front()->angle > -MIN_ANG )
             {
                 aBoardFile << aIndex << " " << setiosflags( ios::fixed ) << setprecision( 5 )
-                           << aOutline->front()->endPoint.x << " " << aOutline->front()->endPoint.y
-                           << " 0\n";
+                           << aOutline->front()->endPoint.x << " " << aOutline->front()->endPoint.y << " 0\n";
 
                 aBoardFile << aIndex << " " << setiosflags( ios::fixed ) << setprecision( 5 )
-                           << aOutline->front()->startPoint.x << " "
-                           << aOutline->front()->startPoint.y << " 0\n";
+                           << aOutline->front()->startPoint.x << " " << aOutline->front()->startPoint.y << " 0\n";
             }
             else
             {
                 aBoardFile << aIndex << " " << setiosflags( ios::fixed ) << setprecision( 5 )
-                           << aOutline->front()->endPoint.x << " " << aOutline->front()->endPoint.y
-                           << " 0\n";
+                           << aOutline->front()->endPoint.x << " " << aOutline->front()->endPoint.y << " 0\n";
 
                 aBoardFile << aIndex << " " << setiosflags( ios::fixed ) << setprecision( 5 )
-                           << aOutline->front()->startPoint.x << " "
-                           << aOutline->front()->startPoint.y << " " << setprecision( 3 )
-                           << -aOutline->front()->angle << "\n";
+                           << aOutline->front()->startPoint.x << " " << aOutline->front()->startPoint.y << " "
+                           << setprecision( 3 ) << -aOutline->front()->angle << "\n";
             }
         }
         else
@@ -828,8 +789,8 @@ void BOARD_OUTLINE::writeOutline( std::ostream& aBoardFile, IDF_OUTLINE* aOutlin
 
                 aBoardFile << aIndex << " " << setiosflags( ios::fixed ) << setprecision( 1 )
                            << ( aOutline->front()->startPoint.x / IDF_THOU_TO_MM ) << " "
-                           << ( aOutline->front()->startPoint.y / IDF_THOU_TO_MM ) << " "
-                           << setprecision( 3 ) << -aOutline->front()->angle << "\n";
+                           << ( aOutline->front()->startPoint.y / IDF_THOU_TO_MM ) << " " << setprecision( 3 )
+                           << -aOutline->front()->angle << "\n";
             }
         }
 
@@ -846,8 +807,8 @@ void BOARD_OUTLINE::writeOutline( std::ostream& aBoardFile, IDF_OUTLINE* aOutlin
                 else
                 {
                     aBoardFile << aIndex << " " << setiosflags( ios::fixed ) << setprecision( 5 )
-                               << ( *bo )->startPoint.x << " " << ( *bo )->startPoint.y << " "
-                               << setprecision( 3 ) << -( *bo )->angle << "\n";
+                               << ( *bo )->startPoint.x << " " << ( *bo )->startPoint.y << " " << setprecision( 3 )
+                               << -( *bo )->angle << "\n";
                 }
             }
             else
@@ -862,8 +823,8 @@ void BOARD_OUTLINE::writeOutline( std::ostream& aBoardFile, IDF_OUTLINE* aOutlin
                 {
                     aBoardFile << aIndex << " " << setiosflags( ios::fixed ) << setprecision( 1 )
                                << ( ( *bo )->startPoint.x / IDF_THOU_TO_MM ) << " "
-                               << ( ( *bo )->startPoint.y / IDF_THOU_TO_MM ) << " "
-                               << setprecision( 3 ) << -( *bo )->angle << "\n";
+                               << ( ( *bo )->startPoint.y / IDF_THOU_TO_MM ) << " " << setprecision( 3 )
+                               << -( *bo )->angle << "\n";
                 }
             }
 
@@ -874,30 +835,29 @@ void BOARD_OUTLINE::writeOutline( std::ostream& aBoardFile, IDF_OUTLINE* aOutlin
     {
         // ensure that the very last point is the same as the very first point
         if( aOutline->size() > 1 )
-            aOutline->back()-> endPoint = aOutline->front()->startPoint;
+            aOutline->back()->endPoint = aOutline->front()->startPoint;
 
-        bo  = aOutline->begin();
-        eo  = aOutline->end();
+        bo = aOutline->begin();
+        eo = aOutline->end();
 
         // for the first item we write out both points
         if( unit != IDF_UNIT::UNIT_THOU )
         {
             if( ( *bo )->angle < MIN_ANG && ( *bo )->angle > -MIN_ANG )
             {
-                aBoardFile << aIndex << " " << setiosflags( ios::fixed ) << setprecision( 5 )
-                           << ( *bo )->startPoint.x << " " << ( *bo )->startPoint.y << " 0\n";
+                aBoardFile << aIndex << " " << setiosflags( ios::fixed ) << setprecision( 5 ) << ( *bo )->startPoint.x
+                           << " " << ( *bo )->startPoint.y << " 0\n";
 
-                aBoardFile << aIndex << " " << setiosflags( ios::fixed ) << setprecision( 5 )
-                           << ( *bo )->endPoint.x << " " << ( *bo )->endPoint.y << " 0\n";
+                aBoardFile << aIndex << " " << setiosflags( ios::fixed ) << setprecision( 5 ) << ( *bo )->endPoint.x
+                           << " " << ( *bo )->endPoint.y << " 0\n";
             }
             else
             {
-                aBoardFile << aIndex << " " << setiosflags( ios::fixed ) << setprecision( 5 )
-                           << ( *bo )->startPoint.x << " " << ( *bo )->startPoint.y << " 0\n";
+                aBoardFile << aIndex << " " << setiosflags( ios::fixed ) << setprecision( 5 ) << ( *bo )->startPoint.x
+                           << " " << ( *bo )->startPoint.y << " 0\n";
 
-                aBoardFile << aIndex << " " << setiosflags( ios::fixed ) << setprecision( 5 )
-                           << ( *bo )->endPoint.x << " " << ( *bo )->endPoint.y << " "
-                           << setprecision( 3 ) << ( *bo )->angle << "\n";
+                aBoardFile << aIndex << " " << setiosflags( ios::fixed ) << setprecision( 5 ) << ( *bo )->endPoint.x
+                           << " " << ( *bo )->endPoint.y << " " << setprecision( 3 ) << ( *bo )->angle << "\n";
             }
         }
         else
@@ -920,8 +880,8 @@ void BOARD_OUTLINE::writeOutline( std::ostream& aBoardFile, IDF_OUTLINE* aOutlin
 
                 aBoardFile << aIndex << " " << setiosflags( ios::fixed ) << setprecision( 1 )
                            << ( ( *bo )->endPoint.x / IDF_THOU_TO_MM ) << " "
-                           << ( ( *bo )->endPoint.y / IDF_THOU_TO_MM ) << " " << setprecision( 3 )
-                           << ( *bo )->angle << "\n";
+                           << ( ( *bo )->endPoint.y / IDF_THOU_TO_MM ) << " " << setprecision( 3 ) << ( *bo )->angle
+                           << "\n";
             }
         }
 
@@ -934,14 +894,13 @@ void BOARD_OUTLINE::writeOutline( std::ostream& aBoardFile, IDF_OUTLINE* aOutlin
             {
                 if( ( *bo )->angle < MIN_ANG && ( *bo )->angle > -MIN_ANG )
                 {
-                    aBoardFile << aIndex << " " << setiosflags( ios::fixed ) << setprecision( 5 )
-                               << ( *bo )->endPoint.x << " " << ( *bo )->endPoint.y << " 0\n";
+                    aBoardFile << aIndex << " " << setiosflags( ios::fixed ) << setprecision( 5 ) << ( *bo )->endPoint.x
+                               << " " << ( *bo )->endPoint.y << " 0\n";
                 }
                 else
                 {
-                    aBoardFile << aIndex << " " << setiosflags( ios::fixed ) << setprecision( 5 )
-                               << ( *bo )->endPoint.x << " " << ( *bo )->endPoint.y << " "
-                               << setprecision( 3 ) << ( *bo )->angle << "\n";
+                    aBoardFile << aIndex << " " << setiosflags( ios::fixed ) << setprecision( 5 ) << ( *bo )->endPoint.x
+                               << " " << ( *bo )->endPoint.y << " " << setprecision( 3 ) << ( *bo )->angle << "\n";
                 }
             }
             else
@@ -956,8 +915,8 @@ void BOARD_OUTLINE::writeOutline( std::ostream& aBoardFile, IDF_OUTLINE* aOutlin
                 {
                     aBoardFile << aIndex << " " << setiosflags( ios::fixed ) << setprecision( 1 )
                                << ( ( *bo )->endPoint.x / IDF_THOU_TO_MM ) << " "
-                               << ( ( *bo )->endPoint.y / IDF_THOU_TO_MM ) << " "
-                               << setprecision( 3 ) << ( *bo )->angle << "\n";
+                               << ( ( *bo )->endPoint.y / IDF_THOU_TO_MM ) << " " << setprecision( 3 ) << ( *bo )->angle
+                               << "\n";
                 }
             }
 
@@ -972,9 +931,9 @@ void BOARD_OUTLINE::writeOutlines( std::ostream& aBoardFile )
     if( outlines.empty() )
         return;
 
-    int idx = 0;
-    std::list< IDF_OUTLINE* >::iterator itS = outlines.begin();
-    std::list< IDF_OUTLINE* >::iterator itE = outlines.end();
+    int                               idx = 0;
+    std::list<IDF_OUTLINE*>::iterator itS = outlines.begin();
+    std::list<IDF_OUTLINE*>::iterator itE = outlines.end();
 
     while( itS != itE )
     {
@@ -1044,8 +1003,7 @@ double BOARD_OUTLINE::GetThickness( void )
     return thickness;
 }
 
-void BOARD_OUTLINE::readData( std::istream& aBoardFile, const std::string& aHeader,
-                              IDF3::IDF_VERSION aIdfVersion )
+void BOARD_OUTLINE::readData( std::istream& aBoardFile, const std::string& aHeader, IDF3::IDF_VERSION aIdfVersion )
 {
     //  BOARD_OUTLINE (PANEL_OUTLINE)
     //      .BOARD_OUTLINE  [OWNER]
@@ -1053,16 +1011,15 @@ void BOARD_OUTLINE::readData( std::istream& aBoardFile, const std::string& aHead
     //      [outlines]
 
     // check RECORD 1
-    std::string token;
-    bool quoted = false;
-    int  idx = 0;
+    std::string    token;
+    bool           quoted = false;
+    int            idx = 0;
     std::streampos pos;
 
     pos = aBoardFile.tellg();
 
     if( !GetIDFString( aHeader, token, quoted, idx ) )
-        throw( IDF_ERROR( __FILE__, __FUNCTION__, __LINE__,
-                          "invalid invocation: blank header line" ) );
+        throw( IDF_ERROR( __FILE__, __FUNCTION__, __LINE__, "invalid invocation: blank header line" ) );
 
     if( quoted )
     {
@@ -1106,8 +1063,9 @@ void BOARD_OUTLINE::readData( std::istream& aBoardFile, const std::string& aHead
 
     // check RECORD 2
     std::string iline;
-    bool comment = false;
-    while( aBoardFile.good() && !FetchIDFLine( aBoardFile, iline, comment, pos ) );
+    bool        comment = false;
+    while( aBoardFile.good() && !FetchIDFLine( aBoardFile, iline, comment, pos ) )
+        ;
 
     if( ( !aBoardFile.good() && !aBoardFile.eof() ) || iline.empty() )
     {
@@ -1200,7 +1158,8 @@ void BOARD_OUTLINE::readData( std::istream& aBoardFile, const std::string& aHead
     readOutlines( aBoardFile, aIdfVersion );
 
     // check RECORD 4
-    while( aBoardFile.good() && !FetchIDFLine( aBoardFile, iline, comment, pos ) );
+    while( aBoardFile.good() && !FetchIDFLine( aBoardFile, iline, comment, pos ) )
+        ;
 
     if( ( !aBoardFile.good() && aBoardFile.eof() ) || iline.empty() )
     {
@@ -1252,8 +1211,7 @@ void BOARD_OUTLINE::writeData( std::ostream& aBoardFile )
     if( unit != IDF_UNIT::UNIT_THOU )
         aBoardFile << setiosflags( ios::fixed ) << setprecision( 5 ) << thickness << "\n";
     else
-        aBoardFile << setiosflags( ios::fixed ) << setprecision( 1 )
-                   << ( thickness / IDF_THOU_TO_MM ) << "\n";
+        aBoardFile << setiosflags( ios::fixed ) << setprecision( 1 ) << ( thickness / IDF_THOU_TO_MM ) << "\n";
 
     writeOutlines( aBoardFile );
 
@@ -1297,22 +1255,20 @@ IDF3_BOARD* BOARD_OUTLINE::GetParent( void )
 
 bool BOARD_OUTLINE::addOutline( IDF_OUTLINE* aOutline )
 {
-    std::list< IDF_OUTLINE* >::iterator itS = outlines.begin();
-    std::list< IDF_OUTLINE* >::iterator itE = outlines.end();
+    std::list<IDF_OUTLINE*>::iterator itS = outlines.begin();
+    std::list<IDF_OUTLINE*>::iterator itE = outlines.end();
 
     try
     {
         while( itS != itE )
         {
             if( *itS == aOutline )
-                throw( IDF_ERROR( __FILE__, __FUNCTION__, __LINE__,
-                                  "duplicate outline pointer" ) );
+                throw( IDF_ERROR( __FILE__, __FUNCTION__, __LINE__, "duplicate outline pointer" ) );
 
             ++itS;
         }
 
         outlines.push_back( aOutline );
-
     }
     catch( const std::exception& e )
     {
@@ -1338,8 +1294,8 @@ bool BOARD_OUTLINE::AddOutline( IDF_OUTLINE* aOutline )
 
 bool BOARD_OUTLINE::DelOutline( IDF_OUTLINE* aOutline )
 {
-    std::list< IDF_OUTLINE* >::iterator itS = outlines.begin();
-    std::list< IDF_OUTLINE* >::iterator itE = outlines.end();
+    std::list<IDF_OUTLINE*>::iterator itS = outlines.begin();
+    std::list<IDF_OUTLINE*>::iterator itE = outlines.end();
 
     if( !aOutline )
     {
@@ -1396,7 +1352,7 @@ bool BOARD_OUTLINE::DelOutline( IDF_OUTLINE* aOutline )
 
 bool BOARD_OUTLINE::DelOutline( size_t aIndex )
 {
-    std::list< IDF_OUTLINE* >::iterator itS = outlines.begin();
+    std::list<IDF_OUTLINE*>::iterator itS = outlines.begin();
 
     if( outlines.empty() )
     {
@@ -1465,13 +1421,13 @@ IDF_OUTLINE* BOARD_OUTLINE::GetOutline( size_t aIndex )
     {
         ostringstream ostr;
         ostr << __FILE__ << ":" << __LINE__ << ":" << __FUNCTION__ << "():\n";
-        ostr <<  "* aIndex (" << aIndex << ") is out of range (" << outlines.size() << ")";
+        ostr << "* aIndex (" << aIndex << ") is out of range (" << outlines.size() << ")";
         errormsg = ostr.str();
 
         return nullptr;
     }
 
-    std::list< IDF_OUTLINE* >::iterator itS = outlines.begin();
+    std::list<IDF_OUTLINE*>::iterator itS = outlines.begin();
 
     for( ; aIndex > 0; --aIndex )
         ++itS;
@@ -1506,8 +1462,8 @@ bool BOARD_OUTLINE::IsSingle( void )
 
 void BOARD_OUTLINE::clearOutlines( void )
 {
-    std::list< IDF_OUTLINE* >::iterator itS = outlines.begin();
-    std::list< IDF_OUTLINE* >::iterator itE = outlines.end();
+    std::list<IDF_OUTLINE*>::iterator itS = outlines.begin();
+    std::list<IDF_OUTLINE*>::iterator itE = outlines.end();
 
     while( itS != itE )
     {
@@ -1534,7 +1490,7 @@ size_t BOARD_OUTLINE::CommentsSize( void )
 }
 
 
-std::list< std::string >* BOARD_OUTLINE::GetComments( void )
+std::list<std::string>* BOARD_OUTLINE::GetComments( void )
 {
     return &comments;
 }
@@ -1545,21 +1501,21 @@ const std::string* BOARD_OUTLINE::GetComment( size_t aIndex )
     if( aIndex >= comments.size() )
         return nullptr;
 
-    std::list< std::string >::iterator itS = comments.begin();
+    std::list<std::string>::iterator itS = comments.begin();
 
     for( ; aIndex > 0; --aIndex )
         ++itS;
 
-    return &(*itS);
+    return &( *itS );
 }
 
 
-bool  BOARD_OUTLINE::DeleteComment( size_t aIndex )
+bool BOARD_OUTLINE::DeleteComment( size_t aIndex )
 {
     if( aIndex >= comments.size() )
         return false;
 
-    std::list< std::string >::iterator itS = comments.begin();
+    std::list<std::string>::iterator itS = comments.begin();
 
     for( ; aIndex > 0; --aIndex )
         ++itS;
@@ -1569,7 +1525,7 @@ bool  BOARD_OUTLINE::DeleteComment( size_t aIndex )
 }
 
 
-void  BOARD_OUTLINE::ClearComments( void )
+void BOARD_OUTLINE::ClearComments( void )
 {
     comments.clear();
 }
@@ -1612,25 +1568,23 @@ bool OTHER_OUTLINE::SetSide( IDF3::IDF_LAYER aSide )
 
     switch( aSide )
     {
-        case IDF_LAYER::LYR_TOP:
-        case IDF_LAYER::LYR_BOTTOM:
-            side = aSide;
-            break;
+    case IDF_LAYER::LYR_TOP:
+    case IDF_LAYER::LYR_BOTTOM: side = aSide; break;
 
-        default:
-            do
-            {
-                ostringstream ostr;
-                ostr << __FILE__ << ":" << __LINE__ << ":" << __FUNCTION__ << "():\n";
-                ostr << "* BUG: invalid side (" << static_cast<int>( aSide ) << "); must be one of TOP/BOTTOM\n";
-                ostr << "* outline type: " << GetOutlineTypeString( outlineType );
-                errormsg = ostr.str();
-            } while( 0 );
+    default:
+        do
+        {
+            ostringstream ostr;
+            ostr << __FILE__ << ":" << __LINE__ << ":" << __FUNCTION__ << "():\n";
+            ostr << "* BUG: invalid side (" << static_cast<int>( aSide ) << "); must be one of TOP/BOTTOM\n";
+            ostr << "* outline type: " << GetOutlineTypeString( outlineType );
+            errormsg = ostr.str();
+        } while( 0 );
 
-            side = IDF_LAYER::LYR_INVALID;
-            return false;
+        side = IDF_LAYER::LYR_INVALID;
+        return false;
 
-            break;
+        break;
     }
 
     return true;
@@ -1643,8 +1597,7 @@ IDF3::IDF_LAYER OTHER_OUTLINE::GetSide( void )
 }
 
 
-void OTHER_OUTLINE::readData( std::istream& aBoardFile, const std::string& aHeader,
-                              IDF3::IDF_VERSION aIdfVersion )
+void OTHER_OUTLINE::readData( std::istream& aBoardFile, const std::string& aHeader, IDF3::IDF_VERSION aIdfVersion )
 {
     // OTHER_OUTLINE/VIA_KEEPOUT
     //     .OTHER_OUTLINE  [OWNER]
@@ -1652,9 +1605,9 @@ void OTHER_OUTLINE::readData( std::istream& aBoardFile, const std::string& aHead
     //     [outline]
 
     // check RECORD 1
-    std::string token;
-    bool quoted = false;
-    int  idx = 0;
+    std::string    token;
+    bool           quoted = false;
+    int            idx = 0;
     std::streampos pos = aBoardFile.tellg();
 
     if( !GetIDFString( aHeader, token, quoted, idx ) )
@@ -1719,13 +1672,14 @@ void OTHER_OUTLINE::readData( std::istream& aBoardFile, const std::string& aHead
     }
 
     std::string iline;
-    bool comment = false;
+    bool        comment = false;
 
     if( outlineType == OUTLINE_TYPE::OTLN_OTHER )
     {
         // check RECORD 2
         // [outline identifier] [thickness] [board side: Top/Bot]
-        while( aBoardFile.good() && !FetchIDFLine( aBoardFile, iline, comment, pos ) );
+        while( aBoardFile.good() && !FetchIDFLine( aBoardFile, iline, comment, pos ) )
+            ;
 
         if( ( !aBoardFile.good() && aBoardFile.eof() ) || iline.empty() )
         {
@@ -1840,14 +1794,14 @@ void OTHER_OUTLINE::readData( std::istream& aBoardFile, const std::string& aHead
                 throw( IDF_ERROR( __FILE__, __FUNCTION__, __LINE__, ostr.str() ) );
             }
         }
-
     }
 
     // read RECORD 3 values
     readOutlines( aBoardFile, aIdfVersion );
 
     // check RECORD 4
-    while( aBoardFile.good() && !FetchIDFLine( aBoardFile, iline, comment, pos ) );
+    while( aBoardFile.good() && !FetchIDFLine( aBoardFile, iline, comment, pos ) )
+        ;
 
     if( ( !aBoardFile.good() && aBoardFile.eof() ) || iline.empty() )
     {
@@ -1927,15 +1881,12 @@ void OTHER_OUTLINE::writeData( std::ostream& aBoardFile )
         if( unit != IDF_UNIT::UNIT_THOU )
             aBoardFile << setiosflags( ios::fixed ) << setprecision( 5 ) << thickness << " ";
         else
-            aBoardFile << setiosflags( ios::fixed ) << setprecision( 1 )
-                       << ( thickness / IDF_THOU_TO_MM ) << " ";
+            aBoardFile << setiosflags( ios::fixed ) << setprecision( 1 ) << ( thickness / IDF_THOU_TO_MM ) << " ";
 
         switch( side )
         {
         case IDF_LAYER::LYR_TOP:
-        case IDF_LAYER::LYR_BOTTOM:
-            WriteLayersText( aBoardFile, side );
-            break;
+        case IDF_LAYER::LYR_BOTTOM: WriteLayersText( aBoardFile, side ); break;
 
         default:
             do
@@ -2004,8 +1955,7 @@ IDF3::IDF_LAYER ROUTE_OUTLINE::GetLayers( void )
 }
 
 
-void ROUTE_OUTLINE::readData( std::istream& aBoardFile, const std::string& aHeader,
-                              IDF3::IDF_VERSION aIdfVersion )
+void ROUTE_OUTLINE::readData( std::istream& aBoardFile, const std::string& aHeader, IDF3::IDF_VERSION aIdfVersion )
 {
     //  ROUTE_OUTLINE (or ROUTE_KEEPOUT)
     //      .ROUTE_OUTLINE [OWNER]
@@ -2013,15 +1963,14 @@ void ROUTE_OUTLINE::readData( std::istream& aBoardFile, const std::string& aHead
     //      [outline]
 
     // check RECORD 1
-    std::string token;
-    bool quoted = false;
-    int  idx = 0;
+    std::string    token;
+    bool           quoted = false;
+    int            idx = 0;
     std::streampos pos = aBoardFile.tellg();
 
     if( !GetIDFString( aHeader, token, quoted, idx ) )
     {
-        throw( IDF_ERROR( __FILE__, __FUNCTION__, __LINE__,
-                          "\n* BUG: invalid invocation; blank header line" ) );
+        throw( IDF_ERROR( __FILE__, __FUNCTION__, __LINE__, "\n* BUG: invalid invocation; blank header line" ) );
     }
 
     if( quoted )
@@ -2039,14 +1988,12 @@ void ROUTE_OUTLINE::readData( std::istream& aBoardFile, const std::string& aHead
     if( outlineType == OUTLINE_TYPE::OTLN_ROUTE )
     {
         if( !CompareToken( ".ROUTE_OUTLINE", token ) )
-            throw( IDF_ERROR( __FILE__, __FUNCTION__, __LINE__,
-                              "\n* BUG: not a ROUTE outline" ) );
+            throw( IDF_ERROR( __FILE__, __FUNCTION__, __LINE__, "\n* BUG: not a ROUTE outline" ) );
     }
     else
     {
         if( !CompareToken( ".ROUTE_KEEPOUT", token ) )
-            throw( IDF_ERROR( __FILE__, __FUNCTION__, __LINE__,
-                              "\n* BUG: not a ROUTE KEEPOUT outline" ) );
+            throw( IDF_ERROR( __FILE__, __FUNCTION__, __LINE__, "\n* BUG: not a ROUTE KEEPOUT outline" ) );
     }
 
     if( !GetIDFString( aHeader, token, quoted, idx ) )
@@ -2068,11 +2015,12 @@ void ROUTE_OUTLINE::readData( std::istream& aBoardFile, const std::string& aHead
     // check RECORD 2
     // [layers: TOP, BOTTOM, BOTH, INNER, ALL]
     std::string iline;
-    bool comment = false;
+    bool        comment = false;
 
     if( aIdfVersion > IDF_VERSION::IDF_V2 || outlineType == OUTLINE_TYPE::OTLN_ROUTE_KEEPOUT )
     {
-        while( aBoardFile.good() && !FetchIDFLine( aBoardFile, iline, comment, pos ) );
+        while( aBoardFile.good() && !FetchIDFLine( aBoardFile, iline, comment, pos ) )
+            ;
 
         if( !aBoardFile.good() )
         {
@@ -2160,7 +2108,8 @@ void ROUTE_OUTLINE::readData( std::istream& aBoardFile, const std::string& aHead
     readOutlines( aBoardFile, aIdfVersion );
 
     // check RECORD 4
-    while( aBoardFile.good() && !FetchIDFLine( aBoardFile, iline, comment, pos ) );
+    while( aBoardFile.good() && !FetchIDFLine( aBoardFile, iline, comment, pos ) )
+        ;
 
     if( ( !aBoardFile.good() && aBoardFile.eof() ) || iline.empty() )
     {
@@ -2223,8 +2172,7 @@ void ROUTE_OUTLINE::writeData( std::ostream& aBoardFile )
         return;
 
     if( layers == IDF_LAYER::LYR_INVALID )
-        throw( IDF_ERROR( __FILE__, __FUNCTION__, __LINE__,
-                          "layer not specified" ) );
+        throw( IDF_ERROR( __FILE__, __FUNCTION__, __LINE__, "layer not specified" ) );
 
     writeComments( aBoardFile );
 
@@ -2286,9 +2234,7 @@ bool PLACE_OUTLINE::SetSide( IDF3::IDF_LAYER aSide )
     {
     case IDF_LAYER::LYR_TOP:
     case IDF_LAYER::LYR_BOTTOM:
-    case IDF_LAYER::LYR_BOTH:
-        side = aSide;
-        break;
+    case IDF_LAYER::LYR_BOTH: side = aSide; break;
 
     default:
         do
@@ -2350,8 +2296,7 @@ double PLACE_OUTLINE::GetMaxHeight( void )
 }
 
 
-void PLACE_OUTLINE::readData( std::istream& aBoardFile, const std::string& aHeader,
-                              IDF3::IDF_VERSION aIdfVersion )
+void PLACE_OUTLINE::readData( std::istream& aBoardFile, const std::string& aHeader, IDF3::IDF_VERSION aIdfVersion )
 {
     //  PLACE_OUTLINE/KEEPOUT
     //      .PLACE_OUTLINE [OWNER]
@@ -2359,14 +2304,13 @@ void PLACE_OUTLINE::readData( std::istream& aBoardFile, const std::string& aHead
     //      [outline]
 
     // check RECORD 1
-    std::string token;
-    bool quoted = false;
-    int  idx = 0;
+    std::string    token;
+    bool           quoted = false;
+    int            idx = 0;
     std::streampos pos = aBoardFile.tellg();
 
     if( !GetIDFString( aHeader, token, quoted, idx ) )
-        throw( IDF_ERROR( __FILE__, __FUNCTION__, __LINE__,
-                          "\n* BUG: invalid invocation: blank header line\n" ) );
+        throw( IDF_ERROR( __FILE__, __FUNCTION__, __LINE__, "\n* BUG: invalid invocation: blank header line\n" ) );
 
     if( quoted )
     {
@@ -2383,14 +2327,12 @@ void PLACE_OUTLINE::readData( std::istream& aBoardFile, const std::string& aHead
     if( outlineType == OUTLINE_TYPE::OTLN_PLACE )
     {
         if( !CompareToken( ".PLACE_OUTLINE", token ) )
-            throw( IDF_ERROR( __FILE__, __FUNCTION__, __LINE__,
-                              "\n* BUG: not a .PLACE_OUTLINE" ) );
+            throw( IDF_ERROR( __FILE__, __FUNCTION__, __LINE__, "\n* BUG: not a .PLACE_OUTLINE" ) );
     }
     else
     {
         if( !CompareToken( ".PLACE_KEEPOUT", token ) )
-            throw( IDF_ERROR( __FILE__, __FUNCTION__, __LINE__,
-                              "\n* BUG: not a .PLACE_KEEPOUT" ) );
+            throw( IDF_ERROR( __FILE__, __FUNCTION__, __LINE__, "\n* BUG: not a .PLACE_KEEPOUT" ) );
     }
 
     if( !GetIDFString( aHeader, token, quoted, idx ) )
@@ -2412,11 +2354,12 @@ void PLACE_OUTLINE::readData( std::istream& aBoardFile, const std::string& aHead
     // check RECORD 2
     // [board side: Top/Bot/Both] [height]
     std::string iline;
-    bool comment = false;
+    bool        comment = false;
 
     if( aIdfVersion > IDF_VERSION::IDF_V2 || outlineType == OUTLINE_TYPE::OTLN_PLACE_KEEPOUT )
     {
-        while( aBoardFile.good() && !FetchIDFLine( aBoardFile, iline, comment, pos ) );
+        while( aBoardFile.good() && !FetchIDFLine( aBoardFile, iline, comment, pos ) )
+            ;
 
         if( !aBoardFile.good() )
         {
@@ -2455,8 +2398,8 @@ void PLACE_OUTLINE::readData( std::istream& aBoardFile, const std::string& aHead
             throw( IDF_ERROR( __FILE__, __FUNCTION__, __LINE__, ostr.str() ) );
         }
 
-        if( !ParseIDFLayer( token, side ) ||
-            ( side != IDF_LAYER::LYR_TOP && side != IDF_LAYER::LYR_BOTTOM && side != IDF_LAYER::LYR_BOTH ) )
+        if( !ParseIDFLayer( token, side )
+            || ( side != IDF_LAYER::LYR_TOP && side != IDF_LAYER::LYR_BOTTOM && side != IDF_LAYER::LYR_BOTH ) )
         {
             ostringstream ostr;
 
@@ -2546,7 +2489,8 @@ void PLACE_OUTLINE::readData( std::istream& aBoardFile, const std::string& aHead
     readOutlines( aBoardFile, aIdfVersion );
 
     // check RECORD 4
-    while( aBoardFile.good() && !FetchIDFLine( aBoardFile, iline, comment, pos ) );
+    while( aBoardFile.good() && !FetchIDFLine( aBoardFile, iline, comment, pos ) )
+        ;
 
     if( ( !aBoardFile.good() && aBoardFile.eof() ) || iline.empty() )
     {
@@ -2575,15 +2519,13 @@ void PLACE_OUTLINE::readData( std::istream& aBoardFile, const std::string& aHead
 
     if( outlineType == OUTLINE_TYPE::OTLN_PLACE )
     {
-        if( !GetIDFString( iline, token, quoted, idx )
-            || !CompareToken( ".END_PLACE_OUTLINE", token ) )
+        if( !GetIDFString( iline, token, quoted, idx ) || !CompareToken( ".END_PLACE_OUTLINE", token ) )
             throw( IDF_ERROR( __FILE__, __FUNCTION__, __LINE__,
                               "invalid .PLACE_OUTLINE section: no .END_PLACE_OUTLINE found" ) );
     }
     else
     {
-        if( !GetIDFString( iline, token, quoted, idx )
-            || !CompareToken( ".END_PLACE_KEEPOUT", token ) )
+        if( !GetIDFString( iline, token, quoted, idx ) || !CompareToken( ".END_PLACE_KEEPOUT", token ) )
             throw( IDF_ERROR( __FILE__, __FUNCTION__, __LINE__,
                               "invalid .PLACE_KEEPOUT section: no .END_PLACE_KEEPOUT found" ) );
     }
@@ -2611,9 +2553,7 @@ void PLACE_OUTLINE::writeData( std::ostream& aBoardFile )
     {
     case IDF_LAYER::LYR_TOP:
     case IDF_LAYER::LYR_BOTTOM:
-    case IDF_LAYER::LYR_BOTH:
-        WriteLayersText( aBoardFile, side );
-        break;
+    case IDF_LAYER::LYR_BOTH: WriteLayersText( aBoardFile, side ); break;
 
     default:
         do
@@ -2639,8 +2579,7 @@ void PLACE_OUTLINE::writeData( std::ostream& aBoardFile )
         if( unit != IDF_UNIT::UNIT_THOU )
             aBoardFile << setiosflags( ios::fixed ) << setprecision( 5 ) << thickness << "\n";
         else
-            aBoardFile << setiosflags( ios::fixed ) << setprecision( 1 )
-                       << ( thickness / IDF_THOU_TO_MM ) << "\n";
+            aBoardFile << setiosflags( ios::fixed ) << setprecision( 1 ) << ( thickness / IDF_THOU_TO_MM ) << "\n";
     }
 
     // write RECORD 3
@@ -2671,24 +2610,24 @@ bool PLACE_OUTLINE::Clear( void )
 }
 
 
-ROUTE_KO_OUTLINE::ROUTE_KO_OUTLINE( IDF3_BOARD* aParent )
-    : ROUTE_OUTLINE( aParent )
+ROUTE_KO_OUTLINE::ROUTE_KO_OUTLINE( IDF3_BOARD* aParent ) :
+        ROUTE_OUTLINE( aParent )
 {
     outlineType = OUTLINE_TYPE::OTLN_ROUTE_KEEPOUT;
     return;
 }
 
 
-PLACE_KO_OUTLINE::PLACE_KO_OUTLINE( IDF3_BOARD* aParent )
-    : PLACE_OUTLINE( aParent )
+PLACE_KO_OUTLINE::PLACE_KO_OUTLINE( IDF3_BOARD* aParent ) :
+        PLACE_OUTLINE( aParent )
 {
     outlineType = OUTLINE_TYPE::OTLN_PLACE_KEEPOUT;
     return;
 }
 
 
-VIA_KO_OUTLINE::VIA_KO_OUTLINE( IDF3_BOARD* aParent )
-    : OTHER_OUTLINE( aParent )
+VIA_KO_OUTLINE::VIA_KO_OUTLINE( IDF3_BOARD* aParent ) :
+        OTHER_OUTLINE( aParent )
 {
     single = true;
     outlineType = OUTLINE_TYPE::OTLN_VIA_KEEPOUT;
@@ -2717,9 +2656,7 @@ bool GROUP_OUTLINE::SetSide( IDF3::IDF_LAYER aSide )
     {
     case IDF_LAYER::LYR_TOP:
     case IDF_LAYER::LYR_BOTTOM:
-    case IDF_LAYER::LYR_BOTH:
-        side = aSide;
-        break;
+    case IDF_LAYER::LYR_BOTH: side = aSide; break;
 
     default:
         do
@@ -2764,8 +2701,7 @@ const std::string& GROUP_OUTLINE::GetGroupName( void )
 }
 
 
-void GROUP_OUTLINE::readData( std::istream& aBoardFile, const std::string& aHeader,
-                              IDF3::IDF_VERSION aIdfVersion )
+void GROUP_OUTLINE::readData( std::istream& aBoardFile, const std::string& aHeader, IDF3::IDF_VERSION aIdfVersion )
 {
     //  Placement Group
     //      .PLACE_REGION [OWNER]
@@ -2773,14 +2709,13 @@ void GROUP_OUTLINE::readData( std::istream& aBoardFile, const std::string& aHead
     //      [outline]
 
     // check RECORD 1
-    std::string token;
-    bool quoted = false;
-    int  idx = 0;
+    std::string    token;
+    bool           quoted = false;
+    int            idx = 0;
     std::streampos pos = aBoardFile.tellg();
 
     if( !GetIDFString( aHeader, token, quoted, idx ) )
-        throw( IDF_ERROR( __FILE__, __FUNCTION__, __LINE__,
-                          "\n* BUG: invalid invocation: blank header line" ) );
+        throw( IDF_ERROR( __FILE__, __FUNCTION__, __LINE__, "\n* BUG: invalid invocation: blank header line" ) );
 
     if( quoted )
     {
@@ -2814,11 +2749,12 @@ void GROUP_OUTLINE::readData( std::istream& aBoardFile, const std::string& aHead
     }
 
     std::string iline;
-    bool comment = false;
+    bool        comment = false;
 
     // check RECORD 2
     // [side: Top/Bot/Both ] [component group name]
-    while( aBoardFile.good() && !FetchIDFLine( aBoardFile, iline, comment, pos ) );
+    while( aBoardFile.good() && !FetchIDFLine( aBoardFile, iline, comment, pos ) )
+        ;
 
     if( !aBoardFile.good() )
     {
@@ -2857,8 +2793,8 @@ void GROUP_OUTLINE::readData( std::istream& aBoardFile, const std::string& aHead
         throw( IDF_ERROR( __FILE__, __FUNCTION__, __LINE__, ostr.str() ) );
     }
 
-    if( !ParseIDFLayer( token, side ) ||
-        ( side != IDF_LAYER::LYR_TOP && side != IDF_LAYER::LYR_BOTTOM && side != IDF_LAYER::LYR_BOTH ) )
+    if( !ParseIDFLayer( token, side )
+        || ( side != IDF_LAYER::LYR_TOP && side != IDF_LAYER::LYR_BOTTOM && side != IDF_LAYER::LYR_BOTH ) )
     {
         ostringstream ostr;
 
@@ -2888,7 +2824,8 @@ void GROUP_OUTLINE::readData( std::istream& aBoardFile, const std::string& aHead
     readOutlines( aBoardFile, aIdfVersion );
 
     // check RECORD 4
-    while( aBoardFile.good() && !FetchIDFLine( aBoardFile, iline, comment, pos ) );
+    while( aBoardFile.good() && !FetchIDFLine( aBoardFile, iline, comment, pos ) )
+        ;
 
     if( ( !aBoardFile.good() && aBoardFile.eof() ) || iline.empty() )
     {
@@ -2941,9 +2878,7 @@ void GROUP_OUTLINE::writeData( std::ostream& aBoardFile )
     {
     case IDF_LAYER::LYR_TOP:
     case IDF_LAYER::LYR_BOTTOM:
-    case IDF_LAYER::LYR_BOTH:
-        WriteLayersText( aBoardFile, side );
-        break;
+    case IDF_LAYER::LYR_BOTH: WriteLayersText( aBoardFile, side ); break;
 
     default:
         do
@@ -2997,14 +2932,14 @@ IDF3_COMP_OUTLINE::IDF3_COMP_OUTLINE( IDF3_BOARD* aParent )
 
 void IDF3_COMP_OUTLINE::readProperties( std::istream& aLibFile )
 {
-    bool quoted = false;
-    bool comment = false;
-    std::string iline;
-    std::string token;
+    bool           quoted = false;
+    bool           comment = false;
+    std::string    iline;
+    std::string    token;
     std::streampos pos;
-    std::string pname;      // property name
-    std::string pval;       // property value
-    int idx = 0;
+    std::string    pname; // property name
+    std::string    pval;  // property value
+    int            idx = 0;
 
     while( aLibFile.good() )
     {
@@ -3051,7 +2986,7 @@ void IDF3_COMP_OUTLINE::readProperties( std::istream& aLibFile )
 
         if( token.size() >= 5 && CompareToken( ".END_", token.substr( 0, 5 ) ) )
         {
-            if(aLibFile.eof())
+            if( aLibFile.eof() )
                 aLibFile.clear();
 
             aLibFile.seekg( pos );
@@ -3098,7 +3033,7 @@ void IDF3_COMP_OUTLINE::readProperties( std::istream& aLibFile )
 
         pval = token;
 
-        if( props.insert( pair< string, string >(pname, pval) ).second == false )
+        if( props.insert( pair<string, string>( pname, pval ) ).second == false )
         {
             ostringstream ostr;
 
@@ -3118,13 +3053,13 @@ bool IDF3_COMP_OUTLINE::writeProperties( std::ostream& aLibFile )
     if( props.empty() )
         return true;
 
-    std::map< std::string, std::string >::const_iterator itS = props.begin();
-    std::map< std::string, std::string >::const_iterator itE = props.end();
+    std::map<std::string, std::string>::const_iterator itS = props.begin();
+    std::map<std::string, std::string>::const_iterator itE = props.end();
 
     while( itS != itE )
     {
         aLibFile << "PROP " << "\"" << EscapeString( itS->first, CTX_QUOTED_STR ) << "\" \""
-                                    << EscapeString( itS->second, CTX_QUOTED_STR ) << "\"\n";
+                 << EscapeString( itS->second, CTX_QUOTED_STR ) << "\"\n";
         ++itS;
     }
 
@@ -3132,22 +3067,20 @@ bool IDF3_COMP_OUTLINE::writeProperties( std::ostream& aLibFile )
 }
 
 
-void IDF3_COMP_OUTLINE::readData( std::istream& aLibFile, const std::string& aHeader,
-                                  IDF3::IDF_VERSION aIdfVersion )
+void IDF3_COMP_OUTLINE::readData( std::istream& aLibFile, const std::string& aHeader, IDF3::IDF_VERSION aIdfVersion )
 {
     //  .ELECTRICAL/.MECHANICAL
     //  [GEOM] [PART] [UNIT] [HEIGHT]
     //  [outline]
     //  [PROP] [prop name] [prop value]
     // check RECORD 1
-    std::string token;
-    bool quoted = false;
-    int  idx = 0;
+    std::string    token;
+    bool           quoted = false;
+    int            idx = 0;
     std::streampos pos = aLibFile.tellg();
 
     if( !GetIDFString( aHeader, token, quoted, idx ) )
-        throw( IDF_ERROR( __FILE__, __FUNCTION__, __LINE__,
-                          "\n* BUG: invalid invocation: blank header line" ) );
+        throw( IDF_ERROR( __FILE__, __FUNCTION__, __LINE__, "\n* BUG: invalid invocation: blank header line" ) );
 
     if( quoted )
     {
@@ -3184,9 +3117,10 @@ void IDF3_COMP_OUTLINE::readData( std::istream& aLibFile, const std::string& aHe
     // check RECORD 2
     // [GEOM] [PART] [UNIT] [HEIGHT]
     std::string iline;
-    bool comment = false;
+    bool        comment = false;
 
-    while( aLibFile.good() && !FetchIDFLine( aLibFile, iline, comment, pos ) );
+    while( aLibFile.good() && !FetchIDFLine( aLibFile, iline, comment, pos ) )
+        ;
 
     if( !aLibFile.good() )
     {
@@ -3340,7 +3274,8 @@ void IDF3_COMP_OUTLINE::readData( std::istream& aLibFile, const std::string& aHe
         readProperties( aLibFile );
 
     // check RECORD 4
-    while( aLibFile.good() && !FetchIDFLine( aLibFile, iline, comment, pos ) );
+    while( aLibFile.good() && !FetchIDFLine( aLibFile, iline, comment, pos ) )
+        ;
 
     if( ( !aLibFile.good() && aLibFile.eof() ) && iline.empty() )
     {
@@ -3401,7 +3336,7 @@ void IDF3_COMP_OUTLINE::readData( std::istream& aLibFile, const std::string& aHe
 void IDF3_COMP_OUTLINE::writeData( std::ostream& aLibFile )
 {
     if( refNum == 0 )
-        return;    // nothing to do
+        return; // nothing to do
 
     if( compType != COMP_TYPE::COMP_ELEC && compType != COMP_TYPE::COMP_MECH )
     {
@@ -3421,8 +3356,8 @@ void IDF3_COMP_OUTLINE::writeData( std::ostream& aLibFile )
 
     // RECORD 2
     // [GEOM] [PART] [UNIT] [HEIGHT]
-    aLibFile << "\"" << EscapeString( geometry, CTX_QUOTED_STR ) << "\" \""
-                     << EscapeString( part, CTX_QUOTED_STR ) << "\" ";
+    aLibFile << "\"" << EscapeString( geometry, CTX_QUOTED_STR ) << "\" \"" << EscapeString( part, CTX_QUOTED_STR )
+             << "\" ";
 
     if( unit != IDF_UNIT::UNIT_THOU )
     {
@@ -3430,8 +3365,7 @@ void IDF3_COMP_OUTLINE::writeData( std::ostream& aLibFile )
     }
     else
     {
-        aLibFile << "THOU " << setiosflags( ios::fixed ) << setprecision( 1 )
-                 << ( thickness / IDF_THOU_TO_MM ) << "\n";
+        aLibFile << "THOU " << setiosflags( ios::fixed ) << setprecision( 1 ) << ( thickness / IDF_THOU_TO_MM ) << "\n";
     }
 
     writeOutlines( aLibFile );
@@ -3472,9 +3406,7 @@ bool IDF3_COMP_OUTLINE::SetComponentClass( IDF3::COMP_TYPE aCompClass )
     switch( aCompClass )
     {
     case COMP_TYPE::COMP_ELEC:
-    case COMP_TYPE::COMP_MECH:
-        compType = aCompClass;
-        break;
+    case COMP_TYPE::COMP_MECH: compType = aCompClass; break;
 
     default:
         do
@@ -3570,27 +3502,27 @@ bool IDF3_COMP_OUTLINE::CreateDefaultOutline( const std::string& aGeom, const st
 
     if( aGeom.empty() && aPart.empty() )
     {
-        geometry  = "NOGEOM";
-        part      = "NOPART";
-        uid       = "NOGEOM_NOPART";
+        geometry = "NOGEOM";
+        part = "NOPART";
+        uid = "NOGEOM_NOPART";
     }
     else
     {
-        geometry  = aGeom;
-        part      = aPart;
-        uid       = aGeom + "_" + aPart;
+        geometry = aGeom;
+        part = aPart;
+        uid = aGeom + "_" + aPart;
     }
 
-    compType  = COMP_TYPE::COMP_ELEC;
+    compType = COMP_TYPE::COMP_ELEC;
     thickness = 5.0;
-    unit      = IDF_UNIT::UNIT_MM;
+    unit = IDF_UNIT::UNIT_MM;
 
     // Create a star shape 5mm high with points on 5 and 3 mm circles
     double a, da;
     da = M_PI / 5.0;
     a = da / 2.0;
 
-    IDF_POINT p1, p2;
+    IDF_POINT    p1, p2;
     IDF_SEGMENT* sp;
     IDF_OUTLINE* ol;
 

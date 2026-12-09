@@ -25,7 +25,8 @@
 
 JOB_EXPORT_PCB_HPGL::JOB_EXPORT_PCB_HPGL() :
         JOB_EXPORT_PCB_PLOT( JOB_EXPORT_PCB_PLOT::PLOT_FORMAT::HPGL, "hpgl", false )
-{}
+{
+}
 
 
 wxString JOB_EXPORT_PCB_HPGL::GetDefaultDescription() const

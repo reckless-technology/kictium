@@ -56,82 +56,79 @@ bool DRC_TEST_PROVIDER_LINE_WIDTH::Run()
     if( m_drcEngine->IsErrorLimitExceeded( DRCE_LINE_WIDTH ) )
     {
         REPORT_AUX( wxT( "Line width violations ignored. Tests not run." ) );
-        return true;        // continue with other tests
+        return true; // continue with other tests
     }
 
     if( !m_drcEngine->HasRulesForConstraintType( LINE_WIDTH_CONSTRAINT ) )
     {
         REPORT_AUX( wxT( "No line width constraints found. Tests not run." ) );
-        return true;        // continue with other tests
+        return true; // continue with other tests
     }
 
     if( !reportPhase( _( "Checking graphic line widths..." ) ) )
-        return false;       // DRC cancelled
+        return false; // DRC cancelled
 
-    auto checkLineWidth =
-            [&]( BOARD_ITEM* aItem, int aWidth )
-            {
-                DRC_CONSTRAINT constraint = m_drcEngine->EvalRules( LINE_WIDTH_CONSTRAINT, aItem, nullptr,
-                                                                    aItem->GetLayer() );
+    auto checkLineWidth = [&]( BOARD_ITEM* aItem, int aWidth )
+    {
+        DRC_CONSTRAINT constraint = m_drcEngine->EvalRules( LINE_WIDTH_CONSTRAINT, aItem, nullptr, aItem->GetLayer() );
 
-                if( constraint.GetSeverity() == RPT_SEVERITY_IGNORE )
-                    return;
+        if( constraint.GetSeverity() == RPT_SEVERITY_IGNORE )
+            return;
 
-                auto report =
-                        [&]( const wxString& aFormat, int aLimit )
-                        {
-                            std::shared_ptr<DRC_ITEM> drcItem = DRC_ITEM::Create( DRCE_LINE_WIDTH );
-                            drcItem->SetErrorDetail( formatMsg( aFormat, constraint.GetName(), aLimit, aWidth ) );
-                            drcItem->SetMeasurement( DRC_MEASUREMENT( aLimit, aWidth ) );
-                            drcItem->SetItems( aItem );
-                            drcItem->SetViolatingRule( constraint.GetParentRule() );
+        auto report = [&]( const wxString& aFormat, int aLimit )
+        {
+            std::shared_ptr<DRC_ITEM> drcItem = DRC_ITEM::Create( DRCE_LINE_WIDTH );
+            drcItem->SetErrorDetail( formatMsg( aFormat, constraint.GetName(), aLimit, aWidth ) );
+            drcItem->SetMeasurement( DRC_MEASUREMENT( aLimit, aWidth ) );
+            drcItem->SetItems( aItem );
+            drcItem->SetViolatingRule( constraint.GetParentRule() );
 
-                            reportViolation( drcItem, aItem->GetPosition(), aItem->GetLayer() );
-                        };
+            reportViolation( drcItem, aItem->GetPosition(), aItem->GetLayer() );
+        };
 
-                if( constraint.Value().HasMin() && aWidth < constraint.Value().Min() )
-                    report( _( "(%s min width %s; actual %s)" ), constraint.Value().Min() );
+        if( constraint.Value().HasMin() && aWidth < constraint.Value().Min() )
+            report( _( "(%s min width %s; actual %s)" ), constraint.Value().Min() );
 
-                if( constraint.Value().HasMax() && aWidth > constraint.Value().Max() )
-                    report( _( "(%s max width %s; actual %s)" ), constraint.Value().Max() );
-            };
+        if( constraint.Value().HasMax() && aWidth > constraint.Value().Max() )
+            report( _( "(%s max width %s; actual %s)" ), constraint.Value().Max() );
+    };
 
     static const std::vector<KICAD_T> itemTypes = { PCB_SHAPE_T, PCB_TEXTBOX_T };
 
     forEachGeometryItem( itemTypes, LSET::AllLayersMask(),
-            [&]( BOARD_ITEM* item [[maybe_unused]] ) -> bool
-            {
-                ++count;
-                return true;
-            } );
+                         [&]( BOARD_ITEM* item [[maybe_unused]] ) -> bool
+                         {
+                             ++count;
+                             return true;
+                         } );
 
     forEachGeometryItem( itemTypes, LSET::AllLayersMask(),
-            [&]( BOARD_ITEM* item ) -> bool
-            {
-                if( m_drcEngine->IsErrorLimitExceeded( DRCE_LINE_WIDTH ) )
-                    return false;
+                         [&]( BOARD_ITEM* item ) -> bool
+                         {
+                             if( m_drcEngine->IsErrorLimitExceeded( DRCE_LINE_WIDTH ) )
+                                 return false;
 
-                if( !reportProgress( ii++, count, progressDelta ) )
-                    return false;
+                             if( !reportProgress( ii++, count, progressDelta ) )
+                                 return false;
 
-                if( item->Type() == PCB_TEXTBOX_T )
-                {
-                    PCB_TEXTBOX* textbox = static_cast<PCB_TEXTBOX*>( item );
+                             if( item->Type() == PCB_TEXTBOX_T )
+                             {
+                                 PCB_TEXTBOX* textbox = static_cast<PCB_TEXTBOX*>( item );
 
-                    if( textbox->IsBorderEnabled() )
-                        checkLineWidth( textbox, textbox->GetBorderWidth() );
+                                 if( textbox->IsBorderEnabled() )
+                                     checkLineWidth( textbox, textbox->GetBorderWidth() );
 
-                    return true;
-                }
+                                 return true;
+                             }
 
-                PCB_SHAPE* shape = static_cast<PCB_SHAPE*>( item );
+                             PCB_SHAPE* shape = static_cast<PCB_SHAPE*>( item );
 
-                // A solid fill covers the stroke, so its width does not matter
-                if( !shape->IsSolidFill() )
-                    checkLineWidth( shape, shape->GetWidth() );
+                             // A solid fill covers the stroke, so its width does not matter
+                             if( !shape->IsSolidFill() )
+                                 checkLineWidth( shape, shape->GetWidth() );
 
-                return true;
-            } );
+                             return true;
+                         } );
 
     return !m_drcEngine->IsCancelled();
 }

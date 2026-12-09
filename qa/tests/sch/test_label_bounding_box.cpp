@@ -32,23 +32,13 @@
  */
 struct LABEL_BBOX_FIXTURE
 {
-    LABEL_BBOX_FIXTURE()
-    {
-    }
+    LABEL_BBOX_FIXTURE() {}
 
     KIFONT::FONT* GetFirstExistingOutlineFont()
     {
         const std::vector<wxString> fontNames = {
-            wxS( "Arial" ),
-            wxS( "Segoe UI" ),
-            wxS( "Tahoma" ),
-            wxS( "Verdana" ),
-            wxS( "DejaVu Sans" ),
-            wxS( "Liberation Sans" ),
-            wxS( "FreeSans" ),
-            wxS( "Ubuntu" ),
-            wxS( "Helvetica" ),
-            wxS( "Helvetica Neue" )
+            wxS( "Arial" ),           wxS( "Segoe UI" ), wxS( "Tahoma" ), wxS( "Verdana" ),   wxS( "DejaVu Sans" ),
+            wxS( "Liberation Sans" ), wxS( "FreeSans" ), wxS( "Ubuntu" ), wxS( "Helvetica" ), wxS( "Helvetica Neue" )
         };
 
         for( const wxString& name : fontNames )
@@ -68,8 +58,7 @@ struct LABEL_BBOX_FIXTURE
      * For a left-justified text, the width should be approximately equal to the text width,
      * not double it.
      */
-    void CheckTextBoundingBoxWidth( const EDA_TEXT& aText, const wxString& aTestName,
-                                     double aMaxWidthMultiplier = 1.3 )
+    void CheckTextBoundingBoxWidth( const EDA_TEXT& aText, const wxString& aTestName, double aMaxWidthMultiplier = 1.3 )
     {
         KIFONT::FONT* font = aText.GetDrawFont( nullptr );
         BOOST_REQUIRE_MESSAGE( font, aTestName + ": Font should not be null" );
@@ -80,9 +69,8 @@ struct LABEL_BBOX_FIXTURE
 
         // Get the text width from the font using empty metrics (defaults)
         KIFONT::METRICS metrics;
-        VECTOR2I extents = font->StringBoundaryLimits( text, textSize, thickness,
-                                                        aText.IsBold(), aText.IsItalic(),
-                                                        metrics );
+        VECTOR2I        extents =
+                font->StringBoundaryLimits( text, textSize, thickness, aText.IsBold(), aText.IsItalic(), metrics );
 
         // Get the actual bounding box
         BOX2I bbox = aText.GetTextBox( nullptr );
@@ -100,14 +88,14 @@ struct LABEL_BBOX_FIXTURE
         // Check that bbox is not excessively wide (like double the text width)
         BOOST_CHECK_MESSAGE( bbox.GetWidth() <= expectedMaxWidth,
                              aTestName + ": Bounding box width (" + std::to_string( bbox.GetWidth() )
-                             + ") exceeds expected max (" + std::to_string( expectedMaxWidth )
-                             + "). Text may have been measured twice." );
+                                     + ") exceeds expected max (" + std::to_string( expectedMaxWidth )
+                                     + "). Text may have been measured twice." );
 
         // Also check that the bbox is not too small (sanity check)
         int expectedMinWidth = extents.x * 0.7;
         BOOST_CHECK_MESSAGE( bbox.GetWidth() >= expectedMinWidth,
                              aTestName + ": Bounding box width (" + std::to_string( bbox.GetWidth() )
-                             + ") is smaller than expected min (" + std::to_string( expectedMinWidth ) + ")" );
+                                     + ") is smaller than expected min (" + std::to_string( expectedMinWidth ) + ")" );
     }
 
     /**
@@ -124,15 +112,16 @@ struct LABEL_BBOX_FIXTURE
         // Body bbox should be at least as wide as text bbox (may include margins)
         BOOST_CHECK_MESSAGE( bodyBBox.GetWidth() >= textBBox.GetWidth(),
                              aTestName + ": Body bbox width (" + std::to_string( bodyBBox.GetWidth() )
-                             + ") should be >= text bbox width (" + std::to_string( textBBox.GetWidth() ) + ")" );
+                                     + ") should be >= text bbox width (" + std::to_string( textBBox.GetWidth() )
+                                     + ")" );
 
         // Body bbox should not be excessively larger than text bbox
         // Allow up to 3x for labels with shapes (global labels, etc.)
         int maxBodyWidth = textBBox.GetWidth() * 3;
         BOOST_CHECK_MESSAGE( bodyBBox.GetWidth() <= maxBodyWidth,
                              aTestName + ": Body bbox width (" + std::to_string( bodyBBox.GetWidth() )
-                             + ") is excessively large compared to text bbox width ("
-                             + std::to_string( textBBox.GetWidth() ) + ")" );
+                                     + ") is excessively large compared to text bbox width ("
+                                     + std::to_string( textBBox.GetWidth() ) + ")" );
     }
 };
 
@@ -185,13 +174,9 @@ BOOST_AUTO_TEST_CASE( TextBoundingBoxOutlineFont )
 BOOST_AUTO_TEST_CASE( TextBoundingBoxVariousStrings )
 {
     std::vector<wxString> testStrings = {
-        wxS( "A" ),
-        wxS( "ABC" ),
-        wxS( "TEST" ),
-        wxS( "Hello World" ),
-        wxS( "1234567890" ),
-        wxS( "WWWWW" ),  // Wide characters
-        wxS( "iiiii" ),  // Narrow characters
+        wxS( "A" ),     wxS( "ABC" ), wxS( "TEST" ), wxS( "Hello World" ), wxS( "1234567890" ),
+        wxS( "WWWWW" ), // Wide characters
+        wxS( "iiiii" ), // Narrow characters
     };
 
     // Test with stroke font
@@ -369,9 +354,8 @@ BOOST_AUTO_TEST_CASE( TextOffsetOutlineFontIsNonZero )
 
     // For outline fonts, the offset must shift the bounding box upward (negative Y) to
     // match the actual rendered position.
-    BOOST_CHECK_MESSAGE( offset.y < 0,
-                         "Outline font offset Y should be negative (upward shift), got: "
-                         + std::to_string( offset.y ) );
+    BOOST_CHECK_MESSAGE( offset.y < 0, "Outline font offset Y should be negative (upward shift), got: "
+                                               + std::to_string( offset.y ) );
 
     // The unshifted bounding box should start below where the text actually renders.
     // After applying the offset, the box top should move up.
@@ -426,10 +410,10 @@ BOOST_AUTO_TEST_CASE( BoundingBoxRefreshedAfterFontResolve )
 
     BOX2I resolved = deferred.GetBoundingBox();
 
-    BOOST_CHECK_MESSAGE( resolved == expected,
-                         "Bounding box after ResolveFont() must match the outline-font box; the "
-                         "stale fallback-font box ("
-                         + std::to_string( fallbackBox.GetHeight() ) + " tall) was not invalidated" );
+    BOOST_CHECK_MESSAGE( resolved == expected, "Bounding box after ResolveFont() must match the outline-font box; the "
+                                               "stale fallback-font box ("
+                                                       + std::to_string( fallbackBox.GetHeight() )
+                                                       + " tall) was not invalidated" );
 }
 
 

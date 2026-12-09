@@ -107,8 +107,7 @@ void CACHED_CONTAINER_GPU::Map()
     glBindBuffer( GL_ARRAY_BUFFER, m_glBufferHandle );
     m_vertices = static_cast<VERTEX*>( glMapBuffer( GL_ARRAY_BUFFER, GL_READ_WRITE ) );
 
-    if( checkGlError( "mapping vertices buffer", __FILE__, __LINE__ ) == GL_NO_ERROR
-        && m_vertices != nullptr )
+    if( checkGlError( "mapping vertices buffer", __FILE__, __LINE__ ) == GL_NO_ERROR && m_vertices != nullptr )
     {
         m_isMapped = true;
     }
@@ -158,11 +157,9 @@ bool CACHED_CONTAINER_GPU::defragmentResize( unsigned int aNewSize )
     case KIGFX::VRAM_RESIZE_STRATEGY::REFUSE:
         throw KIGFX::GPU_OOM_ERROR( "Insufficient GPU memory to render this board; switching to software rendering." );
 
-    case KIGFX::VRAM_RESIZE_STRATEGY::RAM_STAGE:
-        return defragmentResizeStaged( aNewSize );
+    case KIGFX::VRAM_RESIZE_STRATEGY::RAM_STAGE: return defragmentResizeStaged( aNewSize );
 
-    case KIGFX::VRAM_RESIZE_STRATEGY::GPU_COPY:
-        break;
+    case KIGFX::VRAM_RESIZE_STRATEGY::GPU_COPY: break;
     }
 
     if( !m_useCopyBuffer )
@@ -170,8 +167,7 @@ bool CACHED_CONTAINER_GPU::defragmentResize( unsigned int aNewSize )
 
     wxCHECK( IsMapped(), false );
 
-    wxLogTrace( traceGalCachedContainerGpu,
-                wxT( "Resizing & defragmenting container from %d to %d" ), m_currentSize,
+    wxLogTrace( traceGalCachedContainerGpu, wxT( "Resizing & defragmenting container from %d to %d" ), m_currentSize,
                 aNewSize );
 
     // No shrinking if we cannot fit all the data
@@ -225,9 +221,8 @@ bool CACHED_CONTAINER_GPU::defragmentResize( unsigned int aNewSize )
     // Move the current item and place it at the end
     if( m_item->GetSize() > 0 )
     {
-        glCopyBufferSubData( GL_ARRAY_BUFFER, GL_ELEMENT_ARRAY_BUFFER,
-                             m_item->GetOffset() * VERTEX_SIZE, newOffset * VERTEX_SIZE,
-                             m_item->GetSize() * VERTEX_SIZE );
+        glCopyBufferSubData( GL_ARRAY_BUFFER, GL_ELEMENT_ARRAY_BUFFER, m_item->GetOffset() * VERTEX_SIZE,
+                             newOffset * VERTEX_SIZE, m_item->GetSize() * VERTEX_SIZE );
 
         m_item->setOffset( newOffset );
         m_chunkOffset = newOffset;
@@ -282,9 +277,8 @@ bool CACHED_CONTAINER_GPU::defragmentResizeMemcpy( unsigned int aNewSize )
 {
     wxCHECK( IsMapped(), false );
 
-    wxLogTrace( traceGalCachedContainerGpu,
-                wxT( "Resizing & defragmenting container (memcpy) from %d to %d" ), m_currentSize,
-                aNewSize );
+    wxLogTrace( traceGalCachedContainerGpu, wxT( "Resizing & defragmenting container (memcpy) from %d to %d" ),
+                m_currentSize, aNewSize );
 
     // No shrinking if we cannot fit all the data
     if( usedSpace() > aNewSize )
@@ -368,8 +362,7 @@ bool CACHED_CONTAINER_GPU::defragmentResizeStaged( unsigned int aNewSize )
 {
     wxCHECK( IsMapped(), false );
 
-    wxLogTrace( traceGalCachedContainerGpu,
-                wxT( "Resizing & defragmenting container (RAM staged) from %d to %d" ),
+    wxLogTrace( traceGalCachedContainerGpu, wxT( "Resizing & defragmenting container (RAM staged) from %d to %d" ),
                 m_currentSize, aNewSize );
 
     // No shrinking if we cannot fit all the data
@@ -446,4 +439,3 @@ unsigned int CACHED_CONTAINER_GPU::AllItemsSize() const
 
     return size;
 }
-

@@ -37,7 +37,8 @@
 #include <advanced_config.h>
 #include <base_units.h>
 
-namespace PNS {
+namespace PNS
+{
 
 LINE::LINE( const LINE& aOther ) :
         LINK_HOLDER( aOther ),
@@ -129,29 +130,29 @@ LINE& LINE::operator=( const LINE& aOther )
 
 LINE& LINE::operator=( LINE&& aOther ) noexcept
 {
-   if (this != &aOther)
-   {
-       m_parent = aOther.m_parent;
-       m_sourceItem = aOther.m_sourceItem;
+    if( this != &aOther )
+    {
+        m_parent = aOther.m_parent;
+        m_sourceItem = aOther.m_sourceItem;
 
-       m_line = std::move( aOther.m_line );
-       m_width = aOther.m_width;
-       m_net = aOther.m_net;
-       m_movable = aOther.m_movable;
-       m_layers = aOther.m_layers;
+        m_line = std::move( aOther.m_line );
+        m_width = aOther.m_width;
+        m_net = aOther.m_net;
+        m_movable = aOther.m_movable;
+        m_layers = aOther.m_layers;
 
-       dropVia();
-       copyVia( aOther );
+        dropVia();
+        copyVia( aOther );
 
-       m_marker = aOther.m_marker;
-       m_rank = aOther.m_rank;
-       m_routable = aOther.m_routable;
-       m_owner = aOther.m_owner;
-       m_snapThreshhold = aOther.m_snapThreshhold;
-       m_blockingObstacle = aOther.m_blockingObstacle;
+        m_marker = aOther.m_marker;
+        m_rank = aOther.m_rank;
+        m_routable = aOther.m_routable;
+        m_owner = aOther.m_owner;
+        m_snapThreshhold = aOther.m_snapThreshhold;
+        m_blockingObstacle = aOther.m_blockingObstacle;
 
-       m_links = std::move( aOther.m_links );
-   }
+        m_links = std::move( aOther.m_links );
+    }
 
     return *this;
 }
@@ -171,7 +172,6 @@ void LINE::Mark( int aMarker ) const
 
     for( const LINKED_ITEM* s : m_links )
         s->Mark( aMarker );
-
 }
 
 
@@ -256,8 +256,7 @@ void LINE::restoreUntouchedArcs( SHAPE_LINE_CHAIN& aPath, const SHAPE_LINE_CHAIN
 
     int head = 0;
 
-    while( head < origCount && head < pathCount
-           && aOriginal.CPoint( head ) == aPath.CPoint( head ) )
+    while( head < origCount && head < pathCount && aOriginal.CPoint( head ) == aPath.CPoint( head ) )
     {
         head++;
     }
@@ -297,18 +296,23 @@ bool LINE::Walkaround( const SHAPE_LINE_CHAIN& aObstacle, SHAPE_LINE_CHAIN& aPat
         return false;
     }
 
-    const VECTOR2I pFirst = line.CPoint(0);
+    const VECTOR2I pFirst = line.CPoint( 0 );
 
     bool inFirst = aObstacle.PointInside( pFirst ) && !aObstacle.PointOnEdge( pFirst );
 
     // We can't really walk around if the beginning of the path lies inside the obstacle hull.
     // Double check if it's not on the hull itself as this triggers many unroutable corner cases.
-    if( inFirst  )
+    if( inFirst )
     {
-	    return false;
+        return false;
     }
 
-    enum VERTEX_TYPE { INSIDE = 0, OUTSIDE, ON_EDGE };
+    enum VERTEX_TYPE
+    {
+        INSIDE = 0,
+        OUTSIDE,
+        ON_EDGE
+    };
 
     // Represents an entry in directed graph of hull/path vertices. Scanning this graph
     // starting from the path's first point results (if possible) with a correct walkaround path
@@ -338,17 +342,16 @@ bool LINE::Walkaround( const SHAPE_LINE_CHAIN& aObstacle, SHAPE_LINE_CHAIN& aPat
 
     std::vector<VERTEX> vts;
 
-    auto findVertex =
-            [&]( const VECTOR2I& pos ) -> VERTEX*
-            {
-                for( VERTEX& v : vts )
-                {
-                    if( v.pos == pos )
-                        return &v;
-                }
+    auto findVertex = [&]( const VECTOR2I& pos ) -> VERTEX*
+    {
+        for( VERTEX& v : vts )
+        {
+            if( v.pos == pos )
+                return &v;
+        }
 
-                return nullptr;
-            };
+        return nullptr;
+    };
 
     // corner case for loopy tracks: insert the end loop point back into the hull
     if( const std::optional<SHAPE_LINE_CHAIN::INTERSECTION> isect = pnew.SelfIntersecting() )
@@ -360,11 +363,11 @@ bool LINE::Walkaround( const SHAPE_LINE_CHAIN& aObstacle, SHAPE_LINE_CHAIN& aPat
     // insert all intersections found into the new hull/path SLCs
     for( SHAPE_LINE_CHAIN::INTERSECTION& ip : ips )
     {
-        if( pnew.Find( ip.p, 1 ) < 0)
-            pnew.Split(ip.p);
+        if( pnew.Find( ip.p, 1 ) < 0 )
+            pnew.Split( ip.p );
 
         if( hnew.Find( ip.p, 1 ) < 0 )
-            hnew.Split(ip.p);
+            hnew.Split( ip.p );
     }
 
     for( int i = 0; i < pnew.PointCount(); i++ )
@@ -372,25 +375,25 @@ bool LINE::Walkaround( const SHAPE_LINE_CHAIN& aObstacle, SHAPE_LINE_CHAIN& aPat
         const VECTOR2I& p = pnew.CPoint( i );
         bool            onEdge = hnew.PointOnEdge( p );
 
-        if ( !onEdge )
+        if( !onEdge )
             continue;
 
         int idx = hnew.Find( p );
 
-        if(idx < 0 )
+        if( idx < 0 )
             hnew.Split( p );
     }
 
-    #ifdef TOM_EXTRA_DEBUG
+#ifdef TOM_EXTRA_DEBUG
     for( auto& ip : ips )
     {
-        printf("Chk: %d %d\n", pnew.Find( ip.p ), hnew.Find(ip.p) );
+        printf( "Chk: %d %d\n", pnew.Find( ip.p ), hnew.Find( ip.p ) );
     }
-    #endif
+#endif
 
     // we assume the default orientation of the hulls is clockwise, so just reverse the vertex
     // order if the caller wants a counter-clockwise walkaround
-    if ( !aCw )
+    if( !aCw )
         hnew = hnew.Reverse();
 
     vts.reserve( 2 * ( hnew.PointCount() + pnew.PointCount() ) );
@@ -398,13 +401,13 @@ bool LINE::Walkaround( const SHAPE_LINE_CHAIN& aObstacle, SHAPE_LINE_CHAIN& aPat
     // create a graph of hull/path vertices and classify them (inside/on edge/outside the hull)
     for( int i = 0; i < pnew.PointCount(); i++ )
     {
-        const VECTOR2I& p = pnew.CPoint(i);
+        const VECTOR2I& p = pnew.CPoint( i );
         bool            onEdge = hnew.PointOnEdge( p );
         bool            inside = hnew.PointInside( p );
 
-        #ifdef TOM_EXTRA_DEBUG
-        printf("pnew %d inside %d onedge %d\n", i, !!inside, !!onEdge );
-        #endif
+#ifdef TOM_EXTRA_DEBUG
+        printf( "pnew %d inside %d onedge %d\n", i, !!inside, !!onEdge );
+#endif
 
         VERTEX v;
 
@@ -415,21 +418,21 @@ bool LINE::Walkaround( const SHAPE_LINE_CHAIN& aObstacle, SHAPE_LINE_CHAIN& aPat
         vts.push_back( v );
     }
 
-    #ifdef TOM_EXTRA_DEBUG
+#ifdef TOM_EXTRA_DEBUG
     g_pnew = pnew;
     g_hnew = hnew;
-    #endif
+#endif
 
     // each path vertex neighbour list points for sure to the next vertex in the path
     for( int i = 0; i < pnew.PointCount() - 1; i++ )
     {
-        vts[i].neighbours.push_back( &vts[ i+1 ] );
+        vts[i].neighbours.push_back( &vts[i + 1] );
     }
 
     // each path vertex neighbour list points for sure to the next vertex in the path
-    for( int i = 1; i < pnew.PointCount() ; i++ )
+    for( int i = 1; i < pnew.PointCount(); i++ )
     {
-        vts[i].neighbours.push_back( &vts[ i-1 ] );
+        vts[i].neighbours.push_back( &vts[i - 1] );
     }
 
     // insert hull vertices into the graph
@@ -460,7 +463,7 @@ bool LINE::Walkaround( const SHAPE_LINE_CHAIN& aObstacle, SHAPE_LINE_CHAIN& aPat
     for( int i = 0; i < hnew.PointCount(); i++ )
     {
         VERTEX* vc = findVertex( hnew.CPoint( i ) );
-        VERTEX* vnext = findVertex( hnew.CPoint( i+1 ) );
+        VERTEX* vnext = findVertex( hnew.CPoint( i + 1 ) );
 
         if( vc && vnext )
             vc->neighbours.push_back( vnext );
@@ -469,19 +472,19 @@ bool LINE::Walkaround( const SHAPE_LINE_CHAIN& aObstacle, SHAPE_LINE_CHAIN& aPat
     // In the case that the initial path ends *inside* the current obstacle (i.e. the mouse cursor
     // is somewhere inside the hull for the current obstacle) we want to end the walkaround at the
     // point closest to the cursor
-    bool inLast  = aObstacle.PointInside( CLastPoint() ) && !aObstacle.PointOnEdge( CLastPoint() );
+    bool inLast = aObstacle.PointInside( CLastPoint() ) && !aObstacle.PointOnEdge( CLastPoint() );
     bool appendV = true;
     int  lastDst = INT_MAX;
 
 #ifdef TOM_EXTRA_DEBUG
     int i = 0;
 
-    for( VERTEX* &v: vts )
+    for( VERTEX*& v : vts )
     {
         if( v.indexh < 0 && v.type == ON_EDGE )
             v.type = OUTSIDE; // hack
 
-        printf("V %d pos %d %d ip %d ih %d type %d\n", i++, v.pos.x, v.pos.y, v.indexp, v.indexh, v.type );
+        printf( "V %d pos %d %d ip %d ih %d type %d\n", i++, v.pos.x, v.pos.y, v.indexp, v.indexh, v.type );
     }
 #endif
     // vts[0] = start point
@@ -508,7 +511,8 @@ bool LINE::Walkaround( const SHAPE_LINE_CHAIN& aObstacle, SHAPE_LINE_CHAIN& aPat
         }
 
 #ifdef TOM_EXTRA_DEBUG
-        printf("---\nvisit ip %d ih %d type %d outs %d neig %d\n", v->indexp, v->indexh, v->type, out.PointCount(), v->neighbours.size() );
+        printf( "---\nvisit ip %d ih %d type %d outs %d neig %d\n", v->indexp, v->indexh, v->type, out.PointCount(),
+                v->neighbours.size() );
 #endif
         out.Append( v->pos );
 
@@ -523,8 +527,7 @@ bool LINE::Walkaround( const SHAPE_LINE_CHAIN& aObstacle, SHAPE_LINE_CHAIN& aPat
 
             for( VERTEX* vn : v->neighbours )
             {
-                if( areNeighbours( vn->indexp , v->indexp, pnew.PointCount() )
-                        && vn->type != INSIDE )
+                if( areNeighbours( vn->indexp, v->indexp, pnew.PointCount() ) && vn->type != INSIDE )
                 {
                     if( !vn->visited )
                     {
@@ -544,9 +547,9 @@ bool LINE::Walkaround( const SHAPE_LINE_CHAIN& aObstacle, SHAPE_LINE_CHAIN& aPat
             // such a vertex must always be present, if not, bummer.
             if( !v_next )
             {
-                #ifdef TOM_EXTRA_DEBUG
-                printf("FAIL VN fallback %p\n", v_next_fallback );
-                #endif
+#ifdef TOM_EXTRA_DEBUG
+                printf( "FAIL VN fallback %p\n", v_next_fallback );
+#endif
                 return false;
             }
         }
@@ -571,12 +574,11 @@ bool LINE::Walkaround( const SHAPE_LINE_CHAIN& aObstacle, SHAPE_LINE_CHAIN& aPat
             {
                 for( VERTEX* vn : v->neighbours )
                 {
-                    #ifdef TOM_EXTRA_DEBUG
-                    printf("- scan ip %d ih %d type %d\n", vn->indexp, vn->indexh, vn->type );
-                    #endif
-                    if( vn->type == ON_EDGE && !vn->isHull &&
-                        areNeighbours( vn->indexp, v->indexp, pnew.PointCount() ) &&
-                        ( vn->indexh == ( ( v->indexh + 1 ) % hnew.PointCount() ) ) )
+#ifdef TOM_EXTRA_DEBUG
+                    printf( "- scan ip %d ih %d type %d\n", vn->indexp, vn->indexh, vn->type );
+#endif
+                    if( vn->type == ON_EDGE && !vn->isHull && areNeighbours( vn->indexp, v->indexp, pnew.PointCount() )
+                        && ( vn->indexh == ( ( v->indexh + 1 ) % hnew.PointCount() ) ) )
                     {
                         v_next = vn;
                         break;
@@ -589,7 +591,7 @@ bool LINE::Walkaround( const SHAPE_LINE_CHAIN& aObstacle, SHAPE_LINE_CHAIN& aPat
             if( !v_next )
             {
 #ifdef TOM_EXTRA_DEBUG
-                printf("still no v_next\n");
+                printf( "still no v_next\n" );
 #endif
                 for( VERTEX* vn : v->neighbours )
                 {
@@ -605,7 +607,7 @@ bool LINE::Walkaround( const SHAPE_LINE_CHAIN& aObstacle, SHAPE_LINE_CHAIN& aPat
 
                 if( v_next )
                 {
-                    for( VERTEX &vt : vts )
+                    for( VERTEX& vt : vts )
                     {
                         if( vt.isHull )
                             vt.visited = false;
@@ -613,7 +615,7 @@ bool LINE::Walkaround( const SHAPE_LINE_CHAIN& aObstacle, SHAPE_LINE_CHAIN& aPat
                 }
 
 #ifdef TOM_EXTRA_DEBUG
-                printf("v_next %p\n", v_next);
+                printf( "v_next %p\n", v_next );
 #endif
 
                 // Did we get the next hull point but the end of the line is inside?  Instead of walking
@@ -667,14 +669,14 @@ const SHAPE_LINE_CHAIN SEGMENT::Hull( int aClearance, int aWalkaroundThickness, 
     PNS_DBG(debugDecorator, AddShape, &m_seg, RED, 0, wxT("theseg") );
         */
 
-   return SegmentHull( m_seg, aClearance, aWalkaroundThickness );
+    return SegmentHull( m_seg, aClearance, aWalkaroundThickness );
 }
 
 const LINE LINE::ClipToNearestObstacle( NODE* aNode ) const
 {
     const int IterationLimit = 5;
-    int i;
-    LINE l( *this );
+    int       i;
+    LINE      l( *this );
 
     for( i = 0; i < IterationLimit; i++ )
     {
@@ -684,7 +686,7 @@ const LINE LINE::ClipToNearestObstacle( NODE* aNode ) const
         {
             l.RemoveVia();
             VECTOR2I collisionPoint = obs->m_ipFirst;
-            int segIdx = l.Line().NearestSegment( collisionPoint );
+            int      segIdx = l.Line().NearestSegment( collisionPoint );
 
             if( l.Line().IsArcSegment( segIdx ) )
             {
@@ -693,7 +695,7 @@ const LINE LINE::ClipToNearestObstacle( NODE* aNode ) const
             }
             else
             {
-                SEG nearestSegment = l.Line().CSegment( segIdx );
+                SEG      nearestSegment = l.Line().CSegment( segIdx );
                 VECTOR2I nearestPt = nearestSegment.NearestPoint( collisionPoint );
                 int      p = l.Line().Split( nearestPt );
                 l.Line().Remove( p + 1, -1 );
@@ -712,12 +714,12 @@ const LINE LINE::ClipToNearestObstacle( NODE* aNode ) const
 }
 
 
-
-SHAPE_LINE_CHAIN dragCornerInternal( const SHAPE_LINE_CHAIN& aOrigin, const VECTOR2I& aP, DIRECTION_45 aPreferredEndingDirection = DIRECTION_45() )
+SHAPE_LINE_CHAIN dragCornerInternal( const SHAPE_LINE_CHAIN& aOrigin, const VECTOR2I& aP,
+                                     DIRECTION_45 aPreferredEndingDirection = DIRECTION_45() )
 {
     std::optional<SHAPE_LINE_CHAIN> picked;
-    int i;
-    int d = 2;
+    int                             i;
+    int                             d = 2;
 
     wxASSERT( aOrigin.PointCount() > 0 );
 
@@ -734,7 +736,7 @@ SHAPE_LINE_CHAIN dragCornerInternal( const SHAPE_LINE_CHAIN& aOrigin, const VECT
 
 
     //if( aOrigin.CSegment( -1 ).Length() > 100000 * 30 ) // fixme: constant/parameter?
-        d = 1;
+    d = 1;
 
     for( i = aOrigin.SegmentCount() - d; i >= 0; i-- )
     {
@@ -742,8 +744,7 @@ SHAPE_LINE_CHAIN dragCornerInternal( const SHAPE_LINE_CHAIN& aOrigin, const VECT
         const VECTOR2I&  p_start = aOrigin.CPoint( i );
         SHAPE_LINE_CHAIN paths[2];
         DIRECTION_45     dirs[2];
-        DIRECTION_45     d_prev = ( i > 0 ? DIRECTION_45( aOrigin.CSegment( i-1 ) )
-                                          : DIRECTION_45() );
+        DIRECTION_45     d_prev = ( i > 0 ? DIRECTION_45( aOrigin.CSegment( i - 1 ) ) : DIRECTION_45() );
         int              dirCount = 0;
 
         for( int j = 0; j < 2; j++ )
@@ -763,7 +764,7 @@ SHAPE_LINE_CHAIN dragCornerInternal( const SHAPE_LINE_CHAIN& aOrigin, const VECT
         {
             for( int j = 0; j < dirCount; j++ )
             {
-                DIRECTION_45 endingDir( paths[j].CSegment(-1) );
+                DIRECTION_45 endingDir( paths[j].CSegment( -1 ) );
                 if( endingDir == aPreferredEndingDirection )
                 {
                     picked = paths[j];
@@ -808,7 +809,7 @@ SHAPE_LINE_CHAIN dragCornerInternal( const SHAPE_LINE_CHAIN& aOrigin, const VECT
         return path;
     }
 
-    DIRECTION_45 dir( aOrigin.CLastPoint() - aOrigin.CPoints()[ aOrigin.PointCount() - 2 ] );
+    DIRECTION_45 dir( aOrigin.CLastPoint() - aOrigin.CPoints()[aOrigin.PointCount() - 2] );
 
     return DIRECTION_45().BuildInitialTrace( aOrigin.CPoint( 0 ), aP, dir.IsDiagonal() );
 }
@@ -818,7 +819,7 @@ void LINE::dragCorner45( const VECTOR2I& aP, int aIndex, DIRECTION_45 aPreferred
 {
     SHAPE_LINE_CHAIN path;
 
-    int width = m_line.Width();
+    int      width = m_line.Width();
     VECTOR2I snapped = snapDraggedCorner( m_line, aP, aIndex );
 
     if( aIndex == 0 )
@@ -838,7 +839,8 @@ void LINE::dragCorner45( const VECTOR2I& aP, int aIndex, DIRECTION_45 aPreferred
         // fixme: awkward behaviour for "outwards" drags
         path = dragCornerInternal( m_line.Slice( 0, aIndex ), snapped, aPreferredEndingDirection );
         SHAPE_LINE_CHAIN path_rev =
-                dragCornerInternal( m_line.Slice( aIndex, -1 ).Reverse(), snapped, aPreferredEndingDirection ).Reverse();
+                dragCornerInternal( m_line.Slice( aIndex, -1 ).Reverse(), snapped, aPreferredEndingDirection )
+                        .Reverse();
         path.Append( path_rev );
     }
 
@@ -1134,8 +1136,7 @@ void LINE::DragArc( const VECTOR2I& aP, int aIndex )
     m_line = rebuilt;
 }
 
-VECTOR2I LINE::snapDraggedCorner(
-        const SHAPE_LINE_CHAIN& aPath, const VECTOR2I& aP, int aIndex ) const
+VECTOR2I LINE::snapDraggedCorner( const SHAPE_LINE_CHAIN& aPath, const VECTOR2I& aP, int aIndex ) const
 {
     int s_start = std::max( aIndex - 2, 0 );
     int s_end = std::min( aIndex + 2, aPath.SegmentCount() - 1 );
@@ -1176,8 +1177,7 @@ VECTOR2I LINE::snapDraggedCorner(
     return best_snap;
 }
 
-VECTOR2I LINE::snapToNeighbourSegments(
-        const SHAPE_LINE_CHAIN& aPath, const VECTOR2I& aP, int aIndex ) const
+VECTOR2I LINE::snapToNeighbourSegments( const SHAPE_LINE_CHAIN& aPath, const VECTOR2I& aP, int aIndex ) const
 {
     VECTOR2I     snap_p[2];
     DIRECTION_45 dragDir( aPath.CSegment( aIndex ) );
@@ -1294,8 +1294,7 @@ void LINE::dragSegment45( const VECTOR2I& aP, int aIndex )
     }
     else
     {
-        if( dir_prev.Angle( drag_dir )
-                & ( DIRECTION_45::ANG_OBTUSE | DIRECTION_45::ANG_HALF_FULL ) )
+        if( dir_prev.Angle( drag_dir ) & ( DIRECTION_45::ANG_OBTUSE | DIRECTION_45::ANG_HALF_FULL ) )
         {
             guideA[0] = SEG( s_prev.A, s_prev.A + drag_dir.Left().ToVector() );
             guideA[1] = SEG( s_prev.A, s_prev.A + drag_dir.Right().ToVector() );
@@ -1311,8 +1310,7 @@ void LINE::dragSegment45( const VECTOR2I& aP, int aIndex )
     }
     else
     {
-        if( dir_next.Angle( drag_dir )
-                & ( DIRECTION_45::ANG_OBTUSE | DIRECTION_45::ANG_HALF_FULL ) )
+        if( dir_next.Angle( drag_dir ) & ( DIRECTION_45::ANG_OBTUSE | DIRECTION_45::ANG_HALF_FULL ) )
         {
             guideB[0] = SEG( s_next.B, s_next.B + drag_dir.Left().ToVector() );
             guideB[1] = SEG( s_next.B, s_next.B + drag_dir.Right().ToVector() );
@@ -1441,7 +1439,6 @@ void LINE::SetRank( int aRank )
 
     for( auto s : m_links )
         s->SetRank( aRank );
-
 }
 
 
@@ -1474,8 +1471,8 @@ void LINE::ClipVertexRange( int aStart, int aEnd )
      * Clipping in the middle of an arc would break this and various other things...
      */
     int firstLink = 0;
-    int lastLink  = std::max( 0, static_cast<int>( m_links.size() ) - 1 );
-    int linkIdx   = 0;
+    int lastLink = std::max( 0, static_cast<int>( m_links.size() ) - 1 );
+    int linkIdx = 0;
 
     for( int i = 0; i >= 0 && i < m_line.PointCount(); i = m_line.NextShape( i ) )
     {
@@ -1541,7 +1538,7 @@ static void extendBox( BOX2I& aBox, bool& aDefined, const VECTOR2I& aP )
 OPT_BOX2I LINE::ChangedArea( const LINE* aOther ) const
 {
     BOX2I area;
-    bool areaDefined = false;
+    bool  areaDefined = false;
 
     int i_start = -1;
     int i_end_self = -1, i_end_other = -1;
@@ -1647,7 +1644,7 @@ void LINE::RemoveVia()
 }
 
 
-const std::string SEGMENT::Format( ) const
+const std::string SEGMENT::Format() const
 {
     std::stringstream ss;
     ss << ITEM::Format() << " ";
@@ -1658,9 +1655,9 @@ const std::string SEGMENT::Format( ) const
 
 int LINE::FindSegment( const SEGMENT* aSeg ) const
 {
-    for( int i = 0; i < m_line.SegmentCount(); i++)
+    for( int i = 0; i < m_line.SegmentCount(); i++ )
     {
-        const SEG&s = m_line.CSegment(i);
+        const SEG& s = m_line.CSegment( i );
         if( s == aSeg->Seg() )
             return i;
     }
@@ -1701,6 +1698,4 @@ SEGMENT* LINE::FindLinkContainingVertex( const VECTOR2I& aP ) const
 }
 
 
-}
-
-
+} // namespace PNS

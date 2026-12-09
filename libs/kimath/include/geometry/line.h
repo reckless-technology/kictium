@@ -33,9 +33,15 @@ class LINE
 public:
     using ecoord = VECTOR2I::extended_type;
 
-    LINE( const SEG& aSeg ) : m_seg( aSeg ) {}
+    LINE( const SEG& aSeg ) :
+            m_seg( aSeg )
+    {
+    }
 
-    LINE( const VECTOR2I& aStart, const VECTOR2I& aEnd ) : m_seg( aStart, aEnd ) {}
+    LINE( const VECTOR2I& aStart, const VECTOR2I& aEnd ) :
+            m_seg( aStart, aEnd )
+    {
+    }
 
     bool operator==( const LINE& aOther ) const { return m_seg == aOther.m_seg; }
 

@@ -78,38 +78,37 @@
 using namespace std::placeholders;
 
 BEGIN_EVENT_TABLE( FOOTPRINT_VIEWER_FRAME, PCB_BASE_FRAME )
-    // Window events
-    EVT_SIZE( FOOTPRINT_VIEWER_FRAME::OnSize )
-    EVT_ACTIVATE( FOOTPRINT_VIEWER_FRAME::OnActivate )
+// Window events
+EVT_SIZE( FOOTPRINT_VIEWER_FRAME::OnSize )
+EVT_ACTIVATE( FOOTPRINT_VIEWER_FRAME::OnActivate )
 
-    EVT_MENU( wxID_EXIT, FOOTPRINT_VIEWER_FRAME::OnExitKiCad )
-    EVT_MENU( wxID_CLOSE, FOOTPRINT_VIEWER_FRAME::CloseFootprintViewer )
+EVT_MENU( wxID_EXIT, FOOTPRINT_VIEWER_FRAME::OnExitKiCad )
+EVT_MENU( wxID_CLOSE, FOOTPRINT_VIEWER_FRAME::CloseFootprintViewer )
 
-    // Toolbar events
-    EVT_CHOICE( ID_ON_ZOOM_SELECT, FOOTPRINT_VIEWER_FRAME::OnSelectZoom )
-    EVT_CHOICE( ID_ON_GRID_SELECT, FOOTPRINT_VIEWER_FRAME::OnSelectGrid )
+// Toolbar events
+EVT_CHOICE( ID_ON_ZOOM_SELECT, FOOTPRINT_VIEWER_FRAME::OnSelectZoom )
+EVT_CHOICE( ID_ON_GRID_SELECT, FOOTPRINT_VIEWER_FRAME::OnSelectGrid )
 
-    EVT_TEXT( ID_MODVIEW_LIB_FILTER, FOOTPRINT_VIEWER_FRAME::OnLibFilter )
-    EVT_TEXT( ID_MODVIEW_FOOTPRINT_FILTER, FOOTPRINT_VIEWER_FRAME::OnFPFilter )
+EVT_TEXT( ID_MODVIEW_LIB_FILTER, FOOTPRINT_VIEWER_FRAME::OnLibFilter )
+EVT_TEXT( ID_MODVIEW_FOOTPRINT_FILTER, FOOTPRINT_VIEWER_FRAME::OnFPFilter )
 
-    // listbox events
-    EVT_LISTBOX( ID_MODVIEW_LIB_LIST, FOOTPRINT_VIEWER_FRAME::ClickOnLibList )
-    EVT_LISTBOX( ID_MODVIEW_FOOTPRINT_LIST, FOOTPRINT_VIEWER_FRAME::ClickOnFootprintList )
+// listbox events
+EVT_LISTBOX( ID_MODVIEW_LIB_LIST, FOOTPRINT_VIEWER_FRAME::ClickOnLibList )
+EVT_LISTBOX( ID_MODVIEW_FOOTPRINT_LIST, FOOTPRINT_VIEWER_FRAME::ClickOnFootprintList )
 
 END_EVENT_TABLE()
 
 
 FOOTPRINT_VIEWER_FRAME::FOOTPRINT_VIEWER_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
-    PCB_BASE_FRAME( aKiway, aParent, FRAME_FOOTPRINT_VIEWER, _( "Footprint Library Browser" ),
-                    wxDefaultPosition, wxDefaultSize, KICAD_DEFAULT_DRAWFRAME_STYLE,
-                    FOOTPRINT_VIEWER_FRAME_NAME ),
-   m_comp( LIB_ID(), wxEmptyString, wxEmptyString, KIID_PATH(), {} )
+        PCB_BASE_FRAME( aKiway, aParent, FRAME_FOOTPRINT_VIEWER, _( "Footprint Library Browser" ), wxDefaultPosition,
+                        wxDefaultSize, KICAD_DEFAULT_DRAWFRAME_STYLE, FOOTPRINT_VIEWER_FRAME_NAME ),
+        m_comp( LIB_ID(), wxEmptyString, wxEmptyString, KIID_PATH(), {} )
 {
     m_aboutTitle = _HKI( "{product} Footprint Library Browser" );
 
     // Force the items to always snap
-    m_magneticItems.pads     = MAGNETIC_OPTIONS::CAPTURE_ALWAYS;
-    m_magneticItems.tracks   = MAGNETIC_OPTIONS::CAPTURE_ALWAYS;
+    m_magneticItems.pads = MAGNETIC_OPTIONS::CAPTURE_ALWAYS;
+    m_magneticItems.tracks = MAGNETIC_OPTIONS::CAPTURE_ALWAYS;
     m_magneticItems.graphics = true;
 
     // Force the frame name used in config. the footprint viewer frame has a name
@@ -118,7 +117,7 @@ FOOTPRINT_VIEWER_FRAME::FOOTPRINT_VIEWER_FRAME( KIWAY* aKiway, wxWindow* aParent
     m_configName = FOOTPRINT_VIEWER_FRAME_NAME;
 
     // Give an icon
-    wxIcon  icon;
+    wxIcon icon;
     icon.CopyFromBitmap( KiBitmap( BITMAPS::icon_footprint_browser ) );
     SetIcon( icon );
 
@@ -128,13 +127,13 @@ FOOTPRINT_VIEWER_FRAME::FOOTPRINT_VIEWER_FRAME( KIWAY* aKiway, wxWindow* aParent
     wxPanel* libPanel = new wxPanel( this );
     wxSizer* libSizer = new wxBoxSizer( wxVERTICAL );
 
-    m_libFilter = new wxSearchCtrl( libPanel, ID_MODVIEW_LIB_FILTER, wxEmptyString,
-                                    wxDefaultPosition, wxDefaultSize, wxTE_PROCESS_ENTER );
+    m_libFilter = new wxSearchCtrl( libPanel, ID_MODVIEW_LIB_FILTER, wxEmptyString, wxDefaultPosition, wxDefaultSize,
+                                    wxTE_PROCESS_ENTER );
     m_libFilter->SetDescriptiveText( _( "Filter" ) );
     libSizer->Add( m_libFilter, 0, wxEXPAND, 5 );
 
-    m_libList = new WX_LISTBOX( libPanel, ID_MODVIEW_LIB_LIST, wxDefaultPosition, wxDefaultSize,
-                                0, nullptr, wxLB_HSCROLL | wxNO_BORDER );
+    m_libList = new WX_LISTBOX( libPanel, ID_MODVIEW_LIB_LIST, wxDefaultPosition, wxDefaultSize, 0, nullptr,
+                                wxLB_HSCROLL | wxNO_BORDER );
     libSizer->Add( m_libList, 1, wxEXPAND, 5 );
 
     libPanel->SetSizer( libSizer );
@@ -143,13 +142,12 @@ FOOTPRINT_VIEWER_FRAME::FOOTPRINT_VIEWER_FRAME( KIWAY* aKiway, wxWindow* aParent
     wxPanel* fpPanel = new wxPanel( this );
     wxSizer* fpSizer = new wxBoxSizer( wxVERTICAL );
 
-    m_fpFilter = new wxSearchCtrl( fpPanel, ID_MODVIEW_FOOTPRINT_FILTER, wxEmptyString,
-                                   wxDefaultPosition, wxDefaultSize, wxTE_PROCESS_ENTER );
+    m_fpFilter = new wxSearchCtrl( fpPanel, ID_MODVIEW_FOOTPRINT_FILTER, wxEmptyString, wxDefaultPosition,
+                                   wxDefaultSize, wxTE_PROCESS_ENTER );
     m_fpFilter->SetDescriptiveText( _( "Filter" ) );
-    m_fpFilter->SetToolTip(
-            _( "Filter on footprint name, keywords, description and pad count.\n"
-               "Search terms are separated by spaces.  All search terms must match.\n"
-               "A term which is a number will also match against the pad count." ) );
+    m_fpFilter->SetToolTip( _( "Filter on footprint name, keywords, description and pad count.\n"
+                               "Search terms are separated by spaces.  All search terms must match.\n"
+                               "A term which is a number will also match against the pad count." ) );
     fpSizer->Add( m_fpFilter, 0, wxEXPAND, 5 );
 
 #ifdef __WXGTK__
@@ -159,12 +157,11 @@ FOOTPRINT_VIEWER_FRAME::FOOTPRINT_VIEWER_FRAME( KIWAY* aKiway, wxWindow* aParent
     m_fpFilter->SetMinSize( wxSize( -1, GetTextExtent( wxT( "qb" ) ).y + 10 ) );
 #endif
 
-    m_fpList = new WX_LISTBOX( fpPanel, ID_MODVIEW_FOOTPRINT_LIST, wxDefaultPosition, wxDefaultSize,
-                               0, nullptr, wxLB_HSCROLL | wxNO_BORDER );
+    m_fpList = new WX_LISTBOX( fpPanel, ID_MODVIEW_FOOTPRINT_LIST, wxDefaultPosition, wxDefaultSize, 0, nullptr,
+                               wxLB_HSCROLL | wxNO_BORDER );
 
-    m_fpList->Connect( wxEVT_LEFT_DCLICK,
-                       wxMouseEventHandler( FOOTPRINT_VIEWER_FRAME::DClickOnFootprintList ),
-                       nullptr, this );
+    m_fpList->Connect( wxEVT_LEFT_DCLICK, wxMouseEventHandler( FOOTPRINT_VIEWER_FRAME::DClickOnFootprintList ), nullptr,
+                       this );
     fpSizer->Add( m_fpList, 1, wxEXPAND, 5 );
 
     fpPanel->SetSizer( fpSizer );
@@ -173,8 +170,8 @@ FOOTPRINT_VIEWER_FRAME::FOOTPRINT_VIEWER_FRAME( KIWAY* aKiway, wxWindow* aParent
     // Create GAL canvas
     m_canvasType = loadCanvasTypeSetting();
 
-    PCB_DRAW_PANEL_GAL* drawPanel = new PCB_DRAW_PANEL_GAL( this, -1, wxPoint( 0, 0 ), m_frameSize,
-                                                            GetGalDisplayOptions(), m_canvasType );
+    PCB_DRAW_PANEL_GAL* drawPanel =
+            new PCB_DRAW_PANEL_GAL( this, -1, wxPoint( 0, 0 ), m_frameSize, GetGalDisplayOptions(), m_canvasType );
     SetCanvas( drawPanel );
 
     SetBoard( new BOARD() );
@@ -195,21 +192,20 @@ FOOTPRINT_VIEWER_FRAME::FOOTPRINT_VIEWER_FRAME( KIWAY* aKiway, wxWindow* aParent
     GetBoard()->SetVisibleAlls();
     SetScreen( new PCB_SCREEN( GetPageSizeIU() ) );
 
-    GetScreen()->m_Center = true;      // Center coordinate origins on screen.
+    GetScreen()->m_Center = true; // Center coordinate origins on screen.
     LoadSettings( config() );
     GetGalDisplayOptions().m_axesEnabled = true;
 
     // Create the manager and dispatcher & route draw panel events to the dispatcher
     m_toolManager = new TOOL_MANAGER;
-    m_toolManager->SetEnvironment( GetBoard(), drawPanel->GetView(),
-                                   drawPanel->GetViewControls(), config(), this );
+    m_toolManager->SetEnvironment( GetBoard(), drawPanel->GetView(), drawPanel->GetViewControls(), config(), this );
     m_actions = new PCB_ACTIONS();
     m_toolDispatcher = new TOOL_DISPATCHER( m_toolManager );
     drawPanel->SetEventDispatcher( m_toolDispatcher );
 
     m_toolManager->RegisterTool( new PCB_CONTROL );
     m_toolManager->RegisterTool( new PCB_SELECTION_TOOL );
-    m_toolManager->RegisterTool( new COMMON_TOOLS );    // for std context menus (zoom & grid)
+    m_toolManager->RegisterTool( new COMMON_TOOLS ); // for std context menus (zoom & grid)
     m_toolManager->RegisterTool( new COMMON_CONTROL );
     m_toolManager->RegisterTool( new PCB_PICKER_TOOL ); // for setting grid origin
     m_toolManager->RegisterTool( new ZOOM_TOOL );
@@ -254,15 +250,27 @@ FOOTPRINT_VIEWER_FRAME::FOOTPRINT_VIEWER_FRAME( KIWAY* aKiway, wxWindow* aParent
     m_auimgr.SetManagedWindow( this );
 
     // Horizontal items; layers 4 - 6
-    m_auimgr.AddPane( m_tbTopMain, EDA_PANE().VToolbar().Name( "TopMainToolbar" ).Top().Layer(6) );
-    m_auimgr.AddPane( m_tbLeft, EDA_PANE().VToolbar().Name( "LeftToolbar" ).Left().Layer(3) );
-    m_auimgr.AddPane( m_messagePanel, EDA_PANE().Messages().Name( "MsgPanel" ).Bottom().Layer(6) );
+    m_auimgr.AddPane( m_tbTopMain, EDA_PANE().VToolbar().Name( "TopMainToolbar" ).Top().Layer( 6 ) );
+    m_auimgr.AddPane( m_tbLeft, EDA_PANE().VToolbar().Name( "LeftToolbar" ).Left().Layer( 3 ) );
+    m_auimgr.AddPane( m_messagePanel, EDA_PANE().Messages().Name( "MsgPanel" ).Bottom().Layer( 6 ) );
 
     // Vertical items; layers 1 - 3
-    m_auimgr.AddPane( libPanel, EDA_PANE().Palette().Name( "Libraries" ).Left().Layer(2)
-                      .CaptionVisible( false ).MinSize( 100, -1 ).BestSize( 200, -1 ) );
-    m_auimgr.AddPane( fpPanel, EDA_PANE().Palette().Name( "Footprints" ).Left().Layer(1)
-                      .CaptionVisible( false ).MinSize( 100, -1 ).BestSize( 300, -1 ) );
+    m_auimgr.AddPane( libPanel, EDA_PANE()
+                                        .Palette()
+                                        .Name( "Libraries" )
+                                        .Left()
+                                        .Layer( 2 )
+                                        .CaptionVisible( false )
+                                        .MinSize( 100, -1 )
+                                        .BestSize( 200, -1 ) );
+    m_auimgr.AddPane( fpPanel, EDA_PANE()
+                                       .Palette()
+                                       .Name( "Footprints" )
+                                       .Left()
+                                       .Layer( 1 )
+                                       .CaptionVisible( false )
+                                       .MinSize( 100, -1 )
+                                       .BestSize( 300, -1 ) );
 
     m_auimgr.AddPane( GetCanvas(), EDA_PANE().Canvas().Name( "DrawFrame" ).Center() );
 
@@ -291,7 +299,7 @@ FOOTPRINT_VIEWER_FRAME::FOOTPRINT_VIEWER_FRAME( KIWAY* aKiway, wxWindow* aParent
     setupUnits( config() );
 
     ReCreateFootprintList();
-    Raise();            // On some window managers, this is needed
+    Raise(); // On some window managers, this is needed
     Show( true );
 }
 
@@ -306,8 +314,7 @@ FOOTPRINT_VIEWER_FRAME::~FOOTPRINT_VIEWER_FRAME()
     GetCanvas()->GetView()->Clear();
     // Be sure any event cannot be fired after frame deletion:
     GetCanvas()->SetEvtHandlerEnabled( false );
-    m_fpList->Disconnect( wxEVT_LEFT_DCLICK,
-                          wxMouseEventHandler( FOOTPRINT_VIEWER_FRAME::DClickOnFootprintList ),
+    m_fpList->Disconnect( wxEVT_LEFT_DCLICK, wxMouseEventHandler( FOOTPRINT_VIEWER_FRAME::DClickOnFootprintList ),
                           nullptr, this );
     setFPWatcher( nullptr );
 }
@@ -341,36 +348,32 @@ void FOOTPRINT_VIEWER_FRAME::setupUIConditions()
 
     wxCHECK2( mgr, return );
 
-    auto addToBoardCond =
-            [this]( const SELECTION& )
-            {
-                return ( GetBoard()->GetFirstFootprint() != nullptr );
-            };
+    auto addToBoardCond = [this]( const SELECTION& )
+    {
+        return ( GetBoard()->GetFirstFootprint() != nullptr );
+    };
 
 #define ENABLE( x ) ACTION_CONDITIONS().Enable( x )
-#define CHECK( x )  ACTION_CONDITIONS().Check( x )
+#define CHECK( x ) ACTION_CONDITIONS().Check( x )
 
-    mgr->SetConditions( ACTIONS::toggleGrid,        CHECK( cond.GridVisible() ) );
+    mgr->SetConditions( ACTIONS::toggleGrid, CHECK( cond.GridVisible() ) );
     mgr->SetConditions( ACTIONS::cursorSmallCrosshairs, CHECK( cond.CursorSmallCrosshairs() ) );
-    mgr->SetConditions( ACTIONS::cursorFullCrosshairs,  CHECK( cond.CursorFullCrosshairs() ) );
-    mgr->SetConditions( ACTIONS::cursor45Crosshairs,    CHECK( cond.Cursor45Crosshairs() ) );
+    mgr->SetConditions( ACTIONS::cursorFullCrosshairs, CHECK( cond.CursorFullCrosshairs() ) );
+    mgr->SetConditions( ACTIONS::cursor45Crosshairs, CHECK( cond.Cursor45Crosshairs() ) );
 
     mgr->SetConditions( PCB_ACTIONS::saveFpToBoard, ENABLE( addToBoardCond ) );
 
-    mgr->SetConditions( ACTIONS::zoomTool,
-                        CHECK( cond.CurrentTool( ACTIONS::zoomTool ) ) );
-    mgr->SetConditions( ACTIONS::measureTool,
-                        CHECK( cond.CurrentTool( ACTIONS::measureTool ) ) );
-    mgr->SetConditions( ACTIONS::selectionTool,
-                        CHECK( cond.CurrentTool( ACTIONS::selectionTool ) ) );
+    mgr->SetConditions( ACTIONS::zoomTool, CHECK( cond.CurrentTool( ACTIONS::zoomTool ) ) );
+    mgr->SetConditions( ACTIONS::measureTool, CHECK( cond.CurrentTool( ACTIONS::measureTool ) ) );
+    mgr->SetConditions( ACTIONS::selectionTool, CHECK( cond.CurrentTool( ACTIONS::selectionTool ) ) );
 
-    mgr->SetConditions( PCB_ACTIONS::showPadNumbers,     CHECK( cond.PadNumbersDisplay() ) );
-    mgr->SetConditions( PCB_ACTIONS::padDisplayMode,     CHECK( !cond.PadFillDisplay() ) );
-    mgr->SetConditions( PCB_ACTIONS::textOutlines,       CHECK( !cond.TextFillDisplay() ) );
-    mgr->SetConditions( PCB_ACTIONS::graphicsOutlines,   CHECK( !cond.GraphicsFillDisplay() ) );
-    mgr->SetConditions( ACTIONS::toggleBoundingBoxes,    CHECK( cond.BoundingBoxes() ) );
+    mgr->SetConditions( PCB_ACTIONS::showPadNumbers, CHECK( cond.PadNumbersDisplay() ) );
+    mgr->SetConditions( PCB_ACTIONS::padDisplayMode, CHECK( !cond.PadFillDisplay() ) );
+    mgr->SetConditions( PCB_ACTIONS::textOutlines, CHECK( !cond.TextFillDisplay() ) );
+    mgr->SetConditions( PCB_ACTIONS::graphicsOutlines, CHECK( !cond.GraphicsFillDisplay() ) );
+    mgr->SetConditions( ACTIONS::toggleBoundingBoxes, CHECK( cond.BoundingBoxes() ) );
 
-    mgr->SetConditions( PCB_ACTIONS::fpAutoZoom,         CHECK( cond.FootprintViewerAutoZoom() ) );
+    mgr->SetConditions( PCB_ACTIONS::fpAutoZoom, CHECK( cond.FootprintViewerAutoZoom() ) );
 
 #undef ENABLE
 #undef CHECK
@@ -409,19 +412,18 @@ void FOOTPRINT_VIEWER_FRAME::ReCreateLibraryList()
     std::vector<wxString> pinnedMatches;
     std::vector<wxString> otherMatches;
 
-    auto process =
-            [&]( const wxString& aNickname )
-            {
-                if( alg::contains( project.m_PinnedFootprintLibs, aNickname )
-                        || alg::contains( cfg->m_Session.pinned_fp_libs, aNickname ) )
-                {
-                    pinnedMatches.push_back( aNickname );
-                }
-                else
-                {
-                    otherMatches.push_back( aNickname );
-                }
-            };
+    auto process = [&]( const wxString& aNickname )
+    {
+        if( alg::contains( project.m_PinnedFootprintLibs, aNickname )
+            || alg::contains( cfg->m_Session.pinned_fp_libs, aNickname ) )
+        {
+            pinnedMatches.push_back( aNickname );
+        }
+        else
+        {
+            otherMatches.push_back( aNickname );
+        }
+    };
 
     if( m_libFilter->GetValue().IsEmpty() )
     {
@@ -452,7 +454,7 @@ void FOOTPRINT_VIEWER_FRAME::ReCreateLibraryList()
         m_libList->Append( nickname );
 
     // Search for a previous selection:
-    int index =  m_libList->FindString( getCurNickname(), true );
+    int index = m_libList->FindString( getCurNickname(), true );
 
     if( index == wxNOT_FOUND )
     {
@@ -487,7 +489,7 @@ void FOOTPRINT_VIEWER_FRAME::ReCreateFootprintList()
         setCurFootprintName( wxEmptyString );
 
     FOOTPRINT_LIBRARY_ADAPTER* adapter = PROJECT_PCB::FootprintLibAdapter( &Prj() );
-    wxString nickname = getCurNickname();
+    wxString                   nickname = getCurNickname();
 
     if( !nickname )
         return;
@@ -512,7 +514,7 @@ void FOOTPRINT_VIEWER_FRAME::ReCreateFootprintList()
             {
                 int matched = matcher.ScoreTerms( footprint->GetSearchTerms() );
 
-                if( filterTerm.IsNumber() && wxAtoi( filterTerm ) == (int)footprint->GetNumberedPadCount() )
+                if( filterTerm.IsNumber() && wxAtoi( filterTerm ) == (int) footprint->GetNumberedPadCount() )
                     matched++;
 
                 if( !matched )
@@ -645,7 +647,7 @@ void FOOTPRINT_VIEWER_FRAME::selectNext( WX_LISTBOX* aListBox )
 {
     int next = aListBox->GetSelection() + 1;
 
-    if( next < (int)aListBox->GetCount() )
+    if( next < (int) aListBox->GetCount() )
     {
         aListBox->SetSelection( next );
         aListBox->EnsureVisible( next );
@@ -739,9 +741,9 @@ void FOOTPRINT_VIEWER_FRAME::AddFootprintToPCB()
 {
     if( GetBoard()->GetFirstFootprint() )
     {
-        PCB_EDIT_FRAME*  pcbframe = (PCB_EDIT_FRAME*) Kiway().Player( FRAME_PCB_EDITOR, false );
+        PCB_EDIT_FRAME* pcbframe = (PCB_EDIT_FRAME*) Kiway().Player( FRAME_PCB_EDITOR, false );
 
-        if( pcbframe == nullptr )      // happens when the board editor is not active (or closed)
+        if( pcbframe == nullptr ) // happens when the board editor is not active (or closed)
         {
             DisplayErrorMessage( this, _( "No board currently open." ) );
             return;
@@ -768,7 +770,7 @@ void FOOTPRINT_VIEWER_FRAME::AddFootprintToPCB()
         FOOTPRINT* newFootprint = (FOOTPRINT*) GetBoard()->GetFirstFootprint()->Duplicate( IGNORE_PARENT_GROUP );
         newFootprint->SetParent( pcbframe->GetBoard() );
         newFootprint->SetLink( niluuid );
-        newFootprint->SetFlags(IS_NEW ); // whatever
+        newFootprint->SetFlags( IS_NEW ); // whatever
 
         for( PAD* pad : newFootprint->Pads() )
         {
@@ -849,7 +851,6 @@ void FOOTPRINT_VIEWER_FRAME::SaveSettings( APP_SETTINGS_BASE* aCfg )
 
     cfg->m_FootprintViewerLibListWidth = m_libList->GetSize().x;
     cfg->m_FootprintViewerFPListWidth = m_fpList->GetSize().x;
-
 }
 
 
@@ -859,7 +860,7 @@ WINDOW_SETTINGS* FOOTPRINT_VIEWER_FRAME::GetWindowSettings( APP_SETTINGS_BASE* a
         return &cfg->m_FootprintViewer;
 
     wxFAIL_MSG( wxT( "FOOTPRINT_CHOOSER not running with PCBNEW_SETTINGS" ) );
-    return &aCfg->m_Window;     // non-null fail-safe
+    return &aCfg->m_Window; // non-null fail-safe
 }
 
 
@@ -910,14 +911,14 @@ void FOOTPRINT_VIEWER_FRAME::OnActivate( wxActivateEvent& event )
     if( event.GetActive() )
     {
         // Ensure we have the right library list:
-        std::vector< wxString > libNicknames = PROJECT_PCB::FootprintLibAdapter( &Prj() )->GetLibraryNames();
-        bool                    stale = false;
+        std::vector<wxString> libNicknames = PROJECT_PCB::FootprintLibAdapter( &Prj() )->GetLibraryNames();
+        bool                  stale = false;
 
         if( libNicknames.size() != m_libList->GetCount() )
             stale = true;
         else
         {
-            for( unsigned ii = 0;  ii < libNicknames.size();  ii++ )
+            for( unsigned ii = 0; ii < libNicknames.size(); ii++ )
             {
                 if( libNicknames[ii] != m_libList->GetBaseString( ii ) )
                 {
@@ -934,7 +935,7 @@ void FOOTPRINT_VIEWER_FRAME::OnActivate( wxActivateEvent& event )
         }
     }
 
-    event.Skip();    // required under wxMAC
+    event.Skip(); // required under wxMAC
 }
 
 
@@ -959,12 +960,9 @@ void FOOTPRINT_VIEWER_FRAME::KiwayMailIn( KIWAY_MAIL_EVENT& mail )
 {
     switch( mail.Command() )
     {
-    case MAIL_RELOAD_LIB:
-        ReCreateLibraryList();
-        break;
+    case MAIL_RELOAD_LIB: ReCreateLibraryList(); break;
 
-    default:
-        break;
+    default: break;
     }
 }
 
@@ -984,12 +982,13 @@ COLOR4D FOOTPRINT_VIEWER_FRAME::GetGridColor()
 
 void FOOTPRINT_VIEWER_FRAME::UpdateTitle()
 {
-    wxString title;
+    wxString         title;
     LIBRARY_MANAGER& manager = Pgm().GetLibraryManager();
 
     if( !getCurNickname().IsEmpty() )
     {
-        if( std::optional<wxString> optUri = manager.GetFullURI( LIBRARY_TABLE_TYPE::FOOTPRINT, getCurNickname(), true ) )
+        if( std::optional<wxString> optUri =
+                    manager.GetFullURI( LIBRARY_TABLE_TYPE::FOOTPRINT, getCurNickname(), true ) )
             title = getCurNickname() + wxT( " \u2014 " ) + *optUri;
         else
             title = _( "[no library selected]" );
@@ -1014,7 +1013,7 @@ void FOOTPRINT_VIEWER_FRAME::SelectAndViewFootprint( FPVIEWER_CONSTANTS aMode )
 
     if( aMode == FPVIEWER_CONSTANTS::NEXT_PART )
     {
-        if( selection != wxNOT_FOUND && selection < (int)m_fpList->GetCount() - 1 )
+        if( selection != wxNOT_FOUND && selection < (int) m_fpList->GetCount() - 1 )
             selection++;
     }
 
@@ -1038,8 +1037,8 @@ void FOOTPRINT_VIEWER_FRAME::SelectAndViewFootprint( FPVIEWER_CONSTANTS aMode )
         GetBoard()->DeleteAllFootprints();
         GetBoard()->RemoveUnusedNets( nullptr );
 
-        FOOTPRINT* footprint = PROJECT_PCB::FootprintLibAdapter( &Prj() )->LoadFootprint( getCurNickname(),
-                                                                                          getCurFootprintName(), false );
+        FOOTPRINT* footprint = PROJECT_PCB::FootprintLibAdapter( &Prj() )->LoadFootprint(
+                getCurNickname(), getCurFootprintName(), false );
 
         if( footprint )
             displayFootprint( footprint );

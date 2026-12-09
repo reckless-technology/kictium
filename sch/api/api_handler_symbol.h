@@ -38,8 +38,7 @@ class API_HANDLER_SYMBOL : public API_HANDLER_EDITOR
 {
 public:
     API_HANDLER_SYMBOL( SYMBOL_EDIT_FRAME* aFrame );
-    API_HANDLER_SYMBOL( std::shared_ptr<SYMBOL_EDITOR_CONTEXT> aContext,
-                        SYMBOL_EDIT_FRAME* aFrame = nullptr );
+    API_HANDLER_SYMBOL( std::shared_ptr<SYMBOL_EDITOR_CONTEXT> aContext, SYMBOL_EDIT_FRAME* aFrame = nullptr );
 
 protected:
     std::unique_ptr<COMMIT> createCommit() override;
@@ -55,15 +54,13 @@ protected:
 
     std::optional<EDA_ITEM*> getItemFromDocument( const DocumentSpecifier& aDocument, const KIID& aId ) override;
 
-    HANDLER_RESULT<types::ItemRequestStatus> handleCreateUpdateItemsInternal( bool aCreate,
-            const std::string& aClientName,
-            const types::ItemHeader &aHeader,
-            const google::protobuf::RepeatedPtrField<google::protobuf::Any>& aItems,
-            std::function<void( commands::ItemStatus, google::protobuf::Any )> aItemHandler )
-            override;
+    HANDLER_RESULT<types::ItemRequestStatus> handleCreateUpdateItemsInternal(
+            bool aCreate, const std::string& aClientName, const types::ItemHeader& aHeader,
+            const google::protobuf::RepeatedPtrField<google::protobuf::Any>&   aItems,
+            std::function<void( commands::ItemStatus, google::protobuf::Any )> aItemHandler ) override;
 
     void deleteItemsInternal( std::map<KIID, ItemDeletionStatus>& aItemsToDelete,
-                              const std::string& aClientName ) override;
+                              const std::string&                  aClientName ) override;
 
     void onModified() override;
 
@@ -81,21 +78,19 @@ protected:
 private:
     HANDLER_RESULT<Empty> handleOpenLibraryItem( const HANDLER_CONTEXT<commands::OpenLibraryItem>& aCtx );
 
-    HANDLER_RESULT<commands::GetOpenDocumentsResponse> handleGetOpenDocuments(
-            const HANDLER_CONTEXT<commands::GetOpenDocuments>& aCtx );
+    HANDLER_RESULT<commands::GetOpenDocumentsResponse>
+    handleGetOpenDocuments( const HANDLER_CONTEXT<commands::GetOpenDocuments>& aCtx );
 
     HANDLER_RESULT<Empty> handleSaveDocument( const HANDLER_CONTEXT<commands::SaveDocument>& aCtx );
 
-    HANDLER_RESULT<Empty> handleSaveCopyOfDocument(
-            const HANDLER_CONTEXT<commands::SaveCopyOfDocument>& aCtx );
+    HANDLER_RESULT<Empty> handleSaveCopyOfDocument( const HANDLER_CONTEXT<commands::SaveCopyOfDocument>& aCtx );
 
     HANDLER_RESULT<Empty> handleRevertDocument( const HANDLER_CONTEXT<commands::RevertDocument>& aCtx );
 
-    HANDLER_RESULT<commands::GetItemsResponse> handleGetItems(
-            const HANDLER_CONTEXT<commands::GetItems>& aCtx );
+    HANDLER_RESULT<commands::GetItemsResponse> handleGetItems( const HANDLER_CONTEXT<commands::GetItems>& aCtx );
 
-    HANDLER_RESULT<commands::GetItemsResponse> handleGetItemsById(
-            const HANDLER_CONTEXT<commands::GetItemsById>& aCtx );
+    HANDLER_RESULT<commands::GetItemsResponse>
+    handleGetItemsById( const HANDLER_CONTEXT<commands::GetItemsById>& aCtx );
 
     std::shared_ptr<SYMBOL_EDITOR_CONTEXT> m_context;
     static std::set<KICAD_T>               s_allowedTypes;

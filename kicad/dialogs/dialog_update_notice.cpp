@@ -25,8 +25,7 @@
 #include <pgm_base.h>
 #include <i18n_utility.h>
 
-DIALOG_UPDATE_NOTICE::DIALOG_UPDATE_NOTICE( wxWindow* aWindow, const wxString& aNewVersion,
-                                            const wxString& aDetailsUrl,
+DIALOG_UPDATE_NOTICE::DIALOG_UPDATE_NOTICE( wxWindow* aWindow, const wxString& aNewVersion, const wxString& aDetailsUrl,
                                             const wxString& aDownloadsUrl ) :
         DIALOG_UPDATE_NOTICE_BASE( aWindow ),
         m_detailsUrl( aDetailsUrl ),

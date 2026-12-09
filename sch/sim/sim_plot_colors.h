@@ -38,8 +38,8 @@ class TRACE;
 class SIM_PLOT_COLORS
 {
 public:
-    SIM_PLOT_COLORS(){};
-    ~SIM_PLOT_COLORS(){};
+    SIM_PLOT_COLORS() {};
+    ~SIM_PLOT_COLORS() {};
 
     // Identifiers (indexes) for color choice in color table
     enum class COLOR_SET
@@ -78,17 +78,14 @@ private:
 private:
     /// The color list to draw traces, bg, fg, axis...
     static std::vector<wxColour> m_colorList;
-
 };
 
-inline bool operator<( SIM_PLOT_COLORS::COLOR_SET& x, SIM_PLOT_COLORS::COLOR_SET& y );
-inline bool operator>=( SIM_PLOT_COLORS::COLOR_SET& x, SIM_PLOT_COLORS::COLOR_SET& y );
-inline bool operator<( SIM_PLOT_COLORS::COLOR_SET& x, int y );
-inline bool operator>=( SIM_PLOT_COLORS::COLOR_SET& x, int y );
-inline SIM_PLOT_COLORS::COLOR_SET  operator+( SIM_PLOT_COLORS::COLOR_SET x,
-                                              SIM_PLOT_COLORS::COLOR_SET y );
-inline SIM_PLOT_COLORS::COLOR_SET  operator-( SIM_PLOT_COLORS::COLOR_SET x,
-                                              SIM_PLOT_COLORS::COLOR_SET y );
+inline bool                        operator<( SIM_PLOT_COLORS::COLOR_SET& x, SIM_PLOT_COLORS::COLOR_SET& y );
+inline bool                        operator>=( SIM_PLOT_COLORS::COLOR_SET& x, SIM_PLOT_COLORS::COLOR_SET& y );
+inline bool                        operator<( SIM_PLOT_COLORS::COLOR_SET& x, int y );
+inline bool                        operator>=( SIM_PLOT_COLORS::COLOR_SET& x, int y );
+inline SIM_PLOT_COLORS::COLOR_SET  operator+( SIM_PLOT_COLORS::COLOR_SET x, SIM_PLOT_COLORS::COLOR_SET y );
+inline SIM_PLOT_COLORS::COLOR_SET  operator-( SIM_PLOT_COLORS::COLOR_SET x, SIM_PLOT_COLORS::COLOR_SET y );
 inline SIM_PLOT_COLORS::COLOR_SET  operator%( int x, SIM_PLOT_COLORS::COLOR_SET y );
 inline SIM_PLOT_COLORS::COLOR_SET& operator++( SIM_PLOT_COLORS::COLOR_SET& x );
 

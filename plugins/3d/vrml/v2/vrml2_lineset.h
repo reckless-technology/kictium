@@ -40,9 +40,9 @@ public:
     WRL2LINESET( WRL2NODE* aParent );
     virtual ~WRL2LINESET();
 
-    bool Read( WRLPROC& proc, WRL2BASE* aTopNode ) override;
-    bool AddRefNode( WRL2NODE* aNode ) override;
-    bool AddChildNode( WRL2NODE* aNode ) override;
+    bool    Read( WRLPROC& proc, WRL2BASE* aTopNode ) override;
+    bool    AddRefNode( WRL2NODE* aNode ) override;
+    bool    AddChildNode( WRL2NODE* aNode ) override;
     SGNODE* TranslateToSG( SGNODE* aParent ) override;
 
     /**
@@ -68,8 +68,8 @@ private:
 
     bool colorPerVertex;
 
-    std::vector< int > colorIndex;
-    std::vector< int > coordIndex;
+    std::vector<int> colorIndex;
+    std::vector<int> coordIndex;
 };
 
-#endif  // VRML2_LINESET_H
+#endif // VRML2_LINESET_H

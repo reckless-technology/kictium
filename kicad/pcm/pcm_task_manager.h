@@ -49,14 +49,15 @@ class PCM_TASK_MANAGER
 public:
     enum class STATUS
     {
-        FAILED             = -1,
-        INITIALIZED       = 0,
-        SUCCESS           = 1
+        FAILED = -1,
+        INITIALIZED = 0,
+        SUCCESS = 1
     };
 
     typedef std::function<STATUS()> PCM_TASK;
 
-    PCM_TASK_MANAGER( std::shared_ptr<PLUGIN_CONTENT_MANAGER> pcm ) : m_pcm( pcm ){};
+    PCM_TASK_MANAGER( std::shared_ptr<PLUGIN_CONTENT_MANAGER> pcm ) :
+            m_pcm( pcm ) {};
 
     /**
      * @brief Enqueue package download and installation
@@ -120,10 +121,7 @@ public:
     /**
      * @return types of packages that were installed/uninstalled by the task manager
      */
-    std::unordered_set<PCM_PACKAGE_TYPE>& GetChangedPackageTypes()
-    {
-        return m_changed_package_types;
-    };
+    std::unordered_set<PCM_PACKAGE_TYPE>& GetChangedPackageTypes() { return m_changed_package_types; };
 
 private:
     /**
@@ -145,11 +143,9 @@ private:
      * @param isUpdate true if this is an update operation
      * @return int status of the operation
      */
-    PCM_TASK_MANAGER::STATUS installDownloadedPackage( const PCM_PACKAGE& aPackage,
-                                                       const wxString&    aVersion,
-                                                       const wxString&    aRepositoryId,
-                                                       const wxFileName&  aFilePath,
-                                                       const bool         isUpdate );
+    PCM_TASK_MANAGER::STATUS installDownloadedPackage( const PCM_PACKAGE& aPackage, const wxString& aVersion,
+                                                       const wxString& aRepositoryId, const wxFileName& aFilePath,
+                                                       const bool isUpdate );
 
     /**
      * @brief Extract package archive
@@ -167,8 +163,7 @@ private:
      * @param aPackageId id of the package
      * @param aKeep list of regex indicating which files should not be deleted
      */
-    void deletePackageDirectories( const wxString&                   aPackageId,
-                                   const std::forward_list<wxRegEx>& aKeep = {} );
+    void deletePackageDirectories( const wxString& aPackageId, const std::forward_list<wxRegEx>& aKeep = {} );
 
     std::unique_ptr<DIALOG_PCM_PROGRESS>    m_reporter;
     SYNC_QUEUE<PCM_TASK>                    m_download_queue;

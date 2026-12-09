@@ -27,8 +27,7 @@
 wxDEFINE_EVENT( TOGGLE_CHANGED, wxCommandEvent );
 
 
-BITMAP_TOGGLE::BITMAP_TOGGLE( wxWindow *aParent, wxWindowID aId,
-                              const wxBitmapBundle& aCheckedBitmap,
+BITMAP_TOGGLE::BITMAP_TOGGLE( wxWindow* aParent, wxWindowID aId, const wxBitmapBundle& aCheckedBitmap,
                               const wxBitmapBundle& aUncheckedBitmap, bool aChecked ) :
         wxPanel( aParent, aId ),
         m_checked( aChecked ),
@@ -63,11 +62,10 @@ BITMAP_TOGGLE::BITMAP_TOGGLE( wxWindow *aParent, wxWindowID aId,
                         wxPostEvent( this, command );
                     } );
 
-    auto passOnEvent =
-            [&]( wxEvent& aEvent )
-            {
-                wxPostEvent( this, aEvent );
-            };
+    auto passOnEvent = [&]( wxEvent& aEvent )
+    {
+        wxPostEvent( this, aEvent );
+    };
 
     m_bitmap->Bind( wxEVT_RIGHT_DOWN, passOnEvent );
     m_bitmap->Bind( wxEVT_RIGHT_UP, passOnEvent );

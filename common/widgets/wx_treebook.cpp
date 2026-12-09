@@ -113,9 +113,9 @@ private:
     WX_TREEBOOK*                                  m_book;
     std::function<wxWindow*( wxWindow* aParent )> m_lazyCtor;
 
-    wxSizer*   m_mainSizer;
-    wxWindow*  m_contents;
-    bool       m_active; ///< Shown or resolved for editing, so it takes part in validation
+    wxSizer*  m_mainSizer;
+    wxWindow* m_contents;
+    bool      m_active; ///< Shown or resolved for editing, so it takes part in validation
 };
 
 
@@ -128,15 +128,15 @@ WX_TREEBOOK::WX_TREEBOOK( wxWindow* parent, wxWindowID id, const wxPoint& pos, c
 }
 
 
-bool WX_TREEBOOK::AddLazyPage( std::function<wxWindow*( wxWindow* aParent )> aLazyCtor,
-                               const wxString& text, bool bSelect, int imageId )
+bool WX_TREEBOOK::AddLazyPage( std::function<wxWindow*( wxWindow* aParent )> aLazyCtor, const wxString& text,
+                               bool bSelect, int imageId )
 {
     return AddPage( new LAZY_PAGE( this, std::move( aLazyCtor ) ), text, bSelect, imageId );
 }
 
 
-bool WX_TREEBOOK::AddLazySubPage( std::function<wxWindow*( wxWindow* aParent )> aLazyCtor,
-                                  const wxString& text, bool bSelect, int imageId )
+bool WX_TREEBOOK::AddLazySubPage( std::function<wxWindow*( wxWindow* aParent )> aLazyCtor, const wxString& text,
+                                  bool bSelect, int imageId )
 {
     return AddSubPage( new LAZY_PAGE( this, std::move( aLazyCtor ) ), text, bSelect, imageId );
 }

@@ -59,7 +59,7 @@
 #include <toolbars_3d.h>
 #include <i18n_utility.h>
 
-#if defined(__linux__) || defined(__FreeBSD__)
+#if defined( __linux__ ) || defined( __FreeBSD__ )
 #include <spacenav/libspnav_driver.h>
 #include <3d_spacenav/spnav_viewer_plugin.h>
 #else
@@ -78,23 +78,21 @@ const wxChar* EDA_3D_VIEWER_FRAME::m_logTrace = wxT( "KI_TRACE_EDA_3D_VIEWER" );
 
 BEGIN_EVENT_TABLE( EDA_3D_VIEWER_FRAME, KIWAY_PLAYER )
 
-    EVT_ACTIVATE( EDA_3D_VIEWER_FRAME::OnActivate )
-    EVT_SET_FOCUS( EDA_3D_VIEWER_FRAME::OnSetFocus )
+EVT_ACTIVATE( EDA_3D_VIEWER_FRAME::OnActivate )
+EVT_SET_FOCUS( EDA_3D_VIEWER_FRAME::OnSetFocus )
 
-    EVT_TOOL_RANGE( ID_START_COMMAND_3D, ID_MENU_COMMAND_END,
-                    EDA_3D_VIEWER_FRAME::Process_Special_Functions )
+EVT_TOOL_RANGE( ID_START_COMMAND_3D, ID_MENU_COMMAND_END, EDA_3D_VIEWER_FRAME::Process_Special_Functions )
 
-    EVT_MENU( wxID_CLOSE, EDA_3D_VIEWER_FRAME::Exit3DFrame )
-    EVT_MENU( ID_DISABLE_RAY_TRACING, EDA_3D_VIEWER_FRAME::onDisableRayTracing )
+EVT_MENU( wxID_CLOSE, EDA_3D_VIEWER_FRAME::Exit3DFrame )
+EVT_MENU( ID_DISABLE_RAY_TRACING, EDA_3D_VIEWER_FRAME::onDisableRayTracing )
 
-    EVT_CLOSE( EDA_3D_VIEWER_FRAME::OnCloseWindow )
+EVT_CLOSE( EDA_3D_VIEWER_FRAME::OnCloseWindow )
 END_EVENT_TABLE()
 
 
-EDA_3D_VIEWER_FRAME::EDA_3D_VIEWER_FRAME( KIWAY* aKiway, PCB_BASE_FRAME* aParent,
-                                          const wxString& aTitle, long style ) :
-        KIWAY_PLAYER( aKiway, aParent, FRAME_PCB_DISPLAY3D, aTitle, wxDefaultPosition,
-                      wxDefaultSize, style, QUALIFIED_VIEWER3D_FRAMENAME( aParent ), unityScale ),
+EDA_3D_VIEWER_FRAME::EDA_3D_VIEWER_FRAME( KIWAY* aKiway, PCB_BASE_FRAME* aParent, const wxString& aTitle, long style ) :
+        KIWAY_PLAYER( aKiway, aParent, FRAME_PCB_DISPLAY3D, aTitle, wxDefaultPosition, wxDefaultSize, style,
+                      QUALIFIED_VIEWER3D_FRAMENAME( aParent ), unityScale ),
         m_canvasHolder( nullptr ),
         m_canvas( nullptr ),
         m_currentCamera( m_trackBallCamera ),
@@ -129,9 +127,8 @@ EDA_3D_VIEWER_FRAME::EDA_3D_VIEWER_FRAME( KIWAY* aKiway, PCB_BASE_FRAME* aParent
 
     m_canvasHolder = new wxPanel( this, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxNO_BORDER );
 
-    m_canvas = new EDA_3D_CANVAS( m_canvasHolder, OGL_ATT_LIST::GetAttributesList( aaMode, true ),
-                                  m_boardAdapter, m_currentCamera,
-                                  PROJECT_PCB::Get3DCacheManager( &Prj() ) );
+    m_canvas = new EDA_3D_CANVAS( m_canvasHolder, OGL_ATT_LIST::GetAttributesList( aaMode, true ), m_boardAdapter,
+                                  m_currentCamera, PROJECT_PCB::Get3DCacheManager( &Prj() ) );
 
     wxBoxSizer* canvasSizer = new wxBoxSizer( wxVERTICAL );
     canvasSizer->Add( m_canvas, 1, wxEXPAND, 0 );
@@ -146,8 +143,8 @@ EDA_3D_VIEWER_FRAME::EDA_3D_VIEWER_FRAME( KIWAY* aKiway, PCB_BASE_FRAME* aParent
 
     // Create the manager
     m_toolManager = new TOOL_MANAGER;
-    m_toolManager->SetEnvironment( GetBoard(), nullptr, nullptr,
-                                   GetAppSettings<EDA_3D_VIEWER_SETTINGS>( "3d_viewer" ), this );
+    m_toolManager->SetEnvironment( GetBoard(), nullptr, nullptr, GetAppSettings<EDA_3D_VIEWER_SETTINGS>( "3d_viewer" ),
+                                   this );
 
     m_actions = new EDA_3D_ACTIONS();
     m_toolDispatcher = new TOOL_DISPATCHER( m_toolManager );
@@ -168,7 +165,8 @@ EDA_3D_VIEWER_FRAME::EDA_3D_VIEWER_FRAME( KIWAY* aKiway, PCB_BASE_FRAME* aParent
 
     ReCreateMenuBar();
 
-    m_toolbarSettings = Pgm().GetSettingsManager().GetToolbarSettings<EDA_3D_VIEWER_TOOLBAR_SETTINGS>( "3d_viewer-toolbars" );
+    m_toolbarSettings =
+            Pgm().GetSettingsManager().GetToolbarSettings<EDA_3D_VIEWER_TOOLBAR_SETTINGS>( "3d_viewer-toolbars" );
     configureToolbars();
     RecreateToolbars();
 
@@ -176,14 +174,16 @@ EDA_3D_VIEWER_FRAME::EDA_3D_VIEWER_FRAME( KIWAY* aKiway, PCB_BASE_FRAME* aParent
 
     m_auimgr.SetManagedWindow( this );
 
-    m_auimgr.AddPane( m_tbTopMain, EDA_PANE().HToolbar().Name( wxS( "TopMainToolbar" ) )
-                      .Top().Layer( 6 ) );
-    m_auimgr.AddPane( m_appearancePanel, EDA_PANE().Name( "LayersManager" )
-                      .Right().Layer( 3 )
-                      .Caption( _( "Appearance" ) ).PaneBorder( false )
-                      .MinSize( FromDIP( 180 ), -1 ).BestSize( FromDIP( 190 ), -1 ) );
-    m_auimgr.AddPane( m_canvasHolder, EDA_PANE().Canvas().Name( wxS( "DrawFrame" ) )
-                      .Center() );
+    m_auimgr.AddPane( m_tbTopMain, EDA_PANE().HToolbar().Name( wxS( "TopMainToolbar" ) ).Top().Layer( 6 ) );
+    m_auimgr.AddPane( m_appearancePanel, EDA_PANE()
+                                                 .Name( "LayersManager" )
+                                                 .Right()
+                                                 .Layer( 3 )
+                                                 .Caption( _( "Appearance" ) )
+                                                 .PaneBorder( false )
+                                                 .MinSize( FromDIP( 180 ), -1 )
+                                                 .BestSize( FromDIP( 190 ), -1 ) );
+    m_auimgr.AddPane( m_canvasHolder, EDA_PANE().Canvas().Name( wxS( "DrawFrame" ) ).Center() );
 
     wxAuiPaneInfo& layersManager = m_auimgr.GetPane( "LayersManager" );
 
@@ -200,7 +200,7 @@ EDA_3D_VIEWER_FRAME::EDA_3D_VIEWER_FRAME( KIWAY* aKiway, PCB_BASE_FRAME* aParent
 
     try
     {
-#if defined(__linux__) || defined(__FreeBSD__)
+#if defined( __linux__ ) || defined( __FreeBSD__ )
         m_spaceMouse = std::make_unique<SPNAV_VIEWER_PLUGIN>( m_canvas );
 #else
         m_spaceMouse = std::make_unique<NL_3D_VIEWER_PLUGIN>( m_canvas );
@@ -212,8 +212,7 @@ EDA_3D_VIEWER_FRAME::EDA_3D_VIEWER_FRAME( KIWAY* aKiway, PCB_BASE_FRAME* aParent
     }
     catch( ... )
     {
-        wxLogTrace( wxT( "KI_TRACE_NAVLIB" ),
-                    wxT( "Unknown exception during SpaceMouse initialization" ) );
+        wxLogTrace( wxT( "KI_TRACE_NAVLIB" ), wxT( "Unknown exception during SpaceMouse initialization" ) );
     }
 
     // Fixes bug in Windows (XP and possibly others) where the canvas requires the focus
@@ -256,62 +255,51 @@ void EDA_3D_VIEWER_FRAME::setupUIConditions()
 // Helper to define check conditions
 #define GridSizeCheck( x ) ACTION_CONDITIONS().Check( cond.GridSize( x ) )
 
-    auto raytracing =
-            [this]( const SELECTION& aSel [[maybe_unused]] )
-            {
-                return m_boardAdapter.m_Cfg->m_Render.engine != RENDER_ENGINE::OPENGL;
-            };
-    auto showMissingModels =
-            [this]( const SELECTION& aSel [[maybe_unused]] )
-            {
-                return m_boardAdapter.ShowMissingModels();
-            };
-    auto showTH =
-            [this]( const SELECTION& aSel [[maybe_unused]] )
-            {
-                return m_boardAdapter.m_Cfg->m_Render.show_footprints_normal;
-            };
-    auto showSMD =
-            [this]( const SELECTION& aSel [[maybe_unused]] )
-            {
-                return m_boardAdapter.m_Cfg->m_Render.show_footprints_insert;
-            };
-    auto showVirtual =
-            [this]( const SELECTION& aSel [[maybe_unused]] )
-            {
-                return m_boardAdapter.m_Cfg->m_Render.show_footprints_virtual;
-            };
-    auto show_NotInPosfile =
-            [this]( const SELECTION& aSel [[maybe_unused]] )
-            {
-                return m_boardAdapter.m_Cfg->m_Render.show_footprints_not_in_posfile;
-            };
-    auto show_DNP =
-            [this]( const SELECTION& aSel [[maybe_unused]] )
-            {
-                return m_boardAdapter.m_Cfg->m_Render.show_footprints_dnp;
-            };
-    auto showBBoxes =
-            [this]( const SELECTION& aSel [[maybe_unused]] )
-            {
-                return m_boardAdapter.m_Cfg->m_Render.show_model_bbox;
-            };
-    auto showNavig =
-            [this]( const SELECTION& aSel [[maybe_unused]] )
-            {
-                return m_boardAdapter.m_Cfg->m_Render.show_navigator;
-            };
-    auto ortho =
-            [this]( const SELECTION& )
-            {
-                return m_currentCamera.GetProjection() == PROJECTION_TYPE::ORTHO;
-            };
+    auto raytracing = [this]( const SELECTION& aSel [[maybe_unused]] )
+    {
+        return m_boardAdapter.m_Cfg->m_Render.engine != RENDER_ENGINE::OPENGL;
+    };
+    auto showMissingModels = [this]( const SELECTION& aSel [[maybe_unused]] )
+    {
+        return m_boardAdapter.ShowMissingModels();
+    };
+    auto showTH = [this]( const SELECTION& aSel [[maybe_unused]] )
+    {
+        return m_boardAdapter.m_Cfg->m_Render.show_footprints_normal;
+    };
+    auto showSMD = [this]( const SELECTION& aSel [[maybe_unused]] )
+    {
+        return m_boardAdapter.m_Cfg->m_Render.show_footprints_insert;
+    };
+    auto showVirtual = [this]( const SELECTION& aSel [[maybe_unused]] )
+    {
+        return m_boardAdapter.m_Cfg->m_Render.show_footprints_virtual;
+    };
+    auto show_NotInPosfile = [this]( const SELECTION& aSel [[maybe_unused]] )
+    {
+        return m_boardAdapter.m_Cfg->m_Render.show_footprints_not_in_posfile;
+    };
+    auto show_DNP = [this]( const SELECTION& aSel [[maybe_unused]] )
+    {
+        return m_boardAdapter.m_Cfg->m_Render.show_footprints_dnp;
+    };
+    auto showBBoxes = [this]( const SELECTION& aSel [[maybe_unused]] )
+    {
+        return m_boardAdapter.m_Cfg->m_Render.show_model_bbox;
+    };
+    auto showNavig = [this]( const SELECTION& aSel [[maybe_unused]] )
+    {
+        return m_boardAdapter.m_Cfg->m_Render.show_navigator;
+    };
+    auto ortho = [this]( const SELECTION& )
+    {
+        return m_currentCamera.GetProjection() == PROJECTION_TYPE::ORTHO;
+    };
 
-    auto appearances =
-            [this]( const SELECTION& aSel [[maybe_unused]] )
-            {
-                return m_boardAdapter.m_Cfg->m_AuiPanels.show_layer_manager;
-            };
+    auto appearances = [this]( const SELECTION& aSel [[maybe_unused]] )
+    {
+        return m_boardAdapter.m_Cfg->m_AuiPanels.show_layer_manager;
+    };
 
     mgr->SetConditions( EDA_3D_ACTIONS::toggleRaytacing, ACTION_CONDITIONS().Check( raytracing ) );
     mgr->SetConditions( EDA_3D_ACTIONS::toggleShowMissingModels, ACTION_CONDITIONS().Check( showMissingModels ) );
@@ -319,8 +307,7 @@ void EDA_3D_VIEWER_FRAME::setupUIConditions()
     mgr->SetConditions( EDA_3D_ACTIONS::showTHT, ACTION_CONDITIONS().Check( showTH ) );
     mgr->SetConditions( EDA_3D_ACTIONS::showSMD, ACTION_CONDITIONS().Check( showSMD ) );
     mgr->SetConditions( EDA_3D_ACTIONS::showVirtual, ACTION_CONDITIONS().Check( showVirtual ) );
-    mgr->SetConditions( EDA_3D_ACTIONS::showNotInPosFile,
-                        ACTION_CONDITIONS().Check( show_NotInPosfile ) );
+    mgr->SetConditions( EDA_3D_ACTIONS::showNotInPosFile, ACTION_CONDITIONS().Check( show_NotInPosfile ) );
     mgr->SetConditions( EDA_3D_ACTIONS::showDNP, ACTION_CONDITIONS().Check( show_DNP ) );
 
     mgr->SetConditions( EDA_3D_ACTIONS::showBBoxes, ACTION_CONDITIONS().Check( showBBoxes ) );
@@ -333,8 +320,7 @@ void EDA_3D_VIEWER_FRAME::setupUIConditions()
     mgr->SetConditions( EDA_3D_ACTIONS::show1mmGrid, GridSizeCheck( GRID3D_TYPE::GRID_1MM ) );
     mgr->SetConditions( EDA_3D_ACTIONS::toggleOrtho, ACTION_CONDITIONS().Check( ortho ) );
 
-    mgr->SetConditions( EDA_3D_ACTIONS::showLayersManager,
-                        ACTION_CONDITIONS().Check( appearances ) );
+    mgr->SetConditions( EDA_3D_ACTIONS::showLayersManager, ACTION_CONDITIONS().Check( appearances ) );
 
 #undef GridSizeCheck
 }
@@ -353,7 +339,7 @@ bool EDA_3D_VIEWER_FRAME::TryBefore( wxEvent& aEvent )
     if( wxGetKeyState( WXK_TAB ) )
 #else
     if( ( aEvent.GetEventType() == wxEVT_CHAR || aEvent.GetEventType() == wxEVT_CHAR_HOOK )
-            && static_cast<wxKeyEvent&>( aEvent ).GetKeyCode() == WXK_TAB )
+        && static_cast<wxKeyEvent&>( aEvent ).GetKeyCode() == WXK_TAB )
 #endif
     {
         if( !s_presetSwitcherShown && wxGetKeyState( PRESET_SWITCH_KEY ) )
@@ -475,7 +461,7 @@ void EDA_3D_VIEWER_FRAME::refreshRender()
 }
 
 
-void EDA_3D_VIEWER_FRAME::Exit3DFrame( wxCommandEvent &event [[maybe_unused]] )
+void EDA_3D_VIEWER_FRAME::Exit3DFrame( wxCommandEvent& event [[maybe_unused]] )
 {
     wxLogTrace( m_logTrace, wxT( "EDA_3D_VIEWER_FRAME::Exit3DFrame" ) );
 
@@ -501,7 +487,7 @@ bool EDA_3D_VIEWER_FRAME::canCloseWindow( wxCloseEvent& aCloseEvent )
 }
 
 
-void EDA_3D_VIEWER_FRAME::OnCloseWindow( wxCloseEvent &event )
+void EDA_3D_VIEWER_FRAME::OnCloseWindow( wxCloseEvent& event )
 {
     wxLogTrace( m_logTrace, wxT( "EDA_3D_VIEWER_FRAME::OnCloseWindow" ) );
 
@@ -518,7 +504,7 @@ void EDA_3D_VIEWER_FRAME::OnCloseWindow( wxCloseEvent &event )
 }
 
 
-void EDA_3D_VIEWER_FRAME::Process_Special_Functions( wxCommandEvent &event )
+void EDA_3D_VIEWER_FRAME::Process_Special_Functions( wxCommandEvent& event )
 {
     if( m_canvas == nullptr )
         return;
@@ -540,9 +526,7 @@ void EDA_3D_VIEWER_FRAME::Process_Special_Functions( wxCommandEvent &event )
         return;
     }
 
-    default:
-        wxFAIL_MSG( wxT( "Invalid event in EDA_3D_VIEWER_FRAME::Process_Special_Functions()" ) );
-        return;
+    default: wxFAIL_MSG( wxT( "Invalid event in EDA_3D_VIEWER_FRAME::Process_Special_Functions()" ) ); return;
     }
 }
 
@@ -556,7 +540,7 @@ void EDA_3D_VIEWER_FRAME::onDisableRayTracing( wxCommandEvent& aEvent [[maybe_un
 }
 
 
-void EDA_3D_VIEWER_FRAME::OnActivate( wxActivateEvent &aEvent )
+void EDA_3D_VIEWER_FRAME::OnActivate( wxActivateEvent& aEvent )
 {
     wxLogTrace( m_logTrace, wxT( "EDA_3D_VIEWER_FRAME::OnActivate" ) );
 
@@ -588,7 +572,7 @@ void EDA_3D_VIEWER_FRAME::OnSetFocus( wxFocusEvent& aEvent )
 }
 
 
-void EDA_3D_VIEWER_FRAME::LoadSettings( APP_SETTINGS_BASE *aCfg )
+void EDA_3D_VIEWER_FRAME::LoadSettings( APP_SETTINGS_BASE* aCfg )
 {
     EDA_BASE_FRAME::LoadSettings( aCfg );
 
@@ -616,8 +600,7 @@ void EDA_3D_VIEWER_FRAME::LoadSettings( APP_SETTINGS_BASE *aCfg )
 
             if( !cfg->FindPreset( legacyColorsPresetName ) )
             {
-                cfg->m_LayerPresets.emplace_back( legacyColorsPresetName,
-                                                  GetAdapter().GetDefaultVisibleLayers(),
+                cfg->m_LayerPresets.emplace_back( legacyColorsPresetName, GetAdapter().GetDefaultVisibleLayers(),
                                                   GetAdapter().GetDefaultColors() );
             }
 
@@ -632,15 +615,15 @@ void EDA_3D_VIEWER_FRAME::LoadSettings( APP_SETTINGS_BASE *aCfg )
 }
 
 
-void EDA_3D_VIEWER_FRAME::SaveSettings( APP_SETTINGS_BASE *aCfg [[maybe_unused]] )
+void EDA_3D_VIEWER_FRAME::SaveSettings( APP_SETTINGS_BASE* aCfg [[maybe_unused]] )
 {
     EDA_BASE_FRAME::SaveSettings( GetAppSettings<EDA_3D_VIEWER_SETTINGS>( "3d_viewer" ) );
 
     if( EDA_3D_VIEWER_SETTINGS* cfg = GetAppSettings<EDA_3D_VIEWER_SETTINGS>( "3d_viewer" ) )
     {
-        cfg->m_AuiPanels.right_panel_width    = m_appearancePanel->GetSize().x;
+        cfg->m_AuiPanels.right_panel_width = m_appearancePanel->GetSize().x;
 
-        cfg->m_Camera.animation_enabled       = m_canvas->GetAnimationEnabled();
+        cfg->m_Camera.animation_enabled = m_canvas->GetAnimationEnabled();
         cfg->m_Camera.moving_speed_multiplier = m_canvas->GetMovingSpeedMultiplier();
         cfg->m_Viewer.projection_mode = m_canvas->GetProjectionMode();
     }
@@ -744,7 +727,7 @@ wxImage EDA_3D_VIEWER_FRAME::captureCurrentViewScreenshot()
     // Ensure we have the latest 3D view (remember 3D view is buffered)
     // Also ensure any highlighted item is not highlighted when creating screen shot
     EDA_3D_VIEWER_SETTINGS::RENDER_SETTINGS& cfg = m_boardAdapter.m_Cfg->m_Render;
-    bool original_highlight = cfg.highlight_on_rollover;
+    bool                                     original_highlight = cfg.highlight_on_rollover;
     cfg.highlight_on_rollover = false;
 
     if( m_canvas )
@@ -800,14 +783,12 @@ bool EDA_3D_VIEWER_FRAME::getExportFileName( EDA_3D_VIEWER_EXPORT_FORMAT& aForma
         m_defaultSaveScreenshotFileName = Parent()->Prj().GetProjectFullName();
 
     // Set default extension based on current format
-    const wxString defaultExt = ( aFormat == EDA_3D_VIEWER_EXPORT_FORMAT::JPEG ) ?
-                                FILEEXT::JpegFileExtension : FILEEXT::PngFileExtension;
+    const wxString defaultExt =
+            ( aFormat == EDA_3D_VIEWER_EXPORT_FORMAT::JPEG ) ? FILEEXT::JpegFileExtension : FILEEXT::PngFileExtension;
     m_defaultSaveScreenshotFileName.SetExt( defaultExt );
 
-    wxFileDialog dlg( this, _( "3D Image File Name" ),
-                      m_defaultSaveScreenshotFileName.GetPath(),
-                      m_defaultSaveScreenshotFileName.GetFullName(), wildcard,
-                      wxFD_SAVE | wxFD_OVERWRITE_PROMPT );
+    wxFileDialog dlg( this, _( "3D Image File Name" ), m_defaultSaveScreenshotFileName.GetPath(),
+                      m_defaultSaveScreenshotFileName.GetFullName(), wildcard, wxFD_SAVE | wxFD_OVERWRITE_PROMPT );
 
     KIPLATFORM::UI::AllowNetworkFileSystems( &dlg );
 
@@ -820,16 +801,16 @@ bool EDA_3D_VIEWER_FRAME::getExportFileName( EDA_3D_VIEWER_EXPORT_FORMAT& aForma
     m_defaultSaveScreenshotFileName = dlg.GetPath();
 
     // Determine format based on file extension first
-    wxString fileExt = m_defaultSaveScreenshotFileName.GetExt().Lower();
+    wxString                    fileExt = m_defaultSaveScreenshotFileName.GetExt().Lower();
     EDA_3D_VIEWER_EXPORT_FORMAT detectedFormat = aFormat;
-    bool formatDetected = false;
+    bool                        formatDetected = false;
 
-    if( fileExt == wxT("jpg") || fileExt == wxT("jpeg") )
+    if( fileExt == wxT( "jpg" ) || fileExt == wxT( "jpeg" ) )
     {
         detectedFormat = EDA_3D_VIEWER_EXPORT_FORMAT::JPEG;
         formatDetected = true;
     }
-    else if( fileExt == wxT("png") )
+    else if( fileExt == wxT( "png" ) )
     {
         detectedFormat = EDA_3D_VIEWER_EXPORT_FORMAT::PNG;
         formatDetected = true;
@@ -839,12 +820,11 @@ bool EDA_3D_VIEWER_FRAME::getExportFileName( EDA_3D_VIEWER_EXPORT_FORMAT& aForma
     if( !formatDetected )
     {
         int filterIndex = dlg.GetFilterIndex();
-        detectedFormat = ( filterIndex == 0 ) ? EDA_3D_VIEWER_EXPORT_FORMAT::JPEG :
-                                               EDA_3D_VIEWER_EXPORT_FORMAT::PNG;
+        detectedFormat = ( filterIndex == 0 ) ? EDA_3D_VIEWER_EXPORT_FORMAT::JPEG : EDA_3D_VIEWER_EXPORT_FORMAT::PNG;
 
         // Append appropriate extension
-        const wxString ext = ( detectedFormat == EDA_3D_VIEWER_EXPORT_FORMAT::JPEG ) ?
-                            FILEEXT::JpegFileExtension : FILEEXT::PngFileExtension;
+        const wxString ext = ( detectedFormat == EDA_3D_VIEWER_EXPORT_FORMAT::JPEG ) ? FILEEXT::JpegFileExtension
+                                                                                     : FILEEXT::PngFileExtension;
         m_defaultSaveScreenshotFileName.SetExt( ext );
     }
 
@@ -857,8 +837,7 @@ bool EDA_3D_VIEWER_FRAME::getExportFileName( EDA_3D_VIEWER_EXPORT_FORMAT& aForma
     if( !fn.IsDirWritable() )
     {
         wxString msg;
-        msg.Printf( _( "Insufficient permissions to save file '%s'." ),
-                   m_defaultSaveScreenshotFileName.GetFullPath() );
+        msg.Printf( _( "Insufficient permissions to save file '%s'." ), m_defaultSaveScreenshotFileName.GetFullPath() );
         wxMessageBox( msg, _( "Error" ), wxOK | wxICON_ERROR, this );
         return false;
     }
@@ -870,16 +849,17 @@ bool EDA_3D_VIEWER_FRAME::getExportFileName( EDA_3D_VIEWER_EXPORT_FORMAT& aForma
 
 wxImage EDA_3D_VIEWER_FRAME::captureScreenshot( const wxSize& aSize )
 {
-    TRACK_BALL    camera  = m_trackBallCamera;
+    TRACK_BALL camera = m_trackBallCamera;
     camera.SetCurWindowSize( aSize );
 
     EDA_3D_VIEWER_SETTINGS* cfg = GetAppSettings<EDA_3D_VIEWER_SETTINGS>( "3d_viewer" );
     EDA_3D_VIEWER_SETTINGS* backupCfg = m_boardAdapter.m_Cfg;
 
-    auto configRestorer = std::unique_ptr<void, std::function<void(void*)>>(
-        reinterpret_cast<void*>(1),
-        [&](void*) { m_boardAdapter.m_Cfg = backupCfg; }
-    );
+    auto configRestorer = std::unique_ptr<void, std::function<void( void* )>>( reinterpret_cast<void*>( 1 ),
+                                                                               [&]( void* )
+                                                                               {
+                                                                                   m_boardAdapter.m_Cfg = backupCfg;
+                                                                               } );
 
     if( cfg )
         m_boardAdapter.m_Cfg = cfg;
@@ -900,7 +880,8 @@ void EDA_3D_VIEWER_FRAME::setupRenderingConfig( BOARD_ADAPTER& aAdapter )
 }
 
 
-wxImage EDA_3D_VIEWER_FRAME::captureRaytracingScreenshot( BOARD_ADAPTER& aAdapter, TRACK_BALL& aCamera, const wxSize& aSize )
+wxImage EDA_3D_VIEWER_FRAME::captureRaytracingScreenshot( BOARD_ADAPTER& aAdapter, TRACK_BALL& aCamera,
+                                                          const wxSize& aSize )
 {
     BOARD_ADAPTER tempadapter;
     tempadapter.SetBoard( GetBoard() );
@@ -912,10 +893,11 @@ wxImage EDA_3D_VIEWER_FRAME::captureRaytracingScreenshot( BOARD_ADAPTER& aAdapte
     RENDER_3D_RAYTRACE_RAM raytrace( tempadapter, aCamera );
     raytrace.SetCurWindowSize( aSize );
 
-    while( raytrace.Redraw( false ) );
+    while( raytrace.Redraw( false ) )
+        ;
 
     uint8_t* rgbaBuffer = raytrace.GetBuffer();
-    wxSize   realSize   = raytrace.GetRealBufferSize();
+    wxSize   realSize = raytrace.GetRealBufferSize();
 
     if( !rgbaBuffer )
         return wxImage();
@@ -928,24 +910,24 @@ wxImage EDA_3D_VIEWER_FRAME::convertRGBAToImage( uint8_t* aRGBABuffer, const wxS
 {
     const unsigned int wxh = aRealSize.x * aRealSize.y;
 
-    unsigned char* rgbBuffer   = (unsigned char*) malloc( wxh * 3 );
+    unsigned char* rgbBuffer = (unsigned char*) malloc( wxh * 3 );
     unsigned char* alphaBuffer = (unsigned char*) malloc( wxh );
 
-    unsigned char* rgbaPtr  = aRGBABuffer;
-    unsigned char* rgbPtr   = rgbBuffer;
+    unsigned char* rgbaPtr = aRGBABuffer;
+    unsigned char* rgbPtr = rgbBuffer;
     unsigned char* alphaPtr = alphaBuffer;
 
     for( int y = 0; y < aRealSize.y; y++ )
     {
         for( int x = 0; x < aRealSize.x; x++ )
         {
-            rgbPtr[0]   = rgbaPtr[0];
-            rgbPtr[1]   = rgbaPtr[1];
-            rgbPtr[2]   = rgbaPtr[2];
+            rgbPtr[0] = rgbaPtr[0];
+            rgbPtr[1] = rgbaPtr[1];
+            rgbPtr[2] = rgbaPtr[2];
             alphaPtr[0] = rgbaPtr[3];
 
-            rgbaPtr  += 4;
-            rgbPtr   += 3;
+            rgbaPtr += 4;
+            rgbPtr += 3;
             alphaPtr += 1;
         }
     }
@@ -958,11 +940,12 @@ wxImage EDA_3D_VIEWER_FRAME::convertRGBAToImage( uint8_t* aRGBABuffer, const wxS
 }
 
 
-wxImage EDA_3D_VIEWER_FRAME::captureOpenGLScreenshot( BOARD_ADAPTER& aAdapter, TRACK_BALL& aCamera, const wxSize& aSize )
+wxImage EDA_3D_VIEWER_FRAME::captureOpenGLScreenshot( BOARD_ADAPTER& aAdapter, TRACK_BALL& aCamera,
+                                                      const wxSize& aSize )
 {
     EDA_3D_VIEWER_SETTINGS* cfg = aAdapter.m_Cfg;
-    ANTIALIASING_MODE aaMode = cfg ? static_cast<ANTIALIASING_MODE>( cfg->m_Render.opengl_AA_mode )
-                                   : ANTIALIASING_MODE::AA_NONE;
+    ANTIALIASING_MODE       aaMode =
+            cfg ? static_cast<ANTIALIASING_MODE>( cfg->m_Render.opengl_AA_mode ) : ANTIALIASING_MODE::AA_NONE;
 
     wxFrame temp( this, wxID_ANY, wxEmptyString, wxDefaultPosition, aSize, wxFRAME_NO_TASKBAR );
     temp.Hide();
@@ -973,10 +956,8 @@ wxImage EDA_3D_VIEWER_FRAME::captureOpenGLScreenshot( BOARD_ADAPTER& aAdapter, T
     tempadapter.CreateLayers( nullptr );
     tempadapter.Set3dCacheManager( aAdapter.Get3dCacheManager() );
 
-    auto canvas = std::make_unique<EDA_3D_CANVAS>( &temp,
-                                               OGL_ATT_LIST::GetAttributesList( aaMode, true ),
-                                               tempadapter, aCamera,
-                                               aAdapter.Get3dCacheManager() );
+    auto canvas = std::make_unique<EDA_3D_CANVAS>( &temp, OGL_ATT_LIST::GetAttributesList( aaMode, true ), tempadapter,
+                                                   aCamera, aAdapter.Get3dCacheManager() );
 
     canvas->SetSize( aSize );
     configureCanvas( canvas, cfg );
@@ -984,8 +965,8 @@ wxImage EDA_3D_VIEWER_FRAME::captureOpenGLScreenshot( BOARD_ADAPTER& aAdapter, T
 
     // Temporarily disable highlight during screenshot
     EDA_3D_VIEWER_SETTINGS::RENDER_SETTINGS& renderCfg = aAdapter.m_Cfg->m_Render;
-    bool original_highlight = renderCfg.highlight_on_rollover;
-    bool original_navigator = renderCfg.show_navigator;
+    bool                                     original_highlight = renderCfg.highlight_on_rollover;
+    bool                                     original_navigator = renderCfg.show_navigator;
     renderCfg.show_navigator = false;
     renderCfg.highlight_on_rollover = false;
 
@@ -1014,7 +995,8 @@ void EDA_3D_VIEWER_FRAME::configureCanvas( std::unique_ptr<EDA_3D_CANVAS>& aCanv
 }
 
 
-void EDA_3D_VIEWER_FRAME::saveOrCopyImage( const wxImage& aScreenshotImage, EDA_3D_VIEWER_EXPORT_FORMAT aFormat, const wxString& aFullFileName )
+void EDA_3D_VIEWER_FRAME::saveOrCopyImage( const wxImage& aScreenshotImage, EDA_3D_VIEWER_EXPORT_FORMAT aFormat,
+                                           const wxString& aFullFileName )
 {
     if( aFormat == EDA_3D_VIEWER_EXPORT_FORMAT::CLIPBOARD )
     {
@@ -1029,7 +1011,7 @@ void EDA_3D_VIEWER_FRAME::saveOrCopyImage( const wxImage& aScreenshotImage, EDA_
 
 void EDA_3D_VIEWER_FRAME::copyImageToClipboard( const wxImage& aScreenshotImage )
 {
-    wxBitmap bitmap( aScreenshotImage );
+    wxBitmap  bitmap( aScreenshotImage );
     wxLogNull doNotLog;
 
     if( wxTheClipboard->Open() )
@@ -1045,7 +1027,8 @@ void EDA_3D_VIEWER_FRAME::copyImageToClipboard( const wxImage& aScreenshotImage 
 }
 
 
-void EDA_3D_VIEWER_FRAME::saveImageToFile( const wxImage& aScreenshotImage, EDA_3D_VIEWER_EXPORT_FORMAT aFormat, const wxString& aFullFileName )
+void EDA_3D_VIEWER_FRAME::saveImageToFile( const wxImage& aScreenshotImage, EDA_3D_VIEWER_EXPORT_FORMAT aFormat,
+                                           const wxString& aFullFileName )
 {
     bool fmt_is_jpeg = ( aFormat == EDA_3D_VIEWER_EXPORT_FORMAT::JPEG );
 

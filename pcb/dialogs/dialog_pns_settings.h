@@ -24,7 +24,8 @@
 
 #include "dialog_pns_settings_base.h"
 
-namespace PNS {
+namespace PNS
+{
 class ROUTING_SETTINGS;
 }
 

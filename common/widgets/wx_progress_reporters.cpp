@@ -120,8 +120,8 @@ bool WX_PROGRESS_REPORTER::updateUI()
 
 GAUGE_PROGRESS_REPORTER::GAUGE_PROGRESS_REPORTER( wxWindow* aParent, int aNumPhases ) :
         PROGRESS_REPORTER_BASE( aNumPhases ),
-        wxGauge( aParent, wxID_ANY, 1000, wxDefaultPosition, wxDefaultSize, wxGA_HORIZONTAL,
-                 wxDefaultValidator, wxGaugeNameStr )
+        wxGauge( aParent, wxID_ANY, 1000, wxDefaultPosition, wxDefaultSize, wxGA_HORIZONTAL, wxDefaultValidator,
+                 wxGaugeNameStr )
 {
 }
 
@@ -137,5 +137,5 @@ bool GAUGE_PROGRESS_REPORTER::updateUI()
 
     DrainPendingEvents( wxEVT_CATEGORY_UI );
 
-    return true;  // No cancel button on a wxGauge
+    return true; // No cancel button on a wxGauge
 }

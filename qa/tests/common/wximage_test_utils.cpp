@@ -31,8 +31,8 @@ bool IsImagePixelOfColor( const wxImage& aImage, int aX, int aY, const KIGFX::CO
 
     if( imageSize.x < aX || imageSize.y < aY )
     {
-        BOOST_TEST_INFO( "Pixel (" << aX << ", " << aY << "is not in image of size (" << imageSize.x
-                                   << ", " << imageSize.y << ")" );
+        BOOST_TEST_INFO( "Pixel (" << aX << ", " << aY << "is not in image of size (" << imageSize.x << ", "
+                                   << imageSize.y << ")" );
         return false;
     }
 
@@ -44,8 +44,8 @@ bool IsImagePixelOfColor( const wxImage& aImage, int aX, int aY, const KIGFX::CO
 
     if( !KI_TEST::IsColorNearHex( aColor, r, g, b, a ) )
     {
-        BOOST_TEST_INFO( "Colour doesn't match: got rgba(" << r << ", " << g << ", " << b << ", "
-                                                           << a << "), expected " << aColor );
+        BOOST_TEST_INFO( "Colour doesn't match: got rgba(" << r << ", " << g << ", " << b << ", " << a << "), expected "
+                                                           << aColor );
         return false;
     }
 
@@ -57,9 +57,8 @@ bool ImagesHaveSamePixels( const wxImage& aImgA, const wxImage& aImgB )
 {
     if( aImgA.GetSize() != aImgB.GetSize() )
     {
-        BOOST_TEST_INFO( "Image sizes differ: " << aImgA.GetSize().GetWidth() << "x"
-                                                << aImgA.GetSize().GetHeight() << " vs "
-                                                << aImgB.GetSize().GetWidth() << "x"
+        BOOST_TEST_INFO( "Image sizes differ: " << aImgA.GetSize().GetWidth() << "x" << aImgA.GetSize().GetHeight()
+                                                << " vs " << aImgB.GetSize().GetWidth() << "x"
                                                 << aImgB.GetSize().GetHeight() );
         return false;
     }

@@ -105,7 +105,7 @@ BOOST_AUTO_TEST_CASE( DuplicatePinMatchingPreservesStoredOrder )
 
     for( SCH_ITEM* item : m_schematic->RootScreen()->Items().OfType( SCH_SYMBOL_T ) )
     {
-        auto* candidate = static_cast<SCH_SYMBOL*>( item );
+        auto*              candidate = static_cast<SCH_SYMBOL*>( item );
         std::set<wxString> numbers;
 
         for( const auto& pin : candidate->GetRawPins() )
@@ -126,18 +126,19 @@ BOOST_AUTO_TEST_CASE( DuplicatePinMatchingPreservesStoredOrder )
     pins.emplace_back( static_cast<SCH_PIN*>( pins.front()->Duplicate( false ) ) );
 
     // Oppose allocation order so the saved order cannot pass by allocator coincidence.
-    const auto opposeAllocationOrder =
-            [&]
-            {
-                std::sort( pins.begin(), pins.end(), []( const auto& a, const auto& b )
-                           { return std::less<SCH_PIN*>{}( b.get(), a.get() ); } );
-            };
+    const auto opposeAllocationOrder = [&]
+    {
+        std::sort( pins.begin(), pins.end(),
+                   []( const auto& a, const auto& b )
+                   {
+                       return std::less<SCH_PIN*>{}( b.get(), a.get() );
+                   } );
+    };
 
-    const auto numbered =
-            [&]( const auto& pin )
-            {
-                return pin->GetNumber() == number;
-            };
+    const auto numbered = [&]( const auto& pin )
+    {
+        return pin->GetNumber() == number;
+    };
 
     opposeAllocationOrder();
     const KIID expected = ( *std::find_if( pins.begin(), pins.end(), numbered ) )->m_Uuid;
@@ -155,7 +156,7 @@ BOOST_AUTO_TEST_CASE( DuplicatePinMatchingPreservesStoredOrder )
     opposeAllocationOrder();
     const std::vector<SCH_PIN*> libraryPins = symbol->GetLibSymbolRef()->GetGraphicalPins( ALL_UNITS, ALL_BODY_STYLES );
     BOOST_REQUIRE_EQUAL( libraryPins.size(), pins.size() );
-    const wxString commonNumber = libraryPins.front()->GetNumber();
+    const wxString                 commonNumber = libraryPins.front()->GetNumber();
     std::map<const SCH_PIN*, KIID> expectedMapping;
 
     for( size_t i = 0; i < pins.size(); ++i )
@@ -224,10 +225,10 @@ BOOST_AUTO_TEST_CASE( SchSymbolVariantTest )
 
     // Test a value field variant change.
     BOOST_CHECK( symbol->GetField( FIELD_T::VALUE )->GetShownText( &m_schematic->Hierarchy()[0], INTERNAL )
-                    == wxS( "1K" ) );
+                 == wxS( "1K" ) );
     symbol->GetField( FIELD_T::VALUE )->SetText( wxS( "10K" ), &m_schematic->Hierarchy()[0], variantName );
     BOOST_CHECK( symbol->GetField( FIELD_T::VALUE )->GetShownText( &m_schematic->Hierarchy()[0], INTERNAL, variantName )
-                    == wxS( "10K" ) );
+                 == wxS( "10K" ) );
     // BOOST_CHECK( symbol->GetFieldText( FIELD_T::VALUE, &m_schematic->Hierarchy()[0], variantName ) == wxS( "10K" ) );
 }
 
@@ -298,8 +299,7 @@ BOOST_AUTO_TEST_CASE( UndoSwapItemDataRestoresUnitPinDisplayState )
     {
         SCH_SYMBOL* candidate = static_cast<SCH_SYMBOL*>( item );
 
-        if( candidate->GetRef( &sheet, false ) == wxS( "U1" )
-            && candidate->GetUnitSelection( &sheet ) == 1 )
+        if( candidate->GetRef( &sheet, false ) == wxS( "U1" ) && candidate->GetUnitSelection( &sheet ) == 1 )
         {
             symbol = candidate;
             break;
@@ -308,16 +308,15 @@ BOOST_AUTO_TEST_CASE( UndoSwapItemDataRestoresUnitPinDisplayState )
 
     BOOST_REQUIRE( symbol );
 
-    auto pinNumbers =
-            []( const std::vector<SCH_PIN*>& aPins )
-            {
-                std::set<wxString> numbers;
+    auto pinNumbers = []( const std::vector<SCH_PIN*>& aPins )
+    {
+        std::set<wxString> numbers;
 
-                for( SCH_PIN* pin : aPins )
-                    numbers.insert( pin->GetNumber() );
+        for( SCH_PIN* pin : aPins )
+            numbers.insert( pin->GetNumber() );
 
-                return numbers;
-            };
+        return numbers;
+    };
 
     const std::set<wxString> unitAPins = { wxS( "1" ), wxS( "2" ), wxS( "3" ) };
     const std::set<wxString> unitBPins = { wxS( "5" ), wxS( "6" ), wxS( "7" ) };
@@ -463,7 +462,7 @@ BOOST_AUTO_TEST_CASE( TextVariableVARIANT )
 
     // Test that ${VARIANT} resolves to the current variant name
     wxString token = wxS( "VARIANT" );
-    bool resolved = m_schematic->ResolveTextVar( &m_schematic->Hierarchy()[0], &token, 0 );
+    bool     resolved = m_schematic->ResolveTextVar( &m_schematic->Hierarchy()[0], &token, 0 );
     BOOST_CHECK( resolved );
     BOOST_CHECK_EQUAL( token, variantName );
 
@@ -506,7 +505,7 @@ BOOST_AUTO_TEST_CASE( TextVariableVARIANT_DESC )
 
     // Test that ${VARIANT_DESC} resolves to the variant description
     wxString token = wxS( "VARIANT_DESC" );
-    bool resolved = m_schematic->ResolveTextVar( &m_schematic->Hierarchy()[0], &token, 0 );
+    bool     resolved = m_schematic->ResolveTextVar( &m_schematic->Hierarchy()[0], &token, 0 );
     BOOST_CHECK( resolved );
     BOOST_CHECK_EQUAL( token, description );
 
@@ -551,8 +550,9 @@ BOOST_AUTO_TEST_CASE( RenameVariantPreservesData )
 
     // Verify the data is set
     BOOST_CHECK( symbol->GetDNP( &m_schematic->Hierarchy()[0], oldName ) );
-    BOOST_CHECK_EQUAL( symbol->GetField( FIELD_T::VALUE )->GetShownText( &m_schematic->Hierarchy()[0],
-                                                                         INTERNAL, oldName ), wxS( "100K" ) );
+    BOOST_CHECK_EQUAL(
+            symbol->GetField( FIELD_T::VALUE )->GetShownText( &m_schematic->Hierarchy()[0], INTERNAL, oldName ),
+            wxS( "100K" ) );
 
     // Rename the variant
     m_schematic->RenameVariant( oldName, newName, nullptr );
@@ -571,8 +571,9 @@ BOOST_AUTO_TEST_CASE( RenameVariantPreservesData )
 
     // Verify symbol variant data was preserved
     BOOST_CHECK( symbol->GetDNP( &m_schematic->Hierarchy()[0], newName ) );
-    BOOST_CHECK_EQUAL( symbol->GetField( FIELD_T::VALUE )->GetShownText( &m_schematic->Hierarchy()[0],
-                                                                         INTERNAL, newName ), wxS( "100K" ) );
+    BOOST_CHECK_EQUAL(
+            symbol->GetField( FIELD_T::VALUE )->GetShownText( &m_schematic->Hierarchy()[0], INTERNAL, newName ),
+            wxS( "100K" ) );
 }
 
 
@@ -623,8 +624,9 @@ BOOST_AUTO_TEST_CASE( CopyVariantCreatesIndependentCopy )
     BOOST_CHECK( symbol->GetExcludedFromBOM( &m_schematic->Hierarchy()[0], copyVariant ) );
     BOOST_CHECK( symbol->GetExcludedFromBoard( &m_schematic->Hierarchy()[0], copyVariant ) );
     BOOST_CHECK( symbol->GetExcludedFromPosFiles( &m_schematic->Hierarchy()[0], copyVariant ) );
-    BOOST_CHECK_EQUAL( symbol->GetField( FIELD_T::VALUE )->GetShownText( &m_schematic->Hierarchy()[0],
-                                                                         INTERNAL, copyVariant ), wxS( "47K" ) );
+    BOOST_CHECK_EQUAL(
+            symbol->GetField( FIELD_T::VALUE )->GetShownText( &m_schematic->Hierarchy()[0], INTERNAL, copyVariant ),
+            wxS( "47K" ) );
 
     // Modify the copy and verify source is unchanged
     symbol->SetDNP( false, &m_schematic->Hierarchy()[0], copyVariant );
@@ -632,13 +634,15 @@ BOOST_AUTO_TEST_CASE( CopyVariantCreatesIndependentCopy )
 
     // Source should still have original values
     BOOST_CHECK( symbol->GetDNP( &m_schematic->Hierarchy()[0], sourceVariant ) );
-    BOOST_CHECK_EQUAL( symbol->GetField( FIELD_T::VALUE )->GetShownText( &m_schematic->Hierarchy()[0],
-                                                                         INTERNAL, sourceVariant ), wxS( "47K" ) );
+    BOOST_CHECK_EQUAL(
+            symbol->GetField( FIELD_T::VALUE )->GetShownText( &m_schematic->Hierarchy()[0], INTERNAL, sourceVariant ),
+            wxS( "47K" ) );
 
     // Copy should have modified values
     BOOST_CHECK( !symbol->GetDNP( &m_schematic->Hierarchy()[0], copyVariant ) );
-    BOOST_CHECK_EQUAL( symbol->GetField( FIELD_T::VALUE )->GetShownText( &m_schematic->Hierarchy()[0],
-                                                                         INTERNAL, copyVariant ), wxS( "100K" ) );
+    BOOST_CHECK_EQUAL(
+            symbol->GetField( FIELD_T::VALUE )->GetShownText( &m_schematic->Hierarchy()[0], INTERNAL, copyVariant ),
+            wxS( "100K" ) );
 }
 
 
@@ -663,8 +667,7 @@ BOOST_AUTO_TEST_CASE( VariantFieldDifferenceDetection )
     wxString variantName2 = wxS( "DiffTestVariant2" );
 
     // Get the default value
-    wxString defaultValue = symbol->GetField( FIELD_T::VALUE )->GetShownText( &m_schematic->Hierarchy()[0],
-                                                                              INTERNAL );
+    wxString defaultValue = symbol->GetField( FIELD_T::VALUE )->GetShownText( &m_schematic->Hierarchy()[0], INTERNAL );
     BOOST_CHECK_EQUAL( defaultValue, wxS( "1K" ) );
 
     // Add a variant and set a different value
@@ -672,8 +675,8 @@ BOOST_AUTO_TEST_CASE( VariantFieldDifferenceDetection )
     symbol->GetField( FIELD_T::VALUE )->SetText( wxS( "2.2K" ), &m_schematic->Hierarchy()[0], variantName1 );
 
     // Get variant value
-    wxString variantValue = symbol->GetField( FIELD_T::VALUE )->GetShownText( &m_schematic->Hierarchy()[0],
-                                                                              INTERNAL, variantName1 );
+    wxString variantValue =
+            symbol->GetField( FIELD_T::VALUE )->GetShownText( &m_schematic->Hierarchy()[0], INTERNAL, variantName1 );
     BOOST_CHECK_EQUAL( variantValue, wxS( "2.2K" ) );
 
     // Verify values differ
@@ -682,8 +685,8 @@ BOOST_AUTO_TEST_CASE( VariantFieldDifferenceDetection )
     // Add another variant with same value as default to verify equality detection
     m_schematic->AddVariant( variantName2 );
     symbol->GetField( FIELD_T::VALUE )->SetText( wxS( "1K" ), &m_schematic->Hierarchy()[0], variantName2 );
-    wxString variantValue2 = symbol->GetField( FIELD_T::VALUE )->GetShownText( &m_schematic->Hierarchy()[0],
-                                                                               INTERNAL, variantName2 );
+    wxString variantValue2 =
+            symbol->GetField( FIELD_T::VALUE )->GetShownText( &m_schematic->Hierarchy()[0], INTERNAL, variantName2 );
 
     // Second variant should have the same value as default
     BOOST_CHECK_EQUAL( defaultValue, variantValue2 );
@@ -1062,7 +1065,7 @@ BOOST_AUTO_TEST_CASE( VariantSpecificFieldDereferencing )
 
     // Test 1: ResolveCrossReference with variant syntax - should return variant-specific value
     wxString token = symbolRef + wxS( ":VALUE:" ) + variantName;
-    bool resolved = m_schematic->ResolveCrossReference( &token, 0 );
+    bool     resolved = m_schematic->ResolveCrossReference( &token, 0 );
     BOOST_CHECK( resolved );
     BOOST_CHECK_EQUAL( token, variantValue );
 
@@ -1316,8 +1319,7 @@ BOOST_AUTO_TEST_CASE( VariantAttributeInitFromSymbol )
     SCH_SYMBOL_VARIANT initializedVariant( wxS( "Initialized" ) );
     initializedVariant.InitializeAttributes( *symbol );
 
-    BOOST_CHECK_MESSAGE( initializedVariant.m_DNP,
-                         "InitializeAttributes should copy DNP from symbol" );
+    BOOST_CHECK_MESSAGE( initializedVariant.m_DNP, "InitializeAttributes should copy DNP from symbol" );
     BOOST_CHECK_MESSAGE( initializedVariant.m_ExcludedFromBOM,
                          "InitializeAttributes should copy ExcludedFromBOM from symbol" );
     BOOST_CHECK_MESSAGE( initializedVariant.m_ExcludedFromSim,
@@ -1407,11 +1409,11 @@ BOOST_AUTO_TEST_CASE( OperatingPointSkipsMissingSymbolPinMappings )
     SetFieldValue( symbol->GetFields(), SIM_PARAMS_FIELD, "r=1k" );
     SetFieldValue( symbol->GetFields(), SIM_PINS_FIELD, "999=+ 2=-" );
 
-    SIM_LIB_MGR manager( &m_schematic->Project() );
+    SIM_LIB_MGR        manager( &m_schematic->Project() );
     WX_STRING_REPORTER reporter;
-    const auto input = SIM_LIB_MGR::CaptureModelInput( &path, *symbol, 0, wxString() );
-    const auto owned = manager.CreateModel( input, true, reporter );
-    const auto live = manager.CreateModel( &path, *symbol, true, 0, wxString(), reporter );
+    const auto         input = SIM_LIB_MGR::CaptureModelInput( &path, *symbol, 0, wxString() );
+    const auto         owned = manager.CreateModel( input, true, reporter );
+    const auto         live = manager.CreateModel( &path, *symbol, true, 0, wxString(), reporter );
     BOOST_CHECK_MESSAGE( !reporter.HasMessage(), reporter.GetMessages() );
     BOOST_REQUIRE_EQUAL( owned.model.GetPinCount(), 2 );
     BOOST_REQUIRE_EQUAL( live.model.GetPinCount(), 2 );
@@ -1437,7 +1439,10 @@ BOOST_AUTO_TEST_CASE( ExactMembershipAvoidsTextGeometryAndTracksTreeLifetime )
 
     struct COUNTED_SYMBOL : SCH_SYMBOL
     {
-        explicit COUNTED_SYMBOL( const SCH_SYMBOL& aSource ) : SCH_SYMBOL( aSource ) {}
+        explicit COUNTED_SYMBOL( const SCH_SYMBOL& aSource ) :
+                SCH_SYMBOL( aSource )
+        {
+        }
 
         const BOX2I GetBoundingBox() const override
         {
@@ -1450,7 +1455,7 @@ BOOST_AUTO_TEST_CASE( ExactMembershipAvoidsTextGeometryAndTracksTreeLifetime )
 
     COUNTED_SYMBOL item( *static_cast<SCH_SYMBOL*>( *symbols.begin() ) );
     COUNTED_SYMBOL copy( item );
-    EE_RTREE tree;
+    EE_RTREE       tree;
     tree.insert( &item );
     item.boundsReads = 0;
     copy.boundsReads = 0;

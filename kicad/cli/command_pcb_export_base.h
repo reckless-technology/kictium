@@ -41,7 +41,8 @@ namespace CLI
 #define ARG_SKETCH_DNP_FPS_ON_FAB_LAYERS "--sketch-DNP-footprints-on-fab-layers"
 #define ARG_SKETCH_DNP_FPS_ON_FAB_LAYERS_DESC "Plot graphics of DNP footprints in sketch mode on fab layers"
 #define ARG_CROSSOUT_DNP_FPS_ON_FAB_LAYERS "--crossout-DNP-footprints-on-fab-layers"
-#define ARG_CROSSOUT_DNP_FPS_ON_FAB_LAYERS_DESC "Plot an 'X' over the courtyard of DNP footprints on fab layers, and strikeout their reference designators"
+#define ARG_CROSSOUT_DNP_FPS_ON_FAB_LAYERS_DESC                                                                        \
+    "Plot an 'X' over the courtyard of DNP footprints on fab layers, and strikeout their reference designators"
 
 #define ARG_DRILL_SHAPE_OPTION "--drill-shape-opt"
 #define ARG_DRILL_SHAPE_OPTION_DESC "Set pad/via drill shape option (0 = no shape, 1 = small shape, 2 = actual shape)"
@@ -70,7 +71,8 @@ namespace CLI
 #define ARG_SCALE_DESC "Scale for the PCB, not for the border and title. Use 0 for autoscale"
 
 #define ARG_BACKGROUND_COLOR "--bg-color"
-#define ARG_BACKGROUND_COLOR_DESC "Background color, can be in hex #rrggbb, #rrggbbaa; or css rgb(r,g,b), rgba(r,g,b,a) format"
+#define ARG_BACKGROUND_COLOR_DESC                                                                                      \
+    "Background color, can be in hex #rrggbb, #rrggbbaa; or css rgb(r,g,b), rgba(r,g,b,a) format"
 
 #define ARG_USE_THEME_BACKGROUND "--use-theme-background"
 #define ARG_USE_THEME_BACKGROUND_DESC "Use the color theme background color instead of a transparent background."

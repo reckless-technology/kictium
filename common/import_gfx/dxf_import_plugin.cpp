@@ -33,7 +33,7 @@
 
 #include <trigo.h>
 #include <macros.h>
-#include <cmath>    // isnan
+#include <cmath> // isnan
 #include <vector>
 #include <board.h>
 #include "common.h"
@@ -83,23 +83,24 @@
 // the value 0.0218 is equivalent to about 5 degrees arc,
 #define MIN_BULGE 0.0218
 
-#define SCALE_FACTOR(x) (x)
+#define SCALE_FACTOR( x ) ( x )
 
 
-DXF_IMPORT_PLUGIN::DXF_IMPORT_PLUGIN() : DL_CreationAdapter()
+DXF_IMPORT_PLUGIN::DXF_IMPORT_PLUGIN() :
+        DL_CreationAdapter()
 {
-    m_xOffset          = 0.0;          // X coord offset for conversion (in mm)
-    m_yOffset          = 0.0;          // Y coord offset for conversion (in mm)
-    m_version          = 0;            // the dxf version, not yet used
-    m_defaultThickness = 0.2;          // default thickness (in mm)
-    m_brdLayer         = Dwgs_User;    // The default import layer
+    m_xOffset = 0.0;          // X coord offset for conversion (in mm)
+    m_yOffset = 0.0;          // Y coord offset for conversion (in mm)
+    m_version = 0;            // the dxf version, not yet used
+    m_defaultThickness = 0.2; // default thickness (in mm)
+    m_brdLayer = Dwgs_User;   // The default import layer
     m_importAsFPShapes = true;
-    m_minX             = m_minY = std::numeric_limits<double>::max();
-    m_maxX             = m_maxY = std::numeric_limits<double>::lowest();
-    m_currentUnit      = DXF_IMPORT_UNITS::DEFAULT;
+    m_minX = m_minY = std::numeric_limits<double>::max();
+    m_maxX = m_maxY = std::numeric_limits<double>::lowest();
+    m_currentUnit = DXF_IMPORT_UNITS::DEFAULT;
 
-    m_importCoordinatePrecision = 4;    // initial value per dxf spec
-    m_importAnglePrecision      = 0;    // initial value per dxf spec
+    m_importCoordinatePrecision = 4; // initial value per dxf spec
+    m_importAnglePrecision = 0;      // initial value per dxf spec
 
     // placeholder layer so we can fallback to something later
     auto layer0 = std::make_unique<DXF_IMPORT_LAYER>( "", DXF_IMPORT_LINEWEIGHT_BY_LW_DEFAULT );
@@ -239,7 +240,7 @@ void DXF_IMPORT_PLUGIN::addSpline( const DL_SplineData& aData )
 void DXF_IMPORT_PLUGIN::addControlPoint( const DL_ControlPointData& aData )
 {
     // Called for every spline control point, when reading a spline entity
-    m_curr_entity.m_SplineControlPointList.emplace_back( aData.x , aData.y, aData.w );
+    m_curr_entity.m_SplineControlPointList.emplace_back( aData.x, aData.y, aData.w );
 }
 
 
@@ -251,7 +252,7 @@ void DXF_IMPORT_PLUGIN::addFitPoint( const DL_FitPointData& aData )
 }
 
 
-void DXF_IMPORT_PLUGIN::addKnot( const DL_KnotData& aData)
+void DXF_IMPORT_PLUGIN::addKnot( const DL_KnotData& aData )
 {
     // Called for every spline knot value, when reading a spline entity
     m_curr_entity.m_SplineKnotsList.push_back( aData.k );
@@ -299,16 +300,16 @@ double DXF_IMPORT_PLUGIN::lineWeightToWidth( int lw, DXF_IMPORT_LAYER* aLayer )
 
 DXF_IMPORT_LAYER* DXF_IMPORT_PLUGIN::getImportLayer( const std::string& aLayerName )
 {
-    DXF_IMPORT_LAYER* layer     = m_layers.front().get();
+    DXF_IMPORT_LAYER* layer = m_layers.front().get();
     wxString          layerName = wxString::FromUTF8( aLayerName.c_str() );
 
     if( !layerName.IsEmpty() )
     {
         auto resultIt = std::find_if( m_layers.begin(), m_layers.end(),
-                [layerName]( const auto& it )
-                {
-                    return it->m_layerName == layerName;
-                } );
+                                      [layerName]( const auto& it )
+                                      {
+                                          return it->m_layerName == layerName;
+                                      } );
 
         if( resultIt != m_layers.end() )
             layer = resultIt->get();
@@ -331,16 +332,16 @@ wxString DXF_IMPORT_PLUGIN::getDxfLayerName( const std::string& aLayerName ) con
 
 DXF_IMPORT_BLOCK* DXF_IMPORT_PLUGIN::getImportBlock( const std::string& aBlockName )
 {
-    DXF_IMPORT_BLOCK* block     = nullptr;
+    DXF_IMPORT_BLOCK* block = nullptr;
     wxString          blockName = wxString::FromUTF8( aBlockName.c_str() );
 
     if( !blockName.IsEmpty() )
     {
         auto resultIt = std::find_if( m_blocks.begin(), m_blocks.end(),
-                [blockName]( const auto& it )
-                {
-                    return it->m_name == blockName;
-                } );
+                                      [blockName]( const auto& it )
+                                      {
+                                          return it->m_name == blockName;
+                                      } );
 
         if( resultIt != m_blocks.end() )
             block = resultIt->get();
@@ -352,16 +353,16 @@ DXF_IMPORT_BLOCK* DXF_IMPORT_PLUGIN::getImportBlock( const std::string& aBlockNa
 
 DXF_IMPORT_STYLE* DXF_IMPORT_PLUGIN::getImportStyle( const std::string& aStyleName )
 {
-    DXF_IMPORT_STYLE* style     = nullptr;
+    DXF_IMPORT_STYLE* style = nullptr;
     wxString          styleName = wxString::FromUTF8( aStyleName.c_str() );
 
     if( !styleName.IsEmpty() )
     {
         auto resultIt = std::find_if( m_styles.begin(), m_styles.end(),
-                [styleName]( const auto& it )
-                {
-                    return it->m_name == styleName;
-                } );
+                                      [styleName]( const auto& it )
+                                      {
+                                          return it->m_name == styleName;
+                                      } );
 
         if( resultIt != m_styles.end() )
             style = resultIt->get();
@@ -373,15 +374,14 @@ DXF_IMPORT_STYLE* DXF_IMPORT_PLUGIN::getImportStyle( const std::string& aStyleNa
 
 void DXF_IMPORT_PLUGIN::addLine( const DL_LineData& aData )
 {
-    DXF_IMPORT_LAYER* layer     = getImportLayer( attributes.getLayer() );
+    DXF_IMPORT_LAYER* layer = getImportLayer( attributes.getLayer() );
     double            lineWidth = lineWeightToWidth( attributes.getWidth(), layer );
     wxString          sourceLayer = getDxfLayerName( attributes.getLayer() );
 
     VECTOR2D start( mapX( aData.x1 ), mapY( aData.y1 ) );
     VECTOR2D end( mapX( aData.x2 ), mapY( aData.y2 ) );
 
-    GRAPHICS_IMPORTER_BUFFER* bufferToUse = m_currentBlock ? &m_currentBlock->m_buffer
-                                                           : &m_internalImporter;
+    GRAPHICS_IMPORTER_BUFFER* bufferToUse = m_currentBlock ? &m_currentBlock->m_buffer : &m_internalImporter;
     bufferToUse->SetCurrentSourceLayer( sourceLayer );
     bufferToUse->AddLine( start, end, lineWidth );
 
@@ -390,7 +390,7 @@ void DXF_IMPORT_PLUGIN::addLine( const DL_LineData& aData )
 }
 
 
-void DXF_IMPORT_PLUGIN::addPolyline(const DL_PolylineData& aData )
+void DXF_IMPORT_PLUGIN::addPolyline( const DL_PolylineData& aData )
 {
     // Convert DXF Polylines into a series of KiCad Lines and Arcs.
     // A Polyline (as opposed to a LWPolyline) may be a 3D line or
@@ -409,27 +409,27 @@ void DXF_IMPORT_PLUGIN::addPolyline(const DL_PolylineData& aData )
 void DXF_IMPORT_PLUGIN::addVertex( const DL_VertexData& aData )
 {
     if( m_curr_entity.m_EntityParseStatus == 0 )
-        return;     // Error
+        return; // Error
 
-    DXF_IMPORT_LAYER* layer     = getImportLayer( attributes.getLayer() );
-    double lineWidth = lineWeightToWidth( attributes.getWidth(), layer );
+    DXF_IMPORT_LAYER* layer = getImportLayer( attributes.getLayer() );
+    double            lineWidth = lineWeightToWidth( attributes.getWidth(), layer );
 
     /* support for per-vertex-encoded linewidth (Cadence uses it) */
     /* linewidths are scaled by 100 in DXF */
     if( aData.startWidth > 0.0 )
         lineWidth = aData.startWidth / 100.0;
-    else if ( aData.endWidth > 0.0 )
+    else if( aData.endWidth > 0.0 )
         lineWidth = aData.endWidth / 100.0;
 
     const DL_VertexData* vertex = &aData;
 
     MATRIX3x3D arbAxis = getArbitraryAxis( getExtrusion() );
-    VECTOR3D vertexCoords = ocsToWcs( arbAxis, VECTOR3D( vertex->x, vertex->y, vertex->z ) );
+    VECTOR3D   vertexCoords = ocsToWcs( arbAxis, VECTOR3D( vertex->x, vertex->y, vertex->z ) );
 
-    if( m_curr_entity.m_EntityParseStatus == 1 )    // This is the first vertex of an entity
+    if( m_curr_entity.m_EntityParseStatus == 1 ) // This is the first vertex of an entity
     {
-        m_curr_entity.m_LastCoordinate.x  = mapX( vertexCoords.x );
-        m_curr_entity.m_LastCoordinate.y  = mapY( vertexCoords.y );
+        m_curr_entity.m_LastCoordinate.x = mapX( vertexCoords.x );
+        m_curr_entity.m_LastCoordinate.y = mapY( vertexCoords.y );
         m_curr_entity.m_PolylineStart = m_curr_entity.m_LastCoordinate;
         m_curr_entity.m_BulgeVertex = vertex->bulge;
         m_curr_entity.m_EntityParseStatus = 2;
@@ -441,8 +441,7 @@ void DXF_IMPORT_PLUGIN::addVertex( const DL_VertexData& aData )
     if( std::abs( m_curr_entity.m_BulgeVertex ) < MIN_BULGE )
         insertLine( m_curr_entity.m_LastCoordinate, seg_end, lineWidth );
     else
-        insertArc( m_curr_entity.m_LastCoordinate, seg_end, m_curr_entity.m_BulgeVertex,
-                   lineWidth );
+        insertArc( m_curr_entity.m_LastCoordinate, seg_end, m_curr_entity.m_BulgeVertex, lineWidth );
 
     m_curr_entity.m_LastCoordinate = seg_end;
     m_curr_entity.m_BulgeVertex = vertex->bulge;
@@ -451,24 +450,22 @@ void DXF_IMPORT_PLUGIN::addVertex( const DL_VertexData& aData )
 
 void DXF_IMPORT_PLUGIN::endEntity()
 {
-    DXF_IMPORT_LAYER* layer     = getImportLayer( attributes.getLayer() );
+    DXF_IMPORT_LAYER* layer = getImportLayer( attributes.getLayer() );
     double            lineWidth = lineWeightToWidth( attributes.getWidth(), layer );
 
-    if( m_curr_entity.m_EntityType == DL_ENTITY_POLYLINE ||
-        m_curr_entity.m_EntityType == DL_ENTITY_LWPOLYLINE )
+    if( m_curr_entity.m_EntityType == DL_ENTITY_POLYLINE || m_curr_entity.m_EntityType == DL_ENTITY_LWPOLYLINE )
     {
         // Polyline flags bit 0 indicates closed (1) or open (0) polyline
         if( m_curr_entity.m_EntityFlag & 1 )
         {
             if( std::abs( m_curr_entity.m_BulgeVertex ) < MIN_BULGE )
             {
-                insertLine( m_curr_entity.m_LastCoordinate, m_curr_entity.m_PolylineStart,
-                            lineWidth );
+                insertLine( m_curr_entity.m_LastCoordinate, m_curr_entity.m_PolylineStart, lineWidth );
             }
             else
             {
-                insertArc( m_curr_entity.m_LastCoordinate, m_curr_entity.m_PolylineStart,
-                           m_curr_entity.m_BulgeVertex, lineWidth );
+                insertArc( m_curr_entity.m_LastCoordinate, m_curr_entity.m_PolylineStart, m_curr_entity.m_BulgeVertex,
+                           lineWidth );
             }
         }
     }
@@ -484,8 +481,7 @@ void DXF_IMPORT_PLUGIN::addBlock( const DL_BlockData& aData )
 {
     wxString name = wxString::FromUTF8( aData.name.c_str() );
 
-    std::unique_ptr<DXF_IMPORT_BLOCK> block = std::make_unique<DXF_IMPORT_BLOCK>( name, aData.bpx,
-                                                                                  aData.bpy );
+    std::unique_ptr<DXF_IMPORT_BLOCK> block = std::make_unique<DXF_IMPORT_BLOCK>( name, aData.bpx, aData.bpy );
 
     m_blocks.push_back( std::move( block ) );
 
@@ -516,7 +512,7 @@ void DXF_IMPORT_PLUGIN::addInsert( const DL_InsertData& aData )
     scale.SetScale( VECTOR2D( aData.sx, aData.sy ) );
 
     MATRIX3x3D trans = ( arbAxis * rot ) * scale;
-    VECTOR3D insertCoords = ocsToWcs( arbAxis, VECTOR3D( aData.ipx, aData.ipy, aData.ipz ) );
+    VECTOR3D   insertCoords = ocsToWcs( arbAxis, VECTOR3D( aData.ipx, aData.ipy, aData.ipz ) );
 
     VECTOR2D translation( mapX( insertCoords.x ), mapY( insertCoords.y ) );
     translation -= VECTOR2D( mapX( block->m_baseX ), mapY( block->m_baseY ) );
@@ -541,12 +537,11 @@ void DXF_IMPORT_PLUGIN::addCircle( const DL_CircleData& aData )
     VECTOR3D   centerCoords = ocsToWcs( arbAxis, VECTOR3D( aData.cx, aData.cy, aData.cz ) );
 
     VECTOR2D          center( mapX( centerCoords.x ), mapY( centerCoords.y ) );
-    DXF_IMPORT_LAYER* layer     = getImportLayer( attributes.getLayer() );
+    DXF_IMPORT_LAYER* layer = getImportLayer( attributes.getLayer() );
     double            lineWidth = lineWeightToWidth( attributes.getWidth(), layer );
     wxString          sourceLayer = getDxfLayerName( attributes.getLayer() );
 
-    GRAPHICS_IMPORTER_BUFFER* bufferToUse = m_currentBlock ? &m_currentBlock->m_buffer
-                                                           : &m_internalImporter;
+    GRAPHICS_IMPORTER_BUFFER* bufferToUse = m_currentBlock ? &m_currentBlock->m_buffer : &m_internalImporter;
     bufferToUse->SetCurrentSourceLayer( sourceLayer );
     bufferToUse->AddCircle( center, mapDim( aData.radius ), lineWidth, false );
 
@@ -566,8 +561,8 @@ void DXF_IMPORT_PLUGIN::addArc( const DL_ArcData& aData )
     VECTOR2D center( mapX( centerCoords.x ), mapY( centerCoords.y ) );
 
     // aData.anglex is in degrees.
-    EDA_ANGLE  startangle( aData.angle1, DEGREES_T );
-    EDA_ANGLE  endangle( aData.angle2, DEGREES_T );
+    EDA_ANGLE startangle( aData.angle1, DEGREES_T );
+    EDA_ANGLE endangle( aData.angle2, DEGREES_T );
 
     if( ( arbAxis.GetScale().x < 0 ) != ( arbAxis.GetScale().y < 0 ) )
     {
@@ -579,8 +574,7 @@ void DXF_IMPORT_PLUGIN::addArc( const DL_ArcData& aData )
     // Init arc start point
     VECTOR2D startPoint( aData.radius, 0.0 );
     RotatePoint( startPoint, -startangle );
-    VECTOR2D arcStart( mapX( startPoint.x + centerCoords.x ),
-                       mapY( startPoint.y + centerCoords.y ) );
+    VECTOR2D arcStart( mapX( startPoint.x + centerCoords.x ), mapY( startPoint.y + centerCoords.y ) );
 
     // calculate arc angle (arcs are CCW, and should be < 0 in Pcbnew)
     EDA_ANGLE angle = -( endangle - startangle );
@@ -588,12 +582,11 @@ void DXF_IMPORT_PLUGIN::addArc( const DL_ArcData& aData )
     if( angle > ANGLE_0 )
         angle -= ANGLE_360;
 
-    DXF_IMPORT_LAYER* layer     = getImportLayer( attributes.getLayer() );
+    DXF_IMPORT_LAYER* layer = getImportLayer( attributes.getLayer() );
     double            lineWidth = lineWeightToWidth( attributes.getWidth(), layer );
     wxString          sourceLayer = getDxfLayerName( attributes.getLayer() );
 
-    GRAPHICS_IMPORTER_BUFFER* bufferToUse = m_currentBlock ? &m_currentBlock->m_buffer
-                                                           : &m_internalImporter;
+    GRAPHICS_IMPORTER_BUFFER* bufferToUse = m_currentBlock ? &m_currentBlock->m_buffer : &m_internalImporter;
     bufferToUse->SetCurrentSourceLayer( sourceLayer );
     bufferToUse->AddArc( center, arcStart, angle, lineWidth );
 
@@ -645,8 +638,7 @@ void DXF_IMPORT_PLUGIN::addEllipse( const DL_EllipseData& aData )
             startAngle -= EDA_ANGLE( major );
             endAngle -= EDA_ANGLE( major );
 
-            DL_ArcData arc( aData.cx, aData.cy, aData.cz, radius, startAngle.AsDegrees(),
-                            endAngle.AsDegrees() );
+            DL_ArcData arc( aData.cx, aData.cy, aData.cz, radius, startAngle.AsDegrees(), endAngle.AsDegrees() );
             addArc( arc );
             return;
         }
@@ -654,12 +646,11 @@ void DXF_IMPORT_PLUGIN::addEllipse( const DL_EllipseData& aData )
 
     // TODO: testcases for negative extrusion vector; handle it here
 
-    DXF_IMPORT_LAYER* layer     = getImportLayer( attributes.getLayer() );
+    DXF_IMPORT_LAYER* layer = getImportLayer( attributes.getLayer() );
     double            lineWidth = lineWeightToWidth( attributes.getWidth(), layer );
     wxString          sourceLayer = getDxfLayerName( attributes.getLayer() );
 
-    GRAPHICS_IMPORTER_BUFFER* bufferToUse = m_currentBlock ? &m_currentBlock->m_buffer
-                                                           : &m_internalImporter;
+    GRAPHICS_IMPORTER_BUFFER* bufferToUse = m_currentBlock ? &m_currentBlock->m_buffer : &m_internalImporter;
     bufferToUse->SetCurrentSourceLayer( sourceLayer );
 
     double    majorRadius = major.EuclideanNorm();
@@ -684,11 +675,10 @@ void DXF_IMPORT_PLUGIN::addEllipse( const DL_EllipseData& aData )
 void DXF_IMPORT_PLUGIN::addText( const DL_TextData& aData )
 {
     MATRIX3x3D arbAxis = getArbitraryAxis( getExtrusion() );
-    VECTOR3D refPointCoords    = ocsToWcs( arbAxis, VECTOR3D( aData.ipx, aData.ipy, aData.ipz ) );
-    VECTOR3D   secPointCoords =
-            ocsToWcs( arbAxis, VECTOR3D( std::isnan( aData.apx ) ? 0 : aData.apx,
-                                         std::isnan( aData.apy ) ? 0 : aData.apy,
-                                         std::isnan( aData.apz ) ? 0 : aData.apz ) );
+    VECTOR3D   refPointCoords = ocsToWcs( arbAxis, VECTOR3D( aData.ipx, aData.ipy, aData.ipz ) );
+    VECTOR3D   secPointCoords = ocsToWcs( arbAxis, VECTOR3D( std::isnan( aData.apx ) ? 0 : aData.apx,
+                                                             std::isnan( aData.apy ) ? 0 : aData.apy,
+                                                             std::isnan( aData.apz ) ? 0 : aData.apz ) );
 
     VECTOR2D refPoint( mapX( refPointCoords.x ), mapY( refPointCoords.y ) );
     VECTOR2D secPoint( mapX( secPointCoords.x ), mapY( secPointCoords.y ) );
@@ -715,8 +705,8 @@ void DXF_IMPORT_PLUGIN::addText( const DL_TextData& aData )
     if( style != nullptr )
         charWidth *= style->m_widthFactor;
 
-    double textWidth = charWidth * text.length();   // Rough approximation
-    double textThickness = textHeight / 8.0;        // Use a reasonable line thickness for this text
+    double textWidth = charWidth * text.length(); // Rough approximation
+    double textThickness = textHeight / 8.0;      // Use a reasonable line thickness for this text
 
     VECTOR2D bottomLeft( 0.0, 0.0 );
     VECTOR2D bottomRight( 0.0, 0.0 );
@@ -804,14 +794,12 @@ void DXF_IMPORT_PLUGIN::addText( const DL_TextData& aData )
     // We also need the angle in radians. so convert angle_degree to radians
     // regardless the aData.angle unit
     double angleInRads = angle_degree * M_PI / 180.0;
-    double cosine = cos(angleInRads);
-    double sine = sin(angleInRads);
+    double cosine = cos( angleInRads );
+    double sine = sin( angleInRads );
 
-    GRAPHICS_IMPORTER_BUFFER* bufferToUse = m_currentBlock ? &m_currentBlock->m_buffer
-                                                           : &m_internalImporter;
+    GRAPHICS_IMPORTER_BUFFER* bufferToUse = m_currentBlock ? &m_currentBlock->m_buffer : &m_internalImporter;
     bufferToUse->SetCurrentSourceLayer( getDxfLayerName( attributes.getLayer() ) );
-    bufferToUse->AddText( refPoint, text, textHeight, charWidth, textThickness, angle_degree,
-                          hJustify, vJustify );
+    bufferToUse->AddText( refPoint, text, textHeight, charWidth, textThickness, angle_degree, hJustify, vJustify );
 
     // Calculate the boundary box and update the image limits:
     bottomLeft.x = bottomLeft.x * cosine - bottomLeft.y * sine;
@@ -864,13 +852,13 @@ void DXF_IMPORT_PLUGIN::addMText( const DL_MTextData& aData )
     if( style != nullptr )
         charWidth *= style->m_widthFactor;
 
-    double textWidth = charWidth * text.length();   // Rough approximation
-    double textThickness = textHeight/8.0;          // Use a reasonable line thickness for this text
+    double textWidth = charWidth * text.length(); // Rough approximation
+    double textThickness = textHeight / 8.0;      // Use a reasonable line thickness for this text
 
-    VECTOR2D bottomLeft(0.0, 0.0);
-    VECTOR2D bottomRight(0.0, 0.0);
-    VECTOR2D topLeft(0.0, 0.0);
-    VECTOR2D topRight(0.0, 0.0);
+    VECTOR2D bottomLeft( 0.0, 0.0 );
+    VECTOR2D bottomRight( 0.0, 0.0 );
+    VECTOR2D topLeft( 0.0, 0.0 );
+    VECTOR2D topRight( 0.0, 0.0 );
 
     MATRIX3x3D arbAxis = getArbitraryAxis( getExtrusion() );
     VECTOR3D   textposCoords = ocsToWcs( arbAxis, VECTOR3D( aData.ipx, aData.ipy, aData.ipz ) );
@@ -928,7 +916,7 @@ void DXF_IMPORT_PLUGIN::addMText( const DL_MTextData& aData )
         topLeft.x = -textWidth;
     }
 
-#if 0   // These setting have no meaning in Pcbnew
+#if 0 // These setting have no meaning in Pcbnew
     if( data.alignH == 1 )
     {
         // Text is left to right;
@@ -954,20 +942,18 @@ void DXF_IMPORT_PLUGIN::addMText( const DL_MTextData& aData )
 
     // dxf_lib imports text angle in radians (although there are no comment about that.
     // So, for the moment, convert this angle to degrees
-    double angle_degree = aData.angle * 180/M_PI;
+    double angle_degree = aData.angle * 180 / M_PI;
 
     // We also need the angle in radians. so convert angle_degree to radians
     // regardless the aData.angle unit
     double angleInRads = angle_degree * M_PI / 180.0;
-    double cosine = cos(angleInRads);
-    double sine = sin(angleInRads);
+    double cosine = cos( angleInRads );
+    double sine = sin( angleInRads );
 
 
-    GRAPHICS_IMPORTER_BUFFER* bufferToUse = m_currentBlock ? &m_currentBlock->m_buffer
-                                                           : &m_internalImporter;
+    GRAPHICS_IMPORTER_BUFFER* bufferToUse = m_currentBlock ? &m_currentBlock->m_buffer : &m_internalImporter;
     bufferToUse->SetCurrentSourceLayer( getDxfLayerName( attributes.getLayer() ) );
-    bufferToUse->AddText( textpos, text, textHeight, charWidth, textThickness, angle_degree,
-                          hJustify, vJustify );
+    bufferToUse->AddText( textpos, text, textHeight, charWidth, textThickness, angle_degree, hJustify, vJustify );
 
     bottomLeft.x = bottomLeft.x * cosine - bottomLeft.y * sine;
     bottomLeft.y = bottomLeft.x * sine + bottomLeft.y * cosine;
@@ -1001,18 +987,18 @@ double DXF_IMPORT_PLUGIN::getCurrentUnitScale()
 
     switch( m_currentUnit )
     {
-    case DXF_IMPORT_UNITS::INCH:        scale = 25.4;    break;
-    case DXF_IMPORT_UNITS::FEET:        scale = 304.8;   break;
-    case DXF_IMPORT_UNITS::MM:          scale = 1.0;     break;
-    case DXF_IMPORT_UNITS::CM:          scale = 10.0;    break;
-    case DXF_IMPORT_UNITS::METERS:      scale = 1000.0;  break;
+    case DXF_IMPORT_UNITS::INCH: scale = 25.4; break;
+    case DXF_IMPORT_UNITS::FEET: scale = 304.8; break;
+    case DXF_IMPORT_UNITS::MM: scale = 1.0; break;
+    case DXF_IMPORT_UNITS::CM: scale = 10.0; break;
+    case DXF_IMPORT_UNITS::METERS: scale = 1000.0; break;
     case DXF_IMPORT_UNITS::MICROINCHES: scale = 2.54e-5; break;
-    case DXF_IMPORT_UNITS::MILS:        scale = 0.0254;  break;
-    case DXF_IMPORT_UNITS::YARDS:       scale = 914.4;   break;
-    case DXF_IMPORT_UNITS::ANGSTROMS:   scale = 1.0e-7;  break;
-    case DXF_IMPORT_UNITS::NANOMETERS:  scale = 1.0e-6;  break;
-    case DXF_IMPORT_UNITS::MICRONS:     scale = 1.0e-3;  break;
-    case DXF_IMPORT_UNITS::DECIMETERS:  scale = 100.0;   break;
+    case DXF_IMPORT_UNITS::MILS: scale = 0.0254; break;
+    case DXF_IMPORT_UNITS::YARDS: scale = 914.4; break;
+    case DXF_IMPORT_UNITS::ANGSTROMS: scale = 1.0e-7; break;
+    case DXF_IMPORT_UNITS::NANOMETERS: scale = 1.0e-6; break;
+    case DXF_IMPORT_UNITS::MICRONS: scale = 1.0e-3; break;
+    case DXF_IMPORT_UNITS::DECIMETERS: scale = 100.0; break;
 
     default:
         // use the default of 1.0 for:
@@ -1037,8 +1023,8 @@ static std::vector<std::pair<DXF_IMPORT_UNITS, wxString>> dxfImportUnitChoices()
     // Dialog state saving persists the selection index, so this order must stay stable
     return { { DXF_IMPORT_UNITS::INCH, _( "Inches" ) },
              { DXF_IMPORT_UNITS::FEET, _( "Feet" ) },
-             { DXF_IMPORT_UNITS::MM,   _( "Millimeters" ) },
-             { DXF_IMPORT_UNITS::CM,   _( "Centimeter" ) },
+             { DXF_IMPORT_UNITS::MM, _( "Millimeters" ) },
+             { DXF_IMPORT_UNITS::CM, _( "Centimeter" ) },
              { DXF_IMPORT_UNITS::MILS, _( "Mils" ) } };
 }
 
@@ -1087,24 +1073,24 @@ void DXF_IMPORT_PLUGIN::setVariableInt( const std::string& key, int value, int c
         return;
     }
 
-    if( key == "$INSUNITS" )    // Drawing units
+    if( key == "$INSUNITS" ) // Drawing units
     {
         m_currentUnit = DXF_IMPORT_UNITS::DEFAULT;
 
         switch( value )
         {
-        case 1:  m_currentUnit = DXF_IMPORT_UNITS::INCH;        break;
-        case 2:  m_currentUnit = DXF_IMPORT_UNITS::FEET;        break;
-        case 4:  m_currentUnit = DXF_IMPORT_UNITS::MM;          break;
-        case 5:  m_currentUnit = DXF_IMPORT_UNITS::CM;          break;
-        case 6:  m_currentUnit = DXF_IMPORT_UNITS::METERS;      break;
-        case 8:  m_currentUnit = DXF_IMPORT_UNITS::MICROINCHES; break;
-        case 9:  m_currentUnit = DXF_IMPORT_UNITS::MILS;        break;
-        case 10: m_currentUnit = DXF_IMPORT_UNITS::YARDS;       break;
-        case 11: m_currentUnit = DXF_IMPORT_UNITS::ANGSTROMS;   break;
-        case 12: m_currentUnit = DXF_IMPORT_UNITS::NANOMETERS;  break;
-        case 13: m_currentUnit = DXF_IMPORT_UNITS::MICRONS;     break;
-        case 14: m_currentUnit = DXF_IMPORT_UNITS::DECIMETERS;  break;
+        case 1: m_currentUnit = DXF_IMPORT_UNITS::INCH; break;
+        case 2: m_currentUnit = DXF_IMPORT_UNITS::FEET; break;
+        case 4: m_currentUnit = DXF_IMPORT_UNITS::MM; break;
+        case 5: m_currentUnit = DXF_IMPORT_UNITS::CM; break;
+        case 6: m_currentUnit = DXF_IMPORT_UNITS::METERS; break;
+        case 8: m_currentUnit = DXF_IMPORT_UNITS::MICROINCHES; break;
+        case 9: m_currentUnit = DXF_IMPORT_UNITS::MILS; break;
+        case 10: m_currentUnit = DXF_IMPORT_UNITS::YARDS; break;
+        case 11: m_currentUnit = DXF_IMPORT_UNITS::ANGSTROMS; break;
+        case 12: m_currentUnit = DXF_IMPORT_UNITS::NANOMETERS; break;
+        case 13: m_currentUnit = DXF_IMPORT_UNITS::MICRONS; break;
+        case 14: m_currentUnit = DXF_IMPORT_UNITS::DECIMETERS; break;
 
         default:
             // use the default for:
@@ -1120,13 +1106,13 @@ void DXF_IMPORT_PLUGIN::setVariableInt( const std::string& key, int value, int c
             break;
         }
 
-    return;
+        return;
     }
 }
 
 
-void DXF_IMPORT_PLUGIN::setVariableString( const std::string& key [[maybe_unused]], const std::string& value [[maybe_unused]],
-                                           int code [[maybe_unused]] )
+void DXF_IMPORT_PLUGIN::setVariableString( const std::string& key [[maybe_unused]],
+                                           const std::string& value [[maybe_unused]], int code [[maybe_unused]] )
 {
     // Called for every string variable in the DXF file (e.g. "$ACADVER").
 }
@@ -1134,10 +1120,10 @@ void DXF_IMPORT_PLUGIN::setVariableString( const std::string& key [[maybe_unused
 
 wxString DXF_IMPORT_PLUGIN::toDxfString( const wxString& aStr )
 {
-    wxString    res;
-    int         j = 0;
+    wxString res;
+    int      j = 0;
 
-    for( unsigned i = 0; i<aStr.length(); ++i )
+    for( unsigned i = 0; i < aStr.length(); ++i )
     {
         int c = aStr[i];
 
@@ -1163,18 +1149,12 @@ wxString DXF_IMPORT_PLUGIN::toDxfString( const wxString& aStr )
                 break;
 
             // degree:
-            case 0x00B0:
-                res += wxT( "%%D" );
-                break;
+            case 0x00B0: res += wxT( "%%D" ); break;
 
             // plus/minus
-            case 0x00B1:
-                res += wxT( "%%P" );
-                break;
+            case 0x00B1: res += wxT( "%%P" ); break;
 
-            default:
-                j--;
-                break;
+            default: j--; break;
             }
 
             j++;
@@ -1380,8 +1360,8 @@ void DXF_IMPORT_PLUGIN::addTextStyle( const DL_StyleData& aData )
 {
     wxString name = wxString::FromUTF8( aData.name.c_str() );
 
-    auto style = std::make_unique<DXF_IMPORT_STYLE>( name, aData.fixedTextHeight, aData.widthFactor,
-                                                     aData.bold, aData.italic );
+    auto style = std::make_unique<DXF_IMPORT_STYLE>( name, aData.fixedTextHeight, aData.widthFactor, aData.bold,
+                                                     aData.italic );
 
     m_styles.push_back( std::move( style ) );
 }
@@ -1400,8 +1380,7 @@ void DXF_IMPORT_PLUGIN::addPoint( const DL_PointData& aData )
     double lineWidth = 0.0001;
     double thickness = mapDim( std::max( aData.thickness, 0.01 ) );
 
-    GRAPHICS_IMPORTER_BUFFER* bufferToUse = m_currentBlock ? &m_currentBlock->m_buffer
-                                                           : &m_internalImporter;
+    GRAPHICS_IMPORTER_BUFFER* bufferToUse = m_currentBlock ? &m_currentBlock->m_buffer : &m_internalImporter;
     bufferToUse->SetCurrentSourceLayer( getDxfLayerName( attributes.getLayer() ) );
     bufferToUse->AddCircle( center, thickness, lineWidth, true );
 
@@ -1412,14 +1391,12 @@ void DXF_IMPORT_PLUGIN::addPoint( const DL_PointData& aData )
 }
 
 
-void DXF_IMPORT_PLUGIN::insertLine( const VECTOR2D& aSegStart,
-                                    const VECTOR2D& aSegEnd, double aWidth )
+void DXF_IMPORT_PLUGIN::insertLine( const VECTOR2D& aSegStart, const VECTOR2D& aSegEnd, double aWidth )
 {
     VECTOR2D origin( SCALE_FACTOR( aSegStart.x ), SCALE_FACTOR( aSegStart.y ) );
     VECTOR2D end( SCALE_FACTOR( aSegEnd.x ), SCALE_FACTOR( aSegEnd.y ) );
 
-    GRAPHICS_IMPORTER_BUFFER* bufferToUse = m_currentBlock ? &m_currentBlock->m_buffer
-                                                           : &m_internalImporter;
+    GRAPHICS_IMPORTER_BUFFER* bufferToUse = m_currentBlock ? &m_currentBlock->m_buffer : &m_internalImporter;
     bufferToUse->SetCurrentSourceLayer( m_curr_entity.m_LayerName );
     bufferToUse->AddLine( origin, end, aWidth );
 
@@ -1428,8 +1405,7 @@ void DXF_IMPORT_PLUGIN::insertLine( const VECTOR2D& aSegStart,
 }
 
 
-void DXF_IMPORT_PLUGIN::insertArc( const VECTOR2D& aSegStart, const VECTOR2D& aSegEnd,
-                                   double aBulge, double aWidth )
+void DXF_IMPORT_PLUGIN::insertArc( const VECTOR2D& aSegStart, const VECTOR2D& aSegEnd, double aBulge, double aWidth )
 {
     VECTOR2D segment_startpoint( SCALE_FACTOR( aSegStart.x ), SCALE_FACTOR( aSegStart.y ) );
     VECTOR2D segment_endpoint( SCALE_FACTOR( aSegEnd.x ), SCALE_FACTOR( aSegEnd.y ) );
@@ -1453,8 +1429,8 @@ void DXF_IMPORT_PLUGIN::insertArc( const VECTOR2D& aSegStart, const VECTOR2D& aS
     double d = 0.5 * sqrt( ( sp.x - ep.x ) * ( sp.x - ep.x ) + ( sp.y - ep.y ) * ( sp.y - ep.y ) );
 
     // midpoint of the subtended segment
-    double xm   = ( sp.x + ep.x ) * 0.5;
-    double ym   = ( sp.y + ep.y ) * 0.5;
+    double xm = ( sp.x + ep.x ) * 0.5;
+    double ym = ( sp.y + ep.y ) * 0.5;
     double radius = d / sin( ang * 0.5 );
 
     if( radius < 0.0 )
@@ -1483,10 +1459,10 @@ void DXF_IMPORT_PLUGIN::insertArc( const VECTOR2D& aSegStart, const VECTOR2D& aS
         offAng -= M_PI;
 
     // center point
-    double cx = h * cos( offAng ) + xm;
-    double cy = h * sin( offAng ) + ym;
-    VECTOR2D center( SCALE_FACTOR( cx ), SCALE_FACTOR( -cy ) );
-    VECTOR2D arc_start;
+    double    cx = h * cos( offAng ) + xm;
+    double    cy = h * sin( offAng ) + ym;
+    VECTOR2D  center( SCALE_FACTOR( cx ), SCALE_FACTOR( -cy ) );
+    VECTOR2D  arc_start;
     EDA_ANGLE angle( ang, RADIANS_T );
 
     if( ang < 0.0 )
@@ -1499,8 +1475,7 @@ void DXF_IMPORT_PLUGIN::insertArc( const VECTOR2D& aSegStart, const VECTOR2D& aS
         angle = -angle;
     }
 
-    GRAPHICS_IMPORTER_BUFFER* bufferToUse = m_currentBlock ? &m_currentBlock->m_buffer
-                                                           : &m_internalImporter;
+    GRAPHICS_IMPORTER_BUFFER* bufferToUse = m_currentBlock ? &m_currentBlock->m_buffer : &m_internalImporter;
     bufferToUse->SetCurrentSourceLayer( m_curr_entity.m_LayerName );
     bufferToUse->AddArc( center, arc_start, angle, aWidth );
 
@@ -1515,7 +1490,7 @@ void DXF_IMPORT_PLUGIN::insertArc( const VECTOR2D& aSegStart, const VECTOR2D& aS
 
 void DXF_IMPORT_PLUGIN::insertSpline( double aWidth )
 {
-#if 0   // Debug only
+#if 0 // Debug only
     wxLogMessage( "spl deg %d kn %d ctr %d fit %d",
                   m_curr_entity.m_SplineDegree,
                   m_curr_entity.m_SplineKnotsList.size(),
@@ -1525,10 +1500,10 @@ void DXF_IMPORT_PLUGIN::insertSpline( double aWidth )
 
     unsigned imax = m_curr_entity.m_SplineControlPointList.size();
 
-    if( imax < 2 )  // malformed spline
+    if( imax < 2 ) // malformed spline
         return;
 
-#if 0   // set to 1 to approximate the spline by segments between 2 control points
+#if 0 // set to 1 to approximate the spline by segments between 2 control points
     VECTOR2D startpoint( mapX( m_curr_entity.m_SplineControlPointList[0].m_x ),
                          mapY( m_curr_entity.m_SplineControlPointList[0].m_y ) );
 
@@ -1547,7 +1522,7 @@ void DXF_IMPORT_PLUGIN::insertSpline( double aWidth )
             startpoint = endpoint;
         }
     }
-#else   // Use bezier curves, supported by pcbnew, to approximate the spline
+#else // Use bezier curves, supported by pcbnew, to approximate the spline
     std::vector<double> ctrlp;
 
     for( unsigned ii = 0; ii < imax; ++ii )
@@ -1561,11 +1536,11 @@ void DXF_IMPORT_PLUGIN::insertSpline( double aWidth )
 
     try
     {
-	    tinyspline::BSpline dxfspline( m_curr_entity.m_SplineControlPointList.size(),
+        tinyspline::BSpline dxfspline( m_curr_entity.m_SplineControlPointList.size(),
                                        /* coord dim */ 2, m_curr_entity.m_SplineDegree );
 
-	    dxfspline.setControlPoints( ctrlp );
-	    dxfspline.setKnots( m_curr_entity.m_SplineKnotsList );
+        dxfspline.setControlPoints( ctrlp );
+        dxfspline.setKnots( m_curr_entity.m_SplineKnotsList );
 
         if( dxfspline.degree() < 3 )
             dxfspline = dxfspline.elevateDegree( 3 - dxfspline.degree() );
@@ -1573,8 +1548,8 @@ void DXF_IMPORT_PLUGIN::insertSpline( double aWidth )
         beziers = dxfspline.toBeziers();
         coords = beziers.controlPoints();
     }
-    catch( const std::runtime_error& )  // tinyspline throws everything including data validation
-                                        // as runtime errors
+    catch( const std::runtime_error& ) // tinyspline throws everything including data validation
+                                       // as runtime errors
     {
         // invalid spline definition, drop this block
         ReportMsg( _( "Invalid spline definition encountered" ) );
@@ -1585,10 +1560,10 @@ void DXF_IMPORT_PLUGIN::insertSpline( double aWidth )
     size_t dim = beziers.dimension();
     size_t numBeziers = ( coords.size() / dim ) / order;
 
-	for( size_t i = 0; i < numBeziers; i++ )
+    for( size_t i = 0; i < numBeziers; i++ )
     {
-        size_t ii = i * dim * order;
-        VECTOR2D start( mapX( coords[ ii ] ), mapY( coords[ ii + 1 ] ) );
+        size_t   ii = i * dim * order;
+        VECTOR2D start( mapX( coords[ii] ), mapY( coords[ii + 1] ) );
         VECTOR2D bezierControl1( mapX( coords[ii + 2] ), mapY( coords[ii + 3] ) );
 
         // not sure why this happens, but it seems to sometimes slip degree on the final bezier
@@ -1606,8 +1581,7 @@ void DXF_IMPORT_PLUGIN::insertSpline( double aWidth )
         else
             end = VECTOR2D( mapX( coords[ii + 6] ), mapY( coords[ii + 7] ) );
 
-        GRAPHICS_IMPORTER_BUFFER* bufferToUse = m_currentBlock ? &m_currentBlock->m_buffer
-                                                               : &m_internalImporter;
+        GRAPHICS_IMPORTER_BUFFER* bufferToUse = m_currentBlock ? &m_currentBlock->m_buffer : &m_internalImporter;
         bufferToUse->SetCurrentSourceLayer( m_curr_entity.m_LayerName );
         bufferToUse->AddSpline( start, bezierControl1, bezierControl2, end, aWidth );
     }

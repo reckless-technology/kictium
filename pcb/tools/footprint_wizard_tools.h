@@ -37,7 +37,8 @@ public:
     FOOTPRINT_WIZARD_TOOLS() :
             TOOL_INTERACTIVE( "pcb.FpWizard" ),
             m_wizardFrame( nullptr )
-    {}
+    {
+    }
 
     ~FOOTPRINT_WIZARD_TOOLS() override {}
 
@@ -54,10 +55,7 @@ protected:
     int ResetWizardPrms( const TOOL_EVENT& aEvent );
     int ExportFpToEditor( const TOOL_EVENT& aEvent );
 
-    FOOTPRINT_WIZARD_FRAME* frame() const
-    {
-        return getEditFrame<FOOTPRINT_WIZARD_FRAME>();
-    }
+    FOOTPRINT_WIZARD_FRAME* frame() const { return getEditFrame<FOOTPRINT_WIZARD_FRAME>(); }
 
     /*FOOTPRINT_WIZARD_FRAME* frame() const
     {
@@ -65,7 +63,7 @@ protected:
     }*/
 
 protected:
-    FOOTPRINT_WIZARD_FRAME* m_wizardFrame;  ///< the associated footprint wizard frame
+    FOOTPRINT_WIZARD_FRAME* m_wizardFrame; ///< the associated footprint wizard frame
 };
 
 #endif

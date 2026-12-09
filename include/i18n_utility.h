@@ -22,8 +22,8 @@
  * @brief Some functions to handle hotkeys in KiCad
  */
 
-#ifndef  I18N_UTILITY_H
-#define  I18N_UTILITY_H
+#ifndef I18N_UTILITY_H
+#define I18N_UTILITY_H
 
 #include <wx/string.h>
 #include <kicommon.h>

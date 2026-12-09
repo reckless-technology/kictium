@@ -52,7 +52,7 @@ BOOST_FIXTURE_TEST_CASE( Issue22938_LocalPowerNotGlobal, LOCAL_POWER_TEST_FIXTUR
 
     KI_TEST::LoadSchematic( m_settingsManager, "issue22938/issue22938", m_schematic );
 
-    SCH_SHEET_LIST sheets = m_schematic->BuildSheetListSortedByPageNumbers();
+    SCH_SHEET_LIST    sheets = m_schematic->BuildSheetListSortedByPageNumbers();
     CONNECTION_GRAPH* graph = m_schematic->ConnectionGraph();
 
     // Map to track net codes for +48V local power pins on each sheet
@@ -85,12 +85,11 @@ BOOST_FIXTURE_TEST_CASE( Issue22938_LocalPowerNotGlobal, LOCAL_POWER_TEST_FIXTUR
     }
 
     // We expect to find +48V local power pins on at least two different sheets
-    BOOST_REQUIRE_MESSAGE( localPower48VNetCodes.size() >= 2,
-                           "Expected +48V local power pins on multiple sheets" );
+    BOOST_REQUIRE_MESSAGE( localPower48VNetCodes.size() >= 2, "Expected +48V local power pins on multiple sheets" );
 
     // All local power pins with the same name but on DIFFERENT sheets
     // should have DIFFERENT net codes (they should NOT be connected)
-    int firstNetCode = -1;
+    int  firstNetCode = -1;
     bool allSame = true;
 
     for( const auto& [sheetPath, netCode] : localPower48VNetCodes )
@@ -108,7 +107,6 @@ BOOST_FIXTURE_TEST_CASE( Issue22938_LocalPowerNotGlobal, LOCAL_POWER_TEST_FIXTUR
 
     // The bug causes all local +48V nets to have the same net code
     // After the fix, they should have different net codes
-    BOOST_CHECK_MESSAGE( !allSame,
-                         "Local power ports +48V on different sheets should NOT be connected. "
-                         "Each sheet should have its own isolated +48V net." );
+    BOOST_CHECK_MESSAGE( !allSame, "Local power ports +48V on different sheets should NOT be connected. "
+                                   "Each sheet should have its own isolated +48V net." );
 }

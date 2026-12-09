@@ -19,8 +19,8 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef  WX_GERBER_STRUCT_H
-#define  WX_GERBER_STRUCT_H
+#ifndef WX_GERBER_STRUCT_H
+#define WX_GERBER_STRUCT_H
 
 #include <file_history.h>
 #include <eda_draw_frame.h>
@@ -46,7 +46,7 @@ class REPORTER;
 class SELECTION;
 class wxStaticText;
 
-#if defined(__linux__) || defined(__FreeBSD__)
+#if defined( __linux__ ) || defined( __FreeBSD__ )
 class SPNAV_2D_PLUGIN;
 #else
 class NL_GERBVIEW_PLUGIN;
@@ -140,7 +140,7 @@ public:
     void SetVisibleElementColor( int aLayerID, const COLOR4D& aColor );
 
     COLOR4D GetLayerColor( int aLayer ) const;
-    void SetLayerColor( int aLayer, const COLOR4D& aColor );
+    void    SetLayerColor( int aLayer, const COLOR4D& aColor );
 
     /**
      * Change out all the layers in m_Layers; called upon loading new gerber files.
@@ -349,7 +349,9 @@ public:
      * Do nothing in GerbView.
      */
     void SaveCopyInUndoList( GERBER_DRAW_ITEM* aItemToCopy [[maybe_unused]],
-                             UNDO_REDO aTypeCommand [[maybe_unused]] = UNDO_REDO::UNSPECIFIED ) { }
+                             UNDO_REDO         aTypeCommand [[maybe_unused]] = UNDO_REDO::UNSPECIFIED )
+    {
+    }
 
     /**
      * Create a new entry in undo list of commands and add a list of pickers to handle a list
@@ -359,7 +361,7 @@ public:
      * @param aTypeCommand = command type (see enum UNDO_REDO)
      */
     void SaveCopyInUndoList( const PICKED_ITEMS_LIST& aItemsList [[maybe_unused]],
-                             UNDO_REDO aTypeCommand [[maybe_unused]] )
+                             UNDO_REDO                aTypeCommand [[maybe_unused]] )
     {
         // currently: do nothing in GerbView.
     }
@@ -394,25 +396,22 @@ public:
     /**
      * Accessors to GERBER_FILE_IMAGE_LIST and GERBER_FILE_IMAGE data
      */
-    GERBER_FILE_IMAGE_LIST* GetImagesList() const
-    {
-        return m_gerberLayout->GetImagesList();
-    }
+    GERBER_FILE_IMAGE_LIST* GetImagesList() const { return m_gerberLayout->GetImagesList(); }
 
     GERBER_FILE_IMAGE* GetGbrImage( int aIdx ) const;
 
-    unsigned ImagesMaxCount() const;    ///< The max number of file images
+    unsigned ImagesMaxCount() const; ///< The max number of file images
 
 
-    void SetPageSettings( const PAGE_INFO& aPageSettings ) override;
+    void             SetPageSettings( const PAGE_INFO& aPageSettings ) override;
     const PAGE_INFO& GetPageSettings() const override;
     const VECTOR2I   GetPageSizeIU() const override;
 
     const VECTOR2I& GetGridOrigin() const override { return m_grid_origin; }
     void            SetGridOrigin( const VECTOR2I& aPoint ) override { m_grid_origin = aPoint; }
 
-    const TITLE_BLOCK&  GetTitleBlock() const override;
-    void SetTitleBlock( const TITLE_BLOCK& aTitleBlock ) override;
+    const TITLE_BLOCK& GetTitleBlock() const override;
+    void               SetTitleBlock( const TITLE_BLOCK& aTitleBlock ) override;
 
     /**
      * Show the dialog box for layer selection.
@@ -464,7 +463,7 @@ private:
     void updateNetnameListSelectBox();
     void updateAperAttributesSelectBox();
     void updateDCodeSelectBox();
-    void unitsChangeRefresh() override;      // See class EDA_DRAW_FRAME
+    void unitsChangeRefresh() override; // See class EDA_DRAW_FRAME
 
     void OnClearJobFileHistory( wxCommandEvent& aEvent );
     void OnClearZipFileHistory( wxCommandEvent& aEvent );
@@ -483,53 +482,53 @@ private:
      *
      * @return true if success opening all files, false otherwise
      */
-    bool LoadFileOrShowDialog( const wxString& aFileName, const wxString& dialogFiletypes,
-                               const wxString& dialogTitle, const int filetype );
+    bool LoadFileOrShowDialog( const wxString& aFileName, const wxString& dialogFiletypes, const wxString& dialogTitle,
+                               const int filetype );
 
     // The Tool Framework initialization
     void setupTools();
 
 public:
-    wxChoice* m_SelComponentBox;                // a choice box to display and highlight component
-                                                // graphic items
-    wxChoice* m_SelNetnameBox;                  // a choice box to display and highlight netlist
-                                                // graphic items
-    wxChoice* m_SelAperAttributesBox;           // a choice box to display aperture attributes and
-                                                // highlight items
-    GBR_LAYER_BOX_SELECTOR* m_SelLayerBox;      // The combobox to select the current active
-                                                // graphic layer
-                                                // (which is drawn on top on the other layers
-    DCODE_SELECTION_BOX*    m_DCodeSelector;    // a list box to select the dcode Id to highlight.
-    wxTextCtrl*             m_TextInfo;         // a wxTextCtrl used to display some info about
-                                                // gerber data (format..)
+    wxChoice* m_SelComponentBox;           // a choice box to display and highlight component
+                                           // graphic items
+    wxChoice* m_SelNetnameBox;             // a choice box to display and highlight netlist
+                                           // graphic items
+    wxChoice* m_SelAperAttributesBox;      // a choice box to display aperture attributes and
+                                           // highlight items
+    GBR_LAYER_BOX_SELECTOR* m_SelLayerBox; // The combobox to select the current active
+                                           // graphic layer
+                                           // (which is drawn on top on the other layers
+    DCODE_SELECTION_BOX* m_DCodeSelector;  // a list box to select the dcode Id to highlight.
+    wxTextCtrl*          m_TextInfo;       // a wxTextCtrl used to display some info about
+                                           // gerber data (format..)
 
-    GERBER_LAYER_WIDGET*    m_LayersManager;
+    GERBER_LAYER_WIDGET* m_LayersManager;
 
 protected:
-    FILE_HISTORY            m_zipFileHistory;
-    FILE_HISTORY            m_drillFileHistory;
-    FILE_HISTORY            m_jobFileHistory;
+    FILE_HISTORY m_zipFileHistory;
+    FILE_HISTORY m_drillFileHistory;
+    FILE_HISTORY m_jobFileHistory;
 
-    wxString                m_lastFileName;     // The last filename chosen to be proposed to the
-                                                // user.
+    wxString m_lastFileName; // The last filename chosen to be proposed to the
+                             // user.
 
 private:
-    bool                m_show_layer_manager_tools;
+    bool m_show_layer_manager_tools;
 
-    GBR_LAYOUT*         m_gerberLayout;
-    int                 m_activeLayer;
-    VECTOR2I            m_grid_origin;
-    PAGE_INFO           m_paper;            // used only to show paper limits to screen
-    wxStaticText*       m_cmpText;          // a message on the auxiliary toolbar,
-                                            // relative to the m_SelComponentBox
-    wxStaticText*       m_netText;          // a message on the auxiliary toolbar,
-                                            // relative to the m_SelNetnameBox
-    wxStaticText*       m_apertText;        // a message on the auxiliary toolbar,
-                                            // relative to the m_SelAperAttributesBox
-    wxStaticText*       m_dcodeText;        // a message on the auxiliary toolbar,
-                                            // relative to the m_DCodeSelector
+    GBR_LAYOUT*   m_gerberLayout;
+    int           m_activeLayer;
+    VECTOR2I      m_grid_origin;
+    PAGE_INFO     m_paper;     // used only to show paper limits to screen
+    wxStaticText* m_cmpText;   // a message on the auxiliary toolbar,
+                               // relative to the m_SelComponentBox
+    wxStaticText* m_netText;   // a message on the auxiliary toolbar,
+                               // relative to the m_SelNetnameBox
+    wxStaticText* m_apertText; // a message on the auxiliary toolbar,
+                               // relative to the m_SelAperAttributesBox
+    wxStaticText* m_dcodeText; // a message on the auxiliary toolbar,
+                               // relative to the m_DCodeSelector
 
-#if defined(__linux__) || defined(__FreeBSD__)
+#if defined( __linux__ ) || defined( __FreeBSD__ )
     std::unique_ptr<SPNAV_2D_PLUGIN> m_spaceMouse;
 #else
     std::unique_ptr<NL_GERBVIEW_PLUGIN> m_spaceMouse;

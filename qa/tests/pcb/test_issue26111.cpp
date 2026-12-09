@@ -61,8 +61,7 @@ static void applyUndoList( BOARD& aBoard, PICKED_ITEMS_LIST& aList )
             aList.SetPickedItemStatus( UNDO_REDO::NEWITEM, ii );
             break;
 
-        default:
-            break;
+        default: break;
         }
     }
 
@@ -120,5 +119,9 @@ BOOST_AUTO_TEST_CASE( Issue26111_UpdatedFootprintStaysGroupedThroughUndoRedo )
     BOOST_CHECK( group->GetItems().contains( updated ) );
     BOOST_CHECK( updated->GetParentGroup() == group );
 
-    undoList.ClearListAndDeleteItems( []( EDA_ITEM* aItem ) { delete aItem; } );
+    undoList.ClearListAndDeleteItems(
+            []( EDA_ITEM* aItem )
+            {
+                delete aItem;
+            } );
 }

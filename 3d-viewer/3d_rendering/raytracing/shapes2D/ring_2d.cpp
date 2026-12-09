@@ -28,8 +28,7 @@
 #include <wx/debug.h>
 
 
-RING_2D::RING_2D( const SFVEC2F& aCenter, float aInnerRadius, float aOuterRadius,
-                  const BOARD_ITEM& aBoardItem ) :
+RING_2D::RING_2D( const SFVEC2F& aCenter, float aInnerRadius, float aOuterRadius, const BOARD_ITEM& aBoardItem ) :
         OBJECT_2D( OBJECT_2D_TYPE::RING, aBoardItem )
 {
     wxASSERT( aInnerRadius < aOuterRadius );
@@ -42,8 +41,7 @@ RING_2D::RING_2D( const SFVEC2F& aCenter, float aInnerRadius, float aOuterRadius
     m_outer_radius_squared = aOuterRadius * aOuterRadius;
 
     m_bbox.Reset();
-    m_bbox.Set( m_center - SFVEC2F( aOuterRadius, aOuterRadius ),
-                m_center + SFVEC2F( aOuterRadius, aOuterRadius ) );
+    m_bbox.Set( m_center - SFVEC2F( aOuterRadius, aOuterRadius ), m_center + SFVEC2F( aOuterRadius, aOuterRadius ) );
     m_bbox.ScaleNextUp();
     m_centroid = m_bbox.GetCenter();
 
@@ -96,7 +94,7 @@ bool RING_2D::Intersect( const RAYSEG2D& aSegRay, float* aOutT, SFVEC2F* aNormal
         if( aNormalOut )
         {
             SFVEC2F hitPoint = aSegRay.at( t );
-            *aNormalOut = (hitPoint - m_center) / m_outer_radius;
+            *aNormalOut = ( hitPoint - m_center ) / m_outer_radius;
         }
     }
     else
@@ -131,7 +129,7 @@ bool RING_2D::Intersect( const RAYSEG2D& aSegRay, float* aOutT, SFVEC2F* aNormal
         }
     }
 
-    wxASSERT( (t > 0.0f) && (t <= aSegRay.m_Length) );
+    wxASSERT( ( t > 0.0f ) && ( t <= aSegRay.m_Length ) );
 
     // Convert the intersection to a normalized 0.0 .. 1.0
     if( aOutT )

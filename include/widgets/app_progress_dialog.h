@@ -23,7 +23,7 @@
 #include <wx/progdlg.h>
 #include <wx/appprogress.h>
 
-#if defined( _WIN32 ) && wxCHECK_VERSION(3,3,0)
+#if defined( _WIN32 ) && wxCHECK_VERSION( 3, 3, 0 )
 // In order to get a dark mode compatible progress dialog on Windows with wx 3.3
 #define APP_PROGRESS_DIALOG_BASE wxGenericProgressDialog
 #else
@@ -40,13 +40,12 @@ public:
                          wxWindow* aParent = nullptr, bool aIndeterminateTaskBarStatus = false,
                          int aStyle = wxPD_APP_MODAL | wxPD_AUTO_HIDE );
 
-    virtual bool Update( int aValue, const wxString& aNewMsg = wxEmptyString,
-                         bool* aSkip = nullptr ) override;
+    virtual bool Update( int aValue, const wxString& aNewMsg = wxEmptyString, bool* aSkip = nullptr ) override;
 
 
 private:
     wxAppProgressIndicator m_appProgressIndicator;
-    bool m_indeterminateTaskBarStatus;
+    bool                   m_indeterminateTaskBarStatus;
 };
 
 #endif

@@ -55,18 +55,13 @@ void MoveSchematicItem( EDA_ITEM* aItem, const VECTOR2I& aDelta )
         break;
     }
 
-    default:
-        static_cast<SCH_ITEM*>( aItem )->Move( aDelta );
-        break;
+    default: static_cast<SCH_ITEM*>( aItem )->Move( aDelta ); break;
     }
 }
 
 
-void AlignSchematicItemsToGrid( SCH_SCREEN* aScreen,
-                                const std::vector<EDA_ITEM*>& aItems,
-                                EE_GRID_HELPER& aGrid,
-                                GRID_HELPER_GRIDS aSelectionGrid,
-                                const SCH_ALIGNMENT_CALLBACKS& aCallbacks )
+void AlignSchematicItemsToGrid( SCH_SCREEN* aScreen, const std::vector<EDA_ITEM*>& aItems, EE_GRID_HELPER& aGrid,
+                                GRID_HELPER_GRIDS aSelectionGrid, const SCH_ALIGNMENT_CALLBACKS& aCallbacks )
 {
     // When both sheets are selected, wires drag with pins. When only one sheet is selected,
     // pins stay at the original Y so wires stretch horizontally without skewing. When wires
@@ -77,7 +72,7 @@ void AlignSchematicItemsToGrid( SCH_SCREEN* aScreen,
     struct WireEndpoint
     {
         SCH_LINE* wire;
-        int       endpointFlag;  // STARTPOINT or ENDPOINT
+        int       endpointFlag; // STARTPOINT or ENDPOINT
     };
     std::map<VECTOR2I, std::vector<WireEndpoint>> pinPosToWires;
 
@@ -158,8 +153,7 @@ void AlignSchematicItemsToGrid( SCH_SCREEN* aScreen,
         }
         else if( item->Type() == SCH_FIELD_T || item->Type() == SCH_TEXT_T )
         {
-            VECTOR2I delta = aGrid.AlignGrid( item->GetPosition(), aSelectionGrid )
-                             - item->GetPosition();
+            VECTOR2I delta = aGrid.AlignGrid( item->GetPosition(), aSelectionGrid ) - item->GetPosition();
 
             if( delta != VECTOR2I( 0, 0 ) )
                 aCallbacks.m_doMoveItem( item, delta );
@@ -173,7 +167,7 @@ void AlignSchematicItemsToGrid( SCH_SCREEN* aScreen,
             VECTOR2I   br_delta = aGrid.AlignGrid( bottomRight, aSelectionGrid ) - bottomRight;
 
             // Query connected items before moving the sheet since R-tree needs original positions.
-            std::map<SCH_SHEET_PIN*, VECTOR2I> originalPinPositions;
+            std::map<SCH_SHEET_PIN*, VECTOR2I>  originalPinPositions;
             std::map<SCH_SHEET_PIN*, EDA_ITEMS> pinDragItems;
 
             for( SCH_SHEET_PIN* pin : sheet->GetPins() )
@@ -233,12 +227,10 @@ void AlignSchematicItemsToGrid( SCH_SCREEN* aScreen,
                         if( origIt == originalWireEndpoints.end() )
                             continue;
 
-                        VECTOR2I otherEnd = ( origIt->second.start == originalPos )
-                                                    ? origIt->second.end
-                                                    : origIt->second.start;
+                        VECTOR2I otherEnd =
+                                ( origIt->second.start == originalPos ) ? origIt->second.end : origIt->second.start;
 
-                        if( selectedSheetPinPositions.find( otherEnd )
-                            == selectedSheetPinPositions.end() )
+                        if( selectedSheetPinPositions.find( otherEnd ) == selectedSheetPinPositions.end() )
                         {
                             canDragWires = false;
                             break;

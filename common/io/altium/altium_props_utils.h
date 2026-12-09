@@ -42,14 +42,11 @@ public:
      */
     static int32_t ConvertToKicadUnit( const double aValue, bool* aOutOfRange = nullptr );
 
-    static int ReadInt( const std::map<wxString, wxString>& aProps, const wxString& aKey,
-                        int aDefault );
+    static int ReadInt( const std::map<wxString, wxString>& aProps, const wxString& aKey, int aDefault );
 
-    static double ReadDouble( const std::map<wxString, wxString>& aProps, const wxString& aKey,
-                              double aDefault );
+    static double ReadDouble( const std::map<wxString, wxString>& aProps, const wxString& aKey, double aDefault );
 
-    static bool ReadBool( const std::map<wxString, wxString>& aProps, const wxString& aKey,
-                          bool aDefault );
+    static bool ReadBool( const std::map<wxString, wxString>& aProps, const wxString& aKey, bool aDefault );
 
     /**
      * @param aProps
@@ -64,8 +61,8 @@ public:
     static wxString ReadString( const std::map<wxString, wxString>& aProps, const wxString& aKey,
                                 const wxString& aDefault );
 
-    static wxString ReadUnicodeString( const std::map<wxString, wxString>& aProps,
-                                       const wxString& aKey, const wxString& aDefault );
+    static wxString ReadUnicodeString( const std::map<wxString, wxString>& aProps, const wxString& aKey,
+                                       const wxString& aDefault );
 };
 
 #endif //_ALTIUM_PROPS_UTILS_H

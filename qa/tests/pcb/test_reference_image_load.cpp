@@ -51,7 +51,7 @@ struct REFERENCE_IMAGE_LOAD_TEST_FIXTURE
 struct REFERENCE_IMAGE_LOAD_TEST_CASE
 {
     // Which one to look at in the file
-    KIID     m_imageUuid;
+    KIID m_imageUuid;
     // Expected values
     bool     m_expectedLocked;
     VECTOR2I m_expectedPos;
@@ -61,7 +61,7 @@ struct REFERENCE_IMAGE_LOAD_TEST_CASE
 };
 
 
-struct REFERENCE_IMAGE_LOAD_BOARD_TEST_CASE: public KI_TEST::BOARD_LOAD_TEST_CASE
+struct REFERENCE_IMAGE_LOAD_BOARD_TEST_CASE : public KI_TEST::BOARD_LOAD_TEST_CASE
 {
     // List of images to check
     std::vector<REFERENCE_IMAGE_LOAD_TEST_CASE> m_imageCases;
@@ -101,12 +101,11 @@ const std::vector<REFERENCE_IMAGE_LOAD_BOARD_TEST_CASE> ReferenceImageLoading_te
 // 3780 PPM -> 37.8 px/cm -> 37.8 * 2.54 = 96.012 -> 96 PPI, but the pre-fix code truncated
 // "37.8" to 37 -> 94 PPI.
 const std::vector<unsigned char> png_3780_ppm = {
-    0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D, 0x49, 0x48, 0x44, 0x52,
-    0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01, 0x08, 0x02, 0x00, 0x00, 0x00, 0x90, 0x77, 0x53,
-    0xDE, 0x00, 0x00, 0x00, 0x09, 0x70, 0x48, 0x59, 0x73, 0x00, 0x00, 0x0E, 0xC4, 0x00, 0x00, 0x0E,
-    0xC4, 0x01, 0x95, 0x2B, 0x0E, 0x1B, 0x00, 0x00, 0x00, 0x0C, 0x49, 0x44, 0x41, 0x54, 0x78, 0xDA,
-    0x63, 0xF8, 0xCF, 0xC0, 0x00, 0x00, 0x03, 0x01, 0x01, 0x00, 0xF7, 0x03, 0x41, 0x43, 0x00, 0x00,
-    0x00, 0x00, 0x49, 0x45, 0x4E, 0x44, 0xAE, 0x42, 0x60, 0x82
+    0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D, 0x49, 0x48, 0x44, 0x52, 0x00, 0x00,
+    0x00, 0x01, 0x00, 0x00, 0x00, 0x01, 0x08, 0x02, 0x00, 0x00, 0x00, 0x90, 0x77, 0x53, 0xDE, 0x00, 0x00, 0x00,
+    0x09, 0x70, 0x48, 0x59, 0x73, 0x00, 0x00, 0x0E, 0xC4, 0x00, 0x00, 0x0E, 0xC4, 0x01, 0x95, 0x2B, 0x0E, 0x1B,
+    0x00, 0x00, 0x00, 0x0C, 0x49, 0x44, 0x41, 0x54, 0x78, 0xDA, 0x63, 0xF8, 0xCF, 0xC0, 0x00, 0x00, 0x03, 0x01,
+    0x01, 0x00, 0xF7, 0x03, 0x41, 0x43, 0x00, 0x00, 0x00, 0x00, 0x49, 0x45, 0x4E, 0x44, 0xAE, 0x42, 0x60, 0x82
 };
 
 
@@ -140,12 +139,10 @@ BOOST_DATA_TEST_CASE_F( REFERENCE_IMAGE_LOAD_TEST_FIXTURE, ReferenceImageLoading
     {
         for( const REFERENCE_IMAGE_LOAD_TEST_CASE& imageTestCase : testCase.m_imageCases )
         {
-            BOOST_TEST_MESSAGE(
-                    "Checking for image with UUID: " << imageTestCase.m_imageUuid.AsString() );
+            BOOST_TEST_MESSAGE( "Checking for image with UUID: " << imageTestCase.m_imageUuid.AsString() );
 
-            const auto& image =
-                    static_cast<PCB_REFERENCE_IMAGE&>( KI_TEST::RequireBoardItemWithTypeAndId(
-                            aBoard, PCB_REFERENCE_IMAGE_T, imageTestCase.m_imageUuid ) );
+            const auto&            image = static_cast<PCB_REFERENCE_IMAGE&>( KI_TEST::RequireBoardItemWithTypeAndId(
+                    aBoard, PCB_REFERENCE_IMAGE_T, imageTestCase.m_imageUuid ) );
             const REFERENCE_IMAGE& refImage = image.GetReferenceImage();
 
             BOOST_CHECK_EQUAL( image.IsLocked(), imageTestCase.m_expectedLocked );
@@ -174,8 +171,7 @@ BOOST_FIXTURE_TEST_CASE( ReferenceImageFlipLayer, REFERENCE_IMAGE_LOAD_TEST_FIXT
         KIID targetUuid( "7dde345e-020a-4fdd-af77-588b452be5e0" );
 
         auto& image = static_cast<PCB_REFERENCE_IMAGE&>(
-                KI_TEST::RequireBoardItemWithTypeAndId( aBoard, PCB_REFERENCE_IMAGE_T,
-                                                        targetUuid ) );
+                KI_TEST::RequireBoardItemWithTypeAndId( aBoard, PCB_REFERENCE_IMAGE_T, targetUuid ) );
 
         BOOST_REQUIRE( image.GetReferenceImage().GetImage().GetSizePixels().x > 0 );
 
@@ -260,8 +256,7 @@ BOOST_FIXTURE_TEST_CASE( ReferenceImagePpiScaleMigration, REFERENCE_IMAGE_BOARD_
     refImage.SetImageScale( 2.0 );
     image.SetLayer( F_Cu );
 
-    const std::string path = ( std::filesystem::temp_directory_path()
-                               / "issue23575_ppi_migration.kicad_pcb" ).string();
+    const std::string path = ( std::filesystem::temp_directory_path() / "issue23575_ppi_migration.kicad_pcb" ).string();
     KI_TEST::DumpBoardToFile( board, path );
 
     std::ifstream     in( path );

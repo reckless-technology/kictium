@@ -31,7 +31,7 @@ public:
 
     enum class UNITS
     {
-        INCH,       // Do not use IN: it conflicts with a Windows header
+        INCH, // Do not use IN: it conflicts with a Windows header
         MM,
         MILS
     };
@@ -49,5 +49,5 @@ public:
     int           m_severity;
     OUTPUT_FORMAT m_format;
 
-    bool          m_exitCodeViolations;
+    bool m_exitCodeViolations;
 };

@@ -136,7 +136,7 @@ private:
     {
         GENERATED_TABLE_COLUMN m_Column;
         bool                   m_Shown;
-        bool                   m_Placed;    ///< The table has it, shown or hidden
+        bool                   m_Placed; ///< The table has it, shown or hidden
     };
 
     /**

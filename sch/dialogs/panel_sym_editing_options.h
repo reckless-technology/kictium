@@ -29,8 +29,7 @@ class EDA_DRAW_FRAME;
 class PANEL_SYM_EDITING_OPTIONS : public PANEL_SYM_EDITING_OPTIONS_BASE
 {
 public:
-    PANEL_SYM_EDITING_OPTIONS( wxWindow* aWindow, UNITS_PROVIDER* aUnitsProvider,
-                               wxWindow* aEventSource );
+    PANEL_SYM_EDITING_OPTIONS( wxWindow* aWindow, UNITS_PROVIDER* aUnitsProvider, wxWindow* aEventSource );
 
     bool TransferDataToWindow() override;
     bool TransferDataFromWindow() override;
@@ -43,14 +42,14 @@ private:
     void onKillFocusPinPitch( wxFocusEvent& aEvent ) override;
 
 private:
-    UNIT_BINDER        m_lineWidth;
-    UNIT_BINDER        m_textSize;
+    UNIT_BINDER m_lineWidth;
+    UNIT_BINDER m_textSize;
 
-    UNIT_BINDER        m_pinLength;
-    UNIT_BINDER        m_pinNameSize;
-    UNIT_BINDER        m_pinNumberSize;
+    UNIT_BINDER m_pinLength;
+    UNIT_BINDER m_pinNameSize;
+    UNIT_BINDER m_pinNumberSize;
 
-    UNIT_BINDER        m_pinPitch;
+    UNIT_BINDER m_pinPitch;
 };
 
 

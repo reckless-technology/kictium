@@ -77,8 +77,8 @@ public:
      * @param aCurved is true when the line is drawn as a curve, which bulges off its chord.
      * @return true if the line has to be drawn.
      */
-    static bool LineInViewport( const VECTOR2I& aSource, const VECTOR2I& aTarget,
-                                const BOX2D& aViewport, bool aCurved );
+    static bool LineInViewport( const VECTOR2I& aSource, const VECTOR2I& aTarget, const BOX2D& aViewport,
+                                bool aCurved );
 
     /**
      * Return the doubled Bezier control point used to bow a curved ratsnest line.
@@ -95,22 +95,19 @@ public:
 
     bool HitTest( const VECTOR2I& aPoint [[maybe_unused]], int aAccuracy [[maybe_unused]] = 0 ) const override
     {
-        return false;   // Not selectable
+        return false; // Not selectable
     }
 
-#if defined(DEBUG)
-    void Show( int x, std::ostream& st ) const override { }
+#if defined( DEBUG )
+    void Show( int x, std::ostream& st ) const override {}
 #endif
 
-    virtual wxString GetClass() const override
-    {
-        return wxT( "RATSNEST_VIEW_ITEM" );
-    }
+    virtual wxString GetClass() const override { return wxT( "RATSNEST_VIEW_ITEM" ); }
 
 protected:
-    std::shared_ptr<CONNECTIVITY_DATA> m_data;      ///< Object containing ratsnest data.
+    std::shared_ptr<CONNECTIVITY_DATA> m_data; ///< Object containing ratsnest data.
     PART                               m_part;
-    size_t                             m_boardInputs = 0;   /**< see BoardInputsChanged() */
+    size_t                             m_boardInputs = 0; /**< see BoardInputsChanged() */
     mutable bool                       m_drawSkipped = false;
 };
 

@@ -64,7 +64,7 @@ namespace
 static wxString getEasyEdaProV3ArchivePath()
 {
     return wxString::FromUTF8( KI_TEST::GetTestDataRootDir()
-            + "pcb/plugins/easyedapro/ProProject_LS2K0300Core_2025-11-14.epro2" );
+                               + "pcb/plugins/easyedapro/ProProject_LS2K0300Core_2025-11-14.epro2" );
 }
 
 
@@ -296,8 +296,7 @@ BOOST_AUTO_TEST_CASE( BuildProjectIndexHasSchematicSheets )
 
     for( const auto& [schUuid, sch] : project.at( "schematics" ).items() )
     {
-        if( sch.contains( "sheets" ) && sch.at( "sheets" ).is_array()
-            && !sch.at( "sheets" ).empty() )
+        if( sch.contains( "sheets" ) && sch.at( "sheets" ).is_array() && !sch.at( "sheets" ).empty() )
         {
             hasAtLeastOneSheet = true;
             break;
@@ -326,15 +325,13 @@ BOOST_AUTO_TEST_CASE( RawSchematicPageContainsTextWireAndNetAttr )
             if( row.type == wxS( "TEXT" ) && row.inner.contains( "value" ) )
                 hasTextValue = true;
 
-            if( row.type == wxS( "LINE" )
-                && row.inner.contains( "startX" ) && row.inner.contains( "startY" )
+            if( row.type == wxS( "LINE" ) && row.inner.contains( "startX" ) && row.inner.contains( "startY" )
                 && row.inner.contains( "endX" ) && row.inner.contains( "endY" ) )
             {
                 hasLineStartEnd = true;
             }
 
-            if( row.type == wxS( "ATTR" )
-                && EASYEDAPRO::V3GetString( row.inner, "key" ) == wxS( "NET" ) )
+            if( row.type == wxS( "ATTR" ) && EASYEDAPRO::V3GetString( row.inner, "key" ) == wxS( "NET" ) )
             {
                 hasWireNetAttr = true;
             }
@@ -384,7 +381,7 @@ BOOST_AUTO_TEST_CASE( RawSymbolPartUnitsAndPinOrientationAreStable )
 {
     const EASYEDAPRO::V3_DOC_PARSER& v3 = LOADED_SAMPLE::Get().m_docs;
 
-    nlohmann::json project = EASYEDAPRO::BuildV3ProjectIndexFromRawDocs( v3 );
+    nlohmann::json                             project = EASYEDAPRO::BuildV3ProjectIndexFromRawDocs( v3 );
     std::map<wxString, EASYEDAPRO::PRJ_DEVICE> devices = project.at( "devices" );
 
     auto findDevice = [&]( const wxString& aTitle ) -> const EASYEDAPRO::PRJ_DEVICE*
@@ -406,7 +403,7 @@ BOOST_AUTO_TEST_CASE( RawSymbolPartUnitsAndPinOrientationAreStable )
 
     SCH_EASYEDAPRO_V3_PARSER parser( nullptr, nullptr );
 
-    wxString ls2kSymbolUuid = ls2kDevice->attributes.at( wxS( "Symbol" ) );
+    wxString                      ls2kSymbolUuid = ls2kDevice->attributes.at( wxS( "Symbol" ) );
     const EASYEDAPRO::V3_DOC_RAW* ls2kRaw = v3.FindRawDoc( wxS( "SYMBOL" ), ls2kSymbolUuid );
     BOOST_REQUIRE( ls2kRaw );
 
@@ -427,7 +424,7 @@ BOOST_AUTO_TEST_CASE( RawSymbolPartUnitsAndPinOrientationAreStable )
     for( int unit = 1; unit <= 5; ++unit )
         BOOST_CHECK_MESSAGE( unitPinCount[unit] > 0, "LS2K0300 should have pins in each unit" );
 
-    wxString sgmSymbolUuid = sgmDevice->attributes.at( wxS( "Symbol" ) );
+    wxString                      sgmSymbolUuid = sgmDevice->attributes.at( wxS( "Symbol" ) );
     const EASYEDAPRO::V3_DOC_RAW* sgmRaw = v3.FindRawDoc( wxS( "SYMBOL" ), sgmSymbolUuid );
     BOOST_REQUIRE( sgmRaw );
 
@@ -533,8 +530,7 @@ BOOST_AUTO_TEST_CASE( PluginLoadPreservesWireNetLabelAlignment )
             if( !EASYEDAPRO::V3GetBool( row.inner, "valueVisible" ) )
                 continue;
 
-            wxString value =
-                    EASYEDAPRO::V3JsonToString( row.inner.value( "value", nlohmann::json() ) );
+            wxString value = EASYEDAPRO::V3JsonToString( row.inner.value( "value", nlohmann::json() ) );
 
             if( value.IsEmpty() )
                 continue;
@@ -608,8 +604,7 @@ BOOST_AUTO_TEST_CASE( PluginLoadPreservesWireNetLabelAlignment )
     }
 
     BOOST_CHECK_EQUAL( foundCount, 1 );
-    BOOST_CHECK_MESSAGE( hasExpectedSpinStyle,
-                         wxString::Format( "Label '%s' spin style mismatch", selected.value ) );
+    BOOST_CHECK_MESSAGE( hasExpectedSpinStyle, wxString::Format( "Label '%s' spin style mismatch", selected.value ) );
 }
 
 
@@ -624,8 +619,7 @@ BOOST_AUTO_TEST_CASE( PluginLoadConvertsNetportsToGlobalLabels )
     {
         for( const EASYEDAPRO::V3_ROW& row : symDoc.rows )
         {
-            if( row.type == wxS( "META" )
-                && EASYEDAPRO::V3GetInt( row.inner, "docType", 0 ) == 19 )
+            if( row.type == wxS( "META" ) && EASYEDAPRO::V3GetInt( row.inner, "docType", 0 ) == 19 )
             {
                 netportSymbolUuids.insert( uuid );
                 break;
@@ -673,8 +667,7 @@ BOOST_AUTO_TEST_CASE( PluginLoadConvertsNetportsToGlobalLabels )
             if( EASYEDAPRO::V3GetString( row.inner, "key" ) != wxS( "Name" ) )
                 continue;
 
-            wxString name = EASYEDAPRO::V3JsonToString(
-                    row.inner.value( "value", nlohmann::json() ) );
+            wxString name = EASYEDAPRO::V3JsonToString( row.inner.value( "value", nlohmann::json() ) );
 
             if( !name.IsEmpty() )
                 expectedNetportNames.insert( name );
@@ -722,9 +715,9 @@ BOOST_AUTO_TEST_CASE( PluginLoadConvertsNetportsToGlobalLabels )
 
             switch( label->GetShape() )
             {
-            case LABEL_FLAG_SHAPE::L_INPUT:  hasInputLabel = true;  break;
+            case LABEL_FLAG_SHAPE::L_INPUT: hasInputLabel = true; break;
             case LABEL_FLAG_SHAPE::L_OUTPUT: hasOutputLabel = true; break;
-            case LABEL_FLAG_SHAPE::L_BIDI:   hasBidiLabel = true;   break;
+            case LABEL_FLAG_SHAPE::L_BIDI: hasBidiLabel = true; break;
             default: break;
             }
         }
@@ -843,11 +836,11 @@ BOOST_AUTO_TEST_CASE( PluginLoadPowerSymbolsKeepValueAndVisibility )
 
                         switch( pins[0]->PinDrawOrient( symbol->GetTransform() ) )
                         {
-                        case PIN_ORIENTATION::PIN_LEFT:  dir = VECTOR2I( -1, 0 ); break;
+                        case PIN_ORIENTATION::PIN_LEFT: dir = VECTOR2I( -1, 0 ); break;
                         case PIN_ORIENTATION::PIN_RIGHT: dir = VECTOR2I( 1, 0 ); break;
-                        case PIN_ORIENTATION::PIN_UP:    dir = VECTOR2I( 0, -1 ); break;
-                        case PIN_ORIENTATION::PIN_DOWN:  dir = VECTOR2I( 0, 1 ); break;
-                        default:                         dir = VECTOR2I(); break;
+                        case PIN_ORIENTATION::PIN_UP: dir = VECTOR2I( 0, -1 ); break;
+                        case PIN_ORIENTATION::PIN_DOWN: dir = VECTOR2I( 0, 1 ); break;
+                        default: dir = VECTOR2I(); break;
                         }
 
                         if( dir != VECTOR2I() )

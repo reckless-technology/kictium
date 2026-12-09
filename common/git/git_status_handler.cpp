@@ -21,12 +21,15 @@
 #include <trace_helpers.h>
 #include "git_backend.h"
 
-GIT_STATUS_HANDLER::GIT_STATUS_HANDLER( KIGIT_COMMON* aCommon ) : KIGIT_REPO_MIXIN( aCommon )
-{}
+GIT_STATUS_HANDLER::GIT_STATUS_HANDLER( KIGIT_COMMON* aCommon ) :
+        KIGIT_REPO_MIXIN( aCommon )
+{
+}
 
 
 GIT_STATUS_HANDLER::~GIT_STATUS_HANDLER()
-{}
+{
+}
 
 
 std::map<wxString, FileStatus> GIT_STATUS_HANDLER::GetFileStatus( const wxString& aPathspec, bool aChangedOnly,
@@ -42,8 +45,8 @@ wxString GIT_STATUS_HANDLER::GetCurrentBranchName()
 }
 
 
-void GIT_STATUS_HANDLER::UpdateRemoteStatus( const std::set<wxString>& aLocalChanges,
-                                             const std::set<wxString>& aRemoteChanges,
+void GIT_STATUS_HANDLER::UpdateRemoteStatus( const std::set<wxString>&       aLocalChanges,
+                                             const std::set<wxString>&       aRemoteChanges,
                                              std::map<wxString, FileStatus>& aFileStatus )
 {
     GetGitBackend()->UpdateRemoteStatus( this, aLocalChanges, aRemoteChanges, aFileStatus );

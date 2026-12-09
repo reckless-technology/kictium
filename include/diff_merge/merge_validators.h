@@ -42,10 +42,10 @@ namespace KICAD_DIFF
  */
 struct KICOMMON_API VALIDATION_FAILURE
 {
-    SEVERITY                 severity = RPT_SEVERITY_WARNING;
-    wxString                 validator;        // human-readable validator name
-    wxString                 message;          // failure description for UI
-    std::vector<KIID_PATH>   relatedItems;     // items implicated, for cross-probe
+    SEVERITY               severity = RPT_SEVERITY_WARNING;
+    wxString               validator;    // human-readable validator name
+    wxString               message;      // failure description for UI
+    std::vector<KIID_PATH> relatedItems; // items implicated, for cross-probe
 };
 
 
@@ -53,11 +53,11 @@ struct KICOMMON_API VALIDATION_REPORT
 {
     std::vector<VALIDATION_FAILURE> failures;
 
-    bool   Passed() const  { return failures.empty(); }
+    bool   Passed() const { return failures.empty(); }
     bool   HasErrors() const;
-    size_t Count() const   { return failures.size(); }
+    size_t Count() const { return failures.size(); }
 
-    void   Merge( VALIDATION_REPORT&& aOther );
+    void Merge( VALIDATION_REPORT&& aOther );
 };
 
 
@@ -79,8 +79,7 @@ struct KICOMMON_API REFDES_ENTRY
  * Run refdes-uniqueness checks. Empty refdes entries are skipped (unassigned
  * components are not collisions).
  */
-KICOMMON_API VALIDATION_REPORT CheckRefdesUniqueness(
-        const std::vector<REFDES_ENTRY>& aEntries );
+KICOMMON_API VALIDATION_REPORT CheckRefdesUniqueness( const std::vector<REFDES_ENTRY>& aEntries );
 
 
 /**
@@ -91,8 +90,7 @@ KICOMMON_API VALIDATION_REPORT CheckRefdesUniqueness(
  * appropriate rebuild before the merged document is written; this validator
  * is a guard against missed rebuilds.
  */
-KICOMMON_API VALIDATION_REPORT CheckConnectivityRebuildFlag(
-        bool aPlanRequiredRebuild, bool aApplierReportedRebuild );
+KICOMMON_API VALIDATION_REPORT CheckConnectivityRebuildFlag( bool aPlanRequiredRebuild, bool aApplierReportedRebuild );
 
 
 /**
@@ -100,9 +98,7 @@ KICOMMON_API VALIDATION_REPORT CheckConnectivityRebuildFlag(
  * compatible serialization version. Mismatches are surfaced as ERROR so the
  * caller can refuse the merge before producing a file the loaders won't read.
  */
-KICOMMON_API VALIDATION_REPORT CheckSchemaVersions( int aAncestorVersion,
-                                                   int aOursVersion,
-                                                   int aTheirsVersion );
+KICOMMON_API VALIDATION_REPORT CheckSchemaVersions( int aAncestorVersion, int aOursVersion, int aTheirsVersion );
 
 } // namespace KICAD_DIFF
 

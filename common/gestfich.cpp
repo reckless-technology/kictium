@@ -66,8 +66,8 @@ void QuoteString( wxString& string )
 {
     if( !string.StartsWith( wxT( "\"" ) ) )
     {
-        string.Prepend ( wxT( "\"" ) );
-        string.Append ( wxT( "\"" ) );
+        string.Prepend( wxT( "\"" ) );
+        string.Append( wxT( "\"" ) );
     }
 }
 
@@ -89,8 +89,7 @@ wxString FindKicadFile( const wxString& shortname )
         wxFileName buildDir( Pgm().GetExecutablePath(), shortname );
 
 #ifdef __WXMAC__
-        if( !buildDir.GetDirs().IsEmpty()
-            && buildDir.GetDirs().Last().Lower().EndsWith( wxT( ".app" ) ) )
+        if( !buildDir.GetDirs().IsEmpty() && buildDir.GetDirs().Last().Lower().EndsWith( wxT( ".app" ) ) )
         {
             buildDir.RemoveLastDir();
         }
@@ -162,7 +161,7 @@ wxString FindKicadFile( const wxString& shortname )
     };
 
     // find binary file from possibilities list:
-    for( unsigned i=0;  i<arrayDim(possibilities);  ++i )
+    for( unsigned i = 0; i < arrayDim( possibilities ); ++i )
     {
 #ifndef __WXMAC__
         fullFileName = possibilities[i] + shortname;
@@ -181,8 +180,7 @@ wxString FindKicadFile( const wxString& shortname )
 }
 
 
-int ExecuteFile( const wxString& aEditorName, const wxString& aFileName, wxProcess* aCallback,
-                 bool aFileForKicad )
+int ExecuteFile( const wxString& aEditorName, const wxString& aFileName, wxProcess* aCallback, bool aFileForKicad )
 {
     wxString              fullEditorName;
     std::vector<wxString> params;
@@ -192,15 +190,14 @@ int ExecuteFile( const wxString& aEditorName, const wxString& aFileName, wxProce
     bool     inSingleQuotes = false;
     bool     inDoubleQuotes = false;
 
-    auto pushParam =
-            [&]()
-            {
-                if( !param.IsEmpty() )
-                {
-                    params.push_back( param );
-                    param.clear();
-                }
-            };
+    auto pushParam = [&]()
+    {
+        if( !param.IsEmpty() )
+        {
+            params.push_back( param );
+            param.clear();
+        }
+    };
 
     for( wxUniChar ch : aEditorName )
     {
@@ -455,47 +452,47 @@ static void traverseSEXPR( SEXPR::SEXPR* aNode, const std::function<void( SEXPR:
 
 
 void CopySexprFile( const wxString& aSrcPath, const wxString& aDestPath,
-                    std::function<bool( const std::string& token, wxString& value )> aCallback,
-                    wxString& aErrors )
+                    std::function<bool( const std::string& token, wxString& value )> aCallback, wxString& aErrors )
 {
     bool success = false;
 
     try
     {
-        SEXPR::PARSER parser;
+        SEXPR::PARSER                 parser;
         std::unique_ptr<SEXPR::SEXPR> sexpr( parser.ParseFromFile( TO_UTF8( aSrcPath ) ) );
 
         traverseSEXPR( sexpr.get(),
-                [&]( SEXPR::SEXPR* node )
-                {
-                    if( node->IsList() && node->GetNumberOfChildren() > 1 && node->GetChild( 0 )->IsSymbol() )
-                    {
-                        std::string          token = node->GetChild( 0 )->GetSymbol();
-                        SEXPR::SEXPR_STRING* pathNode = dynamic_cast<SEXPR::SEXPR_STRING*>( node->GetChild( 1 ) );
-                        SEXPR::SEXPR_SYMBOL* symNode = dynamic_cast<SEXPR::SEXPR_SYMBOL*>( node->GetChild( 1 ) );
-                        wxString             path;
+                       [&]( SEXPR::SEXPR* node )
+                       {
+                           if( node->IsList() && node->GetNumberOfChildren() > 1 && node->GetChild( 0 )->IsSymbol() )
+                           {
+                               std::string          token = node->GetChild( 0 )->GetSymbol();
+                               SEXPR::SEXPR_STRING* pathNode =
+                                       dynamic_cast<SEXPR::SEXPR_STRING*>( node->GetChild( 1 ) );
+                               SEXPR::SEXPR_SYMBOL* symNode = dynamic_cast<SEXPR::SEXPR_SYMBOL*>( node->GetChild( 1 ) );
+                               wxString             path;
 
-                        if( pathNode )
-                            path = pathNode->m_value;
-                        else if( symNode )
-                            path = symNode->m_value;
+                               if( pathNode )
+                                   path = pathNode->m_value;
+                               else if( symNode )
+                                   path = symNode->m_value;
 
-                        if( aCallback( token, path ) )
-                        {
-                            if( pathNode )
-                                pathNode->m_value = path;
-                            else if( symNode )
-                                symNode->m_value = path;
-                        }
-                    }
-                } );
+                               if( aCallback( token, path ) )
+                               {
+                                   if( pathNode )
+                                       pathNode->m_value = path;
+                                   else if( symNode )
+                                       symNode->m_value = path;
+                               }
+                           }
+                       } );
 
 
         // Pass through the pretifier to ensure format is the same as when a file is saved by a frame
         PRETTIFIED_FILE_OUTPUTFORMATTER formatter( aDestPath );
 
         // Format as a string to prevent format string attacks
-        formatter.Print( "%s",  sexpr->AsString( 0 ).c_str() );
+        formatter.Print( "%s", sexpr->AsString( 0 ).c_str() );
 
         success = formatter.Finish();
     }
@@ -634,72 +631,69 @@ bool CopyFilesOrDirectory( const wxString& aSourcePath, const wxString& aDestDir
     bool       isSourceDirectory = wxFileName::DirExists( sourcePath );
     wxString   baseDestDir = aDestDir;
 
-    auto performCopy =
-            [&]( const wxString& src, const wxString& dest ) -> bool
+    auto performCopy = [&]( const wxString& src, const wxString& dest ) -> bool
+    {
+        if( wxCopyFile( src, dest, aAllowOverwrites ) )
+        {
+            aPathsWritten.push_back( dest );
+            return true;
+        }
+
+        aErrors += wxString::Format( _( "Could not copy file: %s to %s" ), src, dest );
+        aErrors += wxT( "\n" );
+        return false;
+    };
+
+    auto processEntries = [&]( const wxString& srcDir, const wxString& pattern, const wxString& destDir ) -> bool
+    {
+        wxDir dir( srcDir );
+
+        if( !dir.IsOpened() )
+        {
+            aErrors += wxString::Format( _( "Could not open source directory: %s" ), srcDir );
+            aErrors += wxT( "\n" );
+            return false;
+        }
+
+        wxString filename;
+        bool     success = true;
+
+        // Find all entries matching pattern (files + directories + hidden items)
+        bool cont = dir.GetFirst( &filename, pattern, wxDIR_FILES | wxDIR_DIRS | wxDIR_HIDDEN );
+
+        while( cont )
+        {
+            const wxString entrySrc = srcDir + wxFileName::GetPathSeparator() + filename;
+            const wxString entryDest = destDir + wxFileName::GetPathSeparator() + filename;
+
+            if( !filename.Matches( wxT( "~*.lck" ) ) && !filename.Matches( wxT( "*.lck" ) ) )
             {
-                if( wxCopyFile( src, dest, aAllowOverwrites ) )
+                if( wxFileName::DirExists( entrySrc ) )
                 {
-                    aPathsWritten.push_back( dest );
-                    return true;
-                }
-
-                aErrors += wxString::Format( _( "Could not copy file: %s to %s" ), src, dest );
-                aErrors += wxT( "\n" );
-                return false;
-            };
-
-    auto processEntries =
-            [&]( const wxString& srcDir, const wxString& pattern, const wxString& destDir ) -> bool
-            {
-                wxDir dir( srcDir );
-
-                if( !dir.IsOpened() )
-                {
-                    aErrors += wxString::Format( _( "Could not open source directory: %s" ), srcDir );
-                    aErrors += wxT( "\n" );
-                    return false;
-                }
-
-                wxString filename;
-                bool     success = true;
-
-                // Find all entries matching pattern (files + directories + hidden items)
-                bool cont = dir.GetFirst( &filename, pattern, wxDIR_FILES | wxDIR_DIRS | wxDIR_HIDDEN );
-
-                while( cont )
-                {
-                    const wxString entrySrc = srcDir + wxFileName::GetPathSeparator() + filename;
-                    const wxString entryDest = destDir + wxFileName::GetPathSeparator() + filename;
-
-                    if( !filename.Matches( wxT( "~*.lck" ) ) && !filename.Matches( wxT( "*.lck" ) ) )
+                    // Recursively process subdirectories
+                    if( !CopyFilesOrDirectory( entrySrc, destDir, aAllowOverwrites, aErrors, aPathsWritten ) )
                     {
-                        if( wxFileName::DirExists( entrySrc ) )
-                        {
-                            // Recursively process subdirectories
-                            if( !CopyFilesOrDirectory( entrySrc, destDir, aAllowOverwrites, aErrors, aPathsWritten ) )
-                            {
-                                aErrors += wxString::Format( _( "Could not copy directory: %s to %s" ),
-                                                             entrySrc, entryDest );
-                                aErrors += wxT( "\n" );
+                        aErrors += wxString::Format( _( "Could not copy directory: %s to %s" ), entrySrc, entryDest );
+                        aErrors += wxT( "\n" );
 
-                                success = false;
-                            }
-                        }
-                        else
-                        {
-                            // Copy individual files
-                            if( !performCopy( entrySrc, entryDest ) )
-                            {
-                                success = false;
-                            }
-                        }
+                        success = false;
                     }
-
-                    cont = dir.GetNext( &filename );
                 }
+                else
+                {
+                    // Copy individual files
+                    if( !performCopy( entrySrc, entryDest ) )
+                    {
+                        success = false;
+                    }
+                }
+            }
 
-                return success;
-            };
+            cont = dir.GetNext( &filename );
+        }
+
+        return success;
+    };
 
     // If copying a directory, append its name to destination path
     if( isSourceDirectory )
@@ -810,8 +804,8 @@ struct ARCHIVE_SOURCE
 };
 
 
-bool collectArchiveSources( const wxString& aSourceDir, const wxString& aParent,
-                            DIR_LOOP_GUARD& aGuard, std::vector<ARCHIVE_SOURCE>& aSources )
+bool collectArchiveSources( const wxString& aSourceDir, const wxString& aParent, DIR_LOOP_GUARD& aGuard,
+                            std::vector<ARCHIVE_SOURCE>& aSources )
 {
     wxDir dir( aSourceDir );
 
@@ -872,29 +866,30 @@ bool writeArchiveContents( wxArchiveOutputStream& aArchive, const std::vector<AR
 } // namespace
 
 
-bool WriteDirectoryArchive( const wxString& aSourceDir, wxOutputStream& aOut,
-                            ARCHIVE_FORMAT aFormat, const wxString& aTopDir )
+bool WriteDirectoryArchive( const wxString& aSourceDir, wxOutputStream& aOut, ARCHIVE_FORMAT aFormat,
+                            const wxString& aTopDir )
 {
     if( !aOut.IsOk() || !wxDirExists( aSourceDir ) )
         return false;
 
-    DIR_LOOP_GUARD               guard( aSourceDir );
+    DIR_LOOP_GUARD              guard( aSourceDir );
     std::vector<ARCHIVE_SOURCE> sources;
 
     if( !guard.IsRooted() || !collectArchiveSources( aSourceDir, aTopDir, guard, sources ) )
         return false;
 
-    std::sort( sources.begin(), sources.end(), []( const ARCHIVE_SOURCE& a, const ARCHIVE_SOURCE& b )
-    {
-        return a.m_key < b.m_key;
-    } );
+    std::sort( sources.begin(), sources.end(),
+               []( const ARCHIVE_SOURCE& a, const ARCHIVE_SOURCE& b )
+               {
+                   return a.m_key < b.m_key;
+               } );
 
     if( aFormat == ARCHIVE_FORMAT::TGZ )
     {
         wxZlibOutputStream gzip( aOut, -1, wxZLIB_GZIP );
         wxTarOutputStream  archive( gzip, wxTAR_PAX, wxConvUTF8 );
-        bool ok = ( aTopDir.IsEmpty() || archive.PutNextDirEntry( aTopDir ) )
-                  && writeArchiveContents( archive, sources );
+        bool               ok =
+                ( aTopDir.IsEmpty() || archive.PutNextDirEntry( aTopDir ) ) && writeArchiveContents( archive, sources );
         bool archiveOk = archive.IsOk() && archive.GetLastError() == wxSTREAM_NO_ERROR;
         bool archiveClosed = archive.Close();
         bool gzipClosed = gzip.Close();
@@ -902,17 +897,15 @@ bool WriteDirectoryArchive( const wxString& aSourceDir, wxOutputStream& aOut,
     }
 
     wxZipOutputStream archive( aOut );
-    bool ok = ( aTopDir.IsEmpty() || archive.PutNextDirEntry( aTopDir ) )
-              && writeArchiveContents( archive, sources );
+    bool ok = ( aTopDir.IsEmpty() || archive.PutNextDirEntry( aTopDir ) ) && writeArchiveContents( archive, sources );
     bool archiveOk = archive.IsOk() && archive.GetLastError() == wxSTREAM_NO_ERROR;
     bool archiveClosed = archive.Close();
     return ok && archiveOk && archiveClosed && aOut.IsOk();
 }
 
 
-bool WriteDirectoryArchive( const wxString& aSourceDir, const wxString& aArchive,
-                            ARCHIVE_FORMAT aFormat, const wxString& aTopDir, wxString* aError,
-                            const ARCHIVE_STREAM_FACTORY& aOpen )
+bool WriteDirectoryArchive( const wxString& aSourceDir, const wxString& aArchive, ARCHIVE_FORMAT aFormat,
+                            const wxString& aTopDir, wxString* aError, const ARCHIVE_STREAM_FACTORY& aOpen )
 {
     wxString tempPath;
     wxString error;
@@ -937,8 +930,8 @@ bool WriteDirectoryArchive( const wxString& aSourceDir, const wxString& aArchive
 
         try
         {
-            std::unique_ptr<wxOutputStream> output = aOpen ? aOpen( file )
-                                                           : std::make_unique<wxFFileOutputStream>( file );
+            std::unique_ptr<wxOutputStream> output =
+                    aOpen ? aOpen( file ) : std::make_unique<wxFFileOutputStream>( file );
 
             if( output )
                 ok = WriteDirectoryArchive( aSourceDir, *output, aFormat, aTopDir );
@@ -1055,7 +1048,7 @@ namespace
 // risk recursing".
 std::filesystem::path canonicalPath( const std::filesystem::path& aPath )
 {
-    std::error_code ec;
+    std::error_code       ec;
     std::filesystem::path canon = std::filesystem::weakly_canonical( aPath, ec );
 
     return ec ? std::filesystem::path() : canon;
@@ -1065,8 +1058,7 @@ std::filesystem::path canonicalPath( const std::filesystem::path& aPath )
 // True if @p aAncestor is equal to or an ancestor of @p aDescendant.  Both
 // must already be canonical so that "/a/b" and "/a/b/c" share a prefix
 // component-wise.
-bool isAncestorOrSame( const std::filesystem::path& aAncestor,
-                       const std::filesystem::path& aDescendant )
+bool isAncestorOrSame( const std::filesystem::path& aAncestor, const std::filesystem::path& aDescendant )
 {
     auto a = aAncestor.begin();
     auto d = aDescendant.begin();
@@ -1085,8 +1077,7 @@ bool isAncestorOrSame( const std::filesystem::path& aAncestor,
 class LOOP_SAFE_COLLECTOR : public wxDirTraverser
 {
 public:
-    LOOP_SAFE_COLLECTOR( wxArrayString& aOutput, const wxString& aRoot, bool aCollectFiles,
-                         bool aCollectDirs ) :
+    LOOP_SAFE_COLLECTOR( wxArrayString& aOutput, const wxString& aRoot, bool aCollectFiles, bool aCollectDirs ) :
             m_output( aOutput ),
             m_guard( aRoot, DIR_LOOP_POLICY::BLOCK_ROOT_ESCAPE ),
             m_collectFiles( aCollectFiles ),
@@ -1121,8 +1112,8 @@ private:
 };
 
 
-void traverseLoopSafe( const wxString& aRoot, wxArrayString& aOutput, bool aCollectFiles,
-                       bool aCollectDirs, const wxString& aFileSpec, int aFlags )
+void traverseLoopSafe( const wxString& aRoot, wxArrayString& aOutput, bool aCollectFiles, bool aCollectDirs,
+                       const wxString& aFileSpec, int aFlags )
 {
     wxDir dir( aRoot );
 
@@ -1133,7 +1124,7 @@ void traverseLoopSafe( const wxString& aRoot, wxArrayString& aOutput, bool aColl
     dir.Traverse( collector, aFileSpec, aFlags );
 }
 
-}  // namespace
+} // namespace
 
 
 DIR_LOOP_GUARD::DIR_LOOP_GUARD( const wxString& aRoot, DIR_LOOP_POLICY aPolicy ) :
@@ -1195,8 +1186,7 @@ bool DIR_LOOP_GUARD::ShouldDescend( const wxString& aDir )
 }
 
 
-void CollectFilesLoopSafe( const wxString& aRoot, wxArrayString& aFiles, const wxString& aFileSpec,
-                           int aFlags )
+void CollectFilesLoopSafe( const wxString& aRoot, wxArrayString& aFiles, const wxString& aFileSpec, int aFlags )
 {
     // Force wxDIR_FILES so files are reported and wxDIR_DIRS so Traverse descends
     // into subdirectories; the collector keeps directories out of the file list

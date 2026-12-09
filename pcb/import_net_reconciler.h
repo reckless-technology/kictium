@@ -90,7 +90,7 @@ struct IMPORT_RECONCILE_RESULT
     int                  m_referencesRenamed = 0; ///< footprints given their symbol's reference
     int                  m_footprintsLinked = 0;  ///< footprints linked to their symbol
     NET_RECONCILE_RESULT m_nets;
-    int                  m_footprintsFilled = 0;  ///< footprints that gained a value or a field
+    int                  m_footprintsFilled = 0; ///< footprints that gained a value or a field
 
     /// Whether anything on the board changed.
     bool BoardChanged() const

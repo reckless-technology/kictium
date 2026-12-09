@@ -44,7 +44,7 @@
 // However, currently non ASCII7 chars are nor correctly handled when printing messages
 // So we disable translations
 #if 0
-#include <wx/intl.h>    // for _() macro and wxGetTranslation()
+#include <wx/intl.h> // for _() macro and wxGetTranslation()
 #else
 #undef _
 #define _( x ) x
@@ -53,12 +53,11 @@
 
 bool IbisParser::compareIbisWord( const std::string& stra, const std::string& strb )
 {
-    return std::equal( stra.begin(), stra.end(),
-                        strb.begin(), strb.end(),
-                        [](char a, char b)
-                        {
-                            return std::tolower(a) == std::tolower(b);
-                        });
+    return std::equal( stra.begin(), stra.end(), strb.begin(), strb.end(),
+                       []( char a, char b )
+                       {
+                           return std::tolower( a ) == std::tolower( b );
+                       } );
 }
 
 
@@ -132,7 +131,7 @@ void TypMinMaxValue::Add( const TypMinMaxValue& aValue )
 
 bool IbisComponentPackage::Check()
 {
-    bool status =  true;
+    bool status = true;
 
     if( !m_Rpkg.Check() || m_Rpkg.isNA() )
     {
@@ -197,11 +196,11 @@ bool IbisComponentPin::Check()
             if( status )
                 Report( message.str(), RPT_SEVERITY_ACTION );
 
-           Report( _( "Rpin is not valid." ), RPT_SEVERITY_ERROR );
-           status = false;
+            Report( _( "Rpin is not valid." ), RPT_SEVERITY_ERROR );
+            status = false;
         }
 
-        if( std::isnan( m_Lpin )&& !isNumberNA( m_Lpin )  )
+        if( std::isnan( m_Lpin ) && !isNumberNA( m_Lpin ) )
         {
             if( status )
                 Report( message.str(), RPT_SEVERITY_ACTION );
@@ -210,7 +209,7 @@ bool IbisComponentPin::Check()
             status = false;
         }
 
-        if( std::isnan( m_Cpin )&& !isNumberNA( m_Cpin ) )
+        if( std::isnan( m_Cpin ) && !isNumberNA( m_Cpin ) )
         {
             if( status )
                 Report( message.str(), RPT_SEVERITY_ACTION );
@@ -356,10 +355,8 @@ double IVtable::InterpolatedI( double aV, IBIS_CORNER aCorner ) const
             if( m_entries.at( i ).V > aV )
             {
                 return m_entries.at( i - 1 ).I.value[aCorner]
-                       + ( m_entries.at( i ).I.value[aCorner]
-                           - m_entries.at( i - 1 ).I.value[aCorner] )
-                                 / ( m_entries.at( i ).V - m_entries.at( i - 1 ).V )
-                                 * ( aV - m_entries.at( i - 1 ).V );
+                       + ( m_entries.at( i ).I.value[aCorner] - m_entries.at( i - 1 ).I.value[aCorner] )
+                                 / ( m_entries.at( i ).V - m_entries.at( i - 1 ).V ) * ( aV - m_entries.at( i - 1 ).V );
             }
         }
 
@@ -454,12 +451,10 @@ bool IbisRamp::Check()
 }
 
 
-
 bool IbisSeriesData::isPopulated() const
 {
-    return !m_Rseries.isNA() || !m_Lseries.isNA() || !m_Cseries.isNA()
-           || !m_RlSeries.isNA() || !m_RcSeries.isNA() || !m_LcSeries.isNA()
-           || !m_seriesCurrent.m_entries.empty() || !m_seriesMosfet.empty();
+    return !m_Rseries.isNA() || !m_Lseries.isNA() || !m_Cseries.isNA() || !m_RlSeries.isNA() || !m_RcSeries.isNA()
+           || !m_LcSeries.isNA() || !m_seriesCurrent.m_entries.empty() || !m_seriesMosfet.empty();
 }
 
 
@@ -476,7 +471,7 @@ bool IbisModel::Check()
     std::stringstream message;
     message << _( "Checking model " ) << m_name;
 
-    if( m_type == IBIS_MODEL_TYPE::UNDEFINED)
+    if( m_type == IBIS_MODEL_TYPE::UNDEFINED )
     {
         if( status )
             Report( message.str(), RPT_SEVERITY_ACTION );
@@ -584,8 +579,8 @@ bool IbisModel::Check()
         status = false;
     }
 
-    if( m_C_comp.isNA() && m_C_comp_gnd_clamp.isNA() && m_C_comp_power_clamp.isNA()
-        && m_C_comp_pullup.isNA() && m_C_comp_pulldown.isNA() )
+    if( m_C_comp.isNA() && m_C_comp_gnd_clamp.isNA() && m_C_comp_power_clamp.isNA() && m_C_comp_pullup.isNA()
+        && m_C_comp_pulldown.isNA() )
     {
         if( status )
             Report( message.str(), RPT_SEVERITY_ACTION );
@@ -648,8 +643,9 @@ bool IbisModel::Check()
         status = false;
     }
 
-    if ( m_voltageRange.isNA() && ( m_pullupReference.isNA()   || m_pulldownReference.isNA()
-                                 || m_GNDClampReference.isNA() || m_POWERClampReference.isNA() ) )
+    if( m_voltageRange.isNA()
+        && ( m_pullupReference.isNA() || m_pulldownReference.isNA() || m_GNDClampReference.isNA()
+             || m_POWERClampReference.isNA() ) )
     {
         if( status )
             Report( message.str(), RPT_SEVERITY_ACTION );
@@ -724,8 +720,7 @@ bool IbisModel::Check()
 
         if( m_seriesOn.m_seen || m_seriesOff.m_seen )
         {
-            Report( _( "[On] and [Off] are only allowed in Series_switch models." ),
-                    RPT_SEVERITY_ERROR );
+            Report( _( "[On] and [Off] are only allowed in Series_switch models." ), RPT_SEVERITY_ERROR );
             status = false;
         }
 
@@ -754,8 +749,7 @@ bool IbisModel::Check()
 
         if( m_series.isPopulated() )
         {
-            Report( _( "Series_switch model has series elements outside [On]/[Off]." ),
-                    RPT_SEVERITY_ERROR );
+            Report( _( "Series_switch model has series elements outside [On]/[Off]." ), RPT_SEVERITY_ERROR );
             status = false;
         }
     }
@@ -932,8 +926,8 @@ bool IbisHeader::Check()
 
     std::string ext = m_fileName.substr( m_fileName.length() - 4 );
 
-    if( !( !strcmp( ext.c_str(), ".ibs" ) || !strcmp( ext.c_str(), ".pkg" )
-           || !strcmp( ext.c_str(), ".ebd" ) || !strcmp( ext.c_str(), ".ims" ) ) )
+    if( !( !strcmp( ext.c_str(), ".ibs" ) || !strcmp( ext.c_str(), ".pkg" ) || !strcmp( ext.c_str(), ".ebd" )
+           || !strcmp( ext.c_str(), ".ims" ) ) )
     {
         if( status )
             Report( message.str(), RPT_SEVERITY_ACTION );
@@ -985,7 +979,7 @@ bool IbisPackageModel::Check()
         status = false;
     }
 
-    if( (int)m_pins.size() != m_numberOfPins )
+    if( (int) m_pins.size() != m_numberOfPins )
     {
         if( status )
             Report( message.str(), RPT_SEVERITY_ACTION );
@@ -1093,7 +1087,7 @@ bool IbisParser::ParseFile( const std::string& aFileName )
 
     bool status = true;
 
-    LOCALE_IO toggle;   // Temporary switch the locale to standard C to r/w floats
+    LOCALE_IO toggle; // Temporary switch the locale to standard C to r/w floats
 
     while( ( m_bufferIndex < size ) && status )
     {
@@ -1187,7 +1181,7 @@ bool IbisParser::parseDvdt( dvdt& aDest, std::string& aString )
 
     int i = 0;
 
-    for( i = 1; i < (int)aString.length(); i++ )
+    for( i = 1; i < (int) aString.length(); i++ )
     {
         if( aString.at( i ) == '/' )
             break;
@@ -1268,13 +1262,13 @@ bool IbisParser::parseDouble( double& aDest, std::string& aStr, bool aAllowModif
     {
         switch( static_cast<char>( str.at( size ) ) )
         {
-        case 'T': result *= 1e12;  break;
-        case 'G': result *= 1e9;   break;
-        case 'M': result *= 1e6;   break;
-        case 'k': result *= 1e3;   break;
-        case 'm': result *= 1e-3;  break;
-        case 'u': result *= 1e-6;  break;
-        case 'n': result *= 1e-9;  break;
+        case 'T': result *= 1e12; break;
+        case 'G': result *= 1e9; break;
+        case 'M': result *= 1e6; break;
+        case 'k': result *= 1e3; break;
+        case 'm': result *= 1e-3; break;
+        case 'u': result *= 1e-6; break;
+        case 'n': result *= 1e-9; break;
         case 'p': result *= 1e-12; break;
         case 'f': result *= 1e-15; break;
         default:
@@ -1297,7 +1291,7 @@ bool IbisParser::getNextLine()
 
     m_lineOffset = m_bufferIndex;
 
-    if( m_bufferIndex >= (int)m_buffer.size() )
+    if( m_bufferIndex >= (int) m_buffer.size() )
         return false;
 
     char c = m_buffer[m_bufferIndex++];
@@ -1431,13 +1425,13 @@ bool IbisParser::readString( std::string& aDest )
         aDest += m_buffer[m_lineOffset + m_lineIndex++];
 
     // Remove extra whitespace characters
-    int  len = aDest.length();
+    int len = aDest.length();
 
     if( len < 1 )
-        return true;        // The data is likely on the next line. Skip.
+        return true; // The data is likely on the next line. Skip.
 
     char c = aDest[len - 1];
-    int i = 0;
+    int  i = 0;
 
     while( isspace( c ) && ( i < len ) )
     {
@@ -1478,10 +1472,9 @@ bool IbisParser::changeCommentChar()
     char c = m_buffer[m_lineOffset + m_lineIndex++];
     char d = c;
 
-    if( !( c == '!' || c == '"' || c == '#' || c == '$' || c == '%' || c == '&' || c == '\''
-           || c == '(' || c == ')' || c == '*' || c == ',' || c == ':' || c == ';' || c == '<'
-           || c == '>' || c == '?' || c == '@' || c == '\\' || c == '^' || c == '`' || c == '{'
-           || c == '|' || c == '}' || c == '~' || c == ')' ) )
+    if( !( c == '!' || c == '"' || c == '#' || c == '$' || c == '%' || c == '&' || c == '\'' || c == '(' || c == ')'
+           || c == '*' || c == ',' || c == ':' || c == ';' || c == '<' || c == '>' || c == '?' || c == '@' || c == '\\'
+           || c == '^' || c == '`' || c == '{' || c == '|' || c == '}' || c == '~' || c == ')' ) )
     {
         Report( _( "New comment character is invalid." ), RPT_SEVERITY_ERROR );
     }
@@ -1535,8 +1528,7 @@ std::string IbisParser::getKeyword()
     c = m_buffer[m_lineOffset + m_lineIndex++];
 
     while( ( c != ']' )
-           && ( m_lineIndex
-                < m_lineLength ) ) // We know the maximum keyword length, we could add a condition.
+           && ( m_lineIndex < m_lineLength ) ) // We know the maximum keyword length, we could add a condition.
     {
         // "Underscores and spaces are equivalent in keywords"
         if( c == ' ' )
@@ -1567,8 +1559,7 @@ bool IbisParser::changeContext( std::string& aKeyword )
             Report( "Cannot change context after [END]" );
             status = false;
             break;
-        default:
-            Report( "Changing context from an undefined context" );
+        default: Report( "Changing context from an undefined context" );
         }
     }
 
@@ -1656,13 +1647,13 @@ bool IbisParser::changeContext( std::string& aKeyword )
 
             switch( m_context )
             {
-            case IBIS_PARSER_CONTEXT::HEADER:                 context_string += "HEADER";                   break;
-            case IBIS_PARSER_CONTEXT::COMPONENT:              context_string += "COMPONENT";                break;
-            case IBIS_PARSER_CONTEXT::MODELSELECTOR:          context_string += "MODEL_SELECTOR";           break;
-            case IBIS_PARSER_CONTEXT::MODEL:                  context_string += "MODEL";                    break;
-            case IBIS_PARSER_CONTEXT::PACKAGEMODEL:           context_string += "PACKAGE_MODEL";            break;
+            case IBIS_PARSER_CONTEXT::HEADER: context_string += "HEADER"; break;
+            case IBIS_PARSER_CONTEXT::COMPONENT: context_string += "COMPONENT"; break;
+            case IBIS_PARSER_CONTEXT::MODELSELECTOR: context_string += "MODEL_SELECTOR"; break;
+            case IBIS_PARSER_CONTEXT::MODEL: context_string += "MODEL"; break;
+            case IBIS_PARSER_CONTEXT::PACKAGEMODEL: context_string += "PACKAGE_MODEL"; break;
             case IBIS_PARSER_CONTEXT::PACKAGEMODEL_MODELDATA: context_string += "PACKAGE_MODEL_MODEL_DATA"; break;
-            default:                                          context_string += "???";                      break;
+            default: context_string += "???"; break;
             }
 
             std::stringstream message;
@@ -1709,15 +1700,9 @@ bool IbisParser::readRamp()
     IbisRamp* ramp = nullptr;
     switch( m_context )
     {
-    case IBIS_PARSER_CONTEXT::MODEL:
-        ramp = &m_currentModel->m_ramp;
-        break;
-    case IBIS_PARSER_CONTEXT::SUBMODEL:
-        ramp = &m_currentSubmodel->m_ramp;
-        break;
-    default:
-        wxLogMessage( "Invalid context for ramp: %i.", (int) m_context );
-        return false;
+    case IBIS_PARSER_CONTEXT::MODEL: ramp = &m_currentModel->m_ramp; break;
+    case IBIS_PARSER_CONTEXT::SUBMODEL: ramp = &m_currentSubmodel->m_ramp; break;
+    default: wxLogMessage( "Invalid context for ramp: %i.", (int) m_context ); return false;
     }
 
     if( !readNumericSubparam( std::string( "R_load" ), ramp->m_Rload ) )
@@ -2144,8 +2129,7 @@ bool IbisParser::isMatrixSizeAcceptable( int aRows, int aColumns )
 
 bool IbisParser::readMatrixBandwidth()
 {
-    if( ( m_currentMatrix == nullptr )
-        || ( m_currentMatrix->m_type != IBIS_MATRIX_TYPE::BANDED )
+    if( ( m_currentMatrix == nullptr ) || ( m_currentMatrix->m_type != IBIS_MATRIX_TYPE::BANDED )
         || ( m_currentMatrix->m_cols > 0 ) )
     {
         Report( _( "Unexpected [Bandwidth] keyword." ), RPT_SEVERITY_ERROR );
@@ -2211,7 +2195,7 @@ bool IbisParser::readMatrixBandedOrFull()
             return false;
         }
         int index = m_currentMatrixRow * m_currentMatrix->m_cols + m_currentMatrixCol;
-        if( ( index < 0 ) || ( index >= (int)m_currentMatrix->m_data.size() ) )
+        if( ( index < 0 ) || ( index >= (int) m_currentMatrix->m_data.size() ) )
         {
             Report( _( "Element location is outside the matrix." ), RPT_SEVERITY_ERROR );
             return false;
@@ -2241,7 +2225,7 @@ bool IbisParser::readMatrixSparse()
         return false;
     }
     index += m_currentMatrixRow * m_currentMatrix->m_cols;
-    if( ( index < 0 ) || (index >= (int)m_currentMatrix->m_data.size() ) )
+    if( ( index < 0 ) || ( index >= (int) m_currentMatrix->m_data.size() ) )
     {
         Report( _( "Element location is outside the matrix." ), RPT_SEVERITY_ERROR );
         return false;
@@ -2258,16 +2242,10 @@ bool IbisParser::readMatrixData()
         switch( m_currentMatrix->m_type )
         {
         case IBIS_MATRIX_TYPE::BANDED:
-        case IBIS_MATRIX_TYPE::FULL:
-            status = readMatrixBandedOrFull();
-            break;
-        case IBIS_MATRIX_TYPE::SPARSE:
-            status = readMatrixSparse();
-            break;
+        case IBIS_MATRIX_TYPE::FULL: status = readMatrixBandedOrFull(); break;
+        case IBIS_MATRIX_TYPE::SPARSE: status = readMatrixSparse(); break;
         case IBIS_MATRIX_TYPE::UNDEFINED:
-        default:
-            wxLogMessage( "Invalid matrix type: %i", (int) m_currentMatrix->m_type );
-            break;
+        default: wxLogMessage( "Invalid matrix type: %i", (int) m_currentMatrix->m_type ); break;
         }
     }
     else
@@ -2361,7 +2339,7 @@ bool IbisParser::readNumericSubparam( const std::string& aSubparam, double& aDes
     std::string paramName;
     bool        status = true;
 
-    if( aSubparam.size() >= (size_t)m_lineLength )
+    if( aSubparam.size() >= (size_t) m_lineLength )
     {
         // Continuing would result in an overflow
         return false;
@@ -2423,7 +2401,7 @@ bool IbisParser::readTypMinMaxValueSubparam( const std::string& aSubparam, TypMi
 
     m_lineIndex = 0; // rewind
 
-    if( aSubparam.size() < (size_t)m_lineLength )
+    if( aSubparam.size() < (size_t) m_lineLength )
     {
         for( size_t i = 0; i < aSubparam.size(); i++ )
             paramName += m_buffer[m_lineOffset + m_lineIndex++];
@@ -2568,11 +2546,9 @@ bool IbisParser::readModel()
             else if( readTypMinMaxValueSubparam( std::string( "C_comp_power_clamp" ),
                                                  m_currentModel->m_C_comp_power_clamp ) )
                 ;
-            else if( readTypMinMaxValueSubparam( std::string( "C_comp_pullup" ),
-                                                 m_currentModel->m_C_comp_pullup ) )
+            else if( readTypMinMaxValueSubparam( std::string( "C_comp_pullup" ), m_currentModel->m_C_comp_pullup ) )
                 ;
-            else if( readTypMinMaxValueSubparam( std::string( "C_comp_pulldown" ),
-                                                 m_currentModel->m_C_comp_pulldown ) )
+            else if( readTypMinMaxValueSubparam( std::string( "C_comp_pulldown" ), m_currentModel->m_C_comp_pulldown ) )
                 ;
             else
                 status = false;
@@ -2583,8 +2559,7 @@ bool IbisParser::readModel()
 
         default:
             status = false;
-            Report( _( "Continued reading a model that did not begin. ( internal error )" ),
-                    RPT_SEVERITY_ERROR );
+            Report( _( "Continued reading a model that did not begin. ( internal error )" ), RPT_SEVERITY_ERROR );
         }
     }
 
@@ -2766,7 +2741,7 @@ bool IbisParser::readPackage()
 
     int extraArg = ( m_continue == IBIS_PARSER_CONTINUE::NONE ) ? 1 : 0;
 
-    if( (int)fields.size() == ( 4 + extraArg ) )
+    if( (int) fields.size() == ( 4 + extraArg ) )
     {
         TypMinMaxValue* cValue;
 
@@ -2842,8 +2817,7 @@ bool IbisParser::readPin()
 
             if( pin.m_Rcol == 0 || pin.m_Lcol == 0 || pin.m_Ccol == 0 )
             {
-                Report( _( "Invalid pin entry: 6 values from a table with only 3." ),
-                        RPT_SEVERITY_ERROR );
+                Report( _( "Invalid pin entry: 6 values from a table with only 3." ), RPT_SEVERITY_ERROR );
                 status = false; // Did we just try to go from a 3 column table to a 6 ?
             }
             else
@@ -3080,30 +3054,18 @@ bool IbisParser::readWaveform( IbisWaveform* aDest, IBIS_WAVEFORM_TYPE aType )
         case IBIS_PARSER_CONTEXT::MODEL:
             switch( aType )
             {
-            case IBIS_WAVEFORM_TYPE::FALLING:
-                m_currentModel->m_fallingWaveforms.push_back( wf );
-                break;
-            case IBIS_WAVEFORM_TYPE::RISING:
-                m_currentModel->m_risingWaveforms.push_back( wf );
-                break;
-            default:
-                wxLogMessage( "Invalid waveform type: %i", (int) aType );
-                status = false;
+            case IBIS_WAVEFORM_TYPE::FALLING: m_currentModel->m_fallingWaveforms.push_back( wf ); break;
+            case IBIS_WAVEFORM_TYPE::RISING: m_currentModel->m_risingWaveforms.push_back( wf ); break;
+            default: wxLogMessage( "Invalid waveform type: %i", (int) aType ); status = false;
             }
             break;
 
         case IBIS_PARSER_CONTEXT::SUBMODEL:
             switch( aType )
             {
-            case IBIS_WAVEFORM_TYPE::FALLING:
-                m_currentSubmodel->m_fallingWaveforms.push_back( wf );
-                break;
-            case IBIS_WAVEFORM_TYPE::RISING:
-                m_currentSubmodel->m_risingWaveforms.push_back( wf );
-                break;
-            default:
-                wxLogMessage( "Invalid waveform type: %i", (int) aType );
-                status = false;
+            case IBIS_WAVEFORM_TYPE::FALLING: m_currentSubmodel->m_fallingWaveforms.push_back( wf ); break;
+            case IBIS_WAVEFORM_TYPE::RISING: m_currentSubmodel->m_risingWaveforms.push_back( wf ); break;
+            default: wxLogMessage( "Invalid waveform type: %i", (int) aType ); status = false;
             }
             break;
 
@@ -3161,8 +3123,8 @@ bool IbisParser::readWaveform( IbisWaveform* aDest, IBIS_WAVEFORM_TYPE aType )
 
 bool IbisParser::onNewLine()
 {
-    bool      status = true;
-    char      c;
+    bool        status = true;
+    char        c;
     std::string keyword = getKeyword();
 
     if( keyword.size() > 0 ) // New keyword
@@ -3172,33 +3134,15 @@ bool IbisParser::onNewLine()
 
         switch( m_context )
         {
-        case IBIS_PARSER_CONTEXT::HEADER:
-            status &= parseHeader( keyword );
-            break;
-        case IBIS_PARSER_CONTEXT::COMPONENT:
-            status &= parseComponent( keyword );
-            break;
-        case IBIS_PARSER_CONTEXT::MODELSELECTOR:
-            status &= parseModelSelector( keyword );
-            break;
-        case IBIS_PARSER_CONTEXT::MODEL:
-            status &= parseModel( keyword );
-            break;
-        case IBIS_PARSER_CONTEXT::SUBMODEL:
-            status &= parseSubmodel( keyword );
-            break;
-        case IBIS_PARSER_CONTEXT::PACKAGEMODEL:
-            status &= parsePackageModel( keyword );
-            break;
-        case IBIS_PARSER_CONTEXT::PACKAGEMODEL_MODELDATA:
-            status &= parsePackageModelModelData( keyword );
-            break;
-        case IBIS_PARSER_CONTEXT::ALGORITHMIC_MODEL:
-            status &= parseAlgorithmicModel( keyword );
-            break;
-        default:
-            status = false;
-            Report( _( "Internal error: Bad parser context." ), RPT_SEVERITY_ERROR );
+        case IBIS_PARSER_CONTEXT::HEADER: status &= parseHeader( keyword ); break;
+        case IBIS_PARSER_CONTEXT::COMPONENT: status &= parseComponent( keyword ); break;
+        case IBIS_PARSER_CONTEXT::MODELSELECTOR: status &= parseModelSelector( keyword ); break;
+        case IBIS_PARSER_CONTEXT::MODEL: status &= parseModel( keyword ); break;
+        case IBIS_PARSER_CONTEXT::SUBMODEL: status &= parseSubmodel( keyword ); break;
+        case IBIS_PARSER_CONTEXT::PACKAGEMODEL: status &= parsePackageModel( keyword ); break;
+        case IBIS_PARSER_CONTEXT::PACKAGEMODEL_MODELDATA: status &= parsePackageModelModelData( keyword ); break;
+        case IBIS_PARSER_CONTEXT::ALGORITHMIC_MODEL: status &= parseAlgorithmicModel( keyword ); break;
+        default: status = false; Report( _( "Internal error: Bad parser context." ), RPT_SEVERITY_ERROR );
         }
     }
     else
@@ -3218,66 +3162,28 @@ bool IbisParser::onNewLine()
             *m_continuingString += '\n';
             status &= readString( *m_continuingString );
             break;
-        case IBIS_PARSER_CONTINUE::COMPONENT_PACKAGE:
-            status &= readPackage();
-            break;
-        case IBIS_PARSER_CONTINUE::COMPONENT_PIN:
-            status &= readPin();
-            break;
-        case IBIS_PARSER_CONTINUE::COMPONENT_PINMAPPING:
-            status &= readPinMapping();
-            break;
-        case IBIS_PARSER_CONTINUE::COMPONENT_DIFFPIN:
-            status &= readDiffPin();
-            break;
-        case IBIS_PARSER_CONTINUE::COMPONENT_SERIES_PIN_MAPPING:
-            status &= readSeriesPinMapping();
-            break;
-        case IBIS_PARSER_CONTINUE::MODELSELECTOR:
-            status &= readModelSelector();
-            break;
-        case IBIS_PARSER_CONTINUE::MODEL:
-            status &= readModel();
-            break;
-        case IBIS_PARSER_CONTINUE::SUBMODEL:
-            status &= readSubmodel();
-            break;
-        case IBIS_PARSER_CONTINUE::IV_TABLE:
-            status &= readIVtableEntry( *m_currentIVtable );
-            break;
-        case IBIS_PARSER_CONTINUE::VT_TABLE:
-            status &= readVTtableEntry( *m_currentVTtable );
-            break;
+        case IBIS_PARSER_CONTINUE::COMPONENT_PACKAGE: status &= readPackage(); break;
+        case IBIS_PARSER_CONTINUE::COMPONENT_PIN: status &= readPin(); break;
+        case IBIS_PARSER_CONTINUE::COMPONENT_PINMAPPING: status &= readPinMapping(); break;
+        case IBIS_PARSER_CONTINUE::COMPONENT_DIFFPIN: status &= readDiffPin(); break;
+        case IBIS_PARSER_CONTINUE::COMPONENT_SERIES_PIN_MAPPING: status &= readSeriesPinMapping(); break;
+        case IBIS_PARSER_CONTINUE::MODELSELECTOR: status &= readModelSelector(); break;
+        case IBIS_PARSER_CONTINUE::MODEL: status &= readModel(); break;
+        case IBIS_PARSER_CONTINUE::SUBMODEL: status &= readSubmodel(); break;
+        case IBIS_PARSER_CONTINUE::IV_TABLE: status &= readIVtableEntry( *m_currentIVtable ); break;
+        case IBIS_PARSER_CONTINUE::VT_TABLE: status &= readVTtableEntry( *m_currentVTtable ); break;
         case IBIS_PARSER_CONTINUE::WAVEFORM:
             status &= readWaveform( m_currentWaveform, m_currentWaveform->m_type );
             break;
-        case IBIS_PARSER_CONTINUE::RAMP:
-            status &= readRamp();
-            break;
-        case IBIS_PARSER_CONTINUE::SERIES_MOSFET:
-            status &= readSeriesMosfet();
-            break;
-        case IBIS_PARSER_CONTINUE::MODEL_SPEC:
-            status &= readModelSpec();
-            break;
-        case IBIS_PARSER_CONTINUE::RX_THRESHOLDS:
-            status &= readReceiverThresholds();
-            break;
-        case IBIS_PARSER_CONTINUE::ALGORITHMIC_MODEL:
-            status &= readAlgorithmicModel();
-            break;
-        case IBIS_PARSER_CONTINUE::ADD_SUBMODEL:
-            status &= readAddSubmodel();
-            break;
-        case IBIS_PARSER_CONTINUE::SUBMODEL_SPEC:
-            status &= readSubmodelSpec();
-            break;
-        case IBIS_PARSER_CONTINUE::PACKAGEMODEL_PINS:
-            status &= readPackageModelPins();
-            break;
-        case IBIS_PARSER_CONTINUE::MATRIX:
-            status &= readMatrixData();
-            break;
+        case IBIS_PARSER_CONTINUE::RAMP: status &= readRamp(); break;
+        case IBIS_PARSER_CONTINUE::SERIES_MOSFET: status &= readSeriesMosfet(); break;
+        case IBIS_PARSER_CONTINUE::MODEL_SPEC: status &= readModelSpec(); break;
+        case IBIS_PARSER_CONTINUE::RX_THRESHOLDS: status &= readReceiverThresholds(); break;
+        case IBIS_PARSER_CONTINUE::ALGORITHMIC_MODEL: status &= readAlgorithmicModel(); break;
+        case IBIS_PARSER_CONTINUE::ADD_SUBMODEL: status &= readAddSubmodel(); break;
+        case IBIS_PARSER_CONTINUE::SUBMODEL_SPEC: status &= readSubmodelSpec(); break;
+        case IBIS_PARSER_CONTINUE::PACKAGEMODEL_PINS: status &= readPackageModelPins(); break;
+        case IBIS_PARSER_CONTINUE::MATRIX: status &= readMatrixData(); break;
         case IBIS_PARSER_CONTINUE::NONE:
         default:
             Report( _( "Missing keyword." ), RPT_SEVERITY_ERROR );

@@ -33,13 +33,13 @@ class PCB_MARKER;
 class PCB_CONSTRAINT;
 class ZONE;
 
-typedef std::vector<PCB_MARKER*> MARKERS;
-typedef std::vector<ZONE*> ZONES;
-typedef std::deque<PCB_TRACK*> TRACKS;
-typedef std::deque<FOOTPRINT*> FOOTPRINTS;
-typedef std::deque<PCB_GROUP*> GROUPS;
-typedef std::deque<PCB_GENERATOR*> GENERATORS;
-typedef std::deque<PCB_POINT*> PCB_POINTS;
+typedef std::vector<PCB_MARKER*>    MARKERS;
+typedef std::vector<ZONE*>          ZONES;
+typedef std::deque<PCB_TRACK*>      TRACKS;
+typedef std::deque<FOOTPRINT*>      FOOTPRINTS;
+typedef std::deque<PCB_GROUP*>      GROUPS;
+typedef std::deque<PCB_GENERATOR*>  GENERATORS;
+typedef std::deque<PCB_POINT*>      PCB_POINTS;
 typedef std::deque<PCB_CONSTRAINT*> CONSTRAINTS;
 
 
@@ -52,7 +52,7 @@ typedef std::deque<BOARD_ITEM*> DRAWINGS;
 class PAD;
 class PCB_FIELD;
 
-typedef std::deque<PAD*> PADS;
+typedef std::deque<PAD*>       PADS;
 typedef std::deque<PCB_FIELD*> PCB_FIELDS;
 //typedef std::vector<PCB_FIELD*> PCB_FIELD_VEC;
 

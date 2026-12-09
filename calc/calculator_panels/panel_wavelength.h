@@ -27,15 +27,15 @@ class PCB_CALCULATOR_SETTINGS;
 class PANEL_WAVELENGTH : public PANEL_WAVELENGTH_BASE
 {
 public:
-    PANEL_WAVELENGTH( wxWindow* parent, wxWindowID id = wxID_ANY,
-                      const wxPoint& pos = wxDefaultPosition, const wxSize& size = wxDefaultSize,
-                      long style = wxTAB_TRAVERSAL, const wxString& name = wxEmptyString );
-    ~PANEL_WAVELENGTH(){};
+    PANEL_WAVELENGTH( wxWindow* parent, wxWindowID id = wxID_ANY, const wxPoint& pos = wxDefaultPosition,
+                      const wxSize& size = wxDefaultSize, long style = wxTAB_TRAVERSAL,
+                      const wxString& name = wxEmptyString );
+    ~PANEL_WAVELENGTH() {};
 
     // Methods from CALCULATOR_PANEL that must be overriden
     void LoadSettings( PCB_CALCULATOR_SETTINGS* aCfg ) override;
     void SaveSettings( PCB_CALCULATOR_SETTINGS* aCfg ) override;
-    void ThemeChanged() override{};
+    void ThemeChanged() override {};
 
     void OnFrequencyChange( wxCommandEvent& event ) override;
     void OnPeriodChange( wxCommandEvent& event ) override;

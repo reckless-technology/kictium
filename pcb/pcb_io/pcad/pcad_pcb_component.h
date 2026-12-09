@@ -35,7 +35,8 @@ class FOOTPRINT;
 class wxString;
 class wxRealPoint;
 
-namespace PCAD2KICAD {
+namespace PCAD2KICAD
+{
 
 // basic parent class for PCB objects
 class PCAD_PCB_COMPONENT : public wxObject
@@ -50,10 +51,7 @@ public:
 
     PCB_LAYER_ID GetKiCadLayer() const { return m_callbacks->GetKiCadLayer( m_PCadLayer ); }
 
-    int          GetNetCode( const wxString& aNetName ) const
-    {
-        return m_callbacks->GetNetCode( aNetName );
-    }
+    int GetNetCode( const wxString& aNetName ) const { return m_callbacks->GetNetCode( aNetName ); }
 
 public:
     char         m_ObjType;
@@ -63,11 +61,11 @@ public:
     int          m_PositionX;
     int          m_PositionY;
     EDA_ANGLE    m_Rotation;
-    TTEXTVALUE   m_Name;             // name has also private positions, rotations and so on....
+    TTEXTVALUE   m_Name; // name has also private positions, rotations and so on....
     wxString     m_Net;
     int          m_NetCode;
-    wxString     m_CompRef;          // internal usage for XL parsing
-    wxString     m_PatGraphRefName;  // internal usage for XL parsing
+    wxString     m_CompRef;         // internal usage for XL parsing
+    wxString     m_PatGraphRefName; // internal usage for XL parsing
 
 protected:
     PCAD_CALLBACKS* m_callbacks;
@@ -76,4 +74,4 @@ protected:
 
 } // namespace PCAD2KICAD
 
-#endif    // PCB_COMPONENT_H_
+#endif // PCB_COMPONENT_H_

@@ -32,10 +32,9 @@ class EDA_DRAW_FRAME;
 class APP_SETTINGS_BASE;
 
 
-class PANEL_GAL_OPTIONS: public PANEL_GAL_OPTIONS_BASE
+class PANEL_GAL_OPTIONS : public PANEL_GAL_OPTIONS_BASE
 {
 public:
-
     PANEL_GAL_OPTIONS( wxWindow* aParent, APP_SETTINGS_BASE* aAppSettings );
 
     /**
@@ -51,7 +50,6 @@ public:
     bool ResetPanel( APP_SETTINGS_BASE* aAppSettings );
 
 private:
-    std::vector<double> m_gridThicknessList;    // List of available grid thickness
-    APP_SETTINGS_BASE* m_cfg;
+    std::vector<double> m_gridThicknessList; // List of available grid thickness
+    APP_SETTINGS_BASE*  m_cfg;
 };
-

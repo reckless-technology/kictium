@@ -75,7 +75,7 @@ public:
      * @param aFacetList is the list of all faces which share this vertex.
      * @param aCreaseAngle
      */
-    void CalcVertexNormal( int aIndex, std::list< FACET* >& aFacetList, float aCreaseAngle );
+    void CalcVertexNormal( int aIndex, std::list<FACET*>& aFacetList, float aCreaseAngle );
 
     /**
      * Retrieve the angle weighted normal for the given vertex index.
@@ -100,28 +100,25 @@ public:
      * @param aColorsList is the list of per-vertex colors (if any) to add to.
      * @param aVertexOrder informs the function of the vertex winding order.
      */
-    bool GetData( std::vector< WRLVEC3F >& aVertexList, std::vector< WRLVEC3F >& aNormalsList,
-         std::vector< SGCOLOR >& aColorsList, WRL1_ORDER aVertexOrder );
+    bool GetData( std::vector<WRLVEC3F>& aVertexList, std::vector<WRLVEC3F>& aNormalsList,
+                  std::vector<SGCOLOR>& aColorsList, WRL1_ORDER aVertexOrder );
 
-    int GetMaxIndex()
-    {
-        return maxIdx;
-    }
+    int GetMaxIndex() { return maxIdx; }
 
     /**
      * Add a pointer to this object at each position within \a aFacetList referenced by the
      * internal vertex indices.
      */
-    void CollectVertices( std::vector< std::list< FACET* > >& aFacetList );
+    void CollectVertices( std::vector<std::list<FACET*>>& aFacetList );
 
 private:
-    std::vector< WRLVEC3F > vertices;       // vertices of the facet
-    std::vector< SGCOLOR >  colors;         // per-vertex/per-face color (if any)
-    std::vector< int >      indices;        // index of each vertex
+    std::vector<WRLVEC3F> vertices; // vertices of the facet
+    std::vector<SGCOLOR>  colors;   // per-vertex/per-face color (if any)
+    std::vector<int>      indices;  // index of each vertex
 
-    WRLVEC3F                face_normal;    // normal of this facet
-    std::vector< WRLVEC3F > norms;          // per-vertex normals
-    std::vector< WRLVEC3F > vnweight;       // angle weighted per vertex normal
+    WRLVEC3F              face_normal; // normal of this facet
+    std::vector<WRLVEC3F> norms;       // per-vertex normals
+    std::vector<WRLVEC3F> vnweight;    // angle weighted per vertex normal
 
     int maxIdx; // maximum index used
 };
@@ -132,12 +129,12 @@ class SHAPE
 public:
     ~SHAPE();
 
-    FACET* NewFacet();
-    SGNODE* CalcShape( SGNODE* aParent, SGNODE* aColor, WRL1_ORDER aVertexOrder,
-            float aCreaseLimit = 0.74317, bool isVRML2 = false );
+    FACET*  NewFacet();
+    SGNODE* CalcShape( SGNODE* aParent, SGNODE* aColor, WRL1_ORDER aVertexOrder, float aCreaseLimit = 0.74317,
+                       bool isVRML2 = false );
 
 private:
-    std::list< FACET* > facets;
+    std::list<FACET*> facets;
 };
 
-#endif  // WRLFACET_H
+#endif // WRLFACET_H

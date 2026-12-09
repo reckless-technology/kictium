@@ -45,4 +45,4 @@ public:
     bool NewNode( IFSG_NODE& aParent ) override;
 };
 
-#endif  // IFSG_COORDINDEX_H
+#endif // IFSG_COORDINDEX_H

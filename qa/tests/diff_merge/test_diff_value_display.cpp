@@ -36,9 +36,8 @@ using namespace KICAD_DIFF;
 // Boost.Test can't print wxString via operator<<, so we compare via
 // .ToStdString() and BOOST_CHECK_EQUAL on std::string.  Failures still
 // print the expected/actual string verbatim.
-#define CHECK_WX_EQ( actual, expected ) \
-    BOOST_CHECK_EQUAL( wxString( actual ).ToStdString(), \
-                       wxString( expected ).ToStdString() )
+#define CHECK_WX_EQ( actual, expected )                                                                                \
+    BOOST_CHECK_EQUAL( wxString( actual ).ToStdString(), wxString( expected ).ToStdString() )
 
 
 BOOST_AUTO_TEST_SUITE( DiffValueDisplay )
@@ -53,7 +52,7 @@ BOOST_AUTO_TEST_CASE( NoneRendersAsAngleBracketed )
 
 BOOST_AUTO_TEST_CASE( BoolRendersAsTrueFalse )
 {
-    CHECK_WX_EQ( DIFF_VALUE::FromBool( true ).ToDisplayString(),  "true" );
+    CHECK_WX_EQ( DIFF_VALUE::FromBool( true ).ToDisplayString(), "true" );
     CHECK_WX_EQ( DIFF_VALUE::FromBool( false ).ToDisplayString(), "false" );
 }
 
@@ -61,15 +60,14 @@ BOOST_AUTO_TEST_CASE( BoolRendersAsTrueFalse )
 BOOST_AUTO_TEST_CASE( IntRendersAsDecimalDigits )
 {
     CHECK_WX_EQ( DIFF_VALUE::FromInt( 1234 ).ToDisplayString(), "1234" );
-    CHECK_WX_EQ( DIFF_VALUE::FromInt( 0 ).ToDisplayString(),    "0" );
-    CHECK_WX_EQ( DIFF_VALUE::FromInt( -1 ).ToDisplayString(),   "-1" );
+    CHECK_WX_EQ( DIFF_VALUE::FromInt( 0 ).ToDisplayString(), "0" );
+    CHECK_WX_EQ( DIFF_VALUE::FromInt( -1 ).ToDisplayString(), "-1" );
 }
 
 
 BOOST_AUTO_TEST_CASE( Int64RendersAsDecimalDigits )
 {
-    CHECK_WX_EQ( DIFF_VALUE::FromInt64( 1234567890123LL ).ToDisplayString(),
-                 "1234567890123" );
+    CHECK_WX_EQ( DIFF_VALUE::FromInt64( 1234567890123LL ).ToDisplayString(), "1234567890123" );
 }
 
 
@@ -82,20 +80,17 @@ BOOST_AUTO_TEST_CASE( DoubleRendersWithG )
 
 BOOST_AUTO_TEST_CASE( StringRoundTrips )
 {
-    CHECK_WX_EQ( DIFF_VALUE::FromString( wxS( "hello" ) ).ToDisplayString(),       "hello" );
-    CHECK_WX_EQ( DIFF_VALUE::FromString( wxS( "" ) ).ToDisplayString(),            "" );
+    CHECK_WX_EQ( DIFF_VALUE::FromString( wxS( "hello" ) ).ToDisplayString(), "hello" );
+    CHECK_WX_EQ( DIFF_VALUE::FromString( wxS( "" ) ).ToDisplayString(), "" );
     CHECK_WX_EQ( DIFF_VALUE::FromString( wxS( "with spaces" ) ).ToDisplayString(), "with spaces" );
 }
 
 
 BOOST_AUTO_TEST_CASE( Vector2IRendersAsXyTuple )
 {
-    CHECK_WX_EQ( DIFF_VALUE::FromVector2I( VECTOR2I( 100, 200 ) ).ToDisplayString(),
-                 "(100, 200)" );
-    CHECK_WX_EQ( DIFF_VALUE::FromVector2I( VECTOR2I( 0, 0 ) ).ToDisplayString(),
-                 "(0, 0)" );
-    CHECK_WX_EQ( DIFF_VALUE::FromVector2I( VECTOR2I( -1, -2 ) ).ToDisplayString(),
-                 "(-1, -2)" );
+    CHECK_WX_EQ( DIFF_VALUE::FromVector2I( VECTOR2I( 100, 200 ) ).ToDisplayString(), "(100, 200)" );
+    CHECK_WX_EQ( DIFF_VALUE::FromVector2I( VECTOR2I( 0, 0 ) ).ToDisplayString(), "(0, 0)" );
+    CHECK_WX_EQ( DIFF_VALUE::FromVector2I( VECTOR2I( -1, -2 ) ).ToDisplayString(), "(-1, -2)" );
 }
 
 
@@ -126,14 +121,11 @@ BOOST_AUTO_TEST_CASE( Box2IRendersSurfacely )
 BOOST_AUTO_TEST_CASE( ColorRendersAsCssString )
 {
     KIGFX::COLOR4D opaque( 0.5, 0.25, 0.75, 1.0 );
-    CHECK_WX_EQ( DIFF_VALUE::FromColor( opaque ).ToDisplayString(),
-                 opaque.ToCSSString() );
-    CHECK_WX_EQ( DIFF_VALUE::FromColor( opaque ).ToDisplayString(),
-                 "rgb(128, 64, 191)" );
+    CHECK_WX_EQ( DIFF_VALUE::FromColor( opaque ).ToDisplayString(), opaque.ToCSSString() );
+    CHECK_WX_EQ( DIFF_VALUE::FromColor( opaque ).ToDisplayString(), "rgb(128, 64, 191)" );
 
     KIGFX::COLOR4D translucent( 1.0, 0.0, 0.0, 0.5 );
-    CHECK_WX_EQ( DIFF_VALUE::FromColor( translucent ).ToDisplayString(),
-                 translucent.ToCSSString() );
+    CHECK_WX_EQ( DIFF_VALUE::FromColor( translucent ).ToDisplayString(), translucent.ToCSSString() );
 }
 
 
@@ -182,8 +174,7 @@ BOOST_AUTO_TEST_CASE( DistanceIntRendersInMillimeters )
 // A coordinate-typed VECTOR2I (PT_COORD) renders each component in millimeters.
 BOOST_AUTO_TEST_CASE( CoordVectorRendersInMillimeters )
 {
-    DIFF_VALUE v = DIFF_VALUE::FromVector2I( VECTOR2I( 250000, 500000 ) )
-                           .WithDisplayHint( DISPLAY_HINT::COORD );
+    DIFF_VALUE v = DIFF_VALUE::FromVector2I( VECTOR2I( 250000, 500000 ) ).WithDisplayHint( DISPLAY_HINT::COORD );
 
     CHECK_WX_EQ( v.ToDisplayString( EDA_UNITS::MM, pcbIUScale ), "(0.25 mm, 0.5 mm)" );
 }

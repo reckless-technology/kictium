@@ -69,11 +69,11 @@ wxString PAD_UTILS::GetPadAttributeString( PAD_ATTRIB aAttrib )
 {
     switch( aAttrib )
     {
-        case PAD_ATTRIB::PTH:           return _( "Through-hole" );
-        case PAD_ATTRIB::SMD:           return _( "SMD" );
-        case PAD_ATTRIB::NPTH:          return _( "NPTH" );
-        case PAD_ATTRIB::CONN:          return _( "Connector" );
-        case PAD_ATTRIB::NON_COMPONENT: return _( "Non-component" );
+    case PAD_ATTRIB::PTH: return _( "Through-hole" );
+    case PAD_ATTRIB::SMD: return _( "SMD" );
+    case PAD_ATTRIB::NPTH: return _( "NPTH" );
+    case PAD_ATTRIB::CONN: return _( "Connector" );
+    case PAD_ATTRIB::NON_COMPONENT: return _( "Non-component" );
     }
 
     wxFAIL_MSG( wxT( "Invalid pad attribute" ) );
@@ -146,8 +146,8 @@ void checkPadLayer( const PAD& aPad, PCB_LAYER_ID aLayer, const UNITS_PROVIDER& 
             // Test only if the pad hole's centre is inside the copper area
             if( !padOutline.Collide( aPad.GetPosition() ) )
             {
-                aErrorHandler( { PAD_UTILS::PAD_CHECK_CODE::HOLE_NOT_INSIDE_PAD,
-                                 _( "pad hole not inside pad shape" ) } );
+                aErrorHandler(
+                        { PAD_UTILS::PAD_CHECK_CODE::HOLE_NOT_INSIDE_PAD, _( "pad hole not inside pad shape" ) } );
             }
         }
     }
@@ -187,7 +187,7 @@ void checkPadLayer( const PAD& aPad, PCB_LAYER_ID aLayer, const UNITS_PROVIDER& 
         {
             aErrorHandler( { PAD_UTILS::PAD_CHECK_CODE::NEGATIVE_MASK_CLEARANCE_TOO_LARGE,
                              _( "negative solder mask clearance is larger than pad; no solder mask will "
-                              "be generated" ) } );
+                                "be generated" ) } );
         }
     }
 
@@ -207,7 +207,7 @@ void checkPadLayer( const PAD& aPad, PCB_LAYER_ID aLayer, const UNITS_PROVIDER& 
     {
         aErrorHandler( { PAD_UTILS::PAD_CHECK_CODE::NEGATIVE_PASTE_MARGIN_TOO_LARGE,
                          _( "negative solder paste margin is larger than pad; no solder paste mask will "
-                            "be generated" )  } );
+                            "be generated" ) } );
     }
 
     if( aPad.GetShape( aLayer ) == PAD_SHAPE::ROUNDRECT )
@@ -227,24 +227,23 @@ void checkPadLayer( const PAD& aPad, PCB_LAYER_ID aLayer, const UNITS_PROVIDER& 
     {
         if( aPad.GetChamferRectRatio( aLayer ) < 0.0 )
         {
-            aErrorHandler( { PAD_UTILS::PAD_CHECK_CODE::CHAMFER_NEGATIVE,
-                             _( "negative corner chamfer is not allowed" ) } );
+            aErrorHandler(
+                    { PAD_UTILS::PAD_CHECK_CODE::CHAMFER_NEGATIVE, _( "negative corner chamfer is not allowed" ) } );
         }
         else if( aPad.GetChamferRectRatio( aLayer ) > 50.0 )
         {
-            aErrorHandler( { PAD_UTILS::PAD_CHECK_CODE::CHAMFER_TOO_LARGE,
-                             _( "corner chamfer is too large" ) } );
+            aErrorHandler( { PAD_UTILS::PAD_CHECK_CODE::CHAMFER_TOO_LARGE, _( "corner chamfer is too large" ) } );
         }
     }
     else if( aPad.GetShape( aLayer ) == PAD_SHAPE::TRAPEZOID )
     {
-        if(    ( aPad.GetDelta( aLayer ).x < 0 && aPad.GetDelta( aLayer ).x < -aPad.GetSize( aLayer ).y )
+        if( ( aPad.GetDelta( aLayer ).x < 0 && aPad.GetDelta( aLayer ).x < -aPad.GetSize( aLayer ).y )
             || ( aPad.GetDelta( aLayer ).x > 0 && aPad.GetDelta( aLayer ).x > aPad.GetSize( aLayer ).y )
             || ( aPad.GetDelta( aLayer ).y < 0 && aPad.GetDelta( aLayer ).y < -aPad.GetSize( aLayer ).x )
             || ( aPad.GetDelta( aLayer ).y > 0 && aPad.GetDelta( aLayer ).y > aPad.GetSize( aLayer ).x ) )
         {
-            aErrorHandler( { PAD_UTILS::PAD_CHECK_CODE::TRAPEZOID_DELTA_TOO_LARGE,
-                             _( "trapezoid delta is too large" ) } );
+            aErrorHandler(
+                    { PAD_UTILS::PAD_CHECK_CODE::TRAPEZOID_DELTA_TOO_LARGE, _( "trapezoid delta is too large" ) } );
         }
     }
 
@@ -256,7 +255,7 @@ void checkPadLayer( const PAD& aPad, PCB_LAYER_ID aLayer, const UNITS_PROVIDER& 
         if( mergedPolygon.OutlineCount() > 1 )
         {
             aErrorHandler( { PAD_UTILS::PAD_CHECK_CODE::CUSTOM_SHAPE_NOT_SINGLE_POLYGON,
-                             _( "custom pad shape must resolve to a single polygon" )  });
+                             _( "custom pad shape must resolve to a single polygon" ) } );
         }
     }
 }
@@ -275,23 +274,23 @@ void PAD_UTILS::CheckPad( const PAD& aPad, const UNITS_PROVIDER& aUnitsProvider,
      */
     const auto checkTechLayerSide = [&]()
     {
-        if( ( aPad.IsOnLayer( F_Cu ) && aPad.IsOnLayer( B_Mask ) ) ||
-            ( aPad.IsOnLayer( B_Cu ) && aPad.IsOnLayer( F_Mask ) ) )
+        if( ( aPad.IsOnLayer( F_Cu ) && aPad.IsOnLayer( B_Mask ) )
+            || ( aPad.IsOnLayer( B_Cu ) && aPad.IsOnLayer( F_Mask ) ) )
         {
             aErrorHandler( {
                     PAD_CHECK_CODE::MASK_WRONG_SIDE,
                     wxString::Format( _( "%s pad has copper and mask layers on different sides of the board" ),
-                                    padTypeString ),
+                                      padTypeString ),
             } );
         }
 
-        if( ( aPad.IsOnLayer( F_Cu ) && aPad.IsOnLayer( B_Paste ) ) ||
-            ( aPad.IsOnLayer( B_Cu ) && aPad.IsOnLayer( F_Paste ) ) )
+        if( ( aPad.IsOnLayer( F_Cu ) && aPad.IsOnLayer( B_Paste ) )
+            || ( aPad.IsOnLayer( B_Cu ) && aPad.IsOnLayer( F_Paste ) ) )
         {
             aErrorHandler( {
                     PAD_CHECK_CODE::PASTE_WRONG_SIDE,
                     wxString::Format( _( "%s pad has copper and paste layers on different sides of the board" ),
-                                    padTypeString ),
+                                      padTypeString ),
             } );
         }
     };
@@ -346,23 +345,23 @@ void PAD_UTILS::CheckPad( const PAD& aPad, const UNITS_PROVIDER& aUnitsProvider,
     }
 
     if( aPad.GetProperty() == PAD_PROP::PRESSFIT
-            && ( aPad.GetAttribute() != PAD_ATTRIB::PTH || !aPad.HasDrilledHole() ) )
+        && ( aPad.GetAttribute() != PAD_ATTRIB::PTH || !aPad.HasDrilledHole() ) )
     {
-        aErrorHandler( { PAD_CHECK_CODE::PRESSFIT_NOT_PTH,
-                         _( "'press-fit' pads are normally PTH with round holes" ) } );
+        aErrorHandler(
+                { PAD_CHECK_CODE::PRESSFIT_NOT_PTH, _( "'press-fit' pads are normally PTH with round holes" ) } );
     }
 
     switch( aPad.GetAttribute() )
     {
-    case PAD_ATTRIB::NPTH:   // Not plated, but through hole, a hole is expected
-    case PAD_ATTRIB::PTH:    // Pad through hole, a hole is also expected
+    case PAD_ATTRIB::NPTH: // Not plated, but through hole, a hole is expected
+    case PAD_ATTRIB::PTH:  // Pad through hole, a hole is also expected
         if( drill_size.x <= 0 || ( drill_size.y <= 0 && aPad.GetDrillShape() != PAD_DRILL_SHAPE::CIRCLE ) )
         {
             aErrorHandler( { PAD_CHECK_CODE::TH_NO_HOLE, wxEmptyString } );
         }
         break;
 
-    case PAD_ATTRIB::CONN:      // Connector pads are smd pads, just they do not have solder paste.
+    case PAD_ATTRIB::CONN: // Connector pads are smd pads, just they do not have solder paste.
         if( padlayers_mask[B_Paste] || padlayers_mask[F_Paste] )
         {
             aErrorHandler( { PAD_CHECK_CODE::CONN_HAS_PASTE,
@@ -370,7 +369,7 @@ void PAD_UTILS::CheckPad( const PAD& aPad, const UNITS_PROVIDER& aUnitsProvider,
         }
         KI_FALLTHROUGH;
 
-    case PAD_ATTRIB::SMD:       // SMD and Connector pads (One external copper layer only)
+    case PAD_ATTRIB::SMD: // SMD and Connector pads (One external copper layer only)
     {
         if( drill_size.x > 0 || drill_size.y > 0 )
         {

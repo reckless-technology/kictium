@@ -43,7 +43,6 @@ class REPORTER;
 class PCB_IO_MGR : public IO_MGR
 {
 public:
-
     /**
      * The set of file types that the PCB_IO_MGR knows about, and for which there has been a
      * plugin written, in alphabetical order.
@@ -73,8 +72,8 @@ public:
         DIPTRACE,
         AUTOTRAX,
         PADS_BINARY,
-        EASYPC,       ///< Easy-PC / DesignSpark PCB
-        TARGET3001,   ///< TARGET 3001! project
+        EASYPC,     ///< Easy-PC / DesignSpark PCB
+        TARGET3001, ///< TARGET 3001! project
         // add your type here.
 
         // etc.
@@ -89,55 +88,51 @@ public:
      */
     class PLUGIN_REGISTRY
     {
-        public:
-            struct ENTRY
-            {
-                PCB_FILE_T m_type;
-                std::function<PCB_IO*(void)> m_createFunc;
-                wxString m_name;
-            };
+    public:
+        struct ENTRY
+        {
+            PCB_FILE_T                     m_type;
+            std::function<PCB_IO*( void )> m_createFunc;
+            wxString                       m_name;
+        };
 
-            static PLUGIN_REGISTRY *Instance()
-            {
-                static PLUGIN_REGISTRY *self = nullptr;
+        static PLUGIN_REGISTRY* Instance()
+        {
+            static PLUGIN_REGISTRY* self = nullptr;
 
-                if( !self )
+            if( !self )
+            {
+                self = new PLUGIN_REGISTRY;
+            }
+            return self;
+        }
+
+        void Register( PCB_FILE_T aType, const wxString& aName, std::function<PCB_IO*( void )> aCreateFunc )
+        {
+            ENTRY ent;
+            ent.m_type = aType;
+            ent.m_createFunc = aCreateFunc;
+            ent.m_name = aName;
+            m_plugins.push_back( ent );
+        }
+
+        PCB_IO* Create( PCB_FILE_T aFileType ) const
+        {
+            for( auto& ent : m_plugins )
+            {
+                if( ent.m_type == aFileType )
                 {
-                    self = new PLUGIN_REGISTRY;
+                    return ent.m_createFunc();
                 }
-                return self;
             }
 
-            void Register( PCB_FILE_T aType, const wxString& aName,
-                           std::function<PCB_IO*(void)> aCreateFunc )
-            {
-                ENTRY ent;
-                ent.m_type = aType;
-                ent.m_createFunc = aCreateFunc;
-                ent.m_name = aName;
-                m_plugins.push_back( ent );
-            }
+            return nullptr;
+        }
 
-            PCB_IO* Create( PCB_FILE_T aFileType ) const
-            {
-                for( auto& ent : m_plugins )
-                {
-                    if ( ent.m_type == aFileType )
-                    {
-                        return ent.m_createFunc();
-                    }
-                }
+        const std::vector<ENTRY>& AllPlugins() const { return m_plugins; }
 
-                return nullptr;
-            }
-
-            const std::vector<ENTRY>& AllPlugins() const
-            {
-                return m_plugins;
-            }
-
-        private:
-            std::vector<ENTRY> m_plugins;
+    private:
+        std::vector<ENTRY> m_plugins;
     };
 
     /**
@@ -151,11 +146,10 @@ public:
      */
     struct REGISTER_PLUGIN
     {
-         REGISTER_PLUGIN( PCB_FILE_T aType, const wxString& aName,
-                          std::function<PCB_IO*(void)> aCreateFunc )
-         {
-             PLUGIN_REGISTRY::Instance()->Register( aType, aName, aCreateFunc );
-         }
+        REGISTER_PLUGIN( PCB_FILE_T aType, const wxString& aName, std::function<PCB_IO*( void )> aCreateFunc )
+        {
+            PLUGIN_REGISTRY::Instance()->Register( aType, aName, aCreateFunc );
+        }
     };
 
 
@@ -251,8 +245,7 @@ public:
     /**
      * Convert a schematic symbol library to the latest KiCad format
      */
-    static bool ConvertLibrary( const std::map<std::string, UTF8>& aOldFileProps,
-                                const wxString& aOldFilePath,
+    static bool ConvertLibrary( const std::map<std::string, UTF8>& aOldFileProps, const wxString& aOldFilePath,
                                 const wxString& aNewFilePath, REPORTER* aReporter );
 };
 

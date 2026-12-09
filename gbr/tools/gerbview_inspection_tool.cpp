@@ -69,9 +69,9 @@ void GERBVIEW_INSPECTION_TOOL::Reset( RESET_REASON aReason [[maybe_unused]] )
 
 int GERBVIEW_INSPECTION_TOOL::ShowDCodes( const TOOL_EVENT& aEvent [[maybe_unused]] )
 {
-    wxString        Line;
-    wxArrayString   list;
-    int             curr_layer = m_frame->GetActiveLayer();
+    wxString      Line;
+    wxArrayString list;
+    int           curr_layer = m_frame->GetActiveLayer();
 
     double   scale = 1.0;
     wxString units;
@@ -93,8 +93,7 @@ int GERBVIEW_INSPECTION_TOOL::ShowDCodes( const TOOL_EVENT& aEvent [[maybe_unuse
         units = wxT( "mil" );
         break;
 
-    default:
-        wxASSERT_MSG( false, wxT( "Invalid units" ) );
+    default: wxASSERT_MSG( false, wxT( "Invalid units" ) );
     }
 
     for( unsigned int layer = 0; layer < m_frame->ImagesMaxCount(); ++layer )
@@ -115,7 +114,7 @@ int GERBVIEW_INSPECTION_TOOL::ShowDCodes( const TOOL_EVENT& aEvent [[maybe_unuse
         list.Add( Line );
 
         int ii = 1;
-        for( const auto &[_, pt_D_code] : gerber->m_ApertureList )
+        for( const auto& [_, pt_D_code] : gerber->m_ApertureList )
         {
             if( pt_D_code == nullptr )
                 continue;
@@ -123,14 +122,10 @@ int GERBVIEW_INSPECTION_TOOL::ShowDCodes( const TOOL_EVENT& aEvent [[maybe_unuse
             if( !pt_D_code->m_InUse && !pt_D_code->m_Defined )
                 continue;
 
-            Line.Printf( wxT( "tool %d:   Dcode D%d   V %.4f %s  H %.4f %s   %s  attribute '%s'" ),
-                         ii,
-                         pt_D_code->m_Num_Dcode,
-                         pt_D_code->m_Size.y / scale, units,
-                         pt_D_code->m_Size.x / scale, units,
+            Line.Printf( wxT( "tool %d:   Dcode D%d   V %.4f %s  H %.4f %s   %s  attribute '%s'" ), ii,
+                         pt_D_code->m_Num_Dcode, pt_D_code->m_Size.y / scale, units, pt_D_code->m_Size.x / scale, units,
                          D_CODE::ShowApertureType( pt_D_code->m_ApertType ),
-                         pt_D_code->m_AperFunction.IsEmpty()? wxString( wxT( "none" ) ) : pt_D_code->m_AperFunction
-                         );
+                         pt_D_code->m_AperFunction.IsEmpty() ? wxString( wxT( "none" ) ) : pt_D_code->m_AperFunction );
 
             if( !pt_D_code->m_Defined )
                 Line += wxT( " (not defined)" );
@@ -154,7 +149,7 @@ int GERBVIEW_INSPECTION_TOOL::ShowDCodes( const TOOL_EVENT& aEvent [[maybe_unuse
 
 int GERBVIEW_INSPECTION_TOOL::ShowSource( const TOOL_EVENT& aEvent [[maybe_unused]] )
 {
-    int                layer        = m_frame->GetActiveLayer();
+    int                layer = m_frame->GetActiveLayer();
     GERBER_FILE_IMAGE* gerber_layer = m_frame->GetGbrImage( layer );
 
     if( gerber_layer )
@@ -206,23 +201,21 @@ int GERBVIEW_INSPECTION_TOOL::MeasureTool( const TOOL_EVENT& aEvent )
     EDA_UNITS                  units = m_frame->GetUserUnits();
     KIGFX::PREVIEW::RULER_ITEM ruler( twoPtMgr, gerbIUScale, units, false, false );
 
-    TOOL_EVENT         originalEvent = aEvent;          // This can change out from under us when the event loop runs
+    TOOL_EVENT         originalEvent = aEvent; // This can change out from under us when the event loop runs
     SCOPED_TOOL_PUSHER raii( m_frame, originalEvent );
 
-    auto setCursor =
-            [&]()
-            {
-                m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::MEASURE );
-            };
+    auto setCursor = [&]()
+    {
+        m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::MEASURE );
+    };
 
-    auto cleanup =
-            [&]()
-            {
-                getView()->SetVisible( &ruler, false );
-                controls.SetAutoPan( false );
-                controls.CaptureCursor( false );
-                originSet = false;
-            };
+    auto cleanup = [&]()
+    {
+        getView()->SetVisible( &ruler, false );
+        controls.SetAutoPan( false );
+        controls.CaptureCursor( false );
+        originSet = false;
+    };
 
     Activate();
     // Must be done after Activate() so that it gets set into the correct context
@@ -258,9 +251,8 @@ int GERBVIEW_INSPECTION_TOOL::MeasureTool( const TOOL_EVENT& aEvent )
 
             break;
         }
-        else if( !originSet && (   evt->IsDrag( BUT_LEFT )
-                                || evt->IsClick( BUT_LEFT )
-                                || evt->IsAction( &ACTIONS::cursorClick ) ) )
+        else if( !originSet
+                 && ( evt->IsDrag( BUT_LEFT ) || evt->IsClick( BUT_LEFT ) || evt->IsAction( &ACTIONS::cursorClick ) ) )
         {
             // click or drag starts
             twoPtMgr.SetOrigin( cursorPos );
@@ -271,9 +263,9 @@ int GERBVIEW_INSPECTION_TOOL::MeasureTool( const TOOL_EVENT& aEvent )
 
             originSet = true;
         }
-        else if( originSet && (    evt->IsClick( BUT_LEFT )
-                                || evt->IsAction( &ACTIONS::cursorClick )
-                                || evt->IsMouseUp( BUT_LEFT ) ) )
+        else if( originSet
+                 && ( evt->IsClick( BUT_LEFT ) || evt->IsAction( &ACTIONS::cursorClick )
+                      || evt->IsMouseUp( BUT_LEFT ) ) )
         {
             // second click or mouse up after drag ends
             originSet = false;
@@ -281,13 +273,11 @@ int GERBVIEW_INSPECTION_TOOL::MeasureTool( const TOOL_EVENT& aEvent )
             controls.SetAutoPan( false );
             controls.CaptureCursor( false );
         }
-        else if( originSet && (    evt->IsMotion()
-                                || evt->IsAction( &ACTIONS::refreshPreview )
-                                || evt->IsDrag( BUT_LEFT ) ) )
+        else if( originSet
+                 && ( evt->IsMotion() || evt->IsAction( &ACTIONS::refreshPreview ) || evt->IsDrag( BUT_LEFT ) ) )
         {
             // move or drag when origin set updates rules
-            twoPtMgr.SetAngleSnap( evt->Modifier( MD_SHIFT ) ? LEADER_MODE::DEG45
-                                                             : LEADER_MODE::DIRECT );
+            twoPtMgr.SetAngleSnap( evt->Modifier( MD_SHIFT ) ? LEADER_MODE::DEG45 : LEADER_MODE::DIRECT );
             twoPtMgr.SetEnd( cursorPos );
 
             getView()->SetVisible( &ruler, true );
@@ -323,7 +313,7 @@ int GERBVIEW_INSPECTION_TOOL::MeasureTool( const TOOL_EVENT& aEvent )
 
 void GERBVIEW_INSPECTION_TOOL::setTransitions()
 {
-    Go( &GERBVIEW_INSPECTION_TOOL::ShowSource,     GERBVIEW_ACTIONS::showSource.MakeEvent() );
-    Go( &GERBVIEW_INSPECTION_TOOL::ShowDCodes,     GERBVIEW_ACTIONS::showDCodes.MakeEvent() );
-    Go( &GERBVIEW_INSPECTION_TOOL::MeasureTool,    ACTIONS::measureTool.MakeEvent() );
+    Go( &GERBVIEW_INSPECTION_TOOL::ShowSource, GERBVIEW_ACTIONS::showSource.MakeEvent() );
+    Go( &GERBVIEW_INSPECTION_TOOL::ShowDCodes, GERBVIEW_ACTIONS::showDCodes.MakeEvent() );
+    Go( &GERBVIEW_INSPECTION_TOOL::MeasureTool, ACTIONS::measureTool.MakeEvent() );
 }

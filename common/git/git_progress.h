@@ -60,7 +60,8 @@ public:
         return true;
     }
 
-    virtual void UpdateProgress( int aCurrent [[maybe_unused]], int aTotal [[maybe_unused]], const wxString& aMessage [[maybe_unused]] ) {};
+    virtual void UpdateProgress( int aCurrent [[maybe_unused]], int aTotal [[maybe_unused]],
+                                 const wxString& aMessage [[maybe_unused]] ) {};
 
 
 protected:

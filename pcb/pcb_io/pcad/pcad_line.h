@@ -29,7 +29,8 @@ class FOOTPRINT;
 class wxString;
 class XNODE;
 
-namespace PCAD2KICAD {
+namespace PCAD2KICAD
+{
 
 // Line , routes and drawings
 class PCAD_LINE : public PCAD_PCB_COMPONENT
@@ -38,8 +39,7 @@ public:
     PCAD_LINE( PCAD_CALLBACKS* aCallbacks, BOARD* aBoard );
     ~PCAD_LINE();
 
-    virtual void Parse( XNODE* aNode, int aLayer, const wxString& aDefaultUnits,
-                        const wxString& aActualConversion );
+    virtual void Parse( XNODE* aNode, int aLayer, const wxString& aDefaultUnits, const wxString& aActualConversion );
 
     virtual void SetPosOffset( int aX_offs, int aY_offs ) override;
 
@@ -55,4 +55,4 @@ public:
 
 } // namespace PCAD2KICAD
 
-#endif    // PCAD_LINE_H
+#endif // PCAD_LINE_H

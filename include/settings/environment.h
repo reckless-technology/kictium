@@ -67,8 +67,7 @@ public:
     {
     }
 
-    ENV_VAR_ITEM( const wxString& aKey, const wxString& aValue,
-                  const wxString& aDefaultValue = wxEmptyString ) :
+    ENV_VAR_ITEM( const wxString& aKey, const wxString& aValue, const wxString& aDefaultValue = wxEmptyString ) :
             m_key( aKey ),
             m_value( aValue ),
             m_defaultValue( aDefaultValue ),
@@ -81,10 +80,7 @@ public:
     ~ENV_VAR_ITEM() throw() {}
 
     bool GetDefinedExternally() const { return m_isDefinedExternally; }
-    void SetDefinedExternally( bool aIsDefinedExternally = true )
-    {
-        m_isDefinedExternally = aIsDefinedExternally;
-    }
+    void SetDefinedExternally( bool aIsDefinedExternally = true ) { m_isDefinedExternally = aIsDefinedExternally; }
 
     bool GetDefinedInSettings() const { return m_isDefinedInSettings; }
     void SetDefinedInSettings( bool aDefined = true ) { m_isDefinedInSettings = aDefined; }
@@ -92,12 +88,12 @@ public:
     wxString GetKey() const { return m_key; }
 
     const wxString& GetValue() const { return m_value; }
-    void SetValue( const wxString& aValue ) { m_value = aValue; }
+    void            SetValue( const wxString& aValue ) { m_value = aValue; }
 
     wxString GetDefault() const { return m_defaultValue; }
 
     wxString GetSettingsValue() const { return m_settingsValue; }
-    void SetSettingsValue( const wxString& aValue ) { m_settingsValue = aValue; }
+    void     SetSettingsValue( const wxString& aValue ) { m_settingsValue = aValue; }
 
     bool GetBuiltin() const { return m_isBuiltin; }
 
@@ -105,10 +101,7 @@ public:
      * Checks if the variable matches its default value (always false for non-built-in vars)
      * @return true if a built-in variable matches its default
      */
-    bool IsDefault() const
-    {
-        return m_isBuiltin && m_value == m_defaultValue;
-    }
+    bool IsDefault() const { return m_isBuiltin && m_value == m_defaultValue; }
 
 private:
     /// The environment variable string key.

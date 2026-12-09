@@ -47,7 +47,7 @@ public:
     explicit BOARD_TEXT_VAR_ADAPTER( BOARD& aBoard );
     ~BOARD_TEXT_VAR_ADAPTER() override = default;
 
-    TEXT_VAR_TRACKER&       Tracker()       { return m_tracker; }
+    TEXT_VAR_TRACKER&       Tracker() { return m_tracker; }
     const TEXT_VAR_TRACKER& Tracker() const { return m_tracker; }
 
     void OnBoardItemAdded( BOARD& aBoard, BOARD_ITEM* aItem ) override;
@@ -56,10 +56,8 @@ public:
     void OnBoardItemsRemoved( BOARD& aBoard, std::vector<BOARD_ITEM*>& aItems ) override;
     void OnBoardItemChanged( BOARD& aBoard, BOARD_ITEM* aItem ) override;
     void OnBoardItemsChanged( BOARD& aBoard, std::vector<BOARD_ITEM*>& aItems ) override;
-    void OnBoardCompositeUpdate( BOARD&                     aBoard,
-                                 std::vector<BOARD_ITEM*>&  aAdded,
-                                 std::vector<BOARD_ITEM*>&  aRemoved,
-                                 std::vector<BOARD_ITEM*>&  aChanged ) override;
+    void OnBoardCompositeUpdate( BOARD& aBoard, std::vector<BOARD_ITEM*>& aAdded, std::vector<BOARD_ITEM*>& aRemoved,
+                                 std::vector<BOARD_ITEM*>& aChanged ) override;
 
     /**
      * Scan the whole board and register every text-bearing item. Called from

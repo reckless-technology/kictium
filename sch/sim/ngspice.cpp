@@ -21,7 +21,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#include <config.h>     // Needed for MSW compilation
+#include <config.h> // Needed for MSW compilation
 #include <common.h>
 #include <locale_io.h>
 #include <fmt/format.h>
@@ -110,7 +110,7 @@ std::vector<std::string> NGSPICE::AllVectors() const
 {
     LOCALE_IO c_locale; // ngspice works correctly only with C locale
     char*     currentPlot = m_ngSpice_CurPlot();
-    char**    allVectors  = m_ngSpice_AllVecs( currentPlot );
+    char**    allVectors = m_ngSpice_AllVecs( currentPlot );
     int       noOfVectors = 0;
 
     std::vector<std::string> retVal;
@@ -136,7 +136,7 @@ std::vector<std::string> NGSPICE::AllVectors() const
 
 std::vector<COMPLEX> NGSPICE::GetComplexVector( const std::string& aName, int aMaxLen )
 {
-    LOCALE_IO            c_locale;       // ngspice works correctly only with C locale
+    LOCALE_IO            c_locale; // ngspice works correctly only with C locale
     std::vector<COMPLEX> data;
     NGSPICE_LOCK_REALLOC lock( this );
 
@@ -166,7 +166,7 @@ std::vector<COMPLEX> NGSPICE::GetComplexVector( const std::string& aName, int aM
 
 std::vector<double> NGSPICE::GetRealVector( const std::string& aName, int aMaxLen )
 {
-    LOCALE_IO            c_locale;       // ngspice works correctly only with C locale
+    LOCALE_IO            c_locale; // ngspice works correctly only with C locale
     std::vector<double>  data;
     NGSPICE_LOCK_REALLOC lock( this );
 
@@ -196,7 +196,7 @@ std::vector<double> NGSPICE::GetRealVector( const std::string& aName, int aMaxLe
 
 std::vector<double> NGSPICE::GetImaginaryVector( const std::string& aName, int aMaxLen )
 {
-    LOCALE_IO            c_locale;       // ngspice works correctly only with C locale
+    LOCALE_IO            c_locale; // ngspice works correctly only with C locale
     std::vector<double>  data;
     NGSPICE_LOCK_REALLOC lock( this );
 
@@ -221,7 +221,7 @@ std::vector<double> NGSPICE::GetImaginaryVector( const std::string& aName, int a
 
 std::vector<double> NGSPICE::GetGainVector( const std::string& aName, int aMaxLen )
 {
-    LOCALE_IO            c_locale;       // ngspice works correctly only with C locale
+    LOCALE_IO            c_locale; // ngspice works correctly only with C locale
     std::vector<double>  data;
     NGSPICE_LOCK_REALLOC lock( this );
 
@@ -251,7 +251,7 @@ std::vector<double> NGSPICE::GetGainVector( const std::string& aName, int aMaxLe
 
 std::vector<double> NGSPICE::GetPhaseVector( const std::string& aName, int aMaxLen )
 {
-    LOCALE_IO            c_locale;       // ngspice works correctly only with C locale
+    LOCALE_IO            c_locale; // ngspice works correctly only with C locale
     std::vector<double>  data;
     NGSPICE_LOCK_REALLOC lock( this );
 
@@ -266,7 +266,7 @@ std::vector<double> NGSPICE::GetPhaseVector( const std::string& aName, int aMaxL
         if( vi->v_realdata )
         {
             for( int i = 0; i < length; i++ )
-                data.push_back( 0.0 );      // well, that's life
+                data.push_back( 0.0 ); // well, that's life
         }
         else if( vi->v_compdata )
         {
@@ -354,21 +354,21 @@ bool NGSPICE::LoadNetlist( const std::string& aNetlist )
 
 bool NGSPICE::Run()
 {
-    LOCALE_IO toggle;               // ngspice works correctly only with C locale
+    LOCALE_IO toggle; // ngspice works correctly only with C locale
 
     // Install signal handlers to catch ngspice crashes in the background thread
     installSignalHandlers();
 
     resetStderrSeverity();
 
-    return Command( "bg_run" );     // bg_* commands execute in a separate thread
+    return Command( "bg_run" ); // bg_* commands execute in a separate thread
 }
 
 
 bool NGSPICE::Stop()
 {
-    LOCALE_IO c_locale;             // ngspice works correctly only with C locale
-    bool      result = Command( "bg_halt" );    // bg_* commands execute in a separate thread
+    LOCALE_IO c_locale;                      // ngspice works correctly only with C locale
+    bool      result = Command( "bg_halt" ); // bg_* commands execute in a separate thread
 
     // Restore signal handlers when simulation is stopped
     restoreSignalHandlers();
@@ -401,15 +401,15 @@ bool NGSPICE::IsRunning()
             {
             case SIGSEGV: signalName = wxT( "SIGSEGV (segmentation fault)" ); break;
             case SIGABRT: signalName = wxT( "SIGABRT (abort)" ); break;
-            case SIGFPE:  signalName = wxT( "SIGFPE (floating point exception)" ); break;
-            case SIGILL:  signalName = wxT( "SIGILL (illegal instruction)" ); break;
-            default:      signalName = wxString::Format( wxT( "signal %d" ), signal ); break;
+            case SIGFPE: signalName = wxT( "SIGFPE (floating point exception)" ); break;
+            case SIGILL: signalName = wxT( "SIGILL (illegal instruction)" ); break;
+            default: signalName = wxString::Format( wxT( "signal %d" ), signal ); break;
             }
 
-            reporter->Report( wxString::Format(
-                    _( "Simulation crashed (%s). This is usually caused by a bug in ngspice "
-                       "or an invalid netlist. The simulator will be reset." ),
-                    signalName ) );
+            reporter->Report(
+                    wxString::Format( _( "Simulation crashed (%s). This is usually caused by a bug in ngspice "
+                                         "or an invalid netlist. The simulator will be reset." ),
+                                      signalName ) );
         }
 
         return false;
@@ -422,7 +422,7 @@ bool NGSPICE::IsRunning()
 
 bool NGSPICE::Command( const std::string& aCmd )
 {
-    LOCALE_IO c_locale;               // ngspice works correctly only with C locale
+    LOCALE_IO c_locale; // ngspice works correctly only with C locale
     validate();
     return !m_ngSpice_Command( (char*) aCmd.c_str() );
 }
@@ -435,8 +435,7 @@ wxString NGSPICE::GetXAxis( SIM_TYPE aType ) const
     case ST_AC:
     case ST_SP:
     case ST_NOISE:
-    case ST_FFT:
-        return wxS( "frequency" );
+    case ST_FFT: return wxS( "frequency" );
 
     case ST_DC:
         // find plot, which ends with "-sweep"
@@ -448,11 +447,9 @@ wxString NGSPICE::GetXAxis( SIM_TYPE aType ) const
 
         return wxS( "sweep" );
 
-    case ST_TRAN:
-        return wxS( "time" );
+    case ST_TRAN: return wxS( "time" );
 
-    default:
-        return wxEmptyString;
+    default: return wxEmptyString;
     }
 }
 
@@ -467,14 +464,15 @@ std::vector<std::string> NGSPICE::GetSettingCommands() const
 
     switch( settings->GetCompatibilityMode() )
     {
-    case NGSPICE_COMPATIBILITY_MODE::USER_CONFIG:                                                break;
-    case NGSPICE_COMPATIBILITY_MODE::NGSPICE:   commands.emplace_back( "unset ngbehavior" );     break;
-    case NGSPICE_COMPATIBILITY_MODE::PSPICE:    commands.emplace_back( "set ngbehavior=psa" );   break;
-    case NGSPICE_COMPATIBILITY_MODE::LTSPICE:   commands.emplace_back( "set ngbehavior=lta" );   break;
+    case NGSPICE_COMPATIBILITY_MODE::USER_CONFIG: break;
+    case NGSPICE_COMPATIBILITY_MODE::NGSPICE: commands.emplace_back( "unset ngbehavior" ); break;
+    case NGSPICE_COMPATIBILITY_MODE::PSPICE: commands.emplace_back( "set ngbehavior=psa" ); break;
+    case NGSPICE_COMPATIBILITY_MODE::LTSPICE: commands.emplace_back( "set ngbehavior=lta" ); break;
     case NGSPICE_COMPATIBILITY_MODE::LT_PSPICE: commands.emplace_back( "set ngbehavior=ltpsa" ); break;
-    case NGSPICE_COMPATIBILITY_MODE::HSPICE:    commands.emplace_back( "set ngbehavior=hsa" );   break;
-    default:    wxFAIL_MSG( wxString::Format( "Undefined NGSPICE_COMPATIBILITY_MODE %d.",
-                                              settings->GetCompatibilityMode() ) );              break;
+    case NGSPICE_COMPATIBILITY_MODE::HSPICE: commands.emplace_back( "set ngbehavior=hsa" ); break;
+    default:
+        wxFAIL_MSG( wxString::Format( "Undefined NGSPICE_COMPATIBILITY_MODE %d.", settings->GetCompatibilityMode() ) );
+        break;
     }
 
     return commands;
@@ -492,41 +490,39 @@ void NGSPICE::init_dll()
     if( m_initialized )
         return;
 
-    LOCALE_IO c_locale;               // ngspice works correctly only with C locale
+    LOCALE_IO              c_locale; // ngspice works correctly only with C locale
     const wxStandardPaths& stdPaths = wxStandardPaths::Get();
 
-    if( m_dll.IsLoaded() )      // enable force reload
+    if( m_dll.IsLoaded() ) // enable force reload
         m_dll.Unload();
 
     // Extra effort to find libngspice
     // @todo Shouldn't we be using the normal KiCad path searching mechanism here?
     wxFileName dllFile( "", NGSPICE_DLL_FILE );
-#if defined(__WINDOWS__)
-  #if defined( _MSC_VER )
+#if defined( __WINDOWS__ )
+#if defined( _MSC_VER )
     std::vector<std::string> dllPaths = { "" };
-  #else
+#else
     std::vector<std::string> dllPaths = { "", "/mingw64/bin", "/mingw32/bin" };
-  #endif
-#elif defined(__WXMAC__)
-    std::vector<std::string> dllPaths = {
-        PATHS::GetOSXKicadUserDataDir().ToStdString() + "/PlugIns/ngspice",
-        PATHS::GetOSXKicadMachineDataDir().ToStdString() + "/PlugIns/ngspice",
+#endif
+#elif defined( __WXMAC__ )
+    std::vector<std::string> dllPaths = { PATHS::GetOSXKicadUserDataDir().ToStdString() + "/PlugIns/ngspice",
+                                          PATHS::GetOSXKicadMachineDataDir().ToStdString() + "/PlugIns/ngspice",
 
-        // when running kicad.app
-        stdPaths.GetPluginsDir().ToStdString() + "/sim",
+                                          // when running kicad.app
+                                          stdPaths.GetPluginsDir().ToStdString() + "/sim",
 
-        // when running eeschema.app
-        wxFileName( stdPaths.GetExecutablePath() ).GetPath().ToStdString() +
-                "/../../../../../Contents/PlugIns/sim"
-    };
-#else   // Unix systems
+                                          // when running eeschema.app
+                                          wxFileName( stdPaths.GetExecutablePath() ).GetPath().ToStdString()
+                                                  + "/../../../../../Contents/PlugIns/sim" };
+#else // Unix systems
     std::vector<std::string> dllPaths = { "/usr/local/lib" };
 #endif
 
     if( PATHS::RunningFromBuildDir() )
         dllPaths.emplace_back( NGSPICE_DLL_DIR );
 
-#if defined(__WINDOWS__) || (__WXMAC__)
+#if defined( __WINDOWS__ ) || ( __WXMAC__ )
     for( const auto& path : dllPaths )
     {
         dllFile.SetPath( path );
@@ -565,7 +561,8 @@ void NGSPICE::init_dll()
 #endif
 
     if( !m_dll.IsLoaded() )
-        throw std::runtime_error( _( "Unable to load ngspice shared library. Please check your install." ).ToStdString() );
+        throw std::runtime_error(
+                _( "Unable to load ngspice shared library. Please check your install." ).ToStdString() );
 
     m_error = false;
 
@@ -575,7 +572,7 @@ void NGSPICE::init_dll()
     m_ngSpice_Command = (ngSpice_Command) m_dll.GetSymbol( "ngSpice_Command" );
     m_ngGet_Vec_Info = (ngGet_Vec_Info) m_dll.GetSymbol( "ngGet_Vec_Info" );
     m_ngCM_Input_Path = (ngCM_Input_Path) m_dll.GetSymbol( "ngCM_Input_Path" );
-    m_ngSpice_CurPlot  = (ngSpice_CurPlot) m_dll.GetSymbol( "ngSpice_CurPlot" );
+    m_ngSpice_CurPlot = (ngSpice_CurPlot) m_dll.GetSymbol( "ngSpice_CurPlot" );
     m_ngSpice_AllPlots = (ngSpice_AllPlots) m_dll.GetSymbol( "ngSpice_AllPlots" );
     m_ngSpice_AllVecs = (ngSpice_AllVecs) m_dll.GetSymbol( "ngSpice_AllVecs" );
     m_ngSpice_Running = (ngSpice_Running) m_dll.GetSymbol( "ngSpice_running" ); // it is not a typo
@@ -586,12 +583,11 @@ void NGSPICE::init_dll()
         m_ngSpice_UnlockRealloc = (ngSpice_UnlockRealloc) m_dll.GetSymbol( "ngSpice_UnlockRealloc" );
     }
 
-    m_ngSpice_Init( &cbSendChar, &cbSendStat, &cbControlledExit, nullptr, nullptr,
-                    &cbBGThreadRunning, this );
+    m_ngSpice_Init( &cbSendChar, &cbSendStat, &cbControlledExit, nullptr, nullptr, &cbBGThreadRunning, this );
 
     // Load a custom spinit file, to fix the problem with loading .cm files
     // Switch to the executable directory, so the relative paths are correct
-    wxString cwd( wxGetCwd() );
+    wxString   cwd( wxGetCwd() );
     wxFileName exeDir( stdPaths.GetExecutablePath() );
     wxSetWorkingDirectory( exeDir.GetPath() );
 
@@ -603,19 +599,16 @@ void NGSPICE::init_dll()
         Command( "set __CMPATH=\"" + cmPath + "\"" );
 
     // Possible relative locations for spinit file
-    const std::vector<std::string> spiceinitPaths =
-    {
-        ".",
+    const std::vector<std::string> spiceinitPaths = { ".",
 #ifdef __WXMAC__
-        stdPaths.GetPluginsDir().ToStdString() + "/sim/ngspice/scripts",
-        wxFileName( stdPaths.GetExecutablePath() ).GetPath().ToStdString() +
-                "/../../../../../Contents/PlugIns/sim/ngspice/scripts"
+                                                      stdPaths.GetPluginsDir().ToStdString() + "/sim/ngspice/scripts",
+                                                      wxFileName( stdPaths.GetExecutablePath() ).GetPath().ToStdString()
+                                                              + "/../../../../../Contents/PlugIns/sim/ngspice/scripts"
 #endif
-        "../share/kicad",
-        "../share",
-        "../../share/kicad",
-        "../../share"
-    };
+                                                                "../share/kicad",
+                                                      "../share",
+                                                      "../../share/kicad",
+                                                      "../../share" };
 
     bool foundSpiceinit = false;
 
@@ -683,14 +676,13 @@ bool NGSPICE::loadSpinit( const std::string& aFileName )
 
 std::string NGSPICE::findCmPath() const
 {
-    const std::vector<std::string> cmPaths =
-    {
+    const std::vector<std::string> cmPaths = {
 #ifdef __WXMAC__
         "/Applications/ngspice/lib/ngspice",
         "Contents/Frameworks",
         wxStandardPaths::Get().GetPluginsDir().ToStdString() + "/sim/ngspice",
-        wxFileName( wxStandardPaths::Get().GetExecutablePath() ).GetPath().ToStdString() +
-                "/../../../../../Contents/PlugIns/sim/ngspice",
+        wxFileName( wxStandardPaths::Get().GetExecutablePath() ).GetPath().ToStdString()
+                + "/../../../../../Contents/PlugIns/sim/ngspice",
         "../Plugins/sim/ngspice",
 #endif
         "../sch/ngspice",
@@ -731,7 +723,7 @@ bool NGSPICE::setCodemodelsInputPath( const std::string& aPath )
 bool NGSPICE::loadCodemodels( const std::string& aPath )
 {
     wxArrayString cmFiles;
-    size_t count = wxDir::GetAllFiles( aPath, &cmFiles );
+    size_t        count = wxDir::GetAllFiles( aPath, &cmFiles );
 
     for( const auto& cm : cmFiles )
         Command( fmt::format( "codemodel '{}'", cm.ToStdString() ) );
@@ -802,7 +794,7 @@ int NGSPICE::cbSendChar( char* aWhat, int aId [[maybe_unused]], void* aUser )
 }
 
 
-int NGSPICE::cbSendStat( char *aWhat [[maybe_unused]], int aId [[maybe_unused]], void* aUser [[maybe_unused]] )
+int NGSPICE::cbSendStat( char* aWhat [[maybe_unused]], int aId [[maybe_unused]], void* aUser [[maybe_unused]] )
 {
     return 0;
 }
@@ -829,8 +821,8 @@ int NGSPICE::cbBGThreadRunning( NG_BOOL aFinished, int aId [[maybe_unused]], voi
 }
 
 
-int NGSPICE::cbControlledExit( int aStatus [[maybe_unused]], NG_BOOL aImmediate [[maybe_unused]], NG_BOOL aExitOnQuit, int aId [[maybe_unused]],
-                               void* aUser )
+int NGSPICE::cbControlledExit( int aStatus [[maybe_unused]], NG_BOOL aImmediate [[maybe_unused]], NG_BOOL aExitOnQuit,
+                               int aId [[maybe_unused]], void* aUser )
 {
     NGSPICE* sim = reinterpret_cast<NGSPICE*>( aUser );
     sim->m_error = true;
@@ -903,7 +895,7 @@ void NGSPICE::signalHandler( int aSignal )
         {
         case SIGSEGV: oldAction = &s_oldSigSegv; break;
         case SIGABRT: oldAction = &s_oldSigAbrt; break;
-        case SIGFPE:  oldAction = &s_oldSigFpe; break;
+        case SIGFPE: oldAction = &s_oldSigFpe; break;
         default: break;
         }
 
@@ -992,13 +984,9 @@ long __stdcall NGSPICE::sehHandler( _EXCEPTION_POINTERS* aException )
     case EXCEPTION_ACCESS_VIOLATION:
     case EXCEPTION_ARRAY_BOUNDS_EXCEEDED:
     case EXCEPTION_DATATYPE_MISALIGNMENT:
-    case EXCEPTION_STACK_OVERFLOW:
-        signal = SIGSEGV;
-        break;
+    case EXCEPTION_STACK_OVERFLOW: signal = SIGSEGV; break;
     case EXCEPTION_ILLEGAL_INSTRUCTION:
-    case EXCEPTION_PRIV_INSTRUCTION:
-        signal = SIGILL;
-        break;
+    case EXCEPTION_PRIV_INSTRUCTION: signal = SIGILL; break;
     case EXCEPTION_INT_DIVIDE_BY_ZERO:
     case EXCEPTION_INT_OVERFLOW:
     case EXCEPTION_FLT_DIVIDE_BY_ZERO:
@@ -1006,11 +994,8 @@ long __stdcall NGSPICE::sehHandler( _EXCEPTION_POINTERS* aException )
     case EXCEPTION_FLT_OVERFLOW:
     case EXCEPTION_FLT_UNDERFLOW:
     case EXCEPTION_FLT_INEXACT_RESULT:
-    case EXCEPTION_FLT_STACK_CHECK:
-        signal = SIGFPE;
-        break;
-    default:
-        return EXCEPTION_CONTINUE_SEARCH;
+    case EXCEPTION_FLT_STACK_CHECK: signal = SIGFPE; break;
+    default: return EXCEPTION_CONTINUE_SEARCH;
     }
 
     s_crashed.store( true );

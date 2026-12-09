@@ -59,11 +59,11 @@
  */
 struct SUPPORTED_FILE_TYPE
 {
-    wxString m_Description;            ///< Description shown in the file picker dialog.
-    wxString m_FileFilter;             ///< Filter used for file pickers if m_IsFile is true.
-    wxString m_FolderSearchExtension;  ///< In case of folders it stands for extensions of files
-                                       ///< stored inside.
-    bool     m_IsFile;                 ///< Whether the library is a folder or a file.
+    wxString m_Description;                            ///< Description shown in the file picker dialog.
+    wxString m_FileFilter;                             ///< Filter used for file pickers if m_IsFile is true.
+    wxString m_FolderSearchExtension;                  ///< In case of folders it stands for extensions of files
+                                                       ///< stored inside.
+    bool                                     m_IsFile; ///< Whether the library is a folder or a file.
     DESIGN_BLOCK_IO_MGR::DESIGN_BLOCK_FILE_T m_Plugin;
 };
 
@@ -76,7 +76,8 @@ class LIBRARY_TRAVERSER : public wxDirTraverser
 {
 public:
     LIBRARY_TRAVERSER( std::vector<std::string> aSearchExtensions, wxString aInitialDir ) :
-            m_searchExtensions( aSearchExtensions ), m_currentDir( aInitialDir )
+            m_searchExtensions( aSearchExtensions ),
+            m_currentDir( aInitialDir )
     {
     }
 
@@ -133,11 +134,10 @@ private:
 class DESIGN_BLOCK_LIB_TABLE_GRID_DATA_MODEL : public LIB_TABLE_GRID_DATA_MODEL
 {
 public:
-    DESIGN_BLOCK_LIB_TABLE_GRID_DATA_MODEL( DIALOG_SHIM* aParent, WX_GRID* aGrid, const LIBRARY_TABLE& aTableToEdit,
-                                            LIBRARY_MANAGER_ADAPTER* aAdapter, const wxArrayString& aPluginChoices,
-                                            wxString* aMRUDirectory, const wxString& aProjectPath,
-                                            const std::map<DESIGN_BLOCK_IO_MGR::DESIGN_BLOCK_FILE_T,
-                                                           IO_BASE::IO_FILE_DESC>& aSupportedFiles ) :
+    DESIGN_BLOCK_LIB_TABLE_GRID_DATA_MODEL(
+            DIALOG_SHIM* aParent, WX_GRID* aGrid, const LIBRARY_TABLE& aTableToEdit, LIBRARY_MANAGER_ADAPTER* aAdapter,
+            const wxArrayString& aPluginChoices, wxString* aMRUDirectory, const wxString& aProjectPath,
+            const std::map<DESIGN_BLOCK_IO_MGR::DESIGN_BLOCK_FILE_T, IO_BASE::IO_FILE_DESC>& aSupportedFiles ) :
             LIB_TABLE_GRID_DATA_MODEL( aParent, aGrid, aTableToEdit, aAdapter, aPluginChoices, aMRUDirectory,
                                        aProjectPath ),
             m_supportedDesignBlockFiles( aSupportedFiles )
@@ -154,7 +154,7 @@ public:
         if( aCol == COL_URI )
         {
             LIBRARY_TABLE_ROW& row = at( static_cast<size_t>( aRow ) );
-            wxString uri = LIBRARY_MANAGER::ExpandURI( row.URI(), Pgm().GetSettingsManager().Prj() );
+            wxString           uri = LIBRARY_MANAGER::ExpandURI( row.URI(), Pgm().GetSettingsManager().Prj() );
 
             DESIGN_BLOCK_IO_MGR::DESIGN_BLOCK_FILE_T pluginType =
                     DESIGN_BLOCK_IO_MGR::GuessPluginTypeFromLibPath( uri );
@@ -246,9 +246,9 @@ protected:
 
     void openTable( const LIBRARY_TABLE_ROW& aRow ) override
     {
-        wxFileName fn( LIBRARY_MANAGER::ExpandURI( aRow.URI(), Pgm().GetSettingsManager().Prj() ) );
-        std::shared_ptr<LIBRARY_TABLE> child = std::make_shared<LIBRARY_TABLE>( fn, LIBRARY_TABLE_SCOPE::GLOBAL,
-                                                                                LIBRARY_TABLE_TYPE::DESIGN_BLOCK );
+        wxFileName                     fn( LIBRARY_MANAGER::ExpandURI( aRow.URI(), Pgm().GetSettingsManager().Prj() ) );
+        std::shared_ptr<LIBRARY_TABLE> child =
+                std::make_shared<LIBRARY_TABLE>( fn, LIBRARY_TABLE_SCOPE::GLOBAL, LIBRARY_TABLE_TYPE::DESIGN_BLOCK );
 
         if( !child->IsOk() )
         {
@@ -262,15 +262,9 @@ protected:
         }
     }
 
-    wxString getTablePreamble() override
-    {
-        return wxT( "(design_block_lib_table" );
-    }
+    wxString getTablePreamble() override { return wxT( "(design_block_lib_table" ); }
 
-    bool supportsVisibilityColumn() override
-    {
-        return DESIGN_BLOCK_GRID_TRICKS::SupportsVisibilityColumn();
-    }
+    bool supportsVisibilityColumn() override { return DESIGN_BLOCK_GRID_TRICKS::SupportsVisibilityColumn(); }
 
 protected:
     PANEL_DESIGN_BLOCK_LIB_TABLE* m_panel;
@@ -361,14 +355,13 @@ void PANEL_DESIGN_BLOCK_LIB_TABLE::AddTable( LIBRARY_TABLE* table, const wxStrin
     // add Cut, Copy, and Paste to wxGrids
     grid->PushEventHandler( new DESIGN_BLOCK_GRID_TRICKS( this, grid ) );
 
-    auto autoSizeCol =
-            [&]( int aCol )
-            {
-                int prevWidth = grid->GetColSize( aCol );
+    auto autoSizeCol = [&]( int aCol )
+    {
+        int prevWidth = grid->GetColSize( aCol );
 
-                grid->AutoSizeColumn( aCol, false );
-                grid->SetColSize( aCol, std::max( prevWidth, grid->GetColSize( aCol ) ) );
-            };
+        grid->AutoSizeColumn( aCol, false );
+        grid->SetColSize( aCol, std::max( prevWidth, grid->GetColSize( aCol ) ) );
+    };
 
     // all but COL_OPTIONS, which is edited with Option Editor anyways.
     autoSizeCol( COL_NICKNAME );
@@ -384,8 +377,7 @@ void PANEL_DESIGN_BLOCK_LIB_TABLE::AddTable( LIBRARY_TABLE* table, const wxStrin
 }
 
 
-PANEL_DESIGN_BLOCK_LIB_TABLE::PANEL_DESIGN_BLOCK_LIB_TABLE( DIALOG_EDIT_LIBRARY_TABLES* aParent,
-                                                            PROJECT* aProject ) :
+PANEL_DESIGN_BLOCK_LIB_TABLE::PANEL_DESIGN_BLOCK_LIB_TABLE( DIALOG_EDIT_LIBRARY_TABLES* aParent, PROJECT* aProject ) :
         PANEL_DESIGN_BLOCK_LIB_TABLE_BASE( aParent ),
         m_project( aProject ),
         m_parent( aParent ),
@@ -402,13 +394,13 @@ PANEL_DESIGN_BLOCK_LIB_TABLE::PANEL_DESIGN_BLOCK_LIB_TABLE( DIALOG_EDIT_LIBRARY_
 
     Pgm().GetLibraryManager().ReloadChangedTables( LIBRARY_TABLE_TYPE::DESIGN_BLOCK );
 
-    std::optional<LIBRARY_TABLE*> table = Pgm().GetLibraryManager().Table( LIBRARY_TABLE_TYPE::DESIGN_BLOCK,
-                                                                           LIBRARY_TABLE_SCOPE::GLOBAL );
+    std::optional<LIBRARY_TABLE*> table =
+            Pgm().GetLibraryManager().Table( LIBRARY_TABLE_TYPE::DESIGN_BLOCK, LIBRARY_TABLE_SCOPE::GLOBAL );
     if( table.has_value() )
         AddTable( table.value(), _( "Global Libraries" ), false /* closable */ );
 
-    std::optional<LIBRARY_TABLE*> projectTable = Pgm().GetLibraryManager().Table( LIBRARY_TABLE_TYPE::DESIGN_BLOCK,
-                                                                                  LIBRARY_TABLE_SCOPE::PROJECT );
+    std::optional<LIBRARY_TABLE*> projectTable =
+            Pgm().GetLibraryManager().Table( LIBRARY_TABLE_TYPE::DESIGN_BLOCK, LIBRARY_TABLE_SCOPE::PROJECT );
 
     if( projectTable.has_value() )
         AddTable( projectTable.value(), _( "Project Specific Libraries" ), false /* closable */ );
@@ -459,14 +451,15 @@ PANEL_DESIGN_BLOCK_LIB_TABLE::PANEL_DESIGN_BLOCK_LIB_TABLE( DIALOG_EDIT_LIBRARY_
         }
 
         browseMenu->Append( type, entryStr );
-        browseMenu->Bind( wxEVT_COMMAND_MENU_SELECTED, &PANEL_DESIGN_BLOCK_LIB_TABLE::browseLibrariesHandler,
-                          this, type );
+        browseMenu->Bind( wxEVT_COMMAND_MENU_SELECTED, &PANEL_DESIGN_BLOCK_LIB_TABLE::browseLibrariesHandler, this,
+                          type );
     }
 
     Layout();
 
     m_notebook->Bind( wxEVT_AUINOTEBOOK_PAGE_CLOSE, &PANEL_DESIGN_BLOCK_LIB_TABLE::onNotebookPageCloseRequest, this );
-    m_notebook->Bind( wxEVT_AUINOTEBOOK_PAGE_CHANGING, &PANEL_DESIGN_BLOCK_LIB_TABLE::onNotebookPageChangeRequest, this );
+    m_notebook->Bind( wxEVT_AUINOTEBOOK_PAGE_CHANGING, &PANEL_DESIGN_BLOCK_LIB_TABLE::onNotebookPageChangeRequest,
+                      this );
     // This is the button only press for the browse button instead of the menu
     m_browseButton->Bind( wxEVT_BUTTON, &PANEL_DESIGN_BLOCK_LIB_TABLE::browseLibrariesHandler, this );
 }
@@ -478,8 +471,8 @@ PANEL_DESIGN_BLOCK_LIB_TABLE::~PANEL_DESIGN_BLOCK_LIB_TABLE()
 
     for( auto& [type, desc] : m_supportedDesignBlockFiles )
     {
-        browseMenu->Unbind( wxEVT_COMMAND_MENU_SELECTED, &PANEL_DESIGN_BLOCK_LIB_TABLE::browseLibrariesHandler,
-                            this, type );
+        browseMenu->Unbind( wxEVT_COMMAND_MENU_SELECTED, &PANEL_DESIGN_BLOCK_LIB_TABLE::browseLibrariesHandler, this,
+                            type );
     }
 
     m_browseButton->Unbind( wxEVT_BUTTON, &PANEL_DESIGN_BLOCK_LIB_TABLE::browseLibrariesHandler, this );
@@ -525,20 +518,20 @@ WX_GRID* PANEL_DESIGN_BLOCK_LIB_TABLE::get_grid( int aPage ) const
 
 bool PANEL_DESIGN_BLOCK_LIB_TABLE::verifyTables()
 {
-    for( int page = 0 ; page < (int) m_notebook->GetPageCount(); ++page )
+    for( int page = 0; page < (int) m_notebook->GetPageCount(); ++page )
     {
         WX_GRID* grid = get_grid( page );
 
         if( !DESIGN_BLOCK_GRID_TRICKS::VerifyTable( grid, DESIGN_BLOCK_GRID_TRICKS::SupportsVisibilityColumn(),
-                [&]( int aRow, int aCol )
-                {
-                    // show the tabbed panel holding the grid we have flunked:
-                    if( m_notebook->GetSelection() != page )
-                        m_notebook->SetSelection( page );
+                                                    [&]( int aRow, int aCol )
+                                                    {
+                                                        // show the tabbed panel holding the grid we have flunked:
+                                                        if( m_notebook->GetSelection() != page )
+                                                            m_notebook->SetSelection( page );
 
-                    grid->MakeCellVisible( aRow, 0 );
-                    grid->SetGridCursor( aRow, aCol );
-                } ) )
+                                                        grid->MakeCellVisible( aRow, 0 );
+                                                        grid->SetGridCursor( aRow, aCol );
+                                                    } ) )
         {
             return false;
         }
@@ -674,13 +667,13 @@ void PANEL_DESIGN_BLOCK_LIB_TABLE::onMigrateLibraries( wxCommandEvent& event [[m
 
             switch( wxMessageBox( msg, _( "Migrate Library" ), wxYES_NO | wxCANCEL | wxICON_QUESTION, m_parent ) )
             {
-            case wxYES:    break;
-            case wxNO:     continue;
+            case wxYES: break;
+            case wxNO: continue;
             case wxCANCEL: return;
             }
         }
 
-        wxString options = cur_grid()->GetCellValue( row, COL_OPTIONS );
+        wxString                    options = cur_grid()->GetCellValue( row, COL_OPTIONS );
         std::map<std::string, UTF8> props( LIBRARY_TABLE::ParseOptions( options.ToStdString() ) );
 
         if( DESIGN_BLOCK_IO_MGR::ConvertLibrary( &props, legacyLib.GetFullPath(), newLib.GetFullPath() ) )
@@ -751,8 +744,7 @@ void PANEL_DESIGN_BLOCK_LIB_TABLE::browseLibrariesHandler( wxCommandEvent& event
     }
     else
     {
-        wxDirDialog dlg( topLevelParent, title, *lastDir,
-                         wxDD_DEFAULT_STYLE | wxDD_DIR_MUST_EXIST | wxDD_MULTIPLE );
+        wxDirDialog dlg( topLevelParent, title, *lastDir, wxDD_DEFAULT_STYLE | wxDD_DIR_MUST_EXIST | wxDD_MULTIPLE );
 
         if( dlg.ShowModal() == wxID_CANCEL )
             return;
@@ -792,7 +784,8 @@ void PANEL_DESIGN_BLOCK_LIB_TABLE::browseLibrariesHandler( wxCommandEvent& event
             {
                 // The cancel button adds the library to the table anyway
                 addDuplicates = OKOrCancelDialog( m_parent, warning, wxString::Format( msg, nickname ), detailedMsg,
-                                                  _( "Skip" ), _( "Add Anyway" ), &applyToAll ) == wxID_CANCEL;
+                                                  _( "Skip" ), _( "Add Anyway" ), &applyToAll )
+                                == wxID_CANCEL;
             }
 
             doAdd = addDuplicates;
@@ -855,8 +848,8 @@ bool PANEL_DESIGN_BLOCK_LIB_TABLE::TransferDataFromWindow()
     bool                          success = true;
     LIBRARY_MANAGER&              manager = Pgm().GetLibraryManager();
     int                           firstNestedTable = 1;
-    std::optional<LIBRARY_TABLE*> globalTable = manager.Table( LIBRARY_TABLE_TYPE::DESIGN_BLOCK,
-                                                               LIBRARY_TABLE_SCOPE::GLOBAL );
+    std::optional<LIBRARY_TABLE*> globalTable =
+            manager.Table( LIBRARY_TABLE_TYPE::DESIGN_BLOCK, LIBRARY_TABLE_SCOPE::GLOBAL );
 
     if( globalTable.has_value() && get_model( 0 )->Table() != *globalTable.value() )
     {
@@ -875,8 +868,8 @@ bool PANEL_DESIGN_BLOCK_LIB_TABLE::TransferDataFromWindow()
                 } );
     }
 
-    std::optional<LIBRARY_TABLE*> projectTable = manager.Table( LIBRARY_TABLE_TYPE::DESIGN_BLOCK,
-                                                                LIBRARY_TABLE_SCOPE::PROJECT );
+    std::optional<LIBRARY_TABLE*> projectTable =
+            manager.Table( LIBRARY_TABLE_TYPE::DESIGN_BLOCK, LIBRARY_TABLE_SCOPE::PROJECT );
 
     if( projectTable.has_value() && get_model( 1 )->Table().Path() == projectTable.value()->Path() )
     {
@@ -930,7 +923,7 @@ void PANEL_DESIGN_BLOCK_LIB_TABLE::populateEnvironReadOnlyTable()
     // clear the table
     m_path_subs_grid->ClearRows();
 
-    for( int page = 0 ; page < (int) m_notebook->GetPageCount(); ++page )
+    for( int page = 0; page < (int) m_notebook->GetPageCount(); ++page )
     {
         LIB_TABLE_GRID_DATA_MODEL* model = get_model( page );
 
@@ -983,7 +976,7 @@ void PANEL_DESIGN_BLOCK_LIB_TABLE::populateEnvironReadOnlyTable()
 
 //-----</event handlers>---------------------------------
 
-void InvokeEditDesignBlockLibTable( KIWAY* aKiway, wxWindow *aParent )
+void InvokeEditDesignBlockLibTable( KIWAY* aKiway, wxWindow* aParent )
 {
     DIALOG_EDIT_LIBRARY_TABLES    dlg( aParent, _( "Design Block Libraries" ) );
     PANEL_DESIGN_BLOCK_LIB_TABLE* panel = new PANEL_DESIGN_BLOCK_LIB_TABLE( &dlg, &aKiway->Prj() );

@@ -38,22 +38,22 @@ class PCB_BASE_FRAME;
 
 namespace KIGFX
 {
-    class VIEW;
+class VIEW;
 }
 
 
 /* Shapes id for basic shapes ( .m_ShapeType member ) */
 enum GBR_BASIC_SHAPE_TYPE
 {
-    GBR_SEGMENT = 0,        // usual segment : line with rounded ends
-    GBR_ARC,                // Arcs (with rounded ends)
-    GBR_CIRCLE,             // ring
-    GBR_POLYGON,            // polygonal shape
-    GBR_SPOT_CIRCLE,        // flashed shape: round shape (can have hole)
-    GBR_SPOT_RECT,          // flashed shape: rectangular shape can have hole)
-    GBR_SPOT_OVAL,          // flashed shape: oval shape
-    GBR_SPOT_POLY,          // flashed shape: regular polygon, 3 to 12 edges
-    GBR_SPOT_MACRO          // complex shape described by a macro
+    GBR_SEGMENT = 0, // usual segment : line with rounded ends
+    GBR_ARC,         // Arcs (with rounded ends)
+    GBR_CIRCLE,      // ring
+    GBR_POLYGON,     // polygonal shape
+    GBR_SPOT_CIRCLE, // flashed shape: round shape (can have hole)
+    GBR_SPOT_RECT,   // flashed shape: rectangular shape can have hole)
+    GBR_SPOT_OVAL,   // flashed shape: oval shape
+    GBR_SPOT_POLY,   // flashed shape: regular polygon, 3 to 12 edges
+    GBR_SPOT_MACRO   // complex shape described by a macro
 };
 
 class GERBER_DRAW_ITEM : public EDA_ITEM
@@ -62,7 +62,7 @@ public:
     GERBER_DRAW_ITEM( GERBER_FILE_IMAGE* aGerberparams );
     ~GERBER_DRAW_ITEM();
 
-    void SetNetAttributes( const GBR_NETLIST_METADATA& aNetAttributes );
+    void                        SetNetAttributes( const GBR_NETLIST_METADATA& aNetAttributes );
     const GBR_NETLIST_METADATA& GetNetAttributes() const { return m_netAttributes; }
 
     /**
@@ -98,9 +98,9 @@ public:
      */
     void SetLayerParameters();
 
-    void SetLayerPolarity( bool aNegative) { m_LayerNegative = aNegative; }
+    void SetLayerPolarity( bool aNegative ) { m_LayerNegative = aNegative; }
 
-     /**
+    /**
       * Move this object.
       *
       * @param aMoveVector the move vector for this object, in XY gerber axis.
@@ -168,8 +168,7 @@ public:
     /**
      * Print the polygon stored in m_PolyCorners.
      */
-    void PrintGerberPoly( wxDC* aDC, const COLOR4D& aColor, const VECTOR2I& aOffset,
-                          bool aFilledShape );
+    void PrintGerberPoly( wxDC* aDC, const COLOR4D& aColor, const VECTOR2I& aOffset, bool aFilledShape );
 
     GBR_BASIC_SHAPE_TYPE ShapeType() const { return m_ShapeType; }
 
@@ -201,12 +200,9 @@ public:
     /**
      * @return the class name string.
      */
-    wxString GetClass() const override
-    {
-        return wxT( "GERBER_DRAW_ITEM" );
-    }
+    wxString GetClass() const override { return wxT( "GERBER_DRAW_ITEM" ); }
 
-#if defined(DEBUG)
+#if defined( DEBUG )
     void Show( int nestLevel, std::ostream& os ) const override;
 #endif
 
@@ -217,8 +213,7 @@ public:
     double ViewGetLOD( int aLayer, const KIGFX::VIEW* aView ) const override;
 
     /// @copydoc EDA_ITEM::Visit()
-    INSPECT_RESULT Visit( INSPECTOR aInspector, void* aTestData,
-                          const std::vector<KICAD_T>& aScanTypes ) override;
+    INSPECT_RESULT Visit( INSPECTOR aInspector, void* aTestData, const std::vector<KICAD_T>& aScanTypes ) override;
 
     /// @copydoc EDA_ITEM::GetItemDescription()
     virtual wxString GetItemDescription( UNITS_PROVIDER* aUnitsProvider, bool aFull ) const override;
@@ -227,28 +222,28 @@ public:
     BITMAPS GetMenuImage() const override;
 
 public:
-    bool               m_UnitsMetric;       // store here the gerber units (inch/mm).  Used
-                                            // only to calculate aperture macros shapes sizes
-    GBR_BASIC_SHAPE_TYPE m_ShapeType;       // Shape type of this gerber item
-    VECTOR2I           m_Start;             // Line or arc start point or position of the shape
-                                            // for flashed items
-    VECTOR2I           m_End;               // Line or arc end point
-    VECTOR2I           m_ArcCentre;         // for arcs only: Center of arc
-    SHAPE_POLY_SET     m_ShapeAsPolygon;    // Polygon shape data from G36 to G37 coordinates
-                                            // or for complex shapes which are converted to polygon
-    VECTOR2I           m_Size;              // Flashed shapes: size of the shape
-                                            // Lines : m_Size.x = m_Size.y = line width
-    bool               m_Flashed;           // True for flashed items
-    int                m_DCode;             // DCode used to draw this item.
-                                            // Allowed values are >= 10. 0 when unknown
-                                            // values 0 to 9 can be used for special purposes
-                                            // Regions (polygons) do not use DCode,
-                                            // so it is set to 0
-    wxString           m_AperFunction;      // the aperture function set by a %TA.AperFunction, xxx
-                                            // (stores the xxx value). Used for regions that do
-                                            // not have a attached DCode, but
-                                            // have a TA.AperFunction defined
-    GERBER_FILE_IMAGE* m_GerberImageFile;   /* Gerber file image source of this item
+    bool m_UnitsMetric;                   // store here the gerber units (inch/mm).  Used
+                                          // only to calculate aperture macros shapes sizes
+    GBR_BASIC_SHAPE_TYPE m_ShapeType;     // Shape type of this gerber item
+    VECTOR2I             m_Start;         // Line or arc start point or position of the shape
+                                          // for flashed items
+    VECTOR2I       m_End;                 // Line or arc end point
+    VECTOR2I       m_ArcCentre;           // for arcs only: Center of arc
+    SHAPE_POLY_SET m_ShapeAsPolygon;      // Polygon shape data from G36 to G37 coordinates
+                                          // or for complex shapes which are converted to polygon
+    VECTOR2I m_Size;                      // Flashed shapes: size of the shape
+                                          // Lines : m_Size.x = m_Size.y = line width
+    bool m_Flashed;                       // True for flashed items
+    int  m_DCode;                         // DCode used to draw this item.
+                                          // Allowed values are >= 10. 0 when unknown
+                                          // values 0 to 9 can be used for special purposes
+                                          // Regions (polygons) do not use DCode,
+                                          // so it is set to 0
+    wxString m_AperFunction;              // the aperture function set by a %TA.AperFunction, xxx
+                                          // (stores the xxx value). Used for regions that do
+                                          // not have a attached DCode, but
+                                          // have a TA.AperFunction defined
+    GERBER_FILE_IMAGE* m_GerberImageFile; /* Gerber file image source of this item
                                              * Note: some params stored in this class are common
                                              * to the whole gerber file (i.e) the whole graphic
                                              * layer and some can change when reading the file,
@@ -257,22 +252,22 @@ public:
                                              */
 
     // This polygon is to draw this item (mainly GBR_POLYGON), according to layer parameters
-    SHAPE_POLY_SET   m_AbsolutePolygon;     // the polygon to draw, in absolute coordinates
+    SHAPE_POLY_SET m_AbsolutePolygon; // the polygon to draw, in absolute coordinates
 
 private:
     // These values are used to draw this item, according to gerber layers parameters
     // Because they can change inside a gerber image, they are stored here
     // for each item
-    bool        m_LayerNegative;            // true = item in negative Layer
-    bool        m_swapAxis;                 // false if A = X, B = Y; true if A =Y, B = Y
-    bool        m_mirrorA;                  // true: mirror / axis A
-    bool        m_mirrorB;                  // true: mirror / ax's B
-    VECTOR2D    m_drawScale;                // A and B scaling factor
-    VECTOR2I    m_layerOffset;              // Offset for A and B axis, from OF parameter
-    double      m_lyrRotation;              // Fine rotation, from OR parameter, in degrees
-    GBR_NETLIST_METADATA m_netAttributes;   ///< the string given by a %TO attribute set in aperture
-                                            ///< (dcode). Stored in each item, because %TO is
-                                            ///< a dynamic object attribute
+    bool                 m_LayerNegative; // true = item in negative Layer
+    bool                 m_swapAxis;      // false if A = X, B = Y; true if A =Y, B = Y
+    bool                 m_mirrorA;       // true: mirror / axis A
+    bool                 m_mirrorB;       // true: mirror / ax's B
+    VECTOR2D             m_drawScale;     // A and B scaling factor
+    VECTOR2I             m_layerOffset;   // Offset for A and B axis, from OF parameter
+    double               m_lyrRotation;   // Fine rotation, from OR parameter, in degrees
+    GBR_NETLIST_METADATA m_netAttributes; ///< the string given by a %TO attribute set in aperture
+                                          ///< (dcode). Stored in each item, because %TO is
+                                          ///< a dynamic object attribute
 };
 
 

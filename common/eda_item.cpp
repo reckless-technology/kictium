@@ -89,7 +89,8 @@ EDA_ITEM::EDA_ITEM( EDA_ITEM* parent, KICAD_T idType, bool isSCH_ITEM, bool isBO
         m_group( nullptr ),
         m_isRollover( false ),
         m_forceVisible( false )
-{ }
+{
+}
 
 
 EDA_ITEM::EDA_ITEM( KICAD_T idType, bool isSCH_ITEM, bool isBOARD_ITEM ) :
@@ -100,7 +101,8 @@ EDA_ITEM::EDA_ITEM( KICAD_T idType, bool isSCH_ITEM, bool isBOARD_ITEM ) :
         m_group( nullptr ),
         m_isRollover( false ),
         m_forceVisible( false )
-{ }
+{
+}
 
 
 EDA_ITEM::EDA_ITEM( const EDA_ITEM& base ) :
@@ -214,7 +216,7 @@ std::vector<PROPERTY_BASE*> EDA_ITEM::GetCustomPropertiesAsInspectables() const
 
     const size_t ownerHash = TYPE_HASH( *this );
 
-    for( const auto& [ key, value ] : m_customProperties )
+    for( const auto& [key, value] : m_customProperties )
     {
         (void) value;
 
@@ -255,8 +257,7 @@ bool EDA_ITEM::HasSelectedAncestorGroup() const
     // moving with that group.
     for( const EDA_ITEM* item = this; item; item = item->GetParent() )
     {
-        for( EDA_GROUP* group = item->GetParentGroup(); group;
-             group = group->AsEdaItem()->GetParentGroup() )
+        for( EDA_GROUP* group = item->GetParentGroup(); group; group = group->AsEdaItem()->GetParentGroup() )
         {
             if( group->AsEdaItem()->IsSelected() )
                 return true;
@@ -287,17 +288,16 @@ const BOX2I EDA_ITEM::GetBoundingBox() const
 
 EDA_ITEM* EDA_ITEM::Clone() const
 {
-    wxCHECK_MSG( false, nullptr, wxT( "Clone not implemented in derived class " ) + GetClass() +
-                 wxT( ".  Bad programmer!" ) );
+    wxCHECK_MSG( false, nullptr,
+                 wxT( "Clone not implemented in derived class " ) + GetClass() + wxT( ".  Bad programmer!" ) );
 }
 
 
 // see base_struct.h
 // many classes inherit this method, be careful:
-INSPECT_RESULT EDA_ITEM::Visit( INSPECTOR inspector, void* testData,
-                                const std::vector<KICAD_T>& aScanTypes )
+INSPECT_RESULT EDA_ITEM::Visit( INSPECTOR inspector, void* testData, const std::vector<KICAD_T>& aScanTypes )
 {
-#if 0 && defined(DEBUG)
+#if 0 && defined( DEBUG )
     std::cout << GetClass().mb_str() << ' ';
 #endif
 
@@ -311,7 +311,8 @@ INSPECT_RESULT EDA_ITEM::Visit( INSPECTOR inspector, void* testData,
 }
 
 
-wxString EDA_ITEM::GetItemDescription( UNITS_PROVIDER* aUnitsProvider [[maybe_unused]], bool aFull [[maybe_unused]] ) const
+wxString EDA_ITEM::GetItemDescription( UNITS_PROVIDER* aUnitsProvider [[maybe_unused]],
+                                       bool            aFull [[maybe_unused]] ) const
 {
     wxFAIL_MSG( wxT( "GetItemDescription() was not overridden for item type " ) + GetClass() );
 
@@ -340,11 +341,10 @@ bool EDA_ITEM::Matches( const wxString& aText, const EDA_SEARCH_DATA& aSearchDat
         searchText.MakeUpper();
     }
 
-    auto isWordChar =
-            []( const wxUniChar& c )
-            {
-                return wxIsalnum( c ) || c == '_';
-            };
+    auto isWordChar = []( const wxUniChar& c )
+    {
+        return wxIsalnum( c ) || c == '_';
+    };
 
     if( aSearchData.matchMode == EDA_SEARCH_MATCH_MODE::PERMISSIVE )
     {
@@ -385,7 +385,7 @@ bool EDA_ITEM::Matches( const wxString& aText, const EDA_SEARCH_DATA& aSearchDat
     {
         if( aSearchData.regex_string != searchText || !aSearchData.regex.IsValid() )
         {
-            int flag = aSearchData.matchCase ? 0 : wxRE_ICASE;
+            int       flag = aSearchData.matchCase ? 0 : wxRE_ICASE;
             wxLogNull noLogs;
 
             if( !aSearchData.regex.Compile( searchText, flag ) )
@@ -414,7 +414,7 @@ bool EDA_ITEM::Replace( const EDA_SEARCH_DATA& aSearchData, wxString& aText )
     {
         if( aSearchData.regex_string != searchText || !aSearchData.regex.IsValid() )
         {
-            int flag = aSearchData.matchCase ? 0 : wxRE_ICASE;
+            int       flag = aSearchData.matchCase ? 0 : wxRE_ICASE;
             wxLogNull noLogs;
 
             if( !aSearchData.regex.Compile( searchText, flag ) )
@@ -488,8 +488,7 @@ bool EDA_ITEM::Replace( const EDA_SEARCH_DATA& aSearchData, wxString& aText )
 
 bool EDA_ITEM::operator<( const EDA_ITEM& aItem [[maybe_unused]] ) const
 {
-    wxFAIL_MSG( wxString::Format( wxT( "Less than operator not defined for item type %s." ),
-                                  GetClass() ) );
+    wxFAIL_MSG( wxString::Format( wxT( "Less than operator not defined for item type %s." ), GetClass() ) );
 
     return false;
 }
@@ -502,11 +501,11 @@ EDA_ITEM& EDA_ITEM::operator=( const EDA_ITEM& aItem )
     // m_structType is set by the constructor and must never be assigned; copying it leaves a
     // derived object reporting its base type while keeping its own vtable
 
-    m_flags        = aItem.m_flags;
-    m_parent       = aItem.m_parent;
-    m_group        = aItem.m_group;
+    m_flags = aItem.m_flags;
+    m_parent = aItem.m_parent;
+    m_group = aItem.m_group;
     m_forceVisible = aItem.m_forceVisible;
-    m_isRollover   = aItem.m_isRollover;
+    m_isRollover = aItem.m_isRollover;
     m_netHighlighted = aItem.m_netHighlighted;
     m_customProperties = aItem.m_customProperties;
 
@@ -552,7 +551,7 @@ void EDA_ITEM::ShowDummy( std::ostream& os ) const
 
 std::ostream& EDA_ITEM::NestedSpace( int nestLevel, std::ostream& os )
 {
-    for( int i = 0; i<nestLevel; ++i )
+    for( int i = 0; i < nestLevel; ++i )
         os << "  ";
 
     // number of spaces here controls indent per nest level
@@ -583,85 +582,85 @@ static struct EDA_ITEM_DESC
     EDA_ITEM_DESC()
     {
         ENUM_MAP<KICAD_T>::Instance()
-            .Undefined( TYPE_NOT_INIT )
-            .Map( NOT_USED,                wxT( "<not used>" ) )
-            .Map( SCREEN_T,                _HKI( "Screen" ) )
-            .Map( SCHEMATIC_T,             _HKI( "Schematic" ) )
+                .Undefined( TYPE_NOT_INIT )
+                .Map( NOT_USED, wxT( "<not used>" ) )
+                .Map( SCREEN_T, _HKI( "Screen" ) )
+                .Map( SCHEMATIC_T, _HKI( "Schematic" ) )
 
-            .Map( PCB_FOOTPRINT_T,         _HKI( "Footprint" ) )
-            .Map( PCB_PAD_T,               _HKI( "Pad" ) )
-            .Map( PCB_SHAPE_T,             _HKI( "Graphic" ) )
-            .Map( PCB_REFERENCE_IMAGE_T,   _HKI( "Reference Image" ) )
-            .Map( PCB_GENERATOR_T,         _HKI( "Generator" ) )
-            .Map( PCB_FIELD_T,             _HKI( "Text" ) )
-            .Map( PCB_TEXT_T,              _HKI( "Text" ) )
-            .Map( PCB_TEXTBOX_T,           _HKI( "Text Box" ) )
-            .Map( PCB_TABLE_T,             _HKI( "Table" ) )
-            .Map( PCB_DRILL_CHART_T,       _HKI( "Drill Chart" ) )
-            .Map( PCB_DRILL_MAP_T,         _HKI( "Drill Map" ) )
-            .Map( PCB_STACKUP_TABLE_T,     _HKI( "Stackup Table" ) )
-            .Map( PCB_TABLECELL_T,         _HKI( "Table Cell" ) )
-            .Map( PCB_TRACE_T,             _HKI( "Track" ) )
-            .Map( PCB_ARC_T,               _HKI( "Track" ) )
-            .Map( PCB_VIA_T,               _HKI( "Via" ) )
-            .Map( PCB_MARKER_T,            _HKI( "Marker" ) )
-            .Map( PCB_DIM_ALIGNED_T,       _HKI( "Dimension" ) )
-            .Map( PCB_DIM_ORTHOGONAL_T,    _HKI( "Dimension" ) )
-            .Map( PCB_DIM_CENTER_T,        _HKI( "Dimension" ) )
-            .Map( PCB_DIM_RADIAL_T,        _HKI( "Dimension" ) )
-            .Map( PCB_DIM_LEADER_T,        _HKI( "Leader" ) )
-            .Map( PCB_TARGET_T,            _HKI( "Target" ) )
-            .Map( PCB_POINT_T,             _HKI( "Point" ) )
-            .Map( PCB_ZONE_T,              _HKI( "Zone" ) )
-            .Map( PCB_ITEM_LIST_T,         _HKI( "ItemList" ) )
-            .Map( PCB_NETINFO_T,           _HKI( "NetInfo" ) )
-            .Map( PCB_GROUP_T,             _HKI( "Group" ) )
-            .Map( PCB_BARCODE_T,           _HKI( "Barcode" ) )
-            .Map( PCB_GRID_ITEM_T,         _HKI( "Grid" ) )
-            .Map( PCB_3D_BODY_T,           _HKI( "3D Body" ) )
+                .Map( PCB_FOOTPRINT_T, _HKI( "Footprint" ) )
+                .Map( PCB_PAD_T, _HKI( "Pad" ) )
+                .Map( PCB_SHAPE_T, _HKI( "Graphic" ) )
+                .Map( PCB_REFERENCE_IMAGE_T, _HKI( "Reference Image" ) )
+                .Map( PCB_GENERATOR_T, _HKI( "Generator" ) )
+                .Map( PCB_FIELD_T, _HKI( "Text" ) )
+                .Map( PCB_TEXT_T, _HKI( "Text" ) )
+                .Map( PCB_TEXTBOX_T, _HKI( "Text Box" ) )
+                .Map( PCB_TABLE_T, _HKI( "Table" ) )
+                .Map( PCB_DRILL_CHART_T, _HKI( "Drill Chart" ) )
+                .Map( PCB_DRILL_MAP_T, _HKI( "Drill Map" ) )
+                .Map( PCB_STACKUP_TABLE_T, _HKI( "Stackup Table" ) )
+                .Map( PCB_TABLECELL_T, _HKI( "Table Cell" ) )
+                .Map( PCB_TRACE_T, _HKI( "Track" ) )
+                .Map( PCB_ARC_T, _HKI( "Track" ) )
+                .Map( PCB_VIA_T, _HKI( "Via" ) )
+                .Map( PCB_MARKER_T, _HKI( "Marker" ) )
+                .Map( PCB_DIM_ALIGNED_T, _HKI( "Dimension" ) )
+                .Map( PCB_DIM_ORTHOGONAL_T, _HKI( "Dimension" ) )
+                .Map( PCB_DIM_CENTER_T, _HKI( "Dimension" ) )
+                .Map( PCB_DIM_RADIAL_T, _HKI( "Dimension" ) )
+                .Map( PCB_DIM_LEADER_T, _HKI( "Leader" ) )
+                .Map( PCB_TARGET_T, _HKI( "Target" ) )
+                .Map( PCB_POINT_T, _HKI( "Point" ) )
+                .Map( PCB_ZONE_T, _HKI( "Zone" ) )
+                .Map( PCB_ITEM_LIST_T, _HKI( "ItemList" ) )
+                .Map( PCB_NETINFO_T, _HKI( "NetInfo" ) )
+                .Map( PCB_GROUP_T, _HKI( "Group" ) )
+                .Map( PCB_BARCODE_T, _HKI( "Barcode" ) )
+                .Map( PCB_GRID_ITEM_T, _HKI( "Grid" ) )
+                .Map( PCB_3D_BODY_T, _HKI( "3D Body" ) )
 
-            .Map( SCH_MARKER_T,            _HKI( "Marker" ) )
-            .Map( SCH_JUNCTION_T,          _HKI( "Junction" ) )
-            .Map( SCH_NO_CONNECT_T,        _HKI( "No-Connect Flag" ) )
-            .Map( SCH_BUS_WIRE_ENTRY_T,    _HKI( "Wire Entry" ) )
-            .Map( SCH_BUS_BUS_ENTRY_T,     _HKI( "Bus Entry" ) )
-            .Map( SCH_LINE_T,              _HKI( "Line" ) )
-            .Map( SCH_BITMAP_T,            _HKI( "Bitmap" ) )
-            .Map( SCH_SHAPE_T,             _HKI( "Graphic" ) )
-            .Map( SCH_RULE_AREA_T,         _HKI( "Rule Area" ) )
-            .Map( SCH_TEXT_T,              _HKI( "Text" ) )
-            .Map( SCH_TEXTBOX_T,           _HKI( "Text Box" ) )
-            .Map( SCH_TABLE_T,             _HKI( "Table" ) )
-            .Map( SCH_TABLECELL_T,         _HKI( "Table Cell" ) )
-            .Map( SCH_LABEL_T,             _HKI( "Net Label" ) )
-            .Map( SCH_DIRECTIVE_LABEL_T,   _HKI( "Directive Label" ) )
-            .Map( SCH_GLOBAL_LABEL_T,      _HKI( "Global Label" ) )
-            .Map( SCH_HIER_LABEL_T,        _HKI( "Hierarchical Label" ) )
-            .Map( SCH_FIELD_T,             _HKI( "Field" ) )
-            .Map( SCH_SYMBOL_T,            _HKI( "Symbol" ) )
-            .Map( SCH_PIN_T,               _HKI( "Pin" ) )
-            .Map( SCH_SHEET_PIN_T,         _HKI( "Sheet Pin" ) )
-            .Map( SCH_SHEET_T,             _HKI( "Sheet" ) )
-            .Map( SCH_GROUP_T,             _HKI( "Group" ) )
+                .Map( SCH_MARKER_T, _HKI( "Marker" ) )
+                .Map( SCH_JUNCTION_T, _HKI( "Junction" ) )
+                .Map( SCH_NO_CONNECT_T, _HKI( "No-Connect Flag" ) )
+                .Map( SCH_BUS_WIRE_ENTRY_T, _HKI( "Wire Entry" ) )
+                .Map( SCH_BUS_BUS_ENTRY_T, _HKI( "Bus Entry" ) )
+                .Map( SCH_LINE_T, _HKI( "Line" ) )
+                .Map( SCH_BITMAP_T, _HKI( "Bitmap" ) )
+                .Map( SCH_SHAPE_T, _HKI( "Graphic" ) )
+                .Map( SCH_RULE_AREA_T, _HKI( "Rule Area" ) )
+                .Map( SCH_TEXT_T, _HKI( "Text" ) )
+                .Map( SCH_TEXTBOX_T, _HKI( "Text Box" ) )
+                .Map( SCH_TABLE_T, _HKI( "Table" ) )
+                .Map( SCH_TABLECELL_T, _HKI( "Table Cell" ) )
+                .Map( SCH_LABEL_T, _HKI( "Net Label" ) )
+                .Map( SCH_DIRECTIVE_LABEL_T, _HKI( "Directive Label" ) )
+                .Map( SCH_GLOBAL_LABEL_T, _HKI( "Global Label" ) )
+                .Map( SCH_HIER_LABEL_T, _HKI( "Hierarchical Label" ) )
+                .Map( SCH_FIELD_T, _HKI( "Field" ) )
+                .Map( SCH_SYMBOL_T, _HKI( "Symbol" ) )
+                .Map( SCH_PIN_T, _HKI( "Pin" ) )
+                .Map( SCH_SHEET_PIN_T, _HKI( "Sheet Pin" ) )
+                .Map( SCH_SHEET_T, _HKI( "Sheet" ) )
+                .Map( SCH_GROUP_T, _HKI( "Group" ) )
 
-            // Synthetic search tokens don't need to be included...
-            //.Map( SCH_FIELD_LOCATE_REFERENCE_T, _HKI( "Field Locate Reference" ) )
-            //.Map( SCH_FIELD_LOCATE_VALUE_T,     _HKI( "Field Locate Value" ) )
-            //.Map( SCH_FIELD_LOCATE_FOOTPRINT_T, _HKI( "Field Locate Footprint" ) )
+                // Synthetic search tokens don't need to be included...
+                //.Map( SCH_FIELD_LOCATE_REFERENCE_T, _HKI( "Field Locate Reference" ) )
+                //.Map( SCH_FIELD_LOCATE_VALUE_T,     _HKI( "Field Locate Value" ) )
+                //.Map( SCH_FIELD_LOCATE_FOOTPRINT_T, _HKI( "Field Locate Footprint" ) )
 
-            .Map( SCH_SCREEN_T,            _HKI( "SCH Screen" ) )
+                .Map( SCH_SCREEN_T, _HKI( "SCH Screen" ) )
 
-            .Map( LIB_SYMBOL_T,            _HKI( "Symbol" ) )
+                .Map( LIB_SYMBOL_T, _HKI( "Symbol" ) )
 
-            .Map( GERBER_LAYOUT_T,         _HKI( "Gerber Layout" ) )
-            .Map( GERBER_DRAW_ITEM_T,      _HKI( "Draw Item" ) )
-            .Map( GERBER_IMAGE_T,          _HKI( "Image" ) );
+                .Map( GERBER_LAYOUT_T, _HKI( "Gerber Layout" ) )
+                .Map( GERBER_DRAW_ITEM_T, _HKI( "Draw Item" ) )
+                .Map( GERBER_IMAGE_T, _HKI( "Image" ) );
 
         PROPERTY_MANAGER& propMgr = PROPERTY_MANAGER::Instance();
         REGISTER_TYPE( EDA_ITEM );
 
-        propMgr.AddProperty( new PROPERTY_ENUM<EDA_ITEM, KICAD_T>( wxS( "Type" ),
-                    NO_SETTER( EDA_ITEM, KICAD_T ), &EDA_ITEM::Type ) )
+        propMgr.AddProperty( new PROPERTY_ENUM<EDA_ITEM, KICAD_T>( wxS( "Type" ), NO_SETTER( EDA_ITEM, KICAD_T ),
+                                                                   &EDA_ITEM::Type ) )
                 .SetIsHiddenFromPropertiesManager();
     }
 } _EDA_ITEM_DESC;

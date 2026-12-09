@@ -27,7 +27,7 @@
 #include <sch_io/sch_io.h>
 #include <sch_io/sch_io_mgr.h>
 #include <stack>
-#include <general.h>        // for EESCHEMA_VERSION definition
+#include <general.h> // for EESCHEMA_VERSION definition
 #include <wildcards_and_files_ext.h>
 
 
@@ -65,7 +65,6 @@ class OUTPUTFORMATTER;
 class SCH_IO_KICAD_LEGACY : public SCH_IO
 {
 public:
-
     SCH_IO_KICAD_LEGACY();
     virtual ~SCH_IO_KICAD_LEGACY();
 
@@ -100,12 +99,10 @@ public:
 
     int GetModifyHash() const override;
 
-    SCH_SHEET* LoadSchematicFile( const wxString& aFileName, SCHEMATIC* aSchematic,
-                                  SCH_SHEET*             aAppendToMe = nullptr,
+    SCH_SHEET* LoadSchematicFile( const wxString& aFileName, SCHEMATIC* aSchematic, SCH_SHEET* aAppendToMe = nullptr,
                                   const std::map<std::string, UTF8>* aProperties = nullptr ) override;
 
-    void LoadContent( LINE_READER& aReader, SCH_SCREEN* aScreen,
-                      int version = EESCHEMA_VERSION );
+    void LoadContent( LINE_READER& aReader, SCH_SCREEN* aScreen, int version = EESCHEMA_VERSION );
 
     void SaveSchematicFile( const wxString& aFileName, SCH_SHEET* aScreen, SCHEMATIC* aSchematic,
                             const std::map<std::string, UTF8>* aProperties = nullptr ) override;
@@ -114,47 +111,43 @@ public:
 
     void Format( SELECTION* aSelection, OUTPUTFORMATTER* aFormatter );
 
-    void EnumerateSymbolLib( wxArrayString&    aSymbolNameList,
-                             const wxString&   aLibraryPath,
-                             const std::map<std::string, UTF8>* aProperties = nullptr ) override;
-    void EnumerateSymbolLib( std::vector<LIB_SYMBOL*>& aSymbolList,
-                             const wxString&   aLibraryPath,
-                             const std::map<std::string, UTF8>* aProperties = nullptr ) override;
+    void        EnumerateSymbolLib( wxArrayString& aSymbolNameList, const wxString& aLibraryPath,
+                                    const std::map<std::string, UTF8>* aProperties = nullptr ) override;
+    void        EnumerateSymbolLib( std::vector<LIB_SYMBOL*>& aSymbolList, const wxString& aLibraryPath,
+                                    const std::map<std::string, UTF8>* aProperties = nullptr ) override;
     LIB_SYMBOL* LoadSymbol( const wxString& aLibraryPath, const wxString& aAliasName,
                             const std::map<std::string, UTF8>* aProperties = nullptr ) override;
-    void SaveSymbol( const wxString& aLibraryPath, std::unique_ptr<LIB_SYMBOL> aSymbol,
-                     const std::map<std::string, UTF8>* aProperties = nullptr ) override;
-    void DeleteSymbol( const wxString& aLibraryPath, const wxString& aSymbolName,
-                       const std::map<std::string, UTF8>* aProperties = nullptr ) override;
-    void CreateLibrary( const wxString& aLibraryPath,
-                        const std::map<std::string, UTF8>* aProperties = nullptr ) override;
-    bool DeleteLibrary( const wxString& aLibraryPath,
-                        const std::map<std::string, UTF8>* aProperties = nullptr ) override;
-    void SaveLibrary( const wxString& aLibraryPath,
-                      const std::map<std::string, UTF8>* aProperties = nullptr ) override;
+    void        SaveSymbol( const wxString& aLibraryPath, std::unique_ptr<LIB_SYMBOL> aSymbol,
+                            const std::map<std::string, UTF8>* aProperties = nullptr ) override;
+    void        DeleteSymbol( const wxString& aLibraryPath, const wxString& aSymbolName,
+                              const std::map<std::string, UTF8>* aProperties = nullptr ) override;
+    void        CreateLibrary( const wxString&                    aLibraryPath,
+                               const std::map<std::string, UTF8>* aProperties = nullptr ) override;
+    bool        DeleteLibrary( const wxString&                    aLibraryPath,
+                               const std::map<std::string, UTF8>* aProperties = nullptr ) override;
+    void SaveLibrary( const wxString& aLibraryPath, const std::map<std::string, UTF8>* aProperties = nullptr ) override;
 
     bool IsLibraryWritable( const wxString& aLibraryPath ) override;
 
     const wxString& GetError() const override { return m_error; }
 
-    static LIB_SYMBOL* ParsePart( LINE_READER& aReader, int majorVersion = 0,
-                                  int minorVersion = 0 );
-    static void FormatPart( LIB_SYMBOL* aSymbol, OUTPUTFORMATTER& aFormatter );
+    static LIB_SYMBOL* ParsePart( LINE_READER& aReader, int majorVersion = 0, int minorVersion = 0 );
+    static void        FormatPart( LIB_SYMBOL* aSymbol, OUTPUTFORMATTER& aFormatter );
 
 private:
-    void checkpoint();
-    void loadHierarchy( SCH_SHEET* aSheet );
-    void loadHeader( LINE_READER& aReader, SCH_SCREEN* aScreen );
-    void loadPageSettings( LINE_READER& aReader, SCH_SCREEN* aScreen );
-    void loadFile( const wxString& aFileName, SCH_SCREEN* aScreen );
-    SCH_SHEET* loadSheet( LINE_READER& aReader );
-    SCH_BITMAP* loadBitmap( LINE_READER& aReader );
-    SCH_JUNCTION* loadJunction( LINE_READER& aReader );
-    SCH_NO_CONNECT* loadNoConnect( LINE_READER& aReader );
-    SCH_LINE* loadWire( LINE_READER& aReader );
-    SCH_BUS_ENTRY_BASE* loadBusEntry( LINE_READER& aReader );
-    SCH_TEXT* loadText( LINE_READER& aReader );
-    SCH_SYMBOL* loadSymbol( LINE_READER& aReader );
+    void                       checkpoint();
+    void                       loadHierarchy( SCH_SHEET* aSheet );
+    void                       loadHeader( LINE_READER& aReader, SCH_SCREEN* aScreen );
+    void                       loadPageSettings( LINE_READER& aReader, SCH_SCREEN* aScreen );
+    void                       loadFile( const wxString& aFileName, SCH_SCREEN* aScreen );
+    SCH_SHEET*                 loadSheet( LINE_READER& aReader );
+    SCH_BITMAP*                loadBitmap( LINE_READER& aReader );
+    SCH_JUNCTION*              loadJunction( LINE_READER& aReader );
+    SCH_NO_CONNECT*            loadNoConnect( LINE_READER& aReader );
+    SCH_LINE*                  loadWire( LINE_READER& aReader );
+    SCH_BUS_ENTRY_BASE*        loadBusEntry( LINE_READER& aReader );
+    SCH_TEXT*                  loadText( LINE_READER& aReader );
+    SCH_SYMBOL*                loadSymbol( LINE_READER& aReader );
     std::shared_ptr<BUS_ALIAS> loadBusAlias( LINE_READER& aReader, SCH_SCREEN* aScreen );
 
     void saveSymbol( SCH_SYMBOL* aSymbol );
@@ -173,27 +166,27 @@ private:
     bool isBuffering( const std::map<std::string, UTF8>* aProperties );
 
 protected:
-    int                      m_version;          ///< Version of file being loaded.
+    int m_version; ///< Version of file being loaded.
 
     /// Indicate if we are appending the loaded schemitic or loading a full project.
-    bool                     m_appending;
+    bool m_appending;
 
-    wxString                 m_error;            ///< For throwing exceptions or errors on partial
-                                                 ///<  schematic loads.
-    LINE_READER*             m_lineReader;       ///< for progress reporting
-    unsigned                 m_lastProgressLine;
-    unsigned                 m_lineCount;        ///< for progress reporting
+    wxString m_error;          ///< For throwing exceptions or errors on partial
+                               ///<  schematic loads.
+    LINE_READER* m_lineReader; ///< for progress reporting
+    unsigned     m_lastProgressLine;
+    unsigned     m_lineCount; ///< for progress reporting
 
-    wxString                 m_path;             ///< Root project path for loading child sheets.
-    std::stack<wxString>     m_currentPath;      ///< Stack to maintain nested sheet paths
-    SCH_SHEET*               m_rootSheet;        ///< The root sheet of the schematic being loaded.
-    SCH_SHEET*               m_currentSheet;     ///< The sheet currently being loaded.
-    OUTPUTFORMATTER*         m_out;              ///< The formatter for saving SCH_SCREEN objects.
+    wxString                       m_path;         ///< Root project path for loading child sheets.
+    std::stack<wxString>           m_currentPath;  ///< Stack to maintain nested sheet paths
+    SCH_SHEET*                     m_rootSheet;    ///< The root sheet of the schematic being loaded.
+    SCH_SHEET*                     m_currentSheet; ///< The sheet currently being loaded.
+    OUTPUTFORMATTER*               m_out;          ///< The formatter for saving SCH_SCREEN objects.
     SCH_IO_KICAD_LEGACY_LIB_CACHE* m_cache;
-    SCHEMATIC*               m_schematic;
+    SCHEMATIC*                     m_schematic;
 
     /// initialize PLUGIN like a constructor would.
     void init( SCHEMATIC* aSchematic, const std::map<std::string, UTF8>* aProperties = nullptr );
 };
 
-#endif  // SCH_IO_KICAD_LEGACY_H_
+#endif // SCH_IO_KICAD_LEGACY_H_

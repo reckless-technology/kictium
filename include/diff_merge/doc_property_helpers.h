@@ -49,26 +49,24 @@ namespace KICAD_DIFF
  * rely on this stable ordering to produce deterministic output across
  * runs.
  */
-inline void AppendPaperDeltas( std::vector<PROPERTY_DELTA>& aDeltas, const PAGE_INFO& aBefore,
-                               const PAGE_INFO& aAfter )
+inline void AppendPaperDeltas( std::vector<PROPERTY_DELTA>& aDeltas, const PAGE_INFO& aBefore, const PAGE_INFO& aAfter )
 {
     if( aBefore.GetType() != aAfter.GetType() )
     {
         PROPERTY_DELTA d;
-        d.name   = DOC_PROP_PAGE_FORMAT;
-        d.before = DIFF_VALUE::FromEnum( static_cast<int>( aBefore.GetType() ),
-                                         aBefore.GetTypeAsString().ToStdString() );
-        d.after  = DIFF_VALUE::FromEnum( static_cast<int>( aAfter.GetType() ),
-                                         aAfter.GetTypeAsString().ToStdString() );
+        d.name = DOC_PROP_PAGE_FORMAT;
+        d.before =
+                DIFF_VALUE::FromEnum( static_cast<int>( aBefore.GetType() ), aBefore.GetTypeAsString().ToStdString() );
+        d.after = DIFF_VALUE::FromEnum( static_cast<int>( aAfter.GetType() ), aAfter.GetTypeAsString().ToStdString() );
         aDeltas.push_back( std::move( d ) );
     }
 
     if( aBefore.IsPortrait() != aAfter.IsPortrait() )
     {
         PROPERTY_DELTA d;
-        d.name   = DOC_PROP_PAGE_ORIENTATION;
+        d.name = DOC_PROP_PAGE_ORIENTATION;
         d.before = DIFF_VALUE::FromBool( aBefore.IsPortrait() );
-        d.after  = DIFF_VALUE::FromBool( aAfter.IsPortrait() );
+        d.after = DIFF_VALUE::FromBool( aAfter.IsPortrait() );
         aDeltas.push_back( std::move( d ) );
     }
 }

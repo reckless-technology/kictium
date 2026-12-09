@@ -38,8 +38,7 @@
 
 struct LEGACY_POWER_SYMBOLS_TEST_FIXTURE
 {
-    LEGACY_POWER_SYMBOLS_TEST_FIXTURE()
-    { }
+    LEGACY_POWER_SYMBOLS_TEST_FIXTURE() {}
 
     void CheckSymbols()
     {
@@ -51,10 +50,8 @@ struct LEGACY_POWER_SYMBOLS_TEST_FIXTURE
 
             // Fix pre-8.0 legacy power symbols with invisible pins
             // that have mismatched pin names and value fields
-            if( symbol->GetLibSymbolRef()
-                && symbol->GetLibSymbolRef()->IsGlobalPower()
-                && symbol->GetAllLibPins().size() > 0
-                && symbol->GetAllLibPins()[0]->IsGlobalPower()
+            if( symbol->GetLibSymbolRef() && symbol->GetLibSymbolRef()->IsGlobalPower()
+                && symbol->GetAllLibPins().size() > 0 && symbol->GetAllLibPins()[0]->IsGlobalPower()
                 && !symbol->GetAllLibPins()[0]->IsVisible() )
             {
                 ++checked;
@@ -101,7 +98,7 @@ BOOST_FIXTURE_TEST_CASE( LegacyPower4HeadlessLoad, LEGACY_POWER_SYMBOLS_TEST_FIX
 
     m_schematic.reset();
     KI_TEST::SCOPED_TEMP_DIR directory( "legacy-headless" );
-    const wxString withoutCache = directory.PathStr() + "/legacy_power4.sch";
+    const wxString           withoutCache = directory.PathStr() + "/legacy_power4.sch";
     BOOST_REQUIRE( wxCopyFile( path, withoutCache ) );
     m_schematic.reset( EESCHEMA_HELPERS::LoadSchematic( withoutCache, false, true ) );
     BOOST_CHECK( !m_schematic );
@@ -111,7 +108,7 @@ BOOST_FIXTURE_TEST_CASE( LegacyPower4HeadlessLoad, LEGACY_POWER_SYMBOLS_TEST_FIX
 BOOST_AUTO_TEST_CASE( LegacyHeadlessLoadUsesItsProjectLibraries )
 {
     KI_TEST::SCOPED_TEMP_DIR directory( "legacy-project-libraries" );
-    const wxString source = KI_TEST::GetEeschemaTestDataDir() + "netlists/complex_hierarchy";
+    const wxString           source = KI_TEST::GetEeschemaTestDataDir() + "netlists/complex_hierarchy";
     std::filesystem::copy( std::filesystem::path( source.ToStdString() ), directory.Path(),
                            std::filesystem::copy_options::recursive );
     SETTINGS_MANAGER settings;
@@ -122,21 +119,21 @@ BOOST_AUTO_TEST_CASE( LegacyHeadlessLoadUsesItsProjectLibraries )
     BOOST_CHECK_GT( defaults->GetWireWidth(), 0 );
     BOOST_CHECK( defaults->HasBusWidth() );
     BOOST_CHECK_GT( defaults->GetBusWidth(), 0 );
-    PROJECT* active = &Pgm().GetSettingsManager().Prj();
+    PROJECT*       active = &Pgm().GetSettingsManager().Prj();
     const wxString activePath = active->GetProjectFullName();
     BOOST_REQUIRE( active != &settings.Prj() );
     auto& enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
 
     for( bool engine : { false, true } )
     {
-        SCOPED_SET_RESET backend( enabled, engine );
+        SCOPED_SET_RESET           backend( enabled, engine );
         std::unique_ptr<SCHEMATIC> schematic( EESCHEMA_HELPERS::LoadSchematic(
                 directory.PathStr() + "/complex_hierarchy.sch", false, false, &settings.Prj() ) );
         BOOST_REQUIRE( schematic );
         BOOST_CHECK( &Pgm().GetSettingsManager().Prj() == active );
         BOOST_CHECK_EQUAL( active->GetProjectFullName(), activePath );
         BOOST_CHECK( &schematic->Project() == &settings.Prj() );
-        size_t aliases = 0;
+        size_t      aliases = 0;
         SCH_SCREENS screens( schematic->Root() );
 
         for( SCH_SCREEN* screen = screens.GetFirst(); screen; screen = screens.GetNext() )
@@ -170,7 +167,7 @@ BOOST_AUTO_TEST_CASE( LegacyHeadlessLoadUsesItsProjectLibraries )
                     SCH_PIN* pin = symbol->GetPin( "1" );
                     BOOST_REQUIRE( pin );
                     const VECTOR2I pos = pin->GetPosition();
-                    const auto wires = path.LastScreen()->GetBusesAndWires( pos, false );
+                    const auto     wires = path.LastScreen()->GetBusesAndWires( pos, false );
                     BOOST_REQUIRE_EQUAL( wires.size(), 1 );
                     BOOST_CHECK_GT( wires.front()->GetPenWidth(), 0 );
 
@@ -194,7 +191,7 @@ BOOST_FIXTURE_TEST_CASE( LegacyPower4Fixup, LEGACY_POWER_SYMBOLS_TEST_FIXTURE )
     m_schematic = std::make_unique<SCHEMATIC>( &m_settingsManager.Prj() );
     m_schematic->Reset();
     SCH_IO_KICAD_LEGACY io;
-    SCH_SHEET* root = io.LoadSchematicFile( path + ".sch", m_schematic.get() );
+    SCH_SHEET*          root = io.LoadSchematicFile( path + ".sch", m_schematic.get() );
     BOOST_REQUIRE( root );
     BOOST_REQUIRE_MESSAGE( io.GetError().IsEmpty(), io.GetError() );
     m_schematic->SetTopLevelSheets( { root } );

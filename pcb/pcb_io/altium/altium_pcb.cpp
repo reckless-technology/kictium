@@ -83,14 +83,14 @@
 #include <i18n_utility.h>
 
 
-constexpr double BOLD_FACTOR = 1.75;    // CSS font-weight-normal is 400; bold is 700
+constexpr double BOLD_FACTOR = 1.75; // CSS font-weight-normal is 400; bold is 700
 
 // Slots in an Altium padstack's per-layer arrays, which run top, mid 1 through 30, bottom
-constexpr int ALTIUM_TOP_PADSTACK_IDX    = 0;
-constexpr int ALTIUM_MID1_PADSTACK_IDX   = 1;
-constexpr int ALTIUM_MID2_PADSTACK_IDX   = 2;
+constexpr int ALTIUM_TOP_PADSTACK_IDX = 0;
+constexpr int ALTIUM_MID1_PADSTACK_IDX = 1;
+constexpr int ALTIUM_MID2_PADSTACK_IDX = 2;
 constexpr int ALTIUM_BOTTOM_PADSTACK_IDX = 31;
-constexpr int ALTIUM_PADSTACK_IDX_COUNT  = 32;
+constexpr int ALTIUM_PADSTACK_IDX_COUNT = 32;
 
 
 bool IsAltiumLayerCopper( ALTIUM_LAYER aLayer )
@@ -215,16 +215,17 @@ FOOTPRINT* ALTIUM_PCB::HelperGetFootprint( uint16_t aComponent ) const
     if( aComponent == ALTIUM_COMPONENT_NONE || m_components.size() <= aComponent )
     {
         THROW_IO_ERRORF( wxT( "Component creator tries to access component id %u of %u existing components" ),
-                         (unsigned)aComponent, (unsigned)m_components.size() );
+                         (unsigned) aComponent, (unsigned) m_components.size() );
     }
 
     return m_components.at( aComponent );
 }
 
 
-std::shared_ptr<EMBEDDED_FILES::EMBEDDED_FILE>
-ALTIUM_PCB::HelperEmbedModel( FOOTPRINT* aFootprint, const wxString& aModelName,
-                              const std::vector<char>& aCompressedData, bool& aIsNew )
+std::shared_ptr<EMBEDDED_FILES::EMBEDDED_FILE> ALTIUM_PCB::HelperEmbedModel( FOOTPRINT*               aFootprint,
+                                                                             const wxString&          aModelName,
+                                                                             const std::vector<char>& aCompressedData,
+                                                                             bool&                    aIsNew )
 {
     EMBEDDED_FILES* embeddedFiles = aFootprint->GetEmbeddedFiles();
     const auto&     files = embeddedFiles->EmbeddedFileMap();
@@ -251,8 +252,7 @@ ALTIUM_PCB::HelperEmbedModel( FOOTPRINT* aFootprint, const wxString& aModelName,
 
     while( !zlibStream.Eof() )
     {
-        zlibStream.Read( file->decompressedData.data() + offset,
-                         file->decompressedData.size() - offset );
+        zlibStream.Read( file->decompressedData.data() + offset, file->decompressedData.size() - offset );
 
         size_t bytesRead = zlibStream.LastRead();
 
@@ -277,8 +277,7 @@ ALTIUM_PCB::HelperEmbedModel( FOOTPRINT* aFootprint, const wxString& aModelName,
 }
 
 
-void HelperShapeLineChainFromAltiumVertices( SHAPE_LINE_CHAIN& aLine,
-                                             const std::vector<ALTIUM_VERTICE>& aVertices )
+void HelperShapeLineChainFromAltiumVertices( SHAPE_LINE_CHAIN& aLine, const std::vector<ALTIUM_VERTICE>& aVertices )
 {
     for( const ALTIUM_VERTICE& vertex : aVertices )
     {
@@ -287,22 +286,20 @@ void HelperShapeLineChainFromAltiumVertices( SHAPE_LINE_CHAIN& aLine,
             EDA_ANGLE angle( vertex.endangle - vertex.startangle, DEGREES_T );
             angle.Normalize();
 
-            double  startradiant   = DEG2RAD( vertex.startangle );
-            double  endradiant     = DEG2RAD( vertex.endangle );
-            VECTOR2I arcStartOffset = KiROUND( std::cos( startradiant ) * vertex.radius,
-                                               -std::sin( startradiant ) * vertex.radius );
+            double   startradiant = DEG2RAD( vertex.startangle );
+            double   endradiant = DEG2RAD( vertex.endangle );
+            VECTOR2I arcStartOffset =
+                    KiROUND( std::cos( startradiant ) * vertex.radius, -std::sin( startradiant ) * vertex.radius );
 
-            VECTOR2I arcEndOffset = KiROUND( std::cos( endradiant ) * vertex.radius,
-                                             -std::sin( endradiant ) * vertex.radius );
+            VECTOR2I arcEndOffset =
+                    KiROUND( std::cos( endradiant ) * vertex.radius, -std::sin( endradiant ) * vertex.radius );
 
             VECTOR2I arcStart = vertex.center + arcStartOffset;
-            VECTOR2I arcEnd   = vertex.center + arcEndOffset;
+            VECTOR2I arcEnd = vertex.center + arcEndOffset;
 
-            bool isShort = arcStart.Distance( arcEnd ) < pcbIUScale.mmToIU( 0.001 )
-                           || angle.AsDegrees() < 0.2;
+            bool isShort = arcStart.Distance( arcEnd ) < pcbIUScale.mmToIU( 0.001 ) || angle.AsDegrees() < 0.2;
 
-            if( arcStart.Distance( vertex.position )
-                    < arcEnd.Distance( vertex.position ) )
+            if( arcStart.Distance( vertex.position ) < arcEnd.Distance( vertex.position ) )
             {
                 if( !isShort )
                 {
@@ -360,57 +357,57 @@ PCB_LAYER_ID ALTIUM_PCB::GetKicadLayer( ALTIUM_LAYER aAltiumLayer ) const
 
     switch( aAltiumLayer )
     {
-    case ALTIUM_LAYER::UNKNOWN:           return UNDEFINED_LAYER;
+    case ALTIUM_LAYER::UNKNOWN: return UNDEFINED_LAYER;
 
-    case ALTIUM_LAYER::TOP_LAYER:         return F_Cu;
-    case ALTIUM_LAYER::MID_LAYER_1:       return In1_Cu;
-    case ALTIUM_LAYER::MID_LAYER_2:       return In2_Cu;
-    case ALTIUM_LAYER::MID_LAYER_3:       return In3_Cu;
-    case ALTIUM_LAYER::MID_LAYER_4:       return In4_Cu;
-    case ALTIUM_LAYER::MID_LAYER_5:       return In5_Cu;
-    case ALTIUM_LAYER::MID_LAYER_6:       return In6_Cu;
-    case ALTIUM_LAYER::MID_LAYER_7:       return In7_Cu;
-    case ALTIUM_LAYER::MID_LAYER_8:       return In8_Cu;
-    case ALTIUM_LAYER::MID_LAYER_9:       return In9_Cu;
-    case ALTIUM_LAYER::MID_LAYER_10:      return In10_Cu;
-    case ALTIUM_LAYER::MID_LAYER_11:      return In11_Cu;
-    case ALTIUM_LAYER::MID_LAYER_12:      return In12_Cu;
-    case ALTIUM_LAYER::MID_LAYER_13:      return In13_Cu;
-    case ALTIUM_LAYER::MID_LAYER_14:      return In14_Cu;
-    case ALTIUM_LAYER::MID_LAYER_15:      return In15_Cu;
-    case ALTIUM_LAYER::MID_LAYER_16:      return In16_Cu;
-    case ALTIUM_LAYER::MID_LAYER_17:      return In17_Cu;
-    case ALTIUM_LAYER::MID_LAYER_18:      return In18_Cu;
-    case ALTIUM_LAYER::MID_LAYER_19:      return In19_Cu;
-    case ALTIUM_LAYER::MID_LAYER_20:      return In20_Cu;
-    case ALTIUM_LAYER::MID_LAYER_21:      return In21_Cu;
-    case ALTIUM_LAYER::MID_LAYER_22:      return In22_Cu;
-    case ALTIUM_LAYER::MID_LAYER_23:      return In23_Cu;
-    case ALTIUM_LAYER::MID_LAYER_24:      return In24_Cu;
-    case ALTIUM_LAYER::MID_LAYER_25:      return In25_Cu;
-    case ALTIUM_LAYER::MID_LAYER_26:      return In26_Cu;
-    case ALTIUM_LAYER::MID_LAYER_27:      return In27_Cu;
-    case ALTIUM_LAYER::MID_LAYER_28:      return In28_Cu;
-    case ALTIUM_LAYER::MID_LAYER_29:      return In29_Cu;
-    case ALTIUM_LAYER::MID_LAYER_30:      return In30_Cu;
-    case ALTIUM_LAYER::BOTTOM_LAYER:      return B_Cu;
+    case ALTIUM_LAYER::TOP_LAYER: return F_Cu;
+    case ALTIUM_LAYER::MID_LAYER_1: return In1_Cu;
+    case ALTIUM_LAYER::MID_LAYER_2: return In2_Cu;
+    case ALTIUM_LAYER::MID_LAYER_3: return In3_Cu;
+    case ALTIUM_LAYER::MID_LAYER_4: return In4_Cu;
+    case ALTIUM_LAYER::MID_LAYER_5: return In5_Cu;
+    case ALTIUM_LAYER::MID_LAYER_6: return In6_Cu;
+    case ALTIUM_LAYER::MID_LAYER_7: return In7_Cu;
+    case ALTIUM_LAYER::MID_LAYER_8: return In8_Cu;
+    case ALTIUM_LAYER::MID_LAYER_9: return In9_Cu;
+    case ALTIUM_LAYER::MID_LAYER_10: return In10_Cu;
+    case ALTIUM_LAYER::MID_LAYER_11: return In11_Cu;
+    case ALTIUM_LAYER::MID_LAYER_12: return In12_Cu;
+    case ALTIUM_LAYER::MID_LAYER_13: return In13_Cu;
+    case ALTIUM_LAYER::MID_LAYER_14: return In14_Cu;
+    case ALTIUM_LAYER::MID_LAYER_15: return In15_Cu;
+    case ALTIUM_LAYER::MID_LAYER_16: return In16_Cu;
+    case ALTIUM_LAYER::MID_LAYER_17: return In17_Cu;
+    case ALTIUM_LAYER::MID_LAYER_18: return In18_Cu;
+    case ALTIUM_LAYER::MID_LAYER_19: return In19_Cu;
+    case ALTIUM_LAYER::MID_LAYER_20: return In20_Cu;
+    case ALTIUM_LAYER::MID_LAYER_21: return In21_Cu;
+    case ALTIUM_LAYER::MID_LAYER_22: return In22_Cu;
+    case ALTIUM_LAYER::MID_LAYER_23: return In23_Cu;
+    case ALTIUM_LAYER::MID_LAYER_24: return In24_Cu;
+    case ALTIUM_LAYER::MID_LAYER_25: return In25_Cu;
+    case ALTIUM_LAYER::MID_LAYER_26: return In26_Cu;
+    case ALTIUM_LAYER::MID_LAYER_27: return In27_Cu;
+    case ALTIUM_LAYER::MID_LAYER_28: return In28_Cu;
+    case ALTIUM_LAYER::MID_LAYER_29: return In29_Cu;
+    case ALTIUM_LAYER::MID_LAYER_30: return In30_Cu;
+    case ALTIUM_LAYER::BOTTOM_LAYER: return B_Cu;
 
-    case ALTIUM_LAYER::TOP_OVERLAY:       return F_SilkS;
-    case ALTIUM_LAYER::BOTTOM_OVERLAY:    return B_SilkS;
-    case ALTIUM_LAYER::TOP_PASTE:         return F_Paste;
-    case ALTIUM_LAYER::BOTTOM_PASTE:      return B_Paste;
-    case ALTIUM_LAYER::TOP_SOLDER:        return F_Mask;
-    case ALTIUM_LAYER::BOTTOM_SOLDER:     return B_Mask;
+    case ALTIUM_LAYER::TOP_OVERLAY: return F_SilkS;
+    case ALTIUM_LAYER::BOTTOM_OVERLAY: return B_SilkS;
+    case ALTIUM_LAYER::TOP_PASTE: return F_Paste;
+    case ALTIUM_LAYER::BOTTOM_PASTE: return B_Paste;
+    case ALTIUM_LAYER::TOP_SOLDER: return F_Mask;
+    case ALTIUM_LAYER::BOTTOM_SOLDER: return B_Mask;
 
-    case ALTIUM_LAYER::INTERNAL_PLANE_1:  return UNDEFINED_LAYER;
-    case ALTIUM_LAYER::INTERNAL_PLANE_2:  return UNDEFINED_LAYER;
-    case ALTIUM_LAYER::INTERNAL_PLANE_3:  return UNDEFINED_LAYER;
-    case ALTIUM_LAYER::INTERNAL_PLANE_4:  return UNDEFINED_LAYER;
-    case ALTIUM_LAYER::INTERNAL_PLANE_5:  return UNDEFINED_LAYER;
-    case ALTIUM_LAYER::INTERNAL_PLANE_6:  return UNDEFINED_LAYER;
-    case ALTIUM_LAYER::INTERNAL_PLANE_7:  return UNDEFINED_LAYER;
-    case ALTIUM_LAYER::INTERNAL_PLANE_8:  return UNDEFINED_LAYER;
-    case ALTIUM_LAYER::INTERNAL_PLANE_9:  return UNDEFINED_LAYER;
+    case ALTIUM_LAYER::INTERNAL_PLANE_1: return UNDEFINED_LAYER;
+    case ALTIUM_LAYER::INTERNAL_PLANE_2: return UNDEFINED_LAYER;
+    case ALTIUM_LAYER::INTERNAL_PLANE_3: return UNDEFINED_LAYER;
+    case ALTIUM_LAYER::INTERNAL_PLANE_4: return UNDEFINED_LAYER;
+    case ALTIUM_LAYER::INTERNAL_PLANE_5: return UNDEFINED_LAYER;
+    case ALTIUM_LAYER::INTERNAL_PLANE_6: return UNDEFINED_LAYER;
+    case ALTIUM_LAYER::INTERNAL_PLANE_7: return UNDEFINED_LAYER;
+    case ALTIUM_LAYER::INTERNAL_PLANE_8: return UNDEFINED_LAYER;
+    case ALTIUM_LAYER::INTERNAL_PLANE_9: return UNDEFINED_LAYER;
     case ALTIUM_LAYER::INTERNAL_PLANE_10: return UNDEFINED_LAYER;
     case ALTIUM_LAYER::INTERNAL_PLANE_11: return UNDEFINED_LAYER;
     case ALTIUM_LAYER::INTERNAL_PLANE_12: return UNDEFINED_LAYER;
@@ -419,38 +416,38 @@ PCB_LAYER_ID ALTIUM_PCB::GetKicadLayer( ALTIUM_LAYER aAltiumLayer ) const
     case ALTIUM_LAYER::INTERNAL_PLANE_15: return UNDEFINED_LAYER;
     case ALTIUM_LAYER::INTERNAL_PLANE_16: return UNDEFINED_LAYER;
 
-    case ALTIUM_LAYER::DRILL_GUIDE:       return Dwgs_User;
-    case ALTIUM_LAYER::KEEP_OUT_LAYER:    return Margin;
+    case ALTIUM_LAYER::DRILL_GUIDE: return Dwgs_User;
+    case ALTIUM_LAYER::KEEP_OUT_LAYER: return Margin;
 
-    case ALTIUM_LAYER::MECHANICAL_1:      return User_1;
-    case ALTIUM_LAYER::MECHANICAL_2:      return User_2;
-    case ALTIUM_LAYER::MECHANICAL_3:      return User_3;
-    case ALTIUM_LAYER::MECHANICAL_4:      return User_4;
-    case ALTIUM_LAYER::MECHANICAL_5:      return User_5;
-    case ALTIUM_LAYER::MECHANICAL_6:      return User_6;
-    case ALTIUM_LAYER::MECHANICAL_7:      return User_7;
-    case ALTIUM_LAYER::MECHANICAL_8:      return User_8;
-    case ALTIUM_LAYER::MECHANICAL_9:      return User_9;
-    case ALTIUM_LAYER::MECHANICAL_10:     return User_10;
-    case ALTIUM_LAYER::MECHANICAL_11:     return User_11;
-    case ALTIUM_LAYER::MECHANICAL_12:     return User_12;
-    case ALTIUM_LAYER::MECHANICAL_13:     return User_13;
-    case ALTIUM_LAYER::MECHANICAL_14:     return User_14;
-    case ALTIUM_LAYER::MECHANICAL_15:     return User_15;
-    case ALTIUM_LAYER::MECHANICAL_16:     return User_16;
+    case ALTIUM_LAYER::MECHANICAL_1: return User_1;
+    case ALTIUM_LAYER::MECHANICAL_2: return User_2;
+    case ALTIUM_LAYER::MECHANICAL_3: return User_3;
+    case ALTIUM_LAYER::MECHANICAL_4: return User_4;
+    case ALTIUM_LAYER::MECHANICAL_5: return User_5;
+    case ALTIUM_LAYER::MECHANICAL_6: return User_6;
+    case ALTIUM_LAYER::MECHANICAL_7: return User_7;
+    case ALTIUM_LAYER::MECHANICAL_8: return User_8;
+    case ALTIUM_LAYER::MECHANICAL_9: return User_9;
+    case ALTIUM_LAYER::MECHANICAL_10: return User_10;
+    case ALTIUM_LAYER::MECHANICAL_11: return User_11;
+    case ALTIUM_LAYER::MECHANICAL_12: return User_12;
+    case ALTIUM_LAYER::MECHANICAL_13: return User_13;
+    case ALTIUM_LAYER::MECHANICAL_14: return User_14;
+    case ALTIUM_LAYER::MECHANICAL_15: return User_15;
+    case ALTIUM_LAYER::MECHANICAL_16: return User_16;
 
-    case ALTIUM_LAYER::DRILL_DRAWING:     return Dwgs_User;
-    case ALTIUM_LAYER::MULTI_LAYER:       return UNDEFINED_LAYER;
-    case ALTIUM_LAYER::CONNECTIONS:       return UNDEFINED_LAYER;
-    case ALTIUM_LAYER::BACKGROUND:        return UNDEFINED_LAYER;
+    case ALTIUM_LAYER::DRILL_DRAWING: return Dwgs_User;
+    case ALTIUM_LAYER::MULTI_LAYER: return UNDEFINED_LAYER;
+    case ALTIUM_LAYER::CONNECTIONS: return UNDEFINED_LAYER;
+    case ALTIUM_LAYER::BACKGROUND: return UNDEFINED_LAYER;
     case ALTIUM_LAYER::DRC_ERROR_MARKERS: return UNDEFINED_LAYER;
-    case ALTIUM_LAYER::SELECTIONS:        return UNDEFINED_LAYER;
-    case ALTIUM_LAYER::VISIBLE_GRID_1:    return UNDEFINED_LAYER;
-    case ALTIUM_LAYER::VISIBLE_GRID_2:    return UNDEFINED_LAYER;
-    case ALTIUM_LAYER::PAD_HOLES:         return UNDEFINED_LAYER;
-    case ALTIUM_LAYER::VIA_HOLES:         return UNDEFINED_LAYER;
+    case ALTIUM_LAYER::SELECTIONS: return UNDEFINED_LAYER;
+    case ALTIUM_LAYER::VISIBLE_GRID_1: return UNDEFINED_LAYER;
+    case ALTIUM_LAYER::VISIBLE_GRID_2: return UNDEFINED_LAYER;
+    case ALTIUM_LAYER::PAD_HOLES: return UNDEFINED_LAYER;
+    case ALTIUM_LAYER::VIA_HOLES: return UNDEFINED_LAYER;
 
-    default:                              return UNDEFINED_LAYER;
+    default: return UNDEFINED_LAYER;
     }
 }
 
@@ -459,7 +456,7 @@ std::vector<PCB_LAYER_ID> ALTIUM_PCB::GetKicadLayersToIterate( ALTIUM_LAYER aAlt
 {
     if( aAltiumLayer == ALTIUM_LAYER::MULTI_LAYER || aAltiumLayer == ALTIUM_LAYER::KEEP_OUT_LAYER )
     {
-        int layerCount = m_board ? m_board->GetCopperLayerCount() : 32;
+        int                       layerCount = m_board ? m_board->GetCopperLayerCount() : 32;
         std::vector<PCB_LAYER_ID> layers;
         layers.reserve( layerCount );
 
@@ -481,9 +478,8 @@ std::vector<PCB_LAYER_ID> ALTIUM_PCB::GetKicadLayersToIterate( ALTIUM_LAYER aAlt
 }
 
 
-ALTIUM_PCB::ALTIUM_PCB( BOARD* aBoard, PROGRESS_REPORTER* aProgressReporter,
-                        LAYER_MAPPING_HANDLER& aHandler, REPORTER* aReporter,
-                        const wxString& aLibrary, const wxString& aFootprintName )
+ALTIUM_PCB::ALTIUM_PCB( BOARD* aBoard, PROGRESS_REPORTER* aProgressReporter, LAYER_MAPPING_HANDLER& aHandler,
+                        REPORTER* aReporter, const wxString& aLibrary, const wxString& aFootprintName )
 {
     m_board = aBoard;
     m_progressReporter = aProgressReporter;
@@ -527,11 +523,10 @@ static void RemoveDuplicateCourtyards( FOOTPRINT& aFootprint )
     // File coordinates drift by nanometres
     const int epsilon = pcbIUScale.mmToIU( 0.002 );
 
-    auto isNear =
-            [&]( const VECTOR2I& aA, const VECTOR2I& aB )
-            {
-                return std::abs( aA.x - aB.x ) <= epsilon && std::abs( aA.y - aB.y ) <= epsilon;
-            };
+    auto isNear = [&]( const VECTOR2I& aA, const VECTOR2I& aB )
+    {
+        return std::abs( aA.x - aB.x ) <= epsilon && std::abs( aA.y - aB.y ) <= epsilon;
+    };
 
     std::vector<BOARD_ITEM*> duplicates;
 
@@ -573,11 +568,11 @@ static void RemoveDuplicateCourtyards( FOOTPRINT& aFootprint )
                 SEG edge = outline.CSegment( ii );
 
                 allDrawn = std::any_of( lines.begin(), lines.end(),
-                        [&]( const SEG& aLine )
-                        {
-                            return ( isNear( edge.A, aLine.A ) && isNear( edge.B, aLine.B ) )
-                                   || ( isNear( edge.A, aLine.B ) && isNear( edge.B, aLine.A ) );
-                        } );
+                                        [&]( const SEG& aLine )
+                                        {
+                                            return ( isNear( edge.A, aLine.A ) && isNear( edge.B, aLine.B ) )
+                                                   || ( isNear( edge.A, aLine.B ) && isNear( edge.B, aLine.A ) );
+                                        } );
             }
 
             if( allDrawn )
@@ -608,19 +603,18 @@ static void MoveOpenCourtyardItems( BOARD& aBoard )
             std::vector<VECTOR2I>   nodes;
             std::vector<int>        degree;
 
-            auto nodeAt =
-                    [&]( const VECTOR2I& aPt )
-                    {
-                        for( size_t i = 0; i < nodes.size(); i++ )
-                        {
-                            if( ( nodes[i] - aPt ).EuclideanNorm() <= epsilon )
-                                return static_cast<int>( i );
-                        }
+            auto nodeAt = [&]( const VECTOR2I& aPt )
+            {
+                for( size_t i = 0; i < nodes.size(); i++ )
+                {
+                    if( ( nodes[i] - aPt ).EuclideanNorm() <= epsilon )
+                        return static_cast<int>( i );
+                }
 
-                        nodes.push_back( aPt );
-                        degree.push_back( 0 );
-                        return static_cast<int>( nodes.size() ) - 1;
-                    };
+                nodes.push_back( aPt );
+                degree.push_back( 0 );
+                return static_cast<int>( nodes.size() ) - 1;
+            };
 
             std::vector<std::pair<int, int>> ends;
 
@@ -688,8 +682,11 @@ static void MoveOpenCourtyardItems( BOARD& aBoard )
 
             // More than the two lines of a centre mark and nothing closed is an open courtyard, which
             // stays on the layer for DRC to report
-            const bool anyClosed =
-                    std::any_of( hanging.begin(), hanging.end(), []( bool aHanging ) { return !aHanging; } );
+            const bool anyClosed = std::any_of( hanging.begin(), hanging.end(),
+                                                []( bool aHanging )
+                                                {
+                                                    return !aHanging;
+                                                } );
 
             if( !anyClosed && pieces.size() > 2 )
                 continue;
@@ -862,9 +859,9 @@ void ALTIUM_PCB::Parse( const ALTIUM_PCB_COMPOUND_FILE&              altiumPcbFi
             {
                 if( m_reporter )
                 {
-                    m_reporter->Report( wxString::Format( _( "'%s' was not parsed correctly." ),
-                                                          FormatPath( mappedFile ) ),
-                                        RPT_SEVERITY_ERROR );
+                    m_reporter->Report(
+                            wxString::Format( _( "'%s' was not parsed correctly." ), FormatPath( mappedFile ) ),
+                            RPT_SEVERITY_ERROR );
                 }
 
                 continue;
@@ -876,8 +873,7 @@ void ALTIUM_PCB::Parse( const ALTIUM_PCB_COMPOUND_FILE&              altiumPcbFi
             {
                 if( m_reporter )
                 {
-                    m_reporter->Report( wxString::Format( _( "'%s' was not fully parsed." ),
-                                                          FormatPath( mappedFile ) ),
+                    m_reporter->Report( wxString::Format( _( "'%s' was not fully parsed." ), FormatPath( mappedFile ) ),
                                         RPT_SEVERITY_ERROR );
                 }
 
@@ -936,8 +932,7 @@ void ALTIUM_PCB::Parse( const ALTIUM_PCB_COMPOUND_FILE&              altiumPcbFi
             if( m_reporter )
             {
                 m_reporter->Report( wxString::Format( _( "File not found: '%s' for directory '%s'." ),
-                                                      FormatPath( mappedFile ),
-                                                      magic_enum::enum_name( directory ) ),
+                                                      FormatPath( mappedFile ), magic_enum::enum_name( directory ) ),
                                     RPT_SEVERITY_ERROR );
             }
         }
@@ -1299,7 +1294,7 @@ std::unique_ptr<FOOTPRINT> ALTIUM_PCB::ParseFootprint( ALTIUM_PCB_COMPOUND_FILE&
         THROW_IO_ERRORF( _( "File not found: '%s'." ), FormatPath( libStreamName ) );
 
     ALTIUM_BINARY_PARSER libParser( altiumLibFile, libStream );
-    ALIBRARY      libData( libParser );
+    ALIBRARY             libData( libParser );
 
     HelperFillMechanicalLayerAssignments( libData.stackup );
 
@@ -1311,10 +1306,9 @@ std::unique_ptr<FOOTPRINT> ALTIUM_PCB::ParseFootprint( ALTIUM_PCB_COMPOUND_FILE&
     //        ParseWideStrings6Data( altiumLibFile, unicodeStringsData );
     //    }
 
-    std::tuple<wxString, const CFB::COMPOUND_FILE_ENTRY*> ret =
-            altiumLibFile.FindLibFootprintDirName( aFootprintName );
+    std::tuple<wxString, const CFB::COMPOUND_FILE_ENTRY*> ret = altiumLibFile.FindLibFootprintDirName( aFootprintName );
 
-    wxString fpDirName = std::get<0>( ret );
+    wxString                        fpDirName = std::get<0>( ret );
     const CFB::COMPOUND_FILE_ENTRY* footprintStream = std::get<1>( ret );
 
     if( fpDirName.IsEmpty() )
@@ -1356,9 +1350,7 @@ std::unique_ptr<FOOTPRINT> ALTIUM_PCB::ParseFootprint( ALTIUM_PCB_COMPOUND_FILE&
         footprint->SetLibDescription( wxT( "" ) );
     }
 
-    const std::vector<std::string> extendedPrimitiveInformationStreamName{
-        "ExtendedPrimitiveInformation", "Data"
-    };
+    const std::vector<std::string>  extendedPrimitiveInformationStreamName{ "ExtendedPrimitiveInformation", "Data" };
     const CFB::COMPOUND_FILE_ENTRY* extendedPrimitiveInformationData =
             altiumLibFile.FindStream( footprintStream, extendedPrimitiveInformationStreamName );
 
@@ -1382,14 +1374,13 @@ std::unique_ptr<FOOTPRINT> ALTIUM_PCB::ParseFootprint( ALTIUM_PCB_COMPOUND_FILE&
     // Multi-layer records expand to every copper layer here, so only a record's own layer counts
     LSET drawnCopper;
 
-    auto noteLayer =
-            [&]( ALTIUM_LAYER aLayer )
-            {
-                PCB_LAYER_ID klayer = GetKicadLayer( aLayer );
+    auto noteLayer = [&]( ALTIUM_LAYER aLayer )
+    {
+        PCB_LAYER_ID klayer = GetKicadLayer( aLayer );
 
-                if( IsCopperLayer( klayer ) )
-                    drawnCopper.set( klayer );
-            };
+        if( IsCopperLayer( klayer ) )
+            drawnCopper.set( klayer );
+    };
 
     for( int primitiveIndex = 0; parser.GetRemainingBytes() >= 4; primitiveIndex++ )
     {
@@ -1464,89 +1455,79 @@ std::unique_ptr<FOOTPRINT> ALTIUM_PCB::ParseFootprint( ALTIUM_PCB_COMPOUND_FILE&
             ConvertComponentBody6ToFootprintItem( altiumLibFile, footprint.get(), componentBody );
             break;
         }
-        default:
-            THROW_IO_ERRORF( _( "Record of unknown type: '%d'." ), recordtype );
+        default: THROW_IO_ERRORF( _( "Record of unknown type: '%d'." ), recordtype );
         }
     }
 
 
     // Altium splits a custom-shape pad into a numbered placeholder and an unnumbered region outline
     // fold the region whose outline contains the placeholder anchor; others pass through unchanged
-    auto isRegionPad =
-            []( PAD* aPad )
+    auto isRegionPad = []( PAD* aPad )
+    {
+        if( !aPad->GetNumber().IsEmpty() )
+            return false;
+
+        for( PCB_LAYER_ID layer : { PADSTACK::ALL_LAYERS, F_Cu, B_Cu } )
+        {
+            if( aPad->GetShape( layer ) == PAD_SHAPE::CUSTOM && !aPad->GetPrimitives( layer ).empty() )
             {
-                if( !aPad->GetNumber().IsEmpty() )
-                    return false;
+                return true;
+            }
+        }
 
-                for( PCB_LAYER_ID layer : { PADSTACK::ALL_LAYERS, F_Cu, B_Cu } )
-                {
-                    if( aPad->GetShape( layer ) == PAD_SHAPE::CUSTOM
-                        && !aPad->GetPrimitives( layer ).empty() )
-                    {
-                        return true;
-                    }
-                }
+        return false;
+    };
 
-                return false;
-            };
+    auto commonCopperLayer = []( PAD* aRegionPad, PAD* aNamedPad ) -> PCB_LAYER_ID
+    {
+        if( aRegionPad->IsOnLayer( F_Cu ) && aNamedPad->IsOnLayer( F_Cu ) )
+            return F_Cu;
 
-    auto commonCopperLayer =
-            []( PAD* aRegionPad, PAD* aNamedPad ) -> PCB_LAYER_ID
-            {
-                if( aRegionPad->IsOnLayer( F_Cu ) && aNamedPad->IsOnLayer( F_Cu ) )
-                    return F_Cu;
+        if( aRegionPad->IsOnLayer( B_Cu ) && aNamedPad->IsOnLayer( B_Cu ) )
+            return B_Cu;
 
-                if( aRegionPad->IsOnLayer( B_Cu ) && aNamedPad->IsOnLayer( B_Cu ) )
-                    return B_Cu;
-
-                return PADSTACK::ALL_LAYERS;
-            };
+        return PADSTACK::ALL_LAYERS;
+    };
 
     const int  maxError = m_board ? m_board->GetDesignSettings().m_MaxError : ARC_HIGH_DEF;
     const LSET stackupCopper = altiumStackupCopper( drawnCopper, 2 );
 
-    auto mergeRegionPadInto =
-            [&]( PAD* aNamedPad, PAD* aRegionPad )
-            {
-                PCB_LAYER_ID layer = commonCopperLayer( aRegionPad, aNamedPad );
+    auto mergeRegionPadInto = [&]( PAD* aNamedPad, PAD* aRegionPad )
+    {
+        PCB_LAYER_ID layer = commonCopperLayer( aRegionPad, aNamedPad );
 
-                // A NORMAL padstack shares one shape, so a through pad would grow on every layer
-                altiumIsolatePadLayer( aNamedPad, layer, stackupCopper );
-                altiumMakePadLayerCustom( aNamedPad, layer, maxError );
+        // A NORMAL padstack shares one shape, so a through pad would grow on every layer
+        altiumIsolatePadLayer( aNamedPad, layer, stackupCopper );
+        altiumMakePadLayerCustom( aNamedPad, layer, maxError );
 
-                // Region primitives are in the region pad's local frame; re-express in the named
-                // pad's frame, undoing the orientation GetEffectivePolygon will later re-apply
-                EDA_ANGLE namedAngle = aNamedPad->GetOrientation();
-                VECTOR2I  anchorShift = aRegionPad->ShapePos( PADSTACK::ALL_LAYERS )
-                                        - aNamedPad->ShapePos( layer );
+        // Region primitives are in the region pad's local frame; re-express in the named
+        // pad's frame, undoing the orientation GetEffectivePolygon will later re-apply
+        EDA_ANGLE namedAngle = aNamedPad->GetOrientation();
+        VECTOR2I  anchorShift = aRegionPad->ShapePos( PADSTACK::ALL_LAYERS ) - aNamedPad->ShapePos( layer );
 
-                for( const std::shared_ptr<PCB_SHAPE>& src : aRegionPad->GetPrimitives( layer ) )
-                {
-                    PCB_SHAPE* copy = static_cast<PCB_SHAPE*>( src->Clone() );
+        for( const std::shared_ptr<PCB_SHAPE>& src : aRegionPad->GetPrimitives( layer ) )
+        {
+            PCB_SHAPE* copy = static_cast<PCB_SHAPE*>( src->Clone() );
 
-                    copy->Rotate( VECTOR2I( 0, 0 ), aRegionPad->GetOrientation() );
-                    copy->Move( anchorShift );
-                    copy->Rotate( VECTOR2I( 0, 0 ), -namedAngle );
+            copy->Rotate( VECTOR2I( 0, 0 ), aRegionPad->GetOrientation() );
+            copy->Move( anchorShift );
+            copy->Rotate( VECTOR2I( 0, 0 ), -namedAngle );
 
-                    aNamedPad->AddPrimitive( layer, copy );
-                }
+            aNamedPad->AddPrimitive( layer, copy );
+        }
 
-                if( aRegionPad->GetLocalSolderMaskMargin().has_value()
-                    && !aNamedPad->GetLocalSolderMaskMargin().has_value() )
-                {
-                    aNamedPad->SetLocalSolderMaskMargin(
-                            aRegionPad->GetLocalSolderMaskMargin().value() );
-                }
+        if( aRegionPad->GetLocalSolderMaskMargin().has_value() && !aNamedPad->GetLocalSolderMaskMargin().has_value() )
+        {
+            aNamedPad->SetLocalSolderMaskMargin( aRegionPad->GetLocalSolderMaskMargin().value() );
+        }
 
-                if( aRegionPad->GetLocalSolderPasteMargin().has_value()
-                    && !aNamedPad->GetLocalSolderPasteMargin().has_value() )
-                {
-                    aNamedPad->SetLocalSolderPasteMargin(
-                            aRegionPad->GetLocalSolderPasteMargin().value() );
-                }
+        if( aRegionPad->GetLocalSolderPasteMargin().has_value() && !aNamedPad->GetLocalSolderPasteMargin().has_value() )
+        {
+            aNamedPad->SetLocalSolderPasteMargin( aRegionPad->GetLocalSolderPasteMargin().value() );
+        }
 
-                aNamedPad->SetLayerSet( aNamedPad->GetLayerSet() | aRegionPad->GetLayerSet() );
-            };
+        aNamedPad->SetLayerSet( aNamedPad->GetLayerSet() | aRegionPad->GetLayerSet() );
+    };
 
     std::vector<PAD*> regionPads;
     std::vector<PAD*> namedPads;
@@ -1565,12 +1546,11 @@ std::unique_ptr<FOOTPRINT> ALTIUM_PCB::ParseFootprint( ALTIUM_PCB_COMPOUND_FILE&
 
     for( PAD* regionPad : regionPads )
     {
-        PCB_LAYER_ID regionCu = regionPad->IsOnLayer( F_Cu )    ? F_Cu
-                                : regionPad->IsOnLayer( B_Cu )  ? B_Cu
-                                                                : PADSTACK::ALL_LAYERS;
+        PCB_LAYER_ID regionCu = regionPad->IsOnLayer( F_Cu )   ? F_Cu
+                                : regionPad->IsOnLayer( B_Cu ) ? B_Cu
+                                                               : PADSTACK::ALL_LAYERS;
 
-        std::shared_ptr<SHAPE_POLY_SET> outline =
-                regionPad->GetEffectivePolygon( regionCu, ERROR_INSIDE );
+        std::shared_ptr<SHAPE_POLY_SET> outline = regionPad->GetEffectivePolygon( regionCu, ERROR_INSIDE );
 
         if( !outline || outline->OutlineCount() == 0 )
             continue;
@@ -1621,34 +1601,35 @@ std::unique_ptr<FOOTPRINT> ALTIUM_PCB::ParseFootprint( ALTIUM_PCB_COMPOUND_FILE&
         changes = HelperFoldPendingCopper( stackupCopper, maxError, extensionPads );
 
         alg::for_all_pairs( footprint->Pads().begin(), footprint->Pads().end(),
-                [&changes]( PAD* aPad1, PAD* aPad2 )
-                {
-                    if( !( aPad1->GetNumber().IsEmpty() ^ aPad2->GetNumber().IsEmpty() ) )
-                        return;
+                            [&changes]( PAD* aPad1, PAD* aPad2 )
+                            {
+                                if( !( aPad1->GetNumber().IsEmpty() ^ aPad2->GetNumber().IsEmpty() ) )
+                                    return;
 
-                    // A hole that cannot be numbered stays unnumbered under its pad's copper
-                    if( !aPad1->CanHaveNumber() || !aPad2->CanHaveNumber() )
-                        return;
+                                // A hole that cannot be numbered stays unnumbered under its pad's copper
+                                if( !aPad1->CanHaveNumber() || !aPad2->CanHaveNumber() )
+                                    return;
 
-                    // A pad answers for layers it lacks with its own shape, and masks carry no current
-                    const LSET sharedCopper = aPad1->GetLayerSet() & aPad2->GetLayerSet() & LSET::AllCuMask();
+                                // A pad answers for layers it lacks with its own shape, and masks carry no current
+                                const LSET sharedCopper =
+                                        aPad1->GetLayerSet() & aPad2->GetLayerSet() & LSET::AllCuMask();
 
-                    for( PCB_LAYER_ID layer : sharedCopper )
-                    {
-                        std::shared_ptr<SHAPE> shape1 = aPad1->GetEffectiveShape( layer );
-                        std::shared_ptr<SHAPE> shape2 = aPad2->GetEffectiveShape( layer );
+                                for( PCB_LAYER_ID layer : sharedCopper )
+                                {
+                                    std::shared_ptr<SHAPE> shape1 = aPad1->GetEffectiveShape( layer );
+                                    std::shared_ptr<SHAPE> shape2 = aPad2->GetEffectiveShape( layer );
 
-                        if( shape1->Collide( shape2.get() ) )
-                        {
-                            if( aPad1->GetNumber().IsEmpty() )
-                                aPad1->SetNumber( aPad2->GetNumber() );
-                            else
-                                aPad2->SetNumber( aPad1->GetNumber() );
+                                    if( shape1->Collide( shape2.get() ) )
+                                    {
+                                        if( aPad1->GetNumber().IsEmpty() )
+                                            aPad1->SetNumber( aPad2->GetNumber() );
+                                        else
+                                            aPad2->SetNumber( aPad1->GetNumber() );
 
-                            changes = true;
-                        }
-                    }
-                } );
+                                        changes = true;
+                                    }
+                                }
+                            } );
     }
 
     HelperPlaceUnfoldedCopper();
@@ -1662,8 +1643,7 @@ std::unique_ptr<FOOTPRINT> ALTIUM_PCB::ParseFootprint( ALTIUM_PCB_COMPOUND_FILE&
     // Altium has no mounting style to copy, so derive it from the pads using the same heuristic
     // as KiCad's footprint checker.  Unlike the board importer this can be done here, because a
     // library footprint's pads are converted inline above.
-    footprint->SetAttributes( footprint->GetAttributes()
-                              | HelperGetLikelyMountingStyle( footprint.get() ) );
+    footprint->SetAttributes( footprint->GetAttributes() | HelperGetLikelyMountingStyle( footprint.get() ) );
 
     altiumSetFootprintStackup( footprint.get(), drawnCopper, 2 );
 
@@ -1684,12 +1664,12 @@ int ALTIUM_PCB::GetNetCode( uint16_t aId ) const
     }
     else if( aId >= m_altiumToKicadNetcodes.size() )
     {
-        THROW_IO_ERRORF( wxT( "Netcode with id %d does not exist. Only %zu nets are known" ),
-                         aId, m_altiumToKicadNetcodes.size() );
+        THROW_IO_ERRORF( wxT( "Netcode with id %d does not exist. Only %zu nets are known" ), aId,
+                         m_altiumToKicadNetcodes.size() );
     }
     else
     {
-        return m_altiumToKicadNetcodes[ aId ];
+        return m_altiumToKicadNetcodes[aId];
     }
 }
 
@@ -1741,7 +1721,7 @@ const ARULE6* ALTIUM_PCB::GetRuleForPolygon( ALTIUM_RULE_KIND aKind ) const
 }
 
 
-void ALTIUM_PCB::ParseFileHeader( const ALTIUM_PCB_COMPOUND_FILE&     aAltiumPcbFile,
+void ALTIUM_PCB::ParseFileHeader( const ALTIUM_PCB_COMPOUND_FILE& aAltiumPcbFile,
                                   const CFB::COMPOUND_FILE_ENTRY* aEntry )
 {
     ALTIUM_BINARY_PARSER reader( aAltiumPcbFile, aEntry );
@@ -1770,8 +1750,7 @@ void ALTIUM_PCB::ParseExtendedPrimitiveInformationData( const ALTIUM_PCB_COMPOUN
         checkpoint();
         AEXTENDED_PRIMITIVE_INFORMATION elem( reader );
 
-        m_extendedPrimitiveInformationMaps[elem.primitiveObjectId].emplace( elem.primitiveIndex,
-                                                                            std::move( elem ) );
+        m_extendedPrimitiveInformationMaps[elem.primitiveObjectId].emplace( elem.primitiveIndex, std::move( elem ) );
     }
 
     if( reader.GetRemainingBytes() != 0 )
@@ -1823,8 +1802,7 @@ void ALTIUM_PCB::HelperPrepareUnfilledPlanes()
         for( ZONE* zone : planes )
         {
             SHAPE_POLY_SET inside = boardOutline;
-            inside.Deflate( pullbacks[zone->GetFirstLayer()], CORNER_STRATEGY::CHAMFER_ACUTE_CORNERS,
-                            ARC_HIGH_DEF );
+            inside.Deflate( pullbacks[zone->GetFirstLayer()], CORNER_STRATEGY::CHAMFER_ACUTE_CORNERS, ARC_HIGH_DEF );
             zone->Outline()->BooleanIntersection( inside );
         }
     }
@@ -1833,7 +1811,7 @@ void ALTIUM_PCB::HelperPrepareUnfilledPlanes()
 }
 
 
-void ALTIUM_PCB::ParseBoard6Data( const ALTIUM_PCB_COMPOUND_FILE&     aAltiumPcbFile,
+void ALTIUM_PCB::ParseBoard6Data( const ALTIUM_PCB_COMPOUND_FILE& aAltiumPcbFile,
                                   const CFB::COMPOUND_FILE_ENTRY* aEntry )
 {
     if( m_progressReporter )
@@ -1857,7 +1835,7 @@ void ALTIUM_PCB::ParseBoard6Data( const ALTIUM_PCB_COMPOUND_FILE&     aAltiumPcb
 
     while( layerid < elem.stackup.size() && layerid != 0 )
     {
-        layerid = elem.stackup[ layerid - 1 ].nextId;
+        layerid = elem.stackup[layerid - 1].nextId;
         layercount++;
     }
 
@@ -1865,7 +1843,7 @@ void ALTIUM_PCB::ParseBoard6Data( const ALTIUM_PCB_COMPOUND_FILE&     aAltiumPcb
     m_board->SetCopperLayerCount( kicadLayercount );
 
     BOARD_DESIGN_SETTINGS& designSettings = m_board->GetDesignSettings();
-    BOARD_STACKUP&         stackup        = designSettings.GetStackupDescriptor();
+    BOARD_STACKUP&         stackup = designSettings.GetStackupDescriptor();
 
     // create board stackup
     stackup.RemoveAll(); // Just to be sure
@@ -1880,8 +1858,8 @@ void ALTIUM_PCB::ParseBoard6Data( const ALTIUM_PCB_COMPOUND_FILE&     aAltiumPcb
     auto cuLayer = LAYER_RANGE( F_Cu, B_Cu, 32 ).begin();
 
     for( size_t altiumLayerId = static_cast<size_t>( ALTIUM_LAYER::TOP_LAYER );
-            altiumLayerId < elem.stackup.size() && altiumLayerId != 0;
-            altiumLayerId = elem.stackup[altiumLayerId - 1].nextId )
+         altiumLayerId < elem.stackup.size() && altiumLayerId != 0;
+         altiumLayerId = elem.stackup[altiumLayerId - 1].nextId )
     {
         // array starts with 0, but stackup with 1
         ABOARD6_LAYER_STACKUP& layer = elem.stackup.at( altiumLayerId - 1 );
@@ -1993,8 +1971,8 @@ void ALTIUM_PCB::HelperBuildPadstackLayerIndex()
 
         if( IsCopperLayer( kicadLayer ) )
         {
-            m_padstackLayerIndex[kicadLayer] = static_cast<int>( altiumLayer )
-                                               - static_cast<int>( ALTIUM_LAYER::TOP_LAYER );
+            m_padstackLayerIndex[kicadLayer] =
+                    static_cast<int>( altiumLayer ) - static_cast<int>( ALTIUM_LAYER::TOP_LAYER );
         }
     }
 }
@@ -2070,15 +2048,15 @@ static bool IsLayerNameTopSide( const wxString& aName )
 
 void ALTIUM_PCB::remapUnsureLayers( std::vector<ABOARD6_LAYER_STACKUP>& aStackup )
 {
-    LSET enabledLayers        = m_board->GetEnabledLayers();
-    LSET validRemappingLayers = enabledLayers    | LSET::AllBoardTechMask() |
-                                LSET::UserMask() | LSET::UserDefinedLayersMask();
+    LSET enabledLayers = m_board->GetEnabledLayers();
+    LSET validRemappingLayers =
+            enabledLayers | LSET::AllBoardTechMask() | LSET::UserMask() | LSET::UserDefinedLayersMask();
 
     if( aStackup.size() == 0 )
         return;
 
-    std::vector<INPUT_LAYER_DESC> inputLayers;
-    std::map<wxString, ALTIUM_LAYER>  altiumLayerNameMap;
+    std::vector<INPUT_LAYER_DESC>    inputLayers;
+    std::map<wxString, ALTIUM_LAYER> altiumLayerNameMap;
 
     ABOARD6_LAYER_STACKUP& curLayer = aStackup[0];
     ALTIUM_LAYER           layer_num;
@@ -2094,14 +2072,10 @@ void ALTIUM_PCB::remapUnsureLayers( std::vector<ABOARD6_LAYER_STACKUP>& aStackup
         layer_num = static_cast<ALTIUM_LAYER>( curLayer.layerId );
 
         // Skip UI-only layers and pseudo-layers that have no physical representation
-        if( layer_num == ALTIUM_LAYER::MULTI_LAYER
-            || layer_num == ALTIUM_LAYER::CONNECTIONS
-            || layer_num == ALTIUM_LAYER::BACKGROUND
-            || layer_num == ALTIUM_LAYER::DRC_ERROR_MARKERS
-            || layer_num == ALTIUM_LAYER::SELECTIONS
-            || layer_num == ALTIUM_LAYER::VISIBLE_GRID_1
-            || layer_num == ALTIUM_LAYER::VISIBLE_GRID_2
-            || layer_num == ALTIUM_LAYER::PAD_HOLES
+        if( layer_num == ALTIUM_LAYER::MULTI_LAYER || layer_num == ALTIUM_LAYER::CONNECTIONS
+            || layer_num == ALTIUM_LAYER::BACKGROUND || layer_num == ALTIUM_LAYER::DRC_ERROR_MARKERS
+            || layer_num == ALTIUM_LAYER::SELECTIONS || layer_num == ALTIUM_LAYER::VISIBLE_GRID_1
+            || layer_num == ALTIUM_LAYER::VISIBLE_GRID_2 || layer_num == ALTIUM_LAYER::PAD_HOLES
             || layer_num == ALTIUM_LAYER::VIA_HOLES )
         {
             continue;
@@ -2111,8 +2085,7 @@ void ALTIUM_PCB::remapUnsureLayers( std::vector<ABOARD6_LAYER_STACKUP>& aStackup
         // HelperFillMechanicalLayerAssignments)
         auto existingMapping = m_layermap.find( layer_num );
 
-        if( existingMapping != m_layermap.end()
-            && existingMapping->second == PCB_LAYER_ID::UNDEFINED_LAYER )
+        if( existingMapping != m_layermap.end() && existingMapping->second == PCB_LAYER_ID::UNDEFINED_LAYER )
         {
             continue;
         }
@@ -2173,10 +2146,9 @@ void ALTIUM_PCB::remapUnsureLayers( std::vector<ABOARD6_LAYER_STACKUP>& aStackup
             iLdesc.AutoMapLayer = GetKicadLayer( layer_num );
         }
 
-        iLdesc.Name            = curLayer.name;
+        iLdesc.Name = curLayer.name;
         iLdesc.PermittedLayers = validRemappingLayers;
-        iLdesc.Required        = layer_num >= ALTIUM_LAYER::TOP_LAYER
-                                 && layer_num <= ALTIUM_LAYER::BOTTOM_LAYER;
+        iLdesc.Required = layer_num >= ALTIUM_LAYER::TOP_LAYER && layer_num <= ALTIUM_LAYER::BOTTOM_LAYER;
 
         inputLayers.push_back( iLdesc );
         altiumLayerNameMap.insert( { curLayer.name, layer_num } );
@@ -2206,7 +2178,7 @@ void ALTIUM_PCB::remapUnsureLayers( std::vector<ABOARD6_LAYER_STACKUP>& aStackup
             continue;
         }
 
-        ALTIUM_LAYER altiumID     = altiumLayerNameMap.at( layerPair.first );
+        ALTIUM_LAYER altiumID = altiumLayerNameMap.at( layerPair.first );
         m_layermap.insert_or_assign( altiumID, layerPair.second );
         enabledLayers |= LSET( { layerPair.second } );
     }
@@ -2339,16 +2311,15 @@ void RemoveOutlineJogs( std::vector<OUTLINE_EDGE>& aEdges, int& aCount, int& aLa
     const int maxJog = pcbIUScale.mmToIU( 0.05 );
 
     // Direction an edge runs in where it starts or where it ends
-    auto direction =
-            []( const OUTLINE_EDGE& aEdge, bool aAtEnd ) -> VECTOR2I
-            {
-                if( !aEdge.isArc )
-                    return aEdge.seg.B - aEdge.seg.A;
+    auto direction = []( const OUTLINE_EDGE& aEdge, bool aAtEnd ) -> VECTOR2I
+    {
+        if( !aEdge.isArc )
+            return aEdge.seg.B - aEdge.seg.A;
 
-                const VECTOR2I radius = ( aAtEnd ? aEdge.arc.GetP1() : aEdge.arc.GetP0() ) - aEdge.arc.GetCenter();
+        const VECTOR2I radius = ( aAtEnd ? aEdge.arc.GetP1() : aEdge.arc.GetP0() ) - aEdge.arc.GetCenter();
 
-                return aEdge.arc.IsClockwise() ? VECTOR2I( radius.y, -radius.x ) : VECTOR2I( -radius.y, radius.x );
-            };
+        return aEdge.arc.IsClockwise() ? VECTOR2I( radius.y, -radius.x ) : VECTOR2I( -radius.y, radius.x );
+    };
 
     for( bool changed = true; changed && aEdges.size() > 3; )
     {
@@ -2494,7 +2465,7 @@ bool BoundsMaterial( const OUTLINE_EDGE& aEdge, double aFraction, const SHAPE_PO
 
 // The parts of the edges that lie inside, or outside, the region; a part on a cutter is kept only where it
 // bounds aMaterial
-std::vector<OUTLINE_EDGE> ClipOutlineEdges( const std::vector<OUTLINE_EDGE>&             aEdges,
+std::vector<OUTLINE_EDGE> ClipOutlineEdges( const std::vector<OUTLINE_EDGE>&            aEdges,
                                             const std::vector<const SHAPE_LINE_CHAIN*>& aCutters,
                                             const SHAPE_POLY_SET& aRegion, bool aKeepInside,
                                             const SHAPE_POLY_SET* aMaterial )
@@ -2505,17 +2476,16 @@ std::vector<OUTLINE_EDGE> ClipOutlineEdges( const std::vector<OUTLINE_EDGE>&    
     for( const OUTLINE_EDGE& edge : aEdges )
     {
         // Distance to the lines of a cutter, since the inside of a closed chain is at distance zero
-        auto nearCutter =
-                [&]( const VECTOR2I& aPt )
-                {
-                    for( const SHAPE_LINE_CHAIN* cutter : aCutters )
-                    {
-                        if( cutter->SquaredDistance( aPt, true ) <= SEG::Square( onCutter ) )
-                            return true;
-                    }
+        auto nearCutter = [&]( const VECTOR2I& aPt )
+        {
+            for( const SHAPE_LINE_CHAIN* cutter : aCutters )
+            {
+                if( cutter->SquaredDistance( aPt, true ) <= SEG::Square( onCutter ) )
+                    return true;
+            }
 
-                    return false;
-                };
+            return false;
+        };
 
         SHAPE_LINE_CHAIN chain;
 
@@ -2550,42 +2520,44 @@ std::vector<OUTLINE_EDGE> ClipOutlineEdges( const std::vector<OUTLINE_EDGE>&    
                                  } ),
                     cuts.end() );
 
-        enum class SIDE { KEEP, DROP, UNSURE };
+        enum class SIDE
+        {
+            KEEP,
+            DROP,
+            UNSURE
+        };
 
-        auto subEdge =
-                [&]( double aFrom, double aTo )
-                {
-                    if( aFrom <= 0.0 && aTo >= 1.0 )
-                        return edge;
+        auto subEdge = [&]( double aFrom, double aTo )
+        {
+            if( aFrom <= 0.0 && aTo >= 1.0 )
+                return edge;
 
-                    OUTLINE_EDGE piece = edge;
-                    VECTOR2I     start = PointAlongEdge( edge, aFrom );
-                    VECTOR2I     end = PointAlongEdge( edge, aTo );
+            OUTLINE_EDGE piece = edge;
+            VECTOR2I     start = PointAlongEdge( edge, aFrom );
+            VECTOR2I     end = PointAlongEdge( edge, aTo );
 
-                    if( edge.isArc )
-                        piece.arc = SHAPE_ARC( start, PointAlongEdge( edge, ( aFrom + aTo ) / 2 ), end, 0 );
-                    else
-                        piece.seg = SEG( start, end );
+            if( edge.isArc )
+                piece.arc = SHAPE_ARC( start, PointAlongEdge( edge, ( aFrom + aTo ) / 2 ), end, 0 );
+            else
+                piece.seg = SEG( start, end );
 
-                    return piece;
-                };
+            return piece;
+        };
 
-        auto classify =
-                [&]( size_t aPiece )
-                {
-                    OUTLINE_EDGE piece = subEdge( cuts[aPiece], cuts[aPiece + 1] );
-                    VECTOR2I     mid = PointAlongEdge( edge, ( cuts[aPiece] + cuts[aPiece + 1] ) / 2 );
-                    bool         keep = nearCutter( mid ) ? aMaterial && BoundsMaterial( piece, 0.5, *aMaterial )
-                                                          : aRegion.Contains( mid ) == aKeepInside;
+        auto classify = [&]( size_t aPiece )
+        {
+            OUTLINE_EDGE piece = subEdge( cuts[aPiece], cuts[aPiece + 1] );
+            VECTOR2I     mid = PointAlongEdge( edge, ( cuts[aPiece] + cuts[aPiece + 1] ) / 2 );
+            bool         keep = nearCutter( mid ) ? aMaterial && BoundsMaterial( piece, 0.5, *aMaterial )
+                                                  : aRegion.Contains( mid ) == aKeepInside;
 
-                    return keep ? SIDE::KEEP : SIDE::DROP;
-                };
+            return keep ? SIDE::KEEP : SIDE::DROP;
+        };
 
-        auto span =
-                [&]( size_t aFrom, size_t aTo )
-                {
-                    return PointAlongEdge( edge, cuts[aFrom] ).Distance( PointAlongEdge( edge, cuts[aTo] ) );
-                };
+        auto span = [&]( size_t aFrom, size_t aTo )
+        {
+            return PointAlongEdge( edge, cuts[aFrom] ).Distance( PointAlongEdge( edge, cuts[aTo] ) );
+        };
 
         std::vector<SIDE> sides;
 
@@ -2611,8 +2583,8 @@ std::vector<OUTLINE_EDGE> ClipOutlineEdges( const std::vector<OUTLINE_EDGE>&    
             // A short run joins a kept neighbour, while a long run of short pieces is still a real span
             if( hasNeighbour && span( i, j ) <= onCutter )
             {
-                bool nextToKept = ( i > 0 && sides[i - 1] == SIDE::KEEP )
-                                  || ( j < sides.size() && sides[j] == SIDE::KEEP );
+                bool nextToKept =
+                        ( i > 0 && sides[i - 1] == SIDE::KEEP ) || ( j < sides.size() && sides[j] == SIDE::KEEP );
 
                 for( size_t k = i; k < j; k++ )
                     sides[k] = nextToKept ? SIDE::KEEP : SIDE::DROP;
@@ -2671,7 +2643,7 @@ void ALTIUM_PCB::HelperFinishBoardOutline()
     if( board.PointCount() >= 3 )
         region.AddOutline( board );
 
-    std::vector<SHAPE_LINE_CHAIN> separate;
+    std::vector<SHAPE_LINE_CHAIN>        separate;
     std::vector<const SHAPE_LINE_CHAIN*> applied = { &board };
 
     // The cutouts must keep their addresses while they are referenced
@@ -2731,17 +2703,17 @@ void ALTIUM_PCB::HelperFinishBoardOutline()
 
     if( m_outlineJogCount > 0 && m_reporter )
     {
-        m_reporter->Report( wxString::Format( _( "%d tiny jogs in the board outline were removed; the largest "
-                                                 "moved an outline end by %s." ),
-                                              m_outlineJogCount,
-                                              wxString::FromCDouble( pcbIUScale.IUTomm( m_outlineJogLargest ), 4 )
-                                                      + wxS( " mm" ) ),
-                            RPT_SEVERITY_WARNING );
+        m_reporter->Report(
+                wxString::Format( _( "%d tiny jogs in the board outline were removed; the largest "
+                                     "moved an outline end by %s." ),
+                                  m_outlineJogCount,
+                                  wxString::FromCDouble( pcbIUScale.IUTomm( m_outlineJogLargest ), 4 ) + wxS( " mm" ) ),
+                RPT_SEVERITY_WARNING );
     }
 }
 
 
-void ALTIUM_PCB::ParseClasses6Data( const ALTIUM_PCB_COMPOUND_FILE&     aAltiumPcbFile,
+void ALTIUM_PCB::ParseClasses6Data( const ALTIUM_PCB_COMPOUND_FILE& aAltiumPcbFile,
                                     const CFB::COMPOUND_FILE_ENTRY* aEntry )
 {
     if( m_progressReporter )
@@ -2779,7 +2751,8 @@ void ALTIUM_PCB::ParseClasses6Data( const ALTIUM_PCB_COMPOUND_FILE&     aAltiumP
                 {
                     wxString msg;
                     msg.Printf( _( "More than one Altium netclass with name '%s' found. "
-                                   "Only the first one will be imported." ), elem.name );
+                                   "Only the first one will be imported." ),
+                                elem.name );
                     m_reporter->Report( msg, RPT_SEVERITY_ERROR );
                 }
             }
@@ -2862,15 +2835,15 @@ void ALTIUM_PCB::ParseComponents6Data( const ALTIUM_PCB_COMPOUND_FILE& aAltiumPc
 
         footprint->SetReference( reference );
 
-        KIID id = AltiumUniqueIdToKiid( elem.sourceUniqueID );
-        KIID pathid( elem.sourceHierachicalPath );
+        KIID      id = AltiumUniqueIdToKiid( elem.sourceUniqueID );
+        KIID      pathid( elem.sourceHierachicalPath );
         KIID_PATH path;
         path.push_back( pathid );
         path.push_back( id );
 
         footprint->SetPath( path );
         footprint->SetSheetname( elem.sourceHierachicalPath );
-        footprint->SetSheetfile( elem.sourceHierachicalPath + wxT( ".kicad_sch" ));
+        footprint->SetSheetfile( elem.sourceHierachicalPath + wxT( ".kicad_sch" ) );
 
         footprint->SetLocked( elem.locked );
         footprint->Reference().SetVisible( elem.nameon );
@@ -2901,8 +2874,7 @@ double normalizeAngleDegrees( double Angle, double aMin, double aMax )
 
 
 void ALTIUM_PCB::ConvertComponentBody6ToFootprintItem( const ALTIUM_PCB_COMPOUND_FILE& aAltiumPcbFile,
-                                                       FOOTPRINT* aFootprint,
-                                                       const ACOMPONENTBODY6& aElem )
+                                                       FOOTPRINT* aFootprint, const ACOMPONENTBODY6& aElem )
 {
     if( m_progressReporter )
         m_progressReporter->Report( _( "Loading component 3D models..." ) );
@@ -2917,8 +2889,8 @@ void ALTIUM_PCB::ConvertComponentBody6ToFootprintItem( const ALTIUM_PCB_COMPOUND
         {
             if( m_reporter )
             {
-                m_reporter->Report( wxString::Format( wxT( "Model %s not found for footprint %s" ),
-                                                      aElem.modelId, aFootprint->GetReference() ),
+                m_reporter->Report( wxString::Format( wxT( "Model %s not found for footprint %s" ), aElem.modelId,
+                                                      aFootprint->GetReference() ),
                                     RPT_SEVERITY_ERROR );
             }
 
@@ -2956,7 +2928,7 @@ void ALTIUM_PCB::ConvertComponentBody6ToFootprintItem( const ALTIUM_PCB_COMPOUND
     if( aFootprint->IsFlipped() )
     {
         modelSettings.m_Offset.y = -modelSettings.m_Offset.y;
-        orientation              = -orientation;
+        orientation = -orientation;
     }
 
     VECTOR3D modelRotation( aElem.modelRotation );
@@ -2973,16 +2945,15 @@ void ALTIUM_PCB::ConvertComponentBody6ToFootprintItem( const ALTIUM_PCB_COMPOUND
 
     modelSettings.m_Rotation.x = normalizeAngleDegrees( -modelRotation.x, -180, 180 );
     modelSettings.m_Rotation.y = normalizeAngleDegrees( -modelRotation.y, -180, 180 );
-    modelSettings.m_Rotation.z = normalizeAngleDegrees( -modelRotation.z + aElem.rotation
-                                                                         + orientation.AsDegrees(),
-                                                                           -180, 180 );
+    modelSettings.m_Rotation.z =
+            normalizeAngleDegrees( -modelRotation.z + aElem.rotation + orientation.AsDegrees(), -180, 180 );
     modelSettings.m_Opacity = aElem.body_opacity_3d;
 
     aFootprint->Models().push_back( modelSettings );
 }
 
 
-void ALTIUM_PCB::ParseComponentsBodies6Data( const ALTIUM_PCB_COMPOUND_FILE&     aAltiumPcbFile,
+void ALTIUM_PCB::ParseComponentsBodies6Data( const ALTIUM_PCB_COMPOUND_FILE& aAltiumPcbFile,
                                              const CFB::COMPOUND_FILE_ENTRY* aEntry )
 {
     if( m_progressReporter )
@@ -3010,8 +2981,7 @@ void ALTIUM_PCB::ParseComponentsBodies6Data( const ALTIUM_PCB_COMPOUND_FILE&    
         {
             THROW_IO_ERRORF( wxT( "ComponentsBodies6 stream tries to access component id %d of %zu existing "
                                   "components" ),
-                             elem.component,
-                             m_components.size() );
+                             elem.component, m_components.size() );
         }
 
         FOOTPRINT* footprint = m_components.at( elem.component );
@@ -3027,7 +2997,8 @@ void ALTIUM_PCB::ParseComponentsBodies6Data( const ALTIUM_PCB_COMPOUND_FILE&    
                 {
                     wxString msg;
                     msg.Printf( wxT( "ComponentsBodies6 stream tries to access model id %s which "
-                                     "does not exist" ), elem.modelId );
+                                     "does not exist" ),
+                                elem.modelId );
                     m_reporter->Report( msg, RPT_SEVERITY_ERROR );
                 }
 
@@ -3065,10 +3036,8 @@ void ALTIUM_PCB::ParseComponentsBodies6Data( const ALTIUM_PCB_COMPOUND_FILE&    
         }
         VECTOR2I fpPosition = footprint->GetPosition();
 
-        modelSettings.m_Offset.x =
-                pcbIUScale.IUTomm( KiROUND( elem.modelPosition.x - fpPosition.x ) );
-        modelSettings.m_Offset.y =
-                -pcbIUScale.IUTomm( KiROUND( elem.modelPosition.y - fpPosition.y ) );
+        modelSettings.m_Offset.x = pcbIUScale.IUTomm( KiROUND( elem.modelPosition.x - fpPosition.x ) );
+        modelSettings.m_Offset.y = -pcbIUScale.IUTomm( KiROUND( elem.modelPosition.y - fpPosition.y ) );
         modelSettings.m_Offset.z = pcbIUScale.IUTomm( KiROUND( elem.modelPosition.z ) );
 
         EDA_ANGLE orientation = footprint->GetOrientation();
@@ -3076,7 +3045,7 @@ void ALTIUM_PCB::ParseComponentsBodies6Data( const ALTIUM_PCB_COMPOUND_FILE&    
         if( footprint->IsFlipped() )
         {
             modelSettings.m_Offset.y = -modelSettings.m_Offset.y;
-            orientation              = -orientation;
+            orientation = -orientation;
         }
 
         if( ( elem.body_projection == 1 ) != footprint->IsFlipped() )
@@ -3085,17 +3054,15 @@ void ALTIUM_PCB::ParseComponentsBodies6Data( const ALTIUM_PCB_COMPOUND_FILE&    
             elem.modelRotation.z = -elem.modelRotation.z;
 
             modelSettings.m_Offset.z =
-                    -pcbIUScale.IUTomm( m_board->GetDesignSettings().GetBoardThickness() )
-                    - modelSettings.m_Offset.z;
+                    -pcbIUScale.IUTomm( m_board->GetDesignSettings().GetBoardThickness() ) - modelSettings.m_Offset.z;
         }
 
         RotatePoint( &modelSettings.m_Offset.x, &modelSettings.m_Offset.y, orientation );
 
         modelSettings.m_Rotation.x = normalizeAngleDegrees( -elem.modelRotation.x, -180, 180 );
         modelSettings.m_Rotation.y = normalizeAngleDegrees( -elem.modelRotation.y, -180, 180 );
-        modelSettings.m_Rotation.z = normalizeAngleDegrees( -elem.modelRotation.z + elem.rotation
-                                                                                  + orientation.AsDegrees(),
-                                                                                   -180, 180 );
+        modelSettings.m_Rotation.z =
+                normalizeAngleDegrees( -elem.modelRotation.z + elem.rotation + orientation.AsDegrees(), -180, 180 );
 
         modelSettings.m_Opacity = elem.body_opacity_3d;
 
@@ -3150,8 +3117,8 @@ void ALTIUM_PCB::HelperParseDimensions6Linear( const ADIMENSION6& aElem )
          * intersect it with REFERENCE1POINT pointing the same direction as REFERENCE0POINT -> XY1.
          * This should give us a valid measurement point where we can place the drawsegment.
          */
-        VECTOR2I     direction             = aElem.xy1 - referencePoint0;
-        VECTOR2I     referenceDiff         = referencePoint1 - referencePoint0;
+        VECTOR2I     direction = aElem.xy1 - referencePoint0;
+        VECTOR2I     referenceDiff = referencePoint1 - referencePoint0;
         VECTOR2I     directionNormalVector = direction.Perpendicular();
         SEG          segm1( referencePoint0, referencePoint0 + directionNormalVector );
         SEG          segm2( referencePoint1, referencePoint1 + direction );
@@ -3197,7 +3164,7 @@ void ALTIUM_PCB::HelperParseDimensions6Linear( const ADIMENSION6& aElem )
     dimension->SetTextSize( VECTOR2I( aElem.textheight, aElem.textheight ) );
     dimension->SetItalic( aElem.textitalic );
 
-#if 0  // we don't currently support bold; map to thicker text
+#if 0 // we don't currently support bold; map to thicker text
     dimension->Text().SetBold( aElem.textbold );
 #else
     if( aElem.textbold )
@@ -3206,18 +3173,18 @@ void ALTIUM_PCB::HelperParseDimensions6Linear( const ADIMENSION6& aElem )
 
     switch( aElem.textunit )
     {
-    case ALTIUM_UNIT::INCH: dimension->SetUnits( EDA_UNITS::INCH );   break;
+    case ALTIUM_UNIT::INCH: dimension->SetUnits( EDA_UNITS::INCH ); break;
     case ALTIUM_UNIT::MILS: dimension->SetUnits( EDA_UNITS::MILS ); break;
-    case ALTIUM_UNIT::MM:   dimension->SetUnits( EDA_UNITS::MM );   break;
-    case ALTIUM_UNIT::CM:   dimension->SetUnits( EDA_UNITS::MM );   break;
-    default:                                                        break;
+    case ALTIUM_UNIT::MM: dimension->SetUnits( EDA_UNITS::MM ); break;
+    case ALTIUM_UNIT::CM: dimension->SetUnits( EDA_UNITS::MM ); break;
+    default: break;
     }
 
     m_board->Add( dimension.release(), ADD_MODE::APPEND );
 }
 
 
-void ALTIUM_PCB::HelperParseDimensions6Radial(const ADIMENSION6 &aElem)
+void ALTIUM_PCB::HelperParseDimensions6Radial( const ADIMENSION6& aElem )
 {
     if( aElem.referencePoint.size() < 2 )
         THROW_IO_ERROR( wxT( "Not enough reference points for radial dimension object" ) );
@@ -3257,19 +3224,18 @@ void ALTIUM_PCB::HelperParseDimensions6Radial(const ADIMENSION6 &aElem)
 
     switch( aElem.textunit )
     {
-    case ALTIUM_UNIT::INCH: dimension->SetUnits( EDA_UNITS::INCH );   break;
+    case ALTIUM_UNIT::INCH: dimension->SetUnits( EDA_UNITS::INCH ); break;
     case ALTIUM_UNIT::MILS: dimension->SetUnits( EDA_UNITS::MILS ); break;
-    case ALTIUM_UNIT::MM:   dimension->SetUnits( EDA_UNITS::MM );   break;
-    case ALTIUM_UNIT::CM:   dimension->SetUnits( EDA_UNITS::MM );   break;
-    default:                                                        break;
+    case ALTIUM_UNIT::MM: dimension->SetUnits( EDA_UNITS::MM ); break;
+    case ALTIUM_UNIT::CM: dimension->SetUnits( EDA_UNITS::MM ); break;
+    default: break;
     }
 
     if( aElem.textPoint.empty() )
     {
         if( m_reporter )
         {
-            m_reporter->Report( wxT( "No text position present for leader dimension object" ),
-                                RPT_SEVERITY_ERROR );
+            m_reporter->Report( wxT( "No text position present for leader dimension object" ), RPT_SEVERITY_ERROR );
         }
 
         return;
@@ -3280,7 +3246,7 @@ void ALTIUM_PCB::HelperParseDimensions6Radial(const ADIMENSION6 &aElem)
     dimension->SetTextSize( VECTOR2I( aElem.textheight, aElem.textheight ) );
     dimension->SetItalic( aElem.textitalic );
 
-#if 0  // we don't currently support bold; map to thicker text
+#if 0 // we don't currently support bold; map to thicker text
     dimension->SetBold( aElem.textbold );
 #else
     if( aElem.textbold )
@@ -3380,8 +3346,7 @@ void ALTIUM_PCB::HelperParseDimensions6Leader( const ADIMENSION6& aElem )
     {
         if( m_reporter )
         {
-            m_reporter->Report( wxT( "No text position present for leader dimension object" ),
-                                RPT_SEVERITY_ERROR );
+            m_reporter->Report( wxT( "No text position present for leader dimension object" ), RPT_SEVERITY_ERROR );
         }
 
         return;
@@ -3465,7 +3430,7 @@ void ALTIUM_PCB::HelperParseDimensions6Center( const ADIMENSION6& aElem )
 }
 
 
-void ALTIUM_PCB::ParseDimensions6Data( const ALTIUM_PCB_COMPOUND_FILE&     aAltiumPcbFile,
+void ALTIUM_PCB::ParseDimensions6Data( const ALTIUM_PCB_COMPOUND_FILE& aAltiumPcbFile,
                                        const CFB::COMPOUND_FILE_ENTRY* aEntry )
 {
     if( m_progressReporter )
@@ -3480,9 +3445,7 @@ void ALTIUM_PCB::ParseDimensions6Data( const ALTIUM_PCB_COMPOUND_FILE&     aAlti
 
         switch( elem.kind )
         {
-        case ALTIUM_DIMENSION_KIND::LINEAR:
-            HelperParseDimensions6Linear( elem );
-            break;
+        case ALTIUM_DIMENSION_KIND::LINEAR: HelperParseDimensions6Linear( elem ); break;
         case ALTIUM_DIMENSION_KIND::ANGULAR:
             if( m_reporter )
             {
@@ -3490,12 +3453,8 @@ void ALTIUM_PCB::ParseDimensions6Data( const ALTIUM_PCB_COMPOUND_FILE&     aAlti
                                     RPT_SEVERITY_INFO );
             }
             break;
-        case ALTIUM_DIMENSION_KIND::RADIAL:
-            HelperParseDimensions6Radial( elem );
-            break;
-        case ALTIUM_DIMENSION_KIND::LEADER:
-            HelperParseDimensions6Leader( elem );
-            break;
+        case ALTIUM_DIMENSION_KIND::RADIAL: HelperParseDimensions6Radial( elem ); break;
+        case ALTIUM_DIMENSION_KIND::LEADER: HelperParseDimensions6Leader( elem ); break;
         case ALTIUM_DIMENSION_KIND::DATUM:
             if( m_reporter )
             {
@@ -3511,9 +3470,7 @@ void ALTIUM_PCB::ParseDimensions6Data( const ALTIUM_PCB_COMPOUND_FILE&     aAlti
                                     RPT_SEVERITY_INFO );
             }
             break;
-        case ALTIUM_DIMENSION_KIND::CENTER:
-            HelperParseDimensions6Center( elem );
-            break;
+        case ALTIUM_DIMENSION_KIND::CENTER: HelperParseDimensions6Center( elem ); break;
         case ALTIUM_DIMENSION_KIND::LINEAR_DIAMETER:
             if( m_reporter )
             {
@@ -3544,9 +3501,8 @@ void ALTIUM_PCB::ParseDimensions6Data( const ALTIUM_PCB_COMPOUND_FILE&     aAlti
 }
 
 
-void ALTIUM_PCB::ParseModelsData( const ALTIUM_PCB_COMPOUND_FILE&     aAltiumPcbFile,
-                                  const CFB::COMPOUND_FILE_ENTRY* aEntry,
-                                  const std::vector<std::string>& aRootDir )
+void ALTIUM_PCB::ParseModelsData( const ALTIUM_PCB_COMPOUND_FILE& aAltiumPcbFile,
+                                  const CFB::COMPOUND_FILE_ENTRY* aEntry, const std::vector<std::string>& aRootDir )
 {
     if( m_progressReporter )
         m_progressReporter->Report( _( "Loading 3D models..." ) );
@@ -3568,7 +3524,7 @@ void ALTIUM_PCB::ParseModelsData( const ALTIUM_PCB_COMPOUND_FILE&     aAltiumPcb
         stepPath.emplace_back( std::to_string( idx ) );
 
         bool     validName = !elem.name.IsEmpty() && elem.name.IsAscii()
-                                && wxString::npos == elem.name.find_first_of( invalidChars );
+                             && wxString::npos == elem.name.find_first_of( invalidChars );
         wxString storageName = validName ? elem.name : wxString::Format( wxT( "model_%d" ), idx );
 
         idx++;
@@ -3591,12 +3547,11 @@ void ALTIUM_PCB::ParseModelsData( const ALTIUM_PCB_COMPOUND_FILE&     aAltiumPcb
         std::vector<char> stepContent( stepSize );
 
         // read file into buffer
-        aAltiumPcbFile.GetCompoundFileReader().ReadFile( stepEntry, 0, stepContent.data(),
-                                                         stepSize );
+        aAltiumPcbFile.GetCompoundFileReader().ReadFile( stepEntry, 0, stepContent.data(), stepSize );
 
-        m_EmbeddedModels.insert( std::make_pair(
-                elem.id, ALTIUM_EMBEDDED_MODEL_DATA( storageName, elem.rotation, elem.z_offset,
-                                                     std::move( stepContent ) ) ) );
+        m_EmbeddedModels.insert(
+                std::make_pair( elem.id, ALTIUM_EMBEDDED_MODEL_DATA( storageName, elem.rotation, elem.z_offset,
+                                                                     std::move( stepContent ) ) ) );
     }
 
     // Append _<index> to duplicate filenames
@@ -3732,7 +3687,7 @@ wxString ALTIUM_PCB::SchematicCasedNetName( const wxString& aNetName ) const
 }
 
 
-void ALTIUM_PCB::ParseNets6Data( const ALTIUM_PCB_COMPOUND_FILE&     aAltiumPcbFile,
+void ALTIUM_PCB::ParseNets6Data( const ALTIUM_PCB_COMPOUND_FILE& aAltiumPcbFile,
                                  const CFB::COMPOUND_FILE_ENTRY* aEntry )
 {
     if( m_progressReporter )
@@ -3773,7 +3728,7 @@ void ALTIUM_PCB::ParseNets6Data( const ALTIUM_PCB_COMPOUND_FILE&     aAltiumPcbF
         THROW_IO_ERROR( wxT( "Nets6 stream is not fully parsed" ) );
 }
 
-void ALTIUM_PCB::ParsePolygons6Data( const ALTIUM_PCB_COMPOUND_FILE&     aAltiumPcbFile,
+void ALTIUM_PCB::ParsePolygons6Data( const ALTIUM_PCB_COMPOUND_FILE& aAltiumPcbFile,
                                      const CFB::COMPOUND_FILE_ENTRY* aEntry )
 {
     if( m_progressReporter )
@@ -3791,8 +3746,7 @@ void ALTIUM_PCB::ParsePolygons6Data( const ALTIUM_PCB_COMPOUND_FILE&     aAltium
             m_reporter->Report( wxString::Format( _( "Polygon on layer '%s' has %d vertices "
                                                      "outside the coordinate range; they were "
                                                      "dropped." ),
-                                                  LayerName( GetKicadLayer( elem.layer ) ),
-                                                  elem.discardedVertices ),
+                                                  LayerName( GetKicadLayer( elem.layer ) ), elem.discardedVertices ),
                                 RPT_SEVERITY_ERROR );
         }
 
@@ -3820,8 +3774,7 @@ void ALTIUM_PCB::ParsePolygons6Data( const ALTIUM_PCB_COMPOUND_FILE&     aAltium
         if( elem.hatchstyle != ALTIUM_POLYGON_HATCHSTYLE::SOLID )
         {
             // Altium "Hatched" or "None" polygon outlines have thickness, convert it to KiCad's representation.
-            outline.Inflate( elem.trackwidth / 2, CORNER_STRATEGY::CHAMFER_ACUTE_CORNERS,
-                             ARC_HIGH_DEF, true );
+            outline.Inflate( elem.trackwidth / 2, CORNER_STRATEGY::CHAMFER_ACUTE_CORNERS, ARC_HIGH_DEF, true );
         }
 
         if( outline.OutlineCount() != 1 && m_reporter )
@@ -3835,7 +3788,7 @@ void ALTIUM_PCB::ParsePolygons6Data( const ALTIUM_PCB_COMPOUND_FILE&     aAltium
         if( outline.OutlineCount() == 0 )
             continue;
 
-        std::unique_ptr<ZONE> zone = std::make_unique<ZONE>(m_board);
+        std::unique_ptr<ZONE> zone = std::make_unique<ZONE>( m_board );
 
         // Be sure to set the zone layer before setting the net code
         // so that we know that this is a copper zone and so needs a valid net code.
@@ -3851,9 +3804,9 @@ void ALTIUM_PCB::ParsePolygons6Data( const ALTIUM_PCB_COMPOUND_FILE&     aAltium
 
         const ARULE6* planeClearanceRule = GetRuleForPolygon( ALTIUM_RULE_KIND::PLANE_CLEARANCE );
         const ARULE6* zoneClearanceRule = GetRuleForPolygon( ALTIUM_RULE_KIND::CLEARANCE );
-        int planeLayers = 0;
-        int signalLayers = 0;
-        int clearance = 0;
+        int           planeLayers = 0;
+        int           signalLayers = 0;
+        int           clearance = 0;
 
         for( PCB_LAYER_ID layer : zone->GetLayerSet() )
         {
@@ -3881,23 +3834,16 @@ void ALTIUM_PCB::ParsePolygons6Data( const ALTIUM_PCB_COMPOUND_FILE&     aAltium
         {
             switch( polygonConnectRule->polygonconnectStyle )
             {
-            case ALTIUM_CONNECT_STYLE::DIRECT:
-                zone->SetPadConnection( ZONE_CONNECTION::FULL );
-                break;
+            case ALTIUM_CONNECT_STYLE::DIRECT: zone->SetPadConnection( ZONE_CONNECTION::FULL ); break;
 
-            case ALTIUM_CONNECT_STYLE::NONE:
-                zone->SetPadConnection( ZONE_CONNECTION::NONE );
-                break;
+            case ALTIUM_CONNECT_STYLE::NONE: zone->SetPadConnection( ZONE_CONNECTION::NONE ); break;
 
             default:
-            case ALTIUM_CONNECT_STYLE::RELIEF:
-                zone->SetPadConnection( ZONE_CONNECTION::THERMAL );
-                break;
+            case ALTIUM_CONNECT_STYLE::RELIEF: zone->SetPadConnection( ZONE_CONNECTION::THERMAL ); break;
             }
 
             // TODO: correct variables?
-            zone->SetThermalReliefSpokeWidth(
-                    polygonConnectRule->polygonconnectReliefconductorwidth );
+            zone->SetThermalReliefSpokeWidth( polygonConnectRule->polygonconnectReliefconductorwidth );
             zone->SetThermalReliefGap( polygonConnectRule->polygonconnectAirgapwidth );
 
             if( polygonConnectRule->polygonconnectReliefconductorwidth < zone->GetMinThickness() )
@@ -3912,7 +3858,7 @@ void ALTIUM_PCB::ParsePolygons6Data( const ALTIUM_PCB_COMPOUND_FILE&     aAltium
             // check if this is the outer zone by simply comparing the BBOX
             const auto& outer_plane = m_outer_plane.find( elem.layer );
             if( outer_plane == m_outer_plane.end()
-                    || zone->GetBoundingBox().Contains( outer_plane->second->GetBoundingBox() ) )
+                || zone->GetBoundingBox().Contains( outer_plane->second->GetBoundingBox() ) )
             {
                 m_outer_plane[elem.layer] = zone.get();
             }
@@ -3920,11 +3866,10 @@ void ALTIUM_PCB::ParsePolygons6Data( const ALTIUM_PCB_COMPOUND_FILE&     aAltium
 
         // A hatch whose tracks are as wide as its grid leaves no gap: Altium pours it solid, and
         // a zero hatch gap would have KiCad's filler draw an endless grid
-        bool isSolidHatch = elem.hatchstyle != ALTIUM_POLYGON_HATCHSTYLE::NONE
-                            && elem.gridsize <= elem.trackwidth;
+        bool isSolidHatch = elem.hatchstyle != ALTIUM_POLYGON_HATCHSTYLE::NONE && elem.gridsize <= elem.trackwidth;
 
-        if( elem.hatchstyle != ALTIUM_POLYGON_HATCHSTYLE::SOLID
-                && elem.hatchstyle != ALTIUM_POLYGON_HATCHSTYLE::UNKNOWN && !isSolidHatch )
+        if( elem.hatchstyle != ALTIUM_POLYGON_HATCHSTYLE::SOLID && elem.hatchstyle != ALTIUM_POLYGON_HATCHSTYLE::UNKNOWN
+            && !isSolidHatch )
         {
             zone->SetFillMode( ZONE_FILL_MODE::HATCH_PATTERN );
             zone->SetHatchThickness( elem.trackwidth );
@@ -3944,8 +3889,7 @@ void ALTIUM_PCB::ParsePolygons6Data( const ALTIUM_PCB_COMPOUND_FILE&     aAltium
                 zone->SetHatchOrientation( ANGLE_45 );
         }
 
-        zone->SetBorderDisplayStyle( ZONE_BORDER_DISPLAY_STYLE::DIAGONAL_EDGE,
-                                     ZONE::GetDefaultHatchPitch(), true );
+        zone->SetBorderDisplayStyle( ZONE_BORDER_DISPLAY_STYLE::DIAGONAL_EDGE, ZONE::GetDefaultHatchPitch(), true );
 
         m_polygons.emplace_back( zone.get() );
         m_board->Add( zone.release(), ADD_MODE::APPEND );
@@ -3963,11 +3907,10 @@ void ALTIUM_PCB::HelperSetZonePrioritiesFromFills()
     const double minOwnedArea = 1.0;
     const double maxLoserShare = 0.1;
 
-    auto areaMm2 =
-            []( SHAPE_POLY_SET& aPolys )
-            {
-                return aPolys.Area() / ( pcbIUScale.IU_PER_MM * pcbIUScale.IU_PER_MM );
-            };
+    auto areaMm2 = []( SHAPE_POLY_SET& aPolys )
+    {
+        return aPolys.Area() / ( pcbIUScale.IU_PER_MM * pcbIUScale.IU_PER_MM );
+    };
 
     std::vector<ZONE*> zones;
 
@@ -3989,8 +3932,7 @@ void ALTIUM_PCB::HelperSetZonePrioritiesFromFills()
             if( a->GetNetCode() == b->GetNetCode() )
                 continue;
 
-            for( PCB_LAYER_ID layer :
-                 LSET( a->GetLayerSet() & b->GetLayerSet() & LSET::AllCuMask() ).Seq() )
+            for( PCB_LAYER_ID layer : LSET( a->GetLayerSet() & b->GetLayerSet() & LSET::AllCuMask() ).Seq() )
             {
                 if( !a->HasFilledPolysForLayer( layer ) || !b->HasFilledPolysForLayer( layer ) )
                     continue;
@@ -4038,7 +3980,7 @@ void ALTIUM_PCB::HelperSetZonePrioritiesFromFills()
 }
 
 
-void ALTIUM_PCB::ParseRules6Data( const ALTIUM_PCB_COMPOUND_FILE&     aAltiumPcbFile,
+void ALTIUM_PCB::ParseRules6Data( const ALTIUM_PCB_COMPOUND_FILE& aAltiumPcbFile,
                                   const CFB::COMPOUND_FILE_ENTRY* aEntry )
 {
     if( m_progressReporter )
@@ -4168,7 +4110,7 @@ void ALTIUM_PCB::ParseRules6Data( const ALTIUM_PCB_COMPOUND_FILE&     aAltiumPcb
         THROW_IO_ERROR( wxT( "Rules6 stream is not fully parsed" ) );
 }
 
-void ALTIUM_PCB::ParseBoardRegionsData( const ALTIUM_PCB_COMPOUND_FILE&     aAltiumPcbFile,
+void ALTIUM_PCB::ParseBoardRegionsData( const ALTIUM_PCB_COMPOUND_FILE& aAltiumPcbFile,
                                         const CFB::COMPOUND_FILE_ENTRY* aEntry )
 {
     if( m_progressReporter )
@@ -4188,7 +4130,7 @@ void ALTIUM_PCB::ParseBoardRegionsData( const ALTIUM_PCB_COMPOUND_FILE&     aAlt
         THROW_IO_ERROR( wxT( "BoardRegions stream is not fully parsed" ) );
 }
 
-void ALTIUM_PCB::ParseShapeBasedRegions6Data( const ALTIUM_PCB_COMPOUND_FILE&     aAltiumPcbFile,
+void ALTIUM_PCB::ParseShapeBasedRegions6Data( const ALTIUM_PCB_COMPOUND_FILE& aAltiumPcbFile,
                                               const CFB::COMPOUND_FILE_ENTRY* aEntry )
 {
     if( m_progressReporter )
@@ -4202,14 +4144,13 @@ void ALTIUM_PCB::ParseShapeBasedRegions6Data( const ALTIUM_PCB_COMPOUND_FILE&   
         checkpoint();
         AREGION6 elem( reader, true );
 
-        if( elem.component == ALTIUM_COMPONENT_NONE
-            || elem.kind == ALTIUM_REGION_KIND::BOARD_CUTOUT )
+        if( elem.component == ALTIUM_COMPONENT_NONE || elem.kind == ALTIUM_REGION_KIND::BOARD_CUTOUT )
         {
             // TODO: implement all different types for footprints
             ConvertShapeBasedRegions6ToBoardItem( elem, primitiveIndex );
         }
-        else if( elem.kind == ALTIUM_REGION_KIND::COPPER && elem.polygon == ALTIUM_POLYGON_NONE
-                 && !elem.is_keepout && elem.net != ALTIUM_NET_UNCONNECTED )
+        else if( elem.kind == ALTIUM_REGION_KIND::COPPER && elem.polygon == ALTIUM_POLYGON_NONE && !elem.is_keepout
+                 && elem.net != ALTIUM_NET_UNCONNECTED )
         {
             ConvertShapeBasedRegions6ToFootprintCopper( HelperGetFootprint( elem.component ), elem, primitiveIndex,
                                                         elem.net );
@@ -4311,8 +4252,7 @@ void ALTIUM_PCB::ConvertShapeBasedRegions6ToBoardItem( const AREGION6& aElem, co
 
         HelperSetZoneLayers( *zone, aElem.layer );
 
-        zone->SetBorderDisplayStyle( ZONE_BORDER_DISPLAY_STYLE::DIAGONAL_EDGE,
-                                     ZONE::GetDefaultHatchPitch(), true );
+        zone->SetBorderDisplayStyle( ZONE_BORDER_DISPLAY_STYLE::DIAGONAL_EDGE, ZONE::GetDefaultHatchPitch(), true );
 
         m_board->Add( zone.release(), ADD_MODE::APPEND );
     }
@@ -4408,9 +4348,8 @@ void ALTIUM_PCB::ConvertShapeBasedRegions6ToBoardItem( const AREGION6& aElem, co
 }
 
 
-void ALTIUM_PCB::ConvertShapeBasedRegions6ToFootprintItem( FOOTPRINT*      aFootprint,
-                                                           const AREGION6& aElem,
-                                                           const int       aPrimitiveIndex )
+void ALTIUM_PCB::ConvertShapeBasedRegions6ToFootprintItem( FOOTPRINT* aFootprint, const AREGION6& aElem,
+                                                           const int aPrimitiveIndex )
 {
     if( aElem.kind == ALTIUM_REGION_KIND::POLYGON_CUTOUT || aElem.is_keepout )
     {
@@ -4446,8 +4385,7 @@ void ALTIUM_PCB::ConvertShapeBasedRegions6ToFootprintItem( FOOTPRINT*      aFoot
 
         HelperSetZoneLayers( *zone, aElem.layer );
 
-        zone->SetBorderDisplayStyle( ZONE_BORDER_DISPLAY_STYLE::DIAGONAL_EDGE,
-                                     ZONE::GetDefaultHatchPitch(), true );
+        zone->SetBorderDisplayStyle( ZONE_BORDER_DISPLAY_STYLE::DIAGONAL_EDGE, ZONE::GetDefaultHatchPitch(), true );
 
         aFootprint->Add( zone.release(), ADD_MODE::APPEND );
     }
@@ -4457,17 +4395,13 @@ void ALTIUM_PCB::ConvertShapeBasedRegions6ToFootprintItem( FOOTPRINT*      aFoot
         {
             for( PCB_LAYER_ID klayer : GetKicadLayersToIterate( aElem.layer ) )
             {
-                ConvertShapeBasedRegions6ToFootprintItemOnLayer( aFootprint, aElem, klayer,
-                                                                 aPrimitiveIndex );
+                ConvertShapeBasedRegions6ToFootprintItemOnLayer( aFootprint, aElem, klayer, aPrimitiveIndex );
             }
         }
     }
-    else if( aElem.kind == ALTIUM_REGION_KIND::DASHED_OUTLINE
-             || aElem.kind == ALTIUM_REGION_KIND::BOARD_CUTOUT )
+    else if( aElem.kind == ALTIUM_REGION_KIND::DASHED_OUTLINE || aElem.kind == ALTIUM_REGION_KIND::BOARD_CUTOUT )
     {
-        PCB_LAYER_ID klayer = aElem.kind == ALTIUM_REGION_KIND::BOARD_CUTOUT
-                                      ? Edge_Cuts
-                                      : GetKicadLayer( aElem.layer );
+        PCB_LAYER_ID klayer = aElem.kind == ALTIUM_REGION_KIND::BOARD_CUTOUT ? Edge_Cuts : GetKicadLayer( aElem.layer );
 
         if( klayer == UNDEFINED_LAYER )
         {
@@ -4531,10 +4465,8 @@ void ALTIUM_PCB::ConvertShapeBasedRegions6ToFootprintItem( FOOTPRINT*      aFoot
             {
                 wxString msg;
                 msg.Printf( _( "Error loading library '%s':\n"
-                           "Footprint %s contains polygon shape of kind %d (not yet supported)." ),
-                        m_library,
-                        m_footprintName,
-                        aElem.kind );
+                               "Footprint %s contains polygon shape of kind %d (not yet supported)." ),
+                            m_library, m_footprintName, aElem.kind );
                 m_reporter->Report( msg, RPT_SEVERITY_ERROR );
             }
         }
@@ -4544,8 +4476,7 @@ void ALTIUM_PCB::ConvertShapeBasedRegions6ToFootprintItem( FOOTPRINT*      aFoot
             {
                 wxString msg;
                 msg.Printf( _( "Footprint %s contains polygon shape of kind %d (not yet supported)." ),
-                        aFootprint->GetReference(),
-                        aElem.kind );
+                            aFootprint->GetReference(), aElem.kind );
                 m_reporter->Report( msg, RPT_SEVERITY_ERROR );
             }
         }
@@ -4628,10 +4559,8 @@ void ALTIUM_PCB::ConvertShapeBasedRegions6ToBoardItemOnLayer( const AREGION6& aE
 }
 
 
-void ALTIUM_PCB::ConvertShapeBasedRegions6ToFootprintItemOnLayer( FOOTPRINT*      aFootprint,
-                                                                  const AREGION6& aElem,
-                                                                  PCB_LAYER_ID    aLayer,
-                                                                  const int       aPrimitiveIndex )
+void ALTIUM_PCB::ConvertShapeBasedRegions6ToFootprintItemOnLayer( FOOTPRINT* aFootprint, const AREGION6& aElem,
+                                                                  PCB_LAYER_ID aLayer, const int aPrimitiveIndex )
 {
     SHAPE_LINE_CHAIN linechain;
     HelperShapeLineChainFromAltiumVertices( linechain, aElem.outline );
@@ -4728,7 +4657,7 @@ void ALTIUM_PCB::ConvertShapeBasedRegions6ToFootprintItemOnLayer( FOOTPRINT*    
 }
 
 
-void ALTIUM_PCB::ParseRegions6Data( const ALTIUM_PCB_COMPOUND_FILE&     aAltiumPcbFile,
+void ALTIUM_PCB::ParseRegions6Data( const ALTIUM_PCB_COMPOUND_FILE& aAltiumPcbFile,
                                     const CFB::COMPOUND_FILE_ENTRY* aEntry )
 {
     if( m_progressReporter )
@@ -4798,7 +4727,7 @@ void ALTIUM_PCB::ParseRegions6Data( const ALTIUM_PCB_COMPOUND_FILE&     aAltiumP
 }
 
 
-void ALTIUM_PCB::ParseArcs6Data( const ALTIUM_PCB_COMPOUND_FILE&     aAltiumPcbFile,
+void ALTIUM_PCB::ParseArcs6Data( const ALTIUM_PCB_COMPOUND_FILE& aAltiumPcbFile,
                                  const CFB::COMPOUND_FILE_ENTRY* aEntry )
 {
     if( m_progressReporter )
@@ -4844,8 +4773,8 @@ void ALTIUM_PCB::ConvertArcs6ToPcbShape( const AARC6& aElem, PCB_SHAPE* aShape )
         EDA_ANGLE includedAngle( aElem.endangle - aElem.startangle, DEGREES_T );
         EDA_ANGLE startAngle( aElem.endangle, DEGREES_T );
 
-        VECTOR2I startOffset = VECTOR2I( KiROUND( startAngle.Cos() * aElem.radius ),
-                                         -KiROUND( startAngle.Sin() * aElem.radius ) );
+        VECTOR2I startOffset =
+                VECTOR2I( KiROUND( startAngle.Cos() * aElem.radius ), -KiROUND( startAngle.Sin() * aElem.radius ) );
 
         aShape->SetCenter( aElem.center );
         aShape->SetStart( aElem.center + startOffset );
@@ -4897,8 +4826,7 @@ void ALTIUM_PCB::ConvertArcs6ToBoardItem( const AARC6& aElem, const int aPrimiti
         return;
     }
 
-    if( aElem.is_keepout || aElem.layer == ALTIUM_LAYER::KEEP_OUT_LAYER
-        || IsAltiumLayerAPlane( aElem.layer ) )
+    if( aElem.is_keepout || aElem.layer == ALTIUM_LAYER::KEEP_OUT_LAYER || IsAltiumLayerAPlane( aElem.layer ) )
     {
         // This is not the actual board item. We can use it to create the polygon for the region
         PCB_SHAPE shape( nullptr );
@@ -4933,18 +4861,16 @@ void ALTIUM_PCB::ConvertArcs6ToBoardItem( const AARC6& aElem, const int aPrimiti
 }
 
 
-void ALTIUM_PCB::ConvertArcs6ToFootprintItem( FOOTPRINT* aFootprint, const AARC6& aElem,
-                                              const int aPrimitiveIndex, const bool aIsBoardImport )
+void ALTIUM_PCB::ConvertArcs6ToFootprintItem( FOOTPRINT* aFootprint, const AARC6& aElem, const int aPrimitiveIndex,
+                                              const bool aIsBoardImport )
 {
     if( aElem.polygon != ALTIUM_POLYGON_NONE )
     {
-        wxFAIL_MSG( wxString::Format( "Altium: Unexpected footprint Arc with polygon id %d",
-                                      aElem.polygon ) );
+        wxFAIL_MSG( wxString::Format( "Altium: Unexpected footprint Arc with polygon id %d", aElem.polygon ) );
         return;
     }
 
-    if( aElem.is_keepout || aElem.layer == ALTIUM_LAYER::KEEP_OUT_LAYER
-        || IsAltiumLayerAPlane( aElem.layer ) )
+    if( aElem.is_keepout || aElem.layer == ALTIUM_LAYER::KEEP_OUT_LAYER || IsAltiumLayerAPlane( aElem.layer ) )
     {
         // This is not the actual board item. We can use it to create the polygon for the region
         PCB_SHAPE shape( nullptr );
@@ -4952,8 +4878,7 @@ void ALTIUM_PCB::ConvertArcs6ToFootprintItem( FOOTPRINT* aFootprint, const AARC6
         ConvertArcs6ToPcbShape( aElem, &shape );
         shape.SetStroke( STROKE_PARAMS( aElem.width, LINE_STYLE::SOLID ) );
 
-        HelperPcpShapeAsFootprintKeepoutRegion( aFootprint, shape, aElem.layer,
-                                                aElem.keepoutrestrictions );
+        HelperPcpShapeAsFootprintKeepoutRegion( aFootprint, shape, aElem.layer, aElem.keepoutrestrictions );
     }
     else
     {
@@ -5011,8 +4936,8 @@ void ALTIUM_PCB::ConvertArcs6ToBoardItemOnLayer( const AARC6& aElem, PCB_LAYER_I
         EDA_ANGLE includedAngle( sweepDegrees, DEGREES_T );
         EDA_ANGLE startAngle( aElem.endangle, DEGREES_T );
 
-        VECTOR2I startOffset = VECTOR2I( KiROUND( startAngle.Cos() * aElem.radius ),
-                                         -KiROUND( startAngle.Sin() * aElem.radius ) );
+        VECTOR2I startOffset =
+                VECTOR2I( KiROUND( startAngle.Cos() * aElem.radius ), -KiROUND( startAngle.Sin() * aElem.radius ) );
 
         auto addArc = [&]( const VECTOR2I& aStart, const EDA_ANGLE& aAngle )
         {
@@ -5047,7 +4972,7 @@ void ALTIUM_PCB::ConvertArcs6ToBoardItemOnLayer( const AARC6& aElem, PCB_LAYER_I
     }
     else
     {
-        std::unique_ptr<PCB_SHAPE> arc = std::make_unique<PCB_SHAPE>(m_board);
+        std::unique_ptr<PCB_SHAPE> arc = std::make_unique<PCB_SHAPE>( m_board );
 
         ConvertArcs6ToPcbShape( aElem, arc.get() );
         arc->SetStroke( STROKE_PARAMS( aElem.width, LINE_STYLE::SOLID ) );
@@ -5058,8 +4983,7 @@ void ALTIUM_PCB::ConvertArcs6ToBoardItemOnLayer( const AARC6& aElem, PCB_LAYER_I
 }
 
 
-void ALTIUM_PCB::ConvertArcs6ToFootprintItemOnLayer( FOOTPRINT* aFootprint, const AARC6& aElem,
-                                                     PCB_LAYER_ID aLayer )
+void ALTIUM_PCB::ConvertArcs6ToFootprintItemOnLayer( FOOTPRINT* aFootprint, const AARC6& aElem, PCB_LAYER_ID aLayer )
 {
     std::unique_ptr<PCB_SHAPE> arc = std::make_unique<PCB_SHAPE>( aFootprint );
 
@@ -5071,7 +4995,7 @@ void ALTIUM_PCB::ConvertArcs6ToFootprintItemOnLayer( FOOTPRINT* aFootprint, cons
 }
 
 
-void ALTIUM_PCB::ParsePads6Data( const ALTIUM_PCB_COMPOUND_FILE&     aAltiumPcbFile,
+void ALTIUM_PCB::ParsePads6Data( const ALTIUM_PCB_COMPOUND_FILE& aAltiumPcbFile,
                                  const CFB::COMPOUND_FILE_ENTRY* aEntry )
 {
     if( m_progressReporter )
@@ -5271,9 +5195,7 @@ void ALTIUM_PCB::ConvertPads6ToFootprintItemOnCopper( FOOTPRINT* aFootprint, con
                     wxString msg;
                     msg.Printf( _( "Error loading library '%s':\n"
                                    "Footprint %s pad %s is not marked as multilayer, but is a TH pad." ),
-                                m_library,
-                                m_footprintName,
-                                aElem.name );
+                                m_library, m_footprintName, aElem.name );
                     m_reporter->Report( msg, RPT_SEVERITY_ERROR );
                 }
             }
@@ -5283,8 +5205,7 @@ void ALTIUM_PCB::ConvertPads6ToFootprintItemOnCopper( FOOTPRINT* aFootprint, con
                 {
                     wxString msg;
                     msg.Printf( _( "Footprint %s pad %s is not marked as multilayer, but is a TH pad." ),
-                                aFootprint->GetReference(),
-                                aElem.name );
+                                aFootprint->GetReference(), aElem.name );
                     m_reporter->Report( msg, RPT_SEVERITY_ERROR );
                 }
             }
@@ -5301,9 +5222,7 @@ void ALTIUM_PCB::ConvertPads6ToFootprintItemOnCopper( FOOTPRINT* aFootprint, con
         {
             switch( aElem.sizeAndShape->holeshape )
             {
-            case ALTIUM_PAD_HOLE_SHAPE::ROUND:
-                wxFAIL_MSG( wxT( "Round holes are handled before the switch" ) );
-                break;
+            case ALTIUM_PAD_HOLE_SHAPE::ROUND: wxFAIL_MSG( wxT( "Round holes are handled before the switch" ) ); break;
 
             case ALTIUM_PAD_HOLE_SHAPE::SQUARE:
             {
@@ -5394,10 +5313,7 @@ void ALTIUM_PCB::ConvertPads6ToFootprintItemOnCopper( FOOTPRINT* aFootprint, con
                         wxString msg;
                         msg.Printf( _( "Error loading library '%s':\n"
                                        "Footprint %s pad %s uses a hole of unknown kind %d." ),
-                                    m_library,
-                                    m_footprintName,
-                                    aElem.name,
-                                    aElem.sizeAndShape->holeshape );
+                                    m_library, m_footprintName, aElem.name, aElem.sizeAndShape->holeshape );
                         m_reporter->Report( msg, RPT_SEVERITY_DEBUG );
                     }
                 }
@@ -5407,9 +5323,7 @@ void ALTIUM_PCB::ConvertPads6ToFootprintItemOnCopper( FOOTPRINT* aFootprint, con
                     {
                         wxString msg;
                         msg.Printf( _( "Footprint %s pad %s uses a hole of unknown kind %d." ),
-                                    aFootprint->GetReference(),
-                                    aElem.name,
-                                    aElem.sizeAndShape->holeshape );
+                                    aFootprint->GetReference(), aElem.name, aElem.sizeAndShape->holeshape );
                         m_reporter->Report( msg, RPT_SEVERITY_DEBUG );
                     }
                 }
@@ -5423,91 +5337,81 @@ void ALTIUM_PCB::ConvertPads6ToFootprintItemOnCopper( FOOTPRINT* aFootprint, con
 
     PADSTACK& ps = pad->Padstack();
 
-    auto setCopperGeometry =
-            [&]( PCB_LAYER_ID aLayer, int aAltiumIdx, ALTIUM_PAD_SHAPE aShape, const VECTOR2I& aSize )
+    auto setCopperGeometry = [&]( PCB_LAYER_ID aLayer, int aAltiumIdx, ALTIUM_PAD_SHAPE aShape, const VECTOR2I& aSize )
+    {
+        bool hasAltiumEntry = aElem.sizeAndShape && aAltiumIdx >= 0 && aAltiumIdx < ALTIUM_PADSTACK_IDX_COUNT;
+
+        ps.SetSize( aSize, aLayer );
+
+        if( aElem.holesize != 0 && hasAltiumEntry )
+            ps.SetOffset( aElem.sizeAndShape->holeoffset[aAltiumIdx], aLayer );
+
+        switch( aShape )
+        {
+        case ALTIUM_PAD_SHAPE::RECT: ps.SetShape( PAD_SHAPE::RECTANGLE, aLayer ); break;
+
+        case ALTIUM_PAD_SHAPE::CIRCLE:
+            if( hasAltiumEntry && aElem.sizeAndShape->alt_shape[aAltiumIdx] == ALTIUM_PAD_SHAPE_ALT::ROUNDRECT )
             {
-                bool hasAltiumEntry = aElem.sizeAndShape && aAltiumIdx >= 0
-                                      && aAltiumIdx < ALTIUM_PADSTACK_IDX_COUNT;
+                ps.SetShape( PAD_SHAPE::ROUNDRECT, aLayer ); // 100 = round, 0 = rectangular
+                double ratio = aElem.sizeAndShape->cornerradius[aAltiumIdx] / 200.;
+                ps.SetRoundRectRadiusRatio( ratio, aLayer );
+            }
+            else if( aSize.x == aSize.y )
+            {
+                ps.SetShape( PAD_SHAPE::CIRCLE, aLayer );
+            }
+            else
+            {
+                ps.SetShape( PAD_SHAPE::OVAL, aLayer );
+            }
 
-                ps.SetSize( aSize, aLayer );
+            break;
 
-                if( aElem.holesize != 0 && hasAltiumEntry )
-                    ps.SetOffset( aElem.sizeAndShape->holeoffset[aAltiumIdx], aLayer );
+        case ALTIUM_PAD_SHAPE::OCTAGONAL:
+            ps.SetShape( PAD_SHAPE::CHAMFERED_RECT, aLayer );
+            ps.SetChamferPositions( RECT_CHAMFER_ALL, aLayer );
+            ps.SetChamferRatio( 0.25, aLayer );
+            break;
 
-                switch( aShape )
+        case ALTIUM_PAD_SHAPE::UNKNOWN:
+        default:
+            if( !m_footprintName.IsEmpty() )
+            {
+                if( m_reporter )
                 {
-                case ALTIUM_PAD_SHAPE::RECT:
-                    ps.SetShape( PAD_SHAPE::RECTANGLE, aLayer );
-                    break;
-
-                case ALTIUM_PAD_SHAPE::CIRCLE:
-                    if( hasAltiumEntry
-                        && aElem.sizeAndShape->alt_shape[aAltiumIdx] == ALTIUM_PAD_SHAPE_ALT::ROUNDRECT )
-                    {
-                        ps.SetShape( PAD_SHAPE::ROUNDRECT, aLayer ); // 100 = round, 0 = rectangular
-                        double ratio = aElem.sizeAndShape->cornerradius[aAltiumIdx] / 200.;
-                        ps.SetRoundRectRadiusRatio( ratio, aLayer );
-                    }
-                    else if( aSize.x == aSize.y )
-                    {
-                        ps.SetShape( PAD_SHAPE::CIRCLE, aLayer );
-                    }
-                    else
-                    {
-                        ps.SetShape( PAD_SHAPE::OVAL, aLayer );
-                    }
-
-                    break;
-
-                case ALTIUM_PAD_SHAPE::OCTAGONAL:
-                    ps.SetShape( PAD_SHAPE::CHAMFERED_RECT, aLayer );
-                    ps.SetChamferPositions( RECT_CHAMFER_ALL, aLayer );
-                    ps.SetChamferRatio( 0.25, aLayer );
-                    break;
-
-                case ALTIUM_PAD_SHAPE::UNKNOWN:
-                default:
-                    if( !m_footprintName.IsEmpty() )
-                    {
-                        if( m_reporter )
-                        {
-                            wxString msg;
-                            msg.Printf( _( "Error loading library '%s':\n"
-                                           "Footprint %s pad %s uses an unknown pad shape." ),
-                                        m_library,
-                                        m_footprintName,
-                                        aElem.name );
-                            m_reporter->Report( msg, RPT_SEVERITY_DEBUG );
-                        }
-                    }
-                    else
-                    {
-                        if( m_reporter )
-                        {
-                            wxString msg;
-                            msg.Printf( _( "Footprint %s pad %s uses an unknown pad shape." ),
-                                        aFootprint->GetReference(),
-                                        aElem.name );
-                            m_reporter->Report( msg, RPT_SEVERITY_DEBUG );
-                        }
-                    }
-                    break;
+                    wxString msg;
+                    msg.Printf( _( "Error loading library '%s':\n"
+                                   "Footprint %s pad %s uses an unknown pad shape." ),
+                                m_library, m_footprintName, aElem.name );
+                    m_reporter->Report( msg, RPT_SEVERITY_DEBUG );
                 }
-            };
+            }
+            else
+            {
+                if( m_reporter )
+                {
+                    wxString msg;
+                    msg.Printf( _( "Footprint %s pad %s uses an unknown pad shape." ), aFootprint->GetReference(),
+                                aElem.name );
+                    m_reporter->Report( msg, RPT_SEVERITY_DEBUG );
+                }
+            }
+            break;
+        }
+    };
 
     switch( aElem.padmode )
     {
     case ALTIUM_PAD_MODE::SIMPLE:
         ps.SetMode( PADSTACK::MODE::NORMAL );
-        setCopperGeometry( PADSTACK::ALL_LAYERS, ALTIUM_TOP_PADSTACK_IDX, aElem.topshape,
-                           aElem.topsize );
+        setCopperGeometry( PADSTACK::ALL_LAYERS, ALTIUM_TOP_PADSTACK_IDX, aElem.topshape, aElem.topsize );
         break;
 
     case ALTIUM_PAD_MODE::TOP_MIDDLE_BOTTOM:
         ps.SetMode( PADSTACK::MODE::FRONT_INNER_BACK );
         setCopperGeometry( F_Cu, ALTIUM_TOP_PADSTACK_IDX, aElem.topshape, aElem.topsize );
-        setCopperGeometry( PADSTACK::INNER_LAYERS, ALTIUM_MID1_PADSTACK_IDX, aElem.midshape,
-                           aElem.midsize );
+        setCopperGeometry( PADSTACK::INNER_LAYERS, ALTIUM_MID1_PADSTACK_IDX, aElem.midshape, aElem.midsize );
         setCopperGeometry( B_Cu, ALTIUM_BOTTOM_PADSTACK_IDX, aElem.botshape, aElem.botsize );
         break;
 
@@ -5515,10 +5419,8 @@ void ALTIUM_PCB::ConvertPads6ToFootprintItemOnCopper( FOOTPRINT* aFootprint, con
     {
         ps.SetMode( PADSTACK::MODE::CUSTOM );
 
-        setCopperGeometry( F_Cu, HelperGetPadstackLayerIndex( F_Cu ), aElem.topshape,
-                           aElem.topsize );
-        setCopperGeometry( B_Cu, HelperGetPadstackLayerIndex( B_Cu ), aElem.botshape,
-                           aElem.botsize );
+        setCopperGeometry( F_Cu, HelperGetPadstackLayerIndex( F_Cu ), aElem.topshape, aElem.topsize );
+        setCopperGeometry( B_Cu, HelperGetPadstackLayerIndex( B_Cu ), aElem.botshape, aElem.botsize );
 
         LSET intLayers = aFootprint->BoardLayerSet() & LSET::InternalCuMask();
 
@@ -5539,8 +5441,7 @@ void ALTIUM_PCB::ConvertPads6ToFootprintItemOnCopper( FOOTPRINT* aFootprint, con
                 const APAD6_SIZE_AND_SHAPE& shape = *aElem.sizeAndShape;
 
                 setCopperGeometry( layer, idx, shape.inner_shape[inner],
-                                   VECTOR2I( shape.inner_size[inner].x,
-                                             shape.inner_size[inner].y ) );
+                                   VECTOR2I( shape.inner_size[inner].x, shape.inner_size[inner].y ) );
             }
         }
 
@@ -5560,9 +5461,7 @@ void ALTIUM_PCB::ConvertPads6ToFootprintItemOnCopper( FOOTPRINT* aFootprint, con
         pad->SetLayerSet( PAD::SMDMask().FlipStandardLayers() );
         break;
 
-    case ALTIUM_LAYER::MULTI_LAYER:
-        pad->SetLayerSet( aElem.plated ? PAD::PTHMask() : PAD::UnplatedHoleMask() );
-        break;
+    case ALTIUM_LAYER::MULTI_LAYER: pad->SetLayerSet( aElem.plated ? PAD::PTHMask() : PAD::UnplatedHoleMask() ); break;
 
     default:
         PCB_LAYER_ID klayer = GetKicadLayer( aElem.layer );
@@ -5598,38 +5497,36 @@ void ALTIUM_PCB::ConvertPads6ToFootprintItemOnCopper( FOOTPRINT* aFootprint, con
 }
 
 
-void ALTIUM_PCB::ConvertNpthCopperToSmdPads( FOOTPRINT* aFootprint, PAD* aHole,
-                                             const APAD6& aElem )
+void ALTIUM_PCB::ConvertNpthCopperToSmdPads( FOOTPRINT* aFootprint, PAD* aHole, const APAD6& aElem )
 {
     PADSTACK&      ps = aHole->Padstack();
     const VECTOR2I drill = aHole->GetDrillSize();
 
     // Whether the pad's shape on a layer reaches beyond the hole, the test PAD::FlashLayer() makes
-    auto hasCopper =
-            [&]( PCB_LAYER_ID aLayer )
-            {
-                const VECTOR2I& size = ps.Size( aLayer );
+    auto hasCopper = [&]( PCB_LAYER_ID aLayer )
+    {
+        const VECTOR2I& size = ps.Size( aLayer );
 
-                if( size.x <= 0 || size.y <= 0 )
-                    return false;
+        if( size.x <= 0 || size.y <= 0 )
+            return false;
 
-                if( ps.Offset( aLayer ) != VECTOR2I( 0, 0 ) )
-                    return true;
+        if( ps.Offset( aLayer ) != VECTOR2I( 0, 0 ) )
+            return true;
 
-                switch( ps.Shape( aLayer ) )
-                {
-                case PAD_SHAPE::CIRCLE:
-                case PAD_SHAPE::OVAL:   return size.x > drill.x || size.y > drill.y;
+        switch( ps.Shape( aLayer ) )
+        {
+        case PAD_SHAPE::CIRCLE:
+        case PAD_SHAPE::OVAL: return size.x > drill.x || size.y > drill.y;
 
-                case PAD_SHAPE::RECTANGLE:
-                    if( aHole->GetDrillShape() == PAD_DRILL_SHAPE::RECTANGLE )
-                        return size.x > drill.x || size.y > drill.y;
+        case PAD_SHAPE::RECTANGLE:
+            if( aHole->GetDrillShape() == PAD_DRILL_SHAPE::RECTANGLE )
+                return size.x > drill.x || size.y > drill.y;
 
-                    return true;
+            return true;
 
-                default:                return true;
-                }
-            };
+        default: return true;
+        }
+    };
 
     std::vector<PCB_LAYER_ID> copperSides;
 
@@ -5647,22 +5544,20 @@ void ALTIUM_PCB::ConvertNpthCopperToSmdPads( FOOTPRINT* aFootprint, PAD* aHole,
         holeShape = PAD_SHAPE::RECTANGLE;
 
     // The hole's own size is the KiCad way to say "no copper on this layer"
-    auto makeHoleOnly =
-            [&]( PCB_LAYER_ID aLayer )
-            {
-                ps.SetSize( drill, aLayer );
-                ps.SetShape( holeShape, aLayer );
-                ps.Offset( aLayer ) = VECTOR2I( 0, 0 );
-            };
+    auto makeHoleOnly = [&]( PCB_LAYER_ID aLayer )
+    {
+        ps.SetSize( drill, aLayer );
+        ps.SetShape( holeShape, aLayer );
+        ps.Offset( aLayer ) = VECTOR2I( 0, 0 );
+    };
 
     // Altium writes a zero size for a layer without copper, which KiCad rejects as an invalid
     // padstack
-    auto fixZeroSize =
-            [&]( PCB_LAYER_ID aLayer )
-            {
-                if( ps.Size( aLayer ).x <= 0 || ps.Size( aLayer ).y <= 0 )
-                    makeHoleOnly( aLayer );
-            };
+    auto fixZeroSize = [&]( PCB_LAYER_ID aLayer )
+    {
+        if( ps.Size( aLayer ).x <= 0 || ps.Size( aLayer ).y <= 0 )
+            makeHoleOnly( aLayer );
+    };
 
     // A KiCad NPTH pad cannot carry a number or a net (PAD::SetAttribute() has just cleared both)
     // and its padstack has no way to leave one outer layer without copper, so only a hole whose
@@ -5672,8 +5567,7 @@ void ALTIUM_PCB::ConvertNpthCopperToSmdPads( FOOTPRINT* aFootprint, PAD* aHole,
     bool isNumbered = !aElem.name.IsEmpty() && aElem.name != wxT( "0" );
 
     bool isNative = copperSides.empty()
-                    || ( !isNumbered && aElem.net == ALTIUM_NET_UNCONNECTED
-                         && copperSides.size() == 2
+                    || ( !isNumbered && aElem.net == ALTIUM_NET_UNCONNECTED && copperSides.size() == 2
                          && ps.CopperLayer( F_Cu ) == ps.CopperLayer( B_Cu ) );
 
     if( isNative )
@@ -5798,16 +5692,14 @@ void ALTIUM_PCB::ConvertPads6ToFootprintItemOnNonCopper( FOOTPRINT* aFootprint, 
 }
 
 
-void ALTIUM_PCB::HelperParsePad6NonCopper( const APAD6& aElem, PCB_LAYER_ID aLayer,
-                                           PCB_SHAPE* aShape )
+void ALTIUM_PCB::HelperParsePad6NonCopper( const APAD6& aElem, PCB_LAYER_ID aLayer, PCB_SHAPE* aShape )
 {
     if( aElem.net != ALTIUM_NET_UNCONNECTED )
     {
         if( m_reporter )
         {
             wxString msg;
-            msg.Printf( _( "Non-copper pad %s is connected to a net, which is not supported." ),
-                    aElem.name );
+            msg.Printf( _( "Non-copper pad %s is connected to a net, which is not supported." ), aElem.name );
             m_reporter->Report( msg, RPT_SEVERITY_DEBUG );
         }
     }
@@ -5827,8 +5719,7 @@ void ALTIUM_PCB::HelperParsePad6NonCopper( const APAD6& aElem, PCB_LAYER_ID aLay
         if( m_reporter )
         {
             wxString msg;
-            msg.Printf( _( "Non-copper pad %s has a complex pad stack (not yet supported)." ),
-                        aElem.name );
+            msg.Printf( _( "Non-copper pad %s has a complex pad stack (not yet supported)." ), aElem.name );
             m_reporter->Report( msg, RPT_SEVERITY_DEBUG );
         }
     }
@@ -5854,8 +5745,7 @@ void ALTIUM_PCB::HelperParsePad6NonCopper( const APAD6& aElem, PCB_LAYER_ID aLay
     break;
 
     case ALTIUM_PAD_SHAPE::CIRCLE:
-        if( aElem.sizeAndShape
-                && aElem.sizeAndShape->alt_shape[0] == ALTIUM_PAD_SHAPE_ALT::ROUNDRECT )
+        if( aElem.sizeAndShape && aElem.sizeAndShape->alt_shape[0] == ALTIUM_PAD_SHAPE_ALT::ROUNDRECT )
         {
             // filled roundrect
             int cornerradius = aElem.sizeAndShape->cornerradius[0];
@@ -5922,8 +5812,7 @@ void ALTIUM_PCB::HelperParsePad6NonCopper( const APAD6& aElem, PCB_LAYER_ID aLay
             // short line
             aShape->SetShape( SHAPE_T::SEGMENT );
             aShape->SetLayer( aLayer );
-            aShape->SetStroke( STROKE_PARAMS( std::min( aElem.topsize.x, aElem.topsize.y ),
-                                              LINE_STYLE::SOLID ) );
+            aShape->SetStroke( STROKE_PARAMS( std::min( aElem.topsize.x, aElem.topsize.y ), LINE_STYLE::SOLID ) );
 
             if( aElem.topsize.x < aElem.topsize.y )
             {
@@ -5956,17 +5845,17 @@ void ALTIUM_PCB::HelperParsePad6NonCopper( const APAD6& aElem, PCB_LAYER_ID aLay
         VECTOR2I p22 = aElem.position + VECTOR2I( -aElem.topsize.x / 2, -aElem.topsize.y / 2 );
         VECTOR2I p21 = aElem.position + VECTOR2I( -aElem.topsize.x / 2, aElem.topsize.y / 2 );
 
-        int     chamfer = std::min( aElem.topsize.x, aElem.topsize.y ) / 4;
+        int      chamfer = std::min( aElem.topsize.x, aElem.topsize.y ) / 4;
         VECTOR2I chamferX( chamfer, 0 );
         VECTOR2I chamferY( 0, chamfer );
 
-        aShape->SetPolyPoints( { p11 - chamferX, p11 - chamferY, p12 + chamferY, p12 - chamferX,
-                                 p22 + chamferX, p22 + chamferY, p21 - chamferY, p21 + chamferX } );
+        aShape->SetPolyPoints( { p11 - chamferX, p11 - chamferY, p12 + chamferY, p12 - chamferX, p22 + chamferX,
+                                 p22 + chamferY, p21 - chamferY, p21 + chamferX } );
 
         if( aElem.direction != 0. )
             aShape->Rotate( aElem.position, EDA_ANGLE( aElem.direction, DEGREES_T ) );
     }
-        break;
+    break;
 
     case ALTIUM_PAD_SHAPE::UNKNOWN:
     default:
@@ -5982,7 +5871,7 @@ void ALTIUM_PCB::HelperParsePad6NonCopper( const APAD6& aElem, PCB_LAYER_ID aLay
 }
 
 
-void ALTIUM_PCB::ParseVias6Data( const ALTIUM_PCB_COMPOUND_FILE&     aAltiumPcbFile,
+void ALTIUM_PCB::ParseVias6Data( const ALTIUM_PCB_COMPOUND_FILE& aAltiumPcbFile,
                                  const CFB::COMPOUND_FILE_ENTRY* aEntry )
 {
     if( m_progressReporter )
@@ -5995,10 +5884,9 @@ void ALTIUM_PCB::ParseVias6Data( const ALTIUM_PCB_COMPOUND_FILE&     aAltiumPcbF
         checkpoint();
         AVIA6 elem( reader );
 
-        bool throughVia = ( elem.layer_start == ALTIUM_LAYER::TOP_LAYER
-                            || elem.layer_start == ALTIUM_LAYER::BOTTOM_LAYER )
-                          && ( elem.layer_end == ALTIUM_LAYER::TOP_LAYER
-                               || elem.layer_end == ALTIUM_LAYER::BOTTOM_LAYER );
+        bool throughVia =
+                ( elem.layer_start == ALTIUM_LAYER::TOP_LAYER || elem.layer_start == ALTIUM_LAYER::BOTTOM_LAYER )
+                && ( elem.layer_end == ALTIUM_LAYER::TOP_LAYER || elem.layer_end == ALTIUM_LAYER::BOTTOM_LAYER );
 
         // A footprint pad is always through-hole, so only a through via can join its component
         if( throughVia && elem.net != ALTIUM_NET_UNCONNECTED && elem.component != ALTIUM_COMPONENT_NONE
@@ -6026,10 +5914,10 @@ void ALTIUM_PCB::ConvertVias6ToBoardItem( const AVIA6& aElem )
     via->SetNetCode( GetNetCode( aElem.net ) );
     via->SetLocked( aElem.is_locked );
 
-    bool start_layer_outside = aElem.layer_start == ALTIUM_LAYER::TOP_LAYER
-                               || aElem.layer_start == ALTIUM_LAYER::BOTTOM_LAYER;
-    bool end_layer_outside = aElem.layer_end == ALTIUM_LAYER::TOP_LAYER
-                             || aElem.layer_end == ALTIUM_LAYER::BOTTOM_LAYER;
+    bool start_layer_outside =
+            aElem.layer_start == ALTIUM_LAYER::TOP_LAYER || aElem.layer_start == ALTIUM_LAYER::BOTTOM_LAYER;
+    bool end_layer_outside =
+            aElem.layer_end == ALTIUM_LAYER::TOP_LAYER || aElem.layer_end == ALTIUM_LAYER::BOTTOM_LAYER;
 
     if( start_layer_outside && end_layer_outside )
     {
@@ -6051,7 +5939,7 @@ void ALTIUM_PCB::ConvertVias6ToBoardItem( const AVIA6& aElem )
 #endif
 
     PCB_LAYER_ID start_klayer = GetKicadLayer( aElem.layer_start );
-    PCB_LAYER_ID end_klayer   = GetKicadLayer( aElem.layer_end );
+    PCB_LAYER_ID end_klayer = GetKicadLayer( aElem.layer_end );
 
     if( !IsCopperLayer( start_klayer ) || !IsCopperLayer( end_klayer ) )
     {
@@ -6060,8 +5948,7 @@ void ALTIUM_PCB::ConvertVias6ToBoardItem( const AVIA6& aElem )
             wxString msg;
             msg.Printf( _( "Via from layer %d to %d uses a non-copper layer, which is not "
                            "supported." ),
-                    aElem.layer_start,
-                    aElem.layer_end );
+                        aElem.layer_start, aElem.layer_end );
             m_reporter->Report( msg, RPT_SEVERITY_DEBUG );
         }
 
@@ -6074,9 +5961,7 @@ void ALTIUM_PCB::ConvertVias6ToBoardItem( const AVIA6& aElem )
     switch( aElem.viamode )
     {
     default:
-    case ALTIUM_PAD_MODE::SIMPLE:
-        via->SetWidth( PADSTACK::ALL_LAYERS, aElem.diameter );
-        break;
+    case ALTIUM_PAD_MODE::SIMPLE: via->SetWidth( PADSTACK::ALL_LAYERS, aElem.diameter ); break;
 
     case ALTIUM_PAD_MODE::TOP_MIDDLE_BOTTOM:
         via->Padstack().SetMode( PADSTACK::MODE::FRONT_INNER_BACK );
@@ -6096,8 +5981,7 @@ void ALTIUM_PCB::ConvertVias6ToBoardItem( const AVIA6& aElem )
             int altiumLayer = HelperGetPadstackLayerIndex( layer );
 
             // Internal planes carry no padstack entry; the via keeps its nominal land there
-            via->SetWidth( layer, altiumLayer < 0 ? aElem.diameter
-                                                  : aElem.diameter_by_layer[altiumLayer] );
+            via->SetWidth( layer, altiumLayer < 0 ? aElem.diameter : aElem.diameter_by_layer[altiumLayer] );
         }
 
         break;
@@ -6109,14 +5993,11 @@ void ALTIUM_PCB::ConvertVias6ToBoardItem( const AVIA6& aElem )
     // does not clear the via land the pad copper is covered and the via is effectively tented.
     bool tentTop = altiumViaSideIsTented( aElem.is_tent_top, aElem.soldermask_expansion_manual,
                                           aElem.soldermask_expansion_from_hole, aElem.holesize,
-                                          aElem.soldermask_expansion_front,
-                                          via->GetWidth( F_Cu ) );
+                                          aElem.soldermask_expansion_front, via->GetWidth( F_Cu ) );
 
-    bool tentBottom = altiumViaSideIsTented( aElem.is_tent_bottom,
-                                             aElem.soldermask_expansion_manual,
+    bool tentBottom = altiumViaSideIsTented( aElem.is_tent_bottom, aElem.soldermask_expansion_manual,
                                              aElem.soldermask_expansion_from_hole, aElem.holesize,
-                                             aElem.soldermask_expansion_back,
-                                             via->GetWidth( B_Cu ) );
+                                             aElem.soldermask_expansion_back, via->GetWidth( B_Cu ) );
 
     via->SetFrontTentingMode( tentTop ? TENTING_MODE::TENTED : TENTING_MODE::NOT_TENTED );
     via->SetBackTentingMode( tentBottom ? TENTING_MODE::TENTED : TENTING_MODE::NOT_TENTED );
@@ -6124,7 +6005,7 @@ void ALTIUM_PCB::ConvertVias6ToBoardItem( const AVIA6& aElem )
     m_board->Add( via.release(), ADD_MODE::APPEND );
 }
 
-void ALTIUM_PCB::ParseTracks6Data( const ALTIUM_PCB_COMPOUND_FILE&     aAltiumPcbFile,
+void ALTIUM_PCB::ParseTracks6Data( const ALTIUM_PCB_COMPOUND_FILE& aAltiumPcbFile,
                                    const CFB::COMPOUND_FILE_ENTRY* aEntry )
 {
     if( m_progressReporter )
@@ -6172,17 +6053,16 @@ void ALTIUM_PCB::HelperRemoveRedundantTracks()
     // Duplicates: same layer, net, width and end points in either order
     using TRACK_KEY = std::tuple<int, int, int, VECTOR2I, VECTOR2I>;
 
-    auto keyOf =
-            []( const PCB_TRACK* aTrack )
-            {
-                VECTOR2I a = aTrack->GetStart();
-                VECTOR2I b = aTrack->GetEnd();
+    auto keyOf = []( const PCB_TRACK* aTrack )
+    {
+        VECTOR2I a = aTrack->GetStart();
+        VECTOR2I b = aTrack->GetEnd();
 
-                if( std::tie( b.x, b.y ) < std::tie( a.x, a.y ) )
-                    std::swap( a, b );
+        if( std::tie( b.x, b.y ) < std::tie( a.x, a.y ) )
+            std::swap( a, b );
 
-                return TRACK_KEY( aTrack->GetLayer(), aTrack->GetNetCode(), aTrack->GetWidth(), a, b );
-            };
+        return TRACK_KEY( aTrack->GetLayer(), aTrack->GetNetCode(), aTrack->GetWidth(), a, b );
+    };
 
     // Altium's coordinates are read onto a 10 nm grid, so ends a unit or two apart in Altium's own
     // units come out either equal or one grid step apart on each axis.  A track no further than a step
@@ -6209,53 +6089,49 @@ void ALTIUM_PCB::HelperRemoveRedundantTracks()
     }
 
     // A dot inside other copper of its net and layer adds nothing to it
-    auto isCovered =
-            [&]( PCB_TRACK* aDot )
+    auto isCovered = [&]( PCB_TRACK* aDot )
+    {
+        PCB_LAYER_ID layer = aDot->GetLayer();
+        // Approximated from inside and the copper from outside, so that a dot exactly as
+        // wide as the end of the track it sits on counts as covered
+        SHAPE_POLY_SET dot;
+        aDot->TransformShapeToPolygon( dot, layer, 0, ARC_HIGH_DEF, ERROR_INSIDE );
+
+        BOX2I dotBox = aDot->GetBoundingBox();
+
+        auto covers = [&]( BOARD_ITEM* aItem )
+        {
+            if( aItem == aDot || redundant.count( aItem ) || !aItem->IsOnLayer( layer )
+                || !aItem->GetBoundingBox().Contains( dotBox ) )
             {
-                PCB_LAYER_ID   layer = aDot->GetLayer();
-                // Approximated from inside and the copper from outside, so that a dot exactly as
-                // wide as the end of the track it sits on counts as covered
-                SHAPE_POLY_SET dot;
-                aDot->TransformShapeToPolygon( dot, layer, 0, ARC_HIGH_DEF, ERROR_INSIDE );
-
-                BOX2I dotBox = aDot->GetBoundingBox();
-
-                auto covers =
-                        [&]( BOARD_ITEM* aItem )
-                        {
-                            if( aItem == aDot || redundant.count( aItem )
-                                || !aItem->IsOnLayer( layer )
-                                || !aItem->GetBoundingBox().Contains( dotBox ) )
-                            {
-                                return false;
-                            }
-
-                            SHAPE_POLY_SET copper;
-                            aItem->TransformShapeToPolygon( copper, layer, 0, ARC_HIGH_DEF,
-                                                            ERROR_OUTSIDE );
-
-                            SHAPE_POLY_SET rest = dot;
-                            rest.BooleanSubtract( copper );
-                            return rest.IsEmpty();
-                        };
-
-                for( PCB_TRACK* other : m_board->Tracks() )
-                {
-                    if( other->GetNetCode() == aDot->GetNetCode() && covers( other ) )
-                        return true;
-                }
-
-                for( FOOTPRINT* footprint : m_board->Footprints() )
-                {
-                    for( PAD* pad : footprint->Pads() )
-                    {
-                        if( pad->GetNetCode() == aDot->GetNetCode() && covers( pad ) )
-                            return true;
-                    }
-                }
-
                 return false;
-            };
+            }
+
+            SHAPE_POLY_SET copper;
+            aItem->TransformShapeToPolygon( copper, layer, 0, ARC_HIGH_DEF, ERROR_OUTSIDE );
+
+            SHAPE_POLY_SET rest = dot;
+            rest.BooleanSubtract( copper );
+            return rest.IsEmpty();
+        };
+
+        for( PCB_TRACK* other : m_board->Tracks() )
+        {
+            if( other->GetNetCode() == aDot->GetNetCode() && covers( other ) )
+                return true;
+        }
+
+        for( FOOTPRINT* footprint : m_board->Footprints() )
+        {
+            for( PAD* pad : footprint->Pads() )
+            {
+                if( pad->GetNetCode() == aDot->GetNetCode() && covers( pad ) )
+                    return true;
+            }
+        }
+
+        return false;
+    };
 
     for( PCB_TRACK* dot : dots )
     {
@@ -6283,8 +6159,7 @@ void ALTIUM_PCB::ConvertTracks6ToBoardItem( const ATRACK6& aElem, const int aPri
                 wxString msg;
                 msg.Printf( wxT( "ATRACK6 stream tries to access polygon id %u "
                                  "of %u existing polygons; skipping it" ),
-                            static_cast<unsigned>( aElem.polygon ),
-                            static_cast<unsigned>( m_polygons.size() ) );
+                            static_cast<unsigned>( aElem.polygon ), static_cast<unsigned>( m_polygons.size() ) );
                 m_reporter->Report( msg, RPT_SEVERITY_DEBUG );
             }
 
@@ -6323,8 +6198,7 @@ void ALTIUM_PCB::ConvertTracks6ToBoardItem( const ATRACK6& aElem, const int aPri
         return;
     }
 
-    if( aElem.is_keepout || aElem.layer == ALTIUM_LAYER::KEEP_OUT_LAYER
-        || IsAltiumLayerAPlane( aElem.layer ) )
+    if( aElem.is_keepout || aElem.layer == ALTIUM_LAYER::KEEP_OUT_LAYER || IsAltiumLayerAPlane( aElem.layer ) )
     {
         // This is not the actual board item. We can use it to create the polygon for the region
         PCB_SHAPE shape( nullptr, SHAPE_T::SEGMENT );
@@ -6340,8 +6214,8 @@ void ALTIUM_PCB::ConvertTracks6ToBoardItem( const ATRACK6& aElem, const int aPri
             ConvertTracks6ToBoardItemOnLayer( aElem, klayer );
     }
 
-    for( const auto& layerExpansionMask : HelperGetSolderAndPasteMaskExpansions( ALTIUM_RECORD::TRACK,
-                                                                                 aPrimitiveIndex, aElem.layer ) )
+    for( const auto& layerExpansionMask :
+         HelperGetSolderAndPasteMaskExpansions( ALTIUM_RECORD::TRACK, aPrimitiveIndex, aElem.layer ) )
     {
         int width = aElem.width + ( layerExpansionMask.second * 2 );
         if( width > 1 )
@@ -6359,19 +6233,17 @@ void ALTIUM_PCB::ConvertTracks6ToBoardItem( const ATRACK6& aElem, const int aPri
 }
 
 
-void ALTIUM_PCB::ConvertTracks6ToFootprintItem( FOOTPRINT* aFootprint, const ATRACK6& aElem,
-                                                const int  aPrimitiveIndex,
+void ALTIUM_PCB::ConvertTracks6ToFootprintItem( FOOTPRINT* aFootprint, const ATRACK6& aElem, const int aPrimitiveIndex,
                                                 const bool aIsBoardImport )
 {
     if( aElem.polygon != ALTIUM_POLYGON_NONE )
     {
         wxFAIL_MSG( wxString::Format( wxT( "Altium: Unexpected footprint Track with polygon id %u" ),
-                                      (unsigned)aElem.polygon ) );
+                                      (unsigned) aElem.polygon ) );
         return;
     }
 
-    if( aElem.is_keepout || aElem.layer == ALTIUM_LAYER::KEEP_OUT_LAYER
-        || IsAltiumLayerAPlane( aElem.layer ) )
+    if( aElem.is_keepout || aElem.layer == ALTIUM_LAYER::KEEP_OUT_LAYER || IsAltiumLayerAPlane( aElem.layer ) )
     {
         // This is not the actual board item. We can use it to create the polygon for the region
         PCB_SHAPE shape( nullptr, SHAPE_T::SEGMENT );
@@ -6379,8 +6251,7 @@ void ALTIUM_PCB::ConvertTracks6ToFootprintItem( FOOTPRINT* aFootprint, const ATR
         shape.SetEnd( aElem.end );
         shape.SetStroke( STROKE_PARAMS( aElem.width, LINE_STYLE::SOLID ) );
 
-        HelperPcpShapeAsFootprintKeepoutRegion( aFootprint, shape, aElem.layer,
-                                                aElem.keepoutrestrictions );
+        HelperPcpShapeAsFootprintKeepoutRegion( aFootprint, shape, aElem.layer, aElem.keepoutrestrictions );
     }
     else
     {
@@ -6412,8 +6283,8 @@ void ALTIUM_PCB::ConvertTracks6ToFootprintItem( FOOTPRINT* aFootprint, const ATR
         }
     }
 
-    for( const auto& layerExpansionMask : HelperGetSolderAndPasteMaskExpansions( ALTIUM_RECORD::TRACK,
-                                                                                 aPrimitiveIndex, aElem.layer ) )
+    for( const auto& layerExpansionMask :
+         HelperGetSolderAndPasteMaskExpansions( ALTIUM_RECORD::TRACK, aPrimitiveIndex, aElem.layer ) )
     {
         int width = aElem.width + ( layerExpansionMask.second * 2 );
         if( width > 1 )
@@ -6477,7 +6348,7 @@ void ALTIUM_PCB::ConvertTracks6ToFootprintItemOnLayer( FOOTPRINT* aFootprint, co
 }
 
 
-void ALTIUM_PCB::ParseWideStrings6Data( const ALTIUM_PCB_COMPOUND_FILE&     aAltiumPcbFile,
+void ALTIUM_PCB::ParseWideStrings6Data( const ALTIUM_PCB_COMPOUND_FILE& aAltiumPcbFile,
                                         const CFB::COMPOUND_FILE_ENTRY* aEntry )
 {
     if( m_progressReporter )
@@ -6491,7 +6362,7 @@ void ALTIUM_PCB::ParseWideStrings6Data( const ALTIUM_PCB_COMPOUND_FILE&     aAlt
         THROW_IO_ERROR( wxT( "WideStrings6 stream is not fully parsed" ) );
 }
 
-void ALTIUM_PCB::ParseSmartUnions6Data( const ALTIUM_PCB_COMPOUND_FILE&  aAltiumPcbFile,
+void ALTIUM_PCB::ParseSmartUnions6Data( const ALTIUM_PCB_COMPOUND_FILE& aAltiumPcbFile,
                                         const CFB::COMPOUND_FILE_ENTRY* aEntry )
 {
     ALTIUM_BINARY_PARSER reader( aAltiumPcbFile, aEntry );
@@ -6539,16 +6410,14 @@ void ALTIUM_PCB::HelperCreateTuningPatterns()
 
         // Without a baseline the pattern can be neither re-tuned nor reset, so wrapping the copper
         // would only take it away from the user
-        if( tuning.baseline.size() < 2
-            || ( tuning.is_diffpair && tuning.baselinecoupled.size() < 2 ) )
+        if( tuning.baseline.size() < 2 || ( tuning.is_diffpair && tuning.baselinecoupled.size() < 2 ) )
         {
             continue;
         }
 
         const std::vector<BOARD_ITEM*>& items = itemsIt->second;
 
-        LENGTH_TUNING_MODE mode = tuning.is_diffpair ? LENGTH_TUNING_MODE::DIFF_PAIR
-                                                     : LENGTH_TUNING_MODE::SINGLE;
+        LENGTH_TUNING_MODE mode = tuning.is_diffpair ? LENGTH_TUNING_MODE::DIFF_PAIR : LENGTH_TUNING_MODE::SINGLE;
 
         SHAPE_LINE_CHAIN baseLine( tuning.baseline );
 
@@ -6658,8 +6527,7 @@ void ALTIUM_PCB::HelperCreateTuningPatterns()
 
     if( m_reporter && created > 0 )
     {
-        m_reporter->Report( wxString::Format( _( "Imported %d length-tuning pattern(s)." ),
-                                              created ),
+        m_reporter->Report( wxString::Format( _( "Imported %d length-tuning pattern(s)." ), created ),
                             RPT_SEVERITY_INFO );
     }
 }
@@ -6711,8 +6579,8 @@ void ALTIUM_PCB::HelperDeferComponentCopper( FOOTPRINT* aFootprint, PCB_LAYER_ID
 {
     aShape->SetLayer( aLayer );
 
-    m_pendingComponentCopper.push_back( { aFootprint, aLayer, GetNetCode( aNet ), std::move( aShape ),
-                                          std::move( aFallback ) } );
+    m_pendingComponentCopper.push_back(
+            { aFootprint, aLayer, GetNetCode( aNet ), std::move( aShape ), std::move( aFallback ) } );
 }
 
 
@@ -6750,79 +6618,77 @@ static PAD* altiumFindTouchingPad( FOOTPRINT* aFootprint, PCB_LAYER_ID aLayer, i
 bool ALTIUM_PCB::HelperFoldPendingCopper( const LSET& aCopper, int aMaxError, std::set<PAD*>& aExtensionPads )
 {
     // A custom outline is placed at ShapePos, so a pad offset must come out with the position
-    auto toPadFrame =
-            []( PCB_SHAPE* aShape, const PAD* aPad, PCB_LAYER_ID aLayer )
-            {
-                aShape->Move( -aPad->ShapePos( aLayer ) );
-                aShape->Rotate( VECTOR2I( 0, 0 ), -aPad->GetOrientation() );
-            };
+    auto toPadFrame = []( PCB_SHAPE* aShape, const PAD* aPad, PCB_LAYER_ID aLayer )
+    {
+        aShape->Move( -aPad->ShapePos( aLayer ) );
+        aShape->Rotate( VECTOR2I( 0, 0 ), -aPad->GetOrientation() );
+    };
 
-    auto fold =
-            [&]( PENDING_COMPONENT_COPPER& aPending, PAD* aPad )
-            {
-                PCB_LAYER_ID   layer = aPending.layer;
-                SHAPE_POLY_SET uncovered;
-                SHAPE_POLY_SET padCopper;
+    auto fold = [&]( PENDING_COMPONENT_COPPER& aPending, PAD* aPad )
+    {
+        PCB_LAYER_ID   layer = aPending.layer;
+        SHAPE_POLY_SET uncovered;
+        SHAPE_POLY_SET padCopper;
 
-                aPending.shape->TransformShapeToPolygon( uncovered, layer, 0, aMaxError, ERROR_OUTSIDE );
-                aPad->TransformShapeToPolygon( padCopper, layer, 0, aMaxError, ERROR_INSIDE );
-                uncovered.BooleanSubtract( padCopper );
+        aPending.shape->TransformShapeToPolygon( uncovered, layer, 0, aMaxError, ERROR_OUTSIDE );
+        aPad->TransformShapeToPolygon( padCopper, layer, 0, aMaxError, ERROR_INSIDE );
+        uncovered.BooleanSubtract( padCopper );
 
-                // Copper already inside the pad would only add a redundant primitive or pad
-                if( uncovered.IsEmpty() )
-                {
-                    aPending.shape.reset();
-                    return;
-                }
+        // Copper already inside the pad would only add a redundant primitive or pad
+        if( uncovered.IsEmpty() )
+        {
+            aPending.shape.reset();
+            return;
+        }
 
-                if( IsInnerCopperLayer( layer ) )
-                {
-                    // Inner layers carry no mask or paste, so the pad itself can grow there
-                    altiumIsolatePadLayer( aPad, layer, aCopper );
-                    altiumMakePadLayerCustom( aPad, layer, aMaxError );
-                    toPadFrame( aPending.shape.get(), aPad, layer );
-                    aPad->AddPrimitive( layer, aPending.shape.release() );
-                    return;
-                }
+        if( IsInnerCopperLayer( layer ) )
+        {
+            // Inner layers carry no mask or paste, so the pad itself can grow there
+            altiumIsolatePadLayer( aPad, layer, aCopper );
+            altiumMakePadLayerCustom( aPad, layer, aMaxError );
+            toPadFrame( aPending.shape.get(), aPad, layer );
+            aPad->AddPrimitive( layer, aPending.shape.release() );
+            return;
+        }
 
-                if( aExtensionPads.count( aPad ) )
-                {
-                    toPadFrame( aPending.shape.get(), aPad, layer );
-                    aPad->AddPrimitive( PADSTACK::ALL_LAYERS, aPending.shape.release() );
-                    aPad->SetDirty();
-                    return;
-                }
+        if( aExtensionPads.count( aPad ) )
+        {
+            toPadFrame( aPending.shape.get(), aPad, layer );
+            aPad->AddPrimitive( PADSTACK::ALL_LAYERS, aPending.shape.release() );
+            aPad->SetDirty();
+            return;
+        }
 
-                // Growing the touched pad would open its mask over the copper, so a same-numbered
-                // copper-only pad joins it instead
-                SHAPE_POLY_SET outline;
-                aPending.shape->TransformShapeToPolygon( outline, layer, 0, aMaxError, ERROR_INSIDE );
+        // Growing the touched pad would open its mask over the copper, so a same-numbered
+        // copper-only pad joins it instead
+        SHAPE_POLY_SET outline;
+        aPending.shape->TransformShapeToPolygon( outline, layer, 0, aMaxError, ERROR_INSIDE );
 
-                std::unique_ptr<PAD> extension = std::make_unique<PAD>( aPending.footprint );
+        std::unique_ptr<PAD> extension = std::make_unique<PAD>( aPending.footprint );
 
-                VECTOR2I anchorPos = outline.Outline( 0 ).CPoint( 0 );
+        VECTOR2I anchorPos = outline.Outline( 0 ).CPoint( 0 );
 
-                extension->SetAttribute( PAD_ATTRIB::SMD );
-                extension->SetPadstackMode( PADSTACK::MODE::NORMAL );
-                extension->SetShape( PADSTACK::ALL_LAYERS, PAD_SHAPE::CUSTOM );
-                extension->SetAnchorPadShape( PADSTACK::ALL_LAYERS, PAD_SHAPE::CIRCLE );
-                extension->SetSize( PADSTACK::ALL_LAYERS, { 1, 1 } );
-                extension->SetPosition( anchorPos );
-                extension->SetOrientation( ANGLE_0 );
-                extension->SetThermalSpokeAngle( PADSTACK::ALL_LAYERS, ANGLE_90 );
-                extension->SetLayerSet( LSET{ layer } );
-                extension->SetNumber( aPad->GetNumber() );
-                extension->SetNetCode( aPad->GetNetCode() );
+        extension->SetAttribute( PAD_ATTRIB::SMD );
+        extension->SetPadstackMode( PADSTACK::MODE::NORMAL );
+        extension->SetShape( PADSTACK::ALL_LAYERS, PAD_SHAPE::CUSTOM );
+        extension->SetAnchorPadShape( PADSTACK::ALL_LAYERS, PAD_SHAPE::CIRCLE );
+        extension->SetSize( PADSTACK::ALL_LAYERS, { 1, 1 } );
+        extension->SetPosition( anchorPos );
+        extension->SetOrientation( ANGLE_0 );
+        extension->SetThermalSpokeAngle( PADSTACK::ALL_LAYERS, ANGLE_90 );
+        extension->SetLayerSet( LSET{ layer } );
+        extension->SetNumber( aPad->GetNumber() );
+        extension->SetNetCode( aPad->GetNetCode() );
 
-                // Zones met the original copper solidly, not through thermal spokes
-                extension->SetLocalZoneConnection( PADSTACK::ALL_LAYERS, ZONE_CONNECTION::FULL );
+        // Zones met the original copper solidly, not through thermal spokes
+        extension->SetLocalZoneConnection( PADSTACK::ALL_LAYERS, ZONE_CONNECTION::FULL );
 
-                toPadFrame( aPending.shape.get(), extension.get(), layer );
-                extension->AddPrimitive( PADSTACK::ALL_LAYERS, aPending.shape.release() );
+        toPadFrame( aPending.shape.get(), extension.get(), layer );
+        extension->AddPrimitive( PADSTACK::ALL_LAYERS, aPending.shape.release() );
 
-                aExtensionPads.insert( extension.get() );
-                aPending.footprint->Add( extension.release(), ADD_MODE::APPEND );
-            };
+        aExtensionPads.insert( extension.get() );
+        aPending.footprint->Add( extension.release(), ADD_MODE::APPEND );
+    };
 
     bool changed = false;
 
@@ -6867,30 +6733,28 @@ void ALTIUM_PCB::HelperFoldComponentCopperIntoPads()
     std::set<PAD*> extensionPads;
 
     // Mirrors the land ConvertVias6ToBoardItem would give the via on each layer
-    auto viaDiameterOn =
-            [&]( const AVIA6& aVia, PCB_LAYER_ID aLayer ) -> uint32_t
-            {
-                switch( aVia.viamode )
-                {
-                case ALTIUM_PAD_MODE::TOP_MIDDLE_BOTTOM:
-                    if( aLayer == F_Cu )
-                        return aVia.diameter_by_layer[ALTIUM_TOP_PADSTACK_IDX];
+    auto viaDiameterOn = [&]( const AVIA6& aVia, PCB_LAYER_ID aLayer ) -> uint32_t
+    {
+        switch( aVia.viamode )
+        {
+        case ALTIUM_PAD_MODE::TOP_MIDDLE_BOTTOM:
+            if( aLayer == F_Cu )
+                return aVia.diameter_by_layer[ALTIUM_TOP_PADSTACK_IDX];
 
-                    if( aLayer == B_Cu )
-                        return aVia.diameter_by_layer[ALTIUM_BOTTOM_PADSTACK_IDX];
+            if( aLayer == B_Cu )
+                return aVia.diameter_by_layer[ALTIUM_BOTTOM_PADSTACK_IDX];
 
-                    return aVia.diameter_by_layer[ALTIUM_MID1_PADSTACK_IDX];
+            return aVia.diameter_by_layer[ALTIUM_MID1_PADSTACK_IDX];
 
-                case ALTIUM_PAD_MODE::FULL_STACK:
-                {
-                    int idx = HelperGetPadstackLayerIndex( aLayer );
-                    return idx < 0 ? aVia.diameter : aVia.diameter_by_layer[idx];
-                }
+        case ALTIUM_PAD_MODE::FULL_STACK:
+        {
+            int idx = HelperGetPadstackLayerIndex( aLayer );
+            return idx < 0 ? aVia.diameter : aVia.diameter_by_layer[idx];
+        }
 
-                default:
-                    return aVia.diameter;
-                }
-            };
+        default: return aVia.diameter;
+        }
+    };
 
     // Repeat so copper reaching a pad only through other folded copper still joins it
     for( bool changed = true; changed; )
@@ -6900,7 +6764,7 @@ void ALTIUM_PCB::HelperFoldComponentCopperIntoPads()
         for( auto it = m_pendingComponentVias.begin(); it != m_pendingComponentVias.end(); )
         {
             auto& [footprint, via] = *it;
-            PAD*  touched = nullptr;
+            PAD* touched = nullptr;
 
             for( PCB_LAYER_ID layer : boardCopper )
             {
@@ -6977,12 +6841,12 @@ int ALTIUM_PCB::HelperGetLikelyMountingStyle( const FOOTPRINT* aFootprint ) cons
     // The copper of a non-plated hole is no surface-mount part, though it is held as SMD pads
     if( likely == FP_SMD )
     {
-        bool onlyHoleCopper = std::all_of( aFootprint->Pads().begin(), aFootprint->Pads().end(),
-                [&]( const PAD* aPad )
-                {
-                    return aPad->GetAttribute() != PAD_ATTRIB::SMD
-                           || m_npthCopperPads.count( aPad );
-                } );
+        bool onlyHoleCopper =
+                std::all_of( aFootprint->Pads().begin(), aFootprint->Pads().end(),
+                             [&]( const PAD* aPad )
+                             {
+                                 return aPad->GetAttribute() != PAD_ATTRIB::SMD || m_npthCopperPads.count( aPad );
+                             } );
 
         if( onlyHoleCopper )
             likely = 0;
@@ -7055,13 +6919,12 @@ void ALTIUM_PCB::HelperSetFootprintMountingStyles()
         if( footprint->GetAttributes() & ( FP_SMD | FP_THROUGH_HOLE ) )
             continue;
 
-        footprint->SetAttributes( footprint->GetAttributes()
-                                  | HelperGetLikelyMountingStyle( footprint ) );
+        footprint->SetAttributes( footprint->GetAttributes() | HelperGetLikelyMountingStyle( footprint ) );
     }
 }
 
 
-void ALTIUM_PCB::ParseTexts6Data( const ALTIUM_PCB_COMPOUND_FILE&     aAltiumPcbFile,
+void ALTIUM_PCB::ParseTexts6Data( const ALTIUM_PCB_COMPOUND_FILE& aAltiumPcbFile,
                                   const CFB::COMPOUND_FILE_ENTRY* aEntry )
 {
     if( m_progressReporter )
@@ -7127,10 +6990,10 @@ void ALTIUM_PCB::ConvertTexts6ToBoardItemOnLayer( const ATEXT6& aElem, PCB_LAYER
     bool isTextbox = aElem.isFrame && !aElem.isInverted; // Textbox knockout is not supported
 
     static const std::map<wxString, wxString> variableMap = {
-        { "LAYER_NAME",              "LAYER"               },
-        { "PRINT_DATE",              "CURRENT_DATE"        },
-        { "PRINT_TIME",              "CURRENT_TIME_LOCALE" },
-        { "PCB_FILE_NAME_NO_PATH",   "FILENAME"            },
+        { "LAYER_NAME", "LAYER" },
+        { "PRINT_DATE", "CURRENT_DATE" },
+        { "PRINT_TIME", "CURRENT_TIME_LOCALE" },
+        { "PCB_FILE_NAME_NO_PATH", "FILENAME" },
     };
 
     wxString    kicadText = AltiumPcbSpecialStringsToKiCadStrings( aElem.text, variableMap, &m_specialStrings );
@@ -7165,11 +7028,10 @@ void ALTIUM_PCB::ConvertTexts6ToBoardItemOnLayer( const ATEXT6& aElem, PCB_LAYER
 }
 
 
-void ALTIUM_PCB::ConvertTexts6ToFootprintItemOnLayer( FOOTPRINT* aFootprint, const ATEXT6& aElem,
-                                                      PCB_LAYER_ID aLayer )
+void ALTIUM_PCB::ConvertTexts6ToFootprintItemOnLayer( FOOTPRINT* aFootprint, const ATEXT6& aElem, PCB_LAYER_ID aLayer )
 {
     std::unique_ptr<PCB_TEXTBOX> fpTextbox = std::make_unique<PCB_TEXTBOX>( aFootprint );
-    std::unique_ptr<PCB_TEXT> fpText = std::make_unique<PCB_TEXT>( aFootprint );
+    std::unique_ptr<PCB_TEXT>    fpText = std::make_unique<PCB_TEXT>( aFootprint );
 
     BOARD_ITEM* item = fpText.get();
     EDA_TEXT*   text = fpText.get();
@@ -7198,12 +7060,12 @@ void ALTIUM_PCB::ConvertTexts6ToFootprintItemOnLayer( FOOTPRINT* aFootprint, con
 
     static const std::map<wxString, wxString> variableMap = {
         { "DESIGNATOR", "REFERENCE" },
-        { "COMMENT",    "VALUE" },
-        { "VALUE",      "ALTIUM_VALUE" },
-        { "LAYER_NAME",            "LAYER"               },
-        { "PRINT_DATE",            "CURRENT_DATE"        },
-        { "PRINT_TIME",            "CURRENT_TIME_LOCALE" },
-        { "PCB_FILE_NAME_NO_PATH", "FILENAME"            },
+        { "COMMENT", "VALUE" },
+        { "VALUE", "ALTIUM_VALUE" },
+        { "LAYER_NAME", "LAYER" },
+        { "PRINT_DATE", "CURRENT_DATE" },
+        { "PRINT_TIME", "CURRENT_TIME_LOCALE" },
+        { "PCB_FILE_NAME_NO_PATH", "FILENAME" },
     };
 
     if( isTextbox )
@@ -7335,8 +7197,8 @@ void ALTIUM_PCB::HelperSetTextboxAlignmentAndPos( const ATEXT6& aElem, PCB_TEXTB
 
     aTextbox->SetPosition( kposition );
 
-    ALTIUM_TEXT_POSITION justification = aElem.isJustificationValid ? aElem.textbox_rect_justification
-                                                                    : ALTIUM_TEXT_POSITION::LEFT_BOTTOM;
+    ALTIUM_TEXT_POSITION justification =
+            aElem.isJustificationValid ? aElem.textbox_rect_justification : ALTIUM_TEXT_POSITION::LEFT_BOTTOM;
 
     switch( justification )
     {
@@ -7362,8 +7224,7 @@ void ALTIUM_PCB::HelperSetTextboxAlignmentAndPos( const ATEXT6& aElem, PCB_TEXTB
         if( m_reporter )
         {
             wxString msg;
-            msg.Printf( _( "Unknown textbox justification %d, aText %s" ), justification,
-                        aElem.text );
+            msg.Printf( _( "Unknown textbox justification %d, aText %s" ), justification, aElem.text );
             m_reporter->Report( msg, RPT_SEVERITY_DEBUG );
         }
 
@@ -7393,7 +7254,7 @@ namespace
 struct ALTIUM_STROKE_ADVANCES
 {
     std::map<wxUniChar, double> advance;
-    double                      gap;      ///< taken off a run's sum: the last advance's trailing space
+    double                      gap; ///< taken off a run's sum: the last advance's trailing space
     double                      fallback;
     std::map<wxUniChar, double> lastGlyph; ///< added when the character ends the run
 };
@@ -7402,53 +7263,52 @@ struct ALTIUM_STROKE_ADVANCES
 const ALTIUM_STROKE_ADVANCES& altiumStrokeAdvances( ATEXT6::STROKE_FONT_TYPE aFont )
 {
     static const ALTIUM_STROKE_ADVANCES sansserif{
-        { { ' ', 0.786 }, { '+', 0.915 }, { '-', 0.901 }, { '.', 0.257 }, { '/', 0.711 },
-          { '0', 0.906 }, { '1', 0.679 }, { '2', 0.909 }, { '3', 0.93 }, { '4', 0.976 },
-          { '5', 0.901 }, { '6', 0.897 }, { '7', 0.946 }, { '8', 0.944 }, { '9', 0.9 },
-          { 'A', 0.957 }, { 'B', 0.95 }, { 'C', 1.009 }, { 'D', 0.9 }, { 'E', 0.762 },
-          { 'F', 0.74 }, { 'G', 0.899 }, { 'H', 0.972 }, { 'I', 0.188 }, { 'K', 0.844 },
-          { 'L', 0.706 }, { 'M', 1.096 }, { 'N', 0.984 }, { 'O', 0.991 }, { 'P', 0.886 },
-          { 'R', 0.897 }, { 'S', 0.88 }, { 'T', 0.809 }, { 'U', 0.985 }, { 'V', 0.889 },
-          { 'W', 1.159 }, { 'X', 0.901 }, { 'Y', 0.96 }, { '_', 0.899 }, { 'k', 0.668 },
-          { 'n', 0.795 }, { 'u', 0.831 } },
-        0.107, 0.9,
-        { { '+', 0.248 }, { '1', -0.179 }, { 'S', 0.092 }, { 'T', 0.166 }, { 'W', 0.078 } } };
+        { { ' ', 0.786 }, { '+', 0.915 }, { '-', 0.901 }, { '.', 0.257 }, { '/', 0.711 }, { '0', 0.906 },
+          { '1', 0.679 }, { '2', 0.909 }, { '3', 0.93 },  { '4', 0.976 }, { '5', 0.901 }, { '6', 0.897 },
+          { '7', 0.946 }, { '8', 0.944 }, { '9', 0.9 },   { 'A', 0.957 }, { 'B', 0.95 },  { 'C', 1.009 },
+          { 'D', 0.9 },   { 'E', 0.762 }, { 'F', 0.74 },  { 'G', 0.899 }, { 'H', 0.972 }, { 'I', 0.188 },
+          { 'K', 0.844 }, { 'L', 0.706 }, { 'M', 1.096 }, { 'N', 0.984 }, { 'O', 0.991 }, { 'P', 0.886 },
+          { 'R', 0.897 }, { 'S', 0.88 },  { 'T', 0.809 }, { 'U', 0.985 }, { 'V', 0.889 }, { 'W', 1.159 },
+          { 'X', 0.901 }, { 'Y', 0.96 },  { '_', 0.899 }, { 'k', 0.668 }, { 'n', 0.795 }, { 'u', 0.831 } },
+        0.107,
+        0.9,
+        { { '+', 0.248 }, { '1', -0.179 }, { 'S', 0.092 }, { 'T', 0.166 }, { 'W', 0.078 } }
+    };
 
     static const ALTIUM_STROKE_ADVANCES default_{
-        { { ' ', 1.024 }, { '(', 0.811 }, { ')', 0.811 }, { '+', 0.957 }, { '-', 0.956 },
-          { '.', 0.778 }, { '/', 1.018 }, { '0', 0.997 }, { '1', 0.821 }, { '2', 0.994 },
-          { '3', 1.003 }, { '4', 1.004 }, { '5', 0.987 }, { '6', 1.001 }, { '7', 1.002 },
-          { '8', 0.997 }, { '9', 1.007 }, { 'A', 1.011 }, { 'B', 1.004 }, { 'C', 0.992 },
-          { 'D', 1.009 }, { 'E', 1.0 }, { 'F', 0.996 }, { 'G', 0.96 }, { 'H', 1.033 },
-          { 'I', 0.844 }, { 'J', 1.026 }, { 'K', 0.998 }, { 'L', 0.996 }, { 'M', 1.005 },
-          { 'N', 0.993 }, { 'O', 1.04 }, { 'P', 0.998 }, { 'R', 0.99 }, { 'S', 0.996 },
-          { 'T', 1.013 }, { 'U', 1.032 }, { 'V', 0.986 }, { 'W', 1.06 }, { 'X', 0.944 },
-          { '_', 0.961 }, { 'a', 1.003 }, { 'b', 0.991 }, { 'c', 1.08 }, { 'd', 1.035 },
-          { 'e', 1.046 }, { 'h', 0.944 }, { 'i', 0.844 }, { 'k', 0.901 }, { 'l', 0.785 },
-          { 'm', 1.007 }, { 'n', 1.009 }, { 'o', 0.903 }, { 'p', 1.005 }, { 'r', 0.942 },
-          { 's', 1.048 }, { 't', 0.825 }, { 'u', 1.015 }, { 'x', 0.787 }, { 'y', 1.042 },
+        { { ' ', 1.024 }, { '(', 0.811 }, { ')', 0.811 }, { '+', 0.957 }, { '-', 0.956 }, { '.', 0.778 },
+          { '/', 1.018 }, { '0', 0.997 }, { '1', 0.821 }, { '2', 0.994 }, { '3', 1.003 }, { '4', 1.004 },
+          { '5', 0.987 }, { '6', 1.001 }, { '7', 1.002 }, { '8', 0.997 }, { '9', 1.007 }, { 'A', 1.011 },
+          { 'B', 1.004 }, { 'C', 0.992 }, { 'D', 1.009 }, { 'E', 1.0 },   { 'F', 0.996 }, { 'G', 0.96 },
+          { 'H', 1.033 }, { 'I', 0.844 }, { 'J', 1.026 }, { 'K', 0.998 }, { 'L', 0.996 }, { 'M', 1.005 },
+          { 'N', 0.993 }, { 'O', 1.04 },  { 'P', 0.998 }, { 'R', 0.99 },  { 'S', 0.996 }, { 'T', 1.013 },
+          { 'U', 1.032 }, { 'V', 0.986 }, { 'W', 1.06 },  { 'X', 0.944 }, { '_', 0.961 }, { 'a', 1.003 },
+          { 'b', 0.991 }, { 'c', 1.08 },  { 'd', 1.035 }, { 'e', 1.046 }, { 'h', 0.944 }, { 'i', 0.844 },
+          { 'k', 0.901 }, { 'l', 0.785 }, { 'm', 1.007 }, { 'n', 1.009 }, { 'o', 0.903 }, { 'p', 1.005 },
+          { 'r', 0.942 }, { 's', 1.048 }, { 't', 0.825 }, { 'u', 1.015 }, { 'x', 0.787 }, { 'y', 1.042 },
           { 'z', 1.046 } },
-        0.172, 0.998,
-        {  } };
+        0.172,
+        0.998,
+        {}
+    };
 
     static const ALTIUM_STROKE_ADVANCES serif{
-        { { ' ', 0.69 }, { '&', 1.129 }, { '\'', 0.563 }, { '(', 0.704 }, { ')', 0.704 },
-          { '+', 1.129 }, { ',', 0.563 }, { '-', 1.129 }, { '.', 0.563 }, { '/', 0.987 },
-          { '0', 0.874 }, { '1', 0.611 }, { '2', 0.837 }, { '3', 0.839 }, { '4', 0.919 },
-          { '5', 0.851 }, { '6', 0.816 }, { '7', 0.824 }, { '8', 0.841 }, { '9', 0.827 },
-          { 'A', 0.958 }, { 'B', 0.934 }, { 'C', 0.884 }, { 'D', 1.005 }, { 'E', 0.931 },
-          { 'F', 0.846 }, { 'G', 0.952 }, { 'H', 1.164 }, { 'I', 0.618 }, { 'J', 0.775 },
-          { 'K', 0.992 }, { 'L', 0.958 }, { 'M', 1.181 }, { 'N', 1.027 }, { 'O', 0.979 },
-          { 'P', 1.087 }, { 'Q', 0.987 }, { 'R', 1.037 }, { 'S', 0.872 }, { 'T', 0.752 },
-          { 'U', 0.987 }, { 'V', 0.994 }, { 'W', 1.058 }, { 'X', 0.917 }, { 'Y', 0.846 },
-          { '_', 0.775 }, { 'a', 0.881 }, { 'b', 0.881 }, { 'c', 0.846 }, { 'd', 0.881 },
-          { 'e', 0.872 }, { 'f', 0.634 }, { 'g', 0.881 }, { 'h', 0.881 }, { 'i', 0.563 },
-          { 'k', 0.935 }, { 'l', 0.598 }, { 'm', 1.37 }, { 'n', 0.881 }, { 'o', 0.881 },
-          { 'p', 0.881 }, { 'q', 0.881 }, { 'r', 0.669 }, { 's', 0.81 }, { 't', 0.634 },
-          { 'u', 0.881 }, { 'v', 0.775 }, { 'w', 0.987 }, { 'x', 0.81 }, { 'y', 0.775 },
-          { 'z', 0.81 } },
-        0.071, 0.9,
-        {  } };
+        { { ' ', 0.69 },  { '&', 1.129 }, { '\'', 0.563 }, { '(', 0.704 }, { ')', 0.704 }, { '+', 1.129 },
+          { ',', 0.563 }, { '-', 1.129 }, { '.', 0.563 },  { '/', 0.987 }, { '0', 0.874 }, { '1', 0.611 },
+          { '2', 0.837 }, { '3', 0.839 }, { '4', 0.919 },  { '5', 0.851 }, { '6', 0.816 }, { '7', 0.824 },
+          { '8', 0.841 }, { '9', 0.827 }, { 'A', 0.958 },  { 'B', 0.934 }, { 'C', 0.884 }, { 'D', 1.005 },
+          { 'E', 0.931 }, { 'F', 0.846 }, { 'G', 0.952 },  { 'H', 1.164 }, { 'I', 0.618 }, { 'J', 0.775 },
+          { 'K', 0.992 }, { 'L', 0.958 }, { 'M', 1.181 },  { 'N', 1.027 }, { 'O', 0.979 }, { 'P', 1.087 },
+          { 'Q', 0.987 }, { 'R', 1.037 }, { 'S', 0.872 },  { 'T', 0.752 }, { 'U', 0.987 }, { 'V', 0.994 },
+          { 'W', 1.058 }, { 'X', 0.917 }, { 'Y', 0.846 },  { '_', 0.775 }, { 'a', 0.881 }, { 'b', 0.881 },
+          { 'c', 0.846 }, { 'd', 0.881 }, { 'e', 0.872 },  { 'f', 0.634 }, { 'g', 0.881 }, { 'h', 0.881 },
+          { 'i', 0.563 }, { 'k', 0.935 }, { 'l', 0.598 },  { 'm', 1.37 },  { 'n', 0.881 }, { 'o', 0.881 },
+          { 'p', 0.881 }, { 'q', 0.881 }, { 'r', 0.669 },  { 's', 0.81 },  { 't', 0.634 }, { 'u', 0.881 },
+          { 'v', 0.775 }, { 'w', 0.987 }, { 'x', 0.81 },   { 'y', 0.775 }, { 'z', 0.81 } },
+        0.071,
+        0.9,
+        {}
+    };
 
     switch( aFont )
     {
@@ -7536,10 +7396,8 @@ bool ALTIUM_PCB::HelperPlaceStrokeTextOnAltiumInk( const ATEXT6& aElem, EDA_TEXT
     const double sign = aElem.isMirrored ? -1.0 : 1.0;
     const double theta = DEG2RAD( aElem.rotation );
 
-    VECTOR2I anchor( KiROUND( aElem.position.x + std::cos( theta ) * sign * alongRun
-                              + std::sin( theta ) * down ),
-                     KiROUND( aElem.position.y - std::sin( theta ) * sign * alongRun
-                              + std::cos( theta ) * down ) );
+    VECTOR2I anchor( KiROUND( aElem.position.x + std::cos( theta ) * sign * alongRun + std::sin( theta ) * down ),
+                     KiROUND( aElem.position.y - std::sin( theta ) * sign * alongRun + std::cos( theta ) * down ) );
 
     aText->SetTextSize( VECTOR2I( KiROUND( height * scale ), aElem.height ) );
     aText->SetTextPos( anchor );
@@ -7585,8 +7443,8 @@ void ALTIUM_PCB::HelperSetTextAlignmentAndPos( const ATEXT6& aElem, EDA_TEXT* aT
     if( aElem.isMirrored )
         rectWidth = -rectWidth;
 
-    ALTIUM_TEXT_POSITION justification = aElem.isJustificationValid ? aElem.textbox_rect_justification
-                                                                    : ALTIUM_TEXT_POSITION::LEFT_BOTTOM;
+    ALTIUM_TEXT_POSITION justification =
+            aElem.isJustificationValid ? aElem.textbox_rect_justification : ALTIUM_TEXT_POSITION::LEFT_BOTTOM;
 
     switch( justification )
     {
@@ -7715,7 +7573,7 @@ void ALTIUM_PCB::ConvertTexts6ToEdaTextSettings( const ATEXT6& aElem, EDA_TEXT& 
 }
 
 
-void ALTIUM_PCB::ParseFills6Data( const ALTIUM_PCB_COMPOUND_FILE&     aAltiumPcbFile,
+void ALTIUM_PCB::ParseFills6Data( const ALTIUM_PCB_COMPOUND_FILE& aAltiumPcbFile,
                                   const CFB::COMPOUND_FILE_ENTRY* aEntry )
 {
     if( m_progressReporter )
@@ -7758,8 +7616,7 @@ void ALTIUM_PCB::ConvertFills6ToBoardItem( const AFILL6& aElem )
 
         if( aElem.rotation != 0. )
         {
-            VECTOR2I center( aElem.pos1.x / 2 + aElem.pos2.x / 2,
-                             aElem.pos1.y / 2 + aElem.pos2.y / 2 );
+            VECTOR2I center( aElem.pos1.x / 2 + aElem.pos2.x / 2, aElem.pos1.y / 2 + aElem.pos2.y / 2 );
             shape.Rotate( center, EDA_ANGLE( aElem.rotation, DEGREES_T ) );
         }
 
@@ -7773,11 +7630,9 @@ void ALTIUM_PCB::ConvertFills6ToBoardItem( const AFILL6& aElem )
 }
 
 
-void ALTIUM_PCB::ConvertFills6ToFootprintItem( FOOTPRINT* aFootprint, const AFILL6& aElem,
-                                               const bool aIsBoardImport )
+void ALTIUM_PCB::ConvertFills6ToFootprintItem( FOOTPRINT* aFootprint, const AFILL6& aElem, const bool aIsBoardImport )
 {
-    if( aElem.is_keepout
-        || aElem.layer == ALTIUM_LAYER::KEEP_OUT_LAYER ) // TODO: what about plane layers?
+    if( aElem.is_keepout || aElem.layer == ALTIUM_LAYER::KEEP_OUT_LAYER ) // TODO: what about plane layers?
     {
         // This is not the actual board item. We can use it to create the polygon for the region
         PCB_SHAPE shape( nullptr, SHAPE_T::RECTANGLE );
@@ -7789,13 +7644,11 @@ void ALTIUM_PCB::ConvertFills6ToFootprintItem( FOOTPRINT* aFootprint, const AFIL
 
         if( aElem.rotation != 0. )
         {
-            VECTOR2I center( aElem.pos1.x / 2 + aElem.pos2.x / 2,
-                             aElem.pos1.y / 2 + aElem.pos2.y / 2 );
+            VECTOR2I center( aElem.pos1.x / 2 + aElem.pos2.x / 2, aElem.pos1.y / 2 + aElem.pos2.y / 2 );
             shape.Rotate( center, EDA_ANGLE( aElem.rotation, DEGREES_T ) );
         }
 
-        HelperPcpShapeAsFootprintKeepoutRegion( aFootprint, shape, aElem.layer,
-                                                aElem.keepoutrestrictions );
+        HelperPcpShapeAsFootprintKeepoutRegion( aFootprint, shape, aElem.layer, aElem.keepoutrestrictions );
     }
     else if( IsAltiumLayerCopper( aElem.layer ) && ( !aIsBoardImport || aElem.net != ALTIUM_NET_UNCONNECTED ) )
     {
@@ -7844,8 +7697,7 @@ void ALTIUM_PCB::ConvertFills6ToPcbShape( const AFILL6& aElem, PCB_SHAPE* aShape
     if( aElem.rotation != 0. )
     {
         // TODO: Do we need SHAPE_T::POLY for non 90° rotations?
-        VECTOR2I center( aElem.pos1.x / 2 + aElem.pos2.x / 2,
-                         aElem.pos1.y / 2 + aElem.pos2.y / 2 );
+        VECTOR2I center( aElem.pos1.x / 2 + aElem.pos2.x / 2, aElem.pos1.y / 2 + aElem.pos2.y / 2 );
         aShape->Rotate( center, EDA_ANGLE( aElem.rotation, DEGREES_T ) );
     }
 }
@@ -7867,8 +7719,7 @@ void ALTIUM_PCB::ConvertFills6ToBoardItemOnLayer( const AFILL6& aElem, PCB_LAYER
 }
 
 
-void ALTIUM_PCB::ConvertFills6ToFootprintItemOnLayer( FOOTPRINT* aFootprint, const AFILL6& aElem,
-                                                      PCB_LAYER_ID aLayer )
+void ALTIUM_PCB::ConvertFills6ToFootprintItemOnLayer( FOOTPRINT* aFootprint, const AFILL6& aElem, PCB_LAYER_ID aLayer )
 {
     if( aLayer == F_Cu || aLayer == B_Cu )
     {
@@ -7900,8 +7751,8 @@ void ALTIUM_PCB::ConvertFills6ToFootprintItemOnLayer( FOOTPRINT* aFootprint, con
         {
             pad->SetShape( PADSTACK::ALL_LAYERS, PAD_SHAPE::CUSTOM );
 
-            int      anchorSize = std::min( std::abs( aElem.pos2.x - aElem.pos1.x ),
-                                            std::abs( aElem.pos2.y - aElem.pos1.y ) );
+            int anchorSize =
+                    std::min( std::abs( aElem.pos2.x - aElem.pos1.x ), std::abs( aElem.pos2.y - aElem.pos1.y ) );
             VECTOR2I anchorPos = aElem.pos1;
 
             pad->SetAnchorPadShape( PADSTACK::ALL_LAYERS, PAD_SHAPE::CIRCLE );
@@ -7940,8 +7791,7 @@ void ALTIUM_PCB::ConvertFills6ToFootprintItemOnLayer( FOOTPRINT* aFootprint, con
 
         if( aElem.rotation != 0. )
         {
-            VECTOR2I center( aElem.pos1.x / 2 + aElem.pos2.x / 2,
-                             aElem.pos1.y / 2 + aElem.pos2.y / 2 );
+            VECTOR2I center( aElem.pos1.x / 2 + aElem.pos2.x / 2, aElem.pos1.y / 2 + aElem.pos2.y / 2 );
             fill->Rotate( center, EDA_ANGLE( aElem.rotation, DEGREES_T ) );
         }
 
@@ -8015,9 +7865,8 @@ void ALTIUM_PCB::HelperFootprintZoneToLibFrame( ZONE& aZone, const FOOTPRINT& aF
 }
 
 
-void ALTIUM_PCB::HelperPcpShapeAsBoardKeepoutRegion( const PCB_SHAPE&   aShape,
-                                                     const ALTIUM_LAYER aAltiumLayer,
-                                                     const uint8_t      aKeepoutRestrictions )
+void ALTIUM_PCB::HelperPcpShapeAsBoardKeepoutRegion( const PCB_SHAPE& aShape, const ALTIUM_LAYER aAltiumLayer,
+                                                     const uint8_t aKeepoutRestrictions )
 {
     uint8_t restrictions = HelperGetKeepoutRestrictions( aKeepoutRestrictions, aAltiumLayer );
 
@@ -8033,15 +7882,13 @@ void ALTIUM_PCB::HelperPcpShapeAsBoardKeepoutRegion( const PCB_SHAPE&   aShape,
 
     aShape.EDA_SHAPE::TransformShapeToPolygon( *zone->Outline(), 0, ARC_HIGH_DEF, ERROR_INSIDE );
 
-    zone->SetBorderDisplayStyle( ZONE_BORDER_DISPLAY_STYLE::DIAGONAL_EDGE,
-                                 ZONE::GetDefaultHatchPitch(), true );
+    zone->SetBorderDisplayStyle( ZONE_BORDER_DISPLAY_STYLE::DIAGONAL_EDGE, ZONE::GetDefaultHatchPitch(), true );
 
     m_board->Add( zone.release(), ADD_MODE::APPEND );
 }
 
 
-void ALTIUM_PCB::HelperPcpShapeAsFootprintKeepoutRegion( FOOTPRINT*         aFootprint,
-                                                         const PCB_SHAPE&   aShape,
+void ALTIUM_PCB::HelperPcpShapeAsFootprintKeepoutRegion( FOOTPRINT* aFootprint, const PCB_SHAPE& aShape,
                                                          const ALTIUM_LAYER aAltiumLayer,
                                                          const uint8_t      aKeepoutRestrictions )
 {
@@ -8061,15 +7908,15 @@ void ALTIUM_PCB::HelperPcpShapeAsFootprintKeepoutRegion( FOOTPRINT*         aFoo
 
     HelperFootprintZoneToLibFrame( *zone, *aFootprint );
 
-    zone->SetBorderDisplayStyle( ZONE_BORDER_DISPLAY_STYLE::DIAGONAL_EDGE,
-                                 ZONE::GetDefaultHatchPitch(), true );
+    zone->SetBorderDisplayStyle( ZONE_BORDER_DISPLAY_STYLE::DIAGONAL_EDGE, ZONE::GetDefaultHatchPitch(), true );
 
     aFootprint->Add( zone.release(), ADD_MODE::APPEND );
 }
 
 
-std::vector<std::pair<PCB_LAYER_ID, int>> ALTIUM_PCB::HelperGetSolderAndPasteMaskExpansions(
-        const ALTIUM_RECORD aType, const int aPrimitiveIndex, const ALTIUM_LAYER aAltiumLayer )
+std::vector<std::pair<PCB_LAYER_ID, int>>
+ALTIUM_PCB::HelperGetSolderAndPasteMaskExpansions( const ALTIUM_RECORD aType, const int aPrimitiveIndex,
+                                                   const ALTIUM_LAYER aAltiumLayer )
 {
     if( m_extendedPrimitiveInformationMaps.count( aType ) == 0 )
         return {}; // there is nothing to parse
@@ -8091,29 +7938,24 @@ std::vector<std::pair<PCB_LAYER_ID, int>> ALTIUM_PCB::HelperGetSolderAndPasteMas
                 || pInf.soldermaskexpansionmode == ALTIUM_MODE::RULE )
             {
                 // TODO: what layers can lead to solder or paste mask usage? E.g. KEEP_OUT_LAYER and other top/bottom layers
-                if( aAltiumLayer == ALTIUM_LAYER::TOP_LAYER
-                    || aAltiumLayer == ALTIUM_LAYER::MULTI_LAYER )
+                if( aAltiumLayer == ALTIUM_LAYER::TOP_LAYER || aAltiumLayer == ALTIUM_LAYER::MULTI_LAYER )
                 {
                     layerExpansionPairs.emplace_back( F_Mask, pInf.soldermaskexpansionmanual );
                 }
 
-                if( aAltiumLayer == ALTIUM_LAYER::BOTTOM_LAYER
-                    || aAltiumLayer == ALTIUM_LAYER::MULTI_LAYER )
+                if( aAltiumLayer == ALTIUM_LAYER::BOTTOM_LAYER || aAltiumLayer == ALTIUM_LAYER::MULTI_LAYER )
                 {
                     layerExpansionPairs.emplace_back( B_Mask, pInf.soldermaskexpansionmanual );
                 }
             }
-            if( pInf.pastemaskexpansionmode == ALTIUM_MODE::MANUAL
-                || pInf.pastemaskexpansionmode == ALTIUM_MODE::RULE )
+            if( pInf.pastemaskexpansionmode == ALTIUM_MODE::MANUAL || pInf.pastemaskexpansionmode == ALTIUM_MODE::RULE )
             {
-                if( aAltiumLayer == ALTIUM_LAYER::TOP_LAYER
-                    || aAltiumLayer == ALTIUM_LAYER::MULTI_LAYER )
+                if( aAltiumLayer == ALTIUM_LAYER::TOP_LAYER || aAltiumLayer == ALTIUM_LAYER::MULTI_LAYER )
                 {
                     layerExpansionPairs.emplace_back( F_Paste, pInf.pastemaskexpansionmanual );
                 }
 
-                if( aAltiumLayer == ALTIUM_LAYER::BOTTOM_LAYER
-                    || aAltiumLayer == ALTIUM_LAYER::MULTI_LAYER )
+                if( aAltiumLayer == ALTIUM_LAYER::BOTTOM_LAYER || aAltiumLayer == ALTIUM_LAYER::MULTI_LAYER )
                 {
                     layerExpansionPairs.emplace_back( B_Paste, pInf.pastemaskexpansionmanual );
                 }

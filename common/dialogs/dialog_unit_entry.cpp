@@ -23,9 +23,9 @@
 #include <string_utils.h>
 
 
-WX_UNIT_ENTRY_DIALOG::WX_UNIT_ENTRY_DIALOG( EDA_DRAW_FRAME* aParent, const wxString& aCaption,
-                                            const wxString& aLabel, long long int aDefaultValue ) :
-        WX_UNIT_ENTRY_DIALOG_BASE( ( wxWindow* ) aParent, wxID_ANY, aCaption ),
+WX_UNIT_ENTRY_DIALOG::WX_UNIT_ENTRY_DIALOG( EDA_DRAW_FRAME* aParent, const wxString& aCaption, const wxString& aLabel,
+                                            long long int aDefaultValue ) :
+        WX_UNIT_ENTRY_DIALOG_BASE( (wxWindow*) aParent, wxID_ANY, aCaption ),
         m_unit_binder( aParent, m_label, m_textCtrl, m_unit_label, true )
 {
     m_label->SetLabel( aLabel );
@@ -38,8 +38,8 @@ WX_UNIT_ENTRY_DIALOG::WX_UNIT_ENTRY_DIALOG( EDA_DRAW_FRAME* aParent, const wxStr
     SetInitialFocus( m_textCtrl );
     SetupStandardButtons();
 
-	Layout();
-	bSizerMain->Fit( this );
+    Layout();
+    bSizerMain->Fit( this );
 }
 
 
@@ -49,10 +49,9 @@ int WX_UNIT_ENTRY_DIALOG::GetValue()
 }
 
 
-WX_PT_ENTRY_DIALOG::WX_PT_ENTRY_DIALOG( EDA_DRAW_FRAME* aParent, const wxString& aCaption,
-                                        const wxString& aLabelX, const wxString& aLabelY,
-                                        const VECTOR2I& aDefaultValue, bool aShowResetButt ) :
-        WX_PT_ENTRY_DIALOG_BASE( ( wxWindow* ) aParent, wxID_ANY, aCaption ),
+WX_PT_ENTRY_DIALOG::WX_PT_ENTRY_DIALOG( EDA_DRAW_FRAME* aParent, const wxString& aCaption, const wxString& aLabelX,
+                                        const wxString& aLabelY, const VECTOR2I& aDefaultValue, bool aShowResetButt ) :
+        WX_PT_ENTRY_DIALOG_BASE( (wxWindow*) aParent, wxID_ANY, aCaption ),
         m_unit_binder_x( aParent, m_labelX, m_textCtrlX, m_unitsX, true ),
         m_unit_binder_y( aParent, m_labelY, m_textCtrlY, m_unitsY, true )
 {
@@ -77,7 +76,7 @@ WX_PT_ENTRY_DIALOG::WX_PT_ENTRY_DIALOG( EDA_DRAW_FRAME* aParent, const wxString&
     SetInitialFocus( m_textCtrlX );
     SetupStandardButtons();
 
-	finishDialogSettings();
+    finishDialogSettings();
 }
 
 

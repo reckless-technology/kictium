@@ -42,7 +42,7 @@ public:
     STARTWIZARD_PROVIDER* GetProvider( const wxString& aName );
 
 private:
-    wxWizard* m_wizard;
+    wxWizard*                                          m_wizard;
     std::vector<std::unique_ptr<STARTWIZARD_PROVIDER>> m_providers;
 };
 

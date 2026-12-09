@@ -49,8 +49,7 @@ namespace
 {
 struct DRC_REGRESSION_TEST_FIXTURE
 {
-    DRC_REGRESSION_TEST_FIXTURE()
-    { }
+    DRC_REGRESSION_TEST_FIXTURE() {}
 
     ~DRC_REGRESSION_TEST_FIXTURE()
     {
@@ -145,7 +144,8 @@ BOOST_DATA_TEST_CASE_F( DRC_REGRESSION_TEST_FIXTURE, DRCCopperSliver,
     bds.m_DRCSeverities[DRCE_COPPER_SLIVER] = SEVERITY::RPT_SEVERITY_ERROR;
 
     bds.m_DRCEngine->SetViolationHandler(
-            [&]( const std::shared_ptr<DRC_ITEM>& aItem, const VECTOR2I& aPos [[maybe_unused]], int aLayer [[maybe_unused]],
+            [&]( const std::shared_ptr<DRC_ITEM>& aItem, const VECTOR2I& aPos [[maybe_unused]],
+                 int                                       aLayer [[maybe_unused]],
                  const std::function<void( PCB_MARKER* )>& aPathGenerator [[maybe_unused]] )
             {
                 if( bds.GetSeverity( aItem->GetErrorCode() ) == SEVERITY::RPT_SEVERITY_ERROR )
@@ -166,14 +166,12 @@ BOOST_DATA_TEST_CASE_F( DRC_REGRESSION_TEST_FIXTURE, DRCCopperSliver,
     }
     catch( const std::exception& e )
     {
-        BOOST_ERROR( wxString::Format( "DRC copper sliver: %s, exception during RunTests: %s",
-                                       test.first, e.what() ) );
+        BOOST_ERROR( wxString::Format( "DRC copper sliver: %s, exception during RunTests: %s", test.first, e.what() ) );
         return;
     }
     catch( ... )
     {
-        BOOST_ERROR( wxString::Format( "DRC copper sliver: %s, unknown exception during RunTests",
-                                       test.first ) );
+        BOOST_ERROR( wxString::Format( "DRC copper sliver: %s, unknown exception during RunTests", test.first ) );
         return;
     }
 
@@ -212,9 +210,7 @@ BOOST_DATA_TEST_CASE_F( DRC_REGRESSION_TEST_FIXTURE, DRCCopperSliver,
 
         BOOST_ERROR( wxString::Format( "DRC copper sliver: %s, failed (violations found %d "
                                        "expected %d)",
-                                       test.first,
-                                       (int) violations.size(),
-                                       test.second ) );
+                                       test.first, (int) violations.size(), test.second ) );
     }
 }
 

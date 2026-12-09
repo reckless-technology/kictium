@@ -34,14 +34,15 @@ using namespace LIBRARY_TABLE_GRAMMAR;
 struct LIBRARY_TABLE_PARSER_STATE
 {
     LIBRARY_TABLE_PARSER_STATE() :
-        target_string( nullptr ),
-        current_row_model( {} ),
-        model( {} )
-    {}
+            target_string( nullptr ),
+            current_row_model( {} ),
+            model( {} )
+    {
+    }
 
-    std::string* target_string;
+    std::string*         target_string;
     LIBRARY_TABLE_ROW_IR current_row_model;
-    LIBRARY_TABLE_IR model;
+    LIBRARY_TABLE_IR     model;
 };
 
 
@@ -54,30 +55,21 @@ struct LIBRARY_TABLE_PARSER_ACTION : tao::pegtl::nothing<Rule>
 template <>
 struct LIBRARY_TABLE_PARSER_ACTION<KEYWORDS::SYM_LIB_TABLE>
 {
-    static void apply0( LIBRARY_TABLE_PARSER_STATE& s )
-    {
-        s.model.type = LIBRARY_TABLE_TYPE::SYMBOL;
-    }
+    static void apply0( LIBRARY_TABLE_PARSER_STATE& s ) { s.model.type = LIBRARY_TABLE_TYPE::SYMBOL; }
 };
 
 
 template <>
 struct LIBRARY_TABLE_PARSER_ACTION<KEYWORDS::FP_LIB_TABLE>
 {
-    static void apply0( LIBRARY_TABLE_PARSER_STATE& s )
-    {
-        s.model.type = LIBRARY_TABLE_TYPE::FOOTPRINT;
-    }
+    static void apply0( LIBRARY_TABLE_PARSER_STATE& s ) { s.model.type = LIBRARY_TABLE_TYPE::FOOTPRINT; }
 };
 
 
 template <>
 struct LIBRARY_TABLE_PARSER_ACTION<KEYWORDS::DESIGN_BLOCK_LIB_TABLE>
 {
-    static void apply0( LIBRARY_TABLE_PARSER_STATE& s )
-    {
-        s.model.type = LIBRARY_TABLE_TYPE::DESIGN_BLOCK;
-    }
+    static void apply0( LIBRARY_TABLE_PARSER_STATE& s ) { s.model.type = LIBRARY_TABLE_TYPE::DESIGN_BLOCK; }
 };
 
 template <>
@@ -114,11 +106,14 @@ struct LIBRARY_TABLE_PARSER_ACTION<QUOTED_TEXT>
             {
                 switch( inner[++ii] )
                 {
-                case 'n':  unescaped += '\n';  break;
-                case 'r':  unescaped += '\r';  break;
-                case '\\': unescaped += '\\';  break;
-                case '"':  unescaped += '"';   break;
-                default:   unescaped += '\\'; unescaped += inner[ii]; break;
+                case 'n': unescaped += '\n'; break;
+                case 'r': unescaped += '\r'; break;
+                case '\\': unescaped += '\\'; break;
+                case '"': unescaped += '"'; break;
+                default:
+                    unescaped += '\\';
+                    unescaped += inner[ii];
+                    break;
                 }
             }
         }
@@ -128,15 +123,12 @@ struct LIBRARY_TABLE_PARSER_ACTION<QUOTED_TEXT>
 };
 
 
-#define DEFINE_STRING_ACTION( Rule, StateVariable )                                              \
-template <>                                                                                      \
-struct LIBRARY_TABLE_PARSER_ACTION<Rule>                                                         \
-{                                                                                                \
-    static void apply0( LIBRARY_TABLE_PARSER_STATE& s )                                          \
-    {                                                                                            \
-        s.target_string = &s.StateVariable;                                                      \
-    }                                                                                            \
-}                                                                                                \
+#define DEFINE_STRING_ACTION( Rule, StateVariable )                                                                    \
+    template <>                                                                                                        \
+    struct LIBRARY_TABLE_PARSER_ACTION<Rule>                                                                           \
+    {                                                                                                                  \
+        static void apply0( LIBRARY_TABLE_PARSER_STATE& s ) { s.target_string = &s.StateVariable; }                    \
+    }
 
 DEFINE_STRING_ACTION( KEYWORDS::VERSION, model.version );
 DEFINE_STRING_ACTION( KEYWORDS::NAME, current_row_model.nickname );
@@ -146,15 +138,12 @@ DEFINE_STRING_ACTION( KEYWORDS::OPTIONS, current_row_model.options );
 DEFINE_STRING_ACTION( KEYWORDS::DESCR, current_row_model.description );
 
 // Handle (hidden), (disabled)
-#define DEFINE_FLAG_ACTION( Rule, StateVariable )                                                \
-template <>                                                                                      \
-struct LIBRARY_TABLE_PARSER_ACTION<Rule>                                                         \
-{                                                                                                \
-    static void apply0( LIBRARY_TABLE_PARSER_STATE& s )                                          \
-    {                                                                                            \
-        s.StateVariable = true;                                                                  \
-    }                                                                                            \
-}                                                                                                \
+#define DEFINE_FLAG_ACTION( Rule, StateVariable )                                                                      \
+    template <>                                                                                                        \
+    struct LIBRARY_TABLE_PARSER_ACTION<Rule>                                                                           \
+    {                                                                                                                  \
+        static void apply0( LIBRARY_TABLE_PARSER_STATE& s ) { s.StateVariable = true; }                                \
+    }
 
 DEFINE_FLAG_ACTION( HIDDEN_MARKER, current_row_model.hidden );
 DEFINE_FLAG_ACTION( DISABLED_MARKER, current_row_model.disabled );
@@ -176,8 +165,7 @@ LIBRARY_TABLE_PARSER::LIBRARY_TABLE_PARSER()
 }
 
 
-tl::expected<LIBRARY_TABLE_IR, LIBRARY_PARSE_ERROR> LIBRARY_TABLE_PARSER::Parse(
-        const std::filesystem::path& aPath )
+tl::expected<LIBRARY_TABLE_IR, LIBRARY_PARSE_ERROR> LIBRARY_TABLE_PARSER::Parse( const std::filesystem::path& aPath )
 {
     try
     {
@@ -191,7 +179,7 @@ tl::expected<LIBRARY_TABLE_IR, LIBRARY_PARSE_ERROR> LIBRARY_TABLE_PARSER::Parse(
             if( !parse<LIB_TABLE_FILE, LIBRARY_TABLE_PARSER_ACTION>( in, state ) )
             {
                 wxLogTrace( traceLibraries, "Parsing failed without throwing" );
-                wxString msg = wxString::Format( _( "An unexpected error occurred while reading library table %s "),
+                wxString msg = wxString::Format( _( "An unexpected error occurred while reading library table %s " ),
                                                  aPath.string().c_str() );
                 return tl::unexpected( LIBRARY_PARSE_ERROR( { .description = msg } ) );
             }
@@ -199,18 +187,15 @@ tl::expected<LIBRARY_TABLE_IR, LIBRARY_PARSE_ERROR> LIBRARY_TABLE_PARSER::Parse(
         catch( const parse_error& e )
         {
             const auto& p = e.positions().front();
-            std::string msg = fmt::format( "Error at line {}, column {}:\n{}\n{:>{}}\n{}",
-                                           p.line, p.column, in.line_at( p ), "^", p.column,
-                                           e.message() );
+            std::string msg = fmt::format( "Error at line {}, column {}:\n{}\n{:>{}}\n{}", p.line, p.column,
+                                           in.line_at( p ), "^", p.column, e.message() );
 
             wxLogTrace( traceLibraries, "%s", msg.c_str() );
 
-            return tl::unexpected( LIBRARY_PARSE_ERROR( {
-                                       .description = wxString::Format( _( "Syntax error at line %zu, column %zu" ),
-                                                                        p.line, p.column ),
-                                       .line = p.line,
-                                       .column = p.column
-                                   } ) );
+            return tl::unexpected( LIBRARY_PARSE_ERROR(
+                    { .description = wxString::Format( _( "Syntax error at line %zu, column %zu" ), p.line, p.column ),
+                      .line = p.line,
+                      .column = p.column } ) );
         }
 
         return state.model;
@@ -219,16 +204,14 @@ tl::expected<LIBRARY_TABLE_IR, LIBRARY_PARSE_ERROR> LIBRARY_TABLE_PARSER::Parse(
     {
         wxLogTrace( traceLibraries, "LIBRARY_TABLE_PARSER::Parse loading '%s' error: %s", aPath.string(), e.what() );
 
-        return tl::unexpected( LIBRARY_PARSE_ERROR( {
-                                   .description = e.what()
-                               } ) );
+        return tl::unexpected( LIBRARY_PARSE_ERROR( { .description = e.what() } ) );
     }
 }
 
 
 tl::expected<LIBRARY_TABLE_IR, LIBRARY_PARSE_ERROR> LIBRARY_TABLE_PARSER::ParseBuffer( const std::string& aBuffer )
 {
-    memory_input in( aBuffer, "" );
+    memory_input               in( aBuffer, "" );
     LIBRARY_TABLE_PARSER_STATE state;
     wxLogTrace( traceLibraries, "LIBRARY_TABLE_PARSER::Parse from string buffer" );
 
@@ -238,26 +221,22 @@ tl::expected<LIBRARY_TABLE_IR, LIBRARY_PARSE_ERROR> LIBRARY_TABLE_PARSER::ParseB
         {
             wxLogTrace( traceLibraries, "Parsing failed without throwing" );
 
-            return tl::unexpected( LIBRARY_PARSE_ERROR( {
-                                       .description = _( "An unexpected error occurred while reading library table" )
-                                   } ) );
+            return tl::unexpected( LIBRARY_PARSE_ERROR(
+                    { .description = _( "An unexpected error occurred while reading library table" ) } ) );
         }
     }
     catch( const parse_error& e )
     {
         const auto& p = e.positions().front();
-        std::string msg = fmt::format( "Error at line {}, column {}:\n{}\n{:>{}}\n{}",
-                                       p.line, p.column, in.line_at( p ), "^", p.column,
-                                       e.message() );
+        std::string msg = fmt::format( "Error at line {}, column {}:\n{}\n{:>{}}\n{}", p.line, p.column,
+                                       in.line_at( p ), "^", p.column, e.message() );
 
         wxLogTrace( traceLibraries, "%s", msg.c_str() );
 
-        return tl::unexpected( LIBRARY_PARSE_ERROR( {
-                                   .description = wxString::Format( _( "Syntax error at line %zu, column %zu" ),
-                                                                    p.line, p.column ),
-                                   .line = p.line,
-                                   .column = p.column
-                               } ) );
+        return tl::unexpected( LIBRARY_PARSE_ERROR(
+                { .description = wxString::Format( _( "Syntax error at line %zu, column %zu" ), p.line, p.column ),
+                  .line = p.line,
+                  .column = p.column } ) );
     }
 
     return state.model;

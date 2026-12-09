@@ -42,7 +42,7 @@ enum class RHI_DEFERRED_RESOURCE_TYPE : uint8_t
 struct RHI_DEFERRED_RELEASE_ENTRY
 {
     RHI_DEFERRED_RESOURCE_TYPE type;
-    uint32_t                   handleValue;  /**< generation and index */
+    uint32_t                   handleValue; /**< generation and index */
     uint64_t                   retireFrame;
 };
 
@@ -56,8 +56,7 @@ struct RHI_DEFERRED_RELEASE_ENTRY
 class RHI_DEFERRED_RELEASE_QUEUE
 {
 public:
-    void Enqueue( RHI_DEFERRED_RESOURCE_TYPE aType, uint32_t aHandleValue,
-                  uint64_t aCurrentFrame )
+    void Enqueue( RHI_DEFERRED_RESOURCE_TYPE aType, uint32_t aHandleValue, uint64_t aCurrentFrame )
     {
         std::lock_guard<std::mutex> lock( m_mutex );
         m_entries.push_back( { aType, aHandleValue, aCurrentFrame + RHI_FRAMES_IN_FLIGHT } );

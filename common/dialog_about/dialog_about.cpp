@@ -45,7 +45,7 @@
 #include "dialog_about.h"
 
 
-DIALOG_ABOUT::DIALOG_ABOUT( EDA_BASE_FRAME *aParent, ABOUT_APP_INFO& aAppInfo ) :
+DIALOG_ABOUT::DIALOG_ABOUT( EDA_BASE_FRAME* aParent, ABOUT_APP_INFO& aAppInfo ) :
         DIALOG_ABOUT_BASE( aParent ),
         m_images( nullptr ),
         m_info( aAppInfo )
@@ -64,15 +64,15 @@ DIALOG_ABOUT::DIALOG_ABOUT( EDA_BASE_FRAME *aParent, ABOUT_APP_INFO& aAppInfo ) 
     const int                c_iconSize = 16;
     wxVector<wxBitmapBundle> images;
 
-    images.push_back( KiBitmapBundleDef( BITMAPS::info, c_iconSize ) );              // INFORMATION
-    images.push_back( KiBitmapBundleDef( BITMAPS::recent, c_iconSize ) );            // VERSION
-    images.push_back( KiBitmapBundleDef( BITMAPS::preference, c_iconSize ) );        // DEVELOPERS
-    images.push_back( KiBitmapBundleDef( BITMAPS::editor, c_iconSize ) );            // DOCWRITERS
-    images.push_back( KiBitmapBundleDef( BITMAPS::library, c_iconSize ) );           // LIBRARIANS
-    images.push_back( KiBitmapBundleDef( BITMAPS::color_materials, c_iconSize ) );   // ARTISTS
-    images.push_back( KiBitmapBundleDef( BITMAPS::language, c_iconSize ) );          // TRANSLATORS
-    images.push_back( KiBitmapBundleDef( BITMAPS::zip, c_iconSize ) );               // PACKAGERS
-    images.push_back( KiBitmapBundleDef( BITMAPS::tools, c_iconSize ) );             // LICENSE
+    images.push_back( KiBitmapBundleDef( BITMAPS::info, c_iconSize ) );            // INFORMATION
+    images.push_back( KiBitmapBundleDef( BITMAPS::recent, c_iconSize ) );          // VERSION
+    images.push_back( KiBitmapBundleDef( BITMAPS::preference, c_iconSize ) );      // DEVELOPERS
+    images.push_back( KiBitmapBundleDef( BITMAPS::editor, c_iconSize ) );          // DOCWRITERS
+    images.push_back( KiBitmapBundleDef( BITMAPS::library, c_iconSize ) );         // LIBRARIANS
+    images.push_back( KiBitmapBundleDef( BITMAPS::color_materials, c_iconSize ) ); // ARTISTS
+    images.push_back( KiBitmapBundleDef( BITMAPS::language, c_iconSize ) );        // TRANSLATORS
+    images.push_back( KiBitmapBundleDef( BITMAPS::zip, c_iconSize ) );             // PACKAGERS
+    images.push_back( KiBitmapBundleDef( BITMAPS::tools, c_iconSize ) );           // LICENSE
 
     m_notebook->SetImages( images );
 
@@ -103,11 +103,11 @@ DIALOG_ABOUT::DIALOG_ABOUT( EDA_BASE_FRAME *aParent, ABOUT_APP_INFO& aAppInfo ) 
     // So displaying this number can help to diagnose strange display issues
     wxString extraInfo;
 
-    #if defined( _WIN32 )
+#if defined( _WIN32 )
     uint32_t gdi_count = GetGuiResources( GetCurrentProcess(), GR_GDIOBJECTS );
     extraInfo.Printf( _( "GDI objects in use %u" ), gdi_count );
     extraInfo.Prepend( wxT( "\n" ) );
-    #endif
+#endif
 
     m_staticTextBuildVersion->SetLabel( wxS( "Version: " ) + m_info.GetBuildVersion() );
     m_staticTextLibVersion->SetLabel( m_info.GetLibVersion() + extraInfo );
@@ -132,38 +132,30 @@ DIALOG_ABOUT::~DIALOG_ABOUT()
 
 void DIALOG_ABOUT::createNotebooks()
 {
-    createNotebookHtmlPage( m_notebook, _( "About" ), IMAGES::INFORMATION,
-                            m_info.GetDescription() );
+    createNotebookHtmlPage( m_notebook, _( "About" ), IMAGES::INFORMATION, m_info.GetDescription() );
 
     wxString version = GetVersionInfoData( m_untranslatedTitleName, true );
 
     createNotebookHtmlPage( m_notebook, _( "Version" ), IMAGES::VERSION, version, true );
 
-    createNotebookPageByCategory( m_notebook, _( "Developers" ) , IMAGES::DEVELOPERS,
-                                  m_info.GetDevelopers() );
-    createNotebookPageByCategory( m_notebook, _( "Doc Writers" ), IMAGES::DOCWRITERS,
-                                  m_info.GetDocWriters() );
+    createNotebookPageByCategory( m_notebook, _( "Developers" ), IMAGES::DEVELOPERS, m_info.GetDevelopers() );
+    createNotebookPageByCategory( m_notebook, _( "Doc Writers" ), IMAGES::DOCWRITERS, m_info.GetDocWriters() );
 
-    createNotebookPageByCategory( m_notebook, _( "Librarians" ), IMAGES::LIBRARIANS,
-                                  m_info.GetLibrarians() );
+    createNotebookPageByCategory( m_notebook, _( "Librarians" ), IMAGES::LIBRARIANS, m_info.GetLibrarians() );
 
-    createNotebookPageByCategory( m_notebook, _( "Artists" ), IMAGES::ARTISTS,
-                                  m_info.GetArtists() );
-    createNotebookPageByCategory( m_notebook, _( "Translators" ), IMAGES::TRANSLATORS,
-                                  m_info.GetTranslators() );
-    createNotebookPageByCategory( m_notebook, _( "Packagers" ), IMAGES::PACKAGERS,
-                                  m_info.GetPackagers() );
+    createNotebookPageByCategory( m_notebook, _( "Artists" ), IMAGES::ARTISTS, m_info.GetArtists() );
+    createNotebookPageByCategory( m_notebook, _( "Translators" ), IMAGES::TRANSLATORS, m_info.GetTranslators() );
+    createNotebookPageByCategory( m_notebook, _( "Packagers" ), IMAGES::PACKAGERS, m_info.GetPackagers() );
 
     createNotebookHtmlPage( m_notebook, _( "License" ), IMAGES::LICENSE, m_info.GetLicense() );
 }
 
-void DIALOG_ABOUT::createNotebookPageByCategory( wxNotebook* aParent, const wxString& aCaption,
-                                                 IMAGES aIconIndex,
+void DIALOG_ABOUT::createNotebookPageByCategory( wxNotebook* aParent, const wxString& aCaption, IMAGES aIconIndex,
                                                  const CONTRIBUTORS& aContributors )
 {
     wxString html;
 
-    for( size_t i=0; i < aContributors.GetCount(); ++i )
+    for( size_t i = 0; i < aContributors.GetCount(); ++i )
     {
         CONTRIBUTOR* contributor = &aContributors.Item( i );
         wxString     category = contributor->GetCategory();
@@ -173,26 +165,23 @@ void DIALOG_ABOUT::createNotebookPageByCategory( wxNotebook* aParent, const wxSt
         if( category == wxEmptyString || contributor->IsChecked() )
             continue;
 
-        html += wxString::Format( wxS( "<p><b><u>%s:</u></b><ul>" ),
-                                  contributor->GetCategory() );
+        html += wxString::Format( wxS( "<p><b><u>%s:</u></b><ul>" ), contributor->GetCategory() );
 
         // Now, all contributors of the same category will follow
-        for( size_t j=0; j < aContributors.GetCount(); ++j )
+        for( size_t j = 0; j < aContributors.GetCount(); ++j )
         {
             CONTRIBUTOR* sub_contributor = &aContributors.Item( j );
 
-            if ( sub_contributor->GetCategory() == category )
+            if( sub_contributor->GetCategory() == category )
             {
                 // No URL supplied, display normal text control
                 if( sub_contributor->GetUrl().IsEmpty() )
                 {
-                    html += wxString::Format( wxS( "<li>%s</li>" ),
-                                              sub_contributor->GetName() );
+                    html += wxString::Format( wxS( "<li>%s</li>" ), sub_contributor->GetName() );
                 }
                 else
                 {
-                    html += wxString::Format( wxS( "<li><a href='%s'>%s</a></li>" ),
-                                              sub_contributor->GetUrl(),
+                    html += wxString::Format( wxS( "<li><a href='%s'>%s</a></li>" ), sub_contributor->GetUrl(),
                                               sub_contributor->GetName() );
                 }
 
@@ -208,20 +197,17 @@ void DIALOG_ABOUT::createNotebookPageByCategory( wxNotebook* aParent, const wxSt
 }
 
 
-void DIALOG_ABOUT::createNotebookHtmlPage( wxNotebook* aParent, const wxString& aCaption,
-                                           IMAGES aIconIndex, const wxString& html,
-                                           bool aSelection )
+void DIALOG_ABOUT::createNotebookHtmlPage( wxNotebook* aParent, const wxString& aCaption, IMAGES aIconIndex,
+                                           const wxString& html, bool aSelection )
 {
-    wxPanel* panel = new wxPanel( aParent, wxID_ANY, wxDefaultPosition, wxDefaultSize,
-                                  wxTAB_TRAVERSAL );
+    wxPanel* panel = new wxPanel( aParent, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxTAB_TRAVERSAL );
 
     wxBoxSizer* bSizer = new wxBoxSizer( wxVERTICAL );
 
     int flags = aSelection ? wxHW_SCROLLBAR_AUTO : ( wxHW_SCROLLBAR_AUTO | wxHW_NO_SELECTION );
 
     // the HTML page is going to be created with previously created HTML content
-    HTML_WINDOW* htmlWindow = new HTML_WINDOW( panel, wxID_ANY, wxDefaultPosition, wxDefaultSize,
-                                               flags );
+    HTML_WINDOW* htmlWindow = new HTML_WINDOW( panel, wxID_ANY, wxDefaultPosition, wxDefaultSize, flags );
 
     // HTML font set to font properties as they are used for widgets to have an unique look
     // under different platforms with HTML
@@ -231,8 +217,8 @@ void DIALOG_ABOUT::createNotebookHtmlPage( wxNotebook* aParent, const wxString& 
 
     // the HTML window shall not be used to open external links, thus this task is delegated
     // to users default browser
-    htmlWindow->Connect( wxEVT_COMMAND_HTML_LINK_CLICKED,
-                         wxHtmlLinkEventHandler( DIALOG_ABOUT::onHtmlLinkClicked ), NULL, this );
+    htmlWindow->Connect( wxEVT_COMMAND_HTML_LINK_CLICKED, wxHtmlLinkEventHandler( DIALOG_ABOUT::onHtmlLinkClicked ),
+                         NULL, this );
 
     // no additional space around the HTML window as it is also the case by the other notebook
     // pages
@@ -255,8 +241,8 @@ void DIALOG_ABOUT::onCopyVersionInfo( wxCommandEvent& event [[maybe_unused]] )
 
     if( !wxTheClipboard->Open() )
     {
-        wxMessageBox( _( "Could not open clipboard to write version information." ),
-                      _( "Clipboard Error" ), wxOK | wxICON_EXCLAMATION, this );
+        wxMessageBox( _( "Could not open clipboard to write version information." ), _( "Clipboard Error" ),
+                      wxOK | wxICON_EXCLAMATION, this );
         return;
     }
 

@@ -34,11 +34,11 @@ class FOOTPRINT_EDITOR_SETTINGS : public PCB_VIEWERS_SETTINGS_BASE
 public:
     struct AUI_PANELS
     {
-        int  appearance_panel_tab;
-        int  right_panel_width;
-        bool show_layer_manager;
-        bool show_properties;
-        int  properties_panel_width;
+        int   appearance_panel_tab;
+        int   right_panel_width;
+        bool  show_layer_manager;
+        bool  show_properties;
+        int   properties_panel_width;
         float properties_splitter;
     };
 
@@ -46,7 +46,7 @@ public:
     {
         double size_x;
         double size_y;
-        int units;
+        int    units;
     };
 
     FOOTPRINT_EDITOR_SETTINGS();
@@ -111,11 +111,9 @@ public:
     wxString m_ActiveTab;
 
 protected:
-
     virtual std::string getLegacyFrameName() const override { return "ModEditFrame"; }
 
 private:
-
     bool migrateSchema0to1();
 
     bool migrateSchema2To3();

@@ -79,8 +79,8 @@ int SCH_GROUP_TOOL::PickNewMember( const TOOL_EVENT& aEvent )
     SCH_SELECTION_TOOL* selTool = m_toolMgr->GetTool<SCH_SELECTION_TOOL>();
     PICKER_TOOL*        picker = m_toolMgr->GetTool<PICKER_TOOL>();
 
-    STATUS_TEXT_POPUP   statusPopup( m_frame );
-    bool                done = false;
+    STATUS_TEXT_POPUP statusPopup( m_frame );
+    bool              done = false;
 
     if( m_propertiesDialog )
         m_propertiesDialog->Show( false );

@@ -97,10 +97,10 @@ BOOST_FIXTURE_TEST_CASE( ERCLabelCapitalization, ERC_REGRESSION_TEST_FIXTURE )
 
         ERC_REPORT reportWriter( m_schematic.get(), EDA_UNITS::MM );
 
-        BOOST_CHECK_MESSAGE( errors.GetCount() == test.second,
-                             "Expected " << test.second << " errors in " << test.first.ToStdString()
-                                         << " but got " << errors.GetCount() << "\n"
-                                         << reportWriter.GetTextReport() );
+        BOOST_CHECK_MESSAGE( errors.GetCount() == test.second, "Expected " << test.second << " errors in "
+                                                                           << test.first.ToStdString() << " but got "
+                                                                           << errors.GetCount() << "\n"
+                                                                           << reportWriter.GetTextReport() );
     }
 }
 
@@ -136,10 +136,10 @@ BOOST_FIXTURE_TEST_CASE( ERCSimilarLabels, ERC_REGRESSION_TEST_FIXTURE )
 
         ERC_REPORT reportWriter( m_schematic.get(), EDA_UNITS::MM );
 
-        BOOST_CHECK_MESSAGE( errors.GetCount() == test.second,
-                             "Expected " << test.second << " errors in " << test.first.ToStdString()
-                                         << " but got " << errors.GetCount() << "\n"
-                                         << reportWriter.GetTextReport() );
+        BOOST_CHECK_MESSAGE( errors.GetCount() == test.second, "Expected " << test.second << " errors in "
+                                                                           << test.first.ToStdString() << " but got "
+                                                                           << errors.GetCount() << "\n"
+                                                                           << reportWriter.GetTextReport() );
     }
 }
 
@@ -174,10 +174,10 @@ BOOST_FIXTURE_TEST_CASE( ERCSameLocalGlobalLabel, ERC_REGRESSION_TEST_FIXTURE )
 
         ERC_REPORT reportWriter( m_schematic.get(), EDA_UNITS::MM );
 
-        BOOST_CHECK_MESSAGE( errors.GetCount() == test.second,
-                             "Expected " << test.second << " errors in " << test.first.ToStdString()
-                                         << " but got " << errors.GetCount() << "\n"
-                                         << reportWriter.GetTextReport() );
+        BOOST_CHECK_MESSAGE( errors.GetCount() == test.second, "Expected " << test.second << " errors in "
+                                                                           << test.first.ToStdString() << " but got "
+                                                                           << errors.GetCount() << "\n"
+                                                                           << reportWriter.GetTextReport() );
     }
 }
 
@@ -218,8 +218,8 @@ BOOST_FIXTURE_TEST_CASE( ERCSameLocalGlobalPower, ERC_REGRESSION_TEST_FIXTURE )
 
 BOOST_AUTO_TEST_CASE( ERCLabelNameChecksMatchLegacy )
 {
-    LOCALE_IO locale;
-    auto& enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
+    LOCALE_IO        locale;
+    auto&            enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
     SCOPED_SET_RESET restore( enabled, enabled );
     struct CASE
     {
@@ -228,13 +228,12 @@ BOOST_AUTO_TEST_CASE( ERCLabelNameChecksMatchLegacy )
         size_t      count;
     };
 
-    for( const CASE& test : { CASE{ "similar_labels", true, 3 },
-                             CASE{ "same_local_global_label", false, 1 },
-                             CASE{ "same_local_global_power", false, 2 } } )
+    for( const CASE& test : { CASE{ "similar_labels", true, 3 }, CASE{ "same_local_global_label", false, 1 },
+                              CASE{ "same_local_global_power", false, 2 } } )
     {
         BOOST_TEST_CONTEXT( test.fixture )
         {
-            SETTINGS_MANAGER settings;
+            SETTINGS_MANAGER           settings;
             std::unique_ptr<SCHEMATIC> schematic;
             enabled = false;
             KI_TEST::LoadSchematic( settings, test.fixture, schematic );
@@ -281,9 +280,9 @@ BOOST_AUTO_TEST_CASE( ERCLabelNameChecksMatchLegacy )
 
 BOOST_AUTO_TEST_CASE( ERCLabelNamesPreferShortestSharedInstance )
 {
-    LOCALE_IO locale;
-    auto&     enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
-    SCOPED_SET_RESET restore( enabled, enabled );
+    LOCALE_IO                  locale;
+    auto&                      enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
+    SCOPED_SET_RESET           restore( enabled, enabled );
     SETTINGS_MANAGER           settings;
     std::unique_ptr<SCHEMATIC> schematic;
     KI_TEST::LoadSchematic( settings, "issue9673/issue9673", schematic );

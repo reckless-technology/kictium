@@ -56,10 +56,10 @@
 // All multi-byte reads below decode little-endian explicitly,
 // so this parser works correctly on any host byte order.
 
-static constexpr uint32_t MAX_OBJECTS    = 1000000;
-static constexpr uint32_t MAX_GROUPS     = 100000;
-static constexpr uint32_t MAX_CHILDREN   = 10000;
-static constexpr uint32_t MAX_POINTS     = 1000000;
+static constexpr uint32_t MAX_OBJECTS = 1000000;
+static constexpr uint32_t MAX_GROUPS = 100000;
+static constexpr uint32_t MAX_CHILDREN = 10000;
+static constexpr uint32_t MAX_POINTS = 1000000;
 
 
 SPRINT_LAYOUT_PARSER::SPRINT_LAYOUT_PARSER() = default;
@@ -86,8 +86,7 @@ uint16_t SPRINT_LAYOUT_PARSER::readUint16()
     if( m_pos + 2 > m_end )
         THROW_IO_ERROR( _( "Unexpected end of Sprint Layout file" ) );
 
-    uint16_t v = static_cast<uint16_t>( m_pos[0] )
-                 | ( static_cast<uint16_t>( m_pos[1] ) << 8 );
+    uint16_t v = static_cast<uint16_t>( m_pos[0] ) | ( static_cast<uint16_t>( m_pos[1] ) << 8 );
     m_pos += 2;
     return v;
 }
@@ -122,10 +121,8 @@ uint32_t SPRINT_LAYOUT_PARSER::readUint32()
     if( m_pos + 4 > m_end )
         THROW_IO_ERROR( _( "Unexpected end of Sprint Layout file" ) );
 
-    uint32_t v = static_cast<uint32_t>( m_pos[0] )
-                 | ( static_cast<uint32_t>( m_pos[1] ) << 8 )
-                 | ( static_cast<uint32_t>( m_pos[2] ) << 16 )
-                 | ( static_cast<uint32_t>( m_pos[3] ) << 24 );
+    uint32_t v = static_cast<uint32_t>( m_pos[0] ) | ( static_cast<uint32_t>( m_pos[1] ) << 8 )
+                 | ( static_cast<uint32_t>( m_pos[2] ) << 16 ) | ( static_cast<uint32_t>( m_pos[3] ) << 24 );
     m_pos += 4;
     return v;
 }
@@ -140,7 +137,7 @@ int32_t SPRINT_LAYOUT_PARSER::readInt32()
 float SPRINT_LAYOUT_PARSER::readFloat()
 {
     uint32_t bits = readUint32();
-    float v;
+    float    v;
     std::memcpy( &v, &bits, sizeof( v ) );
     return v;
 }
@@ -151,14 +148,10 @@ double SPRINT_LAYOUT_PARSER::readDouble()
     if( m_pos + 8 > m_end )
         THROW_IO_ERROR( _( "Unexpected end of Sprint Layout file" ) );
 
-    uint64_t bits = static_cast<uint64_t>( m_pos[0] )
-                    | ( static_cast<uint64_t>( m_pos[1] ) << 8 )
-                    | ( static_cast<uint64_t>( m_pos[2] ) << 16 )
-                    | ( static_cast<uint64_t>( m_pos[3] ) << 24 )
-                    | ( static_cast<uint64_t>( m_pos[4] ) << 32 )
-                    | ( static_cast<uint64_t>( m_pos[5] ) << 40 )
-                    | ( static_cast<uint64_t>( m_pos[6] ) << 48 )
-                    | ( static_cast<uint64_t>( m_pos[7] ) << 56 );
+    uint64_t bits = static_cast<uint64_t>( m_pos[0] ) | ( static_cast<uint64_t>( m_pos[1] ) << 8 )
+                    | ( static_cast<uint64_t>( m_pos[2] ) << 16 ) | ( static_cast<uint64_t>( m_pos[3] ) << 24 )
+                    | ( static_cast<uint64_t>( m_pos[4] ) << 32 ) | ( static_cast<uint64_t>( m_pos[5] ) << 40 )
+                    | ( static_cast<uint64_t>( m_pos[6] ) << 48 ) | ( static_cast<uint64_t>( m_pos[7] ) << 56 );
     m_pos += 8;
 
     double v;
@@ -526,7 +519,7 @@ void SPRINT_LAYOUT_PARSER::parseObject( SPRINT_LAYOUT::OBJECT& aObj, bool aIsTex
         skip( 5 );
         aObj.filled = readUint8();
         aObj.clearance = readInt32();
-        skip( 9 ); // padding
+        skip( 9 );                   // padding
         aObj.mirror_h = readUint8(); // text H mirror
         aObj.mirror_v = readUint8(); // text V mirror
         aObj.keepout = readUint8();
@@ -582,13 +575,10 @@ void SPRINT_LAYOUT_PARSER::parseObject( SPRINT_LAYOUT::OBJECT& aObj, bool aIsTex
     {
     case SPRINT_LAYOUT::OBJ_OUTLINE_TEXT:
     case SPRINT_LAYOUT::OBJ_SEGMENT:
-    case SPRINT_LAYOUT::OBJ_CIRCLE:
-        return;
+    case SPRINT_LAYOUT::OBJ_CIRCLE: return;
 
     case SPRINT_LAYOUT::OBJ_POLY:
-    case SPRINT_LAYOUT::OBJ_LINE:
-        parsePoints( aObj );
-        return;
+    case SPRINT_LAYOUT::OBJ_LINE: parsePoints( aObj ); return;
 
     case SPRINT_LAYOUT::OBJ_THT_PAD:
         if( m_fileData.version >= 5 )
@@ -633,8 +623,7 @@ void SPRINT_LAYOUT_PARSER::parseObject( SPRINT_LAYOUT::OBJECT& aObj, bool aIsTex
         return;
     }
 
-    default:
-        THROW_IO_ERRORF( _( "Unknown object type %d in Sprint Layout file" ), aObj.type );
+    default: THROW_IO_ERRORF( _( "Unknown object type %d in Sprint Layout file" ), aObj.type );
     }
 }
 
@@ -668,8 +657,8 @@ PCB_LAYER_ID SPRINT_LAYOUT_PARSER::mapLayer( uint8_t aSprintLayer ) const
         case SPRINT_LAYOUT::LAYER_S2: return B_SilkS;
         case SPRINT_LAYOUT::LAYER_I1: return In1_Cu;
         case SPRINT_LAYOUT::LAYER_I2: return In2_Cu;
-        case SPRINT_LAYOUT::LAYER_O:  return Edge_Cuts;
-        default:                      return F_Cu;
+        case SPRINT_LAYOUT::LAYER_O: return Edge_Cuts;
+        default: return F_Cu;
         }
     }
     else
@@ -681,10 +670,10 @@ PCB_LAYER_ID SPRINT_LAYOUT_PARSER::mapLayer( uint8_t aSprintLayer ) const
         case SPRINT_LAYOUT::LAYER_S1: return F_SilkS;
         case SPRINT_LAYOUT::LAYER_C2: return m_fileData.version >= 3 ? B_Cu : F_Cu;
         case SPRINT_LAYOUT::LAYER_S2: return B_SilkS;
-        case SPRINT_LAYOUT::LAYER_O:  return Edge_Cuts;
+        case SPRINT_LAYOUT::LAYER_O: return Edge_Cuts;
         case SPRINT_LAYOUT::LAYER_I1: return B_Cu;    // used for PTH pads and tracks inside macros
         case SPRINT_LAYOUT::LAYER_I2: return F_SilkS; // used for graphics inside macros
-        default:                      return F_Cu;
+        default: return F_Cu;
         }
     }
 }
@@ -770,11 +759,11 @@ bool SPRINT_LAYOUT_PARSER::layerHasGroundPlane( PCB_LAYER_ID aLayer, const uint8
     {
         switch( aLayer )
         {
-        case F_Cu:   return aGroundPlane[0] != 0;
-        case B_Cu:   return aGroundPlane[2] != 0;
+        case F_Cu: return aGroundPlane[0] != 0;
+        case B_Cu: return aGroundPlane[2] != 0;
         case In1_Cu: return aGroundPlane[4] != 0;
         case In2_Cu: return aGroundPlane[5] != 0;
-        default:     return false;
+        default: return false;
         }
     }
     else
@@ -783,7 +772,7 @@ bool SPRINT_LAYOUT_PARSER::layerHasGroundPlane( PCB_LAYER_ID aLayer, const uint8
         {
         case F_Cu: return aGroundPlane[0] != 0;
         case B_Cu: return aGroundPlane[1] != 0;
-        default:   return false;
+        default: return false;
         }
     }
 }
@@ -916,57 +905,56 @@ bool SPRINT_LAYOUT_PARSER::CreateBoard( BOARD& aBoard, std::map<wxString, std::u
     std::map<uint16_t, FOOTPRINT*>     componentMap;
     std::vector<std::vector<VECTOR2I>> outlineSegments;
 
-    auto getOrCreateComponentFootprint =
-            [&]( const SPRINT_LAYOUT::OBJECT& aObj ) -> FOOTPRINT*
+    auto getOrCreateComponentFootprint = [&]( const SPRINT_LAYOUT::OBJECT& aObj ) -> FOOTPRINT*
+    {
+        if( aObj.component_id == 0 )
+            return nullptr;
+
+        auto it = componentMap.find( aObj.component_id );
+
+        if( it != componentMap.end() )
+            return it->second;
+
+        FOOTPRINT* fp = new FOOTPRINT( board );
+
+        if( aObj.type == SPRINT_LAYOUT::OBJ_STROKE_TEXT && !aObj.text.empty() )
+        {
+            fp->SetReference( convertString( aObj.text ) );
+        }
+        else
+        {
+            fp->SetReference( wxString::Format( wxS( "U%d" ), aObj.component_id ) );
+
+            for( PCB_FIELD* fd : fp->GetFields() )
+                fd->SetVisible( false );
+        }
+
+        if( aObj.type == SPRINT_LAYOUT::OBJ_STROKE_TEXT && aObj.component.valid )
+        {
+            if( !aObj.component.comment.empty() )
             {
-                if( aObj.component_id == 0 )
-                    return nullptr;
+                wxString comment = convertString( aObj.component.comment );
+                fp->GetField( FIELD_T::DESCRIPTION )->SetText( comment );
+                fp->SetValue( comment );
+            }
+            else if( !aObj.identifier.empty() )
+            {
+                fp->SetValue( convertString( aObj.identifier ) );
+            }
 
-                auto it = componentMap.find( aObj.component_id );
+            if( !aObj.component.package.empty() )
+                fp->SetLibDescription( convertString( aObj.component.package ) );
 
-                if( it != componentMap.end() )
-                    return it->second;
+            fp->SetOrientationDegrees( aObj.component.rotation );
+        }
 
-                FOOTPRINT* fp = new FOOTPRINT( board );
+        PCB_LAYER_ID layer = mapLayer( aObj.layer );
+        fp->SetLayer( ( layer == B_Cu || layer == B_SilkS ) ? B_Cu : F_Cu );
 
-                if( aObj.type == SPRINT_LAYOUT::OBJ_STROKE_TEXT && !aObj.text.empty() )
-                {
-                    fp->SetReference( convertString( aObj.text ) );
-                }
-                else
-                {
-                    fp->SetReference( wxString::Format( wxS( "U%d" ), aObj.component_id ) );
-
-                    for( PCB_FIELD* fd : fp->GetFields() )
-                        fd->SetVisible( false );
-                }
-
-                if( aObj.type == SPRINT_LAYOUT::OBJ_STROKE_TEXT && aObj.component.valid )
-                {
-                    if( !aObj.component.comment.empty() )
-                    {
-                        wxString comment = convertString( aObj.component.comment );
-                        fp->GetField( FIELD_T::DESCRIPTION )->SetText( comment );
-                        fp->SetValue( comment );
-                    }
-                    else if( !aObj.identifier.empty() )
-                    {
-                        fp->SetValue( convertString( aObj.identifier ) );
-                    }
-
-                    if( !aObj.component.package.empty() )
-                        fp->SetLibDescription( convertString( aObj.component.package ) );
-
-                    fp->SetOrientationDegrees( aObj.component.rotation );
-                }
-
-                PCB_LAYER_ID layer = mapLayer( aObj.layer );
-                fp->SetLayer( ( layer == B_Cu || layer == B_SilkS ) ? B_Cu : F_Cu );
-
-                componentMap[aObj.component_id] = fp;
-                board->Add( fp );
-                return fp;
-            };
+        componentMap[aObj.component_id] = fp;
+        board->Add( fp );
+        return fp;
+    };
 
     // First pass: create footprints from component text records where available
     for( const SPRINT_LAYOUT::OBJECT& obj : boardData.objects )
@@ -1258,34 +1246,25 @@ void SPRINT_LAYOUT_PARSER::processPad( BOARD_ITEM_CONTAINER* aContainer, const S
         {
         case SPRINT_LAYOUT::THT_SHAPE_H_ROUND:
         case SPRINT_LAYOUT::THT_SHAPE_H_CHAMFER:
-        case SPRINT_LAYOUT::THT_SHAPE_H_RECT:
-            padSize.x *= 2;
-            break;
+        case SPRINT_LAYOUT::THT_SHAPE_H_RECT: padSize.x *= 2; break;
 
         case SPRINT_LAYOUT::THT_SHAPE_V_ROUND:
         case SPRINT_LAYOUT::THT_SHAPE_V_CHAMFER:
-        case SPRINT_LAYOUT::THT_SHAPE_V_RECT:
-            padSize.y *= 2;
-            break;
+        case SPRINT_LAYOUT::THT_SHAPE_V_RECT: padSize.y *= 2; break;
 
-        default:
-            break;
+        default: break;
         }
 
-        pad->SetPadstackMode( PADSTACK::MODE::NORMAL );     // No complex padstacks in sprint
+        pad->SetPadstackMode( PADSTACK::MODE::NORMAL ); // No complex padstacks in sprint
         pad->SetSize( PADSTACK::ALL_LAYERS, padSize );
         pad->SetDrillSize( drillSize );
 
         switch( aObj.tht_shape )
         {
-        case SPRINT_LAYOUT::THT_SHAPE_CIRCLE:
-            pad->SetShape( PADSTACK::ALL_LAYERS, PAD_SHAPE::CIRCLE );
-            break;
+        case SPRINT_LAYOUT::THT_SHAPE_CIRCLE: pad->SetShape( PADSTACK::ALL_LAYERS, PAD_SHAPE::CIRCLE ); break;
 
         case SPRINT_LAYOUT::THT_SHAPE_H_ROUND:
-        case SPRINT_LAYOUT::THT_SHAPE_V_ROUND:
-            pad->SetShape( PADSTACK::ALL_LAYERS, PAD_SHAPE::OVAL );
-            break;
+        case SPRINT_LAYOUT::THT_SHAPE_V_ROUND: pad->SetShape( PADSTACK::ALL_LAYERS, PAD_SHAPE::OVAL ); break;
 
         case SPRINT_LAYOUT::THT_SHAPE_OCT:
         case SPRINT_LAYOUT::THT_SHAPE_H_CHAMFER:
@@ -1297,13 +1276,9 @@ void SPRINT_LAYOUT_PARSER::processPad( BOARD_ITEM_CONTAINER* aContainer, const S
 
         case SPRINT_LAYOUT::THT_SHAPE_SQUARE:
         case SPRINT_LAYOUT::THT_SHAPE_H_RECT:
-        case SPRINT_LAYOUT::THT_SHAPE_V_RECT:
-            pad->SetShape( PADSTACK::ALL_LAYERS, PAD_SHAPE::RECTANGLE );
-            break;
+        case SPRINT_LAYOUT::THT_SHAPE_V_RECT: pad->SetShape( PADSTACK::ALL_LAYERS, PAD_SHAPE::RECTANGLE ); break;
 
-        default:
-            pad->SetShape( PADSTACK::ALL_LAYERS, PAD_SHAPE::CIRCLE );
-            break;
+        default: pad->SetShape( PADSTACK::ALL_LAYERS, PAD_SHAPE::CIRCLE ); break;
         }
 
         pad->SetPosition( padPos );
@@ -1389,8 +1364,7 @@ void SPRINT_LAYOUT_PARSER::processPad( BOARD_ITEM_CONTAINER* aContainer, const S
     // pads only qualify on their own layer.
     PCB_LAYER_ID netLayer = padLayer;
 
-    if( aObj.type == SPRINT_LAYOUT::OBJ_THT_PAD && aObj.plated != 0
-        && !layerHasGroundPlane( padLayer, aGroundPlane ) )
+    if( aObj.type == SPRINT_LAYOUT::OBJ_THT_PAD && aObj.plated != 0 && !layerHasGroundPlane( padLayer, aGroundPlane ) )
     {
         if( aGroundPlane[0] )
             netLayer = F_Cu;
@@ -1431,7 +1405,7 @@ void SPRINT_LAYOUT_PARSER::processLine( BOARD_ITEM_CONTAINER* aContainer, const 
     if( aObj.points.size() < 2 )
         return;
 
-    BOARD* board = aContainer ? aContainer->GetBoard() : nullptr;
+    BOARD*       board = aContainer ? aContainer->GetBoard() : nullptr;
     PCB_LAYER_ID layer = mapLayer( aObj.layer );
 
     if( layer == Edge_Cuts )
@@ -1472,8 +1446,9 @@ void SPRINT_LAYOUT_PARSER::processLine( BOARD_ITEM_CONTAINER* aContainer, const 
 
 
 void SPRINT_LAYOUT_PARSER::processSegment( BOARD_ITEM_CONTAINER* aContainer, const SPRINT_LAYOUT::OBJECT& aObj,
-                                           std::vector<std::vector<VECTOR2I>>& aOutlineSegments,
-                                           const uint8_t aGroundPlane [[maybe_unused]][7], NETINFO_ITEM* aGndPlaneNet [[maybe_unused]],
+                                           std::vector<std::vector<VECTOR2I>>&        aOutlineSegments,
+                                           const uint8_t                              aGroundPlane [[maybe_unused]][7],
+                                           NETINFO_ITEM*                              aGndPlaneNet [[maybe_unused]],
                                            std::map<uint32_t, std::set<BOARD_ITEM*>>& aGidToItems )
 {
     PCB_LAYER_ID layer = mapLayer( aObj.layer );
@@ -1590,12 +1565,12 @@ void SPRINT_LAYOUT_PARSER::processCircle( BOARD_ITEM_CONTAINER* aContainer, cons
                                           const uint8_t aGroundPlane[7], NETINFO_ITEM* aGndPlaneNet,
                                           std::map<uint32_t, std::set<BOARD_ITEM*>>& aGidToItems )
 {
-    BOARD* board = aContainer ? aContainer->GetBoard() : nullptr;
+    BOARD*       board = aContainer ? aContainer->GetBoard() : nullptr;
     PCB_LAYER_ID layer = mapLayer( aObj.layer );
-    VECTOR2I center = sprintToKicadPos( aObj.x, aObj.y );
-    float radius = ( aObj.outer + aObj.inner ) / 2.0f;
-    int kiRadius = sprintToKicadCoord( radius );
-    int width = sprintToKicadCoord( aObj.outer - aObj.inner );
+    VECTOR2I     center = sprintToKicadPos( aObj.x, aObj.y );
+    float        radius = ( aObj.outer + aObj.inner ) / 2.0f;
+    int          kiRadius = sprintToKicadCoord( radius );
+    int          width = sprintToKicadCoord( aObj.outer - aObj.inner );
 
     if( width <= 0 )
         width = pcbIUScale.mmToIU( 0.25 );
@@ -1620,8 +1595,7 @@ void SPRINT_LAYOUT_PARSER::processCircle( BOARD_ITEM_CONTAINER* aContainer, cons
         }
         // Older versions always use 1 degree units
 
-        isFullCircle = ( startAngleDeg == 0 && endAngleDeg == 0 )
-                       || ( endAngleDeg - startAngleDeg >= 360 )
+        isFullCircle = ( startAngleDeg == 0 && endAngleDeg == 0 ) || ( endAngleDeg - startAngleDeg >= 360 )
                        || ( startAngleDeg == endAngleDeg );
     }
     // Older versions do not have arcs
@@ -1636,8 +1610,8 @@ void SPRINT_LAYOUT_PARSER::processCircle( BOARD_ITEM_CONTAINER* aContainer, cons
             for( int i = 0; i <= 24; i++ )
             {
                 double angle = ( static_cast<double>( i ) / 24.0 ) * 2.0 * M_PI;
-                int px = center.x + static_cast<int>( std::cos( angle ) * kiRadius );
-                int py = center.y - static_cast<int>( std::sin( angle ) * kiRadius );
+                int    px = center.x + static_cast<int>( std::cos( angle ) * kiRadius );
+                int    py = center.y - static_cast<int>( std::sin( angle ) * kiRadius );
                 segment.emplace_back( px, py );
             }
         }
@@ -1652,14 +1626,14 @@ void SPRINT_LAYOUT_PARSER::processCircle( BOARD_ITEM_CONTAINER* aContainer, cons
             for( int32_t a = sa; a <= ea; a += 15000 )
             {
                 double rad = ( static_cast<double>( a ) / 1000.0 ) * M_PI / 180.0;
-                int px = center.x + static_cast<int>( std::cos( rad ) * kiRadius );
-                int py = center.y - static_cast<int>( std::sin( rad ) * kiRadius );
+                int    px = center.x + static_cast<int>( std::cos( rad ) * kiRadius );
+                int    py = center.y - static_cast<int>( std::sin( rad ) * kiRadius );
                 segment.emplace_back( px, py );
             }
 
             double endRad = ( static_cast<double>( ea ) / 1000.0 ) * M_PI / 180.0;
-            int epx = center.x + static_cast<int>( std::cos( endRad ) * kiRadius );
-            int epy = center.y - static_cast<int>( std::sin( endRad ) * kiRadius );
+            int    epx = center.x + static_cast<int>( std::cos( endRad ) * kiRadius );
+            int    epy = center.y - static_cast<int>( std::sin( endRad ) * kiRadius );
             segment.emplace_back( epx, epy );
         }
 
@@ -1930,11 +1904,10 @@ void SPRINT_LAYOUT_PARSER::buildOutline( BOARD* aBoard, std::vector<std::vector<
     // Similar to OpenBoardView's outline_order_segments algorithm
     static const int PROXIMITY_DELTA = 100; // 100 nm tolerance
 
-    auto closeEnough =
-            []( const VECTOR2I& a, const VECTOR2I& b, int delta ) -> bool
-            {
-                return std::abs( a.x - b.x ) < delta && std::abs( a.y - b.y ) < delta;
-            };
+    auto closeEnough = []( const VECTOR2I& a, const VECTOR2I& b, int delta ) -> bool
+    {
+        return std::abs( a.x - b.x ) < delta && std::abs( a.y - b.y ) < delta;
+    };
 
     // Try to join segments end-to-end. After each successful join, restart
     // the inner scan because seg.back() has changed.
@@ -2016,12 +1989,7 @@ void SPRINT_LAYOUT_PARSER::buildOutline( BOARD* aBoard, std::vector<std::vector<
 
         if( w > 0 && h > 0 )
         {
-            VECTOR2I corners[4] = {
-                { 0, 0 },
-                { w, 0 },
-                { w, h },
-                { 0, h }
-            };
+            VECTOR2I corners[4] = { { 0, 0 }, { w, 0 }, { w, h }, { 0, h } };
 
             for( int i = 0; i < 4; i++ )
             {

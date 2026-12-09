@@ -100,7 +100,7 @@ BOOST_AUTO_TEST_CASE( FabTestPointsKeepSavedBoardViaOrder )
     BOOST_REQUIRE( board->BuildConnectivity() );
     std::vector<FAB_TEST_POINT> points = FabTestPoints( *board );
     BOOST_REQUIRE( !points.empty() );
-    bool sawPad = false;
+    bool   sawPad = false;
     size_t vias = 0;
 
     for( const FAB_TEST_POINT& point : points )
@@ -171,9 +171,10 @@ BOOST_AUTO_TEST_CASE( OdbFiducialPadUsage )
     BOOST_REQUIRE_GT( globals, 0 );
     BOOST_REQUIRE_EQUAL( locals, 1 );
 
-    ODB_PRODUCT product( ExportOdb( *board, TempDir().Path() ) );
-    OdbFeatureFile top( fs::path( product.LayerFile( ODB::GenLegalEntityName( board->GetLayerName( F_Cu ) ),
-                                                       wxS( "features" ) ).ToStdWstring() ) );
+    ODB_PRODUCT    product( ExportOdb( *board, TempDir().Path() ) );
+    OdbFeatureFile top(
+            fs::path( product.LayerFile( ODB::GenLegalEntityName( board->GetLayerName( F_Cu ) ), wxS( "features" ) )
+                              .ToStdWstring() ) );
 
     BOOST_CHECK_EQUAL( top.CountRecordsWithOption( ".pad_usage", "g_fiducial" ), globals );
     BOOST_CHECK_EQUAL( top.CountRecordsWithOption( ".pad_usage", "l_fiducial" ), locals );
@@ -199,10 +200,11 @@ BOOST_AUTO_TEST_CASE( OdbTestPointFeatureAndCadnetFlag )
 
     BOOST_REQUIRE( testPoint );
 
-    fs::path root = ExportOdb( *board, TempDir().Path() );
-    ODB_PRODUCT product( root );
-    OdbFeatureFile top( fs::path( product.LayerFile( ODB::GenLegalEntityName( board->GetLayerName( F_Cu ) ),
-                                                       wxS( "features" ) ).ToStdWstring() ) );
+    fs::path       root = ExportOdb( *board, TempDir().Path() );
+    ODB_PRODUCT    product( root );
+    OdbFeatureFile top(
+            fs::path( product.LayerFile( ODB::GenLegalEntityName( board->GetLayerName( F_Cu ) ), wxS( "features" ) )
+                              .ToStdWstring() ) );
     BOOST_CHECK_EQUAL( top.CountRecordsWithFlag( ".test_point" ), 1 );
 
     size_t taggedPoints = 0;
@@ -252,7 +254,7 @@ BOOST_AUTO_TEST_CASE( OdbConnectedViaIsCadnetMidpoint )
     std::unique_ptr<BOARD> board = KI_TEST::RequireBoardFromPcbnewQAData( "connect/connect.kicad_pcb" );
 
     BOOST_REQUIRE( board->BuildConnectivity() );
-    const FAB_TEST_POINT* midpoint = nullptr;
+    const FAB_TEST_POINT*       midpoint = nullptr;
     std::vector<FAB_TEST_POINT> points = FabTestPoints( *board );
 
     for( const FAB_TEST_POINT& point : points )
@@ -266,7 +268,7 @@ BOOST_AUTO_TEST_CASE( OdbConnectedViaIsCadnetMidpoint )
 
     BOOST_REQUIRE_MESSAGE( midpoint, "connect board has no exposed midpoint via" );
     fs::path root = ExportOdb( *board, TempDir().Path() );
-    bool found = false;
+    bool     found = false;
 
     for( const std::string& line : ReadLines( root / "steps" / "pcb" / "netlists" / "cadnet" / "netlist" ) )
     {
@@ -274,7 +276,8 @@ BOOST_AUTO_TEST_CASE( OdbConnectedViaIsCadnetMidpoint )
 
         const bool isVia = std::find( fields.begin(), fields.end(), "v" ) != fields.end();
 
-        if( fields.size() <= NP_IDX_DRILL_EXP || !isVia || fields[NP_IDX_NET_NUM] != std::to_string( midpoint->m_netCode ) )
+        if( fields.size() <= NP_IDX_DRILL_EXP || !isVia
+            || fields[NP_IDX_NET_NUM] != std::to_string( midpoint->m_netCode ) )
             continue;
 
         double x = pcbIUScale.IUTomm( midpoint->m_position.x );
@@ -303,9 +306,9 @@ BOOST_AUTO_TEST_CASE( OdbPressFitUsesDrillToolComponentAndPinRoles )
 
     BOOST_REQUIRE_EQUAL( CountPads( *board, PAD_PROP::PRESSFIT, F_Cu ), 1 );
 
-    fs::path root = ExportOdb( *board, TempDir().Path() );
+    fs::path    root = ExportOdb( *board, TempDir().Path() );
     ODB_PRODUCT product( root );
-    wxString drillLayer;
+    wxString    drillLayer;
 
     for( const ODB_MATRIX_ROW& row : product.Matrix() )
     {
@@ -319,8 +322,8 @@ BOOST_AUTO_TEST_CASE( OdbPressFitUsesDrillToolComponentAndPinRoles )
 
     size_t pressFitTools = 0;
 
-    for( const std::string& line : ReadLines( fs::path( product.LayerFile( drillLayer,
-                                                                             wxS( "tools" ) ).ToStdWstring() ) ) )
+    for( const std::string& line :
+         ReadLines( fs::path( product.LayerFile( drillLayer, wxS( "tools" ) ).ToStdWstring() ) ) )
     {
         if( line.find( "TYPE2=PRESS_FIT" ) != std::string::npos )
             ++pressFitTools;
@@ -332,8 +335,7 @@ BOOST_AUTO_TEST_CASE( OdbPressFitUsesDrillToolComponentAndPinRoles )
 
     for( const std::string& line : ReadLines( root / "steps" / "pcb" / "eda" / "data" ) )
     {
-        if( line.rfind( "PIN ", 0 ) == 0 && line.size() >= 2
-            && line.compare( line.size() - 2, 2, " P" ) == 0 )
+        if( line.rfind( "PIN ", 0 ) == 0 && line.size() >= 2 && line.compare( line.size() - 2, 2, " P" ) == 0 )
             ++pressFitPins;
     }
 
@@ -359,7 +361,7 @@ BOOST_AUTO_TEST_CASE( OdbUnnumberedNpthUsesToolingHoleRole )
     std::unique_ptr<BOARD> board = KI_TEST::RequireBoardFromPcbnewQAData( "odbpp/pad_roles.kicad_pcb" );
 
     ODB_PRODUCT product( ExportOdb( *board, TempDir().Path() ) );
-    wxString drillLayer;
+    wxString    drillLayer;
 
     for( const ODB_MATRIX_ROW& row : product.Matrix() )
     {
@@ -369,7 +371,7 @@ BOOST_AUTO_TEST_CASE( OdbUnnumberedNpthUsesToolingHoleRole )
 
     BOOST_REQUIRE( !drillLayer.IsEmpty() );
     OdbFeatureFile drill( fs::path( product.LayerFile( drillLayer, wxS( "features" ) ).ToStdWstring() ) );
-    size_t nonPlated = drill.CountRecordsWithOption( ".drill", "non_plated" );
+    size_t         nonPlated = drill.CountRecordsWithOption( ".drill", "non_plated" );
     BOOST_REQUIRE_GT( nonPlated, 0 );
     BOOST_CHECK_EQUAL( drill.CountRecordsWithOption( ".pad_usage", "tooling_hole" ), nonPlated );
 }
@@ -389,8 +391,8 @@ BOOST_AUTO_TEST_CASE( OdbMicroviasUseLaserAttributesAndTools )
 
     BOOST_REQUIRE_GT( microvias, 0 );
     ODB_PRODUCT product( ExportOdb( *board, TempDir().Path() ) );
-    size_t laserFeatures = 0;
-    size_t laserTools = 0;
+    size_t      laserFeatures = 0;
+    size_t      laserTools = 0;
 
     for( const ODB_MATRIX_ROW& row : product.Matrix() )
     {
@@ -400,8 +402,8 @@ BOOST_AUTO_TEST_CASE( OdbMicroviasUseLaserAttributesAndTools )
         OdbFeatureFile features( fs::path( product.LayerFile( row.m_name, wxS( "features" ) ).ToStdWstring() ) );
         laserFeatures += features.CountRecordsWithOption( ".via_type", "laser" );
 
-        for( const std::string& line : ReadLines( fs::path( product.LayerFile( row.m_name,
-                                                                                 wxS( "tools" ) ).ToStdWstring() ) ) )
+        for( const std::string& line :
+             ReadLines( fs::path( product.LayerFile( row.m_name, wxS( "tools" ) ).ToStdWstring() ) ) )
         {
             if( line.find( "TYPE2=LASER" ) != std::string::npos )
                 ++laserTools;
@@ -415,9 +417,8 @@ BOOST_AUTO_TEST_CASE( OdbMicroviasUseLaserAttributesAndTools )
 
 BOOST_AUTO_TEST_CASE( OdbNpthPressFitNeverUsesPressFitTool )
 {
-    const std::vector<std::pair<std::string, bool>> fixtures = {
-        { "odbpp/npth_pressfit.kicad_pcb", false }, { "odbpp/npth_pressfit_slot.kicad_pcb", true }
-    };
+    const std::vector<std::pair<std::string, bool>> fixtures = { { "odbpp/npth_pressfit.kicad_pcb", false },
+                                                                 { "odbpp/npth_pressfit_slot.kicad_pcb", true } };
 
     for( const auto& [name, isSlot] : fixtures )
     {
@@ -439,8 +440,8 @@ BOOST_AUTO_TEST_CASE( OdbNpthPressFitNeverUsesPressFitTool )
 
         BOOST_REQUIRE_EQUAL( invalidPads, 1 );
         ODB_PRODUCT product( ExportOdb( *board, TempDir().Path() ) );
-        size_t nonPlatedTools = 0;
-        size_t pressFitTools = 0;
+        size_t      nonPlatedTools = 0;
+        size_t      pressFitTools = 0;
 
         for( const ODB_MATRIX_ROW& row : product.Matrix() )
         {
@@ -471,13 +472,13 @@ BOOST_AUTO_TEST_CASE( OdbStepBoardThicknessMatchesDefaultStackup )
 
     BOOST_REQUIRE( !board->GetDesignSettings().m_HasStackup );
 
-    fs::path root = ExportOdb( *board, TempDir().Path() );
+    fs::path                 root = ExportOdb( *board, TempDir().Path() );
     std::vector<std::string> lines = ReadLines( root / "steps" / "pcb" / "attrlist" );
     BOOST_REQUIRE( !lines.empty() );
     BOOST_CHECK_EQUAL( lines.front(), "UNITS=MM" );
     BOOST_CHECK( std::find( lines.begin(), lines.end(), ".board_thickness=1600.0" ) != lines.end() );
 
-    fs::path inchRoot = ExportOdb( *board, TempDir().Path(), "inch" );
+    fs::path                 inchRoot = ExportOdb( *board, TempDir().Path(), "inch" );
     std::vector<std::string> inchLines = ReadLines( inchRoot / "steps" / "pcb" / "attrlist" );
     BOOST_REQUIRE( inchLines.size() >= 2 );
     BOOST_CHECK_EQUAL( inchLines.front(), "UNITS=INCH" );
@@ -491,22 +492,21 @@ BOOST_AUTO_TEST_CASE( OdbCopperWeightFollowsOutputUnits )
     std::unique_ptr<BOARD> board = KI_TEST::RequireBoardFromPcbnewQAData( "custom_pads.kicad_pcb" );
 
     // Produce an ODB++ export and check that the copper weight follows the output units.
-    const auto checkCopperWeight =
-            [&]( const fs::path& aRootDir, const std::string& aLayer, const std::string& aExpectedUnits,
-                const std::string& aExpectedValue )
-            {
-                ODB_PRODUCT product( aRootDir );
+    const auto checkCopperWeight = [&]( const fs::path& aRootDir, const std::string& aLayer,
+                                        const std::string& aExpectedUnits, const std::string& aExpectedValue )
+    {
+        ODB_PRODUCT product( aRootDir );
 
-                const fs::path attrlistPath( product.LayerFile( aLayer, wxS( "attrlist" ) ).ToStdWstring() );
-                const std::vector<std::string> attrlist = ReadLines( attrlistPath );
+        const fs::path                 attrlistPath( product.LayerFile( aLayer, wxS( "attrlist" ) ).ToStdWstring() );
+        const std::vector<std::string> attrlist = ReadLines( attrlistPath );
 
-                const std::string expectedUnitsLine = "UNITS=" + aExpectedUnits;
-                const std::string expectedValueLine = ".copper_weight=" + aExpectedValue;
+        const std::string expectedUnitsLine = "UNITS=" + aExpectedUnits;
+        const std::string expectedValueLine = ".copper_weight=" + aExpectedValue;
 
-                BOOST_REQUIRE( !attrlist.empty() );
-                BOOST_CHECK_EQUAL( attrlist.front(), expectedUnitsLine );
-                BOOST_CHECK( std::find( attrlist.begin(), attrlist.end(), expectedValueLine ) != attrlist.end() );
-            };
+        BOOST_REQUIRE( !attrlist.empty() );
+        BOOST_CHECK_EQUAL( attrlist.front(), expectedUnitsLine );
+        BOOST_CHECK( std::find( attrlist.begin(), attrlist.end(), expectedValueLine ) != attrlist.end() );
+    };
 
     fs::path metricRoot = ExportOdb( *board, TempDir().Path(), "mm" );
     checkCopperWeight( metricRoot, "f.cu", "MM", "35.0" );
@@ -520,16 +520,16 @@ BOOST_AUTO_TEST_CASE( OdbLayerMaterialHasUserAttributeDeclaration )
 {
     std::unique_ptr<BOARD> board = KI_TEST::RequireBoardFromPcbnewQAData( "ipc2581/dielectric-sublayer.kicad_pcb" );
 
-    fs::path root = ExportOdb( *board, TempDir().Path() );
+    fs::path    root = ExportOdb( *board, TempDir().Path() );
     ODB_PRODUCT product( root );
-    size_t materials = 0;
+    size_t      materials = 0;
 
     for( const ODB_MATRIX_ROW& row : product.Matrix() )
     {
         if( row.m_type != wxS( "DIELECTRIC" ) )
             continue;
 
-        fs::path attrlistPath( product.LayerFile( row.m_name, wxS( "attrlist" ) ).ToStdWstring() );
+        fs::path                 attrlistPath( product.LayerFile( row.m_name, wxS( "attrlist" ) ).ToStdWstring() );
         std::vector<std::string> attrlist = ReadLines( attrlistPath );
         BOOST_REQUIRE( !attrlist.empty() );
         BOOST_CHECK_EQUAL( attrlist.front(), "UNITS=MM" );
@@ -555,7 +555,7 @@ BOOST_AUTO_TEST_CASE( OdbBackdrillStopLayerFollowsMustCutCopper )
 {
     std::unique_ptr<BOARD> board = KI_TEST::RequireBoardFromPcbnewQAData( "issue25021/backdrill.kicad_pcb" );
 
-    ODB_PRODUCT product( ExportOdb( *board, TempDir().Path() ) );
+    ODB_PRODUCT                                             product( ExportOdb( *board, TempDir().Path() ) );
     const std::map<std::pair<wxString, wxString>, wxString> stopLayers = {
         { { wxS( "f.cu" ), wxS( "in3.cu" ) }, wxS( "in4.cu" ) },
         { { wxS( "in6.cu" ), wxS( "b.cu" ) }, wxS( "in5.cu" ) },
@@ -571,8 +571,8 @@ BOOST_AUTO_TEST_CASE( OdbBackdrillStopLayerFollowsMustCutCopper )
         auto it = stopLayers.find( { row.m_startName, row.m_endName } );
         BOOST_REQUIRE( it != stopLayers.end() );
         ++checked;
-        std::string expected = ".backdrill_penetrate_stop_layer=" + it->second.ToStdString();
-        fs::path attrlistPath( product.LayerFile( row.m_name, wxS( "attrlist" ) ).ToStdWstring() );
+        std::string              expected = ".backdrill_penetrate_stop_layer=" + it->second.ToStdString();
+        fs::path                 attrlistPath( product.LayerFile( row.m_name, wxS( "attrlist" ) ).ToStdWstring() );
         std::vector<std::string> lines = ReadLines( attrlistPath );
         BOOST_CHECK( std::find( lines.begin(), lines.end(), expected ) != lines.end() );
     }

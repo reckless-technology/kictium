@@ -162,16 +162,13 @@ DOCUMENT_GEOMETRY ExtractSymbolGeometry( const LIB_SYMBOL& aSymbol, const KIGFX:
 
     for( const SCH_ITEM& item : aSymbol.GetDrawItems() )
     {
-        if( item.GetUnit() != ALL_UNITS
-                && aUnit != ALL_UNITS
-                && item.GetUnit() != aUnit )
+        if( item.GetUnit() != ALL_UNITS && aUnit != ALL_UNITS && item.GetUnit() != aUnit )
         {
             continue;
         }
 
-        if( item.GetBodyStyle() != ALL_BODY_STYLES
-                && aBodyStyle != ALL_BODY_STYLES
-                && item.GetBodyStyle() != aBodyStyle )
+        if( item.GetBodyStyle() != ALL_BODY_STYLES && aBodyStyle != ALL_BODY_STYLES
+            && item.GetBodyStyle() != aBodyStyle )
         {
             continue;
         }

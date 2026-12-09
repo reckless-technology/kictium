@@ -33,8 +33,7 @@
 class NET_NAVIGATOR_TREE : public wxGenericTreeCtrl
 {
 public:
-    NET_NAVIGATOR_TREE( wxWindow* aParent, wxWindowID aId, const wxPoint& aPos, const wxSize& aSize,
-                        long aStyle ) :
+    NET_NAVIGATOR_TREE( wxWindow* aParent, wxWindowID aId, const wxPoint& aPos, const wxSize& aSize, long aStyle ) :
             wxGenericTreeCtrl( aParent, aId, aPos, aSize, aStyle )
     {
     }
@@ -48,4 +47,4 @@ public:
     void RecalculateRowHeight() { CalculateLineHeight(); }
 };
 
-#endif  // NET_NAVIGATOR_TREE_H
+#endif // NET_NAVIGATOR_TREE_H

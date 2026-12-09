@@ -38,22 +38,18 @@ extern const wxChar* const tracePluginLoader;
 
 
 // helper function to link functions in the plugin
-#define LINK_ITEM( funcPtr, funcType, funcName ) \
-    funcPtr = (funcType) m_PluginLoader.GetSymbol( wxT( funcName ) )
+#define LINK_ITEM( funcPtr, funcType, funcName ) funcPtr = (funcType) m_PluginLoader.GetSymbol( wxT( funcName ) )
 
 // typedefs of the functions exported by the 3D Plugin Class
-typedef char const* (*GET_PLUGIN_CLASS) ( void );
+typedef char const* ( *GET_PLUGIN_CLASS )( void );
 
-typedef void (*GET_CLASS_VERSION) ( unsigned char*, unsigned char*,
-    unsigned char*, unsigned char* );
+typedef void ( *GET_CLASS_VERSION )( unsigned char*, unsigned char*, unsigned char*, unsigned char* );
 
-typedef bool (*CHECK_CLASS_VERSION) ( unsigned char, unsigned char,
-    unsigned char, unsigned char );
+typedef bool ( *CHECK_CLASS_VERSION )( unsigned char, unsigned char, unsigned char, unsigned char );
 
-typedef const char* (*GET_PLUGIN_NAME) ( void );
+typedef const char* ( *GET_PLUGIN_NAME )( void );
 
-typedef void (*GET_VERSION) ( unsigned char*, unsigned char*,
-    unsigned char*, unsigned char* );
+typedef void ( *GET_VERSION )( unsigned char*, unsigned char*, unsigned char*, unsigned char* );
 
 
 class KICAD_PLUGIN_LDR
@@ -65,8 +61,8 @@ public:
     /**
      * Return the version information of the Plugin Loader for plugin compatibility checking.
      */
-    virtual void GetLoaderVersion( unsigned char* Major, unsigned char* Minor,
-                                   unsigned char* Patch, unsigned char* Revision ) const = 0;
+    virtual void GetLoaderVersion( unsigned char* Major, unsigned char* Minor, unsigned char* Patch,
+                                   unsigned char* Revision ) const = 0;
 
     /**
      * Open a plugin of the given class, performs version compatibility checks,
@@ -91,19 +87,16 @@ public:
     char const* GetKicadPluginClass( void );
 
     // Return false if no plugin loaded.
-    bool GetClassVersion( unsigned char* Major, unsigned char* Minor,
-                          unsigned char* Patch, unsigned char* Revision );
+    bool GetClassVersion( unsigned char* Major, unsigned char* Minor, unsigned char* Patch, unsigned char* Revision );
 
     // Return false if the class version check fails or no plugin is loaded.
-    bool CheckClassVersion( unsigned char Major, unsigned char Minor,
-                            unsigned char Patch, unsigned char Revision );
+    bool CheckClassVersion( unsigned char Major, unsigned char Minor, unsigned char Patch, unsigned char Revision );
 
     // Return the Plugin Name or NULL if no plugin loaded.
     const char* GetKicadPluginName( void );
 
     // Return false if no plugin is loaded.
-    bool GetVersion( unsigned char* Major, unsigned char* Minor,
-                     unsigned char* Patch, unsigned char* Revision );
+    bool GetVersion( unsigned char* Major, unsigned char* Minor, unsigned char* Patch, unsigned char* Revision );
 
     void GetPluginInfo( std::string& aPluginInfo );
 
@@ -127,20 +120,20 @@ protected:
      */
     bool reopen( void );
 
-    std::string m_error;    // error message
+    std::string m_error; // error message
 
     // the plugin loader
     wxDynamicLibrary m_PluginLoader;
 
 private:
-    bool                ok;                       // set TRUE if all functions are linked
+    bool                ok; // set TRUE if all functions are linked
     GET_PLUGIN_CLASS    m_getPluginClass;
     GET_CLASS_VERSION   m_getClassVersion;
     CHECK_CLASS_VERSION m_checkClassVersion;
     GET_PLUGIN_NAME     m_getPluginName;
     GET_VERSION         m_getVersion;
-    wxString            m_fileName;               // name of last opened Plugin
-    std::string         m_pluginInfo;             // Name:Version tag for plugin
+    wxString            m_fileName;   // name of last opened Plugin
+    std::string         m_pluginInfo; // Name:Version tag for plugin
 };
 
-#endif  // PLUGINLDR_H
+#endif // PLUGINLDR_H

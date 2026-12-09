@@ -39,7 +39,7 @@ struct GRAPHICS_LOAD_TEST_CASE
 };
 
 
-struct GRAPHICS_LOAD_BOARD_TEST_CASE: public KI_TEST::BOARD_LOAD_TEST_CASE
+struct GRAPHICS_LOAD_BOARD_TEST_CASE : public KI_TEST::BOARD_LOAD_TEST_CASE
 {
     // List of images to check
     std::vector<GRAPHICS_LOAD_TEST_CASE> m_generatorCases;
@@ -77,8 +77,7 @@ const std::vector<GRAPHICS_LOAD_BOARD_TEST_CASE> GraphicsLoad_testCases{
 
 } // namespace
 
-BOOST_DATA_TEST_CASE( GraphicsLoad, boost::unit_test::data::make( GraphicsLoad_testCases ),
-                      testCase )
+BOOST_DATA_TEST_CASE( GraphicsLoad, boost::unit_test::data::make( GraphicsLoad_testCases ), testCase )
 {
     const auto doBoardTest = [&]( const BOARD& aBoard )
     {

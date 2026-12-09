@@ -25,8 +25,8 @@
 #include <footprint.h>
 
 
-FOOTPRINT_EDITOR_TAB_CONTEXT::FOOTPRINT_EDITOR_TAB_CONTEXT( const wxString& aLibNickname,
-                                                            const wxString& aFootprintName,
+FOOTPRINT_EDITOR_TAB_CONTEXT::FOOTPRINT_EDITOR_TAB_CONTEXT( const wxString&        aLibNickname,
+                                                            const wxString&        aFootprintName,
                                                             std::unique_ptr<BOARD> aBoard ) :
         m_libNickname( aLibNickname ),
         m_footprintName( aFootprintName ),
@@ -36,8 +36,7 @@ FOOTPRINT_EDITOR_TAB_CONTEXT::FOOTPRINT_EDITOR_TAB_CONTEXT( const wxString& aLib
 }
 
 
-FOOTPRINT_EDITOR_TAB_CONTEXT::FOOTPRINT_EDITOR_TAB_CONTEXT( const KIID&            aSourceUuid,
-                                                            const wxString&        aReference,
+FOOTPRINT_EDITOR_TAB_CONTEXT::FOOTPRINT_EDITOR_TAB_CONTEXT( const KIID& aSourceUuid, const wxString& aReference,
                                                             std::unique_ptr<BOARD> aBoard ) :
         m_board( std::move( aBoard ) ),
         m_kind( KIND::BOARD_INSTANCE ),
@@ -57,8 +56,7 @@ FOOTPRINT_EDITOR_TAB_CONTEXT::FOOTPRINT_EDITOR_TAB_CONTEXT( KIND aKind, std::uni
 FOOTPRINT_EDITOR_TAB_CONTEXT::~FOOTPRINT_EDITOR_TAB_CONTEXT() = default;
 
 
-std::unique_ptr<FOOTPRINT_EDITOR_TAB_CONTEXT>
-FOOTPRINT_EDITOR_TAB_CONTEXT::MakeUnsaved( std::unique_ptr<BOARD> aBoard )
+std::unique_ptr<FOOTPRINT_EDITOR_TAB_CONTEXT> FOOTPRINT_EDITOR_TAB_CONTEXT::MakeUnsaved( std::unique_ptr<BOARD> aBoard )
 {
     return std::unique_ptr<FOOTPRINT_EDITOR_TAB_CONTEXT>(
             new FOOTPRINT_EDITOR_TAB_CONTEXT( KIND::UNSAVED, std::move( aBoard ) ) );
@@ -76,11 +74,9 @@ wxString FOOTPRINT_EDITOR_TAB_CONTEXT::GetDisplayName( bool aShortForm ) const
             return m_reference + wxS( " " ) + _( "[from board]" );
 
     // The imported name is not an identity the editor can save to, so the tab reads as unnamed
-    case KIND::UNSAVED:
-        return _( "<unnamed>" );
+    case KIND::UNSAVED: return _( "<unnamed>" );
 
-    default:
-        return m_footprintName;
+    default: return m_footprintName;
     }
 }
 

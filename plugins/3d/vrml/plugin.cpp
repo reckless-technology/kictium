@@ -37,8 +37,7 @@ const char* GetKicadPluginName()
 }
 
 
-void GetPluginVersion( unsigned char* aMajor, unsigned char* aMinor, unsigned char* aPatch,
-                       unsigned char* aRevision )
+void GetPluginVersion( unsigned char* aMajor, unsigned char* aMinor, unsigned char* aPatch, unsigned char* aRevision )
 {
     if( aMajor )
         *aMajor = PLUGIN_VRML_MAJOR;
@@ -57,14 +56,11 @@ void GetPluginVersion( unsigned char* aMajor, unsigned char* aMinor, unsigned ch
 // Windows file matching is case insensitive, so the case variants would only duplicate entries.
 #ifdef _WIN32
 static const std::vector<std::string> extensions = { "wrl", "wrz", "x3d" };
-static const std::vector<std::string> filters = { "VRML 1.0/2.0 (*.wrl;*.wrz)|*.wrl;*.wrz",
-                                                  "X3D (*.x3d)|*.x3d" };
+static const std::vector<std::string> filters = { "VRML 1.0/2.0 (*.wrl;*.wrz)|*.wrl;*.wrz", "X3D (*.x3d)|*.x3d" };
 #else
 static const std::vector<std::string> extensions = { "wrl", "WRL", "wrz", "WRZ", "x3d", "X3D" };
-static const std::vector<std::string> filters = {
-    "VRML 1.0/2.0 (*.wrl;*.WRL;*.wrz;*.WRZ)|*.wrl;*.WRL;*.wrz;*.WRZ",
-    "X3D (*.x3d;*.X3D)|*.x3d;*.X3D"
-};
+static const std::vector<std::string> filters = { "VRML 1.0/2.0 (*.wrl;*.WRL;*.wrz;*.WRZ)|*.wrl;*.WRL;*.wrz;*.WRZ",
+                                                  "X3D (*.x3d;*.X3D)|*.x3d;*.X3D" };
 #endif
 
 

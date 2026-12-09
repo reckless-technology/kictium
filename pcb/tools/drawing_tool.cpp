@@ -118,15 +118,14 @@ static void bindDimensionEndpoints( BOARD* aBoard, PCB_DIMENSION_BASE* aDimensio
     // uses coincident centre plus point on circumference rim not generic both ends coincidence
     if( aDimension->Type() == PCB_DIM_RADIAL_T )
     {
-        std::optional<KIID> arc = SelectRadialDimensionTarget( aBoard, aDimension->m_Uuid,
-                                                               aDimension->GetStart(),
+        std::optional<KIID> arc = SelectRadialDimensionTarget( aBoard, aDimension->m_Uuid, aDimension->GetStart(),
                                                                aDimension->GetEnd(), tol );
 
         if( !arc )
             return;
 
-        auto addBinding = [&]( PCB_CONSTRAINT_TYPE aType, CONSTRAINT_ANCHOR aDimAnchor,
-                               CONSTRAINT_ANCHOR aTargetAnchor )
+        auto addBinding =
+                [&]( PCB_CONSTRAINT_TYPE aType, CONSTRAINT_ANCHOR aDimAnchor, CONSTRAINT_ANCHOR aTargetAnchor )
         {
             auto constraint = std::make_unique<PCB_CONSTRAINT>( aParent, aType );
             constraint->AddMember( aDimension->m_Uuid, aDimAnchor );
@@ -147,12 +146,9 @@ static void bindDimensionEndpoints( BOARD* aBoard, PCB_DIMENSION_BASE* aDimensio
     switch( aDimension->Type() )
     {
     case PCB_DIM_ALIGNED_T:
-    case PCB_DIM_ORTHOGONAL_T:
-        end = aDimension->GetEnd();
-        break;
+    case PCB_DIM_ORTHOGONAL_T: end = aDimension->GetEnd(); break;
 
-    default:
-        break;
+    default: break;
     }
 
     std::vector<ENDPOINT_BINDING> bindings =
@@ -220,17 +216,14 @@ class VIA_SIZE_MENU : public ACTION_MENU
 {
 public:
     VIA_SIZE_MENU() :
-        ACTION_MENU( true )
+            ACTION_MENU( true )
     {
         SetIcon( BITMAPS::width_track_via );
         SetTitle( _( "Select Via Size" ) );
     }
 
 protected:
-    ACTION_MENU* create() const override
-    {
-        return new VIA_SIZE_MENU();
-    }
+    ACTION_MENU* create() const override { return new VIA_SIZE_MENU(); }
 
     void update() override
     {
@@ -253,14 +246,12 @@ protected:
 
             if( via.m_Drill > 0 )
             {
-                msg.Printf( _("Via %s, hole %s" ),
-                            frame->MessageTextFromValue( via.m_Diameter ),
+                msg.Printf( _( "Via %s, hole %s" ), frame->MessageTextFromValue( via.m_Diameter ),
                             frame->MessageTextFromValue( via.m_Drill ) );
             }
             else
             {
-                msg.Printf( _( "Via %s" ),
-                            frame->MessageTextFromValue( via.m_Diameter ) );
+                msg.Printf( _( "Via %s" ), frame->MessageTextFromValue( via.m_Diameter ) );
             }
 
             int menuIdx = ID_POPUP_PCB_SELECT_VIASIZE1 + i;
@@ -323,102 +314,84 @@ DRAWING_TOOL::~DRAWING_TOOL()
 
 bool DRAWING_TOOL::Init()
 {
-    auto haveHighlight =
-            [this]( const SELECTION& sel [[maybe_unused]] )
-            {
-                KIGFX::RENDER_SETTINGS* cfg = m_toolMgr->GetView()->GetPainter()->GetSettings();
+    auto haveHighlight = [this]( const SELECTION& sel [[maybe_unused]] )
+    {
+        KIGFX::RENDER_SETTINGS* cfg = m_toolMgr->GetView()->GetPainter()->GetSettings();
 
-                return !cfg->GetHighlightNetCodes().empty();
-            };
+        return !cfg->GetHighlightNetCodes().empty();
+    };
 
-    auto activeToolFunctor =
-            [this]( const SELECTION& aSel [[maybe_unused]] )
-            {
-                return m_mode != MODE::NONE;
-            };
+    auto activeToolFunctor = [this]( const SELECTION& aSel [[maybe_unused]] )
+    {
+        return m_mode != MODE::NONE;
+    };
 
     // some interactive drawing tools can undo the last point
-    auto canUndoPoint =
-            [this]( const SELECTION& aSel [[maybe_unused]] )
-            {
-                return (   m_mode == MODE::ARC
-                        || m_mode == MODE::ELLIPSE_ARC
-                        || m_mode == MODE::ZONE
-                        || m_mode == MODE::KEEPOUT
-                        || m_mode == MODE::GRAPHIC_POLYGON
-                        || m_mode == MODE::BEZIER
-                        || m_mode == MODE::LINE );
-            };
+    auto canUndoPoint = [this]( const SELECTION& aSel [[maybe_unused]] )
+    {
+        return ( m_mode == MODE::ARC || m_mode == MODE::ELLIPSE_ARC || m_mode == MODE::ZONE || m_mode == MODE::KEEPOUT
+                 || m_mode == MODE::GRAPHIC_POLYGON || m_mode == MODE::BEZIER || m_mode == MODE::LINE );
+    };
 
     // functor for tools that can automatically close the outline
-    auto canCloseOutline =
-            [this]( const SELECTION& aSel [[maybe_unused]] )
-            {
-                 return (   m_mode == MODE::ZONE
-                         || m_mode == MODE::KEEPOUT
-                         || m_mode == MODE::GRAPHIC_POLYGON );
-            };
+    auto canCloseOutline = [this]( const SELECTION& aSel [[maybe_unused]] )
+    {
+        return ( m_mode == MODE::ZONE || m_mode == MODE::KEEPOUT || m_mode == MODE::GRAPHIC_POLYGON );
+    };
 
-    auto arcToolActive =
-            [this]( const SELECTION& aSel [[maybe_unused]] )
-            {
-                return m_mode == MODE::ARC;
-            };
+    auto arcToolActive = [this]( const SELECTION& aSel [[maybe_unused]] )
+    {
+        return m_mode == MODE::ARC;
+    };
 
     // managed shape loops (arc, ellipse arc, bezier) can be finished early
-    auto canFinishShape =
-            [this]( const SELECTION& aSel [[maybe_unused]] )
-            {
-                return (   m_mode == MODE::ARC
-                        || m_mode == MODE::ELLIPSE_ARC
-                        || m_mode == MODE::BEZIER );
-            };
+    auto canFinishShape = [this]( const SELECTION& aSel [[maybe_unused]] )
+    {
+        return ( m_mode == MODE::ARC || m_mode == MODE::ELLIPSE_ARC || m_mode == MODE::BEZIER );
+    };
 
-    auto viaToolActive =
-            [this]( const SELECTION& aSel [[maybe_unused]] )
-            {
-                return m_mode == MODE::VIA;
-            };
+    auto viaToolActive = [this]( const SELECTION& aSel [[maybe_unused]] )
+    {
+        return m_mode == MODE::VIA;
+    };
 
-    auto tuningToolActive =
-            [this]( const SELECTION& aSel [[maybe_unused]] )
-            {
-                return m_mode == MODE::TUNING;
-            };
+    auto tuningToolActive = [this]( const SELECTION& aSel [[maybe_unused]] )
+    {
+        return m_mode == MODE::TUNING;
+    };
 
-    auto dimensionToolActive =
-            [this]( const SELECTION& aSel [[maybe_unused]] )
-            {
-                return m_mode == MODE::DIMENSION;
-            };
+    auto dimensionToolActive = [this]( const SELECTION& aSel [[maybe_unused]] )
+    {
+        return m_mode == MODE::DIMENSION;
+    };
 
     CONDITIONAL_MENU& ctxMenu = m_menu->GetMenu();
 
     // cancel current tool goes in main context menu at the top if present
-    ctxMenu.AddItem( ACTIONS::cancelInteractive,         activeToolFunctor, 1 );
+    ctxMenu.AddItem( ACTIONS::cancelInteractive, activeToolFunctor, 1 );
     ctxMenu.AddSeparator( 1 );
 
-    ctxMenu.AddItem( PCB_ACTIONS::clearHighlight,        haveHighlight, 2 );
-    ctxMenu.AddSeparator(                                haveHighlight, 2 );
+    ctxMenu.AddItem( PCB_ACTIONS::clearHighlight, haveHighlight, 2 );
+    ctxMenu.AddSeparator( haveHighlight, 2 );
 
     // tool-specific actions
-    ctxMenu.AddItem( PCB_ACTIONS::closeOutline,          canCloseOutline, 200 );
-    ctxMenu.AddItem( ACTIONS::deleteLastPoint,           canUndoPoint, 200 );
-    ctxMenu.AddItem( ACTIONS::finishInteractive,         canFinishShape, 200 );
-    ctxMenu.AddItem( ACTIONS::arcPosture,                arcToolActive, 200 );
-    ctxMenu.AddCheckItem( PCB_ACTIONS::drawArcCenter,    arcToolActive, 200 );
+    ctxMenu.AddItem( PCB_ACTIONS::closeOutline, canCloseOutline, 200 );
+    ctxMenu.AddItem( ACTIONS::deleteLastPoint, canUndoPoint, 200 );
+    ctxMenu.AddItem( ACTIONS::finishInteractive, canFinishShape, 200 );
+    ctxMenu.AddItem( ACTIONS::arcPosture, arcToolActive, 200 );
+    ctxMenu.AddCheckItem( PCB_ACTIONS::drawArcCenter, arcToolActive, 200 );
     ctxMenu.AddCheckItem( PCB_ACTIONS::drawArcStartEndMid, arcToolActive, 200 );
     ctxMenu.AddCheckItem( PCB_ACTIONS::drawArcStartEndCenter, arcToolActive, 200 );
-    ctxMenu.AddCheckItem( PCB_ACTIONS::drawArcTangent,   arcToolActive, 200 );
+    ctxMenu.AddCheckItem( PCB_ACTIONS::drawArcTangent, arcToolActive, 200 );
     ctxMenu.AddCheckItem( PCB_ACTIONS::drawArcStartDirEnd, arcToolActive, 200 );
-    ctxMenu.AddItem( ACTIONS::cycleArcDrawMode,          arcToolActive, 200 );
-    ctxMenu.AddItem( PCB_ACTIONS::spacingIncrease,       tuningToolActive, 200 );
-    ctxMenu.AddItem( PCB_ACTIONS::spacingDecrease,       tuningToolActive, 200 );
+    ctxMenu.AddItem( ACTIONS::cycleArcDrawMode, arcToolActive, 200 );
+    ctxMenu.AddItem( PCB_ACTIONS::spacingIncrease, tuningToolActive, 200 );
+    ctxMenu.AddItem( PCB_ACTIONS::spacingDecrease, tuningToolActive, 200 );
     ctxMenu.AddItem( PCB_ACTIONS::miterIncrease, tuningToolActive, 200 );
     ctxMenu.AddItem( PCB_ACTIONS::miterDecrease, tuningToolActive, 200 );
-    ctxMenu.AddItem( PCB_ACTIONS::amplIncrease,          tuningToolActive, 200 );
-    ctxMenu.AddItem( PCB_ACTIONS::amplDecrease,          tuningToolActive, 200 );
-    ctxMenu.AddItem( PCB_ACTIONS::lengthTunerSettings,   tuningToolActive, 200 );
+    ctxMenu.AddItem( PCB_ACTIONS::amplIncrease, tuningToolActive, 200 );
+    ctxMenu.AddItem( PCB_ACTIONS::amplDecrease, tuningToolActive, 200 );
+    ctxMenu.AddItem( PCB_ACTIONS::lengthTunerSettings, tuningToolActive, 200 );
     ctxMenu.AddItem( PCB_ACTIONS::changeDimensionArrows, dimensionToolActive, 200 );
 
     ctxMenu.AddSeparator( 500 );
@@ -426,7 +399,7 @@ bool DRAWING_TOOL::Init()
     std::shared_ptr<VIA_SIZE_MENU> viaSizeMenu = std::make_shared<VIA_SIZE_MENU>();
     viaSizeMenu->SetTool( this );
     m_menu->RegisterSubMenu( viaSizeMenu );
-    ctxMenu.AddMenu( viaSizeMenu.get(),                  viaToolActive, 500 );
+    ctxMenu.AddMenu( viaSizeMenu.get(), viaToolActive, 500 );
 
     ctxMenu.AddSeparator( 500 );
 
@@ -484,15 +457,9 @@ void DRAWING_TOOL::UpdateStatusBar() const
     {
         switch( GetAngleSnapMode() )
         {
-        case LEADER_MODE::DEG45:
-            m_frame->DisplayConstraintsMsg( _( "Constrain to H, V, 45" ) );
-            break;
-        case LEADER_MODE::DEG90:
-            m_frame->DisplayConstraintsMsg( _( "Constrain to H, V" ) );
-            break;
-        default:
-            m_frame->DisplayConstraintsMsg( wxString( "" ) );
-            break;
+        case LEADER_MODE::DEG45: m_frame->DisplayConstraintsMsg( _( "Constrain to H, V, 45" ) ); break;
+        case LEADER_MODE::DEG90: m_frame->DisplayConstraintsMsg( _( "Constrain to H, V" ) ); break;
+        default: m_frame->DisplayConstraintsMsg( wxString( "" ) ); break;
         }
     }
 }
@@ -521,7 +488,7 @@ int DRAWING_TOOL::DrawLine( const TOOL_EVENT& aEvent )
     if( aEvent.HasPosition() )
         startingPoint = getViewControls()->GetCursorPosition( !aEvent.DisableGridSnapping() );
 
-    TOOL_EVENT         originalEvent = aEvent;      // This can change out from under us when the event loop runs
+    TOOL_EVENT         originalEvent = aEvent; // This can change out from under us when the event loop runs
     SCOPED_TOOL_PUSHER raii( m_frame, aEvent );
 
     Activate();
@@ -584,7 +551,7 @@ int DRAWING_TOOL::DrawRectangle( const TOOL_EVENT& aEvent )
     if( aEvent.HasPosition() )
         startingPoint = getViewControls()->GetCursorPosition( !aEvent.DisableGridSnapping() );
 
-    TOOL_EVENT         originalEvent = aEvent;      // This can change out from under us when the event loop runs
+    TOOL_EVENT         originalEvent = aEvent; // This can change out from under us when the event loop runs
     SCOPED_TOOL_PUSHER raii( m_frame, aEvent );
 
     Activate();
@@ -654,16 +621,16 @@ int DRAWING_TOOL::DrawArc( const TOOL_EVENT& aEvent )
 
     REENTRANCY_GUARD guard( &m_inDrawingTool );
 
-    BOARD_ITEM*             parent = m_frame->GetModel();
+    BOARD_ITEM*                parent = m_frame->GetModel();
     std::unique_ptr<PCB_SHAPE> arc = std::make_unique<PCB_SHAPE>( parent );
-    BOARD_COMMIT            commit( m_frame );
-    SCOPED_DRAW_MODE        scopedDrawMode( m_mode, MODE::ARC );
-    std::vector<VECTOR2D>   initialPts;
+    BOARD_COMMIT               commit( m_frame );
+    SCOPED_DRAW_MODE           scopedDrawMode( m_mode, MODE::ARC );
+    std::vector<VECTOR2D>      initialPts;
 
     arc->SetShape( SHAPE_T::ARC );
     arc->SetFlags( IS_NEW );
 
-    TOOL_EVENT         originalEvent = aEvent;      // This can change out from under us when the event loop runs
+    TOOL_EVENT         originalEvent = aEvent; // This can change out from under us when the event loop runs
     SCOPED_TOOL_PUSHER raii( m_frame, aEvent );
 
     Activate();
@@ -739,7 +706,7 @@ int DRAWING_TOOL::DrawEllipseArc( const TOOL_EVENT& aEvent )
     arc->SetShape( SHAPE_T::ELLIPSE_ARC );
     arc->SetFlags( IS_NEW );
 
-    TOOL_EVENT         originalEvent = aEvent;      // This can change out from under us when the event loop runs
+    TOOL_EVENT         originalEvent = aEvent; // This can change out from under us when the event loop runs
     SCOPED_TOOL_PUSHER raii( m_frame, aEvent );
 
     Activate();
@@ -792,16 +759,16 @@ int DRAWING_TOOL::DrawBezier( const TOOL_EVENT& aEvent )
 
     REENTRANCY_GUARD guard( &m_inDrawingTool );
 
-    BOARD_ITEM*               parent = m_frame->GetModel();
+    BOARD_ITEM*                parent = m_frame->GetModel();
     std::unique_ptr<PCB_SHAPE> bezier = std::make_unique<PCB_SHAPE>( parent );
-    BOARD_COMMIT              commit( m_frame );
-    SCOPED_DRAW_MODE          scopedDrawMode( m_mode, MODE::BEZIER );
-    std::vector<VECTOR2D>     initialPts;
+    BOARD_COMMIT               commit( m_frame );
+    SCOPED_DRAW_MODE           scopedDrawMode( m_mode, MODE::BEZIER );
+    std::vector<VECTOR2D>      initialPts;
 
     bezier->SetShape( SHAPE_T::BEZIER );
     bezier->SetFlags( IS_NEW );
 
-    TOOL_EVENT         originalEvent = aEvent;      // This can change out from under us when the event loop runs
+    TOOL_EVENT         originalEvent = aEvent; // This can change out from under us when the event loop runs
     SCOPED_TOOL_PUSHER raii( m_frame, aEvent );
 
     Activate();
@@ -826,8 +793,7 @@ int DRAWING_TOOL::DrawBezier( const TOOL_EVENT& aEvent )
             // If the last control arm is non-zero, mirror it for tangent continuity
             if( bezier->GetEnd() != bezier->GetBezierC2() )
             {
-                VECTOR2D mirroredC1 = bezier->GetEnd()
-                                      - ( bezier->GetBezierC2() - bezier->GetEnd() );
+                VECTOR2D mirroredC1 = bezier->GetEnd() - ( bezier->GetBezierC2() - bezier->GetEnd() );
                 initialPts.push_back( mirroredC1 );
             }
 
@@ -889,17 +855,17 @@ int DRAWING_TOOL::PlaceReferenceImage( const TOOL_EVENT& aEvent )
         image = aEvent.Parameter<PCB_REFERENCE_IMAGE*>();
     }
 
-    bool                 immediateMode = image != nullptr;
-    PCB_GRID_HELPER      grid( m_toolMgr, m_frame->GetMagneticItemsSettings() );
-    bool                 ignorePrimePosition = false;
-    COMMON_SETTINGS*     common_settings = Pgm().GetCommonSettings();
+    bool             immediateMode = image != nullptr;
+    PCB_GRID_HELPER  grid( m_toolMgr, m_frame->GetMagneticItemsSettings() );
+    bool             ignorePrimePosition = false;
+    COMMON_SETTINGS* common_settings = Pgm().GetCommonSettings();
 
-    VECTOR2I             cursorPos = getViewControls()->GetCursorPosition();
-    PCB_SELECTION_TOOL*  selectionTool = m_toolMgr->GetTool<PCB_SELECTION_TOOL>();
-    BOARD_COMMIT         commit( m_frame );
-    SCOPED_DRAW_MODE     scopedDrawMode( m_mode, MODE::IMAGE );
-    TOOL_EVENT           originalEvent = aEvent;          // This can change out from under us when the event loop runs
-    SCOPED_TOOL_PUSHER   raii( m_frame, originalEvent );
+    VECTOR2I            cursorPos = getViewControls()->GetCursorPosition();
+    PCB_SELECTION_TOOL* selectionTool = m_toolMgr->GetTool<PCB_SELECTION_TOOL>();
+    BOARD_COMMIT        commit( m_frame );
+    SCOPED_DRAW_MODE    scopedDrawMode( m_mode, MODE::IMAGE );
+    TOOL_EVENT          originalEvent = aEvent; // This can change out from under us when the event loop runs
+    SCOPED_TOOL_PUSHER  raii( m_frame, originalEvent );
 
 
     m_toolMgr->RunAction( ACTIONS::selectionClear );
@@ -912,29 +878,27 @@ int DRAWING_TOOL::PlaceReferenceImage( const TOOL_EVENT& aEvent )
         image->SetLayer( m_frame->GetActiveLayer() );
 
         m_view->ClearPreview();
-        m_view->AddToPreview( image, false );   // Add, but not give ownership
-        m_view->RecacheAllItems();              // Bitmaps are cached in Opengl
+        m_view->AddToPreview( image, false ); // Add, but not give ownership
+        m_view->RecacheAllItems();            // Bitmaps are cached in Opengl
         selectionTool->AddItemToSel( image, false );
     }
 
-    auto setCursor =
-            [&]()
-            {
-                if( image )
-                    m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::MOVING );
-                else
-                    m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::ARROW );
-            };
+    auto setCursor = [&]()
+    {
+        if( image )
+            m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::MOVING );
+        else
+            m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::ARROW );
+    };
 
-    auto cleanup =
-            [&] ()
-            {
-                m_toolMgr->RunAction( ACTIONS::selectionClear );
-                m_view->ClearPreview();
-                m_view->RecacheAllItems();
-                delete image;
-                image = nullptr;
-            };
+    auto cleanup = [&]()
+    {
+        m_toolMgr->RunAction( ACTIONS::selectionClear );
+        m_view->ClearPreview();
+        m_view->RecacheAllItems();
+        delete image;
+        image = nullptr;
+    };
 
     Activate();
 
@@ -971,8 +935,8 @@ int DRAWING_TOOL::PlaceReferenceImage( const TOOL_EVENT& aEvent )
         // Re-evaluate every iteration: the active layer can be changed mid-tool
         const LSET snapLayers = { m_frame->GetActiveLayer() };
 
-        cursorPos = GetClampedCoords( grid.ResolveSnap( cursorPos, snapLayers, GRID_GRAPHICS ).position,
-                                      COORDS_PADDING );
+        cursorPos =
+                GetClampedCoords( grid.ResolveSnap( cursorPos, snapLayers, GRID_GRAPHICS ).position, COORDS_PADDING );
         m_controls->ForceCursorPosition( true, cursorPos );
 
         if( evt->IsCancelInteractive() || ( image && evt->IsAction( &ACTIONS::undo ) ) )
@@ -1009,8 +973,8 @@ int DRAWING_TOOL::PlaceReferenceImage( const TOOL_EVENT& aEvent )
 
             break;
         }
-        else if( evt->IsClick( BUT_LEFT ) || evt->IsDblClick( BUT_LEFT )
-                    || evt->IsAction( &ACTIONS::cursorClick ) || evt->IsAction( &ACTIONS::cursorDblClick ) )
+        else if( evt->IsClick( BUT_LEFT ) || evt->IsDblClick( BUT_LEFT ) || evt->IsAction( &ACTIONS::cursorClick )
+                 || evt->IsAction( &ACTIONS::cursorDblClick ) )
         {
             if( !image )
             {
@@ -1055,7 +1019,7 @@ int DRAWING_TOOL::PlaceReferenceImage( const TOOL_EVENT& aEvent )
 
                 if( !image || !image->GetReferenceImage().ReadImageFile( fullFilename ) )
                 {
-                    wxMessageBox( wxString::Format(_( "Could not load image from '%s'." ), fullFilename ) );
+                    wxMessageBox( wxString::Format( _( "Could not load image from '%s'." ), fullFilename ) );
                     delete image;
                     image = nullptr;
                     continue;
@@ -1065,8 +1029,8 @@ int DRAWING_TOOL::PlaceReferenceImage( const TOOL_EVENT& aEvent )
                 image->SetLayer( m_frame->GetActiveLayer() );
 
                 m_view->ClearPreview();
-                m_view->AddToPreview( image, false );   // Add, but not give ownership
-                m_view->RecacheAllItems(); // Bitmaps are cached in Opengl
+                m_view->AddToPreview( image, false ); // Add, but not give ownership
+                m_view->RecacheAllItems();            // Bitmaps are cached in Opengl
                 selectionTool->AddItemToSel( image, false );
 
                 getViewControls()->SetCursorPosition( cursorPos, false );
@@ -1097,20 +1061,18 @@ int DRAWING_TOOL::PlaceReferenceImage( const TOOL_EVENT& aEvent )
 
             m_menu->ShowContextMenu( selectionTool->GetSelection() );
         }
-        else if( image && (   evt->IsAction( &ACTIONS::refreshPreview )
-                           || evt->IsMotion() ) )
+        else if( image && ( evt->IsAction( &ACTIONS::refreshPreview ) || evt->IsMotion() ) )
         {
             image->SetPosition( cursorPos );
             m_view->ClearPreview();
-            m_view->AddToPreview( image, false );   // Add, but not give ownership
-            m_view->RecacheAllItems(); // Bitmaps are cached in Opengl
+            m_view->AddToPreview( image, false ); // Add, but not give ownership
+            m_view->RecacheAllItems();            // Bitmaps are cached in Opengl
         }
         else if( image && evt->IsAction( &ACTIONS::doDelete ) )
         {
             cleanup();
         }
-        else if( image && (   ZONE_FILLER_TOOL::IsZoneFillAction( evt )
-                           || evt->IsAction( &ACTIONS::redo ) ) )
+        else if( image && ( ZONE_FILLER_TOOL::IsZoneFillAction( evt ) || evt->IsAction( &ACTIONS::redo ) ) )
         {
             wxBell();
         }
@@ -1206,30 +1168,28 @@ int DRAWING_TOOL::PlaceText( const TOOL_EVENT& aEvent )
     SCOPED_DRAW_MODE             scopedDrawMode( m_mode, MODE::TEXT );
     PCB_GRID_HELPER              grid( m_toolMgr, m_frame->GetMagneticItemsSettings() );
 
-    auto setCursor =
-            [&]()
-            {
-                if( text )
-                    m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::MOVING );
-                else
-                    m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::TEXT );
-            };
+    auto setCursor = [&]()
+    {
+        if( text )
+            m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::MOVING );
+        else
+            m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::TEXT );
+    };
 
-    auto cleanup =
-            [&]()
-            {
-                m_toolMgr->RunAction( ACTIONS::selectionClear );
-                m_controls->ForceCursorPosition( false );
-                m_controls->ShowCursor( true );
-                m_controls->SetAutoPan( false );
-                m_controls->CaptureCursor( false );
-                delete text;
-                text = nullptr;
-            };
+    auto cleanup = [&]()
+    {
+        m_toolMgr->RunAction( ACTIONS::selectionClear );
+        m_controls->ForceCursorPosition( false );
+        m_controls->ShowCursor( true );
+        m_controls->SetAutoPan( false );
+        m_controls->CaptureCursor( false );
+        delete text;
+        text = nullptr;
+    };
 
     m_toolMgr->RunAction( ACTIONS::selectionClear );
 
-    TOOL_EVENT         originalEvent = aEvent;          // This can change out from under us when the event loop runs
+    TOOL_EVENT         originalEvent = aEvent; // This can change out from under us when the event loop runs
     SCOPED_TOOL_PUSHER raii( m_frame, originalEvent );
 
     Activate();
@@ -1407,8 +1367,7 @@ int DRAWING_TOOL::PlaceText( const TOOL_EVENT& aEvent )
             selection().SetReferencePoint( cursorPos );
             m_view->Update( &selection() );
         }
-        else if( text && (   ZONE_FILLER_TOOL::IsZoneFillAction( evt )
-                          || evt->IsAction( &ACTIONS::redo ) ) )
+        else if( text && ( ZONE_FILLER_TOOL::IsZoneFillAction( evt ) || evt->IsAction( &ACTIONS::redo ) ) )
         {
             wxBell();
         }
@@ -1453,31 +1412,29 @@ int DRAWING_TOOL::DrawTable( const TOOL_EVENT& aEvent )
     // gets whacked.
     m_toolMgr->DeactivateTool();
 
-    auto setCursor =
-            [&]()
-            {
-                if( table )
-                    m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::MOVING );
-                else
-                    m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::PENCIL );
-            };
+    auto setCursor = [&]()
+    {
+        if( table )
+            m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::MOVING );
+        else
+            m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::PENCIL );
+    };
 
-    auto cleanup =
-            [&] ()
-            {
-                m_toolMgr->RunAction( ACTIONS::selectionClear );
-                m_controls->ForceCursorPosition( false );
-                m_controls->ShowCursor( true );
-                m_controls->SetAutoPan( false );
-                m_controls->CaptureCursor( false );
-                delete table;
-                table = nullptr;
-            };
+    auto cleanup = [&]()
+    {
+        m_toolMgr->RunAction( ACTIONS::selectionClear );
+        m_controls->ForceCursorPosition( false );
+        m_controls->ShowCursor( true );
+        m_controls->SetAutoPan( false );
+        m_controls->CaptureCursor( false );
+        delete table;
+        table = nullptr;
+    };
 
     m_toolMgr->RunAction( ACTIONS::selectionClear );
 
 
-    TOOL_EVENT         originalEvent = aEvent;          // This can change out from under us when the event loop runs
+    TOOL_EVENT         originalEvent = aEvent; // This can change out from under us when the event loop runs
     SCOPED_TOOL_PUSHER raii( m_frame, originalEvent );
 
     Activate();
@@ -1605,7 +1562,7 @@ int DRAWING_TOOL::DrawTable( const TOOL_EVENT& aEvent )
             VECTOR2I requestedSize( cursorPos - origin );
 
             int colCount = std::max( 1, requestedSize.x / ( fontSize.x * 15 ) );
-            int rowCount = std::max( 1, requestedSize.y / ( fontSize.y * 3  ) );
+            int rowCount = std::max( 1, requestedSize.y / ( fontSize.y * 3 ) );
 
             VECTOR2I cellSize( std::max( fontSize.x * 5, requestedSize.x / colCount ),
                                std::max( fontSize.y * 3, requestedSize.y / rowCount ) );
@@ -1642,8 +1599,7 @@ int DRAWING_TOOL::DrawTable( const TOOL_EVENT& aEvent )
             m_view->Update( &selection() );
             frame()->SetMsgPanel( table );
         }
-        else if( table && (   ZONE_FILLER_TOOL::IsZoneFillAction( evt )
-                          || evt->IsAction( &ACTIONS::redo ) ) )
+        else if( table && ( ZONE_FILLER_TOOL::IsZoneFillAction( evt ) || evt->IsAction( &ACTIONS::redo ) ) )
         {
             wxBell();
         }
@@ -1685,30 +1641,28 @@ int DRAWING_TOOL::DrawBarcode( const TOOL_EVENT& aEvent )
     PCB_GRID_HELPER              grid( m_toolMgr, m_frame->GetMagneticItemsSettings() );
     const BOARD_DESIGN_SETTINGS& bds = m_frame->GetDesignSettings();
 
-    auto setCursor =
-            [&]()
-            {
-                if( barcode )
-                    m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::MOVING );
-                else
-                    m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::PENCIL );
-            };
+    auto setCursor = [&]()
+    {
+        if( barcode )
+            m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::MOVING );
+        else
+            m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::PENCIL );
+    };
 
-    auto cleanup =
-            [&]()
-            {
-                m_toolMgr->RunAction( ACTIONS::selectionClear );
-                m_controls->ForceCursorPosition( false );
-                m_controls->ShowCursor( true );
-                m_controls->SetAutoPan( false );
-                m_controls->CaptureCursor( false );
-                delete barcode;
-                barcode = nullptr;
-            };
+    auto cleanup = [&]()
+    {
+        m_toolMgr->RunAction( ACTIONS::selectionClear );
+        m_controls->ForceCursorPosition( false );
+        m_controls->ShowCursor( true );
+        m_controls->SetAutoPan( false );
+        m_controls->CaptureCursor( false );
+        delete barcode;
+        barcode = nullptr;
+    };
 
     m_toolMgr->RunAction( ACTIONS::selectionClear );
 
-    TOOL_EVENT         originalEvent = aEvent;          // This can change out from under us when the event loop runs
+    TOOL_EVENT         originalEvent = aEvent; // This can change out from under us when the event loop runs
     SCOPED_TOOL_PUSHER raii( m_frame, originalEvent );
 
     Activate();
@@ -1841,45 +1795,43 @@ int DRAWING_TOOL::DrawDimension( const TOOL_EVENT& aEvent )
         FINISHED
     };
 
-    PCB_DIMENSION_BASE*    dimension     = nullptr;
+    PCB_DIMENSION_BASE*    dimension = nullptr;
     BOARD_COMMIT           commit( m_frame );
     PCB_GRID_HELPER        grid( m_toolMgr, m_frame->GetMagneticItemsSettings() );
     BOARD_DESIGN_SETTINGS& boardSettings = m_board->GetDesignSettings();
-    PCB_SELECTION          preview;   // A VIEW_GROUP that serves as a preview for the new item(s)
+    PCB_SELECTION          preview; // A VIEW_GROUP that serves as a preview for the new item(s)
     SCOPED_DRAW_MODE       scopedDrawMode( m_mode, MODE::DIMENSION );
     int                    step = SET_ORIGIN;
     KICAD_T                t = PCB_DIMENSION_T;
 
     m_view->Add( &preview );
 
-    auto cleanup =
-            [&]()
-            {
-                m_controls->SetAutoPan( false );
-                m_controls->CaptureCursor( false );
-                m_controls->ForceCursorPosition( false );
+    auto cleanup = [&]()
+    {
+        m_controls->SetAutoPan( false );
+        m_controls->CaptureCursor( false );
+        m_controls->ForceCursorPosition( false );
 
-                preview.Clear();
-                m_view->Update( &preview );
+        preview.Clear();
+        m_view->Update( &preview );
 
-                // Snap guides persist in the grid helper until the tool exits, so abandoning the
-                // dimension mid-draw must clear them or they linger on screen.
-                grid.FullReset();
+        // Snap guides persist in the grid helper until the tool exits, so abandoning the
+        // dimension mid-draw must clear them or they linger on screen.
+        grid.FullReset();
 
-                delete dimension;
-                dimension = nullptr;
-                step = SET_ORIGIN;
-            };
+        delete dimension;
+        dimension = nullptr;
+        step = SET_ORIGIN;
+    };
 
-    auto setCursor =
-            [&]()
-            {
-                m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::MEASURE );
-            };
+    auto setCursor = [&]()
+    {
+        m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::MEASURE );
+    };
 
     m_toolMgr->RunAction( ACTIONS::selectionClear );
 
-    TOOL_EVENT         originalEvent = aEvent;          // This can change out from under us when the event loop runs
+    TOOL_EVENT         originalEvent = aEvent; // This can change out from under us when the event loop runs
     SCOPED_TOOL_PUSHER raii( m_frame, originalEvent );
 
     Activate();
@@ -1913,8 +1865,7 @@ int DRAWING_TOOL::DrawDimension( const TOOL_EVENT& aEvent )
 
         if( step == SET_HEIGHT && t != PCB_DIM_ORTHOGONAL_T )
         {
-            if( dimension->GetStart().x != dimension->GetEnd().x
-                    && dimension->GetStart().y != dimension->GetEnd().y )
+            if( dimension->GetStart().x != dimension->GetEnd().x && dimension->GetStart().y != dimension->GetEnd().y )
             {
                 // Not cardinal.  Grid snapping doesn't make sense for height.
                 grid.SetUseGrid( false );
@@ -1930,7 +1881,7 @@ int DRAWING_TOOL::DrawDimension( const TOOL_EVENT& aEvent )
         {
             m_controls->SetAutoPan( false );
 
-            if( step != SET_ORIGIN )    // start from the beginning
+            if( step != SET_ORIGIN ) // start from the beginning
                 cleanup();
             else
                 break;
@@ -1978,8 +1929,8 @@ int DRAWING_TOOL::DrawDimension( const TOOL_EVENT& aEvent )
 
             m_menu->ShowContextMenu( selection() );
         }
-        else if( evt->IsClick( BUT_LEFT ) || evt->IsDblClick( BUT_LEFT )
-                    || evt->IsAction( &ACTIONS::cursorClick ) || evt->IsAction( &ACTIONS::cursorDblClick ) )
+        else if( evt->IsClick( BUT_LEFT ) || evt->IsDblClick( BUT_LEFT ) || evt->IsAction( &ACTIONS::cursorClick )
+                 || evt->IsAction( &ACTIONS::cursorDblClick ) )
         {
             switch( step )
             {
@@ -1990,16 +1941,15 @@ int DRAWING_TOOL::DrawDimension( const TOOL_EVENT& aEvent )
                 PCB_LAYER_ID layer = m_frame->GetActiveLayer();
 
                 // Init the new item attributes
-                auto setMeasurementAttributes =
-                        [&]( PCB_DIMENSION_BASE* aDim )
-                        {
-                            aDim->SetUnitsMode( boardSettings.m_DimensionUnitsMode );
-                            aDim->SetUnitsFormat( boardSettings.m_DimensionUnitsFormat );
-                            aDim->SetPrecision( boardSettings.m_DimensionPrecision );
-                            aDim->SetSuppressZeroes( boardSettings.m_DimensionSuppressZeroes );
-                            aDim->SetTextPositionMode( boardSettings.m_DimensionTextPosition );
-                            aDim->SetKeepTextAligned( boardSettings.m_DimensionKeepTextAligned );
-                        };
+                auto setMeasurementAttributes = [&]( PCB_DIMENSION_BASE* aDim )
+                {
+                    aDim->SetUnitsMode( boardSettings.m_DimensionUnitsMode );
+                    aDim->SetUnitsFormat( boardSettings.m_DimensionUnitsFormat );
+                    aDim->SetPrecision( boardSettings.m_DimensionPrecision );
+                    aDim->SetSuppressZeroes( boardSettings.m_DimensionSuppressZeroes );
+                    aDim->SetTextPositionMode( boardSettings.m_DimensionTextPosition );
+                    aDim->SetKeepTextAligned( boardSettings.m_DimensionKeepTextAligned );
+                };
 
                 if( originalEvent.IsAction( &PCB_ACTIONS::drawAlignedDimension ) )
                 {
@@ -2124,8 +2074,7 @@ int DRAWING_TOOL::DrawDimension( const TOOL_EVENT& aEvent )
                 {
                     PCB_DIM_ORTHOGONAL* ortho = static_cast<PCB_DIM_ORTHOGONAL*>( dimension );
 
-                    BOX2I bounds( dimension->GetStart(),
-                                  dimension->GetEnd() - dimension->GetStart() );
+                    BOX2I bounds( dimension->GetStart(), dimension->GetEnd() - dimension->GetStart() );
 
                     // Create a nice preview by measuring the longer dimension
                     bool vert = bounds.GetWidth() < bounds.GetHeight();
@@ -2165,7 +2114,7 @@ int DRAWING_TOOL::DrawDimension( const TOOL_EVENT& aEvent )
                     double angle = aligned->GetAngle() + ( M_PI / 2 );
 
                     VECTOR2I delta( (VECTOR2I) cursorPos - dimension->GetEnd() );
-                    double  height = ( delta.x * cos( angle ) ) + ( delta.y * sin( angle ) );
+                    double   height = ( delta.x * cos( angle ) ) + ( delta.y * sin( angle ) );
                     aligned->SetHeight( height );
                     aligned->Update();
                 }
@@ -2173,8 +2122,7 @@ int DRAWING_TOOL::DrawDimension( const TOOL_EVENT& aEvent )
                 {
                     PCB_DIM_ORTHOGONAL* ortho = static_cast<PCB_DIM_ORTHOGONAL*>( dimension );
 
-                    BOX2I    bbox( dimension->GetStart(),
-                                   dimension->GetEnd() - dimension->GetStart() );
+                    BOX2I    bbox( dimension->GetStart(), dimension->GetEnd() - dimension->GetStart() );
                     VECTOR2I direction( cursorPos - bbox.Centre() );
                     bool     vert;
 
@@ -2268,8 +2216,7 @@ int DRAWING_TOOL::DrawDimension( const TOOL_EVENT& aEvent )
 
             m_view->Update( &preview );
         }
-        else if( dimension && ( ZONE_FILLER_TOOL::IsZoneFillAction( evt )
-                               || evt->IsAction( &ACTIONS::redo ) ) )
+        else if( dimension && ( ZONE_FILLER_TOOL::IsZoneFillAction( evt ) || evt->IsAction( &ACTIONS::redo ) ) )
         {
             wxBell();
         }
@@ -2445,14 +2392,14 @@ int DRAWING_TOOL::PlaceImportedGraphics( const TOOL_EVENT& aEvent )
     // Ensure the list is not empty:
     if( list.empty() )
     {
-        wxMessageBox( _( "No graphic items found in file.") );
+        wxMessageBox( _( "No graphic items found in file." ) );
         return 0;
     }
 
     m_toolMgr->RunAction( ACTIONS::cancelInteractive );
 
-    std::vector<BOARD_ITEM*> newItems;          // all new items, including group
-    std::vector<BOARD_ITEM*> selectedItems;     // the group, or newItems if no group
+    std::vector<BOARD_ITEM*> newItems;      // all new items, including group
+    std::vector<BOARD_ITEM*> selectedItems; // the group, or newItems if no group
     PCB_SELECTION            preview;
     BOARD_COMMIT             commit( m_frame );
     PCB_GROUP*               group = nullptr;
@@ -2539,11 +2486,10 @@ int DRAWING_TOOL::PlaceImportedGraphics( const TOOL_EVENT& aEvent )
 
     SCOPED_TOOL_PUSHER raii( m_frame, aEvent );
 
-    auto setCursor =
-            [&]()
-            {
-                m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::MOVING );
-            };
+    auto setCursor = [&]()
+    {
+        m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::MOVING );
+    };
 
     Activate();
     // Must be done after Activate() so that it gets set into the correct context
@@ -2572,7 +2518,8 @@ int DRAWING_TOOL::PlaceImportedGraphics( const TOOL_EVENT& aEvent )
         grid.SetSnap( !evt->Modifier( MD_SHIFT ) );
         grid.SetUseGrid( getView()->GetGAL()->GetGridSnapping() && !evt->DisableGridSnapping() );
         cursorPos = m_controls->GetMousePosition();
-        cursorPos = GetClampedCoords( grid.ResolveSnap( cursorPos, { layer }, GRID_GRAPHICS ).position, COORDS_PADDING );
+        cursorPos =
+                GetClampedCoords( grid.ResolveSnap( cursorPos, { layer }, GRID_GRAPHICS ).position, COORDS_PADDING );
         m_controls->ForceCursorPosition( true, cursorPos );
 
         if( evt->IsCancelInteractive() || evt->IsActivate() )
@@ -2600,8 +2547,8 @@ int DRAWING_TOOL::PlaceImportedGraphics( const TOOL_EVENT& aEvent )
         {
             m_menu->ShowContextMenu( selection() );
         }
-        else if( evt->IsClick( BUT_LEFT ) || evt->IsDblClick( BUT_LEFT )
-                    || evt->IsAction( &ACTIONS::cursorClick ) || evt->IsAction( &ACTIONS::cursorDblClick ) )
+        else if( evt->IsClick( BUT_LEFT ) || evt->IsDblClick( BUT_LEFT ) || evt->IsAction( &ACTIONS::cursorClick )
+                 || evt->IsAction( &ACTIONS::cursorDblClick ) )
         {
             // Place the imported drawings
             for( BOARD_ITEM* item : newItems )
@@ -2609,7 +2556,7 @@ int DRAWING_TOOL::PlaceImportedGraphics( const TOOL_EVENT& aEvent )
 
             commit.Push( _( "Import Graphics" ) );
 
-            break;   // This is a one-shot command, not a tool
+            break; // This is a one-shot command, not a tool
         }
         else if( ZONE_FILLER_TOOL::IsZoneFillAction( evt ) )
         {
@@ -2652,11 +2599,10 @@ int DRAWING_TOOL::SetAnchor( const TOOL_EVENT& aEvent )
 
     SCOPED_TOOL_PUSHER raii( m_frame, aEvent );
 
-    auto setCursor =
-            [&]()
-            {
-                m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::BULLSEYE );
-            };
+    auto setCursor = [&]()
+    {
+        m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::BULLSEYE );
+    };
 
     Activate();
     // Must be done after Activate() so that it gets set into the correct context
@@ -2676,8 +2622,8 @@ int DRAWING_TOOL::SetAnchor( const TOOL_EVENT& aEvent )
         VECTOR2I cursorPos = grid.ResolveSnap( m_controls->GetMousePosition(), LSET::AllLayersMask() ).position;
         m_controls->ForceCursorPosition( true, cursorPos );
 
-        if( evt->IsClick( BUT_LEFT ) || evt->IsDblClick( BUT_LEFT )
-                || evt->IsAction( &ACTIONS::cursorClick ) || evt->IsAction( &ACTIONS::cursorDblClick ) )
+        if( evt->IsClick( BUT_LEFT ) || evt->IsDblClick( BUT_LEFT ) || evt->IsAction( &ACTIONS::cursorClick )
+            || evt->IsAction( &ACTIONS::cursorDblClick ) )
         {
             FOOTPRINT*   footprint = (FOOTPRINT*) m_frame->GetModel();
             BOARD_COMMIT commit( m_frame );
@@ -2741,11 +2687,10 @@ int DRAWING_TOOL::PlaceSubGrid( const TOOL_EVENT& aEvent )
 
     SCOPED_TOOL_PUSHER raii( m_frame, aEvent );
 
-    auto setCursor =
-            [&]()
-            {
-                m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::BULLSEYE );
-            };
+    auto setCursor = [&]()
+    {
+        m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::BULLSEYE );
+    };
 
     Activate();
     // Must be done after Activate() so that it gets set into the correct context
@@ -2759,15 +2704,14 @@ int DRAWING_TOOL::PlaceSubGrid( const TOOL_EVENT& aEvent )
     BOARD*         board = getModel<BOARD>();
     PCB_GRID_ITEM* griditem = nullptr;
 
-    auto sizeToCursor =
-            [&]( const VECTOR2I& aCursor )
-            {
-                VECTOR2I  v = aCursor - griditem->GetPosition();
-                const int len = KiROUND( v.EuclideanNorm() );
+    auto sizeToCursor = [&]( const VECTOR2I& aCursor )
+    {
+        VECTOR2I  v = aCursor - griditem->GetPosition();
+        const int len = KiROUND( v.EuclideanNorm() );
 
-                griditem->SetOrientation( -EDA_ANGLE( VECTOR2D( v ) ) );
-                griditem->SetExtent( VECTOR2I( len, len ) );
-            };
+        griditem->SetOrientation( -EDA_ANGLE( VECTOR2D( v ) ) );
+        griditem->SetExtent( VECTOR2I( len, len ) );
+    };
 
     while( TOOL_EVENT* evt = Wait() )
     {
@@ -2778,8 +2722,8 @@ int DRAWING_TOOL::PlaceSubGrid( const TOOL_EVENT& aEvent )
         VECTOR2I cursorPos = grid.ResolveSnap( m_controls->GetMousePosition(), LSET::AllLayersMask() ).position;
         m_controls->ForceCursorPosition( true, cursorPos );
 
-        if( evt->IsClick( BUT_LEFT ) || evt->IsDblClick( BUT_LEFT )
-                || evt->IsAction( &ACTIONS::cursorClick ) || evt->IsAction( &ACTIONS::cursorDblClick ) )
+        if( evt->IsClick( BUT_LEFT ) || evt->IsDblClick( BUT_LEFT ) || evt->IsAction( &ACTIONS::cursorClick )
+            || evt->IsAction( &ACTIONS::cursorDblClick ) )
         {
             if( step == SET_CENTER )
             {
@@ -2833,8 +2777,7 @@ int DRAWING_TOOL::PlaceSubGrid( const TOOL_EVENT& aEvent )
             else
                 break;
         }
-        else if( griditem && (   evt->IsMotion()
-                              || evt->IsAction( &ACTIONS::refreshPreview ) ) )
+        else if( griditem && ( evt->IsMotion() || evt->IsAction( &ACTIONS::refreshPreview ) ) )
         {
             sizeToCursor( cursorPos );
             view()->Update( griditem );
@@ -2979,26 +2922,24 @@ bool DRAWING_TOOL::drawShape( const TOOL_EVENT& aTool, PCB_SHAPE** aGraphic, std
     bool       isLocalOriginSet = ( m_frame->GetScreen()->m_LocalOrigin != VECTOR2D( 0, 0 ) );
     VECTOR2I   cursorPos = m_controls->GetMousePosition();
 
-    auto setCursor =
-            [&]()
-            {
-                m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::PENCIL );
-            };
+    auto setCursor = [&]()
+    {
+        m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::PENCIL );
+    };
 
-    auto cleanup =
-            [&]()
-            {
-                m_preview.Clear();
-                m_view->Update( &m_preview );
-                delete graphic;
-                graphic = nullptr;
+    auto cleanup = [&]()
+    {
+        m_preview.Clear();
+        m_view->Update( &m_preview );
+        delete graphic;
+        graphic = nullptr;
 
-                delete marker;
-                marker = nullptr;
+        delete marker;
+        marker = nullptr;
 
-                if( !isLocalOriginSet )
-                    m_frame->GetScreen()->m_LocalOrigin = VECTOR2D( 0, 0 );
-            };
+        if( !isLocalOriginSet )
+            m_frame->GetScreen()->m_LocalOrigin = VECTOR2D( 0, 0 );
+    };
 
     auto updateGraphicToCursor = [&]( const VECTOR2I& aCursorPos, LEADER_MODE aAngleSnap )
     {
@@ -3058,9 +2999,7 @@ bool DRAWING_TOOL::drawShape( const TOOL_EVENT& aTool, PCB_SHAPE** aGraphic, std
 
         // Drawing rectangles and circles ignore the snap behavior by default, but constrains
         // when the modifier key is pressed
-        if( shape == SHAPE_T::RECTANGLE
-            || shape == SHAPE_T::CIRCLE
-            || shape == SHAPE_T::ELLIPSE
+        if( shape == SHAPE_T::RECTANGLE || shape == SHAPE_T::CIRCLE || shape == SHAPE_T::ELLIPSE
             || shape == SHAPE_T::ELLIPSE_ARC )
         {
             if( evt->Modifier( MD_CTRL ) )
@@ -3077,8 +3016,8 @@ bool DRAWING_TOOL::drawShape( const TOOL_EVENT& aTool, PCB_SHAPE** aGraphic, std
 
         grid.SetUseGrid( getView()->GetGAL()->GetGridSnapping() && !evt->DisableGridSnapping() );
         cursorPos = evt->HasPosition() ? evt->Position() : m_controls->GetMousePosition();
-        cursorPos = GetClampedCoords( grid.ResolveSnap( cursorPos, { m_layer }, GRID_GRAPHICS ).position,
-                                      COORDS_PADDING );
+        cursorPos =
+                GetClampedCoords( grid.ResolveSnap( cursorPos, { m_layer }, GRID_GRAPHICS ).position, COORDS_PADDING );
         m_controls->ForceCursorPosition( true, cursorPos );
 
         if( evt->IsCancelInteractive() || ( started && evt->IsAction( &ACTIONS::undo ) ) )
@@ -3160,8 +3099,8 @@ bool DRAWING_TOOL::drawShape( const TOOL_EVENT& aTool, PCB_SHAPE** aGraphic, std
 
             m_menu->ShowContextMenu( selection() );
         }
-        else if( evt->IsClick( BUT_LEFT ) || evt->IsDblClick( BUT_LEFT )
-                    || evt->IsAction( &ACTIONS::cursorClick ) || evt->IsAction( &ACTIONS::cursorDblClick ) )
+        else if( evt->IsClick( BUT_LEFT ) || evt->IsDblClick( BUT_LEFT ) || evt->IsAction( &ACTIONS::cursorClick )
+                 || evt->IsAction( &ACTIONS::cursorDblClick ) )
         {
             if( !graphic )
                 break;
@@ -3177,7 +3116,7 @@ bool DRAWING_TOOL::drawShape( const TOOL_EVENT& aTool, PCB_SHAPE** aGraphic, std
                 }
 
                 // Init the new item attributes
-                if( graphic )   // always true, but Coverity can't seem to figure that out
+                if( graphic ) // always true, but Coverity can't seem to figure that out
                 {
                     graphic->SetShape( static_cast<SHAPE_T>( shape ) );
                     graphic->SetFilled( false );
@@ -3270,9 +3209,8 @@ bool DRAWING_TOOL::drawShape( const TOOL_EVENT& aTool, PCB_SHAPE** aGraphic, std
 
                         graphic = nullptr;
                     }
-                    else if( twoPointMgr.IsEmpty()
-                            || evt->IsDblClick( BUT_LEFT )
-                            || evt->IsAction( &ACTIONS::cursorDblClick ) )
+                    else if( twoPointMgr.IsEmpty() || evt->IsDblClick( BUT_LEFT )
+                             || evt->IsAction( &ACTIONS::cursorDblClick ) )
                     {
                         // User has clicked twice in the same spot, meaning we're finished
                         delete graphic;
@@ -3322,8 +3260,7 @@ bool DRAWING_TOOL::drawShape( const TOOL_EVENT& aTool, PCB_SHAPE** aGraphic, std
                 m_view->Update( &twoPointAsst );
             }
         }
-        else if( started && (   evt->IsAction( &PCB_ACTIONS::doDelete )
-                             || evt->IsAction( &ACTIONS::deleteLastPoint ) ) )
+        else if( started && ( evt->IsAction( &PCB_ACTIONS::doDelete ) || evt->IsAction( &ACTIONS::deleteLastPoint ) ) )
         {
             if( aCommittedGraphics && !aCommittedGraphics->empty() )
             {
@@ -3377,8 +3314,7 @@ bool DRAWING_TOOL::drawShape( const TOOL_EVENT& aTool, PCB_SHAPE** aGraphic, std
             m_view->Update( &m_preview );
             frame()->SetMsgPanel( graphic );
         }
-        else if( started && (   ZONE_FILLER_TOOL::IsZoneFillAction( evt )
-                             || evt->IsAction( &ACTIONS::redo ) ) )
+        else if( started && ( ZONE_FILLER_TOOL::IsZoneFillAction( evt ) || evt->IsAction( &ACTIONS::redo ) ) )
         {
             wxBell();
         }
@@ -3442,10 +3378,10 @@ VECTOR2I DRAWING_TOOL::snapEventPosition( const TOOL_EVENT& aEvent )
 
 
 SHAPE_DRAW_RESULT DRAWING_TOOL::drawManagedShape( const TOOL_EVENT& aTool, std::unique_ptr<PCB_SHAPE>& aGraphic,
-                                                  SHAPE_DRAW_BEHAVIOR&         aBehavior,
-                                                  const std::vector<VECTOR2D>& aInitialPts,
+                                                  SHAPE_DRAW_BEHAVIOR&                   aBehavior,
+                                                  const std::vector<VECTOR2D>&           aInitialPts,
                                                   const std::optional<ARC_TANGENT_SEED>& aTangentSeed,
-                                                  VECTOR2I*                    aLastClick )
+                                                  VECTOR2I*                              aLastClick )
 {
     if( !aGraphic )
         return SHAPE_DRAW_RESULT::CANCELLED;
@@ -3468,50 +3404,46 @@ SHAPE_DRAW_RESULT DRAWING_TOOL::drawManagedShape( const TOOL_EVENT& aTool, std::
     m_view->Add( &aBehavior.GetAssistant() );
     PCB_GRID_HELPER grid( m_toolMgr, m_frame->GetMagneticItemsSettings() );
 
-    auto setCursor =
-            [&]()
-            {
-                m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::PENCIL );
-            };
+    auto setCursor = [&]()
+    {
+        m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::PENCIL );
+    };
 
-    auto cleanup =
-            [&] ()
-            {
-                preview.Clear();
-                aGraphic.reset();
-            };
+    auto cleanup = [&]()
+    {
+        preview.Clear();
+        aGraphic.reset();
+    };
 
     // Clicking a graphic on the active layer starts a tangent arc from it instead of placing a start point
-    auto findTangentSeed =
-            [&]( const VECTOR2I&, const VECTOR2I& aPos ) -> std::optional<ARC_TANGENT_SEED>
-            {
-                const int tolerance = KiROUND( m_view->ToWorld( ARC_SEED_PICK_PIXELS ) );
+    auto findTangentSeed = [&]( const VECTOR2I&, const VECTOR2I& aPos ) -> std::optional<ARC_TANGENT_SEED>
+    {
+        const int tolerance = KiROUND( m_view->ToWorld( ARC_SEED_PICK_PIXELS ) );
 
-                auto seedFrom =
-                        [&]( const PCB_SHAPE* aShape ) -> std::optional<ARC_TANGENT_SEED>
-                        {
-                            if( !aShape || aShape->GetLayer() != m_layer )
-                                return std::nullopt;
-
-                            BOX2I reach = aShape->GetBoundingBox();
-
-                            if( !reach.Inflate( tolerance ).Contains( aPos ) )
-                                return std::nullopt;
-
-                            return ArcTangentSeedAt( *aShape, aPos, tolerance );
-                        };
-
-                if( std::optional<ARC_TANGENT_SEED> seed = seedFrom( dynamic_cast<PCB_SHAPE*>( grid.GetSnapped() ) ) )
-                    return seed;
-
-                for( PCB_SHAPE* shape : CollectConstraintShapes( board(), m_layer ) )
-                {
-                    if( std::optional<ARC_TANGENT_SEED> seed = seedFrom( shape ) )
-                        return seed;
-                }
-
+        auto seedFrom = [&]( const PCB_SHAPE* aShape ) -> std::optional<ARC_TANGENT_SEED>
+        {
+            if( !aShape || aShape->GetLayer() != m_layer )
                 return std::nullopt;
-            };
+
+            BOX2I reach = aShape->GetBoundingBox();
+
+            if( !reach.Inflate( tolerance ).Contains( aPos ) )
+                return std::nullopt;
+
+            return ArcTangentSeedAt( *aShape, aPos, tolerance );
+        };
+
+        if( std::optional<ARC_TANGENT_SEED> seed = seedFrom( dynamic_cast<PCB_SHAPE*>( grid.GetSnapped() ) ) )
+            return seed;
+
+        for( PCB_SHAPE* shape : CollectConstraintShapes( board(), m_layer ) )
+        {
+            if( std::optional<ARC_TANGENT_SEED> seed = seedFrom( shape ) )
+                return seed;
+        }
+
+        return std::nullopt;
+    };
 
     ARC_MODE_SESSION arcSession( aBehavior, m_frame->config(), m_mode == MODE::ARC, aTangentSeed, findTangentSeed,
                                  [&]( ARC_DRAW_MODE aMode )
@@ -3651,9 +3583,8 @@ SHAPE_DRAW_RESULT DRAWING_TOOL::drawManagedShape( const TOOL_EVENT& aTool, std::
             if( aLastClick )
                 *aLastClick = cursorPos;
         }
-        else if( evt->IsDblClick( BUT_LEFT )
-                || evt->IsAction( &ACTIONS::cursorDblClick )
-                || evt->IsAction( &ACTIONS::finishInteractive ) )
+        else if( evt->IsDblClick( BUT_LEFT ) || evt->IsAction( &ACTIONS::cursorDblClick )
+                 || evt->IsAction( &ACTIONS::finishInteractive ) )
         {
             // Keep whatever we have so far, and bail.  The caller commits it, but does
             // not start another shape in the chain.
@@ -3763,8 +3694,7 @@ SHAPE_DRAW_RESULT DRAWING_TOOL::drawManagedShape( const TOOL_EVENT& aTool, std::
             m_view->Update( &aBehavior.GetAssistant() );
             evt->SetPassEvent();
         }
-        else if( started && (   ZONE_FILLER_TOOL::IsZoneFillAction( evt )
-                             || evt->IsAction( &ACTIONS::redo ) ) )
+        else if( started && ( ZONE_FILLER_TOOL::IsZoneFillAction( evt ) || evt->IsAction( &ACTIONS::redo ) ) )
         {
             wxBell();
         }
@@ -3910,20 +3840,19 @@ int DRAWING_TOOL::DrawZone( const TOOL_EVENT& aEvent )
     if( zoneMode == ZONE_MODE::SIMILAR && !sourceZone->IsOnLayer( params.m_layer ) )
         params.m_layer = sourceZone->GetFirstLayer();
 
-    ZONE_CREATE_HELPER   zoneTool( *this, params );
+    ZONE_CREATE_HELPER zoneTool( *this, params );
     // the geometry manager which handles the zone geometry, and hands the calculated points
     // over to the zone creator tool
     POLYGON_GEOM_MANAGER polyGeomMgr( zoneTool );
-    bool                 started     = false;
+    bool                 started = false;
     PCB_GRID_HELPER      grid( m_toolMgr, m_frame->GetMagneticItemsSettings() );
-    TOOL_EVENT           originalEvent = aEvent;          // This can change out from under us when the event loop runs
+    TOOL_EVENT           originalEvent = aEvent; // This can change out from under us when the event loop runs
     SCOPED_TOOL_PUSHER   raii( m_frame, originalEvent );
 
-    auto setCursor =
-            [&]()
-            {
-                m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::PENCIL );
-            };
+    auto setCursor = [&]()
+    {
+        m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::PENCIL );
+    };
 
     PCB_BASE_EDIT_FRAME* editFrame = dynamic_cast<PCB_BASE_EDIT_FRAME*>( m_frame );
 
@@ -3938,20 +3867,19 @@ int DRAWING_TOOL::DrawZone( const TOOL_EVENT& aEvent )
         }
     };
 
-    auto cleanup =
-            [&] ()
-            {
-                polyGeomMgr.Reset();
-                started = false;
-                grid.ClearSkipPoint();
+    auto cleanup = [&]()
+    {
+        polyGeomMgr.Reset();
+        started = false;
+        grid.ClearSkipPoint();
 
-                // Snap guides persist in the grid helper until the tool exits, so abandoning the
-                // outline mid-draw must clear them or they linger on screen.
-                grid.FullReset();
+        // Snap guides persist in the grid helper until the tool exits, so abandoning the
+        // outline mid-draw must clear them or they linger on screen.
+        grid.FullReset();
 
-                m_controls->SetAutoPan( false );
-                m_controls->CaptureCursor( false );
-            };
+        m_controls->SetAutoPan( false );
+        m_controls->CaptureCursor( false );
+    };
 
     Activate();
     // Must be done after Activate() so that it gets set into the correct context
@@ -4059,15 +3987,11 @@ int DRAWING_TOOL::DrawZone( const TOOL_EVENT& aEvent )
             m_menu->ShowContextMenu( selection() );
         }
         // events that lock in nodes
-        else if( evt->IsClick( BUT_LEFT )
-                 || evt->IsAction( &ACTIONS::cursorClick )
-                 || evt->IsDblClick( BUT_LEFT )
-                 || evt->IsAction( &ACTIONS::cursorDblClick )
-                 || evt->IsAction( &PCB_ACTIONS::closeOutline ) )
+        else if( evt->IsClick( BUT_LEFT ) || evt->IsAction( &ACTIONS::cursorClick ) || evt->IsDblClick( BUT_LEFT )
+                 || evt->IsAction( &ACTIONS::cursorDblClick ) || evt->IsAction( &PCB_ACTIONS::closeOutline ) )
         {
             // Check if it is double click / closing line (so we have to finish the zone)
-            const bool endPolygon = evt->IsDblClick( BUT_LEFT )
-                                    || evt->IsAction( &PCB_ACTIONS::cursorDblClick )
+            const bool endPolygon = evt->IsDblClick( BUT_LEFT ) || evt->IsAction( &PCB_ACTIONS::cursorDblClick )
                                     || evt->IsAction( &PCB_ACTIONS::closeOutline )
                                     || polyGeomMgr.NewPointClosesOutline( cursorPos );
 
@@ -4102,9 +4026,9 @@ int DRAWING_TOOL::DrawZone( const TOOL_EVENT& aEvent )
                 }
             }
         }
-        else if( started && (   evt->IsAction( &ACTIONS::deleteLastPoint )
-                             || evt->IsAction( &ACTIONS::doDelete )
-                             || evt->IsAction( &ACTIONS::undo ) ) )
+        else if( started
+                 && ( evt->IsAction( &ACTIONS::deleteLastPoint ) || evt->IsAction( &ACTIONS::doDelete )
+                      || evt->IsAction( &ACTIONS::undo ) ) )
         {
             // Snap guides persist in the grid helper until the tool exits, so dropping a corner
             // must clear them or they linger on screen.
@@ -4122,14 +4046,12 @@ int DRAWING_TOOL::DrawZone( const TOOL_EVENT& aEvent )
                 cleanup();
             }
         }
-        else if( started && (   evt->IsMotion()
-                             || evt->IsAction( &ACTIONS::refreshPreview )
-                             || evt->IsDrag( BUT_LEFT ) ) )
+        else if( started
+                 && ( evt->IsMotion() || evt->IsAction( &ACTIONS::refreshPreview ) || evt->IsDrag( BUT_LEFT ) ) )
         {
             polyGeomMgr.SetCursorPosition( cursorPos );
         }
-        else if( started && (   ZONE_FILLER_TOOL::IsZoneFillAction( evt )
-                             || evt->IsAction( &ACTIONS::redo ) ) )
+        else if( started && ( ZONE_FILLER_TOOL::IsZoneFillAction( evt ) || evt->IsAction( &ACTIONS::redo ) ) )
         {
             wxBell();
         }
@@ -4152,7 +4074,7 @@ int DRAWING_TOOL::DrawZone( const TOOL_EVENT& aEvent )
             evt->SetPassEvent();
         }
 
-    }    // end while
+    } // end while
 
     if( isPour && editFrame )
         editFrame->SetHeadsUpMove( std::nullopt );
@@ -4541,10 +4463,7 @@ int DRAWING_TOOL::DrawVia( const TOOL_EVENT& aEvent )
         int                         m_worstClearance;
         bool                        m_allowDRCViolations;
 
-        int sub_e( int aClearance )
-        {
-            return std::max( 0, aClearance - m_drcEpsilon );
-        };
+        int sub_e( int aClearance ) { return std::max( 0, aClearance - m_drcEpsilon ); };
 
         VIA_PLACER( PCB_BASE_EDIT_FRAME* aFrame ) :
                 m_frame( aFrame ),
@@ -4561,9 +4480,7 @@ int DRAWING_TOOL::DrawVia( const TOOL_EVENT& aEvent )
             m_worstClearance = ComputeWorstViaClearance( aFrame, m_drcEngine.get() );
         }
 
-        virtual ~VIA_PLACER()
-        {
-        }
+        virtual ~VIA_PLACER() {}
 
         void sizeMicrovia( PCB_VIA* aVia )
         {
@@ -4606,12 +4523,9 @@ int DRAWING_TOOL::DrawVia( const TOOL_EVENT& aEvent )
                 if( menuID < 10 )
                 {
 #ifdef __WXMAC__
-                    menuText = wxString::Format( "%s\t",
-                                                 menuText );
+                    menuText = wxString::Format( "%s\t", menuText );
 #else
-                    menuText = wxString::Format( "&%d  %s\t",
-                                                 menuID,
-                                                 menuText );
+                    menuText = wxString::Format( "&%d  %s\t", menuID, menuText );
 #endif
                 }
                 else
@@ -4620,7 +4534,7 @@ int DRAWING_TOOL::DrawVia( const TOOL_EVENT& aEvent )
                 }
 
                 menu.Add( menuText, menuID, BITMAPS::INVALID_BITMAP );
-                menuIDNetCodeMap[ menuID ] = netcode;
+                menuIDNetCodeMap[menuID] = netcode;
                 menuID++;
             }
 
@@ -4728,7 +4642,7 @@ int DRAWING_TOOL::DrawVia( const TOOL_EVENT& aEvent )
             }
         }
 
-        void SnapItem( BOARD_ITEM *aItem ) override
+        void SnapItem( BOARD_ITEM* aItem ) override
         {
             m_gridHelper.SetSnap( !( m_modifiers & MD_SHIFT ) );
 
@@ -4786,7 +4700,7 @@ int DRAWING_TOOL::DrawVia( const TOOL_EVENT& aEvent )
                         {
                         case SHAPE_T::SEGMENT:
                         {
-                            SEG seg( shape->GetStart(), shape->GetEnd() );
+                            SEG      seg( shape->GetStart(), shape->GetEnd() );
                             VECTOR2I snap = m_gridHelper.AlignToSegment( position, seg );
                             aItem->SetPosition( snap );
                             break;
@@ -4794,8 +4708,8 @@ int DRAWING_TOOL::DrawVia( const TOOL_EVENT& aEvent )
 
                         case SHAPE_T::ARC:
                         {
-                            if( ( shape->GetEnd() - position ).SquaredEuclideanNorm() <
-                                ( shape->GetStart() - position ).SquaredEuclideanNorm() )
+                            if( ( shape->GetEnd() - position ).SquaredEuclideanNorm()
+                                < ( shape->GetStart() - position ).SquaredEuclideanNorm() )
                             {
                                 aItem->SetPosition( shape->GetEnd() );
                             }
@@ -4816,8 +4730,8 @@ int DRAWING_TOOL::DrawVia( const TOOL_EVENT& aEvent )
                             }
 
                             const SHAPE_POLY_SET& polySet = shape->GetPolyShape();
-                            std::optional<SEG> nearestSeg;
-                            int minDist = std::numeric_limits<int>::max();
+                            std::optional<SEG>    nearestSeg;
+                            int                   minDist = std::numeric_limits<int>::max();
 
                             for( int ii = 0; ii < polySet.OutlineCount(); ++ii )
                             {
@@ -4826,7 +4740,7 @@ int DRAWING_TOOL::DrawVia( const TOOL_EVENT& aEvent )
                                 for( int jj = 0; jj < poly.SegmentCount(); ++jj )
                                 {
                                     const SEG& seg = poly.GetSegment( jj );
-                                    int dist = seg.Distance( position );
+                                    int        dist = seg.Distance( position );
 
                                     if( dist < minDist )
                                     {
@@ -4845,13 +4759,10 @@ int DRAWING_TOOL::DrawVia( const TOOL_EVENT& aEvent )
                             break;
                         }
 
-                        default:
-                            aItem->SetPosition( shape->GetPosition() );
+                        default: aItem->SetPosition( shape->GetPosition() );
                         }
-
                     }
                 }
-
             }
         }
 
@@ -4883,7 +4794,7 @@ int DRAWING_TOOL::DrawVia( const TOOL_EVENT& aEvent )
             {
                 std::optional<int> netcode = findStitchedZoneNet( via );
 
-                if( !netcode.has_value() )  // user cancelled net disambiguation menu
+                if( !netcode.has_value() ) // user cancelled net disambiguation menu
                     return false;
 
                 via->SetNetCode( netcode.value() );
@@ -4997,9 +4908,9 @@ int DRAWING_TOOL::DrawVia( const TOOL_EVENT& aEvent )
 }
 
 
-int DRAWING_TOOL::runSimpleShapeDraw( const TOOL_EVENT& aEvent, SHAPE_T aShapeType, MODE aMode,
-                                      const wxString& aCommitLabel,
-                                      std::function<bool( const TOOL_EVENT&, PCB_SHAPE**, std::optional<VECTOR2D> )> aDrawer )
+int DRAWING_TOOL::runSimpleShapeDraw(
+        const TOOL_EVENT& aEvent, SHAPE_T aShapeType, MODE aMode, const wxString& aCommitLabel,
+        std::function<bool( const TOOL_EVENT&, PCB_SHAPE**, std::optional<VECTOR2D> )> aDrawer )
 {
     if( m_isFootprintEditor && !m_frame->GetModel() )
         return 0;
@@ -5014,22 +4925,21 @@ int DRAWING_TOOL::runSimpleShapeDraw( const TOOL_EVENT& aEvent, SHAPE_T aShapeTy
     SCOPED_DRAW_MODE        scopedDrawMode( m_mode, aMode );
     std::optional<VECTOR2D> startingPoint;
 
-    auto makeShape =
-            [&]()
-            {
-                PCB_SHAPE* s = new PCB_SHAPE( parent );
-                s->SetShape( aShapeType );
-                s->SetFilled( false );
-                s->SetFlags( IS_NEW );
-                return s;
-            };
+    auto makeShape = [&]()
+    {
+        PCB_SHAPE* s = new PCB_SHAPE( parent );
+        s->SetShape( aShapeType );
+        s->SetFilled( false );
+        s->SetFlags( IS_NEW );
+        return s;
+    };
 
     PCB_SHAPE* shape = makeShape();
 
     if( aEvent.HasPosition() )
         startingPoint = getViewControls()->GetCursorPosition( !aEvent.DisableGridSnapping() );
 
-    TOOL_EVENT         originalEvent = aEvent;     // This can change out from under us when the event loop runs
+    TOOL_EVENT         originalEvent = aEvent; // This can change out from under us when the event loop runs
     SCOPED_TOOL_PUSHER raii( m_frame, originalEvent );
 
     Activate();

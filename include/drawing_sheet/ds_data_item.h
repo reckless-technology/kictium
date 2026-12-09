@@ -18,17 +18,17 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef  DS_DATA_ITEM_H
-#define  DS_DATA_ITEM_H
+#ifndef DS_DATA_ITEM_H
+#define DS_DATA_ITEM_H
 
 #include <math/vector2d.h>
 #include <eda_text.h>
 #include <bitmap_base.h>
 #include "drawing_sheet/ds_draw_item.h"
 
-class DS_DRAW_ITEM_TEXT;            // Forward declaration
+class DS_DRAW_ITEM_TEXT; // Forward declaration
 
-#define TB_DEFAULT_TEXTSIZE 1.5     // default drawing sheet text size in mm
+#define TB_DEFAULT_TEXTSIZE 1.5 // default drawing sheet text size in mm
 
 namespace KIGFX
 {
@@ -42,10 +42,10 @@ class VIEW;
  */
 enum CORNER_ANCHOR
 {
-    RB_CORNER,      // right bottom corner
-    RT_CORNER,      // right top corner
-    LB_CORNER,      // left bottom corner
-    LT_CORNER,      // left top corner
+    RB_CORNER, // right bottom corner
+    RT_CORNER, // right top corner
+    LB_CORNER, // left bottom corner
+    LT_CORNER, // left top corner
 };
 
 enum PAGE_OPTION
@@ -80,8 +80,8 @@ public:
         m_Anchor = aAnchor;
     }
 
-    VECTOR2D          m_Pos;
-    int               m_Anchor;
+    VECTOR2D m_Pos;
+    int      m_Anchor;
 };
 
 
@@ -98,7 +98,8 @@ public:
 class DS_DATA_ITEM
 {
 public:
-    enum DS_ITEM_TYPE {
+    enum DS_ITEM_TYPE
+    {
         DS_TEXT,
         DS_SEGMENT,
         DS_RECT,
@@ -134,7 +135,7 @@ public:
      * @return true if the item has a end point (segment; rect) of false (text, polygon).
      */
     PAGE_OPTION GetPage1Option() const { return m_pageOption; }
-    void SetPage1Option( PAGE_OPTION aChoice ) { m_pageOption = aChoice; }
+    void        SetPage1Option( PAGE_OPTION aChoice ) { m_pageOption = aChoice; }
 
     // Coordinate handling
     const VECTOR2I GetStartPosIU( int ii = 0 ) const;
@@ -198,18 +199,18 @@ public:
 
     const wxString GetClassName() const;
 
-    wxString       m_Name;               // a name used in drawing sheet editor to identify items
-    wxString       m_Info;               // a comment, only useful in drawing sheet editor
-    POINT_COORD    m_Pos;
-    POINT_COORD    m_End;
-    double         m_LineWidth;
-    int            m_RepeatCount;        // repeat count for duplicate items
-    VECTOR2D       m_IncrementVector;    // for duplicate items: move vector for position increment
-    int            m_IncrementLabel;
+    wxString    m_Name; // a name used in drawing sheet editor to identify items
+    wxString    m_Info; // a comment, only useful in drawing sheet editor
+    POINT_COORD m_Pos;
+    POINT_COORD m_End;
+    double      m_LineWidth;
+    int         m_RepeatCount;     // repeat count for duplicate items
+    VECTOR2D    m_IncrementVector; // for duplicate items: move vector for position increment
+    int         m_IncrementLabel;
 
 protected:
-    DS_ITEM_TYPE   m_type;
-    PAGE_OPTION    m_pageOption;
+    DS_ITEM_TYPE m_type;
+    PAGE_OPTION  m_pageOption;
 
     std::vector<DS_DRAW_ITEM_BASE*> m_drawItems;
 };
@@ -218,7 +219,7 @@ protected:
 class DS_DATA_ITEM_POLYGONS : public DS_DATA_ITEM
 {
 public:
-    DS_DATA_ITEM_POLYGONS( );
+    DS_DATA_ITEM_POLYGONS();
 
     void SyncDrawItems( DS_DRAW_ITEM_LIST* aCollector, KIGFX::VIEW* aView ) override;
 
@@ -229,19 +230,13 @@ public:
      *
      * @param aCorner is the item to append.
      */
-    void AppendCorner( const VECTOR2D& aCorner )
-    {
-        m_Corners.push_back( aCorner );
-    }
+    void AppendCorner( const VECTOR2D& aCorner ) { m_Corners.push_back( aCorner ); }
 
     /**
      * Close the current contour, by storing the index of the last corner of the current
      * polygon in m_polyIndexEnd.
      */
-    void CloseContour()
-    {
-        m_polyIndexEnd.push_back( m_Corners.size() -1 );
-    }
+    void CloseContour() { m_polyIndexEnd.push_back( m_Corners.size() - 1 ); }
 
     /**
      * @return the count of contours in the poly polygon.
@@ -257,17 +252,14 @@ public:
         if( aContour == 0 )
             return 0;
         else
-            return m_polyIndexEnd[aContour-1] + 1;
+            return m_polyIndexEnd[aContour - 1] + 1;
     }
 
     /**
      * @param aContour is the index of the contour.
      * @return the index of the last corner of the contour \a aCountour.
      */
-    unsigned GetPolyIndexEnd( unsigned aContour ) const
-    {
-        return m_polyIndexEnd[aContour];
-    }
+    unsigned GetPolyIndexEnd( unsigned aContour ) const { return m_polyIndexEnd[aContour]; }
 
     /**
      * @return the coordinate (in mm) of the corner \a aIdx and the repeated item \a aRepeat
@@ -287,13 +279,13 @@ public:
 
     bool IsInsidePage( int ii ) const override;
 
-    EDA_ANGLE             m_Orient;         // Orientation
-    std::vector<VECTOR2D> m_Corners;        // corner list
+    EDA_ANGLE             m_Orient;  // Orientation
+    std::vector<VECTOR2D> m_Corners; // corner list
 
 private:
-    std::vector<unsigned> m_polyIndexEnd;   // index of the last point of each polygon
-    VECTOR2D              m_minCoord;       // min coord of corners, relative to m_Pos
-    VECTOR2D              m_maxCoord;       // max coord of corners, relative to m_Pos
+    std::vector<unsigned> m_polyIndexEnd; // index of the last point of each polygon
+    VECTOR2D              m_minCoord;     // min coord of corners, relative to m_Pos
+    VECTOR2D              m_maxCoord;     // max coord of corners, relative to m_Pos
 };
 
 
@@ -333,21 +325,21 @@ public:
     bool ReplaceAntiSlashSequence();
 
 public:
-    wxString            m_TextBase;             // The basic text, with format symbols
-    wxString            m_FullText;             // The expanded text, shown on screen
-    double              m_Orient;               // Orientation in degrees
-    GR_TEXT_H_ALIGN_T   m_Hjustify;
-    GR_TEXT_V_ALIGN_T   m_Vjustify;
-    bool                m_Italic;
-    bool                m_Bold;
-    KIFONT::FONT*       m_Font;
-    VECTOR2D            m_TextSize;
-    KIGFX::COLOR4D      m_TextColor;
-    VECTOR2D            m_BoundingBoxSize;      // When not null, this is the max size of the
-                                                // full text.  The text size will be modified
-                                                // to keep the full text inside this bound.
-    VECTOR2D            m_ConstrainedTextSize;  // Actual text size, if constrained by
-                                                // the m_BoundingBoxSize constraint
+    wxString          m_TextBase; // The basic text, with format symbols
+    wxString          m_FullText; // The expanded text, shown on screen
+    double            m_Orient;   // Orientation in degrees
+    GR_TEXT_H_ALIGN_T m_Hjustify;
+    GR_TEXT_V_ALIGN_T m_Vjustify;
+    bool              m_Italic;
+    bool              m_Bold;
+    KIFONT::FONT*     m_Font;
+    VECTOR2D          m_TextSize;
+    KIGFX::COLOR4D    m_TextColor;
+    VECTOR2D          m_BoundingBoxSize; // When not null, this is the max size of the
+                                         // full text.  The text size will be modified
+                                         // to keep the full text inside this bound.
+    VECTOR2D m_ConstrainedTextSize;      // Actual text size, if constrained by
+                                         // the m_BoundingBoxSize constraint
 };
 
 
@@ -364,7 +356,7 @@ public:
 
     void SyncDrawItems( DS_DRAW_ITEM_LIST* aCollector, KIGFX::VIEW* aView ) override;
 
-    int GetPPI() const;
+    int  GetPPI() const;
     void SetPPI( int aBitmapPPI );
 
 public:
@@ -372,4 +364,4 @@ public:
 };
 
 
-#endif      // DS_DATA_ITEM_H
+#endif // DS_DATA_ITEM_H

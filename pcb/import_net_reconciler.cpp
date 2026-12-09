@@ -168,7 +168,7 @@ NET_RECONCILE_RESULT ReconcileImportedNetNames( BOARD& aBoard, NETLIST& aNetlist
         schematicNameByPins.emplace( pins, name );
 
     // the pads of every board net, and the pads without one
-    std::map<wxString, PIN_SET> boardNets;
+    std::map<wxString, PIN_SET>                                boardNets;
     std::map<std::pair<wxString, wxString>, std::vector<PAD*>> bareJoins;
 
     for( const wxString& ref : shared )
@@ -196,9 +196,9 @@ NET_RECONCILE_RESULT ReconcileImportedNetNames( BOARD& aBoard, NETLIST& aNetlist
 
             if( result.m_conflicting <= MAX_REPORTED )
             {
-                aReporter.Report( wxString::Format( _( "Board net '%s' does not match a single schematic net.\n" ),
-                                                    boardName ),
-                                  RPT_SEVERITY_INFO );
+                aReporter.Report(
+                        wxString::Format( _( "Board net '%s' does not match a single schematic net.\n" ), boardName ),
+                        RPT_SEVERITY_INFO );
             }
 
             continue;

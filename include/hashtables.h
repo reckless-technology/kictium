@@ -47,10 +47,7 @@ inline std::size_t KiHashCombine( std::size_t aSeed, std::size_t aValue )
 /// Equality test for "const char*" type used in very specialized KEYWORD_MAP below
 struct iequal_to
 {
-    bool operator()( const char* x, const char* y ) const
-    {
-        return !strcmp( x, y );
-    }
+    bool operator()( const char* x, const char* y ) const { return !strcmp( x, y ); }
 };
 
 
@@ -90,7 +87,7 @@ struct fnv_1a
  *
  * @author Dick Hollenbeck
  */
-typedef std::unordered_map< const char*, int, fnv_1a, iequal_to > KEYWORD_MAP;
+typedef std::unordered_map<const char*, int, fnv_1a, iequal_to> KEYWORD_MAP;
 
 
 #endif // HASHTABLES_H_

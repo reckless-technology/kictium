@@ -41,15 +41,9 @@ public:
 
     char* ReadLine() override;
 
-    const wxString& GetSource() const override
-    {
-        return reader.GetSource();
-    }
+    const wxString& GetSource() const override { return reader.GetSource(); }
 
-    unsigned LineNumber() const override
-    {
-        return reader.LineNumber();
-    }
+    unsigned LineNumber() const override { return reader.LineNumber(); }
 
 private:
     LINE_READER& reader;
@@ -73,15 +67,9 @@ public:
 
     char* ReadLine() override;
 
-    const wxString& GetSource() const override
-    {
-        return reader.GetSource();
-    }
+    const wxString& GetSource() const override { return reader.GetSource(); }
 
-    unsigned LineNumber() const override
-    {
-        return reader.LineNumber();
-    }
+    unsigned LineNumber() const override { return reader.LineNumber(); }
 
 private:
     LINE_READER& reader;

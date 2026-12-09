@@ -129,16 +129,16 @@ int CLI::API_SERVER_COMMAND::doPerform( KIWAY& aKiway )
     {
         switch( aType )
         {
-        case types::DOCTYPE_SCHEMATIC:  return KIWAY::FACE_SCH;
-        case types::DOCTYPE_SYMBOL:     return KIWAY::FACE_SCH;
-        case types::DOCTYPE_PCB:        return KIWAY::FACE_PCB;
-        case types::DOCTYPE_FOOTPRINT:  return KIWAY::FACE_PCB;
-        default:                        return KIWAY::KIWAY_FACE_COUNT;
+        case types::DOCTYPE_SCHEMATIC: return KIWAY::FACE_SCH;
+        case types::DOCTYPE_SYMBOL: return KIWAY::FACE_SCH;
+        case types::DOCTYPE_PCB: return KIWAY::FACE_PCB;
+        case types::DOCTYPE_FOOTPRINT: return KIWAY::FACE_PCB;
+        default: return KIWAY::KIWAY_FACE_COUNT;
         }
     };
 
-    auto closeAllDocuments =
-            [&]( const commands::CloseAllDocuments& aRequest [[maybe_unused]] ) -> HANDLER_RESULT<google::protobuf::Empty>
+    auto closeAllDocuments = [&]( const commands::CloseAllDocuments& aRequest
+                                  [[maybe_unused]] ) -> HANDLER_RESULT<google::protobuf::Empty>
     {
         wxString errors;
 
@@ -180,8 +180,7 @@ int CLI::API_SERVER_COMMAND::doPerform( KIWAY& aKiway )
         return google::protobuf::Empty();
     };
 
-    auto openDocument = [&]( const commands::OpenDocument& aRequest )
-            -> HANDLER_RESULT<commands::OpenDocumentResponse>
+    auto openDocument = [&]( const commands::OpenDocument& aRequest ) -> HANDLER_RESULT<commands::OpenDocumentResponse>
     {
         types::DocumentType requestType = aRequest.type();
 
@@ -213,8 +212,8 @@ int CLI::API_SERVER_COMMAND::doPerform( KIWAY& aKiway )
             {
                 ApiResponseStatus e;
                 e.set_status( ApiStatusCode::AS_BAD_REQUEST );
-                e.set_error_message( wxString::Format( wxS( "Invalid footprint LIB_ID: %s" ),
-                                                       inputPath ).ToStdString() );
+                e.set_error_message(
+                        wxString::Format( wxS( "Invalid footprint LIB_ID: %s" ), inputPath ).ToStdString() );
                 return tl::unexpected( e );
             }
 
@@ -241,7 +240,7 @@ int CLI::API_SERVER_COMMAND::doPerform( KIWAY& aKiway )
             openDocuments.push_back( doc );
 
             commands::OpenDocumentResponse response;
-            types::DocumentSpecifier* docSpec = response.mutable_document();
+            types::DocumentSpecifier*      docSpec = response.mutable_document();
             docSpec->set_type( requestType );
             docSpec->mutable_lib_id()->set_library_nickname( fpid.GetUniStringLibNickname() );
             docSpec->mutable_lib_id()->set_entry_name( fpid.GetUniStringLibItemName() );
@@ -339,7 +338,8 @@ int CLI::API_SERVER_COMMAND::doPerform( KIWAY& aKiway )
                                       []( const OPEN_DOCUMENT& d )
                                       {
                                           return d.type == types::DOCTYPE_PROJECT;
-                                      } ) == openDocuments.end() )
+                                      } )
+                == openDocuments.end() )
             {
                 OPEN_DOCUMENT doc;
                 doc.type = types::DOCTYPE_PROJECT;
@@ -460,7 +460,7 @@ int CLI::API_SERVER_COMMAND::doPerform( KIWAY& aKiway )
         spec.path = docPath.GetFullPath();
 
         KIWAY::FACE_T face = ( requestType == types::DOCTYPE_PCB ) ? KIWAY::FACE_PCB : KIWAY::FACE_SCH;
-        wxString error;
+        wxString      error;
 
         if( !aKiway.ProcessApiOpenDocument( face, spec, server.get(), &error ) )
         {
@@ -500,8 +500,7 @@ int CLI::API_SERVER_COMMAND::doPerform( KIWAY& aKiway )
         return response;
     };
 
-    auto closeDocument =
-            [&]( const commands::CloseDocument& aRequest ) -> HANDLER_RESULT<google::protobuf::Empty>
+    auto closeDocument = [&]( const commands::CloseDocument& aRequest ) -> HANDLER_RESULT<google::protobuf::Empty>
     {
         if( openDocuments.empty() )
         {
@@ -531,8 +530,7 @@ int CLI::API_SERVER_COMMAND::doPerform( KIWAY& aKiway )
                 return tl::unexpected( e );
             }
 
-            if( typeToClose == types::DOCTYPE_PCB
-                && !aRequest.document().board_filename().empty()
+            if( typeToClose == types::DOCTYPE_PCB && !aRequest.document().board_filename().empty()
                 && it->fileName != wxString::FromUTF8( aRequest.document().board_filename() ) )
             {
                 ApiResponseStatus e;
@@ -542,8 +540,7 @@ int CLI::API_SERVER_COMMAND::doPerform( KIWAY& aKiway )
             }
 
             if( ( typeToClose == types::DOCTYPE_SCHEMATIC || typeToClose == types::DOCTYPE_PROJECT )
-                && aRequest.document().has_project()
-                && openProjectPath
+                && aRequest.document().has_project() && openProjectPath
                 && aRequest.document().project().name() != openProjectPath->GetName().ToStdString() )
             {
                 ApiResponseStatus e;
@@ -561,8 +558,9 @@ int CLI::API_SERVER_COMMAND::doPerform( KIWAY& aKiway )
                 {
                     ApiResponseStatus e;
                     e.set_status( ApiStatusCode::AS_BAD_REQUEST );
-                    e.set_error_message( wxString::Format( wxS( "Invalid library item LIB_ID: %s" ),
-                                                           docId.GetUniStringLibId() ).ToStdString() );
+                    e.set_error_message(
+                            wxString::Format( wxS( "Invalid library item LIB_ID: %s" ), docId.GetUniStringLibId() )
+                                    .ToStdString() );
                     return tl::unexpected( e );
                 }
 
@@ -589,8 +587,7 @@ int CLI::API_SERVER_COMMAND::doPerform( KIWAY& aKiway )
         {
             wxString error;
 
-            if( !aKiway.ProcessApiCloseDocument( faceForDocument( it->type ), it->Spec(),
-                                                 server.get(), &error ) )
+            if( !aKiway.ProcessApiCloseDocument( faceForDocument( it->type ), it->Spec(), server.get(), &error ) )
             {
                 ApiResponseStatus e;
                 e.set_status( ApiStatusCode::AS_BAD_REQUEST );
@@ -658,7 +655,7 @@ int CLI::API_SERVER_COMMAND::doPerform( KIWAY& aKiway )
     {
         using namespace kiapi::common;
 
-        wxFileName preloadFile( preloadPath );
+        wxFileName          preloadFile( preloadPath );
         types::DocumentType preloadType = types::DOCTYPE_PROJECT;
 
         if( preloadFile.GetExt() == FILEEXT::KiCadSchematicFileExtension )

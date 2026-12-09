@@ -72,8 +72,8 @@ BOOST_AUTO_TEST_CASE( Constexpr )
 
 BOOST_AUTO_TEST_CASE( test_cross_product, *boost::unit_test::tolerance( 0.000001 ) )
 {
-    VECTOR2I v1(0, 1);
-    VECTOR2I v2(1, 0);
+    VECTOR2I v1( 0, 1 );
+    VECTOR2I v2( 1, 0 );
 
     BOOST_TEST( v2.Cross( v1 ) == 1 );
 }
@@ -129,10 +129,10 @@ BOOST_AUTO_TEST_CASE( test_resize, *boost::unit_test::tolerance( 0.000001 ) )
 
 BOOST_AUTO_TEST_CASE( test_casting )
 {
-    VECTOR2I vint( 4, 3 );
-    VECTOR2D vdouble( 4.0, 3.0 );
-    VECTOR2L vlong( 4, 3 );
-    VECTOR2<float> vfloat( 4.0f, 3.0f );
+    VECTOR2I          vint( 4, 3 );
+    VECTOR2D          vdouble( 4.0, 3.0 );
+    VECTOR2L          vlong( 4, 3 );
+    VECTOR2<float>    vfloat( 4.0f, 3.0f );
     VECTOR2<unsigned> vunsigned( 4, 3 );
 
     BOOST_CHECK_EQUAL( vint, VECTOR2I( vdouble ) );
@@ -174,11 +174,11 @@ BOOST_AUTO_TEST_CASE( test_casting )
     BOOST_CHECK_EQUAL( vunsigned, VECTOR2<unsigned>( 3, 2 ) );
 
     // Check that subtracting unsigned values works correctly
-    vint = vint - (unsigned)1;
-    vdouble = vdouble - (unsigned)1;
-    vlong = vlong - (unsigned)1;
-    vfloat = vfloat - (unsigned)1;
-    vunsigned = vunsigned - (unsigned)1;
+    vint = vint - (unsigned) 1;
+    vdouble = vdouble - (unsigned) 1;
+    vlong = vlong - (unsigned) 1;
+    vfloat = vfloat - (unsigned) 1;
+    vunsigned = vunsigned - (unsigned) 1;
 
     BOOST_CHECK_EQUAL( vint, VECTOR2I( 2, 1 ) );
     BOOST_CHECK_EQUAL( vdouble, VECTOR2D( 2.0, 1.0 ) );
@@ -196,7 +196,8 @@ BOOST_AUTO_TEST_CASE( test_casting )
     BOOST_CHECK_EQUAL( vdouble, VECTOR2D( -3.0, -4.0 ) );
     BOOST_CHECK_EQUAL( vlong, VECTOR2L( -3, -4 ) );
     BOOST_CHECK_EQUAL( vfloat, VECTOR2<float>( -3.0f, -4.0f ) );
-    BOOST_CHECK_EQUAL( vunsigned, VECTOR2<unsigned>( 4294967293, 4294967292 ) ); // roll over unsigned when explicitly subtracting.
+    BOOST_CHECK_EQUAL( vunsigned,
+                       VECTOR2<unsigned>( 4294967293, 4294967292 ) ); // roll over unsigned when explicitly subtracting.
 
     // Check that negative initial values are handled correctly
     vint = VECTOR2I( -4, -3 );

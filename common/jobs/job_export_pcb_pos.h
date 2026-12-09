@@ -43,7 +43,7 @@ public:
 
     enum class UNITS
     {
-        INCH,       // Do not use IN: it conflicts with a Windows header
+        INCH, // Do not use IN: it conflicts with a Windows header
         MM
     };
 
@@ -73,20 +73,20 @@ public:
 public:
     wxString m_filename;
 
-    bool     m_useDrillPlaceFileOrigin;
-    bool     m_smdOnly;
-    bool     m_excludeFootprintsWithTh;
-    bool     m_excludeDNP;
-    bool     m_excludeBOM;
-    bool     m_negateBottomX;
-    bool     m_singleFile;
-    bool     m_nakedFilename;
-    SIDE     m_side;
-    UNITS    m_units;
-    FORMAT   m_format;
-    bool     m_gerberBoardEdge;
+    bool   m_useDrillPlaceFileOrigin;
+    bool   m_smdOnly;
+    bool   m_excludeFootprintsWithTh;
+    bool   m_excludeDNP;
+    bool   m_excludeBOM;
+    bool   m_negateBottomX;
+    bool   m_singleFile;
+    bool   m_nakedFilename;
+    SIDE   m_side;
+    UNITS  m_units;
+    FORMAT m_format;
+    bool   m_gerberBoardEdge;
 
-    wxString m_variant;         ///< Variant name for variant-aware filtering
+    wxString m_variant; ///< Variant name for variant-aware filtering
 };
 
 #endif

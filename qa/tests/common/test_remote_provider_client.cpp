@@ -51,22 +51,20 @@ nlohmann::json providerMetadataJson( const wxString& aAuthType = wxS( "oauth2" )
         auth["scopes"] = nlohmann::json::array( { "openid", "parts.read" } );
     }
 
-    return nlohmann::json{
-        { "provider_name", "Acme Parts" },
-        { "provider_version", "1.0.0" },
-        { "api_base_url", "https://provider.example.test/api" },
-        { "panel_url", "https://provider.example.test/app" },
-        { "session_bootstrap_url", "https://provider.example.test/session/bootstrap" },
-        { "auth", auth },
-        { "capabilities",
-          { { "web_ui_v1", true },
-            { "parts_v1", true },
-            { "direct_downloads_v1", true },
-            { "inline_payloads_v1", true } } },
-        { "max_download_bytes", 10485760 },
-        { "supported_asset_types", nlohmann::json::array( { "symbol", "footprint", "3dmodel" } ) },
-        { "parts", { { "endpoint_template", "/v1/parts/{part_id}" } } }
-    };
+    return nlohmann::json{ { "provider_name", "Acme Parts" },
+                           { "provider_version", "1.0.0" },
+                           { "api_base_url", "https://provider.example.test/api" },
+                           { "panel_url", "https://provider.example.test/app" },
+                           { "session_bootstrap_url", "https://provider.example.test/session/bootstrap" },
+                           { "auth", auth },
+                           { "capabilities",
+                             { { "web_ui_v1", true },
+                               { "parts_v1", true },
+                               { "direct_downloads_v1", true },
+                               { "inline_payloads_v1", true } } },
+                           { "max_download_bytes", 10485760 },
+                           { "supported_asset_types", nlohmann::json::array( { "symbol", "footprint", "3dmodel" } ) },
+                           { "parts", { { "endpoint_template", "/v1/parts/{part_id}" } } } };
 }
 
 
@@ -250,7 +248,7 @@ BOOST_AUTO_TEST_CASE( ManifestParsesDigestSizeAndDownloadUrls )
 
 BOOST_AUTO_TEST_CASE( AuthorizationCodeExchangeParsesTokens )
 {
-    REMOTE_PROVIDER_METADATA metadata = parseProviderMetadata();
+    REMOTE_PROVIDER_METADATA              metadata = parseProviderMetadata();
     REMOTE_PROVIDER_OAUTH_SERVER_METADATA oauth;
     oauth.authorization_endpoint = wxString( "https://provider.example.test/oauth/authorize" );
     oauth.token_endpoint = wxString( "https://provider.example.test/oauth/token" );
@@ -265,13 +263,11 @@ BOOST_AUTO_TEST_CASE( AuthorizationCodeExchangeParsesTokens )
                 BOOST_CHECK( aRequest.body.Contains( wxString( "grant_type=authorization_code" ) ) );
                 BOOST_CHECK( aRequest.body.Contains( wxString( "code=test-code" ) ) );
                 aResponse.status_code = 200;
-                aResponse.body = dumpJson( {
-                    { "access_token", "access-123" },
-                    { "refresh_token", "refresh-123" },
-                    { "token_type", "Bearer" },
-                    { "scope", "openid parts.read" },
-                    { "expires_in", 3600 }
-                } );
+                aResponse.body = dumpJson( { { "access_token", "access-123" },
+                                             { "refresh_token", "refresh-123" },
+                                             { "token_type", "Bearer" },
+                                             { "scope", "openid parts.read" },
+                                             { "expires_in", 3600 } } );
                 return true;
             } );
 
@@ -279,7 +275,7 @@ BOOST_AUTO_TEST_CASE( AuthorizationCodeExchangeParsesTokens )
     session.client_id = metadata.auth.client_id;
     session.redirect_uri = wxString( "http://127.0.0.1:9000/oauth/callback" );
     session.code_verifier = wxString( "verifier" );
-    OAUTH_TOKEN_SET tokens;
+    OAUTH_TOKEN_SET       tokens;
     REMOTE_PROVIDER_ERROR error;
 
     BOOST_REQUIRE( client.ExchangeAuthorizationCode( oauth, session, wxString( "test-code" ), tokens, error ) );
@@ -301,20 +297,18 @@ BOOST_AUTO_TEST_CASE( RefreshTokenExchangeParsesTokens )
                 BOOST_CHECK( aRequest.body.Contains( wxString( "grant_type=refresh_token" ) ) );
                 BOOST_CHECK( aRequest.body.Contains( wxString( "refresh_token=refresh-123" ) ) );
                 aResponse.status_code = 200;
-                aResponse.body = dumpJson( {
-                    { "access_token", "access-456" },
-                    { "refresh_token", "refresh-456" },
-                    { "token_type", "Bearer" },
-                    { "scope", "openid parts.read" },
-                    { "expires_in", 3600 }
-                } );
+                aResponse.body = dumpJson( { { "access_token", "access-456" },
+                                             { "refresh_token", "refresh-456" },
+                                             { "token_type", "Bearer" },
+                                             { "scope", "openid parts.read" },
+                                             { "expires_in", 3600 } } );
                 return true;
             } );
 
-    OAUTH_TOKEN_SET tokens;
+    OAUTH_TOKEN_SET       tokens;
     REMOTE_PROVIDER_ERROR error;
-    BOOST_REQUIRE( client.RefreshAccessToken( oauth, wxString( "kicad-desktop" ),
-                                              wxString( "refresh-123" ), tokens, error ) );
+    BOOST_REQUIRE(
+            client.RefreshAccessToken( oauth, wxString( "kicad-desktop" ), wxString( "refresh-123" ), tokens, error ) );
     BOOST_CHECK_EQUAL( tokens.access_token, wxString( "access-456" ) );
     BOOST_CHECK_EQUAL( tokens.refresh_token, wxString( "refresh-456" ) );
 }

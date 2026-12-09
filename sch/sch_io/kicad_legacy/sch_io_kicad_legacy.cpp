@@ -31,7 +31,7 @@
 #include <wx/log.h>
 #include <wx/textfile.h>
 #include <wx/tokenzr.h>
-#include <wx_filename.h>       // For ::ResolvePossibleSymlinks()
+#include <wx_filename.h> // For ::ResolvePossibleSymlinks()
 
 #include <bitmap_base.h>
 #include <fmt/format.h>
@@ -62,23 +62,24 @@
 #include <schematic.h>
 #include <libraries/legacy_symbol_library.h>
 #include <libraries/symbol_library_adapter.h>
-#include <eeschema_id.h>       // for MAX_UNIT_COUNT_PER_PACKAGE definition
+#include <eeschema_id.h> // for MAX_UNIT_COUNT_PER_PACKAGE definition
 #include <tool/selection.h>
 #include <wildcards_and_files_ext.h>
 
 
 // Tokens to read/save graphic lines style
 #define T_STYLE "style"
-#define T_COLOR "rgb"          // cannot be modified (used by wxWidgets)
-#define T_COLORA "rgba"        // cannot be modified (used by wxWidgets)
+#define T_COLOR "rgb"   // cannot be modified (used by wxWidgets)
+#define T_COLORA "rgba" // cannot be modified (used by wxWidgets)
 #define T_WIDTH "width"
 
 
-SCH_IO_KICAD_LEGACY::SCH_IO_KICAD_LEGACY() : SCH_IO( wxS( "Eeschema legacy" ) ),
-    m_appending( false ),
-    m_lineReader( nullptr ),
-    m_lastProgressLine( 0 ),
-    m_lineCount( 0 )
+SCH_IO_KICAD_LEGACY::SCH_IO_KICAD_LEGACY() :
+        SCH_IO( wxS( "Eeschema legacy" ) ),
+        m_appending( false ),
+        m_lineReader( nullptr ),
+        m_lastProgressLine( 0 ),
+        m_lineCount( 0 )
 {
     init( nullptr );
 }
@@ -92,12 +93,12 @@ SCH_IO_KICAD_LEGACY::~SCH_IO_KICAD_LEGACY()
 
 void SCH_IO_KICAD_LEGACY::init( SCHEMATIC* aSchematic, const std::map<std::string, UTF8>* aProperties [[maybe_unused]] )
 {
-    m_version   = 0;
+    m_version = 0;
     m_rootSheet = nullptr;
     m_currentSheet = nullptr;
     m_schematic = aSchematic;
-    m_cache     = nullptr;
-    m_out       = nullptr;
+    m_cache = nullptr;
+    m_out = nullptr;
 }
 
 
@@ -111,8 +112,7 @@ void SCH_IO_KICAD_LEGACY::checkpoint()
 
         if( curLine > m_lastProgressLine + PROGRESS_DELTA )
         {
-            m_progressReporter->SetCurrentProgress( ( (double) curLine )
-                                                            / std::max( 1U, m_lineCount ) );
+            m_progressReporter->SetCurrentProgress( ( (double) curLine ) / std::max( 1U, m_lineCount ) );
 
             if( !m_progressReporter->KeepRefreshing() )
                 THROW_IO_CANCELLED();
@@ -124,12 +124,12 @@ void SCH_IO_KICAD_LEGACY::checkpoint()
 
 
 SCH_SHEET* SCH_IO_KICAD_LEGACY::LoadSchematicFile( const wxString& aFileName, SCHEMATIC* aSchematic,
-                                                   SCH_SHEET*             aAppendToMe,
+                                                   SCH_SHEET*                         aAppendToMe,
                                                    const std::map<std::string, UTF8>* aProperties )
 {
     wxASSERT( !aFileName || aSchematic != nullptr );
 
-    SCH_SHEET*  sheet;
+    SCH_SHEET* sheet;
     wxFileName fn = aFileName;
 
     // Unfortunately child sheet file names the legacy schematic file format are not fully
@@ -139,8 +139,7 @@ SCH_SHEET* SCH_IO_KICAD_LEGACY::LoadSchematicFile( const wxString& aFileName, SC
 
     if( aAppendToMe )
     {
-        wxLogTrace( traceSchLegacyPlugin, "Append \"%s\" to sheet \"%s\".",
-                    aFileName, aAppendToMe->GetFileName() );
+        wxLogTrace( traceSchLegacyPlugin, "Append \"%s\" to sheet \"%s\".", aFileName, aAppendToMe->GetFileName() );
 
         wxFileName normedFn = aAppendToMe->GetFileName();
 
@@ -173,7 +172,7 @@ SCH_SHEET* SCH_IO_KICAD_LEGACY::LoadSchematicFile( const wxString& aFileName, SC
 
         // If we got here, the schematic loaded successfully.
         sheet = newSheet.release();
-        m_rootSheet = nullptr;         // Quiet Coverity warning.
+        m_rootSheet = nullptr; // Quiet Coverity warning.
     }
     else
     {
@@ -184,7 +183,7 @@ SCH_SHEET* SCH_IO_KICAD_LEGACY::LoadSchematicFile( const wxString& aFileName, SC
         loadHierarchy( sheet );
     }
 
-    wxASSERT( m_currentPath.size() == 1 );  // only the project path should remain
+    wxASSERT( m_currentPath.size() == 1 ); // only the project path should remain
 
     return sheet;
 }
@@ -320,8 +319,7 @@ void SCH_IO_KICAD_LEGACY::LoadContent( LINE_READER& aReader, SCH_SCREEN* aScreen
     m_version = version;
 
     // We cannot safely load content without a set root level.
-    wxCHECK_RET( m_rootSheet,
-            "Cannot call SCH_IO_KICAD_LEGACY::LoadContent() without setting root sheet." );
+    wxCHECK_RET( m_rootSheet, "Cannot call SCH_IO_KICAD_LEGACY::LoadContent() without setting root sheet." );
 
     while( aReader.ReadLine() )
     {
@@ -354,7 +352,7 @@ void SCH_IO_KICAD_LEGACY::LoadContent( LINE_READER& aReader, SCH_SCREEN* aScreen
             aScreen->Append( loadText( aReader ) );
         else if( strCompare( "BusAlias", line ) )
         {
-            auto alias = loadBusAlias( aReader, aScreen );
+            auto             alias = loadBusAlias( aReader, aScreen );
             const SCHEMATIC* schematic = aScreen->Schematic();
 
             if( m_appending || !schematic || !schematic->HasProjectBusAliases() )
@@ -376,8 +374,7 @@ void SCH_IO_KICAD_LEGACY::loadHeader( LINE_READER& aReader, SCH_SCREEN* aScreen 
 
     if( !line || !strCompare( "Eeschema Schematic File Version", line, &line ) )
     {
-        m_error.Printf( _( "'%s' does not appear to be an Eeschema file." ),
-                        aScreen->GetFileName() );
+        m_error.Printf( _( "'%s' does not appear to be an Eeschema file." ), aScreen->GetFileName() );
         THROW_IO_ERROR( m_error );
     }
 
@@ -547,7 +544,7 @@ SCH_SHEET* SCH_IO_KICAD_LEGACY::loadSheet( LINE_READER& aReader )
 
     while( line != nullptr )
     {
-        if( strCompare( "S", line, &line ) )        // Sheet dimensions.
+        if( strCompare( "S", line, &line ) ) // Sheet dimensions.
         {
             VECTOR2I position;
 
@@ -561,7 +558,7 @@ SCH_SHEET* SCH_IO_KICAD_LEGACY::loadSheet( LINE_READER& aReader )
             size.y = schIUScale.MilsToIU( parseInt( aReader, line, &line ) );
             sheet->SetSize( size );
         }
-        else if( strCompare( "U", line, &line ) )   // Sheet UUID.
+        else if( strCompare( "U", line, &line ) ) // Sheet UUID.
         {
             wxString text;
             parseUnquotedString( text, aReader, line );
@@ -569,25 +566,25 @@ SCH_SHEET* SCH_IO_KICAD_LEGACY::loadSheet( LINE_READER& aReader )
             if( text != "00000000" )
                 const_cast<KIID&>( sheet->m_Uuid ) = KIID( text );
         }
-        else if( *line == 'F' )                     // Sheet field.
+        else if( *line == 'F' ) // Sheet field.
         {
             line++;
 
             wxString text;
-            int size;
-            int legacy_field_id = parseInt( aReader, line, &line );
+            int      size;
+            int      legacy_field_id = parseInt( aReader, line, &line );
 
-            if( legacy_field_id == 0 || legacy_field_id == 1 )      // Sheet name and file name.
+            if( legacy_field_id == 0 || legacy_field_id == 1 ) // Sheet name and file name.
             {
                 parseQuotedString( text, aReader, line, &line );
                 size = schIUScale.MilsToIU( parseInt( aReader, line, &line ) );
 
-                SCH_FIELD* field = sheet->GetField( legacy_field_id == 0 ? FIELD_T::SHEET_NAME
-                                                                         : FIELD_T::SHEET_FILENAME );
+                SCH_FIELD* field =
+                        sheet->GetField( legacy_field_id == 0 ? FIELD_T::SHEET_NAME : FIELD_T::SHEET_FILENAME );
                 field->SetText( text );
                 field->SetTextSize( VECTOR2I( size, size ) );
             }
-            else                                   // Sheet pin.
+            else // Sheet pin.
             {
                 // Use a unique_ptr so that we clean up in the case of a throw
                 std::unique_ptr<SCH_SHEET_PIN> sheetPin = std::make_unique<SCH_SHEET_PIN>( sheet.get() );
@@ -604,21 +601,21 @@ SCH_SHEET* SCH_IO_KICAD_LEGACY::loadSheet( LINE_READER& aReader )
 
                 switch( parseChar( aReader, line, &line ) )
                 {
-                case 'I': sheetPin->SetShape( LABEL_FLAG_SHAPE::L_INPUT );       break;
-                case 'O': sheetPin->SetShape( LABEL_FLAG_SHAPE::L_OUTPUT );      break;
-                case 'B': sheetPin->SetShape( LABEL_FLAG_SHAPE::L_BIDI );        break;
-                case 'T': sheetPin->SetShape( LABEL_FLAG_SHAPE::L_TRISTATE );    break;
+                case 'I': sheetPin->SetShape( LABEL_FLAG_SHAPE::L_INPUT ); break;
+                case 'O': sheetPin->SetShape( LABEL_FLAG_SHAPE::L_OUTPUT ); break;
+                case 'B': sheetPin->SetShape( LABEL_FLAG_SHAPE::L_BIDI ); break;
+                case 'T': sheetPin->SetShape( LABEL_FLAG_SHAPE::L_TRISTATE ); break;
                 case 'U': sheetPin->SetShape( LABEL_FLAG_SHAPE::L_UNSPECIFIED ); break;
-                default:  SCH_PARSE_ERROR( "invalid sheet pin type", aReader, line );
+                default: SCH_PARSE_ERROR( "invalid sheet pin type", aReader, line );
                 }
 
                 switch( parseChar( aReader, line, &line ) )
                 {
-                case 'R': sheetPin->SetSide( SHEET_SIDE::RIGHT );  break;
-                case 'T': sheetPin->SetSide( SHEET_SIDE::TOP );    break;
+                case 'R': sheetPin->SetSide( SHEET_SIDE::RIGHT ); break;
+                case 'T': sheetPin->SetSide( SHEET_SIDE::TOP ); break;
                 case 'B': sheetPin->SetSide( SHEET_SIDE::BOTTOM ); break;
-                case 'L': sheetPin->SetSide( SHEET_SIDE::LEFT );   break;
-                default:  SCH_PARSE_ERROR( "invalid sheet pin side", aReader, line );
+                case 'L': sheetPin->SetSide( SHEET_SIDE::LEFT ); break;
+                default: SCH_PARSE_ERROR( "invalid sheet pin side", aReader, line );
                 }
 
                 VECTOR2I position;
@@ -645,7 +642,7 @@ SCH_SHEET* SCH_IO_KICAD_LEGACY::loadSheet( LINE_READER& aReader )
 
     SCH_PARSE_ERROR( "missing '$EndSheet`", aReader, line );
 
-    return nullptr;  // Prevents compiler warning.  Should never get here.
+    return nullptr; // Prevents compiler warning.  Should never get here.
 }
 
 
@@ -701,8 +698,7 @@ SCH_BITMAP* SCH_IO_KICAD_LEGACY::loadBitmap( LINE_READER& aReader )
 
                     // Legacy file formats assumed 300 image PPI at load.
                     const BITMAP_BASE& bitmapImage = refImage.GetImage();
-                    refImage.SetImageScale( refImage.GetImageScale() * bitmapImage.GetPPI()
-                                            / 300.0 );
+                    refImage.SetImageScale( refImage.GetImageScale() * bitmapImage.GetPPI() / 300.0 );
                     break;
                 }
 
@@ -838,7 +834,7 @@ SCH_LINE* SCH_IO_KICAD_LEGACY::loadWire( LINE_READER& aReader )
             else if( buf == wxT( "dotted" ) )
                 wire->SetLineStyle( LINE_STYLE::DOT );
         }
-        else    // should be the color parameter.
+        else // should be the color parameter.
         {
             // The color param is something like rgb(150, 40, 191)
             // and because there is no space between ( and 150
@@ -864,16 +860,16 @@ SCH_LINE* SCH_IO_KICAD_LEGACY::loadWire( LINE_READER& aReader )
                 // fix opacity to 1.0 or 255, when not exists in file
                 color[3] = 255;
 
-                for(; ii < prm_count && !is_eol( *line ); ii++ )
+                for( ; ii < prm_count && !is_eol( *line ); ii++ )
                 {
                     color[ii] = parseInt( aReader, line, &line );
 
                     // Skip the separator between values
-                    if( *line == ',' || *line == ' ')
+                    if( *line == ',' || *line == ' ' )
                         line++;
                 }
 
-                wire->SetLineColor( color[0]/255.0, color[1]/255.0, color[2]/255.0,color[3]/255.0 );
+                wire->SetLineColor( color[0] / 255.0, color[1] / 255.0, color[2] / 255.0, color[3] / 255.0 );
             }
         }
     }
@@ -995,11 +991,11 @@ SCH_TEXT* SCH_IO_KICAD_LEGACY::loadText( LINE_READER& aReader )
 
     switch( textType )
     {
-    case SCH_TEXT_T:         text.reset( new SCH_TEXT( position ) );        break;
-    case SCH_LABEL_T:        text.reset( new SCH_LABEL( position ) );       break;
-    case SCH_HIER_LABEL_T:   text.reset( new SCH_HIERLABEL( position ) );   break;
+    case SCH_TEXT_T: text.reset( new SCH_TEXT( position ) ); break;
+    case SCH_LABEL_T: text.reset( new SCH_LABEL( position ) ); break;
+    case SCH_HIER_LABEL_T: text.reset( new SCH_HIERLABEL( position ) ); break;
     case SCH_GLOBAL_LABEL_T: text.reset( new SCH_GLOBALLABEL( position ) ); break;
-    default:                                                                break;
+    default: break;
     }
 
     int spinStyle = parseInt( aReader, line, &line );
@@ -1012,7 +1008,7 @@ SCH_TEXT* SCH_IO_KICAD_LEGACY::loadText( LINE_READER& aReader )
     // Right justified     2           0
     // Down                3           1
     // So we must flip it as the enum is setup with the "global" numbering
-    if( textType != SCH_GLOBAL_LABEL_T && textType != SCH_HIER_LABEL_T  )
+    if( textType != SCH_GLOBAL_LABEL_T && textType != SCH_HIER_LABEL_T )
     {
         if( spinStyle == 0 )
             spinStyle = 2;
@@ -1034,10 +1030,10 @@ SCH_TEXT* SCH_IO_KICAD_LEGACY::loadText( LINE_READER& aReader )
         if( textType == SCH_HIER_LABEL_T || textType == SCH_GLOBAL_LABEL_T )
         {
             auto resultIt = std::find_if( sheetLabelNames.begin(), sheetLabelNames.end(),
-                    [ &line ]( const auto& it )
-                    {
-                        return strCompare( it.second, line, &line );
-                    } );
+                                          [&line]( const auto& it )
+                                          {
+                                              return strCompare( it.second, line, &line );
+                                          } );
 
             if( resultIt != sheetLabelNames.end() )
                 label->SetShape( resultIt->first );
@@ -1049,22 +1045,22 @@ SCH_TEXT* SCH_IO_KICAD_LEGACY::loadText( LINE_READER& aReader )
     {
         switch( spinStyle )
         {
-        case SPIN_STYLE::RIGHT:            // Horiz Normal Orientation
+        case SPIN_STYLE::RIGHT: // Horiz Normal Orientation
             text->SetTextAngle( ANGLE_HORIZONTAL );
             text->SetHorizJustify( GR_TEXT_H_ALIGN_LEFT );
             break;
 
-        case SPIN_STYLE::UP:               // Vert Orientation UP
+        case SPIN_STYLE::UP: // Vert Orientation UP
             text->SetTextAngle( ANGLE_VERTICAL );
             text->SetHorizJustify( GR_TEXT_H_ALIGN_LEFT );
             break;
 
-        case SPIN_STYLE::LEFT:             // Horiz Orientation - Right justified
+        case SPIN_STYLE::LEFT: // Horiz Orientation - Right justified
             text->SetTextAngle( ANGLE_HORIZONTAL );
             text->SetHorizJustify( GR_TEXT_H_ALIGN_RIGHT );
             break;
 
-        case SPIN_STYLE::BOTTOM:           //  Vert Orientation BOTTOM
+        case SPIN_STYLE::BOTTOM: //  Vert Orientation BOTTOM
             text->SetTextAngle( ANGLE_VERTICAL );
             text->SetHorizJustify( GR_TEXT_H_ALIGN_RIGHT );
             break;
@@ -1103,7 +1099,7 @@ SCH_TEXT* SCH_IO_KICAD_LEGACY::loadText( LINE_READER& aReader )
     tmp = strtok( tmp, "\r\n" );
     wxString val = From_UTF8( tmp );
 
-    for( ; ; )
+    for( ;; )
     {
         size_t i = val.find( wxT( "\\n" ) );
 
@@ -1134,15 +1130,15 @@ SCH_SYMBOL* SCH_IO_KICAD_LEGACY::loadSymbol( LINE_READER& aReader )
     {
         if( strCompare( "L", line, &line ) )
         {
-            wxString libName;
-            size_t pos = 2;                               // "X" plus ' ' space character.
-            wxString utf8Line = wxString::FromUTF8( line );
+            wxString          libName;
+            size_t            pos = 2; // "X" plus ' ' space character.
+            wxString          utf8Line = wxString::FromUTF8( line );
             wxStringTokenizer tokens( utf8Line, " \t\r\n" );
 
             if( tokens.CountTokens() < 2 )
             {
-                THROW_PARSE_ERROR( "invalid symbol library definition", aReader.GetSource(),
-                                   aReader.Line(), aReader.LineNumber(), pos );
+                THROW_PARSE_ERROR( "invalid symbol library definition", aReader.GetSource(), aReader.Line(),
+                                   aReader.LineNumber(), pos );
             }
 
             libName = tokens.GetNextToken();
@@ -1168,7 +1164,7 @@ SCH_SYMBOL* SCH_IO_KICAD_LEGACY::loadSymbol( LINE_READER& aReader )
 
             while( prefix.Length() )
             {
-                if( ( prefix.Last() < '0' || prefix.Last() > '9') && prefix.Last() != '?' )
+                if( ( prefix.Last() < '0' || prefix.Last() > '9' ) && prefix.Last() != '?' )
                     break;
 
                 prefix.RemoveLast();
@@ -1260,7 +1256,7 @@ SCH_SYMBOL* SCH_IO_KICAD_LEGACY::loadSymbol( LINE_READER& aReader )
             if( strncasecmp( strCompare, line, len ) != 0 )
                 SCH_PARSE_ERROR( "missing 'Ref=' token", aReader, line );
 
-            line+= len;
+            line += len;
             parseQuotedString( reference, aReader, line, &line );
 
             strCompare = "Part=";
@@ -1269,7 +1265,7 @@ SCH_SYMBOL* SCH_IO_KICAD_LEGACY::loadSymbol( LINE_READER& aReader )
             if( strncasecmp( strCompare, line, len ) != 0 )
                 SCH_PARSE_ERROR( "missing 'Part=' token", aReader, line );
 
-            line+= len;
+            line += len;
             parseQuotedString( unit, aReader, line, &line );
 
             long tmp;
@@ -1280,7 +1276,7 @@ SCH_SYMBOL* SCH_IO_KICAD_LEGACY::loadSymbol( LINE_READER& aReader )
             if( tmp < 0 || tmp > MAX_UNIT_COUNT_PER_PACKAGE )
                 SCH_PARSE_ERROR( "unit value out of range", aReader, line );
 
-            symbol->AddHierarchicalReference( path, reference, (int)tmp );
+            symbol->AddHierarchicalReference( path, reference, (int) tmp );
             symbol->GetField( FIELD_T::REFERENCE )->SetText( reference );
         }
         else if( strCompare( "F", line, &line ) )
@@ -1291,7 +1287,7 @@ SCH_SYMBOL* SCH_IO_KICAD_LEGACY::loadSymbol( LINE_READER& aReader )
 
             parseQuotedString( text, aReader, line, &line, true );
 
-            char orientation = parseChar( aReader, line, &line );
+            char     orientation = parseChar( aReader, line, &line );
             VECTOR2I pos;
             pos.x = schIUScale.MilsToIU( parseInt( aReader, line, &line ) );
             pos.y = schIUScale.MilsToIU( parseInt( aReader, line, &line ) );
@@ -1307,21 +1303,19 @@ SCH_SYMBOL* SCH_IO_KICAD_LEGACY::loadSymbol( LINE_READER& aReader )
             // Map fixed legacy IDs
             switch( legacy_field_id )
             {
-            case 0:  field = symbol->GetField( FIELD_T::REFERENCE ); break;
-            case 1:  field = symbol->GetField( FIELD_T::VALUE );     break;
-            case 2:  field = symbol->GetField( FIELD_T::FOOTPRINT ); break;
-            case 3:  field = symbol->GetField( FIELD_T::DATASHEET ); break;
+            case 0: field = symbol->GetField( FIELD_T::REFERENCE ); break;
+            case 1: field = symbol->GetField( FIELD_T::VALUE ); break;
+            case 2: field = symbol->GetField( FIELD_T::FOOTPRINT ); break;
+            case 3: field = symbol->GetField( FIELD_T::DATASHEET ); break;
 
-            default:
-                field = symbol->AddField( SCH_FIELD( symbol.get(), FIELD_T::USER ) );
-                break;
+            default: field = symbol->AddField( SCH_FIELD( symbol.get(), FIELD_T::USER ) ); break;
             }
 
             // Prior to version 2 of the schematic file format, none of the following existed.
             if( m_version > 1 )
             {
                 wxString textAttrs;
-                char hjustify = parseChar( aReader, line, &line );
+                char     hjustify = parseChar( aReader, line, &line );
 
                 parseUnquotedString( textAttrs, aReader, line, &line );
 
@@ -1334,7 +1328,8 @@ SCH_SYMBOL* SCH_IO_KICAD_LEGACY::loadSymbol( LINE_READER& aReader )
                     field->SetHorizJustify( GR_TEXT_H_ALIGN_RIGHT );
                 else if( hjustify != 'C' )
                     SCH_PARSE_ERROR( "symbol field text horizontal justification must be "
-                                     "L, R, or C", aReader, line );
+                                     "L, R, or C",
+                                     aReader, line );
 
                 // We are guaranteed to have a least one character here for older file formats
                 // otherwise an exception would have been raised..
@@ -1344,15 +1339,15 @@ SCH_SYMBOL* SCH_IO_KICAD_LEGACY::loadSymbol( LINE_READER& aReader )
                     field->SetVertJustify( GR_TEXT_V_ALIGN_BOTTOM );
                 else if( textAttrs[0] != 'C' )
                     SCH_PARSE_ERROR( "symbol field text vertical justification must be "
-                                     "B, T, or C", aReader, line );
+                                     "B, T, or C",
+                                     aReader, line );
 
                 // Newer file formats include the bold and italics text attribute.
                 if( textAttrs.Length() > 1 )
                 {
                     if( textAttrs.Length() != 3 )
                     {
-                        SCH_PARSE_ERROR( _( "symbol field text attributes must be 3 characters wide" ),
-                                         aReader, line );
+                        SCH_PARSE_ERROR( _( "symbol field text attributes must be 3 characters wide" ), aReader, line );
                     }
 
                     if( textAttrs[1] == 'I' )
@@ -1361,8 +1356,7 @@ SCH_SYMBOL* SCH_IO_KICAD_LEGACY::loadSymbol( LINE_READER& aReader )
                     }
                     else if( textAttrs[1] != 'N' )
                     {
-                        SCH_PARSE_ERROR( "symbol field text italics indicator must be I or N",
-                                         aReader, line );
+                        SCH_PARSE_ERROR( "symbol field text italics indicator must be I or N", aReader, line );
                     }
 
                     if( textAttrs[2] == 'B' )
@@ -1371,8 +1365,7 @@ SCH_SYMBOL* SCH_IO_KICAD_LEGACY::loadSymbol( LINE_READER& aReader )
                     }
                     else if( textAttrs[2] != 'N' )
                     {
-                        SCH_PARSE_ERROR( "symbol field text bold indicator must be B or N",
-                                         aReader, line );
+                        SCH_PARSE_ERROR( "symbol field text bold indicator must be B or N", aReader, line );
                     }
                 }
             }
@@ -1435,9 +1428,9 @@ SCH_SYMBOL* SCH_IO_KICAD_LEGACY::loadSymbol( LINE_READER& aReader )
 
             // Parse the redundant position information just the same to check for formatting
             // errors.
-            parseInt( aReader, line, &line );    // Always 1.
-            parseInt( aReader, line, &line );    // The X coordinate.
-            parseInt( aReader, line, &line );    // The Y coordinate.
+            parseInt( aReader, line, &line ); // Always 1.
+            parseInt( aReader, line, &line ); // The X coordinate.
+            parseInt( aReader, line, &line ); // The Y coordinate.
 
             line = aReader.ReadLine();
 
@@ -1471,15 +1464,15 @@ SCH_SYMBOL* SCH_IO_KICAD_LEGACY::loadSymbol( LINE_READER& aReader )
 
     SCH_PARSE_ERROR( "invalid symbol line", aReader, line );
 
-    return nullptr;  // Prevents compiler warning.  Should never get here.
+    return nullptr; // Prevents compiler warning.  Should never get here.
 }
 
 
 std::shared_ptr<BUS_ALIAS> SCH_IO_KICAD_LEGACY::loadBusAlias( LINE_READER& aReader,
-                                                              SCH_SCREEN* aScreen [[maybe_unused]] )
+                                                              SCH_SCREEN*  aScreen [[maybe_unused]] )
 {
     // BUS_ALIAS does not take a SCH_SCREEN* in its constructor; create a default instance
-    auto busAlias = std::make_shared<BUS_ALIAS>();
+    auto        busAlias = std::make_shared<BUS_ALIAS>();
     const char* line = aReader.Line();
 
     wxCHECK( strCompare( "BusAlias", line, &line ), nullptr );
@@ -1501,8 +1494,7 @@ std::shared_ptr<BUS_ALIAS> SCH_IO_KICAD_LEGACY::loadBusAlias( LINE_READER& aRead
 }
 
 
-void SCH_IO_KICAD_LEGACY::SaveSchematicFile( const wxString& aFileName, SCH_SHEET* aSheet,
-                                             SCHEMATIC*             aSchematic,
+void SCH_IO_KICAD_LEGACY::SaveSchematicFile( const wxString& aFileName, SCH_SHEET* aSheet, SCHEMATIC* aSchematic,
                                              const std::map<std::string, UTF8>* aProperties )
 {
     wxCHECK_RET( aSheet != nullptr, "NULL SCH_SHEET object." );
@@ -1518,7 +1510,7 @@ void SCH_IO_KICAD_LEGACY::SaveSchematicFile( const wxString& aFileName, SCH_SHEE
 
     FILE_OUTPUTFORMATTER formatter( fn.GetFullPath() );
 
-    m_out = &formatter;     // no ownership
+    m_out = &formatter; // no ownership
 
     Format( aSheet );
     formatter.Finish();
@@ -1549,18 +1541,16 @@ void SCH_IO_KICAD_LEGACY::Format( SCH_SHEET* aSheet )
      * sheet ( ScreenNumber = 1 ) within the files
      */
     const TITLE_BLOCK& tb = screen->GetTitleBlock();
-    const PAGE_INFO& page = screen->GetPageSettings();
+    const PAGE_INFO&   page = screen->GetPageSettings();
 
-    m_out->Print( 0, "$Descr %s %d %d%s\n", TO_UTF8( page.GetTypeAsString() ),
-                  (int)page.GetWidthMils(),
-                  (int)page.GetHeightMils(),
-                  !page.IsCustom() && page.IsPortrait() ? " portrait" : "" );
+    m_out->Print( 0, "$Descr %s %d %d%s\n", TO_UTF8( page.GetTypeAsString() ), (int) page.GetWidthMils(),
+                  (int) page.GetHeightMils(), !page.IsCustom() && page.IsPortrait() ? " portrait" : "" );
     m_out->Print( 0, "encoding utf-8\n" );
     m_out->Print( 0, "Sheet %d %d\n", screen->GetVirtualPageNumber(), screen->GetPageCount() );
-    m_out->Print( 0, "Title %s\n",    EscapedUTF8( tb.GetTitle() ).c_str() );
-    m_out->Print( 0, "Date %s\n",     EscapedUTF8( tb.GetDate() ).c_str() );
-    m_out->Print( 0, "Rev %s\n",      EscapedUTF8( tb.GetRevision() ).c_str() );
-    m_out->Print( 0, "Comp %s\n",     EscapedUTF8( tb.GetCompany() ).c_str() );
+    m_out->Print( 0, "Title %s\n", EscapedUTF8( tb.GetTitle() ).c_str() );
+    m_out->Print( 0, "Date %s\n", EscapedUTF8( tb.GetDate() ).c_str() );
+    m_out->Print( 0, "Rev %s\n", EscapedUTF8( tb.GetRevision() ).c_str() );
+    m_out->Print( 0, "Comp %s\n", EscapedUTF8( tb.GetCompany() ).c_str() );
     m_out->Print( 0, "Comment1 %s\n", EscapedUTF8( tb.GetComment( 0 ) ).c_str() );
     m_out->Print( 0, "Comment2 %s\n", EscapedUTF8( tb.GetComment( 1 ) ).c_str() );
     m_out->Print( 0, "Comment3 %s\n", EscapedUTF8( tb.GetComment( 2 ) ).c_str() );
@@ -1573,7 +1563,10 @@ void SCH_IO_KICAD_LEGACY::Format( SCH_SHEET* aSheet )
     m_out->Print( 0, "$EndDescr\n" );
 
     // Enforce item ordering
-    auto cmp = []( const SCH_ITEM* a, const SCH_ITEM* b ) { return *a < *b; };
+    auto cmp = []( const SCH_ITEM* a, const SCH_ITEM* b )
+    {
+        return *a < *b;
+    };
     std::multiset<SCH_ITEM*, decltype( cmp )> save_map( cmp );
 
     for( SCH_ITEM* item : screen->Items() )
@@ -1584,36 +1577,19 @@ void SCH_IO_KICAD_LEGACY::Format( SCH_SHEET* aSheet )
     {
         switch( item->Type() )
         {
-        case SCH_SYMBOL_T:
-            saveSymbol( static_cast<SCH_SYMBOL*>( item ) );
-            break;
-        case SCH_BITMAP_T:
-            saveBitmap( static_cast<const SCH_BITMAP&>( *item ) );
-            break;
-        case SCH_SHEET_T:
-            saveSheet( static_cast<SCH_SHEET*>( item ) );
-            break;
-        case SCH_JUNCTION_T:
-            saveJunction( static_cast<SCH_JUNCTION*>( item ) );
-            break;
-        case SCH_NO_CONNECT_T:
-            saveNoConnect( static_cast<SCH_NO_CONNECT*>( item ) );
-            break;
+        case SCH_SYMBOL_T: saveSymbol( static_cast<SCH_SYMBOL*>( item ) ); break;
+        case SCH_BITMAP_T: saveBitmap( static_cast<const SCH_BITMAP&>( *item ) ); break;
+        case SCH_SHEET_T: saveSheet( static_cast<SCH_SHEET*>( item ) ); break;
+        case SCH_JUNCTION_T: saveJunction( static_cast<SCH_JUNCTION*>( item ) ); break;
+        case SCH_NO_CONNECT_T: saveNoConnect( static_cast<SCH_NO_CONNECT*>( item ) ); break;
         case SCH_BUS_WIRE_ENTRY_T:
-        case SCH_BUS_BUS_ENTRY_T:
-            saveBusEntry( static_cast<SCH_BUS_ENTRY_BASE*>( item ) );
-            break;
-        case SCH_LINE_T:
-            saveLine( static_cast<SCH_LINE*>( item ) );
-            break;
+        case SCH_BUS_BUS_ENTRY_T: saveBusEntry( static_cast<SCH_BUS_ENTRY_BASE*>( item ) ); break;
+        case SCH_LINE_T: saveLine( static_cast<SCH_LINE*>( item ) ); break;
         case SCH_TEXT_T:
         case SCH_LABEL_T:
         case SCH_GLOBAL_LABEL_T:
-        case SCH_HIER_LABEL_T:
-            saveText( static_cast<SCH_TEXT*>( item ) );
-            break;
-        default:
-            wxASSERT( "Unexpected schematic object type in SCH_IO_KICAD_LEGACY::Format()" );
+        case SCH_HIER_LABEL_T: saveText( static_cast<SCH_TEXT*>( item ) ); break;
+        default: wxASSERT( "Unexpected schematic object type in SCH_IO_KICAD_LEGACY::Format()" );
         }
     }
 
@@ -1631,36 +1607,19 @@ void SCH_IO_KICAD_LEGACY::Format( SELECTION* aSelection, OUTPUTFORMATTER* aForma
 
         switch( item->Type() )
         {
-        case SCH_SYMBOL_T:
-            saveSymbol( static_cast< SCH_SYMBOL* >( item ) );
-            break;
-        case SCH_BITMAP_T:
-            saveBitmap( static_cast< const SCH_BITMAP& >( *item ) );
-            break;
-        case SCH_SHEET_T:
-            saveSheet( static_cast< SCH_SHEET* >( item ) );
-            break;
-        case SCH_JUNCTION_T:
-            saveJunction( static_cast< SCH_JUNCTION* >( item ) );
-            break;
-        case SCH_NO_CONNECT_T:
-            saveNoConnect( static_cast< SCH_NO_CONNECT* >( item ) );
-            break;
+        case SCH_SYMBOL_T: saveSymbol( static_cast<SCH_SYMBOL*>( item ) ); break;
+        case SCH_BITMAP_T: saveBitmap( static_cast<const SCH_BITMAP&>( *item ) ); break;
+        case SCH_SHEET_T: saveSheet( static_cast<SCH_SHEET*>( item ) ); break;
+        case SCH_JUNCTION_T: saveJunction( static_cast<SCH_JUNCTION*>( item ) ); break;
+        case SCH_NO_CONNECT_T: saveNoConnect( static_cast<SCH_NO_CONNECT*>( item ) ); break;
         case SCH_BUS_WIRE_ENTRY_T:
-        case SCH_BUS_BUS_ENTRY_T:
-            saveBusEntry( static_cast< SCH_BUS_ENTRY_BASE* >( item ) );
-            break;
-        case SCH_LINE_T:
-            saveLine( static_cast< SCH_LINE* >( item ) );
-            break;
+        case SCH_BUS_BUS_ENTRY_T: saveBusEntry( static_cast<SCH_BUS_ENTRY_BASE*>( item ) ); break;
+        case SCH_LINE_T: saveLine( static_cast<SCH_LINE*>( item ) ); break;
         case SCH_TEXT_T:
         case SCH_LABEL_T:
         case SCH_GLOBAL_LABEL_T:
-        case SCH_HIER_LABEL_T:
-            saveText( static_cast< SCH_TEXT* >( item ) );
-            break;
-        default:
-            wxASSERT( "Unexpected schematic object type in SCH_IO_KICAD_LEGACY::Format()" );
+        case SCH_HIER_LABEL_T: saveText( static_cast<SCH_TEXT*>( item ) ); break;
+        default: wxASSERT( "Unexpected schematic object type in SCH_IO_KICAD_LEGACY::Format()" );
         }
     }
 }
@@ -1700,14 +1659,11 @@ void SCH_IO_KICAD_LEGACY::saveSymbol( SCH_SYMBOL* aSymbol )
     m_out->Print( 0, "L %s %s\n", name2.c_str(), name1.c_str() );
 
     // Generate unit number, conversion and timestamp
-    m_out->Print( 0, "U %d %d %8.8X\n",
-                  aSymbol->GetUnit(),
-                  aSymbol->GetBodyStyle(),
+    m_out->Print( 0, "U %d %d %8.8X\n", aSymbol->GetUnit(), aSymbol->GetBodyStyle(),
                   aSymbol->m_Uuid.AsLegacyTimestamp() );
 
     // Save the position
-    m_out->Print( 0, "P %d %d\n",
-                  schIUScale.IUToMils( aSymbol->GetPosition().x ),
+    m_out->Print( 0, "P %d %d\n", schIUScale.IUToMils( aSymbol->GetPosition().x ),
                   schIUScale.IUToMils( aSymbol->GetPosition().y ) );
 
     /* If this is a complex hierarchy; save hierarchical references.
@@ -1733,8 +1689,7 @@ void SCH_IO_KICAD_LEGACY::saveSymbol( SCH_SYMBOL* aSymbol )
                 path += instance.m_Path[i].AsLegacyTimestampString() + "/";
 
             m_out->Print( 0, "AR Path=\"%s\" Ref=\"%s\"  Part=\"%d\" \n",
-                          TO_UTF8( path + aSymbol->m_Uuid.AsLegacyTimestampString() ),
-                          TO_UTF8( instance.m_Reference ),
+                          TO_UTF8( path + aSymbol->m_Uuid.AsLegacyTimestampString() ), TO_UTF8( instance.m_Reference ),
                           instance.m_Unit );
         }
     }
@@ -1746,14 +1701,12 @@ void SCH_IO_KICAD_LEGACY::saveSymbol( SCH_SYMBOL* aSymbol )
         saveField( &field, legacy_field_id++ );
 
     // Unit number, position, box ( old standard )
-    m_out->Print( 0, "\t%-4d %-4d %-4d\n", aSymbol->GetUnit(),
-                  schIUScale.IUToMils( aSymbol->GetPosition().x ),
+    m_out->Print( 0, "\t%-4d %-4d %-4d\n", aSymbol->GetUnit(), schIUScale.IUToMils( aSymbol->GetPosition().x ),
                   schIUScale.IUToMils( aSymbol->GetPosition().y ) );
 
     TRANSFORM transform = aSymbol->GetTransform();
 
-    m_out->Print( 0, "\t%-4d %-4d %-4d %-4d\n",
-                  transform.x1, transform.y1, transform.x2, transform.y2 );
+    m_out->Print( 0, "\t%-4d %-4d %-4d %-4d\n", transform.x1, transform.y1, transform.x2, transform.y2 );
     m_out->Print( 0, "$EndComp\n" );
 }
 
@@ -1774,16 +1727,11 @@ void SCH_IO_KICAD_LEGACY::saveField( SCH_FIELD* aField, int aLegacyId )
     else if( aField->GetVertJustify() == GR_TEXT_V_ALIGN_TOP )
         vjustify = 'T';
 
-    m_out->Print( 0, "F %d %s %c %-3d %-3d %-3d %4.4X %c %c%c%c",
-                  aLegacyId,
-                  EscapedUTF8( aField->GetText() ).c_str(),     // wraps in quotes too
-                  aField->GetTextAngle().IsHorizontal() ? 'H' : 'V',
-                  schIUScale.IUToMils( aField->GetLibPosition().x ),
-                  schIUScale.IUToMils( aField->GetLibPosition().y ),
-                  schIUScale.IUToMils( aField->GetTextWidth() ),
-                  !aField->IsVisible(),
-                  hjustify, vjustify,
-                  aField->IsItalic() ? 'I' : 'N',
+    m_out->Print( 0, "F %d %s %c %-3d %-3d %-3d %4.4X %c %c%c%c", aLegacyId,
+                  EscapedUTF8( aField->GetText() ).c_str(), // wraps in quotes too
+                  aField->GetTextAngle().IsHorizontal() ? 'H' : 'V', schIUScale.IUToMils( aField->GetLibPosition().x ),
+                  schIUScale.IUToMils( aField->GetLibPosition().y ), schIUScale.IUToMils( aField->GetTextWidth() ),
+                  !aField->IsVisible(), hjustify, vjustify, aField->IsItalic() ? 'I' : 'N',
                   aField->IsBold() ? 'B' : 'N' );
 
     // Save field name, if the name is user definable
@@ -1803,10 +1751,9 @@ void SCH_IO_KICAD_LEGACY::saveBitmap( const SCH_BITMAP& aBitmap )
     wxCHECK_RET( image != nullptr, "wxImage* is NULL" );
 
     m_out->Print( 0, "$Bitmap\n" );
-    m_out->Print( 0, "Pos %-4d %-4d\n",
-                  schIUScale.IUToMils( aBitmap.GetPosition().x ),
+    m_out->Print( 0, "Pos %-4d %-4d\n", schIUScale.IUToMils( aBitmap.GetPosition().x ),
                   schIUScale.IUToMils( aBitmap.GetPosition().y ) );
-    m_out->Print( "%s", fmt::format("Scale {:g}\n", refImage.GetImageScale()).c_str() );
+    m_out->Print( "%s", fmt::format( "Scale {:g}\n", refImage.GetImageScale() ).c_str() );
     m_out->Print( 0, "Data\n" );
 
     wxMemoryOutputStream stream;
@@ -1815,7 +1762,7 @@ void SCH_IO_KICAD_LEGACY::saveBitmap( const SCH_BITMAP& aBitmap )
 
     // Write binary data in hexadecimal form (ASCII)
     wxStreamBuffer* buffer = stream.GetOutputStreamBuffer();
-    char*           begin  = (char*) buffer->GetBufferStart();
+    char*           begin = (char*) buffer->GetBufferStart();
 
     for( int ii = 0; begin < buffer->GetBufferEnd(); begin++, ii++ )
     {
@@ -1839,10 +1786,8 @@ void SCH_IO_KICAD_LEGACY::saveSheet( SCH_SHEET* aSheet )
     wxCHECK_RET( aSheet != nullptr, "SCH_SHEET* is NULL" );
 
     m_out->Print( 0, "$Sheet\n" );
-    m_out->Print( 0, "S %-4d %-4d %-4d %-4d\n",
-                  schIUScale.IUToMils( aSheet->GetPosition().x ),
-                  schIUScale.IUToMils( aSheet->GetPosition().y ),
-                  schIUScale.IUToMils( aSheet->GetSize().x ),
+    m_out->Print( 0, "S %-4d %-4d %-4d %-4d\n", schIUScale.IUToMils( aSheet->GetPosition().x ),
+                  schIUScale.IUToMils( aSheet->GetPosition().y ), schIUScale.IUToMils( aSheet->GetSize().x ),
                   schIUScale.IUToMils( aSheet->GetSize().y ) );
 
     m_out->Print( 0, "U %8.8X\n", aSheet->m_Uuid.AsLegacyTimestamp() );
@@ -1852,15 +1797,13 @@ void SCH_IO_KICAD_LEGACY::saveSheet( SCH_SHEET* aSheet )
 
     if( !sheetName->GetText().IsEmpty() )
     {
-        m_out->Print( 0, "F0 %s %d\n",
-                      EscapedUTF8( sheetName->GetText() ).c_str(),
+        m_out->Print( 0, "F0 %s %d\n", EscapedUTF8( sheetName->GetText() ).c_str(),
                       schIUScale.IUToMils( sheetName->GetTextSize().x ) );
     }
 
     if( !fileName->GetText().IsEmpty() )
     {
-        m_out->Print( 0, "F1 %s %d\n",
-                      EscapedUTF8( fileName->GetText() ).c_str(),
+        m_out->Print( 0, "F1 %s %d\n", EscapedUTF8( fileName->GetText() ).c_str(),
                       schIUScale.IUToMils( fileName->GetTextSize().x ) );
     }
 
@@ -1871,9 +1814,9 @@ void SCH_IO_KICAD_LEGACY::saveSheet( SCH_SHEET* aSheet )
         switch( pin->GetSide() )
         {
         default:
-        case SHEET_SIDE::LEFT:   side = 'L'; break;
-        case SHEET_SIDE::RIGHT:  side = 'R'; break;
-        case SHEET_SIDE::TOP:    side = 'T'; break;
+        case SHEET_SIDE::LEFT: side = 'L'; break;
+        case SHEET_SIDE::RIGHT: side = 'R'; break;
+        case SHEET_SIDE::TOP: side = 'T'; break;
         case SHEET_SIDE::BOTTOM: side = 'B'; break;
         }
 
@@ -1881,18 +1824,16 @@ void SCH_IO_KICAD_LEGACY::saveSheet( SCH_SHEET* aSheet )
         {
         default:
         case LABEL_FLAG_SHAPE::L_UNSPECIFIED: type = 'U'; break;
-        case LABEL_FLAG_SHAPE::L_INPUT:       type = 'I'; break;
-        case LABEL_FLAG_SHAPE::L_OUTPUT:      type = 'O'; break;
-        case LABEL_FLAG_SHAPE::L_BIDI:        type = 'B'; break;
-        case LABEL_FLAG_SHAPE::L_TRISTATE:    type = 'T'; break;
+        case LABEL_FLAG_SHAPE::L_INPUT: type = 'I'; break;
+        case LABEL_FLAG_SHAPE::L_OUTPUT: type = 'O'; break;
+        case LABEL_FLAG_SHAPE::L_BIDI: type = 'B'; break;
+        case LABEL_FLAG_SHAPE::L_TRISTATE: type = 'T'; break;
         }
 
-        m_out->Print( 0, "F%d %s %c %c %-3d %-3d %-3d\n",
-                      pin->GetNumber(),
-                      EscapedUTF8( pin->GetText() ).c_str(),     // supplies wrapping quotes
+        m_out->Print( 0, "F%d %s %c %c %-3d %-3d %-3d\n", pin->GetNumber(),
+                      EscapedUTF8( pin->GetText() ).c_str(), // supplies wrapping quotes
                       type, side, schIUScale.IUToMils( pin->GetPosition().x ),
-                      schIUScale.IUToMils( pin->GetPosition().y ),
-                      schIUScale.IUToMils( pin->GetTextWidth() ) );
+                      schIUScale.IUToMils( pin->GetPosition().y ), schIUScale.IUToMils( pin->GetTextWidth() ) );
     }
 
     m_out->Print( 0, "$EndSheet\n" );
@@ -1903,8 +1844,7 @@ void SCH_IO_KICAD_LEGACY::saveJunction( SCH_JUNCTION* aJunction )
 {
     wxCHECK_RET( aJunction != nullptr, "SCH_JUNCTION* is NULL" );
 
-    m_out->Print( 0, "Connection ~ %-4d %-4d\n",
-                  schIUScale.IUToMils( aJunction->GetPosition().x ),
+    m_out->Print( 0, "Connection ~ %-4d %-4d\n", schIUScale.IUToMils( aJunction->GetPosition().x ),
                   schIUScale.IUToMils( aJunction->GetPosition().y ) );
 }
 
@@ -1913,8 +1853,7 @@ void SCH_IO_KICAD_LEGACY::saveNoConnect( SCH_NO_CONNECT* aNoConnect )
 {
     wxCHECK_RET( aNoConnect != nullptr, "SCH_NOCONNECT* is NULL" );
 
-    m_out->Print( 0, "NoConn ~ %-4d %-4d\n",
-                  schIUScale.IUToMils( aNoConnect->GetPosition().x ),
+    m_out->Print( 0, "NoConn ~ %-4d %-4d\n", schIUScale.IUToMils( aNoConnect->GetPosition().x ),
                   schIUScale.IUToMils( aNoConnect->GetPosition().y ) );
 }
 
@@ -1925,18 +1864,14 @@ void SCH_IO_KICAD_LEGACY::saveBusEntry( SCH_BUS_ENTRY_BASE* aBusEntry )
 
     if( aBusEntry->GetLayer() == LAYER_WIRE )
     {
-        m_out->Print( 0, "Entry Wire Line\n\t%-4d %-4d %-4d %-4d\n",
-                      schIUScale.IUToMils( aBusEntry->GetPosition().x ),
-                      schIUScale.IUToMils( aBusEntry->GetPosition().y ),
-                      schIUScale.IUToMils( aBusEntry->GetEnd().x ),
+        m_out->Print( 0, "Entry Wire Line\n\t%-4d %-4d %-4d %-4d\n", schIUScale.IUToMils( aBusEntry->GetPosition().x ),
+                      schIUScale.IUToMils( aBusEntry->GetPosition().y ), schIUScale.IUToMils( aBusEntry->GetEnd().x ),
                       schIUScale.IUToMils( aBusEntry->GetEnd().y ) );
     }
     else
     {
-        m_out->Print( 0, "Entry Bus Bus\n\t%-4d %-4d %-4d %-4d\n",
-                      schIUScale.IUToMils( aBusEntry->GetPosition().x ),
-                      schIUScale.IUToMils( aBusEntry->GetPosition().y ),
-                      schIUScale.IUToMils( aBusEntry->GetEnd().x ),
+        m_out->Print( 0, "Entry Bus Bus\n\t%-4d %-4d %-4d %-4d\n", schIUScale.IUToMils( aBusEntry->GetPosition().x ),
+                      schIUScale.IUToMils( aBusEntry->GetPosition().y ), schIUScale.IUToMils( aBusEntry->GetEnd().x ),
                       schIUScale.IUToMils( aBusEntry->GetEnd().y ) );
     }
 }
@@ -1964,9 +1899,7 @@ void SCH_IO_KICAD_LEGACY::saveLine( SCH_LINE* aLine )
         if( stroke.GetWidth() != 0 )
             m_out->Print( 0, " %s %d", T_WIDTH, schIUScale.IUToMils( stroke.GetWidth() ) );
 
-        m_out->Print( 0, " %s %s",
-                      T_STYLE,
-                      TO_UTF8( STROKE_PARAMS::GetLineStyleToken( stroke.GetLineStyle() ) ) );
+        m_out->Print( 0, " %s %s", T_STYLE, TO_UTF8( STROKE_PARAMS::GetLineStyleToken( stroke.GetLineStyle() ) ) );
 
         if( stroke.GetColor() != COLOR4D::UNSPECIFIED )
             m_out->Print( 0, " %s", TO_UTF8( stroke.GetColor().ToCSSString() ) );
@@ -1974,13 +1907,11 @@ void SCH_IO_KICAD_LEGACY::saveLine( SCH_LINE* aLine )
 
     m_out->Print( 0, "\n" );
 
-    m_out->Print( 0, "\t%-4d %-4d %-4d %-4d",
-                  schIUScale.IUToMils( aLine->GetStartPoint().x ),
-                  schIUScale.IUToMils( aLine->GetStartPoint().y ),
-                  schIUScale.IUToMils( aLine->GetEndPoint().x ),
+    m_out->Print( 0, "\t%-4d %-4d %-4d %-4d", schIUScale.IUToMils( aLine->GetStartPoint().x ),
+                  schIUScale.IUToMils( aLine->GetStartPoint().y ), schIUScale.IUToMils( aLine->GetEndPoint().x ),
                   schIUScale.IUToMils( aLine->GetEndPoint().y ) );
 
-    m_out->Print( 0, "\n");
+    m_out->Print( 0, "\n" );
 }
 
 
@@ -1988,7 +1919,7 @@ void SCH_IO_KICAD_LEGACY::saveText( SCH_TEXT* aText )
 {
     wxCHECK_RET( aText != nullptr, "SCH_TEXT* is NULL" );
 
-    const char* italics  = "~";
+    const char* italics = "~";
     const char* textType = "Notes";
 
     if( aText->IsItalic() )
@@ -2012,7 +1943,7 @@ void SCH_IO_KICAD_LEGACY::saveText( SCH_TEXT* aText )
             // EOL format.  This is mainly the case under Linux using LF symbol when copying
             // a text from Windows (using CRLF symbol) so we must just remove the extra CR left
             // (or LF left under MacOSX)
-            for( unsigned ii = 0; ii < text.Len();  )
+            for( unsigned ii = 0; ii < text.Len(); )
             {
                 if( text[ii] == 0x0A || text[ii] == 0x0D )
                     text.erase( ii, 1 );
@@ -2039,11 +1970,9 @@ void SCH_IO_KICAD_LEGACY::saveText( SCH_TEXT* aText )
         }
 
         m_out->Print( 0, "Text %s %-4d %-4d %-4d %-4d %s %d\n%s\n", textType,
-                      schIUScale.IUToMils( aText->GetPosition().x ),
-                      schIUScale.IUToMils( aText->GetPosition().y ),
-                      spinStyle,
-                      schIUScale.IUToMils( aText->GetTextWidth() ),
-                      italics, schIUScale.IUToMils( aText->GetTextThickness() ), TO_UTF8( text ) );
+                      schIUScale.IUToMils( aText->GetPosition().x ), schIUScale.IUToMils( aText->GetPosition().y ),
+                      spinStyle, schIUScale.IUToMils( aText->GetTextWidth() ), italics,
+                      schIUScale.IUToMils( aText->GetTextThickness() ), TO_UTF8( text ) );
     }
     else if( layer == LAYER_GLOBLABEL || layer == LAYER_HIERLABEL )
     {
@@ -2054,13 +1983,10 @@ void SCH_IO_KICAD_LEGACY::saveText( SCH_TEXT* aText )
         wxCHECK_RET( shapeLabelIt != sheetLabelNames.end(), "Shape not found in names list" );
 
         m_out->Print( 0, "Text %s %-4d %-4d %-4d %-4d %s %s %d\n%s\n", textType,
-                      schIUScale.IUToMils( aText->GetPosition().x ),
-                      schIUScale.IUToMils( aText->GetPosition().y ),
-                      static_cast<int>( label->GetSpinStyle() ),
-                      schIUScale.IUToMils( aText->GetTextWidth() ),
-                      shapeLabelIt->second,
-                      italics,
-                      schIUScale.IUToMils( aText->GetTextThickness() ), TO_UTF8( text ) );
+                      schIUScale.IUToMils( aText->GetPosition().x ), schIUScale.IUToMils( aText->GetPosition().y ),
+                      static_cast<int>( label->GetSpinStyle() ), schIUScale.IUToMils( aText->GetTextWidth() ),
+                      shapeLabelIt->second, italics, schIUScale.IUToMils( aText->GetTextThickness() ),
+                      TO_UTF8( text ) );
     }
 }
 
@@ -2071,13 +1997,11 @@ void SCH_IO_KICAD_LEGACY::saveBusAlias( std::shared_ptr<BUS_ALIAS> aAlias )
 
     wxString members = boost::algorithm::join( aAlias->Members(), " " );
 
-    m_out->Print( 0, "BusAlias %s %s\n",
-                  TO_UTF8( aAlias->GetName() ), TO_UTF8( members ) );
+    m_out->Print( 0, "BusAlias %s %s\n", TO_UTF8( aAlias->GetName() ), TO_UTF8( members ) );
 }
 
 
-void SCH_IO_KICAD_LEGACY::cacheLib( const wxString& aLibraryFileName,
-                                    const std::map<std::string, UTF8>* aProperties )
+void SCH_IO_KICAD_LEGACY::cacheLib( const wxString& aLibraryFileName, const std::map<std::string, UTF8>* aProperties )
 {
     if( !m_cache || !m_cache->IsFile( aLibraryFileName ) || m_cache->IsFileChanged() )
     {
@@ -2118,26 +2042,7 @@ int SCH_IO_KICAD_LEGACY::GetModifyHash() const
 }
 
 
-void SCH_IO_KICAD_LEGACY::EnumerateSymbolLib( wxArrayString&    aSymbolNameList,
-                                              const wxString&   aLibraryPath,
-                                              const std::map<std::string, UTF8>* aProperties )
-{
-    bool powerSymbolsOnly = ( aProperties && aProperties->contains( SYMBOL_LIBRARY_ADAPTER::PropPowerSymsOnly ) );
-
-    cacheLib( aLibraryPath, aProperties  );
-
-    const LIB_SYMBOL_MAP& symbols = m_cache->m_symbols;
-
-    for( LIB_SYMBOL_MAP::const_iterator it = symbols.begin();  it != symbols.end();  ++it )
-    {
-        if( !powerSymbolsOnly || it->second->IsGlobalPower() )
-            aSymbolNameList.Add( it->first );
-    }
-}
-
-
-void SCH_IO_KICAD_LEGACY::EnumerateSymbolLib( std::vector<LIB_SYMBOL*>& aSymbolList,
-                                              const wxString& aLibraryPath,
+void SCH_IO_KICAD_LEGACY::EnumerateSymbolLib( wxArrayString& aSymbolNameList, const wxString& aLibraryPath,
                                               const std::map<std::string, UTF8>* aProperties )
 {
     bool powerSymbolsOnly = ( aProperties && aProperties->contains( SYMBOL_LIBRARY_ADAPTER::PropPowerSymsOnly ) );
@@ -2146,7 +2051,24 @@ void SCH_IO_KICAD_LEGACY::EnumerateSymbolLib( std::vector<LIB_SYMBOL*>& aSymbolL
 
     const LIB_SYMBOL_MAP& symbols = m_cache->m_symbols;
 
-    for( LIB_SYMBOL_MAP::const_iterator it = symbols.begin();  it != symbols.end();  ++it )
+    for( LIB_SYMBOL_MAP::const_iterator it = symbols.begin(); it != symbols.end(); ++it )
+    {
+        if( !powerSymbolsOnly || it->second->IsGlobalPower() )
+            aSymbolNameList.Add( it->first );
+    }
+}
+
+
+void SCH_IO_KICAD_LEGACY::EnumerateSymbolLib( std::vector<LIB_SYMBOL*>& aSymbolList, const wxString& aLibraryPath,
+                                              const std::map<std::string, UTF8>* aProperties )
+{
+    bool powerSymbolsOnly = ( aProperties && aProperties->contains( SYMBOL_LIBRARY_ADAPTER::PropPowerSymsOnly ) );
+
+    cacheLib( aLibraryPath, aProperties );
+
+    const LIB_SYMBOL_MAP& symbols = m_cache->m_symbols;
+
+    for( LIB_SYMBOL_MAP::const_iterator it = symbols.begin(); it != symbols.end(); ++it )
     {
         if( !powerSymbolsOnly || it->second->IsGlobalPower() )
             aSymbolList.push_back( it->second );
@@ -2154,8 +2076,7 @@ void SCH_IO_KICAD_LEGACY::EnumerateSymbolLib( std::vector<LIB_SYMBOL*>& aSymbolL
 }
 
 
-LIB_SYMBOL* SCH_IO_KICAD_LEGACY::LoadSymbol( const wxString& aLibraryPath,
-                                             const wxString& aSymbolName,
+LIB_SYMBOL* SCH_IO_KICAD_LEGACY::LoadSymbol( const wxString& aLibraryPath, const wxString& aSymbolName,
                                              const std::map<std::string, UTF8>* aProperties )
 {
     cacheLib( aLibraryPath, aProperties );
@@ -2193,8 +2114,7 @@ void SCH_IO_KICAD_LEGACY::DeleteSymbol( const wxString& aLibraryPath, const wxSt
 }
 
 
-void SCH_IO_KICAD_LEGACY::CreateLibrary( const wxString& aLibraryPath,
-                                         const std::map<std::string, UTF8>* aProperties )
+void SCH_IO_KICAD_LEGACY::CreateLibrary( const wxString& aLibraryPath, const std::map<std::string, UTF8>* aProperties )
 {
     if( wxFileExists( aLibraryPath ) )
         THROW_IO_ERRORF( _( "Symbol library '%s' already exists." ), aLibraryPath.GetData() );
@@ -2203,11 +2123,11 @@ void SCH_IO_KICAD_LEGACY::CreateLibrary( const wxString& aLibraryPath,
     m_cache = new SCH_IO_KICAD_LEGACY_LIB_CACHE( aLibraryPath );
     m_cache->SetModified();
     m_cache->Save( writeDocFile( aProperties ) );
-    m_cache->Load();    // update m_writable and m_timestamp
+    m_cache->Load(); // update m_writable and m_timestamp
 }
 
 
-bool SCH_IO_KICAD_LEGACY::DeleteLibrary( const wxString& aLibraryPath,
+bool SCH_IO_KICAD_LEGACY::DeleteLibrary( const wxString&                    aLibraryPath,
                                          const std::map<std::string, UTF8>* aProperties [[maybe_unused]] )
 {
     wxFileName fn = aLibraryPath;
@@ -2230,8 +2150,7 @@ bool SCH_IO_KICAD_LEGACY::DeleteLibrary( const wxString& aLibraryPath,
 }
 
 
-void SCH_IO_KICAD_LEGACY::SaveLibrary( const wxString& aLibraryPath,
-                                       const std::map<std::string, UTF8>* aProperties )
+void SCH_IO_KICAD_LEGACY::SaveLibrary( const wxString& aLibraryPath, const std::map<std::string, UTF8>* aProperties )
 {
     if( !m_cache )
         m_cache = new SCH_IO_KICAD_LEGACY_LIB_CACHE( aLibraryPath );
@@ -2275,18 +2194,16 @@ bool SCH_IO_KICAD_LEGACY::IsLibraryWritable( const wxString& aLibraryPath [[mayb
 }
 
 
-LIB_SYMBOL* SCH_IO_KICAD_LEGACY::ParsePart( LINE_READER& reader, int aMajorVersion,
-                                          int aMinorVersion )
+LIB_SYMBOL* SCH_IO_KICAD_LEGACY::ParsePart( LINE_READER& reader, int aMajorVersion, int aMinorVersion )
 {
     return SCH_IO_KICAD_LEGACY_LIB_CACHE::LoadPart( reader, aMajorVersion, aMinorVersion );
 }
 
 
-void SCH_IO_KICAD_LEGACY::FormatPart( LIB_SYMBOL* symbol, OUTPUTFORMATTER & formatter )
+void SCH_IO_KICAD_LEGACY::FormatPart( LIB_SYMBOL* symbol, OUTPUTFORMATTER& formatter )
 {
     SCH_IO_KICAD_LEGACY_LIB_CACHE::SaveSymbol( symbol, formatter );
 }
-
 
 
 const char* SCH_IO_KICAD_LEGACY::PropBuffering = "buffering";

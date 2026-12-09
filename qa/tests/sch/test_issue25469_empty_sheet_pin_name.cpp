@@ -54,10 +54,7 @@ struct ISSUE25469_FIXTURE
         m_schematic->SetProject( &m_settingsManager.Prj() );
     }
 
-    ~ISSUE25469_FIXTURE()
-    {
-        m_schematic.reset();
-    }
+    ~ISSUE25469_FIXTURE() { m_schematic.reset(); }
 
     SETTINGS_MANAGER           m_settingsManager;
     std::unique_ptr<SCHEMATIC> m_schematic;
@@ -76,14 +73,12 @@ BOOST_AUTO_TEST_CASE( LoadsSheetWithUnnamedPin )
 
     wxFileName rootFile( dataDir.GetPath(), "issue25469", FILEEXT::KiCadSchematicFileExtension );
 
-    BOOST_REQUIRE_MESSAGE( rootFile.FileExists(),
-                           "Test data missing: " + rootFile.GetFullPath().ToStdString() );
+    BOOST_REQUIRE_MESSAGE( rootFile.FileExists(), "Test data missing: " + rootFile.GetFullPath().ToStdString() );
 
     SCH_IO_KICAD_SEXPR io;
     SCH_SHEET*         root = nullptr;
 
-    BOOST_REQUIRE_NO_THROW( root = io.LoadSchematicFile( rootFile.GetFullPath(),
-                                                         m_schematic.get() ) );
+    BOOST_REQUIRE_NO_THROW( root = io.LoadSchematicFile( rootFile.GetFullPath(), m_schematic.get() ) );
     BOOST_REQUIRE( root != nullptr );
     BOOST_REQUIRE( root->GetScreen() != nullptr );
 

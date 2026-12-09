@@ -104,21 +104,16 @@ int CVPCB_CONTROL::ChangeFocus( const TOOL_EVENT& aEvent )
     case CVPCB_MAINFRAME::CHANGE_FOCUS_RIGHT:
         switch( m_frame->GetFocusedControl() )
         {
-        case CVPCB_MAINFRAME::CONTROL_LIBRARY:
-            m_frame->SetFocusedControl( CVPCB_MAINFRAME::CONTROL_COMPONENT );
-            break;
+        case CVPCB_MAINFRAME::CONTROL_LIBRARY: m_frame->SetFocusedControl( CVPCB_MAINFRAME::CONTROL_COMPONENT ); break;
 
         case CVPCB_MAINFRAME::CONTROL_COMPONENT:
             m_frame->SetFocusedControl( CVPCB_MAINFRAME::CONTROL_FOOTPRINT );
             break;
 
-        case CVPCB_MAINFRAME::CONTROL_FOOTPRINT:
-            m_frame->SetFocusedControl( CVPCB_MAINFRAME::CONTROL_LIBRARY );
-            break;
+        case CVPCB_MAINFRAME::CONTROL_FOOTPRINT: m_frame->SetFocusedControl( CVPCB_MAINFRAME::CONTROL_LIBRARY ); break;
 
         case CVPCB_MAINFRAME::CONTROL_NONE:
-        default:
-            break;
+        default: break;
         }
 
         break;
@@ -126,27 +121,21 @@ int CVPCB_CONTROL::ChangeFocus( const TOOL_EVENT& aEvent )
     case CVPCB_MAINFRAME::CHANGE_FOCUS_LEFT:
         switch( m_frame->GetFocusedControl() )
         {
-        case CVPCB_MAINFRAME::CONTROL_LIBRARY:
-            m_frame->SetFocusedControl( CVPCB_MAINFRAME::CONTROL_FOOTPRINT );
-            break;
+        case CVPCB_MAINFRAME::CONTROL_LIBRARY: m_frame->SetFocusedControl( CVPCB_MAINFRAME::CONTROL_FOOTPRINT ); break;
 
-        case CVPCB_MAINFRAME::CONTROL_COMPONENT:
-            m_frame->SetFocusedControl( CVPCB_MAINFRAME::CONTROL_LIBRARY );
-            break;
+        case CVPCB_MAINFRAME::CONTROL_COMPONENT: m_frame->SetFocusedControl( CVPCB_MAINFRAME::CONTROL_LIBRARY ); break;
 
         case CVPCB_MAINFRAME::CONTROL_FOOTPRINT:
             m_frame->SetFocusedControl( CVPCB_MAINFRAME::CONTROL_COMPONENT );
             break;
 
         case CVPCB_MAINFRAME::CONTROL_NONE:
-        default:
-            break;
+        default: break;
         }
 
         break;
 
-    default:
-        break;
+    default: break;
     }
 
     return 0;
@@ -155,7 +144,6 @@ int CVPCB_CONTROL::ChangeFocus( const TOOL_EVENT& aEvent )
 
 int CVPCB_CONTROL::ShowFootprintViewer( const TOOL_EVENT& aEvent [[maybe_unused]] )
 {
-
     DISPLAY_FOOTPRINTS_FRAME* fpframe = m_frame->GetFootprintViewerFrame();
 
     if( !fpframe )
@@ -165,8 +153,7 @@ int CVPCB_CONTROL::ShowFootprintViewer( const TOOL_EVENT& aEvent [[maybe_unused]
         // (for instance if the board editor was never loaded)
         m_frame->Kiway().KiFACE( KIWAY::FACE_PCB );
 
-        fpframe = (DISPLAY_FOOTPRINTS_FRAME*) m_frame->Kiway().Player( FRAME_CVPCB_DISPLAY, true,
-                                                                       m_frame );
+        fpframe = (DISPLAY_FOOTPRINTS_FRAME*) m_frame->Kiway().Player( FRAME_CVPCB_DISPLAY, true, m_frame );
 
         // If Kiway() cannot create the Eeschema frame, it shows a error message, and
         // frame is null
@@ -206,8 +193,7 @@ int CVPCB_CONTROL::ShowFootprintViewer( const TOOL_EVENT& aEvent [[maybe_unused]
 
 int CVPCB_CONTROL::ToggleFootprintFilter( const TOOL_EVENT& aEvent )
 {
-    m_frame->SetFootprintFilter( aEvent.Parameter<FOOTPRINTS_LISTBOX::FP_FILTER_T>(),
-                                 CVPCB_MAINFRAME::FILTER_TOGGLE );
+    m_frame->SetFootprintFilter( aEvent.Parameter<FOOTPRINTS_LISTBOX::FP_FILTER_T>(), CVPCB_MAINFRAME::FILTER_TOGGLE );
     return 0;
 }
 
@@ -239,17 +225,15 @@ int CVPCB_CONTROL::ToNA( const TOOL_EVENT& aEvent )
 {
     CVPCB_MAINFRAME::ITEM_DIR dir = aEvent.Parameter<CVPCB_MAINFRAME::ITEM_DIR>();
 
-    std::vector<unsigned int> naComp =
-            m_frame->GetComponentIndices( CVPCB_MAINFRAME::NA_COMPONENTS );
-    std::vector<unsigned int> tempSel =
-            m_frame->GetComponentIndices( CVPCB_MAINFRAME::SEL_COMPONENTS );
+    std::vector<unsigned int> naComp = m_frame->GetComponentIndices( CVPCB_MAINFRAME::NA_COMPONENTS );
+    std::vector<unsigned int> tempSel = m_frame->GetComponentIndices( CVPCB_MAINFRAME::SEL_COMPONENTS );
 
     // No unassociated components
     if( naComp.empty() )
         return 0;
 
     // Extract the current selection
-    bool changeSel = false;
+    bool         changeSel = false;
     unsigned int newSel = UINT_MAX;
 
     switch( dir )
@@ -277,7 +261,7 @@ int CVPCB_CONTROL::ToNA( const TOOL_EVENT& aEvent )
             newSel = tempSel.front();
 
             // Find the previous index in the component list
-            for( int jj = naComp.size()-1; jj >= 0; jj-- )
+            for( int jj = naComp.size() - 1; jj >= 0; jj-- )
             {
                 unsigned idx = naComp[jj];
 
@@ -292,8 +276,7 @@ int CVPCB_CONTROL::ToNA( const TOOL_EVENT& aEvent )
 
         break;
 
-    default:
-        wxASSERT_MSG( false, "Invalid direction" );
+    default: wxASSERT_MSG( false, "Invalid direction" );
     }
 
     // Set the new component selection
@@ -323,23 +306,22 @@ int CVPCB_CONTROL::UpdateMenu( const TOOL_EVENT& aEvent )
 void CVPCB_CONTROL::setTransitions()
 {
     // Control actions
-    Go( &CVPCB_CONTROL::UpdateMenu,            ACTIONS::updateMenu.MakeEvent() );
-    Go( &CVPCB_CONTROL::Main,                  CVPCB_ACTIONS::controlActivate.MakeEvent() );
-    Go( &CVPCB_CONTROL::ChangeFocus,           CVPCB_ACTIONS::changeFocusRight.MakeEvent() );
-    Go( &CVPCB_CONTROL::ChangeFocus,           CVPCB_ACTIONS::changeFocusLeft.MakeEvent() );
+    Go( &CVPCB_CONTROL::UpdateMenu, ACTIONS::updateMenu.MakeEvent() );
+    Go( &CVPCB_CONTROL::Main, CVPCB_ACTIONS::controlActivate.MakeEvent() );
+    Go( &CVPCB_CONTROL::ChangeFocus, CVPCB_ACTIONS::changeFocusRight.MakeEvent() );
+    Go( &CVPCB_CONTROL::ChangeFocus, CVPCB_ACTIONS::changeFocusLeft.MakeEvent() );
 
     // Run the footprint viewer
-    Go( &CVPCB_CONTROL::ShowFootprintViewer,   CVPCB_ACTIONS::showFootprintViewer.MakeEvent() );
+    Go( &CVPCB_CONTROL::ShowFootprintViewer, CVPCB_ACTIONS::showFootprintViewer.MakeEvent() );
 
     // Management actions
-    Go( &CVPCB_CONTROL::ShowEquFileTable,      CVPCB_ACTIONS::showEquFileTable.MakeEvent() );
-    Go( &CVPCB_CONTROL::SaveAssociationsToSchematic,
-        CVPCB_ACTIONS::saveAssociationsToSchematic.MakeEvent() );
-    Go( &CVPCB_CONTROL::SaveAssociationsToFile,CVPCB_ACTIONS::saveAssociationsToFile.MakeEvent() );
+    Go( &CVPCB_CONTROL::ShowEquFileTable, CVPCB_ACTIONS::showEquFileTable.MakeEvent() );
+    Go( &CVPCB_CONTROL::SaveAssociationsToSchematic, CVPCB_ACTIONS::saveAssociationsToSchematic.MakeEvent() );
+    Go( &CVPCB_CONTROL::SaveAssociationsToFile, CVPCB_ACTIONS::saveAssociationsToFile.MakeEvent() );
 
     // Navigation actions
-    Go( &CVPCB_CONTROL::ToNA,                  CVPCB_ACTIONS::gotoNextNA.MakeEvent() );
-    Go( &CVPCB_CONTROL::ToNA,                  CVPCB_ACTIONS::gotoPreviousNA.MakeEvent() );
+    Go( &CVPCB_CONTROL::ToNA, CVPCB_ACTIONS::gotoNextNA.MakeEvent() );
+    Go( &CVPCB_CONTROL::ToNA, CVPCB_ACTIONS::gotoPreviousNA.MakeEvent() );
 
     // Filter the footprints
     Go( &CVPCB_CONTROL::ToggleFootprintFilter, CVPCB_ACTIONS::FilterFPbyFPFilters.MakeEvent() );

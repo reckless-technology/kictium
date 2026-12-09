@@ -28,9 +28,9 @@
 /* values for member .m_options */
 enum LIBRENTRYOPTIONS
 {
-    ENTRY_NORMAL,     // Libentry is a standard symbol (real or alias)
-    ENTRY_GLOBAL_POWER,      // Libentry is a power symbol
-    ENTRY_LOCAL_POWER // Libentry is a local power symbol
+    ENTRY_NORMAL,       // Libentry is a standard symbol (real or alias)
+    ENTRY_GLOBAL_POWER, // Libentry is a power symbol
+    ENTRY_LOCAL_POWER   // Libentry is a local power symbol
 };
 
 // Raw symbol attributes consulted by library parity and duplicate-pin suppression.

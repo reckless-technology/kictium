@@ -43,8 +43,7 @@ class KICOMMON_API STD_BITMAP_BUTTON : public wxPanel
 public:
     // For use with wxFormBuilder on a sub-classed wxBitmapButton
     STD_BITMAP_BUTTON( wxWindow* aParent, wxWindowID aId, const wxBitmap& aDummyBitmap,
-                       const wxPoint& aPos = wxDefaultPosition, const wxSize& aSize = wxDefaultSize,
-                       int aStyle = 0 );
+                       const wxPoint& aPos = wxDefaultPosition, const wxSize& aSize = wxDefaultSize, int aStyle = 0 );
 
     ~STD_BITMAP_BUTTON();
 
@@ -58,11 +57,11 @@ protected:
     void OnLeftButtonUp( wxMouseEvent& aEvent );
     void OnLeftButtonDown( wxMouseEvent& aEvent );
     void OnPaint( wxPaintEvent& WXUNUSED( aEvent ) );
-    void onThemeChanged( wxSysColourChangedEvent &aEvent );
+    void onThemeChanged( wxSysColourChangedEvent& aEvent );
 
 private:
-    int       m_stateButton  = 0;
-    bool      m_bIsEnable    = true;
+    int            m_stateButton = 0;
+    bool           m_bIsEnable = true;
     wxBitmapBundle m_bitmap;
 };
 

@@ -32,7 +32,8 @@
 
 #include "ranged_num.h"
 
-namespace PNS {
+namespace PNS
+{
 
 class DIFF_PAIR;
 class DP_PRIMITIVE_PAIR;
@@ -99,46 +100,33 @@ public:
         m_hasEntryLines = false;
     }
 
-    DP_GATEWAY()
-    {
-        
-    }
+    DP_GATEWAY() {}
 
-    ~DP_GATEWAY()
-    {
-    }
+    ~DP_GATEWAY() {}
 
-    void SetDimensions( const DP_DIMENSIONS& aDims ) {  m_dims = aDims; }
+    void SetDimensions( const DP_DIMENSIONS& aDims ) { m_dims = aDims; }
 
-    void SetPrimaryDirection( DIRECTION_45 aPrimDir )
-    {
-        m_directionMask = aPrimDir.Mask();
-    }    
+    void SetPrimaryDirection( DIRECTION_45 aPrimDir ) { m_directionMask = aPrimDir.Mask(); }
 
-    void AddPrimaryDirection( DIRECTION_45 aPrimDir )
-    {
-        m_directionMask |= aPrimDir.Mask();
-    }
+    void AddPrimaryDirection( DIRECTION_45 aPrimDir ) { m_directionMask |= aPrimDir.Mask(); }
 
     bool HasPrimaryDirection() const { return m_directionMask != 0; }
 
-    int PrimaryDirectionMask() const
-    {
-        return m_directionMask;
-    }
+    int PrimaryDirectionMask() const { return m_directionMask; }
 
     const DP_DIMENSIONS& Dimensions() const { return m_dims; }
-    void SetDirections( DIRECTION_45 dP, DIRECTION_45 dN ) { m_dirP = dP; m_dirN = dN; }
+    void                 SetDirections( DIRECTION_45 dP, DIRECTION_45 dN )
+    {
+        m_dirP = dP;
+        m_dirN = dN;
+    }
 
     /**
      * @return true if the gateway anchors lie on a diagonal line.
      */
-    bool IsDiagonal() const
-    {
-        return m_isDiagonal;
-    }
+    bool IsDiagonal() const { return m_isDiagonal; }
 
-    void SetName( const wxString& aName) { m_name = aName; }
+    void           SetName( const wxString& aName ) { m_name = aName; }
     const wxString GetName() const;
 
     const VECTOR2I& AnchorP() const { return m_anchorP; }
@@ -148,20 +136,14 @@ public:
     /**
      * @return a mask of 45-degree entry directions allowed for the gateway.
      */
-    int AllowedAngles () const { return m_allowedEntryAngles; }
+    int AllowedAngles() const { return m_allowedEntryAngles; }
 
     /**
      * @return priority/score value for gateway matching.
      */
-    int Priority() const
-    {
-        return m_priority;
-    }
+    int Priority() const { return m_priority; }
 
-    void SetPriority(int aPriority)
-    {
-        m_priority = aPriority;
-    }
+    void SetPriority( int aPriority ) { m_priority = aPriority; }
 
     void SetEntryLines( const SHAPE_LINE_CHAIN& aEntryP, const SHAPE_LINE_CHAIN& aEntryN )
     {
@@ -178,14 +160,11 @@ public:
 
     const SHAPE_LINE_CHAIN& EntryP() const { return m_entryP; }
     const SHAPE_LINE_CHAIN& EntryN() const { return m_entryN; }
-    const DIFF_PAIR Entry() const ;
+    const DIFF_PAIR         Entry() const;
 
     void Reverse();
 
-    bool HasEntryLines () const
-    {
-        return m_hasEntryLines;
-    }
+    bool HasEntryLines() const { return m_hasEntryLines; }
 
     std::optional<DP_GATEWAY> Extend( int aLength );
     std::optional<DP_GATEWAY> AddTurns( bool aSide, bool a90Deg, bool aLeft, bool aWiggle );
@@ -214,8 +193,9 @@ class DP_PRIMITIVE_PAIR : public ITEM_OWNER
 public:
     static constexpr double DP_ASSUME_PRIMS_COLINEAR_FACTOR = 0.1;
 
-    DP_PRIMITIVE_PAIR():
-        m_primP( nullptr ), m_primN( nullptr ) {};
+    DP_PRIMITIVE_PAIR() :
+            m_primP( nullptr ),
+            m_primN( nullptr ) {};
 
     DP_PRIMITIVE_PAIR( const DP_PRIMITIVE_PAIR& aOther );
     DP_PRIMITIVE_PAIR( ITEM* aPrimP, ITEM* aPrimN );
@@ -223,8 +203,8 @@ public:
 
     ~DP_PRIMITIVE_PAIR();
 
-    void SetAnchors( const VECTOR2I& aAnchorP, const VECTOR2I& aAnchorN );
-    void SetPrimitives(ITEM* aPrimP, ITEM* aPrimN );
+    void            SetAnchors( const VECTOR2I& aAnchorP, const VECTOR2I& aAnchorN );
+    void            SetPrimitives( ITEM* aPrimP, ITEM* aPrimN );
     const VECTOR2I& AnchorP() const { return m_anchorP; }
     const VECTOR2I& AnchorN() const { return m_anchorN; }
 
@@ -239,23 +219,13 @@ public:
     DIRECTION_45 DirN() const;
 
 
-    void CursorOrientation( const VECTOR2I& aCursorPos, VECTOR2I& aMidpoint,
-                            VECTOR2I& aDirection ) const;
+    void CursorOrientation( const VECTOR2I& aCursorPos, VECTOR2I& aMidpoint, VECTOR2I& aDirection ) const;
 
-    void SetIsMidtrace( bool aMidtrace )
-    {
-        m_isMidtrace = aMidtrace;
-    }
+    void SetIsMidtrace( bool aMidtrace ) { m_isMidtrace = aMidtrace; }
 
-    bool IsMidtrace() const
-    {
-        return m_isMidtrace;
-    }
+    bool IsMidtrace() const { return m_isMidtrace; }
 
-    void Unlink()
-    {
-        m_primP = m_primN = nullptr;
-    }
+    void Unlink() { m_primP = m_primN = nullptr; }
 
     void            SetName( const wxString& aName ) { m_name = aName; }
     const wxString& GetName() const { return m_name; }
@@ -264,19 +234,11 @@ public:
     int  GetGap() const { return *m_gap; }
     void SetGap( int aGap ) { m_gap = aGap; }
 
-    void SetFixedDirection( DIRECTION_45 aDir )
-    {
-        m_fixedDirection = aDir;
-    }
+    void SetFixedDirection( DIRECTION_45 aDir ) { m_fixedDirection = aDir; }
 
-    bool HasFixedDirection() const {
-        return m_fixedDirection.has_value();
-    }
+    bool HasFixedDirection() const { return m_fixedDirection.has_value(); }
 
-    DIRECTION_45 FixedDirection() const 
-    {
-        return m_fixedDirection.value();
-    }
+    DIRECTION_45 FixedDirection() const { return m_fixedDirection.value(); }
 
     // returns the minimum dimension of the parent objects (be that width/height, thickness, radius)
     int GetMinDimension() const;
@@ -299,8 +261,8 @@ private:
 class DP_GATEWAYS
 {
 public:
-    DP_GATEWAYS( const DP_DIMENSIONS& aDims = DP_DIMENSIONS() ):
-        m_dims( aDims )
+    DP_GATEWAYS( const DP_DIMENSIONS& aDims = DP_DIMENSIONS() ) :
+            m_dims( aDims )
     {
         // Do not leave uninitialized members, and keep static analyzer quiet:
         m_fitVias = false;
@@ -308,14 +270,9 @@ public:
 
     void Clear() { m_gateways.clear(); }
 
-    void SetFitVias( bool aEnable )
-    {
-        m_fitVias = aEnable;
-    }
+    void SetFitVias( bool aEnable ) { m_fitVias = aEnable; }
 
-    bool FittingVias() const {
-        return m_fitVias;
-    }
+    bool FittingVias() const { return m_fitVias; }
 
     void BuildForCursor( const VECTOR2I& aCursorPos, int aDirectionMask = -1 );
     void BuildOrthoProjections( DP_GATEWAYS& aEntries, const VECTOR2I& aCursorPos, int aOrthoScore );
@@ -352,8 +309,7 @@ public:
     }
 
 private:
-
-    void addGateway( DP_GATEWAY& aGw, const wxString&name = wxT(""), bool aAddTurns = false );
+    void addGateway( DP_GATEWAY& aGw, const wxString& name = wxT( "" ), bool aAddTurns = false );
 
     struct DP_CANDIDATE
     {
@@ -364,12 +320,12 @@ private:
 
     bool checkDiagonalAlignment( const VECTOR2I& a, const VECTOR2I& b ) const;
     void buildDpContinuation( const DP_PRIMITIVE_PAIR& aPair, bool aIsDiagonal );
-    
+
     void buildEntries( DP_GATEWAY& aGw, const VECTOR2I& p0_p, const VECTOR2I& p0_n );
     void buildFromPads( const DP_PRIMITIVE_PAIR& aPair );
 
-    DP_DIMENSIONS m_dims;
-    bool m_fitVias;
+    DP_DIMENSIONS           m_dims;
+    bool                    m_fitVias;
     std::vector<DP_GATEWAY> m_gateways;
 };
 
@@ -381,38 +337,38 @@ private:
 class DIFF_PAIR : public LINK_HOLDER
 {
 public:
-
     static constexpr int DP_PARALLELITY_THRESHOLD = 10;
 
     struct COUPLED_SEGMENTS
     {
-        COUPLED_SEGMENTS ( const SEG& aCoupledP, const SEG& aParentP, int aIndexP,
-                           const SEG& aCoupledN, const SEG& aParentN, int aIndexN ) :
-            coupledP( aCoupledP ),
-            coupledN( aCoupledN ),
-            parentP( aParentP ),
-            parentN( aParentN ),
-            indexP( aIndexP ),
-            indexN( aIndexN ),
-            linkP( nullptr ),
-            linkN( nullptr )
-        {}
+        COUPLED_SEGMENTS( const SEG& aCoupledP, const SEG& aParentP, int aIndexP, const SEG& aCoupledN,
+                          const SEG& aParentN, int aIndexN ) :
+                coupledP( aCoupledP ),
+                coupledN( aCoupledN ),
+                parentP( aParentP ),
+                parentN( aParentN ),
+                indexP( aIndexP ),
+                indexN( aIndexN ),
+                linkP( nullptr ),
+                linkN( nullptr )
+        {
+        }
 
-        SEG coupledP;
-        SEG coupledN;
-        SEG parentP;
-        SEG parentN;
-        int indexP;
-        int indexN;
-        ITEM *linkP;
-        ITEM *linkN;
+        SEG   coupledP;
+        SEG   coupledN;
+        SEG   parentP;
+        SEG   parentN;
+        int   indexP;
+        int   indexN;
+        ITEM* linkP;
+        ITEM* linkN;
     };
 
     typedef std::vector<COUPLED_SEGMENTS> COUPLED_SEGMENTS_VEC;
 
-    DIFF_PAIR( const DP_DIMENSIONS& aDims = DP_DIMENSIONS()  ) :
-        LINK_HOLDER( ITEM::DIFF_PAIR_T ),
-        m_hasVias( false )
+    DIFF_PAIR( const DP_DIMENSIONS& aDims = DP_DIMENSIONS() ) :
+            LINK_HOLDER( ITEM::DIFF_PAIR_T ),
+            m_hasVias( false )
     {
         // Initialize other members, to avoid uninitialized variables.
         m_net_p = nullptr;
@@ -422,12 +378,12 @@ public:
         m_dims = aDims;
     }
 
-    DIFF_PAIR( const SHAPE_LINE_CHAIN &aP, const SHAPE_LINE_CHAIN& aN, const DP_DIMENSIONS& aDims = DP_DIMENSIONS() ) :
-        LINK_HOLDER( ITEM::DIFF_PAIR_T ),
-        m_n( aN ),
-        m_p( aP ),
-        m_dims( aDims ),
-        m_hasVias( false )
+    DIFF_PAIR( const SHAPE_LINE_CHAIN& aP, const SHAPE_LINE_CHAIN& aN, const DP_DIMENSIONS& aDims = DP_DIMENSIONS() ) :
+            LINK_HOLDER( ITEM::DIFF_PAIR_T ),
+            m_n( aN ),
+            m_p( aP ),
+            m_dims( aDims ),
+            m_hasVias( false )
     {
         // Initialize other members, to avoid uninitialized variables.
         m_net_p = nullptr;
@@ -436,12 +392,12 @@ public:
         m_chamferLimit = 0;
     }
 
-    DIFF_PAIR( const LINE &aLineP, const LINE &aLineN, const DP_DIMENSIONS& aDims = DP_DIMENSIONS() ) :
-        LINK_HOLDER( ITEM::DIFF_PAIR_T ),
-        m_line_p( aLineP ),
-        m_line_n( aLineN ),
-        m_dims( aDims ),
-        m_hasVias( false )
+    DIFF_PAIR( const LINE& aLineP, const LINE& aLineN, const DP_DIMENSIONS& aDims = DP_DIMENSIONS() ) :
+            LINK_HOLDER( ITEM::DIFF_PAIR_T ),
+            m_line_p( aLineP ),
+            m_line_n( aLineN ),
+            m_dims( aDims ),
+            m_hasVias( false )
     {
         m_net_p = aLineP.Net();
         m_net_n = aLineN.Net();
@@ -449,20 +405,17 @@ public:
         m_n = aLineN.CLine();
 
         // Do not leave uninitialized members, and keep static analyzer quiet:
-        m_maxUncoupledLength  = 0;
-        m_chamferLimit  = 0;
+        m_maxUncoupledLength = 0;
+        m_chamferLimit = 0;
     }
 
     DIFF_PAIR( const DIFF_PAIR& aOther ) :
-        LINK_HOLDER( ITEM::DIFF_PAIR_T )
+            LINK_HOLDER( ITEM::DIFF_PAIR_T )
     {
         *this = aOther;
     }
 
-    static inline bool ClassOf( const ITEM* aItem )
-    {
-        return aItem && ITEM::DIFF_PAIR_T == aItem->Kind();
-    }
+    static inline bool ClassOf( const ITEM* aItem ) { return aItem && ITEM::DIFF_PAIR_T == aItem->Kind(); }
 
     DIFF_PAIR* Clone() const override
     {
@@ -492,7 +445,7 @@ public:
     // Move assignment operator
     DIFF_PAIR& operator=( DIFF_PAIR&& aOther ) noexcept
     {
-        if (this != &aOther)
+        if( this != &aOther )
         {
             m_n = std::move( aOther.m_n );
             m_p = std::move( aOther.m_p );
@@ -511,13 +464,10 @@ public:
 
         return *this;
     }
-    
-    void SetDimensions( const DP_DIMENSIONS& aDims ) {  m_dims = aDims; }
-    
-    void SetGap( int aGap )
-    {
-        m_dims.SetGap( aGap );
-    }
+
+    void SetDimensions( const DP_DIMENSIONS& aDims ) { m_dims = aDims; }
+
+    void SetGap( int aGap ) { m_dims.SetGap( aGap ); }
 
     virtual void ClearLinks() override
     {
@@ -526,7 +476,7 @@ public:
         m_line_n.ClearLinks();
     }
 
-    void SetShape( const SHAPE_LINE_CHAIN &aP, const SHAPE_LINE_CHAIN& aN, bool aSwapLanes = false )
+    void SetShape( const SHAPE_LINE_CHAIN& aP, const SHAPE_LINE_CHAIN& aN, bool aSwapLanes = false )
     {
         if( aSwapLanes )
         {
@@ -552,7 +502,7 @@ public:
         m_net_n = aN;
     }
 
-    void AppendVias( const VIA &aViaP, const VIA& aViaN )
+    void AppendVias( const VIA& aViaP, const VIA& aViaN )
     {
         m_hasVias = true;
         m_via_p = aViaP;
@@ -568,10 +518,7 @@ public:
         m_line_p.RemoveVia();
     }
 
-    bool EndsWithVias() const
-    {
-        return m_hasVias;
-    }
+    bool EndsWithVias() const { return m_hasVias; }
 
     void SetViaDiameter( int aDiameter )
     {
@@ -585,15 +532,9 @@ public:
         m_via_n.SetDrill( aDrill );
     }
 
-    NET_HANDLE NetP() const
-    {
-        return m_net_p;
-    }
+    NET_HANDLE NetP() const { return m_net_p; }
 
-    NET_HANDLE NetN() const
-    {
-        return m_net_n;
-    }
+    NET_HANDLE NetN() const { return m_net_n; }
 
     LINE& PLine()
     {
@@ -617,10 +558,10 @@ public:
     double TotalLength() const;
     double Skew() const;
 
-    
-    void CoupledSegmentPairs( COUPLED_SEGMENTS_VEC& aPairs, 
-        bool aUseGapConstraint = true,
-        const std::optional<DP_GAP_CONSTRAINT>& aOverrideGapConstraint = std::optional<DP_GAP_CONSTRAINT>() ) const;
+
+    void CoupledSegmentPairs(
+            COUPLED_SEGMENTS_VEC& aPairs, bool aUseGapConstraint = true,
+            const std::optional<DP_GAP_CONSTRAINT>& aOverrideGapConstraint = std::optional<DP_GAP_CONSTRAINT>() ) const;
 
     void Clear()
     {
@@ -634,24 +575,19 @@ public:
         m_p.Append( aOther.m_p );
     }
 
-    bool Empty() const
-    {
-        return ( m_n.SegmentCount() == 0 ) || ( m_p.SegmentCount() == 0 );
-    }
+    bool Empty() const { return ( m_n.SegmentCount() == 0 ) || ( m_p.SegmentCount() == 0 ); }
 
     const SHAPE_LINE_CHAIN& CP() const { return m_p; }
     const SHAPE_LINE_CHAIN& CN() const { return m_n; }
 
-    bool BuildInitial( const DP_GATEWAY& aEntry, const DP_GATEWAY& aTarget, bool aPrefDiagonal, bool aFitVias, float& aBestCouplingRatio, float& aAspectRatio );
-    bool CheckConnectionAngle( const DIFF_PAIR &aOther, int allowedAngles ) const;
-    int CoupledLength( const SEG& aP, const SEG& aN ) const;
+    bool BuildInitial( const DP_GATEWAY& aEntry, const DP_GATEWAY& aTarget, bool aPrefDiagonal, bool aFitVias,
+                       float& aBestCouplingRatio, float& aAspectRatio );
+    bool CheckConnectionAngle( const DIFF_PAIR& aOther, int allowedAngles ) const;
+    int  CoupledLength( const SEG& aP, const SEG& aN ) const;
 
     std::pair<int64_t, bool> CoupledLength( const SHAPE_LINE_CHAIN& aP, const SHAPE_LINE_CHAIN& aN ) const;
 
-    const DP_GAP_CONSTRAINT GapConstraint() const
-    {
-        return m_dims.GapConstraint();
-    }
+    const DP_GAP_CONSTRAINT GapConstraint() const { return m_dims.GapConstraint(); }
 
     void SetLines( const LINE& aP, const LINE& aN )
     {
@@ -661,17 +597,16 @@ public:
 
     std::optional<DP_PRIMITIVE_PAIR> BuildMidpairIntersection( PNS::SEGMENT* aStartSeg, const VECTOR2I& aP );
 
-    int GuessMostLikelyGap() const;
+    int                  GuessMostLikelyGap() const;
     const DP_DIMENSIONS& Dimensions() const { return m_dims; }
 
     DIRECTION_45 DirP( bool aEnd ) const { return getDirection( true, aEnd ); }
     DIRECTION_45 DirN( bool aEnd ) const { return getDirection( false, aEnd ); }
 
 private:
-
     DIRECTION_45 getDirection( bool aIsP, bool aEnd ) const;
 
-    void updateLine( LINE &aLine, const SHAPE_LINE_CHAIN& aShape, NET_HANDLE aNet, const VIA& aVia )
+    void updateLine( LINE& aLine, const SHAPE_LINE_CHAIN& aShape, NET_HANDLE aNet, const VIA& aVia )
     {
         aLine.SetShape( aShape );
         aLine.SetWidth( m_dims.Width() );
@@ -685,16 +620,16 @@ private:
     }
 
     SHAPE_LINE_CHAIN m_n, m_p;
-    LINE m_line_p, m_line_n;
-    VIA m_via_p, m_via_n;
+    LINE             m_line_p, m_line_n;
+    VIA              m_via_p, m_via_n;
 
     DP_DIMENSIONS m_dims;
-    bool m_hasVias;
-    NET_HANDLE m_net_p, m_net_n;
-    int m_maxUncoupledLength;
-    int m_chamferLimit;
+    bool          m_hasVias;
+    NET_HANDLE    m_net_p, m_net_n;
+    int           m_maxUncoupledLength;
+    int           m_chamferLimit;
 };
 
-}
+} // namespace PNS
 
 #endif

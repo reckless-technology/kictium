@@ -44,9 +44,9 @@ struct HalfLineHalfLineIntersectionCase : public KI_TEST::NAMED_CASE
 
 struct HalfLineContainsPointCase : public KI_TEST::NAMED_CASE
 {
-    HALF_LINE   Hl;
-    VECTOR2I    Point;
-    bool        ExpectedContains;
+    HALF_LINE Hl;
+    VECTOR2I  Point;
+    bool      ExpectedContains;
 };
 
 const std::vector<HalfLineContainsPointCase> Contains_cases{
@@ -162,8 +162,7 @@ BOOST_DATA_TEST_CASE( ClipToBox, boost::unit_test::data::make( ClipToBox_cases )
 
     if( clipped )
     {
-        BOOST_CHECK_PREDICATE( GEOM_TEST::SegmentsHaveSameEndPoints,
-                               ( *clipped )( *c.ExpectedClippedSeg ) );
+        BOOST_CHECK_PREDICATE( GEOM_TEST::SegmentsHaveSameEndPoints, ( *clipped )( *c.ExpectedClippedSeg ) );
     }
 }
 

@@ -20,11 +20,10 @@
 #include <widgets/ui_common.h>
 #include <widgets/wx_ellipsized_static_text.h>
 
-WX_ELLIPSIZED_STATIC_TEXT::WX_ELLIPSIZED_STATIC_TEXT( wxWindow* aParent, wxWindowID aID,
-                                                      const wxString& aLabel, const wxPoint& aPos,
-                                                      const wxSize& aSize, long aStyle )
-    : wxStaticText( aParent, aID, aLabel, aPos, aSize, aStyle ),
-      m_minimumString( "M...M" )
+WX_ELLIPSIZED_STATIC_TEXT::WX_ELLIPSIZED_STATIC_TEXT( wxWindow* aParent, wxWindowID aID, const wxString& aLabel,
+                                                      const wxPoint& aPos, const wxSize& aSize, long aStyle ) :
+        wxStaticText( aParent, aID, aLabel, aPos, aSize, aStyle ),
+        m_minimumString( "M...M" )
 {
 }
 

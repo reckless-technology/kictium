@@ -52,18 +52,17 @@ void kimathLogOverflow( double v, const char* aTypeName );
 
 // Suppress an annoying warning that the explicit rounding we do is not precise
 #ifdef HAVE_WIMPLICIT_FLOAT_CONVERSION
-    _Pragma( "GCC diagnostic push" ) \
-    _Pragma( "GCC diagnostic ignored \"-Wimplicit-int-float-conversion\"" )
+_Pragma( "GCC diagnostic push" ) _Pragma( "GCC diagnostic ignored \"-Wimplicit-int-float-conversion\"" )
 #endif
 
 
-/**
+        /**
  * Perform a cast between numerical types. Will clamp the return value to numerical type limits.
  *
  * In Debug build an assert fires if will not fit into the return type.
  */
-template <typename in_type = long long int, typename ret_type = int>
-inline constexpr ret_type KiCheckedCast( in_type v )
+        template <typename in_type = long long int, typename ret_type = int>
+        inline constexpr ret_type KiCheckedCast( in_type v )
 {
     if constexpr( std::is_same_v<in_type, long long int> && std::is_same_v<ret_type, int> )
     {
@@ -150,15 +149,15 @@ constexpr ret_type KiROUND( fp_type v, bool aQuiet = false )
 }
 
 #ifdef HAVE_WIMPLICIT_FLOAT_CONVERSION
-    _Pragma( "GCC diagnostic pop" )
+_Pragma( "GCC diagnostic pop" )
 #endif
 
-/**
+        /**
  * Scale a number (value) by rational (numerator/denominator). Numerator must be <= denominator.
  */
 
-template <typename T>
-T rescale( T aNumerator, T aValue, T aDenominator )
+        template <typename T>
+        T rescale( T aNumerator, T aValue, T aDenominator )
 {
     return aNumerator * aValue / aDenominator;
 }
@@ -166,7 +165,7 @@ T rescale( T aNumerator, T aValue, T aDenominator )
 template <typename T>
 constexpr int sign( T val )
 {
-    return ( T( 0 ) < val) - ( val < T( 0 ) );
+    return ( T( 0 ) < val ) - ( val < T( 0 ) );
 }
 
 // explicit specializations for integer types, taking care of overflow.

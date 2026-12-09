@@ -46,8 +46,8 @@ static int guessNickname( FOOTPRINT_LIBRARY_ADAPTER* aAdapter, LIB_ID* aFootprin
     if( aFootprintId->GetLibNickname().size() )
         return 0;
 
-    wxString    nick;
-    wxString    fpname = aFootprintId->GetLibItemName();
+    wxString nick;
+    wxString fpname = aFootprintId->GetLibItemName();
 
     std::vector<wxString> nicks = aAdapter->GetLibraryNames();
 
@@ -61,7 +61,7 @@ static int guessNickname( FOOTPRINT_LIBRARY_ADAPTER* aAdapter, LIB_ID* aFootprin
                 if( !nick )
                     nick = nicks[libNdx];
                 else
-                    return 2;       // duplicate, the guess would not be certain
+                    return 2; // duplicate, the guess would not be certain
             }
         }
     }
@@ -78,8 +78,8 @@ static int guessNickname( FOOTPRINT_LIBRARY_ADAPTER* aAdapter, LIB_ID* aFootprin
 
 bool CVPCB_MAINFRAME::readNetListAndFpFiles( const std::string& aNetlist )
 {
-    wxString        msg;
-    bool            hasMissingNicks = false;
+    wxString msg;
+    bool     hasMissingNicks = false;
 
     readSchematicNetlist( aNetlist );
 
@@ -136,9 +136,7 @@ bool CVPCB_MAINFRAME::readNetListAndFpFiles( const std::string& aNetlist )
 
                         switch( guess )
                         {
-                        case 0:
-                            m_modified = true;
-                            break;
+                        case 0: m_modified = true; break;
 
                         case 1:
                             msg += wxString::Format( _( "Component '%s' footprint '%s' <b>not "
@@ -191,7 +189,7 @@ bool CVPCB_MAINFRAME::readNetListAndFpFiles( const std::string& aNetlist )
         else
         {
             // Clear the legacy footprint assignments.
-            for( unsigned i = 0;  i < m_netlist.GetCount();  i++ )
+            for( unsigned i = 0; i < m_netlist.GetCount(); i++ )
             {
                 COMPONENT* component = m_netlist.GetComponent( i );
 
@@ -207,7 +205,7 @@ bool CVPCB_MAINFRAME::readNetListAndFpFiles( const std::string& aNetlist )
 
     // Display a dialog to select footprint selection, if the netlist
     // and the .cmp file give 2 different valid footprints
-    std::vector <int > m_indexes;   // indexes of footprints in netlist
+    std::vector<int> m_indexes; // indexes of footprints in netlist
 
     for( unsigned ii = 0; ii < m_netlist.GetCount(); ii++ )
     {
@@ -248,7 +246,7 @@ bool CVPCB_MAINFRAME::readNetListAndFpFiles( const std::string& aNetlist )
 
                 int choice = dlg.GetSelection( component->GetReference() );
 
-                if( choice == 0 )   // the schematic (alt fpid) is chosen:
+                if( choice == 0 ) // the schematic (alt fpid) is chosen:
                     component->SetFPID( component->GetAltFPID() );
             }
         }
@@ -261,9 +259,7 @@ bool CVPCB_MAINFRAME::readNetListAndFpFiles( const std::string& aNetlist )
     {
         COMPONENT* component = m_netlist.GetComponent( i );
 
-        msg = formatSymbolDesc( m_symbolsListBox->GetCount() + 1,
-                                component->GetReference(),
-                                component->GetValue(),
+        msg = formatSymbolDesc( m_symbolsListBox->GetCount() + 1, component->GetReference(), component->GetValue(),
                                 From_UTF8( component->GetFPID().Format().c_str() ) );
 
         m_symbolsListBox->AppendLine( msg );

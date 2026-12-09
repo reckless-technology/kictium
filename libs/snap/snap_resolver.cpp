@@ -393,8 +393,7 @@ bool solve( const SNAP_SOURCE_CONTEXT& aContext, const std::vector<SNAP_CANDIDAT
 
     // Near-parallel line pairs can pass the rank test yet intersect far outside the
     // integer coordinate space; treat that as an infeasible combination, not a solution.
-    if( !std::isfinite( x ) || !std::isfinite( y )
-        || std::abs( x ) > std::numeric_limits<int>::max()
+    if( !std::isfinite( x ) || !std::isfinite( y ) || std::abs( x ) > std::numeric_limits<int>::max()
         || std::abs( y ) > std::numeric_limits<int>::max() )
     {
         return false;

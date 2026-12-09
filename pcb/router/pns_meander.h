@@ -31,28 +31,31 @@
 
 class NETCLASS;
 
-namespace PNS {
+namespace PNS
+{
 
 class MEANDER_PLACER_BASE;
 class MEANDERED_LINE;
 
 /// Shapes of available meanders.
-enum MEANDER_TYPE {
-        MT_SINGLE,          // _|^|_, single-sided
-        MT_START,           // _|^|
-        MT_FINISH,          // |^|_
-        MT_TURN,            // |^| or |_|
-        MT_CHECK_START,     // try fitting a start type, but don't produce a line
-        MT_CHECK_FINISH,    // try fitting a finish type, but don't produce a line
-        MT_CORNER,          // line corner
-        MT_ARC,             // arc corner
-        MT_EMPTY            // no meander (straight line)
+enum MEANDER_TYPE
+{
+    MT_SINGLE,       // _|^|_, single-sided
+    MT_START,        // _|^|
+    MT_FINISH,       // |^|_
+    MT_TURN,         // |^| or |_|
+    MT_CHECK_START,  // try fitting a start type, but don't produce a line
+    MT_CHECK_FINISH, // try fitting a finish type, but don't produce a line
+    MT_CORNER,       // line corner
+    MT_ARC,          // arc corner
+    MT_EMPTY         // no meander (straight line)
 };
 
 /// Meander corner shape.
-enum MEANDER_STYLE {
-    MEANDER_STYLE_ROUND = 1,          // rounded (90 degree arc)
-    MEANDER_STYLE_CHAMFER             // chamfered (45 degree segment)
+enum MEANDER_STYLE
+{
+    MEANDER_STYLE_ROUND = 1, // rounded (90 degree arc)
+    MEANDER_STYLE_CHAMFER    // chamfered (45 degree segment)
 };
 
 /// The corner rounding percentage moved by one miter step (Altium's keys 1 and 2 of the length tuner), kept in 0 to 100
@@ -139,12 +142,12 @@ public:
     MINOPTMAX<long long int> m_targetSignalLengthDelay;
 
     /// Target skew value for diff pair de-skewing.
-    MINOPTMAX<int>           m_targetSkew;
+    MINOPTMAX<int> m_targetSkew;
 
     /// Target skew value for diff pair de-skewing.
     MINOPTMAX<int> m_targetSkewDelay;
 
-    bool                     m_overrideCustomRules;
+    bool m_overrideCustomRules;
 
     /// Type of corners for the meandered line.
     MEANDER_STYLE m_cornerStyle;
@@ -184,10 +187,10 @@ public:
      *                lines at a given offset (diff pairs).
      */
     MEANDER_SHAPE( MEANDER_PLACER_BASE* aPlacer, int aWidth, bool aIsDual = false ) :
-        m_placer( aPlacer ),
-        m_dual( aIsDual ),
-        m_width( aWidth ),
-        m_baselineOffset( 0 )
+            m_placer( aPlacer ),
+            m_dual( aIsDual ),
+            m_width( aWidth ),
+            m_baselineOffset( 0 )
     {
         // Do not leave uninitialized members, and keep static analyzer quiet:
         m_type = MT_SINGLE;
@@ -202,18 +205,12 @@ public:
     /**
      * Set the type of the meander.
      */
-    void SetType( MEANDER_TYPE aType )
-    {
-        m_type = aType;
-    }
+    void SetType( MEANDER_TYPE aType ) { m_type = aType; }
 
     /**
      * @return the type of the meander.
      */
-    MEANDER_TYPE Type() const
-    {
-        return m_type;
-    }
+    MEANDER_TYPE Type() const { return m_type; }
 
     /**
      * @return true for an actual meander, false for corners, arcs and straight runs.
@@ -226,26 +223,17 @@ public:
     /**
      * Set an auxiliary index of the segment being meandered in its original LINE.
      */
-    void SetBaseIndex( int aIndex )
-    {
-        m_baseIndex = aIndex;
-    }
+    void SetBaseIndex( int aIndex ) { m_baseIndex = aIndex; }
 
     /**
      * @return auxiliary index of the segment being meandered in its original LINE.
      */
-    int BaseIndex() const
-    {
-        return m_baseIndex;
-    }
+    int BaseIndex() const { return m_baseIndex; }
 
     /**
      * @return the amplitude of the meander shape.
      */
-    int Amplitude() const
-    {
-        return m_amplitude;
-    }
+    int Amplitude() const { return m_amplitude; }
 
     /**
      * Create a dummy meander shape representing a line corner. Used to define
@@ -281,34 +269,22 @@ public:
     /**
      * @return true if the shape represents 2 parallel lines (diff pair).
      */
-    bool IsDual() const
-    {
-        return m_dual;
-    }
+    bool IsDual() const { return m_dual; }
 
     /**
      * @return true if the meander is to the right of its base segment.
      */
-    bool Side() const
-    {
-        return m_side;
-    }
+    bool Side() const { return m_side; }
 
     /**
      * @return end vertex of the base segment of the meander shape.
      */
-    VECTOR2I End() const
-    {
-        return m_clippedBaseSeg.B;
-    }
+    VECTOR2I End() const { return m_clippedBaseSeg.B; }
 
     /**
      * @return the line chain representing the shape of the meander.
      */
-    const SHAPE_LINE_CHAIN& CLine( int aShape ) const
-    {
-        return m_shapes[aShape];
-    }
+    const SHAPE_LINE_CHAIN& CLine( int aShape ) const { return m_shapes[aShape]; }
 
     /**
      * Replace the meander with straight bypass line(s), effectively clearing it.
@@ -332,10 +308,7 @@ public:
      *
      * @return the base segment.
      */
-    const SEG& BaseSegment() const
-    {
-        return m_clippedBaseSeg;
-    }
+    const SEG& BaseSegment() const { return m_clippedBaseSeg; }
 
     /**
      * @return length of the base segment for the meander (i.e.the minimum tuned length).
@@ -365,10 +338,7 @@ public:
     /**
      * @return width of the meandered line.
      */
-    int Width() const
-    {
-        return m_width;
-    }
+    int Width() const { return m_width; }
 
     /**
      * Set the parallel offset between the base segment and the meandered line. Used for
@@ -376,10 +346,7 @@ public:
      *
      * @param aOffset the offset.
      */
-    void SetBaselineOffset( int aOffset )
-    {
-        m_baselineOffset = aOffset;
-    }
+    void SetBaselineOffset( int aOffset ) { m_baselineOffset = aOffset; }
 
     /**
      * Sets the target length of the baseline. When resizing, the meander will try to
@@ -411,8 +378,8 @@ private:
     SHAPE_LINE_CHAIN makeMiterShape( const VECTOR2D& aP, const VECTOR2D& aDir, bool aSide );
 
     /// Produce a meander shape of given type.
-    SHAPE_LINE_CHAIN genMeanderShape( const VECTOR2D& aP, const VECTOR2D& aDir, bool aSide,
-                                      MEANDER_TYPE aType, int aBaselineOffset = 0 );
+    SHAPE_LINE_CHAIN genMeanderShape( const VECTOR2D& aP, const VECTOR2D& aDir, bool aSide, MEANDER_TYPE aType,
+                                      int aBaselineOffset = 0 );
 
     /// Recalculate the clipped baseline after the parameters of the meander have been changed.
     void updateBaseSegment();
@@ -496,18 +463,15 @@ public:
      * @param aIsDual when true, the meanders are generated for two coupled lines
      */
     MEANDERED_LINE( MEANDER_PLACER_BASE* aPlacer, bool aIsDual = false ) :
-        m_placer( aPlacer ),
-        m_dual( aIsDual )
+            m_placer( aPlacer ),
+            m_dual( aIsDual )
     {
         // Do not leave uninitialized members, and keep static analyzer quiet:
         m_width = 0;
         m_baselineOffset = 0;
     }
 
-    ~MEANDERED_LINE()
-    {
-        Clear();
-    }
+    ~MEANDERED_LINE() { Clear(); }
 
     /**
      * Create a dummy meander shape representing a line corner.  Used to define the starts/ends
@@ -560,10 +524,7 @@ public:
     /**
      * Set the line width.
      */
-    void SetWidth( int aWidth )
-    {
-        m_width = aWidth;
-    }
+    void SetWidth( int aWidth ) { m_width = aWidth; }
 
     /**
      * Fit maximum amplitude meanders on a given segment and adds to the current line.
@@ -575,18 +536,12 @@ public:
     void MeanderSegment( const SEG& aSeg, bool aSide, int aBaseIndex = 0 );
 
     /// @copydoc MEANDER_SHAPE::SetBaselineOffset()
-    void SetBaselineOffset( int aOffset )
-    {
-        m_baselineOffset = aOffset;
-    }
+    void SetBaselineOffset( int aOffset ) { m_baselineOffset = aOffset; }
 
     /**
      * @return set of meander shapes for this line.
      */
-    std::vector<MEANDER_SHAPE*>& Meanders()
-    {
-        return m_meanders;
-    }
+    std::vector<MEANDER_SHAPE*>& Meanders() { return m_meanders; }
 
     /**
      * Check if the given shape is intersecting with any other meander in the current line.
@@ -605,7 +560,7 @@ public:
     // Move assignment operator
     MEANDERED_LINE& operator=( MEANDERED_LINE&& aOther ) noexcept
     {
-        if (this != &aOther)
+        if( this != &aOther )
         {
             m_last = aOther.m_last;
 
@@ -623,14 +578,14 @@ public:
 private:
     VECTOR2I m_last;
 
-    MEANDER_PLACER_BASE* m_placer;
+    MEANDER_PLACER_BASE*        m_placer;
     std::vector<MEANDER_SHAPE*> m_meanders;
 
     bool m_dual;
-    int m_width;
-    int m_baselineOffset;
+    int  m_width;
+    int  m_baselineOffset;
 };
 
-}
+} // namespace PNS
 
-#endif    // __PNS_MEANDER_H
+#endif // __PNS_MEANDER_H

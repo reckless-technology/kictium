@@ -118,7 +118,7 @@ VECTOR2I rectBottomRight( const PCB_SHAPE* aRect )
     return VECTOR2I( std::max( aRect->GetStart().x, aRect->GetEnd().x ),
                      std::max( aRect->GetStart().y, aRect->GetEnd().y ) );
 }
-}
+} // namespace
 
 
 BOOST_AUTO_TEST_SUITE( ConstraintDimension )
@@ -141,7 +141,7 @@ BOOST_AUTO_TEST_CASE( DimensionAnchorsPerFamily )
     leader->SetEnd( { 5 * MM, 5 * MM } );
     board.Add( leader );
 
-    BOOST_CHECK_EQUAL( ConstraintItemAnchors( leader ).size(), 1 );   // start only
+    BOOST_CHECK_EQUAL( ConstraintItemAnchors( leader ).size(), 1 ); // start only
 }
 
 
@@ -159,8 +159,8 @@ BOOST_AUTO_TEST_CASE( CoincidentDimensionFollowsDraggedShape )
 
     // A bound dimension carries its cluster's verdict, so the overlay can mark it.
     BOARD_CONSTRAINT_DIAGNOSTICS diag = DiagnoseBoardConstraints( &board );
-    auto segState = diag.shapeStates.find( seg->m_Uuid );
-    auto dimState = diag.shapeStates.find( dim->m_Uuid );
+    auto                         segState = diag.shapeStates.find( seg->m_Uuid );
+    auto                         dimState = diag.shapeStates.find( dim->m_Uuid );
 
     BOOST_REQUIRE( segState != diag.shapeStates.end() );
     BOOST_REQUIRE( dimState != diag.shapeStates.end() );
@@ -170,7 +170,10 @@ BOOST_AUTO_TEST_CASE( CoincidentDimensionFollowsDraggedShape )
 
     std::vector<BOARD_ITEM*> staged;
     SolveCluster( &board, { seg->m_Uuid, CONSTRAINT_ANCHOR::END }, { 12 * MM, 3 * MM }, nullptr,
-                  [&]( BOARD_ITEM* i ) { staged.push_back( i ); } );
+                  [&]( BOARD_ITEM* i )
+                  {
+                      staged.push_back( i );
+                  } );
 
     // The dimension start tracked the segment end; its unbound end did not move.
     BOOST_CHECK_LE( ( dim->GetStart() - seg->GetEnd() ).EuclideanNorm(), 5000.0 );
@@ -207,8 +210,7 @@ BOOST_AUTO_TEST_CASE( PickerOffersDimensionAnchor )
     BOARD            board;
     PCB_DIM_ALIGNED* dim = addAlignedDim( board, { 10 * MM, 0 }, { 10 * MM, 5 * MM } );
 
-    std::optional<CONSTRAINT_MEMBER> hit =
-            NearestConstraintAnchor( &board, VECTOR2I( 10 * MM, 100 ), MM );
+    std::optional<CONSTRAINT_MEMBER> hit = NearestConstraintAnchor( &board, VECTOR2I( 10 * MM, 100 ), MM );
 
     BOOST_REQUIRE( hit.has_value() );
     BOOST_CHECK( hit->m_item == dim->m_Uuid );
@@ -226,9 +228,9 @@ BOOST_AUTO_TEST_CASE( ApplyCoincidentDimensionFirstMember )
     // The dimension start sits 1 mm off the segment end it will bind to.
     PCB_DIM_ALIGNED* dim = addAlignedDim( board, { 11 * MM, 0 }, { 11 * MM, 5 * MM } );
 
-    PCB_CONSTRAINT* c = addConstraint(
-            board, PCB_CONSTRAINT_TYPE::COINCIDENT,
-            { { dim->m_Uuid, CONSTRAINT_ANCHOR::START }, { seg->m_Uuid, CONSTRAINT_ANCHOR::END } } );
+    PCB_CONSTRAINT* c =
+            addConstraint( board, PCB_CONSTRAINT_TYPE::COINCIDENT,
+                           { { dim->m_Uuid, CONSTRAINT_ANCHOR::START }, { seg->m_Uuid, CONSTRAINT_ANCHOR::END } } );
 
     std::vector<PCB_SHAPE*> modified;
     ApplyConstraintImmediately( &board, c, &modified );
@@ -249,12 +251,12 @@ BOOST_AUTO_TEST_CASE( WholeShapeMoveDragsBoundDimension )
     addConstraint( board, PCB_CONSTRAINT_TYPE::COINCIDENT,
                    { { seg->m_Uuid, CONSTRAINT_ANCHOR::END }, { dim->m_Uuid, CONSTRAINT_ANCHOR::START } } );
 
-    seg->Move( { 0, 3 * MM } );   // whole-shape move
+    seg->Move( { 0, 3 * MM } ); // whole-shape move
     ReSolveShapeClusters( &board, { seg } );
 
     // The dimension start followed the moved segment end.
     BOOST_CHECK_LE( ( dim->GetStart() - seg->GetEnd() ).EuclideanNorm(), 5000.0 );
-    BOOST_CHECK( dim->GetStart().y > 1 * MM );   // it actually moved up
+    BOOST_CHECK( dim->GetStart().y > 1 * MM ); // it actually moved up
 }
 
 
@@ -270,16 +272,15 @@ BOOST_AUTO_TEST_CASE( LeaderEndIsNotBindable )
     leader->SetEnd( { 15 * MM, 5 * MM } );
     board.Add( leader );
 
-    PCB_CONSTRAINT* c = addConstraint(
-            board, PCB_CONSTRAINT_TYPE::COINCIDENT,
-            { { seg->m_Uuid, CONSTRAINT_ANCHOR::END }, { leader->m_Uuid, CONSTRAINT_ANCHOR::END } } );
+    PCB_CONSTRAINT* c =
+            addConstraint( board, PCB_CONSTRAINT_TYPE::COINCIDENT,
+                           { { seg->m_Uuid, CONSTRAINT_ANCHOR::END }, { leader->m_Uuid, CONSTRAINT_ANCHOR::END } } );
 
     std::vector<PCB_CONSTRAINT*> constraints = { c };
     BOARD_CONSTRAINT_ADAPTER     adapter;
     BOOST_REQUIRE( adapter.Build( { seg }, constraints, nullptr, { leader } ) );
 
-    BOOST_CHECK( std::find( adapter.UnmappedConstraints().begin(), adapter.UnmappedConstraints().end(),
-                            c->m_Uuid )
+    BOOST_CHECK( std::find( adapter.UnmappedConstraints().begin(), adapter.UnmappedConstraints().end(), c->m_Uuid )
                  != adapter.UnmappedConstraints().end() );
 }
 
@@ -350,7 +351,7 @@ BOOST_AUTO_TEST_CASE( OrthogonalHorizontalDrivingSetsXAxisOnly )
     ApplyConstraintImmediately( &board, driving );
 
     BOOST_CHECK_LE( std::abs( ( dim->GetEnd().x - dim->GetStart().x ) - 10 * MM ), 5000 );
-    BOOST_CHECK_LE( std::abs( dim->GetEnd().y - 3 * MM ), 5000 );   // y untouched
+    BOOST_CHECK_LE( std::abs( dim->GetEnd().y - 3 * MM ), 5000 ); // y untouched
 }
 
 
@@ -367,7 +368,7 @@ BOOST_AUTO_TEST_CASE( OrthogonalVerticalDrivingSetsYAxisOnly )
     ApplyConstraintImmediately( &board, driving );
 
     BOOST_CHECK_LE( std::abs( ( dim->GetEnd().y - dim->GetStart().y ) - 10 * MM ), 5000 );
-    BOOST_CHECK_LE( std::abs( dim->GetEnd().x - 3 * MM ), 5000 );   // x untouched
+    BOOST_CHECK_LE( std::abs( dim->GetEnd().x - 3 * MM ), 5000 ); // x untouched
 }
 
 
@@ -376,12 +377,11 @@ BOOST_AUTO_TEST_CASE( RadialBindingRequiresSameArcCenterAndOutline )
 {
     BOARD        board;
     PCB_SHAPE*   circle = addCircle( board, { 0, 0 }, 5 * MM );
-    const double tol = 10000;   // 0.01 mm
+    const double tol = 10000; // 0.01 mm
 
     PCB_DIM_RADIAL* dim = addRadialDim( board, { 0, 0 }, { 5 * MM, 0 } );
 
-    std::optional<KIID> hit =
-            SelectRadialDimensionTarget( &board, dim->m_Uuid, { 0, 0 }, { 5 * MM, 0 }, tol );
+    std::optional<KIID> hit = SelectRadialDimensionTarget( &board, dim->m_Uuid, { 0, 0 }, { 5 * MM, 0 }, tol );
     BOOST_REQUIRE( hit.has_value() );
     BOOST_CHECK( *hit == circle->m_Uuid );
 
@@ -399,8 +399,8 @@ BOOST_AUTO_TEST_CASE( RadialBindingRejectsCrossObjectCenterAndOutline )
     BOARD        board;
     const double tol = 10000;
 
-    addCircle( board, { 0, 0 }, 5 * MM );          // centre object
-    addCircle( board, { 50 * MM, 0 }, 5 * MM );    // outline object 55mm from first centre
+    addCircle( board, { 0, 0 }, 5 * MM );       // centre object
+    addCircle( board, { 50 * MM, 0 }, 5 * MM ); // outline object 55mm from first centre
 
     BOOST_CHECK( !SelectRadialDimensionTarget( &board, KIID(), { 0, 0 }, { 55 * MM, 0 }, tol ) );
 }
@@ -412,7 +412,7 @@ BOOST_AUTO_TEST_CASE( DimensionBindsRectCornerToCorner )
     BOARD      board;
     PCB_SHAPE* rect = addRect( board, { 0, 0 }, { 10 * MM, 10 * MM } );
 
-    KIID fakeDim;   // dimension uuid not on the board as during interactive draw
+    KIID                          fakeDim; // dimension uuid not on the board as during interactive draw
     std::vector<ENDPOINT_BINDING> bindings =
             SelectEndpointBindings( &board, fakeDim, { 0, 0 }, VECTOR2I( 10 * MM, 10 * MM ), 1000.0 );
 
@@ -423,7 +423,7 @@ BOOST_AUTO_TEST_CASE( DimensionBindsRectCornerToCorner )
     BOOST_CHECK( bindings[1].target == CONSTRAINT_MEMBER( rect->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 2 ) );
 
     // Rect stored end before start still enumerates canonically index 0 always TL
-    PCB_SHAPE* reversed = addRect( board, { 30 * MM, 30 * MM }, { 20 * MM, 20 * MM } );
+    PCB_SHAPE*                           reversed = addRect( board, { 30 * MM, 30 * MM }, { 20 * MM, 20 * MM } );
     std::vector<CONSTRAINT_ANCHOR_POINT> anchors = ConstraintShapeAnchors( reversed );
 
     BOOST_REQUIRE_EQUAL( anchors.size(), 4 );
@@ -463,14 +463,12 @@ BOOST_AUTO_TEST_CASE( DimensionBindsPolygonVertices )
 {
     BOARD board;
 
-    std::vector<VECTOR2I> pts = { { 0, 0 },
-                                  { 20 * MM, 5 * MM },
-                                  { 15 * MM, 20 * MM },
-                                  { 5 * MM, 20 * MM },
-                                  { -5 * MM, 10 * MM } };
-    PCB_SHAPE*            poly = addPoly( board, pts );
+    std::vector<VECTOR2I> pts = {
+        { 0, 0 }, { 20 * MM, 5 * MM }, { 15 * MM, 20 * MM }, { 5 * MM, 20 * MM }, { -5 * MM, 10 * MM }
+    };
+    PCB_SHAPE* poly = addPoly( board, pts );
 
-    KIID fakeDim;
+    KIID                          fakeDim;
     std::vector<ENDPOINT_BINDING> bindings = SelectEndpointBindings( &board, fakeDim, pts[1], pts[3], 1000.0 );
 
     BOOST_REQUIRE_EQUAL( bindings.size(), 2 );
@@ -480,8 +478,7 @@ BOOST_AUTO_TEST_CASE( DimensionBindsPolygonVertices )
     BOOST_CHECK( bindings[1].target == CONSTRAINT_MEMBER( poly->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 3 ) );
 
     // Anchor lookup must honour vertex index not just the VERTEX tag
-    std::optional<VECTOR2I> pos =
-            ConstraintAnchorPosition( &board, { poly->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 2 } );
+    std::optional<VECTOR2I> pos = ConstraintAnchorPosition( &board, { poly->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 2 } );
 
     BOOST_REQUIRE( pos.has_value() );
     BOOST_CHECK_EQUAL( *pos, pts[2] );
@@ -493,13 +490,10 @@ BOOST_AUTO_TEST_CASE( DimensionBindingPrefersSinglePolygonOverSplit )
 {
     BOARD board;
 
-    PCB_SHAPE* poly = addPoly( board, { { 0, 0 },
-                                        { 10 * MM, 0 },
-                                        { 10 * MM, 10 * MM },
-                                        { 0, 10 * MM } } );
+    PCB_SHAPE* poly = addPoly( board, { { 0, 0 }, { 10 * MM, 0 }, { 10 * MM, 10 * MM }, { 0, 10 * MM } } );
     PCB_SHAPE* b = addSegment( board, { 2 * MM, 1 * MM }, { 2 * MM, 20 * MM } );
 
-    KIID fakeDim;
+    KIID                          fakeDim;
     std::vector<ENDPOINT_BINDING> bindings =
             SelectEndpointBindings( &board, fakeDim, { 0, 0 }, VECTOR2I( 2 * MM, 0 ), 12.0 * MM );
 
@@ -543,12 +537,10 @@ BOOST_AUTO_TEST_CASE( AlignedDrivingLengthDrivesRectWidth )
     BOARD      board;
     PCB_SHAPE* rect = addRect( board, { 0, 0 }, { 10 * MM, 10 * MM } );
 
-    PCB_DIM_ALIGNED* dim = addAlignedDim( board, { 0, 0 }, { 10 * MM, 0 } );   // TL to TR
+    PCB_DIM_ALIGNED* dim = addAlignedDim( board, { 0, 0 }, { 10 * MM, 0 } ); // TL to TR
 
-    bindEndpoint( board, dim->m_Uuid, CONSTRAINT_ANCHOR::START,
-                  { rect->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 0 } );
-    bindEndpoint( board, dim->m_Uuid, CONSTRAINT_ANCHOR::END,
-                  { rect->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 1 } );
+    bindEndpoint( board, dim->m_Uuid, CONSTRAINT_ANCHOR::START, { rect->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 0 } );
+    bindEndpoint( board, dim->m_Uuid, CONSTRAINT_ANCHOR::END, { rect->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 1 } );
 
     PCB_CONSTRAINT* driving = addDrivingLength( board, dim->m_Uuid, 15 * MM );
 
@@ -558,9 +550,9 @@ BOOST_AUTO_TEST_CASE( AlignedDrivingLengthDrivesRectWidth )
     const VECTOR2I tl = rectTopLeft( rect );
     const VECTOR2I br = rectBottomRight( rect );
 
-    BOOST_CHECK_LE( std::abs( ( br.x - tl.x ) - 15 * MM ), 5000 );   // width driven to the value
-    BOOST_CHECK_LE( std::abs( ( br.y - tl.y ) - 10 * MM ), 5000 );   // height untouched
-    BOOST_CHECK_LE( tl.EuclideanNorm(), 5000.0 );                    // pinned TL corner held
+    BOOST_CHECK_LE( std::abs( ( br.x - tl.x ) - 15 * MM ), 5000 ); // width driven to the value
+    BOOST_CHECK_LE( std::abs( ( br.y - tl.y ) - 10 * MM ), 5000 ); // height untouched
+    BOOST_CHECK_LE( tl.EuclideanNorm(), 5000.0 );                  // pinned TL corner held
 
     // All four enumerated corners agree with solved extremes rectangle stayed coherent
     std::vector<CONSTRAINT_ANCHOR_POINT> corners = ConstraintShapeAnchors( rect );
@@ -581,20 +573,15 @@ BOOST_AUTO_TEST_CASE( OrthogonalDrivingLengthDrivesPolygonAxis )
 {
     BOARD board;
 
-    std::vector<VECTOR2I> pts = { { 0, 0 },
-                                  { 20 * MM, 5 * MM },
-                                  { 15 * MM, 20 * MM },
-                                  { 5 * MM, 20 * MM },
-                                  { -5 * MM, 10 * MM } };
-    PCB_SHAPE*            poly = addPoly( board, pts );
+    std::vector<VECTOR2I> pts = {
+        { 0, 0 }, { 20 * MM, 5 * MM }, { 15 * MM, 20 * MM }, { 5 * MM, 20 * MM }, { -5 * MM, 10 * MM }
+    };
+    PCB_SHAPE* poly = addPoly( board, pts );
 
-    PCB_DIM_ORTHOGONAL* dim =
-            addOrthogonalDim( board, pts[1], pts[3], PCB_DIM_ORTHOGONAL::DIR::HORIZONTAL );
+    PCB_DIM_ORTHOGONAL* dim = addOrthogonalDim( board, pts[1], pts[3], PCB_DIM_ORTHOGONAL::DIR::HORIZONTAL );
 
-    bindEndpoint( board, dim->m_Uuid, CONSTRAINT_ANCHOR::START,
-                  { poly->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 1 } );
-    bindEndpoint( board, dim->m_Uuid, CONSTRAINT_ANCHOR::END,
-                  { poly->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 3 } );
+    bindEndpoint( board, dim->m_Uuid, CONSTRAINT_ANCHOR::START, { poly->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 1 } );
+    bindEndpoint( board, dim->m_Uuid, CONSTRAINT_ANCHOR::END, { poly->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 3 } );
 
     PCB_CONSTRAINT* driving = addDrivingLength( board, dim->m_Uuid, 20 * MM );
 
@@ -604,11 +591,11 @@ BOOST_AUTO_TEST_CASE( OrthogonalDrivingLengthDrivesPolygonAxis )
     const SHAPE_LINE_CHAIN& outline = poly->GetPolyShape().COutline( 0 );
 
     BOOST_CHECK_LE( std::abs( std::abs( outline.CPoint( 3 ).x - outline.CPoint( 1 ).x ) - 20 * MM ), 5000 );
-    BOOST_CHECK_LE( std::abs( outline.CPoint( 1 ).y - pts[1].y ), 5000 );   // y is not the driven axis
+    BOOST_CHECK_LE( std::abs( outline.CPoint( 1 ).y - pts[1].y ), 5000 ); // y is not the driven axis
     BOOST_CHECK_LE( std::abs( outline.CPoint( 3 ).y - pts[3].y ), 5000 );
 
     for( int i : { 0, 2, 4 } )
-        BOOST_CHECK_LE( ( outline.CPoint( i ) - pts[i] ).EuclideanNorm(), 5000.0 );   // unbound vertices held
+        BOOST_CHECK_LE( ( outline.CPoint( i ) - pts[i] ).EuclideanNorm(), 5000.0 ); // unbound vertices held
 
     // Dimension endpoints followed the vertices they bind
     BOOST_CHECK_LE( ( dim->GetStart() - outline.CPoint( 1 ) ).EuclideanNorm(), 5000.0 );
@@ -624,19 +611,16 @@ BOOST_AUTO_TEST_CASE( DrivenDimensionRemeasuresAfterRectResize )
 
     PCB_DIM_ALIGNED* dim = addAlignedDim( board, { 0, 0 }, { 10 * MM, 0 } );
 
-    bindEndpoint( board, dim->m_Uuid, CONSTRAINT_ANCHOR::START,
-                  { rect->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 0 } );
-    bindEndpoint( board, dim->m_Uuid, CONSTRAINT_ANCHOR::END,
-                  { rect->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 1 } );
+    bindEndpoint( board, dim->m_Uuid, CONSTRAINT_ANCHOR::START, { rect->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 0 } );
+    bindEndpoint( board, dim->m_Uuid, CONSTRAINT_ANCHOR::END, { rect->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 1 } );
 
     // Driven mode carries a non-driving length that only mirrors measured geometry
     PCB_CONSTRAINT* reference = addConstraint(
             board, PCB_CONSTRAINT_TYPE::FIXED_LENGTH,
-            { { dim->m_Uuid, CONSTRAINT_ANCHOR::START }, { dim->m_Uuid, CONSTRAINT_ANCHOR::END } },
-            10.0 * MM );
+            { { dim->m_Uuid, CONSTRAINT_ANCHOR::START }, { dim->m_Uuid, CONSTRAINT_ANCHOR::END } }, 10.0 * MM );
     reference->SetDriving( false );
 
-    rect->SetEnd( { 15 * MM, 10 * MM } );   // widen by 5mm edited outside the solver
+    rect->SetEnd( { 15 * MM, 10 * MM } ); // widen by 5mm edited outside the solver
     ReSolveShapeClusters( &board, { rect } );
 
     // Resize survived re-solve dimension endpoints tracked corners
@@ -659,20 +643,17 @@ BOOST_AUTO_TEST_CASE( HoldingEditedRectResizeFollowsBindings )
     addConstraint( board, PCB_CONSTRAINT_TYPE::COINCIDENT,
                    { { seg->m_Uuid, CONSTRAINT_ANCHOR::START }, { rect->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 1 } } );
 
-    PCB_DIM_ALIGNED* dim = addAlignedDim( board, { 0, 0 }, { 10 * MM, 0 } );   // TL to TR
+    PCB_DIM_ALIGNED* dim = addAlignedDim( board, { 0, 0 }, { 10 * MM, 0 } ); // TL to TR
 
-    bindEndpoint( board, dim->m_Uuid, CONSTRAINT_ANCHOR::START,
-                  { rect->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 0 } );
-    bindEndpoint( board, dim->m_Uuid, CONSTRAINT_ANCHOR::END,
-                  { rect->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 1 } );
+    bindEndpoint( board, dim->m_Uuid, CONSTRAINT_ANCHOR::START, { rect->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 0 } );
+    bindEndpoint( board, dim->m_Uuid, CONSTRAINT_ANCHOR::END, { rect->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 1 } );
 
     PCB_CONSTRAINT* reference = addConstraint(
             board, PCB_CONSTRAINT_TYPE::FIXED_LENGTH,
-            { { dim->m_Uuid, CONSTRAINT_ANCHOR::START }, { dim->m_Uuid, CONSTRAINT_ANCHOR::END } },
-            10.0 * MM );
+            { { dim->m_Uuid, CONSTRAINT_ANCHOR::START }, { dim->m_Uuid, CONSTRAINT_ANCHOR::END } }, 10.0 * MM );
     reference->SetDriving( false );
 
-    rect->SetEnd( { 15 * MM, 10 * MM } );   // widen by 5mm as a typed width edit would
+    rect->SetEnd( { 15 * MM, 10 * MM } ); // widen by 5mm as a typed width edit would
 
     std::vector<PCB_SHAPE*> modified;
     ReSolveShapeClustersHoldingEdited( &board, { rect }, &modified );
@@ -697,23 +678,21 @@ BOOST_AUTO_TEST_CASE( StaleVertexBindingDegradesAndGatesDriving )
 {
     BOARD board;
 
-    std::vector<VECTOR2I> pts = { { 0, 0 },
-                                  { 20 * MM, 5 * MM },
-                                  { 15 * MM, 20 * MM },
-                                  { 5 * MM, 20 * MM },
-                                  { -5 * MM, 10 * MM } };
-    PCB_SHAPE*            poly = addPoly( board, pts );
+    std::vector<VECTOR2I> pts = {
+        { 0, 0 }, { 20 * MM, 5 * MM }, { 15 * MM, 20 * MM }, { 5 * MM, 20 * MM }, { -5 * MM, 10 * MM }
+    };
+    PCB_SHAPE* poly = addPoly( board, pts );
 
     PCB_DIM_ALIGNED* dim = addAlignedDim( board, pts[1], pts[4] );
 
     PCB_CONSTRAINT* startBinding = bindEndpoint( board, dim->m_Uuid, CONSTRAINT_ANCHOR::START,
                                                  { poly->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 1 } );
-    PCB_CONSTRAINT* endBinding = bindEndpoint( board, dim->m_Uuid, CONSTRAINT_ANCHOR::END,
-                                               { poly->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 4 } );
+    PCB_CONSTRAINT* endBinding =
+            bindEndpoint( board, dim->m_Uuid, CONSTRAINT_ANCHOR::END, { poly->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 4 } );
 
     BOOST_CHECK( DimensionEndpointsBound( &board, dim ) );
 
-    poly->SetPolyPoints( { pts[0], pts[1], pts[2] } );   // vertex 4 no longer exists
+    poly->SetPolyPoints( { pts[0], pts[1], pts[2] } ); // vertex 4 no longer exists
 
     std::vector<PCB_CONSTRAINT*> constraints( board.Constraints().begin(), board.Constraints().end() );
     BOARD_CONSTRAINT_ADAPTER     adapter;
@@ -788,7 +767,7 @@ BOOST_AUTO_TEST_CASE( RadialDrivingGateRequiresSingleMappableTarget )
 BOOST_AUTO_TEST_CASE( SwappedRectVertexZeroIsPhysicalTopLeft )
 {
     BOARD      board;
-    PCB_SHAPE* rect = addRect( board, { 10 * MM, 10 * MM }, { 0, 0 } );   // start is BR
+    PCB_SHAPE* rect = addRect( board, { 10 * MM, 10 * MM }, { 0, 0 } ); // start is BR
 
     PCB_SHAPE* seg = addSegment( board, { 20 * MM, 20 * MM }, { 2 * MM, 1 * MM } );
 
@@ -811,17 +790,15 @@ BOOST_AUTO_TEST_CASE( VertexInsertShiftsMembersPastInsertionPoint )
 {
     BOARD board;
 
-    std::vector<VECTOR2I> pts = { { 0, 0 },
-                                  { 20 * MM, 5 * MM },
-                                  { 15 * MM, 20 * MM },
-                                  { 5 * MM, 20 * MM },
-                                  { -5 * MM, 10 * MM } };
-    PCB_SHAPE*            poly = addPoly( board, pts );
-    PCB_SHAPE*            seg = addSegment( board, pts[3], { 30 * MM, 0 } );
+    std::vector<VECTOR2I> pts = {
+        { 0, 0 }, { 20 * MM, 5 * MM }, { 15 * MM, 20 * MM }, { 5 * MM, 20 * MM }, { -5 * MM, 10 * MM }
+    };
+    PCB_SHAPE* poly = addPoly( board, pts );
+    PCB_SHAPE* seg = addSegment( board, pts[3], { 30 * MM, 0 } );
 
-    PCB_CONSTRAINT* onBoard = addConstraint( board, PCB_CONSTRAINT_TYPE::COINCIDENT,
-                                             { { seg->m_Uuid, CONSTRAINT_ANCHOR::START },
-                                               { poly->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 3 } } );
+    PCB_CONSTRAINT* onBoard = addConstraint(
+            board, PCB_CONSTRAINT_TYPE::COINCIDENT,
+            { { seg->m_Uuid, CONSTRAINT_ANCHOR::START }, { poly->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 3 } } );
 
     FOOTPRINT* fp = new FOOTPRINT( &board );
     board.Add( fp );
@@ -836,9 +813,16 @@ BOOST_AUTO_TEST_CASE( VertexInsertShiftsMembersPastInsertionPoint )
     std::vector<BOARD_ITEM*> modified;
     std::vector<BOARD_ITEM*> removed;
 
-    RemapPolygonVertexMembers( &board, poly->m_Uuid, 2, 1,
-                               [&]( BOARD_ITEM* aItem ) { modified.push_back( aItem ); },
-                               [&]( BOARD_ITEM* aItem ) { removed.push_back( aItem ); } );
+    RemapPolygonVertexMembers(
+            &board, poly->m_Uuid, 2, 1,
+            [&]( BOARD_ITEM* aItem )
+            {
+                modified.push_back( aItem );
+            },
+            [&]( BOARD_ITEM* aItem )
+            {
+                removed.push_back( aItem );
+            } );
 
     BOOST_CHECK( onBoard->GetMembers()[1] == CONSTRAINT_MEMBER( poly->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 4 ) );
     BOOST_CHECK( onFootprint->GetMembers()[0] == CONSTRAINT_MEMBER( poly->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 5 ) );
@@ -863,26 +847,30 @@ BOOST_AUTO_TEST_CASE( VertexDeleteBelowShiftsMemberDown )
 {
     BOARD board;
 
-    std::vector<VECTOR2I> pts = { { 0, 0 },
-                                  { 20 * MM, 5 * MM },
-                                  { 15 * MM, 20 * MM },
-                                  { 5 * MM, 20 * MM },
-                                  { -5 * MM, 10 * MM } };
-    PCB_SHAPE*            poly = addPoly( board, pts );
-    PCB_SHAPE*            seg = addSegment( board, pts[3], { 30 * MM, 0 } );
+    std::vector<VECTOR2I> pts = {
+        { 0, 0 }, { 20 * MM, 5 * MM }, { 15 * MM, 20 * MM }, { 5 * MM, 20 * MM }, { -5 * MM, 10 * MM }
+    };
+    PCB_SHAPE* poly = addPoly( board, pts );
+    PCB_SHAPE* seg = addSegment( board, pts[3], { 30 * MM, 0 } );
 
-    PCB_CONSTRAINT* c = addConstraint( board, PCB_CONSTRAINT_TYPE::COINCIDENT,
-                                       { { seg->m_Uuid, CONSTRAINT_ANCHOR::START },
-                                         { poly->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 3 } } );
+    PCB_CONSTRAINT* c = addConstraint(
+            board, PCB_CONSTRAINT_TYPE::COINCIDENT,
+            { { seg->m_Uuid, CONSTRAINT_ANCHOR::START }, { poly->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 3 } } );
 
     // Mutate outline the way removeCorner does
     poly->GetPolyShape().RemoveVertex( 1 );
 
     std::vector<BOARD_ITEM*> removed;
 
-    RemapPolygonVertexMembers( &board, poly->m_Uuid, 1, -1,
-                               []( BOARD_ITEM* ) {},
-                               [&]( BOARD_ITEM* aItem ) { removed.push_back( aItem ); } );
+    RemapPolygonVertexMembers(
+            &board, poly->m_Uuid, 1, -1,
+            []( BOARD_ITEM* )
+            {
+            },
+            [&]( BOARD_ITEM* aItem )
+            {
+                removed.push_back( aItem );
+            } );
 
     BOOST_CHECK( c->GetMembers()[1] == CONSTRAINT_MEMBER( poly->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 2 ) );
 
@@ -899,26 +887,31 @@ BOOST_AUTO_TEST_CASE( VertexDeleteOfBoundVertexRetiresConstraint )
 {
     BOARD board;
 
-    std::vector<VECTOR2I> pts = { { 0, 0 },
-                                  { 20 * MM, 5 * MM },
-                                  { 15 * MM, 20 * MM },
-                                  { 5 * MM, 20 * MM },
-                                  { -5 * MM, 10 * MM } };
-    PCB_SHAPE*            poly = addPoly( board, pts );
-    PCB_SHAPE*            seg = addSegment( board, pts[3], { 30 * MM, 0 } );
+    std::vector<VECTOR2I> pts = {
+        { 0, 0 }, { 20 * MM, 5 * MM }, { 15 * MM, 20 * MM }, { 5 * MM, 20 * MM }, { -5 * MM, 10 * MM }
+    };
+    PCB_SHAPE* poly = addPoly( board, pts );
+    PCB_SHAPE* seg = addSegment( board, pts[3], { 30 * MM, 0 } );
 
-    PCB_CONSTRAINT* c = addConstraint( board, PCB_CONSTRAINT_TYPE::COINCIDENT,
-                                       { { seg->m_Uuid, CONSTRAINT_ANCHOR::START },
-                                         { poly->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 3 } } );
+    PCB_CONSTRAINT* c = addConstraint(
+            board, PCB_CONSTRAINT_TYPE::COINCIDENT,
+            { { seg->m_Uuid, CONSTRAINT_ANCHOR::START }, { poly->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 3 } } );
 
     poly->GetPolyShape().RemoveVertex( 3 );
 
     std::vector<BOARD_ITEM*> modified;
     std::vector<BOARD_ITEM*> removed;
 
-    RemapPolygonVertexMembers( &board, poly->m_Uuid, 3, -1,
-                               [&]( BOARD_ITEM* aItem ) { modified.push_back( aItem ); },
-                               [&]( BOARD_ITEM* aItem ) { removed.push_back( aItem ); } );
+    RemapPolygonVertexMembers(
+            &board, poly->m_Uuid, 3, -1,
+            [&]( BOARD_ITEM* aItem )
+            {
+                modified.push_back( aItem );
+            },
+            [&]( BOARD_ITEM* aItem )
+            {
+                removed.push_back( aItem );
+            } );
 
     // Retiring constraint staged whole never edited undo keeps authored members
     BOOST_REQUIRE_EQUAL( removed.size(), 1 );
@@ -939,12 +932,10 @@ BOOST_AUTO_TEST_CASE( ChamferRemapOrderNetsOneHigherPastTheCorner )
 {
     BOARD board;
 
-    std::vector<VECTOR2I> pts = { { 0, 0 },
-                                  { 20 * MM, 5 * MM },
-                                  { 15 * MM, 20 * MM },
-                                  { 5 * MM, 20 * MM },
-                                  { -5 * MM, 10 * MM } };
-    PCB_SHAPE*            poly = addPoly( board, pts );
+    std::vector<VECTOR2I> pts = {
+        { 0, 0 }, { 20 * MM, 5 * MM }, { 15 * MM, 20 * MM }, { 5 * MM, 20 * MM }, { -5 * MM, 10 * MM }
+    };
+    PCB_SHAPE* poly = addPoly( board, pts );
 
     const int k = 2;
 
@@ -954,9 +945,9 @@ BOOST_AUTO_TEST_CASE( ChamferRemapOrderNetsOneHigherPastTheCorner )
                                               { { poly->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, k } } );
     PCB_CONSTRAINT* above = addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION,
                                            { { poly->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, k + 1 } } );
-    PCB_CONSTRAINT* both = addConstraint( board, PCB_CONSTRAINT_TYPE::COINCIDENT,
-                                          { { poly->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, k },
-                                            { poly->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, k + 2 } } );
+    PCB_CONSTRAINT* both = addConstraint(
+            board, PCB_CONSTRAINT_TYPE::COINCIDENT,
+            { { poly->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, k }, { poly->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, k + 2 } } );
 
     // Mutate outline the way chamferCorner does replacing corner k with two chamfer points
     VECTOR2I a = pts[k] + ( pts[k - 1] - pts[k] ) / 4;
@@ -969,8 +960,14 @@ BOOST_AUTO_TEST_CASE( ChamferRemapOrderNetsOneHigherPastTheCorner )
     std::vector<BOARD_ITEM*> modified;
     std::vector<BOARD_ITEM*> removed;
 
-    auto modify = [&]( BOARD_ITEM* aItem ) { modified.push_back( aItem ); };
-    auto remove = [&]( BOARD_ITEM* aItem ) { removed.push_back( aItem ); };
+    auto modify = [&]( BOARD_ITEM* aItem )
+    {
+        modified.push_back( aItem );
+    };
+    auto remove = [&]( BOARD_ITEM* aItem )
+    {
+        removed.push_back( aItem );
+    };
 
     RemapPolygonVertexMembers( &board, poly->m_Uuid, k + 1, 2, modify, remove );
     RemapPolygonVertexMembers( &board, poly->m_Uuid, k, -1, modify, remove );
@@ -1001,12 +998,10 @@ BOOST_AUTO_TEST_CASE( VertexRemapLeavesOtherShapesAndLowerIndicesAlone )
 {
     BOARD board;
 
-    std::vector<VECTOR2I> pts = { { 0, 0 },
-                                  { 20 * MM, 5 * MM },
-                                  { 15 * MM, 20 * MM },
-                                  { 5 * MM, 20 * MM },
-                                  { -5 * MM, 10 * MM } };
-    PCB_SHAPE*            edited = addPoly( board, pts );
+    std::vector<VECTOR2I> pts = {
+        { 0, 0 }, { 20 * MM, 5 * MM }, { 15 * MM, 20 * MM }, { 5 * MM, 20 * MM }, { -5 * MM, 10 * MM }
+    };
+    PCB_SHAPE* edited = addPoly( board, pts );
 
     std::vector<VECTOR2I> otherPts = { { 40 * MM, 0 }, { 60 * MM, 0 }, { 60 * MM, 20 * MM }, { 40 * MM, 20 * MM } };
     PCB_SHAPE*            other = addPoly( board, otherPts );
@@ -1015,21 +1010,28 @@ BOOST_AUTO_TEST_CASE( VertexRemapLeavesOtherShapesAndLowerIndicesAlone )
 
     PCB_CONSTRAINT* onOther = addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_POSITION,
                                              { { other->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 3 } } );
-    PCB_CONSTRAINT* onRect = addConstraint( board, PCB_CONSTRAINT_TYPE::COINCIDENT,
-                                            { { seg->m_Uuid, CONSTRAINT_ANCHOR::START },
-                                              { rect->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 2 } } );
-    PCB_CONSTRAINT* below = addConstraint( board, PCB_CONSTRAINT_TYPE::COINCIDENT,
-                                           { { seg->m_Uuid, CONSTRAINT_ANCHOR::END },
-                                             { edited->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 1 } } );
+    PCB_CONSTRAINT* onRect = addConstraint(
+            board, PCB_CONSTRAINT_TYPE::COINCIDENT,
+            { { seg->m_Uuid, CONSTRAINT_ANCHOR::START }, { rect->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 2 } } );
+    PCB_CONSTRAINT* below = addConstraint(
+            board, PCB_CONSTRAINT_TYPE::COINCIDENT,
+            { { seg->m_Uuid, CONSTRAINT_ANCHOR::END }, { edited->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 1 } } );
 
     edited->GetPolyShape().InsertVertex( 2, ( pts[1] + pts[2] ) / 2 );
 
     std::vector<BOARD_ITEM*> modified;
     std::vector<BOARD_ITEM*> removed;
 
-    RemapPolygonVertexMembers( &board, edited->m_Uuid, 2, 1,
-                               [&]( BOARD_ITEM* aItem ) { modified.push_back( aItem ); },
-                               [&]( BOARD_ITEM* aItem ) { removed.push_back( aItem ); } );
+    RemapPolygonVertexMembers(
+            &board, edited->m_Uuid, 2, 1,
+            [&]( BOARD_ITEM* aItem )
+            {
+                modified.push_back( aItem );
+            },
+            [&]( BOARD_ITEM* aItem )
+            {
+                removed.push_back( aItem );
+            } );
 
     BOOST_CHECK( onOther->GetMembers()[0] == CONSTRAINT_MEMBER( other->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 3 ) );
     BOOST_CHECK( onRect->GetMembers()[1] == CONSTRAINT_MEMBER( rect->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 2 ) );
@@ -1085,8 +1087,7 @@ BOOST_AUTO_TEST_CASE( CardinalRotationRecanonicalizesRectRoles )
     BOOST_CHECK_EQUAL( after[3].pos, VECTOR2I( tl.x, br.y ) );
 
     // Role semantics not corner tracking member resolves to new top-left a different physical corner
-    std::optional<VECTOR2I> v0 =
-            ConstraintAnchorPosition( &board, { rect->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 0 } );
+    std::optional<VECTOR2I> v0 = ConstraintAnchorPosition( &board, { rect->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 0 } );
 
     BOOST_REQUIRE( v0.has_value() );
     BOOST_CHECK_EQUAL( *v0, tl );
@@ -1106,10 +1107,8 @@ BOOST_AUTO_TEST_CASE( NonCardinalRotationKeepsRectVertexBindings )
 
         PCB_DIM_ALIGNED* dim = addAlignedDim( board, before[0].pos, before[1].pos );
 
-        bindEndpoint( board, dim->m_Uuid, CONSTRAINT_ANCHOR::START,
-                      { rect->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 0 } );
-        bindEndpoint( board, dim->m_Uuid, CONSTRAINT_ANCHOR::END,
-                      { rect->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 1 } );
+        bindEndpoint( board, dim->m_Uuid, CONSTRAINT_ANCHOR::START, { rect->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 0 } );
+        bindEndpoint( board, dim->m_Uuid, CONSTRAINT_ANCHOR::END, { rect->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 1 } );
 
         BOOST_CHECK( DimensionEndpointsBound( &board, dim ) );
 
@@ -1133,7 +1132,7 @@ BOOST_AUTO_TEST_CASE( NonCardinalRotationKeepsRectVertexBindings )
                     ConstraintAnchorPosition( &board, { rect->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, i } );
 
             BOOST_REQUIRE( pos.has_value() );
-            BOOST_CHECK_LE( ( *pos - expected ).EuclideanNorm(), 2.0 );   // integer rounding only
+            BOOST_CHECK_LE( ( *pos - expected ).EuclideanNorm(), 2.0 ); // integer rounding only
         }
 
         BOOST_CHECK( DimensionEndpointsBound( &board, dim ) );
@@ -1159,8 +1158,8 @@ BOOST_AUTO_TEST_CASE( RoundedRectNonCardinalRotationDegradesToUnmapped )
 
     PCB_CONSTRAINT* startBinding = bindEndpoint( board, dim->m_Uuid, CONSTRAINT_ANCHOR::START,
                                                  { rect->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 0 } );
-    PCB_CONSTRAINT* endBinding = bindEndpoint( board, dim->m_Uuid, CONSTRAINT_ANCHOR::END,
-                                               { rect->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 1 } );
+    PCB_CONSTRAINT* endBinding =
+            bindEndpoint( board, dim->m_Uuid, CONSTRAINT_ANCHOR::END, { rect->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 1 } );
 
     BOOST_CHECK( DimensionEndpointsBound( &board, dim ) );
 
@@ -1236,7 +1235,10 @@ struct MODE_STAGING
 
     std::function<void( BOARD_ITEM* )> modify()
     {
-        return [this]( BOARD_ITEM* aItem ) { modified.push_back( aItem ); };
+        return [this]( BOARD_ITEM* aItem )
+        {
+            modified.push_back( aItem );
+        };
     }
 
     std::function<void( BOARD_ITEM* )> add()
@@ -1258,7 +1260,7 @@ struct MODE_STAGING
         };
     }
 };
-}
+} // namespace
 
 
 // Value mode derives from board state Driven default Arbitrary on override Driving needs self length
@@ -1276,8 +1278,7 @@ BOOST_AUTO_TEST_CASE( ValueModeDerivation )
 
     PCB_CONSTRAINT* reference = addConstraint(
             board, PCB_CONSTRAINT_TYPE::FIXED_LENGTH,
-            { { dim->m_Uuid, CONSTRAINT_ANCHOR::START }, { dim->m_Uuid, CONSTRAINT_ANCHOR::END } },
-            10.0 * MM );
+            { { dim->m_Uuid, CONSTRAINT_ANCHOR::START }, { dim->m_Uuid, CONSTRAINT_ANCHOR::END } }, 10.0 * MM );
     reference->SetDriving( false );
 
     BOOST_CHECK( FindDimensionLengthConstraint( &board, dim ) == reference );
@@ -1308,18 +1309,15 @@ BOOST_AUTO_TEST_CASE( SetValueModeTransitions )
 
     PCB_DIM_ALIGNED* dim = addAlignedDim( board, { 0, 0 }, { 10 * MM, 0 } );
 
-    bindEndpoint( board, dim->m_Uuid, CONSTRAINT_ANCHOR::START,
-                  { rect->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 0 } );
-    bindEndpoint( board, dim->m_Uuid, CONSTRAINT_ANCHOR::END,
-                  { rect->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 1 } );
+    bindEndpoint( board, dim->m_Uuid, CONSTRAINT_ANCHOR::START, { rect->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 0 } );
+    bindEndpoint( board, dim->m_Uuid, CONSTRAINT_ANCHOR::END, { rect->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 1 } );
 
     BOOST_REQUIRE( DimensionCanDrive( &board, dim ) );
 
     // Driven to Driving creates the self driving length with the seeded value
     MODE_STAGING    toDriving{ .board = board, .modified = {}, .added = {}, .removed = {} };
-    PCB_CONSTRAINT* driving =
-            SetDimensionValueMode( &board, dim, DIM_VALUE_MODE::DRIVING, 12 * MM, std::nullopt,
-                                   toDriving.modify(), toDriving.add(), toDriving.remove() );
+    PCB_CONSTRAINT* driving = SetDimensionValueMode( &board, dim, DIM_VALUE_MODE::DRIVING, 12 * MM, std::nullopt,
+                                                     toDriving.modify(), toDriving.add(), toDriving.remove() );
 
     BOOST_REQUIRE( driving );
     BOOST_CHECK( FindDimensionLengthConstraint( &board, dim ) == driving );
@@ -1334,9 +1332,8 @@ BOOST_AUTO_TEST_CASE( SetValueModeTransitions )
     // Driving to Arbitrary retires the driving length and installs custom text
     MODE_STAGING    toArbitrary{ .board = board, .modified = {}, .added = {}, .removed = {} };
     PCB_CONSTRAINT* result =
-            SetDimensionValueMode( &board, dim, DIM_VALUE_MODE::ARBITRARY, std::nullopt,
-                                   wxString( wxS( "REF" ) ), toArbitrary.modify(), toArbitrary.add(),
-                                   toArbitrary.remove() );
+            SetDimensionValueMode( &board, dim, DIM_VALUE_MODE::ARBITRARY, std::nullopt, wxString( wxS( "REF" ) ),
+                                   toArbitrary.modify(), toArbitrary.add(), toArbitrary.remove() );
 
     BOOST_CHECK( !result );
     BOOST_CHECK( !FindDimensionLengthConstraint( &board, dim ) );
@@ -1346,8 +1343,8 @@ BOOST_AUTO_TEST_CASE( SetValueModeTransitions )
 
     // Arbitrary to Driven just clears the override bindings stay
     MODE_STAGING toDriven{ .board = board, .modified = {}, .added = {}, .removed = {} };
-    SetDimensionValueMode( &board, dim, DIM_VALUE_MODE::DRIVEN, std::nullopt, std::nullopt,
-                           toDriven.modify(), toDriven.add(), toDriven.remove() );
+    SetDimensionValueMode( &board, dim, DIM_VALUE_MODE::DRIVEN, std::nullopt, std::nullopt, toDriven.modify(),
+                           toDriven.add(), toDriven.remove() );
 
     BOOST_CHECK( DimensionValueMode( &board, dim ) == DIM_VALUE_MODE::DRIVEN );
     BOOST_CHECK( !dim->GetOverrideTextEnabled() );
@@ -1365,34 +1362,28 @@ BOOST_AUTO_TEST_CASE( SetValueModeDrivingRejections )
 
     MODE_STAGING staging{ .board = board, .modified = {}, .added = {}, .removed = {} };
 
-    BOOST_CHECK( !SetDimensionValueMode( &board, unbound, DIM_VALUE_MODE::DRIVING, 12 * MM,
-                                         std::nullopt, staging.modify(), staging.add(),
-                                         staging.remove() ) );
+    BOOST_CHECK( !SetDimensionValueMode( &board, unbound, DIM_VALUE_MODE::DRIVING, 12 * MM, std::nullopt,
+                                         staging.modify(), staging.add(), staging.remove() ) );
 
     PCB_SHAPE*       rect = addRect( board, { 0, 0 }, { 10 * MM, 10 * MM } );
     PCB_DIM_ALIGNED* bound = addAlignedDim( board, { 0, 0 }, { 10 * MM, 0 } );
 
-    bindEndpoint( board, bound->m_Uuid, CONSTRAINT_ANCHOR::START,
-                  { rect->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 0 } );
-    bindEndpoint( board, bound->m_Uuid, CONSTRAINT_ANCHOR::END,
-                  { rect->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 1 } );
+    bindEndpoint( board, bound->m_Uuid, CONSTRAINT_ANCHOR::START, { rect->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 0 } );
+    bindEndpoint( board, bound->m_Uuid, CONSTRAINT_ANCHOR::END, { rect->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 1 } );
 
-    BOOST_CHECK( !SetDimensionValueMode( &board, bound, DIM_VALUE_MODE::DRIVING, std::nullopt,
-                                         std::nullopt, staging.modify(), staging.add(),
-                                         staging.remove() ) );
-    BOOST_CHECK( !SetDimensionValueMode( &board, bound, DIM_VALUE_MODE::DRIVING, 0, std::nullopt,
+    BOOST_CHECK( !SetDimensionValueMode( &board, bound, DIM_VALUE_MODE::DRIVING, std::nullopt, std::nullopt,
                                          staging.modify(), staging.add(), staging.remove() ) );
-    BOOST_CHECK( !SetDimensionValueMode( &board, bound, DIM_VALUE_MODE::DRIVING, -5 * MM,
-                                         std::nullopt, staging.modify(), staging.add(),
-                                         staging.remove() ) );
+    BOOST_CHECK( !SetDimensionValueMode( &board, bound, DIM_VALUE_MODE::DRIVING, 0, std::nullopt, staging.modify(),
+                                         staging.add(), staging.remove() ) );
+    BOOST_CHECK( !SetDimensionValueMode( &board, bound, DIM_VALUE_MODE::DRIVING, -5 * MM, std::nullopt,
+                                         staging.modify(), staging.add(), staging.remove() ) );
 
     // A leader never takes a value mode at all
     PCB_DIM_LEADER* leader = new PCB_DIM_LEADER( &board );
     board.Add( leader );
 
-    BOOST_CHECK( !SetDimensionValueMode( &board, leader, DIM_VALUE_MODE::DRIVING, 12 * MM,
-                                         std::nullopt, staging.modify(), staging.add(),
-                                         staging.remove() ) );
+    BOOST_CHECK( !SetDimensionValueMode( &board, leader, DIM_VALUE_MODE::DRIVING, 12 * MM, std::nullopt,
+                                         staging.modify(), staging.add(), staging.remove() ) );
 
     BOOST_CHECK( staging.modified.empty() );
     BOOST_CHECK( staging.added.empty() );
@@ -1410,17 +1401,14 @@ BOOST_AUTO_TEST_CASE( SetValueModeDrivingResolvesGeometry )
     BOARD      board;
     PCB_SHAPE* rect = addRect( board, { 0, 0 }, { 10 * MM, 10 * MM } );
 
-    PCB_DIM_ALIGNED* dim = addAlignedDim( board, { 0, 0 }, { 10 * MM, 0 } );   // TL to TR
+    PCB_DIM_ALIGNED* dim = addAlignedDim( board, { 0, 0 }, { 10 * MM, 0 } ); // TL to TR
 
-    bindEndpoint( board, dim->m_Uuid, CONSTRAINT_ANCHOR::START,
-                  { rect->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 0 } );
-    bindEndpoint( board, dim->m_Uuid, CONSTRAINT_ANCHOR::END,
-                  { rect->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 1 } );
+    bindEndpoint( board, dim->m_Uuid, CONSTRAINT_ANCHOR::START, { rect->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 0 } );
+    bindEndpoint( board, dim->m_Uuid, CONSTRAINT_ANCHOR::END, { rect->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 1 } );
 
     MODE_STAGING    staging{ .board = board, .modified = {}, .added = {}, .removed = {} };
-    PCB_CONSTRAINT* driving =
-            SetDimensionValueMode( &board, dim, DIM_VALUE_MODE::DRIVING, 15 * MM, std::nullopt,
-                                   staging.modify(), staging.add(), staging.remove() );
+    PCB_CONSTRAINT* driving = SetDimensionValueMode( &board, dim, DIM_VALUE_MODE::DRIVING, 15 * MM, std::nullopt,
+                                                     staging.modify(), staging.add(), staging.remove() );
 
     BOOST_REQUIRE( driving );
 
@@ -1430,9 +1418,9 @@ BOOST_AUTO_TEST_CASE( SetValueModeDrivingResolvesGeometry )
     const VECTOR2I tl = rectTopLeft( rect );
     const VECTOR2I br = rectBottomRight( rect );
 
-    BOOST_CHECK_LE( std::abs( ( br.x - tl.x ) - 15 * MM ), 5000 );   // width driven to the value
-    BOOST_CHECK_LE( std::abs( ( br.y - tl.y ) - 10 * MM ), 5000 );   // height untouched
-    BOOST_CHECK_LE( tl.EuclideanNorm(), 5000.0 );                    // pinned TL corner held
+    BOOST_CHECK_LE( std::abs( ( br.x - tl.x ) - 15 * MM ), 5000 ); // width driven to the value
+    BOOST_CHECK_LE( std::abs( ( br.y - tl.y ) - 10 * MM ), 5000 ); // height untouched
+    BOOST_CHECK_LE( tl.EuclideanNorm(), 5000.0 );                  // pinned TL corner held
 
     // Dimension endpoints ride the corners value field text reflects driving length not stale measurement
     BOOST_CHECK_LE( ( dim->GetStart() - tl ).EuclideanNorm(), 5000.0 );
@@ -1450,10 +1438,8 @@ BOOST_AUTO_TEST_CASE( ValueModePropertySurface )
 
     PCB_DIM_ALIGNED* dim = addAlignedDim( board, { 0, 0 }, { 10 * MM, 0 } );
 
-    bindEndpoint( board, dim->m_Uuid, CONSTRAINT_ANCHOR::START,
-                  { rect->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 0 } );
-    bindEndpoint( board, dim->m_Uuid, CONSTRAINT_ANCHOR::END,
-                  { rect->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 1 } );
+    bindEndpoint( board, dim->m_Uuid, CONSTRAINT_ANCHOR::START, { rect->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 0 } );
+    bindEndpoint( board, dim->m_Uuid, CONSTRAINT_ANCHOR::END, { rect->m_Uuid, CONSTRAINT_ANCHOR::VERTEX, 1 } );
 
     PCB_DIM_LEADER* leader = new PCB_DIM_LEADER( &board );
     board.Add( leader );
@@ -1497,8 +1483,8 @@ BOOST_AUTO_TEST_CASE( ValueModePropertySurface )
     dim->ChangeValueMode( DIM_VALUE_MODE::DRIVEN );
 
     MODE_STAGING staging{ .board = board, .modified = {}, .added = {}, .removed = {} };
-    SetDimensionValueMode( &board, dim, DIM_VALUE_MODE::DRIVING, 12 * MM, std::nullopt,
-                           staging.modify(), staging.add(), staging.remove() );
+    SetDimensionValueMode( &board, dim, DIM_VALUE_MODE::DRIVING, 12 * MM, std::nullopt, staging.modify(), staging.add(),
+                           staging.remove() );
 
     BOOST_CHECK( valueProp->Validate( wxAny( wxString( wxS( "0" ) ) ), dim ) );
     BOOST_CHECK( valueProp->Validate( wxAny( wxString( wxS( "-3" ) ) ), dim ) );

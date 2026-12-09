@@ -37,21 +37,25 @@
 
 BOOST_AUTO_TEST_CASE( ERCUnconnectedPinsUsePublishedConnectivity )
 {
-    LOCALE_IO locale;
-    auto& enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
-    SCOPED_SET_RESET restore( enabled, enabled );
-    const std::vector<wxString> fixtures = {
-        "NoConnectOnPin", "NoConnectOnLine", "NoConnectOnLineWithLabel",
-        "NoConnectPinsConnectedByLine", "NoConnectPinsConnectedByLabel", "ground_pin_test_ok",
-        "issue6588", "netlists/multinetclasses/multinetclasses", "issue23840/BusAndVectors"
-    };
+    LOCALE_IO                   locale;
+    auto&                       enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
+    SCOPED_SET_RESET            restore( enabled, enabled );
+    const std::vector<wxString> fixtures = { "NoConnectOnPin",
+                                             "NoConnectOnLine",
+                                             "NoConnectOnLineWithLabel",
+                                             "NoConnectPinsConnectedByLine",
+                                             "NoConnectPinsConnectedByLabel",
+                                             "ground_pin_test_ok",
+                                             "issue6588",
+                                             "netlists/multinetclasses/multinetclasses",
+                                             "issue23840/BusAndVectors" };
 
     for( const wxString& fixture : fixtures )
     {
         BOOST_TEST_CONTEXT( fixture.ToStdString() )
         {
             enabled = false;
-            SETTINGS_MANAGER settings;
+            SETTINGS_MANAGER           settings;
             std::unique_ptr<SCHEMATIC> schematic;
             KI_TEST::LoadSchematic( settings, fixture, schematic );
 
@@ -74,7 +78,7 @@ BOOST_AUTO_TEST_CASE( ERCUnconnectedPinsUsePublishedConnectivity )
             using DIAGNOSTICS = std::map<std::pair<KIID_PATH, KIID>, VECTOR2I>;
             const auto collect = [&]()
             {
-                DIAGNOSTICS diagnostics;
+                DIAGNOSTICS           diagnostics;
                 std::set<SCH_SCREEN*> screens;
 
                 for( const SCH_SHEET_PATH& path : schematic->Hierarchy() )
@@ -89,8 +93,8 @@ BOOST_AUTO_TEST_CASE( ERCUnconnectedPinsUsePublishedConnectivity )
                         auto* marker = static_cast<SCH_MARKER*>( item );
                         markers.push_back( marker );
                         const auto error = std::static_pointer_cast<ERC_ITEM>( marker->GetRCItem() );
-                        auto* pin = dynamic_cast<SCH_PIN*>( schematic->ResolveItem( error->GetMainItemID(), nullptr,
-                                                                                   true ) );
+                        auto*      pin = dynamic_cast<SCH_PIN*>(
+                                schematic->ResolveItem( error->GetMainItemID(), nullptr, true ) );
 
                         if( !pin )
                             continue;
@@ -118,9 +122,10 @@ BOOST_AUTO_TEST_CASE( ERCUnconnectedPinsUsePublishedConnectivity )
 
                 return diagnostics;
             };
-            auto expected = collect();
-            const size_t expectedCount = fixture == "issue6588" ? 1
-                                         : fixture == "netlists/multinetclasses/multinetclasses" ? 12 : 0;
+            auto         expected = collect();
+            const size_t expectedCount = fixture == "issue6588"                                  ? 1
+                                         : fixture == "netlists/multinetclasses/multinetclasses" ? 12
+                                                                                                 : 0;
             BOOST_REQUIRE_EQUAL( expected.size(), expectedCount );
 
             if( fixture == "issue6588" )
@@ -148,15 +153,15 @@ BOOST_AUTO_TEST_CASE( ERCUnconnectedPinsUsePublishedConnectivity )
                 for( const auto& [key, position] : expected )
                 {
                     if( !actual.contains( key ) )
-                        BOOST_TEST_MESSAGE( "Missing pin " << key.second.AsString().ToStdString()
-                                            << " on " << key.first.AsString().ToStdString() );
+                        BOOST_TEST_MESSAGE( "Missing pin " << key.second.AsString().ToStdString() << " on "
+                                                           << key.first.AsString().ToStdString() );
                 }
 
                 for( const auto& [key, position] : actual )
                 {
                     if( !expected.contains( key ) )
-                        BOOST_TEST_MESSAGE( "Extra pin " << key.second.AsString().ToStdString()
-                                            << " on " << key.first.AsString().ToStdString() );
+                        BOOST_TEST_MESSAGE( "Extra pin " << key.second.AsString().ToStdString() << " on "
+                                                         << key.first.AsString().ToStdString() );
                 }
             }
 

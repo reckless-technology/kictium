@@ -59,43 +59,42 @@ struct SCH_PLOT_OPTS
     // Sheet to plot in single-sheet mode; unset plots the schematic's current sheet
     std::optional<SCH_SHEET_PATH> m_sheetPath;
 
-    bool           m_plotHopOver;
-    bool           m_blackAndWhite;
-    int            m_pageSizeSelect;
-    bool           m_useBackgroundColor;
-    bool           m_PDFPropertyPopups;
-    bool           m_PDFHierarchicalLinks;
-    bool           m_PDFMetadata;
-    wxString       m_theme;
+    bool     m_plotHopOver;
+    bool     m_blackAndWhite;
+    int      m_pageSizeSelect;
+    bool     m_useBackgroundColor;
+    bool     m_PDFPropertyPopups;
+    bool     m_PDFHierarchicalLinks;
+    bool     m_PDFMetadata;
+    wxString m_theme;
 
-    wxString       m_outputDirectory;
-    wxString       m_outputFile;
-    wxString       m_variant;
+    wxString m_outputDirectory;
+    wxString m_outputFile;
+    wxString m_variant;
 
     // has meaning only with DXF plotter: set DXF units in DXF file
-    DXF_UNITS      m_DXF_File_Unit;
+    DXF_UNITS m_DXF_File_Unit;
 
-    int            m_pngDPI;
-    bool           m_pngAntialias;
+    int  m_pngDPI;
+    bool m_pngAntialias;
 
     SCH_PLOT_OPTS() :
-        m_plotAll( true ),
-        m_plotDrawingSheet( true ),
-        m_plotHopOver( false ),
-        m_blackAndWhite( false ),
-        m_pageSizeSelect( 0 ),
-        m_useBackgroundColor( true ),
-        m_PDFPropertyPopups( false ),
-        m_PDFHierarchicalLinks( false ),
-        m_PDFMetadata( false ),
-        m_theme(),
-        m_outputDirectory(),
-        m_outputFile(),
-        m_DXF_File_Unit( DXF_UNITS::INCH ),
-        m_pngDPI( DEFAULT_PNG_DPI ),
-        m_pngAntialias( true )
+            m_plotAll( true ),
+            m_plotDrawingSheet( true ),
+            m_plotHopOver( false ),
+            m_blackAndWhite( false ),
+            m_pageSizeSelect( 0 ),
+            m_useBackgroundColor( true ),
+            m_PDFPropertyPopups( false ),
+            m_PDFHierarchicalLinks( false ),
+            m_PDFMetadata( false ),
+            m_theme(),
+            m_outputDirectory(),
+            m_outputFile(),
+            m_DXF_File_Unit( DXF_UNITS::INCH ),
+            m_pngDPI( DEFAULT_PNG_DPI ),
+            m_pngAntialias( true )
     {
-
     }
 };
 
@@ -124,8 +123,8 @@ public:
      * @param aRenderSettings Mandatory object containing render settings for lower level classes.
      * @param aReporter Optional reporter to print messages to.
      */
-    void Plot( PLOT_FORMAT aPlotFormat, const SCH_PLOT_OPTS& aPlotOpts,
-               SCH_RENDER_SETTINGS* aRenderSettings, REPORTER* aReporter = nullptr );
+    void Plot( PLOT_FORMAT aPlotFormat, const SCH_PLOT_OPTS& aPlotOpts, SCH_RENDER_SETTINGS* aRenderSettings,
+               REPORTER* aReporter = nullptr );
 
     /**
      * Get the last output file path, this is mainly intended for PDFs with the open after
@@ -142,42 +141,34 @@ protected:
     /**
      * Return the output filename for formats where the output is a single file.
      */
-    wxFileName getOutputFilenameSingle( const SCH_PLOT_OPTS& aPlotOpts, REPORTER* aReporter,
-                                        const wxString& ext );
+    wxFileName getOutputFilenameSingle( const SCH_PLOT_OPTS& aPlotOpts, REPORTER* aReporter, const wxString& ext );
 
     // PDF
-    void createPDFFile( const SCH_PLOT_OPTS& aPlotOpts, SCH_RENDER_SETTINGS* aRenderSettings,
-                        REPORTER* aReporter );
+    void createPDFFile( const SCH_PLOT_OPTS& aPlotOpts, SCH_RENDER_SETTINGS* aRenderSettings, REPORTER* aReporter );
     void plotOneSheetPDF( PLOTTER* aPlotter, SCH_SCREEN* aScreen, const SCH_PLOT_OPTS& aPlotOpts );
     void setupPlotPagePDF( PLOTTER* aPlotter, SCH_SCREEN* aScreen, const SCH_PLOT_OPTS& aPlotOpts );
 
     // DXF
-    void createDXFFiles( const SCH_PLOT_OPTS& aPlotOpts, SCH_RENDER_SETTINGS* aRenderSettings,
-                         REPORTER* aReporter );
-    bool plotOneSheetDXF( const wxString& aFileName, SCH_SCREEN* aScreen,
-                          RENDER_SETTINGS* aRenderSettings, const VECTOR2I& aPlotOffset,
-                          double aScale, const SCH_PLOT_OPTS& aPlotOpts );
+    void createDXFFiles( const SCH_PLOT_OPTS& aPlotOpts, SCH_RENDER_SETTINGS* aRenderSettings, REPORTER* aReporter );
+    bool plotOneSheetDXF( const wxString& aFileName, SCH_SCREEN* aScreen, RENDER_SETTINGS* aRenderSettings,
+                          const VECTOR2I& aPlotOffset, double aScale, const SCH_PLOT_OPTS& aPlotOpts );
 
 
     // PS
-    void createPSFiles( const SCH_PLOT_OPTS& aPlotOpts, SCH_RENDER_SETTINGS* aRenderSettings,
-                        REPORTER* aReporter );
-    bool plotOneSheetPS( const wxString& aFileName, SCH_SCREEN* aScreen,
-                         RENDER_SETTINGS* aRenderSettings, const PAGE_INFO& aPageInfo,
-                         const VECTOR2I& aPlot0ffset, double aScale,
+    void createPSFiles( const SCH_PLOT_OPTS& aPlotOpts, SCH_RENDER_SETTINGS* aRenderSettings, REPORTER* aReporter );
+    bool plotOneSheetPS( const wxString& aFileName, SCH_SCREEN* aScreen, RENDER_SETTINGS* aRenderSettings,
+                         const PAGE_INFO& aPageInfo, const VECTOR2I& aPlot0ffset, double aScale,
                          const SCH_PLOT_OPTS& aPlotOpts );
 
     // SVG
-    void createSVGFiles( const SCH_PLOT_OPTS& aPlotOpts, SCH_RENDER_SETTINGS* aRenderSettings,
-                         REPORTER* aReporter );
-    bool plotOneSheetSVG( const wxString& aFileName, SCH_SCREEN* aScreen,
-                          RENDER_SETTINGS* aRenderSettings, const SCH_PLOT_OPTS& aPlotOpts );
+    void createSVGFiles( const SCH_PLOT_OPTS& aPlotOpts, SCH_RENDER_SETTINGS* aRenderSettings, REPORTER* aReporter );
+    bool plotOneSheetSVG( const wxString& aFileName, SCH_SCREEN* aScreen, RENDER_SETTINGS* aRenderSettings,
+                          const SCH_PLOT_OPTS& aPlotOpts );
 
     // PNG
-    void createPNGFiles( const SCH_PLOT_OPTS& aPlotOpts, SCH_RENDER_SETTINGS* aRenderSettings,
-                         REPORTER* aReporter );
-    bool plotOneSheetPNG( const wxString& aFileName, SCH_SCREEN* aScreen,
-                          RENDER_SETTINGS* aRenderSettings, const SCH_PLOT_OPTS& aPlotOpts );
+    void createPNGFiles( const SCH_PLOT_OPTS& aPlotOpts, SCH_RENDER_SETTINGS* aRenderSettings, REPORTER* aReporter );
+    bool plotOneSheetPNG( const wxString& aFileName, SCH_SCREEN* aScreen, RENDER_SETTINGS* aRenderSettings,
+                          const SCH_PLOT_OPTS& aPlotOpts );
 
     /**
      * Create a file name with an absolute path name.
@@ -193,9 +184,9 @@ protected:
                                    const wxString& aExtension, REPORTER* aReporter = nullptr );
 
 private:
-    SCHEMATIC*      m_schematic;
-    COLOR_SETTINGS* m_colorSettings;
-    wxString        m_lastOutputFilePath;
+    SCHEMATIC*            m_schematic;
+    COLOR_SETTINGS*       m_colorSettings;
+    wxString              m_lastOutputFilePath;
     std::vector<wxString> m_outputFilePaths;
 };
 

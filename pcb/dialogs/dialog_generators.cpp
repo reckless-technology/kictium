@@ -117,7 +117,7 @@ void DIALOG_GENERATORS::RebuildModels()
     {
         wxWindow* page = m_Notebook->GetPage( i );
 
-        if( dataMap.find(page->GetName()) == dataMap.end() )
+        if( dataMap.find( page->GetName() ) == dataMap.end() )
         {
             toDelete.emplace_back( page->GetName() );
         }
@@ -213,8 +213,7 @@ void DIALOG_GENERATORS::RebuildModels()
             if( name == wxS( "UUID" ) )
                 flags |= wxDATAVIEW_COL_HIDDEN;
 
-            dataView->AppendTextColumn( name, colId, wxDATAVIEW_CELL_INERT, wxCOL_WIDTH_AUTOSIZE,
-                                        wxALIGN_LEFT, flags );
+            dataView->AppendTextColumn( name, colId, wxDATAVIEW_CELL_INERT, wxCOL_WIDTH_AUTOSIZE, wxALIGN_LEFT, flags );
 
             colId++;
         }
@@ -250,8 +249,7 @@ void DIALOG_GENERATORS::RebuildModels()
 
 wxDataViewCtrl* DIALOG_GENERATORS::addPage( const wxString& aName, const wxString& aTitle )
 {
-    wxPanel* panelPage =
-            new wxPanel( m_Notebook, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxTAB_TRAVERSAL );
+    wxPanel* panelPage = new wxPanel( m_Notebook, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxTAB_TRAVERSAL );
 
     panelPage->SetName( aName );
 
@@ -259,8 +257,8 @@ wxDataViewCtrl* DIALOG_GENERATORS::addPage( const wxString& aName, const wxStrin
     bSizerPage1 = new wxBoxSizer( wxVERTICAL );
 
     bSizerPage1->SetMinSize( wxSize( -1, 320 ) );
-    wxDataViewCtrl* dataView = new wxDataViewCtrl( panelPage, wxID_ANY, wxDefaultPosition,
-                                                   wxDefaultSize, wxDV_MULTIPLE | wxDV_ROW_LINES );
+    wxDataViewCtrl* dataView =
+            new wxDataViewCtrl( panelPage, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxDV_MULTIPLE | wxDV_ROW_LINES );
 
     dataView->Bind( wxEVT_DATAVIEW_SELECTION_CHANGED, &DIALOG_GENERATORS::OnItemSelected, this );
     dataView->SetLayoutDirection( wxLayout_LeftToRight );
@@ -309,7 +307,8 @@ void DIALOG_GENERATORS::OnBoardItemAdded( BOARD& aBoard [[maybe_unused]], BOARD_
 }
 
 
-void DIALOG_GENERATORS::OnBoardItemsAdded( BOARD& aBoard [[maybe_unused]], std::vector<BOARD_ITEM*>& aBoardItems [[maybe_unused]] )
+void DIALOG_GENERATORS::OnBoardItemsAdded( BOARD&                    aBoard [[maybe_unused]],
+                                           std::vector<BOARD_ITEM*>& aBoardItems [[maybe_unused]] )
 {
     RebuildModels();
 }
@@ -321,7 +320,8 @@ void DIALOG_GENERATORS::OnBoardItemRemoved( BOARD& aBoard [[maybe_unused]], BOAR
 }
 
 
-void DIALOG_GENERATORS::OnBoardItemsRemoved( BOARD& aBoard [[maybe_unused]], std::vector<BOARD_ITEM*>& aBoardItems [[maybe_unused]] )
+void DIALOG_GENERATORS::OnBoardItemsRemoved( BOARD&                    aBoard [[maybe_unused]],
+                                             std::vector<BOARD_ITEM*>& aBoardItems [[maybe_unused]] )
 {
     RebuildModels();
 }
@@ -333,7 +333,8 @@ void DIALOG_GENERATORS::OnBoardItemChanged( BOARD& aBoard [[maybe_unused]], BOAR
 }
 
 
-void DIALOG_GENERATORS::OnBoardItemsChanged( BOARD& aBoard [[maybe_unused]], std::vector<BOARD_ITEM*>& aBoardItems [[maybe_unused]] )
+void DIALOG_GENERATORS::OnBoardItemsChanged( BOARD&                    aBoard [[maybe_unused]],
+                                             std::vector<BOARD_ITEM*>& aBoardItems [[maybe_unused]] )
 {
     RebuildModels();
 }

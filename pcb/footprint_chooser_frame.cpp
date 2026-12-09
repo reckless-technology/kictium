@@ -61,7 +61,7 @@ static void AddFootprintToHistory( const wxString& aName )
     // Remove duplicates
     for( int ii = (int) s_FootprintHistoryList.GetCount() - 1; ii >= 0; --ii )
     {
-        if( s_FootprintHistoryList[ ii ] == aName )
+        if( s_FootprintHistoryList[ii] == aName )
             s_FootprintHistoryList.RemoveAt( (size_t) ii );
     }
 
@@ -75,23 +75,23 @@ static void AddFootprintToHistory( const wxString& aName )
 
 
 BEGIN_EVENT_TABLE( FOOTPRINT_CHOOSER_FRAME, PCB_BASE_FRAME )
-    EVT_MENU( wxID_CLOSE, FOOTPRINT_CHOOSER_FRAME::closeFootprintChooser )
-    EVT_BUTTON( wxID_OK, FOOTPRINT_CHOOSER_FRAME::OnOK )
-    EVT_BUTTON( wxID_CANCEL, FOOTPRINT_CHOOSER_FRAME::closeFootprintChooser )
-    EVT_PAINT( FOOTPRINT_CHOOSER_FRAME::OnPaint )
+EVT_MENU( wxID_CLOSE, FOOTPRINT_CHOOSER_FRAME::closeFootprintChooser )
+EVT_BUTTON( wxID_OK, FOOTPRINT_CHOOSER_FRAME::OnOK )
+EVT_BUTTON( wxID_CANCEL, FOOTPRINT_CHOOSER_FRAME::closeFootprintChooser )
+EVT_PAINT( FOOTPRINT_CHOOSER_FRAME::OnPaint )
 END_EVENT_TABLE()
 
 
-#define PARENT_STYLE ( wxRESIZE_BORDER | wxSYSTEM_MENU | wxCAPTION | wxCLOSE_BOX | wxCLIP_CHILDREN \
-                       | wxWANTS_CHARS | wxFRAME_NO_TASKBAR | wxFRAME_FLOAT_ON_PARENT )
-#define MODAL_STYLE  ( wxRESIZE_BORDER | wxSYSTEM_MENU | wxCAPTION | wxCLOSE_BOX | wxCLIP_CHILDREN \
-                      | wxWANTS_CHARS | wxFRAME_NO_TASKBAR )
+#define PARENT_STYLE                                                                                                   \
+    ( wxRESIZE_BORDER | wxSYSTEM_MENU | wxCAPTION | wxCLOSE_BOX | wxCLIP_CHILDREN | wxWANTS_CHARS | wxFRAME_NO_TASKBAR \
+      | wxFRAME_FLOAT_ON_PARENT )
+#define MODAL_STYLE                                                                                                    \
+    ( wxRESIZE_BORDER | wxSYSTEM_MENU | wxCAPTION | wxCLOSE_BOX | wxCLIP_CHILDREN | wxWANTS_CHARS | wxFRAME_NO_TASKBAR )
 
 
 FOOTPRINT_CHOOSER_FRAME::FOOTPRINT_CHOOSER_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
-        PCB_BASE_FRAME( aKiway, aParent, FRAME_FOOTPRINT_CHOOSER, _( "Footprint Chooser" ),
-                        wxDefaultPosition, wxDefaultSize, aParent ? PARENT_STYLE : MODAL_STYLE,
-                        FOOTPRINT_CHOOSER_FRAME_NAME ),
+        PCB_BASE_FRAME( aKiway, aParent, FRAME_FOOTPRINT_CHOOSER, _( "Footprint Chooser" ), wxDefaultPosition,
+                        wxDefaultSize, aParent ? PARENT_STYLE : MODAL_STYLE, FOOTPRINT_CHOOSER_FRAME_NAME ),
         m_filterByPinCount( nullptr ),
         m_filterByFPFilters( nullptr ),
         m_boardAdapter(),
@@ -108,7 +108,8 @@ FOOTPRINT_CHOOSER_FRAME::FOOTPRINT_CHOOSER_FRAME( KIWAY* aKiway, wxWindow* aPare
     wxBoxSizer* bottomSizer = new wxBoxSizer( wxVERTICAL );
     wxBoxSizer* frameSizer = new wxBoxSizer( wxVERTICAL );
 
-    m_chooserPanel = new PANEL_FOOTPRINT_CHOOSER( this, this, s_FootprintHistoryList,
+    m_chooserPanel = new PANEL_FOOTPRINT_CHOOSER(
+            this, this, s_FootprintHistoryList,
             // Filter
             [this]( LIB_TREE_NODE& aNode ) -> bool
             {
@@ -134,13 +135,13 @@ FOOTPRINT_CHOOSER_FRAME::FOOTPRINT_CHOOSER_FRAME( KIWAY* aKiway, wxWindow* aPare
     // This board will only be used to hold a footprint for viewing
     GetBoard()->SetBoardUse( BOARD_USE::FPHOLDER );
 
-    build3DCanvas();    // must be called after creating m_chooserPanel
+    build3DCanvas(); // must be called after creating m_chooserPanel
     m_preview3DCanvas->Show( m_show3DMode );
 
     // buttonsSizer contains the BITMAP buttons
     wxBoxSizer* buttonsSizer = new wxBoxSizer( wxHORIZONTAL );
 
-    buttonsSizer->Add( 0, 0, 1, 0, 5 );     // Add spacer to right-align buttons
+    buttonsSizer->Add( 0, 0, 1, 0, 5 ); // Add spacer to right-align buttons
 
 
     m_toggleDescription = new BITMAP_BUTTON( m_bottomPanel, wxID_ANY, wxNullBitmap );
@@ -183,7 +184,7 @@ FOOTPRINT_CHOOSER_FRAME::FOOTPRINT_CHOOSER_FRAME( KIWAY* aKiway, wxWindow* aPare
     sdbSizer->AddButton( cancelButton );
     sdbSizer->Realize();
 
-    buttonsSizer->Add( 20, 0, 0, 0, 5 );     // Add spacer
+    buttonsSizer->Add( 20, 0, 0, 0, 5 ); // Add spacer
     buttonsSizer->Add( sdbSizer, 0, wxALL | wxALIGN_CENTER_VERTICAL, 5 );
     bottomSizer->Add( buttonsSizer, 0, wxEXPAND, 5 );
 
@@ -192,8 +193,7 @@ FOOTPRINT_CHOOSER_FRAME::FOOTPRINT_CHOOSER_FRAME( KIWAY* aKiway, wxWindow* aPare
 
     SetSizer( frameSizer );
 
-    SetTitle( GetTitle() + wxString::Format( _( " (%d items loaded)" ),
-                                             m_chooserPanel->GetItemCount() ) );
+    SetTitle( GetTitle() + wxString::Format( _( " (%d items loaded)" ), m_chooserPanel->GetItemCount() ) );
 
     Layout();
     m_chooserPanel->FinishSetup();
@@ -211,8 +211,8 @@ FOOTPRINT_CHOOSER_FRAME::FOOTPRINT_CHOOSER_FRAME( KIWAY* aKiway, wxWindow* aPare
 
     // Create the manager and dispatcher & route draw panel events to the dispatcher
     m_toolManager = new TOOL_MANAGER;
-    m_toolManager->SetEnvironment( GetBoard(), GetCanvas()->GetView(),
-                                   GetCanvas()->GetViewControls(), GetViewerSettingsBase(), this );
+    m_toolManager->SetEnvironment( GetBoard(), GetCanvas()->GetView(), GetCanvas()->GetViewControls(),
+                                   GetViewerSettingsBase(), this );
     m_actions = new PCB_ACTIONS();
     m_toolDispatcher = new TOOL_DISPATCHER( m_toolManager );
     GetCanvas()->SetEventDispatcher( m_toolDispatcher );
@@ -341,7 +341,7 @@ void FOOTPRINT_CHOOSER_FRAME::quiescePreview()
         if( viewerPanel )
         {
             if( FOOTPRINT_PREVIEW_PANEL* previewPanel =
-                    static_cast<FOOTPRINT_PREVIEW_PANEL*>( viewerPanel->GetPreviewPanel() ) )
+                        static_cast<FOOTPRINT_PREVIEW_PANEL*>( viewerPanel->GetPreviewPanel() ) )
             {
                 previewPanel->GetCanvas()->StopDrawing();
                 previewPanel->GetCanvas()->SetEvtHandlerEnabled( false );
@@ -357,7 +357,7 @@ void FOOTPRINT_CHOOSER_FRAME::onExternalViewer3DEnable( wxCommandEvent& aEvent )
     if( aEvent.IsChecked() )
     {
         if( m_grButton3DView->IsChecked() )
-            Show3DViewerFrame();        // show external 3D viewer
+            Show3DViewerFrame(); // show external 3D viewer
     }
     else if( EDA_3D_VIEWER_FRAME* viewer3D = GetOur3DViewerFrame() )
     {
@@ -371,7 +371,7 @@ void FOOTPRINT_CHOOSER_FRAME::onExternalViewer3DEnable( wxCommandEvent& aEvent )
 
 void FOOTPRINT_CHOOSER_FRAME::Show3DViewerFrame()
 {
-    bool do_reload_board = true;    // reload board flag
+    bool do_reload_board = true; // reload board flag
 
     // At EDA_3D_VIEWER_FRAME creation, the current board is loaded, so disable loading
     // the current board if the 3D frame is not yet created
@@ -391,7 +391,7 @@ void FOOTPRINT_CHOOSER_FRAME::Show3DViewerFrame()
 
 void FOOTPRINT_CHOOSER_FRAME::Update3DView( bool aMarkDirty, bool aRefresh, const wxString* aTitle [[maybe_unused]] )
 {
-    LIB_ID fpID = m_chooserPanel->GetSelectedLibId();
+    LIB_ID   fpID = m_chooserPanel->GetSelectedLibId();
     wxString footprintName;
 
     if( fpID.IsValid() )
@@ -436,28 +436,27 @@ bool FOOTPRINT_CHOOSER_FRAME::filterFootprint( LIB_TREE_NODE& aNode )
         return !filterByPinCount() && !filterByFPFilters();
     }
 
-    auto patternMatch =
-            []( LIB_ID& id, std::vector<std::unique_ptr<EDA_PATTERN_MATCH>>& filters ) -> bool
-            {
-                // The matching is case insensitive
-                wxString name;
+    auto patternMatch = []( LIB_ID& id, std::vector<std::unique_ptr<EDA_PATTERN_MATCH>>& filters ) -> bool
+    {
+        // The matching is case insensitive
+        wxString name;
 
-                for( const std::unique_ptr<EDA_PATTERN_MATCH>& filter : filters )
-                {
-                    name.Empty();
+        for( const std::unique_ptr<EDA_PATTERN_MATCH>& filter : filters )
+        {
+            name.Empty();
 
-                    // If the filter contains a ':' then include the library name in the pattern
-                    if( filter->GetPattern().Contains( wxS( ":" ) ) )
-                        name = id.GetUniStringLibNickname().Lower() + wxS( ":" );
+            // If the filter contains a ':' then include the library name in the pattern
+            if( filter->GetPattern().Contains( wxS( ":" ) ) )
+                name = id.GetUniStringLibNickname().Lower() + wxS( ":" );
 
-                    name += id.GetUniStringLibItemName().Lower();
+            name += id.GetUniStringLibItemName().Lower();
 
-                    if( filter->Find( name ) )
-                        return true;
-                }
+            if( filter->Find( name ) )
+                return true;
+        }
 
-                return false;
-            };
+        return false;
+    };
 
     if( m_pinCount > 0 && filterByPinCount() )
     {
@@ -498,7 +497,7 @@ WINDOW_SETTINGS* FOOTPRINT_CHOOSER_FRAME::GetWindowSettings( APP_SETTINGS_BASE* 
         return &cvpcb_cfg->m_FootprintViewer;
 
     wxFAIL_MSG( wxT( "FOOTPRINT_CHOOSER not running with PCBNEW_SETTINGS or CVPCB_SETTINGS" ) );
-    return &aCfg->m_Window;     // non-null fail-safe
+    return &aCfg->m_Window; // non-null fail-safe
 }
 
 
@@ -543,7 +542,7 @@ void FOOTPRINT_CHOOSER_FRAME::KiwayMailIn( KIWAY_MAIL_EVENT& mail )
             wxLogTrace( "FOOTPRINT_CHOOSER", wxS( "First line entries=%u" ), (unsigned) tokens.size() );
 
             for( const wxString& pin : tokens )
-                pinNames[ pin.BeforeFirst( ' ' ) ] = pin.AfterFirst( ' ' );
+                pinNames[pin.BeforeFirst( ' ' )] = pin.AfterFirst( ' ' );
 
             m_pinCount = (int) pinNames.size();
 
@@ -578,10 +577,10 @@ void FOOTPRINT_CHOOSER_FRAME::KiwayMailIn( KIWAY_MAIL_EVENT& mail )
                 m_filterByFPFilters = new wxCheckBox( filtersWindow, wxID_ANY, msg );
 
                 m_filterByFPFilters->Bind( wxEVT_CHECKBOX,
-                        [&]( wxCommandEvent& evt [[maybe_unused]] )
-                        {
-                            m_chooserPanel->Regenerate();
-                        } );
+                                           [&]( wxCommandEvent& evt [[maybe_unused]] )
+                                           {
+                                               m_chooserPanel->Regenerate();
+                                           } );
 
                 if( PCBNEW_SETTINGS* cfg = dynamic_cast<PCBNEW_SETTINGS*>( Kiface().KifaceSettings() ) )
                 {
@@ -589,7 +588,7 @@ void FOOTPRINT_CHOOSER_FRAME::KiwayMailIn( KIWAY_MAIL_EVENT& mail )
                     needRegen = cfg->m_FootprintChooser.use_fp_filters;
                 }
 
-                m_chooserPanel->GetFiltersSizer()->Add( m_filterByFPFilters, 0, wxEXPAND|wxBOTTOM, 4 );
+                m_chooserPanel->GetFiltersSizer()->Add( m_filterByFPFilters, 0, wxEXPAND | wxBOTTOM, 4 );
             }
 
             m_filterByFPFilters->SetLabel( msg );
@@ -610,10 +609,10 @@ void FOOTPRINT_CHOOSER_FRAME::KiwayMailIn( KIWAY_MAIL_EVENT& mail )
                 m_filterByPinCount = new wxCheckBox( filtersWindow, wxID_ANY, msg );
 
                 m_filterByPinCount->Bind( wxEVT_CHECKBOX,
-                        [&]( wxCommandEvent& evt [[maybe_unused]] )
-                        {
-                            m_chooserPanel->Regenerate();
-                        } );
+                                          [&]( wxCommandEvent& evt [[maybe_unused]] )
+                                          {
+                                              m_chooserPanel->Regenerate();
+                                          } );
 
                 if( PCBNEW_SETTINGS* cfg = dynamic_cast<PCBNEW_SETTINGS*>( Kiface().KifaceSettings() ) )
                 {
@@ -621,7 +620,7 @@ void FOOTPRINT_CHOOSER_FRAME::KiwayMailIn( KIWAY_MAIL_EVENT& mail )
                     needRegen = needRegen || cfg->m_FootprintChooser.filter_on_pin_count;
                 }
 
-                m_chooserPanel->GetFiltersSizer()->Add( m_filterByPinCount, 0, wxEXPAND|wxBOTTOM, 4 );
+                m_chooserPanel->GetFiltersSizer()->Add( m_filterByPinCount, 0, wxEXPAND | wxBOTTOM, 4 );
             }
 
             m_filterByPinCount->SetLabel( msg );
@@ -648,15 +647,15 @@ void FOOTPRINT_CHOOSER_FRAME::KiwayMailIn( KIWAY_MAIL_EVENT& mail )
         break;
     }
 
-    default:
-        break;
+    default: break;
     }
 }
 
 
 BOARD_ITEM_CONTAINER* FOOTPRINT_CHOOSER_FRAME::GetModel() const
 {
-    return static_cast<FOOTPRINT_PREVIEW_PANEL*>( m_chooserPanel->GetViewerPanel()->GetPreviewPanel() )->GetCurrentFootprint();
+    return static_cast<FOOTPRINT_PREVIEW_PANEL*>( m_chooserPanel->GetViewerPanel()->GetPreviewPanel() )
+            ->GetCurrentFootprint();
 }
 
 
@@ -686,14 +685,14 @@ void FOOTPRINT_CHOOSER_FRAME::SetPosition( const wxPoint& aNewPosition )
 
 bool FOOTPRINT_CHOOSER_FRAME::Show( bool show )
 {
-    bool  ret;
+    bool ret;
 
     // Show or hide the window.  If hiding, save current position and size.
     // If showing, use previous position and size.
     if( show )
     {
 #ifndef __WINDOWS__
-        PCB_BASE_FRAME::Raise();  // Needed on OS X and some other window managers (i.e. Unity)
+        PCB_BASE_FRAME::Raise(); // Needed on OS X and some other window managers (i.e. Unity)
 #endif
         ret = PCB_BASE_FRAME::Show( show );
 
@@ -704,8 +703,7 @@ bool FOOTPRINT_CHOOSER_FRAME::Show( bool show )
         {
             SetSize( savedDialogRect.GetPosition().x, savedDialogRect.GetPosition().y,
                      std::max( wxWindow::GetSize().x, savedDialogRect.GetSize().x ),
-                     std::max( wxWindow::GetSize().y, savedDialogRect.GetSize().y ),
-                     0 );
+                     std::max( wxWindow::GetSize().y, savedDialogRect.GetSize().y ), 0 );
         }
 
         // Be sure that the dialog appears in a visible area
@@ -785,15 +783,14 @@ void FOOTPRINT_CHOOSER_FRAME::build3DCanvas()
     BOARD* dummyBoard = GetBoard();
     m_boardAdapter.SetBoard( dummyBoard );
     m_boardAdapter.m_IsBoardView = false;
-    m_boardAdapter.m_IsPreviewer = true;   // Force display 3D models, regardless the 3D viewer options
+    m_boardAdapter.m_IsPreviewer = true; // Force display 3D models, regardless the 3D viewer options
 
     m_boardAdapter.m_Cfg = GetAppSettings<EDA_3D_VIEWER_SETTINGS>( "3d_viewer" );
 
     // Build the 3D canvas
     m_preview3DCanvas = new EDA_3D_CANVAS( m_chooserPanel->m_RightPanel,
-                                           OGL_ATT_LIST::GetAttributesList( ANTIALIASING_MODE::AA_8X ),
-                                           m_boardAdapter, m_currentCamera,
-                                           PROJECT_PCB::Get3DCacheManager( &Prj() ) );
+                                           OGL_ATT_LIST::GetAttributesList( ANTIALIASING_MODE::AA_8X ), m_boardAdapter,
+                                           m_currentCamera, PROJECT_PCB::Get3DCacheManager( &Prj() ) );
 
     m_chooserPanel->m_RightPanelSizer->Add( m_preview3DCanvas, 1, wxEXPAND, 5 );
     m_chooserPanel->m_RightPanel->Layout();

@@ -72,11 +72,11 @@ BOOST_AUTO_TEST_CASE( GammaScreenRoundTrip )
 BOOST_AUTO_TEST_CASE( ZoomAboutPointKeepsGamma )
 {
     // the gamma under the cursor must stay fixed while zooming
-    double      baseRadius = 250.0;
-    double      oldZoom = 2.0;
-    double      newZoom = 5.0;
-    wxPoint     center( 400, 300 );
-    wxPoint     pos( 520, 180 );
+    double  baseRadius = 250.0;
+    double  oldZoom = 2.0;
+    double  newZoom = 5.0;
+    wxPoint center( 400, 300 );
+    wxPoint pos( 520, 180 );
 
     SMITH_VIEW view;
     view.center = center;

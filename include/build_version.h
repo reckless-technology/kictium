@@ -221,7 +221,6 @@ KICOMMON_API wxString GetBugReportUrl( const wxString& aEscapedBody );
  * @param aHtml = true to use a minimal HTML format, false for plan text
  * @return the version info string
  */
-KICOMMON_API wxString GetVersionInfoData( const wxString& aTitle, bool aHtml = false,
-                                          bool aBrief = false );
+KICOMMON_API wxString GetVersionInfoData( const wxString& aTitle, bool aHtml = false, bool aBrief = false );
 
-#endif  // KICAD_BUILD_VERSION_H
+#endif // KICAD_BUILD_VERSION_H

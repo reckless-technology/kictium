@@ -50,5 +50,3 @@ private:
 private:
     SCH_EDIT_FRAME* m_parent;
 };
-
-

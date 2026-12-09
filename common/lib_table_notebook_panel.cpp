@@ -39,33 +39,33 @@ LIB_TABLE_NOTEBOOK_PANEL::~LIB_TABLE_NOTEBOOK_PANEL()
 void LIB_TABLE_NOTEBOOK_PANEL::AddTable( wxAuiNotebook* aNotebook, const wxString& aTitle, bool aClosable )
 {
     LIB_TABLE_NOTEBOOK_PANEL* panel = new LIB_TABLE_NOTEBOOK_PANEL( aNotebook, wxID_ANY );
-   	wxBoxSizer*               sizer = new wxBoxSizer( wxVERTICAL );
+    wxBoxSizer*               sizer = new wxBoxSizer( wxVERTICAL );
     WX_GRID*                  grid = new WX_GRID( panel, wxID_ANY );
 
-   	// Grid
-   	grid->CreateGrid( 1, 7 );
-   	grid->EnableGridLines( true );
-   	grid->SetMargins( 0, 0 );
+    // Grid
+    grid->CreateGrid( 1, 7 );
+    grid->EnableGridLines( true );
+    grid->SetMargins( 0, 0 );
     grid->SetSelectionMode( wxGrid::wxGridSelectRows );
 
-   	// Columns
-   	grid->SetColSize( 0, 30 );
-   	grid->SetColSize( 1, 48 );
-   	grid->SetColSize( 2, 48 );
-   	grid->SetColSize( 3, 240 );
-   	grid->SetColSize( 4, 100 );
-   	grid->SetColSize( 5, 80 );
-   	grid->SetColSize( 6, 240 );
-   	grid->SetColLabelSize( 22 );
-   	grid->SetColLabelAlignment( wxALIGN_CENTER, wxALIGN_CENTER );
+    // Columns
+    grid->SetColSize( 0, 30 );
+    grid->SetColSize( 1, 48 );
+    grid->SetColSize( 2, 48 );
+    grid->SetColSize( 3, 240 );
+    grid->SetColSize( 4, 100 );
+    grid->SetColSize( 5, 80 );
+    grid->SetColSize( 6, 240 );
+    grid->SetColLabelSize( 22 );
+    grid->SetColLabelAlignment( wxALIGN_CENTER, wxALIGN_CENTER );
 
-   	// Rows
-   	grid->EnableDragRowSize( false );
-   	grid->SetRowLabelSize( 0 );
-   	grid->SetRowLabelAlignment( wxALIGN_CENTER, wxALIGN_CENTER );
+    // Rows
+    grid->EnableDragRowSize( false );
+    grid->SetRowLabelSize( 0 );
+    grid->SetRowLabelAlignment( wxALIGN_CENTER, wxALIGN_CENTER );
 
-   	// Cell Defaults
-   	grid->SetDefaultCellAlignment( wxALIGN_LEFT, wxALIGN_CENTER );
+    // Cell Defaults
+    grid->SetDefaultCellAlignment( wxALIGN_LEFT, wxALIGN_CENTER );
 
     grid->DisableColResize( COL_STATUS );
     grid->DisableColResize( COL_VISIBLE );
@@ -74,12 +74,12 @@ void LIB_TABLE_NOTEBOOK_PANEL::AddTable( wxAuiNotebook* aNotebook, const wxStrin
     grid->AutoSizeColumn( COL_VISIBLE, true );
     grid->AutoSizeColumn( COL_ENABLED, true );
 
-    sizer->Add( grid, 1, wxALL|wxEXPAND, 5 );
+    sizer->Add( grid, 1, wxALL | wxEXPAND, 5 );
 
     panel->SetSizer( sizer );
     panel->SetClosable( aClosable );
-   	panel->Layout();
-   	sizer->Fit( panel );
+    panel->Layout();
+    sizer->Fit( panel );
 
     grid->Bind( wxEVT_GRID_CELL_CHANGING, &LIB_TABLE_NOTEBOOK_PANEL::onGridCellChanging, panel );
 
@@ -140,7 +140,7 @@ bool LIB_TABLE_NOTEBOOK_PANEL::TableModified()
         for( size_t i = 0; i < table.Rows().size(); ++i )
         {
             const LIBRARY_TABLE_ROW& current = table.Rows()[i];
-            const LIBRARY_TABLE_ROW& source  = sourceTable->Rows()[i];
+            const LIBRARY_TABLE_ROW& source = sourceTable->Rows()[i];
 
             if( current.Disabled() != source.Disabled() || current.Hidden() != source.Hidden() )
                 return true;
@@ -155,8 +155,8 @@ bool LIB_TABLE_NOTEBOOK_PANEL::TableModified()
 
 void LIB_TABLE_NOTEBOOK_PANEL::onGridCellChanging( wxGridEvent& aEvent )
 {
-    int      row = aEvent.GetRow();
-    int      col = aEvent.GetCol();
+    int row = aEvent.GetRow();
+    int col = aEvent.GetCol();
 
     if( col == COL_URI || col == COL_TYPE || col == COL_OPTIONS )
     {
@@ -203,8 +203,8 @@ bool LIB_TABLE_NOTEBOOK_PANEL::SaveTable()
     table.Save().map_error(
             [&]( const LIBRARY_ERROR& aError )
             {
-                wxMessageBox( _( "Error saving nested library table:\n\n" ) + aError.message,
-                              _( "File Save Error" ), wxOK | wxICON_ERROR );
+                wxMessageBox( _( "Error saving nested library table:\n\n" ) + aError.message, _( "File Save Error" ),
+                              wxOK | wxICON_ERROR );
 
                 retVal = false;
             } );
@@ -218,7 +218,7 @@ bool LIB_TABLE_NOTEBOOK_PANEL::SaveTable()
 
 bool LIB_TABLE_NOTEBOOK_PANEL::SaveOverrides()
 {
-    LIBRARY_TABLE& table     = GetModel()->Table();
+    LIBRARY_TABLE& table = GetModel()->Table();
     wxString       tablePath = table.Path();
 
     LIBRARY_MANAGER& libMgr = Pgm().GetLibraryManager();
@@ -254,4 +254,3 @@ bool LIB_TABLE_NOTEBOOK_PANEL::GetCanClose()
 
     return true;
 }
-

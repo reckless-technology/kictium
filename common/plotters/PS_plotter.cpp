@@ -25,7 +25,7 @@
 
 #include <convert_basic_shapes_to_polygon.h>
 #include <macros.h>
-#include <math/util.h>      // for KiROUND
+#include <math/util.h> // for KiROUND
 #include <geometry/shape_rect.h>
 #include <string_utils.h>
 #include <text_eval/text_eval_wrapper.h>
@@ -87,8 +87,8 @@ void PSLIKE_PLOTTER::SetColor( const COLOR4D& color )
 }
 
 
-void PSLIKE_PLOTTER::FlashPadOval( const VECTOR2I& aPadPos, const VECTOR2I& aSize,
-                                   const EDA_ANGLE& aPadOrient, void* aData )
+void PSLIKE_PLOTTER::FlashPadOval( const VECTOR2I& aPadPos, const VECTOR2I& aSize, const EDA_ANGLE& aPadOrient,
+                                   void* aData )
 {
     wxCHECK2( m_outputFile, return );
 
@@ -119,11 +119,11 @@ void PSLIKE_PLOTTER::FlashPadCircle( const VECTOR2I& aPadPos, int aDiameter, voi
 }
 
 
-void PSLIKE_PLOTTER::FlashPadRect( const VECTOR2I& aPadPos, const VECTOR2I& aSize,
-                                   const EDA_ANGLE& aPadOrient, void* aData )
+void PSLIKE_PLOTTER::FlashPadRect( const VECTOR2I& aPadPos, const VECTOR2I& aSize, const EDA_ANGLE& aPadOrient,
+                                   void* aData )
 {
     std::vector<VECTOR2I> cornerList;
-    VECTOR2I size( aSize );
+    VECTOR2I              size( aSize );
     cornerList.reserve( 4 );
 
     int dx = size.x / 2;
@@ -140,8 +140,7 @@ void PSLIKE_PLOTTER::FlashPadRect( const VECTOR2I& aPadPos, const VECTOR2I& aSiz
     corner.y = aPadPos.y - dy;
     cornerList.push_back( corner );
     corner.x = aPadPos.x + dx;
-    corner.y = aPadPos.y + dy,
-    cornerList.push_back( corner );
+    corner.y = aPadPos.y + dy, cornerList.push_back( corner );
 
     for( unsigned ii = 0; ii < cornerList.size(); ii++ )
         RotatePoint( cornerList[ii], aPadPos, aPadOrient );
@@ -152,12 +151,12 @@ void PSLIKE_PLOTTER::FlashPadRect( const VECTOR2I& aPadPos, const VECTOR2I& aSiz
 }
 
 
-void PSLIKE_PLOTTER::FlashPadRoundRect( const VECTOR2I& aPadPos, const VECTOR2I& aSize,
-                                        int aCornerRadius, const EDA_ANGLE& aOrient, void* aData )
+void PSLIKE_PLOTTER::FlashPadRoundRect( const VECTOR2I& aPadPos, const VECTOR2I& aSize, int aCornerRadius,
+                                        const EDA_ANGLE& aOrient, void* aData )
 {
     SHAPE_POLY_SET outline;
-    TransformRoundChamferedRectToPolygon( outline, aPadPos, aSize, aOrient, aCornerRadius, 0.0, 0,
-                                          0, GetPlotterArcHighDef(), ERROR_INSIDE );
+    TransformRoundChamferedRectToPolygon( outline, aPadPos, aSize, aOrient, aCornerRadius, 0.0, 0, 0,
+                                          GetPlotterArcHighDef(), ERROR_INSIDE );
 
     std::vector<VECTOR2I> cornerList;
 
@@ -176,8 +175,7 @@ void PSLIKE_PLOTTER::FlashPadRoundRect( const VECTOR2I& aPadPos, const VECTOR2I&
 
 
 void PSLIKE_PLOTTER::FlashPadCustom( const VECTOR2I& aPadPos [[maybe_unused]], const VECTOR2I& aSize [[maybe_unused]],
-                                     const EDA_ANGLE& aOrient [[maybe_unused]], SHAPE_POLY_SET* aPolygons,
-                                     void* aData )
+                                     const EDA_ANGLE& aOrient [[maybe_unused]], SHAPE_POLY_SET* aPolygons, void* aData )
 {
     std::vector<VECTOR2I> cornerList;
 
@@ -197,8 +195,8 @@ void PSLIKE_PLOTTER::FlashPadCustom( const VECTOR2I& aPadPos [[maybe_unused]], c
 }
 
 
-void PSLIKE_PLOTTER::FlashPadTrapez( const VECTOR2I& aPadPos, const VECTOR2I* aCorners,
-                                     const EDA_ANGLE& aPadOrient, void* aData )
+void PSLIKE_PLOTTER::FlashPadTrapez( const VECTOR2I& aPadPos, const VECTOR2I* aCorners, const EDA_ANGLE& aPadOrient,
+                                     void* aData )
 {
     static std::vector<VECTOR2I> cornerList;
     cornerList.clear();
@@ -217,8 +215,9 @@ void PSLIKE_PLOTTER::FlashPadTrapez( const VECTOR2I& aPadPos, const VECTOR2I* aC
 }
 
 
-void PSLIKE_PLOTTER::FlashRegularPolygon( const VECTOR2I& aShapePos [[maybe_unused]], int aRadius [[maybe_unused]], int aCornerCount [[maybe_unused]],
-                                          const EDA_ANGLE& aOrient [[maybe_unused]], void* aData [[maybe_unused]] )
+void PSLIKE_PLOTTER::FlashRegularPolygon( const VECTOR2I& aShapePos [[maybe_unused]], int aRadius [[maybe_unused]],
+                                          int aCornerCount [[maybe_unused]], const EDA_ANGLE& aOrient [[maybe_unused]],
+                                          void* aData [[maybe_unused]] )
 {
     // Do nothing
     wxASSERT( 0 );
@@ -239,18 +238,14 @@ std::string PSLIKE_PLOTTER::encodeStringForPlotter( const wxString& aUnicode )
 
         if( ch < 256 )
         {
-            switch (ch)
+            switch( ch )
             {
             // These characters must be escaped
             case '(':
             case ')':
-            case '\\':
-                converted += '\\';
-                KI_FALLTHROUGH;
+            case '\\': converted += '\\'; KI_FALLTHROUGH;
 
-            default:
-                converted += ch;
-                break;
+            default: converted += ch; break;
             }
         }
     }
@@ -261,14 +256,12 @@ std::string PSLIKE_PLOTTER::encodeStringForPlotter( const wxString& aUnicode )
 }
 
 
-int PSLIKE_PLOTTER::returnPostscriptTextWidth( const wxString& aText, int aXSize,
-                                               bool aItalic, bool aBold )
+int PSLIKE_PLOTTER::returnPostscriptTextWidth( const wxString& aText, int aXSize, bool aItalic, bool aBold )
 {
-    const double *width_table = aBold ? ( aItalic ? hvbo_widths : hvb_widths )
-                                      : ( aItalic ? hvo_widths : hv_widths );
-    double tally = 0;
+    const double* width_table = aBold ? ( aItalic ? hvbo_widths : hvb_widths ) : ( aItalic ? hvo_widths : hv_widths );
+    double        tally = 0;
 
-    for( wchar_t asciiCode : aText)
+    for( wchar_t asciiCode : aText )
     {
         // Skip the negation marks and untabled points.
         if( asciiCode < 256 )
@@ -280,8 +273,7 @@ int PSLIKE_PLOTTER::returnPostscriptTextWidth( const wxString& aText, int aXSize
 }
 
 
-void PS_PLOTTER::SetViewport( const VECTOR2I& aOffset, double aIusPerDecimil,
-                              double aScale, bool aMirror )
+void PS_PLOTTER::SetViewport( const VECTOR2I& aOffset, double aIusPerDecimil, double aScale, bool aMirror )
 {
     wxASSERT( !m_outputFile );
     m_plotMirror = aMirror;
@@ -297,24 +289,12 @@ void PS_PLOTTER::SetViewport( const VECTOR2I& aOffset, double aIusPerDecimil,
 }
 
 
-void PSLIKE_PLOTTER::computeTextParameters( const VECTOR2I&          aPos,
-                                            const wxString&          aText,
-                                            const EDA_ANGLE&         aOrient,
-                                            const VECTOR2I&          aSize,
-                                            bool                     aMirror,
-                                            enum GR_TEXT_H_ALIGN_T   aH_justify,
-                                            enum GR_TEXT_V_ALIGN_T   aV_justify,
-                                            int                      aWidth [[maybe_unused]],
-                                            bool                     aItalic,
-                                            bool                     aBold,
-                                            double                   *wideningFactor,
-                                            double                   *ctm_a,
-                                            double                   *ctm_b,
-                                            double                   *ctm_c,
-                                            double                   *ctm_d,
-                                            double                   *ctm_e,
-                                            double                   *ctm_f,
-                                            double                   *heightFactor )
+void PSLIKE_PLOTTER::computeTextParameters( const VECTOR2I& aPos, const wxString& aText, const EDA_ANGLE& aOrient,
+                                            const VECTOR2I& aSize, bool aMirror, enum GR_TEXT_H_ALIGN_T aH_justify,
+                                            enum GR_TEXT_V_ALIGN_T aV_justify, int aWidth [[maybe_unused]],
+                                            bool aItalic, bool aBold, double* wideningFactor, double* ctm_a,
+                                            double* ctm_b, double* ctm_c, double* ctm_d, double* ctm_e, double* ctm_f,
+                                            double* heightFactor )
 {
     // Compute the starting position (compensated for alignment)
     VECTOR2I start_pos = aPos;
@@ -327,21 +307,17 @@ void PSLIKE_PLOTTER::computeTextParameters( const VECTOR2I&          aPos,
     switch( aH_justify )
     {
     case GR_TEXT_H_ALIGN_CENTER: dx = -tw / 2; break;
-    case GR_TEXT_H_ALIGN_RIGHT:  dx = -tw;     break;
-    case GR_TEXT_H_ALIGN_LEFT:   dx = 0;       break;
-    case GR_TEXT_H_ALIGN_INDETERMINATE:
-        wxFAIL_MSG( wxT( "Indeterminate state legal only in dialogs." ) );
-        break;
+    case GR_TEXT_H_ALIGN_RIGHT: dx = -tw; break;
+    case GR_TEXT_H_ALIGN_LEFT: dx = 0; break;
+    case GR_TEXT_H_ALIGN_INDETERMINATE: wxFAIL_MSG( wxT( "Indeterminate state legal only in dialogs." ) ); break;
     }
 
     switch( aV_justify )
     {
     case GR_TEXT_V_ALIGN_CENTER: dy = th / 2; break;
-    case GR_TEXT_V_ALIGN_TOP:    dy = th;     break;
-    case GR_TEXT_V_ALIGN_BOTTOM: dy = 0;      break;
-    case GR_TEXT_V_ALIGN_INDETERMINATE:
-        wxFAIL_MSG( wxT( "Indeterminate state legal only in dialogs." ) );
-        break;
+    case GR_TEXT_V_ALIGN_TOP: dy = th; break;
+    case GR_TEXT_V_ALIGN_BOTTOM: dy = 0; break;
+    case GR_TEXT_V_ALIGN_INDETERMINATE: wxFAIL_MSG( wxT( "Indeterminate state legal only in dialogs." ) ); break;
     }
 
     RotatePoint( &dx, &dy, aOrient );
@@ -420,43 +396,34 @@ void PS_PLOTTER::SetDash( int aLineWidth, LINE_STYLE aLineStyle )
     switch( aLineStyle )
     {
     case LINE_STYLE::DASH:
-        fmt::print( m_outputFile, "[{} {}] 0 setdash\n",
-                    (int) GetDashMarkLenIU( aLineWidth ),
+        fmt::print( m_outputFile, "[{} {}] 0 setdash\n", (int) GetDashMarkLenIU( aLineWidth ),
                     (int) GetDashGapLenIU( aLineWidth ) );
         break;
 
     case LINE_STYLE::DOT:
-        fmt::print( m_outputFile, "[{} {}] 0 setdash\n",
-                    (int) GetDotMarkLenIU( aLineWidth ),
+        fmt::print( m_outputFile, "[{} {}] 0 setdash\n", (int) GetDotMarkLenIU( aLineWidth ),
                     (int) GetDashGapLenIU( aLineWidth ) );
         break;
 
     case LINE_STYLE::DASHDOT:
-        fmt::print( m_outputFile, "[{} {} {} {}] 0 setdash\n",
-                    (int) GetDashMarkLenIU( aLineWidth ),
-                    (int) GetDashGapLenIU( aLineWidth ),
-                    (int) GetDotMarkLenIU( aLineWidth ),
+        fmt::print( m_outputFile, "[{} {} {} {}] 0 setdash\n", (int) GetDashMarkLenIU( aLineWidth ),
+                    (int) GetDashGapLenIU( aLineWidth ), (int) GetDotMarkLenIU( aLineWidth ),
                     (int) GetDashGapLenIU( aLineWidth ) );
         break;
 
     case LINE_STYLE::DASHDOTDOT:
-        fmt::print( m_outputFile, "[{} {} {} {} {} {}] 0 setdash\n",
-                    (int) GetDashMarkLenIU( aLineWidth ),
-                    (int) GetDashGapLenIU( aLineWidth ),
-                    (int) GetDotMarkLenIU( aLineWidth ),
-                    (int) GetDashGapLenIU( aLineWidth ),
-                    (int) GetDotMarkLenIU( aLineWidth ),
+        fmt::print( m_outputFile, "[{} {} {} {} {} {}] 0 setdash\n", (int) GetDashMarkLenIU( aLineWidth ),
+                    (int) GetDashGapLenIU( aLineWidth ), (int) GetDotMarkLenIU( aLineWidth ),
+                    (int) GetDashGapLenIU( aLineWidth ), (int) GetDotMarkLenIU( aLineWidth ),
                     (int) GetDashGapLenIU( aLineWidth ) );
         break;
 
-    default:
-        fmt::print( m_outputFile, "solidline\n" );
+    default: fmt::print( m_outputFile, "solidline\n" );
     }
 }
 
 
-void PS_PLOTTER::Rect( const VECTOR2I& p1, const VECTOR2I& p2, FILL_T fill, int width,
-                       int aCornerRadius )
+void PS_PLOTTER::Rect( const VECTOR2I& p1, const VECTOR2I& p2, FILL_T fill, int width, int aCornerRadius )
 {
     SetCurrentLineWidth( width );
 
@@ -476,12 +443,8 @@ void PS_PLOTTER::Rect( const VECTOR2I& p1, const VECTOR2I& p2, FILL_T fill, int 
     VECTOR2D p1_dev = userToDeviceCoordinates( p1 );
     VECTOR2D p2_dev = userToDeviceCoordinates( p2 );
 
-    fmt::print( m_outputFile, "{:g} {:g} {:g} {:g} rect{}\n",
-                p1_dev.x,
-                p1_dev.y,
-                p2_dev.x - p1_dev.x,
-                p2_dev.y - p1_dev.y,
-                getFillId( fill ) );
+    fmt::print( m_outputFile, "{:g} {:g} {:g} {:g} rect{}\n", p1_dev.x, p1_dev.y, p2_dev.x - p1_dev.x,
+                p2_dev.y - p1_dev.y, getFillId( fill ) );
 }
 
 
@@ -496,16 +459,12 @@ void PS_PLOTTER::Circle( const VECTOR2I& pos, int diametre, FILL_T fill, int wid
     VECTOR2D pos_dev = userToDeviceCoordinates( pos );
     double   radius = userToDeviceSize( diametre / 2.0 );
 
-    fmt::print( m_outputFile, "{:g} {:g} {:g} cir{}\n",
-                pos_dev.x,
-                pos_dev.y,
-                radius,
-                getFillId( fill ) );
+    fmt::print( m_outputFile, "{:g} {:g} {:g} cir{}\n", pos_dev.x, pos_dev.y, radius, getFillId( fill ) );
 }
 
 
-void PS_PLOTTER::Arc( const VECTOR2D& aCenter, const EDA_ANGLE& aStartAngle,
-                      const EDA_ANGLE& aAngle, double aRadius, FILL_T aFill, int aWidth )
+void PS_PLOTTER::Arc( const VECTOR2D& aCenter, const EDA_ANGLE& aStartAngle, const EDA_ANGLE& aAngle, double aRadius,
+                      FILL_T aFill, int aWidth )
 {
     wxCHECK2( m_outputFile, return );
 
@@ -530,13 +489,8 @@ void PS_PLOTTER::Arc( const VECTOR2D& aCenter, const EDA_ANGLE& aStartAngle,
 
     SetCurrentLineWidth( aWidth );
 
-    fmt::print( m_outputFile, "{:g} {:g} {:g} {:g} {:g} arc{}\n",
-                center_device.x,
-                center_device.y,
-                radius_device,
-                startAngle.AsDegrees(),
-                endAngle.AsDegrees(),
-                getFillId( aFill ) );
+    fmt::print( m_outputFile, "{:g} {:g} {:g} {:g} {:g} arc{}\n", center_device.x, center_device.y, radius_device,
+                startAngle.AsDegrees(), endAngle.AsDegrees(), getFillId( aFill ) );
 }
 
 
@@ -565,8 +519,7 @@ void PS_PLOTTER::PlotPoly( const std::vector<VECTOR2I>& aCornerList, FILL_T aFil
 }
 
 
-void PS_PLOTTER::PlotPoly( const SHAPE_LINE_CHAIN& aCornerList, FILL_T aFill, int aWidth,
-                           void* aData )
+void PS_PLOTTER::PlotPoly( const SHAPE_LINE_CHAIN& aCornerList, FILL_T aFill, int aWidth, void* aData )
 {
     std::vector<VECTOR2I> cornerList;
     cornerList.reserve( aCornerList.PointCount() );
@@ -591,8 +544,8 @@ void PS_PLOTTER::PlotImage( const wxImage& aImage, const VECTOR2I& aPos, double 
 
     // calculate the bottom left corner position of bitmap
     VECTOR2I start = aPos;
-    start.x -= drawsize.x / 2;    // left
-    start.y += drawsize.y / 2;    // bottom (Y axis reversed)
+    start.x -= drawsize.x / 2; // left
+    start.y += drawsize.y / 2; // bottom (Y axis reversed)
 
     // calculate the top right corner position of bitmap
     VECTOR2I end;
@@ -608,8 +561,7 @@ void PS_PLOTTER::PlotImage( const wxImage& aImage, const VECTOR2I& aPos, double 
 
     // Map image size to device
     VECTOR2D end_dev = userToDeviceCoordinates( end );
-    fmt::print( m_outputFile, "{:g} {:g} scale\n",
-                std::abs( end_dev.x - start_dev.x ),
+    fmt::print( m_outputFile, "{:g} {:g} scale\n", std::abs( end_dev.x - start_dev.x ),
                 std::abs( end_dev.y - start_dev.y ) );
 
     // Dimensions of source image (in pixels
@@ -630,7 +582,7 @@ void PS_PLOTTER::PlotImage( const wxImage& aImage, const VECTOR2I& aPos, double 
     // (or the same downscaled to gray)
     int jj = 0;
 
-    for( int yy = 0; yy < pix_size.y; yy ++ )
+    for( int yy = 0; yy < pix_size.y; yy++ )
     {
         for( int xx = 0; xx < pix_size.x; xx++, jj++ )
         {
@@ -641,9 +593,9 @@ void PS_PLOTTER::PlotImage( const wxImage& aImage, const VECTOR2I& aPos, double 
             }
 
             int red, green, blue;
-            red = aImage.GetRed( xx, yy) & 0xFF;
-            green = aImage.GetGreen( xx, yy) & 0xFF;
-            blue = aImage.GetBlue( xx, yy) & 0xFF;
+            red = aImage.GetRed( xx, yy ) & 0xFF;
+            green = aImage.GetGreen( xx, yy ) & 0xFF;
+            blue = aImage.GetBlue( xx, yy ) & 0xFF;
 
             // PS doesn't support alpha, so premultiply against white background
             double alpha = aAlpha;
@@ -653,15 +605,14 @@ void PS_PLOTTER::PlotImage( const wxImage& aImage, const VECTOR2I& aPos, double 
 
             if( alpha < 1.0 )
             {
-                red   = KiROUND( red   * alpha + 255.0 * ( 1.0 - alpha ) );
+                red = KiROUND( red * alpha + 255.0 * ( 1.0 - alpha ) );
                 green = KiROUND( green * alpha + 255.0 * ( 1.0 - alpha ) );
-                blue  = KiROUND( blue  * alpha + 255.0 * ( 1.0 - alpha ) );
+                blue = KiROUND( blue * alpha + 255.0 * ( 1.0 - alpha ) );
             }
 
             if( aImage.HasMask() )
             {
-                if( red == aImage.GetMaskRed() && green == aImage.GetMaskGreen()
-                        && blue == aImage.GetMaskBlue() )
+                if( red == aImage.GetMaskRed() && green == aImage.GetMaskGreen() && blue == aImage.GetMaskBlue() )
                 {
                     red = 0xFF;
                     green = 0xFF;
@@ -697,7 +648,7 @@ void PS_PLOTTER::PenTo( const VECTOR2I& pos, char plume )
         if( m_penState != 'Z' )
         {
             fmt::print( m_outputFile, "stroke\n" );
-            m_penState     = 'Z';
+            m_penState = 'Z';
             m_penLastpos.x = -1;
             m_penLastpos.y = -1;
         }
@@ -713,13 +664,10 @@ void PS_PLOTTER::PenTo( const VECTOR2I& pos, char plume )
     if( m_penState != plume || pos != m_penLastpos )
     {
         VECTOR2D pos_dev = userToDeviceCoordinates( pos );
-        fmt::print( m_outputFile, "{:g} {:g} {}to\n",
-                    pos_dev.x,
-                    pos_dev.y,
-                    ( plume=='D' ) ? "line" : "move" );
+        fmt::print( m_outputFile, "{:g} {:g} {}to\n", pos_dev.x, pos_dev.y, ( plume == 'D' ) ? "line" : "move" );
     }
 
-    m_penState   = plume;
+    m_penState = plume;
     m_penLastpos = pos;
 }
 
@@ -728,55 +676,54 @@ bool PS_PLOTTER::StartPlot( const wxString& aPageNumber )
 {
     wxCHECK( m_outputFile, false );
 
-    std::string PSMacro =
-    "%%BeginProlog\n"
-    "/line { newpath moveto lineto stroke } bind def\n"
-    "/cir0 { newpath 0 360 arc stroke } bind def\n"
-    "/cir1 { newpath 0 360 arc gsave fill grestore stroke } bind def\n"
-    "/cir2 { newpath 0 360 arc gsave fill grestore stroke } bind def\n"
-    "/arc0 { newpath arc stroke } bind def\n"
-    "/arc1 { newpath 4 index 4 index moveto arc closepath gsave fill\n"
-    "    grestore stroke } bind def\n"
-    "/arc2 { newpath 4 index 4 index moveto arc closepath gsave fill\n"
-    "    grestore stroke } bind def\n"
-    "/poly0 { stroke } bind def\n"
-    "/poly1 { closepath gsave fill grestore stroke } bind def\n"
-    "/poly2 { closepath gsave fill grestore stroke } bind def\n"
-    "/rect0 { rectstroke } bind def\n"
-    "/rect1 { rectfill } bind def\n"
-    "/rect2 { rectfill } bind def\n"
-    "/linemode0 { 0 setlinecap 0 setlinejoin 0 setlinewidth } bind def\n"
-    "/linemode1 { 1 setlinecap 1 setlinejoin } bind def\n"
-    "/dashedline { [200] 100 setdash } bind def\n"
-    "/solidline { [] 0 setdash } bind def\n"
+    std::string PSMacro = "%%BeginProlog\n"
+                          "/line { newpath moveto lineto stroke } bind def\n"
+                          "/cir0 { newpath 0 360 arc stroke } bind def\n"
+                          "/cir1 { newpath 0 360 arc gsave fill grestore stroke } bind def\n"
+                          "/cir2 { newpath 0 360 arc gsave fill grestore stroke } bind def\n"
+                          "/arc0 { newpath arc stroke } bind def\n"
+                          "/arc1 { newpath 4 index 4 index moveto arc closepath gsave fill\n"
+                          "    grestore stroke } bind def\n"
+                          "/arc2 { newpath 4 index 4 index moveto arc closepath gsave fill\n"
+                          "    grestore stroke } bind def\n"
+                          "/poly0 { stroke } bind def\n"
+                          "/poly1 { closepath gsave fill grestore stroke } bind def\n"
+                          "/poly2 { closepath gsave fill grestore stroke } bind def\n"
+                          "/rect0 { rectstroke } bind def\n"
+                          "/rect1 { rectfill } bind def\n"
+                          "/rect2 { rectfill } bind def\n"
+                          "/linemode0 { 0 setlinecap 0 setlinejoin 0 setlinewidth } bind def\n"
+                          "/linemode1 { 1 setlinecap 1 setlinejoin } bind def\n"
+                          "/dashedline { [200] 100 setdash } bind def\n"
+                          "/solidline { [] 0 setdash } bind def\n"
 
-    // This is for 'hidden' text (search anchors for PDF)
-    "/phantomshow { moveto\n"
-    "    /KicadFont findfont 0.000001 scalefont setfont\n"
-    "    show } bind def\n"
+                          // This is for 'hidden' text (search anchors for PDF)
+                          "/phantomshow { moveto\n"
+                          "    /KicadFont findfont 0.000001 scalefont setfont\n"
+                          "    show } bind def\n"
 
-    // This is for regular postscript text
-    "/textshow { gsave\n"
-    "    findfont exch scalefont setfont concat 1 scale 0 0 moveto show\n"
-    "    } bind def\n"
+                          // This is for regular postscript text
+                          "/textshow { gsave\n"
+                          "    findfont exch scalefont setfont concat 1 scale 0 0 moveto show\n"
+                          "    } bind def\n"
 
-    // Utility for getting Latin1 encoded fonts
-    "/reencodefont {\n"
-    "  findfont dup length dict begin\n"
-    "  { 1 index /FID ne\n"
-    "    { def }\n"
-    "    { pop pop } ifelse\n"
-    "  } forall\n"
-    "  /Encoding ISOLatin1Encoding def\n"
-    "  currentdict\n"
-    "  end } bind def\n"
+                          // Utility for getting Latin1 encoded fonts
+                          "/reencodefont {\n"
+                          "  findfont dup length dict begin\n"
+                          "  { 1 index /FID ne\n"
+                          "    { def }\n"
+                          "    { pop pop } ifelse\n"
+                          "  } forall\n"
+                          "  /Encoding ISOLatin1Encoding def\n"
+                          "  currentdict\n"
+                          "  end } bind def\n"
 
-    // Remap AdobeStandard fonts to Latin1
-    "/KicadFont /Helvetica reencodefont definefont pop\n"
-    "/KicadFont-Bold /Helvetica-Bold reencodefont definefont pop\n"
-    "/KicadFont-Oblique /Helvetica-Oblique reencodefont definefont pop\n"
-    "/KicadFont-BoldOblique /Helvetica-BoldOblique reencodefont definefont pop\n"
-    "%%EndProlog\n";
+                          // Remap AdobeStandard fonts to Latin1
+                          "/KicadFont /Helvetica reencodefont definefont pop\n"
+                          "/KicadFont-Bold /Helvetica-Bold reencodefont definefont pop\n"
+                          "/KicadFont-Oblique /Helvetica-Oblique reencodefont definefont pop\n"
+                          "/KicadFont-BoldOblique /Helvetica-BoldOblique reencodefont definefont pop\n"
+                          "%%EndProlog\n";
 
     time_t time1970 = time( nullptr );
 
@@ -805,8 +752,7 @@ bool PS_PLOTTER::StartPlot( const wxString& aPageNumber )
         psPaperSize.y = m_pageInfo.GetWidthMils();
     }
 
-    fmt::print( m_outputFile, "%%BoundingBox: 0 0 {} {}\n",
-                (int) ceil( psPaperSize.x * BIGPTsPERMIL ),
+    fmt::print( m_outputFile, "%%BoundingBox: 0 0 {} {}\n", (int) ceil( psPaperSize.x * BIGPTsPERMIL ),
                 (int) ceil( psPaperSize.y * BIGPTsPERMIL ) );
 
     // Specify the size of the sheet and the name associated with that size.
@@ -828,10 +774,8 @@ bool PS_PLOTTER::StartPlot( const wxString& aPageNumber )
     if( m_pageInfo.IsCustom() )
         pageType = "Custom";
 
-    fmt::print( m_outputFile, "%%DocumentMedia: {} {} {} 0 () ()\n",
-                TO_UTF8( pageType ),
-                KiROUND( psPaperSize.x * BIGPTsPERMIL ),
-                KiROUND( psPaperSize.y * BIGPTsPERMIL ) );
+    fmt::print( m_outputFile, "%%DocumentMedia: {} {} {} 0 () ()\n", TO_UTF8( pageType ),
+                KiROUND( psPaperSize.x * BIGPTsPERMIL ), KiROUND( psPaperSize.y * BIGPTsPERMIL ) );
 
     if( m_pageInfo.IsPortrait() )
         fmt::print( m_outputFile, "%%Orientation: Portrait\n" );
@@ -853,7 +797,7 @@ bool PS_PLOTTER::StartPlot( const wxString& aPageNumber )
     fmt::print( m_outputFile,
                 "%%BeginPageSetup\n"
                 "gsave\n"
-                "0.0072 0.0072 scale\n"    // Configure postscript for decimils coordinates
+                "0.0072 0.0072 scale\n" // Configure postscript for decimils coordinates
                 "linemode1\n" );
 
 
@@ -866,8 +810,7 @@ bool PS_PLOTTER::StartPlot( const wxString& aPageNumber )
         fmt::print( m_outputFile, "{:g} {:g} scale\n", plotScaleAdjX, plotScaleAdjY );
 
     // Set default line width
-    fmt::print( m_outputFile, "{:g} setlinewidth\n",
-                userToDeviceSize( m_renderSettings->GetDefaultPenWidth() ) );
+    fmt::print( m_outputFile, "{:g} setlinewidth\n", userToDeviceSize( m_renderSettings->GetDefaultPenWidth() ) );
     fmt::print( m_outputFile, "%%EndPageSetup\n" );
 
     return true;
@@ -877,10 +820,9 @@ bool PS_PLOTTER::StartPlot( const wxString& aPageNumber )
 bool PS_PLOTTER::EndPlot()
 {
     wxCHECK( m_outputFile, false );
-    fmt::print( m_outputFile,
-                "showpage\n"
-                "grestore\n"
-                "%%EOF\n" );
+    fmt::print( m_outputFile, "showpage\n"
+                              "grestore\n"
+                              "%%EOF\n" );
     fclose( m_outputFile );
     m_outputFile = nullptr;
 
@@ -888,20 +830,10 @@ bool PS_PLOTTER::EndPlot()
 }
 
 
-void PS_PLOTTER::Text( const VECTOR2I&        aPos,
-                       const COLOR4D&         aColor,
-                       const wxString&        aText,
-                       const EDA_ANGLE&       aOrient,
-                       const VECTOR2I&        aSize,
-                       enum GR_TEXT_H_ALIGN_T aH_justify,
-                       enum GR_TEXT_V_ALIGN_T aV_justify,
-                       int                    aWidth,
-                       bool                   aItalic,
-                       bool                   aBold,
-                       bool                   aMultilineAllowed,
-                       KIFONT::FONT*          aFont,
-                       const KIFONT::METRICS& aFontMetrics,
-                       void*                  aData )
+void PS_PLOTTER::Text( const VECTOR2I& aPos, const COLOR4D& aColor, const wxString& aText, const EDA_ANGLE& aOrient,
+                       const VECTOR2I& aSize, enum GR_TEXT_H_ALIGN_T aH_justify, enum GR_TEXT_V_ALIGN_T aV_justify,
+                       int aWidth, bool aItalic, bool aBold, bool aMultilineAllowed, KIFONT::FONT* aFont,
+                       const KIFONT::METRICS& aFontMetrics, void* aData )
 {
     SetCurrentLineWidth( aWidth );
     SetColor( aColor );
@@ -918,22 +850,18 @@ void PS_PLOTTER::Text( const VECTOR2I&        aPos,
     if( m_textMode == PLOT_TEXT_MODE::PHANTOM )
     {
         std::string ps_test = encodeStringForPlotter( text );
-        VECTOR2D pos_dev = userToDeviceCoordinates( aPos );
+        VECTOR2D    pos_dev = userToDeviceCoordinates( aPos );
         fmt::print( m_outputFile, "{} {:g} {:g} phantomshow\n", ps_test.c_str(), pos_dev.x, pos_dev.y );
     }
 
-    PLOTTER::Text( aPos, aColor, text, aOrient, aSize, aH_justify, aV_justify, GetCurrentLineWidth(),
-                   aItalic, aBold, aMultilineAllowed, aFont, aFontMetrics, aData );
+    PLOTTER::Text( aPos, aColor, text, aOrient, aSize, aH_justify, aV_justify, GetCurrentLineWidth(), aItalic, aBold,
+                   aMultilineAllowed, aFont, aFontMetrics, aData );
 }
 
 
-void PS_PLOTTER::PlotText( const VECTOR2I&        aPos,
-                           const COLOR4D&         aColor,
-                           const wxString&        aText,
-                           const TEXT_ATTRIBUTES& aAttributes,
-                           KIFONT::FONT*          aFont,
-                           const KIFONT::METRICS& aFontMetrics,
-                           void*                  aData )
+void PS_PLOTTER::PlotText( const VECTOR2I& aPos, const COLOR4D& aColor, const wxString& aText,
+                           const TEXT_ATTRIBUTES& aAttributes, KIFONT::FONT* aFont, const KIFONT::METRICS& aFontMetrics,
+                           void* aData )
 {
     SetCurrentLineWidth( aAttributes.m_StrokeWidth );
     SetColor( aColor );
@@ -950,11 +878,8 @@ void PS_PLOTTER::PlotText( const VECTOR2I&        aPos,
     if( m_textMode == PLOT_TEXT_MODE::PHANTOM )
     {
         std::string ps_test = encodeStringForPlotter( text );
-        VECTOR2D pos_dev = userToDeviceCoordinates( aPos );
-        fmt::print( m_outputFile, "{} {:g} {:g} phantomshow\n",
-                    ps_test,
-                    pos_dev.x,
-                    pos_dev.y );
+        VECTOR2D    pos_dev = userToDeviceCoordinates( aPos );
+        fmt::print( m_outputFile, "{} {:g} {:g} phantomshow\n", ps_test, pos_dev.x, pos_dev.y );
     }
 
     PLOTTER::PlotText( aPos, aColor, text, aAttributes, aFont, aFontMetrics, aData );
@@ -965,38 +890,22 @@ void PS_PLOTTER::PlotText( const VECTOR2I&        aPos,
  * Character widths for Helvetica
  */
 const double hv_widths[256] = {
-    0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278,
-    0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278,
-    0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278,
-    0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278,
-    0.278, 0.278, 0.355, 0.556, 0.556, 0.889, 0.667, 0.191,
-    0.333, 0.333, 0.389, 0.584, 0.278, 0.333, 0.278, 0.278,
-    0.556, 0.556, 0.556, 0.556, 0.556, 0.556, 0.556, 0.556,
-    0.556, 0.556, 0.278, 0.278, 0.584, 0.584, 0.584, 0.556,
-    1.015, 0.667, 0.667, 0.722, 0.722, 0.667, 0.611, 0.778,
-    0.722, 0.278, 0.500, 0.667, 0.556, 0.833, 0.722, 0.778,
-    0.667, 0.778, 0.722, 0.667, 0.611, 0.722, 0.667, 0.944,
-    0.667, 0.667, 0.611, 0.278, 0.278, 0.278, 0.469, 0.556,
-    0.333, 0.556, 0.556, 0.500, 0.556, 0.556, 0.278, 0.556,
-    0.556, 0.222, 0.222, 0.500, 0.222, 0.833, 0.556, 0.556,
-    0.556, 0.556, 0.333, 0.500, 0.278, 0.556, 0.500, 0.722,
-    0.500, 0.500, 0.500, 0.334, 0.260, 0.334, 0.584, 0.278,
-    0.278, 0.278, 0.222, 0.556, 0.333, 1.000, 0.556, 0.556,
-    0.333, 1.000, 0.667, 0.333, 1.000, 0.278, 0.278, 0.278,
-    0.278, 0.222, 0.222, 0.333, 0.333, 0.350, 0.556, 1.000,
-    0.333, 1.000, 0.500, 0.333, 0.944, 0.278, 0.278, 0.667,
-    0.278, 0.333, 0.556, 0.556, 0.556, 0.556, 0.260, 0.556,
-    0.333, 0.737, 0.370, 0.556, 0.584, 0.333, 0.737, 0.333,
-    0.400, 0.584, 0.333, 0.333, 0.333, 0.556, 0.537, 0.278,
-    0.333, 0.333, 0.365, 0.556, 0.834, 0.834, 0.834, 0.611,
-    0.667, 0.667, 0.667, 0.667, 0.667, 0.667, 1.000, 0.722,
-    0.667, 0.667, 0.667, 0.667, 0.278, 0.278, 0.278, 0.278,
-    0.722, 0.722, 0.778, 0.778, 0.778, 0.778, 0.778, 0.584,
-    0.778, 0.722, 0.722, 0.722, 0.722, 0.667, 0.667, 0.611,
-    0.556, 0.556, 0.556, 0.556, 0.556, 0.556, 0.889, 0.500,
-    0.556, 0.556, 0.556, 0.556, 0.278, 0.278, 0.278, 0.278,
-    0.556, 0.556, 0.556, 0.556, 0.556, 0.556, 0.556, 0.584,
-    0.611, 0.556, 0.556, 0.556, 0.556, 0.500, 0.556, 0.500
+    0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278,
+    0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278,
+    0.278, 0.278, 0.355, 0.556, 0.556, 0.889, 0.667, 0.191, 0.333, 0.333, 0.389, 0.584, 0.278, 0.333, 0.278, 0.278,
+    0.556, 0.556, 0.556, 0.556, 0.556, 0.556, 0.556, 0.556, 0.556, 0.556, 0.278, 0.278, 0.584, 0.584, 0.584, 0.556,
+    1.015, 0.667, 0.667, 0.722, 0.722, 0.667, 0.611, 0.778, 0.722, 0.278, 0.500, 0.667, 0.556, 0.833, 0.722, 0.778,
+    0.667, 0.778, 0.722, 0.667, 0.611, 0.722, 0.667, 0.944, 0.667, 0.667, 0.611, 0.278, 0.278, 0.278, 0.469, 0.556,
+    0.333, 0.556, 0.556, 0.500, 0.556, 0.556, 0.278, 0.556, 0.556, 0.222, 0.222, 0.500, 0.222, 0.833, 0.556, 0.556,
+    0.556, 0.556, 0.333, 0.500, 0.278, 0.556, 0.500, 0.722, 0.500, 0.500, 0.500, 0.334, 0.260, 0.334, 0.584, 0.278,
+    0.278, 0.278, 0.222, 0.556, 0.333, 1.000, 0.556, 0.556, 0.333, 1.000, 0.667, 0.333, 1.000, 0.278, 0.278, 0.278,
+    0.278, 0.222, 0.222, 0.333, 0.333, 0.350, 0.556, 1.000, 0.333, 1.000, 0.500, 0.333, 0.944, 0.278, 0.278, 0.667,
+    0.278, 0.333, 0.556, 0.556, 0.556, 0.556, 0.260, 0.556, 0.333, 0.737, 0.370, 0.556, 0.584, 0.333, 0.737, 0.333,
+    0.400, 0.584, 0.333, 0.333, 0.333, 0.556, 0.537, 0.278, 0.333, 0.333, 0.365, 0.556, 0.834, 0.834, 0.834, 0.611,
+    0.667, 0.667, 0.667, 0.667, 0.667, 0.667, 1.000, 0.722, 0.667, 0.667, 0.667, 0.667, 0.278, 0.278, 0.278, 0.278,
+    0.722, 0.722, 0.778, 0.778, 0.778, 0.778, 0.778, 0.584, 0.778, 0.722, 0.722, 0.722, 0.722, 0.667, 0.667, 0.611,
+    0.556, 0.556, 0.556, 0.556, 0.556, 0.556, 0.889, 0.500, 0.556, 0.556, 0.556, 0.556, 0.278, 0.278, 0.278, 0.278,
+    0.556, 0.556, 0.556, 0.556, 0.556, 0.556, 0.556, 0.584, 0.611, 0.556, 0.556, 0.556, 0.556, 0.500, 0.556, 0.500
 };
 
 
@@ -1004,38 +913,22 @@ const double hv_widths[256] = {
  * Character widths for Helvetica-Bold
  */
 const double hvb_widths[256] = {
-    0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278,
-    0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278,
-    0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278,
-    0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278,
-    0.278, 0.333, 0.474, 0.556, 0.556, 0.889, 0.722, 0.238,
-    0.333, 0.333, 0.389, 0.584, 0.278, 0.333, 0.278, 0.278,
-    0.556, 0.556, 0.556, 0.556, 0.556, 0.556, 0.556, 0.556,
-    0.556, 0.556, 0.333, 0.333, 0.584, 0.584, 0.584, 0.611,
-    0.975, 0.722, 0.722, 0.722, 0.722, 0.667, 0.611, 0.778,
-    0.722, 0.278, 0.556, 0.722, 0.611, 0.833, 0.722, 0.778,
-    0.667, 0.778, 0.722, 0.667, 0.611, 0.722, 0.667, 0.944,
-    0.667, 0.667, 0.611, 0.333, 0.278, 0.333, 0.584, 0.556,
-    0.333, 0.556, 0.611, 0.556, 0.611, 0.556, 0.333, 0.611,
-    0.611, 0.278, 0.278, 0.556, 0.278, 0.889, 0.611, 0.611,
-    0.611, 0.611, 0.389, 0.556, 0.333, 0.611, 0.556, 0.778,
-    0.556, 0.556, 0.500, 0.389, 0.280, 0.389, 0.584, 0.278,
-    0.278, 0.278, 0.278, 0.556, 0.500, 1.000, 0.556, 0.556,
-    0.333, 1.000, 0.667, 0.333, 1.000, 0.278, 0.278, 0.278,
-    0.278, 0.278, 0.278, 0.500, 0.500, 0.350, 0.556, 1.000,
-    0.333, 1.000, 0.556, 0.333, 0.944, 0.278, 0.278, 0.667,
-    0.278, 0.333, 0.556, 0.556, 0.556, 0.556, 0.280, 0.556,
-    0.333, 0.737, 0.370, 0.556, 0.584, 0.333, 0.737, 0.333,
-    0.400, 0.584, 0.333, 0.333, 0.333, 0.611, 0.556, 0.278,
-    0.333, 0.333, 0.365, 0.556, 0.834, 0.834, 0.834, 0.611,
-    0.722, 0.722, 0.722, 0.722, 0.722, 0.722, 1.000, 0.722,
-    0.667, 0.667, 0.667, 0.667, 0.278, 0.278, 0.278, 0.278,
-    0.722, 0.722, 0.778, 0.778, 0.778, 0.778, 0.778, 0.584,
-    0.778, 0.722, 0.722, 0.722, 0.722, 0.667, 0.667, 0.611,
-    0.556, 0.556, 0.556, 0.556, 0.556, 0.556, 0.889, 0.556,
-    0.556, 0.556, 0.556, 0.556, 0.278, 0.278, 0.278, 0.278,
-    0.611, 0.611, 0.611, 0.611, 0.611, 0.611, 0.611, 0.584,
-    0.611, 0.611, 0.611, 0.611, 0.611, 0.556, 0.611, 0.556
+    0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278,
+    0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278,
+    0.278, 0.333, 0.474, 0.556, 0.556, 0.889, 0.722, 0.238, 0.333, 0.333, 0.389, 0.584, 0.278, 0.333, 0.278, 0.278,
+    0.556, 0.556, 0.556, 0.556, 0.556, 0.556, 0.556, 0.556, 0.556, 0.556, 0.333, 0.333, 0.584, 0.584, 0.584, 0.611,
+    0.975, 0.722, 0.722, 0.722, 0.722, 0.667, 0.611, 0.778, 0.722, 0.278, 0.556, 0.722, 0.611, 0.833, 0.722, 0.778,
+    0.667, 0.778, 0.722, 0.667, 0.611, 0.722, 0.667, 0.944, 0.667, 0.667, 0.611, 0.333, 0.278, 0.333, 0.584, 0.556,
+    0.333, 0.556, 0.611, 0.556, 0.611, 0.556, 0.333, 0.611, 0.611, 0.278, 0.278, 0.556, 0.278, 0.889, 0.611, 0.611,
+    0.611, 0.611, 0.389, 0.556, 0.333, 0.611, 0.556, 0.778, 0.556, 0.556, 0.500, 0.389, 0.280, 0.389, 0.584, 0.278,
+    0.278, 0.278, 0.278, 0.556, 0.500, 1.000, 0.556, 0.556, 0.333, 1.000, 0.667, 0.333, 1.000, 0.278, 0.278, 0.278,
+    0.278, 0.278, 0.278, 0.500, 0.500, 0.350, 0.556, 1.000, 0.333, 1.000, 0.556, 0.333, 0.944, 0.278, 0.278, 0.667,
+    0.278, 0.333, 0.556, 0.556, 0.556, 0.556, 0.280, 0.556, 0.333, 0.737, 0.370, 0.556, 0.584, 0.333, 0.737, 0.333,
+    0.400, 0.584, 0.333, 0.333, 0.333, 0.611, 0.556, 0.278, 0.333, 0.333, 0.365, 0.556, 0.834, 0.834, 0.834, 0.611,
+    0.722, 0.722, 0.722, 0.722, 0.722, 0.722, 1.000, 0.722, 0.667, 0.667, 0.667, 0.667, 0.278, 0.278, 0.278, 0.278,
+    0.722, 0.722, 0.778, 0.778, 0.778, 0.778, 0.778, 0.584, 0.778, 0.722, 0.722, 0.722, 0.722, 0.667, 0.667, 0.611,
+    0.556, 0.556, 0.556, 0.556, 0.556, 0.556, 0.889, 0.556, 0.556, 0.556, 0.556, 0.556, 0.278, 0.278, 0.278, 0.278,
+    0.611, 0.611, 0.611, 0.611, 0.611, 0.611, 0.611, 0.584, 0.611, 0.611, 0.611, 0.611, 0.611, 0.556, 0.611, 0.556
 };
 
 
@@ -1043,38 +936,22 @@ const double hvb_widths[256] = {
  * Character widths for Helvetica-Oblique
  */
 const double hvo_widths[256] = {
-    0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278,
-    0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278,
-    0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278,
-    0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278,
-    0.278, 0.278, 0.355, 0.556, 0.556, 0.889, 0.667, 0.191,
-    0.333, 0.333, 0.389, 0.584, 0.278, 0.333, 0.278, 0.278,
-    0.556, 0.556, 0.556, 0.556, 0.556, 0.556, 0.556, 0.556,
-    0.556, 0.556, 0.278, 0.278, 0.584, 0.584, 0.584, 0.556,
-    1.015, 0.667, 0.667, 0.722, 0.722, 0.667, 0.611, 0.778,
-    0.722, 0.278, 0.500, 0.667, 0.556, 0.833, 0.722, 0.778,
-    0.667, 0.778, 0.722, 0.667, 0.611, 0.722, 0.667, 0.944,
-    0.667, 0.667, 0.611, 0.278, 0.278, 0.278, 0.469, 0.556,
-    0.333, 0.556, 0.556, 0.500, 0.556, 0.556, 0.278, 0.556,
-    0.556, 0.222, 0.222, 0.500, 0.222, 0.833, 0.556, 0.556,
-    0.556, 0.556, 0.333, 0.500, 0.278, 0.556, 0.500, 0.722,
-    0.500, 0.500, 0.500, 0.334, 0.260, 0.334, 0.584, 0.278,
-    0.278, 0.278, 0.222, 0.556, 0.333, 1.000, 0.556, 0.556,
-    0.333, 1.000, 0.667, 0.333, 1.000, 0.278, 0.278, 0.278,
-    0.278, 0.222, 0.222, 0.333, 0.333, 0.350, 0.556, 1.000,
-    0.333, 1.000, 0.500, 0.333, 0.944, 0.278, 0.278, 0.667,
-    0.278, 0.333, 0.556, 0.556, 0.556, 0.556, 0.260, 0.556,
-    0.333, 0.737, 0.370, 0.556, 0.584, 0.333, 0.737, 0.333,
-    0.400, 0.584, 0.333, 0.333, 0.333, 0.556, 0.537, 0.278,
-    0.333, 0.333, 0.365, 0.556, 0.834, 0.834, 0.834, 0.611,
-    0.667, 0.667, 0.667, 0.667, 0.667, 0.667, 1.000, 0.722,
-    0.667, 0.667, 0.667, 0.667, 0.278, 0.278, 0.278, 0.278,
-    0.722, 0.722, 0.778, 0.778, 0.778, 0.778, 0.778, 0.584,
-    0.778, 0.722, 0.722, 0.722, 0.722, 0.667, 0.667, 0.611,
-    0.556, 0.556, 0.556, 0.556, 0.556, 0.556, 0.889, 0.500,
-    0.556, 0.556, 0.556, 0.556, 0.278, 0.278, 0.278, 0.278,
-    0.556, 0.556, 0.556, 0.556, 0.556, 0.556, 0.556, 0.584,
-    0.611, 0.556, 0.556, 0.556, 0.556, 0.500, 0.556, 0.500
+    0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278,
+    0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278,
+    0.278, 0.278, 0.355, 0.556, 0.556, 0.889, 0.667, 0.191, 0.333, 0.333, 0.389, 0.584, 0.278, 0.333, 0.278, 0.278,
+    0.556, 0.556, 0.556, 0.556, 0.556, 0.556, 0.556, 0.556, 0.556, 0.556, 0.278, 0.278, 0.584, 0.584, 0.584, 0.556,
+    1.015, 0.667, 0.667, 0.722, 0.722, 0.667, 0.611, 0.778, 0.722, 0.278, 0.500, 0.667, 0.556, 0.833, 0.722, 0.778,
+    0.667, 0.778, 0.722, 0.667, 0.611, 0.722, 0.667, 0.944, 0.667, 0.667, 0.611, 0.278, 0.278, 0.278, 0.469, 0.556,
+    0.333, 0.556, 0.556, 0.500, 0.556, 0.556, 0.278, 0.556, 0.556, 0.222, 0.222, 0.500, 0.222, 0.833, 0.556, 0.556,
+    0.556, 0.556, 0.333, 0.500, 0.278, 0.556, 0.500, 0.722, 0.500, 0.500, 0.500, 0.334, 0.260, 0.334, 0.584, 0.278,
+    0.278, 0.278, 0.222, 0.556, 0.333, 1.000, 0.556, 0.556, 0.333, 1.000, 0.667, 0.333, 1.000, 0.278, 0.278, 0.278,
+    0.278, 0.222, 0.222, 0.333, 0.333, 0.350, 0.556, 1.000, 0.333, 1.000, 0.500, 0.333, 0.944, 0.278, 0.278, 0.667,
+    0.278, 0.333, 0.556, 0.556, 0.556, 0.556, 0.260, 0.556, 0.333, 0.737, 0.370, 0.556, 0.584, 0.333, 0.737, 0.333,
+    0.400, 0.584, 0.333, 0.333, 0.333, 0.556, 0.537, 0.278, 0.333, 0.333, 0.365, 0.556, 0.834, 0.834, 0.834, 0.611,
+    0.667, 0.667, 0.667, 0.667, 0.667, 0.667, 1.000, 0.722, 0.667, 0.667, 0.667, 0.667, 0.278, 0.278, 0.278, 0.278,
+    0.722, 0.722, 0.778, 0.778, 0.778, 0.778, 0.778, 0.584, 0.778, 0.722, 0.722, 0.722, 0.722, 0.667, 0.667, 0.611,
+    0.556, 0.556, 0.556, 0.556, 0.556, 0.556, 0.889, 0.500, 0.556, 0.556, 0.556, 0.556, 0.278, 0.278, 0.278, 0.278,
+    0.556, 0.556, 0.556, 0.556, 0.556, 0.556, 0.556, 0.584, 0.611, 0.556, 0.556, 0.556, 0.556, 0.500, 0.556, 0.500
 };
 
 
@@ -1082,36 +959,20 @@ const double hvo_widths[256] = {
  * Character widths for Helvetica-BoldOblique
  */
 const double hvbo_widths[256] = {
-    0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278,
-    0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278,
-    0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278,
-    0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278,
-    0.278, 0.333, 0.474, 0.556, 0.556, 0.889, 0.722, 0.238,
-    0.333, 0.333, 0.389, 0.584, 0.278, 0.333, 0.278, 0.278,
-    0.556, 0.556, 0.556, 0.556, 0.556, 0.556, 0.556, 0.556,
-    0.556, 0.556, 0.333, 0.333, 0.584, 0.584, 0.584, 0.611,
-    0.975, 0.722, 0.722, 0.722, 0.722, 0.667, 0.611, 0.778,
-    0.722, 0.278, 0.556, 0.722, 0.611, 0.833, 0.722, 0.778,
-    0.667, 0.778, 0.722, 0.667, 0.611, 0.722, 0.667, 0.944,
-    0.667, 0.667, 0.611, 0.333, 0.278, 0.333, 0.584, 0.556,
-    0.333, 0.556, 0.611, 0.556, 0.611, 0.556, 0.333, 0.611,
-    0.611, 0.278, 0.278, 0.556, 0.278, 0.889, 0.611, 0.611,
-    0.611, 0.611, 0.389, 0.556, 0.333, 0.611, 0.556, 0.778,
-    0.556, 0.556, 0.500, 0.389, 0.280, 0.389, 0.584, 0.278,
-    0.278, 0.278, 0.278, 0.556, 0.500, 1.000, 0.556, 0.556,
-    0.333, 1.000, 0.667, 0.333, 1.000, 0.278, 0.278, 0.278,
-    0.278, 0.278, 0.278, 0.500, 0.500, 0.350, 0.556, 1.000,
-    0.333, 1.000, 0.556, 0.333, 0.944, 0.278, 0.278, 0.667,
-    0.278, 0.333, 0.556, 0.556, 0.556, 0.556, 0.280, 0.556,
-    0.333, 0.737, 0.370, 0.556, 0.584, 0.333, 0.737, 0.333,
-    0.400, 0.584, 0.333, 0.333, 0.333, 0.611, 0.556, 0.278,
-    0.333, 0.333, 0.365, 0.556, 0.834, 0.834, 0.834, 0.611,
-    0.722, 0.722, 0.722, 0.722, 0.722, 0.722, 1.000, 0.722,
-    0.667, 0.667, 0.667, 0.667, 0.278, 0.278, 0.278, 0.278,
-    0.722, 0.722, 0.778, 0.778, 0.778, 0.778, 0.778, 0.584,
-    0.778, 0.722, 0.722, 0.722, 0.722, 0.667, 0.667, 0.611,
-    0.556, 0.556, 0.556, 0.556, 0.556, 0.556, 0.889, 0.556,
-    0.556, 0.556, 0.556, 0.556, 0.278, 0.278, 0.278, 0.278,
-    0.611, 0.611, 0.611, 0.611, 0.611, 0.611, 0.611, 0.584,
-    0.611, 0.611, 0.611, 0.611, 0.611, 0.556, 0.611, 0.556
+    0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278,
+    0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278, 0.278,
+    0.278, 0.333, 0.474, 0.556, 0.556, 0.889, 0.722, 0.238, 0.333, 0.333, 0.389, 0.584, 0.278, 0.333, 0.278, 0.278,
+    0.556, 0.556, 0.556, 0.556, 0.556, 0.556, 0.556, 0.556, 0.556, 0.556, 0.333, 0.333, 0.584, 0.584, 0.584, 0.611,
+    0.975, 0.722, 0.722, 0.722, 0.722, 0.667, 0.611, 0.778, 0.722, 0.278, 0.556, 0.722, 0.611, 0.833, 0.722, 0.778,
+    0.667, 0.778, 0.722, 0.667, 0.611, 0.722, 0.667, 0.944, 0.667, 0.667, 0.611, 0.333, 0.278, 0.333, 0.584, 0.556,
+    0.333, 0.556, 0.611, 0.556, 0.611, 0.556, 0.333, 0.611, 0.611, 0.278, 0.278, 0.556, 0.278, 0.889, 0.611, 0.611,
+    0.611, 0.611, 0.389, 0.556, 0.333, 0.611, 0.556, 0.778, 0.556, 0.556, 0.500, 0.389, 0.280, 0.389, 0.584, 0.278,
+    0.278, 0.278, 0.278, 0.556, 0.500, 1.000, 0.556, 0.556, 0.333, 1.000, 0.667, 0.333, 1.000, 0.278, 0.278, 0.278,
+    0.278, 0.278, 0.278, 0.500, 0.500, 0.350, 0.556, 1.000, 0.333, 1.000, 0.556, 0.333, 0.944, 0.278, 0.278, 0.667,
+    0.278, 0.333, 0.556, 0.556, 0.556, 0.556, 0.280, 0.556, 0.333, 0.737, 0.370, 0.556, 0.584, 0.333, 0.737, 0.333,
+    0.400, 0.584, 0.333, 0.333, 0.333, 0.611, 0.556, 0.278, 0.333, 0.333, 0.365, 0.556, 0.834, 0.834, 0.834, 0.611,
+    0.722, 0.722, 0.722, 0.722, 0.722, 0.722, 1.000, 0.722, 0.667, 0.667, 0.667, 0.667, 0.278, 0.278, 0.278, 0.278,
+    0.722, 0.722, 0.778, 0.778, 0.778, 0.778, 0.778, 0.584, 0.778, 0.722, 0.722, 0.722, 0.722, 0.667, 0.667, 0.611,
+    0.556, 0.556, 0.556, 0.556, 0.556, 0.556, 0.889, 0.556, 0.556, 0.556, 0.556, 0.556, 0.278, 0.278, 0.278, 0.278,
+    0.611, 0.611, 0.611, 0.611, 0.611, 0.611, 0.611, 0.584, 0.611, 0.611, 0.611, 0.611, 0.611, 0.556, 0.611, 0.556
 };

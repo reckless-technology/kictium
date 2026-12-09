@@ -28,7 +28,7 @@
 #include <gal/definitions.h>
 #include <gal/painter.h>
 #include <kiid.h>
-#include <padstack.h>   // PAD_DRILL_SHAPE
+#include <padstack.h> // PAD_DRILL_SHAPE
 #include <pcb_display_options.h>
 #include <math/vector2d.h>
 #include <bitset>
@@ -81,7 +81,7 @@ namespace KIFONT
 {
 class FONT;
 class METRICS;
-}
+} // namespace KIFONT
 
 namespace KIGFX
 {
@@ -226,17 +226,14 @@ public:
         return it == m_layerColors.end() ? COLOR4D::BLACK : it->second;
     }
 
-    void SetBackgroundColor( const COLOR4D& aColor ) override
-    {
-        m_layerColors[ LAYER_PCB_BACKGROUND ] = aColor;
-    }
+    void SetBackgroundColor( const COLOR4D& aColor ) override { m_layerColors[LAYER_PCB_BACKGROUND] = aColor; }
 
-    const COLOR4D& GetGridColor() override { return m_layerColors[ LAYER_GRID ]; }
+    const COLOR4D& GetGridColor() override { return m_layerColors[LAYER_GRID]; }
 
-    const COLOR4D& GetCursorColor() override { return m_layerColors[ LAYER_CURSOR ]; }
+    const COLOR4D& GetCursorColor() override { return m_layerColors[LAYER_CURSOR]; }
 
     NET_COLOR_MODE GetNetColorMode() const { return m_netColorMode; }
-    void SetNetColorMode( NET_COLOR_MODE aMode ) { m_netColorMode = aMode; }
+    void           SetNetColorMode( NET_COLOR_MODE aMode ) { m_netColorMode = aMode; }
 
     /// Whether the color a net has (its own or its netclass's) is what its copper is drawn in: the override is on
     /// for the board and has not been switched off for this net.
@@ -256,12 +253,12 @@ public:
 
     std::map<int, KIGFX::COLOR4D>& GetNetColorMap() { return m_netColors; }
 
-    std::set<int>& GetHiddenNets() { return m_hiddenNets; }
+    std::set<int>&       GetHiddenNets() { return m_hiddenNets; }
     const std::set<int>& GetHiddenNets() const { return m_hiddenNets; }
 
     // Net chain highlight support (grouped nets).  Empty when no chain highlight active.
     const wxString& GetHighlightedNetChain() const { return m_highlightedNetChain; }
-    void SetHighlightedNetChain( const wxString& aNetChain ) { m_highlightedNetChain = aNetChain; }
+    void            SetHighlightedNetChain( const wxString& aNetChain ) { m_highlightedNetChain = aNetChain; }
 
     // Items referenced by geometric constraint shadow layer draws only for these
     // refreshed each board-wide diagnosis
@@ -269,10 +266,7 @@ public:
     void SetConstrainedItems( std::unordered_set<KIID> aItems ) { m_constrainedItems = std::move( aItems ); }
 
     // Members of badge-selected constraint shadows drawn brighter and thicker
-    const std::unordered_set<KIID>& GetHighlightedConstraintMembers() const
-    {
-        return m_highlightedConstraintMembers;
-    }
+    const std::unordered_set<KIID>& GetHighlightedConstraintMembers() const { return m_highlightedConstraintMembers; }
 
     void SetHighlightedConstraintMembers( std::unordered_set<KIID> aItems )
     {
@@ -280,13 +274,13 @@ public:
     }
 
 public:
-    bool               m_ForcePadSketchModeOn;
-    bool               m_ForceShowFieldsWhenFPSelected;
+    bool m_ForcePadSketchModeOn;
+    bool m_ForceShowFieldsWhenFPSelected;
 
     ZONE_DISPLAY_MODE  m_ZoneDisplayMode;
     HIGH_CONTRAST_MODE m_ContrastModeDisplay;
 
-    PAD*               m_PadEditModePad;       // Pad currently in Pad Edit Mode (if any)
+    PAD* m_PadEditModePad; // Pad currently in Pad Edit Mode (if any)
 
     /// The share of its brightness an item a net highlight does not highlight keeps
     static constexpr float HIGHLIGHT_KEPT_BRIGHTNESS = 0.6f;
@@ -318,7 +312,7 @@ protected:
     static const double MAX_FONT_SIZE;
 
     /// How to display nets and netclasses with color overrides
-    NET_COLOR_MODE     m_netColorMode;
+    NET_COLOR_MODE m_netColorMode;
 
     /// Overrides for specific netclass colors
     std::map<wxString, KIGFX::COLOR4D> m_netclassColors;
@@ -333,19 +327,19 @@ protected:
     std::set<int> m_hiddenNets;
 
     // These opacity overrides multiply with any opacity in the base layer color
-    double m_trackOpacity;           ///< Opacity override for all tracks
-    double m_viaOpacity;             ///< Opacity override for all types of via
-    double m_padOpacity;             ///< Opacity override for SMD pads and PTHs
-    double m_zoneOpacity;            ///< Opacity override for filled zones
-    double m_imageOpacity;           ///< Opacity override for user images
-    double m_filledShapeOpacity;     ///< Opacity override for graphic shapes
+    double m_trackOpacity;       ///< Opacity override for all tracks
+    double m_viaOpacity;         ///< Opacity override for all types of via
+    double m_padOpacity;         ///< Opacity override for SMD pads and PTHs
+    double m_zoneOpacity;        ///< Opacity override for filled zones
+    double m_imageOpacity;       ///< Opacity override for user images
+    double m_filledShapeOpacity; ///< Opacity override for graphic shapes
 
     bool   m_groupEditModeActive; ///< True when inside an entered group
     double m_outsideGroupOpacity; ///< Opacity override for items outside the entered group
 
     bool isInEnteredGroup( const BOARD_ITEM* aItem ) const;
 
-    wxString m_highlightedNetChain;  ///< Active highlighted chain name (if any)
+    wxString m_highlightedNetChain; ///< Active highlighted chain name (if any)
 
     /// Gates the constraint-shadow draw
     std::unordered_set<KIID> m_constrainedItems;
@@ -381,10 +375,7 @@ class PCB_PAINTER : public PAINTER
 public:
     PCB_PAINTER( GAL* aGal, FRAME_T aFrameType );
 
-    virtual PCB_RENDER_SETTINGS* GetSettings() override
-    {
-        return &m_pcbSettings;
-    }
+    virtual PCB_RENDER_SETTINGS* GetSettings() override { return &m_pcbSettings; }
 
     virtual bool Draw( const VIEW_ITEM* aItem, int aLayer ) override;
 
@@ -466,8 +457,8 @@ protected:
      */
     virtual int getViaDrillSize( const PCB_VIA* aVia ) const;
 
-    void strokeText( const wxString& aText, const VECTOR2I& aPosition,
-                     const TEXT_ATTRIBUTES& aAttrs, const KIFONT::METRICS& aFontMetrics );
+    void strokeText( const wxString& aText, const VECTOR2I& aPosition, const TEXT_ATTRIBUTES& aAttrs,
+                     const KIFONT::METRICS& aFontMetrics );
 
     void renderNetNameForSegment( const SHAPE_SEGMENT& aSeg, const COLOR4D& aColor, const wxString& aNetName ) const;
 
@@ -496,9 +487,9 @@ protected:
     PCB_RENDER_SETTINGS m_pcbSettings;
     FRAME_T             m_frameType;
 
-    int                 m_maxError;
-    int                 m_holePlatingThickness;
-    int                 m_lockedShadowMargin;
+    int m_maxError;
+    int m_holePlatingThickness;
+    int m_lockedShadowMargin;
 };
 
 

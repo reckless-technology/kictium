@@ -28,15 +28,15 @@
 #include <geometry/shape_rect.h>
 #include <math/box2.h>
 
-namespace PNS {
+namespace PNS
+{
 
 int VIA::EffectiveLayer( int aLayer ) const
 {
     switch( m_stackMode )
     {
     default:
-    case STACK_MODE::NORMAL:
-        return ALL_LAYERS;
+    case STACK_MODE::NORMAL: return ALL_LAYERS;
 
     case STACK_MODE::FRONT_INNER_BACK:
         if( aLayer == m_layers.Start() || aLayer == m_layers.End() )
@@ -47,8 +47,7 @@ int VIA::EffectiveLayer( int aLayer ) const
 
         return m_layers.Start();
 
-    case STACK_MODE::CUSTOM:
-        return m_layers.Overlaps( aLayer ) ? aLayer : m_layers.Start();
+    case STACK_MODE::CUSTOM: return m_layers.Overlaps( aLayer ) ? aLayer : m_layers.Start();
     }
 }
 
@@ -58,11 +57,9 @@ std::vector<int> VIA::UniqueShapeLayers() const
     switch( m_stackMode )
     {
     default:
-    case STACK_MODE::NORMAL:
-        return { ALL_LAYERS };
+    case STACK_MODE::NORMAL: return { ALL_LAYERS };
 
-    case STACK_MODE::FRONT_INNER_BACK:
-        return { ALL_LAYERS, INNER_LAYERS, m_layers.End() };
+    case STACK_MODE::FRONT_INNER_BACK: return { ALL_LAYERS, INNER_LAYERS, m_layers.End() };
 
     case STACK_MODE::CUSTOM:
         std::vector<int> ret;
@@ -156,8 +153,8 @@ bool VIA::PushoutForce( NODE* aNode, const ITEM* aOther, VECTOR2I& aForce )
 }
 
 
-bool VIA::PushoutForce( NODE* aNode, const VECTOR2I& aDirection, VECTOR2I& aForce,
-                        int aCollisionMask, int aMaxIterations )
+bool VIA::PushoutForce( NODE* aNode, const VECTOR2I& aDirection, VECTOR2I& aForce, int aCollisionMask,
+                        int aMaxIterations )
 {
     int      iter = 0;
     VIA      mv( *this );
@@ -260,9 +257,8 @@ const SHAPE_LINE_CHAIN VIA::Hull( int aClearance, int aWalkaroundThickness, int 
         width = m_hole->Radius() * 2;
 
     // Chamfer = width * ( 1 - sqrt(2)/2 ) for equilateral octagon
-    return OctagonalHull( m_pos - VECTOR2I( width / 2, width / 2 ),
-                          VECTOR2I( width, width ),
-                          cl, ( 2 * cl + width ) * ( 1.0 - M_SQRT1_2 ) );
+    return OctagonalHull( m_pos - VECTOR2I( width / 2, width / 2 ), VECTOR2I( width, width ), cl,
+                          ( 2 * cl + width ) * ( 1.0 - M_SQRT1_2 ) );
 }
 
 
@@ -334,7 +330,7 @@ const VIA_HANDLE VIA::MakeHandle() const
 }
 
 
-const std::string VIA::Format( ) const
+const std::string VIA::Format() const
 {
     std::stringstream ss;
     ss << ITEM::Format() << " drill " << m_drill << " ";
@@ -343,4 +339,4 @@ const std::string VIA::Format( ) const
     return ss.str();
 }
 
-}
+} // namespace PNS

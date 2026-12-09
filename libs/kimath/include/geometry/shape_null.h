@@ -32,49 +32,41 @@ class SHAPE_NULL : public SHAPE
 {
 public:
     SHAPE_NULL() :
-        SHAPE( SH_NULL )
-    {}
+            SHAPE( SH_NULL )
+    {
+    }
 
     SHAPE_NULL( const SHAPE_NULL& aOther [[maybe_unused]] ) :
-        SHAPE( SH_NULL )
-    {};
+            SHAPE( SH_NULL ) {};
 
-    ~SHAPE_NULL()
-    {}
+    ~SHAPE_NULL() {}
 
-    SHAPE* Clone() const override
-    {
-        return new SHAPE_NULL( *this );
-    }
+    SHAPE* Clone() const override { return new SHAPE_NULL( *this ); }
 
     SHAPE_NULL& operator=( const SHAPE_NULL& ) = default;
 
-    const BOX2I BBox( int aClearance [[maybe_unused]] = 0 ) const override
-    {
-        return BOX2I();
-    }
+    const BOX2I BBox( int aClearance [[maybe_unused]] = 0 ) const override { return BOX2I(); }
 
-    bool Collide( const SEG& aSeg [[maybe_unused]], int aClearance [[maybe_unused]] = 0, int* aActual [[maybe_unused]] = nullptr,
+    bool Collide( const SEG& aSeg [[maybe_unused]], int aClearance [[maybe_unused]] = 0,
+                  int*      aActual [[maybe_unused]] = nullptr,
                   VECTOR2I* aLocation [[maybe_unused]] = nullptr ) const override
     {
         return false;
     }
 
-    void Move( const VECTOR2I& aVector [[maybe_unused]] ) override
+    void Move( const VECTOR2I& aVector [[maybe_unused]] ) override {}
+
+    void Rotate( const EDA_ANGLE& aAngle [[maybe_unused]],
+                 const VECTOR2I&  aCenter [[maybe_unused]] = { 0, 0 } ) override
     {
     }
 
-    void Rotate( const EDA_ANGLE& aAngle [[maybe_unused]], const VECTOR2I& aCenter [[maybe_unused]] = { 0, 0 } ) override
-    {
-    }
-
-    bool IsSolid() const override
-    {
-        return false;
-    }
+    bool IsSolid() const override { return false; }
 
     void TransformToPolygon( SHAPE_POLY_SET& aBuffer [[maybe_unused]], int aError [[maybe_unused]],
-                             ERROR_LOC aErrorLoc [[maybe_unused]] ) const override {}
+                             ERROR_LOC aErrorLoc [[maybe_unused]] ) const override
+    {
+    }
 };
 
 #endif

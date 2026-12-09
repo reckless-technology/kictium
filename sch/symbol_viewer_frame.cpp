@@ -79,25 +79,25 @@ int SYMBOL_VIEWER_FRAME::m_bodyStyle = 1;
 
 
 BEGIN_EVENT_TABLE( SYMBOL_VIEWER_FRAME, SCH_BASE_FRAME )
-    // Window events
-    EVT_SIZE( SYMBOL_VIEWER_FRAME::OnSize )
-    EVT_ACTIVATE( SYMBOL_VIEWER_FRAME::OnActivate )
+// Window events
+EVT_SIZE( SYMBOL_VIEWER_FRAME::OnSize )
+EVT_ACTIVATE( SYMBOL_VIEWER_FRAME::OnActivate )
 
-    // Toolbar events
-    EVT_CHOICE( ID_LIBVIEW_SELECT_UNIT_NUMBER, SYMBOL_VIEWER_FRAME::onSelectSymbolUnit )
-    EVT_CHOICE( ID_LIBVIEW_SELECT_BODY_STYLE, SYMBOL_VIEWER_FRAME::onSelectSymbolBodyStyle )
-    EVT_CHOICE( ID_ON_ZOOM_SELECT, SYMBOL_VIEWER_FRAME::OnSelectZoom )
-    EVT_CHOICE( ID_ON_GRID_SELECT, SYMBOL_VIEWER_FRAME::OnSelectGrid )
+// Toolbar events
+EVT_CHOICE( ID_LIBVIEW_SELECT_UNIT_NUMBER, SYMBOL_VIEWER_FRAME::onSelectSymbolUnit )
+EVT_CHOICE( ID_LIBVIEW_SELECT_BODY_STYLE, SYMBOL_VIEWER_FRAME::onSelectSymbolBodyStyle )
+EVT_CHOICE( ID_ON_ZOOM_SELECT, SYMBOL_VIEWER_FRAME::OnSelectZoom )
+EVT_CHOICE( ID_ON_GRID_SELECT, SYMBOL_VIEWER_FRAME::OnSelectGrid )
 
-    // listbox events
-    EVT_TEXT( ID_LIBVIEW_LIB_FILTER, SYMBOL_VIEWER_FRAME::OnLibFilter )
-    EVT_LISTBOX( ID_LIBVIEW_LIB_LIST, SYMBOL_VIEWER_FRAME::ClickOnLibList )
-    EVT_TEXT( ID_LIBVIEW_SYM_FILTER, SYMBOL_VIEWER_FRAME::OnSymFilter )
-    EVT_LISTBOX( ID_LIBVIEW_SYM_LIST, SYMBOL_VIEWER_FRAME::ClickOnSymbolList )
-    EVT_LISTBOX_DCLICK( ID_LIBVIEW_SYM_LIST, SYMBOL_VIEWER_FRAME::DClickOnSymbolList )
+// listbox events
+EVT_TEXT( ID_LIBVIEW_LIB_FILTER, SYMBOL_VIEWER_FRAME::OnLibFilter )
+EVT_LISTBOX( ID_LIBVIEW_LIB_LIST, SYMBOL_VIEWER_FRAME::ClickOnLibList )
+EVT_TEXT( ID_LIBVIEW_SYM_FILTER, SYMBOL_VIEWER_FRAME::OnSymFilter )
+EVT_LISTBOX( ID_LIBVIEW_SYM_LIST, SYMBOL_VIEWER_FRAME::ClickOnSymbolList )
+EVT_LISTBOX_DCLICK( ID_LIBVIEW_SYM_LIST, SYMBOL_VIEWER_FRAME::DClickOnSymbolList )
 
-    // Menu (and/or hotkey) events
-    EVT_MENU( wxID_CLOSE, SYMBOL_VIEWER_FRAME::CloseLibraryViewer )
+// Menu (and/or hotkey) events
+EVT_MENU( wxID_CLOSE, SYMBOL_VIEWER_FRAME::CloseLibraryViewer )
 
 END_EVENT_TABLE()
 
@@ -118,7 +118,7 @@ SYMBOL_VIEWER_FRAME::SYMBOL_VIEWER_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
     m_configName = LIB_VIEW_FRAME_NAME;
 
     // Give an icon
-    wxIcon  icon;
+    wxIcon icon;
     icon.CopyFromBitmap( KiBitmap( BITMAPS::library_browser ) );
     SetIcon( icon );
 
@@ -127,7 +127,7 @@ SYMBOL_VIEWER_FRAME::SYMBOL_VIEWER_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
     m_listPowerOnly = false;
 
     SetScreen( new SCH_SCREEN );
-    GetScreen()->m_Center = true;      // Axis origin centered on screen.
+    GetScreen()->m_Center = true; // Axis origin centered on screen.
     LoadSettings( config() );
 
     // Ensure axis are always drawn (initial default display was not drawn)
@@ -153,8 +153,8 @@ SYMBOL_VIEWER_FRAME::SYMBOL_VIEWER_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
     wxPanel* libPanel = new wxPanel( this );
     wxSizer* libSizer = new wxBoxSizer( wxVERTICAL );
 
-    m_libFilter = new wxSearchCtrl( libPanel, ID_LIBVIEW_LIB_FILTER, wxEmptyString, wxDefaultPosition,
-                                    wxDefaultSize, wxTE_PROCESS_ENTER );
+    m_libFilter = new wxSearchCtrl( libPanel, ID_LIBVIEW_LIB_FILTER, wxEmptyString, wxDefaultPosition, wxDefaultSize,
+                                    wxTE_PROCESS_ENTER );
     m_libFilter->SetDescriptiveText( _( "Filter" ) );
     libSizer->Add( m_libFilter, 0, wxEXPAND, 5 );
 
@@ -202,13 +202,25 @@ SYMBOL_VIEWER_FRAME::SYMBOL_VIEWER_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
     CreateInfoBar();
 
     // Manage main toolbar
-    m_auimgr.AddPane( m_tbTopMain, EDA_PANE().HToolbar().Name( "TopMainToolbar" ).Top().Layer(6) );
-    m_auimgr.AddPane( m_messagePanel, EDA_PANE().Messages().Name( "MsgPanel" ) .Bottom().Layer(6) );
+    m_auimgr.AddPane( m_tbTopMain, EDA_PANE().HToolbar().Name( "TopMainToolbar" ).Top().Layer( 6 ) );
+    m_auimgr.AddPane( m_messagePanel, EDA_PANE().Messages().Name( "MsgPanel" ).Bottom().Layer( 6 ) );
 
-    m_auimgr.AddPane( libPanel, EDA_PANE().Palette().Name( "Libraries" ).Left().Layer(2)
-                      .CaptionVisible( false ).MinSize( 100, -1 ).BestSize( 200, -1 ) );
-    m_auimgr.AddPane( symbolPanel, EDA_PANE().Palette().Name( "Symbols" ).Left().Layer(1)
-                      .CaptionVisible( false ).MinSize( 100, -1 ).BestSize( 300, -1 ) );
+    m_auimgr.AddPane( libPanel, EDA_PANE()
+                                        .Palette()
+                                        .Name( "Libraries" )
+                                        .Left()
+                                        .Layer( 2 )
+                                        .CaptionVisible( false )
+                                        .MinSize( 100, -1 )
+                                        .BestSize( 200, -1 ) );
+    m_auimgr.AddPane( symbolPanel, EDA_PANE()
+                                           .Palette()
+                                           .Name( "Symbols" )
+                                           .Left()
+                                           .Layer( 1 )
+                                           .CaptionVisible( false )
+                                           .MinSize( 100, -1 )
+                                           .BestSize( 300, -1 ) );
 
     m_auimgr.AddPane( GetCanvas(), EDA_PANE().Canvas().Name( "DrawFrame" ).Center() );
 
@@ -216,8 +228,7 @@ SYMBOL_VIEWER_FRAME::SYMBOL_VIEWER_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
 
     // Perspectives are sometimes saved with panes marked hidden, and this frame offers no way to
     // bring one back, so a single bad save would leave the browser permanently blank
-    for( const wchar_t* pane : { wxS( "Libraries" ), wxS( "Symbols" ), wxS( "MsgPanel" ),
-                                 wxS( "DrawFrame" ) } )
+    for( const wchar_t* pane : { wxS( "Libraries" ), wxS( "Symbols" ), wxS( "MsgPanel" ), wxS( "DrawFrame" ) } )
     {
         m_auimgr.GetPane( pane ).Show( true );
     }
@@ -244,7 +255,7 @@ SYMBOL_VIEWER_FRAME::SYMBOL_VIEWER_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
     // A 450mm x 450mm with a origin at the area center looks like a large working area
     double max_size_x = schIUScale.mmToIU( 450 );
     double max_size_y = schIUScale.mmToIU( 450 );
-    BOX2D bbox;
+    BOX2D  bbox;
     bbox.SetOrigin( -max_size_x / 2, -max_size_y / 2 );
     bbox.SetSize( max_size_x, max_size_y );
     GetCanvas()->GetView()->SetBoundary( bbox );
@@ -288,9 +299,9 @@ void SYMBOL_VIEWER_FRAME::setupTools()
     m_toolManager->RegisterTool( new COMMON_TOOLS );
     m_toolManager->RegisterTool( new COMMON_CONTROL );
     m_toolManager->RegisterTool( new ZOOM_TOOL );
-    m_toolManager->RegisterTool( new SCH_INSPECTION_TOOL );     // manage show datasheet
-    m_toolManager->RegisterTool( new SCH_SELECTION_TOOL );      // manage context menu
-    m_toolManager->RegisterTool( new SYMBOL_EDITOR_CONTROL );   // manage render settings
+    m_toolManager->RegisterTool( new SCH_INSPECTION_TOOL );   // manage show datasheet
+    m_toolManager->RegisterTool( new SCH_SELECTION_TOOL );    // manage context menu
+    m_toolManager->RegisterTool( new SYMBOL_EDITOR_CONTROL ); // manage render settings
 
     m_toolManager->InitTools();
 
@@ -312,32 +323,29 @@ void SYMBOL_VIEWER_FRAME::setupUIConditions()
     wxCHECK2( mgr, return );
 
 #define ENABLE( x ) ACTION_CONDITIONS().Enable( x )
-#define CHECK( x )  ACTION_CONDITIONS().Check( x )
+#define CHECK( x ) ACTION_CONDITIONS().Check( x )
 
     mgr->SetConditions( ACTIONS::toggleGrid, CHECK( cond.GridVisible() ) );
 
-    auto electricalTypesShownCondition =
-            [this]( const SELECTION& aSel [[maybe_unused]] )
-            {
-                return GetRenderSettings() && GetRenderSettings()->m_ShowPinsElectricalType;
-            };
+    auto electricalTypesShownCondition = [this]( const SELECTION& aSel [[maybe_unused]] )
+    {
+        return GetRenderSettings() && GetRenderSettings()->m_ShowPinsElectricalType;
+    };
 
-    auto pinNumbersShownCondition =
-            [this]( const SELECTION& )
-            {
-                return GetRenderSettings() && GetRenderSettings()->m_ShowPinNumbers;
-            };
+    auto pinNumbersShownCondition = [this]( const SELECTION& )
+    {
+        return GetRenderSettings() && GetRenderSettings()->m_ShowPinNumbers;
+    };
 
-    auto haveDatasheetCond =
-            [this]( const SELECTION& )
-            {
-                LIB_SYMBOL* symbol = GetSelectedSymbol();
-                return symbol && !symbol->GetDatasheetField().GetText().IsEmpty();
-            };
+    auto haveDatasheetCond = [this]( const SELECTION& )
+    {
+        LIB_SYMBOL* symbol = GetSelectedSymbol();
+        return symbol && !symbol->GetDatasheetField().GetText().IsEmpty();
+    };
 
-    mgr->SetConditions( ACTIONS::showDatasheet,             ENABLE( haveDatasheetCond ) );
-    mgr->SetConditions( SCH_ACTIONS::showElectricalTypes,   CHECK( electricalTypesShownCondition ) );
-    mgr->SetConditions( SCH_ACTIONS::showPinNumbers,        CHECK( pinNumbersShownCondition ) );
+    mgr->SetConditions( ACTIONS::showDatasheet, ENABLE( haveDatasheetCond ) );
+    mgr->SetConditions( SCH_ACTIONS::showElectricalTypes, CHECK( electricalTypesShownCondition ) );
+    mgr->SetConditions( SCH_ACTIONS::showPinNumbers, CHECK( pinNumbersShownCondition ) );
 
 #undef CHECK
 #undef ENABLE
@@ -376,7 +384,7 @@ LIB_SYMBOL* SYMBOL_VIEWER_FRAME::GetSelectedSymbol() const
 
 void SYMBOL_VIEWER_FRAME::updatePreviewSymbol()
 {
-    LIB_SYMBOL* symbol = GetSelectedSymbol();
+    LIB_SYMBOL*      symbol = GetSelectedSymbol();
     KIGFX::SCH_VIEW* view = GetCanvas()->GetView();
 
     if( m_previewItem )
@@ -401,7 +409,7 @@ void SYMBOL_VIEWER_FRAME::updatePreviewSymbol()
             parentName = parent->GetName();
 
         AppendMsgPanel( _( "Name" ), UnescapeString( m_previewItem->GetName() ) );
-        AppendMsgPanel( _( "Parent" ),  UnescapeString( parentName ) );
+        AppendMsgPanel( _( "Parent" ), UnescapeString( parentName ) );
         AppendMsgPanel( _( "Description" ), m_previewItem->GetDescription() );
         AppendMsgPanel( _( "Keywords" ), m_previewItem->GetKeyWords() );
     }
@@ -506,59 +514,57 @@ void SYMBOL_VIEWER_FRAME::ReCreateLibList()
     std::vector<wxString>   pinnedMatches;
     std::vector<wxString>   otherMatches;
 
-    auto doAddLib =
-            [&]( const wxString& aLib )
+    auto doAddLib = [&]( const wxString& aLib )
+    {
+        if( alg::contains( project.m_PinnedSymbolLibs, aLib )
+            || alg::contains( cfg->m_Session.pinned_symbol_libs, aLib ) )
+        {
+            pinnedMatches.push_back( aLib );
+        }
+        else
+        {
+            otherMatches.push_back( aLib );
+        }
+    };
+
+    auto process = [&]( const wxString& aLib )
+    {
+        // Remove not allowed libs, if the allowed lib list is not empty
+        if( m_allowedLibs.GetCount() )
+        {
+            if( m_allowedLibs.Index( aLib ) == wxNOT_FOUND )
+                return;
+        }
+
+        // Remove libs which have no power symbols, if this filter is activated
+        if( m_listPowerOnly )
+        {
+            if( adapter->GetSymbolNames( aLib, SYMBOL_LIBRARY_ADAPTER::SYMBOL_TYPE::POWER_ONLY ).empty() )
+                return;
+        }
+
+        LIBRARY_TABLE_ROW* row = adapter->GetRow( aLib ).value_or( nullptr );
+        wxCHECK( row, /* void */ );
+
+        if( row->Hidden() )
+            return;
+
+        if( adapter->SupportsSubLibraries( aLib ) )
+        {
+            for( const auto& [nickname, description] : adapter->GetSubLibraries( aLib ) )
             {
-                if( alg::contains( project.m_PinnedSymbolLibs, aLib )
-                    || alg::contains( cfg->m_Session.pinned_symbol_libs, aLib ) )
-                {
-                    pinnedMatches.push_back( aLib );
-                }
-                else
-                {
-                    otherMatches.push_back( aLib );
-                }
-            };
+                wxString suffix =
+                        nickname.IsEmpty() ? wxString( wxT( "" ) ) : wxString::Format( wxT( " - %s" ), nickname );
+                wxString name = wxString::Format( wxT( "%s%s" ), aLib, suffix );
 
-    auto process =
-            [&]( const wxString& aLib )
-            {
-                // Remove not allowed libs, if the allowed lib list is not empty
-                if( m_allowedLibs.GetCount() )
-                {
-                    if( m_allowedLibs.Index( aLib ) == wxNOT_FOUND )
-                        return;
-                }
-
-                // Remove libs which have no power symbols, if this filter is activated
-                if( m_listPowerOnly )
-                {
-                    if( adapter->GetSymbolNames( aLib, SYMBOL_LIBRARY_ADAPTER::SYMBOL_TYPE::POWER_ONLY ).empty() )
-                        return;
-                }
-
-                LIBRARY_TABLE_ROW* row = adapter->GetRow( aLib ).value_or( nullptr );
-                wxCHECK( row, /* void */ );
-
-                if( row->Hidden() )
-                    return;
-
-                if( adapter->SupportsSubLibraries( aLib ) )
-                {
-                    for( const auto& [nickname, description] : adapter->GetSubLibraries( aLib ) )
-                    {
-                        wxString suffix = nickname.IsEmpty() ? wxString( wxT( "" ) )
-                                                             : wxString::Format( wxT( " - %s" ), nickname );
-                        wxString name = wxString::Format( wxT( "%s%s" ), aLib, suffix );
-
-                        doAddLib( name );
-                    }
-                }
-                else
-                {
-                    doAddLib( aLib );
-                }
-            };
+                doAddLib( name );
+            }
+        }
+        else
+        {
+            doAddLib( aLib );
+        }
+    };
 
     if( m_libFilter->GetValue().IsEmpty() )
     {
@@ -599,7 +605,7 @@ void SYMBOL_VIEWER_FRAME::ReCreateLibList()
         m_libList->Append( UnescapeString( name ) );
 
     // Search for a previous selection:
-    int  index = m_libList->FindString( UnescapeString( m_currentSymbol.GetUniStringLibNickname() ) );
+    int index = m_libList->FindString( UnescapeString( m_currentSymbol.GetUniStringLibNickname() ) );
 
     if( index != wxNOT_FOUND )
     {
@@ -654,7 +660,7 @@ void SYMBOL_VIEWER_FRAME::ReCreateSymbolList()
                 {
                     int matched = matcher.ScoreTerms( symbol->GetSearchTerms() );
 
-                    if( filterTerm.IsNumber() && wxAtoi( filterTerm ) == (int)symbol->GetPinCount() )
+                    if( filterTerm.IsNumber() && wxAtoi( filterTerm ) == (int) symbol->GetPinCount() )
                         matched++;
 
                     if( !matched )
@@ -674,7 +680,7 @@ void SYMBOL_VIEWER_FRAME::ReCreateSymbolList()
                 m_symbolList->Append( UnescapeString( symbol->GetName() ) );
         }
 
-        int  index = m_symbolList->FindString( UnescapeString( m_currentSymbol.GetUniStringLibItemName() ) );
+        int index = m_symbolList->FindString( UnescapeString( m_currentSymbol.GetUniStringLibItemName() ) );
 
         if( index != wxNOT_FOUND )
         {
@@ -686,7 +692,7 @@ void SYMBOL_VIEWER_FRAME::ReCreateSymbolList()
             m_symbolList->SetSelection( m_symbolList->IsEmpty() ? -1 : 0, true );
             m_currentSymbol.SetLibItemName( EscapeString( m_symbolList->GetStringSelection(), CTX_LIBID ) );
             m_bodyStyle = BODY_STYLE::BASE;
-            m_unit      = 1;
+            m_unit = 1;
         }
     }
 
@@ -829,7 +835,7 @@ void SYMBOL_VIEWER_FRAME::LoadSettings( APP_SETTINGS_BASE* aCfg [[maybe_unused]]
 }
 
 
-void SYMBOL_VIEWER_FRAME::SaveSettings( APP_SETTINGS_BASE* aCfg [[maybe_unused]])
+void SYMBOL_VIEWER_FRAME::SaveSettings( APP_SETTINGS_BASE* aCfg [[maybe_unused]] )
 {
     SCH_BASE_FRAME::SaveSettings( GetAppSettings<EESCHEMA_SETTINGS>( "sch" ) );
 
@@ -858,7 +864,7 @@ WINDOW_SETTINGS* SYMBOL_VIEWER_FRAME::GetWindowSettings( APP_SETTINGS_BASE* aCfg
         return &cfg->m_LibViewPanel.window;
 
     wxFAIL_MSG( wxT( "SYMBOL_VIEWER not running with EESCHEMA_SETTINGS" ) );
-    return &aCfg->m_Window;     // non-null fail-safe
+    return &aCfg->m_Window; // non-null fail-safe
 }
 
 
@@ -883,7 +889,7 @@ void SYMBOL_VIEWER_FRAME::OnActivate( wxActivateEvent& event )
     if( event.GetActive() )
         ReCreateLibList();
 
-    event.Skip();    // required under wxMAC
+    event.Skip(); // required under wxMAC
 }
 
 
@@ -950,7 +956,7 @@ void SYMBOL_VIEWER_FRAME::OnCharHook( wxKeyEvent& aEvent )
         {
             int next = m_libList->GetSelection() + 1;
 
-            if( next < (int)m_libList->GetCount() )
+            if( next < (int) m_libList->GetCount() )
             {
                 m_libList->SetSelection( next );
                 m_libList->EnsureVisible( next );
@@ -1052,10 +1058,9 @@ void SYMBOL_VIEWER_FRAME::DisplayLibInfos()
     if( m_libList && !m_libList->IsEmpty() && !libName.IsEmpty() )
     {
         SYMBOL_LIBRARY_ADAPTER* adapter = PROJECT_SCH::SymbolLibAdapter( &Prj() );
-        LIBRARY_TABLE_ROW* row = adapter->GetRow( libName ).value_or( nullptr );
+        LIBRARY_TABLE_ROW*      row = adapter->GetRow( libName ).value_or( nullptr );
 
-        wxString title = row ? LIBRARY_MANAGER::GetFullURI( row, true )
-                             : _( "[no library selected]" );
+        wxString title = row ? LIBRARY_MANAGER::GetFullURI( row, true ) : _( "[no library selected]" );
 
         title += wxT( " \u2014 " ) + _( "Symbol Library Browser" );
         SetTitle( title );
@@ -1071,12 +1076,9 @@ SELECTION& SYMBOL_VIEWER_FRAME::GetCurrentSelection()
 
 void SYMBOL_VIEWER_FRAME::KiwayMailIn( KIWAY_MAIL_EVENT& mail )
 {
-
     switch( mail.Command() )
     {
-    case MAIL_RELOAD_LIB:
-        ReCreateLibList();
-        break;
+    case MAIL_RELOAD_LIB: ReCreateLibList(); break;
 
     case MAIL_REFRESH_SYMBOL:
     {

@@ -52,8 +52,7 @@ bool layerMatches( const BOARD_ITEM* aItem, PCB_LAYER_ID aLayer )
 
 bool isSegment( const BOARD_ITEM* aItem )
 {
-    return aItem->Type() == PCB_SHAPE_T
-            && static_cast<const PCB_SHAPE*>( aItem )->GetShape() == SHAPE_T::SEGMENT;
+    return aItem->Type() == PCB_SHAPE_T && static_cast<const PCB_SHAPE*>( aItem )->GetShape() == SHAPE_T::SEGMENT;
 }
 
 
@@ -69,8 +68,7 @@ bool isCircleOrArc( const BOARD_ITEM* aItem )
 
 bool isArc( const BOARD_ITEM* aItem )
 {
-    return aItem->Type() == PCB_SHAPE_T
-            && static_cast<const PCB_SHAPE*>( aItem )->GetShape() == SHAPE_T::ARC;
+    return aItem->Type() == PCB_SHAPE_T && static_cast<const PCB_SHAPE*>( aItem )->GetShape() == SHAPE_T::ARC;
 }
 
 
@@ -106,7 +104,7 @@ bool allCentered( const std::vector<BOARD_ITEM*>& aItems )
                                     return isCircleOrArc( aItem ) || isEllipseKind( aItem );
                                 } );
 }
-}
+} // namespace
 
 
 EDA_ANGLE MeasureCornerAngle( const SEG& aA, const SEG& aB )
@@ -140,8 +138,7 @@ EDA_ANGLE MeasureCornerAngle( const SEG& aA, const SEG& aB )
 }
 
 
-std::unique_ptr<PCB_CONSTRAINT> BuildConstraintFromItems( BOARD_ITEM* aParent,
-                                                          PCB_CONSTRAINT_TYPE aType,
+std::unique_ptr<PCB_CONSTRAINT> BuildConstraintFromItems( BOARD_ITEM* aParent, PCB_CONSTRAINT_TYPE aType,
                                                           const std::vector<BOARD_ITEM*>& aItems )
 {
     // Build a constraint of aType with every selected item bound by its WHOLE anchor.
@@ -219,8 +216,8 @@ std::unique_ptr<PCB_CONSTRAINT> BuildConstraintFromItems( BOARD_ITEM* aParent,
             return nullptr;
 
         std::unique_ptr<PCB_CONSTRAINT> c = makeWhole();
-        c->SetValue( MeasureCornerAngle( SEG( a->GetStart(), a->GetEnd() ),
-                                         SEG( b->GetStart(), b->GetEnd() ) ).AsDegrees() );
+        c->SetValue( MeasureCornerAngle( SEG( a->GetStart(), a->GetEnd() ), SEG( b->GetStart(), b->GetEnd() ) )
+                             .AsDegrees() );
         return c;
     }
 
@@ -285,9 +282,7 @@ wxString ConstraintSelectionHint( PCB_CONSTRAINT_TYPE aType )
     case PCB_CONSTRAINT_TYPE::PARALLEL:
     case PCB_CONSTRAINT_TYPE::PERPENDICULAR:
     case PCB_CONSTRAINT_TYPE::EQUAL_LENGTH:
-    case PCB_CONSTRAINT_TYPE::COLLINEAR:
-        format = _( "%s needs two line segments.  Click them to constrain." );
-        break;
+    case PCB_CONSTRAINT_TYPE::COLLINEAR: format = _( "%s needs two line segments.  Click them to constrain." ); break;
 
     // A zero-length segment has no direction, so the corner angle would be singular
     case PCB_CONSTRAINT_TYPE::ANGULAR_DIMENSION:
@@ -299,9 +294,7 @@ wxString ConstraintSelectionHint( PCB_CONSTRAINT_TYPE aType )
         format = _( "%s needs one line segment, or two anchor points.  Click them to constrain." );
         break;
 
-    case PCB_CONSTRAINT_TYPE::FIXED_LENGTH:
-        format = _( "%s needs one line segment.  Click it to constrain." );
-        break;
+    case PCB_CONSTRAINT_TYPE::FIXED_LENGTH: format = _( "%s needs one line segment.  Click it to constrain." ); break;
 
     // allCentered also accepts ellipses, which have a centre but no single radius
     case PCB_CONSTRAINT_TYPE::CONCENTRIC:
@@ -312,13 +305,9 @@ wxString ConstraintSelectionHint( PCB_CONSTRAINT_TYPE aType )
         format = _( "%s needs two arcs or circles.  Click them to constrain." );
         break;
 
-    case PCB_CONSTRAINT_TYPE::FIXED_RADIUS:
-        format = _( "%s needs one arc or circle.  Click it to constrain." );
-        break;
+    case PCB_CONSTRAINT_TYPE::FIXED_RADIUS: format = _( "%s needs one arc or circle.  Click it to constrain." ); break;
 
-    case PCB_CONSTRAINT_TYPE::ARC_ANGLE:
-        format = _( "%s needs one arc.  Click it to constrain." );
-        break;
+    case PCB_CONSTRAINT_TYPE::ARC_ANGLE: format = _( "%s needs one arc.  Click it to constrain." ); break;
 
     // Two curves must both be arcs or circles; an ellipse pairs only with a line
     case PCB_CONSTRAINT_TYPE::TANGENT:
@@ -331,8 +320,7 @@ wxString ConstraintSelectionHint( PCB_CONSTRAINT_TYPE aType )
     case PCB_CONSTRAINT_TYPE::MIDPOINT:
     case PCB_CONSTRAINT_TYPE::SYMMETRIC:
     case PCB_CONSTRAINT_TYPE::FIXED_POSITION:
-    case PCB_CONSTRAINT_TYPE::UNDEFINED:
-        return wxEmptyString;
+    case PCB_CONSTRAINT_TYPE::UNDEFINED: return wxEmptyString;
     }
 
     return wxString::Format( format, ConstraintTypeLabel( aType ) );
@@ -350,8 +338,7 @@ std::vector<CONSTRAINT_ANCHOR_POINT> ConstraintShapeAnchors( const PCB_SHAPE* aS
     {
     case SHAPE_T::SEGMENT:
     case SHAPE_T::BEZIER:
-        return { { CONSTRAINT_ANCHOR::START, aShape->GetStart() },
-                 { CONSTRAINT_ANCHOR::END, aShape->GetEnd() } };
+        return { { CONSTRAINT_ANCHOR::START, aShape->GetStart() }, { CONSTRAINT_ANCHOR::END, aShape->GetEnd() } };
 
     case SHAPE_T::ARC:
     case SHAPE_T::ELLIPSE_ARC:
@@ -360,8 +347,7 @@ std::vector<CONSTRAINT_ANCHOR_POINT> ConstraintShapeAnchors( const PCB_SHAPE* aS
                  { CONSTRAINT_ANCHOR::CENTER, aShape->GetCenter() } };
 
     case SHAPE_T::CIRCLE:
-    case SHAPE_T::ELLIPSE:
-        return { { CONSTRAINT_ANCHOR::CENTER, aShape->GetCenter() } };
+    case SHAPE_T::ELLIPSE: return { { CONSTRAINT_ANCHOR::CENTER, aShape->GetCenter() } };
 
     case SHAPE_T::RECTANGLE:
     {
@@ -391,8 +377,7 @@ std::vector<CONSTRAINT_ANCHOR_POINT> ConstraintShapeAnchors( const PCB_SHAPE* aS
         return anchors;
     }
 
-    default:
-        return anchors;
+    default: return anchors;
     }
 }
 
@@ -430,8 +415,8 @@ std::optional<CONSTRAINT_ANCHOR_POINT> ConstraintShapeVertex( const PCB_SHAPE* a
 }
 
 
-std::optional<CONSTRAINT_MEMBER> NearestAnchorAmong( const std::vector<PCB_SHAPE*>& aShapes,
-                                                     const VECTOR2I& aPos, double aMaxDist )
+std::optional<CONSTRAINT_MEMBER> NearestAnchorAmong( const std::vector<PCB_SHAPE*>& aShapes, const VECTOR2I& aPos,
+                                                     double aMaxDist )
 {
     double                           best = aMaxDist;
     std::optional<CONSTRAINT_MEMBER> result;
@@ -461,18 +446,17 @@ std::vector<PCB_SHAPE*> CollectConstraintShapes( const BOARD* aBoard, PCB_LAYER_
     if( !aBoard )
         return shapes;
 
-    auto collect =
-            [&]( const auto& aContainer )
+    auto collect = [&]( const auto& aContainer )
+    {
+        for( BOARD_ITEM* item : aContainer )
+        {
+            if( PCB_SHAPE* shape = dynamic_cast<PCB_SHAPE*>( item );
+                shape && aBoard->IsLayerVisible( shape->GetLayer() ) && layerMatches( shape, aLayer ) )
             {
-                for( BOARD_ITEM* item : aContainer )
-                {
-                    if( PCB_SHAPE* shape = dynamic_cast<PCB_SHAPE*>( item );
-                        shape && aBoard->IsLayerVisible( shape->GetLayer() ) && layerMatches( shape, aLayer ) )
-                    {
-                        shapes.push_back( shape );
-                    }
-                }
-            };
+                shapes.push_back( shape );
+            }
+        }
+    };
 
     collect( aBoard->Drawings() );
 
@@ -490,18 +474,17 @@ std::vector<BOARD_ITEM*> CollectConstrainableItems( const BOARD* aBoard, PCB_LAY
     if( !aBoard )
         return items;
 
-    auto collect =
-            [&]( const auto& aContainer )
+    auto collect = [&]( const auto& aContainer )
+    {
+        for( BOARD_ITEM* item : aContainer )
+        {
+            if( ( item->Type() == PCB_SHAPE_T || dynamic_cast<PCB_DIMENSION_BASE*>( item ) )
+                && aBoard->IsLayerVisible( item->GetLayer() ) && layerMatches( item, aLayer ) )
             {
-                for( BOARD_ITEM* item : aContainer )
-                {
-                    if( ( item->Type() == PCB_SHAPE_T || dynamic_cast<PCB_DIMENSION_BASE*>( item ) )
-                        && aBoard->IsLayerVisible( item->GetLayer() ) && layerMatches( item, aLayer ) )
-                    {
-                        items.push_back( item );
-                    }
-                }
-            };
+                items.push_back( item );
+            }
+        }
+    };
 
     collect( aBoard->Drawings() );
 
@@ -776,12 +759,9 @@ std::vector<CONSTRAINT_ANCHOR_POINT> ConstraintItemAnchors( const BOARD_ITEM* aI
         {
         case PCB_DIM_ALIGNED_T:
         case PCB_DIM_ORTHOGONAL_T:
-        case PCB_DIM_RADIAL_T:
-            anchors.push_back( { CONSTRAINT_ANCHOR::END, dim->GetEnd() } );
-            break;
+        case PCB_DIM_RADIAL_T: anchors.push_back( { CONSTRAINT_ANCHOR::END, dim->GetEnd() } ); break;
 
-        default:
-            break;
+        default: break;
         }
 
         return anchors;
@@ -796,11 +776,11 @@ std::vector<CONSTRAINT_ANCHOR_POINT> ConstraintItemAnchors( const BOARD_ITEM* aI
 
 std::optional<VECTOR2I> ConstraintAnchorPosition( const BOARD* aBoard, const CONSTRAINT_MEMBER& aMember )
 {
-    for( const CONSTRAINT_ANCHOR_POINT& a : ConstraintItemAnchors( ResolveConstrainableItem( aBoard, aMember.m_item ) ) )
+    for( const CONSTRAINT_ANCHOR_POINT& a :
+         ConstraintItemAnchors( ResolveConstrainableItem( aBoard, aMember.m_item ) ) )
     {
         // VERTEX anchor needs its ordinal too else every vertex member resolves to vertex 0
-        if( a.anchor == aMember.m_anchor
-            && ( a.anchor != CONSTRAINT_ANCHOR::VERTEX || a.index == aMember.m_index ) )
+        if( a.anchor == aMember.m_anchor && ( a.anchor != CONSTRAINT_ANCHOR::VERTEX || a.index == aMember.m_index ) )
         {
             return a.pos;
         }
@@ -844,21 +824,20 @@ std::unordered_set<KIID> CollectMemberCandidateIds( const BOARD* aBoard )
     if( !aBoard )
         return ids;
 
-    auto collect =
-            [&]( const auto& aContainer )
-            {
-                for( BOARD_ITEM* item : aContainer )
-                {
-                    if( dynamic_cast<PCB_SHAPE*>( item ) || dynamic_cast<PCB_DIMENSION_BASE*>( item ) )
-                        ids.insert( item->m_Uuid );
+    auto collect = [&]( const auto& aContainer )
+    {
+        for( BOARD_ITEM* item : aContainer )
+        {
+            if( dynamic_cast<PCB_SHAPE*>( item ) || dynamic_cast<PCB_DIMENSION_BASE*>( item ) )
+                ids.insert( item->m_Uuid );
 
-                    if( PCB_TABLE* table = dynamic_cast<PCB_TABLE*>( item ) )
-                    {
-                        for( PCB_TABLECELL* cell : table->GetCells() )
-                            ids.insert( cell->m_Uuid );
-                    }
-                }
-            };
+            if( PCB_TABLE* table = dynamic_cast<PCB_TABLE*>( item ) )
+            {
+                for( PCB_TABLECELL* cell : table->GetCells() )
+                    ids.insert( cell->m_Uuid );
+            }
+        }
+    };
 
     collect( aBoard->Drawings() );
 
@@ -1054,8 +1033,7 @@ bool DimensionEndpointsBound( const BOARD* aBoard, const PCB_DIMENSION_BASE* aDi
                     if( members[0] == aMember )
                         return ConstraintAnchorPosition( aBoard, members[1] ).has_value();
 
-                    return members[1] == aMember
-                           && ConstraintAnchorPosition( aBoard, members[0] ).has_value();
+                    return members[1] == aMember && ConstraintAnchorPosition( aBoard, members[0] ).has_value();
                 } );
     };
 
@@ -1072,11 +1050,9 @@ bool DimensionHasValueMode( const PCB_DIMENSION_BASE* aDimension )
     {
     case PCB_DIM_ALIGNED_T:
     case PCB_DIM_ORTHOGONAL_T:
-    case PCB_DIM_RADIAL_T:
-        return true;
+    case PCB_DIM_RADIAL_T: return true;
 
-    default:
-        return false;
+    default: return false;
     }
 }
 
@@ -1242,7 +1218,7 @@ void RemapPolygonVertexMembers( BOARD* aBoard, const KIID& aPoly, int aChangedIn
             for( CONSTRAINT_MEMBER& member : constraint->Members() )
             {
                 if( member.m_item == aPoly && member.m_anchor == CONSTRAINT_ANCHOR::VERTEX
-                        && member.m_index >= aChangedIndex )
+                    && member.m_index >= aChangedIndex )
                 {
                     member.m_index += aDelta;
                 }

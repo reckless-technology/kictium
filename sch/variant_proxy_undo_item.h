@@ -34,14 +34,13 @@ public:
      */
     void Restore( SCHEMATIC* aSchematic );
 
-#if defined(DEBUG)
-    void Show( int x, std::ostream& st ) const override { }
+#if defined( DEBUG )
+    void Show( int x, std::ostream& st ) const override {}
 #endif
 
     wxString GetClass() const override { return wxT( "VARIANT_PROXY_UNDO_ITEM" ); }
 
 protected:
-    std::map<wxString, wxString> m_variants;    // variant to variant-description map
+    std::map<wxString, wxString> m_variants; // variant to variant-description map
     wxString                     m_currentVariant;
 };
-

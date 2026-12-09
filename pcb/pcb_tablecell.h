@@ -29,7 +29,7 @@ class wxPGChoices;
 
 namespace kiapi::board::types
 {
-    class TableCell;
+class TableCell;
 }
 
 class PCB_TABLECELL : public PCB_TEXTBOX
@@ -47,8 +47,8 @@ public:
 
     void CopyFrom( const BOARD_ITEM* aOther ) override;
 
-    void Serialize( google::protobuf::Any &aContainer ) const override;
-    bool Deserialize( const google::protobuf::Any &aContainer ) override;
+    void Serialize( google::protobuf::Any& aContainer ) const override;
+    bool Deserialize( const google::protobuf::Any& aContainer ) override;
 
     void Serialize( kiapi::board::types::TableCell& aOutput ) const;
     bool Deserialize( const kiapi::board::types::TableCell& aInput );

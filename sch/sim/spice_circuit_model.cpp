@@ -31,8 +31,7 @@
 #include <schematic_settings.h>
 #include <string_utils.h>
 
-SIM_TRACE_TYPE SPICE_CIRCUIT_MODEL::VectorToSignal( const std::string& aVector,
-                                                    wxString& aSignal ) const
+SIM_TRACE_TYPE SPICE_CIRCUIT_MODEL::VectorToSignal( const std::string& aVector, wxString& aSignal ) const
 {
     static wxString BRANCH( wxS( "#branch" ) );
     static wxString POWER( wxS( ":power" ) );
@@ -68,7 +67,7 @@ SIM_TRACE_TYPE SPICE_CIRCUIT_MODEL::VectorToSignal( const std::string& aVector,
         {
             // this is a branch current
             paramType[0] = 'I';
-            aSignal      = paramType + wxT( "(" );
+            aSignal = paramType + wxT( "(" );
             aSignal += internalDevParameter.GetMatch( vector, 1 ).Upper() + wxT( ")" );
             return SPT_CURRENT;
         }
@@ -82,7 +81,7 @@ SIM_TRACE_TYPE SPICE_CIRCUIT_MODEL::VectorToSignal( const std::string& aVector,
 
 wxString SPICE_CIRCUIT_MODEL::GetSchTextSimCommand()
 {
-    wxString      simCmd;
+    wxString simCmd;
 
     ReadDirectives( 0 );
 
@@ -100,16 +99,26 @@ SIM_TYPE SPICE_CIRCUIT_MODEL::CommandToSimType( const wxString& aCmd )
 {
     wxString cmd = aCmd.Lower().Trim();
 
-    if( cmd == wxT( ".op" ) )                    return ST_OP;
-    else if( cmd.StartsWith( wxT( ".ac" ) ) )    return ST_AC;
-    else if( cmd.StartsWith( wxT( ".dc" ) ) )    return ST_DC;
-    else if( cmd.StartsWith( wxT( ".tran" ) ) )  return ST_TRAN;
-    else if( cmd.StartsWith( wxT( ".disto" ) ) ) return ST_DISTO;
-    else if( cmd.StartsWith( wxT( ".noise" ) ) ) return ST_NOISE;
-    else if( cmd.StartsWith( wxT( ".pz" ) ) )    return ST_PZ;
-    else if( cmd.StartsWith( wxT( ".sens" ) ) )  return ST_SENS;
-    else if( cmd.StartsWith( wxT( ".sp" ) ) )    return ST_SP;
-    else if( cmd.StartsWith( wxT( ".tf" ) ) )    return ST_TF;
+    if( cmd == wxT( ".op" ) )
+        return ST_OP;
+    else if( cmd.StartsWith( wxT( ".ac" ) ) )
+        return ST_AC;
+    else if( cmd.StartsWith( wxT( ".dc" ) ) )
+        return ST_DC;
+    else if( cmd.StartsWith( wxT( ".tran" ) ) )
+        return ST_TRAN;
+    else if( cmd.StartsWith( wxT( ".disto" ) ) )
+        return ST_DISTO;
+    else if( cmd.StartsWith( wxT( ".noise" ) ) )
+        return ST_NOISE;
+    else if( cmd.StartsWith( wxT( ".pz" ) ) )
+        return ST_PZ;
+    else if( cmd.StartsWith( wxT( ".sens" ) ) )
+        return ST_SENS;
+    else if( cmd.StartsWith( wxT( ".sp" ) ) )
+        return ST_SP;
+    else if( cmd.StartsWith( wxT( ".tf" ) ) )
+        return ST_TF;
 
     else if( cmd.StartsWith( wxT( "fft" ) ) || cmd.Contains( wxT( "\nfft" ) ) )
         return ST_FFT;
@@ -118,8 +127,7 @@ SIM_TYPE SPICE_CIRCUIT_MODEL::CommandToSimType( const wxString& aCmd )
 }
 
 
-bool SPICE_CIRCUIT_MODEL::ParseDCCommand( const wxString& aCmd, SPICE_DC_PARAMS* aSource1,
-                                          SPICE_DC_PARAMS* aSource2 )
+bool SPICE_CIRCUIT_MODEL::ParseDCCommand( const wxString& aCmd, SPICE_DC_PARAMS* aSource1, SPICE_DC_PARAMS* aSource2 )
 {
     if( !aCmd.Lower().StartsWith( ".dc" ) )
         return false;
@@ -144,9 +152,9 @@ bool SPICE_CIRCUIT_MODEL::ParseDCCommand( const wxString& aCmd, SPICE_DC_PARAMS*
 }
 
 
-bool SPICE_CIRCUIT_MODEL::ParsePZCommand( const wxString& aCmd, wxString* transferFunction,
-                                          wxString* input, wxString* inputRef, wxString* output,
-                                          wxString* outputRef, SPICE_PZ_ANALYSES* analyses )
+bool SPICE_CIRCUIT_MODEL::ParsePZCommand( const wxString& aCmd, wxString* transferFunction, wxString* input,
+                                          wxString* inputRef, wxString* output, wxString* outputRef,
+                                          SPICE_PZ_ANALYSES* analyses )
 {
     if( !aCmd.Lower().StartsWith( wxS( ".pz" ) ) )
         return false;
@@ -185,9 +193,8 @@ bool SPICE_CIRCUIT_MODEL::ParsePZCommand( const wxString& aCmd, wxString* transf
     return true;
 }
 
-bool SPICE_CIRCUIT_MODEL::ParseNoiseCommand( const wxString& aCmd, wxString* aOutput,
-                                             wxString* aRef, wxString* aSource, wxString* aScale,
-                                             SPICE_VALUE* aPts, SPICE_VALUE* aFStart,
+bool SPICE_CIRCUIT_MODEL::ParseNoiseCommand( const wxString& aCmd, wxString* aOutput, wxString* aRef, wxString* aSource,
+                                             wxString* aScale, SPICE_VALUE* aPts, SPICE_VALUE* aFStart,
                                              SPICE_VALUE* aFStop, bool* aSaveAll )
 {
     if( !aCmd.Lower().StartsWith( wxS( ".noise" ) ) )

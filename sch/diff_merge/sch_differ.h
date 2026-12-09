@@ -54,8 +54,7 @@ namespace KICAD_DIFF
 class SCH_DIFFER : public KICAD_DIFFER
 {
 public:
-    SCH_DIFFER( const SCHEMATIC* aBefore, const SCHEMATIC* aAfter,
-                const wxString& aPath = wxEmptyString );
+    SCH_DIFFER( const SCHEMATIC* aBefore, const SCHEMATIC* aAfter, const wxString& aPath = wxEmptyString );
     ~SCH_DIFFER() override;
 
     /// Restrict the diff to one sheet on each side. Items get normalized
@@ -66,14 +65,14 @@ public:
     DOCUMENT_DIFF Diff() override;
 
     const SCHEMATIC* Before() const { return m_before; }
-    const SCHEMATIC* After()  const { return m_after; }
+    const SCHEMATIC* After() const { return m_after; }
 
 private:
     struct WalkedItem
     {
         KIID_PATH       id;
         const SCH_ITEM* item;
-        SCH_SHEET_PATH* sheetPath;  // raw pointer into m_pathStorage
+        SCH_SHEET_PATH* sheetPath; // raw pointer into m_pathStorage
     };
 
     /// Walk a schematic and produce a flat list of (KIID_PATH, item) tuples.
@@ -89,8 +88,7 @@ private:
     /// the differ has to switch CurrentSheet to the walked path around each
     /// read or it would compare the wrong instance on multi-sheet
     /// hierarchies / repeated sheets.
-    std::vector<PROPERTY_DELTA> diffProperties( const SCH_ITEM* aBefore,
-                                                const SCH_ITEM* aAfter,
+    std::vector<PROPERTY_DELTA> diffProperties( const SCH_ITEM* aBefore, const SCH_ITEM* aAfter,
                                                 const SCH_SHEET_PATH* aBeforePath,
                                                 const SCH_SHEET_PATH* aAfterPath ) const;
 
@@ -101,8 +99,7 @@ private:
     static wxString itemTypeLabel( const SCH_ITEM* aItem );
 
     /// Refdes if the item is a symbol; nullopt otherwise.
-    static std::optional<wxString> itemRefdes( const SCH_ITEM* aItem,
-                                               const SCH_SHEET_PATH* aPath );
+    static std::optional<wxString> itemRefdes( const SCH_ITEM* aItem, const SCH_SHEET_PATH* aPath );
 
     static void sortChanges( std::vector<ITEM_CHANGE>& aChanges );
 

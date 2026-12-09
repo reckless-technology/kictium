@@ -78,15 +78,24 @@ bool KiWxAnyEquals( const wxAny& aA, const wxAny& aB, const PROPERTY_BASE* aProp
 
     using llong = long long;
 
-    if( auto r = cmp( bool{} ) )                    return *r;
-    if( auto r = cmp( int{} ) )                     return *r;
-    if( auto r = cmp( long{} ) )                    return *r;
-    if( auto r = cmp( llong{} ) )                   return *r;
-    if( auto r = cmp( unsigned{} ) )                return *r;
-    if( auto r = cmp( float{} ) )                   return *r;
-    if( auto r = cmp( double{} ) )                  return *r;
-    if( auto r = cmp( wxString{} ) )                return *r;
-    if( auto r = cmp( std::string{} ) )             return *r;
+    if( auto r = cmp( bool{} ) )
+        return *r;
+    if( auto r = cmp( int{} ) )
+        return *r;
+    if( auto r = cmp( long{} ) )
+        return *r;
+    if( auto r = cmp( llong{} ) )
+        return *r;
+    if( auto r = cmp( unsigned{} ) )
+        return *r;
+    if( auto r = cmp( float{} ) )
+        return *r;
+    if( auto r = cmp( double{} ) )
+        return *r;
+    if( auto r = cmp( wxString{} ) )
+        return *r;
+    if( auto r = cmp( std::string{} ) )
+        return *r;
 
     if( aA.CheckType<std::optional<int>>() && aB.CheckType<std::optional<int>>() )
         return aA.As<std::optional<int>>() == aB.As<std::optional<int>>();

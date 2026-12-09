@@ -49,10 +49,9 @@ const static wxSize CHECKERBOARD_SIZE_DU( 3, 3 );
 /**
  * A simple color swatch of the kind used to set layer colors.
  */
-class COLOR_SWATCH: public wxPanel
+class COLOR_SWATCH : public wxPanel
 {
 public:
-
     /**
      * Construct a COLOR_SWATCH.
      *
@@ -65,25 +64,21 @@ public:
      * @param aTriggerWithSingleClick is used to indicate if the color picker is launched with a single or
      *                                double left mouse button click.
      */
-    COLOR_SWATCH( wxWindow* aParent, const KIGFX::COLOR4D& aColor, int aID,
-                  const KIGFX::COLOR4D& aBackground, const KIGFX::COLOR4D& aDefault,
-                  SWATCH_SIZE aSwatchType, bool aTriggerWithSingleClick = false );
+    COLOR_SWATCH( wxWindow* aParent, const KIGFX::COLOR4D& aColor, int aID, const KIGFX::COLOR4D& aBackground,
+                  const KIGFX::COLOR4D& aDefault, SWATCH_SIZE aSwatchType, bool aTriggerWithSingleClick = false );
 
     /**
      * Constructor for wxFormBuilder.
      */
-    COLOR_SWATCH( wxWindow *aParent, wxWindowID aId, const wxPoint &aPos = wxDefaultPosition,
-                  const wxSize &aSize = wxDefaultSize, long aStyle = 0 );
+    COLOR_SWATCH( wxWindow* aParent, wxWindowID aId, const wxPoint& aPos = wxDefaultPosition,
+                  const wxSize& aSize = wxDefaultSize, long aStyle = 0 );
 
     /**
      * Set the current swatch color directly.
      */
     void SetSwatchColor( const KIGFX::COLOR4D& aColor, bool aSendEvent );
 
-    void SetIndeterminate()
-    {
-        SetSwatchColor( KIGFX::COLOR4D( INDETERMINATE_STATE ), false );
-    }
+    void SetIndeterminate() { SetSwatchColor( KIGFX::COLOR4D( INDETERMINATE_STATE ), false ); }
 
     /**
      * Sets the color that will be chosen with the "Reset to Default" button in the chooser
@@ -100,10 +95,7 @@ public:
      */
     KIGFX::COLOR4D GetSwatchColor() const;
 
-    bool IsIndeterminate() const
-    {
-        return m_color.m_text && *m_color.m_text == INDETERMINATE_STATE;
-    }
+    bool IsIndeterminate() const { return m_color.m_text && *m_color.m_text == INDETERMINATE_STATE; }
 
     /**
      * Update the window ID of this control and its children.
@@ -134,14 +126,13 @@ public:
     /// Respond to a change in the OS's DarkMode setting.
     void OnDarkModeToggle();
 
-    static wxBitmap MakeBitmap( const KIGFX::COLOR4D& aColor, const KIGFX::COLOR4D& aBackground,
-                                const wxSize& aSize, const wxSize& aCheckerboardSize,
-                                const KIGFX::COLOR4D& aCheckerboardBackground,
+    static wxBitmap MakeBitmap( const KIGFX::COLOR4D& aColor, const KIGFX::COLOR4D& aBackground, const wxSize& aSize,
+                                const wxSize& aCheckerboardSize, const KIGFX::COLOR4D& aCheckerboardBackground,
                                 const std::vector<int>& aMargins = { 0, 0, 0, 0 } );
 
     static void RenderToDC( wxDC* aDC, const KIGFX::COLOR4D& aColor, const KIGFX::COLOR4D& aBackground,
                             const wxRect& aRect, const wxSize& aCheckerboardSize,
-                            const KIGFX::COLOR4D& aCheckerboardBackground,
+                            const KIGFX::COLOR4D&   aCheckerboardBackground,
                             const std::vector<int>& aMargins = { 0, 0, 0, 0 } );
 
 private:
@@ -166,18 +157,18 @@ private:
     KIGFX::COLOR4D                  m_default;
     std::vector<CUSTOM_COLOR_ITEM>* m_userColors;
 
-    wxStaticBitmap*                 m_swatch;
+    wxStaticBitmap* m_swatch;
 
-    wxSize                          m_size;
-    wxSize                          m_checkerboardSize;
-    KIGFX::COLOR4D                  m_checkerboardBg;
+    wxSize         m_size;
+    wxSize         m_checkerboardSize;
+    KIGFX::COLOR4D m_checkerboardBg;
 
     /// A read-only swatch won't show the color chooser dialog but otherwise works normally
-    bool                            m_readOnly;
-    std::function<void()>           m_readOnlyCallback;
+    bool                  m_readOnly;
+    std::function<void()> m_readOnlyCallback;
 
     /// If opacity is not supported the color chooser dialog will be displayed without it
-    bool                            m_supportsOpacity;
+    bool m_supportsOpacity;
 };
 
 

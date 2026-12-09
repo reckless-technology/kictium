@@ -55,11 +55,11 @@ namespace KICAD_DIFF
 struct KICOMMON_API VALIDATION_INPUT
 {
     std::vector<REFDES_ENTRY> refdesEntries;
-    bool                      planRequiredRebuild    = false;
+    bool                      planRequiredRebuild = false;
     bool                      applierReportedRebuild = false;
-    int                       ancestorSchemaVersion  = 0;
-    int                       oursSchemaVersion      = 0;
-    int                       theirsSchemaVersion    = 0;
+    int                       ancestorSchemaVersion = 0;
+    int                       oursSchemaVersion = 0;
+    int                       theirsSchemaVersion = 0;
 };
 
 

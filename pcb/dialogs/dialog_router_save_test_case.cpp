@@ -23,7 +23,8 @@
 
 #include <pcb_base_edit_frame.h>
 
-DIALOG_ROUTER_SAVE_TEST_CASE::DIALOG_ROUTER_SAVE_TEST_CASE( PCB_BASE_EDIT_FRAME* aParent, const wxString& aTestCaseDir ) :
+DIALOG_ROUTER_SAVE_TEST_CASE::DIALOG_ROUTER_SAVE_TEST_CASE( PCB_BASE_EDIT_FRAME* aParent,
+                                                            const wxString&      aTestCaseDir ) :
         DIALOG_ROUTER_SAVE_TEST_CASE_BASE( aParent ),
         m_testCaseDir( aTestCaseDir )
 {
@@ -44,14 +45,13 @@ bool DIALOG_ROUTER_SAVE_TEST_CASE::TransferDataFromWindow()
 {
     switch( m_rbType->GetSelection() )
     {
-        case 0: m_testCaseType = PNS::LOGGER::TCT_STRICT_GEOMETRY; break;
-        case 1: m_testCaseType = PNS::LOGGER::TCT_CONNECTIVITY_ONLY; break;
-        case 2: m_testCaseType = PNS::LOGGER::TCT_EXPECTED_FAIL; break;
-        case 3: m_testCaseType = PNS::LOGGER::TCT_KNOWN_BUG; break;
-        default: return false;
+    case 0: m_testCaseType = PNS::LOGGER::TCT_STRICT_GEOMETRY; break;
+    case 1: m_testCaseType = PNS::LOGGER::TCT_CONNECTIVITY_ONLY; break;
+    case 2: m_testCaseType = PNS::LOGGER::TCT_EXPECTED_FAIL; break;
+    case 3: m_testCaseType = PNS::LOGGER::TCT_KNOWN_BUG; break;
+    default: return false;
     }
 
     m_testCaseName = m_testCaseNameCtrl->GetValue();
     return true;
 }
-

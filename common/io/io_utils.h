@@ -39,8 +39,7 @@ extern KICOMMON_API const std::vector<uint8_t> COMPOUND_FILE_HEADER;
  * @param aPrefix prefix string which should match with the initial characters in the file.
  * @param aIgnoreWhitespace true if whitespace characters should be ignored before the prefix.
  */
-KICOMMON_API bool fileStartsWithPrefix( const wxString& aFilePath, const wxString& aPrefix,
-                                        bool aIgnoreWhitespace );
+KICOMMON_API bool fileStartsWithPrefix( const wxString& aFilePath, const wxString& aPrefix, bool aIgnoreWhitespace );
 
 /**
  * Check if a file starts with a defined binary header.
@@ -49,9 +48,8 @@ KICOMMON_API bool fileStartsWithPrefix( const wxString& aFilePath, const wxStrin
  * @param aHeader vector of bytes which need to match with the start of the file.
  * @param aOffset offset in the file where the header should be checked.
  */
-KICOMMON_API bool fileHasBinaryHeader( const wxString&             aFilePath,
-                                       const std::vector<uint8_t>& aHeader,
-                                       size_t                      aOffset = 0 );
+KICOMMON_API bool fileHasBinaryHeader( const wxString& aFilePath, const std::vector<uint8_t>& aHeader,
+                                       size_t aOffset = 0 );
 
 /**
  * Calculates an MMH3 hash of a given file. This is not a secure hash, use it
@@ -62,7 +60,7 @@ KICOMMON_API bool fileHasBinaryHeader( const wxString&             aFilePath,
  */
 KICOMMON_API std::optional<wxString> fileHashMMH3( const wxString& aFilePath );
 
-}
+} // namespace IO_UTILS
 
 
 #endif // IO_UTILS_H

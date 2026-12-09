@@ -75,10 +75,10 @@ BOOST_AUTO_TEST_CASE( SnapshotRestoresEveryParameter )
 
 BOOST_AUTO_TEST_CASE( PrefixRestorePreservesLaterStableStorage )
 {
-    CONSTRAINT_SYSTEM_2D system;
-    int first = system.AddParameter( 1.0 );
+    CONSTRAINT_SYSTEM_2D           system;
+    int                            first = system.AddParameter( 1.0 );
     CONSTRAINT_SYSTEM_2D::SNAPSHOT snapshot = system.Snapshot();
-    int temporary = system.AddParameter( 2.0 );
+    int                            temporary = system.AddParameter( 2.0 );
 
     system.Parameter( first ) = 3.0;
     system.Parameter( temporary ) = 4.0;
@@ -98,7 +98,7 @@ BOOST_AUTO_TEST_CASE( BoundedParameterHandlingP95StaysWithinThirtyMilliseconds )
     {
         std::chrono::nanoseconds start = KI_TEST::ProcessCpuTime();
         CONSTRAINT_SYSTEM_2D     system;
-        GCS::VEC_pD unknowns;
+        GCS::VEC_pD              unknowns;
 
         for( int i = 0; i < 128; ++i )
         {
@@ -107,16 +107,14 @@ BOOST_AUTO_TEST_CASE( BoundedParameterHandlingP95StaysWithinThirtyMilliseconds )
         }
 
         for( int relation = 0; relation < 64; ++relation )
-            system.Solver().addConstraintEqual( unknowns[relation * 2],
-                                                unknowns[relation * 2 + 1], relation + 1 );
+            system.Solver().addConstraintEqual( unknowns[relation * 2], unknowns[relation * 2 + 1], relation + 1 );
 
         system.Solver().declareUnknowns( unknowns );
         system.Solver().initSolution();
         int solveResult = system.Solver().solve();
         BOOST_CHECK( solveResult == GCS::Success || solveResult == GCS::Converged );
         system.Solver().applySolution();
-        samples.push_back( std::chrono::duration_cast<std::chrono::microseconds>(
-                KI_TEST::ProcessCpuTime() - start ) );
+        samples.push_back( std::chrono::duration_cast<std::chrono::microseconds>( KI_TEST::ProcessCpuTime() - start ) );
     }
 
     std::sort( samples.begin(), samples.end() );
@@ -144,16 +142,14 @@ BOOST_AUTO_TEST_CASE( LargeParameterHandlingRecordsTelemetry )
     }
 
     for( int relation = 0; relation < 512; ++relation )
-        system.Solver().addConstraintEqual( unknowns[relation * 2],
-                                            unknowns[relation * 2 + 1], relation + 1 );
+        system.Solver().addConstraintEqual( unknowns[relation * 2], unknowns[relation * 2 + 1], relation + 1 );
 
     system.Solver().declareUnknowns( unknowns );
     system.Solver().initSolution();
     int solveResult = system.Solver().solve();
     BOOST_CHECK( solveResult == GCS::Success || solveResult == GCS::Converged );
     system.Solver().applySolution();
-    auto elapsed = std::chrono::duration_cast<std::chrono::microseconds>(
-            std::chrono::steady_clock::now() - start );
+    auto elapsed = std::chrono::duration_cast<std::chrono::microseconds>( std::chrono::steady_clock::now() - start );
     BOOST_TEST_MESSAGE( "1024-parameter/512-relation solve: " << elapsed.count() << " us" );
 }
 
@@ -276,9 +272,9 @@ BOOST_AUTO_TEST_CASE( SoftSolveDoesNotDependOnTheDeclarationOrder )
 
     const std::vector<double> reference = solve( { 0, 1, 2, 3, 4, 5, 6, 7 } );
 
-    for( const std::vector<std::size_t>& order : { std::vector<std::size_t>{ 4, 5, 6, 7, 0, 1, 2, 3 },
-                                                   std::vector<std::size_t>{ 7, 6, 5, 4, 3, 2, 1, 0 },
-                                                   std::vector<std::size_t>{ 1, 0, 3, 2, 5, 4, 7, 6 } } )
+    for( const std::vector<std::size_t>& order :
+         { std::vector<std::size_t>{ 4, 5, 6, 7, 0, 1, 2, 3 }, std::vector<std::size_t>{ 7, 6, 5, 4, 3, 2, 1, 0 },
+           std::vector<std::size_t>{ 1, 0, 3, 2, 5, 4, 7, 6 } } )
     {
         const std::vector<double> result = solve( order );
 

@@ -58,9 +58,9 @@ BOOST_AUTO_TEST_CASE( NormalizePathForProjectPrecedence )
     wxFileName tempDir = wxFileName::DirName( wxFileName::GetTempDir() );
     tempDir.Normalize( FN_NORMALIZE_FLAGS );
 
-    const wxString   temp = tempDir.GetPathWithSep();
-    const wxString   sheet = temp + wxS( "sheets" ) + wxFileName::GetPathSeparator() + wxS( "a4.kicad_wks" );
-    const wxString   project = temp + wxS( "board" );
+    const wxString    temp = tempDir.GetPathWithSep();
+    const wxString    sheet = temp + wxS( "sheets" ) + wxFileName::GetPathSeparator() + wxS( "a4.kicad_wks" );
+    const wxString    project = temp + wxS( "board" );
     const ENV_VAR_MAP envVars = { { wxS( "SHARED" ), ENV_VAR_ITEM( temp ) } };
 
     BOOST_CHECK_EQUAL( NormalizePathForProject( project + wxS( "/out/fab.zip" ), &envVars, project, false ),

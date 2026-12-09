@@ -45,9 +45,9 @@
 
 PICKED_SYMBOL SCH_BASE_FRAME::PickSymbolFromLibrary( const SYMBOL_LIBRARY_FILTER* aFilter,
                                                      std::vector<PICKED_SYMBOL>&  aHistoryList,
-                                                     std::vector<PICKED_SYMBOL>&  aAlreadyPlaced,
-                                                     bool aShowFootprints, const LIB_ID* aHighlight,
-                                                     bool aAllowFields, SYMBOL_COMPAT_FUNC aCompatFunc )
+                                                     std::vector<PICKED_SYMBOL>& aAlreadyPlaced, bool aShowFootprints,
+                                                     const LIB_ID* aHighlight, bool aAllowFields,
+                                                     SYMBOL_COMPAT_FUNC aCompatFunc )
 {
     std::unique_lock<std::mutex> dialogLock( DIALOG_SYMBOL_CHOOSER::g_Mutex, std::defer_lock );
 
@@ -57,8 +57,8 @@ PICKED_SYMBOL SCH_BASE_FRAME::PickSymbolFromLibrary( const SYMBOL_LIBRARY_FILTER
 
     bool aCancelled = false;
 
-    DIALOG_SYMBOL_CHOOSER dlg( this, aHighlight, aFilter, aHistoryList, aAlreadyPlaced,
-                               aAllowFields, aShowFootprints, aCancelled );
+    DIALOG_SYMBOL_CHOOSER dlg( this, aHighlight, aFilter, aHistoryList, aAlreadyPlaced, aAllowFields, aShowFootprints,
+                               aCancelled );
 
     if( aCompatFunc )
         dlg.GetChooserPanel()->SetCompatibilityCallback( std::move( aCompatFunc ) );
@@ -67,7 +67,7 @@ PICKED_SYMBOL SCH_BASE_FRAME::PickSymbolFromLibrary( const SYMBOL_LIBRARY_FILTER
         return PICKED_SYMBOL();
 
     PICKED_SYMBOL sel;
-    LIB_ID id = dlg.GetSelectedLibId( &sel.Unit, &sel.BodyStyle );
+    LIB_ID        id = dlg.GetSelectedLibId( &sel.Unit, &sel.BodyStyle );
 
     if( !id.IsValid() )
         return PICKED_SYMBOL();
@@ -83,10 +83,11 @@ PICKED_SYMBOL SCH_BASE_FRAME::PickSymbolFromLibrary( const SYMBOL_LIBRARY_FILTER
 
     if( sel.LibId.IsValid() )
     {
-        std::erase_if( aHistoryList, [&sel]( PICKED_SYMBOL const& i )
-                                      {
-                                          return i.LibId == sel.LibId;
-                                      } );
+        std::erase_if( aHistoryList,
+                       [&sel]( PICKED_SYMBOL const& i )
+                       {
+                           return i.LibId == sel.LibId;
+                       } );
 
         aHistoryList.insert( aHistoryList.begin(), sel );
     }
@@ -118,15 +119,14 @@ void SCH_EDIT_FRAME::SelectUnit( SCH_SYMBOL* aSymbol, int aUnit, SCH_COMMIT* aCo
 
     const SCH_SHEET_PATH&        sheetPath = GetCurrentSheet();
     bool                         swapWithOther = false;
-    std::optional<SCH_REFERENCE> otherSymbolRef = FindSymbolByRefAndUnit( *aSymbol->Schematic(),
-                                                                          aSymbol->GetRef( &sheetPath, false ),
-                                                                          aUnit );
+    std::optional<SCH_REFERENCE> otherSymbolRef =
+            FindSymbolByRefAndUnit( *aSymbol->Schematic(), aSymbol->GetRef( &sheetPath, false ), aUnit );
 
     if( otherSymbolRef )
     {
         const wxString targetUnitName = symbol->GetUnitDisplayName( aUnit, false );
         const wxString currUnitName = symbol->GetUnitDisplayName( currentUnit, false );
-        wxString otherSheetName = otherSymbolRef->GetSheetPath().PathHumanReadable( true, true );
+        wxString       otherSheetName = otherSymbolRef->GetSheetPath().PathHumanReadable( true, true );
 
         if( otherSheetName.IsEmpty() )
             otherSheetName = _( "Root" );

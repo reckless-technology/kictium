@@ -42,13 +42,17 @@ using namespace std::placeholders;
 // Few constants to avoid using bare numbers for point indices
 enum RECTANGLE_POINTS
 {
-    RECT_TOPLEFT, RECT_TOPRIGHT, RECT_BOTLEFT, RECT_BOTRIGHT
+    RECT_TOPLEFT,
+    RECT_TOPRIGHT,
+    RECT_BOTLEFT,
+    RECT_BOTRIGHT
 };
 
 
 enum LINE_POINTS
 {
-    LINE_START, LINE_END
+    LINE_START,
+    LINE_END
 };
 
 
@@ -92,9 +96,7 @@ public:
             break;
         }
 
-        default:
-            points.reset();
-            break;
+        default: points.reset(); break;
         }
 
         return points;
@@ -198,7 +200,7 @@ int PL_POINT_EDITOR::Main( const TOOL_EVENT& aEvent )
         if( !m_editPoints || evt->IsSelectionEvent() )
             break;
 
-        if ( !inDrag )
+        if( !inDrag )
             updateEditedPoint( *evt );
 
         if( evt->IsDrag( BUT_LEFT ) && m_editedPoint )
@@ -211,8 +213,7 @@ int PL_POINT_EDITOR::Main( const TOOL_EVENT& aEvent )
                 }
                 catch( const fmt::format_error& exc )
                 {
-                    wxLogWarning( wxS( "Exception \"%s\" serializing string ocurred." ),
-                                  exc.what() );
+                    wxLogWarning( wxS( "Exception \"%s\" serializing string ocurred." ), exc.what() );
                     return 1;
                 }
 
@@ -235,7 +236,7 @@ int PL_POINT_EDITOR::Main( const TOOL_EVENT& aEvent )
 
         else if( evt->IsCancelInteractive() || evt->IsActivate() )
         {
-            if( inDrag )      // Restore the last change
+            if( inDrag ) // Restore the last change
             {
                 m_frame->RollbackFromUndo();
                 inDrag = false;
@@ -278,8 +279,8 @@ int PL_POINT_EDITOR::Main( const TOOL_EVENT& aEvent )
 }
 
 
-void pinEditedCorner( int editedPointIndex, int minWidth, int minHeight, VECTOR2I& topLeft,
-                      VECTOR2I& topRight, VECTOR2I& botLeft, VECTOR2I& botRight )
+void pinEditedCorner( int editedPointIndex, int minWidth, int minHeight, VECTOR2I& topLeft, VECTOR2I& topRight,
+                      VECTOR2I& botLeft, VECTOR2I& botRight )
 {
     switch( editedPointIndex )
     {
@@ -375,9 +376,8 @@ void PL_POINT_EDITOR::updateItem() const
         VECTOR2I           botLeft = m_editPoints->Point( RECT_BOTLEFT ).GetPosition();
         VECTOR2I           botRight = m_editPoints->Point( RECT_BOTRIGHT ).GetPosition();
 
-        pinEditedCorner( getEditedPointIndex(), drawSheetIUScale.MilsToIU( 1 ),
-                         drawSheetIUScale.MilsToIU( 1 ),
-                         topLeft, topRight, botLeft, botRight );
+        pinEditedCorner( getEditedPointIndex(), drawSheetIUScale.MilsToIU( 1 ), drawSheetIUScale.MilsToIU( 1 ), topLeft,
+                         topRight, botLeft, botRight );
 
         VECTOR2I start_delta, end_delta;
 
@@ -418,8 +418,7 @@ void PL_POINT_EDITOR::updateItem() const
         break;
     }
 
-    default:
-        break;
+    default: break;
     }
 
     m_frame->SetMsgPanel( item );
@@ -471,8 +470,7 @@ void PL_POINT_EDITOR::updatePoints()
         break;
     }
 
-    default:
-        break;
+    default: break;
     }
 
     getView()->Update( m_editPoints.get() );
@@ -511,9 +509,7 @@ int PL_POINT_EDITOR::modifiedSelection( const TOOL_EVENT& aEvent [[maybe_unused]
 
 void PL_POINT_EDITOR::setTransitions()
 {
-    Go( &PL_POINT_EDITOR::Main,                EVENTS::SelectedEvent );
-    Go( &PL_POINT_EDITOR::Main,                ACTIONS::activatePointEditor.MakeEvent() );
-    Go( &PL_POINT_EDITOR::modifiedSelection,   EVENTS::SelectedItemsModified );
+    Go( &PL_POINT_EDITOR::Main, EVENTS::SelectedEvent );
+    Go( &PL_POINT_EDITOR::Main, ACTIONS::activatePointEditor.MakeEvent() );
+    Go( &PL_POINT_EDITOR::modifiedSelection, EVENTS::SelectedItemsModified );
 }
-
-

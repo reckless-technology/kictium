@@ -35,25 +35,18 @@ std::string SPICE_GENERATOR_R_POT::ModelLine( const SPICE_ITEM& aItem ) const
 
     if( position != "" )
     {
-        return fmt::format( ".model {} potentiometer( r={} position={} )\n",
-                            aItem.modelName,
-                            r,
-                            position );
+        return fmt::format( ".model {} potentiometer( r={} position={} )\n", aItem.modelName, r, position );
     }
     else
     {
-        return fmt::format( ".model {} potentiometer( r={} )\n",
-                            aItem.modelName,
-                            r );
+        return fmt::format( ".model {} potentiometer( r={} )\n", aItem.modelName, r );
     }
 }
 
 
 std::string SPICE_GENERATOR_R_POT::TunerCommand( const SPICE_ITEM& aItem, double aValue ) const
 {
-    return fmt::format( "altermod @{}[position]={:g}",
-                        aItem.model->SpiceGenerator().ItemName( aItem ),
-                        aValue );
+    return fmt::format( "altermod @{}[position]={:g}", aItem.model->SpiceGenerator().ItemName( aItem ), aValue );
 }
 
 
@@ -70,7 +63,7 @@ SIM_MODEL_R_POT::SIM_MODEL_R_POT() :
 const std::vector<SIM_MODEL::PARAM::INFO> SIM_MODEL_R_POT::makeParamInfos()
 {
     std::vector<PARAM::INFO> paramInfos;
-    PARAM::INFO paramInfo;
+    PARAM::INFO              paramInfo;
 
     paramInfo.name = "r";
     paramInfo.type = SIM_VALUE::TYPE_STRING;

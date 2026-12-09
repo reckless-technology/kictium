@@ -39,8 +39,7 @@ enum class LIBRARY_TABLE_TYPE;
  * Replace non-alphanumeric characters (other than _ - .) with underscores.
  * Returns \a aDefault when \a aValue is empty after trimming.
  */
-wxString SanitizeRemoteFileComponent( const wxString& aValue, const wxString& aDefault,
-                                      bool aLower = false );
+wxString SanitizeRemoteFileComponent( const wxString& aValue, const wxString& aDefault, bool aLower = false );
 
 /**
  * Return the configured (or default) library prefix for remote downloads,
@@ -51,8 +50,7 @@ wxString RemoteLibraryPrefix();
 /**
  * Write binary data to a file, creating parent directories as needed.
  */
-bool WriteRemoteBinaryFile( const wxFileName& aOutput, const std::vector<uint8_t>& aPayload,
-                            wxString& aError );
+bool WriteRemoteBinaryFile( const wxFileName& aOutput, const std::vector<uint8_t>& aPayload, wxString& aError );
 
 /**
  * Resolve and create the configured destination root directory for remote
@@ -64,9 +62,8 @@ bool EnsureRemoteDestinationRoot( wxFileName& aOutDir, wxString& aError );
  * Add or update a library table entry for a remote download library.
  * When \a aStrict is false, a missing library table is not treated as an error.
  */
-bool EnsureRemoteLibraryEntry( LIBRARY_TABLE_TYPE aTableType, const wxFileName& aLibraryPath,
-                                const wxString& aNickname, bool aGlobalTable, bool aStrict,
-                                wxString& aError );
+bool EnsureRemoteLibraryEntry( LIBRARY_TABLE_TYPE aTableType, const wxFileName& aLibraryPath, const wxString& aNickname,
+                               bool aGlobalTable, bool aStrict, wxString& aError );
 
 /**
  * Save a downloaded symbol into the remote symbol library \a aNickname backed by \a aLibraryFile.
@@ -75,14 +72,14 @@ bool EnsureRemoteLibraryEntry( LIBRARY_TABLE_TYPE aTableType, const wxFileName& 
  * reloads the library so the symbol can be placed. On success the library cache owns \a aSymbol.
  */
 bool SaveRemoteSymbolToLibrary( SYMBOL_LIBRARY_ADAPTER& aAdapter, const wxFileName& aLibraryFile,
-                                const wxString& aNickname, bool aGlobalTable,
-                                std::unique_ptr<LIB_SYMBOL> aSymbol, wxString& aError );
+                                const wxString& aNickname, bool aGlobalTable, std::unique_ptr<LIB_SYMBOL> aSymbol,
+                                wxString& aError );
 
 /**
  * Place a symbol from a remote download into the schematic editor.
  */
-bool PlaceRemoteDownloadedSymbol( SCH_EDIT_FRAME* aFrame, const wxString& aNickname,
-                                  const wxString& aLibItemName, wxString& aError );
+bool PlaceRemoteDownloadedSymbol( SCH_EDIT_FRAME* aFrame, const wxString& aNickname, const wxString& aLibItemName,
+                                  wxString& aError );
 
 /**
  * Deserialize a remote-downloaded symbol payload into a LIB_SYMBOL.
@@ -91,8 +88,7 @@ bool PlaceRemoteDownloadedSymbol( SCH_EDIT_FRAME* aFrame, const wxString& aNickn
  * symbol is extracted via the SCH_KICAD plugin and returned as an owned copy.
  */
 std::unique_ptr<LIB_SYMBOL> LoadRemoteSymbolFromPayload( const std::vector<uint8_t>& aPayload,
-                                                        const wxString& aLibItemName,
-                                                        wxString& aError );
+                                                         const wxString& aLibItemName, wxString& aError );
 
 /**
  * Build the local LIB_ID for a remote-downloaded library item.

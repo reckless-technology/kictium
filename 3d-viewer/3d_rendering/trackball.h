@@ -57,7 +57,7 @@ void trackball( double q[4], double p1x, double p1y, double p2x, double p2y );
  * rotation, the second and third the total rotation (which will be
  * over-written with the resulting new total rotation).
  */
-void add_quats( double *q1, double *q2, double *dest );
+void add_quats( double* q1, double* q2, double* dest );
 
 /*
  * A useful function, builds a rotation matrix in Matrix based on
@@ -71,4 +71,3 @@ void build_rotmatrix( float m[4][4], double q[4] );
  * expressed in radians.  The result is put into the third argument.
  */
 void axis_to_quat( double a[3], double phi, double q[4] );
-

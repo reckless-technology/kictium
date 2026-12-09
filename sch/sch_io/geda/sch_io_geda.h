@@ -81,18 +81,14 @@ public:
         return IO_BASE::IO_FILE_DESC( _HKI( "gEDA / Lepton EDA schematic files" ), { "sch" } );
     }
 
-    const IO_BASE::IO_FILE_DESC GetLibraryDesc() const override
-    {
-        return IO_BASE::IO_FILE_DESC( wxEmptyString, {} );
-    }
+    const IO_BASE::IO_FILE_DESC GetLibraryDesc() const override { return IO_BASE::IO_FILE_DESC( wxEmptyString, {} ); }
 
     bool CanReadSchematicFile( const wxString& aFileName ) const override;
 
     int GetModifyHash() const override { return 0; }
 
-    SCH_SHEET* LoadSchematicFile( const wxString& aFileName, SCHEMATIC* aSchematic,
-                                  SCH_SHEET*                            aAppendToMe = nullptr,
-                                  const std::map<std::string, UTF8>*    aProperties = nullptr ) override;
+    SCH_SHEET* LoadSchematicFile( const wxString& aFileName, SCHEMATIC* aSchematic, SCH_SHEET* aAppendToMe = nullptr,
+                                  const std::map<std::string, UTF8>* aProperties = nullptr ) override;
 
     bool IsLibraryWritable( const wxString& aLibraryPath [[maybe_unused]] ) override { return false; }
 
@@ -109,13 +105,13 @@ private:
     {
         wxString name;
         wxString value;
-        int      x        = 0;
-        int      y        = 0;
-        int      size     = 10;
-        int      angle    = 0;
-        int      align    = 0;
-        bool     visible  = false;
-        int      showNV   = 0;   ///< 0=name+value, 1=value, 2=name
+        int      x = 0;
+        int      y = 0;
+        int      size = 10;
+        int      angle = 0;
+        int      align = 0;
+        bool     visible = false;
+        int      showNV = 0; ///< 0=name+value, 1=value, 2=name
     };
 
     /// Pending component waiting for symbol resolution.
@@ -123,14 +119,14 @@ private:
     /// the definition is embedded ([] block) or from the library.
     struct PENDING_COMPONENT
     {
-        wxString                basename;
-        int                     x           = 0;
-        int                     y           = 0;
-        int                     angle       = 0;
-        int                     mirror      = 0;
-        int                     selectable  = 1;
-        std::vector<GEDA_ATTR>  attrs;
-        bool                    embedded    = false;
+        wxString                    basename;
+        int                         x = 0;
+        int                         y = 0;
+        int                         angle = 0;
+        int                         mirror = 0;
+        int                         selectable = 1;
+        std::vector<GEDA_ATTR>      attrs;
+        bool                        embedded = false;
         std::unique_ptr<LIB_SYMBOL> embeddedSym;
     };
 
@@ -139,7 +135,7 @@ private:
     {
         wxString                    path;       ///< Full path to .sym file
         std::unique_ptr<LIB_SYMBOL> symbol;     ///< Loaded symbol (null if not yet loaded)
-        wxString                    symversion;  ///< symversion from the .sym file (if any)
+        wxString                    symversion; ///< symversion from the .sym file (if any)
         wxString                    netAttr;    ///< net= attribute (e.g. "GND:1") identifying power symbols
     };
 
@@ -172,8 +168,7 @@ private:
     wxString findAttr( const std::vector<GEDA_ATTR>& aAttrs, const wxString& aName ) const;
 
     /// Find a GEDA_ATTR struct by name, returns nullptr if not found.
-    const GEDA_ATTR* findAttrStruct( const std::vector<GEDA_ATTR>& aAttrs,
-                                      const wxString& aName ) const;
+    const GEDA_ATTR* findAttrStruct( const std::vector<GEDA_ATTR>& aAttrs, const wxString& aName ) const;
 
     /// Check for and consume a { } attribute block at the current line position.
     std::vector<GEDA_ATTR> maybeParseAttributes( wxTextFile& aFile, size_t& aLineIdx );
@@ -213,21 +208,19 @@ private:
     /// objects within a symbol context.
     /// If aSymversion is non-null, the symbol's symversion attribute (if present) is written to it.
     /// If aNetAttr is non-null, the symbol's net= attribute (if present) is written to it.
-    std::unique_ptr<LIB_SYMBOL> loadSymbolFile( const wxString& aPath,
-                                                 wxString* aSymversion = nullptr,
-                                                 wxString* aNetAttr = nullptr );
+    std::unique_ptr<LIB_SYMBOL> loadSymbolFile( const wxString& aPath, wxString* aSymversion = nullptr,
+                                                wxString* aNetAttr = nullptr );
 
     /// Parse objects from a .sym file or [] block into a LIB_SYMBOL.
-    void parseSymbolObjects( wxTextFile& aFile, size_t& aLineIdx, LIB_SYMBOL& aSymbol,
-                             size_t aEndLine );
+    void parseSymbolObjects( wxTextFile& aFile, size_t& aLineIdx, LIB_SYMBOL& aSymbol, size_t aEndLine );
 
     /// Create a pin on a LIB_SYMBOL from gEDA P line data and its attributes.
-    void addSymbolPin( LIB_SYMBOL& aSymbol, int aX1, int aY1, int aX2, int aY2,
-                       int aWhichEnd, const std::vector<GEDA_ATTR>& aAttrs );
+    void addSymbolPin( LIB_SYMBOL& aSymbol, int aX1, int aY1, int aX2, int aY2, int aWhichEnd,
+                       const std::vector<GEDA_ATTR>& aAttrs );
 
     /// Add a graphical item (line/box/circle/arc/path) to a LIB_SYMBOL.
-    void addSymbolGraphic( LIB_SYMBOL& aSymbol, const wxString& aLine, wxTextFile& aFile,
-                           size_t& aLineIdx, wxChar aType );
+    void addSymbolGraphic( LIB_SYMBOL& aSymbol, const wxString& aLine, wxTextFile& aFile, size_t& aLineIdx,
+                           wxChar aType );
 
     /// Instantiate the pending component: look up or load the symbol,
     /// create SCH_SYMBOL, apply transforms and attributes, and emit to screen.
@@ -295,10 +288,10 @@ private:
     // State
     // -----------------------------------------------------------------------
 
-    SCH_SCREEN*  m_screen;
-    SCH_SHEET*   m_rootSheet;
-    SCHEMATIC*   m_schematic;
-    wxFileName   m_filename;
+    SCH_SCREEN* m_screen;
+    SCH_SHEET*  m_rootSheet;
+    SCHEMATIC*  m_schematic;
+    wxFileName  m_filename;
 
     /// The maximum Y coordinate seen during parsing (gEDA coords, before flip).
     int m_maxY;
@@ -313,7 +306,7 @@ private:
 
     /// Symbol library cache: gEDA basename -> cache entry.
     std::map<wxString, SYM_CACHE_ENTRY> m_symLibrary;
-    bool m_symLibraryInitialized;
+    bool                                m_symLibraryInitialized;
 
     /// Loaded symbols for this import session, keyed by basename.
     std::map<wxString, std::unique_ptr<LIB_SYMBOL>> m_libSymbols;
@@ -322,13 +315,13 @@ private:
     int m_powerCounter;
 
     /// Net endpoint positions in raw gEDA coordinates for junction detection.
-    std::map<std::pair<int,int>, int> m_netEndpoints;
+    std::map<std::pair<int, int>, int> m_netEndpoints;
 
     /// Components with net= attributes that need post-processing.
     struct NET_ATTR_RECORD
     {
-        wxString netname;
-        wxString pinnumber;
+        wxString    netname;
+        wxString    pinnumber;
         SCH_SYMBOL* symbol;
     };
 
@@ -339,7 +332,7 @@ private:
     {
         VECTOR2I start;
         VECTOR2I end;
-        int      ripperDir;  ///< -1, 0, or 1 from gEDA U line
+        int      ripperDir; ///< -1, 0, or 1 from gEDA U line
     };
 
     std::vector<BUS_SEGMENT> m_busSegments;
@@ -349,7 +342,7 @@ private:
     struct DEFERRED_SHEET
     {
         SCH_SHEET* sheet;
-        wxString   sourceFile;  ///< Resolved full path to the sub-schematic
+        wxString   sourceFile; ///< Resolved full path to the sub-schematic
     };
 
     std::vector<DEFERRED_SHEET> m_deferredSheets;

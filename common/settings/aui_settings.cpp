@@ -29,11 +29,7 @@
 
 void to_json( nlohmann::json& aJson, const wxPoint& aPoint )
 {
-    aJson = nlohmann::json
-            {
-                { "x", aPoint.x },
-                { "y", aPoint.y }
-            };
+    aJson = nlohmann::json{ { "x", aPoint.x }, { "y", aPoint.y } };
 }
 
 
@@ -51,7 +47,7 @@ bool operator<( const wxPoint& aLhs, const wxPoint& aRhs )
     if( xDelta < 0 )
         return true;
 
-    if( ( xDelta == 0 ) && (aLhs.y < aRhs.y ) )
+    if( ( xDelta == 0 ) && ( aLhs.y < aRhs.y ) )
         return true;
 
     return false;
@@ -60,11 +56,7 @@ bool operator<( const wxPoint& aLhs, const wxPoint& aRhs )
 
 void to_json( nlohmann::json& aJson, const wxSize& aSize )
 {
-    aJson = nlohmann::json
-            {
-                { "width", aSize.x },
-                { "height", aSize.y }
-            };
+    aJson = nlohmann::json{ { "width", aSize.x }, { "height", aSize.y } };
 }
 
 
@@ -82,7 +74,7 @@ bool operator<( const wxSize& aLhs, const wxSize& aRhs )
     if( xDelta < 0 )
         return true;
 
-    if( ( xDelta == 0 ) && (aLhs.y < aRhs.y ) )
+    if( ( xDelta == 0 ) && ( aLhs.y < aRhs.y ) )
         return true;
 
     return false;
@@ -91,11 +83,7 @@ bool operator<( const wxSize& aLhs, const wxSize& aRhs )
 
 void to_json( nlohmann::json& aJson, const wxRect& aRect )
 {
-    aJson = nlohmann::json
-            {
-                { "position", aRect.GetPosition() },
-                { "size", aRect.GetSize() }
-            };
+    aJson = nlohmann::json{ { "position", aRect.GetPosition() }, { "size", aRect.GetSize() } };
 }
 
 
@@ -117,23 +105,20 @@ bool operator<( const wxRect& aLhs, const wxRect& aRhs )
 
 void to_json( nlohmann::json& aJson, const wxAuiPaneInfo& aPaneInfo )
 {
-    aJson = nlohmann::json
-    {
-        { "name", aPaneInfo.name },
-        { "caption", aPaneInfo.caption },
-        { "state", aPaneInfo.state },
-        { "dock_direction", aPaneInfo.dock_direction },
-        { "dock_layer", aPaneInfo.dock_layer },
-        { "dock_row", aPaneInfo.dock_row },
-        { "dock_pos", aPaneInfo.dock_pos },
-        { "dock_proportion", aPaneInfo.dock_proportion },
-        { "best_size", aPaneInfo.best_size },
-        { "min_size", aPaneInfo.min_size },
-        { "max_size", aPaneInfo.max_size },
-        { "floating_pos", aPaneInfo.floating_pos },
-        { "floating_size", aPaneInfo.floating_size },
-        { "rect", aPaneInfo.rect }
-    };
+    aJson = nlohmann::json{ { "name", aPaneInfo.name },
+                            { "caption", aPaneInfo.caption },
+                            { "state", aPaneInfo.state },
+                            { "dock_direction", aPaneInfo.dock_direction },
+                            { "dock_layer", aPaneInfo.dock_layer },
+                            { "dock_row", aPaneInfo.dock_row },
+                            { "dock_pos", aPaneInfo.dock_pos },
+                            { "dock_proportion", aPaneInfo.dock_proportion },
+                            { "best_size", aPaneInfo.best_size },
+                            { "min_size", aPaneInfo.min_size },
+                            { "max_size", aPaneInfo.max_size },
+                            { "floating_pos", aPaneInfo.floating_pos },
+                            { "floating_size", aPaneInfo.floating_size },
+                            { "rect", aPaneInfo.rect } };
 }
 
 

@@ -61,18 +61,12 @@ public:
     /**
      * Return plugin description stored in the plugin header file (if available).
      */
-    const wxString& GetInfo() const
-    {
-        return m_info;
-    }
+    const wxString& GetInfo() const { return m_info; }
 
     /**
      * Return the file name of the plugin.
      */
-    const wxFileName& GetFile() const
-    {
-        return m_file;
-    }
+    const wxFileName& GetFile() const { return m_file; }
 
     wxString GetStoredPath() const { return m_storedPath; }
 
@@ -89,44 +83,29 @@ public:
     /**
      * Return the customisable plugin name.
      */
-    const wxString& GetName() const
-    {
-        return m_name;
-    }
+    const wxString& GetName() const { return m_name; }
 
     /**
      * Set the customisable plugin name.
      *
      * @param aName is the new name.
      */
-    void SetName( const wxString& aName )
-    {
-        m_name = aName;
-    }
+    void SetName( const wxString& aName ) { m_name = aName; }
 
     /**
      * Return the command to execute the plugin.
      */
-    const wxString& GetCommand() const
-    {
-        return m_cmd;
-    }
+    const wxString& GetCommand() const { return m_cmd; }
 
     /**
      * Set the command to execute the plugin.
      */
-    void SetCommand( const wxString& aCommand )
-    {
-        m_cmd = aCommand;
-    }
+    void SetCommand( const wxString& aCommand ) { m_cmd = aCommand; }
 
     /**
      * Accessor to array of options.
      */
-    wxArrayString& Options()
-    {
-        return m_options;
-    }
+    wxArrayString& Options() { return m_options; }
 
 protected:
     /**

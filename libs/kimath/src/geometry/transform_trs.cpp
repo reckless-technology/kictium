@@ -61,8 +61,7 @@ VECTOR2I TRANSFORM_TRS::InverseApply( const VECTOR2I& aPoint ) const
 }
 
 
-TRANSFORM_TRS TRANSFORM_TRS::RescaleAround( const VECTOR2I& aFixedPoint,
-                                            double aSx, double aSy ) const
+TRANSFORM_TRS TRANSFORM_TRS::RescaleAround( const VECTOR2I& aFixedPoint, double aSx, double aSy ) const
 {
     TRANSFORM_TRS result = *this;
 
@@ -121,8 +120,6 @@ double TRANSFORM_TRS::InverseApplyLinearScale( double aLength ) const
 
 bool TRANSFORM_TRS::operator==( const TRANSFORM_TRS& aOther ) const
 {
-    return m_translate == aOther.m_translate
-           && m_rotate == aOther.m_rotate
-           && m_scaleX == aOther.m_scaleX
+    return m_translate == aOther.m_translate && m_rotate == aOther.m_rotate && m_scaleX == aOther.m_scaleX
            && m_scaleY == aOther.m_scaleY;
 }

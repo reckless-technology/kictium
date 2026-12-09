@@ -33,8 +33,8 @@
 
 BOOST_AUTO_TEST_CASE( ERCHeadlessRunRefreshesJobTextOverrides )
 {
-    LOCALE_IO locale;
-    auto& enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
+    LOCALE_IO        locale;
+    auto&            enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
     SCOPED_SET_RESET restore( enabled, enabled );
 
     for( bool useEngine : { false, true } )
@@ -42,7 +42,7 @@ BOOST_AUTO_TEST_CASE( ERCHeadlessRunRefreshesJobTextOverrides )
         BOOST_TEST_CONTEXT( "engine=" << useEngine )
         {
             enabled = useEngine;
-            SETTINGS_MANAGER settings;
+            SETTINGS_MANAGER           settings;
             std::unique_ptr<SCHEMATIC> schematic;
             KI_TEST::LoadSchematic( settings, "issue24201/issue24201", schematic );
             SCH_LABEL_BASE* label = nullptr;

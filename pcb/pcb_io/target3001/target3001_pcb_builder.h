@@ -97,7 +97,7 @@ private:
 
     /// Strokes and discs that draw a fiducial mark, not yet assigned a layer
     std::vector<std::unique_ptr<PCB_SHAPE>> fiducialShapes( const TARGET3001::ELEMENT& aElem,
-                                                            BOARD_ITEM_CONTAINER* aParent ) const;
+                                                            BOARD_ITEM_CONTAINER*      aParent ) const;
 
     void addPad( const TARGET3001::ELEMENT& aElem, FOOTPRINT* aFootprint );
     void addVia( const TARGET3001::ELEMENT& aElem );
@@ -154,29 +154,29 @@ private:
     BOARD*                     m_board;
     const TARGET3001::PROJECT& m_project;
 
-    std::map<int, PCB_LAYER_ID>              m_layerMap;
-    std::vector<int>                         m_copperStack;     ///< TARGET layers, top to bottom
-    std::map<uint16_t, NETINFO_ITEM*>        m_nets;            ///< by signal ID
-    int                                      m_freePadCount = 0;
+    std::map<int, PCB_LAYER_ID>                   m_layerMap;
+    std::vector<int>                              m_copperStack; ///< TARGET layers, top to bottom
+    std::map<uint16_t, NETINFO_ITEM*>             m_nets;        ///< by signal ID
+    int                                           m_freePadCount = 0;
     std::map<std::pair<int, int>, SHAPE_POLY_SET> m_copperFills; ///< (net, KiCad layer) -> filled copper
-    std::vector<POUR_AREA>                   m_pourAreas;
-    std::optional<int>                       m_contourLayer;    ///< first TARGET layer holding the contour
-    bool                                     m_contourCarvesNothing = false; ///< a contour stroke has no clearance
-    std::map<int, SHAPE_POLY_SET>            m_pourKeepouts;    ///< KiCad layer -> pour keepout
-    std::map<int64_t, SHAPE_POLY_SET>        m_polygonFills;    ///< POLYGONID -> stored fill without spokes
-    std::map<int64_t, SHAPE_POLY_SET>        m_polygonSpokes;   ///< POLYGONID -> stored thermal spokes
-    std::vector<std::pair<ZONE*, int64_t>>   m_polygonZones;    ///< thermal polygon zones and their POLYGONID
-    std::set<int>                            m_polygonEdgeClearances;
-    std::set<int>                            m_polygonAuras;
-    bool                                     m_hasPolygonPours = false;
+    std::vector<POUR_AREA>                        m_pourAreas;
+    std::optional<int>                            m_contourLayer; ///< first TARGET layer holding the contour
+    bool                                          m_contourCarvesNothing = false; ///< a contour stroke has no clearance
+    std::map<int, SHAPE_POLY_SET>                 m_pourKeepouts;                 ///< KiCad layer -> pour keepout
+    std::map<int64_t, SHAPE_POLY_SET>             m_polygonFills;  ///< POLYGONID -> stored fill without spokes
+    std::map<int64_t, SHAPE_POLY_SET>             m_polygonSpokes; ///< POLYGONID -> stored thermal spokes
+    std::vector<std::pair<ZONE*, int64_t>>        m_polygonZones;  ///< thermal polygon zones and their POLYGONID
+    std::set<int>                                 m_polygonEdgeClearances;
+    std::set<int>                                 m_polygonAuras;
+    bool                                          m_hasPolygonPours = false;
 
     /// Track and via clearances counted per signal, then per clearance value
-    std::map<uint16_t, std::map<int, int>>   m_signalClearances;
-    std::set<int>                            m_auraValues;      ///< distinct aura distances above zero
-    std::set<PCB_LAYER_ID>                   m_noAuraLayers;    ///< copper layers some NO_AURA list names
-    std::set<std::pair<uint16_t, PCB_LAYER_ID>> m_pourLayers; ///< (signal, KiCad layer) holding an area
-    wxString                                 m_designRules;
-    TARGET3001::FONTS                        m_fonts;
+    std::map<uint16_t, std::map<int, int>>      m_signalClearances;
+    std::set<int>                               m_auraValues;   ///< distinct aura distances above zero
+    std::set<PCB_LAYER_ID>                      m_noAuraLayers; ///< copper layers some NO_AURA list names
+    std::set<std::pair<uint16_t, PCB_LAYER_ID>> m_pourLayers;   ///< (signal, KiCad layer) holding an area
+    wxString                                    m_designRules;
+    TARGET3001::FONTS                           m_fonts;
 };
 
 #endif // TARGET3001_PCB_BUILDER_H

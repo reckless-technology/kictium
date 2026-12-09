@@ -33,9 +33,9 @@ public:
     PL_EDITOR_LAYOUT();
     ~PL_EDITOR_LAYOUT();
 
-    PAGE_INFO& GetPageSettings() { return m_paper; }
+    PAGE_INFO&       GetPageSettings() { return m_paper; }
     const PAGE_INFO& GetPageSettings() const { return m_paper; }
-    void SetPageSettings( const PAGE_INFO& aPageSettings ) { m_paper = aPageSettings; }
+    void             SetPageSettings( const PAGE_INFO& aPageSettings ) { m_paper = aPageSettings; }
 
     const wxPoint& GetAuxOrigin() const
     {
@@ -43,14 +43,11 @@ public:
         return zero;
     }
 
-    TITLE_BLOCK& GetTitleBlock() { return m_titles; }
+    TITLE_BLOCK&       GetTitleBlock() { return m_titles; }
     const TITLE_BLOCK& GetTitleBlock() const { return m_titles; }
-    void SetTitleBlock( const TITLE_BLOCK& aTitleBlock ) { m_titles = aTitleBlock; }
+    void               SetTitleBlock( const TITLE_BLOCK& aTitleBlock ) { m_titles = aTitleBlock; }
 
-    DS_DRAW_ITEM_LIST& GetDrawItems()
-    {
-        return m_drawItemList;
-    }
+    DS_DRAW_ITEM_LIST& GetDrawItems() { return m_drawItemList; }
 
     /**
      * Calculate the bounding box containing all Gerber items.
@@ -67,16 +64,16 @@ public:
 
     void SetBoundingBox( const BOX2I& aBox ) { m_boundingBox = aBox; }
 
-#if defined(DEBUG)
-    void    Show( int nestLevel, std::ostream& os ) const;
+#if defined( DEBUG )
+    void Show( int nestLevel, std::ostream& os ) const;
 #endif
 
 private:
-    BOX2I                m_boundingBox;
-    PAGE_INFO            m_paper;
-    TITLE_BLOCK          m_titles;
+    BOX2I       m_boundingBox;
+    PAGE_INFO   m_paper;
+    TITLE_BLOCK m_titles;
 
-    DS_DRAW_ITEM_LIST    m_drawItemList;
+    DS_DRAW_ITEM_LIST m_drawItemList;
 };
 
-#endif      // #ifndef CLASS_PL_EDITOR_LAYOUT_H
+#endif // #ifndef CLASS_PL_EDITOR_LAYOUT_H

@@ -34,5 +34,3 @@ public:
 private:
     JOB_SPECIAL_COPYFILES* m_job;
 };
-
-

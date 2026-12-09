@@ -32,7 +32,7 @@ class TOOL_BASE;
 
 namespace WEBVIEW_PANEL_DETAIL
 {
-template<typename T>
+template <typename T>
 T* GetLiveWindow( const wxWeakRef<T>& aWindowRef )
 {
     T* window = aWindowRef.get();
@@ -54,7 +54,7 @@ public:
                             TOOL_MANAGER* aToolManager = nullptr, TOOL_BASE* aTool = nullptr );
     ~WEBVIEW_PANEL() override;
 
-    wxWebView* GetWebView() const { return WEBVIEW_PANEL_DETAIL::GetLiveWindow( m_browser ); }
+    wxWebView*      GetWebView() const { return WEBVIEW_PANEL_DETAIL::GetLiveWindow( m_browser ); }
     const wxString& GetBackend() const { return m_backend; }
 
     void LoadURL( const wxString& url );
@@ -87,7 +87,6 @@ protected:
     void DoInitHandlers();
 
 private:
-
     bool                                m_initialized;
     bool                                m_handleExternalLinks;
     bool                                m_loadError;

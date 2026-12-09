@@ -82,7 +82,7 @@ size_t hash_fp_item( const EDA_ITEM* aItem, int aFlags )
         for( size_t h : hashes )
             hash_combine( ret, h );
     }
-        break;
+    break;
 
     case PCB_VIA_T:
     {
@@ -108,44 +108,38 @@ size_t hash_fp_item( const EDA_ITEM* aItem, int aFlags )
 
         ret = hash<int>{}( static_cast<int>( pad->GetAttribute() ) );
 
-        auto hashPadLayer =
-            [&]( PCB_LAYER_ID aLayer )
+        auto hashPadLayer = [&]( PCB_LAYER_ID aLayer )
+        {
+            hash_combine( ret, pad->GetShape( aLayer ) );
+            hash_combine( ret, pad->GetSize( aLayer ).x, pad->GetSize( aLayer ).y );
+            hash_combine( ret, pad->GetOffset( aLayer ).x, pad->GetOffset( aLayer ).y );
+
+            switch( pad->GetShape( aLayer ) )
             {
-                hash_combine( ret, pad->GetShape( aLayer ) );
-                hash_combine( ret, pad->GetSize( aLayer ).x, pad->GetSize( aLayer ).y );
-                hash_combine( ret, pad->GetOffset( aLayer ).x, pad->GetOffset( aLayer ).y );
+            case PAD_SHAPE::CHAMFERED_RECT:
+                hash_combine( ret, pad->GetChamferPositions( aLayer ) );
+                hash_combine( ret, pad->GetChamferRectRatio( aLayer ) );
+                break;
 
-                switch( pad->GetShape( aLayer ) )
+            case PAD_SHAPE::ROUNDRECT: hash_combine( ret, pad->GetRoundRectCornerRadius( aLayer ) ); break;
+
+            case PAD_SHAPE::TRAPEZOID: hash_combine( ret, pad->GetDelta( aLayer ).x, pad->GetDelta( aLayer ).y ); break;
+
+            case PAD_SHAPE::CUSTOM:
+            {
+                auto poly = pad->GetEffectivePolygon( aLayer, ERROR_INSIDE );
+
+                for( int ii = 0; ii < poly->VertexCount(); ++ii )
                 {
-                case PAD_SHAPE::CHAMFERED_RECT:
-                    hash_combine( ret, pad->GetChamferPositions( aLayer ) );
-                    hash_combine( ret, pad->GetChamferRectRatio( aLayer ) );
-                    break;
-
-                case PAD_SHAPE::ROUNDRECT:
-                    hash_combine( ret, pad->GetRoundRectCornerRadius( aLayer ) );
-                    break;
-
-                case PAD_SHAPE::TRAPEZOID:
-                    hash_combine( ret, pad->GetDelta( aLayer ).x, pad->GetDelta( aLayer ).y );
-                    break;
-
-                case PAD_SHAPE::CUSTOM:
-                {
-                    auto poly = pad->GetEffectivePolygon( aLayer, ERROR_INSIDE );
-
-                    for( int ii = 0; ii < poly->VertexCount(); ++ii )
-                    {
-                        VECTOR2I point = poly->CVertex( ii ) - pad->GetPosition();
-                        hash_combine( ret, point.x, point.y );
-                    }
-
-                    break;
+                    VECTOR2I point = poly->CVertex( ii ) - pad->GetPosition();
+                    hash_combine( ret, point.x, point.y );
                 }
-                default:
-                    break;
-                }
-            };
+
+                break;
+            }
+            default: break;
+            }
+        };
 
         pad->Padstack().ForEachUniqueLayer( hashPadLayer );
 
@@ -203,8 +197,7 @@ size_t hash_fp_item( const EDA_ITEM* aItem, int aFlags )
 
         if( aFlags & HASH_POS )
         {
-            VECTOR2I pos = ( aFlags & RELATIVE_TO_PARENT_COORDS ) ? text->GetFPRelativePosition()
-                                                  : text->GetPosition();
+            VECTOR2I pos = ( aFlags & RELATIVE_TO_PARENT_COORDS ) ? text->GetFPRelativePosition() : text->GetPosition();
 
             hash_combine( ret, pos.x, pos.y );
         }
@@ -268,18 +261,12 @@ size_t hash_fp_item( const EDA_ITEM* aItem, int aFlags )
 
             switch( shape->GetShape() )
             {
-            case SHAPE_T::CIRCLE:
-                points.push_back( shape->GetCenter() );
-                break;
+            case SHAPE_T::CIRCLE: points.push_back( shape->GetCenter() ); break;
 
-            case SHAPE_T::ARC:
-                points.push_back( shape->GetArcMid() );
-                break;
+            case SHAPE_T::ARC: points.push_back( shape->GetArcMid() ); break;
 
             case SHAPE_T::ELLIPSE:
-            case SHAPE_T::ELLIPSE_ARC:
-                points.push_back( shape->GetEllipseCenter() );
-                break;
+            case SHAPE_T::ELLIPSE_ARC: points.push_back( shape->GetEllipseCenter() ); break;
 
             case SHAPE_T::POLY:
                 for( auto it = shape->GetPolyShape().CIterateWithHoles(); it; it++ )
@@ -292,8 +279,7 @@ size_t hash_fp_item( const EDA_ITEM* aItem, int aFlags )
                 points.push_back( shape->GetBezierC2() );
                 break;
 
-            default:
-                break;
+            default: break;
             }
 
             FOOTPRINT* parentFP = shape->GetParentFootprint();
@@ -325,7 +311,7 @@ size_t hash_fp_item( const EDA_ITEM* aItem, int aFlags )
                 hash_combine( ret, point.x, point.y );
         }
     }
-        break;
+    break;
 
     case PCB_TABLECELL_T:
     case PCB_TEXTBOX_T:
@@ -371,7 +357,7 @@ size_t hash_fp_item( const EDA_ITEM* aItem, int aFlags )
             hash_combine( ret, end.y );
         }
     }
-        break;
+    break;
 
     case PCB_TABLE_T:
     {
@@ -384,21 +370,19 @@ size_t hash_fp_item( const EDA_ITEM* aItem, int aFlags )
         hash_combine( ret, table->StrokeColumns() );
         hash_combine( ret, table->StrokeRows() );
 
-        auto hash_stroke =
-                [&]( const STROKE_PARAMS& stroke )
-                {
-                    hash_combine( ret, stroke.GetColor() );
-                    hash_combine( ret, stroke.GetWidth() );
-                    hash_combine( ret, stroke.GetLineStyle() );
-                };
+        auto hash_stroke = [&]( const STROKE_PARAMS& stroke )
+        {
+            hash_combine( ret, stroke.GetColor() );
+            hash_combine( ret, stroke.GetWidth() );
+            hash_combine( ret, stroke.GetLineStyle() );
+        };
 
         hash_stroke( table->GetSeparatorsStroke() );
         hash_stroke( table->GetBorderStroke() );
     }
-        break;
+    break;
 
-    default:
-        UNIMPLEMENTED_FOR( aItem->GetClass() );
+    default: UNIMPLEMENTED_FOR( aItem->GetClass() );
     }
 
     return ret;

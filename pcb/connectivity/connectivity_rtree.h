@@ -32,7 +32,7 @@
  * Implements an R-tree for fast spatial indexing of connectivity items.
  * Non-owning.
  */
-template< class T >
+template <class T>
 class CN_RTREE
 {
 public:
@@ -85,10 +85,7 @@ public:
      * Function RemoveAll()
      * Removes all items from the RTree
      */
-    void RemoveAll()
-    {
-        m_tree.RemoveAll();
-    }
+    void RemoveAll() { m_tree.RemoveAll(); }
 
     /**
      * Function BulkLoad()
@@ -96,10 +93,7 @@ public:
      * same number of Insert() calls, which each pay for an R*-tree subtree choice and may
      * cascade into forced reinsertion.
      */
-    void BulkLoad( std::vector<BULK_ENTRY>& aEntries )
-    {
-        m_tree.BulkLoad( aEntries );
-    }
+    void BulkLoad( std::vector<BULK_ENTRY>& aEntries ) { m_tree.BulkLoad( aEntries ); }
 
     /**
      * Function Query()

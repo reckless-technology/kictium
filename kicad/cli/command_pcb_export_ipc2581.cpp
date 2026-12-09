@@ -49,9 +49,7 @@ CLI::PCB_EXPORT_IPC2581_COMMAND::PCB_EXPORT_IPC2581_COMMAND() :
 
     m_argParser.add_description( std::string( "Export the PCB in IPC-2581 format" ) );
 
-    m_argParser.add_argument( ARG_COMPRESS )
-            .help( std::string( "Compress the output" ) )
-            .flag();
+    m_argParser.add_argument( ARG_COMPRESS ).help( std::string( "Compress the output" ) ).flag();
 
     m_argParser.add_argument( ARG_VERSION )
             .default_value( std::string( "C" ) )
@@ -60,8 +58,7 @@ CLI::PCB_EXPORT_IPC2581_COMMAND::PCB_EXPORT_IPC2581_COMMAND() :
 
     m_argParser.add_argument( ARG_BOM_COL_INT_ID )
             .default_value( std::string() )
-            .help( std::string(
-                    "Name of the part field to use for the Bill of Material Internal Id Column" ) )
+            .help( std::string( "Name of the part field to use for the Bill of Material Internal Id Column" ) )
             .metavar( "FIELD_NAME" );
 
     m_argParser.add_argument( ARG_BOM_COL_MFG )
@@ -119,15 +116,11 @@ int CLI::PCB_EXPORT_IPC2581_COMMAND::doPerform( KIWAY& aKiway )
     else if( version == 'C' )
         ipc2581Job->m_version = JOB_EXPORT_PCB_IPC2581::IPC2581_VERSION::C;
 
-    ipc2581Job->m_colInternalId =
-            From_UTF8( m_argParser.get<std::string>( ARG_BOM_COL_INT_ID ).c_str() );
+    ipc2581Job->m_colInternalId = From_UTF8( m_argParser.get<std::string>( ARG_BOM_COL_INT_ID ).c_str() );
     ipc2581Job->m_colMfg = From_UTF8( m_argParser.get<std::string>( ARG_BOM_COL_MFG ).c_str() );
-    ipc2581Job->m_colDistPn =
-            From_UTF8( m_argParser.get<std::string>( ARG_BOM_COL_DIST_PN ).c_str() );
-    ipc2581Job->m_colDist =
-            From_UTF8( m_argParser.get<std::string>( ARG_BOM_COL_DIST ).c_str() );
-    ipc2581Job->m_bomRev =
-            From_UTF8( m_argParser.get<std::string>( ARG_BOM_REV ).c_str() );
+    ipc2581Job->m_colDistPn = From_UTF8( m_argParser.get<std::string>( ARG_BOM_COL_DIST_PN ).c_str() );
+    ipc2581Job->m_colDist = From_UTF8( m_argParser.get<std::string>( ARG_BOM_COL_DIST ).c_str() );
+    ipc2581Job->m_bomRev = From_UTF8( m_argParser.get<std::string>( ARG_BOM_REV ).c_str() );
     ipc2581Job->m_refDes = m_argParser.get<std::string>( ARG_REF_DES ) == "omit"
                                    ? JOB_EXPORT_PCB_IPC2581::REF_DES::OMIT
                                    : JOB_EXPORT_PCB_IPC2581::REF_DES::INCLUDE;

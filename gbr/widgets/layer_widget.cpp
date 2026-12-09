@@ -20,7 +20,6 @@
  */
 
 
-
 /*  This source module implements the layer visibility and selection widget
     @todo make bitmap size dependent on the point size.
 */
@@ -52,7 +51,7 @@ static void shrinkFont( wxWindow* aControl, int aPointSize )
 {
     wxFont font = aControl->GetFont();
     font.SetPointSize( aPointSize );
-    aControl->SetFont( font );              // need this?
+    aControl->SetFont( font ); // need this?
 }
 
 
@@ -65,7 +64,7 @@ int LAYER_WIDGET::encodeId( int aColumn, int aId )
 
 int LAYER_WIDGET::getDecodedId( int aControlId )
 {
-    int id = aControlId / LYR_COLUMN_COUNT;    // rounding is OK.
+    int id = aControlId / LYR_COLUMN_COUNT; // rounding is OK.
     return id;
 }
 
@@ -89,7 +88,7 @@ void LAYER_WIDGET::OnLeftDownLayers( wxMouseEvent& event )
 
         int rowCount = GetLayerRowCount();
 
-        for( row = 0;  row<rowCount;  ++row )
+        for( row = 0; row < rowCount; ++row )
         {
             if( y < height + heights[row] )
                 break;
@@ -107,11 +106,11 @@ void LAYER_WIDGET::OnLeftDownLayers( wxMouseEvent& event )
         // all nested controls on a given row will have their ID encoded with
         // encodeId(), and the corresponding decoding is getDecodedId()
         int id = eventSource->GetId();
-        layer  = getDecodedId( id );
-        row    = findLayerRow( layer );
+        layer = getDecodedId( id );
+        row = findLayerRow( layer );
     }
 
-    if( OnLayerSelect( layer ) )    // if client allows this change.
+    if( OnLayerSelect( layer ) ) // if client allows this change.
         SelectLayerRow( row );
 
     passOnFocus();
@@ -123,24 +122,24 @@ void LAYER_WIDGET::OnRightDownLayer( wxMouseEvent& aEvent [[maybe_unused]], COLO
 {
     wxMenu menu;
 
-    KIUI::AddMenuItem( &menu, ID_CHANGE_LAYER_COLOR,
-                       _( "Change Layer Color for" ) + wxS( " " ) + aLayerName,
+    KIUI::AddMenuItem( &menu, ID_CHANGE_LAYER_COLOR, _( "Change Layer Color for" ) + wxS( " " ) + aLayerName,
                        KiBitmap( BITMAPS::color_materials ) );
     menu.AppendSeparator();
 
     OnLayerRightClick( menu );
 
-    menu.Bind( wxEVT_COMMAND_MENU_SELECTED, [aColorSwatch]( wxCommandEvent& event )
-                                            {
-                                                if( event.GetId() == ID_CHANGE_LAYER_COLOR )
-                                                {
-                                                    aColorSwatch->GetNewSwatchColor();
-                                                }
-                                                else
-                                                {
-                                                    event.Skip();
-                                                }
-                                            } );
+    menu.Bind( wxEVT_COMMAND_MENU_SELECTED,
+               [aColorSwatch]( wxCommandEvent& event )
+               {
+                   if( event.GetId() == ID_CHANGE_LAYER_COLOR )
+                   {
+                       aColorSwatch->GetNewSwatchColor();
+                   }
+                   else
+                   {
+                       event.Skip();
+                   }
+               } );
 
     PopupMenu( &menu );
     passOnFocus();
@@ -179,8 +178,7 @@ void LAYER_WIDGET::OnRightDownRender( wxMouseEvent& aEvent [[maybe_unused]], COL
 {
     wxMenu menu;
 
-    KIUI::AddMenuItem( &menu, ID_CHANGE_RENDER_COLOR,
-                       _( "Change Render Color for" ) + wxS( " " )+ aRenderName,
+    KIUI::AddMenuItem( &menu, ID_CHANGE_RENDER_COLOR, _( "Change Render Color for" ) + wxS( " " ) + aRenderName,
                        KiBitmap( BITMAPS::color_materials ) );
 
     menu.Bind( wxEVT_COMMAND_MENU_SELECTED,
@@ -206,7 +204,7 @@ void LAYER_WIDGET::OnRenderSwatchChanged( wxCommandEvent& aEvent )
     if( id == LAYER_PCB_BACKGROUND )
     {
         // Update all swatch backgrounds
-        int col = 1;    // bitmap button is column 1 in layers tab
+        int col = 1; // bitmap button is column 1 in layers tab
 
         for( int row = 0; row < GetLayerRowCount(); ++row )
         {
@@ -216,7 +214,7 @@ void LAYER_WIDGET::OnRenderSwatchChanged( wxCommandEvent& aEvent )
                 swatch->SetSwatchBackground( newColor );
         }
 
-        col = 0;    // bitmap button is column 0 in render tab
+        col = 0; // bitmap button is column 0 in render tab
 
         for( int row = 0; row < GetRenderRowCount(); ++row )
         {
@@ -246,8 +244,8 @@ void LAYER_WIDGET::OnRenderCheckBox( wxCommandEvent& event )
 
 void LAYER_WIDGET::OnTabChange( wxNotebookEvent& event [[maybe_unused]] )
 {
-//    wxFocusEvent    event( wxEVT_SET_FOCUS );
-//    m_FocusOwner->AddPendingEvent( event );
+    //    wxFocusEvent    event( wxEVT_SET_FOCUS );
+    //    m_FocusOwner->AddPendingEvent( event );
 
     // Does not work in this context, probably because we have receive control here too early.
     passOnFocus();
@@ -316,16 +314,16 @@ void LAYER_WIDGET::insertLayerRow( int aRow, const ROW& aSpec )
 {
     wxASSERT( aRow >= 0 );
 
-    int         col;
-    int         index = aRow * LYR_COLUMN_COUNT;
-    const int   flags = wxALIGN_CENTER_VERTICAL | wxALIGN_LEFT;
+    int       col;
+    int       index = aRow * LYR_COLUMN_COUNT;
+    const int flags = wxALIGN_CENTER_VERTICAL | wxALIGN_LEFT;
 
     // column 0
     col = COLUMN_ICON_ACTIVE;
-    auto sbm = new INDICATOR_ICON( m_LayerScrolledWindow, *m_IconProvider,
-                                   ROW_ICON_PROVIDER::STATE::OFF, encodeId( col, aSpec.id ) );
+    auto sbm = new INDICATOR_ICON( m_LayerScrolledWindow, *m_IconProvider, ROW_ICON_PROVIDER::STATE::OFF,
+                                   encodeId( col, aSpec.id ) );
     sbm->Bind( wxEVT_LEFT_DOWN, &LAYER_WIDGET::OnLeftDownLayers, this );
-    m_LayersFlexGridSizer->wxSizer::Insert( index+col, sbm, 0, flags );
+    m_LayersFlexGridSizer->wxSizer::Insert( index + col, sbm, 0, flags );
 
     // column 1 (COLUMN_COLORBM)
     col = COLUMN_COLORBM;
@@ -336,55 +334,55 @@ void LAYER_WIDGET::insertLayerRow( int aRow, const ROW& aSpec )
     bmb->Bind( COLOR_SWATCH_CHANGED, &LAYER_WIDGET::OnLayerSwatchChanged, this );
     bmb->SetToolTip( _( "Left double click or middle click for color change, right click for "
                         "menu" ) );
-    m_LayersFlexGridSizer->wxSizer::Insert( index+col, bmb, 0, flags | wxRIGHT, 2 );
+    m_LayersFlexGridSizer->wxSizer::Insert( index + col, bmb, 0, flags | wxRIGHT, 2 );
 
     // column 2 (COLUMN_COLOR_LYR_CB)
     col = COLUMN_COLOR_LYR_CB;
-    wxCheckBox* cb = new wxCheckBox( m_LayerScrolledWindow, encodeId( col, aSpec.id ),
-                                     wxEmptyString );
+    wxCheckBox* cb = new wxCheckBox( m_LayerScrolledWindow, encodeId( col, aSpec.id ), wxEmptyString );
     cb->SetValue( aSpec.state );
     cb->Bind( wxEVT_COMMAND_CHECKBOX_CLICKED, &LAYER_WIDGET::OnLayerCheckBox, this );
     cb->SetToolTip( _( "Enable this for visibility" ) );
-    m_LayersFlexGridSizer->wxSizer::Insert( index+col, cb, 0, flags );
+    m_LayersFlexGridSizer->wxSizer::Insert( index + col, cb, 0, flags );
 
     // column 3 (COLUMN_COLOR_LYRNAME)
     col = COLUMN_COLOR_LYRNAME;
-    WX_ELLIPSIZED_STATIC_TEXT* st = new WX_ELLIPSIZED_STATIC_TEXT( m_LayerScrolledWindow,
-                                                                   encodeId( col, aSpec.id ),
-                                                                   aSpec.rowName, wxDefaultPosition,
-                                                                   wxDefaultSize,
-                                                                   wxST_ELLIPSIZE_MIDDLE );
+    WX_ELLIPSIZED_STATIC_TEXT* st =
+            new WX_ELLIPSIZED_STATIC_TEXT( m_LayerScrolledWindow, encodeId( col, aSpec.id ), aSpec.rowName,
+                                           wxDefaultPosition, wxDefaultSize, wxST_ELLIPSIZE_MIDDLE );
     shrinkFont( st, m_PointSize );
     st->Bind( wxEVT_LEFT_DOWN, &LAYER_WIDGET::OnLeftDownLayers, this );
     st->SetToolTip( aSpec.tooltip );
     st->SetMinimumStringLength( m_smallestLayerString );
-    m_LayersFlexGridSizer->wxSizer::Insert( index+col, st, 0, flags | wxEXPAND );
+    m_LayersFlexGridSizer->wxSizer::Insert( index + col, st, 0, flags | wxEXPAND );
 
     // column 4 (COLUMN_ALPHA_INDICATOR)
     col = COLUMN_ALPHA_INDICATOR;
-    sbm = new INDICATOR_ICON( m_LayerScrolledWindow, *m_IconProvider,
-                              ROW_ICON_PROVIDER::STATE::OFF, wxID_ANY );
-    m_LayersFlexGridSizer->wxSizer::Insert( index+col, sbm, 0, flags );
+    sbm = new INDICATOR_ICON( m_LayerScrolledWindow, *m_IconProvider, ROW_ICON_PROVIDER::STATE::OFF, wxID_ANY );
+    m_LayersFlexGridSizer->wxSizer::Insert( index + col, sbm, 0, flags );
 
     // Bind right click eventhandler to all columns
     wxString layerName( aSpec.rowName );
 
-    sbm->Bind( wxEVT_RIGHT_DOWN, [this, bmb, layerName] ( wxMouseEvent& aEvt )
-                                 {
-                                     OnRightDownLayer( aEvt, bmb, layerName );
-                                 } );
-    bmb->Bind( wxEVT_RIGHT_DOWN, [this, bmb, layerName] ( wxMouseEvent& aEvt )
-                                 {
-                                     OnRightDownLayer( aEvt, bmb, layerName );
-                                 } );
-    cb->Bind( wxEVT_RIGHT_DOWN, [this, bmb, layerName] ( wxMouseEvent& aEvt )
-                                {
-                                    OnRightDownLayer( aEvt, bmb, layerName );
-                                } );
-    st->Bind( wxEVT_RIGHT_DOWN, [this, bmb, layerName] ( wxMouseEvent& aEvt )
-                                {
-                                    OnRightDownLayer( aEvt, bmb, layerName );
-                                } );
+    sbm->Bind( wxEVT_RIGHT_DOWN,
+               [this, bmb, layerName]( wxMouseEvent& aEvt )
+               {
+                   OnRightDownLayer( aEvt, bmb, layerName );
+               } );
+    bmb->Bind( wxEVT_RIGHT_DOWN,
+               [this, bmb, layerName]( wxMouseEvent& aEvt )
+               {
+                   OnRightDownLayer( aEvt, bmb, layerName );
+               } );
+    cb->Bind( wxEVT_RIGHT_DOWN,
+              [this, bmb, layerName]( wxMouseEvent& aEvt )
+              {
+                  OnRightDownLayer( aEvt, bmb, layerName );
+              } );
+    st->Bind( wxEVT_RIGHT_DOWN,
+              [this, bmb, layerName]( wxMouseEvent& aEvt )
+              {
+                  OnRightDownLayer( aEvt, bmb, layerName );
+              } );
 }
 
 
@@ -411,19 +409,19 @@ void LAYER_WIDGET::insertRenderRow( int aRow, const ROW& aSpec )
 {
     wxASSERT( aRow >= 0 );
 
-    int         col;
-    int         index = aRow * RND_COLUMN_COUNT;
-    const int   flags = wxALIGN_CENTER_VERTICAL | wxALIGN_LEFT;
+    int       col;
+    int       index = aRow * RND_COLUMN_COUNT;
+    const int flags = wxALIGN_CENTER_VERTICAL | wxALIGN_LEFT;
 
-    wxString renderName( aSpec.rowName );
+    wxString    renderName( aSpec.rowName );
     wxCheckBox* cb = nullptr;
 
     // column 1
     if( !aSpec.spacer )
     {
         col = 1;
-        cb = new wxCheckBox( m_RenderScrolledWindow, encodeId( col, aSpec.id ),
-                             aSpec.rowName, wxDefaultPosition, wxDefaultSize, wxALIGN_LEFT );
+        cb = new wxCheckBox( m_RenderScrolledWindow, encodeId( col, aSpec.id ), aSpec.rowName, wxDefaultPosition,
+                             wxDefaultSize, wxALIGN_LEFT );
         shrinkFont( cb, m_PointSize );
         cb->SetValue( aSpec.state );
         cb->Enable( aSpec.changeable );
@@ -440,24 +438,26 @@ void LAYER_WIDGET::insertRenderRow( int aRow, const ROW& aSpec )
                                      getBackgroundLayerColor(), aSpec.defaultColor, SWATCH_SMALL );
         bmb->Bind( COLOR_SWATCH_CHANGED, &LAYER_WIDGET::OnRenderSwatchChanged, this );
         bmb->SetToolTip( _( "Left double click or middle click for color change" ) );
-        m_RenderFlexGridSizer->wxSizer::Insert( index+col, bmb, 0, flags );
+        m_RenderFlexGridSizer->wxSizer::Insert( index + col, bmb, 0, flags );
 
-        bmb->Bind( wxEVT_RIGHT_DOWN, [this, bmb, renderName] ( wxMouseEvent& aEvt )
-                                     {
-                                         OnRightDownRender( aEvt, bmb, renderName );
-                                     } );
-        cb->Bind( wxEVT_RIGHT_DOWN, [this, bmb, renderName] ( wxMouseEvent& aEvt )
-                                    {
-                                        OnRightDownRender( aEvt, bmb, renderName );
-                                    } );
+        bmb->Bind( wxEVT_RIGHT_DOWN,
+                   [this, bmb, renderName]( wxMouseEvent& aEvt )
+                   {
+                       OnRightDownRender( aEvt, bmb, renderName );
+                   } );
+        cb->Bind( wxEVT_RIGHT_DOWN,
+                  [this, bmb, renderName]( wxMouseEvent& aEvt )
+                  {
+                      OnRightDownRender( aEvt, bmb, renderName );
+                  } );
 
         // could add a left click handler on the color button that toggles checkbox.
     }
-    else    // == -1, no color selection wanted
+    else // == -1, no color selection wanted
     {
         // need a place holder within the sizer to keep grid full.
         wxPanel* invisible = new wxPanel( m_RenderScrolledWindow, encodeId( col, aSpec.id ) );
-        m_RenderFlexGridSizer->wxSizer::Insert( index+col, invisible, 0, flags );
+        m_RenderFlexGridSizer->wxSizer::Insert( index + col, invisible, 0, flags );
     }
 
     // Items have to be inserted in order
@@ -466,11 +466,11 @@ void LAYER_WIDGET::insertRenderRow( int aRow, const ROW& aSpec )
     if( aSpec.spacer )
     {
         wxPanel* invisible = new wxPanel( m_RenderScrolledWindow, wxID_ANY );
-        m_RenderFlexGridSizer->wxSizer::Insert( index+col, invisible, 0, flags );
+        m_RenderFlexGridSizer->wxSizer::Insert( index + col, invisible, 0, flags );
     }
     else
     {
-        m_RenderFlexGridSizer->wxSizer::Insert( index+col, cb, 0, flags );
+        m_RenderFlexGridSizer->wxSizer::Insert( index + col, cb, 0, flags );
     }
 }
 
@@ -481,10 +481,10 @@ void LAYER_WIDGET::passOnFocus()
 }
 
 
-LAYER_WIDGET::LAYER_WIDGET( wxWindow* aParent, wxWindow* aFocusOwner, wxWindowID id,
-                            const wxPoint& pos, const wxSize& size, long style ) :
-    wxPanel( aParent, id, pos, size, style ),
-    m_smallestLayerString( wxT( "M...M" ) )
+LAYER_WIDGET::LAYER_WIDGET( wxWindow* aParent, wxWindow* aFocusOwner, wxWindowID id, const wxPoint& pos,
+                            const wxSize& size, long style ) :
+        wxPanel( aParent, id, pos, size, style ),
+        m_smallestLayerString( wxT( "M...M" ) )
 {
     m_IconProvider = new ROW_ICON_PROVIDER( KIUI::c_IndicatorSizeDIP, this );
 
@@ -506,14 +506,13 @@ LAYER_WIDGET::LAYER_WIDGET( wxWindow* aParent, wxWindow* aFocusOwner, wxWindowID
     font.SetPointSize( pointSize );
     m_notebook->SetFont( font );
 
-    m_LayerPanel = new wxPanel( m_notebook, wxID_ANY, wxDefaultPosition, wxDefaultSize,
-                                wxTAB_TRAVERSAL );
+    m_LayerPanel = new wxPanel( m_notebook, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxTAB_TRAVERSAL );
 
     wxBoxSizer* layerPanelSizer;
     layerPanelSizer = new wxBoxSizer( wxVERTICAL );
 
-    m_LayerScrolledWindow = new wxScrolledWindow( m_LayerPanel, wxID_ANY, wxDefaultPosition,
-                                                  wxDefaultSize, wxNO_BORDER );
+    m_LayerScrolledWindow =
+            new wxScrolledWindow( m_LayerPanel, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxNO_BORDER );
     m_LayerScrolledWindow->SetScrollRate( 5, 5 );
     m_LayersFlexGridSizer = new wxFlexGridSizer( 0, LYR_COLUMN_COUNT, 3, 4 );
     m_LayersFlexGridSizer->SetFlexibleDirection( wxHORIZONTAL );
@@ -531,14 +530,13 @@ LAYER_WIDGET::LAYER_WIDGET( wxWindow* aParent, wxWindow* aFocusOwner, wxWindowID
     m_LayerPanel->Layout();
     layerPanelSizer->Fit( m_LayerPanel );
     m_notebook->AddPage( m_LayerPanel, _( "Layers" ), true );
-    m_RenderingPanel = new wxPanel( m_notebook, wxID_ANY, wxDefaultPosition, wxDefaultSize,
-                                    wxTAB_TRAVERSAL );
+    m_RenderingPanel = new wxPanel( m_notebook, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxTAB_TRAVERSAL );
 
     wxBoxSizer* renderPanelSizer;
     renderPanelSizer = new wxBoxSizer( wxVERTICAL );
 
-    m_RenderScrolledWindow = new wxScrolledWindow( m_RenderingPanel, wxID_ANY, wxDefaultPosition,
-                                                   wxDefaultSize, wxNO_BORDER );
+    m_RenderScrolledWindow =
+            new wxScrolledWindow( m_RenderingPanel, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxNO_BORDER );
     m_RenderScrolledWindow->SetScrollRate( 5, 5 );
     m_RenderFlexGridSizer = new wxFlexGridSizer( 0, RND_COLUMN_COUNT, 3, 4 );
     m_RenderFlexGridSizer->SetFlexibleDirection( wxHORIZONTAL );
@@ -560,7 +558,7 @@ LAYER_WIDGET::LAYER_WIDGET( wxWindow* aParent, wxWindow* aFocusOwner, wxWindowID
 
     m_FocusOwner = aFocusOwner;
 
-    m_CurrentRow = -1;  // hide the arrow initially
+    m_CurrentRow = -1; // hide the arrow initially
 
     // trap the tab changes so that we can call passOnFocus().
     m_notebook->Bind( wxEVT_COMMAND_NOTEBOOK_PAGE_CHANGED, &LAYER_WIDGET::OnTabChange, this );
@@ -579,9 +577,9 @@ wxSize LAYER_WIDGET::GetBestSize() const
 {
     // size of m_LayerScrolledWindow --------------
     wxArrayInt widths = m_LayersFlexGridSizer->GetColWidths();
-    int totWidth = 0;
+    int        totWidth = 0;
 
-    for( int i = 0; i < LYR_COLUMN_COUNT && i < (int)widths.GetCount(); ++i )
+    for( int i = 0; i < LYR_COLUMN_COUNT && i < (int) widths.GetCount(); ++i )
         totWidth += widths[i];
 
     // Account for the parent's frame:
@@ -600,7 +598,7 @@ wxSize LAYER_WIDGET::GetBestSize() const
     widths = m_RenderFlexGridSizer->GetColWidths();
     totWidth = 0;
 
-    for( int i = 0; i < RND_COLUMN_COUNT && i < (int)widths.GetCount(); ++i )
+    for( int i = 0; i < RND_COLUMN_COUNT && i < (int) widths.GetCount(); ++i )
         totWidth += widths[i];
 
     // account for the parent's frame, this one has void space of 10 PLUS a border:
@@ -611,7 +609,7 @@ wxSize LAYER_WIDGET::GetBestSize() const
 
     renderz += m_RenderingPanel->GetWindowBorderSize();
 
-    wxSize clientz( std::max(renderz.x,layerz.x), std::max(renderz.y,layerz.y) );
+    wxSize clientz( std::max( renderz.x, layerz.x ), std::max( renderz.y, layerz.y ) );
 
     return clientz;
 }
@@ -711,7 +709,7 @@ void LAYER_WIDGET::setLayerCheckbox( int aLayer, bool isVisible )
     {
         wxCheckBox* cb = (wxCheckBox*) getLayerComp( row, COLUMN_COLOR_LYR_CB );
         wxCHECK2( cb, return );
-        cb->SetValue( isVisible );      // does not fire an event
+        cb->SetValue( isVisible ); // does not fire an event
     }
 }
 
@@ -737,7 +735,7 @@ void LAYER_WIDGET::SetLayerColor( int aLayer, const COLOR4D& aColor )
 
     if( row >= 0 )
     {
-        int col = 1;    // bitmap button is column 1
+        int  col = 1; // bitmap button is column 1
         auto swatch = static_cast<COLOR_SWATCH*>( getLayerComp( row, col ) );
         wxCHECK2( swatch, return );
 
@@ -752,14 +750,14 @@ COLOR4D LAYER_WIDGET::GetLayerColor( int aLayer ) const
 
     if( row >= 0 )
     {
-        const int col = 1;    // bitmap button is column 1
-        auto swatch = static_cast<COLOR_SWATCH*>( getLayerComp( row, col ) );
+        const int col = 1; // bitmap button is column 1
+        auto      swatch = static_cast<COLOR_SWATCH*>( getLayerComp( row, col ) );
         wxCHECK( swatch, {} );
 
         return swatch->GetSwatchColor();
     }
 
-    return COLOR4D::UNSPECIFIED;   // it's caller fault, gave me a bad layer
+    return COLOR4D::UNSPECIFIED; // it's caller fault, gave me a bad layer
 }
 
 
@@ -767,7 +765,7 @@ COLOR4D LAYER_WIDGET::GetRenderColor( int aRow ) const
 {
     if( aRow >= 0 )
     {
-        const int col = 0;    // bitmap button (swatch) is column 0
+        const int col = 0; // bitmap button (swatch) is column 0
 
         if( COLOR_SWATCH* swatch = dynamic_cast<COLOR_SWATCH*>( getRenderComp( aRow, col ) ) )
             return swatch->GetSwatchColor();
@@ -783,10 +781,10 @@ void LAYER_WIDGET::SetRenderState( int aId, bool isSet )
 
     if( row >= 0 )
     {
-        int col = 1;    // checkbox is column 1
+        int         col = 1; // checkbox is column 1
         wxCheckBox* cb = (wxCheckBox*) getRenderComp( row, col );
         wxCHECK2( cb, return );
-        cb->SetValue( isSet );  // does not fire an event
+        cb->SetValue( isSet ); // does not fire an event
     }
 }
 
@@ -797,13 +795,13 @@ bool LAYER_WIDGET::GetRenderState( int aId )
 
     if( row >= 0 )
     {
-        int col = 1;    // checkbox is column 1
+        int         col = 1; // checkbox is column 1
         wxCheckBox* cb = (wxCheckBox*) getRenderComp( row, col );
         wxCHECK( cb, false );
         return cb->GetValue();
     }
 
-    return false;   // the value of a non-existent row
+    return false; // the value of a non-existent row
 }
 
 
@@ -821,7 +819,7 @@ void LAYER_WIDGET::UpdateLayerIcons()
 {
     int rowCount = GetLayerRowCount();
 
-    for( int row = 0; row < rowCount ; row++ )
+    for( int row = 0; row < rowCount; row++ )
     {
         INDICATOR_ICON* indicator = (INDICATOR_ICON*) getLayerComp( row, COLUMN_ICON_ACTIVE );
 

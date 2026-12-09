@@ -37,6 +37,6 @@ enum class COORD_ORIGIN
     USER
 };
 
-} // namespace IDF3
+} // namespace IDF_SETTINGS
 
 #endif //KICAD_IDF_SETTINGS_H

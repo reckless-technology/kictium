@@ -40,32 +40,32 @@ enum class RHI_STORE_OP
 struct RHI_COLOR_ATTACHMENT_DESC
 {
     RHI_TEXTURE_FORMAT format = RHI_TEXTURE_FORMAT::RGBA8;
-    RHI_LOAD_OP        loadOp  = RHI_LOAD_OP::CLEAR;
+    RHI_LOAD_OP        loadOp = RHI_LOAD_OP::CLEAR;
     RHI_STORE_OP       storeOp = RHI_STORE_OP::STORE;
     float              clearColor[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
 };
 
 struct RHI_DEPTH_STENCIL_ATTACHMENT_DESC
 {
-    bool          enabled         = false;
-    RHI_LOAD_OP   depthLoadOp     = RHI_LOAD_OP::CLEAR;
-    RHI_STORE_OP  depthStoreOp    = RHI_STORE_OP::DONT_CARE;
-    float         clearDepth      = 1.0f;
-    RHI_LOAD_OP   stencilLoadOp   = RHI_LOAD_OP::CLEAR;
-    RHI_STORE_OP  stencilStoreOp  = RHI_STORE_OP::DONT_CARE;
-    uint32_t      clearStencil    = 0;
+    bool         enabled = false;
+    RHI_LOAD_OP  depthLoadOp = RHI_LOAD_OP::CLEAR;
+    RHI_STORE_OP depthStoreOp = RHI_STORE_OP::DONT_CARE;
+    float        clearDepth = 1.0f;
+    RHI_LOAD_OP  stencilLoadOp = RHI_LOAD_OP::CLEAR;
+    RHI_STORE_OP stencilStoreOp = RHI_STORE_OP::DONT_CARE;
+    uint32_t     clearStencil = 0;
 };
 
 struct RHI_RENDER_PASS_DESC
 {
-    std::vector<RHI_COLOR_ATTACHMENT_DESC>  colorAttachments;
-    RHI_DEPTH_STENCIL_ATTACHMENT_DESC       depthStencilAttachment;
+    std::vector<RHI_COLOR_ATTACHMENT_DESC> colorAttachments;
+    RHI_DEPTH_STENCIL_ATTACHMENT_DESC      depthStencilAttachment;
 };
 
 struct RHI_FRAMEBUFFER_DESC
 {
-    uint32_t                                width  = 0;
-    uint32_t                                height = 0;
-    std::vector<RHI_TEXTURE_FORMAT>         colorFormats;
-    bool                                    hasDepthStencil = false;
+    uint32_t                        width = 0;
+    uint32_t                        height = 0;
+    std::vector<RHI_TEXTURE_FORMAT> colorFormats;
+    bool                            hasDepthStencil = false;
 };

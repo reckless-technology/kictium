@@ -18,7 +18,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
- /**
+/**
  * @file post_shader_ssao.h
  * @brief Implements a post shader screen space ambient occlusion on software
  */
@@ -35,33 +35,26 @@ class POST_SHADER_SSAO : public POST_SHADER
 public:
     explicit POST_SHADER_SSAO( const CAMERA& aCamera );
 
-    SFVEC3F Shade(const SFVEC2I& aShaderPos ) const override;
+    SFVEC3F Shade( const SFVEC2I& aShaderPos ) const override;
     SFVEC4F ApplyShadeColor( const SFVEC2I& aShaderPos, const SFVEC4F& aInputColor,
                              const SFVEC3F& aShadeColor ) const override;
 
     SFVEC3F Blur( const SFVEC2I& aShaderPos ) const;
 
-    void SetShadedBuffer( SFVEC3F* aShadedBuffer )
-    {
-        m_shadedBuffer = aShadedBuffer;
-    }
+    void SetShadedBuffer( SFVEC3F* aShadedBuffer ) { m_shadedBuffer = aShadedBuffer; }
 
-    void SetShadowsEnabled( bool aIsShadowsEnabled )
-    {
-        m_isUsingShadows = aIsShadowsEnabled;
-    }
+    void SetShadowsEnabled( bool aIsShadowsEnabled ) { m_isUsingShadows = aIsShadowsEnabled; }
 
 private:
     SFVEC3F posFromDepth( const SFVEC2F& coord ) const;
 
     float ec_depth( const SFVEC2F& tc ) const;
 
-    float aoFF( const SFVEC2I& aShaderPos, const SFVEC3F& ddiff, const SFVEC3F& cnorm,
-                const float aShadowAtSamplePos, const float aShadowAtCenterPos,
-                int c1, int c2 ) const;
+    float aoFF( const SFVEC2I& aShaderPos, const SFVEC3F& ddiff, const SFVEC3F& cnorm, const float aShadowAtSamplePos,
+                const float aShadowAtCenterPos, int c1, int c2 ) const;
 
-    float giFF( const SFVEC2I& aShaderPos, const SFVEC3F& ddiff, const SFVEC3F& cnorm,
-                const float aShadow, int c1, int c2 ) const;
+    float giFF( const SFVEC2I& aShaderPos, const SFVEC3F& ddiff, const SFVEC3F& cnorm, const float aShadow, int c1,
+                int c2 ) const;
 
     /**
      * Apply a curve transformation to the original color.
@@ -82,4 +75,4 @@ private:
 };
 
 
-#endif   // POST_SHADER_SSAO_H
+#endif // POST_SHADER_SSAO_H

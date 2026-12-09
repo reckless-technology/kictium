@@ -17,4 +17,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-template<class T> void ignore_unused( const T& ) { }
+template <class T>
+void ignore_unused( const T& )
+{
+}

@@ -25,12 +25,12 @@
 class FILEDLG_HOOK_SAVE_PROJECT : public wxFileDialogCustomizeHook
 {
 public:
-    FILEDLG_HOOK_SAVE_PROJECT(){};
+    FILEDLG_HOOK_SAVE_PROJECT() {};
 
     virtual void AddCustomControls( wxFileDialogCustomize& customizer ) override
     {
 #ifdef __WXMAC__
-        customizer.AddStaticText( wxT( "\n\n" ) );  // Increase height of static box
+        customizer.AddStaticText( wxT( "\n\n" ) ); // Increase height of static box
 #endif
 
         m_cb = customizer.AddCheckBox( _( "Create a new project for this board" ) );
@@ -39,10 +39,7 @@ public:
         m_controlsAttached = true;
     }
 
-    virtual void TransferDataFromCustomControls() override
-    {
-        m_createNewProject = m_cb->GetValue();
-    }
+    virtual void TransferDataFromCustomControls() override { m_createNewProject = m_cb->GetValue(); }
 
     /// Gets the selected state of the create new project option
     bool GetCreateNewProject() const { return m_createNewProject; }

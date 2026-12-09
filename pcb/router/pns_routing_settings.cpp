@@ -24,7 +24,8 @@
 
 #include "pns_routing_settings.h"
 
-namespace PNS {
+namespace PNS
+{
 
 const int pnsSchemaVersion = 0;
 
@@ -65,15 +66,15 @@ ROUTING_SETTINGS::ROUTING_SETTINGS( JSON_SETTINGS* aParent, const std::string& a
     m_params.emplace_back( new PARAM<int>( "mode", &m_routingModeSetting, MODE_FOLLOWS_PROFILE, MODE_FOLLOWS_PROFILE,
                                            static_cast<int>( RM_Walkaround ) ) );
 
-    m_params.emplace_back( new PARAM<int>( "effort", reinterpret_cast<int*>( &m_optimizerEffort ),
-            static_cast<int>( OE_MEDIUM ) ) );
+    m_params.emplace_back(
+            new PARAM<int>( "effort", reinterpret_cast<int*>( &m_optimizerEffort ), static_cast<int>( OE_MEDIUM ) ) );
 
-    m_params.emplace_back( new PARAM<bool>( "remove_loops",     &m_removeLoops,     true ) );
-    m_params.emplace_back( new PARAM<bool>( "smart_pads",       &m_smartPads,       true ) );
-    m_params.emplace_back( new PARAM<bool>( "shove_vias",       &m_shoveVias,       true ) );
-    m_params.emplace_back( new PARAM<bool>( "suggest_finish",   &m_suggestFinish,   false ) );
-    m_params.emplace_back( new PARAM<bool>( "follow_mouse",     &m_followMouse,     true ) );
-    m_params.emplace_back( new PARAM<bool>( "start_diagonal",   &m_startDiagonal,   false ) );
+    m_params.emplace_back( new PARAM<bool>( "remove_loops", &m_removeLoops, true ) );
+    m_params.emplace_back( new PARAM<bool>( "smart_pads", &m_smartPads, true ) );
+    m_params.emplace_back( new PARAM<bool>( "shove_vias", &m_shoveVias, true ) );
+    m_params.emplace_back( new PARAM<bool>( "suggest_finish", &m_suggestFinish, false ) );
+    m_params.emplace_back( new PARAM<bool>( "follow_mouse", &m_followMouse, true ) );
+    m_params.emplace_back( new PARAM<bool>( "start_diagonal", &m_startDiagonal, false ) );
     m_params.emplace_back( new PARAM<int>( "shove_iteration_limit", &m_shoveIterationLimit, 250 ) );
     m_params.emplace_back( new PARAM<int>( "via_force_prop_iteration_limit", &m_viaForcePropIterationLimit, 40 ) );
     m_params.emplace_back( new PARAM<int>( "spread_tracks_distance", &m_spreadTracksDistance, 0 ) );
@@ -82,28 +83,29 @@ ROUTING_SETTINGS::ROUTING_SETTINGS( JSON_SETTINGS* aParent, const std::string& a
     m_params.emplace_back( new PARAM<int>( "shove_time_limit", &m_moveTimeLimit, 1000 ) );
 
     m_params.emplace_back( new PARAM<int>( "walkaround_iteration_limit", &m_walkaroundIterationLimit, 40 ) );
-    m_params.emplace_back( new PARAM<bool>( "jump_over_obstacles",       &m_jumpOverObstacles, false ) );
+    m_params.emplace_back( new PARAM<bool>( "jump_over_obstacles", &m_jumpOverObstacles, false ) );
 
-    m_params.emplace_back( new PARAM<bool>( "smooth_dragged_segments",   &m_smoothDraggedSegments, true ) );
+    m_params.emplace_back( new PARAM<bool>( "smooth_dragged_segments", &m_smoothDraggedSegments, true ) );
 
     m_params.emplace_back( new PARAM<bool>( "can_violate_drc", &m_allowDRCViolations, false ) );
-    m_params.emplace_back( new PARAM<bool>( "free_angle_mode",  &m_freeAngleMode,     false ) );
-    m_params.emplace_back( new PARAM<bool>( "snap_to_tracks",   &m_snapToTracks,      false ) );
-    m_params.emplace_back( new PARAM<bool>( "snap_to_pads",     &m_snapToPads,        false ) );
-    m_params.emplace_back( new PARAM<bool>( "optimize_dragged_track",
-                                            &m_optimizeEntireDraggedTrack, false ) );
+    m_params.emplace_back( new PARAM<bool>( "free_angle_mode", &m_freeAngleMode, false ) );
+    m_params.emplace_back( new PARAM<bool>( "snap_to_tracks", &m_snapToTracks, false ) );
+    m_params.emplace_back( new PARAM<bool>( "snap_to_pads", &m_snapToPads, false ) );
+    m_params.emplace_back( new PARAM<bool>( "optimize_dragged_track", &m_optimizeEntireDraggedTrack, false ) );
 
-    m_params.emplace_back( new PARAM<bool>( "auto_posture",     &m_autoPosture,       true ) );
-    m_params.emplace_back( new PARAM<bool>( "fix_all_segments", &m_fixAllSegments,    true ) );
-    m_params.emplace_back( new PARAM<bool>( "restrict_angles",  &m_restrictAngles,    false ) );
-    m_params.emplace_back( new PARAM<bool>( "keep_diff_pair_coupling_when_dragging",  &m_keepDPCouplingWhenDragging,    true ) );
+    m_params.emplace_back( new PARAM<bool>( "auto_posture", &m_autoPosture, true ) );
+    m_params.emplace_back( new PARAM<bool>( "fix_all_segments", &m_fixAllSegments, true ) );
+    m_params.emplace_back( new PARAM<bool>( "restrict_angles", &m_restrictAngles, false ) );
+    m_params.emplace_back(
+            new PARAM<bool>( "keep_diff_pair_coupling_when_dragging", &m_keepDPCouplingWhenDragging, true ) );
 
     m_params.emplace_back( new PARAM_ENUM<DIRECTION_45::CORNER_MODE>(
-            "corner_mode", &m_cornerMode, DIRECTION_45::CORNER_MODE::MITERED_45,
-            DIRECTION_45::CORNER_MODE::ROUNDED_90, DIRECTION_45::CORNER_MODE::MITERED_45 ) );
+            "corner_mode", &m_cornerMode, DIRECTION_45::CORNER_MODE::MITERED_45, DIRECTION_45::CORNER_MODE::ROUNDED_90,
+            DIRECTION_45::CORNER_MODE::MITERED_45 ) );
 
-    m_params.emplace_back( new PARAM<double>( "walkaround_hug_length_threshold",     &m_walkaroundHugLengthThreshold,     1.5 ) );
-    m_params.emplace_back( new PARAM<double>( "diff_pair_width_to_miter_ratio",     &m_diffPairWidthToMiterRatio,     3.0 ) );
+    m_params.emplace_back(
+            new PARAM<double>( "walkaround_hug_length_threshold", &m_walkaroundHugLengthThreshold, 1.5 ) );
+    m_params.emplace_back( new PARAM<double>( "diff_pair_width_to_miter_ratio", &m_diffPairWidthToMiterRatio, 3.0 ) );
 
     LoadFromFile();
 }
@@ -123,4 +125,4 @@ int ROUTING_SETTINGS::ShoveIterationLimit() const
     return m_shoveIterationLimit;
 }
 
-}
+} // namespace PNS

@@ -150,8 +150,7 @@ void DRC_RE_OBJECT_SELECTOR_PANEL::ParseCondition( const wxString& aExpr, const 
             return;
 
         // The area choice writes enclosedByArea, so it cannot hold this test
-        case DRC_RULE_EDITOR_UTILS::SELECTOR_KIND::INTERSECTS_AREA:
-            break;
+        case DRC_RULE_EDITOR_UTILS::SELECTOR_KIND::INTERSECTS_AREA: break;
         }
     }
 

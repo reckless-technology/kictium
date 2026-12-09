@@ -35,43 +35,49 @@ using namespace KIGFX;
 // of other static variables, so we must initialize it explicitly on first use.
 const StructColors* colorRefs()
 {
-    static StructColors s_ColorRefs[NBCOLORS] =
-    {
-        { 0,    0,   0,   BLACK,         TS( "Black" ),     DARKDARKGRAY      },
-        { 72,   72,  72,  DARKDARKGRAY,  TS( "Gray 1" ),    DARKGRAY          },
-        { 132,  132, 132, DARKGRAY,      TS( "Gray 2" ),    LIGHTGRAY         },
-        { 194,  194, 194, LIGHTGRAY,     TS( "Gray 3" ),    WHITE             },
-        { 255,  255, 255, WHITE,         TS( "White" ),     WHITE             },
-        { 194,  255, 255, LIGHTYELLOW,   TS( "L.Yellow" ),  WHITE             },
-        { 191,  229, 255, LIGHTERORANGE, TS( "L.Orange" ),  WHITE             },
-        { 72,   0,   0,   DARKBLUE,      TS( "Blue 1" ),    BLUE              },
-        { 0,    72,  0,   DARKGREEN,     TS( "Green 1" ),   GREEN             },
-        { 72,   72,  0,   DARKCYAN,      TS( "Cyan 1" ),    CYAN              },
-        { 0,    0,   72,  DARKRED,       TS( "Red 1" ),     RED               },
-        { 72,   0,   72,  DARKMAGENTA,   TS( "Magenta 1" ), MAGENTA           },
-        { 0,    72,  72,  DARKBROWN,     TS( "Brown 1" ),   BROWN             },
-        { 0,    77,  128, DARKORANGE,    TS( "Orange 1" ),  ORANGE            },
-        { 132,  0,   0,   BLUE,          TS( "Blue 2" ),    LIGHTBLUE         },
-        { 0,    132, 0,   GREEN,         TS( "Green 2" ),   LIGHTGREEN        },
-        { 132,  132, 0,   CYAN,          TS( "Cyan 2" ),    LIGHTCYAN         },
-        { 0,    0,   132, RED,           TS( "Red 2" ),     LIGHTRED          },
-        { 132,  0,   132, MAGENTA,       TS( "Magenta 2" ), LIGHTMAGENTA      },
-        { 0,    132, 132, BROWN,         TS( "Brown 2" ),   YELLOW            },
-        { 0,    102, 204, ORANGE,        TS( "Orange 2" ),  LIGHTORANGE       },
-        { 194,  0,   0,   LIGHTBLUE,     TS( "Blue 3" ),    PUREBLUE,         },
-        { 0,    194, 0,   LIGHTGREEN,    TS( "Green 3" ),   PUREGREEN         },
-        { 194,  194, 0,   LIGHTCYAN,     TS( "Cyan 3" ),    PURECYAN          },
-        { 0,    0,   194, LIGHTRED,      TS( "Red 3" ),     PURERED           },
-        { 194,  0,   194, LIGHTMAGENTA,  TS( "Magenta 3" ), PUREMAGENTA       },
-        { 0,    194, 194, YELLOW,        TS( "Yellow 3" ),  PUREYELLOW        },
-        { 0,    133, 221, LIGHTORANGE,   TS( "Orange 3" ),  PUREORANGE        },
-        { 255,  0,   0,   PUREBLUE,      TS( "Blue 4" ),    WHITE             },
-        { 0,    255, 0,   PUREGREEN,     TS( "Green 4" ),   WHITE             },
-        { 255,  255, 0,   PURECYAN,      TS( "Cyan 4" ),    WHITE             },
-        { 0,    0,   255, PURERED,       TS( "Red 4" ),     WHITE             },
-        { 255,  0,   255, PUREMAGENTA,   TS( "Magenta 4" ), WHITE             },
-        { 0,    255, 255, PUREYELLOW,    TS( "Yellow 4" ),  WHITE             },
-        { 0,    153, 255, PUREORANGE,    TS( "Orange 4" ),  WHITE             },
+    static StructColors s_ColorRefs[NBCOLORS] = {
+        { 0, 0, 0, BLACK, TS( "Black" ), DARKDARKGRAY },
+        { 72, 72, 72, DARKDARKGRAY, TS( "Gray 1" ), DARKGRAY },
+        { 132, 132, 132, DARKGRAY, TS( "Gray 2" ), LIGHTGRAY },
+        { 194, 194, 194, LIGHTGRAY, TS( "Gray 3" ), WHITE },
+        { 255, 255, 255, WHITE, TS( "White" ), WHITE },
+        { 194, 255, 255, LIGHTYELLOW, TS( "L.Yellow" ), WHITE },
+        { 191, 229, 255, LIGHTERORANGE, TS( "L.Orange" ), WHITE },
+        { 72, 0, 0, DARKBLUE, TS( "Blue 1" ), BLUE },
+        { 0, 72, 0, DARKGREEN, TS( "Green 1" ), GREEN },
+        { 72, 72, 0, DARKCYAN, TS( "Cyan 1" ), CYAN },
+        { 0, 0, 72, DARKRED, TS( "Red 1" ), RED },
+        { 72, 0, 72, DARKMAGENTA, TS( "Magenta 1" ), MAGENTA },
+        { 0, 72, 72, DARKBROWN, TS( "Brown 1" ), BROWN },
+        { 0, 77, 128, DARKORANGE, TS( "Orange 1" ), ORANGE },
+        { 132, 0, 0, BLUE, TS( "Blue 2" ), LIGHTBLUE },
+        { 0, 132, 0, GREEN, TS( "Green 2" ), LIGHTGREEN },
+        { 132, 132, 0, CYAN, TS( "Cyan 2" ), LIGHTCYAN },
+        { 0, 0, 132, RED, TS( "Red 2" ), LIGHTRED },
+        { 132, 0, 132, MAGENTA, TS( "Magenta 2" ), LIGHTMAGENTA },
+        { 0, 132, 132, BROWN, TS( "Brown 2" ), YELLOW },
+        { 0, 102, 204, ORANGE, TS( "Orange 2" ), LIGHTORANGE },
+        {
+                194,
+                0,
+                0,
+                LIGHTBLUE,
+                TS( "Blue 3" ),
+                PUREBLUE,
+        },
+        { 0, 194, 0, LIGHTGREEN, TS( "Green 3" ), PUREGREEN },
+        { 194, 194, 0, LIGHTCYAN, TS( "Cyan 3" ), PURECYAN },
+        { 0, 0, 194, LIGHTRED, TS( "Red 3" ), PURERED },
+        { 194, 0, 194, LIGHTMAGENTA, TS( "Magenta 3" ), PUREMAGENTA },
+        { 0, 194, 194, YELLOW, TS( "Yellow 3" ), PUREYELLOW },
+        { 0, 133, 221, LIGHTORANGE, TS( "Orange 3" ), PUREORANGE },
+        { 255, 0, 0, PUREBLUE, TS( "Blue 4" ), WHITE },
+        { 0, 255, 0, PUREGREEN, TS( "Green 4" ), WHITE },
+        { 255, 255, 0, PURECYAN, TS( "Cyan 4" ), WHITE },
+        { 0, 0, 255, PURERED, TS( "Red 4" ), WHITE },
+        { 255, 0, 255, PUREMAGENTA, TS( "Magenta 4" ), WHITE },
+        { 0, 255, 255, PUREYELLOW, TS( "Yellow 4" ), WHITE },
+        { 0, 153, 255, PUREORANGE, TS( "Orange 4" ), WHITE },
     };
     return s_ColorRefs;
 }
@@ -148,12 +154,12 @@ wxString COLOR4D::ToCSSString() const
     wxColour c = ToColour();
     wxString str;
 
-    const int  red = c.Red();
-    const int  green = c.Green();
-    const int  blue = c.Blue();
-    const int  alpha = c.Alpha();
+    const int red = c.Red();
+    const int green = c.Green();
+    const int blue = c.Blue();
+    const int alpha = c.Alpha();
 
-    if ( alpha == wxALPHA_OPAQUE )
+    if( alpha == wxALPHA_OPAQUE )
     {
         str.Printf( wxT( "rgb(%d, %d, %d)" ), red, green, blue );
     }
@@ -189,16 +195,16 @@ bool COLOR4D::SetFromHexString( const wxString& aColorString )
 
     if( str.length() >= 9 )
     {
-        r = ( (tmp >> 24) & 0xFF ) / 255.0;
-        g = ( (tmp >> 16) & 0xFF ) / 255.0;
-        b = ( (tmp >>  8) & 0xFF ) / 255.0;
-        a = (  tmp        & 0xFF ) / 255.0;
+        r = ( ( tmp >> 24 ) & 0xFF ) / 255.0;
+        g = ( ( tmp >> 16 ) & 0xFF ) / 255.0;
+        b = ( ( tmp >> 8 ) & 0xFF ) / 255.0;
+        a = ( tmp & 0xFF ) / 255.0;
     }
     else
     {
-        r = ( (tmp >> 16) & 0xFF ) / 255.0;
-        g = ( (tmp >>  8) & 0xFF ) / 255.0;
-        b = (  tmp        & 0xFF ) / 255.0;
+        r = ( ( tmp >> 16 ) & 0xFF ) / 255.0;
+        g = ( ( tmp >> 8 ) & 0xFF ) / 255.0;
+        b = ( tmp & 0xFF ) / 255.0;
         a = 1.0;
     }
 
@@ -210,11 +216,8 @@ bool COLOR4D::SetFromHexString( const wxString& aColorString )
 
 wxString COLOR4D::ToHexString() const
 {
-    return wxString::Format( wxT("#%02X%02X%02X%02X" ),
-                             KiROUND( r * 255.0 ),
-                             KiROUND( g * 255.0 ),
-                             KiROUND( b * 255.0 ),
-                             KiROUND( a * 255.0 ) );
+    return wxString::Format( wxT( "#%02X%02X%02X%02X" ), KiROUND( r * 255.0 ), KiROUND( g * 255.0 ),
+                             KiROUND( b * 255.0 ), KiROUND( a * 255.0 ) );
 }
 
 
@@ -222,9 +225,8 @@ wxColour COLOR4D::ToColour() const
 {
     using CHAN_T = wxColourBase::ChannelType;
 
-    const wxColour colour(
-            static_cast<CHAN_T>( r * 255 + 0.5 ), static_cast<CHAN_T>( g * 255 + 0.5 ),
-            static_cast<CHAN_T>( b * 255 + 0.5 ), static_cast<CHAN_T>( a * 255 + 0.5 ) );
+    const wxColour colour( static_cast<CHAN_T>( r * 255 + 0.5 ), static_cast<CHAN_T>( g * 255 + 0.5 ),
+                           static_cast<CHAN_T>( b * 255 + 0.5 ), static_cast<CHAN_T>( a * 255 + 0.5 ) );
     return colour;
 }
 
@@ -239,13 +241,14 @@ COLOR4D COLOR4D::LegacyMix( const COLOR4D& aColor ) const
     candidate.b = ( (unsigned) ( 255.0 * b ) | (unsigned) ( 255.0 * aColor.b ) ) / 255.0,
 
     // the alpha channel can be reinitialized but what is the best value?
-    candidate.a = ( aColor.a + a ) / 2;
+            candidate.a = ( aColor.a + a ) / 2;
 
     return candidate;
 }
 
 
-namespace KIGFX {
+namespace KIGFX
+{
 
 bool operator==( const COLOR4D& lhs, const COLOR4D& rhs )
 {
@@ -280,7 +283,7 @@ bool operator<( const COLOR4D& lhs, const COLOR4D& rhs )
 }
 
 
-std::ostream &operator<<( std::ostream &aStream, COLOR4D const &aColor )
+std::ostream& operator<<( std::ostream& aStream, COLOR4D const& aColor )
 {
     if( aColor.m_text )
         return aStream << *aColor.m_text;
@@ -303,7 +306,7 @@ void from_json( const nlohmann::json& aJson, COLOR4D& aColor )
     aColor.SetFromWxString( aJson.get<std::string>() );
 }
 
-}
+} // namespace KIGFX
 
 
 void COLOR4D::ToHSL( double& aOutHue, double& aOutSaturation, double& aOutLightness ) const
@@ -347,27 +350,27 @@ void COLOR4D::FromHSL( double aInHue, double aInSaturation, double aInLightness 
 
     r = g = b = aInLightness - P / 2.0;
 
-    if (scaled_hue < 1.0)
+    if( scaled_hue < 1.0 )
     {
         r += P;
         g += Q;
     }
-    else if (scaled_hue < 2.0)
+    else if( scaled_hue < 2.0 )
     {
         r += Q;
         g += P;
     }
-    else if (scaled_hue < 3.0)
+    else if( scaled_hue < 3.0 )
     {
         g += P;
         b += Q;
     }
-    else if (scaled_hue < 4.0)
+    else if( scaled_hue < 4.0 )
     {
         g += Q;
         b += P;
     }
-    else if (scaled_hue < 5.0)
+    else if( scaled_hue < 5.0 )
     {
         r += Q;
         b += P;
@@ -382,8 +385,7 @@ void COLOR4D::FromHSL( double aInHue, double aInSaturation, double aInLightness 
 }
 
 
-void COLOR4D::ToHSV( double& aOutHue, double& aOutSaturation, double& aOutValue,
-                     bool aAlwaysDefineHue ) const
+void COLOR4D::ToHSV( double& aOutHue, double& aOutSaturation, double& aOutValue, bool aAlwaysDefineHue ) const
 {
     double min, max, delta;
 
@@ -393,14 +395,14 @@ void COLOR4D::ToHSV( double& aOutHue, double& aOutSaturation, double& aOutValue,
     max = r > g ? r : g;
     max = max > b ? max : b;
 
-    aOutValue = max;                    // value
+    aOutValue = max; // value
     delta = max - min;
 
     if( max > 0.0 )
     {
         aOutSaturation = ( delta / max );
     }
-    else    // for black color (r = g = b = 0 )  saturation is set to 0.
+    else // for black color (r = g = b = 0 )  saturation is set to 0.
     {
         aOutSaturation = 0.0;
         aOutHue = aAlwaysDefineHue ? 0.0 : NAN;
@@ -418,18 +420,18 @@ void COLOR4D::ToHSV( double& aOutHue, double& aOutSaturation, double& aOutValue,
     if( delta != 0.0 )
     {
         if( r >= max )
-            aOutHue = ( g - b ) / delta;          // between yellow & magenta
+            aOutHue = ( g - b ) / delta; // between yellow & magenta
         else if( g >= max )
-            aOutHue = 2.0 + ( b - r ) / delta;    // between cyan & yellow
+            aOutHue = 2.0 + ( b - r ) / delta; // between cyan & yellow
         else
-            aOutHue = 4.0 + ( r - g ) / delta;    // between magenta & cyan
+            aOutHue = 4.0 + ( r - g ) / delta; // between magenta & cyan
 
-        aOutHue *= 60.0;                          // degrees
+        aOutHue *= 60.0; // degrees
 
         if( aOutHue < 0.0 )
             aOutHue += 360.0;
     }
-    else   // delta = 0 means r = g = b. hue is set to 0.0
+    else // delta = 0 means r = g = b. hue is set to 0.0
     {
         aOutHue = aAlwaysDefineHue ? 0.0 : NAN;
     }
@@ -461,7 +463,7 @@ void COLOR4D::FromHSV( double aInH, double aInS, double aInV )
     */
     hh /= 60.0;
 
-    int i = (int) hh;
+    int    i = (int) hh;
     double ff = hh - i;
 
     double p = aInV * ( 1.0 - aInS );
@@ -550,9 +552,7 @@ const COLOR4D COLOR4D::CLEAR( 1, 0, 1, 0 );
 
 double COLOR4D::Distance( const COLOR4D& other ) const
 {
-    return ( r - other.r ) * ( r - other.r )
-            + ( g - other.g ) * ( g - other.g )
-            + ( b - other.b ) * ( b - other.b );
+    return ( r - other.r ) * ( r - other.r ) + ( g - other.g ) * ( g - other.g ) + ( b - other.b ) * ( b - other.b );
 }
 
 
@@ -574,15 +574,13 @@ EDA_COLOR_T COLOR4D::FindNearestLegacyColor( int aR, int aG, int aB )
     int nearest_distance = 255 * 255 * 3 + 1; // Can't beat this
 
     for( EDA_COLOR_T trying = EDA_COLOR_T::BLACK; trying < EDA_COLOR_T::NBCOLORS;
-            trying = static_cast<EDA_COLOR_T>( int( trying ) + 1 ) )
+         trying = static_cast<EDA_COLOR_T>( int( trying ) + 1 ) )
     {
-        const StructColors &c = colorRefs()[trying];
-        int distance = ( aR - c.m_Red ) * ( aR - c.m_Red ) +
-                       ( aG - c.m_Green ) * ( aG - c.m_Green ) +
-                       ( aB - c.m_Blue ) * ( aB - c.m_Blue );
+        const StructColors& c = colorRefs()[trying];
+        int                 distance = ( aR - c.m_Red ) * ( aR - c.m_Red ) + ( aG - c.m_Green ) * ( aG - c.m_Green )
+                                       + ( aB - c.m_Blue ) * ( aB - c.m_Blue );
 
-        if( distance < nearest_distance && c.m_Red >= aR &&
-            c.m_Green >= aG && c.m_Blue >= aB )
+        if( distance < nearest_distance && c.m_Red >= aR && c.m_Green >= aG && c.m_Blue >= aB )
         {
             nearest_distance = distance;
             candidate = trying;

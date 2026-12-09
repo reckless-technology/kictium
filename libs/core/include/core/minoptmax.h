@@ -22,14 +22,14 @@
 #include <limits>
 #include <algorithm>
 
-template<class T=int>
+template <class T = int>
 class MINOPTMAX
 {
 public:
     T Min() const { return m_hasMin ? m_min : 0; };
     T Max() const { return m_hasMax ? m_max : std::numeric_limits<T>::max(); };
     T Opt() const { return m_hasOpt ? m_opt : Min(); };
-    T PinnedOpt() const { return std::max<T>( Min(), std::min<T>( Max(), Opt() ) ) ; }
+    T PinnedOpt() const { return std::max<T>( Min(), std::min<T>( Max(), Opt() ) ); }
 
     /// Like PinnedOpt(), but preferring \a aDefault when there is no opt value.
     T PinnedOpt( T aDefault ) const { return std::max<T>( Min(), std::min<T>( Max(), m_hasOpt ? m_opt : aDefault ) ); }
@@ -38,9 +38,24 @@ public:
     bool HasMax() const { return m_hasMax; }
     bool HasOpt() const { return m_hasOpt; }
 
-    void SetMin( T v ) { m_isNull = false; m_min = v; m_hasMin = true; }
-    void SetMax( T v ) { m_isNull = false; m_max = v; m_hasMax = true; }
-    void SetOpt( T v ) { m_isNull = false; m_opt = v; m_hasOpt = true; }
+    void SetMin( T v )
+    {
+        m_isNull = false;
+        m_min = v;
+        m_hasMin = true;
+    }
+    void SetMax( T v )
+    {
+        m_isNull = false;
+        m_max = v;
+        m_hasMax = true;
+    }
+    void SetOpt( T v )
+    {
+        m_isNull = false;
+        m_opt = v;
+        m_hasOpt = true;
+    }
 
     bool IsNull() const { return m_isNull; }
 

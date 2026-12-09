@@ -38,74 +38,75 @@ public:
      * Create an empty (0-sized) rectangle.
      */
     SHAPE_RECT() :
-        SHAPE( SH_RECT ),
-        m_w( 0 ),
-        m_h( 0 ),
-        m_radius( 0 )
-    {}
+            SHAPE( SH_RECT ),
+            m_w( 0 ),
+            m_h( 0 ),
+            m_radius( 0 )
+    {
+    }
 
     /**
      * Create a rectangle defined by a BOX2.
      */
     SHAPE_RECT( const BOX2I& aBox ) :
-        SHAPE( SH_RECT ),
-        m_p0( aBox.GetPosition() ),
-        m_w( aBox.GetWidth() ),
-        m_h( aBox.GetHeight() ),
-        m_radius( 0 )
-    {}
+            SHAPE( SH_RECT ),
+            m_p0( aBox.GetPosition() ),
+            m_w( aBox.GetWidth() ),
+            m_h( aBox.GetHeight() ),
+            m_radius( 0 )
+    {
+    }
 
     /**
      * Create a rectangle defined by top-left corner (aX0, aY0), width aW and height aH.
      */
     SHAPE_RECT( int aX0, int aY0, int aW, int aH ) :
-        SHAPE( SH_RECT ),
-        m_p0( aX0, aY0 ),
-        m_w( aW ),
-        m_h( aH ),
-        m_radius( 0 )
-    {}
+            SHAPE( SH_RECT ),
+            m_p0( aX0, aY0 ),
+            m_w( aW ),
+            m_h( aH ),
+            m_radius( 0 )
+    {
+    }
 
     /**
      * Create a rectangle defined by top-left corner aP0, width aW and height aH.
      */
     SHAPE_RECT( const VECTOR2I& aP0, int aW, int aH ) :
-        SHAPE( SH_RECT ),
-        m_p0( aP0 ),
-        m_w( aW ),
-        m_h( aH ),
-        m_radius( 0 )
-    {}
+            SHAPE( SH_RECT ),
+            m_p0( aP0 ),
+            m_w( aW ),
+            m_h( aH ),
+            m_radius( 0 )
+    {
+    }
 
     /**
      * Create by two corners.
      */
     SHAPE_RECT( const VECTOR2I& aP0, const VECTOR2I& aP1 ) :
-        SHAPE( SH_RECT ),
-        m_p0( aP0 ),
-        m_w( aP1.x - aP0.x ),
-        m_h( aP1.y - aP0.y ),
-        m_radius( 0 )
-    {}
+            SHAPE( SH_RECT ),
+            m_p0( aP0 ),
+            m_w( aP1.x - aP0.x ),
+            m_h( aP1.y - aP0.y ),
+            m_radius( 0 )
+    {
+    }
 
     SHAPE_RECT& operator=( const SHAPE_RECT& aOther ) = default;
     SHAPE_RECT( const SHAPE_RECT& aOther ) :
-        SHAPE( SH_RECT ),
-        m_p0( aOther.m_p0 ),
-        m_w( aOther.m_w ),
-        m_h( aOther.m_h ),
-        m_radius( aOther.m_radius )
-    {};
+            SHAPE( SH_RECT ),
+            m_p0( aOther.m_p0 ),
+            m_w( aOther.m_w ),
+            m_h( aOther.m_h ),
+            m_radius( aOther.m_radius ) {};
 
-    SHAPE* Clone() const override
-    {
-        return new SHAPE_RECT( *this );
-    }
+    SHAPE* Clone() const override { return new SHAPE_RECT( *this ); }
 
     /// @copydoc SHAPE::BBox()
     const BOX2I BBox( int aClearance = 0 ) const override
     {
-        BOX2I bbox( VECTOR2I( m_p0.x - aClearance,  m_p0.y - aClearance ),
+        BOX2I bbox( VECTOR2I( m_p0.x - aClearance, m_p0.y - aClearance ),
                     VECTOR2I( m_w + 2 * aClearance, m_h + 2 * aClearance ) );
         return bbox;
     }
@@ -130,20 +131,11 @@ public:
      *
      * @return diagonal length
      */
-    int Diagonal() const
-    {
-        return VECTOR2I( m_w, m_h ).EuclideanNorm();
-    }
+    int Diagonal() const { return VECTOR2I( m_w, m_h ).EuclideanNorm(); }
 
-    int MajorDimension() const
-    {
-        return std::max( m_w, m_h );
-    }
+    int MajorDimension() const { return std::max( m_w, m_h ); }
 
-    int MinorDimension() const
-    {
-        return std::min( m_w, m_h );
-    }
+    int MinorDimension() const { return std::min( m_w, m_h ); }
 
     bool Collide( const SHAPE* aShape, int aClearance, VECTOR2I* aActual ) const override
     {
@@ -162,52 +154,31 @@ public:
     /**
      * @return the top left corner of the rectangle.
      */
-    const VECTOR2I& GetPosition() const
-    {
-        return m_p0;
-    }
+    const VECTOR2I& GetPosition() const { return m_p0; }
 
     /**
      * @return the size of the rectangle.
      */
-    const VECTOR2I GetSize() const
-    {
-        return VECTOR2I( m_w, m_h );
-    }
+    const VECTOR2I GetSize() const { return VECTOR2I( m_w, m_h ); }
 
     /**
      * @return the width of the rectangle.
      */
-     int GetWidth() const override
-     {
-         return m_w;
-     }
+    int GetWidth() const override { return m_w; }
 
     /**
      * @return the height of the rectangle.
      */
-    int GetHeight() const
-    {
-        return m_h;
-    }
+    int GetHeight() const { return m_h; }
 
     /**
      * @return the corner radius of the rectangle.
      */
-    int GetRadius() const
-    {
-        return m_radius;
-    }
+    int GetRadius() const { return m_radius; }
 
-    void SetRadius( int aRadius )
-    {
-        m_radius = aRadius;
-    }
+    void SetRadius( int aRadius ) { m_radius = aRadius; }
 
-    void Move( const VECTOR2I& aVector ) override
-    {
-        m_p0 += aVector;
-    }
+    void Move( const VECTOR2I& aVector ) override { m_p0 += aVector; }
 
     /**
      * This function has limited utility for SHAPE_RECT as non-cartesian rotations will distort
@@ -227,17 +198,13 @@ public:
         m_h = std::abs( c2.y - c1.y );
     }
 
-    bool IsSolid() const override
-    {
-        return true;
-    }
+    bool IsSolid() const override { return true; }
 
     const SHAPE_LINE_CHAIN Outline() const;
 
     virtual const std::string Format( bool aCplusPlus = true ) const override;
 
-    void TransformToPolygon( SHAPE_POLY_SET& aBuffer, int aError,
-                             ERROR_LOC aErrorLoc ) const override;
+    void TransformToPolygon( SHAPE_POLY_SET& aBuffer, int aError, ERROR_LOC aErrorLoc ) const override;
 
     /**
      * Ensure that the height and width are positive.
@@ -246,10 +213,10 @@ public:
 
 
 private:
-    VECTOR2I m_p0;      ///< Top-left corner
-    int      m_w;       ///< Width
-    int      m_h;       ///< Height
-    int      m_radius;  ///< Corner radius
+    VECTOR2I m_p0;     ///< Top-left corner
+    int      m_w;      ///< Width
+    int      m_h;      ///< Height
+    int      m_radius; ///< Corner radius
 };
 
 #endif // __SHAPE_RECT_H

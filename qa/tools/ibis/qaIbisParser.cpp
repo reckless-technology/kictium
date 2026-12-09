@@ -24,12 +24,12 @@ int main( void )
 
     std::cout << "pin1 name: " << pin1->m_signalName << std::endl;
     std::cout << "pin2 name: " << pin2->m_signalName << std::endl;
-    std::cout << "pin1 model length: " << pin1->m_models.size()<< std::endl;
-    std::cout << "pin2 model length: " << pin2->m_models.size()<< std::endl;
-    std::string*  tmp1 = new std::string();
-    std::string*  tmp2 = new std::string();
-    std::string*  tmp3 = new std::string();
-    std::string*  tmp4 = new std::string();
+    std::cout << "pin1 model length: " << pin1->m_models.size() << std::endl;
+    std::cout << "pin2 model length: " << pin2->m_models.size() << std::endl;
+    std::string* tmp1 = new std::string();
+    std::string* tmp2 = new std::string();
+    std::string* tmp3 = new std::string();
+    std::string* tmp4 = new std::string();
 
     KIBIS_WAVEFORM_RECTANGULAR* wave = new KIBIS_WAVEFORM_RECTANGULAR();
     wave->m_ton = 80e-9;
@@ -39,7 +39,7 @@ int main( void )
     //KIBIS_WAVEFORM_STUCK_HIGH* wave = new KIBIS_WAVEFORM_STUCK_HIGH();
 
     std::cout << "WAVEFORM TYPE IN QA: " << wave->GetType() << std::endl;
-    std::cout << pin2->m_models.at(0)->m_name << std::endl;
+    std::cout << pin2->m_models.at( 0 )->m_name << std::endl;
 
     KIBIS_PARAMETER params;
 

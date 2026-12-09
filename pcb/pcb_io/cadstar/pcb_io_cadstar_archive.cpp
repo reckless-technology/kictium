@@ -33,8 +33,8 @@
 #include <reporter.h>
 
 
-std::map<wxString, PCB_LAYER_ID> PCB_IO_CADSTAR_ARCHIVE::DefaultLayerMappingCallback(
-        const std::vector<INPUT_LAYER_DESC>& aInputLayerDescriptionVector )
+std::map<wxString, PCB_LAYER_ID>
+PCB_IO_CADSTAR_ARCHIVE::DefaultLayerMappingCallback( const std::vector<INPUT_LAYER_DESC>& aInputLayerDescriptionVector )
 {
     std::map<wxString, PCB_LAYER_ID> retval;
 
@@ -55,7 +55,8 @@ void PCB_IO_CADSTAR_ARCHIVE::RegisterCallback( LAYER_MAPPING_HANDLER aLayerMappi
 }
 
 
-PCB_IO_CADSTAR_ARCHIVE::PCB_IO_CADSTAR_ARCHIVE() : PCB_IO( wxS( "CADSTAR PCB Archive" ) )
+PCB_IO_CADSTAR_ARCHIVE::PCB_IO_CADSTAR_ARCHIVE() :
+        PCB_IO( wxS( "CADSTAR PCB Archive" ) )
 {
     m_show_layer_mapping_warnings = true;
     LAYER_MAPPABLE_PLUGIN::RegisterCallback( PCB_IO_CADSTAR_ARCHIVE::DefaultLayerMappingCallback );
@@ -177,10 +178,9 @@ bool PCB_IO_CADSTAR_ARCHIVE::CanReadFootprint( const wxString& aFileName ) const
 }
 
 
-void PCB_IO_CADSTAR_ARCHIVE::FootprintEnumerate( wxArrayString&         aFootprintNames,
-                                                     const wxString&        aLibraryPath,
-                                                     bool                   aBestEfforts [[maybe_unused]],
-                                                     const std::map<std::string, UTF8>* aProperties [[maybe_unused]] )
+void PCB_IO_CADSTAR_ARCHIVE::FootprintEnumerate( wxArrayString& aFootprintNames, const wxString& aLibraryPath,
+                                                 bool                               aBestEfforts [[maybe_unused]],
+                                                 const std::map<std::string, UTF8>* aProperties [[maybe_unused]] )
 {
     ensureLoadedLibrary( aLibraryPath );
 
@@ -192,9 +192,8 @@ void PCB_IO_CADSTAR_ARCHIVE::FootprintEnumerate( wxArrayString&         aFootpri
 }
 
 
-bool PCB_IO_CADSTAR_ARCHIVE::FootprintExists( const wxString&        aLibraryPath,
-                                                  const wxString&        aFootprintName,
-                                                  const std::map<std::string, UTF8>* aProperties [[maybe_unused]] )
+bool PCB_IO_CADSTAR_ARCHIVE::FootprintExists( const wxString& aLibraryPath, const wxString& aFootprintName,
+                                              const std::map<std::string, UTF8>* aProperties [[maybe_unused]] )
 {
     ensureLoadedLibrary( aLibraryPath );
 
@@ -209,8 +208,10 @@ bool PCB_IO_CADSTAR_ARCHIVE::FootprintExists( const wxString&        aLibraryPat
 
 
 std::unique_ptr<FOOTPRINT> PCB_IO_CADSTAR_ARCHIVE::FootprintLoad( const wxString& aLibraryPath,
-                                                                  const wxString& aFootprintName, bool aKeepUUID [[maybe_unused]],
-                                                                  const std::map<std::string, UTF8>* aProperties [[maybe_unused]] )
+                                                                  const wxString& aFootprintName,
+                                                                  bool            aKeepUUID [[maybe_unused]],
+                                                                  const std::map<std::string, UTF8>* aProperties
+                                                                  [[maybe_unused]] )
 {
     ensureLoadedLibrary( aLibraryPath );
 
@@ -252,9 +253,8 @@ void PCB_IO_CADSTAR_ARCHIVE::ensureLoadedLibrary( const wxString& aLibraryPath )
             return;
     }
 
-    CADSTAR_PCB_ARCHIVE_LOADER csLoader( aLibraryPath, m_layer_mapping_handler,
-                                         false /*don't log stackup warnings*/, nullptr,
-                                         m_reporter );
+    CADSTAR_PCB_ARCHIVE_LOADER csLoader( aLibraryPath, m_layer_mapping_handler, false /*don't log stackup warnings*/,
+                                         nullptr, m_reporter );
 
     NAME_TO_FOOTPRINT_MAP                   footprintMap;
     std::vector<std::unique_ptr<FOOTPRINT>> footprints = csLoader.LoadFpLibrary();

@@ -60,10 +60,10 @@ struct KICOMMON_API GRID
 };
 
 KICOMMON_API bool operator!=( const GRID& lhs, const GRID& rhs );
-KICOMMON_API bool  operator<( const GRID& lhs, const GRID& rhs );
+KICOMMON_API bool operator<( const GRID& lhs, const GRID& rhs );
 
 KICOMMON_API void to_json( nlohmann::json& j, const GRID& g );
-KICOMMON_API void  from_json( const nlohmann::json& j, GRID& g );
+KICOMMON_API void from_json( const nlohmann::json& j, GRID& g );
 
 
 struct GRID_SETTINGS

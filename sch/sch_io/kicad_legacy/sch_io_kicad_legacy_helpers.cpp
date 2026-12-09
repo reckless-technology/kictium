@@ -51,8 +51,7 @@ bool is_eol( char c )
 bool strCompare( const char* aString, const char* aLine, const char** aOutput )
 {
     size_t len = strlen( aString );
-    bool retv = ( strncasecmp( aLine, aString, len ) == 0 ) &&
-                ( isspace( aLine[ len ] ) || aLine[ len ] == 0 );
+    bool   retv = ( strncasecmp( aLine, aString, len ) == 0 ) && ( isspace( aLine[len] ) || aLine[len] == 0 );
 
     if( retv && aOutput )
     {
@@ -133,7 +132,7 @@ uint32_t parseHex( LINE_READER& aReader, const char* aLine, const char** aOutput
         *aOutput = next;
     }
 
-    return (uint32_t)retv;
+    return (uint32_t) retv;
 }
 
 
@@ -196,8 +195,8 @@ char parseChar( LINE_READER& aReader, const char* aCurrentToken, const char** aN
 }
 
 
-void parseUnquotedString( wxString& aString, LINE_READER& aReader, const char* aCurrentToken,
-                          const char** aNextToken, bool aCanBeEmpty )
+void parseUnquotedString( wxString& aString, LINE_READER& aReader, const char* aCurrentToken, const char** aNextToken,
+                          bool aCanBeEmpty )
 {
     if( !*aCurrentToken )
     {
@@ -242,8 +241,8 @@ void parseUnquotedString( wxString& aString, LINE_READER& aReader, const char* a
 }
 
 
-void parseQuotedString( wxString& aString, LINE_READER& aReader, const char* aCurrentToken,
-                        const char** aNextToken, bool aCanBeEmpty )
+void parseQuotedString( wxString& aString, LINE_READER& aReader, const char* aCurrentToken, const char** aNextToken,
+                        bool aCanBeEmpty )
 {
     if( !*aCurrentToken )
     {
@@ -272,7 +271,7 @@ void parseQuotedString( wxString& aString, LINE_READER& aReader, const char* aCu
 
     tmp++;
 
-    std::string utf8;     // utf8 without escapes and quotes.
+    std::string utf8; // utf8 without escapes and quotes.
 
     // Fetch everything up to closing quote.
     while( *tmp )
@@ -290,7 +289,7 @@ void parseQuotedString( wxString& aString, LINE_READER& aReader, const char* aCu
 
             utf8 += *tmp;
         }
-        else if( *tmp == '"' )  // Closing double quote.
+        else if( *tmp == '"' ) // Closing double quote.
         {
             break;
         }

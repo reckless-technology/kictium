@@ -42,8 +42,7 @@ HOVER_PICKER::~HOVER_PICKER()
 }
 
 
-BOARD_ITEM* HOVER_PICKER::Pick( const VECTOR2I& aPointer, const ACCEPTS& aAccepts,
-                                const PROXIMITY& aProximity ) const
+BOARD_ITEM* HOVER_PICKER::Pick( const VECTOR2I& aPointer, const ACCEPTS& aAccepts, const PROXIMITY& aProximity ) const
 {
     std::vector<BOARD_ITEM*> candidates = m_selectionTool->CollectPoint(
             aPointer,

@@ -46,7 +46,6 @@
 class PLACE_FILE_EXPORTER
 {
 public:
-
     /** Create a PLACE_FILE_EXPORTER
      * @param aBoard is the board
      * @param aUnitsMM is the unit option: true foo mm, false for inches
@@ -61,9 +60,9 @@ public:
      * @param aNegateBottomX true to negate X coordinates for bottom side of the placement file
      * @param aUseAuxOrigin true to use auxiliary axis as an origin for the position data
      */
-    PLACE_FILE_EXPORTER( BOARD* aBoard, bool aUnitsMM, bool aOnlySMD, bool aExcludeAllTH,
-                         bool aExcludeDNP, bool aExcludeBOM, bool aTopSide, bool aBottomSide,
-                         bool aFormatCSV, bool aUseAuxOrigin, bool aNegateBottomX );
+    PLACE_FILE_EXPORTER( BOARD* aBoard, bool aUnitsMM, bool aOnlySMD, bool aExcludeAllTH, bool aExcludeDNP,
+                         bool aExcludeBOM, bool aTopSide, bool aBottomSide, bool aFormatCSV, bool aUseAuxOrigin,
+                         bool aNegateBottomX );
 
     /**
      * build a string filled with the position data
@@ -99,17 +98,17 @@ public:
 
 private:
     BOARD*   m_board;
-    bool     m_unitsMM;         // true for mm, false for inches
-    bool     m_onlySMD;         // Include only SMD components
-    bool     m_excludeDNP;      // Exclude DNP components
-    bool     m_excludeBOM;      // Exclude components flagged exclude from BOM
-    bool     m_excludeAllTH;    // Exclude any footprints with through-hole pads
-    int      m_side;            // PCB_BACK_SIDE, PCB_FRONT_SIDE, PCB_BOTH_SIDES
-    bool     m_formatCSV;       // true for csv format, false for ascii (utf8) format
-    bool     m_negateBottomX;   // true to negate X coordinate on bottom side
-    int      m_fpCount;         // Number of footprints in list, for info
-    VECTOR2I m_place_Offset;    // Offset for coordinates in generated data.
-    wxString m_variant;         // Variant name for variant-aware field values and filtering
+    bool     m_unitsMM;       // true for mm, false for inches
+    bool     m_onlySMD;       // Include only SMD components
+    bool     m_excludeDNP;    // Exclude DNP components
+    bool     m_excludeBOM;    // Exclude components flagged exclude from BOM
+    bool     m_excludeAllTH;  // Exclude any footprints with through-hole pads
+    int      m_side;          // PCB_BACK_SIDE, PCB_FRONT_SIDE, PCB_BOTH_SIDES
+    bool     m_formatCSV;     // true for csv format, false for ascii (utf8) format
+    bool     m_negateBottomX; // true to negate X coordinate on bottom side
+    int      m_fpCount;       // Number of footprints in list, for info
+    VECTOR2I m_place_Offset;  // Offset for coordinates in generated data.
+    wxString m_variant;       // Variant name for variant-aware field values and filtering
 };
 
-#endif      // #ifndef EXPORT_FOOTPRINTS_PLACEFILE_H
+#endif // #ifndef EXPORT_FOOTPRINTS_PLACEFILE_H

@@ -37,8 +37,7 @@ SYMBOL_EDITOR_TAB_CONTEXT::SYMBOL_EDITOR_TAB_CONTEXT( LIB_SYMBOL* aSymbol, SCH_S
 
 
 SYMBOL_EDITOR_TAB_CONTEXT::SYMBOL_EDITOR_TAB_CONTEXT( LIB_SYMBOL* aSymbol, SCH_SCREEN* aScreen,
-                                                      const KIID&     aSchematicSymbolUUID,
-                                                      const wxString& aReference ) :
+                                                      const KIID& aSchematicSymbolUUID, const wxString& aReference ) :
         m_symbol( aSymbol ),
         m_screen( aScreen ),
         m_frameOwns( false ),

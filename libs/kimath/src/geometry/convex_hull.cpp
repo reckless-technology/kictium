@@ -52,20 +52,20 @@
  */
 
 #include <geometry/convex_hull.h>
-#include <geometry/shape_line_chain.h>  // for SHAPE_LINE_CHAIN
+#include <geometry/shape_line_chain.h> // for SHAPE_LINE_CHAIN
 #include <geometry/shape_poly_set.h>
-#include <math/vector2d.h>              // for VECTOR2I
+#include <math/vector2d.h> // for VECTOR2I
 #include <trigo.h>
 #include <algorithm>
 
 
-typedef long long coord2_t;     // must be big enough to hold 2*max(|coordinate|)^2
+typedef long long coord2_t; // must be big enough to hold 2*max(|coordinate|)^2
 
 // this function is used to sort points.
 // Andrew's monotone chain 2D convex hull algorithm needs a sorted set of points
 static bool compare_point( const VECTOR2I& ref, const VECTOR2I& p )
 {
-    return ref.x < p.x || (ref.x == p.x && ref.y < p.y);
+    return ref.x < p.x || ( ref.x == p.x && ref.y < p.y );
 }
 
 
@@ -74,8 +74,7 @@ static bool compare_point( const VECTOR2I& ref, const VECTOR2I& p )
 // negative for clockwise turn, and zero if the points are collinear.
 static coord2_t cross_product( const VECTOR2I& O, const VECTOR2I& A, const VECTOR2I& B )
 {
-    return (coord2_t) (A.x - O.x) * (coord2_t) (B.y - O.y)
-           - (coord2_t) (A.y - O.y) * (coord2_t) (B.x - O.x);
+    return (coord2_t) ( A.x - O.x ) * (coord2_t) ( B.y - O.y ) - (coord2_t) ( A.y - O.y ) * (coord2_t) ( B.x - O.x );
 }
 
 
@@ -83,9 +82,9 @@ static coord2_t cross_product( const VECTOR2I& O, const VECTOR2I& A, const VECTO
 void BuildConvexHull( std::vector<VECTOR2I>& aResult, const std::vector<VECTOR2I>& aPoly )
 {
     std::vector<VECTOR2I> poly = aPoly;
-    int point_count = poly.size();
+    int                   point_count = poly.size();
 
-    if( point_count < 2 )     // Should not happen, but who know
+    if( point_count < 2 ) // Should not happen, but who know
         return;
 
     // Sort points lexicographically
@@ -133,8 +132,8 @@ void BuildConvexHull( std::vector<VECTOR2I>& aResult, const SHAPE_POLY_SET& aPol
 }
 
 
-void BuildConvexHull( std::vector<VECTOR2I>& aResult, const SHAPE_POLY_SET& aPolygons,
-                      const VECTOR2I& aPosition, const EDA_ANGLE& aRotation )
+void BuildConvexHull( std::vector<VECTOR2I>& aResult, const SHAPE_POLY_SET& aPolygons, const VECTOR2I& aPosition,
+                      const EDA_ANGLE& aRotation )
 {
     // Build the convex hull of the SHAPE_POLY_SET
     std::vector<VECTOR2I> buf;

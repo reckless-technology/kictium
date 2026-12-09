@@ -31,7 +31,8 @@
 #include <wx/radiobox.h>
 
 
-enum layer_sel_id {
+enum layer_sel_id
+{
     ID_LAYER_SELECT_TOP = 1800,
     ID_LAYER_SELECT_BOTTOM,
     ID_LAYER_SELECT
@@ -41,9 +42,8 @@ enum layer_sel_id {
 class SELECT_LAYER_DIALOG : public DIALOG_SHIM
 {
 public:
-    SELECT_LAYER_DIALOG( GERBVIEW_FRAME* parent, int aDefaultLayer, int aCopperLayerCount,
-                         wxString aGerberName );
-    ~SELECT_LAYER_DIALOG() { };
+    SELECT_LAYER_DIALOG( GERBVIEW_FRAME* parent, int aDefaultLayer, int aCopperLayerCount, wxString aGerberName );
+    ~SELECT_LAYER_DIALOG() {};
 
     int GetSelectedLayer() { return m_selectedLayer; }
 
@@ -55,22 +55,20 @@ private:
 
     DECLARE_EVENT_TABLE()
 
-    int               m_selectedLayer;
-    wxRadioBox*       m_layerRadioBox;
-    std::vector <int> m_layerId;
+    int              m_selectedLayer;
+    wxRadioBox*      m_layerRadioBox;
+    std::vector<int> m_layerId;
 };
 
 
 BEGIN_EVENT_TABLE( SELECT_LAYER_DIALOG, DIALOG_SHIM )
-    EVT_RADIOBOX( ID_LAYER_SELECT, SELECT_LAYER_DIALOG::OnLayerSelected )
+EVT_RADIOBOX( ID_LAYER_SELECT, SELECT_LAYER_DIALOG::OnLayerSelected )
 END_EVENT_TABLE()
 
 
-int GERBVIEW_FRAME::SelectPCBLayer( int aDefaultLayer, int aCopperLayerCount,
-                                    const wxString& aGerberName )
+int GERBVIEW_FRAME::SelectPCBLayer( int aDefaultLayer, int aCopperLayerCount, const wxString& aGerberName )
 {
-    SELECT_LAYER_DIALOG* frame =
-            new SELECT_LAYER_DIALOG( this, aDefaultLayer, aCopperLayerCount, aGerberName );
+    SELECT_LAYER_DIALOG* frame = new SELECT_LAYER_DIALOG( this, aDefaultLayer, aCopperLayerCount, aGerberName );
 
     frame->ShowModal();
     frame->Destroy();
@@ -78,14 +76,14 @@ int GERBVIEW_FRAME::SelectPCBLayer( int aDefaultLayer, int aCopperLayerCount,
 }
 
 
-SELECT_LAYER_DIALOG::SELECT_LAYER_DIALOG( GERBVIEW_FRAME* parent, int aDefaultLayer,
-                                          int aCopperLayerCount, wxString aGerberName )
-    : DIALOG_SHIM( parent, -1, wxString::Format( _( "Select Layer: %s" ), aGerberName ),
-                   wxDefaultPosition, wxDefaultSize, wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER )
+SELECT_LAYER_DIALOG::SELECT_LAYER_DIALOG( GERBVIEW_FRAME* parent, int aDefaultLayer, int aCopperLayerCount,
+                                          wxString aGerberName ) :
+        DIALOG_SHIM( parent, -1, wxString::Format( _( "Select Layer: %s" ), aGerberName ), wxDefaultPosition,
+                     wxDefaultSize, wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER )
 {
-    wxButton* button;
-    wxArrayString  layerList;
-    int selected = -1;
+    wxButton*     button;
+    wxArrayString layerList;
+    int           selected = -1;
 
     // Store the passed default layer in case the user hits Cancel
     m_selectedLayer = aDefaultLayer;
@@ -103,7 +101,8 @@ SELECT_LAYER_DIALOG::SELECT_LAYER_DIALOG( GERBVIEW_FRAME* parent, int aDefaultLa
         m_layerId.push_back( *copper_it );
     }
 
-    for( auto non_copper_it = layers.non_copper_layers_begin(); non_copper_it != layers.non_copper_layers_end(); ++non_copper_it )
+    for( auto non_copper_it = layers.non_copper_layers_begin(); non_copper_it != layers.non_copper_layers_end();
+         ++non_copper_it )
     {
         layerList.Add( LSET::Name( *non_copper_it ) );
 
@@ -127,9 +126,8 @@ SELECT_LAYER_DIALOG::SELECT_LAYER_DIALOG( GERBVIEW_FRAME* parent, int aDefaultLa
 
     m_layerId.push_back( UNSELECTED_LAYER );
 
-    m_layerRadioBox = new wxRadioBox( this, ID_LAYER_SELECT, _( "Layer" ), wxDefaultPosition,
-                                      wxDefaultSize, layerList, std::min( int( m_layerId.size() ), 12 ),
-                                      wxRA_SPECIFY_ROWS );
+    m_layerRadioBox = new wxRadioBox( this, ID_LAYER_SELECT, _( "Layer" ), wxDefaultPosition, wxDefaultSize, layerList,
+                                      std::min( int( m_layerId.size() ), 12 ), wxRA_SPECIFY_ROWS );
 
     if( selected >= 0 )
         m_layerRadioBox->SetSelection( selected );

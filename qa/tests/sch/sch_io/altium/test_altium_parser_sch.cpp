@@ -36,11 +36,9 @@
 #include <vector>
 
 // Function declarations of private methods to test
-int ReadKiCadUnitFrac( const std::map<wxString, wxString>& aProps,
-                       const wxString&                     aKey );
+int ReadKiCadUnitFrac( const std::map<wxString, wxString>& aProps, const wxString& aKey );
 
-void SetTextPositioning( EDA_TEXT* text, ASCH_LABEL_JUSTIFICATION justification,
-                         ASCH_RECORD_ORIENTATION orientation );
+void SetTextPositioning( EDA_TEXT* text, ASCH_LABEL_JUSTIFICATION justification, ASCH_RECORD_ORIENTATION orientation );
 
 void AdjustTextForSymbolOrientation( SCH_TEXT* aText, const ASCH_SYMBOL& aSymbol );
 
@@ -103,11 +101,9 @@ BOOST_AUTO_TEST_CASE( PropertiesReadKiCadUnitFracConversation )
 {
     for( const auto& c : altium_to_kicad_unit_frac )
     {
-        BOOST_TEST_CONTEXT(
-                wxString::Format( wxT( "%s FRAC %s -> %i" ), c.input, c.input_frac, c.exp_result ) )
+        BOOST_TEST_CONTEXT( wxString::Format( wxT( "%s FRAC %s -> %i" ), c.input, c.input_frac, c.exp_result ) )
         {
-            std::map<wxString, wxString> properties = { { "TEST", c.input },
-                                                        { "TEST_FRAC", c.input_frac } };
+            std::map<wxString, wxString> properties = { { "TEST", c.input }, { "TEST_FRAC", c.input_frac } };
 
             int result = ReadKiCadUnitFrac( properties, "TEST" );
 
@@ -149,11 +145,10 @@ BOOST_AUTO_TEST_CASE( SheetNameSlashSanitization )
 
             BOOST_CHECK_EQUAL( sanitized, c.expected );
 
-            wxString validationError = GetFieldValidationErrorMessage( FIELD_T::SHEET_NAME,
-                                                                       sanitized );
+            wxString validationError = GetFieldValidationErrorMessage( FIELD_T::SHEET_NAME, sanitized );
             BOOST_CHECK_MESSAGE( validationError.empty(),
-                                 wxString::Format( wxT( "Sanitized name '%s' failed validation: %s" ),
-                                                   sanitized, validationError ) );
+                                 wxString::Format( wxT( "Sanitized name '%s' failed validation: %s" ), sanitized,
+                                                   validationError ) );
         }
     }
 }
@@ -166,7 +161,7 @@ BOOST_AUTO_TEST_CASE( SheetNameSlashRejection )
     wxString invalidName = wxT( "POWER PROTECTION/MONITORING" );
     wxString validationError = GetFieldValidationErrorMessage( FIELD_T::SHEET_NAME, invalidName );
 
-    BOOST_CHECK_MESSAGE( (!validationError.empty()) ,
+    BOOST_CHECK_MESSAGE( ( !validationError.empty() ),
                          wxString::Format( "Sheet name with '/' should fail validation" ) );
 }
 
@@ -208,16 +203,15 @@ BOOST_AUTO_TEST_CASE( ExtensionlessBaseNameMatching )
     auto matches = [&]( const wxFileName& candidate )
     {
         return candidate.GetFullName().IsSameAs( sheetFn.GetFullName(), false )
-               || ( extensionless
-                    && !sheetFn.GetName().empty()
+               || ( extensionless && !sheetFn.GetName().empty()
                     && candidate.GetName().IsSameAs( sheetFn.GetName(), false )
                     && candidate.GetExt().IsSameAs( wxT( "SchDoc" ), false ) );
     };
 
     BOOST_CHECK( matches( candidateA ) );
-    BOOST_CHECK( matches( candidateB ) );   // Case-insensitive match on both name and ext
-    BOOST_CHECK( !matches( candidateC ) );  // Different base name
-    BOOST_CHECK( !matches( candidateD ) );  // Wrong extension
+    BOOST_CHECK( matches( candidateB ) );  // Case-insensitive match on both name and ext
+    BOOST_CHECK( !matches( candidateC ) ); // Different base name
+    BOOST_CHECK( !matches( candidateD ) ); // Wrong extension
 }
 
 
@@ -289,67 +283,67 @@ static void SimulateRenderTransform( SCH_TEXT* aText, int aAltiumOrientation, bo
 
 struct TEXT_ORIENT_CASE
 {
-    ASCH_RECORD_ORIENTATION    textOrientation;
-    ASCH_LABEL_JUSTIFICATION   justification;
-    int                        altiumSymOrientation;
-    bool                       mirrored;
-    EDA_ANGLE                  expectedAngle;
-    GR_TEXT_H_ALIGN_T          expectedHJustify;
+    ASCH_RECORD_ORIENTATION  textOrientation;
+    ASCH_LABEL_JUSTIFICATION justification;
+    int                      altiumSymOrientation;
+    bool                     mirrored;
+    EDA_ANGLE                expectedAngle;
+    GR_TEXT_H_ALIGN_T        expectedHJustify;
 };
 
 
 static const std::vector<TEXT_ORIENT_CASE> text_orient_cases = {
     // Horizontal text, left-justified, each symbol orientation
-    { ASCH_RECORD_ORIENTATION::RIGHTWARDS, ASCH_LABEL_JUSTIFICATION::BOTTOM_LEFT,
-      0, false, ANGLE_HORIZONTAL, GR_TEXT_H_ALIGN_LEFT },
-    { ASCH_RECORD_ORIENTATION::RIGHTWARDS, ASCH_LABEL_JUSTIFICATION::BOTTOM_LEFT,
-      1, false, ANGLE_HORIZONTAL, GR_TEXT_H_ALIGN_LEFT },
-    { ASCH_RECORD_ORIENTATION::RIGHTWARDS, ASCH_LABEL_JUSTIFICATION::BOTTOM_LEFT,
-      2, false, ANGLE_HORIZONTAL, GR_TEXT_H_ALIGN_LEFT },
-    { ASCH_RECORD_ORIENTATION::RIGHTWARDS, ASCH_LABEL_JUSTIFICATION::BOTTOM_LEFT,
-      3, false, ANGLE_HORIZONTAL, GR_TEXT_H_ALIGN_LEFT },
+    { ASCH_RECORD_ORIENTATION::RIGHTWARDS, ASCH_LABEL_JUSTIFICATION::BOTTOM_LEFT, 0, false, ANGLE_HORIZONTAL,
+      GR_TEXT_H_ALIGN_LEFT },
+    { ASCH_RECORD_ORIENTATION::RIGHTWARDS, ASCH_LABEL_JUSTIFICATION::BOTTOM_LEFT, 1, false, ANGLE_HORIZONTAL,
+      GR_TEXT_H_ALIGN_LEFT },
+    { ASCH_RECORD_ORIENTATION::RIGHTWARDS, ASCH_LABEL_JUSTIFICATION::BOTTOM_LEFT, 2, false, ANGLE_HORIZONTAL,
+      GR_TEXT_H_ALIGN_LEFT },
+    { ASCH_RECORD_ORIENTATION::RIGHTWARDS, ASCH_LABEL_JUSTIFICATION::BOTTOM_LEFT, 3, false, ANGLE_HORIZONTAL,
+      GR_TEXT_H_ALIGN_LEFT },
 
     // Vertical text, left-justified, each symbol orientation
-    { ASCH_RECORD_ORIENTATION::UPWARDS, ASCH_LABEL_JUSTIFICATION::BOTTOM_LEFT,
-      0, false, ANGLE_VERTICAL, GR_TEXT_H_ALIGN_LEFT },
-    { ASCH_RECORD_ORIENTATION::UPWARDS, ASCH_LABEL_JUSTIFICATION::BOTTOM_LEFT,
-      1, false, ANGLE_VERTICAL, GR_TEXT_H_ALIGN_LEFT },
-    { ASCH_RECORD_ORIENTATION::UPWARDS, ASCH_LABEL_JUSTIFICATION::BOTTOM_LEFT,
-      2, false, ANGLE_VERTICAL, GR_TEXT_H_ALIGN_LEFT },
-    { ASCH_RECORD_ORIENTATION::UPWARDS, ASCH_LABEL_JUSTIFICATION::BOTTOM_LEFT,
-      3, false, ANGLE_VERTICAL, GR_TEXT_H_ALIGN_LEFT },
+    { ASCH_RECORD_ORIENTATION::UPWARDS, ASCH_LABEL_JUSTIFICATION::BOTTOM_LEFT, 0, false, ANGLE_VERTICAL,
+      GR_TEXT_H_ALIGN_LEFT },
+    { ASCH_RECORD_ORIENTATION::UPWARDS, ASCH_LABEL_JUSTIFICATION::BOTTOM_LEFT, 1, false, ANGLE_VERTICAL,
+      GR_TEXT_H_ALIGN_LEFT },
+    { ASCH_RECORD_ORIENTATION::UPWARDS, ASCH_LABEL_JUSTIFICATION::BOTTOM_LEFT, 2, false, ANGLE_VERTICAL,
+      GR_TEXT_H_ALIGN_LEFT },
+    { ASCH_RECORD_ORIENTATION::UPWARDS, ASCH_LABEL_JUSTIFICATION::BOTTOM_LEFT, 3, false, ANGLE_VERTICAL,
+      GR_TEXT_H_ALIGN_LEFT },
 
     // Horizontal text, right-justified, each symbol orientation
-    { ASCH_RECORD_ORIENTATION::RIGHTWARDS, ASCH_LABEL_JUSTIFICATION::BOTTOM_RIGHT,
-      0, false, ANGLE_HORIZONTAL, GR_TEXT_H_ALIGN_RIGHT },
-    { ASCH_RECORD_ORIENTATION::RIGHTWARDS, ASCH_LABEL_JUSTIFICATION::BOTTOM_RIGHT,
-      1, false, ANGLE_HORIZONTAL, GR_TEXT_H_ALIGN_RIGHT },
-    { ASCH_RECORD_ORIENTATION::RIGHTWARDS, ASCH_LABEL_JUSTIFICATION::BOTTOM_RIGHT,
-      2, false, ANGLE_HORIZONTAL, GR_TEXT_H_ALIGN_RIGHT },
-    { ASCH_RECORD_ORIENTATION::RIGHTWARDS, ASCH_LABEL_JUSTIFICATION::BOTTOM_RIGHT,
-      3, false, ANGLE_HORIZONTAL, GR_TEXT_H_ALIGN_RIGHT },
+    { ASCH_RECORD_ORIENTATION::RIGHTWARDS, ASCH_LABEL_JUSTIFICATION::BOTTOM_RIGHT, 0, false, ANGLE_HORIZONTAL,
+      GR_TEXT_H_ALIGN_RIGHT },
+    { ASCH_RECORD_ORIENTATION::RIGHTWARDS, ASCH_LABEL_JUSTIFICATION::BOTTOM_RIGHT, 1, false, ANGLE_HORIZONTAL,
+      GR_TEXT_H_ALIGN_RIGHT },
+    { ASCH_RECORD_ORIENTATION::RIGHTWARDS, ASCH_LABEL_JUSTIFICATION::BOTTOM_RIGHT, 2, false, ANGLE_HORIZONTAL,
+      GR_TEXT_H_ALIGN_RIGHT },
+    { ASCH_RECORD_ORIENTATION::RIGHTWARDS, ASCH_LABEL_JUSTIFICATION::BOTTOM_RIGHT, 3, false, ANGLE_HORIZONTAL,
+      GR_TEXT_H_ALIGN_RIGHT },
 
     // Mirrored cases
-    { ASCH_RECORD_ORIENTATION::RIGHTWARDS, ASCH_LABEL_JUSTIFICATION::BOTTOM_LEFT,
-      0, true, ANGLE_HORIZONTAL, GR_TEXT_H_ALIGN_LEFT },
-    { ASCH_RECORD_ORIENTATION::RIGHTWARDS, ASCH_LABEL_JUSTIFICATION::BOTTOM_LEFT,
-      1, true, ANGLE_HORIZONTAL, GR_TEXT_H_ALIGN_LEFT },
-    { ASCH_RECORD_ORIENTATION::UPWARDS, ASCH_LABEL_JUSTIFICATION::BOTTOM_RIGHT,
-      0, true, ANGLE_VERTICAL, GR_TEXT_H_ALIGN_RIGHT },
-    { ASCH_RECORD_ORIENTATION::UPWARDS, ASCH_LABEL_JUSTIFICATION::BOTTOM_RIGHT,
-      2, true, ANGLE_VERTICAL, GR_TEXT_H_ALIGN_RIGHT },
+    { ASCH_RECORD_ORIENTATION::RIGHTWARDS, ASCH_LABEL_JUSTIFICATION::BOTTOM_LEFT, 0, true, ANGLE_HORIZONTAL,
+      GR_TEXT_H_ALIGN_LEFT },
+    { ASCH_RECORD_ORIENTATION::RIGHTWARDS, ASCH_LABEL_JUSTIFICATION::BOTTOM_LEFT, 1, true, ANGLE_HORIZONTAL,
+      GR_TEXT_H_ALIGN_LEFT },
+    { ASCH_RECORD_ORIENTATION::UPWARDS, ASCH_LABEL_JUSTIFICATION::BOTTOM_RIGHT, 0, true, ANGLE_VERTICAL,
+      GR_TEXT_H_ALIGN_RIGHT },
+    { ASCH_RECORD_ORIENTATION::UPWARDS, ASCH_LABEL_JUSTIFICATION::BOTTOM_RIGHT, 2, true, ANGLE_VERTICAL,
+      GR_TEXT_H_ALIGN_RIGHT },
 
     // LEFTWARDS text flips H-justify via SetTextPositioning
-    { ASCH_RECORD_ORIENTATION::LEFTWARDS, ASCH_LABEL_JUSTIFICATION::BOTTOM_LEFT,
-      0, false, ANGLE_HORIZONTAL, GR_TEXT_H_ALIGN_RIGHT },
-    { ASCH_RECORD_ORIENTATION::LEFTWARDS, ASCH_LABEL_JUSTIFICATION::BOTTOM_LEFT,
-      3, false, ANGLE_HORIZONTAL, GR_TEXT_H_ALIGN_RIGHT },
+    { ASCH_RECORD_ORIENTATION::LEFTWARDS, ASCH_LABEL_JUSTIFICATION::BOTTOM_LEFT, 0, false, ANGLE_HORIZONTAL,
+      GR_TEXT_H_ALIGN_RIGHT },
+    { ASCH_RECORD_ORIENTATION::LEFTWARDS, ASCH_LABEL_JUSTIFICATION::BOTTOM_LEFT, 3, false, ANGLE_HORIZONTAL,
+      GR_TEXT_H_ALIGN_RIGHT },
 
     // DOWNWARDS text flips H-justify via SetTextPositioning
-    { ASCH_RECORD_ORIENTATION::DOWNWARDS, ASCH_LABEL_JUSTIFICATION::BOTTOM_LEFT,
-      0, false, ANGLE_VERTICAL, GR_TEXT_H_ALIGN_RIGHT },
-    { ASCH_RECORD_ORIENTATION::DOWNWARDS, ASCH_LABEL_JUSTIFICATION::BOTTOM_LEFT,
-      3, false, ANGLE_VERTICAL, GR_TEXT_H_ALIGN_RIGHT },
+    { ASCH_RECORD_ORIENTATION::DOWNWARDS, ASCH_LABEL_JUSTIFICATION::BOTTOM_LEFT, 0, false, ANGLE_VERTICAL,
+      GR_TEXT_H_ALIGN_RIGHT },
+    { ASCH_RECORD_ORIENTATION::DOWNWARDS, ASCH_LABEL_JUSTIFICATION::BOTTOM_LEFT, 3, false, ANGLE_VERTICAL,
+      GR_TEXT_H_ALIGN_RIGHT },
 };
 
 
@@ -364,10 +358,9 @@ BOOST_AUTO_TEST_CASE( TextOrientationCompensation )
     {
         const TEXT_ORIENT_CASE& c = text_orient_cases[idx];
 
-        BOOST_TEST_CONTEXT( wxString::Format(
-                wxT( "case %zu: textOri=%d justification=%d symOri=%d mirror=%d" ),
-                idx, (int) c.textOrientation, (int) c.justification,
-                c.altiumSymOrientation, c.mirrored ? 1 : 0 ) )
+        BOOST_TEST_CONTEXT( wxString::Format( wxT( "case %zu: textOri=%d justification=%d symOri=%d mirror=%d" ), idx,
+                                              (int) c.textOrientation, (int) c.justification, c.altiumSymOrientation,
+                                              c.mirrored ? 1 : 0 ) )
         {
             SCH_TEXT textItem( { 0, 0 }, wxT( "TEST" ), LAYER_DEVICE );
 

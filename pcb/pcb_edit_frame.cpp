@@ -154,7 +154,7 @@
 #include <router/router_tool.h>
 #include <autorouter/autoplace_tool.h>
 #include <netlist_reader/netlist_reader.h>
-#include <dialog_drc.h>     // for DIALOG_DRC_WINDOW_NAME definition
+#include <dialog_drc.h> // for DIALOG_DRC_WINDOW_NAME definition
 #include <ratsnest/ratsnest_view_item.h>
 #include <widgets/appearance_controls.h>
 #include <widgets/pcb_design_block_pane.h>
@@ -185,47 +185,45 @@ using namespace std::placeholders;
 wxDEFINE_EVENT( EDA_EVT_PCB_LAST_SCH_SHEET_CHANGED, wxCommandEvent );
 
 
-#define INSPECT_DRC_ERROR_DIALOG_NAME   wxT( "InspectDrcErrorDialog" )
-#define INSPECT_CLEARANCE_DIALOG_NAME   wxT( "InspectClearanceDialog" )
+#define INSPECT_DRC_ERROR_DIALOG_NAME wxT( "InspectDrcErrorDialog" )
+#define INSPECT_CLEARANCE_DIALOG_NAME wxT( "InspectClearanceDialog" )
 #define INSPECT_CONSTRAINTS_DIALOG_NAME wxT( "InspectConstraintsDialog" )
-#define FOOTPRINT_DIFF_DIALOG_NAME      wxT( "FootprintDiffDialog" )
+#define FOOTPRINT_DIFF_DIALOG_NAME wxT( "FootprintDiffDialog" )
 
 
 BEGIN_EVENT_TABLE( PCB_EDIT_FRAME, PCB_BASE_FRAME )
-    EVT_SOCKET( ID_EDA_SOCKET_EVENT_SERV, PCB_EDIT_FRAME::OnSockRequestServer )
-    EVT_SOCKET( ID_EDA_SOCKET_EVENT, PCB_EDIT_FRAME::OnSockRequest )
+EVT_SOCKET( ID_EDA_SOCKET_EVENT_SERV, PCB_EDIT_FRAME::OnSockRequestServer )
+EVT_SOCKET( ID_EDA_SOCKET_EVENT, PCB_EDIT_FRAME::OnSockRequest )
 
-    EVT_CHOICE( ID_ON_ZOOM_SELECT, PCB_EDIT_FRAME::OnSelectZoom )
-    EVT_CHOICE( ID_ON_GRID_SELECT, PCB_EDIT_FRAME::OnSelectGrid )
+EVT_CHOICE( ID_ON_ZOOM_SELECT, PCB_EDIT_FRAME::OnSelectZoom )
+EVT_CHOICE( ID_ON_GRID_SELECT, PCB_EDIT_FRAME::OnSelectGrid )
 
-    EVT_SIZE( PCB_EDIT_FRAME::OnSize )
+EVT_SIZE( PCB_EDIT_FRAME::OnSize )
 
-    // Menu Files:
-    EVT_MENU_RANGE( ID_FILE1, ID_FILEMAX, PCB_EDIT_FRAME::OnFileHistory )
-    EVT_MENU( ID_FILE_LIST_CLEAR, PCB_EDIT_FRAME::OnClearFileHistory )
+// Menu Files:
+EVT_MENU_RANGE( ID_FILE1, ID_FILEMAX, PCB_EDIT_FRAME::OnFileHistory )
+EVT_MENU( ID_FILE_LIST_CLEAR, PCB_EDIT_FRAME::OnClearFileHistory )
 
-    EVT_MENU( wxID_EXIT, PCB_EDIT_FRAME::OnQuit )
-    EVT_MENU( wxID_CLOSE, PCB_EDIT_FRAME::OnQuit )
+EVT_MENU( wxID_EXIT, PCB_EDIT_FRAME::OnQuit )
+EVT_MENU( wxID_CLOSE, PCB_EDIT_FRAME::OnQuit )
 
-    // Horizontal toolbar
-    EVT_CHOICE( ID_AUX_TOOLBAR_PCB_TRACK_WIDTH, PCB_EDIT_FRAME::Tracks_and_Vias_Size_Event )
-    EVT_CHOICE( ID_AUX_TOOLBAR_PCB_VIA_SIZE, PCB_EDIT_FRAME::Tracks_and_Vias_Size_Event )
-    EVT_CHOICE( ID_AUX_TOOLBAR_PCB_VIA_STACK, PCB_EDIT_FRAME::SelectViaStack_Event )
-    EVT_CHOICE( ID_AUX_TOOLBAR_PCB_VARIANT_SELECT, PCB_EDIT_FRAME::onVariantSelected )
+// Horizontal toolbar
+EVT_CHOICE( ID_AUX_TOOLBAR_PCB_TRACK_WIDTH, PCB_EDIT_FRAME::Tracks_and_Vias_Size_Event )
+EVT_CHOICE( ID_AUX_TOOLBAR_PCB_VIA_SIZE, PCB_EDIT_FRAME::Tracks_and_Vias_Size_Event )
+EVT_CHOICE( ID_AUX_TOOLBAR_PCB_VIA_STACK, PCB_EDIT_FRAME::SelectViaStack_Event )
+EVT_CHOICE( ID_AUX_TOOLBAR_PCB_VARIANT_SELECT, PCB_EDIT_FRAME::onVariantSelected )
 
-    // Tracks and vias sizes general options
-    EVT_MENU_RANGE( ID_POPUP_PCB_SELECT_WIDTH_START_RANGE, ID_POPUP_PCB_SELECT_WIDTH_END_RANGE,
-                    PCB_EDIT_FRAME::Tracks_and_Vias_Size_Event )
+// Tracks and vias sizes general options
+EVT_MENU_RANGE( ID_POPUP_PCB_SELECT_WIDTH_START_RANGE, ID_POPUP_PCB_SELECT_WIDTH_END_RANGE,
+                PCB_EDIT_FRAME::Tracks_and_Vias_Size_Event )
 
-    // User interface update event handlers.
-    EVT_UPDATE_UI( ID_AUX_TOOLBAR_PCB_TRACK_WIDTH, PCB_EDIT_FRAME::OnUpdateSelectTrackWidth )
-    EVT_UPDATE_UI( ID_AUX_TOOLBAR_PCB_VIA_SIZE, PCB_EDIT_FRAME::OnUpdateSelectViaSize )
-    EVT_UPDATE_UI_RANGE( ID_POPUP_PCB_SELECT_WIDTH1, ID_POPUP_PCB_SELECT_WIDTH8,
-                         PCB_EDIT_FRAME::OnUpdateSelectTrackWidth )
-    EVT_UPDATE_UI_RANGE( ID_POPUP_PCB_SELECT_VIASIZE1, ID_POPUP_PCB_SELECT_VIASIZE8,
-                         PCB_EDIT_FRAME::OnUpdateSelectViaSize )
-    // Drop files event
-    EVT_DROP_FILES( PCB_EDIT_FRAME::OnDropFiles )
+// User interface update event handlers.
+EVT_UPDATE_UI( ID_AUX_TOOLBAR_PCB_TRACK_WIDTH, PCB_EDIT_FRAME::OnUpdateSelectTrackWidth )
+EVT_UPDATE_UI( ID_AUX_TOOLBAR_PCB_VIA_SIZE, PCB_EDIT_FRAME::OnUpdateSelectViaSize )
+EVT_UPDATE_UI_RANGE( ID_POPUP_PCB_SELECT_WIDTH1, ID_POPUP_PCB_SELECT_WIDTH8, PCB_EDIT_FRAME::OnUpdateSelectTrackWidth )
+EVT_UPDATE_UI_RANGE( ID_POPUP_PCB_SELECT_VIASIZE1, ID_POPUP_PCB_SELECT_VIASIZE8, PCB_EDIT_FRAME::OnUpdateSelectViaSize )
+// Drop files event
+EVT_DROP_FILES( PCB_EDIT_FRAME::OnDropFiles )
 END_EVENT_TABLE()
 
 
@@ -299,7 +297,7 @@ PCB_EDIT_FRAME::PCB_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
         m_eventCounterTimer( nullptr )
 {
     m_maximizeByDefault = true;
-    m_showBorderAndTitleBlock = true;   // true to display sheet references
+    m_showBorderAndTitleBlock = true; // true to display sheet references
     m_SelTrackWidthBox = nullptr;
     m_SelViaSizeBox = nullptr;
     m_SelViaStackBox = nullptr;
@@ -327,14 +325,13 @@ PCB_EDIT_FRAME::PCB_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
     }
 
     // Create GAL canvas
-    PCB_DRAW_PANEL_GAL* canvas = new PCB_DRAW_PANEL_GAL( this, -1, wxPoint( 0, 0 ), m_frameSize,
-                                                         GetGalDisplayOptions(),
+    PCB_DRAW_PANEL_GAL* canvas = new PCB_DRAW_PANEL_GAL( this, -1, wxPoint( 0, 0 ), m_frameSize, GetGalDisplayOptions(),
                                                          EDA_DRAW_PANEL_GAL::GAL_TYPE_MODERN );
 
     SetCanvas( canvas );
     SetBoard( new BOARD() );
 
-    wxIcon icon;
+    wxIcon       icon;
     wxIconBundle icon_bundle;
 
     icon.CopyFromBitmap( KiBitmap( BITMAPS::icon_pcbnew, 48 ) );
@@ -369,8 +366,7 @@ PCB_EDIT_FRAME::PCB_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
 
     ReCreateMenuBar();
 
-    wxTheApp->Bind( EDA_EVT_PLUGIN_AVAILABILITY_CHANGED,
-                    &PCB_EDIT_FRAME::onPluginAvailabilityChanged, this );
+    wxTheApp->Bind( EDA_EVT_PLUGIN_AVAILABILITY_CHANGED, &PCB_EDIT_FRAME::onPluginAvailabilityChanged, this );
 
     // Fetch a COPY of the config as a lot of these initializations are going to overwrite our
     // data.
@@ -413,56 +409,61 @@ PCB_EDIT_FRAME::PCB_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
     m_auimgr.SetFlags( auiFlags );
 
     // Rows; layers 4 - 6
-    m_auimgr.AddPane( m_tbTopMain, EDA_PANE().HToolbar().Name( wxS( "TopMainToolbar" ) )
-                      .Top().Layer( 6 ) );
-    m_auimgr.AddPane( m_tbTopAux, EDA_PANE().HToolbar().Name( wxS( "TopAuxToolbar" ) )
-                      .Top().Layer( 5 ) );
-    m_auimgr.AddPane( m_messagePanel, EDA_PANE().Messages().Name( wxS( "MsgPanel" ) )
-                      .Bottom().Layer( 6 ) );
+    m_auimgr.AddPane( m_tbTopMain, EDA_PANE().HToolbar().Name( wxS( "TopMainToolbar" ) ).Top().Layer( 6 ) );
+    m_auimgr.AddPane( m_tbTopAux, EDA_PANE().HToolbar().Name( wxS( "TopAuxToolbar" ) ).Top().Layer( 5 ) );
+    m_auimgr.AddPane( m_messagePanel, EDA_PANE().Messages().Name( wxS( "MsgPanel" ) ).Bottom().Layer( 6 ) );
 
     // Columns; layers 1 - 3
-    m_auimgr.AddPane( m_tbLeft, EDA_PANE().VToolbar().Name( wxS( "LeftToolbar" ) )
-                      .Left().Layer( 3 ) );
+    m_auimgr.AddPane( m_tbLeft, EDA_PANE().VToolbar().Name( wxS( "LeftToolbar" ) ).Left().Layer( 3 ) );
 
-    m_auimgr.AddPane( m_tbRight, EDA_PANE().VToolbar().Name( wxS( "RightToolbar" ) )
-                      .Right().Layer( 3 ) );
+    m_auimgr.AddPane( m_tbRight, EDA_PANE().VToolbar().Name( wxS( "RightToolbar" ) ).Right().Layer( 3 ) );
 
-    m_auimgr.AddPane( m_appearancePanel, EDA_PANE().Name( wxS( "LayersManager" ) )
-                      .Right().Layer( 4 )
-                      .Caption( _( "Appearance" ) ).PaneBorder( false )
-                      // Don't use -1 for don't-change-height on a growable panel; it has side-effects.
-                      .MinSize( m_appearancePanel->GetMinSize().x, FromDIP( 60 ) )
+    m_auimgr.AddPane( m_appearancePanel,
+                      EDA_PANE()
+                              .Name( wxS( "LayersManager" ) )
+                              .Right()
+                              .Layer( 4 )
+                              .Caption( _( "Appearance" ) )
+                              .PaneBorder( false )
+                              // Don't use -1 for don't-change-height on a growable panel; it has side-effects.
+                              .MinSize( m_appearancePanel->GetMinSize().x, FromDIP( 60 ) )
 #ifdef __WXMAC__
-                      // Best size for this pane is calculated larger than necessary on wxMac
-                      .BestSize( m_appearancePanel->GetMinSize().x, -1 )
+                              // Best size for this pane is calculated larger than necessary on wxMac
+                              .BestSize( m_appearancePanel->GetMinSize().x, -1 )
 #else
-                      .BestSize( m_appearancePanel->GetBestSize().x, -1 )
+                              .BestSize( m_appearancePanel->GetBestSize().x, -1 )
 #endif
-                      .FloatingSize( m_appearancePanel->GetBestSize() )
-                      .CloseButton( false ) );
+                              .FloatingSize( m_appearancePanel->GetBestSize() )
+                              .CloseButton( false ) );
 
-    m_auimgr.AddPane( m_selectionFilterPanel, EDA_PANE().Name( wxS( "SelectionFilter" ) )
-                      .Right().Layer( 4 ).Position( 2 )
-                      .Caption( _( "Selection Filter" ) ).PaneBorder( false )
-                      // Fixed-size pane; -1 for MinSize height is required
-                      .MinSize( m_selectionFilterPanel->GetMinSize().x, -1 )
-                      .BestSize( m_selectionFilterPanel->GetBestSize().x, -1 )
-                      .FloatingSize( m_selectionFilterPanel->GetBestSize() )
-                      .CloseButton( false ) );
+    m_auimgr.AddPane( m_selectionFilterPanel, EDA_PANE()
+                                                      .Name( wxS( "SelectionFilter" ) )
+                                                      .Right()
+                                                      .Layer( 4 )
+                                                      .Position( 2 )
+                                                      .Caption( _( "Selection Filter" ) )
+                                                      .PaneBorder( false )
+                                                      // Fixed-size pane; -1 for MinSize height is required
+                                                      .MinSize( m_selectionFilterPanel->GetMinSize().x, -1 )
+                                                      .BestSize( m_selectionFilterPanel->GetBestSize().x, -1 )
+                                                      .FloatingSize( m_selectionFilterPanel->GetBestSize() )
+                                                      .CloseButton( false ) );
 
-    m_auimgr.AddPane( m_designBlocksPane, EDA_PANE().Name( DesignBlocksPaneName() )
-                      .Right().Layer( 5 )
-                      .Caption( _( "Design Blocks" ) )
-                      .CaptionVisible( true )
-                      .PaneBorder( true )
-                      .TopDockable( false )
-                      .BottomDockable( false )
-                      .CloseButton( true )
-                      .MinSize( FromDIP( wxSize( 240, 60 ) ) )
-                      .BestSize( FromDIP( wxSize( 300, 200 ) ) )
-                      .FloatingSize( FromDIP( wxSize( 800, 600 ) ) )
-                      .FloatingPosition( FromDIP( wxPoint( 50, 200 ) ) )
-                      .Show( true ) );
+    m_auimgr.AddPane( m_designBlocksPane, EDA_PANE()
+                                                  .Name( DesignBlocksPaneName() )
+                                                  .Right()
+                                                  .Layer( 5 )
+                                                  .Caption( _( "Design Blocks" ) )
+                                                  .CaptionVisible( true )
+                                                  .PaneBorder( true )
+                                                  .TopDockable( false )
+                                                  .BottomDockable( false )
+                                                  .CloseButton( true )
+                                                  .MinSize( FromDIP( wxSize( 240, 60 ) ) )
+                                                  .BestSize( FromDIP( wxSize( 300, 200 ) ) )
+                                                  .FloatingSize( FromDIP( wxSize( 800, 600 ) ) )
+                                                  .FloatingPosition( FromDIP( wxPoint( 50, 200 ) ) )
+                                                  .Show( true ) );
 
     m_auimgr.AddPane( m_propertiesPanel, EDA_PANE()
                                                  .Name( PropertiesPaneName() )
@@ -485,33 +486,39 @@ PCB_EDIT_FRAME::PCB_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
 
     m_auimgr.AddPane( m_documentHost, EDA_PANE().Canvas().Name( wxS( "DrawFrame" ) ).Center() );
 
-    m_auimgr.AddPane( m_netInspectorPanel, EDA_PANE().Name( NetInspectorPanelName() )
-                      .Bottom()
-                      .Caption( _( "Net Inspector" ) )
-                      .PaneBorder( false )
-                      .MinSize( FromDIP( wxSize( 240, 60 ) ) )
-                      .BestSize( FromDIP( wxSize( 300, 200 ) ) )
-                      .FloatingSize( wxSize( 300, 200 ) )
-                      .CloseButton( true ) );
+    m_auimgr.AddPane( m_netInspectorPanel, EDA_PANE()
+                                                   .Name( NetInspectorPanelName() )
+                                                   .Bottom()
+                                                   .Caption( _( "Net Inspector" ) )
+                                                   .PaneBorder( false )
+                                                   .MinSize( FromDIP( wxSize( 240, 60 ) ) )
+                                                   .BestSize( FromDIP( wxSize( 300, 200 ) ) )
+                                                   .FloatingSize( wxSize( 300, 200 ) )
+                                                   .CloseButton( true ) );
 
-    m_auimgr.AddPane( m_searchPane, EDA_PANE().Name( SearchPaneName() )
-                      .Bottom()
-                      .Caption( _( "Search" ) ).PaneBorder( false )
-                      .MinSize( FromDIP( wxSize ( 180, 60 ) ) )
-                      .BestSize( FromDIP( wxSize ( 180, 100 ) ) )
-                      .FloatingSize( FromDIP( wxSize( 480, 200 ) ) )
-                      .DestroyOnClose( false )
-                      .CloseButton( true ) );
+    m_auimgr.AddPane( m_searchPane, EDA_PANE()
+                                            .Name( SearchPaneName() )
+                                            .Bottom()
+                                            .Caption( _( "Search" ) )
+                                            .PaneBorder( false )
+                                            .MinSize( FromDIP( wxSize( 180, 60 ) ) )
+                                            .BestSize( FromDIP( wxSize( 180, 100 ) ) )
+                                            .FloatingSize( FromDIP( wxSize( 480, 200 ) ) )
+                                            .DestroyOnClose( false )
+                                            .CloseButton( true ) );
 
-    m_auimgr.AddPane( m_constraintsPanel, EDA_PANE().Name( ConstraintsPaneName() )
-                      .Bottom().Layer( 1 )
-                      .Caption( _( "Geometric Constraints" ) ).PaneBorder( false )
-                      .MinSize( FromDIP( wxSize( 360, 120 ) ) )
-                      .BestSize( FromDIP( wxSize( 600, 200 ) ) )
-                      .FloatingSize( FromDIP( wxSize( 600, 240 ) ) )
-                      .DestroyOnClose( false )
-                      .CloseButton( true )
-                      .Hide() );
+    m_auimgr.AddPane( m_constraintsPanel, EDA_PANE()
+                                                  .Name( ConstraintsPaneName() )
+                                                  .Bottom()
+                                                  .Layer( 1 )
+                                                  .Caption( _( "Geometric Constraints" ) )
+                                                  .PaneBorder( false )
+                                                  .MinSize( FromDIP( wxSize( 360, 120 ) ) )
+                                                  .BestSize( FromDIP( wxSize( 600, 200 ) ) )
+                                                  .FloatingSize( FromDIP( wxSize( 600, 240 ) ) )
+                                                  .DestroyOnClose( false )
+                                                  .CloseButton( true )
+                                                  .Hide() );
 
     m_auimgr.AddPane( m_messagesPane, EDA_PANE()
                                               .Name( MessagesPaneName() )
@@ -585,15 +592,15 @@ PCB_EDIT_FRAME::PCB_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
 
     if( aui_cfg.search_panel_height > 0
         && ( aui_cfg.search_panel_dock_direction == wxAUI_DOCK_TOP
-            || aui_cfg.search_panel_dock_direction == wxAUI_DOCK_BOTTOM ) )
+             || aui_cfg.search_panel_dock_direction == wxAUI_DOCK_BOTTOM ) )
     {
         wxAuiPaneInfo& searchPane = m_auimgr.GetPane( SearchPaneName() );
         searchPane.Direction( aui_cfg.search_panel_dock_direction );
         SetAuiPaneSize( m_auimgr, searchPane, -1, aui_cfg.search_panel_height );
     }
     else if( aui_cfg.search_panel_width > 0
-            && ( aui_cfg.search_panel_dock_direction == wxAUI_DOCK_LEFT
-                || aui_cfg.search_panel_dock_direction == wxAUI_DOCK_RIGHT ) )
+             && ( aui_cfg.search_panel_dock_direction == wxAUI_DOCK_LEFT
+                  || aui_cfg.search_panel_dock_direction == wxAUI_DOCK_RIGHT ) )
     {
         wxAuiPaneInfo& searchPane = m_auimgr.GetPane( SearchPaneName() );
         searchPane.Direction( aui_cfg.search_panel_dock_direction );
@@ -605,26 +612,26 @@ PCB_EDIT_FRAME::PCB_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
     m_layerPairSettings = std::make_unique<LAYER_PAIR_SETTINGS>();
 
     m_layerPairSettings->Bind( PCB_LAYER_PAIR_PRESETS_CHANGED,
-            [&]( wxCommandEvent& aEvt [[maybe_unused]] )
-            {
-                // Update the project file list
-                std::span<const LAYER_PAIR_INFO> newPairInfos = m_layerPairSettings->GetLayerPairs();
-                Prj().GetProjectFile().m_LayerPairInfos = std::vector<LAYER_PAIR_INFO>{ newPairInfos.begin(),
-                                                                                        newPairInfos.end() };
-            } );
+                               [&]( wxCommandEvent& aEvt [[maybe_unused]] )
+                               {
+                                   // Update the project file list
+                                   std::span<const LAYER_PAIR_INFO> newPairInfos = m_layerPairSettings->GetLayerPairs();
+                                   Prj().GetProjectFile().m_LayerPairInfos =
+                                           std::vector<LAYER_PAIR_INFO>{ newPairInfos.begin(), newPairInfos.end() };
+                               } );
 
     m_layerPairSettings->Bind( PCB_CURRENT_LAYER_PAIR_CHANGED,
-            [&]( wxCommandEvent& aEvt [[maybe_unused]] )
-            {
-                const LAYER_PAIR& layerPair = m_layerPairSettings->GetCurrentLayerPair();
-                PCB_SCREEN& screen = *GetScreen();
+                               [&]( wxCommandEvent& aEvt [[maybe_unused]] )
+                               {
+                                   const LAYER_PAIR& layerPair = m_layerPairSettings->GetCurrentLayerPair();
+                                   PCB_SCREEN&       screen = *GetScreen();
 
-                screen.m_Route_Layer_TOP = layerPair.GetLayerA();
-                screen.m_Route_Layer_BOTTOM = layerPair.GetLayerB();
+                                   screen.m_Route_Layer_TOP = layerPair.GetLayerA();
+                                   screen.m_Route_Layer_BOTTOM = layerPair.GetLayerB();
 
-                // Update the toolbar icon
-                PrepareLayerIndicator();
-            } );
+                                   // Update the toolbar icon
+                                   PrepareLayerIndicator();
+                               } );
 
     GetToolManager()->PostAction( ACTIONS::zoomFitScreen );
 
@@ -701,36 +708,39 @@ PCB_EDIT_FRAME::PCB_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
     // Ensure the window is on top
     Raise();
 
-//    if( !appK2S.FileExists() )
- //       GetMenuBar()->FindItem( ID_GEN_EXPORT_FILE_STEP )->Enable( false );
+    //    if( !appK2S.FileExists() )
+    //       GetMenuBar()->FindItem( ID_GEN_EXPORT_FILE_STEP )->Enable( false );
 
     // AUI doesn't refresh properly on wxMac after changes in eb7dc6dd, so force it to
 #ifdef __WXMAC__
     if( Kiface().IsSingle() )
     {
-        CallAfter( [this]()
-                   {
-                       m_appearancePanel->OnBoardChanged();
-                   } );
+        CallAfter(
+                [this]()
+                {
+                    m_appearancePanel->OnBoardChanged();
+                } );
     }
 #endif
 
     // Register a call to update the toolbar sizes. It can't be done immediately because
     // it seems to require some sizes calculated that aren't yet (at least on GTK).
-    CallAfter( [this]()
-               {
-                   // Ensure the controls on the toolbars all are correctly sized
-                    UpdateToolbarControlSizes();
+    CallAfter(
+            [this]()
+            {
+                // Ensure the controls on the toolbars all are correctly sized
+                UpdateToolbarControlSizes();
 
-                    // Update the angle snap mode toolbar button to reflect the current preference
-                    GetToolManager()->RunAction( PCB_ACTIONS::angleSnapModeChanged );
-               } );
+                // Update the angle snap mode toolbar button to reflect the current preference
+                GetToolManager()->RunAction( PCB_ACTIONS::angleSnapModeChanged );
+            } );
 
     if( ADVANCED_CFG::GetCfg().m_ShowEventCounters )
     {
         m_eventCounterTimer = new wxTimer( this );
 
-        Bind( wxEVT_TIMER,
+        Bind(
+                wxEVT_TIMER,
                 [&]( wxTimerEvent& aEvent [[maybe_unused]] )
                 {
                     GetCanvas()->m_PaintEventCounter->Show();
@@ -740,7 +750,6 @@ PCB_EDIT_FRAME::PCB_EDIT_FRAME( KIWAY* aKiway, wxWindow* aParent ) :
                             static_cast<KIGFX::WX_VIEW_CONTROLS*>( GetCanvas()->GetViewControls() );
                     vc->m_MotionEventCounter->Show();
                     vc->m_MotionEventCounter->Reset();
-
                 },
                 m_eventCounterTimer->GetId() );
 
@@ -791,8 +800,7 @@ void PCB_EDIT_FRAME::StartCrossProbeFlash( const std::vector<BOARD_ITEM*>& aItem
     {
         if( item->IsMoving() )
         {
-            wxLogTrace( traceCrossProbeFlash,
-                        "StartCrossProbeFlash(PCB): aborted (items are moving)" );
+            wxLogTrace( traceCrossProbeFlash, "StartCrossProbeFlash(PCB): aborted (items are moving)" );
             return;
         }
     }
@@ -819,15 +827,15 @@ void PCB_EDIT_FRAME::StartCrossProbeFlash( const std::vector<BOARD_ITEM*>& aItem
 
     // 0.5s intervals -> 3s total for 6 phases
     [[maybe_unused]] bool started = m_crossProbeFlashTimer.Start( 500, wxTIMER_CONTINUOUS );
-    wxLogTrace( traceCrossProbeFlash, "StartCrossProbeFlash(PCB): timer start=%d id=%d",
-                (int) started, m_crossProbeFlashTimer.GetId() );
+    wxLogTrace( traceCrossProbeFlash, "StartCrossProbeFlash(PCB): timer start=%d id=%d", (int) started,
+                m_crossProbeFlashTimer.GetId() );
 }
 
 
 void PCB_EDIT_FRAME::OnCrossProbeFlashTimer( wxTimerEvent& aEvent [[maybe_unused]] )
 {
-    wxLogTrace( traceCrossProbeFlash, "Timer(PCB) fired: phase=%d running=%d items=%zu",
-                m_crossProbeFlashPhase, (int) m_crossProbeFlashing, m_crossProbeFlashItems.size() );
+    wxLogTrace( traceCrossProbeFlash, "Timer(PCB) fired: phase=%d running=%d items=%zu", m_crossProbeFlashPhase,
+                (int) m_crossProbeFlashing, m_crossProbeFlashItems.size() );
 
     if( !m_crossProbeFlashing )
     {
@@ -877,8 +885,8 @@ void PCB_EDIT_FRAME::OnCrossProbeFlashTimer( wxTimerEvent& aEvent [[maybe_unused
                 selTool->AddItemToSel( item, true );
         }
 
-        wxLogTrace( traceCrossProbeFlash, "Phase %d (PCB): restored %zu items",
-                    m_crossProbeFlashPhase, m_crossProbeFlashItems.size() );
+        wxLogTrace( traceCrossProbeFlash, "Phase %d (PCB): restored %zu items", m_crossProbeFlashPhase,
+                    m_crossProbeFlashItems.size() );
     }
 
     // Force a redraw even if the canvas / frame does not currently have focus (mouse elsewhere)
@@ -1102,7 +1110,7 @@ void PCB_EDIT_FRAME::redrawNetnames()
     KIGFX::VIEW* view = GetCanvas()->GetView();
     BOX2D        viewport = view->GetViewport();
 
-    view->SyncLayerVisibilityCache();   // Required for ViewGetLOD() calls.
+    view->SyncLayerVisibilityCache(); // Required for ViewGetLOD() calls.
 
     if( view->GetGAL()->HasRetainedScene() )
     {
@@ -1127,7 +1135,7 @@ void PCB_EDIT_FRAME::redrawNetnames()
 
                     const double lod = track->ViewGetLOD( aLayer, view );
 
-                    const BOX2I  bbox = track->GetBoundingBox();
+                    const BOX2I bbox = track->GetBoundingBox();
 
                     if( lod < m_lastNetnamesScale && before.Contains( bbox ) && now.Contains( bbox ) )
                         return false;
@@ -1165,11 +1173,9 @@ void PCB_EDIT_FRAME::SetPageSettings( const PAGE_INFO& aPageSettings )
     PCB_BASE_FRAME::SetPageSettings( aPageSettings );
 
     // Prepare drawing-sheet template
-    DS_PROXY_VIEW_ITEM* drawingSheet = new DS_PROXY_VIEW_ITEM( pcbIUScale,
-                                                               &m_pcb->GetPageSettings(),
-                                                               m_pcb->GetProject(),
-                                                               &m_pcb->GetTitleBlock(),
-                                                               &m_pcb->GetProperties() );
+    DS_PROXY_VIEW_ITEM* drawingSheet =
+            new DS_PROXY_VIEW_ITEM( pcbIUScale, &m_pcb->GetPageSettings(), m_pcb->GetProject(), &m_pcb->GetTitleBlock(),
+                                    &m_pcb->GetProperties() );
 
     drawingSheet->SetSheetName( std::string( GetScreenDesc().mb_str() ) );
     drawingSheet->SetSheetPath( std::string( GetFullScreenDesc().mb_str() ) );
@@ -1182,7 +1188,7 @@ void PCB_EDIT_FRAME::SetPageSettings( const PAGE_INFO& aPageSettings )
 
     if( screen != nullptr )
     {
-        drawingSheet->SetPageNumber(TO_UTF8( screen->GetPageNumber() ) );
+        drawingSheet->SetPageNumber( TO_UTF8( screen->GetPageNumber() ) );
         drawingSheet->SetSheetCount( screen->GetPageCount() );
     }
 
@@ -1214,8 +1220,7 @@ void PCB_EDIT_FRAME::SetPageSettings( const PAGE_INFO& aPageSettings )
             // Project reload / board swap can point GetBoard() at a new
             // tracker; detach from the previous one first so we don't leak
             // a stale lambda that still captures `this`.
-            if( m_textVarListenerTracker != tracker
-                && m_textVarListenerHandle != TEXT_VAR_TRACKER::INVALID_LISTENER )
+            if( m_textVarListenerTracker != tracker && m_textVarListenerHandle != TEXT_VAR_TRACKER::INVALID_LISTENER )
             {
                 m_textVarListenerTracker->RemoveInvalidateListener( m_textVarListenerHandle );
                 m_textVarListenerHandle = TEXT_VAR_TRACKER::INVALID_LISTENER;
@@ -1273,8 +1278,7 @@ void PCB_EDIT_FRAME::setupTools()
 {
     // Create the manager and dispatcher & route draw panel events to the dispatcher
     m_toolManager = new TOOL_MANAGER;
-    m_toolManager->SetEnvironment( m_pcb, GetCanvas()->GetView(),
-                                   GetCanvas()->GetViewControls(), config(), this );
+    m_toolManager->SetEnvironment( m_pcb, GetCanvas()->GetView(), GetCanvas()->GetViewControls(), config(), this );
     m_actions = new PCB_ACTIONS();
     m_toolDispatcher = new TOOL_DISPATCHER( m_toolManager );
 
@@ -1350,21 +1354,20 @@ void PCB_EDIT_FRAME::setupUIConditions()
         return boardIsShown();
     };
 
-    auto undoCond =
-            [ this ] (const SELECTION& aSel [[maybe_unused]] )
-            {
-                DRAWING_TOOL* drawingTool = m_toolManager->GetTool<DRAWING_TOOL>();
+    auto undoCond = [this]( const SELECTION& aSel [[maybe_unused]] )
+    {
+        DRAWING_TOOL* drawingTool = m_toolManager->GetTool<DRAWING_TOOL>();
 
-                if( drawingTool && drawingTool->GetDrawingMode() != DRAWING_TOOL::MODE::NONE )
-                    return true;
+        if( drawingTool && drawingTool->GetDrawingMode() != DRAWING_TOOL::MODE::NONE )
+            return true;
 
-                ROUTER_TOOL* routerTool = m_toolManager->GetTool<ROUTER_TOOL>();
+        ROUTER_TOOL* routerTool = m_toolManager->GetTool<ROUTER_TOOL>();
 
-                if( routerTool && routerTool->RoutingInProgress() )
-                    return true;
+        if( routerTool && routerTool->RoutingInProgress() )
+            return true;
 
-                return GetUndoCommandCount() > 0;
-            };
+        return GetUndoCommandCount() > 0;
+    };
 
     // `3` is an idle key: it never interrupts a command, the router included
     auto mayRunIdleKey = [this]( const SELECTION& )
@@ -1374,25 +1377,24 @@ void PCB_EDIT_FRAME::setupUIConditions()
 
     mgr->SetConditions( ACTIONS::show3DViewer, ACTION_CONDITIONS().HotkeyEnable( mayRunIdleKey ) );
 
-    auto groupWithDesignBlockLink =
-            [] ( const SELECTION& aSel )
-            {
-                if( aSel.Size() != 1 )
-                    return false;
+    auto groupWithDesignBlockLink = []( const SELECTION& aSel )
+    {
+        if( aSel.Size() != 1 )
+            return false;
 
-                if( aSel[0]->Type() != PCB_GROUP_T )
-                    return false;
+        if( aSel[0]->Type() != PCB_GROUP_T )
+            return false;
 
-                PCB_GROUP* group = static_cast<PCB_GROUP*>( aSel.GetItem( 0 ) );
+        PCB_GROUP* group = static_cast<PCB_GROUP*>( aSel.GetItem( 0 ) );
 
-                return group->HasDesignBlockLink();
-            };
+        return group->HasDesignBlockLink();
+    };
 
     wxCHECK2( mgr, return );
 
 #define ENABLE( x ) ACTION_CONDITIONS().Enable( x )
-#define CHECK( x )  ACTION_CONDITIONS().Check( x )
-// clang-format off
+#define CHECK( x ) ACTION_CONDITIONS().Check( x )
+    // clang-format off
 
     mgr->SetConditions( ACTIONS::save,         ENABLE( SELECTION_CONDITIONS::ShowAlways ) );
     mgr->SetConditions( ACTIONS::undo,         ENABLE( SELECTION_CONDITION( undoCond )
@@ -1845,7 +1847,7 @@ void PCB_EDIT_FRAME::setupUIConditions()
 #undef CURRENT_EDIT_TOOL
 #undef ENABLE
 #undef CHECK
-// clang-format on
+    // clang-format on
 }
 
 
@@ -1921,7 +1923,7 @@ bool PCB_EDIT_FRAME::canCloseWindow( wxCloseEvent& aEvent )
 
         if( fpEditor )
         {
-            bool cancel = !fpEditor->Close();   // Can close footprint editor?
+            bool cancel = !fpEditor->Close(); // Can close footprint editor?
 
             // If fp editor had unsaved changes it will have been fronted.  Bring board editor back to front.
             Raise();
@@ -1933,7 +1935,7 @@ bool PCB_EDIT_FRAME::canCloseWindow( wxCloseEvent& aEvent )
         // Use C-style cast due to Mac's inability to dynamic cast between compile modules
         FOOTPRINT_VIEWER_FRAME* fpViewer = (FOOTPRINT_VIEWER_FRAME*) Kiway().Player( FRAME_FOOTPRINT_VIEWER, false );
 
-        if( fpViewer && !fpViewer->Close() )   // Can close footprint viewer?
+        if( fpViewer && !fpViewer->Close() ) // Can close footprint viewer?
             return false;
     }
     else
@@ -1969,9 +1971,9 @@ bool PCB_EDIT_FRAME::canCloseWindow( wxCloseEvent& aEvent )
     if( IsContentModified() )
     {
         wxFileName fileName = GetBoard()->GetFileName();
-        wxString msg = _( "Save changes to '%s' before closing?" );
+        wxString   msg = _( "Save changes to '%s' before closing?" );
 
-        wxSafeYield( this, true );      // Allow frame to come to front before showing "Save Changes?"
+        wxSafeYield( this, true ); // Allow frame to come to front before showing "Save Changes?"
 
         if( !HandleUnsavedChanges( this, wxString::Format( msg, fileName.GetFullName() ),
                                    [&]() -> bool
@@ -2440,8 +2442,8 @@ void PCB_EDIT_FRAME::LoadSettings( APP_SETTINGS_BASE* aCfg )
     if( cfg )
     {
         m_ShowLayerManagerTools = cfg->m_AuiPanels.show_layer_manager;
-        m_ShowSearch            = cfg->m_AuiPanels.show_search;
-        m_ShowNetInspector      = cfg->m_AuiPanels.show_net_inspector;
+        m_ShowSearch = cfg->m_AuiPanels.show_search;
+        m_ShowNetInspector = cfg->m_AuiPanels.show_net_inspector;
     }
 }
 
@@ -2460,9 +2462,9 @@ void PCB_EDIT_FRAME::SaveSettings( APP_SETTINGS_BASE* aCfg )
 
         if( m_propertiesPanel )
         {
-            cfg->m_AuiPanels.show_properties        = m_propertiesPanel->IsShownOnScreen();
+            cfg->m_AuiPanels.show_properties = m_propertiesPanel->IsShownOnScreen();
             cfg->m_AuiPanels.properties_panel_width = m_propertiesPanel->GetSize().x;
-            cfg->m_AuiPanels.properties_splitter    = m_propertiesPanel->SplitterProportion();
+            cfg->m_AuiPanels.properties_splitter = m_propertiesPanel->SplitterProportion();
         }
 
         // ensure m_ShowSearch is up to date (the pane can be closed)
@@ -2484,10 +2486,10 @@ void PCB_EDIT_FRAME::SaveSettings( APP_SETTINGS_BASE* aCfg )
 
         if( m_appearancePanel )
         {
-            cfg->m_AuiPanels.right_panel_width               = m_appearancePanel->GetSize().x;
-            cfg->m_AuiPanels.appearance_panel_tab            = m_appearancePanel->GetTabIndex();
+            cfg->m_AuiPanels.right_panel_width = m_appearancePanel->GetSize().x;
+            cfg->m_AuiPanels.appearance_panel_tab = m_appearancePanel->GetTabIndex();
             cfg->m_AuiPanels.appearance_expand_layer_display = m_appearancePanel->IsLayerOptionsExpanded();
-            cfg->m_AuiPanels.appearance_expand_net_display   = m_appearancePanel->IsNetOptionsExpanded();
+            cfg->m_AuiPanels.appearance_expand_net_display = m_appearancePanel->IsNetOptionsExpanded();
         }
 
         wxAuiPaneInfo& designBlocksPane = m_auimgr.GetPane( DesignBlocksPaneName() );
@@ -2524,7 +2526,6 @@ COLOR4D PCB_EDIT_FRAME::GetGridColor()
 
 void PCB_EDIT_FRAME::SetGridColor( const COLOR4D& aColor )
 {
-
     GetColorSettings()->SetColor( LAYER_GRID, aColor );
     GetCanvas()->GetGAL()->SetGridColor( aColor );
 }
@@ -2542,7 +2543,7 @@ void PCB_EDIT_FRAME::SetActiveLayer( PCB_LAYER_ID aLayer, bool aForceRedraw )
 
     m_appearancePanel->OnLayerChanged();
 
-    m_toolManager->PostAction( PCB_ACTIONS::layerChanged );  // notify other tools
+    m_toolManager->PostAction( PCB_ACTIONS::layerChanged ); // notify other tools
     GetCanvas()->SetFocus();                                // allow capture of hotkeys
 
     if( aForceRedraw )
@@ -2564,14 +2565,13 @@ void PCB_EDIT_FRAME::SetActiveLayer( PCB_LAYER_ID aLayer, bool aForceRedraw )
     * have their own set of independent clearance layers to allow track clearance
     * to be shown for more layers.
     */
-    const auto getClearanceLayerForActive =
-            []( PCB_LAYER_ID aActiveLayer ) -> std::optional<int>
-            {
-                if( IsCopperLayer( aActiveLayer ) )
-                    return CLEARANCE_LAYER_FOR( aActiveLayer );
+    const auto getClearanceLayerForActive = []( PCB_LAYER_ID aActiveLayer ) -> std::optional<int>
+    {
+        if( IsCopperLayer( aActiveLayer ) )
+            return CLEARANCE_LAYER_FOR( aActiveLayer );
 
-                return std::nullopt;
-            };
+        return std::nullopt;
+    };
 
     if( std::optional<int> oldClearanceLayer = getClearanceLayerForActive( oldLayer ) )
         GetCanvas()->GetView()->SetLayerVisible( *oldClearanceLayer, false );
@@ -2645,16 +2645,16 @@ void PCB_EDIT_FRAME::OnBoardLoaded()
 
             m_loadNoticeInfoBar->RemoveAllButtons();
             m_loadNoticeInfoBar->AddLink( _( "Show options" ),
-                    [this]( wxHyperlinkEvent& )
-                    {
-                        DIALOG_MIGRATE_3D_MODELS dlg( this );
-                        dlg.ShowModal();
+                                          [this]( wxHyperlinkEvent& )
+                                          {
+                                              DIALOG_MIGRATE_3D_MODELS dlg( this );
+                                              dlg.ShowModal();
 
-                        // Dismiss the infobar if nothing remains to resolve;
-                        // otherwise leave it so the user can try again.
-                        if( DIALOG_MIGRATE_3D_MODELS::CountUnresolvedWrlReferences( this ) == 0 )
-                            m_loadNoticeInfoBar->Dismiss();
-                    } );
+                                              // Dismiss the infobar if nothing remains to resolve;
+                                              // otherwise leave it so the user can try again.
+                                              if( DIALOG_MIGRATE_3D_MODELS::CountUnresolvedWrlReferences( this ) == 0 )
+                                                  m_loadNoticeInfoBar->Dismiss();
+                                          } );
             m_loadNoticeInfoBar->AddCloseButton();
             m_loadNoticeInfoBar->ShowMessageFor( msg, 10000, wxICON_INFORMATION );
         }
@@ -2688,7 +2688,7 @@ void PCB_EDIT_FRAME::OnBoardLoaded()
     if( GetBoard()->GetDesignSettings().IsLayerEnabled( localSettings.m_ActiveLayer ) )
         SetActiveLayer( localSettings.m_ActiveLayer, true );
     else
-        SetActiveLayer( GetActiveLayer(), true );   // Make sure to repaint even if not switching
+        SetActiveLayer( GetActiveLayer(), true ); // Make sure to repaint even if not switching
 
     PROJECT_FILE& projectFile = Prj().GetProjectFile();
 
@@ -2751,7 +2751,7 @@ void PCB_EDIT_FRAME::SetElementVisibility( GAL_LAYER_ID aElement, bool aNewState
     if( aElement == LAYER_RATSNEST )
         GetCanvas()->GetView()->SetLayerVisible( aElement, true );
     else
-        GetCanvas()->GetView()->SetLayerVisible( aElement , aNewState );
+        GetCanvas()->GetView()->SetLayerVisible( aElement, aNewState );
 
     GetBoard()->SetElementVisibility( aElement, aNewState );
 }
@@ -2776,10 +2776,10 @@ wxString PCB_EDIT_FRAME::GetLastPath( LAST_PATH_TYPE aType )
 {
     PROJECT_FILE& project = Prj().GetProjectFile();
 
-    if( project.m_PcbLastPath[ aType ].IsEmpty() )
+    if( project.m_PcbLastPath[aType].IsEmpty() )
         return wxEmptyString;
 
-    wxFileName absoluteFileName = project.m_PcbLastPath[ aType ];
+    wxFileName absoluteFileName = project.m_PcbLastPath[aType];
     wxFileName pcbFileName = GetBoard()->GetFileName();
 
     absoluteFileName.MakeAbsolute( pcbFileName.GetPath() );
@@ -2796,9 +2796,9 @@ void PCB_EDIT_FRAME::SetLastPath( LAST_PATH_TYPE aType, const wxString& aLastPat
 
     relativeFileName.MakeRelativeTo( pcbFileName.GetPath() );
 
-    if( relativeFileName.GetFullPath() != project.m_PcbLastPath[ aType ] )
+    if( relativeFileName.GetFullPath() != project.m_PcbLastPath[aType] )
     {
-        project.m_PcbLastPath[ aType ] = relativeFileName.GetFullPath();
+        project.m_PcbLastPath[aType] = relativeFileName.GetFullPath();
         OnModify();
     }
 }
@@ -3179,8 +3179,8 @@ void PCB_EDIT_FRAME::ShowFindDialog()
     if( !m_findDialog )
     {
         m_findDialog = new DIALOG_FIND( this );
-        m_findDialog->SetCallback( std::bind( &PCB_SELECTION_TOOL::FindItem,
-                                              m_toolManager->GetTool<PCB_SELECTION_TOOL>(), _1 ) );
+        m_findDialog->SetCallback(
+                std::bind( &PCB_SELECTION_TOOL::FindItem, m_toolManager->GetTool<PCB_SELECTION_TOOL>(), _1 ) );
     }
 
     wxString findString;
@@ -3193,9 +3193,7 @@ void PCB_EDIT_FRAME::ShowFindDialog()
 
         switch( front->Type() )
         {
-        case PCB_FOOTPRINT_T:
-            findString = UnescapeString( static_cast<FOOTPRINT*>( front )->GetValue() );
-            break;
+        case PCB_FOOTPRINT_T: findString = UnescapeString( static_cast<FOOTPRINT*>( front )->GetValue() ); break;
 
         case PCB_FIELD_T:
         case PCB_TEXT_T:
@@ -3206,8 +3204,7 @@ void PCB_EDIT_FRAME::ShowFindDialog()
 
             break;
 
-        default:
-            break;
+        default: break;
         }
     }
 
@@ -3267,7 +3264,7 @@ int PCB_EDIT_FRAME::TestStandalone()
     if( !frame->IsShownOnScreen() )
     {
         wxEventBlocker blocker( this );
-        wxFileName fn( Prj().GetProjectPath(), Prj().GetProjectName(), FILEEXT::KiCadSchematicFileExtension );
+        wxFileName     fn( Prj().GetProjectPath(), Prj().GetProjectName(), FILEEXT::KiCadSchematicFileExtension );
 
         // Maybe the file hasn't been converted to the new s-expression file format so
         // see if the legacy schematic file is still in play.
@@ -3292,7 +3289,7 @@ int PCB_EDIT_FRAME::TestStandalone()
         Raise();
     }
 
-    return 1;            //Success!
+    return 1; //Success!
 }
 
 
@@ -3305,13 +3302,13 @@ bool PCB_EDIT_FRAME::FetchNetlistFromSchematic( NETLIST& aNetlist, const wxStrin
         DisplayErrorMessage( this, _PRODUCT( "Cannot update the PCB because PCB editor is opened in stand-alone mode. "
                                              "In order to create or update PCBs from schematics, you must launch the "
                                              "{product} project manager and create a project." ) );
-        return false;       // Not in standalone mode
+        return false; // Not in standalone mode
     }
 
-    if( standalone < 0 )      // Problem with Eeschema or the schematic
+    if( standalone < 0 ) // Problem with Eeschema or the schematic
         return false;
 
-    Raise();                // Show
+    Raise(); // Show
 
     std::string payload( aAnnotateMessage );
 
@@ -3346,7 +3343,7 @@ bool PCB_EDIT_FRAME::FetchNetlistFromSchematic( NETLIST& aNetlist, const wxStrin
 
     try
     {
-        STRING_LINE_READER* lineReader = new STRING_LINE_READER( payload, _( "Eeschema netlist" ) );
+        STRING_LINE_READER*  lineReader = new STRING_LINE_READER( payload, _( "Eeschema netlist" ) );
         KICAD_NETLIST_READER netlistReader( lineReader, &aNetlist );
         netlistReader.LoadNetlist();
     }
@@ -3410,7 +3407,7 @@ void PCB_EDIT_FRAME::ShowFootprintPropertiesDialog( FOOTPRINT* aFootprint )
 
             fp_editor->LoadFootprintFromBoard( aFootprint );
             fp_editor->Show( true );
-            fp_editor->Raise();        // Iconize( false );
+            fp_editor->Raise(); // Iconize( false );
         }
     }
     else if( retvalue == DIALOG_FOOTPRINT_PROPERTIES::FP_PROPS_EDIT_LIBRARY_FP )
@@ -3421,7 +3418,7 @@ void PCB_EDIT_FRAME::ShowFootprintPropertiesDialog( FOOTPRINT* aFootprint )
 
             fp_editor->LoadFootprintFromLibrary( aFootprint->GetFPID() );
             fp_editor->Show( true );
-            fp_editor->Raise();        // Iconize( false );
+            fp_editor->Raise(); // Iconize( false );
         }
     }
     else if( retvalue == DIALOG_FOOTPRINT_PROPERTIES::FP_PROPS_UPDATE_FP )
@@ -3435,8 +3432,7 @@ void PCB_EDIT_FRAME::ShowFootprintPropertiesDialog( FOOTPRINT* aFootprint )
 }
 
 
-int PCB_EDIT_FRAME::ShowExchangeFootprintsDialog( FOOTPRINT* aFootprint, bool aUpdateMode,
-                                                  bool aSelectedMode )
+int PCB_EDIT_FRAME::ShowExchangeFootprintsDialog( FOOTPRINT* aFootprint, bool aUpdateMode, bool aSelectedMode )
 {
     DIALOG_EXCHANGE_FOOTPRINTS dialog( this, aFootprint, aUpdateMode, aSelectedMode );
 
@@ -3577,8 +3573,7 @@ bool PCB_EDIT_FRAME::interactiveOperationInProgress() const
 
     // A tool other than passive selection or point editing is actively modifying
     // the model (drawing, dragging, routing, etc.).
-    if( currentTool != mgr->GetTool<PCB_SELECTION_TOOL>()
-        && currentTool != mgr->GetTool<PCB_POINT_EDITOR>() )
+    if( currentTool != mgr->GetTool<PCB_SELECTION_TOOL>() && currentTool != mgr->GetTool<PCB_POINT_EDITOR>() )
     {
         return true;
     }
@@ -3589,8 +3584,7 @@ bool PCB_EDIT_FRAME::interactiveOperationInProgress() const
         return true;
     }
 
-    if( ROUTER_TOOL* routerTool = mgr->GetTool<ROUTER_TOOL>();
-        routerTool && routerTool->RoutingInProgress() )
+    if( ROUTER_TOOL* routerTool = mgr->GetTool<ROUTER_TOOL>(); routerTool && routerTool->RoutingInProgress() )
     {
         return true;
     }
@@ -3636,7 +3630,7 @@ bool PCB_EDIT_FRAME::GetPluginActionButtonVisible( const wxString& aPluginPath, 
     }
 
     // Plugin is not in settings, return default.
-    return  aPluginDefault;
+    return aPluginDefault;
 }
 
 
@@ -3668,8 +3662,7 @@ DIALOG_BOOK_REPORTER* PCB_EDIT_FRAME::GetInspectDrcErrorDialog()
 {
     if( !m_inspectDrcErrorDlg )
     {
-        m_inspectDrcErrorDlg = new DIALOG_BOOK_REPORTER( this, INSPECT_DRC_ERROR_DIALOG_NAME,
-                                                         _( "Violation Report" ) );
+        m_inspectDrcErrorDlg = new DIALOG_BOOK_REPORTER( this, INSPECT_DRC_ERROR_DIALOG_NAME, _( "Violation Report" ) );
     }
 
     return m_inspectDrcErrorDlg;
@@ -3680,8 +3673,8 @@ DIALOG_BOOK_REPORTER* PCB_EDIT_FRAME::GetInspectClearanceDialog()
 {
     if( !m_inspectClearanceDlg )
     {
-        m_inspectClearanceDlg = new DIALOG_BOOK_REPORTER( this, INSPECT_CLEARANCE_DIALOG_NAME,
-                                                          _( "Clearance Report" ) );
+        m_inspectClearanceDlg =
+                new DIALOG_BOOK_REPORTER( this, INSPECT_CLEARANCE_DIALOG_NAME, _( "Clearance Report" ) );
     }
 
     return m_inspectClearanceDlg;
@@ -3692,8 +3685,8 @@ DIALOG_BOOK_REPORTER* PCB_EDIT_FRAME::GetInspectConstraintsDialog()
 {
     if( !m_inspectConstraintsDlg )
     {
-        m_inspectConstraintsDlg = new DIALOG_BOOK_REPORTER( this, INSPECT_CONSTRAINTS_DIALOG_NAME,
-                                                            _( "Constraints Report" ) );
+        m_inspectConstraintsDlg =
+                new DIALOG_BOOK_REPORTER( this, INSPECT_CONSTRAINTS_DIALOG_NAME, _( "Constraints Report" ) );
     }
 
     return m_inspectConstraintsDlg;
@@ -3704,8 +3697,8 @@ DIALOG_BOOK_REPORTER* PCB_EDIT_FRAME::GetFootprintDiffDialog()
 {
     if( !m_footprintDiffDlg )
     {
-        m_footprintDiffDlg = new DIALOG_BOOK_REPORTER( this, FOOTPRINT_DIFF_DIALOG_NAME,
-                                                       _( "Compare Footprint with Library" ) );
+        m_footprintDiffDlg =
+                new DIALOG_BOOK_REPORTER( this, FOOTPRINT_DIFF_DIALOG_NAME, _( "Compare Footprint with Library" ) );
 
         m_footprintDiffDlg->m_sdbSizerApply->SetLabel( _( "Update Footprint from Library..." ) );
         m_footprintDiffDlg->m_sdbSizerApply->PostSizeEventToParent();
@@ -3820,7 +3813,7 @@ void PCB_EDIT_FRAME::onPluginAvailabilityChanged( wxCommandEvent& aEvt )
 
 void PCB_EDIT_FRAME::SwitchLayer( PCB_LAYER_ID layer )
 {
-    PCB_LAYER_ID curLayer = GetActiveLayer();
+    PCB_LAYER_ID               curLayer = GetActiveLayer();
     const PCB_DISPLAY_OPTIONS& displ_opts = GetDisplayOptions();
 
     // Check if the specified layer matches the present layer
@@ -3849,22 +3842,14 @@ void PCB_EDIT_FRAME::OnEditItemRequest( BOARD_ITEM* aItem )
 {
     switch( aItem->Type() )
     {
-    case PCB_REFERENCE_IMAGE_T:
-        ShowReferenceImagePropertiesDialog( aItem );
-        break;
+    case PCB_REFERENCE_IMAGE_T: ShowReferenceImagePropertiesDialog( aItem ); break;
 
-    case PCB_BARCODE_T:
-        ShowBarcodePropertiesDialog( static_cast<PCB_BARCODE*>( aItem ) );
-        break;
+    case PCB_BARCODE_T: ShowBarcodePropertiesDialog( static_cast<PCB_BARCODE*>( aItem ) ); break;
 
     case PCB_FIELD_T:
-    case PCB_TEXT_T:
-        ShowTextPropertiesDialog( static_cast<PCB_TEXT*>( aItem ) );
-        break;
+    case PCB_TEXT_T: ShowTextPropertiesDialog( static_cast<PCB_TEXT*>( aItem ) ); break;
 
-    case PCB_TEXTBOX_T:
-        ShowTextBoxPropertiesDialog( static_cast<PCB_TEXTBOX*>( aItem ) );
-        break;
+    case PCB_TEXTBOX_T: ShowTextBoxPropertiesDialog( static_cast<PCB_TEXTBOX*>( aItem ) ); break;
 
     case PCB_TABLE_T:
     {
@@ -3895,17 +3880,11 @@ void PCB_EDIT_FRAME::OnEditItemRequest( BOARD_ITEM* aItem )
         break;
     }
 
-    case PCB_PAD_T:
-        ShowPadPropertiesDialog( static_cast<PAD&>( *aItem ) );
-        break;
+    case PCB_PAD_T: ShowPadPropertiesDialog( static_cast<PAD&>( *aItem ) ); break;
 
-    case PCB_FOOTPRINT_T:
-        ShowFootprintPropertiesDialog( static_cast<FOOTPRINT*>( aItem ) );
-        break;
+    case PCB_FOOTPRINT_T: ShowFootprintPropertiesDialog( static_cast<FOOTPRINT*>( aItem ) ); break;
 
-    case PCB_TARGET_T:
-        ShowTargetOptionsDialog( static_cast<PCB_TARGET*>( aItem ) );
-        break;
+    case PCB_TARGET_T: ShowTargetOptionsDialog( static_cast<PCB_TARGET*>( aItem ) ); break;
 
     case PCB_DIM_ALIGNED_T:
     case PCB_DIM_CENTER_T:
@@ -3919,36 +3898,24 @@ void PCB_EDIT_FRAME::OnEditItemRequest( BOARD_ITEM* aItem )
         break;
     }
 
-    case PCB_SHAPE_T:
-        ShowGraphicItemPropertiesDialog( static_cast<PCB_SHAPE*>( aItem ) );
-        break;
+    case PCB_SHAPE_T: ShowGraphicItemPropertiesDialog( static_cast<PCB_SHAPE*>( aItem ) ); break;
 
-    case PCB_GRID_ITEM_T:
-        ShowGridItemPropertiesDialog( static_cast<PCB_GRID_ITEM*>( aItem ) );
-        break;
+    case PCB_GRID_ITEM_T: ShowGridItemPropertiesDialog( static_cast<PCB_GRID_ITEM*>( aItem ) ); break;
 
-    case PCB_ZONE_T:
-        Edit_Zone_Params( static_cast<ZONE*>( aItem ) );
-        break;
+    case PCB_ZONE_T: Edit_Zone_Params( static_cast<ZONE*>( aItem ) ); break;
 
     case PCB_GROUP_T:
         m_toolManager->RunAction( ACTIONS::groupProperties,
                                   static_cast<EDA_GROUP*>( static_cast<PCB_GROUP*>( aItem ) ) );
         break;
 
-    case PCB_GENERATOR_T:
-        static_cast<PCB_GENERATOR*>( aItem )->ShowPropertiesDialog( this );
-        break;
+    case PCB_GENERATOR_T: static_cast<PCB_GENERATOR*>( aItem )->ShowPropertiesDialog( this ); break;
 
-    case PCB_MARKER_T:
-        m_toolManager->GetTool<DRC_TOOL>()->CrossProbe( static_cast<PCB_MARKER*>( aItem ) );
-        break;
+    case PCB_MARKER_T: m_toolManager->GetTool<DRC_TOOL>()->CrossProbe( static_cast<PCB_MARKER*>( aItem ) ); break;
 
-    case PCB_POINT_T:
-        break;
+    case PCB_POINT_T: break;
 
-    default:
-        break;
+    default: break;
     }
 }
 

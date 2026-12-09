@@ -44,9 +44,9 @@
 
 
 SCH_JUNCTION::SCH_JUNCTION( const VECTOR2I& aPosition, int aDiameter, SCH_LAYER_ID aLayer ) :
-    SCH_ITEM( nullptr, SCH_JUNCTION_T )
+        SCH_ITEM( nullptr, SCH_JUNCTION_T )
 {
-    m_pos   = aPosition;
+    m_pos = aPosition;
     m_color = COLOR4D::UNSPECIFIED;
     m_diameter = aDiameter;
     m_layer = aLayer;
@@ -75,8 +75,7 @@ void SCH_JUNCTION::Serialize( google::protobuf::Any& aContainer ) const
     if( m_color != COLOR4D::UNSPECIFIED )
         PackColor( *junction.mutable_color(), m_color );
 
-    junction.set_locked( IsLocked() ? types::LockedState::LS_LOCKED
-                                    : types::LockedState::LS_UNLOCKED );
+    junction.set_locked( IsLocked() ? types::LockedState::LS_LOCKED : types::LockedState::LS_UNLOCKED );
 
     kiapi::common::PackCustomProperties( junction.mutable_custom_properties(), *this );
 
@@ -136,14 +135,14 @@ SHAPE_CIRCLE SCH_JUNCTION::getEffectiveShape() const
     else
         m_lastResolvedDiameter = schIUScale.MilsToIU( DEFAULT_JUNCTION_DIAM );
 
-    if( m_lastResolvedDiameter != 1 )  // Diameter 1 means user doesn't want to draw junctions
+    if( m_lastResolvedDiameter != 1 ) // Diameter 1 means user doesn't want to draw junctions
     {
         // If we know what we're connected to, then enforce a minimum size of 170% of the
         // connected wire width:
         if( !IsConnectivityDirty() )
         {
-            m_lastResolvedDiameter = std::max<int>( m_lastResolvedDiameter,
-                                                    GetEffectiveNetClass()->GetWireWidth() * 1.7 );
+            m_lastResolvedDiameter =
+                    std::max<int>( m_lastResolvedDiameter, GetEffectiveNetClass()->GetWireWidth() * 1.7 );
         }
     }
 
@@ -178,7 +177,7 @@ void SCH_JUNCTION::Rotate( const VECTOR2I& aCenter, bool aRotateCCW )
 }
 
 
-void SCH_JUNCTION::GetEndPoints( std::vector <DANGLING_END_ITEM>& aItemList )
+void SCH_JUNCTION::GetEndPoints( std::vector<DANGLING_END_ITEM>& aItemList )
 {
     DANGLING_END_ITEM item( JUNCTION_END, this, m_pos );
     aItemList.push_back( item );
@@ -191,14 +190,13 @@ std::vector<VECTOR2I> SCH_JUNCTION::GetConnectionPoints() const
 }
 
 
-#if defined(DEBUG)
+#if defined( DEBUG )
 void SCH_JUNCTION::Show( int nestLevel, std::ostream& os ) const
 {
     // XML output:
     wxString s = GetClass();
 
-    NestedSpace( nestLevel, os ) << '<' << s.Lower().mb_str() << m_pos << ", " << m_diameter
-                                 << "/>\n";
+    NestedSpace( nestLevel, os ) << '<' << s.Lower().mb_str() << m_pos << ", " << m_diameter << "/>\n";
 }
 #endif
 
@@ -273,7 +271,7 @@ bool SCH_JUNCTION::HitTest( const SHAPE_LINE_CHAIN& aPoly, bool aContained ) con
 }
 
 
-bool SCH_JUNCTION::HasConnectivityChanges( const SCH_ITEM* aItem,
+bool SCH_JUNCTION::HasConnectivityChanges( const SCH_ITEM*       aItem,
                                            const SCH_SHEET_PATH* aInstance [[maybe_unused]] ) const
 {
     // Do not compare to ourself.
@@ -296,7 +294,8 @@ bool SCH_JUNCTION::doIsConnected( const VECTOR2I& aPosition ) const
 
 
 void SCH_JUNCTION::Plot( PLOTTER* aPlotter, bool aBackground, const SCH_PLOT_OPTS& aPlotOpts [[maybe_unused]],
-                         int aUnit [[maybe_unused]], int aBodyStyle [[maybe_unused]], const VECTOR2I& aOffset [[maybe_unused]], bool aDimmed [[maybe_unused]] )
+                         int aUnit [[maybe_unused]], int aBodyStyle [[maybe_unused]],
+                         const VECTOR2I& aOffset [[maybe_unused]], bool aDimmed [[maybe_unused]] )
 {
     if( aBackground )
         return;
@@ -322,7 +321,7 @@ BITMAPS SCH_JUNCTION::GetMenuImage() const
 }
 
 
-bool SCH_JUNCTION::operator <( const SCH_ITEM& aItem ) const
+bool SCH_JUNCTION::operator<( const SCH_ITEM& aItem ) const
 {
     if( Type() != aItem.Type() )
         return Type() < aItem.Type();
@@ -409,12 +408,10 @@ static struct SCH_JUNCTION_DESC
         REGISTER_TYPE( SCH_JUNCTION );
         propMgr.InheritsAfter( TYPE_HASH( SCH_JUNCTION ), TYPE_HASH( SCH_ITEM ) );
 
-        propMgr.AddProperty( new PROPERTY<SCH_JUNCTION, int>( _HKI( "Diameter" ),
-                    &SCH_JUNCTION::SetDiameter, &SCH_JUNCTION::GetDiameter,
-                    PROPERTY_DISPLAY::PT_SIZE ) );
+        propMgr.AddProperty( new PROPERTY<SCH_JUNCTION, int>( _HKI( "Diameter" ), &SCH_JUNCTION::SetDiameter,
+                                                              &SCH_JUNCTION::GetDiameter, PROPERTY_DISPLAY::PT_SIZE ) );
 
-        propMgr.AddProperty( new PROPERTY<SCH_JUNCTION, COLOR4D>( _HKI( "Color" ),
-                    &SCH_JUNCTION::SetColor, &SCH_JUNCTION::GetColor ) );
-
+        propMgr.AddProperty( new PROPERTY<SCH_JUNCTION, COLOR4D>( _HKI( "Color" ), &SCH_JUNCTION::SetColor,
+                                                                  &SCH_JUNCTION::GetColor ) );
     }
 } _SCH_JUNCTION_DESC;

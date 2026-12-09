@@ -25,7 +25,8 @@
 
 #include <wx/string.h>
 
-namespace PCAD2KICAD {
+namespace PCAD2KICAD
+{
 
 PCAD_PLANE::PCAD_PLANE( PCAD_CALLBACKS* aCallbacks, BOARD* aBoard, int aPCadLayer ) :
         PCAD_POLYGON( aCallbacks, aBoard, aPCadLayer )
@@ -39,11 +40,10 @@ PCAD_PLANE::~PCAD_PLANE()
 }
 
 
-bool PCAD_PLANE::Parse( XNODE* aNode, const wxString& aDefaultUnits,
-                        const wxString& aActualConversion )
+bool PCAD_PLANE::Parse( XNODE* aNode, const wxString& aDefaultUnits, const wxString& aActualConversion )
 {
-    XNODE*          lNode;
-    wxString        propValue;
+    XNODE*   lNode;
+    wxString propValue;
 
     lNode = FindNode( aNode, wxT( "netNameRef" ) );
 
@@ -58,8 +58,7 @@ bool PCAD_PLANE::Parse( XNODE* aNode, const wxString& aDefaultUnits,
 
     if( FindNode( aNode, wxT( "width" ) ) )
     {
-        SetWidth( FindNode( aNode, wxT( "width" ) )->GetNodeContent(), aDefaultUnits, &m_Width,
-                  aActualConversion );
+        SetWidth( FindNode( aNode, wxT( "width" ) )->GetNodeContent(), aDefaultUnits, &m_Width, aActualConversion );
     }
 
     lNode = FindNode( aNode, wxT( "pcbPoly" ) );

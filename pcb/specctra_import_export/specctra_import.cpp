@@ -29,7 +29,7 @@
 
 #include "specctra.h"
 
-#include <confirm.h>            // DisplayErrorMessage()
+#include <confirm.h> // DisplayErrorMessage()
 #include <fast_float/fast_float.h>
 #include <pcb_edit_frame.h>
 #include <project/net_settings.h>
@@ -41,7 +41,7 @@
 #include <commit.h>
 #include <footprint.h>
 #include <pcb_track.h>
-#include <math/util.h>      // for KiROUND
+#include <math/util.h> // for KiROUND
 #include <pcbnew_settings.h>
 #include <string_utils.h>
 #include <tool/actions.h>
@@ -82,7 +82,8 @@ bool PCB_EDIT_FRAME::ImportSpecctraSession( const wxString& fullFileName )
 }
 
 
-namespace DSN {
+namespace DSN
+{
 
 
 /**
@@ -94,17 +95,17 @@ namespace DSN {
  */
 static int scale( double distance, UNIT_RES* aResolution )
 {
-    double  resValue = aResolution->GetValue();
-    double  factor;
+    double resValue = aResolution->GetValue();
+    double factor;
 
     switch( aResolution->GetEngUnits() )
     {
     default:
-    case T_inch: factor = 25.4e6; break;     // nanometers per inch
-    case T_mil:  factor = 25.4e3; break;     // nanometers per mil
-    case T_cm:   factor = 1e7;    break;     // nanometers per cm
-    case T_mm:   factor = 1e6;    break;     // nanometers per mm
-    case T_um:   factor = 1e3;    break;     // nanometers per um
+    case T_inch: factor = 25.4e6; break; // nanometers per inch
+    case T_mil: factor = 25.4e3; break;  // nanometers per mil
+    case T_cm: factor = 1e7; break;      // nanometers per cm
+    case T_mm: factor = 1e6; break;      // nanometers per mm
+    case T_um: factor = 1e3; break;      // nanometers per um
     }
 
     return KiROUND( factor * distance / resValue );
@@ -121,8 +122,7 @@ static int scale( double distance, UNIT_RES* aResolution )
  */
 static VECTOR2I mapPt( const POINT& aPoint, UNIT_RES* aResolution )
 {
-    VECTOR2I ret( scale( aPoint.x, aResolution ),
-                  -scale( aPoint.y, aResolution ) );    // negate y
+    VECTOR2I ret( scale( aPoint.x, aResolution ), -scale( aPoint.y, aResolution ) ); // negate y
 
     return ret;
 }
@@ -166,7 +166,7 @@ PCB_ARC* SPECCTRA_DB::makeARC( WIRE* wire, QARC* aQarc, int aNetcode )
 
     arc->SetStart( mapPt( aQarc->vertex[0], m_routeResolution ) );
     arc->SetEnd( mapPt( aQarc->vertex[1], m_routeResolution ) );
-    arc->SetMid( CalcArcMid(arc->GetStart(), arc->GetEnd(), mapPt( aQarc->vertex[2], m_routeResolution ) ) );
+    arc->SetMid( CalcArcMid( arc->GetStart(), arc->GetEnd(), mapPt( aQarc->vertex[2], m_routeResolution ) ) );
     arc->SetLayer( m_pcbLayer2kicad[layerNdx] );
     arc->SetWidth( scale( aQarc->aperture_width, m_routeResolution ) );
     arc->SetNetCode( aNetcode );
@@ -183,8 +183,8 @@ PCB_ARC* SPECCTRA_DB::makeARC( WIRE* wire, QARC* aQarc, int aNetcode )
 }
 
 
-PCB_VIA* SPECCTRA_DB::makeVIA( WIRE_VIA* aVia, PADSTACK* aPadstack, const POINT& aPoint,
-                               int aNetCode, int aViaDrillDefault )
+PCB_VIA* SPECCTRA_DB::makeVIA( WIRE_VIA* aVia, PADSTACK* aPadstack, const POINT& aPoint, int aNetCode,
+                               int aViaDrillDefault )
 {
     PCB_VIA* via = nullptr;
     SHAPE*   shape;
@@ -195,18 +195,17 @@ PCB_VIA* SPECCTRA_DB::makeVIA( WIRE_VIA* aVia, PADSTACK* aPadstack, const POINT&
 
     // The drill diameter is encoded in the padstack name if Pcbnew did the DSN export.
     // It is after the colon and before the last '_'
-    size_t   drillStartNdx = aPadstack->m_padstack_id.find( ':' );
+    size_t drillStartNdx = aPadstack->m_padstack_id.find( ':' );
 
     if( drillStartNdx != std::string::npos )
     {
-        ++drillStartNdx;    // skip over the ':'
+        ++drillStartNdx; // skip over the ':'
 
         size_t drillEndNdx = aPadstack->m_padstack_id.rfind( '_' );
 
         if( drillEndNdx != std::string::npos )
         {
-            std::string diam_txt( aPadstack->m_padstack_id, drillStartNdx,
-                                  drillEndNdx-drillStartNdx );
+            std::string diam_txt( aPadstack->m_padstack_id, drillStartNdx, drillEndNdx - drillStartNdx );
 
             double drill_um{};
             fast_float::from_chars( diam_txt.data(), diam_txt.data() + diam_txt.size(), drill_um,
@@ -232,7 +231,7 @@ PCB_VIA* SPECCTRA_DB::makeVIA( WIRE_VIA* aVia, PADSTACK* aPadstack, const POINT&
             THROW_IO_ERRORF( _( "Unsupported via shape: %s." ), GetTokenString( type ) );
 
         CIRCLE* circle = static_cast<CIRCLE*>( shape->shape );
-        int viaDiam = scale( circle->diameter, m_routeResolution );
+        int     viaDiam = scale( circle->diameter, m_routeResolution );
 
         via = new PCB_VIA( m_sessionBoard );
         via->SetPosition( mapPt( aPoint, m_routeResolution ) );
@@ -250,7 +249,7 @@ PCB_VIA* SPECCTRA_DB::makeVIA( WIRE_VIA* aVia, PADSTACK* aPadstack, const POINT&
             THROW_IO_ERRORF( _( "Unsupported via shape: %s" ), GetTokenString( type ) );
 
         CIRCLE* circle = static_cast<CIRCLE*>( shape->shape );
-        int viaDiam = scale( circle->diameter, m_routeResolution );
+        int     viaDiam = scale( circle->diameter, m_routeResolution );
 
         via = new PCB_VIA( m_sessionBoard );
         via->SetPosition( mapPt( aPoint, m_routeResolution ) );
@@ -259,9 +258,9 @@ PCB_VIA* SPECCTRA_DB::makeVIA( WIRE_VIA* aVia, PADSTACK* aPadstack, const POINT&
         via->SetWidth( ::PADSTACK::TEMP_ALL_LAYERS, viaDiam );
         via->SetLayerPair( F_Cu, B_Cu );
     }
-    else    // VIA_MICROVIA or VIA_BLIND_BURIED
+    else // VIA_MICROVIA or VIA_BLIND_BURIED
     {
-        int topLayerNdx = -1;           // session layer detectors
+        int topLayerNdx = -1; // session layer detectors
         int botLayerNdx = INT_MAX;
 
         int viaDiam = -1;
@@ -315,7 +314,7 @@ PCB_VIA* SPECCTRA_DB::makeVIA( WIRE_VIA* aVia, PADSTACK* aPadstack, const POINT&
         wxCHECK2( topLayerNdx >= 0, topLayerNdx = 0 );
 
         via->SetWidth( ::PADSTACK::TEMP_ALL_LAYERS, viaDiam );
-        via->SetLayerPair( m_pcbLayer2kicad[ topLayerNdx ], m_pcbLayer2kicad[ botLayerNdx ] );
+        via->SetLayerPair( m_pcbLayer2kicad[topLayerNdx], m_pcbLayer2kicad[botLayerNdx] );
     }
 
     wxCHECK( via, nullptr );
@@ -339,16 +338,16 @@ PCB_VIA* SPECCTRA_DB::makeVIA( WIRE_VIA* aVia, PADSTACK* aPadstack, const POINT&
 
 void SPECCTRA_DB::FromSESSION( BOARD* aBoard, COMMIT& aCommit )
 {
-    m_sessionBoard = aBoard;      // not owned here
+    m_sessionBoard = aBoard; // not owned here
 
     if( !m_session )
-        THROW_IO_ERROR( _("Session file is missing the \"session\" section") );
+        THROW_IO_ERROR( _( "Session file is missing the \"session\" section" ) );
 
     if( !m_session->route )
-        THROW_IO_ERROR( _("Session file is missing the \"routes\" section") );
+        THROW_IO_ERROR( _( "Session file is missing the \"routes\" section" ) );
 
     if( !m_session->route->library )
-        THROW_IO_ERROR( _("Session file is missing the \"library_out\" section") );
+        THROW_IO_ERROR( _( "Session file is missing the \"library_out\" section" ) );
 
     // Remove unlocked tracks/vias (locked ones stay; they are exported as fixed and omitted
     // from the .ses).
@@ -374,7 +373,7 @@ void SPECCTRA_DB::FromSESSION( BOARD* aBoard, COMMIT& aCommit )
         // correct side of the board.
         boost::ptr_vector<COMPONENT>& components = m_session->placement->m_components;
 
-        for( COMPONENT& component : components)
+        for( COMPONENT& component : components )
         {
             for( PLACE& place : component.m_places )
             {
@@ -426,7 +425,7 @@ void SPECCTRA_DB::FromSESSION( BOARD* aBoard, COMMIT& aCommit )
                 else
                 {
                     // as I write this, the PARSER *is* catching this, so we should never see below:
-                    wxFAIL_MSG( wxT("DSN::PARSER did not catch an illegal side := 'back|front'") );
+                    wxFAIL_MSG( wxT( "DSN::PARSER did not catch an illegal side := 'back|front'" ) );
                 }
             }
         }
@@ -439,18 +438,17 @@ void SPECCTRA_DB::FromSESSION( BOARD* aBoard, COMMIT& aCommit )
 
     // Item-local failures (unknown layer id, missing padstack) throw from the make* helpers; run
     // each item through this guard so one bad wire or via is dropped instead of aborting.
-    auto skipOnError =
-            [this]( auto&& aBuild )
-            {
-                try
-                {
-                    aBuild();
-                }
-                catch( const IO_ERROR& )
-                {
-                    ++m_skippedCount;
-                }
-            };
+    auto skipOnError = [this]( auto&& aBuild )
+    {
+        try
+        {
+            aBuild();
+        }
+        catch( const IO_ERROR& )
+        {
+            ++m_skippedCount;
+        }
+    };
 
     for( NET_OUT& net_out : net_outs )
     {
@@ -459,7 +457,7 @@ void SPECCTRA_DB::FromSESSION( BOARD* aBoard, COMMIT& aCommit )
         // page 143 of spec says wire's net_id is optional
         if( net_out.net_id.size() )
         {
-            wxString netName = From_UTF8( net_out.net_id.c_str() );
+            wxString      netName = From_UTF8( net_out.net_id.c_str() );
             NETINFO_ITEM* netinfo = aBoard->FindNet( netName );
 
             if( netinfo )
@@ -468,7 +466,8 @@ void SPECCTRA_DB::FromSESSION( BOARD* aBoard, COMMIT& aCommit )
 
         for( WIRE& wire : net_out.wires )
         {
-            skipOnError( [&]()
+            skipOnError(
+                    [&]()
                     {
                         DSN_T shape = wire.m_shape->Type();
 
@@ -494,8 +493,7 @@ void SPECCTRA_DB::FromSESSION( BOARD* aBoard, COMMIT& aCommit )
                         else
                         {
                             wxString netId = From_UTF8( wire.m_net_id.c_str() );
-                            THROW_IO_ERRORF( _( "Unsupported wire shape: '%s' for net: '%s'" ),
-                                             GetTokenText( shape ),
+                            THROW_IO_ERRORF( _( "Unsupported wire shape: '%s' for net: '%s'" ), GetTokenText( shape ),
                                              netId );
                         }
                     } );
@@ -503,14 +501,15 @@ void SPECCTRA_DB::FromSESSION( BOARD* aBoard, COMMIT& aCommit )
 
         for( WIRE_VIA& wire_via : net_out.wire_vias )
         {
-            skipOnError( [&]()
+            skipOnError(
+                    [&]()
                     {
                         int netCode = 0;
 
                         // page 144 of spec says wire_via's net_id is optional
                         if( net_out.net_id.size() )
                         {
-                            wxString netName = From_UTF8( net_out.net_id.c_str() );
+                            wxString      netName = From_UTF8( net_out.net_id.c_str() );
                             NETINFO_ITEM* netvia = aBoard->FindNet( netName );
 
                             if( netvia )
@@ -556,8 +555,8 @@ void SPECCTRA_DB::FromSESSION( BOARD* aBoard, COMMIT& aCommit )
 }
 
 
-bool ImportSpecctraSession( BOARD* aBoard, const wxString& fullFileName, COMMIT& aCommit,
-                            REPORTER* aReporter, int* aSkippedCount )
+bool ImportSpecctraSession( BOARD* aBoard, const wxString& fullFileName, COMMIT& aCommit, REPORTER* aReporter,
+                            int* aSkippedCount )
 {
     SPECCTRA_DB db;
     LOCALE_IO   toggle;

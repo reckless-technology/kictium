@@ -66,8 +66,7 @@ class DUMMY_TOOL : public TOOL_BASE
 {
 public:
     DUMMY_TOOL() :
-        TOOL_BASE( BATCH, TOOL_MANAGER::MakeToolId( "" ), "testframework.dummytool" )
-    {};
+            TOOL_BASE( BATCH, TOOL_MANAGER::MakeToolId( "" ), "testframework.dummytool" ) {};
 
     void Reset( RESET_REASON aReason [[maybe_unused]] ) override {}
 };
@@ -84,7 +83,10 @@ public:
 class STALE_DRU_SIDECAR_FIXTURE
 {
 public:
-    STALE_DRU_SIDECAR_FIXTURE() : m_preexisting( scan() ) {}
+    STALE_DRU_SIDECAR_FIXTURE() :
+            m_preexisting( scan() )
+    {
+    }
 
     ~STALE_DRU_SIDECAR_FIXTURE()
     {
@@ -149,18 +151,15 @@ public:
         DEFAULT
     };
 
-    CONSOLE_LOG(){};
+    CONSOLE_LOG() {};
 
     void SetConsoleOutputEnabled( bool aEnabled ) { m_silenceConsoleOutput = !aEnabled; }
 
-    const wxString& GetLogContents() const
-    {
-        return m_logContents;
-    }
+    const wxString& GetLogContents() const { return m_logContents; }
 
     void PrintProgress( const wxString& aMessage )
     {
-        if ( m_silenceConsoleOutput )
+        if( m_silenceConsoleOutput )
             return;
 
         if( m_lastLineIsProgressBar )
@@ -180,8 +179,8 @@ public:
 
         if( !m_silenceConsoleOutput )
         {
-        printf( "%s", (const char*) aMessage.c_str() );
-        fflush( stdout );
+            printf( "%s", (const char*) aMessage.c_str() );
+            fflush( stdout );
         }
 
         m_logContents.append( aMessage );
@@ -191,15 +190,12 @@ public:
 
     void SetColor( COLOR color )
     {
-        if ( m_silenceConsoleOutput )
+        if( m_silenceConsoleOutput )
             return;
 
-        std::map<COLOR, wxString> colorMap =
-        {
-            { RED, "\033[0;31m" },
+        std::map<COLOR, wxString> colorMap = { { RED, "\033[0;31m" },
                                                { GREEN, "\033[0;32m" },
-            { DEFAULT, "\033[0;37m" }
-        };
+                                               { DEFAULT, "\033[0;37m" } };
 
         printf( "%s", (const char*) colorMap[color].c_str() );
         fflush( stdout );
@@ -209,29 +205,29 @@ public:
 private:
     void eraseLastLine()
     {
-        if ( m_silenceConsoleOutput )
+        if( m_silenceConsoleOutput )
             return;
 
         printf( "\r\033[K" );
         fflush( stdout );
     }
 
-    bool m_silenceConsoleOutput = true;
+    bool       m_silenceConsoleOutput = true;
     bool       m_lastLineIsProgressBar = false;
     std::mutex m_lock;
-    wxString m_logContents;
+    wxString   m_logContents;
 };
 
 
 class CONSOLE_MSG_REPORTER : public REPORTER
 {
 public:
-    CONSOLE_MSG_REPORTER( CONSOLE_LOG* log ) : m_log( log ){};
-    ~CONSOLE_MSG_REPORTER(){};
+    CONSOLE_MSG_REPORTER( CONSOLE_LOG* log ) :
+            m_log( log ) {};
+    ~CONSOLE_MSG_REPORTER() {};
 
 
-    virtual REPORTER& Report( const wxString& aText,
-                              SEVERITY        aSeverity = RPT_SEVERITY_UNDEFINED ) override
+    virtual REPORTER& Report( const wxString& aText, SEVERITY aSeverity = RPT_SEVERITY_UNDEFINED ) override
     {
         switch( aSeverity )
         {
@@ -272,8 +268,7 @@ struct BOARD_LOAD_TEST_CASE
 };
 
 
-void LoadBoard( SETTINGS_MANAGER& aSettingsManager, const wxString& aRelPath,
-                std::unique_ptr<BOARD>& aBoard );
+void LoadBoard( SETTINGS_MANAGER& aSettingsManager, const wxString& aRelPath, std::unique_ptr<BOARD>& aBoard );
 
 /**
  * @brief Get an item from the given board with a certain type and UUID.
@@ -285,8 +280,7 @@ void LoadBoard( SETTINGS_MANAGER& aSettingsManager, const wxString& aRelPath,
  * @param aID the required
  * @return BOARD_ITEM& the required board item
  */
-BOARD_ITEM& RequireBoardItemWithTypeAndId( const BOARD& aBoard, KICAD_T aItemType,
-                                           const KIID& aID );
+BOARD_ITEM& RequireBoardItemWithTypeAndId( const BOARD& aBoard, KICAD_T aItemType, const KIID& aID );
 
 /**
  * @brief Perform "some test" on a board file loaded from the path,
@@ -301,13 +295,12 @@ BOARD_ITEM& RequireBoardItemWithTypeAndId( const BOARD& aBoard, KICAD_T aItemTyp
  */
 void LoadAndTestBoardFile( const wxString aRelativePath, bool aRoundtrip,
                            std::function<void( BOARD& )> aBoardTestFunction,
-                           std::optional<int> aExpectedBoardVersion = std::nullopt );
+                           std::optional<int>            aExpectedBoardVersion = std::nullopt );
 
 /**
  * Same as LoadAndTestBoardFile, but for footprints
  */
-void LoadAndTestFootprintFile( const wxString& aLibRelativePath, const wxString& aFpName,
-                               bool                              aRoundtrip,
+void LoadAndTestFootprintFile( const wxString& aLibRelativePath, const wxString& aFpName, bool aRoundtrip,
                                std::function<void( FOOTPRINT& )> aFootprintTestFunction,
                                std::optional<int>                aExpectedFootprintVersion );
 

@@ -94,7 +94,8 @@ void PCB_SEARCH_PANE::OnBoardItemAdded( BOARD& aBoard [[maybe_unused]], BOARD_IT
 }
 
 
-void PCB_SEARCH_PANE::OnBoardItemsAdded( BOARD& aBoard [[maybe_unused]], std::vector<BOARD_ITEM*>& aBoardItems [[maybe_unused]] )
+void PCB_SEARCH_PANE::OnBoardItemsAdded( BOARD&                    aBoard [[maybe_unused]],
+                                         std::vector<BOARD_ITEM*>& aBoardItems [[maybe_unused]] )
 {
     if( !IsShownOnScreen() )
         return;
@@ -112,7 +113,8 @@ void PCB_SEARCH_PANE::OnBoardItemRemoved( BOARD& aBoard [[maybe_unused]], BOARD_
 }
 
 
-void PCB_SEARCH_PANE::OnBoardItemsRemoved( BOARD& aBoard [[maybe_unused]], std::vector<BOARD_ITEM*>& aBoardItems [[maybe_unused]] )
+void PCB_SEARCH_PANE::OnBoardItemsRemoved( BOARD&                    aBoard [[maybe_unused]],
+                                           std::vector<BOARD_ITEM*>& aBoardItems [[maybe_unused]] )
 {
     if( !IsShownOnScreen() )
         return;
@@ -135,7 +137,8 @@ void PCB_SEARCH_PANE::OnBoardItemChanged( BOARD& aBoard [[maybe_unused]], BOARD_
 }
 
 
-void PCB_SEARCH_PANE::OnBoardItemsChanged( BOARD& aBoard [[maybe_unused]], std::vector<BOARD_ITEM*>& aBoardItems [[maybe_unused]] )
+void PCB_SEARCH_PANE::OnBoardItemsChanged( BOARD&                    aBoard [[maybe_unused]],
+                                           std::vector<BOARD_ITEM*>& aBoardItems [[maybe_unused]] )
 {
     if( !IsShownOnScreen() )
         return;
@@ -157,7 +160,8 @@ void PCB_SEARCH_PANE::OnBoardRatsnestChanged( BOARD& aBoard [[maybe_unused]] )
     RefreshSearch();
 }
 
-void PCB_SEARCH_PANE::OnBoardCompositeUpdate( BOARD& aBoard [[maybe_unused]], std::vector<BOARD_ITEM*>& aAddedItems [[maybe_unused]],
+void PCB_SEARCH_PANE::OnBoardCompositeUpdate( BOARD&                    aBoard [[maybe_unused]],
+                                              std::vector<BOARD_ITEM*>& aAddedItems [[maybe_unused]],
                                               std::vector<BOARD_ITEM*>& aRemovedItems [[maybe_unused]],
                                               std::vector<BOARD_ITEM*>& aChangedItems [[maybe_unused]] )
 {

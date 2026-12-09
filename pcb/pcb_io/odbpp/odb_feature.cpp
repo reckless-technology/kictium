@@ -57,32 +57,27 @@
 #include <trace_helpers.h>
 
 
-void FEATURES_MANAGER::AddFeatureLine( const VECTOR2I& aStart, const VECTOR2I& aEnd,
-                                       uint64_t aWidth )
+void FEATURES_MANAGER::AddFeatureLine( const VECTOR2I& aStart, const VECTOR2I& aEnd, uint64_t aWidth )
 {
     AddFeature<ODB_LINE>( ODB::AddXY( m_plugin->GetFormat(), aStart ), ODB::AddXY( m_plugin->GetFormat(), aEnd ),
                           AddCircleSymbol( ODB::SymDouble2String( m_plugin->GetFormat(), aWidth ) ) );
 }
 
 
-void FEATURES_MANAGER::AddFeatureArc( const VECTOR2I& aStart, const VECTOR2I& aEnd,
-                                      const VECTOR2I& aCenter, uint64_t aWidth,
-                                      ODB_DIRECTION aDirection )
+void FEATURES_MANAGER::AddFeatureArc( const VECTOR2I& aStart, const VECTOR2I& aEnd, const VECTOR2I& aCenter,
+                                      uint64_t aWidth, ODB_DIRECTION aDirection )
 {
     const ODB_FORMAT& fmt = m_plugin->GetFormat();
 
-    AddFeature<ODB_ARC>( ODB::AddXY( fmt, aStart ),
-                         ODB::AddXY( fmt, aEnd ),
-                         ODB::AddXY( fmt, aCenter ),
-                         AddCircleSymbol( ODB::SymDouble2String( fmt, aWidth ) ),
-                         aDirection );
+    AddFeature<ODB_ARC>( ODB::AddXY( fmt, aStart ), ODB::AddXY( fmt, aEnd ), ODB::AddXY( fmt, aCenter ),
+                         AddCircleSymbol( ODB::SymDouble2String( fmt, aWidth ) ), aDirection );
 }
 
 
 void FEATURES_MANAGER::AddRoutContour( const SHAPE_LINE_CHAIN& aContour, int aChain, bool aPlated )
 {
     size_t first = FeatureCount();
-    int at = 0;
+    int    at = 0;
 
     if( aContour.PointCount() < 2 )
         return;
@@ -198,8 +193,7 @@ void FEATURES_MANAGER::AddShape( const PCB_SHAPE& aShape, PCB_LAYER_ID aLayer )
         else
         {
             AddFeature<ODB_PAD>( ODB::AddXY( fmt, center ),
-                                 AddRoundDonutSymbol( outerDim,
-                                                      ODB::SymDouble2String( fmt, innerDiameter ) ) );
+                                 AddRoundDonutSymbol( outerDim, ODB::SymDouble2String( fmt, innerDiameter ) ) );
         }
 
         break;
@@ -217,9 +211,8 @@ void FEATURES_MANAGER::AddShape( const PCB_SHAPE& aShape, PCB_LAYER_ID aLayer )
             int      height = std::abs( aShape.GetRectangleHeight() );
             VECTOR2I center = ODB::GetShapePosition( aShape );
 
-            AddFeature<ODB_PAD>( ODB::AddXY( fmt, center ),
-                                 AddRectSymbol( ODB::SymDouble2String( fmt, width ),
-                                                ODB::SymDouble2String( fmt, height ) ) );
+            AddFeature<ODB_PAD>( ODB::AddXY( fmt, center ), AddRectSymbol( ODB::SymDouble2String( fmt, width ),
+                                                                           ODB::SymDouble2String( fmt, height ) ) );
         }
 
         if( stroke_width > 0 )
@@ -256,12 +249,11 @@ void FEATURES_MANAGER::AddShape( const PCB_SHAPE& aShape, PCB_LAYER_ID aLayer )
 
             // add shapes inflated by aMinThickness/2 in areas
             aShape.TransformShapeToPolygon( initialPolys, aLayer, 0, maxError, ERROR_OUTSIDE );
-            aShape.TransformShapeToPolygon( poly_set, aLayer, soldermask_min_thickness / 2 - 1,
-                                            maxError, ERROR_OUTSIDE );
+            aShape.TransformShapeToPolygon( poly_set, aLayer, soldermask_min_thickness / 2 - 1, maxError,
+                                            ERROR_OUTSIDE );
 
             poly_set.Simplify();
-            poly_set.Deflate( soldermask_min_thickness / 2 - 1,
-                              CORNER_STRATEGY::CHAMFER_ALL_CORNERS, maxError );
+            poly_set.Deflate( soldermask_min_thickness / 2 - 1, CORNER_STRATEGY::CHAMFER_ALL_CORNERS, maxError );
             poly_set.BooleanAdd( initialPolys );
             poly_set.Fracture();
         }
@@ -317,9 +309,7 @@ void FEATURES_MANAGER::AddShape( const PCB_SHAPE& aShape, PCB_LAYER_ID aLayer )
         break;
     }
 
-    case SHAPE_T::SEGMENT:
-        AddFeatureLine( aShape.GetStart(), aShape.GetEnd(), stroke_width );
-        break;
+    case SHAPE_T::SEGMENT: AddFeatureLine( aShape.GetStart(), aShape.GetEnd(), stroke_width ); break;
 
     case SHAPE_T::ELLIPSE:
     {
@@ -371,9 +361,7 @@ void FEATURES_MANAGER::AddShape( const PCB_SHAPE& aShape, PCB_LAYER_ID aLayer )
         break;
     }
 
-    default:
-        wxLogTrace( traceOdbppIo, wxT( "Unknown shape when adding ODB++ layer feature" ) );
-        break;
+    default: wxLogTrace( traceOdbppIo, wxT( "Unknown shape when adding ODB++ layer feature" ) ); break;
     }
 
     if( aShape.IsHatchedFill() )
@@ -397,7 +385,7 @@ bool FEATURES_MANAGER::AddFeatureSurface( const SHAPE_POLY_SET::POLYGON& aPolygo
 
 void FEATURES_MANAGER::AddPadShape( const PAD& aPad, PCB_LAYER_ID aLayer )
 {
-    const ODB_FORMAT& fmt = m_plugin->GetFormat();
+    const ODB_FORMAT&  fmt = m_plugin->GetFormat();
     PAD_LAYER_GEOMETRY geometry = ResolvePadLayer( aPad, aLayer, m_board->GetDesignSettings().m_MaxError );
 
     if( geometry.IsEmpty() )
@@ -416,8 +404,7 @@ void FEATURES_MANAGER::AddPadShape( const PAD& aPad, PCB_LAYER_ID aLayer )
     {
         wxString diam = ODB::SymDouble2String( fmt, plotSize.x );
 
-        AddFeature<ODB_PAD>( ODB::AddXY( fmt, center ), AddCircleSymbol( diam ),
-                             aPad.GetOrientation() );
+        AddFeature<ODB_PAD>( ODB::AddXY( fmt, center ), AddCircleSymbol( diam ), aPad.GetOrientation() );
 
         break;
     }
@@ -432,24 +419,22 @@ void FEATURES_MANAGER::AddPadShape( const PAD& aPad, PCB_LAYER_ID aLayer )
         }
         else
         {
-            AddFeature<ODB_PAD>( ODB::AddXY( fmt, center ),
-                                 AddRectSymbol( width, height ), aPad.GetOrientation() );
+            AddFeature<ODB_PAD>( ODB::AddXY( fmt, center ), AddRectSymbol( width, height ), aPad.GetOrientation() );
         }
 
         break;
     }
     case PAD_SHAPE::OVAL:
     {
-        AddFeature<ODB_PAD>( ODB::AddXY( fmt, center ), AddOvalSymbol( width, height ),
-                             aPad.GetOrientation() );
+        AddFeature<ODB_PAD>( ODB::AddXY( fmt, center ), AddOvalSymbol( width, height ), aPad.GetOrientation() );
         break;
     }
     case PAD_SHAPE::ROUNDRECT:
     {
         wxString rad = ODB::SymDouble2String( fmt, geometry.CornerRadius() );
 
-        AddFeature<ODB_PAD>( ODB::AddXY( fmt, center ),
-                             AddRoundRectSymbol( width, height, rad ), aPad.GetOrientation() );
+        AddFeature<ODB_PAD>( ODB::AddXY( fmt, center ), AddRoundRectSymbol( width, height, rad ),
+                             aPad.GetOrientation() );
 
         break;
     }
@@ -465,14 +450,13 @@ void FEATURES_MANAGER::AddPadShape( const PAD& aPad, PCB_LAYER_ID aLayer )
             break;
         }
 
-        int shorterSide = std::min( plotSize.x, plotSize.y );
-        int chamfer = std::max(
-                0, KiROUND( aPad.GetChamferRectRatio( aLayer ) * shorterSide ) );
+        int      shorterSide = std::min( plotSize.x, plotSize.y );
+        int      chamfer = std::max( 0, KiROUND( aPad.GetChamferRectRatio( aLayer ) * shorterSide ) );
         wxString rad = ODB::SymDouble2String( fmt, chamfer );
         int      positions = aPad.GetChamferPositions( aLayer );
 
-        AddFeature<ODB_PAD>( ODB::AddXY( fmt, center ),
-                             AddChamferRectSymbol( width, height, rad, positions ), aPad.GetOrientation() );
+        AddFeature<ODB_PAD>( ODB::AddXY( fmt, center ), AddChamferRectSymbol( width, height, rad, positions ),
+                             aPad.GetOrientation() );
 
         break;
     }
@@ -499,15 +483,15 @@ void FEATURES_MANAGER::AddPadShape( const PAD& aPad, PCB_LAYER_ID aLayer )
 }
 
 
-void FEATURES_MANAGER::addPostMachiningAttributes( ODB_FEATURE& aFeature,
-                                                   const DRILL_OPERATION& aOperation )
+void FEATURES_MANAGER::addPostMachiningAttributes( ODB_FEATURE& aFeature, const DRILL_OPERATION& aOperation )
 {
     const ODB_FORMAT& format = m_plugin->GetFormat();
-    auto addSide = [&]( const DRILL_POST_MACHINING& aPm, auto aCountersink, auto aCounterbore,
-                        auto aDiameter, auto aDepth, auto aAngle )
+    auto addSide = [&]( const DRILL_POST_MACHINING& aPm, auto aCountersink, auto aCounterbore, auto aDiameter,
+                        auto aDepth, auto aAngle )
     {
-        if( aPm.m_Size <= 0 || ( aPm.m_Mode != PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK
-                               && aPm.m_Mode != PAD_DRILL_POST_MACHINING_MODE::COUNTERBORE ) )
+        if( aPm.m_Size <= 0
+            || ( aPm.m_Mode != PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK
+                 && aPm.m_Mode != PAD_DRILL_POST_MACHINING_MODE::COUNTERBORE ) )
         {
             return;
         }
@@ -678,7 +662,7 @@ void FEATURES_MANAGER::AddTrack( PCB_LAYER_ID aLayer, PCB_TRACK* track )
 
 void FEATURES_MANAGER::AddZone( PCB_LAYER_ID aLayer, ZONE* zone )
 {
-    SHAPE_POLY_SET zone_shape = zone->GetFilledPolysList( aLayer )->CloneDropTriangulation();
+    SHAPE_POLY_SET           zone_shape = zone->GetFilledPolysList( aLayer )->CloneDropTriangulation();
     EDA_DATA::SUB_NET_PLANE* plane = nullptr;
 
     if( IsCopperLayer( aLayer ) )
@@ -729,120 +713,118 @@ void FEATURES_MANAGER::AddText( PCB_LAYER_ID aLayer [[maybe_unused]], BOARD_ITEM
     if( shownText.empty() )
         return;
 
-    auto plot_text =
-            [&]( const VECTOR2I& aPos, const wxString& aTextString, const TEXT_ATTRIBUTES& aAttributes,
-                 KIFONT::FONT* aFont, const KIFONT::METRICS& aFontMetrics )
+    auto plot_text = [&]( const VECTOR2I& aPos, const wxString& aTextString, const TEXT_ATTRIBUTES& aAttributes,
+                          KIFONT::FONT* aFont, const KIFONT::METRICS& aFontMetrics )
+    {
+        KIGFX::GAL_DISPLAY_OPTIONS empty_opts;
+
+        TEXT_ATTRIBUTES attributes = aAttributes;
+        int             penWidth = attributes.m_StrokeWidth;
+
+        if( penWidth == 0 && attributes.m_Bold ) // Use default values if aPenWidth == 0
+            penWidth = GetPenSizeForBold( std::min( attributes.m_Size.x, attributes.m_Size.y ) );
+
+        if( penWidth < 0 )
+            penWidth = -penWidth;
+
+        attributes.m_StrokeWidth = penWidth;
+
+        std::list<VECTOR2I> pts;
+
+        auto tagString = [&]( ODB_FEATURE& aFeature, size_t )
+        {
+            AddSystemAttribute( aFeature, ODB_ATTR::STRING{ aTextString.utf8_string() } );
+        };
+
+        auto push_pts = [&]()
+        {
+            if( pts.size() < 2 )
+                return;
+
+            // Polylines are only allowed for more than 3 points.
+            // Otherwise, we have to use a line
+
+            if( pts.size() < 3 )
             {
-                KIGFX::GAL_DISPLAY_OPTIONS empty_opts;
+                size_t    first = FeatureCount();
+                PCB_SHAPE shape( nullptr, SHAPE_T::SEGMENT );
+                shape.SetStart( pts.front() );
+                shape.SetEnd( pts.back() );
+                shape.SetWidth( attributes.m_StrokeWidth );
 
-                TEXT_ATTRIBUTES attributes = aAttributes;
-                int             penWidth = attributes.m_StrokeWidth;
-
-                if( penWidth == 0 && attributes.m_Bold ) // Use default values if aPenWidth == 0
-                    penWidth = GetPenSizeForBold( std::min( attributes.m_Size.x, attributes.m_Size.y ) );
-
-                if( penWidth < 0 )
-                    penWidth = -penWidth;
-
-                attributes.m_StrokeWidth = penWidth;
-
-                std::list<VECTOR2I> pts;
-
-                auto tagString = [&]( ODB_FEATURE& aFeature, size_t )
+                AddShape( shape );
+                forEachNewFeature( first, tagString );
+            }
+            else
+            {
+                for( auto it = pts.begin(); std::next( it ) != pts.end(); ++it )
                 {
-                    AddSystemAttribute( aFeature, ODB_ATTR::STRING{ aTextString.utf8_string() } );
-                };
+                    size_t    first = FeatureCount();
+                    auto      it2 = std::next( it );
+                    PCB_SHAPE shape( nullptr, SHAPE_T::SEGMENT );
+                    shape.SetStart( *it );
+                    shape.SetEnd( *it2 );
+                    shape.SetWidth( attributes.m_StrokeWidth );
+                    AddShape( shape );
 
-                auto push_pts =
-                        [&]()
+                    forEachNewFeature( first, tagString );
+                }
+            }
+
+            pts.clear();
+        };
+
+        CALLBACK_GAL callback_gal(
+                empty_opts,
+                // Stroke callback
+                [&]( const VECTOR2I& aPt1, const VECTOR2I& aPt2 )
+                {
+                    if( !pts.empty() )
+                    {
+                        if( aPt1 == pts.back() )
+                            pts.push_back( aPt2 );
+                        else if( aPt2 == pts.front() )
+                            pts.push_front( aPt1 );
+                        else if( aPt1 == pts.front() )
+                            pts.push_front( aPt2 );
+                        else if( aPt2 == pts.back() )
+                            pts.push_back( aPt1 );
+                        else
                         {
-                            if( pts.size() < 2 )
-                                return;
+                            push_pts();
+                            pts.push_back( aPt1 );
+                            pts.push_back( aPt2 );
+                        }
+                    }
+                    else
+                    {
+                        pts.push_back( aPt1 );
+                        pts.push_back( aPt2 );
+                    }
+                },
+                // Polygon callback
+                [&]( const SHAPE_LINE_CHAIN& aPoly )
+                {
+                    if( aPoly.PointCount() < 3 )
+                        return;
 
-                            // Polylines are only allowed for more than 3 points.
-                            // Otherwise, we have to use a line
+                    SHAPE_POLY_SET poly_set;
+                    poly_set.AddOutline( aPoly );
 
-                            if( pts.size() < 3 )
-                            {
-                                size_t    first = FeatureCount();
-                                PCB_SHAPE shape( nullptr, SHAPE_T::SEGMENT );
-                                shape.SetStart( pts.front() );
-                                shape.SetEnd( pts.back() );
-                                shape.SetWidth( attributes.m_StrokeWidth );
+                    for( int ii = 0; ii < poly_set.OutlineCount(); ++ii )
+                    {
+                        size_t first = FeatureCount();
+                        AddContour( poly_set, ii, FILL_T::FILLED_SHAPE );
 
-                                AddShape( shape );
-                                forEachNewFeature( first, tagString );
-                            }
-                            else
-                            {
-                                for( auto it = pts.begin(); std::next( it ) != pts.end(); ++it )
-                                {
-                                    size_t    first = FeatureCount();
-                                    auto      it2 = std::next( it );
-                                    PCB_SHAPE shape( nullptr, SHAPE_T::SEGMENT );
-                                    shape.SetStart( *it );
-                                    shape.SetEnd( *it2 );
-                                    shape.SetWidth( attributes.m_StrokeWidth );
-                                    AddShape( shape );
+                        forEachNewFeature( first, tagString );
+                    }
+                } );
 
-                                    forEachNewFeature( first, tagString );
-                                }
-                            }
+        aFont->Draw( &callback_gal, aTextString, aPos, aAttributes, aFontMetrics );
 
-                            pts.clear();
-                        };
-
-                CALLBACK_GAL callback_gal(
-                        empty_opts,
-                        // Stroke callback
-                        [&]( const VECTOR2I& aPt1, const VECTOR2I& aPt2 )
-                        {
-                            if( !pts.empty() )
-                            {
-                                if( aPt1 == pts.back() )
-                                    pts.push_back( aPt2 );
-                                else if( aPt2 == pts.front() )
-                                    pts.push_front( aPt1 );
-                                else if( aPt1 == pts.front() )
-                                    pts.push_front( aPt2 );
-                                else if( aPt2 == pts.back() )
-                                    pts.push_back( aPt1 );
-                                else
-                                {
-                                    push_pts();
-                                    pts.push_back( aPt1 );
-                                    pts.push_back( aPt2 );
-                                }
-                            }
-                            else
-                            {
-                                pts.push_back( aPt1 );
-                                pts.push_back( aPt2 );
-                            }
-                        },
-                        // Polygon callback
-                        [&]( const SHAPE_LINE_CHAIN& aPoly )
-                        {
-                            if( aPoly.PointCount() < 3 )
-                                return;
-
-                            SHAPE_POLY_SET poly_set;
-                            poly_set.AddOutline( aPoly );
-
-                            for( int ii = 0; ii < poly_set.OutlineCount(); ++ii )
-                            {
-                                size_t first = FeatureCount();
-                                AddContour( poly_set, ii, FILL_T::FILLED_SHAPE );
-
-                                forEachNewFeature( first, tagString );
-                            }
-                        } );
-
-                aFont->Draw( &callback_gal, aTextString, aPos, aAttributes, aFontMetrics );
-
-                if( !pts.empty() )
-                    push_pts();
-            };
+        if( !pts.empty() )
+            push_pts();
+    };
 
     PCB_TEXT*    text = nullptr;
     PCB_TEXTBOX* textbox = nullptr;
@@ -962,8 +944,7 @@ void FEATURES_MANAGER::AddDimension( PCB_LAYER_ID aLayer, PCB_DIMENSION_BASE* di
             break;
         }
 
-        default:
-            break;
+        default: break;
         }
     }
 };
@@ -991,8 +972,7 @@ void FEATURES_MANAGER::AddPad( PCB_LAYER_ID aLayer, PAD* pad )
                            [&]( ODB_FEATURE& feature, size_t index )
                            {
                                if( IsCopperLayer( aLayer ) )
-                                   iter->second->AddFeatureID( EDA_DATA::FEATURE_ID::TYPE::COPPER, m_layerName,
-                                                               index );
+                                   iter->second->AddFeatureID( EDA_DATA::FEATURE_ID::TYPE::COPPER, m_layerName, index );
 
                                switch( role )
                                {
@@ -1002,9 +982,7 @@ void FEATURES_MANAGER::AddPad( PCB_LAYER_ID aLayer, PAD* pad )
                                case FAB_PAD_ROLE::FIDUCIAL_LOCAL:
                                    AddSystemAttribute( feature, ODB_ATTR::PAD_USAGE::L_FIDUCIAL );
                                    break;
-                               default:
-                                   AddSystemAttribute( feature, ODB_ATTR::PAD_USAGE::TOEPRINT );
-                                   break;
+                               default: AddSystemAttribute( feature, ODB_ATTR::PAD_USAGE::TOEPRINT ); break;
                                }
 
                                if( role == FAB_PAD_ROLE::TESTPOINT )
@@ -1091,23 +1069,17 @@ void FEATURES_MANAGER::InitFeatureList( PCB_LAYER_ID aLayer, const std::vector<B
         {
         case PCB_TRACE_T:
         case PCB_ARC_T:
-        case PCB_VIA_T:
-            AddTrack( aLayer, static_cast<PCB_TRACK*>( item ) );
-            break;
+        case PCB_VIA_T: AddTrack( aLayer, static_cast<PCB_TRACK*>( item ) ); break;
 
-        case PCB_ZONE_T:
-            AddZone( aLayer, static_cast<ZONE*>( item ) );
-            break;
+        case PCB_ZONE_T: AddZone( aLayer, static_cast<ZONE*>( item ) ); break;
 
-        case PCB_PAD_T:
-            AddPad( aLayer, static_cast<PAD*>( item ) );
-            break;
+        case PCB_PAD_T: AddPad( aLayer, static_cast<PAD*>( item ) ); break;
 
         case PCB_SHAPE_T:
         {
-            size_t first = FeatureCount();
+            size_t     first = FeatureCount();
             PCB_SHAPE* shape = static_cast<PCB_SHAPE*>( item );
-            PCB_SHAPE adjusted( nullptr );
+            PCB_SHAPE  adjusted( nullptr );
 
             if( FabMaskShape( *shape, aLayer, adjusted ) )
                 AddShape( adjusted, aLayer );
@@ -1128,9 +1100,7 @@ void FEATURES_MANAGER::InitFeatureList( PCB_LAYER_ID aLayer, const std::vector<B
         }
 
         case PCB_TEXT_T:
-        case PCB_FIELD_T:
-            AddText( aLayer, item, FOR_CANVAS );
-            break;
+        case PCB_FIELD_T: AddText( aLayer, item, FOR_CANVAS ); break;
 
         case PCB_TEXTBOX_T:
             AddText( aLayer, item, FOR_CANVAS );
@@ -1165,9 +1135,7 @@ void FEATURES_MANAGER::InitFeatureList( PCB_LAYER_ID aLayer, const std::vector<B
         case PCB_DIM_LEADER_T:
         case PCB_DIM_CENTER_T:
         case PCB_DIM_RADIAL_T:
-        case PCB_DIM_ORTHOGONAL_T:
-            AddDimension( aLayer, static_cast<PCB_DIMENSION_BASE*>( item ) );
-            break;
+        case PCB_DIM_ORTHOGONAL_T: AddDimension( aLayer, static_cast<PCB_DIMENSION_BASE*>( item ) ); break;
 
         case PCB_TARGET_T:
             //TODO: Add support for targets
@@ -1188,8 +1156,7 @@ void FEATURES_MANAGER::InitFeatureList( PCB_LAYER_ID aLayer, const std::vector<B
             break;
         }
 
-        default:
-            break;
+        default: break;
         }
     }
 }
@@ -1308,8 +1275,8 @@ void ODB_FEATURE::WriteFeatures( std::ostream& ost, const ODB_FORMAT& aFormat )
 
 void ODB_LINE::WriteRecordContent( std::ostream& ost, const ODB_FORMAT& )
 {
-    ost << m_start.first << " " << m_start.second << " " << m_end.first << " " << m_end.second
-        << " " << m_symIndex << " P 0";
+    ost << m_start.first << " " << m_start.second << " " << m_end.first << " " << m_end.second << " " << m_symIndex
+        << " P 0";
 
     WriteAttributes( ost );
 }
@@ -1317,9 +1284,8 @@ void ODB_LINE::WriteRecordContent( std::ostream& ost, const ODB_FORMAT& )
 
 void ODB_ARC::WriteRecordContent( std::ostream& ost, const ODB_FORMAT& )
 {
-    ost << m_start.first << " " << m_start.second << " " << m_end.first << " " << m_end.second
-        << " " << m_center.first << " " << m_center.second << " " << m_symIndex << " P 0 "
-        << ( m_direction == ODB_DIRECTION::CW ? "Y" : "N" );
+    ost << m_start.first << " " << m_start.second << " " << m_end.first << " " << m_end.second << " " << m_center.first
+        << " " << m_center.second << " " << m_symIndex << " P 0 " << ( m_direction == ODB_DIRECTION::CW ? "Y" : "N" );
 
     WriteAttributes( ost );
 }
@@ -1340,7 +1306,8 @@ void ODB_PAD::WriteRecordContent( std::ostream& ost, const ODB_FORMAT& aFormat )
 
 
 ODB_SURFACE::ODB_SURFACE( uint32_t aIndex, const SHAPE_POLY_SET::POLYGON& aPolygon,
-                          FILL_T aFillType /*= FILL_T::FILLED_SHAPE*/ ) : ODB_FEATURE( aIndex )
+                          FILL_T aFillType /*= FILL_T::FILLED_SHAPE*/ ) :
+        ODB_FEATURE( aIndex )
 {
     m_surfaces = std::make_unique<ODB_SURFACE_DATA>( aPolygon );
 

@@ -178,8 +178,8 @@ static KIGIT_FAILURE classifyGitFailure( const KIGIT_ERROR_INFO& aError, const K
         return KIGIT_FAILURE::SERVER_REFUSED;
 
     // WinHTTP reports a rejected password as an OS error, with localized system text after this prefix
-    const bool winHttpRejected = aError.klass == GIT_ERROR_OS
-                                 && lower.Contains( wxS( "failed to parse supported auth schemes" ) );
+    const bool winHttpRejected =
+            aError.klass == GIT_ERROR_OS && lower.Contains( wxS( "failed to parse supported auth schemes" ) );
 
     if( aError.code == GIT_EAUTH || winHttpRejected )
     {
@@ -313,8 +313,7 @@ wxString summaryFor( KIGIT_FAILURE aKind, const KIGIT_AUTH_ATTEMPT& aAuth, const
                                     "it." ),
                                  host );
 
-    case KIGIT_FAILURE::HOST_KEY_CHANGED:
-        return KIGIT::HostKeyRefusalMessage( *aContext.hostKey );
+    case KIGIT_FAILURE::HOST_KEY_CHANGED: return KIGIT::HostKeyRefusalMessage( *aContext.hostKey );
 
     case KIGIT_FAILURE::KNOWN_HOSTS_UNREADABLE:
         return wxString::Format( _( "The known hosts file %s has a line that could not be read. Fix or remove that "
@@ -384,14 +383,11 @@ wxString summaryFor( KIGIT_FAILURE aKind, const KIGIT_AUTH_ATTEMPT& aAuth, const
     case KIGIT_FAILURE::PUSH_NOT_FAST_FORWARD:
         return _( "The remote has changes you do not have yet. Get changes first, then push again." );
 
-    case KIGIT_FAILURE::CANCELLED:
-        return _( "Cancelled." );
+    case KIGIT_FAILURE::CANCELLED: return _( "Cancelled." );
 
-    case KIGIT_FAILURE::HOST_KEY_UNVERIFIED:
-        return aContext.hostKeyRefusal;
+    case KIGIT_FAILURE::HOST_KEY_UNVERIFIED: return aContext.hostKeyRefusal;
 
-    case KIGIT_FAILURE::OTHER:
-        break;
+    case KIGIT_FAILURE::OTHER: break;
     }
 
     const wxString remote = aContext.remoteName.IsEmpty() ? host : aContext.remoteName;
@@ -506,7 +502,10 @@ bool KIGIT::IsLocalNetworkHost( const wxString& aHost )
     {
         // Only the first group decides fc00::/7 and fe80::/10
         const std::string first = host.substr( 0, host.find( ':' ) );
-        const auto        isHex = []( unsigned char c ) { return std::isxdigit( c ) != 0; };
+        const auto        isHex = []( unsigned char c )
+        {
+            return std::isxdigit( c ) != 0;
+        };
 
         if( first.size() > 4 || !std::all_of( first.begin(), first.end(), isHex ) )
             return false;

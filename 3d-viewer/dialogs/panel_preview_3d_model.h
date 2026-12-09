@@ -39,21 +39,21 @@
 #include <math/vector3.h>
 
 // Define min and max parameter values
-#define MAX_SCALE          10000.0
-#define MAX_ROTATION       180.0
-#define MAX_OFFSET         1000.0
+#define MAX_SCALE 10000.0
+#define MAX_ROTATION 180.0
+#define MAX_OFFSET 1000.0
 
-#define SCALE_INCREMENT_FINE       0.02
-#define SCALE_INCREMENT            0.1
+#define SCALE_INCREMENT_FINE 0.02
+#define SCALE_INCREMENT 0.1
 
-#define ROTATION_INCREMENT 90      // in degrees
-#define ROTATION_INCREMENT_FINE 1  // in degrees
+#define ROTATION_INCREMENT 90     // in degrees
+#define ROTATION_INCREMENT_FINE 1 // in degrees
 
-#define OFFSET_INCREMENT_MM        0.5
-#define OFFSET_INCREMENT_MM_FINE   0.1
+#define OFFSET_INCREMENT_MM 0.5
+#define OFFSET_INCREMENT_MM_FINE 0.1
 
-#define OFFSET_INCREMENT_MIL       25.0
-#define OFFSET_INCREMENT_MIL_FINE  5.0
+#define OFFSET_INCREMENT_MIL 25.0
+#define OFFSET_INCREMENT_MIL_FINE 5.0
 
 wxDECLARE_EVENT( wxCUSTOM_PANEL_SHOWN_EVENT, wxCommandEvent );
 
@@ -66,15 +66,15 @@ class BOARD;
 class BOARD_ADAPTER;
 class FOOTPRINT;
 class PCB_3D_BODY;
-#if defined(__linux__) || defined(__FreeBSD__)
+#if defined( __linux__ ) || defined( __FreeBSD__ )
 class SPNAV_VIEWER_PLUGIN;
 #else
 class NL_FOOTPRINT_PROPERTIES_PLUGIN;
 #endif
 
-#define PANEL_PREVIEW_3D_MODEL_ID  wxID_HIGHEST + 1244
+#define PANEL_PREVIEW_3D_MODEL_ID wxID_HIGHEST + 1244
 
-class PANEL_PREVIEW_3D_MODEL: public TOOLS_HOLDER, public PANEL_PREVIEW_3D_MODEL_BASE
+class PANEL_PREVIEW_3D_MODEL : public TOOLS_HOLDER, public PANEL_PREVIEW_3D_MODEL_BASE
 {
 public:
     PANEL_PREVIEW_3D_MODEL( wxWindow* aParent, PCB_BASE_FRAME* aFrame, FOOTPRINT* aFootprint,
@@ -91,7 +91,7 @@ public:
     wxWindow* GetToolCanvas() const override { return m_previewPane; }
 
     BOARD_ADAPTER& GetAdapter() { return m_boardAdapter; }
-    CAMERA& GetCurrentCamera() { return m_currentCamera; }
+    CAMERA&        GetCurrentCamera() { return m_currentCamera; }
 
     /**
      * Set the currently selected index in the model list so that the scale/rotation/offset
@@ -116,23 +116,29 @@ public:
     void SetExtrusionTransformMode( PCB_3D_BODY* aBody );
 
 private:
-    enum class ALIGN_STATE { IDLE, PICK_MODEL, PICK_FOOTPRINT, SOLVED };
+    enum class ALIGN_STATE
+    {
+        IDLE,
+        PICK_MODEL,
+        PICK_FOOTPRINT,
+        SOLVED
+    };
 
-    void onAlign( wxCommandEvent& aEvent ) override;
-    void onAlignUpdateUI( wxUpdateUIEvent& aEvent ) override;
-    void onAlignKey( wxKeyEvent& aEvent );
-    void onAlignAnimation( wxTimerEvent& aEvent );
-    void tickAlignmentAnimation();
-    bool canAlign() const;
-    bool pickAlignment( const RAY& aRay );
-    void hoverAlignment( const std::optional<RAY>& aRay );
+    void            onAlign( wxCommandEvent& aEvent ) override;
+    void            onAlignUpdateUI( wxUpdateUIEvent& aEvent ) override;
+    void            onAlignKey( wxKeyEvent& aEvent );
+    void            onAlignAnimation( wxTimerEvent& aEvent );
+    void            tickAlignmentAnimation();
+    bool            canAlign() const;
+    bool            pickAlignment( const RAY& aRay );
+    void            hoverAlignment( const std::optional<RAY>& aRay );
     const S3DMODEL* alignmentModel();
-    void dismissAlignmentInfoBar();
-    void cancelAlignment();
-    void restoreAlignmentView();
-    void stopPicking();
-    void refreshAlignmentView();
-    void applyAlignment();
+    void            dismissAlignmentInfoBar();
+    void            cancelAlignment();
+    void            restoreAlignmentView();
+    void            stopPicking();
+    void            refreshAlignmentView();
+    void            applyAlignment();
 
     /** Region under the ray, as an index into m_alignRegions. */
     std::optional<size_t> alignmentRegionAt( const RAY& aRay );
@@ -163,34 +169,16 @@ private:
      */
     void updateOrientation( wxCommandEvent& event ) override;
 
-	void onMouseWheelScale( wxMouseEvent& event ) override;
-	void onMouseWheelRot( wxMouseEvent& event ) override;
-	void onMouseWheelOffset( wxMouseEvent& event ) override;
+    void onMouseWheelScale( wxMouseEvent& event ) override;
+    void onMouseWheelRot( wxMouseEvent& event ) override;
+    void onMouseWheelOffset( wxMouseEvent& event ) override;
 
-	void onIncrementRot( wxSpinEvent& event ) override
-    {
-        doIncrementRotation( event, 1.0 );
-    }
-	void onDecrementRot( wxSpinEvent& event ) override
-    {
-        doIncrementRotation( event, -1.0 );
-    }
-	void onIncrementScale( wxSpinEvent& event ) override
-    {
-        doIncrementScale( event, 1.0 );
-    }
-	void onDecrementScale( wxSpinEvent& event ) override
-    {
-        doIncrementScale( event, -1.0 );
-    }
-	void onIncrementOffset( wxSpinEvent& event ) override
-    {
-        doIncrementOffset( event, 1.0 );
-    }
-	void onDecrementOffset( wxSpinEvent& event ) override
-    {
-        doIncrementOffset( event, -1.0 );
-    }
+    void onIncrementRot( wxSpinEvent& event ) override { doIncrementRotation( event, 1.0 ); }
+    void onDecrementRot( wxSpinEvent& event ) override { doIncrementRotation( event, -1.0 ); }
+    void onIncrementScale( wxSpinEvent& event ) override { doIncrementScale( event, 1.0 ); }
+    void onDecrementScale( wxSpinEvent& event ) override { doIncrementScale( event, -1.0 ); }
+    void onIncrementOffset( wxSpinEvent& event ) override { doIncrementOffset( event, 1.0 ); }
+    void onDecrementOffset( wxSpinEvent& event ) override { doIncrementOffset( event, -1.0 ); }
 
     void onOpacitySlider( wxCommandEvent& event ) override;
 
@@ -218,22 +206,22 @@ private:
     // Useful for 3D model placement
     void setBodyStyleView( wxCommandEvent& event ) override;
 
-	void View3DLeft( wxCommandEvent& event [[maybe_unused]] ) override
+    void View3DLeft( wxCommandEvent& event [[maybe_unused]] ) override
     {
         m_previewPane->SetView3D( VIEW3D_TYPE::VIEW3D_LEFT );
     }
 
-	void View3DFront( wxCommandEvent& event [[maybe_unused]] ) override
+    void View3DFront( wxCommandEvent& event [[maybe_unused]] ) override
     {
         m_previewPane->SetView3D( VIEW3D_TYPE::VIEW3D_FRONT );
     }
 
-	void View3DTop( wxCommandEvent& event [[maybe_unused]] ) override
+    void View3DTop( wxCommandEvent& event [[maybe_unused]] ) override
     {
         m_previewPane->SetView3D( VIEW3D_TYPE::VIEW3D_TOP );
     }
 
-	void View3DUpdate( wxCommandEvent& event [[maybe_unused]] ) override
+    void View3DUpdate( wxCommandEvent& event [[maybe_unused]] ) override
     {
         cancelAlignment();
         m_previewPane->ReloadRequest();
@@ -242,17 +230,17 @@ private:
 
     void View3DSettings( wxCommandEvent& event ) override;
 
-	void View3DRight( wxCommandEvent& event [[maybe_unused]] ) override
+    void View3DRight( wxCommandEvent& event [[maybe_unused]] ) override
     {
         m_previewPane->SetView3D( VIEW3D_TYPE::VIEW3D_RIGHT );
     }
 
-	void View3DBack( wxCommandEvent& event [[maybe_unused]] ) override
+    void View3DBack( wxCommandEvent& event [[maybe_unused]] ) override
     {
         m_previewPane->SetView3D( VIEW3D_TYPE::VIEW3D_BACK );
     }
 
-	void View3DBottom( wxCommandEvent& event [[maybe_unused]] ) override
+    void View3DBottom( wxCommandEvent& event [[maybe_unused]] ) override
     {
         m_previewPane->SetView3D( VIEW3D_TYPE::VIEW3D_BOTTOM );
     }
@@ -262,34 +250,34 @@ private:
     void syncLocalEmbeddedFiles();
 
 private:
-    PCB_BASE_FRAME*          m_parentFrame;
-    EDA_3D_CANVAS*           m_previewPane;
-    WX_INFOBAR*              m_infobar;
-    WX_INFOBAR*              m_alignmentInfoBar;
-    BOARD_ADAPTER            m_boardAdapter;
-    CAMERA&                  m_currentCamera;
-    TRACK_BALL               m_trackBallCamera;
+    PCB_BASE_FRAME* m_parentFrame;
+    EDA_3D_CANVAS*  m_previewPane;
+    WX_INFOBAR*     m_infobar;
+    WX_INFOBAR*     m_alignmentInfoBar;
+    BOARD_ADAPTER   m_boardAdapter;
+    CAMERA&         m_currentCamera;
+    TRACK_BALL      m_trackBallCamera;
 
-    BOARD*                   m_dummyBoard;
-    FOOTPRINT*               m_dummyFootprint;
+    BOARD*     m_dummyBoard;
+    FOOTPRINT* m_dummyFootprint;
 
     std::vector<FP_3DMODEL>* m_parentModelList;
-    int                      m_selected;            /// Index into m_parentInfoList
+    int                      m_selected; /// Index into m_parentInfoList
 
-    ALIGN_STATE m_alignState = ALIGN_STATE::IDLE;
-    bool m_alignUpdating = false;
-    std::optional<std::bitset<LAYER_3D_END>> m_alignLayers;
-    std::optional<bool> m_alignBodyShown;
-    std::vector<MODEL_ALIGN::REGION> m_alignRegions;
-    std::vector<MODEL_ALIGN::ALIGN_SOLUTION> m_alignSolutions;
-    const S3DMODEL* m_alignGeometry = nullptr;
+    ALIGN_STATE                                   m_alignState = ALIGN_STATE::IDLE;
+    bool                                          m_alignUpdating = false;
+    std::optional<std::bitset<LAYER_3D_END>>      m_alignLayers;
+    std::optional<bool>                           m_alignBodyShown;
+    std::vector<MODEL_ALIGN::REGION>              m_alignRegions;
+    std::vector<MODEL_ALIGN::ALIGN_SOLUTION>      m_alignSolutions;
+    const S3DMODEL*                               m_alignGeometry = nullptr;
     std::map<std::array<unsigned int, 2>, size_t> m_alignTriangleRegions;
-    size_t m_alignSeed = 0;
-    size_t m_alignSolution = 0;
+    size_t                                        m_alignSeed = 0;
+    size_t                                        m_alignSolution = 0;
 
-    std::vector<SFVEC3F> m_alignFaceTriangles;  ///< Picked face, kept until the move finishes.
+    std::vector<SFVEC3F>  m_alignFaceTriangles; ///< Picked face, kept until the move finishes.
     std::optional<size_t> m_alignHoverRegion;
-    const PAD* m_alignHoverPad = nullptr;
+    const PAD*            m_alignHoverPad = nullptr;
 
     wxTimer  m_alignAnimTimer;
     int64_t  m_alignAnimStart = 0;
@@ -298,20 +286,20 @@ private:
     VECTOR3D m_alignAnimRotation;
     VECTOR3D m_alignAnimOffset;
     bool     m_alignAnimating = false;
-    size_t   m_dummySelectedModel = std::numeric_limits<size_t>::max();  ///< Selected model in the dummy footprint.
+    size_t   m_dummySelectedModel = std::numeric_limits<size_t>::max(); ///< Selected model in the dummy footprint.
 
-    EDA_UNITS                m_userUnits;
-    PCB_3D_BODY*             m_extrudedBody = nullptr;
-    EMBEDDED_FILES*          m_localEmbeddedFiles = nullptr;
+    EDA_UNITS       m_userUnits;
+    PCB_3D_BODY*    m_extrudedBody = nullptr;
+    EMBEDDED_FILES* m_localEmbeddedFiles = nullptr;
 
     /// The 3d viewer Render initial settings (must be saved and restored)
-    EDA_3D_VIEWER_SETTINGS::RENDER_SETTINGS          m_initialRender;
+    EDA_3D_VIEWER_SETTINGS::RENDER_SETTINGS m_initialRender;
 
-#if defined(__linux__) || defined(__FreeBSD__)
+#if defined( __linux__ ) || defined( __FreeBSD__ )
     std::unique_ptr<SPNAV_VIEWER_PLUGIN> m_spaceMouse;
 #else
-    std::unique_ptr<NL_FOOTPRINT_PROPERTIES_PLUGIN>  m_spaceMouse;
+    std::unique_ptr<NL_FOOTPRINT_PROPERTIES_PLUGIN> m_spaceMouse;
 #endif
 };
 
-#endif  // PANEL_PREVIEW_3D_MODEL_H
+#endif // PANEL_PREVIEW_3D_MODEL_H

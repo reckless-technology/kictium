@@ -58,8 +58,7 @@ void COMBINED_UTILITY::printUsage( char* name, std::ostream& os ) const
 
     os << "Usage: " << name << " [-h] [-l] [TOOL [TOOL_OPTIONS]]" << std::endl;
 
-    os << "  -h      show this message and exit." << std::endl
-       << "  -l      print known tools and exit." << std::endl;
+    os << "  -h      show this message and exit." << std::endl << "  -l      print known tools and exit." << std::endl;
 
     os << std::endl;
     os << "Known tools: " << std::endl;

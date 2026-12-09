@@ -57,8 +57,7 @@ public:
 
     // The base implementations build ROUTER_PREVIEW_ITEMs and touch the GAL view, which do
     // not exist in headless sessions; skip display entirely there.
-    void DisplayItem( const PNS::ITEM* aItem, int aClearance, bool aEdit = false,
-                      int aFlags = 0 ) override
+    void DisplayItem( const PNS::ITEM* aItem, int aClearance, bool aEdit = false, int aFlags = 0 ) override
     {
         if( !m_view )
             return;

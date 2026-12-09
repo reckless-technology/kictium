@@ -23,8 +23,8 @@
 
 #include <windows.h>
 
-HRESULT RegisterInprocServer( PCWSTR aPszModule, const CLSID& aClsid, PCWSTR aPszFriendlyName,
-                              PCWSTR aPszThreadModel, const GUID& aAppId );
+HRESULT RegisterInprocServer( PCWSTR aPszModule, const CLSID& aClsid, PCWSTR aPszFriendlyName, PCWSTR aPszThreadModel,
+                              const GUID& aAppId );
 
 
 HRESULT UnregisterInprocServer( PCWSTR aPszModule, const CLSID& aClsid, const GUID& aAppId );

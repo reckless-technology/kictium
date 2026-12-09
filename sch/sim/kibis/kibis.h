@@ -89,13 +89,15 @@ public:
     };
 
     // Check function if using waveform data
-    virtual bool Check( const IbisWaveform* aRisingWf [[maybe_unused]], const IbisWaveform* aFallingWf [[maybe_unused]] ) const
+    virtual bool Check( const IbisWaveform* aRisingWf [[maybe_unused]],
+                        const IbisWaveform* aFallingWf [[maybe_unused]] ) const
     {
         return true;
     };
 
     // Check function if using ramp data
-    virtual bool Check( const dvdtTypMinMax& aRisingRp [[maybe_unused]], const dvdtTypMinMax& aFallingRp [[maybe_unused]] ) const
+    virtual bool Check( const dvdtTypMinMax& aRisingRp [[maybe_unused]],
+                        const dvdtTypMinMax& aFallingRp [[maybe_unused]] ) const
     {
         return true;
     };
@@ -138,7 +140,7 @@ public:
 
     double m_bitrate = 10e6;
     double m_delay = 0;
-    int m_bits = 10;
+    int    m_bits = 10;
 
     std::vector<std::pair<int, double>> GenerateBitSequence() const override;
     bool Check( const IbisWaveform* aRisingWf, const IbisWaveform* aFallingWf ) const override;
@@ -214,13 +216,13 @@ enum class KIBIS_ACCURACY
 class KIBIS_PARAMETER
 {
 public:
-    IBIS_CORNER    m_Rpin = IBIS_CORNER::TYP;
-    IBIS_CORNER    m_Lpin = IBIS_CORNER::TYP;
-    IBIS_CORNER    m_Cpin = IBIS_CORNER::TYP;
-    IBIS_CORNER    m_Ccomp = IBIS_CORNER::TYP;
-    IBIS_CORNER    m_supply = IBIS_CORNER::TYP;
+    IBIS_CORNER     m_Rpin = IBIS_CORNER::TYP;
+    IBIS_CORNER     m_Lpin = IBIS_CORNER::TYP;
+    IBIS_CORNER     m_Cpin = IBIS_CORNER::TYP;
+    IBIS_CORNER     m_Ccomp = IBIS_CORNER::TYP;
+    IBIS_CORNER     m_supply = IBIS_CORNER::TYP;
     KIBIS_WAVEFORM* m_waveform = nullptr;
-    KIBIS_ACCURACY m_accuracy = KIBIS_ACCURACY::LEVEL_2;
+    KIBIS_ACCURACY  m_accuracy = KIBIS_ACCURACY::LEVEL_2;
 
     void SetCornerFromString( IBIS_CORNER& aCorner, const std::string& aString );
 };
@@ -267,8 +269,8 @@ class KIBIS_MODEL : public KIBIS_BASE
 public:
     KIBIS_MODEL( KIBIS& aTopLevel, const IbisModel& aSource, IbisParser& aParser );
 
-    std::string        m_name;
-    std::string        m_description;
+    std::string     m_name;
+    std::string     m_description;
     IBIS_MODEL_TYPE m_type = IBIS_MODEL_TYPE::UNDEFINED;
     /* The Polarity, Enable, Vinl, Vinh, Vmeas, Cref, Rref, and Vref subparameters are optional. */
     /* the default values of Vinl = 0.8 V and Vinh = 2.0 V are assumed. */
@@ -303,9 +305,9 @@ public:
     std::vector<KIBIS_SUBMODEL> m_submodels;
 
     // m_series for Series models, m_seriesOn/m_seriesOff for Series_switch.
-    IbisSeriesData              m_series;
-    IbisSeriesData              m_seriesOn;
-    IbisSeriesData              m_seriesOff;
+    IbisSeriesData m_series;
+    IbisSeriesData m_seriesOn;
+    IbisSeriesData m_seriesOff;
 
     /** @brief Return true if the model has a pulldown transistor */
     bool HasPulldown() const;
@@ -330,9 +332,9 @@ public:
 
     /** @brief Emit the two-port Series die.  aGate gates one arm of a
      *  Series_switch ("SW_STATE" or "(1 - SW_STATE)"); empty for plain Series. */
-    std::string SpiceSeriesDie( const KIBIS_PARAMETER& aParam, int aIndex,
-                                const std::string& aPort1, const std::string& aPort2,
-                                const IbisSeriesData& aData, const std::string& aGate ) const;
+    std::string SpiceSeriesDie( const KIBIS_PARAMETER& aParam, int aIndex, const std::string& aPort1,
+                                const std::string& aPort2, const IbisSeriesData& aData,
+                                const std::string& aGate ) const;
 
     /** @brief Create waveform pairs
      *
@@ -420,9 +422,8 @@ public:
      *  @param aPair @see waveformPairs()
      *  @param aParam Parameters
      */
-    void getKuKdOneWaveform( KIBIS_MODEL&                                   aModel,
-                             const std::pair<IbisWaveform*, IbisWaveform*>& aPair,
-                             const KIBIS_PARAMETER&                         aParam );
+    void getKuKdOneWaveform( KIBIS_MODEL& aModel, const std::pair<IbisWaveform*, IbisWaveform*>& aPair,
+                             const KIBIS_PARAMETER& aParam );
 
     /** @brief Update m_Ku, m_Kd using with two waveform inputs
      *
@@ -432,10 +433,8 @@ public:
      *  @param aPair2 @see waveformPairs()
      *  @param aParam Parameters
      */
-    void getKuKdTwoWaveforms( KIBIS_MODEL&                                   aModel,
-                              const std::pair<IbisWaveform*, IbisWaveform*>& aPair1,
-                              const std::pair<IbisWaveform*, IbisWaveform*>& aPair2,
-                              const KIBIS_PARAMETER&                         aParam );
+    void getKuKdTwoWaveforms( KIBIS_MODEL& aModel, const std::pair<IbisWaveform*, IbisWaveform*>& aPair1,
+                              const std::pair<IbisWaveform*, IbisWaveform*>& aPair2, const KIBIS_PARAMETER& aParam );
 
     /** @brief Update m_Ku, m_Kd using with two waveform inputs
      *
@@ -447,8 +446,7 @@ public:
      *
      *  @return A multiline string with spice directives
      */
-    std::string KuKdDriver( KIBIS_MODEL&                                   aModel,
-                            const std::pair<IbisWaveform*, IbisWaveform*>& aPair,
+    std::string KuKdDriver( KIBIS_MODEL& aModel, const std::pair<IbisWaveform*, IbisWaveform*>& aPair,
                             const KIBIS_PARAMETER& aParam, int aIndex );
 
     /** @brief Generate the spice directive to simulate the die for Ku/Kd estimation
@@ -480,8 +478,7 @@ public:
 
     /** @brief Partner pin from [Series Pin Mapping], or nullptr.  Model name
      *  and switch-group label come back via the out-params. */
-    KIBIS_PIN* SeriesPartner( std::string* aModelName = nullptr,
-                              std::string* aGroupName = nullptr ) const;
+    KIBIS_PIN* SeriesPartner( std::string* aModelName = nullptr, std::string* aGroupName = nullptr ) const;
 };
 
 struct KIBIS_SERIES_PAIR
@@ -503,8 +500,8 @@ public:
     /** @brief Name of the manufacturer */
     std::string m_manufacturer;
 
-    std::vector<KIBIS_PIN>          m_pins;
-    std::vector<KIBIS_SERIES_PAIR>  m_seriesPinMappings;
+    std::vector<KIBIS_PIN>         m_pins;
+    std::vector<KIBIS_SERIES_PAIR> m_seriesPinMappings;
 
     /** @brief Get a pin by its number ( 1, 2, A1, A2, ... )
      *
@@ -520,8 +517,7 @@ public:
     /** @brief Constructor for unitialized KIBIS members */
     KIBIS() :
             KIBIS_BASE( this, nullptr ),
-            m_file( *this )
-    {};
+            m_file( *this ) {};
 
     KIBIS( const std::string& aFileName, REPORTER* aReporter = nullptr );
 

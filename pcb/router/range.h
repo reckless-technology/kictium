@@ -22,27 +22,25 @@
 #ifndef __RANGE_H
 #define __RANGE_H
 
-template<class T>
+template <class T>
 class RANGE
 {
 public:
     RANGE( T aMin, T aMax ) :
-        m_min( aMin ),
-        m_max( aMax ),
-        m_defined( true ) {}
-
-    RANGE():
-        m_defined( false ) {}
-
-    T MinV() const
+            m_min( aMin ),
+            m_max( aMax ),
+            m_defined( true )
     {
-        return m_min;
     }
 
-    T MaxV() const
+    RANGE() :
+            m_defined( false )
     {
-        return m_max;
     }
+
+    T MinV() const { return m_min; }
+
+    T MaxV() const { return m_max; }
 
     void Set( T aMin, T aMax ) const
     {
@@ -73,7 +71,7 @@ public:
         return aValue >= m_min && aValue <= m_max;
     }
 
-    bool Overlaps ( const RANGE<T>& aOther ) const
+    bool Overlaps( const RANGE<T>& aOther ) const
     {
         if( !m_defined || !aOther.m_defined )
             return true;
@@ -81,13 +79,10 @@ public:
         return m_max >= aOther.m_min && m_min <= aOther.m_max;
     }
 
-    bool Defined() const
-    {
-        return m_defined;
-    }
+    bool Defined() const { return m_defined; }
 
 private:
-    T m_min, m_max;
+    T    m_min, m_max;
     bool m_defined;
 };
 

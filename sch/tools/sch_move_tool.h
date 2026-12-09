@@ -64,7 +64,7 @@ public:
     };
 
     SCH_MOVE_TOOL();
-    ~SCH_MOVE_TOOL() override { }
+    ~SCH_MOVE_TOOL() override {}
 
     /// @copydoc TOOL_INTERACTIVE::Init()
     bool Init() override;
@@ -100,11 +100,10 @@ private:
     /// Connected items with no wire are included (as there is no wire to adjust for the drag).
     /// Connected wires are included with any un-connected ends flagged (STARTPOINT or ENDPOINT).
     void getConnectedItems( SCH_ITEM* aOriginalItem, const VECTOR2I& aPoint, EDA_ITEMS& aList );
-    void getConnectedDragItems( SCH_COMMIT* aCommit, SCH_ITEM* fixed, const VECTOR2I& selected,
-                                EDA_ITEMS& aList );
+    void getConnectedDragItems( SCH_COMMIT* aCommit, SCH_ITEM* fixed, const VECTOR2I& selected, EDA_ITEMS& aList );
 
-    void orthoLineDrag( SCH_COMMIT* aCommit, SCH_LINE* line, const VECTOR2I& splitDelta,
-                        int& xBendCount, int& yBendCount, const EE_GRID_HELPER& grid );
+    void orthoLineDrag( SCH_COMMIT* aCommit, SCH_LINE* line, const VECTOR2I& splitDelta, int& xBendCount,
+                        int& yBendCount, const EE_GRID_HELPER& grid );
 
     void moveSelectionToSheet( SCH_SELECTION& aSelection, SCH_SHEET* aTarget, SCH_COMMIT* aCommit );
 
@@ -125,9 +124,8 @@ private:
     SCH_SELECTION& prepareSelection( bool& aUnselect );
 
     /// Refresh selection traits (sheet pins, graphic items, etc.)
-    void refreshSelectionTraits( const SCH_SELECTION& aSelection, bool& aHasSheetPins,
-                                 bool& aHasGraphicItems, bool& aHasNonGraphicItems,
-                                 bool& aIsGraphicsOnly );
+    void refreshSelectionTraits( const SCH_SELECTION& aSelection, bool& aHasSheetPins, bool& aHasGraphicItems,
+                                 bool& aHasNonGraphicItems, bool& aIsGraphicsOnly );
 
     /// Restore the original geometry and restart with the requested move mode
     void restartMoveOperation( const TOOL_EVENT& aEvent, SCH_SELECTION& aSelection, SCH_COMMIT* aCommit,
@@ -145,27 +143,24 @@ private:
     void setupItemsForDrag( SCH_SELECTION& aSelection, SCH_COMMIT* aCommit );
 
     /// Setup items for move operation, marking dangling ends
-    void setupItemsForMove( SCH_SELECTION& aSelection,
-                            std::vector<DANGLING_END_ITEM>& aInternalPoints );
+    void setupItemsForMove( SCH_SELECTION& aSelection, std::vector<DANGLING_END_ITEM>& aInternalPoints );
 
     /// Find the target sheet for dropping items (if any)
-    SCH_SHEET* findTargetSheet( const SCH_SELECTION& aSelection, const VECTOR2I& aCursorPos,
-                                bool aHasSheetPins, bool aIsGraphicsOnly, bool aCtrlDown );
+    SCH_SHEET* findTargetSheet( const SCH_SELECTION& aSelection, const VECTOR2I& aCursorPos, bool aHasSheetPins,
+                                bool aIsGraphicsOnly, bool aCtrlDown );
 
     /// True when dropping the selection into aTargetSheet would make a sheet its own descendant
     bool dropWouldRecurse( const SCH_SELECTION& aSelection, const SCH_SHEET* aTargetSheet );
 
     /// Perform the actual move of items by delta, handling split moves and orthogonal dragging
-    void performItemMove( SCH_SELECTION& aSelection, const VECTOR2I& aDelta,
-                          SCH_COMMIT* aCommit, int& aXBendCount, int& aYBendCount,
-                          const EE_GRID_HELPER& aGrid );
+    void performItemMove( SCH_SELECTION& aSelection, const VECTOR2I& aDelta, SCH_COMMIT* aCommit, int& aXBendCount,
+                          int& aYBendCount, const EE_GRID_HELPER& aGrid );
 
     /// Slide a group of dragged sheet pins along the sheet border so they keep their spacing.
     void spreadMovingSheetPinGroups( const SCH_SELECTION& aSelection );
 
     /// Handle tool action events during the move operation
-    bool handleMoveToolActions( const TOOL_EVENT* aEvent, SCH_COMMIT* aCommit,
-                                const SCH_SELECTION& aSelection );
+    bool handleMoveToolActions( const TOOL_EVENT* aEvent, SCH_COMMIT* aCommit, const SCH_SELECTION& aSelection );
 
     /// Update stored positions after transformations (rotation, mirroring, etc.) during move
     void updateStoredPositions( const SCH_SELECTION& aSelection );
@@ -183,23 +178,23 @@ private:
 
 private:
     /// Re-entrancy guard
-    bool                  m_inMoveTool;
+    bool m_inMoveTool;
 
     /// Flag determining if anything is being dragged right now
-    bool                  m_moveInProgress;
-    MOVE_MODE             m_mode;
+    bool      m_moveInProgress;
+    MOVE_MODE m_mode;
 
     /// Items (such as wires) which were added to the selection for a drag
-    std::vector<KIID>                   m_dragAdditions;
+    std::vector<KIID> m_dragAdditions;
 
     /// Cache of the line's original connections before dragging started
-    std::map<SCH_LINE*, EDA_ITEMS>      m_lineConnectionCache;
+    std::map<SCH_LINE*, EDA_ITEMS> m_lineConnectionCache;
 
     /// Lines added at bend points dynamically during the move
-    std::unordered_set<SCH_LINE*>       m_newDragLines;
+    std::unordered_set<SCH_LINE*> m_newDragLines;
 
     /// Lines changed by drag algorithm that weren't selected
-    std::unordered_set<SCH_LINE*>       m_changedDragLines;
+    std::unordered_set<SCH_LINE*> m_changedDragLines;
 
     /// Junctions that were hidden during the move
     struct HIDDEN_JUNCTION
@@ -211,14 +206,14 @@ private:
 
     std::vector<HIDDEN_JUNCTION> m_hiddenJunctions;
 
-    VECTOR2I              m_moveOffset;
+    VECTOR2I m_moveOffset;
 
     /// Last cursor position (needed for getModificationPoint() to avoid changes
     /// of edit reference point).
-    VECTOR2I              m_cursor;
+    VECTOR2I m_cursor;
 
-    OPT_VECTOR2I          m_anchorPos;
-    OPT_VECTOR2I          m_breakPos;
+    OPT_VECTOR2I m_anchorPos;
+    OPT_VECTOR2I m_breakPos;
 
     // A map of labels to scaling factors.  Used to scale the movement vector for labels that
     // are attached to wires which have only one end moving.

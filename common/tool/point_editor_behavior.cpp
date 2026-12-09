@@ -28,8 +28,7 @@
 #include <reference_image.h>
 
 
-void POLYGON_POINT_EDIT_BEHAVIOR::BuildForPolyOutline( EDIT_POINTS&          aPoints,
-                                                       const SHAPE_POLY_SET& aOutline )
+void POLYGON_POINT_EDIT_BEHAVIOR::BuildForPolyOutline( EDIT_POINTS& aPoints, const SHAPE_POLY_SET& aOutline )
 {
     const int cornersCount = aOutline.TotalVertices();
 
@@ -52,8 +51,7 @@ void POLYGON_POINT_EDIT_BEHAVIOR::BuildForPolyOutline( EDIT_POINTS&          aPo
         else
             aPoints.AddLine( aPoints.Point( i ), aPoints.Point( i + 1 ) );
 
-        aPoints.Line( i ).SetDragPolicy(
-                std::make_unique<POLYGON_EDGE_DRAG_POLICY>( aPoints.Line( i ), aPoints ) );
+        aPoints.Line( i ).SetDragPolicy( std::make_unique<POLYGON_EDGE_DRAG_POLICY>( aPoints.Line( i ), aPoints ) );
     }
 
     // The last missing line, connecting the last and the first polygon point
@@ -61,13 +59,12 @@ void POLYGON_POINT_EDIT_BEHAVIOR::BuildForPolyOutline( EDIT_POINTS&          aPo
                      aPoints.Point( aPoints.GetContourStartIdx( cornersCount - 1 ) ) );
 
     aPoints.Line( aPoints.LinesSize() - 1 )
-            .SetDragPolicy( std::make_unique<POLYGON_EDGE_DRAG_POLICY>(
-                    aPoints.Line( aPoints.LinesSize() - 1 ), aPoints ) );
+            .SetDragPolicy(
+                    std::make_unique<POLYGON_EDGE_DRAG_POLICY>( aPoints.Line( aPoints.LinesSize() - 1 ), aPoints ) );
 }
 
 
-void POLYGON_POINT_EDIT_BEHAVIOR::UpdatePointsFromOutline( const SHAPE_POLY_SET& aOutline,
-                                                           EDIT_POINTS&          aPoints )
+void POLYGON_POINT_EDIT_BEHAVIOR::UpdatePointsFromOutline( const SHAPE_POLY_SET& aOutline, EDIT_POINTS& aPoints )
 {
     // No size check here, as we can and will rebuild if that fails
     if( aPoints.PointsSize() != (unsigned) aOutline.TotalVertices() )
@@ -84,9 +81,8 @@ void POLYGON_POINT_EDIT_BEHAVIOR::UpdatePointsFromOutline( const SHAPE_POLY_SET&
 }
 
 
-void POLYGON_POINT_EDIT_BEHAVIOR::UpdateOutlineFromPoints( SHAPE_POLY_SET&   aOutline,
-                                                           const EDIT_POINT& aEditedPoint,
-                                                           EDIT_POINTS&      aPoints )
+void POLYGON_POINT_EDIT_BEHAVIOR::UpdateOutlineFromPoints( SHAPE_POLY_SET& aOutline, const EDIT_POINT& aEditedPoint,
+                                                           EDIT_POINTS& aPoints )
 {
     CHECK_POINT_COUNT_GE( aPoints, (unsigned) aOutline.TotalVertices() );
 
@@ -96,8 +92,7 @@ void POLYGON_POINT_EDIT_BEHAVIOR::UpdateOutlineFromPoints( SHAPE_POLY_SET&   aOu
     for( unsigned i = 0; i < aPoints.LinesSize(); ++i )
     {
         if( !isModified( aEditedPoint, aPoints.Line( i ) ) )
-            aPoints.Line( i ).SetDragPolicy(
-                    std::make_unique<POLYGON_EDGE_DRAG_POLICY>( aPoints.Line( i ), aPoints ) );
+            aPoints.Line( i ).SetDragPolicy( std::make_unique<POLYGON_EDGE_DRAG_POLICY>( aPoints.Line( i ), aPoints ) );
     }
 }
 
@@ -113,7 +108,8 @@ void POLYGON_POINT_EDIT_BEHAVIOR::RemoveNullSegmentsIfPolygonSurvives( SHAPE_POL
 }
 
 
-void POLYGON_POINT_EDIT_BEHAVIOR::FinalizeItem( EDIT_POINTS& aPoints [[maybe_unused]], COMMIT& aCommit [[maybe_unused]] )
+void POLYGON_POINT_EDIT_BEHAVIOR::FinalizeItem( EDIT_POINTS& aPoints [[maybe_unused]],
+                                                COMMIT&      aCommit [[maybe_unused]] )
 {
     RemoveNullSegmentsIfPolygonSurvives( m_polygon );
 }
@@ -136,8 +132,8 @@ bool EDA_SEGMENT_POINT_EDIT_BEHAVIOR::UpdatePoints( EDIT_POINTS& aPoints )
 }
 
 
-void EDA_SEGMENT_POINT_EDIT_BEHAVIOR::UpdateItem( const EDIT_POINT& aEditedPoint,
-                                                  EDIT_POINTS& aPoints, COMMIT& aCommit [[maybe_unused]],
+void EDA_SEGMENT_POINT_EDIT_BEHAVIOR::UpdateItem( const EDIT_POINT& aEditedPoint, EDIT_POINTS& aPoints,
+                                                  COMMIT&                 aCommit [[maybe_unused]],
                                                   std::vector<EDA_ITEM*>& aUpdatedItems [[maybe_unused]] )
 {
     CHECK_POINT_COUNT( aPoints, SEGMENT_MAX_POINTS );
@@ -210,7 +206,8 @@ bool EDA_ELLIPSE_POINT_EDIT_BEHAVIOR::UpdatePoints( EDIT_POINTS& aPoints )
 }
 
 
-void EDA_ELLIPSE_POINT_EDIT_BEHAVIOR::UpdateItem( const EDIT_POINT& aEditedPoint, EDIT_POINTS& aPoints, COMMIT& aCommit [[maybe_unused]],
+void EDA_ELLIPSE_POINT_EDIT_BEHAVIOR::UpdateItem( const EDIT_POINT& aEditedPoint, EDIT_POINTS& aPoints,
+                                                  COMMIT&                 aCommit [[maybe_unused]],
                                                   std::vector<EDA_ITEM*>& aUpdatedItems [[maybe_unused]] )
 {
     const bool   isArc = ( m_ellipse.GetShape() == SHAPE_T::ELLIPSE_ARC );
@@ -296,8 +293,8 @@ bool EDA_CIRCLE_POINT_EDIT_BEHAVIOR::UpdatePoints( EDIT_POINTS& aPoints )
 }
 
 
-void EDA_CIRCLE_POINT_EDIT_BEHAVIOR::UpdateItem( const EDIT_POINT& aEditedPoint,
-                                                 EDIT_POINTS& aPoints, COMMIT& aCommit [[maybe_unused]],
+void EDA_CIRCLE_POINT_EDIT_BEHAVIOR::UpdateItem( const EDIT_POINT& aEditedPoint, EDIT_POINTS& aPoints,
+                                                 COMMIT&                 aCommit [[maybe_unused]],
                                                  std::vector<EDA_ITEM*>& aUpdatedItems [[maybe_unused]] )
 {
     CHECK_POINT_COUNT( aPoints, CIRC_MAX_POINTS );
@@ -344,7 +341,8 @@ bool EDA_BEZIER_POINT_EDIT_BEHAVIOR::UpdatePoints( EDIT_POINTS& aPoints )
 
 
 void EDA_BEZIER_POINT_EDIT_BEHAVIOR::UpdateItem( const EDIT_POINT& aEditedPoint, EDIT_POINTS& aPoints,
-                                                 COMMIT& aCommit [[maybe_unused]], std::vector<EDA_ITEM*>& aUpdatedItems [[maybe_unused]] )
+                                                 COMMIT&                 aCommit [[maybe_unused]],
+                                                 std::vector<EDA_ITEM*>& aUpdatedItems [[maybe_unused]] )
 {
     CHECK_POINT_COUNT( aPoints, BEZIER_MAX_POINTS );
 
@@ -376,7 +374,8 @@ void EDA_BEZIER_POINT_EDIT_BEHAVIOR::UpdateItem( const EDIT_POINT& aEditedPoint,
  * Move an end point of the arc, while keeping the tangent at the other endpoint.
  */
 static void editArcEndpointKeepTangent( EDA_SHAPE& aArc, const VECTOR2I& aCenter, const VECTOR2I& aStart,
-                                        const VECTOR2I& aMid, const VECTOR2I& aEnd, const VECTOR2I& aCursor [[maybe_unused]] )
+                                        const VECTOR2I& aMid, const VECTOR2I& aEnd,
+                                        const VECTOR2I& aCursor [[maybe_unused]] )
 {
     VECTOR2I center = aCenter;
     bool     movingStart;
@@ -573,10 +572,9 @@ static void editArcCenterKeepEndpoints( EDA_SHAPE& aArc, const VECTOR2I& aCenter
 /**
  * Move an end point of the arc around the circumference.
  */
-void KI_ARC_EDIT::EditArcEndpointKeepCenter( EDA_SHAPE& aArc, const VECTOR2I& aCenter,
-                                             const VECTOR2I& aStart, const VECTOR2I& aMid [[maybe_unused]],
-                                             const VECTOR2I& aEnd, const VECTOR2I& aCursor [[maybe_unused]],
-                                             const EDA_IU_SCALE& aIuScale )
+void KI_ARC_EDIT::EditArcEndpointKeepCenter( EDA_SHAPE& aArc, const VECTOR2I& aCenter, const VECTOR2I& aStart,
+                                             const VECTOR2I& aMid [[maybe_unused]], const VECTOR2I& aEnd,
+                                             const VECTOR2I& aCursor [[maybe_unused]], const EDA_IU_SCALE& aIuScale )
 {
     // 1 mil floor in the caller's units keeps the arc non-degenerate without
     // snapping small eeschema arcs that are legitimately under 100 mils.
@@ -672,10 +670,9 @@ static void editArcEndpointKeepCenterAndRadius( EDA_SHAPE& aArc, const VECTOR2I&
 /**
  * Move the mid point of the arc, while keeping the two endpoints.
  */
-void KI_ARC_EDIT::EditArcMidKeepCenter( EDA_SHAPE& aArc, const VECTOR2I& aCenter,
-                                        const VECTOR2I& aStart, const VECTOR2I& aMid [[maybe_unused]],
-                                        const VECTOR2I& aEnd, const VECTOR2I& aCursor,
-                                        const EDA_IU_SCALE& aIuScale )
+void KI_ARC_EDIT::EditArcMidKeepCenter( EDA_SHAPE& aArc, const VECTOR2I& aCenter, const VECTOR2I& aStart,
+                                        const VECTOR2I& aMid [[maybe_unused]], const VECTOR2I& aEnd,
+                                        const VECTOR2I& aCursor, const EDA_IU_SCALE& aIuScale )
 {
     // See EditArcEndpointKeepCenter for why we use the caller's IU scale.
     int minRadius = EDA_UNIT_UTILS::Mils2IU( aIuScale, 1 );
@@ -758,7 +755,8 @@ bool EDA_ARC_POINT_EDIT_BEHAVIOR::UpdatePoints( EDIT_POINTS& aPoints )
 }
 
 
-void EDA_ARC_POINT_EDIT_BEHAVIOR::UpdateItem( const EDIT_POINT& aEditedPoint, EDIT_POINTS& aPoints, COMMIT& aCommit [[maybe_unused]],
+void EDA_ARC_POINT_EDIT_BEHAVIOR::UpdateItem( const EDIT_POINT& aEditedPoint, EDIT_POINTS& aPoints,
+                                              COMMIT&                 aCommit [[maybe_unused]],
                                               std::vector<EDA_ITEM*>& aUpdatedItems [[maybe_unused]] )
 {
     CHECK_POINT_COUNT( aPoints, 4 );
@@ -896,7 +894,8 @@ bool REFERENCE_IMAGE_POINT_EDIT_BEHAVIOR::UpdatePoints( EDIT_POINTS& aPoints )
 
 
 void REFERENCE_IMAGE_POINT_EDIT_BEHAVIOR::UpdateItem( const EDIT_POINT& aEditedPoint, EDIT_POINTS& aPoints,
-                                                      COMMIT& aCommit [[maybe_unused]], std::vector<EDA_ITEM*>& aUpdatedItems [[maybe_unused]] )
+                                                      COMMIT&                 aCommit [[maybe_unused]],
+                                                      std::vector<EDA_ITEM*>& aUpdatedItems [[maybe_unused]] )
 {
     CHECK_POINT_COUNT( aPoints, REFIMG_MAX_POINTS );
 
@@ -988,14 +987,9 @@ ARC_EDIT_MODE IncrementArcEditMode( ARC_EDIT_MODE aMode )
 {
     switch( aMode )
     {
-    case ARC_EDIT_MODE::KEEP_CENTER_ADJUST_ANGLE_RADIUS:
-        return ARC_EDIT_MODE::KEEP_CENTER_ENDS_ADJUST_ANGLE;
-    case ARC_EDIT_MODE::KEEP_CENTER_ENDS_ADJUST_ANGLE:
-        return ARC_EDIT_MODE::KEEP_ENDPOINTS_OR_START_DIRECTION;
-    case ARC_EDIT_MODE::KEEP_ENDPOINTS_OR_START_DIRECTION:
-        return ARC_EDIT_MODE::KEEP_CENTER_ADJUST_ANGLE_RADIUS;
-    default:
-        wxFAIL_MSG( "Invalid arc edit mode" );
-        return aMode;
+    case ARC_EDIT_MODE::KEEP_CENTER_ADJUST_ANGLE_RADIUS: return ARC_EDIT_MODE::KEEP_CENTER_ENDS_ADJUST_ANGLE;
+    case ARC_EDIT_MODE::KEEP_CENTER_ENDS_ADJUST_ANGLE: return ARC_EDIT_MODE::KEEP_ENDPOINTS_OR_START_DIRECTION;
+    case ARC_EDIT_MODE::KEEP_ENDPOINTS_OR_START_DIRECTION: return ARC_EDIT_MODE::KEEP_CENTER_ADJUST_ANGLE_RADIUS;
+    default: wxFAIL_MSG( "Invalid arc edit mode" ); return aMode;
     }
 }

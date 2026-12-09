@@ -17,18 +17,18 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef  EDA_VIEW_SWITCHER_H
-#define  EDA_VIEW_SWITCHER_H
+#ifndef EDA_VIEW_SWITCHER_H
+#define EDA_VIEW_SWITCHER_H
 
 #include <eda_view_switcher_base.h>
 
 
 #ifdef __WXMAC__
-    #define PRESET_SWITCH_KEY WXK_RAW_CONTROL
-    #define VIEWPORT_SWITCH_KEY WXK_ALT
+#define PRESET_SWITCH_KEY WXK_RAW_CONTROL
+#define VIEWPORT_SWITCH_KEY WXK_ALT
 #else
-    #define PRESET_SWITCH_KEY WXK_CONTROL
-    #define VIEWPORT_SWITCH_KEY WXK_SHIFT
+#define PRESET_SWITCH_KEY WXK_CONTROL
+#define VIEWPORT_SWITCH_KEY WXK_SHIFT
 #endif
 
 
@@ -57,4 +57,4 @@ protected:
     int       m_stepKey;
 };
 
-#endif    // EDA_VIEW_SWITCHER_H
+#endif // EDA_VIEW_SWITCHER_H

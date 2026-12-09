@@ -28,7 +28,8 @@
 #include "plugins/3dapi/ifsg_all.h"
 
 
-WRL1MATBINDING::WRL1MATBINDING( NAMEREGISTER* aDictionary ) : WRL1NODE( aDictionary )
+WRL1MATBINDING::WRL1MATBINDING( NAMEREGISTER* aDictionary ) :
+        WRL1NODE( aDictionary )
 {
     m_binding = WRL1_BINDING::BIND_OVERALL;
     m_Type = WRL1NODES::WRL1_MATERIALBINDING;
@@ -36,7 +37,7 @@ WRL1MATBINDING::WRL1MATBINDING( NAMEREGISTER* aDictionary ) : WRL1NODE( aDiction
 
 
 WRL1MATBINDING::WRL1MATBINDING( NAMEREGISTER* aDictionary, WRL1NODE* aParent ) :
-    WRL1NODE( aDictionary )
+        WRL1NODE( aDictionary )
 {
     m_binding = WRL1_BINDING::BIND_OVERALL;
     m_Type = WRL1NODES::WRL1_MATERIALBINDING;
@@ -106,8 +107,9 @@ bool WRL1MATBINDING::Read( WRLPROC& proc, WRL1BASE* aTopNode )
 
         if( !proc.ReadName( glob ) )
         {
-            wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                              "%s" ),
+            wxLogTrace( traceVrmlPlugin,
+                        wxT( "%s:%s:%d\n"
+                             "%s" ),
                         __FILE__, __FUNCTION__, __LINE__, proc.GetError() );
 
             return false;
@@ -119,16 +121,16 @@ bool WRL1MATBINDING::Read( WRLPROC& proc, WRL1BASE* aTopNode )
                         wxT( "%s:%s:%d\n"
                              " * [INFO] bad MaterialBinding %s (expecting keyword 'value').\n"
                              " * [INFO] file: '%s'." ),
-                        __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(),
-                        proc.GetFileName() );
+                        __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(), proc.GetFileName() );
 
             return false;
         }
 
         if( !proc.ReadName( glob ) )
         {
-            wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                              "%s" ),
+            wxLogTrace( traceVrmlPlugin,
+                        wxT( "%s:%s:%d\n"
+                             "%s" ),
                         __FILE__, __FUNCTION__, __LINE__, proc.GetError() );
 
             return false;
@@ -178,15 +180,15 @@ bool WRL1MATBINDING::Read( WRLPROC& proc, WRL1BASE* aTopNode )
         }
         else
         {
-            wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                              " * [INFO] bad MaterialBinding %s\n"
-                                              " * [INFO] file: '%s'" ),
-                        __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(),
-                        proc.GetFileName() );
+            wxLogTrace( traceVrmlPlugin,
+                        wxT( "%s:%s:%d\n"
+                             " * [INFO] bad MaterialBinding %s\n"
+                             " * [INFO] file: '%s'" ),
+                        __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(), proc.GetFileName() );
 
             m_binding = WRL1_BINDING::BIND_OVERALL;
         }
-    }   // while( true ) -- reading contents of MaterialBinding{}
+    } // while( true ) -- reading contents of MaterialBinding{}
 
     return true;
 }
@@ -194,7 +196,7 @@ bool WRL1MATBINDING::Read( WRLPROC& proc, WRL1BASE* aTopNode )
 
 SGNODE* WRL1MATBINDING::TranslateToSG( SGNODE* aParent [[maybe_unused]], WRL1STATUS* sp )
 {
-    wxCHECK_MSG ( sp, nullptr, wxT( "Bad model: no base data given." ) );
+    wxCHECK_MSG( sp, nullptr, wxT( "Bad model: no base data given." ) );
 
     sp->matbind = m_binding;
 

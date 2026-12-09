@@ -53,11 +53,19 @@ PCB_SHAPE* addSegment( BOARD& aBoard, const VECTOR2I& aStart, const VECTOR2I& aE
 
 std::unique_ptr<BOARD> roundTrip( BOARD* aBoard, const PCB_SELECTION& aSelection )
 {
-    wxString data;
+    wxString     data;
     CLIPBOARD_IO io;
     io.SetBoard( aBoard );
-    io.SetWriter( [&]( const wxString& aData ) { data = aData; } );
-    io.SetReader( [&]() { return data; } );
+    io.SetWriter(
+            [&]( const wxString& aData )
+            {
+                data = aData;
+            } );
+    io.SetReader(
+            [&]()
+            {
+                return data;
+            } );
 
     io.SaveSelection( aSelection, false );
 
@@ -66,7 +74,7 @@ std::unique_ptr<BOARD> roundTrip( BOARD* aBoard, const PCB_SELECTION& aSelection
 
     return std::unique_ptr<BOARD>( static_cast<BOARD*>( parsed ) );
 }
-}
+} // namespace
 
 
 // A constraint copies along with its objects when every participant is in the selection, and the
@@ -201,7 +209,7 @@ BOOST_AUTO_TEST_CASE( ConstraintNotCopiedWhenPartialSelection )
     board->Add( c );
 
     PCB_SELECTION selection;
-    selection.Add( a );   // only one of the two participants
+    selection.Add( a ); // only one of the two participants
 
     std::unique_ptr<BOARD> pasted = roundTrip( board.get(), selection );
 
@@ -219,17 +227,16 @@ BOOST_AUTO_TEST_CASE( FootprintEditorCopyCarriesConstraints )
     FOOTPRINT* fp = new FOOTPRINT( board.get() );
     board->Add( fp );
 
-    auto addFpSegment =
-            [&]( const VECTOR2I& aStart, const VECTOR2I& aEnd ) -> PCB_SHAPE*
-            {
-                PCB_SHAPE* seg = new PCB_SHAPE( fp, SHAPE_T::SEGMENT );
-                seg->SetStart( aStart );
-                seg->SetEnd( aEnd );
-                seg->SetLayer( F_SilkS );
-                seg->SetStroke( STROKE_PARAMS( pcbIUScale.mmToIU( 0.15 ), LINE_STYLE::SOLID ) );
-                fp->Add( seg );
-                return seg;
-            };
+    auto addFpSegment = [&]( const VECTOR2I& aStart, const VECTOR2I& aEnd ) -> PCB_SHAPE*
+    {
+        PCB_SHAPE* seg = new PCB_SHAPE( fp, SHAPE_T::SEGMENT );
+        seg->SetStart( aStart );
+        seg->SetEnd( aEnd );
+        seg->SetLayer( F_SilkS );
+        seg->SetStroke( STROKE_PARAMS( pcbIUScale.mmToIU( 0.15 ), LINE_STYLE::SOLID ) );
+        fp->Add( seg );
+        return seg;
+    };
 
     PCB_SHAPE* a = addFpSegment( { 0, 0 }, { 10 * MM, 0 } );
     PCB_SHAPE* b = addFpSegment( { 0, 5 * MM }, { 10 * MM, 6 * MM } );
@@ -240,23 +247,30 @@ BOOST_AUTO_TEST_CASE( FootprintEditorCopyCarriesConstraints )
     fp->Add( c );
 
     // Each save gets a fresh CLIPBOARD_IO; its formatter accumulates across SaveSelection calls.
-    auto fpRoundTrip =
-            [&]( const PCB_SELECTION& aSelection ) -> std::unique_ptr<FOOTPRINT>
-            {
-                wxString     data;
-                CLIPBOARD_IO io;
-                io.SetBoard( board.get() );
-                io.SetWriter( [&]( const wxString& aData ) { data = aData; } );
-                io.SetReader( [&]() { return data; } );
+    auto fpRoundTrip = [&]( const PCB_SELECTION& aSelection ) -> std::unique_ptr<FOOTPRINT>
+    {
+        wxString     data;
+        CLIPBOARD_IO io;
+        io.SetBoard( board.get() );
+        io.SetWriter(
+                [&]( const wxString& aData )
+                {
+                    data = aData;
+                } );
+        io.SetReader(
+                [&]()
+                {
+                    return data;
+                } );
 
-                io.SaveSelection( aSelection, true );
+        io.SaveSelection( aSelection, true );
 
-                BOARD_ITEM* parsed = io.Parse();
-                BOOST_REQUIRE( parsed );
-                BOOST_REQUIRE( parsed->Type() == PCB_FOOTPRINT_T );
+        BOARD_ITEM* parsed = io.Parse();
+        BOOST_REQUIRE( parsed );
+        BOOST_REQUIRE( parsed->Type() == PCB_FOOTPRINT_T );
 
-                return std::unique_ptr<FOOTPRINT>( static_cast<FOOTPRINT*>( parsed ) );
-            };
+        return std::unique_ptr<FOOTPRINT>( static_cast<FOOTPRINT*>( parsed ) );
+    };
 
     PCB_SELECTION selection;
     selection.Add( a );

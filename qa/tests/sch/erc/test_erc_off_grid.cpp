@@ -35,8 +35,8 @@
 
 BOOST_AUTO_TEST_CASE( ERCOffGridLinesAndEntriesKeepCapturedEndpoints )
 {
-    LOCALE_IO locale;
-    auto& enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
+    LOCALE_IO        locale;
+    auto&            enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
     SCOPED_SET_RESET restore( enabled, enabled );
 
     for( bool backend : { false, true } )
@@ -44,17 +44,17 @@ BOOST_AUTO_TEST_CASE( ERCOffGridLinesAndEntriesKeepCapturedEndpoints )
         BOOST_TEST_CONTEXT( "new engine=" << backend )
         {
             enabled = backend;
-            SETTINGS_MANAGER settings;
+            SETTINGS_MANAGER           settings;
             std::unique_ptr<SCHEMATIC> schematic;
             KI_TEST::LoadSchematic( settings, "unconnected_bus_entry_qa", schematic );
             SCH_SCREEN* screen = schematic->Hierarchy().front().LastScreen();
-            const int grid = schematic->Settings().m_ConnectionGridSize;
+            const int   grid = schematic->Settings().m_ConnectionGridSize;
             BOOST_REQUIRE_GT( grid, 1 );
             const auto onGrid = [grid]( const VECTOR2I& point )
             {
                 return point.x % grid == 0 && point.y % grid == 0;
             };
-            SCH_LINE* wire = nullptr;
+            SCH_LINE*           wire = nullptr;
             SCH_BUS_WIRE_ENTRY* entry = nullptr;
 
             for( SCH_ITEM* item : screen->Items() )
@@ -83,18 +83,21 @@ BOOST_AUTO_TEST_CASE( ERCOffGridLinesAndEntriesKeepCapturedEndpoints )
             const VECTOR2I entryEnd = entry->GetEnd();
             const VECTOR2I offset( 1, 1 );
             using POSITIONS = std::multiset<std::pair<int, int>>;
-            const auto position = []( const VECTOR2I& point ) { return std::pair{ point.x, point.y }; };
+            const auto position = []( const VECTOR2I& point )
+            {
+                return std::pair{ point.x, point.y };
+            };
             ERC_TESTER tester( schematic.get() );
             const auto check = [&]( const POSITIONS& wirePositions, const POSITIONS& entryPositions )
             {
                 tester.TestOffGridEndpoints();
-                POSITIONS actualWire;
-                POSITIONS actualEntry;
+                POSITIONS              actualWire;
+                POSITIONS              actualEntry;
                 std::vector<SCH_ITEM*> markers;
 
                 for( SCH_ITEM* item : screen->Items().OfType( SCH_MARKER_T ) )
                 {
-                    auto* marker = static_cast<SCH_MARKER*>( item );
+                    auto*      marker = static_cast<SCH_MARKER*>( item );
                     const auto error = std::static_pointer_cast<ERC_ITEM>( marker->GetRCItem() );
 
                     if( error->GetErrorCode() != ERCE_ENDPOINT_OFF_GRID )
@@ -143,10 +146,10 @@ BOOST_AUTO_TEST_CASE( ERCOffGridLinesAndEntriesKeepCapturedEndpoints )
 
 BOOST_AUTO_TEST_CASE( ERCOffGridExclusionsSurviveEngineChange )
 {
-    LOCALE_IO locale;
-    auto& enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
-    SCOPED_SET_RESET restore( enabled, false );
-    SETTINGS_MANAGER settings;
+    LOCALE_IO                  locale;
+    auto&                      enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
+    SCOPED_SET_RESET           restore( enabled, false );
+    SETTINGS_MANAGER           settings;
     std::unique_ptr<SCHEMATIC> schematic;
     KI_TEST::LoadSchematic( settings, "legacy_hierarchy/legacy_hierarchy", schematic );
     std::vector<SCH_SHEET_PATH> paths;
@@ -186,7 +189,7 @@ BOOST_AUTO_TEST_CASE( ERCOffGridExclusionsSurviveEngineChange )
 
         for( SCH_ITEM* item : screen->Items().OfType( SCH_MARKER_T ) )
         {
-            auto* marker = static_cast<SCH_MARKER*>( item );
+            auto*      marker = static_cast<SCH_MARKER*>( item );
             const auto error = std::static_pointer_cast<ERC_ITEM>( marker->GetRCItem() );
 
             if( error->GetErrorCode() == ERCE_ENDPOINT_OFF_GRID && error->GetMainItemID() == wire->m_Uuid )

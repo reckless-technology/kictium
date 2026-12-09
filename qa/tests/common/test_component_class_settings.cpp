@@ -59,8 +59,7 @@ BOOST_AUTO_TEST_CASE( AssignmentAffectsEquality )
 
     COMPONENT_CLASS_ASSIGNMENT_DATA assignment;
     assignment.SetComponentClass( wxS( "PowerNets" ) );
-    assignment.AddCondition( COMPONENT_CLASS_ASSIGNMENT_DATA::CONDITION_TYPE::REFERENCE, wxS( "R1" ),
-                             wxEmptyString );
+    assignment.AddCondition( COMPONENT_CLASS_ASSIGNMENT_DATA::CONDITION_TYPE::REFERENCE, wxS( "R1" ), wxEmptyString );
 
     a.AddComponentClassAssignment( assignment );
 
@@ -81,13 +80,11 @@ BOOST_AUTO_TEST_CASE( AssignmentConditionDataAffectsEquality )
 
     COMPONENT_CLASS_ASSIGNMENT_DATA assignmentA;
     assignmentA.SetComponentClass( wxS( "PowerNets" ) );
-    assignmentA.AddCondition( COMPONENT_CLASS_ASSIGNMENT_DATA::CONDITION_TYPE::REFERENCE, wxS( "R1" ),
-                              wxEmptyString );
+    assignmentA.AddCondition( COMPONENT_CLASS_ASSIGNMENT_DATA::CONDITION_TYPE::REFERENCE, wxS( "R1" ), wxEmptyString );
 
     COMPONENT_CLASS_ASSIGNMENT_DATA assignmentB;
     assignmentB.SetComponentClass( wxS( "PowerNets" ) );
-    assignmentB.AddCondition( COMPONENT_CLASS_ASSIGNMENT_DATA::CONDITION_TYPE::REFERENCE, wxS( "R2" ),
-                              wxEmptyString );
+    assignmentB.AddCondition( COMPONENT_CLASS_ASSIGNMENT_DATA::CONDITION_TYPE::REFERENCE, wxS( "R2" ), wxEmptyString );
 
     a.AddComponentClassAssignment( assignmentA );
     b.AddComponentClassAssignment( assignmentB );

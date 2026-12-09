@@ -36,17 +36,13 @@ enum class PASTE_MODE
 
 class DIALOG_PASTE_SPECIAL : public DIALOG_PASTE_SPECIAL_BASE
 {
-
 public:
     DIALOG_PASTE_SPECIAL( wxWindow* aParent, PASTE_MODE* aMode, const wxString& aDefaultRef = wxS( "?" ) );
 
     bool TransferDataToWindow() override;
     bool TransferDataFromWindow() override;
 
-    bool GetClearNets() const
-    {
-        return m_clearNetsCB->IsChecked();
-    }
+    bool GetClearNets() const { return m_clearNetsCB->IsChecked(); }
 
     void HideClearNets()
     {
@@ -60,4 +56,3 @@ protected:
 private:
     PASTE_MODE* m_mode;
 };
-

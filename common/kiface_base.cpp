@@ -39,4 +39,3 @@ void KIFACE_BASE::end_common()
 {
     m_bm.End();
 }
-

@@ -55,8 +55,7 @@ bool isBackdrillSet( const PADSTACK::DRILL_PROPS& aDrill )
 std::optional<DRILL_OPERATION> backdrillOperation( const PADSTACK::DRILL_PROPS& aDrill, DRILL_OP_KIND aKind,
                                                    const DRILL_SPAN& aSpan, BOARD_ITEM* aItem )
 {
-    if( !isBackdrillSet( aDrill ) || aDrill.start != aSpan.DrillStartLayer()
-        || aDrill.end != aSpan.DrillEndLayer() )
+    if( !isBackdrillSet( aDrill ) || aDrill.start != aSpan.DrillStartLayer() || aDrill.end != aSpan.DrillEndLayer() )
     {
         return std::nullopt;
     }
@@ -85,36 +84,34 @@ void enumerateVia( PCB_VIA* aVia, const BOARD& aBoard, const DRILL_QUERY& aQuery
 {
     const DRILL_SPAN& span = aQuery.m_Span;
 
-    auto stubLength =
-            [&]( PCB_LAYER_ID aStart, PCB_LAYER_ID aEnd ) -> std::optional<int>
-            {
-                if( aStart == UNDEFINED_LAYER || aEnd == UNDEFINED_LAYER )
-                    return std::optional<int>();
+    auto stubLength = [&]( PCB_LAYER_ID aStart, PCB_LAYER_ID aEnd ) -> std::optional<int>
+    {
+        if( aStart == UNDEFINED_LAYER || aEnd == UNDEFINED_LAYER )
+            return std::optional<int>();
 
-                const BOARD_STACKUP& stackup = aBoard.GetDesignSettings().GetStackupDescriptor();
+        const BOARD_STACKUP& stackup = aBoard.GetDesignSettings().GetStackupDescriptor();
 
-                return std::optional<int>( stackup.GetDrillDepth( aStart, aEnd ) );
-            };
+        return std::optional<int>( stackup.GetDrillDepth( aStart, aEnd ) );
+    };
 
     if( span.m_IsBackdrill )
     {
-        auto tryBackdrill =
-                [&]( const PADSTACK::DRILL_PROPS& aDrill, DRILL_OP_KIND aKind )
-                {
-                    std::optional<DRILL_OPERATION> op = backdrillOperation( aDrill, aKind, span, aVia );
+        auto tryBackdrill = [&]( const PADSTACK::DRILL_PROPS& aDrill, DRILL_OP_KIND aKind )
+        {
+            std::optional<DRILL_OPERATION> op = backdrillOperation( aDrill, aKind, span, aVia );
 
-                    if( !op )
-                        return;
+            if( !op )
+                return;
 
-                    op->m_Attribute = HOLE_ATTRIBUTE::HOLE_VIA_BACKDRILL;
-                    op->m_Orientation = ANGLE_0;
-                    op->m_Position = aVia->GetStart();
-                    op->m_StubLength = stubLength( aDrill.start, aDrill.end );
-                    // Backdrills remove the via barrel, so via surface protection is not inherited
-                    op->m_Filled = aDrill.is_filled.value_or( false );
-                    op->m_Capped = aDrill.is_capped.value_or( false );
-                    aOut.push_back( std::move( *op ) );
-                };
+            op->m_Attribute = HOLE_ATTRIBUTE::HOLE_VIA_BACKDRILL;
+            op->m_Orientation = ANGLE_0;
+            op->m_Position = aVia->GetStart();
+            op->m_StubLength = stubLength( aDrill.start, aDrill.end );
+            // Backdrills remove the via barrel, so via surface protection is not inherited
+            op->m_Filled = aDrill.is_filled.value_or( false );
+            op->m_Capped = aDrill.is_capped.value_or( false );
+            aOut.push_back( std::move( *op ) );
+        };
 
         tryBackdrill( aVia->Padstack().SecondaryDrill(), DRILL_OP_KIND::SECONDARY_DRILL );
         tryBackdrill( aVia->Padstack().TertiaryDrill(), DRILL_OP_KIND::TERTIARY_DRILL );
@@ -306,7 +303,7 @@ std::vector<DRILL_OPERATION> EnumerateDrillOperations( const BOARD& aBoard, cons
     std::vector<DRILL_OPERATION> operations;
 
     wxASSERT( IsCopperLayerLowerThan( aQuery.m_Span.BottomLayer(), aQuery.m_Span.TopLayer() )
-                || aQuery.m_Span.BottomLayer() == aQuery.m_Span.TopLayer() );
+              || aQuery.m_Span.BottomLayer() == aQuery.m_Span.TopLayer() );
 
     if( !aQuery.m_NonPlatedOnly )
     {
@@ -337,19 +334,18 @@ std::vector<DRILL_SPAN> EnumerateDrillSpans( const BOARD& aBoard, bool aPadBackd
 {
     std::set<DRILL_SPAN> unique;
 
-    auto addBackdrill =
-            [&]( const PADSTACK::DRILL_PROPS& aDrill )
-            {
-                if( isBackdrillSet( aDrill ) )
-                    unique.emplace( aDrill.start, aDrill.end, true, false );
-            };
+    auto addBackdrill = [&]( const PADSTACK::DRILL_PROPS& aDrill )
+    {
+        if( isBackdrillSet( aDrill ) )
+            unique.emplace( aDrill.start, aDrill.end, true, false );
+    };
 
     for( PCB_TRACK* track : aBoard.Tracks() )
     {
         if( track->Type() != PCB_VIA_T )
             continue;
 
-        PCB_VIA* via = static_cast<PCB_VIA*>( track );
+        PCB_VIA*     via = static_cast<PCB_VIA*>( track );
         PCB_LAYER_ID top;
         PCB_LAYER_ID bottom;
         via->LayerPair( &top, &bottom );

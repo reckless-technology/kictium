@@ -160,8 +160,7 @@ public:
         /**
          * Actual object ITERATOR
          */
-        ITERATOR( uint32_t aCurrent, uint32_t aTail, const BRD_DB& aBoard,
-                  const NEXT_FUNC_T& aNextFunc ) :
+        ITERATOR( uint32_t aCurrent, uint32_t aTail, const BRD_DB& aBoard, const NEXT_FUNC_T& aNextFunc ) :
                 m_current( aCurrent ),
                 m_tail( aTail ),
                 m_board( &aBoard ),
@@ -175,10 +174,7 @@ public:
                 m_visited.insert( m_current );
         }
 
-        const BLOCK_BASE* operator*() const
-        {
-            return m_currBlock;
-        }
+        const BLOCK_BASE* operator*() const { return m_currBlock; }
 
         ITERATOR& operator++()
         {
@@ -233,8 +229,7 @@ public:
      * @param aBoard the database to look up blocks in
      * @param aNextFunc function that takes some block and returns the key of the next block
      */
-    LL_WALKER( uint32_t aHead, uint32_t aTail, const BRD_DB& aBoard,
-               NEXT_FUNC_T aNextFunc = GetPrimaryNext ) :
+    LL_WALKER( uint32_t aHead, uint32_t aTail, const BRD_DB& aBoard, NEXT_FUNC_T aNextFunc = GetPrimaryNext ) :
             m_head( aHead ),
             m_tail( aTail ),
             m_board( aBoard ),
@@ -245,21 +240,14 @@ public:
     /**
      * Convenience constructor for linked lists in the file header.
      */
-    LL_WALKER( const FILE_HEADER::LINKED_LIST& aList, const BRD_DB& aBoard,
-               NEXT_FUNC_T aNextFunc = GetPrimaryNext ) :
+    LL_WALKER( const FILE_HEADER::LINKED_LIST& aList, const BRD_DB& aBoard, NEXT_FUNC_T aNextFunc = GetPrimaryNext ) :
             LL_WALKER( aList.m_Head, aList.m_Tail, aBoard, std::move( aNextFunc ) )
     {
     }
 
-    ITERATOR begin() const
-    {
-        return ITERATOR( m_head, m_tail, m_board, m_nextFunction );
-    }
+    ITERATOR begin() const { return ITERATOR( m_head, m_tail, m_board, m_nextFunction ); }
 
-    ITERATOR end() const
-    {
-        return ITERATOR{};
-    }
+    ITERATOR end() const { return ITERATOR{}; }
 
 private:
     uint32_t      m_head;
@@ -390,20 +378,11 @@ public:
     {
     }
 
-    void SetMismatchReporter( MISMATCH_REPORTER aReporter )
-    {
-        m_mismatchReporter = std::move( aReporter );
-    }
+    void SetMismatchReporter( MISMATCH_REPORTER aReporter ) { m_mismatchReporter = std::move( aReporter ); }
 
-    ITERATOR begin() const
-    {
-        return ITERATOR( m_walker.begin(), m_policy, &m_mismatchReporter );
-    }
+    ITERATOR begin() const { return ITERATOR( m_walker.begin(), m_policy, &m_mismatchReporter ); }
 
-    ITERATOR end() const
-    {
-        return {};
-    }
+    ITERATOR end() const { return {}; }
 
 private:
     LL_WALKER         m_walker;

@@ -30,8 +30,7 @@
 #include <lib_id.h>
 #include <wx/tokenzr.h>
 
-FOOTPRINT_INFO* FOOTPRINT_LIST::GetFootprintInfo( const wxString& aLibNickname,
-                                                  const wxString& aFootprintName )
+FOOTPRINT_INFO* FOOTPRINT_LIST::GetFootprintInfo( const wxString& aLibNickname, const wxString& aFootprintName )
 {
     if( aFootprintName.IsEmpty() )
         return nullptr;

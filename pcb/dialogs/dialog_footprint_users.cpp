@@ -95,8 +95,7 @@ public:
 
             break;
 
-        default:
-            break;
+        default: break;
         }
 
         return false;
@@ -231,18 +230,18 @@ void DIALOG_FOOTPRINT_USERS::showUsers( const FOOTPRINT_USERS_RESULT& aResult )
 {
     std::vector<FOOTPRINT_USER_MATCH> matches = aResult.m_Matches;
 
-    const auto libThenSymbolNameCmp =
-            []( const FOOTPRINT_USER_MATCH& aLeft, const FOOTPRINT_USER_MATCH& aRight )
-            {
-                const int libCmp = StrNumCmp( aLeft.m_Symbol.GetUniStringLibNickname(),
-                                              aRight.m_Symbol.GetUniStringLibNickname(), CMP_T::IGNORE_CASE );
+    const auto libThenSymbolNameCmp = []( const FOOTPRINT_USER_MATCH& aLeft, const FOOTPRINT_USER_MATCH& aRight )
+    {
+        const int libCmp = StrNumCmp( aLeft.m_Symbol.GetUniStringLibNickname(),
+                                      aRight.m_Symbol.GetUniStringLibNickname(), CMP_T::IGNORE_CASE );
 
-                if( libCmp != 0 )
-                    return libCmp < 0;
+        if( libCmp != 0 )
+            return libCmp < 0;
 
-                return StrNumCmp( aLeft.m_Symbol.GetUniStringLibItemName(),
-                                  aRight.m_Symbol.GetUniStringLibItemName(), CMP_T::IGNORE_CASE ) < 0;
-            };
+        return StrNumCmp( aLeft.m_Symbol.GetUniStringLibItemName(), aRight.m_Symbol.GetUniStringLibItemName(),
+                          CMP_T::IGNORE_CASE )
+               < 0;
+    };
 
     std::sort( matches.begin(), matches.end(), libThenSymbolNameCmp );
 
@@ -289,13 +288,13 @@ void DIALOG_FOOTPRINT_USERS::showUsers( const FOOTPRINT_USERS_RESULT& aResult )
     }
     else if( aResult.m_IsLimited )
     {
-        m_statusText->SetLabel( wxString::Format( _( "This footprint is referenced by more than %zu symbols" ),
-                                                  matches.size() ) );
+        m_statusText->SetLabel(
+                wxString::Format( _( "This footprint is referenced by more than %zu symbols" ), matches.size() ) );
     }
     else
     {
-        m_statusText->SetLabel( wxString::Format( _( "This footprint is referenced by %zu symbols" ),
-                                                  matches.size() ) );
+        m_statusText->SetLabel(
+                wxString::Format( _( "This footprint is referenced by %zu symbols" ), matches.size() ) );
     }
 
     Layout();
@@ -308,8 +307,8 @@ void DIALOG_FOOTPRINT_USERS::showLoadIndication( bool aShow, float aProgress )
 
     if( aShow )
     {
-        m_statusText->SetLabel( wxString::Format( _( "Loading symbol libraries (%d%%)..." ),
-                                                  static_cast<int>( aProgress * 100.0f ) ) );
+        m_statusText->SetLabel(
+                wxString::Format( _( "Loading symbol libraries (%d%%)..." ), static_cast<int>( aProgress * 100.0f ) ) );
     }
     else
     {
@@ -414,14 +413,9 @@ void DIALOG_FOOTPRINT_USERS::onUserRightClick( wxDataViewEvent& aEvent )
 
     switch( GetPopupMenuSelectionFromUser( menu ) )
     {
-    case OPEN_IN_SYMBOL_EDITOR:
-        openSymbolInEditor( symbolName );
-        break;
-    case COPY_SYMBOL_NAME:
-        copySymbolName( symbolName );
-        break;
-    default:
-        break;
+    case OPEN_IN_SYMBOL_EDITOR: openSymbolInEditor( symbolName ); break;
+    case COPY_SYMBOL_NAME: copySymbolName( symbolName ); break;
+    default: break;
     }
 }
 

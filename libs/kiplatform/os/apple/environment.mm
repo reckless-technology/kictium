@@ -58,8 +58,7 @@ bool KIPLATFORM::ENV::MoveToTrash( const wxString& aPath, wxString& aError )
         }
         else
         {
-            errmsg = [err.localizedFailureReason stringByAppendingFormat:@"\n\n%@",
-                      err.localizedRecoverySuggestion];
+            errmsg = [err.localizedFailureReason stringByAppendingFormat:@"\n\n%@", err.localizedRecoverySuggestion];
         }
 
         aError = wxCFStringRef::AsString( (CFStringRef) errmsg );
@@ -79,14 +78,12 @@ bool KIPLATFORM::ENV::IsNetworkPath( const wxString& aPath [[maybe_unused]] )
 
 bool KIPLATFORM::ENV::IsRemovablePath( const wxString& aPath )
 {
-    NSURL* url = [[NSURL fileURLWithPath:wxCFStringRef( aPath ).AsNSString()]
-                         URLByResolvingSymlinksInPath];
+    NSURL*    url = [[NSURL fileURLWithPath:wxCFStringRef( aPath ).AsNSString()] URLByResolvingSymlinksInPath];
     NSNumber* local = nil;
     NSNumber* removable = nil;
     NSNumber* ejectable = nil;
 
-    if( ![url getResourceValue:&local forKey:NSURLVolumeIsLocalKey error:nil]
-        || ![local boolValue] )
+    if( ![url getResourceValue:&local forKey:NSURLVolumeIsLocalKey error:nil] || ![local boolValue] )
     {
         return false;
     }
@@ -125,11 +122,12 @@ wxString KIPLATFORM::ENV::GetUserLocalDataPath()
 wxString KIPLATFORM::ENV::GetUserCachePath()
 {
     NSURL* url = [[NSFileManager defaultManager] URLForDirectory:NSCachesDirectory
-                                                 inDomain:NSUserDomainMask
-                                                 appropriateForURL:nil
-                                                 create:NO error:nil];
+                                                        inDomain:NSUserDomainMask
+                                               appropriateForURL:nil
+                                                          create:NO
+                                                           error:nil];
 
-    return wxCFStringRef::AsString( ( CFStringRef) url.path );
+    return wxCFStringRef::AsString( (CFStringRef) url.path );
 }
 
 
@@ -230,16 +228,15 @@ bool evaluatePACScript( CFURLRef aPacUrl, CFURLRef aTargetUrl, KIPLATFORM::ENV::
         dispatch_semaphore_t semaphore = dispatch_semaphore_create( 0 );
 
         NSURLSessionDataTask* task = [[NSURLSession sharedSession]
-                  dataTaskWithRequest:request
-                    completionHandler:^( NSData* data, NSURLResponse* response [[maybe_unused]], NSError* error ) {
-                        if( data && !error )
-                        {
-                            scriptString = [[NSString alloc] initWithData:data
-                                                                encoding:NSUTF8StringEncoding];
-                        }
+                dataTaskWithRequest:request
+                  completionHandler:^( NSData* data, NSURLResponse* response [[maybe_unused]], NSError* error ) {
+                    if( data && !error )
+                    {
+                        scriptString = [[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding];
+                    }
 
-                        dispatch_semaphore_signal( semaphore );
-                    }];
+                    dispatch_semaphore_signal( semaphore );
+                  }];
 
         [task resume];
 
@@ -261,8 +258,8 @@ bool evaluatePACScript( CFURLRef aPacUrl, CFURLRef aTargetUrl, KIPLATFORM::ENV::
         [scriptString autorelease];
 
         CFErrorRef error = nullptr;
-        CFArrayRef pacProxies = CFNetworkCopyProxiesForAutoConfigurationScript(
-                (__bridge CFStringRef) scriptString, aTargetUrl, &error );
+        CFArrayRef pacProxies = CFNetworkCopyProxiesForAutoConfigurationScript( (__bridge CFStringRef) scriptString,
+                                                                                aTargetUrl, &error );
 
         if( error )
         {
@@ -290,8 +287,7 @@ bool evaluatePACScript( CFURLRef aPacUrl, CFURLRef aTargetUrl, KIPLATFORM::ENV::
 } // anonymous namespace
 
 
-bool KIPLATFORM::ENV::GetProxyConfigForSettings( const wxString& aURL, CFDictionaryRef aSettings,
-                                                 PROXY_CONFIG& aCfg )
+bool KIPLATFORM::ENV::GetProxyConfigForSettings( const wxString& aURL, CFDictionaryRef aSettings, PROXY_CONFIG& aCfg )
 {
     // Background update threads (PCM, UPDATE_MANAGER) reach this function
     // from a bare std::thread that has no Cocoa autorelease pool installed.
@@ -319,8 +315,7 @@ bool KIPLATFORM::ENV::GetProxyConfigForSettings( const wxString& aURL, CFDiction
         for( CFIndex i = 0; i < CFArrayGetCount( proxies ) && !success; i++ )
         {
             CFDictionaryRef proxy = (CFDictionaryRef) CFArrayGetValueAtIndex( proxies, i );
-            CFStringRef     proxyType =
-                    (CFStringRef) CFDictionaryGetValue( proxy, kCFProxyTypeKey );
+            CFStringRef     proxyType = (CFStringRef) CFDictionaryGetValue( proxy, kCFProxyTypeKey );
 
             if( !proxyType )
                 continue;
@@ -328,8 +323,7 @@ bool KIPLATFORM::ENV::GetProxyConfigForSettings( const wxString& aURL, CFDiction
             // Handle PAC (Proxy Auto-Configuration) URLs
             if( CFEqual( proxyType, kCFProxyTypeAutoConfigurationURL ) )
             {
-                CFURLRef pacUrl = (CFURLRef) CFDictionaryGetValue( proxy,
-                                                                   kCFProxyAutoConfigurationURLKey );
+                CFURLRef pacUrl = (CFURLRef) CFDictionaryGetValue( proxy, kCFProxyAutoConfigurationURLKey );
 
                 if( pacUrl )
                     success = evaluatePACScript( pacUrl, url, aCfg );
@@ -378,7 +372,8 @@ wxString KIPLATFORM::ENV::GetAppUserModelId()
 }
 
 
-void KIPLATFORM::ENV::SetAppDetailsForWindow( wxWindow* aWindow [[maybe_unused]], const wxString& aRelaunchCommand [[maybe_unused]],
+void KIPLATFORM::ENV::SetAppDetailsForWindow( wxWindow*       aWindow [[maybe_unused]],
+                                              const wxString& aRelaunchCommand [[maybe_unused]],
                                               const wxString& aRelaunchDisplayName [[maybe_unused]] )
 {
 }

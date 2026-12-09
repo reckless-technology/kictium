@@ -32,18 +32,15 @@ JOB::JOB( const std::string& aType, bool aOutputIsDirectory ) :
         m_description(),
         m_workingOutputPath()
 {
-    m_params.emplace_back( new JOB_PARAM<wxString>( "description",
-                                                    &m_description, m_description ) );
+    m_params.emplace_back( new JOB_PARAM<wxString>( "description", &m_description, m_description ) );
 
     if( m_outputPathIsDirectory )
     {
-        m_params.emplace_back( new JOB_PARAM<wxString>( "output_dir",
-                                                        &m_outputPath, m_outputPath ) );
+        m_params.emplace_back( new JOB_PARAM<wxString>( "output_dir", &m_outputPath, m_outputPath ) );
     }
     else
     {
-        m_params.emplace_back( new JOB_PARAM<wxString>( "output_filename",
-                                                        &m_outputPath, m_outputPath ) );
+        m_params.emplace_back( new JOB_PARAM<wxString>( "output_filename", &m_outputPath, m_outputPath ) );
     }
 }
 
@@ -99,15 +96,14 @@ void PrependDirectoryToPath( wxFileName& aFileName, const wxString aDirPath )
 
 wxString JOB::ResolveOutputPath( const wxString& aPath, bool aPathIsDirectory, PROJECT* aProject ) const
 {
-    std::function<bool( wxString* )> textResolver =
-            [&]( wxString* token ) -> bool
-            {
-                if( m_titleBlock.TextVarResolver( token, aProject, INTERNAL ) )
-                    return true;
-                if( aProject )
-                    return aProject->TextVarResolver( token );
-                return false;
-            };
+    std::function<bool( wxString* )> textResolver = [&]( wxString* token ) -> bool
+    {
+        if( m_titleBlock.TextVarResolver( token, aProject, INTERNAL ) )
+            return true;
+        if( aProject )
+            return aProject->TextVarResolver( token );
+        return false;
+    };
 
     wxString outPath = ExpandPathVariables( aPath, aProject, &textResolver );
 

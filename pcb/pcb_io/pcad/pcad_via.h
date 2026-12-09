@@ -28,7 +28,8 @@ class BOARD;
 class wxString;
 class XNODE;
 
-namespace PCAD2KICAD {
+namespace PCAD2KICAD
+{
 
 // will be replaced by pad in next version ????
 class PCAD_VIA : public PCAD_PAD
@@ -37,10 +38,9 @@ public:
     PCAD_VIA( PCAD_CALLBACKS* aCallbacks, BOARD* aBoard );
     ~PCAD_VIA();
 
-    virtual void Parse( XNODE* aNode, const wxString& aDefaultUnits,
-                        const wxString& aActualConversion ) override;
+    virtual void Parse( XNODE* aNode, const wxString& aDefaultUnits, const wxString& aActualConversion ) override;
 };
 
 } // namespace PCAD2KICAD
 
-#endif    // PCAD_VIA_H
+#endif // PCAD_VIA_H

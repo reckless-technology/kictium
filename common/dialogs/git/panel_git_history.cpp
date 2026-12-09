@@ -695,8 +695,8 @@ void PANEL_GIT_HISTORY::showFileDiff( const wxString& aPath )
         return;
     }
 
-    wxString beforeLabel = m_detailParent.IsEmpty() ? _( "PARENT (none)" )
-                                                    : wxString::Format( _( "PARENT (%s)" ), m_detailParent );
+    wxString beforeLabel =
+            m_detailParent.IsEmpty() ? _( "PARENT (none)" ) : wxString::Format( _( "PARENT (%s)" ), m_detailParent );
     wxString afterLabel = wxString::Format( _( "COMMIT (%s)" ), m_detailHash );
 
     m_fileDiff->ShowFile(
@@ -954,10 +954,10 @@ void PANEL_GIT_HISTORY::onRestoreVersion( const wxString& aCommitHash )
 
     struct RESTORE_INFO
     {
-        wxString lfsMessage;
+        wxString            lfsMessage;
         KIGIT::GIT_IDENTITY identity;
-        bool     detached = false;
-        bool     loaded = false;
+        bool                detached = false;
+        bool                loaded = false;
     };
 
     auto info = std::make_shared<RESTORE_INFO>();

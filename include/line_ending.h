@@ -69,8 +69,7 @@ public:
     {
     }
 
-    LINE_ENDING( LINE_ENDING_STYLE aStyle, int aLength = 0, int aWidth = 0,
-                 int aStrokeWidth = 0 ) :
+    LINE_ENDING( LINE_ENDING_STYLE aStyle, int aLength = 0, int aWidth = 0, int aStrokeWidth = 0 ) :
             m_style( aStyle ),
             m_length( aLength ),
             m_width( aWidth ),
@@ -79,12 +78,12 @@ public:
     }
 
     LINE_ENDING_STYLE GetStyle() const { return m_style; }
-    void SetStyle( LINE_ENDING_STYLE aStyle ) { m_style = aStyle; }
+    void              SetStyle( LINE_ENDING_STYLE aStyle ) { m_style = aStyle; }
 
-    int GetLength() const { return m_length; }     ///< Along-line size. 0 = auto.
+    int  GetLength() const { return m_length; } ///< Along-line size. 0 = auto.
     void SetLength( int aLength ) { m_length = aLength; }
 
-    int GetWidth() const { return m_width; }        ///< Perpendicular size. 0 = auto.
+    int  GetWidth() const { return m_width; } ///< Perpendicular size. 0 = auto.
     void SetWidth( int aWidth ) { m_width = aWidth; }
 
     void SetUniformSize( int aSize )
@@ -97,11 +96,11 @@ public:
      * Outline stroke width.  0 = sharp/filled (default), >0 = stroked outline
      * with line shortening reduced by strokeWidth/2.
      */
-    int GetStrokeWidth() const { return m_stroke.GetWidth(); }
+    int  GetStrokeWidth() const { return m_stroke.GetWidth(); }
     void SetStrokeWidth( int aWidth ) { m_stroke.SetWidth( aWidth ); }
 
     const STROKE_PARAMS& GetStroke() const { return m_stroke; }
-    void SetStroke( const STROKE_PARAMS& aStroke ) { m_stroke = aStroke; }
+    void                 SetStroke( const STROKE_PARAMS& aStroke ) { m_stroke = aStroke; }
 
     /**
      * Return the rendered size per axis, applying auto-sizing when length or width is 0.
@@ -134,22 +133,21 @@ public:
      * @param aLineWidth
      * @param aPolygon
      */
-    void GetShapes( const VECTOR2I& aPoint, const EDA_ANGLE& aTangent,
-                    int aLineWidth, std::vector<VECTOR2I>& aPolygon ) const;
+    void GetShapes( const VECTOR2I& aPoint, const EDA_ANGLE& aTangent, int aLineWidth,
+                    std::vector<VECTOR2I>& aPolygon ) const;
 
     bool operator==( const LINE_ENDING& aOther ) const;
     bool operator!=( const LINE_ENDING& aOther ) const { return !( *this == aOther ); }
 
-    void Draw( KIGFX::GAL& aGal, const VECTOR2I& aPoint, const EDA_ANGLE& aTangent,
-               double aLineWidth, const KIGFX::COLOR4D& aColor ) const;
+    void Draw( KIGFX::GAL& aGal, const VECTOR2I& aPoint, const EDA_ANGLE& aTangent, double aLineWidth,
+               const KIGFX::COLOR4D& aColor ) const;
 
-    void Plot( PLOTTER* aPlotter, const VECTOR2I& aPoint, const EDA_ANGLE& aTangent,
-               int aLineWidth, void* aData = nullptr ) const;
+    void Plot( PLOTTER* aPlotter, const VECTOR2I& aPoint, const EDA_ANGLE& aTangent, int aLineWidth,
+               void* aData = nullptr ) const;
 
-    void Format( OUTPUTFORMATTER* aOut, const EDA_IU_SCALE& aIuScale,
-                 const char* aToken ) const;
+    void Format( OUTPUTFORMATTER* aOut, const EDA_IU_SCALE& aIuScale, const char* aToken ) const;
 
-    static wxString StyleToToken( LINE_ENDING_STYLE aStyle );
+    static wxString          StyleToToken( LINE_ENDING_STYLE aStyle );
     static LINE_ENDING_STYLE TokenToStyle( const wxString& aToken );
 
     static constexpr double DEFAULT_RATIO_LENGTH = 5.0;
@@ -169,7 +167,7 @@ public:
 
 private:
     LINE_ENDING_STYLE m_style;
-    int               m_length;         ///< Along-line axis.  0 = auto (ratio * line width).
-    int               m_width;          ///< Perpendicular axis.  0 = auto.
+    int               m_length; ///< Along-line axis.  0 = auto (ratio * line width).
+    int               m_width;  ///< Perpendicular axis.  0 = auto.
     STROKE_PARAMS     m_stroke;
 };

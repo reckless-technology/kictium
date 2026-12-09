@@ -367,16 +367,15 @@ FAB::SECTION_SET PANEL_FAB_EXPORT_CONTENT::ResolvedSections() const
 
         // Table 4 by itself only gives the schema sections
         return m_format == FAB_CONTENT_FORMAT::ODBPP
-                                       ? selected
-                                       : IPC2581::ResolveSections( IPC2581::REVISION::C, mode, selected ).m_included;
+                       ? selected
+                       : IPC2581::ResolveSections( IPC2581::REVISION::C, mode, selected ).m_included;
     }
 
     if( m_format == FAB_CONTENT_FORMAT::ODBPP )
         return OdbDefaultSections( mode );
 
     // Table 4 by itself only gives the schema sections
-    return IPC2581::ResolveSections( IPC2581::REVISION::C, mode, FAB::RecommendedOptionalSections( mode ) )
-            .m_included;
+    return IPC2581::ResolveSections( IPC2581::REVISION::C, mode, FAB::RecommendedOptionalSections( mode ) ).m_included;
 }
 
 
@@ -410,8 +409,9 @@ void PANEL_FAB_EXPORT_CONTENT::updateSummary()
 
     m_lblIncludes->SetLabel( summary );
     m_lblIncludes->SetMinSize( wxSize( -1, ( summary.Freq( '\n' ) + 1 ) * GetCharHeight() + 5 ) );
-    m_btnBomFields->Enable( sections.Contains( FAB::SECTION::BOM_AVL )
-                        || ( m_format == FAB_CONTENT_FORMAT::ODBPP && sections.Contains( FAB::SECTION::COMPONENTS ) ) );
+    m_btnBomFields->Enable(
+            sections.Contains( FAB::SECTION::BOM_AVL )
+            || ( m_format == FAB_CONTENT_FORMAT::ODBPP && sections.Contains( FAB::SECTION::COMPONENTS ) ) );
     Layout();
 
     if( GetParent() )

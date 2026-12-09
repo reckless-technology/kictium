@@ -26,9 +26,8 @@
 #include <widgets/ui_common.h>
 
 
-NET_INSPECTOR_PANEL::NET_INSPECTOR_PANEL( wxWindow* parent, EDA_BASE_FRAME* aFrame, wxWindowID id,
-                                          const wxPoint& pos, const wxSize& size, long style,
-                                          const wxString& name ) :
+NET_INSPECTOR_PANEL::NET_INSPECTOR_PANEL( wxWindow* parent, EDA_BASE_FRAME* aFrame, wxWindowID id, const wxPoint& pos,
+                                          const wxSize& size, long style, const wxString& name ) :
         wxPanel( parent, id, pos, size, style, name ),
         m_frame( aFrame )
 {
@@ -43,16 +42,16 @@ NET_INSPECTOR_PANEL::NET_INSPECTOR_PANEL( wxWindow* parent, EDA_BASE_FRAME* aFra
     m_searchCtrl->ShowCancelButton( false );
     m_searchCtrl->SetDescriptiveText( _( "Filter" ) );
     m_sizerOuter->Add( m_searchCtrl, wxGBPosition( 0, 0 ), wxGBSpan( 1, 1 ),
-                       wxEXPAND|wxALIGN_CENTER_VERTICAL|wxTOP|wxBOTTOM|wxRIGHT, 2 );
+                       wxEXPAND | wxALIGN_CENTER_VERTICAL | wxTOP | wxBOTTOM | wxRIGHT, 2 );
 
     wxStaticLine* separator = new wxStaticLine( this, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxLI_VERTICAL );
-    m_sizerOuter->Add( separator, wxGBPosition( 0, 1 ), wxGBSpan( 1, 1 ), wxEXPAND|wxTOP|wxBOTTOM|wxLEFT, 3 );
+    m_sizerOuter->Add( separator, wxGBPosition( 0, 1 ), wxGBSpan( 1, 1 ), wxEXPAND | wxTOP | wxBOTTOM | wxLEFT, 3 );
 
     m_configureBtn = new BITMAP_BUTTON( this, wxID_ANY, wxDefaultPosition, wxDefaultSize, 0 );
     m_configureBtn->SetToolTip( _( "Configure netlist inspector" ) );
     m_configureBtn->SetBitmap( KiBitmapBundle( BITMAPS::config ) );
     m_configureBtn->SetPadding( 2 );
-    m_sizerOuter->Add( m_configureBtn, wxGBPosition( 0, 2 ), wxGBSpan( 1, 1 ), wxALIGN_CENTER_VERTICAL|wxLEFT, 3 );
+    m_sizerOuter->Add( m_configureBtn, wxGBPosition( 0, 2 ), wxGBSpan( 1, 1 ), wxALIGN_CENTER_VERTICAL | wxLEFT, 3 );
 
     m_netsList = new WX_DATAVIEWCTRL( this, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxDV_MULTIPLE );
     m_netsList->SetFont( KIUI::GetDockedPaneFont( this ) );

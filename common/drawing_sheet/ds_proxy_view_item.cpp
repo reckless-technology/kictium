@@ -74,8 +74,7 @@ const BOX2I DS_PROXY_VIEW_ITEM::ViewBBox() const
 }
 
 
-void DS_PROXY_VIEW_ITEM::buildDrawList( VIEW* aView,
-                                        const std::map<wxString, wxString>* aProperties,
+void DS_PROXY_VIEW_ITEM::buildDrawList( VIEW* aView, const std::map<wxString, wxString>* aProperties,
                                         DS_DRAW_ITEM_LIST* aDrawList ) const
 {
     RENDER_SETTINGS* settings = aView->GetPainter()->GetSettings();
@@ -183,7 +182,7 @@ std::vector<TEXT_VAR_REF_KEY> DS_PROXY_VIEW_ITEM::CollectTextVarKeys() const
         if( item->GetType() != DS_DATA_ITEM::DS_TEXT )
             continue;
 
-        const DS_DATA_ITEM_TEXT* textItem = static_cast<const DS_DATA_ITEM_TEXT*>( item );
+        const DS_DATA_ITEM_TEXT*      textItem = static_cast<const DS_DATA_ITEM_TEXT*>( item );
         std::vector<TEXT_VAR_REF_KEY> itemKeys = ExtractTextVarReferences( textItem->m_TextBase );
 
         for( const TEXT_VAR_REF_KEY& ref : itemKeys )
@@ -259,7 +258,7 @@ DS_PROXY_VIEW_ITEM::~DS_PROXY_VIEW_ITEM()
 
 bool DS_PROXY_VIEW_ITEM::HitTestDrawingSheetItems( VIEW* aView, const VECTOR2I& aPosition )
 {
-    int               accuracy = (int) aView->ToWorld( 5.0 );   // five pixels at current zoom
+    int               accuracy = (int) aView->ToWorld( 5.0 ); // five pixels at current zoom
     DS_DRAW_ITEM_LIST drawList( m_iuScale, FOR_CANVAS );
 
     buildDrawList( aView, m_properties, &drawList );

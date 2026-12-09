@@ -29,29 +29,29 @@ class wxString;
 
 namespace KIPLATFORM
 {
-    namespace POLICY
+namespace POLICY
+{
+    enum class PBOOL
     {
-        enum class PBOOL
-        {
-            ENABLED,
-            DISABLED,
-            NOT_CONFIGURED
-        };
+        ENABLED,
+        DISABLED,
+        NOT_CONFIGURED
+    };
 
-        PBOOL                        GetPolicyBool( const wxString& aKey );
-        std::optional<std::uint32_t> GetPolicyEnumUInt( const wxString& aKey );
+    PBOOL                        GetPolicyBool( const wxString& aKey );
+    std::optional<std::uint32_t> GetPolicyEnumUInt( const wxString& aKey );
 
-        template <typename T>
-        std::optional<T> GetPolicyEnum( const wxString& aKey )
-        {
-            std::optional<std::uint32_t> val = GetPolicyEnumUInt( aKey );
+    template <typename T>
+    std::optional<T> GetPolicyEnum( const wxString& aKey )
+    {
+        std::optional<std::uint32_t> val = GetPolicyEnumUInt( aKey );
 
-            if( val )
-                return static_cast<T>( *val );
+        if( val )
+            return static_cast<T>( *val );
 
-            return std::nullopt;
-        }
+        return std::nullopt;
     }
-}
+} // namespace POLICY
+} // namespace KIPLATFORM
 
 #endif

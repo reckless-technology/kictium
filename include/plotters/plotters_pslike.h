@@ -32,7 +32,10 @@
 #include <plotters/pdf_outline_font.h>
 #include <math/vector3.h>
 
-namespace MARKUP { struct NODE; }
+namespace MARKUP
+{
+struct NODE;
+}
 
 /**
  * The PSLIKE_PLOTTER class is an intermediate class to handle common routines for engines
@@ -41,7 +44,7 @@ namespace MARKUP { struct NODE; }
 class PSLIKE_PLOTTER : public PLOTTER
 {
 public:
-    PSLIKE_PLOTTER( const PROJECT* aProject = nullptr) :
+    PSLIKE_PLOTTER( const PROJECT* aProject = nullptr ) :
             PLOTTER( aProject ),
             plotScaleAdjX( 1 ),
             plotScaleAdjY( 1 ),
@@ -69,18 +72,16 @@ public:
 
     // Pad routines are handled with lower level primitives
     virtual void FlashPadCircle( const VECTOR2I& aPadPos, int aDiameter, void* aData ) override;
-    virtual void FlashPadOval( const VECTOR2I& aPadPos, const VECTOR2I& aSize,
-                               const EDA_ANGLE& aPadOrient, void* aData ) override;
-    virtual void FlashPadRect( const VECTOR2I& aPadPos, const VECTOR2I& aSize,
-                               const EDA_ANGLE& aPadOrient, void* aData ) override;
-    virtual void FlashPadRoundRect( const VECTOR2I& aPadPos, const VECTOR2I& aSize,
-                                    int aCornerRadius, const EDA_ANGLE& aOrient,
-                                    void* aData ) override;
-    virtual void FlashPadCustom( const VECTOR2I& aPadPos, const VECTOR2I& aSize,
-                                 const EDA_ANGLE& aOrient, SHAPE_POLY_SET* aPolygons,
+    virtual void FlashPadOval( const VECTOR2I& aPadPos, const VECTOR2I& aSize, const EDA_ANGLE& aPadOrient,
+                               void* aData ) override;
+    virtual void FlashPadRect( const VECTOR2I& aPadPos, const VECTOR2I& aSize, const EDA_ANGLE& aPadOrient,
+                               void* aData ) override;
+    virtual void FlashPadRoundRect( const VECTOR2I& aPadPos, const VECTOR2I& aSize, int aCornerRadius,
+                                    const EDA_ANGLE& aOrient, void* aData ) override;
+    virtual void FlashPadCustom( const VECTOR2I& aPadPos, const VECTOR2I& aSize, const EDA_ANGLE& aOrient,
+                                 SHAPE_POLY_SET* aPolygons, void* aData ) override;
+    virtual void FlashPadTrapez( const VECTOR2I& aPadPos, const VECTOR2I* aCorners, const EDA_ANGLE& aPadOrient,
                                  void* aData ) override;
-    virtual void FlashPadTrapez( const VECTOR2I& aPadPos, const VECTOR2I* aCorners,
-                                 const EDA_ANGLE& aPadOrient, void* aData ) override;
     virtual void FlashRegularPolygon( const VECTOR2I& aShapePos, int aDiameter, int aCornerCount,
                                       const EDA_ANGLE& aOrient, void* aData ) override;
 
@@ -98,24 +99,11 @@ protected:
      * Even the PS uses the concat operator to simplify PDF generation (concat is everything PDF
      * has to modify the CTM. Lots of parameters, both in and out.
      */
-    void computeTextParameters( const VECTOR2I&          aPos,
-                                const wxString&          aText,
-                                const EDA_ANGLE&         aOrient,
-                                const VECTOR2I&          aSize,
-                                bool                     aMirror,
-                                enum GR_TEXT_H_ALIGN_T   aH_justify,
-                                enum GR_TEXT_V_ALIGN_T   aV_justify,
-                                int                      aWidth,
-                                bool                     aItalic,
-                                bool                     aBold,
-                                double                   *wideningFactor,
-                                double                   *ctm_a,
-                                double                   *ctm_b,
-                                double                   *ctm_c,
-                                double                   *ctm_d,
-                                double                   *ctm_e,
-                                double                   *ctm_f,
-                                double                   *heightFactor );
+    void computeTextParameters( const VECTOR2I& aPos, const wxString& aText, const EDA_ANGLE& aOrient,
+                                const VECTOR2I& aSize, bool aMirror, enum GR_TEXT_H_ALIGN_T aH_justify,
+                                enum GR_TEXT_V_ALIGN_T aV_justify, int aWidth, bool aItalic, bool aBold,
+                                double* wideningFactor, double* ctm_a, double* ctm_b, double* ctm_c, double* ctm_d,
+                                double* ctm_e, double* ctm_f, double* heightFactor );
 
     /// convert a wxString unicode string to a char string compatible with the accepted
     /// string plotter format (convert special chars and non ascii7 chars)
@@ -146,22 +134,16 @@ class PS_PLOTTER : public PSLIKE_PLOTTER
 {
 public:
     PS_PLOTTER( const PROJECT* aProject = nullptr ) :
-        PSLIKE_PLOTTER( aProject )
+            PSLIKE_PLOTTER( aProject )
     {
         // The phantom plot in postscript is an hack and reportedly
         // crashes Adobe's own postscript interpreter!
         m_textMode = PLOT_TEXT_MODE::STROKE;
     }
 
-    static wxString GetDefaultFileExtension()
-    {
-        return wxString( wxT( "ps" ) );
-    }
+    static wxString GetDefaultFileExtension() { return wxString( wxT( "ps" ) ); }
 
-    virtual PLOT_FORMAT GetPlotterType() const override
-    {
-        return PLOT_FORMAT::POST;
-    }
+    virtual PLOT_FORMAT GetPlotterType() const override { return PLOT_FORMAT::POST; }
 
     /**
      * The code within this function (and the CloseFilePS function)
@@ -189,16 +171,14 @@ public:
      */
     virtual void SetDash( int aLineWidth, LINE_STYLE aLineStyle ) override;
 
-    virtual void SetViewport( const VECTOR2I& aOffset, double aIusPerDecimil,
-                              double aScale, bool aMirror ) override;
-    virtual void Rect( const VECTOR2I& p1, const VECTOR2I& p2, FILL_T fill, int width,
-                       int aCornerRadius = 0 ) override;
+    virtual void SetViewport( const VECTOR2I& aOffset, double aIusPerDecimil, double aScale, bool aMirror ) override;
+    virtual void Rect( const VECTOR2I& p1, const VECTOR2I& p2, FILL_T fill, int width, int aCornerRadius = 0 ) override;
     virtual void Circle( const VECTOR2I& pos, int diametre, FILL_T fill, int width ) override;
-    virtual void Arc( const VECTOR2D& aCenter, const EDA_ANGLE& aStartAngle,
-                      const EDA_ANGLE& aAngle, double aRadius, FILL_T aFill, int aWidth ) override;
+    virtual void Arc( const VECTOR2D& aCenter, const EDA_ANGLE& aStartAngle, const EDA_ANGLE& aAngle, double aRadius,
+                      FILL_T aFill, int aWidth ) override;
 
-    virtual void PlotPoly( const std::vector<VECTOR2I>& aCornerList, FILL_T aFill,
-                           int aWidth, void* aData = nullptr ) override;
+    virtual void PlotPoly( const std::vector<VECTOR2I>& aCornerList, FILL_T aFill, int aWidth,
+                           void* aData = nullptr ) override;
 
     /**
      * Plot a bitmap, applying an overall opacity on top of the image's own alpha.
@@ -206,31 +186,17 @@ public:
     virtual void PlotImage( const wxImage& aImage, const VECTOR2I& aPos, double aScaleFactor, double aAlpha ) override;
 
     virtual void PenTo( const VECTOR2I& pos, char plume ) override;
-    virtual void Text( const VECTOR2I&        aPos,
-                       const COLOR4D&         aColor,
-                       const wxString&        aText,
-                       const EDA_ANGLE&       aOrient,
-                       const VECTOR2I&        aSize,
-                       enum GR_TEXT_H_ALIGN_T aH_justify,
-                       enum GR_TEXT_V_ALIGN_T aV_justify,
-                       int                    aWidth,
-                       bool                   aItalic,
-                       bool                   aBold,
-                       bool                   aMultilineAllowed,
-                       KIFONT::FONT*          aFont,
-                       const KIFONT::METRICS& aFontMetrics,
-                       void*                  aData = nullptr ) override;
+    virtual void Text( const VECTOR2I& aPos, const COLOR4D& aColor, const wxString& aText, const EDA_ANGLE& aOrient,
+                       const VECTOR2I& aSize, enum GR_TEXT_H_ALIGN_T aH_justify, enum GR_TEXT_V_ALIGN_T aV_justify,
+                       int aWidth, bool aItalic, bool aBold, bool aMultilineAllowed, KIFONT::FONT* aFont,
+                       const KIFONT::METRICS& aFontMetrics, void* aData = nullptr ) override;
 
-    virtual void PlotText( const VECTOR2I&        aPos,
-                           const COLOR4D&         aColor,
-                           const wxString&        aText,
-                           const TEXT_ATTRIBUTES& aAttributes,
-                           KIFONT::FONT*          aFont,
-                           const KIFONT::METRICS& aFontMetrics,
-                           void*                  aData = nullptr ) override;
+    virtual void PlotText( const VECTOR2I& aPos, const COLOR4D& aColor, const wxString& aText,
+                           const TEXT_ATTRIBUTES& aAttributes, KIFONT::FONT* aFont, const KIFONT::METRICS& aFontMetrics,
+                           void* aData = nullptr ) override;
 
-    virtual void PlotPoly( const SHAPE_LINE_CHAIN& aCornerList, FILL_T aFill,
-                           int aWidth, void* aData = nullptr ) override;
+    virtual void PlotPoly( const SHAPE_LINE_CHAIN& aCornerList, FILL_T aFill, int aWidth,
+                           void* aData = nullptr ) override;
 
 
 protected:
@@ -240,10 +206,10 @@ protected:
 
 struct PDF_3D_VIEW
 {
-    std::string m_name;
+    std::string        m_name;
     std::vector<float> m_cameraMatrix;
-    float       m_cameraCenter;
-    float       m_fov;
+    float              m_cameraCenter;
+    float              m_fov;
 };
 
 
@@ -272,15 +238,9 @@ public:
 
     virtual ~PDF_PLOTTER();
 
-    virtual PLOT_FORMAT GetPlotterType() const override
-    {
-        return PLOT_FORMAT::PDF;
-    }
+    virtual PLOT_FORMAT GetPlotterType() const override { return PLOT_FORMAT::PDF; }
 
-    static wxString GetDefaultFileExtension()
-    {
-        return wxString( wxT( "pdf" ) );
-    }
+    static wxString GetDefaultFileExtension() { return wxString( wxT( "pdf" ) ); }
 
     /**
      * Open or create the plot file aFullFilename.
@@ -299,16 +259,14 @@ public:
      */
     virtual bool StartPlot( const wxString& aPageNumber ) override;
 
-    virtual bool StartPlot( const wxString& aPageNumber,
-                            const wxString& aPageName = wxEmptyString );
+    virtual bool StartPlot( const wxString& aPageNumber, const wxString& aPageName = wxEmptyString );
 
     virtual bool EndPlot() override;
 
     /**
      * Start a new page in the PDF document.
      */
-    virtual void StartPage( const wxString& aPageNumber,
-                            const wxString& aPageName = wxEmptyString,
+    virtual void StartPage( const wxString& aPageNumber, const wxString& aPageName = wxEmptyString,
                             const wxString& aParentPageNumber = wxEmptyString,
                             const wxString& aParentPageName = wxEmptyString );
 
@@ -336,14 +294,12 @@ public:
      * PDF can have multiple pages, so SetPageSettings can be called
      * with the outputFile open (but not inside a page stream!)
      */
-    virtual void SetViewport( const VECTOR2I& aOffset, double aIusPerDecimil, double aScale,
-                              bool aMirror ) override;
+    virtual void SetViewport( const VECTOR2I& aOffset, double aIusPerDecimil, double aScale, bool aMirror ) override;
 
     /**
      * Rectangles in PDF. Supported by the native operator.
      */
-    virtual void Rect( const VECTOR2I& p1, const VECTOR2I& p2, FILL_T fill, int width,
-                       int aCornerRadius = 0 ) override;
+    virtual void Rect( const VECTOR2I& p1, const VECTOR2I& p2, FILL_T fill, int width, int aCornerRadius = 0 ) override;
 
     /**
      * Circle drawing for PDF. They're approximated by curves, but fill is supported
@@ -353,44 +309,34 @@ public:
     /**
      * The PDF engine can't directly plot arcs so we use polygonization.
      */
-    virtual void Arc( const VECTOR2D& aCenter, const EDA_ANGLE& aStartAngle, const EDA_ANGLE& aAngle,
-                      double aRadius, FILL_T aFill, int aWidth ) override;
+    virtual void Arc( const VECTOR2D& aCenter, const EDA_ANGLE& aStartAngle, const EDA_ANGLE& aAngle, double aRadius,
+                      FILL_T aFill, int aWidth ) override;
 
     /**
      * Polygon plotting for PDF. Everything is supported
      */
-    virtual void PlotPoly( const std::vector<VECTOR2I>& aCornerList, FILL_T aFill,
-                           int aWidth = USE_DEFAULT_LINE_WIDTH, void* aData = nullptr ) override;
+    virtual void PlotPoly( const std::vector<VECTOR2I>& aCornerList, FILL_T aFill, int aWidth = USE_DEFAULT_LINE_WIDTH,
+                           void* aData = nullptr ) override;
 
-    virtual void PlotPoly( const SHAPE_LINE_CHAIN& aLineChain, FILL_T aFill,
-                           int aWidth = USE_DEFAULT_LINE_WIDTH, void* aData = nullptr ) override;
+    virtual void PlotPoly( const SHAPE_LINE_CHAIN& aLineChain, FILL_T aFill, int aWidth = USE_DEFAULT_LINE_WIDTH,
+                           void* aData = nullptr ) override;
 
     virtual void PenTo( const VECTOR2I& pos, char plume ) override;
 
-    virtual void Text( const VECTOR2I&        aPos,
-                       const COLOR4D&         aColor,
-                       const wxString&        aText,
-                       const EDA_ANGLE&       aOrient,
-                       const VECTOR2I&        aSize,
-                       enum GR_TEXT_H_ALIGN_T aH_justify,
-                       enum GR_TEXT_V_ALIGN_T aV_justify,
-                       int                    aWidth,
-                       bool                   aItalic,
-                       bool                   aBold,
-                       bool                   aMultilineAllowed,
-                       KIFONT::FONT*          aFont,
-                       const KIFONT::METRICS& aFontMetrics,
-                       void*                  aData = nullptr ) override;
+    virtual void Text( const VECTOR2I& aPos, const COLOR4D& aColor, const wxString& aText, const EDA_ANGLE& aOrient,
+                       const VECTOR2I& aSize, enum GR_TEXT_H_ALIGN_T aH_justify, enum GR_TEXT_V_ALIGN_T aV_justify,
+                       int aWidth, bool aItalic, bool aBold, bool aMultilineAllowed, KIFONT::FONT* aFont,
+                       const KIFONT::METRICS& aFontMetrics, void* aData = nullptr ) override;
 
 private:
     // Structure to hold overbar drawing information
     struct OVERBAR_INFO
     {
-        VECTOR2I          startPos;    // Start position of overbar text
-        VECTOR2I          endPos;      // End position of overbar text
-        VECTOR2I          fontSize;    // Font size for proper overbar positioning
-        bool              isOutline;   // True if the overbar applies to an outline font run
-        GR_TEXT_V_ALIGN_T vAlign;      // Original vertical alignment of the parent text
+        VECTOR2I          startPos;  // Start position of overbar text
+        VECTOR2I          endPos;    // End position of overbar text
+        VECTOR2I          fontSize;  // Font size for proper overbar positioning
+        bool              isOutline; // True if the overbar applies to an outline font run
+        GR_TEXT_V_ALIGN_T vAlign;    // Original vertical alignment of the parent text
     };
 
     /**
@@ -398,17 +344,17 @@ private:
      */
     VECTOR2I renderWord( const wxString& aWord, const VECTOR2I& aPosition, const VECTOR2I& aSize,
                          const EDA_ANGLE& aOrient, bool aTextMirrored, int aWidth, bool aBold, bool aItalic,
-                         KIFONT::FONT* aFont, const KIFONT::METRICS& aFontMetrics,
-                         enum GR_TEXT_V_ALIGN_T aV_justify, TEXT_STYLE_FLAGS aTextStyle );
+                         KIFONT::FONT* aFont, const KIFONT::METRICS& aFontMetrics, enum GR_TEXT_V_ALIGN_T aV_justify,
+                         TEXT_STYLE_FLAGS aTextStyle );
 
     /**
      * Recursively render markup nodes with appropriate styling
      */
-    VECTOR2I renderMarkupNode( const MARKUP::NODE* aNode, const VECTOR2I& aPosition,
-                               const VECTOR2I& aBaseSize, const EDA_ANGLE& aOrient, bool aTextMirrored,
-                               int aWidth, bool aBaseBold, bool aBaseItalic, KIFONT::FONT* aFont,
-                               const KIFONT::METRICS& aFontMetrics, enum GR_TEXT_V_ALIGN_T aV_justify,
-                               TEXT_STYLE_FLAGS aTextStyle, std::vector<OVERBAR_INFO>& aOverbars );
+    VECTOR2I renderMarkupNode( const MARKUP::NODE* aNode, const VECTOR2I& aPosition, const VECTOR2I& aBaseSize,
+                               const EDA_ANGLE& aOrient, bool aTextMirrored, int aWidth, bool aBaseBold,
+                               bool aBaseItalic, KIFONT::FONT* aFont, const KIFONT::METRICS& aFontMetrics,
+                               enum GR_TEXT_V_ALIGN_T aV_justify, TEXT_STYLE_FLAGS aTextStyle,
+                               std::vector<OVERBAR_INFO>& aOverbars );
 
     /**
      * Draw overbar lines above text
@@ -416,24 +362,19 @@ private:
     void drawOverbars( const std::vector<OVERBAR_INFO>& aOverbars, const EDA_ANGLE& aOrient,
                        const KIFONT::METRICS& aFontMetrics );
 
-    std::vector<VECTOR2D> arcPath( const VECTOR2D& aCenter, const EDA_ANGLE& aStartAngle,
-                                   const EDA_ANGLE& aAngle, double aRadius );
+    std::vector<VECTOR2D> arcPath( const VECTOR2D& aCenter, const EDA_ANGLE& aStartAngle, const EDA_ANGLE& aAngle,
+                                   double aRadius );
 
 public:
-    virtual void PlotText( const VECTOR2I&        aPos,
-                           const COLOR4D&         aColor,
-                           const wxString&        aText,
-                           const TEXT_ATTRIBUTES& aAttributes,
-                           KIFONT::FONT*          aFont,
-                           const KIFONT::METRICS& aFontMetrics,
-                           void*                  aData = nullptr ) override;
+    virtual void PlotText( const VECTOR2I& aPos, const COLOR4D& aColor, const wxString& aText,
+                           const TEXT_ATTRIBUTES& aAttributes, KIFONT::FONT* aFont, const KIFONT::METRICS& aFontMetrics,
+                           void* aData = nullptr ) override;
 
     void HyperlinkBox( const BOX2I& aBox, const wxString& aDestinationURL ) override;
 
     void HyperlinkMenu( const BOX2I& aBox, const std::vector<wxString>& aDestURLs ) override;
 
-    void Bookmark( const BOX2I& aBox, const wxString& aName,
-                   const wxString& aGroupName = wxEmptyString ) override;
+    void Bookmark( const BOX2I& aBox, const wxString& aName, const wxString& aGroupName = wxEmptyString ) override;
 
     void Plot3DModel( const wxString& aSourcePath, const std::vector<PDF_3D_VIEW>& a3DViews );
 
@@ -457,20 +398,17 @@ public:
      * in linear form as specified by the PDF Spec 1.7 section 13.6.5
      *
      */
-    static std::vector<float> CreateC2WMatrixFromAngles( const VECTOR3D& aTargetPosition,
-                                                         float aCameraDistance,
-                                                         float aYawDegrees,
-                                                         float aPitchDegrees,
-                                                         float aRollDegrees );
+    static std::vector<float> CreateC2WMatrixFromAngles( const VECTOR3D& aTargetPosition, float aCameraDistance,
+                                                         float aYawDegrees, float aPitchDegrees, float aRollDegrees );
 
 protected:
     struct OUTLINE_NODE
     {
-        int      actionHandle;  ///< Handle to action
-        wxString title;         ///< Title of outline node
-        int      entryHandle;   ///< Allocated handle for this outline entry
+        int      actionHandle; ///< Handle to action
+        wxString title;        ///< Title of outline node
+        int      entryHandle;  ///< Allocated handle for this outline entry
 
-        std::vector<OUTLINE_NODE*> children;    ///< Ordered list of children
+        std::vector<OUTLINE_NODE*> children; ///< Ordered list of children
 
         ~OUTLINE_NODE()
         {
@@ -483,10 +421,7 @@ protected:
 
         OUTLINE_NODE* AddChild( int aActionHandle, const wxString& aTitle, int aEntryHandle )
         {
-            OUTLINE_NODE* child = new OUTLINE_NODE
-            {
-                aActionHandle, aTitle, aEntryHandle, {}
-            };
+            OUTLINE_NODE* child = new OUTLINE_NODE{ aActionHandle, aTitle, aEntryHandle, {} };
 
             children.push_back( child );
 
@@ -504,8 +439,7 @@ protected:
      *                      for no action.
      * @param aTitle Title of node to display
      */
-    OUTLINE_NODE* addOutlineNode( OUTLINE_NODE* aParent, int aActionHandle,
-                                  const wxString& aTitle );
+    OUTLINE_NODE* addOutlineNode( OUTLINE_NODE* aParent, int aActionHandle, const wxString& aTitle );
 
     /// convert a wxString unicode string to a char string compatible with the accepted
     /// string PDF format (convert special chars and non ascii7 chars)
@@ -604,10 +538,7 @@ protected:
     class XREF_TABLE
     {
     public:
-        void Reset()
-        {
-            m_offsets.assign( 1, 0 );
-        }
+        void Reset() { m_offsets.assign( 1, 0 ); }
 
         /**
          * Allocate a new PDF object handle. Object 0 is reserved by the PDF
@@ -627,10 +558,7 @@ protected:
         /**
          * Is the given PDF object handle in the table?
          */
-        bool IsValid( int aHandle ) const
-        {
-            return aHandle > 0 && aHandle < static_cast<int>( m_offsets.size() );
-        }
+        bool IsValid( int aHandle ) const { return aHandle > 0 && aHandle < static_cast<int>( m_offsets.size() ); }
 
         /**
          * Set the file offset for a given PDF object handle.
@@ -647,56 +575,53 @@ protected:
                 m_offsets[aHandle] = aOffset;
         }
 
-        const std::vector<long>& Entries() const
-        {
-            return m_offsets;
-        }
+        const std::vector<long>& Entries() const { return m_offsets; }
 
     private:
         std::vector<long> m_offsets = { 0 };
     };
 
-    int               m_pageTreeHandle;           ///< Handle to the root of the page tree object.
-    int               m_fontResDictHandle;        ///< Font resource dictionary.
-    int               m_imgResDictHandle;         ///< Image resource dictionary.
-    int               m_extGStateResDictHandle;   ///< Graphics state resource dictionary.
-    int               m_jsNamesHandle;            ///< Handle for Names dictionary with JS.
-    std::vector<int>  m_pageHandles;              ///< Handles to the page objects.
-    int               m_pageStreamHandle;         ///< Handle of the page content object.
-    int               m_streamLengthHandle;       ///< Handle to the deferred stream length.
+    int              m_pageTreeHandle;         ///< Handle to the root of the page tree object.
+    int              m_fontResDictHandle;      ///< Font resource dictionary.
+    int              m_imgResDictHandle;       ///< Image resource dictionary.
+    int              m_extGStateResDictHandle; ///< Graphics state resource dictionary.
+    int              m_jsNamesHandle;          ///< Handle for Names dictionary with JS.
+    std::vector<int> m_pageHandles;            ///< Handles to the page objects.
+    int              m_pageStreamHandle;       ///< Handle of the page content object.
+    int              m_streamLengthHandle;     ///< Handle to the deferred stream length.
 
-    wxString          m_workFilename;
-    wxString          m_pageName;
-    wxString          m_parentPageName;
+    wxString m_workFilename;
+    wxString m_pageName;
+    wxString m_parentPageName;
 
-    FILE*             m_workFile;                 ///< Temporary file to construct the stream before zipping.
+    FILE* m_workFile; ///< Temporary file to construct the stream before zipping.
 
     /// The PDF xref offset table.
     XREF_TABLE m_xrefTable;
 
     /// List of user-space page numbers for resolving internal hyperlinks.
-    std::vector<wxString>                                       m_pageNumbers;
+    std::vector<wxString> m_pageNumbers;
 
     /// List of loaded hyperlinks in current page.
-    std::vector<std::pair<BOX2I, wxString>>                     m_hyperlinksInPage;
-    std::vector<std::pair<BOX2I, std::vector<wxString>>>        m_hyperlinkMenusInPage;
+    std::vector<std::pair<BOX2I, wxString>>              m_hyperlinksInPage;
+    std::vector<std::pair<BOX2I, std::vector<wxString>>> m_hyperlinkMenusInPage;
 
     /// Handles for all the hyperlink objects that will be deferred.
-    std::map<int, std::pair<BOX2D, wxString>>                   m_hyperlinkHandles;
-    std::map<int, std::pair<BOX2D, std::vector<wxString>>>      m_hyperlinkMenuHandles;
+    std::map<int, std::pair<BOX2D, wxString>>              m_hyperlinkHandles;
+    std::map<int, std::pair<BOX2D, std::vector<wxString>>> m_hyperlinkMenuHandles;
 
     std::map<wxString, std::vector<std::pair<BOX2I, wxString>>> m_bookmarksInPage;
 
-    std::map<int, wxImage>                                      m_imageHandles;
+    std::map<int, wxImage> m_imageHandles;
 
-    std::unique_ptr<OUTLINE_NODE> m_outlineRoot;        ///< Root outline node.
-    int                           m_totalOutlineNodes;  ///< Total number of outline nodes.
+    std::unique_ptr<OUTLINE_NODE> m_outlineRoot;       ///< Root outline node.
+    int                           m_totalOutlineNodes; ///< Total number of outline nodes.
 
-    int                           m_3dModelHandle;
-    bool                          m_3dExportMode;
+    int  m_3dModelHandle;
+    bool m_3dExportMode;
 
     /// Set when the non-embeddable font fallback references the base-14 /KicadFont* resources.
-    bool                          m_usedBase14Fonts;
+    bool m_usedBase14Fonts;
 
     /// Alpha currently set in the page graphics state (PDF starts each page with 1.0).
     double m_currentAlpha = 1.0;
@@ -714,15 +639,9 @@ class SVG_PLOTTER : public PSLIKE_PLOTTER
 public:
     SVG_PLOTTER( const PROJECT* aProject = nullptr );
 
-    static wxString GetDefaultFileExtension()
-    {
-        return wxString( wxT( "svg" ) );
-    }
+    static wxString GetDefaultFileExtension() { return wxString( wxT( "svg" ) ); }
 
-    virtual PLOT_FORMAT GetPlotterType() const override
-    {
-        return PLOT_FORMAT::SVG;
-    }
+    virtual PLOT_FORMAT GetPlotterType() const override { return PLOT_FORMAT::SVG; }
 
     /**
      * Create SVG file header.
@@ -740,21 +659,16 @@ public:
      */
     virtual void SetDash( int aLineWidth, LINE_STYLE aLineStyle ) override;
 
-    virtual void SetViewport( const VECTOR2I& aOffset, double aIusPerDecimil, double aScale,
-                              bool aMirror ) override;
-    virtual void Rect( const VECTOR2I& p1, const VECTOR2I& p2, FILL_T fill, int width,
-                       int aCornerRadius = 0 ) override;
+    virtual void SetViewport( const VECTOR2I& aOffset, double aIusPerDecimil, double aScale, bool aMirror ) override;
+    virtual void Rect( const VECTOR2I& p1, const VECTOR2I& p2, FILL_T fill, int width, int aCornerRadius = 0 ) override;
     virtual void Circle( const VECTOR2I& pos, int diametre, FILL_T fill, int width ) override;
-    virtual void Arc( const VECTOR2D& aCenter, const EDA_ANGLE& aStartAngle,
-                      const EDA_ANGLE& aAngle, double aRadius, FILL_T aFill,
-                      int aWidth ) override;
+    virtual void Arc( const VECTOR2D& aCenter, const EDA_ANGLE& aStartAngle, const EDA_ANGLE& aAngle, double aRadius,
+                      FILL_T aFill, int aWidth ) override;
 
-    virtual void BezierCurve( const VECTOR2I& aStart, const VECTOR2I& aControl1,
-                              const VECTOR2I& aControl2, const VECTOR2I& aEnd,
-                              int aTolerance, int aLineThickness ) override;
+    virtual void BezierCurve( const VECTOR2I& aStart, const VECTOR2I& aControl1, const VECTOR2I& aControl2,
+                              const VECTOR2I& aEnd, int aTolerance, int aLineThickness ) override;
 
-    virtual void PlotPoly( const std::vector<VECTOR2I>& aCornerList, FILL_T aFill,
-                           int aWidth, void * aData ) override;
+    virtual void PlotPoly( const std::vector<VECTOR2I>& aCornerList, FILL_T aFill, int aWidth, void* aData ) override;
 
     /**
      * PostScript-likes at the moment are the only plot engines supporting bitmaps.
@@ -800,29 +714,15 @@ public:
      */
     virtual void EndBlock( void* aData ) override;
 
-    virtual void Text( const VECTOR2I&        aPos,
-                       const COLOR4D&         aColor,
-                       const wxString&        aText,
-                       const EDA_ANGLE&       aOrient,
-                       const VECTOR2I&        aSize,
-                       enum GR_TEXT_H_ALIGN_T aH_justify,
-                       enum GR_TEXT_V_ALIGN_T aV_justify,
-                       int                    aWidth,
-                       bool                   aItalic,
-                       bool                   aBold,
-                       bool                   aMultilineAllowed,
-                       KIFONT::FONT*          aFont,
-                       const KIFONT::METRICS& aFontMetrics,
-                       void*                  aData = nullptr ) override;
+    virtual void Text( const VECTOR2I& aPos, const COLOR4D& aColor, const wxString& aText, const EDA_ANGLE& aOrient,
+                       const VECTOR2I& aSize, enum GR_TEXT_H_ALIGN_T aH_justify, enum GR_TEXT_V_ALIGN_T aV_justify,
+                       int aWidth, bool aItalic, bool aBold, bool aMultilineAllowed, KIFONT::FONT* aFont,
+                       const KIFONT::METRICS& aFontMetrics, void* aData = nullptr ) override;
 
 
-    virtual void PlotText( const VECTOR2I&        aPos,
-                           const COLOR4D&         aColor,
-                           const wxString&        aText,
-                           const TEXT_ATTRIBUTES& aAttributes,
-                           KIFONT::FONT*          aFont,
-                           const KIFONT::METRICS& aFontMetrics,
-                           void*                  aData = nullptr ) override;
+    virtual void PlotText( const VECTOR2I& aPos, const COLOR4D& aColor, const wxString& aText,
+                           const TEXT_ATTRIBUTES& aAttributes, KIFONT::FONT* aFont, const KIFONT::METRICS& aFontMetrics,
+                           void* aData = nullptr ) override;
 
 protected:
     virtual VECTOR2D userToDeviceCoordinates( const VECTOR2I& aCoordinate ) override;
@@ -840,28 +740,27 @@ protected:
      * @param aIsGroup If false, do not form a new group for the style.
      * @param aExtraStyle If given, the string will be added into the style string before closing.
      */
-    void setSVGPlotStyle( int aLineWidth, bool aIsGroup = true,
-                          const std::string& aExtraStyle = {} );
+    void setSVGPlotStyle( int aLineWidth, bool aIsGroup = true, const std::string& aExtraStyle = {} );
 
     /**
      * Prepare parameters for setSVGPlotStyle()
      */
     void setFillMode( FILL_T fill );
 
-    FILL_T     m_fillMode;          // true if the current contour rect, arc, circle, polygon must
-                                    // be filled
-    uint32_t   m_pen_rgb_color;     // current rgb color value: each color has a value 0 ... 255,
-                                    //   and the 3 colors are grouped in a 3x8 bits value (written
-                                    //   in hex to svg files)
-    uint32_t   m_brush_rgb_color;   // same as m_pen_rgb_color, used to fill some contours.
-    double     m_brush_alpha;
-    bool       m_graphics_changed;  // true if a pen/brush parameter is modified color, pen size,
-                                    //   fill mode ... the new SVG stype must be output on file
-    LINE_STYLE m_dashed;            // plot line style
-    unsigned   m_precision;         // How fine the step size is
-                                    // Use 3-6 (3 means um precision, 6 nm precision) in PcbNew
-                                    // 3-4 in other modules (avoid values >4 to avoid overflow)
-                                    // see also comment for m_useInch.
+    FILL_T m_fillMode;          // true if the current contour rect, arc, circle, polygon must
+                                // be filled
+    uint32_t m_pen_rgb_color;   // current rgb color value: each color has a value 0 ... 255,
+                                //   and the 3 colors are grouped in a 3x8 bits value (written
+                                //   in hex to svg files)
+    uint32_t m_brush_rgb_color; // same as m_pen_rgb_color, used to fill some contours.
+    double   m_brush_alpha;
+    bool     m_graphics_changed; // true if a pen/brush parameter is modified color, pen size,
+                                 //   fill mode ... the new SVG stype must be output on file
+    LINE_STYLE m_dashed;         // plot line style
+    unsigned   m_precision;      // How fine the step size is
+                                 // Use 3-6 (3 means um precision, 6 nm precision) in PcbNew
+                                 // 3-4 in other modules (avoid values >4 to avoid overflow)
+                                 // see also comment for m_useInch.
 
     std::optional<BOX2I> m_plotBBoxIU; // Explicit plot content bounding box (IUs), when set.
 };

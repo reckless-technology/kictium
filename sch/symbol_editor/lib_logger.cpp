@@ -23,7 +23,9 @@
 #include <wx/intl.h>
 #include <lib_logger.h>
 
-LIB_LOGGER::LIB_LOGGER() : m_previousLogger( nullptr ), m_activated( false )
+LIB_LOGGER::LIB_LOGGER() :
+        m_previousLogger( nullptr ),
+        m_activated( false )
 {
 }
 

@@ -54,7 +54,8 @@ class LIB_TREE_RENDERER : public wxDataViewCustomRenderer
 public:
     LIB_TREE_RENDERER() :
             m_canvasItem( false )
-    {}
+    {
+    }
 
     wxSize GetSize() const override
     {
@@ -97,7 +98,7 @@ public:
         wxDataViewCustomRenderer::SetAttr( realAttr );
     }
 
-    bool Render( wxRect aRect, wxDC *dc, int aState ) override
+    bool Render( wxRect aRect, wxDC* dc, int aState ) override
     {
         RenderBackground( dc, aRect );
 
@@ -162,8 +163,8 @@ LIB_TREE_MODEL_ADAPTER::LIB_TREE_MODEL_ADAPTER( EDA_BASE_FRAME* aParent, const w
         m_filter( nullptr )
 {
     // Default column widths.  Do not translate these names.
-    m_colWidths[ _HKI( "Item" ) ] = 300;
-    m_colWidths[ _HKI( "Description" ) ] = 600;
+    m_colWidths[_HKI( "Item" )] = 300;
+    m_colWidths[_HKI( "Description" )] = 600;
 
     m_availableColumns = { _HKI( "Item" ), _HKI( "Description" ) };
 
@@ -172,7 +173,8 @@ LIB_TREE_MODEL_ADAPTER::LIB_TREE_MODEL_ADAPTER( EDA_BASE_FRAME* aParent, const w
 
 
 LIB_TREE_MODEL_ADAPTER::~LIB_TREE_MODEL_ADAPTER()
-{}
+{
+}
 
 
 LIB_TREE_MODEL_ADAPTER::ResetTreeView::ResetTreeView( LIB_TREE_MODEL_ADAPTER& aAdapter ) :
@@ -212,7 +214,7 @@ void LIB_TREE_MODEL_ADAPTER::loadColumnConfig()
     m_shownColumns = m_cfg.columns;
 
     if( m_shownColumns.empty() )
-        m_shownColumns = {  _HKI( "Item" ), _HKI( "Description" ) };
+        m_shownColumns = { _HKI( "Item" ), _HKI( "Description" ) };
 
     if( m_shownColumns[0] != _HKI( "Item" ) )
         m_shownColumns.insert( m_shownColumns.begin(), _HKI( "Item" ) );
@@ -299,12 +301,12 @@ LIB_TREE_NODE_LIBRARY& LIB_TREE_MODEL_ADAPTER::DoAddLibraryNode( const wxString&
 
 
 LIB_TREE_NODE_LIBRARY& LIB_TREE_MODEL_ADAPTER::DoAddLibrary( const wxString& aNodeName, const wxString& aDesc,
-                                                             const std::vector<LIB_TREE_ITEM*>& aItemList,
-                                                             bool pinned, bool presorted )
+                                                             const std::vector<LIB_TREE_ITEM*>& aItemList, bool pinned,
+                                                             bool presorted )
 {
     LIB_TREE_NODE_LIBRARY& lib_node = DoAddLibraryNode( aNodeName, aDesc, pinned );
 
-    for( LIB_TREE_ITEM* item: aItemList )
+    for( LIB_TREE_ITEM* item : aItemList )
     {
         if( item )
             lib_node.AddItem( item );
@@ -345,7 +347,7 @@ void LIB_TREE_MODEL_ADAPTER::UpdateSearchString( const wxString& aSearch, bool a
         // and crash https://gitlab.com/kicad/code/kicad/-/issues/6910
         if( !aState && !aSearch.IsNull() && m_tree.m_Children.size() )
         {
-            for( std::unique_ptr<LIB_TREE_NODE>& child: m_tree.m_Children )
+            for( std::unique_ptr<LIB_TREE_NODE>& child : m_tree.m_Children )
                 m_widget->Collapse( wxDataViewItem( &*child ) );
         }
 
@@ -497,7 +499,7 @@ void LIB_TREE_MODEL_ADAPTER::ShowChangedLanguage()
 {
     recreateColumns();
 
-    for( const std::unique_ptr<LIB_TREE_NODE>& lib: m_tree.m_Children )
+    for( const std::unique_ptr<LIB_TREE_NODE>& lib : m_tree.m_Children )
     {
         if( lib->m_IsRecentlyUsedGroup )
             lib->m_Name = wxT( "-- " ) + _( "Recently Used" ) + wxT( " --" );
@@ -520,9 +522,9 @@ wxDataViewColumn* LIB_TREE_MODEL_ADAPTER::doAddColumn( const wxString& aHeader, 
 
     int index = (int) m_columns.size();
 
-    wxDataViewColumn* col = new wxDataViewColumn( translatedHeader, new LIB_TREE_RENDERER(), index,
-                                                  m_colWidths[aHeader], wxALIGN_NOT,
-                                                  wxDATAVIEW_CELL_INERT | (int) wxDATAVIEW_COL_RESIZABLE );
+    wxDataViewColumn* col =
+            new wxDataViewColumn( translatedHeader, new LIB_TREE_RENDERER(), index, m_colWidths[aHeader], wxALIGN_NOT,
+                                  wxDATAVIEW_CELL_INERT | (int) wxDATAVIEW_COL_RESIZABLE );
     m_widget->AppendColumn( col );
 
     col->SetMinWidth( headerMinWidth.x );
@@ -555,7 +557,7 @@ void LIB_TREE_MODEL_ADAPTER::SetShownColumns( const std::vector<wxString>& aColu
     if( recreate && m_widget )
         recreateColumns();
 
-    for( std::unique_ptr<LIB_TREE_NODE>& lib: m_tree.m_Children )
+    for( std::unique_ptr<LIB_TREE_NODE>& lib : m_tree.m_Children )
         lib->AssignIntrinsicRanks( m_shownColumns );
 }
 
@@ -591,13 +593,13 @@ int LIB_TREE_MODEL_ADAPTER::GetItemCount() const
 {
     int n = 0;
 
-    for( const std::unique_ptr<LIB_TREE_NODE>& lib: m_tree.m_Children )
+    for( const std::unique_ptr<LIB_TREE_NODE>& lib : m_tree.m_Children )
     {
         if( m_filter )
         {
             for( const std::unique_ptr<LIB_TREE_NODE>& child : lib->m_Children )
             {
-                if( (*m_filter)( *child ) )
+                if( ( *m_filter )( *child ) )
                     n++;
             }
         }
@@ -613,7 +615,7 @@ int LIB_TREE_MODEL_ADAPTER::GetItemCount() const
 
 wxDataViewItem LIB_TREE_MODEL_ADAPTER::FindItem( const LIB_ID& aLibId )
 {
-    for( std::unique_ptr<LIB_TREE_NODE>& lib: m_tree.m_Children )
+    for( std::unique_ptr<LIB_TREE_NODE>& lib : m_tree.m_Children )
     {
         if( lib->m_Name != aLibId.GetLibNickname().wx_str() )
             continue;
@@ -622,13 +624,13 @@ wxDataViewItem LIB_TREE_MODEL_ADAPTER::FindItem( const LIB_ID& aLibId )
         if( aLibId.GetLibItemName() == "" )
             return ToItem( lib.get() );
 
-        for( std::unique_ptr<LIB_TREE_NODE>& alias: lib->m_Children )
+        for( std::unique_ptr<LIB_TREE_NODE>& alias : lib->m_Children )
         {
             if( alias->m_Name == aLibId.GetLibItemName().wx_str() )
                 return ToItem( alias.get() );
         }
 
-        break;  // could not find the part in the requested library
+        break; // could not find the part in the requested library
     }
 
     return wxDataViewItem();
@@ -641,17 +643,15 @@ wxDataViewItem LIB_TREE_MODEL_ADAPTER::GetCurrentDataViewItem()
 }
 
 
-unsigned int LIB_TREE_MODEL_ADAPTER::GetChildren( const wxDataViewItem& aItem,
-                                                  wxDataViewItemArray& aChildren ) const
+unsigned int LIB_TREE_MODEL_ADAPTER::GetChildren( const wxDataViewItem& aItem, wxDataViewItemArray& aChildren ) const
 {
     const LIB_TREE_NODE* node = ( aItem.IsOk() ? ToNode( aItem ) : &m_tree );
     unsigned int         count = 0;
 
-    if( node->m_Type == LIB_TREE_NODE::TYPE::ROOT
-            || node->m_Type == LIB_TREE_NODE::TYPE::LIBRARY
-            || ( m_show_units && node->m_Type == LIB_TREE_NODE::TYPE::ITEM ) )
+    if( node->m_Type == LIB_TREE_NODE::TYPE::ROOT || node->m_Type == LIB_TREE_NODE::TYPE::LIBRARY
+        || ( m_show_units && node->m_Type == LIB_TREE_NODE::TYPE::ITEM ) )
     {
-        for( std::unique_ptr<LIB_TREE_NODE> const& child: node->m_Children )
+        for( std::unique_ptr<LIB_TREE_NODE> const& child : node->m_Children )
         {
             if( child->m_Score > 0 )
             {
@@ -667,8 +667,8 @@ unsigned int LIB_TREE_MODEL_ADAPTER::GetChildren( const wxDataViewItem& aItem,
 
 void LIB_TREE_MODEL_ADAPTER::FinishTreeInitialization()
 {
-    wxDataViewColumn* col        = nullptr;
-    size_t            idx        = 0;
+    wxDataViewColumn* col = nullptr;
+    size_t            idx = 0;
     int               totalWidth = 0;
     wxString          header;
 
@@ -676,7 +676,7 @@ void LIB_TREE_MODEL_ADAPTER::FinishTreeInitialization()
     {
         wxASSERT( m_colIdxMap.count( idx ) );
 
-        col    = m_columns[idx];
+        col = m_columns[idx];
         header = m_colIdxMap[idx];
 
         wxASSERT( m_colWidths.count( header ) );
@@ -705,7 +705,7 @@ void LIB_TREE_MODEL_ADAPTER::RefreshTree()
     // GTK returns the displayed width of the column, which is not calculated immediately
     if( m_columns[0]->GetWidth() > 0 )
     {
-        for( const auto& [ colName, colPtr ] : m_colNameMap )
+        for( const auto& [colName, colPtr] : m_colNameMap )
         {
             if( !colPtr )
                 continue;
@@ -714,7 +714,7 @@ void LIB_TREE_MODEL_ADAPTER::RefreshTree()
 
             // Keep the prior sane width if a DPI change handed back a corrupt one.
             if( IsValidColumnWidth( width ) )
-                m_colWidths[ colName ] = width;
+                m_colWidths[colName] = width;
         }
     }
 
@@ -724,7 +724,7 @@ void LIB_TREE_MODEL_ADAPTER::RefreshTree()
 
     m_redrawNudge.clear();
 
-    for( const auto& [ colName, colPtr ] : m_colNameMap )
+    for( const auto& [colName, colPtr] : m_colNameMap )
     {
         if( colPtr == m_columns[0] || colPtr == nullptr )
             continue;
@@ -736,7 +736,7 @@ void LIB_TREE_MODEL_ADAPTER::RefreshTree()
         else if( second != m_colWidths.end() && colName == second->first )
             m_redrawNudge[colName] = -walk;
 
-        colPtr->SetWidth( m_colWidths[ colName ] + redrawNudge( colName ) );
+        colPtr->SetWidth( m_colWidths[colName] + redrawNudge( colName ) );
     }
 
     walk = -walk;
@@ -768,7 +768,7 @@ wxDataViewItem LIB_TREE_MODEL_ADAPTER::GetParent( const wxDataViewItem& aItem ) 
     if( m_freeze )
         return ToItem( nullptr );
 
-    LIB_TREE_NODE* node   = ToNode( aItem );
+    LIB_TREE_NODE* node = ToNode( aItem );
 
     if( !node || node->m_Type == LIB_TREE_NODE::TYPE::INVALID )
         return ToItem( nullptr );
@@ -783,8 +783,7 @@ wxDataViewItem LIB_TREE_MODEL_ADAPTER::GetParent( const wxDataViewItem& aItem ) 
 }
 
 
-void LIB_TREE_MODEL_ADAPTER::GetValue( wxVariant& aVariant, const wxDataViewItem& aItem,
-                                       unsigned int aCol ) const
+void LIB_TREE_MODEL_ADAPTER::GetValue( wxVariant& aVariant, const wxDataViewItem& aItem, unsigned int aCol ) const
 {
     if( IsFrozen() )
     {
@@ -828,8 +827,7 @@ void LIB_TREE_MODEL_ADAPTER::GetValue( wxVariant& aVariant, const wxDataViewItem
 }
 
 
-bool LIB_TREE_MODEL_ADAPTER::GetAttr( const wxDataViewItem& aItem, unsigned int aCol,
-                                      wxDataViewItemAttr& aAttr ) const
+bool LIB_TREE_MODEL_ADAPTER::GetAttr( const wxDataViewItem& aItem, unsigned int aCol, wxDataViewItemAttr& aAttr ) const
 {
     if( IsFrozen() )
         return false;
@@ -853,7 +851,7 @@ bool LIB_TREE_MODEL_ADAPTER::GetAttr( const wxDataViewItem& aItem, unsigned int 
 
 void recursiveDescent( LIB_TREE_NODE& aNode, const std::function<int( const LIB_TREE_NODE* )>& f )
 {
-    for( std::unique_ptr<LIB_TREE_NODE>& node: aNode.m_Children )
+    for( std::unique_ptr<LIB_TREE_NODE>& node : aNode.m_Children )
     {
         int r = f( node.get() );
 
@@ -873,59 +871,59 @@ const LIB_TREE_NODE* LIB_TREE_MODEL_ADAPTER::showResults()
 
     // Expand parents of leaf nodes with some level of matching
     recursiveDescent( m_tree,
-            [&]( const LIB_TREE_NODE* n )
-            {
-                if( n->m_Type == LIB_TREE_NODE::TYPE::ITEM && n->m_Score > 1 )
-                {
-                    // Mirror the sort order (see LIB_TREE_NODE::Compare): an exact match
-                    // outranks any score, otherwise the higher score wins.  Otherwise the
-                    // view would scroll to a high-scoring item that isn't at the top.
-                    if( !firstMatch )
-                        firstMatch = n;
-                    else if( n->m_ExactMatch && !firstMatch->m_ExactMatch )
-                        firstMatch = n;
-                    else if( n->m_ExactMatch == firstMatch->m_ExactMatch && n->m_Score > firstMatch->m_Score )
-                        firstMatch = n;
+                      [&]( const LIB_TREE_NODE* n )
+                      {
+                          if( n->m_Type == LIB_TREE_NODE::TYPE::ITEM && n->m_Score > 1 )
+                          {
+                              // Mirror the sort order (see LIB_TREE_NODE::Compare): an exact match
+                              // outranks any score, otherwise the higher score wins.  Otherwise the
+                              // view would scroll to a high-scoring item that isn't at the top.
+                              if( !firstMatch )
+                                  firstMatch = n;
+                              else if( n->m_ExactMatch && !firstMatch->m_ExactMatch )
+                                  firstMatch = n;
+                              else if( n->m_ExactMatch == firstMatch->m_ExactMatch && n->m_Score > firstMatch->m_Score )
+                                  firstMatch = n;
 
-                    m_widget->ExpandAncestors( ToItem( n ) );
-                }
+                              m_widget->ExpandAncestors( ToItem( n ) );
+                          }
 
-                return 1; // keep going to expand ancestors of all found items
-            } );
+                          return 1; // keep going to expand ancestors of all found items
+                      } );
 
     // If no matches, find and show the preselect node
     if( !firstMatch && m_preselect_lib_id.IsValid() )
     {
         recursiveDescent( m_tree,
-                [&]( const LIB_TREE_NODE* n )
-                {
-                    // Don't match the recent and already placed libraries
-                    if( n->m_Name.StartsWith( "-- " ) )
-                        return -1; // Skip this node and its children
+                          [&]( const LIB_TREE_NODE* n )
+                          {
+                              // Don't match the recent and already placed libraries
+                              if( n->m_Name.StartsWith( "-- " ) )
+                                  return -1; // Skip this node and its children
 
-                    // A row the filter hides has no native row to select
-                    if( n->m_Score <= 0 )
-                        return -1;
+                              // A row the filter hides has no native row to select
+                              if( n->m_Score <= 0 )
+                                  return -1;
 
-                    if( n->m_Type == LIB_TREE_NODE::TYPE::ITEM
-                              && ( n->m_Children.empty() || !m_preselect_unit )
-                              && m_preselect_lib_id == n->m_LibId )
-                    {
-                        firstMatch = n;
-                        m_widget->ExpandAncestors( ToItem( n ) );
-                        return 0;
-                    }
-                    else if( n->m_Type == LIB_TREE_NODE::TYPE::UNIT
-                              && ( m_preselect_unit && m_preselect_unit == n->m_Unit )
-                              && m_preselect_lib_id == n->m_Parent->m_LibId )
-                    {
-                        firstMatch = n;
-                        m_widget->ExpandAncestors( ToItem( n ) );
-                        return 0;
-                    }
+                              if( n->m_Type == LIB_TREE_NODE::TYPE::ITEM
+                                  && ( n->m_Children.empty() || !m_preselect_unit )
+                                  && m_preselect_lib_id == n->m_LibId )
+                              {
+                                  firstMatch = n;
+                                  m_widget->ExpandAncestors( ToItem( n ) );
+                                  return 0;
+                              }
+                              else if( n->m_Type == LIB_TREE_NODE::TYPE::UNIT
+                                       && ( m_preselect_unit && m_preselect_unit == n->m_Unit )
+                                       && m_preselect_lib_id == n->m_Parent->m_LibId )
+                              {
+                                  firstMatch = n;
+                                  m_widget->ExpandAncestors( ToItem( n ) );
+                                  return 0;
+                              }
 
-                    return 1;
-                } );
+                              return 1;
+                          } );
     }
 
     // If still no matches expand a single library if there is only one
@@ -936,30 +934,28 @@ const LIB_TREE_NODE* LIB_TREE_MODEL_ADAPTER::showResults()
         for( const std::unique_ptr<LIB_TREE_NODE>& child : m_tree.m_Children )
         {
             if( !child->m_Name.StartsWith( "-- " ) )
-                 libraries++;
+                libraries++;
         }
 
         if( libraries != 1 )
             return nullptr;
 
         recursiveDescent( m_tree,
-                [&]( const LIB_TREE_NODE* n )
-                {
-                    if( n->m_Score <= 0 )
-                        return -1;
+                          [&]( const LIB_TREE_NODE* n )
+                          {
+                              if( n->m_Score <= 0 )
+                                  return -1;
 
-                    if( n->m_Type == LIB_TREE_NODE::TYPE::ITEM )
-                    {
-                        firstMatch = n;
-                        m_widget->ExpandAncestors( ToItem( n ) );
-                        return 0;
-                    }
+                              if( n->m_Type == LIB_TREE_NODE::TYPE::ITEM )
+                              {
+                                  firstMatch = n;
+                                  m_widget->ExpandAncestors( ToItem( n ) );
+                                  return 0;
+                              }
 
-                    return 1;
-                } );
+                              return 1;
+                          } );
     }
 
     return firstMatch;
 }
-
-

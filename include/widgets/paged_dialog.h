@@ -38,8 +38,7 @@ class PAGED_DIALOG : public DIALOG_SHIM
 {
 public:
     PAGED_DIALOG( wxWindow* aParent, const wxString& aTitle, bool aShowReset, bool aShowOpenFolder,
-                  const wxString& aAuxiliaryAction = wxEmptyString,
-                  const wxSize&   aInitialSize = wxDefaultSize );
+                  const wxString& aAuxiliaryAction = wxEmptyString, const wxSize& aInitialSize = wxDefaultSize );
     ~PAGED_DIALOG() override;
 
     WX_TREEBOOK* GetTreebook() { return m_treebook; }
@@ -56,11 +55,9 @@ public:
 
     void SetModified() { m_modified = true; }
 
-    void SetError( const wxString& aMessage, const wxString& aPageName, int aCtrlId, int aRow = -1,
-                   int aCol = -1 );
+    void SetError( const wxString& aMessage, const wxString& aPageName, int aCtrlId, int aRow = -1, int aCol = -1 );
 
-    void SetError( const wxString& aMessage, wxWindow* aPage, wxWindow* aCtrl, int aRow = -1,
-                   int aCol = -1 );
+    void SetError( const wxString& aMessage, wxWindow* aPage, wxWindow* aCtrl, int aRow = -1, int aCol = -1 );
 
     void UpdateResetButton( int aPage );
 
@@ -199,7 +196,7 @@ private:
      */
     int applySearch();
 
-    wxString    m_title;
+    wxString m_title;
 
     wxSearchCtrl*                      m_searchCtrl;
     std::vector<std::vector<wxString>> m_searchIndex; ///< Lowercased page title and labels, per page
@@ -222,7 +219,7 @@ private:
 
     std::vector<bool> m_macHack;
 
-    wxTreeItemId      m_clickExpandedItem;
+    wxTreeItemId m_clickExpandedItem;
 };
 
 

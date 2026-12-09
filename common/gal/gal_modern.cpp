@@ -176,9 +176,9 @@ static SHAPE_LINE_CHAIN roundedOutline( IT aBegin, IT aEnd )
 
 
 GAL_MODERN::GAL_MODERN( GAL_DISPLAY_OPTIONS& aOptions, RHI_DEVICE_PROXY& aDeviceProxy ) :
-    GAL( aOptions ),
-    m_deviceProxy( aDeviceProxy ),
-    m_rhiInitialized( aDeviceProxy.IsInitialized() )
+        GAL( aOptions ),
+        m_deviceProxy( aDeviceProxy ),
+        m_rhiInitialized( aDeviceProxy.IsInitialized() )
 {
     // MATRIX3x3D constructs as zero, and VIEW caches groups before the first BeginDrawing
     m_currentTransform.SetIdentity();
@@ -297,7 +297,7 @@ void GAL_MODERN::BeginDrawing()
     m_bitmapFrameStartSeq = m_bitmapUseCounter + 1;
 
     m_nonCachedRefilled = false;
-    m_overlayRefilled   = false;
+    m_overlayRefilled = false;
 
     // Without persistent targets both dynamic pools are rebuilt every frame
     if( !m_persistentTargets )
@@ -365,7 +365,7 @@ void GAL_MODERN::EndDrawing()
 
 void GAL_MODERN::ResizeScreen( int aWidth, int aHeight )
 {
-    m_screenWidth  = aWidth;
+    m_screenWidth = aWidth;
     m_screenHeight = aHeight;
 
     SetScreenSize( VECTOR2I( aWidth, aHeight ) );
@@ -440,8 +440,7 @@ void GAL_MODERN::ReleaseRetiredBuffers( uint64_t aConsumedGeneration )
 }
 
 
-bool GAL_MODERN::ensureBuffer( RHI_BufferHandle& aBuffer, size_t& aCapacity,
-                               size_t aNeeded, size_t aStride )
+bool GAL_MODERN::ensureBuffer( RHI_BufferHandle& aBuffer, size_t& aCapacity, size_t aNeeded, size_t aStride )
 {
     if( aNeeded == 0 )
         return true;
@@ -455,7 +454,7 @@ bool GAL_MODERN::ensureBuffer( RHI_BufferHandle& aBuffer, size_t& aCapacity,
             return false;
 
         RHI_BUFFER_DESC desc;
-        desc.type      = RHI_BUFFER_TYPE::VERTEX;
+        desc.type = RHI_BUFFER_TYPE::VERTEX;
         desc.sizeBytes = newCapacity * aStride;
 
         RHI_BufferHandle newBuffer = m_deviceProxy.CreateBuffer( desc );
@@ -468,7 +467,7 @@ bool GAL_MODERN::ensureBuffer( RHI_BufferHandle& aBuffer, size_t& aCapacity,
         if( aBuffer )
             retireBuffer( aBuffer );
 
-        aBuffer   = newBuffer;
+        aBuffer = newBuffer;
         aCapacity = newCapacity;
     }
 
@@ -482,7 +481,7 @@ void GAL_MODERN::Flush()
                               uint32_t& aNormalCount, uint32_t& aNegStart, uint32_t& aNegCount )
     {
         auto rangeBegin = aInstances.begin() + aStart;
-        auto rangeEnd   = aInstances.begin() + aEnd;
+        auto rangeEnd = aInstances.begin() + aEnd;
 
         auto it = std::stable_partition( rangeBegin, rangeEnd,
                                          []( const RHI_INSTANCE& inst )
@@ -491,8 +490,8 @@ void GAL_MODERN::Flush()
                                          } );
 
         aNormalCount = static_cast<uint32_t>( std::distance( rangeBegin, it ) );
-        aNegStart    = aStart + aNormalCount;
-        aNegCount    = static_cast<uint32_t>( std::distance( it, rangeEnd ) );
+        aNegStart = aStart + aNormalCount;
+        aNegCount = static_cast<uint32_t>( std::distance( it, rangeEnd ) );
     };
 
     auto processPool = [&]( GEOMETRY_BUFFER_SET& aPool, std::vector<LAYER_RANGE>& aRanges )
@@ -520,8 +519,8 @@ void GAL_MODERN::Flush()
             LAYER_RANGE&     lr = aRanges[i];
             const bool       last = i + 1 == aRanges.size();
             RHI_SHAPE_COUNTS end = last ? sizes : aRanges[i + 1].start;
-            const uint32_t   bmpEnd = last ? static_cast<uint32_t>( aPool.bitmapQuads.size() )
-                                           : aRanges[i + 1].bitmapStart;
+            const uint32_t   bmpEnd =
+                    last ? static_cast<uint32_t>( aPool.bitmapQuads.size() ) : aRanges[i + 1].bitmapStart;
 
             // A range that changed polarity keeps its drawing order and is drawn in runs, each
             // clear run erasing what came before it and each dark run drawing over what was cleared
@@ -537,7 +536,7 @@ void GAL_MODERN::Flush()
             {
                 POLARITY_RUN run;
                 run.negative = negative;
-                run.start    = lr.start;
+                run.start = lr.start;
 
                 auto closeRun = [&]( const RHI_SHAPE_COUNTS& aAt )
                 {
@@ -604,7 +603,11 @@ void GAL_MODERN::Flush()
 
             // A cached group can bring knockouts into a range that never set the negative mode itself
             lr.hasNegatives = lr.hasNegatives || lr.runCount > 0
-                              || std::ranges::any_of( lr.negCount, []( uint32_t aCount ) { return aCount > 0; } );
+                              || std::ranges::any_of( lr.negCount,
+                                                      []( uint32_t aCount )
+                                                      {
+                                                          return aCount > 0;
+                                                      } );
             lr.count[RHI_SHAPE_POLYGON] = end[RHI_SHAPE_POLYGON] - lr.start[RHI_SHAPE_POLYGON];
             lr.bitmapCount = bmpEnd - lr.bitmapStart;
 
@@ -612,7 +615,7 @@ void GAL_MODERN::Flush()
             // composite applies it once. Mixed alpha stays per element.
             uint8_t minAlpha = 255;
             uint8_t maxAlpha = 0;
-            bool    hasAny   = false;
+            bool    hasAny = false;
 
             auto scan = [&]( const auto& aElements, uint32_t aStart, uint32_t aCount )
             {
@@ -649,9 +652,9 @@ void GAL_MODERN::Flush()
             if( sliced )
             {
                 // A translucent pixel takes a layer once, however many of its elements overlap there
-                lr.alpha          = 1.0f;
+                lr.alpha = 1.0f;
                 lr.singleCoverage = hasAny && minAlpha < 255;
-                lr.depthKnockout  = lr.hasNegatives && lr.runCount == 0;
+                lr.depthKnockout = lr.hasNegatives && lr.runCount == 0;
 
                 const bool hard = lr.singleCoverage || lr.depthKnockout;
 
@@ -857,8 +860,8 @@ void GAL_MODERN::Flush()
 
     // A patch needs the static target drawn again just as a rebuild does
     m_staticRebuiltThisFlush = m_staticDirty || patchedStatic || m_sceneChanged || gridChanged;
-    m_staticDirty            = false;
-    m_sceneChanged           = false;
+    m_staticDirty = false;
+    m_sceneChanged = false;
 
     // GPU-OOM makes the draw panel leave this canvas. EndDrawing() runs from a destructor, where a
     // second exception during unwinding would call std::terminate.
@@ -887,7 +890,7 @@ void GAL_MODERN::ClearScreen()
 
     m_staticDirty = true;
 
-    m_drawGrid   = false;
+    m_drawGrid = false;
     m_drawCursor = false;
 }
 
@@ -921,8 +924,8 @@ void GAL_MODERN::SetLayerDepth( double aLayerDepth )
 {
     GAL::SetLayerDepth( aLayerDepth );
 
-    float                           depth      = static_cast<float>( aLayerDepth );
-    const std::vector<LAYER_RANGE>& ranges     = layerRangesForCurrentTarget();
+    float                           depth = static_cast<float>( aLayerDepth );
+    const std::vector<LAYER_RANGE>& ranges = layerRangesForCurrentTarget();
 
     if( ranges.empty() || ranges.back().depth != depth )
         beginLayerRange( depth );
@@ -943,11 +946,11 @@ void GAL_MODERN::beginLayerRange( float aDepth )
     const GEOMETRY_BUFFER_SET& pool = std::as_const( *this ).poolForCurrentTarget();
 
     LAYER_RANGE range;
-    range.depth       = aDepth;
-    range.target      = m_currentTarget;
-    range.start       = pool.Sizes();
+    range.depth = aDepth;
+    range.target = m_currentTarget;
+    range.start = pool.Sizes();
     range.bitmapStart = static_cast<uint32_t>( pool.bitmapQuads.size() );
-    range.difference  = m_diffLayerActive;
+    range.difference = m_diffLayerActive;
 
     layerRangesForCurrentTarget().push_back( range );
 }
@@ -1012,7 +1015,7 @@ void GAL_MODERN::EndDiffLayer()
 
 void GAL_MODERN::StartNegativesLayer()
 {
-    m_negativeMode   = true;
+    m_negativeMode = true;
     m_negativesLayer = true;
 
     std::vector<LAYER_RANGE>& ranges = layerRangesForCurrentTarget();
@@ -1024,7 +1027,7 @@ void GAL_MODERN::StartNegativesLayer()
 
 void GAL_MODERN::EndNegativesLayer()
 {
-    m_negativeMode   = false;
+    m_negativeMode = false;
     m_negativesLayer = false;
 }
 
@@ -1303,8 +1306,7 @@ void GAL_MODERN::DrawLine( const VECTOR2D& aStartPoint, const VECTOR2D& aEndPoin
 }
 
 
-void GAL_MODERN::DrawSegment( const VECTOR2D& aStartPoint, const VECTOR2D& aEndPoint,
-                               double aWidth )
+void GAL_MODERN::DrawSegment( const VECTOR2D& aStartPoint, const VECTOR2D& aEndPoint, double aWidth )
 {
     if( m_isFillEnabled || aWidth == 1.0 )
     {
@@ -1333,19 +1335,16 @@ void GAL_MODERN::DrawSegment( const VECTOR2D& aStartPoint, const VECTOR2D& aEndP
 }
 
 
-void GAL_MODERN::DrawTrack( const VECTOR2D& aStart, const VECTOR2D& aEnd,
-                             double aWidth, const COLOR4D& aColor )
+void GAL_MODERN::DrawTrack( const VECTOR2D& aStart, const VECTOR2D& aEnd, double aWidth, const COLOR4D& aColor )
 {
     addCapsuleInstance( aStart, aEnd, aWidth, aColor );
 }
 
 
-void GAL_MODERN::DrawPad( const VECTOR2D& aCenter, double aHalfWidth, double aHalfHeight,
-                           double aCornerRadius, float aShapeType, double aRotation,
-                           const COLOR4D& aColor )
+void GAL_MODERN::DrawPad( const VECTOR2D& aCenter, double aHalfWidth, double aHalfHeight, double aCornerRadius,
+                          float aShapeType, double aRotation, const COLOR4D& aColor )
 {
-    addPadInstance( aCenter, aHalfWidth, aHalfHeight, aCornerRadius, aShapeType, aRotation,
-                   aColor );
+    addPadInstance( aCenter, aHalfWidth, aHalfHeight, aCornerRadius, aShapeType, aRotation, aColor );
 }
 
 
@@ -1372,11 +1371,11 @@ void GAL_MODERN::DrawSegmentChain( const SHAPE_LINE_CHAIN& aLineChain, double aW
 }
 
 
-void GAL_MODERN::addCapsuleInstance( const VECTOR2D& aStart, const VECTOR2D& aEnd,
-                                      double aWidth, const COLOR4D& aColor )
+void GAL_MODERN::addCapsuleInstance( const VECTOR2D& aStart, const VECTOR2D& aEnd, double aWidth,
+                                     const COLOR4D& aColor )
 {
     VECTOR2D start = xform( aStart );
-    VECTOR2D end   = xform( aEnd );
+    VECTOR2D end = xform( aEnd );
     double   scale = xformScale();
 
     VECTOR2D delta = end - start;
@@ -1389,7 +1388,7 @@ void GAL_MODERN::addCapsuleInstance( const VECTOR2D& aStart, const VECTOR2D& aEn
     // sizes from the live projection
     if( m_screenSpaceMode && m_worldScale > 0 )
     {
-        halfWidth  *= m_worldScale;
+        halfWidth *= m_worldScale;
         halfLength *= m_worldScale;
     }
 
@@ -1449,8 +1448,8 @@ RHI_INSTANCE GAL_MODERN::makeInstance( const COLOR4D& aColor )
 }
 
 
-void GAL_MODERN::DrawArc( const VECTOR2D& aCenterPoint, double aRadius,
-                           const EDA_ANGLE& aStartAngle, const EDA_ANGLE& aAngle )
+void GAL_MODERN::DrawArc( const VECTOR2D& aCenterPoint, double aRadius, const EDA_ANGLE& aStartAngle,
+                          const EDA_ANGLE& aAngle )
 {
     if( aRadius <= 0 )
         return;
@@ -1459,7 +1458,7 @@ void GAL_MODERN::DrawArc( const VECTOR2D& aCenterPoint, double aRadius,
     {
         // The arc shader's rounded end caps would bulge a sector into a lens, so fill it as a polygon
         double startAngle = aStartAngle.AsRadians();
-        double endAngle   = startAngle + aAngle.AsRadians();
+        double endAngle = startAngle + aAngle.AsRadians();
         normalize( startAngle, endAngle );
 
         const double sweep = endAngle - startAngle;
@@ -1483,15 +1482,14 @@ void GAL_MODERN::DrawArc( const VECTOR2D& aCenterPoint, double aRadius,
 
     if( m_isStrokeEnabled )
     {
-        addArcInstance( aCenterPoint, aRadius, aStartAngle.AsRadians(), aAngle.AsRadians(),
-                        m_lineWidth, m_strokeColor );
+        addArcInstance( aCenterPoint, aRadius, aStartAngle.AsRadians(), aAngle.AsRadians(), m_lineWidth,
+                        m_strokeColor );
     }
 }
 
 
-void GAL_MODERN::DrawArcSegment( const VECTOR2D& aCenterPoint, double aRadius,
-                                  const EDA_ANGLE& aStartAngle, const EDA_ANGLE& aAngle,
-                                  double aWidth, double /*aMaxError*/ )
+void GAL_MODERN::DrawArcSegment( const VECTOR2D& aCenterPoint, double aRadius, const EDA_ANGLE& aStartAngle,
+                                 const EDA_ANGLE& aAngle, double aWidth, double /*aMaxError*/ )
 {
     if( aRadius <= 0 )
     {
@@ -1525,14 +1523,13 @@ void GAL_MODERN::DrawArcSegment( const VECTOR2D& aCenterPoint, double aRadius,
 
     if( m_isFillEnabled )
     {
-        addArcInstance( aCenterPoint, aRadius, aStartAngle.AsRadians(), aAngle.AsRadians(), aWidth,
-                        m_fillColor );
+        addArcInstance( aCenterPoint, aRadius, aStartAngle.AsRadians(), aAngle.AsRadians(), aWidth, m_fillColor );
     }
 }
 
 
 RHI_INSTANCE& GAL_MODERN::addArcInstance( const VECTOR2D& aCenter, double aRadius, double aStartAngle,
-                                           double aSweepAngle, double aWidth, const COLOR4D& aColor )
+                                          double aSweepAngle, double aWidth, const COLOR4D& aColor )
 {
     const VECTOR2D center = xform( aCenter );
     const double   scale = xformScale();
@@ -1574,14 +1571,13 @@ void GAL_MODERN::DrawEllipse( const VECTOR2D& aCenterPoint, double aMajorRadius,
     if( aMajorRadius <= 0 || aMinorRadius <= 0 )
         return;
 
-    drawEllipseShape( SHAPE_ELLIPSE( KiROUND( aCenterPoint ), KiROUND( aMajorRadius ), KiROUND( aMinorRadius ),
-                                     aRotation ) );
+    drawEllipseShape(
+            SHAPE_ELLIPSE( KiROUND( aCenterPoint ), KiROUND( aMajorRadius ), KiROUND( aMinorRadius ), aRotation ) );
 }
 
 
 void GAL_MODERN::DrawEllipseArc( const VECTOR2D& aCenterPoint, double aMajorRadius, double aMinorRadius,
-                                 const EDA_ANGLE& aRotation, const EDA_ANGLE& aStartAngle,
-                                 const EDA_ANGLE& aEndAngle )
+                                 const EDA_ANGLE& aRotation, const EDA_ANGLE& aStartAngle, const EDA_ANGLE& aEndAngle )
 {
     if( aMajorRadius <= 0 || aMinorRadius <= 0 )
         return;
@@ -1612,15 +1608,14 @@ void GAL_MODERN::drawEllipseShape( const SHAPE_ELLIPSE& aEllipse )
 }
 
 
-void GAL_MODERN::DrawHoleWall( const VECTOR2D& aCenterPoint, double aHoleRadius,
-                                double aWallWidth )
+void GAL_MODERN::DrawHoleWall( const VECTOR2D& aCenterPoint, double aHoleRadius, double aWallWidth )
 {
     if( !m_isFillEnabled || aHoleRadius + aWallWidth <= 0 )
         return;
 
     // The hole covers a wall thinner than a pixel unless the ring is widened outward from it
-    RHI_INSTANCE& ring = addArcInstance( aCenterPoint, aHoleRadius + aWallWidth / 2.0, 0.0, 2.0 * M_PI, aWallWidth,
-                                         m_fillColor );
+    RHI_INSTANCE& ring =
+            addArcInstance( aCenterPoint, aHoleRadius + aWallWidth / 2.0, 0.0, 2.0 * M_PI, aWallWidth, m_fillColor );
 
     ring.SetFlag( RHI_INSTANCE_GROW_OUTWARD );
     ring.SetFlag( RHI_INSTANCE_PIXEL_CIRCLE );
@@ -1629,10 +1624,9 @@ void GAL_MODERN::DrawHoleWall( const VECTOR2D& aCenterPoint, double aHoleRadius,
 
 void GAL_MODERN::DrawRectangle( const VECTOR2D& aStartPoint, const VECTOR2D& aEndPoint )
 {
-    double hw = std::abs( aEndPoint.x - aStartPoint.x ) / 2.0;
-    double hh = std::abs( aEndPoint.y - aStartPoint.y ) / 2.0;
-    VECTOR2D center( ( aStartPoint.x + aEndPoint.x ) / 2.0,
-                     ( aStartPoint.y + aEndPoint.y ) / 2.0 );
+    double   hw = std::abs( aEndPoint.x - aStartPoint.x ) / 2.0;
+    double   hh = std::abs( aEndPoint.y - aStartPoint.y ) / 2.0;
+    VECTOR2D center( ( aStartPoint.x + aEndPoint.x ) / 2.0, ( aStartPoint.y + aEndPoint.y ) / 2.0 );
 
     if( m_isFillEnabled )
     {
@@ -1642,8 +1636,8 @@ void GAL_MODERN::DrawRectangle( const VECTOR2D& aStartPoint, const VECTOR2D& aEn
     if( m_isStrokeEnabled )
     {
         VECTOR2D a( aStartPoint.x, aStartPoint.y );
-        VECTOR2D b( aEndPoint.x,   aStartPoint.y );
-        VECTOR2D c( aEndPoint.x,   aEndPoint.y );
+        VECTOR2D b( aEndPoint.x, aStartPoint.y );
+        VECTOR2D c( aEndPoint.x, aEndPoint.y );
         VECTOR2D d( aStartPoint.x, aEndPoint.y );
 
         addCapsuleInstance( a, b, m_lineWidth, m_strokeColor );
@@ -1725,12 +1719,11 @@ void GAL_MODERN::DrawPolygon( const SHAPE_LINE_CHAIN& aPolygon )
 }
 
 
-void GAL_MODERN::DrawCurve( const VECTOR2D& aStartPoint, const VECTOR2D& aControlPointA,
-                             const VECTOR2D& aControlPointB, const VECTOR2D& aEndPoint,
-                             double aFilterValue )
+void GAL_MODERN::DrawCurve( const VECTOR2D& aStartPoint, const VECTOR2D& aControlPointA, const VECTOR2D& aControlPointB,
+                            const VECTOR2D& aEndPoint, double aFilterValue )
 {
     std::vector<VECTOR2D> controlPts = { aStartPoint, aControlPointA, aControlPointB, aEndPoint };
-    BEZIER_POLY converter( controlPts );
+    BEZIER_POLY           converter( controlPts );
 
     std::vector<VECTOR2D> output;
     converter.GetPoly( output, aFilterValue );
@@ -1761,17 +1754,17 @@ void GAL_MODERN::DrawBitmap( const BITMAP_BASE& aBitmap, double alphaBlend )
     if( image->GetWidth() <= 0 || image->GetHeight() <= 0 || sizePixels.x <= 0 || sizePixels.y <= 0 )
         return;
 
-    const KIID        imageId = aBitmap.GetImageID();
-    RHI_TextureHandle texture;
+    const KIID              imageId = aBitmap.GetImageID();
+    RHI_TextureHandle       texture;
     std::array<uint64_t, 2> bitmapContentHash{};
 
     auto cacheIt = m_bitmapTextureCache.find( imageId );
 
     if( cacheIt != m_bitmapTextureCache.end() )
     {
-        texture                  = cacheIt->second.texture;
-        bitmapContentHash        = cacheIt->second.contentHash;
-        cacheIt->second.lastUse  = ++m_bitmapUseCounter;
+        texture = cacheIt->second.texture;
+        bitmapContentHash = cacheIt->second.contentHash;
+        cacheIt->second.lastUse = ++m_bitmapUseCounter;
     }
     else
     {
@@ -1782,7 +1775,7 @@ void GAL_MODERN::DrawBitmap( const BITMAP_BASE& aBitmap, double alphaBlend )
             return;
 
         RHI_TEXTURE_DESC texDesc;
-        texDesc.width  = static_cast<uint32_t>( fitted.GetWidth() );
+        texDesc.width = static_cast<uint32_t>( fitted.GetWidth() );
         texDesc.height = static_cast<uint32_t>( fitted.GetHeight() );
         texDesc.format = RHI_TEXTURE_FORMAT::RGBA8;
         texDesc.filter = RHI_FILTER::BILINEAR;
@@ -1819,19 +1812,14 @@ void GAL_MODERN::DrawBitmap( const BITMAP_BASE& aBitmap, double alphaBlend )
     float hh = static_cast<float>( h / 2.0 );
 
     float texStartX = aBitmap.IsMirroredX() ? 1.0f : 0.0f;
-    float texEndX   = aBitmap.IsMirroredX() ? 0.0f : 1.0f;
+    float texEndX = aBitmap.IsMirroredX() ? 0.0f : 1.0f;
     float texStartY = aBitmap.IsMirroredY() ? 1.0f : 0.0f;
-    float texEndY   = aBitmap.IsMirroredY() ? 0.0f : 1.0f;
+    float texEndY = aBitmap.IsMirroredY() ? 0.0f : 1.0f;
 
     const double texCos = aBitmap.Rotation().Cos();
     const double texSin = aBitmap.Rotation().Sin();
 
-    VECTOR2D corners[4] = {
-        { -hw, -hh },
-        {  hw, -hh },
-        {  hw,  hh },
-        { -hw,  hh }
-    };
+    VECTOR2D corners[4] = { { -hw, -hh }, { hw, -hh }, { hw, hh }, { -hw, hh } };
 
     for( auto& corner : corners )
         corner = xform( corner );
@@ -1851,20 +1839,20 @@ void GAL_MODERN::DrawBitmap( const BITMAP_BASE& aBitmap, double alphaBlend )
     };
 
     BITMAP_QUAD quad;
-    quad.alpha       = alpha;
+    quad.alpha = alpha;
     quad.contentHash = bitmapContentHash;
-    quad.texture     = texture;
+    quad.texture = texture;
     quad.ownsTexture = false; // owned by m_bitmapTextureCache
 
     setVert( quad.vertices[0], corners[0], texStartX, texStartY );
-    setVert( quad.vertices[1], corners[1], texEndX,   texStartY );
-    setVert( quad.vertices[2], corners[2], texEndX,   texEndY );
+    setVert( quad.vertices[1], corners[1], texEndX, texStartY );
+    setVert( quad.vertices[2], corners[2], texEndX, texEndY );
     setVert( quad.vertices[3], corners[0], texStartX, texStartY );
-    setVert( quad.vertices[4], corners[2], texEndX,   texEndY );
+    setVert( quad.vertices[4], corners[2], texEndX, texEndY );
     setVert( quad.vertices[5], corners[3], texStartX, texEndY );
 
     RHI_BUFFER_DESC bufDesc;
-    bufDesc.type      = RHI_BUFFER_TYPE::VERTEX;
+    bufDesc.type = RHI_BUFFER_TYPE::VERTEX;
     bufDesc.sizeBytes = sizeof( RHI_VERTEX ) * 6;
 
     quad.vertexBuffer = m_deviceProxy.CreateBuffer( bufDesc );
@@ -2122,8 +2110,8 @@ void GAL_MODERN::DrawGlyph( const KIFONT::GLYPH& aGlyph, int /*aNth*/, int /*aTo
 
 
 RHI_INSTANCE& GAL_MODERN::addPadInstance( const VECTOR2D& aCenter, double aHalfWidth, double aHalfHeight,
-                                           double aCornerRadius, float aShapeType, double aRotation,
-                                           const COLOR4D& aColor )
+                                          double aCornerRadius, float aShapeType, double aRotation,
+                                          const COLOR4D& aColor )
 {
     const VECTOR2D center = xform( aCenter );
     const double   scale = xformScale();
@@ -2237,7 +2225,7 @@ int GAL_MODERN::BeginGroup()
 
     m_currentGroupId = groupId;
     m_groupNegative = false;
-    m_groupDepth     = 1;
+    m_groupDepth = 1;
 
     return groupId;
 }
@@ -2257,9 +2245,9 @@ void GAL_MODERN::EndGroup()
     GEOMETRY_BUFFER_SET& pool = poolForCurrentTarget();
 
     GAL_GROUP group;
-    group.instances       = std::move( pool.instances );
+    group.instances = std::move( pool.instances );
     group.polygonVertices = std::move( pool.polygonVertices );
-    group.bitmapQuads     = std::move( pool.bitmapQuads );
+    group.bitmapQuads = std::move( pool.bitmapQuads );
 
     for( int shape = 0; shape < RHI_INSTANCED_SHAPES; ++shape )
         m_groupScratchInstances[shape].swap( pool.instances[shape] );
@@ -2273,7 +2261,7 @@ void GAL_MODERN::EndGroup()
 
     m_groups[m_currentGroupId] = std::move( group );
     m_currentGroupId = -1;
-    m_groupDepth     = 0;
+    m_groupDepth = 0;
 }
 
 
@@ -2340,13 +2328,13 @@ void GAL_MODERN::DrawGroup( int aGroupNumber )
 
     if( it == m_groups.end() )
     {
-        wxLogTrace( traceGalGroups, wxS( "DrawGroup(%d) NOT FOUND (total groups=%zu)" ),
-                    aGroupNumber, m_groups.size() );
+        wxLogTrace( traceGalGroups, wxS( "DrawGroup(%d) NOT FOUND (total groups=%zu)" ), aGroupNumber,
+                    m_groups.size() );
         return;
     }
 
     const GAL_GROUP&     group = it->second;
-    GEOMETRY_BUFFER_SET& pool  = poolForCurrentTarget();
+    GEOMETRY_BUFFER_SET& pool = poolForCurrentTarget();
 
     notePolarity( group.negative );
 
@@ -2408,9 +2396,8 @@ void GAL_MODERN::DrawGroup( int aGroupNumber )
     {
         // A group's bitmap quads always go to a dynamic pool
         GEOMETRY_BUFFER_SET& bitmapPool = m_currentTarget == TARGET_OVERLAY ? obuf() : buf();
-        const bool           open = !m_persistentTargets
-                                    || ( m_currentTarget == TARGET_OVERLAY ? m_overlayRefilled
-                                                                           : m_nonCachedRefilled );
+        const bool           open =
+                !m_persistentTargets || ( m_currentTarget == TARGET_OVERLAY ? m_overlayRefilled : m_nonCachedRefilled );
 
         // A kept pool still lists the quads of the frame that filled it
         for( const auto& bq : group.bitmapQuads )
@@ -2570,7 +2557,7 @@ void GAL_MODERN::compactSceneArena( SCENE_LAYER& aLayer, SCENE_ARENA<T>& aArena,
     aArena.elements.swap( packed );
     aArena.freeSlots.clear();
     aArena.dirty.clear();
-    aArena.dead      = 0;
+    aArena.dead = 0;
     aArena.uploadAll = true;
 }
 
@@ -2604,11 +2591,10 @@ void GAL_MODERN::countGroupArenas( const GAL_GROUP& aGroup, uint32_t* aCounts )
     {
         const std::vector<RHI_INSTANCE>& instances = aGroup.instances[shape];
         const auto                       negatives = std::ranges::count_if( instances,
-                                                                             []( const RHI_INSTANCE& aInstance )
-                                                                             {
-                                                                                 return aInstance.HasFlag(
-                                                                                         RHI_INSTANCE_NEGATIVE );
-                                                                             } );
+                                                                            []( const RHI_INSTANCE& aInstance )
+                                                                            {
+                                                          return aInstance.HasFlag( RHI_INSTANCE_NEGATIVE );
+                                                                            } );
 
         aCounts[arenaOf( shape, false )] = static_cast<uint32_t>( instances.size() - negatives );
         aCounts[arenaOf( shape, true )] = static_cast<uint32_t>( negatives );
@@ -2638,7 +2624,7 @@ void GAL_MODERN::writeGroupToScene( const GAL_GROUP& aGroup, SCENE_LAYER& aLayer
         for( const RHI_INSTANCE& source : aGroup.instances[shape] )
         {
             RHI_INSTANCE& dest = source.HasFlag( RHI_INSTANCE_NEGATIVE ) ? negatives.elements[negative++]
-                                                                           : normals.elements[normal++];
+                                                                         : normals.elements[normal++];
             dest = source;
             dest.depth = relativeDepth( source.depth, aGroup.baseDepth );
 
@@ -2674,8 +2660,7 @@ void GAL_MODERN::writeGroupToScene( const GAL_GROUP& aGroup, SCENE_LAYER& aLayer
 
 static size_t retainedPrefixHash( const RETAINED_GROUP_ORDER& aOrder )
 {
-    return hash_val( aOrder.priority, aOrder.bbox[0], aOrder.bbox[1], aOrder.bbox[2], aOrder.bbox[3],
-                     aOrder.lodScale );
+    return hash_val( aOrder.priority, aOrder.bbox[0], aOrder.bbox[1], aOrder.bbox[2], aOrder.bbox[3], aOrder.lodScale );
 }
 
 
@@ -2793,10 +2778,9 @@ bool GAL_MODERN::retainedTieOrderChanged( int aGroupId, GAL_GROUP& aGroup, SCENE
         }
 
         const SCENE_ARENA<RHI_INSTANCE>& arena = aLayer.instances[aArena];
-        auto it = arena.freeSlots.find( count );
-        return it != arena.freeSlots.end() && !it->second.empty()
-                       ? it->second.back()
-                       : static_cast<uint32_t>( arena.elements.size() );
+        auto                             it = arena.freeSlots.find( count );
+        return it != arena.freeSlots.end() && !it->second.empty() ? it->second.back()
+                                                                  : static_cast<uint32_t>( arena.elements.size() );
     };
 
     auto [first, last] = aLayer.retainedPrefixIndex->equal_range( retainedPrefixHash( aGroup.order ) );
@@ -2861,7 +2845,7 @@ void GAL_MODERN::resetScene()
         aArena.elements.clear();
         aArena.freeSlots.clear();
         aArena.dirty.clear();
-        aArena.dead      = 0;
+        aArena.dead = 0;
         aArena.uploadAll = true;
     };
 
@@ -2887,9 +2871,9 @@ void GAL_MODERN::resetScene()
     for( auto& [id, group] : m_groups )
         group.resident = false;
 
-    m_openSceneLayer   = nullptr;
+    m_openSceneLayer = nullptr;
     m_openSceneLayerId = -1;
-    m_sceneChanged     = true;
+    m_sceneChanged = true;
 }
 
 
@@ -2898,8 +2882,7 @@ void GAL_MODERN::SetSceneLayerState( int aLayer, int aOrder, bool aVisible, bool
     SCENE_LAYER& layer = m_sceneLayers[aLayer];
     const float  depth = static_cast<float>( aOrder );
 
-    if( layer.inOrder && layer.depth == depth && layer.visible == aVisible
-        && layer.hasNegatives == aHasNegatives )
+    if( layer.inOrder && layer.depth == depth && layer.visible == aVisible && layer.hasNegatives == aHasNegatives )
     {
         return;
     }
@@ -2924,11 +2907,11 @@ void GAL_MODERN::SetSceneLayerState( int aLayer, int aOrder, bool aVisible, bool
     if( layer.hasNegatives != aHasNegatives )
         layer.runsStale = true;
 
-    layer.inOrder      = true;
-    layer.depth        = depth;
-    layer.visible      = aVisible;
+    layer.inOrder = true;
+    layer.depth = depth;
+    layer.visible = aVisible;
     layer.hasNegatives = aHasNegatives;
-    m_sceneChanged     = true;
+    m_sceneChanged = true;
 
     // Whether the layer has knockouts decides how its elements' edges are drawn
     if( rewrite && !m_staticDirty )
@@ -2949,7 +2932,7 @@ void GAL_MODERN::SetSceneLayerDim( int aLayer, const COLOR4D& aToward, double aK
         dim.toward[0] = static_cast<float>( aToward.r );
         dim.toward[1] = static_cast<float>( aToward.g );
         dim.toward[2] = static_cast<float>( aToward.b );
-        dim.keep      = static_cast<float>( std::max( aKeep, 0.0 ) );
+        dim.keep = static_cast<float>( std::max( aKeep, 0.0 ) );
     }
 
     auto it = m_sceneLayers.find( aLayer );
@@ -2962,7 +2945,7 @@ void GAL_MODERN::SetSceneLayerDim( int aLayer, const COLOR4D& aToward, double aK
     if( layer.dim == dim )
         return;
 
-    layer.dim      = dim;
+    layer.dim = dim;
     m_sceneChanged = true;
 }
 
@@ -3005,7 +2988,7 @@ void GAL_MODERN::BeginSceneLayer( int aLayer )
     if( !m_sceneLayers.contains( aLayer ) || !m_sceneLayers.at( aLayer ).inOrder )
         SetSceneLayerState( aLayer, static_cast<int>( m_layerDepth ), true, m_negativesLayer );
 
-    m_openSceneLayer   = &m_sceneLayers.at( aLayer );
+    m_openSceneLayer = &m_sceneLayers.at( aLayer );
     m_openSceneLayerId = aLayer;
 }
 
@@ -3038,14 +3021,15 @@ void GAL_MODERN::SetSceneScale( double aScale )
 
     // Every other group already matches the scale, so only those whose threshold lies between the
     // two scales change. A zoom step crosses few of the many thresholds a board has.
-    auto first = m_lodGroups.lower_bound( std::min( previous, aScale ) );
-    auto last = m_lodGroups.lower_bound( std::max( previous, aScale ) );
+    auto             first = m_lodGroups.lower_bound( std::min( previous, aScale ) );
+    auto             last = m_lodGroups.lower_bound( std::max( previous, aScale ) );
     std::vector<int> crossed;
 
     for( auto entry = first; entry != last; ++entry )
         crossed.push_back( entry->second );
 
-    std::sort( crossed.begin(), crossed.end(), [&]( int a, int b )
+    std::sort( crossed.begin(), crossed.end(),
+               [&]( int a, int b )
                {
                    const GAL_GROUP& lhs = m_groups.at( a );
                    const GAL_GROUP& rhs = m_groups.at( b );
@@ -3112,8 +3096,8 @@ void GAL_MODERN::SetGroupPlacement( int aGroup, int aLayer, double aLodScale, bo
     if( it == m_groups.end() )
         return;
 
-    GAL_GROUP& group = it->second;
-    const bool wanted = aShown && aLodScale < m_sceneScale;
+    GAL_GROUP&           group = it->second;
+    const bool           wanted = aShown && aLodScale < m_sceneScale;
     RETAINED_GROUP_ORDER order = aOrder;
 
     if( group.order.contentTie && !order.contentTie && group.order.SamePrefix( order ) )
@@ -3132,9 +3116,9 @@ void GAL_MODERN::SetGroupPlacement( int aGroup, int aLayer, double aLodScale, bo
     }
 
     group.sceneLayer = aLayer;
-    group.lodScale   = aLodScale;
-    group.shown      = aShown;
-    group.order      = std::move( order );
+    group.lodScale = aLodScale;
+    group.shown = aShown;
+    group.order = std::move( order );
 
     trackGroupLod( aGroup, group, aShown && aLodScale > 0.0 && aLodScale < std::numeric_limits<double>::max() );
 
@@ -3280,8 +3264,8 @@ std::shared_ptr<const RHI_RUN_TABLE> GAL_MODERN::updateSceneCullRuns( SCENE_LAYE
     }
 
     updateRuns( table->runs[RHI_SHAPE_POLYGON], aLayer.polygons.elements, spans( aLayer.polygons ),
-                aLayer.cullCounted[ARENA_POLYGON],
-                !aLayer.cullRuns || aLayer.polygons.uploadAll, RHI_CULL_VERTEX_RUN_LENGTH, &RhiVertexRun );
+                aLayer.cullCounted[ARENA_POLYGON], !aLayer.cullRuns || aLayer.polygons.uploadAll,
+                RHI_CULL_VERTEX_RUN_LENGTH, &RhiVertexRun );
 
     aLayer.cullCounted[ARENA_POLYGON] = aLayer.polygons.elements.size();
     return table;
@@ -3295,7 +3279,7 @@ bool GAL_MODERN::flushScene()
 
     bool ok = true;
 
-    m_openSceneLayer   = nullptr;
+    m_openSceneLayer = nullptr;
     m_openSceneLayerId = -1;
 
     auto wantsCompaction = []( const auto& aArena )
@@ -3538,7 +3522,7 @@ bool GAL_MODERN::assignSlicesByOrder( std::vector<LAYER_RANGE>& aRanges, size_t 
         LAYER_RANGE& range = aRanges[ii];
 
         range.depthNear = std::clamp( ( range.depth - 0.5f - base ) / span, 0.0f, 1.0f );
-        range.depthFar  = std::clamp( ( range.depth + 0.5f - base ) / span, 0.0f, 1.0f );
+        range.depthFar = std::clamp( ( range.depth + 0.5f - base ) / span, 0.0f, 1.0f );
 
         if( !range.HasGeometry() )
             continue;
@@ -3596,19 +3580,17 @@ void GAL_MODERN::appendSceneRanges( FRAME_DRAW_DESC& aDesc ) const
             continue;
 
         LAYER_RANGE range;
-        range.depth        = layer.depth;
+        range.depth = layer.depth;
         const bool composited = sceneLayerComposited( layer );
 
-        range.alpha        = ( layer.bakedAlpha >= 0 && composited )
-                                     ? static_cast<float>( layer.bakedAlpha ) / 255.0f
-                                     : 1.0f;
+        range.alpha = ( layer.bakedAlpha >= 0 && composited ) ? static_cast<float>( layer.bakedAlpha ) / 255.0f : 1.0f;
         range.hasNegatives = layer.hasNegatives || !layer.runs.empty();
-        range.target       = TARGET_CACHED;
+        range.target = TARGET_CACHED;
 
         range.singleCoverage = !composited && layer.translucent;
-        range.depthKnockout  = !composited && layer.hasNegatives;
-        range.dim            = layer.dim;
-        range.overlayAlpha   = layer.overlayAlpha;
+        range.depthKnockout = !composited && layer.hasNegatives;
+        range.dim = layer.dim;
+        range.overlayAlpha = layer.overlayAlpha;
 
         range.runStart = static_cast<uint32_t>( aDesc.polarityRuns.size() );
         range.runCount = static_cast<uint32_t>( layer.runs.size() );
@@ -3671,7 +3653,7 @@ void GAL_MODERN::appendSceneRanges( FRAME_DRAW_DESC& aDesc ) const
     {
         LAYER_RANGE& range = aDesc.layerRanges[firstRange + ii];
 
-        range.depthFar  = 1.0f - static_cast<float>( ii ) / static_cast<float>( slices );
+        range.depthFar = 1.0f - static_cast<float>( ii ) / static_cast<float>( slices );
         range.depthNear = 1.0f - static_cast<float>( ii + 1 ) / static_cast<float>( slices );
     }
 }
@@ -3764,15 +3746,14 @@ void GAL_MODERN::ChangeGroupColor( int aGroupNumber, const COLOR4D& aNewColor )
     // come here are painted in one colour, so their first element speaks for the rest.
     auto unchanged = [&]( const auto& aElements )
     {
-        return !aElements.empty() && aElements.front().r == cr && aElements.front().g == cg
-               && aElements.front().b == cb && aElements.front().a == ca;
+        return !aElements.empty() && aElements.front().r == cr && aElements.front().g == cg && aElements.front().b == cb
+               && aElements.front().a == ca;
     };
 
     if( std::ranges::any_of( group.instances, unchanged ) || unchanged( group.polygonVertices ) )
         return;
 
-    SCENE_LAYER* sceneLayer = ( group.resident && !m_staticDirty ) ? &m_sceneLayers.at( group.sceneLayer )
-                                                                   : nullptr;
+    SCENE_LAYER* sceneLayer = ( group.resident && !m_staticDirty ) ? &m_sceneLayers.at( group.sceneLayer ) : nullptr;
 
     if( sceneLayer )
         countGroupAlpha( group, *sceneLayer, -1 );
@@ -4095,11 +4076,11 @@ static void appendPoolRanges( FRAME_DRAW_DESC& aDesc, const POOL& aPool, const s
 
     for( LAYER_RANGE range : aRanges )
     {
-        range.runStart    += runBase;
-        range.buffer       = aPool.buffer;
-        range.negBuffer    = aPool.buffer;
+        range.runStart += runBase;
+        range.buffer = aPool.buffer;
+        range.negBuffer = aPool.buffer;
         range.bitmapStart += aBitmapBase;
-        range.cullRuns     = aPool.cullRuns;
+        range.cullRuns = aPool.cullRuns;
         ranges.push_back( std::move( range ) );
     }
 
@@ -4115,13 +4096,13 @@ static void appendPoolRanges( FRAME_DRAW_DESC& aDesc, const POOL& aPool, const s
 
 static void buildDescForPool( FRAME_DRAW_DESC& aDesc, const auto& aPool, const std::vector<LAYER_RANGE>& aRanges )
 {
-    aDesc.buffer   = aPool.buffer;
-    aDesc.count    = aPool.lastCount;
+    aDesc.buffer = aPool.buffer;
+    aDesc.count = aPool.lastCount;
     aDesc.negCount = aPool.lastNegCount;
 
     appendBitmapDraws( aDesc, aPool.bitmapQuads );
 
-    aDesc.layerRanges  = aRanges;
+    aDesc.layerRanges = aRanges;
     aDesc.polarityRuns = aPool.polarityRuns;
 }
 
@@ -4139,15 +4120,15 @@ FRAME_DRAW_DESC GAL_MODERN::GetStaticDrawDesc() const
     {
         desc.layerRanges[ii].bitmapStart = 0;
         desc.layerRanges[ii].bitmapCount = 0;
-        desc.layerRanges[ii].depthNear   = 1.0f;
-        desc.layerRanges[ii].depthFar    = 1.0f;
+        desc.layerRanges[ii].depthNear = 1.0f;
+        desc.layerRanges[ii].depthFar = 1.0f;
     }
 
     appendSceneRanges( desc );
 
     // With kept targets the grid goes under the board, as the first thing in the static
     // target. That target is redrawn whenever the camera or the grid settings change.
-    desc.drawGrid  = m_drawGrid && m_persistentTargets;
+    desc.drawGrid = m_drawGrid && m_persistentTargets;
     desc.gridFirst = true;
     toFloat4( desc.backgroundColor, m_clearColor );
 
@@ -4179,7 +4160,7 @@ FRAME_DRAW_DESC GAL_MODERN::GetDynamicDrawDesc() const
     // The overlay's ranges come last and so in front of the non-cached ones.
     if( keepsRelativeDepth( buf() ) && assignSlicesByOrder( desc.layerRanges, 0 ) )
     {
-        desc.relativeDepth     = true;
+        desc.relativeDepth = true;
         desc.testAgainstStatic = true;
     }
     else if( keepsRelativeDepth( buf() ) )
@@ -4196,7 +4177,7 @@ FRAME_DRAW_DESC GAL_MODERN::GetDynamicDrawDesc() const
             if( !range.HasGeometry() )
                 continue;
 
-            range.depthFar  = 1.0f - static_cast<float>( slice ) / static_cast<float>( slices );
+            range.depthFar = 1.0f - static_cast<float>( slice ) / static_cast<float>( slices );
             range.depthNear = 1.0f - static_cast<float>( slice + 1 ) / static_cast<float>( slices );
             slice++;
         }
@@ -4238,8 +4219,8 @@ void GAL_MODERN::PopulateCameraUBOs( FRAME_DRAW_DESC& aDesc ) const
 {
     // The grid shader's NDC to world projection. NDC y points up and screen y down, so
     // y_screen = (1 - (ndc_y + 1) * 0.5) * height.
-    float w  = static_cast<float>( m_screenWidth );
-    float h  = static_cast<float>( m_screenHeight );
+    float w = static_cast<float>( m_screenWidth );
+    float h = static_cast<float>( m_screenHeight );
     float hw = w * 0.5f;
     float hh = h * 0.5f;
 
@@ -4259,34 +4240,44 @@ void GAL_MODERN::PopulateCameraUBOs( FRAME_DRAW_DESC& aDesc ) const
     // A std140 mat4 is column-major. Vulkan and Metal flip NDC y relative to OpenGL, so column 1,
     // the ndc.y term, is negated there.
     RHI_BACKEND backend = m_deviceProxy.GetBackend();
-    bool        flipY   = RhiBackendNeedsYFlip( backend );
-    float       ySign   = flipY ? -1.0f : 1.0f;
+    bool        flipY = RhiBackendNeedsYFlip( backend );
+    float       ySign = flipY ? -1.0f : 1.0f;
 
     float* ip = aDesc.gridUBO.invProjection;
-    ip[0]  = M00;  ip[1]  = M10;  ip[2]  = 0.0f;  ip[3]  = M20;
-    ip[4]  = M01 * ySign;  ip[5]  = M11 * ySign;  ip[6]  = 0.0f;  ip[7]  = M21 * ySign;
-    ip[8]  = 0.0f; ip[9]  = 0.0f; ip[10] = 1.0f;  ip[11] = 0.0f;
-    ip[12] = M02;  ip[13] = M12;  ip[14] = 0.0f;  ip[15] = M22;
+    ip[0] = M00;
+    ip[1] = M10;
+    ip[2] = 0.0f;
+    ip[3] = M20;
+    ip[4] = M01 * ySign;
+    ip[5] = M11 * ySign;
+    ip[6] = 0.0f;
+    ip[7] = M21 * ySign;
+    ip[8] = 0.0f;
+    ip[9] = 0.0f;
+    ip[10] = 1.0f;
+    ip[11] = 0.0f;
+    ip[12] = M02;
+    ip[13] = M12;
+    ip[14] = 0.0f;
+    ip[15] = M22;
 
     // Inverting the grid shader's transform keeps geometry and grid on the same math
-    MATRIX3x3D ndcToWorld( M00, M01, M02,
-                           M10, M11, M12,
-                           M20, M21, M22 );
+    MATRIX3x3D ndcToWorld( M00, M01, M02, M10, M11, M12, M20, M21, M22 );
     MATRIX3x3D worldToNdc = ndcToWorld.Inverse();
 
     float* fp = aDesc.frameUBO.projection;
-    fp[0]  = static_cast<float>( worldToNdc.m_data[0][0] );
-    fp[1]  = static_cast<float>( worldToNdc.m_data[1][0] );
-    fp[2]  = 0.0f;
-    fp[3]  = 0.0f;
-    fp[4]  = static_cast<float>( worldToNdc.m_data[0][1] );
-    fp[5]  = static_cast<float>( worldToNdc.m_data[1][1] );
-    fp[6]  = 0.0f;
-    fp[7]  = 0.0f;
+    fp[0] = static_cast<float>( worldToNdc.m_data[0][0] );
+    fp[1] = static_cast<float>( worldToNdc.m_data[1][0] );
+    fp[2] = 0.0f;
+    fp[3] = 0.0f;
+    fp[4] = static_cast<float>( worldToNdc.m_data[0][1] );
+    fp[5] = static_cast<float>( worldToNdc.m_data[1][1] );
+    fp[6] = 0.0f;
+    fp[7] = 0.0f;
     // Scale z so GAL depths land in about [-1,1] before the backend adjustment, as unscaled ones would
     // be clipped
-    fp[8]  = 0.0f;
-    fp[9]  = 0.0f;
+    fp[8] = 0.0f;
+    fp[9] = 0.0f;
     fp[10] = aDesc.relativeDepth ? 1.0f / FRAME_DRAW_DESC::RELATIVE_DEPTH_RANGE
                                  : 1.0f / static_cast<float>( GAL::MAX_DEPTH );
     fp[11] = 0.0f;
@@ -4304,8 +4295,8 @@ void GAL_MODERN::PopulateCameraUBOs( FRAME_DRAW_DESC& aDesc ) const
     aDesc.frameUBO.viewport[1] = bh;
     aDesc.frameUBO.viewScale = static_cast<float>( m_zoomFactor );
 
-    aDesc.gridUBO.viewport[0]   = bw;
-    aDesc.gridUBO.viewport[1]   = bh;
+    aDesc.gridUBO.viewport[0] = bw;
+    aDesc.gridUBO.viewport[1] = bh;
     aDesc.gridUBO.gridOrigin[0] = static_cast<float>( m_gridOrigin.x );
     aDesc.gridUBO.gridOrigin[1] = static_cast<float>( m_gridOrigin.y );
     VECTOR2D visibleGrid = GetVisibleGridSize();
@@ -4315,10 +4306,10 @@ void GAL_MODERN::PopulateCameraUBOs( FRAME_DRAW_DESC& aDesc ) const
 
     switch( m_gridStyle )
     {
-    case GRID_STYLE::LINES:       aDesc.gridUBO.gridStyle = 0; break;
-    case GRID_STYLE::DOTS:        aDesc.gridUBO.gridStyle = 1; break;
+    case GRID_STYLE::LINES: aDesc.gridUBO.gridStyle = 0; break;
+    case GRID_STYLE::DOTS: aDesc.gridUBO.gridStyle = 1; break;
     case GRID_STYLE::SMALL_CROSS: aDesc.gridUBO.gridStyle = 2; break;
-    default:                      aDesc.gridUBO.gridStyle = 0; break;
+    default: aDesc.gridUBO.gridStyle = 0; break;
     }
 
     toFloat4( aDesc.gridUBO.gridColor, m_gridColor );
@@ -4340,7 +4331,7 @@ void GAL_MODERN::PopulateCameraUBOs( FRAME_DRAW_DESC& aDesc ) const
     aDesc.gridUBO.minorLineWidth = std::fmax( 1.0f, m_gridLineWidth );
     aDesc.gridUBO.majorLineWorld = 2.0f * gridMinorLineWidth( pixel, m_dpiScale );
     aDesc.gridUBO.worldPixelSize = static_cast<float>( pixel / m_dpiScale );
-    aDesc.gridUBO.gridTick       = m_gridTick;
+    aDesc.gridUBO.gridTick = m_gridTick;
 }
 
 
@@ -4354,8 +4345,8 @@ void GAL_MODERN::PopulateCursorUBO( FRAME_DRAW_DESC& aDesc ) const
     aDesc.cursorUBO.cursorPos[0] = static_cast<float>( cursorScreen.x / ( w * 0.5 ) - 1.0 );
     float ndcY = static_cast<float>( 1.0 - cursorScreen.y / ( h * 0.5 ) );
     aDesc.cursorUBO.cursorPos[1] = flipY ? -ndcY : ndcY;
-    aDesc.cursorUBO.viewport[0]  = w * m_dpiScale;
-    aDesc.cursorUBO.viewport[1]  = h * m_dpiScale;
+    aDesc.cursorUBO.viewport[0] = w * m_dpiScale;
+    aDesc.cursorUBO.viewport[1] = h * m_dpiScale;
     // Dimmed while no tool has asked for it and it shows only because it is always shown
     const COLOR4D cursorColor = getCursorColor();
 
@@ -4365,13 +4356,13 @@ void GAL_MODERN::PopulateCursorUBO( FRAME_DRAW_DESC& aDesc ) const
     aDesc.cursorUBO.snapColor[2] = 1.0f;
     aDesc.cursorUBO.snapColor[3] = 1.0f;
     aDesc.cursorUBO.crosshairWidth = 1.0f;
-    aDesc.cursorUBO.snapRadius     = 5.0f;
-    aDesc.cursorUBO.showSnap       = 0;
+    aDesc.cursorUBO.snapRadius = 5.0f;
+    aDesc.cursorUBO.showSnap = 0;
 
     switch( m_crossHairMode )
     {
-    case CROSS_HAIR_MODE::SMALL_CROSS:         aDesc.cursorUBO.cursorType = 0; break;
-    case CROSS_HAIR_MODE::FULLSCREEN_CROSS:    aDesc.cursorUBO.cursorType = 1; break;
+    case CROSS_HAIR_MODE::SMALL_CROSS: aDesc.cursorUBO.cursorType = 0; break;
+    case CROSS_HAIR_MODE::FULLSCREEN_CROSS: aDesc.cursorUBO.cursorType = 1; break;
     case CROSS_HAIR_MODE::FULLSCREEN_DIAGONAL: aDesc.cursorUBO.cursorType = 2; break;
     }
 

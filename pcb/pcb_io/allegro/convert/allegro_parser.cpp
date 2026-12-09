@@ -198,7 +198,7 @@ FMT_VER HEADER_PARSER::FormatFromMagic( uint32_t aMagic )
 
 std::unique_ptr<ALLEGRO::FILE_HEADER> HEADER_PARSER::ParseHeader()
 {
-    auto header = std::make_unique<ALLEGRO::FILE_HEADER>();
+    auto         header = std::make_unique<ALLEGRO::FILE_HEADER>();
     const size_t headerStartPos = m_stream.Position();
 
     uint32_t fileMagic = m_stream.ReadU32();
@@ -284,12 +284,9 @@ std::unique_ptr<ALLEGRO::FILE_HEADER> HEADER_PARSER::ParseHeader()
         case BOARD_UNITS::INCHES:
         case BOARD_UNITS::MILLIMETERS:
         case BOARD_UNITS::CENTIMETERS:
-        case BOARD_UNITS::MICROMETERS:
-            header->m_BoardUnits = static_cast<BOARD_UNITS>( units );
-            break;
+        case BOARD_UNITS::MICROMETERS: header->m_BoardUnits = static_cast<BOARD_UNITS>( units ); break;
 
-        default:
-            THROW_IO_ERRORF( _( "Unknown board units %d" ), units );
+        default: THROW_IO_ERRORF( _( "Unknown board units %d" ), units );
         }
 
         m_stream.Skip( 3 );

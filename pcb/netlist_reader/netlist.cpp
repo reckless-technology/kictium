@@ -42,18 +42,17 @@ using namespace std::placeholders;
 #include <tools/drc_tool.h>
 #include <tools/pcb_actions.h>
 #include <tools/pcb_selection_tool.h>
-#include <project/project_file.h>  // LAST_PATH_TYPE
+#include <project/project_file.h> // LAST_PATH_TYPE
 
 
-bool PCB_EDIT_FRAME::ReadNetlistFromFile( const wxString &aFilename, NETLIST& aNetlist,
-                                          REPORTER& aReporter )
+bool PCB_EDIT_FRAME::ReadNetlistFromFile( const wxString& aFilename, NETLIST& aNetlist, REPORTER& aReporter )
 {
     wxString msg;
 
     try
     {
-        std::unique_ptr<NETLIST_READER> netlistReader( NETLIST_READER::GetNetlistReader(
-                &aNetlist, aFilename, wxEmptyString ) );
+        std::unique_ptr<NETLIST_READER> netlistReader(
+                NETLIST_READER::GetNetlistReader( &aNetlist, aFilename, wxEmptyString ) );
 
         if( !netlistReader.get() )
         {

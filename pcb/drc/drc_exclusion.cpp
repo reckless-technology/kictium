@@ -72,13 +72,13 @@ DRC_EXCLUSION::~DRC_EXCLUSION() = default;
 
 DRC_EXCLUSION DRC_EXCLUSION::FromMarker( const PCB_MARKER& aMarker )
 {
-    DRC_EXCLUSION ex;
+    DRC_EXCLUSION         ex;
     google::protobuf::Any container;
 
     aMarker.Serialize( container );
 
     if( !container.UnpackTo( ex.m_impl->message.mutable_marker() ) )
-        wxFAIL_MSG( wxT( "Failed to unpack DRC exclusion from internal serialization") );
+        wxFAIL_MSG( wxT( "Failed to unpack DRC exclusion from internal serialization" ) );
 
     canonicalizeExclusion( ex.m_impl->message );
     ex.SetComment( aMarker.GetComment() );

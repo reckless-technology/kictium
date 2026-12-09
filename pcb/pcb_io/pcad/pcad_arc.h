@@ -29,7 +29,8 @@ class FOOTPRINT;
 class wxString;
 class XNODE;
 
-namespace PCAD2KICAD {
+namespace PCAD2KICAD
+{
 
 class PCAD_ARC : public PCAD_PCB_COMPONENT
 {
@@ -37,8 +38,7 @@ public:
     PCAD_ARC( PCAD_CALLBACKS* aCallbacks, BOARD* aBoard );
     ~PCAD_ARC();
 
-    virtual void Parse( XNODE* aNode, int aLayer, const wxString& aDefaultUnits,
-                        const wxString& aActualConversion );
+    virtual void Parse( XNODE* aNode, int aLayer, const wxString& aDefaultUnits, const wxString& aActualConversion );
 
     virtual void SetPosOffset( int aX_offs, int aY_offs ) override;
 
@@ -58,4 +58,4 @@ public:
 
 } // namespace PCAD2KICAD
 
-#endif    // PCAD_ARC_H
+#endif // PCAD_ARC_H

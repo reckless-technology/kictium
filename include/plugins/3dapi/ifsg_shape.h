@@ -44,4 +44,4 @@ public:
     bool NewNode( IFSG_NODE& aParent ) override;
 };
 
-#endif  // IFSG_SHAPE_H
+#endif // IFSG_SHAPE_H

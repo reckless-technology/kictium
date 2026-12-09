@@ -30,16 +30,13 @@
 class EDA_TEXT;
 class REPORTER;
 
-class SCH_EASYEDA_PARSER: public EASYEDA_PARSER_BASE
+class SCH_EASYEDA_PARSER : public EASYEDA_PARSER_BASE
 {
 public:
     SCH_EASYEDA_PARSER( SCHEMATIC* aSchematic, PROGRESS_REPORTER* aProgressReporter, REPORTER* aReporter );
     ~SCH_EASYEDA_PARSER();
 
-    double ScaleSize( double aValue ) override
-    {
-        return KiROUND( schIUScale.MilsToIU( aValue * 10 ) );
-    }
+    double ScaleSize( double aValue ) override { return KiROUND( schIUScale.MilsToIU( aValue * 10 ) ); }
 
     template <typename T>
     VECTOR2<T> RelPosSym( const VECTOR2<T>& aVec )
@@ -47,14 +44,11 @@ public:
         return VECTOR2<T>( RelPosX( aVec.x ), RelPosY( aVec.y ) );
     }
 
-    std::pair<LIB_SYMBOL*, bool> MakePowerSymbol( const wxString& aFlagTypename,
-                                                  const wxString& aNetname );
+    std::pair<LIB_SYMBOL*, bool> MakePowerSymbol( const wxString& aFlagTypename, const wxString& aNetname );
 
-    void ParseSymbolShapes( LIB_SYMBOL* aContainer, std::map<wxString, wxString> paramMap,
-                            wxArrayString aShapes );
+    void ParseSymbolShapes( LIB_SYMBOL* aContainer, std::map<wxString, wxString> paramMap, wxArrayString aShapes );
 
-    LIB_SYMBOL* ParseSymbol( const VECTOR2D& aOrigin, std::map<wxString, wxString> aParams,
-                             wxArrayString aShapes );
+    LIB_SYMBOL* ParseSymbol( const VECTOR2D& aOrigin, std::map<wxString, wxString> aParams, wxArrayString aShapes );
 
     void ParseSchematic( SCHEMATIC* aSchematic, SCH_SHEET* aRootSheet, const wxString& aFileName,
                          wxArrayString aShapes );

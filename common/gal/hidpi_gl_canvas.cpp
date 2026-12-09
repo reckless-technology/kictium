@@ -27,9 +27,8 @@
 
 
 HIDPI_GL_CANVAS::HIDPI_GL_CANVAS( const KIGFX::VC_SETTINGS& aSettings, wxWindow* aParent,
-                                  const wxGLAttributes& aGLAttribs, wxWindowID aId,
-                                  const wxPoint& aPos, const wxSize& aSize, long aStyle,
-                                  const wxString& aName, const wxPalette& aPalette ) :
+                                  const wxGLAttributes& aGLAttribs, wxWindowID aId, const wxPoint& aPos,
+                                  const wxSize& aSize, long aStyle, const wxString& aName, const wxPalette& aPalette ) :
         wxGLCanvas( aParent, aGLAttribs, aId, aPos, aSize, aStyle, aName, aPalette ),
         m_settings( aSettings )
 {

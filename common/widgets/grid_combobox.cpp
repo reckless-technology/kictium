@@ -46,8 +46,8 @@ void GRID_CELL_COMBOBOX_RENDERER::Draw( wxGrid& aGrid, wxGridCellAttr& aAttr, wx
     arrowRect.x += textRect.width;
     arrowRect.width = arrowWidth;
 
-    aDC.DrawRectangle( arrowRect );     // needed at least on wxMSW to draw the background with current brush
-                                        // DrawDropArrow uses a transparent brush to draw the background
+    aDC.DrawRectangle( arrowRect ); // needed at least on wxMSW to draw the background with current brush
+                                    // DrawDropArrow uses a transparent brush to draw the background
     wxRendererNative::Get().DrawDropArrow( &aGrid, aDC, arrowRect );
 }
 
@@ -84,10 +84,9 @@ wxGridCellEditor* GRID_CELL_COMBOBOX::Clone() const
 
 void GRID_CELL_COMBOBOX::Create( wxWindow* aParent, wxWindowID aId, wxEvtHandler* aEventHandler )
 {
-    m_control = new wxComboBox( aParent, wxID_ANY, wxEmptyString,
-                                wxDefaultPosition, wxDefaultSize, m_names );
+    m_control = new wxComboBox( aParent, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, m_names );
 
-    wxGridCellEditor::Create(aParent, aId, aEventHandler);
+    wxGridCellEditor::Create( aParent, aId, aEventHandler );
 }
 
 
@@ -103,7 +102,7 @@ void GRID_CELL_COMBOBOX::SetSize( const wxRect& aRect )
     rect.Inflate( -1 );
 
 #if defined( __WXMAC__ )
-    rect.Inflate( 3 );      // no FOCUS_RING, even on Mac
+    rect.Inflate( 3 ); // no FOCUS_RING, even on Mac
 #endif
 
     Combo()->SetSize( rect, wxSIZE_ALLOW_MINUS_ONE );
@@ -118,8 +117,8 @@ void GRID_CELL_COMBOBOX::BeginEdit( int aRow, int aCol, wxGrid* aGrid )
     evtHandler->SetInSetFocus( true );
 
     // These event handlers are needed to properly dismiss the editor when the popup is closed
-    m_control->Bind(wxEVT_COMBOBOX_DROPDOWN, &GRID_CELL_COMBOBOX::onComboDropDown, this);
-    m_control->Bind(wxEVT_COMBOBOX_CLOSEUP, &GRID_CELL_COMBOBOX::onComboCloseUp, this);
+    m_control->Bind( wxEVT_COMBOBOX_DROPDOWN, &GRID_CELL_COMBOBOX::onComboDropDown, this );
+    m_control->Bind( wxEVT_COMBOBOX_CLOSEUP, &GRID_CELL_COMBOBOX::onComboCloseUp, this );
 
     m_value = aGrid->GetTable()->GetValue( aRow, aCol );
 
@@ -141,13 +140,13 @@ void GRID_CELL_COMBOBOX::BeginEdit( int aRow, int aCol, wxGrid* aGrid )
 
     // When dropping down the menu, a kill focus event
     // happens after this point, so we can't reset the flag yet.
-#if !defined(__WXGTK__)
+#if !defined( __WXGTK__ )
     evtHandler->SetInSetFocus( false );
 #endif
 }
 
 
-bool GRID_CELL_COMBOBOX::EndEdit( int , int , const wxGrid* , const wxString& , wxString *aNewVal )
+bool GRID_CELL_COMBOBOX::EndEdit( int, int, const wxGrid*, const wxString&, wxString* aNewVal )
 {
     const wxString value = Combo()->GetValue();
 

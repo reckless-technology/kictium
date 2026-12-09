@@ -32,11 +32,9 @@
 #include <gal/color4d.h>
 
 #if wxCHECK_VERSION( 3, 3, 0 )
-wxSize WX_AUI_TOOLBAR_ART::GetToolSize( wxReadOnlyDC& aDc, wxWindow* aWindow,
-                                        const wxAuiToolBarItem& aItem )
+wxSize WX_AUI_TOOLBAR_ART::GetToolSize( wxReadOnlyDC& aDc, wxWindow* aWindow, const wxAuiToolBarItem& aItem )
 #else
-wxSize WX_AUI_TOOLBAR_ART::GetToolSize( wxDC& aDc, wxWindow* aWindow,
-                                        const wxAuiToolBarItem& aItem )
+wxSize WX_AUI_TOOLBAR_ART::GetToolSize( wxDC& aDc, wxWindow* aWindow, const wxAuiToolBarItem& aItem )
 #endif
 {
     // Based on the upstream wxWidgets implementation, but simplified for our application
@@ -85,8 +83,7 @@ wxSize WX_AUI_TOOLBAR_ART::GetToolSize( wxDC& aDc, wxWindow* aWindow,
 }
 
 
-void WX_AUI_TOOLBAR_ART::DrawButton( wxDC& aDc, wxWindow* aWindow, const wxAuiToolBarItem& aItem,
-                                     const wxRect& aRect )
+void WX_AUI_TOOLBAR_ART::DrawButton( wxDC& aDc, wxWindow* aWindow, const wxAuiToolBarItem& aItem, const wxRect& aRect )
 {
     // Based on upstream implementation
     int bmpX = 0, bmpY = 0;
@@ -148,8 +145,7 @@ void WX_AUI_TOOLBAR_ART::DrawButton( wxDC& aDc, wxWindow* aWindow, const wxAuiTo
             // draw an even lighter background for checked item hovers (since
             // the hover background is the same color as the check background)
             if( aItem.GetState() & wxAUI_BUTTON_STATE_CHECKED )
-                aDc.SetBrush(
-                        wxBrush( m_highlightColour.ChangeLightness( isThemeDark ? 50 : 180 ) ) );
+                aDc.SetBrush( wxBrush( m_highlightColour.ChangeLightness( isThemeDark ? 50 : 180 ) ) );
 
             aDc.DrawRectangle( aRect );
         }
@@ -315,10 +311,8 @@ WX_AUI_DOCK_ART::WX_AUI_DOCK_ART() :
     m_captionSize = ( wxNORMAL_FONT->GetPointSize() * 7 ) / 4 + 6;
 #endif
 
-    SetColour( wxAUI_DOCKART_ACTIVE_CAPTION_TEXT_COLOUR,
-               wxSystemSettings::GetColour( wxSYS_COLOUR_BTNTEXT ) );
-    SetColour( wxAUI_DOCKART_INACTIVE_CAPTION_TEXT_COLOUR,
-               wxSystemSettings::GetColour( wxSYS_COLOUR_BTNTEXT ) );
+    SetColour( wxAUI_DOCKART_ACTIVE_CAPTION_TEXT_COLOUR, wxSystemSettings::GetColour( wxSYS_COLOUR_BTNTEXT ) );
+    SetColour( wxAUI_DOCKART_INACTIVE_CAPTION_TEXT_COLOUR, wxSystemSettings::GetColour( wxSYS_COLOUR_BTNTEXT ) );
 
     // Turn off the ridiculous looking gradient
     m_gradientType = wxAUI_GRADIENT_NONE;
@@ -352,15 +346,14 @@ void WX_AUI_TAB_ART::SetSizingInfo( const wxSize& tabCtrlSize, size_t tabCount, 
 }
 #else
 void WX_AUI_TAB_ART::DrawTab( wxDC& dc, wxWindow* wnd, const wxAuiNotebookPage& page, const wxRect& in_rect,
-                              int close_button_state, wxRect* out_tab_rect, wxRect* out_button_rect,
-                              int* x_extent )
+                              int close_button_state, wxRect* out_tab_rect, wxRect* out_button_rect, int* x_extent )
 {
     PANEL_NOTEBOOK_BASE* panel = dynamic_cast<PANEL_NOTEBOOK_BASE*>( page.window );
 
     if( panel && !panel->GetClosable() )
         close_button_state = wxAUI_BUTTON_STATE_HIDDEN;
 
-    return wxAuiGenericTabArt::DrawTab( dc, wnd, page, in_rect, close_button_state, out_tab_rect,
-                                        out_button_rect, x_extent );
+    return wxAuiGenericTabArt::DrawTab( dc, wnd, page, in_rect, close_button_state, out_tab_rect, out_button_rect,
+                                        x_extent );
 }
 #endif

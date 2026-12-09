@@ -30,23 +30,22 @@
 
 wxFileName REMOTE_PROVIDER_METADATA::DefaultSchemaPath()
 {
-    wxFileName schemaFile( PATHS::GetStockDataPath( true ),
-                           wxS( "kicad-remote-provider-metadata-v1.schema.json" ) );
+    wxFileName schemaFile( PATHS::GetStockDataPath( true ), wxS( "kicad-remote-provider-metadata-v1.schema.json" ) );
     schemaFile.AppendDir( wxS( "schemas" ) );
     schemaFile.Normalize( FN_NORMALIZE_FLAGS );
     return schemaFile;
 }
 
 
-std::optional<REMOTE_PROVIDER_METADATA> REMOTE_PROVIDER_METADATA::FromJson(
-        const nlohmann::json& aJson, wxString& aError )
+std::optional<REMOTE_PROVIDER_METADATA> REMOTE_PROVIDER_METADATA::FromJson( const nlohmann::json& aJson,
+                                                                            wxString&             aError )
 {
     return FromJson( aJson, DefaultSchemaPath(), aError );
 }
 
 
-std::optional<REMOTE_PROVIDER_METADATA> REMOTE_PROVIDER_METADATA::FromJson(
-        const nlohmann::json& aJson, const wxFileName& aSchemaFile, wxString& aError )
+std::optional<REMOTE_PROVIDER_METADATA>
+REMOTE_PROVIDER_METADATA::FromJson( const nlohmann::json& aJson, const wxFileName& aSchemaFile, wxString& aError )
 {
     if( !aSchemaFile.IsFileReadable() )
     {
@@ -61,8 +60,7 @@ std::optional<REMOTE_PROVIDER_METADATA> REMOTE_PROVIDER_METADATA::FromJson(
 
     if( handler.HasErrors() )
     {
-        aError = wxString::Format( _( "Remote provider metadata failed schema validation: %s" ),
-                                   handler.FirstError() );
+        aError = wxString::Format( _( "Remote provider metadata failed schema validation: %s" ), handler.FirstError() );
         return std::nullopt;
     }
 
@@ -74,8 +72,7 @@ std::optional<REMOTE_PROVIDER_METADATA> REMOTE_PROVIDER_METADATA::FromJson(
                 wxString::FromUTF8( aJson.at( "provider_name" ).get_ref<const std::string&>().c_str() );
         metadata.provider_version =
                 wxString::FromUTF8( aJson.at( "provider_version" ).get_ref<const std::string&>().c_str() );
-        metadata.api_base_url =
-                wxString::FromUTF8( aJson.at( "api_base_url" ).get_ref<const std::string&>().c_str() );
+        metadata.api_base_url = wxString::FromUTF8( aJson.at( "api_base_url" ).get_ref<const std::string&>().c_str() );
         metadata.panel_url = RemoteProviderJsonString( aJson, "panel_url" );
         metadata.session_bootstrap_url = RemoteProviderJsonString( aJson, "session_bootstrap_url" );
         metadata.max_download_bytes = aJson.at( "max_download_bytes" ).get<long long>();
@@ -85,11 +82,11 @@ std::optional<REMOTE_PROVIDER_METADATA> REMOTE_PROVIDER_METADATA::FromJson(
         metadata.privacy_url = RemoteProviderJsonString( aJson, "privacy_url" );
 
         for( const nlohmann::json& assetType : aJson.at( "supported_asset_types" ) )
-            metadata.supported_asset_types.emplace_back( wxString::FromUTF8(
-                    assetType.get_ref<const std::string&>().c_str() ) );
+            metadata.supported_asset_types.emplace_back(
+                    wxString::FromUTF8( assetType.get_ref<const std::string&>().c_str() ) );
 
         const nlohmann::json& auth = aJson.at( "auth" );
-        wxString authType = RemoteProviderJsonString( auth, "type" );
+        wxString              authType = RemoteProviderJsonString( auth, "type" );
 
         if( authType.IsSameAs( wxS( "oauth2" ), false ) )
         {
@@ -109,13 +106,9 @@ std::optional<REMOTE_PROVIDER_METADATA> REMOTE_PROVIDER_METADATA::FromJson(
             metadata.auth.type = REMOTE_PROVIDER_AUTH_TYPE::NONE;
         }
 
-        const nlohmann::json& capabilities = aJson.at( "capabilities" );
-        static const std::set<std::string> supportedCapabilities = {
-            "web_ui_v1",
-            "parts_v1",
-            "direct_downloads_v1",
-            "inline_payloads_v1"
-        };
+        const nlohmann::json&              capabilities = aJson.at( "capabilities" );
+        static const std::set<std::string> supportedCapabilities = { "web_ui_v1", "parts_v1", "direct_downloads_v1",
+                                                                     "inline_payloads_v1" };
 
         for( const auto& [name, value] : capabilities.items() )
         {
@@ -144,8 +137,8 @@ std::optional<REMOTE_PROVIDER_METADATA> REMOTE_PROVIDER_METADATA::FromJson(
     }
     catch( const std::exception& e )
     {
-        aError = wxString::Format( _( "Unable to parse remote provider metadata: %s" ),
-                                   wxString::FromUTF8( e.what() ) );
+        aError =
+                wxString::Format( _( "Unable to parse remote provider metadata: %s" ), wxString::FromUTF8( e.what() ) );
         return std::nullopt;
     }
 
@@ -157,13 +150,11 @@ std::optional<REMOTE_PROVIDER_METADATA> REMOTE_PROVIDER_METADATA::FromJson(
 
     if( !metadata.direct_downloads_v1 && !metadata.inline_payloads_v1 )
     {
-        aError = _(
-                "Remote provider metadata must enable direct_downloads_v1, inline_payloads_v1, or both." );
+        aError = _( "Remote provider metadata must enable direct_downloads_v1, inline_payloads_v1, or both." );
         return std::nullopt;
     }
 
-    if( metadata.auth.type == REMOTE_PROVIDER_AUTH_TYPE::OAUTH2
-        && metadata.session_bootstrap_url.IsEmpty() )
+    if( metadata.auth.type == REMOTE_PROVIDER_AUTH_TYPE::OAUTH2 && metadata.session_bootstrap_url.IsEmpty() )
     {
         aError = _( "Remote provider metadata must define session_bootstrap_url for oauth2." );
         return std::nullopt;

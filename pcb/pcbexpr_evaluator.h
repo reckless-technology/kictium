@@ -68,9 +68,8 @@ public:
     PCBEXPR_UCODE() {};
     virtual ~PCBEXPR_UCODE() {};
 
-    virtual std::unique_ptr<LIBEVAL::VAR_REF> CreateVarRef( const wxString& aVar,
-                                                            const wxString& aField ) override;
-    virtual LIBEVAL::FUNC_CALL_REF CreateFuncCall( const wxString& aName ) override;
+    virtual std::unique_ptr<LIBEVAL::VAR_REF> CreateVarRef( const wxString& aVar, const wxString& aField ) override;
+    virtual LIBEVAL::FUNC_CALL_REF            CreateFuncCall( const wxString& aName ) override;
 
     bool HasGeometryDependentFunctions() const { return m_hasGeometryDependentFunctions; }
 
@@ -125,9 +124,9 @@ public:
 
     BOARD* GetBoard() const;
 
-    int GetConstraint() const              { return m_constraint; }
-    BOARD_ITEM* GetItem( int index ) const { return m_items[index]; }
-    PCB_LAYER_ID GetLayer() const          { return m_layer; }
+    int          GetConstraint() const { return m_constraint; }
+    BOARD_ITEM*  GetItem( int index ) const { return m_items[index]; }
+    PCB_LAYER_ID GetLayer() const { return m_layer; }
 
 private:
     int                                  m_constraint;
@@ -151,7 +150,7 @@ public:
     static PCBEXPR_PROPERTY_KIND ClassifyProperty( const PROPERTY_BASE* aProperty );
     static LIBEVAL::VAR_TYPE_T   ExpressionType( PCBEXPR_PROPERTY_KIND aKind );
 
-    void SetType( LIBEVAL::VAR_TYPE_T type ) { m_type = type; }
+    void                SetType( LIBEVAL::VAR_TYPE_T type ) { m_type = type; }
     LIBEVAL::VAR_TYPE_T GetType() const override { return m_type; }
 
     void AddAllowedClass( TYPE_ID aTypeHash, PROPERTY_BASE* aProperty, PCBEXPR_PROPERTY_KIND aKind )
@@ -161,10 +160,7 @@ public:
 
     // Navigation steps walked from the base item before the property/method is resolved.
     // An empty chain (the default) resolves the base item directly, as before.
-    void SetNavigation( std::vector<PCBEXPR_NAV_STEP> aNavigation )
-    {
-        m_navigation = std::move( aNavigation );
-    }
+    void SetNavigation( std::vector<PCBEXPR_NAV_STEP> aNavigation ) { m_navigation = std::move( aNavigation ); }
 
     LIBEVAL::VALUE* GetValue( LIBEVAL::CONTEXT* aCtx ) override;
 
@@ -202,7 +198,8 @@ public:
 class PCBEXPR_COMPONENT_CLASS_REF : public PCBEXPR_VAR_REF
 {
 public:
-    PCBEXPR_COMPONENT_CLASS_REF( int aItemIndex ) : PCBEXPR_VAR_REF( aItemIndex )
+    PCBEXPR_COMPONENT_CLASS_REF( int aItemIndex ) :
+            PCBEXPR_VAR_REF( aItemIndex )
     {
         SetType( LIBEVAL::VT_STRING );
     }
@@ -249,20 +246,11 @@ public:
         return self;
     }
 
-    LIBEVAL::FUNC_CALL_REF Get( const wxString& name )
-    {
-        return m_funcs[ name ];
-    }
+    LIBEVAL::FUNC_CALL_REF Get( const wxString& name ) { return m_funcs[name]; }
 
-    bool IsGeometryDependent( const wxString& name ) const
-    {
-        return m_geometryDependentFuncs.count( name ) > 0;
-    }
+    bool IsGeometryDependent( const wxString& name ) const { return m_geometryDependentFuncs.count( name ) > 0; }
 
-    const wxArrayString GetSignatures() const
-    {
-        return m_funcSigs;
-    }
+    const wxArrayString GetSignatures() const { return m_funcSigs; }
 
     void RegisterFunc( const wxString& funcSignature, LIBEVAL::FUNC_CALL_REF funcPtr,
                        bool aIsGeometryDependent = false )
@@ -291,9 +279,10 @@ class PCBEXPR_UNIT_RESOLVER : public LIBEVAL::UNIT_RESOLVER
 public:
     PCBEXPR_UNIT_RESOLVER( bool aImpliedDegrees = false ) :
             m_impliedDegrees( aImpliedDegrees )
-    { }
+    {
+    }
 
-    const std::vector<wxString>& GetSupportedUnits() const override;
+    const std::vector<wxString>&  GetSupportedUnits() const override;
     const std::vector<EDA_UNITS>& GetSupportedUnitsTypes() const override;
 
     wxString GetSupportedUnitsMessage() const override;
@@ -311,7 +300,7 @@ private:
 class PCBEXPR_UNITLESS_RESOLVER : public LIBEVAL::UNIT_RESOLVER
 {
 public:
-    const std::vector<wxString>& GetSupportedUnits() const override;
+    const std::vector<wxString>&  GetSupportedUnits() const override;
     const std::vector<EDA_UNITS>& GetSupportedUnitsTypes() const override;
 
     double Convert( const wxString& aString, int unitId ) const override;
@@ -343,13 +332,13 @@ public:
         m_compiler.SetErrorCallback( std::move( aCallback ) );
     }
 
-    bool IsErrorPending() const { return m_errorStatus.pendingError; }
+    bool                         IsErrorPending() const { return m_errorStatus.pendingError; }
     const LIBEVAL::ERROR_STATUS& GetError() const { return m_errorStatus; }
 
 private:
-    int                   m_result;
-    double                m_resultAsDouble;
-    EDA_UNITS             m_units;
+    int       m_result;
+    double    m_resultAsDouble;
+    EDA_UNITS m_units;
 
     PCBEXPR_COMPILER      m_compiler;
     PCBEXPR_UCODE         m_ucode;

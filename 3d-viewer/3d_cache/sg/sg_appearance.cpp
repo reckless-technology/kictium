@@ -27,7 +27,8 @@
 #include "3d_cache/sg/sg_helpers.h"
 
 
-SGAPPEARANCE::SGAPPEARANCE( SGNODE* aParent ) : SGNODE( aParent )
+SGAPPEARANCE::SGAPPEARANCE( SGNODE* aParent ) :
+        SGNODE( aParent )
 {
     m_SGtype = S3D::SGTYPE_APPEARANCE;
 
@@ -41,9 +42,8 @@ SGAPPEARANCE::SGAPPEARANCE( SGNODE* aParent ) : SGNODE( aParent )
     {
         m_Parent = nullptr;
 
-        wxLogTrace( MASK_3D_SG,
-                    wxT( "%s:%s:%d * [BUG] inappropriate parent to SGAPPEARANCE (type %s )" ),
-                    __FILE__, __FUNCTION__, __LINE__, aParent->GetNodeType() );
+        wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [BUG] inappropriate parent to SGAPPEARANCE (type %s )" ), __FILE__,
+                    __FUNCTION__, __LINE__, aParent->GetNodeType() );
     }
     else if( nullptr != aParent && S3D::SGTYPE_SHAPE == aParent->GetNodeType() )
     {
@@ -166,7 +166,7 @@ bool SGAPPEARANCE::SetAmbient( const SGCOLOR& aRGBColor )
 }
 
 
-SGNODE* SGAPPEARANCE::FindNode( const char* aNodeName, const SGNODE* aCaller [[maybe_unused]]) noexcept
+SGNODE* SGAPPEARANCE::FindNode( const char* aNodeName, const SGNODE* aCaller [[maybe_unused]] ) noexcept
 {
     if( nullptr == aNodeName || 0 == aNodeName[0] )
         return nullptr;
@@ -180,15 +180,13 @@ SGNODE* SGAPPEARANCE::FindNode( const char* aNodeName, const SGNODE* aCaller [[m
 
 void SGAPPEARANCE::unlinkChildNode( const SGNODE* aCaller ) noexcept
 {
-    wxCHECK_MSG( aCaller, /* void */,
-                 wxT( "unexpected code branch; node should have no children or refs" ) );
+    wxCHECK_MSG( aCaller, /* void */, wxT( "unexpected code branch; node should have no children or refs" ) );
 }
 
 
 void SGAPPEARANCE::unlinkRefNode( const SGNODE* aCaller ) noexcept
 {
-    wxCHECK_MSG( aCaller, /* void */,
-                 wxT( "unexpected code branch; node should have no children or refs" ) );
+    wxCHECK_MSG( aCaller, /* void */, wxT( "unexpected code branch; node should have no children or refs" ) );
 }
 
 
@@ -243,7 +241,7 @@ bool SGAPPEARANCE::WriteVRML( std::ostream& aFile, bool aReuseFlag )
     aFile << "  material Material {\n";
 
     std::string tmp;
-    float ambr, ambg, ambb;
+    float       ambr, ambg, ambb;
     ambient.GetColor( ambr, ambg, ambb );
     float amb = ( 0.212671 * ambr + 0.71516 * ambg + 0.072169 * ambb );
     diffuse.GetColor( ambr, ambg, ambb );
@@ -266,7 +264,7 @@ bool SGAPPEARANCE::WriteVRML( std::ostream& aFile, bool aReuseFlag )
     aFile << "   diffuseColor " << tmp << " ";
     S3D::FormatFloat( tmp, green );
     aFile << tmp << " ";
-    S3D::FormatFloat( tmp, blue);
+    S3D::FormatFloat( tmp, blue );
     aFile << tmp << "\n";
 
     emissive.GetColor( red, green, blue );
@@ -274,7 +272,7 @@ bool SGAPPEARANCE::WriteVRML( std::ostream& aFile, bool aReuseFlag )
     aFile << "   emissiveColor " << tmp << " ";
     S3D::FormatFloat( tmp, green );
     aFile << tmp << " ";
-    S3D::FormatFloat( tmp, blue);
+    S3D::FormatFloat( tmp, blue );
     aFile << tmp << "\n";
 
     S3D::FormatFloat( tmp, shininess );
@@ -285,7 +283,7 @@ bool SGAPPEARANCE::WriteVRML( std::ostream& aFile, bool aReuseFlag )
     aFile << "   specularColor " << tmp << " ";
     S3D::FormatFloat( tmp, green );
     aFile << tmp << " ";
-    S3D::FormatFloat( tmp, blue);
+    S3D::FormatFloat( tmp, blue );
     aFile << tmp << "\n";
 
     S3D::FormatFloat( tmp, transparency );
@@ -321,8 +319,7 @@ bool SGAPPEARANCE::WriteCache( std::ostream& aFile, SGNODE* parentNode )
 
     if( !aFile.good() )
     {
-        wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [INFO] bad stream" ),
-                    __FILE__, __FUNCTION__, __LINE__ );
+        wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [INFO] bad stream" ), __FILE__, __FUNCTION__, __LINE__ );
 
         return false;
     }

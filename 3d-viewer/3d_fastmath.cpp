@@ -42,7 +42,7 @@ float Fast_RandFloat()
 {
     s_randSeed *= 16807;
 
-    return (float)s_randSeed * 4.6566129e-010f;
+    return (float) s_randSeed * 4.6566129e-010f;
 }
 
 
@@ -55,7 +55,7 @@ int Fast_rand( void ) // RAND_MAX assumed to be 32767
 {
     s_nextRandSeed = s_nextRandSeed * 1103515245 + 12345;
 
-    return (unsigned int)(s_nextRandSeed >>  16) & 0x7FFF;
+    return (unsigned int) ( s_nextRandSeed >> 16 ) & 0x7FFF;
 }
 
 void Fast_srand( unsigned int seed )

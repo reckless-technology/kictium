@@ -46,9 +46,9 @@ private:
 };
 
 
-SYMBOL_FILTER_COMBOBOX::SYMBOL_FILTER_COMBOBOX( wxWindow* parent, wxWindowID id, const wxPoint& pos,
-                                                const wxSize& size, long style ) :
-        FILTER_COMBOBOX( parent, id, pos, size, style|wxCB_READONLY )
+SYMBOL_FILTER_COMBOBOX::SYMBOL_FILTER_COMBOBOX( wxWindow* parent, wxWindowID id, const wxPoint& pos, const wxSize& size,
+                                                long style ) :
+        FILTER_COMBOBOX( parent, id, pos, size, style | wxCB_READONLY )
 {
     m_selectorPopup = new SYMBOL_FILTER_COMBOPOPUP();
     setFilterPopup( m_selectorPopup );

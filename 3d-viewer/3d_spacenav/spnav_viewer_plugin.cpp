@@ -25,8 +25,11 @@
 #include <pgm_base.h>
 #include <settings/common_settings.h>
 
-SPNAV_VIEWER_PLUGIN::SPNAV_VIEWER_PLUGIN( EDA_3D_CANVAS* aCanvas )
-    : m_timer( this ), m_canvas( aCanvas ), m_camera( nullptr ), m_focused( true )
+SPNAV_VIEWER_PLUGIN::SPNAV_VIEWER_PLUGIN( EDA_3D_CANVAS* aCanvas ) :
+        m_timer( this ),
+        m_canvas( aCanvas ),
+        m_camera( nullptr ),
+        m_focused( true )
 {
     m_camera = dynamic_cast<TRACK_BALL*>( aCanvas->GetCamera() );
     m_driver = std::make_unique<LIBSPNAV_DRIVER>();
@@ -57,9 +60,8 @@ void SPNAV_VIEWER_PLUGIN::onPollTimer( wxTimerEvent& )
     if( !m_driver || !m_focused )
         return;
 
-    wxTopLevelWindow* topLevel = m_canvas
-            ? dynamic_cast<wxTopLevelWindow*>( wxGetTopLevelParent( m_canvas ) )
-            : nullptr;
+    wxTopLevelWindow* topLevel =
+            m_canvas ? dynamic_cast<wxTopLevelWindow*>( wxGetTopLevelParent( m_canvas ) ) : nullptr;
 
     // The Linux spnav backend drains a process-global event queue.  Guard polling
     // with the top-level window activation state so a stale focus latch cannot let

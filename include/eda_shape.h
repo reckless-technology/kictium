@@ -46,7 +46,7 @@ struct EDA_IU_SCALE;
 
 namespace kiapi::common::types
 {
-    class GraphicShape;
+class GraphicShape;
 }
 
 using KIGFX::COLOR4D;
@@ -77,8 +77,8 @@ struct ARC_MID
 
 struct EDA_SHAPE_HATCH_CACHE_DATA
 {
-    SHAPE_POLY_SET     hatching;
-    std::vector<SEG>   hatchLines;
+    SHAPE_POLY_SET   hatching;
+    std::vector<SEG> hatchLines;
 };
 
 
@@ -102,10 +102,10 @@ public:
 
     void SwapShape( EDA_SHAPE* aImage );
 
-    void Serialize( google::protobuf::Any &aContainer ) const override;
-    bool Deserialize( const google::protobuf::Any &aContainer ) override;
+    void Serialize( google::protobuf::Any& aContainer ) const override;
+    bool Deserialize( const google::protobuf::Any& aContainer ) override;
 
-    void Serialize( google::protobuf::Any &aContainer, const EDA_IU_SCALE& aScale ) const;
+    void Serialize( google::protobuf::Any& aContainer, const EDA_IU_SCALE& aScale ) const;
     bool Deserialize( const google::protobuf::Any& aContainer, const EDA_IU_SCALE& aScale );
 
     void Serialize( kiapi::common::types::GraphicShape& aOutput, const EDA_IU_SCALE& aScale ) const;
@@ -118,76 +118,59 @@ public:
     virtual bool IsProxyItem() const { return m_proxyItem; }
     virtual void SetIsProxyItem( bool aIsProxy = true ) { m_proxyItem = aIsProxy; }
 
-    bool IsAnyFill() const
-    {
-        return GetFillMode() != FILL_T::NO_FILL;
-    }
+    bool IsAnyFill() const { return GetFillMode() != FILL_T::NO_FILL; }
 
     bool IsSolidFill() const
     {
-        return    GetFillMode() == FILL_T::FILLED_SHAPE
-               || GetFillMode() == FILL_T::FILLED_WITH_COLOR
+        return GetFillMode() == FILL_T::FILLED_SHAPE || GetFillMode() == FILL_T::FILLED_WITH_COLOR
                || GetFillMode() == FILL_T::FILLED_WITH_BG_BODYCOLOR;
     }
 
     bool IsHatchedFill() const
     {
-        return    GetFillMode() == FILL_T::HATCH
-               || GetFillMode() == FILL_T::REVERSE_HATCH
+        return GetFillMode() == FILL_T::HATCH || GetFillMode() == FILL_T::REVERSE_HATCH
                || GetFillMode() == FILL_T::CROSS_HATCH;
     }
 
-    virtual bool IsFilledForHitTesting() const
-    {
-        return IsSolidFill();
-    }
+    virtual bool IsFilledForHitTesting() const { return IsSolidFill(); }
 
-    virtual void SetFilled( bool aFlag )
-    {
-        setFilled( aFlag );
-    }
+    virtual void SetFilled( bool aFlag ) { setFilled( aFlag ); }
 
-    void SetFillMode( FILL_T aFill );
-    FILL_T GetFillMode() const                 { return m_fill; }
+    void   SetFillMode( FILL_T aFill );
+    FILL_T GetFillMode() const { return m_fill; }
 
-    void SetFillModeProp( UI_FILL_MODE );
+    void         SetFillModeProp( UI_FILL_MODE );
     UI_FILL_MODE GetFillModeProp() const;
 
-    void SetHatchingDirty()                    { m_hatchingDirty = true; }
-    const SHAPE_POLY_SET& GetHatching() const;
+    void                    SetHatchingDirty() { m_hatchingDirty = true; }
+    const SHAPE_POLY_SET&   GetHatching() const;
     const std::vector<SEG>& GetHatchLines() const;
 
     bool IsClosed() const;
 
-    COLOR4D GetFillColor() const               { return m_fillColor; }
-    void SetFillColor( const COLOR4D& aColor ) { m_fillColor = aColor; }
+    COLOR4D GetFillColor() const { return m_fillColor; }
+    void    SetFillColor( const COLOR4D& aColor ) { m_fillColor = aColor; }
 
     virtual void SetWidth( int aWidth );
-    virtual int GetWidth() const               { return m_stroke.GetWidth(); }
-    virtual int GetEffectiveWidth() const      { return GetWidth(); }
-    virtual int GetHatchLineWidth() const      { return GetEffectiveWidth(); }
-    virtual int GetHatchLineSpacing() const    { return GetHatchLineWidth() * 10; }
+    virtual int  GetWidth() const { return m_stroke.GetWidth(); }
+    virtual int  GetEffectiveWidth() const { return GetWidth(); }
+    virtual int  GetHatchLineWidth() const { return GetEffectiveWidth(); }
+    virtual int  GetHatchLineSpacing() const { return GetHatchLineWidth() * 10; }
 
     void       SetLineStyle( const LINE_STYLE aStyle );
     LINE_STYLE GetLineStyle() const;
 
     void    SetLineColor( const COLOR4D& aColor ) { m_stroke.SetColor( aColor ); }
-    COLOR4D GetLineColor() const                  { return m_stroke.GetColor(); }
+    COLOR4D GetLineColor() const { return m_stroke.GetColor(); }
 
-    virtual void SetShape( SHAPE_T aShape )    { m_shape = aShape; }
-    SHAPE_T      GetShape() const              { return m_shape; }
+    virtual void SetShape( SHAPE_T aShape ) { m_shape = aShape; }
+    SHAPE_T      GetShape() const { return m_shape; }
 
-    const LINE_ENDING& GetStartEnding() const
-    {
-        return IsClosed() ? m_blankEnding : m_startEnding;
-    }
-    void SetStartEnding( const LINE_ENDING& aEnding ) { m_startEnding = aEnding; }
+    const LINE_ENDING& GetStartEnding() const { return IsClosed() ? m_blankEnding : m_startEnding; }
+    void               SetStartEnding( const LINE_ENDING& aEnding ) { m_startEnding = aEnding; }
 
-    const LINE_ENDING& GetEndEnding() const
-    {
-        return IsClosed() ? m_blankEnding : m_endEnding;
-    }
-    void SetEndEnding( const LINE_ENDING& aEnding ) { m_endEnding = aEnding; }
+    const LINE_ENDING& GetEndEnding() const { return IsClosed() ? m_blankEnding : m_endEnding; }
+    void               SetEndEnding( const LINE_ENDING& aEnding ) { m_endEnding = aEnding; }
 
     LINE_ENDING_STYLE GetStartEndingStyle() const { return m_startEnding.GetStyle(); }
     void              SetStartEndingStyle( LINE_ENDING_STYLE aStyle ) { m_startEnding.SetStyle( aStyle ); }
@@ -435,7 +418,7 @@ public:
     /// into a SHAPE_ELLIPSE when building effective collision shapes.
     const ELLIPSE<int>& GetEllipse() const { return m_ellipse; }
 
-    VECTOR2I getCenter() const;
+    VECTOR2I     getCenter() const;
     virtual void SetCenter( const VECTOR2I& aCenter );
 
     /**
@@ -463,8 +446,8 @@ public:
     // Some attributes are read only, since they are derived from m_Start, m_End, and m_Angle.
     // No Set...() function for these attributes.
 
-    VECTOR2I              GetArcMid() const;
-    std::vector<VECTOR2I> GetRectCorners() const;
+    VECTOR2I                      GetArcMid() const;
+    std::vector<VECTOR2I>         GetRectCorners() const;
     virtual std::vector<VECTOR2I> GetCornersInSequence( EDA_ANGLE angle ) const;
 
     /**
@@ -518,7 +501,7 @@ public:
      */
     int GetPointCount() const;
 
-    SHAPE_POLY_SET& GetPolyShape();
+    SHAPE_POLY_SET&       GetPolyShape();
     const SHAPE_POLY_SET& GetPolyShape() const;
 
     /**
@@ -615,7 +598,7 @@ public:
     void SetRectangle( const long long int& aHeight, const long long int& aWidth );
 
     virtual void SetCornerRadius( int aRadius );
-    int GetCornerRadius() const;
+    int          GetCornerRadius() const;
 
     bool IsClockwiseArc() const;
 
@@ -671,15 +654,9 @@ protected:
     void     setPosition( const VECTOR2I& aPos );
     VECTOR2I getPosition() const;
 
-    virtual void setFilled( bool aFlag )
-    {
-        m_fill = aFlag ? FILL_T::FILLED_SHAPE : FILL_T::NO_FILL;
-    }
+    virtual void setFilled( bool aFlag ) { m_fill = aFlag ? FILL_T::FILLED_SHAPE : FILL_T::NO_FILL; }
 
-    virtual SHAPE_POLY_SET getHatchingKnockouts() const
-    {
-        return SHAPE_POLY_SET();
-    }
+    virtual SHAPE_POLY_SET getHatchingKnockouts() const { return SHAPE_POLY_SET(); }
 
     void move( const VECTOR2I& aMoveVector );
     void rotate( const VECTOR2I& aRotCentre, const EDA_ANGLE& aAngle );
@@ -746,42 +723,42 @@ protected:
     virtual int getMaxError() const { return 100; }
 
     // non-const for PCB_SHAPE
-    SHAPE_POLY_SET& hatching() const;
+    SHAPE_POLY_SET&   hatching() const;
     std::vector<SEG>& hatchLines() const;
 
 protected:
-    bool                   m_endsSwapped;  // true if start/end were swapped e.g. SetArcAngleAndEnd
-    SHAPE_T                m_shape;        // Shape: line, Circle, Arc
-    STROKE_PARAMS          m_stroke;       // Line style, width, etc.
-    LINE_ENDING            m_startEnding;  // Line ending at start point
-    LINE_ENDING            m_endEnding;    // Line ending at end point
-    LINE_ENDING            m_blankEnding;  // Used to return a blank ending for closed shapes
-    FILL_T                 m_fill;
-    COLOR4D                m_fillColor;
+    bool          m_endsSwapped; // true if start/end were swapped e.g. SetArcAngleAndEnd
+    SHAPE_T       m_shape;       // Shape: line, Circle, Arc
+    STROKE_PARAMS m_stroke;      // Line style, width, etc.
+    LINE_ENDING   m_startEnding; // Line ending at start point
+    LINE_ENDING   m_endEnding;   // Line ending at end point
+    LINE_ENDING   m_blankEnding; // Used to return a blank ending for closed shapes
+    FILL_T        m_fill;
+    COLOR4D       m_fillColor;
 
     mutable std::unique_ptr<EDA_SHAPE_HATCH_CACHE_DATA> m_hatchingCache;
-    mutable bool           m_hatchingDirty;
+    mutable bool                                        m_hatchingDirty;
 
-    long long int          m_rectangleHeight;
-    long long int          m_rectangleWidth;
-    int                    m_cornerRadius;
+    long long int m_rectangleHeight;
+    long long int m_rectangleWidth;
+    int           m_cornerRadius;
 
-    VECTOR2I               m_start;             // Line start point or Circle center
-    VECTOR2I               m_end;               // Line end point or Circle 3 o'clock point
+    VECTOR2I m_start; // Line start point or Circle center
+    VECTOR2I m_end;   // Line end point or Circle 3 o'clock point
 
-    VECTOR2I               m_arcCenter;         // Used only for Arcs: arc end point
-    ARC_MID                m_arcMidData;        // Used to store originating data
+    VECTOR2I m_arcCenter;  // Used only for Arcs: arc end point
+    ARC_MID  m_arcMidData; // Used to store originating data
 
-    VECTOR2I               m_bezierC1;          // Bezier Control Point 1
-    VECTOR2I               m_bezierC2;          // Bezier Control Point 2
+    VECTOR2I m_bezierC1; // Bezier Control Point 1
+    VECTOR2I m_bezierC2; // Bezier Control Point 2
 
-    std::vector<VECTOR2I>  m_bezierPoints;
-    ELLIPSE<int>                            m_ellipse;  // Used only for ELLIPSE / ELLIPSE_ARC
-    mutable std::unique_ptr<SHAPE_POLY_SET> m_poly;     // Stores the S_POLYGON shape
+    std::vector<VECTOR2I>                   m_bezierPoints;
+    ELLIPSE<int>                            m_ellipse; // Used only for ELLIPSE / ELLIPSE_ARC
+    mutable std::unique_ptr<SHAPE_POLY_SET> m_poly;    // Stores the S_POLYGON shape
 
-    int                    m_editState;
-    bool                   m_proxyItem;         // A shape storing proxy information (ie: a pad
-                                                //   number box, thermal spoke template, etc.)
+    int  m_editState;
+    bool m_proxyItem; // A shape storing proxy information (ie: a pad
+                      //   number box, thermal spoke template, etc.)
 };
 
 DECLARE_ENUM_TO_WXANY( SHAPE_T );

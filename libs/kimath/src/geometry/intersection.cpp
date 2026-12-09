@@ -200,8 +200,8 @@ void findIntersections( const SEG& aSeg, const LINE& aLine, std::vector<VECTOR2I
     }
 }
 
-void findIntersections( const SEG& aSeg, const HALF_LINE& aHalfLine,
-                        std::vector<VECTOR2I>& aIntersections, INTERSECTION_CONTACT* aContact )
+void findIntersections( const SEG& aSeg, const HALF_LINE& aHalfLine, std::vector<VECTOR2I>& aIntersections,
+                        INTERSECTION_CONTACT* aContact )
 {
     checkCollinearOverlap( aSeg, aHalfLine, aContact );
 
@@ -213,8 +213,8 @@ void findIntersections( const SEG& aSeg, const HALF_LINE& aHalfLine,
     }
 }
 
-void findIntersections( const SEG& aSeg, const CIRCLE& aCircle,
-                        std::vector<VECTOR2I>& aIntersections, INTERSECTION_CONTACT* aContact )
+void findIntersections( const SEG& aSeg, const CIRCLE& aCircle, std::vector<VECTOR2I>& aIntersections,
+                        INTERSECTION_CONTACT* aContact )
 {
     checkLineTangency( aSeg, aCircle, aContact );
 
@@ -223,8 +223,8 @@ void findIntersections( const SEG& aSeg, const CIRCLE& aCircle,
     aIntersections.insert( aIntersections.end(), intersections.begin(), intersections.end() );
 }
 
-void findIntersections( const SEG& aSeg, const SHAPE_ARC& aArc,
-                        std::vector<VECTOR2I>& aIntersections, INTERSECTION_CONTACT* aContact )
+void findIntersections( const SEG& aSeg, const SHAPE_ARC& aArc, std::vector<VECTOR2I>& aIntersections,
+                        INTERSECTION_CONTACT* aContact )
 {
     checkLineTangency( aSeg, aArc, aContact );
 
@@ -241,8 +241,8 @@ void findIntersections( const SEG& aSeg, const SHAPE_ARC& aArc,
     }
 }
 
-void findIntersections( const LINE& aLineA, const LINE& aLineB,
-                        std::vector<VECTOR2I>& aIntersections, INTERSECTION_CONTACT* aContact )
+void findIntersections( const LINE& aLineA, const LINE& aLineB, std::vector<VECTOR2I>& aIntersections,
+                        INTERSECTION_CONTACT* aContact )
 {
     checkCollinearOverlap( aLineA, aLineB, aContact );
 
@@ -254,14 +254,13 @@ void findIntersections( const LINE& aLineA, const LINE& aLineB,
     }
 }
 
-void findIntersections( const LINE& aLine, const HALF_LINE& aHalfLine,
-                        std::vector<VECTOR2I>& aIntersections, INTERSECTION_CONTACT* aContact )
+void findIntersections( const LINE& aLine, const HALF_LINE& aHalfLine, std::vector<VECTOR2I>& aIntersections,
+                        INTERSECTION_CONTACT* aContact )
 {
     checkCollinearOverlap( aLine, aHalfLine, aContact );
 
     // Intersect as two infinite lines
-    OPT_VECTOR2I intersection =
-            aHalfLine.GetContainedSeg().Intersect( aLine.GetContainedSeg(), false, true );
+    OPT_VECTOR2I intersection = aHalfLine.GetContainedSeg().Intersect( aLine.GetContainedSeg(), false, true );
 
     // No intersection at all (parallel, or passes on the other side of the start point)
     if( !intersection )
@@ -275,8 +274,8 @@ void findIntersections( const LINE& aLine, const HALF_LINE& aHalfLine,
     }
 }
 
-void findIntersections( const HALF_LINE& aHalfLineA, const HALF_LINE& aHalfLineB,
-                        std::vector<VECTOR2I>& aIntersections, INTERSECTION_CONTACT* aContact )
+void findIntersections( const HALF_LINE& aHalfLineA, const HALF_LINE& aHalfLineB, std::vector<VECTOR2I>& aIntersections,
+                        INTERSECTION_CONTACT* aContact )
 {
     checkCollinearOverlap( aHalfLineA, aHalfLineB, aContact );
 
@@ -288,8 +287,8 @@ void findIntersections( const HALF_LINE& aHalfLineA, const HALF_LINE& aHalfLineB
     }
 }
 
-void findIntersections( const CIRCLE& aCircle, const LINE& aLine,
-                        std::vector<VECTOR2I>& aIntersections, INTERSECTION_CONTACT* aContact )
+void findIntersections( const CIRCLE& aCircle, const LINE& aLine, std::vector<VECTOR2I>& aIntersections,
+                        INTERSECTION_CONTACT* aContact )
 {
     checkLineTangency( aLine, aCircle, aContact );
 
@@ -298,8 +297,8 @@ void findIntersections( const CIRCLE& aCircle, const LINE& aLine,
     aIntersections.insert( aIntersections.end(), intersections.begin(), intersections.end() );
 }
 
-void findIntersections( const CIRCLE& aCircle, const HALF_LINE& aHalfLine,
-                        std::vector<VECTOR2I>& aIntersections, INTERSECTION_CONTACT* aContact )
+void findIntersections( const CIRCLE& aCircle, const HALF_LINE& aHalfLine, std::vector<VECTOR2I>& aIntersections,
+                        INTERSECTION_CONTACT* aContact )
 {
     checkLineTangency( aHalfLine, aCircle, aContact );
 
@@ -314,8 +313,8 @@ void findIntersections( const CIRCLE& aCircle, const HALF_LINE& aHalfLine,
     }
 }
 
-void findIntersections( const CIRCLE& aCircleA, const CIRCLE& aCircleB,
-                        std::vector<VECTOR2I>& aIntersections, INTERSECTION_CONTACT* aContact )
+void findIntersections( const CIRCLE& aCircleA, const CIRCLE& aCircleB, std::vector<VECTOR2I>& aIntersections,
+                        INTERSECTION_CONTACT* aContact )
 {
     checkCircularContact( aCircleA, aCircleB, aContact );
 
@@ -323,24 +322,24 @@ void findIntersections( const CIRCLE& aCircleA, const CIRCLE& aCircleB,
     aIntersections.insert( aIntersections.end(), intersections.begin(), intersections.end() );
 }
 
-void findIntersections( const CIRCLE& aCircle, const SHAPE_ARC& aArc,
-                        std::vector<VECTOR2I>& aIntersections, INTERSECTION_CONTACT* aContact )
+void findIntersections( const CIRCLE& aCircle, const SHAPE_ARC& aArc, std::vector<VECTOR2I>& aIntersections,
+                        INTERSECTION_CONTACT* aContact )
 {
     checkCircularContact( aCircle, aArc, aContact );
 
     aArc.Intersect( aCircle, &aIntersections );
 }
 
-void findIntersections( const SHAPE_ARC& aArcA, const SHAPE_ARC& aArcB,
-                        std::vector<VECTOR2I>& aIntersections, INTERSECTION_CONTACT* aContact )
+void findIntersections( const SHAPE_ARC& aArcA, const SHAPE_ARC& aArcB, std::vector<VECTOR2I>& aIntersections,
+                        INTERSECTION_CONTACT* aContact )
 {
     checkCircularContact( aArcA, aArcB, aContact );
 
     aArcA.Intersect( aArcB, &aIntersections );
 }
 
-void findIntersections( const SHAPE_ARC& aArc, const LINE& aLine,
-                        std::vector<VECTOR2I>& aIntersections, INTERSECTION_CONTACT* aContact )
+void findIntersections( const SHAPE_ARC& aArc, const LINE& aLine, std::vector<VECTOR2I>& aIntersections,
+                        INTERSECTION_CONTACT* aContact )
 {
     checkLineTangency( aLine, aArc, aContact );
 
@@ -350,8 +349,8 @@ void findIntersections( const SHAPE_ARC& aArc, const LINE& aLine,
     aIntersections.insert( aIntersections.end(), intersections.begin(), intersections.end() );
 }
 
-void findIntersections( const SHAPE_ARC& aArc, const HALF_LINE& aHalfLine,
-                        std::vector<VECTOR2I>& aIntersections, INTERSECTION_CONTACT* aContact )
+void findIntersections( const SHAPE_ARC& aArc, const HALF_LINE& aHalfLine, std::vector<VECTOR2I>& aIntersections,
+                        INTERSECTION_CONTACT* aContact )
 {
     checkLineTangency( aHalfLine, aArc, aContact );
 
@@ -430,15 +429,17 @@ void findIntersections( const SHAPE_ELLIPSE& aEllipseA, const SHAPE_ELLIPSE& aEl
 
 INTERSECTION_VISITOR::INTERSECTION_VISITOR( const INTERSECTABLE_GEOM& aOtherGeometry,
                                             std::vector<VECTOR2I>&    aIntersections ) :
-        m_otherGeometry( aOtherGeometry ), m_intersections( aIntersections )
+        m_otherGeometry( aOtherGeometry ),
+        m_intersections( aIntersections )
 {
 }
 
 
 INTERSECTION_VISITOR::INTERSECTION_VISITOR( const INTERSECTABLE_GEOM& aOtherGeometry,
-                                            std::vector<VECTOR2I>& aIntersections,
-                                            INTERSECTION_CONTACT&  aContact ) :
-        m_otherGeometry( aOtherGeometry ), m_intersections( aIntersections ), m_contact( &aContact )
+                                            std::vector<VECTOR2I>& aIntersections, INTERSECTION_CONTACT& aContact ) :
+        m_otherGeometry( aOtherGeometry ),
+        m_intersections( aIntersections ),
+        m_contact( &aContact )
 {
 }
 
@@ -511,8 +512,7 @@ void INTERSECTION_VISITOR::operator()( const LINE& aLine ) const
                 }
                 else
                 {
-                    static_assert( always_false<OtherGeomType>::value,
-                                   "Unhandled other geometry type" );
+                    static_assert( always_false<OtherGeomType>::value, "Unhandled other geometry type" );
                 }
             },
             m_otherGeometry );
@@ -549,8 +549,7 @@ void INTERSECTION_VISITOR::operator()( const HALF_LINE& aHalfLine ) const
                 }
                 else
                 {
-                    static_assert( always_false<OtherGeomType>::value,
-                                   "Unhandled other geometry type" );
+                    static_assert( always_false<OtherGeomType>::value, "Unhandled other geometry type" );
                 }
             },
             m_otherGeometry );
@@ -570,8 +569,7 @@ void INTERSECTION_VISITOR::operator()( const CIRCLE& aCircle ) const
                     // Seg-Circle, Circle-Circle, Ellipse-Circle
                     findIntersections( otherGeom, aCircle, m_intersections, m_contact );
                 }
-                else if constexpr( std::is_same_v<OtherGeomType, SHAPE_ARC>
-                                   || std::is_same_v<OtherGeomType, LINE>
+                else if constexpr( std::is_same_v<OtherGeomType, SHAPE_ARC> || std::is_same_v<OtherGeomType, LINE>
                                    || std::is_same_v<OtherGeomType, HALF_LINE> )
                 {
                     // Circle-Arc, Circle-Line, Circle-HalfLine
@@ -587,8 +585,7 @@ void INTERSECTION_VISITOR::operator()( const CIRCLE& aCircle ) const
                 }
                 else
                 {
-                    static_assert( always_false<OtherGeomType>::value,
-                                   "Unhandled other geometry type" );
+                    static_assert( always_false<OtherGeomType>::value, "Unhandled other geometry type" );
                 }
             },
             m_otherGeometry );
@@ -609,8 +606,7 @@ void INTERSECTION_VISITOR::operator()( const SHAPE_ARC& aArc ) const
                     // Seg-Arc, Circle-Arc, Arc-Arc, Ellipse-Arc
                     findIntersections( otherGeom, aArc, m_intersections, m_contact );
                 }
-                else if constexpr( std::is_same_v<OtherGeomType, LINE>
-                                   || std::is_same_v<OtherGeomType, HALF_LINE> )
+                else if constexpr( std::is_same_v<OtherGeomType, LINE> || std::is_same_v<OtherGeomType, HALF_LINE> )
                 {
                     // Arc-Line, Arc-HalfLine
                     findIntersections( aArc, otherGeom, m_intersections, m_contact );
@@ -625,8 +621,7 @@ void INTERSECTION_VISITOR::operator()( const SHAPE_ARC& aArc ) const
                 }
                 else
                 {
-                    static_assert( always_false<OtherGeomType>::value,
-                                   "Unhandled other geometry type" );
+                    static_assert( always_false<OtherGeomType>::value, "Unhandled other geometry type" );
                 }
             },
             m_otherGeometry );

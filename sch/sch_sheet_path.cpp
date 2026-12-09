@@ -51,18 +51,17 @@ class DELETED_SHEET_ITEM : public SCH_ITEM
 {
 public:
     DELETED_SHEET_ITEM() :
-        SCH_ITEM( nullptr, NOT_USED )
-    {}
+            SCH_ITEM( nullptr, NOT_USED )
+    {
+    }
 
-    wxString GetItemDescription( UNITS_PROVIDER* aUnitsProvider [[maybe_unused]], bool aFull [[maybe_unused]] ) const override
+    wxString GetItemDescription( UNITS_PROVIDER* aUnitsProvider [[maybe_unused]],
+                                 bool            aFull [[maybe_unused]] ) const override
     {
         return _( "(Deleted Item)" );
     }
 
-    wxString GetClass() const override
-    {
-        return wxT( "DELETED_SHEET_ITEM" );
-    }
+    wxString GetClass() const override { return wxT( "DELETED_SHEET_ITEM" ); }
 
     static DELETED_SHEET_ITEM* GetInstance()
     {
@@ -81,18 +80,12 @@ public:
     void MirrorVertically( int aCenter [[maybe_unused]] ) override {}
     void Rotate( const VECTOR2I& aCenter [[maybe_unused]], bool aRotateCCW [[maybe_unused]] ) override {}
 
-    double Similarity( const SCH_ITEM& aOther [[maybe_unused]] ) const override
-    {
-        return 0.0;
-    }
+    double Similarity( const SCH_ITEM& aOther [[maybe_unused]] ) const override { return 0.0; }
 
-    bool operator==( const SCH_ITEM& aOther [[maybe_unused]] ) const override
-    {
-        return false;
-    }
+    bool operator==( const SCH_ITEM& aOther [[maybe_unused]] ) const override { return false; }
 
-#if defined(DEBUG)
-    void Show( int , std::ostream&  ) const override {}
+#if defined( DEBUG )
+    void Show( int, std::ostream& ) const override {}
 #endif
 };
 
@@ -126,7 +119,7 @@ void SCH_SHEET_VARIANT::InitializeAttributes( const SCH_SHEET& aSheet )
     m_ExcludedFromBOM = aSheet.GetExcludedFromBOM();
     m_ExcludedFromSim = aSheet.GetExcludedFromSim();
     m_ExcludedFromBoard = aSheet.GetExcludedFromBoard();
-    m_ExcludedFromPosFiles = false;  // Sheets don't have position files exclusion
+    m_ExcludedFromPosFiles = false; // Sheets don't have position files exclusion
 }
 
 
@@ -139,11 +132,11 @@ bool SCH_SHEET_VARIANT::HasDifferentials( const SCH_SHEET& aSheet ) const
 
 namespace std
 {
-    size_t hash<SCH_SHEET_PATH>::operator()( const SCH_SHEET_PATH& path ) const
-    {
-        return path.GetCurrentHash();
-    }
+size_t hash<SCH_SHEET_PATH>::operator()( const SCH_SHEET_PATH& path ) const
+{
+    return path.GetCurrentHash();
 }
+} // namespace std
 
 
 static bool stripRefSuffix( wxString& aRef, const wxString& aSuffix )
@@ -184,10 +177,10 @@ SCH_SHEET_PATH& SCH_SHEET_PATH::operator=( SCH_SHEET_PATH&& aOther )
 {
     m_sheets = std::move( aOther.m_sheets );
 
-    m_virtualPageNumber  = aOther.m_virtualPageNumber;
-    m_current_hash       = aOther.m_current_hash;
+    m_virtualPageNumber = aOther.m_virtualPageNumber;
+    m_current_hash = aOther.m_current_hash;
     m_cached_page_number = aOther.m_cached_page_number;
-    m_path               = std::move( aOther.m_path );
+    m_path = std::move( aOther.m_path );
 
     m_recursion_test_cache = std::move( aOther.m_recursion_test_cache );
 
@@ -221,11 +214,11 @@ SCH_SHEET_PATH SCH_SHEET_PATH::operator+( const SCH_SHEET_PATH& aOther )
 
 void SCH_SHEET_PATH::initFromOther( const SCH_SHEET_PATH& aOther )
 {
-    m_sheets             = aOther.m_sheets;
-    m_virtualPageNumber  = aOther.m_virtualPageNumber;
-    m_current_hash       = aOther.m_current_hash;
+    m_sheets = aOther.m_sheets;
+    m_virtualPageNumber = aOther.m_virtualPageNumber;
+    m_current_hash = aOther.m_current_hash;
     m_cached_page_number = aOther.m_cached_page_number;
-    m_path               = aOther.m_path;
+    m_path = aOther.m_path;
 
     // Note: don't copy m_recursion_test_cache as it is slow and we want std::vector<SCH_SHEET_PATH>
     // to be very fast to construct for use in the connectivity algorithm.
@@ -333,8 +326,8 @@ bool SCH_SHEET_PATH::IsContainedWithin( const SCH_SHEET_PATH& aSheetPathToTest )
         }
     }
 
-    wxLogTrace( traceSchSheetPaths, "Sheet path '%s' is within path '%s'.",
-                aSheetPathToTest.Path().AsString(), Path().AsString() );
+    wxLogTrace( traceSchSheetPaths, "Sheet path '%s' is within path '%s'.", aSheetPathToTest.Path().AsString(),
+                Path().AsString() );
 
     return true;
 }
@@ -503,7 +496,7 @@ wxString SCH_SHEET_PATH::PathAsString() const
 {
     wxString s;
 
-    s = wxT( "/" );     // This is the root path
+    s = wxT( "/" ); // This is the root path
 
     // Start at 1 to avoid the root sheet, which does not need to be added to the path.
     // Its timestamp changes anyway.
@@ -537,8 +530,7 @@ wxString SCH_SHEET_PATH::ComposeRefSuffix() const
 }
 
 
-wxString SCH_SHEET_PATH::PathHumanReadable( bool aUseShortRootName,
-                                            bool aStripTrailingSeparator,
+wxString SCH_SHEET_PATH::PathHumanReadable( bool aUseShortRootName, bool aStripTrailingSeparator,
                                             bool aEscapeSheetNames ) const
 {
     wxString s;
@@ -607,14 +599,12 @@ void SCH_SHEET_PATH::UpdateAllScreenReferences() const
 {
     std::vector<SCH_ITEM*> items;
 
-    std::copy_if( LastScreen()->Items().begin(), LastScreen()->Items().end(),
-                  std::back_inserter( items ),
-            []( SCH_ITEM* aItem )
-            {
-                return ( aItem->Type() == SCH_SYMBOL_T
-                        || aItem->Type() == SCH_GLOBAL_LABEL_T
-                        || aItem->Type() == SCH_SHAPE_T );
-            } );
+    std::copy_if( LastScreen()->Items().begin(), LastScreen()->Items().end(), std::back_inserter( items ),
+                  []( SCH_ITEM* aItem )
+                  {
+                      return ( aItem->Type() == SCH_SYMBOL_T || aItem->Type() == SCH_GLOBAL_LABEL_T
+                               || aItem->Type() == SCH_SHAPE_T );
+                  } );
 
     for( SCH_ITEM* item : items )
     {
@@ -835,7 +825,7 @@ wxString SCH_SHEET_PATH::GetPageNumber() const
 
 int SCH_SHEET_PATH::GetPageNumberAsInt() const
 {
-    long page;
+    long     page;
     wxString pageStr = GetPageNumber();
 
     if( pageStr.ToLong( &page ) )
@@ -893,7 +883,7 @@ void SCH_SHEET_PATH::AddNewSymbolInstances( const SCH_SHEET_PATH& aPrefixSheetPa
         SCH_SYMBOL_INSTANCE newSymbolInstance;
 
         if( symbol->GetInstance( newSymbolInstance, Path(), true )
-                || ( !below.empty() && symbol->GetInstance( newSymbolInstance, below, true ) ) )
+            || ( !below.empty() && symbol->GetInstance( newSymbolInstance, below, true ) ) )
         {
             newSymbolInstance.m_ProjectName = aProjectName;
 
@@ -981,8 +971,7 @@ void SCH_SHEET_PATH::CheckForMissingSymbolInstances( const wxString& aProjectNam
 
     wxLogTrace( traceSchSheetPaths, "CheckForMissingSymbolInstances for path: %s (project: %s)",
                 PathHumanReadable( false ), aProjectName );
-    wxLogTrace( traceSchSheetPaths, "  Sheet path size=%zu, Path().AsString()='%s'",
-                size(), Path().AsString() );
+    wxLogTrace( traceSchSheetPaths, "  Sheet path size=%zu, Path().AsString()='%s'", size(), Path().AsString() );
 
     for( SCH_ITEM* item : LastScreen()->Items().OfType( SCH_SYMBOL_T ) )
     {
@@ -994,7 +983,8 @@ void SCH_SHEET_PATH::CheckForMissingSymbolInstances( const wxString& aProjectNam
 
         if( !symbol->GetInstance( symbolInstance, Path() ) )
         {
-            wxLogTrace( traceSchSheetPaths, "Adding missing symbol \"%s\" instance data for "
+            wxLogTrace( traceSchSheetPaths,
+                        "Adding missing symbol \"%s\" instance data for "
                         "sheet path '%s'.",
                         symbol->m_Uuid.AsString(), PathHumanReadable( false ) );
 
@@ -1007,7 +997,7 @@ void SCH_SHEET_PATH::CheckForMissingSymbolInstances( const wxString& aProjectNam
                 symbolInstance.m_Unit = symbol->GetUnit();
 
                 wxLogTrace( traceSchSheetPaths, "  Legacy format: Using reference '%s' from field, unit %d",
-                           symbolInstance.m_Reference, symbolInstance.m_Unit );
+                            symbolInstance.m_Reference, symbolInstance.m_Unit );
             }
             else if( !symbol->GetInstances().empty() )
             {
@@ -1018,10 +1008,10 @@ void SCH_SHEET_PATH::CheckForMissingSymbolInstances( const wxString& aProjectNam
                 const std::vector<SCH_SYMBOL_INSTANCE>& instances = symbol->GetInstances();
 
                 auto sourceIt = std::find_if( instances.begin(), instances.end(),
-                        [&aProjectName]( const SCH_SYMBOL_INSTANCE& aInstance )
-                        {
-                            return aInstance.m_ProjectName == aProjectName;
-                        } );
+                                              [&aProjectName]( const SCH_SYMBOL_INSTANCE& aInstance )
+                                              {
+                                                  return aInstance.m_ProjectName == aProjectName;
+                                              } );
 
                 if( sourceIt == instances.end() )
                     sourceIt = instances.begin();
@@ -1029,9 +1019,9 @@ void SCH_SHEET_PATH::CheckForMissingSymbolInstances( const wxString& aProjectNam
                 symbolInstance = *sourceIt;
 
                 wxLogTrace( traceSchSheetPaths,
-                           "  Using available instance (project '%s'): ref=%s, unit=%d, variants=%zu",
-                           sourceIt->m_ProjectName, symbolInstance.m_Reference,
-                           symbolInstance.m_Unit, symbolInstance.m_Variants.size() );
+                            "  Using available instance (project '%s'): ref=%s, unit=%d, variants=%zu",
+                            sourceIt->m_ProjectName, symbolInstance.m_Reference, symbolInstance.m_Unit,
+                            symbolInstance.m_Variants.size() );
             }
             else
             {
@@ -1040,26 +1030,21 @@ void SCH_SHEET_PATH::CheckForMissingSymbolInstances( const wxString& aProjectNam
                 symbolInstance.m_Reference = refField->GetText();
                 symbolInstance.m_Unit = symbol->GetUnit();
 
-                wxLogTrace( traceSchSheetPaths,
-                           "  No instance data: Using reference '%s' from field, unit %d",
-                           symbolInstance.m_Reference, symbolInstance.m_Unit );
+                wxLogTrace( traceSchSheetPaths, "  No instance data: Using reference '%s' from field, unit %d",
+                            symbolInstance.m_Reference, symbolInstance.m_Unit );
             }
 
             symbolInstance.m_ProjectName = aProjectName;
             symbolInstance.m_Path = Path();
             symbol->AddHierarchicalReference( symbolInstance );
 
-            wxLogTrace( traceSchSheetPaths,
-                       "  Created instance: ref=%s, path=%s",
-                       symbolInstance.m_Reference, symbolInstance.m_Path.AsString() );
+            wxLogTrace( traceSchSheetPaths, "  Created instance: ref=%s, path=%s", symbolInstance.m_Reference,
+                        symbolInstance.m_Path.AsString() );
         }
         else
         {
-            wxLogTrace( traceSchSheetPaths,
-                       "  Symbol %s already has instance: ref=%s, path=%s",
-                       symbol->m_Uuid.AsString(),
-                       symbolInstance.m_Reference,
-                       symbolInstance.m_Path.AsString() );
+            wxLogTrace( traceSchSheetPaths, "  Symbol %s already has instance: ref=%s, path=%s",
+                        symbol->m_Uuid.AsString(), symbolInstance.m_Reference, symbolInstance.m_Path.AsString() );
         }
     }
 }
@@ -1067,7 +1052,7 @@ void SCH_SHEET_PATH::CheckForMissingSymbolInstances( const wxString& aProjectNam
 
 void SCH_SHEET_PATH::MakeFilePathRelativeToParentSheet()
 {
-    wxCHECK( m_sheets.size() > 1, /* void */  );
+    wxCHECK( m_sheets.size() > 1, /* void */ );
 
     wxFileName sheetFileName = Last()->GetFileName();
 
@@ -1076,7 +1061,7 @@ void SCH_SHEET_PATH::MakeFilePathRelativeToParentSheet()
         return;
 
     SCH_SCREEN* screen = LastScreen();
-    SCH_SCREEN* parentScreen = m_sheets[ m_sheets.size() - 2 ]->GetScreen();
+    SCH_SCREEN* parentScreen = m_sheets[m_sheets.size() - 2]->GetScreen();
 
     wxCHECK( screen && parentScreen, /* void */ );
 
@@ -1104,8 +1089,7 @@ void SCH_SHEET_PATH::MakeFilePathRelativeToParentSheet()
                 wxT( "\n    File name: '%s'"
                      "\n    parent file name '%s',"
                      "\n    sheet '%s' file name '%s'." ),
-                screen->GetFileName(), parentScreen->GetFileName(), PathHumanReadable(),
-                Last()->GetFileName() );
+                screen->GetFileName(), parentScreen->GetFileName(), PathHumanReadable(), Last()->GetFileName() );
 }
 
 
@@ -1139,11 +1123,8 @@ void SCH_SHEET_LIST::BuildSheetList( SCH_SHEET* aSheet, bool aCheckIntegrity )
     if( !aSheet )
         return;
 
-    wxLogTrace( traceSchSheetPaths,
-               "BuildSheetList called with sheet '%s' (UUID=%s, isVirtualRoot=%d)",
-               aSheet->GetName(),
-               aSheet->m_Uuid.AsString(),
-               aSheet->m_Uuid == niluuid ? 1 : 0 );
+    wxLogTrace( traceSchSheetPaths, "BuildSheetList called with sheet '%s' (UUID=%s, isVirtualRoot=%d)",
+                aSheet->GetName(), aSheet->m_Uuid.AsString(), aSheet->m_Uuid == niluuid ? 1 : 0 );
 
     // Special handling for virtual root: process its children without adding the root itself
     if( aSheet->IsVirtualRootSheet() )
@@ -1219,51 +1200,51 @@ void SCH_SHEET_LIST::SortByHierarchicalPageNumbers( bool aUpdateVirtualPageNums 
         path.CachePageNumber();
 
     std::sort( begin(), end(),
-        []( const SCH_SHEET_PATH& a, const SCH_SHEET_PATH& b ) -> bool
-        {
-            // Find the divergence point in the paths
-            size_t common_len = 0;
-            size_t min_len = std::min( a.size(), b.size() );
+               []( const SCH_SHEET_PATH& a, const SCH_SHEET_PATH& b ) -> bool
+               {
+                   // Find the divergence point in the paths
+                   size_t common_len = 0;
+                   size_t min_len = std::min( a.size(), b.size() );
 
-            while( common_len < min_len && a.at( common_len )->m_Uuid == b.at( common_len )->m_Uuid )
-                common_len++;
+                   while( common_len < min_len && a.at( common_len )->m_Uuid == b.at( common_len )->m_Uuid )
+                       common_len++;
 
-            // If one path is a prefix of the other, the shorter one comes first
-            // This ensures parents come before children
-            if( common_len == a.size() )
-                return true;  // a is a prefix of b - a is the parent
-            if( common_len == b.size() )
-                return false; // b is a prefix of a - b is the parent
+                   // If one path is a prefix of the other, the shorter one comes first
+                   // This ensures parents come before children
+                   if( common_len == a.size() )
+                       return true; // a is a prefix of b - a is the parent
+                   if( common_len == b.size() )
+                       return false; // b is a prefix of a - b is the parent
 
-            // Paths diverge at common_len
-            // If they share the same parent, sort by page number
-            // This ensures siblings are sorted by page number
-            SCH_SHEET* sheet_a = a.at( common_len );
-            SCH_SHEET* sheet_b = b.at( common_len );
+                   // Paths diverge at common_len
+                   // If they share the same parent, sort by page number
+                   // This ensures siblings are sorted by page number
+                   SCH_SHEET* sheet_a = a.at( common_len );
+                   SCH_SHEET* sheet_b = b.at( common_len );
 
-            // Create partial paths to get to these sheets for page number comparison
-            KIID_PATH ancestor;
-            for( size_t i = 0; i < common_len; i++ )
-                ancestor.push_back( a.at( i )->m_Uuid );
+                   // Create partial paths to get to these sheets for page number comparison
+                   KIID_PATH ancestor;
+                   for( size_t i = 0; i < common_len; i++ )
+                       ancestor.push_back( a.at( i )->m_Uuid );
 
-            // Compare page numbers - use the last sheet's page number
-            wxString page_a = sheet_a->getPageNumber( ancestor );
-            wxString page_b = sheet_b->getPageNumber( ancestor );
+                   // Compare page numbers - use the last sheet's page number
+                   wxString page_a = sheet_a->getPageNumber( ancestor );
+                   wxString page_b = sheet_b->getPageNumber( ancestor );
 
-            int retval = SCH_SHEET::ComparePageNum( page_a, page_b );
+                   int retval = SCH_SHEET::ComparePageNum( page_a, page_b );
 
-            if( retval != 0 )
-                return retval < 0;
+                   if( retval != 0 )
+                       return retval < 0;
 
-            // If page numbers are the same, use virtual page numbers as a tie-breaker
-            if( a.GetVirtualPageNumber() < b.GetVirtualPageNumber() )
-                return true;
-            else if( a.GetVirtualPageNumber() > b.GetVirtualPageNumber() )
-                return false;
+                   // If page numbers are the same, use virtual page numbers as a tie-breaker
+                   if( a.GetVirtualPageNumber() < b.GetVirtualPageNumber() )
+                       return true;
+                   else if( a.GetVirtualPageNumber() > b.GetVirtualPageNumber() )
+                       return false;
 
-            // Finally, use UUIDs for stable ordering when everything else is equal
-            return a.GetCurrentHash() < b.GetCurrentHash();
-        } );
+                   // Finally, use UUIDs for stable ordering when everything else is equal
+                   return a.GetCurrentHash() < b.GetCurrentHash();
+               } );
 
     if( aUpdateVirtualPageNums )
     {
@@ -1281,24 +1262,23 @@ void SCH_SHEET_LIST::SortByPageNumbers( bool aUpdateVirtualPageNums )
         path.CachePageNumber();
 
     std::sort( begin(), end(),
-        []( const SCH_SHEET_PATH& a, const SCH_SHEET_PATH& b ) -> bool
-        {
-            int retval = SCH_SHEET::ComparePageNum( a.GetCachedPageNumber(),
-                                                    b.GetCachedPageNumber() );
+               []( const SCH_SHEET_PATH& a, const SCH_SHEET_PATH& b ) -> bool
+               {
+                   int retval = SCH_SHEET::ComparePageNum( a.GetCachedPageNumber(), b.GetCachedPageNumber() );
 
-            if( retval < 0 )
-                return true;
-            else if( retval > 0 )
-                return false;
+                   if( retval < 0 )
+                       return true;
+                   else if( retval > 0 )
+                       return false;
 
-            if( a.GetVirtualPageNumber() < b.GetVirtualPageNumber() )
-                return true;
-            else if( a.GetVirtualPageNumber() > b.GetVirtualPageNumber() )
-                return false;
+                   if( a.GetVirtualPageNumber() < b.GetVirtualPageNumber() )
+                       return true;
+                   else if( a.GetVirtualPageNumber() > b.GetVirtualPageNumber() )
+                       return false;
 
-            // Enforce strict ordering.  If the page numbers are the same, use UUIDs
-            return a.GetCurrentHash() < b.GetCurrentHash();
-        } );
+                   // Enforce strict ordering.  If the page numbers are the same, use UUIDs
+                   return a.GetCurrentHash() < b.GetCurrentHash();
+               } );
 
     if( aUpdateVirtualPageNums )
     {
@@ -1339,9 +1319,9 @@ void SCH_SHEET_LIST::TrimToPageNumbers( const std::vector<wxString>& aPageInclus
     auto it = std::remove_if( begin(), end(),
                               [&]( const SCH_SHEET_PATH& sheet )
                               {
-                                  return std::find( aPageInclusions.begin(),
-                                                    aPageInclusions.end(),
-                                                    sheet.GetPageNumber() ) == aPageInclusions.end();
+                                  return std::find( aPageInclusions.begin(), aPageInclusions.end(),
+                                                    sheet.GetPageNumber() )
+                                         == aPageInclusions.end();
                               } );
 
     erase( it, end() );
@@ -1358,7 +1338,7 @@ wxString SCH_SHEET_LIST::GetNextPageNumber() const
     for( const SCH_SHEET_PATH& path : *this )
     {
         wxString existingPageNum = path.GetPageNumber();
-        long pageNum = 0;
+        long     pageNum = 0;
 
         if( existingPageNum.ToLong( &pageNum ) && pageNum > 0 )
             usedPageNumbers.insert( static_cast<int>( pageNum ) );
@@ -1456,12 +1436,12 @@ void SCH_SHEET_LIST::FillItemMap( std::unordered_map<KIID, EDA_ITEM*>& aMap ) co
 
         for( SCH_ITEM* aItem : screen->Items() )
         {
-            aMap[ aItem->m_Uuid ] = aItem;
+            aMap[aItem->m_Uuid] = aItem;
 
             aItem->RunOnChildren(
                     [&]( SCH_ITEM* aChild )
                     {
-                        aMap[ aChild->m_Uuid ] = aChild;
+                        aMap[aChild->m_Uuid] = aChild;
                     },
                     RECURSE_MODE::NO_RECURSE );
         }
@@ -1488,8 +1468,7 @@ void SCH_SHEET_LIST::GetSymbolsWithinPath( SCH_REFERENCE_LIST& aReferences, cons
 }
 
 
-void SCH_SHEET_LIST::GetSheetsWithinPath( std::vector<SCH_SHEET_PATH>& aSheets,
-                                          const SCH_SHEET_PATH& aSheetPath ) const
+void SCH_SHEET_LIST::GetSheetsWithinPath( std::vector<SCH_SHEET_PATH>& aSheets, const SCH_SHEET_PATH& aSheetPath ) const
 {
     for( const SCH_SHEET_PATH& sheet : *this )
     {
@@ -1500,7 +1479,7 @@ void SCH_SHEET_LIST::GetSheetsWithinPath( std::vector<SCH_SHEET_PATH>& aSheets,
 
 
 std::optional<SCH_SHEET_PATH> SCH_SHEET_LIST::GetSheetPathByKIIDPath( const KIID_PATH& aPath,
-                                                                      bool aIncludeLastSheet ) const
+                                                                      bool             aIncludeLastSheet ) const
 {
     for( const SCH_SHEET_PATH& sheet : *this )
     {
@@ -1536,8 +1515,7 @@ void SCH_SHEET_LIST::GetMultiUnitSymbols( SCH_MULTI_UNIT_REFERENCE_MAP& aRefList
 }
 
 
-bool SCH_SHEET_LIST::TestForRecursion( const SCH_SHEET_LIST& aSrcSheetHierarchy,
-                                       const wxString& aDestFileName )
+bool SCH_SHEET_LIST::TestForRecursion( const SCH_SHEET_LIST& aSrcSheetHierarchy, const wxString& aDestFileName )
 {
     if( empty() )
         return false;
@@ -1562,8 +1540,7 @@ bool SCH_SHEET_LIST::TestForRecursion( const SCH_SHEET_LIST& aSrcSheetHierarchy,
 
             for( unsigned k = 0; k < sheetPath->size(); k++ )
             {
-                if( at( i ).TestForRecursion( sheetPath->GetSheet( k )->GetFileName(),
-                                              aDestFileName ) )
+                if( at( i ).TestForRecursion( sheetPath->GetSheet( k )->GetFileName(), aDestFileName ) )
                 {
                     return true;
                 }
@@ -1614,8 +1591,7 @@ SCH_SHEET_LIST SCH_SHEET_LIST::FindAllSheetsForScreen( const SCH_SCREEN* aScreen
 }
 
 
-void SCH_SHEET_LIST::UpdateSymbolInstanceData(
-                                const std::vector<SCH_SYMBOL_INSTANCE>& aSymbolInstances )
+void SCH_SHEET_LIST::UpdateSymbolInstanceData( const std::vector<SCH_SYMBOL_INSTANCE>& aSymbolInstances )
 {
     for( SCH_SHEET_PATH& sheetPath : *this )
     {
@@ -1629,10 +1605,10 @@ void SCH_SHEET_LIST::UpdateSymbolInstanceData(
             sheetPathWithSymbolUuid.push_back( symbol->m_Uuid );
 
             auto it = std::find_if( aSymbolInstances.begin(), aSymbolInstances.end(),
-                    [ sheetPathWithSymbolUuid ]( const SCH_SYMBOL_INSTANCE& r ) -> bool
-                    {
-                        return sheetPathWithSymbolUuid == r.m_Path;
-                    } );
+                                    [sheetPathWithSymbolUuid]( const SCH_SYMBOL_INSTANCE& r ) -> bool
+                                    {
+                                        return sheetPathWithSymbolUuid == r.m_Path;
+                                    } );
 
             if( it == aSymbolInstances.end() )
             {
@@ -1660,7 +1636,6 @@ void SCH_SHEET_LIST::UpdateSymbolInstanceData(
 
 void SCH_SHEET_LIST::UpdateSheetInstanceData( const std::vector<SCH_SHEET_INSTANCE>& aSheetInstances )
 {
-
     for( SCH_SHEET_PATH& path : *this )
     {
         SCH_SHEET* sheet = path.Last();
@@ -1675,8 +1650,7 @@ void SCH_SHEET_LIST::UpdateSheetInstanceData( const std::vector<SCH_SHEET_INSTAN
 
         if( it == aSheetInstances.end() )
         {
-            wxLogTrace( traceSchSheetPaths, "No sheet instance found for path '%s'",
-                        path.Path().AsString() );
+            wxLogTrace( traceSchSheetPaths, "No sheet instance found for path '%s'", path.Path().AsString() );
             continue;
         }
 
@@ -1710,7 +1684,7 @@ std::vector<SCH_SHEET_INSTANCE> SCH_SHEET_LIST::GetSheetInstances() const
         wxCHECK2( sheet, continue );
 
         SCH_SHEET_INSTANCE instance;
-        SCH_SHEET_PATH tmpPath = path;
+        SCH_SHEET_PATH     tmpPath = path;
 
         tmpPath.pop_back();
         instance.m_Path = tmpPath.Path();
@@ -1741,7 +1715,7 @@ void SCH_SHEET_LIST::SetInitialPageNumbers()
     wxCHECK( AllSheetPageNumbersEmpty(), /* void */ );
 
     wxString tmp;
-    int pageNumber = 1;
+    int      pageNumber = 1;
 
     for( SCH_SHEET_PATH& instance : *this )
     {
@@ -1824,15 +1798,14 @@ void SCH_SHEET_LIST::RemoveSymbolInstances( const SCH_SHEET_PATH& aPrefixSheetPa
 }
 
 
-void SCH_SHEET_LIST::AddNewSheetInstances( const SCH_SHEET_PATH& aPrefixSheetPath,
-                                           int aLastVirtualPageNumber )
+void SCH_SHEET_LIST::AddNewSheetInstances( const SCH_SHEET_PATH& aPrefixSheetPath, int aLastVirtualPageNumber )
 {
     wxString pageNumber;
-    int lastUsedPageNumber = 1;
-    int nextVirtualPageNumber = aLastVirtualPageNumber;
+    int      lastUsedPageNumber = 1;
+    int      nextVirtualPageNumber = aLastVirtualPageNumber;
 
     // Fetch the list of page numbers already in use.
-    std::vector< wxString > usedPageNumbers;
+    std::vector<wxString> usedPageNumbers;
 
     if( aPrefixSheetPath.size() )
     {
@@ -1849,7 +1822,7 @@ void SCH_SHEET_LIST::AddNewSheetInstances( const SCH_SHEET_PATH& aPrefixSheetPat
 
     for( SCH_SHEET_PATH& sheetPath : *this )
     {
-        KIID_PATH tmp = sheetPath.Path();
+        KIID_PATH      tmp = sheetPath.Path();
         SCH_SHEET_PATH newSheetPath( aPrefixSheetPath );
 
         // Prefix the new hierarchical path.
@@ -1881,8 +1854,7 @@ void SCH_SHEET_LIST::AddNewSheetInstances( const SCH_SHEET_PATH& aPrefixSheetPat
             {
                 pageNumber.Printf( wxT( "%d" ), lastUsedPageNumber );
                 lastUsedPageNumber += 1;
-            } while( std::find( usedPageNumbers.begin(), usedPageNumbers.end(), pageNumber ) !=
-                     usedPageNumbers.end() );
+            } while( std::find( usedPageNumbers.begin(), usedPageNumbers.end(), pageNumber ) != usedPageNumbers.end() );
 
             instance.m_PageNumber = pageNumber;
             newSheetPath.SetVirtualPageNumber( nextVirtualPageNumber );
@@ -1967,8 +1939,7 @@ void SCH_SHEET_LIST::StripRefSuffixes()
 
                 if( !suffix.IsEmpty() )
                 {
-                    multiUnits.push_back( { symbol, &path, instance.m_Reference, suffix, instance.m_Unit,
-                                            ownBase } );
+                    multiUnits.push_back( { symbol, &path, instance.m_Reference, suffix, instance.m_Unit, ownBase } );
                 }
             }
             else if( stripRefSuffix( ref, suffix ) )
@@ -1985,9 +1956,8 @@ void SCH_SHEET_LIST::StripRefSuffixes()
     // A package's own strip is only a guess, since U7 on _H2_V stores U7_H2_V on a _V unit too
     for( const MULTI_UNIT& entry : multiUnits )
     {
-        if( std::optional<wxString> base = claimPackageUnit( packages, suffixes, entry.stored,
-                                                             entry.symbol->GetLibId().Format(), entry.unit,
-                                                             entry.suffix ) )
+        if( std::optional<wxString> base = claimPackageUnit(
+                    packages, suffixes, entry.stored, entry.symbol->GetLibId().Format(), entry.unit, entry.suffix ) )
         {
             entry.symbol->SetRef( entry.path, *base );
         }
@@ -2041,8 +2011,8 @@ void SCH_SHEET_LIST::RecoverPackageRefs()
             // A stripped unit's own suffix may only end the suffix of a package in another top level sheet
             if( !suffix.IsEmpty() )
             {
-                const wxString stored = instance.m_RefLacksSuffix ? instance.m_Reference
-                                                                  : instance.m_Reference + suffix;
+                const wxString stored =
+                        instance.m_RefLacksSuffix ? instance.m_Reference : instance.m_Reference + suffix;
 
                 pending.push_back( { symbol, &path, stored, suffix, instance.m_Unit } );
             }
@@ -2051,9 +2021,8 @@ void SCH_SHEET_LIST::RecoverPackageRefs()
 
     for( const PENDING& entry : pending )
     {
-        if( std::optional<wxString> base = claimPackageUnit( packages, suffixes, entry.stored,
-                                                             entry.symbol->GetLibId().Format(), entry.unit,
-                                                             entry.suffix ) )
+        if( std::optional<wxString> base = claimPackageUnit(
+                    packages, suffixes, entry.stored, entry.symbol->GetLibId().Format(), entry.unit, entry.suffix ) )
         {
             // A package on an unsuffixed sheet keeps the stored reference, which SetRef() sees as no change
             entry.symbol->SetRef( entry.path, *base );
@@ -2113,17 +2082,13 @@ wxString SCH_SHEET_LIST::SourceRefSuffix( const SCH_SYMBOL& aSymbol, const KIID_
 
 void SCH_SHEET_LIST::CheckForMissingSymbolInstances( const wxString& aProjectName )
 {
-    wxLogTrace( traceSchSheetPaths,
-               "SCH_SHEET_LIST::CheckForMissingSymbolInstances: Processing %zu sheet paths",
-               size() );
+    wxLogTrace( traceSchSheetPaths, "SCH_SHEET_LIST::CheckForMissingSymbolInstances: Processing %zu sheet paths",
+                size() );
 
     for( SCH_SHEET_PATH& sheetPath : *this )
     {
-        wxLogTrace( traceSchSheetPaths,
-                   "  Processing sheet path: '%s' (size=%zu, KIID_PATH='%s')",
-                   sheetPath.PathHumanReadable( false ),
-                   sheetPath.size(),
-                   sheetPath.Path().AsString() );
+        wxLogTrace( traceSchSheetPaths, "  Processing sheet path: '%s' (size=%zu, KIID_PATH='%s')",
+                    sheetPath.PathHumanReadable( false ), sheetPath.size(), sheetPath.Path().AsString() );
         sheetPath.CheckForMissingSymbolInstances( aProjectName );
     }
 }
@@ -2176,7 +2141,7 @@ std::optional<SCH_SHEET_PATH> SCH_SHEET_LIST::GetOrdinalPath( const SCH_SCREEN* 
     if( !aScreen )
         return std::nullopt;
 
-    for( const SCH_SHEET_PATH& path: *this )
+    for( const SCH_SHEET_PATH& path : *this )
     {
         if( path.LastScreen() == aScreen )
             return std::optional<SCH_SHEET_PATH>( path );

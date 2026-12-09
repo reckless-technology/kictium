@@ -30,8 +30,8 @@
 #define GRID_CELL_MARGIN 4
 
 
-DIALOG_MANAGE_REPOSITORIES::DIALOG_MANAGE_REPOSITORIES(
-        wxWindow* parent, std::shared_ptr<PLUGIN_CONTENT_MANAGER> pcm ) :
+DIALOG_MANAGE_REPOSITORIES::DIALOG_MANAGE_REPOSITORIES( wxWindow*                               parent,
+                                                        std::shared_ptr<PLUGIN_CONTENT_MANAGER> pcm ) :
         DIALOG_MANAGE_REPOSITORIES_BASE( parent ),
         m_pcm( pcm )
 {
@@ -52,13 +52,13 @@ DIALOG_MANAGE_REPOSITORIES::DIALOG_MANAGE_REPOSITORIES(
     wxMenu*     addMenu = m_buttonAdd->GetSplitButtonMenu();
     wxMenuItem* menuItem = addMenu->Append( wxID_ANY, _( "Add Default Repository" ) );
 
-    addMenu->Bind( wxEVT_COMMAND_MENU_SELECTED, &DIALOG_MANAGE_REPOSITORIES::OnAddDefault, this,
-                   menuItem->GetId() );
+    addMenu->Bind( wxEVT_COMMAND_MENU_SELECTED, &DIALOG_MANAGE_REPOSITORIES::OnAddDefault, this, menuItem->GetId() );
 
-    m_grid->PushEventHandler( new GRID_TRICKS( m_grid, [this]( wxCommandEvent& aEvent )
-                                                       {
-                                                           OnAdd( aEvent );
-                                                       } ) );
+    m_grid->PushEventHandler( new GRID_TRICKS( m_grid,
+                                               [this]( wxCommandEvent& aEvent )
+                                               {
+                                                   OnAdd( aEvent );
+                                               } ) );
 
     for( int col = 0; col < m_grid->GetNumberCols(); col++ )
     {
@@ -93,8 +93,7 @@ void DIALOG_MANAGE_REPOSITORIES::setColumnWidths()
 
 void DIALOG_MANAGE_REPOSITORIES::OnAdd( wxCommandEvent& event [[maybe_unused]] )
 {
-    wxTextEntryDialog entry_dialog( this, _( "Fully qualified repository url:" ),
-                                    _( "Add Repository" ) );
+    wxTextEntryDialog entry_dialog( this, _( "Fully qualified repository url:" ), _( "Add Repository" ) );
 
     if( entry_dialog.ShowModal() == wxID_OK )
     {
@@ -227,8 +226,7 @@ std::vector<std::pair<wxString, wxString>> DIALOG_MANAGE_REPOSITORIES::GetData()
 
     for( int i = 0; i < m_grid->GetNumberRows(); i++ )
     {
-        result.push_back(
-                std::make_pair( m_grid->GetCellValue( i, 0 ), m_grid->GetCellValue( i, 1 ) ) );
+        result.push_back( std::make_pair( m_grid->GetCellValue( i, 0 ), m_grid->GetCellValue( i, 1 ) ) );
     }
 
     return result;

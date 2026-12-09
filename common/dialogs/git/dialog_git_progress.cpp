@@ -23,23 +23,24 @@
 
 #include <dialog_shim.h>
 
-class GIT_PROGRESS : public DIALOG_SHIM {
+class GIT_PROGRESS : public DIALOG_SHIM
+{
 public:
-    GIT_PROGRESS(wxWindow* aParent, int aMaxValue1, int aMaxValue2);
+    GIT_PROGRESS( wxWindow* aParent, int aMaxValue1, int aMaxValue2 );
     ~GIT_PROGRESS();
 
-    void SetStatusText(const wxString& aText);
-    bool UpdateProgressBar1(int aValue);
-    bool UpdateProgressBar2(int aValue);
+    void SetStatusText( const wxString& aText );
+    bool UpdateProgressBar1( int aValue );
+    bool UpdateProgressBar2( int aValue );
 
 private:
-    void OnCancel(wxCommandEvent& aEvent);
+    void OnCancel( wxCommandEvent& aEvent );
 
-    wxGauge* m_progBar1;
-    wxGauge* m_progBar2;
-    wxButton* m_cancelBtn;
+    wxGauge*     m_progBar1;
+    wxGauge*     m_progBar2;
+    wxButton*    m_cancelBtn;
     wxStatusBar* m_statusBar;
-    bool m_cancelled;
+    bool         m_cancelled;
 
     DECLARE_EVENT_TABLE()
 };

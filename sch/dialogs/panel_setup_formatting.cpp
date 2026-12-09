@@ -28,7 +28,7 @@
 #include <project/net_settings.h>
 
 
-PANEL_SETUP_FORMATTING::PANEL_SETUP_FORMATTING( wxWindow* aWindow, SCH_EDIT_FRAME* aFrame  ) :
+PANEL_SETUP_FORMATTING::PANEL_SETUP_FORMATTING( wxWindow* aWindow, SCH_EDIT_FRAME* aFrame ) :
         PANEL_SETUP_FORMATTING_BASE( aWindow ),
         m_frame( aFrame ),
         m_textSize( aFrame, m_textSizeLabel, m_textSizeCtrl, m_textSizeUnits ),
@@ -77,8 +77,8 @@ void PANEL_SETUP_FORMATTING::transferSettingsToWindow( SCHEMATIC_SETTINGS& aSett
     m_suffixCtrl->ChangeValue( aSettings.m_IntersheetRefsSuffix );
     m_listOwnPage->SetValue( aSettings.m_IntersheetRefsListOwnPage );
 
-#define SET_VALUE( ctrl, units, value ) \
-        ctrl->SetValue( EDA_UNIT_UTILS::UI::StringFromValue( unityScale, units, value ) )
+#define SET_VALUE( ctrl, units, value )                                                                                \
+    ctrl->SetValue( EDA_UNIT_UTILS::UI::StringFromValue( unityScale, units, value ) )
 
     SET_VALUE( m_textOffsetRatioCtrl, EDA_UNITS::PERCENT, aSettings.m_TextOffsetRatio * 100.0 );
     SET_VALUE( m_overbarHeightCtrl, EDA_UNITS::PERCENT, aSettings.m_FontMetrics.m_OverbarHeight * 100.0 );
@@ -137,10 +137,10 @@ bool PANEL_SETUP_FORMATTING::TransferDataFromWindow()
     if( m_choiceHopOverSize->GetSelection() != wxNOT_FOUND )
         settings.m_HopOverSizeChoice = m_choiceHopOverSize->GetSelection();
 
-    settings.m_IntersheetRefsShow        = m_showIntersheetsReferences->GetValue();
+    settings.m_IntersheetRefsShow = m_showIntersheetsReferences->GetValue();
     settings.m_IntersheetRefsFormatShort = !m_radioFormatStandard->GetValue();
-    settings.m_IntersheetRefsPrefix      = m_prefixCtrl->GetValue();
-    settings.m_IntersheetRefsSuffix      = m_suffixCtrl->GetValue();
+    settings.m_IntersheetRefsPrefix = m_prefixCtrl->GetValue();
+    settings.m_IntersheetRefsSuffix = m_suffixCtrl->GetValue();
     settings.m_IntersheetRefsListOwnPage = m_listOwnPage->GetValue();
 
 #define GET_VALUE( units, str ) EDA_UNIT_UTILS::UI::DoubleValueFromString( unityScale, units, str )

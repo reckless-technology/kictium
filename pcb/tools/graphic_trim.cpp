@@ -146,8 +146,7 @@ struct TRIM_CARRIER
 
 
 /// Fills aCarrier from aSource, or returns the reason it cannot.
-static GRAPHIC_EDIT_REFUSAL buildCarrier( const PCB_SHAPE& aSource, const VECTOR2I& aPointer,
-                                          TRIM_CARRIER& aCarrier )
+static GRAPHIC_EDIT_REFUSAL buildCarrier( const PCB_SHAPE& aSource, const VECTOR2I& aPointer, TRIM_CARRIER& aCarrier )
 {
     switch( aSource.GetShape() )
     {
@@ -178,12 +177,12 @@ static GRAPHIC_EDIT_REFUSAL buildCarrier( const PCB_SHAPE& aSource, const VECTOR
         for( size_t i = 0; i < corners.size(); i++ )
             sides.emplace_back( corners[i], corners[( i + 1 ) % corners.size()] );
 
-        auto nearest = std::ranges::min_element( sides,
-                                                 [&]( const SEG& aA, const SEG& aB )
-                                                 {
-                                                     return aA.SquaredDistance( aPointer )
-                                                            < aB.SquaredDistance( aPointer );
-                                                 } );
+        auto nearest =
+                std::ranges::min_element( sides,
+                                          [&]( const SEG& aA, const SEG& aB )
+                                          {
+                                              return aA.SquaredDistance( aPointer ) < aB.SquaredDistance( aPointer );
+                                          } );
 
         aCarrier.m_Kind = SHAPE_T::SEGMENT;
         aCarrier.m_Seg = *nearest;
@@ -221,8 +220,7 @@ static GRAPHIC_EDIT_REFUSAL buildCarrier( const PCB_SHAPE& aSource, const VECTOR
         aCarrier.m_Geometry = aCarrier.m_Circle;
         break;
 
-    default:
-        return GRAPHIC_EDIT_REFUSAL::UNSUPPORTED_SOURCE;
+    default: return GRAPHIC_EDIT_REFUSAL::UNSUPPORTED_SOURCE;
     }
 
     return GRAPHIC_EDIT_REFUSAL::NONE;
@@ -356,14 +354,12 @@ GRAPHIC_EDIT_RESULT GRAPHIC_TRIM_PLANNER::Plan( const BOARD_ITEM& aSource, const
     const double   removedFromParameter = before ? before->m_Parameter : 0.0;
     const double   removedToParameter = after ? after->m_Parameter : 1.0;
 
-    result.m_Preview.push_back(
-            carrier.Span( removedFrom, removedTo, removedFromParameter, removedToParameter ) );
+    result.m_Preview.push_back( carrier.Span( removedFrom, removedTo, removedFromParameter, removedToParameter ) );
 
     if( carrier.IsClosed() )
     {
         // Everything the other way round survives, as one arc.
-        result.m_Geometry.push_back(
-                carrier.Span( removedTo, removedFrom, removedToParameter, removedFromParameter ) );
+        result.m_Geometry.push_back( carrier.Span( removedTo, removedFrom, removedToParameter, removedFromParameter ) );
     }
     else
     {

@@ -41,31 +41,26 @@ class ROUTER_STATUS_VIEW_ITEM : public EDA_ITEM
 {
 public:
     ROUTER_STATUS_VIEW_ITEM() :
-            EDA_ITEM( NOT_USED )    // Never added to anything - just a preview
-    { }
+            EDA_ITEM( NOT_USED ) // Never added to anything - just a preview
+    {
+    }
 
     wxString GetClass() const override { return wxT( "ROUTER_STATUS" ); }
 
-#if defined(DEBUG)
+#if defined( DEBUG )
     void Show( int nestLevel, std::ostream& os ) const override {}
 #endif
 
     VECTOR2I GetPosition() const override { return m_pos; }
     void     SetPosition( const VECTOR2I& aPos ) override { m_pos = aPos; };
 
-    void SetMessage( const wxString& aStatus )
-    {
-        m_status = aStatus;
-    }
+    void SetMessage( const wxString& aStatus ) { m_status = aStatus; }
 
-    void SetHint( const wxString& aHint )
-    {
-        m_hint = aHint;
-    }
+    void SetHint( const wxString& aHint ) { m_hint = aHint; }
 
-    const BOX2I ViewBBox() const override;
+    const BOX2I      ViewBBox() const override;
     std::vector<int> ViewGetLayers() const override;
-    void ViewDraw( int aLayer, KIGFX::VIEW* aView ) const override;
+    void             ViewDraw( int aLayer, KIGFX::VIEW* aView ) const override;
 
 protected:
     VECTOR2I m_pos;
@@ -74,5 +69,4 @@ protected:
 };
 
 
-
-#endif  // ROUTER_STATUS_VIEW_ITEM_H
+#endif // ROUTER_STATUS_VIEW_ITEM_H

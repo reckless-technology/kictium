@@ -172,7 +172,7 @@ BUNDLE_BINDING BindBundle( const BUNDLE_INPUT& aInput, const SESSION_KEYS& aKeys
             continue;
 
         const BUS_ALIGNMENT alignment = Align( *source.claim.schema, *canonical.claim.schema );
-        const auto parentEdges = [&]( SLOT_INPUT& aSlot ) -> std::vector<NAME_KEY>&
+        const auto          parentEdges = [&]( SLOT_INPUT& aSlot ) -> std::vector<NAME_KEY>&
         {
             return sheetPin ? aSlot.parentEdges : aSlot.edges;
         };

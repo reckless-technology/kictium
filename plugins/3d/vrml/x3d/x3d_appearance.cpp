@@ -28,14 +28,16 @@
 #include "plugins/3dapi/ifsg_all.h"
 
 
-X3DAPP::X3DAPP() : X3DNODE()
+X3DAPP::X3DAPP() :
+        X3DNODE()
 {
     m_Type = X3D_APPEARANCE;
     init();
 }
 
 
-X3DAPP::X3DAPP( X3DNODE* aParent ) : X3DNODE()
+X3DAPP::X3DAPP( X3DNODE* aParent ) :
+        X3DNODE()
 {
     m_Type = X3D_APPEARANCE;
     init();
@@ -172,7 +174,6 @@ bool X3DAPP::Read( wxXmlNode* aNode, X3DNODE* aTopNode, X3D_DICT& aDict )
     {
         if( child->GetName() == wxT( "Material" ) )
             pmat = child;
-
     }
 
     if( nullptr == pmat )
@@ -230,9 +231,7 @@ SGNODE* X3DAPP::TranslateToSG( SGNODE* aParent )
 
     if( nullptr != aParent && ptype != S3D::SGTYPE_SHAPE )
     {
-        wxLogTrace( traceVrmlPlugin,
-                    wxT( " * [BUG] Appearance does not have a Shape parent (parent ID: %d)" ),
-                    ptype );
+        wxLogTrace( traceVrmlPlugin, wxT( " * [BUG] Appearance does not have a Shape parent (parent ID: %d)" ), ptype );
 
         return nullptr;
     }
@@ -246,13 +245,11 @@ SGNODE* X3DAPP::TranslateToSG( SGNODE* aParent )
     {
         if( nullptr != aParent )
         {
-            if( nullptr == S3D::GetSGNodeParent( m_sgNode )
-                && !S3D::AddSGNodeChild( aParent, m_sgNode ) )
+            if( nullptr == S3D::GetSGNodeParent( m_sgNode ) && !S3D::AddSGNodeChild( aParent, m_sgNode ) )
             {
                 return nullptr;
             }
-            else if( aParent != S3D::GetSGNodeParent( m_sgNode )
-                     && !S3D::AddSGNodeRef( aParent, m_sgNode ) )
+            else if( aParent != S3D::GetSGNodeParent( m_sgNode ) && !S3D::AddSGNodeRef( aParent, m_sgNode ) )
             {
                 return nullptr;
             }

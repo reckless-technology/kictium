@@ -106,21 +106,21 @@
 class KICAD_API_SERVER;
 
 
-#define KIFACE_VERSION      1
-#define KIFACE_GETTER       KIFACE_1
+#define KIFACE_VERSION 1
+#define KIFACE_GETTER KIFACE_1
 
 // The KIFACE acquisition function is declared extern "C" so its name should not
 // be mangled.
-#define KIFACE_INSTANCE_NAME_AND_VERSION   "KIFACE_1"
+#define KIFACE_INSTANCE_NAME_AND_VERSION "KIFACE_1"
 
-#if defined(__linux__) || defined(__FreeBSD__)
- #define LIB_ENV_VAR    wxT( "LD_LIBRARY_PATH" )
-#elif defined(__WXMAC__)
- #define LIB_ENV_VAR    wxT( "DYLD_LIBRARY_PATH" )
-#elif defined(_WIN32)
- #define LIB_ENV_VAR    wxT( "PATH" )
+#if defined( __linux__ ) || defined( __FreeBSD__ )
+#define LIB_ENV_VAR wxT( "LD_LIBRARY_PATH" )
+#elif defined( __WXMAC__ )
+#define LIB_ENV_VAR wxT( "DYLD_LIBRARY_PATH" )
+#elif defined( _WIN32 )
+#define LIB_ENV_VAR wxT( "PATH" )
 #else
- #error Platform support missing
+#error Platform support missing
 #endif
 
 class wxConfigBase;
@@ -161,8 +161,8 @@ struct KIFACE
         };
 
         KIND     kind = KIND::FILE_KIND;
-        wxString path;               ///< File path (KIND::FILE_KIND) or project path (KIND::LIBID_KIND).
-        LIB_ID   libId;              ///< Library identifier; valid when kind == KIND::LIBID_KIND.
+        wxString path;  ///< File path (KIND::FILE_KIND) or project path (KIND::LIBID_KIND).
+        LIB_ID   libId; ///< Library identifier; valid when kind == KIND::LIBID_KIND.
     };
 
     // The order of functions establishes the vtable sequence, do not change the
@@ -223,8 +223,7 @@ struct KIFACE
      *         and old school cast.  dynamic_cast is problematic since it needs typeinfo probably
      *         not contained in the caller's link image.
      */
-    virtual wxWindow* CreateKiWindow( wxWindow* aParent, int aClassId,
-                                      KIWAY* aKIWAY, int aCtlBits = 0 ) = 0;
+    virtual wxWindow* CreateKiWindow( wxWindow* aParent, int aClassId, KIWAY* aKIWAY, int aCtlBits = 0 ) = 0;
 
     /**
      * Saving a file under a different name is delegated to the various KIFACEs because
@@ -235,8 +234,7 @@ struct KIFACE
                              const wxString& srcProjectName [[maybe_unused]],
                              const wxString& newProjectBasePath [[maybe_unused]],
                              const wxString& newProjectName [[maybe_unused]],
-                             const wxString& srcFilePath [[maybe_unused]],
-                             wxString& aErrors [[maybe_unused]] )
+                             const wxString& srcFilePath [[maybe_unused]], wxString& aErrors [[maybe_unused]] )
     {
         // If a KIFACE owns files then it needs to implement this....
     }
@@ -259,19 +257,16 @@ struct KIFACE
      */
     virtual void GetActions( std::vector<TOOL_ACTION*>& aActions ) const = 0;
 
-    virtual int HandleJob( JOB* aJob [[maybe_unused]], REPORTER* aReporter [[maybe_unused]], PROGRESS_REPORTER* aProgressReporter [[maybe_unused]] )
+    virtual int HandleJob( JOB* aJob [[maybe_unused]], REPORTER* aReporter [[maybe_unused]],
+                           PROGRESS_REPORTER* aProgressReporter [[maybe_unused]] )
     {
         return 0;
     }
 
-    virtual bool HandleJobConfig( JOB* aJob [[maybe_unused]], wxWindow* aParent [[maybe_unused]] )
-    {
-        return 0;
-    }
+    virtual bool HandleJobConfig( JOB* aJob [[maybe_unused]], wxWindow* aParent [[maybe_unused]] ) { return 0; }
 
     virtual bool HandleApiOpenDocument( const DOCUMENT_SPEC& aSpec [[maybe_unused]],
-                                        KICAD_API_SERVER* aServer [[maybe_unused]],
-                                        wxString* aError )
+                                        KICAD_API_SERVER* aServer [[maybe_unused]], wxString* aError )
     {
         if( aError )
             *aError = wxS( "OpenDocument is not implemented for this face" );
@@ -287,7 +282,8 @@ struct KIFACE
      * symbol). For LIBID_KIND the spec's libId must match the open library item;
      * for the file kinds, an empty path means "whatever document is open".
      */
-    virtual bool HandleApiCloseDocument( const DOCUMENT_SPEC& aSpec [[maybe_unused]], KICAD_API_SERVER* aServer [[maybe_unused]], wxString* aError )
+    virtual bool HandleApiCloseDocument( const DOCUMENT_SPEC& aSpec [[maybe_unused]],
+                                         KICAD_API_SERVER* aServer [[maybe_unused]], wxString* aError )
     {
         if( aError )
             *aError = wxS( "CloseDocument is not implemented for this face" );
@@ -346,14 +342,14 @@ struct KIFACE
  */
 class KICOMMON_API KIWAY : public wxEvtHandler
 {
-    friend struct PGM_SINGLE_TOP;        // can use set_kiface()
+    friend struct PGM_SINGLE_TOP; // can use set_kiface()
 
 public:
     /// Known KIFACE implementations
     enum FACE_T
     {
-        FACE_SCH,               ///< eeschema DSO
-        FACE_PCB,               ///< pcbnew DSO
+        FACE_SCH, ///< eeschema DSO
+        FACE_PCB, ///< pcbnew DSO
         FACE_CVPCB,
         FACE_GERBVIEW,
         FACE_PL_EDITOR,
@@ -403,8 +399,7 @@ public:
      *
      * @throw IO_ERROR if the *.kiface file could not be found, filled with text saying what.
      */
-    virtual KIWAY_PLAYER* Player( FRAME_T aFrameType, bool doCreate = true,
-                                  wxTopLevelWindow* aParent = nullptr );
+    virtual KIWAY_PLAYER* Player( FRAME_T aFrameType, bool doCreate = true, wxTopLevelWindow* aParent = nullptr );
 
     /**
      * Call the KIWAY_PLAYER::Close( bool force ) function on the window and if not vetoed,
@@ -438,8 +433,8 @@ public:
      * The recipient receives this in its #KIWAY_PLAYER::KiwayMailIn() function and can
      * efficiently switch() based on @a aCommand in there.
      */
-    virtual void ExpressMail( FRAME_T aDestination, MAIL_T aCommand, std::string& aPayload,
-                              wxWindow* aSource = nullptr, bool aFromOtherThread = false );
+    virtual void ExpressMail( FRAME_T aDestination, MAIL_T aCommand, std::string& aPayload, wxWindow* aSource = nullptr,
+                              bool aFromOtherThread = false );
 
     /**
      * Append all registered actions to the given list.
@@ -497,7 +492,7 @@ public:
      *
      * @param aTop is the top most wxFrame in the entire program.
      */
-    void SetTop( wxFrame* aTop );
+    void     SetTop( wxFrame* aTop );
     wxFrame* GetTop() { return m_top; }
 
     void OnKiCadExit();
@@ -510,13 +505,11 @@ public:
 
     int  ProcessJob( KIWAY::FACE_T aFace, JOB* aJob, REPORTER* aReporter = nullptr,
                      PROGRESS_REPORTER* aProgressReporter = nullptr );
-    bool ProcessApiCloseDocument( KIWAY::FACE_T aFace, const KIFACE::DOCUMENT_SPEC& aSpec,
-                                  KICAD_API_SERVER* aServer,
+    bool ProcessApiCloseDocument( KIWAY::FACE_T aFace, const KIFACE::DOCUMENT_SPEC& aSpec, KICAD_API_SERVER* aServer,
                                   wxString* aError = nullptr );
     bool ProcessJobConfigDialog( KIWAY::FACE_T aFace, JOB* aJob, wxWindow* aWindow );
 
-    bool ProcessApiOpenDocument( KIWAY::FACE_T aFace, const KIFACE::DOCUMENT_SPEC& aSpec,
-                                 KICAD_API_SERVER* aServer,
+    bool ProcessApiOpenDocument( KIWAY::FACE_T aFace, const KIFACE::DOCUMENT_SPEC& aSpec, KICAD_API_SERVER* aServer,
                                  wxString* aError = nullptr );
 
     /**
@@ -524,8 +517,8 @@ public:
      * @return Pointer to blocking dialog window or null if none
      */
     wxWindow* GetBlockingDialog();
-    bool HasBlockingDialog() const { return m_blockingDialog != wxID_NONE; }
-    void SetBlockingDialog( wxWindow* aWin );
+    bool      HasBlockingDialog() const { return m_blockingDialog != wxID_NONE; }
+    void      SetBlockingDialog( wxWindow* aWin );
 
 protected:
     /// Get the [path &] name of the DSO holding the requested FACE_T.
@@ -549,16 +542,16 @@ private:
      */
     KIWAY_PLAYER* GetPlayerFrame( FRAME_T aFrameType );
 
-    static std::array<KIFACE*,KIWAY_FACE_COUNT>  m_kiface;
-    static std::array<int,KIWAY_FACE_COUNT>      m_kiface_version;
+    static std::array<KIFACE*, KIWAY_FACE_COUNT> m_kiface;
+    static std::array<int, KIWAY_FACE_COUNT>     m_kiface_version;
 
-    std::array<bool, KIWAY_FACE_COUNT>           m_kifaceLoadFailed = {};
+    std::array<bool, KIWAY_FACE_COUNT> m_kifaceLoadFailed = {};
 
-    int             m_ctl;
+    int m_ctl;
 
-    wxFrame*        m_top;      // Usually m_top is the Project manager
+    wxFrame* m_top; // Usually m_top is the Project manager
 
-    wxWindowID      m_blockingDialog;
+    wxWindowID m_blockingDialog;
 
     // An array to store the window ID of PLAYER frames which were run.
     // A non empty name means only a PLAYER was run at least one time.
@@ -568,7 +561,7 @@ private:
     // to know if still exists (or GetPlayerFrame( FRAME_T aFrameType )
     std::atomic<wxWindowID> m_playerFrameId[KIWAY_PLAYER_COUNT];
 
-    LOCAL_HISTORY*  m_local_history;
+    LOCAL_HISTORY* m_local_history;
 };
 
 
@@ -591,12 +584,13 @@ typedef KIFACE* KIFACE_GETTER_FUNC( int* aKIFACEversion, int aKIWAYversion, PGM_
 
 
 /// No name mangling.  Each KIFACE (DSO/DLL) will implement this once.
-extern "C" {
-#if defined(BUILD_KIWAY_DLL)
-    KIFACE_API KIFACE* KIFACE_GETTER(  int* aKIFACEversion, int aKIWAYversion, PGM_BASE* aProgram );
+extern "C"
+{
+#if defined( BUILD_KIWAY_DLL )
+    KIFACE_API KIFACE* KIFACE_GETTER( int* aKIFACEversion, int aKIWAYversion, PGM_BASE* aProgram );
 #else
-    KIFACE* KIFACE_GETTER(  int* aKIFACEversion, int aKIWAYversion, PGM_BASE* aProgram );
+    KIFACE* KIFACE_GETTER( int* aKIFACEversion, int aKIWAYversion, PGM_BASE* aProgram );
 #endif
 }
 
-#endif  // KIWAY_H_
+#endif // KIWAY_H_

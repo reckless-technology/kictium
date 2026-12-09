@@ -30,8 +30,8 @@
 #define wxCONTROL_SEPARATOR wxCONTROL_SPECIAL
 
 
-BITMAP_BUTTON::BITMAP_BUTTON( wxWindow* aParent, wxWindowID aId, const wxPoint& aPos,
-                              const wxSize& aSize, int aStyles ) :
+BITMAP_BUTTON::BITMAP_BUTTON( wxWindow* aParent, wxWindowID aId, const wxPoint& aPos, const wxSize& aSize,
+                              int aStyles ) :
         wxPanel( aParent, aId, aPos, aSize, aStyles ),
         m_isRadioButton( false ),
         m_showBadge( false ),
@@ -70,14 +70,14 @@ BITMAP_BUTTON::BITMAP_BUTTON( wxWindow* aParent, wxWindowID aId, const wxBitmap&
 
 void BITMAP_BUTTON::setupEvents()
 {
-    Bind( wxEVT_DPI_CHANGED,  &BITMAP_BUTTON::OnDPIChanged,     this );
-    Bind( wxEVT_PAINT,        &BITMAP_BUTTON::OnPaint,          this );
-    Bind( wxEVT_LEFT_UP,      &BITMAP_BUTTON::OnLeftButtonUp,   this );
-    Bind( wxEVT_LEFT_DOWN,    &BITMAP_BUTTON::OnLeftButtonDown, this );
-    Bind( wxEVT_LEAVE_WINDOW, &BITMAP_BUTTON::OnMouseLeave,     this );
-    Bind( wxEVT_ENTER_WINDOW, &BITMAP_BUTTON::OnMouseEnter,     this );
-    Bind( wxEVT_KILL_FOCUS,   &BITMAP_BUTTON::OnKillFocus,      this );
-    Bind( wxEVT_SET_FOCUS,    &BITMAP_BUTTON::OnSetFocus,       this );
+    Bind( wxEVT_DPI_CHANGED, &BITMAP_BUTTON::OnDPIChanged, this );
+    Bind( wxEVT_PAINT, &BITMAP_BUTTON::OnPaint, this );
+    Bind( wxEVT_LEFT_UP, &BITMAP_BUTTON::OnLeftButtonUp, this );
+    Bind( wxEVT_LEFT_DOWN, &BITMAP_BUTTON::OnLeftButtonDown, this );
+    Bind( wxEVT_LEAVE_WINDOW, &BITMAP_BUTTON::OnMouseLeave, this );
+    Bind( wxEVT_ENTER_WINDOW, &BITMAP_BUTTON::OnMouseEnter, this );
+    Bind( wxEVT_KILL_FOCUS, &BITMAP_BUTTON::OnKillFocus, this );
+    Bind( wxEVT_SET_FOCUS, &BITMAP_BUTTON::OnSetFocus, this );
 }
 
 
@@ -197,14 +197,15 @@ void BITMAP_BUTTON::OnLeftButtonUp( wxMouseEvent& aEvent )
     // Only create a button event when the control is enabled
     // and only accept clicks that came without prior mouse-down if configured
     if( !hasFlag( wxCONTROL_DISABLED )
-            && ( m_acceptDraggedInClicks || hasFlag( wxCONTROL_PRESSED | wxCONTROL_FOCUSED ) ) )
+        && ( m_acceptDraggedInClicks || hasFlag( wxCONTROL_PRESSED | wxCONTROL_FOCUSED ) ) )
     {
-        GetEventHandler()->CallAfter( [this]()
-                                      {
-                                          wxCommandEvent evt( wxEVT_BUTTON, GetId() );
-                                          evt.SetEventObject( this );
-                                          GetEventHandler()->ProcessEvent( evt );
-                                      } );
+        GetEventHandler()->CallAfter(
+                [this]()
+                {
+                    wxCommandEvent evt( wxEVT_BUTTON, GetId() );
+                    evt.SetEventObject( this );
+                    GetEventHandler()->ProcessEvent( evt );
+                } );
     }
 
     clearFlag( wxCONTROL_PRESSED );
@@ -265,7 +266,7 @@ void BITMAP_BUTTON::OnDPIChanged( wxDPIChangedEvent& aEvent )
 
 void BITMAP_BUTTON::OnPaint( wxPaintEvent& aEvent [[maybe_unused]] )
 {
-    bool    darkMode       = KIPLATFORM::UI::IsDarkTheme();
+    bool    darkMode = KIPLATFORM::UI::IsDarkTheme();
     wxColor highlightColor = wxSystemSettings::GetColour( wxSYS_COLOUR_HIGHLIGHT );
 
     // The drawing rectangle
@@ -302,16 +303,16 @@ void BITMAP_BUTTON::OnPaint( wxPaintEvent& aEvent [[maybe_unused]] )
         else if( hasFlag( wxCONTROL_CHECKED ) )
         {
             dc.SetPen( wxPen( highlightColor ) );
-            dc.SetBrush( wxBrush( highlightColor.ChangeLightness( darkMode  ? 40 : 170 ) ) );
+            dc.SetBrush( wxBrush( highlightColor.ChangeLightness( darkMode ? 40 : 170 ) ) );
             dc.DrawRectangle( rect );
         }
     }
 
     const wxBitmapBundle& bmp = hasFlag( wxCONTROL_DISABLED ) ? m_disabledBitmap : m_normalBitmap;
 
-    wxPoint drawBmpPos( m_padding, m_padding );
+    wxPoint  drawBmpPos( m_padding, m_padding );
     wxBitmap bmpImg;
-    wxSize bmSize;
+    wxSize   bmSize;
 
     if( bmp.IsOk() )
     {

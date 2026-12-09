@@ -36,20 +36,13 @@ PANEL_SIMULATOR_PREFERENCES::PANEL_SIMULATOR_PREFERENCES( wxWindow* aParent ) :
     // Populate the wxChoice items programmatically here instead of via the form builder
     // to ease maintenance.
 
-    const wxString verticalChoiceItems[] =
-    {
-        _( "No action" ),
-        _( "Pan left/right" ),
-        _( "Pan right/left" ),
-        _( "Pan up/down" ),
-        _( "Zoom" ),
-        _( "Zoom horizontally" ),
-        _( "Zoom vertically" )
-    };
+    const wxString verticalChoiceItems[] = { _( "No action" ),      _( "Pan left/right" ), _( "Pan right/left" ),
+                                             _( "Pan up/down" ),    _( "Zoom" ),           _( "Zoom horizontally" ),
+                                             _( "Zoom vertically" ) };
 
     static constexpr auto ACTION_COUNT = static_cast<unsigned>( SIM_MOUSE_WHEEL_ACTION::COUNT );
 
-    static_assert( std::extent<decltype(verticalChoiceItems)>::value == ACTION_COUNT,
+    static_assert( std::extent<decltype( verticalChoiceItems )>::value == ACTION_COUNT,
                    "verticalChoiceItems size does not match VERTICAL_SCROLL_ACTION::COUNT" );
 
     m_choiceVScrollUnmodified->Set( ACTION_COUNT, verticalChoiceItems );
@@ -57,14 +50,9 @@ PANEL_SIMULATOR_PREFERENCES::PANEL_SIMULATOR_PREFERENCES( wxWindow* aParent ) :
     m_choiceVScrollShift->Set( ACTION_COUNT, verticalChoiceItems );
     m_choiceVScrollAlt->Set( ACTION_COUNT, verticalChoiceItems );
 
-    const wxString horizontalChoiceItems[] =
-    {
-        _( "No action" ),
-        _( "Pan left/right" ),
-        _( "Zoom horizontally" )
-    };
+    const wxString horizontalChoiceItems[] = { _( "No action" ), _( "Pan left/right" ), _( "Zoom horizontally" ) };
 
-    m_choiceHScroll->Set( std::extent<decltype(horizontalChoiceItems)>::value, horizontalChoiceItems );
+    m_choiceHScroll->Set( std::extent<decltype( horizontalChoiceItems )>::value, horizontalChoiceItems );
 }
 
 
@@ -79,20 +67,19 @@ void PANEL_SIMULATOR_PREFERENCES::ResetPanel()
 
 bool PANEL_SIMULATOR_PREFERENCES::TransferDataFromWindow()
 {
-    static constexpr auto toAction =
-            []( const wxChoice* aChoice )
-            {
-                return static_cast<SIM_MOUSE_WHEEL_ACTION>( aChoice->GetSelection() );
-            };
+    static constexpr auto toAction = []( const wxChoice* aChoice )
+    {
+        return static_cast<SIM_MOUSE_WHEEL_ACTION>( aChoice->GetSelection() );
+    };
 
     if( EESCHEMA_SETTINGS* cfg = GetAppSettings<EESCHEMA_SETTINGS>( "sch" ) )
     {
         SIM_MOUSE_WHEEL_ACTION_SET& actions = cfg->m_Simulator.preferences.mouse_wheel_actions;
 
         actions.vertical_unmodified = toAction( m_choiceVScrollUnmodified );
-        actions.vertical_with_ctrl  = toAction( m_choiceVScrollCtrl );
+        actions.vertical_with_ctrl = toAction( m_choiceVScrollCtrl );
         actions.vertical_with_shift = toAction( m_choiceVScrollShift );
-        actions.vertical_with_alt   = toAction( m_choiceVScrollAlt );
+        actions.vertical_with_alt = toAction( m_choiceVScrollAlt );
 
         actions.horizontal = horizontalScrollSelectionToAction( m_choiceHScroll->GetSelection() );
     }
@@ -141,10 +128,10 @@ int PANEL_SIMULATOR_PREFERENCES::actionToHorizontalScrollSelection( SIM_MOUSE_WH
 {
     switch( a )
     {
-    case SIM_MOUSE_WHEEL_ACTION::NONE:              return 0;
-    case SIM_MOUSE_WHEEL_ACTION::PAN_LEFT_RIGHT:    return 1;
+    case SIM_MOUSE_WHEEL_ACTION::NONE: return 0;
+    case SIM_MOUSE_WHEEL_ACTION::PAN_LEFT_RIGHT: return 1;
     case SIM_MOUSE_WHEEL_ACTION::ZOOM_HORIZONTALLY: return 2;
-    default:                                        break;
+    default: break;
     }
 
     return 0;
@@ -153,16 +140,15 @@ int PANEL_SIMULATOR_PREFERENCES::actionToHorizontalScrollSelection( SIM_MOUSE_WH
 
 void PANEL_SIMULATOR_PREFERENCES::applyMouseScrollActionsToPanel( const SIM_MOUSE_WHEEL_ACTION_SET& anActionSet )
 {
-    static constexpr auto setSelection =
-            []( wxChoice* aChoice, auto action )
-            {
-                aChoice->SetSelection( static_cast<int>( action ) );
-            };
+    static constexpr auto setSelection = []( wxChoice* aChoice, auto action )
+    {
+        aChoice->SetSelection( static_cast<int>( action ) );
+    };
 
     setSelection( m_choiceVScrollUnmodified, anActionSet.vertical_unmodified );
-    setSelection( m_choiceVScrollCtrl,       anActionSet.vertical_with_ctrl );
-    setSelection( m_choiceVScrollShift,      anActionSet.vertical_with_shift );
-    setSelection( m_choiceVScrollAlt,        anActionSet.vertical_with_alt );
+    setSelection( m_choiceVScrollCtrl, anActionSet.vertical_with_ctrl );
+    setSelection( m_choiceVScrollShift, anActionSet.vertical_with_shift );
+    setSelection( m_choiceVScrollAlt, anActionSet.vertical_with_alt );
 
     m_choiceHScroll->SetSelection( actionToHorizontalScrollSelection( anActionSet.horizontal ) );
 }

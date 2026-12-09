@@ -363,8 +363,7 @@ void GERBER_FILE_IMAGE::FinishStepAndRepeatBlock()
 
             for( int kk = 0; kk < blockSize; kk++ )
             {
-                GERBER_DRAW_ITEM* dupItem =
-                        new GERBER_DRAW_ITEM( *m_drawings[m_SRBlockStartIdx + kk] );
+                GERBER_DRAW_ITEM* dupItem = new GERBER_DRAW_ITEM( *m_drawings[m_SRBlockStartIdx + kk] );
                 dupItem->MoveXY( move_vector );
                 AddItemToList( dupItem );
             }

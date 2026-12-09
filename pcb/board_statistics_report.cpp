@@ -117,8 +117,8 @@ void InitializeBoardStatisticsData( BOARD_STATISTICS_DATA& aData )
     aData.padEntries.push_back(
             BOARD_STATISTICS_INFO_ENTRY<PAD_ATTRIB>( PAD_ATTRIB::CONN, _( "Connector:" ), "connector" ) );
     aData.padEntries.push_back( BOARD_STATISTICS_INFO_ENTRY<PAD_ATTRIB>( PAD_ATTRIB::NPTH, _( "NPTH:" ), "npth" ) );
-    aData.padEntries.push_back(
-            BOARD_STATISTICS_INFO_ENTRY<PAD_ATTRIB>( PAD_ATTRIB::NON_COMPONENT, _( "Non-component:" ), "non_component" ) );
+    aData.padEntries.push_back( BOARD_STATISTICS_INFO_ENTRY<PAD_ATTRIB>( PAD_ATTRIB::NON_COMPONENT,
+                                                                         _( "Non-component:" ), "non_component" ) );
 
     aData.padPropertyEntries.push_back(
             BOARD_STATISTICS_INFO_ENTRY<PAD_PROP>( PAD_PROP::CASTELLATED, _( "Castellated:" ), "castellated" ) );
@@ -183,8 +183,8 @@ void ComputeBoardStatistics( BOARD* aBoard, const BOARD_STATISTICS_OPTIONS& aOpt
                 switch( footprint->GetSide() )
                 {
                 case F_Cu: entry.frontCount++; break;
-                case B_Cu: entry.backCount++;  break;
-                default:                       break;
+                case B_Cu: entry.backCount++; break;
+                default: break;
                 }
 
                 break;
@@ -348,7 +348,6 @@ void ComputeBoardStatistics( BOARD* aBoard, const BOARD_STATISTICS_OPTIONS& aOpt
 
         aData.boardWidth = static_cast<int>( bbox.GetWidth() );
         aData.boardHeight = static_cast<int>( bbox.GetHeight() );
-
     }
 
     // Now determine the courtyard areas which reflects how much space is occupied by components
@@ -417,9 +416,7 @@ void ComputeBoardStatistics( BOARD* aBoard, const BOARD_STATISTICS_OPTIONS& aOpt
     aBoard->RunOnChildren(
             [&]( BOARD_ITEM* child )
             {
-                if( child->Type() == PCB_FOOTPRINT_T
-                    || child->Type() == PCB_GROUP_T
-                    || child->Type() == PCB_GENERATOR_T
+                if( child->Type() == PCB_FOOTPRINT_T || child->Type() == PCB_GROUP_T || child->Type() == PCB_GENERATOR_T
                     || child->Type() == PCB_REFERENCE_IMAGE_T )
                 {
                     return;
@@ -510,48 +507,47 @@ static void appendTable( const std::vector<std::vector<wxString>>& aRows, bool a
         }
     }
 
-    auto appendDataRow =
-            [&]( const std::vector<wxString>& row, bool treatFirstAsLabel )
+    auto appendDataRow = [&]( const std::vector<wxString>& row, bool treatFirstAsLabel )
+    {
+        if( treatFirstAsLabel && aUseFirstColAsLabel )
+        {
+            wxString formatted;
+            wxString firstColumn;
+
+            if( !row.empty() )
+                firstColumn = row[0];
+
+            formatted.Printf( wxS( "|%-*s  |" ), widths[0], firstColumn );
+            aOut << formatted;
+
+            for( size_t col = 1; col < columnCount; ++col )
             {
-                if( treatFirstAsLabel && aUseFirstColAsLabel )
-                {
-                    wxString formatted;
-                    wxString firstColumn;
+                wxString value;
+                if( col < row.size() )
+                    value = row[col];
 
-                    if( !row.empty() )
-                        firstColumn = row[0];
+                formatted.Printf( wxS( " %*s |" ), widths[col], value );
+                aOut << formatted;
+            }
+        }
+        else
+        {
+            aOut << wxS( "|" );
 
-                    formatted.Printf( wxS( "|%-*s  |" ), widths[0], firstColumn );
-                    aOut << formatted;
+            for( size_t col = 0; col < columnCount; ++col )
+            {
+                wxString value;
+                if( col < row.size() )
+                    value = row[col];
 
-                    for( size_t col = 1; col < columnCount; ++col )
-                    {
-                        wxString value;
-                        if( col < row.size() )
-                            value = row[col];
+                wxString formatted;
+                formatted.Printf( wxS( " %*s |" ), widths[col], value );
+                aOut << formatted;
+            }
+        }
 
-                        formatted.Printf( wxS( " %*s |" ), widths[col], value );
-                        aOut << formatted;
-                    }
-                }
-                else
-                {
-                    aOut << wxS( "|" );
-
-                    for( size_t col = 0; col < columnCount; ++col )
-                    {
-                        wxString value;
-                        if( col < row.size() )
-                            value = row[col];
-
-                        wxString formatted;
-                        formatted.Printf( wxS( " %*s |" ), widths[col], value );
-                        aOut << formatted;
-                    }
-                }
-
-                aOut << wxS( "\n" );
-            };
+        aOut << wxS( "\n" );
+    };
 
     appendDataRow( aRows.front(), false );
 
@@ -635,9 +631,11 @@ wxString FormatBoardStatisticsReport( const BOARD_STATISTICS_DATA& aData, BOARD*
            << wxS( "\n\n" );
 
     report << wxS( "- " ) << _( "Front footprint area" ) << wxS( ": " )
-           << aUnitsProvider.MessageTextFromValue( aData.frontFootprintCourtyardArea, true, EDA_DATA_TYPE::AREA ) << wxS( "\n" );
+           << aUnitsProvider.MessageTextFromValue( aData.frontFootprintCourtyardArea, true, EDA_DATA_TYPE::AREA )
+           << wxS( "\n" );
     report << wxS( "- " ) << _( "Back footprint area" ) << wxS( ": " )
-           << aUnitsProvider.MessageTextFromValue( aData.backFootprintCourtyardArea, true, EDA_DATA_TYPE::AREA ) << wxS( "\n" );
+           << aUnitsProvider.MessageTextFromValue( aData.backFootprintCourtyardArea, true, EDA_DATA_TYPE::AREA )
+           << wxS( "\n" );
 
     report << wxS( "- " ) << _( "Front component density" ) << wxS( ": " );
 
@@ -729,9 +727,9 @@ wxString FormatBoardStatisticsReport( const BOARD_STATISTICS_DATA& aData, BOARD*
         switch( drill.shape )
         {
         case PAD_DRILL_SHAPE::CIRCLE: shapeStr = _( "Round" ); break;
-        case PAD_DRILL_SHAPE::OBLONG: shapeStr = _( "Slot" );  break;
+        case PAD_DRILL_SHAPE::OBLONG: shapeStr = _( "Slot" ); break;
         case PAD_DRILL_SHAPE::RECTANGLE: shapeStr = _( "Rectangle" ); break;
-        default:                      shapeStr = _( "???" );   break;
+        default: shapeStr = _( "???" ); break;
         }
 
         wxString platedStr = drill.isPlated ? _( "PTH" ) : _( "NPTH" );
@@ -813,18 +811,17 @@ wxString FormatBoardStatisticsJson( const BOARD_STATISTICS_DATA& aData, BOARD* a
         board["back_component_density"] = nlohmann::json();
     }
 
-    board["front_copper_area"] = aUnitsProvider.MessageTextFromValue( aData.frontCopperArea, true,
-                                                                      EDA_DATA_TYPE::AREA );
-    board["back_copper_area"] = aUnitsProvider.MessageTextFromValue( aData.backCopperArea, true,
-                                                                     EDA_DATA_TYPE::AREA );
+    board["front_copper_area"] =
+            aUnitsProvider.MessageTextFromValue( aData.frontCopperArea, true, EDA_DATA_TYPE::AREA );
+    board["back_copper_area"] = aUnitsProvider.MessageTextFromValue( aData.backCopperArea, true, EDA_DATA_TYPE::AREA );
     board["min_track_clearance"] = formatMinimum( aData.minClearanceTrackToTrack );
     board["min_track_width"] = formatMinimum( aData.minTrackWidth );
     board["min_drill_diameter"] = formatMinimum( aData.minDrillSize );
     board["board_thickness"] = aUnitsProvider.MessageTextFromValue( aData.boardThickness );
-    board["front_footprint_area"] = aUnitsProvider.MessageTextFromValue( aData.frontFootprintCourtyardArea, true,
-                                                                         EDA_DATA_TYPE::AREA );
-    board["back_footprint_area"] = aUnitsProvider.MessageTextFromValue( aData.backFootprintCourtyardArea, true,
-                                                                        EDA_DATA_TYPE::AREA );
+    board["front_footprint_area"] =
+            aUnitsProvider.MessageTextFromValue( aData.frontFootprintCourtyardArea, true, EDA_DATA_TYPE::AREA );
+    board["back_footprint_area"] =
+            aUnitsProvider.MessageTextFromValue( aData.backFootprintCourtyardArea, true, EDA_DATA_TYPE::AREA );
 
     if( aData.hasOutline )
     {

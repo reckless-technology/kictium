@@ -38,9 +38,9 @@ bool GERBVIEW_FRAME::Read_GERBER_File( const wxString& GERBER_FullFileName )
 {
     wxString msg;
 
-    int layer = GetActiveLayer();
+    int                     layer = GetActiveLayer();
     GERBER_FILE_IMAGE_LIST* images = GetImagesList();
-    GERBER_FILE_IMAGE* gerber = GetGbrImage( layer );
+    GERBER_FILE_IMAGE*      gerber = GetGbrImage( layer );
 
     if( gerber != nullptr )
     {
@@ -82,11 +82,11 @@ bool GERBVIEW_FRAME::Read_GERBER_File( const wxString& GERBER_FullFileName )
     if( gerber->GetItemsCount() && gerber->m_Has_MissingDCode )
     {
         if( !gerber->m_Has_DCode )
-            msg = _("Warning: this file has no D-Code definition\n"
-                    "Therefore the size of some items is undefined");
+            msg = _( "Warning: this file has no D-Code definition\n"
+                     "Therefore the size of some items is undefined" );
         else
-            msg = _("Warning: this file has some missing D-Code definitions\n"
-                    "Therefore the size of some items is undefined");
+            msg = _( "Warning: this file has some missing D-Code definitions\n"
+                     "Therefore the size of some items is undefined" );
 
         wxMessageBox( msg );
     }
@@ -142,15 +142,15 @@ static bool startsWithCoordinate( const char* aText )
 
 bool GERBER_FILE_IMAGE::TestFileIsRS274( const wxString& aFullFileName )
 {
-    char* letter    = nullptr;
-    bool  foundADD  = false;
-    bool  foundD0   = false;
-    bool  foundD2   = false;
-    bool  foundM0   = false;
-    bool  foundM2   = false;
+    char* letter = nullptr;
+    bool  foundADD = false;
+    bool  foundD0 = false;
+    bool  foundD2 = false;
+    bool  foundM0 = false;
+    bool  foundM2 = false;
     bool  foundStar = false;
-    bool  foundX    = false;
-    bool  foundY    = false;
+    bool  foundX = false;
+    bool  foundY = false;
 
     try
     {
@@ -212,15 +212,13 @@ bool GERBER_FILE_IMAGE::TestFileIsRS274( const wxString& aFullFileName )
     }
 
     // RS-274X
-    if( ( foundD0 || foundD2 || foundM0 || foundM2 ) && foundADD && foundStar
-        && ( foundX || foundY ) )
+    if( ( foundD0 || foundD2 || foundM0 || foundM2 ) && foundADD && foundStar && ( foundX || foundY ) )
     {
         return true;
     }
     // RS-274D. Could be folded into the expression above, but someday
     // we might want to test for them separately.
-    else if( ( foundD0 || foundD2 || foundM0 || foundM2 ) && !foundADD && foundStar
-             && ( foundX || foundY ) )
+    else if( ( foundD0 || foundD2 || foundM0 || foundM2 ) && !foundADD && foundStar && ( foundX || foundY ) )
     {
         return true;
     }
@@ -231,15 +229,15 @@ bool GERBER_FILE_IMAGE::TestFileIsRS274( const wxString& aFullFileName )
 
 
 // A large buffer to store one line
-char GERBER_FILE_IMAGE::m_LineBuffer[GERBER_BUFZ+1];
+char GERBER_FILE_IMAGE::m_LineBuffer[GERBER_BUFZ + 1];
 
 bool GERBER_FILE_IMAGE::LoadGerberFile( const wxString& aFullFileName )
 {
-    int      G_command = 0;        // command number for G commands like G04
-    int      D_commande = 0;       // command number for D commands like D02
-    char*    text;
+    int   G_command = 0;  // command number for G commands like G04
+    int   D_commande = 0; // command number for D commands like D02
+    char* text;
 
-    ClearMessageList( );
+    ClearMessageList();
     ResetDefaultValues();
 
     // Read the gerber file */
@@ -266,46 +264,44 @@ bool GERBER_FILE_IMAGE::LoadGerberFile( const wxString& aFullFileName )
             {
             case ' ':
             case '\r':
-            case '\n':
-                text++;
-                break;
+            case '\n': text++; break;
 
-            case '*':       // End command
+            case '*': // End command
                 m_CommandState = END_BLOCK;
                 text++;
                 break;
 
-            case 'M':       // End file
+            case 'M': // End file
                 m_CommandState = CMD_IDLE;
                 while( *text )
                     text++;
                 break;
 
-            case 'G':    /* Line type Gxx : command */
+            case 'G': /* Line type Gxx : command */
                 G_command = CodeNumber( text );
                 Execute_G_Command( text, G_command );
                 break;
 
-            case 'D':       /* Line type Dxx : Tool selection (xx > 0) or
+            case 'D': /* Line type Dxx : Tool selection (xx > 0) or
                              * command if xx = 0..9 */
                 D_commande = CodeNumber( text );
                 Execute_DCODE_Command( text, D_commande );
                 break;
 
             case 'X':
-            case 'Y':                   /* Move or draw command */
+            case 'Y': /* Move or draw command */
                 m_CurrentPos = ReadXYCoord( text );
-                if( *text == '*' )      // command like X12550Y19250*
+                if( *text == '*' ) // command like X12550Y19250*
                 {
                     Execute_DCODE_Command( text, m_Last_Pen_Command );
                 }
                 break;
 
             case 'I':
-            case 'J':       /* Auxiliary Move command */
+            case 'J': /* Auxiliary Move command */
                 m_IJPos = ReadIJCoord( text );
 
-                if( *text == '*' )      // command like X35142Y15945J504*
+                if( *text == '*' ) // command like X35142Y15945J504*
                 {
                     Execute_DCODE_Command( text, m_Last_Pen_Command );
                 }
@@ -317,7 +313,7 @@ bool GERBER_FILE_IMAGE::LoadGerberFile( const wxString& aFullFileName )
                     m_CommandState = ENTER_RS274X_CMD;
                     ReadRS274XCommand( m_LineBuffer, GERBER_BUFZ, text );
                 }
-                else        //Error
+                else //Error
                 {
                     AddMessageToList( wxT( "Expected RS274X Command" ) );
                     m_CommandState = CMD_IDLE;
@@ -334,8 +330,7 @@ bool GERBER_FILE_IMAGE::LoadGerberFile( const wxString& aFullFileName )
                 if( wcharBuf[0] < 32 ) // Don't render control characters
                     wcharBuf[0] = '?';
 
-                msg.Printf( wxT( "Unexpected char 0x%2.2X (%c)" ), (unsigned char) *text,
-                            wcharBuf[0] );
+                msg.Printf( wxT( "Unexpected char 0x%2.2X (%c)" ), (unsigned char) *text, wcharBuf[0] );
 
                 AddMessageToList( EscapeHTML( msg ) );
                 text++;

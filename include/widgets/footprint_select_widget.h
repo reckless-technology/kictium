@@ -51,9 +51,7 @@ public:
      */
     FOOTPRINT_SELECT_WIDGET( EDA_DRAW_FRAME* aFrame, wxWindow* aParent, int aMaxItems = 400 );
 
-    virtual ~FOOTPRINT_SELECT_WIDGET()
-    {
-    }
+    virtual ~FOOTPRINT_SELECT_WIDGET() {}
 
     /**
      * Initialize the widget with a KIWAY for cross-module communication.
@@ -123,8 +121,8 @@ private:
     FOOTPRINT_CHOICE* m_fp_sel_ctrl;
     wxSizer*          m_sizer;
 
-    int               m_max_items;
-    wxString          m_default_footprint;
+    int      m_max_items;
+    wxString m_default_footprint;
 
     // Filter parameters
     int                 m_pin_count;
@@ -132,7 +130,7 @@ private:
     bool                m_zero_filter;
     std::vector<LIB_ID> m_always_included;
 
-    KIWAY*            m_kiway;
+    KIWAY* m_kiway;
 
     void OnComboBox( wxCommandEvent& aEvent );
 };

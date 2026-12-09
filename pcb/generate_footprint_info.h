@@ -42,4 +42,3 @@ wxString GenerateFootprintInfo( FOOTPRINT_LIBRARY_ADAPTER* aAdapter, LIB_ID cons
  * @return The URL, or std::nullopt if no URL is available.
  */
 std::optional<wxString> GetFootprintDocumentationURL( const FOOTPRINT& aFootprint );
-

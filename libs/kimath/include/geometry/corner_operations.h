@@ -80,5 +80,4 @@ struct DOGBONE_RESULT
  *           | |
  *           | |
  */
-std::optional<DOGBONE_RESULT> ComputeDogbone( const SEG& aSegA, const SEG& aSegB,
-                                              int aDogboneRadius, bool aAddSlots );
+std::optional<DOGBONE_RESULT> ComputeDogbone( const SEG& aSegA, const SEG& aSegB, int aDogboneRadius, bool aAddSlots );

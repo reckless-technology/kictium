@@ -498,4 +498,4 @@ extern KICOMMON_API LATENCY_PROBE latencyProbeZoomToRender;
 extern KICOMMON_API LATENCY_PROBE latencyProbeRepaintToMotion;
 #endif
 
-#endif    // _TRACE_HELPERS_H_
+#endif // _TRACE_HELPERS_H_

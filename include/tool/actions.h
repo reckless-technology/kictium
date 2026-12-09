@@ -30,8 +30,7 @@
 class PCB_SELECTION_TOOL;
 class GENERAL_COLLECTOR;
 
-using CLIENT_SELECTION_FILTER =
-        std::function<void( const VECTOR2I&, GENERAL_COLLECTOR&, PCB_SELECTION_TOOL* )>;
+using CLIENT_SELECTION_FILTER = std::function<void( const VECTOR2I&, GENERAL_COLLECTOR&, PCB_SELECTION_TOOL* )>;
 
 
 /**
@@ -43,11 +42,10 @@ using CLIENT_SELECTION_FILTER =
 class ACTIONS
 {
 public:
-
     virtual ~ACTIONS() {};
 
     // Generic document actions
-    static TOOL_ACTION doNew;           // sadly 'new' is a reserved word
+    static TOOL_ACTION doNew; // sadly 'new' is a reserved word
     static TOOL_ACTION newLibrary;
     static TOOL_ACTION addLibrary;
     static TOOL_ACTION open;
@@ -62,7 +60,7 @@ public:
     static TOOL_ACTION print;
     static TOOL_ACTION plot;
     static TOOL_ACTION quit;
-    static TOOL_ACTION ddAddLibrary;    // for drag and drop lib
+    static TOOL_ACTION ddAddLibrary; // for drag and drop lib
     static TOOL_ACTION openWithTextEditor;
     static TOOL_ACTION openDirectory;
 
@@ -94,7 +92,7 @@ public:
     static TOOL_ACTION nudgeLeftFast;
     static TOOL_ACTION nudgeRight;
     static TOOL_ACTION nudgeRightFast;
-    static TOOL_ACTION doDelete;        // sadly 'delete' is a reserved word
+    static TOOL_ACTION doDelete; // sadly 'delete' is a reserved word
     static TOOL_ACTION deleteTool;
     static TOOL_ACTION leftJustify;
     static TOOL_ACTION centerJustify;
@@ -168,8 +166,8 @@ public:
     static TOOL_ACTION highContrastModeCycle;
     static TOOL_ACTION toggleBoundingBoxes;
 
-    static TOOL_ACTION refreshPreview;      // Similar to a synthetic mouseMoved event, but also
-                                            // used after a rotate, mirror, etc.
+    static TOOL_ACTION refreshPreview; // Similar to a synthetic mouseMoved event, but also
+                                       // used after a rotate, mirror, etc.
 
     static TOOL_ACTION pinLibrary;
     static TOOL_ACTION unpinLibrary;
@@ -378,8 +376,8 @@ public:
     enum class REMOVE_FLAGS
     {
         NORMAL = 0x00,
-        ALT    = 0x01,
-        CUT    = 0x02
+        ALT = 0x01,
+        CUT = 0x02
     };
 
     /// Increment event parameters
@@ -426,7 +424,6 @@ public:
 
     const static TOOL_EVENT UndoRedoPreEvent;
     const static TOOL_EVENT UndoRedoPostEvent;
-
 };
 
 #endif // __ACTIONS_H

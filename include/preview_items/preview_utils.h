@@ -39,28 +39,28 @@ class VIEW;
 namespace PREVIEW
 {
 
-struct TEXT_DIMS
-{
-    VECTOR2I GlyphSize;
-    int      StrokeWidth;
-    int      ShadowWidth;
-    double   LinePitch;
-};
+    struct TEXT_DIMS
+    {
+        VECTOR2I GlyphSize;
+        int      StrokeWidth;
+        int      ShadowWidth;
+        double   LinePitch;
+    };
 
-/**
+    /**
  * Default alpha of "de-emphasized" features (like previously locked-in lines.
  */
-double PreviewOverlayDeemphAlpha( bool aDeemph = true );
+    double PreviewOverlayDeemphAlpha( bool aDeemph = true );
 
 
-/**
+    /**
  * Get a formatted string showing a dimension to a sane precision with an optional prefix and
  * unit suffix.
  */
-wxString DimensionLabel( const wxString& prefix, double aVal, const EDA_IU_SCALE& aIuScale,
-                         EDA_UNITS aUnits, bool aIncludeUnits = true );
+    wxString DimensionLabel( const wxString& prefix, double aVal, const EDA_IU_SCALE& aIuScale, EDA_UNITS aUnits,
+                             bool aIncludeUnits = true );
 
-/**
+    /**
  * Set the GAL glyph height to a constant scaled value, so that it always looks the same on screen.
  *
  * @param aGal the GAL to draw on.
@@ -68,18 +68,18 @@ wxString DimensionLabel( const wxString& prefix, double aVal, const EDA_IU_SCALE
  *                      will give larger and -1 etc. will give smaller.
  * @returns the text widths for the resulting glyph size.
  */
-TEXT_DIMS GetConstantGlyphHeight( KIGFX::GAL* aGal, int aRelativeSize = 0 );
+    TEXT_DIMS GetConstantGlyphHeight( KIGFX::GAL* aGal, int aRelativeSize = 0 );
 
-COLOR4D GetShadowColor( const COLOR4D& aColor );
+    COLOR4D GetShadowColor( const COLOR4D& aColor );
 
-/**
+    /**
  * The face of the measurement labels: the canvas's overlay face in bold (see GAL::GetOverlayFont()). Without one, the
  * house build uses Monaspace Xenon Bold, the face its built-in bitmap font is drawn from, when it is installed; else
  * the stroke font.
  */
-KIFONT::FONT* GetLabelFont( KIGFX::GAL* aGal );
+    KIFONT::FONT* GetLabelFont( KIGFX::GAL* aGal );
 
-/**
+    /**
  * Draw one measurement label in the current stroke color.
  *
  * The stroke font strokes it at the attributes' stroke width, which the caller widens for a drop shadow. An outline
@@ -87,10 +87,10 @@ KIFONT::FONT* GetLabelFont( KIGFX::GAL* aGal );
  *
  * @param aShadowWidth is the drop shadow's width when this draws the shadow, else 0.
  */
-void DrawLabel( KIGFX::GAL* aGal, KIFONT::FONT* aFont, const wxString& aText, const VECTOR2D& aPosition,
-                const TEXT_ATTRIBUTES& aAttrs, double aShadowWidth );
+    void DrawLabel( KIGFX::GAL* aGal, KIFONT::FONT* aFont, const wxString& aText, const VECTOR2D& aPosition,
+                    const TEXT_ATTRIBUTES& aAttrs, double aShadowWidth );
 
-/**
+    /**
  * Draw strings next to the cursor.
  *
  * The GAL attribute context will be restored to its original state after this function is called.
@@ -101,11 +101,10 @@ void DrawLabel( KIGFX::GAL* aGal, KIFONT::FONT* aFont, const wxString& aText, co
  * @param aStrings list of strings to draw, top to bottom.
  * @param aDrawingDropShadows is the flag to indicate if drop shadows need to be drawn.
  */
-void DrawTextNextToCursor( KIGFX::VIEW* aView, const VECTOR2D& aCursorPos,
-                           const VECTOR2D& aTextQuadrant, const wxArrayString& aStrings,
-                           bool aDrawingDropShadows );
+    void DrawTextNextToCursor( KIGFX::VIEW* aView, const VECTOR2D& aCursorPos, const VECTOR2D& aTextQuadrant,
+                               const wxArrayString& aStrings, bool aDrawingDropShadows );
 
 } // namespace PREVIEW
 } // namespace KIGFX
 
-#endif  // PREVIEW_PREVIEW_UTILS__H_
+#endif // PREVIEW_PREVIEW_UTILS__H_

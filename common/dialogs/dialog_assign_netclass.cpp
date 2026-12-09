@@ -51,7 +51,7 @@ static wxString GetStringCommonPrefix( const wxArrayString& aSet )
     for( const wxString& str : aSet )
     {
         const size_t minLength = std::min( commonPrefix.size(), str.size() );
-        size_t matchUntil = 0;
+        size_t       matchUntil = 0;
         while( matchUntil < minLength && commonPrefix[matchUntil] == str[matchUntil] )
         {
             ++matchUntil;
@@ -122,7 +122,7 @@ static wxString GetNetclassPatternForSet( const std::set<wxString>& aNetNames )
             netTails.Add( netName.Mid( commonPrefix.size() ) );
         }
 
-        return commonPrefix + + wxT("(") + wxJoin( netTails, wxT( '|' ) ) + wxT(")");
+        return commonPrefix + +wxT( "(" ) + wxJoin( netTails, wxT( '|' ) ) + wxT( ")" );
     }
 
     // No better ideas, just a straight pipe-separated list of net names.
@@ -130,10 +130,9 @@ static wxString GetNetclassPatternForSet( const std::set<wxString>& aNetNames )
 }
 
 
-DIALOG_ASSIGN_NETCLASS::DIALOG_ASSIGN_NETCLASS( EDA_BASE_FRAME* aParent,
-                                                const std::set<wxString>& aNetNames,
-                                                const std::set<wxString> aCandidateNetNames,
-                                                const std::function<void( const std::vector<wxString>& )>& aPreviewer ) :
+DIALOG_ASSIGN_NETCLASS::DIALOG_ASSIGN_NETCLASS(
+        EDA_BASE_FRAME* aParent, const std::set<wxString>& aNetNames, const std::set<wxString> aCandidateNetNames,
+        const std::function<void( const std::vector<wxString>& )>& aPreviewer ) :
         DIALOG_ASSIGN_NETCLASS_BASE( aParent ),
         m_frame( aParent ),
         m_selectedNetNames( aNetNames ),
@@ -167,9 +166,9 @@ bool DIALOG_ASSIGN_NETCLASS::TransferDataToWindow()
         m_netclassCtrl->Append( name );
 
     if( m_netclassCtrl->GetCount() > 1 )
-        m_netclassCtrl->SetSelection( 1 );  // First non-Default netclass
+        m_netclassCtrl->SetSelection( 1 ); // First non-Default netclass
     else
-        m_netclassCtrl->SetSelection( 0 );  // Default netclass
+        m_netclassCtrl->SetSelection( 0 ); // Default netclass
 
     const wxString initialNetclassPattern = GetNetclassPatternForSet( m_selectedNetNames );
     m_patternCtrl->SetValue( initialNetclassPattern );
@@ -185,8 +184,7 @@ bool DIALOG_ASSIGN_NETCLASS::TransferDataFromWindow()
     if( m_patternCtrl->GetValue().IsEmpty() )
         return true;
 
-    netSettings->SetNetclassPatternAssignment( m_patternCtrl->GetValue(),
-                                               m_netclassCtrl->GetStringSelection() );
+    netSettings->SetNetclassPatternAssignment( m_patternCtrl->GetValue(), m_netclassCtrl->GetStringSelection() );
 
     return true;
 }

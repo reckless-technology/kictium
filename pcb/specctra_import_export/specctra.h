@@ -51,7 +51,7 @@ class NETCLASS;
 class FOOTPRINT;
 class SHAPE_POLY_SET;
 
-typedef DSN::T  DSN_T;
+typedef DSN::T DSN_T;
 
 
 /**
@@ -76,7 +76,8 @@ typedef DSN::T  DSN_T;
  * an assignment operator() or copy constructor, then boost::ptr_vector
  * cannot be beat.
  */
-namespace DSN {
+namespace DSN
+{
 
 
 class SPECCTRA_DB;
@@ -101,8 +102,7 @@ inline void ReportWarning( REPORTER* aReporter, const wxString& aMessage )
  * @param aFullFilename specctra file name
  * @param aReporter optional reporter for warnings; wxLogWarning is used when null
  */
-void ExportBoardToSpecctraFile( BOARD* aBoard, const wxString& aFullFilename,
-                                REPORTER* aReporter = nullptr );
+void ExportBoardToSpecctraFile( BOARD* aBoard, const wxString& aFullFilename, REPORTER* aReporter = nullptr );
 
 
 /**
@@ -121,25 +121,24 @@ const char* GetTokenText( T aTok );
  */
 struct POINT
 {
-    double  x;
-    double  y;
+    double x;
+    double y;
 
-    POINT() { x=0.0; y=0.0; }
+    POINT()
+    {
+        x = 0.0;
+        y = 0.0;
+    }
 
     POINT( double aX, double aY ) :
-        x(aX), y(aY)
+            x( aX ),
+            y( aY )
     {
     }
 
-    bool operator==( const POINT& other ) const
-    {
-        return x==other.x && y==other.y;
-    }
+    bool operator==( const POINT& other ) const { return x == other.x && y == other.y; }
 
-    bool operator!=( const POINT& other ) const
-    {
-        return !( *this == other );
-    }
+    bool operator!=( const POINT& other ) const { return !( *this == other ); }
 
     POINT& operator+=( const POINT& other )
     {
@@ -178,10 +177,7 @@ struct POINT
      * @param nestLevel A multiple of the number of spaces to precede the output with.
      * @throw IO_ERROR if a system error writing the output, such as a full disk.
      */
-    void Format( OUTPUTFORMATTER* out, int nestLevel ) const
-    {
-        out->Print( nestLevel, " %.6g %.6g", x, y );
-    }
+    void Format( OUTPUTFORMATTER* out, int nestLevel ) const { out->Print( nestLevel, " %.6g %.6g", x, y ); }
 };
 
 
@@ -199,16 +195,15 @@ struct PROPERTY
      */
     void Format( OUTPUTFORMATTER* out, int nestLevel ) const
     {
-        const char* quoteName  = out->GetQuoteChar( name.c_str() );
+        const char* quoteName = out->GetQuoteChar( name.c_str() );
         const char* quoteValue = out->GetQuoteChar( value.c_str() );
 
-        out->Print( nestLevel, "(%s%s%s %s%s%s)\n",
-                   quoteName,  name.c_str(), quoteName,
-                   quoteValue, value.c_str(), quoteValue );
+        out->Print( nestLevel, "(%s%s%s %s%s%s)\n", quoteName, name.c_str(), quoteName, quoteValue, value.c_str(),
+                    quoteValue );
     }
 };
 
-typedef std::vector<PROPERTY>       PROPERTIES;
+typedef std::vector<PROPERTY> PROPERTIES;
 
 
 class UNIT_RES;
@@ -221,12 +216,11 @@ class UNIT_RES;
 class ELEM
 {
 public:
-
     ELEM( DSN_T aType, ELEM* aParent = nullptr );
 
     virtual ~ELEM();
 
-    DSN_T   Type() const { return type; }
+    DSN_T Type() const { return type; }
 
     const char* Name() const;
 
@@ -263,13 +257,9 @@ public:
         // overridden in ELEM_HOLDER
     }
 
-    void SetParent( ELEM* aParent )
-    {
-        parent = aParent;
-    }
+    void SetParent( ELEM* aParent ) { parent = aParent; }
 
 protected:
-
     /**
      * Return a string which uniquely represents this ELEM among other ELEMs of the same
      * derived class as "this" one.
@@ -289,10 +279,10 @@ protected:
     }
 
     // avoid creating this for every compare, make static.
-    static STRING_FORMATTER  sf;
+    static STRING_FORMATTER sf;
 
-    DSN_T           type;
-    ELEM*           parent;
+    DSN_T type;
+    ELEM* parent;
 
 private:
     friend class SPECCTRA_DB;
@@ -307,9 +297,8 @@ private:
 class ELEM_HOLDER : public ELEM
 {
 public:
-
     ELEM_HOLDER( DSN_T aType, ELEM* aParent = nullptr ) :
-        ELEM( aType, aParent )
+            ELEM( aType, aParent )
     {
     }
 
@@ -333,15 +322,9 @@ public:
      *
      * @return the count of children elements.
      */
-    int Length() const
-    {
-        return kids.size();
-    }
+    int Length() const { return kids.size(); }
 
-    void Append( ELEM* aElem )
-    {
-        kids.push_back( aElem );
-    }
+    void Append( ELEM* aElem ) { kids.push_back( aElem ); }
 
     ELEM* Replace( int aIndex, ELEM* aElem )
     {
@@ -364,10 +347,7 @@ public:
         return (ELEM*) &kids[aIndex];
     }
 
-    ELEM* operator[]( int aIndex ) const
-    {
-        return At( aIndex );
-    }
+    ELEM* operator[]( int aIndex ) const { return At( aIndex ); }
 
     void Delete( int aIndex ) { kids.erase( kids.begin() + aIndex ); }
 
@@ -376,7 +356,7 @@ private:
 
     typedef boost::ptr_vector<ELEM> ELEM_ARRAY;
 
-    ELEM_ARRAY      kids;      ///< ELEM pointers
+    ELEM_ARRAY kids; ///< ELEM pointers
 };
 
 
@@ -388,7 +368,6 @@ private:
 class PARSER : public ELEM
 {
 public:
-
     PARSER( ELEM* aParent );
 
     void FormatContents( OUTPUTFORMATTER* out, int nestLevel ) override;
@@ -396,21 +375,21 @@ public:
 private:
     friend class SPECCTRA_DB;
 
-    char        string_quote;
-    bool        space_in_quoted_tokens;
-    bool        case_sensitive;
-    bool        wires_include_testpoint;
-    bool        routes_include_testpoint;
-    bool        routes_include_guides;
-    bool        routes_include_image_conductor;
-    bool        via_rotate_first;
-    bool        generated_by_freeroute;
+    char string_quote;
+    bool space_in_quoted_tokens;
+    bool case_sensitive;
+    bool wires_include_testpoint;
+    bool routes_include_testpoint;
+    bool routes_include_guides;
+    bool routes_include_image_conductor;
+    bool via_rotate_first;
+    bool generated_by_freeroute;
 
     /// This holds pairs of strings, one pair for each constant definition
     std::vector<std::string> constants;
 
-    std::string              host_cad;
-    std::string              host_version;
+    std::string host_cad;
+    std::string host_version;
 };
 
 
@@ -421,7 +400,6 @@ private:
 class UNIT_RES : public ELEM
 {
 public:
-
     /**
      * A static instance which holds the default units of T_inch and 2540000.
      * See page 108 of the specctra spec, May 2000.
@@ -429,44 +407,40 @@ public:
     static UNIT_RES Default;
 
     UNIT_RES( ELEM* aParent, DSN_T aType ) :
-        ELEM( aType, aParent )
+            ELEM( aType, aParent )
     {
         units = T_inch;
         value = 2540000;
     }
 
-    DSN_T GetEngUnits() const  { return units; }
-    int GetValue() const  { return value; }
+    DSN_T GetEngUnits() const { return units; }
+    int   GetValue() const { return value; }
 
     void Format( OUTPUTFORMATTER* out, int nestLevel ) override
     {
         if( type == T_unit )
             out->Print( nestLevel, "(%s %s)\n", Name(), GetTokenText( units ) );
-        else    // T_resolution
+        else // T_resolution
             out->Print( nestLevel, "(%s %s %d)\n", Name(), GetTokenText( units ), value );
     }
 
 private:
     friend class SPECCTRA_DB;
 
-    DSN_T       units;
-    int         value;
+    DSN_T units;
+    int   value;
 };
 
 
 class RECTANGLE : public ELEM
 {
 public:
-
     RECTANGLE( ELEM* aParent ) :
-        ELEM( T_rect, aParent )
+            ELEM( T_rect, aParent )
     {
     }
 
-    void SetLayerId( const std::string& aLayerId )
-    {
-        layer_id = aLayerId;
-    }
+    void SetLayerId( const std::string& aLayerId ) { layer_id = aLayerId; }
 
     void SetCorners( const POINT& aPoint0, const POINT& aPoint1 )
     {
@@ -486,21 +460,17 @@ public:
 
         const char* quote = out->GetQuoteChar( layer_id.c_str() );
 
-        out->Print( nestLevel, "(%s %s%s%s %.6g %.6g %.6g %.6g)%s",
-                    Name(),
-                    quote, layer_id.c_str(), quote,
-                    point0.x, point0.y,
-                    point1.x, point1.y,
-                    newline );
+        out->Print( nestLevel, "(%s %s%s%s %.6g %.6g %.6g %.6g)%s", Name(), quote, layer_id.c_str(), quote, point0.x,
+                    point0.y, point1.x, point1.y, newline );
     }
 
 private:
     friend class SPECCTRA_DB;
 
-    std::string     layer_id;
+    std::string layer_id;
 
-    POINT           point0;         ///< one of two opposite corners
-    POINT           point1;
+    POINT point0; ///< one of two opposite corners
+    POINT point1;
 };
 
 
@@ -510,9 +480,8 @@ private:
 class RULE : public ELEM
 {
 public:
-
     RULE( ELEM* aParent, DSN_T aType ) :
-        ELEM( aType, aParent )
+            ELEM( aType, aParent )
     {
     }
 
@@ -534,7 +503,7 @@ public:
             singleLine = false;
 
             for( const std::string& rule : m_rules )
-                out->Print( nestLevel+1, "%s\n", rule.c_str() );
+                out->Print( nestLevel + 1, "%s\n", rule.c_str() );
 
             out->Print( nestLevel, ")" );
         }
@@ -546,24 +515,20 @@ public:
 private:
     friend class SPECCTRA_DB;
 
-    std::vector<std::string> m_rules;      ///< rules are saved in std::string form.
+    std::vector<std::string> m_rules; ///< rules are saved in std::string form.
 };
 
 
 class LAYER_RULE : public ELEM
 {
 public:
-
     LAYER_RULE( ELEM* aParent ) :
-        ELEM( T_layer_rule, aParent )
+            ELEM( T_layer_rule, aParent )
     {
         m_rule = nullptr;
     }
 
-    ~LAYER_RULE()
-    {
-        delete m_rule;
-    }
+    ~LAYER_RULE() { delete m_rule; }
 
     void Format( OUTPUTFORMATTER* out, int nestLevel ) override
     {
@@ -575,10 +540,10 @@ public:
             out->Print( 0, " %s%s%s", quote, layer.c_str(), quote );
         }
 
-        out->Print( 0 , "\n" );
+        out->Print( 0, "\n" );
 
         if( m_rule )
-            m_rule->Format( out, nestLevel+1 );
+            m_rule->Format( out, nestLevel + 1 );
 
         out->Print( nestLevel, ")\n" );
     }
@@ -598,30 +563,20 @@ private:
 class PATH : public ELEM
 {
 public:
-
     PATH( ELEM* aParent, DSN_T aType = T_path ) :
-        ELEM( aType, aParent )
+            ELEM( aType, aParent )
     {
         aperture_width = 0.0;
-        aperture_type  = T_round;
+        aperture_type = T_round;
     }
 
-    void AppendPoint( const POINT& aPoint )
-    {
-        points.push_back( aPoint );
-    }
+    void AppendPoint( const POINT& aPoint ) { points.push_back( aPoint ); }
 
-    std::vector<POINT>& GetPoints() {return points; }
+    std::vector<POINT>& GetPoints() { return points; }
 
-    void SetLayerId( const std::string& aLayerId )
-    {
-        layer_id = aLayerId;
-    }
+    void SetLayerId( const std::string& aLayerId ) { layer_id = aLayerId; }
 
-    void SetAperture( double aWidth )
-    {
-        aperture_width = aWidth;
-    }
+    void SetAperture( double aWidth ) { aperture_width = aWidth; }
 
     void Format( OUTPUTFORMATTER* out, int nestLevel ) override
     {
@@ -630,12 +585,10 @@ public:
         const char* quote = out->GetQuoteChar( layer_id.c_str() );
 
         const int RIGHTMARGIN = 70;
-        int perLine = out->Print( nestLevel, "(%s %s%s%s %.6g",
-                                  Name(),
-                                  quote, layer_id.c_str(), quote,
-                                  aperture_width );
+        int       perLine =
+                out->Print( nestLevel, "(%s %s%s%s %.6g", Name(), quote, layer_id.c_str(), quote, aperture_width );
 
-        int wrapNest = std::max( nestLevel+1, 6 );
+        int wrapNest = std::max( nestLevel + 1, 6 );
 
         for( const POINT& pt : points )
         {
@@ -663,8 +616,8 @@ public:
 private:
     friend class SPECCTRA_DB;
 
-    std::string        layer_id;
-    double             aperture_width;
+    std::string layer_id;
+    double      aperture_width;
 
     std::vector<POINT> points;
     DSN_T              aperture_type;
@@ -676,17 +629,13 @@ typedef boost::ptr_vector<PATH> PATHS;
 class BOUNDARY : public ELEM
 {
 public:
-
     BOUNDARY( ELEM* aParent, DSN_T aType = T_boundary ) :
-        ELEM( aType, aParent )
+            ELEM( aType, aParent )
     {
         rectangle = nullptr;
     }
 
-    ~BOUNDARY()
-    {
-        delete rectangle;
-    }
+    ~BOUNDARY() { delete rectangle; }
 
     /**
      * GetCorners fills aBuffer with a list of coordinates (x,y) of corners
@@ -726,11 +675,11 @@ public:
         out->Print( nestLevel, "(%s\n", Name() );
 
         if( rectangle )
-            rectangle->Format( out, nestLevel+1 );
+            rectangle->Format( out, nestLevel + 1 );
         else
         {
             for( PATH& path : paths )
-                path.Format( out, nestLevel+1 );
+                path.Format( out, nestLevel + 1 );
         }
 
         out->Print( nestLevel, ")\n" );
@@ -740,8 +689,8 @@ private:
     friend class SPECCTRA_DB;
 
     // only one or the other of these two is used, not both
-    PATHS           paths;
-    RECTANGLE*      rectangle;
+    PATHS      paths;
+    RECTANGLE* rectangle;
 };
 
 
@@ -749,7 +698,7 @@ class CIRCLE : public ELEM
 {
 public:
     CIRCLE( ELEM* aParent ) :
-        ELEM( T_circle, aParent )
+            ELEM( T_circle, aParent )
     {
         diameter = 0.0;
     }
@@ -761,34 +710,25 @@ public:
         const char* quote = out->GetQuoteChar( layer_id.c_str() );
         out->Print( nestLevel, "(%s %s%s%s %.6g", Name(), quote, layer_id.c_str(), quote, diameter );
 
-        if( vertex.x!=0.0 || vertex.y!=0.0 )
+        if( vertex.x != 0.0 || vertex.y != 0.0 )
             out->Print( 0, " %.6g %.6g)%s", vertex.x, vertex.y, newline );
         else
             out->Print( 0, ")%s", newline );
     }
 
-    void SetLayerId( const std::string& aLayerId )
-    {
-        layer_id = aLayerId;
-    }
+    void SetLayerId( const std::string& aLayerId ) { layer_id = aLayerId; }
 
-    void SetDiameter( double aDiameter )
-    {
-        diameter = aDiameter;
-    }
+    void SetDiameter( double aDiameter ) { diameter = aDiameter; }
 
-    void SetVertex( const POINT& aVertex )
-    {
-        vertex = aVertex;
-    }
+    void SetVertex( const POINT& aVertex ) { vertex = aVertex; }
 
 private:
     friend class SPECCTRA_DB;
 
     std::string layer_id;
 
-    double      diameter;
-    POINT       vertex;     // POINT's constructor sets to (0,0)
+    double diameter;
+    POINT  vertex; // POINT's constructor sets to (0,0)
 };
 
 
@@ -796,7 +736,7 @@ class QARC : public ELEM
 {
 public:
     QARC( ELEM* aParent ) :
-        ELEM( T_qarc, aParent )
+            ELEM( T_qarc, aParent )
     {
         aperture_width = 0.0;
     }
@@ -806,8 +746,7 @@ public:
         const char* newline = nestLevel ? "\n" : "";
 
         const char* quote = out->GetQuoteChar( layer_id.c_str() );
-        out->Print( nestLevel, "(%s %s%s%s %.6g", Name(), quote, layer_id.c_str(), quote,
-                                 aperture_width );
+        out->Print( nestLevel, "(%s %s%s%s %.6g", Name(), quote, layer_id.c_str(), quote, aperture_width );
 
         for( const POINT& pt : vertex )
             out->Print( 0, "  %.6g %.6g", pt.x, pt.y );
@@ -815,10 +754,7 @@ public:
         out->Print( 0, ")%s", newline );
     }
 
-    void SetLayerId( const std::string& aLayerId )
-    {
-        layer_id = aLayerId;
-    }
+    void SetLayerId( const std::string& aLayerId ) { layer_id = aLayerId; }
 
     void SetStart( const POINT& aStart )
     {
@@ -856,17 +792,13 @@ private:
 class WINDOW : public ELEM
 {
 public:
-
     WINDOW( ELEM* aParent, DSN_T aType = T_window ) :
-        ELEM( aType, aParent )
+            ELEM( aType, aParent )
     {
         shape = nullptr;
     }
 
-    ~WINDOW()
-    {
-        delete shape;
-    }
+    ~WINDOW() { delete shape; }
 
     void SetShape( ELEM* aShape )
     {
@@ -875,11 +807,8 @@ public:
 
         if( aShape )
         {
-            wxASSERT( aShape->Type()==T_rect
-                        || aShape->Type()==T_circle
-                        || aShape->Type()==T_qarc
-                        || aShape->Type()==T_path
-                        || aShape->Type()==T_polygon);
+            wxASSERT( aShape->Type() == T_rect || aShape->Type() == T_circle || aShape->Type() == T_qarc
+                      || aShape->Type() == T_path || aShape->Type() == T_polygon );
 
             aShape->SetParent( this );
         }
@@ -903,7 +832,7 @@ protected:
         <path_descriptor> |
         <qarc_descriptor> ]
     */
-    ELEM*       shape;
+    ELEM* shape;
 
 private:
     friend class SPECCTRA_DB;
@@ -916,13 +845,12 @@ private:
 class KEEPOUT : public ELEM
 {
 public:
-
     /**
      * Require a DSN_T because this class is used for T_place_keepout, T_via_keepout,
      * T_wire_keepout, T_bend_keepout, and T_elongate_keepout as well as T_keepout.
      */
     KEEPOUT( ELEM* aParent, DSN_T aType ) :
-        ELEM( aType, aParent )
+            ELEM( aType, aParent )
     {
         m_rules = nullptr;
         m_place_rules = nullptr;
@@ -945,11 +873,8 @@ public:
 
         if( aShape )
         {
-            wxASSERT( aShape->Type()==T_rect
-                            || aShape->Type()==T_circle
-                            || aShape->Type()==T_qarc
-                            || aShape->Type()==T_path
-                            || aShape->Type()==T_polygon);
+            wxASSERT( aShape->Type() == T_rect || aShape->Type() == T_circle || aShape->Type() == T_qarc
+                      || aShape->Type() == T_path || aShape->Type() == T_polygon );
 
             aShape->SetParent( this );
         }
@@ -976,7 +901,7 @@ public:
 #if 1
         else
         {
-            out->Print( 0, " \"\"" );   // the zone with no name or net_code == 0
+            out->Print( 0, " \"\"" ); // the zone with no name or net_code == 0
         }
 #endif
 
@@ -993,14 +918,14 @@ public:
         {
             out->Print( 0, "%s", newline );
             newline = "";
-            m_rules->Format( out, nestLevel+1 );
+            m_rules->Format( out, nestLevel + 1 );
         }
 
         if( m_place_rules )
         {
             out->Print( 0, "%s", newline );
             newline = "";
-            m_place_rules->Format( out, nestLevel+1 );
+            m_place_rules->Format( out, nestLevel + 1 );
         }
 
         if( m_windows.size() )
@@ -1009,7 +934,7 @@ public:
             newline = "";
 
             for( WINDOW& window : m_windows )
-                window.Format( out, nestLevel+1 );
+                window.Format( out, nestLevel + 1 );
 
             out->Print( nestLevel, ")\n" );
         }
@@ -1020,10 +945,10 @@ public:
     }
 
 protected:
-    std::string               m_name;
-    int                       m_sequence_number;
-    RULE*                     m_rules;
-    RULE*                     m_place_rules;
+    std::string m_name;
+    int         m_sequence_number;
+    RULE*       m_rules;
+    RULE*       m_place_rules;
 
     boost::ptr_vector<WINDOW> m_windows;
 
@@ -1034,7 +959,7 @@ protected:
         <path_descriptor> |
         <qarc_descriptor> ]
     */
-    ELEM*                     m_shape;
+    ELEM* m_shape;
 
 private:
     friend class SPECCTRA_DB;
@@ -1047,28 +972,24 @@ private:
 class VIA : public ELEM
 {
 public:
-
     VIA( ELEM* aParent ) :
-        ELEM( T_via, aParent )
+            ELEM( T_via, aParent )
     {
     }
 
-    void AppendVia( const char* aViaName )
-    {
-        m_padstacks.push_back( aViaName );
-    }
+    void AppendVia( const char* aViaName ) { m_padstacks.push_back( aViaName ); }
 
     void Format( OUTPUTFORMATTER* out, int nestLevel ) override
     {
         const int RIGHTMARGIN = 80;
-        int perLine = out->Print( nestLevel, "(%s", Name() );
+        int       perLine = out->Print( nestLevel, "(%s", Name() );
 
         for( const std::string& padstack : m_padstacks )
         {
             if( perLine > RIGHTMARGIN )
             {
                 out->Print( 0, "\n" );
-                perLine = out->Print( nestLevel+1, "%s", "");
+                perLine = out->Print( nestLevel + 1, "%s", "" );
             }
 
             const char* quote = out->GetQuoteChar( padstack.c_str() );
@@ -1079,14 +1000,14 @@ public:
         {
             out->Print( 0, "\n" );
 
-            perLine = out->Print( nestLevel+1, "(spare" );
+            perLine = out->Print( nestLevel + 1, "(spare" );
 
             for( const std::string& spare : m_spares )
             {
                 if( perLine > RIGHTMARGIN )
                 {
                     out->Print( 0, "\n" );
-                    perLine = out->Print( nestLevel+2, "%s", "");
+                    perLine = out->Print( nestLevel + 2, "%s", "" );
                 }
 
                 const char* quote = out->GetQuoteChar( spare.c_str() );
@@ -1111,7 +1032,7 @@ class CLASSES : public ELEM
 {
 public:
     CLASSES( ELEM* aParent ) :
-        ELEM( T_classes, aParent )
+            ELEM( T_classes, aParent )
     {
     }
 
@@ -1134,21 +1055,17 @@ private:
 class CLASS_CLASS : public ELEM_HOLDER
 {
 public:
-
     /**
      * @param aParent is the parent element of the object.
      * @param aType May be either T_class_class or T_region_class_class
      */
     CLASS_CLASS( ELEM* aParent, DSN_T aType ) :
-        ELEM_HOLDER( aType, aParent )
+            ELEM_HOLDER( aType, aParent )
     {
         classes = nullptr;
     }
 
-    ~CLASS_CLASS()
-    {
-        delete classes;
-    }
+    ~CLASS_CLASS() { delete classes; }
 
     void FormatContents( OUTPUTFORMATTER* out, int nestLevel ) override
     {
@@ -1162,7 +1079,7 @@ public:
 private:
     friend class SPECCTRA_DB;
 
-    CLASSES*        classes;
+    CLASSES* classes;
 
     // rule | layer_rule are put into the kids container.
 };
@@ -1172,21 +1089,19 @@ class CONTROL : public ELEM_HOLDER
 {
 public:
     CONTROL( ELEM* aParent ) :
-        ELEM_HOLDER( T_control, aParent )
+            ELEM_HOLDER( T_control, aParent )
     {
         via_at_smd = false;
         via_at_smd_grid_on = false;
     }
 
-    ~CONTROL()
-    {
-    }
+    ~CONTROL() {}
 
     void Format( OUTPUTFORMATTER* out, int nestLevel ) override
     {
         out->Print( nestLevel, "(%s\n", Name() );
 
-        out->Print( nestLevel+1, "(via_at_smd %s", via_at_smd ? "on" : "off" );
+        out->Print( nestLevel + 1, "(via_at_smd %s", via_at_smd ? "on" : "off" );
 
         if( via_at_smd_grid_on )
             out->Print( 0, " grid %s", via_at_smd_grid_on ? "on" : "off" );
@@ -1194,7 +1109,7 @@ public:
         out->Print( 0, ")\n" );
 
         for( int i = 0; i < Length(); ++i )
-            At(i)->Format( out, nestLevel+1 );
+            At( i )->Format( out, nestLevel + 1 );
 
         out->Print( nestLevel, ")\n" );
     }
@@ -1202,8 +1117,8 @@ public:
 private:
     friend class SPECCTRA_DB;
 
-    bool    via_at_smd;
-    bool    via_at_smd_grid_on;
+    bool via_at_smd;
+    bool via_at_smd_grid_on;
 };
 
 
@@ -1211,20 +1126,17 @@ class LAYER : public ELEM
 {
 public:
     LAYER( ELEM* aParent ) :
-        ELEM( T_layer, aParent )
+            ELEM( T_layer, aParent )
     {
         layer_type = T_signal;
-        direction  = -1;
-        cost       = -1;
-        cost_type  = -1;
+        direction = -1;
+        cost = -1;
+        cost_type = -1;
 
         rules = nullptr;
     }
 
-    ~LAYER()
-    {
-        delete rules;
-    }
+    ~LAYER() { delete rules; }
 
     void Format( OUTPUTFORMATTER* out, int nestLevel ) override
     {
@@ -1232,46 +1144,46 @@ public:
 
         out->Print( nestLevel, "(%s %s%s%s\n", Name(), quote, name.c_str(), quote );
 
-        out->Print( nestLevel+1, "(type %s)\n", GetTokenText( layer_type ) );
+        out->Print( nestLevel + 1, "(type %s)\n", GetTokenText( layer_type ) );
 
         if( properties.size() )
         {
-            out->Print( nestLevel+1, "(property\n" );
+            out->Print( nestLevel + 1, "(property\n" );
 
             for( PROPERTY& property : properties )
-                property.Format( out, nestLevel+2 );
+                property.Format( out, nestLevel + 2 );
 
-            out->Print( nestLevel+1, ")\n" );
+            out->Print( nestLevel + 1, ")\n" );
         }
 
         if( direction != -1 )
-            out->Print( nestLevel+1, "(direction %s)\n", GetTokenText( (DSN_T)direction ) );
+            out->Print( nestLevel + 1, "(direction %s)\n", GetTokenText( (DSN_T) direction ) );
 
         if( rules )
-            rules->Format( out, nestLevel+1 );
+            rules->Format( out, nestLevel + 1 );
 
         if( cost != -1 )
         {
             if( cost < 0 )
                 // positive integer, stored as negative.
-                out->Print( nestLevel+1, "(cost %d", -cost );
+                out->Print( nestLevel + 1, "(cost %d", -cost );
             else
-                out->Print( nestLevel+1, "(cost %s", GetTokenText( (DSN_T)cost ) );
+                out->Print( nestLevel + 1, "(cost %s", GetTokenText( (DSN_T) cost ) );
 
             if( cost_type != -1 )
-                out->Print( 0, " (type %s)", GetTokenText( (DSN_T)cost_type ) );
+                out->Print( 0, " (type %s)", GetTokenText( (DSN_T) cost_type ) );
 
             out->Print( 0, ")\n" );
         }
 
         if( use_net.size() )
         {
-            out->Print( nestLevel+1, "(use_net" );
+            out->Print( nestLevel + 1, "(use_net" );
 
             for( const std::string& net : use_net )
             {
                 quote = out->GetQuoteChar( net.c_str() );
-                out->Print( 0, " %s%s%s",  quote, net.c_str(), quote );
+                out->Print( 0, " %s%s%s", quote, net.c_str(), quote );
             }
 
             out->Print( 0, ")\n" );
@@ -1283,17 +1195,17 @@ public:
 private:
     friend class SPECCTRA_DB;
 
-    std::string              name;
-    DSN_T                    layer_type; ///< one of: T_signal, T_power, T_mixed, T_jumper
-    int                      direction;
+    std::string name;
+    DSN_T       layer_type; ///< one of: T_signal, T_power, T_mixed, T_jumper
+    int         direction;
 
     /// [forbidden | high | medium | low | free | \<positive_integer\> | -1]
     int                      cost;
-    int                      cost_type;  ///< T_length | T_way
+    int                      cost_type; ///< T_length | T_way
     RULE*                    rules;
     std::vector<std::string> use_net;
 
-    PROPERTIES               properties;
+    PROPERTIES properties;
 };
 
 
@@ -1301,7 +1213,7 @@ class SPECCTRA_LAYER_PAIR : public ELEM
 {
 public:
     SPECCTRA_LAYER_PAIR( ELEM* aParent ) :
-        ELEM( T_layer_pair, aParent )
+            ELEM( T_layer_pair, aParent )
     {
         layer_weight = 0.0;
     }
@@ -1311,35 +1223,31 @@ public:
         const char* quote0 = out->GetQuoteChar( layer_id0.c_str() );
         const char* quote1 = out->GetQuoteChar( layer_id1.c_str() );
 
-        out->Print( nestLevel, "(%s %s%s%s %s%s%s %.6g)\n",
-                    Name(),
-                    quote0, layer_id0.c_str(), quote0,
-                    quote1, layer_id1.c_str(), quote1,
-                    layer_weight );
+        out->Print( nestLevel, "(%s %s%s%s %s%s%s %.6g)\n", Name(), quote0, layer_id0.c_str(), quote0, quote1,
+                    layer_id1.c_str(), quote1, layer_weight );
     }
 
 private:
     friend class SPECCTRA_DB;
 
-    std::string     layer_id0;
-    std::string     layer_id1;
+    std::string layer_id0;
+    std::string layer_id1;
 
-    double          layer_weight;
+    double layer_weight;
 };
 
-typedef boost::ptr_vector<SPECCTRA_LAYER_PAIR>  SPECCTRA_LAYER_PAIRS;
+typedef boost::ptr_vector<SPECCTRA_LAYER_PAIR> SPECCTRA_LAYER_PAIRS;
 
 
 class LAYER_NOISE_WEIGHT : public ELEM
 {
     friend class SPECCTRA_DB;
 
-    SPECCTRA_LAYER_PAIRS     layer_pairs;
+    SPECCTRA_LAYER_PAIRS layer_pairs;
 
 public:
-
     LAYER_NOISE_WEIGHT( ELEM* aParent ) :
-        ELEM( T_layer_noise_weight, aParent )
+            ELEM( T_layer_noise_weight, aParent )
     {
     }
 
@@ -1348,7 +1256,7 @@ public:
         out->Print( nestLevel, "(%s\n", Name() );
 
         for( SPECCTRA_LAYER_PAIR& pair : layer_pairs )
-            pair.Format( out, nestLevel+1 );
+            pair.Format( out, nestLevel + 1 );
 
         out->Print( nestLevel, ")\n" );
     }
@@ -1362,14 +1270,15 @@ class COPPER_PLANE : public KEEPOUT
 {
 public:
     COPPER_PLANE( ELEM* aParent ) :
-        KEEPOUT( aParent, T_plane )
-    {}
+            KEEPOUT( aParent, T_plane )
+    {
+    }
 
 private:
     friend class SPECCTRA_DB;
 };
 
-typedef boost::ptr_vector<COPPER_PLANE>    COPPER_PLANES;
+typedef boost::ptr_vector<COPPER_PLANE> COPPER_PLANES;
 
 
 /**
@@ -1381,7 +1290,7 @@ class TOKPROP : public ELEM
 {
 public:
     TOKPROP( ELEM* aParent, DSN_T aType ) :
-        ELEM( aType, aParent )
+            ELEM( aType, aParent )
     {
         // Do not leave uninitialized members
         value = T_NONE;
@@ -1395,7 +1304,7 @@ public:
 private:
     friend class SPECCTRA_DB;
 
-    DSN_T       value;
+    DSN_T value;
 };
 
 
@@ -1408,7 +1317,7 @@ class STRINGPROP : public ELEM
 {
 public:
     STRINGPROP( ELEM* aParent, DSN_T aType ) :
-        ELEM( aType, aParent )
+            ELEM( aType, aParent )
     {
     }
 
@@ -1416,15 +1325,13 @@ public:
     {
         const char* quote = out->GetQuoteChar( value.c_str() );
 
-        out->Print( nestLevel, "(%s %s%s%s)\n",
-                               Name(),
-                               quote, value.c_str(), quote );
+        out->Print( nestLevel, "(%s %s%s%s)\n", Name(), quote, value.c_str(), quote );
     }
 
 private:
     friend class SPECCTRA_DB;
 
-    std::string     value;
+    std::string value;
 };
 
 
@@ -1432,7 +1339,7 @@ class REGION : public ELEM_HOLDER
 {
 public:
     REGION( ELEM* aParent ) :
-        ELEM_HOLDER( T_region, aParent )
+            ELEM_HOLDER( T_region, aParent )
     {
         m_rectangle = nullptr;
         m_polygon = nullptr;
@@ -1469,18 +1376,18 @@ public:
 private:
     friend class SPECCTRA_DB;
 
-    std::string     m_region_id;
+    std::string m_region_id;
 
     //-----<mutually exclusive>--------------------------------------
-    RECTANGLE*      m_rectangle;
-    PATH*           m_polygon;
+    RECTANGLE* m_rectangle;
+    PATH*      m_polygon;
     //-----</mutually exclusive>-------------------------------------
 
     /* region_net | region_class | region_class_class are all mutually
        exclusive and are put into the kids container.
     */
 
-    RULE*           m_rules;
+    RULE* m_rules;
 };
 
 
@@ -1488,12 +1395,12 @@ class GRID : public ELEM
 {
 public:
     GRID( ELEM* aParent ) :
-        ELEM( T_grid, aParent )
+            ELEM( T_grid, aParent )
     {
-        m_grid_type  = T_via;
-        m_direction  = T_NONE;
-        m_dimension  = 0.0;
-        m_offset     = 0.0;
+        m_grid_type = T_via;
+        m_direction = T_NONE;
+        m_dimension = 0.0;
+        m_offset = 0.0;
         m_image_type = T_NONE;
     }
 
@@ -1515,17 +1422,17 @@ public:
         if( m_offset != 0.0 )
             out->Print( 0, " (offset %.6g)", m_offset );
 
-        out->Print( 0, ")\n");
+        out->Print( 0, ")\n" );
     }
 
 private:
     friend class SPECCTRA_DB;
 
-    DSN_T       m_grid_type;      ///< T_via | T_wire | T_via_keepout | T_place | T_snap
-    double      m_dimension;
-    DSN_T       m_direction;      ///< T_x | T_y | -1 for both
-    double      m_offset;
-    DSN_T       m_image_type;
+    DSN_T  m_grid_type; ///< T_via | T_wire | T_via_keepout | T_place | T_snap
+    double m_dimension;
+    DSN_T  m_direction; ///< T_x | T_y | -1 for both
+    double m_offset;
+    DSN_T  m_image_type;
 };
 
 
@@ -1533,15 +1440,12 @@ class STRUCTURE_OUT : public ELEM
 {
 public:
     STRUCTURE_OUT( ELEM* aParent ) :
-        ELEM( T_structure_out, aParent )
+            ELEM( T_structure_out, aParent )
     {
         m_rules = nullptr;
     }
 
-    ~STRUCTURE_OUT()
-    {
-        delete m_rules;
-    }
+    ~STRUCTURE_OUT() { delete m_rules; }
 
     void FormatContents( OUTPUTFORMATTER* out, int nestLevel ) override
     {
@@ -1564,7 +1468,7 @@ class STRUCTURE : public ELEM_HOLDER
 {
 public:
     STRUCTURE( ELEM* aParent ) :
-        ELEM_HOLDER( T_structure, aParent )
+            ELEM_HOLDER( T_structure, aParent )
     {
         m_unit = nullptr;
         m_layer_noise_weight = nullptr;
@@ -1588,7 +1492,7 @@ public:
         delete m_place_rules;
     }
 
-    void SetBOUNDARY( BOUNDARY *aBoundary )
+    void SetBOUNDARY( BOUNDARY* aBoundary )
     {
         delete m_boundary;
         m_boundary = aBoundary;
@@ -1597,7 +1501,7 @@ public:
             m_boundary->SetParent( this );
     }
 
-    void SetPlaceBOUNDARY( BOUNDARY *aBoundary )
+    void SetPlaceBOUNDARY( BOUNDARY* aBoundary )
     {
         delete m_place_boundary;
         m_place_boundary = aBoundary;
@@ -1611,7 +1515,7 @@ public:
         if( m_unit )
             m_unit->Format( out, nestLevel );
 
-        for( LAYER& layer : m_layers)
+        for( LAYER& layer : m_layers )
             layer.Format( out, nestLevel );
 
         if( m_layer_noise_weight )
@@ -1638,9 +1542,9 @@ public:
         if( m_control )
             m_control->Format( out, nestLevel );
 
-        for( int i=0; i<Length();  ++i )
+        for( int i = 0; i < Length(); ++i )
         {
-            At(i)->Format( out, nestLevel );
+            At( i )->Format( out, nestLevel );
         }
 
         if( m_rules )
@@ -1664,25 +1568,25 @@ public:
 private:
     friend class SPECCTRA_DB;
 
-    UNIT_RES*                       m_unit;
+    UNIT_RES* m_unit;
 
-    boost::ptr_vector<LAYER>        m_layers;
+    boost::ptr_vector<LAYER> m_layers;
 
-    LAYER_NOISE_WEIGHT*             m_layer_noise_weight;
+    LAYER_NOISE_WEIGHT* m_layer_noise_weight;
 
-    BOUNDARY*                       m_boundary;
-    BOUNDARY*                       m_place_boundary;
-    VIA*                            m_via;
-    CONTROL*                        m_control;
-    RULE*                           m_rules;
+    BOUNDARY* m_boundary;
+    BOUNDARY* m_place_boundary;
+    VIA*      m_via;
+    CONTROL*  m_control;
+    RULE*     m_rules;
 
     boost::ptr_vector<KEEPOUT>      m_keepouts;
     boost::ptr_vector<COPPER_PLANE> m_planes;
     boost::ptr_vector<REGION>       m_regions;
 
-    RULE*                           m_place_rules;
+    RULE* m_place_rules;
 
-    boost::ptr_vector<GRID>         m_grids;
+    boost::ptr_vector<GRID> m_grids;
 };
 
 
@@ -1693,7 +1597,7 @@ class PLACE : public ELEM
 {
 public:
     PLACE( ELEM* aParent ) :
-        ELEM( T_place, aParent )
+            ELEM( T_place, aParent )
     {
         m_side = T_front;
 
@@ -1725,42 +1629,39 @@ public:
         m_hasVertex = true;
     }
 
-    void SetRotation( double aRotation )
-    {
-        m_rotation = aRotation;
-    }
+    void SetRotation( double aRotation ) { m_rotation = aRotation; }
 
     void Format( OUTPUTFORMATTER* out, int nestLevel ) override;
 
 private:
     friend class SPECCTRA_DB;
 
-    std::string     m_component_id;       ///< reference designator
+    std::string m_component_id; ///< reference designator
 
-    DSN_T           m_side;
+    DSN_T m_side;
 
-    double          m_rotation;
+    double m_rotation;
 
-    bool            m_hasVertex;
-    POINT           m_vertex;
+    bool  m_hasVertex;
+    POINT m_vertex;
 
-    DSN_T           m_mirror;
-    DSN_T           m_status;
+    DSN_T m_mirror;
+    DSN_T m_status;
 
-    std::string     m_logical_part;
+    std::string m_logical_part;
 
-    RULE*           m_place_rules;
+    RULE* m_place_rules;
 
-    PROPERTIES      m_properties;
+    PROPERTIES m_properties;
 
-    DSN_T           m_lock_type;
+    DSN_T m_lock_type;
 
     //-----<mutually exclusive>--------------
-    RULE*           m_rules;
-    REGION*         m_region;
+    RULE*   m_rules;
+    REGION* m_region;
     //-----</mutually exclusive>-------------
 
-    std::string     m_part_number;
+    std::string m_part_number;
 };
 
 
@@ -1771,28 +1672,25 @@ class COMPONENT : public ELEM
 {
 public:
     COMPONENT( ELEM* aParent ) :
-        ELEM( T_component, aParent )
+            ELEM( T_component, aParent )
     {
     }
 
-    const std::string& GetImageId() const  { return m_image_id; }
-    void SetImageId( const std::string& aImageId )
-    {
-        m_image_id = aImageId;
-    }
+    const std::string& GetImageId() const { return m_image_id; }
+    void               SetImageId( const std::string& aImageId ) { m_image_id = aImageId; }
 
 
     /**
      * Compare two objects of this type and returns <0, 0, or >0.
      */
-//    static int Compare( IMAGE* lhs, IMAGE* rhs );
+    //    static int Compare( IMAGE* lhs, IMAGE* rhs );
 
     void Format( OUTPUTFORMATTER* out, int nestLevel ) override
     {
         const char* quote = out->GetQuoteChar( m_image_id.c_str() );
         out->Print( nestLevel, "(%s %s%s%s\n", Name(), quote, m_image_id.c_str(), quote );
 
-        FormatContents( out, nestLevel+1 );
+        FormatContents( out, nestLevel + 1 );
 
         out->Print( nestLevel, ")\n" );
     }
@@ -1806,7 +1704,7 @@ public:
 private:
     friend class SPECCTRA_DB;
 
-//  std::string              m_hash;       ///< a hash string used by Compare(), not Format()ed/exported.
+    //  std::string              m_hash;       ///< a hash string used by Compare(), not Format()ed/exported.
 
     std::string              m_image_id;
     boost::ptr_vector<PLACE> m_places;
@@ -1817,16 +1715,13 @@ class PLACEMENT : public ELEM
 {
 public:
     PLACEMENT( ELEM* aParent ) :
-        ELEM( T_placement, aParent )
+            ELEM( T_placement, aParent )
     {
         m_unit = nullptr;
         m_flip_style = DSN_T( T_NONE );
     }
 
-    ~PLACEMENT()
-    {
-        delete m_unit;
-    }
+    ~PLACEMENT() { delete m_unit; }
 
     /**
      * Look up a COMPONENT by name.
@@ -1844,7 +1739,7 @@ public:
                 return &component;
         }
 
-        COMPONENT* added = new COMPONENT(this);
+        COMPONENT* added = new COMPONENT( this );
         m_components.push_back( added );
         added->SetImageId( imageName );
         return added;
@@ -1860,7 +1755,7 @@ public:
             out->Print( nestLevel, "(place_control (flip_style %s))\n", GetTokenText( m_flip_style ) );
         }
 
-        for(auto & m_component : m_components )
+        for( auto& m_component : m_components )
             m_component.Format( out, nestLevel );
     }
 
@@ -1895,15 +1790,12 @@ public:
      * Takes a DSN_T aType of T_outline
      */
     SHAPE( ELEM* aParent, DSN_T aType = T_shape ) :
-        WINDOW( aParent, aType )
+            WINDOW( aParent, aType )
     {
         m_connect = T_on;
     }
 
-    void SetConnect( DSN_T aConnect )
-    {
-        m_connect = aConnect;
-    }
+    void SetConnect( DSN_T aConnect ) { m_connect = aConnect; }
 
     void Format( OUTPUTFORMATTER* out, int nestLevel ) override
     {
@@ -1920,7 +1812,7 @@ public:
             out->Print( 0, "\n" );
 
             for( WINDOW& window : m_windows )
-                window.Format( out, nestLevel+1 );
+                window.Format( out, nestLevel + 1 );
 
             out->Print( nestLevel, ")\n" );
         }
@@ -1933,7 +1825,7 @@ public:
 private:
     friend class SPECCTRA_DB;
 
-    DSN_T                     m_connect;
+    DSN_T m_connect;
 
     /*  <shape_descriptor >::=
         [<rectangle_descriptor> |
@@ -1952,7 +1844,7 @@ class PIN : public ELEM
 {
 public:
     PIN( ELEM* aParent ) :
-        ELEM( T_pin, aParent )
+            ELEM( T_pin, aParent )
     {
         m_rotation = 0.0;
         m_isRotated = false;
@@ -1962,7 +1854,7 @@ public:
     void SetRotation( double aRotation )
     {
         m_rotation = aRotation;
-        m_isRotated = (aRotation != 0.0);
+        m_isRotated = ( aRotation != 0.0 );
     }
 
     void SetVertex( const POINT& aPoint )
@@ -1986,13 +1878,13 @@ public:
 private:
     friend class SPECCTRA_DB;
 
-    std::string     m_padstack_id;
-    double          m_rotation;
-    bool            m_isRotated;
-    std::string     m_pin_id;
-    POINT           m_vertex;
+    std::string m_padstack_id;
+    double      m_rotation;
+    bool        m_isRotated;
+    std::string m_pin_id;
+    POINT       m_vertex;
 
-    int             m_kiNetCode;      ///< KiCad netcode
+    int m_kiNetCode; ///< KiCad netcode
 };
 
 
@@ -2002,7 +1894,7 @@ class IMAGE : public ELEM_HOLDER
 {
 public:
     IMAGE( ELEM* aParent ) :
-        ELEM_HOLDER( T_image, aParent )
+            ELEM_HOLDER( T_image, aParent )
     {
         m_side = T_both;
         m_unit = nullptr;
@@ -2041,7 +1933,7 @@ public:
 
         out->Print( nestLevel, "(%s %s%s%s", Name(), quote, imageId.c_str(), quote );
 
-        FormatContents( out, nestLevel+1 );
+        FormatContents( out, nestLevel + 1 );
 
         out->Print( nestLevel, ")\n" );
     }
@@ -2052,7 +1944,7 @@ public:
         if( m_side != T_both )
             out->Print( 0, " (side %s)", GetTokenText( m_side ) );
 
-        out->Print( 0, "\n");
+        out->Print( 0, "\n" );
 
         if( m_unit )
             m_unit->Format( out, nestLevel );
@@ -2085,25 +1977,25 @@ private:
     friend class SPECCTRA_DB;
     friend class LIBRARY;
 
-    std::string     m_hash;       ///< a hash string used by Compare(), not Format()ed/exported.
+    std::string m_hash; ///< a hash string used by Compare(), not Format()ed/exported.
 
-    std::string     m_image_id;
-    DSN_T           m_side;
-    UNIT_RES*       m_unit;
+    std::string m_image_id;
+    DSN_T       m_side;
+    UNIT_RES*   m_unit;
 
     /*  The grammar spec says only one outline is supported, but I am seeing
         *.dsn examples with multiple outlines.  So the outlines will go into
         the kids list.
     */
 
-    boost::ptr_vector<PIN>     m_pins;
+    boost::ptr_vector<PIN> m_pins;
 
-    RULE*                      m_rules;
-    RULE*                      m_place_rules;
+    RULE* m_rules;
+    RULE* m_place_rules;
 
     boost::ptr_vector<KEEPOUT> m_keepouts;
 
-    int                        m_duplicated;     ///< no. times this image_id is duplicated
+    int m_duplicated; ///< no. times this image_id is duplicated
 };
 
 
@@ -2119,7 +2011,7 @@ public:
      * LIBRARY::AddPadstack()
      */
     PADSTACK() :
-        ELEM_HOLDER( T_padstack, nullptr )
+            ELEM_HOLDER( T_padstack, nullptr )
     {
         m_unit = nullptr;
         m_rotate = T_on;
@@ -2134,20 +2026,14 @@ public:
         delete m_rules;
     }
 
-    const std::string& GetPadstackId()
-    {
-        return m_padstack_id;
-    }
+    const std::string& GetPadstackId() { return m_padstack_id; }
 
     /**
      * Compare two objects of this type and returns <0, 0, or >0.
      */
     static int Compare( PADSTACK* lhs, PADSTACK* rhs );
 
-    void SetPadstackId( const char* aPadstackId )
-    {
-        m_padstack_id = aPadstackId;
-    }
+    void SetPadstackId( const char* aPadstackId ) { m_padstack_id = aPadstackId; }
 
     void Format( OUTPUTFORMATTER* out, int nestLevel ) override
     {
@@ -2155,7 +2041,7 @@ public:
 
         out->Print( nestLevel, "(%s %s%s%s\n", Name(), quote, m_padstack_id.c_str(), quote );
 
-        FormatContents( out, nestLevel+1 );
+        FormatContents( out, nestLevel + 1 );
 
         out->Print( nestLevel, ")\n" );
     }
@@ -2184,10 +2070,10 @@ public:
             out->Print( 0, "(attach on (use_via %s%s%s))", quote, m_via_id.c_str(), quote );
         }
 
-        if( m_rotate == T_off )   // print the non-default
+        if( m_rotate == T_off ) // print the non-default
             out->Print( 0, "(rotate %s)", GetTokenText( m_rotate ) );
 
-        if( m_absolute == T_on )  // print the non-default
+        if( m_absolute == T_on ) // print the non-default
             out->Print( 0, "(absolute %s)", GetTokenText( m_absolute ) );
 
         out->Print( 0, "\n" );
@@ -2208,19 +2094,19 @@ public:
 private:
     friend class SPECCTRA_DB;
 
-    std::string  m_hash;       ///< a hash string used by Compare(), not Format()ed/exported.
+    std::string m_hash; ///< a hash string used by Compare(), not Format()ed/exported.
 
-    std::string  m_padstack_id;
-    UNIT_RES*    m_unit;
+    std::string m_padstack_id;
+    UNIT_RES*   m_unit;
 
     /* The shapes are stored in the kids list */
 
-    DSN_T        m_rotate;
-    DSN_T        m_absolute;
-    DSN_T        m_attach;
-    std::string  m_via_id;
+    DSN_T       m_rotate;
+    DSN_T       m_absolute;
+    DSN_T       m_attach;
+    std::string m_via_id;
 
-    RULE*        m_rules;
+    RULE* m_rules;
 };
 
 
@@ -2243,16 +2129,13 @@ class LIBRARY : public ELEM
 {
 public:
     LIBRARY( ELEM* aParent, DSN_T aType = T_library ) :
-        ELEM( aType, aParent )
+            ELEM( aType, aParent )
     {
         m_unit = nullptr;
-//        via_start_index = -1;       // 0 or greater means there is at least one via
+        //        via_start_index = -1;       // 0 or greater means there is at least one via
     }
 
-    ~LIBRARY()
-    {
-        delete m_unit;
-    }
+    ~LIBRARY() { delete m_unit; }
 
     void AddPadstack( PADSTACK* aPadstack )
     {
@@ -2260,7 +2143,7 @@ public:
         m_padstacks.push_back( aPadstack );
     }
 
-/*
+    /*
     void SetViaStartIndex( int aIndex )
     {
         via_start_index = aIndex;
@@ -2424,10 +2307,10 @@ public:
 private:
     friend class SPECCTRA_DB;
 
-    UNIT_RES*       m_unit;
-    boost::ptr_vector<IMAGE>    m_images;
+    UNIT_RES*                m_unit;
+    boost::ptr_vector<IMAGE> m_images;
 
-    boost::ptr_vector<PADSTACK> m_padstacks;      ///< all except vias, which are in 'vias'
+    boost::ptr_vector<PADSTACK> m_padstacks; ///< all except vias, which are in 'vias'
     boost::ptr_vector<PADSTACK> m_vias;
 };
 
@@ -2438,7 +2321,7 @@ private:
 struct PIN_REF : public ELEM
 {
     PIN_REF( ELEM* aParent ) :
-        ELEM( T_pin, aParent )
+            ELEM( T_pin, aParent )
     {
     }
 
@@ -2457,12 +2340,12 @@ struct PIN_REF : public ELEM
         const char* cquote = out->GetQuoteChar( component_id.c_str() );
         const char* pquote = out->GetQuoteChar( pin_id.c_str() );
 
-        return out->Print( nestLevel, "%s%s%s-%s%s%s%s", cquote, component_id.c_str(), cquote,
-                                      pquote, pin_id.c_str(), pquote, newline );
+        return out->Print( nestLevel, "%s%s%s-%s%s%s%s", cquote, component_id.c_str(), cquote, pquote, pin_id.c_str(),
+                           pquote, newline );
     }
 
-    std::string     component_id;
-    std::string     pin_id;
+    std::string component_id;
+    std::string pin_id;
 };
 
 
@@ -2470,16 +2353,13 @@ class FROMTO : public ELEM
 {
 public:
     FROMTO( ELEM* aParent ) :
-        ELEM( T_fromto, aParent )
+            ELEM( T_fromto, aParent )
     {
         m_rules = nullptr;
-        m_fromto_type  = DSN_T( T_NONE );
+        m_fromto_type = DSN_T( T_NONE );
     }
 
-    ~FROMTO()
-    {
-        delete m_rules;
-    }
+    ~FROMTO() { delete m_rules; }
 
     void Format( OUTPUTFORMATTER* out, int nestLevel ) override
     {
@@ -2492,7 +2372,7 @@ public:
         if( m_net_id.size() )
         {
             const char* quote = out->GetQuoteChar( m_net_id.c_str() );
-            out->Print( 0, "(net %s%s%s)",  quote, m_net_id.c_str(), quote );
+            out->Print( 0, "(net %s%s%s)", quote, m_net_id.c_str(), quote );
         }
 
         bool singleLine = true;
@@ -2504,7 +2384,7 @@ public:
         }
 
         if( m_rules )
-            m_rules->Format( out, nestLevel+1 );
+            m_rules->Format( out, nestLevel + 1 );
 
         /*
         if( circuit.size() )
@@ -2512,7 +2392,7 @@ public:
         */
 
         for( LAYER_RULE& layer_rule : m_layer_rules )
-            layer_rule.Format( out, nestLevel+1 );
+            layer_rule.Format( out, nestLevel + 1 );
 
         out->Print( singleLine ? 0 : nestLevel, ")" );
 
@@ -2523,13 +2403,13 @@ public:
 private:
     friend class SPECCTRA_DB;
 
-    std::string                   m_fromText;
-    std::string                   m_toText;
+    std::string m_fromText;
+    std::string m_toText;
 
-    DSN_T                         m_fromto_type;
-    std::string                   m_net_id;
-    RULE*                         m_rules;
-//  std::string                   m_circuit;
+    DSN_T       m_fromto_type;
+    std::string m_net_id;
+    RULE*       m_rules;
+    //  std::string                   m_circuit;
     boost::ptr_vector<LAYER_RULE> m_layer_rules;
 };
 
@@ -2541,7 +2421,7 @@ class COMP_ORDER : public ELEM
 {
 public:
     COMP_ORDER( ELEM* aParent ) :
-        ELEM( T_comp_order, aParent )
+            ELEM( T_comp_order, aParent )
     {
     }
 
@@ -2567,7 +2447,7 @@ private:
     std::vector<std::string> m_placement_ids;
 };
 
-typedef boost::ptr_vector<COMP_ORDER>   COMP_ORDERS;
+typedef boost::ptr_vector<COMP_ORDER> COMP_ORDERS;
 
 /**
  * A &lt;net_descriptor&gt; in the DSN spec.
@@ -2576,7 +2456,7 @@ class NET : public ELEM
 {
 public:
     NET( ELEM* aParent ) :
-        ELEM( T_net, aParent )
+            ELEM( T_net, aParent )
     {
         m_unassigned = false;
         m_net_number = T_NONE;
@@ -2600,7 +2480,7 @@ public:
         for( unsigned i = 0; i < m_pins.size(); ++i )
         {
             if( aComponent == m_pins[i].component_id )
-                return int(i);
+                return int( i );
         }
 
         return -1;
@@ -2616,7 +2496,7 @@ public:
         if( m_unassigned )
         {
             out->Print( 0, "%s(unassigned)", space );
-            space = "";         // only needed one space
+            space = ""; // only needed one space
         }
 
         if( m_net_number != T_NONE )
@@ -2630,14 +2510,14 @@ public:
         if( m_pins.size() )
         {
             const int RIGHTMARGIN = 80;
-            int perLine = out->Print( nestLevel+1, "(%s", GetTokenText( m_pins_type ) );
+            int       perLine = out->Print( nestLevel + 1, "(%s", GetTokenText( m_pins_type ) );
 
             for( PIN_REF& pin : m_pins )
             {
                 if( perLine > RIGHTMARGIN )
                 {
-                    out->Print( 0, "\n");
-                    perLine = out->Print( nestLevel+2, "%s", "" );
+                    out->Print( 0, "\n" );
+                    perLine = out->Print( nestLevel + 2, "%s", "" );
                 }
                 else
                 {
@@ -2651,19 +2531,19 @@ public:
         }
 
         if( m_comp_order )
-            m_comp_order->Format( out, nestLevel+1 );
+            m_comp_order->Format( out, nestLevel + 1 );
 
         if( m_type != T_NONE )
-            out->Print( nestLevel+1, "(type %s)\n", GetTokenText( m_type ) );
+            out->Print( nestLevel + 1, "(type %s)\n", GetTokenText( m_type ) );
 
         if( m_rules )
-            m_rules->Format( out, nestLevel+1 );
+            m_rules->Format( out, nestLevel + 1 );
 
         for( LAYER_RULE& layer_rule : m_layer_rules )
-            layer_rule.Format( out, nestLevel+1 );
+            layer_rule.Format( out, nestLevel + 1 );
 
         for( FROMTO& from_to : m_fromtos )
-            from_to.Format( out, nestLevel+1 );
+            from_to.Format( out, nestLevel + 1 );
 
         out->Print( nestLevel, ")\n" );
     }
@@ -2671,22 +2551,22 @@ public:
 private:
     friend class SPECCTRA_DB;
 
-    std::string                   m_net_id;
-    bool                          m_unassigned;
-    int                           m_net_number;
+    std::string m_net_id;
+    bool        m_unassigned;
+    int         m_net_number;
 
-    DSN_T                         m_pins_type;      ///< T_pins | T_order, type of field 'pins' below
-    std::vector<PIN_REF>          m_pins;
+    DSN_T                m_pins_type; ///< T_pins | T_order, type of field 'pins' below
+    std::vector<PIN_REF> m_pins;
 
-    std::vector<PIN_REF>          m_expose;
-    std::vector<PIN_REF>          m_noexpose;
-    std::vector<PIN_REF>          m_source;
-    std::vector<PIN_REF>          m_load;
-    std::vector<PIN_REF>          m_terminator;
+    std::vector<PIN_REF> m_expose;
+    std::vector<PIN_REF> m_noexpose;
+    std::vector<PIN_REF> m_source;
+    std::vector<PIN_REF> m_load;
+    std::vector<PIN_REF> m_terminator;
 
-    DSN_T                         m_type;           ///< T_fix | T_normal
-    DSN_T                         m_supply;         ///< T_power | T_ground
-    RULE*                         m_rules;
+    DSN_T m_type;   ///< T_fix | T_normal
+    DSN_T m_supply; ///< T_power | T_ground
+    RULE* m_rules;
 
     boost::ptr_vector<LAYER_RULE> m_layer_rules;
     boost::ptr_vector<FROMTO>     m_fromtos;
@@ -2698,7 +2578,7 @@ class TOPOLOGY : public ELEM
 {
 public:
     TOPOLOGY( ELEM* aParent ) :
-        ELEM( T_topology, aParent )
+            ELEM( T_topology, aParent )
     {
     }
 
@@ -2726,7 +2606,7 @@ class CLASS : public ELEM
 {
 public:
     CLASS( ELEM* aParent ) :
-        ELEM( T_class, aParent )
+            ELEM( T_class, aParent )
     {
         m_rules = nullptr;
         m_topology = nullptr;
@@ -2753,7 +2633,7 @@ public:
             if( perLine > RIGHTMARGIN )
             {
                 out->Print( 0, "\n" );
-                perLine = out->Print( nestLevel+1, "%s", "" );
+                perLine = out->Print( nestLevel + 1, "%s", "" );
                 space = ""; // no space at first net_id of the line
             }
 
@@ -2775,22 +2655,22 @@ public:
 
         if( m_circuit.size() )
         {
-            out->Print( nestLevel+1, "(circuit\n" );
+            out->Print( nestLevel + 1, "(circuit\n" );
 
             for( const std::string& circuit : m_circuit )
                 out->Print( nestLevel + 2, "%s\n", circuit.c_str() );
 
-            out->Print( nestLevel+1, ")\n" );
+            out->Print( nestLevel + 1, ")\n" );
         }
 
         if( m_rules )
-            m_rules->Format( out, nestLevel+1 );
+            m_rules->Format( out, nestLevel + 1 );
 
         for( LAYER_RULE& layer_rule : m_layer_rules )
             layer_rule.Format( out, nestLevel + 1 );
 
         if( m_topology )
-            m_topology->Format( out, nestLevel+1 );
+            m_topology->Format( out, nestLevel + 1 );
 
         out->Print( newLine ? nestLevel : 0, ")\n" );
     }
@@ -2798,11 +2678,11 @@ public:
 private:
     friend class SPECCTRA_DB;
 
-    std::string                   m_class_id;
-    std::vector<std::string>      m_net_ids;
+    std::string              m_class_id;
+    std::vector<std::string> m_net_ids;
 
     /// circuit descriptor list
-    std::vector<std::string>      m_circuit;
+    std::vector<std::string> m_circuit;
 
     RULE*                         m_rules;
     boost::ptr_vector<LAYER_RULE> m_layer_rules;
@@ -2816,7 +2696,7 @@ class NETWORK : public ELEM
 {
 public:
     NETWORK( ELEM* aParent ) :
-        ELEM( T_network, aParent )
+            ELEM( T_network, aParent )
     {
     }
 
@@ -2843,7 +2723,9 @@ class CONNECT : public ELEM
 
 public:
     CONNECT( ELEM* aParent ) :
-        ELEM( T_connect, aParent ) {}
+            ELEM( T_connect, aParent )
+    {
+    }
 };
 
 
@@ -2854,7 +2736,7 @@ class WIRE : public ELEM
 {
 public:
     WIRE( ELEM* aParent ) :
-        ELEM( T_wire, aParent )
+            ELEM( T_wire, aParent )
     {
         m_shape = nullptr;
         m_connect = nullptr;
@@ -2878,9 +2760,8 @@ public:
 
         if( aShape )
         {
-            wxASSERT(aShape->Type()==T_rect || aShape->Type()==T_circle
-                     || aShape->Type()==T_qarc || aShape->Type()==T_path
-                     || aShape->Type()==T_polygon);
+            wxASSERT( aShape->Type() == T_rect || aShape->Type() == T_circle || aShape->Type() == T_qarc
+                      || aShape->Type() == T_path || aShape->Type() == T_polygon );
 
             aShape->SetParent( this );
         }
@@ -2949,7 +2830,7 @@ private:
         <path_descriptor> |
         <qarc_descriptor> ]
     */
-    ELEM*                     m_shape;
+    ELEM* m_shape;
 
     std::string               m_net_id;
     int                       m_turret;
@@ -2969,7 +2850,7 @@ class WIRE_VIA : public ELEM
 {
 public:
     WIRE_VIA( ELEM* aParent ) :
-        ELEM( T_via, aParent )
+            ELEM( T_via, aParent )
     {
         m_via_number = -1;
         m_via_type = T_NONE;
@@ -2977,24 +2858,21 @@ public:
         m_supply = false;
     }
 
-    const std::string& GetPadstackId()
-    {
-        return m_padstack_id;
-    }
+    const std::string& GetPadstackId() { return m_padstack_id; }
 
     void Format( OUTPUTFORMATTER* out, int nestLevel ) override
     {
         const char* quote = out->GetQuoteChar( m_padstack_id.c_str() );
 
         const int RIGHTMARGIN = 80;
-        int perLine = out->Print( nestLevel, "(%s %s%s%s", Name(), quote, m_padstack_id.c_str(), quote );
+        int       perLine = out->Print( nestLevel, "(%s %s%s%s", Name(), quote, m_padstack_id.c_str(), quote );
 
         for( POINT& pt : m_vertexes )
         {
             if( perLine > RIGHTMARGIN )
             {
                 out->Print( 0, "\n" );
-                perLine = out->Print( nestLevel+1, "%s", "" );
+                perLine = out->Print( nestLevel + 1, "%s", "" );
             }
             else
             {
@@ -3004,7 +2882,7 @@ public:
             perLine += out->Print( 0, "%.6g %.6g", pt.x, pt.y );
         }
 
-        if( m_net_id.size() || m_via_number!=-1 || m_via_type!=T_NONE || m_attr!=T_NONE || m_supply)
+        if( m_net_id.size() || m_via_number != -1 || m_via_type != T_NONE || m_attr != T_NONE || m_supply )
             out->Print( 0, " " );
 
         if( m_net_id.size() )
@@ -3012,7 +2890,7 @@ public:
             if( perLine > RIGHTMARGIN )
             {
                 out->Print( 0, "\n" );
-                perLine = out->Print( nestLevel+1, "%s", "" );
+                perLine = out->Print( nestLevel + 1, "%s", "" );
             }
 
             quote = out->GetQuoteChar( m_net_id.c_str() );
@@ -3024,7 +2902,7 @@ public:
             if( perLine > RIGHTMARGIN )
             {
                 out->Print( 0, "\n" );
-                perLine = out->Print( nestLevel+1, "%s", "" );
+                perLine = out->Print( nestLevel + 1, "%s", "" );
             }
 
             perLine += out->Print( 0, "(via_number %d)", m_via_number );
@@ -3035,7 +2913,7 @@ public:
             if( perLine > RIGHTMARGIN )
             {
                 out->Print( 0, "\n" );
-                perLine = out->Print( nestLevel+1, "%s", "" );
+                perLine = out->Print( nestLevel + 1, "%s", "" );
             }
 
             perLine += out->Print( 0, "(type %s)", GetTokenText( m_via_type ) );
@@ -3046,7 +2924,7 @@ public:
             if( perLine > RIGHTMARGIN )
             {
                 out->Print( 0, "\n" );
-                perLine = out->Print( nestLevel+1, "%s", "" );
+                perLine = out->Print( nestLevel + 1, "%s", "" );
             }
 
             if( m_attr == T_virtual_pin )
@@ -3065,7 +2943,7 @@ public:
             if( perLine > RIGHTMARGIN )
             {
                 out->Print( 0, "\n" );
-                perLine = out->Print( nestLevel+1, "%s", "" );
+                perLine = out->Print( nestLevel + 1, "%s", "" );
             }
 
             perLine += out->Print( 0, "(supply)" );
@@ -3074,15 +2952,15 @@ public:
         if( m_contact_layers.size() )
         {
             out->Print( 0, "\n" );
-            out->Print( nestLevel+1, "(contact\n" );
+            out->Print( nestLevel + 1, "(contact\n" );
 
             for( const std::string& contact_layer : m_contact_layers )
             {
                 quote = out->GetQuoteChar( contact_layer.c_str() );
-                out->Print( nestLevel+2, "%s%s%s\n", quote, contact_layer.c_str(), quote );
+                out->Print( nestLevel + 2, "%s%s%s\n", quote, contact_layer.c_str(), quote );
             }
 
-            out->Print( nestLevel+1, "))\n" );
+            out->Print( nestLevel + 1, "))\n" );
         }
         else
         {
@@ -3112,15 +2990,12 @@ class WIRING : public ELEM
 {
 public:
     WIRING( ELEM* aParent ) :
-        ELEM( T_wiring, aParent )
+            ELEM( T_wiring, aParent )
     {
         unit = nullptr;
     }
 
-    ~WIRING()
-    {
-        delete unit;
-    }
+    ~WIRING() { delete unit; }
 
     void FormatContents( OUTPUTFORMATTER* out, int nestLevel ) override
     {
@@ -3134,7 +3009,7 @@ public:
             wire_via.Format( out, nestLevel );
     }
 
-    UNIT_RES*  GetUnits() const override
+    UNIT_RES* GetUnits() const override
     {
         if( unit )
             return unit;
@@ -3155,7 +3030,7 @@ class PCB : public ELEM
 {
 public:
     PCB( ELEM* aParent = nullptr ) :
-        ELEM( T_pcb, aParent )
+            ELEM( T_pcb, aParent )
     {
         m_parser = nullptr;
         m_resolution = nullptr;
@@ -3186,33 +3061,33 @@ public:
         out->Print( nestLevel, "(%s %s%s%s\n", Name(), quote, m_pcbname.c_str(), quote );
 
         if( m_parser )
-            m_parser->Format( out, nestLevel+1 );
+            m_parser->Format( out, nestLevel + 1 );
 
         if( m_resolution )
-            m_resolution->Format( out, nestLevel+1 );
+            m_resolution->Format( out, nestLevel + 1 );
 
         if( m_unit )
-            m_unit->Format( out, nestLevel+1 );
+            m_unit->Format( out, nestLevel + 1 );
 
         if( m_structure )
-            m_structure->Format( out, nestLevel+1 );
+            m_structure->Format( out, nestLevel + 1 );
 
         if( m_placement )
-            m_placement->Format( out, nestLevel+1 );
+            m_placement->Format( out, nestLevel + 1 );
 
         if( m_library )
-            m_library->Format( out, nestLevel+1 );
+            m_library->Format( out, nestLevel + 1 );
 
         if( m_network )
-            m_network->Format( out, nestLevel+1 );
+            m_network->Format( out, nestLevel + 1 );
 
         if( m_wiring )
-            m_wiring->Format( out, nestLevel+1 );
+            m_wiring->Format( out, nestLevel + 1 );
 
         out->Print( nestLevel, ")\n" );
     }
 
-    UNIT_RES*  GetUnits() const override
+    UNIT_RES* GetUnits() const override
     {
         if( m_unit )
             return m_unit;
@@ -3226,15 +3101,15 @@ public:
 private:
     friend class SPECCTRA_DB;
 
-    std::string     m_pcbname;
-    PARSER*         m_parser;
-    UNIT_RES*       m_resolution;
-    UNIT_RES*       m_unit;
-    STRUCTURE*      m_structure;
-    PLACEMENT*      m_placement;
-    LIBRARY*        m_library;
-    NETWORK*        m_network;
-    WIRING*         m_wiring;
+    std::string m_pcbname;
+    PARSER*     m_parser;
+    UNIT_RES*   m_resolution;
+    UNIT_RES*   m_unit;
+    STRUCTURE*  m_structure;
+    PLACEMENT*  m_placement;
+    LIBRARY*    m_library;
+    NETWORK*    m_network;
+    WIRING*     m_wiring;
 };
 
 
@@ -3242,18 +3117,18 @@ class ANCESTOR : public ELEM
 {
 public:
     ANCESTOR( ELEM* aParent ) :
-        ELEM( T_ancestor, aParent )
+            ELEM( T_ancestor, aParent )
     {
-        time_stamp = time(nullptr);
+        time_stamp = time( nullptr );
     }
 
     void Format( OUTPUTFORMATTER* out, int nestLevel ) override
     {
-        char    temp[80];
-        struct  tm* tmp;
+        char       temp[80];
+        struct tm* tmp;
 
         tmp = localtime( &time_stamp );
-        strftime( temp, sizeof(temp), "%b %d %H : %M : %S %Y", tmp );
+        strftime( temp, sizeof( temp ), "%b %d %H : %M : %S %Y", tmp );
 
         // format the time first to temp
         // filename may be empty, so quote it just in case.
@@ -3262,7 +3137,7 @@ public:
         if( comment.size() )
         {
             const char* quote = out->GetQuoteChar( comment.c_str() );
-            out->Print( nestLevel+1, "(comment %s%s%s)\n", quote, comment.c_str(), quote );
+            out->Print( nestLevel + 1, "(comment %s%s%s)\n", quote, comment.c_str(), quote );
         }
 
         out->Print( nestLevel, ")\n" );
@@ -3271,21 +3146,21 @@ public:
 private:
     friend class SPECCTRA_DB;
 
-    std::string     filename;
-    std::string     comment;
-    time_t          time_stamp;
+    std::string filename;
+    std::string comment;
+    time_t      time_stamp;
 };
 
-typedef boost::ptr_vector<ANCESTOR>     ANCESTORS;
+typedef boost::ptr_vector<ANCESTOR> ANCESTORS;
 
 
 class HISTORY : public ELEM
 {
 public:
     HISTORY( ELEM* aParent ) :
-        ELEM( T_history, aParent )
+            ELEM( T_history, aParent )
     {
-        time_stamp = time(nullptr);
+        time_stamp = time( nullptr );
     }
 
     void FormatContents( OUTPUTFORMATTER* out, int nestLevel ) override
@@ -3293,8 +3168,8 @@ public:
         for( ANCESTOR& ancestor : ancestors )
             ancestor.Format( out, nestLevel );
 
-        char    temp[80];
-        struct  tm* tmp;
+        char       temp[80];
+        struct tm* tmp;
 
         tmp = localtime( &time_stamp );
         strftime( temp, sizeof( temp ), "%b %d %H : %M : %S %Y", tmp );
@@ -3305,7 +3180,7 @@ public:
         for( const std::string& comment : comments )
         {
             const char* quote = out->GetQuoteChar( comment.c_str() );
-            out->Print( nestLevel+1, "(comment %s%s%s)\n", quote, comment.c_str(), quote );
+            out->Print( nestLevel + 1, "(comment %s%s%s)\n", quote, comment.c_str(), quote );
         }
 
         out->Print( nestLevel, ")\n" );
@@ -3327,7 +3202,7 @@ class SUPPLY_PIN : public ELEM
 {
 public:
     SUPPLY_PIN( ELEM* aParent ) :
-        ELEM( T_supply_pin, aParent )
+            ELEM( T_supply_pin, aParent )
     {
     }
 
@@ -3352,18 +3227,17 @@ public:
             const char* newline = singleLine ? "" : "\n";
 
             const char* quote = out->GetQuoteChar( net_id.c_str() );
-            out->Print( singleLine ? 0 : nestLevel+1, " (net %s%s%s)%s",
-                        quote, net_id.c_str(), quote, newline );
+            out->Print( singleLine ? 0 : nestLevel + 1, " (net %s%s%s)%s", quote, net_id.c_str(), quote, newline );
         }
 
-        out->Print( singleLine ? 0 : nestLevel, ")\n");
+        out->Print( singleLine ? 0 : nestLevel, ")\n" );
     }
 
 private:
     friend class SPECCTRA_DB;
 
-    std::vector<PIN_REF>  pin_refs;
-    std::string           net_id;
+    std::vector<PIN_REF> pin_refs;
+    std::string          net_id;
 };
 
 
@@ -3374,17 +3248,14 @@ class NET_OUT : public ELEM
 {
 public:
     NET_OUT( ELEM* aParent ) :
-        ELEM( T_net_out, aParent )
+            ELEM( T_net_out, aParent )
     {
         rules = nullptr;
         net_number = -1;
         m_unassigned = false;
     }
 
-    ~NET_OUT()
-    {
-        delete rules;
-    }
+    ~NET_OUT() { delete rules; }
 
     void Format( OUTPUTFORMATTER* out, int nestLevel ) override
     {
@@ -3396,11 +3267,11 @@ public:
         if( m_unassigned )
             out->Print( nestLevel + 1, "(unassigned)\n" );
 
-        if( net_number>= 0 )
-            out->Print( nestLevel+1, "(net_number %d)\n", net_number );
+        if( net_number >= 0 )
+            out->Print( nestLevel + 1, "(net_number %d)\n", net_number );
 
         if( rules )
-            rules->Format( out, nestLevel+1 );
+            rules->Format( out, nestLevel + 1 );
 
         for( WIRE& wire : wires )
             wire.Format( out, nestLevel + 1 );
@@ -3431,7 +3302,7 @@ class ROUTE : public ELEM
 {
 public:
     ROUTE( ELEM* aParent ) :
-        ELEM( T_route, aParent )
+            ELEM( T_route, aParent )
     {
         resolution = nullptr;
         parser = nullptr;
@@ -3445,10 +3316,10 @@ public:
         delete parser;
         delete structure_out;
         delete library;
-//        delete test_points;
+        //        delete test_points;
     }
 
-    UNIT_RES*  GetUnits() const override
+    UNIT_RES* GetUnits() const override
     {
         if( resolution )
             return resolution;
@@ -3480,8 +3351,8 @@ public:
             out->Print( nestLevel, ")\n" );
         }
 
-//        if( test_poinst )
-//            test_points->Format( out, nestLevel );
+        //        if( test_poinst )
+        //            test_points->Format( out, nestLevel );
     }
 
 private:
@@ -3492,7 +3363,7 @@ private:
     STRUCTURE_OUT*             structure_out;
     LIBRARY*                   library;
     boost::ptr_vector<NET_OUT> net_outs;
-//  TEST_POINTS*               test_points;
+    //  TEST_POINTS*               test_points;
 };
 
 
@@ -3503,13 +3374,13 @@ private:
 struct PIN_PAIR
 {
     PIN_PAIR( ELEM* aParent = nullptr ) :
-        was( aParent ),
-        is( aParent )
+            was( aParent ),
+            is( aParent )
     {
     }
 
-    PIN_REF     was;
-    PIN_REF     is;
+    PIN_REF was;
+    PIN_REF is;
 };
 
 
@@ -3520,7 +3391,7 @@ class WAS_IS : public ELEM
 {
 public:
     WAS_IS( ELEM* aParent ) :
-        ELEM( T_was_is, aParent )
+            ELEM( T_was_is, aParent )
     {
     }
 
@@ -3550,7 +3421,7 @@ class SESSION : public ELEM
 {
 public:
     SESSION( ELEM* aParent = nullptr ) :
-        ELEM( T_session, aParent )
+            ELEM( T_session, aParent )
     {
         history = nullptr;
         structure = nullptr;
@@ -3573,22 +3444,22 @@ public:
         const char* quote = out->GetQuoteChar( session_id.c_str() );
         out->Print( nestLevel, "(%s %s%s%s\n", Name(), quote, session_id.c_str(), quote );
 
-        out->Print( nestLevel+1, "(base_design \"%s\")\n", base_design.c_str() );
+        out->Print( nestLevel + 1, "(base_design \"%s\")\n", base_design.c_str() );
 
         if( history )
-            history->Format( out, nestLevel+1 );
+            history->Format( out, nestLevel + 1 );
 
         if( structure )
-            structure->Format( out, nestLevel+1 );
+            structure->Format( out, nestLevel + 1 );
 
         if( placement )
-            placement->Format( out, nestLevel+1 );
+            placement->Format( out, nestLevel + 1 );
 
         if( was_is )
-            was_is->Format( out, nestLevel+1 );
+            was_is->Format( out, nestLevel + 1 );
 
         if( route )
-            route->Format( out, nestLevel+1 );
+            route->Format( out, nestLevel + 1 );
 
         out->Print( nestLevel, ")\n" );
     }
@@ -3596,23 +3467,23 @@ public:
 private:
     friend class SPECCTRA_DB;
 
-    std::string     session_id;
-    std::string     base_design;
+    std::string session_id;
+    std::string base_design;
 
-    HISTORY*        history;
-    STRUCTURE*      structure;
-    PLACEMENT*      placement;
-    WAS_IS*         was_is;
-    ROUTE*          route;
+    HISTORY*   history;
+    STRUCTURE* structure;
+    PLACEMENT* placement;
+    WAS_IS*    was_is;
+    ROUTE*     route;
 
-/*  not supported:
+    /*  not supported:
     FLOOR_PLAN*         floor_plan;
     NET_PIN_CHANGES*    net_pin_changes;
     SWAP_HISTORY*       swap_history;
 */
 };
 
-typedef boost::ptr_set<PADSTACK>    PADSTACKSET;
+typedef boost::ptr_set<PADSTACK> PADSTACKSET;
 
 
 /**
@@ -3621,15 +3492,14 @@ typedef boost::ptr_set<PADSTACK>    PADSTACKSET;
 class SPECCTRA_DB : public SPECCTRA_LEXER
 {
 public:
-
     SPECCTRA_DB() :
-        SPECCTRA_LEXER( 0 )         // LINE_READER* == nullptr, no DSNLEXER::PushReader()
+            SPECCTRA_LEXER( 0 ) // LINE_READER* == nullptr, no DSNLEXER::PushReader()
     {
         // The LINE_READER will be pushed from an automatic instantiation,
         // we don't own it:
         wxASSERT( !iOwnReaders );
 
-        m_pcb   = nullptr;
+        m_pcb = nullptr;
         m_session = nullptr;
         m_quote_char += '"';
         m_footprintsAreFlipped = false;
@@ -3670,7 +3540,7 @@ public:
         m_pcb = aPcb;
     }
 
-    PCB* GetPCB()  { return m_pcb; }
+    PCB* GetPCB() { return m_pcb; }
 
     /**
      * Delete any existing SESSION and replaces it with the given one.
@@ -3714,7 +3584,7 @@ public:
      *                    and also to to be changed in the output file.
      * @throw IO_ERROR, if an i/o error occurs saving the file.
      */
-    void ExportPCB( const wxString& aFilename,  bool aNameChange=false );
+    void ExportPCB( const wxString& aFilename, bool aNameChange = false );
 
     /**
      * Add the entire BOARD to the PCB but does not write it out.
@@ -3760,7 +3630,7 @@ public:
      *
      * @return false if the board outlines cannot be built (not closed outlines)
      */
-    bool BuiltBoardOutlines( BOARD* aBoard  );
+    bool BuiltBoardOutlines( BOARD* aBoard );
 
     /**
      * Flip the footprints which are on the back side of the board to the front.
@@ -3959,50 +3829,49 @@ private:
      * Instantiate a KiCad #VIA on the heap and initializes it with internal
      * values consistent with the given #PADSTACK, #POINT, and netcode.
      */
-    PCB_VIA* makeVIA( WIRE_VIA*aVia, PADSTACK* aPadstack, const POINT& aPoint, int aNetCode,
-                      int aViaDrillDefault );
+    PCB_VIA* makeVIA( WIRE_VIA* aVia, PADSTACK* aPadstack, const POINT& aPoint, int aNetCode, int aViaDrillDefault );
 
     //-----</FromSESSION>----------------------------------------------------
 
     /// specctra DSN keywords
     static const KEYWORD keywords[];
 
-    PCB*              m_pcb;
-    SHAPE_POLY_SET    m_brd_outlines;       // the board outlines for DSN export
-    REPORTER*         m_reporter;
+    PCB*           m_pcb;
+    SHAPE_POLY_SET m_brd_outlines; // the board outlines for DSN export
+    REPORTER*      m_reporter;
 
-    SESSION*          m_session;
-    wxString          m_filename;
-    std::string       m_quote_char;
+    SESSION*    m_session;
+    wxString    m_filename;
+    std::string m_quote_char;
 
-    bool              m_footprintsAreFlipped;
+    bool m_footprintsAreFlipped;
 
-    STRING_FORMATTER  m_sf;
+    STRING_FORMATTER m_sf;
 
-    std::vector<std::string>    m_layerIds;        ///< indexed by PCB layer number
+    std::vector<std::string> m_layerIds; ///< indexed by PCB layer number
 
     std::map<PCB_LAYER_ID, int> m_kicadLayer2pcb; ///< maps BOARD layer number to PCB layer numbers
-    std::map<int, PCB_LAYER_ID> m_pcbLayer2kicad;  ///< maps PCB layer number to BOARD layer numbers
+    std::map<int, PCB_LAYER_ID> m_pcbLayer2kicad; ///< maps PCB layer number to BOARD layer numbers
 
     /// used during FromSESSION() only, memory for it is not owned here.
-    UNIT_RES*                m_routeResolution;
+    UNIT_RES* m_routeResolution;
 
     /// count of session items skipped during the last FromSESSION() call.
-    int                      m_skippedCount;
+    int m_skippedCount;
 
     /// a copy to avoid passing as an argument, memory for it is not owned here.
-    BOARD*                   m_sessionBoard;
+    BOARD* m_sessionBoard;
 
-    static const KICAD_T     scanPADs[];
+    static const KICAD_T scanPADs[];
 
     boost::ptr_set<PADSTACK> m_padstackset;
 
     /// we don't want ownership here permanently, so we don't use boost::ptr_vector
-    std::vector<NET*>        m_nets;
+    std::vector<NET*> m_nets;
 
     /// specctra cu layers, 0 based index:
-    int                      m_top_via_layer;
-    int                      m_bot_via_layer;
+    int m_top_via_layer;
+    int m_bot_via_layer;
 };
 
 /**
@@ -4016,10 +3885,10 @@ private:
  * @param aReporter optional reporter for warnings
  * @param aSkippedCount optional output for the number of session items skipped
  */
-bool ImportSpecctraSession( BOARD* aBoard, const wxString& fullFileName, COMMIT& aCommit,
-                            REPORTER* aReporter = nullptr, int* aSkippedCount = nullptr );
+bool ImportSpecctraSession( BOARD* aBoard, const wxString& fullFileName, COMMIT& aCommit, REPORTER* aReporter = nullptr,
+                            int* aSkippedCount = nullptr );
 
 
-}           // namespace DSN
+} // namespace DSN
 
-#endif      // SPECCTRA_H_
+#endif // SPECCTRA_H_

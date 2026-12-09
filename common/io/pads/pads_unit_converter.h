@@ -27,8 +27,8 @@
 
 enum class PADS_UNIT_TYPE
 {
-    MILS,       ///< Thousandths of an inch
-    METRIC,     ///< Millimeters
+    MILS,   ///< Thousandths of an inch
+    METRIC, ///< Millimeters
     INCHES
 };
 
@@ -101,9 +101,9 @@ public:
      */
     int64_t ToNanometersSize( double aValue ) const;
 
-    static constexpr double MILS_TO_NM = 25400.0;           // 1 mil = 25.4 um = 25400 nm
-    static constexpr double MM_TO_NM = 1000000.0;           // 1 mm = 1,000,000 nm
-    static constexpr double INCHES_TO_NM = 25400000.0;      // 1 inch = 25.4 mm = 25,400,000 nm
+    static constexpr double MILS_TO_NM = 25400.0;               // 1 mil = 25.4 um = 25400 nm
+    static constexpr double MM_TO_NM = 1000000.0;               // 1 mm = 1,000,000 nm
+    static constexpr double INCHES_TO_NM = 25400000.0;          // 1 inch = 25.4 mm = 25,400,000 nm
     static constexpr double BASIC_TO_NM = MILS_TO_NM / 38100.0; // 1 BASIC unit = 1/38100 mil
 
 private:

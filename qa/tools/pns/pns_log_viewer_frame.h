@@ -50,8 +50,8 @@ class PNS_LOG_VIEWER_OVERLAY;
 class PNS_VIEWER_IFACE : public PNS::ROUTER_IFACE
 {
 public:
-    PNS_VIEWER_IFACE( std::shared_ptr<BOARD> aBoard ){ m_board = aBoard; };
-    ~PNS_VIEWER_IFACE() override{};
+    PNS_VIEWER_IFACE( std::shared_ptr<BOARD> aBoard ) { m_board = aBoard; };
+    ~PNS_VIEWER_IFACE() override {};
 
     void EraseView() override {};
     void SyncWorld( PNS::NODE* ) override {};
@@ -76,8 +76,8 @@ public:
     void            UpdateNet( PNS::NET_HANDLE ) override {}
     PNS::NET_HANDLE GetOrphanedNetHandle() override { return nullptr; }
 
-    virtual PNS::NODE* GetWorld() const override { return nullptr; };
-    PNS::RULE_RESOLVER* GetRuleResolver() override { return nullptr; }
+    virtual PNS::NODE*    GetWorld() const override { return nullptr; };
+    PNS::RULE_RESOLVER*   GetRuleResolver() override { return nullptr; }
     PNS::DEBUG_DECORATOR* GetDebugDecorator() override { return nullptr; }
 
     PCB_LAYER_ID GetBoardLayerFromPNSLayer( int aLayer ) const override
@@ -103,8 +103,8 @@ public:
         return ( aLayer / 2 ) - 1;
     }
 
-    bool GetSignalAggregate( PNS::NET_HANDLE, PNS::NET_HANDLE,
-                             long long& aExtraLength, long long& aExtraDelay ) const override
+    bool GetSignalAggregate( PNS::NET_HANDLE, PNS::NET_HANDLE, long long& aExtraLength,
+                             long long& aExtraDelay ) const override
     {
         aExtraLength = 0;
         aExtraDelay = 0;
@@ -222,8 +222,8 @@ public:
         return m_board->GetLengthCalculation()->CalculatePropagationDelayForShapeLineChain( aShape, ctx );
     }
 
-    private:
-        std::shared_ptr<BOARD> m_board;
+private:
+    std::shared_ptr<BOARD> m_board;
 };
 
 class PNS_LOG_VIEWER_FRAME : public PNS_LOG_VIEWER_FRAME_BASE, public PCB_TEST_FRAME_BASE
@@ -232,9 +232,9 @@ public:
     PNS_LOG_VIEWER_FRAME( wxFrame* frame );
     virtual ~PNS_LOG_VIEWER_FRAME();
 
-    void LoadLogFile( const wxString& aFile );
-    void SetLogFile( PNS_LOG_FILE* aLog );
-    void SetBoard2( std::shared_ptr<BOARD> aBoard );
+    void      LoadLogFile( const wxString& aFile );
+    void      SetLogFile( PNS_LOG_FILE* aLog );
+    void      SetBoard2( std::shared_ptr<BOARD> aBoard );
     REPORTER* GetConsoleReporter();
 
     std::shared_ptr<PNS_LOG_VIEWER_OVERLAY> GetOverlay() const { return m_overlay; }
@@ -264,7 +264,7 @@ private:
     virtual void onShowRPIsChecked( wxCommandEvent& event ) override;
     virtual void onShowVerticesChecked( wxCommandEvent& event ) override;
     virtual void onFilterText( wxCommandEvent& event ) override;
-    void drawSimpleShape( SHAPE* aShape, bool aIsSelected, const std::string& aName );
+    void         drawSimpleShape( SHAPE* aShape, bool aIsSelected, const std::string& aName );
 
     std::shared_ptr<PNS_LOG_VIEWER_OVERLAY> m_overlay;
     std::shared_ptr<PNS_LOG_FILE>           m_logFile;
@@ -273,12 +273,12 @@ private:
     wxMenu*                                 m_listPopupMenu;
     std::shared_ptr<KIGFX::VIEW_GROUP>      m_previewItems;
     std::shared_ptr<PNS_VIEWER_IFACE>       m_viewerIface;
-    std::map<wxString,wxString>             m_filenameToPathMap;
+    std::map<wxString, wxString>            m_filenameToPathMap;
     std::optional<PNS_DEBUG_SHAPE*>         m_lastSelectedItem;
 
-    bool m_showThinLines = true;
-    bool m_showRPIs = true;
-    bool m_showVertices = false;
+    bool     m_showThinLines = true;
+    bool     m_showRPIs = true;
+    bool     m_showVertices = false;
     wxString m_searchString;
     //KI_TEST::CONSOLE_LOG          m_consoleLog;
     std::shared_ptr<WX_TEXT_CTRL_REPORTER> m_reporter;
@@ -291,18 +291,13 @@ class PNS_LOG_VIEWER_OVERLAY : public KIGFX::VIEW_OVERLAY
 public:
     PNS_LOG_VIEWER_OVERLAY( KIGFX::GAL* aGal );
     void ClearAnnotations();
-    void AnnotatedPolyset( const SHAPE_POLY_SET& aL, std::string name = "",
-                           bool aShowVertexNumbers = false );
-    void AnnotatedPolyline( const SHAPE_LINE_CHAIN& aL, std::string name,
-                            bool aShowVertexNumbers = false );
-    void AnnotatedPoint( const VECTOR2I p, int size, std::string name = "",
-                         bool aShowVertexNumbers = false );
+    void AnnotatedPolyset( const SHAPE_POLY_SET& aL, std::string name = "", bool aShowVertexNumbers = false );
+    void AnnotatedPolyline( const SHAPE_LINE_CHAIN& aL, std::string name, bool aShowVertexNumbers = false );
+    void AnnotatedPoint( const VECTOR2I p, int size, std::string name = "", bool aShowVertexNumbers = false );
     void Arc( const SHAPE_ARC& arc );
     void DrawAnnotations();
 
 private:
-
-
     std::unique_ptr<LABEL_MANAGER> m_labelMgr;
 };
 

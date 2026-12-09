@@ -33,7 +33,7 @@ public:
 
     bool PerformClone();
 
-    void SetClonePath( const wxString& aPath ) { m_clonePath = aPath; }
+    void     SetClonePath( const wxString& aPath ) { m_clonePath = aPath; }
     wxString GetClonePath() const { return m_clonePath; }
 
     void SetRemote( const wxString& aRemote ) { GetCommon()->SetRemote( aRemote ); }

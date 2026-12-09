@@ -59,7 +59,7 @@ EXPORTER_VRML::EXPORTER_VRML( BOARD* aBoard )
 }
 
 
-bool EXPORTER_VRML::ExportVRML_File( PROJECT* aProject, wxString *aMessages, const wxString& aFullFileName,
+bool EXPORTER_VRML::ExportVRML_File( PROJECT* aProject, wxString* aMessages, const wxString& aFullFileName,
                                      double aMMtoWRMLunit, bool aIncludeUnspecified, bool aIncludeDNP,
                                      bool aExport3DFiles, bool aUseRelativePaths, const wxString& a3D_Subdir,
                                      double aXRef, double aYRef )
@@ -85,13 +85,13 @@ std::vector<CUSTOM_COLOR_ITEM> EXPORTER_PCB_VRML::m_PasteColors;
 std::vector<CUSTOM_COLOR_ITEM> EXPORTER_PCB_VRML::m_FinishColors;
 std::vector<CUSTOM_COLOR_ITEM> EXPORTER_PCB_VRML::m_BoardColors;
 
-KIGFX::COLOR4D                 EXPORTER_PCB_VRML::m_DefaultSilkscreen;
-KIGFX::COLOR4D                 EXPORTER_PCB_VRML::m_DefaultSolderMask;
-KIGFX::COLOR4D                 EXPORTER_PCB_VRML::m_DefaultSolderPaste;
-KIGFX::COLOR4D                 EXPORTER_PCB_VRML::m_DefaultSurfaceFinish;
-KIGFX::COLOR4D                 EXPORTER_PCB_VRML::m_DefaultBoardBody;
+KIGFX::COLOR4D EXPORTER_PCB_VRML::m_DefaultSilkscreen;
+KIGFX::COLOR4D EXPORTER_PCB_VRML::m_DefaultSolderMask;
+KIGFX::COLOR4D EXPORTER_PCB_VRML::m_DefaultSolderPaste;
+KIGFX::COLOR4D EXPORTER_PCB_VRML::m_DefaultSurfaceFinish;
+KIGFX::COLOR4D EXPORTER_PCB_VRML::m_DefaultBoardBody;
 
-static bool                    g_ColorsLoaded = false;
+static bool g_ColorsLoaded = false;
 
 
 EXPORTER_PCB_VRML::EXPORTER_PCB_VRML( BOARD* aBoard ) :
@@ -121,31 +121,31 @@ EXPORTER_PCB_VRML::EXPORTER_PCB_VRML( BOARD* aBoard ) :
     COLOR4D botSilk = m_DefaultSilkscreen;
     COLOR4D topMask = m_DefaultSolderMask;
     COLOR4D botMask = m_DefaultSolderMask;
-    COLOR4D paste   = m_DefaultSolderPaste;
-    COLOR4D finish  = m_DefaultSurfaceFinish;
+    COLOR4D paste = m_DefaultSolderPaste;
+    COLOR4D finish = m_DefaultSurfaceFinish;
     COLOR4D boardBody( 0, 0, 0, 0 );
 
     const BOARD_STACKUP& stackup = m_board->GetDesignSettings().GetStackupDescriptor();
 
     // Can't do a const KIGFX::COLOR4D& return type here because there are temporary variables
-    auto findColor =
-            []( const wxString& aColorName, const std::vector<CUSTOM_COLOR_ITEM>& aColorSet ) -> const KIGFX::COLOR4D
+    auto findColor = []( const wxString&                       aColorName,
+                         const std::vector<CUSTOM_COLOR_ITEM>& aColorSet ) -> const KIGFX::COLOR4D
+    {
+        if( aColorName.StartsWith( wxT( "#" ) ) )
+        {
+            return KIGFX::COLOR4D( aColorName );
+        }
+        else
+        {
+            for( const CUSTOM_COLOR_ITEM& color : aColorSet )
             {
-                if( aColorName.StartsWith( wxT( "#" ) ) )
-                {
-                    return KIGFX::COLOR4D( aColorName );
-                }
-                else
-                {
-                    for( const CUSTOM_COLOR_ITEM& color : aColorSet )
-                    {
-                        if( color.m_ColorName == aColorName )
-                            return color.m_Color;
-                    }
-                }
+                if( color.m_ColorName == aColorName )
+                    return color.m_Color;
+            }
+        }
 
-                return KIGFX::COLOR4D();
-            };
+        return KIGFX::COLOR4D();
+    };
 
     for( const BOARD_STACKUP_ITEM* stackupItem : stackup.GetList() )
     {
@@ -181,8 +181,7 @@ EXPORTER_PCB_VRML::EXPORTER_PCB_VRML( BOARD* aBoard ) :
             break;
         }
 
-        default:
-            break;
+        default: break;
         }
     }
 
@@ -195,15 +194,12 @@ EXPORTER_PCB_VRML::EXPORTER_PCB_VRML( BOARD* aBoard ) :
     {
         finish = findColor( wxT( "Copper" ), m_FinishColors );
     }
-    else if( finishName.EndsWith( wxT( "IG" ) )
-          || finishName.EndsWith( wxT( "gold" ) ) )
+    else if( finishName.EndsWith( wxT( "IG" ) ) || finishName.EndsWith( wxT( "gold" ) ) )
     {
         finish = findColor( wxT( "Gold" ), m_FinishColors );
     }
-    else if( finishName.StartsWith( wxT( "HAL" ) )
-          || finishName.StartsWith( wxT( "HASL" ) )
-          || finishName.EndsWith( wxT( "tin" ) )
-          || finishName.EndsWith( wxT( "nickel" ) ) )
+    else if( finishName.StartsWith( wxT( "HAL" ) ) || finishName.StartsWith( wxT( "HASL" ) )
+             || finishName.EndsWith( wxT( "tin" ) ) || finishName.EndsWith( wxT( "nickel" ) ) )
     {
         finish = findColor( wxT( "Tin" ), m_FinishColors );
     }
@@ -212,24 +208,21 @@ EXPORTER_PCB_VRML::EXPORTER_PCB_VRML( BOARD* aBoard ) :
         finish = findColor( wxT( "Silver" ), m_FinishColors );
     }
 
-    auto toVRMLColor =
-            []( const COLOR4D& aColor, double aSpecular, double aAmbient, double aShiny )
-            {
-                COLOR4D diff  = aColor;
-                COLOR4D spec  = aColor.Brightened( aSpecular );
+    auto toVRMLColor = []( const COLOR4D& aColor, double aSpecular, double aAmbient, double aShiny )
+    {
+        COLOR4D diff = aColor;
+        COLOR4D spec = aColor.Brightened( aSpecular );
 
-                return VRML_COLOR( diff.r, diff.g, diff.b,
-                                   spec.r, spec.g, spec.b,
-                                   aAmbient, 1.0 - aColor.a, aShiny );
-            };
+        return VRML_COLOR( diff.r, diff.g, diff.b, spec.r, spec.g, spec.b, aAmbient, 1.0 - aColor.a, aShiny );
+    };
 
-    vrml_colors_list[VRML_COLOR_TOP_SILK] =     toVRMLColor( topSilk,   0.1, 0.7, 0.02 );
-    vrml_colors_list[VRML_COLOR_BOT_SILK] =     toVRMLColor( botSilk,   0.1, 0.7, 0.02 );
-    vrml_colors_list[VRML_COLOR_TOP_SOLDMASK] = toVRMLColor( topMask,   0.3, 0.8, 0.30 );
-    vrml_colors_list[VRML_COLOR_BOT_SOLDMASK] = toVRMLColor( botMask,   0.3, 0.8, 0.30 );
-    vrml_colors_list[VRML_COLOR_PASTE] =        toVRMLColor( paste,     0.6, 0.7, 0.70 );
-    vrml_colors_list[VRML_COLOR_COPPER] =       toVRMLColor( finish,    0.6, 0.7, 0.90 );
-    vrml_colors_list[VRML_COLOR_PCB] =          toVRMLColor( boardBody, 0.1, 0.7, 0.01 );
+    vrml_colors_list[VRML_COLOR_TOP_SILK] = toVRMLColor( topSilk, 0.1, 0.7, 0.02 );
+    vrml_colors_list[VRML_COLOR_BOT_SILK] = toVRMLColor( botSilk, 0.1, 0.7, 0.02 );
+    vrml_colors_list[VRML_COLOR_TOP_SOLDMASK] = toVRMLColor( topMask, 0.3, 0.8, 0.30 );
+    vrml_colors_list[VRML_COLOR_BOT_SOLDMASK] = toVRMLColor( botMask, 0.3, 0.8, 0.30 );
+    vrml_colors_list[VRML_COLOR_PASTE] = toVRMLColor( paste, 0.6, 0.7, 0.70 );
+    vrml_colors_list[VRML_COLOR_COPPER] = toVRMLColor( finish, 0.6, 0.7, 0.90 );
+    vrml_colors_list[VRML_COLOR_PCB] = toVRMLColor( boardBody, 0.1, 0.7, 0.01 );
 
     SetOffset( 0.0, 0.0 );
 }
@@ -268,59 +261,58 @@ void EXPORTER_PCB_VRML::initStaticColorList()
     if( g_ColorsLoaded )
         return;
 
-#define ADD_COLOR( list, r, g, b, a, name ) \
-    list.emplace_back( r/255.0, g/255.0, b/255.0, a, name )
+#define ADD_COLOR( list, r, g, b, a, name ) list.emplace_back( r / 255.0, g / 255.0, b / 255.0, a, name )
 
     ADD_COLOR( m_SilkscreenColors, 245, 245, 245, 1.0, _HKI( "Not specified" ) ); // White
-    ADD_COLOR( m_SilkscreenColors,  20,  51,  36, 1.0, wxT( "Green" ) );
-    ADD_COLOR( m_SilkscreenColors, 181,  19,  21, 1.0, wxT( "Red" ) );
-    ADD_COLOR( m_SilkscreenColors,   2,  59, 162, 1.0, wxT( "Blue" ) );
-    ADD_COLOR( m_SilkscreenColors,  11,  11,  11, 1.0, wxT( "Black" ) );
+    ADD_COLOR( m_SilkscreenColors, 20, 51, 36, 1.0, wxT( "Green" ) );
+    ADD_COLOR( m_SilkscreenColors, 181, 19, 21, 1.0, wxT( "Red" ) );
+    ADD_COLOR( m_SilkscreenColors, 2, 59, 162, 1.0, wxT( "Blue" ) );
+    ADD_COLOR( m_SilkscreenColors, 11, 11, 11, 1.0, wxT( "Black" ) );
     ADD_COLOR( m_SilkscreenColors, 245, 245, 245, 1.0, wxT( "White" ) );
-    ADD_COLOR( m_SilkscreenColors,  32,   2,  53, 1.0, wxT( "Purple" ) );
-    ADD_COLOR( m_SilkscreenColors, 194,  195,  0, 1.0, wxT( "Yellow" ) );
+    ADD_COLOR( m_SilkscreenColors, 32, 2, 53, 1.0, wxT( "Purple" ) );
+    ADD_COLOR( m_SilkscreenColors, 194, 195, 0, 1.0, wxT( "Yellow" ) );
 
-    ADD_COLOR( m_MaskColors,  20,  51,  36, 0.83, _HKI( "Not specified" ) ); // Green
-    ADD_COLOR( m_MaskColors,  20,  51,  36, 0.83, wxT( "Green" ) );
-    ADD_COLOR( m_MaskColors,  91, 168,  12, 0.83, wxT( "Light Green" ) );
-    ADD_COLOR( m_MaskColors,  13, 104,  11, 0.83, wxT( "Saturated Green" ) );
-    ADD_COLOR( m_MaskColors, 181,  19,  21, 0.83, wxT( "Red" ) );
-    ADD_COLOR( m_MaskColors, 210,  40,  14, 0.83, wxT( "Light Red" ) );
-    ADD_COLOR( m_MaskColors, 239,  53,  41, 0.83, wxT( "Red/Orange" ) );
-    ADD_COLOR( m_MaskColors,   2,  59, 162, 0.83, wxT( "Blue" ) );
-    ADD_COLOR( m_MaskColors,  54,  79, 116, 0.83, wxT( "Light Blue 1" ) );
-    ADD_COLOR( m_MaskColors,  61,  85, 130, 0.83, wxT( "Light Blue 2" ) );
-    ADD_COLOR( m_MaskColors,  21,  70,  80, 0.83, wxT( "Green/Blue" ) );
-    ADD_COLOR( m_MaskColors,  11,  11,  11, 0.83, wxT( "Black" ) );
+    ADD_COLOR( m_MaskColors, 20, 51, 36, 0.83, _HKI( "Not specified" ) ); // Green
+    ADD_COLOR( m_MaskColors, 20, 51, 36, 0.83, wxT( "Green" ) );
+    ADD_COLOR( m_MaskColors, 91, 168, 12, 0.83, wxT( "Light Green" ) );
+    ADD_COLOR( m_MaskColors, 13, 104, 11, 0.83, wxT( "Saturated Green" ) );
+    ADD_COLOR( m_MaskColors, 181, 19, 21, 0.83, wxT( "Red" ) );
+    ADD_COLOR( m_MaskColors, 210, 40, 14, 0.83, wxT( "Light Red" ) );
+    ADD_COLOR( m_MaskColors, 239, 53, 41, 0.83, wxT( "Red/Orange" ) );
+    ADD_COLOR( m_MaskColors, 2, 59, 162, 0.83, wxT( "Blue" ) );
+    ADD_COLOR( m_MaskColors, 54, 79, 116, 0.83, wxT( "Light Blue 1" ) );
+    ADD_COLOR( m_MaskColors, 61, 85, 130, 0.83, wxT( "Light Blue 2" ) );
+    ADD_COLOR( m_MaskColors, 21, 70, 80, 0.83, wxT( "Green/Blue" ) );
+    ADD_COLOR( m_MaskColors, 11, 11, 11, 0.83, wxT( "Black" ) );
     ADD_COLOR( m_MaskColors, 245, 245, 245, 0.83, wxT( "White" ) );
-    ADD_COLOR( m_MaskColors,  32,   2,  53, 0.83, wxT( "Purple" ) );
-    ADD_COLOR( m_MaskColors, 119,  31,  91, 0.83, wxT( "Light Purple" ) );
-    ADD_COLOR( m_MaskColors, 194,  195,  0, 0.83, wxT( "Yellow" ) );
+    ADD_COLOR( m_MaskColors, 32, 2, 53, 0.83, wxT( "Purple" ) );
+    ADD_COLOR( m_MaskColors, 119, 31, 91, 0.83, wxT( "Light Purple" ) );
+    ADD_COLOR( m_MaskColors, 194, 195, 0, 0.83, wxT( "Yellow" ) );
 
     ADD_COLOR( m_PasteColors, 128, 128, 128, 1.0, wxT( "Grey" ) );
-    ADD_COLOR( m_PasteColors,  90,  90,  90, 1.0, wxT( "Dark Grey" ) );
+    ADD_COLOR( m_PasteColors, 90, 90, 90, 1.0, wxT( "Dark Grey" ) );
     ADD_COLOR( m_PasteColors, 213, 213, 213, 1.0, wxT( "Silver" ) );
 
-    ADD_COLOR( m_FinishColors, 184, 115,  50, 1.0, wxT( "Copper" ) );
-    ADD_COLOR( m_FinishColors, 178, 156,   0, 1.0, wxT( "Gold" ) );
+    ADD_COLOR( m_FinishColors, 184, 115, 50, 1.0, wxT( "Copper" ) );
+    ADD_COLOR( m_FinishColors, 178, 156, 0, 1.0, wxT( "Gold" ) );
     ADD_COLOR( m_FinishColors, 213, 213, 213, 1.0, wxT( "Silver" ) );
     ADD_COLOR( m_FinishColors, 160, 160, 160, 1.0, wxT( "Tin" ) );
 
-    ADD_COLOR( m_BoardColors,  51,  43,  22, 0.83, wxT( "FR4 natural, dark" ) );
-    ADD_COLOR( m_BoardColors, 109, 116,  75, 0.83, wxT( "FR4 natural" ) );
+    ADD_COLOR( m_BoardColors, 51, 43, 22, 0.83, wxT( "FR4 natural, dark" ) );
+    ADD_COLOR( m_BoardColors, 109, 116, 75, 0.83, wxT( "FR4 natural" ) );
     ADD_COLOR( m_BoardColors, 252, 252, 250, 0.90, wxT( "PTFE natural" ) );
-    ADD_COLOR( m_BoardColors, 205, 130,   0, 0.68, wxT( "Polyimide" ) );
-    ADD_COLOR( m_BoardColors,  92,  17,   6, 0.90, wxT( "Phenolic natural" ) );
-    ADD_COLOR( m_BoardColors, 146,  99,  47, 0.83, wxT( "Brown 1" ) );
-    ADD_COLOR( m_BoardColors, 160, 123,  54, 0.83, wxT( "Brown 2" ) );
-    ADD_COLOR( m_BoardColors, 146,  99,  47, 0.83, wxT( "Brown 3" ) );
-    ADD_COLOR( m_BoardColors, 213, 213, 213,  1.0, wxT( "Aluminum" ) );
+    ADD_COLOR( m_BoardColors, 205, 130, 0, 0.68, wxT( "Polyimide" ) );
+    ADD_COLOR( m_BoardColors, 92, 17, 6, 0.90, wxT( "Phenolic natural" ) );
+    ADD_COLOR( m_BoardColors, 146, 99, 47, 0.83, wxT( "Brown 1" ) );
+    ADD_COLOR( m_BoardColors, 160, 123, 54, 0.83, wxT( "Brown 2" ) );
+    ADD_COLOR( m_BoardColors, 146, 99, 47, 0.83, wxT( "Brown 3" ) );
+    ADD_COLOR( m_BoardColors, 213, 213, 213, 1.0, wxT( "Aluminum" ) );
 
-    m_DefaultSilkscreen =    COLOR4D( 0.94, 0.94, 0.94,  1.0 );
-    m_DefaultSolderMask =    COLOR4D( 0.08, 0.20, 0.14, 0.83 );
-    m_DefaultSolderPaste =   COLOR4D( 0.50, 0.50, 0.50,  1.0 );
-    m_DefaultSurfaceFinish = COLOR4D( 0.75, 0.61, 0.23,  1.0 );
-    m_DefaultBoardBody =     COLOR4D( 0.43, 0.45, 0.30, 0.90 );
+    m_DefaultSilkscreen = COLOR4D( 0.94, 0.94, 0.94, 1.0 );
+    m_DefaultSolderMask = COLOR4D( 0.08, 0.20, 0.14, 0.83 );
+    m_DefaultSolderPaste = COLOR4D( 0.50, 0.50, 0.50, 1.0 );
+    m_DefaultSurfaceFinish = COLOR4D( 0.75, 0.61, 0.23, 1.0 );
+    m_DefaultBoardBody = COLOR4D( 0.43, 0.45, 0.30, 0.90 );
 #undef ADD_COLOR
 
     g_ColorsLoaded = true;
@@ -365,15 +357,15 @@ bool EXPORTER_PCB_VRML::GetLayer3D( int layer, VRML_LAYER** vlayer )
     // a layer has been selected.
     switch( layer )
     {
-    case B_Cu:    *vlayer = &m_bot_copper;      return true;
-    case F_Cu:    *vlayer = &m_top_copper;      return true;
-    case B_SilkS: *vlayer = &m_bot_silk;        return true;
-    case F_SilkS: *vlayer = &m_top_silk;        return true;
-    case B_Mask:  *vlayer = &m_bot_soldermask;  return true;
-    case F_Mask:  *vlayer = &m_top_soldermask;  return true;
-    case B_Paste: *vlayer = &m_bot_paste;       return true;
-    case F_Paste: *vlayer = &m_top_paste;       return true;
-    default:                                    return false;
+    case B_Cu: *vlayer = &m_bot_copper; return true;
+    case F_Cu: *vlayer = &m_top_copper; return true;
+    case B_SilkS: *vlayer = &m_bot_silk; return true;
+    case F_SilkS: *vlayer = &m_top_silk; return true;
+    case B_Mask: *vlayer = &m_bot_soldermask; return true;
+    case F_Mask: *vlayer = &m_top_soldermask; return true;
+    case B_Paste: *vlayer = &m_bot_paste; return true;
+    case F_Paste: *vlayer = &m_top_paste; return true;
+    default: return false;
     }
 }
 
@@ -384,7 +376,7 @@ void EXPORTER_PCB_VRML::ExportVrmlSolderMask()
     // holes is the solder mask opening.
     // the actual shape is the negative shape of mask opening.
     PCB_LAYER_ID pcb_layer = F_Mask;
-    VRML_LAYER* vrmllayer = &m_top_soldermask;
+    VRML_LAYER*  vrmllayer = &m_top_soldermask;
 
     for( int lcnt = 0; lcnt < 2; lcnt++ )
     {
@@ -407,18 +399,14 @@ void EXPORTER_PCB_VRML::ExportStandardLayers()
 {
     SHAPE_POLY_SET outlines;
 
-    PCB_LAYER_ID pcb_layer[] =
-    {
-        F_Cu, B_Cu, F_SilkS, B_SilkS, F_Paste, B_Paste
-    };
+    PCB_LAYER_ID pcb_layer[] = { F_Cu, B_Cu, F_SilkS, B_SilkS, F_Paste, B_Paste };
 
-    VRML_LAYER* vrmllayer[] =
-    {
+    VRML_LAYER* vrmllayer[] = {
         &m_top_copper, &m_bot_copper, &m_top_silk, &m_bot_silk, &m_top_paste, &m_bot_paste,
-        nullptr     // Sentinel
+        nullptr // Sentinel
     };
 
-    for( int lcnt = 0; ; lcnt++ )
+    for( int lcnt = 0;; lcnt++ )
     {
         if( vrmllayer[lcnt] == nullptr )
             break;
@@ -433,13 +421,11 @@ void EXPORTER_PCB_VRML::ExportStandardLayers()
 }
 
 
-void EXPORTER_PCB_VRML::write_triangle_bag( std::ostream& aOut_file, const VRML_COLOR& aColor,
-                                            VRML_LAYER* aLayer, bool aPlane, bool aTop,
-                                            double aTop_z, double aBottom_z )
+void EXPORTER_PCB_VRML::write_triangle_bag( std::ostream& aOut_file, const VRML_COLOR& aColor, VRML_LAYER* aLayer,
+                                            bool aPlane, bool aTop, double aTop_z, double aBottom_z )
 {
     // A lot of nodes are not required, but blender sometimes chokes without them.
-    static const char* shape_boiler[] =
-    {
+    static const char* shape_boiler[] = {
         "Transform {\n",
         "  children [\n",
         "    Group {\n",
@@ -447,18 +433,18 @@ void EXPORTER_PCB_VRML::write_triangle_bag( std::ostream& aOut_file, const VRML_
         "        Shape {\n",
         "          appearance Appearance {\n",
         "            material Material {\n",
-        0,                                      // Material marker
+        0, // Material marker
         "            }\n",
         "          }\n",
         "          geometry IndexedFaceSet {\n",
         "            solid TRUE\n",
         "            coord Coordinate {\n",
         "              point [\n",
-        0,                                      // Coordinates marker
+        0, // Coordinates marker
         "              ]\n",
         "            }\n",
         "            coordIndex [\n",
-        0,                                      // Index marker
+        0, // Index marker
         "            ]\n",
         "          }\n",
         "        }\n",
@@ -466,7 +452,7 @@ void EXPORTER_PCB_VRML::write_triangle_bag( std::ostream& aOut_file, const VRML_
         "    }\n",
         "  ]\n",
         "}\n",
-        0    // End marker
+        0 // End marker
     };
 
     int marker_found = 0, lineno = 0;
@@ -483,10 +469,10 @@ void EXPORTER_PCB_VRML::write_triangle_bag( std::ostream& aOut_file, const VRML_
 
             switch( marker_found )
             {
-            case 1:    // Material marker
+            case 1: // Material marker
             {
                 std::streamsize lastPrecision = aOut_file.precision();
-                aOut_file << "              diffuseColor " << std::setprecision(3);
+                aOut_file << "              diffuseColor " << std::setprecision( 3 );
                 aOut_file << aColor.diffuse_red << " ";
                 aOut_file << aColor.diffuse_grn << " ";
                 aOut_file << aColor.diffuse_blu << "\n";
@@ -506,7 +492,7 @@ void EXPORTER_PCB_VRML::write_triangle_bag( std::ostream& aOut_file, const VRML_
                 aOut_file << "              shininess " << aColor.shiny << "\n";
                 aOut_file.precision( lastPrecision );
             }
-                break;
+            break;
 
             case 2:
 
@@ -528,8 +514,7 @@ void EXPORTER_PCB_VRML::write_triangle_bag( std::ostream& aOut_file, const VRML_
                 aOut_file << "\n";
                 break;
 
-            default:
-                break;
+            default: break;
             }
         }
 
@@ -542,13 +527,11 @@ void EXPORTER_PCB_VRML::writeLayers( const char* aFileName, OSTREAM* aOutputFile
 {
     // VRML_LAYER board;
     m_3D_board.Tesselate( &m_holes );
-    double brdz = m_brd_thickness / 2.0
-                  - ( pcbIUScale.mmToIU( ART_OFFSET / 2.0 ) ) * m_BoardToVrmlScale;
+    double brdz = m_brd_thickness / 2.0 - ( pcbIUScale.mmToIU( ART_OFFSET / 2.0 ) ) * m_BoardToVrmlScale;
 
     if( m_UseInlineModelsInBrdfile )
     {
-        write_triangle_bag( *aOutputFile, GetColor( VRML_COLOR_PCB ),
-                            &m_3D_board, false, false, brdz, -brdz );
+        write_triangle_bag( *aOutputFile, GetColor( VRML_COLOR_PCB ), &m_3D_board, false, false, brdz, -brdz );
     }
     else
     {
@@ -560,13 +543,12 @@ void EXPORTER_PCB_VRML::writeLayers( const char* aFileName, OSTREAM* aOutputFile
 
     if( m_UseInlineModelsInBrdfile )
     {
-        write_triangle_bag( *aOutputFile, GetColor( VRML_COLOR_COPPER ),
-                            &m_top_copper, true, true, GetLayerZ( F_Cu ), 0 );
+        write_triangle_bag( *aOutputFile, GetColor( VRML_COLOR_COPPER ), &m_top_copper, true, true, GetLayerZ( F_Cu ),
+                            0 );
     }
     else
     {
-        create_vrml_plane( m_OutputPCB, VRML_COLOR_COPPER, &m_top_copper,
-                           GetLayerZ( F_Cu ), true );
+        create_vrml_plane( m_OutputPCB, VRML_COLOR_COPPER, &m_top_copper, GetLayerZ( F_Cu ), true );
     }
 
     // VRML_LAYER m_top_paste;
@@ -574,18 +556,13 @@ void EXPORTER_PCB_VRML::writeLayers( const char* aFileName, OSTREAM* aOutputFile
 
     if( m_UseInlineModelsInBrdfile )
     {
-        write_triangle_bag( *aOutputFile, GetColor( VRML_COLOR_PASTE ),
-                            &m_top_paste, true, true,
-                            GetLayerZ( F_Cu ) + pcbIUScale.mmToIU( ART_OFFSET / 2.0 ) *
-                            m_BoardToVrmlScale,
-                            0 );
+        write_triangle_bag( *aOutputFile, GetColor( VRML_COLOR_PASTE ), &m_top_paste, true, true,
+                            GetLayerZ( F_Cu ) + pcbIUScale.mmToIU( ART_OFFSET / 2.0 ) * m_BoardToVrmlScale, 0 );
     }
     else
     {
         create_vrml_plane( m_OutputPCB, VRML_COLOR_PASTE, &m_top_paste,
-                           GetLayerZ( F_Cu ) + pcbIUScale.mmToIU( ART_OFFSET / 2.0 ) *
-                           m_BoardToVrmlScale,
-                           true );
+                           GetLayerZ( F_Cu ) + pcbIUScale.mmToIU( ART_OFFSET / 2.0 ) * m_BoardToVrmlScale, true );
     }
 
     // VRML_LAYER m_top_soldermask;
@@ -593,18 +570,13 @@ void EXPORTER_PCB_VRML::writeLayers( const char* aFileName, OSTREAM* aOutputFile
 
     if( m_UseInlineModelsInBrdfile )
     {
-        write_triangle_bag( *aOutputFile, GetColor( VRML_COLOR_TOP_SOLDMASK ),
-                            &m_top_soldermask, true, true,
-                            GetLayerZ( F_Cu ) + pcbIUScale.mmToIU( ART_OFFSET / 2.0 ) *
-                            m_BoardToVrmlScale,
-                            0 );
+        write_triangle_bag( *aOutputFile, GetColor( VRML_COLOR_TOP_SOLDMASK ), &m_top_soldermask, true, true,
+                            GetLayerZ( F_Cu ) + pcbIUScale.mmToIU( ART_OFFSET / 2.0 ) * m_BoardToVrmlScale, 0 );
     }
     else
     {
         create_vrml_plane( m_OutputPCB, VRML_COLOR_TOP_SOLDMASK, &m_top_soldermask,
-                           GetLayerZ( F_Cu ) + pcbIUScale.mmToIU( ART_OFFSET / 2.0 ) *
-                           m_BoardToVrmlScale,
-                           true );
+                           GetLayerZ( F_Cu ) + pcbIUScale.mmToIU( ART_OFFSET / 2.0 ) * m_BoardToVrmlScale, true );
     }
 
     // VRML_LAYER m_bot_copper;
@@ -612,13 +584,12 @@ void EXPORTER_PCB_VRML::writeLayers( const char* aFileName, OSTREAM* aOutputFile
 
     if( m_UseInlineModelsInBrdfile )
     {
-        write_triangle_bag( *aOutputFile, GetColor( VRML_COLOR_COPPER ),
-                            &m_bot_copper, true, false, GetLayerZ( B_Cu ), 0 );
+        write_triangle_bag( *aOutputFile, GetColor( VRML_COLOR_COPPER ), &m_bot_copper, true, false, GetLayerZ( B_Cu ),
+                            0 );
     }
     else
     {
-        create_vrml_plane( m_OutputPCB, VRML_COLOR_COPPER, &m_bot_copper,
-                           GetLayerZ( B_Cu ), false );
+        create_vrml_plane( m_OutputPCB, VRML_COLOR_COPPER, &m_bot_copper, GetLayerZ( B_Cu ), false );
     }
 
     // VRML_LAYER m_bot_paste;
@@ -626,18 +597,13 @@ void EXPORTER_PCB_VRML::writeLayers( const char* aFileName, OSTREAM* aOutputFile
 
     if( m_UseInlineModelsInBrdfile )
     {
-        write_triangle_bag( *aOutputFile, GetColor( VRML_COLOR_PASTE ),
-                            &m_bot_paste, true, false,
-                            GetLayerZ( B_Cu )
-                            - pcbIUScale.mmToIU( ART_OFFSET / 2.0 ) * m_BoardToVrmlScale,
-                            0 );
+        write_triangle_bag( *aOutputFile, GetColor( VRML_COLOR_PASTE ), &m_bot_paste, true, false,
+                            GetLayerZ( B_Cu ) - pcbIUScale.mmToIU( ART_OFFSET / 2.0 ) * m_BoardToVrmlScale, 0 );
     }
     else
     {
         create_vrml_plane( m_OutputPCB, VRML_COLOR_PASTE, &m_bot_paste,
-                           GetLayerZ( B_Cu ) - pcbIUScale.mmToIU( ART_OFFSET / 2.0 ) *
-                           m_BoardToVrmlScale,
-                           false );
+                           GetLayerZ( B_Cu ) - pcbIUScale.mmToIU( ART_OFFSET / 2.0 ) * m_BoardToVrmlScale, false );
     }
 
     // VRML_LAYER m_bot_mask:
@@ -645,18 +611,13 @@ void EXPORTER_PCB_VRML::writeLayers( const char* aFileName, OSTREAM* aOutputFile
 
     if( m_UseInlineModelsInBrdfile )
     {
-        write_triangle_bag( *aOutputFile, GetColor( VRML_COLOR_BOT_SOLDMASK ),
-                            &m_bot_soldermask, true, false,
-                            GetLayerZ( B_Cu ) - pcbIUScale.mmToIU( ART_OFFSET / 2.0 ) *
-                            m_BoardToVrmlScale,
-                            0 );
+        write_triangle_bag( *aOutputFile, GetColor( VRML_COLOR_BOT_SOLDMASK ), &m_bot_soldermask, true, false,
+                            GetLayerZ( B_Cu ) - pcbIUScale.mmToIU( ART_OFFSET / 2.0 ) * m_BoardToVrmlScale, 0 );
     }
     else
     {
         create_vrml_plane( m_OutputPCB, VRML_COLOR_BOT_SOLDMASK, &m_bot_soldermask,
-                           GetLayerZ( B_Cu ) - pcbIUScale.mmToIU( ART_OFFSET / 2.0 ) *
-                           m_BoardToVrmlScale,
-                           false );
+                           GetLayerZ( B_Cu ) - pcbIUScale.mmToIU( ART_OFFSET / 2.0 ) * m_BoardToVrmlScale, false );
     }
 
     // VRML_LAYER PTH;
@@ -664,20 +625,15 @@ void EXPORTER_PCB_VRML::writeLayers( const char* aFileName, OSTREAM* aOutputFile
 
     if( m_UseInlineModelsInBrdfile )
     {
-        write_triangle_bag( *aOutputFile, GetColor( VRML_COLOR_PASTE ),
-                            &m_plated_holes, false, false,
-                            GetLayerZ( F_Cu ) + pcbIUScale.mmToIU( ART_OFFSET / 2.0 ) *
-                            m_BoardToVrmlScale,
-                            GetLayerZ( B_Cu ) - pcbIUScale.mmToIU( ART_OFFSET / 2.0 ) *
-                            m_BoardToVrmlScale );
+        write_triangle_bag( *aOutputFile, GetColor( VRML_COLOR_PASTE ), &m_plated_holes, false, false,
+                            GetLayerZ( F_Cu ) + pcbIUScale.mmToIU( ART_OFFSET / 2.0 ) * m_BoardToVrmlScale,
+                            GetLayerZ( B_Cu ) - pcbIUScale.mmToIU( ART_OFFSET / 2.0 ) * m_BoardToVrmlScale );
     }
     else
     {
         create_vrml_shell( m_OutputPCB, VRML_COLOR_PASTE, &m_plated_holes,
-                           GetLayerZ( F_Cu ) + pcbIUScale.mmToIU( ART_OFFSET / 2.0 ) *
-                           m_BoardToVrmlScale,
-                           GetLayerZ( B_Cu ) - pcbIUScale.mmToIU( ART_OFFSET / 2.0 ) *
-                           m_BoardToVrmlScale );
+                           GetLayerZ( F_Cu ) + pcbIUScale.mmToIU( ART_OFFSET / 2.0 ) * m_BoardToVrmlScale,
+                           GetLayerZ( B_Cu ) - pcbIUScale.mmToIU( ART_OFFSET / 2.0 ) * m_BoardToVrmlScale );
     }
 
     // VRML_LAYER m_top_silk;
@@ -685,13 +641,12 @@ void EXPORTER_PCB_VRML::writeLayers( const char* aFileName, OSTREAM* aOutputFile
 
     if( m_UseInlineModelsInBrdfile )
     {
-        write_triangle_bag( *aOutputFile, GetColor( VRML_COLOR_TOP_SILK ), &m_top_silk,
-                            true, true, GetLayerZ( F_SilkS ), 0 );
+        write_triangle_bag( *aOutputFile, GetColor( VRML_COLOR_TOP_SILK ), &m_top_silk, true, true,
+                            GetLayerZ( F_SilkS ), 0 );
     }
     else
     {
-        create_vrml_plane( m_OutputPCB, VRML_COLOR_TOP_SILK, &m_top_silk,
-                           GetLayerZ( F_SilkS ), true );
+        create_vrml_plane( m_OutputPCB, VRML_COLOR_TOP_SILK, &m_top_silk, GetLayerZ( F_SilkS ), true );
     }
 
     // VRML_LAYER m_bot_silk;
@@ -699,13 +654,12 @@ void EXPORTER_PCB_VRML::writeLayers( const char* aFileName, OSTREAM* aOutputFile
 
     if( m_UseInlineModelsInBrdfile )
     {
-        write_triangle_bag( *aOutputFile, GetColor( VRML_COLOR_BOT_SILK ), &m_bot_silk,
-                            true, false, GetLayerZ( B_SilkS ), 0 );
+        write_triangle_bag( *aOutputFile, GetColor( VRML_COLOR_BOT_SILK ), &m_bot_silk, true, false,
+                            GetLayerZ( B_SilkS ), 0 );
     }
     else
     {
-        create_vrml_plane( m_OutputPCB, VRML_COLOR_BOT_SILK, &m_bot_silk,
-                           GetLayerZ( B_SilkS ), false );
+        create_vrml_plane( m_OutputPCB, VRML_COLOR_BOT_SILK, &m_bot_silk, GetLayerZ( B_SilkS ), false );
     }
 
     if( !m_UseInlineModelsInBrdfile )
@@ -787,9 +741,8 @@ void EXPORTER_PCB_VRML::ExportVrmlBoard()
 
         for( int j = 0; j < outline.PointCount(); j++ )
         {
-            m_3D_board.AddVertex( seg, (double)outline.CPoint(j).x * m_BoardToVrmlScale,
-                                  -((double)outline.CPoint(j).y * m_BoardToVrmlScale ) );
-
+            m_3D_board.AddVertex( seg, (double) outline.CPoint( j ).x * m_BoardToVrmlScale,
+                                  -( (double) outline.CPoint( j ).y * m_BoardToVrmlScale ) );
         }
 
         m_3D_board.EnsureWinding( seg, false );
@@ -809,15 +762,14 @@ void EXPORTER_PCB_VRML::ExportVrmlBoard()
 
             for( int j = 0; j < hole.PointCount(); j++ )
             {
-                m_holes.AddVertex( seg, (double) hole.CPoint(j).x * m_BoardToVrmlScale,
-                                   -( (double) hole.CPoint(j).y * m_BoardToVrmlScale ) );
+                m_holes.AddVertex( seg, (double) hole.CPoint( j ).x * m_BoardToVrmlScale,
+                                   -( (double) hole.CPoint( j ).y * m_BoardToVrmlScale ) );
             }
 
             m_holes.EnsureWinding( seg, true );
         }
     }
 }
-
 
 
 void EXPORTER_PCB_VRML::ExportVrmlViaHoles()
@@ -843,8 +795,8 @@ void EXPORTER_PCB_VRML::ExportVrmlViaHoles()
         if( hole_radius <= 0 )
             continue;
 
-        double x    = via->GetStart().x * m_BoardToVrmlScale;
-        double y    = via->GetStart().y * m_BoardToVrmlScale;
+        double x = via->GetStart().x * m_BoardToVrmlScale;
+        double y = via->GetStart().y * m_BoardToVrmlScale;
 
         // Set the optimal number of segments to approximate a circle.
         // SetArcParams needs a count max, and the minimal and maximal length
@@ -852,16 +804,15 @@ void EXPORTER_PCB_VRML::ExportVrmlViaHoles()
         double max_error = ERR_APPROX_MAX_MM;
 
         if( m_UseInlineModelsInBrdfile )
-            max_error /= 2.54;      // The board is exported with a size reduced by 2.54
+            max_error /= 2.54; // The board is exported with a size reduced by 2.54
 
-        int nsides = GetArcToSegmentCount( via->GetDrillValue(), pcbIUScale.mmToIU( max_error ),
-                                           FULL_CIRCLE );
+        int nsides = GetArcToSegmentCount( via->GetDrillValue(), pcbIUScale.mmToIU( max_error ), FULL_CIRCLE );
 
         double minSegLength = M_PI * 2.0 * hole_radius / nsides;
-        double maxSegLength = minSegLength*2.0;
+        double maxSegLength = minSegLength * 2.0;
 
-        m_holes.SetArcParams( nsides*2, minSegLength, maxSegLength );
-        m_plated_holes.SetArcParams( nsides*2, minSegLength, maxSegLength );
+        m_holes.SetArcParams( nsides * 2, minSegLength, maxSegLength );
+        m_plated_holes.SetArcParams( nsides * 2, minSegLength, maxSegLength );
 
         m_holes.AddCircle( x, -y, hole_radius, true, true );
         m_plated_holes.AddCircle( x, -y, hole_radius, true, false );
@@ -874,11 +825,11 @@ void EXPORTER_PCB_VRML::ExportVrmlViaHoles()
 
 void EXPORTER_PCB_VRML::ExportVrmlPadHole( PAD* aPad )
 {
-    double  hole_drill_w    = (double) aPad->GetDrillSize().x * m_BoardToVrmlScale / 2.0;
-    double  hole_drill_h    = (double) aPad->GetDrillSize().y * m_BoardToVrmlScale / 2.0;
-    double  hole_drill      = std::min( hole_drill_w, hole_drill_h );
-    double  hole_x          = aPad->GetPosition().x * m_BoardToVrmlScale;
-    double  hole_y          = aPad->GetPosition().y * m_BoardToVrmlScale;
+    double hole_drill_w = (double) aPad->GetDrillSize().x * m_BoardToVrmlScale / 2.0;
+    double hole_drill_h = (double) aPad->GetDrillSize().y * m_BoardToVrmlScale / 2.0;
+    double hole_drill = std::min( hole_drill_w, hole_drill_h );
+    double hole_x = aPad->GetPosition().x * m_BoardToVrmlScale;
+    double hole_y = aPad->GetPosition().y * m_BoardToVrmlScale;
 
     // Export the hole on the edge layer
     if( hole_drill > 0 )
@@ -886,15 +837,14 @@ void EXPORTER_PCB_VRML::ExportVrmlPadHole( PAD* aPad )
         double max_error = ERR_APPROX_MAX_MM;
 
         if( m_UseInlineModelsInBrdfile )
-            max_error /= 2.54;      // The board is exported with a size reduced by 2.54
+            max_error /= 2.54; // The board is exported with a size reduced by 2.54
 
-        int nsides = GetArcToSegmentCount( hole_drill, pcbIUScale.mmToIU( max_error ),
-                                           FULL_CIRCLE );
+        int    nsides = GetArcToSegmentCount( hole_drill, pcbIUScale.mmToIU( max_error ), FULL_CIRCLE );
         double minSegLength = M_PI * hole_drill / nsides;
-        double maxSegLength = minSegLength*2.0;
+        double maxSegLength = minSegLength * 2.0;
 
-        m_holes.SetArcParams( nsides*2, minSegLength, maxSegLength );
-        m_plated_holes.SetArcParams( nsides*2, minSegLength, maxSegLength );
+        m_holes.SetArcParams( nsides * 2, minSegLength, maxSegLength );
+        m_plated_holes.SetArcParams( nsides * 2, minSegLength, maxSegLength );
 
         bool pth = false;
 
@@ -945,19 +895,16 @@ void EXPORTER_PCB_VRML::ExportVrmlPadHole( PAD* aPad )
 
             if( pth )
             {
-                m_holes.AddSlot( hole_x, -hole_y, hole_drill_w * 2.0 + PLATE_OFFSET,
-                                 hole_drill_h * 2.0 + PLATE_OFFSET,
+                m_holes.AddSlot( hole_x, -hole_y, hole_drill_w * 2.0 + PLATE_OFFSET, hole_drill_h * 2.0 + PLATE_OFFSET,
                                  aPad->GetOrientation().AsDegrees(), true, true );
 
-                m_plated_holes.AddSlot( hole_x, -hole_y,
-                                        hole_drill_w * 2.0, hole_drill_h * 2.0,
+                m_plated_holes.AddSlot( hole_x, -hole_y, hole_drill_w * 2.0, hole_drill_h * 2.0,
                                         aPad->GetOrientation().AsDegrees(), true, false );
             }
             else
             {
                 m_holes.AddSlot( hole_x, -hole_y, hole_drill_w * 2.0, hole_drill_h * 2.0,
                                  aPad->GetOrientation().AsDegrees(), true, false );
-
             }
         }
         else
@@ -972,7 +919,6 @@ void EXPORTER_PCB_VRML::ExportVrmlPadHole( PAD* aPad )
             {
                 m_holes.AddCircle( hole_x, -hole_y, hole_drill, true, false );
             }
-
         }
 
         m_holes.ResetArcParams();
@@ -1035,7 +981,7 @@ void EXPORTER_PCB_VRML::ExportVrmlFootprint( FOOTPRINT* aFootprint, std::ostream
     if( m_board->GetProject() )
     {
         std::optional<LIBRARY_TABLE_ROW*> fpRow =
-                            PROJECT_PCB::FootprintLibAdapter( m_board->GetProject() )->GetRow( libraryName );
+                PROJECT_PCB::FootprintLibAdapter( m_board->GetProject() )->GetRow( libraryName );
         if( fpRow )
             footprintBasePath = LIBRARY_MANAGER::GetFullURI( *fpRow, true );
     }
@@ -1045,18 +991,16 @@ void EXPORTER_PCB_VRML::ExportVrmlFootprint( FOOTPRINT* aFootprint, std::ostream
     for( PAD* pad : aFootprint->Pads() )
         ExportVrmlPadHole( pad );
 
-    if( !m_includeUnspecified
-        && ( !( aFootprint->GetAttributes() & ( FP_THROUGH_HOLE | FP_SMD ) ) ) )
+    if( !m_includeUnspecified && ( !( aFootprint->GetAttributes() & ( FP_THROUGH_HOLE | FP_SMD ) ) ) )
     {
         return;
     }
 
-    if( !m_includeDNP
-            && aFootprint->GetDNPForVariant( m_board ? m_board->GetCurrentVariant() : wxString() ) )
+    if( !m_includeDNP && aFootprint->GetDNPForVariant( m_board ? m_board->GetCurrentVariant() : wxString() ) )
         return;
 
     std::vector<const EMBEDDED_FILES*> embeddedFilesStack;
-    bool isFlipped = aFootprint->GetLayer() == B_Cu;
+    bool                               isFlipped = aFootprint->GetLayer() == B_Cu;
 
     // Export the object VRML model(s)
     auto sM = aFootprint->Models().begin();
@@ -1075,8 +1019,8 @@ void EXPORTER_PCB_VRML::ExportVrmlFootprint( FOOTPRINT* aFootprint, std::ostream
         embeddedFilesStack.push_back( aFootprint->GetEmbeddedFiles() );
         embeddedFilesStack.push_back( m_board->GetEmbeddedFiles() );
 
-        SGNODE* mod3d = (SGNODE*) m_Cache3Dmodels->Load( sM->m_Filename, footprintBasePath,
-                                                         std::move( embeddedFilesStack ) );
+        SGNODE* mod3d =
+                (SGNODE*) m_Cache3Dmodels->Load( sM->m_Filename, footprintBasePath, std::move( embeddedFilesStack ) );
 
         /* Calculate 3D shape rotation:
          * this is the rotation parameters, with an additional 180 deg rotation
@@ -1119,14 +1063,14 @@ void EXPORTER_PCB_VRML::ExportVrmlFootprint( FOOTPRINT* aFootprint, std::ostream
         if( isFlipped )
             offsetz = -offsetz;
         else
-            offsety = -offsety;  // In normal mode, Y axis is reversed in Pcbnew.
+            offsety = -offsety; // In normal mode, Y axis is reversed in Pcbnew.
 
         RotatePoint( &offsetx, &offsety, aFootprint->GetOrientation() );
 
         SGPOINT trans;
         trans.x = ( offsetx + aFootprint->GetPosition().x ) * m_BoardToVrmlScale + m_tx;
-        trans.y = -( offsety + aFootprint->GetPosition().y) * m_BoardToVrmlScale - m_ty;
-        trans.z = (offsetz * m_BoardToVrmlScale ) + GetLayerZ( aFootprint->GetLayer() );
+        trans.y = -( offsety + aFootprint->GetPosition().y ) * m_BoardToVrmlScale - m_ty;
+        trans.z = ( offsetz * m_BoardToVrmlScale ) + GetLayerZ( aFootprint->GetLayer() );
 
         if( m_UseInlineModelsInBrdfile )
         {
@@ -1141,8 +1085,9 @@ void EXPORTER_PCB_VRML::ExportVrmlFootprint( FOOTPRINT* aFootprint, std::ostream
 
             wxFileName srcFile = m_Cache3Dmodels->GetResolver()->ResolvePath( sM->m_Filename, footprintBasePath,
                                                                               std::move( embeddedFilesStack ) );
-            if( !srcFile.FileExists() ) {
-		// skip model where the file cannot be resolved
+            if( !srcFile.FileExists() )
+            {
+                // skip model where the file cannot be resolved
                 ++sM;
                 continue;
             }
@@ -1197,10 +1142,8 @@ void EXPORTER_PCB_VRML::ExportVrmlFootprint( FOOTPRINT* aFootprint, std::ostream
                 }
                 else
                 {
-
-                    if( ( nullptr == mod3d) ||
-                        ( !S3D::WriteVRML( dstFile.GetFullPath().ToUTF8(), true, mod3d, m_ReuseDef,
-                                         true ) ) )
+                    if( ( nullptr == mod3d )
+                        || ( !S3D::WriteVRML( dstFile.GetFullPath().ToUTF8(), true, mod3d, m_ReuseDef, true ) ) )
                     {
                         ++sM;
                         continue;
@@ -1208,26 +1151,26 @@ void EXPORTER_PCB_VRML::ExportVrmlFootprint( FOOTPRINT* aFootprint, std::ostream
                 }
             }
 
-            (*aOutputFile) << "Transform {\n";
+            ( *aOutputFile ) << "Transform {\n";
 
             // only write a rotation if it is >= 0.1 deg
             if( std::abs( rot[3] ) > 0.0001745 )
             {
-                (*aOutputFile) << "  rotation ";
-                (*aOutputFile) << rot[0] << " " << rot[1] << " " << rot[2] << " " << rot[3] << "\n";
+                ( *aOutputFile ) << "  rotation ";
+                ( *aOutputFile ) << rot[0] << " " << rot[1] << " " << rot[2] << " " << rot[3] << "\n";
             }
 
-            (*aOutputFile) << "  translation ";
-            (*aOutputFile) << trans.x << " ";
-            (*aOutputFile) << trans.y << " ";
-            (*aOutputFile) << trans.z << "\n";
+            ( *aOutputFile ) << "  translation ";
+            ( *aOutputFile ) << trans.x << " ";
+            ( *aOutputFile ) << trans.y << " ";
+            ( *aOutputFile ) << trans.z << "\n";
 
-            (*aOutputFile) << "  scale ";
-            (*aOutputFile) << sM->m_Scale.x << " ";
-            (*aOutputFile) << sM->m_Scale.y << " ";
-            (*aOutputFile) << sM->m_Scale.z << "\n";
+            ( *aOutputFile ) << "  scale ";
+            ( *aOutputFile ) << sM->m_Scale.x << " ";
+            ( *aOutputFile ) << sM->m_Scale.y << " ";
+            ( *aOutputFile ) << sM->m_Scale.z << "\n";
 
-            (*aOutputFile) << "  children [\n    Inline {\n      url \"";
+            ( *aOutputFile ) << "  children [\n    Inline {\n      url \"";
 
             if( m_UseRelPathIn3DModelFilename )
             {
@@ -1240,18 +1183,18 @@ void EXPORTER_PCB_VRML::ExportVrmlFootprint( FOOTPRINT* aFootprint, std::ostream
 
             wxString fn = dstFile.GetFullPath();
             fn.Replace( wxT( "\\" ), wxT( "/" ) );
-            (*aOutputFile) << TO_UTF8( fn ) << "\"\n    } ]\n";
-            (*aOutputFile) << "  }\n";
+            ( *aOutputFile ) << TO_UTF8( fn ) << "\"\n    } ]\n";
+            ( *aOutputFile ) << "  }\n";
 
             aOutputFile->precision( old_precision );
         }
         else
         {
-	    if( nullptr == mod3d )
-	    {
-		++sM;
-		continue;
-	    }
+            if( nullptr == mod3d )
+            {
+                ++sM;
+                continue;
+            }
 
             // The wrapper is only a handle; the node it creates stays owned by m_OutputPCB
             IFSG_TRANSFORM modelShape( m_OutputPCB.GetRawPtr() );
@@ -1272,7 +1215,6 @@ void EXPORTER_PCB_VRML::ExportVrmlFootprint( FOOTPRINT* aFootprint, std::ostream
             {
                 modelShape.AddRefNode( mod3d );
             }
-
         }
 
         ++sM;
@@ -1280,18 +1222,15 @@ void EXPORTER_PCB_VRML::ExportVrmlFootprint( FOOTPRINT* aFootprint, std::ostream
 }
 
 
-
-bool EXPORTER_PCB_VRML::ExportVRML_File( PROJECT* aProject, wxString *aMessages,
-                                         const wxString& aFullFileName, double aMMtoWRMLunit,
-                                         bool aIncludeUnspecified, bool aIncludeDNP,
-                                         bool aExport3DFiles, bool aUseRelativePaths,
-                                         const wxString& a3D_Subdir,
+bool EXPORTER_PCB_VRML::ExportVRML_File( PROJECT* aProject, wxString* aMessages, const wxString& aFullFileName,
+                                         double aMMtoWRMLunit, bool aIncludeUnspecified, bool aIncludeDNP,
+                                         bool aExport3DFiles, bool aUseRelativePaths, const wxString& a3D_Subdir,
                                          double aXRef, double aYRef )
 {
     if( aProject == nullptr )
     {
         if( aMessages )
-            *aMessages = _( "No project when exporting the VRML file");
+            *aMessages = _( "No project when exporting the VRML file" );
 
         return false;
     }
@@ -1323,7 +1262,7 @@ bool EXPORTER_PCB_VRML::ExportVRML_File( PROJECT* aProject, wxString *aMessages,
         SetOffset( -aXRef, aYRef );
     }
 
-    bool              success  = true;
+    bool success = true;
 
     try
     {
@@ -1365,20 +1304,16 @@ bool EXPORTER_PCB_VRML::ExportVRML_File( PROJECT* aProject, wxString *aMessages,
     return success;
 }
 
-bool PCB_EDIT_FRAME::ExportVRML_File( const wxString& aFullFileName, double aMMtoWRMLunit,
-                                      bool aIncludeUnspecified, bool aIncludeDNP,
-                                      bool aExport3DFiles, bool aUseRelativePaths,
-                                      const wxString& a3D_Subdir,
-                                      double aXRef, double aYRef )
+bool PCB_EDIT_FRAME::ExportVRML_File( const wxString& aFullFileName, double aMMtoWRMLunit, bool aIncludeUnspecified,
+                                      bool aIncludeDNP, bool aExport3DFiles, bool aUseRelativePaths,
+                                      const wxString& a3D_Subdir, double aXRef, double aYRef )
 {
-    bool     success;
-    wxString msgs;
+    bool          success;
+    wxString      msgs;
     EXPORTER_VRML model3d( GetBoard() );
 
-    success = model3d.ExportVRML_File( &Prj(), &msgs, aFullFileName, aMMtoWRMLunit,
-                                       aIncludeUnspecified, aIncludeDNP,
-                                       aExport3DFiles, aUseRelativePaths,
-                                       a3D_Subdir, aXRef, aYRef );
+    success = model3d.ExportVRML_File( &Prj(), &msgs, aFullFileName, aMMtoWRMLunit, aIncludeUnspecified, aIncludeDNP,
+                                       aExport3DFiles, aUseRelativePaths, a3D_Subdir, aXRef, aYRef );
 
     if( !msgs.IsEmpty() )
         wxMessageBox( msgs );
@@ -1409,7 +1344,7 @@ void EXPORTER_PCB_VRML::ExportFp3DModelsAsLinkedFile( const wxString& aFullFileN
 
     // Begin with the usual VRML boilerplate
     wxString fn = aFullFileName;
-    fn.Replace( wxT( "\\" ) , wxT( "/" ) );
+    fn.Replace( wxT( "\\" ), wxT( "/" ) );
     output_file << "#VRML V2.0 utf8\n";
     output_file << "WorldInfo {\n";
     output_file << "  title \"" << TO_UTF8( fn ) << " - Generated by Pcbnew\"\n";
@@ -1445,7 +1380,7 @@ SGNODE* EXPORTER_PCB_VRML::getSGColor( VRML_COLOR_INDEX colorIdx )
         return m_sgmaterial[colorIdx];
 
     IFSG_APPEARANCE vcolor( (SGNODE*) nullptr );
-    VRML_COLOR* cp = &vrml_colors_list[colorIdx];
+    VRML_COLOR*     cp = &vrml_colors_list[colorIdx];
 
     vcolor.SetSpecular( cp->spec_red, cp->spec_grn, cp->spec_blu );
     vcolor.SetDiffuse( cp->diffuse_red, cp->diffuse_grn, cp->diffuse_blu );
@@ -1461,11 +1396,11 @@ SGNODE* EXPORTER_PCB_VRML::getSGColor( VRML_COLOR_INDEX colorIdx )
 }
 
 
-void EXPORTER_PCB_VRML::create_vrml_plane( IFSG_TRANSFORM& PcbOutput, VRML_COLOR_INDEX colorID,
-                                           VRML_LAYER* layer, double top_z, bool aTopPlane )
+void EXPORTER_PCB_VRML::create_vrml_plane( IFSG_TRANSFORM& PcbOutput, VRML_COLOR_INDEX colorID, VRML_LAYER* layer,
+                                           double top_z, bool aTopPlane )
 {
-    std::vector< double > vertices;
-    std::vector< int > idxPlane;
+    std::vector<double> vertices;
+    std::vector<int>    idxPlane;
 
     if( !( *layer ).Get2DTriangles( vertices, idxPlane, top_z, aTopPlane ) )
     {
@@ -1478,22 +1413,22 @@ void EXPORTER_PCB_VRML::create_vrml_plane( IFSG_TRANSFORM& PcbOutput, VRML_COLOR
                                    "list)" ) );
     }
 
-    std::vector< SGPOINT > vlist;
-    size_t nvert = vertices.size() / 3;
-    size_t j = 0;
+    std::vector<SGPOINT> vlist;
+    size_t               nvert = vertices.size() / 3;
+    size_t               j = 0;
 
-    for( size_t i = 0; i < nvert; ++i, j+= 3 )
-        vlist.emplace_back( vertices[j], vertices[j+1], vertices[j+2] );
+    for( size_t i = 0; i < nvert; ++i, j += 3 )
+        vlist.emplace_back( vertices[j], vertices[j + 1], vertices[j + 2] );
 
     // create the intermediate scenegraph
-    IFSG_TRANSFORM tx0( PcbOutput.GetRawPtr() );    // tx0 = Transform for this outline
-    IFSG_SHAPE shape( tx0 );    // shape will hold (a) all vertices and (b) a local list of normals
-    IFSG_FACESET face( shape );         // this face shall represent the top and bottom planes
-    IFSG_COORDS cp( face );             // coordinates for all faces
+    IFSG_TRANSFORM tx0( PcbOutput.GetRawPtr() ); // tx0 = Transform for this outline
+    IFSG_SHAPE     shape( tx0 );                 // shape will hold (a) all vertices and (b) a local list of normals
+    IFSG_FACESET   face( shape );                // this face shall represent the top and bottom planes
+    IFSG_COORDS    cp( face );                   // coordinates for all faces
     cp.SetCoordsList( nvert, &vlist[0] );
-    IFSG_COORDINDEX coordIdx( face );   // coordinate indices for top and bottom planes only
+    IFSG_COORDINDEX coordIdx( face ); // coordinate indices for top and bottom planes only
     coordIdx.SetIndices( idxPlane.size(), &idxPlane[0] );
-    IFSG_NORMALS norms( face );         // normals for the top and bottom planes
+    IFSG_NORMALS norms( face ); // normals for the top and bottom planes
 
     // set the normals
     if( aTopPlane )
@@ -1520,12 +1455,12 @@ void EXPORTER_PCB_VRML::create_vrml_plane( IFSG_TRANSFORM& PcbOutput, VRML_COLOR
 }
 
 
-void EXPORTER_PCB_VRML::create_vrml_shell( IFSG_TRANSFORM& PcbOutput, VRML_COLOR_INDEX colorID,
-                                           VRML_LAYER* layer, double top_z, double bottom_z )
+void EXPORTER_PCB_VRML::create_vrml_shell( IFSG_TRANSFORM& PcbOutput, VRML_COLOR_INDEX colorID, VRML_LAYER* layer,
+                                           double top_z, double bottom_z )
 {
-    std::vector< double > vertices;
-    std::vector< int > idxPlane;
-    std::vector< int > idxSide;
+    std::vector<double> vertices;
+    std::vector<int>    idxPlane;
+    std::vector<int>    idxSide;
 
     if( top_z < bottom_z )
     {
@@ -1534,8 +1469,8 @@ void EXPORTER_PCB_VRML::create_vrml_shell( IFSG_TRANSFORM& PcbOutput, VRML_COLOR
         bottom_z = tmp;
     }
 
-    if( !( *layer ).Get3DTriangles( vertices, idxPlane, idxSide, top_z, bottom_z )
-            || idxPlane.empty() || idxSide.empty() )
+    if( !( *layer ).Get3DTriangles( vertices, idxPlane, idxSide, top_z, bottom_z ) || idxPlane.empty()
+        || idxSide.empty() )
     {
         return;
     }
@@ -1546,22 +1481,22 @@ void EXPORTER_PCB_VRML::create_vrml_shell( IFSG_TRANSFORM& PcbOutput, VRML_COLOR
                                    "triangle list)" ) );
     }
 
-    std::vector< SGPOINT > vlist;
-    size_t nvert = vertices.size() / 3;
-    size_t j = 0;
+    std::vector<SGPOINT> vlist;
+    size_t               nvert = vertices.size() / 3;
+    size_t               j = 0;
 
-    for( size_t i = 0; i < nvert; ++i, j+= 3 )
-        vlist.emplace_back( vertices[j], vertices[j+1], vertices[j+2] );
+    for( size_t i = 0; i < nvert; ++i, j += 3 )
+        vlist.emplace_back( vertices[j], vertices[j + 1], vertices[j + 2] );
 
     // create the intermediate scenegraph
-    IFSG_TRANSFORM tx0( PcbOutput.GetRawPtr() );    // tx0 = Transform for this outline
-    IFSG_SHAPE shape( tx0 );    // shape will hold (a) all vertices and (b) a local list of normals
-    IFSG_FACESET face( shape );         // this face shall represent the top and bottom planes
-    IFSG_COORDS cp( face );             // coordinates for all faces
+    IFSG_TRANSFORM tx0( PcbOutput.GetRawPtr() ); // tx0 = Transform for this outline
+    IFSG_SHAPE     shape( tx0 );                 // shape will hold (a) all vertices and (b) a local list of normals
+    IFSG_FACESET   face( shape );                // this face shall represent the top and bottom planes
+    IFSG_COORDS    cp( face );                   // coordinates for all faces
     cp.SetCoordsList( nvert, &vlist[0] );
-    IFSG_COORDINDEX coordIdx( face );   // coordinate indices for top and bottom planes only
+    IFSG_COORDINDEX coordIdx( face ); // coordinate indices for top and bottom planes only
     coordIdx.SetIndices( idxPlane.size(), &idxPlane[0] );
-    IFSG_NORMALS norms( face );         // normals for the top and bottom planes
+    IFSG_NORMALS norms( face ); // normals for the top and bottom planes
 
     // number of TOP (and bottom) vertices
     j = nvert / 2;
@@ -1588,18 +1523,18 @@ void EXPORTER_PCB_VRML::create_vrml_shell( IFSG_TRANSFORM& PcbOutput, VRML_COLOR
     // create a second shape describing the vertical walls of the extrusion
     // using per-vertex-per-face-normals
     shape.NewNode( tx0 );
-    shape.AddRefNode( modelColor );    // set the color to be the same as the top/bottom
+    shape.AddRefNode( modelColor ); // set the color to be the same as the top/bottom
     face.NewNode( shape );
-    cp.NewNode( face );               // new vertex list
-    norms.NewNode( face );            // new normals list
-    coordIdx.NewNode( face );         // new index list
+    cp.NewNode( face );       // new vertex list
+    norms.NewNode( face );    // new normals list
+    coordIdx.NewNode( face ); // new index list
 
     // populate the new per-face vertex list and its indices and normals
-    std::vector< int >::iterator sI = idxSide.begin();
-    std::vector< int >::iterator eI = idxSide.end();
+    std::vector<int>::iterator sI = idxSide.begin();
+    std::vector<int>::iterator eI = idxSide.end();
 
-    size_t sidx = 0;    // index to the new coord set
-    SGPOINT p1, p2, p3;
+    size_t   sidx = 0; // index to the new coord set
+    SGPOINT  p1, p2, p3;
     SGVECTOR vnorm;
 
     while( sI != eI )
@@ -1621,11 +1556,11 @@ void EXPORTER_PCB_VRML::create_vrml_shell( IFSG_TRANSFORM& PcbOutput, VRML_COLOR
         norms.AddNormal( vnorm );
         norms.AddNormal( vnorm );
 
-        coordIdx.AddIndex( (int)sidx );
+        coordIdx.AddIndex( (int) sidx );
         ++sidx;
-        coordIdx.AddIndex( (int)sidx );
+        coordIdx.AddIndex( (int) sidx );
         ++sidx;
-        coordIdx.AddIndex( (int)sidx );
+        coordIdx.AddIndex( (int) sidx );
         ++sidx;
     }
 }

@@ -26,8 +26,8 @@
 #include "cylinder_3d.h"
 
 
-CYLINDER::CYLINDER( SFVEC2F aCenterPoint, float aZmin, float aZmax, float aRadius )
-        : OBJECT_3D( OBJECT_3D_TYPE::CYLINDER )
+CYLINDER::CYLINDER( SFVEC2F aCenterPoint, float aZmin, float aZmax, float aRadius ) :
+        OBJECT_3D( OBJECT_3D_TYPE::CYLINDER )
 {
     m_center = aCenterPoint;
     m_radius_squared = aRadius * aRadius;
@@ -49,10 +49,8 @@ bool CYLINDER::Intersect( const RAY& aRay, HITINFO& aHitInfo ) const
 
     const double p_dot_p = OCx_Start * OCx_Start + OCy_Start * OCy_Start;
 
-    const double a = (double)aRay.m_Dir.x * (double)aRay.m_Dir.x +
-                     (double)aRay.m_Dir.y * (double)aRay.m_Dir.y;
-    const double b = (double)aRay.m_Dir.x * (double)OCx_Start +
-                     (double)aRay.m_Dir.y * (double)OCy_Start;
+    const double a = (double) aRay.m_Dir.x * (double) aRay.m_Dir.x + (double) aRay.m_Dir.y * (double) aRay.m_Dir.y;
+    const double b = (double) aRay.m_Dir.x * (double) OCx_Start + (double) aRay.m_Dir.y * (double) OCy_Start;
     const double c = p_dot_p - m_radius_squared;
 
     const float delta = (float) ( b * b - a * c );
@@ -64,7 +62,7 @@ bool CYLINDER::Intersect( const RAY& aRay, HITINFO& aHitInfo ) const
         const float inv_a = 1.0 / a;
 
         const float sdelta = sqrtf( delta );
-        const float t = (-b - sdelta) * inv_a;
+        const float t = ( -b - sdelta ) * inv_a;
         const float z = aRay.m_Origin.z + t * aRay.m_Dir.z;
 
         if( ( z >= m_bbox.Min().z ) && ( z <= m_bbox.Max().z ) )
@@ -78,7 +76,7 @@ bool CYLINDER::Intersect( const RAY& aRay, HITINFO& aHitInfo ) const
 
         if( !hitResult )
         {
-            const float t1 = (-b + sdelta) * inv_a;
+            const float t1 = ( -b + sdelta ) * inv_a;
             const float z1 = aRay.m_Origin.z + t1 * aRay.m_Dir.z;
 
             if( ( z1 > m_bbox.Min().z ) && ( z1 < m_bbox.Max().z ) )
@@ -110,7 +108,7 @@ bool CYLINDER::Intersect( const RAY& aRay, HITINFO& aHitInfo ) const
 }
 
 
-bool CYLINDER::IntersectP(const RAY& aRay , float aMaxDistance ) const
+bool CYLINDER::IntersectP( const RAY& aRay, float aMaxDistance ) const
 {
     // Based on: http://www.cs.utah.edu/~lha/Code%206620%20/Ray4/Cylinder.cpp
     // Ray-sphere intersection: geometric
@@ -119,10 +117,8 @@ bool CYLINDER::IntersectP(const RAY& aRay , float aMaxDistance ) const
 
     const double p_dot_p = OCx_Start * OCx_Start + OCy_Start * OCy_Start;
 
-    const double a = (double)aRay.m_Dir.x * (double)aRay.m_Dir.x +
-                     (double)aRay.m_Dir.y * (double)aRay.m_Dir.y;
-    const double b = (double)aRay.m_Dir.x * (double)OCx_Start +
-                     (double)aRay.m_Dir.y * (double)OCy_Start;
+    const double a = (double) aRay.m_Dir.x * (double) aRay.m_Dir.x + (double) aRay.m_Dir.y * (double) aRay.m_Dir.y;
+    const double b = (double) aRay.m_Dir.x * (double) OCx_Start + (double) aRay.m_Dir.y * (double) OCy_Start;
     const double c = p_dot_p - m_radius_squared;
 
     const float delta = (float) ( b * b - a * c );

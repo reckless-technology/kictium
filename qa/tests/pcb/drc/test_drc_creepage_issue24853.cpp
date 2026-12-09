@@ -109,8 +109,7 @@ BOOST_FIXTURE_TEST_CASE( CreepageRuleAreaConditionIssue24853, DRC_CREEPAGE_RULE_
 
     bds.m_DRCEngine->ClearViolationHandler();
 
-    BOOST_TEST_MESSAGE( wxString::Format( "Found %d creepage violations",
-                                          (int) creepageViolations.size() ) );
+    BOOST_TEST_MESSAGE( wxString::Format( "Found %d creepage violations", (int) creepageViolations.size() ) );
 
     for( const ViolationInfo& vi : creepageViolations )
         BOOST_TEST_MESSAGE( wxString::Format( "  layer=%d rule=%s", vi.layer, vi.rule ) );
@@ -126,9 +125,9 @@ BOOST_FIXTURE_TEST_CASE( CreepageRuleAreaConditionIssue24853, DRC_CREEPAGE_RULE_
     for( const ViolationInfo& vi : creepageViolations )
     {
         BOOST_CHECK_MESSAGE( vi.rule == wxT( "creep" ),
-                wxString::Format( "Creepage violation resolved from rule '%s'; the conductors are "
-                                  "inside 'forcreepage' so it must resolve from 'creep'. Rule-area "
-                                  "conditions are being ignored for creepage.",
-                                  vi.rule ) );
+                             wxString::Format( "Creepage violation resolved from rule '%s'; the conductors are "
+                                               "inside 'forcreepage' so it must resolve from 'creep'. Rule-area "
+                                               "conditions are being ignored for creepage.",
+                                               vi.rule ) );
     }
 }

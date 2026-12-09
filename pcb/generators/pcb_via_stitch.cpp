@@ -72,8 +72,8 @@ const wxString PCB_VIA_STITCH::GENERATOR_TYPE = wxS( "via_stitch" );
 
 const std::vector<VECTOR2D>& PCB_VIA_STITCH::bakedPoissonTile()
 {
-    static const std::vector<VECTOR2D> samples = POISSON_DISK::ToroidalUnitTile(
-            1.0 / POISSON_TILE_PITCHES, POISSON_TILE_SEED );
+    static const std::vector<VECTOR2D> samples =
+            POISSON_DISK::ToroidalUnitTile( 1.0 / POISSON_TILE_PITCHES, POISSON_TILE_SEED );
     return samples;
 }
 
@@ -204,7 +204,7 @@ void PCB_VIA_STITCH::ViewDraw( int aLayer, KIGFX::VIEW* aView ) const
     const KIGFX::COLOR4D    borderColor = settings->GetColor( this, LAYER_VIA_STITCHING );
 
     const SHAPE_LINE_CHAIN& outline = m_outline.COutline( 0 );
-    const int               n       = outline.PointCount();
+    const int               n = outline.PointCount();
 
     gal->SetIsFill( false );
     gal->SetIsStroke( true );
@@ -213,7 +213,7 @@ void PCB_VIA_STITCH::ViewDraw( int aLayer, KIGFX::VIEW* aView ) const
     gal->DrawPolyline( outline );
 
     const double tickSpacing = pcbIUScale.mmToIU( 2.0 );
-    const double tickLength  = pcbIUScale.mmToIU( 0.5 );
+    const double tickLength = pcbIUScale.mmToIU( 0.5 );
 
     // Approximate centroid — used to resolve which perpendicular direction is inward
     // regardless of polygon winding order.
@@ -242,11 +242,11 @@ void PCB_VIA_STITCH::ViewDraw( int aLayer, KIGFX::VIEW* aView ) const
         const VECTOR2D edgeDir = edgeVec / edgeLen;
 
         // Pick the perpendicular that points toward the centroid
-        const VECTOR2D edgeMid  = ( p1 + p2 ) / 2.0;
-        const VECTOR2D perp     = VECTOR2D( -edgeDir.y, edgeDir.x );
-        const VECTOR2D toCentr  = centroid - edgeMid;
+        const VECTOR2D edgeMid = ( p1 + p2 ) / 2.0;
+        const VECTOR2D perp = VECTOR2D( -edgeDir.y, edgeDir.x );
+        const VECTOR2D toCentr = centroid - edgeMid;
         const bool     perpToward = ( perp.x * toCentr.x + perp.y * toCentr.y >= 0.0 );
-        const VECTOR2D inward     = perpToward ? perp : VECTOR2D( -perp.x, -perp.y );
+        const VECTOR2D inward = perpToward ? perp : VECTOR2D( -perp.x, -perp.y );
 
         for( double t = tickSpacing; t < edgeLen; t += tickSpacing )
         {
@@ -320,8 +320,9 @@ void PCB_VIA_STITCH::EditStart( GENERATOR_TOOL* aTool [[maybe_unused]], BOARD* a
 int PCB_VIA_STITCH::defaultPitch( const BOARD* aBoard ) const
 {
     int mm2 = pcbIUScale.mmToIU( 2.0 );
-    int viaSize = m_viaTemplate->GetWidth( PADSTACK::TEMP_ALL_LAYERS ) > 0 ? m_viaTemplate->GetWidth( PADSTACK::TEMP_ALL_LAYERS )
-                                                : defaultViaSize( aBoard );
+    int viaSize = m_viaTemplate->GetWidth( PADSTACK::TEMP_ALL_LAYERS ) > 0
+                          ? m_viaTemplate->GetWidth( PADSTACK::TEMP_ALL_LAYERS )
+                          : defaultViaSize( aBoard );
     int pitch = std::max( mm2, viaSize * 2 );
     return pitch;
 }
@@ -404,13 +405,13 @@ bool PCB_VIA_STITCH::Update( GENERATOR_TOOL* aTool [[maybe_unused]], BOARD* aBoa
                 // computing the origin offset or the whole grid re-anchors half a pitch off.
                 // (p.y - offsetY) is an exact multiple of the pitch, so this row index matches
                 // what cellForPosition()/positionForCell() will derive after the re-anchor.
-                int row    = ( p.y - offsetY ) / detectPitch;
-                int xShift = ( m_layout == PCB_VIA_STITCH_LAYOUT::STAGGERED
-                               && ( ( row % 2 + 2 ) % 2 != 0 ) ) ? detectPitch / 2 : 0;
+                int row = ( p.y - offsetY ) / detectPitch;
+                int xShift = ( m_layout == PCB_VIA_STITCH_LAYOUT::STAGGERED && ( ( row % 2 + 2 ) % 2 != 0 ) )
+                                     ? detectPitch / 2
+                                     : 0;
 
                 m_originOffset =
-                        VECTOR2I( ( ( ( p.x - xShift ) % detectPitch ) + detectPitch ) % detectPitch,
-                                  offsetY );
+                        VECTOR2I( ( ( ( p.x - xShift ) % detectPitch ) + detectPitch ) % detectPitch, offsetY );
                 break;
             }
         }
@@ -428,13 +429,12 @@ bool PCB_VIA_STITCH::Update( GENERATOR_TOOL* aTool [[maybe_unused]], BOARD* aBoa
 
     bool changed = false;
 
-    auto removeVia =
-            [&]( PCB_VIA* aVia )
-            {
-                RemoveItem( aVia );
-                m_pendingRemovals.insert( aVia );
-                changed = true;
-            };
+    auto removeVia = [&]( PCB_VIA* aVia )
+    {
+        RemoveItem( aVia );
+        m_pendingRemovals.insert( aVia );
+        changed = true;
+    };
 
     if( m_outline.IsEmpty() )
     {
@@ -460,27 +460,25 @@ bool PCB_VIA_STITCH::Update( GENERATOR_TOOL* aTool [[maybe_unused]], BOARD* aBoa
     // Guard mode currently has to exclude by a proximity heuristic since we aren't using a grid.
     const int64_t guardExcludeRadiusSq = ( (int64_t) pitch / 4 ) * ( pitch / 4 );
 
-    auto isExcluded =
-            [&]( const VECTOR2I& cell ) -> bool
+    auto isExcluded = [&]( const VECTOR2I& cell ) -> bool
+    {
+        // Guard vias are walked along the guarded net's envelope, so a stored position
+        // will rarely land exactly on a regenerated via.  Match by proximity instead.
+        if( m_mode == PCB_VIA_STITCH_MODE::GUARD )
+        {
+            for( const VECTOR2I& excluded : m_excludedPositions )
             {
-                // Guard vias are walked along the guarded net's envelope, so a stored position
-                // will rarely land exactly on a regenerated via.  Match by proximity instead.
-                if( m_mode == PCB_VIA_STITCH_MODE::GUARD )
-                {
-                    for( const VECTOR2I& excluded : m_excludedPositions )
-                    {
-                        VECTOR2I d = excluded - cell;
+                VECTOR2I d = excluded - cell;
 
-                        if( (int64_t) d.x * d.x + (int64_t) d.y * d.y < guardExcludeRadiusSq )
-                            return true;
-                    }
+                if( (int64_t) d.x * d.x + (int64_t) d.y * d.y < guardExcludeRadiusSq )
+                    return true;
+            }
 
-                    return false;
-                }
+            return false;
+        }
 
-                return usesGridCells() ? m_excludedCells.count( cell ) > 0
-                                       : m_excludedPositions.count( cell ) > 0;
-            };
+        return usesGridCells() ? m_excludedCells.count( cell ) > 0 : m_excludedPositions.count( cell ) > 0;
+    };
 
     // Get the new list of desired via cells
     std::map<VECTOR2I, VECTOR2I> desired;
@@ -520,19 +518,15 @@ bool PCB_VIA_STITCH::Update( GENERATOR_TOOL* aTool [[maybe_unused]], BOARD* aBoa
     if( m_netCode )
         ref->SetNetCode( m_netCode );
 
-    auto matchesRef =
-            [&]( const PCB_VIA* aVia ) -> bool
-            {
-                // The padstack carries size, drill, layer span, mask/paste attributes,
-                // backdrill and post-machining.  That covers everything the via dialog
-                // can edit except the net and teardrop settings, checked separately.
-                return aVia->GetPosition() == ref->GetPosition()
-                        && aVia->GetLayer() == ref->GetLayer()
-                        && aVia->GetViaType() == ref->GetViaType()
-                        && aVia->Padstack() == ref->Padstack()
-                        && aVia->GetNetCode() == ref->GetNetCode()
-                        && aVia->GetTeardropParams() == ref->GetTeardropParams();
-            };
+    auto matchesRef = [&]( const PCB_VIA* aVia ) -> bool
+    {
+        // The padstack carries size, drill, layer span, mask/paste attributes,
+        // backdrill and post-machining.  That covers everything the via dialog
+        // can edit except the net and teardrop settings, checked separately.
+        return aVia->GetPosition() == ref->GetPosition() && aVia->GetLayer() == ref->GetLayer()
+               && aVia->GetViaType() == ref->GetViaType() && aVia->Padstack() == ref->Padstack()
+               && aVia->GetNetCode() == ref->GetNetCode() && aVia->GetTeardropParams() == ref->GetTeardropParams();
+    };
 
     for( const auto& [cell, pt] : desired )
     {
@@ -545,7 +539,7 @@ bool PCB_VIA_STITCH::Update( GENERATOR_TOOL* aTool [[maybe_unused]], BOARD* aBoa
             ref->SetPosition( pt );
 
             if( matchesRef( via ) )
-                continue;   // unchanged — no commit entry, UUID preserved
+                continue; // unchanged — no commit entry, UUID preserved
 
             // Just nudge the via
             ref->SetPosition( via->GetPosition() );
@@ -843,7 +837,8 @@ bool PCB_VIA_STITCH::Deserialize( const google::protobuf::Any& aContainer )
 }
 
 
-void PCB_VIA_STITCH::EditFinish( GENERATOR_TOOL* aTool [[maybe_unused]], BOARD* aBoard [[maybe_unused]], BOARD_COMMIT* aCommit )
+void PCB_VIA_STITCH::EditFinish( GENERATOR_TOOL* aTool [[maybe_unused]], BOARD* aBoard [[maybe_unused]],
+                                 BOARD_COMMIT* aCommit )
 {
     if( !( GetFlags() & IN_EDIT ) )
         return;
@@ -862,7 +857,8 @@ void PCB_VIA_STITCH::EditFinish( GENERATOR_TOOL* aTool [[maybe_unused]], BOARD* 
 }
 
 
-void PCB_VIA_STITCH::EditCancel( GENERATOR_TOOL* aTool [[maybe_unused]], BOARD* aBoard [[maybe_unused]], BOARD_COMMIT* aCommit [[maybe_unused]] )
+void PCB_VIA_STITCH::EditCancel( GENERATOR_TOOL* aTool [[maybe_unused]], BOARD* aBoard [[maybe_unused]],
+                                 BOARD_COMMIT* aCommit [[maybe_unused]] )
 {
     if( !( GetFlags() & IN_EDIT ) )
         return;
@@ -890,7 +886,8 @@ ACTION_MENU* PCB_VIA_STITCH::GetChildContextMenu( TOOL_INTERACTIVE* aTool ) cons
 }
 
 
-void PCB_VIA_STITCH::Remove( GENERATOR_TOOL* aTool [[maybe_unused]], BOARD* aBoard [[maybe_unused]], BOARD_COMMIT* aCommit )
+void PCB_VIA_STITCH::Remove( GENERATOR_TOOL* aTool [[maybe_unused]], BOARD* aBoard [[maybe_unused]],
+                             BOARD_COMMIT* aCommit )
 {
     if( !aCommit )
         return;
@@ -924,9 +921,7 @@ VECTOR2I PCB_VIA_STITCH::cellForPosition( const VECTOR2I& aPos ) const
         return aPos;
 
     int row = roundDiv( aPos.y - m_originOffset.y, pitch );
-    int xShift = ( m_layout == PCB_VIA_STITCH_LAYOUT::STAGGERED && ( ( row % 2 + 2 ) % 2 != 0 ) )
-                         ? pitch / 2
-                         : 0;
+    int xShift = ( m_layout == PCB_VIA_STITCH_LAYOUT::STAGGERED && ( ( row % 2 + 2 ) % 2 != 0 ) ) ? pitch / 2 : 0;
     int col = roundDiv( aPos.x - m_originOffset.x - xShift, pitch );
 
     return VECTOR2I( col, row );
@@ -938,11 +933,8 @@ VECTOR2I PCB_VIA_STITCH::positionForCell( const VECTOR2I& aCell, int aPitch ) co
     if( !usesGridCells() )
         return aCell;
 
-    int xShift = ( m_layout == PCB_VIA_STITCH_LAYOUT::STAGGERED && ( ( aCell.y % 2 + 2 ) % 2 != 0 ) )
-                         ? aPitch / 2
-                         : 0;
-    return VECTOR2I( aCell.x * aPitch + m_originOffset.x + xShift,
-                     aCell.y * aPitch + m_originOffset.y );
+    int xShift = ( m_layout == PCB_VIA_STITCH_LAYOUT::STAGGERED && ( ( aCell.y % 2 + 2 ) % 2 != 0 ) ) ? aPitch / 2 : 0;
+    return VECTOR2I( aCell.x * aPitch + m_originOffset.x + xShift, aCell.y * aPitch + m_originOffset.y );
 }
 
 
@@ -1024,7 +1016,7 @@ std::set<VECTOR2I> PCB_VIA_STITCH::buildPlacementCells( BOARD* aBoard ) const
 
     // Extract the via copper layers, the layer stack may contain the mask layers
     LSET boardCopperLayers = LSET::AllCuMask( aBoard->GetCopperLayerCount() );
-    LSET viaCopperLayers   = m_viaTemplate->GetLayerSet() & boardCopperLayers;
+    LSET viaCopperLayers = m_viaTemplate->GetLayerSet() & boardCopperLayers;
 
     // Filter down to just those via layers that actually have same-net copper on them.
     std::vector<const SHAPE_POLY_SET*> viaLayerFills;
@@ -1041,7 +1033,7 @@ std::set<VECTOR2I> PCB_VIA_STITCH::buildPlacementCells( BOARD* aBoard ) const
     if( viaLayerFills.size() < 2 )
         return cells;
 
-    // Now build the region where a via would stitch at least two layers together. 
+    // Now build the region where a via would stitch at least two layers together.
     SHAPE_POLY_SET allowedRegion;
     SHAPE_POLY_SET coveredSoFar = *viaLayerFills[0];
 
@@ -1103,66 +1095,57 @@ std::set<VECTOR2I> PCB_VIA_STITCH::buildPlacementCells( BOARD* aBoard ) const
 
     SHAPE_POLY_SET obstacles;
 
-    int viaDrill = m_viaTemplate->GetDrillValue() > 0 ? m_viaTemplate->GetDrillValue()
-                                                      : defaultViaDrill( aBoard );
+    int viaDrill = m_viaTemplate->GetDrillValue() > 0 ? m_viaTemplate->GetDrillValue() : defaultViaDrill( aBoard );
 
-    auto evalConstraint =
-            [&]( DRC_CONSTRAINT_T aType, BOARD_ITEM* aOther, PCB_LAYER_ID aLayer ) -> int
-            {
-                if( !drcEngine )
-                    return 0;
+    auto evalConstraint = [&]( DRC_CONSTRAINT_T aType, BOARD_ITEM* aOther, PCB_LAYER_ID aLayer ) -> int
+    {
+        if( !drcEngine )
+            return 0;
 
-                DRC_CONSTRAINT constraint =
-                        drcEngine->EvalRules( aType, probe.get(), aOther, aLayer );
-                return constraint.GetValue().Min();
-            };
+        DRC_CONSTRAINT constraint = drcEngine->EvalRules( aType, probe.get(), aOther, aLayer );
+        return constraint.GetValue().Min();
+    };
 
-    auto isSameNet =
-            [&]( BOARD_ITEM* aOther ) -> bool
-            {
-                BOARD_CONNECTED_ITEM* cItem = dynamic_cast<BOARD_CONNECTED_ITEM*>( aOther );
-                return cItem && cItem->GetNetCode() == GetNetCode();
-            };
+    auto isSameNet = [&]( BOARD_ITEM* aOther ) -> bool
+    {
+        BOARD_CONNECTED_ITEM* cItem = dynamic_cast<BOARD_CONNECTED_ITEM*>( aOther );
+        return cItem && cItem->GetNetCode() == GetNetCode();
+    };
 
     // Drilled holes are obstacles as we need to respect the hole to hole constraint
     std::set<BOARD_ITEM*> holeSeen;
 
-    auto addHoleObstacle =
-            [&]( BOARD_ITEM* aOther, PCB_LAYER_ID aLayer )
-            {
-                if( !aOther->HasHole() || !holeSeen.insert( aOther ).second )
-                    return;
+    auto addHoleObstacle = [&]( BOARD_ITEM* aOther, PCB_LAYER_ID aLayer )
+    {
+        if( !aOther->HasHole() || !holeSeen.insert( aOther ).second )
+            return;
 
-                std::shared_ptr<SHAPE> holeShape = aOther->GetEffectiveHoleShape();
+        std::shared_ptr<SHAPE> holeShape = aOther->GetEffectiveHoleShape();
 
-                if( !holeShape )
-                    return;
+        if( !holeShape )
+            return;
 
-                int margin = viaDrill / 2
-                             + evalConstraint( HOLE_TO_HOLE_CONSTRAINT, aOther, UNDEFINED_LAYER );
+        int margin = viaDrill / 2 + evalConstraint( HOLE_TO_HOLE_CONSTRAINT, aOther, UNDEFINED_LAYER );
 
-                if( !isSameNet( aOther ) )
-                {
-                    margin = std::max( margin,
-                                       viaSize / 2 + evalConstraint( HOLE_CLEARANCE_CONSTRAINT,
-                                                                     aOther, aLayer ) );
-                }
+        if( !isSameNet( aOther ) )
+        {
+            margin = std::max( margin, viaSize / 2 + evalConstraint( HOLE_CLEARANCE_CONSTRAINT, aOther, aLayer ) );
+        }
 
-                // Only a pad's rectangular hole is not a segment
-                if( holeShape->Type() != SH_SEGMENT )
-                {
-                    if( PAD* pad = dynamic_cast<PAD*>( aOther ) )
-                        pad->TransformHoleToPolygon( obstacles, margin, polyApproxError, ERROR_OUTSIDE );
+        // Only a pad's rectangular hole is not a segment
+        if( holeShape->Type() != SH_SEGMENT )
+        {
+            if( PAD* pad = dynamic_cast<PAD*>( aOther ) )
+                pad->TransformHoleToPolygon( obstacles, margin, polyApproxError, ERROR_OUTSIDE );
 
-                    return;
-                }
+            return;
+        }
 
-                const SHAPE_SEGMENT* hole = static_cast<const SHAPE_SEGMENT*>( holeShape.get() );
+        const SHAPE_SEGMENT* hole = static_cast<const SHAPE_SEGMENT*>( holeShape.get() );
 
-                TransformOvalToPolygon( obstacles, hole->GetSeg().A, hole->GetSeg().B,
-                                        hole->GetWidth() + 2 * margin, polyApproxError,
-                                        ERROR_OUTSIDE );
-            };
+        TransformOvalToPolygon( obstacles, hole->GetSeg().A, hole->GetSeg().B, hole->GetWidth() + 2 * margin,
+                                polyApproxError, ERROR_OUTSIDE );
+    };
 
     SHAPE_RECT queryRect( queryBBox.GetPosition(), queryBBox.GetWidth(), queryBBox.GetHeight() );
 
@@ -1170,65 +1153,59 @@ std::set<VECTOR2I> PCB_VIA_STITCH::buildPlacementCells( BOARD* aBoard ) const
     {
         std::set<BOARD_ITEM*> seen;
 
-        auto enumerate =
-                [&]( BOARD_ITEM* aOther ) -> bool
-                {
-                    if( !seen.insert( aOther ).second )
-                        return false;
+        auto enumerate = [&]( BOARD_ITEM* aOther ) -> bool
+        {
+            if( !seen.insert( aOther ).second )
+                return false;
 
-                    // Our own children are regenerated along with us and must not block
-                    // their own cells.
-                    if( aOther->GetParentGroup() == static_cast<const EDA_GROUP*>( this ) )
-                        return false;
+            // Our own children are regenerated along with us and must not block
+            // their own cells.
+            if( aOther->GetParentGroup() == static_cast<const EDA_GROUP*>( this ) )
+                return false;
 
-                    // Same for children retired during the same edit: they are
-                    // detached from the group but stay on the board until the commit is
-                    // pushed, and their cells must stay placeable so they can resurrect.
-                    if( aOther->Type() == PCB_VIA_T
-                            && m_pendingRemovals.count( static_cast<PCB_VIA*>( aOther ) ) )
-                    {
-                        return false;
-                    }
+            // Same for children retired during the same edit: they are
+            // detached from the group but stay on the board until the commit is
+            // pushed, and their cells must stay placeable so they can resurrect.
+            if( aOther->Type() == PCB_VIA_T && m_pendingRemovals.count( static_cast<PCB_VIA*>( aOther ) ) )
+            {
+                return false;
+            }
 
-                    addHoleObstacle( aOther, layer );
+            addHoleObstacle( aOther, layer );
 
-                    bool sameNet = isSameNet( aOther );
+            bool sameNet = isSameNet( aOther );
 
-                    if( aOther->Type() == PCB_PAD_T )
-                    {
-                        // A copper-zone can be placed with thermal reliefs turned off
-                        // We don't want to accidentally place vias on top of that pad
-                        // So process the PAD as a obstacle we need to clear
-                        PAD* pad = static_cast<PAD*>( aOther );
+            if( aOther->Type() == PCB_PAD_T )
+            {
+                // A copper-zone can be placed with thermal reliefs turned off
+                // We don't want to accidentally place vias on top of that pad
+                // So process the PAD as a obstacle we need to clear
+                PAD* pad = static_cast<PAD*>( aOther );
 
-                        if( !pad->FlashLayer( layer ) )
-                            return false;
-                    }
-                    else if( aOther->Type() != PCB_VIA_T && sameNet )
-                    {
-                        return false;
-                    }
-
-                    // Our copper against theirs.
-                    int margin = viaSize / 2 + evalConstraint( CLEARANCE_CONSTRAINT, aOther, layer );
-
-                    // Our drill against their copper (hole clearance), cross-net only.
-                    if( !sameNet )
-                    {
-                        margin = std::max( margin,
-                                           viaDrill / 2 + evalConstraint( HOLE_CLEARANCE_CONSTRAINT,
-                                                                          aOther, layer ) );
-                    }
-
-                    aOther->TransformShapeToPolygon( obstacles, layer, margin, polyApproxError,
-                                                     ERROR_OUTSIDE );
+                if( !pad->FlashLayer( layer ) )
                     return false;
-                };
+            }
+            else if( aOther->Type() != PCB_VIA_T && sameNet )
+            {
+                return false;
+            }
+
+            // Our copper against theirs.
+            int margin = viaSize / 2 + evalConstraint( CLEARANCE_CONSTRAINT, aOther, layer );
+
+            // Our drill against their copper (hole clearance), cross-net only.
+            if( !sameNet )
+            {
+                margin = std::max( margin, viaDrill / 2 + evalConstraint( HOLE_CLEARANCE_CONSTRAINT, aOther, layer ) );
+            }
+
+            aOther->TransformShapeToPolygon( obstacles, layer, margin, polyApproxError, ERROR_OUTSIDE );
+            return false;
+        };
 
         if( aBoard->m_CopperItemRTreeCache )
         {
-            aBoard->m_CopperItemRTreeCache->CheckColliding( &queryRect, layer, worstClearance,
-                                                            enumerate );
+            aBoard->m_CopperItemRTreeCache->CheckColliding( &queryRect, layer, worstClearance, enumerate );
         }
     }
 
@@ -1263,8 +1240,7 @@ std::set<VECTOR2I> PCB_VIA_STITCH::buildPlacementCells( BOARD* aBoard ) const
 
             if( !area.IsEmpty() )
             {
-                area.Inflate( viaSize / 2, CORNER_STRATEGY::ROUND_ALL_CORNERS,
-                              polyApproxError );
+                area.Inflate( viaSize / 2, CORNER_STRATEGY::ROUND_ALL_CORNERS, polyApproxError );
                 obstacles.BooleanAdd( area );
             }
 
@@ -1289,9 +1265,8 @@ std::set<VECTOR2I> PCB_VIA_STITCH::buildPlacementCells( BOARD* aBoard ) const
             if( nearFill.IsEmpty() )
                 continue;
 
-            int zoneMargin = std::max(
-                    viaSize / 2 + evalConstraint( CLEARANCE_CONSTRAINT, zone, layer ),
-                    viaDrill / 2 + evalConstraint( HOLE_CLEARANCE_CONSTRAINT, zone, layer ) );
+            int zoneMargin = std::max( viaSize / 2 + evalConstraint( CLEARANCE_CONSTRAINT, zone, layer ),
+                                       viaDrill / 2 + evalConstraint( HOLE_CLEARANCE_CONSTRAINT, zone, layer ) );
 
             nearFill.Inflate( zoneMargin, CORNER_STRATEGY::ROUND_ALL_CORNERS, polyApproxError );
 
@@ -1313,11 +1288,10 @@ std::set<VECTOR2I> PCB_VIA_STITCH::buildPlacementCells( BOARD* aBoard ) const
 
     BOX2I bbox = allowedRegion.BBox();
 
-    auto isValid =
-            [&]( const VECTOR2I& pt ) -> bool
-            {
-                return allowedRegion.Contains( pt, -1, 0, true );
-            };
+    auto isValid = [&]( const VECTOR2I& pt ) -> bool
+    {
+        return allowedRegion.Contains( pt, -1, 0, true );
+    };
 
     if( m_mode == PCB_VIA_STITCH_MODE::GUARD )
     {
@@ -1344,7 +1318,7 @@ std::set<VECTOR2I> PCB_VIA_STITCH::buildPlacementCells( BOARD* aBoard ) const
             PCB_LAYER_ID layer = track->GetLayer();
 
             if( track->Type() == PCB_VIA_T )
-                layer = F_Cu;  // arbitrary copper layer for clearance evaluation
+                layer = F_Cu; // arbitrary copper layer for clearance evaluation
 
             int requiredClearance = evalConstraint( CLEARANCE_CONSTRAINT, track, layer );
 
@@ -1353,23 +1327,20 @@ std::set<VECTOR2I> PCB_VIA_STITCH::buildPlacementCells( BOARD* aBoard ) const
             // polyApproxError of overshoot, so the envelope must sit at least that much
             // further out; the extra 2µm absorbs the sample coordinates' integer rounding.
             const int safetyMargin = polyApproxError + pcbIUScale.mmToIU( 0.002 );
-            int       margin       = viaSize / 2 + requiredClearance + safetyMargin;
+            int       margin = viaSize / 2 + requiredClearance + safetyMargin;
 
             SHAPE_POLY_SET envelope;
-            track->TransformShapeToPolygon( envelope, layer, margin, polyApproxError,
-                                            ERROR_OUTSIDE );
+            track->TransformShapeToPolygon( envelope, layer, margin, polyApproxError, ERROR_OUTSIDE );
 
             mergedEnvelope.BooleanAdd( envelope );
 
-            track->TransformShapeToPolygon( mergedGuarded, layer, 0, polyApproxError,
-                                            ERROR_OUTSIDE );
+            track->TransformShapeToPolygon( mergedGuarded, layer, 0, polyApproxError, ERROR_OUTSIDE );
         }
 
         mergedEnvelope.Simplify();
         mergedGuarded.Simplify();
 
-        for( const VECTOR2I& pt : SampleGuardEnvelope( mergedEnvelope, mergedGuarded, pitch,
-                                                       isValid ) )
+        for( const VECTOR2I& pt : SampleGuardEnvelope( mergedEnvelope, mergedGuarded, pitch, isValid ) )
         {
             cells.insert( pt );
         }
@@ -1383,21 +1354,21 @@ std::set<VECTOR2I> PCB_VIA_STITCH::buildPlacementCells( BOARD* aBoard ) const
         // across the bbox at (pitch * POISSON_TILE_PITCHES) per tile.  The tiling is
         // anchored to the global (0, 0) origin plus a per-seed sub-tile shift.
         // This gives us a deterministic but non-grid distribution
-        const std::vector<VECTOR2D>& tile     = bakedPoissonTile();
+        const std::vector<VECTOR2D>& tile = bakedPoissonTile();
         const int                    tileSize = std::max( 1, pitch * POISSON_TILE_PITCHES );
 
         // Per-seed sub-tile origin shift in [0, tileSize).
         boost::random::mt19937                           seedRng( m_seed );
         boost::random::uniform_real_distribution<double> uniform( 0.0, 1.0 );
-        const double offsetX = uniform( seedRng ) * tileSize;
-        const double offsetY = uniform( seedRng ) * tileSize;
+        const double                                     offsetX = uniform( seedRng ) * tileSize;
+        const double                                     offsetY = uniform( seedRng ) * tileSize;
 
         // Range of tiles that intersect bbox.  Tile (tx, ty) covers
         // [tx*tileSize + offset, (tx+1)*tileSize + offset).
-        const int firstTileX = (int) std::floor( ( bbox.GetX()      - offsetX ) / (double) tileSize );
-        const int firstTileY = (int) std::floor( ( bbox.GetY()      - offsetY ) / (double) tileSize );
-        const int lastTileX  = (int) std::floor( ( bbox.GetRight()  - offsetX ) / (double) tileSize );
-        const int lastTileY  = (int) std::floor( ( bbox.GetBottom() - offsetY ) / (double) tileSize );
+        const int firstTileX = (int) std::floor( ( bbox.GetX() - offsetX ) / (double) tileSize );
+        const int firstTileY = (int) std::floor( ( bbox.GetY() - offsetY ) / (double) tileSize );
+        const int lastTileX = (int) std::floor( ( bbox.GetRight() - offsetX ) / (double) tileSize );
+        const int lastTileY = (int) std::floor( ( bbox.GetBottom() - offsetY ) / (double) tileSize );
 
         for( int ty = firstTileY; ty <= lastTileY; ++ty )
         {
@@ -1405,15 +1376,14 @@ std::set<VECTOR2I> PCB_VIA_STITCH::buildPlacementCells( BOARD* aBoard ) const
             {
                 for( const VECTOR2D& s : tile )
                 {
-                    VECTOR2I pt(
-                            (int) std::round( offsetX + ( tx + s.x ) * tileSize ),
-                            (int) std::round( offsetY + ( ty + s.y ) * tileSize ) );
+                    VECTOR2I pt( (int) std::round( offsetX + ( tx + s.x ) * tileSize ),
+                                 (int) std::round( offsetY + ( ty + s.y ) * tileSize ) );
 
                     if( !bbox.Contains( pt ) )
                         continue;
 
                     if( isValid( pt ) )
-                        cells.insert( pt );  // Poisson "cell" == absolute position
+                        cells.insert( pt ); // Poisson "cell" == absolute position
                 }
             }
         }
@@ -1640,10 +1610,9 @@ std::vector<ZONE*> PCB_VIA_STITCH::collectAllZones( const BOARD* aBoard )
 }
 
 
-std::vector<VECTOR2I>
-PCB_VIA_STITCH::SampleGuardEnvelope( const SHAPE_POLY_SET& aEnvelope,
-                                     const SHAPE_POLY_SET& aGuarded, int aPitch,
-                                     const std::function<bool( const VECTOR2I& )>& aIsValid )
+std::vector<VECTOR2I> PCB_VIA_STITCH::SampleGuardEnvelope( const SHAPE_POLY_SET& aEnvelope,
+                                                           const SHAPE_POLY_SET& aGuarded, int aPitch,
+                                                           const std::function<bool( const VECTOR2I& )>& aIsValid )
 {
     std::vector<VECTOR2I> accepted;
 
@@ -1654,54 +1623,52 @@ PCB_VIA_STITCH::SampleGuardEnvelope( const SHAPE_POLY_SET& aEnvelope,
     // end cap. Arc length will report back a larger than expected value in this case.
     const int64_t minDistSq = (int64_t) ( aPitch * 0.7 ) * (int64_t) ( aPitch * 0.7 );
 
-    auto farEnough =
-            [&]( const VECTOR2I& pt ) -> bool
+    auto farEnough = [&]( const VECTOR2I& pt ) -> bool
+    {
+        for( const VECTOR2I& other : accepted )
+        {
+            VECTOR2I d = other - pt;
+
+            if( (int64_t) d.x * d.x + (int64_t) d.y * d.y >= minDistSq )
+                continue;
+
+            if( aGuarded.Collide( SEG( pt, other ) ) )
+                continue;
+
+            return false;
+        }
+
+        return true;
+    };
+
+    auto walkChain = [&]( const SHAPE_LINE_CHAIN& chain )
+    {
+        double cursor = 0.0;
+        double nextSample = aPitch / 2.0;
+
+        for( int i = 0; i < chain.SegmentCount(); ++i )
+        {
+            SEG    seg = chain.CSegment( i );
+            double segLen = ( VECTOR2D( seg.B ) - VECTOR2D( seg.A ) ).EuclideanNorm();
+
+            if( segLen < 1.0 )
+                continue;
+
+            while( nextSample <= cursor + segLen )
             {
-                for( const VECTOR2I& other : accepted )
-                {
-                    VECTOR2I d = other - pt;
+                double   t = ( nextSample - cursor ) / segLen;
+                VECTOR2I pt( (int) std::round( seg.A.x + t * ( seg.B.x - seg.A.x ) ),
+                             (int) std::round( seg.A.y + t * ( seg.B.y - seg.A.y ) ) );
 
-                    if( (int64_t) d.x * d.x + (int64_t) d.y * d.y >= minDistSq )
-                        continue;
+                nextSample += aPitch;
 
-                    if( aGuarded.Collide( SEG( pt, other ) ) )
-                        continue;
+                if( aIsValid( pt ) && farEnough( pt ) )
+                    accepted.push_back( pt );
+            }
 
-                    return false;
-                }
-
-                return true;
-            };
-
-    auto walkChain =
-            [&]( const SHAPE_LINE_CHAIN& chain )
-            {
-                double cursor     = 0.0;
-                double nextSample = aPitch / 2.0;
-
-                for( int i = 0; i < chain.SegmentCount(); ++i )
-                {
-                    SEG    seg = chain.CSegment( i );
-                    double segLen = ( VECTOR2D( seg.B ) - VECTOR2D( seg.A ) ).EuclideanNorm();
-
-                    if( segLen < 1.0 )
-                        continue;
-
-                    while( nextSample <= cursor + segLen )
-                    {
-                        double t = ( nextSample - cursor ) / segLen;
-                        VECTOR2I pt( (int) std::round( seg.A.x + t * ( seg.B.x - seg.A.x ) ),
-                                     (int) std::round( seg.A.y + t * ( seg.B.y - seg.A.y ) ) );
-
-                        nextSample += aPitch;
-
-                        if( aIsValid( pt ) && farEnough( pt ) )
-                            accepted.push_back( pt );
-                    }
-
-                    cursor += segLen;
-                }
-            };
+            cursor += segLen;
+        }
+    };
 
     for( int o = 0; o < aEnvelope.OutlineCount(); ++o )
         walkChain( aEnvelope.COutline( o ) );
@@ -1721,63 +1688,68 @@ static struct PCB_VIA_STITCH_DESC
         propMgr.InheritsAfter( TYPE_HASH( PCB_VIA_STITCH ), TYPE_HASH( PCB_GENERATOR ) );
         propMgr.InheritsAfter( TYPE_HASH( PCB_VIA_STITCH ), TYPE_HASH( BOARD_ITEM ) );
 
-        propMgr.AddProperty( new PROPERTY<PCB_VIA_STITCH, int>( _HKI( "Size" ),
-                    &PCB_VIA_STITCH::SetViaSize, &PCB_VIA_STITCH::GetViaSize, PROPERTY_DISPLAY::PT_SIZE ) );
+        propMgr.AddProperty( new PROPERTY<PCB_VIA_STITCH, int>(
+                _HKI( "Size" ), &PCB_VIA_STITCH::SetViaSize, &PCB_VIA_STITCH::GetViaSize, PROPERTY_DISPLAY::PT_SIZE ) );
 
-        propMgr.AddProperty( new PROPERTY<PCB_VIA_STITCH, int>( _HKI( "Drill" ),
-                    &PCB_VIA_STITCH::SetViaDrill, &PCB_VIA_STITCH::GetViaDrill, PROPERTY_DISPLAY::PT_SIZE ) );
+        propMgr.AddProperty( new PROPERTY<PCB_VIA_STITCH, int>( _HKI( "Drill" ), &PCB_VIA_STITCH::SetViaDrill,
+                                                                &PCB_VIA_STITCH::GetViaDrill,
+                                                                PROPERTY_DISPLAY::PT_SIZE ) );
 
-        propMgr.AddProperty( new PROPERTY<PCB_VIA_STITCH, int>( _HKI( "Pitch" ),
-                    &PCB_VIA_STITCH::SetPitch, &PCB_VIA_STITCH::GetPitch, PROPERTY_DISPLAY::PT_SIZE ) );
+        propMgr.AddProperty( new PROPERTY<PCB_VIA_STITCH, int>(
+                _HKI( "Pitch" ), &PCB_VIA_STITCH::SetPitch, &PCB_VIA_STITCH::GetPitch, PROPERTY_DISPLAY::PT_SIZE ) );
 
         ENUM_MAP<PCB_VIA_STITCH_LAYOUT>::Instance()
                 .Undefined( PCB_VIA_STITCH_LAYOUT::PLAIN )
-                .Map( PCB_VIA_STITCH_LAYOUT::PLAIN,     _HKI( "Plain grid" ) )
+                .Map( PCB_VIA_STITCH_LAYOUT::PLAIN, _HKI( "Plain grid" ) )
                 .Map( PCB_VIA_STITCH_LAYOUT::STAGGERED, _HKI( "Staggered grid" ) )
-                .Map( PCB_VIA_STITCH_LAYOUT::POISSON,   _HKI( "Poisson disk" ) );
+                .Map( PCB_VIA_STITCH_LAYOUT::POISSON, _HKI( "Poisson disk" ) );
 
-        propMgr.AddProperty( new PROPERTY_ENUM<PCB_VIA_STITCH, PCB_VIA_STITCH_LAYOUT>( _HKI( "Layout" ),
-                     &PCB_VIA_STITCH::SetLayout, &PCB_VIA_STITCH::GetLayout ) )
-                .SetAvailableFunc( []( INSPECTABLE* aItem ) -> bool
-                                   {
-                                       if( PCB_VIA_STITCH* stitch = dynamic_cast<PCB_VIA_STITCH*>( aItem ) )
-                                           return stitch->GetMode() == PCB_VIA_STITCH_MODE::STITCH;
+        propMgr.AddProperty( new PROPERTY_ENUM<PCB_VIA_STITCH, PCB_VIA_STITCH_LAYOUT>(
+                                     _HKI( "Layout" ), &PCB_VIA_STITCH::SetLayout, &PCB_VIA_STITCH::GetLayout ) )
+                .SetAvailableFunc(
+                        []( INSPECTABLE* aItem ) -> bool
+                        {
+                            if( PCB_VIA_STITCH* stitch = dynamic_cast<PCB_VIA_STITCH*>( aItem ) )
+                                return stitch->GetMode() == PCB_VIA_STITCH_MODE::STITCH;
 
-                                       return true;
-                                   } );
+                            return true;
+                        } );
 
         ENUM_MAP<PCB_VIA_STITCH_MODE>::Instance()
                 .Undefined( PCB_VIA_STITCH_MODE::STITCH )
                 .Map( PCB_VIA_STITCH_MODE::STITCH, _HKI( "Stitch" ) )
-                .Map( PCB_VIA_STITCH_MODE::GUARD,  _HKI( "Guard" ) );
+                .Map( PCB_VIA_STITCH_MODE::GUARD, _HKI( "Guard" ) );
 
-        propMgr.AddProperty( new PROPERTY_ENUM<PCB_VIA_STITCH, PCB_VIA_STITCH_MODE>( _HKI( "Mode" ),
-                    &PCB_VIA_STITCH::SetMode, &PCB_VIA_STITCH::GetMode ) );
+        propMgr.AddProperty( new PROPERTY_ENUM<PCB_VIA_STITCH, PCB_VIA_STITCH_MODE>(
+                _HKI( "Mode" ), &PCB_VIA_STITCH::SetMode, &PCB_VIA_STITCH::GetMode ) );
 
-        propMgr.AddProperty( new PROPERTY<PCB_VIA_STITCH, uint32_t>( _HKI( "Seed" ),
-                    &PCB_VIA_STITCH::SetSeed, &PCB_VIA_STITCH::GetSeed ) )
-                .SetAvailableFunc( []( INSPECTABLE* aItem ) -> bool
-                                   {
-                                       if( PCB_VIA_STITCH* stitch = dynamic_cast<PCB_VIA_STITCH*>( aItem ) )
-                                       {
-                                           return stitch->GetMode() == PCB_VIA_STITCH_MODE::STITCH
-                                                   && stitch->GetLayout() == PCB_VIA_STITCH_LAYOUT::POISSON;
-                                       }
-                                       return true;
-                                   } );
+        propMgr.AddProperty( new PROPERTY<PCB_VIA_STITCH, uint32_t>( _HKI( "Seed" ), &PCB_VIA_STITCH::SetSeed,
+                                                                     &PCB_VIA_STITCH::GetSeed ) )
+                .SetAvailableFunc(
+                        []( INSPECTABLE* aItem ) -> bool
+                        {
+                            if( PCB_VIA_STITCH* stitch = dynamic_cast<PCB_VIA_STITCH*>( aItem ) )
+                            {
+                                return stitch->GetMode() == PCB_VIA_STITCH_MODE::STITCH
+                                       && stitch->GetLayout() == PCB_VIA_STITCH_LAYOUT::POISSON;
+                            }
+                            return true;
+                        } );
 
-        propMgr.AddProperty( new PROPERTY_ENUM<PCB_VIA_STITCH, int>( _HKI( "Net" ),
-                    &PCB_VIA_STITCH::SetNetCode, &PCB_VIA_STITCH::GetNetCode, PT_NET ) );
+        propMgr.AddProperty( new PROPERTY_ENUM<PCB_VIA_STITCH, int>( _HKI( "Net" ), &PCB_VIA_STITCH::SetNetCode,
+                                                                     &PCB_VIA_STITCH::GetNetCode, PT_NET ) );
 
         propMgr.AddProperty( new PROPERTY_ENUM<PCB_VIA_STITCH, int>( _HKI( "Guarded Net" ),
-                    &PCB_VIA_STITCH::SetGuardedNetCode, &PCB_VIA_STITCH::GetGuardedNetCode, PT_NET ) )
-                .SetAvailableFunc( []( INSPECTABLE* aItem ) -> bool
-                                   {
-                                       if( PCB_VIA_STITCH* stitch = dynamic_cast<PCB_VIA_STITCH*>( aItem ) )
-                                           return stitch->GetMode() == PCB_VIA_STITCH_MODE::GUARD;
+                                                                     &PCB_VIA_STITCH::SetGuardedNetCode,
+                                                                     &PCB_VIA_STITCH::GetGuardedNetCode, PT_NET ) )
+                .SetAvailableFunc(
+                        []( INSPECTABLE* aItem ) -> bool
+                        {
+                            if( PCB_VIA_STITCH* stitch = dynamic_cast<PCB_VIA_STITCH*>( aItem ) )
+                                return stitch->GetMode() == PCB_VIA_STITCH_MODE::GUARD;
 
-                                       return true;
-                                   } );
+                            return true;
+                        } );
 
         // The stitch lives on its own GAL layer and the vias are multi-layer configured separately
         propMgr.Mask( TYPE_HASH( PCB_VIA_STITCH ), TYPE_HASH( BOARD_ITEM ), _HKI( "Layer" ) );

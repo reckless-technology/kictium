@@ -379,7 +379,7 @@ namespace
             for( NODE_ID node : nodes )
             {
                 const auto& previous = before.at( node );
-                const auto next = after.find( node );
+                const auto  next = after.find( node );
 
                 if( previous.name != INVALID_ID && ( next == after.end() || previous != next->second ) )
                     result.netsChanged.push_back( previous.name );
@@ -436,9 +436,8 @@ namespace
 } // namespace
 
 void PUBLICATION::Update( const COMPONENT_CACHE<BUNDLE_BINDING>& aBundles,
-                          const COMPONENT_CACHE<SIGNAL_RESULT>& aSignals,
-                          const RECORD_STORE::RECORD_CACHE& aRecords, std::span<const FRAME_INSTANCE> aFrame,
-                          const INPUT_STORE& aInputs )
+                          const COMPONENT_CACHE<SIGNAL_RESULT>& aSignals, const RECORD_STORE::RECORD_CACHE& aRecords,
+                          std::span<const FRAME_INSTANCE> aFrame, const INPUT_STORE& aInputs )
 {
     wxASSERT( wxThread::IsMain() );
     COMPONENTS                  current;
@@ -643,13 +642,13 @@ void PUBLICATION::Update( const COMPONENT_CACHE<BUNDLE_BINDING>& aBundles,
         }
     }
 
-    CHANGE_SET changes = DescribeChanges( groups, unchanged, m_components, current, m_keys );
+    CHANGE_SET                   changes = DescribeChanges( groups, unchanged, m_components, current, m_keys );
     std::set<NAME_ID, NAME_LESS> changedNames( NAME_LESS{ &m_keys } );
-    const auto collectDependents = [&]( const COMPONENTS& components )
+    const auto                   collectDependents = [&]( const COMPONENTS& components )
     {
         std::vector<NODE_ID> pending;
-        std::set<NODE_ID> visited;
-        const auto add = [&]( NODE_ID node )
+        std::set<NODE_ID>    visited;
+        const auto           add = [&]( NODE_ID node )
         {
             if( visited.insert( node ).second )
                 pending.push_back( node );

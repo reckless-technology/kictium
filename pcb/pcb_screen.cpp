@@ -25,9 +25,9 @@
 
 
 PCB_SCREEN::PCB_SCREEN( const VECTOR2I& aPageSizeIU ) :
-    BASE_SCREEN( aPageSizeIU )
+        BASE_SCREEN( aPageSizeIU )
 {
-    m_Active_Layer       = F_Cu;     // default active layer = front layer
-    m_Route_Layer_TOP    = F_Cu;     // default layers pair for vias (bottom to top)
+    m_Active_Layer = F_Cu;    // default active layer = front layer
+    m_Route_Layer_TOP = F_Cu; // default layers pair for vias (bottom to top)
     m_Route_Layer_BOTTOM = B_Cu;
 }

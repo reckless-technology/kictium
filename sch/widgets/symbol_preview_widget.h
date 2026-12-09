@@ -33,10 +33,9 @@ class wxSizer;
 class SCH_RENDER_SETTINGS;
 
 
-class SYMBOL_PREVIEW_WIDGET: public wxPanel
+class SYMBOL_PREVIEW_WIDGET : public wxPanel
 {
 public:
-
     /**
      * Construct a symbol preview widget.
      *
@@ -69,26 +68,26 @@ public:
 protected:
     void onSize( wxSizeEvent& aEvent );
 
-    void fitOnDrawArea();    // set the view scale to fit the item on screen and center
+    void fitOnDrawArea(); // set the view scale to fit the item on screen and center
 
-    KIWAY*                     m_kiway;
+    KIWAY* m_kiway;
 
-    GAL_DISPLAY_OPTIONS_IMPL   m_galDisplayOptions;
-    EDA_DRAW_PANEL_GAL*        m_preview;
+    GAL_DISPLAY_OPTIONS_IMPL m_galDisplayOptions;
+    EDA_DRAW_PANEL_GAL*      m_preview;
 
-    wxStaticText*              m_status;
-    wxPanel*                   m_statusPanel;
-    wxSizer*                   m_statusSizer;
-    wxSizer*                   m_outerSizer;
+    wxStaticText* m_status;
+    wxPanel*      m_statusPanel;
+    wxSizer*      m_statusSizer;
+    wxSizer*      m_outerSizer;
 
     /**
      * A local copy of the #LIB_SYMBOL to display on the canvas.
      */
-    LIB_SYMBOL*                m_previewItem;
-    SCH_RENDER_SETTINGS*       m_renderSettings;
+    LIB_SYMBOL*          m_previewItem;
+    SCH_RENDER_SETTINGS* m_renderSettings;
 
     /// The bounding box of the current item
-    BOX2I                      m_itemBBox;
+    BOX2I m_itemBBox;
 };
 
 

@@ -49,8 +49,7 @@ struct DESIGN_BLOCK_FIXTURE
             m_settingsManager()
     {
         wxString tempDir = wxStandardPaths::Get().GetTempDir();
-        wxString projectPath = tempDir + wxFileName::GetPathSeparator()
-                               + wxT( "test_design_block.kicad_pro" );
+        wxString projectPath = tempDir + wxFileName::GetPathSeparator() + wxT( "test_design_block.kicad_pro" );
         m_tempFiles.push_back( projectPath );
 
         m_settingsManager.LoadProject( projectPath.ToStdString() );
@@ -73,8 +72,7 @@ struct DESIGN_BLOCK_FIXTURE
     wxString GetTempFileName( const wxString& aPrefix )
     {
         wxString tempDir = wxStandardPaths::Get().GetTempDir();
-        wxString fileName = wxFileName::CreateTempFileName(
-                tempDir + wxFileName::GetPathSeparator() + aPrefix );
+        wxString fileName = wxFileName::CreateTempFileName( tempDir + wxFileName::GetPathSeparator() + aPrefix );
         m_tempFiles.push_back( fileName );
         return fileName;
     }
@@ -82,8 +80,7 @@ struct DESIGN_BLOCK_FIXTURE
     /**
      * Create a simple design block content: a wire and junction in a group
      */
-    void CreateDesignBlockContent( SCH_SCREEN* aScreen, SCH_GROUP** aOutGroup,
-                                   const VECTOR2I& aOffset )
+    void CreateDesignBlockContent( SCH_SCREEN* aScreen, SCH_GROUP** aOutGroup, const VECTOR2I& aOffset )
     {
         // Create a wire
         SCH_LINE* wire = new SCH_LINE( aOffset + VECTOR2I( 0, 0 ), LAYER_WIRE );
@@ -105,10 +102,10 @@ struct DESIGN_BLOCK_FIXTURE
             *aOutGroup = group;
     }
 
-    SETTINGS_MANAGER m_settingsManager;
+    SETTINGS_MANAGER           m_settingsManager;
     std::unique_ptr<SCHEMATIC> m_schematic;
-    PROJECT* m_project;
-    std::vector<wxString> m_tempFiles;
+    PROJECT*                   m_project;
+    std::vector<wxString>      m_tempFiles;
 };
 
 
@@ -137,7 +134,7 @@ BOOST_AUTO_TEST_CASE( TestMultipleDesignBlocksGroupIntegrity )
     CreateDesignBlockContent( screen, &group1, VECTOR2I( 0, 0 ) );
     BOOST_REQUIRE( group1 != nullptr );
 
-    KIID group1Uuid = group1->m_Uuid;
+    KIID   group1Uuid = group1->m_Uuid;
     size_t group1MemberCount = group1->GetItems().size();
     BOOST_CHECK_EQUAL( group1MemberCount, 2 ); // Wire + junction
 
@@ -146,7 +143,7 @@ BOOST_AUTO_TEST_CASE( TestMultipleDesignBlocksGroupIntegrity )
     CreateDesignBlockContent( screen, &group2, VECTOR2I( 5000000, 0 ) ); // 50mm offset
     BOOST_REQUIRE( group2 != nullptr );
 
-    KIID group2Uuid = group2->m_Uuid;
+    KIID   group2Uuid = group2->m_Uuid;
     size_t group2MemberCount = group2->GetItems().size();
     BOOST_CHECK_EQUAL( group2MemberCount, 2 ); // Wire + junction
 
@@ -161,8 +158,8 @@ BOOST_AUTO_TEST_CASE( TestMultipleDesignBlocksGroupIntegrity )
         groupCountBefore++;
         SCH_GROUP* group = static_cast<SCH_GROUP*>( item );
         BOOST_TEST_MESSAGE( "Group before save: " << group->GetName().ToStdString()
-                            << " UUID: " << group->m_Uuid.AsString().ToStdString()
-                            << " Members: " << group->GetItems().size() );
+                                                  << " UUID: " << group->m_Uuid.AsString().ToStdString()
+                                                  << " Members: " << group->GetItems().size() );
     }
 
     BOOST_CHECK_EQUAL( groupCountBefore, 2 );
@@ -201,8 +198,8 @@ BOOST_AUTO_TEST_CASE( TestMultipleDesignBlocksGroupIntegrity )
         SCH_GROUP* group = static_cast<SCH_GROUP*>( item );
 
         BOOST_TEST_MESSAGE( "Group after load: " << group->GetName().ToStdString()
-                            << " UUID: " << group->m_Uuid.AsString().ToStdString()
-                            << " Members: " << group->GetItems().size() );
+                                                 << " UUID: " << group->m_Uuid.AsString().ToStdString()
+                                                 << " Members: " << group->GetItems().size() );
 
         // Each group should still have exactly 2 members
         BOOST_CHECK_EQUAL( group->GetItems().size(), 2 );
@@ -283,18 +280,18 @@ BOOST_AUTO_TEST_CASE( TestDesignBlockDuplicateUuidHandling )
     // (simulating loading same design block file again)
     SCH_LINE* wire2 = new SCH_LINE( VECTOR2I( 5000000, 0 ), LAYER_WIRE );
     wire2->SetEndPoint( VECTOR2I( 6000000, 0 ) );
-    const_cast<KIID&>( wire2->m_Uuid ) = wireUuid1;  // SAME UUID!
+    const_cast<KIID&>( wire2->m_Uuid ) = wireUuid1; // SAME UUID!
     mainScreen->Append( wire2 );
 
     SCH_JUNCTION* junction2 = new SCH_JUNCTION( VECTOR2I( 6000000, 0 ) );
-    const_cast<KIID&>( junction2->m_Uuid ) = junctionUuid1;  // SAME UUID!
+    const_cast<KIID&>( junction2->m_Uuid ) = junctionUuid1; // SAME UUID!
     mainScreen->Append( junction2 );
 
     SCH_GROUP* group2 = new SCH_GROUP( mainScreen );
     group2->SetName( "DesignBlock" );
-    const_cast<KIID&>( group2->m_Uuid ) = groupUuid1;  // SAME UUID!
-    group2->AddItem( wire2 );  // Points to wire2, not wire1
-    group2->AddItem( junction2 );  // Points to junction2, not junction1
+    const_cast<KIID&>( group2->m_Uuid ) = groupUuid1; // SAME UUID!
+    group2->AddItem( wire2 );                         // Points to wire2, not wire1
+    group2->AddItem( junction2 );                     // Points to junction2, not junction1
     mainScreen->Append( group2 );
 
     // Verify we have duplicate UUIDs
@@ -311,7 +308,7 @@ BOOST_AUTO_TEST_CASE( TestDesignBlockDuplicateUuidHandling )
         {
             duplicatesFound += pair.second - 1;
             BOOST_TEST_MESSAGE( "Found duplicate UUID: " << pair.first.AsString().ToStdString()
-                                << " count: " << pair.second );
+                                                         << " count: " << pair.second );
         }
     }
 
@@ -321,7 +318,7 @@ BOOST_AUTO_TEST_CASE( TestDesignBlockDuplicateUuidHandling )
     // This is the critical test: ReplaceDuplicateTimeStamps should now handle
     // ALL item types, not just hierarchical items
     SCH_SCREENS screens( topSheets[0] );
-    int replaced = screens.ReplaceDuplicateTimeStamps();
+    int         replaced = screens.ReplaceDuplicateTimeStamps();
 
     BOOST_TEST_MESSAGE( "ReplaceDuplicateTimeStamps replaced: " << replaced );
 
@@ -336,9 +333,8 @@ BOOST_AUTO_TEST_CASE( TestDesignBlockDuplicateUuidHandling )
 
     for( const auto& pair : uuidCounts )
     {
-        BOOST_CHECK_MESSAGE( pair.second == 1,
-                             "UUID should be unique after ReplaceDuplicateTimeStamps: "
-                             << pair.first.AsString().ToStdString() );
+        BOOST_CHECK_MESSAGE( pair.second == 1, "UUID should be unique after ReplaceDuplicateTimeStamps: "
+                                                       << pair.first.AsString().ToStdString() );
     }
 
     // Verify both groups still have their correct members
@@ -350,8 +346,8 @@ BOOST_AUTO_TEST_CASE( TestDesignBlockDuplicateUuidHandling )
         SCH_GROUP* group = static_cast<SCH_GROUP*>( item );
 
         BOOST_TEST_MESSAGE( "Group: " << group->GetName().ToStdString()
-                            << " UUID: " << group->m_Uuid.AsString().ToStdString()
-                            << " Members: " << group->GetItems().size() );
+                                      << " UUID: " << group->m_Uuid.AsString().ToStdString()
+                                      << " Members: " << group->GetItems().size() );
 
         // Each group should have exactly 2 members
         BOOST_CHECK_EQUAL( group->GetItems().size(), 2 );
@@ -370,9 +366,8 @@ BOOST_AUTO_TEST_CASE( TestDesignBlockDuplicateUuidHandling )
                 }
             }
 
-            BOOST_CHECK_MESSAGE( memberOnScreen,
-                                 "Group member should be on screen. Member UUID: "
-                                 << member->m_Uuid.AsString().ToStdString() );
+            BOOST_CHECK_MESSAGE( memberOnScreen, "Group member should be on screen. Member UUID: "
+                                                         << member->m_Uuid.AsString().ToStdString() );
         }
     }
 
@@ -407,7 +402,7 @@ BOOST_AUTO_TEST_CASE( TestDesignBlockDuplicateUuidHandling )
         SCH_GROUP* group = static_cast<SCH_GROUP*>( item );
 
         BOOST_TEST_MESSAGE( "Loaded group: " << group->GetName().ToStdString()
-                            << " Members: " << group->GetItems().size() );
+                                             << " Members: " << group->GetItems().size() );
 
         // CRITICAL CHECK: Each group should have 2 members after reload
         BOOST_CHECK_EQUAL( group->GetItems().size(), 2 );
@@ -426,8 +421,7 @@ BOOST_AUTO_TEST_CASE( TestDesignBlockDuplicateUuidHandling )
                 }
             }
 
-            BOOST_CHECK_MESSAGE( memberOnScreen,
-                                 "Loaded group member should be on screen" );
+            BOOST_CHECK_MESSAGE( memberOnScreen, "Loaded group member should be on screen" );
         }
     }
 

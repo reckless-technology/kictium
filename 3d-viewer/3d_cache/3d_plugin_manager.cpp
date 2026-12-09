@@ -60,8 +60,8 @@ S3D_PLUGIN_MANAGER::S3D_PLUGIN_MANAGER()
 #ifdef DEBUG
     if( !m_ExtMap.empty() )
     {
-        std::multimap< const wxString, KICAD_PLUGIN_LDR_3D* >::const_iterator sM = m_ExtMap.begin();
-        std::multimap< const wxString, KICAD_PLUGIN_LDR_3D* >::const_iterator eM = m_ExtMap.end();
+        std::multimap<const wxString, KICAD_PLUGIN_LDR_3D*>::const_iterator sM = m_ExtMap.begin();
+        std::multimap<const wxString, KICAD_PLUGIN_LDR_3D*>::const_iterator eM = m_ExtMap.end();
         wxLogTrace( MASK_3D_PLUGINMGR, wxT( " * Extension [plugin name]:\n" ) );
 
         while( sM != eM )
@@ -70,7 +70,6 @@ S3D_PLUGIN_MANAGER::S3D_PLUGIN_MANAGER()
                         sM->second->GetKicadPluginName() );
             ++sM;
         }
-
     }
     else
     {
@@ -81,13 +80,13 @@ S3D_PLUGIN_MANAGER::S3D_PLUGIN_MANAGER()
     if( !m_FileFilters.empty() )
     {
         /// list of file filters
-        std::list< wxString >::const_iterator sFF = m_FileFilters.begin();
-        std::list< wxString >::const_iterator eFF = m_FileFilters.end();
+        std::list<wxString>::const_iterator sFF = m_FileFilters.begin();
+        std::list<wxString>::const_iterator eFF = m_FileFilters.end();
         wxLogTrace( MASK_3D_PLUGINMGR, wxT( " * File filters:\n" ) );
 
         while( sFF != eFF )
         {
-            wxLogTrace( MASK_3D_PLUGINMGR, wxT( " + '%s'\n" ), (*sFF).GetData() );
+            wxLogTrace( MASK_3D_PLUGINMGR, wxT( " + '%s'\n" ), ( *sFF ).GetData() );
             ++sFF;
         }
     }
@@ -95,18 +94,18 @@ S3D_PLUGIN_MANAGER::S3D_PLUGIN_MANAGER()
     {
         wxLogTrace( MASK_3D_PLUGINMGR, wxT( " * No file filters available\n" ) );
     }
-#endif  // DEBUG
+#endif // DEBUG
 }
 
 
 S3D_PLUGIN_MANAGER::~S3D_PLUGIN_MANAGER()
 {
-    std::list< KICAD_PLUGIN_LDR_3D* >::iterator sP = m_Plugins.begin();
-    std::list< KICAD_PLUGIN_LDR_3D* >::iterator eP = m_Plugins.end();
+    std::list<KICAD_PLUGIN_LDR_3D*>::iterator sP = m_Plugins.begin();
+    std::list<KICAD_PLUGIN_LDR_3D*>::iterator eP = m_Plugins.end();
 
     while( sP != eP )
     {
-        (*sP)->Close();
+        ( *sP )->Close();
         delete *sP;
         ++sP;
     }
@@ -139,8 +138,7 @@ void S3D_PLUGIN_MANAGER::loadPlugins( void )
 
         debugPluginDir.Open( testpath );
 
-        if( debugPluginDir.IsOpened()
-            && debugPluginDir.GetFirst( &subdir, wxEmptyString, wxDIR_DIRS ) )
+        if( debugPluginDir.IsOpened() && debugPluginDir.GetFirst( &subdir, wxEmptyString, wxDIR_DIRS ) )
         {
             checkPluginPath( testpath + subdir, searchpaths );
 
@@ -173,35 +171,34 @@ void S3D_PLUGIN_MANAGER::loadPlugins( void )
             fn.AppendDir( wxT( "Contents" ) );
         }
 
-    	fn.AppendDir( wxT( "PlugIns" ) );
-    	fn.AppendDir( wxT( "3d" ) );
-    	fn.MakeAbsolute();
+        fn.AppendDir( wxT( "PlugIns" ) );
+        fn.AppendDir( wxT( "3d" ) );
+        fn.MakeAbsolute();
 
-    	std::string testpath = std::string( fn.GetPathWithSep().ToUTF8() );
-    	checkPluginPath( testpath, searchpaths );
+        std::string testpath = std::string( fn.GetPathWithSep().ToUTF8() );
+        checkPluginPath( testpath, searchpaths );
 
         // Also check when running KiCad manager from build dir
-
     }
     else
     {
-    	// Search path on OS X is
-    	// (1) Machine  /Library/Application Support/kicad/PlugIns/3d
-    	checkPluginPath( PATHS::GetOSXKicadMachineDataDir() + wxT( "/PlugIns/3d" ), searchpaths );
+        // Search path on OS X is
+        // (1) Machine  /Library/Application Support/kicad/PlugIns/3d
+        checkPluginPath( PATHS::GetOSXKicadMachineDataDir() + wxT( "/PlugIns/3d" ), searchpaths );
 
-    	// (2) Bundle   kicad.app/Contents/PlugIns/3d
-    	fn.AssignDir( PATHS::GetStockPlugins3DPath() );
-    	checkPluginPath( fn.GetPathWithSep(), searchpaths );
+        // (2) Bundle   kicad.app/Contents/PlugIns/3d
+        fn.AssignDir( PATHS::GetStockPlugins3DPath() );
+        checkPluginPath( fn.GetPathWithSep(), searchpaths );
     }
 #endif
 
-    std::list< wxString >::iterator sPL = searchpaths.begin();
-    std::list< wxString >::iterator ePL = searchpaths.end();
+    std::list<wxString>::iterator sPL = searchpaths.begin();
+    std::list<wxString>::iterator ePL = searchpaths.end();
 
     while( sPL != ePL )
     {
-        wxLogTrace( MASK_3D_PLUGINMGR, wxT( "%s:%s:%d  * [DEBUG] searching path: '%s'" ),
-                    __FILE__, __FUNCTION__, __LINE__, (*sPL).ToUTF8() );
+        wxLogTrace( MASK_3D_PLUGINMGR, wxT( "%s:%s:%d  * [DEBUG] searching path: '%s'" ), __FILE__, __FUNCTION__,
+                    __LINE__, ( *sPL ).ToUTF8() );
 
         listPlugins( *sPL, pluginlist );
         ++sPL;
@@ -219,14 +216,14 @@ void S3D_PLUGIN_MANAGER::loadPlugins( void )
 
         if( pp->Open( sPL->ToUTF8() ) )
         {
-            wxLogTrace( MASK_3D_PLUGINMGR, wxT( "%s:%s:%d * [DEBUG] adding plugin" ),
-                        __FILE__, __FUNCTION__, __LINE__ );
+            wxLogTrace( MASK_3D_PLUGINMGR, wxT( "%s:%s:%d * [DEBUG] adding plugin" ), __FILE__, __FUNCTION__,
+                        __LINE__ );
 
             m_Plugins.push_back( pp );
             int nf = pp->GetNFilters();
 
-            wxLogTrace( MASK_3D_PLUGINMGR, wxT( "%s:%s:%d * [DEBUG] adding %d filters" ),
-                        __FILE__, __FUNCTION__, __LINE__, nf );
+            wxLogTrace( MASK_3D_PLUGINMGR, wxT( "%s:%s:%d * [DEBUG] adding %d filters" ), __FILE__, __FUNCTION__,
+                        __LINE__, nf );
 
             for( int i = 0; i < nf; ++i )
             {
@@ -243,8 +240,8 @@ void S3D_PLUGIN_MANAGER::loadPlugins( void )
         }
         else
         {
-            wxLogTrace( MASK_3D_PLUGINMGR, wxT( "%s:%s:%d * [DEBUG] deleting plugin" ),
-                        __FILE__, __FUNCTION__, __LINE__ );
+            wxLogTrace( MASK_3D_PLUGINMGR, wxT( "%s:%s:%d * [DEBUG] deleting plugin" ), __FILE__, __FUNCTION__,
+                        __LINE__ );
 
             delete pp;
         }
@@ -252,18 +249,17 @@ void S3D_PLUGIN_MANAGER::loadPlugins( void )
         ++sPL;
     }
 
-    wxLogTrace( MASK_3D_PLUGINMGR, wxT( "%s:%s:%d * [DEBUG] plugins loaded" ),
-                __FILE__, __FUNCTION__, __LINE__ );
+    wxLogTrace( MASK_3D_PLUGINMGR, wxT( "%s:%s:%d * [DEBUG] plugins loaded" ), __FILE__, __FUNCTION__, __LINE__ );
 }
 
 
-void S3D_PLUGIN_MANAGER::listPlugins( const wxString& aPath, std::list< wxString >& aPluginList )
+void S3D_PLUGIN_MANAGER::listPlugins( const wxString& aPath, std::list<wxString>& aPluginList )
 {
     // list potential plugins given a search path
-    wxString nameFilter;                // filter for user-loadable libraries (aka footprints)
-    wxString lName;                     // stores name of enumerated files
-    wxString fName;                     // full name of file
-    wxDir wd;
+    wxString nameFilter; // filter for user-loadable libraries (aka footprints)
+    wxString lName;      // stores name of enumerated files
+    wxString fName;      // full name of file
+    wxDir    wd;
     wd.Open( aPath );
 
     if( !wd.IsOpened() )
@@ -300,8 +296,7 @@ void S3D_PLUGIN_MANAGER::listPlugins( const wxString& aPath, std::list< wxString
 }
 
 
-void S3D_PLUGIN_MANAGER::checkPluginName( const wxString& aPath,
-                                          std::list< wxString >& aPluginList )
+void S3D_PLUGIN_MANAGER::checkPluginName( const wxString& aPath, std::list<wxString>& aPluginList )
 {
     // check the existence of a plugin name and add it to the list
 
@@ -313,13 +308,13 @@ void S3D_PLUGIN_MANAGER::checkPluginName( const wxString& aPath,
     path.Normalize( FN_NORMALIZE_FLAGS );
 
     // determine if the path is already in the list
-    wxString wxpath = path.GetFullPath();
-    std::list< wxString >::iterator bl = aPluginList.begin();
-    std::list< wxString >::iterator el = aPluginList.end();
+    wxString                      wxpath = path.GetFullPath();
+    std::list<wxString>::iterator bl = aPluginList.begin();
+    std::list<wxString>::iterator el = aPluginList.end();
 
     while( bl != el )
     {
-        if( 0 == (*bl).Cmp( wxpath ) )
+        if( 0 == ( *bl ).Cmp( wxpath ) )
             return;
 
         ++bl;
@@ -328,8 +323,7 @@ void S3D_PLUGIN_MANAGER::checkPluginName( const wxString& aPath,
     // prevent loading non-plugin dlls
     if( PATHS::RunningFromBuildDir() )
     {
-        if( !path.GetName().StartsWith( "s3d_plugin" )
-            && !path.GetName().StartsWith( "libs3d_plugin" ) )
+        if( !path.GetName().StartsWith( "s3d_plugin" ) && !path.GetName().StartsWith( "libs3d_plugin" ) )
         {
             return;
         }
@@ -341,14 +335,12 @@ void S3D_PLUGIN_MANAGER::checkPluginName( const wxString& aPath,
 }
 
 
-void S3D_PLUGIN_MANAGER::checkPluginPath( const wxString& aPath,
-                                          std::list< wxString >& aSearchList )
+void S3D_PLUGIN_MANAGER::checkPluginPath( const wxString& aPath, std::list<wxString>& aSearchList )
 {
     if( aPath.empty() )
         return;
 
-    wxLogTrace( MASK_3D_PLUGINMGR, wxT( " * [INFO] checking if valid plugin directory '%s'\n" ),
-                aPath.GetData() );
+    wxLogTrace( MASK_3D_PLUGINMGR, wxT( " * [INFO] checking if valid plugin directory '%s'\n" ), aPath.GetData() );
 
     wxFileName path;
     path.AssignDir( aPath );
@@ -358,13 +350,13 @@ void S3D_PLUGIN_MANAGER::checkPluginPath( const wxString& aPath,
         return;
 
     // determine if the directory is already in the list
-    wxString wxpath = path.GetFullPath();
-    std::list< wxString >::iterator bl = aSearchList.begin();
-    std::list< wxString >::iterator el = aSearchList.end();
+    wxString                      wxpath = path.GetFullPath();
+    std::list<wxString>::iterator bl = aSearchList.begin();
+    std::list<wxString>::iterator el = aSearchList.end();
 
     while( bl != el )
     {
-        if( 0 == (*bl).Cmp( wxpath ) )
+        if( 0 == ( *bl ).Cmp( wxpath ) )
             return;
 
         ++bl;
@@ -380,12 +372,12 @@ void S3D_PLUGIN_MANAGER::addFilterString( const wxString& aFilterString )
     if( aFilterString.empty() )
         return;
 
-    std::list< wxString >::iterator sFF = m_FileFilters.begin();
-    std::list< wxString >::iterator eFF = m_FileFilters.end();
+    std::list<wxString>::iterator sFF = m_FileFilters.begin();
+    std::list<wxString>::iterator eFF = m_FileFilters.end();
 
     while( sFF != eFF )
     {
-        if( 0 == (*sFF).Cmp( aFilterString ) )
+        if( 0 == ( *sFF ).Cmp( aFilterString ) )
             return;
 
         ++sFF;
@@ -404,13 +396,13 @@ void S3D_PLUGIN_MANAGER::addExtensionMap( KICAD_PLUGIN_LDR_3D* aPlugin )
 
     int nExt = aPlugin->GetNExtensions();
 
-    wxLogTrace( MASK_3D_PLUGINMGR, wxT( "%s:%s:%d * [INFO] adding %d extensions" ),
-                __FILE__, __FUNCTION__, __LINE__, nExt );
+    wxLogTrace( MASK_3D_PLUGINMGR, wxT( "%s:%s:%d * [INFO] adding %d extensions" ), __FILE__, __FUNCTION__, __LINE__,
+                nExt );
 
     for( int i = 0; i < nExt; ++i )
     {
         char const* cp = aPlugin->GetModelExtension( i );
-        wxString ws;
+        wxString    ws;
 
         if( cp )
             ws = wxString( cp );
@@ -419,12 +411,11 @@ void S3D_PLUGIN_MANAGER::addExtensionMap( KICAD_PLUGIN_LDR_3D* aPlugin )
         {
             m_ExtMap.emplace( ws, aPlugin );
         }
-
     }
 }
 
 
-std::list< wxString > const* S3D_PLUGIN_MANAGER::GetFileFilters( void ) const noexcept
+std::list<wxString> const* S3D_PLUGIN_MANAGER::GetFileFilters( void ) const noexcept
 {
     return &m_FileFilters;
 }
@@ -433,7 +424,7 @@ std::list< wxString > const* S3D_PLUGIN_MANAGER::GetFileFilters( void ) const no
 SCENEGRAPH* S3D_PLUGIN_MANAGER::Load3DModel( const wxString& aFileName, std::string& aPluginInfo )
 {
     wxFileName raw( aFileName );
-    wxString ext_to_find = raw.GetExt();
+    wxString   ext_to_find = raw.GetExt();
 
 #ifdef _WIN32
     // note: plugins only have a lowercase filter within Windows; including an uppercase
@@ -449,11 +440,12 @@ SCENEGRAPH* S3D_PLUGIN_MANAGER::Load3DModel( const wxString& aFileName, std::str
         ext_to_find = second.GetExt() + wxT( ".gz" );
     }
 
-    std::pair < std::multimap< const wxString, KICAD_PLUGIN_LDR_3D* >::iterator,
-        std::multimap< const wxString, KICAD_PLUGIN_LDR_3D* >::iterator > items;
+    std::pair<std::multimap<const wxString, KICAD_PLUGIN_LDR_3D*>::iterator,
+              std::multimap<const wxString, KICAD_PLUGIN_LDR_3D*>::iterator>
+            items;
 
     items = m_ExtMap.equal_range( ext_to_find );
-    std::multimap< const wxString, KICAD_PLUGIN_LDR_3D* >::iterator sL = items.first;
+    std::multimap<const wxString, KICAD_PLUGIN_LDR_3D*>::iterator sL = items.first;
 
     while( sL != items.second )
     {
@@ -477,15 +469,15 @@ SCENEGRAPH* S3D_PLUGIN_MANAGER::Load3DModel( const wxString& aFileName, std::str
 
 void S3D_PLUGIN_MANAGER::ClosePlugins( void )
 {
-    std::list< KICAD_PLUGIN_LDR_3D* >::iterator sP = m_Plugins.begin();
-    std::list< KICAD_PLUGIN_LDR_3D* >::iterator eP = m_Plugins.end();
+    std::list<KICAD_PLUGIN_LDR_3D*>::iterator sP = m_Plugins.begin();
+    std::list<KICAD_PLUGIN_LDR_3D*>::iterator eP = m_Plugins.end();
 
-    wxLogTrace( MASK_3D_PLUGINMGR, wxT( "%s:%s:%d * [INFO] closing %d extensions" ),
-                __FILE__, __FUNCTION__, __LINE__, static_cast<int>( m_Plugins.size() ) );
+    wxLogTrace( MASK_3D_PLUGINMGR, wxT( "%s:%s:%d * [INFO] closing %d extensions" ), __FILE__, __FUNCTION__, __LINE__,
+                static_cast<int>( m_Plugins.size() ) );
 
     while( sP != eP )
     {
-        (*sP)->Close();
+        ( *sP )->Close();
         ++sP;
     }
 }
@@ -497,7 +489,7 @@ bool S3D_PLUGIN_MANAGER::CheckTag( const char* aTag )
         return false;
 
     std::string tname = aTag;
-    std::string pname;      // plugin name
+    std::string pname; // plugin name
 
     size_t cpos = tname.find( ':' );
 
@@ -506,15 +498,15 @@ bool S3D_PLUGIN_MANAGER::CheckTag( const char* aTag )
         return false;
 
     pname = tname.substr( 0, cpos );
-    std::string ptag;   // tag from the plugin
+    std::string ptag; // tag from the plugin
 
-    std::list< KICAD_PLUGIN_LDR_3D* >::iterator pS = m_Plugins.begin();
-    std::list< KICAD_PLUGIN_LDR_3D* >::iterator pE = m_Plugins.end();
+    std::list<KICAD_PLUGIN_LDR_3D*>::iterator pS = m_Plugins.begin();
+    std::list<KICAD_PLUGIN_LDR_3D*>::iterator pE = m_Plugins.end();
 
     while( pS != pE )
     {
         ptag.clear();
-        (*pS)->GetPluginInfo( ptag );
+        ( *pS )->GetPluginInfo( ptag );
 
         // if the plugin name matches then the version must also match
         if( !ptag.compare( 0, pname.size(), pname ) )

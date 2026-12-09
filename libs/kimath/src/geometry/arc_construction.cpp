@@ -31,69 +31,70 @@ namespace KIGEOM
 namespace
 {
 
-/// Cross product z with the rounding error compensated, for near-collinear tests on large coordinates
-double crossZ( double aX, double aY, double bX, double bY )
-{
-    const double p = aY * bX;
-    const double e = std::fma( aY, bX, -p );
-    return std::fma( aX, bY, -p ) - e;
-}
-
-
-/// Round to internal units, failing when the value does not fit
-bool toIU( const VECTOR2D& aPt, VECTOR2I& aOut )
-{
-    constexpr double limit = std::numeric_limits<int>::max() - 1;
-
-    if( !std::isfinite( aPt.x ) || !std::isfinite( aPt.y ) || std::abs( aPt.x ) > limit
-        || std::abs( aPt.y ) > limit )
+    /// Cross product z with the rounding error compensated, for near-collinear tests on large coordinates
+    double crossZ( double aX, double aY, double bX, double bY )
     {
-        return false;
+        const double p = aY * bX;
+        const double e = std::fma( aY, bX, -p );
+        return std::fma( aX, bY, -p ) - e;
     }
 
-    aOut = VECTOR2I( KiROUND( aPt.x ), KiROUND( aPt.y ) );
-    return true;
-}
 
-
-// aSide is +1 for an arc on the (-dy, dx) side of start to end, and aCenterT is the center offset along that normal
-ARC_SOLUTION buildOnChord( const VECTOR2I& aStart, const VECTOR2I& aEnd, double aSide, double aCenterT,
-                           double aRadius )
-{
-    ARC_SOLUTION sol;
-    sol.start = aStart;
-    sol.end = aEnd;
-
-    const VECTOR2D chord( static_cast<double>( aEnd.x ) - aStart.x, static_cast<double>( aEnd.y ) - aStart.y );
-    const double   len = chord.EuclideanNorm();
-
-    if( len <= 0.0 || !std::isfinite( aRadius ) || aRadius <= 0.0 )
-        return sol;
-
-    const VECTOR2D normal( -chord.y / len, chord.x / len );
-    const VECTOR2D chordMid( ( static_cast<double>( aStart.x ) + aEnd.x ) * 0.5,
-                             ( static_cast<double>( aStart.y ) + aEnd.y ) * 0.5 );
-    const double   half = len * 0.5;
-    const double   offset = std::abs( aCenterT );
-
-    // radius - offset cancels for shallow arcs, so use the equivalent half^2 / ( radius + offset )
-    const double height = aSide * aCenterT <= 0.0 ? half * half / ( aRadius + offset ) : aRadius + offset;
-
-    if( !toIU( chordMid + normal * ( aSide * height ), sol.mid ) )
-        return sol;
-
-    // An apex within rounding of the chord cannot be stored as an arc
-    if( crossZ( chord.x, chord.y, static_cast<double>( sol.mid.x ) - aStart.x,
-                static_cast<double>( sol.mid.y ) - aStart.y ) == 0.0 )
+    /// Round to internal units, failing when the value does not fit
+    bool toIU( const VECTOR2D& aPt, VECTOR2I& aOut )
     {
-        return sol;
+        constexpr double limit = std::numeric_limits<int>::max() - 1;
+
+        if( !std::isfinite( aPt.x ) || !std::isfinite( aPt.y ) || std::abs( aPt.x ) > limit
+            || std::abs( aPt.y ) > limit )
+        {
+            return false;
+        }
+
+        aOut = VECTOR2I( KiROUND( aPt.x ), KiROUND( aPt.y ) );
+        return true;
     }
 
-    sol.center = chordMid + normal * aCenterT;
-    sol.radius = aRadius;
-    sol.valid = true;
-    return sol;
-}
+
+    // aSide is +1 for an arc on the (-dy, dx) side of start to end, and aCenterT is the center offset along that normal
+    ARC_SOLUTION buildOnChord( const VECTOR2I& aStart, const VECTOR2I& aEnd, double aSide, double aCenterT,
+                               double aRadius )
+    {
+        ARC_SOLUTION sol;
+        sol.start = aStart;
+        sol.end = aEnd;
+
+        const VECTOR2D chord( static_cast<double>( aEnd.x ) - aStart.x, static_cast<double>( aEnd.y ) - aStart.y );
+        const double   len = chord.EuclideanNorm();
+
+        if( len <= 0.0 || !std::isfinite( aRadius ) || aRadius <= 0.0 )
+            return sol;
+
+        const VECTOR2D normal( -chord.y / len, chord.x / len );
+        const VECTOR2D chordMid( ( static_cast<double>( aStart.x ) + aEnd.x ) * 0.5,
+                                 ( static_cast<double>( aStart.y ) + aEnd.y ) * 0.5 );
+        const double   half = len * 0.5;
+        const double   offset = std::abs( aCenterT );
+
+        // radius - offset cancels for shallow arcs, so use the equivalent half^2 / ( radius + offset )
+        const double height = aSide * aCenterT <= 0.0 ? half * half / ( aRadius + offset ) : aRadius + offset;
+
+        if( !toIU( chordMid + normal * ( aSide * height ), sol.mid ) )
+            return sol;
+
+        // An apex within rounding of the chord cannot be stored as an arc
+        if( crossZ( chord.x, chord.y, static_cast<double>( sol.mid.x ) - aStart.x,
+                    static_cast<double>( sol.mid.y ) - aStart.y )
+            == 0.0 )
+        {
+            return sol;
+        }
+
+        sol.center = chordMid + normal * aCenterT;
+        sol.radius = aRadius;
+        sol.valid = true;
+        return sol;
+    }
 
 } // namespace
 

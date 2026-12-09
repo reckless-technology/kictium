@@ -29,8 +29,8 @@ class REPORTER;
 
 struct SCH_FP_FIELD_RECONCILE_RESULT
 {
-    int m_relinkedToCache = 0;   ///< footprint fields re-pointed at the generated cache
-    int m_keptSource      = 0;   ///< footprint fields left pointing at a provenance source library
+    int m_relinkedToCache = 0; ///< footprint fields re-pointed at the generated cache
+    int m_keptSource = 0;      ///< footprint fields left pointing at a provenance source library
 };
 
 /**
@@ -42,9 +42,8 @@ struct SCH_FP_FIELD_RECONCILE_RESULT
 class SCH_FOOTPRINT_FIELD_RECONCILER
 {
 public:
-    SCH_FOOTPRINT_FIELD_RECONCILER( const wxString&              aCacheNickname,
-                                    const std::vector<wxString>& aSourceLibNicknames,
-                                    REPORTER*                    aReporter = nullptr );
+    SCH_FOOTPRINT_FIELD_RECONCILER( const wxString& aCacheNickname, const std::vector<wxString>& aSourceLibNicknames,
+                                    REPORTER* aReporter = nullptr );
 
     SCH_FP_FIELD_RECONCILE_RESULT Reconcile( SCHEMATIC& aSchematic );
 

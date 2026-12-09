@@ -65,7 +65,7 @@ struct HEAD
 struct DOCUMENT
 {
     std::optional<DOC_TYPE> docType; // May be here or in head
-    HEAD head;
+    HEAD                    head;
 
     // BBox
     // colors

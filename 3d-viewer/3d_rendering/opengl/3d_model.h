@@ -59,8 +59,7 @@ public:
     /**
      * Render the model into the current context.
      */
-    void DrawTransparent( float aOpacity, bool aUseSelectedMaterial,
-                          SFVEC3F aSelectionColor = SFVEC3F( 0.0f ) ) const
+    void DrawTransparent( float aOpacity, bool aUseSelectedMaterial, SFVEC3F aSelectionColor = SFVEC3F( 0.0f ) ) const
     {
         Draw( true, aOpacity, aUseSelectedMaterial, aSelectionColor, nullptr, nullptr );
     }
@@ -70,10 +69,8 @@ public:
      * if aModelWorldMatrix and aCameraWorldPos is provided,
      * it renders the material groups sorted.
      */
-    void Draw( bool aTransparent, float aOpacity, bool aUseSelectedMaterial,
-               const SFVEC3F& aSelectionColor,
-               const glm::mat4 *aModelWorldMatrix,
-               const SFVEC3F *aCameraWorldPos ) const;
+    void Draw( bool aTransparent, float aOpacity, bool aUseSelectedMaterial, const SFVEC3F& aSelectionColor,
+               const glm::mat4* aModelWorldMatrix, const SFVEC3F* aCameraWorldPos ) const;
 
     /**
      * Return true if have opaque meshes to render.
@@ -119,16 +116,16 @@ private:
     //        of the whole model objects.
     MATERIAL_MODE m_materialMode;
 
-    BBOX_3D   m_model_bbox;               ///< global bounding box for this model
-    std::vector<BBOX_3D> m_meshes_bbox;   ///< individual bbox for each mesh
+    BBOX_3D              m_model_bbox;  ///< global bounding box for this model
+    std::vector<BBOX_3D> m_meshes_bbox; ///< individual bbox for each mesh
 
     // unified vertex format for mesh rendering.
     struct VERTEX
     {
         glm::vec3   m_pos;
-        glm::u8vec4 m_nrm;        // only 3 components used
-        glm::u8vec4 m_color;      // regular color
-        glm::u8vec4 m_cad_color;  // "CAD" mode rendering color
+        glm::u8vec4 m_nrm;       // only 3 components used
+        glm::u8vec4 m_color;     // regular color
+        glm::u8vec4 m_cad_color; // "CAD" mode rendering color
         glm::vec2   m_tex_uv;
     };
 
@@ -148,7 +145,10 @@ private:
         BBOX_3D m_bbox; ///< bounding box for this material group, used for transparent
                         ///< material ordering.
 
-        MATERIAL( const SMATERIAL& aOther ) : SMATERIAL( aOther ) { }
+        MATERIAL( const SMATERIAL& aOther ) :
+                SMATERIAL( aOther )
+        {
+        }
         bool IsTransparent() const { return m_Transparency > FLT_EPSILON; }
     };
 
@@ -169,8 +169,8 @@ private:
     GLuint m_bbox_index_buffer = 0;
     GLenum m_bbox_index_buffer_type = GL_INVALID_ENUM;
 
-    static void MakeBbox( const BBOX_3D& aBox, unsigned int aIdxOffset, VERTEX* aVtxOut,
-                          GLuint* aIdxOut, const glm::vec4& aColor );
+    static void MakeBbox( const BBOX_3D& aBox, unsigned int aIdxOffset, VERTEX* aVtxOut, GLuint* aIdxOut,
+                          const glm::vec4& aColor );
 };
 
 

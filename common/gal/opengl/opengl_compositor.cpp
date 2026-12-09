@@ -71,8 +71,7 @@ OPENGL_COMPOSITOR::~OPENGL_COMPOSITOR()
         }
         catch( const std::runtime_error& exc )
         {
-            wxLogError( wxT( "Run time exception `%s` occurred in OPENGL_COMPOSITOR destructor." ),
-                        exc.what() );
+            wxLogError( wxT( "Run time exception `%s` occurred in OPENGL_COMPOSITOR destructor." ), exc.what() );
         }
     }
 }
@@ -100,15 +99,11 @@ void OPENGL_COMPOSITOR::Initialize()
 
     switch( m_currentAntialiasingMode )
     {
-    case GAL_ANTIALIASING_MODE::AA_FAST:
-        m_antialiasing = std::make_unique<ANTIALIASING_SMAA>( this );
-        break;
+    case GAL_ANTIALIASING_MODE::AA_FAST: m_antialiasing = std::make_unique<ANTIALIASING_SMAA>( this ); break;
     case GAL_ANTIALIASING_MODE::AA_HIGHQUALITY:
         m_antialiasing = std::make_unique<ANTIALIASING_SUPERSAMPLING>( this );
         break;
-    default:
-        m_antialiasing = std::make_unique<ANTIALIASING_NONE>( this );
-        break;
+    default: m_antialiasing = std::make_unique<ANTIALIASING_NONE>( this ); break;
     }
 
     VECTOR2I dims = m_antialiasing->GetInternalBufferSize();
@@ -135,8 +130,7 @@ void OPENGL_COMPOSITOR::Initialize()
 
     glRenderbufferStorage( GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, dims.x, dims.y );
     checkGlError( "creating renderbuffer storage", __FILE__, __LINE__ );
-    glFramebufferRenderbuffer( GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT,
-                               GL_RENDERBUFFER, m_depthBuffer );
+    glFramebufferRenderbuffer( GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, m_depthBuffer );
     checkGlError( "attaching renderbuffer", __FILE__, __LINE__ );
 
     // Unbind the framebuffer, so by default all the rendering goes directly to the display
@@ -242,8 +236,7 @@ unsigned int OPENGL_COMPOSITOR::CreateBuffer( VECTOR2I aDimensions )
         case GL_FRAMEBUFFER_INCOMPLETE_DIMENSIONS_EXT:
             throw std::runtime_error( "Framebuffer attachments have different dimensions" );
 
-        default:
-            throw std::runtime_error( "Unknown error occurred when creating the framebuffer." );
+        default: throw std::runtime_error( "Unknown error occurred when creating the framebuffer." );
         }
     }
 
@@ -428,10 +421,10 @@ void OPENGL_COMPOSITOR::Abandon()
 
 int OPENGL_COMPOSITOR::GetAntialiasSupersamplingFactor() const
 {
-    switch ( m_currentAntialiasingMode )
+    switch( m_currentAntialiasingMode )
     {
     case GAL_ANTIALIASING_MODE::AA_HIGHQUALITY: return 2;
-    default:                                      return 1;
+    default: return 1;
     }
 }
 
@@ -441,7 +434,7 @@ VECTOR2D OPENGL_COMPOSITOR::GetAntialiasRenderingOffset() const
     switch( m_currentAntialiasingMode )
     {
     case GAL_ANTIALIASING_MODE::AA_HIGHQUALITY: return VECTOR2D( 0.5, -0.5 );
-    default:                                      return VECTOR2D( 0, 0 );
+    default: return VECTOR2D( 0, 0 );
     }
 }
 
@@ -467,8 +460,8 @@ bool OPENGL_COMPOSITOR::initDifferenceShader()
     GLuint vertexShader = glCreateShader( GL_VERTEX_SHADER );
     GLuint fragmentShader = glCreateShader( GL_FRAGMENT_SHADER );
 
-    wxLogTrace( traceGalXorMode, wxT( "initDifferenceShader(): vertexShader=%u, fragmentShader=%u" ),
-                vertexShader, fragmentShader );
+    wxLogTrace( traceGalXorMode, wxT( "initDifferenceShader(): vertexShader=%u, fragmentShader=%u" ), vertexShader,
+                fragmentShader );
 
     // Compile vertex shader
     glShaderSource( vertexShader, 1, &vertexShaderSrc, nullptr );
@@ -604,10 +597,9 @@ void OPENGL_COMPOSITOR::drawFullScreenQuad()
 
 void OPENGL_COMPOSITOR::DrawBufferDifference( unsigned int aSourceHandle, unsigned int aDestHandle )
 {
-    wxLogTrace( traceGalXorMode, wxT( "DrawBufferDifference() called: src=%u, dst=%u" ),
-                aSourceHandle, aDestHandle );
-    wxLogTrace( traceGalXorMode, wxT( "DrawBufferDifference(): initialized=%d, usedBuffers=%u" ),
-                m_initialized, usedBuffers() );
+    wxLogTrace( traceGalXorMode, wxT( "DrawBufferDifference() called: src=%u, dst=%u" ), aSourceHandle, aDestHandle );
+    wxLogTrace( traceGalXorMode, wxT( "DrawBufferDifference(): initialized=%d, usedBuffers=%u" ), m_initialized,
+                usedBuffers() );
 
     wxCHECK( m_initialized && aSourceHandle != 0 && aSourceHandle <= usedBuffers(), /* void */ );
     wxCHECK( aDestHandle != 0 && aDestHandle <= usedBuffers(), /* void */ );
@@ -627,8 +619,8 @@ void OPENGL_COMPOSITOR::DrawBufferDifference( unsigned int aSourceHandle, unsign
     GLuint srcTexture = m_buffers[aSourceHandle - 1].textureTarget;
     GLuint dstTexture = m_buffers[aDestHandle - 1].textureTarget;
 
-    wxLogTrace( traceGalXorMode, wxT( "DrawBufferDifference(): srcTexture=%u, dstTexture=%u" ),
-                srcTexture, dstTexture );
+    wxLogTrace( traceGalXorMode, wxT( "DrawBufferDifference(): srcTexture=%u, dstTexture=%u" ), srcTexture,
+                dstTexture );
 
     // We only need to copy the destination since we're writing to it.
     // The source can be read directly via texture sampling
@@ -669,8 +661,7 @@ void OPENGL_COMPOSITOR::DrawBufferDifference( unsigned int aSourceHandle, unsign
     glUseProgram( m_differenceShader );
     checkGlError( "using difference shader program", __FILE__, __LINE__ );
 
-    wxLogTrace( traceGalXorMode, wxT( "DrawBufferDifference(): activated shader program=%u" ),
-                m_differenceShader );
+    wxLogTrace( traceGalXorMode, wxT( "DrawBufferDifference(): activated shader program=%u" ), m_differenceShader );
 
     // Bind source texture to unit 0
     wxLogTrace( traceGalXorMode, wxT( "DrawBufferDifference(): binding srcTexture=%u to unit 0" ), srcTexture );

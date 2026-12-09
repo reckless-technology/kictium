@@ -25,12 +25,14 @@
 class WX_SPLASH : public wxSplashScreen
 {
 public:
-    WX_SPLASH() : wxSplashScreen() {}
+    WX_SPLASH() :
+            wxSplashScreen()
+    {
+    }
 
-    WX_SPLASH( const wxBitmap& aBitmap, long aSplashStyle, int aMilliseconds, wxWindow* aParent,
-               wxWindowID aId, const wxPoint& aPos = wxDefaultPosition,
-               const wxSize& aSize = wxDefaultSize,
-               long          aStyle = wxSIMPLE_BORDER | wxFRAME_NO_TASKBAR | wxSTAY_ON_TOP ) :
+    WX_SPLASH( const wxBitmap& aBitmap, long aSplashStyle, int aMilliseconds, wxWindow* aParent, wxWindowID aId,
+               const wxPoint& aPos = wxDefaultPosition, const wxSize& aSize = wxDefaultSize,
+               long aStyle = wxSIMPLE_BORDER | wxFRAME_NO_TASKBAR | wxSTAY_ON_TOP ) :
             wxSplashScreen( aBitmap, aSplashStyle, aMilliseconds, aParent, aId, aPos, aSize, aStyle )
     {
     }

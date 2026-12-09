@@ -65,9 +65,9 @@ protected:
     bool commitPendingChanges( bool aQuietMode = false );
 
 private:
-    PCB_EDIT_FRAME*          m_Frame;
-    BOARD*                   m_Pcb;
-    BOARD_DESIGN_SETTINGS*   m_BrdSettings;
+    PCB_EDIT_FRAME*        m_Frame;
+    BOARD*                 m_Pcb;
+    BOARD_DESIGN_SETTINGS* m_BrdSettings;
 };
 
 #endif //PANEL_SETUP_TRACKS_AND_VIAS_H

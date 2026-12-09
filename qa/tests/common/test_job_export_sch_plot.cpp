@@ -64,10 +64,7 @@ BOOST_AUTO_TEST_CASE( VariantFromJobsetJson )
     // Simulate loading a jobset that specifies variant_name but not m_variantNames.
     // This is the exact scenario from issue #22891.
     nlohmann::json j = {
-        { "variant_name", "var2" },
-        { "format", "pdf" },
-        { "plot_all", true },
-        { "black_and_white", false }
+        { "variant_name", "var2" }, { "format", "pdf" }, { "plot_all", true }, { "black_and_white", false }
     };
 
     JOB_EXPORT_SCH_PLOT_PDF loaded;

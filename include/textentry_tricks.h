@@ -37,4 +37,4 @@ protected:
     static bool isShiftCtrl( int aChar, const wxKeyEvent& e );
 };
 
-#endif  // TEXTENTRY_TRICKS_H
+#endif // TEXTENTRY_TRICKS_H

@@ -47,12 +47,10 @@
 
 double ODB::ModelHeightAboveBoard( const S3DMODEL& aModel, const FP_3DMODEL& aPlacement )
 {
-    glm::mat4 transform = CalcModelMatrix( SFVEC3F( aPlacement.m_Offset.x, aPlacement.m_Offset.y,
-                                                     aPlacement.m_Offset.z ),
-                                           SFVEC3F( aPlacement.m_Rotation.x, aPlacement.m_Rotation.y,
-                                                     aPlacement.m_Rotation.z ),
-                                           SFVEC3F( aPlacement.m_Scale.x, aPlacement.m_Scale.y,
-                                                     aPlacement.m_Scale.z ) );
+    glm::mat4 transform =
+            CalcModelMatrix( SFVEC3F( aPlacement.m_Offset.x, aPlacement.m_Offset.y, aPlacement.m_Offset.z ),
+                             SFVEC3F( aPlacement.m_Rotation.x, aPlacement.m_Rotation.y, aPlacement.m_Rotation.z ),
+                             SFVEC3F( aPlacement.m_Scale.x, aPlacement.m_Scale.y, aPlacement.m_Scale.z ) );
     double height = 0.0;
 
     for( unsigned int meshIndex = 0; meshIndex < aModel.m_MeshesSize; ++meshIndex )
@@ -62,7 +60,7 @@ double ODB::ModelHeightAboveBoard( const S3DMODEL& aModel, const FP_3DMODEL& aPl
         for( unsigned int vertexIndex = 0; vertexIndex < mesh.m_VertexSize; ++vertexIndex )
         {
             const SFVEC3F& vertex = mesh.m_Positions[vertexIndex];
-            double z = ( transform * glm::vec4( vertex.x, vertex.y, vertex.z, 1.0f ) ).z;
+            double         z = ( transform * glm::vec4( vertex.x, vertex.y, vertex.z, 1.0f ) ).z;
 
             if( std::isfinite( z ) )
                 height = std::max( height, z );
@@ -95,11 +93,11 @@ double componentModelHeight( const FOOTPRINT* aFp )
     if( !board || !board->GetProject() )
         return 0.0;
 
-    static std::mutex cacheMutex;
+    static std::mutex           cacheMutex;
     std::lock_guard<std::mutex> lock( cacheMutex );
-    PROJECT* project = board->GetProject();
-    S3D_CACHE* cache = PROJECT_PCB::Get3DCacheManager( project );
-    wxString basePath;
+    PROJECT*                    project = board->GetProject();
+    S3D_CACHE*                  cache = PROJECT_PCB::Get3DCacheManager( project );
+    wxString                    basePath;
 
     if( FOOTPRINT_LIBRARY_ADAPTER* adapter = PROJECT_PCB::FootprintLibAdapter( project ) )
     {
@@ -116,8 +114,7 @@ double componentModelHeight( const FOOTPRINT* aFp )
         if( !placement.m_Show || placement.m_Filename.IsEmpty() )
             continue;
 
-        std::vector<const EMBEDDED_FILES*> embeddedFiles = { aFp->GetEmbeddedFiles(),
-                                                               board->GetEmbeddedFiles() };
+        std::vector<const EMBEDDED_FILES*> embeddedFiles = { aFp->GetEmbeddedFiles(), board->GetEmbeddedFiles() };
         S3DMODEL* model = cache->GetModel( placement.m_Filename, basePath, std::move( embeddedFiles ) );
 
         if( model )
@@ -126,11 +123,10 @@ double componentModelHeight( const FOOTPRINT* aFp )
 
     return height;
 }
-}
+} // namespace
 
 
-ODB_COMPONENT& COMPONENTS_MANAGER::AddComponent( const FOOTPRINT*         aFp,
-                                                 const EDA_DATA::PACKAGE& aPkg )
+ODB_COMPONENT& COMPONENTS_MANAGER::AddComponent( const FOOTPRINT* aFp, const EDA_DATA::PACKAGE& aPkg )
 {
     auto& comp = m_compList.emplace_back( m_compList.size(), aPkg.m_index );
 
@@ -197,8 +193,7 @@ ODB_COMPONENT& COMPONENTS_MANAGER::AddComponent( const FOOTPRINT*         aFp,
         {
             m_plugin->Report( wxString::Format( _( "Component '%s' has non-ASCII characters in its "
                                                    "designator; converted to '%s' for ODB++ export." ),
-                                                originalRef,
-                                                comp.m_comp_name ),
+                                                originalRef, comp.m_comp_name ),
                               RPT_SEVERITY_WARNING );
         }
     }
@@ -207,7 +202,7 @@ ODB_COMPONENT& COMPONENTS_MANAGER::AddComponent( const FOOTPRINT*         aFp,
 
     if( !m_usedCompNames.insert( comp.m_comp_name ).second )
     {
-        size_t suffix = 1;
+        size_t   suffix = 1;
         wxString candidate;
 
         do
@@ -219,8 +214,7 @@ ODB_COMPONENT& COMPONENTS_MANAGER::AddComponent( const FOOTPRINT*         aFp,
         {
             m_plugin->Report( wxString::Format( _( "Component '%s' has an ambiguous designator after "
                                                    "conversion; renamed to '%s' for ODB++ export." ),
-                                                originalRef,
-                                                candidate ),
+                                                originalRef, candidate ),
                               RPT_SEVERITY_WARNING );
         }
 
@@ -248,8 +242,8 @@ ODB_COMPONENT& COMPONENTS_MANAGER::AddComponent( const FOOTPRINT*         aFp,
         AddSystemAttribute( comp, ODB_ATTR::NO_POP{ true } );
     }
 
-    if( const BOARD* board = aFp->GetBoard(); board && !board->GetVariantNames().empty()
-        && m_plugin->GetFormat().m_variantNames.m_listsFit )
+    if( const BOARD* board = aFp->GetBoard();
+        board && !board->GetVariantNames().empty() && m_plugin->GetFormat().m_variantNames.m_listsFit )
     {
         std::vector<wxString> included;
 
@@ -260,7 +254,7 @@ ODB_COMPONENT& COMPONENTS_MANAGER::AddComponent( const FOOTPRINT*         aFp,
         }
 
         AddSystemAttribute( comp, ODB_ATTR::COMP_VARIANT_LIST{
-                m_plugin->GetFormat().m_variantNames.Join( included ).ToStdString() } );
+                                          m_plugin->GetFormat().m_variantNames.Join( included ).ToStdString() } );
     }
 
     if( row.m_pressFit )

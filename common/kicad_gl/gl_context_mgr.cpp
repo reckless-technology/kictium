@@ -74,8 +74,8 @@ wxGLContext* GL_CONTEXT_MANAGER::CreateCtx( wxGLCanvas* aCanvas, const wxGLConte
         }
     }
 
-    wxLogTrace( traceGalContext, wxS( "Created GL context %p on canvas %p, lose on reset %d" ), context,
-                aCanvas, loseOnReset ? 1 : 0 );
+    wxLogTrace( traceGalContext, wxS( "Created GL context %p on canvas %p, lose on reset %d" ), context, aCanvas,
+                loseOnReset ? 1 : 0 );
 
     m_glContexts.insert( std::make_pair( context, aCanvas ) );
 
@@ -142,8 +142,7 @@ bool GL_CONTEXT_MANAGER::LockCtx( wxGLContext* aContext, wxGLCanvas* aCanvas )
 
     if( !current )
     {
-        wxLogTrace( traceGalContext, wxS( "Could not make GL context %p current on canvas %p" ),
-                    aContext, canvas );
+        wxLogTrace( traceGalContext, wxS( "Could not make GL context %p current on canvas %p" ), aContext, canvas );
     }
 
     m_glCtx = aContext;
@@ -164,7 +163,7 @@ void GL_CONTEXT_MANAGER::UnlockCtx( wxGLContext* aContext )
     else
     {
         wxFAIL_MSG( wxString::Format( wxS( "Trying to unlock GL context mutex from "
-                    "a wrong context: aContext %p m_glCtx %p" ), aContext, m_glCtx ) );
+                                           "a wrong context: aContext %p m_glCtx %p" ),
+                                      aContext, m_glCtx ) );
     }
 }
-

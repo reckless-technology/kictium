@@ -62,13 +62,10 @@ public:
      * @param aAcceptHandler a handler to be called on double-click of a footprint
      * @param aEscapeHandler a handler to be called on \<ESC\>
      */
-    PANEL_SYMBOL_CHOOSER( SCH_BASE_FRAME* aFrame, wxWindow* aParent,
-                          const SYMBOL_LIBRARY_FILTER* aFilter,
-                          std::vector<PICKED_SYMBOL>& aHistoryList,
-                          std::vector<PICKED_SYMBOL>& aAlreadyPlaced,
+    PANEL_SYMBOL_CHOOSER( SCH_BASE_FRAME* aFrame, wxWindow* aParent, const SYMBOL_LIBRARY_FILTER* aFilter,
+                          std::vector<PICKED_SYMBOL>& aHistoryList, std::vector<PICKED_SYMBOL>& aAlreadyPlaced,
                           bool aAllowFieldEdits, bool aShowFootprints, bool& aCancelled,
-                          std::function<void()> aAcceptHandler,
-                          std::function<void()> aEscapeHandler );
+                          std::function<void()> aAcceptHandler, std::function<void()> aEscapeHandler );
 
     ~PANEL_SYMBOL_CHOOSER();
 
@@ -101,10 +98,7 @@ public:
      *
      * @return vector of pairs; each.first = field type, each.second = new value.
      */
-    std::vector<std::pair<FIELD_T, wxString>> GetFields() const
-    {
-        return m_field_edits;
-    }
+    std::vector<std::pair<FIELD_T, wxString>> GetFields() const { return m_field_edits; }
 
     void ShutdownCanvases();
 
@@ -164,16 +158,16 @@ public:
     static std::mutex g_Mutex;
 
 protected:
-    static wxString           g_symbolSearchString;
-    static wxString           g_powerSearchString;
+    static wxString g_symbolSearchString;
+    static wxString g_powerSearchString;
 
-    LIB_ID                    m_curSymbolId;
+    LIB_ID m_curSymbolId;
 
-    wxTimer*                  m_dbl_click_timer;
-    wxTimer*                  m_open_libs_timer;
-    SYMBOL_PREVIEW_WIDGET*    m_symbol_preview;
-    wxSplitterWindow*         m_hsplitter;
-    wxSplitterWindow*         m_vsplitter;
+    wxTimer*               m_dbl_click_timer;
+    wxTimer*               m_open_libs_timer;
+    SYMBOL_PREVIEW_WIDGET* m_symbol_preview;
+    wxSplitterWindow*      m_hsplitter;
+    wxSplitterWindow*      m_vsplitter;
 
     wxObjectDataPtr<LIB_TREE_MODEL_ADAPTER> m_adapter;
 
@@ -182,21 +176,21 @@ protected:
     LIB_TREE*                 m_tree;
     HTML_WINDOW*              m_details;
 
-    SCH_BASE_FRAME*           m_frame;
-    std::function<void()>     m_acceptHandler;
-    std::function<void()>     m_escapeHandler;
+    SCH_BASE_FRAME*       m_frame;
+    std::function<void()> m_acceptHandler;
+    std::function<void()> m_escapeHandler;
 
-    bool                      m_showPower;
-    bool                      m_allow_field_edits;
-    bool                      m_show_footprints;
-    wxString                  m_fp_override;
-    wxStaticText*             m_bodyStyleLabel;
-    wxChoice*                 m_bodyStyleChoice;
-    int                       m_selectedBodyStyle;
+    bool          m_showPower;
+    bool          m_allow_field_edits;
+    bool          m_show_footprints;
+    wxString      m_fp_override;
+    wxStaticText* m_bodyStyleLabel;
+    wxChoice*     m_bodyStyleChoice;
+    int           m_selectedBodyStyle;
 
-    std::vector<std::pair<FIELD_T, wxString>>  m_field_edits;
+    std::vector<std::pair<FIELD_T, wxString>> m_field_edits;
 
-    SYMBOL_COMPAT_FUNC        m_compatCallback;
+    SYMBOL_COMPAT_FUNC m_compatCallback;
 };
 
 #endif /* PANEL_SYMBOL_CHOOSER_H */

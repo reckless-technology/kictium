@@ -35,10 +35,9 @@ static void checkVecClose( const VECTOR2D& aActual, const VECTOR2D& aExpected )
 
 BOOST_AUTO_TEST_CASE( SplitPreservesEndpoints )
 {
-    const BEZIER<double> curve( { 0.0, 0.0 }, { 30.0, 90.0 }, { 70.0, -40.0 },
-                                { 100.0, 0.0 } );
-    BEZIER<double> left;
-    BEZIER<double> right;
+    const BEZIER<double> curve( { 0.0, 0.0 }, { 30.0, 90.0 }, { 70.0, -40.0 }, { 100.0, 0.0 } );
+    BEZIER<double>       left;
+    BEZIER<double>       right;
 
     curve.Split( 0.35, left, right );
 
@@ -51,10 +50,9 @@ BOOST_AUTO_TEST_CASE( SplitPreservesEndpoints )
 
 BOOST_AUTO_TEST_CASE( SubCurvePreservesOriginalParameterization )
 {
-    const BEZIER<double> curve( { 0.0, 0.0 }, { 30.0, 90.0 }, { 70.0, -40.0 },
-                                { 100.0, 0.0 } );
-    const double t0 = 0.2;
-    const double t1 = 0.8;
+    const BEZIER<double> curve( { 0.0, 0.0 }, { 30.0, 90.0 }, { 70.0, -40.0 }, { 100.0, 0.0 } );
+    const double         t0 = 0.2;
+    const double         t1 = 0.8;
     const BEZIER<double> subCurve = curve.SubCurve( t0, t1 );
 
     checkVecClose( subCurve.Start, curve.PointAt( t0 ) );

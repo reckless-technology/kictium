@@ -25,8 +25,7 @@
 #include <algorithm>
 
 // Helper to make the code cleaner when we want this operation
-#define CLAMPED_VAL_INT_MAX( x )                                                      \
-    std::min( x, static_cast<size_t>( std::numeric_limits<int>::max() ) )
+#define CLAMPED_VAL_INT_MAX( x ) std::min( x, static_cast<size_t>( std::numeric_limits<int>::max() ) )
 
 
 bool EDA_PATTERN_MATCH_SUBSTR::SetPattern( const wxString& aPattern )
@@ -67,10 +66,7 @@ public:
         wxLog::SetLogLevel( level );
     }
 
-    ~WX_LOGLEVEL_CONTEXT()
-    {
-        wxLog::SetLogLevel( m_old_level );
-    }
+    ~WX_LOGLEVEL_CONTEXT() { wxLog::SetLogLevel( m_old_level ); }
 };
 
 
@@ -110,7 +106,7 @@ bool EDA_PATTERN_MATCH_REGEX_ANCHORED::SetPattern( const wxString& aPattern )
         pattern = wxT( "^" ) + pattern;
 
     if( !pattern.EndsWith( wxT( "$" ) ) )
-        pattern +=  wxT( "$" );
+        pattern += wxT( "$" );
 
     return EDA_PATTERN_MATCH_REGEX::SetPattern( pattern );
 }
@@ -131,8 +127,7 @@ EDA_PATTERN_MATCH::FIND_RESULT EDA_PATTERN_MATCH_REGEX::Find( const wxString& aC
             size_t start, len;
             m_regex.GetMatch( &start, &len, 0 );
 
-            return { static_cast<int>( CLAMPED_VAL_INT_MAX( start ) ),
-                     static_cast<int>( CLAMPED_VAL_INT_MAX( len ) ) };
+            return { static_cast<int>( CLAMPED_VAL_INT_MAX( start ) ), static_cast<int>( CLAMPED_VAL_INT_MAX( len ) ) };
         }
         else
         {
@@ -157,7 +152,7 @@ bool EDA_PATTERN_MATCH_WILDCARD::SetPattern( const wxString& aPattern )
 
     // Compile the wildcard string to a regular expression
     wxString regex;
-    regex.Alloc( 2 * aPattern.Length() );   // no need to keep resizing, we know the size roughly
+    regex.Alloc( 2 * aPattern.Length() ); // no need to keep resizing, we know the size roughly
 
     const wxString to_replace = wxT( ".*+?^${}()|[]/\\" );
 
@@ -206,11 +201,11 @@ bool EDA_PATTERN_MATCH_WILDCARD_ANCHORED::SetPattern( const wxString& aPattern )
 
     // Compile the wildcard string to a regular expression
     wxString regex;
-    regex.Alloc( 2 * aPattern.Length() );   // no need to keep resizing, we know the size roughly
+    regex.Alloc( 2 * aPattern.Length() ); // no need to keep resizing, we know the size roughly
 
     const wxString to_replace = wxT( ".*+?^${}()|[]/\\" );
 
-    regex +=  wxT( "^" );
+    regex += wxT( "^" );
 
     for( wxString::const_iterator it = aPattern.begin(); it < aPattern.end(); ++it )
     {
@@ -304,12 +299,12 @@ wxString const& EDA_PATTERN_MATCH_RELATIONAL::GetPattern() const
 EDA_PATTERN_MATCH::FIND_RESULT EDA_PATTERN_MATCH_RELATIONAL::Find( const wxString& aCandidate ) const
 {
     wxStringTokenizer tokenizer( aCandidate, " \t\r\n", wxTOKEN_STRTOK );
-    size_t lastpos = 0;
+    size_t            lastpos = 0;
 
     while( tokenizer.HasMoreTokens() )
     {
         const wxString token = tokenizer.GetNextToken();
-        int found_delta = FindOne( token );
+        int            found_delta = FindOne( token );
 
         if( found_delta != EDA_PATTERN_NOT_FOUND )
         {
@@ -356,35 +351,27 @@ int EDA_PATTERN_MATCH_RELATIONAL::FindOne( const wxString& aCandidate ) const
 
     switch( m_relation )
     {
-    case LT:  return val_parsed <  m_value ? istart : EDA_PATTERN_NOT_FOUND;
-    case LE:  return val_parsed <= m_value ? istart : EDA_PATTERN_NOT_FOUND;
-    case EQ:  return val_parsed == m_value ? istart : EDA_PATTERN_NOT_FOUND;
-    case GE:  return val_parsed >= m_value ? istart : EDA_PATTERN_NOT_FOUND;
-    case GT:  return val_parsed >  m_value ? istart : EDA_PATTERN_NOT_FOUND;
+    case LT: return val_parsed < m_value ? istart : EDA_PATTERN_NOT_FOUND;
+    case LE: return val_parsed <= m_value ? istart : EDA_PATTERN_NOT_FOUND;
+    case EQ: return val_parsed == m_value ? istart : EDA_PATTERN_NOT_FOUND;
+    case GE: return val_parsed >= m_value ? istart : EDA_PATTERN_NOT_FOUND;
+    case GT: return val_parsed > m_value ? istart : EDA_PATTERN_NOT_FOUND;
     case ANY: return istart;
-    default:  return EDA_PATTERN_NOT_FOUND;
+    default: return EDA_PATTERN_NOT_FOUND;
     }
 }
 
 
 const std::map<wxString, double> EDA_PATTERN_MATCH_RELATIONAL::m_units = {
-    { wxS( "p" ),  1e-12 },
-    { wxS( "n" ),  1e-9 },
-    { wxS( "u" ),  1e-6 },
-    { wxS( "m" ),  1e-3 },
-    { wxS( "" ),   1. },
-    { wxS( "k" ),  1e3 },
-    { wxS( "meg" ), 1e6 },
-    { wxS( "g" ),  1e9 },
-    { wxS( "t" ),  1e12 },
-    { wxS( "ki" ), 1024. },
-    { wxS( "mi" ), 1048576. },
-    { wxS( "gi" ), 1073741824. },
-    { wxS( "ti" ), 1099511627776. } };
+    { wxS( "p" ), 1e-12 },          { wxS( "n" ), 1e-9 },      { wxS( "u" ), 1e-6 },
+    { wxS( "m" ), 1e-3 },           { wxS( "" ), 1. },         { wxS( "k" ), 1e3 },
+    { wxS( "meg" ), 1e6 },          { wxS( "g" ), 1e9 },       { wxS( "t" ), 1e12 },
+    { wxS( "ki" ), 1024. },         { wxS( "mi" ), 1048576. }, { wxS( "gi" ), 1073741824. },
+    { wxS( "ti" ), 1099511627776. }
+};
 
 
-EDA_COMBINED_MATCHER::EDA_COMBINED_MATCHER( const wxString& aPattern,
-                                            COMBINED_MATCHER_CONTEXT aContext ) :
+EDA_COMBINED_MATCHER::EDA_COMBINED_MATCHER( const wxString& aPattern, COMBINED_MATCHER_CONTEXT aContext ) :
         m_pattern( aPattern )
 {
     switch( aContext )
@@ -522,9 +509,8 @@ wxString const& EDA_COMBINED_MATCHER::GetPattern() const
 }
 
 
-void EDA_COMBINED_MATCHER::AddMatcher( const wxString &aPattern,
-                                       std::unique_ptr<EDA_PATTERN_MATCH> aMatcher )
+void EDA_COMBINED_MATCHER::AddMatcher( const wxString& aPattern, std::unique_ptr<EDA_PATTERN_MATCH> aMatcher )
 {
-    if ( aMatcher->SetPattern( aPattern ) )
+    if( aMatcher->SetPattern( aPattern ) )
         m_matchers.push_back( std::move( aMatcher ) );
 }

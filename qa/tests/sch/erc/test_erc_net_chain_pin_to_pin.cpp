@@ -10,7 +10,10 @@
 
 struct ERC_SIGNAL_TEST_FIXTURE
 {
-    ERC_SIGNAL_TEST_FIXTURE() : m_settingsManager() {}
+    ERC_SIGNAL_TEST_FIXTURE() :
+            m_settingsManager()
+    {
+    }
     SETTINGS_MANAGER           m_settingsManager;
     std::unique_ptr<SCHEMATIC> m_schematic;
 };
@@ -34,11 +37,12 @@ BOOST_FIXTURE_TEST_CASE( ERCSignalPinToPin, ERC_SIGNAL_TEST_FIXTURE )
     // Manually promote all potential net chains
     {
         CONNECTION_GRAPH* graph = m_schematic->ConnectionGraph();
-        int idx = 1;
+        int               idx = 1;
         for( const auto& pot : graph->GetPotentialNetChains() )
         {
-            if( !pot ) continue;
-            wxString name = wxString::Format( wxS("ERC_SIG_%d"), idx++ );
+            if( !pot )
+                continue;
+            wxString name = wxString::Format( wxS( "ERC_SIG_%d" ), idx++ );
             graph->CreateNetChainFromPotential( pot.get(), name );
         }
     }
@@ -71,17 +75,18 @@ BOOST_FIXTURE_TEST_CASE( ERCSignalPinToPin, ERC_SIGNAL_TEST_FIXTURE )
         auto* graph = m_schematic->ConnectionGraph();
         // Ensure signals are rebuilt explicitly in case RunERC did not force it
         graph->Recalculate( m_schematic->BuildSheetListSortedByPageNumbers(), true );
-        const auto& netChains = graph->GetCommittedNetChains();
+        const auto&        netChains = graph->GetCommittedNetChains();
         std::ostringstream oss;
-        oss << "DEBUG Pin-to-Pin mismatch failure: expected=" << expectedMismatches
-            << " got=" << mismatchCount << " totalItems=" << provider.GetCount()
-            << " chains=" << netChains.size() << "\n";
+        oss << "DEBUG Pin-to-Pin mismatch failure: expected=" << expectedMismatches << " got=" << mismatchCount
+            << " totalItems=" << provider.GetCount() << " chains=" << netChains.size() << "\n";
         for( size_t si = 0; si < netChains.size(); ++si )
         {
             const auto& sig = netChains[si];
-            if( !sig ) continue;
+            if( !sig )
+                continue;
             oss << "  Signal[" << si << "] name='" << sig->GetName() << "' nets={";
-            for( const auto& n : sig->GetNets() ) oss << n << ",";
+            for( const auto& n : sig->GetNets() )
+                oss << n << ",";
             oss << "} pins={";
             // Collect pins per net via public GetAllSubgraphs API
             for( const auto& n : sig->GetNets() )
@@ -94,7 +99,8 @@ BOOST_FIXTURE_TEST_CASE( ERCSignalPinToPin, ERC_SIGNAL_TEST_FIXTURE )
                         if( item->Type() == SCH_PIN_T )
                         {
                             SCH_PIN* p = static_cast<SCH_PIN*>( item );
-                            oss << p->GetParentSymbol()->GetRef( &sg->GetSheet() ) << ":" << p->GetNumber() << "=" << (int) p->GetType() << ";";
+                            oss << p->GetParentSymbol()->GetRef( &sg->GetSheet() ) << ":" << p->GetNumber() << "="
+                                << (int) p->GetType() << ";";
                         }
                     }
                 }
@@ -111,13 +117,12 @@ BOOST_FIXTURE_TEST_CASE( ERCSignalPinToPin, ERC_SIGNAL_TEST_FIXTURE )
         }
         oss << "\n";
 
-        BOOST_CHECK_MESSAGE( mismatchCount == expectedMismatches,
-                             oss.str() + reportWriter.GetTextReport() );
+        BOOST_CHECK_MESSAGE( mismatchCount == expectedMismatches, oss.str() + reportWriter.GetTextReport() );
     }
     else
-        BOOST_CHECK_MESSAGE( mismatchCount == expectedMismatches,
-                             "Expected 3 pin-to-pin mismatch errors but got " << mismatchCount
-                             << "\n" << reportWriter.GetTextReport() );
+        BOOST_CHECK_MESSAGE( mismatchCount == expectedMismatches, "Expected 3 pin-to-pin mismatch errors but got "
+                                                                          << mismatchCount << "\n"
+                                                                          << reportWriter.GetTextReport() );
 }
 
 // New test: ensure power input pin on one net is considered driven by power output on another net in same signal.
@@ -133,11 +138,12 @@ BOOST_FIXTURE_TEST_CASE( ERCSignalPowerInputDrivenAcrossSignal, ERC_SIGNAL_TEST_
     // Promote potential net chains prior to ERC.
     {
         CONNECTION_GRAPH* graph = m_schematic->ConnectionGraph();
-        int idx = 1;
+        int               idx = 1;
         for( const auto& pot : graph->GetPotentialNetChains() )
         {
-            if( !pot ) continue;
-            wxString name = wxString::Format( wxS("ERC_SIG_%d"), idx++ );
+            if( !pot )
+                continue;
+            wxString name = wxString::Format( wxS( "ERC_SIG_%d" ), idx++ );
             graph->CreateNetChainFromPotential( pot.get(), name );
         }
     }
@@ -159,7 +165,10 @@ BOOST_FIXTURE_TEST_CASE( ERCSignalPowerInputDrivenAcrossSignal, ERC_SIGNAL_TEST_
     }
 
     ERC_REPORT reportWriter( m_schematic.get(), EDA_UNITS::MM );
-    BOOST_CHECK_MESSAGE( powerNotDriven == 0, "Expected no ERCE_POWERPIN_NOT_DRIVEN errors due to cross-signal driver; got " << powerNotDriven << "\n" << reportWriter.GetTextReport() );
+    BOOST_CHECK_MESSAGE( powerNotDriven == 0,
+                         "Expected no ERCE_POWERPIN_NOT_DRIVEN errors due to cross-signal driver; got "
+                                 << powerNotDriven << "\n"
+                                 << reportWriter.GetTextReport() );
 }
 
 // Regression test for chain-cross pin-to-pin gating. The chain-cross gate
@@ -181,25 +190,23 @@ BOOST_FIXTURE_TEST_CASE( ERCSignalPinToPinErrorMatrixMapped, ERC_SIGNAL_TEST_FIX
 
     // Force OUTPUT-OUTPUT pairs to PP_ERROR so the X6/X7 chain-cross pair
     // resolves to ERCE_PIN_TO_PIN_ERROR rather than ERCE_PIN_TO_PIN_WARNING.
-    settings.SetPinMapValue( ELECTRICAL_PINTYPE::PT_OUTPUT, ELECTRICAL_PINTYPE::PT_OUTPUT,
-                             PIN_ERROR::PP_ERROR );
+    settings.SetPinMapValue( ELECTRICAL_PINTYPE::PT_OUTPUT, ELECTRICAL_PINTYPE::PT_OUTPUT, PIN_ERROR::PP_ERROR );
 
     // Silence ERCE_PIN_TO_PIN_WARNING while leaving ERCE_PIN_TO_PIN_ERROR active.
     // Under the OLD gate (always IsTestEnabled( ERCE_PIN_TO_PIN_WARNING )) this
     // would suppress the marker; under the NEW gate the resolved ercCode is
     // ERCE_PIN_TO_PIN_ERROR, which is still enabled, so the marker reports.
     settings.m_ERCSeverities[ERCE_PIN_TO_PIN_WARNING] = RPT_SEVERITY_IGNORE;
-    settings.m_ERCSeverities[ERCE_PIN_TO_PIN_ERROR]   = RPT_SEVERITY_ERROR;
+    settings.m_ERCSeverities[ERCE_PIN_TO_PIN_ERROR] = RPT_SEVERITY_ERROR;
 
     BOOST_REQUIRE( !settings.IsTestEnabled( ERCE_PIN_TO_PIN_WARNING ) );
     BOOST_REQUIRE( settings.IsTestEnabled( ERCE_PIN_TO_PIN_ERROR ) );
 
-    m_schematic->ConnectionGraph()->Recalculate( m_schematic->BuildSheetListSortedByPageNumbers(),
-                                                 true );
+    m_schematic->ConnectionGraph()->Recalculate( m_schematic->BuildSheetListSortedByPageNumbers(), true );
 
     {
         CONNECTION_GRAPH* graph = m_schematic->ConnectionGraph();
-        int idx = 1;
+        int               idx = 1;
 
         for( const auto& pot : graph->GetPotentialNetChains() )
         {
@@ -237,16 +244,15 @@ BOOST_FIXTURE_TEST_CASE( ERCSignalPinToPinErrorMatrixMapped, ERC_SIGNAL_TEST_FIX
 
     ERC_REPORT reportWriter( m_schematic.get(), EDA_UNITS::MM );
 
-    BOOST_CHECK_MESSAGE( errorCount > 0,
-                         "Expected ERCE_PIN_TO_PIN_ERROR markers to be reported when only"
-                         " ERCE_PIN_TO_PIN_WARNING is silenced, but got "
-                                 << errorCount << "\n"
-                                 << reportWriter.GetTextReport() );
+    BOOST_CHECK_MESSAGE( errorCount > 0, "Expected ERCE_PIN_TO_PIN_ERROR markers to be reported when only"
+                                         " ERCE_PIN_TO_PIN_WARNING is silenced, but got "
+                                                 << errorCount << "\n"
+                                                 << reportWriter.GetTextReport() );
 
-    BOOST_CHECK_MESSAGE( warningCount == 0,
-                         "Expected zero ERCE_PIN_TO_PIN_WARNING markers when warning is silenced,"
-                         " got " << warningCount << "\n"
-                                 << reportWriter.GetTextReport() );
+    BOOST_CHECK_MESSAGE( warningCount == 0, "Expected zero ERCE_PIN_TO_PIN_WARNING markers when warning is silenced,"
+                                            " got " << warningCount
+                                                    << "\n"
+                                                    << reportWriter.GetTextReport() );
 }
 
 BOOST_AUTO_TEST_SUITE_END()

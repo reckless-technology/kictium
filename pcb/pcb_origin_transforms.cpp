@@ -18,7 +18,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#include <wx/debug.h>     // for wxASSERT
+#include <wx/debug.h> // for wxASSERT
 #include <pcb_base_frame.h>
 #include <pcbnew_settings.h>
 #include <footprint_editor_settings.h>
@@ -28,7 +28,8 @@ using COORD_TYPE = ORIGIN_TRANSFORMS::COORD_TYPES_T;
 
 PCB_ORIGIN_TRANSFORMS::PCB_ORIGIN_TRANSFORMS( PCB_BASE_FRAME& aPcbBaseFrame ) :
         m_pcbBaseFrame( aPcbBaseFrame )
-{}
+{
+}
 
 
 long long int PCB_ORIGIN_TRANSFORMS::ToDisplay( long long int aValue, COORD_TYPES_T aCoordType ) const
@@ -41,8 +42,8 @@ long long int PCB_ORIGIN_TRANSFORMS::ToDisplay( long long int aValue, COORD_TYPE
     case COORD_TYPE::ABS_Y_COORD: value = ToDisplayAbsY( value ); break;
     case COORD_TYPE::REL_X_COORD: value = ToDisplayRelX( value ); break;
     case COORD_TYPE::REL_Y_COORD: value = ToDisplayRelY( value ); break;
-    case COORD_TYPE::NOT_A_COORD: /* do nothing */ ; break;
-    default:                      wxASSERT( false ); break;
+    case COORD_TYPE::NOT_A_COORD: /* do nothing */; break;
+    default: wxASSERT( false ); break;
     };
 
     return value;
@@ -59,8 +60,8 @@ double PCB_ORIGIN_TRANSFORMS::ToDisplay( double aValue, COORD_TYPES_T aCoordType
     case COORD_TYPE::ABS_Y_COORD: value = ToDisplayAbsY( value ); break;
     case COORD_TYPE::REL_X_COORD: value = ToDisplayRelX( value ); break;
     case COORD_TYPE::REL_Y_COORD: value = ToDisplayRelY( value ); break;
-    case COORD_TYPE::NOT_A_COORD: /* do nothing */ ; break;
-    default:                      wxASSERT( false ); break;
+    case COORD_TYPE::NOT_A_COORD: /* do nothing */; break;
+    default: wxASSERT( false ); break;
     };
 
     return value;
@@ -86,8 +87,8 @@ long long int PCB_ORIGIN_TRANSFORMS::FromDisplay( long long int aValue, COORD_TY
     case COORD_TYPE::ABS_Y_COORD: value = FromDisplayAbsY( value ); break;
     case COORD_TYPE::REL_X_COORD: value = FromDisplayRelX( value ); break;
     case COORD_TYPE::REL_Y_COORD: value = FromDisplayRelY( value ); break;
-    case COORD_TYPE::NOT_A_COORD: /* do nothing */ ; break;
-    default:                      wxASSERT( false ); break;
+    case COORD_TYPE::NOT_A_COORD: /* do nothing */; break;
+    default: wxASSERT( false ); break;
     };
 
     return value;
@@ -104,8 +105,8 @@ double PCB_ORIGIN_TRANSFORMS::FromDisplay( double aValue, COORD_TYPES_T aCoordTy
     case COORD_TYPE::ABS_Y_COORD: value = FromDisplayAbsY( value ); break;
     case COORD_TYPE::REL_X_COORD: value = FromDisplayRelX( value ); break;
     case COORD_TYPE::REL_Y_COORD: value = FromDisplayRelY( value ); break;
-    case COORD_TYPE::NOT_A_COORD: /* do nothing */ ; break;
-    default:                      wxASSERT( false ); break;
+    case COORD_TYPE::NOT_A_COORD: /* do nothing */; break;
+    default: wxASSERT( false ); break;
     };
 
     return value;

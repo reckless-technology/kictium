@@ -53,8 +53,7 @@ struct SHEET_ANNOTATION_FIXTURE
             m_settingsManager()
     {
         wxString tempDir = wxStandardPaths::Get().GetTempDir();
-        wxString projectPath = tempDir + wxFileName::GetPathSeparator()
-                               + wxT( "test_sheet_annotation.kicad_pro" );
+        wxString projectPath = tempDir + wxFileName::GetPathSeparator() + wxT( "test_sheet_annotation.kicad_pro" );
         m_tempFiles.push_back( projectPath );
 
         m_settingsManager.LoadProject( projectPath.ToStdString() );
@@ -74,10 +73,10 @@ struct SHEET_ANNOTATION_FIXTURE
         m_schematic.reset();
     }
 
-    SETTINGS_MANAGER m_settingsManager;
+    SETTINGS_MANAGER           m_settingsManager;
     std::unique_ptr<SCHEMATIC> m_schematic;
-    PROJECT* m_project;
-    std::vector<wxString> m_tempFiles;
+    PROJECT*                   m_project;
+    std::vector<wxString>      m_tempFiles;
 };
 
 
@@ -95,12 +94,12 @@ BOOST_AUTO_TEST_CASE( TestSheetFoundInHierarchyAfterRefresh )
     std::vector<SCH_SHEET*> topSheets = m_schematic->GetTopLevelSheets();
     BOOST_REQUIRE( !topSheets.empty() );
 
-    SCH_SHEET* rootSheet = topSheets[0];
+    SCH_SHEET*  rootSheet = topSheets[0];
     SCH_SCREEN* rootScreen = rootSheet->GetScreen();
     BOOST_REQUIRE( rootScreen != nullptr );
 
     // Create a new sub-sheet with its own screen
-    SCH_SHEET* newSheet = new SCH_SHEET( rootSheet, VECTOR2I( 0, 0 ) );
+    SCH_SHEET*  newSheet = new SCH_SHEET( rootSheet, VECTOR2I( 0, 0 ) );
     SCH_SCREEN* newScreen = new SCH_SCREEN( m_schematic.get() );
     newSheet->SetScreen( newScreen );
     newSheet->GetField( FIELD_T::SHEET_NAME )->SetText( wxT( "TestSubSheet" ) );
@@ -114,7 +113,7 @@ BOOST_AUTO_TEST_CASE( TestSheetFoundInHierarchyAfterRefresh )
 
     // Get hierarchy BEFORE adding the sheet (simulating stale cache)
     SCH_SHEET_LIST hierarchyBefore = m_schematic->Hierarchy();
-    size_t countBefore = hierarchyBefore.size();
+    size_t         countBefore = hierarchyBefore.size();
 
     // Add the new sheet to the root screen
     rootScreen->Append( newSheet );
@@ -145,12 +144,12 @@ BOOST_AUTO_TEST_CASE( TestSymbolsFoundInNewSheetAfterRefresh )
     std::vector<SCH_SHEET*> topSheets = m_schematic->GetTopLevelSheets();
     BOOST_REQUIRE( !topSheets.empty() );
 
-    SCH_SHEET* rootSheet = topSheets[0];
+    SCH_SHEET*  rootSheet = topSheets[0];
     SCH_SCREEN* rootScreen = rootSheet->GetScreen();
     BOOST_REQUIRE( rootScreen != nullptr );
 
     // Create a new sub-sheet with its own screen
-    SCH_SHEET* newSheet = new SCH_SHEET( rootSheet, VECTOR2I( 0, 0 ) );
+    SCH_SHEET*  newSheet = new SCH_SHEET( rootSheet, VECTOR2I( 0, 0 ) );
     SCH_SCREEN* newScreen = new SCH_SCREEN( m_schematic.get() );
     newSheet->SetScreen( newScreen );
     newSheet->GetField( FIELD_T::SHEET_NAME )->SetText( wxT( "DesignBlockSheet" ) );
@@ -180,7 +179,7 @@ BOOST_AUTO_TEST_CASE( TestSymbolsFoundInNewSheetAfterRefresh )
     newSheetPath.push_back( newSheet );
 
     // Use GetSheetsWithinPath to find the new sheet (as annotation does)
-    SCH_SHEET_LIST hierarchy = m_schematic->Hierarchy();
+    SCH_SHEET_LIST              hierarchy = m_schematic->Hierarchy();
     std::vector<SCH_SHEET_PATH> foundSheets;
     hierarchy.GetSheetsWithinPath( foundSheets, newSheetPath );
 
@@ -208,7 +207,7 @@ BOOST_AUTO_TEST_CASE( TestSymbolsNotFoundWithoutRefresh )
     std::vector<SCH_SHEET*> topSheets = m_schematic->GetTopLevelSheets();
     BOOST_REQUIRE( !topSheets.empty() );
 
-    SCH_SHEET* rootSheet = topSheets[0];
+    SCH_SHEET*  rootSheet = topSheets[0];
     SCH_SCREEN* rootScreen = rootSheet->GetScreen();
     BOOST_REQUIRE( rootScreen != nullptr );
 
@@ -216,7 +215,7 @@ BOOST_AUTO_TEST_CASE( TestSymbolsNotFoundWithoutRefresh )
     SCH_SHEET_LIST hierarchyBefore = m_schematic->Hierarchy();
 
     // Create a new sub-sheet with its own screen
-    SCH_SHEET* newSheet = new SCH_SHEET( rootSheet, VECTOR2I( 0, 0 ) );
+    SCH_SHEET*  newSheet = new SCH_SHEET( rootSheet, VECTOR2I( 0, 0 ) );
     SCH_SCREEN* newScreen = new SCH_SCREEN( m_schematic.get() );
     newSheet->SetScreen( newScreen );
     newSheet->GetField( FIELD_T::SHEET_FILENAME )->SetText( wxT( "stale_test.kicad_sch" ) );

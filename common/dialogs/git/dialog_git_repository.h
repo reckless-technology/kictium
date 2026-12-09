@@ -29,8 +29,7 @@
 class DIALOG_GIT_REPOSITORY : public DIALOG_GIT_REPOSITORY_BASE
 {
 public:
-    DIALOG_GIT_REPOSITORY( wxWindow* aParent, git_repository* aRepository,
-                           wxString aURL = wxEmptyString );
+    DIALOG_GIT_REPOSITORY( wxWindow* aParent, git_repository* aRepository, wxString aURL = wxEmptyString );
     ~DIALOG_GIT_REPOSITORY() override;
 
     void SetRepoType( KIGIT_COMMON::GIT_CONN_TYPE aType )
@@ -49,7 +48,7 @@ public:
     void     SetRepoURL( const wxString& aURL ) { m_txtURL->SetValue( aURL ); }
     wxString GetRepoURL() const { return m_txtURL->GetValue(); }
 
-    void     SetUsername( const wxString& aUsername ) { m_txtUsername->SetValue( aUsername ); }
+    void SetUsername( const wxString& aUsername ) { m_txtUsername->SetValue( aUsername ); }
 
     wxString GetUsername() const
     {
@@ -64,9 +63,9 @@ public:
     /// The private key, also when its .pub was picked.
     wxString GetRepoSSHPath() const { return KIGIT::PrivateKeyPath( m_fpSSHKey->GetFileName().GetFullPath() ); }
 
-    void     SetEncrypted( bool aEncrypted = true );
+    void SetEncrypted( bool aEncrypted = true );
 
-    void     SetSkipButtonLabel( const wxString& aLabel )
+    void SetSkipButtonLabel( const wxString& aLabel )
     {
         if( m_sdbSizerCancel )
         {
@@ -101,8 +100,8 @@ private:
     git_repository* m_repository;
     wxString        m_incomeURL;
 
-    bool            m_tempRepo;
-    wxString        m_tempPath;
+    bool     m_tempRepo;
+    wxString m_tempPath;
 };
 
 #endif /* DIALOG_GIT_REPOSITORY_H_ */

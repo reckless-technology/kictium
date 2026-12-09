@@ -55,20 +55,17 @@ void PANEL_3D_RAYTRACING_OPTIONS::loadSettings( EDA_3D_VIEWER_SETTINGS* aCfg )
     m_recursiveLevel_Reflections->SetValue( aCfg->m_Render.raytrace_recursivelevel_reflections );
     m_recursiveLevel_Refractions->SetValue( aCfg->m_Render.raytrace_recursivelevel_refractions );
 
-    auto transfer_color =
-            []( COLOR4D aColor, COLOR_SWATCH *aTarget )
-            {
-                aTarget->SetSupportsOpacity( false );
-                aTarget->SetDefaultColor( KIGFX::COLOR4D( 0.5, 0.5, 0.5, 1.0 ) );
-                aTarget->SetSwatchColor( aColor, false );
-            };
+    auto transfer_color = []( COLOR4D aColor, COLOR_SWATCH* aTarget )
+    {
+        aTarget->SetSupportsOpacity( false );
+        aTarget->SetDefaultColor( KIGFX::COLOR4D( 0.5, 0.5, 0.5, 1.0 ) );
+        aTarget->SetSwatchColor( aColor, false );
+    };
 
-    auto transfer_value =
-            []( wxTextCtrl* aCtrl, int aValue )
-            {
-        aCtrl->SetValue(
-                EDA_UNIT_UTILS::UI::StringFromValue( pcbIUScale, EDA_UNITS::UNSCALED, aValue ) );
-            };
+    auto transfer_value = []( wxTextCtrl* aCtrl, int aValue )
+    {
+        aCtrl->SetValue( EDA_UNIT_UTILS::UI::StringFromValue( pcbIUScale, EDA_UNITS::UNSCALED, aValue ) );
+    };
 
     transfer_color( aCfg->m_Render.raytrace_lightColorCamera, m_colourPickerCameraLight );
     transfer_color( aCfg->m_Render.raytrace_lightColorTop, m_colourPickerTopLight );
@@ -129,13 +126,16 @@ bool PANEL_3D_RAYTRACING_OPTIONS::TransferDataFromWindow()
 
         cfg->m_Render.raytrace_spread_shadows =
                 EDA_UNIT_UTILS::UI::DoubleValueFromString( pcbIUScale, EDA_UNITS::PERCENT,
-                                                           m_spreadFactor_Shadows->GetValue() ) / 100.0f;
+                                                           m_spreadFactor_Shadows->GetValue() )
+                / 100.0f;
         cfg->m_Render.raytrace_spread_reflections =
                 EDA_UNIT_UTILS::UI::DoubleValueFromString( pcbIUScale, EDA_UNITS::PERCENT,
-                                                           m_spreadFactor_Reflections->GetValue() ) / 100.0f;
+                                                           m_spreadFactor_Reflections->GetValue() )
+                / 100.0f;
         cfg->m_Render.raytrace_spread_refractions =
                 EDA_UNIT_UTILS::UI::DoubleValueFromString( pcbIUScale, EDA_UNITS::PERCENT,
-                                                           m_spreadFactor_Refractions->GetValue() ) / 100.0f;
+                                                           m_spreadFactor_Refractions->GetValue() )
+                / 100.0f;
 
         cfg->m_Render.raytrace_recursivelevel_reflections = m_recursiveLevel_Reflections->GetValue();
         cfg->m_Render.raytrace_recursivelevel_refractions = m_recursiveLevel_Refractions->GetValue();
@@ -153,12 +153,10 @@ bool PANEL_3D_RAYTRACING_OPTIONS::TransferDataFromWindow()
         cfg->m_Render.raytrace_lightColor[6] = m_colourPickerLight7->GetSwatchColor();
         cfg->m_Render.raytrace_lightColor[7] = m_colourPickerLight8->GetSwatchColor();
 
-        auto get_value =
-                []( wxTextCtrl* aCtrl )
-                {
-                    return EDA_UNIT_UTILS::UI::DoubleValueFromString( pcbIUScale, EDA_UNITS::UNSCALED,
-                                                                      aCtrl->GetValue() );
-                };
+        auto get_value = []( wxTextCtrl* aCtrl )
+        {
+            return EDA_UNIT_UTILS::UI::DoubleValueFromString( pcbIUScale, EDA_UNITS::UNSCALED, aCtrl->GetValue() );
+        };
 
         cfg->m_Render.raytrace_lightElevation[0] = get_value( m_lightElevation1 );
         cfg->m_Render.raytrace_lightElevation[1] = get_value( m_lightElevation2 );
@@ -186,7 +184,7 @@ bool PANEL_3D_RAYTRACING_OPTIONS::TransferDataFromWindow()
 void PANEL_3D_RAYTRACING_OPTIONS::ResetPanel()
 {
     EDA_3D_VIEWER_SETTINGS cfg;
-    cfg.Load();                     // Loading without a file will init to defaults
+    cfg.Load(); // Loading without a file will init to defaults
 
     loadSettings( &cfg );
 }

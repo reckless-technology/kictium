@@ -21,12 +21,15 @@
 #include <trace_helpers.h>
 #include "git_backend.h"
 
-GIT_PUSH_HANDLER::GIT_PUSH_HANDLER( KIGIT_COMMON* aRepo ) : KIGIT_REPO_MIXIN( aRepo )
-{}
+GIT_PUSH_HANDLER::GIT_PUSH_HANDLER( KIGIT_COMMON* aRepo ) :
+        KIGIT_REPO_MIXIN( aRepo )
+{
+}
 
 
 GIT_PUSH_HANDLER::~GIT_PUSH_HANDLER()
-{}
+{
+}
 
 
 PushResult GIT_PUSH_HANDLER::PerformPush( bool aForce )

@@ -161,8 +161,8 @@ BOOST_AUTO_TEST_CASE( QuotedLinebreaks )
 {
     for( const wxString& linebreak : { wxString( "\n" ), wxString( "\r\n" ) } )
     {
-        const wxString input = wxString( "\"first" ) + linebreak + wxString( "second\",\"value\"" )
-                               + linebreak + wxString( "\"last\",\"row\"" ) + linebreak;
+        const wxString input = wxString( "\"first" ) + linebreak + wxString( "second\",\"value\"" ) + linebreak
+                               + wxString( "\"last\",\"row\"" ) + linebreak;
         std::vector<std::vector<wxString>> rows;
 
         BOOST_REQUIRE( AutoDecodeCSV( input, rows ) );

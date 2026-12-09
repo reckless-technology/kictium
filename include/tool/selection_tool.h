@@ -44,7 +44,7 @@ class SELECTION_TOOL : public TOOL_INTERACTIVE, public wxEvtHandler
 {
 public:
     SELECTION_TOOL( const std::string& aName );
-    ~SELECTION_TOOL(){};
+    ~SELECTION_TOOL() {};
 
     /**
      * Update a menu's state based on the current selection.  The menu is passed in aEvent's
@@ -52,14 +52,14 @@ public:
      */
     int UpdateMenu( const TOOL_EVENT& aEvent );
 
-    int AddItemToSel( const TOOL_EVENT& aEvent );
+    int  AddItemToSel( const TOOL_EVENT& aEvent );
     void AddItemToSel( EDA_ITEM* aItem, bool aQuietMode = false );
-    int AddItemsToSel( const TOOL_EVENT& aEvent );
+    int  AddItemsToSel( const TOOL_EVENT& aEvent );
     void AddItemsToSel( EDA_ITEMS* aList, bool aQuietMode = false );
 
-    int RemoveItemFromSel( const TOOL_EVENT& aEvent );
+    int  RemoveItemFromSel( const TOOL_EVENT& aEvent );
     void RemoveItemFromSel( EDA_ITEM* aItem, bool aQuietMode = false );
-    int RemoveItemsFromSel( const TOOL_EVENT& aEvent );
+    int  RemoveItemsFromSel( const TOOL_EVENT& aEvent );
     void RemoveItemsFromSel( EDA_ITEMS* aList, bool aQuietMode = false );
 
     int ReselectItem( const TOOL_EVENT& aEvent );
@@ -184,7 +184,7 @@ protected:
      * for the minimum time.
      * @param aEvent
      */
-   void onDisambiguationExpire( wxTimerEvent& aEvent );
+    void onDisambiguationExpire( wxTimerEvent& aEvent );
 
     /**
      * Take necessary action mark an item as selected.
@@ -248,24 +248,24 @@ protected:
     bool doSelectionMenu( COLLECTOR* aCollector );
 
 protected:
-    bool            m_additive;          ///< Items should be added to sel (instead of replacing).
-    bool            m_subtractive;       ///< Items should be removed from selection.
-    bool            m_exclusive_or;      ///< Items' selection state should be toggled.
-    bool            m_inSelectMultiple;  ///< A selection box is being dragged out.
+    bool m_additive;         ///< Items should be added to sel (instead of replacing).
+    bool m_subtractive;      ///< Items should be removed from selection.
+    bool m_exclusive_or;     ///< Items' selection state should be toggled.
+    bool m_inSelectMultiple; ///< A selection box is being dragged out.
 
     /// Show disambiguation menu for all items under the cursor rather than trying to narrow
     /// them down first using heuristics.
-    bool            m_skip_heuristics;
-    bool            m_highlight_modifier;///< Select highlight net on left click.
-    bool            m_highlight_add_modifier; ///< Add the net to the highlighted ones on left click.
-    bool            m_drag_additive;     ///< Add multiple items to selection.
-    bool            m_drag_subtractive;  ///< Remove multiple from selection.
+    bool m_skip_heuristics;
+    bool m_highlight_modifier;     ///< Select highlight net on left click.
+    bool m_highlight_add_modifier; ///< Add the net to the highlighted ones on left click.
+    bool m_drag_additive;          ///< Add multiple items to selection.
+    bool m_drag_subtractive;       ///< Remove multiple from selection.
 
-    bool            m_canceledMenu;      ///< Sets to true if the disambiguation menu was canceled.
+    bool m_canceledMenu; ///< Sets to true if the disambiguation menu was canceled.
 
-    wxTimer         m_disambiguateTimer; ///< Timer to show the disambiguate menu.
+    wxTimer m_disambiguateTimer; ///< Timer to show the disambiguate menu.
 
-    VECTOR2I        m_originalCursor;    ///< Location of original cursor when starting click.
+    VECTOR2I m_originalCursor; ///< Location of original cursor when starting click.
 
     SELECTION_MEMORY m_memory;                ///< The eight selection memories.
     wxWindow*        m_memoryPanel = nullptr; ///< The Selection Memory panel while it is open.

@@ -618,9 +618,9 @@ BOOST_AUTO_TEST_CASE( PlaneFillRespectsVoids )
  */
 BOOST_AUTO_TEST_CASE( CustomPadsAreOnePolygon )
 {
-    for( const char* name : { "EVK_BaseBoard/EVK_BaseBoard.brd", "EVK_SOM/EVK_SOM.brd",
-                              "BeagleBone-AI/BeagleBone-AI.brd", "CutiePi_V2_3_v166/CutiePi_V2_3.brd",
-                              "mainBoard/mainBoard.brd", "ABX00162_UNOQ/20250806_UNOQ.brd" } )
+    for( const char* name :
+         { "EVK_BaseBoard/EVK_BaseBoard.brd", "EVK_SOM/EVK_SOM.brd", "BeagleBone-AI/BeagleBone-AI.brd",
+           "CutiePi_V2_3_v166/CutiePi_V2_3.brd", "mainBoard/mainBoard.brd", "ABX00162_UNOQ/20250806_UNOQ.brd" } )
     {
         std::unique_ptr<BOARD> board = LoadAllegroBoard( name );
 
@@ -643,7 +643,10 @@ BOOST_AUTO_TEST_CASE( CustomPadsAreOnePolygon )
             }
         }
 
-        BOOST_TEST_CONTEXT( name ) { BOOST_CHECK_EQUAL( multi, 0 ); }
+        BOOST_TEST_CONTEXT( name )
+        {
+            BOOST_CHECK_EQUAL( multi, 0 );
+        }
     }
 }
 
@@ -670,15 +673,13 @@ BOOST_AUTO_TEST_CASE( PadSizes )
             if( size.x == 0 || size.y == 0 )
             {
                 zeroPadCount++;
-                BOOST_TEST_MESSAGE( "Zero-size pad in " << fp->GetReference() << " pad "
-                                                         << pad->GetNumber() );
+                BOOST_TEST_MESSAGE( "Zero-size pad in " << fp->GetReference() << " pad " << pad->GetNumber() );
             }
             else if( size.x > 50000000 || size.y > 50000000 ) // > 50mm is suspicious
             {
                 hugePadCount++;
-                BOOST_TEST_MESSAGE( "Huge pad in " << fp->GetReference() << " pad " << pad->GetNumber()
-                                                    << ": " << size.x / 1000000.0 << "mm x "
-                                                    << size.y / 1000000.0 << "mm" );
+                BOOST_TEST_MESSAGE( "Huge pad in " << fp->GetReference() << " pad " << pad->GetNumber() << ": "
+                                                   << size.x / 1000000.0 << "mm x " << size.y / 1000000.0 << "mm" );
             }
             else
             {
@@ -687,8 +688,7 @@ BOOST_AUTO_TEST_CASE( PadSizes )
         }
     }
 
-    BOOST_TEST_MESSAGE( "Valid pads: " << validPadCount << ", Zero: " << zeroPadCount
-                                        << ", Huge: " << hugePadCount );
+    BOOST_TEST_MESSAGE( "Valid pads: " << validPadCount << ", Zero: " << zeroPadCount << ", Huge: " << hugePadCount );
 
     // No pads should be zero-size (this catches hardcoded fallbacks)
     BOOST_CHECK_EQUAL( zeroPadCount, 0 );
@@ -974,10 +974,9 @@ BOOST_AUTO_TEST_CASE( PadsInsideOutline )
             else
             {
                 padsOutside++;
-                BOOST_TEST_MESSAGE( "Pad outside outline: " << fp->GetReference() << " pad "
-                                                             << pad->GetNumber() << " at ("
-                                                             << padCenter.x / 1000000.0 << ", "
-                                                             << padCenter.y / 1000000.0 << ") mm" );
+                BOOST_TEST_MESSAGE( "Pad outside outline: " << fp->GetReference() << " pad " << pad->GetNumber()
+                                                            << " at (" << padCenter.x / 1000000.0 << ", "
+                                                            << padCenter.y / 1000000.0 << ") mm" );
             }
         }
     }
@@ -1002,15 +1001,14 @@ BOOST_AUTO_TEST_CASE( PadsInsideOutline )
  */
 BOOST_AUTO_TEST_CASE( PreV16FileRejection )
 {
-    BOOST_CHECK_EXCEPTION(
-            LoadAllegroBoard( "v13_header/v13_header.brd" ), IO_ERROR,
-            []( const IO_ERROR& e )
-            {
-                wxString msg = e.What();
+    BOOST_CHECK_EXCEPTION( LoadAllegroBoard( "v13_header/v13_header.brd" ), IO_ERROR,
+                           []( const IO_ERROR& e )
+                           {
+                               wxString msg = e.What();
 
-                return msg.Contains( wxS( "predates Allegro 16.0" ) )
-                       && msg.Contains( wxS( "Allegro PCB Design" ) );
-            } );
+                               return msg.Contains( wxS( "predates Allegro 16.0" ) )
+                                      && msg.Contains( wxS( "Allegro PCB Design" ) );
+                           } );
 }
 
 
@@ -1112,7 +1110,7 @@ BOOST_AUTO_TEST_CASE( CopperText )
     std::unique_ptr<BOARD> board = LoadAllegroBoard( "copper_text/copper_text.brd" );
     BOOST_REQUIRE( board );
 
-    int copperTextCount = 0;
+    int  copperTextCount = 0;
     bool foundTestingText = false;
 
     for( BOARD_ITEM* item : board->Drawings() )
@@ -1161,14 +1159,12 @@ BOOST_AUTO_TEST_CASE( CoincidentGraphicsAreDropped )
 
         if( aFirst->Type() == PCB_SHAPE_T )
         {
-            return static_cast<const PCB_SHAPE*>( aFirst )->Compare(
-                           static_cast<const PCB_SHAPE*>( aSecond ) ) == 0;
+            return static_cast<const PCB_SHAPE*>( aFirst )->Compare( static_cast<const PCB_SHAPE*>( aSecond ) ) == 0;
         }
 
         if( aFirst->Type() == PCB_TEXT_T )
         {
-            return static_cast<const PCB_TEXT*>( aFirst )->Compare(
-                           static_cast<const PCB_TEXT*>( aSecond ) ) == 0;
+            return static_cast<const PCB_TEXT*>( aFirst )->Compare( static_cast<const PCB_TEXT*>( aSecond ) ) == 0;
         }
 
         return false;
@@ -1209,22 +1205,21 @@ BOOST_AUTO_TEST_CASE( ImportIsRepeatable )
     {
         std::vector<wxString> ids;
 
-        std::function<void( const BOARD_ITEM* )> walk =
-                [&]( const BOARD_ITEM* aItem )
-                {
-                    ids.push_back( aItem->m_Uuid.AsString() );
+        std::function<void( const BOARD_ITEM* )> walk = [&]( const BOARD_ITEM* aItem )
+        {
+            ids.push_back( aItem->m_Uuid.AsString() );
 
-                    // Group members are collected where they live on the board
-                    if( aItem->Type() == PCB_GROUP_T )
-                        return;
+            // Group members are collected where they live on the board
+            if( aItem->Type() == PCB_GROUP_T )
+                return;
 
-                    aItem->RunOnChildren(
-                            [&]( BOARD_ITEM* aChild )
-                            {
-                                walk( aChild );
-                            },
-                            RECURSE_MODE::NO_RECURSE );
-                };
+            aItem->RunOnChildren(
+                    [&]( BOARD_ITEM* aChild )
+                    {
+                        walk( aChild );
+                    },
+                    RECURSE_MODE::NO_RECURSE );
+        };
 
         for( const BOARD_ITEM* item : const_cast<BOARD&>( aBoard ).GetItemSet() )
             walk( item );
@@ -1311,7 +1306,7 @@ BOOST_AUTO_TEST_SUITE_END()
 struct ALLEGRO_BOARD_TEST_CASE
 {
     std::string filename;
-    bool        expected_to_load;  // Set false for known-broken boards
+    bool        expected_to_load; // Set false for known-broken boards
 };
 
 
@@ -1390,8 +1385,8 @@ BOOST_AUTO_TEST_CASE( BeagleBone_OutermostZoneNets )
     BOARD* board = GetCachedBoard( dataPath );
     BOOST_REQUIRE( board );
 
-    const std::vector<wxString> expectedLayers = { wxS( "TOP" ), wxS( "LYR2_GND" ),
-                                                   wxS( "LYR5_PWR" ), wxS( "BOTTOM" ) };
+    const std::vector<wxString> expectedLayers = { wxS( "TOP" ), wxS( "LYR2_GND" ), wxS( "LYR5_PWR" ),
+                                                   wxS( "BOTTOM" ) };
 
     for( const wxString& layerName : expectedLayers )
     {
@@ -1399,8 +1394,7 @@ BOOST_AUTO_TEST_CASE( BeagleBone_OutermostZoneNets )
         {
             PCB_LAYER_ID layerId = board->GetLayerID( layerName );
 
-            BOOST_REQUIRE_MESSAGE( layerId != UNDEFINED_LAYER,
-                                   "Layer " << layerName << " should exist" );
+            BOOST_REQUIRE_MESSAGE( layerId != UNDEFINED_LAYER, "Layer " << layerName << " should exist" );
 
             const ZONE* largest = nullptr;
             double      largestArea = 0;
@@ -1417,8 +1411,7 @@ BOOST_AUTO_TEST_CASE( BeagleBone_OutermostZoneNets )
                     continue;
 
                 BOX2I  bbox = zone->GetBoundingBox();
-                double area = static_cast<double>( bbox.GetWidth() )
-                              * static_cast<double>( bbox.GetHeight() );
+                double area = static_cast<double>( bbox.GetWidth() ) * static_cast<double>( bbox.GetHeight() );
 
                 if( area > largestArea )
                 {
@@ -1427,8 +1420,7 @@ BOOST_AUTO_TEST_CASE( BeagleBone_OutermostZoneNets )
                 }
             }
 
-            BOOST_REQUIRE_MESSAGE( largest != nullptr,
-                                   "Should find a netted copper zone on " << layerName );
+            BOOST_REQUIRE_MESSAGE( largest != nullptr, "Should find a netted copper zone on " << layerName );
             BOOST_CHECK_EQUAL( largest->GetNetname(), wxString( wxS( "GND_EARTH" ) ) );
         }
     }
@@ -1463,9 +1455,8 @@ BOOST_AUTO_TEST_CASE( PadSizesPositive )
                     if( size.x < 0 || size.y < 0 )
                     {
                         negativePadCount++;
-                        BOOST_TEST_MESSAGE( boardName << ": Negative pad size in " << fp->GetReference()
-                                            << " pad " << pad->GetNumber() << ": " << size.x << " x "
-                                            << size.y );
+                        BOOST_TEST_MESSAGE( boardName << ": Negative pad size in " << fp->GetReference() << " pad "
+                                                      << pad->GetNumber() << ": " << size.x << " x " << size.y );
                     }
                 }
             }
@@ -1501,17 +1492,16 @@ BOOST_AUTO_TEST_CASE( ViaDrillNotLargerThanSize )
                 if( track->Type() == PCB_VIA_T )
                 {
                     PCB_VIA* via = static_cast<PCB_VIA*>( track );
-                    int drill = via->GetDrill();
-                    int width = via->GetWidth( F_Cu );
+                    int      drill = via->GetDrill();
+                    int      width = via->GetWidth( F_Cu );
 
                     if( drill > width )
                     {
                         invalidViaCount++;
-                        BOOST_TEST_MESSAGE( boardName << ": Via at ("
-                                            << via->GetPosition().x / 1000000.0 << ", "
-                                            << via->GetPosition().y / 1000000.0
-                                            << ") has drill " << drill / 1000000.0
-                                            << "mm > width " << width / 1000000.0 << "mm" );
+                        BOOST_TEST_MESSAGE( boardName << ": Via at (" << via->GetPosition().x / 1000000.0 << ", "
+                                                      << via->GetPosition().y / 1000000.0 << ") has drill "
+                                                      << drill / 1000000.0 << "mm > width " << width / 1000000.0
+                                                      << "mm" );
                     }
                 }
             }
@@ -1548,15 +1538,14 @@ BOOST_AUTO_TEST_CASE( SmdPadDetection )
             {
                 for( PAD* pad : fp->Pads() )
                 {
-                    bool hasDrill = pad->GetDrillSize().x > 0 && pad->GetDrillSize().y > 0;
+                    bool       hasDrill = pad->GetDrillSize().x > 0 && pad->GetDrillSize().y > 0;
                     PAD_ATTRIB attr = pad->GetAttribute();
 
                     if( !hasDrill && attr == PAD_ATTRIB::PTH )
                     {
                         misclassifiedSmdCount++;
-                        BOOST_TEST_MESSAGE( boardName << ": Pad " << fp->GetReference()
-                                            << "." << pad->GetNumber()
-                                            << " has no drill but is marked as PTH (should be SMD)" );
+                        BOOST_TEST_MESSAGE( boardName << ": Pad " << fp->GetReference() << "." << pad->GetNumber()
+                                                      << " has no drill but is marked as PTH (should be SMD)" );
                     }
                     else if( !hasDrill && attr == PAD_ATTRIB::SMD )
                     {
@@ -1569,9 +1558,8 @@ BOOST_AUTO_TEST_CASE( SmdPadDetection )
                 }
             }
 
-            BOOST_TEST_MESSAGE( boardName << ": Correct SMD=" << correctSmdCount
-                                << ", Correct TH=" << correctThCount
-                                << ", Misclassified=" << misclassifiedSmdCount );
+            BOOST_TEST_MESSAGE( boardName << ": Correct SMD=" << correctSmdCount << ", Correct TH=" << correctThCount
+                                          << ", Misclassified=" << misclassifiedSmdCount );
 
             BOOST_CHECK_EQUAL( misclassifiedSmdCount, 0 );
         }
@@ -1639,8 +1627,8 @@ BOOST_AUTO_TEST_CASE( QuadPackagePadRotation )
                 if( width == 0 || height == 0 )
                     continue;
 
-                double aspectRatio = static_cast<double>( std::max( width, height ) ) /
-                                     static_cast<double>( std::min( width, height ) );
+                double aspectRatio = static_cast<double>( std::max( width, height ) )
+                                     / static_cast<double>( std::min( width, height ) );
 
                 if( aspectRatio > 2.0 )
                     continue;
@@ -1663,24 +1651,22 @@ BOOST_AUTO_TEST_CASE( QuadPackagePadRotation )
                 if( uniqueAngles.size() >= 2 )
                 {
                     packagesWithRotatedPads++;
-                    BOOST_TEST_MESSAGE( boardName << ": " << fp->GetReference()
-                                        << " has " << uniqueAngles.size() << " unique pad orientations" );
+                    BOOST_TEST_MESSAGE( boardName << ": " << fp->GetReference() << " has " << uniqueAngles.size()
+                                                  << " unique pad orientations" );
                 }
                 else
                 {
                     packagesWithUnrotatedPads++;
-                    BOOST_TEST_MESSAGE( boardName << ": " << fp->GetReference()
-                                        << " has only " << uniqueAngles.size()
-                                        << " unique pad orientation (may be missing rotation)" );
+                    BOOST_TEST_MESSAGE( boardName << ": " << fp->GetReference() << " has only " << uniqueAngles.size()
+                                                  << " unique pad orientation (may be missing rotation)" );
                 }
             }
 
             if( quadPackageCount > 0 )
             {
-                BOOST_TEST_MESSAGE( boardName << ": Found " << quadPackageCount
-                                    << " potential quad packages, "
-                                    << packagesWithRotatedPads << " with rotated pads, "
-                                    << packagesWithUnrotatedPads << " without" );
+                BOOST_TEST_MESSAGE( boardName << ": Found " << quadPackageCount << " potential quad packages, "
+                                              << packagesWithRotatedPads << " with rotated pads, "
+                                              << packagesWithUnrotatedPads << " without" );
 
                 // At least some packages should have rotated pads to confirm rotation parsing works.
                 // Many packages may legitimately have all pads at the same orientation (BGAs, single-row).
@@ -1725,8 +1711,8 @@ BOOST_AUTO_TEST_CASE( FootprintLayerPlacement )
     BOOST_TEST_MESSAGE( "C78 layer: " << board->GetLayerName( fpLayer ) << " (ID: " << fpLayer << ")" );
     BOOST_TEST_MESSAGE( "C78 is flipped: " << ( c78->IsFlipped() ? "yes" : "no" ) );
 
-    BOOST_CHECK_MESSAGE( fpLayer == B_Cu, "C78 should be on the bottom copper layer (B_Cu), got "
-                         << board->GetLayerName( fpLayer ) );
+    BOOST_CHECK_MESSAGE( fpLayer == B_Cu,
+                         "C78 should be on the bottom copper layer (B_Cu), got " << board->GetLayerName( fpLayer ) );
     BOOST_CHECK_MESSAGE( c78->IsFlipped(), "C78 should be flipped (IsFlipped() == true)" );
 
     // Count footprints on top vs bottom to ensure we're parsing layer correctly
@@ -1814,8 +1800,8 @@ BOOST_AUTO_TEST_CASE( ArcConnectivity )
                 VECTOR2I arcEnd = arc->GetEnd();
 
                 // Check if arc endpoints connect to something
-                bool startConnected = false;
-                bool endConnected = false;
+                bool      startConnected = false;
+                bool      endConnected = false;
                 const int tolerance = 1000; // 1um tolerance
 
                 for( const VECTOR2I& pt : netEndpoints[netCode] )
@@ -1832,19 +1818,17 @@ BOOST_AUTO_TEST_CASE( ArcConnectivity )
                 if( !startConnected && !endConnected && netEndpoints[netCode].size() > 2 )
                 {
                     disconnectedArcs++;
-                    BOOST_TEST_MESSAGE( boardName << ": Arc at ("
-                                        << arcStart.x / 1000000.0 << ", "
-                                        << arcStart.y / 1000000.0 << ") to ("
-                                        << arcEnd.x / 1000000.0 << ", "
-                                        << arcEnd.y / 1000000.0
-                                        << ") appears disconnected from net " << netCode );
+                    BOOST_TEST_MESSAGE( boardName << ": Arc at (" << arcStart.x / 1000000.0 << ", "
+                                                  << arcStart.y / 1000000.0 << ") to (" << arcEnd.x / 1000000.0 << ", "
+                                                  << arcEnd.y / 1000000.0 << ") appears disconnected from net "
+                                                  << netCode );
                 }
             }
 
             if( arcCount > 0 )
             {
-                BOOST_TEST_MESSAGE( boardName << ": Found " << arcCount << " arcs, "
-                                    << disconnectedArcs << " disconnected" );
+                BOOST_TEST_MESSAGE( boardName << ": Found " << arcCount << " arcs, " << disconnectedArcs
+                                              << " disconnected" );
             }
 
             // Allow some disconnected arcs as they may be legitimate isolated features
@@ -1899,7 +1883,7 @@ struct ALG_REFERENCE_DATA
     std::map<wxString, wxString>           refDesToSymName;
     std::map<wxString, std::set<wxString>> netToRefDes;
 
-    std::vector<ALG_ZONE_POLYGON>          zonePolygons;
+    std::vector<ALG_ZONE_POLYGON> zonePolygons;
 
     static std::vector<wxString> SplitAlgLine( const wxString& aLine )
     {
@@ -2081,8 +2065,7 @@ struct ALG_REFERENCE_DATA
 
                 break;
             }
-            default:
-                break;
+            default: break;
             }
         }
 
@@ -2237,10 +2220,9 @@ BOOST_AUTO_TEST_CASE( AlgReferenceComponentPlacement )
             }
         }
 
-        BOOST_TEST_MESSAGE( brdFile << ": .alg has " << algData.refDes.size()
-                            << " components, board has " << boardRefDes.size()
-                            << ", missing " << missingRefDes
-                            << ", extra " << extraRefDes );
+        BOOST_TEST_MESSAGE( brdFile << ": .alg has " << algData.refDes.size() << " components, board has "
+                                    << boardRefDes.size() << ", missing " << missingRefDes << ", extra "
+                                    << extraRefDes );
 
         BOOST_CHECK_EQUAL( missingRefDes, 0 );
     }
@@ -2277,8 +2259,8 @@ BOOST_AUTO_TEST_CASE( AllTracksPositiveWidth )
                         if( zeroWidthCount <= 5 )
                         {
                             BOOST_TEST_MESSAGE( boardName << ": Zero-width track at ("
-                                                << track->GetStart().x / 1000000.0 << ", "
-                                                << track->GetStart().y / 1000000.0 << ")" );
+                                                          << track->GetStart().x / 1000000.0 << ", "
+                                                          << track->GetStart().y / 1000000.0 << ")" );
                         }
                     }
                 }
@@ -2363,16 +2345,14 @@ struct ALG_OUTLINE_DATA
             if( fields.size() < 10 )
                 continue;
 
-            bool isDesignOutline = ( fields[1] == wxT( "BOARD GEOMETRY" )
-                                     && fields[2] == wxT( "DESIGN_OUTLINE" ) );
+            bool isDesignOutline = ( fields[1] == wxT( "BOARD GEOMETRY" ) && fields[2] == wxT( "DESIGN_OUTLINE" ) );
 
-            bool isOutline = ( fields[1] == wxT( "BOARD GEOMETRY" )
-                               && fields[2] == wxT( "OUTLINE" ) );
+            bool isOutline = ( fields[1] == wxT( "BOARD GEOMETRY" ) && fields[2] == wxT( "OUTLINE" ) );
 
             if( !isDesignOutline && !isOutline )
                 continue;
 
-            wxString shapeType = fields[4];
+            wxString        shapeType = fields[4];
             OUTLINE_SEGMENT seg = {};
 
             if( shapeType == wxT( "LINE" ) && fields.size() >= 10 )
@@ -2489,7 +2469,8 @@ BOOST_AUTO_TEST_CASE( OutlineSegmentCount )
             int expectedCount = algOutlines.expectedEdgeCutsSegments();
 
             BOOST_TEST_MESSAGE( "  .alg DESIGN_OUTLINE records: " << algOutlines.designOutlineCount
-                                << " -> expected Edge_Cuts segments: " << expectedCount );
+                                                                  << " -> expected Edge_Cuts segments: "
+                                                                  << expectedCount );
             BOOST_TEST_MESSAGE( "  .alg OUTLINE records: " << algOutlines.outlineCount );
             BOOST_TEST_MESSAGE( "  Binary import Edge_Cuts segments: " << edgeCutsCount );
 
@@ -2559,22 +2540,18 @@ BOOST_AUTO_TEST_CASE( OutlineBoundingBox )
             int boardWidth = boardBbox.GetWidth();
             int boardHeight = boardBbox.GetHeight();
 
-            BOOST_TEST_MESSAGE( "  .alg extent (mils): "
-                                << algOutlines.minX << "," << algOutlines.minY << " to "
-                                << algOutlines.maxX << "," << algOutlines.maxY
-                                << " = " << ( algOutlines.maxX - algOutlines.minX ) << " x "
-                                << ( algOutlines.maxY - algOutlines.minY ) );
-            BOOST_TEST_MESSAGE( "  Board bbox (nm): "
-                                << boardBbox.GetLeft() << "," << boardBbox.GetTop() << " to "
-                                << boardBbox.GetRight() << "," << boardBbox.GetBottom()
-                                << " = " << boardWidth << " x " << boardHeight );
+            BOOST_TEST_MESSAGE( "  .alg extent (mils): " << algOutlines.minX << "," << algOutlines.minY << " to "
+                                                         << algOutlines.maxX << "," << algOutlines.maxY << " = "
+                                                         << ( algOutlines.maxX - algOutlines.minX ) << " x "
+                                                         << ( algOutlines.maxY - algOutlines.minY ) );
+            BOOST_TEST_MESSAGE( "  Board bbox (nm): " << boardBbox.GetLeft() << "," << boardBbox.GetTop() << " to "
+                                                      << boardBbox.GetRight() << "," << boardBbox.GetBottom() << " = "
+                                                      << boardWidth << " x " << boardHeight );
             BOOST_TEST_MESSAGE( "  .alg (nm): " << algWidthNm << " x " << algHeightNm );
 
             // KiCad bounding boxes include line width so allow 3% tolerance
-            BOOST_CHECK_CLOSE( static_cast<double>( boardWidth ),
-                               static_cast<double>( algWidthNm ), 3.0 );
-            BOOST_CHECK_CLOSE( static_cast<double>( boardHeight ),
-                               static_cast<double>( algHeightNm ), 3.0 );
+            BOOST_CHECK_CLOSE( static_cast<double>( boardWidth ), static_cast<double>( algWidthNm ), 3.0 );
+            BOOST_CHECK_CLOSE( static_cast<double>( boardHeight ), static_cast<double>( algHeightNm ), 3.0 );
         }
     }
 }
@@ -2654,10 +2631,8 @@ BOOST_AUTO_TEST_CASE( OutlineEndpoints )
             {
                 if( seg.type == ALG_OUTLINE_DATA::SEGMENT_TYPE::LINE )
                 {
-                    VECTOR2I start( static_cast<int>( seg.x1 * milToNm ),
-                                    static_cast<int>( seg.y1 * milToNm ) );
-                    VECTOR2I end( static_cast<int>( seg.x2 * milToNm ),
-                                  static_cast<int>( seg.y2 * milToNm ) );
+                    VECTOR2I start( static_cast<int>( seg.x1 * milToNm ), static_cast<int>( seg.y1 * milToNm ) );
+                    VECTOR2I end( static_cast<int>( seg.x2 * milToNm ), static_cast<int>( seg.y2 * milToNm ) );
                     algSegments.push_back( { start, end } );
                 }
                 else if( seg.type == ALG_OUTLINE_DATA::SEGMENT_TYPE::RECTANGLE )
@@ -2702,10 +2677,8 @@ BOOST_AUTO_TEST_CASE( OutlineEndpoints )
                     // Try both orientations (start-start or start-end swap)
                     auto dist = [&]( const VECTOR2I& aAlgPt, const VECTOR2I& aBoardPt ) -> int64_t
                     {
-                        int64_t dx = std::abs( static_cast<int64_t>( aAlgPt.x )
-                                               - static_cast<int64_t>( aBoardPt.x ) );
-                        int64_t dy = std::abs( static_cast<int64_t>( aAlgPt.y )
-                                               - static_cast<int64_t>( aBoardPt.y ) );
+                        int64_t dx = std::abs( static_cast<int64_t>( aAlgPt.x ) - static_cast<int64_t>( aBoardPt.x ) );
+                        int64_t dy = std::abs( static_cast<int64_t>( aAlgPt.y ) - static_cast<int64_t>( aBoardPt.y ) );
                         return dx + dy;
                     };
 
@@ -2727,17 +2700,15 @@ BOOST_AUTO_TEST_CASE( OutlineEndpoints )
                 }
                 else
                 {
-                    BOOST_TEST_MESSAGE( "  Unmatched .alg segment " << ai << ": ("
-                                        << algSeg.start.x / 1000000.0 << ", "
-                                        << algSeg.start.y / 1000000.0 << ") -> ("
-                                        << algSeg.end.x / 1000000.0 << ", "
-                                        << algSeg.end.y / 1000000.0 << ") mm"
-                                        << " bestDist=" << bestDist );
+                    BOOST_TEST_MESSAGE( "  Unmatched .alg segment " << ai << ": (" << algSeg.start.x / 1000000.0 << ", "
+                                                                    << algSeg.start.y / 1000000.0 << ") -> ("
+                                                                    << algSeg.end.x / 1000000.0 << ", "
+                                                                    << algSeg.end.y / 1000000.0 << ") mm"
+                                                                    << " bestDist=" << bestDist );
                 }
             }
 
-            BOOST_TEST_MESSAGE( "  Matched " << matchedCount << " / " << algSegments.size()
-                                << " outline segments" );
+            BOOST_TEST_MESSAGE( "  Matched " << matchedCount << " / " << algSegments.size() << " outline segments" );
 
             BOOST_CHECK_EQUAL( matchedCount, static_cast<int>( algSegments.size() ) );
         }
@@ -2771,7 +2742,7 @@ BOOST_AUTO_TEST_CASE( PadDrillConsistency )
                 for( PAD* pad : fp->Pads() )
                 {
                     PAD_ATTRIB attr = pad->GetAttribute();
-                    bool hasDrill = pad->GetDrillSize().x > 0;
+                    bool       hasDrill = pad->GetDrillSize().x > 0;
 
                     if( attr == PAD_ATTRIB::PTH && !hasDrill )
                     {
@@ -2779,9 +2750,8 @@ BOOST_AUTO_TEST_CASE( PadDrillConsistency )
 
                         if( pthNoDrill <= 5 )
                         {
-                            BOOST_TEST_MESSAGE( boardName << ": PTH pad without drill: "
-                                                << fp->GetReference() << "."
-                                                << pad->GetNumber() );
+                            BOOST_TEST_MESSAGE( boardName << ": PTH pad without drill: " << fp->GetReference() << "."
+                                                          << pad->GetNumber() );
                         }
                     }
 
@@ -2791,9 +2761,8 @@ BOOST_AUTO_TEST_CASE( PadDrillConsistency )
 
                         if( smdWithDrill <= 5 )
                         {
-                            BOOST_TEST_MESSAGE( boardName << ": SMD pad with drill: "
-                                                << fp->GetReference() << "."
-                                                << pad->GetNumber() );
+                            BOOST_TEST_MESSAGE( boardName << ": SMD pad with drill: " << fp->GetReference() << "."
+                                                          << pad->GetNumber() );
                         }
                     }
                 }
@@ -2834,9 +2803,8 @@ BOOST_AUTO_TEST_CASE( ZoneCountMatchesAlg )
 
             size_t algZoneCount = algData.zonePolygons.size();
 
-            BOOST_TEST_MESSAGE( brdFile << ": .alg has " << algZoneCount
-                                << " zone polygons, board has " << boardCopperZoneLayers
-                                << " copper zone-layers" );
+            BOOST_TEST_MESSAGE( brdFile << ": .alg has " << algZoneCount << " zone polygons, board has "
+                                        << boardCopperZoneLayers << " copper zone-layers" );
 
             BOOST_CHECK_EQUAL( static_cast<size_t>( boardCopperZoneLayers ), algZoneCount );
         }
@@ -2935,8 +2903,7 @@ BOOST_AUTO_TEST_CASE( ZoneBoundingBoxes )
                     continue;
 
                 BOX2I  bbox = zone->GetBoundingBox();
-                double area = static_cast<double>( bbox.GetWidth() )
-                              * static_cast<double>( bbox.GetHeight() );
+                double area = static_cast<double>( bbox.GetWidth() ) * static_cast<double>( bbox.GetHeight() );
 
                 for( PCB_LAYER_ID layer : zone->GetLayerSet().Seq() )
                 {
@@ -2973,18 +2940,16 @@ BOOST_AUTO_TEST_CASE( ZoneBoundingBoxes )
 
                         if( mismatched <= 5 )
                         {
-                            BOOST_TEST_MESSAGE( "  " << layer << " index " << i
-                                                << ": alg area " << algList[i] / ( milsToNm * milsToNm )
-                                                << " sq mils vs board area "
-                                                << it->second[i] / ( milsToNm * milsToNm )
-                                                << " sq mils" );
+                            BOOST_TEST_MESSAGE( "  " << layer << " index " << i << ": alg area "
+                                                     << algList[i] / ( milsToNm * milsToNm )
+                                                     << " sq mils vs board area "
+                                                     << it->second[i] / ( milsToNm * milsToNm ) << " sq mils" );
                         }
                     }
                 }
             }
 
-            BOOST_TEST_MESSAGE( brdFile << ": " << matched << " zone areas matched, "
-                                << mismatched << " mismatched" );
+            BOOST_TEST_MESSAGE( brdFile << ": " << matched << " zone areas matched, " << mismatched << " mismatched" );
 
             int total = matched + mismatched;
 
@@ -3013,8 +2978,7 @@ BOOST_AUTO_TEST_CASE( PadContainedInFabOutline )
     // Footprints known to have pads and fab outlines that enclose them.
     // P6 and P10 are excluded: they are bottom-side connectors whose assembly outlines
     // only cover the housing, not the full pin field.
-    const std::set<wxString> targetRefs = { wxS( "J1" ), wxS( "P5" ), wxS( "U5" ),
-                                            wxS( "U13" ), wxS( "C78" ) };
+    const std::set<wxString> targetRefs = { wxS( "J1" ), wxS( "P5" ), wxS( "U5" ), wxS( "U13" ), wxS( "C78" ) };
 
     int testedCount = 0;
     int failedCount = 0;
@@ -3064,8 +3028,8 @@ BOOST_AUTO_TEST_CASE( PadContainedInFabOutline )
                 if( !testBbox.Contains( padCenter ) )
                 {
                     failedCount++;
-                    BOOST_TEST_MESSAGE( fp->GetReference() << " pad " << pad->GetNumber()
-                                        << " at (" << padCenter.x / 1e6 << ", "
+                    BOOST_TEST_MESSAGE( fp->GetReference()
+                                        << " pad " << pad->GetNumber() << " at (" << padCenter.x / 1e6 << ", "
                                         << padCenter.y / 1e6 << ") mm is outside F.Fab bbox" );
                 }
             }
@@ -3112,8 +3076,8 @@ BOOST_AUTO_TEST_CASE( PadOrientationP6P10 )
 
                 // GetBoundingBox accounts for rotation, giving visual dimensions
                 BOX2I bbox = pad->GetBoundingBox();
-                auto bboxW = bbox.GetWidth();
-                auto bboxH = bbox.GetHeight();
+                auto  bboxW = bbox.GetWidth();
+                auto  bboxH = bbox.GetHeight();
 
                 // Skip square/circular pads where orientation doesn't affect shape
                 if( bboxW == bboxH )
@@ -3121,10 +3085,9 @@ BOOST_AUTO_TEST_CASE( PadOrientationP6P10 )
 
                 BOOST_TEST_CONTEXT( "Pad " << pad->GetNumber() )
                 {
-                    BOOST_CHECK_MESSAGE( bboxW > bboxH,
-                                         ref << " pad " << pad->GetNumber()
-                                             << " should be visually wider than tall: "
-                                             << bboxW / 1e6 << " x " << bboxH / 1e6 << " mm" );
+                    BOOST_CHECK_MESSAGE( bboxW > bboxH, ref << " pad " << pad->GetNumber()
+                                                            << " should be visually wider than tall: " << bboxW / 1e6
+                                                            << " x " << bboxH / 1e6 << " mm" );
                 }
             }
         }
@@ -3166,10 +3129,9 @@ BOOST_AUTO_TEST_CASE( SlotHoles )
             {
                 BOOST_CHECK( pad->GetDrillShape() == PAD_DRILL_SHAPE::OBLONG );
 
-                BOOST_TEST_MESSAGE( fp->GetReference() << " pad " << pad->GetNumber()
-                                    << " slot: " << drillSize.x / 1e6 << " x "
-                                    << drillSize.y / 1e6 << " mm"
-                                    << " attr=" << static_cast<int>( pad->GetAttribute() ) );
+                BOOST_TEST_MESSAGE( fp->GetReference() << " pad " << pad->GetNumber() << " slot: " << drillSize.x / 1e6
+                                                       << " x " << drillSize.y / 1e6 << " mm"
+                                                       << " attr=" << static_cast<int>( pad->GetAttribute() ) );
             }
         }
     }
@@ -3219,7 +3181,7 @@ BOOST_AUTO_TEST_CASE( UIImportPath_NullBoard )
 {
     std::string dataPath = KI_TEST::AllegroBoardFile( "ProiectBoard/ProiectBoard.brd" );
 
-    PCB_IO_ALLEGRO plugin;
+    PCB_IO_ALLEGRO     plugin;
     CAPTURING_REPORTER reporter;
     plugin.SetReporter( &reporter );
 
@@ -3291,16 +3253,16 @@ BOOST_AUTO_TEST_CASE( SmdPadLayerConsistency )
                     if( onBottom && hasTopCopper && !hasBotCopper )
                     {
                         inconsistentCount++;
-                        BOOST_TEST_MESSAGE( boardName << ": " << fp->GetReference() << " pad "
-                                            << pad->GetNumber() << " is on bottom footprint but SMD "
-                                            << "pad has F.Cu without B.Cu" );
+                        BOOST_TEST_MESSAGE( boardName << ": " << fp->GetReference() << " pad " << pad->GetNumber()
+                                                      << " is on bottom footprint but SMD "
+                                                      << "pad has F.Cu without B.Cu" );
                     }
                     else if( !onBottom && hasBotCopper && !hasTopCopper )
                     {
                         inconsistentCount++;
-                        BOOST_TEST_MESSAGE( boardName << ": " << fp->GetReference() << " pad "
-                                            << pad->GetNumber() << " is on top footprint but SMD "
-                                            << "pad has B.Cu without F.Cu" );
+                        BOOST_TEST_MESSAGE( boardName << ": " << fp->GetReference() << " pad " << pad->GetNumber()
+                                                      << " is on top footprint but SMD "
+                                                      << "pad has B.Cu without F.Cu" );
                     }
                 }
             }
@@ -3377,17 +3339,14 @@ BOOST_AUTO_TEST_CASE( SmdFootprintTechLayers )
                     if( wrongSide )
                     {
                         inconsistentCount++;
-                        BOOST_TEST_MESSAGE(
-                                boardName << ": " << fp->GetReference() << " is "
-                                          << ( onBottom ? "bottom" : "top" ) << "-side SMD but has "
-                                          << item->GetClass() << " on "
-                                          << board->GetLayerName( layer ) );
+                        BOOST_TEST_MESSAGE( boardName << ": " << fp->GetReference() << " is "
+                                                      << ( onBottom ? "bottom" : "top" ) << "-side SMD but has "
+                                                      << item->GetClass() << " on " << board->GetLayerName( layer ) );
                     }
                 }
             }
 
-            BOOST_TEST_MESSAGE( "Checked " << checkedFootprints
-                                << " SMD-only footprints for tech layer consistency" );
+            BOOST_TEST_MESSAGE( "Checked " << checkedFootprints << " SMD-only footprints for tech layer consistency" );
             BOOST_CHECK_EQUAL( inconsistentCount, 0 );
         }
     }
@@ -3415,12 +3374,8 @@ BOOST_AUTO_TEST_CASE( BeagleBone_DrillSlotOrientation )
 
     // These pads have vertical oblong copper shapes and should have taller-than-wide drill slots
     std::vector<SLOT_CHECK> checks = {
-        { wxS( "P6" ), wxS( "20" ) },
-        { wxS( "P6" ), wxS( "21" ) },
-        { wxS( "P3" ), wxS( "6" ) },
-        { wxS( "P1" ), wxS( "1" ) },
-        { wxS( "P1" ), wxS( "2" ) },
-        { wxS( "P1" ), wxS( "3" ) },
+        { wxS( "P6" ), wxS( "20" ) }, { wxS( "P6" ), wxS( "21" ) }, { wxS( "P3" ), wxS( "6" ) },
+        { wxS( "P1" ), wxS( "1" ) },  { wxS( "P1" ), wxS( "2" ) },  { wxS( "P1" ), wxS( "3" ) },
     };
 
     for( const auto& check : checks )
@@ -3451,15 +3406,13 @@ BOOST_AUTO_TEST_CASE( BeagleBone_DrillSlotOrientation )
                 }
             }
 
-            BOOST_REQUIRE_MESSAGE( pad != nullptr,
-                                   "Pad " << check.padNum << " should exist on " << check.fpRef );
+            BOOST_REQUIRE_MESSAGE( pad != nullptr, "Pad " << check.padNum << " should exist on " << check.fpRef );
 
             VECTOR2I padSize = pad->GetSize( F_Cu );
             VECTOR2I drillSize = pad->GetDrillSize();
 
-            BOOST_TEST_MESSAGE( check.fpRef << " pad " << check.padNum
-                                << ": pad=" << padSize.x << "x" << padSize.y
-                                << " drill=" << drillSize.x << "x" << drillSize.y );
+            BOOST_TEST_MESSAGE( check.fpRef << " pad " << check.padNum << ": pad=" << padSize.x << "x" << padSize.y
+                                            << " drill=" << drillSize.x << "x" << drillSize.y );
 
             // If the pad is oblong, the drill should match the pad's aspect ratio
             if( drillSize.x != drillSize.y )
@@ -3467,8 +3420,7 @@ BOOST_AUTO_TEST_CASE( BeagleBone_DrillSlotOrientation )
                 bool padIsTaller = ( padSize.y > padSize.x );
                 bool drillIsTaller = ( drillSize.y > drillSize.x );
 
-                BOOST_CHECK_MESSAGE( padIsTaller == drillIsTaller,
-                                     "Drill slot should match pad orientation" );
+                BOOST_CHECK_MESSAGE( padIsTaller == drillIsTaller, "Drill slot should match pad orientation" );
             }
         }
     }
@@ -3501,12 +3453,11 @@ BOOST_AUTO_TEST_CASE( BeagleBone_ZoneFills )
             filledZoneCount++;
 
             BOOST_TEST_MESSAGE( "Filled zone: net=" << zone->GetNetname()
-                                << " layers=" << zone->GetLayerSet().count() );
+                                                    << " layers=" << zone->GetLayerSet().count() );
         }
     }
 
-    BOOST_TEST_MESSAGE( "Total copper zones: " << totalCopperZones
-                        << ", filled: " << filledZoneCount );
+    BOOST_TEST_MESSAGE( "Total copper zones: " << totalCopperZones << ", filled: " << filledZoneCount );
 
     BOOST_CHECK_GT( totalCopperZones, 0 );
     BOOST_CHECK_GT( filledZoneCount, 0 );
@@ -3650,7 +3601,7 @@ BOOST_AUTO_TEST_CASE( LegacyNetclassFlags )
 {
     std::string dataPath = KI_TEST::AllegroBoardFile( "TRS80_POWER/TRS80_POWER.brd" );
 
-    PCB_IO_ALLEGRO plugin;
+    PCB_IO_ALLEGRO     plugin;
     CAPTURING_REPORTER reporter;
     plugin.SetReporter( &reporter );
 
@@ -3684,26 +3635,22 @@ BOOST_AUTO_TEST_CASE( NetclassesCreatedForAllBoards )
         BOOST_TEST_CONTEXT( "Testing board: " << boardName )
         {
             std::shared_ptr<NET_SETTINGS> netSettings = board->GetDesignSettings().m_NetSettings;
-            const auto& netclasses = netSettings->GetNetclasses();
+            const auto&                   netclasses = netSettings->GetNetclasses();
 
             BOOST_TEST_MESSAGE( boardName << ": " << netclasses.size() << " netclasses" );
 
             for( const auto& [name, nc] : netclasses )
             {
-                BOOST_TEST_MESSAGE( "  " << name << ": track="
-                                    << nc->GetTrackWidth() << " clearance="
-                                    << nc->GetClearance() );
+                BOOST_TEST_MESSAGE( "  " << name << ": track=" << nc->GetTrackWidth()
+                                         << " clearance=" << nc->GetClearance() );
 
                 // Constraint set netclasses should have positive track width.
                 // Skip generated netclasses (DP_, MG_, W*mil) which may not set track width.
-                if( !name.StartsWith( wxS( "DP_" ) )
-                    && !name.StartsWith( wxS( "MG_" ) )
+                if( !name.StartsWith( wxS( "DP_" ) ) && !name.StartsWith( wxS( "MG_" ) )
                     && !name.StartsWith( wxS( "W" ) ) )
                 {
-                    BOOST_CHECK_MESSAGE( nc->HasTrackWidth(),
-                                         name << " should have a track width" );
-                    BOOST_CHECK_MESSAGE( nc->GetTrackWidth() > 0,
-                                         name << " track width should be positive" );
+                    BOOST_CHECK_MESSAGE( nc->HasTrackWidth(), name << " should have a track width" );
+                    BOOST_CHECK_MESSAGE( nc->GetTrackWidth() > 0, name << " track width should be positive" );
                 }
             }
         }

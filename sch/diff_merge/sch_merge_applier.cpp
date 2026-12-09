@@ -74,19 +74,19 @@ static int rootFileFormatVersion( const SCHEMATIC* aSchematic )
 }
 
 
-SCH_MERGE_APPLIER::SCH_MERGE_APPLIER( SCHEMATIC* aAncestor, const SCHEMATIC* aOurs,
-                                      const SCHEMATIC* aTheirs, MERGE_PLAN aPlan ) :
+SCH_MERGE_APPLIER::SCH_MERGE_APPLIER( SCHEMATIC* aAncestor, const SCHEMATIC* aOurs, const SCHEMATIC* aTheirs,
+                                      MERGE_PLAN aPlan ) :
         m_ancestor( aAncestor ),
         m_ours( aOurs ),
         m_theirs( aTheirs ),
         m_plan( std::move( aPlan ) )
-{}
+{
+}
 
 
 std::map<KIID_PATH, SCH_MERGE_APPLIER::PathedItem>
-SCH_MERGE_APPLIER::indexSchematic(
-        const SCHEMATIC* aSchematic,
-        std::vector<std::unique_ptr<SCH_SHEET_PATH>>& aStorage ) const
+SCH_MERGE_APPLIER::indexSchematic( const SCHEMATIC*                              aSchematic,
+                                   std::vector<std::unique_ptr<SCH_SHEET_PATH>>& aStorage ) const
 {
     std::map<KIID_PATH, PathedItem> index;
 
@@ -111,18 +111,15 @@ SCH_MERGE_APPLIER::indexSchematic(
 }
 
 
-std::size_t SCH_MERGE_APPLIER::applyPropertyResolutions(
-        SCH_ITEM*                               aTarget,
-        const std::vector<PROPERTY_RESOLUTION>& aProps,
-        const SCH_ITEM*                         aOurs,
-        const SCH_ITEM*                         aTheirs,
-        const SCH_ITEM*                         aAncestor )
+std::size_t SCH_MERGE_APPLIER::applyPropertyResolutions( SCH_ITEM*                               aTarget,
+                                                         const std::vector<PROPERTY_RESOLUTION>& aProps,
+                                                         const SCH_ITEM* aOurs, const SCH_ITEM* aTheirs,
+                                                         const SCH_ITEM* aAncestor )
 {
-    PROPERTY_APPLY_COUNTS counts =
-            ApplyPropertyResolutions( aTarget, aProps, aOurs, aTheirs, aAncestor );
+    PROPERTY_APPLY_COUNTS counts = ApplyPropertyResolutions( aTarget, aProps, aOurs, aTheirs, aAncestor );
 
     m_report.propertiesApplied += counts.applied;
-    m_report.propertiesFailed  += counts.failed;
+    m_report.propertiesFailed += counts.failed;
     return counts.applied;
 }
 
@@ -132,8 +129,8 @@ bool SCH_MERGE_APPLIER::Apply()
     if( !m_ancestor )
         return false;
 
-    m_report                              = {};
-    m_report.requiresConnectivityRebuild  = m_plan.requiresConnectivityRebuild;
+    m_report = {};
+    m_report.requiresConnectivityRebuild = m_plan.requiresConnectivityRebuild;
 
     // Build indices for ours/theirs (read-only) and ancestor (mutable target).
     std::vector<std::unique_ptr<SCH_SHEET_PATH>> ancStorage;
@@ -141,8 +138,8 @@ bool SCH_MERGE_APPLIER::Apply()
     std::vector<std::unique_ptr<SCH_SHEET_PATH>> theirsStorage;
 
     auto ancestorIndex = indexSchematic( m_ancestor, ancStorage );
-    auto oursIndex     = indexSchematic( m_ours,     oursStorage );
-    auto theirsIndex   = indexSchematic( m_theirs,   theirsStorage );
+    auto oursIndex = indexSchematic( m_ours, oursStorage );
+    auto theirsIndex = indexSchematic( m_theirs, theirsStorage );
 
     // A sub-sheet instantiated more than once shares a single SCH_SCREEN, and
     // WalkSchematic yields one resolution per instance — all aliasing the same
@@ -206,11 +203,9 @@ bool SCH_MERGE_APPLIER::Apply()
         return nullptr;
     };
 
-    auto takeFrom = [&]( const std::map<KIID_PATH, PathedItem>& aIndex,
-                         std::map<KIID_PATH, PathedItem>::const_iterator aIt,
-                         const ITEM_RESOLUTION&                         aRes,
-                         std::map<KIID_PATH, PathedItem>::iterator      aAncIt,
-                         std::size_t&                                   aCounter ) -> bool
+    auto takeFrom = [&]( const std::map<KIID_PATH, PathedItem>&          aIndex,
+                         std::map<KIID_PATH, PathedItem>::const_iterator aIt, const ITEM_RESOLUTION& aRes,
+                         std::map<KIID_PATH, PathedItem>::iterator aAncIt, std::size_t& aCounter ) -> bool
     {
         if( aIt == aIndex.end() )
             return false;
@@ -218,18 +213,16 @@ bool SCH_MERGE_APPLIER::Apply()
         if( isSheetItem( aIt->second.item ) )
         {
             ++m_report.sheetActionsSkipped;
-            wxLogTrace( traceDiffMerge,
-                        wxT( "applier: sheet-level resolution skipped for %s" ),
-                        aRes.id.AsString() );
+            wxLogTrace( traceDiffMerge, wxT( "applier: sheet-level resolution skipped for %s" ), aRes.id.AsString() );
             return false;
         }
 
-        SCH_ITEM*   ancestorItem   = nullptr;
+        SCH_ITEM*   ancestorItem = nullptr;
         SCH_SCREEN* ancestorScreen = nullptr;
 
         if( aAncIt != ancestorIndex.end() )
         {
-            ancestorItem   = aAncIt->second.item;
+            ancestorItem = aAncIt->second.item;
             ancestorScreen = aAncIt->second.sheetPath->LastScreen();
         }
 
@@ -237,9 +230,7 @@ bool SCH_MERGE_APPLIER::Apply()
 
         if( !targetSheet )
         {
-            wxLogTrace( traceDiffMerge,
-                        wxT( "applier: target sheet path missing for %s" ),
-                        aRes.id.AsString() );
+            wxLogTrace( traceDiffMerge, wxT( "applier: target sheet path missing for %s" ), aRes.id.AsString() );
             return false;
         }
 
@@ -292,24 +283,23 @@ bool SCH_MERGE_APPLIER::Apply()
         SCH_SYMBOL_INSTANCE inst;
 
         if( srcSym->GetInstance( inst, aPath ) )
-            dstSym->AddHierarchicalReference( inst );   // RemoveInstance()s first, so it overwrites
+            dstSym->AddHierarchicalReference( inst ); // RemoveInstance()s first, so it overwrites
     };
 
     // Apply a secondary instance's resolution to the already-placed shared
     // clone.  The object itself was decided by the first instance; here only the
     // per-instance fields for this instance's sheet are updated, so a second
     // instance that resolved differently keeps its own value.
-    auto applyInstanceResolution =
-            [&]( SCH_ITEM* aPlaced, const ITEM_RESOLUTION& aRes,
-                 std::map<KIID_PATH, PathedItem>::iterator aOursIt,
-                 std::map<KIID_PATH, PathedItem>::iterator aTheirsIt )
+    auto applyInstanceResolution = [&]( SCH_ITEM* aPlaced, const ITEM_RESOLUTION& aRes,
+                                        std::map<KIID_PATH, PathedItem>::iterator aOursIt,
+                                        std::map<KIID_PATH, PathedItem>::iterator aTheirsIt )
     {
         SCH_SHEET_PATH* targetSheet = sheetPathOnAncestor( aRes.id );
 
         if( !targetSheet )
             return;
 
-        SCH_ITEM* ours   = aOursIt   != oursIndex.end()   ? aOursIt->second.item   : nullptr;
+        SCH_ITEM* ours = aOursIt != oursIndex.end() ? aOursIt->second.item : nullptr;
         SCH_ITEM* theirs = aTheirsIt != theirsIndex.end() ? aTheirsIt->second.item : nullptr;
 
         SHEET_SCOPE scope( m_ancestor, targetSheet );
@@ -347,8 +337,10 @@ bool SCH_MERGE_APPLIER::Apply()
         {
             auto pickSch = [&]( PROP_RES aKind ) -> const SCHEMATIC*
             {
-                if( aKind == PROP_RES::OURS )     return m_ours;
-                if( aKind == PROP_RES::THEIRS )   return m_theirs;
+                if( aKind == PROP_RES::OURS )
+                    return m_ours;
+                if( aKind == PROP_RES::THEIRS )
+                    return m_theirs;
                 return m_ancestor;
             };
 
@@ -372,14 +364,12 @@ bool SCH_MERGE_APPLIER::Apply()
                 if( !aSide || !aSide->IsValid() || !m_ancestor->IsValid() )
                     return;
 
-                if( aSide->ErcSettings().m_ERCSeverities
-                    != m_ancestor->ErcSettings().m_ERCSeverities )
+                if( aSide->ErcSettings().m_ERCSeverities != m_ancestor->ErcSettings().m_ERCSeverities )
                 {
                     markProjectFieldTouched( DOC_PROP_ERC_SEVERITIES );
                 }
 
-                if( aSide->Settings().m_SchDrawingSheetFileName
-                    != m_ancestor->Settings().m_SchDrawingSheetFileName )
+                if( aSide->Settings().m_SchDrawingSheetFileName != m_ancestor->Settings().m_SchDrawingSheetFileName )
                 {
                     markProjectFieldTouched( DOC_PROP_DRAWING_SHEET );
                 }
@@ -398,17 +388,14 @@ bool SCH_MERGE_APPLIER::Apply()
 
                 if( aSrc->RootScreen() && m_ancestor->RootScreen() )
                 {
-                    m_ancestor->RootScreen()->SetPageSettings(
-                            aSrc->RootScreen()->GetPageSettings() );
+                    m_ancestor->RootScreen()->SetPageSettings( aSrc->RootScreen()->GetPageSettings() );
                     m_ancestor->RootScreen()->SetTitleBlock( aSrc->RootScreen()->GetTitleBlock() );
                 }
 
                 if( aSrc->IsValid() && m_ancestor->IsValid()
-                    && aSrc->ErcSettings().m_ERCSeverities
-                       != m_ancestor->ErcSettings().m_ERCSeverities )
+                    && aSrc->ErcSettings().m_ERCSeverities != m_ancestor->ErcSettings().m_ERCSeverities )
                 {
-                    m_ancestor->ErcSettings().m_ERCSeverities =
-                            aSrc->ErcSettings().m_ERCSeverities;
+                    m_ancestor->ErcSettings().m_ERCSeverities = aSrc->ErcSettings().m_ERCSeverities;
                     markProjectFieldTouched( DOC_PROP_ERC_SEVERITIES );
                 }
 
@@ -416,11 +403,9 @@ bool SCH_MERGE_APPLIER::Apply()
                 // inside the project file). Settings() wxASSERTs on a null
                 // project; gate on IsValid() like the ERC path.
                 if( aSrc->IsValid() && m_ancestor->IsValid()
-                    && aSrc->Settings().m_SchDrawingSheetFileName
-                       != m_ancestor->Settings().m_SchDrawingSheetFileName )
+                    && aSrc->Settings().m_SchDrawingSheetFileName != m_ancestor->Settings().m_SchDrawingSheetFileName )
                 {
-                    m_ancestor->Settings().m_SchDrawingSheetFileName =
-                            aSrc->Settings().m_SchDrawingSheetFileName;
+                    m_ancestor->Settings().m_SchDrawingSheetFileName = aSrc->Settings().m_SchDrawingSheetFileName;
                     markProjectFieldTouched( DOC_PROP_DRAWING_SHEET );
                 }
             };
@@ -436,7 +421,7 @@ bool SCH_MERGE_APPLIER::Apply()
             else if( res.kind == ITEM_RES::MERGE_PROPS )
             {
                 SCH_SCREEN* ancRoot = m_ancestor->RootScreen();
-                PAGE_INFO   merged  = ancRoot ? ancRoot->GetPageSettings() : PAGE_INFO();
+                PAGE_INFO   merged = ancRoot ? ancRoot->GetPageSettings() : PAGE_INFO();
                 bool        pageTouched = false;
 
                 for( const PROPERTY_RESOLUTION& prop : res.props )
@@ -463,11 +448,9 @@ bool SCH_MERGE_APPLIER::Apply()
                         markProjectFieldTouched( DOC_PROP_ERC_SEVERITIES );
 
                         if( src->IsValid() && m_ancestor->IsValid()
-                            && src->ErcSettings().m_ERCSeverities
-                               != m_ancestor->ErcSettings().m_ERCSeverities )
+                            && src->ErcSettings().m_ERCSeverities != m_ancestor->ErcSettings().m_ERCSeverities )
                         {
-                            m_ancestor->ErcSettings().m_ERCSeverities =
-                                    src->ErcSettings().m_ERCSeverities;
+                            m_ancestor->ErcSettings().m_ERCSeverities = src->ErcSettings().m_ERCSeverities;
                         }
                     }
                     else if( prop.name == DOC_PROP_DRAWING_SHEET )
@@ -476,7 +459,7 @@ bool SCH_MERGE_APPLIER::Apply()
 
                         if( src->IsValid() && m_ancestor->IsValid()
                             && src->Settings().m_SchDrawingSheetFileName
-                               != m_ancestor->Settings().m_SchDrawingSheetFileName )
+                                       != m_ancestor->Settings().m_SchDrawingSheetFileName )
                         {
                             m_ancestor->Settings().m_SchDrawingSheetFileName =
                                     src->Settings().m_SchDrawingSheetFileName;
@@ -508,18 +491,16 @@ bool SCH_MERGE_APPLIER::Apply()
             KIID_PATH sheetPath = res.id;
             sheetPath.pop_back();
 
-            auto resolveScreen =
-                    [&]( const std::vector<std::unique_ptr<SCH_SHEET_PATH>>& aPaths )
-                            -> SCH_SCREEN*
-                    {
-                        for( const auto& p : aPaths )
-                        {
-                            if( p->Path() == sheetPath )
-                                return p->LastScreen();
-                        }
+            auto resolveScreen = [&]( const std::vector<std::unique_ptr<SCH_SHEET_PATH>>& aPaths ) -> SCH_SCREEN*
+            {
+                for( const auto& p : aPaths )
+                {
+                    if( p->Path() == sheetPath )
+                        return p->LastScreen();
+                }
 
-                        return nullptr;
-                    };
+                return nullptr;
+            };
 
             SCH_SCREEN* ancScreen = resolveScreen( ancStorage );
 
@@ -552,8 +533,10 @@ bool SCH_MERGE_APPLIER::Apply()
 
                 auto pickSrcScreen = [&]( PROP_RES aKind ) -> SCH_SCREEN*
                 {
-                    if( aKind == PROP_RES::OURS )     return resolveScreen( oursStorage );
-                    if( aKind == PROP_RES::THEIRS )   return resolveScreen( theirsStorage );
+                    if( aKind == PROP_RES::OURS )
+                        return resolveScreen( oursStorage );
+                    if( aKind == PROP_RES::THEIRS )
+                        return resolveScreen( theirsStorage );
                     return ancScreen;
                 };
 
@@ -583,8 +566,8 @@ bool SCH_MERGE_APPLIER::Apply()
             continue;
         }
 
-        auto ancIt    = ancestorIndex.find( res.id );
-        auto oursIt   = oursIndex.find( res.id );
+        auto ancIt = ancestorIndex.find( res.id );
+        auto oursIt = oursIndex.find( res.id );
         auto theirsIt = theirsIndex.find( res.id );
 
         // Sheet-level operations are explicitly out of scope (P0 from review:
@@ -592,9 +575,12 @@ bool SCH_MERGE_APPLIER::Apply()
         // source schematic into ancestor, corrupting ownership).
         auto resolutionTargetsSheet = [&]() -> bool
         {
-            if( ancIt    != ancestorIndex.end() && isSheetItem( ancIt->second.item ) )    return true;
-            if( oursIt   != oursIndex.end()     && isSheetItem( oursIt->second.item ) )   return true;
-            if( theirsIt != theirsIndex.end()   && isSheetItem( theirsIt->second.item ) ) return true;
+            if( ancIt != ancestorIndex.end() && isSheetItem( ancIt->second.item ) )
+                return true;
+            if( oursIt != oursIndex.end() && isSheetItem( oursIt->second.item ) )
+                return true;
+            if( theirsIt != theirsIndex.end() && isSheetItem( theirsIt->second.item ) )
+                return true;
             return false;
         };
 
@@ -627,13 +613,9 @@ bool SCH_MERGE_APPLIER::Apply()
 
         switch( res.kind )
         {
-        case ITEM_RES::TAKE_OURS:
-            takeFrom( oursIndex, oursIt, res, ancIt, m_report.itemsTakenOurs );
-            break;
+        case ITEM_RES::TAKE_OURS: takeFrom( oursIndex, oursIt, res, ancIt, m_report.itemsTakenOurs ); break;
 
-        case ITEM_RES::TAKE_THEIRS:
-            takeFrom( theirsIndex, theirsIt, res, ancIt, m_report.itemsTakenTheirs );
-            break;
+        case ITEM_RES::TAKE_THEIRS: takeFrom( theirsIndex, theirsIt, res, ancIt, m_report.itemsTakenTheirs ); break;
 
         case ITEM_RES::TAKE_ANCESTOR:
             // Already in ancestor; nothing to do.
@@ -674,14 +656,13 @@ bool SCH_MERGE_APPLIER::Apply()
             // applyPropertyResolutions reads from ancestor for
             // PROP_RES::ANCESTOR, so the ancestor item must outlive that
             // call. Capture pointers before any mutation.
-            const SCH_ITEM* theirs        = theirsIt != theirsIndex.end()
-                                                    ? theirsIt->second.item : nullptr;
-            SCH_ITEM*       ancestorItem  = nullptr;
+            const SCH_ITEM* theirs = theirsIt != theirsIndex.end() ? theirsIt->second.item : nullptr;
+            SCH_ITEM*       ancestorItem = nullptr;
             SCH_SCREEN*     ancestorScreen = nullptr;
 
             if( ancIt != ancestorIndex.end() )
             {
-                ancestorItem   = ancIt->second.item;
+                ancestorItem = ancIt->second.item;
                 ancestorScreen = ancIt->second.sheetPath->LastScreen();
             }
 
@@ -716,8 +697,7 @@ bool SCH_MERGE_APPLIER::Apply()
                 // differ reads its values under the same scope).
                 SHEET_SCOPE scope( m_ancestor, targetSheet );
 
-                applyPropertyResolutions( placed, res.props,
-                                          oursIt->second.item, theirs, ancestorItem );
+                applyPropertyResolutions( placed, res.props, oursIt->second.item, theirs, ancestorItem );
 
                 // Property writes may have moved placed; refresh its RTree entry.
                 targetScreen->Update( placed );
@@ -758,22 +738,22 @@ bool SCH_MERGE_APPLIER::Apply()
 
                 for( SCH_ITEM* item : screen->Items().OfType( SCH_SYMBOL_T ) )
                 {
-                    SCH_SYMBOL* sym = static_cast<SCH_SYMBOL*>( item );
+                    SCH_SYMBOL*  sym = static_cast<SCH_SYMBOL*>( item );
                     REFDES_ENTRY entry;
                     entry.refdes = sym->GetRef( &sheetPath );
-                    entry.id     = sheetPath.Path();
+                    entry.id = sheetPath.Path();
                     entry.id.push_back( sym->m_Uuid );
                     vInput.refdesEntries.push_back( std::move( entry ) );
                 }
             }
         }
 
-        vInput.planRequiredRebuild    = m_plan.requiresConnectivityRebuild;
+        vInput.planRequiredRebuild = m_plan.requiresConnectivityRebuild;
         vInput.applierReportedRebuild = m_report.connectivityRebuildPerformed;
 
         vInput.ancestorSchemaVersion = rootFileFormatVersion( m_ancestor );
-        vInput.oursSchemaVersion     = rootFileFormatVersion( m_ours );
-        vInput.theirsSchemaVersion   = rootFileFormatVersion( m_theirs );
+        vInput.oursSchemaVersion = rootFileFormatVersion( m_ours );
+        vInput.theirsSchemaVersion = rootFileFormatVersion( m_theirs );
 
         m_report.validation = RunPostApplyValidators( vInput );
     }

@@ -40,15 +40,15 @@ public:
     WRL2NORMS( WRL2NODE* aParent );
     virtual ~WRL2NORMS();
 
-    bool Read( WRLPROC& proc, WRL2BASE* aTopNode ) override;
-    bool AddRefNode( WRL2NODE* aNode ) override;
-    bool AddChildNode( WRL2NODE* aNode ) override;
+    bool    Read( WRLPROC& proc, WRL2BASE* aTopNode ) override;
+    bool    AddRefNode( WRL2NODE* aNode ) override;
+    bool    AddChildNode( WRL2NODE* aNode ) override;
     SGNODE* TranslateToSG( SGNODE* aParent ) override;
 
     bool isDangling( void ) override;
 
 private:
-    std::vector< WRLVEC3F > vectors;
+    std::vector<WRLVEC3F> vectors;
 };
 
-#endif  // VRML2_NORMS_H
+#endif // VRML2_NORMS_H

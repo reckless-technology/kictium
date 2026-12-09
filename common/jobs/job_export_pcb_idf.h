@@ -34,15 +34,15 @@ public:
 
     void SetDefaultOutputPath( const wxString& aReferenceName );
 
-    wxString m_filename;
-    IDF_SETTINGS::UNITS    m_units;
+    wxString            m_filename;
+    IDF_SETTINGS::UNITS m_units;
 
     IDF_SETTINGS::COORD_ORIGIN m_originMode;
-    VECTOR2D     m_userOrigin;      ///< In whatever units the user specified in m_units
+    VECTOR2D                   m_userOrigin; ///< In whatever units the user specified in m_units
 
-    bool     m_includeUnspecified;
-    bool     m_includeDNP;
-    bool     m_calculateHeightFromModels;
+    bool m_includeUnspecified;
+    bool m_includeDNP;
+    bool m_calculateHeightFromModels;
 
     wxString m_partNumberField;
 };

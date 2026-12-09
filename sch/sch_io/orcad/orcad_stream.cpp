@@ -95,10 +95,8 @@ void ORCAD_STREAM::requireBytes( size_t aCount ) const
 {
     if( m_offset > m_size || aCount > m_size - m_offset )
     {
-        THROW_IO_ERRORF( wxS( "OrCAD stream: read of %zu bytes past end at 0x%zx (stream size 0x%zx)" ),
-                         aCount,
-                         m_offset,
-                         m_size );
+        THROW_IO_ERRORF( wxS( "OrCAD stream: read of %zu bytes past end at 0x%zx (stream size 0x%zx)" ), aCount,
+                         m_offset, m_size );
     }
 }
 
@@ -113,8 +111,7 @@ uint8_t ORCAD_STREAM::ReadU8()
 uint16_t ORCAD_STREAM::ReadU16()
 {
     requireBytes( 2 );
-    uint16_t v = static_cast<uint16_t>( m_data[m_offset] )
-                 | static_cast<uint16_t>( m_data[m_offset + 1] ) << 8;
+    uint16_t v = static_cast<uint16_t>( m_data[m_offset] ) | static_cast<uint16_t>( m_data[m_offset + 1] ) << 8;
     m_offset += 2;
     return v;
 }
@@ -129,8 +126,7 @@ int16_t ORCAD_STREAM::ReadI16()
 uint32_t ORCAD_STREAM::ReadU32()
 {
     requireBytes( 4 );
-    uint32_t v = static_cast<uint32_t>( m_data[m_offset] )
-                 | static_cast<uint32_t>( m_data[m_offset + 1] ) << 8
+    uint32_t v = static_cast<uint32_t>( m_data[m_offset] ) | static_cast<uint32_t>( m_data[m_offset + 1] ) << 8
                  | static_cast<uint32_t>( m_data[m_offset + 2] ) << 16
                  | static_cast<uint32_t>( m_data[m_offset + 3] ) << 24;
     m_offset += 4;
@@ -193,10 +189,8 @@ void ORCAD_STREAM::Skip( size_t aCount )
 {
     if( m_offset > m_size || aCount > m_size - m_offset )
     {
-        THROW_IO_ERRORF( wxS( "OrCAD stream: skip of %zu bytes past end at 0x%zx (stream size 0x%zx)" ),
-                         aCount,
-                         m_offset,
-                         m_size );
+        THROW_IO_ERRORF( wxS( "OrCAD stream: skip of %zu bytes past end at 0x%zx (stream size 0x%zx)" ), aCount,
+                         m_offset, m_size );
     }
 
     m_offset += aCount;
@@ -247,11 +241,8 @@ void ORCAD_STREAM::Expect( const uint8_t* aBytes, size_t aCount, const wxString&
 
     if( memcmp( got.data(), aBytes, aCount ) != 0 )
     {
-        THROW_IO_ERRORF( wxS( "OrCAD stream: expected %s got %s at 0x%zx (%s)" ),
-                         hexOf( aBytes, aCount ),
-                         hexOf( got.data(), aCount ),
-                         pos,
-                         aWhat );
+        THROW_IO_ERRORF( wxS( "OrCAD stream: expected %s got %s at 0x%zx (%s)" ), hexOf( aBytes, aCount ),
+                         hexOf( got.data(), aCount ), pos, aWhat );
     }
 }
 

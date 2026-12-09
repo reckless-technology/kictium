@@ -116,8 +116,7 @@ CIRCLE_PATH parseCirclePath( const std::string& aBuffer )
 }
 
 
-CIRCLE_PATH plotOneCircle( int aDiameter, FILL_T aFill, int aWidth, int aDefaultPenWidth,
-                           double aIusPerDecimil = 1.0 )
+CIRCLE_PATH plotOneCircle( int aDiameter, FILL_T aFill, int aWidth, int aDefaultPenWidth, double aIusPerDecimil = 1.0 )
 {
     KI_TEST::SCOPED_TEMP_DIR tempDir( wxT( "kicad_pdf_circle" ) );
     const wxString           pdfPath = tempDir.CreateChildFileStr( wxT( "output.pdf" ) );
@@ -186,8 +185,7 @@ BOOST_AUTO_TEST_CASE( StrokeWiderThanDiameterUsesDeviceUnits )
 
 BOOST_AUTO_TEST_CASE( DefaultPenWidthIsResolvedBeforeSizingTheDisk )
 {
-    CIRCLE_PATH path = plotOneCircle( 2000, FILL_T::NO_FILL, PLOTTER::USE_DEFAULT_LINE_WIDTH,
-                                      20000 );
+    CIRCLE_PATH path = plotOneCircle( 2000, FILL_T::NO_FILL, PLOTTER::USE_DEFAULT_LINE_WIDTH, 20000 );
 
     BOOST_CHECK_EQUAL( path.m_PaintOp, 'f' );
     BOOST_CHECK_CLOSE( path.m_Radius, 11000.0, 0.01 );

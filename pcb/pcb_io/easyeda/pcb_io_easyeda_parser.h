@@ -53,8 +53,7 @@ public:
     }
 
     void ParseBoard( BOARD* aBoard, const VECTOR2D& aOrigin,
-                     std::map<wxString, std::unique_ptr<FOOTPRINT>>& aFootprintMap,
-                     wxArrayString                                   aShapes );
+                     std::map<wxString, std::unique_ptr<FOOTPRINT>>& aFootprintMap, wxArrayString aShapes );
 
     std::unique_ptr<FOOTPRINT> ParseFootprint( const VECTOR2D& aOrigin, const EDA_ANGLE& aOrientation, int aLayer,
                                                BOARD* aParent, std::map<wxString, wxString> aParams,

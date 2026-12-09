@@ -36,7 +36,7 @@
 #include <eeschema_settings.h>
 #include <symbol_editor_settings.h>
 #include <string_utils.h>
-#include <symbol_library_common.h>         // For SYMBOL_LIBRARY_FILTER
+#include <symbol_library_common.h> // For SYMBOL_LIBRARY_FILTER
 #include <algorithm>
 #include <wx/button.h>
 #include <wx/clipbrd.h>
@@ -58,8 +58,8 @@ wxString PANEL_SYMBOL_CHOOSER::g_powerSearchString;
 PANEL_SYMBOL_CHOOSER::PANEL_SYMBOL_CHOOSER( SCH_BASE_FRAME* aFrame, wxWindow* aParent,
                                             const SYMBOL_LIBRARY_FILTER* aFilter,
                                             std::vector<PICKED_SYMBOL>&  aHistoryList,
-                                            std::vector<PICKED_SYMBOL>&  aAlreadyPlaced,
-                                            bool aAllowFieldEdits, bool aShowFootprints, bool& aCancelled [[maybe_unused]],
+                                            std::vector<PICKED_SYMBOL>& aAlreadyPlaced, bool aAllowFieldEdits,
+                                            bool aShowFootprints, bool& aCancelled [[maybe_unused]],
                                             std::function<void()> aAcceptHandler,
                                             std::function<void()> aEscapeHandler ) :
         wxPanel( aParent, wxID_ANY, wxDefaultPosition, wxDefaultSize ),
@@ -100,11 +100,11 @@ PANEL_SYMBOL_CHOOSER::PANEL_SYMBOL_CHOOSER( SCH_BASE_FRAME* aFrame, wxWindow* aP
             if( libmgr->HasLibrary( nickname, true ) )
             {
                 bool pinned = alg::contains( session.pinned_symbol_libs, nickname )
-                                || alg::contains( project.m_PinnedSymbolLibs, nickname );
+                              || alg::contains( project.m_PinnedSymbolLibs, nickname );
 
                 std::optional<LIBRARY_TABLE_ROW*> row = libmgr->GetRow( nickname );
 
-                if( row.has_value() && !row.value()->Hidden()  )
+                if( row.has_value() && !row.value()->Hidden() )
                     adapter->AddLibrary( nickname, pinned );
             }
         }
@@ -113,11 +113,10 @@ PANEL_SYMBOL_CHOOSER::PANEL_SYMBOL_CHOOSER( SCH_BASE_FRAME* aFrame, wxWindow* aP
 
         if( aFilter->GetFilterPowerSymbols() )
         {
-            static std::function<bool( LIB_TREE_NODE& )> powerFilter =
-                    []( LIB_TREE_NODE& aNode ) -> bool
-                    {
-                        return aNode.m_IsPower;
-                    };
+            static std::function<bool( LIB_TREE_NODE& )> powerFilter = []( LIB_TREE_NODE& aNode ) -> bool
+            {
+                return aNode.m_IsPower;
+            };
 
             adapter->SetFilter( &powerFilter );
 
@@ -132,33 +131,31 @@ PANEL_SYMBOL_CHOOSER::PANEL_SYMBOL_CHOOSER( SCH_BASE_FRAME* aFrame, wxWindow* aP
     std::vector<LIB_TREE_ITEM*> already_placed;
 
     // Lambda to encapsulate the common logic
-    auto processList =
-            [&]( const std::vector<PICKED_SYMBOL>& inputList,
-                 std::vector<LIB_SYMBOL>&          storageList,
-                 std::vector<LIB_TREE_ITEM*>&      resultList )
+    auto processList = [&]( const std::vector<PICKED_SYMBOL>& inputList, std::vector<LIB_SYMBOL>& storageList,
+                            std::vector<LIB_TREE_ITEM*>& resultList )
+    {
+        storageList.reserve( inputList.size() );
+
+        for( const PICKED_SYMBOL& i : inputList )
+        {
+            LIB_SYMBOL* symbol = m_frame->GetLibSymbol( i.LibId );
+
+            if( symbol )
             {
-                storageList.reserve( inputList.size() );
+                storageList.emplace_back( *symbol );
 
-                for( const PICKED_SYMBOL& i : inputList )
+                for( const auto& [fieldType, fieldValue] : i.Fields )
                 {
-                    LIB_SYMBOL* symbol = m_frame->GetLibSymbol( i.LibId );
+                    SCH_FIELD* field = storageList.back().GetField( fieldType );
 
-                    if( symbol )
-                    {
-                        storageList.emplace_back( *symbol );
-
-                        for( const auto& [fieldType, fieldValue] : i.Fields )
-                        {
-                            SCH_FIELD* field = storageList.back().GetField( fieldType );
-
-                            if( field )
-                                field->SetText( fieldValue );
-                        }
-
-                        resultList.push_back( &storageList.back() );
-                    }
+                    if( field )
+                        field->SetText( fieldValue );
                 }
-            };
+
+                resultList.push_back( &storageList.back() );
+            }
+        }
+    };
 
     // Sort the already placed list since it is potentially from multiple sessions,
     // but not the most recent list since we want this listed by most recent usage.
@@ -171,15 +168,15 @@ PANEL_SYMBOL_CHOOSER::PANEL_SYMBOL_CHOOSER( SCH_BASE_FRAME* aFrame, wxWindow* aP
     processList( aHistoryList, history_list_storage, history_list );
     processList( aAlreadyPlaced, already_placed_storage, already_placed );
 
-    adapter->DoAddLibrary( wxT( "-- " ) + _( "Recently Used" ) + wxT( " --" ), wxEmptyString, history_list,
-                           false, true )
+    adapter->DoAddLibrary( wxT( "-- " ) + _( "Recently Used" ) + wxT( " --" ), wxEmptyString, history_list, false,
+                           true )
             .m_IsRecentlyUsedGroup = true;
 
     if( !aHistoryList.empty() )
         adapter->SetPreselectNode( aHistoryList[0].LibId, aHistoryList[0].Unit );
 
-    adapter->DoAddLibrary( wxT( "-- " ) + _( "Already Placed" ) + wxT( " --" ), wxEmptyString, already_placed,
-                           false, true )
+    adapter->DoAddLibrary( wxT( "-- " ) + _( "Already Placed" ) + wxT( " --" ), wxEmptyString, already_placed, false,
+                           true )
             .m_IsAlreadyPlacedGroup = true;
 
     adapter->AddLibraries( m_frame );
@@ -218,7 +215,7 @@ PANEL_SYMBOL_CHOOSER::PANEL_SYMBOL_CHOOSER( SCH_BASE_FRAME* aFrame, wxWindow* aP
         wxBoxSizer* detailsSizer = new wxBoxSizer( wxVERTICAL );
         detailsPanel->SetSizer( detailsSizer );
 
-        m_details = new HTML_WINDOW( detailsPanel, wxID_ANY, wxDefaultPosition, wxDefaultSize  );
+        m_details = new HTML_WINDOW( detailsPanel, wxID_ANY, wxDefaultPosition, wxDefaultSize );
         detailsSizer->Add( m_details, 1, wxEXPAND | wxLEFT | wxRIGHT | wxBOTTOM, 5 );
         detailsPanel->Layout();
         detailsSizer->Fit( detailsPanel );
@@ -421,12 +418,11 @@ void PANEL_SYMBOL_CHOOSER::FinishSetup()
 {
     if( EESCHEMA_SETTINGS* cfg = dynamic_cast<EESCHEMA_SETTINGS*>( Kiface().KifaceSettings() ) )
     {
-        auto horizPixelsFromDU =
-                [&]( int x ) -> int
-                {
-                    wxSize sz( x, 0 );
-                    return GetParent()->ConvertDialogToPixels( sz ).x;
-                };
+        auto horizPixelsFromDU = [&]( int x ) -> int
+        {
+            wxSize sz( x, 0 );
+            return GetParent()->ConvertDialogToPixels( sz ).x;
+        };
 
         EESCHEMA_SETTINGS::PANEL_SYM_CHOOSER& panelCfg = cfg->m_SymChooserPanel;
 
@@ -477,14 +473,10 @@ void PANEL_SYMBOL_CHOOSER::FinishSetup()
 
 void PANEL_SYMBOL_CHOOSER::OnDetailsCharHook( wxKeyEvent& aEvent )
 {
-    if( m_details
-        && aEvent.GetKeyCode() == 'C'
-        && aEvent.ControlDown()
-        && !aEvent.AltDown()
-        && !aEvent.ShiftDown()
+    if( m_details && aEvent.GetKeyCode() == 'C' && aEvent.ControlDown() && !aEvent.AltDown() && !aEvent.ShiftDown()
         && !aEvent.MetaDown() )
     {
-        wxString txt = m_details->SelectionToText();
+        wxString  txt = m_details->SelectionToText();
         wxLogNull doNotLog; // disable logging of failed clipboard actions
 
         if( wxTheClipboard->Open() )
@@ -623,10 +615,8 @@ void PANEL_SYMBOL_CHOOSER::showFootprintFor( LIB_ID const& aLibId )
     }
     catch( const IO_ERROR& ioe )
     {
-        wxLogError( _( "Error loading symbol %s from library '%s'." ) + wxS( "\n%s" ),
-                    aLibId.GetLibItemName().wx_str(),
-                    aLibId.GetLibNickname().wx_str(),
-                    ioe.What() );
+        wxLogError( _( "Error loading symbol %s from library '%s'." ) + wxS( "\n%s" ), aLibId.GetLibItemName().wx_str(),
+                    aLibId.GetLibNickname().wx_str(), ioe.What() );
     }
 
     if( !symbol )
@@ -681,9 +671,7 @@ void PANEL_SYMBOL_CHOOSER::populateFootprintSelector( LIB_ID const& aLibId )
         catch( const IO_ERROR& ioe )
         {
             wxLogError( _( "Error loading symbol %s from library '%s'." ) + wxS( "\n%s" ),
-                        aLibId.GetLibItemName().wx_str(),
-                        aLibId.GetLibNickname().wx_str(),
-                        ioe.What() );
+                        aLibId.GetLibItemName().wx_str(), aLibId.GetLibNickname().wx_str(), ioe.What() );
         }
     }
 
@@ -720,10 +708,10 @@ void PANEL_SYMBOL_CHOOSER::onFootprintSelected( wxCommandEvent& aEvent )
     m_fp_override = aEvent.GetString();
 
     std::erase_if( m_field_edits,
-            []( std::pair<FIELD_T, wxString> const& i )
-            {
-                return i.first == FIELD_T::FOOTPRINT;
-            } );
+                   []( std::pair<FIELD_T, wxString> const& i )
+                   {
+                       return i.first == FIELD_T::FOOTPRINT;
+                   } );
 
     m_field_edits.emplace_back( std::make_pair( FIELD_T::FOOTPRINT, m_fp_override ) );
 
@@ -753,10 +741,10 @@ void PANEL_SYMBOL_CHOOSER::onSymbolSelected( wxCommandEvent& aEvent [[maybe_unus
         if( !node->m_Footprint.IsEmpty() )
         {
             wxCommandEvent evt( EVT_FOOTPRINT_SELECTED );
-            evt.SetString( node->m_Footprint);
+            evt.SetString( node->m_Footprint );
             onFootprintSelected( evt );
         }
-        else if( sameSymbolDifferentUnit && !m_fp_override.IsEmpty())
+        else if( sameSymbolDifferentUnit && !m_fp_override.IsEmpty() )
         {
             showFootprint( m_fp_override );
         }

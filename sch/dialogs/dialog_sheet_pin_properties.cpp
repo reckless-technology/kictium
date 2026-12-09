@@ -106,12 +106,12 @@ bool DIALOG_SHEET_PIN_PROPERTIES::TransferDataToWindow()
 
     switch( m_sheetPin->GetShape() )
     {
-    case LABEL_FLAG_SHAPE::L_INPUT:       m_input->SetValue( true );         break;
-    case LABEL_FLAG_SHAPE::L_OUTPUT:      m_output->SetValue( true );        break;
-    case LABEL_FLAG_SHAPE::L_BIDI:        m_bidirectional->SetValue( true ); break;
-    case LABEL_FLAG_SHAPE::L_TRISTATE:    m_triState->SetValue( true );      break;
-    case LABEL_FLAG_SHAPE::L_UNSPECIFIED: m_passive->SetValue( true );       break;
-    default: wxFAIL_MSG( wxT( "Unknown sheet pin shape" ) );                 break;
+    case LABEL_FLAG_SHAPE::L_INPUT: m_input->SetValue( true ); break;
+    case LABEL_FLAG_SHAPE::L_OUTPUT: m_output->SetValue( true ); break;
+    case LABEL_FLAG_SHAPE::L_BIDI: m_bidirectional->SetValue( true ); break;
+    case LABEL_FLAG_SHAPE::L_TRISTATE: m_triState->SetValue( true ); break;
+    case LABEL_FLAG_SHAPE::L_UNSPECIFIED: m_passive->SetValue( true ); break;
+    default: wxFAIL_MSG( wxT( "Unknown sheet pin shape" ) ); break;
     }
 
     return true;
@@ -153,11 +153,16 @@ bool DIALOG_SHEET_PIN_PROPERTIES::TransferDataFromWindow()
 
     m_sheetPin->SetTextColor( m_textColorSwatch->GetSwatchColor() );
 
-    if( m_input->GetValue() )              m_sheetPin->SetShape( LABEL_FLAG_SHAPE::L_INPUT );
-    else if( m_output->GetValue() )        m_sheetPin->SetShape( LABEL_FLAG_SHAPE::L_OUTPUT );
-    else if( m_bidirectional->GetValue() ) m_sheetPin->SetShape( LABEL_FLAG_SHAPE::L_BIDI );
-    else if( m_triState->GetValue() )      m_sheetPin->SetShape( LABEL_FLAG_SHAPE::L_TRISTATE );
-    else if( m_passive->GetValue() )       m_sheetPin->SetShape( LABEL_FLAG_SHAPE::L_UNSPECIFIED );
+    if( m_input->GetValue() )
+        m_sheetPin->SetShape( LABEL_FLAG_SHAPE::L_INPUT );
+    else if( m_output->GetValue() )
+        m_sheetPin->SetShape( LABEL_FLAG_SHAPE::L_OUTPUT );
+    else if( m_bidirectional->GetValue() )
+        m_sheetPin->SetShape( LABEL_FLAG_SHAPE::L_BIDI );
+    else if( m_triState->GetValue() )
+        m_sheetPin->SetShape( LABEL_FLAG_SHAPE::L_TRISTATE );
+    else if( m_passive->GetValue() )
+        m_sheetPin->SetShape( LABEL_FLAG_SHAPE::L_UNSPECIFIED );
 
     if( !commit.Empty() )
         commit.Push( _( "Edit Sheet Pin Properties" ) );
@@ -190,12 +195,12 @@ void DIALOG_SHEET_PIN_PROPERTIES::onComboBox( wxCommandEvent& aEvent [[maybe_unu
         {
             switch( hierLabelItem->GetShape() )
             {
-            case LABEL_FLAG_SHAPE::L_INPUT:       m_input->SetValue( true );         break;
-            case LABEL_FLAG_SHAPE::L_OUTPUT:      m_output->SetValue( true );        break;
-            case LABEL_FLAG_SHAPE::L_BIDI:        m_bidirectional->SetValue( true ); break;
-            case LABEL_FLAG_SHAPE::L_TRISTATE:    m_triState->SetValue( true );      break;
-            case LABEL_FLAG_SHAPE::L_UNSPECIFIED: m_passive->SetValue( true );       break;
-            default: wxFAIL_MSG( wxT( "Unknown sheet pin shape" ) );                 break;
+            case LABEL_FLAG_SHAPE::L_INPUT: m_input->SetValue( true ); break;
+            case LABEL_FLAG_SHAPE::L_OUTPUT: m_output->SetValue( true ); break;
+            case LABEL_FLAG_SHAPE::L_BIDI: m_bidirectional->SetValue( true ); break;
+            case LABEL_FLAG_SHAPE::L_TRISTATE: m_triState->SetValue( true ); break;
+            case LABEL_FLAG_SHAPE::L_UNSPECIFIED: m_passive->SetValue( true ); break;
+            default: wxFAIL_MSG( wxT( "Unknown sheet pin shape" ) ); break;
             }
 
             break;

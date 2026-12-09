@@ -29,55 +29,54 @@ namespace FAB
 namespace
 {
 
-constexpr size_t SECTION_COUNT = static_cast<size_t>( SECTION::COUNT );
-constexpr size_t MODE_COUNT = static_cast<size_t>( MODE::COUNT );
+    constexpr size_t SECTION_COUNT = static_cast<size_t>( SECTION::COUNT );
+    constexpr size_t MODE_COUNT = static_cast<size_t>( MODE::COUNT );
 
-constexpr SECTION_RULE N = SECTION_RULE::EXCLUDED;
-constexpr SECTION_RULE O = SECTION_RULE::RULE_OPTIONAL;
-constexpr SECTION_RULE Y = SECTION_RULE::REQUIRED;
+    constexpr SECTION_RULE N = SECTION_RULE::EXCLUDED;
+    constexpr SECTION_RULE O = SECTION_RULE::RULE_OPTIONAL;
+    constexpr SECTION_RULE Y = SECTION_RULE::REQUIRED;
 
-// IPC-2581C Table 4 p 80
-// The rows follow SECTION and the columns follow MODE
-constexpr std::array<std::array<SECTION_RULE, MODE_COUNT>, SECTION_COUNT> TABLE_4 = { {
-    //           UserDef  BOM  Stackup  Fab  Assembly  Test  Stencil  DFX
-    /* K */    { {  O,     N,     N,     O,     O,      N,      N,     N } },
-    /* B */    { {  O,     Y,     O,     O,     Y,      Y,      N,     N } },
-    /* C */    { {  O,     N,     N,     N,     Y,      Y,      O,     N } },
-    /* A */    { {  O,     N,     N,     N,     Y,      Y,      N,     N } },
-    /* S */    { {  O,     N,     Y,     Y,     N,      N,      N,     N } },
-    /* U */    { {  O,     N,     O,     Y,     Y,      Y,      Y,     N } },
-    /* M */    { {  O,     N,     N,     Y,     N,      N,      O,     N } },
-    /* P */    { {  O,     N,     N,     N,     O,      N,      Y,     N } },
-    /* L */    { {  O,     N,     N,     Y,     Y,      Y,      O,     N } },
-    /* R */    { {  O,     N,     O,     Y,     Y,      Y,      O,     N } },
-    /* D */    { {  O,     N,     O,     O,     O,      O,      O,     N } },
-    /* O */    { {  O,     N,     Y,     Y,     Y,      Y,      O,     N } },
-    /* I */    { {  O,     N,     Y,     Y,     N,      N,      N,     N } },
-    /* E */    { {  O,     N,     O,     O,     N,      N,      N,     N } },
-    /* F */    { {  O,     N,     O,     O,     N,      N,      N,     N } },
-    /* G */    { {  O,     N,     N,     O,     O,      O,      N,     N } },
-    /* Y */    { {  O,     N,     N,     Y,     O,      Y,      N,     N } },
-    /* X */    { {  O,     O,     O,     O,     O,      O,      O,     Y } },
-} };
+    // IPC-2581C Table 4 p 80
+    // The rows follow SECTION and the columns follow MODE
+    constexpr std::array<std::array<SECTION_RULE, MODE_COUNT>, SECTION_COUNT> TABLE_4 = { {
+            //           UserDef  BOM  Stackup  Fab  Assembly  Test  Stencil  DFX
+            /* K */ { { O, N, N, O, O, N, N, N } },
+            /* B */ { { O, Y, O, O, Y, Y, N, N } },
+            /* C */ { { O, N, N, N, Y, Y, O, N } },
+            /* A */ { { O, N, N, N, Y, Y, N, N } },
+            /* S */ { { O, N, Y, Y, N, N, N, N } },
+            /* U */ { { O, N, O, Y, Y, Y, Y, N } },
+            /* M */ { { O, N, N, Y, N, N, O, N } },
+            /* P */ { { O, N, N, N, O, N, Y, N } },
+            /* L */ { { O, N, N, Y, Y, Y, O, N } },
+            /* R */ { { O, N, O, Y, Y, Y, O, N } },
+            /* D */ { { O, N, O, O, O, O, O, N } },
+            /* O */ { { O, N, Y, Y, Y, Y, O, N } },
+            /* I */ { { O, N, Y, Y, N, N, N, N } },
+            /* E */ { { O, N, O, O, N, N, N, N } },
+            /* F */ { { O, N, O, O, N, N, N, N } },
+            /* G */ { { O, N, N, O, O, O, N, N } },
+            /* Y */ { { O, N, N, Y, O, Y, N, N } },
+            /* X */ { { O, O, O, O, O, O, O, Y } },
+    } };
 
-constexpr std::array<char, SECTION_COUNT> SECTION_KEYS = {
-    'K', 'B', 'C', 'A', 'S', 'U', 'M', 'P', 'L', 'R', 'D', 'O', 'I', 'E', 'F', 'G', 'Y', 'X'
-};
+    constexpr std::array<char, SECTION_COUNT> SECTION_KEYS = { 'K', 'B', 'C', 'A', 'S', 'U', 'M', 'P', 'L',
+                                                               'R', 'D', 'O', 'I', 'E', 'F', 'G', 'Y', 'X' };
 
-SECTION_SET sectionsWithRule( MODE aMode, SECTION_RULE aRule )
-{
-    SECTION_SET set;
-
-    for( size_t ii = 0; ii < SECTION_COUNT; ++ii )
+    SECTION_SET sectionsWithRule( MODE aMode, SECTION_RULE aRule )
     {
-        SECTION section = static_cast<SECTION>( ii );
+        SECTION_SET set;
 
-        if( SectionRule( aMode, section ) == aRule )
-            set.Set( section );
+        for( size_t ii = 0; ii < SECTION_COUNT; ++ii )
+        {
+            SECTION section = static_cast<SECTION>( ii );
+
+            if( SectionRule( aMode, section ) == aRule )
+                set.Set( section );
+        }
+
+        return set;
     }
-
-    return set;
-}
 
 } // namespace
 
@@ -123,21 +122,16 @@ SECTION_SET RecommendedOptionalSections( MODE aMode )
     switch( aMode )
     {
     // This set keeps an unconfigured export the same as before
-    case MODE::USERDEF:
-        return LegacySections();
+    case MODE::USERDEF: return LegacySections();
 
-    case MODE::STACKUP:
-        return { SECTION::DIELECTRIC };
+    case MODE::STACKUP: return { SECTION::DIELECTRIC };
 
     // Section 4.1.3.3 gives KSUMLROIEF as its FABRICATION example
-    case MODE::FABRICATION:
-        return { SECTION::PADSTACKS, SECTION::DIELECTRIC, SECTION::MISC_FAB };
+    case MODE::FABRICATION: return { SECTION::PADSTACKS, SECTION::DIELECTRIC, SECTION::MISC_FAB };
 
-    case MODE::ASSEMBLY:
-        return { SECTION::PADSTACKS, SECTION::SOLDERPASTE };
+    case MODE::ASSEMBLY: return { SECTION::PADSTACKS, SECTION::SOLDERPASTE };
 
-    default:
-        return {};
+    default: return {};
     }
 }
 

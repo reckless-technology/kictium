@@ -23,8 +23,8 @@
 
 #include <class_draw_panel_gal.h>
 
-LINUX_SPACEMOUSE::LINUX_SPACEMOUSE(EDA_DRAW_PANEL_GAL* parent)
-    : m_parent(parent)
+LINUX_SPACEMOUSE::LINUX_SPACEMOUSE( EDA_DRAW_PANEL_GAL* parent ) :
+        m_parent( parent )
 {
     m_parent->Bind( EVT_SPACEMOUSE_MOTION, &LINUX_SPACEMOUSE::OnSpaceMouseMotion );
     m_parent->Bind( EVT_SPACEMOUSE_BUTTON, &LINUX_SPACEMOUSE::OnSpaceMouseButton );
@@ -45,4 +45,3 @@ void LINUX_SPACEMOUSE::OnSpaceMouseButton()
 {
     // Handle SpaceMouse button event
 }
-

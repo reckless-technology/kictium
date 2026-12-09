@@ -40,7 +40,8 @@
 
 
 GRID_HELPER::GRID_HELPER() :
-        m_toolMgr( nullptr ), m_snapManager( m_constructionGeomPreview )
+        m_toolMgr( nullptr ),
+        m_snapManager( m_constructionGeomPreview )
 {
     m_maskTypes = ALL;
     m_enableSnap = true;
@@ -276,8 +277,8 @@ std::optional<VECTOR2I> GRID_HELPER::SnapToConstructionLines( const VECTOR2I& aP
 
     const VECTOR2I& origin = *snapOrigin;
 
-    wxLogTrace( traceSnap, "  snapOrigin=(%d, %d), directions count=%zu",
-                origin.x, origin.y, snapLineManager.GetDirections().size() );
+    wxLogTrace( traceSnap, "  snapOrigin=(%d, %d), directions count=%zu", origin.x, origin.y,
+                snapLineManager.GetDirections().size() );
 
     const std::vector<VECTOR2I>& directions = snapLineManager.GetDirections();
     const std::optional<int>     activeDirection = snapLineManager.GetActiveDirection();
@@ -307,10 +308,10 @@ std::optional<VECTOR2I> GRID_HELPER::SnapToConstructionLines( const VECTOR2I& aP
 
         VECTOR2D dirUnit = dirVector / dirLength;
 
-        double    distanceAlong = delta.Dot( dirUnit );
-        VECTOR2D  projection = originVec + dirUnit * distanceAlong;
-        VECTOR2D  offset = delta - dirUnit * distanceAlong;
-        double    perpDistance = offset.EuclideanNorm();
+        double   distanceAlong = delta.Dot( dirUnit );
+        VECTOR2D projection = originVec + dirUnit * distanceAlong;
+        VECTOR2D offset = delta - dirUnit * distanceAlong;
+        double   perpDistance = offset.EuclideanNorm();
 
         double snapThreshold = aSnapRange;
 
@@ -320,8 +321,8 @@ std::optional<VECTOR2I> GRID_HELPER::SnapToConstructionLines( const VECTOR2I& aP
             wxLogTrace( traceSnap, "    Direction %zu: ACTIVE, increased snapThreshold=%.1f", ii, snapThreshold );
         }
 
-        wxLogTrace( traceSnap, "    Direction %zu: dir=(%d, %d), perpDist=%.1f, threshold=%.1f",
-                    ii, dir.x, dir.y, perpDistance, snapThreshold );
+        wxLogTrace( traceSnap, "    Direction %zu: dir=(%d, %d), perpDist=%.1f, threshold=%.1f", ii, dir.x, dir.y,
+                    perpDistance, snapThreshold );
 
         if( perpDistance > snapThreshold )
         {
@@ -399,14 +400,14 @@ std::optional<VECTOR2I> GRID_HELPER::SnapToConstructionLines( const VECTOR2I& aP
                 }
 
                 candidate = bestGridPt;
-                wxLogTrace( traceSnap, "      Diagonal snap: candidate=(%.1f, %.1f), perpDist=%.1f",
-                            candidate.x, candidate.y, bestGridDist );
+                wxLogTrace( traceSnap, "      Diagonal snap: candidate=(%.1f, %.1f), perpDist=%.1f", candidate.x,
+                            candidate.y, bestGridDist );
             }
         }
         else
         {
-            wxLogTrace( traceSnap, "      Grid disabled, using projection candidate=(%.1f, %.1f)",
-                        candidate.x, candidate.y );
+            wxLogTrace( traceSnap, "      Grid disabled, using projection candidate=(%.1f, %.1f)", candidate.x,
+                        candidate.y );
         }
 
         VECTOR2I candidateInt = KiROUND( candidate );
@@ -418,13 +419,13 @@ std::optional<VECTOR2I> GRID_HELPER::SnapToConstructionLines( const VECTOR2I& aP
         }
 
         VECTOR2D candidateDelta( candidateInt.x - aPoint.x, candidateInt.y - aPoint.y );
-        double    candidateDistance = candidateDelta.EuclideanNorm();
+        double   candidateDistance = candidateDelta.EuclideanNorm();
 
-        wxLogTrace( traceSnap, "      candidateInt=(%d, %d), candidateDist=%.1f",
-                    candidateInt.x, candidateInt.y, candidateDistance );
+        wxLogTrace( traceSnap, "      candidateInt=(%d, %d), candidateDist=%.1f", candidateInt.x, candidateInt.y,
+                    candidateDistance );
 
         if( perpDistance < bestPerp
-                || ( std::abs( perpDistance - bestPerp ) < 1e-9 && candidateDistance < bestDistance ) )
+            || ( std::abs( perpDistance - bestPerp ) < 1e-9 && candidateDistance < bestDistance ) )
         {
             wxLogTrace( traceSnap, "      NEW BEST: perpDist=%.1f, candDist=%.1f", perpDistance, candidateDistance );
             bestPerp = perpDistance;
@@ -533,8 +534,7 @@ VECTOR2I GRID_HELPER::AlignGrid( const VECTOR2I& aPoint ) const
 }
 
 
-VECTOR2I GRID_HELPER::AlignGrid( const VECTOR2I& aPoint, const VECTOR2D& aGrid,
-                                 const VECTOR2D& aOffset ) const
+VECTOR2I GRID_HELPER::AlignGrid( const VECTOR2I& aPoint, const VECTOR2D& aGrid, const VECTOR2D& aOffset ) const
 {
     // Round the grid size and offset rather than relying on the implicit VECTOR2D->VECTOR2I
     // truncation in computeNearest. Grid sizes that aren't exact in IEEE 754 (e.g., 0.254mm =
@@ -544,8 +544,7 @@ VECTOR2I GRID_HELPER::AlignGrid( const VECTOR2I& aPoint, const VECTOR2D& aGrid,
 }
 
 
-VECTOR2I GRID_HELPER::computeNearest( const VECTOR2I& aPoint, const VECTOR2I& aGrid,
-                                      const VECTOR2I& aOffset ) const
+VECTOR2I GRID_HELPER::computeNearest( const VECTOR2I& aPoint, const VECTOR2I& aGrid, const VECTOR2I& aOffset ) const
 {
     return VECTOR2I( KiROUND( (double) ( aPoint.x - aOffset.x ) / aGrid.x ) * aGrid.x + aOffset.x,
                      KiROUND( (double) ( aPoint.y - aOffset.y ) / aGrid.y ) * aGrid.y + aOffset.y );
@@ -558,8 +557,7 @@ VECTOR2I GRID_HELPER::Align( const VECTOR2I& aPoint ) const
 }
 
 
-VECTOR2I GRID_HELPER::Align( const VECTOR2I& aPoint, const VECTOR2D& aGrid,
-                             const VECTOR2D& aOffset ) const
+VECTOR2I GRID_HELPER::Align( const VECTOR2I& aPoint, const VECTOR2D& aGrid, const VECTOR2D& aOffset ) const
 {
     if( !canUseGrid() )
         return aPoint;
@@ -581,8 +579,7 @@ VECTOR2I GRID_HELPER::Align( const VECTOR2I& aPoint, const VECTOR2D& aGrid,
 
 bool GRID_HELPER::canUseGrid() const
 {
-    return m_enableGrid && ( m_toolMgr ? m_toolMgr->GetView()->GetGAL()->GetGridSnapping()
-                                       : m_manualGridSnapping );
+    return m_enableGrid && ( m_toolMgr ? m_toolMgr->GetView()->GetGAL()->GetGridSnapping() : m_manualGridSnapping );
 }
 
 
@@ -681,8 +678,7 @@ void GRID_HELPER::emitSelfAndGridCandidates( std::vector<SNAP_CANDIDATE>& aCandi
 {
     const bool pointEdit = aContext.profile == SNAP_EDITOR_PROFILE::POINT_EDIT && aContext.movingItem;
 
-    if( pointEdit && aContext.stationarySourceLeg
-        && aContext.stationarySourceLeg->Distance( aOrigin ) <= aSnapRange )
+    if( pointEdit && aContext.stationarySourceLeg && aContext.stationarySourceLeg->Distance( aOrigin ) <= aSnapRange )
     {
         SNAP_STABLE_ID id = MakeDerivedSnapId( SNAP_ID_KIND::SELF_ENDPOINT, *aContext.movingItem );
         aCandidates.push_back( SNAP_CANDIDATE::Point(

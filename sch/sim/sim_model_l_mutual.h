@@ -30,10 +30,7 @@ class SPICE_GENERATOR_L_MUTUAL : public SPICE_GENERATOR
 public:
     using SPICE_GENERATOR::SPICE_GENERATOR;
 
-    std::string ItemModelName( const SPICE_ITEM& aItem [[maybe_unused]] ) const override
-    {
-        return "";
-    }
+    std::string ItemModelName( const SPICE_ITEM& aItem [[maybe_unused]] ) const override { return ""; }
 
     std::string ItemParams() const override;
 };
@@ -42,7 +39,6 @@ public:
 class SIM_MODEL_L_MUTUAL : public SIM_MODEL
 {
 public:
-
     SIM_MODEL_L_MUTUAL();
 
 private:

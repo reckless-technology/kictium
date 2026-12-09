@@ -39,8 +39,7 @@
 
 struct ISSUE9673_FIXTURE
 {
-    ISSUE9673_FIXTURE()
-    { }
+    ISSUE9673_FIXTURE() {}
 
     SETTINGS_MANAGER           m_settingsManager;
     std::unique_ptr<SCHEMATIC> m_schematic;

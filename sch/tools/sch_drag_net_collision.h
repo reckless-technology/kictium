@@ -40,7 +40,7 @@ namespace KIGFX
 {
 class VIEW;
 class VIEW_OVERLAY;
-}
+} // namespace KIGFX
 
 /**
  * Helper responsible for tracking the original net assignments of items involved in a drag
@@ -83,24 +83,23 @@ private:
         size_t    indexB;
     };
 
-    std::optional<COLLISION_MARKER> analyzeJunction( SCH_JUNCTION* aJunction,
-                                                      const SCH_SELECTION& aSelection ) const;
+    std::optional<COLLISION_MARKER> analyzeJunction( SCH_JUNCTION* aJunction, const SCH_SELECTION& aSelection ) const;
 
-    void recordItemNet( SCH_ITEM* aItem );
-    void recordOriginalConnections( const SCH_SELECTION& aSelection );
+    void                              recordItemNet( SCH_ITEM* aItem );
+    void                              recordOriginalConnections( const SCH_SELECTION& aSelection );
     std::vector<DISCONNECTION_MARKER> collectDisconnectedMarkers( const SCH_SELECTION& aSelection ) const;
 
     void ensureOverlay();
     void clearOverlay() const;
 
 private:
-    SCH_EDIT_FRAME* m_frame;
-    KIGFX::VIEW*    m_view;
-    std::shared_ptr<KIGFX::VIEW_OVERLAY> m_overlay;
+    SCH_EDIT_FRAME*                                         m_frame;
+    KIGFX::VIEW*                                            m_view;
+    std::shared_ptr<KIGFX::VIEW_OVERLAY>                    m_overlay;
     std::unordered_map<const SCH_ITEM*, std::optional<int>> m_itemNetCodes;
-    SCH_SHEET_PATH m_sheetPath;
-    std::vector<ORIGINAL_CONNECTION> m_originalConnections;
-    bool            m_hasCollision;
+    SCH_SHEET_PATH                                          m_sheetPath;
+    std::vector<ORIGINAL_CONNECTION>                        m_originalConnections;
+    bool                                                    m_hasCollision;
 };
 
 #endif // KICAD_SCH_DRAG_NET_COLLISION_H

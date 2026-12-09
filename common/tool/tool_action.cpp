@@ -34,9 +34,8 @@
 #include <wx/string.h>
 #include <wx/translation.h>
 
-TOOL_ACTION::TOOL_ACTION( const std::string& aName, TOOL_ACTION_SCOPE aScope,
-                          int aDefaultHotKey, const std::string& aLegacyHotKeyName,
-                          const wxString& aLabel, const wxString& aTooltip,
+TOOL_ACTION::TOOL_ACTION( const std::string& aName, TOOL_ACTION_SCOPE aScope, int aDefaultHotKey,
+                          const std::string& aLegacyHotKeyName, const wxString& aLabel, const wxString& aTooltip,
                           BITMAPS aIcon, TOOL_ACTION_FLAGS aFlags ) :
         m_name( aName ),
         m_scope( aScope ),
@@ -251,17 +250,15 @@ std::string TOOL_ACTION::GetToolName() const
     switch( dotCount )
     {
     case 0:
-        assert( false );    // Invalid action name format
+        assert( false ); // Invalid action name format
         return "";
 
-    case 1:
-        return m_name;
+    case 1: return m_name;
 
-    case 2:
-        return m_name.substr( 0, m_name.rfind( '.' ) );
+    case 2: return m_name.substr( 0, m_name.rfind( '.' ) );
 
     default:
-        assert( false );    // TODO not implemented
+        assert( false ); // TODO not implemented
         return "";
     }
 }

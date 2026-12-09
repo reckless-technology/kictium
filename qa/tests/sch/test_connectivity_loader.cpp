@@ -40,13 +40,13 @@
 BOOST_DATA_TEST_CASE( DeletedProjectAliasesStayDeletedWhenLegacySheetsReopen,
                       boost::unit_test::data::make( { false, true } ), oldEmptyTable )
 {
-    LOCALE_IO locale;
+    LOCALE_IO                locale;
     KI_TEST::SCOPED_TEMP_DIR directory( "connectivity-alias-reopen" );
-    const wxString source = KI_TEST::GetEeschemaTestDataDir() + "netlists/hierarchy_aliases/";
+    const wxString           source = KI_TEST::GetEeschemaTestDataDir() + "netlists/hierarchy_aliases/";
 
-    for( const wxString& filename : { wxString( "hierarchy_aliases.kicad_pro" ),
-                                     wxString( "hierarchy_aliases.kicad_sch" ),
-                                     wxString( "sub1.kicad_sch" ), wxString( "sub2.kicad_sch" ) } )
+    for( const wxString& filename :
+         { wxString( "hierarchy_aliases.kicad_pro" ), wxString( "hierarchy_aliases.kicad_sch" ),
+           wxString( "sub1.kicad_sch" ), wxString( "sub2.kicad_sch" ) } )
     {
         BOOST_REQUIRE( wxCopyFile( source + filename, directory.PathStr() + "/" + filename ) );
     }
@@ -57,7 +57,7 @@ BOOST_DATA_TEST_CASE( DeletedProjectAliasesStayDeletedWhenLegacySheetsReopen,
     if( oldEmptyTable )
     {
         // Older writers emitted an empty table even without opening the schematic
-        std::ifstream input( projectFile.ToStdString() );
+        std::ifstream  input( projectFile.ToStdString() );
         nlohmann::json document = nlohmann::json::parse( input );
         input.close();
         document["meta"]["version"] = 3;
@@ -69,13 +69,13 @@ BOOST_DATA_TEST_CASE( DeletedProjectAliasesStayDeletedWhenLegacySheetsReopen,
     }
 
     std::vector<wxString> retainedMembers;
-    const auto load = [&]( PROJECT& project )
+    const auto            load = [&]( PROJECT& project )
     {
         auto schematic = std::make_unique<SCHEMATIC>( &project );
         schematic->Reset();
-        SCH_SHEET* empty = schematic->GetTopLevelSheet( 0 );
+        SCH_SHEET*         empty = schematic->GetTopLevelSheet( 0 );
         SCH_IO_KICAD_SEXPR io;
-        SCH_SHEET* root = io.LoadSchematicFile( schematicFile, schematic.get() );
+        SCH_SHEET*         root = io.LoadSchematicFile( schematicFile, schematic.get() );
         schematic->AddTopLevelSheet( root );
         schematic->RemoveTopLevelSheet( empty );
         delete empty;
@@ -111,8 +111,7 @@ BOOST_DATA_TEST_CASE( DeletedProjectAliasesStayDeletedWhenLegacySheetsReopen,
 
         auto sheets = schematic->RootScreen()->Items().OfType( SCH_SHEET_T );
         BOOST_REQUIRE( sheets.begin() != sheets.end() );
-        std::unique_ptr<SCH_SHEET> appended(
-                static_cast<SCH_SHEET*>( ( *sheets.begin() )->Duplicate( false ) ) );
+        std::unique_ptr<SCH_SHEET> appended( static_cast<SCH_SHEET*>( ( *sheets.begin() )->Duplicate( false ) ) );
         appended->SetScreen( nullptr );
         appended->SetFileName( source + "sub1.kicad_sch" );
         SCH_IO_KICAD_SEXPR io;
@@ -140,10 +139,10 @@ BOOST_DATA_TEST_CASE( DeletedProjectAliasesStayDeletedWhenLegacySheetsReopen,
         BOOST_CHECK( schematic->GetBusAlias( "ALIAS2" )->Members() == retainedMembers );
         BOOST_CHECK( !schematic->GetBusAlias( "ALIAS1" ) );
 
-        SCH_IO_KICAD_SEXPR io;
+        SCH_IO_KICAD_SEXPR                io;
         const std::map<std::string, UTF8> properties{ { "hierarchical_sheet_load", "" } };
-        std::unique_ptr<SCH_SHEET> imported( io.LoadSchematicFile(
-                source + "hierarchy_aliases.kicad_sch", schematic.get(), nullptr, &properties ) );
+        std::unique_ptr<SCH_SHEET>        imported(
+                io.LoadSchematicFile( source + "hierarchy_aliases.kicad_sch", schematic.get(), nullptr, &properties ) );
         BOOST_REQUIRE( imported );
         BOOST_REQUIRE_MESSAGE( io.GetError().IsEmpty(), io.GetError() );
         schematic->AddTopLevelSheet( imported.release() );

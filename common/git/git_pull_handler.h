@@ -46,7 +46,7 @@ public:
     GIT_PULL_HANDLER( KIGIT_COMMON* aCommon );
     ~GIT_PULL_HANDLER();
 
-    bool       PerformFetch( bool aSkipLock = false );
+    bool PerformFetch( bool aSkipLock = false );
 
     PullResult PerformPull();
 };

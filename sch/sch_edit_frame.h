@@ -20,8 +20,8 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef  SCH_EDIT_FRAME_H
-#define  SCH_EDIT_FRAME_H
+#ifndef SCH_EDIT_FRAME_H
+#define SCH_EDIT_FRAME_H
 
 #include <stddef.h>
 #include <memory>
@@ -106,13 +106,13 @@ class NET_NAVIGATOR_ITEM_DATA : public wxTreeItemData
 {
 public:
     NET_NAVIGATOR_ITEM_DATA( const SCH_SHEET_PATH& aSheetPath, const SCH_ITEM* aItem ) :
-        m_sheetPath( aSheetPath ),
-        m_item( aItem )
+            m_sheetPath( aSheetPath ),
+            m_item( aItem )
     {
     }
 
     NET_NAVIGATOR_ITEM_DATA() :
-        m_item( nullptr )
+            m_item( nullptr )
     {
     }
 
@@ -136,7 +136,7 @@ public:
     }
 
 private:
-    SCH_SHEET_PATH m_sheetPath;
+    SCH_SHEET_PATH  m_sheetPath;
     const SCH_ITEM* m_item;
 };
 
@@ -363,15 +363,9 @@ public:
      */
     void SendCrossProbeClearHighlight();
 
-    const wxString& GetHighlightedConnection() const
-    {
-        return m_highlightedConn;
-    }
+    const wxString& GetHighlightedConnection() const { return m_highlightedConn; }
 
-    const wxString& GetHighlightedNetChain() const
-    {
-        return m_highlightedNetChain;
-    }
+    const wxString& GetHighlightedNetChain() const { return m_highlightedNetChain; }
 
     void SetHighlightedConnection( const wxString& aConnection, const NET_NAVIGATOR_ITEM_DATA* aSelection = nullptr,
                                    bool aForceNetNavigatorRefresh = false );
@@ -471,8 +465,7 @@ public:
      * @param aRecursive
      * @return Number of annotation errors found.
      */
-    int CheckAnnotate( ANNOTATION_ERROR_HANDLER aErrorHandler, ANNOTATE_SCOPE_T aAnnotateScope,
-                       bool aRecursive );
+    int CheckAnnotate( ANNOTATION_ERROR_HANDLER aErrorHandler, ANNOTATE_SCOPE_T aAnnotateScope, bool aRecursive );
 
     /**
      * Run a modal version of the annotate dialog for a specific purpose.
@@ -631,8 +624,7 @@ public:
      * @param aSchematicFileName is the absolute path and file name of the file to test.
      * @return true if the user accepts the potential file name clash risk.
      */
-    bool AllowCaseSensitiveFileNameClashes( const wxString& aOldName,
-                                            const wxString& aSchematicFileName );
+    bool AllowCaseSensitiveFileNameClashes( const wxString& aOldName, const wxString& aSchematicFileName );
 
     /**
      * Edit an existing sheet or add a new sheet to the schematic.
@@ -667,9 +659,8 @@ public:
      *                                  the hierarchy navigator panel to be updated.
      * @param aSourceSheetFilename is an optional filename to copy the new sheet from
      */
-    bool EditSheetProperties( SCH_SHEET* aSheet, SCH_SHEET_PATH* aHierarchy,
-                              bool* aIsUndoable = nullptr, bool* aClearAnnotationNewItems = nullptr,
-                              bool* aUpdateHierarchyNavigator = nullptr,
+    bool EditSheetProperties( SCH_SHEET* aSheet, SCH_SHEET_PATH* aHierarchy, bool* aIsUndoable = nullptr,
+                              bool* aClearAnnotationNewItems = nullptr, bool* aUpdateHierarchyNavigator = nullptr,
                               wxString* aSourceSheetFilename = nullptr );
 
     void InitSheet( SCH_SHEET* aSheet, const wxString& aNewFilename );
@@ -691,10 +682,8 @@ public:
      *                             (design-block import)
      * @return true on success
      */
-    bool ChangeSheetFile( SCH_SHEET* aSheet, const wxString& aNewFilename,
-                          bool* aClearAnnotationNewItems = nullptr,
-                          bool* aIsUndoable = nullptr,
-                          const wxString* aSourceSheetFilename = nullptr );
+    bool ChangeSheetFile( SCH_SHEET* aSheet, const wxString& aNewFilename, bool* aClearAnnotationNewItems = nullptr,
+                          bool* aIsUndoable = nullptr, const wxString* aSourceSheetFilename = nullptr );
 
     /**
      * Load a the KiCad schematic file \a aFileName into the sheet \a aSheet.
@@ -799,8 +788,7 @@ public:
      * @param aTypeCommand is the command type (see enum UNDO_REDO).
      * @param aAppend set to true to add the item to the previous undo list.
      */
-    void SaveCopyInUndoList( SCH_SCREEN* aScreen, SCH_ITEM* aItemToCopy, UNDO_REDO aTypeCommand,
-                             bool aAppend );
+    void SaveCopyInUndoList( SCH_SCREEN* aScreen, SCH_ITEM* aItemToCopy, UNDO_REDO aTypeCommand, bool aAppend );
 
     /**
      * Create a new entry in undo list of commands.
@@ -809,8 +797,7 @@ public:
      * @param aTypeCommand is the command type (see enum UNDO_REDO).
      * @param aAppend set to true to add the item to the previous undo list.
      */
-    void SaveCopyInUndoList( const PICKED_ITEMS_LIST& aItemsList, UNDO_REDO aTypeCommand,
-                             bool aAppend );
+    void SaveCopyInUndoList( const PICKED_ITEMS_LIST& aItemsList, UNDO_REDO aTypeCommand, bool aAppend );
 
     /**
      * Restore an undo or redo command to put data pointed by \a aList in the previous state.
@@ -843,20 +830,14 @@ public:
      *
      * Such objects are owned by this container and must be cloned.
      */
-    const std::vector<std::unique_ptr<SCH_ITEM>>& GetRepeatItems() const
-    {
-        return m_items_to_repeat;
-    }
+    const std::vector<std::unique_ptr<SCH_ITEM>>& GetRepeatItems() const { return m_items_to_repeat; }
 
     /**
      * Clear the list of items which are to be repeated with the insert key.
      *
      * These objects are owned by this container.
      */
-    void ClearRepeatItemsList()
-    {
-        m_items_to_repeat.clear();
-    }
+    void ClearRepeatItemsList() { m_items_to_repeat.clear(); }
 
     EDA_ITEM* ResolveItem( const KIID& aId, bool aAllowNullptrReturn = false ) const override;
 
@@ -997,8 +978,8 @@ public:
     DIALOG_BOOK_REPORTER* GetSymbolDiffDialog();
 
     DIALOG_ERC* GetErcDialog();
-    void ClearErcMarkers();
-    void RefreshErcMarkers();
+    void        ClearErcMarkers();
+    void        RefreshErcMarkers();
 
     DIALOG_SYMBOL_FIELDS_TABLE* GetSymbolFieldsTableDialog();
 
@@ -1009,10 +990,7 @@ public:
     /**
      * @return the name of the wxAuiPaneInfo managing the Hierarchy Navigator panel.
      */
-    static const wxString SchematicHierarchyPaneName()
-    {
-        return wxT( "SchematicHierarchy" );
-    }
+    static const wxString SchematicHierarchyPaneName() { return wxT( "SchematicHierarchy" ); }
 
     /**
      * @return the name of the wxAuiPaneInfo managing the Search panel.
@@ -1039,16 +1017,13 @@ public:
      */
     void RemoveSchematicChangeListener( wxEvtHandler* aListener );
 
-    static const wxString NetNavigatorPaneName()
-    {
-        return wxS( "NetNavigator" );
-    }
+    static const wxString NetNavigatorPaneName() { return wxS( "NetNavigator" ); }
 
     void RefreshNetNavigator( const NET_NAVIGATOR_ITEM_DATA* aSelection = nullptr,
-                              const std::vector<wxString>* aChangedNets = nullptr );
+                              const std::vector<wxString>*   aChangedNets = nullptr );
 
     void MakeNetNavigatorNode( const wxString& aNetName, wxTreeItemId aParentId,
-                               const NET_NAVIGATOR_ITEM_DATA* aSelection,
+                               const NET_NAVIGATOR_ITEM_DATA*            aSelection,
                                const SCH_CONNECTIVITY::NAVIGATION_QUERY& aQuery );
 
     void SelectNetNavigatorItem( const NET_NAVIGATOR_ITEM_DATA* aSelection = nullptr );
@@ -1058,10 +1033,7 @@ public:
     void ToggleNetNavigator();
     void FindNetInInspector( const wxString& aNetName );
 
-    PLUGIN_ACTION_SCOPE PluginActionScope() const override
-    {
-        return PLUGIN_ACTION_SCOPE::SCHEMATIC;
-    }
+    PLUGIN_ACTION_SCOPE PluginActionScope() const override { return PLUGIN_ACTION_SCOPE::SCHEMATIC; }
 
     void ClearToolbarControl( int aId ) override;
 
@@ -1251,65 +1223,65 @@ private:
         ID_NET_NAVIGATOR_SEARCH_REGEX
     };
 
-    void subscribeConnectivity();
+    void                           subscribeConnectivity();
     SCH_CONNECTIVITY::SUBSCRIPTION m_connectivitySubscription;
-    SCHEMATIC*                  m_schematic;          ///< The currently loaded schematic
-    wxString                    m_highlightedConn;    ///< The highlighted net or bus or empty string.
-    wxString                    m_highlightedNetChain;
+    SCHEMATIC*                     m_schematic;       ///< The currently loaded schematic
+    wxString                       m_highlightedConn; ///< The highlighted net or bus or empty string.
+    wxString                       m_highlightedNetChain;
 
-    wxPageSetupDialogData       m_pageSetupData;
-    std::vector<std::unique_ptr<SCH_ITEM>> m_items_to_repeat;  ///< For the repeat-last-item cmd
+    wxPageSetupDialogData                  m_pageSetupData;
+    std::vector<std::unique_ptr<SCH_ITEM>> m_items_to_repeat; ///< For the repeat-last-item cmd
 
-    wxString                    m_netListerCommand;   ///< Command line to call a custom net list
-                                                      ///< generator.
-    int                         m_exec_flags;         ///< Flags of the wxExecute() function
-                                                      ///< to call a custom net list generator.
+    wxString m_netListerCommand; ///< Command line to call a custom net list
+                                 ///< generator.
+    int m_exec_flags;            ///< Flags of the wxExecute() function
+                                 ///< to call a custom net list generator.
 
-    DIALOG_ERC*                 m_ercDialog;
-    DIALOG_BOOK_REPORTER*       m_diffSymbolDialog;
-    HIERARCHY_PANE*             m_hierarchy;
+    DIALOG_ERC*           m_ercDialog;
+    DIALOG_BOOK_REPORTER* m_diffSymbolDialog;
+    HIERARCHY_PANE*       m_hierarchy;
 
     /// The center pane: the strip of sheet tabs over the canvas, and the tabs it shows (the root sheet always, then each
     /// sheet visited and not closed).
     EDITOR_TABS_PANEL*              m_sheetTabsPanel = nullptr;
     std::unique_ptr<SCH_SHEET_TABS> m_sheetTabs;
-    DIALOG_SYMBOL_FIELDS_TABLE* m_symbolFieldsTableDialog;
-    DIALOG_SCHEMATIC_SETUP*     m_schematicSetupDialog;
+    DIALOG_SYMBOL_FIELDS_TABLE*     m_symbolFieldsTableDialog;
+    DIALOG_SCHEMATIC_SETUP*         m_schematicSetupDialog;
 
 
-    NET_NAVIGATOR_TREE*         m_netNavigator;
-    wxSearchCtrl*               m_netNavigatorFilter;
-    BITMAP_BUTTON*              m_netNavigatorMenuButton;
-    wxString                    m_netNavigatorFilterValue;
-    wxString                    m_netNavigatorMenuNetName;
+    NET_NAVIGATOR_TREE*              m_netNavigator;
+    wxSearchCtrl*                    m_netNavigatorFilter;
+    BITMAP_BUTTON*                   m_netNavigatorMenuButton;
+    wxString                         m_netNavigatorFilterValue;
+    wxString                         m_netNavigatorMenuNetName;
     std::map<wxString, wxTreeItemId> m_netNavigatorNodes;
-    wxString                    m_netNavigatorConnection;
-    bool                        m_netNavigatorStale = true;
+    wxString                         m_netNavigatorConnection;
+    bool                             m_netNavigatorStale = true;
 
-	bool                        m_syncingPcbToSchSelection; // Recursion guard when synchronizing selection from PCB
+    bool m_syncingPcbToSchSelection; // Recursion guard when synchronizing selection from PCB
     // Cross-probe flashing support
-    wxTimer                     m_crossProbeFlashTimer;   ///< Timer to toggle selection visibility
-    int                         m_crossProbeFlashPhase = 0;
-    std::vector<KIID>           m_crossProbeFlashItems;   ///< Items to flash
-    bool                        m_crossProbeFlashing = false;
-    bool                        m_show_search;
+    wxTimer           m_crossProbeFlashTimer; ///< Timer to toggle selection visibility
+    int               m_crossProbeFlashPhase = 0;
+    std::vector<KIID> m_crossProbeFlashItems; ///< Items to flash
+    bool              m_crossProbeFlashing = false;
+    bool              m_show_search;
 
     /// The filter was put away with the Selection Filter key, and stays away until that key brings it back
-    bool                        m_isSelectionFilterHidden = false;
-    bool                        m_highlightedConnChanged;
+    bool m_isSelectionFilterHidden = false;
+    bool m_highlightedConnChanged;
 
-    std::vector<wxEvtHandler*>  m_schematicChangeListeners;
+    std::vector<wxEvtHandler*> m_schematicChangeListeners;
 
-    std::vector<LIB_ID>         m_designBlockHistoryList;
-    SCH_DESIGN_BLOCK_PANE*      m_designBlocksPane;
-    PANEL_REMOTE_SYMBOL*        m_remoteSymbolPane;
+    std::vector<LIB_ID>    m_designBlockHistoryList;
+    SCH_DESIGN_BLOCK_PANE* m_designBlocksPane;
+    PANEL_REMOTE_SYMBOL*   m_remoteSymbolPane;
 
-    wxChoice*                   m_currentVariantCtrl;
+    wxChoice* m_currentVariantCtrl;
 
-    std::unique_ptr<API_HANDLER_SCH> m_apiHandler;
-    std::unique_ptr<API_HANDLER_COMMON> m_apiHandlerCommon;
+    std::unique_ptr<API_HANDLER_SCH>       m_apiHandler;
+    std::unique_ptr<API_HANDLER_COMMON>    m_apiHandlerCommon;
     std::unique_ptr<API_HANDLER_LIBRARIES> m_apiLibrariesHandler;
 };
 
 
-#endif  // SCH_EDIT_FRAME_H
+#endif // SCH_EDIT_FRAME_H

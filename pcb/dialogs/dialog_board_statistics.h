@@ -68,9 +68,9 @@ private:
 
     BOARD_STATISTICS_DATA m_statsData;
 
-    int m_startLayerColInitialSize;        ///< Width of the start layer column as calculated by
-                                           ///<    the wxWidgets autosizing algorithm.
-    int m_stopLayerColInitialSize;         ///< Width of the stop layer column.
+    int m_startLayerColInitialSize; ///< Width of the start layer column as calculated by
+                                    ///<    the wxWidgets autosizing algorithm.
+    int m_stopLayerColInitialSize;  ///< Width of the stop layer column.
 };
 
 #endif // __DIALOG_BOARD_STATISTICS_H

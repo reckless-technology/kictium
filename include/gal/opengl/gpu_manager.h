@@ -97,7 +97,6 @@ protected:
 class GPU_CACHED_MANAGER : public GPU_MANAGER
 {
 public:
-
     struct VRANGE
     {
         VRANGE( int aStart, int aEnd, bool aContinuous ) :
@@ -108,7 +107,7 @@ public:
         }
 
         unsigned int m_start, m_end;
-        bool m_isContinuous;
+        bool         m_isContinuous;
     };
 
 

@@ -89,13 +89,10 @@
 
 // Harness port object itself does not contain color information about itself
 // It seems altium is drawing harness ports using these colors
-#define HARNESS_PORT_COLOR_DEFAULT_BACKGROUND COLOR4D( 0.92941176470588238, \
-                                                       0.94901960784313721, \
-                                                       0.98431372549019602, 1.0 )
+#define HARNESS_PORT_COLOR_DEFAULT_BACKGROUND                                                                          \
+    COLOR4D( 0.92941176470588238, 0.94901960784313721, 0.98431372549019602, 1.0 )
 
-#define HARNESS_PORT_COLOR_DEFAULT_OUTLINE    COLOR4D( 0.56078431372549020, \
-                                                       0.61960784313725492, \
-                                                       0.78823529411764703, 1.0 )
+#define HARNESS_PORT_COLOR_DEFAULT_OUTLINE COLOR4D( 0.56078431372549020, 0.61960784313725492, 0.78823529411764703, 1.0 )
 
 
 // Pure label/name transforms shared with the QA suite; see AltiumWrapBusLabel and
@@ -124,7 +121,8 @@ struct PARSE_FILE_GUARD
     }
 
     PARSE_FILE_GUARD( SCH_IO_ALTIUM* aOwner, std::vector<wxString> aKeys ) :
-            m_owner( aOwner ), m_keys( std::move( aKeys ) )
+            m_owner( aOwner ),
+            m_keys( std::move( aKeys ) )
     {
         for( const wxString& key : m_keys )
             m_owner->m_parsingFiles[key]++;
@@ -158,9 +156,9 @@ static const VECTOR2I GetRelativePosition( const VECTOR2I& aPosition, const SCH_
 
 static COLOR4D GetColorFromInt( int color )
 {
-    int red   = color & 0x0000FF;
+    int red = color & 0x0000FF;
     int green = ( color & 0x00FF00 ) >> 8;
-    int blue  = ( color & 0xFF0000 ) >> 16;
+    int blue = ( color & 0xFF0000 ) >> 16;
 
     return COLOR4D().FromCSSRGBA( red, green, blue, 1.0 );
 }
@@ -170,24 +168,22 @@ static LINE_STYLE GetPlotDashType( const ASCH_POLYLINE_LINESTYLE linestyle )
 {
     switch( linestyle )
     {
-    case ASCH_POLYLINE_LINESTYLE::SOLID:       return LINE_STYLE::SOLID;
-    case ASCH_POLYLINE_LINESTYLE::DASHED:      return LINE_STYLE::DASH;
-    case ASCH_POLYLINE_LINESTYLE::DOTTED:      return LINE_STYLE::DOT;
+    case ASCH_POLYLINE_LINESTYLE::SOLID: return LINE_STYLE::SOLID;
+    case ASCH_POLYLINE_LINESTYLE::DASHED: return LINE_STYLE::DASH;
+    case ASCH_POLYLINE_LINESTYLE::DOTTED: return LINE_STYLE::DOT;
     case ASCH_POLYLINE_LINESTYLE::DASH_DOTTED: return LINE_STYLE::DASHDOT;
-    default:                                   return LINE_STYLE::DEFAULT;
+    default: return LINE_STYLE::DEFAULT;
     }
 }
 
 
 static void SetSchShapeLine( const ASCH_BORDER_INTERFACE& elem, SCH_SHAPE* shape )
 {
-    shape->SetStroke( STROKE_PARAMS( elem.LineWidth, LINE_STYLE::SOLID,
-                                     GetColorFromInt( elem.Color ) ) );
+    shape->SetStroke( STROKE_PARAMS( elem.LineWidth, LINE_STYLE::SOLID, GetColorFromInt( elem.Color ) ) );
 }
 
 static void SetSchShapeFillAndColor( const ASCH_FILL_INTERFACE& elem, SCH_SHAPE* shape )
 {
-
     if( !elem.IsSolid )
     {
         shape->SetFillMode( FILL_T::NO_FILL );
@@ -217,8 +213,8 @@ static void SetLibShapeLine( const ASCH_BORDER_INTERFACE& elem, SCH_SHAPE* shape
 
 // A solid closed shape in a symbol is filled with Altium's area colour, or left open where Altium
 // draws it transparent
-static void SetLibShapeFillAndColor( const ASCH_FILL_INTERFACE& elem, SCH_SHAPE* shape,
-                                     ALTIUM_SCH_RECORD aType, int aStrokeColor [[maybe_unused]] )
+static void SetLibShapeFillAndColor( const ASCH_FILL_INTERFACE& elem, SCH_SHAPE* shape, ALTIUM_SCH_RECORD aType,
+                                     int aStrokeColor [[maybe_unused]] )
 {
     bool closedShape = false;
 
@@ -230,12 +226,9 @@ static void SetLibShapeFillAndColor( const ASCH_FILL_INTERFACE& elem, SCH_SHAPE*
     case ALTIUM_SCH_RECORD::ELLIPSE:
     case ALTIUM_SCH_RECORD::ELLIPTICAL_ARC:
     case ALTIUM_SCH_RECORD::BEZIER:
-    case ALTIUM_SCH_RECORD::PIECHART:
-        closedShape = true;
-        break;
+    case ALTIUM_SCH_RECORD::PIECHART: closedShape = true; break;
 
-    default:
-        break;
+    default: break;
     }
 
     if( !elem.IsSolid || ( closedShape && elem.IsTransparent ) )
@@ -253,14 +246,14 @@ static void SetLibShapeFillAndColor( const ASCH_FILL_INTERFACE& elem, SCH_SHAPE*
 SCH_IO_ALTIUM::SCH_IO_ALTIUM() :
         SCH_IO( wxS( "Altium" ) )
 {
-    m_isIntLib     = false;
+    m_isIntLib = false;
     m_hasPortsOrSheetEntries = false;
-    m_rootSheet    = nullptr;
-    m_schematic    = nullptr;
+    m_rootSheet = nullptr;
+    m_schematic = nullptr;
     m_harnessOwnerIndexOffset = 0;
-    m_harnessEntryParent      = 0;
+    m_harnessEntryParent = 0;
 
-    m_reporter     = &WXLOG_REPORTER::GetInstance();
+    m_reporter = &WXLOG_REPORTER::GetInstance();
 }
 
 
@@ -450,21 +443,21 @@ bool SCH_IO_ALTIUM::isForeignSymbolLibrary( const wxString& aNickname )
 
 wxFileName SCH_IO_ALTIUM::getLibFileName()
 {
-    wxFileName fn( m_schematic->Project().GetProjectPath(), getLibName(),
-                   FILEEXT::KiCadSymbolLibFileExtension );
+    wxFileName fn( m_schematic->Project().GetProjectPath(), getLibName(), FILEEXT::KiCadSymbolLibFileExtension );
 
     return fn;
 }
 
 
-SCH_SHEET* SCH_IO_ALTIUM::LoadSchematicProject( SCHEMATIC* aSchematic [[maybe_unused]], const std::map<std::string, UTF8>* aProperties )
+SCH_SHEET* SCH_IO_ALTIUM::LoadSchematicProject( SCHEMATIC*                         aSchematic [[maybe_unused]],
+                                                const std::map<std::string, UTF8>* aProperties )
 {
     int x = 1;
     int y = 1;
     int page = 1;
 
     std::map<wxString, SCH_SHEET*> sheets;
-    wxFileName project( aProperties->at( "project_file" ) );
+    wxFileName                     project( aProperties->at( "project_file" ) );
 
     for( auto& [key, filestring] : *aProperties )
     {
@@ -472,7 +465,7 @@ SCH_SHEET* SCH_IO_ALTIUM::LoadSchematicProject( SCHEMATIC* aSchematic [[maybe_un
             m_projectDocuments.emplace_back( filestring );
     }
 
-    for( auto& [ key, filestring] : *aProperties )
+    for( auto& [key, filestring] : *aProperties )
     {
         if( !key.starts_with( "sch" ) )
             continue;
@@ -493,11 +486,10 @@ SCH_SHEET* SCH_IO_ALTIUM::LoadSchematicProject( SCHEMATIC* aSchematic [[maybe_un
             continue;
         }
 
-        VECTOR2I pos    = VECTOR2I( x * schIUScale.MilsToIU( 1000 ),
-                                    y * schIUScale.MilsToIU( 1000 ) );
+        VECTOR2I pos = VECTOR2I( x * schIUScale.MilsToIU( 1000 ), y * schIUScale.MilsToIU( 1000 ) );
 
         std::unique_ptr<SCH_SHEET> sheet = std::make_unique<SCH_SHEET>( m_rootSheet, pos );
-        SCH_SCREEN* screen = new SCH_SCREEN( m_schematic );
+        SCH_SCREEN*                screen = new SCH_SCREEN( m_schematic );
         sheet->SetScreen( screen );
 
         // The file uuid becomes the top-level sheet uuid on load, so instance paths must start with it
@@ -558,7 +550,7 @@ SCH_SHEET* SCH_IO_ALTIUM::LoadSchematicProject( SCHEMATIC* aSchematic [[maybe_un
     // If any of the sheets in the project is a subsheet, then remove the sheet from the root sheet.
     // The root sheet only contains sheets that are not referenced by any other sheet in a
     // pseudo-flat structure.
-    for( auto& [ sourceKey, sheet ] : sheets )
+    for( auto& [sourceKey, sheet] : sheets )
     {
         if( m_subsheetFiles.contains( sourceKey ) )
             getCurrentScreen()->Remove( sheet );
@@ -568,8 +560,7 @@ SCH_SHEET* SCH_IO_ALTIUM::LoadSchematicProject( SCHEMATIC* aSchematic [[maybe_un
 }
 
 
-SCH_SHEET* SCH_IO_ALTIUM::LoadSchematicFile( const wxString& aFileName, SCHEMATIC* aSchematic,
-                                             SCH_SHEET* aAppendToMe,
+SCH_SHEET* SCH_IO_ALTIUM::LoadSchematicFile( const wxString& aFileName, SCHEMATIC* aSchematic, SCH_SHEET* aAppendToMe,
                                              const std::map<std::string, UTF8>* aProperties )
 {
     wxCHECK( ( !aFileName.IsEmpty() || !aProperties->empty() ) && aSchematic, nullptr );
@@ -599,7 +590,8 @@ SCH_SHEET* SCH_IO_ALTIUM::LoadSchematicFile( const wxString& aFileName, SCHEMATI
     if( !m_schematic->Project().GetProjectName().IsEmpty() )
     {
         m_rootSheetFile = wxFileName( m_schematic->Project().GetProjectPath(), m_schematic->Project().GetProjectName(),
-                                      FILEEXT::KiCadSchematicFileExtension ).GetFullPath();
+                                      FILEEXT::KiCadSchematicFileExtension )
+                                  .GetFullPath();
     }
 
     // Only the source libraries the project import registers may lend their nicknames
@@ -719,8 +711,7 @@ SCH_SHEET* SCH_IO_ALTIUM::LoadSchematicFile( const wxString& aFileName, SCHEMATI
 
             for( SCH_HIERLABEL* hierLabel : hierLabels )
             {
-                SCH_GLOBALLABEL* globalLabel = new SCH_GLOBALLABEL( hierLabel->GetPosition(),
-                                                                     hierLabel->GetText() );
+                SCH_GLOBALLABEL* globalLabel = new SCH_GLOBALLABEL( hierLabel->GetPosition(), hierLabel->GetText() );
                 globalLabel->SetShape( hierLabel->GetShape() );
                 globalLabel->SetSpinStyle( hierLabel->GetSpinStyle() );
                 globalLabel->GetField( FIELD_T::INTERSHEET_REFS )->SetVisible( false );
@@ -857,8 +848,7 @@ SCH_SHEET* SCH_IO_ALTIUM::LoadSchematicFile( const wxString& aFileName, SCHEMATI
             // Build lookups keyed by both UniqueId and designator. UniqueId is preferred
             // because repeated-channel designs can have multiple components sharing a
             // designator but with distinct UniqueIds.
-            using ENTRY_LIST =
-                    std::vector<std::pair<wxString, const ALTIUM_VARIANT_ENTRY*>>;
+            using ENTRY_LIST = std::vector<std::pair<wxString, const ALTIUM_VARIANT_ENTRY*>>;
 
             std::map<wxString, ENTRY_LIST> variantsByUid;
             std::map<wxString, ENTRY_LIST> variantsByDesignator;
@@ -1065,53 +1055,53 @@ void SCH_IO_ALTIUM::CreateAliases()
     SCH_SCREEN* screen = getCurrentScreen();
     wxCHECK( screen, /* void */ );
 
-    std::vector<SCH_LINE*> busLines;
+    std::vector<SCH_LINE*>                     busLines;
     std::map<VECTOR2I, std::vector<SCH_LINE*>> busLineMap;
 
-    for( SCH_ITEM* elem : screen->Items().OfType( SCH_LINE_T) )
+    for( SCH_ITEM* elem : screen->Items().OfType( SCH_LINE_T ) )
     {
         SCH_LINE* line = static_cast<SCH_LINE*>( elem );
 
         if( line->IsBus() )
         {
             busLines.push_back( line );
-            busLineMap[ line->GetStartPoint() ].push_back( line );
-            busLineMap[ line->GetEndPoint() ].push_back( line );
+            busLineMap[line->GetStartPoint()].push_back( line );
+            busLineMap[line->GetEndPoint()].push_back( line );
         }
     }
 
-    std::function<SCH_LABEL*(VECTOR2I, std::set<SCH_LINE*>&)> walkBusLine =
+    std::function<SCH_LABEL*( VECTOR2I, std::set<SCH_LINE*>& )> walkBusLine =
             [&]( const VECTOR2I& aStart, std::set<SCH_LINE*>& aVisited ) -> SCH_LABEL*
+    {
+        auto it = busLineMap.find( aStart );
+
+        if( it == busLineMap.end() )
+            return nullptr;
+
+        for( SCH_LINE* line : it->second )
+        {
+            // Skip lines we've already checked to avoid cycles
+            if( aVisited.count( line ) )
+                continue;
+
+            aVisited.insert( line );
+
+            for( SCH_ITEM* elem : screen->Items().Overlapping( SCH_LABEL_T, line->GetBoundingBox() ) )
             {
-                auto it = busLineMap.find( aStart );
+                SCH_LABEL* label = static_cast<SCH_LABEL*>( elem );
 
-                if( it == busLineMap.end() )
-                    return nullptr;
+                if( line->HitTest( label->GetPosition() ) )
+                    return label;
+            }
 
-                for( SCH_LINE* line : it->second )
-                {
-                    // Skip lines we've already checked to avoid cycles
-                    if( aVisited.count( line ) )
-                        continue;
+            SCH_LABEL* result = walkBusLine( KIGEOM::GetOtherEnd( line->GetSeg(), aStart ), aVisited );
 
-                    aVisited.insert( line );
+            if( result )
+                return result;
+        }
 
-                    for( SCH_ITEM* elem : screen->Items().Overlapping( SCH_LABEL_T, line->GetBoundingBox() ) )
-                    {
-                        SCH_LABEL* label = static_cast<SCH_LABEL*>( elem );
-
-                        if( line->HitTest( label->GetPosition() ) )
-                            return label;
-                    }
-
-                    SCH_LABEL* result = walkBusLine( KIGEOM::GetOtherEnd( line->GetSeg(), aStart ), aVisited );
-
-                    if( result )
-                        return result;
-                }
-
-                return nullptr;
-            };
+        return nullptr;
+    };
 
     for( auto& [_, harness] : m_altiumHarnesses )
     {
@@ -1156,8 +1146,8 @@ void SCH_IO_ALTIUM::CreateAliases()
 
                 pos = label->GetPosition();
                 VECTOR2I center = box.GetCenter();
-                int delta_x = center.x - pos.x;
-                int delta_y = center.y - pos.y;
+                int      delta_x = center.x - pos.x;
+                int      delta_y = center.y - pos.y;
 
                 if( std::abs( delta_x ) > std::abs( delta_y ) )
                 {
@@ -1180,7 +1170,7 @@ void SCH_IO_ALTIUM::CreateAliases()
             continue;
 
         std::set<SCH_LINE*> visited;
-        SCH_LABEL* label = walkBusLine( pos, visited );
+        SCH_LABEL*          label = walkBusLine( pos, visited );
 
         // Altium supports two different naming conventions for harnesses.  If there is a specific
         // harness name, then the nets inside the harness will be named harnessname.netname.
@@ -1223,7 +1213,7 @@ void SCH_IO_ALTIUM::CreateAliases()
         {
             VECTOR2I bottom = harness.m_ports.front().m_entryLocation;
             VECTOR2I top = harness.m_ports.front().m_entryLocation;
-            int delta_space = EDA_UNIT_UTILS::Mils2IU( schIUScale, 100 );
+            int      delta_space = EDA_UNIT_UTILS::Mils2IU( schIUScale, 100 );
 
             for( HARNESS::HARNESS_PORT& port : harness.m_ports )
             {
@@ -1234,7 +1224,7 @@ void SCH_IO_ALTIUM::CreateAliases()
                     top = port.m_entryLocation;
             }
 
-            VECTOR2I last_pt;
+            VECTOR2I  last_pt;
             SCH_LINE* line = new SCH_LINE( bottom, SCH_LAYER_ID::LAYER_BUS );
             line->SetStartPoint( bottom );
             line->SetEndPoint( top );
@@ -1242,10 +1232,10 @@ void SCH_IO_ALTIUM::CreateAliases()
             line->SetLineColor( busLine->GetLineColor() );
             screen->Append( line );
 
-            last_pt = ( busLine->GetStartPoint() - line->GetEndPoint() ).SquaredEuclideanNorm() <
-                      ( busLine->GetStartPoint() - line->GetStartPoint() ).SquaredEuclideanNorm()
-                           ? line->GetEndPoint()
-                           : line->GetStartPoint();
+            last_pt = ( busLine->GetStartPoint() - line->GetEndPoint() ).SquaredEuclideanNorm()
+                                      < ( busLine->GetStartPoint() - line->GetStartPoint() ).SquaredEuclideanNorm()
+                              ? line->GetEndPoint()
+                              : line->GetStartPoint();
 
             // If the busline is not on the save y coordinate as the bus/wire connectors, add a short
             // hop to bring the bus down to the level of the connectors
@@ -1415,11 +1405,10 @@ void SCH_IO_ALTIUM::AddAutomaticJunctions()
     std::map<std::pair<int, int>, int> ends;
     std::set<std::pair<int, int>>      wireEnds;
 
-    auto addEnd =
-            [&]( const VECTOR2I& aPoint )
-            {
-                ends[{ aPoint.x, aPoint.y }]++;
-            };
+    auto addEnd = [&]( const VECTOR2I& aPoint )
+    {
+        ends[{ aPoint.x, aPoint.y }]++;
+    };
 
     for( SCH_ITEM* item : screen->Items() )
     {
@@ -1448,12 +1437,9 @@ void SCH_IO_ALTIUM::AddAutomaticJunctions()
             break;
 
         case SCH_HIER_LABEL_T: // ports
-        case SCH_GLOBAL_LABEL_T:
-            addEnd( item->GetPosition() );
-            break;
+        case SCH_GLOBAL_LABEL_T: addEnd( item->GetPosition() ); break;
 
-        default:
-            break;
+        default: break;
         }
     }
 
@@ -1492,8 +1478,7 @@ void SCH_IO_ALTIUM::AddAutomaticJunctions()
 }
 
 
-wxFileName SCH_IO_ALTIUM::ResolveSheetFileName( const wxString& aParentPath,
-                                                const wxString& aSheetFileName ) const
+wxFileName SCH_IO_ALTIUM::ResolveSheetFileName( const wxString& aParentPath, const wxString& aSheetFileName ) const
 {
     wxString sheetFileName = aSheetFileName;
     sheetFileName.Replace( wxS( "\\" ), wxS( "/" ) );
@@ -1523,8 +1508,7 @@ wxFileName SCH_IO_ALTIUM::ResolveSheetFileName( const wxString& aParentPath,
         wxFileName candidateFname( candidate );
 
         if( candidateFname.GetFullName().IsSameAs( loadAltiumFileName.GetFullName(), false )
-            || ( extensionless
-                 && !loadAltiumFileName.GetName().empty()
+            || ( extensionless && !loadAltiumFileName.GetName().empty()
                  && candidateFname.GetName().IsSameAs( loadAltiumFileName.GetName(), false )
                  && candidateFname.GetExt().IsSameAs( wxT( "SchDoc" ), false ) ) )
         {
@@ -1553,7 +1537,7 @@ void SCH_IO_ALTIUM::NormalizeRepeatedSheetInstances()
 
     m_schematic->RefreshHierarchy();
 
-    SCH_SHEET_LIST sheetList = m_schematic->Hierarchy();
+    SCH_SHEET_LIST                                  sheetList = m_schematic->Hierarchy();
     std::map<wxString, std::vector<SCH_SHEET_PATH>> pathsByFile;
 
     for( const SCH_SHEET_PATH& sheetPath : sheetList )
@@ -1569,8 +1553,7 @@ void SCH_IO_ALTIUM::NormalizeRepeatedSheetInstances()
         SCH_SHEET_PATH parentPath = sheetPath;
         parentPath.pop_back();
 
-        pathsByFile[parentPath.Path().AsString() + wxT( "|" ) + sheetFileName]
-                .push_back( sheetPath );
+        pathsByFile[parentPath.Path().AsString() + wxT( "|" ) + sheetFileName].push_back( sheetPath );
     }
 
     // Channels of one file share a screen, where each suffix must be unique
@@ -1705,7 +1688,7 @@ void SCH_IO_ALTIUM::EnsureSymbolInstancesOnHierarchy()
 // Net code of every connected item on every sheet, a promoted label standing in for its original
 using ITEM_NET_CODES = std::map<std::pair<KIID_PATH, const SCH_ITEM*>, int>;
 
-static ITEM_NET_CODES itemNetCodes( const CONNECTION_GRAPH&                          aGraph,
+static ITEM_NET_CODES itemNetCodes( const CONNECTION_GRAPH&                           aGraph,
                                     const std::map<const SCH_ITEM*, const SCH_ITEM*>& aOriginals )
 {
     ITEM_NET_CODES codes;
@@ -1763,15 +1746,15 @@ void SCH_IO_ALTIUM::NameNetsAfterNetLabels()
 
     struct NET_IDENTIFIERS
     {
-        wxString                 name;
-        bool                     hasGlobalLabel = false;
-        bool                     hasGlobalPower = false;
-        std::set<wxString>       labelNames;
-        std::set<SCH_LABEL*>     labels;
+        wxString             name;
+        bool                 hasGlobalLabel = false;
+        bool                 hasGlobalPower = false;
+        std::set<wxString>   labelNames;
+        std::set<SCH_LABEL*> labels;
     };
 
-    std::map<int, NET_IDENTIFIERS>     nets;
-    std::map<wxString, std::set<int>>  globalNameNets;
+    std::map<int, NET_IDENTIFIERS>      nets;
+    std::map<wxString, std::set<int>>   globalNameNets;
     std::map<SCH_LABEL*, std::set<int>> labelNets;
 
     for( const auto& [key, subgraphs] : graph->GetNetMap() )
@@ -1821,13 +1804,12 @@ void SCH_IO_ALTIUM::NameNetsAfterNetLabels()
             continue;
 
         // A global label joins every global net of its name
-        if( auto it = globalNameNets.find( name );
-            it != globalNameNets.end()
-            && std::any_of( it->second.begin(), it->second.end(),
-                            [code]( int aCode )
-                            {
-                                return aCode != code;
-                            } ) )
+        if( auto it = globalNameNets.find( name ); it != globalNameNets.end()
+                                                   && std::any_of( it->second.begin(), it->second.end(),
+                                                                   [code]( int aCode )
+                                                                   {
+                                                                       return aCode != code;
+                                                                   } ) )
         {
             continue;
         }
@@ -1864,8 +1846,7 @@ void SCH_IO_ALTIUM::NameNetsAfterNetLabels()
             globalLabel->GetField( FIELD_T::INTERSHEET_REFS )->SetVisible( false );
 
             // Same mirroring as the change-label-type tool so the text keeps its side
-            if( label->GetSpinStyle() == SPIN_STYLE::SPIN::UP
-                || label->GetSpinStyle() == SPIN_STYLE::SPIN::BOTTOM )
+            if( label->GetSpinStyle() == SPIN_STYLE::SPIN::UP || label->GetSpinStyle() == SPIN_STYLE::SPIN::BOTTOM )
             {
                 globalLabel->MirrorVertically( label->GetPosition().y );
             }
@@ -1984,8 +1965,7 @@ void SCH_IO_ALTIUM::SetTextFont( EDA_TEXT* aText, int aFontId ) const
 }
 
 
-void SCH_IO_ALTIUM::SetTextFont( EDA_TEXT* aText, const wxString& aFace, int aCellHeight, bool aBold,
-                                 bool aItalic )
+void SCH_IO_ALTIUM::SetTextFont( EDA_TEXT* aText, const wxString& aFace, int aCellHeight, bool aBold, bool aItalic )
 {
     KIFONT::FONT* kifont = nullptr;
 
@@ -2035,8 +2015,8 @@ void SCH_IO_ALTIUM::SetTextFont( EDA_TEXT* aText, const wxString& aFace, int aCe
 
 
 bool SCH_IO_ALTIUM::AltiumTextPosition( TEXT_KIND aKind, const VECTOR2I& aAnchor, int aFontId,
-                                        ASCH_LABEL_JUSTIFICATION aJustification,
-                                        ASCH_RECORD_ORIENTATION aOrientation, VECTOR2I& aPosition ) const
+                                        ASCH_LABEL_JUSTIFICATION aJustification, ASCH_RECORD_ORIENTATION aOrientation,
+                                        VECTOR2I& aPosition ) const
 {
     if( !m_altiumSheet || m_altiumSheet->fonts.empty() )
         return false;
@@ -2053,8 +2033,8 @@ bool SCH_IO_ALTIUM::AltiumTextPosition( TEXT_KIND aKind, const VECTOR2I& aAnchor
 
 bool SCH_IO_ALTIUM::AltiumTextPosition( TEXT_KIND aKind, const VECTOR2I& aAnchor, const wxString& aFace,
                                         int aCellHeight, bool aBold, bool aItalic,
-                                        ASCH_LABEL_JUSTIFICATION aJustification,
-                                        ASCH_RECORD_ORIENTATION aOrientation, VECTOR2I& aPosition )
+                                        ASCH_LABEL_JUSTIFICATION aJustification, ASCH_RECORD_ORIENTATION aOrientation,
+                                        VECTOR2I& aPosition )
 {
     if( aFace.IsEmpty() )
         return false;
@@ -2081,17 +2061,17 @@ bool SCH_IO_ALTIUM::AltiumTextPosition( TEXT_KIND aKind, const VECTOR2I& aAnchor
     }
 
     const double emPerSize = KIFONT::OUTLINE_FONT::GetEmHeightPerTextSize();
-    const double cell = aCellHeight;                    // descender line to ascender line
+    const double cell = aCellHeight; // descender line to ascender line
     const double em = cell / ( ascent + descent );
-    const double size = em / emPerSize;                 // the size SetTextFont() gives
-    const double faceHeight = emPerSize * ( drawnAscent + drawnDescent );   // in text sizes
+    const double size = em / emPerSize;                                   // the size SetTextFont() gives
+    const double faceHeight = emPerSize * ( drawnAscent + drawnDescent ); // in text sizes
 
     // KiCad never draws text upside down, so Altium's 180 and 270 degree text is drawn upright
     // in the same cell, its anchor on the opposite side
     int  justification = static_cast<int>( aJustification );
-    int  vertical = std::min( justification / 3, 2 );   // 0 bottom, 1 centre, 2 top
-    bool upsideDown = aOrientation == ASCH_RECORD_ORIENTATION::LEFTWARDS
-                      || aOrientation == ASCH_RECORD_ORIENTATION::DOWNWARDS;
+    int  vertical = std::min( justification / 3, 2 ); // 0 bottom, 1 centre, 2 top
+    bool upsideDown =
+            aOrientation == ASCH_RECORD_ORIENTATION::LEFTWARDS || aOrientation == ASCH_RECORD_ORIENTATION::DOWNWARDS;
 
     if( upsideDown )
         vertical = 2 - vertical;
@@ -2106,16 +2086,11 @@ bool SCH_IO_ALTIUM::AltiumTextPosition( TEXT_KIND aKind, const VECTOR2I& aAnchor
 
     switch( aKind )
     {
-    case TEXT_KIND::SYMBOL_FIELD:
-        beta = 0.415 + 0.33 * faceHeight * ( vertical - 1 );
-        break;
+    case TEXT_KIND::SYMBOL_FIELD: beta = 0.415 + 0.33 * faceHeight * ( vertical - 1 ); break;
 
-    case TEXT_KIND::FREE_TEXT:
-        beta += -0.4 * ( faceHeight - 1.0 ) - textConstant / size;
-        break;
+    case TEXT_KIND::FREE_TEXT: beta += -0.4 * ( faceHeight - 1.0 ) - textConstant / size; break;
 
-    case TEXT_KIND::SHEET_FIELD:
-        break;
+    case TEXT_KIND::SHEET_FIELD: break;
     }
 
     const double offsetUp = baselineUp + beta * size;
@@ -2149,8 +2124,7 @@ void SetFieldPositioning( SCH_FIELD* aField, ASCH_LABEL_JUSTIFICATION aJustifica
 
 
 void SCH_IO_ALTIUM::StyleLibraryText( EDA_TEXT* aText, TEXT_KIND aKind, const VECTOR2I& aLocation, int aFontId,
-                                      ASCH_LABEL_JUSTIFICATION aJustification,
-                                      ASCH_RECORD_ORIENTATION aOrientation,
+                                      ASCH_LABEL_JUSTIFICATION aJustification, ASCH_RECORD_ORIENTATION aOrientation,
                                       const std::map<wxString, wxString>& aProperties ) const
 {
     SetTextFont( aText, aFontId );
@@ -2247,7 +2221,9 @@ void SCH_IO_ALTIUM::ParseAltiumSch( const wxString& aFileName )
         wxString& m_slot;
         wxString  m_saved;
 
-        SOURCE_NAME_SCOPE( wxString& aSlot, const wxString& aName ) : m_slot( aSlot ), m_saved( aSlot )
+        SOURCE_NAME_SCOPE( wxString& aSlot, const wxString& aName ) :
+                m_slot( aSlot ),
+                m_saved( aSlot )
         {
             m_slot = aName;
         }
@@ -2434,9 +2410,7 @@ void SCH_IO_ALTIUM::ParseAltiumSch( const wxString& aFileName )
 
         // Hold every block member on the parse stack so a page cross-referencing a sibling or
         // itself reads as recursion below
-        PARSE_FILE_GUARD blockGuard( this,
-                                     std::vector<wxString>( memberKeySet.begin(),
-                                                            memberKeySet.end() ) );
+        PARSE_FILE_GUARD blockGuard( this, std::vector<wxString>( memberKeySet.begin(), memberKeySet.end() ) );
 
         m_sheetPath.push_back( sheet );
 
@@ -2530,8 +2504,8 @@ wxString SCH_IO_ALTIUM::claimSheetFile( const wxString& aStem )
 {
     wxFileName fn( m_schematic->Project().GetProjectPath(), aStem, FILEEXT::KiCadSchematicFileExtension );
 
-    for( int n = 1; fn.GetFullPath().IsSameAs( m_rootSheetFile, false )
-                    || !m_sheetFiles.insert( fn.GetFullPath().Lower() ).second;
+    for( int n = 1;
+         fn.GetFullPath().IsSameAs( m_rootSheetFile, false ) || !m_sheetFiles.insert( fn.GetFullPath().Lower() ).second;
          n++ )
     {
         fn.SetName( wxString::Format( wxS( "%s_%d" ), aStem, n ) );
@@ -2541,8 +2515,7 @@ wxString SCH_IO_ALTIUM::claimSheetFile( const wxString& aStem )
 }
 
 
-void SCH_IO_ALTIUM::pruneCyclicSheets( const std::vector<SCH_SHEET*>& aCyclicSheets,
-                                       SCH_SCREEN* aScreen )
+void SCH_IO_ALTIUM::pruneCyclicSheets( const std::vector<SCH_SHEET*>& aCyclicSheets, SCH_SCREEN* aScreen )
 {
     SCH_SCREEN* rootScreen = m_rootSheet->GetScreen();
 
@@ -2565,8 +2538,7 @@ void SCH_IO_ALTIUM::pruneCyclicSheets( const std::vector<SCH_SHEET*>& aCyclicShe
             std::erase_if( rootScreen->m_sheetInstances,
                            [&]( const SCH_SHEET_INSTANCE& aInstance )
                            {
-                               return !aInstance.m_Path.empty()
-                                      && aInstance.m_Path.back() == sheet->m_Uuid;
+                               return !aInstance.m_Path.empty() && aInstance.m_Path.back() == sheet->m_Uuid;
                            } );
         }
 
@@ -2612,8 +2584,7 @@ void SCH_IO_ALTIUM::ParseAdditional( const ALTIUM_COMPOUND_FILE& aAltiumSchFile 
 {
     wxString streamName = wxS( "Additional" );
 
-    const CFB::COMPOUND_FILE_ENTRY* file =
-            aAltiumSchFile.FindStream( { streamName.ToStdString() } );
+    const CFB::COMPOUND_FILE_ENTRY* file = aAltiumSchFile.FindStream( { streamName.ToStdString() } );
 
     if( file == nullptr )
         return;
@@ -2878,11 +2849,10 @@ void SCH_IO_ALTIUM::ParseASCIISchematic( const wxString& aFileName )
 }
 
 
-void SCH_IO_ALTIUM::ParseRecord( int index, std::map<wxString, wxString>& properties,
-                                 const wxString& aSectionName )
+void SCH_IO_ALTIUM::ParseRecord( int index, std::map<wxString, wxString>& properties, const wxString& aSectionName )
 {
     int               recordId = ALTIUM_PROPS_UTILS::ReadInt( properties, "RECORD", -1 );
-    ALTIUM_SCH_RECORD record   = static_cast<ALTIUM_SCH_RECORD>( recordId );
+    ALTIUM_SCH_RECORD record = static_cast<ALTIUM_SCH_RECORD>( recordId );
 
     // The sheet's template is drawn by its drawing sheet
     if( AddTemplateRecord( record, properties ) )
@@ -2893,74 +2863,45 @@ void SCH_IO_ALTIUM::ParseRecord( int index, std::map<wxString, wxString>& proper
     {
         // FileHeader section
 
-    case ALTIUM_SCH_RECORD::HEADER:
-        THROW_IO_ERROR( "Header already parsed" );
+    case ALTIUM_SCH_RECORD::HEADER: THROW_IO_ERROR( "Header already parsed" );
 
-    case ALTIUM_SCH_RECORD::COMPONENT:
-        ParseComponent( index, properties );
+    case ALTIUM_SCH_RECORD::COMPONENT: ParseComponent( index, properties ); break;
+
+    case ALTIUM_SCH_RECORD::PIN: ParsePin( properties ); break;
+
+    case ALTIUM_SCH_RECORD::IEEE_SYMBOL:
+        m_errorMessages.emplace( _( "Record 'IEEE_SYMBOL' not handled." ), RPT_SEVERITY_INFO );
         break;
 
-    case ALTIUM_SCH_RECORD::PIN:
-        ParsePin( properties );
-        break;
+    case ALTIUM_SCH_RECORD::LABEL: ParseLabel( properties ); break;
 
-        case ALTIUM_SCH_RECORD::IEEE_SYMBOL:
-            m_errorMessages.emplace( _( "Record 'IEEE_SYMBOL' not handled." ), RPT_SEVERITY_INFO );
-            break;
+    case ALTIUM_SCH_RECORD::BEZIER: ParseBezier( properties ); break;
 
-    case ALTIUM_SCH_RECORD::LABEL:
-        ParseLabel( properties );
-        break;
+    case ALTIUM_SCH_RECORD::POLYLINE: ParsePolyline( properties ); break;
 
-    case ALTIUM_SCH_RECORD::BEZIER:
-        ParseBezier( properties );
-        break;
+    case ALTIUM_SCH_RECORD::POLYGON: ParsePolygon( properties ); break;
 
-    case ALTIUM_SCH_RECORD::POLYLINE:
-        ParsePolyline( properties );
-        break;
+    case ALTIUM_SCH_RECORD::ELLIPSE: ParseEllipse( properties ); break;
 
-    case ALTIUM_SCH_RECORD::POLYGON:
-        ParsePolygon( properties );
-        break;
+    case ALTIUM_SCH_RECORD::PIECHART: ParsePieChart( properties ); break;
 
-    case ALTIUM_SCH_RECORD::ELLIPSE:
-        ParseEllipse( properties );
-        break;
-
-    case ALTIUM_SCH_RECORD::PIECHART:
-        ParsePieChart( properties );
-        break;
-
-    case ALTIUM_SCH_RECORD::ROUND_RECTANGLE:
-        ParseRoundRectangle( properties );
-        break;
+    case ALTIUM_SCH_RECORD::ROUND_RECTANGLE: ParseRoundRectangle( properties ); break;
 
     case ALTIUM_SCH_RECORD::ELLIPTICAL_ARC:
-    case ALTIUM_SCH_RECORD::ARC:
-        ParseArc( properties );
-        break;
+    case ALTIUM_SCH_RECORD::ARC: ParseArc( properties ); break;
 
-    case ALTIUM_SCH_RECORD::LINE:
-        ParseLine( properties );
-        break;
+    case ALTIUM_SCH_RECORD::LINE: ParseLine( properties ); break;
 
-    case ALTIUM_SCH_RECORD::RECTANGLE:
-        ParseRectangle( properties );
-        break;
+    case ALTIUM_SCH_RECORD::RECTANGLE: ParseRectangle( properties ); break;
 
-    case ALTIUM_SCH_RECORD::SHEET_SYMBOL:
-        ParseSheetSymbol( index, properties );
-        break;
+    case ALTIUM_SCH_RECORD::SHEET_SYMBOL: ParseSheetSymbol( index, properties ); break;
 
     case ALTIUM_SCH_RECORD::SHEET_ENTRY:
         m_hasPortsOrSheetEntries = true;
         ParseSheetEntry( properties );
         break;
 
-    case ALTIUM_SCH_RECORD::POWER_PORT:
-        ParsePowerPort( properties );
-        break;
+    case ALTIUM_SCH_RECORD::POWER_PORT: ParsePowerPort( properties ); break;
 
     case ALTIUM_SCH_RECORD::PORT:
         // Ports are parsed after the sheet was parsed
@@ -2969,86 +2910,47 @@ void SCH_IO_ALTIUM::ParseRecord( int index, std::map<wxString, wxString>& proper
         m_altiumPortsCurrentSheet.emplace_back( properties );
         break;
 
-    case ALTIUM_SCH_RECORD::NO_ERC:
-        ParseNoERC( properties );
-        break;
+    case ALTIUM_SCH_RECORD::NO_ERC: ParseNoERC( properties ); break;
 
-    case ALTIUM_SCH_RECORD::NET_LABEL:
-        ParseNetLabel( properties );
-        break;
+    case ALTIUM_SCH_RECORD::NET_LABEL: ParseNetLabel( properties ); break;
 
-    case ALTIUM_SCH_RECORD::BUS:
-        ParseBus( properties );
-        break;
+    case ALTIUM_SCH_RECORD::BUS: ParseBus( properties ); break;
 
-    case ALTIUM_SCH_RECORD::WIRE:
-        ParseWire( properties );
-        break;
+    case ALTIUM_SCH_RECORD::WIRE: ParseWire( properties ); break;
 
-    case ALTIUM_SCH_RECORD::TEXT_FRAME:
-        ParseTextFrame( properties );
-        break;
+    case ALTIUM_SCH_RECORD::TEXT_FRAME: ParseTextFrame( properties ); break;
 
-    case ALTIUM_SCH_RECORD::JUNCTION:
-        ParseJunction( properties );
-        break;
+    case ALTIUM_SCH_RECORD::JUNCTION: ParseJunction( properties ); break;
 
-    case ALTIUM_SCH_RECORD::IMAGE:
-        ParseImage( properties );
-        break;
+    case ALTIUM_SCH_RECORD::IMAGE: ParseImage( properties ); break;
 
-    case ALTIUM_SCH_RECORD::SHEET:
-        ParseSheet( properties );
-        break;
+    case ALTIUM_SCH_RECORD::SHEET: ParseSheet( properties ); break;
 
-    case ALTIUM_SCH_RECORD::SHEET_NAME:
-        ParseSheetName( properties );
-        break;
+    case ALTIUM_SCH_RECORD::SHEET_NAME: ParseSheetName( properties ); break;
 
-    case ALTIUM_SCH_RECORD::FILE_NAME:
-        ParseFileName( properties );
-        break;
+    case ALTIUM_SCH_RECORD::FILE_NAME: ParseFileName( properties ); break;
 
-    case ALTIUM_SCH_RECORD::DESIGNATOR:
-        ParseDesignator( properties );
-        break;
+    case ALTIUM_SCH_RECORD::DESIGNATOR: ParseDesignator( properties ); break;
 
-    case ALTIUM_SCH_RECORD::BUS_ENTRY:
-        ParseBusEntry( properties );
-        break;
+    case ALTIUM_SCH_RECORD::BUS_ENTRY: ParseBusEntry( properties ); break;
 
-    case ALTIUM_SCH_RECORD::TEMPLATE:
-        ParseTemplate( index, properties );
-        break;
+    case ALTIUM_SCH_RECORD::TEMPLATE: ParseTemplate( index, properties ); break;
 
-    case ALTIUM_SCH_RECORD::PARAMETER:
-        ParseParameter( properties );
-        break;
+    case ALTIUM_SCH_RECORD::PARAMETER: ParseParameter( properties ); break;
 
-    case ALTIUM_SCH_RECORD::PARAMETER_SET:
-        ParseParameterSet( index, properties );
-        break;
+    case ALTIUM_SCH_RECORD::PARAMETER_SET: ParseParameterSet( index, properties ); break;
 
-    case ALTIUM_SCH_RECORD::IMPLEMENTATION_LIST:
-        ParseImplementationList( index, properties );
-        break;
+    case ALTIUM_SCH_RECORD::IMPLEMENTATION_LIST: ParseImplementationList( index, properties ); break;
 
-    case ALTIUM_SCH_RECORD::IMPLEMENTATION:
-        ParseImplementation( properties );
-        break;
+    case ALTIUM_SCH_RECORD::IMPLEMENTATION: ParseImplementation( properties ); break;
 
-    case ALTIUM_SCH_RECORD::MAP_DEFINER_LIST:
-        break;
+    case ALTIUM_SCH_RECORD::MAP_DEFINER_LIST: break;
 
-    case ALTIUM_SCH_RECORD::MAP_DEFINER:
-        break;
+    case ALTIUM_SCH_RECORD::MAP_DEFINER: break;
 
-    case ALTIUM_SCH_RECORD::IMPL_PARAMS:
-        break;
+    case ALTIUM_SCH_RECORD::IMPL_PARAMS: break;
 
-    case ALTIUM_SCH_RECORD::NOTE:
-        ParseNote( properties );
-        break;
+    case ALTIUM_SCH_RECORD::NOTE: ParseNote( properties ); break;
 
     case ALTIUM_SCH_RECORD::COMPILE_MASK:
         m_errorMessages.emplace( _( "Compile mask not currently supported." ), RPT_SEVERITY_ERROR );
@@ -3057,23 +2959,15 @@ void SCH_IO_ALTIUM::ParseRecord( int index, std::map<wxString, wxString>& proper
     case ALTIUM_SCH_RECORD::HYPERLINK:
         break;
 
-    // Additional section
+        // Additional section
 
-    case ALTIUM_SCH_RECORD::HARNESS_CONNECTOR:
-        ParseHarnessConnector( index, properties );
-        break;
+    case ALTIUM_SCH_RECORD::HARNESS_CONNECTOR: ParseHarnessConnector( index, properties ); break;
 
-    case ALTIUM_SCH_RECORD::HARNESS_ENTRY:
-        ParseHarnessEntry( properties );
-        break;
+    case ALTIUM_SCH_RECORD::HARNESS_ENTRY: ParseHarnessEntry( properties ); break;
 
-    case ALTIUM_SCH_RECORD::HARNESS_TYPE:
-        ParseHarnessType( properties );
-        break;
+    case ALTIUM_SCH_RECORD::HARNESS_TYPE: ParseHarnessType( properties ); break;
 
-    case ALTIUM_SCH_RECORD::SIGNAL_HARNESS:
-        ParseSignalHarness( properties );
-        break;
+    case ALTIUM_SCH_RECORD::SIGNAL_HARNESS: ParseSignalHarness( properties ); break;
 
     case ALTIUM_SCH_RECORD::BLANKET:
         m_errorMessages.emplace( _( "Blanket not currently supported." ), RPT_SEVERITY_ERROR );
@@ -3081,15 +2975,13 @@ void SCH_IO_ALTIUM::ParseRecord( int index, std::map<wxString, wxString>& proper
 
     default:
         m_errorMessages.emplace(
-                wxString::Format( _( "Unknown or unexpected record id %d found in %s." ), recordId,
-                                  aSectionName ),
+                wxString::Format( _( "Unknown or unexpected record id %d found in %s." ), recordId, aSectionName ),
                 RPT_SEVERITY_ERROR );
         break;
     }
 
     SCH_IO_ALTIUM::m_harnessOwnerIndexOffset = index;
 }
-
 
 
 const ASCH_STORAGE_FILE* SCH_IO_ALTIUM::GetFileFromStorage( const wxString& aFilename ) const
@@ -3127,14 +3019,12 @@ void SCH_IO_ALTIUM::ParseComponent( int aIndex, const std::map<wxString, wxStrin
 
         m_errorMessages.emplace( wxString::Format( _( "Symbol '%s' in sheet '%s' at index %d "
                                                       "replaced with symbol \"%s\"." ),
-                                                   currentSymbol.libreference,
-                                                   sheetName,
-                                                   aIndex,
+                                                   currentSymbol.libreference, sheetName, aIndex,
                                                    altiumSymbol.libreference ),
                                  RPT_SEVERITY_ERROR );
     }
 
-    auto pair = m_altiumComponents.insert( { aIndex, altiumSymbol } );
+    auto               pair = m_altiumComponents.insert( { aIndex, altiumSymbol } );
     const ASCH_SYMBOL& elem = pair.first->second;
 
     wxString name;
@@ -3159,12 +3049,8 @@ void SCH_IO_ALTIUM::ParseComponent( int aIndex, const std::map<wxString, wxStrin
     else
     {
         // TODO: this is a hack until we correctly apply all transformations to every element
-        name = wxString::Format( "%s_%d%s_%s_%s",
-                                 sheetName,
-                                 elem.orientation,
-                                 elem.isMirrored ? "_mirrored" : "",
-                                 elem.libreference,
-                                 elem.sourcelibraryname );
+        name = wxString::Format( "%s_%d%s_%s_%s", sheetName, elem.orientation, elem.isMirrored ? "_mirrored" : "",
+                                 elem.libreference, elem.sourcelibraryname );
 
         libId = AltiumToKiCadLibID( getLibName(), name );
     }
@@ -3205,8 +3091,8 @@ void SCH_IO_ALTIUM::ParseComponent( int aIndex, const std::map<wxString, wxStrin
     // Library" against a canonical upright symbol does not rotate the placement.
     switch( elem.orientation )
     {
-    case 0: orientation = SYMBOL_ORIENTATION_T::SYM_ORIENT_0;   break;
-    case 1: orientation = SYMBOL_ORIENTATION_T::SYM_ORIENT_90;  break;
+    case 0: orientation = SYMBOL_ORIENTATION_T::SYM_ORIENT_0; break;
+    case 1: orientation = SYMBOL_ORIENTATION_T::SYM_ORIENT_90; break;
     case 2: orientation = SYMBOL_ORIENTATION_T::SYM_ORIENT_180; break;
     case 3: orientation = SYMBOL_ORIENTATION_T::SYM_ORIENT_270; break;
     default: break;
@@ -3280,8 +3166,7 @@ void SCH_IO_ALTIUM::ParseTemplate( int aIndex, const std::map<wxString, wxString
 }
 
 
-void SCH_IO_ALTIUM::ParsePin( const std::map<wxString, wxString>& aProperties,
-                              std::vector<LIB_SYMBOL*>& aSymbol )
+void SCH_IO_ALTIUM::ParsePin( const std::map<wxString, wxString>& aProperties, std::vector<LIB_SYMBOL*>& aSymbol )
 {
     ASCH_PIN elem( aProperties );
 
@@ -3295,8 +3180,7 @@ void SCH_IO_ALTIUM::ParsePin( const std::map<wxString, wxString>& aProperties,
         if( libSymbolIt == m_libSymbols.end() )
         {
             // TODO: e.g. can depend on Template (RECORD=39
-            m_errorMessages.emplace( wxString::Format( wxT( "Pin's owner (%d) not found." ),
-                                                       elem.ownerindex ),
+            m_errorMessages.emplace( wxString::Format( wxT( "Pin's owner (%d) not found." ), elem.ownerindex ),
                                      RPT_SEVERITY_DEBUG );
             return;
         }
@@ -3359,25 +3243,15 @@ void SCH_IO_ALTIUM::ParsePin( const std::map<wxString, wxString>& aProperties,
 
     switch( elem.orientation )
     {
-    case ASCH_RECORD_ORIENTATION::RIGHTWARDS:
-        pin->SetOrientation( PIN_ORIENTATION::PIN_LEFT );
-        break;
+    case ASCH_RECORD_ORIENTATION::RIGHTWARDS: pin->SetOrientation( PIN_ORIENTATION::PIN_LEFT ); break;
 
-    case ASCH_RECORD_ORIENTATION::UPWARDS:
-        pin->SetOrientation( PIN_ORIENTATION::PIN_DOWN );
-        break;
+    case ASCH_RECORD_ORIENTATION::UPWARDS: pin->SetOrientation( PIN_ORIENTATION::PIN_DOWN ); break;
 
-    case ASCH_RECORD_ORIENTATION::LEFTWARDS:
-        pin->SetOrientation( PIN_ORIENTATION::PIN_RIGHT );
-        break;
+    case ASCH_RECORD_ORIENTATION::LEFTWARDS: pin->SetOrientation( PIN_ORIENTATION::PIN_RIGHT ); break;
 
-    case ASCH_RECORD_ORIENTATION::DOWNWARDS:
-        pin->SetOrientation( PIN_ORIENTATION::PIN_UP );
-        break;
+    case ASCH_RECORD_ORIENTATION::DOWNWARDS: pin->SetOrientation( PIN_ORIENTATION::PIN_UP ); break;
 
-    default:
-        m_errorMessages.emplace( _( "Pin has unexpected orientation." ), RPT_SEVERITY_WARNING );
-        break;
+    default: m_errorMessages.emplace( _( "Pin has unexpected orientation." ), RPT_SEVERITY_WARNING ); break;
     }
 
     if( schSymbol )
@@ -3399,37 +3273,21 @@ void SCH_IO_ALTIUM::ParsePin( const std::map<wxString, wxString>& aProperties,
 
     switch( elem.electrical )
     {
-    case ASCH_PIN_ELECTRICAL::PIN_INPUT:
-        pin->SetType( ELECTRICAL_PINTYPE::PT_INPUT );
-        break;
+    case ASCH_PIN_ELECTRICAL::PIN_INPUT: pin->SetType( ELECTRICAL_PINTYPE::PT_INPUT ); break;
 
-    case ASCH_PIN_ELECTRICAL::BIDI:
-        pin->SetType( ELECTRICAL_PINTYPE::PT_BIDI );
-        break;
+    case ASCH_PIN_ELECTRICAL::BIDI: pin->SetType( ELECTRICAL_PINTYPE::PT_BIDI ); break;
 
-    case ASCH_PIN_ELECTRICAL::OUTPUT:
-        pin->SetType( ELECTRICAL_PINTYPE::PT_OUTPUT );
-        break;
+    case ASCH_PIN_ELECTRICAL::OUTPUT: pin->SetType( ELECTRICAL_PINTYPE::PT_OUTPUT ); break;
 
-    case ASCH_PIN_ELECTRICAL::OPEN_COLLECTOR:
-        pin->SetType( ELECTRICAL_PINTYPE::PT_OPENCOLLECTOR );
-        break;
+    case ASCH_PIN_ELECTRICAL::OPEN_COLLECTOR: pin->SetType( ELECTRICAL_PINTYPE::PT_OPENCOLLECTOR ); break;
 
-    case ASCH_PIN_ELECTRICAL::PASSIVE:
-        pin->SetType( ELECTRICAL_PINTYPE::PT_PASSIVE );
-        break;
+    case ASCH_PIN_ELECTRICAL::PASSIVE: pin->SetType( ELECTRICAL_PINTYPE::PT_PASSIVE ); break;
 
-    case ASCH_PIN_ELECTRICAL::TRISTATE:
-        pin->SetType( ELECTRICAL_PINTYPE::PT_TRISTATE );
-        break;
+    case ASCH_PIN_ELECTRICAL::TRISTATE: pin->SetType( ELECTRICAL_PINTYPE::PT_TRISTATE ); break;
 
-    case ASCH_PIN_ELECTRICAL::OPEN_EMITTER:
-        pin->SetType( ELECTRICAL_PINTYPE::PT_OPENEMITTER );
-        break;
+    case ASCH_PIN_ELECTRICAL::OPEN_EMITTER: pin->SetType( ELECTRICAL_PINTYPE::PT_OPENEMITTER ); break;
 
-    case ASCH_PIN_ELECTRICAL::POWER:
-        pin->SetType( ELECTRICAL_PINTYPE::PT_POWER_IN );
-        break;
+    case ASCH_PIN_ELECTRICAL::POWER: pin->SetType( ELECTRICAL_PINTYPE::PT_POWER_IN ); break;
 
     case ASCH_PIN_ELECTRICAL::UNKNOWN:
     default:
@@ -3448,26 +3306,18 @@ void SCH_IO_ALTIUM::ParsePin( const std::map<wxString, wxString>& aProperties,
     {
         switch( elem.symbolInnerEdge )
         {
-        case ASCH_PIN_SYMBOL::CLOCK:
-            pin->SetShape( GRAPHIC_PINSHAPE::INVERTED_CLOCK );
-            break;
+        case ASCH_PIN_SYMBOL::CLOCK: pin->SetShape( GRAPHIC_PINSHAPE::INVERTED_CLOCK ); break;
 
-        default:
-            pin->SetShape( GRAPHIC_PINSHAPE::INVERTED );
-            break;
+        default: pin->SetShape( GRAPHIC_PINSHAPE::INVERTED ); break;
         }
     }
     else if( elem.symbolOuterEdge == ASCH_PIN_SYMBOL::LOW_INPUT )
     {
         switch( elem.symbolInnerEdge )
         {
-        case ASCH_PIN_SYMBOL::CLOCK:
-            pin->SetShape( GRAPHIC_PINSHAPE::CLOCK_LOW );
-            break;
+        case ASCH_PIN_SYMBOL::CLOCK: pin->SetShape( GRAPHIC_PINSHAPE::CLOCK_LOW ); break;
 
-        default:
-            pin->SetShape( GRAPHIC_PINSHAPE::INPUT_LOW );
-            break;
+        default: pin->SetShape( GRAPHIC_PINSHAPE::INPUT_LOW ); break;
         }
     }
     else if( elem.symbolOuterEdge == ASCH_PIN_SYMBOL::LOW_OUTPUT )
@@ -3478,9 +3328,7 @@ void SCH_IO_ALTIUM::ParsePin( const std::map<wxString, wxString>& aProperties,
     {
         switch( elem.symbolInnerEdge )
         {
-        case ASCH_PIN_SYMBOL::CLOCK:
-            pin->SetShape( GRAPHIC_PINSHAPE::CLOCK );
-            break;
+        case ASCH_PIN_SYMBOL::CLOCK: pin->SetShape( GRAPHIC_PINSHAPE::CLOCK ); break;
 
         default:
             pin->SetShape( GRAPHIC_PINSHAPE::LINE ); // nothing to do
@@ -3490,8 +3338,7 @@ void SCH_IO_ALTIUM::ParsePin( const std::map<wxString, wxString>& aProperties,
 }
 
 
-void SetTextPositioning( EDA_TEXT* text, ASCH_LABEL_JUSTIFICATION justification,
-                         ASCH_RECORD_ORIENTATION orientation )
+void SetTextPositioning( EDA_TEXT* text, ASCH_LABEL_JUSTIFICATION justification, ASCH_RECORD_ORIENTATION orientation )
 {
     int       vjustify, hjustify;
     EDA_ANGLE angle = ANGLE_HORIZONTAL;
@@ -3502,21 +3349,15 @@ void SetTextPositioning( EDA_TEXT* text, ASCH_LABEL_JUSTIFICATION justification,
     case ASCH_LABEL_JUSTIFICATION::UNKNOWN:
     case ASCH_LABEL_JUSTIFICATION::BOTTOM_LEFT:
     case ASCH_LABEL_JUSTIFICATION::BOTTOM_CENTER:
-    case ASCH_LABEL_JUSTIFICATION::BOTTOM_RIGHT:
-        vjustify = GR_TEXT_V_ALIGN_BOTTOM;
-        break;
+    case ASCH_LABEL_JUSTIFICATION::BOTTOM_RIGHT: vjustify = GR_TEXT_V_ALIGN_BOTTOM; break;
 
     case ASCH_LABEL_JUSTIFICATION::CENTER_LEFT:
     case ASCH_LABEL_JUSTIFICATION::CENTER_CENTER:
-    case ASCH_LABEL_JUSTIFICATION::CENTER_RIGHT:
-        vjustify = GR_TEXT_V_ALIGN_CENTER;
-        break;
+    case ASCH_LABEL_JUSTIFICATION::CENTER_RIGHT: vjustify = GR_TEXT_V_ALIGN_CENTER; break;
 
     case ASCH_LABEL_JUSTIFICATION::TOP_LEFT:
     case ASCH_LABEL_JUSTIFICATION::TOP_CENTER:
-    case ASCH_LABEL_JUSTIFICATION::TOP_RIGHT:
-        vjustify = GR_TEXT_V_ALIGN_TOP;
-        break;
+    case ASCH_LABEL_JUSTIFICATION::TOP_RIGHT: vjustify = GR_TEXT_V_ALIGN_TOP; break;
     }
 
     switch( justification )
@@ -3525,37 +3366,27 @@ void SetTextPositioning( EDA_TEXT* text, ASCH_LABEL_JUSTIFICATION justification,
     case ASCH_LABEL_JUSTIFICATION::UNKNOWN:
     case ASCH_LABEL_JUSTIFICATION::BOTTOM_LEFT:
     case ASCH_LABEL_JUSTIFICATION::CENTER_LEFT:
-    case ASCH_LABEL_JUSTIFICATION::TOP_LEFT:
-        hjustify = GR_TEXT_H_ALIGN_LEFT;
-        break;
+    case ASCH_LABEL_JUSTIFICATION::TOP_LEFT: hjustify = GR_TEXT_H_ALIGN_LEFT; break;
 
     case ASCH_LABEL_JUSTIFICATION::BOTTOM_CENTER:
     case ASCH_LABEL_JUSTIFICATION::CENTER_CENTER:
-    case ASCH_LABEL_JUSTIFICATION::TOP_CENTER:
-        hjustify = GR_TEXT_H_ALIGN_CENTER;
-        break;
+    case ASCH_LABEL_JUSTIFICATION::TOP_CENTER: hjustify = GR_TEXT_H_ALIGN_CENTER; break;
 
     case ASCH_LABEL_JUSTIFICATION::BOTTOM_RIGHT:
     case ASCH_LABEL_JUSTIFICATION::CENTER_RIGHT:
-    case ASCH_LABEL_JUSTIFICATION::TOP_RIGHT:
-        hjustify = GR_TEXT_H_ALIGN_RIGHT;
-        break;
+    case ASCH_LABEL_JUSTIFICATION::TOP_RIGHT: hjustify = GR_TEXT_H_ALIGN_RIGHT; break;
     }
 
     switch( orientation )
     {
-    case ASCH_RECORD_ORIENTATION::RIGHTWARDS:
-        angle = ANGLE_HORIZONTAL;
-        break;
+    case ASCH_RECORD_ORIENTATION::RIGHTWARDS: angle = ANGLE_HORIZONTAL; break;
 
     case ASCH_RECORD_ORIENTATION::LEFTWARDS:
         hjustify *= -1;
         angle = ANGLE_HORIZONTAL;
         break;
 
-    case ASCH_RECORD_ORIENTATION::UPWARDS:
-        angle = ANGLE_VERTICAL;
-        break;
+    case ASCH_RECORD_ORIENTATION::UPWARDS: angle = ANGLE_VERTICAL; break;
 
     case ASCH_RECORD_ORIENTATION::DOWNWARDS:
         hjustify *= -1;
@@ -3643,24 +3474,24 @@ bool SCH_IO_ALTIUM::ShouldPutItemOnSheet( int aOwnerindex )
 }
 
 
-void SCH_IO_ALTIUM::ParseLabel( const std::map<wxString, wxString>& aProperties,
-                                std::vector<LIB_SYMBOL*>& aSymbol, std::vector<int>& aFontSizes )
+void SCH_IO_ALTIUM::ParseLabel( const std::map<wxString, wxString>& aProperties, std::vector<LIB_SYMBOL*>& aSymbol,
+                                std::vector<int>& aFontSizes )
 {
     ASCH_LABEL elem( aProperties );
 
     // TODO: fill in replacements from variant, sheet and project
     static const std::map<wxString, wxString> variableMap = {
-        { "SHEETNUMBER",             "#"                   },
-        { "SHEETTOTAL",              "##"                  },
-        { "TITLE",                   "TITLE"               },  // including 1:1 maps makes it easier
-        { "REVISION",                "REVISION"            },  //   to see that the list is complete
-        { "DATE",                    "ISSUE_DATE"          },
-        { "CURRENTDATE",             "ISSUE_DATE"          },  // the document's date, not today's
-        { "CURRENTTIME",             "CURRENT_TIME_LOCALE" },
-        { "COMPANYNAME",             "COMPANY"             },
-        { "DOCUMENTNAME",            "FILENAME"            },
-        { "DOCUMENTFULLPATHANDNAME", "FILEPATH"            },
-        { "PROJECTNAME",             "PROJECTNAME"         },
+        { "SHEETNUMBER", "#" },
+        { "SHEETTOTAL", "##" },
+        { "TITLE", "TITLE" },       // including 1:1 maps makes it easier
+        { "REVISION", "REVISION" }, //   to see that the list is complete
+        { "DATE", "ISSUE_DATE" },
+        { "CURRENTDATE", "ISSUE_DATE" }, // the document's date, not today's
+        { "CURRENTTIME", "CURRENT_TIME_LOCALE" },
+        { "COMPANYNAME", "COMPANY" },
+        { "DOCUMENTNAME", "FILENAME" },
+        { "DOCUMENTFULLPATHANDNAME", "FILEPATH" },
+        { "PROJECTNAME", "PROJECTNAME" },
     };
 
     std::set<wxString> unmapped;
@@ -3668,7 +3499,7 @@ void SCH_IO_ALTIUM::ParseLabel( const std::map<wxString, wxString>& aProperties,
 
     if( aSymbol.empty() && ShouldPutItemOnSheet( elem.ownerindex ) )
     {
-        SCH_TEXT*          textItem = new SCH_TEXT( elem.location + m_sheetOffset, kicadText );
+        SCH_TEXT* textItem = new SCH_TEXT( elem.location + m_sheetOffset, kicadText );
 
         // a name outside the map is Altium's own, KiCad cannot resolve it
         std::set<wxString> kicadNames;
@@ -3688,8 +3519,8 @@ void SCH_IO_ALTIUM::ParseLabel( const std::map<wxString, wxString>& aProperties,
 
         VECTOR2I position;
 
-        if( AltiumTextPosition( TEXT_KIND::FREE_TEXT, elem.location + m_sheetOffset, elem.fontId,
-                                elem.justification, elem.orientation, position ) )
+        if( AltiumTextPosition( TEXT_KIND::FREE_TEXT, elem.location + m_sheetOffset, elem.fontId, elem.justification,
+                                elem.orientation, position ) )
         {
             // Text Altium turns upside down is drawn upright in the same cell
             if( elem.orientation == ASCH_RECORD_ORIENTATION::LEFTWARDS
@@ -3787,8 +3618,8 @@ void SCH_IO_ALTIUM::ParseLabel( const std::map<wxString, wxString>& aProperties,
             VECTOR2I position;
 
             if( unturned
-                && AltiumTextPosition( TEXT_KIND::FREE_TEXT, anchor, elem.fontId, elem.justification,
-                                       elem.orientation, position ) )
+                && AltiumTextPosition( TEXT_KIND::FREE_TEXT, anchor, elem.fontId, elem.justification, elem.orientation,
+                                       position ) )
             {
                 if( elem.orientation == ASCH_RECORD_ORIENTATION::LEFTWARDS
                     || elem.orientation == ASCH_RECORD_ORIENTATION::DOWNWARDS )
@@ -3808,8 +3639,8 @@ void SCH_IO_ALTIUM::ParseLabel( const std::map<wxString, wxString>& aProperties,
 }
 
 
-void SCH_IO_ALTIUM::ParseTextFrame( const std::map<wxString, wxString>& aProperties,
-                                    std::vector<LIB_SYMBOL*>& aSymbol, std::vector<int>& aFontSizes )
+void SCH_IO_ALTIUM::ParseTextFrame( const std::map<wxString, wxString>& aProperties, std::vector<LIB_SYMBOL*>& aSymbol,
+                                    std::vector<int>& aFontSizes )
 {
     ASCH_TEXT_FRAME elem( aProperties );
 
@@ -3829,12 +3660,12 @@ void SCH_IO_ALTIUM::ParseNote( const std::map<wxString, wxString>& aProperties )
 }
 
 
-void SCH_IO_ALTIUM::AddTextBox( const ASCH_TEXT_FRAME *aElem )
+void SCH_IO_ALTIUM::AddTextBox( const ASCH_TEXT_FRAME* aElem )
 {
     SCH_TEXTBOX* textBox = new SCH_TEXTBOX();
 
     VECTOR2I sheetTopRight = aElem->TopRight + m_sheetOffset;
-    VECTOR2I sheetBottomLeft = aElem->BottomLeft +m_sheetOffset;
+    VECTOR2I sheetBottomLeft = aElem->BottomLeft + m_sheetOffset;
 
     // From the top left corner, so the text flows down from the top as in Altium
     textBox->SetStart( VECTOR2I( std::min( sheetTopRight.x, sheetBottomLeft.x ),
@@ -3853,28 +3684,23 @@ void SCH_IO_ALTIUM::AddTextBox( const ASCH_TEXT_FRAME *aElem )
 
     textBox->SetFillColor( GetColorFromInt( aElem->AreaColor ) );
 
-    if( aElem->isSolid)
+    if( aElem->isSolid )
         textBox->SetFillMode( FILL_T::FILLED_WITH_COLOR );
     else
         textBox->SetFilled( false );
 
     if( aElem->ShowBorder )
-        textBox->SetStroke( STROKE_PARAMS( aElem->BorderWidth, LINE_STYLE::SOLID, GetColorFromInt( aElem->BorderColor ) ) );
+        textBox->SetStroke(
+                STROKE_PARAMS( aElem->BorderWidth, LINE_STYLE::SOLID, GetColorFromInt( aElem->BorderColor ) ) );
     else
         textBox->SetStroke( STROKE_PARAMS( -1, LINE_STYLE::DEFAULT, GetColorFromInt( aElem->BorderColor ) ) );
 
     switch( aElem->Alignment )
     {
     default:
-    case ASCH_TEXT_FRAME_ALIGNMENT::LEFT:
-        textBox->SetHorizJustify( GR_TEXT_H_ALIGN_LEFT );
-        break;
-    case ASCH_TEXT_FRAME_ALIGNMENT::CENTER:
-        textBox->SetHorizJustify( GR_TEXT_H_ALIGN_CENTER );
-        break;
-    case ASCH_TEXT_FRAME_ALIGNMENT::RIGHT:
-        textBox->SetHorizJustify( GR_TEXT_H_ALIGN_RIGHT );
-        break;
+    case ASCH_TEXT_FRAME_ALIGNMENT::LEFT: textBox->SetHorizJustify( GR_TEXT_H_ALIGN_LEFT ); break;
+    case ASCH_TEXT_FRAME_ALIGNMENT::CENTER: textBox->SetHorizJustify( GR_TEXT_H_ALIGN_CENTER ); break;
+    case ASCH_TEXT_FRAME_ALIGNMENT::RIGHT: textBox->SetHorizJustify( GR_TEXT_H_ALIGN_RIGHT ); break;
     }
 
     SetTextFont( textBox, aElem->FontID );
@@ -3889,7 +3715,7 @@ void SCH_IO_ALTIUM::AddTextBox( const ASCH_TEXT_FRAME *aElem )
 }
 
 
-void SCH_IO_ALTIUM::AddLibTextBox( const ASCH_TEXT_FRAME *aElem, std::vector<LIB_SYMBOL*>& aSymbol,
+void SCH_IO_ALTIUM::AddLibTextBox( const ASCH_TEXT_FRAME* aElem, std::vector<LIB_SYMBOL*>& aSymbol,
                                    std::vector<int>& aFontSizes )
 {
     LIB_SYMBOL* symbol = aSymbol.empty() ? nullptr : aSymbol[0];
@@ -3947,7 +3773,7 @@ void SCH_IO_ALTIUM::AddLibTextBox( const ASCH_TEXT_FRAME *aElem, std::vector<LIB
 
     textBox->SetFillColor( GetColorFromInt( aElem->AreaColor ) );
 
-    if( aElem->isSolid)
+    if( aElem->isSolid )
         textBox->SetFillMode( FILL_T::FILLED_WITH_COLOR );
     else
         textBox->SetFilled( false );
@@ -3960,15 +3786,9 @@ void SCH_IO_ALTIUM::AddLibTextBox( const ASCH_TEXT_FRAME *aElem, std::vector<LIB
     switch( aElem->Alignment )
     {
     default:
-    case ASCH_TEXT_FRAME_ALIGNMENT::LEFT:
-        textBox->SetHorizJustify( GR_TEXT_H_ALIGN_LEFT );
-        break;
-    case ASCH_TEXT_FRAME_ALIGNMENT::CENTER:
-        textBox->SetHorizJustify( GR_TEXT_H_ALIGN_CENTER );
-        break;
-    case ASCH_TEXT_FRAME_ALIGNMENT::RIGHT:
-        textBox->SetHorizJustify( GR_TEXT_H_ALIGN_RIGHT );
-        break;
+    case ASCH_TEXT_FRAME_ALIGNMENT::LEFT: textBox->SetHorizJustify( GR_TEXT_H_ALIGN_LEFT ); break;
+    case ASCH_TEXT_FRAME_ALIGNMENT::CENTER: textBox->SetHorizJustify( GR_TEXT_H_ALIGN_CENTER ); break;
+    case ASCH_TEXT_FRAME_ALIGNMENT::RIGHT: textBox->SetHorizJustify( GR_TEXT_H_ALIGN_RIGHT ); break;
     }
 
     if( aElem->FontID > 0 && aElem->FontID <= static_cast<int>( aFontSizes.size() ) )
@@ -3979,8 +3799,7 @@ void SCH_IO_ALTIUM::AddLibTextBox( const ASCH_TEXT_FRAME *aElem, std::vector<LIB
 }
 
 
-void SCH_IO_ALTIUM::ParseBezier( const std::map<wxString, wxString>& aProperties,
-                                 std::vector<LIB_SYMBOL*>&           aSymbol )
+void SCH_IO_ALTIUM::ParseBezier( const std::map<wxString, wxString>& aProperties, std::vector<LIB_SYMBOL*>& aSymbol )
 {
     ASCH_BEZIER elem( aProperties );
 
@@ -4002,8 +3821,7 @@ void SCH_IO_ALTIUM::ParseBezier( const std::map<wxString, wxString>& aProperties
             if( i + 2 == elem.points.size() )
             {
                 // special case: single line
-                SCH_LINE* line = new SCH_LINE( elem.points.at( i ) + m_sheetOffset,
-                                               SCH_LAYER_ID::LAYER_NOTES );
+                SCH_LINE* line = new SCH_LINE( elem.points.at( i ) + m_sheetOffset, SCH_LAYER_ID::LAYER_NOTES );
 
                 line->SetEndPoint( elem.points.at( i + 1 ) + m_sheetOffset );
                 line->SetStroke( STROKE_PARAMS( elem.LineWidth, LINE_STYLE::SOLID ) );
@@ -4026,8 +3844,7 @@ void SCH_IO_ALTIUM::ParseBezier( const std::map<wxString, wxString>& aProperties
 
                 for( size_t k = 0; k + 1 < polyPoints.size(); k++ )
                 {
-                    SCH_LINE* line = new SCH_LINE( polyPoints.at( k ) + m_sheetOffset,
-                                                   SCH_LAYER_ID::LAYER_NOTES );
+                    SCH_LINE* line = new SCH_LINE( polyPoints.at( k ) + m_sheetOffset, SCH_LAYER_ID::LAYER_NOTES );
 
                     line->SetEndPoint( polyPoints.at( k + 1 ) + m_sheetOffset );
                     line->SetStroke( STROKE_PARAMS( elem.LineWidth, LINE_STYLE::SOLID ) );
@@ -4050,8 +3867,7 @@ void SCH_IO_ALTIUM::ParseBezier( const std::map<wxString, wxString>& aProperties
             if( libSymbolIt == m_libSymbols.end() )
             {
                 // TODO: e.g. can depend on Template (RECORD=39
-                m_errorMessages.emplace( wxString::Format( wxT( "Bezier's owner (%d) not found." ),
-                                                           elem.ownerindex ),
+                m_errorMessages.emplace( wxString::Format( wxT( "Bezier's owner (%d) not found." ), elem.ownerindex ),
                                          RPT_SEVERITY_DEBUG );
                 return;
             }
@@ -4148,10 +3964,10 @@ void SCH_IO_ALTIUM::ParseBezier( const std::map<wxString, wxString>& aProperties
 
                     switch( j - i )
                     {
-                    case 0: bezier->SetStart( pos );    break;
+                    case 0: bezier->SetStart( pos ); break;
                     case 1: bezier->SetBezierC1( pos ); break;
                     case 2: bezier->SetBezierC2( pos ); break;
-                    case 3: bezier->SetEnd( pos );      break;
+                    case 3: bezier->SetEnd( pos ); break;
                     default: break; // Can't get here but silence warnings
                     }
                 }
@@ -4164,8 +3980,7 @@ void SCH_IO_ALTIUM::ParseBezier( const std::map<wxString, wxString>& aProperties
 }
 
 
-void SCH_IO_ALTIUM::ParsePolyline( const std::map<wxString, wxString>& aProperties,
-                                   std::vector<LIB_SYMBOL*>&           aSymbol )
+void SCH_IO_ALTIUM::ParsePolyline( const std::map<wxString, wxString>& aProperties, std::vector<LIB_SYMBOL*>& aSymbol )
 {
     ASCH_POLYLINE elem( aProperties );
 
@@ -4184,8 +3999,8 @@ void SCH_IO_ALTIUM::ParsePolyline( const std::map<wxString, wxString>& aProperti
             line->SetStartPoint( elem.Points[i - 1] + m_sheetOffset );
             line->SetEndPoint( elem.Points[i] + m_sheetOffset );
 
-            line->SetStroke( STROKE_PARAMS( elem.LineWidth, GetPlotDashType( elem.LineStyle ),
-                                            GetColorFromInt( elem.Color ) ) );
+            line->SetStroke(
+                    STROKE_PARAMS( elem.LineWidth, GetPlotDashType( elem.LineStyle ), GetColorFromInt( elem.Color ) ) );
 
             line->SetFlags( IS_NEW );
 
@@ -4204,8 +4019,7 @@ void SCH_IO_ALTIUM::ParsePolyline( const std::map<wxString, wxString>& aProperti
             if( libSymbolIt == m_libSymbols.end() )
             {
                 // TODO: e.g. can depend on Template (RECORD=39
-                m_errorMessages.emplace( wxString::Format( wxT( "Polyline's owner (%d) not found." ),
-                                                           elem.ownerindex ),
+                m_errorMessages.emplace( wxString::Format( wxT( "Polyline's owner (%d) not found." ), elem.ownerindex ),
                                          RPT_SEVERITY_DEBUG );
                 return;
             }
@@ -4214,7 +4028,7 @@ void SCH_IO_ALTIUM::ParsePolyline( const std::map<wxString, wxString>& aProperti
             schsym = m_symbols.at( libSymbolIt->first );
         }
 
-        SCH_SHAPE*  line = new SCH_SHAPE( SHAPE_T::POLY, LAYER_DEVICE );
+        SCH_SHAPE* line = new SCH_SHAPE( SHAPE_T::POLY, LAYER_DEVICE );
         symbol->AddDrawItem( line, false );
 
         line->SetUnit( std::max( 0, elem.ownerpartid ) );
@@ -4251,8 +4065,7 @@ void SCH_IO_ALTIUM::ParsePolyline( const std::map<wxString, wxString>& aProperti
 }
 
 
-void SCH_IO_ALTIUM::ParsePolygon( const std::map<wxString, wxString>& aProperties,
-                                  std::vector<LIB_SYMBOL*>& aSymbol )
+void SCH_IO_ALTIUM::ParsePolygon( const std::map<wxString, wxString>& aProperties, std::vector<LIB_SYMBOL*>& aSymbol )
 {
     ASCH_POLYGON elem( aProperties );
 
@@ -4285,8 +4098,7 @@ void SCH_IO_ALTIUM::ParsePolygon( const std::map<wxString, wxString>& aPropertie
             if( libSymbolIt == m_libSymbols.end() )
             {
                 // TODO: e.g. can depend on Template (RECORD=39
-                m_errorMessages.emplace( wxString::Format( wxT( "Polygon's owner (%d) not found." ),
-                                                           elem.ownerindex ),
+                m_errorMessages.emplace( wxString::Format( wxT( "Polygon's owner (%d) not found." ), elem.ownerindex ),
                                          RPT_SEVERITY_DEBUG );
                 return;
             }
@@ -4337,7 +4149,7 @@ void SCH_IO_ALTIUM::ParsePolygon( const std::map<wxString, wxString>& aPropertie
 
 
 void SCH_IO_ALTIUM::ParseRoundRectangle( const std::map<wxString, wxString>& aProperties,
-                                         std::vector<LIB_SYMBOL*>& aSymbol )
+                                         std::vector<LIB_SYMBOL*>&           aSymbol )
 {
     ASCH_ROUND_RECTANGLE elem( aProperties );
 
@@ -4369,9 +4181,9 @@ void SCH_IO_ALTIUM::ParseRoundRectangle( const std::map<wxString, wxString>& aPr
             if( libSymbolIt == m_libSymbols.end() )
             {
                 // TODO: e.g. can depend on Template (RECORD=39
-                m_errorMessages.emplace( wxString::Format( wxT( "Rounded rectangle's owner (%d) not found." ),
-                                                           elem.ownerindex ),
-                                         RPT_SEVERITY_DEBUG );
+                m_errorMessages.emplace(
+                        wxString::Format( wxT( "Rounded rectangle's owner (%d) not found." ), elem.ownerindex ),
+                        RPT_SEVERITY_DEBUG );
                 return;
             }
 
@@ -4385,8 +4197,7 @@ void SCH_IO_ALTIUM::ParseRoundRectangle( const std::map<wxString, wxString>& aPr
         int height = std::abs( elem.TopRight.y - elem.BottomLeft.y );
 
         // If it is a circle, make it a circle
-        if( std::abs( elem.CornerRadius.x ) >= width / 2
-            && std::abs( elem.CornerRadius.y ) >= height / 2 )
+        if( std::abs( elem.CornerRadius.x ) >= width / 2 && std::abs( elem.CornerRadius.y ) >= height / 2 )
         {
             rect = new SCH_SHAPE( SHAPE_T::CIRCLE, LAYER_DEVICE );
 
@@ -4441,8 +4252,7 @@ void SCH_IO_ALTIUM::ParseRoundRectangle( const std::map<wxString, wxString>& aPr
 }
 
 
-void SCH_IO_ALTIUM::ParseArc( const std::map<wxString, wxString>& aProperties,
-                              std::vector<LIB_SYMBOL*>& aSymbol )
+void SCH_IO_ALTIUM::ParseArc( const std::map<wxString, wxString>& aProperties, std::vector<LIB_SYMBOL*>& aSymbol )
 {
     ASCH_ARC elem( aProperties );
 
@@ -4553,10 +4363,8 @@ void SCH_IO_ALTIUM::ParseArc( const std::map<wxString, wxString>& aProperties,
             if( schsym )
             {
                 center = GetRelativePosition( elem.m_Center + m_sheetOffset, schsym );
-                startOffset = GetRelativePosition( elem.m_Center + startOffset + m_sheetOffset, schsym )
-                              - center;
-                endOffset = GetRelativePosition( elem.m_Center + endOffset + m_sheetOffset, schsym )
-                            - center;
+                startOffset = GetRelativePosition( elem.m_Center + startOffset + m_sheetOffset, schsym ) - center;
+                endOffset = GetRelativePosition( elem.m_Center + endOffset + m_sheetOffset, schsym ) - center;
 
                 // Placed mirrored, the arc runs the other way about its centre, and its ends change places
                 const TRANSFORM& placement = schsym->GetTransform();
@@ -4577,7 +4385,7 @@ void SCH_IO_ALTIUM::ParseArc( const std::map<wxString, wxString>& aProperties,
 
 
 void SCH_IO_ALTIUM::ParseEllipticalArc( const std::map<wxString, wxString>& aProperties,
-                                        std::vector<LIB_SYMBOL*>& aSymbol )
+                                        std::vector<LIB_SYMBOL*>&           aSymbol )
 {
     ASCH_ARC elem( aProperties );
 
@@ -4593,10 +4401,8 @@ void SCH_IO_ALTIUM::ParseEllipticalArc( const std::map<wxString, wxString>& aPro
         SCH_SCREEN* currentScreen = getCurrentScreen();
         wxCHECK( currentScreen, /* void */ );
 
-        ELLIPSE<int>             ellipse( elem.m_Center + m_sheetOffset, elem.m_Radius,
-                                          KiROUND( elem.m_SecondaryRadius ), ANGLE_0,
-                                          EDA_ANGLE( elem.m_StartAngle, DEGREES_T ),
-                                          EDA_ANGLE( elem.m_EndAngle, DEGREES_T ) );
+        ELLIPSE<int> ellipse( elem.m_Center + m_sheetOffset, elem.m_Radius, KiROUND( elem.m_SecondaryRadius ), ANGLE_0,
+                              EDA_ANGLE( elem.m_StartAngle, DEGREES_T ), EDA_ANGLE( elem.m_EndAngle, DEGREES_T ) );
         std::vector<BEZIER<int>> beziers;
 
         TransformEllipseToBeziers( ellipse, beziers );
@@ -4626,9 +4432,9 @@ void SCH_IO_ALTIUM::ParseEllipticalArc( const std::map<wxString, wxString>& aPro
             if( libSymbolIt == m_libSymbols.end() )
             {
                 // TODO: e.g. can depend on Template (RECORD=39
-                m_errorMessages.emplace( wxString::Format( wxT( "Elliptical Arc's owner (%d) not found." ),
-                                                           elem.ownerindex ),
-                                         RPT_SEVERITY_DEBUG );
+                m_errorMessages.emplace(
+                        wxString::Format( wxT( "Elliptical Arc's owner (%d) not found." ), elem.ownerindex ),
+                        RPT_SEVERITY_DEBUG );
                 return;
             }
 
@@ -4653,10 +4459,8 @@ void SCH_IO_ALTIUM::ParseEllipticalArc( const std::map<wxString, wxString>& aPro
             }
         }
 
-        ELLIPSE<int>             ellipse( elem.m_Center, elem.m_Radius,
-                                          KiROUND( elem.m_SecondaryRadius ), ANGLE_0,
-                                          EDA_ANGLE( elem.m_StartAngle, DEGREES_T ),
-                                          EDA_ANGLE( elem.m_EndAngle, DEGREES_T ) );
+        ELLIPSE<int> ellipse( elem.m_Center, elem.m_Radius, KiROUND( elem.m_SecondaryRadius ), ANGLE_0,
+                              EDA_ANGLE( elem.m_StartAngle, DEGREES_T ), EDA_ANGLE( elem.m_EndAngle, DEGREES_T ) );
         std::vector<BEZIER<int>> beziers;
 
         TransformEllipseToBeziers( ellipse, beziers );
@@ -4693,8 +4497,7 @@ void SCH_IO_ALTIUM::ParseEllipticalArc( const std::map<wxString, wxString>& aPro
 }
 
 
-void SCH_IO_ALTIUM::ParsePieChart( const std::map<wxString, wxString>& aProperties,
-                                  std::vector<LIB_SYMBOL*>& aSymbol )
+void SCH_IO_ALTIUM::ParsePieChart( const std::map<wxString, wxString>& aProperties, std::vector<LIB_SYMBOL*>& aSymbol )
 {
     ParseArc( aProperties, aSymbol );
 
@@ -4739,8 +4542,7 @@ void SCH_IO_ALTIUM::ParsePieChart( const std::map<wxString, wxString>& aProperti
             if( libSymbolIt == m_libSymbols.end() )
             {
                 // TODO: e.g. can depend on Template (RECORD=39
-                m_errorMessages.emplace( wxString::Format( wxT( "Piechart's owner (%d) not found." ),
-                                                           elem.ownerindex ),
+                m_errorMessages.emplace( wxString::Format( wxT( "Piechart's owner (%d) not found." ), elem.ownerindex ),
                                          RPT_SEVERITY_DEBUG );
                 return;
             }
@@ -4749,7 +4551,7 @@ void SCH_IO_ALTIUM::ParsePieChart( const std::map<wxString, wxString>& aProperti
             schsym = m_symbols.at( libSymbolIt->first );
         }
 
-        SCH_SHAPE*  line = new SCH_SHAPE( SHAPE_T::POLY, LAYER_DEVICE );
+        SCH_SHAPE* line = new SCH_SHAPE( SHAPE_T::POLY, LAYER_DEVICE );
         symbol->AddDrawItem( line, false );
 
         line->SetUnit( std::max( 0, elem.ownerpartid ) );
@@ -4787,8 +4589,7 @@ void SCH_IO_ALTIUM::ParsePieChart( const std::map<wxString, wxString>& aProperti
 }
 
 
-void SCH_IO_ALTIUM::ParseEllipse( const std::map<wxString, wxString>& aProperties,
-                                  std::vector<LIB_SYMBOL*>& aSymbol )
+void SCH_IO_ALTIUM::ParseEllipse( const std::map<wxString, wxString>& aProperties, std::vector<LIB_SYMBOL*>& aSymbol )
 {
     ASCH_ELLIPSE elem( aProperties );
 
@@ -4810,8 +4611,7 @@ void SCH_IO_ALTIUM::ParseEllipse( const std::map<wxString, wxString>& aPropertie
 
         FILL_T fillMode = elem.IsSolid ? FILL_T::FILLED_WITH_COLOR : FILL_T::NO_FILL;
 
-        ELLIPSE<int> ellipse( elem.Center + m_sheetOffset, elem.Radius,
-                              KiROUND( elem.SecondaryRadius ), ANGLE_0 );
+        ELLIPSE<int> ellipse( elem.Center + m_sheetOffset, elem.Radius, KiROUND( elem.SecondaryRadius ), ANGLE_0 );
 
         std::vector<BEZIER<int>> beziers;
         std::vector<VECTOR2I>    polyPoints;
@@ -4888,8 +4688,7 @@ void SCH_IO_ALTIUM::ParseEllipse( const std::map<wxString, wxString>& aPropertie
             }
         }
 
-        ELLIPSE<int> ellipse( elem.Center, elem.Radius, KiROUND( elem.SecondaryRadius ),
-                              ANGLE_0 );
+        ELLIPSE<int> ellipse( elem.Center, elem.Radius, KiROUND( elem.SecondaryRadius ), ANGLE_0 );
 
         std::vector<BEZIER<int>> beziers;
         std::vector<VECTOR2I>    polyPoints;
@@ -4950,8 +4749,7 @@ void SCH_IO_ALTIUM::ParseEllipse( const std::map<wxString, wxString>& aPropertie
 }
 
 
-void SCH_IO_ALTIUM::ParseCircle( const std::map<wxString, wxString>& aProperties,
-                                 std::vector<LIB_SYMBOL*>& aSymbol )
+void SCH_IO_ALTIUM::ParseCircle( const std::map<wxString, wxString>& aProperties, std::vector<LIB_SYMBOL*>& aSymbol )
 {
     ASCH_ELLIPSE elem( aProperties );
 
@@ -5029,8 +4827,7 @@ void SCH_IO_ALTIUM::ParseCircle( const std::map<wxString, wxString>& aProperties
 }
 
 
-void SCH_IO_ALTIUM::ParseLine( const std::map<wxString, wxString>& aProperties,
-                               std::vector<LIB_SYMBOL*>& aSymbol )
+void SCH_IO_ALTIUM::ParseLine( const std::map<wxString, wxString>& aProperties, std::vector<LIB_SYMBOL*>& aSymbol )
 {
     ASCH_LINE elem( aProperties );
 
@@ -5042,8 +4839,8 @@ void SCH_IO_ALTIUM::ParseLine( const std::map<wxString, wxString>& aProperties,
         // close polygon
         SCH_LINE* line = new SCH_LINE( elem.point1 + m_sheetOffset, SCH_LAYER_ID::LAYER_NOTES );
         line->SetEndPoint( elem.point2 + m_sheetOffset );
-        line->SetStroke( STROKE_PARAMS( elem.LineWidth, GetPlotDashType( elem.LineStyle ),
-                                        GetColorFromInt( elem.Color ) ) );
+        line->SetStroke(
+                STROKE_PARAMS( elem.LineWidth, GetPlotDashType( elem.LineStyle ), GetColorFromInt( elem.Color ) ) );
 
         line->SetFlags( IS_NEW );
         screen->Append( line );
@@ -5069,7 +4866,7 @@ void SCH_IO_ALTIUM::ParseLine( const std::map<wxString, wxString>& aProperties,
             schsym = m_symbols.at( libSymbolIt->first );
         }
 
-        SCH_SHAPE*  line = new SCH_SHAPE( SHAPE_T::POLY, LAYER_DEVICE );
+        SCH_SHAPE* line = new SCH_SHAPE( SHAPE_T::POLY, LAYER_DEVICE );
         symbol->AddDrawItem( line, false );
 
         line->SetUnit( std::max( 0, elem.ownerpartid ) );
@@ -5134,17 +4931,16 @@ void SCH_IO_ALTIUM::ParseSignalHarness( const std::map<wxString, wxString>& aPro
 }
 
 
-void SCH_IO_ALTIUM::ParseHarnessConnector( int aIndex, const std::map<wxString,
-                                           wxString>& aProperties )
+void SCH_IO_ALTIUM::ParseHarnessConnector( int aIndex, const std::map<wxString, wxString>& aProperties )
 {
     ASCH_HARNESS_CONNECTOR elem( aProperties );
 
     if( ShouldPutItemOnSheet( elem.ownerindex ) )
     {
         m_harnessEntryParent = aIndex + m_harnessOwnerIndexOffset;
-        auto [it, _] = m_altiumHarnesses.insert( { m_harnessEntryParent, HARNESS()} );
+        auto [it, _] = m_altiumHarnesses.insert( { m_harnessEntryParent, HARNESS() } );
 
-        HARNESS& harness = it->second;
+        HARNESS&               harness = it->second;
         HARNESS::HARNESS_PORT& port = harness.m_entry;
         harness.m_location = elem.m_location + m_sheetOffset;
         harness.m_size = elem.m_size;
@@ -5155,15 +4951,11 @@ void SCH_IO_ALTIUM::ParseHarnessConnector( int aIndex, const std::map<wxString,
         switch( elem.m_harnessConnectorSide )
         {
         default:
-        case ASCH_SHEET_ENTRY_SIDE::LEFT:
-            port.m_location = { pos.x, pos.y + elem.m_primaryConnectionPosition };
-            break;
+        case ASCH_SHEET_ENTRY_SIDE::LEFT: port.m_location = { pos.x, pos.y + elem.m_primaryConnectionPosition }; break;
         case ASCH_SHEET_ENTRY_SIDE::RIGHT:
             port.m_location = { pos.x + size.x, pos.y + elem.m_primaryConnectionPosition };
             break;
-        case ASCH_SHEET_ENTRY_SIDE::TOP:
-            port.m_location = { pos.x + elem.m_primaryConnectionPosition, pos.y };
-            break;
+        case ASCH_SHEET_ENTRY_SIDE::TOP: port.m_location = { pos.x + elem.m_primaryConnectionPosition, pos.y }; break;
         case ASCH_SHEET_ENTRY_SIDE::BOTTOM:
             port.m_location = { pos.x + elem.m_primaryConnectionPosition, pos.y + size.y };
             break;
@@ -5192,7 +4984,7 @@ void SCH_IO_ALTIUM::ParseHarnessEntry( const std::map<wxString, wxString>& aProp
         return;
     }
 
-    HARNESS& harness = harnessIt->second;
+    HARNESS&              harness = harnessIt->second;
     HARNESS::HARNESS_PORT port;
     port.m_name = elem.Name;
     port.m_harnessConnectorSide = elem.Side;
@@ -5200,21 +4992,17 @@ void SCH_IO_ALTIUM::ParseHarnessEntry( const std::map<wxString, wxString>& aProp
 
     VECTOR2I pos = harness.m_location;
     VECTOR2I size = harness.m_size;
-    int quadrant = 1;
+    int      quadrant = 1;
 
     switch( elem.Side )
     {
     default:
-    case ASCH_SHEET_ENTRY_SIDE::LEFT:
-        port.m_location = { pos.x, pos.y + elem.DistanceFromTop };
-        break;
+    case ASCH_SHEET_ENTRY_SIDE::LEFT: port.m_location = { pos.x, pos.y + elem.DistanceFromTop }; break;
     case ASCH_SHEET_ENTRY_SIDE::RIGHT:
         quadrant = 4;
         port.m_location = { pos.x + size.x, pos.y + elem.DistanceFromTop };
         break;
-    case ASCH_SHEET_ENTRY_SIDE::TOP:
-        port.m_location = { pos.x + elem.DistanceFromTop, pos.y };
-        break;
+    case ASCH_SHEET_ENTRY_SIDE::TOP: port.m_location = { pos.x + elem.DistanceFromTop, pos.y }; break;
     case ASCH_SHEET_ENTRY_SIDE::BOTTOM:
         quadrant = 2;
         port.m_location = { pos.x + elem.DistanceFromTop, pos.y + size.y };
@@ -5241,15 +5029,14 @@ void SCH_IO_ALTIUM::ParseHarnessType( const std::map<wxString, wxString>& aPrope
 
     if( harnessIt == m_altiumHarnesses.end() )
     {
-        m_errorMessages.emplace( wxString::Format( wxT( "Harness type's parent (%d) not found." ),
-                                                   SCH_IO_ALTIUM::m_harnessEntryParent ),
-                                 RPT_SEVERITY_DEBUG );
+        m_errorMessages.emplace(
+                wxString::Format( wxT( "Harness type's parent (%d) not found." ), SCH_IO_ALTIUM::m_harnessEntryParent ),
+                RPT_SEVERITY_DEBUG );
         return;
     }
 
     // TODO: fill in replacements from variant, sheet and project
-    static const std::map<wxString, wxString> variableMap = {
-    };
+    static const std::map<wxString, wxString> variableMap = {};
 
     wxString kicadText = AltiumSchSpecialStringsToKiCadVariables( elem.Text, variableMap );
 
@@ -5258,8 +5045,7 @@ void SCH_IO_ALTIUM::ParseHarnessType( const std::map<wxString, wxString>& aPrope
 }
 
 
-void SCH_IO_ALTIUM::ParseRectangle( const std::map<wxString, wxString>& aProperties,
-                                    std::vector<LIB_SYMBOL*>& aSymbol )
+void SCH_IO_ALTIUM::ParseRectangle( const std::map<wxString, wxString>& aProperties, std::vector<LIB_SYMBOL*>& aSymbol )
 {
     ASCH_RECTANGLE elem( aProperties );
 
@@ -5293,9 +5079,9 @@ void SCH_IO_ALTIUM::ParseRectangle( const std::map<wxString, wxString>& aPropert
             if( libSymbolIt == m_libSymbols.end() )
             {
                 // TODO: e.g. can depend on Template (RECORD=39
-                m_errorMessages.emplace( wxString::Format( wxT( "Rectangle's owner (%d) not found." ),
-                                                           elem.ownerindex ),
-                                         RPT_SEVERITY_DEBUG );
+                m_errorMessages.emplace(
+                        wxString::Format( wxT( "Rectangle's owner (%d) not found." ), elem.ownerindex ),
+                        RPT_SEVERITY_DEBUG );
                 return;
             }
 
@@ -5303,7 +5089,7 @@ void SCH_IO_ALTIUM::ParseRectangle( const std::map<wxString, wxString>& aPropert
             schsym = m_symbols.at( libSymbolIt->first );
         }
 
-        SCH_SHAPE*  rect = new SCH_SHAPE( SHAPE_T::RECTANGLE, LAYER_DEVICE );
+        SCH_SHAPE* rect = new SCH_SHAPE( SHAPE_T::RECTANGLE, LAYER_DEVICE );
         symbol->AddDrawItem( rect, false );
 
         rect->SetUnit( std::max( 0, elem.ownerpartid ) );
@@ -5438,27 +5224,18 @@ void SCH_IO_ALTIUM::ParseSheetEntry( const std::map<wxString, wxString>& aProper
     switch( elem.iotype )
     {
     default:
-    case ASCH_PORT_IOTYPE::UNSPECIFIED:
-        sheetPin->SetShape( LABEL_FLAG_SHAPE::L_UNSPECIFIED );
-        break;
+    case ASCH_PORT_IOTYPE::UNSPECIFIED: sheetPin->SetShape( LABEL_FLAG_SHAPE::L_UNSPECIFIED ); break;
 
-    case ASCH_PORT_IOTYPE::OUTPUT:
-        sheetPin->SetShape( LABEL_FLAG_SHAPE::L_OUTPUT );
-        break;
+    case ASCH_PORT_IOTYPE::OUTPUT: sheetPin->SetShape( LABEL_FLAG_SHAPE::L_OUTPUT ); break;
 
-    case ASCH_PORT_IOTYPE::IO_INPUT:
-        sheetPin->SetShape( LABEL_FLAG_SHAPE::L_INPUT );
-        break;
+    case ASCH_PORT_IOTYPE::IO_INPUT: sheetPin->SetShape( LABEL_FLAG_SHAPE::L_INPUT ); break;
 
-    case ASCH_PORT_IOTYPE::BIDI:
-        sheetPin->SetShape( LABEL_FLAG_SHAPE::L_BIDI );
-        break;
+    case ASCH_PORT_IOTYPE::BIDI: sheetPin->SetShape( LABEL_FLAG_SHAPE::L_BIDI ); break;
     }
 }
 
 
-VECTOR2I HelperGeneratePowerPortGraphics( LIB_SYMBOL* aKsymbol, ASCH_POWER_PORT_STYLE aStyle,
-                                          REPORTER* aReporter )
+VECTOR2I HelperGeneratePowerPortGraphics( LIB_SYMBOL* aKsymbol, ASCH_POWER_PORT_STYLE aStyle, REPORTER* aReporter )
 {
     if( aStyle == ASCH_POWER_PORT_STYLE::CIRCLE || aStyle == ASCH_POWER_PORT_STYLE::ARROW )
     {
@@ -5507,10 +5284,8 @@ VECTOR2I HelperGeneratePowerPortGraphics( LIB_SYMBOL* aKsymbol, ASCH_POWER_PORT_
 
         return { 0, schIUScale.MilsToIU( 150 ) };
     }
-    else if( aStyle == ASCH_POWER_PORT_STYLE::POWER_GROUND
-             || aStyle == ASCH_POWER_PORT_STYLE::SIGNAL_GROUND
-             || aStyle == ASCH_POWER_PORT_STYLE::EARTH
-             || aStyle == ASCH_POWER_PORT_STYLE::GOST_ARROW )
+    else if( aStyle == ASCH_POWER_PORT_STYLE::POWER_GROUND || aStyle == ASCH_POWER_PORT_STYLE::SIGNAL_GROUND
+             || aStyle == ASCH_POWER_PORT_STYLE::EARTH || aStyle == ASCH_POWER_PORT_STYLE::GOST_ARROW )
     {
         SCH_SHAPE* line1 = new SCH_SHAPE( SHAPE_T::POLY, LAYER_DEVICE );
         line1->SetStroke( STROKE_PARAMS( schIUScale.MilsToIU( 10 ), LINE_STYLE::SOLID ) );
@@ -5584,8 +5359,7 @@ VECTOR2I HelperGeneratePowerPortGraphics( LIB_SYMBOL* aKsymbol, ASCH_POWER_PORT_
 
         return { 0, schIUScale.MilsToIU( 250 ) };
     }
-    else if( aStyle == ASCH_POWER_PORT_STYLE::GOST_POWER_GROUND
-             || aStyle == ASCH_POWER_PORT_STYLE::GOST_EARTH )
+    else if( aStyle == ASCH_POWER_PORT_STYLE::GOST_POWER_GROUND || aStyle == ASCH_POWER_PORT_STYLE::GOST_EARTH )
     {
         SCH_SHAPE* line1 = new SCH_SHAPE( SHAPE_T::POLY, LAYER_DEVICE );
         line1->SetStroke( STROKE_PARAMS( schIUScale.MilsToIU( 10 ), LINE_STYLE::SOLID ) );
@@ -5642,8 +5416,7 @@ VECTOR2I HelperGeneratePowerPortGraphics( LIB_SYMBOL* aKsymbol, ASCH_POWER_PORT_
     {
         if( aStyle != ASCH_POWER_PORT_STYLE::BAR )
         {
-            aReporter->Report( _( "Power Port with unknown style imported as 'Bar' type." ),
-                               RPT_SEVERITY_WARNING );
+            aReporter->Report( _( "Power Port with unknown style imported as 'Bar' type." ), RPT_SEVERITY_WARNING );
         }
 
         SCH_SHAPE* line1 = new SCH_SHAPE( SHAPE_T::POLY, LAYER_DEVICE );
@@ -5668,8 +5441,7 @@ void SCH_IO_ALTIUM::ParsePowerPort( const std::map<wxString, wxString>& aPropert
     ASCH_POWER_PORT elem( aProperties );
 
     // TODO: fill in replacements from variant, sheet and project
-    static const std::map<wxString, wxString> variableMap = {
-    };
+    static const std::map<wxString, wxString> variableMap = {};
 
     wxString kicadText = AltiumSchSpecialStringsToKiCadVariables( elem.text, variableMap );
 
@@ -5697,8 +5469,8 @@ void SCH_IO_ALTIUM::ParsePowerPort( const std::map<wxString, wxString>& aPropert
         libSymbol->GetReferenceField().SetVisible( false );
         libSymbol->GetValueField().SetText( kicadText );
         libSymbol->GetValueField().SetVisible( true );
-        libSymbol->SetDescription( wxString::Format( _( "Power symbol creates a global label with name '%s'" ),
-                                                     elem.text ) );
+        libSymbol->SetDescription(
+                wxString::Format( _( "Power symbol creates a global label with name '%s'" ), elem.text ) );
         libSymbol->SetKeyWords( "power-flag" );
         libSymbol->SetLibId( libId );
 
@@ -5764,9 +5536,7 @@ void SCH_IO_ALTIUM::ParsePowerPort( const std::map<wxString, wxString>& aPropert
         valueField->SetHorizJustify( GR_TEXT_H_ALIGN_CENTER );
         break;
 
-    default:
-        m_errorMessages.emplace( _( "Pin has unexpected orientation." ), RPT_SEVERITY_WARNING );
-        break;
+    default: m_errorMessages.emplace( _( "Pin has unexpected orientation." ), RPT_SEVERITY_WARNING ); break;
     }
 
     // Altium draws the net name a fixed distance beyond the port's end, in 10 mil units, at the
@@ -5788,9 +5558,9 @@ void SCH_IO_ALTIUM::ParsePowerPort( const std::map<wxString, wxString>& aPropert
     if( auto it = namePlaces.find( elem.orientation ); it != namePlaces.end() && valueField->IsVisible() )
     {
         const NAME_PLACE& place = it->second;
-        VECTOR2I          anchor = elem.location + m_sheetOffset
+        VECTOR2I anchor = elem.location + m_sheetOffset
                           + VECTOR2I( schIUScale.MilsToIU( place.dx * 10 ), -schIUScale.MilsToIU( place.dy * 10 ) );
-        VECTOR2I          position;
+        VECTOR2I position;
 
         if( AltiumTextPosition( TEXT_KIND::SYMBOL_FIELD, anchor, elem.fontId, place.justification,
                                 ASCH_RECORD_ORIENTATION::RIGHTWARDS, position ) )
@@ -5835,16 +5605,12 @@ void SCH_IO_ALTIUM::ParsePortHelper( const ASCH_PORT& aElem )
     case ASCH_PORT_STYLE::NONE_HORIZONTAL:
     case ASCH_PORT_STYLE::LEFT:
     case ASCH_PORT_STYLE::RIGHT:
-    case ASCH_PORT_STYLE::LEFT_RIGHT:
-        end.x += aElem.Width;
-        break;
+    case ASCH_PORT_STYLE::LEFT_RIGHT: end.x += aElem.Width; break;
 
     case ASCH_PORT_STYLE::NONE_VERTICAL:
     case ASCH_PORT_STYLE::TOP:
     case ASCH_PORT_STYLE::BOTTOM:
-    case ASCH_PORT_STYLE::TOP_BOTTOM:
-        end.y -= aElem.Width;
-        break;
+    case ASCH_PORT_STYLE::TOP_BOTTOM: end.y -= aElem.Width; break;
     }
 
     // Check which connection points exists in the schematic
@@ -5852,21 +5618,18 @@ void SCH_IO_ALTIUM::ParsePortHelper( const ASCH_PORT& aElem )
     wxCHECK( screen, /* void */ );
 
     bool startIsWireTerminal = screen->IsTerminalPoint( start, LAYER_WIRE );
-    bool startIsBusTerminal  = screen->IsTerminalPoint( start, LAYER_BUS );
+    bool startIsBusTerminal = screen->IsTerminalPoint( start, LAYER_BUS );
 
     bool endIsWireTerminal = screen->IsTerminalPoint( end, LAYER_WIRE );
-    bool endIsBusTerminal  = screen->IsTerminalPoint( end, LAYER_BUS );
+    bool endIsBusTerminal = screen->IsTerminalPoint( end, LAYER_BUS );
 
     // check if any of the points is a terminal point
     // TODO: there seems a problem to detect approximated connections towards component pins?
-    bool connectionFound = startIsWireTerminal
-                            || startIsBusTerminal
-                            || endIsWireTerminal
-                            || endIsBusTerminal;
+    bool connectionFound = startIsWireTerminal || startIsBusTerminal || endIsWireTerminal || endIsBusTerminal;
 
     if( !connectionFound )
     {
-        for( auto& [ _, harness ] : m_altiumHarnesses )
+        for( auto& [_, harness] : m_altiumHarnesses )
         {
             if( harness.m_name.CmpNoCase( aElem.HarnessType ) != 0 )
                 continue;
@@ -5906,7 +5669,7 @@ void SCH_IO_ALTIUM::ParsePortHelper( const ASCH_PORT& aElem )
         labelName += wxT( "{" ) + aElem.HarnessType + wxT( "}" );
 
     // TODO: detect correct label type depending on sheet settings, etc.
-#if 1   // Set to 1 to use SCH_HIERLABEL label, 0 to use SCH_GLOBALLABEL
+#if 1 // Set to 1 to use SCH_HIERLABEL label, 0 to use SCH_GLOBALLABEL
     {
         label = new SCH_HIERLABEL( position, labelName );
     }
@@ -5921,9 +5684,9 @@ void SCH_IO_ALTIUM::ParsePortHelper( const ASCH_PORT& aElem )
     {
     default:
     case ASCH_PORT_IOTYPE::UNSPECIFIED: label->SetShape( LABEL_FLAG_SHAPE::L_UNSPECIFIED ); break;
-    case ASCH_PORT_IOTYPE::OUTPUT:      label->SetShape( LABEL_FLAG_SHAPE::L_OUTPUT );      break;
-    case ASCH_PORT_IOTYPE::IO_INPUT:    label->SetShape( LABEL_FLAG_SHAPE::L_INPUT );       break;
-    case ASCH_PORT_IOTYPE::BIDI:        label->SetShape( LABEL_FLAG_SHAPE::L_BIDI );        break;
+    case ASCH_PORT_IOTYPE::OUTPUT: label->SetShape( LABEL_FLAG_SHAPE::L_OUTPUT ); break;
+    case ASCH_PORT_IOTYPE::IO_INPUT: label->SetShape( LABEL_FLAG_SHAPE::L_INPUT ); break;
+    case ASCH_PORT_IOTYPE::BIDI: label->SetShape( LABEL_FLAG_SHAPE::L_BIDI ); break;
     }
 
     switch( aElem.Style )
@@ -6082,7 +5845,8 @@ void SCH_IO_ALTIUM::ParseParameterSet( int aIndex, const std::map<wxString, wxSt
 
     VECTOR2I placed;
 
-    if( auto it = textJustifications.find( elem.orientation ); it != textJustifications.end()
+    if( auto it = textJustifications.find( elem.orientation );
+        it != textJustifications.end()
         && AltiumTextPosition( TEXT_KIND::SYMBOL_FIELD, textPosition, systemFontId, it->second,
                                ASCH_RECORD_ORIENTATION::RIGHTWARDS, placed ) )
     {
@@ -6186,38 +5950,37 @@ void SCH_IO_ALTIUM::FinishParameterSets()
 // Altium's special strings as the drawing sheet's text variables. A sheet's own values go in its
 // title block: its title, revision, date and company fields, and its comments for the rest
 static const std::map<wxString, wxString> drawingSheetVariables = {
-    { "TITLE",                   "TITLE"               },
-    { "REVISION",                "REVISION"            },
-    { "DATE",                    "ISSUE_DATE"          },
-    { "CURRENTDATE",             "ISSUE_DATE"          },  // the document's date, not today's
-    { "CURRENTTIME",             "CURRENT_TIME_LOCALE" },
-    { "ORGANIZATION",            "COMPANY"             },
-    { "COMPANYNAME",             "COMPANY"             },
-    { "DOCUMENTNUMBER",          "COMMENT1"            },
-    { "ADDRESS1",                "COMMENT2"            },
-    { "ADDRESS2",                "COMMENT3"            },
-    { "ADDRESS3",                "COMMENT4"            },
-    { "ADDRESS4",                "COMMENT5"            },
-    { "AUTHOR",                  "COMMENT6"            },
-    { "DRAWNBY",                 "COMMENT6"            },
-    { "CHECKEDBY",               "COMMENT7"            },
-    { "APPROVEDBY",              "COMMENT8"            },
-    { "ENGINEER",                "COMMENT9"            },
-    { "SHEETNUMBER",             "#"                   },
-    { "SHEETTOTAL",              "##"                  },
-    { "DOCUMENTNAME",            "FILENAME"            },
-    { "DOCUMENTFULLPATHANDNAME", "FILEPATH"            },
-    { "PROJECTNAME",             "PROJECTNAME"         },
+    { "TITLE", "TITLE" },
+    { "REVISION", "REVISION" },
+    { "DATE", "ISSUE_DATE" },
+    { "CURRENTDATE", "ISSUE_DATE" }, // the document's date, not today's
+    { "CURRENTTIME", "CURRENT_TIME_LOCALE" },
+    { "ORGANIZATION", "COMPANY" },
+    { "COMPANYNAME", "COMPANY" },
+    { "DOCUMENTNUMBER", "COMMENT1" },
+    { "ADDRESS1", "COMMENT2" },
+    { "ADDRESS2", "COMMENT3" },
+    { "ADDRESS3", "COMMENT4" },
+    { "ADDRESS4", "COMMENT5" },
+    { "AUTHOR", "COMMENT6" },
+    { "DRAWNBY", "COMMENT6" },
+    { "CHECKEDBY", "COMMENT7" },
+    { "APPROVEDBY", "COMMENT8" },
+    { "ENGINEER", "COMMENT9" },
+    { "SHEETNUMBER", "#" },
+    { "SHEETTOTAL", "##" },
+    { "DOCUMENTNAME", "FILENAME" },
+    { "DOCUMENTFULLPATHANDNAME", "FILEPATH" },
+    { "PROJECTNAME", "PROJECTNAME" },
 };
 
 
 // The title block field each parameter fills, in order of precedence: 0 the title, -1 the
 // revision, -2 the company, and 1 to 9 a comment
 static const std::vector<std::pair<wxString, int>> titleBlockSlots = {
-    { "TITLE", 0 },       { "REVISION", -1 },   { "ORGANIZATION", -2 }, { "DOCUMENTNUMBER", 1 },
-    { "ADDRESS1", 2 },    { "ADDRESS2", 3 },    { "ADDRESS3", 4 },      { "ADDRESS4", 5 },
-    { "AUTHOR", 6 },      { "DRAWNBY", 6 },     { "CHECKEDBY", 7 },     { "APPROVEDBY", 8 },
-    { "ENGINEER", 9 },
+    { "TITLE", 0 },     { "REVISION", -1 },  { "ORGANIZATION", -2 }, { "DOCUMENTNUMBER", 1 }, { "ADDRESS1", 2 },
+    { "ADDRESS2", 3 },  { "ADDRESS3", 4 },   { "ADDRESS4", 5 },      { "AUTHOR", 6 },         { "DRAWNBY", 6 },
+    { "CHECKEDBY", 7 }, { "APPROVEDBY", 8 }, { "ENGINEER", 9 },
 };
 
 
@@ -6263,9 +6026,8 @@ void SCH_IO_ALTIUM::StartDrawingSheet()
     {
         // Zones of Altium's standard sheets, by style (columns, rows)
         static const std::pair<int, int> standardZones[] = {
-            { 6, 4 },   { 8, 4 },   { 12, 8 },  { 16, 8 },  { 24, 16 }, { 6, 4 },
-            { 8, 4 },   { 12, 8 },  { 16, 8 },  { 24, 16 }, { 24, 16 }, { 8, 4 },
-            { 8, 4 },   { 6, 4 },   { 8, 4 },   { 12, 8 },  { 16, 8 },  { 24, 16 },
+            { 6, 4 },   { 8, 4 },   { 12, 8 }, { 16, 8 }, { 24, 16 }, { 6, 4 }, { 8, 4 },  { 12, 8 }, { 16, 8 },
+            { 24, 16 }, { 24, 16 }, { 8, 4 },  { 8, 4 },  { 6, 4 },   { 8, 4 }, { 12, 8 }, { 16, 8 }, { 24, 16 },
         };
 
         int style = std::clamp( static_cast<int>( m_altiumSheet->sheetSize ), 0, 17 );
@@ -6277,8 +6039,8 @@ void SCH_IO_ALTIUM::StartDrawingSheet()
         margin = 20;
     }
 
-    auto addItem = [&]( DS_DATA_ITEM::DS_ITEM_TYPE aType, double aX1, double aY1, double aX2,
-                        double aY2, double aLineWidth )
+    auto addItem =
+            [&]( DS_DATA_ITEM::DS_ITEM_TYPE aType, double aX1, double aY1, double aX2, double aY2, double aLineWidth )
     {
         DS_DATA_ITEM* item = new DS_DATA_ITEM( aType );
         item->SetStart( aX1 * unit, flipHeight - aY1 * unit, LT_CORNER );
@@ -6291,8 +6053,7 @@ void SCH_IO_ALTIUM::StartDrawingSheet()
     {
         VECTOR2I anchor( schIUScale.mmToIU( aX * unit ), schIUScale.mmToIU( flipHeight - aY * unit ) );
 
-        AddDrawingSheetText( aText, anchor, m_altiumSheet->systemFontId,
-                             ASCH_LABEL_JUSTIFICATION::CENTER_CENTER,
+        AddDrawingSheetText( aText, anchor, m_altiumSheet->systemFontId, ASCH_LABEL_JUSTIFICATION::CENTER_CENTER,
                              ASCH_RECORD_ORIENTATION::RIGHTWARDS, 0 );
     };
 
@@ -6334,8 +6095,8 @@ void SCH_IO_ALTIUM::StartDrawingSheet()
 
 
 void SCH_IO_ALTIUM::AddDrawingSheetText( const wxString& aText, const VECTOR2I& aAnchor, int aFontId,
-                                         ASCH_LABEL_JUSTIFICATION aJustification,
-                                         ASCH_RECORD_ORIENTATION aOrientation, int aColor )
+                                         ASCH_LABEL_JUSTIFICATION aJustification, ASCH_RECORD_ORIENTATION aOrientation,
+                                         int aColor )
 {
     SCH_TEXT text( aAnchor, aText );
     SetTextFont( &text, aFontId );
@@ -6348,10 +6109,10 @@ void SCH_IO_ALTIUM::AddDrawingSheetText( const wxString& aText, const VECTOR2I& 
     int  justification = std::max( 0, static_cast<int>( aJustification ) );
     int  horizontal = justification % 3;
     int  vertical = std::min( justification / 3, 2 );
-    bool upsideDown = aOrientation == ASCH_RECORD_ORIENTATION::LEFTWARDS
-                      || aOrientation == ASCH_RECORD_ORIENTATION::DOWNWARDS;
-    bool upwards = aOrientation == ASCH_RECORD_ORIENTATION::UPWARDS
-                   || aOrientation == ASCH_RECORD_ORIENTATION::DOWNWARDS;
+    bool upsideDown =
+            aOrientation == ASCH_RECORD_ORIENTATION::LEFTWARDS || aOrientation == ASCH_RECORD_ORIENTATION::DOWNWARDS;
+    bool upwards =
+            aOrientation == ASCH_RECORD_ORIENTATION::UPWARDS || aOrientation == ASCH_RECORD_ORIENTATION::DOWNWARDS;
 
     if( upsideDown )
     {
@@ -6359,10 +6120,8 @@ void SCH_IO_ALTIUM::AddDrawingSheetText( const wxString& aText, const VECTOR2I& 
         vertical = 2 - vertical;
     }
 
-    static const GR_TEXT_H_ALIGN_T hAligns[] = { GR_TEXT_H_ALIGN_LEFT, GR_TEXT_H_ALIGN_CENTER,
-                                                 GR_TEXT_H_ALIGN_RIGHT };
-    static const GR_TEXT_V_ALIGN_T vAligns[] = { GR_TEXT_V_ALIGN_BOTTOM, GR_TEXT_V_ALIGN_CENTER,
-                                                 GR_TEXT_V_ALIGN_TOP };
+    static const GR_TEXT_H_ALIGN_T hAligns[] = { GR_TEXT_H_ALIGN_LEFT, GR_TEXT_H_ALIGN_CENTER, GR_TEXT_H_ALIGN_RIGHT };
+    static const GR_TEXT_V_ALIGN_T vAligns[] = { GR_TEXT_V_ALIGN_BOTTOM, GR_TEXT_V_ALIGN_CENTER, GR_TEXT_V_ALIGN_TOP };
 
     DS_DATA_ITEM_TEXT* item = new DS_DATA_ITEM_TEXT( aText );
     item->SetStart( schIUScale.IUTomm( position.x ), schIUScale.IUTomm( position.y ), LT_CORNER );
@@ -6370,8 +6129,7 @@ void SCH_IO_ALTIUM::AddDrawingSheetText( const wxString& aText, const VECTOR2I& 
     item->m_Vjustify = vAligns[vertical];
     item->m_Orient = upwards ? 90.0 : 0.0;
     item->m_Font = text.GetFont();
-    item->m_TextSize = VECTOR2D( schIUScale.IUTomm( text.GetTextWidth() ),
-                                 schIUScale.IUTomm( text.GetTextHeight() ) );
+    item->m_TextSize = VECTOR2D( schIUScale.IUTomm( text.GetTextWidth() ), schIUScale.IUTomm( text.GetTextHeight() ) );
     item->m_Bold = text.IsBold();
     item->m_Italic = text.IsItalic();
     item->m_TextColor = GetColorFromInt( aColor );
@@ -6379,8 +6137,7 @@ void SCH_IO_ALTIUM::AddDrawingSheetText( const wxString& aText, const VECTOR2I& 
 }
 
 
-bool SCH_IO_ALTIUM::AddTemplateRecord( ALTIUM_SCH_RECORD aRecord,
-                                       const std::map<wxString, wxString>& aProperties )
+bool SCH_IO_ALTIUM::AddTemplateRecord( ALTIUM_SCH_RECORD aRecord, const std::map<wxString, wxString>& aProperties )
 {
     if( !m_drawingSheet )
         return false;
@@ -6390,7 +6147,7 @@ bool SCH_IO_ALTIUM::AddTemplateRecord( ALTIUM_SCH_RECORD aRecord,
     if( m_altiumTemplates.find( ownerIndex ) == m_altiumTemplates.end() )
         return false;
 
-    const double unit = 1.0 / schIUScale.IU_PER_MM;   // mm per IU
+    const double unit = 1.0 / schIUScale.IU_PER_MM; // mm per IU
 
     auto addItem = [&]( DS_DATA_ITEM::DS_ITEM_TYPE aType, const VECTOR2I& aStart, const VECTOR2I& aEnd )
     {
@@ -6419,8 +6176,8 @@ bool SCH_IO_ALTIUM::AddTemplateRecord( ALTIUM_SCH_RECORD aRecord,
         // a name outside the map is Altium's own, KiCad cannot resolve it
         m_sheetSpecialStrings.insert( unmapped.begin(), unmapped.end() );
 
-        AddDrawingSheetText( text, elem.location + m_sheetOffset, elem.fontId, elem.justification,
-                             elem.orientation, ALTIUM_PROPS_UTILS::ReadInt( aProperties, "COLOR", 0 ) );
+        AddDrawingSheetText( text, elem.location + m_sheetOffset, elem.fontId, elem.justification, elem.orientation,
+                             ALTIUM_PROPS_UTILS::ReadInt( aProperties, "COLOR", 0 ) );
         return true;
     }
 
@@ -6502,8 +6259,7 @@ bool SCH_IO_ALTIUM::AddTemplateRecord( ALTIUM_SCH_RECORD aRecord,
         return true;
     }
 
-    default:
-        return false;
+    default: return false;
     }
 }
 
@@ -6597,7 +6353,7 @@ void SCH_IO_ALTIUM::EmbedDrawingSheet()
                             RPT_SEVERITY_WARNING );
     }
 
-    auto     file = std::make_shared<EMBEDDED_FILES::EMBEDDED_FILE>();
+    auto               file = std::make_shared<EMBEDDED_FILES::EMBEDDED_FILE>();
     wxScopedCharBuffer utf8 = content.utf8_str();
 
     file->name = name;
@@ -6632,8 +6388,8 @@ void SCH_IO_ALTIUM::FillTitleBlocks( const std::map<wxString, wxString>& aProjec
         for( const auto& [name, value] : sheetParameters )
             parameters[name] = value;
 
-        TITLE_BLOCK      titleBlock = screen->GetTitleBlock();
-        std::set<int>    filled;
+        TITLE_BLOCK   titleBlock = screen->GetTitleBlock();
+        std::set<int> filled;
 
         for( const auto& [name, slot] : titleBlockSlots )
         {
@@ -6666,8 +6422,7 @@ void SCH_IO_ALTIUM::ParseNetLabel( const std::map<wxString, wxString>& aProperti
     ASCH_NET_LABEL elem( aProperties );
 
     // TODO: fill in replacements from variant, sheet and project
-    static const std::map<wxString, wxString> variableMap = {
-    };
+    static const std::map<wxString, wxString> variableMap = {};
 
     wxString kicadText = AltiumSchSpecialStringsToKiCadVariables( elem.text, variableMap );
 
@@ -6687,15 +6442,15 @@ void SCH_IO_ALTIUM::ParseNetLabel( const std::map<wxString, wxString>& aProperti
 
     if( m_altiumSheet && !m_altiumSheet->fonts.empty() )
     {
-        int fontId = elem.fontId > 0 && elem.fontId <= static_cast<int>( m_altiumSheet->fonts.size() ) ? elem.fontId : 1;
+        int fontId =
+                elem.fontId > 0 && elem.fontId <= static_cast<int>( m_altiumSheet->fonts.size() ) ? elem.fontId : 1;
         const ASCH_SHEET_FONT& font = m_altiumSheet->fonts.at( fontId - 1 );
         m_netLabelFonts[{ font.FontName, font.Bold, font.Italic }]++;
     }
 
     // The label reads away from its anchor in Altium's direction, or towards it when Altium
     // right-justifies it; KiCad draws it upright either way
-    static const SPIN_STYLE spins[4] = { SPIN_STYLE::RIGHT, SPIN_STYLE::UP, SPIN_STYLE::LEFT,
-                                         SPIN_STYLE::BOTTOM };
+    static const SPIN_STYLE spins[4] = { SPIN_STYLE::RIGHT, SPIN_STYLE::UP, SPIN_STYLE::LEFT, SPIN_STYLE::BOTTOM };
 
     int quarterTurns = static_cast<int>( elem.orientation );
     int hJustification = static_cast<int>( elem.justification ) % 3;
@@ -6768,8 +6523,7 @@ void SCH_IO_ALTIUM::ParseImage( const std::map<wxString, wxString>& aProperties 
     const auto& component = m_altiumComponents.find( elem.ownerindex );
 
     //Hide the image if it is owned by a component but the part id do not match
-    if( component != m_altiumComponents.end()
-        && component->second.currentpartid != elem.ownerpartid )
+    if( component != m_altiumComponents.end() && component->second.currentpartid != elem.ownerpartid )
         return;
 
     VECTOR2I                    center = ( elem.location + elem.corner ) / 2 + m_sheetOffset;
@@ -6785,8 +6539,7 @@ void SCH_IO_ALTIUM::ParseImage( const std::map<wxString, wxString>& aProperties 
 
         if( !storageFile )
         {
-            m_errorMessages.emplace( wxString::Format( _( "Embedded file '%s' not found in storage." ),
-                                                       elem.filename ),
+            m_errorMessages.emplace( wxString::Format( _( "Embedded file '%s' not found in storage." ), elem.filename ),
                                      RPT_SEVERITY_ERROR );
             return;
         }
@@ -6925,8 +6678,7 @@ void SCH_IO_ALTIUM::ParseSheetName( const std::map<wxString, wxString>& aPropert
     SCH_SCREEN*     currentScreen = getCurrentScreen();
 
     // TODO: fill in replacements from variant, sheet and project
-    static const std::map<wxString, wxString> variableMap = {
-    };
+    static const std::map<wxString, wxString> variableMap = {};
 
     wxString kicadText = AltiumSchSpecialStringsToKiCadVariables( elem.text, variableMap );
 
@@ -6953,7 +6705,7 @@ void SCH_IO_ALTIUM::ParseSheetName( const std::map<wxString, wxString>& aPropert
         sheetNames.insert( sheet->GetName() );
     }
 
-    for( int ii = 1; ; ++ii )
+    for( int ii = 1;; ++ii )
     {
         if( sheetNames.find( sheetName ) == sheetNames.end() )
             break;
@@ -7067,8 +6819,8 @@ void SCH_IO_ALTIUM::ParseDesignator( const std::map<wxString, wxString>& aProper
 
     VECTOR2I position;
 
-    if( AltiumTextPosition( TEXT_KIND::SYMBOL_FIELD, elem.location + m_sheetOffset, elem.fontId,
-                            elem.justification, elem.orientation, position ) )
+    if( AltiumTextPosition( TEXT_KIND::SYMBOL_FIELD, elem.location + m_sheetOffset, elem.fontId, elem.justification,
+                            elem.orientation, position ) )
     {
         field->SetPosition( position );
     }
@@ -7134,8 +6886,8 @@ void SCH_IO_ALTIUM::ParseParameter( const std::map<wxString, wxString>& aPropert
 
     // TODO: fill in replacements from variant, sheet and project
     static const std::map<wxString, wxString> variableMap = {
-        { "COMMENT", "VALUE"        },
-        { "VALUE",   "ALTIUM_VALUE" },
+        { "COMMENT", "VALUE" },
+        { "VALUE", "ALTIUM_VALUE" },
     };
 
     wxString kicadText = AltiumSchSpecialStringsToKiCadVariables( elem.text, variableMap );
@@ -7148,10 +6900,7 @@ void SCH_IO_ALTIUM::ParseParameter( const std::map<wxString, wxString>& aPropert
         // an unset parameter still names a variable, which resolves to nothing
         if( kicadText == "*" )
         {
-            if( paramName != "SHEETNUMBER"
-                && paramName != "TITLE"
-                && paramName != "REVISION"
-                && paramName != "DATE"
+            if( paramName != "SHEETNUMBER" && paramName != "TITLE" && paramName != "REVISION" && paramName != "DATE"
                 && paramName != "COMPANYNAME" )
             {
                 m_unsetSheetParams.insert( paramName );
@@ -7183,7 +6932,7 @@ void SCH_IO_ALTIUM::ParseParameter( const std::map<wxString, wxString>& aPropert
         {
             // The document's date where the sheet has no Date of its own
             m_currentTitleBlock->SetDate( kicadText );
-            m_schematic->Project().GetTextVars()[ paramName ] = kicadText;
+            m_schematic->Project().GetTextVars()[paramName] = kicadText;
         }
         else if( paramName == "COMPANYNAME" )
         {
@@ -7191,7 +6940,7 @@ void SCH_IO_ALTIUM::ParseParameter( const std::map<wxString, wxString>& aPropert
         }
         else
         {
-            m_schematic->Project().GetTextVars()[ paramName ] = kicadText;
+            m_schematic->Project().GetTextVars()[paramName] = kicadText;
         }
     }
     else
@@ -7249,8 +6998,8 @@ void SCH_IO_ALTIUM::ParseParameter( const std::map<wxString, wxString>& aPropert
 
         VECTOR2I position;
 
-        if( AltiumTextPosition( TEXT_KIND::SYMBOL_FIELD, elem.location + m_sheetOffset, elem.fontId,
-                                elem.justification, elem.orientation, position ) )
+        if( AltiumTextPosition( TEXT_KIND::SYMBOL_FIELD, elem.location + m_sheetOffset, elem.fontId, elem.justification,
+                                elem.orientation, position ) )
         {
             field->SetPosition( position );
         }
@@ -7287,8 +7036,8 @@ void SCH_IO_ALTIUM::ParseLibParameter( const std::map<wxString, wxString>& aProp
 
     for( LIB_SYMBOL* libSymbol : aSymbol )
     {
-        SCH_FIELD*  field = nullptr;
-        wxString    upperName = elem.name.Upper();
+        SCH_FIELD* field = nullptr;
+        wxString   upperName = elem.name.Upper();
 
         if( upperName == "COMMENT" )
         {
@@ -7298,7 +7047,7 @@ void SCH_IO_ALTIUM::ParseLibParameter( const std::map<wxString, wxString>& aProp
         {
             wxString fieldNameStem = elem.name;
             wxString fieldName = fieldNameStem;
-            int disambiguate = 1;
+            int      disambiguate = 1;
 
             if( fieldName.IsEmpty() )
             {
@@ -7343,7 +7092,6 @@ void SCH_IO_ALTIUM::ParseLibParameter( const std::map<wxString, wxString>& aProp
             int size = schIUScale.MilsToIU( DEFAULT_TEXT_SIZE );
             field->SetTextSize( { size, size } );
         }
-
     }
 }
 
@@ -7357,7 +7105,7 @@ void SCH_IO_ALTIUM::ParseImplementationList( int aIndex, const std::map<wxString
 
 
 void SCH_IO_ALTIUM::ParseImplementation( const std::map<wxString, wxString>& aProperties,
-                                         std::vector<LIB_SYMBOL*>& aSymbol )
+                                         std::vector<LIB_SYMBOL*>&           aSymbol )
 {
     ASCH_IMPLEMENTATION elem( aProperties );
 
@@ -7403,9 +7151,9 @@ void SCH_IO_ALTIUM::ParseImplementation( const std::map<wxString, wxString>& aPr
 
     if( libSymbolIt == m_libSymbols.end() )
     {
-        m_errorMessages.emplace( wxString::Format( wxT( "Footprint's owner (%d) not found." ),
-                                                   implementationOwnerIt->second ),
-                                 RPT_SEVERITY_DEBUG );
+        m_errorMessages.emplace(
+                wxString::Format( wxT( "Footprint's owner (%d) not found." ), implementationOwnerIt->second ),
+                RPT_SEVERITY_DEBUG );
         return;
     }
 
@@ -7417,7 +7165,6 @@ void SCH_IO_ALTIUM::ParseImplementation( const std::map<wxString, wxString>& aPr
 
     symbol->SetFootprintFieldText( fpLibId.Format() );
 }
-
 
 
 std::vector<LIB_SYMBOL*> SCH_IO_ALTIUM::ParseLibComponent( const std::map<wxString, wxString>& aProperties )
@@ -7449,11 +7196,10 @@ std::vector<LIB_SYMBOL*> SCH_IO_ALTIUM::ParseLibComponent( const std::map<wxStri
 }
 
 
-CASE_INSENSITIVE_MAP<LIB_SYMBOL*>
-SCH_IO_ALTIUM::ParseLibFile( const ALTIUM_COMPOUND_FILE& aAltiumLibFile )
+CASE_INSENSITIVE_MAP<LIB_SYMBOL*> SCH_IO_ALTIUM::ParseLibFile( const ALTIUM_COMPOUND_FILE& aAltiumLibFile )
 {
     CASE_INSENSITIVE_MAP<LIB_SYMBOL*> ret;
-    std::vector<int> fontSizes;
+    std::vector<int>                  fontSizes;
     struct SYMBOL_PIN_FRAC
     {
         int x_frac;
@@ -7513,24 +7259,23 @@ SCH_IO_ALTIUM::ParseLibFile( const ALTIUM_COMPOUND_FILE& aAltiumLibFile )
 
         if( entry.m_pinsFrac )
         {
-            auto parse_binary_pin_frac =
-                    [&]( const std::string& binaryData ) -> std::map<wxString, wxString>
-                    {
-                        std::map<wxString, wxString> result;
-                        ALTIUM_COMPRESSED_READER     cmpreader( binaryData );
+            auto parse_binary_pin_frac = [&]( const std::string& binaryData ) -> std::map<wxString, wxString>
+            {
+                std::map<wxString, wxString> result;
+                ALTIUM_COMPRESSED_READER     cmpreader( binaryData );
 
-                        std::pair<int, std::string*> pinFracData = cmpreader.ReadCompressedString();
+                std::pair<int, std::string*> pinFracData = cmpreader.ReadCompressedString();
 
-                        ALTIUM_BINARY_READER binreader( *pinFracData.second );
-                        SYMBOL_PIN_FRAC      pinFrac;
+                ALTIUM_BINARY_READER binreader( *pinFracData.second );
+                SYMBOL_PIN_FRAC      pinFrac;
 
-                        pinFrac.x_frac = binreader.ReadInt32();
-                        pinFrac.y_frac = binreader.ReadInt32();
-                        pinFrac.len_frac = binreader.ReadInt32();
-                        pinFracs.insert( { pinFracData.first, pinFrac } );
+                pinFrac.x_frac = binreader.ReadInt32();
+                pinFrac.y_frac = binreader.ReadInt32();
+                pinFrac.len_frac = binreader.ReadInt32();
+                pinFracs.insert( { pinFracData.first, pinFrac } );
 
-                        return result;
-                    };
+                return result;
+            };
 
             ALTIUM_BINARY_PARSER reader( aAltiumLibFile, entry.m_pinsFrac );
 
@@ -7538,17 +7283,17 @@ SCH_IO_ALTIUM::ParseLibFile( const ALTIUM_COMPOUND_FILE& aAltiumLibFile )
                 reader.ReadProperties( parse_binary_pin_frac );
         }
 
-        ALTIUM_BINARY_PARSER reader( aAltiumLibFile, entry.m_symbol );
+        ALTIUM_BINARY_PARSER     reader( aAltiumLibFile, entry.m_symbol );
         std::vector<LIB_SYMBOL*> symbols;
-        int pin_index = 0;
+        int                      pin_index = 0;
 
         if( reader.GetRemainingBytes() <= 0 )
             THROW_IO_ERROR( "LibSymbol does not contain any data" );
 
         {
             std::map<wxString, wxString> properties = reader.ReadProperties();
-            int               recordId = ALTIUM_PROPS_UTILS::ReadInt( properties, "RECORD", 0 );
-            ALTIUM_SCH_RECORD record   = static_cast<ALTIUM_SCH_RECORD>( recordId );
+            int                          recordId = ALTIUM_PROPS_UTILS::ReadInt( properties, "RECORD", 0 );
+            ALTIUM_SCH_RECORD            record = static_cast<ALTIUM_SCH_RECORD>( recordId );
 
             if( record != ALTIUM_SCH_RECORD::COMPONENT )
                 THROW_IO_ERROR( "LibSymbol does not start with COMPONENT record" );
@@ -7556,56 +7301,55 @@ SCH_IO_ALTIUM::ParseLibFile( const ALTIUM_COMPOUND_FILE& aAltiumLibFile )
             symbols = ParseLibComponent( properties );
         }
 
-        auto handleBinaryPinLambda =
-                [&]( const std::string& binaryData ) -> std::map<wxString, wxString>
-                {
-                    std::map<wxString, wxString> result;
+        auto handleBinaryPinLambda = [&]( const std::string& binaryData ) -> std::map<wxString, wxString>
+        {
+            std::map<wxString, wxString> result;
 
-                    ALTIUM_BINARY_READER binreader( binaryData );
+            ALTIUM_BINARY_READER binreader( binaryData );
 
-                    int32_t recordId = binreader.ReadInt32();
+            int32_t recordId = binreader.ReadInt32();
 
-                    if( recordId != static_cast<int32_t>( ALTIUM_SCH_RECORD::PIN ) )
-                        THROW_IO_ERROR( "Binary record missing PIN record" );
+            if( recordId != static_cast<int32_t>( ALTIUM_SCH_RECORD::PIN ) )
+                THROW_IO_ERROR( "Binary record missing PIN record" );
 
-                    result["RECORD"] = wxString::Format( "%d", recordId );
-                    binreader.ReadByte(); // unknown
-                    result["OWNERPARTID"] = wxString::Format( "%d",  binreader.ReadInt16() );
-                    result["OWNERPARTDISPLAYMODE"] = wxString::Format( "%d",  binreader.ReadByte() );
-                    result["SYMBOL_INNEREDGE"] = wxString::Format( "%d",  binreader.ReadByte() );
-                    result["SYMBOL_OUTEREDGE"] = wxString::Format( "%d",  binreader.ReadByte() );
-                    result["SYMBOL_INNER"] = wxString::Format( "%d",  binreader.ReadByte() );
-                    result["SYMBOL_OUTER"] = wxString::Format( "%d",  binreader.ReadByte() );
-                    result["TEXT"] = binreader.ReadShortPascalString();
-                    binreader.ReadByte(); // unknown
-                    result["ELECTRICAL"] = wxString::Format( "%d",  binreader.ReadByte() );
-                    result["PINCONGLOMERATE"] = wxString::Format( "%d",  binreader.ReadByte() );
-                    result["PINLENGTH"] = wxString::Format( "%d",  binreader.ReadInt16() );
-                    result["LOCATION.X"] = wxString::Format( "%d",  binreader.ReadInt16() );
-                    result["LOCATION.Y"] = wxString::Format( "%d",  binreader.ReadInt16() );
-                    result["COLOR"] = wxString::Format( "%d",  binreader.ReadInt32() );
-                    result["NAME"] = binreader.ReadShortPascalString();
-                    result["DESIGNATOR"] = binreader.ReadShortPascalString();
-                    result["SWAPIDGROUP"] = binreader.ReadShortPascalString();
+            result["RECORD"] = wxString::Format( "%d", recordId );
+            binreader.ReadByte(); // unknown
+            result["OWNERPARTID"] = wxString::Format( "%d", binreader.ReadInt16() );
+            result["OWNERPARTDISPLAYMODE"] = wxString::Format( "%d", binreader.ReadByte() );
+            result["SYMBOL_INNEREDGE"] = wxString::Format( "%d", binreader.ReadByte() );
+            result["SYMBOL_OUTEREDGE"] = wxString::Format( "%d", binreader.ReadByte() );
+            result["SYMBOL_INNER"] = wxString::Format( "%d", binreader.ReadByte() );
+            result["SYMBOL_OUTER"] = wxString::Format( "%d", binreader.ReadByte() );
+            result["TEXT"] = binreader.ReadShortPascalString();
+            binreader.ReadByte(); // unknown
+            result["ELECTRICAL"] = wxString::Format( "%d", binreader.ReadByte() );
+            result["PINCONGLOMERATE"] = wxString::Format( "%d", binreader.ReadByte() );
+            result["PINLENGTH"] = wxString::Format( "%d", binreader.ReadInt16() );
+            result["LOCATION.X"] = wxString::Format( "%d", binreader.ReadInt16() );
+            result["LOCATION.Y"] = wxString::Format( "%d", binreader.ReadInt16() );
+            result["COLOR"] = wxString::Format( "%d", binreader.ReadInt32() );
+            result["NAME"] = binreader.ReadShortPascalString();
+            result["DESIGNATOR"] = binreader.ReadShortPascalString();
+            result["SWAPIDGROUP"] = binreader.ReadShortPascalString();
 
-                    if( auto it = pinFracs.find( pin_index ); it != pinFracs.end() )
-                    {
-                        result["LOCATION.X_FRAC"] = wxString::Format( "%d", it->second.x_frac );
-                        result["LOCATION.Y_FRAC"] = wxString::Format( "%d", it->second.y_frac );
-                        result["PINLENGTH_FRAC"] = wxString::Format( "%d", it->second.len_frac );
-                    }
+            if( auto it = pinFracs.find( pin_index ); it != pinFracs.end() )
+            {
+                result["LOCATION.X_FRAC"] = wxString::Format( "%d", it->second.x_frac );
+                result["LOCATION.Y_FRAC"] = wxString::Format( "%d", it->second.y_frac );
+                result["PINLENGTH_FRAC"] = wxString::Format( "%d", it->second.len_frac );
+            }
 
-                    std::string partSeq = binreader.ReadShortPascalString(); // This is 'part|&|seq'
-                    std::vector<std::string> partSeqSplit = split( partSeq, "|" );
+            std::string              partSeq = binreader.ReadShortPascalString(); // This is 'part|&|seq'
+            std::vector<std::string> partSeqSplit = split( partSeq, "|" );
 
-                    if( partSeqSplit.size() == 3 )
-                    {
-                        result["PART"] = partSeqSplit[0];
-                        result["SEQ"] = partSeqSplit[2];
-                    }
+            if( partSeqSplit.size() == 3 )
+            {
+                result["PART"] = partSeqSplit[0];
+                result["SEQ"] = partSeqSplit[2];
+            }
 
-                    return result;
-                };
+            return result;
+        };
 
         while( reader.GetRemainingBytes() > 0 )
         {
@@ -7615,7 +7359,7 @@ SCH_IO_ALTIUM::ParseLibFile( const ALTIUM_COMPOUND_FILE& aAltiumLibFile )
                 continue;
 
             int               recordId = ALTIUM_PROPS_UTILS::ReadInt( properties, "RECORD", 0 );
-            ALTIUM_SCH_RECORD record   = static_cast<ALTIUM_SCH_RECORD>( recordId );
+            ALTIUM_SCH_RECORD record = static_cast<ALTIUM_SCH_RECORD>( recordId );
 
             switch( record )
             {
@@ -7624,28 +7368,26 @@ SCH_IO_ALTIUM::ParseLibFile( const ALTIUM_COMPOUND_FILE& aAltiumLibFile )
                 pin_index++;
                 break;
 
-            case ALTIUM_SCH_RECORD::LABEL:           ParseLabel( properties, symbols, fontSizes );         break;
-            case ALTIUM_SCH_RECORD::BEZIER:          ParseBezier( properties, symbols );                   break;
-            case ALTIUM_SCH_RECORD::POLYLINE:        ParsePolyline( properties, symbols );                 break;
-            case ALTIUM_SCH_RECORD::POLYGON:         ParsePolygon( properties, symbols );                  break;
-            case ALTIUM_SCH_RECORD::ELLIPSE:         ParseEllipse( properties, symbols );                  break;
-            case ALTIUM_SCH_RECORD::PIECHART:        ParsePieChart( properties, symbols );                 break;
-            case ALTIUM_SCH_RECORD::ROUND_RECTANGLE: ParseRoundRectangle( properties, symbols );           break;
-            case ALTIUM_SCH_RECORD::ELLIPTICAL_ARC:  ParseEllipticalArc( properties, symbols );            break;
-            case ALTIUM_SCH_RECORD::ARC:             ParseArc( properties, symbols );                      break;
-            case ALTIUM_SCH_RECORD::LINE:            ParseLine( properties, symbols );                     break;
-            case ALTIUM_SCH_RECORD::RECTANGLE:       ParseRectangle( properties, symbols );                break;
-            case ALTIUM_SCH_RECORD::DESIGNATOR:      ParseLibDesignator( properties, symbols, fontSizes ); break;
-            case ALTIUM_SCH_RECORD::PARAMETER:       ParseLibParameter( properties, symbols, fontSizes );  break;
-            case ALTIUM_SCH_RECORD::TEXT_FRAME:      ParseTextFrame( properties, symbols, fontSizes );     break;
-            case ALTIUM_SCH_RECORD::IMPLEMENTATION:  ParseImplementation( properties, symbols );           break;
+            case ALTIUM_SCH_RECORD::LABEL: ParseLabel( properties, symbols, fontSizes ); break;
+            case ALTIUM_SCH_RECORD::BEZIER: ParseBezier( properties, symbols ); break;
+            case ALTIUM_SCH_RECORD::POLYLINE: ParsePolyline( properties, symbols ); break;
+            case ALTIUM_SCH_RECORD::POLYGON: ParsePolygon( properties, symbols ); break;
+            case ALTIUM_SCH_RECORD::ELLIPSE: ParseEllipse( properties, symbols ); break;
+            case ALTIUM_SCH_RECORD::PIECHART: ParsePieChart( properties, symbols ); break;
+            case ALTIUM_SCH_RECORD::ROUND_RECTANGLE: ParseRoundRectangle( properties, symbols ); break;
+            case ALTIUM_SCH_RECORD::ELLIPTICAL_ARC: ParseEllipticalArc( properties, symbols ); break;
+            case ALTIUM_SCH_RECORD::ARC: ParseArc( properties, symbols ); break;
+            case ALTIUM_SCH_RECORD::LINE: ParseLine( properties, symbols ); break;
+            case ALTIUM_SCH_RECORD::RECTANGLE: ParseRectangle( properties, symbols ); break;
+            case ALTIUM_SCH_RECORD::DESIGNATOR: ParseLibDesignator( properties, symbols, fontSizes ); break;
+            case ALTIUM_SCH_RECORD::PARAMETER: ParseLibParameter( properties, symbols, fontSizes ); break;
+            case ALTIUM_SCH_RECORD::TEXT_FRAME: ParseTextFrame( properties, symbols, fontSizes ); break;
+            case ALTIUM_SCH_RECORD::IMPLEMENTATION: ParseImplementation( properties, symbols ); break;
 
-            case ALTIUM_SCH_RECORD::IMPL_PARAMS:
-                break;
+            case ALTIUM_SCH_RECORD::IMPL_PARAMS: break;
 
             case ALTIUM_SCH_RECORD::MAP_DEFINER:
-            case ALTIUM_SCH_RECORD::MAP_DEFINER_LIST:
-                break;
+            case ALTIUM_SCH_RECORD::MAP_DEFINER_LIST: break;
 
             case ALTIUM_SCH_RECORD::IEEE_SYMBOL:
                 // TODO: add support for these.  They are just drawn symbols, so we can probably hardcode
@@ -7661,9 +7403,8 @@ SCH_IO_ALTIUM::ParseLibFile( const ALTIUM_COMPOUND_FILE& aAltiumLibFile )
 
             default:
                 m_errorMessages.emplace( wxString::Format( _( "Unknown or unexpected record id %d found in %s." ),
-                                                           recordId,
-                                                           symbols[0]->GetName() ),
-                                    RPT_SEVERITY_ERROR );
+                                                           recordId, symbols[0]->GetName() ),
+                                         RPT_SEVERITY_ERROR );
                 break;
             }
         }
@@ -7796,7 +7537,7 @@ long long SCH_IO_ALTIUM::getLibraryTimestamp( const wxString& aLibraryPath ) con
 }
 
 
-void SCH_IO_ALTIUM::ensureLoadedLibrary( const wxString& aLibraryPath,
+void SCH_IO_ALTIUM::ensureLoadedLibrary( const wxString&                    aLibraryPath,
                                          const std::map<std::string, UTF8>* aProperties [[maybe_unused]] )
 {
     // Suppress font substitution warnings (RAII - automatically restored on scope exit)
@@ -7877,8 +7618,7 @@ void SCH_IO_ALTIUM::ensureLoadedLibrary( const wxString& aLibraryPath,
 }
 
 
-void SCH_IO_ALTIUM::ParseLibHeader( const ALTIUM_COMPOUND_FILE& aAltiumSchFile,
-                                    std::vector<int>& aFontSizes )
+void SCH_IO_ALTIUM::ParseLibHeader( const ALTIUM_COMPOUND_FILE& aAltiumSchFile, std::vector<int>& aFontSizes )
 {
     const CFB::COMPOUND_FILE_ENTRY* file = aAltiumSchFile.FindStream( { "FileHeader" } );
 
@@ -7930,14 +7670,12 @@ void SCH_IO_ALTIUM::ParseLibHeader( const ALTIUM_COMPOUND_FILE& aAltiumSchFile,
 }
 
 
-void SCH_IO_ALTIUM::doEnumerateSymbolLib( const wxString& aLibraryPath,
-                                          const std::map<std::string, UTF8>* aProperties,
-                                          std::function<void(const wxString&, LIB_SYMBOL*)> aInserter )
+void SCH_IO_ALTIUM::doEnumerateSymbolLib( const wxString& aLibraryPath, const std::map<std::string, UTF8>* aProperties,
+                                          std::function<void( const wxString&, LIB_SYMBOL* )> aInserter )
 {
     ensureLoadedLibrary( aLibraryPath, aProperties );
 
-    bool powerSymbolsOnly = ( aProperties &&
-                              aProperties->contains( SYMBOL_LIBRARY_ADAPTER::PropPowerSymsOnly ) );
+    bool powerSymbolsOnly = ( aProperties && aProperties->contains( SYMBOL_LIBRARY_ADAPTER::PropPowerSymsOnly ) );
 
     auto it = m_libCache.find( aLibraryPath );
 
@@ -7965,8 +7703,7 @@ void SCH_IO_ALTIUM::EnumerateSymbolLib( wxArrayString& aSymbolNameList, const wx
 }
 
 
-void SCH_IO_ALTIUM::EnumerateSymbolLib( std::vector<LIB_SYMBOL*>& aSymbolList,
-                                        const wxString& aLibraryPath,
+void SCH_IO_ALTIUM::EnumerateSymbolLib( std::vector<LIB_SYMBOL*>& aSymbolList, const wxString& aLibraryPath,
                                         const std::map<std::string, UTF8>* aProperties )
 {
     doEnumerateSymbolLib( aLibraryPath, aProperties,

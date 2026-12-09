@@ -29,8 +29,7 @@ class CVPCB_MAINFRAME;
 class COMPONENT;
 class FOOTPRINT_LIST;
 
-#define LISTBOX_STYLE     ( wxBORDER_NONE | wxLC_NO_HEADER | wxLC_REPORT | wxLC_VIRTUAL | \
-                            wxVSCROLL | wxHSCROLL )
+#define LISTBOX_STYLE ( wxBORDER_NONE | wxLC_NO_HEADER | wxLC_REPORT | wxLC_VIRTUAL | wxVSCROLL | wxHSCROLL )
 
 /**
  * Base class to display symbol and footprint lists.
@@ -38,8 +37,7 @@ class FOOTPRINT_LIST;
 class ITEMS_LISTBOX_BASE : public wxListView
 {
 public:
-    ITEMS_LISTBOX_BASE( CVPCB_MAINFRAME* aParent, wxWindowID aId,
-                        const wxPoint& aLocation = wxDefaultPosition,
+    ITEMS_LISTBOX_BASE( CVPCB_MAINFRAME* aParent, wxWindowID aId, const wxPoint& aLocation = wxDefaultPosition,
                         const wxSize& aSize = wxDefaultSize, long aStyle = 0 );
 
     virtual ~ITEMS_LISTBOX_BASE() = default;
@@ -80,7 +78,7 @@ protected:
     bool m_isClosing;
 
 private:
-    int  m_columnWidth;
+    int m_columnWidth;
 };
 
 
@@ -91,21 +89,21 @@ public:
      * Filter setting constants. The filter type is a bitwise OR of these flags,
      * and only footprints matching all selected filter types are shown.
      */
-    enum FP_FILTER_T: int
+    enum FP_FILTER_T : int
     {
-        UNFILTERED_FP_LIST                = 0,
+        UNFILTERED_FP_LIST = 0,
         FILTERING_BY_COMPONENT_FP_FILTERS = 0x0001,
-        FILTERING_BY_PIN_COUNT            = 0x0002,
-        FILTERING_BY_LIBRARY              = 0x0004
+        FILTERING_BY_PIN_COUNT = 0x0002,
+        FILTERING_BY_LIBRARY = 0x0004
     };
 
     FOOTPRINTS_LISTBOX( CVPCB_MAINFRAME* parent, wxWindowID id );
     virtual ~FOOTPRINTS_LISTBOX() = default;
 
-    int      GetCount();
-    void     SetSelection( int aIndex, bool aState = true );
-    void     SetSelectedFootprint( const LIB_ID& aFPID );
-    void     SetString( unsigned linecount, const wxString& text );
+    int  GetCount();
+    void SetSelection( int aIndex, bool aState = true );
+    void SetSelectedFootprint( const LIB_ID& aFPID );
+    void SetString( unsigned linecount, const wxString& text );
 
     /**
      * Populate the wxListCtrl with the footprints from \a aList that meet the filter
@@ -118,8 +116,8 @@ public:
      * @param aFootPrintFilterPattern is the filter used to filter list by names.
      * @param aFilterType defines the criteria to filter \a aList.
      */
-    void     SetFootprints( FOOTPRINT_LIST& aList, const wxString& aLibName, COMPONENT* aComponent,
-                            const wxString& aFootPrintFilterPattern, int aFilterType );
+    void SetFootprints( FOOTPRINT_LIST& aList, const wxString& aLibName, COMPONENT* aComponent,
+                        const wxString& aFootPrintFilterPattern, int aFilterType );
 
     wxString GetSelectedFootprint();
 
@@ -130,14 +128,14 @@ public:
     wxString OnGetItemText( long item, long column ) const override;
 
     // Events functions:
-    void     OnLeftClick( wxListEvent& event );
-    void     OnLeftDClick( wxListEvent& event );
-    void     OnChar( wxKeyEvent& event );
+    void OnLeftClick( wxListEvent& event );
+    void OnLeftDClick( wxListEvent& event );
+    void OnChar( wxKeyEvent& event );
 
     DECLARE_EVENT_TABLE()
 
 private:
-    wxArrayString  m_footprintList;
+    wxArrayString m_footprintList;
 };
 
 
@@ -147,17 +145,17 @@ public:
     LIBRARY_LISTBOX( CVPCB_MAINFRAME* parent, wxWindowID id );
     virtual ~LIBRARY_LISTBOX() = default;
 
-    int      GetCount();
-    void     SetSelection( int index, bool State = true );
-    void     SetString( unsigned linecount, const wxString& text );
-    void     AppendLine( const wxString& text );
-    void     Finish();
-    void     ClearList();
+    int  GetCount();
+    void SetSelection( int index, bool State = true );
+    void SetString( unsigned linecount, const wxString& text );
+    void AppendLine( const wxString& text );
+    void Finish();
+    void ClearList();
 
     wxString GetSelectedLibrary();
     wxString OnGetItemText( long item, long column ) const override;
 
-    void     OnSelectLibrary( wxListEvent& event );
+    void OnSelectLibrary( wxListEvent& event );
 
     /**
      * Called on a key press.
@@ -170,12 +168,12 @@ public:
      * here.  Furthermore the footprint name is not at the beginning of displayed lines
      * (the first word is the line number).
      */
-    void     OnChar( wxKeyEvent& event );
+    void OnChar( wxKeyEvent& event );
 
     DECLARE_EVENT_TABLE()
 
 private:
-    wxArrayString  m_libraryList;
+    wxArrayString m_libraryList;
 };
 
 
@@ -185,24 +183,24 @@ public:
     SYMBOLS_LISTBOX( CVPCB_MAINFRAME* parent, wxWindowID id );
     virtual ~SYMBOLS_LISTBOX() = default;
 
-    void     Clear();
-    int      GetCount();
+    void Clear();
+    int  GetCount();
 
     /**
      * This overloaded function MUST be provided for the wxLC_VIRTUAL mode
      * because real data is not handled by #ITEMS_LISTBOX_BASE.
      */
-    wxString OnGetItemText( long item, long column ) const override;
-    wxListItemAttr* OnGetItemAttr( long item) const override;
+    wxString        OnGetItemText( long item, long column ) const override;
+    wxListItemAttr* OnGetItemAttr( long item ) const override;
 
     /*
      * Enable or disable an item
      */
-    void     SetSelection( int index, bool State = true );
-    void     SetString( unsigned linecount, const wxString& text );
-    void     AppendLine( const wxString& text );
-    void     AppendWarning( int index );
-    void     RemoveWarning( int index );
+    void SetSelection( int index, bool State = true );
+    void SetString( unsigned linecount, const wxString& text );
+    void AppendLine( const wxString& text );
+    void AppendWarning( int index );
+    void RemoveWarning( int index );
 
     // Events functions:
 
@@ -217,14 +215,14 @@ public:
      * here.  Furthermore the reference of components is not at the beginning of displayed
      * lines (the first word is the line number).
      */
-    void     OnChar( wxKeyEvent& event );
+    void OnChar( wxKeyEvent& event );
 
-    void     OnSelectComponent( wxListEvent& event );
+    void OnSelectComponent( wxListEvent& event );
 
     DECLARE_EVENT_TABLE()
 
 public:
-    wxArrayString                   m_SymbolList;
+    wxArrayString m_SymbolList;
 
 private:
     std::vector<long>               m_symbolWarning;
@@ -232,4 +230,4 @@ private:
 };
 
 
-#endif  //#ifndef LISTBOXES_H
+#endif //#ifndef LISTBOXES_H

@@ -30,9 +30,8 @@ DRILL_SYMBOL_PROFILE::DRILL_SYMBOL_PROFILE() :
         m_symbolWidth( pcbIUScale.mmToIU( 0.15 ) ),
         m_freezeAssignments( true )
 {
-    m_groupBy = { DRILL_GROUP_KEY::SIZE_GRP,  DRILL_GROUP_KEY::SLOT,
-                  DRILL_GROUP_KEY::PLATING, DRILL_GROUP_KEY::SPAN,
-                  DRILL_GROUP_KEY::OPERATION, DRILL_GROUP_KEY::POST_MACHINING };
+    m_groupBy = { DRILL_GROUP_KEY::SIZE_GRP, DRILL_GROUP_KEY::SLOT,      DRILL_GROUP_KEY::PLATING,
+                  DRILL_GROUP_KEY::SPAN,     DRILL_GROUP_KEY::OPERATION, DRILL_GROUP_KEY::POST_MACHINING };
 }
 
 
@@ -53,8 +52,7 @@ const DRILL_SYMBOL_ASSIGNMENT* DRILL_SYMBOL_PROFILE::GetAssignment( const std::s
 }
 
 
-void DRILL_SYMBOL_PROFILE::SetAssignment( const std::string& aKey,
-                                          const DRILL_SYMBOL_ASSIGNMENT& aAssignment )
+void DRILL_SYMBOL_PROFILE::SetAssignment( const std::string& aKey, const DRILL_SYMBOL_ASSIGNMENT& aAssignment )
 {
     m_assignments[aKey] = aAssignment;
 }
@@ -69,8 +67,7 @@ std::string DRILL_SYMBOL_PROFILE::GroupKeyString( const DRILL_OPERATION& aOperat
 
     if( IsGroupedBy( DRILL_GROUP_KEY::SLOT ) )
     {
-        key += aOperation.m_IsSlot ? fmt::format( "|s{}x{}", aOperation.m_SizeXY.x, aOperation.m_SizeXY.y )
-                                   : "|s-";
+        key += aOperation.m_IsSlot ? fmt::format( "|s{}x{}", aOperation.m_SizeXY.x, aOperation.m_SizeXY.y ) : "|s-";
 
         // A rectangle and an oval slot of one size are different holes
         if( aOperation.m_IsRectangle )
@@ -95,11 +92,10 @@ std::string DRILL_SYMBOL_PROFILE::GroupKeyString( const DRILL_OPERATION& aOperat
 
     if( IsGroupedBy( DRILL_GROUP_KEY::PROTECTION ) )
     {
-        key += fmt::format( "|r{}{}{}{}{}{}{}{}", aOperation.m_Filled ? 1 : 0,
-                            aOperation.m_Capped ? 1 : 0, aOperation.m_TopCovered ? 1 : 0,
-                            aOperation.m_BottomCovered ? 1 : 0, aOperation.m_TopPlugged ? 1 : 0,
-                            aOperation.m_BottomPlugged ? 1 : 0, aOperation.m_TopTented ? 1 : 0,
-                            aOperation.m_BottomTented ? 1 : 0 );
+        key += fmt::format( "|r{}{}{}{}{}{}{}{}", aOperation.m_Filled ? 1 : 0, aOperation.m_Capped ? 1 : 0,
+                            aOperation.m_TopCovered ? 1 : 0, aOperation.m_BottomCovered ? 1 : 0,
+                            aOperation.m_TopPlugged ? 1 : 0, aOperation.m_BottomPlugged ? 1 : 0,
+                            aOperation.m_TopTented ? 1 : 0, aOperation.m_BottomTented ? 1 : 0 );
     }
 
     if( IsGroupedBy( DRILL_GROUP_KEY::POST_MACHINING ) )
@@ -107,10 +103,8 @@ std::string DRILL_SYMBOL_PROFILE::GroupKeyString( const DRILL_OPERATION& aOperat
         const DRILL_POST_MACHINING& front = aOperation.m_FrontPostMachining;
         const DRILL_POST_MACHINING& back = aOperation.m_BackPostMachining;
 
-        key += fmt::format( "|m{}:{}:{}:{}/{}:{}:{}:{}", static_cast<int>( front.m_Mode ),
-                            front.m_Size, front.m_Depth, front.m_Angle,
-                            static_cast<int>( back.m_Mode ), back.m_Size, back.m_Depth,
-                            back.m_Angle );
+        key += fmt::format( "|m{}:{}:{}:{}/{}:{}:{}:{}", static_cast<int>( front.m_Mode ), front.m_Size, front.m_Depth,
+                            front.m_Angle, static_cast<int>( back.m_Mode ), back.m_Size, back.m_Depth, back.m_Angle );
     }
 
     return key;
@@ -121,12 +115,11 @@ uint64_t DRILL_SYMBOL_PROFILE::Fingerprint() const
 {
     uint64_t hash = 1469598103934665603ULL;
 
-    auto mix =
-            [&]( uint64_t aValue )
-            {
-                hash ^= aValue;
-                hash *= 1099511628211ULL;
-            };
+    auto mix = [&]( uint64_t aValue )
+    {
+        hash ^= aValue;
+        hash *= 1099511628211ULL;
+    };
 
     for( DRILL_GROUP_KEY key : m_groupBy )
         mix( static_cast<uint64_t>( key ) );
@@ -163,9 +156,8 @@ uint64_t DRILL_SYMBOL_PROFILE::Fingerprint() const
 
 bool DRILL_SYMBOL_PROFILE::operator==( const DRILL_SYMBOL_PROFILE& aOther ) const
 {
-    if( m_name != aOther.m_name || m_groupBy != aOther.m_groupBy
-        || m_markPolicy != aOther.m_markPolicy || m_symbolSize != aOther.m_symbolSize
-        || m_symbolWidth != aOther.m_symbolWidth
+    if( m_name != aOther.m_name || m_groupBy != aOther.m_groupBy || m_markPolicy != aOther.m_markPolicy
+        || m_symbolSize != aOther.m_symbolSize || m_symbolWidth != aOther.m_symbolWidth
         || m_freezeAssignments != aOther.m_freezeAssignments )
     {
         return false;
@@ -178,10 +170,8 @@ bool DRILL_SYMBOL_PROFILE::operator==( const DRILL_SYMBOL_PROFILE& aOther ) cons
     {
         const DRILL_SYMBOL_ASSIGNMENT* other = aOther.GetAssignment( key );
 
-        if( !other || other->m_MarkMode != assignment.m_MarkMode
-            || other->m_ShapeIndex != assignment.m_ShapeIndex
-            || other->m_Letter != assignment.m_Letter
-            || other->m_Description != assignment.m_Description )
+        if( !other || other->m_MarkMode != assignment.m_MarkMode || other->m_ShapeIndex != assignment.m_ShapeIndex
+            || other->m_Letter != assignment.m_Letter || other->m_Description != assignment.m_Description )
         {
             return false;
         }
@@ -200,14 +190,10 @@ struct TOKEN_MAP
 };
 
 const TOKEN_MAP groupKeyTokens[] = {
-    { "size", (int) DRILL_GROUP_KEY::SIZE_GRP },
-    { "slot", (int) DRILL_GROUP_KEY::SLOT },
-    { "plating", (int) DRILL_GROUP_KEY::PLATING },
-    { "span", (int) DRILL_GROUP_KEY::SPAN },
-    { "operation", (int) DRILL_GROUP_KEY::OPERATION },
-    { "hole_function", (int) DRILL_GROUP_KEY::HOLE_FUNCTION },
-    { "protection", (int) DRILL_GROUP_KEY::PROTECTION },
-    { "post_machining", (int) DRILL_GROUP_KEY::POST_MACHINING },
+    { "size", (int) DRILL_GROUP_KEY::SIZE_GRP },         { "slot", (int) DRILL_GROUP_KEY::SLOT },
+    { "plating", (int) DRILL_GROUP_KEY::PLATING },       { "span", (int) DRILL_GROUP_KEY::SPAN },
+    { "operation", (int) DRILL_GROUP_KEY::OPERATION },   { "hole_function", (int) DRILL_GROUP_KEY::HOLE_FUNCTION },
+    { "protection", (int) DRILL_GROUP_KEY::PROTECTION }, { "post_machining", (int) DRILL_GROUP_KEY::POST_MACHINING },
 };
 
 const TOKEN_MAP markPolicyTokens[] = {

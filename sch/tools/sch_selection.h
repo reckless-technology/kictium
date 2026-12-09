@@ -44,10 +44,10 @@ public:
 
     BOX2I GetBoundingBox() const override;
 
-    void SetScreen( SCH_SCREEN* aScreen ) { m_screen = aScreen; }
+    void        SetScreen( SCH_SCREEN* aScreen ) { m_screen = aScreen; }
     SCH_SCREEN* GetScreen() { return m_screen; }
 
     const std::vector<KIGFX::VIEW_ITEM*> updateDrawList() const override;
 };
 
-#endif  //  SCH_SELECTION_H
+#endif //  SCH_SELECTION_H

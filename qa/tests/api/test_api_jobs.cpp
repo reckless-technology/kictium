@@ -231,9 +231,9 @@ static bool pngDimensions( const wxString& aPath, uint32_t& aWidth, uint32_t& aH
     auto readBE32 = []( const char* aBytes )
     {
         return ( static_cast<uint32_t>( static_cast<unsigned char>( aBytes[0] ) ) << 24 )
-             | ( static_cast<uint32_t>( static_cast<unsigned char>( aBytes[1] ) ) << 16 )
-             | ( static_cast<uint32_t>( static_cast<unsigned char>( aBytes[2] ) ) << 8 )
-             | ( static_cast<uint32_t>( static_cast<unsigned char>( aBytes[3] ) ) );
+               | ( static_cast<uint32_t>( static_cast<unsigned char>( aBytes[1] ) ) << 16 )
+               | ( static_cast<uint32_t>( static_cast<unsigned char>( aBytes[2] ) ) << 8 )
+               | ( static_cast<uint32_t>( static_cast<unsigned char>( aBytes[3] ) ) );
     };
 
     aWidth = readBE32( ihdr + 8 );
@@ -269,8 +269,7 @@ BOOST_FIXTURE_TEST_CASE( ExportSchematicPng, API_SERVER_E2E_FIXTURE )
         request.set_dpi( 150 );
 
         kiapi::common::types::RunJobResponse response;
-        BOOST_REQUIRE_MESSAGE( Client().RunJob( request, &response ),
-                               "RunJob failed: " + Client().LastError() );
+        BOOST_REQUIRE_MESSAGE( Client().RunJob( request, &response ), "RunJob failed: " + Client().LastError() );
 
         BOOST_REQUIRE_MESSAGE( response.status() == kiapi::common::types::JS_SUCCESS,
                                "Job failed: " + wxString::FromUTF8( response.message() ) );
@@ -307,8 +306,7 @@ BOOST_FIXTURE_TEST_CASE( ExportSchematicPng, API_SERVER_E2E_FIXTURE )
 
         BOOST_REQUIRE_MESSAGE( response.status() == kiapi::common::types::JS_SUCCESS,
                                "Single-sheet job failed: " + wxString::FromUTF8( response.message() ) );
-        BOOST_REQUIRE_MESSAGE( response.output_path_size() > 0,
-                               "Single-sheet job returned no output paths" );
+        BOOST_REQUIRE_MESSAGE( response.output_path_size() > 0, "Single-sheet job returned no output paths" );
 
         wxString generatedPath = wxString::FromUTF8( response.output_path( 0 ) );
         BOOST_REQUIRE_MESSAGE( wxFileName::FileExists( generatedPath ),
@@ -335,8 +333,7 @@ BOOST_FIXTURE_TEST_CASE( ExportSchematicPng, API_SERVER_E2E_FIXTURE )
         request.set_dpi( 10 );
 
         kiapi::common::types::RunJobResponse response;
-        BOOST_CHECK_MESSAGE( !Client().RunJob( request, &response ),
-                             "Out-of-range dpi was not rejected" );
+        BOOST_CHECK_MESSAGE( !Client().RunJob( request, &response ), "Out-of-range dpi was not rejected" );
     }
 
     // --- Omitted dpi falls back to the GUI default (300)
@@ -353,15 +350,13 @@ BOOST_FIXTURE_TEST_CASE( ExportSchematicPng, API_SERVER_E2E_FIXTURE )
                                "Default-dpi RunJob failed: " + Client().LastError() );
         BOOST_REQUIRE_MESSAGE( response.status() == kiapi::common::types::JS_SUCCESS,
                                "Default-dpi job failed: " + wxString::FromUTF8( response.message() ) );
-        BOOST_REQUIRE_MESSAGE( response.output_path_size() > 0,
-                               "Default-dpi job returned no output paths" );
+        BOOST_REQUIRE_MESSAGE( response.output_path_size() > 0, "Default-dpi job returned no output paths" );
 
         uint32_t width = 0, height = 0;
         wxString generatedPath = wxString::FromUTF8( response.output_path( 0 ) );
         BOOST_REQUIRE_MESSAGE( pngDimensions( generatedPath, width, height ),
                                "Generated file is not a valid PNG: " + generatedPath );
-        BOOST_CHECK_MESSAGE( width >= 3500 && width <= 3516,
-                             "Default dpi should be 300; got width " << width );
+        BOOST_CHECK_MESSAGE( width >= 3500 && width <= 3516, "Default dpi should be 300; got width " << width );
     }
 }
 
@@ -528,8 +523,7 @@ BOOST_FIXTURE_TEST_CASE( ExportBoardPng, API_SERVER_E2E_FIXTURE )
         request.set_dpi( 150 );
 
         kiapi::common::types::RunJobResponse response;
-        BOOST_REQUIRE_MESSAGE( Client().RunJob( request, &response ),
-                               "RunJob failed: " + Client().LastError() );
+        BOOST_REQUIRE_MESSAGE( Client().RunJob( request, &response ), "RunJob failed: " + Client().LastError() );
 
         BOOST_REQUIRE_MESSAGE( response.status() == kiapi::common::types::JS_SUCCESS,
                                "Job failed: " + wxString::FromUTF8( response.message() ) );
@@ -565,8 +559,7 @@ BOOST_FIXTURE_TEST_CASE( ExportBoardPng, API_SERVER_E2E_FIXTURE )
 
         BOOST_REQUIRE_MESSAGE( response.status() == kiapi::common::types::JS_SUCCESS,
                                "Single-mode job failed: " + wxString::FromUTF8( response.message() ) );
-        BOOST_REQUIRE_MESSAGE( response.output_path_size() > 0,
-                               "Single-mode job returned no output paths" );
+        BOOST_REQUIRE_MESSAGE( response.output_path_size() > 0, "Single-mode job returned no output paths" );
 
         wxString generatedPath = wxString::FromUTF8( response.output_path( 0 ) );
         BOOST_REQUIRE_MESSAGE( wxFileName::FileExists( generatedPath ),
@@ -830,8 +823,7 @@ BOOST_FIXTURE_TEST_CASE( ImportSpecctraSession, API_SERVER_E2E_FIXTURE )
     BOOST_REQUIRE_MESSAGE( response.message().UnpackTo( &importResponse ),
                            "Failed to unpack ImportSpecctraSessionResponse" );
     BOOST_CHECK_EQUAL( importResponse.skipped_count(), 0 );
-    BOOST_CHECK_MESSAGE( importResponse.report().empty(), "Unexpected importer report: "
-                           + importResponse.report() );
+    BOOST_CHECK_MESSAGE( importResponse.report().empty(), "Unexpected importer report: " + importResponse.report() );
 
     // The session replaces all unlocked board routes with the routed session contents
     int traceCountAfter = 0;

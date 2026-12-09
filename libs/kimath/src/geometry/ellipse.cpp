@@ -23,9 +23,8 @@
 
 
 template <typename NumericType>
-ELLIPSE<NumericType>::ELLIPSE( const VECTOR2<NumericType>& aCenter, NumericType aMajorRadius,
-                               NumericType aMinorRadius, EDA_ANGLE aRotation, EDA_ANGLE aStartAngle,
-                               EDA_ANGLE aEndAngle ) :
+ELLIPSE<NumericType>::ELLIPSE( const VECTOR2<NumericType>& aCenter, NumericType aMajorRadius, NumericType aMinorRadius,
+                               EDA_ANGLE aRotation, EDA_ANGLE aStartAngle, EDA_ANGLE aEndAngle ) :
         Center( aCenter ),
         MajorRadius( aMajorRadius ),
         MinorRadius( aMinorRadius ),
@@ -37,8 +36,7 @@ ELLIPSE<NumericType>::ELLIPSE( const VECTOR2<NumericType>& aCenter, NumericType 
 
 
 template <typename NumericType>
-ELLIPSE<NumericType>::ELLIPSE( const VECTOR2<NumericType>& aCenter,
-                               const VECTOR2<NumericType>& aMajor, double aRatio,
+ELLIPSE<NumericType>::ELLIPSE( const VECTOR2<NumericType>& aCenter, const VECTOR2<NumericType>& aMajor, double aRatio,
                                EDA_ANGLE aStartAngle, EDA_ANGLE aEndAngle ) :
         Center( aCenter ),
         StartAngle( aStartAngle ),

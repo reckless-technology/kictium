@@ -55,13 +55,13 @@ CONTAINER_2D_BASE::~CONTAINER_2D_BASE()
 }
 
 
-CONTAINER_2D::CONTAINER_2D() : CONTAINER_2D_BASE( OBJECT_2D_TYPE::CONTAINER )
+CONTAINER_2D::CONTAINER_2D() :
+        CONTAINER_2D_BASE( OBJECT_2D_TYPE::CONTAINER )
 {
-
 }
 
 
-void CONTAINER_2D::GetIntersectingObjects( const BBOX_2D& aBBox [[maybe_unused]],
+void CONTAINER_2D::GetIntersectingObjects( const BBOX_2D&       aBBox [[maybe_unused]],
                                            CONST_LIST_OBJECT2D& aOutList [[maybe_unused]] ) const
 {
     /// @todo Determine what to do with this code.
@@ -75,7 +75,8 @@ bool CONTAINER_2D::IntersectAny( const RAYSEG2D& aSegRay [[maybe_unused]] ) cons
 }
 
 
-BVH_CONTAINER_2D::BVH_CONTAINER_2D() : CONTAINER_2D_BASE( OBJECT_2D_TYPE::BVHCONTAINER )
+BVH_CONTAINER_2D::BVH_CONTAINER_2D() :
+        CONTAINER_2D_BASE( OBJECT_2D_TYPE::BVHCONTAINER )
 {
     m_isInitialized = false;
     m_bbox.Reset();
@@ -93,8 +94,7 @@ void BVH_CONTAINER_2D::Clear()
 
 void BVH_CONTAINER_2D::destroy()
 {
-    for( std::list<BVH_CONTAINER_NODE_2D*>::iterator ii = m_elementsToDelete.begin();
-         ii != m_elementsToDelete.end();
+    for( std::list<BVH_CONTAINER_NODE_2D*>::iterator ii = m_elementsToDelete.begin(); ii != m_elementsToDelete.end();
          ++ii )
     {
         delete *ii;
@@ -175,7 +175,7 @@ void BVH_CONTAINER_2D::recursiveBuild_MIDDLE_SPLIT( BVH_CONTAINER_NODE_2D* aNode
     if( aNodeParent->m_LeafList.size() > BVH_CONTAINER2D_MAX_OBJ_PER_LEAF )
     {
         // Create Leaf Nodes
-        BVH_CONTAINER_NODE_2D* leftNode  = new BVH_CONTAINER_NODE_2D;
+        BVH_CONTAINER_NODE_2D* leftNode = new BVH_CONTAINER_NODE_2D;
         BVH_CONTAINER_NODE_2D* rightNode = new BVH_CONTAINER_NODE_2D;
         m_elementsToDelete.push_back( leftNode );
         m_elementsToDelete.push_back( rightNode );
@@ -191,20 +191,19 @@ void BVH_CONTAINER_2D::recursiveBuild_MIDDLE_SPLIT( BVH_CONTAINER_NODE_2D* aNode
         // Divide the objects
         switch( axis_to_split )
         {
-            case 0: aNodeParent->m_LeafList.sort( sortByCentroidX ); break;
-            case 1: aNodeParent->m_LeafList.sort( sortByCentroidY ); break;
-            case 2: aNodeParent->m_LeafList.sort( sortByCentroidZ ); break;
+        case 0: aNodeParent->m_LeafList.sort( sortByCentroidX ); break;
+        case 1: aNodeParent->m_LeafList.sort( sortByCentroidY ); break;
+        case 2: aNodeParent->m_LeafList.sort( sortByCentroidZ ); break;
         }
 
         unsigned int i = 0;
 
         for( CONST_LIST_OBJECT2D::const_iterator ii = aNodeParent->m_LeafList.begin();
-             ii != aNodeParent->m_LeafList.end();
-             ++ii )
+             ii != aNodeParent->m_LeafList.end(); ++ii )
         {
             const OBJECT_2D* object = static_cast<const OBJECT_2D*>( *ii );
 
-            if( i < (aNodeParent->m_LeafList.size() / 2 ) )
+            if( i < ( aNodeParent->m_LeafList.size() / 2 ) )
             {
                 leftNode->m_BBox.Union( object->GetBBox() );
                 leftNode->m_LeafList.push_back( object );
@@ -220,8 +219,7 @@ void BVH_CONTAINER_2D::recursiveBuild_MIDDLE_SPLIT( BVH_CONTAINER_NODE_2D* aNode
 
         wxASSERT( leftNode->m_LeafList.size() > 0 );
         wxASSERT( rightNode->m_LeafList.size() > 0 );
-        wxASSERT( ( leftNode->m_LeafList.size() + rightNode->m_LeafList.size() ) ==
-                  aNodeParent->m_LeafList.size() );
+        wxASSERT( ( leftNode->m_LeafList.size() + rightNode->m_LeafList.size() ) == aNodeParent->m_LeafList.size() );
 
         aNodeParent->m_Children[0] = leftNode;
         aNodeParent->m_Children[1] = rightNode;
@@ -255,13 +253,12 @@ bool BVH_CONTAINER_2D::IntersectAny( const RAYSEG2D& aSegRay ) const
 }
 
 
-bool BVH_CONTAINER_2D::recursiveIntersectAny( const BVH_CONTAINER_NODE_2D* aNode,
-                                              const RAYSEG2D& aSegRay ) const
+bool BVH_CONTAINER_2D::recursiveIntersectAny( const BVH_CONTAINER_NODE_2D* aNode, const RAYSEG2D& aSegRay ) const
 {
     wxCHECK( aNode != nullptr, false );
 
-    if( aNode->m_BBox.Inside( aSegRay.m_Start ) || aNode->m_BBox.Inside( aSegRay.m_End ) ||
-        aNode->m_BBox.Intersect( aSegRay ) )
+    if( aNode->m_BBox.Inside( aSegRay.m_Start ) || aNode->m_BBox.Inside( aSegRay.m_End )
+        || aNode->m_BBox.Intersect( aSegRay ) )
     {
         if( !aNode->m_LeafList.empty() )
         {
@@ -271,9 +268,8 @@ bool BVH_CONTAINER_2D::recursiveIntersectAny( const BVH_CONTAINER_NODE_2D* aNode
             // Leaf
             for( const OBJECT_2D* obj : aNode->m_LeafList )
             {
-                if( obj->IsPointInside( aSegRay.m_Start ) ||
-                    obj->IsPointInside( aSegRay.m_End ) ||
-                    obj->Intersect( aSegRay, nullptr, nullptr ) )
+                if( obj->IsPointInside( aSegRay.m_Start ) || obj->IsPointInside( aSegRay.m_End )
+                    || obj->Intersect( aSegRay, nullptr, nullptr ) )
                     return true;
             }
         }
@@ -295,8 +291,7 @@ bool BVH_CONTAINER_2D::recursiveIntersectAny( const BVH_CONTAINER_NODE_2D* aNode
 }
 
 
-void BVH_CONTAINER_2D::GetIntersectingObjects( const BBOX_2D& aBBox,
-                                               CONST_LIST_OBJECT2D& aOutList ) const
+void BVH_CONTAINER_2D::GetIntersectingObjects( const BBOX_2D& aBBox, CONST_LIST_OBJECT2D& aOutList ) const
 {
     wxASSERT( aBBox.IsInitialized() == true );
     wxASSERT( m_isInitialized == true );
@@ -308,8 +303,7 @@ void BVH_CONTAINER_2D::GetIntersectingObjects( const BBOX_2D& aBBox,
 }
 
 
-void BVH_CONTAINER_2D::recursiveGetListObjectsIntersects( const BVH_CONTAINER_NODE_2D* aNode,
-                                                          const BBOX_2D& aBBox,
+void BVH_CONTAINER_2D::recursiveGetListObjectsIntersects( const BVH_CONTAINER_NODE_2D* aNode, const BBOX_2D& aBBox,
                                                           CONST_LIST_OBJECT2D& aOutList ) const
 {
     wxCHECK2( aNode != nullptr, return );
@@ -323,8 +317,7 @@ void BVH_CONTAINER_2D::recursiveGetListObjectsIntersects( const BVH_CONTAINER_NO
             wxASSERT( aNode->m_Children[1] == nullptr );
 
             // Leaf
-            for( CONST_LIST_OBJECT2D::const_iterator ii = aNode->m_LeafList.begin();
-                 ii != aNode->m_LeafList.end();
+            for( CONST_LIST_OBJECT2D::const_iterator ii = aNode->m_LeafList.begin(); ii != aNode->m_LeafList.end();
                  ++ii )
             {
                 const OBJECT_2D* obj = static_cast<const OBJECT_2D*>( *ii );

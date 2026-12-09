@@ -86,30 +86,30 @@ enum class COLOR_BLEND_FUNCTION : uint32_t
 
 namespace SHADING_ATTRIBUTES
 {
-    constexpr uint32_t MESH = 0x00000001;
-    constexpr uint32_t LINE = 0x00000002;
-    constexpr uint32_t POINT = 0x00000004;
-    constexpr uint32_t GLYPH = 0x00000008;
-}
+constexpr uint32_t MESH = 0x00000001;
+constexpr uint32_t LINE = 0x00000002;
+constexpr uint32_t POINT = 0x00000004;
+constexpr uint32_t GLYPH = 0x00000008;
+} // namespace SHADING_ATTRIBUTES
 
 
 namespace LIT_TEXTURE_SHADER_ATTRIBUTES
 {
-    constexpr uint32_t LIGHTING_ENABLED = 0x00000001;
-    [[maybe_unused]] constexpr uint32_t ALPHA_TEST_ENABLED = 0x00000002;
-    [[maybe_unused]] constexpr uint32_t USE_VERTEX_COLOR = 0x00000004;
-}
+constexpr uint32_t                  LIGHTING_ENABLED = 0x00000001;
+[[maybe_unused]] constexpr uint32_t ALPHA_TEST_ENABLED = 0x00000002;
+[[maybe_unused]] constexpr uint32_t USE_VERTEX_COLOR = 0x00000004;
+} // namespace LIT_TEXTURE_SHADER_ATTRIBUTES
 
 
 namespace MATERIAL_ATTRIBUTES
 {
-    [[maybe_unused]] constexpr uint32_t AMBIENT = 0x00000001;
-    constexpr uint32_t DIFFUSE = 0x00000002;
-    constexpr uint32_t SPECULAR = 0x00000004;
-    [[maybe_unused]] constexpr uint32_t EMISSIVE = 0x00000008;
-    constexpr uint32_t REFLECTIVITY = 0x00000010;
-    constexpr uint32_t OPACITY = 0x00000020;
-}
+[[maybe_unused]] constexpr uint32_t AMBIENT = 0x00000001;
+constexpr uint32_t                  DIFFUSE = 0x00000002;
+constexpr uint32_t                  SPECULAR = 0x00000004;
+[[maybe_unused]] constexpr uint32_t EMISSIVE = 0x00000008;
+constexpr uint32_t                  REFLECTIVITY = 0x00000010;
+constexpr uint32_t                  OPACITY = 0x00000020;
+} // namespace MATERIAL_ATTRIBUTES
 
 
 static wxString getLabelName( const TDF_Label& aLabel )
@@ -159,10 +159,8 @@ static inline std::ostream& operator<<( std::ostream& aOStream, const Quantity_C
 {
     Quantity_Color rgb = aColor.GetRGB();
 
-    return aOStream << "rgba(" << colorFloatToDecimal( rgb.Red() ) << ","
-                    << colorFloatToDecimal( rgb.Green() ) << ","
-                    << colorFloatToDecimal( rgb.Blue() ) << ","
-                    << colorFloatToDecimal( aColor.Alpha() ) << ")";
+    return aOStream << "rgba(" << colorFloatToDecimal( rgb.Red() ) << "," << colorFloatToDecimal( rgb.Green() ) << ","
+                    << colorFloatToDecimal( rgb.Blue() ) << "," << colorFloatToDecimal( aColor.Alpha() ) << ")";
 }
 
 
@@ -178,10 +176,8 @@ static void printLabel( TDF_Label aLabel, Handle( XCAFDoc_ShapeTool ) aShapeTool
     TCollection_AsciiString entry;
     TDF_Tool::Entry( aLabel, entry );
     std::ostringstream ss;
-    ss << aPreMsg << entry << ", " << getLabelName( aLabel )
-       << ( aShapeTool->IsShape( aLabel ) ? ", shape" : "" )
-       << ( aShapeTool->IsTopLevel( aLabel ) ? ", topLevel" : "" )
-       << ( aShapeTool->IsFree( aLabel ) ? ", free" : "" )
+    ss << aPreMsg << entry << ", " << getLabelName( aLabel ) << ( aShapeTool->IsShape( aLabel ) ? ", shape" : "" )
+       << ( aShapeTool->IsTopLevel( aLabel ) ? ", topLevel" : "" ) << ( aShapeTool->IsFree( aLabel ) ? ", free" : "" )
        << ( aShapeTool->IsAssembly( aLabel ) ? ", assembly" : "" )
        << ( aShapeTool->IsSimpleShape( aLabel ) ? ", simple" : "" )
        << ( aShapeTool->IsCompound( aLabel ) ? ", compound" : "" )
@@ -285,8 +281,7 @@ void WRITER::getMeshName( const TDF_Label& label, Handle( XCAFDoc_ShapeTool ) sh
 void WRITER::collectGeometryRecursive( const TDF_Label& label, const Handle( XCAFDoc_ShapeTool ) & shapeTool,
                                        const Handle( XCAFDoc_ColorTool ) & colorTool,
                                        const Handle( XCAFDoc_VisMaterialTool ) & visMatTool,
-                                       const gp_Trsf& cumulativeTransform,
-                                       const std::string& baseName,
+                                       const gp_Trsf& cumulativeTransform, const std::string& baseName,
                                        std::unordered_map<NCollection_Vec4<float>, MESH*>& meshesByColor )
 {
     if( label.IsNull() )
@@ -295,9 +290,9 @@ void WRITER::collectGeometryRecursive( const TDF_Label& label, const Handle( XCA
     if( shapeTool->IsAssembly( label ) || shapeTool->IsReference( label ) )
     {
         NCollection_Sequence<TDF_Label> childrenOrComponents;
-        TDF_Label         referencedLabel;
-        gp_Trsf           currentTransform = cumulativeTransform;
-        bool              isRef = shapeTool->IsReference( label );
+        TDF_Label                       referencedLabel;
+        gp_Trsf                         currentTransform = cumulativeTransform;
+        bool                            isRef = shapeTool->IsReference( label );
 
         if( isRef )
         {
@@ -310,8 +305,8 @@ void WRITER::collectGeometryRecursive( const TDF_Label& label, const Handle( XCA
                     currentTransform = cumulativeTransform * instanceLocation.Transformation();
                 }
 
-                collectGeometryRecursive( referencedLabel, shapeTool, colorTool, visMatTool, currentTransform,
-                                          baseName, meshesByColor );
+                collectGeometryRecursive( referencedLabel, shapeTool, colorTool, visMatTool, currentTransform, baseName,
+                                          meshesByColor );
             }
         }
         else
@@ -407,8 +402,8 @@ void WRITER::collectGeometryRecursive( const TDF_Label& label, const Handle( XCA
                 {
                     const Poly_Triangle aTri = faceIter.TriangleOriented( anElemIter );
 
-                    NCollection_Vec3<int> vec =
-                            NCollection_Vec3<int>( aTri( 1 ), aTri( 2 ), aTri( 3 ) ) - NCollection_Vec3<int>( anElemLower );
+                    NCollection_Vec3<int> vec = NCollection_Vec3<int>( aTri( 1 ), aTri( 2 ), aTri( 3 ) )
+                                                - NCollection_Vec3<int>( anElemLower );
 
                     mesh->coordIndices.emplace_back( vec.x() + nodesExistingSum );
                     mesh->coordIndices.emplace_back( vec.y() + nodesExistingSum );
@@ -485,8 +480,8 @@ void WRITER::generateMeshesByAssembly( const Handle( TDocStd_Document ) & doc )
         if( meshLabel.FindAttribute( KICAD3D_INFO::GetID(), c ) )
         {
             rootGroupName = c->GetModelType() == KICAD3D_MODEL_TYPE::BOARD
-                                     ? _( MODEL_PARENT_BOARD_NAME ).ToStdString()
-                                     : _( MODEL_PARENT_COMPONENTS_NAME ).ToStdString();
+                                    ? _( MODEL_PARENT_BOARD_NAME ).ToStdString()
+                                    : _( MODEL_PARENT_COMPONENTS_NAME ).ToStdString();
         }
 
         // Derive component/group name using existing naming logic
@@ -495,18 +490,21 @@ void WRITER::generateMeshesByAssembly( const Handle( TDocStd_Document ) & doc )
         std::string topName = dummyNameMesh->name;
 
         // Create group node for this top-level shape with parent = rootGroupName (unless identical)
-        GROUP_NODE gn; gn.name = topName;
+        GROUP_NODE gn;
+        gn.name = topName;
         if( !rootGroupName.empty() && topName != rootGroupName )
         {
-            PARENT_NODE pn; pn.name = rootGroupName; pn.mat = { 1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1 };
+            PARENT_NODE pn;
+            pn.name = rootGroupName;
+            pn.mat = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1 };
             gn.parentNodes.push_back( pn );
         }
         m_groupNodes.push_back( gn );
 
         std::unordered_map<NCollection_Vec4<float>, MESH*> meshesByColor;
-        gp_Trsf initialTransform; // identity
-        collectGeometryRecursive( meshLabel, shapeTool, colorTool, visMatTool, initialTransform,
-                                  topName, meshesByColor );
+        gp_Trsf                                            initialTransform; // identity
+        collectGeometryRecursive( meshLabel, shapeTool, colorTool, visMatTool, initialTransform, topName,
+                                  meshesByColor );
     }
 
     std::sort( m_meshes.begin(), m_meshes.end(),
@@ -586,13 +584,11 @@ std::shared_ptr<DATA_BLOCK> WRITER::getShadingModifierBlock( const std::string& 
     BIT_STREAM_WRITER w;
     w.WriteString( aShadingModName ); // shading modifier name
     w.WriteU32( 1 );                  // chain index
-    w.WriteU32( SHADING_ATTRIBUTES::POINT
-                | SHADING_ATTRIBUTES::MESH
-                | SHADING_ATTRIBUTES::LINE
+    w.WriteU32( SHADING_ATTRIBUTES::POINT | SHADING_ATTRIBUTES::MESH | SHADING_ATTRIBUTES::LINE
                 | SHADING_ATTRIBUTES::GLYPH ); // shading attributes
-    w.WriteU32( 1 );                  // shading list count
-    w.WriteU32( 1 );                  // shader count
-    w.WriteString( aShaderName );     // shader name
+    w.WriteU32( 1 );                           // shading list count
+    w.WriteU32( 1 );                           // shader count
+    w.WriteString( aShaderName );              // shader name
     std::shared_ptr<DATA_BLOCK> b = w.GetDataBlock();
     b->SetBlockType( BLOCK_TYPES::SHADING_MODIFIER );
     return b;
@@ -643,12 +639,10 @@ std::shared_ptr<DATA_BLOCK> WRITER::getGroupNodeModifierChain( const std::string
 }
 
 
-std::shared_ptr<DATA_BLOCK> WRITER::getNodeModifierChain( const std::string& aModifierChainName,
-                                                          const std::string& aModelNodeName,
-                                                          const std::string& aParentNodeName,
-                                                          const std::string& aModelResourceName,
-                                                          const std::string& aShaderName,
-                                                          const std::vector<float>& aMat )
+std::shared_ptr<DATA_BLOCK>
+WRITER::getNodeModifierChain( const std::string& aModifierChainName, const std::string& aModelNodeName,
+                              const std::string& aParentNodeName, const std::string& aModelResourceName,
+                              const std::string& aShaderName, const std::vector<float>& aMat )
 {
     BIT_STREAM_WRITER w;
     w.WriteString( aModifierChainName ); // modifier chain name
@@ -699,9 +693,9 @@ std::shared_ptr<DATA_BLOCK> WRITER::getLitTextureShaderBlock( const std::string&
     w.WriteU32( static_cast<uint32_t>( ALPHA_TEST_FUNCTION::ALWAYS ) );       // Alpha Test Function
     w.WriteU32( static_cast<uint32_t>( COLOR_BLEND_FUNCTION::ALPHA_BLEND ) ); // Color Blend Function
 
-    w.WriteU32( 1 );               // Render pass enabled flags (each bit represents a shader enabled)
-    w.WriteU32( 0 );               // Shader channels
-    w.WriteU32( 0 );               // Alpha texture channels
+    w.WriteU32( 1 ); // Render pass enabled flags (each bit represents a shader enabled)
+    w.WriteU32( 0 ); // Shader channels
+    w.WriteU32( 0 ); // Alpha texture channels
 
     w.WriteString( aMaterialName ); // Material name
 
@@ -711,16 +705,14 @@ std::shared_ptr<DATA_BLOCK> WRITER::getLitTextureShaderBlock( const std::string&
 }
 
 
-std::shared_ptr<DATA_BLOCK> WRITER::getMaterialResourceBlock( const std::string& aMaterialName,
-                                                              const NCollection_Vec4<float>&     aDiffuseColor,
-                                                              const NCollection_Vec3<float>&     aSpecularColor )
+std::shared_ptr<DATA_BLOCK> WRITER::getMaterialResourceBlock( const std::string&             aMaterialName,
+                                                              const NCollection_Vec4<float>& aDiffuseColor,
+                                                              const NCollection_Vec3<float>& aSpecularColor )
 {
-    BIT_STREAM_WRITER    w;
+    BIT_STREAM_WRITER w;
 
     w.WriteString( aMaterialName ); // Material resource name
-    w.WriteU32( MATERIAL_ATTRIBUTES::OPACITY
-                | MATERIAL_ATTRIBUTES::SPECULAR
-                | MATERIAL_ATTRIBUTES::DIFFUSE
+    w.WriteU32( MATERIAL_ATTRIBUTES::OPACITY | MATERIAL_ATTRIBUTES::SPECULAR | MATERIAL_ATTRIBUTES::DIFFUSE
                 | MATERIAL_ATTRIBUTES::REFLECTIVITY );
     w.WriteF32( 0.0f );               // Ambient red
     w.WriteF32( 0.0f );               // Ambient green
@@ -744,25 +736,24 @@ std::shared_ptr<DATA_BLOCK> WRITER::getMaterialResourceBlock( const std::string&
 }
 
 
-std::shared_ptr<DATA_BLOCK> WRITER::getMeshDeclarationBlock( const MESH* aMesh,
-                                                             const std::string& aMeshName )
+std::shared_ptr<DATA_BLOCK> WRITER::getMeshDeclarationBlock( const MESH* aMesh, const std::string& aMeshName )
 {
     BIT_STREAM_WRITER w;
 
     w.WriteString( aMeshName ); // mesh name
-    w.WriteU32( 0 );           // chain index
+    w.WriteU32( 0 );            // chain index
 
     // max mesh description
     w.WriteU32( aMesh->normals.size() > 0 ? 0 : 1 ); // mesh attributes: 1 = no normals
 
     w.WriteU32( aMesh->coordIndices.size() / 3 ); // face count
     w.WriteU32( aMesh->coords.size() );           // positions count
-    w.WriteU32( aMesh->normals.size() );         // normal count
+    w.WriteU32( aMesh->normals.size() );          // normal count
 
-    w.WriteU32( aMesh->diffuse_colors.size() ); // diffuse color count
+    w.WriteU32( aMesh->diffuse_colors.size() );  // diffuse color count
     w.WriteU32( aMesh->specular_colors.size() ); // specular color count
-    w.WriteU32( 0 );                            // texture coord count
-    w.WriteU32( 1 );                            // shading count
+    w.WriteU32( 0 );                             // texture coord count
+    w.WriteU32( 1 );                             // shading count
 
     // shading description
     uint32_t shadingAttributes = 0;
@@ -778,25 +769,25 @@ std::shared_ptr<DATA_BLOCK> WRITER::getMeshDeclarationBlock( const MESH* aMesh,
     }
 
     w.WriteU32( shadingAttributes ); // shading attributes: 0 = the shader list uses neither diffuse nor specular colors
-    w.WriteU32( 0 ); // texture layer count
+    w.WriteU32( 0 );                 // texture layer count
     // texture coord dimensions (skipped because texture layer count is 0)
     w.WriteU32( 0 ); // original shader id
 
     // clod desc
-    w.WriteU32( 0 ); // minimum resolution
+    w.WriteU32( 0 );                    // minimum resolution
     w.WriteU32( aMesh->coords.size() ); // maximum resolution
-    w.WriteU32( 300 );                // position quality factor
-    w.WriteU32( 300 );                // normal quality factor
-    w.WriteU32( 300 );                // texture coord quality factor
-    w.WriteF32( 0.001f );              // position inverse quant
-    w.WriteF32( 0.001f );              // normal inverse quant
-    w.WriteF32( 0.001f );              // texture coord inverse quant
-    w.WriteF32( 0.001f );              // diffuse color inverse quant
-    w.WriteF32( 0.001f );              // specular color inverse quant
-    w.WriteF32( 0.9f );               // normal crease parameter
-    w.WriteF32( 0.5f );               // normal update parameter
-    w.WriteF32( 0.985f );             // normal tolerance parameter
-    w.WriteU32( 0 );                  // bone count
+    w.WriteU32( 300 );                  // position quality factor
+    w.WriteU32( 300 );                  // normal quality factor
+    w.WriteU32( 300 );                  // texture coord quality factor
+    w.WriteF32( 0.001f );               // position inverse quant
+    w.WriteF32( 0.001f );               // normal inverse quant
+    w.WriteF32( 0.001f );               // texture coord inverse quant
+    w.WriteF32( 0.001f );               // diffuse color inverse quant
+    w.WriteF32( 0.001f );               // specular color inverse quant
+    w.WriteF32( 0.9f );                 // normal crease parameter
+    w.WriteF32( 0.5f );                 // normal update parameter
+    w.WriteF32( 0.985f );               // normal tolerance parameter
+    w.WriteU32( 0 );                    // bone count
 
     std::shared_ptr<DATA_BLOCK> b = w.GetDataBlock();
     b->SetBlockType( BLOCK_TYPES::MESH_DECLARATION );
@@ -804,20 +795,19 @@ std::shared_ptr<DATA_BLOCK> WRITER::getMeshDeclarationBlock( const MESH* aMesh,
 }
 
 
-std::shared_ptr<DATA_BLOCK> WRITER::getMeshContinuationBlock( const MESH* aMesh,
-                                                              const std::string& aMeshname )
+std::shared_ptr<DATA_BLOCK> WRITER::getMeshContinuationBlock( const MESH* aMesh, const std::string& aMeshname )
 {
     BIT_STREAM_WRITER w;
 
-    w.WriteString( aMeshname );                  // mesh name
-    w.WriteU32( 0 );                            // chain index
+    w.WriteString( aMeshname );                   // mesh name
+    w.WriteU32( 0 );                              // chain index
     w.WriteU32( aMesh->coordIndices.size() / 3 ); // base face count
     w.WriteU32( aMesh->coords.size() );           // base positions count
     w.WriteU32( aMesh->normals.size() );          // base normal count
     w.WriteU32( aMesh->diffuse_colors.size() );   // base diffuse color count
 
     w.WriteU32( aMesh->specular_colors.size() ); // base specular color count
-    w.WriteU32( 0 ); // base texture coord count
+    w.WriteU32( 0 );                             // base texture coord count
 
     for( size_t i = 0; i < aMesh->coords.size(); i++ )
     {
@@ -836,9 +826,9 @@ std::shared_ptr<DATA_BLOCK> WRITER::getMeshContinuationBlock( const MESH* aMesh,
     for( size_t i = 0; i < aMesh->diffuse_colors.size(); i++ )
     {
         w.WriteF32( aMesh->diffuse_colors[i].r() ); // base colors red
-        w.WriteF32( aMesh->diffuse_colors[i].g() );   // base colors green
+        w.WriteF32( aMesh->diffuse_colors[i].g() ); // base colors green
         w.WriteF32( aMesh->diffuse_colors[i].b() ); // base colors blue
-        w.WriteF32( aMesh->diffuse_colors[i].a() );   // base colors alpha
+        w.WriteF32( aMesh->diffuse_colors[i].a() ); // base colors alpha
     }
 
     for( size_t i = 0; i < aMesh->specular_colors.size(); i++ )
@@ -856,8 +846,7 @@ std::shared_ptr<DATA_BLOCK> WRITER::getMeshContinuationBlock( const MESH* aMesh,
         {
             w.WriteCompressedU32( CONSTANTS::StaticFull + aMesh->coords.size(), aMesh->coordIndices[i + j] );
             if( aMesh->normals.size() > 0 )
-                w.WriteCompressedU32( CONSTANTS::StaticFull + aMesh->normals.size(),
-                                      aMesh->normalIndices[i + j] );
+                w.WriteCompressedU32( CONSTANTS::StaticFull + aMesh->normals.size(), aMesh->normalIndices[i + j] );
 
             if( aMesh->diffuse_colors.size() > 0 && aMesh->diffuseColorIndices.size() > 0 )
                 w.WriteCompressedU32( CONSTANTS::StaticFull + aMesh->diffuse_colors.size(),
@@ -1012,9 +1001,9 @@ bool WRITER::Perform( const Handle( TDocStd_Document ) & aDocument )
         std::string shaderName = "s_" + mesh->name;
         std::string modelModifierChainName = "n_" + mesh->name;
 
-        decSize += writeDataBlock( getNodeModifierChain( meshName, mesh->name, mesh->parentName,
-                                                         modelResourceName, shaderName, matrix ),
-                                   decStream );
+        decSize += writeDataBlock(
+                getNodeModifierChain( meshName, mesh->name, mesh->parentName, modelResourceName, shaderName, matrix ),
+                decStream );
 
         decSize += writeDataBlock( getModelResourceModifierChain( modelModifierChainName, mesh.get(), meshName ),
                                    decStream );

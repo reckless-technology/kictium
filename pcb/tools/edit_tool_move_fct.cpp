@@ -123,8 +123,7 @@ static bool PromptConnectedPadDecision( PCB_BASE_EDIT_FRAME* aFrame, const std::
 // Makes sure we don't try to assign two different new nets to an item. Assigning
 // the same net to the item multiples times is fine.
 static bool ScheduleNetSwap( BOARD_CONNECTED_ITEM* aItem, int aNewNet,
-                             std::unordered_map<BOARD_CONNECTED_ITEM*, int>& aItemNewNets,
-                             wxString& aError )
+                             std::unordered_map<BOARD_CONNECTED_ITEM*, int>& aItemNewNets, wxString& aError )
 {
     auto [it, inserted] = aItemNewNets.emplace( aItem, aNewNet );
 
@@ -139,7 +138,7 @@ static bool ScheduleNetSwap( BOARD_CONNECTED_ITEM* aItem, int aNewNet,
 
 
 // Make sure everything we're trying to swap is unlocked or we're overriding
-static bool ValidateNetSwapLocks( PCB_BASE_EDIT_FRAME* aFrame,
+static bool ValidateNetSwapLocks( PCB_BASE_EDIT_FRAME*                                  aFrame,
                                   const std::unordered_map<BOARD_CONNECTED_ITEM*, int>& aItemNewNets,
                                   const std::unordered_set<PAD*>& aSwapPads, bool aIncludeConnectedPads )
 {
@@ -151,8 +150,7 @@ static bool ValidateNetSwapLocks( PCB_BASE_EDIT_FRAME* aFrame,
         if( item->GetNetCode() == newNet )
             continue;
 
-        if( item->Type() == PCB_PAD_T && !aIncludeConnectedPads
-            && !aSwapPads.count( static_cast<PAD*>( item ) ) )
+        if( item->Type() == PCB_PAD_T && !aIncludeConnectedPads && !aSwapPads.count( static_cast<PAD*>( item ) ) )
             continue;
 
         if( item->IsLocked() )
@@ -342,11 +340,10 @@ int EDIT_TOOL::SwapPadNets( const TOOL_EVENT& aEvent )
         return 0;
 
     // Desired new nets are a cyclic rotation of original nets (like Swap positions)
-    auto newNetForIndex =
-            [&]( size_t i )
-            {
-                return originalNets[( i + 1 ) % padsCount];
-            };
+    auto newNetForIndex = [&]( size_t i )
+    {
+        return originalNets[( i + 1 ) % padsCount];
+    };
 
     // Take an event commit since we will eventually support this while actively routing the board
     BOARD_COMMIT  localCommit( this );
@@ -389,10 +386,8 @@ int EDIT_TOOL::SwapPadNets( const TOOL_EVENT& aEvent )
             case PCB_ARC_T:
             case PCB_VIA_T:
             case PCB_PAD_T:
-            case PCB_SHAPE_T:
-                break;
-            default:
-                continue;
+            case PCB_SHAPE_T: break;
+            default: continue;
             }
 
             if( ci->GetNetCode() != fromNet )
@@ -476,12 +471,11 @@ int EDIT_TOOL::SwapGateNets( const TOOL_EVENT& aEvent )
         return 0;
     }
 
-    auto showError =
-            [this]()
-            {
-                frame()->ShowInfoBarError( _( "Gate swapping must be performed on pads within one multi-gate "
-                                              "footprint." ) );
-            };
+    auto showError = [this]()
+    {
+        frame()->ShowInfoBarError( _( "Gate swapping must be performed on pads within one multi-gate "
+                                      "footprint." ) );
+    };
 
     PCB_SELECTION& selection = m_selectionTool->RequestSelection( &EDIT_TOOL::PadFilter );
 
@@ -678,39 +672,37 @@ int EDIT_TOOL::SwapGateNets( const TOOL_EVENT& aEvent )
 
     // Schedule net swaps for connectivity-attached items
     auto scheduleForPad = [&]( PAD* pad, int fromNet, int toNet ) -> bool
+    {
+        for( BOARD_CONNECTED_ITEM* ci : connectivity->GetConnectedItems( pad, EXCLUDE_ZONES ) )
         {
-            for( BOARD_CONNECTED_ITEM* ci : connectivity->GetConnectedItems( pad, EXCLUDE_ZONES ) )
+            switch( ci->Type() )
             {
-                switch( ci->Type() )
-                {
-                case PCB_TRACE_T:
-                case PCB_ARC_T:
-                case PCB_VIA_T:
-                case PCB_PAD_T:
-                case PCB_SHAPE_T:
-                    break;
+            case PCB_TRACE_T:
+            case PCB_ARC_T:
+            case PCB_VIA_T:
+            case PCB_PAD_T:
+            case PCB_SHAPE_T: break;
 
-                default:
-                    continue;
-                }
-
-                if( ci->GetNetCode() != fromNet )
-                    continue;
-
-                if( !ScheduleNetSwap( ci, toNet, itemNewNets, error ) )
-                    return false;
-
-                if( ci->Type() == PCB_PAD_T )
-                {
-                    PAD* other = static_cast<PAD*>( ci );
-
-                    if( !swapPads.count( other ) )
-                        nonSelectedPadsToChange.push_back( other );
-                }
+            default: continue;
             }
 
-            return true;
-        };
+            if( ci->GetNetCode() != fromNet )
+                continue;
+
+            if( !ScheduleNetSwap( ci, toNet, itemNewNets, error ) )
+                return false;
+
+            if( ci->Type() == PCB_PAD_T )
+            {
+                PAD* other = static_cast<PAD*>( ci );
+
+                if( !swapPads.count( other ) )
+                    nonSelectedPadsToChange.push_back( other );
+            }
+        }
+
+        return true;
+    };
 
     // For each position, rotate nets among units forward
     for( size_t pi = 0; pi < pinCount; ++pi )
@@ -920,8 +912,7 @@ int EDIT_TOOL::Move( const TOOL_EVENT& aEvent )
 }
 
 
-VECTOR2I EDIT_TOOL::getSafeMovement( const VECTOR2I& aMovement, const BOX2I& aSourceBBox,
-                                     const VECTOR2D& aBBoxOffset )
+VECTOR2I EDIT_TOOL::getSafeMovement( const VECTOR2I& aMovement, const BOX2I& aSourceBBox, const VECTOR2D& aBBoxOffset )
 {
     typedef std::numeric_limits<int> coord_limits;
 
@@ -932,8 +923,7 @@ VECTOR2I EDIT_TOOL::getSafeMovement( const VECTOR2I& aMovement, const BOX2I& aSo
     testBox.Offset( aBBoxOffset );
 
     // Do not restrict movement if bounding box is already out of bounds
-    if( testBox.GetLeft() < min || testBox.GetTop() < min || testBox.GetRight() > max
-        || testBox.GetBottom() > max )
+    if( testBox.GetLeft() < min || testBox.GetTop() < min || testBox.GetRight() > max || testBox.GetBottom() > max )
     {
         return aMovement;
     }
@@ -1002,7 +992,7 @@ bool EDIT_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, BOARD_COMMIT* aCommit
     if( selection.Empty() )
         return false;
 
-    TOOL_EVENT         originalEvent = aEvent;          // This can change out from under us when the event loop runs
+    TOOL_EVENT         originalEvent = aEvent; // This can change out from under us when the event loop runs
     SCOPED_TOOL_PUSHER raii( editFrame, originalEvent );
     Activate();
 
@@ -1011,64 +1001,56 @@ bool EDIT_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, BOARD_COMMIT* aCommit
     controls->SetAutoPan( true );
     controls->ForceCursorPosition( false );
 
-    auto displayConstraintsMessage =
-            [editFrame]( LEADER_MODE aMode )
-            {
-                wxString msg;
+    auto displayConstraintsMessage = [editFrame]( LEADER_MODE aMode )
+    {
+        wxString msg;
 
-                switch( aMode )
-                {
-                case LEADER_MODE::DEG45:
-                    msg = _( "Angle snap lines: 45°" );
-                    break;
+        switch( aMode )
+        {
+        case LEADER_MODE::DEG45: msg = _( "Angle snap lines: 45°" ); break;
 
-                case LEADER_MODE::DEG90:
-                    msg = _( "Angle snap lines: 90°" );
-                    break;
+        case LEADER_MODE::DEG90: msg = _( "Angle snap lines: 90°" ); break;
 
-                default:
-                    msg.clear();
-                    break;
-                }
+        default: msg.clear(); break;
+        }
 
-                editFrame->DisplayConstraintsMsg( msg );
-            };
+        editFrame->DisplayConstraintsMsg( msg );
+    };
 
-    auto updateStatusPopup =
-            [&]( EDA_ITEM* item, size_t ii, size_t count )
-            {
-                wxString popuptext = _( "Click to place %s (item %zu of %zu)\n"
-                                     "Press <esc> to cancel all; double-click to finish" );
-                wxString msg;
+    auto updateStatusPopup = [&]( EDA_ITEM* item, size_t ii, size_t count )
+    {
+        wxString popuptext = _( "Click to place %s (item %zu of %zu)\n"
+                                "Press <esc> to cancel all; double-click to finish" );
+        wxString msg;
 
-                if( item->Type() == PCB_FOOTPRINT_T )
-                {
-                    FOOTPRINT* fp = static_cast<FOOTPRINT*>( item );
-                    msg = fp->GetReference();
-                }
-                else if( item->Type() == PCB_PAD_T )
-                {
-                    PAD*       pad = static_cast<PAD*>( item );
-                    FOOTPRINT* fp = pad->GetParentFootprint();
+        if( item->Type() == PCB_FOOTPRINT_T )
+        {
+            FOOTPRINT* fp = static_cast<FOOTPRINT*>( item );
+            msg = fp->GetReference();
+        }
+        else if( item->Type() == PCB_PAD_T )
+        {
+            PAD*       pad = static_cast<PAD*>( item );
+            FOOTPRINT* fp = pad->GetParentFootprint();
 
-                    if( fp )
-                        msg = wxString::Format( _( "%s pad %s" ), fp->GetReference(), pad->GetNumber() );
-                    else
-                        msg = pad->GetItemDescription( editFrame, false );
-                }
-                else
-                {
-                    msg = item->GetTypeDesc().Lower();
-                }
+            if( fp )
+                msg = wxString::Format( _( "%s pad %s" ), fp->GetReference(), pad->GetNumber() );
+            else
+                msg = pad->GetItemDescription( editFrame, false );
+        }
+        else
+        {
+            msg = item->GetTypeDesc().Lower();
+        }
 
-                if( !statusPopup )
-                    statusPopup = std::make_unique<STATUS_TEXT_POPUP>( frame() );
+        if( !statusPopup )
+            statusPopup = std::make_unique<STATUS_TEXT_POPUP>( frame() );
 
-                statusPopup->SetText( wxString::Format( popuptext, msg, ii, count ) );
-            };
+        statusPopup->SetText( wxString::Format( popuptext, msg, ii, count ) );
+    };
 
-    std::vector<BOARD_ITEM*> sel_items;         // All the items operated on by the move below
-    std::vector<BOARD_ITEM*> orig_items;        // All the original items in the selection
+    std::vector<BOARD_ITEM*> sel_items;  // All the items operated on by the move below
+    std::vector<BOARD_ITEM*> orig_items; // All the original items in the selection
 
     // Top-level items being moved.  Used instead of selection flags, which can be cleared
     // mid-move by the find dialog (issue 24884).
@@ -1107,8 +1089,8 @@ bool EDIT_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, BOARD_COMMIT* aCommit
 
     VECTOR2I pickedReferencePoint;
 
-    if( moveWithReference && !pickReferencePoint( _( "Select reference point for move..." ), "", "",
-                                                  pickedReferencePoint ) )
+    if( moveWithReference
+        && !pickReferencePoint( _( "Select reference point for move..." ), "", "", pickedReferencePoint ) )
     {
         if( selection.IsHover() )
             m_toolMgr->RunAction( ACTIONS::selectionClear );
@@ -1128,23 +1110,23 @@ bool EDIT_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, BOARD_COMMIT* aCommit
                 orig_items.push_back( static_cast<BOARD_ITEM*>( item ) );
         }
 
-        updateStatusPopup( orig_items[ itemIdx ], itemIdx + 1, orig_items.size() );
+        updateStatusPopup( orig_items[itemIdx], itemIdx + 1, orig_items.size() );
         statusPopup->Popup();
         statusPopup->Move( KIPLATFORM::UI::GetMousePosition() + wxPoint( 20, 20 ) );
         canvas()->SetStatusPopup( statusPopup->GetPanel() );
 
         m_selectionTool->ClearSelection();
-        m_selectionTool->AddItemToSel( orig_items[ itemIdx ] );
+        m_selectionTool->AddItemToSel( orig_items[itemIdx] );
 
         sel_items.clear();
-        sel_items.push_back( orig_items[ itemIdx ] );
+        sel_items.push_back( orig_items[itemIdx] );
 
         moved_items.clear();
         moved_items.insert( orig_items[itemIdx] );
     }
 
     bool            restore_state = false;
-    VECTOR2I        originalPos = originalCursorPos;  // Initialize to current cursor position
+    VECTOR2I        originalPos = originalCursorPos; // Initialize to current cursor position
     VECTOR2D        bboxMovement;
     BOX2I           originalBBox;
     bool            updateBBox = true;
@@ -1155,53 +1137,51 @@ bool EDIT_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, BOARD_COMMIT* aCommit
     // Scans every footprint, and cannot change for the duration of the move
     const bool boardHasConstraints = BoardHasConstraints( board );
 
-    TOOL_EVENT      copy = aEvent;
-    TOOL_EVENT*     evt = &copy;
-    VECTOR2I        prevPos;
-    bool            enableLocalRatsnest = true;
+    TOOL_EVENT  copy = aEvent;
+    TOOL_EVENT* evt = &copy;
+    VECTOR2I    prevPos;
+    bool        enableLocalRatsnest = true;
 
     // Frame-aware orientation tracking (mirrors BOARD_EDITOR_CONTROL::PlaceFootprint).
     // A single footprint (plus, at most, its own pads) rotates about its own position;
     // any other selection containing footprints rotates as a whole about the pick-up
     // point, just like manual rotation during a move.
-    auto findSingleFp =
-            [&]() -> FOOTPRINT*
+    auto findSingleFp = [&]() -> FOOTPRINT*
+    {
+        FOOTPRINT* singleFp = nullptr;
+
+        for( BOARD_ITEM* it : sel_items )
+        {
+            if( it->Type() == PCB_FOOTPRINT_T )
             {
-                FOOTPRINT* singleFp = nullptr;
+                if( singleFp )
+                    return nullptr; // more than one footprint
 
-                for( BOARD_ITEM* it : sel_items )
-                {
-                    if( it->Type() == PCB_FOOTPRINT_T )
-                    {
-                        if( singleFp )
-                            return nullptr; // more than one footprint
-
-                        singleFp = static_cast<FOOTPRINT*>( it );
-                    }
-                    else if( it->Type() != PCB_PAD_T )
-                    {
-                        return nullptr; // mixed selection
-                    }
-                }
-
-                for( BOARD_ITEM* it : sel_items )
-                {
-                    if( it->Type() == PCB_PAD_T && it->GetParentFootprint() != singleFp )
-                        return nullptr; // free pad of another footprint
-                }
-
-                return singleFp;
-            };
-
-    auto selectionHasFp =
-            [&]()
+                singleFp = static_cast<FOOTPRINT*>( it );
+            }
+            else if( it->Type() != PCB_PAD_T )
             {
-                return std::any_of( sel_items.begin(), sel_items.end(),
-                                    []( BOARD_ITEM* it )
-                                    {
-                                        return it->Type() == PCB_FOOTPRINT_T;
-                                    } );
-            };
+                return nullptr; // mixed selection
+            }
+        }
+
+        for( BOARD_ITEM* it : sel_items )
+        {
+            if( it->Type() == PCB_PAD_T && it->GetParentFootprint() != singleFp )
+                return nullptr; // free pad of another footprint
+        }
+
+        return singleFp;
+    };
+
+    auto selectionHasFp = [&]()
+    {
+        return std::any_of( sel_items.begin(), sel_items.end(),
+                            []( BOARD_ITEM* it )
+                            {
+                                return it->Type() == PCB_FOOTPRINT_T;
+                            } );
+    };
 
     // Capture the frame angle at the PICK-UP position: a footprint inside a rotated/polar
     // grid already carries that frame's orientation, so the first cursor move must
@@ -1217,70 +1197,71 @@ bool EDIT_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, BOARD_COMMIT* aCommit
                                            PCB_GRID_ROLE::PLACEMENT );
     }
 
-    auto applyMoveFrameOrientation =
-            [&]()
+    auto applyMoveFrameOrientation = [&]()
+    {
+        if( !frameRotate )
+            return;
+
+        // m_cursor is the pick-up point dragged along with the selection.
+        VECTOR2I  pivot = frameFp ? frameFp->GetPosition() : m_cursor;
+        EDA_ANGLE newAngle = GridFrameAngleAt( *board, pivot, PCB_GRID_ROLE::PLACEMENT );
+        EDA_ANGLE delta = GridFrameRotationDelta( prevFrameAngle, newAngle, editFrame->GetRotationAngle() );
+
+        prevFrameAngle = newAngle;
+
+        if( delta.IsZero() )
+            return;
+
+        if( frameFp )
+        {
+            frameFp->Rotate( pivot, delta );
+        }
+        else
+        {
+            for( BOARD_ITEM* item : sel_items )
             {
-                if( !frameRotate )
-                    return;
-
-                // m_cursor is the pick-up point dragged along with the selection.
-                VECTOR2I  pivot = frameFp ? frameFp->GetPosition() : m_cursor;
-                EDA_ANGLE newAngle = GridFrameAngleAt( *board, pivot, PCB_GRID_ROLE::PLACEMENT );
-                EDA_ANGLE delta = GridFrameRotationDelta( prevFrameAngle, newAngle, editFrame->GetRotationAngle() );
-
-                prevFrameAngle = newAngle;
-
-                if( delta.IsZero() )
-                    return;
-
-                if( frameFp )
-                {
-                    frameFp->Rotate( pivot, delta );
-                }
-                else
-                {
-                    for( BOARD_ITEM* item : sel_items )
-                    {
-                        // Don't double rotate child items.
-                        if( !item->GetParent() || !moved_items.count( item->GetParent() ) )
-                            item->Rotate( pivot, delta );
-                    }
-                }
-            };
+                // Don't double rotate child items.
+                if( !item->GetParent() || !moved_items.count( item->GetParent() ) )
+                    item->Rotate( pivot, delta );
+            }
+        }
+    };
 
     LEADER_MODE angleSnapMode = GetAngleSnapMode();
-    bool eatFirstMouseUp = true;
-    bool allowRedraw3D   = cfg->IsLive3DRefreshOn();
-    bool showCourtyardConflicts = !m_isFootprintEditor && cfg->m_ShowCourtyardCollisions;
+    bool        eatFirstMouseUp = true;
+    bool        allowRedraw3D = cfg->IsLive3DRefreshOn();
+    bool        showCourtyardConflicts = !m_isFootprintEditor && cfg->m_ShowCourtyardCollisions;
 
-    const auto buildConstraintMoveSession =
-            [&]( const VECTOR2I& aReference )
-            {
-                grid.SetFeasibilityCallback( {} );
-                constraintMoveSession.reset();
+    const auto buildConstraintMoveSession = [&]( const VECTOR2I& aReference )
+    {
+        grid.SetFeasibilityCallback( {} );
+        constraintMoveSession.reset();
 
-                if( moveIndividually || !aConstraintShapes || aConstraintShapes->empty()
-                    || !boardHasConstraints )
-                {
-                    return;
-                }
+        if( moveIndividually || !aConstraintShapes || aConstraintShapes->empty() || !boardHasConstraints )
+        {
+            return;
+        }
 
-                auto session = std::make_shared<BOARD_CONSTRAINT_MOVE_SESSION>();
+        auto session = std::make_shared<BOARD_CONSTRAINT_MOVE_SESSION>();
 
-                if( session->Build( board, *aConstraintShapes, aReference ) )
-                {
-                    constraintMoveSession = session;
-                    grid.SetFeasibilityCallback(
-                            [session]( const SNAP_SOURCE_CONTEXT& aContext,
-                                       const std::vector<SNAP_CANDIDATE>& aCandidates )
-                            {
-                                return session->ResolveCandidates( aContext, aCandidates );
-                            } );
-                }
-            };
+        if( session->Build( board, *aConstraintShapes, aReference ) )
+        {
+            constraintMoveSession = session;
+            grid.SetFeasibilityCallback(
+                    [session]( const SNAP_SOURCE_CONTEXT& aContext, const std::vector<SNAP_CANDIDATE>& aCandidates )
+                    {
+                        return session->ResolveCandidates( aContext, aCandidates );
+                    } );
+        }
+    };
 
     // Axis locking for arrow key movement
-    enum class AXIS_LOCK { NONE, HORIZONTAL, VERTICAL };
+    enum class AXIS_LOCK
+    {
+        NONE,
+        HORIZONTAL,
+        VERTICAL
+    };
     AXIS_LOCK axisLock = AXIS_LOCK::NONE;
     long      lastArrowKeyAction = 0;
 
@@ -1298,35 +1279,31 @@ bool EDIT_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, BOARD_COMMIT* aCommit
     }
 
     // No-op unless RealtimeCreepage is set and the board has creepage constraints
-    std::unique_ptr<CREEPAGE_OVERLAY> creepage_on_move = std::make_unique<CREEPAGE_OVERLAY>( board, drcEngine,
-                                                                                             m_toolMgr->GetView() );
+    std::unique_ptr<CREEPAGE_OVERLAY> creepage_on_move =
+            std::make_unique<CREEPAGE_OVERLAY>( board, drcEngine, m_toolMgr->GetView() );
 
-    auto configureAngleSnap =
-            [&]( LEADER_MODE aMode )
-            {
-                std::vector<VECTOR2I> directions;
+    auto configureAngleSnap = [&]( LEADER_MODE aMode )
+    {
+        std::vector<VECTOR2I> directions;
 
-                switch( aMode )
-                {
-                case LEADER_MODE::DEG45:
-                    directions = { VECTOR2I( 1, 0 ), VECTOR2I( 0, 1 ), VECTOR2I( 1, 1 ), VECTOR2I( 1, -1 ) };
-                    break;
+        switch( aMode )
+        {
+        case LEADER_MODE::DEG45:
+            directions = { VECTOR2I( 1, 0 ), VECTOR2I( 0, 1 ), VECTOR2I( 1, 1 ), VECTOR2I( 1, -1 ) };
+            break;
 
-                case LEADER_MODE::DEG90:
-                    directions = { VECTOR2I( 1, 0 ), VECTOR2I( 0, 1 ) };
-                    break;
+        case LEADER_MODE::DEG90: directions = { VECTOR2I( 1, 0 ), VECTOR2I( 0, 1 ) }; break;
 
-                default:
-                    break;
-                }
+        default: break;
+        }
 
-                grid.SetSnapLineDirections( directions );
+        grid.SetSnapLineDirections( directions );
 
-                if( directions.empty() )
-                    grid.ClearSnapLine();
-                else
-                    grid.SetSnapLineOrigin( originalPos );
-            };
+        if( directions.empty() )
+            grid.ClearSnapLine();
+        else
+            grid.SetSnapLineOrigin( originalPos );
+    };
 
     configureAngleSnap( angleSnapMode );
     displayConstraintsMessage( angleSnapMode );
@@ -1614,16 +1591,12 @@ bool EDIT_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, BOARD_COMMIT* aCommit
         if( evt->IsMotion() || evt->IsDrag( BUT_LEFT ) )
             eatFirstMouseUp = false;
 
-        if(   evt->IsAction( &PCB_ACTIONS::move )
-           || evt->IsMotion()
-           || evt->IsDrag( BUT_LEFT )
-           || evt->IsAction( &ACTIONS::refreshPreview )
-           || evt->IsAction( &PCB_ACTIONS::moveWithReference )
-           || evt->IsAction( &PCB_ACTIONS::moveIndividually ) )
+        if( evt->IsAction( &PCB_ACTIONS::move ) || evt->IsMotion() || evt->IsDrag( BUT_LEFT )
+            || evt->IsAction( &ACTIONS::refreshPreview ) || evt->IsAction( &PCB_ACTIONS::moveWithReference )
+            || evt->IsAction( &PCB_ACTIONS::moveIndividually ) )
         {
-            if( m_dragging && (   evt->IsMotion()
-                               || evt->IsDrag( BUT_LEFT )
-                               || evt->IsAction( &ACTIONS::refreshPreview ) ) )
+            if( m_dragging
+                && ( evt->IsMotion() || evt->IsDrag( BUT_LEFT ) || evt->IsAction( &ACTIONS::refreshPreview ) ) )
             {
                 bool redraw3D = false;
 
@@ -1654,8 +1627,9 @@ bool EDIT_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, BOARD_COMMIT* aCommit
                             if( axisLock == AXIS_LOCK::HORIZONTAL )
                             {
                                 // Check if opposite horizontal key pressed to unlock
-                                if( ( lastArrowKeyAction == ACTIONS::CURSOR_LEFT && action == ACTIONS::CURSOR_RIGHT ) ||
-                                    ( lastArrowKeyAction == ACTIONS::CURSOR_RIGHT && action == ACTIONS::CURSOR_LEFT ) )
+                                if( ( lastArrowKeyAction == ACTIONS::CURSOR_LEFT && action == ACTIONS::CURSOR_RIGHT )
+                                    || ( lastArrowKeyAction == ACTIONS::CURSOR_RIGHT
+                                         && action == ACTIONS::CURSOR_LEFT ) )
                                 {
                                     axisLock = AXIS_LOCK::NONE;
                                 }
@@ -1671,8 +1645,8 @@ bool EDIT_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, BOARD_COMMIT* aCommit
                             if( axisLock == AXIS_LOCK::VERTICAL )
                             {
                                 // Check if opposite vertical key pressed to unlock
-                                if( ( lastArrowKeyAction == ACTIONS::CURSOR_UP && action == ACTIONS::CURSOR_DOWN ) ||
-                                    ( lastArrowKeyAction == ACTIONS::CURSOR_DOWN && action == ACTIONS::CURSOR_UP ) )
+                                if( ( lastArrowKeyAction == ACTIONS::CURSOR_UP && action == ACTIONS::CURSOR_DOWN )
+                                    || ( lastArrowKeyAction == ACTIONS::CURSOR_DOWN && action == ACTIONS::CURSOR_UP ) )
                                 {
                                     axisLock = AXIS_LOCK::NONE;
                                 }
@@ -1816,22 +1790,20 @@ bool EDIT_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, BOARD_COMMIT* aCommit
 
                 // Constrained neighbors sit unselected with no IS_MOVING flag outside the move overlay
                 // only local commit drag previews them stage touched neighbors so cancel Revert restores them
-                if( aConstraintShapes && !aConstraintShapes->empty() && movement != VECTOR2I()
-                    && boardHasConstraints )
+                if( aConstraintShapes && !aConstraintShapes->empty() && movement != VECTOR2I() && boardHasConstraints )
                 {
                     std::vector<PCB_SHAPE*>  solved;
                     std::vector<BOARD_ITEM*> dimensions;
 
-                    const auto beforeConstraintModify =
-                            [&]( BOARD_ITEM* aItem )
-                            {
-                                aCommit->Modify( aItem );
+                    const auto beforeConstraintModify = [&]( BOARD_ITEM* aItem )
+                    {
+                        aCommit->Modify( aItem );
 
-                                // A remeasured dimension is not returned in solved so refresh it here
-                                // or it looks frozen until the drag ends
-                                if( aItem->Type() != PCB_SHAPE_T )
-                                    dimensions.push_back( aItem );
-                            };
+                        // A remeasured dimension is not returned in solved so refresh it here
+                        // or it looks frozen until the drag ends
+                        if( aItem->Type() != PCB_SHAPE_T )
+                            dimensions.push_back( aItem );
+                    };
 
                     bool solvedConstraints =
                             constraintMoveSession
@@ -2116,7 +2088,7 @@ bool EDIT_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, BOARD_COMMIT* aCommit
             // Exit on a delete; there will no longer be anything to drag.
             break;
         }
-        else if( evt->IsAction( &ACTIONS::duplicate )  && evt != &copy )
+        else if( evt->IsAction( &ACTIONS::duplicate ) && evt != &copy )
         {
             wxBell();
         }
@@ -2124,11 +2096,9 @@ bool EDIT_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, BOARD_COMMIT* aCommit
         {
             wxBell();
         }
-        else if(   evt->IsAction( &PCB_ACTIONS::rotateCw )
-                || evt->IsAction( &PCB_ACTIONS::rotateCcw )
-                || evt->IsAction( &PCB_ACTIONS::flip )
-                || evt->IsAction( &PCB_ACTIONS::mirrorH )
-                || evt->IsAction( &PCB_ACTIONS::mirrorV ) )
+        else if( evt->IsAction( &PCB_ACTIONS::rotateCw ) || evt->IsAction( &PCB_ACTIONS::rotateCcw )
+                 || evt->IsAction( &PCB_ACTIONS::flip ) || evt->IsAction( &PCB_ACTIONS::mirrorH )
+                 || evt->IsAction( &PCB_ACTIONS::mirrorV ) )
         {
             updateBBox = true;
             eatFirstMouseUp = false;
@@ -2216,7 +2186,7 @@ bool EDIT_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, BOARD_COMMIT* aCommit
             if( evt->HasParameter() )
                 m_toolMgr->RunSynchronousAction( ACTIONS::increment, aCommit, evt->Parameter<ACTIONS::INCREMENT>() );
             else
-                m_toolMgr->RunSynchronousAction( ACTIONS::increment, aCommit, ACTIONS::INCREMENT { 1, 0 } );
+                m_toolMgr->RunSynchronousAction( ACTIONS::increment, aCommit, ACTIONS::INCREMENT{ 1, 0 } );
         }
         else if( evt->IsAction( &PCB_ACTIONS::snapOptionsWhileMoving ) )
         {
@@ -2269,15 +2239,11 @@ bool EDIT_TOOL::doMoveSelection( const TOOL_EVENT& aEvent, BOARD_COMMIT* aCommit
             else
                 wxBell();
         }
-        else if( ZONE_FILLER_TOOL::IsZoneFillAction( evt )
-                 || evt->IsAction( &PCB_ACTIONS::moveExact )
-                 || evt->IsAction( &PCB_ACTIONS::moveWithReference )
-                 || evt->IsAction( &PCB_ACTIONS::copyWithReference )
+        else if( ZONE_FILLER_TOOL::IsZoneFillAction( evt ) || evt->IsAction( &PCB_ACTIONS::moveExact )
+                 || evt->IsAction( &PCB_ACTIONS::moveWithReference ) || evt->IsAction( &PCB_ACTIONS::copyWithReference )
                  || evt->IsAction( &PCB_ACTIONS::positionRelative )
-                 || evt->IsAction( &PCB_ACTIONS::interactiveOffsetTool )
-                 || evt->IsAction( &ACTIONS::find )
-                 || evt->IsAction( &ACTIONS::findNext )
-                 || evt->IsAction( &ACTIONS::findPrevious )
+                 || evt->IsAction( &PCB_ACTIONS::interactiveOffsetTool ) || evt->IsAction( &ACTIONS::find )
+                 || evt->IsAction( &ACTIONS::findNext ) || evt->IsAction( &ACTIONS::findPrevious )
                  || evt->IsAction( &ACTIONS::redo ) )
         {
             wxBell();

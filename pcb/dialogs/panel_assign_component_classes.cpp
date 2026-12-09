@@ -42,10 +42,12 @@
  *
  *************************************************************************************************/
 
-PANEL_ASSIGN_COMPONENT_CLASSES::PANEL_ASSIGN_COMPONENT_CLASSES(
-        wxWindow* aParentWindow, PCB_EDIT_FRAME* aFrame,
-        std::shared_ptr<COMPONENT_CLASS_SETTINGS> aSettings, DIALOG_SHIM* aDlg ) :
-        PANEL_ASSIGN_COMPONENT_CLASSES_BASE( aParentWindow ), m_dlg( aDlg ), m_frame( aFrame ),
+PANEL_ASSIGN_COMPONENT_CLASSES::PANEL_ASSIGN_COMPONENT_CLASSES( wxWindow* aParentWindow, PCB_EDIT_FRAME* aFrame,
+                                                                std::shared_ptr<COMPONENT_CLASS_SETTINGS> aSettings,
+                                                                DIALOG_SHIM*                              aDlg ) :
+        PANEL_ASSIGN_COMPONENT_CLASSES_BASE( aParentWindow ),
+        m_dlg( aDlg ),
+        m_frame( aFrame ),
         m_componentClassSettings( std::move( aSettings ) ),
         m_assignmentsList( static_cast<wxBoxSizer*>( m_assignmentsScrollWindow->GetSizer() ) )
 {
@@ -180,7 +182,7 @@ bool PANEL_ASSIGN_COMPONENT_CLASSES::Validate()
 
     for( PANEL_COMPONENT_CLASS_ASSIGNMENT* assignment : m_assignments )
     {
-        const COMPONENT_CLASS_ASSIGNMENT_DATA assignmentData = assignment->GenerateAssignmentData();
+        const COMPONENT_CLASS_ASSIGNMENT_DATA                  assignmentData = assignment->GenerateAssignmentData();
         const std::shared_ptr<COMPONENT_CLASS_ASSIGNMENT_RULE> rule =
                 COMPONENT_CLASS_MANAGER::CompileAssignmentRule( assignmentData );
 
@@ -225,8 +227,7 @@ PANEL_COMPONENT_CLASS_ASSIGNMENT* PANEL_ASSIGN_COMPONENT_CLASSES::addAssignment(
 }
 
 
-void PANEL_ASSIGN_COMPONENT_CLASSES::scrollToAssignment(
-        const PANEL_COMPONENT_CLASS_ASSIGNMENT* aAssignment ) const
+void PANEL_ASSIGN_COMPONENT_CLASSES::scrollToAssignment( const PANEL_COMPONENT_CLASS_ASSIGNMENT* aAssignment ) const
 {
     const wxPoint viewStart = m_assignmentsScrollWindow->GetViewStart();
     const wxPoint panelPosition = aAssignment->GetPosition();
@@ -318,9 +319,9 @@ void CONDITION_DATA::SetSecondaryField( const wxString& aVal )
  *
  *************************************************************************************************/
 
-PANEL_COMPONENT_CLASS_ASSIGNMENT::PANEL_COMPONENT_CLASS_ASSIGNMENT( wxWindow* aParent,
+PANEL_COMPONENT_CLASS_ASSIGNMENT::PANEL_COMPONENT_CLASS_ASSIGNMENT( wxWindow*                       aParent,
                                                                     PANEL_ASSIGN_COMPONENT_CLASSES* aPanelParent,
-                                                                    DIALOG_SHIM* aDlg ) :
+                                                                    DIALOG_SHIM*                    aDlg ) :
         PANEL_COMPONENT_CLASS_ASSIGNMENT_BASE( aParent ),
         m_parentPanel( aPanelParent ),
         m_matchesList( static_cast<wxStaticBoxSizer*>( GetSizer() ) ),
@@ -392,36 +393,21 @@ void PANEL_COMPONENT_CLASS_ASSIGNMENT::onMenu( wxCommandEvent& aEvent )
 {
     switch( aEvent.GetId() )
     {
-    case ID_REFERENCE:
-        AddCondition( COMPONENT_CLASS_ASSIGNMENT_DATA::CONDITION_TYPE::REFERENCE );
-        break;
-    case ID_FOOTPRINT:
-        AddCondition( COMPONENT_CLASS_ASSIGNMENT_DATA::CONDITION_TYPE::FOOTPRINT );
-        break;
-    case ID_SIDE:
-        AddCondition( COMPONENT_CLASS_ASSIGNMENT_DATA::CONDITION_TYPE::SIDE );
-        break;
-    case ID_ROTATION:
-        AddCondition( COMPONENT_CLASS_ASSIGNMENT_DATA::CONDITION_TYPE::ROTATION );
-        break;
-    case ID_FOOTPRINT_FIELD:
-        AddCondition( COMPONENT_CLASS_ASSIGNMENT_DATA::CONDITION_TYPE::FOOTPRINT_FIELD );
-        break;
-    case ID_CUSTOM:
-        AddCondition( COMPONENT_CLASS_ASSIGNMENT_DATA::CONDITION_TYPE::CUSTOM );
-        break;
-    case ID_SHEET_NAME:
-        AddCondition( COMPONENT_CLASS_ASSIGNMENT_DATA::CONDITION_TYPE::SHEET_NAME );
-        break;
+    case ID_REFERENCE: AddCondition( COMPONENT_CLASS_ASSIGNMENT_DATA::CONDITION_TYPE::REFERENCE ); break;
+    case ID_FOOTPRINT: AddCondition( COMPONENT_CLASS_ASSIGNMENT_DATA::CONDITION_TYPE::FOOTPRINT ); break;
+    case ID_SIDE: AddCondition( COMPONENT_CLASS_ASSIGNMENT_DATA::CONDITION_TYPE::SIDE ); break;
+    case ID_ROTATION: AddCondition( COMPONENT_CLASS_ASSIGNMENT_DATA::CONDITION_TYPE::ROTATION ); break;
+    case ID_FOOTPRINT_FIELD: AddCondition( COMPONENT_CLASS_ASSIGNMENT_DATA::CONDITION_TYPE::FOOTPRINT_FIELD ); break;
+    case ID_CUSTOM: AddCondition( COMPONENT_CLASS_ASSIGNMENT_DATA::CONDITION_TYPE::CUSTOM ); break;
+    case ID_SHEET_NAME: AddCondition( COMPONENT_CLASS_ASSIGNMENT_DATA::CONDITION_TYPE::SHEET_NAME ); break;
 
-    default:
-        wxFAIL_MSG( wxT( "Unknown ID in context menu event" ) );
+    default: wxFAIL_MSG( wxT( "Unknown ID in context menu event" ) );
     }
 }
 
 
-CONDITION_DATA* PANEL_COMPONENT_CLASS_ASSIGNMENT::AddCondition(
-        const COMPONENT_CLASS_ASSIGNMENT_DATA::CONDITION_TYPE aCondition )
+CONDITION_DATA*
+PANEL_COMPONENT_CLASS_ASSIGNMENT::AddCondition( const COMPONENT_CLASS_ASSIGNMENT_DATA::CONDITION_TYPE aCondition )
 {
     wxPanel* panelToAdd = nullptr;
 
@@ -511,8 +497,7 @@ void PANEL_COMPONENT_CLASS_ASSIGNMENT::SetConditionsOperator(
 }
 
 
-COMPONENT_CLASS_ASSIGNMENT_DATA::CONDITIONS_OPERATOR
-PANEL_COMPONENT_CLASS_ASSIGNMENT::GetConditionsOperator() const
+COMPONENT_CLASS_ASSIGNMENT_DATA::CONDITIONS_OPERATOR PANEL_COMPONENT_CLASS_ASSIGNMENT::GetConditionsOperator() const
 {
     if( m_radioAll->GetValue() == true )
         return COMPONENT_CLASS_ASSIGNMENT_DATA::CONDITIONS_OPERATOR::ALL;
@@ -569,8 +554,7 @@ PANEL_COMPONENT_CLASS_CONDITION_REFERENCE::PANEL_COMPONENT_CLASS_CONDITION_REFER
 
 void PANEL_COMPONENT_CLASS_CONDITION_REFERENCE::OnDeleteConditionClick( wxCommandEvent& event [[maybe_unused]] )
 {
-    Disconnect( wxEVT_MENU, wxCommandEventHandler( PANEL_COMPONENT_CLASS_CONDITION_REFERENCE::onMenu ), nullptr,
-                this );
+    Disconnect( wxEVT_MENU, wxCommandEventHandler( PANEL_COMPONENT_CLASS_CONDITION_REFERENCE::onMenu ), nullptr, this );
     m_panelParent->RemoveCondition( this );
 }
 
@@ -604,7 +588,7 @@ void PANEL_COMPONENT_CLASS_CONDITION_REFERENCE::onMenu( wxCommandEvent& aEvent )
 }
 
 
-PANEL_COMPONENT_CLASS_CONDITION_FOOTPRINT::PANEL_COMPONENT_CLASS_CONDITION_FOOTPRINT( wxWindow* aParent,
+PANEL_COMPONENT_CLASS_CONDITION_FOOTPRINT::PANEL_COMPONENT_CLASS_CONDITION_FOOTPRINT( wxWindow*    aParent,
                                                                                       DIALOG_SHIM* aDlg ) :
         PANEL_COMPONENT_CLASS_CONDITION_FOOTPRINT_BASE( aParent ),
         CONDITION_DATA( COMPONENT_CLASS_ASSIGNMENT_DATA::CONDITION_TYPE::FOOTPRINT, m_footprint ),

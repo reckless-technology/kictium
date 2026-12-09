@@ -27,8 +27,8 @@
 class IEC60664
 {
 public:
-    IEC60664(){};
-    ~IEC60664(){};
+    IEC60664() {};
+    ~IEC60664() {};
 
 
     enum class POLLUTION_DEGREE
@@ -119,18 +119,14 @@ private:
 
     double         GetMinGrooveWidth( const POLLUTION_DEGREE aPD, const double aDistIso = 100 );
     double         GetClearanceAltitudeCorrectionFactor( const double aAltitude );
-    double         GetClearanceForRMSVoltage( const double aVRMS,
-                                              const FIELD  aField = FIELD::INHOMOGENEOUS );
+    double         GetClearanceForRMSVoltage( const double aVRMS, const FIELD aField = FIELD::INHOMOGENEOUS );
     MATERIAL_GROUP GetMaterialGroupFromCTI( const double aCTI );
-    double         GetClearanceToWithstandTransientVoltage( const double           aVoltage,
-                                                            const POLLUTION_DEGREE aPD,
-                                                            const FIELD            aField );
+    double         GetClearanceToWithstandTransientVoltage( const double aVoltage, const POLLUTION_DEGREE aPD,
+                                                            const FIELD aField );
     double         GetClearanceToWithstandPeaks( const double aVoltage, const FIELD aField );
-    double         GetBasicCreepageDistance( const double aVoltage, const POLLUTION_DEGREE aPD,
-                                             const MATERIAL_GROUP aMG );
-    double         ComputeClearanceDistance( const POLLUTION_DEGREE aPD, const FIELD aField,
-                                             const double aAltitude );
-    double         ComputeCreepageDistance( const POLLUTION_DEGREE aPD, const MATERIAL_GROUP aMG );
+    double GetBasicCreepageDistance( const double aVoltage, const POLLUTION_DEGREE aPD, const MATERIAL_GROUP aMG );
+    double ComputeClearanceDistance( const POLLUTION_DEGREE aPD, const FIELD aField, const double aAltitude );
+    double ComputeCreepageDistance( const POLLUTION_DEGREE aPD, const MATERIAL_GROUP aMG );
 };
 
 #endif

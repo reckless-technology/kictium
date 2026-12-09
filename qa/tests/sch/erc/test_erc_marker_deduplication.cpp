@@ -34,8 +34,7 @@
 
 struct ERC_MARKER_DEDUP_FIXTURE
 {
-    ERC_MARKER_DEDUP_FIXTURE()
-    { }
+    ERC_MARKER_DEDUP_FIXTURE() {}
 
     SETTINGS_MANAGER           m_settingsManager;
     std::unique_ptr<SCHEMATIC> m_schematic;
@@ -54,8 +53,7 @@ BOOST_FIXTURE_TEST_CASE( ERCMarkerDeduplicationMultinetclasses, ERC_MARKER_DEDUP
 {
     LOCALE_IO dummy;
 
-    KI_TEST::LoadSchematic( m_settingsManager, wxS( "netlists/multinetclasses/multinetclasses" ),
-                            m_schematic );
+    KI_TEST::LoadSchematic( m_settingsManager, wxS( "netlists/multinetclasses/multinetclasses" ), m_schematic );
 
     ERC_SETTINGS&                settings = m_schematic->ErcSettings();
     SHEETLIST_ERC_ITEMS_PROVIDER errors( m_schematic.get() );
@@ -77,10 +75,8 @@ BOOST_FIXTURE_TEST_CASE( ERCMarkerDeduplicationMultinetclasses, ERC_MARKER_DEDUP
     errors.SetSeverities( RPT_SEVERITY_ERROR | RPT_SEVERITY_WARNING );
 
     // The mirrored positions that triggered the squared-magnitude collision.
-    const VECTOR2I expectedPinNotConnected( schIUScale.mmToIU( 77.47 ),
-                                            schIUScale.mmToIU( 121.92 ) );
-    const VECTOR2I expectedIsolatedLabel( schIUScale.mmToIU( 121.92 ),
-                                          schIUScale.mmToIU( 77.47 ) );
+    const VECTOR2I expectedPinNotConnected( schIUScale.mmToIU( 77.47 ), schIUScale.mmToIU( 121.92 ) );
+    const VECTOR2I expectedIsolatedLabel( schIUScale.mmToIU( 121.92 ), schIUScale.mmToIU( 77.47 ) );
 
     int  pinNotConnected = 0;
     int  isolatedPinLabel = 0;
@@ -90,8 +86,8 @@ BOOST_FIXTURE_TEST_CASE( ERCMarkerDeduplicationMultinetclasses, ERC_MARKER_DEDUP
     for( int ii = 0; ii < errors.GetCount(); ++ii )
     {
         std::shared_ptr<RC_ITEM> item = errors.GetItem( ii );
-        SCH_MARKER* marker = static_cast<SCH_MARKER*>( item->GetParent() );
-        int errorCode = item->GetErrorCode();
+        SCH_MARKER*              marker = static_cast<SCH_MARKER*>( item->GetParent() );
+        int                      errorCode = item->GetErrorCode();
 
         BOOST_REQUIRE( marker );
 
@@ -111,15 +107,13 @@ BOOST_FIXTURE_TEST_CASE( ERCMarkerDeduplicationMultinetclasses, ERC_MARKER_DEDUP
 
     // Before the fix, one pin_not_connected marker (R7 Pad1) was dropped
     // because its position collided with an isolated_pin_label marker.
-    BOOST_CHECK_MESSAGE( pinNotConnected == 12,
-                         "Expected 12 pin_not_connected violations but got " << pinNotConnected
-                                                                             << "\n"
-                                                                             << reportWriter.GetTextReport() );
+    BOOST_CHECK_MESSAGE( pinNotConnected == 12, "Expected 12 pin_not_connected violations but got "
+                                                        << pinNotConnected << "\n"
+                                                        << reportWriter.GetTextReport() );
 
-    BOOST_CHECK_MESSAGE( isolatedPinLabel >= 1,
-                         "Expected at least 1 isolated_pin_label violation but got "
-                                 << isolatedPinLabel << "\n"
-                                 << reportWriter.GetTextReport() );
+    BOOST_CHECK_MESSAGE( isolatedPinLabel >= 1, "Expected at least 1 isolated_pin_label violation but got "
+                                                        << isolatedPinLabel << "\n"
+                                                        << reportWriter.GetTextReport() );
 
     // The two specific markers from the bug report must both be present.
     BOOST_CHECK_MESSAGE( sawExpectedPinNotConnected,

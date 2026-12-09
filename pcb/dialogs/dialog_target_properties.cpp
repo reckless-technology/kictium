@@ -30,15 +30,15 @@
 class DIALOG_TARGET_PROPERTIES : public DIALOG_TARGET_PROPERTIES_BASE
 {
 private:
-    PCB_EDIT_FRAME*   m_Parent;
-    PCB_TARGET*       m_Target;
+    PCB_EDIT_FRAME* m_Parent;
+    PCB_TARGET*     m_Target;
 
-    UNIT_BINDER       m_Size;
-    UNIT_BINDER       m_Thickness;
+    UNIT_BINDER m_Size;
+    UNIT_BINDER m_Thickness;
 
 public:
     DIALOG_TARGET_PROPERTIES( PCB_EDIT_FRAME* aParent, PCB_TARGET* aTarget );
-    ~DIALOG_TARGET_PROPERTIES() { }
+    ~DIALOG_TARGET_PROPERTIES() {}
 
 private:
     bool TransferDataToWindow() override;
@@ -93,9 +93,9 @@ bool DIALOG_TARGET_PROPERTIES::TransferDataFromWindow()
     // Save old item in undo list, if it's not currently edited (will be later if so)
     bool pushCommit = ( m_Target->GetEditFlags() == 0 );
 
-    if( m_Target->GetEditFlags() != 0 )         // other edit in progress (MOVE, NEW ..)
-        m_Target->SetFlags( IN_EDIT );          //   set flag IN_EDIT to force
-                                                //   undo/redo/abort proper operation
+    if( m_Target->GetEditFlags() != 0 ) // other edit in progress (MOVE, NEW ..)
+        m_Target->SetFlags( IN_EDIT );  //   set flag IN_EDIT to force
+                                        //   undo/redo/abort proper operation
 
     m_Target->SetWidth( m_Thickness.GetIntValue() );
     m_Target->SetSize( m_Size.GetIntValue() );
@@ -106,5 +106,3 @@ bool DIALOG_TARGET_PROPERTIES::TransferDataFromWindow()
 
     return true;
 }
-
-

@@ -55,10 +55,8 @@ struct CREEPAGE_TRACK_ENTRY
 
 using TRACK_RTREE = KIRTREE::PACKED_RTREE<CREEPAGE_TRACK_ENTRY*, int, 2>;
 
-extern bool SegmentIntersectsBoard( const VECTOR2I& aP1, const VECTOR2I& aP2,
-                                    const std::vector<BOARD_ITEM*>&       aBe,
-                                    const std::vector<const BOARD_ITEM*>& aDontTestAgainst,
-                                    int                                   aMinGrooveWidth );
+extern bool SegmentIntersectsBoard( const VECTOR2I& aP1, const VECTOR2I& aP2, const std::vector<BOARD_ITEM*>& aBe,
+                                    const std::vector<const BOARD_ITEM*>& aDontTestAgainst, int aMinGrooveWidth );
 
 
 /**
@@ -70,8 +68,8 @@ extern bool SegmentIntersectsBoard( const VECTOR2I& aP1, const VECTOR2I& aP2,
  * footprint being dragged) are skipped so the caller can treat them as moving geometry.
  */
 void BuildCreepageBoardEdges( BOARD& aBoard, std::vector<BOARD_ITEM*>& aVector,
-                              std::vector<std::unique_ptr<PCB_SHAPE>>&  aOwned,
-                              const std::set<const BOARD_ITEM*>*        aExclude = nullptr );
+                              std::vector<std::unique_ptr<PCB_SHAPE>>& aOwned,
+                              const std::set<const BOARD_ITEM*>*       aExclude = nullptr );
 
 
 struct PATH_CONNECTION
@@ -98,8 +96,7 @@ struct PATH_CONNECTION
      * @param aMinGrooveWidth Minimum groove width
      * @param aTrackIndex Optional spatial index for tracks (if nullptr, falls back to linear search)
      */
-    bool isValid( const BOARD& aBoard, PCB_LAYER_ID aLayer,
-                  const std::vector<BOARD_ITEM*>&       aBoardEdges,
+    bool isValid( const BOARD& aBoard, PCB_LAYER_ID aLayer, const std::vector<BOARD_ITEM*>& aBoardEdges,
                   const std::vector<const BOARD_ITEM*>& aIgnoreForTest, SHAPE_POLY_SET* aOutline,
                   const std::pair<bool, bool>& aTestLocalConcavity, int aMinGrooveWidth,
                   TRACK_RTREE* aTrackIndex = nullptr ) const
@@ -116,8 +113,7 @@ struct PATH_CONNECTION
         VECTOR2I midPoint = ( a1 + a2 ) / 2;
         int      tolerance = 100;
 
-        bool contained = aOutline->Contains( midPoint, -1, tolerance )
-                         || aOutline->PointOnEdge( midPoint, tolerance );
+        bool contained = aOutline->Contains( midPoint, -1, tolerance ) || aOutline->PointOnEdge( midPoint, tolerance );
 
         if( !contained )
             return false;
@@ -211,8 +207,7 @@ struct PATH_CONNECTION
             {
                 for( PCB_TRACK* track : aBoard.Tracks() )
                 {
-                    if( !track || track->Type() != KICAD_T::PCB_TRACE_T
-                        || !track->IsOnLayer( aLayer ) )
+                    if( !track || track->Type() != KICAD_T::PCB_TRACE_T || !track->IsOnLayer( aLayer ) )
                     {
                         continue;
                     }
@@ -312,43 +307,49 @@ public:
         return a;
     };
 
-    virtual std::vector<PATH_CONNECTION> Paths( const BE_SHAPE_POINT& aS2 [[maybe_unused]], double aMaxWeight [[maybe_unused]],
-                                                double aMaxSquaredWeight [[maybe_unused]] ) const
+    virtual std::vector<PATH_CONNECTION> Paths( const BE_SHAPE_POINT& aS2 [[maybe_unused]],
+                                                double                aMaxWeight [[maybe_unused]],
+                                                double                aMaxSquaredWeight [[maybe_unused]] ) const
     {
         std::vector<PATH_CONNECTION> a;
         return a;
     };
 
-    virtual std::vector<PATH_CONNECTION> Paths( const BE_SHAPE_CIRCLE& aS2 [[maybe_unused]], double aMaxWeight [[maybe_unused]],
-                                                double aMaxSquaredWeight [[maybe_unused]] ) const
+    virtual std::vector<PATH_CONNECTION> Paths( const BE_SHAPE_CIRCLE& aS2 [[maybe_unused]],
+                                                double                 aMaxWeight [[maybe_unused]],
+                                                double                 aMaxSquaredWeight [[maybe_unused]] ) const
     {
         std::vector<PATH_CONNECTION> a;
         return a;
     };
 
-    virtual std::vector<PATH_CONNECTION> Paths( const BE_SHAPE_ARC& aS2 [[maybe_unused]], double aMaxWeight [[maybe_unused]],
-                                                double aMaxSquaredWeight [[maybe_unused]] ) const
+    virtual std::vector<PATH_CONNECTION> Paths( const BE_SHAPE_ARC& aS2 [[maybe_unused]],
+                                                double              aMaxWeight [[maybe_unused]],
+                                                double              aMaxSquaredWeight [[maybe_unused]] ) const
     {
         std::vector<PATH_CONNECTION> a;
         return a;
     };
 
-    virtual std::vector<PATH_CONNECTION> Paths( const CU_SHAPE_SEGMENT& aS2 [[maybe_unused]], double aMaxWeight [[maybe_unused]],
-                                                double aMaxSquaredWeight [[maybe_unused]] ) const
+    virtual std::vector<PATH_CONNECTION> Paths( const CU_SHAPE_SEGMENT& aS2 [[maybe_unused]],
+                                                double                  aMaxWeight [[maybe_unused]],
+                                                double                  aMaxSquaredWeight [[maybe_unused]] ) const
     {
         std::vector<PATH_CONNECTION> a;
         return a;
     };
 
-    virtual std::vector<PATH_CONNECTION> Paths( const CU_SHAPE_CIRCLE& aS2 [[maybe_unused]], double aMaxWeight [[maybe_unused]],
-                                                double aMaxSquaredWeight [[maybe_unused]] ) const
+    virtual std::vector<PATH_CONNECTION> Paths( const CU_SHAPE_CIRCLE& aS2 [[maybe_unused]],
+                                                double                 aMaxWeight [[maybe_unused]],
+                                                double                 aMaxSquaredWeight [[maybe_unused]] ) const
     {
         std::vector<PATH_CONNECTION> a;
         return a;
     };
 
-    virtual std::vector<PATH_CONNECTION> Paths( const CU_SHAPE_ARC& aS2 [[maybe_unused]], double aMaxWeight [[maybe_unused]],
-                                                double aMaxSquaredWeight [[maybe_unused]] ) const
+    virtual std::vector<PATH_CONNECTION> Paths( const CU_SHAPE_ARC& aS2 [[maybe_unused]],
+                                                double              aMaxWeight [[maybe_unused]],
+                                                double              aMaxSquaredWeight [[maybe_unused]] ) const
     {
         std::vector<PATH_CONNECTION> a;
         return a;
@@ -452,7 +453,7 @@ public:
         m_radius = aRadius;
     }
 
-    int      GetRadius() const override { return m_radius; };
+    int GetRadius() const override { return m_radius; };
 
     std::vector<PATH_CONNECTION> Paths( const BE_SHAPE_POINT& aS2, double aMaxWeight,
                                         double aMaxSquaredWeight ) const override;
@@ -472,7 +473,7 @@ public:
                                         double aMaxSquaredWeight ) const override;
 
 protected:
-    double   m_radius = 1;
+    double m_radius = 1;
 };
 
 /** @class CU_SHAPE_ARC
@@ -482,8 +483,8 @@ protected:
 class CU_SHAPE_ARC : public CU_SHAPE_CIRCLE
 {
 public:
-    CU_SHAPE_ARC( VECTOR2I aPos, double aRadius, EDA_ANGLE aStartAngle, EDA_ANGLE aEndAngle,
-                  VECTOR2D aStartPoint, VECTOR2D aEndPoint ) :
+    CU_SHAPE_ARC( VECTOR2I aPos, double aRadius, EDA_ANGLE aStartAngle, EDA_ANGLE aEndAngle, VECTOR2D aStartPoint,
+                  VECTOR2D aEndPoint ) :
             CU_SHAPE_CIRCLE( aPos, aRadius ),
             m_startAngle( aStartAngle ),
             m_endAngle( aEndAngle ),
@@ -522,8 +523,8 @@ public:
     EDA_ANGLE GetEndAngle() const override { return m_endAngle; }
     int       GetRadius() const override { return m_radius; }
 
-    VECTOR2I  GetStartPoint() const override { return m_startPoint; }
-    VECTOR2I  GetEndPoint() const override { return m_endPoint; }
+    VECTOR2I GetStartPoint() const override { return m_startPoint; }
+    VECTOR2I GetEndPoint() const override { return m_endPoint; }
 
     EDA_ANGLE AngleBetweenStartAndEnd( const VECTOR2I aPoint ) const
     {
@@ -584,7 +585,7 @@ public:
     VECTOR2I                                    m_pos;
 
     // Virtual nodes are connected with a 0 weight connection to equivalent net ( same net or netclass )
-    bool m_virtual ;
+    bool m_virtual;
     bool m_connectDirectly;
     int  m_net;
 
@@ -598,8 +599,7 @@ public:
 class GRAPH_CONNECTION
 {
 public:
-    GRAPH_CONNECTION( std::shared_ptr<GRAPH_NODE>& aN1, std::shared_ptr<GRAPH_NODE>& aN2,
-                      const PATH_CONNECTION& aPc ) :
+    GRAPH_CONNECTION( std::shared_ptr<GRAPH_NODE>& aN1, std::shared_ptr<GRAPH_NODE>& aN2, const PATH_CONNECTION& aPc ) :
             n1( aN1 ),
             n2( aN2 )
     {
@@ -703,13 +703,13 @@ public:
     };
 
 
-    int  GetRadius() const override { return m_radius; }
+    int GetRadius() const override { return m_radius; }
 
     void ConnectChildren( std::shared_ptr<GRAPH_NODE>& a1, std::shared_ptr<GRAPH_NODE>& a2,
                           CREEPAGE_GRAPH& aG ) const override;
 
-    void ShortenChildDueToGV( std::shared_ptr<GRAPH_NODE>& a1, std::shared_ptr<GRAPH_NODE>& a2,
-                              CREEPAGE_GRAPH& aG, double aNormalWeight ) const;
+    void ShortenChildDueToGV( std::shared_ptr<GRAPH_NODE>& a1, std::shared_ptr<GRAPH_NODE>& a2, CREEPAGE_GRAPH& aG,
+                              double aNormalWeight ) const;
 
 
 protected:
@@ -723,11 +723,13 @@ protected:
 class BE_SHAPE_ARC : public BE_SHAPE_CIRCLE
 {
 public:
-    BE_SHAPE_ARC( VECTOR2I aPos, int aRadius, EDA_ANGLE aStartAngle, EDA_ANGLE aEndAngle,
-                  VECTOR2D aStartPoint, VECTOR2D aEndPoint ) :
+    BE_SHAPE_ARC( VECTOR2I aPos, int aRadius, EDA_ANGLE aStartAngle, EDA_ANGLE aEndAngle, VECTOR2D aStartPoint,
+                  VECTOR2D aEndPoint ) :
             BE_SHAPE_CIRCLE( aPos, aRadius ),
-            m_startAngle( aStartAngle ), m_endAngle( aEndAngle ),
-            m_startPoint( aStartPoint ), m_endPoint( aEndPoint )
+            m_startAngle( aStartAngle ),
+            m_endAngle( aEndAngle ),
+            m_startPoint( aStartPoint ),
+            m_endPoint( aEndPoint )
     {
         m_type = CREEP_SHAPE::TYPE::ARC;
     }
@@ -840,18 +842,15 @@ public:
 
     std::shared_ptr<GRAPH_NODE> AddNodeVirtual();
 
-    std::shared_ptr<GRAPH_CONNECTION> AddConnection( std::shared_ptr<GRAPH_NODE>& aN1,
-                                                     std::shared_ptr<GRAPH_NODE>& aN2,
-                                                     const PATH_CONNECTION&      aPc );
+    std::shared_ptr<GRAPH_CONNECTION> AddConnection( std::shared_ptr<GRAPH_NODE>& aN1, std::shared_ptr<GRAPH_NODE>& aN2,
+                                                     const PATH_CONNECTION& aPc );
 
     std::shared_ptr<GRAPH_CONNECTION> AddConnection( std::shared_ptr<GRAPH_NODE>& aN1,
                                                      std::shared_ptr<GRAPH_NODE>& aN2 );
 
-    std::shared_ptr<GRAPH_NODE> FindNode( GRAPH_NODE::TYPE aType, CREEP_SHAPE* aParent,
-                                          const VECTOR2I& aPos );
+    std::shared_ptr<GRAPH_NODE> FindNode( GRAPH_NODE::TYPE aType, CREEP_SHAPE* aParent, const VECTOR2I& aPos );
 
-    void Addshape( const SHAPE& aShape, std::shared_ptr<GRAPH_NODE>& aConnectTo,
-                   BOARD_ITEM* aParent = nullptr );
+    void Addshape( const SHAPE& aShape, std::shared_ptr<GRAPH_NODE>& aConnectTo, BOARD_ITEM* aParent = nullptr );
 
     double Solve( std::shared_ptr<GRAPH_NODE>& aFrom, std::shared_ptr<GRAPH_NODE>& aTo,
                   std::vector<std::shared_ptr<GRAPH_CONNECTION>>& aResult );
@@ -865,8 +864,7 @@ public:
      * edges are never conductors, so board-edge paths are always generated. Passing nullptr
      * generates every pair (the batch / whole-board behaviour).
      */
-    void GeneratePaths( double aMaxWeight, PCB_LAYER_ID aLayer,
-                        const std::set<int>* aRelevantNets = nullptr );
+    void GeneratePaths( double aMaxWeight, PCB_LAYER_ID aLayer, const std::set<int>* aRelevantNets = nullptr );
 
     /**
      * Remove every node and connection added after the given prefix sizes, then rebuild the node
@@ -882,15 +880,15 @@ public:
 
     struct GraphNodeHash
     {
-        std::size_t operator()(const std::shared_ptr<GRAPH_NODE>& node) const
+        std::size_t operator()( const std::shared_ptr<GRAPH_NODE>& node ) const
         {
-            return hash_val(node->m_type, node->m_parent, node->m_pos.x, node->m_pos.y);
+            return hash_val( node->m_type, node->m_parent, node->m_pos.x, node->m_pos.y );
         }
     };
 
     struct GraphNodeEqual
     {
-        bool operator()(const std::shared_ptr<GRAPH_NODE>& lhs, const std::shared_ptr<GRAPH_NODE>& rhs) const
+        bool operator()( const std::shared_ptr<GRAPH_NODE>& lhs, const std::shared_ptr<GRAPH_NODE>& rhs ) const
         {
             return lhs->m_type == rhs->m_type && lhs->m_parent == rhs->m_parent && lhs->m_pos == rhs->m_pos;
         }

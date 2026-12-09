@@ -48,11 +48,9 @@ BOOST_AUTO_TEST_SUITE( EagleManagedLibNaming )
 
 BOOST_AUTO_TEST_CASE( FootprintNamesHaveNoUrnSuffix )
 {
-    std::string dataPath = KI_TEST::GetPcbnewTestDataDir()
-                           + "plugins/eagle/issue18515_managed_lib.brd";
+    std::string dataPath = KI_TEST::GetPcbnewTestDataDir() + "plugins/eagle/issue18515_managed_lib.brd";
 
-    BOOST_REQUIRE_MESSAGE( wxFileName::FileExists( dataPath ),
-                           "Test board file not found: " + dataPath );
+    BOOST_REQUIRE_MESSAGE( wxFileName::FileExists( dataPath ), "Test board file not found: " + dataPath );
 
     // This board carries no Eagle clearance matrix, so loading it must not leave an
     // empty .kicad_dru sidecar behind in the source tree.
@@ -60,8 +58,7 @@ BOOST_AUTO_TEST_CASE( FootprintNamesHaveNoUrnSuffix )
     rulesFn.SetExt( wxT( "kicad_dru" ) );
 
     BOOST_REQUIRE_MESSAGE( !rulesFn.FileExists(),
-                           "Stale rules sidecar present before load: "
-                                   + rulesFn.GetFullPath().ToStdString() );
+                           "Stale rules sidecar present before load: " + rulesFn.GetFullPath().ToStdString() );
 
     PCB_IO_EAGLE           eaglePlugin;
     std::unique_ptr<BOARD> board;
@@ -84,8 +81,8 @@ BOOST_AUTO_TEST_CASE( FootprintNamesHaveNoUrnSuffix )
     // The demo project has two elements: D1 (LED-0603) and R1 (R0603).
     BOOST_REQUIRE_EQUAL( board->Footprints().size(), 2 );
 
-    bool sawLed   = false;
-    bool sawRes   = false;
+    bool sawLed = false;
+    bool sawRes = false;
 
     for( FOOTPRINT* fp : board->Footprints() )
     {
@@ -93,10 +90,9 @@ BOOST_AUTO_TEST_CASE( FootprintNamesHaveNoUrnSuffix )
 
         // The fix's invariant: bare Eagle package names with no
         // "_<urn-ordinal>" suffix appended.
-        BOOST_CHECK_MESSAGE(
-                !itemName.Contains( wxT( "_38243636" ) ),
-                "Footprint name '" + itemName.ToStdString()
-                        + "' should not carry the Eagle library URN ordinal." );
+        BOOST_CHECK_MESSAGE( !itemName.Contains( wxT( "_38243636" ) ),
+                             "Footprint name '" + itemName.ToStdString()
+                                     + "' should not carry the Eagle library URN ordinal." );
 
         if( itemName == wxT( "LED-0603" ) )
             sawLed = true;
@@ -112,8 +108,7 @@ BOOST_AUTO_TEST_CASE( FootprintNamesHaveNoUrnSuffix )
     if( rulesFn.FileExists() )
     {
         wxRemoveFile( rulesFn.GetFullPath() );
-        BOOST_ERROR( "Importer wrote an empty rules sidecar: "
-                     + rulesFn.GetFullPath().ToStdString() );
+        BOOST_ERROR( "Importer wrote an empty rules sidecar: " + rulesFn.GetFullPath().ToStdString() );
     }
 }
 

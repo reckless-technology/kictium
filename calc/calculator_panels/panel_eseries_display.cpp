@@ -31,9 +31,8 @@ wxString eseries_display_help =
 #include "eseries_display_help.h"
 
 
-PANEL_ESERIES_DISPLAY::PANEL_ESERIES_DISPLAY( wxWindow * parent, wxWindowID id,
-                                              const wxPoint& pos, const wxSize& size,
-                                              long style, const wxString& name ) :
+        PANEL_ESERIES_DISPLAY::PANEL_ESERIES_DISPLAY( wxWindow * parent, wxWindowID id, const wxPoint& pos,
+                                                      const wxSize& size, long style, const wxString& name ) :
         PANEL_ESERIES_DISPLAY_BASE( parent, id, pos, size, style, name )
 {
     // show markdown stuff in lower help panel
@@ -47,7 +46,7 @@ PANEL_ESERIES_DISPLAY::PANEL_ESERIES_DISPLAY( wxWindow * parent, wxWindowID id,
     // re-constructed on a mode change so this only works if you open
     // the window *after* you set your dark mode.
     const wxSystemAppearance appearances = wxSystemSettings::GetAppearance();
-    const bool selectDark = appearances.IsDark();
+    const bool               selectDark = appearances.IsDark();
 
     recalculateColumnColours( selectDark );
 
@@ -70,7 +69,8 @@ PANEL_ESERIES_DISPLAY::PANEL_ESERIES_DISPLAY( wxWindow * parent, wxWindowID id,
     // making the value boxes appear to be separated from each other.
     // Also force text to always be black so it is visible against the light
     // colored cells in both light and dark modes.
-    wxColour gridLineColour = parent ? parent->GetBackgroundColour() : wxSystemSettings::GetColour( wxSYS_COLOUR_WINDOW );
+    wxColour gridLineColour =
+            parent ? parent->GetBackgroundColour() : wxSystemSettings::GetColour( wxSYS_COLOUR_WINDOW );
 
     m_GridEseries112->SetDefaultCellTextColour( *wxBLACK );
     m_GridEseries112->SetGridLineColour( gridLineColour );
@@ -100,7 +100,7 @@ void PANEL_ESERIES_DISPLAY::ThemeChanged()
     // Calculate E1,E3,E6,E12,E24,E48,E96 column background colours
     // Get appearances.
     const wxSystemAppearance appearances = wxSystemSettings::GetAppearance();
-    const bool selectDark = appearances.IsDark();
+    const bool               selectDark = appearances.IsDark();
 
     recalculateColumnColours( selectDark );
 
@@ -385,8 +385,7 @@ void PANEL_ESERIES_DISPLAY::recolourE2496Tree()
     {
         for( int stripe = 0; stripe < numStripes; ++stripe )
         {
-            m_GridEseries2496->SetCellBackgroundColour( row, 0 + 4 * stripe,
-                                                        m_colourE24Pair[alternateColour] );
+            m_GridEseries2496->SetCellBackgroundColour( row, 0 + 4 * stripe, m_colourE24Pair[alternateColour] );
         }
         // get height for iteration above
         m_GridEseries2496->GetCellSize( row, 0, &cellHeight, &cellWidth );
@@ -403,8 +402,7 @@ void PANEL_ESERIES_DISPLAY::recolourE2496Tree()
     {
         for( int stripe = 0; stripe < numStripes; ++stripe )
         {
-            m_GridEseries2496->SetCellBackgroundColour( row, 1 + 4 * stripe,
-                                                        m_colourE48Pair[alternateColour] );
+            m_GridEseries2496->SetCellBackgroundColour( row, 1 + 4 * stripe, m_colourE48Pair[alternateColour] );
         }
         // get height for iteration above
         m_GridEseries2496->GetCellSize( row, 1, &cellHeight, &cellWidth );
@@ -421,8 +419,7 @@ void PANEL_ESERIES_DISPLAY::recolourE2496Tree()
     {
         for( int stripe = 0; stripe < numStripes; ++stripe )
         {
-            m_GridEseries2496->SetCellBackgroundColour( row, 2 + 4 * stripe,
-                                                        m_colourE96Pair[alternateColour] );
+            m_GridEseries2496->SetCellBackgroundColour( row, 2 + 4 * stripe, m_colourE96Pair[alternateColour] );
         }
         // get height for iteration above
         m_GridEseries2496->GetCellSize( row, 2, &cellHeight, &cellWidth );

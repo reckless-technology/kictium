@@ -40,8 +40,8 @@ public:
     virtual bool SetParent( SGNODE* aParent, bool notify = true ) override;
 
     SGNODE* FindNode( const char* aNodeName, const SGNODE* aCaller ) noexcept override;
-    bool AddRefNode( SGNODE* aNode ) noexcept override;
-    bool AddChildNode( SGNODE* aNode ) noexcept override;
+    bool    AddRefNode( SGNODE* aNode ) noexcept override;
+    bool    AddChildNode( SGNODE* aNode ) noexcept override;
 
     bool GetNormalList( size_t& aListSize, SGVECTOR*& aNormalList );
     void SetNormalList( size_t aListSize, const SGVECTOR* aNormalList );
@@ -57,7 +57,7 @@ public:
     void unlinkChildNode( const SGNODE* aNode ) noexcept override;
     void unlinkRefNode( const SGNODE* aNode ) noexcept override;
 
-    std::vector< SGVECTOR > norms;
+    std::vector<SGVECTOR> norms;
 };
 
-#endif  // SG_NORMALS_H
+#endif // SG_NORMALS_H

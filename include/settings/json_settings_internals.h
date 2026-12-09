@@ -31,7 +31,8 @@ class KICOMMON_API JSON_SETTINGS_INTERNALS : public nlohmann::json
 public:
     JSON_SETTINGS_INTERNALS() :
             nlohmann::json()
-    {}
+    {
+    }
 
     /**
      * Builds a JSON pointer based on a given string
@@ -40,23 +41,20 @@ public:
      */
     static nlohmann::json::json_pointer PointerFromString( std::string aPath );
 
-    template<typename ValueType>
+    template <typename ValueType>
     void SetFromString( const std::string& aPath, ValueType aVal )
     {
         // Calls the overload below, which will convert from dotted string to JSON pointer
         ( *this )[aPath] = std::move( aVal );
     }
 
-    template<typename ValueType>
+    template <typename ValueType>
     ValueType Get( const std::string& aPath ) const
     {
         return at( PointerFromString( aPath ) ).get<ValueType>();
     }
 
-    nlohmann::json& At( const std::string& aPath )
-    {
-        return at( PointerFromString( aPath ) );
-    }
+    nlohmann::json& At( const std::string& aPath ) { return at( PointerFromString( aPath ) ); }
 
     nlohmann::json& operator[]( const nlohmann::json::json_pointer& aPointer )
     {
@@ -75,7 +73,6 @@ public:
     }
 
 private:
-
     nlohmann::json m_original;
 };
 

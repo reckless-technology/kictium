@@ -40,29 +40,20 @@ public:
      * @brief Get a list of project directories
      * @return A vector of project directories
      */
-    std::vector<wxString> GetProjectDirs()
-    {
-        return m_common->GetProjectDirs();
-    }
+    std::vector<wxString> GetProjectDirs() { return m_common->GetProjectDirs(); }
 
     /**
      * @brief Get a pointer to the git repository
      * @return A pointer to the git repository
      */
-    git_repository* GetRepo() const
-    {
-        return m_common->GetRepo();
-    }
+    git_repository* GetRepo() const { return m_common->GetRepo(); }
 
     /**
      * @brief Get the common object
      * @return The common object
      */
 
-    KIGIT_COMMON* GetCommon() const
-    {
-        return m_common;
-    }
+    KIGIT_COMMON* GetCommon() const { return m_common; }
 
     /**
      * @brief Get the connection type
@@ -80,46 +71,31 @@ public:
      * @brief Set the username
      * @param aUsername The username
      */
-    void SetUsername( const wxString& aUsername )
-    {
-        m_common->SetUsername( aUsername );
-    }
+    void SetUsername( const wxString& aUsername ) { m_common->SetUsername( aUsername ); }
 
     /**
      * @brief Set the password
      * @param aPassword The password
      */
-    void SetPassword( const wxString& aPassword )
-    {
-        m_common->SetPassword( aPassword );
-    }
+    void SetPassword( const wxString& aPassword ) { m_common->SetPassword( aPassword ); }
 
     /**
      * @brief Set the SSH key
      * @param aSSHKey The SSH key
      */
-    void SetSSHKey( const wxString& aSSHKey )
-    {
-        m_common->SetSSHKey( aSSHKey );
-    }
+    void SetSSHKey( const wxString& aSSHKey ) { m_common->SetSSHKey( aSSHKey ); }
 
     /**
      * @brief Get the remote name
      * @return The remote name
      */
-    wxString GetRemotename() const
-    {
-        return m_common->GetRemotename();
-    }
+    wxString GetRemotename() const { return m_common->GetRemotename(); }
 
     /**
      * @brief Get the project directory path, preserving symlinks if set
      * @return The project directory path
      */
-    wxString GetProjectDir() const
-    {
-        return m_common->GetProjectDir();
-    }
+    wxString GetProjectDir() const { return m_common->GetProjectDir(); }
 
     wxString GetPassword() override { return m_common->GetPassword(); }
 

@@ -39,7 +39,7 @@ PANEL_GAL_OPTIONS::PANEL_GAL_OPTIONS( wxWindow* aParent, APP_SETTINGS_BASE* aApp
         m_cfg( aAppSettings )
 {
     // Grid settings subpanel
-    int selection = 0;  // default selection
+    int selection = 0; // default selection
 
     for( double size = gridThicknessMin; size <= gridThicknessMax; size += gridThicknessStep )
     {
@@ -93,7 +93,7 @@ bool PANEL_GAL_OPTIONS::TransferDataFromWindow()
         m_cfg->m_Window.grid.style = KIGFX::GRID_STYLE::SMALL_CROSS;
 
     if( m_gridLineWidth->GetSelection() >= 0 )
-        m_cfg->m_Window.grid.line_width = m_gridThicknessList[ m_gridLineWidth->GetSelection() ];
+        m_cfg->m_Window.grid.line_width = m_gridThicknessList[m_gridLineWidth->GetSelection()];
 
     m_cfg->m_Window.grid.min_spacing = m_gridMinSpacing->GetValue();
 

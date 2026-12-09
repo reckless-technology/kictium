@@ -38,11 +38,13 @@
 #include <wx_log_utils.h>
 
 
-template<class T>
+template <class T>
 struct PRINTABLE_OPT
 {
-    PRINTABLE_OPT( const std::optional<T>& aOpt ) : m_Opt( aOpt ){};
-    PRINTABLE_OPT( const T& aVal ) : m_Opt( aVal ){};
+    PRINTABLE_OPT( const std::optional<T>& aOpt ) :
+            m_Opt( aOpt ) {};
+    PRINTABLE_OPT( const T& aVal ) :
+            m_Opt( aVal ) {};
 
     std::optional<T> m_Opt;
 };
@@ -51,8 +53,7 @@ struct PRINTABLE_OPT
 /**
  * Work around to allow printing std::optional types
  */
-#define KI_CHECK_OPT_EQUAL( lhs, rhs )                                                            \
-    BOOST_CHECK_EQUAL( PRINTABLE_OPT( lhs ), PRINTABLE_OPT( rhs ) )
+#define KI_CHECK_OPT_EQUAL( lhs, rhs ) BOOST_CHECK_EQUAL( PRINTABLE_OPT( lhs ), PRINTABLE_OPT( rhs ) )
 
 
 template <class T>
@@ -183,36 +184,49 @@ std::ostream& boost_test_print_type( std::ostream& os, const wchar_t ( &ws )[N] 
 }
 
 
-namespace boost { namespace unit_test
+namespace boost
 {
-/**
+namespace unit_test
+{
+    /**
  * wxString looks like a container to Boost.Test because it has begin()/end().
  *
  * But we actually want to treat it NOT like a container so that it prints the
  * value in constructions like BOOST_TEST( strA == strB )
  */
-template<> struct is_forward_iterable<wxString> : public mpl::false_ {};
-
-}} // namespace boost::unit_test
-
-
-namespace boost { namespace test_tools { namespace tt_detail {
-
-template<std::size_t N>
-struct print_log_value<wchar_t[ N ]>
-{
-    void operator()( std::ostream& os, const wchar_t (&ws)[ N ] )
+    template <>
+    struct is_forward_iterable<wxString> : public mpl::false_
     {
-        wxString tmp( ws );
-#if wxUSE_UNICODE
-        os << tmp.ToUTF8().data();
-#else
-        os << tmp;
-#endif
-    }
-};
+    };
 
-}}} // namespace boost::test_tools::tt_detail
+} // namespace unit_test
+} // namespace boost
+
+
+namespace boost
+{
+namespace test_tools
+{
+    namespace tt_detail
+    {
+
+        template <std::size_t N>
+        struct print_log_value<wchar_t[N]>
+        {
+            void operator()( std::ostream& os, const wchar_t ( &ws )[N] )
+            {
+                wxString tmp( ws );
+#if wxUSE_UNICODE
+                os << tmp.ToUTF8().data();
+#else
+                os << tmp;
+#endif
+            }
+        };
+
+    } // namespace tt_detail
+} // namespace test_tools
+} // namespace boost
 
 
 /**
@@ -224,8 +238,10 @@ std::ostream& boost_test_print_type( std::ostream& os, wxPoint const& aVec );
 namespace KI_TEST
 {
 
-template <typename EXP_CONT> using EXP_OBJ = typename EXP_CONT::value_type;
-template <typename FOUND_CONT> using FOUND_OBJ = typename FOUND_CONT::value_type;
+template <typename EXP_CONT>
+using EXP_OBJ = typename EXP_CONT::value_type;
+template <typename FOUND_CONT>
+using FOUND_OBJ = typename FOUND_CONT::value_type;
 
 /**
  * A match predicate: check that a "found" object is equivalent to or represents
@@ -280,8 +296,7 @@ using MATCH_PRED = std::function<bool( const EXP_OBJ&, const FOUND_OBJ& )>;
  *                        matches a given "expected" object.
  */
 template <typename EXP_CONT, typename FOUND_CONT, typename MATCH_PRED>
-void CheckUnorderedMatches( const EXP_CONT& aExpected, const FOUND_CONT& aFound,
-                            MATCH_PRED aMatchPredicate )
+void CheckUnorderedMatches( const EXP_CONT& aExpected, const FOUND_CONT& aFound, MATCH_PRED aMatchPredicate )
 {
     using EXP_OBJ = typename EXP_CONT::value_type;
 
@@ -304,18 +319,18 @@ void CheckUnorderedMatches( const EXP_CONT& aExpected, const FOUND_CONT& aFound,
     // first check every expected object was "found"
     for( const EXP_OBJ& exp : aExpected )
     {
-        BOOST_CHECK_MESSAGE( matched.count( &exp ) > 0, "Expected item was not found. Expected: \n"
-                                                                << exp );
+        BOOST_CHECK_MESSAGE( matched.count( &exp ) > 0, "Expected item was not found. Expected: \n" << exp );
     }
 
     // check every "found" object was expected
     for( const EXP_OBJ* found : matched )
     {
         const bool was_expected = std::find_if( aExpected.begin(), aExpected.end(),
-                [found]( const EXP_OBJ& aObj )
-                {
-                    return &aObj == found;
-                } ) != aExpected.end();
+                                                [found]( const EXP_OBJ& aObj )
+                                                {
+                                                    return &aObj == found;
+                                                } )
+                                  != aExpected.end();
 
         BOOST_CHECK_MESSAGE( was_expected, "Found item was not expected. Found: \n" << *found );
     }

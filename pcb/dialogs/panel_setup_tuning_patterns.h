@@ -24,7 +24,8 @@
 #include <widgets/unit_binder.h>
 
 
-namespace PNS {
+namespace PNS
+{
 
 class MEANDER_SETTINGS;
 
@@ -36,10 +37,8 @@ class BOARD;
 class PANEL_SETUP_TUNING_PATTERNS : public PANEL_SETUP_TUNING_PATTERNS_BASE
 {
 public:
-    PANEL_SETUP_TUNING_PATTERNS( wxWindow* aParent, EDA_DRAW_FRAME* aFrame,
-                          PNS::MEANDER_SETTINGS& aTrackSettings,
-                          PNS::MEANDER_SETTINGS& aDiffPairSettings,
-                          PNS::MEANDER_SETTINGS& aSkewSettings );
+    PANEL_SETUP_TUNING_PATTERNS( wxWindow* aParent, EDA_DRAW_FRAME* aFrame, PNS::MEANDER_SETTINGS& aTrackSettings,
+                                 PNS::MEANDER_SETTINGS& aDiffPairSettings, PNS::MEANDER_SETTINGS& aSkewSettings );
 
     void ImportSettingsFrom( BOARD* aBoard );
 
@@ -48,20 +47,20 @@ private:
     bool TransferDataFromWindow() override;
 
 private:
-    UNIT_BINDER            m_track_minA;
-    UNIT_BINDER            m_track_maxA;
-    UNIT_BINDER            m_track_spacing;
-    UNIT_BINDER            m_track_r;
+    UNIT_BINDER m_track_minA;
+    UNIT_BINDER m_track_maxA;
+    UNIT_BINDER m_track_spacing;
+    UNIT_BINDER m_track_r;
 
-    UNIT_BINDER            m_dp_minA;
-    UNIT_BINDER            m_dp_maxA;
-    UNIT_BINDER            m_dp_spacing;
-    UNIT_BINDER            m_dp_r;
+    UNIT_BINDER m_dp_minA;
+    UNIT_BINDER m_dp_maxA;
+    UNIT_BINDER m_dp_spacing;
+    UNIT_BINDER m_dp_r;
 
-    UNIT_BINDER            m_skew_minA;
-    UNIT_BINDER            m_skew_maxA;
-    UNIT_BINDER            m_skew_spacing;
-    UNIT_BINDER            m_skew_r;
+    UNIT_BINDER m_skew_minA;
+    UNIT_BINDER m_skew_maxA;
+    UNIT_BINDER m_skew_spacing;
+    UNIT_BINDER m_skew_r;
 
     PNS::MEANDER_SETTINGS& m_trackSettings;
     PNS::MEANDER_SETTINGS& m_dpSettings;

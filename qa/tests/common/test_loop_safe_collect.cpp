@@ -36,8 +36,8 @@
 #include <wx/filename.h>
 #include <wx/utils.h>
 
-#if defined (__MINGW32__)
-    #include <fileapi.h>
+#if defined( __MINGW32__ )
+#include <fileapi.h>
 #endif
 
 namespace
@@ -90,8 +90,7 @@ bool contains( const wxArrayString& aFiles, const std::filesystem::path& aPath )
 // Create a directory symlink aTarget <- aLink.  Returns true on success; on a
 // platform that can't make symlinks it emits a skip message so the caller can
 // bail out of the test cleanly.
-bool createSymlinkOrSkip( const std::filesystem::path& aTarget,
-                          const std::filesystem::path& aLink )
+bool createSymlinkOrSkip( const std::filesystem::path& aTarget, const std::filesystem::path& aLink )
 {
     std::error_code ec;
     std::filesystem::create_directory_symlink( aTarget, aLink, ec );
@@ -102,7 +101,7 @@ bool createSymlinkOrSkip( const std::filesystem::path& aTarget,
     return !ec;
 }
 
-}  // namespace
+} // namespace
 
 
 BOOST_AUTO_TEST_SUITE( GestfichLoopSafeCollect )
@@ -115,7 +114,7 @@ BOOST_AUTO_TEST_CASE( RecursiveSymlinkTerminates )
     namespace fs = std::filesystem;
 
     const ScratchRoot scratch( "loop" );
-    const fs::path stepFile = scratch.path / "R_0603.step";
+    const fs::path    stepFile = scratch.path / "R_0603.step";
 
     std::ofstream( stepFile ) << "ISO-10303-21;\n";
 
@@ -136,9 +135,9 @@ BOOST_AUTO_TEST_CASE( SingleSymlinkResolves )
     namespace fs = std::filesystem;
 
     const ScratchRoot scratch( "follow" );
-    const fs::path realDir = scratch.path / "real";
-    const fs::path linkedDir = scratch.path / "scan";
-    const fs::path stepFile = realDir / "R_0603.step";
+    const fs::path    realDir = scratch.path / "real";
+    const fs::path    linkedDir = scratch.path / "scan";
+    const fs::path    stepFile = realDir / "R_0603.step";
 
     std::error_code ec;
     fs::create_directories( realDir, ec );
@@ -165,9 +164,9 @@ BOOST_AUTO_TEST_CASE( AncestorSymlinkDoesNotEscape )
     namespace fs = std::filesystem;
 
     const ScratchRoot scratch( "ancestor" );
-    const fs::path root = scratch.path / "scan";
-    const fs::path outside = scratch.path / "outside";
-    const fs::path outsideFile = outside / "Outside.step";
+    const fs::path    root = scratch.path / "scan";
+    const fs::path    outside = scratch.path / "outside";
+    const fs::path    outsideFile = outside / "Outside.step";
 
     std::error_code ec;
     fs::create_directories( root, ec );
@@ -214,7 +213,7 @@ BOOST_AUTO_TEST_CASE( SubdirCollectionTerminates )
     namespace fs = std::filesystem;
 
     const ScratchRoot scratch( "subdirs" );
-    const fs::path subDir = scratch.path / "Resistor_SMD.3dshapes";
+    const fs::path    subDir = scratch.path / "Resistor_SMD.3dshapes";
 
     std::error_code ec;
     fs::create_directories( subDir, ec );
@@ -256,8 +255,7 @@ BOOST_AUTO_TEST_CASE( HiddenFlagControlsDotfiles )
     BOOST_CHECK( contains( withHidden, hiddenFile ) );
 
     wxArrayString noHidden;
-    CollectFilesLoopSafe( KI_TEST::ToWxPath( scratch.path ), noHidden, wxEmptyString,
-                          wxDIR_FILES | wxDIR_DIRS );
+    CollectFilesLoopSafe( KI_TEST::ToWxPath( scratch.path ), noHidden, wxEmptyString, wxDIR_FILES | wxDIR_DIRS );
 
     BOOST_CHECK( contains( noHidden, normalFile ) );
     BOOST_CHECK( !contains( noHidden, hiddenFile ) );
@@ -273,9 +271,9 @@ BOOST_AUTO_TEST_CASE( ChildSymlinkToExternalDirIsFollowed )
     namespace fs = std::filesystem;
 
     const ScratchRoot scratch( "external" );
-    const fs::path root = scratch.path / "scan";
-    const fs::path external = scratch.path / "external_lib";
-    const fs::path externalFile = external / "C_0402.step";
+    const fs::path    root = scratch.path / "scan";
+    const fs::path    external = scratch.path / "external_lib";
+    const fs::path    externalFile = external / "C_0402.step";
 
     std::error_code ec;
     fs::create_directories( root, ec );

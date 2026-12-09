@@ -43,69 +43,68 @@ size_t replaceFileText( const wxString& aPath, const wxString& aOld, const wxStr
     }
 
     const size_t count = contents.Replace( aOld, aNew );
-    wxFFile output( aPath, "wb" );
+    wxFFile      output( aPath, "wb" );
     BOOST_REQUIRE( output.IsOpened() && output.Write( contents ) );
     return count;
 }
-}
+} // namespace
 
 
 BOOST_AUTO_TEST_CASE( HeadlessLoaderRequiresRootProvenanceOnlyWhenRequested )
 {
-    LOCALE_IO locale;
-    WX_STRING_REPORTER reporter;
+    LOCALE_IO                locale;
+    WX_STRING_REPORTER       reporter;
     KI_TEST::SCOPED_TEMP_DIR directory( "sch-root-input" );
-    const wxString source = KI_TEST::GetEeschemaTestDataDir() + "issue23840/";
+    const wxString           source = KI_TEST::GetEeschemaTestDataDir() + "issue23840/";
 
-    for( const wxString& filename : { wxString( "BusAndVectors.kicad_pro" ),
-                                     wxString( "BusAndVectors.kicad_sch" ), wxString( "LEDs.kicad_sch" ) } )
+    for( const wxString& filename : { wxString( "BusAndVectors.kicad_pro" ), wxString( "BusAndVectors.kicad_sch" ),
+                                      wxString( "LEDs.kicad_sch" ) } )
     {
         BOOST_REQUIRE( wxCopyFile( source + filename, directory.PathStr() + "/" + filename ) );
     }
 
     SETTINGS_MANAGER settings;
     BOOST_REQUIRE( settings.LoadProject( directory.PathStr() + "/BusAndVectors.kicad_pro" ) );
-    const wxString rootFile = directory.PathStr() + "/BusAndVectors.kicad_sch";
-    const wxString childFile = directory.PathStr() + "/LEDs.kicad_sch";
-    std::unique_ptr<SCHEMATIC> root( EESCHEMA_HELPERS::LoadSchematic(
-            rootFile, false, false, &settings.Prj(), false, &reporter ) );
+    const wxString             rootFile = directory.PathStr() + "/BusAndVectors.kicad_sch";
+    const wxString             childFile = directory.PathStr() + "/LEDs.kicad_sch";
+    std::unique_ptr<SCHEMATIC> root(
+            EESCHEMA_HELPERS::LoadSchematic( rootFile, false, false, &settings.Prj(), false, &reporter ) );
     BOOST_REQUIRE( root );
     BOOST_CHECK_EQUAL( root->Hierarchy().size(), 3 );
     root.reset();
 
     {
         reporter.Clear();
-        std::unique_ptr<SCHEMATIC> child( EESCHEMA_HELPERS::LoadSchematic(
-                childFile, false, false, &settings.Prj(), false, &reporter ) );
+        std::unique_ptr<SCHEMATIC> child(
+                EESCHEMA_HELPERS::LoadSchematic( childFile, false, false, &settings.Prj(), false, &reporter ) );
         BOOST_CHECK( !child );
         BOOST_CHECK( reporter.GetMessages().Contains( "hierarchical subsheet" ) );
     }
 
-    std::unique_ptr<SCHEMATIC> child( EESCHEMA_HELPERS::LoadSchematic(
-            childFile, false, false, &settings.Prj(), false ) );
+    std::unique_ptr<SCHEMATIC> child(
+            EESCHEMA_HELPERS::LoadSchematic( childFile, false, false, &settings.Prj(), false ) );
     BOOST_REQUIRE( child );
     BOOST_CHECK_EQUAL( child->Hierarchy().size(), 1 );
     const KIID childId = child->GetTopLevelSheet( 0 )->m_Uuid;
     child.reset();
 
     // Declaring a former child as a top-level sheet makes its new role explicit.
-    settings.Prj().GetProjectFile().GetTopLevelSheets() = {
-        TOP_LEVEL_SHEET_INFO( childId, wxS( "LEDs" ), wxS( "LEDs.kicad_sch" ) )
-    };
-    child.reset( EESCHEMA_HELPERS::LoadSchematic(
-            childFile, false, false, &settings.Prj(), false, &reporter ) );
+    settings.Prj().GetProjectFile().GetTopLevelSheets() = { TOP_LEVEL_SHEET_INFO( childId, wxS( "LEDs" ),
+                                                                                  wxS( "LEDs.kicad_sch" ) ) };
+    child.reset( EESCHEMA_HELPERS::LoadSchematic( childFile, false, false, &settings.Prj(), false, &reporter ) );
     BOOST_REQUIRE( child );
     BOOST_CHECK_EQUAL( child->Hierarchy().size(), 1 );
     child.reset();
     settings.Prj().GetProjectFile().GetTopLevelSheets().clear();
 
     // A shared file can retain parent placements while also being used as a root.
-    BOOST_REQUIRE_GT( replaceFileText( childFile,
-            wxS( "/4394464a-8613-4d36-8dd8-51c322850652/0ed71495-8674-4a6e-a1f9-3d74c1903959" ),
-            wxS( "/42beb834-d08e-4ccf-b2ec-2a6c2b0cfb9c" ) ), 0 );
+    BOOST_REQUIRE_GT(
+            replaceFileText( childFile,
+                             wxS( "/4394464a-8613-4d36-8dd8-51c322850652/0ed71495-8674-4a6e-a1f9-3d74c1903959" ),
+                             wxS( "/42beb834-d08e-4ccf-b2ec-2a6c2b0cfb9c" ) ),
+            0 );
 
-    child.reset( EESCHEMA_HELPERS::LoadSchematic(
-            childFile, false, false, &settings.Prj(), false, &reporter ) );
+    child.reset( EESCHEMA_HELPERS::LoadSchematic( childFile, false, false, &settings.Prj(), false, &reporter ) );
     BOOST_REQUIRE( child );
     BOOST_CHECK_EQUAL( child->Hierarchy().size(), 1 );
 }
@@ -113,34 +112,35 @@ BOOST_AUTO_TEST_CASE( HeadlessLoaderRequiresRootProvenanceOnlyWhenRequested )
 
 BOOST_AUTO_TEST_CASE( HeadlessLoaderReportsMalformedModernRootInstance )
 {
-    LOCALE_IO locale;
-    WX_STRING_REPORTER reporter;
+    LOCALE_IO                locale;
+    WX_STRING_REPORTER       reporter;
     KI_TEST::SCOPED_TEMP_DIR directory( "sch-malformed-root" );
-    const wxString source = KI_TEST::GetEeschemaTestDataDir() + "issue23840/";
+    const wxString           source = KI_TEST::GetEeschemaTestDataDir() + "issue23840/";
 
-    for( const wxString& filename : { wxString( "BusAndVectors.kicad_pro" ),
-                                     wxString( "BusAndVectors.kicad_sch" ), wxString( "LEDs.kicad_sch" ) } )
+    for( const wxString& filename : { wxString( "BusAndVectors.kicad_pro" ), wxString( "BusAndVectors.kicad_sch" ),
+                                      wxString( "LEDs.kicad_sch" ) } )
     {
         BOOST_REQUIRE( wxCopyFile( source + filename, directory.PathStr() + "/" + filename ) );
     }
 
     const wxString rootFile = directory.PathStr() + "/BusAndVectors.kicad_sch";
-    BOOST_REQUIRE_EQUAL( replaceFileText( rootFile,
-            wxS( "(path \"/\"" ), wxS( "(path \"/4394464a-8613-4d36-8dd8-51c322850652\"" ) ), 1 );
+    BOOST_REQUIRE_EQUAL(
+            replaceFileText( rootFile, wxS( "(path \"/\"" ), wxS( "(path \"/4394464a-8613-4d36-8dd8-51c322850652\"" ) ),
+            1 );
 
     SETTINGS_MANAGER settings;
     BOOST_REQUIRE( settings.LoadProject( directory.PathStr() + "/BusAndVectors.kicad_pro" ) );
 
     {
         reporter.Clear();
-        std::unique_ptr<SCHEMATIC> schematic( EESCHEMA_HELPERS::LoadSchematic(
-                rootFile, false, false, &settings.Prj(), false, &reporter ) );
+        std::unique_ptr<SCHEMATIC> schematic(
+                EESCHEMA_HELPERS::LoadSchematic( rootFile, false, false, &settings.Prj(), false, &reporter ) );
         BOOST_CHECK( !schematic );
         BOOST_CHECK( reporter.GetMessages().Contains( "malformed root sheet instance path" ) );
     }
 
-    std::unique_ptr<SCHEMATIC> schematic( EESCHEMA_HELPERS::LoadSchematic(
-            rootFile, false, false, &settings.Prj(), false ) );
+    std::unique_ptr<SCHEMATIC> schematic(
+            EESCHEMA_HELPERS::LoadSchematic( rootFile, false, false, &settings.Prj(), false ) );
     BOOST_REQUIRE( schematic );
     BOOST_CHECK_EQUAL( schematic->Hierarchy().size(), 3 );
 }
@@ -148,16 +148,15 @@ BOOST_AUTO_TEST_CASE( HeadlessLoaderReportsMalformedModernRootInstance )
 
 BOOST_AUTO_TEST_CASE( HeadlessRootValidationPreservesFlatAndOlderNativeInputs )
 {
-    LOCALE_IO locale;
-    WX_STRING_REPORTER reporter;
+    LOCALE_IO                locale;
+    WX_STRING_REPORTER       reporter;
     KI_TEST::SCOPED_TEMP_DIR directory( "sch-root-compatibility" );
-    const wxString source = KI_TEST::GetEeschemaTestDataDir();
+    const wxString           source = KI_TEST::GetEeschemaTestDataDir();
 
     for( const wxString& filename : { wxString( "SVG-Test.kicad_pro" ), wxString( "SVG-Test.kicad_sch" ),
-                                     wxString( "toplevel2.kicad_sch" ), wxString( "toplevel3.kicad_sch" ) } )
+                                      wxString( "toplevel2.kicad_sch" ), wxString( "toplevel3.kicad_sch" ) } )
     {
-        BOOST_REQUIRE( wxCopyFile( source + "issue25198/" + filename,
-                                  directory.PathStr() + "/" + filename ) );
+        BOOST_REQUIRE( wxCopyFile( source + "issue25198/" + filename, directory.PathStr() + "/" + filename ) );
     }
 
     SETTINGS_MANAGER settings;
@@ -169,21 +168,22 @@ BOOST_AUTO_TEST_CASE( HeadlessRootValidationPreservesFlatAndOlderNativeInputs )
     BOOST_CHECK_EQUAL( flat->Hierarchy().size(), 3 );
     flat.reset();
 
-    BOOST_REQUIRE_EQUAL( replaceFileText( directory.PathStr() + "/toplevel2.kicad_sch",
-            wxS( "(path \"/\"" ), wxS( "(path \"/4394464a-8613-4d36-8dd8-51c322850652\"" ) ), 1 );
+    BOOST_REQUIRE_EQUAL( replaceFileText( directory.PathStr() + "/toplevel2.kicad_sch", wxS( "(path \"/\"" ),
+                                          wxS( "(path \"/4394464a-8613-4d36-8dd8-51c322850652\"" ) ),
+                         1 );
 
     {
         reporter.Clear();
-        flat.reset( EESCHEMA_HELPERS::LoadSchematic(
-                directory.PathStr() + "/SVG-Test.kicad_sch", false, false, &settings.Prj(), false, &reporter ) );
+        flat.reset( EESCHEMA_HELPERS::LoadSchematic( directory.PathStr() + "/SVG-Test.kicad_sch", false, false,
+                                                     &settings.Prj(), false, &reporter ) );
         BOOST_CHECK( !flat );
         BOOST_CHECK( reporter.GetMessages().Contains( "malformed root sheet instance path" ) );
     }
 
     const wxString oldFile = directory.PathStr() + "/NoConnectPinsConnectedByLine.kicad_sch";
     BOOST_REQUIRE( wxCopyFile( source + "NoConnectPinsConnectedByLine.kicad_sch", oldFile ) );
-    std::unique_ptr<SCHEMATIC> old( EESCHEMA_HELPERS::LoadSchematic(
-            oldFile, false, false, &settings.Prj(), false, &reporter ) );
+    std::unique_ptr<SCHEMATIC> old(
+            EESCHEMA_HELPERS::LoadSchematic( oldFile, false, false, &settings.Prj(), false, &reporter ) );
     BOOST_REQUIRE( old );
     BOOST_CHECK_LT( old->RootScreen()->GetFileFormatVersionAtLoad(), 20221110 );
     BOOST_CHECK_EQUAL( old->Hierarchy().size(), 1 );

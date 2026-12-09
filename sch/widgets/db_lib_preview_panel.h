@@ -88,9 +88,9 @@ private:
     KIWAY*                                  m_kiway;
 
     /// Polls the footprint library load, which DisplayFootprint() needs finished
-    WX_DEBOUNCED_ACTION                     m_footprintLoadRetry;
+    WX_DEBOUNCED_ACTION m_footprintLoadRetry;
 
-    wxString                                         m_nickname;
+    wxString                                        m_nickname;
     std::map<wxString, std::unique_ptr<LIB_SYMBOL>> m_symbols;
 };
 

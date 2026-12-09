@@ -51,8 +51,8 @@ public:
      * @param aInputLayerDescriptionVector
      * @return Auto-mapped layers
      */
-    static std::map<wxString, PCB_LAYER_ID> DefaultLayerMappingCallback(
-            const std::vector<INPUT_LAYER_DESC>& aInputLayerDescriptionVector );
+    static std::map<wxString, PCB_LAYER_ID>
+    DefaultLayerMappingCallback( const std::vector<INPUT_LAYER_DESC>& aInputLayerDescriptionVector );
 
     /**
      * Register a different handler to be called when mapping of Cadstar to KiCad layers occurs.
@@ -61,8 +61,8 @@ public:
      */
     void RegisterCallback( LAYER_MAPPING_HANDLER aLayerMappingHandler ) override;
 
-    void FootprintEnumerate( wxArrayString& aFootprintNames, const wxString& aLibraryPath,
-                             bool aBestEfforts, const std::map<std::string, UTF8>* aProperties = nullptr ) override;
+    void FootprintEnumerate( wxArrayString& aFootprintNames, const wxString& aLibraryPath, bool aBestEfforts,
+                             const std::map<std::string, UTF8>* aProperties = nullptr ) override;
 
     // default implementation of GetEnumeratedFootprint is fine (call FootprintLoad)
 
@@ -95,7 +95,7 @@ private:
     typedef std::map<const wxString, std::unique_ptr<FOOTPRINT>> NAME_TO_FOOTPRINT_MAP;
 
     std::map<wxString, NAME_TO_FOOTPRINT_MAP> m_cache;
-    std::map<wxString, long long> m_timestamps;
+    std::map<wxString, long long>             m_timestamps;
 
     std::vector<FOOTPRINT*> m_loaded_footprints;
     bool                    m_show_layer_mapping_warnings;

@@ -22,7 +22,7 @@
 
 #include <dialog_global_deletion_base.h>
 
-class DIALOG_GLOBAL_DELETION: public DIALOG_GLOBAL_DELETION_BASE
+class DIALOG_GLOBAL_DELETION : public DIALOG_GLOBAL_DELETION_BASE
 {
 public:
     DIALOG_GLOBAL_DELETION( PCB_EDIT_FRAME* parent );
@@ -41,4 +41,4 @@ private:
     int             m_currentLayer;
 };
 
-#endif  // _DIALOG_GLOBAL_DELETION_H_
+#endif // _DIALOG_GLOBAL_DELETION_H_

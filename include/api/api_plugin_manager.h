@@ -53,7 +53,7 @@ public:
      *                         stock paths; provided for QA testing.
      * @param aReporter is a #REPORTER object to write status information to.
      */
-    void ReloadPlugins( std::optional<wxString> aDirectoryToScan = std::nullopt,
+    void ReloadPlugins( std::optional<wxString>   aDirectoryToScan = std::nullopt,
                         std::shared_ptr<REPORTER> aReporter = nullptr );
 
     /**
@@ -72,8 +72,7 @@ public:
      */
     void CancelAllJobs();
 
-    void InvokeAction( const wxString& aIdentifier,
-                       std::shared_ptr<REPORTER> aReporter = nullptr );
+    void InvokeAction( const wxString& aIdentifier, std::shared_ptr<REPORTER> aReporter = nullptr );
 
     /**
      * Invokes an action synchronously, capturing its output.  Mainly used for things like
@@ -86,9 +85,8 @@ public:
      * @param aReporter is a #REPORTER object to write status information to.
      * @return the exit code from the action process
      */
-    int InvokeActionSync( const wxString& aIdentifier, std::vector<wxString> aExtraArgs,
-                          wxString* aStdout = nullptr, wxString* aStderr = nullptr,
-                          std::shared_ptr<REPORTER> aReporter = nullptr );
+    int InvokeActionSync( const wxString& aIdentifier, std::vector<wxString> aExtraArgs, wxString* aStdout = nullptr,
+                          wxString* aStderr = nullptr, std::shared_ptr<REPORTER> aReporter = nullptr );
 
     bool Busy() const;
 
@@ -119,9 +117,8 @@ private:
 
     void recreateCancelledPlugin( const wxString& aIdentifier );
 
-    int doInvokeAction( const wxString& aIdentifier, std::vector<wxString> aExtraArgs,
-                        bool aSync = false, wxString* aStdout = nullptr,
-                        wxString* aStderr = nullptr,
+    int doInvokeAction( const wxString& aIdentifier, std::vector<wxString> aExtraArgs, bool aSync = false,
+                        wxString* aStdout = nullptr, wxString* aStderr = nullptr,
                         std::shared_ptr<REPORTER> aReporter = nullptr );
 
     wxEvtHandler* m_parent;

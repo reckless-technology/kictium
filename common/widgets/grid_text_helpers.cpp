@@ -29,8 +29,10 @@
 //-------- GRID_CELL_TEXT_EDITOR ------------------------------------------------------
 //
 
-GRID_CELL_TEXT_EDITOR::GRID_CELL_TEXT_EDITOR() : wxGridCellTextEditor()
-{}
+GRID_CELL_TEXT_EDITOR::GRID_CELL_TEXT_EDITOR() :
+        wxGridCellTextEditor()
+{
+}
 
 
 void GRID_CELL_TEXT_EDITOR::SetValidator( const wxValidator& validator )
@@ -70,7 +72,7 @@ void GRID_CELL_TEXT_EDITOR::SetSize( const wxRect& aRect )
     rect.SetHeight( rect.GetHeight() - 4 );
 #endif
 
-    wxGridCellEditor::SetSize( rect );      // NOLINT(*-parent-virtual-call)
+    wxGridCellEditor::SetSize( rect ); // NOLINT(*-parent-virtual-call)
 }
 
 
@@ -79,7 +81,8 @@ void GRID_CELL_TEXT_EDITOR::SetSize( const wxRect& aRect )
 
 GRID_CELL_ESCAPED_TEXT_RENDERER::GRID_CELL_ESCAPED_TEXT_RENDERER() :
         wxGridCellStringRenderer()
-{}
+{
+}
 
 void GRID_CELL_ESCAPED_TEXT_RENDERER::Draw( wxGrid& aGrid, wxGridCellAttr& aAttr, wxDC& aDC, const wxRect& aRect,
                                             int aRow, int aCol, bool isSelected )
@@ -97,8 +100,8 @@ void GRID_CELL_ESCAPED_TEXT_RENDERER::Draw( wxGrid& aGrid, wxGridCellAttr& aAttr
 }
 
 
-wxSize GRID_CELL_ESCAPED_TEXT_RENDERER::GetBestSize( wxGrid& aGrid, wxGridCellAttr& aAttr, wxDC& aDC,
-                                                     int aRow, int aCol )
+wxSize GRID_CELL_ESCAPED_TEXT_RENDERER::GetBestSize( wxGrid& aGrid, wxGridCellAttr& aAttr, wxDC& aDC, int aRow,
+                                                     int aCol )
 {
     wxString unescaped = UnescapeString( aGrid.GetCellValue( aRow, aCol ) );
     return wxGridCellStringRenderer::DoGetBestSize( aAttr, aDC, unescaped );
@@ -114,7 +117,8 @@ GRID_CELL_STC_EDITOR::GRID_CELL_STC_EDITOR( bool aIgnoreCase, bool aSingleLine,
         m_ignoreCase( aIgnoreCase ),
         m_singleLine( aSingleLine ),
         m_onCharFn( std::move( onCharFn ) )
-{}
+{
+}
 
 
 void GRID_CELL_STC_EDITOR::SetSize( const wxRect& aRect )
@@ -143,8 +147,7 @@ void GRID_CELL_STC_EDITOR::SetSize( const wxRect& aRect )
 
 void GRID_CELL_STC_EDITOR::Create( wxWindow* aParent, wxWindowID aId, wxEvtHandler* aEventHandler )
 {
-    m_control = new wxStyledTextCtrl( aParent, wxID_ANY, wxDefaultPosition, wxSize( 0, 0 ),
-                                      wxBORDER_NONE );
+    m_control = new wxStyledTextCtrl( aParent, wxID_ANY, wxDefaultPosition, wxSize( 0, 0 ), wxBORDER_NONE );
 
     stc_ctrl()->SetTabIndents( false );
     stc_ctrl()->SetBackSpaceUnIndents( false );
@@ -267,7 +270,7 @@ void GRID_CELL_STC_EDITOR::BeginEdit( int aRow, int aCol, wxGrid* aGrid )
 }
 
 
-bool GRID_CELL_STC_EDITOR::EndEdit( int, int, const wxGrid*, const wxString&, wxString *aNewVal )
+bool GRID_CELL_STC_EDITOR::EndEdit( int, int, const wxGrid*, const wxString&, wxString* aNewVal )
 {
     const wxString value = stc_ctrl()->GetText();
 
@@ -332,7 +335,7 @@ void GRID_CELL_TEXT_BUTTON::StartingKey( wxKeyEvent& event )
 
     // wxComboCtrl inherits from wxTextEntry, so can statically cast
     wxTextEntry* textEntry = static_cast<wxTextEntry*>( Combo() );
-    int ch;
+    int          ch;
 
     bool isPrintable;
 
@@ -357,10 +360,10 @@ void GRID_CELL_TEXT_BUTTON::StartingKey( wxKeyEvent& event )
 
     case WXK_BACK:
         // Delete the last character when starting to edit with BACKSPACE.
-    {
-        const long pos = textEntry->GetLastPosition();
-        textEntry->Remove( pos - 1, pos );
-    }
+        {
+            const long pos = textEntry->GetLastPosition();
+            textEntry->Remove( pos - 1, pos );
+        }
         break;
 
     default:
@@ -378,7 +381,7 @@ void GRID_CELL_TEXT_BUTTON::BeginEdit( int aRow, int aCol, wxGrid* aGrid )
     m_row = aRow;
     m_col = aCol;
 
-    auto evtHandler = static_cast< wxGridCellEditorEvtHandler* >( m_control->GetEventHandler() );
+    auto evtHandler = static_cast<wxGridCellEditorEvtHandler*>( m_control->GetEventHandler() );
 
     // Don't immediately end if we get a kill focus event within BeginEdit
     evtHandler->SetInSetFocus( true );
@@ -406,7 +409,7 @@ void GRID_CELL_TEXT_BUTTON::OnTextChange( wxCommandEvent& event )
 }
 
 
-bool GRID_CELL_TEXT_BUTTON::EndEdit( int, int, const wxGrid*, const wxString&, wxString *aNewVal )
+bool GRID_CELL_TEXT_BUTTON::EndEdit( int, int, const wxGrid*, const wxString&, wxString* aNewVal )
 {
     Combo()->Unbind( wxEVT_TEXT, &GRID_CELL_TEXT_BUTTON::OnTextChange, this );
     m_grid = nullptr;
@@ -442,6 +445,6 @@ void GRID_CELL_TEXT_BUTTON::Reset()
 #if wxUSE_VALIDATORS
 void GRID_CELL_TEXT_BUTTON::SetValidator( const wxValidator& validator )
 {
-    m_validator.reset( static_cast< wxValidator* >( validator.Clone() ) );
+    m_validator.reset( static_cast<wxValidator*>( validator.Clone() ) );
 }
 #endif

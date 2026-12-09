@@ -26,24 +26,24 @@
 
 #include <atomic>
 #include <cstdio>
-#include <deque>                        // for deque
+#include <deque> // for deque
 #include <functional>
-#include <iosfwd>                       // for string, stringstream
+#include <iosfwd> // for string, stringstream
 #include <memory>
 #include <mutex>
-#include <set>                          // for set
-#include <stdexcept>                    // for out_of_range
-#include <stdlib.h>                     // for abs
+#include <set>       // for set
+#include <stdexcept> // for out_of_range
+#include <stdlib.h>  // for abs
 #include <vector>
 
 #include <clipper2/clipper.h>
-#include <core/mirror.h>                // for FLIP_DIRECTION
+#include <core/mirror.h> // for FLIP_DIRECTION
 #include <geometry/corner_strategy.h>
-#include <geometry/seg.h>               // for SEG
+#include <geometry/seg.h> // for SEG
 #include <geometry/shape.h>
 #include <geometry/shape_line_chain.h>
-#include <math/box2.h>                  // for BOX2I
-#include <math/vector2d.h>              // for VECTOR2I
+#include <math/box2.h>     // for BOX2I
+#include <math/vector2d.h> // for VECTOR2I
 #include <hash_128.h>
 
 
@@ -80,16 +80,16 @@ public:
         struct TRI : public SHAPE_LINE_CHAIN_BASE
         {
             TRI( int _a = 0, int _b = 0, int _c = 0, TRIANGULATED_POLYGON* aParent = nullptr ) :
-                SHAPE_LINE_CHAIN_BASE( SH_POLY_SET_TRIANGLE ),
-                a( _a ),
-                b( _b ),
-                c( _c ),
-                parent( aParent )
+                    SHAPE_LINE_CHAIN_BASE( SH_POLY_SET_TRIANGLE ),
+                    a( _a ),
+                    b( _b ),
+                    c( _c ),
+                    parent( aParent )
             {
             }
 
             virtual void Rotate( const EDA_ANGLE& aAngle [[maybe_unused]],
-                                 const VECTOR2I& aCenter [[maybe_unused]] = { 0, 0 } ) override {};
+                                 const VECTOR2I&  aCenter [[maybe_unused]] = { 0, 0 } ) override {};
 
             virtual void Move( const VECTOR2I& aVector [[maybe_unused]] ) override {};
 
@@ -101,23 +101,23 @@ public:
 
             virtual const VECTOR2I GetPoint( int aIndex ) const override
             {
-                switch(aIndex)
+                switch( aIndex )
                 {
-                    case 0: return parent->m_vertices[a];
-                    case 1: return parent->m_vertices[b];
-                    case 2: return parent->m_vertices[c];
-                    default: wxCHECK( false, VECTOR2I() );
+                case 0: return parent->m_vertices[a];
+                case 1: return parent->m_vertices[b];
+                case 2: return parent->m_vertices[c];
+                default: wxCHECK( false, VECTOR2I() );
                 }
             }
 
             virtual const SEG GetSegment( int aIndex ) const override
             {
-                switch(aIndex)
+                switch( aIndex )
                 {
-                    case 0: return SEG( parent->m_vertices[a], parent->m_vertices[b] );
-                    case 1: return SEG( parent->m_vertices[b], parent->m_vertices[c] );
-                    case 2: return SEG( parent->m_vertices[c], parent->m_vertices[a] );
-                    default: wxCHECK( false, SEG() );
+                case 0: return SEG( parent->m_vertices[a], parent->m_vertices[b] );
+                case 1: return SEG( parent->m_vertices[b], parent->m_vertices[c] );
+                case 2: return SEG( parent->m_vertices[c], parent->m_vertices[a] );
+                default: wxCHECK( false, SEG() );
                 }
             }
 
@@ -154,10 +154,10 @@ public:
 
         void GetTriangle( int index, VECTOR2I& a, VECTOR2I& b, VECTOR2I& c ) const
         {
-            auto& tri = m_triangles[ index ];
-            a = m_vertices[ tri.a ];
-            b = m_vertices[ tri.b ];
-            c = m_vertices[ tri.c ];
+            auto& tri = m_triangles[index];
+            a = m_vertices[tri.a];
+            b = m_vertices[tri.b];
+            c = m_vertices[tri.c];
         }
 
         /**
@@ -187,18 +187,15 @@ public:
 
         void AddTriangle( int a, int b, int c );
 
-        void AddVertex( const VECTOR2I& aP )
-        {
-            m_vertices.push_back( aP );
-        }
+        void AddVertex( const VECTOR2I& aP ) { m_vertices.push_back( aP ); }
 
         size_t GetTriangleCount() const { return m_triangles.size(); }
 
-        int GetSourceOutlineIndex() const { return m_sourceOutline; }
+        int  GetSourceOutlineIndex() const { return m_sourceOutline; }
         void SetSourceOutlineIndex( int aIndex ) { m_sourceOutline = aIndex; }
 
         const std::deque<TRI>& Triangles() const { return m_triangles; }
-        void SetTriangles( const std::deque<TRI>& aTriangles )
+        void                   SetTriangles( const std::deque<TRI>& aTriangles )
         {
             m_triangles.resize( aTriangles.size() );
 
@@ -210,15 +207,9 @@ public:
         }
 
         const std::deque<VECTOR2I>& Vertices() const { return m_vertices; }
-        void SetVertices( const std::deque<VECTOR2I>& aVertices )
-        {
-            m_vertices = aVertices;
-        }
+        void                        SetVertices( const std::deque<VECTOR2I>& aVertices ) { m_vertices = aVertices; }
 
-        size_t GetVertexCount() const
-        {
-            return m_vertices.size();
-        }
+        size_t GetVertexCount() const { return m_vertices.size(); }
 
         void Move( const VECTOR2I& aVec )
         {
@@ -239,14 +230,14 @@ public:
      */
     struct VERTEX_INDEX
     {
-        int m_polygon;   /*!< m_polygon is the index of the polygon. */
-        int m_contour;   /*!< m_contour is the index of the contour relative to the polygon. */
-        int m_vertex;    /*!< m_vertex is the index of the vertex relative to the contour. */
+        int m_polygon; /*!< m_polygon is the index of the polygon. */
+        int m_contour; /*!< m_contour is the index of the contour relative to the polygon. */
+        int m_vertex;  /*!< m_vertex is the index of the vertex relative to the contour. */
 
         VERTEX_INDEX() :
-            m_polygon(-1),
-            m_contour(-1),
-            m_vertex(-1)
+                m_polygon( -1 ),
+                m_contour( -1 ),
+                m_vertex( -1 )
         {
         }
     };
@@ -258,7 +249,6 @@ public:
     class ITERATOR_TEMPLATE
     {
     public:
-
         /**
          * @return true if the current vertex is the last one of the current contour
          *         (outline or hole); false otherwise.
@@ -271,10 +261,7 @@ public:
         /**
          * @return true if the current outline is the last one; false otherwise.
          */
-        bool IsLastPolygon() const
-        {
-            return m_currentPolygon == m_lastPolygon;
-        }
+        bool IsLastPolygon() const { return m_currentPolygon == m_lastPolygon; }
 
         operator bool() const
         {
@@ -287,7 +274,7 @@ public:
             const auto& currentPolygon = m_poly->CPolygon( m_currentPolygon );
 
             return m_currentContour < (int) currentPolygon.size() - 1
-                       || m_currentVertex < currentPolygon[m_currentContour].PointCount();
+                   || m_currentVertex < currentPolygon[m_currentContour].PointCount();
         }
 
         /**
@@ -297,7 +284,7 @@ public:
         void Advance()
         {
             // Advance vertex index
-            m_currentVertex ++;
+            m_currentVertex++;
 
             // Check whether the user wants to iterate through the vertices of the holes
             // and behave accordingly
@@ -331,30 +318,15 @@ public:
             }
         }
 
-        void operator++( int dummy [[maybe_unused]] )
-        {
-            Advance();
-        }
+        void operator++( int dummy [[maybe_unused]] ) { Advance(); }
 
-        void operator++()
-        {
-            Advance();
-        }
+        void operator++() { Advance(); }
 
-        const T& Get()
-        {
-            return m_poly->Polygon( m_currentPolygon )[m_currentContour].CPoint( m_currentVertex );
-        }
+        const T& Get() { return m_poly->Polygon( m_currentPolygon )[m_currentContour].CPoint( m_currentVertex ); }
 
-        const T& operator*()
-        {
-            return Get();
-        }
+        const T& operator*() { return Get(); }
 
-        const T* operator->()
-        {
-            return &Get();
-        }
+        const T* operator->() { return &Get(); }
 
         /**
          * @return the indices of the current polygon, contour and vertex.
@@ -391,15 +363,9 @@ public:
         /**
          * @return true if the current outline is the last one.
          */
-        bool IsLastPolygon() const
-        {
-            return m_currentPolygon == m_lastPolygon;
-        }
+        bool IsLastPolygon() const { return m_currentPolygon == m_lastPolygon; }
 
-        operator bool() const
-        {
-            return m_currentPolygon <= m_lastPolygon;
-        }
+        operator bool() const { return m_currentPolygon <= m_lastPolygon; }
 
         /**
          * Advance the indices of the current vertex/outline/contour, checking whether the
@@ -447,25 +413,13 @@ public:
             }
         }
 
-        void operator++( int dummy [[maybe_unused]] )
-        {
-            Advance();
-        }
+        void operator++( int dummy [[maybe_unused]] ) { Advance(); }
 
-        void operator++()
-        {
-            Advance();
-        }
+        void operator++() { Advance(); }
 
-        T Get()
-        {
-            return m_poly->Polygon( m_currentPolygon )[m_currentContour].Segment( m_currentSegment );
-        }
+        T Get() { return m_poly->Polygon( m_currentPolygon )[m_currentContour].Segment( m_currentSegment ); }
 
-        T operator*()
-        {
-            return Get();
-        }
+        T operator*() { return Get(); }
 
         /**
          * @return the indices of the current polygon, contour and vertex.
@@ -490,8 +444,8 @@ public:
         {
             // Check that both iterators point to the same contour of the same polygon of the
             // same polygon set.
-            if( m_poly == aOther.m_poly && m_currentPolygon == aOther.m_currentPolygon &&
-                m_currentContour == aOther.m_currentContour )
+            if( m_poly == aOther.m_poly && m_currentPolygon == aOther.m_currentPolygon
+                && m_currentContour == aOther.m_currentContour )
             {
                 // Compute the total number of segments.
                 int numSeg;
@@ -503,7 +457,7 @@ public:
                 // always equals the total number of segments minus one.
                 int indexDiff = std::abs( m_currentSegment - aOther.m_currentSegment );
 
-                return ( indexDiff == 1 ) || ( indexDiff == (numSeg - 1) );
+                return ( indexDiff == 1 ) || ( indexDiff == ( numSeg - 1 ) );
             }
 
             return false;
@@ -521,11 +475,11 @@ public:
     };
 
     // Iterator and const iterator types to visit polygon's points.
-    typedef ITERATOR_TEMPLATE<VECTOR2I> ITERATOR;
+    typedef ITERATOR_TEMPLATE<VECTOR2I>       ITERATOR;
     typedef ITERATOR_TEMPLATE<const VECTOR2I> CONST_ITERATOR;
 
     // Iterator and const iterator types to visit polygon's edges.
-    typedef SEGMENT_ITERATOR_TEMPLATE<SEG> SEGMENT_ITERATOR;
+    typedef SEGMENT_ITERATOR_TEMPLATE<SEG>       SEGMENT_ITERATOR;
     typedef SEGMENT_ITERATOR_TEMPLATE<const SEG> CONST_SEGMENT_ITERATOR;
 
     SHAPE_POLY_SET();
@@ -668,8 +622,7 @@ public:
      * @param aMaxError optional; accuracy of the arc representation in IU
      * @return the number of points in the arc (including the interpolated points from the arc)
      */
-    int Append( const SHAPE_ARC& aArc, int aOutline = -1, int aHole = -1,
-                std::optional<int> aMaxError = {} );
+    int Append( const SHAPE_ARC& aArc, int aOutline = -1, int aHole = -1, std::optional<int> aMaxError = {} );
 
     /**
      * Adds a vertex in the globally indexed position \a aGlobalIndex.
@@ -747,15 +700,9 @@ public:
     }
 
     /// Return the reference to aIndex-th outline in the set
-    SHAPE_LINE_CHAIN& Outline( int aIndex )
-    {
-        return m_polys[aIndex][0];
-    }
+    SHAPE_LINE_CHAIN& Outline( int aIndex ) { return m_polys[aIndex][0]; }
 
-    const SHAPE_LINE_CHAIN& Outline( int aIndex ) const
-    {
-        return m_polys[aIndex][0];
-    }
+    const SHAPE_LINE_CHAIN& Outline( int aIndex ) const { return m_polys[aIndex][0]; }
 
     /**
      * Return a subset of the polygons in this set, the ones between \a aFirstPolygon and
@@ -768,47 +715,23 @@ public:
      */
     SHAPE_POLY_SET Subset( int aFirstPolygon, int aLastPolygon );
 
-    SHAPE_POLY_SET UnitSet( int aPolygonIndex )
-    {
-        return Subset( aPolygonIndex, aPolygonIndex + 1 );
-    }
+    SHAPE_POLY_SET UnitSet( int aPolygonIndex ) { return Subset( aPolygonIndex, aPolygonIndex + 1 ); }
 
     /// Return the reference to aHole-th hole in the aIndex-th outline
-    SHAPE_LINE_CHAIN& Hole( int aOutline, int aHole )
-    {
-        return m_polys[aOutline][aHole + 1];
-    }
+    SHAPE_LINE_CHAIN& Hole( int aOutline, int aHole ) { return m_polys[aOutline][aHole + 1]; }
 
     /// Return the aIndex-th subpolygon in the set
-    POLYGON& Polygon( int aIndex )
-    {
-        return m_polys[aIndex];
-    }
+    POLYGON& Polygon( int aIndex ) { return m_polys[aIndex]; }
 
-    const POLYGON& Polygon( int aIndex ) const
-    {
-        return m_polys[aIndex];
-    }
+    const POLYGON& Polygon( int aIndex ) const { return m_polys[aIndex]; }
 
-    const TRIANGULATED_POLYGON* TriangulatedPolygon( int aIndex ) const
-    {
-        return m_triangulatedPolys[aIndex].get();
-    }
+    const TRIANGULATED_POLYGON* TriangulatedPolygon( int aIndex ) const { return m_triangulatedPolys[aIndex].get(); }
 
-    const SHAPE_LINE_CHAIN& COutline( int aIndex ) const
-    {
-        return m_polys[aIndex][0];
-    }
+    const SHAPE_LINE_CHAIN& COutline( int aIndex ) const { return m_polys[aIndex][0]; }
 
-    const SHAPE_LINE_CHAIN& CHole( int aOutline, int aHole ) const
-    {
-        return m_polys[aOutline][aHole + 1];
-    }
+    const SHAPE_LINE_CHAIN& CHole( int aOutline, int aHole ) const { return m_polys[aOutline][aHole + 1]; }
 
-    const POLYGON& CPolygon( int aIndex ) const
-    {
-        return m_polys[aIndex];
-    }
+    const POLYGON& CPolygon( int aIndex ) const { return m_polys[aIndex]; }
 
     const std::vector<POLYGON>& CPolygons() const { return m_polys; }
 
@@ -841,38 +764,26 @@ public:
      * @return an iterator object to visit all points in the main outline of the
      *         \a aOutline-th polygon, without visiting the points in the holes.
      */
-    ITERATOR Iterate( int aOutline )
-    {
-        return Iterate( aOutline, aOutline );
-    }
+    ITERATOR Iterate( int aOutline ) { return Iterate( aOutline, aOutline ); }
 
     /**
      * @param aOutline the index of the polygon to be iterated.
      * @return an iterator object to visit all points in the main outline of the
      *         \a aOutline-th polygon, visiting also the points in the holes.
      */
-    ITERATOR IterateWithHoles( int aOutline )
-    {
-        return Iterate( aOutline, aOutline, true );
-    }
+    ITERATOR IterateWithHoles( int aOutline ) { return Iterate( aOutline, aOutline, true ); }
 
     /**
      * @return an iterator object to visit all points in all outlines of the set,
      *         without visiting the points in the holes.
      */
-    ITERATOR Iterate()
-    {
-        return Iterate( 0, OutlineCount() - 1 );
-    }
+    ITERATOR Iterate() { return Iterate( 0, OutlineCount() - 1 ); }
 
     /**
      * @return an iterator object to visit all points in all outlines of the set,
      *         visiting also the points in the holes.
      */
-    ITERATOR IterateWithHoles()
-    {
-        return Iterate( 0, OutlineCount() - 1, true );
-    }
+    ITERATOR IterateWithHoles() { return Iterate( 0, OutlineCount() - 1, true ); }
 
 
     CONST_ITERATOR CIterate( int aFirst, int aLast, bool aIterateHoles = false ) const
@@ -889,25 +800,13 @@ public:
         return iter;
     }
 
-    CONST_ITERATOR CIterate( int aOutline ) const
-    {
-        return CIterate( aOutline, aOutline );
-    }
+    CONST_ITERATOR CIterate( int aOutline ) const { return CIterate( aOutline, aOutline ); }
 
-    CONST_ITERATOR CIterateWithHoles( int aOutline ) const
-    {
-        return CIterate( aOutline, aOutline, true );
-    }
+    CONST_ITERATOR CIterateWithHoles( int aOutline ) const { return CIterate( aOutline, aOutline, true ); }
 
-    CONST_ITERATOR CIterate() const
-    {
-        return CIterate( 0, OutlineCount() - 1 );
-    }
+    CONST_ITERATOR CIterate() const { return CIterate( 0, OutlineCount() - 1 ); }
 
-    CONST_ITERATOR CIterateWithHoles() const
-    {
-        return CIterate( 0, OutlineCount() - 1, true );
-    }
+    CONST_ITERATOR CIterateWithHoles() const { return CIterate( 0, OutlineCount() - 1, true ); }
 
     ITERATOR IterateFromVertexWithHoles( int aGlobalIdx )
     {
@@ -946,8 +845,7 @@ public:
 
     /// Return an iterator object, for iterating between aFirst and aLast outline, with or
     /// without holes (default: without)
-    CONST_SEGMENT_ITERATOR CIterateSegments( int aFirst, int aLast,
-                                             bool aIterateHoles = false ) const
+    CONST_SEGMENT_ITERATOR CIterateSegments( int aFirst, int aLast, bool aIterateHoles = false ) const
     {
         CONST_SEGMENT_ITERATOR iter;
 
@@ -962,10 +860,7 @@ public:
     }
 
     /// Return an iterator object, for iterating aPolygonIdx-th polygon edges.
-    SEGMENT_ITERATOR IterateSegments( int aPolygonIdx )
-    {
-        return IterateSegments( aPolygonIdx, aPolygonIdx );
-    }
+    SEGMENT_ITERATOR IterateSegments( int aPolygonIdx ) { return IterateSegments( aPolygonIdx, aPolygonIdx ); }
 
     /// Return an iterator object, for iterating aPolygonIdx-th polygon edges.
     CONST_SEGMENT_ITERATOR CIterateSegments( int aPolygonIdx ) const
@@ -974,34 +869,19 @@ public:
     }
 
     /// Return an iterator object, for all outlines in the set (no holes).
-    SEGMENT_ITERATOR IterateSegments()
-    {
-        return IterateSegments( 0, OutlineCount() - 1 );
-    }
+    SEGMENT_ITERATOR IterateSegments() { return IterateSegments( 0, OutlineCount() - 1 ); }
 
     /// Returns an iterator object, for all outlines in the set (no holes)
-    CONST_SEGMENT_ITERATOR CIterateSegments() const
-    {
-        return CIterateSegments( 0, OutlineCount() - 1 );
-    }
+    CONST_SEGMENT_ITERATOR CIterateSegments() const { return CIterateSegments( 0, OutlineCount() - 1 ); }
 
     /// Returns an iterator object, for all outlines in the set (with holes)
-    SEGMENT_ITERATOR IterateSegmentsWithHoles()
-    {
-        return IterateSegments( 0, OutlineCount() - 1, true );
-    }
+    SEGMENT_ITERATOR IterateSegmentsWithHoles() { return IterateSegments( 0, OutlineCount() - 1, true ); }
 
     /// Return an iterator object, for the \a aOutline-th outline in the set (with holes).
-    SEGMENT_ITERATOR IterateSegmentsWithHoles( int aOutline )
-    {
-        return IterateSegments( aOutline, aOutline, true );
-    }
+    SEGMENT_ITERATOR IterateSegmentsWithHoles( int aOutline ) { return IterateSegments( aOutline, aOutline, true ); }
 
     /// Return an iterator object, for the \a aOutline-th outline in the set (with holes).
-    CONST_SEGMENT_ITERATOR CIterateSegmentsWithHoles() const
-    {
-        return CIterateSegments( 0, OutlineCount() - 1, true );
-    }
+    CONST_SEGMENT_ITERATOR CIterateSegmentsWithHoles() const { return CIterateSegments( 0, OutlineCount() - 1, true ); }
 
     /// Return an iterator object, for the \a aOutline-th outline in the set (with holes).
     CONST_SEGMENT_ITERATOR CIterateSegmentsWithHoles( int aOutline ) const
@@ -1056,8 +936,7 @@ public:
      *                  polygon
      * @param aSimplify simplifies the polygon when true.
      */
-    void Inflate( int aAmount, CORNER_STRATEGY aCornerStrategy, int aMaxError,
-                  bool aSimplify = false );
+    void Inflate( int aAmount, CORNER_STRATEGY aCornerStrategy, int aMaxError, bool aSimplify = false );
 
     void Deflate( int aAmount, CORNER_STRATEGY aCornerStrategy, int aMaxError )
     {
@@ -1077,8 +956,8 @@ public:
      *                  polygon
      * @param aSimplify set to simplify the output polygon.
      */
-    void OffsetLineChain( const SHAPE_LINE_CHAIN& aLine, int aAmount,
-                          CORNER_STRATEGY aCornerStrategy, int aMaxError, bool aSimplify );
+    void OffsetLineChain( const SHAPE_LINE_CHAIN& aLine, int aAmount, CORNER_STRATEGY aCornerStrategy, int aMaxError,
+                          bool aSimplify );
 
     /**
      * Perform outline inflation/deflation, using round corners.
@@ -1162,10 +1041,7 @@ public:
     void Rotate( const EDA_ANGLE& aAngle, const VECTOR2I& aCenter = { 0, 0 } ) override;
 
     /// @copydoc SHAPE::IsSolid()
-    bool IsSolid() const override
-    {
-        return true;
-    }
+    bool IsSolid() const override { return true; }
 
     const BOX2I BBox( int aClearance = 0 ) const override;
 
@@ -1248,8 +1124,7 @@ public:
      * @param aClosestVertex is the index of the closes vertex to \p aPoint.
      * @return bool - true if there is a collision, false in any other case.
      */
-    bool CollideVertex( const VECTOR2I& aPoint, VERTEX_INDEX* aClosestVertex = nullptr,
-                        int aClearance = 0 ) const;
+    bool CollideVertex( const VECTOR2I& aPoint, VERTEX_INDEX* aClosestVertex = nullptr, int aClearance = 0 ) const;
 
     /**
      * Check whether aPoint collides with any edge of any of the contours of the polygon.
@@ -1261,11 +1136,9 @@ public:
      *                   aClearance distance, then there is a collision.
      * @return bool - true if there is a collision, false in any other case.
      */
-    bool CollideEdge( const VECTOR2I& aPoint, VERTEX_INDEX* aClosestVertex = nullptr,
-                      int aClearance = 0 ) const;
+    bool CollideEdge( const VECTOR2I& aPoint, VERTEX_INDEX* aClosestVertex = nullptr, int aClearance = 0 ) const;
 
-    bool PointInside( const VECTOR2I& aPt, int aAccuracy = 0,
-                      bool aUseBBoxCache = false ) const override;
+    bool PointInside( const VECTOR2I& aPt, int aAccuracy = 0, bool aUseBBoxCache = false ) const override;
 
     /**
      * Construct BBoxCaches for Contains(), below.
@@ -1288,14 +1161,10 @@ public:
      *                       before calling (via BuildBBoxCaches(), above)
      * @return true if the polygon contains the point
      */
-    bool Contains( const VECTOR2I& aP, int aSubpolyIndex = -1, int aAccuracy = 0,
-                   bool aUseBBoxCaches = false ) const;
+    bool Contains( const VECTOR2I& aP, int aSubpolyIndex = -1, int aAccuracy = 0, bool aUseBBoxCaches = false ) const;
 
     /// Return true if the set is empty (no polygons at all)
-    bool IsEmpty() const
-    {
-        return m_polys.empty();
-    }
+    bool IsEmpty() const { return m_polys.empty(); }
 
     /**
      * Delete the \a aGlobalIndex-th vertex.
@@ -1415,8 +1284,7 @@ public:
      * @return The minimum distance between \a aPoint and all the segments of the \a aIndex-th
      *         polygon. If the point is contained in the polygon, the distance is zero.
      */
-    SEG::ecoord SquaredDistanceToPolygon( VECTOR2I aPoint, int aIndex,
-                                          VECTOR2I* aNearest ) const;
+    SEG::ecoord SquaredDistanceToPolygon( VECTOR2I aPoint, int aIndex, VECTOR2I* aNearest ) const;
 
     /**
      * Compute the minimum distance between the aIndex-th polygon and aSegment with a
@@ -1430,8 +1298,7 @@ public:
      * @return The minimum distance between \a aSegment and all the segments of the \a aIndex-th
      *         polygon. If the point is contained in the polygon, the distance is zero.
      */
-    SEG::ecoord SquaredDistanceToPolygon( const SEG& aSegment, int aIndex,
-                                          VECTOR2I* aNearest) const;
+    SEG::ecoord SquaredDistanceToPolygon( const SEG& aSegment, int aIndex, VECTOR2I* aNearest ) const;
 
     /**
      * Compute the minimum distance squared between aPoint and all the polygons in the set.
@@ -1444,8 +1311,7 @@ public:
      * @return The minimum distance squared between aPoint and all the polygons in the set.
      *         If the point is contained in any of the polygons, the distance is zero.
      */
-    SEG::ecoord SquaredDistance( const VECTOR2I& aPoint, bool aOutlineOnly,
-                                 VECTOR2I* aNearest ) const;
+    SEG::ecoord SquaredDistance( const VECTOR2I& aPoint, bool aOutlineOnly, VECTOR2I* aNearest ) const;
 
     SEG::ecoord SquaredDistance( const VECTOR2I& aPoint, bool aOutlineOnly = false ) const override
     {
@@ -1479,8 +1345,7 @@ public:
      *               Positive orientation = outline, negative = hole
      * @param aEvenOdd forces the even-off fill rule (default is non zero)
      */
-    void BuildPolysetFromOrientedPaths( const std::vector<SHAPE_LINE_CHAIN>& aPaths,
-                                        bool aEvenOdd = false );
+    void BuildPolysetFromOrientedPaths( const std::vector<SHAPE_LINE_CHAIN>& aPaths, bool aEvenOdd = false );
 
     void TransformToPolygon( SHAPE_POLY_SET& aBuffer, int aError [[maybe_unused]],
                              ERROR_LOC aErrorLoc [[maybe_unused]] ) const override
@@ -1498,26 +1363,26 @@ protected:
                              const TASK_SUBMITTER& aSubmitter = {}, bool aBuildIndexes = false );
 
 private:
-    enum DROP_TRIANGULATION_FLAG { SINGLETON };
+    enum DROP_TRIANGULATION_FLAG
+    {
+        SINGLETON
+    };
 
     SHAPE_POLY_SET( const SHAPE_POLY_SET& aOther, DROP_TRIANGULATION_FLAG );
 
     void fractureSingle( POLYGON& paths );
-    void unfractureSingle ( POLYGON& path );
-    void importTree( Clipper2Lib::PolyTree64&            tree,
-                     const std::vector<CLIPPER_Z_VALUE>& aZValueBuffer,
-                     const std::vector<SHAPE_ARC>&       aArcBuffe );
-    void importPaths( Clipper2Lib::Paths64&               paths,
-                     const std::vector<CLIPPER_Z_VALUE>& aZValueBuffer,
-                     const std::vector<SHAPE_ARC>&       aArcBuffe );
+    void unfractureSingle( POLYGON& path );
+    void importTree( Clipper2Lib::PolyTree64& tree, const std::vector<CLIPPER_Z_VALUE>& aZValueBuffer,
+                     const std::vector<SHAPE_ARC>& aArcBuffe );
+    void importPaths( Clipper2Lib::Paths64& paths, const std::vector<CLIPPER_Z_VALUE>& aZValueBuffer,
+                      const std::vector<SHAPE_ARC>& aArcBuffe );
     void importPolyPath( const std::unique_ptr<Clipper2Lib::PolyPath64>& aPolyPath,
-                     const std::vector<CLIPPER_Z_VALUE>&                 aZValueBuffer,
-                     const std::vector<SHAPE_ARC>&                       aArcBuffer );
+                         const std::vector<CLIPPER_Z_VALUE>& aZValueBuffer, const std::vector<SHAPE_ARC>& aArcBuffer );
 
     void inflate2( int aAmount, int aCircleSegCount, CORNER_STRATEGY aCornerStrategy, bool aSimplify = false );
 
-    void inflateLine2( const SHAPE_LINE_CHAIN& aLine, int aAmount, int aCircleSegCount,
-                       CORNER_STRATEGY aCornerStrategy, bool aSimplify = false );
+    void inflateLine2( const SHAPE_LINE_CHAIN& aLine, int aAmount, int aCircleSegCount, CORNER_STRATEGY aCornerStrategy,
+                       bool aSimplify = false );
 
     void splitCollinearOutlines();
 
@@ -1549,8 +1414,7 @@ private:
      */
     void booleanOp( Clipper2Lib::ClipType aType, const SHAPE_POLY_SET& aOtherShape );
 
-    void booleanOp( Clipper2Lib::ClipType aType, const SHAPE_POLY_SET& aShape,
-                    const SHAPE_POLY_SET& aOtherShape );
+    void booleanOp( Clipper2Lib::ClipType aType, const SHAPE_POLY_SET& aShape, const SHAPE_POLY_SET& aOtherShape );
 
     /**
      * Append the rings left after cutting the fracture bridges out of \a aChain.  Clipper2
@@ -1561,8 +1425,7 @@ private:
      * @return false, leaving \a aPaths untouched, when \a aChain holds no bridges.
      */
     static bool appendBridgeFreePaths( const SHAPE_LINE_CHAIN& aChain, Clipper2Lib::Paths64& aPaths,
-                                       std::vector<CLIPPER_Z_VALUE>& aZValues,
-                                       std::vector<SHAPE_ARC>& aArcBuffer );
+                                       std::vector<CLIPPER_Z_VALUE>& aZValues, std::vector<SHAPE_ARC>& aArcBuffer );
 
     /**
      * Check whether the point \a aP is inside the \a aSubpolyIndex-th polygon of the polyset. If
@@ -1578,8 +1441,7 @@ private:
      *                       before calling (via BuildBBoxCaches(), above)
      * @return true if \a aP is inside aSubpolyIndex-th polygon; false in any other case.
      */
-    bool containsSingle( const VECTOR2I& aP, int aSubpolyIndex, int aAccuracy,
-                         bool aUseBBoxCaches = false ) const;
+    bool containsSingle( const VECTOR2I& aP, int aSubpolyIndex, int aAccuracy, bool aUseBBoxCaches = false ) const;
 
     /**
      * Operation ChamferPolygon and FilletPolygon are computed under the private chamferFillet
@@ -1605,8 +1467,7 @@ private:
      *                   if aMode = FILLETED. If aMode = CHAMFERED, it is unused.
      * @return the chamfered/filleted version of the polygon.
      */
-    POLYGON chamferFilletPolygon( CORNER_MODE aMode, unsigned int aDistance,
-                                  int aIndex, int aErrorMax );
+    POLYGON chamferFilletPolygon( CORNER_MODE aMode, unsigned int aDistance, int aIndex, int aErrorMax );
 
     /// Return true if the polygon set has any holes that touch share a vertex.
     bool hasTouchingHoles( const POLYGON& aPoly ) const;
@@ -1623,13 +1484,13 @@ protected:
     std::unique_ptr<TRIANGULATION_INDEX> m_triIndex;
 
     std::atomic<bool> m_triangulationValid = false;
-    std::mutex  m_triangulationMutex;
+    std::mutex        m_triangulationMutex;
 
 private:
-    HASH_128 m_hash;
+    HASH_128          m_hash;
     std::atomic<bool> m_hashValid = false;
 
-    HASH_128 m_failedHash;
+    HASH_128          m_failedHash;
     std::atomic<bool> m_failedHashValid = false;
 };
 

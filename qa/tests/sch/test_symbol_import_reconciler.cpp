@@ -115,8 +115,8 @@ IMPORTED_SAMPLE importSample( PROJECT& aProject )
     BOOST_REQUIRE( sample.m_plugin );
 
     SCH_SHEET* rootSheet = nullptr;
-    BOOST_REQUIRE_NO_THROW( rootSheet = sample.m_plugin->LoadSchematicFile(
-                                    archiveFile.GetFullPath(), sample.m_schematic.get() ) );
+    BOOST_REQUIRE_NO_THROW(
+            rootSheet = sample.m_plugin->LoadSchematicFile( archiveFile.GetFullPath(), sample.m_schematic.get() ) );
     BOOST_REQUIRE( rootSheet );
 
     sample.m_schematic->RefreshHierarchy();
@@ -201,7 +201,7 @@ COLLISION_CANDIDATE findCandidate( IMPORTED_SAMPLE& aSample )
         for( const std::unique_ptr<LIB_SYMBOL>& def : aSample.m_definitions )
         {
             if( def->GetLibId().GetUniStringLibItemName() != name
-                    || def->GetGraphicalPins( ALL_UNITS, ALL_BODY_STYLES ).empty() )
+                || def->GetGraphicalPins( ALL_UNITS, ALL_BODY_STYLES ).empty() )
             {
                 continue;
             }
@@ -249,8 +249,7 @@ BOOST_AUTO_TEST_CASE( EasyEdaProV3SchematicResolvesToGeneratedCache )
     BOOST_CHECK_EQUAL( result.m_cacheNickname, cacheNick );
     BOOST_CHECK_GT( result.m_savedToCache, 0 );
 
-    wxFileName cacheFile( project.GetProjectPath(), cacheNick,
-                          wxString( FILEEXT::KiCadSymbolLibFileExtension ) );
+    wxFileName cacheFile( project.GetProjectPath(), cacheNick, wxString( FILEEXT::KiCadSymbolLibFileExtension ) );
     BOOST_CHECK_MESSAGE( wxFileExists( cacheFile.GetFullPath() ),
                          "Generated .kicad_sym was not published into the project" );
 
@@ -278,17 +277,17 @@ BOOST_AUTO_TEST_CASE( EasyEdaProV3SchematicResolvesToGeneratedCache )
 
             wxString nick = symbol->GetLibId().GetUniStringLibNickname();
 
-            BOOST_CHECK_MESSAGE( !nick.IsEmpty(),
-                                 wxString::Format( "Symbol '%s' left with empty nickname", name ) );
+            BOOST_CHECK_MESSAGE( !nick.IsEmpty(), wxString::Format( "Symbol '%s' left with empty nickname", name ) );
             BOOST_CHECK_MESSAGE( adapter->LoadSymbol( nick, name ) != nullptr,
                                  wxString::Format( "LIB_ID '%s:%s' does not resolve after "
-                                                   "reconciliation", nick, name ) );
+                                                   "reconciliation",
+                                                   nick, name ) );
             // netlist export skips a symbol whose embedded copy is cached under another id
             if( symbol->GetLibSymbolRef() )
             {
-                BOOST_CHECK_MESSAGE( screen->GetLibSymbols().count( symbol->GetSchSymbolLibraryName() ),
-                                     wxString::Format( "No embedded copy under '%s'",
-                                                       symbol->GetSchSymbolLibraryName() ) );
+                BOOST_CHECK_MESSAGE(
+                        screen->GetLibSymbols().count( symbol->GetSchSymbolLibraryName() ),
+                        wxString::Format( "No embedded copy under '%s'", symbol->GetSchSymbolLibraryName() ) );
                 BOOST_CHECK( symbol->GetLibSymbolRef()->GetLIB_ID() == symbol->GetLibId() );
             }
 
@@ -310,9 +309,8 @@ BOOST_AUTO_TEST_CASE( EasyEdaProV2LeavesSourceDirectoryClean )
     wxString srcDir = project.GetProjectPath() + wxT( "import-src" );
     BOOST_REQUIRE( wxFileName::Mkdir( srcDir, wxS_DIR_DEFAULT, wxPATH_MKDIR_FULL ) );
 
-    wxString source = wxString::FromUTF8(
-            KI_TEST::GetTestDataRootDir()
-            + "pcb/plugins/easyedapro/ProProject_Yuzuki Chameleon_2023-09-02.epro" );
+    wxString source = wxString::FromUTF8( KI_TEST::GetTestDataRootDir()
+                                          + "pcb/plugins/easyedapro/ProProject_Yuzuki Chameleon_2023-09-02.epro" );
     BOOST_REQUIRE( wxFileExists( source ) );
 
     wxFileName archiveFile( srcDir + sep, wxS( "sample" ), wxS( "epro" ) );
@@ -325,12 +323,10 @@ BOOST_AUTO_TEST_CASE( EasyEdaProV2LeavesSourceDirectoryClean )
     BOOST_REQUIRE( plugin );
 
     SCH_SHEET* rootSheet = nullptr;
-    BOOST_REQUIRE_NO_THROW(
-            rootSheet = plugin->LoadSchematicFile( archiveFile.GetFullPath(), &schematic ) );
+    BOOST_REQUIRE_NO_THROW( rootSheet = plugin->LoadSchematicFile( archiveFile.GetFullPath(), &schematic ) );
     BOOST_REQUIRE( rootSheet );
 
-    BOOST_CHECK_MESSAGE( !hasSymbolLib( srcDir ),
-                         "LoadSchematicFile wrote a library into the source directory" );
+    BOOST_CHECK_MESSAGE( !hasSymbolLib( srcDir ), "LoadSchematicFile wrote a library into the source directory" );
 
     // the definitions still reach the reconciler through the standard hook
     std::vector<LIB_SYMBOL*> raw = plugin->GetImportedCachedLibrarySymbols();
@@ -362,8 +358,8 @@ BOOST_AUTO_TEST_CASE( CollidingNicknameDoesNotStealTheLink )
     const wxString           cacheNick = wxS( "collide-import-syms" );
     SYMBOL_IMPORT_RECONCILER reconciler( *adapter, project.GetProjectPath() );
 
-    SYMBOL_IMPORT_RECONCILE_RESULT result = reconciler.Reconcile(
-            sample.m_schematic.get(), std::move( sample.m_definitions ), cacheNick, {} );
+    SYMBOL_IMPORT_RECONCILE_RESULT result =
+            reconciler.Reconcile( sample.m_schematic.get(), std::move( sample.m_definitions ), cacheNick, {} );
 
     BOOST_CHECK_EQUAL( result.m_cacheNickname, cacheNick );
 
@@ -389,15 +385,14 @@ BOOST_AUTO_TEST_CASE( EquivalentNamesakeTakesTheLink )
     SYMBOL_LIBRARY_ADAPTER* adapter = PROJECT_SCH::SymbolLibAdapter( &project );
     BOOST_REQUIRE( adapter );
 
-    publishLibrary( project, *adapter, candidate.m_nickname, wxS( "genuine" ),
-                    *candidate.m_definition );
+    publishLibrary( project, *adapter, candidate.m_nickname, wxS( "genuine" ), *candidate.m_definition );
 
     const wxString           cacheNick = wxS( "equivalent-import-syms" );
     wxString                 sourceNick = candidate.m_nickname;
     SYMBOL_IMPORT_RECONCILER reconciler( *adapter, project.GetProjectPath() );
 
-    SYMBOL_IMPORT_RECONCILE_RESULT result = reconciler.Reconcile(
-            sample.m_schematic.get(), std::move( sample.m_definitions ), cacheNick, {} );
+    SYMBOL_IMPORT_RECONCILE_RESULT result =
+            reconciler.Reconcile( sample.m_schematic.get(), std::move( sample.m_definitions ), cacheNick, {} );
 
     BOOST_CHECK_EQUAL( candidate.m_symbol->GetLibId().GetUniStringLibNickname(), sourceNick );
     BOOST_CHECK_GT( result.m_linkedToSource, 0 );
@@ -428,7 +423,7 @@ BOOST_AUTO_TEST_CASE( SameNameFromDifferentLibrariesKeepsBothDefinitions )
             firstPlaced = symbol;
         }
         else if( part->GetGraphicalPins( ALL_UNITS, ALL_BODY_STYLES ).size()
-                    != firstPlaced->GetLibSymbolRef()->GetGraphicalPins( ALL_UNITS, ALL_BODY_STYLES ).size() )
+                 != firstPlaced->GetLibSymbolRef()->GetGraphicalPins( ALL_UNITS, ALL_BODY_STYLES ).size() )
         {
             secondPlaced = symbol;
         }
@@ -525,8 +520,8 @@ BOOST_AUTO_TEST_CASE( ExistingUserRowIsNotRepurposed )
 
     SYMBOL_IMPORT_RECONCILER reconciler( *adapter, project.GetProjectPath() );
 
-    SYMBOL_IMPORT_RECONCILE_RESULT result = reconciler.Reconcile(
-            sample.m_schematic.get(), std::move( sample.m_definitions ), cacheNick, {} );
+    SYMBOL_IMPORT_RECONCILE_RESULT result =
+            reconciler.Reconcile( sample.m_schematic.get(), std::move( sample.m_definitions ), cacheNick, {} );
 
     BOOST_CHECK( result.m_cacheNickname.IsEmpty() );
     BOOST_CHECK_EQUAL( row->URI(), uriBefore );
@@ -565,9 +560,8 @@ BOOST_AUTO_TEST_CASE( UnsavableTableLeavesCacheUnclaimed )
     const wxString           cacheNick = wxS( "rotable-import-syms" );
     SYMBOL_IMPORT_RECONCILER reconciler( *adapter, project.GetProjectPath() );
 
-    SYMBOL_IMPORT_RECONCILE_RESULT result = reconciler.Reconcile( sample.m_schematic.get(),
-                                                                  std::move( sample.m_definitions ),
-                                                                  cacheNick, {} );
+    SYMBOL_IMPORT_RECONCILE_RESULT result =
+            reconciler.Reconcile( sample.m_schematic.get(), std::move( sample.m_definitions ), cacheNick, {} );
 
     BOOST_CHECK( result.m_cacheNickname.IsEmpty() );
     BOOST_CHECK_EQUAL( result.m_linkedToCache, 0 );
@@ -589,16 +583,15 @@ BOOST_AUTO_TEST_CASE( ExistingUserLibraryIsNotClobbered )
 
     const wxString cacheNick = wxS( "victim-import-syms" );
 
-    wxFileName victim( project.GetProjectPath(), cacheNick,
-                       wxString( FILEEXT::KiCadSymbolLibFileExtension ) );
+    wxFileName victim( project.GetProjectPath(), cacheNick, wxString( FILEEXT::KiCadSymbolLibFileExtension ) );
 
     const wxString sentinel = wxS( "(kicad_symbol_lib (version 20231120) (generator \"qa\"))" );
     BOOST_REQUIRE( wxFile( victim.GetFullPath(), wxFile::write ).Write( sentinel ) );
 
     SYMBOL_IMPORT_RECONCILER reconciler( *adapter, project.GetProjectPath() );
 
-    SYMBOL_IMPORT_RECONCILE_RESULT result = reconciler.Reconcile(
-            sample.m_schematic.get(), std::move( sample.m_definitions ), cacheNick, {} );
+    SYMBOL_IMPORT_RECONCILE_RESULT result =
+            reconciler.Reconcile( sample.m_schematic.get(), std::move( sample.m_definitions ), cacheNick, {} );
 
     // the symbols stay unresolved rather than the file being taken over
     BOOST_CHECK( result.m_cacheNickname.IsEmpty() );

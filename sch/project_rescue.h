@@ -60,14 +60,15 @@ enum RESCUE_TYPE
 class RESCUE_CANDIDATE
 {
 public:
-    RESCUE_CANDIDATE( const wxString& aRequestedName, const wxString& aNewName,
-                      LIB_SYMBOL* aLibCandidate, int aUnit, int aBodyStyle ) :
+    RESCUE_CANDIDATE( const wxString& aRequestedName, const wxString& aNewName, LIB_SYMBOL* aLibCandidate, int aUnit,
+                      int aBodyStyle ) :
             m_requested_name( aRequestedName ),
             m_new_name( aNewName ),
             m_lib_candidate( aLibCandidate ),
             m_unit( aUnit ),
             m_bodyStyle( aBodyStyle )
-    {}
+    {
+    }
 
     virtual ~RESCUE_CANDIDATE() {}
 
@@ -137,12 +138,13 @@ public:
      * @param aUnit is the unit of the rescued symbol.
      * @param aBodyStyle is the body style of the rescued symbol.
      */
-    RESCUE_CASE_CANDIDATE( const wxString& aRequestedName, const wxString& aNewName,
-                           LIB_SYMBOL* aLibCandidate, int aUnit = 0, int aBodyStyle = 0 );
+    RESCUE_CASE_CANDIDATE( const wxString& aRequestedName, const wxString& aNewName, LIB_SYMBOL* aLibCandidate,
+                           int aUnit = 0, int aBodyStyle = 0 );
 
-    RESCUE_CASE_CANDIDATE()  :
+    RESCUE_CASE_CANDIDATE() :
             RESCUE_CANDIDATE( wxEmptyString, wxEmptyString, nullptr, 0, 0 )
-    {}
+    {
+    }
 
     virtual wxString GetActionDescription() const override;
 
@@ -150,7 +152,7 @@ public:
 };
 
 
-class RESCUE_CACHE_CANDIDATE: public RESCUE_CANDIDATE
+class RESCUE_CACHE_CANDIDATE : public RESCUE_CANDIDATE
 {
     LIB_SYMBOL* m_cache_candidate;
 
@@ -173,17 +175,18 @@ public:
      * @param aUnit is the unit of the rescued symbol.
      * @param aBodyStyle is the body style of the rescued symbol.
      */
-    RESCUE_CACHE_CANDIDATE( const wxString& aRequestedName, const wxString& aNewName,
-                            LIB_SYMBOL* aCacheCandidate, LIB_SYMBOL* aLibCandidate,
-                            int aUnit = 0, int aBodyStyle = 0 ) :
+    RESCUE_CACHE_CANDIDATE( const wxString& aRequestedName, const wxString& aNewName, LIB_SYMBOL* aCacheCandidate,
+                            LIB_SYMBOL* aLibCandidate, int aUnit = 0, int aBodyStyle = 0 ) :
             RESCUE_CANDIDATE( aRequestedName, aNewName, aLibCandidate, aUnit, aBodyStyle ),
             m_cache_candidate( aCacheCandidate )
-    {}
+    {
+    }
 
     RESCUE_CACHE_CANDIDATE() :
             RESCUE_CANDIDATE( wxEmptyString, wxEmptyString, nullptr, 0, 0 ),
             m_cache_candidate( nullptr )
-    {}
+    {
+    }
 
     virtual LIB_SYMBOL* GetCacheCandidate() const override { return m_cache_candidate; }
 
@@ -214,9 +217,8 @@ public:
      * @param aUnit is the unit of the rescued symbol.
      * @param aBodyStyle is the body style of the rescued symbol.
      */
-    RESCUE_SYMBOL_LIB_TABLE_CANDIDATE( const LIB_ID& aRequestedId, const LIB_ID& aNewId,
-                                       LIB_SYMBOL* aCacheCandidate, LIB_SYMBOL* aLibCandidate,
-                                       int aUnit = 0, int aBodyStyle = 0 );
+    RESCUE_SYMBOL_LIB_TABLE_CANDIDATE( const LIB_ID& aRequestedId, const LIB_ID& aNewId, LIB_SYMBOL* aCacheCandidate,
+                                       LIB_SYMBOL* aLibCandidate, int aUnit = 0, int aBodyStyle = 0 );
 
     RESCUE_SYMBOL_LIB_TABLE_CANDIDATE();
 
@@ -227,8 +229,8 @@ public:
     virtual bool PerformAction( RESCUER* aRescuer ) override;
 
 private:
-    LIB_ID m_requested_id;
-    LIB_ID m_new_id;
+    LIB_ID      m_requested_id;
+    LIB_ID      m_new_id;
     LIB_SYMBOL* m_cache_candidate;
 };
 
@@ -236,9 +238,9 @@ private:
 class RESCUE_LOG
 {
 public:
-    SCH_SYMBOL*  symbol;
-    wxString     old_name;
-    wxString     new_name;
+    SCH_SYMBOL* symbol;
+    wxString    old_name;
+    wxString    new_name;
 };
 
 
@@ -257,7 +259,7 @@ public:
      *
      * @return True on success.
      */
-    virtual bool WriteRescueLibrary( wxWindow *aParent ) = 0;
+    virtual bool WriteRescueLibrary( wxWindow* aParent ) = 0;
 
     virtual void OpenRescueLibrary() = 0;
 
@@ -306,7 +308,7 @@ public:
     /**
      * Used by individual #RESCUE_CANDIDATE objects to log a rescue for undoing.
      */
-    void LogRescue( SCH_SYMBOL *aSymbol, const wxString& aOldName, const wxString& aNewName );
+    void LogRescue( SCH_SYMBOL* aSymbol, const wxString& aOldName, const wxString& aNewName );
 
     /**
      * Perform all chosen rescue actions, logging them to be undone if necessary.
@@ -334,7 +336,7 @@ protected:
     boost::ptr_vector<RESCUE_CANDIDATE> m_all_candidates;
     std::vector<RESCUE_CANDIDATE*>      m_chosen_candidates;
 
-    std::vector<RESCUE_LOG>             m_rescue_log;
+    std::vector<RESCUE_LOG> m_rescue_log;
 };
 
 
@@ -343,7 +345,7 @@ class LEGACY_RESCUER : public RESCUER
 public:
     LEGACY_RESCUER( PROJECT& aProject, SCHEMATIC* aSchematic, SCH_SHEET_PATH* aCurrentSheet,
                     EDA_DRAW_PANEL_GAL::GAL_TYPE aGalBackEndType ) :
-        RESCUER( aProject, aSchematic, aCurrentSheet, aGalBackEndType )
+            RESCUER( aProject, aSchematic, aCurrentSheet, aGalBackEndType )
     {
     }
 
@@ -355,7 +357,7 @@ public:
 
     virtual void OpenRescueLibrary() override;
 
-    virtual bool WriteRescueLibrary( wxWindow *aParent ) override;
+    virtual bool WriteRescueLibrary( wxWindow* aParent ) override;
 
     virtual void AddSymbol( LIB_SYMBOL* aNewSymbol ) override;
 
@@ -367,8 +369,7 @@ private:
 class SYMBOL_LIB_TABLE_RESCUER : public RESCUER
 {
 public:
-    SYMBOL_LIB_TABLE_RESCUER( PROJECT& aProject, SCHEMATIC* aSchematic,
-                              SCH_SHEET_PATH* aCurrentSheet,
+    SYMBOL_LIB_TABLE_RESCUER( PROJECT& aProject, SCHEMATIC* aSchematic, SCH_SHEET_PATH* aCurrentSheet,
                               EDA_DRAW_PANEL_GAL::GAL_TYPE aGalBackeEndType );
 
     virtual ~SYMBOL_LIB_TABLE_RESCUER() = default;
@@ -385,7 +386,7 @@ public:
 
 private:
     std::vector<std::unique_ptr<LIB_SYMBOL>>     m_rescueLibSymbols;
-    std::unique_ptr<std::map<std::string, UTF8>> m_properties;   ///< Library plugin properties.
+    std::unique_ptr<std::map<std::string, UTF8>> m_properties; ///< Library plugin properties.
 };
 
 #endif // _LIB_CACHE_RESCUE_H_

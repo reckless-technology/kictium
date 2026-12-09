@@ -18,8 +18,8 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-#ifndef  DS_DRAW_ITEM_H
-#define  DS_DRAW_ITEM_H
+#ifndef DS_DRAW_ITEM_H
+#define DS_DRAW_ITEM_H
 
 #include <core/typeinfo.h>
 #include <math/vector2d.h>
@@ -57,7 +57,7 @@ public:
     virtual ~DS_DRAW_ITEM_BASE() {}
 
     DS_DATA_ITEM* GetPeer() const { return m_peer; }
-    int GetIndexInPeer() const { return m_index; }
+    int           GetIndexInPeer() const { return m_index; }
 
     std::vector<int> ViewGetLayers() const override;
 
@@ -74,10 +74,7 @@ public:
     const KIFONT::METRICS& GetFontMetrics() const;
 
     // The function to print a WS_DRAW_ITEM
-    virtual void PrintWsItem( const RENDER_SETTINGS* aSettings )
-    {
-        PrintWsItem( aSettings, VECTOR2I( 0, 0 ) );
-    }
+    virtual void PrintWsItem( const RENDER_SETTINGS* aSettings ) { PrintWsItem( aSettings, VECTOR2I( 0, 0 ) ); }
 
     // More advanced version of DrawWsItem. This is what must be defined in the derived type.
     virtual void PrintWsItem( const RENDER_SETTINGS* aSettings, const VECTOR2I& aOffset ) = 0;
@@ -85,10 +82,7 @@ public:
     // We can't cache bounding boxes because we're recreated for each draw event.  This method
     // can be overridden by items whose real bounding boxes are expensive to calculate.  It is
     // used to determine if we're in the current view, so it can be sloppy.
-    virtual const BOX2I GetApproxBBox()
-    {
-        return GetBoundingBox();
-    }
+    virtual const BOX2I GetApproxBBox() { return GetBoundingBox(); }
 
     // Derived types must define GetBoundingBox() as a minimum, and can then override the
     // two HitTest() functions if they need something more specific.
@@ -116,9 +110,9 @@ protected:
     }
 
 protected:
-    DS_DATA_ITEM*  m_peer;       // the parent DS_DATA_ITEM item in the DS_DATA_MODEL
-    int            m_index;      // the index in the parent's repeat count
-    int            m_penWidth;
+    DS_DATA_ITEM* m_peer;  // the parent DS_DATA_ITEM item in the DS_DATA_MODEL
+    int           m_index; // the index in the parent's repeat count
+    int           m_penWidth;
 };
 
 
@@ -126,13 +120,12 @@ protected:
 class DS_DRAW_ITEM_LINE : public DS_DRAW_ITEM_BASE
 {
 public:
-    DS_DRAW_ITEM_LINE( DS_DATA_ITEM* aPeer, int aIndex, VECTOR2I aStart, VECTOR2I aEnd,
-                       int aPenWidth ) :
+    DS_DRAW_ITEM_LINE( DS_DATA_ITEM* aPeer, int aIndex, VECTOR2I aStart, VECTOR2I aEnd, int aPenWidth ) :
             DS_DRAW_ITEM_BASE( aPeer, aIndex, WSG_LINE_T )
     {
-        m_start     = aStart;
-        m_end       = aEnd;
-        m_penWidth  = aPenWidth;
+        m_start = aStart;
+        m_end = aEnd;
+        m_penWidth = aPenWidth;
     }
 
     virtual wxString GetClass() const override { return wxT( "DS_DRAW_ITEM_LINE" ); }
@@ -142,10 +135,7 @@ public:
     const VECTOR2I& GetEnd() const { return m_end; }
     void            SetEnd( const VECTOR2I& aPos ) override { m_end = aPos; }
 
-    int GetLength() const
-    {
-        return m_start.Distance( m_end );
-    }
+    int GetLength() const { return m_start.Distance( m_end ); }
 
     VECTOR2I GetPosition() const override { return GetStart(); }
     void     SetPosition( const VECTOR2I& aPos ) override { SetStart( aPos ); }
@@ -158,7 +148,7 @@ public:
 
     wxString GetItemDescription( UNITS_PROVIDER* aUnitsProvider, bool aFull ) const override;
 
-#if defined(DEBUG)
+#if defined( DEBUG )
     void Show( int nestLevel, std::ostream& os ) const override { ShowDummy( os ); }
 #endif
 
@@ -193,7 +183,7 @@ public:
 
     wxString GetItemDescription( UNITS_PROVIDER* aUnitsProvider, bool aFull ) const override;
 
-#if defined(DEBUG)
+#if defined( DEBUG )
     void Show( int nestLevel, std::ostream& os ) const override { ShowDummy( os ); }
 #endif
 
@@ -218,13 +208,12 @@ private:
 class DS_DRAW_ITEM_RECT : public DS_DRAW_ITEM_BASE
 {
 public:
-    DS_DRAW_ITEM_RECT( DS_DATA_ITEM* aPeer, int aIndex, VECTOR2I aStart, VECTOR2I aEnd,
-                       int aPenWidth ) :
+    DS_DRAW_ITEM_RECT( DS_DATA_ITEM* aPeer, int aIndex, VECTOR2I aStart, VECTOR2I aEnd, int aPenWidth ) :
             DS_DRAW_ITEM_BASE( aPeer, aIndex, WSG_RECT_T )
     {
-        m_start     = aStart;
-        m_end       = aEnd;
-        m_penWidth  = aPenWidth;
+        m_start = aStart;
+        m_end = aEnd;
+        m_penWidth = aPenWidth;
     }
 
     virtual wxString GetClass() const override { return wxT( "DS_DRAW_ITEM_RECT" ); }
@@ -246,7 +235,7 @@ public:
 
     wxString GetItemDescription( UNITS_PROVIDER* aUnitsProvider, bool aFull ) const override;
 
-#if defined(DEBUG)
+#if defined( DEBUG )
     void Show( int nestLevel, std::ostream& os ) const override { ShowDummy( os ); }
 #endif
 
@@ -269,14 +258,14 @@ public:
     DS_DRAW_ITEM_PAGE( int aPenWidth, double aMarkerSize ) :
             DS_DRAW_ITEM_BASE( nullptr, 0, WSG_PAGE_T )
     {
-        m_penWidth  = aPenWidth;
+        m_penWidth = aPenWidth;
         m_markerSize = aMarkerSize;
     }
 
     virtual wxString GetClass() const override { return wxT( "DS_DRAW_ITEM_PAGE" ); }
 
-    void            SetPageSize( const VECTOR2I& aSize ) { m_pageSize = aSize; }
-    VECTOR2I        GetPageSize() const { return m_pageSize; }
+    void     SetPageSize( const VECTOR2I& aSize ) { m_pageSize = aSize; }
+    VECTOR2I GetPageSize() const { return m_pageSize; }
 
     const VECTOR2I& GetMarkerPos() const { return m_markerPos; }
     void            SetMarkerPos( const VECTOR2I& aPos ) { m_markerPos = aPos; }
@@ -284,22 +273,25 @@ public:
     double GetMarkerSize() const { return m_markerSize; }
 
     VECTOR2I GetPosition() const override { return VECTOR2I( 0, 0 ); }
-    void SetPosition( const VECTOR2I& aPos [[maybe_unused]] ) override { /* do nothing */ }
+    void     SetPosition( const VECTOR2I& aPos [[maybe_unused]] ) override { /* do nothing */ }
 
-    void PrintWsItem( const RENDER_SETTINGS* , const VECTOR2I& ) override { /* do nothing */ }
+    void PrintWsItem( const RENDER_SETTINGS*, const VECTOR2I& ) override { /* do nothing */ }
 
     const BOX2I GetBoundingBox() const override;
-    bool HitTest( const VECTOR2I& aPosition [[maybe_unused]], int aAccuracy [[maybe_unused]] = 0 ) const override { return false; }
+    bool        HitTest( const VECTOR2I& aPosition [[maybe_unused]], int aAccuracy [[maybe_unused]] = 0 ) const override
+    {
+        return false;
+    }
 
     wxString GetItemDescription( UNITS_PROVIDER* aUnitsProvider, bool aFull ) const override;
 
-#if defined(DEBUG)
+#if defined( DEBUG )
     void Show( int nestLevel, std::ostream& os ) const override { ShowDummy( os ); }
 #endif
 
 private:
-    VECTOR2I m_markerPos;   // position of the marker
-    VECTOR2I m_pageSize;    // full size of the page
+    VECTOR2I m_markerPos; // position of the marker
+    VECTOR2I m_pageSize;  // full size of the page
     double   m_markerSize;
 };
 
@@ -313,12 +305,11 @@ private:
 class DS_DRAW_ITEM_TEXT : public DS_DRAW_ITEM_BASE, public EDA_TEXT
 {
 public:
-    DS_DRAW_ITEM_TEXT( const EDA_IU_SCALE& aIuScale, DS_DATA_ITEM* aPeer, int aIndex,
-                       const wxString& aText, const VECTOR2I& aPos, const VECTOR2I& aSize,
-                       int aPenWidth, KIFONT::FONT* aFont,
+    DS_DRAW_ITEM_TEXT( const EDA_IU_SCALE& aIuScale, DS_DATA_ITEM* aPeer, int aIndex, const wxString& aText,
+                       const VECTOR2I& aPos, const VECTOR2I& aSize, int aPenWidth, KIFONT::FONT* aFont,
                        bool aItalic = false, bool aBold = false,
                        const KIGFX::COLOR4D& aColor = KIGFX::COLOR4D::UNSPECIFIED ) :
-            DS_DRAW_ITEM_BASE( aPeer, aIndex, WSG_TEXT_T),
+            DS_DRAW_ITEM_BASE( aPeer, aIndex, WSG_TEXT_T ),
             EDA_TEXT( aIuScale, aText )
     {
         SetTextPos( aPos );
@@ -346,7 +337,7 @@ public:
 
     wxString GetItemDescription( UNITS_PROVIDER* aUnitsProvider, bool aFull ) const override;
 
-#if defined(DEBUG)
+#if defined( DEBUG )
     void Show( int nestLevel, std::ostream& os ) const override { ShowDummy( os ); }
 #endif
 
@@ -383,7 +374,7 @@ public:
 
     wxString GetItemDescription( UNITS_PROVIDER* aUnitsProvider, bool aFull ) const override;
 
-#if defined(DEBUG)
+#if defined( DEBUG )
     void Show( int nestLevel, std::ostream& os ) const override { ShowDummy( os ); }
 #endif
 
@@ -402,8 +393,8 @@ class DS_DRAW_ITEM_LIST
 {
 public:
     DS_DRAW_ITEM_LIST( const EDA_IU_SCALE& aIuScale, RESOLUTION_CONTEXT aContext = INTERNAL ) :
-        m_iuScale( aIuScale ),
-        m_context( aContext )
+            m_iuScale( aIuScale ),
+            m_context( aContext )
     {
         m_idx = 0;
         m_plotterMilsToIu = 0.0;
@@ -458,7 +449,7 @@ public:
     /**
      * Set the sheet layer to draw/plot
      */
-    void SetSheetLayer( const wxString& aSheetLayer ) { m_sheetLayer = aSheetLayer;  }
+    void SetSheetLayer( const wxString& aSheetLayer ) { m_sheetLayer = aSheetLayer; }
 
     /**
      * Set the current variant name and description to draw/plot
@@ -467,7 +458,7 @@ public:
     void SetVariantDesc( const wxString& aDesc ) { m_variantDesc = aDesc; }
 
     void SetDefaultPenSize( int aPenSize ) { m_penSize = aPenSize; }
-    int GetDefaultPenSize() const { return m_penSize; }
+    int  GetDefaultPenSize() const { return m_penSize; }
 
     /**
      * Set the scalar to convert pages units (mils) to plot units.
@@ -505,10 +496,7 @@ public:
      */
     void SetSheetCount( int aSheetCount ) { m_sheetCount = aSheetCount; }
 
-    void Append( DS_DRAW_ITEM_BASE* aItem )
-    {
-        m_graphicList.push_back( aItem );
-    }
+    void Append( DS_DRAW_ITEM_BASE* aItem ) { m_graphicList.push_back( aItem ); }
 
     void Remove( DS_DRAW_ITEM_BASE* aItem )
     {
@@ -566,30 +554,30 @@ public:
     wxString BuildFullText( const wxString& aTextbase );
 
 protected:
-    std::vector <DS_DRAW_ITEM_BASE*> m_graphicList;     // Items to draw/plot
-    const EDA_IU_SCALE&              m_iuScale;         // IU scale for drawing
-    double                           m_plotterMilsToIu; // IU scale for plotting
+    std::vector<DS_DRAW_ITEM_BASE*> m_graphicList;     // Items to draw/plot
+    const EDA_IU_SCALE&             m_iuScale;         // IU scale for drawing
+    double                          m_plotterMilsToIu; // IU scale for plotting
 
-    unsigned           m_idx;             // for GetFirst, GetNext functions
-    int                m_penSize;         // The default line width for drawings.
-                                          // used when an item has a pen size = 0
-    bool               m_isFirstPage;     ///< Is this the first page or not.
-    int                m_sheetCount;      ///< The number of sheets
-                                          // for text variable references, in schematic
-    const TITLE_BLOCK* m_titleBlock;      // for text variable references
-    wxString           m_paperFormat;     // for text variable references
-    wxString           m_fileName;        // for text variable references
-    wxString           m_sheetName;       // for text variable references
-    wxString           m_sheetPath;       // for text variable references
-    wxString           m_pageNumber;      ///< The actual page number displayed in the title block.
-    wxString           m_sheetLayer;      // for text variable references
-    wxString           m_variantName;     // for ${VARIANT} text variable reference
-    wxString           m_variantDesc;     // for ${VARIANT_DESC} text variable reference
-    const PROJECT*     m_project;         // for project-based text variable references
+    unsigned m_idx;                   // for GetFirst, GetNext functions
+    int      m_penSize;               // The default line width for drawings.
+                                      // used when an item has a pen size = 0
+    bool m_isFirstPage;               ///< Is this the first page or not.
+    int  m_sheetCount;                ///< The number of sheets
+                                      // for text variable references, in schematic
+    const TITLE_BLOCK* m_titleBlock;  // for text variable references
+    wxString           m_paperFormat; // for text variable references
+    wxString           m_fileName;    // for text variable references
+    wxString           m_sheetName;   // for text variable references
+    wxString           m_sheetPath;   // for text variable references
+    wxString           m_pageNumber;  ///< The actual page number displayed in the title block.
+    wxString           m_sheetLayer;  // for text variable references
+    wxString           m_variantName; // for ${VARIANT} text variable reference
+    wxString           m_variantDesc; // for ${VARIANT_DESC} text variable reference
+    const PROJECT*     m_project;     // for project-based text variable references
     RESOLUTION_CONTEXT m_context;
 
-    const std::map<wxString, wxString>* m_properties;    // for text variable references
+    const std::map<wxString, wxString>* m_properties; // for text variable references
 };
 
 
-#endif      // DS_DRAW_ITEM_H
+#endif // DS_DRAW_ITEM_H

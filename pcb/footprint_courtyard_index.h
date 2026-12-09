@@ -45,8 +45,7 @@ public:
 
     /// Visit every footprint whose courtyard bounding box overlaps aBox.  The visitor returns
     /// true to keep searching and false to stop early, mirroring a linear scan's short-circuit.
-    void QueryOverlapping( const BOX2I& aBox,
-                           const std::function<bool( FOOTPRINT* )>& aVisitor ) const;
+    void QueryOverlapping( const BOX2I& aBox, const std::function<bool( FOOTPRINT* )>& aVisitor ) const;
 
 private:
     KIRTREE::PACKED_RTREE<FOOTPRINT*, int, 2> m_tree;

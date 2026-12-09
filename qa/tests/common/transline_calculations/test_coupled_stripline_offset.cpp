@@ -48,8 +48,8 @@ struct Geometry
 
 Geometry Geometry1()
 {
-    return { 20.0 * TC::UNIT_MIL, 8.0 * TC::UNIT_MIL, 8.0 * TC::UNIT_MIL, 0.7 * TC::UNIT_MIL,
-             4.3, 1.0e9, 100.0 * TC::UNIT_MM };
+    return { 20.0 * TC::UNIT_MIL, 8.0 * TC::UNIT_MIL, 8.0 * TC::UNIT_MIL, 0.7 * TC::UNIT_MIL, 4.3, 1.0e9,
+             100.0 * TC::UNIT_MM };
 }
 
 
@@ -89,8 +89,7 @@ struct Impedances
 Impedances Run( COUPLED_STRIPLINE& calc )
 {
     calc.Analyse();
-    return { calc.GetParameter( TCP::Z0_E ), calc.GetParameter( TCP::Z0_O ),
-             calc.GetParameter( TCP::Z_DIFF ) };
+    return { calc.GetParameter( TCP::Z0_E ), calc.GetParameter( TCP::Z0_O ), calc.GetParameter( TCP::Z_DIFF ) };
 }
 } // namespace
 
@@ -103,9 +102,9 @@ BOOST_AUTO_TEST_SUITE( CoupledStriplineOffset )
 // snapshot of the pre-offset code path so later tests can compare against it.
 BOOST_AUTO_TEST_CASE( CenteredSymmetric )
 {
-    const Geometry g = Geometry1();
+    const Geometry    g = Geometry1();
     COUPLED_STRIPLINE calc = MakeCalc( g, -1.0 );
-    const Impedances z = Run( calc );
+    const Impedances  z = Run( calc );
 
     BOOST_TEST( z.z0e == 55.34, boost::test_tools::tolerance( 0.05 ) );
     BOOST_TEST( z.z0o == 43.59, boost::test_tools::tolerance( 0.05 ) );
@@ -121,10 +120,10 @@ BOOST_AUTO_TEST_CASE( OffsetWithExplicitCenter )
     const Geometry g = Geometry1();
 
     COUPLED_STRIPLINE baseline = MakeCalc( g, -1.0 );
-    const Impedances zBaseline = Run( baseline );
+    const Impedances  zBaseline = Run( baseline );
 
     COUPLED_STRIPLINE explicitCenter = MakeCalc( g, g.b / 2.0 );
-    const Impedances zExplicit = Run( explicitCenter );
+    const Impedances  zExplicit = Run( explicitCenter );
 
     BOOST_TEST( zExplicit.z0e == zBaseline.z0e, boost::test_tools::tolerance( 1e-6 ) );
     BOOST_TEST( zExplicit.z0o == zBaseline.z0o, boost::test_tools::tolerance( 1e-6 ) );
@@ -139,16 +138,16 @@ BOOST_AUTO_TEST_CASE( OffsetWithExplicitCenter )
 // residual approximation error from applying symmetric fringe correction to asymmetric geometry.
 BOOST_AUTO_TEST_CASE( OffsetAt6Mil )
 {
-    const Geometry g = Geometry1();
+    const Geometry    g = Geometry1();
     COUPLED_STRIPLINE calc = MakeCalc( g, 6.0 * TC::UNIT_MIL );
-    const Impedances z = Run( calc );
+    const Impedances  z = Run( calc );
 
     BOOST_TEST( z.z0e == 50.0, boost::test_tools::tolerance( 0.08 ) );
     BOOST_TEST( z.z0o == 41.5, boost::test_tools::tolerance( 0.08 ) );
     BOOST_TEST( z.zdiff == 83.0, boost::test_tools::tolerance( 0.08 ) );
 
     COUPLED_STRIPLINE centered = MakeCalc( g, -1.0 );
-    const Impedances zCentered = Run( centered );
+    const Impedances  zCentered = Run( centered );
 
     // Moving a from b/2 = 10 mil toward one plane brings both mode impedances down because the
     // nearer plane capacitance increases.  Z0e drops more than Z0o in absolute terms since the
@@ -169,10 +168,10 @@ BOOST_AUTO_TEST_CASE( OffsetReproducesCenteredWhenCentered )
     const Geometry g = Geometry1();
 
     COUPLED_STRIPLINE centered = MakeCalc( g, -1.0 );
-    const Impedances zCentered = Run( centered );
+    const Impedances  zCentered = Run( centered );
 
     COUPLED_STRIPLINE offsetCentered = MakeCalc( g, g.b / 2.0 );
-    const Impedances zOffset = Run( offsetCentered );
+    const Impedances  zOffset = Run( offsetCentered );
 
     BOOST_TEST( zOffset.z0e == zCentered.z0e, boost::test_tools::tolerance( 1e-6 ) );
     BOOST_TEST( zOffset.z0o == zCentered.z0o, boost::test_tools::tolerance( 1e-6 ) );
@@ -185,15 +184,15 @@ BOOST_AUTO_TEST_CASE( OffsetMonotonicInA )
 {
     const Geometry g = Geometry1();
 
-    const double aValues[] = { g.b / 2.0, 9.0 * TC::UNIT_MIL, 7.0 * TC::UNIT_MIL,
-                               5.0 * TC::UNIT_MIL, 3.0 * TC::UNIT_MIL };
+    const double aValues[] = { g.b / 2.0, 9.0 * TC::UNIT_MIL, 7.0 * TC::UNIT_MIL, 5.0 * TC::UNIT_MIL,
+                               3.0 * TC::UNIT_MIL };
 
     double prevZ0e = std::numeric_limits<double>::infinity();
 
     for( double a : aValues )
     {
         COUPLED_STRIPLINE calc = MakeCalc( g, a );
-        const Impedances z = Run( calc );
+        const Impedances  z = Run( calc );
         BOOST_TEST( z.z0e < prevZ0e );
         prevZ0e = z.z0e;
     }
@@ -206,7 +205,7 @@ BOOST_AUTO_TEST_CASE( OffsetMonotonicInA )
 // cannot silently desync the cached values from Z0e / Z0o.
 BOOST_AUTO_TEST_CASE( ZcommAndKcDerivedFromZ0Modes )
 {
-    const Geometry g = Geometry1();
+    const Geometry    g = Geometry1();
     COUPLED_STRIPLINE calc = MakeCalc( g, -1.0 );
     calc.Analyse();
 
@@ -220,8 +219,7 @@ BOOST_AUTO_TEST_CASE( ZcommAndKcDerivedFromZ0Modes )
     BOOST_TEST( kc > 0.0 );
     BOOST_TEST( kc < 1.0 );
 
-    BOOST_TEST_MESSAGE( "Geometry1 centred: Z0e=" << z0e << " Z0o=" << z0o
-                        << " Zcomm=" << zcomm << " k_c=" << kc );
+    BOOST_TEST_MESSAGE( "Geometry1 centred: Z0e=" << z0e << " Z0o=" << z0o << " Zcomm=" << zcomm << " k_c=" << kc );
 }
 
 
@@ -229,7 +227,7 @@ BOOST_AUTO_TEST_CASE( ZcommAndKcDerivedFromZ0Modes )
 // target, so we pick Z0_O = Zdiff_target/2, solve for W, re-Analyse, and check Zdiff.
 BOOST_AUTO_TEST_CASE( SynthesisRoundTripCentered )
 {
-    const Geometry g = Geometry1();
+    const Geometry    g = Geometry1();
     COUPLED_STRIPLINE calc = MakeCalc( g, -1.0 );
 
     const double zdiffTarget = 87.18;
@@ -250,7 +248,7 @@ BOOST_AUTO_TEST_CASE( SynthesisRoundTripCentered )
 // via NaN rather than silently returning bogus numbers.
 BOOST_AUTO_TEST_CASE( OffsetBelowFiniteThicknessLimitYieldsError )
 {
-    const Geometry g = Geometry1();
+    const Geometry    g = Geometry1();
     COUPLED_STRIPLINE calc = MakeCalc( g, 0.2 * TC::UNIT_MIL );
     calc.Analyse();
 
@@ -270,7 +268,7 @@ BOOST_AUTO_TEST_CASE( OffsetBelowFiniteThicknessLimitYieldsError )
 // the analysed Z_DIFF and Z_COMM must land on the requested targets.
 BOOST_AUTO_TEST_CASE( SynthesisFromZdiffZcomm )
 {
-    const Geometry g = Geometry1();
+    const Geometry    g = Geometry1();
     COUPLED_STRIPLINE calc = MakeCalc( g, -1.0 );
 
     const double zdiffTarget = 92.0;
@@ -294,7 +292,7 @@ BOOST_AUTO_TEST_CASE( SynthesisFromZdiffZcomm )
 // that supplying Z_DIFF / Z_COMM under a 1-D mode does NOT silently override Z0_E / Z0_O.
 BOOST_AUTO_TEST_CASE( ZdiffZcommIgnoredOutsideOptIn )
 {
-    const Geometry g = Geometry1();
+    const Geometry    g = Geometry1();
     COUPLED_STRIPLINE calc = MakeCalc( g, -1.0 );
 
     // Stale Z_DIFF / Z_COMM in the parameter map (e.g. left over from a prior Analyse).
@@ -318,7 +316,7 @@ BOOST_AUTO_TEST_CASE( ZdiffZcommIgnoredOutsideOptIn )
 // re-translate the stale Analyse outputs back into Z0_E / Z0_O.
 BOOST_AUTO_TEST_CASE( SynthesisDoesNotReuseStaleAnalyseOutputs )
 {
-    const Geometry g = Geometry1();
+    const Geometry    g = Geometry1();
     COUPLED_STRIPLINE calc = MakeCalc( g, -1.0 );
 
     calc.Analyse();
@@ -343,7 +341,6 @@ BOOST_AUTO_TEST_CASE( SynthesisDoesNotReuseStaleAnalyseOutputs )
     BOOST_TEST( z0e == z0eTarget, boost::test_tools::tolerance( 0.02 ) );
     BOOST_TEST( z0o == z0oTarget, boost::test_tools::tolerance( 0.02 ) );
 }
-
 
 
 // Matches the geometry the tuning profile panel forwards to COUPLED_STRIPLINE: total plate
@@ -383,7 +380,7 @@ BOOST_AUTO_TEST_CASE( TuningProfileSymmetricStackMatchesCentered )
     g.b = 2.0 * dielectric + signal;
     g.t = signal;
     COUPLED_STRIPLINE centered = MakeCalc( g, -1.0 );
-    const Impedances zCentered = Run( centered );
+    const Impedances  zCentered = Run( centered );
 
     BOOST_TEST( zStack.z0e == zCentered.z0e, boost::test_tools::tolerance( 1e-9 ) );
     BOOST_TEST( zStack.z0o == zCentered.z0o, boost::test_tools::tolerance( 1e-9 ) );
@@ -424,10 +421,10 @@ BOOST_AUTO_TEST_CASE( TuningProfileZeroThicknessSignalMatchesTopDielectric )
     g.t = 0.0;
 
     COUPLED_STRIPLINE calcMidplane = MakeCalc( g, top + 0.5 * 0.0 );
-    const Impedances zMidplane = Run( calcMidplane );
+    const Impedances  zMidplane = Run( calcMidplane );
 
     COUPLED_STRIPLINE calcTop = MakeCalc( g, top );
-    const Impedances zTop = Run( calcTop );
+    const Impedances  zTop = Run( calcTop );
 
     BOOST_TEST( zMidplane.z0e == zTop.z0e, boost::test_tools::tolerance( 1e-12 ) );
     BOOST_TEST( zMidplane.z0o == zTop.z0o, boost::test_tools::tolerance( 1e-12 ) );

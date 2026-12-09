@@ -49,20 +49,20 @@
 TRANSLINE_PRM::TRANSLINE_PRM( PRM_TYPE aType, PRMS_ID aId, const char* aKeywordCfg, const wxString& aDlgLabel,
                               const wxString& aToolTip, double aValue, bool aConvUnit, int aDefaultUnit )
 {
-    m_Type          = aType;
-    m_Id            = aId;
-    m_DlgLabel      = aDlgLabel;
-    m_KeyWord       = aKeywordCfg;
-    m_ToolTip       = aToolTip;
-    m_Value         = aValue;
-    m_DefaultValue  = aValue;
+    m_Type = aType;
+    m_Id = aId;
+    m_DlgLabel = aDlgLabel;
+    m_KeyWord = aKeywordCfg;
+    m_ToolTip = aToolTip;
+    m_Value = aValue;
+    m_DefaultValue = aValue;
     m_DefaultUnit = aDefaultUnit;
-    m_ConvUnit      = aConvUnit;
-    m_ValueCtrl     = nullptr;
-    m_UnitCtrl      = nullptr;
+    m_ConvUnit = aConvUnit;
+    m_ValueCtrl = nullptr;
+    m_UnitCtrl = nullptr;
     m_UnitSelection = 0;
     m_NormalizedValue = 0;
- }
+}
 
 
 double TRANSLINE_PRM::ToUserUnit()
@@ -97,31 +97,25 @@ TRANSLINE_IDENT::TRANSLINE_IDENT( enum TRANSLINE_TYPE_ID aType )
 
     // Add common prms:
     // Default values are for FR4
-    AddPrm( new TRANSLINE_PRM( PRM_TYPE_SUBS, EPSILONR_PRM,
-                               "Er", wxT( "εr" ),
-                               _( "Substrate relative permittivity (dielectric constant)" ),
-                               4.5, false ) );
-    AddPrm( new TRANSLINE_PRM( PRM_TYPE_SUBS, TAND_PRM,
-                               "TanD", wxT( "tan δ" ),
-                               _( "Dielectric loss (dissipation factor)" ),
-                               2e-2, false ) );
+    AddPrm( new TRANSLINE_PRM( PRM_TYPE_SUBS, EPSILONR_PRM, "Er", wxT( "εr" ),
+                               _( "Substrate relative permittivity (dielectric constant)" ), 4.5, false ) );
+    AddPrm( new TRANSLINE_PRM( PRM_TYPE_SUBS, TAND_PRM, "TanD", wxT( "tan δ" ),
+                               _( "Dielectric loss (dissipation factor)" ), 2e-2, false ) );
 
     // Default value is for copper
-    AddPrm( new TRANSLINE_PRM( PRM_TYPE_SUBS, RHO_PRM,
-                               "Rho", wxT( "ρ" ),
+    AddPrm( new TRANSLINE_PRM( PRM_TYPE_SUBS, RHO_PRM, "Rho", wxT( "ρ" ),
                                _( "Electrical resistivity or specific electrical resistance of "
                                   "conductor (ohm*meter)" ),
                                1.72e-8, false ) );
 
     // Default value is in GHz
-    AddPrm( new TRANSLINE_PRM( PRM_TYPE_FREQUENCY, FREQUENCY_PRM,
-                               "Frequency", _( "Frequency" ),
+    AddPrm( new TRANSLINE_PRM( PRM_TYPE_FREQUENCY, FREQUENCY_PRM, "Frequency", _( "Frequency" ),
                                _( "Frequency of the input signal" ), 1.0, true ) );
 
 
     switch( m_Type )
     {
-    case MICROSTRIP_TYPE:      // microstrip
+    case MICROSTRIP_TYPE: // microstrip
         m_TLine = new MICROSTRIP_UI();
         m_BitmapName = BITMAPS::microstrip;
 
@@ -131,41 +125,29 @@ TRANSLINE_IDENT::TRANSLINE_IDENT( enum TRANSLINE_TYPE_ID aType )
         m_Messages.Add( _( "Dielectric losses:" ) );
         m_Messages.Add( _( "Skin depth:" ) );
 
-        AddPrm( new TRANSLINE_PRM( PRM_TYPE_SUBS, H_PRM,
-                                   "H", "H", _( "Height of substrate" ), 0.2, true ) );
-        AddPrm( new TRANSLINE_PRM( PRM_TYPE_SUBS, H_T_PRM,
-                                   "H_t", "H(top)", coverHeightToolTip, 1e20, true ) );
-        AddPrm( new TRANSLINE_PRM( PRM_TYPE_SUBS, T_PRM,
-                                   "T", "T",
-                                   _( "Strip thickness" ), 0.035, true ) );
-        AddPrm( new TRANSLINE_PRM( PRM_TYPE_SUBS, ROUGH_PRM,
-                                   "Rough", _( "Roughness" ),
-                                   _( "Conductor roughness" ), 0.0, true ) );
-        AddPrm( new TRANSLINE_PRM( PRM_TYPE_SUBS, MUR_PRM,
-                                   "mu Rel S", wxString::Format( wxT( "μr (%s)" ),
-                                                                 _( "substrate" ) ),
+        AddPrm( new TRANSLINE_PRM( PRM_TYPE_SUBS, H_PRM, "H", "H", _( "Height of substrate" ), 0.2, true ) );
+        AddPrm( new TRANSLINE_PRM( PRM_TYPE_SUBS, H_T_PRM, "H_t", "H(top)", coverHeightToolTip, 1e20, true ) );
+        AddPrm( new TRANSLINE_PRM( PRM_TYPE_SUBS, T_PRM, "T", "T", _( "Strip thickness" ), 0.035, true ) );
+        AddPrm( new TRANSLINE_PRM( PRM_TYPE_SUBS, ROUGH_PRM, "Rough", _( "Roughness" ), _( "Conductor roughness" ), 0.0,
+                                   true ) );
+        AddPrm( new TRANSLINE_PRM( PRM_TYPE_SUBS, MUR_PRM, "mu Rel S",
+                                   wxString::Format( wxT( "μr (%s)" ), _( "substrate" ) ),
                                    _( "Relative permeability (mu) of substrate" ), 1, false ) );
-        AddPrm( new TRANSLINE_PRM( PRM_TYPE_SUBS, MURC_PRM,
-                                   "mu Rel C", wxString::Format( wxT( "μr (%s)" ),
-                                                                 _( "conductor" ) ),
-                                   _( "Relative permeability (mu) of conductor" ), 1,
-                                   false ) );
+        AddPrm( new TRANSLINE_PRM( PRM_TYPE_SUBS, MURC_PRM, "mu Rel C",
+                                   wxString::Format( wxT( "μr (%s)" ), _( "conductor" ) ),
+                                   _( "Relative permeability (mu) of conductor" ), 1, false ) );
 
-        AddPrm( new TRANSLINE_PRM( PRM_TYPE_PHYS, PHYS_WIDTH_PRM,
-                                   "W", "W", _( "Line width" ), 0.2, true ) );
-        AddPrm( new TRANSLINE_PRM( PRM_TYPE_PHYS, PHYS_LEN_PRM,
-                                   "L", "L", _( "Line length" ), 50.0, true ) );
+        AddPrm( new TRANSLINE_PRM( PRM_TYPE_PHYS, PHYS_WIDTH_PRM, "W", "W", _( "Line width" ), 0.2, true ) );
+        AddPrm( new TRANSLINE_PRM( PRM_TYPE_PHYS, PHYS_LEN_PRM, "L", "L", _( "Line length" ), 50.0, true ) );
 
-        AddPrm( new TRANSLINE_PRM( PRM_TYPE_ELEC, Z0_PRM,
-                                   "Z0", "Z0", _( "Characteristic impedance" ), 50.0, true ) );
+        AddPrm( new TRANSLINE_PRM( PRM_TYPE_ELEC, Z0_PRM, "Z0", "Z0", _( "Characteristic impedance" ), 50.0, true ) );
         AddPrm( new TRANSLINE_PRM( PRM_TYPE_ELEC, DUMMY_PRM ) );
-        AddPrm( new TRANSLINE_PRM( PRM_TYPE_ELEC, ANG_L_PRM,
-                                   "Ang_l", "Ang_l", _( "Electrical length" ), 0.0, true ) );
+        AddPrm( new TRANSLINE_PRM( PRM_TYPE_ELEC, ANG_L_PRM, "Ang_l", "Ang_l", _( "Electrical length" ), 0.0, true ) );
         break;
 
-    case CPW_TYPE:          // coplanar waveguide
-        m_TLine           = new COPLANAR_UI();
-        m_BitmapName      = BITMAPS::cpw;
+    case CPW_TYPE: // coplanar waveguide
+        m_TLine = new COPLANAR_UI();
+        m_BitmapName = BITMAPS::cpw;
         m_HasPrmSelection = true;
 
         m_Messages.Add( wxString::Format( _( "Effective %s:" ), wxT( "εr" ) ) );
@@ -174,33 +156,24 @@ TRANSLINE_IDENT::TRANSLINE_IDENT( enum TRANSLINE_TYPE_ID aType )
         m_Messages.Add( _( "Dielectric losses:" ) );
         m_Messages.Add( _( "Skin depth:" ) );
 
-        AddPrm( new TRANSLINE_PRM( PRM_TYPE_SUBS, H_PRM,
-                                   "H", "H", _( "Height of substrate" ), 0.2, true ) );
-        AddPrm( new TRANSLINE_PRM( PRM_TYPE_SUBS, T_PRM,
-                                   "T", "T", _( "Strip thickness" ), 0.035, true ) );
-        AddPrm( new TRANSLINE_PRM( PRM_TYPE_SUBS, MURC_PRM,
-                                   "mu Rel C", wxString::Format( wxT( "μ(%s)" ),
-                                                                 _( "conductor" ) ),
-                                   _( "Relative permeability (mu) of conductor" ), 1,
-                                   false ) );
+        AddPrm( new TRANSLINE_PRM( PRM_TYPE_SUBS, H_PRM, "H", "H", _( "Height of substrate" ), 0.2, true ) );
+        AddPrm( new TRANSLINE_PRM( PRM_TYPE_SUBS, T_PRM, "T", "T", _( "Strip thickness" ), 0.035, true ) );
+        AddPrm( new TRANSLINE_PRM( PRM_TYPE_SUBS, MURC_PRM, "mu Rel C",
+                                   wxString::Format( wxT( "μ(%s)" ), _( "conductor" ) ),
+                                   _( "Relative permeability (mu) of conductor" ), 1, false ) );
 
-        AddPrm( new TRANSLINE_PRM( PRM_TYPE_PHYS, PHYS_WIDTH_PRM,
-                                   "W", "W", _( "Line width" ), 0.2, true ) );
-        AddPrm( new TRANSLINE_PRM( PRM_TYPE_PHYS, PHYS_S_PRM,
-                                   "S", "S", _( "Gap width" ), 0.2, true ) );
-        AddPrm( new TRANSLINE_PRM( PRM_TYPE_PHYS, PHYS_LEN_PRM,
-                                   "L", "L", _( "Line length" ), 50.0, true ) );
+        AddPrm( new TRANSLINE_PRM( PRM_TYPE_PHYS, PHYS_WIDTH_PRM, "W", "W", _( "Line width" ), 0.2, true ) );
+        AddPrm( new TRANSLINE_PRM( PRM_TYPE_PHYS, PHYS_S_PRM, "S", "S", _( "Gap width" ), 0.2, true ) );
+        AddPrm( new TRANSLINE_PRM( PRM_TYPE_PHYS, PHYS_LEN_PRM, "L", "L", _( "Line length" ), 50.0, true ) );
 
-        AddPrm( new TRANSLINE_PRM( PRM_TYPE_ELEC, Z0_PRM,
-                                   "Z0", "Z0", _( "Characteristic impedance" ), 50.0, true ) );
+        AddPrm( new TRANSLINE_PRM( PRM_TYPE_ELEC, Z0_PRM, "Z0", "Z0", _( "Characteristic impedance" ), 50.0, true ) );
         AddPrm( new TRANSLINE_PRM( PRM_TYPE_ELEC, DUMMY_PRM ) );
-        AddPrm( new TRANSLINE_PRM( PRM_TYPE_ELEC, ANG_L_PRM,
-                                   "Ang_l", "Ang_l", _( "Electrical length" ), 0.0, true ) );
+        AddPrm( new TRANSLINE_PRM( PRM_TYPE_ELEC, ANG_L_PRM, "Ang_l", "Ang_l", _( "Electrical length" ), 0.0, true ) );
         break;
 
-    case GROUNDED_CPW_TYPE:      // grounded coplanar waveguide
-        m_TLine           = new GROUNDEDCOPLANAR_UI();
-        m_BitmapName      = BITMAPS::cpw_back;
+    case GROUNDED_CPW_TYPE: // grounded coplanar waveguide
+        m_TLine = new GROUNDEDCOPLANAR_UI();
+        m_BitmapName = BITMAPS::cpw_back;
         m_HasPrmSelection = true;
 
         m_Messages.Add( wxString::Format( _( "Effective %s:" ), wxT( "εr" ) ) );
@@ -209,34 +182,25 @@ TRANSLINE_IDENT::TRANSLINE_IDENT( enum TRANSLINE_TYPE_ID aType )
         m_Messages.Add( _( "Dielectric losses:" ) );
         m_Messages.Add( _( "Skin depth:" ) );
 
-        AddPrm( new TRANSLINE_PRM( PRM_TYPE_SUBS, H_PRM,
-                                   "H", "H", _( "Height of substrate" ), 0.2, true ) );
-        AddPrm( new TRANSLINE_PRM( PRM_TYPE_SUBS, T_PRM,
-                                   "T", "T", _( "Strip thickness" ), 0.035, true ) );
-        AddPrm( new TRANSLINE_PRM( PRM_TYPE_SUBS, MURC_PRM,
-                                   "mu Rel C", wxString::Format( wxT( "μ(%s)" ),
-                                                                 _( "conductor" ) ),
-                                   _( "Relative permeability (mu) of conductor" ), 1,
-                                   false ) );
+        AddPrm( new TRANSLINE_PRM( PRM_TYPE_SUBS, H_PRM, "H", "H", _( "Height of substrate" ), 0.2, true ) );
+        AddPrm( new TRANSLINE_PRM( PRM_TYPE_SUBS, T_PRM, "T", "T", _( "Strip thickness" ), 0.035, true ) );
+        AddPrm( new TRANSLINE_PRM( PRM_TYPE_SUBS, MURC_PRM, "mu Rel C",
+                                   wxString::Format( wxT( "μ(%s)" ), _( "conductor" ) ),
+                                   _( "Relative permeability (mu) of conductor" ), 1, false ) );
 
-        AddPrm( new TRANSLINE_PRM( PRM_TYPE_PHYS, PHYS_WIDTH_PRM,
-                                   "W", "W", _( "Line width" ), 0.2, true ) );
-        AddPrm( new TRANSLINE_PRM( PRM_TYPE_PHYS, PHYS_S_PRM,
-                                   "S", "S", _( "Gap width" ), 0.2, true ) );
-        AddPrm( new TRANSLINE_PRM( PRM_TYPE_PHYS, PHYS_LEN_PRM,
-                                   "L", "L", _( "Line length" ), 50.0, true ) );
+        AddPrm( new TRANSLINE_PRM( PRM_TYPE_PHYS, PHYS_WIDTH_PRM, "W", "W", _( "Line width" ), 0.2, true ) );
+        AddPrm( new TRANSLINE_PRM( PRM_TYPE_PHYS, PHYS_S_PRM, "S", "S", _( "Gap width" ), 0.2, true ) );
+        AddPrm( new TRANSLINE_PRM( PRM_TYPE_PHYS, PHYS_LEN_PRM, "L", "L", _( "Line length" ), 50.0, true ) );
 
-        AddPrm( new TRANSLINE_PRM( PRM_TYPE_ELEC, Z0_PRM,
-                                   "Z0", "Z0", _( "Characteristic impedance" ), 50.0, true ) );
+        AddPrm( new TRANSLINE_PRM( PRM_TYPE_ELEC, Z0_PRM, "Z0", "Z0", _( "Characteristic impedance" ), 50.0, true ) );
         AddPrm( new TRANSLINE_PRM( PRM_TYPE_ELEC, DUMMY_PRM ) );
-        AddPrm( new TRANSLINE_PRM( PRM_TYPE_ELEC, ANG_L_PRM,
-                                   "Ang_l", "Ang_l", _( "Electrical length" ), 0, true ) );
+        AddPrm( new TRANSLINE_PRM( PRM_TYPE_ELEC, ANG_L_PRM, "Ang_l", "Ang_l", _( "Electrical length" ), 0, true ) );
         break;
 
 
-    case RECTWAVEGUIDE_TYPE:      // rectangular waveguide
-        m_TLine           = new RECTWAVEGUIDE_UI();
-        m_BitmapName      = BITMAPS::rectwaveguide;
+    case RECTWAVEGUIDE_TYPE: // rectangular waveguide
+        m_TLine = new RECTWAVEGUIDE_UI();
+        m_BitmapName = BITMAPS::rectwaveguide;
         m_HasPrmSelection = true;
 
         m_Messages.Add( _( "ZF(H10) = Ey / Hx:" ) );
@@ -246,33 +210,25 @@ TRANSLINE_IDENT::TRANSLINE_IDENT( enum TRANSLINE_TYPE_ID aType )
         m_Messages.Add( _( "TE-modes:" ) );
         m_Messages.Add( _( "TM-modes:" ) );
 
-        AddPrm( new TRANSLINE_PRM( PRM_TYPE_SUBS, MUR_PRM,
-                                   "mu Rel I", wxString::Format( wxT( "μ(%s)" ),
-                                                                 _( "insulator" ) ),
+        AddPrm( new TRANSLINE_PRM( PRM_TYPE_SUBS, MUR_PRM, "mu Rel I",
+                                   wxString::Format( wxT( "μ(%s)" ), _( "insulator" ) ),
                                    _( "Relative permeability (mu) of insulator" ), 1, false ) );
-        AddPrm( new TRANSLINE_PRM( PRM_TYPE_SUBS, MURC_PRM,
-                                   "mu Rel C", wxString::Format( wxT( "μ(%s)" ),
-                                                                 _( "conductor" ) ),
-                                   _( "Relative permeability (mu) of conductor" ), 1,
-                                   false ) );
+        AddPrm( new TRANSLINE_PRM( PRM_TYPE_SUBS, MURC_PRM, "mu Rel C",
+                                   wxString::Format( wxT( "μ(%s)" ), _( "conductor" ) ),
+                                   _( "Relative permeability (mu) of conductor" ), 1, false ) );
 
-        AddPrm( new TRANSLINE_PRM( PRM_TYPE_PHYS, PHYS_WIDTH_PRM,
-                                   "a", "a", _( "Width of waveguide" ), 10.0, true ) );
-        AddPrm( new TRANSLINE_PRM( PRM_TYPE_PHYS, PHYS_S_PRM,
-                                   "b", "b", _( "Height of waveguide" ), 5.0, true ) );
-        AddPrm( new TRANSLINE_PRM( PRM_TYPE_PHYS, PHYS_LEN_PRM,
-                                   "L", "L", _( "Waveguide length" ), 50.0, true ) );
+        AddPrm( new TRANSLINE_PRM( PRM_TYPE_PHYS, PHYS_WIDTH_PRM, "a", "a", _( "Width of waveguide" ), 10.0, true ) );
+        AddPrm( new TRANSLINE_PRM( PRM_TYPE_PHYS, PHYS_S_PRM, "b", "b", _( "Height of waveguide" ), 5.0, true ) );
+        AddPrm( new TRANSLINE_PRM( PRM_TYPE_PHYS, PHYS_LEN_PRM, "L", "L", _( "Waveguide length" ), 50.0, true ) );
 
-        AddPrm( new TRANSLINE_PRM( PRM_TYPE_ELEC, Z0_PRM,
-                                   "Z0", "Z0", _( "Characteristic impedance" ), 50.0, true ) );
+        AddPrm( new TRANSLINE_PRM( PRM_TYPE_ELEC, Z0_PRM, "Z0", "Z0", _( "Characteristic impedance" ), 50.0, true ) );
         AddPrm( new TRANSLINE_PRM( PRM_TYPE_ELEC, DUMMY_PRM ) );
-        AddPrm( new TRANSLINE_PRM( PRM_TYPE_ELEC, ANG_L_PRM,
-                                   "Ang_l", "Ang_l", _( "Electrical length" ), 0, true ) );
+        AddPrm( new TRANSLINE_PRM( PRM_TYPE_ELEC, ANG_L_PRM, "Ang_l", "Ang_l", _( "Electrical length" ), 0, true ) );
         break;
 
-    case COAX_TYPE:      // coaxial cable
-        m_TLine           = new COAX_UI();
-        m_BitmapName      = BITMAPS::coax;
+    case COAX_TYPE: // coaxial cable
+        m_TLine = new COAX_UI();
+        m_BitmapName = BITMAPS::coax;
         m_HasPrmSelection = true;
 
         m_Messages.Add( wxString::Format( _( "Effective %s:" ), wxT( "εr" ) ) );
@@ -281,35 +237,27 @@ TRANSLINE_IDENT::TRANSLINE_IDENT( enum TRANSLINE_TYPE_ID aType )
         m_Messages.Add( _( "TE-modes:" ) );
         m_Messages.Add( _( "TM-modes:" ) );
 
-        AddPrm( new TRANSLINE_PRM( PRM_TYPE_SUBS, MUR_PRM,
-                                   "mu Rel I", wxString::Format( wxT( "μ(%s)" ),
-                                                                 _( "insulator" ) ),
+        AddPrm( new TRANSLINE_PRM( PRM_TYPE_SUBS, MUR_PRM, "mu Rel I",
+                                   wxString::Format( wxT( "μ(%s)" ), _( "insulator" ) ),
                                    _( "Relative permeability (mu) of insulator" ), 1, false ) );
-        AddPrm( new TRANSLINE_PRM( PRM_TYPE_SUBS, MURC_PRM,
-                                   "mu Rel C", wxString::Format( wxT( "μ(%s)" ),
-                                                                 _( "conductor" ) ),
-                                   _( "Relative permeability (mu) of conductor" ), 1,
-                                   false ) );
+        AddPrm( new TRANSLINE_PRM( PRM_TYPE_SUBS, MURC_PRM, "mu Rel C",
+                                   wxString::Format( wxT( "μ(%s)" ), _( "conductor" ) ),
+                                   _( "Relative permeability (mu) of conductor" ), 1, false ) );
 
-        AddPrm( new TRANSLINE_PRM( PRM_TYPE_PHYS, PHYS_DIAM_IN_PRM,
-                                   "Din", _( "Din" ),
+        AddPrm( new TRANSLINE_PRM( PRM_TYPE_PHYS, PHYS_DIAM_IN_PRM, "Din", _( "Din" ),
                                    _( "Inner diameter (conductor)" ), 1.0, true ) );
-        AddPrm( new TRANSLINE_PRM( PRM_TYPE_PHYS, PHYS_DIAM_OUT_PRM,
-                                   "Dout", _( "Dout" ),
+        AddPrm( new TRANSLINE_PRM( PRM_TYPE_PHYS, PHYS_DIAM_OUT_PRM, "Dout", _( "Dout" ),
                                    _( "Outer diameter (insulator)" ), 8.0, true ) );
-        AddPrm( new TRANSLINE_PRM( PRM_TYPE_PHYS, PHYS_LEN_PRM,
-                                   "L", "L", _( "Line length" ), 50.0, true ) );
+        AddPrm( new TRANSLINE_PRM( PRM_TYPE_PHYS, PHYS_LEN_PRM, "L", "L", _( "Line length" ), 50.0, true ) );
 
-        AddPrm( new TRANSLINE_PRM( PRM_TYPE_ELEC, Z0_PRM,
-                                   "Z0", "Z0", _( "Characteristic impedance" ), 50.0, true ) );
+        AddPrm( new TRANSLINE_PRM( PRM_TYPE_ELEC, Z0_PRM, "Z0", "Z0", _( "Characteristic impedance" ), 50.0, true ) );
         AddPrm( new TRANSLINE_PRM( PRM_TYPE_ELEC, DUMMY_PRM ) );
-        AddPrm( new TRANSLINE_PRM( PRM_TYPE_ELEC, ANG_L_PRM,
-                                   "Ang_l", "Ang_l", _( "Electrical length" ), 0.0, true ) );
+        AddPrm( new TRANSLINE_PRM( PRM_TYPE_ELEC, ANG_L_PRM, "Ang_l", "Ang_l", _( "Electrical length" ), 0.0, true ) );
         break;
 
-    case C_MICROSTRIP_TYPE:      // coupled microstrip
-        m_TLine           = new C_MICROSTRIP();
-        m_BitmapName      = BITMAPS::c_microstrip;
+    case C_MICROSTRIP_TYPE: // coupled microstrip
+        m_TLine = new C_MICROSTRIP();
+        m_BitmapName = BITMAPS::c_microstrip;
         m_HasPrmSelection = true;
 
         m_Messages.Add( wxString::Format( _( "Effective %s (even):" ), wxT( "εr" ) ) );
@@ -323,27 +271,18 @@ TRANSLINE_IDENT::TRANSLINE_IDENT( enum TRANSLINE_TYPE_ID aType )
         m_Messages.Add( _( "Skin depth:" ) );
         m_Messages.Add( _( "Differential Impedance (Zd):" ) );
 
-        AddPrm( new TRANSLINE_PRM( PRM_TYPE_SUBS, H_PRM,
-                                   "H", "H", _( "Height of substrate" ), 0.2, true ) );
-        AddPrm( new TRANSLINE_PRM( PRM_TYPE_SUBS, H_T_PRM,
-                                   "H_t", "H_t", coverHeightToolTip, 1e20, true ) );
-        AddPrm( new TRANSLINE_PRM( PRM_TYPE_SUBS, T_PRM,
-                                   "T", "T", _( "Strip thickness" ), 0.035, true ) );
-        AddPrm( new TRANSLINE_PRM( PRM_TYPE_SUBS, ROUGH_PRM,
-                                   "Rough", _( "Roughness" ),
-                                   _( "Conductor roughness" ), 0.0, true ) );
-        AddPrm( new TRANSLINE_PRM( PRM_TYPE_SUBS, MURC_PRM,
-                                   "mu rel C", wxString::Format( wxT( "μ(%s)" ),
-                                                                 _( "conductor" ) ),
-                                   _( "Relative permeability (mu) of conductor" ), 1,
-                                   false ) );
+        AddPrm( new TRANSLINE_PRM( PRM_TYPE_SUBS, H_PRM, "H", "H", _( "Height of substrate" ), 0.2, true ) );
+        AddPrm( new TRANSLINE_PRM( PRM_TYPE_SUBS, H_T_PRM, "H_t", "H_t", coverHeightToolTip, 1e20, true ) );
+        AddPrm( new TRANSLINE_PRM( PRM_TYPE_SUBS, T_PRM, "T", "T", _( "Strip thickness" ), 0.035, true ) );
+        AddPrm( new TRANSLINE_PRM( PRM_TYPE_SUBS, ROUGH_PRM, "Rough", _( "Roughness" ), _( "Conductor roughness" ), 0.0,
+                                   true ) );
+        AddPrm( new TRANSLINE_PRM( PRM_TYPE_SUBS, MURC_PRM, "mu rel C",
+                                   wxString::Format( wxT( "μ(%s)" ), _( "conductor" ) ),
+                                   _( "Relative permeability (mu) of conductor" ), 1, false ) );
 
-        AddPrm( new TRANSLINE_PRM( PRM_TYPE_PHYS, PHYS_WIDTH_PRM,
-                                   "W", "W", _( "Line width" ), 0.2, true ) );
-        AddPrm( new TRANSLINE_PRM( PRM_TYPE_PHYS, PHYS_S_PRM,
-                                   "S", "S", _( "Gap width" ), 0.2, true ) );
-        AddPrm( new TRANSLINE_PRM( PRM_TYPE_PHYS, PHYS_LEN_PRM,
-                                   "L", "L", _( "Line length" ), 50.0, true ) );
+        AddPrm( new TRANSLINE_PRM( PRM_TYPE_PHYS, PHYS_WIDTH_PRM, "W", "W", _( "Line width" ), 0.2, true ) );
+        AddPrm( new TRANSLINE_PRM( PRM_TYPE_PHYS, PHYS_S_PRM, "S", "S", _( "Gap width" ), 0.2, true ) );
+        AddPrm( new TRANSLINE_PRM( PRM_TYPE_PHYS, PHYS_LEN_PRM, "L", "L", _( "Line length" ), 50.0, true ) );
 
         AddPrm( new TRANSLINE_PRM( PRM_TYPE_ELEC, Z0_E_PRM, "Zeven", _( "Zeven" ),
                                    _( "Even mode impedance (lines driven by common voltages)" ), 50.0, true ) );
@@ -384,20 +323,16 @@ TRANSLINE_IDENT::TRANSLINE_IDENT( enum TRANSLINE_TYPE_ID aType )
         AddPrm( new TRANSLINE_PRM( PRM_TYPE_PHYS, PHYS_S_PRM, "S", "S", _( "Gap width" ), 0.2, true ) );
         AddPrm( new TRANSLINE_PRM( PRM_TYPE_PHYS, PHYS_LEN_PRM, "L", "L", _( "Line length" ), 50.0, true ) );
 
-        AddPrm( new TRANSLINE_PRM( PRM_TYPE_ELEC, Z0_E_PRM,
-                                   "Zeven", _( "Zeven" ),
-                                   _( "Even mode impedance (lines driven by common voltages)" ),
-                                   50.0, true ) );
-        AddPrm( new TRANSLINE_PRM( PRM_TYPE_ELEC, Z0_O_PRM,
-                                   "Zodd", _( "Zodd" ),
+        AddPrm( new TRANSLINE_PRM( PRM_TYPE_ELEC, Z0_E_PRM, "Zeven", _( "Zeven" ),
+                                   _( "Even mode impedance (lines driven by common voltages)" ), 50.0, true ) );
+        AddPrm( new TRANSLINE_PRM( PRM_TYPE_ELEC, Z0_O_PRM, "Zodd", _( "Zodd" ),
                                    _( "Odd mode impedance (lines driven by opposite "
-                                      "(differential) voltages)" ), 50.0, true ) );
-        AddPrm( new TRANSLINE_PRM( PRM_TYPE_ELEC, ANG_L_PRM,
-                                   "Ang_l", "Ang_l",
-                                   _( "Electrical length" ), 0.0, true ) );
+                                      "(differential) voltages)" ),
+                                   50.0, true ) );
+        AddPrm( new TRANSLINE_PRM( PRM_TYPE_ELEC, ANG_L_PRM, "Ang_l", "Ang_l", _( "Electrical length" ), 0.0, true ) );
         break;
 
-    case STRIPLINE_TYPE:      // stripline
+    case STRIPLINE_TYPE: // stripline
         m_TLine = new STRIPLINE_UI();
         m_BitmapName = BITMAPS::stripline;
 
@@ -407,33 +342,25 @@ TRANSLINE_IDENT::TRANSLINE_IDENT( enum TRANSLINE_TYPE_ID aType )
         m_Messages.Add( _( "Dielectric losses:" ) );
         m_Messages.Add( _( "Skin depth:" ) );
 
-        AddPrm( new TRANSLINE_PRM( PRM_TYPE_SUBS, H_PRM,
-                                   "H", "H", _( "Height of substrate" ), 0.2, true ) );
-        AddPrm( new TRANSLINE_PRM( PRM_TYPE_SUBS, STRIPLINE_A_PRM,
-                                   "a", "a", _( "Distance between strip and top metal" ), 0.2,
-                                   true ) );
-        AddPrm( new TRANSLINE_PRM( PRM_TYPE_SUBS, T_PRM,
-                                   "T", "T", _( "Strip thickness" ), 0.035, true ) );
-        AddPrm( new TRANSLINE_PRM( PRM_TYPE_SUBS, MURC_PRM,
-                                   "mu Rel C", wxString::Format( wxT( "μ(%s)" ),
-                                                                 _( "conductor" ) ),
+        AddPrm( new TRANSLINE_PRM( PRM_TYPE_SUBS, H_PRM, "H", "H", _( "Height of substrate" ), 0.2, true ) );
+        AddPrm( new TRANSLINE_PRM( PRM_TYPE_SUBS, STRIPLINE_A_PRM, "a", "a",
+                                   _( "Distance between strip and top metal" ), 0.2, true ) );
+        AddPrm( new TRANSLINE_PRM( PRM_TYPE_SUBS, T_PRM, "T", "T", _( "Strip thickness" ), 0.035, true ) );
+        AddPrm( new TRANSLINE_PRM( PRM_TYPE_SUBS, MURC_PRM, "mu Rel C",
+                                   wxString::Format( wxT( "μ(%s)" ), _( "conductor" ) ),
                                    _( "Relative permeability (mu) of conductor" ), 1, false ) );
 
-        AddPrm( new TRANSLINE_PRM( PRM_TYPE_PHYS, PHYS_WIDTH_PRM,
-                                   "W", "W", _( "Line width" ), 0.2, true ) );
-        AddPrm( new TRANSLINE_PRM( PRM_TYPE_PHYS, PHYS_LEN_PRM,
-                                   "L", "L", _( "Line length" ), 50.0, true ) );
+        AddPrm( new TRANSLINE_PRM( PRM_TYPE_PHYS, PHYS_WIDTH_PRM, "W", "W", _( "Line width" ), 0.2, true ) );
+        AddPrm( new TRANSLINE_PRM( PRM_TYPE_PHYS, PHYS_LEN_PRM, "L", "L", _( "Line length" ), 50.0, true ) );
 
-        AddPrm( new TRANSLINE_PRM( PRM_TYPE_ELEC, Z0_PRM,
-                                   "Z0", "Z0", _( "Characteristic impedance" ), 50, true ) );
+        AddPrm( new TRANSLINE_PRM( PRM_TYPE_ELEC, Z0_PRM, "Z0", "Z0", _( "Characteristic impedance" ), 50, true ) );
         AddPrm( new TRANSLINE_PRM( PRM_TYPE_ELEC, DUMMY_PRM ) );
-        AddPrm( new TRANSLINE_PRM( PRM_TYPE_ELEC, ANG_L_PRM,
-                                   "Ang_l", "Ang_l", _( "Electrical length" ), 0, true ) );
+        AddPrm( new TRANSLINE_PRM( PRM_TYPE_ELEC, ANG_L_PRM, "Ang_l", "Ang_l", _( "Electrical length" ), 0, true ) );
         break;
 
-    case TWISTEDPAIR_TYPE:      // twisted pair
-        m_TLine           = new TWISTEDPAIR_UI();
-        m_BitmapName      = BITMAPS::twistedpair;
+    case TWISTEDPAIR_TYPE: // twisted pair
+        m_TLine = new TWISTEDPAIR_UI();
+        m_BitmapName = BITMAPS::twistedpair;
         m_HasPrmSelection = true;
 
         m_Messages.Add( wxString::Format( _( "Effective %s:" ), wxT( "εr" ) ) );
@@ -441,36 +368,26 @@ TRANSLINE_IDENT::TRANSLINE_IDENT( enum TRANSLINE_TYPE_ID aType )
         m_Messages.Add( _( "Dielectric losses:" ) );
         m_Messages.Add( _( "Skin depth:" ) );
 
-        AddPrm( new TRANSLINE_PRM( PRM_TYPE_SUBS, TWISTEDPAIR_TWIST_PRM,
-                                   "Twists", _( "Twists" ),
+        AddPrm( new TRANSLINE_PRM( PRM_TYPE_SUBS, TWISTEDPAIR_TWIST_PRM, "Twists", _( "Twists" ),
                                    _( "Number of twists per length" ), 0.0, false ) );
-        AddPrm( new TRANSLINE_PRM( PRM_TYPE_SUBS, MURC_PRM,
-                                   "mu Rel C", wxString::Format( wxT( "μ(%s)" ),
-                                                                 _( "conductor" ) ),
-                                   _( "Relative permeability (mu) of conductor" ), 1,
-                                   false ) );
-        AddPrm( new TRANSLINE_PRM( PRM_TYPE_SUBS, TWISTEDPAIR_EPSILONR_ENV_PRM,
-                                   "ErEnv", wxString::Format( wxT( "εr(%s)" ),
-                                                              _( "environment" ) ),
-                                   _( "Relative permittivity of environment" ), 1,
-                                   false ) );
-        AddPrm( new TRANSLINE_PRM( PRM_TYPE_PHYS, PHYS_DIAM_IN_PRM,
-                                   "Din", _( "Din" ),
+        AddPrm( new TRANSLINE_PRM( PRM_TYPE_SUBS, MURC_PRM, "mu Rel C",
+                                   wxString::Format( wxT( "μ(%s)" ), _( "conductor" ) ),
+                                   _( "Relative permeability (mu) of conductor" ), 1, false ) );
+        AddPrm( new TRANSLINE_PRM( PRM_TYPE_SUBS, TWISTEDPAIR_EPSILONR_ENV_PRM, "ErEnv",
+                                   wxString::Format( wxT( "εr(%s)" ), _( "environment" ) ),
+                                   _( "Relative permittivity of environment" ), 1, false ) );
+        AddPrm( new TRANSLINE_PRM( PRM_TYPE_PHYS, PHYS_DIAM_IN_PRM, "Din", _( "Din" ),
                                    _( "Inner diameter (conductor)" ), 1.0, true ) );
-        AddPrm( new TRANSLINE_PRM( PRM_TYPE_PHYS, PHYS_DIAM_OUT_PRM,
-                                   "Dout", _( "Dout" ),
+        AddPrm( new TRANSLINE_PRM( PRM_TYPE_PHYS, PHYS_DIAM_OUT_PRM, "Dout", _( "Dout" ),
                                    _( "Outer diameter (insulator)" ), 8.0, true ) );
-        AddPrm( new TRANSLINE_PRM( PRM_TYPE_PHYS, PHYS_LEN_PRM,
-                                   "L", "L", _( "Cable length" ), 50.0, true ) );
+        AddPrm( new TRANSLINE_PRM( PRM_TYPE_PHYS, PHYS_LEN_PRM, "L", "L", _( "Cable length" ), 50.0, true ) );
 
-        AddPrm( new TRANSLINE_PRM( PRM_TYPE_ELEC, Z0_PRM,
-                                   "Z0", "Z0", _( "Characteristic impedance" ), 50.0, true ) );
+        AddPrm( new TRANSLINE_PRM( PRM_TYPE_ELEC, Z0_PRM, "Z0", "Z0", _( "Characteristic impedance" ), 50.0, true ) );
         AddPrm( new TRANSLINE_PRM( PRM_TYPE_ELEC, DUMMY_PRM ) );
-        AddPrm( new TRANSLINE_PRM( PRM_TYPE_ELEC, ANG_L_PRM,
-                                   "Ang_l", "Ang_l", _( "Electrical length" ), 0.0, true ) );
+        AddPrm( new TRANSLINE_PRM( PRM_TYPE_ELEC, ANG_L_PRM, "Ang_l", "Ang_l", _( "Electrical length" ), 0.0, true ) );
         break;
 
-    case END_OF_LIST_TYPE:      // Not really used
+    case END_OF_LIST_TYPE: // Not really used
         break;
     }
 }
@@ -488,7 +405,7 @@ TRANSLINE_IDENT::~TRANSLINE_IDENT()
 
 void TRANSLINE_IDENT::ReadConfig()
 {
-    auto cfg = static_cast<PCB_CALCULATOR_SETTINGS*>( Kiface().KifaceSettings() );
+    auto        cfg = static_cast<PCB_CALCULATOR_SETTINGS*>( Kiface().KifaceSettings() );
     std::string name( m_TLine->m_Name );
 
     // Recover C_STRIPLINE data that legacy builds wrote under the colliding "Coupled_MicroStrip"
@@ -499,7 +416,7 @@ void TRANSLINE_IDENT::ReadConfig()
     {
         const std::string legacyKey = "Coupled_MicroStrip";
         auto              legacyValuesIt = cfg->m_TransLine.param_values.find( legacyKey );
-        auto              legacyUnitsIt  = cfg->m_TransLine.param_units.find( legacyKey );
+        auto              legacyUnitsIt = cfg->m_TransLine.param_units.find( legacyKey );
 
         // Require both maps to have the legacy entry so values and units stay paired; the
         // downstream lookup asserts that param_units is populated whenever param_values is.
@@ -507,12 +424,12 @@ void TRANSLINE_IDENT::ReadConfig()
             && legacyUnitsIt != cfg->m_TransLine.param_units.end() )
         {
             const auto& legacyValues = legacyValuesIt->second;
-            const bool looksLikeCMicrostrip = legacyValues.count( "H_t" ) || legacyValues.count( "Rough" );
+            const bool  looksLikeCMicrostrip = legacyValues.count( "H_t" ) || legacyValues.count( "Rough" );
 
             if( !looksLikeCMicrostrip )
             {
                 cfg->m_TransLine.param_values[name] = legacyValues;
-                cfg->m_TransLine.param_units[name]  = legacyUnitsIt->second;
+                cfg->m_TransLine.param_units[name] = legacyUnitsIt->second;
 
                 // Empty the legacy entry in place so the coupled-microstrip tab falls back to
                 // defaults instead of loading stripline data under its normal key. The outer
@@ -539,10 +456,11 @@ void TRANSLINE_IDENT::ReadConfig()
             try
             {
                 p->m_Value = cfg->m_TransLine.param_values.at( name ).at( p->m_KeyWord );
-                p->m_UnitSelection =  cfg->m_TransLine.param_units.at( name ).at( p->m_KeyWord );
+                p->m_UnitSelection = cfg->m_TransLine.param_units.at( name ).at( p->m_KeyWord );
             }
             catch( ... )
-            {}
+            {
+            }
         }
     }
 }
@@ -550,7 +468,7 @@ void TRANSLINE_IDENT::ReadConfig()
 
 void TRANSLINE_IDENT::WriteConfig()
 {
-    auto cfg = static_cast<PCB_CALCULATOR_SETTINGS*>( Kiface().KifaceSettings() );
+    auto        cfg = static_cast<PCB_CALCULATOR_SETTINGS*>( Kiface().KifaceSettings() );
     std::string name( m_TLine->m_Name );
 
     for( auto& param : m_prms_List )
@@ -558,8 +476,7 @@ void TRANSLINE_IDENT::WriteConfig()
         if( !std::isfinite( param->m_Value ) )
             param->m_Value = 0;
 
-        cfg->m_TransLine.param_values[ name ][ param->m_KeyWord ] = param->m_Value;
-        cfg->m_TransLine.param_units[ name ][ param->m_KeyWord ] = param->m_UnitSelection;
+        cfg->m_TransLine.param_values[name][param->m_KeyWord] = param->m_Value;
+        cfg->m_TransLine.param_units[name][param->m_KeyWord] = param->m_UnitSelection;
     }
 }
-

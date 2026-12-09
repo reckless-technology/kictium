@@ -74,14 +74,14 @@ class FOOTPRINT_FIELDS_EDITOR_GRID_TRICKS : public FIELDS_TABLE_GRID_TRICKS
 public:
     FOOTPRINT_FIELDS_EDITOR_GRID_TRICKS( DIALOG_FOOTPRINT_FIELDS_TABLE* aParent, WX_GRID* aGrid,
                                          VIEW_CONTROLS_GRID_DATA_MODEL*           aViewFieldsData,
-                                         FOOTPRINT_FIELDS_EDITOR_GRID_DATA_MODEL* aDataModel,
-                                         EMBEDDED_FILES* aFiles ) :
+                                         FOOTPRINT_FIELDS_EDITOR_GRID_DATA_MODEL* aDataModel, EMBEDDED_FILES* aFiles ) :
             FIELDS_TABLE_GRID_TRICKS( aParent, aGrid, aDataModel ),
             m_dlg( aParent ),
             m_viewControlsDataModel( aViewFieldsData ),
             m_dataModel( aDataModel ),
             m_files( aFiles )
-    {}
+    {
+    }
 
 protected:
     bool toggleCell( int aRow, int aCol, bool aPreserveSelection = false ) override
@@ -444,21 +444,20 @@ bool DIALOG_FOOTPRINT_FIELDS_TABLE::TransferDataFromWindow()
 
 void DIALOG_FOOTPRINT_FIELDS_TABLE::LoadFieldNames()
 {
-    auto addMandatoryField =
-            [&]( FIELD_T aFieldId, bool aShow, bool aGroupBy )
-            {
-                m_mandatoryFieldListIndexes[aFieldId] = m_viewControlsDataModel->GetNumberRows();
+    auto addMandatoryField = [&]( FIELD_T aFieldId, bool aShow, bool aGroupBy )
+    {
+        m_mandatoryFieldListIndexes[aFieldId] = m_viewControlsDataModel->GetNumberRows();
 
-                AddField( GetDefaultFieldName( aFieldId, UNTRANSLATED ), GetDefaultFieldName( aFieldId, TRANSLATED ),
-                          aShow, aGroupBy );
-            };
+        AddField( GetDefaultFieldName( aFieldId, UNTRANSLATED ), GetDefaultFieldName( aFieldId, TRANSLATED ), aShow,
+                  aGroupBy );
+    };
 
     // Add mandatory fields first            show   groupBy
-    addMandatoryField( FIELD_T::REFERENCE,   true,   true   );
-    addMandatoryField( FIELD_T::VALUE,       true,   true   );
-    addMandatoryField( FIELD_T::FOOTPRINT,   true,   true   );
-    addMandatoryField( FIELD_T::DATASHEET,   true,   false  );
-    addMandatoryField( FIELD_T::DESCRIPTION, false,  false  );
+    addMandatoryField( FIELD_T::REFERENCE, true, true );
+    addMandatoryField( FIELD_T::VALUE, true, true );
+    addMandatoryField( FIELD_T::FOOTPRINT, true, true );
+    addMandatoryField( FIELD_T::DATASHEET, true, false );
+    addMandatoryField( FIELD_T::DESCRIPTION, false, false );
 
     // Generated fields present only in the fields table
     AddField( FOOTPRINT_FIELDS_EDITOR_GRID_DATA_MODEL::QUANTITY_VARIABLE, _( "Qty" ), true, false );
@@ -542,10 +541,10 @@ void DIALOG_FOOTPRINT_FIELDS_TABLE::OnScope( wxCommandEvent& aEvent )
 {
     switch( aEvent.GetSelection() )
     {
-    case 0: setScope( SCOPE::SCOPE_ALL );             break;
-    case 1: setScope( SCOPE::SCOPE_SHEET );           break;
+    case 0: setScope( SCOPE::SCOPE_ALL ); break;
+    case 1: setScope( SCOPE::SCOPE_SHEET ); break;
     case 2: setScope( SCOPE::SCOPE_SHEET_RECURSIVE ); break;
-    case 3: setScope( SCOPE::SCOPE_SELECTION );       break;
+    case 3: setScope( SCOPE::SCOPE_SELECTION ); break;
     }
 }
 
@@ -570,13 +569,11 @@ void DIALOG_FOOTPRINT_FIELDS_TABLE::OnMenu( wxCommandEvent& aEvent [[maybe_unuse
     menu.AppendSeparator();
 
     menu.Append( MYID_HIGHLIGHT_ON_CROSS_PROBE, _( "Highlight on Cross-probe" ),
-                 _( "Highlight corresponding item on canvas when it is selected in the table" ),
-                 wxITEM_CHECK );
+                 _( "Highlight corresponding item on canvas when it is selected in the table" ), wxITEM_CHECK );
     menu.Check( MYID_HIGHLIGHT_ON_CROSS_PROBE, m_cfgDialogSettings.selection_mode == 0 );
 
     menu.Append( MYID_SELECT_ON_CROSS_PROBE, _( "Select on Cross-probe" ),
-                 _( "Select corresponding item on canvas when it is selected in the table" ),
-                 wxITEM_CHECK );
+                 _( "Select corresponding item on canvas when it is selected in the table" ), wxITEM_CHECK );
     menu.Check( MYID_SELECT_ON_CROSS_PROBE, m_cfgDialogSettings.selection_mode == 1 );
 
     // menuId is the selected submenu id from the popup menu or wxID_NONE
@@ -735,7 +732,8 @@ void DIALOG_FOOTPRINT_FIELDS_TABLE::OnClose( wxCloseEvent& aEvent )
 }
 
 
-void DIALOG_FOOTPRINT_FIELDS_TABLE::OnBoardItemsAdded( BOARD& aPcb [[maybe_unused]], std::vector<BOARD_ITEM*>& aPcbItem )
+void DIALOG_FOOTPRINT_FIELDS_TABLE::OnBoardItemsAdded( BOARD&                    aPcb [[maybe_unused]],
+                                                       std::vector<BOARD_ITEM*>& aPcbItem )
 {
     FOOTPRINT_REFERENCE_LIST addedRefs;
 
@@ -768,7 +766,8 @@ void DIALOG_FOOTPRINT_FIELDS_TABLE::OnBoardItemsAdded( BOARD& aPcb [[maybe_unuse
 }
 
 
-void DIALOG_FOOTPRINT_FIELDS_TABLE::OnBoardItemsRemoved( BOARD& aPcb [[maybe_unused]], std::vector<BOARD_ITEM*>& aPcbItem )
+void DIALOG_FOOTPRINT_FIELDS_TABLE::OnBoardItemsRemoved( BOARD&                    aPcb [[maybe_unused]],
+                                                         std::vector<BOARD_ITEM*>& aPcbItem )
 {
     std::set<KIID_PATH> savedSelection = SaveGridSelection();
 
@@ -782,7 +781,8 @@ void DIALOG_FOOTPRINT_FIELDS_TABLE::OnBoardItemsRemoved( BOARD& aPcb [[maybe_unu
 }
 
 
-void DIALOG_FOOTPRINT_FIELDS_TABLE::OnBoardItemsChanged( BOARD& aPcb [[maybe_unused]], std::vector<BOARD_ITEM*>& aPcbItem )
+void DIALOG_FOOTPRINT_FIELDS_TABLE::OnBoardItemsChanged( BOARD&                    aPcb [[maybe_unused]],
+                                                         std::vector<BOARD_ITEM*>& aPcbItem )
 {
     FOOTPRINT_REFERENCE_LIST changedRefs;
 

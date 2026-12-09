@@ -78,10 +78,9 @@ VALIDATION_REPORT CheckRefdesUniqueness( const std::vector<REFDES_ENTRY>& aEntri
             continue;
 
         VALIDATION_FAILURE f;
-        f.severity     = RPT_SEVERITY_ERROR;
-        f.validator    = wxS( "RefdesUniqueness" );
-        f.message      = wxString::Format( wxS( "Reference designator '%s' is used %zu times" ),
-                                           refdes, ids.size() );
+        f.severity = RPT_SEVERITY_ERROR;
+        f.validator = wxS( "RefdesUniqueness" );
+        f.message = wxString::Format( wxS( "Reference designator '%s' is used %zu times" ), refdes, ids.size() );
         f.relatedItems = ids;
         report.failures.push_back( std::move( f ) );
     }
@@ -90,18 +89,17 @@ VALIDATION_REPORT CheckRefdesUniqueness( const std::vector<REFDES_ENTRY>& aEntri
 }
 
 
-VALIDATION_REPORT CheckConnectivityRebuildFlag( bool aPlanRequiredRebuild,
-                                                bool aApplierReportedRebuild )
+VALIDATION_REPORT CheckConnectivityRebuildFlag( bool aPlanRequiredRebuild, bool aApplierReportedRebuild )
 {
     VALIDATION_REPORT report;
 
     if( aPlanRequiredRebuild && !aApplierReportedRebuild )
     {
         VALIDATION_FAILURE f;
-        f.severity  = RPT_SEVERITY_ERROR;
+        f.severity = RPT_SEVERITY_ERROR;
         f.validator = wxS( "ConnectivityRebuild" );
-        f.message   = wxS( "Plan required a connectivity rebuild but the applier did not "
-                           "report performing one — connectivity data may be stale." );
+        f.message = wxS( "Plan required a connectivity rebuild but the applier did not "
+                         "report performing one — connectivity data may be stale." );
         report.failures.push_back( std::move( f ) );
     }
 
@@ -109,15 +107,14 @@ VALIDATION_REPORT CheckConnectivityRebuildFlag( bool aPlanRequiredRebuild,
 }
 
 
-VALIDATION_REPORT CheckSchemaVersions( int aAncestorVersion, int aOursVersion,
-                                       int aTheirsVersion )
+VALIDATION_REPORT CheckSchemaVersions( int aAncestorVersion, int aOursVersion, int aTheirsVersion )
 {
     VALIDATION_REPORT report;
 
     // Versions are encoded as YYYYMMDD ints in KiCad serialization. Any two
     // sides differing in their major epoch (>5y span) is rejected; closer
     // spans surface as WARNING so the user can intervene.
-    constexpr int MAJOR_EPOCH_DELTA = 50000;   // ~5 years in YYYYMMDD encoding
+    constexpr int MAJOR_EPOCH_DELTA = 50000; // ~5 years in YYYYMMDD encoding
 
     int maxV = std::max( { aAncestorVersion, aOursVersion, aTheirsVersion } );
     int minV = std::min( { aAncestorVersion, aOursVersion, aTheirsVersion } );
@@ -125,23 +122,21 @@ VALIDATION_REPORT CheckSchemaVersions( int aAncestorVersion, int aOursVersion,
     if( maxV - minV >= MAJOR_EPOCH_DELTA )
     {
         VALIDATION_FAILURE f;
-        f.severity  = RPT_SEVERITY_ERROR;
+        f.severity = RPT_SEVERITY_ERROR;
         f.validator = wxS( "SchemaVersion" );
-        f.message   = wxString::Format(
-                wxS( "Schema version spread between merge inputs is too large "
-                     "(min=%d, max=%d). Refusing to merge." ),
-                minV, maxV );
+        f.message = wxString::Format( wxS( "Schema version spread between merge inputs is too large "
+                                           "(min=%d, max=%d). Refusing to merge." ),
+                                      minV, maxV );
         report.failures.push_back( std::move( f ) );
     }
     else if( maxV != minV )
     {
         VALIDATION_FAILURE f;
-        f.severity  = RPT_SEVERITY_WARNING;
+        f.severity = RPT_SEVERITY_WARNING;
         f.validator = wxS( "SchemaVersion" );
-        f.message   = wxString::Format(
-                wxS( "Merge inputs use different schema versions "
-                     "(ancestor=%d, ours=%d, theirs=%d)." ),
-                aAncestorVersion, aOursVersion, aTheirsVersion );
+        f.message = wxString::Format( wxS( "Merge inputs use different schema versions "
+                                           "(ancestor=%d, ours=%d, theirs=%d)." ),
+                                      aAncestorVersion, aOursVersion, aTheirsVersion );
         report.failures.push_back( std::move( f ) );
     }
 

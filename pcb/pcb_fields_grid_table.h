@@ -40,21 +40,20 @@ enum PCB_FIELDS_COL_ORDER
     PFC_ITALIC,
     PFC_LAYER,
     PFC_ORIENTATION,
-    PFC_UPRIGHT,       // keep text upright when viewed from bottom or right of board
+    PFC_UPRIGHT, // keep text upright when viewed from bottom or right of board
     PFC_XOFFSET,
     PFC_YOFFSET,
     PFC_KNOCKOUT,
     PFC_MIRRORED,
 
-    PFC_COUNT          // keep as last
+    PFC_COUNT // keep as last
 };
 
 
 class PCB_FIELDS_GRID_TABLE : public WX_GRID_TABLE_BASE, public std::vector<PCB_FIELD>
 {
 public:
-    PCB_FIELDS_GRID_TABLE( PCB_BASE_FRAME* aFrame, DIALOG_SHIM* aDialog,
-                           std::vector<EMBEDDED_FILES*> aFilesStack );
+    PCB_FIELDS_GRID_TABLE( PCB_BASE_FRAME* aFrame, DIALOG_SHIM* aDialog, std::vector<EMBEDDED_FILES*> aFilesStack );
     ~PCB_FIELDS_GRID_TABLE();
 
     int GetNumberRows() override { return (int) size(); }
@@ -66,16 +65,16 @@ public:
 
     bool IsEmptyCell( int row [[maybe_unused]], int col [[maybe_unused]] ) override
     {
-        return false;   // don't allow adjacent cell overflow, even if we are actually empty
+        return false; // don't allow adjacent cell overflow, even if we are actually empty
     }
 
-    bool CanGetValueAs( int aRow, int aCol, const wxString& aTypeName ) override;
-    bool CanSetValueAs( int aRow, int aCol, const wxString& aTypeName ) override;
+    bool            CanGetValueAs( int aRow, int aCol, const wxString& aTypeName ) override;
+    bool            CanSetValueAs( int aRow, int aCol, const wxString& aTypeName ) override;
     wxGridCellAttr* GetAttr( int aRow, int aCol, wxGridCellAttr::wxAttrKind aKind ) override;
 
     wxString GetValue( int aRow, int aCol ) override;
-    bool GetValueAsBool( int aRow, int aCol ) override;
-    long GetValueAsLong( int aRow, int aCol ) override;
+    bool     GetValueAsBool( int aRow, int aCol ) override;
+    long     GetValueAsLong( int aRow, int aCol ) override;
 
     void SetValue( int aRow, int aCol, const wxString& aValue ) override;
     void SetValueAsBool( int aRow, int aCol, bool aValue ) override;
@@ -105,9 +104,9 @@ private:
     wxGridCellAttr* m_valueAttr;
     wxGridCellAttr* m_urlAttr;
 
-    std::unique_ptr<NUMERIC_EVALUATOR>        m_eval;
-    std::map< std::pair<int, int>, wxString > m_evalOriginal;
+    std::unique_ptr<NUMERIC_EVALUATOR>      m_eval;
+    std::map<std::pair<int, int>, wxString> m_evalOriginal;
 };
 
 
-#endif  // FP_TEXT_GRID_TABLE_H
+#endif // FP_TEXT_GRID_TABLE_H

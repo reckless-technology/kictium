@@ -478,11 +478,11 @@ public:
     GERBER_LAYER      m_GBRLayerParams; // hold params for the current gerber layer
     GERBER_DRAW_ITEMS m_drawings;       // linked list of Gerber Items to draw
 
-    bool               m_SRBlockCollecting;              // true when inside an SR block with
-                                                         // repeat count \> 1; items are collected
-                                                         // and replicated as a whole block
-    int                m_SRBlockStartIdx;                // index into m_drawings where the
-                                                         // current SR block begins
+    bool m_SRBlockCollecting; // true when inside an SR block with
+                              // repeat count \> 1; items are collected
+                              // and replicated as a whole block
+    int m_SRBlockStartIdx;    // index into m_drawings where the
+                              // current SR block begins
 
     /// Parameters used only to draw (display) items on this layer.
     /// Do not change actual coordinates/orientation

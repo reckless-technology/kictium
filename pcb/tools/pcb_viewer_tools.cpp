@@ -41,25 +41,24 @@
 bool PCB_VIEWER_TOOLS::Init()
 {
     // Populate the context menu displayed during the tool (primarily the measure tool)
-    auto activeToolCondition =
-            [this] ( const SELECTION& aSel [[maybe_unused]] )
-            {
-                return !frame()->ToolStackIsEmpty();
-            };
+    auto activeToolCondition = [this]( const SELECTION& aSel [[maybe_unused]] )
+    {
+        return !frame()->ToolStackIsEmpty();
+    };
 
     CONDITIONAL_MENU& ctxMenu = m_menu->GetMenu();
 
     // "Cancel" goes at the top of the context menu when a tool is active
     if( !m_isDefaultTool )
     {
-        ctxMenu.AddItem( ACTIONS::cancelInteractive,     activeToolCondition, 1 );
+        ctxMenu.AddItem( ACTIONS::cancelInteractive, activeToolCondition, 1 );
         ctxMenu.AddSeparator( 1 );
     }
 
-    ctxMenu.AddSeparator(                                activeToolCondition, 2 );
+    ctxMenu.AddSeparator( activeToolCondition, 2 );
 
-    ctxMenu.AddItem( ACTIONS::copy,                      activeToolCondition, 3 );
-    ctxMenu.AddSeparator(                                activeToolCondition, 3 );
+    ctxMenu.AddItem( ACTIONS::copy, activeToolCondition, 3 );
+    ctxMenu.AddSeparator( activeToolCondition, 3 );
 
     frame()->AddStandardSubMenus( *m_menu.get() );
 
@@ -79,7 +78,7 @@ int PCB_VIEWER_TOOLS::Show3DViewer( const TOOL_EVENT& aEvent )
     if( aEvent.IsAction( &ACTIONS::show3DViewer ) && frame()->ShowBoard3DInPlace() )
         return 0;
 
-    bool do_reload_board = true;    // reload board flag
+    bool do_reload_board = true; // reload board flag
 
     // At EDA_3D_VIEWER_FRAME creation, the current board is loaded, so disable loading
     // the current board if the 3D frame is not yet created
@@ -88,8 +87,7 @@ int PCB_VIEWER_TOOLS::Show3DViewer( const TOOL_EVENT& aEvent )
 
     EDA_3D_VIEWER_FRAME* draw3DFrame = frame()->CreateAndShow3D_Frame();
 
-    if( frame()->IsType( FRAME_FOOTPRINT_VIEWER )
-     || frame()->IsType( FRAME_FOOTPRINT_WIZARD ) )
+    if( frame()->IsType( FRAME_FOOTPRINT_VIEWER ) || frame()->IsType( FRAME_FOOTPRINT_WIZARD ) )
     {
         // A stronger version of Raise() which promotes the window to its parent's level.
         KIPLATFORM::UI::ReparentModal( draw3DFrame );
@@ -103,7 +101,8 @@ int PCB_VIEWER_TOOLS::Show3DViewer( const TOOL_EVENT& aEvent )
 }
 
 
-template<class T> void Flip( T& aValue )
+template <class T>
+void Flip( T& aValue )
 {
     aValue = !aValue;
 }
@@ -118,8 +117,8 @@ int PCB_VIEWER_TOOLS::NextLineMode( const TOOL_EVENT& toolEvent [[maybe_unused]]
         switch( settings->m_AngleSnapMode )
         {
         case LEADER_MODE::DIRECT: settings->m_AngleSnapMode = LEADER_MODE::DEG45; break;
-        case LEADER_MODE::DEG45:  settings->m_AngleSnapMode = LEADER_MODE::DEG90; break;
-        default:                  settings->m_AngleSnapMode = LEADER_MODE::DIRECT; break;
+        case LEADER_MODE::DEG45: settings->m_AngleSnapMode = LEADER_MODE::DEG90; break;
+        default: settings->m_AngleSnapMode = LEADER_MODE::DIRECT; break;
         }
     }
     else if( frame()->IsType( FRAME_FOOTPRINT_EDITOR ) )
@@ -129,8 +128,8 @@ int PCB_VIEWER_TOOLS::NextLineMode( const TOOL_EVENT& toolEvent [[maybe_unused]]
         switch( settings->m_AngleSnapMode )
         {
         case LEADER_MODE::DIRECT: settings->m_AngleSnapMode = LEADER_MODE::DEG45; break;
-        case LEADER_MODE::DEG45:  settings->m_AngleSnapMode = LEADER_MODE::DEG90; break;
-        default:                  settings->m_AngleSnapMode = LEADER_MODE::DIRECT; break;
+        case LEADER_MODE::DEG45: settings->m_AngleSnapMode = LEADER_MODE::DEG90; break;
+        default: settings->m_AngleSnapMode = LEADER_MODE::DIRECT; break;
         }
     }
     else
@@ -140,8 +139,8 @@ int PCB_VIEWER_TOOLS::NextLineMode( const TOOL_EVENT& toolEvent [[maybe_unused]]
         switch( mode )
         {
         case LEADER_MODE::DIRECT: mode = LEADER_MODE::DEG45; break;
-        case LEADER_MODE::DEG45:  mode = LEADER_MODE::DEG90; break;
-        default:                  mode = LEADER_MODE::DIRECT; break;
+        case LEADER_MODE::DEG45: mode = LEADER_MODE::DEG90; break;
+        default: mode = LEADER_MODE::DIRECT; break;
         }
     }
 
@@ -264,10 +263,10 @@ int PCB_VIEWER_TOOLS::MeasureTool( const TOOL_EVENT& aEvent )
     if( frame()->IsCurrentTool( ACTIONS::measureTool ) )
         return 0;
 
-    auto& view     = *getView();
+    auto& view = *getView();
     auto& controls = *getViewControls();
 
-    TOOL_EVENT         originalEvent = aEvent;          // This can change out from under us when the event loop runs
+    TOOL_EVENT         originalEvent = aEvent; // This can change out from under us when the event loop runs
     SCOPED_TOOL_PUSHER raii( frame(), originalEvent );
 
     bool invertXAxis = displayOptions().m_DisplayInvertXAxis;
@@ -288,21 +287,19 @@ int PCB_VIEWER_TOOLS::MeasureTool( const TOOL_EVENT& aEvent )
     view.Add( &ruler );
     view.SetVisible( &ruler, false );
 
-    auto setCursor =
-            [&]()
-            {
-                frame()->GetCanvas()->SetCurrentCursor( KICURSOR::MEASURE );
-            };
+    auto setCursor = [&]()
+    {
+        frame()->GetCanvas()->SetCurrentCursor( KICURSOR::MEASURE );
+    };
 
-    auto cleanup =
-            [&] ()
-            {
-                view.SetVisible( &ruler, false );
-                controls.SetAutoPan( false );
-                controls.CaptureCursor( false );
-                controls.ForceCursorPosition( false );
-                originSet = false;
-            };
+    auto cleanup = [&]()
+    {
+        view.SetVisible( &ruler, false );
+        controls.SetAutoPan( false );
+        controls.CaptureCursor( false );
+        controls.ForceCursorPosition( false );
+        originSet = false;
+    };
 
     Activate();
     // Must be done after Activate() so that it gets set into the correct context
@@ -355,9 +352,8 @@ int PCB_VIEWER_TOOLS::MeasureTool( const TOOL_EVENT& aEvent )
             break;
         }
         // click or drag starts
-        else if( !originSet && (   evt->IsDrag( BUT_LEFT )
-                                || evt->IsClick( BUT_LEFT )
-                                || evt->IsAction( &ACTIONS::cursorClick ) ) )
+        else if( !originSet
+                 && ( evt->IsDrag( BUT_LEFT ) || evt->IsClick( BUT_LEFT ) || evt->IsAction( &ACTIONS::cursorClick ) ) )
         {
             twoPtMgr.SetOrigin( cursorPos );
             twoPtMgr.SetEnd( cursorPos );
@@ -368,9 +364,9 @@ int PCB_VIEWER_TOOLS::MeasureTool( const TOOL_EVENT& aEvent )
             originSet = true;
         }
         // second click or mouse up after drag ends
-        else if( originSet && (   evt->IsClick( BUT_LEFT )
-                               || evt->IsAction( &ACTIONS::cursorClick )
-                               || evt->IsMouseUp( BUT_LEFT ) ) )
+        else if( originSet
+                 && ( evt->IsClick( BUT_LEFT ) || evt->IsAction( &ACTIONS::cursorClick )
+                      || evt->IsMouseUp( BUT_LEFT ) ) )
         {
             originSet = false;
 
@@ -378,14 +374,12 @@ int PCB_VIEWER_TOOLS::MeasureTool( const TOOL_EVENT& aEvent )
             controls.CaptureCursor( false );
         }
         // move or drag when origin set updates rules
-        else if( originSet && (   evt->IsMotion()
-                               || evt->IsAction( &ACTIONS::refreshPreview )
-                               || evt->IsDrag( BUT_LEFT ) ) )
+        else if( originSet
+                 && ( evt->IsMotion() || evt->IsAction( &ACTIONS::refreshPreview ) || evt->IsDrag( BUT_LEFT ) ) )
         {
             // The measurement tool always measures in a direct line; holding Shift
             // constrains to 45° increments for convenience.
-            twoPtMgr.SetAngleSnap( evt->Modifier( MD_SHIFT ) ? LEADER_MODE::DEG45
-                                                             : LEADER_MODE::DIRECT );
+            twoPtMgr.SetAngleSnap( evt->Modifier( MD_SHIFT ) ? LEADER_MODE::DEG45 : LEADER_MODE::DIRECT );
             twoPtMgr.SetEnd( cursorPos );
 
             view.SetVisible( &ruler, true );

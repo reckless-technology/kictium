@@ -82,8 +82,8 @@ BOOST_AUTO_TEST_CASE( RejectsUnusableInput )
     const double inf = std::numeric_limits<double>::infinity();
 
     // Ratios beyond 1e6 either way, then resistors outside 1 ohm to 9.1 Mohm
-    const std::pair<double, double> requests[] = { { 0, 1e4 }, { -1, 1e4 }, { nan, 1e4 }, { 1, 0 }, { 1, inf },
-                                                   { 5e-7, 3e6 }, { 2e6, 3e6 }, { 1, 1e12 }, { 1e-5, 1e4 } };
+    const std::pair<double, double> requests[] = { { 0, 1e4 },    { -1, 1e4 },  { nan, 1e4 }, { 1, 0 },     { 1, inf },
+                                                   { 5e-7, 3e6 }, { 2e6, 3e6 }, { 1, 1e12 },  { 1e-5, 1e4 } };
 
     for( const auto& [ratio, impedance] : requests )
     {

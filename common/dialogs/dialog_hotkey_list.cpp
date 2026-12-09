@@ -28,8 +28,8 @@
 #include <wx/sizer.h>
 #include <wx/button.h>
 
-DIALOG_LIST_HOTKEYS::DIALOG_LIST_HOTKEYS( EDA_BASE_FRAME* aParent ):
-    DIALOG_SHIM( aParent, wxID_ANY, _( "Hotkey List" ) )
+DIALOG_LIST_HOTKEYS::DIALOG_LIST_HOTKEYS( EDA_BASE_FRAME* aParent ) :
+        DIALOG_SHIM( aParent, wxID_ANY, _( "Hotkey List" ) )
 {
     wxBoxSizer* main_sizer = new wxBoxSizer( wxVERTICAL );
 

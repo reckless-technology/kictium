@@ -60,8 +60,7 @@ struct API_HANDLER_SCH_FIXTURE
     {
         KI_TEST::LoadSchematic( m_settingsManager, aRelPath, m_schematic );
         m_schematicSlot = m_schematic.get();
-        m_context = std::make_shared<HEADLESS_SCH_CONTEXT>( &m_schematicSlot,
-                                                            &m_settingsManager.Prj() );
+        m_context = std::make_shared<HEADLESS_SCH_CONTEXT>( &m_schematicSlot, &m_settingsManager.Prj() );
         return m_schematic.get();
     }
 };
@@ -129,7 +128,7 @@ kiapi::common::ApiRequest makeGetErcTaskResultRequest( const std::string& aToken
 }
 
 
-}
+} // namespace
 
 
 BOOST_FIXTURE_TEST_SUITE( ApiHandlerSch, API_HANDLER_SCH_FIXTURE )
@@ -337,7 +336,7 @@ BOOST_AUTO_TEST_CASE( CustomPropertyCannotDuplicateSystemProperty )
     SCHEMATIC* schematic = loadSchematic( wxS( "api_kitchen_sink" ) );
 
     API_HANDLER_SCH handler( m_context );
-    ApiRequest beginRequest = makeBeginCommitRequest( *schematic );
+    ApiRequest      beginRequest = makeBeginCommitRequest( *schematic );
     BOOST_REQUIRE( handler.Handle( beginRequest ).has_value() );
 
     commands::CreateItems command;
@@ -375,7 +374,7 @@ BOOST_AUTO_TEST_CASE( SymbolFieldTakesPrecedenceOverCustomProperty )
     SCHEMATIC* schematic = loadSchematic( wxS( "api_kitchen_sink" ) );
 
     API_HANDLER_SCH handler( m_context );
-    ApiRequest beginRequest = makeBeginCommitRequest( *schematic );
+    ApiRequest      beginRequest = makeBeginCommitRequest( *schematic );
     BOOST_REQUIRE( handler.Handle( beginRequest ).has_value() );
 
     commands::CreateItems command;
@@ -417,11 +416,11 @@ BOOST_AUTO_TEST_CASE( SymbolFieldTakesPrecedenceOverCustomProperty )
 
 BOOST_AUTO_TEST_CASE( NetlistRebuildsSelectedConnectivityAndFiltersNativeItems )
 {
-    auto& enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
+    auto&            enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
     SCOPED_SET_RESET restore( enabled, false );
-    SCHEMATIC* model = loadSchematic( wxS( "net_chains_four_nets_labeled" ) );
-    const auto path = model->Hierarchy().front();
-    SCH_LABEL* label = nullptr;
+    SCHEMATIC*       model = loadSchematic( wxS( "net_chains_four_nets_labeled" ) );
+    const auto       path = model->Hierarchy().front();
+    SCH_LABEL*       label = nullptr;
 
     for( SCH_ITEM* item : path.LastScreen()->Items().OfType( SCH_LABEL_T ) )
     {
@@ -488,11 +487,11 @@ BOOST_AUTO_TEST_CASE( NetlistRebuildsSelectedConnectivityAndFiltersNativeItems )
 
 BOOST_AUTO_TEST_CASE( NetlistPreservesNativeHierarchyMembershipAndExcludesBuses )
 {
-    auto& enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
+    auto&            enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
     SCOPED_SET_RESET restore( enabled, false );
-    SCHEMATIC* model = loadSchematic( wxS( "netlists/hierarchy_aliases/hierarchy_aliases" ) );
-    auto* root = model->Hierarchy().front().LastScreen();
-    auto labels = root->Items().OfType( SCH_LABEL_T );
+    SCHEMATIC*       model = loadSchematic( wxS( "netlists/hierarchy_aliases/hierarchy_aliases" ) );
+    auto*            root = model->Hierarchy().front().LastScreen();
+    auto             labels = root->Items().OfType( SCH_LABEL_T );
     BOOST_REQUIRE( labels.begin() != labels.end() );
     auto* unusedBus = static_cast<SCH_LABEL*>( ( *labels.begin() )->Clone() );
     const_cast<KIID&>( unusedBus->m_Uuid ) = KIID();
@@ -549,7 +548,7 @@ BOOST_AUTO_TEST_CASE( NetlistPreservesNativeHierarchyMembershipAndExcludesBuses 
                 kiapi::schematic::commands::SchematicNetlistResponse response;
                 BOOST_REQUIRE( result->message().UnpackTo( &response ) );
                 CONTENTS actual;
-                size_t nestedItems = 0;
+                size_t   nestedItems = 0;
 
                 for( const auto& net : response.nets() )
                 {
@@ -598,7 +597,10 @@ BOOST_AUTO_TEST_CASE( NetlistReportsRebuildFailureAndAllowsRetry )
 {
     struct FAILING_LABEL : SCH_LABEL
     {
-        explicit FAILING_LABEL( const SCH_LABEL& source ) : SCH_LABEL( source ) {}
+        explicit FAILING_LABEL( const SCH_LABEL& source ) :
+                SCH_LABEL( source )
+        {
+        }
 
         wxString GetShownText( const SCH_SHEET_PATH* path, RESOLUTION_CONTEXT context, int depth = 0 ) const override
         {
@@ -611,11 +613,11 @@ BOOST_AUTO_TEST_CASE( NetlistReportsRebuildFailureAndAllowsRetry )
         bool fail = false;
     };
 
-    auto& enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
+    auto&            enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
     SCOPED_SET_RESET restore( enabled, false );
-    SCHEMATIC* model = loadSchematic( wxS( "net_chains_four_nets_labeled" ) );
-    auto* screen = model->Hierarchy().front().LastScreen();
-    auto labels = screen->Items().OfType( SCH_LABEL_T );
+    SCHEMATIC*       model = loadSchematic( wxS( "net_chains_four_nets_labeled" ) );
+    auto*            screen = model->Hierarchy().front().LastScreen();
+    auto             labels = screen->Items().OfType( SCH_LABEL_T );
     BOOST_REQUIRE( labels.begin() != labels.end() );
     auto* original = static_cast<SCH_LABEL*>( *labels.begin() );
     auto* replacement = new FAILING_LABEL( *original );
@@ -625,7 +627,7 @@ BOOST_AUTO_TEST_CASE( NetlistReportsRebuildFailureAndAllowsRetry )
     model->ConnectionGraph()->Reset();
     replacement->fail = true;
     enabled = true;
-    API_HANDLER_SCH handler( m_context );
+    API_HANDLER_SCH                                 handler( m_context );
     kiapi::schematic::commands::GetSchematicNetlist command;
     *command.mutable_document() = makeDocument( *model );
     ApiRequest request;
@@ -651,7 +653,7 @@ BOOST_AUTO_TEST_CASE( StartErcTaskCompletesWithResults )
     API_HANDLER_SCH handler( m_context );
 
     kiapi::common::ApiRequest startRequest = makeStartErcTaskRequest( *schematic );
-    API_RESULT start = handler.Handle( startRequest );
+    API_RESULT                start = handler.Handle( startRequest );
     BOOST_REQUIRE( start.has_value() );
 
     kiapi::common::tasks::StartTaskResponse startResponse;
@@ -665,7 +667,7 @@ BOOST_AUTO_TEST_CASE( StartErcTaskCompletesWithResults )
     BOOST_CHECK_EQUAL( status->state(), kiapi::common::tasks::TS_COMPLETED );
 
     kiapi::common::ApiRequest resultRequest = makeGetErcTaskResultRequest( startResponse.token().value() );
-    API_RESULT result = handler.Handle( resultRequest );
+    API_RESULT                result = handler.Handle( resultRequest );
     BOOST_REQUIRE( result.has_value() );
 
     kiapi::schematic::tasks::ErcTaskResult ercResult;
@@ -676,7 +678,7 @@ BOOST_AUTO_TEST_CASE( StartErcTaskCompletesWithResults )
 
     BOOST_CHECK_GT( ercResult.ignored_count(), 0 );
 
-    int markerCount = 0;
+    int         markerCount = 0;
     SCH_SCREENS screens( schematic->Root() );
 
     for( SCH_SCREEN* screen = screens.GetFirst(); screen; screen = screens.GetNext() )
@@ -705,7 +707,7 @@ BOOST_AUTO_TEST_CASE( StartErcTaskWhileRunningIsRejected )
     API_HANDLER_SCH handler( m_context );
 
     kiapi::common::ApiRequest startRequest = makeStartErcTaskRequest( *schematic );
-    API_RESULT start = handler.Handle( startRequest );
+    API_RESULT                start = handler.Handle( startRequest );
     BOOST_REQUIRE( start.has_value() );
 
     kiapi::common::tasks::StartTaskResponse startResponse;
@@ -714,20 +716,19 @@ BOOST_AUTO_TEST_CASE( StartErcTaskWhileRunningIsRejected )
 
     // The ERC run event has not been pumped, so the task is still running
     kiapi::common::ApiRequest secondRequest = makeStartErcTaskRequest( *schematic );
-    API_RESULT second = handler.Handle( secondRequest );
+    API_RESULT                second = handler.Handle( secondRequest );
     BOOST_REQUIRE( !second.has_value() );
     BOOST_CHECK_EQUAL( second.error().status(), kiapi::common::ApiStatusCode::AS_BUSY );
 
     kiapi::common::ApiRequest runningRequest = makeGetErcTaskResultRequest( startResponse.token().value() );
-    API_RESULT runningResult = handler.Handle( runningRequest );
+    API_RESULT                runningResult = handler.Handle( runningRequest );
     BOOST_REQUIRE( !runningResult.has_value() );
     BOOST_CHECK_EQUAL( runningResult.error().status(), kiapi::common::ApiStatusCode::AS_BUSY );
 
     API_TASK_SCHEDULER::Instance().Pump();
 
-    kiapi::common::ApiRequest finishedRequest =
-            makeGetErcTaskResultRequest( startResponse.token().value() );
-    API_RESULT finishedResult = handler.Handle( finishedRequest );
+    kiapi::common::ApiRequest finishedRequest = makeGetErcTaskResultRequest( startResponse.token().value() );
+    API_RESULT                finishedResult = handler.Handle( finishedRequest );
     BOOST_REQUIRE( finishedResult.has_value() );
 }
 
@@ -739,7 +740,7 @@ BOOST_AUTO_TEST_CASE( GetErcTaskResultRejectsUnknownToken )
     API_HANDLER_SCH handler( m_context );
 
     kiapi::common::ApiRequest request = makeGetErcTaskResultRequest( "deadbeef-0000-0000-0000-000000000000" );
-    API_RESULT result = handler.Handle( request );
+    API_RESULT                result = handler.Handle( request );
 
     BOOST_REQUIRE( !result.has_value() );
     BOOST_CHECK_EQUAL( result.error().status(), kiapi::common::ApiStatusCode::AS_BAD_REQUEST );

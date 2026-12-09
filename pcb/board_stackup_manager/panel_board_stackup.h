@@ -85,15 +85,15 @@ struct BOARD_STACKUP_ROW_UI_ITEM
             m_SpecFreqCtrl( nullptr ),
             m_SpecFreqUnitsCtrl( nullptr ),
             m_DielectricModelCtrl( nullptr )
-    {}
+    {
+    }
 };
 
 
 class PANEL_SETUP_BOARD_STACKUP : public PANEL_SETUP_BOARD_STACKUP_BASE
 {
 public:
-    PANEL_SETUP_BOARD_STACKUP( wxWindow* aParentWindow, PCB_EDIT_FRAME* aFrame,
-                               PANEL_SETUP_LAYERS* aPanelLayers,
+    PANEL_SETUP_BOARD_STACKUP( wxWindow* aParentWindow, PCB_EDIT_FRAME* aFrame, PANEL_SETUP_LAYERS* aPanelLayers,
                                PANEL_SETUP_BOARD_FINISH* aPanelFinish );
     ~PANEL_SETUP_BOARD_STACKUP();
 
@@ -205,8 +205,8 @@ private:
     void onAddDielectricLayer( wxCommandEvent& event ) override;
     void onRemoveDielectricLayer( wxCommandEvent& event ) override;
     void onRemoveDielUI( wxUpdateUIEvent& event ) override;
-	void onCopperLayersSelCount( wxCommandEvent& event ) override;
-	void onAdjustDielectricThickness( wxCommandEvent& event ) override;
+    void onCopperLayersSelCount( wxCommandEvent& event ) override;
+    void onAdjustDielectricThickness( wxCommandEvent& event ) override;
 
     /**
      * Update the icons color (swatches in first grid column)
@@ -265,36 +265,36 @@ private:
 
 private:
     BOARD_STACKUP       m_stackup;
-    PANEL_SETUP_LAYERS* m_panelLayers;      // The associated PANEL_SETUP_LAYERS, to know enabled
-                                            //   layers and copper layer names
-    LSET                m_enabledLayers;    // The current enabled layers in this panel restricted
-                                            //   to allowed layers in stackup.  (When this doesn't
-                                            //   match the enabled layers in PANEL_SETUP_LAYERS the
-                                            //   stackup is not up to date.)
+    PANEL_SETUP_LAYERS* m_panelLayers; // The associated PANEL_SETUP_LAYERS, to know enabled
+                                       //   layers and copper layer names
+    LSET m_enabledLayers;              // The current enabled layers in this panel restricted
+                                       //   to allowed layers in stackup.  (When this doesn't
+                                       //   match the enabled layers in PANEL_SETUP_LAYERS the
+                                       //   stackup is not up to date.)
     PANEL_SETUP_BOARD_FINISH* m_panelFinish;
 
-    DIELECTRIC_SUBSTRATE_LIST              m_delectricMatList;    // List of currently available
-                                                                  //   dielectric materials
-    DIELECTRIC_SUBSTRATE_LIST              m_solderMaskMatList;   // List of currently available
-                                                                  //   solder mask materials
-    DIELECTRIC_SUBSTRATE_LIST              m_silkscreenMatList;   // List of currently available
-                                                                  //   solder mask materials
-    std::vector<BOARD_STACKUP_ROW_UI_ITEM> m_rowUiItemsList;      // List of items in m_fgGridSizer
+    DIELECTRIC_SUBSTRATE_LIST m_delectricMatList;            // List of currently available
+                                                             //   dielectric materials
+    DIELECTRIC_SUBSTRATE_LIST m_solderMaskMatList;           // List of currently available
+                                                             //   solder mask materials
+    DIELECTRIC_SUBSTRATE_LIST m_silkscreenMatList;           // List of currently available
+                                                             //   solder mask materials
+    std::vector<BOARD_STACKUP_ROW_UI_ITEM> m_rowUiItemsList; // List of items in m_fgGridSizer
 
-    BOARD*                  m_board;
-    BOARD_DESIGN_SETTINGS*  m_brdSettings;
-    PCB_EDIT_FRAME*         m_frame;
-    EDA_UNITS               m_lastUnits;
-    wxSize                  m_numericTextCtrlSize;  // Best size for wxTextCtrls with units
-    wxSize                  m_numericFieldsSize;    // Best size for wxTextCtrls without units
-    wxSize                  m_unitsFieldsSize;      // Best size for wxChoice units selection
-    wxSize                  m_modelFieldSize;       // Best size for dielectric model selection
-    wxArrayString           m_core_prepreg_choice;  // Used to display the option list in dialog
-    wxSize                  m_colorSwatchesSize;    // Size of swatches in the wxBitmapComboBox.
-    wxSize                  m_colorIconsSize;       // Size of swatches in the grid (left column)
+    BOARD*                 m_board;
+    BOARD_DESIGN_SETTINGS* m_brdSettings;
+    PCB_EDIT_FRAME*        m_frame;
+    EDA_UNITS              m_lastUnits;
+    wxSize                 m_numericTextCtrlSize; // Best size for wxTextCtrls with units
+    wxSize                 m_numericFieldsSize;   // Best size for wxTextCtrls without units
+    wxSize                 m_unitsFieldsSize;     // Best size for wxChoice units selection
+    wxSize                 m_modelFieldSize;      // Best size for dielectric model selection
+    wxArrayString          m_core_prepreg_choice; // Used to display the option list in dialog
+    wxSize                 m_colorSwatchesSize;   // Size of swatches in the wxBitmapComboBox.
+    wxSize                 m_colorIconsSize;      // Size of swatches in the grid (left column)
 
-    std::vector<wxControl*> m_controlItemsList;     // List of ctrls (wxChoice, wxTextCtrl, etc.)
-                                                    //   with added event handlers
+    std::vector<wxControl*> m_controlItemsList; // List of ctrls (wxChoice, wxTextCtrl, etc.)
+                                                //   with added event handlers
 };
 
-#endif      // #ifndef PANEL_SETUP_BOARD_STACKUP_H
+#endif // #ifndef PANEL_SETUP_BOARD_STACKUP_H

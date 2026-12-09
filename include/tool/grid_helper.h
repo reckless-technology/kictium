@@ -110,12 +110,10 @@ public:
     }
 
     virtual VECTOR2I Align( const VECTOR2I& aPoint ) const;
-    virtual VECTOR2I Align( const VECTOR2I& aPoint, const VECTOR2D& aGrid,
-                            const VECTOR2D& aOffset ) const;
+    virtual VECTOR2I Align( const VECTOR2I& aPoint, const VECTOR2D& aGrid, const VECTOR2D& aOffset ) const;
 
     VECTOR2I AlignGrid( const VECTOR2I& aPoint ) const;
-    VECTOR2I AlignGrid( const VECTOR2I& aPoint, const VECTOR2D& aGrid,
-                        const VECTOR2D& aOffset ) const;
+    VECTOR2I AlignGrid( const VECTOR2I& aPoint, const VECTOR2D& aGrid, const VECTOR2D& aOffset ) const;
 
     /**
      * Gets the coarsest grid that applies to a selecion of items.
@@ -132,10 +130,7 @@ public:
      */
     virtual VECTOR2D GetGridSize( GRID_HELPER_GRIDS aGrid ) const;
 
-    void SetSkipPoint( const VECTOR2I& aPoint )
-    {
-        m_skipPoint = aPoint;
-    }
+    void SetSkipPoint( const VECTOR2I& aPoint ) { m_skipPoint = aPoint; }
 
     /**
      * Clear the skip point by setting it to an unreachable position, thereby preventing matching.
@@ -151,15 +146,13 @@ public:
     void SetUseGrid( bool aSnapToGrid ) { m_enableGrid = aSnapToGrid; }
     bool GetUseGrid() const { return m_enableGrid; }
 
-    void SetSnapLine( bool aSnap ) { m_enableSnapLine = aSnap; }
-    void SetSnapLineDirections( const std::vector<VECTOR2I>& aDirections );
-    void SetSnapLineOrigin( const VECTOR2I& aOrigin );
-    void SetSnapLineEnd( const std::optional<VECTOR2I>& aEnd );
-    void ClearSnapLine();
-    std::optional<VECTOR2I> SnapToConstructionLines( const VECTOR2I& aPoint,
-                                                     const VECTOR2I& aNearestGrid,
-                                                     const VECTOR2D& aGrid,
-                                                     double aSnapRange ) const;
+    void                    SetSnapLine( bool aSnap ) { m_enableSnapLine = aSnap; }
+    void                    SetSnapLineDirections( const std::vector<VECTOR2I>& aDirections );
+    void                    SetSnapLineOrigin( const VECTOR2I& aOrigin );
+    void                    SetSnapLineEnd( const std::optional<VECTOR2I>& aEnd );
+    void                    ClearSnapLine();
+    std::optional<VECTOR2I> SnapToConstructionLines( const VECTOR2I& aPoint, const VECTOR2I& aNearestGrid,
+                                                     const VECTOR2D& aGrid, double aSnapRange ) const;
 
     void SetMask( int aMask ) { m_maskTypes = aMask; }
     void SetMaskFlag( int aFlag ) { m_maskTypes |= aFlag; }
@@ -233,9 +226,9 @@ protected:
         {
         }
 
-        VECTOR2I  pos;
-        int       flags;
-        int       pointTypes;
+        VECTOR2I pos;
+        int      flags;
+        int      pointTypes;
 
         /// Items that are associated with this anchor (can be more than one, e.g. for an
         /// intersection).
@@ -256,8 +249,7 @@ protected:
         }
     };
 
-    void addAnchor( const VECTOR2I& aPos, int aFlags, EDA_ITEM* aItem,
-                    int aPointTypes = POINT_TYPE::PT_NONE )
+    void addAnchor( const VECTOR2I& aPos, int aFlags, EDA_ITEM* aItem, int aPointTypes = POINT_TYPE::PT_NONE )
     {
         addAnchor( aPos, aFlags, std::vector<EDA_ITEM*>{ aItem }, aPointTypes );
     }
@@ -275,10 +267,7 @@ protected:
             m_anchors.emplace_back( ANCHOR( aPos, aFlags, aPointTypes, std::move( aItems ), std::move( aTargets ) ) );
     }
 
-    void clearAnchors()
-    {
-        m_anchors.clear();
-    }
+    void clearAnchors() { m_anchors.clear(); }
 
     /**
      * Check whether it is possible to use the grid -- this depends both on local grid helper

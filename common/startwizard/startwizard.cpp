@@ -48,20 +48,18 @@ public:
     {
         wxBoxSizer* outerSizer = new wxBoxSizer( wxVERTICAL );
 
-        m_scrolledWindow = new wxScrolledWindow( this, wxID_ANY, wxDefaultPosition, wxDefaultSize,
-                                                 wxVSCROLL | wxBORDER_NONE );
+        m_scrolledWindow =
+                new wxScrolledWindow( this, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxVSCROLL | wxBORDER_NONE );
         m_scrolledWindow->SetScrollRate( 0, 5 );
 
         m_mainSizer = new wxBoxSizer( wxVERTICAL );
 
         wxStaticText* pageTitle = new wxStaticText( m_scrolledWindow, -1, aPageTitle );
-        pageTitle->SetFont(
-                wxFont( 14, wxFONTFAMILY_DEFAULT, wxFONTSTYLE_NORMAL, wxFONTWEIGHT_BOLD ) );
+        pageTitle->SetFont( wxFont( 14, wxFONTFAMILY_DEFAULT, wxFONTSTYLE_NORMAL, wxFONTWEIGHT_BOLD ) );
         m_mainSizer->Add( pageTitle, 0, wxALIGN_CENTRE | wxALL, 5 );
 
-        wxStaticLine* pageDivider = new wxStaticLine( m_scrolledWindow, wxID_ANY,
-                                                      wxDefaultPosition, wxDefaultSize,
-                                                      wxLI_HORIZONTAL );
+        wxStaticLine* pageDivider =
+                new wxStaticLine( m_scrolledWindow, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxLI_HORIZONTAL );
         m_mainSizer->Add( pageDivider, 0, wxEXPAND | wxALL, 5 );
 
         m_scrolledWindow->SetSizer( m_mainSizer );
@@ -92,18 +90,18 @@ private:
 class STARTWIZARD_WELCOME_PAGE : public wxWizardPageSimple
 {
 public:
-    STARTWIZARD_WELCOME_PAGE( wxWizard* aParent ) : wxWizardPageSimple( aParent )
+    STARTWIZARD_WELCOME_PAGE( wxWizard* aParent ) :
+            wxWizardPageSimple( aParent )
     {
         m_mainSizer = new wxBoxSizer( wxVERTICAL );
 
         wxStaticText* pageTitle = new wxStaticText(
                 this, -1, wxString::Format( _PRODUCT( "Welcome to {product} %s" ), GetProductMajorMinorVersion() ) );
-        pageTitle->SetFont(
-                wxFont( 14, wxFONTFAMILY_DEFAULT, wxFONTSTYLE_NORMAL, wxFONTWEIGHT_BOLD ) );
+        pageTitle->SetFont( wxFont( 14, wxFONTFAMILY_DEFAULT, wxFONTSTYLE_NORMAL, wxFONTWEIGHT_BOLD ) );
         m_mainSizer->Add( pageTitle, 0, wxALIGN_CENTRE | wxALL, 5 );
 
-        wxStaticLine* pageDivider = new wxStaticLine( this, wxID_ANY, wxDefaultPosition,
-                                                      wxDefaultSize, wxLI_HORIZONTAL );
+        wxStaticLine* pageDivider =
+                new wxStaticLine( this, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxLI_HORIZONTAL );
         m_mainSizer->Add( pageDivider, 0, wxEXPAND | wxALL, 5 );
 
         m_welcomeText = new wxStaticText(
@@ -114,9 +112,9 @@ public:
                         "settings later by opening the Preferences dialog." ) );
         m_mainSizer->Add( m_welcomeText, 0, wxEXPAND | wxALL, WELCOME_TEXT_BORDER );
 
-        wxBoxSizer* helpSizer = new wxBoxSizer( wxHORIZONTAL );
+        wxBoxSizer*      helpSizer = new wxBoxSizer( wxHORIZONTAL );
         wxStaticText*    helpLabel = new wxStaticText( this, -1, _( "For help, see KiCad's documentation at " ) );
-        wxString docsUrl = wxString::Format( "https://go.kicad.org/docs/%s", GetMajorMinorVersion() );
+        wxString         docsUrl = wxString::Format( "https://go.kicad.org/docs/%s", GetMajorMinorVersion() );
         wxHyperlinkCtrl* helpLink = new wxHyperlinkCtrl( this, -1, wxT( "docs.kicad.org" ), docsUrl );
         helpSizer->Add( helpLabel, 0, wxLEFT | wxTOP | wxBOTTOM | wxALIGN_CENTER_VERTICAL, 5 );
         helpSizer->Add( helpLink, 0, wxRIGHT | wxTOP | wxBOTTOM | wxALIGN_CENTER_VERTICAL, 5 );
@@ -144,13 +142,13 @@ public:
 private:
     static constexpr int WELCOME_TEXT_BORDER = 5;
 
-    wxBoxSizer* m_mainSizer;
+    wxBoxSizer*   m_mainSizer;
     wxStaticText* m_welcomeText;
 };
 
 
 STARTWIZARD::STARTWIZARD() :
-    m_wizard( nullptr )
+        m_wizard( nullptr )
 {
 }
 
@@ -166,7 +164,8 @@ STARTWIZARD_PROVIDER* STARTWIZARD::GetProvider( const wxString& aName )
                                         [&]( const std::unique_ptr<STARTWIZARD_PROVIDER>& aProvider )
                                         {
                                             return aProvider->Name() == aName;
-                                        } ); it != m_providers.end() )
+                                        } );
+        it != m_providers.end() )
     {
         return it->get();
     }
@@ -206,8 +205,8 @@ void STARTWIZARD::CheckAndRun( wxWindow* aParent )
     m_wizard->SetWindowStyleFlag( wxRESIZE_BORDER );
 
     STARTWIZARD_WELCOME_PAGE* firstPage = new STARTWIZARD_WELCOME_PAGE( m_wizard );
-    wxWizardPageSimple* lastPage = nullptr;
-    wxSize minPageSize;
+    wxWizardPageSimple*       lastPage = nullptr;
+    wxSize                    minPageSize;
 
     for( std::unique_ptr<STARTWIZARD_PROVIDER>& provider : m_providers )
     {
@@ -254,7 +253,7 @@ void STARTWIZARD::CheckAndRun( wxWindow* aParent )
         displayIdx = 0;
 
     wxRect displayArea = wxDisplay( (unsigned int) displayIdx ).GetClientArea();
-    int maxPageHeight = displayArea.GetHeight() - WIZARD_CHROME_HEIGHT - WIZARD_MARGIN;
+    int    maxPageHeight = displayArea.GetHeight() - WIZARD_CHROME_HEIGHT - WIZARD_MARGIN;
 
     if( maxPageHeight > 0 && pageSize.y > maxPageHeight )
         pageSize.y = maxPageHeight;

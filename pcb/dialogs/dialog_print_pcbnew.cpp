@@ -74,23 +74,22 @@ private:
 
     wxPrintout* createPrintout( const wxString& aTitle ) override
     {
-        return new PCBNEW_PRINTOUT( m_parent->GetBoard(), *settings(),
-                                    m_parent->GetCanvas()->GetView(), aTitle );
+        return new PCBNEW_PRINTOUT( m_parent->GetBoard(), *settings(), m_parent->GetCanvas()->GetView(), aTitle );
     }
 
     PCB_BASE_EDIT_FRAME* m_parent;
-    LSEQ                 m_layerList;                // List to hold CheckListBox layer numbers
+    LSEQ                 m_layerList; // List to hold CheckListBox layer numbers
     wxMenu*              m_popMenu;
 
-    wxCheckListBox*      m_layerCheckListBox;
-    wxCheckBox*          m_checkboxMirror;
-    wxChoice*            m_drillMarksChoice;
-    wxCheckBox*          m_checkboxPagePerLayer;
-    wxCheckBox*          m_checkboxEdgesOnAllPages;
-    wxCheckBox*          m_checkAsItems;
-    wxCheckBox*          m_checkBackground;
-    wxCheckBox*          m_checkUseTheme;
-    wxChoice*            m_colorTheme;
+    wxCheckListBox* m_layerCheckListBox;
+    wxCheckBox*     m_checkboxMirror;
+    wxChoice*       m_drillMarksChoice;
+    wxCheckBox*     m_checkboxPagePerLayer;
+    wxCheckBox*     m_checkboxEdgesOnAllPages;
+    wxCheckBox*     m_checkAsItems;
+    wxCheckBox*     m_checkBackground;
+    wxCheckBox*     m_checkUseTheme;
+    wxChoice*       m_colorTheme;
 };
 
 
@@ -119,8 +118,8 @@ DIALOG_PRINT_PCBNEW::DIALOG_PRINT_PCBNEW( PCB_BASE_EDIT_FRAME* aParent, PCBNEW_P
 
     finishDialogSettings();
 
-    m_popMenu->Bind( wxEVT_COMMAND_MENU_SELECTED, wxCommandEventHandler( DIALOG_PRINT_PCBNEW::onPopUpLayers ),
-                     this, ID_SELECT_FIRST, ID_SELECT_LAST );
+    m_popMenu->Bind( wxEVT_COMMAND_MENU_SELECTED, wxCommandEventHandler( DIALOG_PRINT_PCBNEW::onPopUpLayers ), this,
+                     ID_SELECT_FIRST, ID_SELECT_LAST );
 
     m_outputMode->Bind( wxEVT_COMMAND_CHOICE_SELECTED, &DIALOG_PRINT_PCBNEW::onColorModeClicked, this );
 }
@@ -128,8 +127,8 @@ DIALOG_PRINT_PCBNEW::DIALOG_PRINT_PCBNEW( PCB_BASE_EDIT_FRAME* aParent, PCBNEW_P
 
 DIALOG_PRINT_PCBNEW::~DIALOG_PRINT_PCBNEW()
 {
-    m_popMenu->Unbind( wxEVT_COMMAND_MENU_SELECTED, wxCommandEventHandler( DIALOG_PRINT_PCBNEW::onPopUpLayers ),
-                       this, ID_SELECT_FIRST, ID_SELECT_LAST );
+    m_popMenu->Unbind( wxEVT_COMMAND_MENU_SELECTED, wxCommandEventHandler( DIALOG_PRINT_PCBNEW::onPopUpLayers ), this,
+                       ID_SELECT_FIRST, ID_SELECT_LAST );
 
     m_outputMode->Unbind( wxEVT_COMMAND_CHOICE_SELECTED, &DIALOG_PRINT_PCBNEW::onColorModeClicked, this );
 }
@@ -165,8 +164,8 @@ bool DIALOG_PRINT_PCBNEW::TransferDataToWindow()
 
     m_colorTheme->Clear();
 
-    int width    = 0;
-    int height   = 0;
+    int width = 0;
+    int height = 0;
     int minwidth = width;
 
     wxString target = cfg->m_Printing.use_theme ? cfg->m_Printing.color_theme : cfg->m_ColorTheme;
@@ -188,7 +187,7 @@ bool DIALOG_PRINT_PCBNEW::TransferDataToWindow()
     onColorModeClicked( dummy );
 
     // Options to plot pads and vias holes
-    m_drillMarksChoice->SetSelection( (int)settings()->m_DrillMarks );
+    m_drillMarksChoice->SetSelection( (int) settings()->m_DrillMarks );
 
     // Print all layers one one page or separately
     m_checkboxPagePerLayer->SetValue( settings()->m_Pagination == PCBNEW_PRINTOUT_SETTINGS::LAYER_PER_PAGE );
@@ -208,13 +207,13 @@ void DIALOG_PRINT_PCBNEW::createExtraOptions()
     int             rows = optionsSizer->GetEffectiveRowsCount();
 
     m_checkAsItems = new wxCheckBox( box, wxID_ANY, _( "Print according to objects tab of appearance manager" ) );
-    optionsSizer->Add( m_checkAsItems, wxGBPosition( rows++, 0 ), wxGBSpan( 1, 2 ), wxLEFT|wxRIGHT|wxBOTTOM, 5 );
+    optionsSizer->Add( m_checkAsItems, wxGBPosition( rows++, 0 ), wxGBSpan( 1, 2 ), wxLEFT | wxRIGHT | wxBOTTOM, 5 );
 
     m_checkBackground = new wxCheckBox( box, wxID_ANY, _( "Print background color" ) );
-    optionsSizer->Add( m_checkBackground, wxGBPosition( rows++, 0 ), wxGBSpan( 1, 2 ), wxLEFT|wxRIGHT|wxBOTTOM, 5 );
+    optionsSizer->Add( m_checkBackground, wxGBPosition( rows++, 0 ), wxGBSpan( 1, 2 ), wxLEFT | wxRIGHT | wxBOTTOM, 5 );
 
     m_checkUseTheme = new wxCheckBox( box, wxID_ANY, _( "Use a different color theme for printing:" ) );
-    optionsSizer->Add( m_checkUseTheme, wxGBPosition( rows++, 0 ), wxGBSpan( 1, 2 ), wxLEFT|wxRIGHT, 5 );
+    optionsSizer->Add( m_checkUseTheme, wxGBPosition( rows++, 0 ), wxGBSpan( 1, 2 ), wxLEFT | wxRIGHT, 5 );
 
     m_checkUseTheme->Bind( wxEVT_COMMAND_CHECKBOX_CLICKED, &DIALOG_PRINT_PCBNEW::onUseThemeClicked, this );
 
@@ -227,24 +226,21 @@ void DIALOG_PRINT_PCBNEW::createExtraOptions()
     rows++;
 
     // Drill marks option
-    auto drillMarksLabel = new wxStaticText( box, wxID_ANY, _( "Drill marks:" ) );
-    std::vector<wxString> drillMarkChoices = { _( "No drill mark" ),
-                                               _( "Small mark" ),
-                                               _( "Real drill" ) };
-    m_drillMarksChoice = new wxChoice( box, wxID_ANY, wxDefaultPosition, wxDefaultSize,
-                                       drillMarkChoices.size(), drillMarkChoices.data(), 0 );
+    auto                  drillMarksLabel = new wxStaticText( box, wxID_ANY, _( "Drill marks:" ) );
+    std::vector<wxString> drillMarkChoices = { _( "No drill mark" ), _( "Small mark" ), _( "Real drill" ) };
+    m_drillMarksChoice = new wxChoice( box, wxID_ANY, wxDefaultPosition, wxDefaultSize, drillMarkChoices.size(),
+                                       drillMarkChoices.data(), 0 );
     m_drillMarksChoice->SetSelection( 0 );
 
     optionsSizer->Add( drillMarksLabel, wxGBPosition( rows, 0 ), wxGBSpan( 1, 1 ),
-                       wxALIGN_CENTER_VERTICAL|wxLEFT|wxRIGHT|wxBOTTOM, 5 );
+                       wxALIGN_CENTER_VERTICAL | wxLEFT | wxRIGHT | wxBOTTOM, 5 );
     optionsSizer->Add( m_drillMarksChoice, wxGBPosition( rows++, 1 ), wxGBSpan( 1, 1 ),
-                       wxALIGN_CENTER_VERTICAL|wxRIGHT|wxBOTTOM, 5 );
+                       wxALIGN_CENTER_VERTICAL | wxRIGHT | wxBOTTOM, 5 );
 
     // Print mirrored
     m_checkboxMirror = new wxCheckBox( box, wxID_ANY, _( "Print mirrored" ) );
 
-    optionsSizer->Add( m_checkboxMirror, wxGBPosition( rows++, 0 ), wxGBSpan( 1, 2 ),
-                       wxLEFT|wxRIGHT|wxBOTTOM, 5 );
+    optionsSizer->Add( m_checkboxMirror, wxGBPosition( rows++, 0 ), wxGBSpan( 1, 2 ), wxLEFT | wxRIGHT | wxBOTTOM, 5 );
 
     // Pagination
     m_checkboxPagePerLayer = new wxCheckBox( box, wxID_ANY, _( "Print one page per layer" ) );
@@ -253,29 +249,29 @@ void DIALOG_PRINT_PCBNEW::createExtraOptions()
 
     m_checkboxEdgesOnAllPages = new wxCheckBox( box, wxID_ANY, _( "Print board edges on all pages" ) );
 
-    optionsSizer->Add( m_checkboxPagePerLayer, wxGBPosition( rows++, 0 ), wxGBSpan( 1, 2 ), wxLEFT|wxRIGHT, 5 );
+    optionsSizer->Add( m_checkboxPagePerLayer, wxGBPosition( rows++, 0 ), wxGBSpan( 1, 2 ), wxLEFT | wxRIGHT, 5 );
     optionsSizer->Add( m_checkboxEdgesOnAllPages, wxGBPosition( rows++, 0 ), wxGBSpan( 1, 2 ), wxLEFT, 28 );
 }
 
 
 void DIALOG_PRINT_PCBNEW::createLeftPanel()
 {
-    wxStaticBox* box = new wxStaticBox( this, wxID_ANY, _( "Include Layers" ) );
+    wxStaticBox*      box = new wxStaticBox( this, wxID_ANY, _( "Include Layers" ) );
     wxStaticBoxSizer* sbLayersSizer = new wxStaticBoxSizer( box, wxVERTICAL );
 
-   	m_layerCheckListBox = new wxCheckListBox( sbLayersSizer->GetStaticBox(), wxID_ANY );
-   	m_layerCheckListBox->SetMinSize( wxSize( 180, -1 ) );
+    m_layerCheckListBox = new wxCheckListBox( sbLayersSizer->GetStaticBox(), wxID_ANY );
+    m_layerCheckListBox->SetMinSize( wxSize( 180, -1 ) );
 
-    sbLayersSizer->Add( m_layerCheckListBox, 1, wxEXPAND|wxBOTTOM|wxRIGHT, 5 );
+    sbLayersSizer->Add( m_layerCheckListBox, 1, wxEXPAND | wxBOTTOM | wxRIGHT, 5 );
 
     getMainSizer()->Insert( 0, sbLayersSizer, 1, wxEXPAND | wxALL, 5 );
 
     m_popMenu = new wxMenu();
-   	m_popMenu->Append( new wxMenuItem( m_popMenu, ID_SELECT_FAB_LAYERS,      _( "Select Fab Layers" ) ) );
-   	m_popMenu->Append( new wxMenuItem( m_popMenu, ID_SELECT_COPPER_LAYERS,   _( "Select all Copper Layers" ) ) );
-   	m_popMenu->Append( new wxMenuItem( m_popMenu, ID_DESELECT_COPPER_LAYERS, _( "Deselect all Copper Layers" ) ) );
-   	m_popMenu->Append( new wxMenuItem( m_popMenu, ID_SELECT_ALL_LAYERS,      _( "Select all Layers" ) ) );
-   	m_popMenu->Append( new wxMenuItem( m_popMenu, ID_DESELECT_ALL_LAYERS,    _( "Deselect all Layers" ) ) );
+    m_popMenu->Append( new wxMenuItem( m_popMenu, ID_SELECT_FAB_LAYERS, _( "Select Fab Layers" ) ) );
+    m_popMenu->Append( new wxMenuItem( m_popMenu, ID_SELECT_COPPER_LAYERS, _( "Select all Copper Layers" ) ) );
+    m_popMenu->Append( new wxMenuItem( m_popMenu, ID_DESELECT_COPPER_LAYERS, _( "Deselect all Copper Layers" ) ) );
+    m_popMenu->Append( new wxMenuItem( m_popMenu, ID_SELECT_ALL_LAYERS, _( "Select all Layers" ) ) );
+    m_popMenu->Append( new wxMenuItem( m_popMenu, ID_DESELECT_ALL_LAYERS, _( "Deselect all Layers" ) ) );
 
     this->Bind( wxEVT_RIGHT_DOWN,
                 [&]( wxMouseEvent& aEvent )
@@ -284,10 +280,10 @@ void DIALOG_PRINT_PCBNEW::createLeftPanel()
                 } );
 
     m_layerCheckListBox->Bind( wxEVT_RIGHT_DOWN,
-                [&]( wxMouseEvent& aEvent )
-                {
-                    this->PopupMenu( m_popMenu, aEvent.GetPosition() );
-                } );
+                               [&]( wxMouseEvent& aEvent )
+                               {
+                                   this->PopupMenu( m_popMenu, aEvent.GetPosition() );
+                               } );
 }
 
 
@@ -335,7 +331,7 @@ void DIALOG_PRINT_PCBNEW::onPopUpLayers( wxCommandEvent& event )
     case ID_SELECT_FAB_LAYERS: // Select layers usually needed to build a board
         for( unsigned i = 0; i < m_layerList.size(); i++ )
         {
-            LSET layermask( { m_layerList[ i ] } );
+            LSET layermask( { m_layerList[i] } );
 
             if( ( layermask & fab_layer_set ).any() )
                 m_layerCheckListBox->Check( i, true );
@@ -375,8 +371,7 @@ void DIALOG_PRINT_PCBNEW::onPopUpLayers( wxCommandEvent& event )
 
         break;
 
-    default:
-        break;
+    default: break;
     }
 }
 
@@ -430,10 +425,10 @@ void DIALOG_PRINT_PCBNEW::saveSettings()
     PCBNEW_SETTINGS* cfg = m_parent->GetPcbNewSettings();
 
     cfg->m_Printing.background = m_checkBackground->GetValue();
-    settings()->m_background   = cfg->m_Printing.background;
-    cfg->m_Printing.use_theme  = m_checkUseTheme->GetValue();
+    settings()->m_background = cfg->m_Printing.background;
+    cfg->m_Printing.use_theme = m_checkUseTheme->GetValue();
 
-    int sel = m_colorTheme->GetSelection();
+    int             sel = m_colorTheme->GetSelection();
     COLOR_SETTINGS* theme = nullptr;
 
     if( sel >= 0 && sel < (int) m_colorTheme->GetCount() )
@@ -475,5 +470,3 @@ int PCB_CONTROL::Print( const TOOL_EVENT& aEvent [[maybe_unused]] )
 
     return 0;
 }
-
-

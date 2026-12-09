@@ -42,7 +42,10 @@ BOOST_AUTO_TEST_CASE( EmptyTree )
     int searchMin[2] = { 0, 0 };
     int searchMax[2] = { 100, 100 };
 
-    auto visitor = []( intptr_t ) { return true; };
+    auto visitor = []( intptr_t )
+    {
+        return true;
+    };
 
     BOOST_CHECK_EQUAL( tree.Search( searchMin, searchMax, visitor ), 0 );
     BOOST_CHECK( tree.begin() == tree.end() );
@@ -63,8 +66,8 @@ BOOST_AUTO_TEST_CASE( SingleItem )
     BOOST_CHECK_EQUAL( tree.size(), 1 );
 
     // Search that overlaps
-    int sMin[2] = { 0, 0 };
-    int sMax[2] = { 15, 25 };
+    int                   sMin[2] = { 0, 0 };
+    int                   sMax[2] = { 15, 25 };
     std::vector<intptr_t> results;
 
     auto collect = [&results]( intptr_t val )
@@ -107,8 +110,8 @@ BOOST_AUTO_TEST_CASE( KnownGrid )
     BOOST_CHECK_EQUAL( tree.size(), 100 );
 
     // Search a region that should contain exactly 4 items (2x2 in top-left)
-    int sMin[2] = { 0, 0 };
-    int sMax[2] = { 19, 19 };
+    int                sMin[2] = { 0, 0 };
+    int                sMax[2] = { 19, 19 };
     std::set<intptr_t> results;
 
     auto collect = [&results]( intptr_t val )
@@ -120,10 +123,10 @@ BOOST_AUTO_TEST_CASE( KnownGrid )
     tree.Search( sMin, sMax, collect );
 
     BOOST_CHECK_EQUAL( results.size(), 4 );
-    BOOST_CHECK( results.count( 0 ) );   // (0,0)
-    BOOST_CHECK( results.count( 1 ) );   // (1,0)
-    BOOST_CHECK( results.count( 10 ) );  // (0,1)
-    BOOST_CHECK( results.count( 11 ) );  // (1,1)
+    BOOST_CHECK( results.count( 0 ) );  // (0,0)
+    BOOST_CHECK( results.count( 1 ) );  // (1,0)
+    BOOST_CHECK( results.count( 10 ) ); // (0,1)
+    BOOST_CHECK( results.count( 11 ) ); // (1,1)
 
     // Search entire region should return all 100
     results.clear();
@@ -151,8 +154,8 @@ BOOST_AUTO_TEST_CASE( PointItems )
     BOOST_CHECK_EQUAL( tree.size(), 50 );
 
     // Search a point
-    int sMin[2] = { 100, 100 };
-    int sMax[2] = { 100, 100 };
+    int                   sMin[2] = { 100, 100 };
+    int                   sMax[2] = { 100, 100 };
     std::vector<intptr_t> results;
 
     auto collect = [&results]( intptr_t val )
@@ -255,8 +258,8 @@ BOOST_AUTO_TEST_CASE( FullIteration )
 BOOST_AUTO_TEST_CASE( LargeDatasetBruteForce )
 {
     // Verify correctness against brute-force for 10K items
-    const int N = 10000;
-    std::mt19937 rng( 12345 );
+    const int                          N = 10000;
+    std::mt19937                       rng( 12345 );
     std::uniform_int_distribution<int> coordDist( -1000000, 1000000 );
     std::uniform_int_distribution<int> sizeDist( 1, 10000 );
 
@@ -267,7 +270,7 @@ BOOST_AUTO_TEST_CASE( LargeDatasetBruteForce )
         intptr_t id;
     };
 
-    std::vector<ITEM> items( N );
+    std::vector<ITEM>                       items( N );
     PACKED_RTREE<intptr_t, int, 2>::Builder builder;
     builder.Reserve( N );
 
@@ -305,8 +308,7 @@ BOOST_AUTO_TEST_CASE( LargeDatasetBruteForce )
 
         for( const ITEM& item : items )
         {
-            if( item.min[0] <= qMax[0] && item.max[0] >= qMin[0]
-                && item.min[1] <= qMax[1] && item.max[1] >= qMin[1] )
+            if( item.min[0] <= qMax[0] && item.max[0] >= qMin[0] && item.min[1] <= qMax[1] && item.max[1] >= qMin[1] )
             {
                 expected.insert( item.id );
             }
@@ -349,7 +351,7 @@ BOOST_AUTO_TEST_CASE( MemoryUsage )
     // With fanout=16, 1000 items need ~63 leaf nodes + ~5 internal nodes
     // Memory overhead should be modest relative to item storage
     BOOST_CHECK_GT( memUsage, 1000 * sizeof( intptr_t ) );
-    BOOST_CHECK_LT( memUsage, 1000 * sizeof( intptr_t ) * 5 );  // < 5x overhead
+    BOOST_CHECK_LT( memUsage, 1000 * sizeof( intptr_t ) * 5 ); // < 5x overhead
 }
 
 

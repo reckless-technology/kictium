@@ -46,10 +46,7 @@ static const std::size_t c_footprintsOnBoard = 72;
 
 struct CROSS_PROBE_SELECTION_FIXTURE
 {
-    CROSS_PROBE_SELECTION_FIXTURE()
-    {
-        KI_TEST::LoadBoard( m_settingsManager, wxS( "complex_hierarchy" ), m_board );
-    }
+    CROSS_PROBE_SELECTION_FIXTURE() { KI_TEST::LoadBoard( m_settingsManager, wxS( "complex_hierarchy" ), m_board ); }
 
     /// Build the sheet path the schematic editor cross-probes with when a sheet is clicked
     KIID_PATH SchematicPath( const KIID& aRoot, const wxString& aSheet ) const
@@ -63,12 +60,12 @@ struct CROSS_PROBE_SELECTION_FIXTURE
 
     std::size_t CountOnSheet( const KIID_PATH& aSheetPath ) const
     {
-        return static_cast<std::size_t>(
-                std::ranges::count_if( m_board->Footprints(),
-                                       [&]( const FOOTPRINT* aFootprint )
-                                       {
-                                           return aFootprint->IsWithinSchematicSheet( aSheetPath );
-                                       } ) );
+        return static_cast<std::size_t>( std::ranges::count_if( m_board->Footprints(),
+                                                                [&]( const FOOTPRINT* aFootprint )
+                                                                {
+                                                                    return aFootprint->IsWithinSchematicSheet(
+                                                                            aSheetPath );
+                                                                } ) );
     }
 
     std::vector<BOARD_ITEM*> Resolve( const SyncSelection& aRequest ) const
@@ -97,8 +94,8 @@ BOOST_AUTO_TEST_CASE( SheetSelectionFindsItsFootprints )
 BOOST_AUTO_TEST_CASE( SiblingSheetsDoNotOverlap )
 {
     // Both sheets instantiate ampli_ht.kicad_sch, so only the sheet UUID tells their symbols apart
-    KIID_PATH vertical = SchematicPath( KIID(), c_verticalSheet );
-    KIID_PATH horizontal = SchematicPath( KIID(), c_horizontalSheet );
+    KIID_PATH   vertical = SchematicPath( KIID(), c_verticalSheet );
+    KIID_PATH   horizontal = SchematicPath( KIID(), c_horizontalSheet );
     std::size_t matched = 0;
 
     for( FOOTPRINT* footprint : m_board->Footprints() )
@@ -141,7 +138,7 @@ BOOST_AUTO_TEST_CASE( RootSheetSelectsTheWholeBoard )
 
 BOOST_AUTO_TEST_CASE( PinSpecResolvesToItsPad )
 {
-    SyncSelection request;
+    SyncSelection  request;
     SelectionSpec* spec = request.add_items();
     spec->mutable_pad()->set_reference( "C4" );
     spec->mutable_pad()->set_number( "2" );

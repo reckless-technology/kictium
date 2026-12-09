@@ -66,7 +66,10 @@ public:
 private:
     friend struct DB_WORKER_CORE;
 
-    explicit DB_JOB_CONTEXT( DB_WORKER_CORE& aCore ) : m_core( aCore ) {}
+    explicit DB_JOB_CONTEXT( DB_WORKER_CORE& aCore ) :
+            m_core( aCore )
+    {
+    }
 
     bool pushBatch();
 
@@ -114,10 +117,10 @@ public:
     enum class OUTCOME
     {
         OK,
-        TIMED_OUT,   ///< no progress within the bound, so the job was abandoned
-        TOO_LATE,    ///< a slot freed with under half the bound left, so nothing was started
-        REFUSED,     ///< two abandoned jobs hold the source, or no slot freed within the bound
-        UNAVAILABLE  ///< the worker thread could not start
+        TIMED_OUT,  ///< no progress within the bound, so the job was abandoned
+        TOO_LATE,   ///< a slot freed with under half the bound left, so nothing was started
+        REFUSED,    ///< two abandoned jobs hold the source, or no slot freed within the bound
+        UNAVAILABLE ///< the worker thread could not start
     };
 
     DB_WORKER_THREAD( const DB_WORKER_THREAD& ) = delete;
@@ -142,9 +145,9 @@ public:
         auto result = std::make_shared<std::optional<R>>();
 
         auto wrapped = [job = std::move( aJob ), result]( DB_JOB_CONTEXT& aContext )
-                       {
-                           *result = job( aContext );
-                       };
+        {
+            *result = job( aContext );
+        };
 
         if( !runJob( std::move( wrapped ), aBound, aSink, false ) )
             return std::nullopt;

@@ -34,15 +34,12 @@ static std::map<JOB_PCB_RENDER::BG_STYLE, wxString> bgStyleMap = {
 };
 
 static std::map<JOB_PCB_RENDER::SIDE, wxString> sideMap = {
-    { JOB_PCB_RENDER::SIDE::BACK, _HKI( "Back" ) },
-    { JOB_PCB_RENDER::SIDE::BOTTOM, _HKI( "Bottom" ) },
-    { JOB_PCB_RENDER::SIDE::FRONT, _HKI( "Front" ) },
-    { JOB_PCB_RENDER::SIDE::LEFT, _HKI( "Left" ) },
-    { JOB_PCB_RENDER::SIDE::RIGHT, _HKI( "Right" ) },
-    { JOB_PCB_RENDER::SIDE::TOP, _HKI( "Top" ) }
+    { JOB_PCB_RENDER::SIDE::BACK, _HKI( "Back" ) },   { JOB_PCB_RENDER::SIDE::BOTTOM, _HKI( "Bottom" ) },
+    { JOB_PCB_RENDER::SIDE::FRONT, _HKI( "Front" ) }, { JOB_PCB_RENDER::SIDE::LEFT, _HKI( "Left" ) },
+    { JOB_PCB_RENDER::SIDE::RIGHT, _HKI( "Right" ) }, { JOB_PCB_RENDER::SIDE::TOP, _HKI( "Top" ) }
 };
 
-DIALOG_RENDER_JOB::DIALOG_RENDER_JOB( wxWindow* aParent, JOB_PCB_RENDER* aJob  ) :
+DIALOG_RENDER_JOB::DIALOG_RENDER_JOB( wxWindow* aParent, JOB_PCB_RENDER* aJob ) :
         DIALOG_RENDER_JOB_BASE( aParent ),
         m_job( aJob )
 {
@@ -178,8 +175,7 @@ bool DIALOG_RENDER_JOB::TransferDataFromWindow()
 
     m_job->m_lightSideElevation = m_spinCtrlLightsSideElevation->GetValue();
 
-    m_radioProjection->GetSelection() == 0 ? m_job->m_perspective = true
-                                           : m_job->m_perspective = false;
+    m_radioProjection->GetSelection() == 0 ? m_job->m_perspective = true : m_job->m_perspective = false;
 
     return true;
 }
@@ -214,9 +210,9 @@ bool DIALOG_RENDER_JOB::TransferDataToWindow()
 
     // if the values are the job constructor default, use the screen size
     // as a reasonable default
-    if (width == 0 || height == 0)
+    if( width == 0 || height == 0 )
     {
-        int disp = wxDisplay::GetFromWindow( this );
+        int    disp = wxDisplay::GetFromWindow( this );
         wxRect rect = wxDisplay( disp ).GetGeometry();
 
         if( width == 0 )

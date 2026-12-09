@@ -86,51 +86,45 @@ public:
     SCH_REFERENCE() :
             m_sheetPath()
     {
-        m_rootSymbol      = nullptr;
-        m_unit            = 0;
-        m_isNew           = false;
-        m_numRef          = 0;
-        m_flag            = 0;
-        m_sheetNum        = 0;
+        m_rootSymbol = nullptr;
+        m_unit = 0;
+        m_isNew = false;
+        m_numRef = 0;
+        m_flag = 0;
+        m_sheetNum = 0;
     }
 
     SCH_REFERENCE( SCH_SYMBOL* aSymbol, const SCH_SHEET_PATH& aSheetPath );
 
-    SCH_SYMBOL* GetSymbol() const           { return m_rootSymbol; }
+    SCH_SYMBOL* GetSymbol() const { return m_rootSymbol; }
 
-    LIB_SYMBOL* GetLibPart() const          { return m_rootSymbol->GetLibSymbolRef().get(); }
+    LIB_SYMBOL* GetLibPart() const { return m_rootSymbol->GetLibSymbolRef().get(); }
 
     const SCH_SHEET_PATH& GetSheetPath() const { return m_sheetPath; }
 
-    SCH_SHEET_PATH& GetSheetPath()             { return m_sheetPath; }
+    SCH_SHEET_PATH& GetSheetPath() { return m_sheetPath; }
 
-    int GetUnit() const                        { return m_unit; }
-    void SetUnit( int aUnit )                  { m_unit = aUnit; }
-    bool IsMultiUnit() const                   { return GetLibPart()->GetUnitCount() > 1; }
+    int  GetUnit() const { return m_unit; }
+    void SetUnit( int aUnit ) { m_unit = aUnit; }
+    bool IsMultiUnit() const { return GetLibPart()->GetUnitCount() > 1; }
 
-    const wxString GetValue() const            { return m_value; }
-    void SetValue( const wxString& aValue )    { m_value = aValue; }
+    const wxString GetValue() const { return m_value; }
+    void           SetValue( const wxString& aValue ) { m_value = aValue; }
 
-    const wxString GetFootprint() const        { return m_footprint; }
-    void SetFootprint( const wxString& aFP )   { m_footprint = aFP; }
+    const wxString GetFootprint() const { return m_footprint; }
+    void           SetFootprint( const wxString& aFP ) { m_footprint = aFP; }
 
-    void SetSheetNumber( int aSheetNumber )    { m_sheetNum = aSheetNumber; }
+    void SetSheetNumber( int aSheetNumber ) { m_sheetNum = aSheetNumber; }
 
-     /**
+    /**
      * @return the sheet path containing the symbol item
      */
-    const wxString GetPath() const
-    {
-        return m_sheetPath.PathAsString();
-    }
+    const wxString GetPath() const { return m_sheetPath.PathAsString(); }
 
     /**
      * @return the full path of the symbol item
      */
-    const wxString GetFullPath() const
-    {
-        return m_sheetPath.PathAsString() + m_symbolUuid.AsString();
-    }
+    const wxString GetFullPath() const { return m_sheetPath.PathAsString() + m_symbolUuid.AsString(); }
 
     /**
      * Compare by full path to make std::set work.
@@ -167,7 +161,7 @@ public:
     bool IsSplitNeeded() const;
     bool IsSplit() const { return !IsSplitNeeded(); }
 
-    void SetRef( const wxString& aReference ) { m_ref = aReference; }
+    void     SetRef( const wxString& aReference ) { m_ref = aReference; }
     wxString GetRef() const { return m_ref; }
 
     /// Return the reference as shown on this sheet path, with its sheet suffix.
@@ -185,7 +179,7 @@ public:
         return hasRef() ? m_refSuffix : empty;
     }
 
-    void SetRefStr( const std::string& aReference ) { m_ref = aReference; }
+    void        SetRefStr( const std::string& aReference ) { m_ref = aReference; }
     const char* GetRefStr() const { return m_ref.c_str(); }
 
     /// Return reference name with unit and sheet suffix altogether, as in U12A_M4.
@@ -261,8 +255,7 @@ public:
         // Only compare symbol and path.
         // We may have changed the unit number or the designator but
         // can still be referencing the same instance.
-        return GetSymbol() == other.GetSymbol()
-               && GetSheetPath().Path() == other.GetSheetPath().Path();
+        return GetSymbol() == other.GetSymbol() && GetSheetPath().Path() == other.GetSheetPath().Path();
     }
 
     bool IsUnitsLocked()
@@ -304,31 +297,31 @@ private:
     friend class SCH_REFERENCE_LIST;
 
     /// Symbol reference prefix, without number (for IC1, this is IC) )
-    wxString        m_ref;               // it's private, use the accessors please
-    wxString        m_refSuffix;         ///< The suffix the board reference composes with.
-    SCH_SYMBOL*     m_rootSymbol;        ///< The symbol associated the reference object.
-    VECTOR2I        m_symbolPos;         ///< The physical position of the symbol in schematic
-                                         ///< used to annotate by X or Y position
-    int             m_unit;              ///< The unit number for symbol with multiple parts
-                                         ///< per package.
-    wxString        m_value;             ///< The symbol value.
-    wxString        m_footprint;         ///< The footprint assigned.
-    SCH_SHEET_PATH  m_sheetPath;         ///< The sheet path for this reference.
-    bool            m_isNew;             ///< True if not yet annotated.
-    int             m_sheetNum;          ///< The sheet number for the reference.
-    KIID            m_symbolUuid;        ///< UUID of the symbol.
-    int             m_numRef;            ///< The numeric part of the reference designator.
-    wxString        m_numRefStr;         ///< The numeric part in original string form (may have
-                                         ///< leading zeroes).
-    int             m_flag;
+    wxString    m_ref;           // it's private, use the accessors please
+    wxString    m_refSuffix;     ///< The suffix the board reference composes with.
+    SCH_SYMBOL* m_rootSymbol;    ///< The symbol associated the reference object.
+    VECTOR2I    m_symbolPos;     ///< The physical position of the symbol in schematic
+                                 ///< used to annotate by X or Y position
+    int m_unit;                  ///< The unit number for symbol with multiple parts
+                                 ///< per package.
+    wxString       m_value;      ///< The symbol value.
+    wxString       m_footprint;  ///< The footprint assigned.
+    SCH_SHEET_PATH m_sheetPath;  ///< The sheet path for this reference.
+    bool           m_isNew;      ///< True if not yet annotated.
+    int            m_sheetNum;   ///< The sheet number for the reference.
+    KIID           m_symbolUuid; ///< UUID of the symbol.
+    int            m_numRef;     ///< The numeric part of the reference designator.
+    wxString       m_numRefStr;  ///< The numeric part in original string form (may have
+                                 ///< leading zeroes).
+    int m_flag;
 };
 
 
 /**
  * Define a standard error handler for annotation errors.
  */
-typedef std::function<void( ERCE_T aType, const wxString& aMsg, SCH_REFERENCE* aItemA,
-                            SCH_REFERENCE* aItemB )> ANNOTATION_ERROR_HANDLER;
+typedef std::function<void( ERCE_T aType, const wxString& aMsg, SCH_REFERENCE* aItemA, SCH_REFERENCE* aItemB )>
+        ANNOTATION_ERROR_HANDLER;
 
 
 /**
@@ -341,27 +334,17 @@ typedef std::function<void( ERCE_T aType, const wxString& aMsg, SCH_REFERENCE* a
 class SCH_REFERENCE_LIST
 {
 public:
-    SCH_REFERENCE_LIST()
-    {}
+    SCH_REFERENCE_LIST() {}
 
-    SCH_REFERENCE& operator[]( int aIndex )
-    {
-        return m_flatList[ aIndex ];
-    }
+    SCH_REFERENCE& operator[]( int aIndex ) { return m_flatList[aIndex]; }
 
-    const SCH_REFERENCE& operator[]( int aIndex ) const
-    {
-        return m_flatList[ aIndex ];
-    }
+    const SCH_REFERENCE& operator[]( int aIndex ) const { return m_flatList[aIndex]; }
 
-    void Clear()
-    {
-        m_flatList.clear();
-    }
+    void Clear() { m_flatList.clear(); }
 
     size_t GetCount() const { return m_flatList.size(); }
 
-    SCH_REFERENCE& GetItem( size_t aIdx ) { return m_flatList[aIdx]; }
+    SCH_REFERENCE&       GetItem( size_t aIdx ) { return m_flatList[aIdx]; }
     const SCH_REFERENCE& GetItem( size_t aIdx ) const { return m_flatList[aIdx]; }
 
     SCH_REFERENCE* FindItem( const SCH_REFERENCE& aItem );
@@ -471,12 +454,9 @@ public:
      * @param aHierarchy Optional sheet path hierarchy for resetting the references' sheet numbers
      *                   based on their sheet's place in the hierarchy. Set nullptr if not desired.
      */
-    void ReannotateByOptions( ANNOTATE_ORDER_T             aSortOption,
-                              ANNOTATE_ALGO_T              aAlgoOption,
-                              int                          aStartNumber,
-                              const SCH_REFERENCE_LIST&    aAdditionalRefs,
-                              bool                         aStartAtCurrent,
-                              SCH_SHEET_LIST*              aHierarchy );
+    void ReannotateByOptions( ANNOTATE_ORDER_T aSortOption, ANNOTATE_ALGO_T aAlgoOption, int aStartNumber,
+                              const SCH_REFERENCE_LIST& aAdditionalRefs, bool aStartAtCurrent,
+                              SCH_SHEET_LIST* aHierarchy );
 
     /**
      * Convenience function for the Paste Unique functionality.
@@ -559,10 +539,7 @@ public:
      *  - Y coordinate position.
      *  - Time stamp.
      */
-    void SortByXCoordinate()
-    {
-        sort( m_flatList.begin(), m_flatList.end(), sortByXPosition );
-    }
+    void SortByXCoordinate() { sort( m_flatList.begin(), m_flatList.end(), sortByXPosition ); }
 
     /**
      * Sort the list of references by Y position.
@@ -574,10 +551,7 @@ public:
      *  - X coordinate position.
      *  - Time stamp.
      */
-    void SortByYCoordinate()
-    {
-        sort( m_flatList.begin(), m_flatList.end(), sortByYPosition );
-    }
+    void SortByYCoordinate() { sort( m_flatList.begin(), m_flatList.end(), sortByYPosition ); }
 
     /// Like SortByXCoordinate(), with each column from bottom to top.
     void SortByXCoordinateUp() { sort( m_flatList.begin(), m_flatList.end(), sortByXPositionUp ); }
@@ -590,10 +564,7 @@ public:
      *
      * Useful to detect duplicate Time Stamps
      */
-    void SortByTimeStamp()
-    {
-        sort( m_flatList.begin(), m_flatList.end(), sortByTimeStamp );
-    }
+    void SortByTimeStamp() { sort( m_flatList.begin(), m_flatList.end(), sortByTimeStamp ); }
 
     /**
      * Sort the list of references by value.
@@ -606,10 +577,7 @@ public:
      *  - X coordinate position.
      *  - Y coordinate position.
      */
-    void SortByRefAndValue()
-    {
-        sort( m_flatList.begin(), m_flatList.end(), sortByRefAndValue );
-    }
+    void SortByRefAndValue() { sort( m_flatList.begin(), m_flatList.end(), sortByRefAndValue ); }
 
     /**
      * Sort the list of references by reference.
@@ -618,10 +586,7 @@ public:
      *  - Numeric value of reference designator.
      *  - Unit number when symbol has multiple parts.
      */
-    void SortByReferenceOnly()
-    {
-        sort( m_flatList.begin(), m_flatList.end(), sortByReferenceOnly );
-    }
+    void SortByReferenceOnly() { sort( m_flatList.begin(), m_flatList.end(), sortByReferenceOnly ); }
 
     /**
      * Sort the list by the symbol pointer.
@@ -629,10 +594,7 @@ public:
      * Because symbols are shared in complex hierarchies, this sorting can be used to coalesce symbol
      * instance changes into a single commit instead of per instances commits.
      */
-    void SortBySymbolPtr()
-    {
-        sort( m_flatList.begin(), m_flatList.end(), sortBySymbolPtr );
-    }
+    void SortBySymbolPtr() { sort( m_flatList.begin(), m_flatList.end(), sortBySymbolPtr ); }
 
     /**
      * Search the list for a symbol with a given reference, as shown with its sheet suffix.
@@ -681,7 +643,7 @@ public:
 
     std::vector<SCH_SYMBOL_INSTANCE> GetSymbolInstances() const;
 
-#if defined(DEBUG)
+#if defined( DEBUG )
     void Show( const char* aPrefix = "" );
 #endif
 
@@ -727,7 +689,7 @@ private:
 
 private:
     std::vector<SCH_REFERENCE>      m_flatList;
-    std::shared_ptr<REFDES_TRACKER> m_refDesTracker;   ///< A list of previously used reference designators.
+    std::shared_ptr<REFDES_TRACKER> m_refDesTracker; ///< A list of previously used reference designators.
 };
 
 

@@ -66,10 +66,10 @@ struct RHI_TEXTURE_UPLOAD : RHI_STAGING
  */
 inline void RhiUploadCopyStaging( RHI_STAGING& aUpload, const void* aSrc, size_t aBytes )
 {
-    auto held = std::make_shared<std::vector<uint8_t>>(
-            static_cast<const uint8_t*>( aSrc ), static_cast<const uint8_t*>( aSrc ) + aBytes );
-    aUpload.stagingData  = held->data();
-    aUpload.stagingSize  = aBytes;
+    auto held = std::make_shared<std::vector<uint8_t>>( static_cast<const uint8_t*>( aSrc ),
+                                                        static_cast<const uint8_t*>( aSrc ) + aBytes );
+    aUpload.stagingData = held->data();
+    aUpload.stagingSize = aBytes;
     aUpload.stagingOwner = std::move( held );
 }
 
@@ -81,8 +81,8 @@ template <typename T>
 inline void RhiUploadAdoptStaging( RHI_STAGING& aUpload, std::vector<T>&& aVector )
 {
     auto held = std::make_shared<std::vector<T>>( std::move( aVector ) );
-    aUpload.stagingData  = held->data();
-    aUpload.stagingSize  = held->size() * sizeof( T );
+    aUpload.stagingData = held->data();
+    aUpload.stagingSize = held->size() * sizeof( T );
     aUpload.stagingOwner = std::move( held );
 }
 
@@ -130,15 +130,8 @@ struct RHI_TEXTURE_DESTROY
 /**
  * One entry in the render thread upload queue.
  */
-using RHI_UPLOAD_COMMAND = std::variant<
-    RHI_GEOMETRY_UPLOAD,
-    RHI_TEXTURE_UPLOAD,
-    RHI_BUFFER_CREATE,
-    RHI_TEXTURE_CREATE,
-    RHI_BUFFER_DESTROY,
-    RHI_TEXTURE_DESTROY
->;
-
+using RHI_UPLOAD_COMMAND = std::variant<RHI_GEOMETRY_UPLOAD, RHI_TEXTURE_UPLOAD, RHI_BUFFER_CREATE, RHI_TEXTURE_CREATE,
+                                        RHI_BUFFER_DESTROY, RHI_TEXTURE_DESTROY>;
 
 
 #endif // RHI_UPLOAD_COMMANDS_H

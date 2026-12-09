@@ -75,8 +75,7 @@ private:
 
     bool loadProvider( int aIndex );
     void loadProviderPage( const REMOTE_PROVIDER_METADATA& aMetadata, const wxString& aAccessToken );
-    void bootstrapAuthenticatedSession( const REMOTE_PROVIDER_METADATA& aMetadata,
-                                        const wxString& aAccessToken );
+    void bootstrapAuthenticatedSession( const REMOTE_PROVIDER_METADATA& aMetadata, const wxString& aAccessToken );
     void showMessage( const wxString& aMessage );
     void onKicadMessage( const wxString& aMessage );
     void handleRpcMessage( const nlohmann::json& aMessage );
@@ -85,55 +84,51 @@ private:
                        nlohmann::json aParameters = nlohmann::json::object() );
     void sendRpcError( const wxString& aCommand, int aResponseTo, const wxString& aErrorCode,
                        const wxString& aErrorMessage );
-    void sendRpcNotification( const wxString& aCommand,
-                              nlohmann::json aParameters = nlohmann::json::object() );
+    void sendRpcNotification( const wxString& aCommand, nlohmann::json aParameters = nlohmann::json::object() );
     void sendRpcEnvelope( nlohmann::json aEnvelope );
 
-    bool startInteractiveLogin( const REMOTE_PROVIDER_ENTRY& aProvider,
-                                const REMOTE_PROVIDER_METADATA& aMetadata, wxString& aError );
+    bool startInteractiveLogin( const REMOTE_PROVIDER_ENTRY& aProvider, const REMOTE_PROVIDER_METADATA& aMetadata,
+                                wxString& aError );
     bool signOutProvider( const REMOTE_PROVIDER_ENTRY& aProvider, wxString& aError );
     std::optional<OAUTH_TOKEN_SET> loadTokens( const REMOTE_PROVIDER_ENTRY& aProvider ) const;
-    wxString loadAccessToken( const REMOTE_PROVIDER_ENTRY& aProvider );
-    wxFileName cookieFilePath( const wxString& aProviderId ) const;
-    void clearCookies( bool aDeleteSavedCookieFile = true );
+    wxString                       loadAccessToken( const REMOTE_PROVIDER_ENTRY& aProvider );
+    wxFileName                     cookieFilePath( const wxString& aProviderId ) const;
+    void                           clearCookies( bool aDeleteSavedCookieFile = true );
 
-    bool receiveComponent( const nlohmann::json& aParams, const std::vector<uint8_t>& aPayload,
-                           bool aPlaceSymbol, wxString& aError );
-    bool receiveFootprint( const nlohmann::json& aParams, const std::vector<uint8_t>& aPayload,
-                           wxString& aError, LIB_ID* aOutLibId = nullptr );
-    bool receiveSymbol( const nlohmann::json& aParams, const std::vector<uint8_t>& aPayload,
-                        wxString& aError,
+    bool receiveComponent( const nlohmann::json& aParams, const std::vector<uint8_t>& aPayload, bool aPlaceSymbol,
+                           wxString& aError );
+    bool receiveFootprint( const nlohmann::json& aParams, const std::vector<uint8_t>& aPayload, wxString& aError,
+                           LIB_ID* aOutLibId = nullptr );
+    bool receiveSymbol( const nlohmann::json& aParams, const std::vector<uint8_t>& aPayload, wxString& aError,
                         const std::vector<LIB_ID>& aFootprintLinks = {} );
-    bool receive3DModel( const nlohmann::json& aParams, const std::vector<uint8_t>& aPayload,
-                         wxString& aError );
-    bool receiveSPICEModel( const nlohmann::json& aParams, const std::vector<uint8_t>& aPayload,
-                            wxString& aError );
+    bool receive3DModel( const nlohmann::json& aParams, const std::vector<uint8_t>& aPayload, wxString& aError );
+    bool receiveSPICEModel( const nlohmann::json& aParams, const std::vector<uint8_t>& aPayload, wxString& aError );
     bool receiveComponentManifest( const nlohmann::json& aParams, bool aPlaceSymbol, wxString& aError );
 
     wxString sanitizeForScript( const std::string& aJson ) const;
-    bool decodeBase64Payload( const std::string& aMessage, std::vector<uint8_t>& aOutPayload,
-                              wxString& aError ) const;
+    bool decodeBase64Payload( const std::string& aMessage, std::vector<uint8_t>& aOutPayload, wxString& aError ) const;
     bool decompressIfNeeded( const std::string& aCompression, const std::vector<uint8_t>& aInput,
                              std::vector<uint8_t>& aOutput, wxString& aError ) const;
+
 private:
-    SCH_EDIT_FRAME*                          m_frame;
-    wxChoice*                                m_dataSourceChoice;
-    BITMAP_BUTTON*                           m_configButton;
-    BITMAP_BUTTON*                           m_refreshButton;
-    WEBVIEW_PANEL*                           m_webView;
-    std::vector<REMOTE_PROVIDER_ENTRY>       m_providerEntries;
-    int                                      m_selectedProviderIndex;
-    REMOTE_PROVIDER_METADATA                 m_selectedProviderMetadata;
-    bool                                     m_hasSelectedProviderMetadata;
-    KIID                                     m_sessionId;
-    int                                      m_messageIdCounter;
-    bool                                     m_pendingHandshake;
-    REMOTE_PROVIDER_CLIENT                   m_providerClient;
-    SECURE_TOKEN_STORE                       m_tokenStore;
-    std::unique_ptr<OAUTH_LOOPBACK_SERVER>   m_oauthLoopbackServer;
-    REMOTE_PROVIDER_OAUTH_SERVER_METADATA    m_pendingOAuthMetadata;
-    OAUTH_SESSION                            m_pendingOAuthSession;
-    wxString                                 m_pendingProviderId;
+    SCH_EDIT_FRAME*                        m_frame;
+    wxChoice*                              m_dataSourceChoice;
+    BITMAP_BUTTON*                         m_configButton;
+    BITMAP_BUTTON*                         m_refreshButton;
+    WEBVIEW_PANEL*                         m_webView;
+    std::vector<REMOTE_PROVIDER_ENTRY>     m_providerEntries;
+    int                                    m_selectedProviderIndex;
+    REMOTE_PROVIDER_METADATA               m_selectedProviderMetadata;
+    bool                                   m_hasSelectedProviderMetadata;
+    KIID                                   m_sessionId;
+    int                                    m_messageIdCounter;
+    bool                                   m_pendingHandshake;
+    REMOTE_PROVIDER_CLIENT                 m_providerClient;
+    SECURE_TOKEN_STORE                     m_tokenStore;
+    std::unique_ptr<OAUTH_LOOPBACK_SERVER> m_oauthLoopbackServer;
+    REMOTE_PROVIDER_OAUTH_SERVER_METADATA  m_pendingOAuthMetadata;
+    OAUTH_SESSION                          m_pendingOAuthSession;
+    wxString                               m_pendingProviderId;
 };
 
 #endif // PANEL_REMOTE_SYMBOL_H

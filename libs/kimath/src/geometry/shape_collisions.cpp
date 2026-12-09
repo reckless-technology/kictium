@@ -23,7 +23,7 @@
 #include <cmath>
 #include <limits>
 
-#include <geometry/seg.h>                         // for SEG
+#include <geometry/seg.h> // for SEG
 #include <geometry/segment_index.h>
 #include <geometry/shape.h>
 #include <geometry/shape_arc.h>
@@ -39,14 +39,14 @@
 typedef VECTOR2I::extended_type ecoord;
 
 
-static inline bool Collide( const SHAPE_CIRCLE& aA, const SHAPE_CIRCLE& aB, int aClearance,
-                            int* aActual, VECTOR2I* aLocation, VECTOR2I* aMTV )
+static inline bool Collide( const SHAPE_CIRCLE& aA, const SHAPE_CIRCLE& aB, int aClearance, int* aActual,
+                            VECTOR2I* aLocation, VECTOR2I* aMTV )
 {
     ecoord min_dist = aClearance + aA.GetRadius() + aB.GetRadius();
     ecoord min_dist_sq = min_dist * min_dist;
 
     const VECTOR2I delta = aB.GetCenter() - aA.GetCenter();
-    ecoord dist_sq = delta.SquaredEuclideanNorm();
+    ecoord         dist_sq = delta.SquaredEuclideanNorm();
 
     if( dist_sq == 0 || dist_sq < min_dist_sq )
     {
@@ -57,7 +57,7 @@ static inline bool Collide( const SHAPE_CIRCLE& aA, const SHAPE_CIRCLE& aB, int 
             *aLocation = ( aA.GetCenter() + aB.GetCenter() ) / 2;
 
         if( aMTV )
-            *aMTV = delta.Resize( min_dist - sqrt( dist_sq ) + 3 );  // fixme: apparent rounding error
+            *aMTV = delta.Resize( min_dist - sqrt( dist_sq ) + 3 ); // fixme: apparent rounding error
 
         return true;
     }
@@ -66,8 +66,8 @@ static inline bool Collide( const SHAPE_CIRCLE& aA, const SHAPE_CIRCLE& aB, int 
 }
 
 
-static inline bool Collide( const SHAPE_RECT& aA, const SHAPE_CIRCLE& aB, int aClearance,
-                            int* aActual, VECTOR2I* aLocation, VECTOR2I* aMTV )
+static inline bool Collide( const SHAPE_RECT& aA, const SHAPE_CIRCLE& aB, int aClearance, int* aActual,
+                            VECTOR2I* aLocation, VECTOR2I* aMTV )
 {
     if( aA.GetRadius() > 0 )
     {
@@ -85,20 +85,14 @@ static inline bool Collide( const SHAPE_RECT& aA, const SHAPE_CIRCLE& aB, int aC
     const int      min_dist = aClearance + r;
     const ecoord   min_dist_sq = SEG::Square( min_dist );
 
-    const VECTOR2I vts[] =
-    {
-        VECTOR2I( p0.x,          p0.y ),
-        VECTOR2I( p0.x,          p0.y + size.y ),
-        VECTOR2I( p0.x + size.x, p0.y + size.y ),
-        VECTOR2I( p0.x + size.x, p0.y ),
-        VECTOR2I( p0.x,          p0.y )
-    };
+    const VECTOR2I vts[] = { VECTOR2I( p0.x, p0.y ), VECTOR2I( p0.x, p0.y + size.y ),
+                             VECTOR2I( p0.x + size.x, p0.y + size.y ), VECTOR2I( p0.x + size.x, p0.y ),
+                             VECTOR2I( p0.x, p0.y ) };
 
     ecoord   nearest_side_dist_sq = VECTOR2I::ECOORD_MAX;
     VECTOR2I nearest;
 
-    bool inside = c.x >= p0.x && c.x <= ( p0.x + size.x )
-                  && c.y >= p0.y && c.y <= ( p0.y + size.y );
+    bool inside = c.x >= p0.x && c.x <= ( p0.x + size.x ) && c.y >= p0.y && c.y <= ( p0.y + size.y );
 
     // If we're not looking for MTV or actual, short-circuit once we find a hard collision
     if( inside && !aActual && !aLocation && !aMTV )
@@ -106,10 +100,10 @@ static inline bool Collide( const SHAPE_RECT& aA, const SHAPE_CIRCLE& aB, int aC
 
     for( int i = 0; i < 4; i++ )
     {
-        const SEG side( vts[i], vts[ i + 1] );
+        const SEG side( vts[i], vts[i + 1] );
 
         VECTOR2I pn = side.NearestPoint( c );
-        ecoord side_dist_sq = ( pn - c ).SquaredEuclideanNorm();
+        ecoord   side_dist_sq = ( pn - c ).SquaredEuclideanNorm();
 
         if( side_dist_sq < nearest_side_dist_sq )
         {
@@ -235,13 +229,13 @@ static inline bool collideEllipseVsSegments( const SHAPE_ELLIPSE& aA, const Segm
 }
 
 
-static inline bool Collide( const SHAPE_CIRCLE& aA, const SHAPE_LINE_CHAIN_BASE& aB,
-                            int aClearance, int* aActual, VECTOR2I* aLocation, VECTOR2I* aMTV )
+static inline bool Collide( const SHAPE_CIRCLE& aA, const SHAPE_LINE_CHAIN_BASE& aB, int aClearance, int* aActual,
+                            VECTOR2I* aLocation, VECTOR2I* aMTV )
 {
-    int closest_dist = std::numeric_limits<int>::max();
-    int closest_mtv_dist = std::numeric_limits<int>::max();
+    int      closest_dist = std::numeric_limits<int>::max();
+    int      closest_mtv_dist = std::numeric_limits<int>::max();
     VECTOR2I nearest;
-    int closest_mtv_seg = -1;
+    int      closest_mtv_seg = -1;
 
     if( aB.IsClosed() && aB.PointInside( aA.GetCenter() ) )
     {
@@ -252,7 +246,7 @@ static inline bool Collide( const SHAPE_CIRCLE& aA, const SHAPE_LINE_CHAIN_BASE&
         {
             for( size_t s = 0; s < aB.GetSegmentCount(); s++ )
             {
-                int dist = aB.GetSegment(s).Distance( aA.GetCenter() );
+                int dist = aB.GetSegment( s ).Distance( aA.GetCenter() );
 
                 if( dist < closest_mtv_dist )
                 {
@@ -261,17 +255,15 @@ static inline bool Collide( const SHAPE_CIRCLE& aA, const SHAPE_LINE_CHAIN_BASE&
                 }
             }
         }
-
     }
     else
     {
         for( size_t s = 0; s < aB.GetSegmentCount(); s++ )
         {
-            int collision_dist = 0;
+            int      collision_dist = 0;
             VECTOR2I pn;
 
-            if( aA.Collide( aB.GetSegment( s ), aClearance,
-                            aActual || aLocation ? &collision_dist : nullptr,
+            if( aA.Collide( aB.GetSegment( s ), aClearance, aActual || aLocation ? &collision_dist : nullptr,
                             aLocation ? &pn : nullptr ) )
             {
                 if( collision_dist < closest_dist )
@@ -301,13 +293,13 @@ static inline bool Collide( const SHAPE_CIRCLE& aA, const SHAPE_LINE_CHAIN_BASE&
         if( aMTV )
         {
             SHAPE_CIRCLE cmoved( aA );
-            VECTOR2I f_total( 0, 0 );
+            VECTOR2I     f_total( 0, 0 );
 
             VECTOR2I f;
 
-            if (closest_mtv_seg >= 0)
+            if( closest_mtv_seg >= 0 )
             {
-                SEG cs = aB.GetSegment( closest_mtv_seg );
+                SEG      cs = aB.GetSegment( closest_mtv_seg );
                 VECTOR2I np = cs.NearestPoint( aA.GetCenter() );
                 f = ( np - aA.GetCenter() ) + ( np - aA.GetCenter() ).Resize( aA.GetRadius() );
             }
@@ -332,13 +324,13 @@ static inline bool Collide( const SHAPE_CIRCLE& aA, const SHAPE_LINE_CHAIN_BASE&
 }
 
 
-static inline bool Collide( const SHAPE_CIRCLE& aA, const SHAPE_SEGMENT& aSeg, int aClearance,
-                            int* aActual, VECTOR2I* aLocation, VECTOR2I* aMTV )
+static inline bool Collide( const SHAPE_CIRCLE& aA, const SHAPE_SEGMENT& aSeg, int aClearance, int* aActual,
+                            VECTOR2I* aLocation, VECTOR2I* aMTV )
 {
     if( aA.Collide( aSeg.GetSeg(), aClearance + aSeg.GetWidth() / 2, aActual, aLocation ) )
     {
         if( aMTV )
-            *aMTV = -pushoutForce( aA, aSeg.GetSeg(), aClearance + aSeg.GetWidth() / 2);
+            *aMTV = -pushoutForce( aA, aSeg.GetSeg(), aClearance + aSeg.GetWidth() / 2 );
 
         if( aActual )
             *aActual = std::max( 0, *aActual - aSeg.GetWidth() / 2 );
@@ -350,14 +342,13 @@ static inline bool Collide( const SHAPE_CIRCLE& aA, const SHAPE_SEGMENT& aSeg, i
 }
 
 
-static inline bool Collide( const SHAPE_LINE_CHAIN_BASE& aA, const SHAPE_LINE_CHAIN_BASE& aB,
-                            int aClearance, int* aActual, VECTOR2I* aLocation, VECTOR2I* aMTV [[maybe_unused]] )
+static inline bool Collide( const SHAPE_LINE_CHAIN_BASE& aA, const SHAPE_LINE_CHAIN_BASE& aB, int aClearance,
+                            int* aActual, VECTOR2I* aLocation, VECTOR2I* aMTV [[maybe_unused]] )
 {
-    wxASSERT_MSG( !aMTV, wxString::Format( wxT( "MTV not implemented for %s : %s collisions" ),
-                                           aA.TypeName(),
+    wxASSERT_MSG( !aMTV, wxString::Format( wxT( "MTV not implemented for %s : %s collisions" ), aA.TypeName(),
                                            aB.TypeName() ) );
 
-    int closest_dist = std::numeric_limits<int>::max();
+    int      closest_dist = std::numeric_limits<int>::max();
     VECTOR2I nearest;
 
     if( aB.IsClosed() && aA.GetPointCount() > 0 && aB.PointInside( aA.GetPoint( 0 ) ) )
@@ -377,8 +368,7 @@ static inline bool Collide( const SHAPE_LINE_CHAIN_BASE& aA, const SHAPE_LINE_CH
 
         for( size_t ii = 0; ii < aA.GetSegmentCount(); ii++ )
         {
-            if( aA.Type() != SH_LINE_CHAIN
-                || !static_cast<const SHAPE_LINE_CHAIN*>( &aA )->IsArcSegment( ii ) )
+            if( aA.Type() != SH_LINE_CHAIN || !static_cast<const SHAPE_LINE_CHAIN*>( &aA )->IsArcSegment( ii ) )
             {
                 a_segs.push_back( aA.GetSegment( ii ) );
             }
@@ -386,8 +376,7 @@ static inline bool Collide( const SHAPE_LINE_CHAIN_BASE& aA, const SHAPE_LINE_CH
 
         for( size_t ii = 0; ii < aB.GetSegmentCount(); ii++ )
         {
-            if( aB.Type() != SH_LINE_CHAIN
-                || !static_cast<const SHAPE_LINE_CHAIN*>( &aB )->IsArcSegment( ii ) )
+            if( aB.Type() != SH_LINE_CHAIN || !static_cast<const SHAPE_LINE_CHAIN*>( &aB )->IsArcSegment( ii ) )
             {
                 b_segs.push_back( aB.GetSegment( ii ) );
             }
@@ -397,8 +386,7 @@ static inline bool Collide( const SHAPE_LINE_CHAIN_BASE& aA, const SHAPE_LINE_CH
         // dense checks bound index build cost where nearly every pair is a candidate anyway
         const bool    need_output = aActual || aLocation;
         const int64_t pair_count = static_cast<int64_t>( a_segs.size() ) * b_segs.size();
-        auto dense_candidates = [&]( const std::vector<SEG>& aQueries,
-                                     const std::vector<SEG>& aIndexed )
+        auto          dense_candidates = [&]( const std::vector<SEG>& aQueries, const std::vector<SEG>& aIndexed )
         {
             int indexed_min_x = std::numeric_limits<int>::max();
             int indexed_min_y = std::numeric_limits<int>::max();
@@ -418,14 +406,12 @@ static inline bool Collide( const SHAPE_LINE_CHAIN_BASE& aA, const SHAPE_LINE_CH
             const int64_t min_y = static_cast<int64_t>( std::min( query.A.y, query.B.y ) ) - aClearance;
             const int64_t max_x = static_cast<int64_t>( std::max( query.A.x, query.B.x ) ) + aClearance;
             const int64_t max_y = static_cast<int64_t>( std::max( query.A.y, query.B.y ) ) + aClearance;
-            return min_x <= indexed_min_x && min_y <= indexed_min_y && max_x >= indexed_max_x
-                   && max_y >= indexed_max_y;
+            return min_x <= indexed_min_x && min_y <= indexed_min_y && max_x >= indexed_max_x && max_y >= indexed_max_y;
         };
 
         if( !need_output )
         {
-            bool use_index = aClearance >= 0 && std::min( a_segs.size(), b_segs.size() ) >= 64
-                             && pair_count >= 4096;
+            bool use_index = aClearance >= 0 && std::min( a_segs.size(), b_segs.size() ) >= 64 && pair_count >= 4096;
 
             if( use_index )
             {
@@ -526,8 +512,8 @@ static inline bool Collide( const SHAPE_LINE_CHAIN_BASE& aA, const SHAPE_LINE_CH
             std::sort( a_segs.begin(), a_segs.end(), seg_sort );
             std::sort( b_segs.begin(), b_segs.end(), seg_sort );
 
-            const bool use_index = aClearance >= 0 && a_segs.size() >= 32 && b_segs.size() >= 64
-                                   && pair_count >= 4096 && !dense_candidates( a_segs, b_segs );
+            const bool use_index = aClearance >= 0 && a_segs.size() >= 32 && b_segs.size() >= 64 && pair_count >= 4096
+                                   && !dense_candidates( a_segs, b_segs );
 
             if( use_index )
             {
@@ -628,19 +614,17 @@ static inline bool Collide( const SHAPE_LINE_CHAIN_BASE& aA, const SHAPE_LINE_CH
         }
     }
 
-    if( (!aActual && !aLocation ) || closest_dist > 0 )
+    if( ( !aActual && !aLocation ) || closest_dist > 0 )
     {
-        std::vector<const SHAPE_LINE_CHAIN*> chains = {
-            dynamic_cast<const SHAPE_LINE_CHAIN*>( &aA ),
-            dynamic_cast<const SHAPE_LINE_CHAIN*>( &aB )
-        };
+        std::vector<const SHAPE_LINE_CHAIN*> chains = { dynamic_cast<const SHAPE_LINE_CHAIN*>( &aA ),
+                                                        dynamic_cast<const SHAPE_LINE_CHAIN*>( &aB ) };
 
         std::vector<const SHAPE*> shapes = { &aA, &aB };
 
         for( int ii = 0; ii < 2; ii++ )
         {
             const SHAPE_LINE_CHAIN* chain = chains[ii];
-            const SHAPE* other = shapes[( ii + 1 ) % 2];
+            const SHAPE*            other = shapes[( ii + 1 ) % 2];
 
             if( !chain )
                 continue;
@@ -670,17 +654,16 @@ static inline bool Collide( const SHAPE_LINE_CHAIN_BASE& aA, const SHAPE_LINE_CH
 }
 
 
-static inline bool Collide( const SHAPE_RECT& aA, const SHAPE_LINE_CHAIN_BASE& aB, int aClearance,
-                            int* aActual, VECTOR2I* aLocation, VECTOR2I* aMTV )
+static inline bool Collide( const SHAPE_RECT& aA, const SHAPE_LINE_CHAIN_BASE& aB, int aClearance, int* aActual,
+                            VECTOR2I* aLocation, VECTOR2I* aMTV )
 {
     if( aA.GetRadius() > 0 )
         return Collide( aA.Outline(), aB, aClearance, aActual, aLocation, aMTV );
 
-    wxASSERT_MSG( !aMTV, wxString::Format( wxT( "MTV not implemented for %s : %s collisions" ),
-                                           aA.TypeName(),
+    wxASSERT_MSG( !aMTV, wxString::Format( wxT( "MTV not implemented for %s : %s collisions" ), aA.TypeName(),
                                            aB.TypeName() ) );
 
-    int closest_dist = std::numeric_limits<int>::max();
+    int      closest_dist = std::numeric_limits<int>::max();
     VECTOR2I nearest;
 
     if( aB.IsClosed() && aB.PointInside( aA.Centre() ) )
@@ -692,11 +675,10 @@ static inline bool Collide( const SHAPE_RECT& aA, const SHAPE_LINE_CHAIN_BASE& a
     {
         for( size_t s = 0; s < aB.GetSegmentCount(); s++ )
         {
-            int collision_dist = 0;
+            int      collision_dist = 0;
             VECTOR2I pn;
 
-            if( aA.Collide( aB.GetSegment( s ), aClearance,
-                            aActual || aLocation ? &collision_dist : nullptr,
+            if( aA.Collide( aB.GetSegment( s ), aClearance, aActual || aLocation ? &collision_dist : nullptr,
                             aLocation ? &pn : nullptr ) )
             {
                 if( collision_dist < closest_dist )
@@ -730,11 +712,10 @@ static inline bool Collide( const SHAPE_RECT& aA, const SHAPE_LINE_CHAIN_BASE& a
 }
 
 
-static inline bool Collide( const SHAPE_SEGMENT& aA, const SHAPE_SEGMENT& aB, int aClearance,
-                            int* aActual, VECTOR2I* aLocation, VECTOR2I* aMTV [[maybe_unused]] )
+static inline bool Collide( const SHAPE_SEGMENT& aA, const SHAPE_SEGMENT& aB, int aClearance, int* aActual,
+                            VECTOR2I* aLocation, VECTOR2I* aMTV [[maybe_unused]] )
 {
-    wxASSERT_MSG( !aMTV, wxString::Format( wxT( "MTV not implemented for %s : %s collisions" ),
-                                           aA.TypeName(),
+    wxASSERT_MSG( !aMTV, wxString::Format( wxT( "MTV not implemented for %s : %s collisions" ), aA.TypeName(),
                                            aB.TypeName() ) );
 
     bool rv = aA.Collide( aB.GetSeg(), aClearance + aB.GetWidth() / 2, aActual, aLocation );
@@ -746,11 +727,10 @@ static inline bool Collide( const SHAPE_SEGMENT& aA, const SHAPE_SEGMENT& aB, in
 }
 
 
-static inline bool Collide( const SHAPE_LINE_CHAIN_BASE& aA, const SHAPE_SEGMENT& aB,
-                            int aClearance, int* aActual, VECTOR2I* aLocation, VECTOR2I* aMTV [[maybe_unused]] )
+static inline bool Collide( const SHAPE_LINE_CHAIN_BASE& aA, const SHAPE_SEGMENT& aB, int aClearance, int* aActual,
+                            VECTOR2I* aLocation, VECTOR2I* aMTV [[maybe_unused]] )
 {
-    wxASSERT_MSG( !aMTV, wxString::Format( wxT( "MTV not implemented for %s : %s collisions" ),
-                                           aA.TypeName(),
+    wxASSERT_MSG( !aMTV, wxString::Format( wxT( "MTV not implemented for %s : %s collisions" ), aA.TypeName(),
                                            aB.TypeName() ) );
 
     bool rv = aA.Collide( aB.GetSeg(), aClearance + aB.GetWidth() / 2, aActual, aLocation );
@@ -762,14 +742,13 @@ static inline bool Collide( const SHAPE_LINE_CHAIN_BASE& aA, const SHAPE_SEGMENT
 }
 
 
-static inline bool Collide( const SHAPE_RECT& aA, const SHAPE_SEGMENT& aB, int aClearance,
-                            int* aActual, VECTOR2I* aLocation, VECTOR2I* aMTV )
+static inline bool Collide( const SHAPE_RECT& aA, const SHAPE_SEGMENT& aB, int aClearance, int* aActual,
+                            VECTOR2I* aLocation, VECTOR2I* aMTV )
 {
     if( aA.GetRadius() > 0 )
         return Collide( aA.Outline(), aB, aClearance, aActual, aLocation, aMTV );
 
-    wxASSERT_MSG( !aMTV, wxString::Format( wxT( "MTV not implemented for %s : %s collisions" ),
-                                           aA.TypeName(),
+    wxASSERT_MSG( !aMTV, wxString::Format( wxT( "MTV not implemented for %s : %s collisions" ), aA.TypeName(),
                                            aB.TypeName() ) );
 
     bool rv = aA.Collide( aB.GetSeg(), aClearance + aB.GetWidth() / 2, aActual, aLocation );
@@ -781,8 +760,8 @@ static inline bool Collide( const SHAPE_RECT& aA, const SHAPE_SEGMENT& aB, int a
 }
 
 
-static inline bool Collide( const SHAPE_RECT& aA, const SHAPE_RECT& aB, int aClearance,
-                            int* aActual, VECTOR2I* aLocation, VECTOR2I* aMTV )
+static inline bool Collide( const SHAPE_RECT& aA, const SHAPE_RECT& aB, int aClearance, int* aActual,
+                            VECTOR2I* aLocation, VECTOR2I* aMTV )
 {
     if( aClearance || aActual || aLocation || aMTV || aA.GetRadius() > 0 || aB.GetRadius() > 0 )
     {
@@ -798,16 +777,16 @@ static inline bool Collide( const SHAPE_RECT& aA, const SHAPE_RECT& aB, int aCle
 }
 
 
-static inline bool Collide( const SHAPE_ARC& aA, const SHAPE_CIRCLE& aB, int aClearance,
-                            int* aActual, VECTOR2I* aLocation, VECTOR2I* aMTV )
+static inline bool Collide( const SHAPE_ARC& aA, const SHAPE_CIRCLE& aB, int aClearance, int* aActual,
+                            VECTOR2I* aLocation, VECTOR2I* aMTV )
 {
     if( aA.IsEffectiveLine() )
     {
         SHAPE_SEGMENT tmp( aA.GetP0(), aA.GetP1(), aA.GetWidth() );
-        bool retval = Collide( aB, tmp, aClearance, aActual, aLocation, aMTV );
+        bool          retval = Collide( aB, tmp, aClearance, aActual, aLocation, aMTV );
 
         if( retval && aMTV )
-            *aMTV = - *aMTV;
+            *aMTV = -*aMTV;
 
         return retval;
     }
@@ -837,11 +816,10 @@ static inline bool Collide( const SHAPE_ARC& aA, const SHAPE_CIRCLE& aB, int aCl
 }
 
 
-static inline bool Collide( const SHAPE_ARC& aA, const SHAPE_LINE_CHAIN& aB, int aClearance,
-                            int* aActual, VECTOR2I* aLocation, VECTOR2I* aMTV [[maybe_unused]] )
+static inline bool Collide( const SHAPE_ARC& aA, const SHAPE_LINE_CHAIN& aB, int aClearance, int* aActual,
+                            VECTOR2I* aLocation, VECTOR2I* aMTV [[maybe_unused]] )
 {
-    wxASSERT_MSG( !aMTV, wxString::Format( wxT( "MTV not implemented for %s : %s collisions" ),
-                                           aA.TypeName(),
+    wxASSERT_MSG( !aMTV, wxString::Format( wxT( "MTV not implemented for %s : %s collisions" ), aA.TypeName(),
                                            aB.TypeName() ) );
 
     int      closest_dist = std::numeric_limits<int>::max();
@@ -863,8 +841,7 @@ static inline bool Collide( const SHAPE_ARC& aA, const SHAPE_LINE_CHAIN& aB, int
             if( aB.IsArcSegment( i ) )
                 continue;
 
-            if( aA.Collide( aB.GetSegment( i ), aClearance,
-                            aActual || aLocation ? &collision_dist : nullptr,
+            if( aA.Collide( aB.GetSegment( i ), aClearance, aActual || aLocation ? &collision_dist : nullptr,
                             aLocation ? &pn : nullptr ) )
             {
                 if( collision_dist < closest_dist )
@@ -922,8 +899,8 @@ static inline bool Collide( const SHAPE_ARC& aA, const SHAPE_LINE_CHAIN& aB, int
 }
 
 
-static inline bool Collide( const SHAPE_ARC& aA, const SHAPE_RECT& aB, int aClearance,
-                            int* aActual, VECTOR2I* aLocation, VECTOR2I* aMTV )
+static inline bool Collide( const SHAPE_ARC& aA, const SHAPE_RECT& aB, int aClearance, int* aActual,
+                            VECTOR2I* aLocation, VECTOR2I* aMTV )
 {
     if( aB.GetRadius() > 0 )
         return Collide( aA, aB.Outline(), aClearance, aActual, aLocation, aMTV );
@@ -931,10 +908,10 @@ static inline bool Collide( const SHAPE_ARC& aA, const SHAPE_RECT& aB, int aClea
     if( aA.IsEffectiveLine() )
     {
         SHAPE_SEGMENT tmp( aA.GetP0(), aA.GetP1(), aA.GetWidth() );
-        bool retval = Collide( aB, tmp, aClearance, aActual, aLocation, aMTV );
+        bool          retval = Collide( aB, tmp, aClearance, aActual, aLocation, aMTV );
 
         if( retval && aMTV )
-            *aMTV = - *aMTV;
+            *aMTV = -*aMTV;
 
         return retval;
     }
@@ -964,11 +941,10 @@ static inline bool Collide( const SHAPE_ARC& aA, const SHAPE_RECT& aB, int aClea
 }
 
 
-static inline bool Collide( const SHAPE_ARC& aA, const SHAPE_SEGMENT& aB, int aClearance,
-                            int* aActual, VECTOR2I* aLocation, VECTOR2I* aMTV )
+static inline bool Collide( const SHAPE_ARC& aA, const SHAPE_SEGMENT& aB, int aClearance, int* aActual,
+                            VECTOR2I* aLocation, VECTOR2I* aMTV )
 {
-    wxASSERT_MSG( !aMTV, wxString::Format( wxT( "MTV not implemented for %s : %s collisions" ),
-                                           aA.TypeName(),
+    wxASSERT_MSG( !aMTV, wxString::Format( wxT( "MTV not implemented for %s : %s collisions" ), aA.TypeName(),
                                            aB.TypeName() ) );
 
     // If the arc radius is too large, it is effectively a line segment
@@ -987,8 +963,8 @@ static inline bool Collide( const SHAPE_ARC& aA, const SHAPE_SEGMENT& aB, int aC
 }
 
 
-static inline bool Collide( const SHAPE_ARC& aA, const SHAPE_LINE_CHAIN_BASE& aB, int aClearance,
-                            int* aActual, VECTOR2I* aLocation, VECTOR2I* aMTV )
+static inline bool Collide( const SHAPE_ARC& aA, const SHAPE_LINE_CHAIN_BASE& aB, int aClearance, int* aActual,
+                            VECTOR2I* aLocation, VECTOR2I* aMTV )
 {
     // If the arc radius is too large, it is effectively a line segment
     if( aA.IsEffectiveLine() )
@@ -997,8 +973,7 @@ static inline bool Collide( const SHAPE_ARC& aA, const SHAPE_LINE_CHAIN_BASE& aB
         return Collide( aB, tmp, aClearance, aActual, aLocation, aMTV );
     }
 
-    wxASSERT_MSG( !aMTV, wxString::Format( wxT( "MTV not implemented for %s : %s collisions" ),
-                                           aA.TypeName(),
+    wxASSERT_MSG( !aMTV, wxString::Format( wxT( "MTV not implemented for %s : %s collisions" ), aA.TypeName(),
                                            aB.TypeName() ) );
 
     int      closest_dist = std::numeric_limits<int>::max();
@@ -1012,8 +987,8 @@ static inline bool Collide( const SHAPE_ARC& aA, const SHAPE_LINE_CHAIN_BASE& aB
     else
     {
         const BOX2I arc_bbox = aA.BBox( aClearance );
-        const bool near_full_circle = ( aA.GetP0() - aA.GetP1() ).SquaredEuclideanNorm() < SEG::Square( aClearance )
-                                      && aA.GetCentralAngle().AsDegrees() > 180.0;
+        const bool  near_full_circle = ( aA.GetP0() - aA.GetP1() ).SquaredEuclideanNorm() < SEG::Square( aClearance )
+                                       && aA.GetCentralAngle().AsDegrees() > 180.0;
 
         for( size_t i = 0; i < aB.GetSegmentCount(); i++ )
         {
@@ -1032,8 +1007,7 @@ static inline bool Collide( const SHAPE_ARC& aA, const SHAPE_LINE_CHAIN_BASE& aB
             int      collision_dist = 0;
             VECTOR2I pn;
 
-            if( aA.Collide( segment, aClearance,
-                            aActual || aLocation ? &collision_dist : nullptr,
+            if( aA.Collide( segment, aClearance, aActual || aLocation ? &collision_dist : nullptr,
                             aLocation ? &pn : nullptr ) )
             {
                 if( collision_dist < closest_dist )
@@ -1067,16 +1041,16 @@ static inline bool Collide( const SHAPE_ARC& aA, const SHAPE_LINE_CHAIN_BASE& aB
 }
 
 
-static inline bool Collide( const SHAPE_ARC& aA, const SHAPE_ARC& aB, int aClearance,
-                            int* aActual, VECTOR2I* aLocation, VECTOR2I* aMTV )
+static inline bool Collide( const SHAPE_ARC& aA, const SHAPE_ARC& aB, int aClearance, int* aActual, VECTOR2I* aLocation,
+                            VECTOR2I* aMTV )
 {
     if( aA.IsEffectiveLine() )
     {
         SHAPE_SEGMENT tmp( aA.GetP0(), aA.GetP1(), aA.GetWidth() );
-        bool retval = Collide( aB, tmp, aClearance, aActual, aLocation, aMTV );
+        bool          retval = Collide( aB, tmp, aClearance, aActual, aLocation, aMTV );
 
         if( retval && aMTV )
-            *aMTV = - *aMTV;
+            *aMTV = -*aMTV;
 
         return retval;
     }
@@ -1112,25 +1086,25 @@ static inline bool Collide( const SHAPE_ARC& aA, const SHAPE_ARC& aB, int aClear
 }
 
 
-template<class T_a, class T_b>
-inline bool CollCase( const SHAPE* aA, const SHAPE* aB, int aClearance, int* aActual,
-                      VECTOR2I* aLocation, VECTOR2I* aMTV )
+template <class T_a, class T_b>
+inline bool CollCase( const SHAPE* aA, const SHAPE* aB, int aClearance, int* aActual, VECTOR2I* aLocation,
+                      VECTOR2I* aMTV )
 
 {
-    return Collide( *static_cast<const T_a*>( aA ), *static_cast<const T_b*>( aB ),
-                    aClearance, aActual, aLocation, aMTV);
+    return Collide( *static_cast<const T_a*>( aA ), *static_cast<const T_b*>( aB ), aClearance, aActual, aLocation,
+                    aMTV );
 }
 
 
-template<class T_a, class T_b>
-inline bool CollCaseReversed ( const SHAPE* aA, const SHAPE* aB, int aClearance, int* aActual,
-                               VECTOR2I* aLocation, VECTOR2I* aMTV )
+template <class T_a, class T_b>
+inline bool CollCaseReversed( const SHAPE* aA, const SHAPE* aB, int aClearance, int* aActual, VECTOR2I* aLocation,
+                              VECTOR2I* aMTV )
 {
-    bool rv = Collide( *static_cast<const T_b*>( aB ), *static_cast<const T_a*>( aA ),
-                       aClearance, aActual, aLocation, aMTV);
+    bool rv = Collide( *static_cast<const T_b*>( aB ), *static_cast<const T_a*>( aA ), aClearance, aActual, aLocation,
+                       aMTV );
 
-    if( rv && aMTV)
-        *aMTV = -  *aMTV;
+    if( rv && aMTV )
+        *aMTV = -*aMTV;
 
     return rv;
 }
@@ -1264,8 +1238,8 @@ static inline bool Collide( const SHAPE_ELLIPSE& aA, const SHAPE_ELLIPSE& aB, in
 }
 
 
-static bool collideSingleShapes( const SHAPE* aA, const SHAPE* aB, int aClearance, int* aActual,
-                                 VECTOR2I* aLocation, VECTOR2I* aMTV )
+static bool collideSingleShapes( const SHAPE* aA, const SHAPE* aB, int aClearance, int* aActual, VECTOR2I* aLocation,
+                                 VECTOR2I* aMTV )
 {
     if( aA->Type() == SH_POLY_SET )
     {
@@ -1284,83 +1258,68 @@ static bool collideSingleShapes( const SHAPE* aA, const SHAPE* aB, int aClearanc
 
     switch( aA->Type() )
     {
-    case SH_NULL:
-        return false;
+    case SH_NULL: return false;
 
     case SH_RECT:
         switch( aB->Type() )
         {
-        case SH_RECT:
-            return CollCase<SHAPE_RECT, SHAPE_RECT>( aA, aB, aClearance, aActual, aLocation, aMTV );
+        case SH_RECT: return CollCase<SHAPE_RECT, SHAPE_RECT>( aA, aB, aClearance, aActual, aLocation, aMTV );
 
-        case SH_CIRCLE:
-            return CollCase<SHAPE_RECT, SHAPE_CIRCLE>( aA, aB, aClearance, aActual, aLocation, aMTV );
+        case SH_CIRCLE: return CollCase<SHAPE_RECT, SHAPE_CIRCLE>( aA, aB, aClearance, aActual, aLocation, aMTV );
 
         case SH_LINE_CHAIN:
             return CollCase<SHAPE_RECT, SHAPE_LINE_CHAIN>( aA, aB, aClearance, aActual, aLocation, aMTV );
 
-        case SH_SEGMENT:
-            return CollCase<SHAPE_RECT, SHAPE_SEGMENT>( aA, aB, aClearance, aActual, aLocation, aMTV );
+        case SH_SEGMENT: return CollCase<SHAPE_RECT, SHAPE_SEGMENT>( aA, aB, aClearance, aActual, aLocation, aMTV );
 
         case SH_SIMPLE:
         case SH_POLY_SET_TRIANGLE:
             return CollCase<SHAPE_RECT, SHAPE_LINE_CHAIN_BASE>( aA, aB, aClearance, aActual, aLocation, aMTV );
 
-        case SH_ARC:
-            return CollCaseReversed<SHAPE_RECT, SHAPE_ARC>( aA, aB, aClearance, aActual, aLocation, aMTV );
+        case SH_ARC: return CollCaseReversed<SHAPE_RECT, SHAPE_ARC>( aA, aB, aClearance, aActual, aLocation, aMTV );
 
         case SH_ELLIPSE:
             return CollCaseReversed<SHAPE_RECT, SHAPE_ELLIPSE>( aA, aB, aClearance, aActual, aLocation, aMTV );
 
-        case SH_NULL:
-            return false;
+        case SH_NULL: return false;
 
-        default:
-            break;
+        default: break;
         }
         break;
 
     case SH_CIRCLE:
         switch( aB->Type() )
         {
-        case SH_RECT:
-            return CollCaseReversed<SHAPE_CIRCLE, SHAPE_RECT>( aA, aB, aClearance, aActual, aLocation, aMTV );
+        case SH_RECT: return CollCaseReversed<SHAPE_CIRCLE, SHAPE_RECT>( aA, aB, aClearance, aActual, aLocation, aMTV );
 
-        case SH_CIRCLE:
-            return CollCase<SHAPE_CIRCLE, SHAPE_CIRCLE>( aA, aB, aClearance, aActual, aLocation, aMTV );
+        case SH_CIRCLE: return CollCase<SHAPE_CIRCLE, SHAPE_CIRCLE>( aA, aB, aClearance, aActual, aLocation, aMTV );
 
         case SH_LINE_CHAIN:
             return CollCase<SHAPE_CIRCLE, SHAPE_LINE_CHAIN>( aA, aB, aClearance, aActual, aLocation, aMTV );
 
-        case SH_SEGMENT:
-            return CollCase<SHAPE_CIRCLE, SHAPE_SEGMENT>( aA, aB, aClearance, aActual, aLocation, aMTV );
+        case SH_SEGMENT: return CollCase<SHAPE_CIRCLE, SHAPE_SEGMENT>( aA, aB, aClearance, aActual, aLocation, aMTV );
 
         case SH_SIMPLE:
         case SH_POLY_SET_TRIANGLE:
             return CollCase<SHAPE_CIRCLE, SHAPE_LINE_CHAIN_BASE>( aA, aB, aClearance, aActual, aLocation, aMTV );
 
-        case SH_ARC:
-            return CollCaseReversed<SHAPE_CIRCLE, SHAPE_ARC>( aA, aB, aClearance, aActual, aLocation, aMTV );
+        case SH_ARC: return CollCaseReversed<SHAPE_CIRCLE, SHAPE_ARC>( aA, aB, aClearance, aActual, aLocation, aMTV );
 
         case SH_ELLIPSE:
             return CollCaseReversed<SHAPE_CIRCLE, SHAPE_ELLIPSE>( aA, aB, aClearance, aActual, aLocation, aMTV );
 
-        case SH_NULL:
-            return false;
+        case SH_NULL: return false;
 
-        default:
-            break;
+        default: break;
         }
         break;
 
     case SH_LINE_CHAIN:
         switch( aB->Type() )
         {
-        case SH_RECT:
-            return CollCase<SHAPE_RECT, SHAPE_LINE_CHAIN>( aB, aA, aClearance, aActual, aLocation, aMTV );
+        case SH_RECT: return CollCase<SHAPE_RECT, SHAPE_LINE_CHAIN>( aB, aA, aClearance, aActual, aLocation, aMTV );
 
-        case SH_CIRCLE:
-            return CollCase<SHAPE_CIRCLE, SHAPE_LINE_CHAIN>( aB, aA, aClearance, aActual, aLocation, aMTV );
+        case SH_CIRCLE: return CollCase<SHAPE_CIRCLE, SHAPE_LINE_CHAIN>( aB, aA, aClearance, aActual, aLocation, aMTV );
 
         case SH_LINE_CHAIN:
             return CollCase<SHAPE_LINE_CHAIN, SHAPE_LINE_CHAIN>( aA, aB, aClearance, aActual, aLocation, aMTV );
@@ -1378,19 +1337,16 @@ static bool collideSingleShapes( const SHAPE* aA, const SHAPE* aB, int aClearanc
         case SH_ELLIPSE:
             return CollCaseReversed<SHAPE_LINE_CHAIN, SHAPE_ELLIPSE>( aA, aB, aClearance, aActual, aLocation, aMTV );
 
-        case SH_NULL:
-            return false;
+        case SH_NULL: return false;
 
-        default:
-            break;
+        default: break;
         }
         break;
 
     case SH_SEGMENT:
         switch( aB->Type() )
         {
-        case SH_RECT:
-            return CollCase<SHAPE_RECT, SHAPE_SEGMENT>( aB, aA, aClearance, aActual, aLocation, aMTV );
+        case SH_RECT: return CollCase<SHAPE_RECT, SHAPE_SEGMENT>( aB, aA, aClearance, aActual, aLocation, aMTV );
 
         case SH_CIRCLE:
             return CollCaseReversed<SHAPE_SEGMENT, SHAPE_CIRCLE>( aA, aB, aClearance, aActual, aLocation, aMTV );
@@ -1398,24 +1354,20 @@ static bool collideSingleShapes( const SHAPE* aA, const SHAPE* aB, int aClearanc
         case SH_LINE_CHAIN:
             return CollCase<SHAPE_LINE_CHAIN, SHAPE_SEGMENT>( aB, aA, aClearance, aActual, aLocation, aMTV );
 
-        case SH_SEGMENT:
-            return CollCase<SHAPE_SEGMENT, SHAPE_SEGMENT>( aA, aB, aClearance, aActual, aLocation, aMTV );
+        case SH_SEGMENT: return CollCase<SHAPE_SEGMENT, SHAPE_SEGMENT>( aA, aB, aClearance, aActual, aLocation, aMTV );
 
         case SH_SIMPLE:
         case SH_POLY_SET_TRIANGLE:
             return CollCase<SHAPE_LINE_CHAIN_BASE, SHAPE_SEGMENT>( aB, aA, aClearance, aActual, aLocation, aMTV );
 
-        case SH_ARC:
-            return CollCaseReversed<SHAPE_SEGMENT, SHAPE_ARC>( aA, aB, aClearance, aActual, aLocation, aMTV );
+        case SH_ARC: return CollCaseReversed<SHAPE_SEGMENT, SHAPE_ARC>( aA, aB, aClearance, aActual, aLocation, aMTV );
 
         case SH_ELLIPSE:
             return CollCaseReversed<SHAPE_SEGMENT, SHAPE_ELLIPSE>( aA, aB, aClearance, aActual, aLocation, aMTV );
 
-        case SH_NULL:
-            return false;
+        case SH_NULL: return false;
 
-        default:
-            break;
+        default: break;
         }
         break;
 
@@ -1437,7 +1389,8 @@ static bool collideSingleShapes( const SHAPE* aA, const SHAPE* aB, int aClearanc
 
         case SH_SIMPLE:
         case SH_POLY_SET_TRIANGLE:
-            return CollCase<SHAPE_LINE_CHAIN_BASE, SHAPE_LINE_CHAIN_BASE>( aA, aB, aClearance, aActual, aLocation, aMTV );
+            return CollCase<SHAPE_LINE_CHAIN_BASE, SHAPE_LINE_CHAIN_BASE>( aA, aB, aClearance, aActual, aLocation,
+                                                                           aMTV );
 
         case SH_ARC:
             return CollCaseReversed<SHAPE_LINE_CHAIN_BASE, SHAPE_ARC>( aA, aB, aClearance, aActual, aLocation, aMTV );
@@ -1446,35 +1399,29 @@ static bool collideSingleShapes( const SHAPE* aA, const SHAPE* aB, int aClearanc
             return CollCaseReversed<SHAPE_LINE_CHAIN_BASE, SHAPE_ELLIPSE>( aA, aB, aClearance, aActual, aLocation,
                                                                            aMTV );
 
-        case SH_NULL:
-            return false;
+        case SH_NULL: return false;
 
-        default:
-            break;
+        default: break;
         }
         break;
 
     case SH_ARC:
         switch( aB->Type() )
         {
-        case SH_RECT:
-            return CollCase<SHAPE_ARC, SHAPE_RECT>( aA, aB, aClearance, aActual, aLocation, aMTV );
+        case SH_RECT: return CollCase<SHAPE_ARC, SHAPE_RECT>( aA, aB, aClearance, aActual, aLocation, aMTV );
 
-        case SH_CIRCLE:
-            return CollCase<SHAPE_ARC, SHAPE_CIRCLE>( aA, aB, aClearance, aActual, aLocation, aMTV );
+        case SH_CIRCLE: return CollCase<SHAPE_ARC, SHAPE_CIRCLE>( aA, aB, aClearance, aActual, aLocation, aMTV );
 
         case SH_LINE_CHAIN:
             return CollCase<SHAPE_ARC, SHAPE_LINE_CHAIN>( aA, aB, aClearance, aActual, aLocation, aMTV );
 
-        case SH_SEGMENT:
-            return CollCase<SHAPE_ARC, SHAPE_SEGMENT>( aA, aB, aClearance, aActual, aLocation, aMTV );
+        case SH_SEGMENT: return CollCase<SHAPE_ARC, SHAPE_SEGMENT>( aA, aB, aClearance, aActual, aLocation, aMTV );
 
         case SH_SIMPLE:
         case SH_POLY_SET_TRIANGLE:
             return CollCase<SHAPE_ARC, SHAPE_LINE_CHAIN_BASE>( aA, aB, aClearance, aActual, aLocation, aMTV );
 
-        case SH_ARC:
-            return CollCase<SHAPE_ARC, SHAPE_ARC>( aA, aB, aClearance, aActual, aLocation, aMTV );
+        case SH_ARC: return CollCase<SHAPE_ARC, SHAPE_ARC>( aA, aB, aClearance, aActual, aLocation, aMTV );
 
         case SH_ELLIPSE:
             return CollCaseReversed<SHAPE_ARC, SHAPE_ELLIPSE>( aA, aB, aClearance, aActual, aLocation, aMTV );
@@ -1505,76 +1452,68 @@ static bool collideSingleShapes( const SHAPE* aA, const SHAPE* aB, int aClearanc
 
         case SH_ELLIPSE: return CollCase<SHAPE_ELLIPSE, SHAPE_ELLIPSE>( aA, aB, aClearance, aActual, aLocation, aMTV );
 
-        case SH_NULL:
-            return false;
+        case SH_NULL: return false;
 
-        default:
-            break;
+        default: break;
         }
         break;
 
-    default:
-        break;
+    default: break;
     }
 
-    wxFAIL_MSG( wxString::Format( wxT( "Unsupported collision: %s with %s" ),
-                                  SHAPE_TYPE_asString( aA->Type() ),
+    wxFAIL_MSG( wxString::Format( wxT( "Unsupported collision: %s with %s" ), SHAPE_TYPE_asString( aA->Type() ),
                                   SHAPE_TYPE_asString( aB->Type() ) ) );
 
     return false;
 }
 
-static bool collideShapes( const SHAPE* aA, const SHAPE* aB, int aClearance, int* aActual,
-                           VECTOR2I* aLocation, VECTOR2I* aMTV )
+static bool collideShapes( const SHAPE* aA, const SHAPE* aB, int aClearance, int* aActual, VECTOR2I* aLocation,
+                           VECTOR2I* aMTV )
 {
-    int currentActual = std::numeric_limits<int>::max();
+    int      currentActual = std::numeric_limits<int>::max();
     VECTOR2I currentLocation;
-    VECTOR2I currentMTV(0, 0);
-    bool colliding = false;
+    VECTOR2I currentMTV( 0, 0 );
+    bool     colliding = false;
 
-    auto canExit =
-            [&]()
+    auto canExit = [&]()
+    {
+        if( !colliding )
+            return false;
+
+        if( aActual && currentActual > 0 )
+            return false;
+
+        if( aMTV )
+            return false;
+
+        return true;
+    };
+
+    auto collideCompoundSubshapes = [&]( const SHAPE* elemA, const SHAPE* elemB, int clearance ) -> bool
+    {
+        int      actual = 0;
+        VECTOR2I location;
+        VECTOR2I mtv;
+
+        if( collideSingleShapes( elemA, elemB, clearance, aActual || aLocation ? &actual : nullptr,
+                                 aLocation ? &location : nullptr, aMTV ? &mtv : nullptr ) )
+        {
+            if( actual < currentActual )
             {
-                if( !colliding )
-                    return false;
+                currentActual = actual;
+                currentLocation = location;
+            }
 
-                if( aActual && currentActual > 0 )
-                    return false;
-
-                if( aMTV )
-                    return false;
-
-                return true;
-            };
-
-    auto collideCompoundSubshapes =
-            [&]( const SHAPE* elemA, const SHAPE* elemB, int clearance ) -> bool
+            if( aMTV && mtv.SquaredEuclideanNorm() > currentMTV.SquaredEuclideanNorm() )
             {
-                int actual = 0;
-                VECTOR2I location;
-                VECTOR2I mtv;
+                currentMTV = mtv;
+            }
 
-                if( collideSingleShapes( elemA, elemB, clearance,
-                                         aActual || aLocation ? &actual : nullptr,
-                                         aLocation ? &location : nullptr,
-                                         aMTV ? &mtv : nullptr ) )
-                {
-                    if( actual < currentActual )
-                    {
-                        currentActual = actual;
-                        currentLocation = location;
-                    }
+            return true;
+        }
 
-                    if( aMTV && mtv.SquaredEuclideanNorm() > currentMTV.SquaredEuclideanNorm() )
-                    {
-                        currentMTV = mtv;
-                    }
-
-                    return true;
-                }
-
-                return false;
-            };
+        return false;
+    };
 
     if( aA->Type() == SH_COMPOUND && aB->Type() == SH_COMPOUND )
     {
@@ -1659,5 +1598,3 @@ bool SHAPE::Collide( const SHAPE* aShape, int aClearance, int* aActual, VECTOR2I
 {
     return collideShapes( this, aShape, aClearance, aActual, aLocation, nullptr );
 }
-
-

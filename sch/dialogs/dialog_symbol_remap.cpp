@@ -52,8 +52,8 @@
 
 
 DIALOG_SYMBOL_REMAP::DIALOG_SYMBOL_REMAP( SCH_EDIT_FRAME* aParent ) :
-    DIALOG_SYMBOL_REMAP_BASE( aParent ),
-    m_frame( aParent )
+        DIALOG_SYMBOL_REMAP_BASE( aParent ),
+        m_frame( aParent )
 {
     m_remapped = false;
 
@@ -89,7 +89,7 @@ DIALOG_SYMBOL_REMAP::DIALOG_SYMBOL_REMAP( SCH_EDIT_FRAME* aParent ) :
 
 void DIALOG_SYMBOL_REMAP::OnRemapSymbols( wxCommandEvent& aEvent [[maybe_unused]] )
 {
-    SCH_EDIT_FRAME* parent = dynamic_cast< SCH_EDIT_FRAME* >( GetParent() );
+    SCH_EDIT_FRAME* parent = dynamic_cast<SCH_EDIT_FRAME*>( GetParent() );
 
     wxCHECK_RET( parent != nullptr, "Parent window is not type SCH_EDIT_FRAME." );
 
@@ -133,7 +133,7 @@ void DIALOG_SYMBOL_REMAP::OnRemapSymbols( wxCommandEvent& aEvent [[maybe_unused]
     remapSymbolsToLibTable( m_messagePanel->Reporter() );
 
     // Remove all of the libraries from the legacy library list.
-    wxString paths;
+    wxString      paths;
     wxArrayString libNames;
 
     LEGACY_SYMBOL_LIBS::SetLibNamesAndPaths( &Prj(), paths, libNames );
@@ -147,7 +147,7 @@ void DIALOG_SYMBOL_REMAP::OnRemapSymbols( wxCommandEvent& aEvent [[maybe_unused]
 }
 
 
-size_t DIALOG_SYMBOL_REMAP::getLibsNotInGlobalSymbolLibTable( std::vector< LEGACY_SYMBOL_LIB* >& aLibs )
+size_t DIALOG_SYMBOL_REMAP::getLibsNotInGlobalSymbolLibTable( std::vector<LEGACY_SYMBOL_LIB*>& aLibs )
 {
     LIBRARY_MANAGER& mgr = Pgm().GetLibraryManager();
 
@@ -187,8 +187,8 @@ void DIALOG_SYMBOL_REMAP::createProjectSymbolLibTable( REPORTER& aReporter )
         for( LEGACY_SYMBOL_LIB* lib : libs )
         {
             wxString libName = lib->GetName();
-            int libNameInc = 1;
-            int libNameLen = libName.Length();
+            int      libNameInc = 1;
+            int      libNameLen = libName.Length();
 
             // Spaces in the file name will break the symbol name because they are not
             // quoted in the symbol library file format.
@@ -212,13 +212,11 @@ void DIALOG_SYMBOL_REMAP::createProjectSymbolLibTable( REPORTER& aReporter )
             wxFileName normalizedFn( normalizedPath );
 
             // Don't add symbol libraries that do not exist.
-            if( normalizedFn.Normalize(FN_NORMALIZE_FLAGS | wxPATH_NORM_ENV_VARS )
-                    && normalizedFn.FileExists() )
+            if( normalizedFn.Normalize( FN_NORMALIZE_FLAGS | wxPATH_NORM_ENV_VARS ) && normalizedFn.FileExists() )
             {
                 aReporter.Report( wxString::Format( _( "Adding library '%s', file '%s' to project "
                                                        "symbol library table." ),
-                                                    libName,
-                                                    normalizedPath ),
+                                                    libName, normalizedPath ),
                                   RPT_SEVERITY_INFO );
 
                 LIBRARY_TABLE_ROW& newRow = projectTable->InsertRow();
@@ -276,8 +274,8 @@ void DIALOG_SYMBOL_REMAP::remapSymbolsToLibTable( REPORTER& aReporter )
             else
             {
                 aReporter.Report( wxString::Format( _( "Symbol %s mapped to symbol library '%s'." ),
-                                            symbol->GetLibId().GetLibItemName().wx_str(),
-                                            symbol->GetLibId().GetLibNickname().wx_str() ),
+                                                    symbol->GetLibId().GetLibItemName().wx_str(),
+                                                    symbol->GetLibId().GetLibNickname().wx_str() ),
                                   RPT_SEVERITY_ACTION );
 
                 screen->SetContentModified();
@@ -293,10 +291,8 @@ void DIALOG_SYMBOL_REMAP::remapSymbolsToLibTable( REPORTER& aReporter )
 bool DIALOG_SYMBOL_REMAP::remapSymbolToLibTable( SCH_SYMBOL* aSymbol )
 {
     wxCHECK_MSG( aSymbol != nullptr, false, "Null pointer passed to remapSymbolToLibTable." );
-    wxCHECK_MSG( aSymbol->GetLibId().GetLibNickname().empty(), false,
-                 "Cannot remap symbol that is already mapped." );
-    wxCHECK_MSG( !aSymbol->GetLibId().GetLibItemName().empty(), false,
-                 "The symbol LIB_ID name is empty." );
+    wxCHECK_MSG( aSymbol->GetLibId().GetLibNickname().empty(), false, "Cannot remap symbol that is already mapped." );
+    wxCHECK_MSG( !aSymbol->GetLibId().GetLibItemName().empty(), false, "The symbol LIB_ID name is empty." );
 
     for( LEGACY_SYMBOL_LIB& lib : *PROJECT_SCH::LegacySchLibs( &Prj() ) )
     {
@@ -315,7 +311,7 @@ bool DIALOG_SYMBOL_REMAP::remapSymbolToLibTable( SCH_SYMBOL* aSymbol )
             wxString libFileName = lib.GetFullFileName();
 
             if( std::optional<wxString> nickname =
-                    PROJECT_SCH::SymbolLibAdapter( &Prj() )->FindLibraryByURI( libFileName ) )
+                        PROJECT_SCH::SymbolLibAdapter( &Prj() )->FindLibraryByURI( libFileName ) )
             {
                 LIB_ID id = aSymbol->GetLibId();
 
@@ -351,8 +347,7 @@ bool DIALOG_SYMBOL_REMAP::backupProject( REPORTER& aReporter )
     {
         if( !destFileName.Mkdir() )
         {
-            errorMsg.Printf( _( "Cannot create project remap back up folder '%s'." ),
-                             destFileName.GetPath() );
+            errorMsg.Printf( _( "Cannot create project remap back up folder '%s'." ), destFileName.GetPath() );
 
             KICAD_MESSAGE_DIALOG dlg( this, errorMsg, _( "Backup Error" ),
                                       wxYES_NO | wxCENTRE | wxRESIZE_BORDER | wxICON_QUESTION );
@@ -377,16 +372,14 @@ bool DIALOG_SYMBOL_REMAP::backupProject( REPORTER& aReporter )
         destFileName.AppendDir( backupFolder );
         destFileName.SetName( destFileName.GetName() + timeStamp );
 
-        aReporter.Report( wxString::Format( _( "Backing up file '%s' to '%s'." ),
-                                            srcFileName.GetFullPath(),
+        aReporter.Report( wxString::Format( _( "Backing up file '%s' to '%s'." ), srcFileName.GetFullPath(),
                                             destFileName.GetFullPath() ),
                           RPT_SEVERITY_INFO );
 
         if( wxFileName::Exists( srcFileName.GetFullPath() )
-                && !wxCopyFile( srcFileName.GetFullPath(), destFileName.GetFullPath() ) )
+            && !wxCopyFile( srcFileName.GetFullPath(), destFileName.GetFullPath() ) )
         {
-            errorMsg += wxString::Format( _( "Failed to back up file '%s'.\n" ),
-                                          srcFileName.GetFullPath() );
+            errorMsg += wxString::Format( _( "Failed to back up file '%s'.\n" ), srcFileName.GetFullPath() );
         }
 
         // Back up the schematic files.
@@ -411,24 +404,20 @@ bool DIALOG_SYMBOL_REMAP::backupProject( REPORTER& aReporter )
                 destFileName.AppendDir( backupFolder );
             }
 
-            aReporter.Report( wxString::Format( _( "Backing up file '%s' to '%s'." ),
-                                                screen->GetFileName(),
+            aReporter.Report( wxString::Format( _( "Backing up file '%s' to '%s'." ), screen->GetFileName(),
                                                 destFileName.GetFullPath() ),
                               RPT_SEVERITY_INFO );
 
-            if( !destFileName.DirExists()
-             && !destFileName.Mkdir( wxS_DIR_DEFAULT, wxPATH_MKDIR_FULL ) )
+            if( !destFileName.DirExists() && !destFileName.Mkdir( wxS_DIR_DEFAULT, wxPATH_MKDIR_FULL ) )
             {
-                errorMsg += wxString::Format( _( "Failed to create backup folder '%s'.\n" ),
-                                              destFileName.GetPath() );
+                errorMsg += wxString::Format( _( "Failed to create backup folder '%s'.\n" ), destFileName.GetPath() );
                 continue;
             }
 
             if( wxFileName::Exists( screen->GetFileName() )
-                    && !wxCopyFile( screen->GetFileName(), destFileName.GetFullPath() ) )
+                && !wxCopyFile( screen->GetFileName(), destFileName.GetFullPath() ) )
             {
-                errorMsg += wxString::Format( _( "Failed to back up file '%s'.\n" ),
-                                              screen->GetFileName() );
+                errorMsg += wxString::Format( _( "Failed to back up file '%s'.\n" ), screen->GetFileName() );
             }
         }
 
@@ -437,16 +426,14 @@ bool DIALOG_SYMBOL_REMAP::backupProject( REPORTER& aReporter )
         destFileName.SetName( destFileName.GetName() + timeStamp );
         destFileName.AppendDir( backupFolder );
 
-        aReporter.Report( wxString::Format( _( "Backing up file '%s' to '%s'." ),
-                                            Prj().GetProjectFullName(),
+        aReporter.Report( wxString::Format( _( "Backing up file '%s' to '%s'." ), Prj().GetProjectFullName(),
                                             destFileName.GetFullPath() ),
                           RPT_SEVERITY_INFO );
 
         if( wxFileName::Exists( Prj().GetProjectFullName() )
-                && !wxCopyFile( Prj().GetProjectFullName(), destFileName.GetFullPath() ) )
+            && !wxCopyFile( Prj().GetProjectFullName(), destFileName.GetFullPath() ) )
         {
-            errorMsg += wxString::Format( _( "Failed to back up file '%s'.\n" ),
-                                          Prj().GetProjectFullName() );
+            errorMsg += wxString::Format( _( "Failed to back up file '%s'.\n" ), Prj().GetProjectFullName() );
         }
 
         // Back up the cache library.
@@ -458,16 +445,13 @@ bool DIALOG_SYMBOL_REMAP::backupProject( REPORTER& aReporter )
         destFileName.SetName( destFileName.GetName() + timeStamp );
         destFileName.AppendDir( backupFolder );
 
-        aReporter.Report( wxString::Format( _( "Backing up file '%s' to '%s'." ),
-                                            srcFileName.GetFullPath(),
+        aReporter.Report( wxString::Format( _( "Backing up file '%s' to '%s'." ), srcFileName.GetFullPath(),
                                             destFileName.GetFullPath() ),
                           RPT_SEVERITY_INFO );
 
-        if( srcFileName.Exists()
-                && !wxCopyFile( srcFileName.GetFullPath(), destFileName.GetFullPath() ) )
+        if( srcFileName.Exists() && !wxCopyFile( srcFileName.GetFullPath(), destFileName.GetFullPath() ) )
         {
-            errorMsg += wxString::Format( _( "Failed to back up file '%s'.\n" ),
-                                          srcFileName.GetFullPath() );
+            errorMsg += wxString::Format( _( "Failed to back up file '%s'.\n" ), srcFileName.GetFullPath() );
         }
 
         // Back up the old (2007) cache library.
@@ -479,55 +463,45 @@ bool DIALOG_SYMBOL_REMAP::backupProject( REPORTER& aReporter )
         destFileName.SetName( destFileName.GetName() + timeStamp );
         destFileName.AppendDir( backupFolder );
 
-        aReporter.Report( wxString::Format( _( "Backing up file '%s' to '%s'." ),
-                                            srcFileName.GetFullPath(),
+        aReporter.Report( wxString::Format( _( "Backing up file '%s' to '%s'." ), srcFileName.GetFullPath(),
                                             destFileName.GetFullPath() ),
                           RPT_SEVERITY_INFO );
 
-        if( srcFileName.Exists()
-                && !wxCopyFile( srcFileName.GetFullPath(), destFileName.GetFullPath() ) )
+        if( srcFileName.Exists() && !wxCopyFile( srcFileName.GetFullPath(), destFileName.GetFullPath() ) )
         {
-            errorMsg += wxString::Format( _( "Failed to back up file '%s'.\n" ),
-                                          srcFileName.GetFullPath() );
+            errorMsg += wxString::Format( _( "Failed to back up file '%s'.\n" ), srcFileName.GetFullPath() );
         }
 
         // Back up the rescue symbol library if it exists.
         srcFileName.SetName( Prj().GetProjectName() + wxS( "-rescue" ) );
         destFileName.SetName( srcFileName.GetName() + timeStamp );
 
-        aReporter.Report( wxString::Format( _( "Backing up file '%s' to '%s'." ),
-                                            srcFileName.GetFullPath(),
+        aReporter.Report( wxString::Format( _( "Backing up file '%s' to '%s'." ), srcFileName.GetFullPath(),
                                             destFileName.GetFullPath() ),
                           RPT_SEVERITY_INFO );
 
-        if( srcFileName.Exists()
-                && !wxCopyFile( srcFileName.GetFullPath(), destFileName.GetFullPath() ) )
+        if( srcFileName.Exists() && !wxCopyFile( srcFileName.GetFullPath(), destFileName.GetFullPath() ) )
         {
-            errorMsg += wxString::Format( _( "Failed to back up file '%s'.\n" ),
-                                          srcFileName.GetFullPath() );
+            errorMsg += wxString::Format( _( "Failed to back up file '%s'.\n" ), srcFileName.GetFullPath() );
         }
 
         // Back up the rescue symbol library document file if it exists.
         srcFileName.SetExt( FILEEXT::LegacySymbolDocumentFileExtension );
         destFileName.SetExt( srcFileName.GetExt() );
 
-        aReporter.Report( wxString::Format( _( "Backing up file '%s' to '%s'." ),
-                                            srcFileName.GetFullPath(),
+        aReporter.Report( wxString::Format( _( "Backing up file '%s' to '%s'." ), srcFileName.GetFullPath(),
                                             destFileName.GetFullPath() ),
                           RPT_SEVERITY_INFO );
 
-        if( srcFileName.Exists()
-                && !wxCopyFile( srcFileName.GetFullPath(), destFileName.GetFullPath() ) )
+        if( srcFileName.Exists() && !wxCopyFile( srcFileName.GetFullPath(), destFileName.GetFullPath() ) )
         {
-            errorMsg += wxString::Format( _( "Failed to back up file '%s'.\n" ),
-                                          srcFileName.GetFullPath() );
+            errorMsg += wxString::Format( _( "Failed to back up file '%s'.\n" ), srcFileName.GetFullPath() );
         }
     }
 
     if( !errorMsg.IsEmpty() )
     {
-        KICAD_MESSAGE_DIALOG dlg( this, _( "Some of the project files could not be backed up." ),
-                                  _( "Backup Error" ),
+        KICAD_MESSAGE_DIALOG dlg( this, _( "Some of the project files could not be backed up." ), _( "Backup Error" ),
                                   wxYES_NO | wxCENTRE | wxRESIZE_BORDER | wxICON_QUESTION );
         errorMsg.Trim();
         dlg.SetExtendedMessage( errorMsg );

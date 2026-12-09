@@ -37,7 +37,8 @@
 #include "pns_diff_pair.h"
 #include "pns_debug_decorator.h"
 
-namespace PNS {
+namespace PNS
+{
 
 class ROUTER;
 
@@ -123,11 +124,11 @@ private:
 
     void meanderSegment( const SEG& aBase );
 
-//    void addMeander ( PNS_MEANDER *aM );
-//    void addCorner ( const VECTOR2I& aP );
+    //    void addMeander ( PNS_MEANDER *aM );
+    //    void addCorner ( const VECTOR2I& aP );
 
     const SEG baselineSegment( const DIFF_PAIR::COUPLED_SEGMENTS& aCoupledSegs );
-    bool pairOrientation( const DIFF_PAIR::COUPLED_SEGMENTS& aPair );
+    bool      pairOrientation( const DIFF_PAIR::COUPLED_SEGMENTS& aPair );
 
     void setWorld( NODE* aWorld );
     void release();
@@ -144,15 +145,15 @@ private:
     /// Current world state.
     NODE* m_currentNode;
 
-    DIFF_PAIR m_originPair;
+    DIFF_PAIR                       m_originPair;
     DIFF_PAIR::COUPLED_SEGMENTS_VEC m_coupledSegments;
 
-    LINE m_currentTraceN, m_currentTraceP;
+    LINE     m_currentTraceN, m_currentTraceP;
     ITEM_SET m_tunedPath, m_tunedPathP, m_tunedPathN;
 
     SHAPE_LINE_CHAIN m_finalShapeP, m_finalShapeN;
-    MEANDERED_LINE m_result;
-    LINKED_ITEM* m_initialSegment;
+    MEANDERED_LINE   m_result;
+    LINKED_ITEM*     m_initialSegment;
 
     long long int m_lastLength;
     int64_t       m_lastDelay;
@@ -165,6 +166,6 @@ private:
     NETCLASS* m_netClass;
 };
 
-}
+} // namespace PNS
 
-#endif    // __PNS_DP_MEANDER_PLACER_H
+#endif // __PNS_DP_MEANDER_PLACER_H

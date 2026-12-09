@@ -119,31 +119,22 @@ void PADS_PCB_CONVERTER::SetupLayers( const std::vector<PADS_IO::LAYER_INFO>& aP
 {
     m_layerMapper.SetCopperLayerCount( aPadsLayerCount );
 
-    auto convertLayerType =
-            []( PADS_IO::PADS_LAYER_FUNCTION func ) -> PADS_LAYER_TYPE
-            {
-                switch( func )
-                {
-                case PADS_IO::PADS_LAYER_FUNCTION::ROUTING:
-                case PADS_IO::PADS_LAYER_FUNCTION::PLANE:
-                case PADS_IO::PADS_LAYER_FUNCTION::MIXED:
-                    return PADS_LAYER_TYPE::COPPER_INNER;
-                case PADS_IO::PADS_LAYER_FUNCTION::SOLDER_MASK:
-                    return PADS_LAYER_TYPE::SOLDERMASK_TOP;
-                case PADS_IO::PADS_LAYER_FUNCTION::PASTE_MASK:
-                    return PADS_LAYER_TYPE::PASTE_TOP;
-                case PADS_IO::PADS_LAYER_FUNCTION::SILK_SCREEN:
-                    return PADS_LAYER_TYPE::SILKSCREEN_TOP;
-                case PADS_IO::PADS_LAYER_FUNCTION::ASSEMBLY:
-                    return PADS_LAYER_TYPE::ASSEMBLY_TOP;
-                case PADS_IO::PADS_LAYER_FUNCTION::DOCUMENTATION:
-                    return PADS_LAYER_TYPE::DOCUMENTATION;
-                case PADS_IO::PADS_LAYER_FUNCTION::DRILL:
-                    return PADS_LAYER_TYPE::DRILL_DRAWING;
-                default:
-                    return PADS_LAYER_TYPE::UNKNOWN;
-                }
-            };
+    auto convertLayerType = []( PADS_IO::PADS_LAYER_FUNCTION func ) -> PADS_LAYER_TYPE
+    {
+        switch( func )
+        {
+        case PADS_IO::PADS_LAYER_FUNCTION::ROUTING:
+        case PADS_IO::PADS_LAYER_FUNCTION::PLANE:
+        case PADS_IO::PADS_LAYER_FUNCTION::MIXED: return PADS_LAYER_TYPE::COPPER_INNER;
+        case PADS_IO::PADS_LAYER_FUNCTION::SOLDER_MASK: return PADS_LAYER_TYPE::SOLDERMASK_TOP;
+        case PADS_IO::PADS_LAYER_FUNCTION::PASTE_MASK: return PADS_LAYER_TYPE::PASTE_TOP;
+        case PADS_IO::PADS_LAYER_FUNCTION::SILK_SCREEN: return PADS_LAYER_TYPE::SILKSCREEN_TOP;
+        case PADS_IO::PADS_LAYER_FUNCTION::ASSEMBLY: return PADS_LAYER_TYPE::ASSEMBLY_TOP;
+        case PADS_IO::PADS_LAYER_FUNCTION::DOCUMENTATION: return PADS_LAYER_TYPE::DOCUMENTATION;
+        case PADS_IO::PADS_LAYER_FUNCTION::DRILL: return PADS_LAYER_TYPE::DRILL_DRAWING;
+        default: return PADS_LAYER_TYPE::UNKNOWN;
+        }
+    };
 
     for( const PADS_IO::LAYER_INFO& padsInfo : aPadsLayers )
     {
@@ -163,8 +154,8 @@ void PADS_PCB_CONVERTER::SetupLayers( const std::vector<PADS_IO::LAYER_INFO>& aP
                                 return std::tolower( c );
                             } );
 
-            bool isBottom = lowerName.find( "bottom" ) != std::string::npos
-                            || lowerName.find( "bot" ) != std::string::npos;
+            bool isBottom =
+                    lowerName.find( "bottom" ) != std::string::npos || lowerName.find( "bot" ) != std::string::npos;
 
             if( info.type == PADS_LAYER_TYPE::SOLDERMASK_TOP && isBottom )
                 info.type = PADS_LAYER_TYPE::SOLDERMASK_BOTTOM;
@@ -361,8 +352,7 @@ void PADS_PCB_CONVERTER::AppendArcPoints( SHAPE_LINE_CHAIN& aChain, const std::v
         for( int i = 0; i < NUM_SEGS; i++ )
         {
             double angle = 2.0 * M_PI * i / NUM_SEGS;
-            aChain.Append( center.x + KiROUND( radius * cos( angle ) ),
-                           center.y + KiROUND( radius * sin( angle ) ) );
+            aChain.Append( center.x + KiROUND( radius * cos( angle ) ), center.y + KiROUND( radius * sin( angle ) ) );
         }
 
         return;
@@ -446,9 +436,9 @@ void PADS_PCB_CONVERTER::LoadTexts( const std::vector<PADS_IO::TEXT>& aTexts )
         {
             if( m_reporter )
             {
-                m_reporter->Report( wxString::Format( _( "Text on unmapped layer %d assigned to Comments layer" ),
-                                                      padsText.layer ),
-                                    RPT_SEVERITY_WARNING );
+                m_reporter->Report(
+                        wxString::Format( _( "Text on unmapped layer %d assigned to Comments layer" ), padsText.layer ),
+                        RPT_SEVERITY_WARNING );
             }
 
             textLayer = Cmts_User;
@@ -570,10 +560,10 @@ void PADS_PCB_CONVERTER::LoadKeepouts( const std::vector<PADS_IO::KEEPOUT>& aKee
 
         switch( ko.type )
         {
-        case PADS_IO::KEEPOUT_TYPE::ALL:       typeName = wxT( "Keepout" ); break;
-        case PADS_IO::KEEPOUT_TYPE::ROUTE:     typeName = wxT( "RouteKeepout" ); break;
-        case PADS_IO::KEEPOUT_TYPE::VIA:       typeName = wxT( "ViaKeepout" ); break;
-        case PADS_IO::KEEPOUT_TYPE::COPPER:    typeName = wxT( "CopperKeepout" ); break;
+        case PADS_IO::KEEPOUT_TYPE::ALL: typeName = wxT( "Keepout" ); break;
+        case PADS_IO::KEEPOUT_TYPE::ROUTE: typeName = wxT( "RouteKeepout" ); break;
+        case PADS_IO::KEEPOUT_TYPE::VIA: typeName = wxT( "ViaKeepout" ); break;
+        case PADS_IO::KEEPOUT_TYPE::COPPER: typeName = wxT( "CopperKeepout" ); break;
         case PADS_IO::KEEPOUT_TYPE::PLACEMENT: typeName = wxT( "PlacementKeepout" ); break;
         }
 
@@ -682,8 +672,7 @@ void PADS_PCB_CONVERTER::ApplyPourSettings( ZONE* aZone, const PADS_IO::POUR& aP
         aZone->SetDoNotAllowVias( false );
         aZone->SetDoNotAllowPads( false );
         aZone->SetDoNotAllowFootprints( false );
-        aZone->SetZoneName( wxString::Format( wxT( "Cutout_%s" ),
-                                              PADS_COMMON::ConvertText( aPour.owner_pour ) ) );
+        aZone->SetZoneName( wxString::Format( wxT( "Cutout_%s" ), PADS_COMMON::ConvertText( aPour.owner_pour ) ) );
 
         return;
     }
@@ -706,7 +695,7 @@ void PADS_PCB_CONVERTER::ApplyPourSettings( ZONE* aZone, const PADS_IO::POUR& aP
 }
 
 
-void PADS_PCB_CONVERTER::WriteDiffPairRules( const wxString& aFileName,
+void PADS_PCB_CONVERTER::WriteDiffPairRules( const wxString&                            aFileName,
                                              const std::vector<PADS_IO::DIFF_PAIR_DEF>& aDiffPairs )
 {
     if( aDiffPairs.empty() )
@@ -714,40 +703,37 @@ void PADS_PCB_CONVERTER::WriteDiffPairRules( const wxString& aFileName,
 
     // The expression tokenizer reads \ before the closing quote as an escaped quote and has no
     // rule that yields a trailing backslash, so only that one shape has no faithful encoding
-    auto isSerializable =
-            []( const wxString& aName )
-            {
-                return !aName.EndsWith( wxS( "\\" ) );
-            };
+    auto isSerializable = []( const wxString& aName )
+    {
+        return !aName.EndsWith( wxS( "\\" ) );
+    };
 
     // The name is read back through two layers, so escape for the inner one first. The expression
     // tokenizer takes \' inside a quoted operand and the s-expression lexer takes \\ \" \r \n
-    auto escapeOperand =
-            []( const wxString& aName )
-            {
-                wxString out = aName;
+    auto escapeOperand = []( const wxString& aName )
+    {
+        wxString out = aName;
 
-                out.Replace( wxS( "'" ), wxS( "\\'" ) );
-                out.Replace( wxS( "\\" ), wxS( "\\\\" ) );
-                out.Replace( wxS( "\"" ), wxS( "\\\"" ) );
-                out.Replace( wxS( "\r" ), wxS( "\\r" ) );
-                out.Replace( wxS( "\n" ), wxS( "\\n" ) );
+        out.Replace( wxS( "'" ), wxS( "\\'" ) );
+        out.Replace( wxS( "\\" ), wxS( "\\\\" ) );
+        out.Replace( wxS( "\"" ), wxS( "\\\"" ) );
+        out.Replace( wxS( "\r" ), wxS( "\\r" ) );
+        out.Replace( wxS( "\n" ), wxS( "\\n" ) );
 
-                return out;
-            };
+        return out;
+    };
 
-    auto escapeSymbol =
-            []( const wxString& aName )
-            {
-                wxString out = aName;
+    auto escapeSymbol = []( const wxString& aName )
+    {
+        wxString out = aName;
 
-                out.Replace( wxS( "\\" ), wxS( "\\\\" ) );
-                out.Replace( wxS( "\"" ), wxS( "\\\"" ) );
-                out.Replace( wxS( "\r" ), wxS( "\\r" ) );
-                out.Replace( wxS( "\n" ), wxS( "\\n" ) );
+        out.Replace( wxS( "\\" ), wxS( "\\\\" ) );
+        out.Replace( wxS( "\"" ), wxS( "\\\"" ) );
+        out.Replace( wxS( "\r" ), wxS( "\\r" ) );
+        out.Replace( wxS( "\n" ), wxS( "\\n" ) );
 
-                return out;
-            };
+        return out;
+    };
 
     wxString customRules = wxT( "(version 2)\n" );
     bool     hasAnyRule = false;
@@ -778,11 +764,10 @@ void PADS_PCB_CONVERTER::WriteDiffPairRules( const wxString& aFileName,
         double   gapMm = dp.gap * m_scaleFactor / PADS_UNIT_CONVERTER::MM_TO_NM;
         wxString gapStr = wxString::FromUTF8( FormatDouble2Str( gapMm ) ) + wxT( "mm" );
 
-        customRules += wxString::Format( wxT( "\n(rule \"%s_gap\"\n" )
-                                         wxT( "  (condition \"A.NetName == '%s' && B.NetName == '%s'\")\n" )
-                                         wxT( "  (constraint clearance (min %s)))\n" ),
-                                         escapeSymbol( ruleName ), escapeOperand( posNet ),
-                                         escapeOperand( negNet ), gapStr );
+        customRules += wxString::Format(
+                wxT( "\n(rule \"%s_gap\"\n" ) wxT( "  (condition \"A.NetName == '%s' && B.NetName == '%s'\")\n" )
+                        wxT( "  (constraint clearance (min %s)))\n" ),
+                escapeSymbol( ruleName ), escapeOperand( posNet ), escapeOperand( negNet ), gapStr );
         hasAnyRule = true;
     }
 
@@ -830,8 +815,7 @@ void PADS_PCB_CONVERTER::WriteDiffPairRules( const wxString& aFileName,
 
         if( m_reporter )
         {
-            m_reporter->Report( wxString::Format( _( "Could not write design rules to '%s'." ),
-                                                  fn.GetFullPath() ),
+            m_reporter->Report( wxString::Format( _( "Could not write design rules to '%s'." ), fn.GetFullPath() ),
                                 RPT_SEVERITY_WARNING );
         }
     }

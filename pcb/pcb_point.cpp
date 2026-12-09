@@ -215,13 +215,15 @@ const BOX2I PCB_POINT::GetBoundingBox() const
 }
 
 
-std::shared_ptr<SHAPE> PCB_POINT::GetEffectiveShape( PCB_LAYER_ID aLayer [[maybe_unused]], FLASHING, DRC_CONSTRAINT_T ) const
+std::shared_ptr<SHAPE> PCB_POINT::GetEffectiveShape( PCB_LAYER_ID aLayer [[maybe_unused]], FLASHING,
+                                                     DRC_CONSTRAINT_T ) const
 {
     return std::make_shared<SHAPE_RECT>( GetBoundingBox() );
 }
 
 
-wxString PCB_POINT::GetItemDescription( UNITS_PROVIDER* aUnitsProvider [[maybe_unused]], bool aFull [[maybe_unused]] ) const
+wxString PCB_POINT::GetItemDescription( UNITS_PROVIDER* aUnitsProvider [[maybe_unused]],
+                                        bool            aFull [[maybe_unused]] ) const
 {
     return _( "Point" );
 }
@@ -250,7 +252,7 @@ void PCB_POINT::swapData( BOARD_ITEM* aOther )
 {
     assert( aOther->Type() == PCB_POINT_T );
 
-    std::swap( *((PCB_POINT*) this), *((PCB_POINT*) aOther) );
+    std::swap( *( (PCB_POINT*) this ), *( (PCB_POINT*) aOther ) );
 }
 
 
@@ -307,8 +309,9 @@ void PCB_POINT::GetMsgPanelInfo( EDA_DRAW_FRAME* aFrame, std::vector<MSG_PANEL_I
 
 
 void PCB_POINT::TransformShapeToPolygon( SHAPE_POLY_SET& aBuffer [[maybe_unused]], PCB_LAYER_ID aLayer [[maybe_unused]],
-                                          int aClearance [[maybe_unused]], int aError [[maybe_unused]], ERROR_LOC aErrorLoc [[maybe_unused]],
-                                          bool ignoreLineWidth [[maybe_unused]] ) const
+                                         int aClearance [[maybe_unused]], int aError [[maybe_unused]],
+                                         ERROR_LOC aErrorLoc [[maybe_unused]],
+                                         bool      ignoreLineWidth [[maybe_unused]] ) const
 {
 }
 

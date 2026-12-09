@@ -52,38 +52,37 @@ bool ComputeFootprintShift( const FOOTPRINT& aExisting, const FOOTPRINT& aNew, V
     // but these would be hard to unambiguously match in the general case and pad numbers should
     // cover 99% of cases.
 
-    const auto getUniquelyNumberedPads =
-            []( const FOOTPRINT& fp ) -> std::unordered_map<wxString, VECTOR2I>
+    const auto getUniquelyNumberedPads = []( const FOOTPRINT& fp ) -> std::unordered_map<wxString, VECTOR2I>
+    {
+        std::unordered_map<wxString, VECTOR2I> result;
+        std::unordered_set<wxString>           seenDuplicate;
+
+        for( PAD* pad : fp.Pads() )
+        {
+            const wxString& number = pad->GetNumber();
+
+            // Already seen a pad with this number, so not unique
+            // (and it won't be found in result)
+            if( seenDuplicate.find( number ) != seenDuplicate.end() )
+                continue;
+
+            // Already have a pad with this number, so not unique.
+            // Remove the previous entry from the result and mark this number as seen.
+            if( result.find( number ) != result.end() )
             {
-                std::unordered_map<wxString, VECTOR2I> result;
-                std::unordered_set<wxString>           seenDuplicate;
+                result.erase( number );
+                seenDuplicate.insert( number );
+                continue;
+            }
 
-                for( PAD* pad : fp.Pads() )
-                {
-                    const wxString& number = pad->GetNumber();
+            // Use the exact library-frame position. PAD::GetFPRelativePosition()
+            // applies the footprint transform in integer coordinates, which can
+            // cause rounding errors.
+            result[number] = pad->GetLibraryPosition();
+        }
 
-                    // Already seen a pad with this number, so not unique
-                    // (and it won't be found in result)
-                    if( seenDuplicate.find( number ) != seenDuplicate.end() )
-                        continue;
-
-                    // Already have a pad with this number, so not unique.
-                    // Remove the previous entry from the result and mark this number as seen.
-                    if( result.find( number ) != result.end() )
-                    {
-                        result.erase( number );
-                        seenDuplicate.insert( number );
-                        continue;
-                    }
-
-                    // Use the exact library-frame position. PAD::GetFPRelativePosition()
-                    // applies the footprint transform in integer coordinates, which can
-                    // cause rounding errors.
-                    result[number] = pad->GetLibraryPosition();
-                }
-
-                return result;
-            };
+        return result;
+    };
 
     std::unordered_map<wxString, VECTOR2I> existingPads = getUniquelyNumberedPads( aExisting );
     std::unordered_map<wxString, VECTOR2I> newPads = getUniquelyNumberedPads( aNew );
@@ -116,8 +115,7 @@ bool ComputeFootprintShift( const FOOTPRINT& aExisting, const FOOTPRINT& aNew, V
 
     ORTHO_ITEM_REALIGNER aligner;
 
-    std::optional<ITEM_REALIGNER_BASE::TRANSFORM> transform =
-            aligner.GetTransform( existingPoints, newPoints );
+    std::optional<ITEM_REALIGNER_BASE::TRANSFORM> transform = aligner.GetTransform( existingPoints, newPoints );
 
     if( !transform.has_value() )
     {
@@ -193,8 +191,8 @@ PAD_CHANGE_SUMMARY ComparePads( const FOOTPRINT& aPlaced, const FOOTPRINT& aLibr
 }
 
 
-void FOOTPRINT_UTILS::CheckFootprintAttributes(
-        const FOOTPRINT& aFootprint, const std::function<void( const wxString& )>& aErrorHandler )
+void FOOTPRINT_UTILS::CheckFootprintAttributes( const FOOTPRINT&                              aFootprint,
+                                                const std::function<void( const wxString& )>& aErrorHandler )
 {
     int likelyAttr = ( aFootprint.GetLikelyAttribute() & ( FP_SMD | FP_THROUGH_HOLE ) );
     int setAttr = ( aFootprint.GetAttributes() & ( FP_SMD | FP_THROUGH_HOLE ) );
@@ -208,9 +206,7 @@ void FOOTPRINT_UTILS::CheckFootprintAttributes(
         case FP_THROUGH_HOLE:
             msg.Printf( _( "(expected 'Through hole'; actual '%s')" ), aFootprint.GetTypeName() );
             break;
-        case FP_SMD:
-            msg.Printf( _( "(expected 'SMD'; actual '%s')" ), aFootprint.GetTypeName() );
-            break;
+        case FP_SMD: msg.Printf( _( "(expected 'SMD'; actual '%s')" ), aFootprint.GetTypeName() ); break;
         }
 
         if( aErrorHandler )
@@ -228,18 +224,17 @@ void FOOTPRINT_UTILS::CheckPads( const FOOTPRINT& aFootprint, const UNITS_PROVID
     for( const PAD* pad : aFootprint.Pads() )
     {
         PAD_UTILS::CheckPad( *pad, aUnitsProvider, false,
-                [&]( const PAD_UTILS::PAD_CHECK_RESULT& aResult )
-                {
-                    aErrorHandler( *pad, aResult );
-                } );
+                             [&]( const PAD_UTILS::PAD_CHECK_RESULT& aResult )
+                             {
+                                 aErrorHandler( *pad, aResult );
+                             } );
     }
 }
 
 
 void FOOTPRINT_UTILS::CheckShortingPads(
-        const FOOTPRINT& aFootprint,
-        const std::function<void( const PAD*, const PAD*, int aErrorCode,
-                                  const VECTOR2I& )>& aErrorHandler )
+        const FOOTPRINT&                                                                      aFootprint,
+        const std::function<void( const PAD*, const PAD*, int aErrorCode, const VECTOR2I& )>& aErrorHandler )
 {
     std::unordered_map<PTR_PTR_CACHE_KEY, int> checkedPairs;
 
@@ -261,7 +256,7 @@ void FOOTPRINT_UTILS::CheckShortingPads(
 
             if( checkedPairs.find( { a, b } ) == checkedPairs.end() )
             {
-                checkedPairs[ { a, b } ] = 1;
+                checkedPairs[{ a, b }] = 1;
 
                 if( pad->HasDrilledHole() && other->HasDrilledHole() )
                 {
@@ -296,8 +291,8 @@ void FOOTPRINT_UTILS::CheckShortingPads(
 
                     for( PCB_LAYER_ID l : pad->Padstack().RelevantShapeLayers( other->Padstack() ) )
                     {
-                        SHAPE*   padShape = pad->GetEffectiveShape( l ).get();
-                        SHAPE*   otherShape = other->GetEffectiveShape( l ).get();
+                        SHAPE* padShape = pad->GetEffectiveShape( l ).get();
+                        SHAPE* otherShape = other->GetEffectiveShape( l ).get();
 
                         if( padShape->Collide( otherShape, 0, nullptr, &pos ) )
                             aErrorHandler( pad, other, DRCE_SHORTING_ITEMS, pos );
@@ -309,10 +304,9 @@ void FOOTPRINT_UTILS::CheckShortingPads(
 }
 
 
-void FOOTPRINT_UTILS::CheckNetTies(
-        const FOOTPRINT& aFootprint,
-        const std::function<void( const BOARD_ITEM*, const BOARD_ITEM*, const BOARD_ITEM*,
-                                  const VECTOR2I& )>& aErrorHandler )
+void FOOTPRINT_UTILS::CheckNetTies( const FOOTPRINT&                              aFootprint,
+                                    const std::function<void( const BOARD_ITEM*, const BOARD_ITEM*, const BOARD_ITEM*,
+                                                              const VECTOR2I& )>& aErrorHandler )
 {
     // First build a map from pad numbers to allowed-shorting-group indexes.  This ends up being
     // something like O(3n), but it still beats O(n^2) for large numbers of pads.
@@ -373,8 +367,7 @@ void FOOTPRINT_UTILS::CheckNetTies(
         {
             if( item->IsOnLayer( layer ) )
             {
-                item->TransformShapeToPolygon( copperOutlines, layer, 0, aFootprint.GetMaxError(),
-                                               ERROR_OUTSIDE );
+                item->TransformShapeToPolygon( copperOutlines, layer, 0, aFootprint.GetMaxError(), ERROR_OUTSIDE );
             }
         }
 
@@ -394,24 +387,24 @@ void FOOTPRINT_UTILS::CheckNetTies(
             for( int ii = 0; ii < copperOutlines.OutlineCount(); ++ii )
             {
                 if( pad->GetEffectiveShape( layer )->Collide( &copperOutlines.Outline( ii ), 0 ) )
-                    outlineIdxToPadsMap[ ii ].emplace_back( pad );
+                    outlineIdxToPadsMap[ii].emplace_back( pad );
             }
         }
 
         // Finally, ensure that each outline which contains multiple pads has all its pads
         // listed in an allowed-shorting group.
 
-        for( const auto& [ outlineIdx, pads ] : outlineIdxToPadsMap )
+        for( const auto& [outlineIdx, pads] : outlineIdxToPadsMap )
         {
             if( pads.size() > 1 )
             {
                 const PAD* firstPad = pads[0];
-                int        firstGroupIdx = padNumberToGroupIdxMap[ firstPad->GetNumber() ];
+                int        firstGroupIdx = padNumberToGroupIdxMap[firstPad->GetNumber()];
 
                 for( size_t ii = 1; ii < pads.size(); ++ii )
                 {
                     const PAD* thisPad = pads[ii];
-                    int        thisGroupIdx = padNumberToGroupIdxMap[ thisPad->GetNumber() ];
+                    int        thisGroupIdx = padNumberToGroupIdxMap[thisPad->GetNumber()];
 
                     if( thisGroupIdx < 0 || thisGroupIdx != firstGroupIdx )
                     {
@@ -441,13 +434,13 @@ void FOOTPRINT_UTILS::CheckNetTies(
 }
 
 
-void FOOTPRINT_UTILS::CheckNetTiePadGroups(
-        const FOOTPRINT& aFootprint, const std::function<void( const wxString& )>& aErrorHandler )
+void FOOTPRINT_UTILS::CheckNetTiePadGroups( const FOOTPRINT&                              aFootprint,
+                                            const std::function<void( const wxString& )>& aErrorHandler )
 {
     std::set<wxString> padNumbers;
     wxString           msg;
 
-    for( const auto& [ padNumber, _ ] : aFootprint.MapPadNumbersToNetTieGroups() )
+    for( const auto& [padNumber, _] : aFootprint.MapPadNumbersToNetTieGroups() )
     {
         const PAD* pad = aFootprint.FindPadByNumber( padNumber );
 
@@ -466,28 +459,27 @@ void FOOTPRINT_UTILS::CheckNetTiePadGroups(
 
 
 void FOOTPRINT_UTILS::CheckClippedSilk(
-        const FOOTPRINT& aFootprint,
+        const FOOTPRINT&                                                        aFootprint,
         const std::function<void( BOARD_ITEM*, BOARD_ITEM*, const VECTOR2I& )>& aErrorHandler )
 {
-    auto checkColliding =
-            [&]( BOARD_ITEM* item, BOARD_ITEM* other )
-            {
-                for( PCB_LAYER_ID silk : { F_SilkS, B_SilkS } )
-                {
-                    PCB_LAYER_ID mask = silk == F_SilkS ? F_Mask : B_Mask;
+    auto checkColliding = [&]( BOARD_ITEM* item, BOARD_ITEM* other )
+    {
+        for( PCB_LAYER_ID silk : { F_SilkS, B_SilkS } )
+        {
+            PCB_LAYER_ID mask = silk == F_SilkS ? F_Mask : B_Mask;
 
-                    if( !item->IsOnLayer( silk ) || !other->IsOnLayer( mask ) )
-                        continue;
+            if( !item->IsOnLayer( silk ) || !other->IsOnLayer( mask ) )
+                continue;
 
-                    std::shared_ptr<SHAPE> itemShape = item->GetEffectiveShape( silk );
-                    std::shared_ptr<SHAPE> otherShape = other->GetEffectiveShape( mask );
-                    int                    actual;
-                    VECTOR2I               pos;
+            std::shared_ptr<SHAPE> itemShape = item->GetEffectiveShape( silk );
+            std::shared_ptr<SHAPE> otherShape = other->GetEffectiveShape( mask );
+            int                    actual;
+            VECTOR2I               pos;
 
-                    if( itemShape->Collide( otherShape.get(), 0, &actual, &pos ) )
-                        aErrorHandler( item, other, pos );
-                }
-            };
+            if( itemShape->Collide( otherShape.get(), 0, &actual, &pos ) )
+                aErrorHandler( item, other, pos );
+        }
+    };
 
     for( BOARD_ITEM* item : aFootprint.GraphicalItems() )
     {

@@ -52,11 +52,12 @@ bool SaveImportedDesignRules( const wxString& aRules, const wxFileName& aBoardPa
 
     if( !rulesFile.IsOpened() )
     {
-        aReporter.Report( wxString::Format( rulesPath.FileExists()
-                                                    ? _( "Imported design rules were not saved, '%s' already exists.\n" )
-                                                    : _( "Could not write imported design rules to '%s'\n" ),
-                                            rulesPath.GetFullPath() ),
-                          RPT_SEVERITY_WARNING );
+        aReporter.Report(
+                wxString::Format( rulesPath.FileExists()
+                                          ? _( "Imported design rules were not saved, '%s' already exists.\n" )
+                                          : _( "Could not write imported design rules to '%s'\n" ),
+                                  rulesPath.GetFullPath() ),
+                RPT_SEVERITY_WARNING );
         return false;
     }
 
@@ -70,9 +71,9 @@ bool SaveImportedDesignRules( const wxString& aRules, const wxFileName& aBoardPa
     {
         wxRemoveFile( rulesPath.GetFullPath() );
 
-        aReporter.Report( wxString::Format( _( "Could not write imported design rules to '%s'\n" ),
-                                            rulesPath.GetFullPath() ),
-                          RPT_SEVERITY_WARNING );
+        aReporter.Report(
+                wxString::Format( _( "Could not write imported design rules to '%s'\n" ), rulesPath.GetFullPath() ),
+                RPT_SEVERITY_WARNING );
         return false;
     }
 

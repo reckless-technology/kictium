@@ -38,10 +38,9 @@ class wxStaticText;
 class wxSizer;
 
 
-class FOOTPRINT_PREVIEW_WIDGET: public wxPanel
+class FOOTPRINT_PREVIEW_WIDGET : public wxPanel
 {
 public:
-
     /**
      * Construct a footprint preview widget.
      *
@@ -87,8 +86,7 @@ public:
     /**
      * Display a pair of footprints.  (Normally used for diff'ing.)
      */
-    void DisplayFootprints( std::shared_ptr<FOOTPRINT> aFootprintA,
-                            std::shared_ptr<FOOTPRINT> aFootprintB );
+    void DisplayFootprints( std::shared_ptr<FOOTPRINT> aFootprintA, std::shared_ptr<FOOTPRINT> aFootprintB );
 
     /**
      * Force the redrawing of all contents.
@@ -100,11 +98,11 @@ public:
 protected:
     FOOTPRINT_PREVIEW_PANEL_BASE* m_prev_panel;
 
-    wxStaticText*                 m_status;
-    wxPanel*                      m_statusPanel;
-    wxSizer*                      m_statusSizer;
-    wxSizer*                      m_outerSizer;
-    LIB_ID                        m_libid;
+    wxStaticText* m_status;
+    wxPanel*      m_statusPanel;
+    wxSizer*      m_statusSizer;
+    wxSizer*      m_outerSizer;
+    LIB_ID        m_libid;
 };
 
 

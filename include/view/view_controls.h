@@ -37,10 +37,7 @@ class VIEW;
 /// Structure to keep VIEW_CONTROLS settings for easy store/restore operations.
 struct GAL_API VC_SETTINGS
 {
-    VC_SETTINGS()
-    {
-        Reset();
-    }
+    VC_SETTINGS() { Reset(); }
 
     /// Restore the default settings.
     void Reset();
@@ -144,9 +141,7 @@ public:
     {
     }
 
-    virtual ~VIEW_CONTROLS()
-    {
-    }
+    virtual ~VIEW_CONTROLS() {}
 
     /**
      * Turn on/off mouse grabbing.
@@ -154,10 +149,7 @@ public:
      *
      * @param aEnabled tells if mouse should be grabbed or not.
      */
-    virtual void SetGrabMouse( bool aEnabled )
-    {
-        m_settings.m_grabMouse = aEnabled;
-    }
+    virtual void SetGrabMouse( bool aEnabled ) { m_settings.m_grabMouse = aEnabled; }
 
     /**
      * Turn on/off auto panning (this feature is used when there is a tool active (eg. drawing a
@@ -165,30 +157,21 @@ public:
      *
      * @param aEnabled tells if the autopanning should be active.
      */
-    virtual void SetAutoPan( bool aEnabled )
-    {
-        m_settings.m_autoPanEnabled = aEnabled;
-    }
+    virtual void SetAutoPan( bool aEnabled ) { m_settings.m_autoPanEnabled = aEnabled; }
 
     /**
      * Turn on/off auto panning (user setting to disable it entirely).
      *
      * @param aEnabled tells if the autopanning should be enabled.
      */
-    virtual void EnableAutoPan( bool aEnabled )
-    {
-        m_settings.m_autoPanSettingEnabled = aEnabled;
-    }
+    virtual void EnableAutoPan( bool aEnabled ) { m_settings.m_autoPanSettingEnabled = aEnabled; }
 
     /**
      * Set the speed of autopanning.
      *
      * @param aSpeed is a new speed for autopanning.
      */
-    virtual void SetAutoPanSpeed( float aSpeed )
-    {
-        m_settings.m_autoPanSpeed = aSpeed;
-    }
+    virtual void SetAutoPanSpeed( float aSpeed ) { m_settings.m_autoPanSpeed = aSpeed; }
 
     /**
      * Set the full speed of autopanning.
@@ -205,10 +188,7 @@ public:
      *
      * @param aMargin is a new margin for autopanning.
      */
-    virtual void SetAutoPanMargin( float aMargin )
-    {
-        m_settings.m_autoPanMargin = aMargin;
-    }
+    virtual void SetAutoPanMargin( float aMargin ) { m_settings.m_autoPanMargin = aMargin; }
 
     virtual void PinCursorInsideNonAutoscrollArea( bool aWarpMouseCursor ) = 0;
 
@@ -236,10 +216,7 @@ public:
      *
      * @return The current cursor position in world coordinates.
      */
-    VECTOR2D GetCursorPosition() const
-    {
-        return GetCursorPosition( m_settings.m_snappingEnabled );
-    }
+    VECTOR2D GetCursorPosition() const { return GetCursorPosition( m_settings.m_snappingEnabled ); }
 
     /**
      * Return the current cursor position in world coordinates ignoring the cursorUp
@@ -289,8 +266,8 @@ public:
      * @param aTriggeredByArrows
      * @param aArrowCommand
      */
-    virtual void SetCursorPosition( const VECTOR2D& aPosition, bool aWarpView = true,
-                                    bool aTriggeredByArrows = false, long aArrowCommand = 0 ) = 0;
+    virtual void SetCursorPosition( const VECTOR2D& aPosition, bool aWarpView = true, bool aTriggeredByArrows = false,
+                                    long aArrowCommand = 0 ) = 0;
 
 
     /**
@@ -322,10 +299,7 @@ public:
      *
      * @param aEnabled determines if the cursor should be captured.
      */
-    virtual void CaptureCursor( bool aEnabled )
-    {
-        m_settings.m_cursorCaptured = aEnabled;
-    }
+    virtual void CaptureCursor( bool aEnabled ) { m_settings.m_cursorCaptured = aEnabled; }
 
     /**
      * If enabled (@see SetEnableCursorWarping(), warps the cursor to the specified position,
@@ -348,18 +322,12 @@ public:
      *
      * @param aEnable is true if the cursor is allowed to be warped.
      */
-    void EnableCursorWarping( bool aEnable )
-    {
-        m_settings.m_warpCursor = aEnable;
-    }
+    void EnableCursorWarping( bool aEnable ) { m_settings.m_warpCursor = aEnable; }
 
     /**
      * @return the current setting for cursor warping.
      */
-    bool IsCursorWarpingEnabled() const
-    {
-        return m_settings.m_warpCursor;
-    }
+    bool IsCursorWarpingEnabled() const { return m_settings.m_warpCursor; }
 
     /**
      * Set the viewport center to the current cursor position and warps the cursor to the
@@ -373,10 +341,7 @@ public:
     virtual void Reset();
 
     /// Return the current VIEW_CONTROLS settings.
-    const VC_SETTINGS& GetSettings() const
-    {
-        return m_settings;
-    }
+    const VC_SETTINGS& GetSettings() const { return m_settings; }
 
     /// Apply VIEW_CONTROLS settings from an object.
     void ApplySettings( const VC_SETTINGS& aSettings );

@@ -81,8 +81,7 @@ BOOST_AUTO_TEST_CASE( GerberFormatSupportsPopulationFilters )
 
     for( FORMAT format : { FORMAT::ASCII, FORMAT::CSV } )
     {
-        for( FILTER filter : { FILTER::SMD_ONLY, FILTER::EXCLUDE_TH, FILTER::EXCLUDE_DNP,
-                               FILTER::EXCLUDE_BOM } )
+        for( FILTER filter : { FILTER::SMD_ONLY, FILTER::EXCLUDE_TH, FILTER::EXCLUDE_DNP, FILTER::EXCLUDE_BOM } )
         {
             BOOST_CHECK( JOB_EXPORT_PCB_POS::FormatSupportsFilter( format, filter ) );
         }
@@ -109,21 +108,19 @@ BOOST_AUTO_TEST_CASE( GerberPlaceFileHonorsExclusions )
 
     PLACEFILE_GERBER_WRITER writer( &board );
 
-    auto generate =
-            [&]( bool aExcludeDNP, bool aExcludeBOM ) -> wxString
-            {
-                int count = writer.CreatePlaceFile( tmpFile.GetFullPath(), F_Cu, false, aExcludeDNP,
-                                                    aExcludeBOM );
+    auto generate = [&]( bool aExcludeDNP, bool aExcludeBOM ) -> wxString
+    {
+        int count = writer.CreatePlaceFile( tmpFile.GetFullPath(), F_Cu, false, aExcludeDNP, aExcludeBOM );
 
-                BOOST_REQUIRE_GE( count, 0 );
+        BOOST_REQUIRE_GE( count, 0 );
 
-                wxFFile  file( tmpFile.GetFullPath() );
-                wxString contents;
+        wxFFile  file( tmpFile.GetFullPath() );
+        wxString contents;
 
-                BOOST_REQUIRE( file.ReadAll( &contents ) );
+        BOOST_REQUIRE( file.ReadAll( &contents ) );
 
-                return contents;
-            };
+        return contents;
+    };
 
     wxString unfiltered = generate( false, false );
 

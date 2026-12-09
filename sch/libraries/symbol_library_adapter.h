@@ -90,11 +90,9 @@ public:
         POWER_ONLY
     };
 
-    std::vector<LIB_SYMBOL*> GetSymbols( const wxString& aNickname,
-                                         SYMBOL_TYPE aType = SYMBOL_TYPE::ALL_SYMBOLS );
+    std::vector<LIB_SYMBOL*> GetSymbols( const wxString& aNickname, SYMBOL_TYPE aType = SYMBOL_TYPE::ALL_SYMBOLS );
 
-    std::vector<wxString> GetSymbolNames( const wxString& aNickname,
-                                          SYMBOL_TYPE aType = SYMBOL_TYPE::ALL_SYMBOLS );
+    std::vector<wxString> GetSymbolNames( const wxString& aNickname, SYMBOL_TYPE aType = SYMBOL_TYPE::ALL_SYMBOLS );
 
     /**
      * Load a #LIB_SYMBOL having @a aName from the library given by @a aNickname.
@@ -140,8 +138,7 @@ public:
      * @return SAVE_T - SAVE_OK or SAVE_SKIPPED.  If error saving, then IO_ERROR is thrown.
      * @throw IO_ERROR if there is a problem saving the symbol.
      */
-    SAVE_T SaveSymbol( const wxString& aNickname, std::unique_ptr<LIB_SYMBOL> aSymbol,
-                       bool aOverwrite = true );
+    SAVE_T SaveSymbol( const wxString& aNickname, std::unique_ptr<LIB_SYMBOL> aSymbol, bool aOverwrite = true );
 
     /**
      * Deletes the @a aSymbolName from the library given by @a aNickname.
@@ -209,7 +206,7 @@ private:
 
     // Global rows can contain project variables, so passive loads cannot share their plugins.
     mutable std::map<wxString, LIB_DATA> m_scopedGlobalLibraries;
-    mutable std::shared_mutex m_scopedGlobalLibraryMutex;
+    mutable std::shared_mutex            m_scopedGlobalLibraryMutex;
 
     static LEAK_AT_EXIT<std::map<wxString, LIB_DATA>> GlobalLibraries;
 

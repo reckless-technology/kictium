@@ -34,12 +34,11 @@ wxDECLARE_EVENT( EDA_EVT_CLOSE_DIALOG_BOOK_REPORTER, wxCommandEvent );
 class DIALOG_BOOK_REPORTER : public DIALOG_BOOK_REPORTER_BASE
 {
 public:
-    DIALOG_BOOK_REPORTER( KIWAY_PLAYER* aParent, const wxString& aName,
-                          const wxString& aDialogTitle );
+    DIALOG_BOOK_REPORTER( KIWAY_PLAYER* aParent, const wxString& aName, const wxString& aDialogTitle );
 
     void OnClose( wxCloseEvent& aEvent ) override;
     void OnApply( wxCommandEvent& event ) override;
-  	void OnOK( wxCommandEvent& event ) override;
+    void OnOK( wxCommandEvent& event ) override;
 
     void OnErrorLinkClicked( wxHtmlLinkEvent& aEvent );
 

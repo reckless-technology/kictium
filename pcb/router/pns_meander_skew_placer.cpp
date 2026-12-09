@@ -36,10 +36,11 @@
 #include <board.h>
 #include <netinfo.h>
 
-namespace PNS {
+namespace PNS
+{
 
-MEANDER_SKEW_PLACER::MEANDER_SKEW_PLACER ( ROUTER* aRouter ) :
-    MEANDER_PLACER ( aRouter )
+MEANDER_SKEW_PLACER::MEANDER_SKEW_PLACER( ROUTER* aRouter ) :
+        MEANDER_PLACER( aRouter )
 {
     // Init temporary variables (do not leave uninitialized members)
     m_coupledLength = 0;
@@ -51,30 +52,30 @@ MEANDER_SKEW_PLACER::MEANDER_SKEW_PLACER ( ROUTER* aRouter ) :
 }
 
 
-MEANDER_SKEW_PLACER::~MEANDER_SKEW_PLACER( )
+MEANDER_SKEW_PLACER::~MEANDER_SKEW_PLACER()
 {
 }
 
 
 bool MEANDER_SKEW_PLACER::Start( const VECTOR2I& aP, ITEM* aStartItem )
 {
-    if( !aStartItem || !aStartItem->OfKind( ITEM::SEGMENT_T | ITEM::ARC_T) )
+    if( !aStartItem || !aStartItem->OfKind( ITEM::SEGMENT_T | ITEM::ARC_T ) )
     {
         Router()->SetFailureReason( _( "Please select a differential pair track you want to tune." ) );
         return false;
     }
 
     m_initialSegment = static_cast<LINKED_ITEM*>( aStartItem );
-    m_currentNode    = nullptr;
+    m_currentNode = nullptr;
     m_currentStart = PNS::HELPERS::GetSnappedStartPoint( m_initialSegment, aP );
 
-    m_world = Router()->GetWorld( )->Branch();
+    m_world = Router()->GetWorld()->Branch();
     m_originLine = m_world->AssembleLine( m_initialSegment );
 
     TOPOLOGY topo( m_world );
     m_tunedPath = topo.AssembleTrivialPath( m_initialSegment, nullptr, true );
 
-    if( !topo.AssembleDiffPair ( m_initialSegment, m_originPair ) )
+    if( !topo.AssembleDiffPair( m_initialSegment, m_originPair ) )
     {
         Router()->SetFailureReason( _( "Unable to find complementary differential pair "
                                        "net for skew tuning. Make sure the names of the nets belonging "
@@ -85,8 +86,7 @@ bool MEANDER_SKEW_PLACER::Start( const VECTOR2I& aP, ITEM* aStartItem )
     if( m_originPair.Dimensions().Gap() < 0 )
         m_originPair.SetGap( Router()->Sizes().DiffPairGap() );
 
-    if( !m_originPair.PLine().SegmentCount() ||
-        !m_originPair.NLine().SegmentCount() )
+    if( !m_originPair.PLine().SegmentCount() || !m_originPair.NLine().SegmentCount() )
         return false;
 
     m_tunedPathP = topo.AssembleTuningPath( Router()->GetInterface(), m_originPair.PLine().GetLink( 0 ), &m_startPad_p,
@@ -134,17 +134,17 @@ bool MEANDER_SKEW_PLACER::Start( const VECTOR2I& aP, ITEM* aStartItem )
     m_netClass = conItem->GetEffectiveNetClass();
     m_settings.m_netClass = m_netClass;
 
-    bool pIsActive = ( m_originPair.NetP() == m_originLine.Net() );
+    bool          pIsActive = ( m_originPair.NetP() == m_originLine.Net() );
     long long int lenP = m_padToDieLengthP + lineLength( m_tunedPathP, m_startPad_p, m_endPad_p );
     long long int lenN = m_padToDieLengthN + lineLength( m_tunedPathN, m_startPad_n, m_endPad_n );
-    int64_t delayP = m_padToDieDelayP + lineDelay( m_tunedPathP, m_startPad_p, m_endPad_p );
-    int64_t delayN = m_padToDieDelayN + lineDelay( m_tunedPathN, m_startPad_n, m_endPad_n );
+    int64_t       delayP = m_padToDieDelayP + lineDelay( m_tunedPathP, m_startPad_p, m_endPad_p );
+    int64_t       delayN = m_padToDieDelayN + lineDelay( m_tunedPathN, m_startPad_n, m_endPad_n );
 
     // Query interface for aggregate chain contribution (other nets in same chain)
     long long int extraSignalLen = 0;
     long long int extraSignalDelay = 0;
-    Router()->GetInterface()->GetSignalAggregate( m_originPair.NetP(), m_originPair.NetN(),
-                                                  extraSignalLen, extraSignalDelay );
+    Router()->GetInterface()->GetSignalAggregate( m_originPair.NetP(), m_originPair.NetN(), extraSignalLen,
+                                                  extraSignalDelay );
 
     if( pIsActive )
     {
@@ -178,7 +178,7 @@ bool MEANDER_SKEW_PLACER::Start( const VECTOR2I& aP, ITEM* aStartItem )
 
 long long int MEANDER_SKEW_PLACER::origPathLength() const
 {
-    if ( m_originPair.NetP() == m_originLine.Net() )
+    if( m_originPair.NetP() == m_originLine.Net() )
         return m_padToDieLengthP + lineLength( m_tunedPath, m_startPad_p, m_endPad_p );
 
     return m_padToDieLengthN + lineLength( m_tunedPath, m_startPad_n, m_endPad_n );
@@ -259,8 +259,8 @@ void MEANDER_SKEW_PLACER::calculateTimeDomainTargets()
         const int64_t skewDelayDifference = targetSkewDelay - curSkewDelay;
 
         int64_t skewLengthDiff = m_router->GetInterface()->CalculateLengthForDelay(
-                std::abs( skewDelayDifference ), m_originPair.Dimensions().Width(), true, m_originPair.Dimensions().Gap(),
-                m_router->GetCurrentLayer(), m_netClass );
+                std::abs( skewDelayDifference ), m_originPair.Dimensions().Width(), true,
+                m_originPair.Dimensions().Gap(), m_router->GetCurrentLayer(), m_netClass );
 
         const int64_t curSkew = CurrentSkew();
         skewLengthDiff = skewDelayDifference > 0 ? skewLengthDiff : -skewLengthDiff;
@@ -280,4 +280,4 @@ void MEANDER_SKEW_PLACER::calculateTimeDomainTargets()
         m_settings.m_targetSkew.SetMax( static_cast<int>( maxSkew ) );
     }
 }
-}
+} // namespace PNS

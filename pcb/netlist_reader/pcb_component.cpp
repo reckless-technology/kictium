@@ -22,12 +22,9 @@
 #include <footprint.h>
 
 
-PCB_COMPONENT::PCB_COMPONENT( const LIB_ID&            aFPID,
-                              const wxString&          aReference,
-                              const wxString&          aValue,
-                              const KIID_PATH&         aPath,
-                              const std::vector<KIID>& aKiids )
-    : COMPONENT( aFPID, aReference, aValue, aPath, aKiids )
+PCB_COMPONENT::PCB_COMPONENT( const LIB_ID& aFPID, const wxString& aReference, const wxString& aValue,
+                              const KIID_PATH& aPath, const std::vector<KIID>& aKiids ) :
+        COMPONENT( aFPID, aReference, aValue, aPath, aKiids )
 {
 }
 

@@ -81,42 +81,35 @@ void RN_NET::kruskalMST( std::vector<CN_EDGE>& aEdges )
         }
     }
 
-    auto endpoints =
-            []( const CN_EDGE& aEdge )
-            {
-                return std::pair<size_t, size_t>( aEdge.GetSourceNode()->GetTag(),
-                                                  aEdge.GetTargetNode()->GetTag() );
-            };
+    auto endpoints = []( const CN_EDGE& aEdge )
+    {
+        return std::pair<size_t, size_t>( aEdge.GetSourceNode()->GetTag(), aEdge.GetTargetNode()->GetTag() );
+    };
 
     // Canonical because an edge is undirected and the triangulator may hand it to us either
     // way round; the tag then separates distinct anchors that share a position
-    auto orderKey =
-            []( const CN_EDGE& aEdge )
-            {
-                const std::shared_ptr<const CN_ANCHOR>& source = aEdge.GetSourceNode();
-                const std::shared_ptr<const CN_ANCHOR>& target = aEdge.GetTargetNode();
+    auto orderKey = []( const CN_EDGE& aEdge )
+    {
+        const std::shared_ptr<const CN_ANCHOR>& source = aEdge.GetSourceNode();
+        const std::shared_ptr<const CN_ANCHOR>& target = aEdge.GetTargetNode();
 
-                std::tuple<int, int, int> first( source->Pos().x, source->Pos().y,
-                                                 source->GetTag() );
-                std::tuple<int, int, int> second( target->Pos().x, target->Pos().y,
-                                                  target->GetTag() );
+        std::tuple<int, int, int> first( source->Pos().x, source->Pos().y, source->GetTag() );
+        std::tuple<int, int, int> second( target->Pos().x, target->Pos().y, target->GetTag() );
 
-                if( second < first )
-                    std::swap( first, second );
+        if( second < first )
+            std::swap( first, second );
 
-                return std::tuple_cat( std::tuple( aEdge.GetWeight() ), first, second );
-            };
+        return std::tuple_cat( std::tuple( aEdge.GetWeight() ), first, second );
+    };
 
-    auto mstOrder =
-            [&orderKey]( const CN_EDGE& aLhs, const CN_EDGE& aRhs )
-            {
-                return orderKey( aLhs ) < orderKey( aRhs );
-            };
+    auto mstOrder = [&orderKey]( const CN_EDGE& aLhs, const CN_EDGE& aRhs )
+    {
+        return orderKey( aLhs ) < orderKey( aRhs );
+    };
 
     m_rnEdges.reserve( m_nodes.size() );
 
-    KI_MST::FilterKruskal<CN_EDGE>( std::span<CN_EDGE>( aEdges.data(), candidateCount ), forest,
-                                    mstOrder, endpoints,
+    KI_MST::FilterKruskal<CN_EDGE>( std::span<CN_EDGE>( aEdges.data(), candidateCount ), forest, mstOrder, endpoints,
                                     [&]( const CN_EDGE& aEdge )
                                     {
                                         m_rnEdges.push_back( aEdge );
@@ -134,7 +127,7 @@ private:
     // have unique coordinates!
     bool areNodesColinear( const std::vector<std::shared_ptr<CN_ANCHOR>>& aNodes ) const
     {
-        if ( aNodes.size() <= 2 )
+        if( aNodes.size() <= 2 )
             return true;
 
         const VECTOR2I p0( aNodes[0]->Pos() );
@@ -152,31 +145,23 @@ private:
     }
 
 public:
+    void Clear() { m_allNodes.clear(); }
 
-    void Clear()
-    {
-        m_allNodes.clear();
-    }
-
-    void AddNode( const std::shared_ptr<CN_ANCHOR>& aNode )
-    {
-        m_allNodes.insert( aNode );
-    }
+    void AddNode( const std::shared_ptr<CN_ANCHOR>& aNode ) { m_allNodes.insert( aNode ); }
 
     void Triangulate( std::vector<CN_EDGE>& mstEdges )
     {
-        std::vector<double>                                    node_pts;
-        std::vector<std::shared_ptr<CN_ANCHOR>>                anchors;
-        std::vector< std::vector<std::shared_ptr<CN_ANCHOR>> > anchorChains( m_allNodes.size() );
+        std::vector<double>                                  node_pts;
+        std::vector<std::shared_ptr<CN_ANCHOR>>              anchors;
+        std::vector<std::vector<std::shared_ptr<CN_ANCHOR>>> anchorChains( m_allNodes.size() );
 
         node_pts.reserve( 2 * m_allNodes.size() );
         anchors.reserve( m_allNodes.size() );
 
-        auto addEdge =
-                [&]( const std::shared_ptr<CN_ANCHOR>& src, const std::shared_ptr<CN_ANCHOR>& dst )
-                {
-                    mstEdges.emplace_back( src, dst, src->Dist( *dst ) );
-                };
+        auto addEdge = [&]( const std::shared_ptr<CN_ANCHOR>& src, const std::shared_ptr<CN_ANCHOR>& dst )
+        {
+            mstEdges.emplace_back( src, dst, src->Dist( *dst ) );
+        };
 
         std::shared_ptr<CN_ANCHOR> prev = nullptr;
 
@@ -226,7 +211,7 @@ public:
         else
         {
             delaunator::Delaunator delaunator( node_pts );
-            auto& triangles = delaunator.triangles;
+            auto&                  triangles = delaunator.triangles;
 
             // Half-edge e runs from triangles[e] to triangles[next(e)], so keeping the
             // lower half of each opposite pair plus the hull edges visits each edge once
@@ -251,16 +236,16 @@ public:
                 continue;
 
             std::sort( chain.begin(), chain.end(),
-                    [] ( const std::shared_ptr<CN_ANCHOR>& a, const std::shared_ptr<CN_ANCHOR>& b )
-                    {
-                        return a->GetCluster().get() < b->GetCluster().get();
-                    } );
+                       []( const std::shared_ptr<CN_ANCHOR>& a, const std::shared_ptr<CN_ANCHOR>& b )
+                       {
+                           return a->GetCluster().get() < b->GetCluster().get();
+                       } );
 
             for( unsigned int j = 1; j < chain.size(); j++ )
             {
                 const std::shared_ptr<CN_ANCHOR>& prevNode = chain[j - 1];
-                const std::shared_ptr<CN_ANCHOR>& curNode  = chain[j];
-                int weight = prevNode->GetCluster() != curNode->GetCluster() ? 1 : 0;
+                const std::shared_ptr<CN_ANCHOR>& curNode = chain[j];
+                int                               weight = prevNode->GetCluster() != curNode->GetCluster() ? 1 : 0;
                 mstEdges.emplace_back( prevNode, curNode, weight );
             }
         }
@@ -268,7 +253,8 @@ public:
 };
 
 
-RN_NET::RN_NET() : m_dirty( true )
+RN_NET::RN_NET() :
+        m_dirty( true )
 {
     m_triangulator.reset( new TRIANGULATOR_STATE );
 }
@@ -339,52 +325,48 @@ void RN_NET::compute()
 
 void RN_NET::OptimizeRNEdges()
 {
-    auto optimizeZoneAnchor =
-            [&]( const VECTOR2I& aPos, const LSET& aLayerSet,
-                 const std::shared_ptr<const CN_ANCHOR>& aAnchor,
-                 const std::function<void( std::shared_ptr<const CN_ANCHOR> )>& setOptimizedTo )
+    auto optimizeZoneAnchor = [&]( const VECTOR2I& aPos, const LSET& aLayerSet,
+                                   const std::shared_ptr<const CN_ANCHOR>&                        aAnchor,
+                                   const std::function<void( std::shared_ptr<const CN_ANCHOR> )>& setOptimizedTo )
+    {
+        SEG::ecoord closest_dist_sq = ( aAnchor->Pos() - aPos ).SquaredEuclideanNorm();
+        VECTOR2I    closest_pt;
+        CN_ITEM*    closest_item = nullptr;
+
+        for( CN_ITEM* item : aAnchor->Item()->ConnectedItems() )
+        {
+            // Don't consider shorted items
+            if( aAnchor->Item()->Net() != item->Net() )
+                continue;
+
+            CN_ZONE_LAYER* zoneLayer = dynamic_cast<CN_ZONE_LAYER*>( item );
+
+            if( zoneLayer && aLayerSet.test( zoneLayer->GetBoardLayer() ) )
             {
-                SEG::ecoord closest_dist_sq = ( aAnchor->Pos() - aPos ).SquaredEuclideanNorm();
-                VECTOR2I    closest_pt;
-                CN_ITEM*    closest_item = nullptr;
+                const std::vector<VECTOR2I>& pts = zoneLayer->GetOutline().CPoints();
 
-                for( CN_ITEM* item : aAnchor->Item()->ConnectedItems() )
+                for( const VECTOR2I& pt : pts )
                 {
-                    // Don't consider shorted items
-                    if( aAnchor->Item()->Net() != item->Net() )
-                        continue;
+                    SEG::ecoord dist_sq = ( pt - aPos ).SquaredEuclideanNorm();
 
-                    CN_ZONE_LAYER* zoneLayer = dynamic_cast<CN_ZONE_LAYER*>( item );
-
-                    if( zoneLayer && aLayerSet.test( zoneLayer->GetBoardLayer() ) )
+                    if( dist_sq < closest_dist_sq )
                     {
-                        const std::vector<VECTOR2I>& pts = zoneLayer->GetOutline().CPoints();
-
-                        for( const VECTOR2I& pt : pts )
-                        {
-                            SEG::ecoord dist_sq = ( pt - aPos ).SquaredEuclideanNorm();
-
-                            if( dist_sq < closest_dist_sq )
-                            {
-                                closest_pt = pt;
-                                closest_item = zoneLayer;
-                                closest_dist_sq = dist_sq;
-                            }
-                        }
+                        closest_pt = pt;
+                        closest_item = zoneLayer;
+                        closest_dist_sq = dist_sq;
                     }
                 }
+            }
+        }
 
-                if( closest_item )
-                    setOptimizedTo( std::make_shared<CN_ANCHOR>( closest_pt, closest_item ) );
-            };
+        if( closest_item )
+            setOptimizedTo( std::make_shared<CN_ANCHOR>( closest_pt, closest_item ) );
+    };
 
     auto optimizeZoneToZoneAnchors =
-            [&]( const std::shared_ptr<const CN_ANCHOR>& a,
-                 const std::shared_ptr<const CN_ANCHOR>& b,
-                 const std::function<void( const std::shared_ptr<const CN_ANCHOR>& )>&
-                         setOptimizedATo,
-                 const std::function<void( const std::shared_ptr<const CN_ANCHOR>& )>&
-                         setOptimizedBTo )
+            [&]( const std::shared_ptr<const CN_ANCHOR>& a, const std::shared_ptr<const CN_ANCHOR>& b,
+                 const std::function<void( const std::shared_ptr<const CN_ANCHOR>& )>& setOptimizedATo,
+                 const std::function<void( const std::shared_ptr<const CN_ANCHOR>& )>& setOptimizedBTo )
     {
         struct CENTER
         {
@@ -394,9 +376,12 @@ void RN_NET::OptimizeRNEdges()
 
         struct DIST_PAIR
         {
-            DIST_PAIR( int64_t aDistSq, size_t aIdA, size_t aIdB )
-                    : dist_sq( aDistSq ), idA( aIdA ), idB( aIdB )
-            {}
+            DIST_PAIR( int64_t aDistSq, size_t aIdA, size_t aIdB ) :
+                    dist_sq( aDistSq ),
+                    idA( aIdA ),
+                    idB( aIdB )
+            {
+            }
 
             int64_t dist_sq;
             size_t  idA;
@@ -512,15 +497,16 @@ void RN_NET::OptimizeRNEdges()
         }
         else
         {
-            optimizeZoneToZoneAnchors( source, target,
-                                       [&]( const std::shared_ptr<const CN_ANCHOR>& optimized )
-                                       {
-                                           edge.SetSourceNode( optimized );
-                                       },
-                                       [&]( const std::shared_ptr<const CN_ANCHOR>& optimized )
-                                       {
-                                           edge.SetTargetNode( optimized );
-                                       } );
+            optimizeZoneToZoneAnchors(
+                    source, target,
+                    [&]( const std::shared_ptr<const CN_ANCHOR>& optimized )
+                    {
+                        edge.SetSourceNode( optimized );
+                    },
+                    [&]( const std::shared_ptr<const CN_ANCHOR>& optimized )
+                    {
+                        edge.SetTargetNode( optimized );
+                    } );
         }
     }
 }
@@ -543,9 +529,9 @@ void RN_NET::RemoveInvalidRefs()
         edge.RemoveInvalidRefs();
 
     auto is_invalid = []( const CN_EDGE& edge )
-                      {
-                          return !edge.GetSourceNode() || !edge.GetTargetNode();
-                      };
+    {
+        return !edge.GetSourceNode() || !edge.GetTargetNode();
+    };
 
     std::erase_if( m_rnEdges, is_invalid );
     std::erase_if( m_boardEdges, is_invalid );
@@ -569,7 +555,7 @@ void RN_NET::AddCluster( std::shared_ptr<CN_CLUSTER> aCluster )
     for( CN_ITEM* item : *aCluster )
     {
         std::vector<std::shared_ptr<CN_ANCHOR>>& anchors = item->Anchors();
-        unsigned int nAnchors = dynamic_cast<CN_ZONE_LAYER*>( item ) ? 1 : anchors.size();
+        unsigned int                             nAnchors = dynamic_cast<CN_ZONE_LAYER*>( item ) ? 1 : anchors.size();
 
         if( nAnchors > anchors.size() )
             nAnchors = anchors.size();
@@ -599,28 +585,25 @@ bool RN_NET::NearestBicoloredPair( RN_NET* aOtherNet, VECTOR2I& aPos1, VECTOR2I&
 
     SEG::ecoord distMax_sq = VECTOR2I::ECOORD_MAX;
 
-    auto verify =
-            [&]( const std::shared_ptr<CN_ANCHOR>& aTestNode1,
-                 const std::shared_ptr<CN_ANCHOR>& aTestNode2 )
-            {
-                VECTOR2I    diff = aTestNode1->Pos() - aTestNode2->Pos();
-                SEG::ecoord dist_sq = diff.SquaredEuclideanNorm();
+    auto verify = [&]( const std::shared_ptr<CN_ANCHOR>& aTestNode1, const std::shared_ptr<CN_ANCHOR>& aTestNode2 )
+    {
+        VECTOR2I    diff = aTestNode1->Pos() - aTestNode2->Pos();
+        SEG::ecoord dist_sq = diff.SquaredEuclideanNorm();
 
-                if( dist_sq < distMax_sq )
-                {
-                    rv         = true;
-                    distMax_sq = dist_sq;
-                    aPos1     = aTestNode1->Pos();
-                    aPos2     = aTestNode2->Pos();
-                }
-            };
+        if( dist_sq < distMax_sq )
+        {
+            rv = true;
+            distMax_sq = dist_sq;
+            aPos1 = aTestNode1->Pos();
+            aPos2 = aTestNode2->Pos();
+        }
+    };
 
     /// Sweep-line algorithm to cut the number of comparisons to find the closest point
     ///
     /// Step 1: The outer loop needs to be the subset (selected nodes) as it is a linear search
     for( const std::shared_ptr<CN_ANCHOR>& nodeA : aOtherNet->m_nodes )
     {
-
         if( nodeA->GetNoLine() )
             continue;
 

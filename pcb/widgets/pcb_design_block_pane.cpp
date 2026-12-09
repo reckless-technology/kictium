@@ -37,22 +37,21 @@
 
 // Do not make these static wxStrings; they need to respond to language changes
 #define REPEATED_PLACEMENT _( "Place repeated copies" )
-#define PLACE_AS_GROUP     _( "Place as group" )
-#define KEEP_ANNOTATIONS   _( "Keep annotations" )
+#define PLACE_AS_GROUP _( "Place as group" )
+#define KEEP_ANNOTATIONS _( "Keep annotations" )
 
 PCB_DESIGN_BLOCK_PANE::PCB_DESIGN_BLOCK_PANE( PCB_EDIT_FRAME* aParent, const LIB_ID* aPreselect,
-                                      std::vector<LIB_ID>& aHistoryList ) :
+                                              std::vector<LIB_ID>& aHistoryList ) :
         DESIGN_BLOCK_PANE( aParent, aPreselect, aHistoryList )
 {
     wxBoxSizer* sizer = new wxBoxSizer( wxVERTICAL );
-    m_chooserPanel = new PANEL_DESIGN_BLOCK_CHOOSER( aParent, this, aHistoryList,
-                                                     [aParent]()
-                                                     {
-                                                         aParent->GetToolManager()->RunAction(
-                                                                 PCB_ACTIONS::placeDesignBlock );
-                                                     },
-                                                        aParent->GetToolManager()->GetTool<PCB_DESIGN_BLOCK_CONTROL>()
-                                                     );
+    m_chooserPanel = new PANEL_DESIGN_BLOCK_CHOOSER(
+            aParent, this, aHistoryList,
+            [aParent]()
+            {
+                aParent->GetToolManager()->RunAction( PCB_ACTIONS::placeDesignBlock );
+            },
+            aParent->GetToolManager()->GetTool<PCB_DESIGN_BLOCK_CONTROL>() );
     m_chooserPanel->SetPreviewWidgetFactory(
             [aParent]( wxWindow* aPreviewParent ) -> DESIGN_BLOCK_PREVIEW_WIDGET*
             {
@@ -138,7 +137,9 @@ void PCB_DESIGN_BLOCK_PANE::UpdateCheckboxes()
 
 
 FILEDLG_IMPORT_BOARD_CONTENTS::FILEDLG_IMPORT_BOARD_CONTENTS( PCBNEW_SETTINGS* aSettings ) :
-        m_cbRepeatedPlacement( nullptr ), m_cbPlaceAsGroup( nullptr ), m_cbKeepAnnotations( nullptr )
+        m_cbRepeatedPlacement( nullptr ),
+        m_cbPlaceAsGroup( nullptr ),
+        m_cbKeepAnnotations( nullptr )
 {
     wxASSERT( aSettings );
     m_settings = aSettings;

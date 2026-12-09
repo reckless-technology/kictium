@@ -27,13 +27,15 @@
 #include "x3d_coords.h"
 
 
-X3DCOORDS::X3DCOORDS() : X3DNODE()
+X3DCOORDS::X3DCOORDS() :
+        X3DNODE()
 {
     m_Type = X3D_COORDINATE;
 }
 
 
-X3DCOORDS::X3DCOORDS( X3DNODE* aParent ) : X3DNODE()
+X3DCOORDS::X3DCOORDS( X3DNODE* aParent ) :
+        X3DNODE()
 {
     m_Type = X3D_COORDINATE;
 
@@ -77,9 +79,9 @@ bool X3DCOORDS::Read( wxXmlNode* aNode, X3DNODE* aTopNode, X3D_DICT& aDict )
         {
             // Save points to vector as doubles
             wxStringTokenizer plist( prop->GetValue() );
-            double point = 0.0;
-            WRLVEC3F pt;
-            int i = 0;
+            double            point = 0.0;
+            WRLVEC3F          pt;
+            int               i = 0;
 
             while( plist.HasMoreTokens() )
             {
@@ -90,19 +92,14 @@ bool X3DCOORDS::Read( wxXmlNode* aNode, X3DNODE* aTopNode, X3D_DICT& aDict )
                     // classes expect all units in mm.
                     switch( i % 3 )
                     {
-                    case 0:
-                        pt.x = point * 2.54;
-                        break;
+                    case 0: pt.x = point * 2.54; break;
 
-                    case 1:
-                        pt.y = point * 2.54;
-                        break;
+                    case 1: pt.y = point * 2.54; break;
 
                     case 2:
                         pt.z = point * 2.54;
                         points.push_back( pt );
                         break;
-
                     }
                 }
                 else

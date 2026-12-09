@@ -154,8 +154,8 @@ static wxString filterFootprints( const wxString& aFilterJson )
         json input = json::parse( aFilterJson.utf8_string() );
 
         unsigned pinCount = input.value( "pin_count", 0 );
-        bool zeroFilters = input.value( "zero_filters", true );
-        int  maxResults = input.value( "max_results", 400 );
+        bool     zeroFilters = input.value( "zero_filters", true );
+        int      maxResults = input.value( "max_results", 400 );
 
         std::vector<std::unique_ptr<EDA_PATTERN_MATCH>> filterMatchers;
 
@@ -302,16 +302,16 @@ static float footprintLibraryLoadProgress()
 }
 
 
-namespace PCB {
+namespace PCB
+{
 
 // Non-job kiface exports for diff/merge (returned by IfaceOrAddress). Defined
 // after the kiface instance so they can route into its jobs handler.
-static int pcbnewMergeExport( int aKind, const wxString& aAncestor, const wxString& aOurs,
-                              const wxString& aTheirs, const wxString& aOutput, bool aInteractive,
-                              bool aSingleFile, REPORTER* aReporter );
+static int pcbnewMergeExport( int aKind, const wxString& aAncestor, const wxString& aOurs, const wxString& aTheirs,
+                              const wxString& aOutput, bool aInteractive, bool aSingleFile, REPORTER* aReporter );
 static int pcbnewOpenDiffDialogExport( int aKind, const wxString& aFileA, const wxString& aFileB,
-                                       const wxString& aLabelA, const wxString& aLabelB,
-                                       wxWindow* aParent, REPORTER* aReporter );
+                                       const wxString& aLabelA, const wxString& aLabelB, wxWindow* aParent,
+                                       REPORTER* aReporter );
 static KICAD_DIFF::DIFF_CANVAS_CONTEXT*
 pcbnewAttachDiffCanvasesExport( int aKind, const wxString& aFileA, const wxString& aFileB, WIDGET_DIFF_CANVAS* aBefore,
                                 WIDGET_DIFF_CANVAS* aAfter, KICAD_DIFF::DOCUMENT_DIFF* aDiff, REPORTER* aReporter );
@@ -324,7 +324,8 @@ static struct IFACE : public KIFACE_BASE, public UNITS_PROVIDER
     IFACE( const char* aName, KIWAY::FACE_T aType ) :
             KIFACE_BASE( aName, aType ),
             UNITS_PROVIDER( pcbIUScale, EDA_UNITS::MM )
-    {}
+    {
+    }
 
     bool OnKifaceStart( PGM_BASE* aProgram, int aCtlBits, KIWAY* aKiway ) override;
 
@@ -332,7 +333,8 @@ static struct IFACE : public KIFACE_BASE, public UNITS_PROVIDER
 
     void OnKifaceEnd() override;
 
-    wxWindow* CreateKiWindow( wxWindow* aParent, int aClassId, KIWAY* aKiway, int aCtlBits [[maybe_unused]] = 0 ) override
+    wxWindow* CreateKiWindow( wxWindow* aParent, int aClassId, KIWAY* aKiway,
+                              int aCtlBits [[maybe_unused]] = 0 ) override
     {
         switch( aClassId )
         {
@@ -350,20 +352,15 @@ static struct IFACE : public KIFACE_BASE, public UNITS_PROVIDER
             return frame;
         }
 
-        case FRAME_FOOTPRINT_EDITOR:
-            return new FOOTPRINT_EDIT_FRAME( aKiway, aParent );
+        case FRAME_FOOTPRINT_EDITOR: return new FOOTPRINT_EDIT_FRAME( aKiway, aParent );
 
-        case FRAME_FOOTPRINT_VIEWER:
-            return new FOOTPRINT_VIEWER_FRAME( aKiway, aParent );
+        case FRAME_FOOTPRINT_VIEWER: return new FOOTPRINT_VIEWER_FRAME( aKiway, aParent );
 
-        case FRAME_FOOTPRINT_CHOOSER:
-            return new FOOTPRINT_CHOOSER_FRAME( aKiway, aParent );
+        case FRAME_FOOTPRINT_CHOOSER: return new FOOTPRINT_CHOOSER_FRAME( aKiway, aParent );
 
-        case FRAME_FOOTPRINT_WIZARD:
-            return new FOOTPRINT_WIZARD_FRAME( aKiway, aParent, FRAME_T( aClassId ) );
+        case FRAME_FOOTPRINT_WIZARD: return new FOOTPRINT_WIZARD_FRAME( aKiway, aParent, FRAME_T( aClassId ) );
 
-        case FRAME_FOOTPRINT_PREVIEW:
-            return FOOTPRINT_PREVIEW_PANEL::New( aKiway, aParent, this );
+        case FRAME_FOOTPRINT_PREVIEW: return FOOTPRINT_PREVIEW_PANEL::New( aKiway, aParent, this );
 
         case DIALOG_CONFIGUREPATHS:
         {
@@ -464,13 +461,12 @@ static struct IFACE : public KIFACE_BASE, public UNITS_PROVIDER
             return new PANEL_FP_EDITOR_GRAPHICS_DEFAULTS( aParent, this );
         }
 
-        case PANEL_FP_USER_LAYER_NAMES:
-            return new class PANEL_FP_USER_LAYER_NAMES( aParent );
+        case PANEL_FP_USER_LAYER_NAMES: return new class PANEL_FP_USER_LAYER_NAMES( aParent );
 
         case PANEL_FP_TOOLBARS:
         {
             APP_SETTINGS_BASE* cfg = GetAppSettings<FOOTPRINT_EDITOR_SETTINGS>( "pcb_footprint" );
-            TOOLBAR_SETTINGS*  tb  = GetToolbarSettings<FOOTPRINT_EDIT_TOOLBAR_SETTINGS>( "fpedit-toolbars" );
+            TOOLBAR_SETTINGS*  tb = GetToolbarSettings<FOOTPRINT_EDIT_TOOLBAR_SETTINGS>( "fpedit-toolbars" );
 
             std::vector<TOOL_ACTION*>            actions;
             std::vector<ACTION_TOOLBAR_CONTROL*> controls;
@@ -484,16 +480,15 @@ static struct IFACE : public KIFACE_BASE, public UNITS_PROVIDER
             return new PANEL_TOOLBAR_CUSTOMIZATION( aParent, cfg, tb, FRAME_FOOTPRINT_EDITOR, actions, controls );
         }
 
-        case PANEL_FP_COLORS:
-            return new PANEL_FP_EDITOR_COLOR_SETTINGS( aParent );
+        case PANEL_FP_COLORS: return new PANEL_FP_EDITOR_COLOR_SETTINGS( aParent );
 
         case PANEL_PCB_DISPLAY_OPTS:
             return new PANEL_DISPLAY_OPTIONS( aParent, GetAppSettings<PCBNEW_SETTINGS>( "pcb" ) );
 
         case PANEL_PCB_GRIDS:
         {
-            PCBNEW_SETTINGS*  cfg = GetAppSettings<PCBNEW_SETTINGS>( "pcb" );
-            EDA_BASE_FRAME*   frame = aKiway->Player( FRAME_PCB_EDITOR, false );
+            PCBNEW_SETTINGS* cfg = GetAppSettings<PCBNEW_SETTINGS>( "pcb" );
+            EDA_BASE_FRAME*  frame = aKiway->Player( FRAME_PCB_EDITOR, false );
 
             if( !frame )
                 frame = aKiway->Player( FRAME_FOOTPRINT_EDITOR, false );
@@ -545,7 +540,7 @@ static struct IFACE : public KIFACE_BASE, public UNITS_PROVIDER
         case PANEL_PCB_TOOLBARS:
         {
             APP_SETTINGS_BASE* cfg = GetAppSettings<PCBNEW_SETTINGS>( "pcb" );
-            TOOLBAR_SETTINGS*  tb  = GetToolbarSettings<PCB_EDIT_TOOLBAR_SETTINGS>( "pcbnew-toolbars" );
+            TOOLBAR_SETTINGS*  tb = GetToolbarSettings<PCB_EDIT_TOOLBAR_SETTINGS>( "pcbnew-toolbars" );
 
             std::vector<TOOL_ACTION*>            actions;
             std::vector<ACTION_TOOLBAR_CONTROL*> controls;
@@ -559,25 +554,20 @@ static struct IFACE : public KIFACE_BASE, public UNITS_PROVIDER
             return new PANEL_TOOLBAR_CUSTOMIZATION( aParent, cfg, tb, FRAME_PCB_EDITOR, actions, controls );
         }
 
-        case PANEL_PCB_ACTION_PLUGINS:
-            return new PANEL_PCBNEW_ACTION_PLUGINS( aParent );
+        case PANEL_PCB_ACTION_PLUGINS: return new PANEL_PCBNEW_ACTION_PLUGINS( aParent );
 
-        case PANEL_PCB_PROJECT_DEFAULTS:
-            return new PANEL_PROJECT_DEFAULTS( aParent );
+        case PANEL_PCB_PROJECT_DEFAULTS: return new PANEL_PROJECT_DEFAULTS( aParent );
 
-        case PANEL_3DV_DISPLAY_OPTIONS:
-            return new PANEL_3D_DISPLAY_OPTIONS( aParent );
+        case PANEL_3DV_DISPLAY_OPTIONS: return new PANEL_3D_DISPLAY_OPTIONS( aParent );
 
-        case PANEL_3DV_OPENGL:
-            return new PANEL_3D_OPENGL_OPTIONS( aParent );
+        case PANEL_3DV_OPENGL: return new PANEL_3D_OPENGL_OPTIONS( aParent );
 
-        case PANEL_3DV_RAYTRACING:
-            return new PANEL_3D_RAYTRACING_OPTIONS( aParent );
+        case PANEL_3DV_RAYTRACING: return new PANEL_3D_RAYTRACING_OPTIONS( aParent );
 
         case PANEL_3DV_TOOLBARS:
         {
             APP_SETTINGS_BASE* cfg = GetAppSettings<EDA_3D_VIEWER_SETTINGS>( "3d_viewer" );
-            TOOLBAR_SETTINGS*  tb  = GetToolbarSettings<EDA_3D_VIEWER_TOOLBAR_SETTINGS>( "3d_viewer-toolbars" );
+            TOOLBAR_SETTINGS*  tb = GetToolbarSettings<EDA_3D_VIEWER_TOOLBAR_SETTINGS>( "3d_viewer-toolbars" );
 
             std::vector<TOOL_ACTION*>            actions;
             std::vector<ACTION_TOOLBAR_CONTROL*> controls;
@@ -591,8 +581,7 @@ static struct IFACE : public KIFACE_BASE, public UNITS_PROVIDER
             return new PANEL_TOOLBAR_CUSTOMIZATION( aParent, cfg, tb, FRAME_PCB_DISPLAY3D, actions, controls );
         }
 
-        default:
-            return nullptr;
+        default: return nullptr;
         }
     }
 
@@ -645,8 +634,7 @@ static struct IFACE : public KIFACE_BASE, public UNITS_PROVIDER
             // Report how far the load started by startFootprintMatchLoad() has got
             return KifaceServiceAddress<KIFACE_FOOTPRINTS_LOAD_PROGRESS_SERVICE>( &footprintLibraryLoadProgress );
 
-        case KIFACE_MERGE_DOCUMENT:
-            return KifaceServiceAddress<KIFACE_MERGE_DOCUMENT_SERVICE>( &pcbnewMergeExport );
+        case KIFACE_MERGE_DOCUMENT: return KifaceServiceAddress<KIFACE_MERGE_DOCUMENT_SERVICE>( &pcbnewMergeExport );
 
         case KIFACE_OPEN_DIFF_DIALOG:
             return KifaceServiceAddress<KIFACE_OPEN_DIFF_DIALOG_SERVICE>( &pcbnewOpenDiffDialogExport );
@@ -654,8 +642,7 @@ static struct IFACE : public KIFACE_BASE, public UNITS_PROVIDER
         case KIFACE_ATTACH_DIFF_CANVASES:
             return KifaceServiceAddress<KIFACE_ATTACH_DIFF_CANVASES_SERVICE>( &pcbnewAttachDiffCanvasesExport );
 
-        default:
-            return nullptr;
+        default: return nullptr;
         }
     }
 
@@ -668,20 +655,16 @@ static struct IFACE : public KIFACE_BASE, public UNITS_PROVIDER
      * paths in them that need updating).
      */
     void SaveFileAs( const wxString& aProjectBasePath, const wxString& aSrcProjectName,
-                     const wxString& aNewProjectBasePath, const wxString& aNewProjectName,
-                     const wxString& aSrcFilePath, wxString& aErrors ) override;
+                     const wxString& aNewProjectBasePath, const wxString& aNewProjectName, const wxString& aSrcFilePath,
+                     wxString& aErrors ) override;
 
     int HandleJob( JOB* aJob, REPORTER* aReporter, PROGRESS_REPORTER* aProgressReporter ) override;
 
     bool HandleJobConfig( JOB* aJob, wxWindow* aParent ) override;
 
-    bool HandleApiOpenDocument( const DOCUMENT_SPEC& aSpec,
-                                KICAD_API_SERVER* aServer,
-                                wxString* aError ) override;
+    bool HandleApiOpenDocument( const DOCUMENT_SPEC& aSpec, KICAD_API_SERVER* aServer, wxString* aError ) override;
 
-    bool HandleApiCloseDocument( const DOCUMENT_SPEC& aSpec,
-                                 KICAD_API_SERVER* aServer,
-                                 wxString* aError ) override;
+    bool HandleApiCloseDocument( const DOCUMENT_SPEC& aSpec, KICAD_API_SERVER* aServer, wxString* aError ) override;
 
     bool handleOpenPcb( const wxString& aPath, KICAD_API_SERVER* aServer, wxString* aError );
 
@@ -707,7 +690,7 @@ private:
     void closeBoard( KICAD_API_SERVER* aServer );
     void closeFootprint( KICAD_API_SERVER* aServer );
 
-    KIWAY* m_kiway = nullptr;
+    KIWAY*                                      m_kiway = nullptr;
     std::shared_ptr<HEADLESS_PCB_CONTEXT>       m_openContext;
     std::unique_ptr<API_HANDLER_PCB>            m_openHandler;
     std::shared_ptr<HEADLESS_FOOTPRINT_CONTEXT> m_openFpContext;
@@ -717,22 +700,19 @@ private:
 } kiface( "pcbnew", KIWAY::FACE_PCB );
 
 
-int pcbnewMergeExport( int aKind, const wxString& aAncestor, const wxString& aOurs,
-                       const wxString& aTheirs, const wxString& aOutput, bool aInteractive,
-                       bool aSingleFile, REPORTER* aReporter )
+int pcbnewMergeExport( int aKind, const wxString& aAncestor, const wxString& aOurs, const wxString& aTheirs,
+                       const wxString& aOutput, bool aInteractive, bool aSingleFile, REPORTER* aReporter )
 {
-    return kiface.JobHandler()->RunMerge( static_cast<KICAD_DIFF::DOC_KIND>( aKind ), aAncestor,
-                                          aOurs, aTheirs, aOutput, aInteractive, aSingleFile,
-                                          aReporter );
+    return kiface.JobHandler()->RunMerge( static_cast<KICAD_DIFF::DOC_KIND>( aKind ), aAncestor, aOurs, aTheirs,
+                                          aOutput, aInteractive, aSingleFile, aReporter );
 }
 
 
-int pcbnewOpenDiffDialogExport( int aKind, const wxString& aFileA, const wxString& aFileB,
-                                const wxString& aLabelA, const wxString& aLabelB,
-                                wxWindow* aParent, REPORTER* aReporter )
+int pcbnewOpenDiffDialogExport( int aKind, const wxString& aFileA, const wxString& aFileB, const wxString& aLabelA,
+                                const wxString& aLabelB, wxWindow* aParent, REPORTER* aReporter )
 {
-    return kiface.JobHandler()->OpenDiffDialog( static_cast<KICAD_DIFF::DOC_KIND>( aKind ), aFileA,
-                                                aFileB, aLabelA, aLabelB, aParent, aReporter );
+    return kiface.JobHandler()->OpenDiffDialog( static_cast<KICAD_DIFF::DOC_KIND>( aKind ), aFileA, aFileB, aLabelA,
+                                                aLabelB, aParent, aReporter );
 }
 
 
@@ -745,18 +725,22 @@ KICAD_DIFF::DIFF_CANVAS_CONTEXT* pcbnewAttachDiffCanvasesExport( int aKind, cons
                                                     aAfter, *aDiff, aReporter );
 }
 
-} // namespace
+} // namespace PCB
 
 
 using namespace PCB;
 
 
-KIFACE_BASE& Kiface() { return kiface; }
+KIFACE_BASE& Kiface()
+{
+    return kiface;
+}
 
 
 // KIFACE_GETTER's actual spelling is a substitution macro found in kiway.h.
 // KIFACE_GETTER will not have name mangling due to declaration in kiway.h.
-KIFACE_API KIFACE* KIFACE_GETTER( int* aKIFACEversion [[maybe_unused]], int aKiwayVersion [[maybe_unused]], PGM_BASE* aProgram [[maybe_unused]] )
+KIFACE_API KIFACE* KIFACE_GETTER( int* aKIFACEversion [[maybe_unused]], int aKiwayVersion [[maybe_unused]],
+                                  PGM_BASE* aProgram [[maybe_unused]] )
 {
     return &kiface;
 }
@@ -801,7 +785,7 @@ bool IFACE::OnKifaceStart( PGM_BASE* aProgram, int aCtlBits, KIWAY* aKiway )
     // thread-safe; this runs once at kiface init before any background work
     // spawns. The registry is idempotent so re-loads of the kiface are safe.
     KIGIT::RegisterMergeDriver( "kicad-pcb", &KIGIT_PCB_MERGE::Apply );
-    KIGIT::RegisterMergeDriver( "kicad-fp",  &KIGIT_FP_MERGE::Apply );
+    KIGIT::RegisterMergeDriver( "kicad-fp", &KIGIT_FP_MERGE::Apply );
 
     if( Pgm().ApiServerOrNull() )
     {
@@ -864,13 +848,13 @@ void IFACE::SaveFileAs( const wxString& aProjectBasePath, const wxString& aSrcPr
 
     destFile.SetPath( destPath );
 
-    if( ext == FILEEXT::KiCadPcbFileExtension
-        || ext == FILEEXT::KiCadPcbFileExtension + FILEEXT::BackupFileSuffix )
+    if( ext == FILEEXT::KiCadPcbFileExtension || ext == FILEEXT::KiCadPcbFileExtension + FILEEXT::BackupFileSuffix )
     {
         if( destFile.GetName() == aSrcProjectName )
-            destFile.SetName( aNewProjectName  );
+            destFile.SetName( aNewProjectName );
 
-        CopySexprFile( aSrcFilePath, destFile.GetFullPath(),
+        CopySexprFile(
+                aSrcFilePath, destFile.GetFullPath(),
                 [&]( const std::string& token, wxString& value )
                 {
                     if( token == "sheetfile" )
@@ -906,8 +890,7 @@ void IFACE::SaveFileAs( const wxString& aProjectBasePath, const wxString& aSrcPr
 
         KiCopyFile( aSrcFilePath, destFile.GetFullPath(), aErrors );
     }
-    else if( ext == FILEEXT::LegacyFootprintLibPathExtension
-             || ext == FILEEXT::KiCadFootprintFileExtension )
+    else if( ext == FILEEXT::LegacyFootprintLibPathExtension || ext == FILEEXT::KiCadFootprintFileExtension )
     {
         // Footprints are not project-specific.  Keep their source names.
         KiCopyFile( aSrcFilePath, destFile.GetFullPath(), aErrors );
@@ -944,13 +927,13 @@ void IFACE::SaveFileAs( const wxString& aProjectBasePath, const wxString& aSrcPr
         libTable.Save().map_error(
                 [&]( const LIBRARY_ERROR& aError [[maybe_unused]] )
                 {
-                        wxString msg;
+                    wxString msg;
 
-                        if( !aErrors.empty() )
-                            aErrors += wxT( "\n" );
+                    if( !aErrors.empty() )
+                        aErrors += wxT( "\n" );
 
-                        msg.Printf( _( "Cannot copy file '%s'." ), destFile.GetFullPath() );
-                        aErrors += msg;
+                    msg.Printf( _( "Cannot copy file '%s'." ), destFile.GetFullPath() );
+                    aErrors += msg;
                 } );
     }
     else
@@ -1235,7 +1218,8 @@ bool IFACE::handleCreatePcb( const wxString& aPath, KICAD_API_SERVER* aServer, w
 
     if( !project )
     {
-        settingsManager.LoadProject( projectPath.GetFullPath(), true );;
+        settingsManager.LoadProject( projectPath.GetFullPath(), true );
+        ;
         project = settingsManager.GetProject( projectPath.GetFullPath() );
     }
 
@@ -1355,49 +1339,46 @@ void IFACE::PreloadLibraries( KIWAY* aKiway )
 
     Pgm().ClearLibraryLoadMessages();
 
-    m_libraryPreloadBackgroundJob =
-            Pgm().GetBackgroundJobMonitor().Create( _( "Loading Footprint Libraries" ) );
+    m_libraryPreloadBackgroundJob = Pgm().GetBackgroundJobMonitor().Create( _( "Loading Footprint Libraries" ) );
 
-    auto preload =
-        [this, aKiway]() -> void
+    auto preload = [this, aKiway]() -> void
+    {
+        std::shared_ptr<BACKGROUND_JOB_REPORTER> reporter = m_libraryPreloadBackgroundJob->m_reporter;
+
+        FOOTPRINT_LIBRARY_ADAPTER* adapter = PROJECT_PCB::FootprintLibAdapter( &aKiway->Prj() );
+
+        reporter->Report( _( "Loading Footprint Libraries" ) );
+        bool aborted = !adapter->RunPreload( *reporter, m_libraryPreloadAbort );
+
+        // If aborted, skip operations that use the adapter since the project may have changed
+        // and the adapter's project reference could be stale. This prevents use-after-free
+        // crashes when switching projects during library preload.
+        if( !aborted )
         {
-            std::shared_ptr<BACKGROUND_JOB_REPORTER> reporter =
-                    m_libraryPreloadBackgroundJob->m_reporter;
+            // Report library load errors from adapter
+            Pgm().AddLibraryLoadMessages( adapter->GetLibraryLoadErrors() );
+        }
+        else
+        {
+            wxLogTrace( traceLibraries, "pcbnew PreloadLibraries: aborted, skipping footprint processing" );
+        }
 
-            FOOTPRINT_LIBRARY_ADAPTER* adapter = PROJECT_PCB::FootprintLibAdapter( &aKiway->Prj() );
+        Pgm().GetBackgroundJobMonitor().Remove( m_libraryPreloadBackgroundJob );
+        m_libraryPreloadBackgroundJob.reset();
 
-            reporter->Report( _( "Loading Footprint Libraries" ) );
-            bool aborted = !adapter->RunPreload( *reporter, m_libraryPreloadAbort );
+        // Only send reload notifications if we weren't aborted
+        if( !aborted )
+        {
+            std::string payload = "";
+            aKiway->ExpressMail( FRAME_PCB_EDITOR, MAIL_RELOAD_LIB, payload, nullptr, true );
+            aKiway->ExpressMail( FRAME_FOOTPRINT_EDITOR, MAIL_RELOAD_LIB, payload, nullptr, true );
+            aKiway->ExpressMail( FRAME_CVPCB, MAIL_RELOAD_LIB, payload, nullptr, true );
+        }
 
-            // If aborted, skip operations that use the adapter since the project may have changed
-            // and the adapter's project reference could be stale. This prevents use-after-free
-            // crashes when switching projects during library preload.
-            if( !aborted )
-            {
-                // Report library load errors from adapter
-                Pgm().AddLibraryLoadMessages( adapter->GetLibraryLoadErrors() );
-            }
-            else
-            {
-                wxLogTrace( traceLibraries, "pcbnew PreloadLibraries: aborted, skipping footprint processing" );
-            }
-
-            Pgm().GetBackgroundJobMonitor().Remove( m_libraryPreloadBackgroundJob );
-            m_libraryPreloadBackgroundJob.reset();
-
-            // Only send reload notifications if we weren't aborted
-            if( !aborted )
-            {
-                std::string payload = "";
-                aKiway->ExpressMail( FRAME_PCB_EDITOR, MAIL_RELOAD_LIB, payload, nullptr, true );
-                aKiway->ExpressMail( FRAME_FOOTPRINT_EDITOR, MAIL_RELOAD_LIB, payload, nullptr, true );
-                aKiway->ExpressMail( FRAME_CVPCB, MAIL_RELOAD_LIB, payload, nullptr, true );
-            }
-
-            // A cancel that came after the loop left the flag set, and it would end the next preload at once
-            m_libraryPreloadAbort.store( false );
-            m_libraryPreloadInProgress.store( false );
-        };
+        // A cancel that came after the loop left the flag set, and it would end the next preload at once
+        m_libraryPreloadAbort.store( false );
+        m_libraryPreloadInProgress.store( false );
+    };
 
     std::future<void> preloadFuture = std::async( std::launch::async, preload );
     m_libraryPreloadReturn = std::move( preloadFuture );

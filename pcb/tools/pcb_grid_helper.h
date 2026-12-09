@@ -46,8 +46,8 @@ struct PCB_SELECTION_FILTER_OPTIONS;
 class PCB_GRID_HELPER : public GRID_HELPER, public BOARD_LISTENER
 {
     friend class PCBGridHelperTestFixture;
-public:
 
+public:
     PCB_GRID_HELPER();
     PCB_GRID_HELPER( TOOL_MANAGER* aToolMgr, MAGNETIC_SETTINGS* aMagneticSettings );
     ~PCB_GRID_HELPER() override;
@@ -65,13 +65,13 @@ public:
 
     VECTOR2I Align( const VECTOR2I& aPoint, GRID_HELPER_GRIDS aGrid ) const override;
 
-    VECTOR2I AlignToSegment ( const VECTOR2I& aPoint, const SEG& aSeg );
+    VECTOR2I AlignToSegment( const VECTOR2I& aPoint, const SEG& aSeg );
 
     VECTOR2I BestDragOrigin( const VECTOR2I& aMousePos, std::vector<BOARD_ITEM*>& aItem,
-                             GRID_HELPER_GRIDS aGrid = GRID_HELPER_GRIDS::GRID_CURRENT,
+                             GRID_HELPER_GRIDS                   aGrid = GRID_HELPER_GRIDS::GRID_CURRENT,
                              const PCB_SELECTION_FILTER_OPTIONS* aSelectionFilter = nullptr );
 
-    VECTOR2I AlignToArc ( const VECTOR2I& aPoint, const SHAPE_ARC& aSeg );
+    VECTOR2I AlignToArc( const VECTOR2I& aPoint, const SHAPE_ARC& aSeg );
 
     VECTOR2I SnapToPad( const VECTOR2I& aMousePos, std::deque<PAD*>& aPads );
 
@@ -96,10 +96,10 @@ public:
     SNAP_RESULT ResolveSnap( const VECTOR2I& aOrigin, BOARD_ITEM* aReferenceItem,
                              GRID_HELPER_GRIDS aGrid = GRID_HELPER_GRIDS::GRID_CURRENT );
     SNAP_RESULT ResolveSnap( const VECTOR2I& aOrigin, const LSET& aLayers,
-                             GRID_HELPER_GRIDS aGrid = GRID_HELPER_GRIDS::GRID_CURRENT,
+                             GRID_HELPER_GRIDS               aGrid = GRID_HELPER_GRIDS::GRID_CURRENT,
                              const std::vector<BOARD_ITEM*>& aSkip = {},
                              std::optional<VECTOR2I>         aMovingReferencePoint = std::nullopt );
-    void ClearSnapFeedback();
+    void        ClearSnapFeedback();
 
     /**
      * Turn off the geometry the snap system draws across the canvas to explain itself.
@@ -133,8 +133,7 @@ public:
      * @param aIsPersistent If true, the construction geometry is considered "persistent" and will
      *                      always be shown and won't be replaced by later temporary geometry.
      */
-    void AddConstructionItems( std::vector<BOARD_ITEM*> aItems, bool aExtensionOnly,
-                               bool aIsPersistent );
+    void AddConstructionItems( std::vector<BOARD_ITEM*> aItems, bool aExtensionOnly, bool aIsPersistent );
 
     /// A single anchor point contributed by an item, before it is registered with the helper.
     struct ANCHOR_SPEC
@@ -195,9 +194,8 @@ private:
      * container of board items, including points implied by intersections or other relationships
      * between the items.
      */
-    void computeAnchors( const std::vector<BOARD_ITEM*>& aItems, const VECTOR2I& aRefPos,
-                         bool aFrom, const PCB_SELECTION_FILTER_OPTIONS* aSelectionFilter,
-                         const LSET* aLayers, bool aForDrag );
+    void computeAnchors( const std::vector<BOARD_ITEM*>& aItems, const VECTOR2I& aRefPos, bool aFrom,
+                         const PCB_SELECTION_FILTER_OPTIONS* aSelectionFilter, const LSET* aLayers, bool aForDrag );
 
     /**
      * computeAnchors inserts the local anchor points in to the grid helper for the specified
@@ -212,11 +210,11 @@ private:
                          const PCB_SELECTION_FILTER_OPTIONS* aSelectionFilter );
 
 private:
-    MAGNETIC_SETTINGS*               m_magneticSettings;
+    MAGNETIC_SETTINGS* m_magneticSettings;
 
-    std::vector<NEARABLE_GEOM>       m_pointOnLineCandidates;
+    std::vector<NEARABLE_GEOM> m_pointOnLineCandidates;
 
-    bool                             m_constructionGeometryEnabled = true;
+    bool m_constructionGeometryEnabled = true;
 
     /// Parent footprint of each footprint child given construction, keyed and compared by pointer only
     std::unordered_map<const EDA_ITEM*, const FOOTPRINT*> m_constructionParents;

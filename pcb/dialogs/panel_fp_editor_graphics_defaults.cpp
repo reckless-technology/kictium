@@ -63,7 +63,7 @@ static FOOTPRINT_EDITOR_SETTINGS& GetPgmSettings()
 }
 
 
-PANEL_FP_EDITOR_GRAPHICS_DEFAULTS::PANEL_FP_EDITOR_GRAPHICS_DEFAULTS( wxWindow* aParent,
+PANEL_FP_EDITOR_GRAPHICS_DEFAULTS::PANEL_FP_EDITOR_GRAPHICS_DEFAULTS( wxWindow*       aParent,
                                                                       UNITS_PROVIDER* aUnitsProvider ) :
         PANEL_FP_EDITOR_GRAPHICS_DEFAULTS_BASE( aParent ),
         m_unitProvider( aUnitsProvider ),
@@ -71,10 +71,7 @@ PANEL_FP_EDITOR_GRAPHICS_DEFAULTS::PANEL_FP_EDITOR_GRAPHICS_DEFAULTS( wxWindow* 
         m_dimensionsPanel( std::make_unique<PANEL_SETUP_DIMENSIONS>( this, *m_unitProvider, m_designSettings ) )
 {
     m_graphicsGrid->SetUnitsProvider( aUnitsProvider );
-    m_graphicsGrid->SetAutoEvalCols( { COL_LINE_THICKNESS,
-                                       COL_TEXT_WIDTH,
-                                       COL_TEXT_HEIGHT,
-                                       COL_TEXT_THICKNESS } );
+    m_graphicsGrid->SetAutoEvalCols( { COL_LINE_THICKNESS, COL_TEXT_WIDTH, COL_TEXT_HEIGHT, COL_TEXT_THICKNESS } );
 
     // Work around a bug in wxWidgets where it fails to recalculate the grid height
     // after changing the default row size
@@ -109,8 +106,7 @@ void PANEL_FP_EDITOR_GRAPHICS_DEFAULTS::loadFPSettings( const FOOTPRINT_EDITOR_S
 
     for( int i = 0; i < ROW_COUNT; ++i )
     {
-        m_graphicsGrid->SetUnitValue( i, COL_LINE_THICKNESS,
-                                      aCfg->m_DesignSettings.m_LineThickness[i] );
+        m_graphicsGrid->SetUnitValue( i, COL_LINE_THICKNESS, aCfg->m_DesignSettings.m_LineThickness[i] );
 
         if( i == ROW_EDGES || i == ROW_COURTYARD )
         {
@@ -122,15 +118,11 @@ void PANEL_FP_EDITOR_GRAPHICS_DEFAULTS::loadFPSettings( const FOOTPRINT_EDITOR_S
         }
         else
         {
-            m_graphicsGrid->SetUnitValue( i, COL_TEXT_WIDTH,
-                                          aCfg->m_DesignSettings.m_TextSize[i].x );
-            m_graphicsGrid->SetUnitValue( i, COL_TEXT_HEIGHT,
-                                          aCfg->m_DesignSettings.m_TextSize[i].y );
-            m_graphicsGrid->SetUnitValue( i, COL_TEXT_THICKNESS,
-                                          aCfg->m_DesignSettings.m_TextThickness[i] );
+            m_graphicsGrid->SetUnitValue( i, COL_TEXT_WIDTH, aCfg->m_DesignSettings.m_TextSize[i].x );
+            m_graphicsGrid->SetUnitValue( i, COL_TEXT_HEIGHT, aCfg->m_DesignSettings.m_TextSize[i].y );
+            m_graphicsGrid->SetUnitValue( i, COL_TEXT_THICKNESS, aCfg->m_DesignSettings.m_TextThickness[i] );
             m_graphicsGrid->SetCellValue( i, COL_TEXT_ITALIC,
-                                          aCfg->m_DesignSettings.m_TextItalic[i] ? wxT( "1" )
-                                                                                 : wxT( "" ) );
+                                          aCfg->m_DesignSettings.m_TextItalic[i] ? wxT( "1" ) : wxT( "" ) );
 
             auto attr = new wxGridCellAttr;
             attr->SetRenderer( new wxGridCellBoolRenderer() );

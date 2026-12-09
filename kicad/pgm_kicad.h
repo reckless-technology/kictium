@@ -37,25 +37,23 @@ class PGM_KICAD : public PGM_BASE
 {
 public:
     PGM_KICAD() :
-        m_bm( "kicad" )     // indicates a "$HOME/.kicad wxConfig like" config file.
-    {}
-
-    ~PGM_KICAD() throw()
+            m_bm( "kicad" ) // indicates a "$HOME/.kicad wxConfig like" config file.
     {
-        Destroy();
     }
+
+    ~PGM_KICAD() throw() { Destroy(); }
 
     bool OnPgmInit();
     void OnPgmExit();
-    int OnPgmRun();
+    int  OnPgmRun();
 
     void MacOpenFile( const wxString& aFileName ) override;
 
-    APP_SETTINGS_BASE* PgmSettings()       { return m_bm.m_config; }
+    APP_SETTINGS_BASE* PgmSettings() { return m_bm.m_config; }
 
-    SEARCH_STACK&      SysSearch()         { return m_bm.m_search; }
+    SEARCH_STACK& SysSearch() { return m_bm.m_search; }
 
-    wxString           GetHelpFileName()   { return m_bm.m_help_file; }
+    wxString GetHelpFileName() { return m_bm.m_help_file; }
 
     // The PGM_* classes can have difficulties at termination if they
     // are not destroyed soon enough.  Relying on a static destructor can be
@@ -63,12 +61,11 @@ public:
     void Destroy();
 
 protected:
-
-    BIN_MOD         m_bm;
+    BIN_MOD m_bm;
 
     // In PGM_SINGLE_TOP because PGM_BASE is in kicommon, and this can't be in the DLL
     // because it depends on things like EDA_TEXT and EDA_SHAPE that aren't in the DLL
-    std::unique_ptr<API_HANDLER_COMMON> m_api_common_handler;
+    std::unique_ptr<API_HANDLER_COMMON>    m_api_common_handler;
     std::unique_ptr<API_HANDLER_LIBRARIES> m_api_libraries_handler;
 };
 
@@ -76,4 +73,4 @@ protected:
 extern PGM_KICAD& PgmTop();
 
 
-#endif  // PGM_KICAD_H_
+#endif // PGM_KICAD_H_

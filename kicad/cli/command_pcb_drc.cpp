@@ -41,7 +41,8 @@
 #define ARG_ZONE_FILL "--refill-zones"
 #define ARG_SAVE_BOARD "--save-board"
 
-CLI::PCB_DRC_COMMAND::PCB_DRC_COMMAND() : COMMAND( "drc" )
+CLI::PCB_DRC_COMMAND::PCB_DRC_COMMAND() :
+        COMMAND( "drc" )
 {
     addCommonArgs( true, true, IO_TYPE::FILE, IO_TYPE::FILE );
     addDefineArg();
@@ -91,9 +92,7 @@ CLI::PCB_DRC_COMMAND::PCB_DRC_COMMAND() : COMMAND( "drc" )
             .help( UTF8STDSTR( _( "Return a nonzero exit code if DRC violations exist" ) ) )
             .flag();
 
-    m_argParser.add_argument( ARG_ZONE_FILL )
-            .help( UTF8STDSTR( _( "Refill zones before running DRC" ) ) )
-            .flag();
+    m_argParser.add_argument( ARG_ZONE_FILL ).help( UTF8STDSTR( _( "Refill zones before running DRC" ) ) ).flag();
 
     m_argParser.add_argument( ARG_SAVE_BOARD )
             .help( UTF8STDSTR( _( "Save the board after DRC, must be used with --refill-zones" ) ) )

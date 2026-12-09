@@ -23,8 +23,8 @@
 #include <widgets/unit_selector.h>
 #include <units_scales.h>
 
-PANEL_BOARD_CLASS::PANEL_BOARD_CLASS( wxWindow* parent, wxWindowID id, const wxPoint& pos,
-                                      const wxSize& size, long style, const wxString& name ) :
+PANEL_BOARD_CLASS::PANEL_BOARD_CLASS( wxWindow* parent, wxWindowID id, const wxPoint& pos, const wxSize& size,
+                                      long style, const wxString& name ) :
         PANEL_BOARD_CLASS_BASE( parent, id, pos, size, style, name )
 {
     // Autosize the row label column to be sure label are not truncated
@@ -65,18 +65,18 @@ void PANEL_BOARD_CLASS::LoadSettings( PCB_CALCULATOR_SETTINGS* aCfg )
 class BOARD_MIN_SIZE_VALUES
 {
 public:
-    int    m_Class;                 // Class Id
-    double m_Lines;                 // min copper lines width
-    double m_Clearance;             // min dist between copper lines
-    double m_ViaDiamDiff;           // Min value for diff between Via diameter
-                                    // and its hole diameter
-    double m_PadDiamDiffPlated;     // Min value for diff between Pad diameter
-                                    // and its hole diameter (plated)
-    double m_PadDiamDiffNotPlated;  // Min value for diff between Pad diameter
-                                    // and its hole diameter (not plated)
+    int    m_Class;                // Class Id
+    double m_Lines;                // min copper lines width
+    double m_Clearance;            // min dist between copper lines
+    double m_ViaDiamDiff;          // Min value for diff between Via diameter
+                                   // and its hole diameter
+    double m_PadDiamDiffPlated;    // Min value for diff between Pad diameter
+                                   // and its hole diameter (plated)
+    double m_PadDiamDiffNotPlated; // Min value for diff between Pad diameter
+                                   // and its hole diameter (not plated)
 public:
-    BOARD_MIN_SIZE_VALUES( int aClass, double aLines, double aClearance, double aViaDiffPlated,
-                           double aPadDiffPlated , double aPadDiffNotPlated ) :
+    BOARD_MIN_SIZE_VALUES( int aClass, double aLines, double aClearance, double aViaDiffPlated, double aPadDiffPlated,
+                           double aPadDiffNotPlated ) :
             m_Class( aClass ),
             m_Lines( aLines ),
             m_Clearance( aClearance ),
@@ -88,32 +88,19 @@ public:
 };
 
 #define BRDCLASS_COUNT 6
-static BOARD_MIN_SIZE_VALUES clist[BRDCLASS_COUNT] =
-{
+static BOARD_MIN_SIZE_VALUES clist[BRDCLASS_COUNT] = {
     // class 1
-    BOARD_MIN_SIZE_VALUES(1, 0.80*UNIT_MM, 0.68*UNIT_MM,
-            -1.0,
-             1.19*UNIT_MM, 1.57*UNIT_MM ),
+    BOARD_MIN_SIZE_VALUES( 1, 0.80 * UNIT_MM, 0.68 * UNIT_MM, -1.0, 1.19 * UNIT_MM, 1.57 * UNIT_MM ),
     // class 2
-    BOARD_MIN_SIZE_VALUES(1, 0.50*UNIT_MM, 0.50*UNIT_MM,
-            -1.0,
-            0.78*UNIT_MM, 1.13*UNIT_MM ),
+    BOARD_MIN_SIZE_VALUES( 1, 0.50 * UNIT_MM, 0.50 * UNIT_MM, -1.0, 0.78 * UNIT_MM, 1.13 * UNIT_MM ),
     // class 3
-    BOARD_MIN_SIZE_VALUES(1, 0.31*UNIT_MM, 0.31*UNIT_MM,
-            0.45*UNIT_MM,
-            0.6*UNIT_MM, 0.90*UNIT_MM ),
+    BOARD_MIN_SIZE_VALUES( 1, 0.31 * UNIT_MM, 0.31 * UNIT_MM, 0.45 * UNIT_MM, 0.6 * UNIT_MM, 0.90 * UNIT_MM ),
     // class 4
-    BOARD_MIN_SIZE_VALUES(1, 0.21*UNIT_MM, 0.21*UNIT_MM,
-            0.34*UNIT_MM,
-            0.49*UNIT_MM, -1.0 ),
+    BOARD_MIN_SIZE_VALUES( 1, 0.21 * UNIT_MM, 0.21 * UNIT_MM, 0.34 * UNIT_MM, 0.49 * UNIT_MM, -1.0 ),
     // class 5
-    BOARD_MIN_SIZE_VALUES(1, 0.15*UNIT_MM, 0.15*UNIT_MM,
-            0.24*UNIT_MM,
-            0.39*UNIT_MM, -1.0 ),
+    BOARD_MIN_SIZE_VALUES( 1, 0.15 * UNIT_MM, 0.15 * UNIT_MM, 0.24 * UNIT_MM, 0.39 * UNIT_MM, -1.0 ),
     // class 6
-    BOARD_MIN_SIZE_VALUES(1, 0.12*UNIT_MM, 0.12*UNIT_MM,
-            0.20*UNIT_MM,
-            0.35*UNIT_MM, -1.0 )
+    BOARD_MIN_SIZE_VALUES( 1, 0.12 * UNIT_MM, 0.12 * UNIT_MM, 0.20 * UNIT_MM, 0.35 * UNIT_MM, -1.0 )
 };
 
 
@@ -126,48 +113,48 @@ void PANEL_BOARD_CLASS::OnBoardClassesUnitsSelection( wxCommandEvent& event [[ma
 void PANEL_BOARD_CLASS::BoardClassesUpdateData( double aUnitScale )
 {
     wxString txt;
-    #define FMT wxT("%g")
-    #define NO_VALUE wxT("--")
+#define FMT wxT( "%g" )
+#define NO_VALUE wxT( "--" )
 
-    for( int ii = 0; ii < BRDCLASS_COUNT; ii ++ )
+    for( int ii = 0; ii < BRDCLASS_COUNT; ii++ )
     {
         // Display min tracks width
         if( clist[ii].m_Lines > -1.0 )
-            txt.Printf( FMT, clist[ii].m_Lines / aUnitScale);
+            txt.Printf( FMT, clist[ii].m_Lines / aUnitScale );
         else
             txt = NO_VALUE;
-        m_gridClassesValuesDisplay->SetCellValue(0, ii, txt );
+        m_gridClassesValuesDisplay->SetCellValue( 0, ii, txt );
 
         // Display min clearance
         if( clist[ii].m_Clearance > -1.0 )
-            txt.Printf( FMT, clist[ii].m_Clearance / aUnitScale);
+            txt.Printf( FMT, clist[ii].m_Clearance / aUnitScale );
         else
             txt = NO_VALUE;
 
-        m_gridClassesValuesDisplay->SetCellValue(1, ii, txt );
+        m_gridClassesValuesDisplay->SetCellValue( 1, ii, txt );
 
         // Display min Via diam diff
         if( clist[ii].m_ViaDiamDiff > -1.0 )
-            txt.Printf( FMT, clist[ii].m_ViaDiamDiff / aUnitScale);
+            txt.Printf( FMT, clist[ii].m_ViaDiamDiff / aUnitScale );
         else
             txt = NO_VALUE;
 
-        m_gridClassesValuesDisplay->SetCellValue(2, ii, txt );
+        m_gridClassesValuesDisplay->SetCellValue( 2, ii, txt );
 
         // Display min Pad diam diff (plated)
         if( clist[ii].m_PadDiamDiffPlated > -1.0 )
-            txt.Printf( FMT, clist[ii].m_PadDiamDiffPlated / aUnitScale);
+            txt.Printf( FMT, clist[ii].m_PadDiamDiffPlated / aUnitScale );
         else
             txt = NO_VALUE;
 
-        m_gridClassesValuesDisplay->SetCellValue(3, ii, txt );
+        m_gridClassesValuesDisplay->SetCellValue( 3, ii, txt );
 
         // Display min Pad diam diff (non plated)
         if( clist[ii].m_PadDiamDiffNotPlated > -1.0 )
-            txt.Printf( FMT, clist[ii].m_PadDiamDiffNotPlated / aUnitScale);
+            txt.Printf( FMT, clist[ii].m_PadDiamDiffNotPlated / aUnitScale );
         else
             txt = NO_VALUE;
 
-        m_gridClassesValuesDisplay->SetCellValue(4, ii, txt );
+        m_gridClassesValuesDisplay->SetCellValue( 4, ii, txt );
     }
 }

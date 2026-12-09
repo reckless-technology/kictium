@@ -30,7 +30,7 @@
 #ifndef HAVE_CMATH_ASINH
 inline double asinh( double x )
 {
-    return log( x+sqrt(x*x+1) );
+    return log( x + sqrt( x * x + 1 ) );
 }
 #endif
 
@@ -38,10 +38,11 @@ inline double asinh( double x )
 inline double acosh( double x )
 {
     // must be x>=1, if not return Nan (Not a Number)
-    if( x < 1.0 ) return sqrt( -1.0 );
+    if( x < 1.0 )
+        return sqrt( -1.0 );
 
     // return only the positive result (as sqrt does).
-    return log( x+sqrt( x*x-1.0 ) );
+    return log( x + sqrt( x * x - 1.0 ) );
 }
 #endif
 
@@ -49,14 +50,15 @@ inline double acosh( double x )
 inline double atanh( double x )
 {
     // must be x>-1, x<1, if not return Nan (Not a Number)
-    if( !(x>-1.0 && x<1.0) ) return sqrt( -1.0 );
+    if( !( x > -1.0 && x < 1.0 ) )
+        return sqrt( -1.0 );
 
-    return log( (1.0+x)/(1.0-x) ) / 2.0;
+    return log( ( 1.0 + x ) / ( 1.0 - x ) ) / 2.0;
 }
 #endif
 
-#define MU0  12.566370614e-7          // magnetic constant
-#define C0   299792458.0              // speed of light in vacuum
+#define MU0 12.566370614e-7 // magnetic constant
+#define C0 299792458.0      // speed of light in vacuum
 
 // wave resistance in vacuum
 //

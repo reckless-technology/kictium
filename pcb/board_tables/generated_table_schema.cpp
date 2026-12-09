@@ -29,7 +29,7 @@
 
 
 GENERATED_TABLE_SCHEMA::GENERATED_TABLE_SCHEMA( std::vector<GENERATED_TABLE_COLUMN_DEF> aDefs,
-                                                 GENERATED_TABLE_UNITS aDefaultUnits, int aDefaultPrecision ) :
+                                                GENERATED_TABLE_UNITS aDefaultUnits, int aDefaultPrecision ) :
         m_defs( std::move( aDefs ) ),
         m_defaultUnits( aDefaultUnits ),
         m_defaultPrecision( aDefaultPrecision )
@@ -145,15 +145,12 @@ wxString FormatGeneratedTableLength( int aValue, GENERATED_TABLE_UNITS aUnits, i
 
     switch( aUnits )
     {
-    case GENERATED_TABLE_UNITS::INCH:
-        return wxString::Format( wxT( "%.*f″" ), aPrecision, mm / 25.4 );
+    case GENERATED_TABLE_UNITS::INCH: return wxString::Format( wxT( "%.*f″" ), aPrecision, mm / 25.4 );
 
-    case GENERATED_TABLE_UNITS::MILS:
-        return wxString::Format( wxT( "%.*f mil" ), aPrecision, mm / 25.4 * 1000.0 );
+    case GENERATED_TABLE_UNITS::MILS: return wxString::Format( wxT( "%.*f mil" ), aPrecision, mm / 25.4 * 1000.0 );
 
     case GENERATED_TABLE_UNITS::MM:
-    default:
-        return wxString::Format( wxT( "%.*f mm" ), aPrecision, mm );
+    default: return wxString::Format( wxT( "%.*f mm" ), aPrecision, mm );
     }
 }
 
@@ -164,7 +161,7 @@ GENERATED_TABLE_UNITS ToGeneratedTableUnits( EDA_UNITS aUnits )
     {
     case EDA_UNITS::INCH: return GENERATED_TABLE_UNITS::INCH;
     case EDA_UNITS::MILS: return GENERATED_TABLE_UNITS::MILS;
-    default:              return GENERATED_TABLE_UNITS::MM;
+    default: return GENERATED_TABLE_UNITS::MM;
     }
 }
 

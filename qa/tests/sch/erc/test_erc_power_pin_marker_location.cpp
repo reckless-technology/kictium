@@ -52,7 +52,8 @@ struct ERC_POWER_PIN_MARKER_FIXTURE
 {
     ERC_POWER_PIN_MARKER_FIXTURE() :
             m_settingsManager()
-    { }
+    {
+    }
 
     SETTINGS_MANAGER           m_settingsManager;
     std::unique_ptr<SCHEMATIC> m_schematic;
@@ -61,8 +62,8 @@ struct ERC_POWER_PIN_MARKER_FIXTURE
 
 BOOST_FIXTURE_TEST_CASE( ERCPowerPinNotDrivenMarkerOnPowerInputPin, ERC_POWER_PIN_MARKER_FIXTURE )
 {
-    LOCALE_IO dummy;
-    auto& enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
+    LOCALE_IO        dummy;
+    auto&            enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
     SCOPED_SET_RESET restore( enabled, enabled );
 
     for( bool useEngine : { false, true } )
@@ -89,9 +90,9 @@ BOOST_FIXTURE_TEST_CASE( ERCPowerPinNotDrivenMarkerOnPowerInputPin, ERC_POWER_PI
 
             ERC_REPORT reportWriter( m_schematic.get(), EDA_UNITS::MM );
 
-            int                       powerPinErrors = 0;
-            bool                      allPowerInputAnchors = true;
-            std::vector<wxString>     anchorDescriptions;
+            int                   powerPinErrors = 0;
+            bool                  allPowerInputAnchors = true;
+            std::vector<wxString> anchorDescriptions;
 
             for( int ii = 0; ii < errors.GetCount(); ++ii )
             {
@@ -103,21 +104,17 @@ BOOST_FIXTURE_TEST_CASE( ERCPowerPinNotDrivenMarkerOnPowerInputPin, ERC_POWER_PI
                 powerPinErrors++;
 
                 SCH_SHEET_PATH sheetPath;
-                SCH_ITEM*      mainItem = m_schematic->ResolveItem( item->GetMainItemID(),
-                                                                    &sheetPath, true );
+                SCH_ITEM*      mainItem = m_schematic->ResolveItem( item->GetMainItemID(), &sheetPath, true );
 
-                BOOST_REQUIRE_MESSAGE( mainItem,
-                                       "ERCE_POWERPIN_NOT_DRIVEN marker has no main item" );
+                BOOST_REQUIRE_MESSAGE( mainItem, "ERCE_POWERPIN_NOT_DRIVEN marker has no main item" );
                 BOOST_REQUIRE_MESSAGE( mainItem->Type() == SCH_PIN_T,
                                        "ERCE_POWERPIN_NOT_DRIVEN marker main item is not a pin" );
 
                 SCH_PIN* pin = static_cast<SCH_PIN*>( mainItem );
 
                 anchorDescriptions.push_back(
-                        wxString::Format( "ref=%s pin=%s type=%s",
-                                          pin->GetParentSymbol()->GetRef( &sheetPath ),
-                                          pin->GetNumber(),
-                                          ElectricalPinTypeGetText( pin->GetType() ) ) );
+                        wxString::Format( "ref=%s pin=%s type=%s", pin->GetParentSymbol()->GetRef( &sheetPath ),
+                                          pin->GetNumber(), ElectricalPinTypeGetText( pin->GetType() ) ) );
 
                 if( pin->GetType() != ELECTRICAL_PINTYPE::PT_POWER_IN )
                     allPowerInputAnchors = false;
@@ -128,17 +125,14 @@ BOOST_FIXTURE_TEST_CASE( ERCPowerPinNotDrivenMarkerOnPowerInputPin, ERC_POWER_PI
             for( const wxString& s : anchorDescriptions )
                 anchorDump << s << wxS( "\n" );
 
-            BOOST_CHECK_MESSAGE( powerPinErrors >= 1,
-                                 "Expected at least 1 ERCE_POWERPIN_NOT_DRIVEN error\n"
-                                 << reportWriter.GetTextReport() );
+            BOOST_CHECK_MESSAGE( powerPinErrors >= 1, "Expected at least 1 ERCE_POWERPIN_NOT_DRIVEN error\n"
+                                                              << reportWriter.GetTextReport() );
 
-            BOOST_CHECK_MESSAGE( allPowerInputAnchors,
-                                 "At least one ERCE_POWERPIN_NOT_DRIVEN marker was anchored on a "
-                                 "non-PT_POWER_IN pin. The marker should refer to the pin the "
-                                 "error message is about.\nAnchors seen:\n"
-                                 << anchorDump.ToStdString()
-                                 << "\n"
-                                 << reportWriter.GetTextReport() );
+            BOOST_CHECK_MESSAGE( allPowerInputAnchors, "At least one ERCE_POWERPIN_NOT_DRIVEN marker was anchored on a "
+                                                       "non-PT_POWER_IN pin. The marker should refer to the pin the "
+                                                       "error message is about.\nAnchors seen:\n"
+                                                               << anchorDump.ToStdString() << "\n"
+                                                               << reportWriter.GetTextReport() );
         }
     }
 }

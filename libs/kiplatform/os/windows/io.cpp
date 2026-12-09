@@ -41,8 +41,8 @@
 //
 // FILE_FULL_DIR_INFORMATION is documented in the Windows Driver Kit but not the SDK.
 
-#if !defined( __MINGW32__ )     // already defined in the included mingw header <winternl.h>
-                                // So do not redefine it on mingw
+#if !defined( __MINGW32__ ) // already defined in the included mingw header <winternl.h>
+                            // So do not redefine it on mingw
 typedef struct _FILE_FULL_DIR_INFORMATION
 {
     ULONG         NextEntryOffset;
@@ -60,10 +60,8 @@ typedef struct _FILE_FULL_DIR_INFORMATION
 } FILE_FULL_DIR_INFORMATION, *PFILE_FULL_DIR_INFORMATION;
 #endif
 
-typedef NTSTATUS( NTAPI* PFN_NtQueryDirectoryFile )( HANDLE, HANDLE, PIO_APC_ROUTINE, PVOID,
-                                                     PIO_STATUS_BLOCK, PVOID, ULONG,
-                                                     FILE_INFORMATION_CLASS, BOOLEAN,
-                                                     PUNICODE_STRING, BOOLEAN );
+typedef NTSTATUS( NTAPI* PFN_NtQueryDirectoryFile )( HANDLE, HANDLE, PIO_APC_ROUTINE, PVOID, PIO_STATUS_BLOCK, PVOID,
+                                                     ULONG, FILE_INFORMATION_CLASS, BOOLEAN, PUNICODE_STRING, BOOLEAN );
 
 #define FileFullDirectoryInformation ( (FILE_INFORMATION_CLASS) 2 )
 
@@ -76,15 +74,10 @@ FILE* KIPLATFORM::IO::SeqFOpen( const wxString& aPath, const wxString& aMode )
     // We need to use the win32 api to setup a file handle with sequential scan flagged
     // and pass it up the chain to create a normal FILE stream
     HANDLE hFile = INVALID_HANDLE_VALUE;
-    hFile = CreateFileW( aPath.wc_str(),
-                         GENERIC_READ,
-                         FILE_SHARE_READ,
-                         NULL,
-                         OPEN_EXISTING,
-                         FILE_FLAG_SEQUENTIAL_SCAN,
+    hFile = CreateFileW( aPath.wc_str(), GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN,
                          NULL );
 
-    if (hFile == INVALID_HANDLE_VALUE)
+    if( hFile == INVALID_HANDLE_VALUE )
     {
         return NULL;
     }
@@ -113,7 +106,7 @@ FILE* KIPLATFORM::IO::SeqFOpen( const wxString& aPath, const wxString& aMode )
 #endif
 }
 
-bool KIPLATFORM::IO::DuplicatePermissions( const wxString &aSrc, const wxString &aDest )
+bool KIPLATFORM::IO::DuplicatePermissions( const wxString& aSrc, const wxString& aDest )
 {
     // Only copy the DACL. Copying OWNER/GROUP would require SE_RESTORE_NAME when the
     // target is owned by a different principal (common for files under ProgramData or
@@ -132,7 +125,7 @@ bool KIPLATFORM::IO::DuplicatePermissions( const wxString &aSrc, const wxString 
     if( dwSize == 0 || GetLastError() != ERROR_INSUFFICIENT_BUFFER )
         return false;
 
-    std::vector<BYTE> sdBuffer( dwSize );
+    std::vector<BYTE>    sdBuffer( dwSize );
     PSECURITY_DESCRIPTOR pSD = static_cast<PSECURITY_DESCRIPTOR>( sdBuffer.data() );
 
     return GetFileSecurityW( aSrc.wc_str(), secInfo, pSD, dwSize, &dwSize )
@@ -171,8 +164,7 @@ KIPLATFORM::IO::TARGET_ATTRS KIPLATFORM::IO::CaptureTargetAttributes( const wxSt
     // Only preserve bits that SetFileSecurity (used by DuplicatePermissions) does not
     // carry across a rename. Other attributes on the new file come from the temp's
     // default creation attrs and should not be overwritten here.
-    snapshot.value    = static_cast<std::uint32_t>( attrs )
-                        & ( FILE_ATTRIBUTE_READONLY | FILE_ATTRIBUTE_HIDDEN );
+    snapshot.value = static_cast<std::uint32_t>( attrs ) & ( FILE_ATTRIBUTE_READONLY | FILE_ATTRIBUTE_HIDDEN );
     snapshot.captured = true;
     return snapshot;
 }
@@ -197,17 +189,16 @@ bool KIPLATFORM::IO::ApplyTargetAttributes( const wxString& aPath, const TARGET_
 }
 
 
-FILE* KIPLATFORM::IO::OpenUniqueSiblingTempFile( const wxString& aTargetPath,
-                                                 const wxString& aMode, wxString* aTempPathOut,
-                                                 wxString* aError )
+FILE* KIPLATFORM::IO::OpenUniqueSiblingTempFile( const wxString& aTargetPath, const wxString& aMode,
+                                                 wxString* aTempPathOut, wxString* aError )
 {
     // Exclusive-create closes the TOCTOU window: if another process pre-created a file
     // at the candidate path, CreateFileW with CREATE_NEW fails and we retry.
     for( unsigned attempt = 0; attempt < 32; ++attempt )
     {
         wxString candidate = MakeSiblingTempPath( aTargetPath );
-        HANDLE h = CreateFileW( candidate.wc_str(), GENERIC_WRITE, 0, nullptr, CREATE_NEW,
-                                FILE_ATTRIBUTE_NORMAL, nullptr );
+        HANDLE   h = CreateFileW( candidate.wc_str(), GENERIC_WRITE, 0, nullptr, CREATE_NEW, FILE_ATTRIBUTE_NORMAL,
+                                  nullptr );
 
         if( h != INVALID_HANDLE_VALUE )
         {
@@ -222,8 +213,7 @@ FILE* KIPLATFORM::IO::OpenUniqueSiblingTempFile( const wxString& aTargetPath,
 
                 if( aError )
                 {
-                    *aError = wxString::Format( wxT( "_open_osfhandle failed for '%s'" ),
-                                                candidate );
+                    *aError = wxString::Format( wxT( "_open_osfhandle failed for '%s'" ), candidate );
                 }
 
                 return nullptr;
@@ -253,8 +243,7 @@ FILE* KIPLATFORM::IO::OpenUniqueSiblingTempFile( const wxString& aTargetPath,
         if( err != ERROR_FILE_EXISTS && err != ERROR_ALREADY_EXISTS )
         {
             if( aError )
-                *aError = wxString::Format( wxT( "CreateFile failed for '%s' (Win32 %lu)" ),
-                                            candidate, err );
+                *aError = wxString::Format( wxT( "CreateFile failed for '%s' (Win32 %lu)" ), candidate, err );
 
             return nullptr;
         }
@@ -285,8 +274,8 @@ wxString KIPLATFORM::IO::ResolveSymlinkTarget( const wxString& aPath )
         return aPath;
     }
 
-    HANDLE file = CreateFileW( aPath.wc_str(), 0, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
-                               nullptr, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, nullptr );
+    HANDLE file = CreateFileW( aPath.wc_str(), 0, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr,
+                               OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, nullptr );
 
     if( file == INVALID_HANDLE_VALUE )
         return aPath;
@@ -314,8 +303,7 @@ bool KIPLATFORM::IO::IsFileHidden( const wxString& aFileName )
 {
     const DWORD attributes = GetFileAttributesW( aFileName.fn_str() );
 
-    return attributes != INVALID_FILE_ATTRIBUTES
-           && ( attributes & FILE_ATTRIBUTE_HIDDEN ) != 0;
+    return attributes != INVALID_FILE_ATTRIBUTES && ( attributes & FILE_ATTRIBUTE_HIDDEN ) != 0;
 }
 
 
@@ -328,16 +316,14 @@ void KIPLATFORM::IO::LongPathAdjustment( wxFileName& aFilename )
     if( aFilename.GetVolume().Length() == 1 )
         // assume single letter == drive volume
         aFilename.SetVolume( "\\\\?\\" + aFilename.GetVolume() + ":" );
-    else if( aFilename.GetVolume().Length() > 1
-            && aFilename.GetVolume().StartsWith( wxT( "\\\\" ) )
-            && !aFilename.GetVolume().StartsWith( wxT( "\\\\?" ) ) )
+    else if( aFilename.GetVolume().Length() > 1 && aFilename.GetVolume().StartsWith( wxT( "\\\\" ) )
+             && !aFilename.GetVolume().StartsWith( wxT( "\\\\?" ) ) )
         // unc path aka network share, wx returns with \\ already
         // so skip the first slash and combine with the prefix
         // which in the case of UNCs is actually \\?\UNC\<server>\<share>
         // where UNC is literally the text UNC
         aFilename.SetVolume( "\\\\?\\UNC" + aFilename.GetVolume().Mid( 1 ) );
-    else if( aFilename.GetVolume().StartsWith( wxT( "\\\\?" ) )
-             && aFilename.GetDirs().size() >= 2
+    else if( aFilename.GetVolume().StartsWith( wxT( "\\\\?" ) ) && aFilename.GetDirs().size() >= 2
              && aFilename.GetDirs()[0] == "UNC" )
     {
         // wxWidgets can parse \\?\UNC\<server> into a mess
@@ -402,9 +388,9 @@ long long KIPLATFORM::IO::TimestampDir( const wxString& aDirPath, const wxString
         ntPath = L"\\\\?\\" + dirPath;
     }
 
-    HANDLE hDir = CreateFileW( ntPath.c_str(), FILE_LIST_DIRECTORY,
-                               FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr,
-                               OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, nullptr );
+    HANDLE hDir =
+            CreateFileW( ntPath.c_str(), FILE_LIST_DIRECTORY, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+                         nullptr, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, nullptr );
 
     if( hDir == INVALID_HANDLE_VALUE )
         return timestamp;
@@ -420,9 +406,8 @@ long long KIPLATFORM::IO::TimestampDir( const wxString& aDirPath, const wxString
 
     for( ;; )
     {
-        status = pNtQueryDirectoryFile( hDir, nullptr, nullptr, nullptr, &iosb, buffer,
-                                        sizeof( buffer ), FileFullDirectoryInformation, FALSE,
-                                        nullptr, firstQuery ? TRUE : FALSE );
+        status = pNtQueryDirectoryFile( hDir, nullptr, nullptr, nullptr, &iosb, buffer, sizeof( buffer ),
+                                        FileFullDirectoryInformation, FALSE, nullptr, firstQuery ? TRUE : FALSE );
         firstQuery = false;
 
         if( status != 0 )
@@ -499,8 +484,7 @@ bool KIPLATFORM::IO::AtomicRename( const wxString& aSrc, const wxString& aDst, w
 
     for( int attempt = 0; attempt < 10; ++attempt )
     {
-        if( MoveFileExW( aSrc.wc_str(), aDst.wc_str(),
-                         MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH ) )
+        if( MoveFileExW( aSrc.wc_str(), aDst.wc_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH ) )
             return true;
 
         lastError = GetLastError();
@@ -514,8 +498,7 @@ bool KIPLATFORM::IO::AtomicRename( const wxString& aSrc, const wxString& aDst, w
 
     // Fall back to ReplaceFileW, which handles some share-mode cases MoveFileEx cannot
     // (for instance when the destination is open for reading with FILE_SHARE_DELETE).
-    if( ReplaceFileW( aDst.wc_str(), aSrc.wc_str(), nullptr, REPLACEFILE_WRITE_THROUGH, nullptr,
-                      nullptr ) )
+    if( ReplaceFileW( aDst.wc_str(), aSrc.wc_str(), nullptr, REPLACEFILE_WRITE_THROUGH, nullptr, nullptr ) )
         return true;
 
     DWORD fallbackError = GetLastError();
@@ -523,11 +506,9 @@ bool KIPLATFORM::IO::AtomicRename( const wxString& aSrc, const wxString& aDst, w
     if( aError )
     {
         wchar_t* msg = nullptr;
-        FormatMessageW( FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM
-                            | FORMAT_MESSAGE_IGNORE_INSERTS,
-                        nullptr, fallbackError ? fallbackError : lastError,
-                        MAKELANGID( LANG_NEUTRAL, SUBLANG_DEFAULT ), reinterpret_cast<LPWSTR>( &msg ),
-                        0, nullptr );
+        FormatMessageW( FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS,
+                        nullptr, fallbackError ? fallbackError : lastError, MAKELANGID( LANG_NEUTRAL, SUBLANG_DEFAULT ),
+                        reinterpret_cast<LPWSTR>( &msg ), 0, nullptr );
 
         if( msg )
         {
@@ -536,8 +517,7 @@ bool KIPLATFORM::IO::AtomicRename( const wxString& aSrc, const wxString& aDst, w
         }
         else
         {
-            *aError = wxString::Format( wxT( "Win32 error %lu" ), fallbackError ? fallbackError
-                                                                                : lastError );
+            *aError = wxString::Format( wxT( "Win32 error %lu" ), fallbackError ? fallbackError : lastError );
         }
     }
 
@@ -547,14 +527,13 @@ bool KIPLATFORM::IO::AtomicRename( const wxString& aSrc, const wxString& aDst, w
 
 KIPLATFORM::IO::MAPPED_FILE::MAPPED_FILE( const wxString& aFileName )
 {
-    m_fileHandle = CreateFileW( aFileName.wc_str(), GENERIC_READ, FILE_SHARE_READ,
-                                nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr );
+    m_fileHandle = CreateFileW( aFileName.wc_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING,
+                                FILE_ATTRIBUTE_NORMAL, nullptr );
 
     if( m_fileHandle == INVALID_HANDLE_VALUE )
     {
         m_fileHandle = nullptr;
-        throw std::runtime_error( std::string( "Cannot open file: " )
-                                  + aFileName.ToStdString() );
+        throw std::runtime_error( std::string( "Cannot open file: " ) + aFileName.ToStdString() );
     }
 
     LARGE_INTEGER fileSize;
@@ -563,8 +542,7 @@ KIPLATFORM::IO::MAPPED_FILE::MAPPED_FILE( const wxString& aFileName )
     {
         CloseHandle( m_fileHandle );
         m_fileHandle = nullptr;
-        throw std::runtime_error( std::string( "Cannot determine file size: " )
-                                  + aFileName.ToStdString() );
+        throw std::runtime_error( std::string( "Cannot determine file size: " ) + aFileName.ToStdString() );
     }
 
     m_size = static_cast<size_t>( fileSize.QuadPart );
@@ -615,21 +593,18 @@ KIPLATFORM::IO::MAPPED_FILE::~MAPPED_FILE()
 }
 
 
-
 // Past any content, so reading a held lock's owner still works; SQLite's PENDING_BYTE offset
 static constexpr DWORD LOCK_BYTE_OFFSET = 0x40000000;
 
 
-KIPLATFORM::IO::FILE_LOCK::STATE KIPLATFORM::IO::FILE_LOCK::Acquire( const wxString& aPath,
-                                                                     bool& aCreated )
+KIPLATFORM::IO::FILE_LOCK::STATE KIPLATFORM::IO::FILE_LOCK::Acquire( const wxString& aPath, bool& aCreated )
 {
     Release();
 
     // FILE_SHARE_DELETE lets the owner remove the lock file while we still hold it open
     auto openFile = [&]( DWORD aAccess, DWORD aDisposition )
     {
-        return CreateFileW( aPath.wc_str(), aAccess,
-                            FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr,
+        return CreateFileW( aPath.wc_str(), aAccess, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr,
                             aDisposition, FILE_ATTRIBUTE_NORMAL, nullptr );
     };
 
@@ -659,8 +634,7 @@ KIPLATFORM::IO::FILE_LOCK::STATE KIPLATFORM::IO::FILE_LOCK::Acquire( const wxStr
     OVERLAPPED overlapped = {};
     overlapped.Offset = LOCK_BYTE_OFFSET;
 
-    if( LockFileEx( handle, LOCKFILE_EXCLUSIVE_LOCK | LOCKFILE_FAIL_IMMEDIATELY, 0, 1, 0,
-                    &overlapped ) )
+    if( LockFileEx( handle, LOCKFILE_EXCLUSIVE_LOCK | LOCKFILE_FAIL_IMMEDIATELY, 0, 1, 0, &overlapped ) )
     {
         m_state = STATE::HELD;
     }
@@ -683,9 +657,8 @@ bool KIPLATFORM::IO::FILE_LOCK::OpenForInspect( const wxString& aPath, bool& aHe
 
     aHeldByAnother = false;
 
-    HANDLE handle = CreateFileW( aPath.wc_str(), GENERIC_READ,
-                                 FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr,
-                                 OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr );
+    HANDLE handle = CreateFileW( aPath.wc_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+                                 nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr );
 
     if( handle == INVALID_HANDLE_VALUE )
         return false;
@@ -696,8 +669,7 @@ bool KIPLATFORM::IO::FILE_LOCK::OpenForInspect( const wxString& aPath, bool& aHe
     overlapped.Offset = LOCK_BYTE_OFFSET;
 
     // Briefly take the lock to test for a holder, then release; m_state stays NONE
-    if( LockFileEx( handle, LOCKFILE_EXCLUSIVE_LOCK | LOCKFILE_FAIL_IMMEDIATELY, 0, 1, 0,
-                    &overlapped ) )
+    if( LockFileEx( handle, LOCKFILE_EXCLUSIVE_LOCK | LOCKFILE_FAIL_IMMEDIATELY, 0, 1, 0, &overlapped ) )
     {
         UnlockFileEx( handle, 0, 1, 0, &overlapped );
     }
@@ -750,8 +722,7 @@ bool KIPLATFORM::IO::FILE_LOCK::Rewrite( const std::string& aContents )
 
     DWORD written = 0;
 
-    if( !WriteFile( m_handle, aContents.data(), static_cast<DWORD>( aContents.size() ), &written,
-                    nullptr ) )
+    if( !WriteFile( m_handle, aContents.data(), static_cast<DWORD>( aContents.size() ), &written, nullptr ) )
     {
         return false;
     }

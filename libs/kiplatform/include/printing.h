@@ -45,13 +45,13 @@ namespace PRINTING
     {
         switch( aResult )
         {
-        case PRINT_RESULT::OK:             return _( "Success" );
-        case PRINT_RESULT::CANCELLED:      return _( "Cancelled" );
+        case PRINT_RESULT::OK: return _( "Success" );
+        case PRINT_RESULT::CANCELLED: return _( "Cancelled" );
         case PRINT_RESULT::FILE_NOT_FOUND: return _( "File not found" );
         case PRINT_RESULT::FAILED_TO_LOAD: return _( "Failed to load PDF" );
-        case PRINT_RESULT::FAILED_TO_PRINT:return _( "Failed to print" );
-        case PRINT_RESULT::UNSUPPORTED:    return _( "Unsupported" );
-        default:                           return _( "Unknown error" );
+        case PRINT_RESULT::FAILED_TO_PRINT: return _( "Failed to print" );
+        case PRINT_RESULT::UNSUPPORTED: return _( "Unsupported" );
+        default: return _( "Unknown error" );
         }
     }
 
@@ -79,8 +79,7 @@ namespace PRINTING
      * which the wx-level filename does not track, so it has to be inspected there.
      */
     void ResetPrintToFilePath( wxPrintData& aData );
-}
+} // namespace PRINTING
 } // namespace KIPLATFORM
 
 #endif // KIPLATFORM_PRINTING_H_
-

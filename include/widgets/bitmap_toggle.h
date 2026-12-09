@@ -63,13 +63,13 @@ public:
     }
 
 private:
-    bool            m_checked;
+    bool m_checked;
 
     wxStaticBitmap* m_bitmap;
     wxBitmapBundle  m_unchecked_bitmap;
     wxBitmapBundle  m_checked_bitmap;
 
-    wxLongLong      m_debounce;            ///< Timestamp for debouncing events.
+    wxLongLong m_debounce; ///< Timestamp for debouncing events.
 };
 
 #endif

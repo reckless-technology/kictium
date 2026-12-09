@@ -35,9 +35,9 @@
 
 // Do not make these static wxStrings; they need to respond to language changes
 #define REPEATED_PLACEMENT _( "Place repeated copies" )
-#define PLACE_AS_SHEET     _( "Place as sheet" )
-#define PLACE_AS_GROUP     _( "Place as group" )
-#define KEEP_ANNOTATIONS   _( "Keep annotations" )
+#define PLACE_AS_SHEET _( "Place as sheet" )
+#define PLACE_AS_GROUP _( "Place as group" )
+#define KEEP_ANNOTATIONS _( "Keep annotations" )
 
 SCH_DESIGN_BLOCK_PANE::SCH_DESIGN_BLOCK_PANE( SCH_EDIT_FRAME* aParent, const LIB_ID* aPreselect,
                                               std::vector<LIB_ID>& aHistoryList ) :
@@ -45,14 +45,13 @@ SCH_DESIGN_BLOCK_PANE::SCH_DESIGN_BLOCK_PANE( SCH_EDIT_FRAME* aParent, const LIB
 {
     wxBoxSizer* sizer = new wxBoxSizer( wxVERTICAL );
 
-    m_chooserPanel = new PANEL_DESIGN_BLOCK_CHOOSER( aParent, this, aHistoryList,
-                                                     [aParent]()
-                                                     {
-                                                         aParent->GetToolManager()->RunAction(
-                                                                 SCH_ACTIONS::placeDesignBlock );
-                                                     },
-                                                        aParent->GetToolManager()->GetTool<SCH_DESIGN_BLOCK_CONTROL>()
-                                                     );
+    m_chooserPanel = new PANEL_DESIGN_BLOCK_CHOOSER(
+            aParent, this, aHistoryList,
+            [aParent]()
+            {
+                aParent->GetToolManager()->RunAction( SCH_ACTIONS::placeDesignBlock );
+            },
+            aParent->GetToolManager()->GetTool<SCH_DESIGN_BLOCK_CONTROL>() );
     m_chooserPanel->SetPreviewWidgetFactory(
             [this]( wxWindow* aPreviewParent ) -> DESIGN_BLOCK_PREVIEW_WIDGET*
             {
@@ -163,7 +162,9 @@ void SCH_DESIGN_BLOCK_PANE::ProjectChanged()
 
 
 FILEDLG_IMPORT_SHEET_CONTENTS::FILEDLG_IMPORT_SHEET_CONTENTS( EESCHEMA_SETTINGS* aSettings ) :
-        m_cbRepeatedPlacement( nullptr ), m_cbPlaceAsGroup( nullptr ), m_cbPlaceAsSheet( nullptr ),
+        m_cbRepeatedPlacement( nullptr ),
+        m_cbPlaceAsGroup( nullptr ),
+        m_cbPlaceAsSheet( nullptr ),
         m_cbKeepAnnotations( nullptr )
 {
     wxASSERT( aSettings );
@@ -183,7 +184,7 @@ void FILEDLG_IMPORT_SHEET_CONTENTS::TransferDataFromCustomControls()
 void FILEDLG_IMPORT_SHEET_CONTENTS::AddCustomControls( wxFileDialogCustomize& customizer )
 {
 #ifdef __WXMAC__
-        customizer.AddStaticText( wxT( "\n\n" ) );  // Increase height of static box
+    customizer.AddStaticText( wxT( "\n\n" ) ); // Increase height of static box
 #endif
 
     m_cbRepeatedPlacement = customizer.AddCheckBox( REPEATED_PLACEMENT );

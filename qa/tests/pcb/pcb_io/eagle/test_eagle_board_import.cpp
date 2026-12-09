@@ -65,10 +65,9 @@ BOOST_AUTO_TEST_CASE( ViaNetAssignment )
                            + "plugins/eagle/Adafruit-AHT20-PCB/"
                              "Adafruit AHT20 Temperature & Humidity.brd";
 
-    BOOST_REQUIRE_MESSAGE( wxFileName::FileExists( dataPath ),
-                           "Test board file not found: " + dataPath );
+    BOOST_REQUIRE_MESSAGE( wxFileName::FileExists( dataPath ), "Test board file not found: " + dataPath );
 
-    PCB_IO_EAGLE eaglePlugin;
+    PCB_IO_EAGLE           eaglePlugin;
     std::unique_ptr<BOARD> board;
 
     try
@@ -135,13 +134,11 @@ BOOST_AUTO_TEST_CASE( ViaNetAssignment )
  */
 BOOST_AUTO_TEST_CASE( TextJustification )
 {
-    std::string dataPath = KI_TEST::GetPcbnewTestDataDir()
-                           + "plugins/eagle/test_eagle_23016/test_eagle.brd";
+    std::string dataPath = KI_TEST::GetPcbnewTestDataDir() + "plugins/eagle/test_eagle_23016/test_eagle.brd";
 
-    BOOST_REQUIRE_MESSAGE( wxFileName::FileExists( dataPath ),
-                           "Test board file not found: " + dataPath );
+    BOOST_REQUIRE_MESSAGE( wxFileName::FileExists( dataPath ), "Test board file not found: " + dataPath );
 
-    PCB_IO_EAGLE eaglePlugin;
+    PCB_IO_EAGLE           eaglePlugin;
     std::unique_ptr<BOARD> board;
 
     try
@@ -175,15 +172,13 @@ BOOST_AUTO_TEST_CASE( TextJustification )
         {
             PCB_TEXT& refText = fp->Reference();
 
-            BOOST_CHECK_MESSAGE(
-                    refText.GetHorizJustify() == GR_TEXT_H_ALIGN_LEFT,
-                    ref + " reference horizontal justification should be LEFT, got "
-                            + std::to_string( refText.GetHorizJustify() ) );
+            BOOST_CHECK_MESSAGE( refText.GetHorizJustify() == GR_TEXT_H_ALIGN_LEFT,
+                                 ref + " reference horizontal justification should be LEFT, got "
+                                         + std::to_string( refText.GetHorizJustify() ) );
 
-            BOOST_CHECK_MESSAGE(
-                    refText.GetVertJustify() == GR_TEXT_V_ALIGN_BOTTOM,
-                    ref + " reference vertical justification should be BOTTOM, got "
-                            + std::to_string( refText.GetVertJustify() ) );
+            BOOST_CHECK_MESSAGE( refText.GetVertJustify() == GR_TEXT_V_ALIGN_BOTTOM,
+                                 ref + " reference vertical justification should be BOTTOM, got "
+                                         + std::to_string( refText.GetVertJustify() ) );
         }
     }
 
@@ -207,17 +202,14 @@ BOOST_AUTO_TEST_CASE( TextJustification )
 
         topPinLabelCount++;
 
-        BOOST_CHECK_MESSAGE(
-                text->GetHorizJustify() == GR_TEXT_H_ALIGN_LEFT,
-                "Pin label text horizontal justification should be LEFT" );
+        BOOST_CHECK_MESSAGE( text->GetHorizJustify() == GR_TEXT_H_ALIGN_LEFT,
+                             "Pin label text horizontal justification should be LEFT" );
 
-        BOOST_CHECK_MESSAGE(
-                text->GetVertJustify() == GR_TEXT_V_ALIGN_BOTTOM,
-                "Pin label text vertical justification should be BOTTOM" );
+        BOOST_CHECK_MESSAGE( text->GetVertJustify() == GR_TEXT_V_ALIGN_BOTTOM,
+                             "Pin label text vertical justification should be BOTTOM" );
 
-        BOOST_CHECK_MESSAGE(
-                text->GetTextAngle() == EDA_ANGLE( 90, DEGREES_T ),
-                "Pin label text angle should be 90 degrees" );
+        BOOST_CHECK_MESSAGE( text->GetTextAngle() == EDA_ANGLE( 90, DEGREES_T ),
+                             "Pin label text angle should be 90 degrees" );
     }
 
     // Two instances of "G  SDA SCL V+" on F.SilkS (one per connector)
@@ -238,11 +230,9 @@ BOOST_AUTO_TEST_CASE( TextJustification )
  */
 BOOST_AUTO_TEST_CASE( UserLayerMapping )
 {
-    std::string dataPath = KI_TEST::GetPcbnewTestDataDir()
-                           + "plugins/eagle/lbr/user-layers-test.lbr";
+    std::string dataPath = KI_TEST::GetPcbnewTestDataDir() + "plugins/eagle/lbr/user-layers-test.lbr";
 
-    BOOST_REQUIRE_MESSAGE( wxFileName::FileExists( dataPath ),
-                           "Test library file not found: " + dataPath );
+    BOOST_REQUIRE_MESSAGE( wxFileName::FileExists( dataPath ), "Test library file not found: " + dataPath );
 
     PCB_IO_EAGLE eaglePlugin;
 
@@ -267,7 +257,7 @@ BOOST_AUTO_TEST_CASE( UserLayerMapping )
     // Wires are 10mm long (x=-5 to x=5) and spaced 2mm apart starting at y=5mm.
     struct LAYER_CHECK
     {
-        int          yOffsetNm;  // Y-offset in nanometers
+        int          yOffsetNm; // Y-offset in nanometers
         PCB_LAYER_ID expectedLayer;
         const char*  description;
     };
@@ -318,17 +308,15 @@ BOOST_AUTO_TEST_CASE( UserLayerMapping )
     {
         auto it = linesByY.find( check.yOffsetNm );
 
-        BOOST_CHECK_MESSAGE( it != linesByY.end(),
-                             std::string( check.description )
-                                     + " - no line found at y=" + std::to_string( check.yOffsetNm )
-                                     + "nm" );
+        BOOST_CHECK_MESSAGE( it != linesByY.end(), std::string( check.description ) + " - no line found at y="
+                                                           + std::to_string( check.yOffsetNm ) + "nm" );
 
         if( it != linesByY.end() )
         {
             BOOST_CHECK_MESSAGE( it->second == check.expectedLayer,
-                                 std::string( check.description )
-                                         + " - expected layer " + std::to_string( check.expectedLayer )
-                                         + " but got " + std::to_string( it->second ) );
+                                 std::string( check.description ) + " - expected layer "
+                                         + std::to_string( check.expectedLayer ) + " but got "
+                                         + std::to_string( it->second ) );
         }
     }
 }

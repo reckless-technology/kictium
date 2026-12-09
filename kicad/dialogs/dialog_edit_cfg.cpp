@@ -43,17 +43,13 @@ static wxString paramValueString( const PARAM_CFG& aParam )
     {
         switch( aParam.m_Type )
         {
-        case paramcfg_id::PARAM_INT:
-            s << *static_cast<const PARAM_CFG_INT&>( aParam ).m_Pt_param;
-            break;
+        case paramcfg_id::PARAM_INT: s << *static_cast<const PARAM_CFG_INT&>( aParam ).m_Pt_param; break;
 
         case paramcfg_id::PARAM_DOUBLE:
             s = wxString::FromCDouble( *static_cast<const PARAM_CFG_DOUBLE&>( aParam ).m_Pt_param );
             break;
 
-        case paramcfg_id::PARAM_WXSTRING:
-            s = *static_cast<const PARAM_CFG_WXSTRING&>( aParam ).m_Pt_param;
-            break;
+        case paramcfg_id::PARAM_WXSTRING: s = *static_cast<const PARAM_CFG_WXSTRING&>( aParam ).m_Pt_param; break;
 
         case paramcfg_id::PARAM_BOOL:
             s << ( *static_cast<const PARAM_CFG_BOOL&>( aParam ).m_Pt_param ? wxS( "true" ) : wxS( "false" ) );
@@ -79,24 +75,19 @@ static wxString paramDefaultString( const PARAM_CFG& aParam )
     {
         switch( aParam.m_Type )
         {
-        case paramcfg_id::PARAM_INT:
-            s << static_cast<const PARAM_CFG_INT&>( aParam ).m_Default;
-            break;
+        case paramcfg_id::PARAM_INT: s << static_cast<const PARAM_CFG_INT&>( aParam ).m_Default; break;
 
         case paramcfg_id::PARAM_DOUBLE:
             s = wxString::FromCDouble( static_cast<const PARAM_CFG_DOUBLE&>( aParam ).m_Default );
             break;
 
-        case paramcfg_id::PARAM_WXSTRING:
-            s << static_cast<const PARAM_CFG_WXSTRING&>( aParam ).m_default;
-            break;
+        case paramcfg_id::PARAM_WXSTRING: s << static_cast<const PARAM_CFG_WXSTRING&>( aParam ).m_default; break;
 
         case paramcfg_id::PARAM_BOOL:
             s << ( static_cast<const PARAM_CFG_BOOL&>( aParam ).m_Default ? wxS( "true" ) : wxS( "false" ) );
             break;
 
-        default:
-            break;
+        default: break;
         }
     }
     catch( ... )
@@ -150,8 +141,8 @@ static void writeParam( PARAM_CFG& aParam, const wxString& aValue )
     }
 
     default:
-        wxASSERT_MSG( false, wxS( "Unsupported PARAM_CFG variant: " )
-                                + wxString::Format( wxS( "%d" ), aParam.m_Type ) );
+        wxASSERT_MSG( false,
+                      wxS( "Unsupported PARAM_CFG variant: " ) + wxString::Format( wxS( "%d" ), aParam.m_Type ) );
     }
 }
 
@@ -168,7 +159,7 @@ DIALOG_EDIT_CFG::DIALOG_EDIT_CFG( wxWindow* aParent ) :
 
     m_grid = new WX_GRID( this, wxID_ANY );
     m_grid->CreateGrid( 0, 3 );
-    m_grid->SetColSize( 0, 100 );   // SetColumnAutosizer() will use these for minimum size
+    m_grid->SetColSize( 0, 100 ); // SetColumnAutosizer() will use these for minimum size
     m_grid->SetColSize( 1, 80 );
     m_grid->SetColLabelValue( 0, _( "Key" ) );
     m_grid->SetColLabelValue( 1, _( "Value" ) );
@@ -397,8 +388,8 @@ void DIALOG_EDIT_CFG::OnCellLeftDClick( wxGridEvent& aEvent )
         {
             wxString currentValue = m_grid->GetCellValue( row, 1 );
             bool     isTrueValue = currentValue.CmpNoCase( wxS( "true" ) ) == 0
-                               || currentValue.CmpNoCase( wxS( "yes" ) ) == 0
-                               || currentValue.CmpNoCase( wxS( "1" ) ) == 0;
+                                   || currentValue.CmpNoCase( wxS( "yes" ) ) == 0
+                                   || currentValue.CmpNoCase( wxS( "1" ) ) == 0;
 
             wxString newValue = isTrueValue ? wxS( "false" ) : wxS( "true" );
             m_grid->SetCellValue( row, 1, newValue );

@@ -51,7 +51,8 @@
 #include "pns_utils.h"
 
 
-namespace PNS {
+namespace PNS
+{
 
 #ifdef DEBUG
 static std::unordered_set<const NODE*> allocNodes;
@@ -62,7 +63,7 @@ NODE::NODE()
     m_depth = 0;
     m_root = this;
     m_parent = nullptr;
-    m_maxClearance = 800000;    // fixme: depends on how thick traces are.
+    m_maxClearance = 800000; // fixme: depends on how thick traces are.
     m_ruleResolver = nullptr;
     m_index = new INDEX;
 
@@ -101,7 +102,7 @@ NODE::~NODE()
     {
         if( item->BelongsTo( this ) )
         {
-            if ( item->OfKind( ITEM::HOLE_T ) )
+            if( item->OfKind( ITEM::HOLE_T ) )
             {
                 HOLE* hole = static_cast<HOLE*>( item );
                 if( hole->ParentPadVia() )
@@ -120,12 +121,13 @@ NODE::~NODE()
                 else
                 {
                     // freestanding hole
-                    toDelete.push_back(item);
+                    toDelete.push_back( item );
                 }
             }
-            else {
+            else
+            {
                 // other geometry with no holes
-                toDelete.push_back(item);
+                toDelete.push_back( item );
             }
         }
     }
@@ -148,7 +150,8 @@ NODE::~NODE()
     delete m_index;
 }
 
-int NODE::GetClearance( const ITEM* aA, const ITEM* aB, bool aUseClearanceEpsilon, const COLLISION_SEARCH_OPTIONS& aOpts ) const
+int NODE::GetClearance( const ITEM* aA, const ITEM* aB, bool aUseClearanceEpsilon,
+                        const COLLISION_SEARCH_OPTIONS& aOpts ) const
 {
     if( !m_ruleResolver )
         return 100000;
@@ -161,10 +164,10 @@ int NODE::GetClearance( const ITEM* aA, const ITEM* aB, bool aUseClearanceEpsilo
     if( aOpts.m_overrideClearance && ( rrClearance > 0 || aOpts.m_overrideExemptPairs ) )
     {
         int overriddenClearance = aOpts.m_overrideClearance( aA, aB, CLEARANCE_ASPECT::ASP_DEFAULT );
-        
+
         // fixme: negative return value from clearance override lambda indicates return to default. Perhaps an enum or a constant
         // for this case would be better here
-        if( overriddenClearance < 0 ) 
+        if( overriddenClearance < 0 )
             return rrClearance;
         else
             return overriddenClearance;
@@ -218,9 +221,9 @@ void NODE::unlinkParent()
 
 
 OBSTACLE_VISITOR::OBSTACLE_VISITOR( const ITEM* aItem ) :
-    m_item( aItem ),
-    m_node( nullptr ),
-    m_override( nullptr )
+        m_item( aItem ),
+        m_node( nullptr ),
+        m_override( nullptr )
 {
 }
 
@@ -249,14 +252,12 @@ struct NODE::DEFAULT_OBSTACLE_VISITOR : public OBSTACLE_VISITOR
     COLLISION_SEARCH_CONTEXT* m_ctx;
 
     DEFAULT_OBSTACLE_VISITOR( COLLISION_SEARCH_CONTEXT* aCtx, const ITEM* aItem ) :
-        OBSTACLE_VISITOR( aItem ),
-        m_ctx( aCtx )
+            OBSTACLE_VISITOR( aItem ),
+            m_ctx( aCtx )
     {
     }
 
-    virtual ~DEFAULT_OBSTACLE_VISITOR()
-    {
-    }
+    virtual ~DEFAULT_OBSTACLE_VISITOR() {}
 
     bool operator()( ITEM* aCandidate ) override
     {
@@ -284,8 +285,7 @@ struct NODE::DEFAULT_OBSTACLE_VISITOR : public OBSTACLE_VISITOR
 };
 
 
-int NODE::QueryColliding( const ITEM* aItem, NODE::OBSTACLES& aObstacles,
-                          const COLLISION_SEARCH_OPTIONS& aOpts ) const
+int NODE::QueryColliding( const ITEM* aItem, NODE::OBSTACLES& aObstacles, const COLLISION_SEARCH_OPTIONS& aOpts ) const
 {
     COLLISION_SEARCH_CONTEXT ctx( aObstacles, aOpts );
 
@@ -315,8 +315,7 @@ int NODE::QueryColliding( const ITEM* aItem, NODE::OBSTACLES& aObstacles,
 }
 
 
-NODE::OPT_OBSTACLE NODE::NearestObstacle( const LINE* aLine,
-                                          const COLLISION_SEARCH_OPTIONS& aOpts )
+NODE::OPT_OBSTACLE NODE::NearestObstacle( const LINE* aLine, const COLLISION_SEARCH_OPTIONS& aOpts )
 {
     DIRECTION_45::CORNER_MODE cornerMode = ROUTER::GetInstance()->Settings().GetCornerMode();
     OBSTACLES                 obstacleSet;
@@ -348,8 +347,7 @@ NODE::OPT_OBSTACLE NODE::NearestObstacle( const LINE* aLine,
 
     const int      layer = aLine->Layer();
     RULE_RESOLVER* ruleResolver = GetRuleResolver();
-    const bool     simplifyHull = ( cornerMode == DIRECTION_45::MITERED_90
-                                    || cornerMode == DIRECTION_45::ROUNDED_90 );
+    const bool     simplifyHull = ( cornerMode == DIRECTION_45::MITERED_90 || cornerMode == DIRECTION_45::ROUNDED_90 );
     const bool     hasVia = aLine->EndsWithVia();
 
     auto makeHull = [&]( const SHAPE_LINE_CHAIN& cachedHull ) -> SHAPE_LINE_CHAIN
@@ -358,10 +356,10 @@ NODE::OPT_OBSTACLE NODE::NearestObstacle( const LINE* aLine,
         {
             BOX2I            bbox = cachedHull.BBox();
             SHAPE_LINE_CHAIN hull;
-            hull.Append( bbox.GetLeft(),  bbox.GetTop()    );
-            hull.Append( bbox.GetRight(), bbox.GetTop()    );
+            hull.Append( bbox.GetLeft(), bbox.GetTop() );
+            hull.Append( bbox.GetRight(), bbox.GetTop() );
             hull.Append( bbox.GetRight(), bbox.GetBottom() );
-            hull.Append( bbox.GetLeft(),  bbox.GetBottom() );
+            hull.Append( bbox.GetLeft(), bbox.GetBottom() );
             hull.SetClosed( true );
             return hull;
         }
@@ -384,20 +382,17 @@ NODE::OPT_OBSTACLE NODE::NearestObstacle( const LINE* aLine,
     {
         const OBSTACLE& obstacle = obstacles[i];
 
-        int clearance = GetClearance( obstacle.m_item, aLine, aOpts.m_useClearanceEpsilon, aOpts )
-                            + aLine->Width() / 2;
+        int clearance = GetClearance( obstacle.m_item, aLine, aOpts.m_useClearanceEpsilon, aOpts ) + aLine->Width() / 2;
 
-        hullData[i].lineHull = makeHull( ruleResolver->HullCache( obstacle.m_item, clearance,
-                                                                   0, layer ) );
+        hullData[i].lineHull = makeHull( ruleResolver->HullCache( obstacle.m_item, clearance, 0, layer ) );
 
         if( hasVia )
         {
             const VIA& via = aLine->Via();
-            int viaClearance = GetClearance( obstacle.m_item, &via, aOpts.m_useClearanceEpsilon, aOpts )
-                               + via.Diameter( aLine->Layer() ) / 2;
+            int        viaClearance = GetClearance( obstacle.m_item, &via, aOpts.m_useClearanceEpsilon, aOpts )
+                                      + via.Diameter( aLine->Layer() ) / 2;
 
-            hullData[i].viaHull = makeHull( ruleResolver->HullCache( obstacle.m_item,
-                                                                      viaClearance, 0, layer ) );
+            hullData[i].viaHull = makeHull( ruleResolver->HullCache( obstacle.m_item, viaClearance, 0, layer ) );
         }
     }
 
@@ -414,7 +409,7 @@ NODE::OPT_OBSTACLE NODE::NearestObstacle( const LINE* aLine,
     auto processObstacle = [&]( int i )
     {
         std::vector<SHAPE_LINE_CHAIN::INTERSECTION> ips;
-        ObstacleResult& result = results[i];
+        ObstacleResult&                             result = results[i];
 
         HullIntersection( hullData[i].lineHull, linePath, ips );
 
@@ -458,15 +453,20 @@ NODE::OPT_OBSTACLE NODE::NearestObstacle( const LINE* aLine,
     // geometry work. Use a minimum chunk size so blocks are always worth dispatching, while
     // still entering the parallel path at a lower obstacle count than a flat threshold allows.
     constexpr int MIN_OBSTACLES_PER_BLOCK = 8;
-    constexpr int PARALLEL_THRESHOLD      = MIN_OBSTACLES_PER_BLOCK;
+    constexpr int PARALLEL_THRESHOLD = MIN_OBSTACLES_PER_BLOCK;
 
     if( numObstacles > PARALLEL_THRESHOLD )
     {
-        thread_pool& tp       = GetKiCadThreadPool();
-        std::size_t numBlocks = std::max<std::size_t>( 1, numObstacles / MIN_OBSTACLES_PER_BLOCK );
+        thread_pool& tp = GetKiCadThreadPool();
+        std::size_t  numBlocks = std::max<std::size_t>( 1, numObstacles / MIN_OBSTACLES_PER_BLOCK );
 
-        auto futures = tp.submit_loop( 0, numObstacles, [&]( int i ) { processObstacle( i ); },
-                                       numBlocks );
+        auto futures = tp.submit_loop(
+                0, numObstacles,
+                [&]( int i )
+                {
+                    processObstacle( i );
+                },
+                numBlocks );
         futures.wait();
     }
     else
@@ -531,8 +531,8 @@ NODE::OPT_OBSTACLE NODE::CheckColliding( const ITEM* aItemA, const COLLISION_SEA
 
     if( aItemA->Kind() == ITEM::LINE_T )
     {
-        int n = 0;
-        const LINE* line = static_cast<const LINE*>( aItemA );
+        int                     n = 0;
+        const LINE*             line = static_cast<const LINE*>( aItemA );
         const SHAPE_LINE_CHAIN& l = line->CLine();
 
         for( int i = 0; i < l.SegmentCount(); i++ )
@@ -567,18 +567,17 @@ NODE::OPT_OBSTACLE NODE::CheckColliding( const ITEM* aItemA, const COLLISION_SEA
 
 struct HIT_VISITOR : public OBSTACLE_VISITOR
 {
-    ITEM_SET& m_items;
+    ITEM_SET&       m_items;
     const VECTOR2I& m_point;
 
     HIT_VISITOR( ITEM_SET& aTab, const VECTOR2I& aPoint ) :
-        OBSTACLE_VISITOR( nullptr ),
-        m_items( aTab ),
-        m_point( aPoint )
-    {}
-
-    virtual ~HIT_VISITOR()
+            OBSTACLE_VISITOR( nullptr ),
+            m_items( aTab ),
+            m_point( aPoint )
     {
     }
+
+    virtual ~HIT_VISITOR() {}
 
     bool operator()( ITEM* aItem ) override
     {
@@ -601,16 +600,16 @@ const ITEM_SET NODE::HitTest( const VECTOR2I& aPoint ) const
 
     // fixme: we treat a point as an infinitely small circle - this is inefficient.
     SHAPE_CIRCLE s( aPoint, 0 );
-    HIT_VISITOR visitor( items, aPoint );
+    HIT_VISITOR  visitor( items, aPoint );
     visitor.SetWorld( this, nullptr );
 
     m_index->Query( &s, m_maxClearance, visitor );
 
-    if( !isRoot() )    // fixme: could be made cleaner
+    if( !isRoot() ) // fixme: could be made cleaner
     {
         ITEM_SET items_root;
         visitor.SetWorld( m_root, nullptr );
-        HIT_VISITOR  visitor_root( items_root, aPoint );
+        HIT_VISITOR visitor_root( items_root, aPoint );
         m_root->m_index->Query( &s, m_maxClearance, visitor_root );
 
         for( ITEM* item : items_root.Items() )
@@ -640,7 +639,7 @@ void NODE::addSolid( SOLID* aSolid )
 }
 
 
-void NODE::Add( std::unique_ptr< SOLID > aSolid )
+void NODE::Add( std::unique_ptr<SOLID> aSolid )
 {
     aSolid->SetOwner( this );
     addSolid( aSolid.release() );
@@ -651,7 +650,7 @@ void NODE::addVia( VIA* aVia )
 {
     if( aVia->HasHole() )
     {
-        if( ! aVia->Hole()->BelongsTo( aVia ) )
+        if( !aVia->Hole()->BelongsTo( aVia ) )
         {
             assert( false );
         }
@@ -675,7 +674,7 @@ void NODE::addHole( HOLE* aHole )
 }
 
 
-void NODE::Add( std::unique_ptr< VIA > aVia )
+void NODE::Add( std::unique_ptr<VIA> aVia )
 {
     addVia( aVia.release() );
 }
@@ -685,23 +684,14 @@ void NODE::add( ITEM* aItem, bool aAllowRedundant [[maybe_unused]] )
 {
     switch( aItem->Kind() )
     {
-    case ITEM::ARC_T:
-        addArc( static_cast<ARC*>( aItem ) );
-        break;
-    case ITEM::SEGMENT_T:
-        addSegment( static_cast<SEGMENT*>( aItem ) );
-        break;
-    case ITEM::VIA_T:
-        addVia( static_cast<VIA*>( aItem ) );
-        break;
-    case ITEM::SOLID_T:
-        addSolid( static_cast<SOLID*>( aItem ) );
-        break;
+    case ITEM::ARC_T: addArc( static_cast<ARC*>( aItem ) ); break;
+    case ITEM::SEGMENT_T: addSegment( static_cast<SEGMENT*>( aItem ) ); break;
+    case ITEM::VIA_T: addVia( static_cast<VIA*>( aItem ) ); break;
+    case ITEM::SOLID_T: addSolid( static_cast<SOLID*>( aItem ) ); break;
     case ITEM::HOLE_T:
         // added by parent VIA_T or SOLID_T (pad)
         break;
-    default:
-        assert( false );
+    default: assert( false );
     }
 }
 
@@ -717,14 +707,13 @@ void NODE::Add( LINE& aLine, bool aAllowRedundant )
         auto s = l.Arc( i );
         ARC* rarc;
 
-        if( !aAllowRedundant && ( rarc = findRedundantArc( s.GetP0(), s.GetP1(), aLine.Layers(),
-                                                           aLine.Net() ) ) )
+        if( !aAllowRedundant && ( rarc = findRedundantArc( s.GetP0(), s.GetP1(), aLine.Layers(), aLine.Net() ) ) )
         {
             aLine.Link( rarc );
         }
         else
         {
-            auto newarc = std::make_unique< ARC >( aLine, s );
+            auto newarc = std::make_unique<ARC>( aLine, s );
             aLine.Link( newarc.get() );
             Add( std::move( newarc ), true );
         }
@@ -741,8 +730,7 @@ void NODE::Add( LINE& aLine, bool aAllowRedundant )
         {
             SEGMENT* rseg;
 
-            if( !aAllowRedundant && ( rseg = findRedundantSegment( s.A, s.B, aLine.Layers(),
-                                                                   aLine.Net() ) ) )
+            if( !aAllowRedundant && ( rseg = findRedundantSegment( s.A, s.B, aLine.Layers(), aLine.Net() ) ) )
             {
                 // another line could be referencing this segment too :(
                 if( !aLine.ContainsLink( rseg ) )
@@ -770,12 +758,11 @@ void NODE::addSegment( SEGMENT* aSeg )
 }
 
 
-bool NODE::Add( std::unique_ptr< SEGMENT > aSegment, bool aAllowRedundant )
+bool NODE::Add( std::unique_ptr<SEGMENT> aSegment, bool aAllowRedundant )
 {
     if( aSegment->Seg().A == aSegment->Seg().B )
     {
-        wxLogTrace( wxT( "PNS" ),
-                    wxT( "attempting to add a segment with same end coordinates, ignoring." ) );
+        wxLogTrace( wxT( "PNS" ), wxT( "attempting to add a segment with same end coordinates, ignoring." ) );
         return false;
     }
 
@@ -799,12 +786,11 @@ void NODE::addArc( ARC* aArc )
 }
 
 
-bool NODE::Add( std::unique_ptr< ARC > aArc, bool aAllowRedundant )
+bool NODE::Add( std::unique_ptr<ARC> aArc, bool aAllowRedundant )
 {
     const SHAPE_ARC& arc = aArc->CArc();
 
-    if( !aAllowRedundant && findRedundantArc( arc.GetP0(), arc.GetP1(), aArc->Layers(),
-                                              aArc->Net() ) )
+    if( !aAllowRedundant && findRedundantArc( arc.GetP0(), arc.GetP1(), aArc->Layers(), aArc->Net() ) )
     {
         return false;
     }
@@ -864,11 +850,11 @@ void NODE::doRemove( ITEM* aItem )
     {
         aItem->SetOwner( nullptr );
         m_root->m_garbageItems.insert( aItem );
-        HOLE *hole = aItem->Hole();
+        HOLE* hole = aItem->Hole();
 
         if( hole )
         {
-            if( ! holeRemoved )
+            if( !holeRemoved )
             {
                 m_index->Remove( hole ); // hole is not directly owned by NODE but by the parent SOLID/VIA.
             }
@@ -936,7 +922,7 @@ void NODE::rebuildJoint( const JOINT* aJoint, const ITEM* aItem )
 
     if( !isRoot() && m_joints.find( tag ) == m_joints.end() )
     {
-        JOINT jtDummy( tag.pos, PNS_LAYER_RANGE(-1), tag.net );
+        JOINT jtDummy( tag.pos, PNS_LAYER_RANGE( -1 ), tag.net );
 
         m_joints.insert( TagJointPair( tag, jtDummy ) );
         completelyErased = true;
@@ -974,7 +960,7 @@ void NODE::removeSolidIndex( SOLID* aSolid )
 }
 
 
-void NODE::Replace( ITEM* aOldItem, std::unique_ptr< ITEM > aNewItem )
+void NODE::Replace( ITEM* aOldItem, std::unique_ptr<ITEM> aNewItem )
 {
     Remove( aOldItem );
     add( aNewItem.release() );
@@ -1025,9 +1011,7 @@ void NODE::Remove( ITEM* aItem )
 {
     switch( aItem->Kind() )
     {
-    case ITEM::ARC_T:
-        Remove( static_cast<ARC*>( aItem ) );
-        break;
+    case ITEM::ARC_T: Remove( static_cast<ARC*>( aItem ) ); break;
 
     case ITEM::SOLID_T:
     {
@@ -1043,15 +1027,13 @@ void NODE::Remove( ITEM* aItem )
         break;
     }
 
-    case ITEM::SEGMENT_T:
-        Remove( static_cast<SEGMENT*>( aItem ) );
-        break;
+    case ITEM::SEGMENT_T: Remove( static_cast<SEGMENT*>( aItem ) ); break;
 
     case ITEM::LINE_T:
     {
         LINE* l = static_cast<LINE*>( aItem );
 
-        for ( LINKED_ITEM* s : l->Links() )
+        for( LINKED_ITEM* s : l->Links() )
             Remove( s );
 
         break;
@@ -1071,8 +1053,7 @@ void NODE::Remove( ITEM* aItem )
         break;
     }
 
-    default:
-        break;
+    default: break;
     }
 }
 
@@ -1097,32 +1078,31 @@ void NODE::Remove( LINE& aLine )
 }
 
 
-void NODE::followLine( LINKED_ITEM* aCurrent, bool aScanDirection, int& aPos, int aLimit,
-                       VECTOR2I* aCorners, LINKED_ITEM** aSegments, bool* aArcReversed,
-                       bool& aGuardHit, bool aStopAtLockedJoints, bool aFollowLockedSegments,
-                       bool aAllowSegmentSizeMismatch )
+void NODE::followLine( LINKED_ITEM* aCurrent, bool aScanDirection, int& aPos, int aLimit, VECTOR2I* aCorners,
+                       LINKED_ITEM** aSegments, bool* aArcReversed, bool& aGuardHit, bool aStopAtLockedJoints,
+                       bool aFollowLockedSegments, bool aAllowSegmentSizeMismatch )
 {
     bool prevReversed = false;
 
     const VECTOR2I guard = aCurrent->Anchor( aScanDirection );
     const int      startWidth = aCurrent->Width();
 
-    for( int count = 0 ; ; ++count )
+    for( int count = 0;; ++count )
     {
-        const VECTOR2I p  = aCurrent->Anchor( aScanDirection ^ prevReversed );
+        const VECTOR2I p = aCurrent->Anchor( aScanDirection ^ prevReversed );
         const JOINT*   jt = FindJoint( p, aCurrent );
 
         if( !jt )
             break;
 
-        aCorners[aPos]     = jt->Pos();
-        aSegments[aPos]    = aCurrent;
+        aCorners[aPos] = jt->Pos();
+        aSegments[aPos] = aCurrent;
         aArcReversed[aPos] = false;
 
         if( aCurrent->Kind() == ITEM::ARC_T )
         {
             if( ( aScanDirection && jt->Pos() == aCurrent->Anchor( 0 ) )
-                    || ( !aScanDirection && jt->Pos() == aCurrent->Anchor( 1 ) ) )
+                || ( !aScanDirection && jt->Pos() == aCurrent->Anchor( 1 ) ) )
             {
                 aArcReversed[aPos] = true;
             }
@@ -1160,15 +1140,15 @@ const LINE NODE::AssembleLine( LINKED_ITEM* aSeg, int* aOriginSegmentIndex, bool
 {
     const int MaxVerts = 1024 * 16;
 
-    std::array<VECTOR2I, MaxVerts + 1> corners;
+    std::array<VECTOR2I, MaxVerts + 1>     corners;
     std::array<LINKED_ITEM*, MaxVerts + 1> segs;
-    std::array<bool, MaxVerts + 1> arcReversed;
+    std::array<bool, MaxVerts + 1>         arcReversed;
 
     LINE pl;
     bool guardHit = false;
 
     int i_start = MaxVerts / 2;
-    int i_end   = i_start + 1;
+    int i_end = i_start + 1;
 
     pl.SetWidth( aSeg->Width() );
     pl.SetLayers( aSeg->Layers() );
@@ -1177,25 +1157,25 @@ const LINE NODE::AssembleLine( LINKED_ITEM* aSeg, int* aOriginSegmentIndex, bool
     pl.SetSourceItem( aSeg->GetSourceItem() );
     pl.SetOwner( this );
 
-    followLine( aSeg, false, i_start, MaxVerts, corners.data(), segs.data(), arcReversed.data(),
-                guardHit, aStopAtLockedJoints, aFollowLockedSegments, aAllowSegmentSizeMismatch );
+    followLine( aSeg, false, i_start, MaxVerts, corners.data(), segs.data(), arcReversed.data(), guardHit,
+                aStopAtLockedJoints, aFollowLockedSegments, aAllowSegmentSizeMismatch );
 
     if( !guardHit )
     {
-        followLine( aSeg, true, i_end, MaxVerts, corners.data(), segs.data(), arcReversed.data(),
-                    guardHit, aStopAtLockedJoints, aFollowLockedSegments, aAllowSegmentSizeMismatch );
+        followLine( aSeg, true, i_end, MaxVerts, corners.data(), segs.data(), arcReversed.data(), guardHit,
+                    aStopAtLockedJoints, aFollowLockedSegments, aAllowSegmentSizeMismatch );
     }
 
     int n = 0;
 
     LINKED_ITEM* prev_seg = nullptr;
-    bool originSet = false;
+    bool         originSet = false;
 
     SHAPE_LINE_CHAIN& line = pl.Line();
 
     for( int i = i_start + 1; i < i_end; i++ )
     {
-        const VECTOR2I& p  = corners[i];
+        const VECTOR2I& p = corners[i];
         LINKED_ITEM*    li = segs[i];
 
         if( !li || li->Kind() != ITEM::ARC_T )
@@ -1206,7 +1186,7 @@ const LINE NODE::AssembleLine( LINKED_ITEM* aSeg, int* aOriginSegmentIndex, bool
             if( li->Kind() == ITEM::ARC_T )
             {
                 const ARC*       arc = static_cast<const ARC*>( li );
-                const SHAPE_ARC* sa  = static_cast<const SHAPE_ARC*>( arc->Shape( -1 ) );
+                const SHAPE_ARC* sa = static_cast<const SHAPE_ARC*>( arc->Shape( -1 ) );
 
                 line.Append( arcReversed[i] ? sa->Reversed() : *sa );
             }
@@ -1216,8 +1196,7 @@ const LINE NODE::AssembleLine( LINKED_ITEM* aSeg, int* aOriginSegmentIndex, bool
             // latter condition to avoid loops
             if( li == aSeg && aOriginSegmentIndex && !originSet )
             {
-                wxASSERT( n < line.SegmentCount() ||
-                          ( n == line.SegmentCount() && li->Kind() == ITEM::SEGMENT_T ) );
+                wxASSERT( n < line.SegmentCount() || ( n == line.SegmentCount() && li->Kind() == ITEM::SEGMENT_T ) );
                 *aOriginSegmentIndex = line.PointCount() - 1;
                 originSet = true;
             }
@@ -1253,7 +1232,7 @@ int NODE::FindLinesBetweenJoints( const JOINT& aA, const JOINT& aB, std::vector<
         if( item->Kind() == ITEM::SEGMENT_T || item->Kind() == ITEM::ARC_T )
         {
             LINKED_ITEM* li = static_cast<LINKED_ITEM*>( item );
-            LINE line = AssembleLine( li );
+            LINE         line = AssembleLine( li );
 
             if( !line.Layers().Overlaps( aB.Layers() ) )
                 continue;
@@ -1263,7 +1242,7 @@ int NODE::FindLinesBetweenJoints( const JOINT& aA, const JOINT& aB, std::vector<
             FindLineEnds( line, j_start, j_end );
 
             int id_start = line.CLine().Find( aA.Pos() );
-            int id_end   = line.CLine().Find( aB.Pos() );
+            int id_end = line.CLine().Find( aB.Pos() );
 
             if( id_end < id_start )
                 std::swap( id_end, id_start );
@@ -1305,7 +1284,7 @@ void NODE::FixupVirtualVias()
         uint64_t   m_firstLinkSerialNumber;
     };
 
-    const SEGMENT* locked_seg = nullptr;
+    const SEGMENT*                 locked_seg = nullptr;
     std::vector<VIRTUAL_VIA_PLACE> places;
 
     for( auto& jointPair : m_joints )
@@ -1315,15 +1294,15 @@ void NODE::FixupVirtualVias()
         if( joint.Layers().IsMultilayer() )
             continue;
 
-        int                n_seg   = 0;
+        int                n_seg = 0;
         int                n_solid = 0;
-        int                n_vias  = 0;
-        int                prev_w    = -1;
+        int                n_vias = 0;
+        int                prev_w = -1;
         bool               prev_mask = false;
         std::optional<int> prev_mask_margin;
-        int                max_w           = -1;
+        int                max_w = -1;
         bool               is_width_change = false;
-        bool               is_locked       = false;
+        bool               is_locked = false;
         uint64_t           firstLinkSerialNumber = UINT64_MAX;
 
         for( const ITEM* item : joint.LinkList() )
@@ -1340,7 +1319,7 @@ void NODE::FixupVirtualVias()
             }
             else if( const auto t = dyn_cast<const PNS::SEGMENT*>( item ) )
             {
-                int                w    = t->Width();
+                int                w = t->Width();
                 bool               mask = false;
                 std::optional<int> mask_margin;
 
@@ -1364,7 +1343,7 @@ void NODE::FixupVirtualVias()
                 max_w = std::max( w, max_w );
                 prev_w = w;
 
-                is_locked  = t->IsLocked();
+                is_locked = t->IsLocked();
                 locked_seg = t;
             }
         }
@@ -1379,9 +1358,8 @@ void NODE::FixupVirtualVias()
 
         if( is_locked )
         {
-            const VECTOR2I& secondPos = ( locked_seg->Seg().A == joint.Pos() ) ?
-                                        locked_seg->Seg().B :
-                                        locked_seg->Seg().A;
+            const VECTOR2I& secondPos =
+                    ( locked_seg->Seg().A == joint.Pos() ) ? locked_seg->Seg().B : locked_seg->Seg().A;
 
             places.push_back( { secondPos, joint.Layers().Start(), max_w + 2 * PNS_HULL_MARGIN, joint.Net(),
                                 firstLinkSerialNumber } );
@@ -1419,7 +1397,7 @@ const JOINT* NODE::FindJoint( const VECTOR2I& aPos, int aLayer, NET_HANDLE aNet 
     if( f == end && !isRoot() )
     {
         end = m_root->m_joints.end();
-        f = m_root->m_joints.find( tag );    // m_root->FindJoint(aPos, aLayer, aNet);
+        f = m_root->m_joints.find( tag ); // m_root->FindJoint(aPos, aLayer, aNet);
     }
 
     while( f != end )
@@ -1469,8 +1447,8 @@ JOINT& NODE::touchJoint( const VECTOR2I& aPos, const PNS_LAYER_RANGE& aLayers, N
 
     do
     {
-        merged  = false;
-        range   = m_joints.equal_range( tag );
+        merged = false;
+        range = m_joints.equal_range( tag );
 
         if( range.first == m_joints.end() )
             break;
@@ -1493,17 +1471,12 @@ JOINT& NODE::touchJoint( const VECTOR2I& aPos, const PNS_LAYER_RANGE& aLayers, N
 
 void JOINT::Dump() const
 {
-    wxLogTrace( wxT( "PNS" ), wxT( "joint layers %d-%d, net %d, pos %s, links: %d" ),
-                m_layers.Start(),
-                m_layers.End(),
-                m_tag.net,
-                m_tag.pos.Format().c_str(),
-                LinkCount() );
+    wxLogTrace( wxT( "PNS" ), wxT( "joint layers %d-%d, net %d, pos %s, links: %d" ), m_layers.Start(), m_layers.End(),
+                m_tag.net, m_tag.pos.Format().c_str(), LinkCount() );
 }
 
 
-void NODE::linkJoint( const VECTOR2I& aPos, const PNS_LAYER_RANGE& aLayers, NET_HANDLE aNet,
-                      ITEM* aWhere )
+void NODE::linkJoint( const VECTOR2I& aPos, const PNS_LAYER_RANGE& aLayers, NET_HANDLE aNet, ITEM* aWhere )
 {
     JOINT& jt = touchJoint( aPos, aLayers, aNet );
 
@@ -1511,8 +1484,7 @@ void NODE::linkJoint( const VECTOR2I& aPos, const PNS_LAYER_RANGE& aLayers, NET_
 }
 
 
-void NODE::unlinkJoint( const VECTOR2I& aPos, const PNS_LAYER_RANGE& aLayers, NET_HANDLE aNet,
-                        ITEM* aWhere )
+void NODE::unlinkJoint( const VECTOR2I& aPos, const PNS_LAYER_RANGE& aLayers, NET_HANDLE aNet, ITEM* aWhere )
 {
     // fixme: remove dangling joints
     JOINT& jt = touchJoint( aPos, aLayers, aNet );
@@ -1685,7 +1657,7 @@ void NODE::releaseGarbage()
         m_ruleResolver->ClearCacheForItems( holes );
     }
 
-    for( const ITEM* item : toDelete)
+    for( const ITEM* item : toDelete )
     {
         delete item;
     }
@@ -1784,8 +1756,7 @@ void NODE::RemoveByMarker( int aMarker )
 }
 
 
-SEGMENT* NODE::findRedundantSegment( const VECTOR2I& A, const VECTOR2I& B, const PNS_LAYER_RANGE& lr,
-                                     NET_HANDLE aNet )
+SEGMENT* NODE::findRedundantSegment( const VECTOR2I& A, const VECTOR2I& B, const PNS_LAYER_RANGE& lr, NET_HANDLE aNet )
 {
     const JOINT* jtStart = FindJoint( A, lr.Start(), aNet );
 
@@ -1796,13 +1767,12 @@ SEGMENT* NODE::findRedundantSegment( const VECTOR2I& A, const VECTOR2I& B, const
     {
         if( item->OfKind( ITEM::SEGMENT_T ) )
         {
-            SEGMENT* seg2 = (SEGMENT*)item;
+            SEGMENT* seg2 = (SEGMENT*) item;
 
             const VECTOR2I a2( seg2->Seg().A );
             const VECTOR2I b2( seg2->Seg().B );
 
-            if( seg2->Layers().Start() == lr.Start()
-                    && ( ( A == a2 && B == b2 ) || ( A == b2 && B == a2 ) ) )
+            if( seg2->Layers().Start() == lr.Start() && ( ( A == a2 && B == b2 ) || ( A == b2 && B == a2 ) ) )
             {
                 return seg2;
             }
@@ -1819,8 +1789,7 @@ SEGMENT* NODE::findRedundantSegment( SEGMENT* aSeg )
 }
 
 
-ARC* NODE::findRedundantArc( const VECTOR2I& A, const VECTOR2I& B, const PNS_LAYER_RANGE& lr,
-                             NET_HANDLE aNet )
+ARC* NODE::findRedundantArc( const VECTOR2I& A, const VECTOR2I& B, const PNS_LAYER_RANGE& lr, NET_HANDLE aNet )
 {
     const JOINT* jtStart = FindJoint( A, lr.Start(), aNet );
 
@@ -1836,8 +1805,7 @@ ARC* NODE::findRedundantArc( const VECTOR2I& A, const VECTOR2I& B, const PNS_LAY
             const VECTOR2I a2( seg2->Anchor( 0 ) );
             const VECTOR2I b2( seg2->Anchor( 1 ) );
 
-            if( seg2->Layers().Start() == lr.Start()
-                    && ( ( A == a2 && B == b2 ) || ( A == b2 && B == a2 ) ) )
+            if( seg2->Layers().Start() == lr.Start() && ( ( A == a2 && B == b2 ) || ( A == b2 && B == a2 ) ) )
             {
                 return seg2;
             }
@@ -1854,8 +1822,7 @@ ARC* NODE::findRedundantArc( ARC* aArc )
 }
 
 
-int NODE::QueryJoints( const BOX2I& aBox, std::vector<JOINT*>& aJoints, PNS_LAYER_RANGE aLayerMask,
-                       int aKindMask )
+int NODE::QueryJoints( const BOX2I& aBox, std::vector<JOINT*>& aJoints, PNS_LAYER_RANGE aLayerMask, int aKindMask )
 {
     int n = 0;
 
@@ -1892,7 +1859,7 @@ int NODE::QueryJoints( const BOX2I& aBox, std::vector<JOINT*>& aJoints, PNS_LAYE
 }
 
 
-ITEM *NODE::FindItemByParent( const BOARD_ITEM* aParent )
+ITEM* NODE::FindItemByParent( const BOARD_ITEM* aParent )
 {
     if( aParent && aParent->IsConnected() )
     {
@@ -1927,7 +1894,7 @@ std::vector<ITEM*> NODE::FindItemsByParent( const BOARD_ITEM* aParent )
 }
 
 
-VIA* NODE::FindViaByHandle ( const VIA_HANDLE& handle ) const
+VIA* NODE::FindViaByHandle( const VIA_HANDLE& handle ) const
 {
     const JOINT* jt = FindJoint( handle.pos, handle.layers.Start(), handle.net );
 
@@ -1938,7 +1905,7 @@ VIA* NODE::FindViaByHandle ( const VIA_HANDLE& handle ) const
     {
         if( item->OfKind( ITEM::VIA_T ) )
         {
-            if( item->Net() == handle.net && item->Layers().Overlaps(handle.layers) )
+            if( item->Net() == handle.net && item->Layers().Overlaps( handle.layers ) )
                 return static_cast<VIA*>( item );
         }
     }
@@ -1946,4 +1913,4 @@ VIA* NODE::FindViaByHandle ( const VIA_HANDLE& handle ) const
     return nullptr;
 }
 
-}
+} // namespace PNS

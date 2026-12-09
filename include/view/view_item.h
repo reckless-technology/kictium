@@ -41,30 +41,32 @@ namespace KIGFX
 class VIEW;
 class VIEW_ITEM_DATA;
 
- /**
+/**
   * Define the how severely the appearance of the item has been changed.
   */
-enum VIEW_UPDATE_FLAGS {
-    NONE        = 0x00,     ///< No updates are required.
-    APPEARANCE  = 0x01,     ///< Visibility flag has changed.
-    COLOR       = 0x02,     ///< Color has changed.
-    GEOMETRY    = 0x04,     ///< Position or shape has changed.
-    LAYERS      = 0x08,     ///< Layers have changed.
-    INITIAL_ADD = 0x10,     ///< Item is being added to the view.
-    REPAINT     = 0x20,     ///< Item needs to be redrawn.
-    ALL         = 0xef      ///< All except INITIAL_ADD.
+enum VIEW_UPDATE_FLAGS
+{
+    NONE = 0x00,        ///< No updates are required.
+    APPEARANCE = 0x01,  ///< Visibility flag has changed.
+    COLOR = 0x02,       ///< Color has changed.
+    GEOMETRY = 0x04,    ///< Position or shape has changed.
+    LAYERS = 0x08,      ///< Layers have changed.
+    INITIAL_ADD = 0x10, ///< Item is being added to the view.
+    REPAINT = 0x20,     ///< Item needs to be redrawn.
+    ALL = 0xef          ///< All except INITIAL_ADD.
 };
 
 /**
  * Define the visibility of the item (temporarily hidden, invisible, etc).
  */
-enum VIEW_VISIBILITY_FLAGS {
-    VISIBLE        = 0x01,  ///< Item is visible (in general)
+enum VIEW_VISIBILITY_FLAGS
+{
+    VISIBLE = 0x01, ///< Item is visible (in general)
 
     /// Item is temporarily hidden (usually in favor of a being drawn from an overlay, such as a
     /// #SELECTION).  Overrides #VISIBLE flag.
-    HIDDEN         = 0x02,
-    OVERLAY_HIDDEN = 0x04   ///< Item is temporarily hidden from being drawn on an overlay.
+    HIDDEN = 0x02,
+    OVERLAY_HIDDEN = 0x04 ///< Item is temporarily hidden from being drawn on an overlay.
 };
 
 /**
@@ -120,8 +122,7 @@ public:
      * @param aLayer is the current drawing layer.
      * @param aView is a pointer to the #VIEW device we are drawing on.
      */
-    virtual void ViewDraw( int aLayer [[maybe_unused]], VIEW* aView [[maybe_unused]] ) const
-    {}
+    virtual void ViewDraw( int aLayer [[maybe_unused]], VIEW* aView [[maybe_unused]] ) const {}
 
     /**
      * Return the all the layers within the VIEW the object is painted on.
@@ -154,20 +155,11 @@ public:
         return LOD_SHOW;
     }
 
-    VIEW_ITEM_DATA* viewPrivData() const
-    {
-        return m_viewPrivData;
-    }
+    VIEW_ITEM_DATA* viewPrivData() const { return m_viewPrivData; }
 
-    void SetForcedTransparency( double aForcedTransparency )
-    {
-        m_forcedTransparency = aForcedTransparency;
-    }
+    void SetForcedTransparency( double aForcedTransparency ) { m_forcedTransparency = aForcedTransparency; }
 
-    double GetForcedTransparency() const
-    {
-        return m_forcedTransparency;
-    }
+    double GetForcedTransparency() const { return m_forcedTransparency; }
 
 protected:
     /**
@@ -203,7 +195,7 @@ private:
     bool            m_isSCH_ITEM;
     bool            m_isBOARD_ITEM;
     VIEW_ITEM_DATA* m_viewPrivData;
-    double          m_forcedTransparency;  ///< Additional transparency for diff'ing items.
+    double          m_forcedTransparency; ///< Additional transparency for diff'ing items.
 };
 
 } // namespace KIGFX

@@ -45,9 +45,9 @@ BOOST_AUTO_TEST_SUITE( TextEvalNumericCompat )
  */
 struct TEXT_EVAL_CASE
 {
-    wxString input;        // Input expression wrapped in @{} for text_eval
-    wxString exp_result;   // Expected result as string
-    bool shouldError;      // Whether this case should produce an error
+    wxString input;       // Input expression wrapped in @{} for text_eval
+    wxString exp_result;  // Expected result as string
+    bool     shouldError; // Whether this case should produce an error
 };
 
 /**
@@ -57,7 +57,7 @@ BOOST_AUTO_TEST_CASE( Basic )
 {
     EXPRESSION_EVALUATOR evaluator;
 
-    wxString result = evaluator.Evaluate("@{1}");
+    wxString result = evaluator.Evaluate( "@{1}" );
     BOOST_CHECK_EQUAL( result, "1" );
     BOOST_CHECK( !evaluator.HasErrors() );
 }
@@ -112,7 +112,7 @@ BOOST_AUTO_TEST_CASE( SetVar )
  */
 static const std::vector<TEXT_EVAL_CASE> eval_cases_valid = {
     // Empty case - text_eval handles this differently than numeric evaluator
-    { "@{}", "@{}", true },  // Empty expressions should error in text_eval
+    { "@{}", "@{}", true }, // Empty expressions should error in text_eval
 
     // Trivial eval
     { "@{1}", "1", false },
@@ -225,10 +225,11 @@ BOOST_AUTO_TEST_CASE( VariableExpressions )
     evaluator.SetVariable( "x", 10.0 );
     evaluator.SetVariable( "y", 5.0 );
 
-    struct VarTestCase {
+    struct VarTestCase
+    {
         wxString input;
         wxString expected;
-        bool shouldError;
+        bool     shouldError;
     };
 
     const std::vector<VarTestCase> varCases = {
@@ -256,7 +257,7 @@ BOOST_AUTO_TEST_CASE( VariableExpressions )
             if( testCase.shouldError )
             {
                 BOOST_CHECK( evaluator.HasErrors() );
-                BOOST_CHECK_EQUAL( result, testCase.input );  // Original expression preserved
+                BOOST_CHECK_EQUAL( result, testCase.input ); // Original expression preserved
             }
             else
             {
@@ -274,10 +275,11 @@ BOOST_AUTO_TEST_CASE( MathFunctions )
 {
     EXPRESSION_EVALUATOR evaluator;
 
-    struct MathTestCase {
+    struct MathTestCase
+    {
         wxString input;
         wxString expected;
-        bool shouldError;
+        bool     shouldError;
     };
 
     const std::vector<MathTestCase> mathCases = {
@@ -340,14 +342,14 @@ BOOST_AUTO_TEST_CASE( UnitSupport )
     BOOST_CHECK( !evaluator_mm.HasErrors() );
 
     // Test unit constructor with variable callback
-    auto callback =
-            []( const std::string& varName ) -> calc_parser::RESULT<calc_parser::VALUE>
-            {
-                if (varName == "width") {
-                    return calc_parser::MakeValue<calc_parser::VALUE>(10.0);
-                }
-                return calc_parser::MakeError<calc_parser::VALUE>("Variable not found: " + varName);
-            };
+    auto callback = []( const std::string& varName ) -> calc_parser::RESULT<calc_parser::VALUE>
+    {
+        if( varName == "width" )
+        {
+            return calc_parser::MakeValue<calc_parser::VALUE>( 10.0 );
+        }
+        return calc_parser::MakeError<calc_parser::VALUE>( "Variable not found: " + varName );
+    };
 
     EXPRESSION_EVALUATOR evaluator_callback( EDA_UNITS::MM, callback, false );
     BOOST_CHECK_EQUAL( evaluator_callback.GetDefaultUnits(), EDA_UNITS::MM );
@@ -454,7 +456,7 @@ BOOST_AUTO_TEST_CASE( UnitMixingExpectations )
 
     // Simulate what "1mm + 1in" should become when units are parsed
     evaluator_mm.SetVariable( "mm_part", 1.0 );
-    evaluator_mm.SetVariable( "in_part", 25.4 );  // 1in converted to mm
+    evaluator_mm.SetVariable( "in_part", 25.4 ); // 1in converted to mm
     result = evaluator_mm.Evaluate( "@{${mm_part} + ${in_part}}" );
     BOOST_CHECK_EQUAL( result, "26.4" );
 
@@ -516,9 +518,11 @@ BOOST_AUTO_TEST_CASE( ActualUnitParsing )
 
     // Debug: Test the working case
     result = evaluator_mm.Evaluate( "@{1in}" );
-    if (result != "25.4") {
+    if( result != "25.4" )
+    {
         std::cout << "DEBUG: @{1in} returned '" << result.ToStdString() << "'" << std::endl;
-        if (evaluator_mm.HasErrors()) {
+        if( evaluator_mm.HasErrors() )
+        {
             std::cout << "DEBUG: @{1in} Errors: " << evaluator_mm.GetErrorSummary().ToStdString() << std::endl;
         }
     }
@@ -563,30 +567,30 @@ BOOST_AUTO_TEST_CASE( ActualUnitParsing )
     // 25.4mm should convert to 1 inch (with floating point tolerance)
     result = evaluator_inch.Evaluate( "@{25.4mm}" );
     // Use approximate comparison for floating point
-    double result_val = wxAtof(result);
-    BOOST_CHECK( std::abs(result_val - 1.0) < 0.001 );
+    double result_val = wxAtof( result );
+    BOOST_CHECK( std::abs( result_val - 1.0 ) < 0.001 );
 
     // Test arithmetic with inch evaluator
     result = evaluator_inch.Evaluate( "@{1in + 1000mil}" );
-    BOOST_CHECK_EQUAL( result, "2" );  // 1 inch + 1 inch = 2 inches
+    BOOST_CHECK_EQUAL( result, "2" ); // 1 inch + 1 inch = 2 inches
 
     // Test centimeters
     result = evaluator_mm.Evaluate( "@{1cm}" );
-    BOOST_CHECK_EQUAL( result, "10" );  // 1 cm = 10 mm
+    BOOST_CHECK_EQUAL( result, "10" ); // 1 cm = 10 mm
 
     // Test micrometers
     result = evaluator_mm.Evaluate( "@{1000um}" );
-    BOOST_CHECK_EQUAL( result, "1" );  // 1000 um = 1 mm
+    BOOST_CHECK_EQUAL( result, "1" ); // 1000 um = 1 mm
 
     // Test quotes for inches
     result = evaluator_mm.Evaluate( "@{1\"}" );
-    BOOST_CHECK_EQUAL( result, "25.4" );  // 1" = 25.4 mm
+    BOOST_CHECK_EQUAL( result, "25.4" ); // 1" = 25.4 mm
 
     // Test complex mixed expressions with parentheses
     result = evaluator_mm.Evaluate( "@{(1in + 500mil) * 2}" );
     // Expected: (25.4 + 12.7) * 2 = 38.1 * 2 = 76.2mm
-    double result_val2 = wxAtof(result);
-    BOOST_CHECK( std::abs(result_val2 - 76.2) < 0.001 );
+    double result_val2 = wxAtof( result );
+    BOOST_CHECK( std::abs( result_val2 - 76.2 ) < 0.001 );
 }
 
 /**
@@ -594,7 +598,7 @@ BOOST_AUTO_TEST_CASE( ActualUnitParsing )
  */
 #if !defined( __MINGW32__ ) // on mingw use of boost::unit_test::disabled() or enabled()
                             // creates serious link issues
-BOOST_AUTO_TEST_CASE( UnitParsingEdgeCases, * boost::unit_test::enabled() )
+BOOST_AUTO_TEST_CASE( UnitParsingEdgeCases, *boost::unit_test::enabled() )
 {
     EXPRESSION_EVALUATOR evaluator_mm( EDA_UNITS::MM );
 
@@ -616,14 +620,14 @@ BOOST_AUTO_TEST_CASE( UnitParsingEdgeCases, * boost::unit_test::enabled() )
 
     // Test decimal values with units
     result = evaluator_mm.Evaluate( "@{2.54cm}" );
-    BOOST_CHECK_EQUAL( result, "25.4" );  // 2.54 cm = 25.4 mm
+    BOOST_CHECK_EQUAL( result, "25.4" ); // 2.54 cm = 25.4 mm
 
     result = evaluator_mm.Evaluate( "@{0.5in}" );
-    BOOST_CHECK_EQUAL( result, "12.7" );  // 0.5 inch = 12.7 mm
+    BOOST_CHECK_EQUAL( result, "12.7" ); // 0.5 inch = 12.7 mm
 
     // Test very small values
     result = evaluator_mm.Evaluate( "@{1um}" );
-    BOOST_CHECK_EQUAL( result, "0.001" );  // 1 um = 0.001 mm
+    BOOST_CHECK_EQUAL( result, "0.001" ); // 1 um = 0.001 mm
 }
 #endif
 
@@ -656,7 +660,7 @@ BOOST_AUTO_TEST_CASE( NumericEvaluatorCompatibility )
     // Test units (should work seamlessly)
     BOOST_CHECK( eval.Process( "1in + 1mm" ) );
     BOOST_CHECK( eval.IsValid() );
-    BOOST_CHECK_EQUAL( eval.Result(), "26.4" );  // 1 inch + 1mm in mm
+    BOOST_CHECK_EQUAL( eval.Result(), "26.4" ); // 1 inch + 1mm in mm
 
     // Test mathematical functions
     BOOST_CHECK( eval.Process( "sqrt(16)" ) );
@@ -664,12 +668,12 @@ BOOST_AUTO_TEST_CASE( NumericEvaluatorCompatibility )
     BOOST_CHECK_EQUAL( eval.Result(), "4" );
 
     // Test invalid expression - use something clearly invalid
-    BOOST_CHECK( !eval.Process( "1 + * 2" ) );  // Clearly invalid: two operators in a row
+    BOOST_CHECK( !eval.Process( "1 + * 2" ) ); // Clearly invalid: two operators in a row
     BOOST_CHECK( !eval.IsValid() );
 
     // Test Clear() - should reset state but keep variables
     eval.Clear();
-    BOOST_CHECK_CLOSE( eval.GetVar( "x" ), 5.0, 0.001 );  // Variables should still be there
+    BOOST_CHECK_CLOSE( eval.GetVar( "x" ), 5.0, 0.001 ); // Variables should still be there
 
     BOOST_CHECK( eval.Process( "x * 2" ) );
     BOOST_CHECK( eval.IsValid() );
@@ -677,12 +681,12 @@ BOOST_AUTO_TEST_CASE( NumericEvaluatorCompatibility )
 
     // Test variable removal
     eval.RemoveVar( "x" );
-    BOOST_CHECK_CLOSE( eval.GetVar( "x" ), 0.0, 0.001 );  // Should be 0.0 for undefined
-    BOOST_CHECK_CLOSE( eval.GetVar( "y" ), 3.0, 0.001 );  // y should still exist
+    BOOST_CHECK_CLOSE( eval.GetVar( "x" ), 0.0, 0.001 ); // Should be 0.0 for undefined
+    BOOST_CHECK_CLOSE( eval.GetVar( "y" ), 3.0, 0.001 ); // y should still exist
 
     // Test ClearVar()
     eval.ClearVar();
-    BOOST_CHECK_CLOSE( eval.GetVar( "y" ), 0.0, 0.001 );  // All variables should be gone
+    BOOST_CHECK_CLOSE( eval.GetVar( "y" ), 0.0, 0.001 ); // All variables should be gone
 
     // Test that we can still use the evaluator after clearing
     BOOST_CHECK( eval.Process( "42" ) );
@@ -704,12 +708,12 @@ BOOST_AUTO_TEST_CASE( NumericEvaluatorCompatibility )
 BOOST_AUTO_TEST_CASE( UnitParsingPriority )
 {
     EXPRESSION_EVALUATOR evaluator_mm( EDA_UNITS::MM );
-    wxString result;
+    wxString             result;
 
     // Test "mil" unit (thousandths of an inch)
     // 40mil should convert to 1.016mm (40 * 0.0254)
     result = evaluator_mm.Evaluate( "@{40mil}" );
-    BOOST_CHECK_CLOSE( wxAtof( result ), 1.016, 0.01 );  // Allow 0.01% tolerance
+    BOOST_CHECK_CLOSE( wxAtof( result ), 1.016, 0.01 ); // Allow 0.01% tolerance
 
     // Test "mm" unit (should not be affected by 'm' SI prefix)
     result = evaluator_mm.Evaluate( "@{10mm}" );

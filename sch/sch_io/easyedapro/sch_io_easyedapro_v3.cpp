@@ -185,9 +185,9 @@ void SCH_IO_EASYEDAPRO_V3::EnumerateSymbolLib( std::vector<LIB_SYMBOL*>& aSymbol
 {
     FONTCONFIG_REPORTER_SCOPE fontconfigScope( nullptr );
 
-    const EASYEDAPRO::V3_DOC_PARSER&           v3 = getCachedLibraryParser( aLibraryPath );
+    const EASYEDAPRO::V3_DOC_PARSER&                   v3 = getCachedLibraryParser( aLibraryPath );
     std::map<wxString, EASYEDAPRO::V3_SYMBOL_LIB_ITEM> items = EASYEDAPRO::BuildV3SymbolLibraryMap( v3 );
-    std::map<wxString, EASYEDAPRO::BLOB>      blobs = EASYEDAPRO::BuildV3BlobMap( v3 );
+    std::map<wxString, EASYEDAPRO::BLOB>               blobs = EASYEDAPRO::BuildV3BlobMap( v3 );
 
     wxString libName = LIB_ID::FixIllegalChars( wxFileName( aLibraryPath ).GetName(), true );
 
@@ -202,9 +202,9 @@ void SCH_IO_EASYEDAPRO_V3::EnumerateSymbolLib( std::vector<LIB_SYMBOL*>& aSymbol
         }
         catch( nlohmann::json::exception& e )
         {
-            Report(
-              wxString::Format( _( "EasyEDA Pro v3 symbol '%s' in '%s' was skipped due to parse error: %s" ),
-                                symbolName, aLibraryPath, e.what() ) , RPT_SEVERITY_WARNING );
+            Report( wxString::Format( _( "EasyEDA Pro v3 symbol '%s' in '%s' was skipped due to parse error: %s" ),
+                                      symbolName, aLibraryPath, e.what() ),
+                    RPT_SEVERITY_WARNING );
         }
     }
 }
@@ -229,8 +229,8 @@ LIB_SYMBOL* SCH_IO_EASYEDAPRO_V3::LoadSymbol( const wxString& aLibraryPath, cons
 
     try
     {
-        return LoadV3LibrarySymbolItem( v3, itemIt->second, libName, aAliasName,
-                                        EASYEDAPRO::BuildV3BlobMap( v3 ), parser );
+        return LoadV3LibrarySymbolItem( v3, itemIt->second, libName, aAliasName, EASYEDAPRO::BuildV3BlobMap( v3 ),
+                                        parser );
     }
     catch( nlohmann::json::exception& e )
     {
@@ -369,8 +369,9 @@ SCH_SHEET* SCH_IO_EASYEDAPRO_V3::LoadSchematicFile( const wxString& aFileName, S
         }
         catch( nlohmann::json::exception& e )
         {
-            Report( wxString::Format( _( "EasyEDA Pro v3 symbol '%s' was skipped due to parse error: %s" ),
-                                      symbolUuid, e.what() ) , RPT_SEVERITY_WARNING );
+            Report( wxString::Format( _( "EasyEDA Pro v3 symbol '%s' was skipped due to parse error: %s" ), symbolUuid,
+                                      e.what() ),
+                    RPT_SEVERITY_WARNING );
             continue;
         }
 
@@ -403,7 +404,8 @@ SCH_SHEET* SCH_IO_EASYEDAPRO_V3::LoadSchematicFile( const wxString& aFileName, S
         if( !pageRawDoc )
         {
             Report( wxString::Format( _( "EasyEDA Pro v3 schematic page '%s' was not found and was skipped." ),
-                                      prjSheet.uuid ) , RPT_SEVERITY_WARNING );
+                                      prjSheet.uuid ),
+                    RPT_SEVERITY_WARNING );
             continue;
         }
 
@@ -424,9 +426,9 @@ SCH_SHEET* SCH_IO_EASYEDAPRO_V3::LoadSchematicFile( const wxString& aFileName, S
             }
             catch( nlohmann::json::exception& e )
             {
-                Report(
-                  wxString::Format( _( "EasyEDA Pro v3 schematic page '%s' was skipped due to parse error: %s" ),
-                                    prjSheet.uuid, e.what() ) , RPT_SEVERITY_WARNING );
+                Report( wxString::Format( _( "EasyEDA Pro v3 schematic page '%s' was skipped due to parse error: %s" ),
+                                          prjSheet.uuid, e.what() ),
+                        RPT_SEVERITY_WARNING );
                 continue;
             }
 
@@ -472,9 +474,9 @@ SCH_SHEET* SCH_IO_EASYEDAPRO_V3::LoadSchematicFile( const wxString& aFileName, S
         }
         catch( nlohmann::json::exception& e )
         {
-            Report(
-              wxString::Format( _( "EasyEDA Pro v3 schematic page '%s' was skipped due to parse error: %s" ),
-                                prjSheet.uuid, e.what() ) , RPT_SEVERITY_WARNING );
+            Report( wxString::Format( _( "EasyEDA Pro v3 schematic page '%s' was skipped due to parse error: %s" ),
+                                      prjSheet.uuid, e.what() ),
+                    RPT_SEVERITY_WARNING );
             continue;
         }
 
@@ -509,14 +511,15 @@ SCH_SHEET* SCH_IO_EASYEDAPRO_V3::LoadSchematicFile( const wxString& aFileName, S
         catch( nlohmann::json::exception& e )
         {
             Report( wxString::Format( _( "EasyEDA Pro v3 device '%s' was skipped due to parse error: %s" ),
-                                      device.title, e.what() ) , RPT_SEVERITY_WARNING );
+                                      device.title, e.what() ),
+                    RPT_SEVERITY_WARNING );
             continue;
         }
 
         if( !deviceSymInfo.libSymbol )
             continue;
 
-        auto nameIt = deviceLibNames.find( devUuid );
+        auto     nameIt = deviceLibNames.find( devUuid );
         wxString itemName = ( nameIt != deviceLibNames.end() ) ? nameIt->second : device.title;
 
         LIB_ID libID = EASYEDAPRO::ToKiCadLibID( libName, itemName );
@@ -555,8 +558,7 @@ SCH_SHEET* SCH_IO_EASYEDAPRO_V3::LoadSchematicFile( const wxString& aFileName, S
         if( !symInfo.libSymbol || symbolsFromDevices.contains( symbolUuid ) )
             continue;
 
-        wxString itemName = EASYEDAPRO::MakeUniqueLibName( usedLibNames, symInfo.libSymbol->GetName(),
-                                                           symbolUuid );
+        wxString itemName = EASYEDAPRO::MakeUniqueLibName( usedLibNames, symInfo.libSymbol->GetName(), symbolUuid );
         LIB_ID   libID = EASYEDAPRO::ToKiCadLibID( libName, itemName );
         symInfo.libSymbol->SetLibId( libID );
         symInfo.libSymbol->SetName( itemName );
@@ -570,7 +572,8 @@ SCH_SHEET* SCH_IO_EASYEDAPRO_V3::LoadSchematicFile( const wxString& aFileName, S
     if( v3.GetSkippedCount() > 0 )
     {
         Report( wxString::Format( _( "EasyEDA (JLCEDA) Pro v3 import skipped %d unsupported object(s)." ),
-                                  v3.GetSkippedCount() ) , RPT_SEVERITY_WARNING );
+                                  v3.GetSkippedCount() ),
+                RPT_SEVERITY_WARNING );
     }
 
     return rootSheet;

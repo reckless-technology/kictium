@@ -49,25 +49,20 @@
 // Handles the selection of command events.
 void PCB_EDIT_FRAME::Process_Special_Functions( wxCommandEvent& event )
 {
-    switch( event.GetId() )   // Execute command
+    switch( event.GetId() ) // Execute command
     {
-    case ID_MENU_EXPORT_FOOTPRINTS_TO_LIBRARY:
-        ExportFootprintsToLibrary( false );
-        break;
+    case ID_MENU_EXPORT_FOOTPRINTS_TO_LIBRARY: ExportFootprintsToLibrary( false ); break;
 
-    case ID_MENU_EXPORT_FOOTPRINTS_TO_NEW_LIBRARY:
-        ExportFootprintsToLibrary( true );
-        break;
+    case ID_MENU_EXPORT_FOOTPRINTS_TO_NEW_LIBRARY: ExportFootprintsToLibrary( true ); break;
 
-    default:
-        break;
+    default: break;
     }
 }
 
 
 void PCB_EDIT_FRAME::SwitchLayer( PCB_LAYER_ID layer )
 {
-    PCB_LAYER_ID curLayer = GetActiveLayer();
+    PCB_LAYER_ID               curLayer = GetActiveLayer();
     const PCB_DISPLAY_OPTIONS& displ_opts = GetDisplayOptions();
 
     // Check if the specified layer matches the present layer
@@ -96,18 +91,12 @@ void PCB_EDIT_FRAME::OnEditItemRequest( BOARD_ITEM* aItem )
 {
     switch( aItem->Type() )
     {
-    case PCB_REFERENCE_IMAGE_T:
-        ShowReferenceImagePropertiesDialog( aItem );
-        break;
+    case PCB_REFERENCE_IMAGE_T: ShowReferenceImagePropertiesDialog( aItem ); break;
 
     case PCB_FIELD_T:
-    case PCB_TEXT_T:
-        ShowTextPropertiesDialog( static_cast<PCB_TEXT*>( aItem ) );
-        break;
+    case PCB_TEXT_T: ShowTextPropertiesDialog( static_cast<PCB_TEXT*>( aItem ) ); break;
 
-    case PCB_TEXTBOX_T:
-        ShowTextBoxPropertiesDialog( static_cast<PCB_TEXTBOX*>( aItem ) );
-        break;
+    case PCB_TEXTBOX_T: ShowTextBoxPropertiesDialog( static_cast<PCB_TEXTBOX*>( aItem ) ); break;
 
     case PCB_TABLE_T:
     {
@@ -118,17 +107,11 @@ void PCB_EDIT_FRAME::OnEditItemRequest( BOARD_ITEM* aItem )
         break;
     }
 
-    case PCB_PAD_T:
-        ShowPadPropertiesDialog( static_cast<PAD&>( *aItem ) );
-        break;
+    case PCB_PAD_T: ShowPadPropertiesDialog( static_cast<PAD&>( *aItem ) ); break;
 
-    case PCB_FOOTPRINT_T:
-        ShowFootprintPropertiesDialog( static_cast<FOOTPRINT*>( aItem ) );
-        break;
+    case PCB_FOOTPRINT_T: ShowFootprintPropertiesDialog( static_cast<FOOTPRINT*>( aItem ) ); break;
 
-    case PCB_TARGET_T:
-        ShowTargetOptionsDialog( static_cast<PCB_TARGET*>( aItem ) );
-        break;
+    case PCB_TARGET_T: ShowTargetOptionsDialog( static_cast<PCB_TARGET*>( aItem ) ); break;
 
     case PCB_GRIDITEM_T:
         // TODO: Add Custom Dialog
@@ -146,35 +129,23 @@ void PCB_EDIT_FRAME::OnEditItemRequest( BOARD_ITEM* aItem )
         break;
     }
 
-    case PCB_SHAPE_T:
-        ShowGraphicItemPropertiesDialog( static_cast<PCB_SHAPE*>( aItem ) );
-        break;
+    case PCB_SHAPE_T: ShowGraphicItemPropertiesDialog( static_cast<PCB_SHAPE*>( aItem ) ); break;
 
-    case PCB_BARCODE_T:
-        ShowBarcodePropertiesDialog( static_cast<PCB_BARCODE*>( aItem ) );
-        break;
+    case PCB_BARCODE_T: ShowBarcodePropertiesDialog( static_cast<PCB_BARCODE*>( aItem ) ); break;
 
-    case PCB_ZONE_T:
-        Edit_Zone_Params( static_cast<ZONE*>( aItem ) );
-        break;
+    case PCB_ZONE_T: Edit_Zone_Params( static_cast<ZONE*>( aItem ) ); break;
 
     case PCB_GROUP_T:
         m_toolManager->RunAction( ACTIONS::groupProperties,
                                   static_cast<EDA_GROUP*>( static_cast<PCB_GROUP*>( aItem ) ) );
         break;
 
-    case PCB_GENERATOR_T:
-        static_cast<PCB_GENERATOR*>( aItem )->ShowPropertiesDialog( this );
-        break;
+    case PCB_GENERATOR_T: static_cast<PCB_GENERATOR*>( aItem )->ShowPropertiesDialog( this ); break;
 
-    case PCB_MARKER_T:
-        m_toolManager->GetTool<DRC_TOOL>()->CrossProbe( static_cast<PCB_MARKER*>( aItem ) );
-        break;
+    case PCB_MARKER_T: m_toolManager->GetTool<DRC_TOOL>()->CrossProbe( static_cast<PCB_MARKER*>( aItem ) ); break;
 
-    case PCB_POINT_T:
-        break;
+    case PCB_POINT_T: break;
 
-    default:
-        break;
+    default: break;
     }
 }

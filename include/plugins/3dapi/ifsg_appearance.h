@@ -58,4 +58,4 @@ public:
     bool SetTransparency( float aTransparency ) noexcept;
 };
 
-#endif  // IFSG_APPEARANCE_H
+#endif // IFSG_APPEARANCE_H

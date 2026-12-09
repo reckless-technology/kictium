@@ -176,8 +176,8 @@ static wxString get_repo_name( const wxString& aRepoAddr )
     // (e.g. .../repo/tree/master, .../repo/blob/main/README.md, .../repo/pulls)
     // still gives the repository name rather than a branch/page name.
     static wxRegEx webSuffix(
-        R"((/-)?/(tree|blob|commits?|raw|releases|tags|branches|pulls|pull|issues|merge_requests|wiki|actions)/.*$)",
-        wxRE_ADVANCED );
+            R"((/-)?/(tree|blob|commits?|raw|releases|tags|branches|pulls|pull|issues|merge_requests|wiki|actions)/.*$)",
+            wxRE_ADVANCED );
 
     webSuffix.ReplaceAll( &addr, wxEmptyString );
 
@@ -275,8 +275,8 @@ void DIALOG_GIT_REPOSITORY::OnTestClick( wxCommandEvent& event [[maybe_unused]] 
                 break;
             }
 
-            KIGIT_FAILURE_REPORT report = repoMixin.ReportTransferFailure( transport.Error(), KIGIT_OPERATION::CONNECT,
-                                                                           wxEmptyString );
+            KIGIT_FAILURE_REPORT report =
+                    repoMixin.ReportTransferFailure( transport.Error(), KIGIT_OPERATION::CONNECT, wxEmptyString );
             error = report.summary;
             details = report.details;
 
@@ -298,8 +298,7 @@ void DIALOG_GIT_REPOSITORY::OnTestClick( wxCommandEvent& event [[maybe_unused]] 
         context.operation = KIGIT_OPERATION::CONNECT;
         context.url = url;
 
-        KIGIT_FAILURE_REPORT report =
-                KIGIT::DescribeGitFailure( KIGIT::GetLastGitErrorInfo( result ), {}, context );
+        KIGIT_FAILURE_REPORT report = KIGIT::DescribeGitFailure( KIGIT::GetLastGitErrorInfo( result ), {}, context );
         error = report.summary;
         details = report.details;
     }
@@ -439,8 +438,7 @@ void DIALOG_GIT_REPOSITORY::OnOKClick( wxCommandEvent& event [[maybe_unused]] )
 
     if( m_txtURL->GetValue().IsEmpty() )
     {
-        DisplayErrorMessage( this, _( "Missing information" ),
-                            _( "Please enter a URL for the repository" ) );
+        DisplayErrorMessage( this, _( "Missing information" ), _( "Please enter a URL for the repository" ) );
         return;
     }
 

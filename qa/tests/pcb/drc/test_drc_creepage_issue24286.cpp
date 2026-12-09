@@ -119,15 +119,12 @@ BOOST_FIXTURE_TEST_CASE( CreepageNPTHBetweenPadsIssue24286, DRC_CREEPAGE_NPTH_PA
 
     bds.m_DRCEngine->ClearViolationHandler();
 
-    BOOST_TEST_MESSAGE( wxString::Format( "Found %d creepage violations",
-                                          (int) violations.size() ) );
+    BOOST_TEST_MESSAGE( wxString::Format( "Found %d creepage violations", (int) violations.size() ) );
 
     for( const ViolationInfo& vi : violations )
     {
-        BOOST_TEST_MESSAGE( wxString::Format( "  layer=%d arrow=(%.4f,%.4f) shapes=%d msg=%s",
-                                              vi.layer,
-                                              vi.pos.x / 1e6, vi.pos.y / 1e6,
-                                              (int) vi.pathShapes.size(),
+        BOOST_TEST_MESSAGE( wxString::Format( "  layer=%d arrow=(%.4f,%.4f) shapes=%d msg=%s", vi.layer, vi.pos.x / 1e6,
+                                              vi.pos.y / 1e6, (int) vi.pathShapes.size(),
                                               vi.item->GetErrorMessage( false ) ) );
 
         for( size_t j = 0; j < vi.pathShapes.size(); j++ )
@@ -136,18 +133,16 @@ BOOST_FIXTURE_TEST_CASE( CreepageNPTHBetweenPadsIssue24286, DRC_CREEPAGE_NPTH_PA
 
             if( s.GetShape() == SHAPE_T::SEGMENT )
             {
-                BOOST_TEST_MESSAGE( wxString::Format(
-                        "    [%zu] SEG: (%.4f,%.4f)->(%.4f,%.4f)", j,
-                        s.GetStart().x / 1e6, s.GetStart().y / 1e6,
-                        s.GetEnd().x / 1e6, s.GetEnd().y / 1e6 ) );
+                BOOST_TEST_MESSAGE( wxString::Format( "    [%zu] SEG: (%.4f,%.4f)->(%.4f,%.4f)", j,
+                                                      s.GetStart().x / 1e6, s.GetStart().y / 1e6, s.GetEnd().x / 1e6,
+                                                      s.GetEnd().y / 1e6 ) );
             }
             else if( s.GetShape() == SHAPE_T::ARC )
             {
-                BOOST_TEST_MESSAGE( wxString::Format(
-                        "    [%zu] ARC: (%.4f,%.4f)->(%.4f,%.4f) c=(%.4f,%.4f)", j,
-                        s.GetStart().x / 1e6, s.GetStart().y / 1e6,
-                        s.GetEnd().x / 1e6, s.GetEnd().y / 1e6,
-                        s.GetCenter().x / 1e6, s.GetCenter().y / 1e6 ) );
+                BOOST_TEST_MESSAGE( wxString::Format( "    [%zu] ARC: (%.4f,%.4f)->(%.4f,%.4f) c=(%.4f,%.4f)", j,
+                                                      s.GetStart().x / 1e6, s.GetStart().y / 1e6, s.GetEnd().x / 1e6,
+                                                      s.GetEnd().y / 1e6, s.GetCenter().x / 1e6,
+                                                      s.GetCenter().y / 1e6 ) );
             }
         }
     }
@@ -177,9 +172,9 @@ BOOST_FIXTURE_TEST_CASE( CreepageNPTHBetweenPadsIssue24286, DRC_CREEPAGE_NPTH_PA
     const SEG      directSeg( p1Pos, p2Pos );
     const double   directDist = ( p2Pos - p1Pos ).EuclideanNorm() / 1e6;
 
-    BOOST_TEST_MESSAGE( wxString::Format(
-            "C4 pad1 at (%.4f, %.4f) mm, pad2 at (%.4f, %.4f) mm, center-to-center %.4f mm",
-            p1Pos.x / 1e6, p1Pos.y / 1e6, p2Pos.x / 1e6, p2Pos.y / 1e6, directDist ) );
+    BOOST_TEST_MESSAGE(
+            wxString::Format( "C4 pad1 at (%.4f, %.4f) mm, pad2 at (%.4f, %.4f) mm, center-to-center %.4f mm",
+                              p1Pos.x / 1e6, p1Pos.y / 1e6, p2Pos.x / 1e6, p2Pos.y / 1e6, directDist ) );
 
     // Find the violation reported between pad1 and pad2 on the F.Cu layer. The bug
     // surfaces specifically on F.Cu (the user-reported "incorrect" path); B.Cu is
@@ -203,14 +198,11 @@ BOOST_FIXTURE_TEST_CASE( CreepageNPTHBetweenPadsIssue24286, DRC_CREEPAGE_NPTH_PA
         }
     }
 
-    BOOST_REQUIRE_MESSAGE( c4Violation,
-                           "No F.Cu creepage violation reported between C4 pad1 and pad2" );
+    BOOST_REQUIRE_MESSAGE( c4Violation, "No F.Cu creepage violation reported between C4 pad1 and pad2" );
 
-    BOOST_TEST_MESSAGE( wxString::Format(
-            "C4 violation: layer=%d shapes=%d arrow=(%.4f, %.4f) mm",
-            c4Violation->layer,
-            (int) c4Violation->pathShapes.size(),
-            c4Violation->pos.x / 1e6, c4Violation->pos.y / 1e6 ) );
+    BOOST_TEST_MESSAGE( wxString::Format( "C4 violation: layer=%d shapes=%d arrow=(%.4f, %.4f) mm", c4Violation->layer,
+                                          (int) c4Violation->pathShapes.size(), c4Violation->pos.x / 1e6,
+                                          c4Violation->pos.y / 1e6 ) );
 
     BOOST_REQUIRE_GE( c4Violation->pathShapes.size(), 1u );
 
@@ -231,8 +223,7 @@ BOOST_FIXTURE_TEST_CASE( CreepageNPTHBetweenPadsIssue24286, DRC_CREEPAGE_NPTH_PA
         }
     }
 
-    BOOST_TEST_MESSAGE( wxString::Format( "C4 path total length: %.4f mm (direct: %.4f mm)",
-                                          pathLen, directDist ) );
+    BOOST_TEST_MESSAGE( wxString::Format( "C4 path total length: %.4f mm (direct: %.4f mm)", pathLen, directDist ) );
 
     // Path must not cut through the NPTH slot interior. The capacitor is centred on the
     // NPTH oval so the direct centre-to-centre segment runs straight through the slot.
@@ -244,7 +235,7 @@ BOOST_FIXTURE_TEST_CASE( CreepageNPTHBetweenPadsIssue24286, DRC_CREEPAGE_NPTH_PA
     for( const PCB_SHAPE& s : c4Violation->pathShapes )
     {
         const int distStart = directSeg.Distance( s.GetStart() );
-        const int distEnd   = directSeg.Distance( s.GetEnd() );
+        const int distEnd = directSeg.Distance( s.GetEnd() );
 
         if( distStart > 400000 || distEnd > 400000 )
         {
@@ -254,8 +245,8 @@ BOOST_FIXTURE_TEST_CASE( CreepageNPTHBetweenPadsIssue24286, DRC_CREEPAGE_NPTH_PA
     }
 
     BOOST_CHECK_MESSAGE( pathLeavesDirectLine,
-            "Creepage path between C4 pads stays on the centre line of the NPTH slot, "
-            "indicating it cuts through the slot interior instead of going around it." );
+                         "Creepage path between C4 pads stays on the centre line of the NPTH slot, "
+                         "indicating it cuts through the slot interior instead of going around it." );
 
     // The actual surface creepage between two THT pads centred on a 4mm x 1mm NPTH slot
     // must be appreciably longer than the centre-to-centre distance. A direct-through-slot
@@ -265,10 +256,10 @@ BOOST_FIXTURE_TEST_CASE( CreepageNPTHBetweenPadsIssue24286, DRC_CREEPAGE_NPTH_PA
     // centre-to-centre distance (with a small margin) as a coarse sanity check on the
     // routing geometry.
     BOOST_CHECK_MESSAGE( pathLen >= directDist - 0.1,
-            wxString::Format( "Reported creepage path length %.4f mm is shorter than the "
-                              "pad-centre to pad-centre distance %.4f mm, which is impossible "
-                              "for a path that routes around the NPTH slot.",
-                              pathLen, directDist ) );
+                         wxString::Format( "Reported creepage path length %.4f mm is shorter than the "
+                                           "pad-centre to pad-centre distance %.4f mm, which is impossible "
+                                           "for a path that routes around the NPTH slot.",
+                                           pathLen, directDist ) );
 
     // Parse the violation message's reported "actual N.NNNN mm" and verify it lies in the
     // expected range. Before the fix the creepage validator rejected legitimate tangent
@@ -281,8 +272,7 @@ BOOST_FIXTURE_TEST_CASE( CreepageNPTHBetweenPadsIssue24286, DRC_CREEPAGE_NPTH_PA
     int      actualPos = errMsg.Find( wxT( "actual " ) );
 
     BOOST_REQUIRE_MESSAGE( actualPos != wxNOT_FOUND,
-                           wxString::Format( "Could not find 'actual' in error message: %s",
-                                             errMsg ) );
+                           wxString::Format( "Could not find 'actual' in error message: %s", errMsg ) );
 
     wxString tail = errMsg.Mid( actualPos + 7 );
     int      spacePos = tail.Find( ' ' );
@@ -294,8 +284,8 @@ BOOST_FIXTURE_TEST_CASE( CreepageNPTHBetweenPadsIssue24286, DRC_CREEPAGE_NPTH_PA
                            wxString::Format( "Could not parse reported actual from '%s'", tail ) );
 
     BOOST_CHECK_MESSAGE( reportedActual < 4.0,
-            wxString::Format( "Reported creepage actual %.4f mm exceeds 4 mm; this indicates "
-                              "the validator is still falling back to arc-endpoint connections "
-                              "instead of tangent-on-arc paths.",
-                              reportedActual ) );
+                         wxString::Format( "Reported creepage actual %.4f mm exceeds 4 mm; this indicates "
+                                           "the validator is still falling back to arc-endpoint connections "
+                                           "instead of tangent-on-arc paths.",
+                                           reportedActual ) );
 }

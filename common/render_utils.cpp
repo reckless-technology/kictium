@@ -67,14 +67,14 @@ tl::expected<wxImage, std::string> CreateAlphaImageFromTwoRenders( const wxImage
         if( alpha > 0 )
         {
             // Un-premultiply the colour, recovering the straight colour.
-            rgbResult[idx]     = static_cast<unsigned char>( std::min( 255, rB * 255 / alpha ) );
+            rgbResult[idx] = static_cast<unsigned char>( std::min( 255, rB * 255 / alpha ) );
             rgbResult[idx + 1] = static_cast<unsigned char>( std::min( 255, gB * 255 / alpha ) );
             rgbResult[idx + 2] = static_cast<unsigned char>( std::min( 255, bB * 255 / alpha ) );
         }
         else
         {
             // Fully transparent pixels carry no meaningful colour.
-            rgbResult[idx]     = 0;
+            rgbResult[idx] = 0;
             rgbResult[idx + 1] = 0;
             rgbResult[idx + 2] = 0;
         }

@@ -25,7 +25,7 @@
 
 wxString formatSeverities( int aSeverities )
 {
-    wxString result;
+    wxString              result;
     std::vector<wxString> items;
 
     if( aSeverities & RPT_SEVERITY_ERROR )
@@ -50,4 +50,3 @@ wxString formatSeverities( int aSeverities )
 
     return result;
 }
-

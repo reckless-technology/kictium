@@ -46,7 +46,10 @@ class API_HANDLER_FOOTPRINT;
 class API_HANDLER_COMMON;
 class API_HANDLER_LIBRARIES;
 
-namespace PCB { struct IFACE; }     // A KIFACE coded in pcbnew.cpp
+namespace PCB
+{
+struct IFACE;
+} // namespace PCB
 
 
 class FOOTPRINT_EDIT_FRAME : public PCB_BASE_EDIT_FRAME
@@ -71,10 +74,10 @@ public:
      *
      * @return the raw pointer to the newly installed context.
      */
-    static FOOTPRINT_EDITOR_TAB_CONTEXT* placeReusedTabContext(
-            std::vector<std::unique_ptr<FOOTPRINT_EDITOR_TAB_CONTEXT>>& aContexts, int aSlot,
-            std::unique_ptr<FOOTPRINT_EDITOR_TAB_CONTEXT> aNew,
-            const std::function<void( const FOOTPRINT_EDITOR_TAB_CONTEXT& )>& aInstallSuccessor );
+    static FOOTPRINT_EDITOR_TAB_CONTEXT*
+    placeReusedTabContext( std::vector<std::unique_ptr<FOOTPRINT_EDITOR_TAB_CONTEXT>>& aContexts, int aSlot,
+                           std::unique_ptr<FOOTPRINT_EDITOR_TAB_CONTEXT>                     aNew,
+                           const std::function<void( const FOOTPRINT_EDITOR_TAB_CONTEXT& )>& aInstallSuccessor );
 
     /**
      * Decide whether @p aFootprint opens in its own tab and, if so, detach it from the board it
@@ -95,9 +98,9 @@ public:
      */
     enum class EDIT_NOTICE
     {
-        NONE,           ///< Nothing to report, so any existing notice is dismissed
-        FROM_BOARD,     ///< Editing a footprint pulled off a board, so saving updates the board only
-        READ_ONLY_LIB   ///< Editing a footprint whose library cannot be written
+        NONE,         ///< Nothing to report, so any existing notice is dismissed
+        FROM_BOARD,   ///< Editing a footprint pulled off a board, so saving updates the board only
+        READ_ONLY_LIB ///< Editing a footprint whose library cannot be written
     };
 
     /**
@@ -146,7 +149,7 @@ public:
     BOARD_DESIGN_SETTINGS& GetDesignSettings() const override;
 
     const PCB_PLOT_PARAMS& GetPlotSettings() const override;
-    void SetPlotSettings( const PCB_PLOT_PARAMS& aSettings ) override;
+    void                   SetPlotSettings( const PCB_PLOT_PARAMS& aSettings ) override;
 
     MAGNETIC_SETTINGS* GetMagneticItemsSettings() override;
 
@@ -197,10 +200,7 @@ public:
 
     void configureToolbars() override;
 
-    PLUGIN_ACTION_SCOPE PluginActionScope() const override
-    {
-        return PLUGIN_ACTION_SCOPE::FOOTPRINT;
-    }
+    PLUGIN_ACTION_SCOPE PluginActionScope() const override { return PLUGIN_ACTION_SCOPE::FOOTPRINT; }
 
     // The Tool Framework initialization, for GAL mode
     void setupTools();
@@ -397,10 +397,7 @@ public:
      */
     void CommonSettingsChanged( int aFlags ) override;
 
-    LIB_TREE* GetLibTree() const override
-    {
-        return m_treePane->GetLibTree();
-    }
+    LIB_TREE* GetLibTree() const override { return m_treePane->GetLibTree(); }
 
     /**
      * Synchronize the footprint library tree to the current state of the footprint library
@@ -493,7 +490,7 @@ protected:
     void stepDocumentTab( bool aForward ) override { AdvanceFootprintTab( aForward ); }
 
 protected:
-    FOOTPRINT_EDITOR_SETTINGS*  m_editorSettings;
+    FOOTPRINT_EDITOR_SETTINGS* m_editorSettings;
 
 private:
     friend struct PCB::IFACE;
@@ -596,28 +593,28 @@ private:
      */
     bool activeBoardOwnedByTab() const;
 
-    FOOTPRINT_TREE_PANE*        m_treePane;
-    PANEL_PCB_LIBRARY*          m_pcbLibraryPanel;
-    LIB_ID                      m_centerItemOnIdle;
+    FOOTPRINT_TREE_PANE* m_treePane;
+    PANEL_PCB_LIBRARY*   m_pcbLibraryPanel;
+    LIB_ID               m_centerItemOnIdle;
 
     wxObjectDataPtr<LIB_TREE_MODEL_ADAPTER> m_adapter;
 
-    bool                        m_show_layer_manager_tools;
+    bool m_show_layer_manager_tools;
 
-    std::unique_ptr<FOOTPRINT>  m_originalFootprintCopy;
-    wxString                    m_footprintNameWhenLoaded;
-    std::map<KIID, KIID>        m_boardFootprintUuids;
+    std::unique_ptr<FOOTPRINT> m_originalFootprintCopy;
+    wxString                   m_footprintNameWhenLoaded;
+    std::map<KIID, KIID>       m_boardFootprintUuids;
 
-    EDITOR_TABS_PANEL*          m_tabsPanel;
-    FOOTPRINT_EDITOR_TAB_CONTEXT* m_activeTab;
+    EDITOR_TABS_PANEL*                                         m_tabsPanel;
+    FOOTPRINT_EDITOR_TAB_CONTEXT*                              m_activeTab;
     std::vector<std::unique_ptr<FOOTPRINT_EDITOR_TAB_CONTEXT>> m_tabContexts;
 
     /// Set while a full clear tears the tab strip down so the panel's close-driven re-activation does
     /// not re-borrow a tab-owned board about to be freed.
-    bool                        m_suppressTabActivation;
+    bool m_suppressTabActivation;
 
     /// Board still owned by a displaced preview context while AddTab() synchronously installs its successor.
-    BOARD*                      m_protectedBorrowedBoard;
+    BOARD* m_protectedBorrowedBoard;
 
     /// While true, promptAndCloseFootprintTab() skips the unsaved-changes dialog.
     bool m_silentFootprintTabClose;
@@ -627,4 +624,4 @@ private:
     std::unique_ptr<API_HANDLER_LIBRARIES> m_apiHandlerFpLibs;
 };
 
-#endif      // FOOTPRINT_EDIT_FRAME_H
+#endif // FOOTPRINT_EDIT_FRAME_H

@@ -124,16 +124,14 @@ static void checkNonPlatedDrillTools( const char* aUnits, double aOutputScale )
     for( const fs::directory_entry& entry : fs::recursive_directory_iterator( tempDir.Path() ) )
     {
         if( entry.is_regular_file() && entry.path().filename() == "tools"
-            && entry.path().parent_path().filename().string().find( "non-plated" )
-                       != std::string::npos )
+            && entry.path().parent_path().filename().string().find( "non-plated" ) != std::string::npos )
         {
             toolsFile = entry.path();
             break;
         }
     }
 
-    BOOST_REQUIRE_MESSAGE( !toolsFile.empty(),
-                           "ODB++ export produced no non-plated drill tools file" );
+    BOOST_REQUIRE_MESSAGE( !toolsFile.empty(), "ODB++ export produced no non-plated drill tools file" );
 
     std::ifstream unitsStream( toolsFile );
     std::string   unitsLine;

@@ -47,8 +47,7 @@ bool SaveSchematic( SCHEMATIC& aSchematic, PROJECT& aProject );
  * When @a aCreateProject is true and the destination project file does not exist yet,
  * a copy of the current project is written alongside the new schematic.
  */
-bool SaveSchematicCopy( SCHEMATIC& aSchematic, PROJECT& aProject, const wxString& aFileName,
-                        bool aCreateProject );
+bool SaveSchematicCopy( SCHEMATIC& aSchematic, PROJECT& aProject, const wxString& aFileName, bool aCreateProject );
 
 /**
  * Save the schematic to @a aFileName and adopt it: the root sheet and screen are re-homed to

@@ -53,11 +53,11 @@ struct PUBLISHED_COMPONENT
     NAME_ID                                  baseName = INVALID_ID; ///< Name before the suffix.
 
     /** Bucket for duplicate names. A vector bus uses its scope and prefix, all others the full base name. */
-    NAME_ID                                  collisionBase = INVALID_ID;
-    NAME_ID                                  name = INVALID_ID; ///< Unique name, invalid without a claim.
-    uint32_t                                 suffix = 0;        ///< Zero for the holder of the base name.
-    int                                      netCode = 0;       ///< Zero for a bus or without a claim.
-    uint32_t                                 subgraphCode = 0;  ///< Zero without a claim.
+    NAME_ID  collisionBase = INVALID_ID;
+    NAME_ID  name = INVALID_ID; ///< Unique name, invalid without a claim.
+    uint32_t suffix = 0;        ///< Zero for the holder of the base name.
+    int      netCode = 0;       ///< Zero for a bus or without a claim.
+    uint32_t subgraphCode = 0;  ///< Zero without a claim.
 
     bool operator==( const PUBLISHED_COMPONENT& aOther ) const
     {
@@ -181,9 +181,9 @@ private:
 
     ROW_UPDATE PrepareRows( const COMPONENTS& aCurrent, const RECORD_STORE::RECORD_CACHE& aRecords,
                             const SLOT_INPUTS& aSlots, CHANGE_SET& aChanges );
-    void ApplyRows( ROW_UPDATE&& aUpdate );
-    void UpdateIndexes( const COMPONENTS& aCurrent, const SLOT_INPUTS& aSlots );
-    void UpdateBusSignatures( const COMPONENTS& aCurrent, const SLOT_INPUTS& aSlots );
+    void       ApplyRows( ROW_UPDATE&& aUpdate );
+    void       UpdateIndexes( const COMPONENTS& aCurrent, const SLOT_INPUTS& aSlots );
+    void       UpdateBusSignatures( const COMPONENTS& aCurrent, const SLOT_INPUTS& aSlots );
 
     SESSION_KEYS&               m_keys;
     AUXILIARY                   m_auxiliary;

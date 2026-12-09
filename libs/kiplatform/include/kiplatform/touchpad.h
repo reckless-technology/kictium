@@ -31,45 +31,45 @@ namespace KIPLATFORM
 {
 namespace UI
 {
-/**
+    /**
  * A pan and zoom update produced by a native touchpad gesture recognizer.
  */
-struct TOUCHPAD_GESTURE
-{
-    double  panX;
-    double  panY;
-    double  zoomFactor;
-    wxPoint zoomAnchor;
-};
+    struct TOUCHPAD_GESTURE
+    {
+        double  panX;
+        double  panY;
+        double  zoomFactor;
+        wxPoint zoomAnchor;
+    };
 
 
-/**
+    /**
  * Owns a platform touchpad input registration for the lifetime of an input window.
  */
-class TOUCHPAD_GESTURE_HANDLER
-{
-public:
-    virtual ~TOUCHPAD_GESTURE_HANDLER() = default;
-};
+    class TOUCHPAD_GESTURE_HANDLER
+    {
+    public:
+        virtual ~TOUCHPAD_GESTURE_HANDLER() = default;
+    };
 
 
-using TOUCHPAD_GESTURE_CALLBACK = std::function<void( const TOUCHPAD_GESTURE& )>;
+    using TOUCHPAD_GESTURE_CALLBACK = std::function<void( const TOUCHPAD_GESTURE& )>;
 
-/**
+    /**
  * Check whether this port provides the native touchpad gesture APIs.
  */
-bool IsNativeTouchpadGestureAvailable();
+    bool IsNativeTouchpadGestureAvailable();
 
-/**
+    /**
  * Register a window for native touchpad pan and pinch gestures when the port supports it.
  *
  * @param aInputWindow is the window that receives native pointer input.
  * @param aCallback receives gesture deltas in the input window's pixel coordinate space.
  * @return an owning registration handle, or nullptr when native touchpad input is unavailable.
  */
-std::unique_ptr<TOUCHPAD_GESTURE_HANDLER> CreateTouchpadGestureHandler(
-        wxWindow* aInputWindow, TOUCHPAD_GESTURE_CALLBACK aCallback );
-}
-}
+    std::unique_ptr<TOUCHPAD_GESTURE_HANDLER> CreateTouchpadGestureHandler( wxWindow*                 aInputWindow,
+                                                                            TOUCHPAD_GESTURE_CALLBACK aCallback );
+} // namespace UI
+} // namespace KIPLATFORM
 
 #endif // KIPLATFORM_TOUCHPAD_H_

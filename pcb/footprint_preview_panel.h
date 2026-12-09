@@ -46,13 +46,10 @@ class FOOTPRINT;
  * Panel that renders a single footprint via Cairo GAL, meant to be exported
  * through Kiface.
  */
-class FOOTPRINT_PREVIEW_PANEL : public PCB_DRAW_PANEL_GAL,
-                                public KIWAY_HOLDER,
-                                public FOOTPRINT_PREVIEW_PANEL_BASE
+class FOOTPRINT_PREVIEW_PANEL : public PCB_DRAW_PANEL_GAL, public KIWAY_HOLDER, public FOOTPRINT_PREVIEW_PANEL_BASE
 {
 public:
-
-    virtual ~FOOTPRINT_PREVIEW_PANEL( );
+    virtual ~FOOTPRINT_PREVIEW_PANEL();
 
     void SetUserUnits( EDA_UNITS aUnits ) override { m_userUnits = aUnits; }
     void SetPinFunctions( const std::map<wxString, wxString>& aPinFunctions ) override
@@ -61,20 +58,18 @@ public:
     }
 
     bool DisplayFootprint( const LIB_ID& aFPID ) override;
-    void DisplayFootprints( std::shared_ptr<FOOTPRINT> aFootprintA,
-                            std::shared_ptr<FOOTPRINT> aFootprintB ) override;
+    void DisplayFootprints( std::shared_ptr<FOOTPRINT> aFootprintA, std::shared_ptr<FOOTPRINT> aFootprintB ) override;
 
     const KIGFX::COLOR4D& GetBackgroundColor() const override;
     const KIGFX::COLOR4D& GetForegroundColor() const override;
 
     EDA_DRAW_PANEL_GAL* GetCanvas() override { return this; };
-    BOARD* GetBoard() override { return m_dummyBoard.get(); }
+    BOARD*              GetBoard() override { return m_dummyBoard.get(); }
 
     void RefreshAll() override;
 
-    static FOOTPRINT_PREVIEW_PANEL* New( KIWAY* aKiway, wxWindow* aParent,
-                                         UNITS_PROVIDER* aUnitsProvider );
-    FOOTPRINT* GetCurrentFootprint() const { return m_currentFootprint.get(); }
+    static FOOTPRINT_PREVIEW_PANEL* New( KIWAY* aKiway, wxWindow* aParent, UNITS_PROVIDER* aUnitsProvider );
+    FOOTPRINT*                      GetCurrentFootprint() const { return m_currentFootprint.get(); }
 
     /* Delete loaded footprints and clear view
      * Must be called before deleting the panel
@@ -109,7 +104,7 @@ private:
     std::shared_ptr<FOOTPRINT>                  m_otherFootprint;
 
     // Set when a footprint is loaded but the panel hasn't been fitted at its final size yet.
-    bool                                        m_pendingFit = false;
+    bool m_pendingFit = false;
 };
 
 #endif

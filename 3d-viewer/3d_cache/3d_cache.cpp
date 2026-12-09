@@ -37,7 +37,7 @@
 #include "plugins/3dapi/ifsg_api.h"
 
 #include <advanced_config.h>
-#include <common.h>     // For ExpandEnvVarSubstitutions
+#include <common.h> // For ExpandEnvVarSubstitutions
 #include <filename_resolver.h>
 #include <mmh3_hash.h>
 #include <paths.h>
@@ -58,7 +58,7 @@ static bool checkTag( const char* aTag, void* aPluginMgrPtr )
     if( nullptr == aTag || nullptr == aPluginMgrPtr )
         return false;
 
-    S3D_PLUGIN_MANAGER *pp = (S3D_PLUGIN_MANAGER*) aPluginMgrPtr;
+    S3D_PLUGIN_MANAGER* pp = (S3D_PLUGIN_MANAGER*) aPluginMgrPtr;
 
     return pp->CheckTag( aTag );
 }
@@ -70,21 +70,21 @@ public:
     S3D_CACHE_ENTRY();
     ~S3D_CACHE_ENTRY();
 
-    void SetHash( const HASH_128& aHash );
+    void           SetHash( const HASH_128& aHash );
     const wxString GetCacheBaseName();
 
-    wxDateTime    modTime;      // file modification time
-    HASH_128      m_hash;
-    std::string   pluginInfo;   // PluginName:Version string
-    SCENEGRAPH*   sceneData;
-    S3DMODEL*     renderData;
+    wxDateTime  modTime; // file modification time
+    HASH_128    m_hash;
+    std::string pluginInfo; // PluginName:Version string
+    SCENEGRAPH* sceneData;
+    S3DMODEL*   renderData;
 
 private:
     // prohibit assignment and default copy constructor
     S3D_CACHE_ENTRY( const S3D_CACHE_ENTRY& source ) = delete;
     S3D_CACHE_ENTRY& operator=( const S3D_CACHE_ENTRY& source ) = delete;
 
-    wxString m_CacheBaseName;  // base name of cache file
+    wxString m_CacheBaseName; // base name of cache file
 };
 
 
@@ -168,8 +168,8 @@ SCENEGRAPH* S3D_CACHE::load( const wxString& aModelFile, const wxString& aBasePa
 
         if( !subst.IsEmpty() )
         {
-            wxLogTrace( MASK_3D_CACHE, wxT( "%s:%s:%d\n * [3D model] substituting '%s' -> '%s'\n" ),
-                        __FILE__, __FUNCTION__, __LINE__, aModelFile, subst );
+            wxLogTrace( MASK_3D_CACHE, wxT( "%s:%s:%d\n * [3D model] substituting '%s' -> '%s'\n" ), __FILE__,
+                        __FUNCTION__, __LINE__, aModelFile, subst );
             full3Dpath = subst;
         }
     }
@@ -177,8 +177,8 @@ SCENEGRAPH* S3D_CACHE::load( const wxString& aModelFile, const wxString& aBasePa
     if( full3Dpath.empty() )
     {
         // the model cannot be found; we cannot proceed
-        wxLogTrace( MASK_3D_CACHE, wxT( "%s:%s:%d\n * [3D model] could not find model '%s'\n" ),
-                    __FILE__, __FUNCTION__, __LINE__, aModelFile );
+        wxLogTrace( MASK_3D_CACHE, wxT( "%s:%s:%d\n * [3D model] could not find model '%s'\n" ), __FILE__, __FUNCTION__,
+                    __LINE__, aModelFile );
         return nullptr;
     }
 
@@ -205,15 +205,15 @@ SCENEGRAPH* S3D_CACHE::load( const wxString& aModelFile, const wxString& aBasePa
         return ep->sceneData;
     };
 
-    std::map< wxString, S3D_CACHE_ENTRY*, rsort_wxString >::iterator mi;
+    std::map<wxString, S3D_CACHE_ENTRY*, rsort_wxString>::iterator mi;
     mi = m_CacheMap.find( full3Dpath );
 
     if( mi != m_CacheMap.end() )
     {
         wxFileName fname( full3Dpath );
 
-        if( fname.FileExists() )    // Only check if file exists. If not, it will
-        {                           // use the same model in cache.
+        if( fname.FileExists() ) // Only check if file exists. If not, it will
+        {                        // use the same model in cache.
             bool       reload = ADVANCED_CFG::GetCfg().m_Skip3DModelMemoryCache;
             wxDateTime fmdate = fname.GetModificationTime();
 
@@ -267,7 +267,7 @@ SCENEGRAPH* S3D_CACHE::checkCache( const wxString& aFileName, S3D_CACHE_ENTRY** 
     if( aCachePtr )
         *aCachePtr = nullptr;
 
-    HASH_128    hashSum;
+    HASH_128         hashSum;
     S3D_CACHE_ENTRY* ep = new S3D_CACHE_ENTRY;
     m_CacheList.push_back( ep );
     wxFileName fname( aFileName );
@@ -281,8 +281,8 @@ SCENEGRAPH* S3D_CACHE::checkCache( const wxString& aFileName, S3D_CACHE_ENTRY** 
 
         if( m_CacheMap.emplace( aFileName, ep ).second == false )
         {
-            wxLogTrace( MASK_3D_CACHE, wxT( "%s:%s:%d\n * [BUG] duplicate entry in map file; key = '%s'" ),
-                        __FILE__, __FUNCTION__, __LINE__, aFileName );
+            wxLogTrace( MASK_3D_CACHE, wxT( "%s:%s:%d\n * [BUG] duplicate entry in map file; key = '%s'" ), __FILE__,
+                        __FUNCTION__, __LINE__, aFileName );
 
             m_CacheList.pop_back();
             delete ep;
@@ -298,8 +298,8 @@ SCENEGRAPH* S3D_CACHE::checkCache( const wxString& aFileName, S3D_CACHE_ENTRY** 
 
     if( m_CacheMap.emplace( aFileName, ep ).second == false )
     {
-        wxLogTrace( MASK_3D_CACHE, wxT( "%s:%s:%d\n * [BUG] duplicate entry in map file; key = '%s'" ),
-                    __FILE__, __FUNCTION__, __LINE__, aFileName );
+        wxLogTrace( MASK_3D_CACHE, wxT( "%s:%s:%d\n * [BUG] duplicate entry in map file; key = '%s'" ), __FILE__,
+                    __FUNCTION__, __LINE__, aFileName );
 
         m_CacheList.pop_back();
         delete ep;
@@ -314,8 +314,7 @@ SCENEGRAPH* S3D_CACHE::checkCache( const wxString& aFileName, S3D_CACHE_ENTRY** 
     wxString bname = ep->GetCacheBaseName();
     wxString cachename = m_CacheDir + bname + wxT( ".3dc" );
 
-    if( !ADVANCED_CFG::GetCfg().m_Skip3DModelFileCache && wxFileName::FileExists( cachename )
-        && loadCacheData( ep ) )
+    if( !ADVANCED_CFG::GetCfg().m_Skip3DModelFileCache && wxFileName::FileExists( cachename ) && loadCacheData( ep ) )
     {
         return ep->sceneData;
     }
@@ -347,9 +346,9 @@ bool S3D_CACHE::getHash( const wxString& aFileName, HASH_128& aHash )
     if( nullptr == fp )
         return false;
 
-    MMH3_HASH dblock( 0xA1B2C3D4 );
+    MMH3_HASH         dblock( 0xA1B2C3D4 );
     std::vector<char> block( 4096 );
-    size_t bsize = 0;
+    size_t            bsize = 0;
 
     while( ( bsize = fread( block.data(), 1, 4096, fp ) ) > 0 )
         dblock.add( block );
@@ -389,7 +388,7 @@ bool S3D_CACHE::loadCacheData( S3D_CACHE_ENTRY* aCacheItem )
     if( nullptr != aCacheItem->sceneData )
         S3D::DestroyNode( (SGNODE*) aCacheItem->sceneData );
 
-    aCacheItem->sceneData = (SCENEGRAPH*)S3D::ReadCache( fname.ToUTF8(), m_Plugins, checkTag );
+    aCacheItem->sceneData = (SCENEGRAPH*) S3D::ReadCache( fname.ToUTF8(), m_Plugins, checkTag );
 
     if( nullptr == aCacheItem->sceneData )
         return false;
@@ -402,16 +401,15 @@ bool S3D_CACHE::saveCacheData( S3D_CACHE_ENTRY* aCacheItem )
 {
     if( nullptr == aCacheItem )
     {
-        wxLogTrace( MASK_3D_CACHE, wxT( "%s:%s:%d\n * NULL passed for aCacheItem" ),
-                    __FILE__, __FUNCTION__, __LINE__ );
+        wxLogTrace( MASK_3D_CACHE, wxT( "%s:%s:%d\n * NULL passed for aCacheItem" ), __FILE__, __FUNCTION__, __LINE__ );
 
         return false;
     }
 
     if( nullptr == aCacheItem->sceneData )
     {
-        wxLogTrace( MASK_3D_CACHE, wxT( "%s:%s:%d\n * aCacheItem has no valid scene data" ),
-                    __FILE__, __FUNCTION__, __LINE__ );
+        wxLogTrace( MASK_3D_CACHE, wxT( "%s:%s:%d\n * aCacheItem has no valid scene data" ), __FILE__, __FUNCTION__,
+                    __LINE__ );
 
         return false;
     }
@@ -444,7 +442,7 @@ bool S3D_CACHE::saveCacheData( S3D_CACHE_ENTRY* aCacheItem )
         }
     }
 
-    return S3D::WriteCache( fname.ToUTF8(), true, (SGNODE*)aCacheItem->sceneData, aCacheItem->pluginInfo.c_str() );
+    return S3D::WriteCache( fname.ToUTF8(), true, (SGNODE*) aCacheItem->sceneData, aCacheItem->pluginInfo.c_str() );
 }
 
 
@@ -463,8 +461,8 @@ bool S3D_CACHE::Set3DConfigDir( const wxString& aConfigDir )
 
         if( !cfgdir.DirExists() )
         {
-            wxLogTrace( MASK_3D_CACHE, wxT( "%s:%s:%d\n * failed to create 3D configuration directory '%s'" ),
-                        __FILE__, __FUNCTION__, __LINE__, cfgdir.GetPath() );
+            wxLogTrace( MASK_3D_CACHE, wxT( "%s:%s:%d\n * failed to create 3D configuration directory '%s'" ), __FILE__,
+                        __FUNCTION__, __LINE__, cfgdir.GetPath() );
 
             return false;
         }
@@ -475,8 +473,9 @@ bool S3D_CACHE::Set3DConfigDir( const wxString& aConfigDir )
     // inform the file resolver of the config directory
     if( !m_FNResolver->Set3DConfigDir( m_ConfigDir ) )
     {
-        wxLogTrace( MASK_3D_CACHE, wxT( "%s:%s:%d\n * could not set 3D Config Directory on filename resolver\n"
-                                        " * config directory: '%s'" ),
+        wxLogTrace( MASK_3D_CACHE,
+                    wxT( "%s:%s:%d\n * could not set 3D Config Directory on filename resolver\n"
+                         " * config directory: '%s'" ),
                     __FILE__, __FUNCTION__, __LINE__, m_ConfigDir );
     }
 
@@ -497,8 +496,8 @@ bool S3D_CACHE::Set3DConfigDir( const wxString& aConfigDir )
 
         if( !cacheDir.DirExists() )
         {
-            wxLogTrace( MASK_3D_CACHE, wxT( "%s:%s:%d\n * failed to create 3D cache directory '%s'" ),
-                        __FILE__, __FUNCTION__, __LINE__, cacheDir.GetPath() );
+            wxLogTrace( MASK_3D_CACHE, wxT( "%s:%s:%d\n * failed to create 3D cache directory '%s'" ), __FILE__,
+                        __FUNCTION__, __LINE__, cacheDir.GetPath() );
 
             return false;
         }
@@ -521,8 +520,8 @@ bool S3D_CACHE::SetProject( PROJECT* aProject )
 
         m_CacheMap.clear();
 
-        std::list< S3D_CACHE_ENTRY* >::iterator sL = m_CacheList.begin();
-        std::list< S3D_CACHE_ENTRY* >::iterator eL = m_CacheList.end();
+        std::list<S3D_CACHE_ENTRY*>::iterator sL = m_CacheList.begin();
+        std::list<S3D_CACHE_ENTRY*>::iterator eL = m_CacheList.end();
 
         while( sL != eL )
         {
@@ -551,7 +550,7 @@ FILENAME_RESOLVER* S3D_CACHE::GetResolver() noexcept
 }
 
 
-std::list< wxString > const* S3D_CACHE::GetFileFilters() const
+std::list<wxString> const* S3D_CACHE::GetFileFilters() const
 {
     return m_Plugins->GetFileFilters();
 }
@@ -561,8 +560,8 @@ void S3D_CACHE::FlushCache( bool closePlugins )
 {
     std::lock_guard<std::mutex> lock( mutex3D_cache );
 
-    std::list< S3D_CACHE_ENTRY* >::iterator sCL = m_CacheList.begin();
-    std::list< S3D_CACHE_ENTRY* >::iterator eCL = m_CacheList.end();
+    std::list<S3D_CACHE_ENTRY*>::iterator sCL = m_CacheList.begin();
+    std::list<S3D_CACHE_ENTRY*>::iterator eCL = m_CacheList.end();
 
     while( sCL != eCL )
     {

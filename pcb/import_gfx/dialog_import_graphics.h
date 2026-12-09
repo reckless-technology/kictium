@@ -103,14 +103,14 @@ private:
     std::unique_ptr<GRAPHICS_IMPORTER_PCBNEW> m_importer;
     std::unique_ptr<GRAPHICS_IMPORT_MGR>      m_gfxImportMgr;
 
-    UNIT_BINDER          m_xOrigin;
-    UNIT_BINDER          m_yOrigin;
-    UNIT_BINDER          m_defaultLineWidth;
-    UNIT_BINDER          m_tolerance;
-    UNIT_BINDER          m_importWidth;
-    UNIT_BINDER          m_importHeight;
+    UNIT_BINDER m_xOrigin;
+    UNIT_BINDER m_yOrigin;
+    UNIT_BINDER m_defaultLineWidth;
+    UNIT_BINDER m_tolerance;
+    UNIT_BINDER m_importWidth;
+    UNIT_BINDER m_importHeight;
 
-    wxImage  m_previewSource;
+    wxImage m_previewSource;
 
     /// The file the source size and the preview were taken from.
     wxString m_sourcePath;

@@ -25,7 +25,7 @@
 
 namespace kiapi::schematic::types
 {
-    class SchematicTableCell;
+class SchematicTableCell;
 }
 
 
@@ -56,8 +56,8 @@ public:
     /// @return the spreadsheet nomenclature for the cell (ie: B3 for 2nd column, 3rd row)
     wxString GetAddr() const;
 
-    wxString GetShownText( const RENDER_SETTINGS* aSettings, const SCH_SHEET_PATH* aPath,
-                           RESOLUTION_CONTEXT aContext, int aDepth = 0 ) const override;
+    wxString GetShownText( const RENDER_SETTINGS* aSettings, const SCH_SHEET_PATH* aPath, RESOLUTION_CONTEXT aContext,
+                           int aDepth = 0 ) const override;
 
     wxString GetShownText( RESOLUTION_CONTEXT aContext, int aDepth = 0 ) const override
     {

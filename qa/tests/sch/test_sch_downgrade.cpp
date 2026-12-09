@@ -93,7 +93,7 @@ BOOST_AUTO_TEST_CASE( EllipseIsLoweredForKicad10 )
     ellipse->SetEnd( VECTOR2I( 500000, 0 ) );
     screen.Append( ellipse );
 
-    COMPATIBILITY_REPORT    report = ClassifyScreenForDowngrade( &screen, kicad10 );
+    COMPATIBILITY_REPORT report = ClassifyScreenForDowngrade( &screen, kicad10 );
 
     BOOST_CHECK( report.IsLossy() );
     BOOST_CHECK_EQUAL( report.Count( DOWNGRADE_BUCKET::LOWER ), 1 );

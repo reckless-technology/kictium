@@ -33,7 +33,7 @@ namespace KI_TEST
  */
 inline bool TimingBoundsApply()
 {
-#if( defined( _ITERATOR_DEBUG_LEVEL ) && _ITERATOR_DEBUG_LEVEL > 0 ) || defined( _GLIBCXX_DEBUG )
+#if ( defined( _ITERATOR_DEBUG_LEVEL ) && _ITERATOR_DEBUG_LEVEL > 0 ) || defined( _GLIBCXX_DEBUG )
     return false;
 #else
     return true;

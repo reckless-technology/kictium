@@ -19,7 +19,7 @@
 
 #include <eda_units.h>
 #include <fmt/format.h>
-#include <math/util.h>      // for KiROUND
+#include <math/util.h> // for KiROUND
 #include <macros.h>
 #include <charconv>
 #include <fast_float/fast_float.h>
@@ -46,11 +46,9 @@ bool EDA_UNIT_UTILS::IsImperialUnit( EDA_UNITS aUnit )
     switch( aUnit )
     {
     case EDA_UNITS::INCH:
-    case EDA_UNITS::MILS:
-        return true;
+    case EDA_UNITS::MILS: return true;
 
-    default:
-        return false;
+    default: return false;
     }
 }
 
@@ -61,11 +59,9 @@ bool EDA_UNIT_UTILS::IsMetricUnit( EDA_UNITS aUnit )
     {
     case EDA_UNITS::UM:
     case EDA_UNITS::MM:
-    case EDA_UNITS::CM:
-        return true;
+    case EDA_UNITS::CM: return true;
 
-    default:
-        return false;
+    default: return false;
     }
 }
 
@@ -91,8 +87,7 @@ bool EDA_UNIT_UTILS::FetchUnitsFromString( const wxString& aTextValue, EDA_UNITS
     {
         wxChar c = buf[brk_point];
 
-        if( !( ( c >= '0' && c <= '9' ) || ( c == '.' ) || ( c == ',' ) || ( c == '-' )
-               || ( c == '+' ) ) )
+        if( !( ( c >= '0' && c <= '9' ) || ( c == '.' ) || ( c == ',' ) || ( c == '-' ) || ( c == '+' ) ) )
             break;
 
         ++brk_point;
@@ -114,7 +109,7 @@ bool EDA_UNIT_UTILS::FetchUnitsFromString( const wxString& aTextValue, EDA_UNITS
         aUnits = EDA_UNITS::INCH;
     else if( unit == wxT( "de" ) || unit == wxT( "ra" ) ) // "deg" or "rad"
         aUnits = EDA_UNITS::DEGREES;
-    else if( unit == wxT("fs" ) )
+    else if( unit == wxT( "fs" ) )
         aUnits = EDA_UNITS::FS;
     else if( unit == wxT( "ps" ) )
     {
@@ -144,30 +139,30 @@ wxString EDA_UNIT_UTILS::GetText( EDA_UNITS aUnits, EDA_DATA_TYPE aType )
 
     switch( aUnits )
     {
-    case EDA_UNITS::UM:          label = wxT( " \u00B5m" ); break; //00B5 for µ
-    case EDA_UNITS::MM:          label = wxT( " mm" );      break;
-    case EDA_UNITS::CM:          label = wxT( " cm" );      break;
-    case EDA_UNITS::DEGREES:     label = wxT( "°" );        break;
-    case EDA_UNITS::MILS:        label = wxT( " mils" );    break;
-    case EDA_UNITS::INCH:        label = wxT( " in" );      break;
-    case EDA_UNITS::PERCENT:     label = wxT( "%" );        break;
-    case EDA_UNITS::FS:          label = wxT( " fs" );      break;
-    case EDA_UNITS::PS:          label = wxT( " ps" );      break;
-    case EDA_UNITS::PS_PER_INCH: label = wxT( " ps/in" );   break;
-    case EDA_UNITS::PS_PER_CM:   label = wxT( " ps/cm");    break;
-    case EDA_UNITS::PS_PER_MM:   label = wxT( " ps/mm");    break;
-    case EDA_UNITS::UNSCALED:                               break;
-    default: UNIMPLEMENTED_FOR( wxS( "Unknown units" ) );   break;
+    case EDA_UNITS::UM: label = wxT( " \u00B5m" ); break; //00B5 for µ
+    case EDA_UNITS::MM: label = wxT( " mm" ); break;
+    case EDA_UNITS::CM: label = wxT( " cm" ); break;
+    case EDA_UNITS::DEGREES: label = wxT( "°" ); break;
+    case EDA_UNITS::MILS: label = wxT( " mils" ); break;
+    case EDA_UNITS::INCH: label = wxT( " in" ); break;
+    case EDA_UNITS::PERCENT: label = wxT( "%" ); break;
+    case EDA_UNITS::FS: label = wxT( " fs" ); break;
+    case EDA_UNITS::PS: label = wxT( " ps" ); break;
+    case EDA_UNITS::PS_PER_INCH: label = wxT( " ps/in" ); break;
+    case EDA_UNITS::PS_PER_CM: label = wxT( " ps/cm" ); break;
+    case EDA_UNITS::PS_PER_MM: label = wxT( " ps/mm" ); break;
+    case EDA_UNITS::UNSCALED: break;
+    default: UNIMPLEMENTED_FOR( wxS( "Unknown units" ) ); break;
     }
 
     switch( aType )
     {
-    case EDA_DATA_TYPE::VOLUME:      label += wxT( "³" );       break;
-    case EDA_DATA_TYPE::AREA:        label += wxT( "²" );       break;
-    case EDA_DATA_TYPE::DISTANCE:                               break;
-    case EDA_DATA_TYPE::ANGLE:                                  break;
-    case EDA_DATA_TYPE::TIME:                                   break;
-    case EDA_DATA_TYPE::LENGTH_DELAY:                           break;
+    case EDA_DATA_TYPE::VOLUME: label += wxT( "³" ); break;
+    case EDA_DATA_TYPE::AREA: label += wxT( "²" ); break;
+    case EDA_DATA_TYPE::DISTANCE: break;
+    case EDA_DATA_TYPE::ANGLE: break;
+    case EDA_DATA_TYPE::TIME: break;
+    case EDA_DATA_TYPE::LENGTH_DELAY: break;
     default: UNIMPLEMENTED_FOR( wxS( "Unknown measurement" ) ); break;
     }
 
@@ -193,7 +188,7 @@ std::string EDA_UNIT_UTILS::FormatInternalUnits( const EDA_IU_SCALE& aIuScale, c
                                                  const EDA_DATA_TYPE aDataType )
 {
     std::string buf;
-    double engUnits = aValue;
+    double      engUnits = aValue;
 
     engUnits /= GetScaleForInternalUnitType( aIuScale, aDataType );
 
@@ -223,11 +218,9 @@ std::string EDA_UNIT_UTILS::FormatInternalUnits( const EDA_IU_SCALE& aIuScale, c
 }
 
 
-std::string EDA_UNIT_UTILS::FormatInternalUnits( const EDA_IU_SCALE& aIuScale,
-                                                 const VECTOR2I&     aPoint )
+std::string EDA_UNIT_UTILS::FormatInternalUnits( const EDA_IU_SCALE& aIuScale, const VECTOR2I& aPoint )
 {
-    return FormatInternalUnits( aIuScale, aPoint.x ) + " "
-           + FormatInternalUnits( aIuScale, aPoint.y );
+    return FormatInternalUnits( aIuScale, aPoint.x ) + " " + FormatInternalUnits( aIuScale, aPoint.y );
 }
 
 
@@ -235,16 +228,16 @@ double EDA_UNIT_UTILS::GetScaleForInternalUnitType( const EDA_IU_SCALE& aIuScale
 {
     switch( aDataType )
     {
-    case EDA_DATA_TYPE::TIME:         return aIuScale.IU_PER_PS;
+    case EDA_DATA_TYPE::TIME: return aIuScale.IU_PER_PS;
     case EDA_DATA_TYPE::LENGTH_DELAY: return aIuScale.IU_PER_PS_PER_MM;
-    case EDA_DATA_TYPE::UNITLESS:     return 1.0;
-    case EDA_DATA_TYPE::ANGLE:        return 1.0;
-    default:                          return aIuScale.IU_PER_MM;
+    case EDA_DATA_TYPE::UNITLESS: return 1.0;
+    case EDA_DATA_TYPE::ANGLE: return 1.0;
+    default: return aIuScale.IU_PER_MM;
     }
 }
 
 
-#if 0   // No support for std::from_chars on MacOS yet
+#if 0 // No support for std::from_chars on MacOS yet
 
 bool EDA_UNIT_UTILS::ParseInternalUnits( const std::string& aInput, const EDA_IU_SCALE& aIuScale, int& aOut )
 {
@@ -300,18 +293,18 @@ double EDA_UNIT_UTILS::UI::ToUserUnit( const EDA_IU_SCALE& aIuScale, EDA_UNITS a
 {
     switch( aUnit )
     {
-    case EDA_UNITS::UM:          return IU_TO_MM( aValue, aIuScale ) * 1000;
-    case EDA_UNITS::MM:          return IU_TO_MM( aValue, aIuScale );
-    case EDA_UNITS::CM:          return IU_TO_MM( aValue, aIuScale ) / 10;
-    case EDA_UNITS::MILS:        return IU_TO_MILS( aValue, aIuScale );
-    case EDA_UNITS::INCH:        return IU_TO_IN( aValue, aIuScale );
-    case EDA_UNITS::DEGREES:     return aValue;
-    case EDA_UNITS::FS:          return IU_TO_PS( aValue, aIuScale ) * 1000.0;
-    case EDA_UNITS::PS:          return IU_TO_PS( aValue, aIuScale );
+    case EDA_UNITS::UM: return IU_TO_MM( aValue, aIuScale ) * 1000;
+    case EDA_UNITS::MM: return IU_TO_MM( aValue, aIuScale );
+    case EDA_UNITS::CM: return IU_TO_MM( aValue, aIuScale ) / 10;
+    case EDA_UNITS::MILS: return IU_TO_MILS( aValue, aIuScale );
+    case EDA_UNITS::INCH: return IU_TO_IN( aValue, aIuScale );
+    case EDA_UNITS::DEGREES: return aValue;
+    case EDA_UNITS::FS: return IU_TO_PS( aValue, aIuScale ) * 1000.0;
+    case EDA_UNITS::PS: return IU_TO_PS( aValue, aIuScale );
     case EDA_UNITS::PS_PER_INCH: return IU_TO_PS_PER_MM( aValue, aIuScale ) * 25.4;
-    case EDA_UNITS::PS_PER_CM:   return IU_TO_PS_PER_MM( aValue, aIuScale ) * 10;
-    case EDA_UNITS::PS_PER_MM:   return IU_TO_PS_PER_MM( aValue, aIuScale );
-    default:                     return aValue;
+    case EDA_UNITS::PS_PER_CM: return IU_TO_PS_PER_MM( aValue, aIuScale ) * 10;
+    case EDA_UNITS::PS_PER_MM: return IU_TO_PS_PER_MM( aValue, aIuScale );
+    default: return aValue;
     }
 }
 
@@ -324,42 +317,31 @@ wxString EDA_UNIT_UTILS::UI::StringFromValue( const EDA_IU_SCALE& aIuScale, EDA_
 
     switch( aType )
     {
-    case EDA_DATA_TYPE::VOLUME:
-        value_to_print = ToUserUnit( aIuScale, aUnits, value_to_print );
-        KI_FALLTHROUGH;
+    case EDA_DATA_TYPE::VOLUME: value_to_print = ToUserUnit( aIuScale, aUnits, value_to_print ); KI_FALLTHROUGH;
 
-    case EDA_DATA_TYPE::AREA:
-        value_to_print = ToUserUnit( aIuScale, aUnits, value_to_print );
-        KI_FALLTHROUGH;
+    case EDA_DATA_TYPE::AREA: value_to_print = ToUserUnit( aIuScale, aUnits, value_to_print ); KI_FALLTHROUGH;
 
-    case EDA_DATA_TYPE::DISTANCE:
-        value_to_print = ToUserUnit( aIuScale, aUnits, value_to_print );
-        break;
+    case EDA_DATA_TYPE::DISTANCE: value_to_print = ToUserUnit( aIuScale, aUnits, value_to_print ); break;
 
     case EDA_DATA_TYPE::UNITLESS:
-    case EDA_DATA_TYPE::ANGLE:
-        break;
+    case EDA_DATA_TYPE::ANGLE: break;
 
-    case EDA_DATA_TYPE::TIME:
-        value_to_print = ToUserUnit( aIuScale, aUnits, value_to_print );
-        break;
+    case EDA_DATA_TYPE::TIME: value_to_print = ToUserUnit( aIuScale, aUnits, value_to_print ); break;
 
-    case EDA_DATA_TYPE::LENGTH_DELAY:
-        value_to_print = ToUserUnit( aIuScale, aUnits, value_to_print );
-        break;
+    case EDA_DATA_TYPE::LENGTH_DELAY: value_to_print = ToUserUnit( aIuScale, aUnits, value_to_print ); break;
     }
 
     const wxChar* format = nullptr;
 
     switch( aUnits )
     {
-    case EDA_UNITS::MILS:        format = is_eeschema ? wxT( "%.3f" ) : wxT( "%.5f" ); break;
-    case EDA_UNITS::INCH:        format = is_eeschema ? wxT( "%.6f" ) : wxT( "%.8f" ); break;
-    case EDA_UNITS::DEGREES:     format = wxT( "%.4f" );                               break;
-    case EDA_UNITS::PS_PER_INCH: format = wxT( "%.4f" );                               break;
-    case EDA_UNITS::PS_PER_CM:   format = wxT( "%.3f" );                               break;
-    case EDA_UNITS::PS_PER_MM:   format = wxT( "%.3f" );                               break;
-    default:                     format = wxT( "%.10f" );                              break;
+    case EDA_UNITS::MILS: format = is_eeschema ? wxT( "%.3f" ) : wxT( "%.5f" ); break;
+    case EDA_UNITS::INCH: format = is_eeschema ? wxT( "%.6f" ) : wxT( "%.8f" ); break;
+    case EDA_UNITS::DEGREES: format = wxT( "%.4f" ); break;
+    case EDA_UNITS::PS_PER_INCH: format = wxT( "%.4f" ); break;
+    case EDA_UNITS::PS_PER_CM: format = wxT( "%.3f" ); break;
+    case EDA_UNITS::PS_PER_MM: format = wxT( "%.3f" ); break;
+    default: format = wxT( "%.10f" ); break;
     }
 
     wxString text;
@@ -379,7 +361,6 @@ wxString EDA_UNIT_UTILS::UI::StringFromValue( const EDA_IU_SCALE& aIuScale, EDA_
 }
 
 
-
 // A lower-precision (for readability) version of StringFromValue()
 wxString EDA_UNIT_UTILS::UI::MessageTextFromValue( const EDA_IU_SCALE& aIuScale, EDA_UNITS aUnits, int aValue,
                                                    bool aAddUnitLabel, EDA_DATA_TYPE aType )
@@ -389,8 +370,8 @@ wxString EDA_UNIT_UTILS::UI::MessageTextFromValue( const EDA_IU_SCALE& aIuScale,
 
 
 // A lower-precision (for readability) version of StringFromValue()
-wxString EDA_UNIT_UTILS::UI::MessageTextFromValue( const EDA_IU_SCALE& aIuScale, EDA_UNITS aUnits,
-                                                   long long int aValue, bool aAddUnitLabel, EDA_DATA_TYPE aType )
+wxString EDA_UNIT_UTILS::UI::MessageTextFromValue( const EDA_IU_SCALE& aIuScale, EDA_UNITS aUnits, long long int aValue,
+                                                   bool aAddUnitLabel, EDA_DATA_TYPE aType )
 {
     return MessageTextFromValue( aIuScale, aUnits, double( aValue ), aAddUnitLabel, aType );
 }
@@ -413,7 +394,7 @@ wxString EDA_UNIT_UTILS::UI::MessageTextFromValue( const EDA_IU_SCALE& aIuScale,
     const wxChar* format;
     double        value = aValue;
     bool          short_form = ( aIuScale.IU_PER_MM == SCH_IU_PER_MM )
-                                || ( aType == EDA_DATA_TYPE::VOLUME || aType == EDA_DATA_TYPE::AREA );
+                               || ( aType == EDA_DATA_TYPE::VOLUME || aType == EDA_DATA_TYPE::AREA );
 
     switch( aType )
     {
@@ -427,38 +408,31 @@ wxString EDA_UNIT_UTILS::UI::MessageTextFromValue( const EDA_IU_SCALE& aIuScale,
         // Fall through to continue computation
         KI_FALLTHROUGH;
 
-    case EDA_DATA_TYPE::DISTANCE:
-        value = ToUserUnit( aIuScale, aUnits, value );
-        break;
+    case EDA_DATA_TYPE::DISTANCE: value = ToUserUnit( aIuScale, aUnits, value ); break;
 
     case EDA_DATA_TYPE::UNITLESS:
-    case EDA_DATA_TYPE::ANGLE:
-        break;
+    case EDA_DATA_TYPE::ANGLE: break;
 
-    case EDA_DATA_TYPE::TIME:
-        value = ToUserUnit( aIuScale, aUnits, value );
-        break;
+    case EDA_DATA_TYPE::TIME: value = ToUserUnit( aIuScale, aUnits, value ); break;
 
-    case EDA_DATA_TYPE::LENGTH_DELAY:
-        value = ToUserUnit( aIuScale, aUnits, value );
-        break;
+    case EDA_DATA_TYPE::LENGTH_DELAY: value = ToUserUnit( aIuScale, aUnits, value ); break;
     }
 
     switch( aUnits )
     {
     default:
-    case EDA_UNITS::UM:          format = short_form ? wxT( "%.0f" ) : wxT( "%.1f" ); break;
-    case EDA_UNITS::MM:          format = short_form ? wxT( "%.3f" ) : wxT( "%.4f" ); break;
-    case EDA_UNITS::CM:          format = short_form ? wxT( "%.3f" ) : wxT( "%.5f" ); break;
-    case EDA_UNITS::MILS:        format = short_form ? wxT( "%.0f" ) : wxT( "%.2f" ); break;
-    case EDA_UNITS::INCH:        format = short_form ? wxT( "%.3f" ) : wxT( "%.4f" ); break;
-    case EDA_UNITS::DEGREES:     format = wxT( "%.3f" );                              break;
-    case EDA_UNITS::UNSCALED:    format = wxT( "%.0f" );                              break;
-    case EDA_UNITS::FS:          format = wxT( "%.4f" );                              break;
-    case EDA_UNITS::PS:          format = wxT( "%.2f" );                              break;
-    case EDA_UNITS::PS_PER_INCH: format = wxT( "%.2f" );                              break;
-    case EDA_UNITS::PS_PER_CM:   format = wxT( "%.2f" );                              break;
-    case EDA_UNITS::PS_PER_MM:   format = wxT( "%.2f" );                              break;
+    case EDA_UNITS::UM: format = short_form ? wxT( "%.0f" ) : wxT( "%.1f" ); break;
+    case EDA_UNITS::MM: format = short_form ? wxT( "%.3f" ) : wxT( "%.4f" ); break;
+    case EDA_UNITS::CM: format = short_form ? wxT( "%.3f" ) : wxT( "%.5f" ); break;
+    case EDA_UNITS::MILS: format = short_form ? wxT( "%.0f" ) : wxT( "%.2f" ); break;
+    case EDA_UNITS::INCH: format = short_form ? wxT( "%.3f" ) : wxT( "%.4f" ); break;
+    case EDA_UNITS::DEGREES: format = wxT( "%.3f" ); break;
+    case EDA_UNITS::UNSCALED: format = wxT( "%.0f" ); break;
+    case EDA_UNITS::FS: format = wxT( "%.4f" ); break;
+    case EDA_UNITS::PS: format = wxT( "%.2f" ); break;
+    case EDA_UNITS::PS_PER_INCH: format = wxT( "%.2f" ); break;
+    case EDA_UNITS::PS_PER_CM: format = wxT( "%.2f" ); break;
+    case EDA_UNITS::PS_PER_MM: format = wxT( "%.2f" ); break;
     }
 
     text.Printf( format, value );
@@ -536,20 +510,20 @@ double EDA_UNIT_UTILS::UI::FromUserUnit( const EDA_IU_SCALE& aIuScale, EDA_UNITS
 {
     switch( aUnits )
     {
-    case EDA_UNITS::UM:          return MM_TO_IU( aValue / 1000.0, aIuScale );
-    case EDA_UNITS::MM:          return MM_TO_IU( aValue, aIuScale );
-    case EDA_UNITS::CM:          return MM_TO_IU( aValue * 10, aIuScale );
-    case EDA_UNITS::MILS:        return MILS_TO_IU( aValue, aIuScale );
-    case EDA_UNITS::INCH:        return IN_TO_IU( aValue, aIuScale );
-    case EDA_UNITS::FS:          return PS_TO_IU( aValue / 1000.0, aIuScale );
-    case EDA_UNITS::PS:          return PS_TO_IU( aValue, aIuScale );
+    case EDA_UNITS::UM: return MM_TO_IU( aValue / 1000.0, aIuScale );
+    case EDA_UNITS::MM: return MM_TO_IU( aValue, aIuScale );
+    case EDA_UNITS::CM: return MM_TO_IU( aValue * 10, aIuScale );
+    case EDA_UNITS::MILS: return MILS_TO_IU( aValue, aIuScale );
+    case EDA_UNITS::INCH: return IN_TO_IU( aValue, aIuScale );
+    case EDA_UNITS::FS: return PS_TO_IU( aValue / 1000.0, aIuScale );
+    case EDA_UNITS::PS: return PS_TO_IU( aValue, aIuScale );
     case EDA_UNITS::PS_PER_INCH: return PS_PER_MM_TO_IU( aValue / 25.4, aIuScale );
-    case EDA_UNITS::PS_PER_CM:   return PS_PER_MM_TO_IU( aValue / 10, aIuScale );
-    case EDA_UNITS::PS_PER_MM:   return PS_PER_MM_TO_IU( aValue, aIuScale );
+    case EDA_UNITS::PS_PER_CM: return PS_PER_MM_TO_IU( aValue / 10, aIuScale );
+    case EDA_UNITS::PS_PER_MM: return PS_PER_MM_TO_IU( aValue, aIuScale );
     default:
     case EDA_UNITS::DEGREES:
     case EDA_UNITS::UNSCALED:
-    case EDA_UNITS::PERCENT:     return aValue;
+    case EDA_UNITS::PERCENT: return aValue;
     }
 }
 
@@ -575,8 +549,7 @@ double EDA_UNIT_UTILS::UI::DoubleValueFromString( const wxString& aTextValue )
     {
         wxChar ch = buf[brk_point];
 
-        if( !( ( ch >= '0' && ch <= '9' ) || ( ch == decimal_point ) || ( ch == '-' )
-               || ( ch == '+' ) ) )
+        if( !( ( ch >= '0' && ch <= '9' ) || ( ch == decimal_point ) || ( ch == '-' ) || ( ch == '+' ) ) )
         {
             break;
         }
@@ -599,8 +572,8 @@ double EDA_UNIT_UTILS::UI::DoubleValueFromString( const EDA_IU_SCALE& aIuScale, 
     // Acquire the 'right' decimal point separator
     const struct lconv* lc = localeconv();
 
-    wxChar      decimal_point = lc->decimal_point[0];
-    wxString    buf( aTextValue.Strip( wxString::both ) );
+    wxChar   decimal_point = lc->decimal_point[0];
+    wxString buf( aTextValue.Strip( wxString::both ) );
 
     // Convert any entered decimal point separators to the 'right' one
     buf.Replace( wxT( "." ), wxString( decimal_point, 1 ) );
@@ -613,7 +586,7 @@ double EDA_UNIT_UTILS::UI::DoubleValueFromString( const EDA_IU_SCALE& aIuScale, 
     {
         wxChar ch = buf[brk_point];
 
-        if( !( (ch >= '0' && ch <= '9') || (ch == decimal_point) || (ch == '-') || (ch == '+') ) )
+        if( !( ( ch >= '0' && ch <= '9' ) || ( ch == decimal_point ) || ( ch == '-' ) || ( ch == '+' ) ) )
             break;
 
         ++brk_point;
@@ -625,11 +598,8 @@ double EDA_UNIT_UTILS::UI::DoubleValueFromString( const EDA_IU_SCALE& aIuScale, 
     // Check the optional unit designator (2 ch significant)
     wxString unit( buf.Mid( brk_point ).Trim( false ).Left( 2 ).Lower() );
 
-    if( aUnits == EDA_UNITS::UM
-            || aUnits == EDA_UNITS::MM
-            || aUnits == EDA_UNITS::CM
-            || aUnits == EDA_UNITS::MILS
-            || aUnits == EDA_UNITS::INCH )
+    if( aUnits == EDA_UNITS::UM || aUnits == EDA_UNITS::MM || aUnits == EDA_UNITS::CM || aUnits == EDA_UNITS::MILS
+        || aUnits == EDA_UNITS::INCH )
     {
         //check for um, μm (µ is MICRO SIGN) and µm (µ is GREEK SMALL LETTER MU) for micrometre
         if( unit == wxT( "um" ) || unit == wxT( "\u00B5m" ) || unit == wxT( "\u03BCm" ) )
@@ -683,29 +653,18 @@ double EDA_UNIT_UTILS::UI::DoubleValueFromString( const EDA_IU_SCALE& aIuScale, 
 
     switch( aType )
     {
-    case EDA_DATA_TYPE::VOLUME:
-        dtmp = FromUserUnit( aIuScale, aUnits, dtmp );
-        KI_FALLTHROUGH;
+    case EDA_DATA_TYPE::VOLUME: dtmp = FromUserUnit( aIuScale, aUnits, dtmp ); KI_FALLTHROUGH;
 
-    case EDA_DATA_TYPE::AREA:
-        dtmp = FromUserUnit( aIuScale, aUnits, dtmp );
-        KI_FALLTHROUGH;
+    case EDA_DATA_TYPE::AREA: dtmp = FromUserUnit( aIuScale, aUnits, dtmp ); KI_FALLTHROUGH;
 
-    case EDA_DATA_TYPE::DISTANCE:
-        dtmp = FromUserUnit( aIuScale, aUnits, dtmp );
-        break;
+    case EDA_DATA_TYPE::DISTANCE: dtmp = FromUserUnit( aIuScale, aUnits, dtmp ); break;
 
     case EDA_DATA_TYPE::UNITLESS:
-    case EDA_DATA_TYPE::ANGLE:
-        break;
+    case EDA_DATA_TYPE::ANGLE: break;
 
-    case EDA_DATA_TYPE::TIME:
-        dtmp = FromUserUnit( aIuScale, aUnits, dtmp );
-        break;
+    case EDA_DATA_TYPE::TIME: dtmp = FromUserUnit( aIuScale, aUnits, dtmp ); break;
 
-    case EDA_DATA_TYPE::LENGTH_DELAY:
-        dtmp = FromUserUnit( aIuScale, aUnits, dtmp );
-        break;
+    case EDA_DATA_TYPE::LENGTH_DELAY: dtmp = FromUserUnit( aIuScale, aUnits, dtmp ); break;
     }
 
     return dtmp;
@@ -720,8 +679,8 @@ bool EDA_UNIT_UTILS::UI::DoubleValueFromString( const EDA_IU_SCALE& aIuScale, co
     // Acquire the 'right' decimal point separator
     const struct lconv* lc = localeconv();
 
-    wxChar      decimal_point = lc->decimal_point[0];
-    wxString    buf( aTextValue.Strip( wxString::both ) );
+    wxChar   decimal_point = lc->decimal_point[0];
+    wxString buf( aTextValue.Strip( wxString::both ) );
 
     // Convert any entered decimal point separators to the 'right' one
     buf.Replace( wxT( "." ), wxString( decimal_point, 1 ) );
@@ -734,7 +693,7 @@ bool EDA_UNIT_UTILS::UI::DoubleValueFromString( const EDA_IU_SCALE& aIuScale, co
     {
         wxChar ch = buf[brk_point];
 
-        if( !( (ch >= '0' && ch <= '9') || (ch == decimal_point) || (ch == '-') || (ch == '+') ) )
+        if( !( ( ch >= '0' && ch <= '9' ) || ( ch == decimal_point ) || ( ch == '-' ) || ( ch == '+' ) ) )
             break;
 
         ++brk_point;
@@ -748,7 +707,7 @@ bool EDA_UNIT_UTILS::UI::DoubleValueFromString( const EDA_IU_SCALE& aIuScale, co
 
     // Check the unit designator
     wxString  unit( buf.Mid( brk_point ).Strip( wxString::both ).Lower() );
-    EDA_UNITS units = EDA_UNITS::MM;    // Make gcc quiet
+    EDA_UNITS units = EDA_UNITS::MM; // Make gcc quiet
 
     //check for um, μm (µ is MICRO SIGN) and µm (µ is GREEK SMALL LETTER MU) for micrometre
     if( unit == wxT( "um" ) || unit == wxT( "\u00B5m" ) || unit == wxT( "\u03BCm" ) )

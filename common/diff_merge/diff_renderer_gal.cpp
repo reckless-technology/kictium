@@ -33,124 +33,126 @@ namespace KICAD_DIFF
 namespace
 {
 
-constexpr double FILL_ALPHA = 0.35;
+    constexpr double FILL_ALPHA = 0.35;
 
-// Zone deltas can blanket a large area, so they fill fainter than the bbox
-// rectangles to keep the board readable underneath.
-constexpr double POLYGON_FILL_ALPHA = 0.20;
+    // Zone deltas can blanket a large area, so they fill fainter than the bbox
+    // rectangles to keep the board readable underneath.
+    constexpr double POLYGON_FILL_ALPHA = 0.20;
 
-const KIGFX::COLOR4D HIDDEN_FILL( 0.5, 0.5, 0.5, 0.10 );
+    const KIGFX::COLOR4D HIDDEN_FILL( 0.5, 0.5, 0.5, 0.10 );
 
 
-/**
+    /**
  * Push one document geometry's shapes into a VIEW_OVERLAY. The two polygon
  * passes (every fill, then every stroke) come from the shared iterator so a
  * filled-and-stroked shape gets both and a later filled polygon does not cover
  * an earlier outline; without the stroke pass a filled poly with a non-zero
  * line width would silently lose its outline at the rendered scale.
  */
-class OVERLAY_GEOMETRY_SINK : public GEOMETRY_SINK
-{
-public:
-    explicit OVERLAY_GEOMETRY_SINK( KIGFX::VIEW_OVERLAY& aOverlay ) : m_overlay( aOverlay ) {}
-
-    void FillPolygon( const DOCUMENT_POLYGON& aPoly ) override
+    class OVERLAY_GEOMETRY_SINK : public GEOMETRY_SINK
     {
-        if( !aPoly.filled || aPoly.outline.size() < 3 )
-            return;
-
-        m_overlay.SetIsFill( true );
-        m_overlay.SetIsStroke( false );
-        m_overlay.SetFillColor( aPoly.color );
-
-        std::deque<VECTOR2D> pts;
-
-        for( const VECTOR2I& pt : aPoly.outline )
-            pts.emplace_back( pt.x, pt.y );
-
-        m_overlay.Polygon( pts );
-    }
-
-    void StrokePolygon( const DOCUMENT_POLYGON& aPoly ) override
-    {
-        // Skip stroke only when the shape is filled AND has no line width;
-        // a filled poly with a positive width still wants its outline.
-        if( aPoly.outline.size() < 2 || ( aPoly.filled && aPoly.lineWidth == 0 ) )
-            return;
-
-        m_overlay.SetIsFill( false );
-        m_overlay.SetIsStroke( true );
-        m_overlay.SetStrokeColor( aPoly.color );
-        m_overlay.SetLineWidth( static_cast<double>( aPoly.lineWidth ) );
-
-        for( std::size_t i = 0; i + 1 < aPoly.outline.size(); ++i )
+    public:
+        explicit OVERLAY_GEOMETRY_SINK( KIGFX::VIEW_OVERLAY& aOverlay ) :
+                m_overlay( aOverlay )
         {
-            m_overlay.Line( VECTOR2D( aPoly.outline[i].x,     aPoly.outline[i].y ),
-                            VECTOR2D( aPoly.outline[i + 1].x, aPoly.outline[i + 1].y ) );
         }
 
-        // Close the loop.
-        m_overlay.Line( VECTOR2D( aPoly.outline.back().x,  aPoly.outline.back().y ),
-                        VECTOR2D( aPoly.outline.front().x, aPoly.outline.front().y ) );
-    }
-
-    void DrawSegment( const DOCUMENT_SEGMENT& aSegment ) override
-    {
-        m_overlay.SetIsFill( false );
-        m_overlay.SetIsStroke( true );
-        m_overlay.SetStrokeColor( aSegment.color );
-
-        if( aSegment.width > 0 )
+        void FillPolygon( const DOCUMENT_POLYGON& aPoly ) override
         {
-            m_overlay.Segment( VECTOR2D( aSegment.start.x, aSegment.start.y ),
-                               VECTOR2D( aSegment.end.x, aSegment.end.y ),
-                               static_cast<double>( aSegment.width ) );
-        }
-        else
-        {
-            m_overlay.SetLineWidth( 0.0 );
-            m_overlay.Line( VECTOR2D( aSegment.start.x, aSegment.start.y ),
-                            VECTOR2D( aSegment.end.x, aSegment.end.y ) );
-        }
-    }
+            if( !aPoly.filled || aPoly.outline.size() < 3 )
+                return;
 
-    void DrawCircle( const DOCUMENT_CIRCLE& aCircle ) override
-    {
-        if( aCircle.filled )
-        {
             m_overlay.SetIsFill( true );
             m_overlay.SetIsStroke( false );
-            m_overlay.SetFillColor( aCircle.color );
+            m_overlay.SetFillColor( aPoly.color );
+
+            std::deque<VECTOR2D> pts;
+
+            for( const VECTOR2I& pt : aPoly.outline )
+                pts.emplace_back( pt.x, pt.y );
+
+            m_overlay.Polygon( pts );
         }
-        else
+
+        void StrokePolygon( const DOCUMENT_POLYGON& aPoly ) override
+        {
+            // Skip stroke only when the shape is filled AND has no line width;
+            // a filled poly with a positive width still wants its outline.
+            if( aPoly.outline.size() < 2 || ( aPoly.filled && aPoly.lineWidth == 0 ) )
+                return;
+
+            m_overlay.SetIsFill( false );
+            m_overlay.SetIsStroke( true );
+            m_overlay.SetStrokeColor( aPoly.color );
+            m_overlay.SetLineWidth( static_cast<double>( aPoly.lineWidth ) );
+
+            for( std::size_t i = 0; i + 1 < aPoly.outline.size(); ++i )
+            {
+                m_overlay.Line( VECTOR2D( aPoly.outline[i].x, aPoly.outline[i].y ),
+                                VECTOR2D( aPoly.outline[i + 1].x, aPoly.outline[i + 1].y ) );
+            }
+
+            // Close the loop.
+            m_overlay.Line( VECTOR2D( aPoly.outline.back().x, aPoly.outline.back().y ),
+                            VECTOR2D( aPoly.outline.front().x, aPoly.outline.front().y ) );
+        }
+
+        void DrawSegment( const DOCUMENT_SEGMENT& aSegment ) override
         {
             m_overlay.SetIsFill( false );
             m_overlay.SetIsStroke( true );
-            m_overlay.SetStrokeColor( aCircle.color );
-            m_overlay.SetLineWidth( static_cast<double>( aCircle.lineWidth ) );
+            m_overlay.SetStrokeColor( aSegment.color );
+
+            if( aSegment.width > 0 )
+            {
+                m_overlay.Segment( VECTOR2D( aSegment.start.x, aSegment.start.y ),
+                                   VECTOR2D( aSegment.end.x, aSegment.end.y ), static_cast<double>( aSegment.width ) );
+            }
+            else
+            {
+                m_overlay.SetLineWidth( 0.0 );
+                m_overlay.Line( VECTOR2D( aSegment.start.x, aSegment.start.y ),
+                                VECTOR2D( aSegment.end.x, aSegment.end.y ) );
+            }
         }
 
-        m_overlay.Circle( VECTOR2D( aCircle.center.x, aCircle.center.y ),
-                          static_cast<double>( aCircle.radius ) );
+        void DrawCircle( const DOCUMENT_CIRCLE& aCircle ) override
+        {
+            if( aCircle.filled )
+            {
+                m_overlay.SetIsFill( true );
+                m_overlay.SetIsStroke( false );
+                m_overlay.SetFillColor( aCircle.color );
+            }
+            else
+            {
+                m_overlay.SetIsFill( false );
+                m_overlay.SetIsStroke( true );
+                m_overlay.SetStrokeColor( aCircle.color );
+                m_overlay.SetLineWidth( static_cast<double>( aCircle.lineWidth ) );
+            }
+
+            m_overlay.Circle( VECTOR2D( aCircle.center.x, aCircle.center.y ), static_cast<double>( aCircle.radius ) );
+        }
+
+    private:
+        KIGFX::VIEW_OVERLAY& m_overlay;
+    };
+
+
+    void renderDocumentGeometry( KIGFX::VIEW_OVERLAY& aOverlay, const DOCUMENT_GEOMETRY& aGeometry )
+    {
+        OVERLAY_GEOMETRY_SINK sink( aOverlay );
+        IterateDocumentGeometry( aGeometry, sink );
     }
-
-private:
-    KIGFX::VIEW_OVERLAY& m_overlay;
-};
-
-
-void renderDocumentGeometry( KIGFX::VIEW_OVERLAY& aOverlay, const DOCUMENT_GEOMETRY& aGeometry )
-{
-    OVERLAY_GEOMETRY_SINK sink( aOverlay );
-    IterateDocumentGeometry( aGeometry, sink );
-}
 
 } // namespace
 
 
 void RenderSceneToOverlay( KIGFX::VIEW_OVERLAY& aOverlay, const DIFF_SCENE& aScene,
-                           const std::array<bool, CATEGORY_COUNT>& aVisible, const std::optional<KIID_PATH>& aHighlight [[maybe_unused]],
-                           const std::set<KIID_PATH>& aHidden )
+                           const std::array<bool, CATEGORY_COUNT>& aVisible,
+                           const std::optional<KIID_PATH>&         aHighlight [[maybe_unused]],
+                           const std::set<KIID_PATH>&              aHidden )
 {
     aOverlay.Clear();
 

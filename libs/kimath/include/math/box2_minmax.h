@@ -31,19 +31,39 @@
  */
 struct BOX2I_MINMAX
 {
-    BOX2I_MINMAX() : m_Left( 0 ), m_Top( 0 ), m_Right( 0 ), m_Bottom( 0 ) {}
-
-    BOX2I_MINMAX( int aLeft, int aTop, int aRight, int aBottom ) :
-            m_Left( aLeft ), m_Top( aTop ), m_Right( aRight ), m_Bottom( aBottom )
+    BOX2I_MINMAX() :
+            m_Left( 0 ),
+            m_Top( 0 ),
+            m_Right( 0 ),
+            m_Bottom( 0 )
     {
     }
 
-    BOX2I_MINMAX( const VECTOR2I& aPt ) : BOX2I_MINMAX( aPt.x, aPt.y ) {}
+    BOX2I_MINMAX( int aLeft, int aTop, int aRight, int aBottom ) :
+            m_Left( aLeft ),
+            m_Top( aTop ),
+            m_Right( aRight ),
+            m_Bottom( aBottom )
+    {
+    }
 
-    BOX2I_MINMAX( int aX, int aY ) : m_Left( aX ), m_Top( aY ), m_Right( aX ), m_Bottom( aY ) {}
+    BOX2I_MINMAX( const VECTOR2I& aPt ) :
+            BOX2I_MINMAX( aPt.x, aPt.y )
+    {
+    }
+
+    BOX2I_MINMAX( int aX, int aY ) :
+            m_Left( aX ),
+            m_Top( aY ),
+            m_Right( aX ),
+            m_Bottom( aY )
+    {
+    }
 
     BOX2I_MINMAX( const BOX2I& aBox ) :
-            m_Left( aBox.GetLeft() ), m_Top( aBox.GetTop() ), m_Right( aBox.GetRight() ),
+            m_Left( aBox.GetLeft() ),
+            m_Top( aBox.GetTop() ),
+            m_Right( aBox.GetRight() ),
             m_Bottom( aBox.GetBottom() )
     {
     }
@@ -62,9 +82,15 @@ struct BOX2I_MINMAX
                           VECTOR2L( int64_t( m_Right ) - m_Left, int64_t( m_Bottom ) - m_Top ) );
     }
 
-    BOX2I_MINMAX( const SHAPE_ARC& aArc ) : BOX2I_MINMAX( aArc.BBox() ) {}
+    BOX2I_MINMAX( const SHAPE_ARC& aArc ) :
+            BOX2I_MINMAX( aArc.BBox() )
+    {
+    }
 
-    BOX2I_MINMAX( const SEG& aSeg ) : BOX2I_MINMAX( aSeg.A, aSeg.B ) {}
+    BOX2I_MINMAX( const SEG& aSeg ) :
+            BOX2I_MINMAX( aSeg.A, aSeg.B )
+    {
+    }
 
     inline bool Intersects( const BOX2I_MINMAX& aOther ) const
     {

@@ -24,15 +24,16 @@
 
 NLOHMANN_JSON_SERIALIZE_ENUM( JOB_EXPORT_PCB_SVG::GEN_MODE,
                               {
-                                { JOB_EXPORT_PCB_SVG::GEN_MODE::MULTI, "multi" },   // intended gui behavior, first as default
-                                { JOB_EXPORT_PCB_SVG::GEN_MODE::SINGLE, "single" },
+                                      { JOB_EXPORT_PCB_SVG::GEN_MODE::MULTI,
+                                        "multi" }, // intended gui behavior, first as default
+                                      { JOB_EXPORT_PCB_SVG::GEN_MODE::SINGLE, "single" },
                               } )
 
 JOB_EXPORT_PCB_SVG::JOB_EXPORT_PCB_SVG() :
-    JOB_EXPORT_PCB_PLOT( JOB_EXPORT_PCB_PLOT::PLOT_FORMAT::SVG, "svg", false ),
-    m_fitPageToBoard( false ),
-    m_precision( SVG_PRECISION_DEFAULT ),
-    m_genMode( GEN_MODE::SINGLE )   // TODO change to MULTI for V10
+        JOB_EXPORT_PCB_PLOT( JOB_EXPORT_PCB_PLOT::PLOT_FORMAT::SVG, "svg", false ),
+        m_fitPageToBoard( false ),
+        m_precision( SVG_PRECISION_DEFAULT ),
+        m_genMode( GEN_MODE::SINGLE ) // TODO change to MULTI for V10
 {
     m_plotDrawingSheet = true;
 

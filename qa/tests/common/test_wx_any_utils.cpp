@@ -48,7 +48,7 @@
 enum class WX_ANY_TEST_ENUM
 {
     ALPHA = 0,
-    BETA  = 1,
+    BETA = 1,
     GAMMA = 2
 };
 
@@ -61,7 +61,7 @@ static struct WX_ANY_TEST_ENUM_DESC
     {
         ENUM_MAP<WX_ANY_TEST_ENUM>::Instance()
                 .Map( WX_ANY_TEST_ENUM::ALPHA, wxT( "ALPHA" ) )
-                .Map( WX_ANY_TEST_ENUM::BETA,  wxT( "BETA" ) )
+                .Map( WX_ANY_TEST_ENUM::BETA, wxT( "BETA" ) )
                 .Map( WX_ANY_TEST_ENUM::GAMMA, wxT( "GAMMA" ) );
     }
 } s_WX_ANY_TEST_ENUM_DESC;
@@ -221,8 +221,7 @@ struct ENUM_OWNER
 
 struct ENUM_TEST_FIXTURE
 {
-    PROPERTY_ENUM<ENUM_OWNER, WX_ANY_TEST_ENUM> prop{ wxT( "Value" ), &ENUM_OWNER::setValue,
-                                                      &ENUM_OWNER::getValue };
+    PROPERTY_ENUM<ENUM_OWNER, WX_ANY_TEST_ENUM> prop{ wxT( "Value" ), &ENUM_OWNER::setValue, &ENUM_OWNER::getValue };
 };
 
 } // namespace

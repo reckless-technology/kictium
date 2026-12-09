@@ -25,8 +25,7 @@
 #include <tool/tool_event.h>
 
 
-ARC_DRAW_MODE StartArcDrawMode( const TOOL_EVENT& aEvent, APP_SETTINGS_BASE* aSettings,
-                                SHAPE_DRAW_BEHAVIOR& aBehavior )
+ARC_DRAW_MODE StartArcDrawMode( const TOOL_EVENT& aEvent, APP_SETTINGS_BASE* aSettings, SHAPE_DRAW_BEHAVIOR& aBehavior )
 {
     ARC_DRAW_MODE mode = aSettings ? aSettings->m_ArcDrawMode : ARC_DRAW_MODE::CENTER_START_END;
 

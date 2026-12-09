@@ -24,7 +24,7 @@
 #include <sch_text.h>
 #include <sch_item.h>
 #include <sch_field.h>
-#include <sch_connection.h>   // for CONNECTION_TYPE
+#include <sch_connection.h> // for CONNECTION_TYPE
 
 class SCH_RULE_AREA;
 
@@ -39,32 +39,24 @@ class SPIN_STYLE
 public:
     enum SPIN : int
     {
-        LEFT   = 0,
-        UP     = 1,
-        RIGHT  = 2,
+        LEFT = 0,
+        UP = 1,
+        RIGHT = 2,
         BOTTOM = 3
     };
 
 
     SPIN_STYLE() = default;
-    constexpr SPIN_STYLE( SPIN aSpin ) : m_spin( aSpin )
+    constexpr SPIN_STYLE( SPIN aSpin ) :
+            m_spin( aSpin )
     {
     }
 
-    constexpr bool operator==( SPIN a ) const
-    {
-        return m_spin == a;
-    }
+    constexpr bool operator==( SPIN a ) const { return m_spin == a; }
 
-    constexpr bool operator!=( SPIN a ) const
-    {
-        return m_spin != a;
-    }
+    constexpr bool operator!=( SPIN a ) const { return m_spin != a; }
 
-    operator int() const
-    {
-        return static_cast<int>( m_spin );
-    }
+    operator int() const { return static_cast<int>( m_spin ); }
 
     SPIN Spin() const { return m_spin; }
 
@@ -113,18 +105,18 @@ enum LABEL_FLAG_SHAPE : unsigned int
  */
 enum LABEL_SHAPE : unsigned int
 {
-    LABEL_INPUT    = L_INPUT,
-    LABEL_OUTPUT   = L_OUTPUT,
-    LABEL_BIDI     = L_BIDI,
+    LABEL_INPUT = L_INPUT,
+    LABEL_OUTPUT = L_OUTPUT,
+    LABEL_BIDI = L_BIDI,
     LABEL_TRISTATE = L_TRISTATE,
-    LABEL_PASSIVE  = L_UNSPECIFIED
+    LABEL_PASSIVE = L_UNSPECIFIED
 };
 
 enum FLAG_SHAPE : unsigned int
 {
-    FLAG_DOT       = F_DOT,
-    FLAG_CIRCLE    = F_ROUND,
-    FLAG_DIAMOND   = F_DIAMOND,
+    FLAG_DOT = F_DOT,
+    FLAG_CIRCLE = F_ROUND,
+    FLAG_DIAMOND = F_DIAMOND,
     FLAG_RECTANGLE = F_RECTANGLE
 };
 
@@ -147,36 +139,30 @@ public:
     {
         switch( aItem->Type() )
         {
-        case SCH_LINE_T:
-            return aItem->GetLayer() == LAYER_WIRE || aItem->GetLayer() == LAYER_BUS;
+        case SCH_LINE_T: return aItem->GetLayer() == LAYER_WIRE || aItem->GetLayer() == LAYER_BUS;
 
-        case SCH_BUS_WIRE_ENTRY_T:
-            return true;
+        case SCH_BUS_WIRE_ENTRY_T: return true;
 
-        case SCH_SYMBOL_T:
-            return true;
+        case SCH_SYMBOL_T: return true;
 
         case SCH_LABEL_T:
         case SCH_GLOBAL_LABEL_T:
         case SCH_HIER_LABEL_T:
         case SCH_DIRECTIVE_LABEL_T:
-        case SCH_SHEET_PIN_T:
-            return true;
+        case SCH_SHEET_PIN_T: return true;
 
-        default:
-            return false;
+        default: return false;
         }
     }
 
-    bool HasConnectivityChanges( const SCH_ITEM* aItem,
-                                 const SCH_SHEET_PATH* aInstance = nullptr ) const override;
+    bool HasConnectivityChanges( const SCH_ITEM* aItem, const SCH_SHEET_PATH* aInstance = nullptr ) const override;
 
     // Type-specific versions for property manager
-    LABEL_SHAPE GetLabelShape() const        { return (LABEL_SHAPE) m_shape; }
+    LABEL_SHAPE GetLabelShape() const { return (LABEL_SHAPE) m_shape; }
     void        SetLabelShape( LABEL_SHAPE aShape );
 
-    LABEL_FLAG_SHAPE GetShape() const        { return m_shape; }
-    void SetShape( LABEL_FLAG_SHAPE aShape )
+    LABEL_FLAG_SHAPE GetShape() const { return m_shape; }
+    void             SetShape( LABEL_FLAG_SHAPE aShape )
     {
         // Set flags directly if a flag shape
         if( aShape >= F_FIRST )
@@ -205,10 +191,10 @@ public:
      */
     int GetNextFieldOrdinal() const;
 
-    virtual int GetMandatoryFieldCount() const        { return 0; }
+    virtual int GetMandatoryFieldCount() const { return 0; }
 
-    std::vector<SCH_FIELD>& GetFields()               { return m_fields; }
-    const std::vector<SCH_FIELD>& GetFields() const   { return m_fields; }
+    std::vector<SCH_FIELD>&       GetFields() { return m_fields; }
+    const std::vector<SCH_FIELD>& GetFields() const { return m_fields; }
 
     /**
      * Set multiple schematic fields.
@@ -245,8 +231,7 @@ public:
      * @param aPath is the sheet path to get the references from.
      * @param pages [out] Array of { pageNumber, pageName } pairs.
      */
-    void GetIntersheetRefs( const SCH_SHEET_PATH* aPath,
-                            std::vector<std::pair<wxString, wxString>>* pages );
+    void GetIntersheetRefs( const SCH_SHEET_PATH* aPath, std::vector<std::pair<wxString, wxString>>* pages );
 
     /**
      * Return the list of system text vars & fields for this label.
@@ -272,13 +257,12 @@ public:
             return GetText();
     }
 
-    bool HasCachedDriverName() const override;
+    bool            HasCachedDriverName() const override;
     const wxString& GetCachedDriverName() const override;
 
     void RunOnChildren( const std::function<void( SCH_ITEM* )>& aFunction, RECURSE_MODE aMode ) override;
 
-    INSPECT_RESULT Visit( INSPECTOR inspector, void* testData,
-                          const std::vector<KICAD_T>& scanTypes ) override;
+    INSPECT_RESULT Visit( INSPECTOR inspector, void* testData, const std::vector<KICAD_T>& scanTypes ) override;
 
     bool Matches( const EDA_SEARCH_DATA& aSearchData, void* aAuxData ) const override;
     bool Replace( const EDA_SEARCH_DATA& aSearchData, void* aAuxData ) override;
@@ -292,8 +276,8 @@ public:
      * @param aPoints A buffer to fill with polygon corners coordinates.
      * @param Pos Position of the shape, for texts and labels: do nothing.
      */
-    virtual void CreateGraphicShape( const RENDER_SETTINGS* aSettings [[maybe_unused]],
-                                     std::vector<VECTOR2I>& aPoints, const VECTOR2I& Pos [[maybe_unused]] ) const
+    virtual void CreateGraphicShape( const RENDER_SETTINGS* aSettings [[maybe_unused]], std::vector<VECTOR2I>& aPoints,
+                                     const VECTOR2I& Pos [[maybe_unused]] ) const
     {
         aPoints.clear();
     }
@@ -316,7 +300,7 @@ public:
 
     std::vector<VECTOR2I> GetConnectionPoints() const override;
 
-    void GetEndPoints( std::vector< DANGLING_END_ITEM >& aItemList ) override;
+    void GetEndPoints( std::vector<DANGLING_END_ITEM>& aItemList ) override;
 
     bool UpdateDanglingState( std::vector<DANGLING_END_ITEM>& aItemListByType,
                               std::vector<DANGLING_END_ITEM>& aItemListByPos,
@@ -329,8 +313,8 @@ public:
 
     void GetMsgPanelInfo( EDA_DRAW_FRAME* aFrame, std::vector<MSG_PANEL_ITEM>& aList ) override;
 
-    void Plot( PLOTTER* aPlotter, bool aBackground, const SCH_PLOT_OPTS& aPlotOpts,
-               int aUnit, int aBodyStyle, const VECTOR2I& aOffset, bool aDimmed ) override;
+    void Plot( PLOTTER* aPlotter, bool aBackground, const SCH_PLOT_OPTS& aPlotOpts, int aUnit, int aBodyStyle,
+               const VECTOR2I& aOffset, bool aDimmed ) override;
 
     /**
      * @brief autoRotateOnPlacement
@@ -360,17 +344,17 @@ protected:
     void cacheShownText() override;
 
 protected:
-    std::vector<SCH_FIELD>  m_fields;
+    std::vector<SCH_FIELD> m_fields;
 
-    LABEL_FLAG_SHAPE        m_shape;
+    LABEL_FLAG_SHAPE m_shape;
 
-    CONNECTION_TYPE         m_connectionType;
-    bool                    m_isDangling;
-    bool                    m_autoRotateOnPlacement;
+    CONNECTION_TYPE m_connectionType;
+    bool            m_isDangling;
+    bool            m_autoRotateOnPlacement;
 
-    mutable COLOR4D         m_lastResolvedColor;
+    mutable COLOR4D m_lastResolvedColor;
 
-    wxString                m_cached_driver_name;
+    wxString m_cached_driver_name;
 };
 
 
@@ -381,25 +365,16 @@ public:
 
     // Do not create a copy constructor.  The one generated by the compiler is adequate.
 
-    ~SCH_LABEL() { }
+    ~SCH_LABEL() {}
 
-    void Serialize( google::protobuf::Any &aContainer ) const override;
-    bool Deserialize( const google::protobuf::Any &aContainer ) override;
+    void Serialize( google::protobuf::Any& aContainer ) const override;
+    bool Deserialize( const google::protobuf::Any& aContainer ) override;
 
-    static inline bool ClassOf( const EDA_ITEM* aItem )
-    {
-        return aItem && SCH_LABEL_T == aItem->Type();
-    }
+    static inline bool ClassOf( const EDA_ITEM* aItem ) { return aItem && SCH_LABEL_T == aItem->Type(); }
 
-    wxString GetClass() const override
-    {
-        return wxT( "SCH_LABEL" );
-    }
+    wxString GetClass() const override { return wxT( "SCH_LABEL" ); }
 
-    wxString GetFriendlyName() const override
-    {
-        return _( "Label" );
-    }
+    wxString GetFriendlyName() const override { return _( "Label" ); }
 
     const BOX2I GetBodyBoundingBox( const RENDER_SETTINGS* aSettings ) const override;
 
@@ -411,23 +386,14 @@ public:
 
     bool IsReplaceable() const override { return true; }
 
-    EDA_ITEM* Clone() const override
-    {
-        return new SCH_LABEL( *this );
-    }
+    EDA_ITEM* Clone() const override { return new SCH_LABEL( *this ); }
 
-    bool IsPointClickableAnchor( const VECTOR2I& aPos ) const override
-    {
-        return m_isDangling && GetPosition() == aPos;
-    }
+    bool IsPointClickableAnchor( const VECTOR2I& aPos ) const override { return m_isDangling && GetPosition() == aPos; }
 
     bool AutoRotateOnPlacementSupported() const override { return false; }
 
 private:
-    bool doIsConnected( const VECTOR2I& aPosition ) const override
-    {
-        return EDA_TEXT::GetTextPos() == aPosition;
-    }
+    bool doIsConnected( const VECTOR2I& aPosition ) const override { return EDA_TEXT::GetTextPos() == aPosition; }
 };
 
 
@@ -440,41 +406,28 @@ public:
 
     ~SCH_DIRECTIVE_LABEL() override;
 
-    void Serialize( google::protobuf::Any &aContainer ) const override;
-    bool Deserialize( const google::protobuf::Any &aContainer ) override;
+    void Serialize( google::protobuf::Any& aContainer ) const override;
+    bool Deserialize( const google::protobuf::Any& aContainer ) override;
 
-    static inline bool ClassOf( const EDA_ITEM* aItem )
-    {
-        return aItem && SCH_DIRECTIVE_LABEL_T == aItem->Type();
-    }
+    static inline bool ClassOf( const EDA_ITEM* aItem ) { return aItem && SCH_DIRECTIVE_LABEL_T == aItem->Type(); }
 
-    wxString GetClass() const override
-    {
-        return wxT( "SCH_DIRECTIVE_LABEL" );
-    }
+    wxString GetClass() const override { return wxT( "SCH_DIRECTIVE_LABEL" ); }
 
-    wxString GetFriendlyName() const override
-    {
-        return _( "Directive Label" );
-    }
+    wxString GetFriendlyName() const override { return _( "Directive Label" ); }
 
-    EDA_ITEM* Clone() const override
-    {
-        return new SCH_DIRECTIVE_LABEL( *this );
-    }
+    EDA_ITEM* Clone() const override { return new SCH_DIRECTIVE_LABEL( *this ); }
 
     void swapData( SCH_ITEM* aItem ) override;
 
-    FLAG_SHAPE GetFlagShape() const          { return (FLAG_SHAPE) m_shape; }
-    void SetFlagShape( FLAG_SHAPE aShape )   { m_shape = (LABEL_FLAG_SHAPE) aShape; }
+    FLAG_SHAPE GetFlagShape() const { return (FLAG_SHAPE) m_shape; }
+    void       SetFlagShape( FLAG_SHAPE aShape ) { m_shape = (LABEL_FLAG_SHAPE) aShape; }
 
-    int GetPinLength() const         { return m_pinLength; }
+    int  GetPinLength() const { return m_pinLength; }
     void SetPinLength( int aLength ) { m_pinLength = aLength; }
 
     int GetPenWidth() const override;
 
-    void CreateGraphicShape( const RENDER_SETTINGS* aSettings,
-                             std::vector<VECTOR2I>& aPoints,
+    void CreateGraphicShape( const RENDER_SETTINGS* aSettings, std::vector<VECTOR2I>& aPoints,
                              const VECTOR2I& aPos ) const override;
 
     void AutoplaceFields( SCH_SCREEN* aScreen, AUTOPLACE_ALGO aAlgo ) override;
@@ -510,8 +463,8 @@ public:
     bool operator==( const SCH_ITEM& aOther ) const override;
 
 private:
-    int       m_pinLength;
-    int       m_symbolSize;
+    int m_pinLength;
+    int m_symbolSize;
 
     /// Cache of any rule areas with borders which this label connects to.
     std::unordered_set<SCH_RULE_AREA*> m_connected_rule_areas;
@@ -521,35 +474,22 @@ private:
 class SCH_GLOBALLABEL : public SCH_LABEL_BASE
 {
 public:
-    SCH_GLOBALLABEL( const VECTOR2I& aPos = VECTOR2I( 0, 0 ),
-                     const wxString& aText = wxEmptyString );
+    SCH_GLOBALLABEL( const VECTOR2I& aPos = VECTOR2I( 0, 0 ), const wxString& aText = wxEmptyString );
 
     SCH_GLOBALLABEL( const SCH_GLOBALLABEL& aGlobalLabel );
 
-    ~SCH_GLOBALLABEL() { }
+    ~SCH_GLOBALLABEL() {}
 
-    void Serialize( google::protobuf::Any &aContainer ) const override;
-    bool Deserialize( const google::protobuf::Any &aContainer ) override;
+    void Serialize( google::protobuf::Any& aContainer ) const override;
+    bool Deserialize( const google::protobuf::Any& aContainer ) override;
 
-    static inline bool ClassOf( const EDA_ITEM* aItem )
-    {
-        return aItem && SCH_GLOBAL_LABEL_T == aItem->Type();
-    }
+    static inline bool ClassOf( const EDA_ITEM* aItem ) { return aItem && SCH_GLOBAL_LABEL_T == aItem->Type(); }
 
-    wxString GetClass() const override
-    {
-        return wxT( "SCH_GLOBALLABEL" );
-    }
+    wxString GetClass() const override { return wxT( "SCH_GLOBALLABEL" ); }
 
-    wxString GetFriendlyName() const override
-    {
-        return _( "Global Label" );
-    }
+    wxString GetFriendlyName() const override { return _( "Global Label" ); }
 
-    EDA_ITEM* Clone() const override
-    {
-        return new SCH_GLOBALLABEL( *this );
-    }
+    EDA_ITEM* Clone() const override { return new SCH_GLOBALLABEL( *this ); }
 
     int GetMandatoryFieldCount() const override { return 1; }
 
@@ -557,15 +497,14 @@ public:
      * Return a mandatory field in this label.  The const version will return nullptr if the
      * field doesn't exist; the non-const version will create it.
      */
-    SCH_FIELD* GetField( FIELD_T aFieldType );
+    SCH_FIELD*       GetField( FIELD_T aFieldType );
     const SCH_FIELD* GetField( FIELD_T aFieldNdx ) const;
 
     void SetSpinStyle( SPIN_STYLE aSpinStyle ) override;
 
     VECTOR2I GetSchematicTextOffset( const RENDER_SETTINGS* aSettings ) const override;
 
-    void CreateGraphicShape( const RENDER_SETTINGS* aRenderSettings,
-                             std::vector<VECTOR2I>& aPoints,
+    void CreateGraphicShape( const RENDER_SETTINGS* aRenderSettings, std::vector<VECTOR2I>& aPoints,
                              const VECTOR2I& aPos ) const override;
 
     bool ResolveTextVar( const SCH_SHEET_PATH* aPath, wxString* token, int aDepth ) const override;
@@ -578,18 +517,12 @@ public:
 
     BITMAPS GetMenuImage() const override;
 
-    bool IsPointClickableAnchor( const VECTOR2I& aPos ) const override
-    {
-        return m_isDangling && GetPosition() == aPos;
-    }
+    bool IsPointClickableAnchor( const VECTOR2I& aPos ) const override { return m_isDangling && GetPosition() == aPos; }
 
     bool AutoRotateOnPlacementSupported() const override { return true; }
 
 private:
-    bool doIsConnected( const VECTOR2I& aPosition ) const override
-    {
-        return EDA_TEXT::GetTextPos() == aPosition;
-    }
+    bool doIsConnected( const VECTOR2I& aPosition ) const override { return EDA_TEXT::GetTextPos() == aPosition; }
 };
 
 
@@ -603,23 +536,14 @@ public:
 
     ~SCH_HIERLABEL() override = default;
 
-    void Serialize( google::protobuf::Any &aContainer ) const override;
-    bool Deserialize( const google::protobuf::Any &aContainer ) override;
+    void Serialize( google::protobuf::Any& aContainer ) const override;
+    bool Deserialize( const google::protobuf::Any& aContainer ) override;
 
-    static inline bool ClassOf( const EDA_ITEM* aItem )
-    {
-        return aItem && SCH_HIER_LABEL_T == aItem->Type();
-    }
+    static inline bool ClassOf( const EDA_ITEM* aItem ) { return aItem && SCH_HIER_LABEL_T == aItem->Type(); }
 
-    wxString GetFriendlyName() const override
-    {
-        return _( "Hierarchical Label" );
-    }
+    wxString GetFriendlyName() const override { return _( "Hierarchical Label" ); }
 
-    wxString GetClass() const override
-    {
-        return wxT( "SCH_HIERLABEL" );
-    }
+    wxString GetClass() const override { return wxT( "SCH_HIERLABEL" ); }
 
     void SetSpinStyle( SPIN_STYLE aSpinStyle ) override;
 
@@ -627,8 +551,8 @@ public:
 
     void CreateGraphicShape( const RENDER_SETTINGS* aSettings, std::vector<VECTOR2I>& aPoints,
                              const VECTOR2I& aPos ) const override;
-    void CreateGraphicShape( const RENDER_SETTINGS* aSettings, std::vector<VECTOR2I>& aPoints,
-                             const VECTOR2I& aPos, LABEL_FLAG_SHAPE aShape ) const;
+    void CreateGraphicShape( const RENDER_SETTINGS* aSettings, std::vector<VECTOR2I>& aPoints, const VECTOR2I& aPos,
+                             LABEL_FLAG_SHAPE aShape ) const;
 
     const BOX2I GetBodyBoundingBox( const RENDER_SETTINGS* aSettings ) const override;
 
@@ -638,23 +562,14 @@ public:
 
     BITMAPS GetMenuImage() const override;
 
-    EDA_ITEM* Clone() const override
-    {
-        return new SCH_HIERLABEL( *this );
-    }
+    EDA_ITEM* Clone() const override { return new SCH_HIERLABEL( *this ); }
 
-    bool IsPointClickableAnchor( const VECTOR2I& aPos ) const override
-    {
-        return m_isDangling && GetPosition() == aPos;
-    }
+    bool IsPointClickableAnchor( const VECTOR2I& aPos ) const override { return m_isDangling && GetPosition() == aPos; }
 
     bool AutoRotateOnPlacementSupported() const override { return true; }
 
 private:
-    bool doIsConnected( const VECTOR2I& aPosition ) const override
-    {
-        return EDA_TEXT::GetTextPos() == aPosition;
-    }
+    bool doIsConnected( const VECTOR2I& aPosition ) const override { return EDA_TEXT::GetTextPos() == aPosition; }
 };
 
 #endif /* SCH_LABEL_H */

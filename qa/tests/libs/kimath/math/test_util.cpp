@@ -115,8 +115,8 @@ BOOST_AUTO_TEST_CASE( test_rescale_int64 )
         int64_t  calculated = rescale( entry.m_numerator, entry.m_value, entry.m_denominator );
         wxString msg;
 
-        msg << "rescale<int64_t>( " << entry.m_numerator << ", " << entry.m_value << ", "
-            << entry.m_denominator << " ) failed. ";
+        msg << "rescale<int64_t>( " << entry.m_numerator << ", " << entry.m_value << ", " << entry.m_denominator
+            << " ) failed. ";
         msg << "\nExpected: " << entry.m_result;
         msg << "\nGot: " << calculated;
 

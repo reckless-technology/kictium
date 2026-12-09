@@ -51,7 +51,7 @@ public:
     void InstallStandardLibrary( const std::string& aRootUrl );
 
 private:
-    mutable std::mutex                m_mutex;
-    std::map<std::string, RESPONSE>   m_responses;
-    std::vector<std::string>          m_requests;
+    mutable std::mutex              m_mutex;
+    std::map<std::string, RESPONSE> m_responses;
+    std::vector<std::string>        m_requests;
 };

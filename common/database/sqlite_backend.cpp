@@ -179,9 +179,8 @@ FILE_ID fileIdOf( const std::string& aPath )
     FILE_ID id;
 
 #ifdef _WIN32
-    HANDLE file = CreateFileW( pathFromUtf8( aPath ).c_str(), 0,
-                               FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING,
-                               FILE_FLAG_BACKUP_SEMANTICS, nullptr );
+    HANDLE file = CreateFileW( pathFromUtf8( aPath ).c_str(), 0, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+                               nullptr, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, nullptr );
 
     if( file == INVALID_HANDLE_VALUE )
         return id;
@@ -257,7 +256,12 @@ struct SQLITE_DB
         {
             try
             {
-                std::thread( [h = handle]() { closeHandle( h ); } ).detach();
+                std::thread(
+                        [h = handle]()
+                        {
+                            closeHandle( h );
+                        } )
+                        .detach();
                 handle = nullptr;
                 return;
             }
@@ -501,9 +505,9 @@ int typeCode( const std::string& aDeclared )
                     } );
 
     auto has = [&]( const char* aPart )
-               {
-                   return upper.find( aPart ) != std::string::npos;
-               };
+    {
+        return upper.find( aPart ) != std::string::npos;
+    };
 
     if( has( "INT" ) )
         return 4; // SQL_INTEGER
@@ -568,7 +572,7 @@ CATALOG_RESULT listTables( SQLITE_DB& aConn )
 
     {
         STATEMENT list( db, "SELECT name FROM sqlite_master WHERE type IN ('table', 'view') "
-                             "AND name NOT LIKE 'sqlite\\_%' ESCAPE '\\' ORDER BY name" );
+                            "AND name NOT LIKE 'sqlite\\_%' ESCAPE '\\' ORDER BY name" );
 
         if( !list.Ok() )
         {
@@ -610,7 +614,7 @@ CATALOG_RESULT describeTable( SQLITE_DB& aConn, const std::string& aTable )
     // Scoped so the lookup statement is finalized before the snapshot commits
     {
         STATEMENT find( db, "SELECT name FROM sqlite_master WHERE type IN ('table', 'view') "
-                             "AND name = ?1 COLLATE NOCASE" );
+                            "AND name = ?1 COLLATE NOCASE" );
 
         if( !find.Ok() )
         {
@@ -683,8 +687,8 @@ std::string SQLITE_BACKEND::FileUri( const std::string& aPath, bool aWindowsPath
     std::string path = DB_WORKER_THREAD::NormalizePath( aPath, aWindowsPath );
 
     const bool unc = aWindowsPath && path.rfind( "//", 0 ) == 0;
-    const bool drive = aWindowsPath && path.size() >= 2 && path[1] == ':'
-                       && std::isalpha( static_cast<unsigned char>( path[0] ) );
+    const bool drive =
+            aWindowsPath && path.size() >= 2 && path[1] == ':' && std::isalpha( static_cast<unsigned char>( path[0] ) );
 
     // Extra leading slashes name the same root on Unix, and would otherwise read as an authority
     if( !aWindowsPath )
@@ -732,30 +736,28 @@ bool SQLITE_BACKEND::IsUncPath( const std::string& aPath )
 
 bool SQLITE_BACKEND::IsRemoteFuseMount( const std::string& aMountInfo, const std::string& aPath )
 {
-    static const char* remote[] = { "sshfs",    "rclone",
-                                    "s3fs",     "gcsfuse",
-                                    "smbnetfs", "google-drive-ocamlfuse",
+    static const char* remote[] = { "sshfs",     "rclone", "s3fs", "gcsfuse", "smbnetfs", "google-drive-ocamlfuse",
                                     "gvfsd-fuse" };
 
     auto unescape = []( const std::string& aField )
-                    {
-                        std::string result;
+    {
+        std::string result;
 
-                        for( size_t i = 0; i < aField.size(); ++i )
-                        {
-                            if( aField[i] == '\\' && i + 3 < aField.size() && std::isdigit( aField[i + 1] ) )
-                            {
-                                result += static_cast<char>( std::stoi( aField.substr( i + 1, 3 ), nullptr, 8 ) );
-                                i += 3;
-                            }
-                            else
-                            {
-                                result += aField[i];
-                            }
-                        }
+        for( size_t i = 0; i < aField.size(); ++i )
+        {
+            if( aField[i] == '\\' && i + 3 < aField.size() && std::isdigit( aField[i + 1] ) )
+            {
+                result += static_cast<char>( std::stoi( aField.substr( i + 1, 3 ), nullptr, 8 ) );
+                i += 3;
+            }
+            else
+            {
+                result += aField[i];
+            }
+        }
 
-                        return result;
-                    };
+        return result;
+    };
 
     size_t      bestLength = 0;
     bool        found = false;
@@ -987,8 +989,7 @@ static std::string describeFailure( const std::string& aPath, const CALL_RESULT&
 
     switch( aResult.failure )
     {
-    case DB_FAILURE::FILE_NOT_FOUND:
-        return utf8( wxString::Format( _( "database file %s was not found" ), path ) );
+    case DB_FAILURE::FILE_NOT_FOUND: return utf8( wxString::Format( _( "database file %s was not found" ), path ) );
 
     case DB_FAILURE::FILE_IN_USE:
         return utf8( wxString::Format( _( "database file %s is locked by another program (%s)" ), path,
@@ -1206,8 +1207,8 @@ std::optional<DB_TABLE_INFO> SQLITE_BACKEND::DescribeTable( const std::string& a
 }
 
 
-bool SQLITE_BACKEND::ReadTable( const DB_TABLE_INFO& aTable, const std::vector<std::string>& aColumns,
-                                size_t aMaxRows, std::vector<std::string>& aLabels, const DB_ROW_SINK& aSink )
+bool SQLITE_BACKEND::ReadTable( const DB_TABLE_INFO& aTable, const std::vector<std::string>& aColumns, size_t aMaxRows,
+                                std::vector<std::string>& aLabels, const DB_ROW_SINK& aSink )
 {
     aLabels.clear();
     m_lastError.clear();

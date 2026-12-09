@@ -42,7 +42,7 @@ struct DefaultLayoutFixture
         DS_DATA_MODEL::GetTheInstance().SetDefaultLayout();
     }
 };
-}
+} // namespace
 
 
 BOOST_FIXTURE_TEST_SUITE( DrawingSheetReactive, DefaultLayoutFixture )
@@ -54,8 +54,8 @@ BOOST_AUTO_TEST_CASE( CollectKeysFindsTitleBlockSources )
     // COMMENT[1..9], ISSUE_DATE, COMPANY, etc. — the set is defined by the
     // drawing sheet parser. Collect them and confirm several well-known ones
     // are present.
-    PAGE_INFO    page;
-    TITLE_BLOCK  tb;
+    PAGE_INFO   page;
+    TITLE_BLOCK tb;
 
     DS_PROXY_VIEW_ITEM proxy( unityScale, &page, nullptr, &tb, nullptr );
 
@@ -65,7 +65,9 @@ BOOST_AUTO_TEST_CASE( CollectKeysFindsTitleBlockSources )
     {
         return std::any_of( keys.begin(), keys.end(),
                             [&]( const TEXT_VAR_REF_KEY& key )
-                            { return key.kind == k && key.primary == primary; } );
+                            {
+                                return key.kind == k && key.primary == primary;
+                            } );
     };
 
     // The default drawing sheet always surfaces at least these tokens.
@@ -77,8 +79,8 @@ BOOST_AUTO_TEST_CASE( CollectKeysFindsTitleBlockSources )
 
 BOOST_AUTO_TEST_CASE( AttachRegistersProxyAsDependent )
 {
-    PAGE_INFO    page;
-    TITLE_BLOCK  tb;
+    PAGE_INFO   page;
+    TITLE_BLOCK tb;
 
     TEXT_VAR_TRACKER tracker;
 
@@ -88,22 +90,18 @@ BOOST_AUTO_TEST_CASE( AttachRegistersProxyAsDependent )
 
         // The proxy should be registered as a dependent on every title-block key
         // its template references.
-        BOOST_CHECK(
-                tracker.Index().DependentCount(
-                        TEXT_VAR_REF_KEY::FromToken( wxT( "REVISION" ) ) ) > 0u );
-        BOOST_CHECK(
-                tracker.Index().DependentCount(
-                        TEXT_VAR_REF_KEY::FromToken( wxT( "TITLE" ) ) ) > 0u );
+        BOOST_CHECK( tracker.Index().DependentCount( TEXT_VAR_REF_KEY::FromToken( wxT( "REVISION" ) ) ) > 0u );
+        BOOST_CHECK( tracker.Index().DependentCount( TEXT_VAR_REF_KEY::FromToken( wxT( "TITLE" ) ) ) > 0u );
     }
 }
 
 
 BOOST_AUTO_TEST_CASE( InvalidationReachesProxyViaListener )
 {
-    PAGE_INFO    page;
-    TITLE_BLOCK  tb;
+    PAGE_INFO   page;
+    TITLE_BLOCK tb;
 
-    TEXT_VAR_TRACKER   tracker;
+    TEXT_VAR_TRACKER tracker;
 
     {
         DS_PROXY_VIEW_ITEM proxy( unityScale, &page, nullptr, &tb, nullptr );
@@ -129,29 +127,24 @@ BOOST_AUTO_TEST_CASE( InvalidationReachesProxyViaListener )
 
 BOOST_AUTO_TEST_CASE( DetachUnregistersProxy )
 {
-    PAGE_INFO    page;
-    TITLE_BLOCK  tb;
+    PAGE_INFO   page;
+    TITLE_BLOCK tb;
 
     DS_PROXY_VIEW_ITEM proxy( unityScale, &page, nullptr, &tb, nullptr );
     TEXT_VAR_TRACKER   tracker;
 
     proxy.AttachToTracker( &tracker );
-    BOOST_CHECK(
-            tracker.Index().DependentCount(
-                    TEXT_VAR_REF_KEY::FromToken( wxT( "REVISION" ) ) ) > 0u );
+    BOOST_CHECK( tracker.Index().DependentCount( TEXT_VAR_REF_KEY::FromToken( wxT( "REVISION" ) ) ) > 0u );
 
     proxy.AttachToTracker( nullptr );
-    BOOST_CHECK_EQUAL(
-            tracker.Index().DependentCount(
-                    TEXT_VAR_REF_KEY::FromToken( wxT( "REVISION" ) ) ),
-            0u );
+    BOOST_CHECK_EQUAL( tracker.Index().DependentCount( TEXT_VAR_REF_KEY::FromToken( wxT( "REVISION" ) ) ), 0u );
 }
 
 
 BOOST_AUTO_TEST_CASE( DestructorAutoUnregisters )
 {
-    PAGE_INFO    page;
-    TITLE_BLOCK  tb;
+    PAGE_INFO   page;
+    TITLE_BLOCK tb;
 
     TEXT_VAR_TRACKER tracker;
 
@@ -290,16 +283,13 @@ BOOST_AUTO_TEST_CASE( RepeatedLabelStepsPastNonAsciiCharacters, *boost::unit_tes
     // A non-ASCII character in the label used to hang the incrementer, so the draw list never
     // finished building (#25299). U+3042 is hiragana A, U+FF11 a full-width one
     const std::vector<wxString> mixed = repeatTexts( wxString( L"1あ" ), 3, 1 );
-    const std::vector<wxString> expMixed = { wxString( L"1あ" ), wxString( L"2あ" ),
-                                             wxString( L"3あ" ) };
+    const std::vector<wxString> expMixed = { wxString( L"1あ" ), wxString( L"2あ" ), wxString( L"3あ" ) };
     BOOST_CHECK_EQUAL_COLLECTIONS( mixed.begin(), mixed.end(), expMixed.begin(), expMixed.end() );
 
     // Full-width digits have no ASCII part to step, so every copy keeps the base label
     const std::vector<wxString> fullWidth = repeatTexts( wxString( L"１" ), 3, 1 );
-    const std::vector<wxString> expFullWidth = { wxString( L"１" ), wxString( L"１" ),
-                                                 wxString( L"１" ) };
-    BOOST_CHECK_EQUAL_COLLECTIONS( fullWidth.begin(), fullWidth.end(), expFullWidth.begin(),
-                                   expFullWidth.end() );
+    const std::vector<wxString> expFullWidth = { wxString( L"１" ), wxString( L"１" ), wxString( L"１" ) };
+    BOOST_CHECK_EQUAL_COLLECTIONS( fullWidth.begin(), fullWidth.end(), expFullWidth.begin(), expFullWidth.end() );
 }
 
 

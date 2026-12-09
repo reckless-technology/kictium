@@ -121,8 +121,8 @@ void KEY_SEQUENCE_POPUP_LAYOUT::Draw( wxDC& dc, int aHoveredRow, const KEY_SEQUE
     const wxColour& background = aColors.m_background;
     const wxColour& text = aColors.m_text;
     const wxColour& dimmed = aColors.m_dimmed;
-    wxSize   size = dc.GetSize();
-    wxFont   bold = m_font.Bold();
+    wxSize          size = dc.GetSize();
+    wxFont          bold = m_font.Bold();
 
     dc.SetBackground( wxBrush( background ) );
     dc.Clear();

@@ -38,8 +38,8 @@ public:
     GRID_CELL_LAYER_RENDERER( PCB_BASE_FRAME* aFrame );
     ~GRID_CELL_LAYER_RENDERER() override;
 
-    void Draw( wxGrid& aGrid, wxGridCellAttr& aAttr, wxDC& aDC,
-               const wxRect& aRect, int aRow, int aCol, bool isSelected ) override;
+    void Draw( wxGrid& aGrid, wxGridCellAttr& aAttr, wxDC& aDC, const wxRect& aRect, int aRow, int aCol,
+               bool isSelected ) override;
 
 private:
     PCB_BASE_FRAME* m_frame;
@@ -54,18 +54,17 @@ private:
 class GRID_CELL_LAYER_SELECTOR : public wxGridCellEditor
 {
 public:
-    GRID_CELL_LAYER_SELECTOR( PCB_BASE_FRAME* aFrame, const LSET& forbiddenLayers,
-                              bool aShowNonActivated = false );
+    GRID_CELL_LAYER_SELECTOR( PCB_BASE_FRAME* aFrame, const LSET& forbiddenLayers, bool aShowNonActivated = false );
 
     wxGridCellEditor* Clone() const override;
-    void Create( wxWindow* aParent, wxWindowID aId, wxEvtHandler* aEventHandler ) override;
+    void              Create( wxWindow* aParent, wxWindowID aId, wxEvtHandler* aEventHandler ) override;
 
     wxString GetValue() const override;
 
     void SetSize( const wxRect& aRect ) override;
 
     void BeginEdit( int aRow, int aCol, wxGrid* aGrid ) override;
-    bool EndEdit( int , int , const wxGrid* , const wxString& , wxString *newval ) override;
+    bool EndEdit( int, int, const wxGrid*, const wxString&, wxString* newval ) override;
     void ApplyEdit( int aRow, int aCol, wxGrid* aGrid ) override;
     void Reset() override;
 
@@ -74,10 +73,7 @@ protected:
     void onComboDropDown( wxCommandEvent& aEvent );
     void onComboCloseUp( wxCommandEvent& aEvent );
 
-    PCB_LAYER_BOX_SELECTOR* LayerBox() const
-    {
-        return static_cast<PCB_LAYER_BOX_SELECTOR*>( m_control );
-    }
+    PCB_LAYER_BOX_SELECTOR* LayerBox() const { return static_cast<PCB_LAYER_BOX_SELECTOR*>( m_control ); }
 
     PCB_BASE_FRAME* m_frame;
     LSET            m_mask;
@@ -87,4 +83,4 @@ protected:
     wxDECLARE_NO_COPY_CLASS( GRID_CELL_LAYER_SELECTOR );
 };
 
-#endif  // GRID_LAYER_BOX_HELPERS_H
+#endif // GRID_LAYER_BOX_HELPERS_H

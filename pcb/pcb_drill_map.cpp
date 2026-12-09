@@ -161,8 +161,8 @@ bool PCB_DRILL_MAP::HitTest( const VECTOR2I& aPosition, int aAccuracy ) const
 
     // Only the marks are clickable. The bounding box spans the whole board, so treating it as
     // the hit area would make the map answer for every click on the design.
-    const VECTOR2I  where = aPosition - m_offset;
-    const int       reach = GetSymbolExtent() / 2 + aAccuracy;
+    const VECTOR2I                                  where = aPosition - m_offset;
+    const int                                       reach = GetSymbolExtent() / 2 + aAccuracy;
     const std::shared_ptr<const DRILL_SYMBOL_CACHE> cache = board->DrillSymbolCache();
 
     for( const auto& [itemId, entries] : cache->m_ByItem )
@@ -172,8 +172,7 @@ bool PCB_DRILL_MAP::HitTest( const VECTOR2I& aPosition, int aAccuracy ) const
             if( !m_allSpans && !( entry.m_Span == m_span ) )
                 continue;
 
-            if( std::abs( entry.m_Position.x - where.x ) <= reach
-                && std::abs( entry.m_Position.y - where.y ) <= reach )
+            if( std::abs( entry.m_Position.x - where.x ) <= reach && std::abs( entry.m_Position.y - where.y ) <= reach )
             {
                 return true;
             }
@@ -206,7 +205,8 @@ std::vector<int> PCB_DRILL_MAP::ViewGetLayers() const
 }
 
 
-wxString PCB_DRILL_MAP::GetItemDescription( UNITS_PROVIDER* aUnitsProvider [[maybe_unused]], bool aFull [[maybe_unused]] ) const
+wxString PCB_DRILL_MAP::GetItemDescription( UNITS_PROVIDER* aUnitsProvider [[maybe_unused]],
+                                            bool            aFull [[maybe_unused]] ) const
 {
     return wxString::Format( _( "Drill Map on %s" ), GetLayerName() );
 }
@@ -267,8 +267,7 @@ bool PCB_DRILL_MAP::operator==( const BOARD_ITEM& aOther ) const
 
     // m_span included. Without it the merge driver treats a retargeted map as unchanged
     return m_offset == other.m_offset && m_symbolSize == other.m_symbolSize && m_allSpans == other.m_allSpans
-           && m_span == other.m_span
-           && m_outlineSlots == other.m_outlineSlots && m_guideCross == other.m_guideCross
+           && m_span == other.m_span && m_outlineSlots == other.m_outlineSlots && m_guideCross == other.m_guideCross
            && GetLayer() == other.GetLayer();
 }
 
@@ -330,8 +329,8 @@ bool PCB_DRILL_MAP::Deserialize( const google::protobuf::Any& aContainer )
     if( map.has_span() )
     {
         m_span = DRILL_SPAN( FromProtoEnum<PCB_LAYER_ID>( map.span().start_layer() ),
-                             FromProtoEnum<PCB_LAYER_ID>( map.span().end_layer() ),
-                             map.span().is_backdrill(), map.span().is_non_plated() );
+                             FromProtoEnum<PCB_LAYER_ID>( map.span().end_layer() ), map.span().is_backdrill(),
+                             map.span().is_non_plated() );
     }
 
     m_outlineSlots = map.outline_slots();
@@ -350,7 +349,7 @@ int PCB_DRILL_MAP::GetSpanChoice() const
         return -1;
 
     const std::vector<DRILL_SPAN> spans = EnumerateDrillSpans( *GetBoard() );
-    const auto it = std::find( spans.begin(), spans.end(), m_span );
+    const auto                    it = std::find( spans.begin(), spans.end(), m_span );
 
     // A span the stackup no longer has reads as every span rather than as an empty map
     if( it == spans.end() )
@@ -395,35 +394,36 @@ static struct PCB_DRILL_MAP_DESC
 
         // Relative, not absolute. This is how far the marks are slid from their holes, so the
         // drawing origin has nothing to say about it
-        propMgr.AddProperty( new PROPERTY<PCB_DRILL_MAP, int>( _HKI( "Offset X" ),
-                    &PCB_DRILL_MAP::SetOffsetX, &PCB_DRILL_MAP::GetOffsetX,
-                    PROPERTY_DISPLAY::PT_COORD, ORIGIN_TRANSFORMS::REL_X_COORD ),
-                    mapProps );
+        propMgr.AddProperty( new PROPERTY<PCB_DRILL_MAP, int>( _HKI( "Offset X" ), &PCB_DRILL_MAP::SetOffsetX,
+                                                               &PCB_DRILL_MAP::GetOffsetX, PROPERTY_DISPLAY::PT_COORD,
+                                                               ORIGIN_TRANSFORMS::REL_X_COORD ),
+                             mapProps );
 
-        propMgr.AddProperty( new PROPERTY<PCB_DRILL_MAP, int>( _HKI( "Offset Y" ),
-                    &PCB_DRILL_MAP::SetOffsetY, &PCB_DRILL_MAP::GetOffsetY,
-                    PROPERTY_DISPLAY::PT_COORD, ORIGIN_TRANSFORMS::REL_Y_COORD ),
-                    mapProps );
+        propMgr.AddProperty( new PROPERTY<PCB_DRILL_MAP, int>( _HKI( "Offset Y" ), &PCB_DRILL_MAP::SetOffsetY,
+                                                               &PCB_DRILL_MAP::GetOffsetY, PROPERTY_DISPLAY::PT_COORD,
+                                                               ORIGIN_TRANSFORMS::REL_Y_COORD ),
+                             mapProps );
 
-        propMgr.AddProperty( new PROPERTY<PCB_DRILL_MAP, int>( _HKI( "Symbol Size" ),
-                    &PCB_DRILL_MAP::SetSymbolSize, &PCB_DRILL_MAP::GetSymbolSize,
-                    PROPERTY_DISPLAY::PT_SIZE ),
-                    mapProps );
+        propMgr.AddProperty( new PROPERTY<PCB_DRILL_MAP, int>( _HKI( "Symbol Size" ), &PCB_DRILL_MAP::SetSymbolSize,
+                                                               &PCB_DRILL_MAP::GetSymbolSize,
+                                                               PROPERTY_DISPLAY::PT_SIZE ),
+                             mapProps );
 
         propMgr.Mask( TYPE_HASH( PCB_DRILL_MAP ), TYPE_HASH( BOARD_ITEM ), _HKI( "Position X" ) );
         propMgr.Mask( TYPE_HASH( PCB_DRILL_MAP ), TYPE_HASH( BOARD_ITEM ), _HKI( "Position Y" ) );
 
         // Choices come from the board's stackup, so they are filled in by the properties panel
-        propMgr.AddProperty( new PROPERTY_ENUM<PCB_DRILL_MAP, int>( _HKI( "Hole Span" ),
-                    &PCB_DRILL_MAP::SetSpanChoice, &PCB_DRILL_MAP::GetSpanChoice ),
-                    mapProps );
+        propMgr.AddProperty( new PROPERTY_ENUM<PCB_DRILL_MAP, int>( _HKI( "Hole Span" ), &PCB_DRILL_MAP::SetSpanChoice,
+                                                                    &PCB_DRILL_MAP::GetSpanChoice ),
+                             mapProps );
 
         propMgr.AddProperty( new PROPERTY<PCB_DRILL_MAP, bool>( _HKI( "Outline Slots" ),
-                    &PCB_DRILL_MAP::SetOutlineSlots, &PCB_DRILL_MAP::GetOutlineSlots ),
-                    mapProps );
+                                                                &PCB_DRILL_MAP::SetOutlineSlots,
+                                                                &PCB_DRILL_MAP::GetOutlineSlots ),
+                             mapProps );
 
-        propMgr.AddProperty( new PROPERTY<PCB_DRILL_MAP, bool>( _HKI( "Guide Cross" ),
-                    &PCB_DRILL_MAP::SetGuideCross, &PCB_DRILL_MAP::GetGuideCross ),
-                    mapProps );
+        propMgr.AddProperty( new PROPERTY<PCB_DRILL_MAP, bool>( _HKI( "Guide Cross" ), &PCB_DRILL_MAP::SetGuideCross,
+                                                                &PCB_DRILL_MAP::GetGuideCross ),
+                             mapProps );
     }
 } _PCB_DRILL_MAP_DESC;

@@ -36,9 +36,8 @@ class TOOL_MANAGER;
 class HEADLESS_FOOTPRINT_CONTEXT : public FOOTPRINT_CONTEXT
 {
 public:
-    HEADLESS_FOOTPRINT_CONTEXT( std::unique_ptr<FOOTPRINT> aFootprint, const LIB_ID& aFPID,
-                                PROJECT* aProject, APP_SETTINGS_BASE* aSettings,
-                                KIWAY* aKiway = nullptr );
+    HEADLESS_FOOTPRINT_CONTEXT( std::unique_ptr<FOOTPRINT> aFootprint, const LIB_ID& aFPID, PROJECT* aProject,
+                                APP_SETTINGS_BASE* aSettings, KIWAY* aKiway = nullptr );
 
     ~HEADLESS_FOOTPRINT_CONTEXT() override;
 
@@ -59,10 +58,10 @@ public:
     bool SaveFootprintInLibrary( FOOTPRINT* aFootprint, const wxString& aLibraryName ) override;
 
 private:
-    std::unique_ptr<BOARD> m_board;
-    LIB_ID                 m_fpid;
-    PROJECT*               m_project;
-    KIWAY*                 m_kiway;
+    std::unique_ptr<BOARD>        m_board;
+    LIB_ID                        m_fpid;
+    PROJECT*                      m_project;
+    KIWAY*                        m_kiway;
     std::unique_ptr<TOOL_MANAGER> m_toolManager;
 };
 

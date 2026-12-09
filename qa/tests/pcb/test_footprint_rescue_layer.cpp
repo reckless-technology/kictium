@@ -42,8 +42,7 @@ BOOST_AUTO_TEST_CASE( OrphanLayerCheckIgnoresRescue )
 {
     // Default allowed custom user layer set used by the Footprint Properties dialog when
     // "Custom Layers" is off.
-    const LSET defaultCustomLayers =
-            LSET{ F_Cu, B_Cu } | LSET::InternalCuMask() | LSET::UserDefinedLayersMask( 4 );
+    const LSET defaultCustomLayers = LSET{ F_Cu, B_Cu } | LSET::InternalCuMask() | LSET::UserDefinedLayersMask( 4 );
 
     // A footprint with only "clean" items on copper/tech layers must report no orphans.
     {
@@ -126,15 +125,13 @@ BOOST_AUTO_TEST_CASE( OrphanLayerCheckAllowsAllUserLayers )
 
     // The hard-coded "first four user layers" set wrongly excludes User_9, demonstrating the
     // defect that the dialog guard now avoids by skipping the check entirely in default mode.
-    const LSET truncatedUserLayers =
-            LSET{ F_Cu, B_Cu } | LSET::InternalCuMask() | LSET::UserDefinedLayersMask( 4 );
-    LSET wrongOrphans = LAYER_UTILS::GetOrphanedFootprintLayers( footprint, truncatedUserLayers );
+    const LSET truncatedUserLayers = LSET{ F_Cu, B_Cu } | LSET::InternalCuMask() | LSET::UserDefinedLayersMask( 4 );
+    LSET       wrongOrphans = LAYER_UTILS::GetOrphanedFootprintLayers( footprint, truncatedUserLayers );
     BOOST_TEST( wrongOrphans.test( User_9 ) );
 
     // The correct default set permits every user-defined layer, so nothing is orphaned.
-    const LSET fullUserLayers =
-            LSET{ F_Cu, B_Cu } | LSET::InternalCuMask() | LSET::UserDefinedLayersMask();
-    LSET orphans = LAYER_UTILS::GetOrphanedFootprintLayers( footprint, fullUserLayers );
+    const LSET fullUserLayers = LSET{ F_Cu, B_Cu } | LSET::InternalCuMask() | LSET::UserDefinedLayersMask();
+    LSET       orphans = LAYER_UTILS::GetOrphanedFootprintLayers( footprint, fullUserLayers );
     BOOST_TEST( orphans.none() );
 }
 
@@ -143,8 +140,8 @@ BOOST_AUTO_TEST_CASE( Issue24045Footprint )
 {
     // Load the exact footprint from the issue report. It contains graphic items on the
     // Rescue layer. Loading must succeed and the orphan-layer validator must pass.
-    const std::string fpPath = KI_TEST::GetPcbnewTestDataDir() + "issue24045/"
-                               + "QFN-24_L4.0-W4.0-P0.50-BL-EP2.6.kicad_mod";
+    const std::string fpPath =
+            KI_TEST::GetPcbnewTestDataDir() + "issue24045/" + "QFN-24_L4.0-W4.0-P0.50-BL-EP2.6.kicad_mod";
 
     std::unique_ptr<FOOTPRINT> fp = KI_TEST::ReadFootprintFromFile( fpPath, wxT( "QFN-24_L4.0-W4.0-P0.50-BL-EP2.6" ) );
     BOOST_REQUIRE( fp );
@@ -153,12 +150,10 @@ BOOST_AUTO_TEST_CASE( Issue24045Footprint )
     BOOST_TEST( allLayers.test( Rescue ),
                 "Issue footprint must exercise the Rescue layer for this test to be meaningful" );
 
-    const LSET defaultCustomLayers =
-            LSET{ F_Cu, B_Cu } | LSET::InternalCuMask() | LSET::UserDefinedLayersMask( 4 );
+    const LSET defaultCustomLayers = LSET{ F_Cu, B_Cu } | LSET::InternalCuMask() | LSET::UserDefinedLayersMask( 4 );
 
     LSET orphans = LAYER_UTILS::GetOrphanedFootprintLayers( *fp, defaultCustomLayers );
-    BOOST_TEST( orphans.none(),
-                "Footprint properties dialog must not block saving when only Rescue items orphan" );
+    BOOST_TEST( orphans.none(), "Footprint properties dialog must not block saving when only Rescue items orphan" );
 }
 
 
@@ -178,8 +173,7 @@ BOOST_AUTO_TEST_CASE( Issue25608ThroughHoleFootprint )
     const LSET customLayers = LSET::AllCuMask( 2 ) | LSET{ User_1 };
 
     LSET orphans = LAYER_UTILS::GetOrphanedFootprintLayers( *fp, customLayers );
-    BOOST_TEST( orphans.none(),
-                "Adding a user layer to a through-hole footprint must not orphan inner copper" );
+    BOOST_TEST( orphans.none(), "Adding a user layer to a through-hole footprint must not orphan inner copper" );
 }
 
 

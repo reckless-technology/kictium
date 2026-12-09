@@ -21,10 +21,10 @@
 
 #pragma once
 
-#include <core/mirror.h>     // for FLIP_DIRECTION
+#include <core/mirror.h> // for FLIP_DIRECTION
 #include <geometry/shape.h>
 #include <base_units.h>
-#include <math/vector2d.h>   // for VECTOR2I
+#include <math/vector2d.h> // for VECTOR2I
 #include <geometry/eda_angle.h>
 
 class CIRCLE;
@@ -35,12 +35,10 @@ class SHAPE_RECT;
 class SHAPE_ARC : public SHAPE
 {
 public:
-
     SHAPE_ARC() :
-        SHAPE( SH_ARC ),
-        m_width( 0 ),
-        m_radius( 0 )
-    {};
+            SHAPE( SH_ARC ),
+            m_width( 0 ),
+            m_radius( 0 ) {};
 
     /**
      * Construct and arc using center, start, angle.
@@ -53,8 +51,8 @@ public:
      * @param aCenterAngle is the arc angle.
      * @param aWidth is the arc line thickness.
      */
-    SHAPE_ARC( const VECTOR2I& aArcCenter, const VECTOR2I& aArcStartPoint,
-               const EDA_ANGLE& aCenterAngle, int aWidth = 0 );
+    SHAPE_ARC( const VECTOR2I& aArcCenter, const VECTOR2I& aArcStartPoint, const EDA_ANGLE& aCenterAngle,
+               int aWidth = 0 );
 
     /**
      * @param aArcStart is the arc start point.
@@ -62,8 +60,7 @@ public:
      * @param aArcMid is the arc mid point.
      * @param aWidth is the arc line thickness.
      */
-    SHAPE_ARC( const VECTOR2I& aArcStart, const VECTOR2I& aArcMid, const VECTOR2I& aArcEnd,
-               int aWidth );
+    SHAPE_ARC( const VECTOR2I& aArcStart, const VECTOR2I& aArcMid, const VECTOR2I& aArcEnd, int aWidth );
 
     /**
      * Build a SHAPE_ARC which is tangent to two segments and a given radius.
@@ -81,10 +78,7 @@ public:
 
     virtual ~SHAPE_ARC() {}
 
-    SHAPE* Clone() const override
-    {
-        return new SHAPE_ARC( *this );
-    }
+    SHAPE* Clone() const override { return new SHAPE_ARC( *this ); }
 
     /**
      * Construct this arc from the given start, end and angle.
@@ -95,8 +89,8 @@ public:
      * @param aWidth is the arc line thickness
      * @return this arc.
      */
-    SHAPE_ARC& ConstructFromStartEndAngle( const VECTOR2I& aStart, const VECTOR2I& aEnd,
-                                           const EDA_ANGLE& aAngle, double aWidth = 0 );
+    SHAPE_ARC& ConstructFromStartEndAngle( const VECTOR2I& aStart, const VECTOR2I& aEnd, const EDA_ANGLE& aAngle,
+                                           double aWidth = 0 );
 
     /**
      * Constructs this arc from the given start, end and center.
@@ -107,9 +101,8 @@ public:
      * @param aWidth is the arc line thickness
      * @return *this
      */
-    SHAPE_ARC& ConstructFromStartEndCenter( const VECTOR2I& aStart, const VECTOR2I& aEnd,
-                                            const VECTOR2I& aCenter, bool aClockwise = false,
-                                            double aWidth = 0 );
+    SHAPE_ARC& ConstructFromStartEndCenter( const VECTOR2I& aStart, const VECTOR2I& aEnd, const VECTOR2I& aCenter,
+                                            bool aClockwise = false, double aWidth = 0 );
 
     const VECTOR2I& GetP0() const { return m_start; }
     const VECTOR2I& GetP1() const { return m_end; }
@@ -207,20 +200,11 @@ public:
     VECTOR2I GetStart() const override { return m_start; }
     VECTOR2I GetEnd() const override { return m_end; }
 
-    void SetWidth( int aWidth ) override
-    {
-        m_width = aWidth;
-    }
+    void SetWidth( int aWidth ) override { m_width = aWidth; }
 
-    int GetWidth() const override
-    {
-        return m_width;
-    }
+    int GetWidth() const override { return m_width; }
 
-    bool IsSolid() const override
-    {
-        return true;
-    }
+    bool IsSolid() const override { return true; }
 
     bool IsEffectiveLine() const;
 
@@ -244,10 +228,7 @@ public:
 
     double GetRadius() const;
 
-    SEG GetChord() const
-    {
-        return SEG( m_start, m_end );
-    }
+    SEG GetChord() const { return SEG( m_start, m_end ); }
 
     /**
      * Get the "central angle" of the arc - this is the angle at the point of the "pie slice".
@@ -297,7 +278,7 @@ public:
      *                     +aActualError/2 in internal units
      * @return a #SHAPE_LINE_CHAIN.
      */
-    const SHAPE_LINE_CHAIN ConvertToPolyline( int aMaxError = DefaultAccuracyForPCB(),
+    const SHAPE_LINE_CHAIN ConvertToPolyline( int  aMaxError = DefaultAccuracyForPCB(),
                                               int* aActualError = nullptr ) const;
 
     bool operator==( SHAPE_ARC const& aArc ) const

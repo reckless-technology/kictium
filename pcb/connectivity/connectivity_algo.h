@@ -67,7 +67,8 @@ public:
     CN_EDGE() :
             m_weight( 0 ),
             m_visible( true )
-    {}
+    {
+    }
 
     CN_EDGE( const std::shared_ptr<CN_ANCHOR>& aSource, const std::shared_ptr<CN_ANCHOR>& aTarget,
              unsigned aWeight = 0 ) :
@@ -75,7 +76,8 @@ public:
             m_target( aTarget ),
             m_weight( aWeight ),
             m_visible( true )
-    {}
+    {
+    }
 
     /**
      * This sort operator provides a sort-by-weight for the ratsnest operation.
@@ -83,10 +85,7 @@ public:
      * @param aOther the other edge to compare.
      * @return true if our weight is smaller than the other weight.
      */
-    bool operator<( CN_EDGE aOther ) const
-    {
-        return m_weight < aOther.m_weight;
-    }
+    bool operator<( CN_EDGE aOther ) const { return m_weight < aOther.m_weight; }
 
     /**
      * Comparison operator for std::stable_sort.
@@ -139,7 +138,7 @@ public:
             m_target.reset();
     }
 
-    void SetWeight( unsigned weight ) { m_weight = weight; }
+    void     SetWeight( unsigned weight ) { m_weight = weight; }
     unsigned GetWeight() const { return m_weight; }
 
     void SetVisible( bool aVisible ) { m_visible = aVisible; }
@@ -147,10 +146,7 @@ public:
 
     const VECTOR2I GetSourcePos() const { return m_source->Pos(); }
     const VECTOR2I GetTargetPos() const { return m_target->Pos(); }
-    unsigned GetLength() const
-    {
-        return ( m_target->Pos() - m_source->Pos() ).EuclideanNorm();
-    }
+    unsigned       GetLength() const { return ( m_target->Pos() - m_source->Pos() ).EuclideanNorm(); }
 
 private:
     std::shared_ptr<const CN_ANCHOR> m_source;
@@ -192,15 +188,9 @@ public:
                 item->SetValid( false );
         }
 
-        void Link( CN_ITEM* aItem )
-        {
-            m_items.push_back( aItem );
-        }
+        void Link( CN_ITEM* aItem ) { m_items.push_back( aItem ); }
 
-        const std::list<CN_ITEM*>& GetItems() const
-        {
-            return m_items;
-        }
+        const std::list<CN_ITEM*>& GetItems() const { return m_items; }
 
         std::list<CN_ITEM*> m_items;
     };
@@ -208,29 +198,21 @@ public:
     CN_CONNECTIVITY_ALGO( CONNECTIVITY_DATA* aParentConnectivityData ) :
             m_parentConnectivityData( aParentConnectivityData ),
             m_isLocal( false )
-    {}
-
-    ~CN_CONNECTIVITY_ALGO()
     {
-        Clear();
     }
 
-    bool ItemExists( const BOARD_CONNECTED_ITEM* aItem ) const
-    {
-        return m_itemMap.find( aItem ) != m_itemMap.end();
-    }
+    ~CN_CONNECTIVITY_ALGO() { Clear(); }
 
-    ITEM_MAP_ENTRY& ItemEntry( const BOARD_CONNECTED_ITEM* aItem )
-    {
-        return m_itemMap[ aItem ];
-    }
+    bool ItemExists( const BOARD_CONNECTED_ITEM* aItem ) const { return m_itemMap.find( aItem ) != m_itemMap.end(); }
+
+    ITEM_MAP_ENTRY& ItemEntry( const BOARD_CONNECTED_ITEM* aItem ) { return m_itemMap[aItem]; }
 
     bool IsNetDirty( int aNet ) const
     {
         if( aNet < 0 )
             return false;
 
-        return m_dirtyNets[ aNet ];
+        return m_dirtyNets[aNet];
     }
 
     void ClearDirtyFlags()
@@ -250,14 +232,11 @@ public:
         }
     }
 
-    int NetCount() const
-    {
-        return m_dirtyNets.size();
-    }
+    int NetCount() const { return m_dirtyNets.size(); }
 
     void Build( BOARD* aBoard, PROGRESS_REPORTER* aReporter = nullptr );
     void LocalBuild( const std::shared_ptr<CONNECTIVITY_DATA>& aGlobalConnectivity,
-                     const std::vector<BOARD_ITEM*>& aLocalItems );
+                     const std::vector<BOARD_ITEM*>&           aLocalItems );
 
     void Clear();
 
@@ -281,10 +260,7 @@ public:
 
     const CLUSTERS& GetClusters();
 
-    const CN_LIST& ItemList() const
-    {
-        return m_itemList;
-    }
+    const CN_LIST& ItemList() const { return m_itemList; }
 
     template <typename Func>
     void ForEachAnchor( Func&& aFunc ) const
@@ -318,7 +294,7 @@ private:
     {
         CN_ITEM* item = c.Add( brditem );
 
-        m_itemMap[ brditem ] = ITEM_MAP_ENTRY( item );
+        m_itemMap[brditem] = ITEM_MAP_ENTRY( item );
     }
 
     void markItemNetAsDirty( const BOARD_ITEM* aItem );
@@ -330,12 +306,12 @@ private:
     CN_LIST                                               m_itemList;
     std::unordered_map<const BOARD_ITEM*, ITEM_MAP_ENTRY> m_itemMap;
 
-    std::vector<std::shared_ptr<CN_CLUSTER>>              m_connClusters;
-    std::vector<std::shared_ptr<CN_CLUSTER>>              m_ratsnestClusters;
-    std::vector<bool>                                     m_dirtyNets;
+    std::vector<std::shared_ptr<CN_CLUSTER>> m_connClusters;
+    std::vector<std::shared_ptr<CN_CLUSTER>> m_ratsnestClusters;
+    std::vector<bool>                        m_dirtyNets;
 
-    bool                                                  m_isLocal;
-    std::shared_ptr<CONNECTIVITY_DATA>                    m_globalConnectivityData;
+    bool                               m_isLocal;
+    std::shared_ptr<CONNECTIVITY_DATA> m_globalConnectivityData;
 
     std::mutex m_mutex;
 
@@ -348,10 +324,11 @@ class CN_VISITOR
 public:
     CN_VISITOR( CN_ITEM* aItem, std::vector<std::pair<CN_ITEM*, int>>* aDeferredNetCodes,
                 std::mutex* aDeferredNetCodesMutex ) :
-        m_item( aItem ),
-        m_deferredNetCodes( aDeferredNetCodes ),
-        m_deferredNetCodesMutex( aDeferredNetCodesMutex )
-    {}
+            m_item( aItem ),
+            m_deferredNetCodes( aDeferredNetCodes ),
+            m_deferredNetCodesMutex( aDeferredNetCodesMutex )
+    {
+    }
 
     bool operator()( CN_ITEM* aCandidate );
 
@@ -361,12 +338,12 @@ protected:
     void checkZoneZoneConnection( CN_ZONE_LAYER* aZoneLayerA, CN_ZONE_LAYER* aZoneLayerB );
 
 protected:
-    CN_ITEM* m_item;        ///< The item we are looking for connections to.
+    CN_ITEM* m_item; ///< The item we are looking for connections to.
 
     /// Deferred net code changes collected during parallel connectivity search. Thread-safe
     /// collection via mutex. Processed after parallel search completes.
     std::vector<std::pair<CN_ITEM*, int>>* m_deferredNetCodes;
-    std::mutex* m_deferredNetCodesMutex;
+    std::mutex*                            m_deferredNetCodesMutex;
 };
 
 #endif

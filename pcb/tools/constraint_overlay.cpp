@@ -116,7 +116,7 @@ double CONSTRAINT_OVERLAY::BadgeWorldPerPixel( double aWorldScale )
 
 
 std::vector<VECTOR2D> CONSTRAINT_OVERLAY::LayoutBadges( const std::vector<CONSTRAINT_BADGE>& aBadges,
-                                                       double aWorldPerPx )
+                                                        double                               aWorldPerPx )
 {
     // Screen pixels scaled to world, so placement holds its look at any zoom.
     const double   discPx = 11.0;  // chip radius
@@ -280,9 +280,9 @@ void CONSTRAINT_OVERLAY::render()
 
     // State tints are theme colors read from active color settings so they can be rethemed
     // Literals are shipped defaults used as fallback when no painter attached such as headless tests
-    COLOR4D underColor( 0.80, 0.42, 0.02, 0.9 );   // amber, free DOF remain
-    COLOR4D wellColor( 0.18, 0.72, 0.30, 0.9 );    // green, fully constrained
-    COLOR4D overColor( 0.92, 0.18, 0.18, 0.9 );    // red, conflicting / errored
+    COLOR4D underColor( 0.80, 0.42, 0.02, 0.9 ); // amber, free DOF remain
+    COLOR4D wellColor( 0.18, 0.72, 0.30, 0.9 );  // green, fully constrained
+    COLOR4D overColor( 0.92, 0.18, 0.18, 0.9 );  // red, conflicting / errored
 
     if( KIGFX::PAINTER* painter = m_view->GetPainter() )
     {
@@ -294,85 +294,84 @@ void CONSTRAINT_OVERLAY::render()
         }
     }
 
-    const double  lineWidth = pcbIUScale.mmToIU( 0.15 );
+    const double lineWidth = pcbIUScale.mmToIU( 0.15 );
 
-    auto colorForState =
-            [&]( CONSTRAINT_STATE aState ) -> COLOR4D
-            {
-                switch( aState )
-                {
-                case CONSTRAINT_STATE::WELL_CONSTRAINED:  return wellColor;
-                case CONSTRAINT_STATE::OVER_CONSTRAINED:  return overColor;
-                case CONSTRAINT_STATE::UNDER_CONSTRAINED:
-                default:                                  return underColor;
-                }
-            };
+    auto colorForState = [&]( CONSTRAINT_STATE aState ) -> COLOR4D
+    {
+        switch( aState )
+        {
+        case CONSTRAINT_STATE::WELL_CONSTRAINED: return wellColor;
+        case CONSTRAINT_STATE::OVER_CONSTRAINED: return overColor;
+        case CONSTRAINT_STATE::UNDER_CONSTRAINED:
+        default: return underColor;
+        }
+    };
 
-    auto setStroke =
-            [&]( const COLOR4D& aColor )
-            {
-                m_overlay->SetIsFill( false );
-                m_overlay->SetIsStroke( true );
-                m_overlay->SetStrokeColor( aColor );
-                m_overlay->SetLineWidth( lineWidth );
-            };
+    auto setStroke = [&]( const COLOR4D& aColor )
+    {
+        m_overlay->SetIsFill( false );
+        m_overlay->SetIsStroke( true );
+        m_overlay->SetStrokeColor( aColor );
+        m_overlay->SetLineWidth( lineWidth );
+    };
 
-    auto outlineShape =
-            [&]( const PCB_SHAPE* aShape, const COLOR4D& aColor )
-            {
-                setStroke( aColor );
+    auto outlineShape = [&]( const PCB_SHAPE* aShape, const COLOR4D& aColor )
+    {
+        setStroke( aColor );
 
-                if( aShape->GetShape() == SHAPE_T::CIRCLE )
-                {
-                    m_overlay->Circle( aShape->GetCenter(), aShape->GetRadius() );
-                }
-                else if( aShape->GetShape() == SHAPE_T::SEGMENT )
-                {
-                    m_overlay->Segment( aShape->GetStart(), aShape->GetEnd(), lineWidth );
-                }
-                else if( aShape->GetShape() == SHAPE_T::ARC )
-                {
-                    EDA_ANGLE startAngle( aShape->GetStart() - aShape->GetCenter() );
-                    m_overlay->Arc( aShape->GetCenter(), aShape->GetRadius(), startAngle,
-                                    startAngle + aShape->GetArcAngle() );
-                }
-                else if( aShape->GetShape() == SHAPE_T::ELLIPSE )
-                {
-                    SHAPE_ELLIPSE ellipse( aShape->GetEllipseCenter(), aShape->GetEllipseMajorRadius(),
-                                           aShape->GetEllipseMinorRadius(), aShape->GetEllipseRotation() );
-                    m_overlay->Polyline( ellipse.ConvertToPolyline( aShape->GetMaxError() ) );
-                }
-                else if( aShape->GetShape() == SHAPE_T::ELLIPSE_ARC )
-                {
-                    SHAPE_ELLIPSE ellipse( aShape->GetEllipseCenter(), aShape->GetEllipseMajorRadius(),
-                                           aShape->GetEllipseMinorRadius(), aShape->GetEllipseRotation(),
-                                           aShape->GetEllipseStartAngle(), aShape->GetEllipseEndAngle() );
-                    m_overlay->Polyline( ellipse.ConvertToPolyline( aShape->GetMaxError() ) );
-                }
-                else if( aShape->GetShape() == SHAPE_T::BEZIER )
-                {
-                    // Stroke flattened curve fall back to chord if untessellated
-                    const std::vector<VECTOR2I>& pts = aShape->GetBezierPoints();
+        if( aShape->GetShape() == SHAPE_T::CIRCLE )
+        {
+            m_overlay->Circle( aShape->GetCenter(), aShape->GetRadius() );
+        }
+        else if( aShape->GetShape() == SHAPE_T::SEGMENT )
+        {
+            m_overlay->Segment( aShape->GetStart(), aShape->GetEnd(), lineWidth );
+        }
+        else if( aShape->GetShape() == SHAPE_T::ARC )
+        {
+            EDA_ANGLE startAngle( aShape->GetStart() - aShape->GetCenter() );
+            m_overlay->Arc( aShape->GetCenter(), aShape->GetRadius(), startAngle, startAngle + aShape->GetArcAngle() );
+        }
+        else if( aShape->GetShape() == SHAPE_T::ELLIPSE )
+        {
+            SHAPE_ELLIPSE ellipse( aShape->GetEllipseCenter(), aShape->GetEllipseMajorRadius(),
+                                   aShape->GetEllipseMinorRadius(), aShape->GetEllipseRotation() );
+            m_overlay->Polyline( ellipse.ConvertToPolyline( aShape->GetMaxError() ) );
+        }
+        else if( aShape->GetShape() == SHAPE_T::ELLIPSE_ARC )
+        {
+            SHAPE_ELLIPSE ellipse( aShape->GetEllipseCenter(), aShape->GetEllipseMajorRadius(),
+                                   aShape->GetEllipseMinorRadius(), aShape->GetEllipseRotation(),
+                                   aShape->GetEllipseStartAngle(), aShape->GetEllipseEndAngle() );
+            m_overlay->Polyline( ellipse.ConvertToPolyline( aShape->GetMaxError() ) );
+        }
+        else if( aShape->GetShape() == SHAPE_T::BEZIER )
+        {
+            // Stroke flattened curve fall back to chord if untessellated
+            const std::vector<VECTOR2I>& pts = aShape->GetBezierPoints();
 
-                    if( pts.size() >= 2 )
-                        m_overlay->Polyline( SHAPE_LINE_CHAIN( pts ) );
-                    else
-                        m_overlay->Segment( aShape->GetStart(), aShape->GetEnd(), lineWidth );
-                }
-            };
+            if( pts.size() >= 2 )
+                m_overlay->Polyline( SHAPE_LINE_CHAIN( pts ) );
+            else
+                m_overlay->Segment( aShape->GetStart(), aShape->GetEnd(), lineWidth );
+        }
+    };
 
     const BOARD_CONSTRAINT_DIAGNOSTICS& diag = m_lastDiag;
 
     // Decide what is shown.  A panel-row isolation wins; otherwise ALWAYS shows everything and HOVER
     // shows only the hovered shape's constraints (or nothing when nothing is hovered).
     bool showAll = false;
-    KIID focusConstraint = niluuid;   // isolation: show only this constraint
-    KIID focusShape = niluuid;         // hover: show only constraints referencing this shape
+    KIID focusConstraint = niluuid; // isolation: show only this constraint
+    KIID focusShape = niluuid;      // hover: show only constraints referencing this shape
 
     auto referencesShape = []( const PCB_CONSTRAINT* aConstraint, const KIID& aShape )
     {
         return std::ranges::any_of( aConstraint->GetMembers(),
-                                    [&]( const CONSTRAINT_MEMBER& m ) { return m.m_item == aShape; } );
+                                    [&]( const CONSTRAINT_MEMBER& m )
+                                    {
+                                        return m.m_item == aShape;
+                                    } );
     };
 
     if( m_isolated != niluuid )
@@ -380,7 +379,7 @@ void CONSTRAINT_OVERLAY::render()
         if( dynamic_cast<PCB_CONSTRAINT*>( m_board->ResolveItem( m_isolated, true ) ) )
             focusConstraint = m_isolated;
         else
-            m_isolated = niluuid;   // the isolated constraint is gone; fall through to the mode
+            m_isolated = niluuid; // the isolated constraint is gone; fall through to the mode
     }
 
     if( m_isolated == niluuid )
@@ -392,20 +391,19 @@ void CONSTRAINT_OVERLAY::render()
         // else HOVER with nothing hovered leaves showAll false so only always on badges show none focused
     }
 
-    auto constraintShown =
-            [&]( PCB_CONSTRAINT* aConstraint ) -> bool
-            {
-                if( focusConstraint != niluuid )
-                    return aConstraint->m_Uuid == focusConstraint;
+    auto constraintShown = [&]( PCB_CONSTRAINT* aConstraint ) -> bool
+    {
+        if( focusConstraint != niluuid )
+            return aConstraint->m_Uuid == focusConstraint;
 
-                if( showAll )
-                    return true;
+        if( showAll )
+            return true;
 
-                if( focusShape == niluuid )
-                    return false;
+        if( focusShape == niluuid )
+            return false;
 
-                return referencesShape( aConstraint, focusShape );
-            };
+        return referencesShape( aConstraint, focusShape );
+    };
 
     // Constrained shapes are marked by cached under shadow layer not an on top tint
     // Overlay only draws badges and while authoring the pick preview
@@ -415,33 +413,30 @@ void CONSTRAINT_OVERLAY::render()
     // Gathered on first use so a render showing no badges skips the board walk
     std::optional<std::unordered_set<KIID>> onBoardIds;
 
-    auto onBoard =
-            [&]( const KIID& aId )
-            {
-                if( !onBoardIds )
-                    onBoardIds = CollectMemberCandidateIds( m_board );
+    auto onBoard = [&]( const KIID& aId )
+    {
+        if( !onBoardIds )
+            onBoardIds = CollectMemberCandidateIds( m_board );
 
-                return onBoardIds->contains( aId );
-            };
+        return onBoardIds->contains( aId );
+    };
 
-    auto badgePosition =
-            [&]( const CONSTRAINT_MEMBER& aFirst ) -> std::optional<VECTOR2I>
-            {
-                if( !onBoard( aFirst.m_item ) )
-                    return std::nullopt;
+    auto badgePosition = [&]( const CONSTRAINT_MEMBER& aFirst ) -> std::optional<VECTOR2I>
+    {
+        if( !onBoard( aFirst.m_item ) )
+            return std::nullopt;
 
-                if( std::optional<VECTOR2I> pos = ConstraintAnchorPosition( m_board, aFirst ) )
-                    return pos;
+        if( std::optional<VECTOR2I> pos = ConstraintAnchorPosition( m_board, aFirst ) )
+            return pos;
 
-                // A WHOLE member (segment/line/circle) has no single anchor; label its centre.
-                if( PCB_SHAPE* shape =
-                            dynamic_cast<PCB_SHAPE*>( m_board->ResolveItem( aFirst.m_item, true ) ) )
-                {
-                    return shape->GetBoundingBox().Centre();
-                }
+        // A WHOLE member (segment/line/circle) has no single anchor; label its centre.
+        if( PCB_SHAPE* shape = dynamic_cast<PCB_SHAPE*>( m_board->ResolveItem( aFirst.m_item, true ) ) )
+        {
+            return shape->GetBoundingBox().Centre();
+        }
 
-                return std::nullopt;
-            };
+        return std::nullopt;
+    };
 
     // A constrained shape as world segments, for the badge placement search.
     auto appendShapeSegs = [&]( const PCB_SHAPE* aShape, std::vector<SEG>& aOut )
@@ -490,58 +485,56 @@ void CONSTRAINT_OVERLAY::render()
 
     // Selected badge draws enlarged and ringed
     // Badge colour reflects constraint solve state no on top tint
-    auto walkConstraints =
-            [&]( const std::vector<PCB_CONSTRAINT*>& aConstraints )
+    auto walkConstraints = [&]( const std::vector<PCB_CONSTRAINT*>& aConstraints )
+    {
+        for( PCB_CONSTRAINT* constraint : aConstraints )
+        {
+            const std::vector<CONSTRAINT_MEMBER>& members = constraint->GetMembers();
+
+            if( members.empty() || !constraintShown( constraint ) )
+                continue;
+
+            bool errored = erroredIds.contains( constraint->m_Uuid );
+            bool conflicting = conflictingIds.contains( constraint->m_Uuid );
+
+            const CONSTRAINT_MEMBER& first = members.front();
+            std::optional<VECTOR2I>  pos = badgePosition( first );
+
+            if( !pos )
+                continue;
+
+            COLOR4D color;
+
+            if( errored || conflicting )
             {
-                for( PCB_CONSTRAINT* constraint : aConstraints )
+                color = overColor;
+            }
+            else if( auto it = diag.shapeStates.find( first.m_item ); it != diag.shapeStates.end() )
+            {
+                color = colorForState( it->second );
+            }
+            else
+            {
+                color = underColor; // undiagnosed (e.g. an unsupported cluster); not "well"
+            }
+
+            std::vector<SEG> avoid;
+
+            for( const CONSTRAINT_MEMBER& member : members )
+            {
+                if( !onBoard( member.m_item ) )
+                    continue;
+
+                if( PCB_SHAPE* shape = dynamic_cast<PCB_SHAPE*>( m_board->ResolveItem( member.m_item, true ) ) )
                 {
-                    const std::vector<CONSTRAINT_MEMBER>& members = constraint->GetMembers();
-
-                    if( members.empty() || !constraintShown( constraint ) )
-                        continue;
-
-                    bool errored = erroredIds.contains( constraint->m_Uuid );
-                    bool conflicting = conflictingIds.contains( constraint->m_Uuid );
-
-                    const CONSTRAINT_MEMBER& first = members.front();
-                    std::optional<VECTOR2I>  pos = badgePosition( first );
-
-                    if( !pos )
-                        continue;
-
-                    COLOR4D color;
-
-                    if( errored || conflicting )
-                    {
-                        color = overColor;
-                    }
-                    else if( auto it = diag.shapeStates.find( first.m_item );
-                             it != diag.shapeStates.end() )
-                    {
-                        color = colorForState( it->second );
-                    }
-                    else
-                    {
-                        color = underColor;   // undiagnosed (e.g. an unsupported cluster); not "well"
-                    }
-
-                    std::vector<SEG> avoid;
-
-                    for( const CONSTRAINT_MEMBER& member : members )
-                    {
-                        if( !onBoard( member.m_item ) )
-                            continue;
-
-                        if( PCB_SHAPE* shape = dynamic_cast<PCB_SHAPE*>( m_board->ResolveItem( member.m_item, true ) ) )
-                        {
-                            appendShapeSegs( shape, avoid );
-                        }
-                    }
-
-                    m_badges.push_back(
-                            { *pos, constraint->m_Uuid, constraint->GetConstraintType(), color, std::move( avoid ) } );
+                    appendShapeSegs( shape, avoid );
                 }
-            };
+            }
+
+            m_badges.push_back(
+                    { *pos, constraint->m_Uuid, constraint->GetConstraintType(), color, std::move( avoid ) } );
+        }
+    };
 
     walkConstraints( CollectResolvedConstraints( m_board ) );
 
@@ -549,7 +542,7 @@ void CONSTRAINT_OVERLAY::render()
     // Anchor point drawn by badge item at constant screen size like an edit handle not scaled with zoom
     if( m_previewElement != niluuid )
     {
-        const COLOR4D previewColor( 0.10, 0.85, 0.95, 0.9 );   // cyan, distinct from the state tints
+        const COLOR4D previewColor( 0.10, 0.85, 0.95, 0.9 ); // cyan, distinct from the state tints
 
         BOARD_ITEM* previewItem = m_board->ResolveItem( m_previewElement, true );
 
@@ -572,7 +565,9 @@ void CONSTRAINT_OVERLAY::render()
     if( m_selected != niluuid
         && std::none_of( m_badges.begin(), m_badges.end(),
                          [&]( const CONSTRAINT_BADGE& aBadge )
-                         { return aBadge.constraint == m_selected; } ) )
+                         {
+                             return aBadge.constraint == m_selected;
+                         } ) )
     {
         m_selected = niluuid;
     }
@@ -657,7 +652,7 @@ BITMAP_BASE* CONSTRAINT_BADGE_ITEM::disc( const KIGFX::COLOR4D& aColor ) const
 
 void CONSTRAINT_BADGE_ITEM::ViewDraw( int aLayer [[maybe_unused]], KIGFX::VIEW* aView ) const
 {
-    KIGFX::GAL*  gal = aView->GetGAL();
+    KIGFX::GAL* gal = aView->GetGAL();
 
     // Returning before the scale is read keeps a retained overlay from treating this as zoom dependent
     if( m_badges.empty() )
@@ -737,7 +732,7 @@ void CONSTRAINT_BADGE_ITEM::ViewDraw( int aLayer [[maybe_unused]], KIGFX::VIEW* 
 
         gal->SetIsFill( true );
         gal->SetIsStroke( true );
-        gal->SetFillColor( COLOR4D( 0.95, 0.15, 0.85, 0.95 ) );      // magenta, contrasts the outline
+        gal->SetFillColor( COLOR4D( 0.95, 0.15, 0.85, 0.95 ) ); // magenta, contrasts the outline
         gal->SetStrokeColor( COLOR4D( 1.0, 1.0, 1.0, 0.9 ) );
         gal->SetLineWidth( static_cast<float>( linePx * pxToWorld ) );
         gal->DrawCircle( *m_previewAnchor, radius );

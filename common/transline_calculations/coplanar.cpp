@@ -103,8 +103,7 @@ void COPLANAR::Analyse()
 
     if( backMetal )
     {
-        const double k3 = std::tanh( ( M_PI / 4.0 ) * ( W / H ) )
-                          / std::tanh( ( M_PI / 4.0 ) * ( W + S + S ) / H );
+        const double k3 = std::tanh( ( M_PI / 4.0 ) * ( W / H ) ) / std::tanh( ( M_PI / 4.0 ) * ( W + S + S ) / H );
         q3 = EllipticIntegral( k3 ).first / EllipticIntegral( std::sqrt( 1.0 - k3 * k3 ) ).first;
         qz = 1.0 / ( q1 + q3 );
         er0 = 1.0 + q3 * qz * ( epsr - 1.0 );
@@ -112,8 +111,7 @@ void COPLANAR::Analyse()
     }
     else
     {
-        const double k2 = std::sinh( ( M_PI / 4.0 ) * ( W / H ) )
-                          / std::sinh( ( M_PI / 4.0 ) * ( W + S + S ) / H );
+        const double k2 = std::sinh( ( M_PI / 4.0 ) * ( W / H ) ) / std::sinh( ( M_PI / 4.0 ) * ( W + S + S ) / H );
         const double q2 = EllipticIntegral( k2 ).first / EllipticIntegral( std::sqrt( 1.0 - k2 * k2 ) ).first;
         er0 = 1.0 + ( epsr - 1.0 ) / 2.0 * q2 / q1;
         zl_factor = TC::ZF0 / 4.0 / q1;
@@ -148,10 +146,9 @@ void COPLANAR::Analyse()
     // pre-factor so Z0 = zl_factor / sr_er_f remains self-consistent after dispersion.
     // SOLDERMASK_PRESENT == 0, zero thickness, and zero filling-factor each take the
     // no-op path out of ApplySoldermaskCorrection so the un-coated results are unchanged.
-    double tand_eff = tand_substrate;
+    double       tand_eff = tand_substrate;
     const double uOverH = ( H > 0.0 ) ? ( W / H ) : 0.0;
-    const auto [ er0_coated, tand_coated ] =
-            ApplySoldermaskCorrection( er0, tand_substrate, epsr, uOverH, freq );
+    const auto [er0_coated, tand_coated] = ApplySoldermaskCorrection( er0, tand_substrate, epsr, uOverH, freq );
 
     if( er0_coated != er0 )
     {
@@ -206,8 +203,7 @@ void COPLANAR::Analyse()
     // Strip losses only (no radiation losses yet).  Neper-to-dB conversion via LOG2DB.
     SetParameter( TCP::LOSS_CONDUCTOR,
                   TC::LOG2DB * len * ac_factor * sr_er0 * std::sqrt( M_PI * TC::MU0 * freq / sigma ) );
-    SetParameter( TCP::LOSS_DIELECTRIC,
-                  TC::LOG2DB * len * ad_factor * freq * ( sr_er_f * sr_er_f - 1.0 ) / sr_er_f );
+    SetParameter( TCP::LOSS_DIELECTRIC, TC::LOG2DB * len * ad_factor * freq * ( sr_er_f * sr_er_f - 1.0 ) / sr_er_f );
 
     SetParameter( TCP::ANG_L, 2.0 * M_PI * len * sr_er_f * freq / TC::C0 );
     SetParameter( TCP::EPSILON_EFF, sr_er_f * sr_er_f );
@@ -218,8 +214,7 @@ void COPLANAR::Analyse()
 
 bool COPLANAR::Synthesize( const SYNTHESIZE_OPTS /* aOpts */ )
 {
-    const TRANSLINE_PARAMETERS target =
-            ( m_synthesizeTarget == TCP::PHYS_S ) ? TCP::PHYS_S : TCP::PHYS_WIDTH;
+    const TRANSLINE_PARAMETERS target = ( m_synthesizeTarget == TCP::PHYS_S ) ? TCP::PHYS_S : TCP::PHYS_WIDTH;
 
     // Recompute PHYS_LEN from the requested ANG_L to preserve the legacy round-trip contract.
     return MinimiseZ0Error1D( target, TCP::Z0, true );
@@ -274,14 +269,12 @@ void COPLANAR::SetSynthesisResults()
     const bool W_invalid = !std::isfinite( W ) || W <= 0.0;
     const bool S_invalid = !std::isfinite( S ) || S <= 0.0;
 
-    const TRANSLINE_STATUS W_status =
-            ( m_synthesizeTarget == TCP::PHYS_WIDTH )
-                    ? ( W_invalid ? TRANSLINE_STATUS::TS_ERROR : TRANSLINE_STATUS::OK )
-                    : ( W_invalid ? TRANSLINE_STATUS::WARNING : TRANSLINE_STATUS::OK );
-    const TRANSLINE_STATUS S_status =
-            ( m_synthesizeTarget == TCP::PHYS_S )
-                    ? ( S_invalid ? TRANSLINE_STATUS::TS_ERROR : TRANSLINE_STATUS::OK )
-                    : ( S_invalid ? TRANSLINE_STATUS::WARNING : TRANSLINE_STATUS::OK );
+    const TRANSLINE_STATUS W_status = ( m_synthesizeTarget == TCP::PHYS_WIDTH )
+                                              ? ( W_invalid ? TRANSLINE_STATUS::TS_ERROR : TRANSLINE_STATUS::OK )
+                                              : ( W_invalid ? TRANSLINE_STATUS::WARNING : TRANSLINE_STATUS::OK );
+    const TRANSLINE_STATUS S_status = ( m_synthesizeTarget == TCP::PHYS_S )
+                                              ? ( S_invalid ? TRANSLINE_STATUS::TS_ERROR : TRANSLINE_STATUS::OK )
+                                              : ( S_invalid ? TRANSLINE_STATUS::WARNING : TRANSLINE_STATUS::OK );
 
     SetSynthesisResult( TCP::Z0, Z0, Z0_invalid ? TRANSLINE_STATUS::WARNING : TRANSLINE_STATUS::OK );
     SetSynthesisResult( TCP::ANG_L, angL, angL_invalid ? TRANSLINE_STATUS::WARNING : TRANSLINE_STATUS::OK );

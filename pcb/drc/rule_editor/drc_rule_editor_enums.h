@@ -30,8 +30,8 @@
  */
 struct VALIDATION_RESULT
 {
-    bool                     isValid = true;
-    std::vector<wxString>    errors;
+    bool                  isValid = true;
+    std::vector<wxString> errors;
 
     void AddError( const wxString& aError )
     {
@@ -102,13 +102,13 @@ enum DRC_RULE_EDITOR_CONSTRAINT_NAME
  */
 enum class DRC_LAYER_CATEGORY
 {
-    COPPER_ONLY,           ///< Copper layers + inner/outer synthetic
-    SILKSCREEN_ONLY,       ///< F_SilkS, B_SilkS
-    SOLDERMASK_ONLY,       ///< F_Mask, B_Mask
-    SOLDERPASTE_ONLY,      ///< F_Paste, B_Paste
-    TOP_BOTTOM_ANY,        ///< Simplified top/bottom/any selector with custom translation
-    GENERAL_ANY_LAYER,     ///< All layers + inner/outer synthetic
-    NO_LAYER_SELECTOR      ///< Hide layer selector entirely
+    COPPER_ONLY,       ///< Copper layers + inner/outer synthetic
+    SILKSCREEN_ONLY,   ///< F_SilkS, B_SilkS
+    SOLDERMASK_ONLY,   ///< F_Mask, B_Mask
+    SOLDERPASTE_ONLY,  ///< F_Paste, B_Paste
+    TOP_BOTTOM_ANY,    ///< Simplified top/bottom/any selector with custom translation
+    GENERAL_ANY_LAYER, ///< All layers + inner/outer synthetic
+    NO_LAYER_SELECTOR  ///< Hide layer selector entirely
 };
 
 
@@ -119,11 +119,11 @@ enum class DRC_LAYER_CATEGORY
  */
 enum DRC_LAYER_SELECTOR_ID : int
 {
-    LAYER_SEL_ANY    = -10,   ///< No layer filter (default "Any" selection)
-    LAYER_SEL_OUTER  = -11,   ///< External copper layers (F_Cu + B_Cu)
-    LAYER_SEL_INNER  = -12,   ///< Internal copper layers (In1_Cu through In30_Cu)
-    LAYER_SEL_TOP    = -13,   ///< Context-dependent front/top layer
-    LAYER_SEL_BOTTOM = -14,   ///< Context-dependent back/bottom layer
+    LAYER_SEL_ANY = -10,    ///< No layer filter (default "Any" selection)
+    LAYER_SEL_OUTER = -11,  ///< External copper layers (F_Cu + B_Cu)
+    LAYER_SEL_INNER = -12,  ///< Internal copper layers (In1_Cu through In30_Cu)
+    LAYER_SEL_TOP = -13,    ///< Context-dependent front/top layer
+    LAYER_SEL_BOTTOM = -14, ///< Context-dependent back/bottom layer
 };
 
 

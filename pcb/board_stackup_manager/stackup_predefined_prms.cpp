@@ -22,28 +22,27 @@
 #include <wx/string.h>
 #include <core/arraydim.h>
 #include <board_design_settings.h>
-#include <i18n_utility.h>       // _HKI definition
+#include <i18n_utility.h> // _HKI definition
 #include "stackup_predefined_prms.h"
 
 // A list of copper finish standard type names.
 // They are standard names in .gbdjob files, so avoid changing them or ensure they are
 // compatible with .gbrjob file spec.
-static wxString copperFinishType[] =
-{
-    NotSpecifiedPrm(),            // Not specified, not in .gbrjob file
-    _HKI( "ENIG" ),               // used in .gbrjob file
-    _HKI( "ENEPIG" ),             // used in .gbrjob file
-    _HKI( "HAL SnPb" ),           // used in .gbrjob file
-    _HKI( "HAL lead-free" ),      // used in .gbrjob file
-    _HKI( "Hard gold" ),          // used in .gbrjob file
-    _HKI( "Immersion tin" ),      // used in .gbrjob file
-    _HKI( "Immersion nickel" ),   // used in .gbrjob file
-    _HKI( "Immersion silver" ),   // used in .gbrjob file
-    _HKI( "Immersion gold" ),     // used in .gbrjob file
-    _HKI( "HT_OSP" ),             // used in .gbrjob file
-    _HKI( "OSP" ),                // used in .gbrjob file
-    _HKI( "None" ),               // used in .gbrjob file
-    _HKI( "User defined" )        // keep this option at end
+static wxString copperFinishType[] = {
+    NotSpecifiedPrm(),          // Not specified, not in .gbrjob file
+    _HKI( "ENIG" ),             // used in .gbrjob file
+    _HKI( "ENEPIG" ),           // used in .gbrjob file
+    _HKI( "HAL SnPb" ),         // used in .gbrjob file
+    _HKI( "HAL lead-free" ),    // used in .gbrjob file
+    _HKI( "Hard gold" ),        // used in .gbrjob file
+    _HKI( "Immersion tin" ),    // used in .gbrjob file
+    _HKI( "Immersion nickel" ), // used in .gbrjob file
+    _HKI( "Immersion silver" ), // used in .gbrjob file
+    _HKI( "Immersion gold" ),   // used in .gbrjob file
+    _HKI( "HT_OSP" ),           // used in .gbrjob file
+    _HKI( "OSP" ),              // used in .gbrjob file
+    _HKI( "None" ),             // used in .gbrjob file
+    _HKI( "User defined" )      // keep this option at end
 };
 
 
@@ -52,31 +51,26 @@ static wxString copperFinishType[] =
 // .gbrjob files.
 // For other colors (user defined), the defined value is the html color syntax in .kicad_pcb files
 // and R<integer>G<integer>B<integer> in .gbrjob file.
-static std::vector<FAB_LAYER_COLOR> gbrjobColors  =
-{
-    { NotSpecifiedPrm(),      wxColor(  80,  80,  80 ) },  // Not specified, not in .gbrjob file
-    { _HKI( "Green" ),        wxColor(  60, 150,  80 ) },  // used in .gbrjob file
-    { _HKI( "Red" ),          wxColor( 128,   0,   0 ) },  // used in .gbrjob file
-    { _HKI( "Blue" ),         wxColor(   0,   0, 128 ) },  // used in .gbrjob file
-    { _HKI( "Purple" ),       wxColor(  80,   0,  80 ) },  // used in .gbrjob file
-    { _HKI( "Black" ),        wxColor(  20,  20,  20 ) },  // used in .gbrjob file
-    { _HKI( "White" ),        wxColor( 200, 200, 200 ) },  // used in .gbrjob file
-    { _HKI( "Yellow" ),       wxColor( 128, 128,   0 ) },  // used in .gbrjob file
-    { _HKI( "User defined" ), wxColor( 128, 128, 128 ) }   // Free; the name is a dummy name here
+static std::vector<FAB_LAYER_COLOR> gbrjobColors = {
+    { NotSpecifiedPrm(), wxColor( 80, 80, 80 ) },        // Not specified, not in .gbrjob file
+    { _HKI( "Green" ), wxColor( 60, 150, 80 ) },         // used in .gbrjob file
+    { _HKI( "Red" ), wxColor( 128, 0, 0 ) },             // used in .gbrjob file
+    { _HKI( "Blue" ), wxColor( 0, 0, 128 ) },            // used in .gbrjob file
+    { _HKI( "Purple" ), wxColor( 80, 0, 80 ) },          // used in .gbrjob file
+    { _HKI( "Black" ), wxColor( 20, 20, 20 ) },          // used in .gbrjob file
+    { _HKI( "White" ), wxColor( 200, 200, 200 ) },       // used in .gbrjob file
+    { _HKI( "Yellow" ), wxColor( 128, 128, 0 ) },        // used in .gbrjob file
+    { _HKI( "User defined" ), wxColor( 128, 128, 128 ) } // Free; the name is a dummy name here
 };
 
 
 // These are used primarily as a source for the 3D renderer.  They are written
 // as R<integer>G<integer>B<integer>  to the .gbrjob file.
-static std::vector<FAB_LAYER_COLOR> dielectricColors =
-{
-    { NotSpecifiedPrm(),          wxColor(  80,  80,  80, 255 ) },
-    { _HKI( "FR4 natural" ),      wxColor( 109, 116,  75, 212 ) },
-    { _HKI( "PTFE natural" ),     wxColor( 252, 252, 250, 230 ) },
-    { _HKI( "Polyimide" ),        wxColor( 205, 130,   0, 170 ) },
-    { _HKI( "Phenolic natural" ), wxColor(  92,  17,   6, 230 ) },
-    { _HKI( "Aluminum" ),         wxColor( 213, 213, 213, 255 ) },
-    { _HKI( "User defined" ),     wxColor( 128, 128, 128, 212 ) }
+static std::vector<FAB_LAYER_COLOR> dielectricColors = {
+    { NotSpecifiedPrm(), wxColor( 80, 80, 80, 255 ) },         { _HKI( "FR4 natural" ), wxColor( 109, 116, 75, 212 ) },
+    { _HKI( "PTFE natural" ), wxColor( 252, 252, 250, 230 ) }, { _HKI( "Polyimide" ), wxColor( 205, 130, 0, 170 ) },
+    { _HKI( "Phenolic natural" ), wxColor( 92, 17, 6, 230 ) }, { _HKI( "Aluminum" ), wxColor( 213, 213, 213, 255 ) },
+    { _HKI( "User defined" ), wxColor( 128, 128, 128, 212 ) }
 };
 
 
@@ -90,7 +84,7 @@ wxArrayString GetStandardCopperFinishes( bool aTranslate )
     return list;
 }
 
-std::vector<FAB_LAYER_COLOR> dummy;
+std::vector<FAB_LAYER_COLOR>        dummy;
 const std::vector<FAB_LAYER_COLOR>& GetStandardColors( BOARD_STACKUP_ITEM_TYPE aType )
 {
     switch( aType )
@@ -98,7 +92,7 @@ const std::vector<FAB_LAYER_COLOR>& GetStandardColors( BOARD_STACKUP_ITEM_TYPE a
     case BS_ITEM_TYPE_SILKSCREEN: return gbrjobColors;
     case BS_ITEM_TYPE_SOLDERMASK: return gbrjobColors;
     case BS_ITEM_TYPE_DIELECTRIC: return dielectricColors;
-    default:                      return dummy;
+    default: return dummy;
     }
 }
 
@@ -112,19 +106,16 @@ int GetColorUserDefinedListIdx( BOARD_STACKUP_ITEM_TYPE aType )
 
 bool IsColorNameNormalized( const wxString& aName )
 {
-    static std::vector<wxString> list =
+    static std::vector<wxString> list = { wxT( "Green" ), wxT( "Red" ),   wxT( "Blue" ),
+                                          wxT( "Black" ), wxT( "White" ), wxT( "Yellow" ) };
+
+    for( wxString& candidate : list )
     {
-        wxT( "Green" ), wxT( "Red" ), wxT( "Blue" ),
-        wxT( "Black" ), wxT( "White" ), wxT( "Yellow" )
-    };
+        if( candidate.CmpNoCase( aName ) == 0 )
+            return true;
+    }
 
-   for( wxString& candidate : list )
-   {
-       if( candidate.CmpNoCase( aName ) == 0 )
-           return true;
-   }
-
-   return false;
+    return false;
 }
 
 
@@ -133,8 +124,8 @@ const wxString FAB_LAYER_COLOR::GetColorAsString() const
     if( IsColorNameNormalized( m_colorName ) )
         return m_colorName;
 
-    return wxString::Format( wxT( "R%dG%dB%d" ),
-                             int( m_color.r*255 ), int( m_color.g*255 ), int( m_color.b*255 ) );
+    return wxString::Format( wxT( "R%dG%dB%d" ), int( m_color.r * 255 ), int( m_color.g * 255 ),
+                             int( m_color.b * 255 ) );
 }
 
 

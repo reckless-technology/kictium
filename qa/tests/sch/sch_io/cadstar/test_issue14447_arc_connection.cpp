@@ -39,10 +39,7 @@
 
 struct ARC_CONNECTION_FIXTURE
 {
-    std::string GetTestFile()
-    {
-        return KI_TEST::GetEeschemaTestDataDir() + "io/cadstar/issue14447_arc_connection.csa";
-    }
+    std::string GetTestFile() { return KI_TEST::GetEeschemaTestDataDir() + "io/cadstar/issue14447_arc_connection.csa"; }
 };
 
 
@@ -59,8 +56,7 @@ BOOST_AUTO_TEST_CASE( ParseConnectionWithArc )
     // Walk down to the single CONN node the fixture file holds.
     XNODE* connNode = nullptr;
 
-    for( XNODE* schematic = root->GetChildren(); schematic && !connNode;
-         schematic = schematic->GetNext() )
+    for( XNODE* schematic = root->GetChildren(); schematic && !connNode; schematic = schematic->GetNext() )
     {
         if( schematic->GetName() != wxT( "SCHEMATIC" ) )
             continue;
@@ -83,7 +79,7 @@ BOOST_AUTO_TEST_CASE( ParseConnectionWithArc )
 
     BOOST_REQUIRE( connNode );
 
-    PARSER::PARSER_CONTEXT context;
+    PARSER::PARSER_CONTEXT          context;
     PARSER::NET_SCH::CONNECTION_SCH conn;
 
     // The whole bug is here. With the path parsed as plain points the ACWARC child made parsing

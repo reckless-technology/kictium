@@ -93,16 +93,12 @@
  * @param aSize The diameter of the round flash.
  * @param aLayerNegative set to true if the current layer is negative.
  */
-void fillFlashedGBRITEM(  GERBER_DRAW_ITEM* aGbrItem,
-                          APERTURE_T        aAperture,
-                          int               Dcode_index,
-                          const VECTOR2I&   aPos,
-                          VECTOR2I          aSize,
-                          bool              aLayerNegative )
+void fillFlashedGBRITEM( GERBER_DRAW_ITEM* aGbrItem, APERTURE_T aAperture, int Dcode_index, const VECTOR2I& aPos,
+                         VECTOR2I aSize, bool aLayerNegative )
 {
-    aGbrItem->m_Size  = aSize;
+    aGbrItem->m_Size = aSize;
     aGbrItem->m_Start = aPos;
-    aGbrItem->m_End   = aGbrItem->m_Start;
+    aGbrItem->m_End = aGbrItem->m_Start;
     aGbrItem->m_DCode = Dcode_index;
     aGbrItem->SetLayerPolarity( aLayerNegative );
     aGbrItem->m_Flashed = true;
@@ -110,22 +106,18 @@ void fillFlashedGBRITEM(  GERBER_DRAW_ITEM* aGbrItem,
 
     switch( aAperture )
     {
-    case APT_POLYGON:           // flashed regular polygon
+    case APT_POLYGON: // flashed regular polygon
         aGbrItem->m_ShapeType = GBR_SPOT_POLY;
         break;
 
     case APT_CIRCLE:
-        aGbrItem->m_ShapeType  = GBR_SPOT_CIRCLE;
+        aGbrItem->m_ShapeType = GBR_SPOT_CIRCLE;
         aGbrItem->m_Size.y = aGbrItem->m_Size.x;
         break;
 
-    case APT_OVAL:
-        aGbrItem->m_ShapeType = GBR_SPOT_OVAL;
-        break;
+    case APT_OVAL: aGbrItem->m_ShapeType = GBR_SPOT_OVAL; break;
 
-    case APT_RECT:
-        aGbrItem->m_ShapeType = GBR_SPOT_RECT;
-        break;
+    case APT_RECT: aGbrItem->m_ShapeType = GBR_SPOT_RECT; break;
 
     case APT_MACRO:
         aGbrItem->m_ShapeType = GBR_SPOT_MACRO;
@@ -147,19 +139,15 @@ void fillFlashedGBRITEM(  GERBER_DRAW_ITEM* aGbrItem,
  * @param aPenSize The size of the flash. Note rectangular shapes are legal.
  * @param aLayerNegative set to true if the current layer is negative.
  */
-void fillLineGBRITEM(  GERBER_DRAW_ITEM* aGbrItem,
-                       int               Dcode_index,
-                       const VECTOR2I&   aStart,
-                       const VECTOR2I&   aEnd,
-                       VECTOR2I          aPenSize,
-                       bool              aLayerNegative )
+void fillLineGBRITEM( GERBER_DRAW_ITEM* aGbrItem, int Dcode_index, const VECTOR2I& aStart, const VECTOR2I& aEnd,
+                      VECTOR2I aPenSize, bool aLayerNegative )
 {
     aGbrItem->m_Flashed = false;
 
     aGbrItem->m_Size = aPenSize;
 
     aGbrItem->m_Start = aStart;
-    aGbrItem->m_End   = aEnd;
+    aGbrItem->m_End = aEnd;
 
     aGbrItem->m_DCode = Dcode_index;
     aGbrItem->SetLayerPolarity( aLayerNegative );
@@ -196,14 +184,14 @@ void fillLineGBRITEM(  GERBER_DRAW_ITEM* aGbrItem,
  *                      false when arc is inside one quadrant
  * @param aLayerNegative set to true if the current layer is negative.
  */
-void fillArcGBRITEM( GERBER_DRAW_ITEM* aGbrItem, int Dcode_index, const VECTOR2I& aStart,
-                     const VECTOR2I& aEnd, const VECTOR2I& aRelCenter, VECTOR2I aPenSize,
-                     bool aClockwise, bool aMultiquadrant, bool aLayerNegative )
+void fillArcGBRITEM( GERBER_DRAW_ITEM* aGbrItem, int Dcode_index, const VECTOR2I& aStart, const VECTOR2I& aEnd,
+                     const VECTOR2I& aRelCenter, VECTOR2I aPenSize, bool aClockwise, bool aMultiquadrant,
+                     bool aLayerNegative )
 {
     VECTOR2I center, delta;
 
     aGbrItem->m_ShapeType = GBR_ARC;
-    aGbrItem->m_Size  = aPenSize;
+    aGbrItem->m_Size = aPenSize;
     aGbrItem->m_Flashed = false;
 
     if( aGbrItem->m_GerberImageFile )
@@ -221,7 +209,7 @@ void fillArcGBRITEM( GERBER_DRAW_ITEM* aGbrItem, int Dcode_index, const VECTOR2I
 
         // calculate arc end coordinate relative to the starting point,
         // because center is relative to the center point
-        delta  = aEnd - aStart;
+        delta = aEnd - aStart;
 
         // now calculate the relative to aStart center position, for a draw function
         // that use trigonometric arc angle (or counter-clockwise)
@@ -232,7 +220,7 @@ void fillArcGBRITEM( GERBER_DRAW_ITEM* aGbrItem, int Dcode_index, const VECTOR2I
          *  3 | 4
          * C = actual relative arc center, S = arc start (axis origin) E = relative arc end
          */
-        if( (delta.x >= 0) && (delta.y >= 0) )
+        if( ( delta.x >= 0 ) && ( delta.y >= 0 ) )
         {
             /* Quadrant 1 (trigo or cclockwise):
              *  C | E
@@ -241,7 +229,7 @@ void fillArcGBRITEM( GERBER_DRAW_ITEM* aGbrItem, int Dcode_index, const VECTOR2I
              */
             center.x = -center.x;
         }
-        else if( (delta.x >= 0) && (delta.y < 0) )
+        else if( ( delta.x >= 0 ) && ( delta.y < 0 ) )
         {
             /* Quadrant 4 (trigo or cclockwise):
              *  2 | C
@@ -250,7 +238,7 @@ void fillArcGBRITEM( GERBER_DRAW_ITEM* aGbrItem, int Dcode_index, const VECTOR2I
              */
             // Nothing to do
         }
-        else if( (delta.x < 0) && (delta.y >= 0) )
+        else if( ( delta.x < 0 ) && ( delta.y >= 0 ) )
         {
             /* Quadrant 2 (trigo or cclockwise):
              *  E | 1
@@ -272,7 +260,7 @@ void fillArcGBRITEM( GERBER_DRAW_ITEM* aGbrItem, int Dcode_index, const VECTOR2I
 
         // Due to your draw arc function, we need this:
         if( !aClockwise )
-            center = - center;
+            center = -center;
 
         // Calculate actual arc center coordinate:
         center += aStart;
@@ -281,17 +269,17 @@ void fillArcGBRITEM( GERBER_DRAW_ITEM* aGbrItem, int Dcode_index, const VECTOR2I
     if( aClockwise )
     {
         aGbrItem->m_Start = aStart;
-        aGbrItem->m_End   = aEnd;
+        aGbrItem->m_End = aEnd;
     }
     else
     {
         aGbrItem->m_Start = aEnd;
-        aGbrItem->m_End   = aStart;
+        aGbrItem->m_End = aStart;
     }
 
     aGbrItem->m_ArcCentre = center;
 
-    aGbrItem->m_DCode     = Dcode_index;
+    aGbrItem->m_DCode = Dcode_index;
     aGbrItem->SetLayerPolarity( aLayerNegative );
 }
 
@@ -323,8 +311,7 @@ void fillArcGBRITEM( GERBER_DRAW_ITEM* aGbrItem, int Dcode_index, const VECTOR2I
  * @param aLayerNegative set to true if the current layer is negative
  */
 static void fillArcPOLY( GERBER_DRAW_ITEM* aGbrItem, const VECTOR2I& aStart, const VECTOR2I& aEnd,
-                         const VECTOR2I& rel_center, bool aClockwise, bool aMultiquadrant,
-                         bool aLayerNegative )
+                         const VECTOR2I& rel_center, bool aClockwise, bool aMultiquadrant, bool aLayerNegative )
 {
     /* in order to calculate arc parameters, we use fillArcGBRITEM
      * so we muse create a dummy track and use its geometric parameters
@@ -333,8 +320,8 @@ static void fillArcPOLY( GERBER_DRAW_ITEM* aGbrItem, const VECTOR2I& aStart, con
 
     aGbrItem->SetLayerPolarity( aLayerNegative );
 
-    fillArcGBRITEM( &dummyGbrItem, 0, aStart, aEnd, rel_center, VECTOR2I( 0, 0 ),
-                    aClockwise, aMultiquadrant, aLayerNegative );
+    fillArcGBRITEM( &dummyGbrItem, 0, aStart, aEnd, rel_center, VECTOR2I( 0, 0 ), aClockwise, aMultiquadrant,
+                    aLayerNegative );
 
     aGbrItem->SetNetAttributes( aGbrItem->m_GerberImageFile->m_NetAttributeDict );
 
@@ -367,9 +354,9 @@ static void fillArcPOLY( GERBER_DRAW_ITEM* aGbrItem, const VECTOR2I& aStart, con
 
     // Approximate arc by segments with a approximation error = err_max
     // a max err = 5 microns looks good
-    const int approx_err_max =  gerbIUScale.mmToIU( 0.005 );
+    const int approx_err_max = gerbIUScale.mmToIU( 0.005 );
     int       radius = start.EuclideanNorm();
-    int count = GetArcToSegmentCount( radius, approx_err_max, arc_angle );
+    int       count = GetArcToSegmentCount( radius, approx_err_max, arc_angle );
     EDA_ANGLE increment_angle = std::abs( arc_angle ) / count;
 
     if( aGbrItem->m_ShapeAsPolygon.OutlineCount() == 0 )
@@ -390,7 +377,7 @@ static void fillArcPOLY( GERBER_DRAW_ITEM* aGbrItem, const VECTOR2I& aStart, con
 
         if( ii < count )
             RotatePoint( end_arc, -rot );
-        else    // last point
+        else // last point
             end_arc = aClockwise ? end : start;
 
         aGbrItem->m_ShapeAsPolygon.Append( end_arc + center );
@@ -408,8 +395,7 @@ int GERBER_FILE_IMAGE::CodeNumber( char*& aText )
     long retval = strtol( numberStart, &endptr, 10 );
     aText = endptr;
 
-    if( endptr == numberStart || errno != 0 || retval < 0
-        || retval > std::numeric_limits<int>::max() )
+    if( endptr == numberStart || errno != 0 || retval < 0 || retval > std::numeric_limits<int>::max() )
         return 0;
 
     return static_cast<int>( retval );
@@ -420,20 +406,14 @@ bool GERBER_FILE_IMAGE::Execute_G_Command( char*& text, int G_command )
 {
     switch( G_command )
     {
-    case GC_PHOTO_MODE:     // can starts a D03 flash command: redundant, can be safely ignored.
+    case GC_PHOTO_MODE: // can starts a D03 flash command: redundant, can be safely ignored.
         break;
 
-    case GC_LINEAR_INTERPOL_1X:
-        m_Iterpolation = GERB_INTERPOL_LINEAR_1X;
-        break;
+    case GC_LINEAR_INTERPOL_1X: m_Iterpolation = GERB_INTERPOL_LINEAR_1X; break;
 
-    case GC_CIRCLE_NEG_INTERPOL:
-        m_Iterpolation = GERB_INTERPOL_ARC_NEG;
-        break;
+    case GC_CIRCLE_NEG_INTERPOL: m_Iterpolation = GERB_INTERPOL_ARC_NEG; break;
 
-    case GC_CIRCLE_POS_INTERPOL:
-        m_Iterpolation = GERB_INTERPOL_ARC_POS;
-        break;
+    case GC_CIRCLE_POS_INTERPOL: m_Iterpolation = GERB_INTERPOL_ARC_POS; break;
 
     case GC_COMMENT:
         // Skip comment, but only if the line does not start by "G04 #@! "
@@ -447,7 +427,7 @@ bool GERBER_FILE_IMAGE::Execute_G_Command( char*& text, int G_command )
             // but a X2 attribute ends by '%'. So we build the X2 attribute string
             std::string x2buf;
 
-            while( *text && (*text != '*') )
+            while( *text && ( *text != '*' ) )
             {
                 x2buf += *text;
                 text++;
@@ -457,8 +437,8 @@ bool GERBER_FILE_IMAGE::Execute_G_Command( char*& text, int G_command )
             x2buf += "*%";
             x2buf += '\0';
 
-            char* cptr = (char*)x2buf.data();
-            int code_command = ReadXCommandID( cptr );
+            char* cptr = (char*) x2buf.data();
+            int   code_command = ReadXCommandID( cptr );
             ExecuteRS274XCommand( code_command, x2buf.data(), x2buf.size(), cptr );
         }
 
@@ -483,16 +463,16 @@ bool GERBER_FILE_IMAGE::Execute_G_Command( char*& text, int G_command )
     }
 
     case GC_SPECIFY_INCHES:
-        m_GerbMetric = false;           // false = Inches, true = metric
+        m_GerbMetric = false; // false = Inches, true = metric
         break;
 
     case GC_SPECIFY_MILLIMETERS:
-        m_GerbMetric = true;            // false = Inches, true = metric
+        m_GerbMetric = true; // false = Inches, true = metric
         break;
 
-    case GC_TURN_OFF_360_INTERPOL:      // disable Multi cadran arc and Arc interpol
-        m_360Arc_enbl  = false;
-        m_Iterpolation = GERB_INTERPOL_LINEAR_1X;   // not sure it should be done
+    case GC_TURN_OFF_360_INTERPOL: // disable Multi cadran arc and Arc interpol
+        m_360Arc_enbl = false;
+        m_Iterpolation = GERB_INTERPOL_LINEAR_1X; // not sure it should be done
         m_AsArcG74G75Cmd = true;
         break;
 
@@ -502,13 +482,13 @@ bool GERBER_FILE_IMAGE::Execute_G_Command( char*& text, int G_command )
         break;
 
     case GC_SPECIFY_ABSOLUES_COORD:
-        m_Relative = false;         // false = absolute Coord, true = relative
-                                    // Coord
+        m_Relative = false; // false = absolute Coord, true = relative
+                            // Coord
         break;
 
     case GC_SPECIFY_RELATIVEES_COORD:
-        m_Relative = true;          // false = absolute Coord, true = relative
-                                    // Coord
+        m_Relative = true; // false = absolute Coord, true = relative
+                           // Coord
         break;
 
     case GC_TURN_ON_POLY_FILL:
@@ -517,9 +497,9 @@ bool GERBER_FILE_IMAGE::Execute_G_Command( char*& text, int G_command )
         break;
 
     case GC_TURN_OFF_POLY_FILL:
-        if( m_Exposure && GetLastItemInList() )    // End of polygon
+        if( m_Exposure && GetLastItemInList() ) // End of polygon
         {
-            GERBER_DRAW_ITEM * gbritem = GetLastItemInList();
+            GERBER_DRAW_ITEM* gbritem = GetLastItemInList();
 
             if( gbritem->m_ShapeAsPolygon.VertexCount() )
                 gbritem->m_ShapeAsPolygon.Append( gbritem->m_ShapeAsPolygon.CVertex( 0 ) );
@@ -530,10 +510,10 @@ bool GERBER_FILE_IMAGE::Execute_G_Command( char*& text, int G_command )
         m_Exposure = false;
         m_PolygonFillMode = false;
         m_PolygonFillModeState = 0;
-        m_Iterpolation = GERB_INTERPOL_LINEAR_1X;   // not sure it should be done
+        m_Iterpolation = GERB_INTERPOL_LINEAR_1X; // not sure it should be done
         break;
 
-    case GC_MOVE:       // Non existent
+    case GC_MOVE: // Non existent
     default:
     {
         wxString msg;
@@ -550,16 +530,16 @@ bool GERBER_FILE_IMAGE::Execute_G_Command( char*& text, int G_command )
 
 bool GERBER_FILE_IMAGE::Execute_DCODE_Command( char*& text [[maybe_unused]], int D_commande )
 {
-    VECTOR2I          size( 15, 15 );
+    VECTOR2I size( 15, 15 );
 
     APERTURE_T        aperture = APT_CIRCLE;
     GERBER_DRAW_ITEM* gbritem;
 
     int      dcode = 0;
-    D_CODE*  tool  = nullptr;
+    D_CODE*  tool = nullptr;
     wxString msg;
 
-    if( D_commande >= FIRST_DCODE )  // This is a "Set tool" command
+    if( D_commande >= FIRST_DCODE ) // This is a "Set tool" command
     {
         // remember which tool is selected, nothing is done with it in this
         // call
@@ -579,19 +559,19 @@ bool GERBER_FILE_IMAGE::Execute_DCODE_Command( char*& text [[maybe_unused]], int
         m_Last_Pen_Command = D_commande;
     }
 
-    if( m_PolygonFillMode )    // Enter a polygon description:
+    if( m_PolygonFillMode ) // Enter a polygon description:
     {
         switch( D_commande )
         {
-        case 1:     // code D01 Draw line, exposure ON
-            if( !m_Exposure )   // Start a new polygon outline:
+        case 1:               // code D01 Draw line, exposure ON
+            if( !m_Exposure ) // Start a new polygon outline:
             {
                 m_Exposure = true;
-                gbritem    = new GERBER_DRAW_ITEM( this );
+                gbritem = new GERBER_DRAW_ITEM( this );
                 AddItemToList( gbritem );
                 gbritem->m_ShapeType = GBR_POLYGON;
                 gbritem->m_Flashed = false;
-                gbritem->m_DCode = 0;   // No DCode for a Polygon (Region in Gerber dialect)
+                gbritem->m_DCode = 0; // No DCode for a Polygon (Region in Gerber dialect)
 
 
                 if( gbritem->m_GerberImageFile )
@@ -617,16 +597,15 @@ bool GERBER_FILE_IMAGE::Execute_DCODE_Command( char*& text [[maybe_unused]], int
 
                 gbritem = GetLastItemInList();
 
-                fillArcPOLY( gbritem, m_PreviousPos,
-                             m_CurrentPos, m_IJPos,
-                             ( m_Iterpolation == GERB_INTERPOL_ARC_NEG ) ? false : true,
-                             m_360Arc_enbl, GetLayerParams().m_LayerNegative );
+                fillArcPOLY( gbritem, m_PreviousPos, m_CurrentPos, m_IJPos,
+                             ( m_Iterpolation == GERB_INTERPOL_ARC_NEG ) ? false : true, m_360Arc_enbl,
+                             GetLayerParams().m_LayerNegative );
                 break;
 
             default:
                 gbritem = GetLastItemInList();
 
-                gbritem->m_Start = m_PreviousPos;       // m_Start is used as temporary storage
+                gbritem->m_Start = m_PreviousPos; // m_Start is used as temporary storage
 
                 if( gbritem->m_ShapeAsPolygon.OutlineCount() == 0 )
                 {
@@ -634,7 +613,7 @@ bool GERBER_FILE_IMAGE::Execute_DCODE_Command( char*& text [[maybe_unused]], int
                     gbritem->m_ShapeAsPolygon.Append( VECTOR2I( gbritem->m_Start ) );
                 }
 
-                gbritem->m_End = m_CurrentPos;       // m_End is used as temporary storage
+                gbritem->m_End = m_CurrentPos; // m_End is used as temporary storage
                 gbritem->m_ShapeAsPolygon.Append( VECTOR2I( gbritem->m_End ) );
                 break;
             }
@@ -643,36 +622,35 @@ bool GERBER_FILE_IMAGE::Execute_DCODE_Command( char*& text [[maybe_unused]], int
             m_PolygonFillModeState = 1;
             break;
 
-        case 2:     // code D2: exposure OFF (i.e. "move to")
-            if( m_Exposure && GetLastItemInList() )    // End of polygon
+        case 2:                                     // code D2: exposure OFF (i.e. "move to")
+            if( m_Exposure && GetLastItemInList() ) // End of polygon
             {
                 gbritem = GetLastItemInList();
                 gbritem->m_ShapeAsPolygon.Append( gbritem->m_ShapeAsPolygon.CVertex( 0 ) );
                 StepAndRepeatItem( *gbritem );
             }
 
-            m_Exposure    = false;
+            m_Exposure = false;
             m_PreviousPos = m_CurrentPos;
             m_PolygonFillModeState = 0;
             break;
 
-        default:
-            return false;
+        default: return false;
         }
     }
     else
     {
         switch( D_commande )
         {
-        case 1:     // code D01 Draw line, exposure ON
+        case 1: // code D01 Draw line, exposure ON
             m_Exposure = true;
 
             tool = GetDCODE( m_Current_Tool );
 
             if( tool )
             {
-                size     = tool->m_Size;
-                dcode    = tool->m_Num_Dcode;
+                size = tool->m_Size;
+                dcode = tool->m_Num_Dcode;
                 aperture = tool->m_ApertType;
             }
 
@@ -682,8 +660,7 @@ bool GERBER_FILE_IMAGE::Execute_DCODE_Command( char*& text [[maybe_unused]], int
                 gbritem = new GERBER_DRAW_ITEM( this );
                 AddItemToList( gbritem );
 
-                fillLineGBRITEM( gbritem, dcode, m_PreviousPos,
-                                 m_CurrentPos, size, GetLayerParams().m_LayerNegative );
+                fillLineGBRITEM( gbritem, dcode, m_PreviousPos, m_CurrentPos, size, GetLayerParams().m_LayerNegative );
                 StepAndRepeatItem( *gbritem );
                 break;
 
@@ -694,16 +671,15 @@ bool GERBER_FILE_IMAGE::Execute_DCODE_Command( char*& text [[maybe_unused]], int
 
                 if( m_LastCoordIsIJPos )
                 {
-                    fillArcGBRITEM( gbritem, dcode, m_PreviousPos,
-                                    m_CurrentPos, m_IJPos, size,
-                                    ( m_Iterpolation == GERB_INTERPOL_ARC_NEG ) ?
-                                    false : true, m_360Arc_enbl, GetLayerParams().m_LayerNegative );
+                    fillArcGBRITEM( gbritem, dcode, m_PreviousPos, m_CurrentPos, m_IJPos, size,
+                                    ( m_Iterpolation == GERB_INTERPOL_ARC_NEG ) ? false : true, m_360Arc_enbl,
+                                    GetLayerParams().m_LayerNegative );
                     m_LastCoordIsIJPos = false;
                 }
                 else
                 {
-                    fillLineGBRITEM( gbritem, dcode, m_PreviousPos,
-                                     m_CurrentPos, size, GetLayerParams().m_LayerNegative );
+                    fillLineGBRITEM( gbritem, dcode, m_PreviousPos, m_CurrentPos, size,
+                                     GetLayerParams().m_LayerNegative );
                 }
 
                 StepAndRepeatItem( *gbritem );
@@ -711,8 +687,7 @@ bool GERBER_FILE_IMAGE::Execute_DCODE_Command( char*& text [[maybe_unused]], int
                 break;
 
             default:
-                msg.Printf( wxT( "RS274D: DCODE Command: interpol error (type %X)" ),
-                            m_Iterpolation );
+                msg.Printf( wxT( "RS274D: DCODE Command: interpol error (type %X)" ), m_Iterpolation );
                 AddMessageToList( msg );
                 break;
             }
@@ -720,31 +695,29 @@ bool GERBER_FILE_IMAGE::Execute_DCODE_Command( char*& text [[maybe_unused]], int
             m_PreviousPos = m_CurrentPos;
             break;
 
-        case 2:     // code D2: exposure OFF (i.e. "move to")
+        case 2: // code D2: exposure OFF (i.e. "move to")
             m_Exposure = false;
             m_PreviousPos = m_CurrentPos;
             break;
 
-        case 3:     // code D3: flash aperture
+        case 3: // code D3: flash aperture
             tool = GetDCODE( m_Current_Tool );
 
             if( tool )
             {
-                size     = tool->m_Size;
-                dcode    = tool->m_Num_Dcode;
+                size = tool->m_Size;
+                dcode = tool->m_Num_Dcode;
                 aperture = tool->m_ApertType;
             }
 
             gbritem = new GERBER_DRAW_ITEM( this );
             AddItemToList( gbritem );
-            fillFlashedGBRITEM( gbritem, aperture, dcode, m_CurrentPos,
-                                size, GetLayerParams().m_LayerNegative );
+            fillFlashedGBRITEM( gbritem, aperture, dcode, m_CurrentPos, size, GetLayerParams().m_LayerNegative );
             StepAndRepeatItem( *gbritem );
             m_PreviousPos = m_CurrentPos;
             break;
 
-        default:
-            return false;
+        default: return false;
         }
     }
 

@@ -58,8 +58,8 @@ wxDEFINE_EVENT( EDA_EVT_CLOSE_ERC_DIALOG, wxCommandEvent );
 
 
 // Route marker exclusion through the provider so its cached severity counts stay in sync.
-static void setMarkerExcluded( const std::shared_ptr<RC_ITEMS_PROVIDER>& aProvider, SCH_MARKER* aMarker,
-                               bool aExcluded, const wxString& aComment = wxEmptyString )
+static void setMarkerExcluded( const std::shared_ptr<RC_ITEMS_PROVIDER>& aProvider, SCH_MARKER* aMarker, bool aExcluded,
+                               const wxString& aComment = wxEmptyString )
 {
     static_cast<SHEETLIST_ERC_ITEMS_PROVIDER&>( *aProvider ).SetMarkerExcluded( aMarker, aExcluded, aComment );
 }
@@ -132,7 +132,7 @@ DIALOG_ERC::DIALOG_ERC( SCH_EDIT_FRAME* parent ) :
     {
         m_ercRun = g_lastERCRun;
 
-        for( const auto& [ str, code ] : g_lastERCIgnored )
+        for( const auto& [str, code] : g_lastERCIgnored )
         {
             wxListItem listItem;
             listItem.SetId( m_ignoredList->GetItemCount() );
@@ -145,11 +145,10 @@ DIALOG_ERC::DIALOG_ERC( SCH_EDIT_FRAME* parent ) :
 
     m_notebook->SetSelection( 0 );
 
-    SetupStandardButtons( { { wxID_OK,     _( "Run ERC" ) },
-                            { wxID_CANCEL, _( "Close" )   } } );
+    SetupStandardButtons( { { wxID_OK, _( "Run ERC" ) }, { wxID_CANCEL, _( "Close" ) } } );
 
     m_violationsTitleTemplate = m_notebook->GetPageText( 0 );
-    m_ignoredTitleTemplate    = m_notebook->GetPageText( 1 );
+    m_ignoredTitleTemplate = m_notebook->GetPageText( 1 );
 
     m_errorsBadge->SetMaximumNumber( 999 );
     m_warningsBadge->SetMaximumNumber( 999 );
@@ -198,7 +197,8 @@ void DIALOG_ERC::UpdateAnnotationWarning()
 {
     if( m_parent->CheckAnnotate(
                 []( ERCE_T, const wxString&, SCH_REFERENCE*, SCH_REFERENCE* )
-                {},
+                {
+                },
                 ANNOTATE_ALL, true ) )
     {
         if( !m_infoBar->IsShownOnScreen() )
@@ -248,18 +248,14 @@ void DIALOG_ERC::OnMenu( wxCommandEvent& event [[maybe_unused]] )
     wxMenu menu;
 
     menu.Append( 4206, _( "Cross-probe Selected Items" ),
-                 _( "Highlight corresponding items on canvas when selected in the ERC list" ),
-                 wxITEM_CHECK );
+                 _( "Highlight corresponding items on canvas when selected in the ERC list" ), wxITEM_CHECK );
     menu.Check( 4206, m_crossprobe );
 
     menu.Append( 4207, _( "Center on Cross-probe" ),
-                 _( "When cross-probing, scroll the canvas so that the item is visible" ),
-                 wxITEM_CHECK );
+                 _( "When cross-probing, scroll the canvas so that the item is visible" ), wxITEM_CHECK );
     menu.Check( 4207, m_scroll_on_crossprobe );
 
-    menu.Append( 4208, _( "Show all errors" ),
-                 _( "Show duplicate ERC markers on all applicable pins" ),
-                 wxITEM_CHECK );
+    menu.Append( 4208, _( "Show all errors" ), _( "Show duplicate ERC markers on all applicable pins" ), wxITEM_CHECK );
     menu.Check( 4208, m_showAllErrors );
 
     // menu_id is the selected submenu id from the popup menu or wxID_NONE
@@ -434,8 +430,7 @@ void DIALOG_ERC::OnDeleteAllClick( wxCommandEvent& event [[maybe_unused]] )
     {
         KICAD_MESSAGE_DIALOG dlg( this, _( "Delete exclusions too?" ), _( "Delete All Markers" ),
                                   wxYES_NO | wxCANCEL | wxCENTER | wxICON_QUESTION );
-        dlg.SetYesNoLabels( _( "Errors and Warnings Only" ),
-                            _( "Errors, Warnings and Exclusions" ) );
+        dlg.SetYesNoLabels( _( "Errors and Warnings Only" ), _( "Errors, Warnings and Exclusions" ) );
 
         int ret = dlg.ShowModal();
 
@@ -523,9 +518,9 @@ void DIALOG_ERC::OnRunERCClick( wxCommandEvent& event [[maybe_unused]] )
     m_cancelled = false;
     Raise();
 
-    m_runningResultsBook->ChangeSelection( 0 );   // Display the "Tests Running..." tab
+    m_runningResultsBook->ChangeSelection( 0 ); // Display the "Tests Running..." tab
     m_messages->Clear();
-    Update();                                     // Repaint only, don't enter the full event loop
+    Update(); // Repaint only, don't enter the full event loop
 
     m_running = true;
     m_sdbSizer1Cancel->SetLabel( _( "Cancel" ) );
@@ -545,8 +540,7 @@ void DIALOG_ERC::OnRunERCClick( wxCommandEvent& event [[maybe_unused]] )
 
     if( itemsNotAnnotated )
     {
-        m_messages->ReportHead( wxString::Format( _( "%d symbol(s) require annotation.<br><br>" ),
-                                                  itemsNotAnnotated ),
+        m_messages->ReportHead( wxString::Format( _( "%d symbol(s) require annotation.<br><br>" ), itemsNotAnnotated ),
                                 RPT_SEVERITY_INFO );
     }
 
@@ -556,7 +550,7 @@ void DIALOG_ERC::OnRunERCClick( wxCommandEvent& event [[maybe_unused]] )
         m_messages->Report( _( "Done.<br><br>" ), RPT_SEVERITY_INFO );
 
     Raise();
-    Update();                                     // Repaint only, don't enter the full event loop
+    Update(); // Repaint only, don't enter the full event loop
 
     m_running = false;
     m_sdbSizer1Cancel->SetLabel( _( "Close" ) );
@@ -604,7 +598,7 @@ void DIALOG_ERC::testErc()
     SCHEMATIC* sch = &m_parent->Schematic();
 
     SCH_SCREENS screens( sch->Root() );
-    ERC_TESTER tester( sch, m_showAllErrors );
+    ERC_TESTER  tester( sch, m_showAllErrors );
 
     {
         wxBusyCursor dummy;
@@ -624,9 +618,9 @@ void DIALOG_ERC::OnERCItemSelected( wxDataViewEvent& aEvent )
         return;
     }
 
-    const KIID&     itemID = RC_TREE_MODEL::ToUUID( aEvent.GetItem() );
-    SCH_SHEET_PATH  sheet;
-    SCH_ITEM*       item = m_parent->Schematic().ResolveItem( itemID, &sheet, true );
+    const KIID&    itemID = RC_TREE_MODEL::ToUUID( aEvent.GetItem() );
+    SCH_SHEET_PATH sheet;
+    SCH_ITEM*      item = m_parent->Schematic().ResolveItem( itemID, &sheet, true );
 
     if( m_centerMarkerOnIdle )
     {
@@ -659,8 +653,7 @@ void DIALOG_ERC::OnERCItemSelected( wxDataViewEvent& aEvent )
 
                 break;
 
-            default:
-                break;
+            default: break;
             }
         }
 
@@ -729,9 +722,9 @@ void DIALOG_ERC::OnERCItemRClick( wxDataViewEvent& aEvent )
 
     switch( settings.GetSeverity( rcItem->GetErrorCode() ) )
     {
-    case RPT_SEVERITY_ERROR:   listName = _( "errors" );      break;
-    case RPT_SEVERITY_WARNING: listName = _( "warnings" );    break;
-    default:                   listName = _( "appropriate" ); break;
+    case RPT_SEVERITY_ERROR: listName = _( "errors" ); break;
+    case RPT_SEVERITY_WARNING: listName = _( "warnings" ); break;
+    default: listName = _( "appropriate" ); break;
     }
 
     enum MENU_IDS
@@ -754,21 +747,17 @@ void DIALOG_ERC::OnERCItemRClick( wxDataViewEvent& aEvent )
 
     if( currentMarker->IsExcluded() )
     {
-        menu.Append( ID_REMOVE_EXCLUSION,
-                     _( "Remove exclusion for this violation" ),
+        menu.Append( ID_REMOVE_EXCLUSION, _( "Remove exclusion for this violation" ),
                      wxString::Format( _( "It will be placed back in the %s list" ), listName ) );
 
-        menu.Append( ID_EDIT_EXCLUSION_COMMENT,
-                     _( "Edit exclusion comment..." ) );
+        menu.Append( ID_EDIT_EXCLUSION_COMMENT, _( "Edit exclusion comment..." ) );
     }
     else
     {
-        menu.Append( ID_ADD_EXCLUSION,
-                     _( "Exclude this violation" ),
+        menu.Append( ID_ADD_EXCLUSION, _( "Exclude this violation" ),
                      wxString::Format( _( "It will be excluded from the %s list" ), listName ) );
 
-        menu.Append( ID_ADD_EXCLUSION_WITH_COMMENT,
-                     _( "Exclude with comment..." ),
+        menu.Append( ID_ADD_EXCLUSION_WITH_COMMENT, _( "Exclude with comment..." ),
                      wxString::Format( _( "It will be excluded from the %s list" ), listName ) );
     }
 
@@ -788,8 +777,7 @@ void DIALOG_ERC::OnERCItemRClick( wxDataViewEvent& aEvent )
         menu.AppendSeparator();
     }
 
-    if( rcItem->GetErrorCode() == ERCE_PIN_TO_PIN_WARNING
-      || rcItem->GetErrorCode() == ERCE_PIN_TO_PIN_ERROR )
+    if( rcItem->GetErrorCode() == ERCE_PIN_TO_PIN_WARNING || rcItem->GetErrorCode() == ERCE_PIN_TO_PIN_ERROR )
     {
         // Pin to pin severities edited through pin conflict map
     }
@@ -814,24 +802,19 @@ void DIALOG_ERC::OnERCItemRClick( wxDataViewEvent& aEvent )
 
     menu.AppendSeparator();
 
-    if( rcItem->GetErrorCode() == ERCE_PIN_TO_PIN_WARNING
-        || rcItem->GetErrorCode() == ERCE_PIN_TO_PIN_ERROR )
+    if( rcItem->GetErrorCode() == ERCE_PIN_TO_PIN_WARNING || rcItem->GetErrorCode() == ERCE_PIN_TO_PIN_ERROR )
     {
-        menu.Append( ID_EDIT_PIN_CONFLICT_MAP,
-                     _( "Edit pin-to-pin conflict map..." ),
+        menu.Append( ID_EDIT_PIN_CONFLICT_MAP, _( "Edit pin-to-pin conflict map..." ),
                      _( "Open the Schematic Setup dialog" ) );
     }
     else
     {
-        menu.Append( ID_EDIT_SEVERITIES,
-                     _( "Edit violation severities..." ),
-                     _( "Open the Schematic Setup dialog" ) );
+        menu.Append( ID_EDIT_SEVERITIES, _( "Edit violation severities..." ), _( "Open the Schematic Setup dialog" ) );
     }
 
     if( rcItem->GetErrorCode() == ERCE_ENDPOINT_OFF_GRID )
     {
-        menu.Append( ID_EDIT_CONNECTION_GRID,
-                     _( "Edit connection grid spacing..." ),
+        menu.Append( ID_EDIT_CONNECTION_GRID, _( "Edit connection grid spacing..." ),
                      _( "Open the Schematic Setup dialog" ) );
     }
 
@@ -916,13 +899,9 @@ void DIALOG_ERC::OnERCItemRClick( wxDataViewEvent& aEvent )
 
         break;
 
-    case ID_INSPECT_VIOLATION:
-        inspectionTool->InspectERCError( rcItem );
-        break;
+    case ID_INSPECT_VIOLATION: inspectionTool->InspectERCError( rcItem ); break;
 
-    case ID_FIX_VIOLATION:
-        editTool->FixERCError( rcItem );
-        break;
+    case ID_FIX_VIOLATION: editTool->FixERCError( rcItem ); break;
 
     case ID_SET_SEVERITY_TO_ERROR:
         settings.SetSeverity( rcItem->GetErrorCode(), RPT_SEVERITY_ERROR );
@@ -1000,9 +979,7 @@ void DIALOG_ERC::OnERCItemRClick( wxDataViewEvent& aEvent )
         updateDisplayedCounts();
         break;
 
-    case ID_EDIT_CONNECTION_GRID:
-        m_parent->ShowSchematicSetupDialog( _( "Formatting" ) );
-        break;
+    case ID_EDIT_CONNECTION_GRID: m_parent->ShowSchematicSetupDialog( _( "Formatting" ) ); break;
     }
 
     if( modified )
@@ -1020,9 +997,9 @@ void DIALOG_ERC::OnIgnoredItemRClick( wxListEvent& event )
     int           errorCode = (int) event.m_item.GetData();
     wxMenu        menu;
 
-    menu.Append( RPT_SEVERITY_ERROR,   _( "Error" ),   wxEmptyString, wxITEM_RADIO );
+    menu.Append( RPT_SEVERITY_ERROR, _( "Error" ), wxEmptyString, wxITEM_RADIO );
     menu.Append( RPT_SEVERITY_WARNING, _( "Warning" ), wxEmptyString, wxITEM_RADIO );
-    menu.Append( RPT_SEVERITY_IGNORE,  _( "Ignore" ),  wxEmptyString, wxITEM_RADIO );
+    menu.Append( RPT_SEVERITY_IGNORE, _( "Ignore" ), wxEmptyString, wxITEM_RADIO );
 
     menu.Check( settings.GetSeverity( errorCode ), true );
 

@@ -65,7 +65,7 @@ class PCB_BARCODE;
 class EDA_TEXT;
 class SHAPE_LINE_CHAIN;
 class TEARDROP_PARAMETERS;
-class PCB_IO_KICAD_SEXPR;   // forward decl
+class PCB_IO_KICAD_SEXPR; // forward decl
 
 // clang-format off
 /// Current s-expression file format version.  2 was the last legacy format version.
@@ -254,15 +254,14 @@ static_assert( SEXPR_FOOTPRINT_LIB_FILE_VERSION >= SEXPR_BOARD_FILE_VERSION,
 // common combinations of the above:
 
 /// Format output for the clipboard instead of footprint library or BOARD
-#define CTL_FOR_CLIPBOARD           (CTL_OMIT_INITIAL_COMMENTS) // (CTL_OMIT_NETS)
+#define CTL_FOR_CLIPBOARD ( CTL_OMIT_INITIAL_COMMENTS ) // (CTL_OMIT_NETS)
 
 /// Format output for a footprint library instead of clipboard or BOARD
-#define CTL_FOR_LIBRARY \
-    ( CTL_OMIT_PAD_NETS | CTL_OMIT_UUIDS | CTL_OMIT_PATH | CTL_OMIT_AT | CTL_OMIT_LIBNAME )
+#define CTL_FOR_LIBRARY ( CTL_OMIT_PAD_NETS | CTL_OMIT_UUIDS | CTL_OMIT_PATH | CTL_OMIT_AT | CTL_OMIT_LIBNAME )
 
 /// The zero arg constructor when PCB_PLUGIN is used for PLUGIN::Load() and PLUGIN::Save()ing
 /// a BOARD file underneath IO_MGR.
-#define CTL_FOR_BOARD               (CTL_OMIT_INITIAL_COMMENTS|CTL_OMIT_FOOTPRINT_VERSION)
+#define CTL_FOR_BOARD ( CTL_OMIT_INITIAL_COMMENTS | CTL_OMIT_FOOTPRINT_VERSION )
 
 /**
  * Helper class for creating a footprint library cache.
@@ -280,24 +279,24 @@ class FP_CACHE_ENTRY
 public:
     FP_CACHE_ENTRY( FOOTPRINT* aFootprint, const WX_FILENAME& aFileName );
 
-    const WX_FILENAME& GetFileName() const { return m_filename; }
-    void SetFilePath( const wxString& aFilePath ) { m_filename.SetPath( aFilePath ); }
+    const WX_FILENAME&          GetFileName() const { return m_filename; }
+    void                        SetFilePath( const wxString& aFilePath ) { m_filename.SetPath( aFilePath ); }
     std::unique_ptr<FOOTPRINT>& GetFootprint() { return m_footprint; }
 };
 
 class FP_CACHE
 {
-    PCB_IO_KICAD_SEXPR*   m_owner;          // Plugin object that owns the cache.
-    wxFileName            m_lib_path;       // The path of the library.
-    wxString              m_lib_raw_path;   // For quick comparisons.
+    PCB_IO_KICAD_SEXPR* m_owner;        // Plugin object that owns the cache.
+    wxFileName          m_lib_path;     // The path of the library.
+    wxString            m_lib_raw_path; // For quick comparisons.
 
-    boost::ptr_map<wxString, FP_CACHE_ENTRY> m_footprints;  // Map of footprint filename to
-                                                            //   cache entry.
+    boost::ptr_map<wxString, FP_CACHE_ENTRY> m_footprints; // Map of footprint filename to
+                                                           //   cache entry.
 
-    bool      m_cache_dirty;       // Stored separately because it's expensive to check
-                                   // m_cache_timestamp against all the files.
-    long long m_cache_timestamp;   // A hash of the timestamps for all the footprint
-                                   // files.
+    bool m_cache_dirty;          // Stored separately because it's expensive to check
+                                 // m_cache_timestamp against all the files.
+    long long m_cache_timestamp; // A hash of the timestamps for all the footprint
+                                 // files.
 
 public:
     FP_CACHE( PCB_IO_KICAD_SEXPR* aOwner, const wxString& aLibraryPath );
@@ -381,8 +380,9 @@ public:
         return IO_BASE::IO_FILE_DESC( _HKI( "KiCad footprint files" ), {}, { "kicad_mod" }, false );
     }
 
-    void SetQueryUserCallback( std::function<bool( wxString aTitle, int aIcon, wxString aMessage,
-                                                   wxString aOKButtonTitle )> aCallback ) override
+    void SetQueryUserCallback(
+            std::function<bool( wxString aTitle, int aIcon, wxString aMessage, wxString aOKButtonTitle )> aCallback )
+            override
     {
         m_queryUserCallback = std::move( aCallback );
     }
@@ -407,10 +407,8 @@ public:
     void FootprintEnumerate( wxArrayString& aFootprintNames, const wxString& aLibraryPath, bool aBestEfforts,
                              const std::map<std::string, UTF8>* aProperties = nullptr ) override;
 
-    const FOOTPRINT* GetEnumeratedFootprint( const wxString& aLibraryPath,
-                                             const wxString& aFootprintName,
-                                             const std::map<std::string,
-                                             UTF8>* aProperties = nullptr ) override;
+    const FOOTPRINT* GetEnumeratedFootprint( const wxString& aLibraryPath, const wxString& aFootprintName,
+                                             const std::map<std::string, UTF8>* aProperties = nullptr ) override;
 
     bool CachesEnumeratedFootprints() const override { return true; }
 
@@ -441,10 +439,10 @@ public:
 
     long long GetLibraryTimestamp( const wxString& aLibraryPath ) const override;
 
-    void CreateLibrary( const wxString& aLibraryPath,
-                        const std::map<std::string, UTF8>* aProperties = nullptr) override;
+    void CreateLibrary( const wxString&                    aLibraryPath,
+                        const std::map<std::string, UTF8>* aProperties = nullptr ) override;
 
-    bool DeleteLibrary( const wxString& aLibraryPath,
+    bool DeleteLibrary( const wxString&                    aLibraryPath,
                         const std::map<std::string, UTF8>* aProperties = nullptr ) override;
 
     bool IsLibraryWritable( const wxString& aLibraryPath ) override;
@@ -585,20 +583,20 @@ private:
     friend class FP_CACHE;
 
 protected:
-    wxString               m_error;      ///< for throwing exceptions
+    wxString m_error; ///< for throwing exceptions
 
-    FP_CACHE*              m_cache;      ///< Footprint library cache
-    bool                   m_leakCacheAtExit = false;
-    std::atomic<bool>      m_loadCancelled = false;
+    FP_CACHE*         m_cache; ///< Footprint library cache
+    bool              m_leakCacheAtExit = false;
+    std::atomic<bool> m_loadCancelled = false;
 
-    LINE_READER*           m_reader;     ///< no ownership
-    wxString               m_filename;   ///< for saves only, name is in m_reader for loads
+    LINE_READER* m_reader;   ///< no ownership
+    wxString     m_filename; ///< for saves only, name is in m_reader for loads
 
-    STRING_FORMATTER       m_sf;
-    OUTPUTFORMATTER*       m_out;        ///< output any Format()s to this, no ownership
-    int                    m_ctl;
+    STRING_FORMATTER m_sf;
+    OUTPUTFORMATTER* m_out; ///< output any Format()s to this, no ownership
+    int              m_ctl;
 
     std::function<bool( wxString aTitle, int aIcon, wxString aMsg, wxString aAction )> m_queryUserCallback;
 };
 
-#endif  // PCB_IO_KICAD_SEXPR_H_
+#endif // PCB_IO_KICAD_SEXPR_H_

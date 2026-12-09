@@ -66,8 +66,7 @@ static const EDA_ANGLE s_arrowAngle( 27.5, DEGREES_T );
  * @param aStart if true will start from aSeg.A, otherwise aSeg.B.
  * @return a point on aSeg that collides with aPoly closest to the start, if one exists.
  */
-static OPT_VECTOR2I segPolyIntersection( const SHAPE_POLY_SET& aPoly, const SEG& aSeg,
-                                         bool aStart = true )
+static OPT_VECTOR2I segPolyIntersection( const SHAPE_POLY_SET& aPoly, const SEG& aSeg, bool aStart = true )
 {
     VECTOR2I start( aStart ? aSeg.A : aSeg.B );
     VECTOR2I endpoint( aStart ? aSeg.B : aSeg.A );
@@ -79,8 +78,7 @@ static OPT_VECTOR2I segPolyIntersection( const SHAPE_POLY_SET& aPoly, const SEG&
     {
         if( OPT_VECTOR2I intersection = ( *seg ).Intersect( aSeg ) )
         {
-            if( ( *intersection - start ).SquaredEuclideanNorm()
-                < ( endpoint - start ).SquaredEuclideanNorm() )
+            if( ( *intersection - start ).SquaredEuclideanNorm() < ( endpoint - start ).SquaredEuclideanNorm() )
                 endpoint = *intersection;
         }
     }
@@ -104,8 +102,7 @@ static OPT_VECTOR2I segCircleIntersection( CIRCLE& aCircle, SEG& aSeg, bool aSta
 
     for( VECTOR2I& intersection : aCircle.Intersect( aSeg ) )
     {
-        if( ( intersection - start ).SquaredEuclideanNorm()
-            < ( endpoint - start ).SquaredEuclideanNorm() )
+        if( ( intersection - start ).SquaredEuclideanNorm() < ( endpoint - start ).SquaredEuclideanNorm() )
             endpoint = intersection;
     }
 
@@ -139,8 +136,7 @@ static void CollectKnockedOutSegments( const SHAPE_POLY_SET& aPoly, const SEG& a
 
         if( endpointA )
         {
-            if( ( *endpointB == aSeg.A && *endpointA == aSeg.B )
-                || ( *endpointA == *endpointB && aSeg.A == aSeg.B ) )
+            if( ( *endpointB == aSeg.A && *endpointA == aSeg.B ) || ( *endpointA == *endpointB && aSeg.A == aSeg.B ) )
                 can_add = false;
         }
 
@@ -331,7 +327,7 @@ double PCB_DIMENSION_BASE::Similarity( const BOARD_ITEM& aOther ) const
 }
 
 
-void PCB_DIMENSION_BASE::Serialize( google::protobuf::Any &aContainer ) const
+void PCB_DIMENSION_BASE::Serialize( google::protobuf::Any& aContainer ) const
 {
     using namespace kiapi::common;
     using namespace kiapi::board::types;
@@ -339,8 +335,7 @@ void PCB_DIMENSION_BASE::Serialize( google::protobuf::Any &aContainer ) const
 
     dimension.mutable_id()->set_value( m_Uuid.AsStdString() );
     dimension.set_layer( ToProtoEnum<PCB_LAYER_ID, BoardLayer>( GetLayer() ) );
-    dimension.set_locked( IsLocked() ? types::LockedState::LS_LOCKED
-                                     : types::LockedState::LS_UNLOCKED );
+    dimension.set_locked( IsLocked() ? types::LockedState::LS_LOCKED : types::LockedState::LS_UNLOCKED );
 
     EDA_TEXT::Serialize( *dimension.mutable_text(), pcbIUScale );
 
@@ -353,10 +348,8 @@ void PCB_DIMENSION_BASE::Serialize( google::protobuf::Any &aContainer ) const
     dimension.set_suffix( m_suffix.ToUTF8() );
 
     dimension.set_unit( ToProtoEnum<DIM_UNITS_MODE, DimensionUnit>( GetUnitsMode() ) );
-    dimension.set_unit_format(
-            ToProtoEnum<DIM_UNITS_FORMAT, DimensionUnitFormat>( m_unitsFormat ) );
-    dimension.set_arrow_direction(
-            ToProtoEnum<DIM_ARROW_DIRECTION, DimensionArrowDirection>( m_arrowDirection ) );
+    dimension.set_unit_format( ToProtoEnum<DIM_UNITS_FORMAT, DimensionUnitFormat>( m_unitsFormat ) );
+    dimension.set_arrow_direction( ToProtoEnum<DIM_ARROW_DIRECTION, DimensionArrowDirection>( m_arrowDirection ) );
     dimension.set_precision( ToProtoEnum<DIM_PRECISION, DimensionPrecision>( m_precision ) );
     dimension.set_suppress_trailing_zeroes( m_suppressZeroes );
 
@@ -368,8 +361,7 @@ void PCB_DIMENSION_BASE::Serialize( google::protobuf::Any &aContainer ) const
     dimension.mutable_line_thickness()->set_value_nm( m_lineThickness );
     dimension.mutable_arrow_length()->set_value_nm( m_arrowLength );
     dimension.mutable_extension_offset()->set_value_nm( m_extensionOffset );
-    dimension.set_text_position(
-            ToProtoEnum<DIM_TEXT_POSITION, DimensionTextPosition>( m_textPosition ) );
+    dimension.set_text_position( ToProtoEnum<DIM_TEXT_POSITION, DimensionTextPosition>( m_textPosition ) );
     dimension.set_keep_text_aligned( m_keepTextAligned );
 
     kiapi::common::PackCustomProperties( dimension.mutable_custom_properties(), *this );
@@ -379,7 +371,7 @@ void PCB_DIMENSION_BASE::Serialize( google::protobuf::Any &aContainer ) const
 }
 
 
-bool PCB_DIMENSION_BASE::Deserialize( const google::protobuf::Any &aContainer )
+bool PCB_DIMENSION_BASE::Deserialize( const google::protobuf::Any& aContainer )
 {
     using namespace kiapi::common;
     kiapi::board::types::Dimension dimension;
@@ -481,7 +473,7 @@ void PCB_DIMENSION_BASE::ClearRenderCache()
 }
 
 
-template<typename ShapeType>
+template <typename ShapeType>
 void PCB_DIMENSION_BASE::addShape( const ShapeType& aShape )
 {
     m_shapes.push_back( std::make_shared<ShapeType>( aShape ) );
@@ -491,7 +483,7 @@ void PCB_DIMENSION_BASE::addShape( const ShapeType& aShape )
 wxString PCB_DIMENSION_BASE::GetValueText() const
 {
     struct lconv* lc = localeconv();
-    wxChar sep = lc->decimal_point[0];
+    wxChar        sep = lc->decimal_point[0];
 
     int      val = GetMeasuredValue();
     int      precision = static_cast<int>( m_precision );
@@ -501,10 +493,10 @@ wxString PCB_DIMENSION_BASE::GetValueText() const
     {
         switch( m_units )
         {
-        case EDA_UNITS::INCH: precision = precision - 4;                break;
+        case EDA_UNITS::INCH: precision = precision - 4; break;
         case EDA_UNITS::MILS: precision = std::max( 0, precision - 7 ); break;
-        case EDA_UNITS::MM:   precision = precision - 5;                break;
-        default:              precision = precision - 4;                break;
+        case EDA_UNITS::MM: precision = precision - 5; break;
+        default: precision = precision - 4; break;
         }
     }
 
@@ -553,19 +545,16 @@ wxString PCB_DIMENSION_BASE::GetValueFieldText() const
 
         if( lengthConstraint && lengthConstraint->GetValue() )
         {
-            return EDA_UNIT_UTILS::UI::StringFromValue( pcbIUScale, GetUnits(),
-                                                        *lengthConstraint->GetValue() );
+            return EDA_UNIT_UTILS::UI::StringFromValue( pcbIUScale, GetUnits(), *lengthConstraint->GetValue() );
         }
 
         return GetValueText();
     }
 
-    case DIM_VALUE_MODE::ARBITRARY:
-        return GetOverrideText();
+    case DIM_VALUE_MODE::ARBITRARY: return GetOverrideText();
 
     case DIM_VALUE_MODE::DRIVEN:
-    default:
-        return GetValueText();
+    default: return GetValueText();
     }
 }
 
@@ -610,7 +599,7 @@ DIM_UNITS_MODE PCB_DIMENSION_BASE::GetUnitsMode() const
         {
         default:
         case EDA_UNITS::INCH: return DIM_UNITS_MODE::INCH;
-        case EDA_UNITS::MM:   return DIM_UNITS_MODE::MM;
+        case EDA_UNITS::MM: return DIM_UNITS_MODE::MM;
         case EDA_UNITS::MILS: return DIM_UNITS_MODE::MILS;
         }
     }
@@ -783,16 +772,14 @@ void PCB_DIMENSION_BASE::StyleFromSettings( const BOARD_DESIGN_SETTINGS& aSettin
     SetTextPositionMode( aSettings.m_DimensionTextPosition );
     SetKeepTextAligned( aSettings.m_DimensionKeepTextAligned );
 
-    Update();    // refresh text & geometry
-
+    Update(); // refresh text & geometry
 }
 
 
-void PCB_DIMENSION_BASE::GetMsgPanelInfo( EDA_DRAW_FRAME* aFrame,
-                                          std::vector<MSG_PANEL_ITEM>& aList )
+void PCB_DIMENSION_BASE::GetMsgPanelInfo( EDA_DRAW_FRAME* aFrame, std::vector<MSG_PANEL_ITEM>& aList )
 {
     // for now, display only the text within the DIMENSION using class PCB_TEXT.
-    wxString    msg;
+    wxString msg;
 
     wxCHECK_RET( m_parent != nullptr, wxT( "PCB_TEXT::GetMsgPanelInfo() m_Parent is NULL." ) );
 
@@ -811,11 +798,11 @@ void PCB_DIMENSION_BASE::GetMsgPanelInfo( EDA_DRAW_FRAME* aFrame,
 
         switch( GetPrecision() )
         {
-        case DIM_PRECISION::V_VV:    msg = wxT( "0.00 in / 0 mils / 0.0 mm" );          break;
-        case DIM_PRECISION::V_VVV:   msg = wxT( "0.000 in / 0 mils / 0.00 mm" );        break;
-        case DIM_PRECISION::V_VVVV:  msg = wxT( "0.0000 in / 0.0 mils / 0.000 mm" );    break;
+        case DIM_PRECISION::V_VV: msg = wxT( "0.00 in / 0 mils / 0.0 mm" ); break;
+        case DIM_PRECISION::V_VVV: msg = wxT( "0.000 in / 0 mils / 0.00 mm" ); break;
+        case DIM_PRECISION::V_VVVV: msg = wxT( "0.0000 in / 0.0 mils / 0.000 mm" ); break;
         case DIM_PRECISION::V_VVVVV: msg = wxT( "0.00000 in / 0.00 mils / 0.0000 mm" ); break;
-        default:  msg = wxT( "%" ) + wxString::Format( wxT( "1.%df" ), GetPrecision() );
+        default: msg = wxT( "%" ) + wxString::Format( wxT( "1.%df" ), GetPrecision() );
         }
 
         aList.emplace_back( _( "Precision" ), wxString::Format( msg, 0.0 ) );
@@ -840,8 +827,7 @@ void PCB_DIMENSION_BASE::GetMsgPanelInfo( EDA_DRAW_FRAME* aFrame,
     if( Type() == PCB_DIM_CENTER_T )
     {
         VECTOR2I startCoord = originTransforms.ToDisplayAbs( GetStart() );
-        wxString start = wxString::Format( wxT( "@(%s, %s)" ),
-                                           aFrame->MessageTextFromValue( startCoord.x ),
+        wxString start = wxString::Format( wxT( "@(%s, %s)" ), aFrame->MessageTextFromValue( startCoord.x ),
                                            aFrame->MessageTextFromValue( startCoord.y ) );
 
         aList.emplace_back( start, wxEmptyString );
@@ -849,13 +835,11 @@ void PCB_DIMENSION_BASE::GetMsgPanelInfo( EDA_DRAW_FRAME* aFrame,
     else
     {
         VECTOR2I startCoord = originTransforms.ToDisplayAbs( GetStart() );
-        wxString start = wxString::Format( wxT( "@(%s, %s)" ),
-                                           aFrame->MessageTextFromValue( startCoord.x ),
+        wxString start = wxString::Format( wxT( "@(%s, %s)" ), aFrame->MessageTextFromValue( startCoord.x ),
                                            aFrame->MessageTextFromValue( startCoord.y ) );
         VECTOR2I endCoord = originTransforms.ToDisplayAbs( GetEnd() );
-        wxString end   = wxString::Format( wxT( "@(%s, %s)" ),
-                                           aFrame->MessageTextFromValue( endCoord.x ),
-                                           aFrame->MessageTextFromValue( endCoord.y ) );
+        wxString end = wxString::Format( wxT( "@(%s, %s)" ), aFrame->MessageTextFromValue( endCoord.x ),
+                                         aFrame->MessageTextFromValue( endCoord.y ) );
 
         aList.emplace_back( start, end );
     }
@@ -867,7 +851,8 @@ void PCB_DIMENSION_BASE::GetMsgPanelInfo( EDA_DRAW_FRAME* aFrame,
 }
 
 
-std::shared_ptr<SHAPE> PCB_DIMENSION_BASE::GetEffectiveShape( PCB_LAYER_ID aLayer [[maybe_unused]], FLASHING, DRC_CONSTRAINT_T ) const
+std::shared_ptr<SHAPE> PCB_DIMENSION_BASE::GetEffectiveShape( PCB_LAYER_ID aLayer [[maybe_unused]], FLASHING,
+                                                              DRC_CONSTRAINT_T ) const
 {
     std::shared_ptr<SHAPE_COMPOUND> effectiveShape = std::make_shared<SHAPE_COMPOUND>();
 
@@ -937,11 +922,11 @@ const BOX2I PCB_DIMENSION_BASE::GetBoundingBox() const
     BOX2I bBox;
     int   xmin, xmax, ymin, ymax;
 
-    bBox    = GetTextBox( nullptr );
-    xmin    = bBox.GetX();
-    xmax    = bBox.GetRight();
-    ymin    = bBox.GetY();
-    ymax    = bBox.GetBottom();
+    bBox = GetTextBox( nullptr );
+    xmin = bBox.GetX();
+    xmax = bBox.GetRight();
+    ymin = bBox.GetY();
+    ymax = bBox.GetBottom();
 
     for( const std::shared_ptr<SHAPE>& shape : GetShapes() )
     {
@@ -968,16 +953,13 @@ const BOX2I PCB_DIMENSION_BASE::GetBoundingBox() const
 wxString PCB_DIMENSION_BASE::GetItemDescription( UNITS_PROVIDER* aUnitsProvider [[maybe_unused]], bool aFull ) const
 {
     return wxString::Format( _( "Dimension '%s' on %s" ),
-                             aFull ? GetShownText( FOR_GUI ) : KIUI::EllipsizeMenuText( GetText() ),
-                             GetLayerName() );
+                             aFull ? GetShownText( FOR_GUI ) : KIUI::EllipsizeMenuText( GetText() ), GetLayerName() );
 }
-
 
 
 const BOX2I PCB_DIMENSION_BASE::ViewBBox() const
 {
-    BOX2I dimBBox = BOX2I( VECTOR2I( GetBoundingBox().GetPosition() ),
-                           VECTOR2I( GetBoundingBox().GetSize() ) );
+    BOX2I dimBBox = BOX2I( VECTOR2I( GetBoundingBox().GetPosition() ), VECTOR2I( GetBoundingBox().GetSize() ) );
     dimBBox.Merge( PCB_TEXT::ViewBBox() );
 
     return dimBBox;
@@ -1034,18 +1016,17 @@ void PCB_DIMENSION_BASE::TransformShapeToPolygon( SHAPE_POLY_SET& aBuffer, PCB_L
     for( const std::shared_ptr<SHAPE>& shape : m_shapes )
     {
         const SHAPE_CIRCLE*  circle = dynamic_cast<const SHAPE_CIRCLE*>( shape.get() );
-        const SHAPE_SEGMENT* seg    = dynamic_cast<const SHAPE_SEGMENT*>( shape.get() );
+        const SHAPE_SEGMENT* seg = dynamic_cast<const SHAPE_SEGMENT*>( shape.get() );
 
         if( circle )
         {
             TransformCircleToPolygon( aBuffer, circle->GetCenter(),
-                                      circle->GetRadius() + m_lineThickness / 2 + aClearance,
-                                      aError, aErrorLoc );
+                                      circle->GetRadius() + m_lineThickness / 2 + aClearance, aError, aErrorLoc );
         }
         else if( seg )
         {
-            TransformOvalToPolygon( aBuffer, seg->GetSeg().A, seg->GetSeg().B,
-                                    m_lineThickness + 2 * aClearance, aError, aErrorLoc );
+            TransformOvalToPolygon( aBuffer, seg->GetSeg().A, seg->GetSeg().B, m_lineThickness + 2 * aClearance, aError,
+                                    aErrorLoc );
         }
         else
         {
@@ -1076,7 +1057,7 @@ void PCB_DIM_ALIGNED::CopyFrom( const BOARD_ITEM* aOther )
     *this = *static_cast<const PCB_DIM_ALIGNED*>( aOther );
 }
 
-void PCB_DIM_ALIGNED::Serialize( google::protobuf::Any &aContainer ) const
+void PCB_DIM_ALIGNED::Serialize( google::protobuf::Any& aContainer ) const
 {
     using namespace kiapi::common;
     kiapi::board::types::Dimension dimension;
@@ -1096,7 +1077,7 @@ void PCB_DIM_ALIGNED::Serialize( google::protobuf::Any &aContainer ) const
 }
 
 
-bool PCB_DIM_ALIGNED::Deserialize( const google::protobuf::Any &aContainer )
+bool PCB_DIM_ALIGNED::Deserialize( const google::protobuf::Any& aContainer )
 {
     using namespace kiapi::common;
 
@@ -1113,7 +1094,7 @@ bool PCB_DIM_ALIGNED::Deserialize( const google::protobuf::Any &aContainer )
 
     SetStart( UnpackVector2( dimension.aligned().start() ) );
     SetEnd( UnpackVector2( dimension.aligned().end() ) );
-    SetHeight( (int) dimension.aligned().height().value_nm());
+    SetHeight( (int) dimension.aligned().height().value_nm() );
     SetExtensionHeight( (int) dimension.aligned().extension_height().value_nm() );
 
     Update();
@@ -1165,7 +1146,7 @@ void PCB_DIM_ALIGNED::UpdateHeight( const VECTOR2I& aCrossbarStart, const VECTOR
 
 void PCB_DIM_ALIGNED::updateGeometry()
 {
-    if( m_busy )    // Skeep reentrance that happens sometimes after calling updateText()
+    if( m_busy ) // Skeep reentrance that happens sometimes after calling updateText()
         return;
 
     m_busy = true;
@@ -1208,7 +1189,7 @@ void PCB_DIM_ALIGNED::updateGeometry()
 
     // Now that we have the text updated, we can determine how to draw the crossbar.
     // First we need to create an appropriate bounding polygon to collide with
-    BOX2I textBox = GetTextBox( nullptr ).Inflate( GetTextWidth() / 2, - GetEffectiveTextPenWidth() );
+    BOX2I textBox = GetTextBox( nullptr ).Inflate( GetTextWidth() / 2, -GetEffectiveTextPenWidth() );
 
     SHAPE_POLY_SET polyBox;
     polyBox.NewOutline();
@@ -1227,8 +1208,7 @@ void PCB_DIM_ALIGNED::updateGeometry()
     {
         drawAnArrow( m_crossBarStart, EDA_ANGLE( dimension ) + EDA_ANGLE( 180 ),
                      m_arrowLength * INWARD_ARROW_LENGTH_TO_HEAD_RATIO );
-        drawAnArrow( m_crossBarEnd, EDA_ANGLE( dimension ),
-                     m_arrowLength * INWARD_ARROW_LENGTH_TO_HEAD_RATIO );
+        drawAnArrow( m_crossBarEnd, EDA_ANGLE( dimension ), m_arrowLength * INWARD_ARROW_LENGTH_TO_HEAD_RATIO );
     }
     else
     {
@@ -1246,7 +1226,7 @@ void PCB_DIM_ALIGNED::updateText()
 
     if( m_textPosition == DIM_TEXT_POSITION::OUTSIDE )
     {
-        int textOffsetDistance = GetEffectiveTextPenWidth() + GetTextHeight();
+        int       textOffsetDistance = GetEffectiveTextPenWidth() + GetTextHeight();
         EDA_ANGLE rotation;
 
         if( crossbarCenter.x == 0 )
@@ -1316,7 +1296,7 @@ void PCB_DIM_ORTHOGONAL::CopyFrom( const BOARD_ITEM* aOther )
     *this = *static_cast<const PCB_DIM_ORTHOGONAL*>( aOther );
 }
 
-void PCB_DIM_ORTHOGONAL::Serialize( google::protobuf::Any &aContainer ) const
+void PCB_DIM_ORTHOGONAL::Serialize( google::protobuf::Any& aContainer ) const
 {
     using namespace kiapi::common;
     kiapi::board::types::Dimension dimension;
@@ -1331,15 +1311,14 @@ void PCB_DIM_ORTHOGONAL::Serialize( google::protobuf::Any &aContainer ) const
     dimension.mutable_orthogonal()->mutable_height()->set_value_nm( m_height );
     dimension.mutable_orthogonal()->mutable_extension_height()->set_value_nm( m_extensionHeight );
 
-    dimension.mutable_orthogonal()->set_alignment( m_orientation == DIR::VERTICAL
-                                                           ? types::AxisAlignment::AA_Y_AXIS
-                                                           : types::AxisAlignment::AA_X_AXIS );
+    dimension.mutable_orthogonal()->set_alignment( m_orientation == DIR::VERTICAL ? types::AxisAlignment::AA_Y_AXIS
+                                                                                  : types::AxisAlignment::AA_X_AXIS );
     if( !aContainer.PackFrom( dimension ) )
         wxFAIL_MSG( wxT( "Failed to pack PCB_DIM_ORTHOGONAL" ) );
 }
 
 
-bool PCB_DIM_ORTHOGONAL::Deserialize( const google::protobuf::Any &aContainer )
+bool PCB_DIM_ORTHOGONAL::Deserialize( const google::protobuf::Any& aContainer )
 {
     using namespace kiapi::common;
 
@@ -1356,7 +1335,7 @@ bool PCB_DIM_ORTHOGONAL::Deserialize( const google::protobuf::Any &aContainer )
 
     SetStart( UnpackVector2( dimension.orthogonal().start() ) );
     SetEnd( UnpackVector2( dimension.orthogonal().end() ) );
-    SetHeight( (int) dimension.orthogonal().height().value_nm());
+    SetHeight( (int) dimension.orthogonal().height().value_nm() );
     SetExtensionHeight( (int) dimension.orthogonal().extension_height().value_nm() );
     SetOrientation( dimension.orthogonal().alignment() == types::AxisAlignment::AA_Y_AXIS ? DIR::VERTICAL
                                                                                           : DIR::HORIZONTAL );
@@ -1374,8 +1353,7 @@ void PCB_DIM_ORTHOGONAL::swapData( BOARD_ITEM* aImage )
     m_shapes.clear();
     static_cast<PCB_DIM_ORTHOGONAL*>( aImage )->m_shapes.clear();
 
-    std::swap( *static_cast<PCB_DIM_ORTHOGONAL*>( this ),
-               *static_cast<PCB_DIM_ORTHOGONAL*>( aImage ) );
+    std::swap( *static_cast<PCB_DIM_ORTHOGONAL*>( this ), *static_cast<PCB_DIM_ORTHOGONAL*>( aImage ) );
 
     Update();
 }
@@ -1402,7 +1380,7 @@ BITMAPS PCB_DIM_ORTHOGONAL::GetMenuImage() const
 
 void PCB_DIM_ORTHOGONAL::updateGeometry()
 {
-    if( m_busy )    // Skeep reentrance that happens sometimes after calling updateText()
+    if( m_busy ) // Skeep reentrance that happens sometimes after calling updateText()
         return;
 
     m_busy = true;
@@ -1579,9 +1557,9 @@ PCB_DIM_LEADER::PCB_DIM_LEADER( BOARD_ITEM* aParent ) :
         PCB_DIMENSION_BASE( aParent, PCB_DIM_LEADER_T ),
         m_textBorder( DIM_TEXT_BORDER::NONE )
 {
-    m_unitsFormat         = DIM_UNITS_FORMAT::NO_SUFFIX;
+    m_unitsFormat = DIM_UNITS_FORMAT::NO_SUFFIX;
     m_overrideTextEnabled = true;
-    m_keepTextAligned     = false;
+    m_keepTextAligned = false;
 
     SetOverrideText( _( "Leader" ) );
 }
@@ -1593,7 +1571,7 @@ void PCB_DIM_LEADER::CopyFrom( const BOARD_ITEM* aOther )
     *this = *static_cast<const PCB_DIM_LEADER*>( aOther );
 }
 
-void PCB_DIM_LEADER::Serialize( google::protobuf::Any &aContainer ) const
+void PCB_DIM_LEADER::Serialize( google::protobuf::Any& aContainer ) const
 {
     using namespace kiapi::common;
     kiapi::board::types::Dimension dimension;
@@ -1606,15 +1584,14 @@ void PCB_DIM_LEADER::Serialize( google::protobuf::Any &aContainer ) const
     PackVector2( *dimension.mutable_leader()->mutable_start(), GetStart() );
     PackVector2( *dimension.mutable_leader()->mutable_end(), GetEnd() );
     dimension.mutable_leader()->set_border_style(
-            ToProtoEnum<DIM_TEXT_BORDER, kiapi::board::types::DimensionTextBorderStyle>(
-                    m_textBorder ) );
+            ToProtoEnum<DIM_TEXT_BORDER, kiapi::board::types::DimensionTextBorderStyle>( m_textBorder ) );
 
     if( !aContainer.PackFrom( dimension ) )
         wxFAIL_MSG( wxT( "Failed to pack PCB_DIM_LEADER" ) );
 }
 
 
-bool PCB_DIM_LEADER::Deserialize( const google::protobuf::Any &aContainer )
+bool PCB_DIM_LEADER::Deserialize( const google::protobuf::Any& aContainer )
 {
     using namespace kiapi::common;
 
@@ -1673,7 +1650,7 @@ void PCB_DIM_LEADER::updateText()
 
 void PCB_DIM_LEADER::updateGeometry()
 {
-    if( m_busy )    // Skeep reentrance that happens sometimes after calling updateText()
+    if( m_busy ) // Skeep reentrance that happens sometimes after calling updateText()
         return;
 
     m_busy = true;
@@ -1743,14 +1720,13 @@ void PCB_DIM_LEADER::updateGeometry()
         case DIM_TEXT_BORDER::CIRCLE:
         {
             double penWidth = GetEffectiveTextPenWidth() / 2.0;
-            double radius   = ( textBox.GetWidth() / 2.0 ) - penWidth;
+            double radius = ( textBox.GetWidth() / 2.0 ) - penWidth;
             m_shapes.emplace_back( new SHAPE_CIRCLE( textBox.GetCenter(), radius ) );
 
             break;
         }
 
-        default:
-            break;
+        default: break;
         }
     }
 
@@ -1769,8 +1745,7 @@ void PCB_DIM_LEADER::GetMsgPanelInfo( EDA_DRAW_FRAME* aFrame, std::vector<MSG_PA
     ORIGIN_TRANSFORMS& originTransforms = aFrame->GetOriginTransforms();
 
     VECTOR2I startCoord = originTransforms.ToDisplayAbs( GetStart() );
-    wxString start = wxString::Format( wxT( "@(%s, %s)" ),
-                                       aFrame->MessageTextFromValue( startCoord.x ),
+    wxString start = wxString::Format( wxT( "@(%s, %s)" ), aFrame->MessageTextFromValue( startCoord.x ),
                                        aFrame->MessageTextFromValue( startCoord.y ) );
 
     aList.emplace_back( start, wxEmptyString );
@@ -1782,11 +1757,11 @@ void PCB_DIM_LEADER::GetMsgPanelInfo( EDA_DRAW_FRAME* aFrame, std::vector<MSG_PA
 PCB_DIM_RADIAL::PCB_DIM_RADIAL( BOARD_ITEM* aParent ) :
         PCB_DIMENSION_BASE( aParent, PCB_DIM_RADIAL_T )
 {
-    m_unitsFormat         = DIM_UNITS_FORMAT::NO_SUFFIX;
+    m_unitsFormat = DIM_UNITS_FORMAT::NO_SUFFIX;
     m_overrideTextEnabled = false;
-    m_keepTextAligned     = true;
-    m_prefix              = "R ";
-    m_leaderLength        = m_arrowLength * 3;
+    m_keepTextAligned = true;
+    m_prefix = "R ";
+    m_leaderLength = m_arrowLength * 3;
 }
 
 void PCB_DIM_RADIAL::CopyFrom( const BOARD_ITEM* aOther )
@@ -1795,7 +1770,7 @@ void PCB_DIM_RADIAL::CopyFrom( const BOARD_ITEM* aOther )
     *this = *static_cast<const PCB_DIM_RADIAL*>( aOther );
 }
 
-void PCB_DIM_RADIAL::Serialize( google::protobuf::Any &aContainer ) const
+void PCB_DIM_RADIAL::Serialize( google::protobuf::Any& aContainer ) const
 {
     using namespace kiapi::common;
     kiapi::board::types::Dimension dimension;
@@ -1814,7 +1789,7 @@ void PCB_DIM_RADIAL::Serialize( google::protobuf::Any &aContainer ) const
 }
 
 
-bool PCB_DIM_RADIAL::Deserialize( const google::protobuf::Any &aContainer )
+bool PCB_DIM_RADIAL::Deserialize( const google::protobuf::Any& aContainer )
 {
     using namespace kiapi::common;
 
@@ -1897,7 +1872,7 @@ void PCB_DIM_RADIAL::updateText()
 
 void PCB_DIM_RADIAL::updateGeometry()
 {
-    if( m_busy )    // Skeep reentrance that happens sometimes after calling updateText()
+    if( m_busy ) // Skeep reentrance that happens sometimes after calling updateText()
         return;
 
     m_busy = true;
@@ -1952,7 +1927,7 @@ void PCB_DIM_RADIAL::updateGeometry()
 PCB_DIM_CENTER::PCB_DIM_CENTER( BOARD_ITEM* aParent ) :
         PCB_DIMENSION_BASE( aParent, PCB_DIM_CENTER_T )
 {
-    m_unitsFormat         = DIM_UNITS_FORMAT::NO_SUFFIX;
+    m_unitsFormat = DIM_UNITS_FORMAT::NO_SUFFIX;
     m_overrideTextEnabled = true;
 }
 
@@ -1962,7 +1937,7 @@ void PCB_DIM_CENTER::CopyFrom( const BOARD_ITEM* aOther )
     *this = *static_cast<const PCB_DIM_CENTER*>( aOther );
 }
 
-void PCB_DIM_CENTER::Serialize( google::protobuf::Any &aContainer ) const
+void PCB_DIM_CENTER::Serialize( google::protobuf::Any& aContainer ) const
 {
     using namespace kiapi::common;
     kiapi::board::types::Dimension dimension;
@@ -1980,7 +1955,7 @@ void PCB_DIM_CENTER::Serialize( google::protobuf::Any &aContainer ) const
 }
 
 
-bool PCB_DIM_CENTER::Deserialize( const google::protobuf::Any &aContainer )
+bool PCB_DIM_CENTER::Deserialize( const google::protobuf::Any& aContainer )
 {
     using namespace kiapi::common;
 
@@ -2075,7 +2050,7 @@ void PCB_DIM_CENTER::updateText()
 
 void PCB_DIM_CENTER::updateGeometry()
 {
-    if( m_busy )    // Skeep reentrance that happens sometimes after calling updateText()
+    if( m_busy ) // Skeep reentrance that happens sometimes after calling updateText()
         return;
 
     m_busy = true;
@@ -2104,41 +2079,41 @@ static struct DIMENSION_DESC
     DIMENSION_DESC()
     {
         ENUM_MAP<DIM_PRECISION>::Instance()
-                    .Map( DIM_PRECISION::X,       _HKI( "0" ) )
-                    .Map( DIM_PRECISION::X_X,     _HKI( "0.0" ) )
-                    .Map( DIM_PRECISION::X_XX,    _HKI( "0.00" ) )
-                    .Map( DIM_PRECISION::X_XXX,   _HKI( "0.000" ) )
-                    .Map( DIM_PRECISION::X_XXXX,  _HKI( "0.0000" ) )
-                    .Map( DIM_PRECISION::X_XXXXX, _HKI( "0.00000" ) )
-                    .Map( DIM_PRECISION::V_VV,    _HKI( "0.00 in / 0 mils / 0.0 mm" ) )
-                    .Map( DIM_PRECISION::V_VVV,   _HKI( "0.000 / 0 / 0.00" ) )
-                    .Map( DIM_PRECISION::V_VVVV,  _HKI( "0.0000 / 0.0 / 0.000" ) )
-                    .Map( DIM_PRECISION::V_VVVVV, _HKI( "0.00000 / 0.00 / 0.0000" ) );
+                .Map( DIM_PRECISION::X, _HKI( "0" ) )
+                .Map( DIM_PRECISION::X_X, _HKI( "0.0" ) )
+                .Map( DIM_PRECISION::X_XX, _HKI( "0.00" ) )
+                .Map( DIM_PRECISION::X_XXX, _HKI( "0.000" ) )
+                .Map( DIM_PRECISION::X_XXXX, _HKI( "0.0000" ) )
+                .Map( DIM_PRECISION::X_XXXXX, _HKI( "0.00000" ) )
+                .Map( DIM_PRECISION::V_VV, _HKI( "0.00 in / 0 mils / 0.0 mm" ) )
+                .Map( DIM_PRECISION::V_VVV, _HKI( "0.000 / 0 / 0.00" ) )
+                .Map( DIM_PRECISION::V_VVVV, _HKI( "0.0000 / 0.0 / 0.000" ) )
+                .Map( DIM_PRECISION::V_VVVVV, _HKI( "0.00000 / 0.00 / 0.0000" ) );
 
         ENUM_MAP<DIM_UNITS_FORMAT>::Instance()
-                    .Map( DIM_UNITS_FORMAT::NO_SUFFIX,    _HKI( "1234.0" ) )
-                    .Map( DIM_UNITS_FORMAT::BARE_SUFFIX,  _HKI( "1234.0 mm" ) )
-                    .Map( DIM_UNITS_FORMAT::PAREN_SUFFIX, _HKI( "1234.0 (mm)" ) );
+                .Map( DIM_UNITS_FORMAT::NO_SUFFIX, _HKI( "1234.0" ) )
+                .Map( DIM_UNITS_FORMAT::BARE_SUFFIX, _HKI( "1234.0 mm" ) )
+                .Map( DIM_UNITS_FORMAT::PAREN_SUFFIX, _HKI( "1234.0 (mm)" ) );
 
         ENUM_MAP<DIM_UNITS_MODE>::Instance()
-                    .Map( DIM_UNITS_MODE::INCH,      _HKI( "Inches" ) )
-                    .Map( DIM_UNITS_MODE::MILS,      _HKI( "Mils" ) )
-                    .Map( DIM_UNITS_MODE::MM,        _HKI( "Millimeters" ) )
-                    .Map( DIM_UNITS_MODE::AUTOMATIC, _HKI( "Automatic" ) );
+                .Map( DIM_UNITS_MODE::INCH, _HKI( "Inches" ) )
+                .Map( DIM_UNITS_MODE::MILS, _HKI( "Mils" ) )
+                .Map( DIM_UNITS_MODE::MM, _HKI( "Millimeters" ) )
+                .Map( DIM_UNITS_MODE::AUTOMATIC, _HKI( "Automatic" ) );
 
         ENUM_MAP<DIM_ARROW_DIRECTION>::Instance()
-                    .Map( DIM_ARROW_DIRECTION::INWARD,  _HKI( "Inward" ) )
-                    .Map( DIM_ARROW_DIRECTION::OUTWARD, _HKI( "Outward" ) );
+                .Map( DIM_ARROW_DIRECTION::INWARD, _HKI( "Inward" ) )
+                .Map( DIM_ARROW_DIRECTION::OUTWARD, _HKI( "Outward" ) );
 
         ENUM_MAP<DIM_VALUE_MODE>::Instance()
-                    .Map( DIM_VALUE_MODE::DRIVEN,    _HKI( "Driven" ) )
-                    .Map( DIM_VALUE_MODE::DRIVING,   _HKI( "Driving" ) )
-                    .Map( DIM_VALUE_MODE::ARBITRARY, _HKI( "Arbitrary" ) );
+                .Map( DIM_VALUE_MODE::DRIVEN, _HKI( "Driven" ) )
+                .Map( DIM_VALUE_MODE::DRIVING, _HKI( "Driving" ) )
+                .Map( DIM_VALUE_MODE::ARBITRARY, _HKI( "Arbitrary" ) );
 
         ENUM_MAP<DIM_TEXT_POSITION>::Instance()
-                    .Map( DIM_TEXT_POSITION::OUTSIDE, _HKI( "Outside" ) )
-                    .Map( DIM_TEXT_POSITION::INLINE,  _HKI( "Inline" ) )
-                    .Map( DIM_TEXT_POSITION::MANUAL,  _HKI( "Manual" ) );
+                .Map( DIM_TEXT_POSITION::OUTSIDE, _HKI( "Outside" ) )
+                .Map( DIM_TEXT_POSITION::INLINE, _HKI( "Inline" ) )
+                .Map( DIM_TEXT_POSITION::MANUAL, _HKI( "Manual" ) );
 
         PROPERTY_MANAGER& propMgr = PROPERTY_MANAGER::Instance();
         REGISTER_TYPE( PCB_DIMENSION_BASE );
@@ -2153,120 +2128,115 @@ static struct DIMENSION_DESC
 
         const wxString groupDimension = _HKI( "Dimension Properties" );
 
-        auto isLeader =
-                []( INSPECTABLE* aItem ) -> bool
-                {
-                    return dynamic_cast<PCB_DIM_LEADER*>( aItem ) != nullptr;
-                };
+        auto isLeader = []( INSPECTABLE* aItem ) -> bool
+        {
+            return dynamic_cast<PCB_DIM_LEADER*>( aItem ) != nullptr;
+        };
 
-        auto isNotLeader =
-                []( INSPECTABLE* aItem ) -> bool
-                {
-                    return dynamic_cast<PCB_DIM_LEADER*>( aItem ) == nullptr;
-                };
+        auto isNotLeader = []( INSPECTABLE* aItem ) -> bool
+        {
+            return dynamic_cast<PCB_DIM_LEADER*>( aItem ) == nullptr;
+        };
 
-        auto isNotCenter =
-                []( INSPECTABLE* aItem ) -> bool
-                {
-                    return dynamic_cast<PCB_DIM_CENTER*>( aItem ) == nullptr;
-                };
+        auto isNotCenter = []( INSPECTABLE* aItem ) -> bool
+        {
+            return dynamic_cast<PCB_DIM_CENTER*>( aItem ) == nullptr;
+        };
 
-        auto isMultiArrowDirection =
-                []( INSPECTABLE* aItem ) -> bool
-                {
-                    return dynamic_cast<PCB_DIM_ALIGNED*>( aItem ) != nullptr;
-                };
+        auto isMultiArrowDirection = []( INSPECTABLE* aItem ) -> bool
+        {
+            return dynamic_cast<PCB_DIM_ALIGNED*>( aItem ) != nullptr;
+        };
 
         propMgr.AddProperty( new PROPERTY<PCB_DIMENSION_BASE, wxString>( _HKI( "Prefix" ),
-                    &PCB_DIMENSION_BASE::ChangePrefix, &PCB_DIMENSION_BASE::GetPrefix ),
-                    groupDimension )
+                                                                         &PCB_DIMENSION_BASE::ChangePrefix,
+                                                                         &PCB_DIMENSION_BASE::GetPrefix ),
+                             groupDimension )
                 .SetAvailableFunc( isNotLeader );
         propMgr.AddProperty( new PROPERTY<PCB_DIMENSION_BASE, wxString>( _HKI( "Suffix" ),
-                    &PCB_DIMENSION_BASE::ChangeSuffix, &PCB_DIMENSION_BASE::GetSuffix ),
-                    groupDimension )
+                                                                         &PCB_DIMENSION_BASE::ChangeSuffix,
+                                                                         &PCB_DIMENSION_BASE::GetSuffix ),
+                             groupDimension )
                 .SetAvailableFunc( isNotLeader );
 
-        auto hasValueMode =
-                []( INSPECTABLE* aItem ) -> bool
-                {
-                    return DimensionHasValueMode( dynamic_cast<PCB_DIMENSION_BASE*>( aItem ) );
-                };
+        auto hasValueMode = []( INSPECTABLE* aItem ) -> bool
+        {
+            return DimensionHasValueMode( dynamic_cast<PCB_DIMENSION_BASE*>( aItem ) );
+        };
 
         // Value bearing dims use Value row instead while leaders keep Text below
         // Override Text left for centre mark only
-        auto usesOverrideText =
-                [isLeader, hasValueMode]( INSPECTABLE* aItem ) -> bool
-                {
-                    return aItem && !isLeader( aItem ) && !hasValueMode( aItem );
-                };
+        auto usesOverrideText = [isLeader, hasValueMode]( INSPECTABLE* aItem ) -> bool
+        {
+            return aItem && !isLeader( aItem ) && !hasValueMode( aItem );
+        };
 
         // Driving needs both endpoints bound to movable geometry
         // Dropdown always offers it so gate the transition here
-        auto valueModeValidator =
-                []( const wxAny&& aValue, EDA_ITEM* aItem ) -> VALIDATOR_RESULT
-                {
-                    PCB_DIMENSION_BASE* dim = dynamic_cast<PCB_DIMENSION_BASE*>( aItem );
+        auto valueModeValidator = []( const wxAny&& aValue, EDA_ITEM* aItem ) -> VALIDATOR_RESULT
+        {
+            PCB_DIMENSION_BASE* dim = dynamic_cast<PCB_DIMENSION_BASE*>( aItem );
 
-                    if( !dim )
-                        return std::nullopt;
+            if( !dim )
+                return std::nullopt;
 
-                    int mode = 0;
+            int mode = 0;
 
-                    if( aValue.CheckType<DIM_VALUE_MODE>() )
-                        mode = static_cast<int>( aValue.As<DIM_VALUE_MODE>() );
-                    else if( !aValue.GetAs( &mode ) )
-                        return std::nullopt;
+            if( aValue.CheckType<DIM_VALUE_MODE>() )
+                mode = static_cast<int>( aValue.As<DIM_VALUE_MODE>() );
+            else if( !aValue.GetAs( &mode ) )
+                return std::nullopt;
 
-                    if( mode == static_cast<int>( DIM_VALUE_MODE::DRIVING )
-                            && !DimensionCanDrive( dim->GetBoard(), dim ) )
-                    {
-                        return std::make_unique<VALIDATION_ERROR_MSG>(
-                                _( "Driving requires both dimension endpoints bound to objects" ) );
-                    }
+            if( mode == static_cast<int>( DIM_VALUE_MODE::DRIVING ) && !DimensionCanDrive( dim->GetBoard(), dim ) )
+            {
+                return std::make_unique<VALIDATION_ERROR_MSG>(
+                        _( "Driving requires both dimension endpoints bound to objects" ) );
+            }
 
-                    return std::nullopt;
-                };
+            return std::nullopt;
+        };
 
         // Driving edits length constraint which must stay positive
         // Catches zero and negative and stale exprs parsing to zero
-        auto drivingValueValidator =
-                []( const wxAny&& aValue, EDA_ITEM* aItem ) -> VALIDATOR_RESULT
-                {
-                    PCB_DIMENSION_BASE* dim = dynamic_cast<PCB_DIMENSION_BASE*>( aItem );
+        auto drivingValueValidator = []( const wxAny&& aValue, EDA_ITEM* aItem ) -> VALIDATOR_RESULT
+        {
+            PCB_DIMENSION_BASE* dim = dynamic_cast<PCB_DIMENSION_BASE*>( aItem );
 
-                    if( !dim || dim->GetValueMode() != DIM_VALUE_MODE::DRIVING )
-                        return std::nullopt;
+            if( !dim || dim->GetValueMode() != DIM_VALUE_MODE::DRIVING )
+                return std::nullopt;
 
-                    wxString text;
+            wxString text;
 
-                    if( !aValue.GetAs( &text ) )
-                        return std::nullopt;
+            if( !aValue.GetAs( &text ) )
+                return std::nullopt;
 
-                    double iu = EDA_UNIT_UTILS::UI::DoubleValueFromString( pcbIUScale, dim->GetUnits(), text );
+            double iu = EDA_UNIT_UTILS::UI::DoubleValueFromString( pcbIUScale, dim->GetUnits(), text );
 
-                    if( !( iu > 0.0 ) )
-                    {
-                        return std::make_unique<VALIDATION_ERROR_MSG>(
-                                _( "Enter a positive length for a driving dimension" ) );
-                    }
+            if( !( iu > 0.0 ) )
+            {
+                return std::make_unique<VALIDATION_ERROR_MSG>( _( "Enter a positive length for a driving dimension" ) );
+            }
 
-                    return std::nullopt;
-                };
+            return std::nullopt;
+        };
 
         propMgr.AddProperty( new PROPERTY<PCB_DIMENSION_BASE, wxString>( _HKI( "Override Text" ),
-                    &PCB_DIMENSION_BASE::ChangeOverrideText, &PCB_DIMENSION_BASE::GetOverrideText ),
-                    groupDimension )
+                                                                         &PCB_DIMENSION_BASE::ChangeOverrideText,
+                                                                         &PCB_DIMENSION_BASE::GetOverrideText ),
+                             groupDimension )
                 .SetAvailableFunc( usesOverrideText );
 
-        propMgr.AddProperty( new PROPERTY_ENUM<PCB_DIMENSION_BASE, DIM_VALUE_MODE>( _HKI( "Value Mode" ),
-                    &PCB_DIMENSION_BASE::ChangeValueMode, &PCB_DIMENSION_BASE::GetValueMode ),
-                    groupDimension )
+        propMgr.AddProperty( new PROPERTY_ENUM<PCB_DIMENSION_BASE, DIM_VALUE_MODE>(
+                                     _HKI( "Value Mode" ), &PCB_DIMENSION_BASE::ChangeValueMode,
+                                     &PCB_DIMENSION_BASE::GetValueMode ),
+                             groupDimension )
                 .SetAvailableFunc( hasValueMode )
                 .SetValidator( std::move( valueModeValidator ) );
 
         propMgr.AddProperty( new PROPERTY<PCB_DIMENSION_BASE, wxString>( _HKI( "Value" ),
-                    &PCB_DIMENSION_BASE::ChangeValueFieldText, &PCB_DIMENSION_BASE::GetValueFieldText ),
-                    groupDimension )
+                                                                         &PCB_DIMENSION_BASE::ChangeValueFieldText,
+                                                                         &PCB_DIMENSION_BASE::GetValueFieldText ),
+                             groupDimension )
                 .SetAvailableFunc( hasValueMode )
                 .SetWriteableFunc(
                         []( INSPECTABLE* aItem ) -> bool
@@ -2278,81 +2248,86 @@ static struct DIMENSION_DESC
                 .SetValidator( std::move( drivingValueValidator ) );
 
         propMgr.AddProperty( new PROPERTY<PCB_DIMENSION_BASE, wxString>( _HKI( "Text" ),
-                    &PCB_DIMENSION_BASE::ChangeOverrideText, &PCB_DIMENSION_BASE::GetOverrideText ),
-                    groupDimension )
+                                                                         &PCB_DIMENSION_BASE::ChangeOverrideText,
+                                                                         &PCB_DIMENSION_BASE::GetOverrideText ),
+                             groupDimension )
                 .SetAvailableFunc( isLeader );
 
-        propMgr.AddProperty( new PROPERTY_ENUM<PCB_DIMENSION_BASE, DIM_UNITS_MODE>( _HKI( "Units" ),
-                    &PCB_DIMENSION_BASE::ChangeUnitsMode, &PCB_DIMENSION_BASE::GetUnitsMode ),
-                    groupDimension )
+        propMgr.AddProperty( new PROPERTY_ENUM<PCB_DIMENSION_BASE, DIM_UNITS_MODE>(
+                                     _HKI( "Units" ), &PCB_DIMENSION_BASE::ChangeUnitsMode,
+                                     &PCB_DIMENSION_BASE::GetUnitsMode ),
+                             groupDimension )
                 .SetAvailableFunc( isNotLeader )
                 .SetIsCopyable();
-        propMgr.AddProperty( new PROPERTY_ENUM<PCB_DIMENSION_BASE, DIM_UNITS_FORMAT>( _HKI( "Units Format" ),
-                    &PCB_DIMENSION_BASE::ChangeUnitsFormat, &PCB_DIMENSION_BASE::GetUnitsFormat ),
-                    groupDimension )
+        propMgr.AddProperty( new PROPERTY_ENUM<PCB_DIMENSION_BASE, DIM_UNITS_FORMAT>(
+                                     _HKI( "Units Format" ), &PCB_DIMENSION_BASE::ChangeUnitsFormat,
+                                     &PCB_DIMENSION_BASE::GetUnitsFormat ),
+                             groupDimension )
                 .SetAvailableFunc( isNotLeader )
                 .SetIsCopyable();
         propMgr.AddProperty( new PROPERTY_ENUM<PCB_DIMENSION_BASE, DIM_PRECISION>( _HKI( "Precision" ),
-                    &PCB_DIMENSION_BASE::ChangePrecision, &PCB_DIMENSION_BASE::GetPrecision ),
-                    groupDimension )
+                                                                                   &PCB_DIMENSION_BASE::ChangePrecision,
+                                                                                   &PCB_DIMENSION_BASE::GetPrecision ),
+                             groupDimension )
                 .SetAvailableFunc( isNotLeader )
                 .SetIsCopyable();
         propMgr.AddProperty( new PROPERTY<PCB_DIMENSION_BASE, bool>( _HKI( "Suppress Trailing Zeroes" ),
-                    &PCB_DIMENSION_BASE::ChangeSuppressZeroes, &PCB_DIMENSION_BASE::GetSuppressZeroes ),
-                    groupDimension )
+                                                                     &PCB_DIMENSION_BASE::ChangeSuppressZeroes,
+                                                                     &PCB_DIMENSION_BASE::GetSuppressZeroes ),
+                             groupDimension )
                 .SetAvailableFunc( isNotLeader )
                 .SetIsCopyable();
 
-        propMgr.AddProperty( new PROPERTY_ENUM<PCB_DIMENSION_BASE, DIM_ARROW_DIRECTION>( _HKI( "Arrow Direction"),
-                    &PCB_DIMENSION_BASE::ChangeArrowDirection, &PCB_DIMENSION_BASE::GetArrowDirection ),
-                    groupDimension )
+        propMgr.AddProperty( new PROPERTY_ENUM<PCB_DIMENSION_BASE, DIM_ARROW_DIRECTION>(
+                                     _HKI( "Arrow Direction" ), &PCB_DIMENSION_BASE::ChangeArrowDirection,
+                                     &PCB_DIMENSION_BASE::GetArrowDirection ),
+                             groupDimension )
                 .SetAvailableFunc( isMultiArrowDirection )
                 .SetIsCopyable();
 
-        propMgr.AddProperty( new PROPERTY<PCB_DIMENSION_BASE, int>( _HKI( "Line Thickness" ),
-                    &PCB_DIMENSION_BASE::ChangeLineThickness, &PCB_DIMENSION_BASE::GetLineThickness,
-                    PROPERTY_DISPLAY::PT_SIZE ),
-                    groupDimension )
+        propMgr.AddProperty( new PROPERTY<PCB_DIMENSION_BASE, int>(
+                                     _HKI( "Line Thickness" ), &PCB_DIMENSION_BASE::ChangeLineThickness,
+                                     &PCB_DIMENSION_BASE::GetLineThickness, PROPERTY_DISPLAY::PT_SIZE ),
+                             groupDimension )
                 .SetIsCopyable();
 
-        propMgr.AddProperty( new PROPERTY<PCB_DIMENSION_BASE, int>( _HKI( "Arrow Length" ),
-                    &PCB_DIMENSION_BASE::ChangeArrowLength, &PCB_DIMENSION_BASE::GetArrowLength,
-                    PROPERTY_DISPLAY::PT_SIZE ),
-                    groupDimension )
+        propMgr.AddProperty( new PROPERTY<PCB_DIMENSION_BASE, int>(
+                                     _HKI( "Arrow Length" ), &PCB_DIMENSION_BASE::ChangeArrowLength,
+                                     &PCB_DIMENSION_BASE::GetArrowLength, PROPERTY_DISPLAY::PT_SIZE ),
+                             groupDimension )
                 .SetAvailableFunc( isNotCenter )
                 .SetIsCopyable();
 
-        propMgr.AddProperty( new PROPERTY<PCB_DIMENSION_BASE, int>( _HKI( "Extension Line Offset" ),
-                    &PCB_DIMENSION_BASE::ChangeExtensionOffset, &PCB_DIMENSION_BASE::GetExtensionOffset,
-                    PROPERTY_DISPLAY::PT_SIZE ),
-                    groupDimension )
+        propMgr.AddProperty( new PROPERTY<PCB_DIMENSION_BASE, int>(
+                                     _HKI( "Extension Line Offset" ), &PCB_DIMENSION_BASE::ChangeExtensionOffset,
+                                     &PCB_DIMENSION_BASE::GetExtensionOffset, PROPERTY_DISPLAY::PT_SIZE ),
+                             groupDimension )
                 .SetAvailableFunc( isNotCenter )
                 .SetIsCopyable();
 
         const wxString groupText = _HKI( "Text Properties" );
 
-        propMgr.AddProperty( new PROPERTY_ENUM<PCB_DIMENSION_BASE, DIM_TEXT_POSITION>( _HKI( "Text Position" ),
-                    &PCB_DIMENSION_BASE::ChangeTextPositionMode, &PCB_DIMENSION_BASE::GetTextPositionMode ),
-                    groupText )
+        propMgr.AddProperty( new PROPERTY_ENUM<PCB_DIMENSION_BASE, DIM_TEXT_POSITION>(
+                                     _HKI( "Text Position" ), &PCB_DIMENSION_BASE::ChangeTextPositionMode,
+                                     &PCB_DIMENSION_BASE::GetTextPositionMode ),
+                             groupText )
                 .SetAvailableFunc( isNotLeader )
                 .SetIsCopyable();
 
-        const auto isTextOrientationWriteable =
-                []( INSPECTABLE* aItem ) -> bool
-                {
-                    return !static_cast<PCB_DIMENSION_BASE*>( aItem )->GetKeepTextAligned();
-                };
+        const auto isTextOrientationWriteable = []( INSPECTABLE* aItem ) -> bool
+        {
+            return !static_cast<PCB_DIMENSION_BASE*>( aItem )->GetKeepTextAligned();
+        };
 
         propMgr.AddProperty( new PROPERTY<PCB_DIMENSION_BASE, bool>( _HKI( "Keep Aligned with Dimension" ),
-                    &PCB_DIMENSION_BASE::ChangeKeepTextAligned,
-                    &PCB_DIMENSION_BASE::GetKeepTextAligned ),
-                    groupText );
+                                                                     &PCB_DIMENSION_BASE::ChangeKeepTextAligned,
+                                                                     &PCB_DIMENSION_BASE::GetKeepTextAligned ),
+                             groupText );
 
-        propMgr.AddProperty( new PROPERTY<PCB_DIMENSION_BASE, double>( _HKI( "Orientation" ),
-                    &PCB_DIMENSION_BASE::ChangeTextAngleDegrees,
-                    &PCB_DIMENSION_BASE::GetTextAngleDegreesProp,
-                    PROPERTY_DISPLAY::PT_DEGREE ),
-                    groupText )
+        propMgr.AddProperty( new PROPERTY<PCB_DIMENSION_BASE, double>(
+                                     _HKI( "Orientation" ), &PCB_DIMENSION_BASE::ChangeTextAngleDegrees,
+                                     &PCB_DIMENSION_BASE::GetTextAngleDegreesProp, PROPERTY_DISPLAY::PT_DEGREE ),
+                             groupText )
                 .SetWriteableFunc( isTextOrientationWriteable );
     }
 } _DIMENSION_DESC;
@@ -2382,27 +2357,36 @@ static struct ALIGNED_DIMENSION_DESC
 
         const wxString groupDimension = _HKI( "Dimension Properties" );
 
-        propMgr.AddProperty( new PROPERTY<PCB_DIM_ALIGNED, int>( _HKI( "Crossbar Height" ),
-                &PCB_DIM_ALIGNED::ChangeHeight, &PCB_DIM_ALIGNED::GetHeight,
-                PROPERTY_DISPLAY::PT_SIZE ),
+        propMgr.AddProperty(
+                new PROPERTY<PCB_DIM_ALIGNED, int>( _HKI( "Crossbar Height" ), &PCB_DIM_ALIGNED::ChangeHeight,
+                                                    &PCB_DIM_ALIGNED::GetHeight, PROPERTY_DISPLAY::PT_SIZE ),
                 groupDimension );
-        propMgr.AddProperty( new PROPERTY<PCB_DIM_ALIGNED, int>( _HKI( "Extension Line Overshoot" ),
-                &PCB_DIM_ALIGNED::ChangeExtensionHeight, &PCB_DIM_ALIGNED::GetExtensionHeight,
-                PROPERTY_DISPLAY::PT_SIZE ),
-                groupDimension );
+        propMgr.AddProperty( new PROPERTY<PCB_DIM_ALIGNED, int>(
+                                     _HKI( "Extension Line Overshoot" ), &PCB_DIM_ALIGNED::ChangeExtensionHeight,
+                                     &PCB_DIM_ALIGNED::GetExtensionHeight, PROPERTY_DISPLAY::PT_SIZE ),
+                             groupDimension );
 
-        propMgr.OverrideAvailability( TYPE_HASH( PCB_DIM_ALIGNED ), TYPE_HASH( EDA_TEXT ),
-                                      _HKI( "Text" ),
-                                      []( INSPECTABLE* aItem [[maybe_unused]] ) { return false; } );
+        propMgr.OverrideAvailability( TYPE_HASH( PCB_DIM_ALIGNED ), TYPE_HASH( EDA_TEXT ), _HKI( "Text" ),
+                                      []( INSPECTABLE* aItem [[maybe_unused]] )
+                                      {
+                                          return false;
+                                      } );
         propMgr.OverrideAvailability( TYPE_HASH( PCB_DIM_ALIGNED ), TYPE_HASH( EDA_TEXT ),
                                       _HKI( "Vertical Justification" ),
-                                      []( INSPECTABLE* aItem [[maybe_unused]] ) { return false; } );
-        propMgr.OverrideAvailability( TYPE_HASH( PCB_DIM_ALIGNED ), TYPE_HASH( EDA_TEXT ),
-                                      _HKI( "Hyperlink" ),
-                                      []( INSPECTABLE* aItem [[maybe_unused]] ) { return false; } );
-        propMgr.OverrideAvailability( TYPE_HASH( PCB_DIM_ALIGNED ), TYPE_HASH( BOARD_ITEM ),
-                                      _HKI( "Knockout" ),
-                                      []( INSPECTABLE* aItem [[maybe_unused]] ) { return false; } );
+                                      []( INSPECTABLE* aItem [[maybe_unused]] )
+                                      {
+                                          return false;
+                                      } );
+        propMgr.OverrideAvailability( TYPE_HASH( PCB_DIM_ALIGNED ), TYPE_HASH( EDA_TEXT ), _HKI( "Hyperlink" ),
+                                      []( INSPECTABLE* aItem [[maybe_unused]] )
+                                      {
+                                          return false;
+                                      } );
+        propMgr.OverrideAvailability( TYPE_HASH( PCB_DIM_ALIGNED ), TYPE_HASH( BOARD_ITEM ), _HKI( "Knockout" ),
+                                      []( INSPECTABLE* aItem [[maybe_unused]] )
+                                      {
+                                          return false;
+                                      } );
     }
 } ALIGNED_DIMENSION_DESC;
 
@@ -2424,18 +2408,27 @@ static struct ORTHOGONAL_DIMENSION_DESC
         propMgr.InheritsAfter( TYPE_HASH( PCB_DIM_ORTHOGONAL ), TYPE_HASH( PCB_DIMENSION_BASE ) );
         propMgr.InheritsAfter( TYPE_HASH( PCB_DIM_ORTHOGONAL ), TYPE_HASH( PCB_DIM_ALIGNED ) );
 
-        propMgr.OverrideAvailability( TYPE_HASH( PCB_DIM_ORTHOGONAL ), TYPE_HASH( EDA_TEXT ),
-                                      _HKI( "Text" ),
-                                      []( INSPECTABLE* aItem [[maybe_unused]] ) { return false; } );
+        propMgr.OverrideAvailability( TYPE_HASH( PCB_DIM_ORTHOGONAL ), TYPE_HASH( EDA_TEXT ), _HKI( "Text" ),
+                                      []( INSPECTABLE* aItem [[maybe_unused]] )
+                                      {
+                                          return false;
+                                      } );
         propMgr.OverrideAvailability( TYPE_HASH( PCB_DIM_ORTHOGONAL ), TYPE_HASH( EDA_TEXT ),
                                       _HKI( "Vertical Justification" ),
-                                      []( INSPECTABLE* aItem [[maybe_unused]] ) { return false; } );
-        propMgr.OverrideAvailability( TYPE_HASH( PCB_DIM_ORTHOGONAL ), TYPE_HASH( EDA_TEXT ),
-                                      _HKI( "Hyperlink" ),
-                                      []( INSPECTABLE* aItem [[maybe_unused]] ) { return false; } );
-        propMgr.OverrideAvailability( TYPE_HASH( PCB_DIM_ORTHOGONAL ), TYPE_HASH( BOARD_ITEM ),
-                                      _HKI( "Knockout" ),
-                                      []( INSPECTABLE* aItem [[maybe_unused]] ) { return false; } );
+                                      []( INSPECTABLE* aItem [[maybe_unused]] )
+                                      {
+                                          return false;
+                                      } );
+        propMgr.OverrideAvailability( TYPE_HASH( PCB_DIM_ORTHOGONAL ), TYPE_HASH( EDA_TEXT ), _HKI( "Hyperlink" ),
+                                      []( INSPECTABLE* aItem [[maybe_unused]] )
+                                      {
+                                          return false;
+                                      } );
+        propMgr.OverrideAvailability( TYPE_HASH( PCB_DIM_ORTHOGONAL ), TYPE_HASH( BOARD_ITEM ), _HKI( "Knockout" ),
+                                      []( INSPECTABLE* aItem [[maybe_unused]] )
+                                      {
+                                          return false;
+                                      } );
     }
 } ORTHOGONAL_DIMENSION_DESC;
 
@@ -2457,23 +2450,32 @@ static struct RADIAL_DIMENSION_DESC
 
         const wxString groupDimension = _HKI( "Dimension Properties" );
 
-        propMgr.AddProperty( new PROPERTY<PCB_DIM_RADIAL, int>( _HKI( "Leader Length" ),
-                &PCB_DIM_RADIAL::ChangeLeaderLength, &PCB_DIM_RADIAL::GetLeaderLength,
-                PROPERTY_DISPLAY::PT_SIZE ),
+        propMgr.AddProperty(
+                new PROPERTY<PCB_DIM_RADIAL, int>( _HKI( "Leader Length" ), &PCB_DIM_RADIAL::ChangeLeaderLength,
+                                                   &PCB_DIM_RADIAL::GetLeaderLength, PROPERTY_DISPLAY::PT_SIZE ),
                 groupDimension );
 
-        propMgr.OverrideAvailability( TYPE_HASH( PCB_DIM_RADIAL ), TYPE_HASH( EDA_TEXT ),
-                                      _HKI( "Text" ),
-                                      []( INSPECTABLE* aItem [[maybe_unused]] ) { return false; } );
+        propMgr.OverrideAvailability( TYPE_HASH( PCB_DIM_RADIAL ), TYPE_HASH( EDA_TEXT ), _HKI( "Text" ),
+                                      []( INSPECTABLE* aItem [[maybe_unused]] )
+                                      {
+                                          return false;
+                                      } );
         propMgr.OverrideAvailability( TYPE_HASH( PCB_DIM_RADIAL ), TYPE_HASH( EDA_TEXT ),
                                       _HKI( "Vertical Justification" ),
-                                      []( INSPECTABLE* aItem [[maybe_unused]] ) { return false; } );
-        propMgr.OverrideAvailability( TYPE_HASH( PCB_DIM_RADIAL ), TYPE_HASH( EDA_TEXT ),
-                                      _HKI( "Hyperlink" ),
-                                      []( INSPECTABLE* aItem [[maybe_unused]] ) { return false; } );
-        propMgr.OverrideAvailability( TYPE_HASH( PCB_DIM_RADIAL ), TYPE_HASH( BOARD_ITEM ),
-                                      _HKI( "Knockout" ),
-                                      []( INSPECTABLE* aItem [[maybe_unused]] ) { return false; } );
+                                      []( INSPECTABLE* aItem [[maybe_unused]] )
+                                      {
+                                          return false;
+                                      } );
+        propMgr.OverrideAvailability( TYPE_HASH( PCB_DIM_RADIAL ), TYPE_HASH( EDA_TEXT ), _HKI( "Hyperlink" ),
+                                      []( INSPECTABLE* aItem [[maybe_unused]] )
+                                      {
+                                          return false;
+                                      } );
+        propMgr.OverrideAvailability( TYPE_HASH( PCB_DIM_RADIAL ), TYPE_HASH( BOARD_ITEM ), _HKI( "Knockout" ),
+                                      []( INSPECTABLE* aItem [[maybe_unused]] )
+                                      {
+                                          return false;
+                                      } );
     }
 } RADIAL_DIMENSION_DESC;
 
@@ -2483,9 +2485,9 @@ static struct LEADER_DIMENSION_DESC
     LEADER_DIMENSION_DESC()
     {
         ENUM_MAP<DIM_TEXT_BORDER>::Instance()
-                    .Map( DIM_TEXT_BORDER::NONE,      _HKI( "None" ) )
-                    .Map( DIM_TEXT_BORDER::RECTANGLE, _HKI( "Rectangle" ) )
-                    .Map( DIM_TEXT_BORDER::CIRCLE,    _HKI( "Circle" ) );
+                .Map( DIM_TEXT_BORDER::NONE, _HKI( "None" ) )
+                .Map( DIM_TEXT_BORDER::RECTANGLE, _HKI( "Rectangle" ) )
+                .Map( DIM_TEXT_BORDER::CIRCLE, _HKI( "Circle" ) );
 
         PROPERTY_MANAGER& propMgr = PROPERTY_MANAGER::Instance();
         REGISTER_TYPE( PCB_DIM_LEADER );
@@ -2501,21 +2503,31 @@ static struct LEADER_DIMENSION_DESC
         const wxString groupDimension = _HKI( "Dimension Properties" );
 
         propMgr.AddProperty( new PROPERTY_ENUM<PCB_DIM_LEADER, DIM_TEXT_BORDER>( _HKI( "Text Frame" ),
-                &PCB_DIM_LEADER::ChangeTextBorder, &PCB_DIM_LEADER::GetTextBorder ),
-                groupDimension );
+                                                                                 &PCB_DIM_LEADER::ChangeTextBorder,
+                                                                                 &PCB_DIM_LEADER::GetTextBorder ),
+                             groupDimension );
 
-        propMgr.OverrideAvailability( TYPE_HASH( PCB_DIM_LEADER ), TYPE_HASH( EDA_TEXT ),
-                                      _HKI( "Text" ),
-                                      []( INSPECTABLE* aItem [[maybe_unused]] ) { return false; } );
+        propMgr.OverrideAvailability( TYPE_HASH( PCB_DIM_LEADER ), TYPE_HASH( EDA_TEXT ), _HKI( "Text" ),
+                                      []( INSPECTABLE* aItem [[maybe_unused]] )
+                                      {
+                                          return false;
+                                      } );
         propMgr.OverrideAvailability( TYPE_HASH( PCB_DIM_LEADER ), TYPE_HASH( EDA_TEXT ),
                                       _HKI( "Vertical Justification" ),
-                                      []( INSPECTABLE* aItem [[maybe_unused]] ) { return false; } );
-        propMgr.OverrideAvailability( TYPE_HASH( PCB_DIM_LEADER ), TYPE_HASH( EDA_TEXT ),
-                                      _HKI( "Hyperlink" ),
-                                      []( INSPECTABLE* aItem [[maybe_unused]] ) { return false; } );
-        propMgr.OverrideAvailability( TYPE_HASH( PCB_DIM_LEADER ), TYPE_HASH( BOARD_ITEM ),
-                                      _HKI( "Knockout" ),
-                                      []( INSPECTABLE* aItem [[maybe_unused]] ) { return false; } );
+                                      []( INSPECTABLE* aItem [[maybe_unused]] )
+                                      {
+                                          return false;
+                                      } );
+        propMgr.OverrideAvailability( TYPE_HASH( PCB_DIM_LEADER ), TYPE_HASH( EDA_TEXT ), _HKI( "Hyperlink" ),
+                                      []( INSPECTABLE* aItem [[maybe_unused]] )
+                                      {
+                                          return false;
+                                      } );
+        propMgr.OverrideAvailability( TYPE_HASH( PCB_DIM_LEADER ), TYPE_HASH( BOARD_ITEM ), _HKI( "Knockout" ),
+                                      []( INSPECTABLE* aItem [[maybe_unused]] )
+                                      {
+                                          return false;
+                                      } );
     }
 } LEADER_DIMENSION_DESC;
 
@@ -2538,17 +2550,26 @@ static struct CENTER_DIMENSION_DESC
         propMgr.InheritsAfter( TYPE_HASH( PCB_DIM_CENTER ), TYPE_HASH( PCB_DIMENSION_BASE ) );
 
 
-        propMgr.OverrideAvailability( TYPE_HASH( PCB_DIM_CENTER ), TYPE_HASH( EDA_TEXT ),
-                                      _HKI( "Text" ),
-                                      []( INSPECTABLE* aItem [[maybe_unused]] ) { return false; } );
+        propMgr.OverrideAvailability( TYPE_HASH( PCB_DIM_CENTER ), TYPE_HASH( EDA_TEXT ), _HKI( "Text" ),
+                                      []( INSPECTABLE* aItem [[maybe_unused]] )
+                                      {
+                                          return false;
+                                      } );
         propMgr.OverrideAvailability( TYPE_HASH( PCB_DIM_CENTER ), TYPE_HASH( EDA_TEXT ),
                                       _HKI( "Vertical Justification" ),
-                                      []( INSPECTABLE* aItem [[maybe_unused]] ) { return false; } );
-        propMgr.OverrideAvailability( TYPE_HASH( PCB_DIM_CENTER ), TYPE_HASH( EDA_TEXT ),
-                                      _HKI( "Hyperlink" ),
-                                      []( INSPECTABLE* aItem [[maybe_unused]] ) { return false; } );
-        propMgr.OverrideAvailability( TYPE_HASH( PCB_DIM_CENTER ), TYPE_HASH( BOARD_ITEM ),
-                                      _HKI( "Knockout" ),
-                                      []( INSPECTABLE* aItem [[maybe_unused]] ) { return false; } );
+                                      []( INSPECTABLE* aItem [[maybe_unused]] )
+                                      {
+                                          return false;
+                                      } );
+        propMgr.OverrideAvailability( TYPE_HASH( PCB_DIM_CENTER ), TYPE_HASH( EDA_TEXT ), _HKI( "Hyperlink" ),
+                                      []( INSPECTABLE* aItem [[maybe_unused]] )
+                                      {
+                                          return false;
+                                      } );
+        propMgr.OverrideAvailability( TYPE_HASH( PCB_DIM_CENTER ), TYPE_HASH( BOARD_ITEM ), _HKI( "Knockout" ),
+                                      []( INSPECTABLE* aItem [[maybe_unused]] )
+                                      {
+                                          return false;
+                                      } );
     }
 } CENTER_DIMENSION_DESC;

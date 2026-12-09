@@ -69,8 +69,7 @@ void EDA_DATA::AddNET( const NETINFO_ITEM* aNet, const wxString& aName )
 {
     if( nets_map.end() == nets_map.find( aNet->GetNetCode() ) )
     {
-        auto& net = nets_map.emplace( std::piecewise_construct,
-                                      std::forward_as_tuple( aNet->GetNetCode() ),
+        auto& net = nets_map.emplace( std::piecewise_construct, std::forward_as_tuple( aNet->GetNetCode() ),
                                       std::forward_as_tuple( nets.size(), aName ) )
                             .first->second;
 
@@ -88,8 +87,7 @@ void EDA_DATA::AssignNetUids( PCB_IO_ODBPP& aPlugin )
 }
 
 
-bool EDA_DATA::AddShort( const std::set<int>& aNetCodes, const wxString& aLayer,
-                         size_t aFeatureIndex, uint32_t aUid )
+bool EDA_DATA::AddShort( const std::set<int>& aNetCodes, const wxString& aLayer, size_t aFeatureIndex, uint32_t aUid )
 {
     std::set<uint32_t> uids;
 
@@ -150,15 +148,12 @@ void EDA_DATA::SUB_NET_PLANE::WriteSubnet( std::ostream& ost ) const
     static const std::map<FILL_TYPE, std::string> fill_type_map = { { FILL_TYPE::SOLID, "S" },
                                                                     { FILL_TYPE::OUTLINE, "O" } };
 
-    static const std::map<CUTOUT_TYPE, std::string> cutout_type_map = {
-        { CUTOUT_TYPE::CIRCLE, "C" },
-        { CUTOUT_TYPE::RECTANGLE, "R" },
-        { CUTOUT_TYPE::OCTAGON, "O" },
-        { CUTOUT_TYPE::EXACT, "E" }
-    };
+    static const std::map<CUTOUT_TYPE, std::string> cutout_type_map = { { CUTOUT_TYPE::CIRCLE, "C" },
+                                                                        { CUTOUT_TYPE::RECTANGLE, "R" },
+                                                                        { CUTOUT_TYPE::OCTAGON, "O" },
+                                                                        { CUTOUT_TYPE::EXACT, "E" } };
 
-    ost << "PLN " << fill_type_map.at( fill_type ) << " " << cutout_type_map.at( cutout_type )
-        << " " << fill_size;
+    ost << "PLN " << fill_type_map.at( fill_type ) << " " << cutout_type_map.at( cutout_type ) << " " << fill_size;
 }
 
 
@@ -172,8 +167,7 @@ void EDA_DATA::SUB_NET_TOEPRINT::WriteSubnet( std::ostream& ost ) const
 }
 
 
-void EDA_DATA::SUB_NET::AddFeatureID( FEATURE_ID::TYPE type, const wxString& layer,
-                                      size_t feature_id )
+void EDA_DATA::SUB_NET::AddFeatureID( FEATURE_ID::TYPE type, const wxString& layer, size_t feature_id )
 {
     feature_ids.emplace_back( type, m_edadata->GetLyrIdx( layer ), feature_id );
 }
@@ -310,8 +304,7 @@ void EDA_DATA::AddPackage( const FOOTPRINT* aFp, const ODB_FORMAT& aFormat )
     {
         for( int ii = 0; ii < pkg_outline.OutlineCount(); ++ii )
         {
-            pkg->m_pkgOutlines.push_back(
-                    std::make_unique<OUTLINE_CONTOUR>( pkg_outline.Polygon( ii ) ) );
+            pkg->m_pkgOutlines.push_back( std::make_unique<OUTLINE_CONTOUR>( pkg_outline.Polygon( ii ) ) );
         }
     }
 
@@ -327,7 +320,7 @@ void EDA_DATA::AddPackage( const FOOTPRINT* aFp, const ODB_FORMAT& aFormat )
 
 void EDA_DATA::PACKAGE::AddPin( const PAD* aPad, size_t aPinNum, const ODB_FORMAT& aFormat )
 {
-    FAB_PIN fabPin = MakeFabPin( *aPad, aPinNum );
+    FAB_PIN  fabPin = MakeFabPin( *aPad, aPinNum );
     wxString name = fabPin.m_name;
 
     // ODB is unhappy with whitespace in most places
@@ -360,14 +353,14 @@ void EDA_DATA::PACKAGE::AddPin( const PAD* aPad, size_t aPinNum, const ODB_FORMA
     {
     case FAB_ELECTRICAL::MECHANICAL: pin->etype = PIN::ELECTRICAL_TYPE::MECHANICAL; break;
     case FAB_ELECTRICAL::ELECTRICAL: pin->etype = PIN::ELECTRICAL_TYPE::ELECTRICAL; break;
-    case FAB_ELECTRICAL::UNDEFINED:  pin->etype = PIN::ELECTRICAL_TYPE::UNDEFINED; break;
+    case FAB_ELECTRICAL::UNDEFINED: pin->etype = PIN::ELECTRICAL_TYPE::UNDEFINED; break;
     }
 
     switch( fabPin.m_mount )
     {
-    case FAB_MOUNT::THT:   pin->mtype = PIN::MOUNT_TYPE::THROUGH_HOLE; break;
-    case FAB_MOUNT::HOLE:  pin->mtype = PIN::MOUNT_TYPE::HOLE; break;
-    case FAB_MOUNT::SMT:   pin->mtype = PIN::MOUNT_TYPE::SMT; break;
+    case FAB_MOUNT::THT: pin->mtype = PIN::MOUNT_TYPE::THROUGH_HOLE; break;
+    case FAB_MOUNT::HOLE: pin->mtype = PIN::MOUNT_TYPE::HOLE; break;
+    case FAB_MOUNT::SMT: pin->mtype = PIN::MOUNT_TYPE::SMT; break;
     case FAB_MOUNT::OTHER: pin->mtype = PIN::MOUNT_TYPE::UNDEFINED; break;
     }
 
@@ -395,16 +388,14 @@ void EDA_DATA::PIN::Write( std::ostream& ost, const ODB_FORMAT& aFormat ) const
                                                           { TYPE::THROUGH_HOLE, "T" },
                                                           { TYPE::BLIND, "B" } };
 
-    static const std::map<ELECTRICAL_TYPE, std::string> etype_map = {
-        { ELECTRICAL_TYPE::ELECTRICAL, "E" },
-        { ELECTRICAL_TYPE::MECHANICAL, "M" },
-        { ELECTRICAL_TYPE::UNDEFINED, "U" }
-    };
-    static const std::map<MOUNT_TYPE, std::string> mtype_map = { { MOUNT_TYPE::THROUGH_HOLE, "T" },
-                                                                 { MOUNT_TYPE::HOLE, "H" },
-                                                                 { MOUNT_TYPE::SMT, "S" },
-                                                                 { MOUNT_TYPE::PRESSFIT, "P" },
-                                                                 { MOUNT_TYPE::UNDEFINED, "U" } };
+    static const std::map<ELECTRICAL_TYPE, std::string> etype_map = { { ELECTRICAL_TYPE::ELECTRICAL, "E" },
+                                                                      { ELECTRICAL_TYPE::MECHANICAL, "M" },
+                                                                      { ELECTRICAL_TYPE::UNDEFINED, "U" } };
+    static const std::map<MOUNT_TYPE, std::string>      mtype_map = { { MOUNT_TYPE::THROUGH_HOLE, "T" },
+                                                                      { MOUNT_TYPE::HOLE, "H" },
+                                                                      { MOUNT_TYPE::SMT, "S" },
+                                                                      { MOUNT_TYPE::PRESSFIT, "P" },
+                                                                      { MOUNT_TYPE::UNDEFINED, "U" } };
 
     ost << "PIN " << m_name.utf8_string() << " " << type_map.at( type ) << " " << m_center.first << " "
         << m_center.second << " 0 " << etype_map.at( etype ) << " " << mtype_map.at( mtype ) << std::endl;

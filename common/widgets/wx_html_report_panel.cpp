@@ -58,7 +58,7 @@ WX_HTML_REPORT_PANEL::~WX_HTML_REPORT_PANEL()
 }
 
 
-void WX_HTML_REPORT_PANEL::onThemeChanged( wxSysColourChangedEvent &aEvent )
+void WX_HTML_REPORT_PANEL::onThemeChanged( wxSysColourChangedEvent& aEvent )
 {
     Flush();
 
@@ -107,10 +107,10 @@ void WX_HTML_REPORT_PANEL::Flush( bool aSort )
     if( aSort )
     {
         std::sort( m_report.begin(), m_report.end(),
-                []( const REPORT_LINE& a, const REPORT_LINE& b)
-                {
-                    return a.severity < b.severity;
-                });
+                   []( const REPORT_LINE& a, const REPORT_LINE& b )
+                   {
+                       return a.severity < b.severity;
+                   } );
     }
 
     for( const auto& line : m_reportHead )
@@ -141,10 +141,10 @@ void WX_HTML_REPORT_PANEL::scrollToBottom()
 
 void WX_HTML_REPORT_PANEL::updateBadges()
 {
-    int count = Count(RPT_SEVERITY_ERROR );
+    int count = Count( RPT_SEVERITY_ERROR );
     m_errorsBadge->UpdateNumber( count, RPT_SEVERITY_ERROR );
 
-    count = Count(RPT_SEVERITY_WARNING );
+    count = Count( RPT_SEVERITY_WARNING );
     m_warningsBadge->UpdateNumber( count, RPT_SEVERITY_WARNING );
 }
 
@@ -178,8 +178,8 @@ wxString WX_HTML_REPORT_PANEL::generateHtml( const REPORT_LINE& aLine )
         switch( aLine.severity )
         {
         case RPT_SEVERITY_ERROR:
-            retv = wxS( "<font color=#F04040 size=3>" ) + _( "Error:" ) + wxS( " </font>" )
-                   + wxS( "<font size=3>" ) + aLine.message + wxS( "</font><br>" );
+            retv = wxS( "<font color=#F04040 size=3>" ) + _( "Error:" ) + wxS( " </font>" ) + wxS( "<font size=3>" )
+                   + aLine.message + wxS( "</font><br>" );
             break;
         case RPT_SEVERITY_WARNING:
             retv = wxS( "<font size=3>" ) + _( "Warning:" ) + wxS( " " ) + aLine.message + wxS( "</font><br>" );
@@ -190,8 +190,7 @@ wxString WX_HTML_REPORT_PANEL::generateHtml( const REPORT_LINE& aLine )
         case RPT_SEVERITY_ACTION:
             retv = wxS( "<font color=#60D060 size=3>" ) + aLine.message + wxS( "</font><br>" );
             break;
-        default:
-            retv = wxS( "<font size=3>" ) + aLine.message + wxS( "</font><br>" );
+        default: retv = wxS( "<font size=3>" ) + aLine.message + wxS( "</font><br>" );
         }
     }
     else
@@ -199,20 +198,19 @@ wxString WX_HTML_REPORT_PANEL::generateHtml( const REPORT_LINE& aLine )
         switch( aLine.severity )
         {
         case RPT_SEVERITY_ERROR:
-            retv = wxS( "<font color=#D00000 size=3>" ) + _( "Error:" ) + wxS( " </font>" )
-                   + wxS( "<font size=3>" ) + aLine.message + wxS( "</font><br>" );
+            retv = wxS( "<font color=#D00000 size=3>" ) + _( "Error:" ) + wxS( " </font>" ) + wxS( "<font size=3>" )
+                   + aLine.message + wxS( "</font><br>" );
             break;
         case RPT_SEVERITY_WARNING:
             retv = wxS( "<font size=3>" ) + _( "Warning:" ) + wxS( " " ) + aLine.message + wxS( "</font><br>" );
             break;
         case RPT_SEVERITY_INFO:
-            retv = wxS( "<font color=#808080 size=3>" ) + aLine.message + wxS(  "</font><br>" );
+            retv = wxS( "<font color=#808080 size=3>" ) + aLine.message + wxS( "</font><br>" );
             break;
         case RPT_SEVERITY_ACTION:
             retv = wxS( "<font color=#008000 size=3>" ) + aLine.message + wxS( "</font><br>" );
             break;
-        default:
-            retv = wxS( "<font size=3>" ) + aLine.message + wxS( "</font><br>" );
+        default: retv = wxS( "<font size=3>" ) + aLine.message + wxS( "</font><br>" );
         }
     }
 
@@ -228,10 +226,10 @@ wxString WX_HTML_REPORT_PANEL::generatePlainText( const REPORT_LINE& aLine )
 {
     switch( aLine.severity )
     {
-    case RPT_SEVERITY_ERROR:   return _( "Error:" ) + wxS( " " ) + aLine.message + wxT( "\n" );
+    case RPT_SEVERITY_ERROR: return _( "Error:" ) + wxS( " " ) + aLine.message + wxT( "\n" );
     case RPT_SEVERITY_WARNING: return _( "Warning:" ) + wxS( " " ) + aLine.message + wxT( "\n" );
-    case RPT_SEVERITY_INFO:    return _( "Info:" ) + wxS( " " ) + aLine.message + wxT( "\n" );
-    default:                   return aLine.message + wxT( "\n" );
+    case RPT_SEVERITY_INFO: return _( "Info:" ) + wxS( " " ) + aLine.message + wxT( "\n" );
+    default: return aLine.message + wxT( "\n" );
     }
 }
 
@@ -254,7 +252,7 @@ void WX_HTML_REPORT_PANEL::onMenuEvent( wxMenuEvent& event )
         if( wxTheClipboard->Open() )
         {
             bool primarySelection = wxTheClipboard->IsUsingPrimarySelection();
-            wxTheClipboard->UsePrimarySelection( false );   // required to use the main clipboard
+            wxTheClipboard->UsePrimarySelection( false ); // required to use the main clipboard
             wxTheClipboard->SetData( new wxTextDataObject( m_htmlView->SelectionToText() ) );
             wxTheClipboard->Flush(); // Allow data to be available after closing KiCad
             wxTheClipboard->Close();
@@ -269,8 +267,7 @@ void WX_HTML_REPORT_PANEL::onMenuEvent( wxMenuEvent& event )
 
 
 // Don't globally define this; different facilities use different definitions of "ALL"
-static int RPT_SEVERITY_ALL = RPT_SEVERITY_WARNING | RPT_SEVERITY_ERROR | RPT_SEVERITY_INFO |
-                              RPT_SEVERITY_ACTION;
+static int RPT_SEVERITY_ALL = RPT_SEVERITY_WARNING | RPT_SEVERITY_ERROR | RPT_SEVERITY_INFO | RPT_SEVERITY_ACTION;
 
 
 void WX_HTML_REPORT_PANEL::onCheckBox( wxCommandEvent& event )

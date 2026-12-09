@@ -34,19 +34,19 @@
 // in NC drill files
 enum class HOLE_ATTRIBUTE
 {
-    HOLE_UNKNOWN,           // uninitialized type
-    HOLE_VIA_THROUGH,       // a via hole (always plated) from top to bottom
-    HOLE_VIA_BURIED,        // a via hole (always plated) not through hole
-    HOLE_VIA_BACKDRILL,     // a via hole created by a backdrill operation
-    HOLE_PAD,               // a plated or not plated pad hole
-    HOLE_PAD_CASTELLATED,   // a plated castelleted pad hole
-    HOLE_PAD_PRESSFIT,      // a plated press-fit pad hole
-    HOLE_MECHANICAL,        // a mechanical pad (provided, not used)
-    HOLE_PAD_BACKDRILL      // a pad hole created by a backdrill operation
+    HOLE_UNKNOWN,         // uninitialized type
+    HOLE_VIA_THROUGH,     // a via hole (always plated) from top to bottom
+    HOLE_VIA_BURIED,      // a via hole (always plated) not through hole
+    HOLE_VIA_BACKDRILL,   // a via hole created by a backdrill operation
+    HOLE_PAD,             // a plated or not plated pad hole
+    HOLE_PAD_CASTELLATED, // a plated castelleted pad hole
+    HOLE_PAD_PRESSFIT,    // a plated press-fit pad hole
+    HOLE_MECHANICAL,      // a mechanical pad (provided, not used)
+    HOLE_PAD_BACKDRILL    // a pad hole created by a backdrill operation
 };
 
 
-typedef std::pair<PCB_LAYER_ID, PCB_LAYER_ID>   DRILL_LAYER_PAIR;
+typedef std::pair<PCB_LAYER_ID, PCB_LAYER_ID> DRILL_LAYER_PAIR;
 
 
 struct DRILL_SPAN
@@ -59,8 +59,7 @@ struct DRILL_SPAN
         m_IsNonPlatedFile = false;
     }
 
-    DRILL_SPAN( PCB_LAYER_ID aStartLayer, PCB_LAYER_ID aEndLayer, bool aIsBackdrill,
-                bool aIsNonPlated )
+    DRILL_SPAN( PCB_LAYER_ID aStartLayer, PCB_LAYER_ID aEndLayer, bool aIsBackdrill, bool aIsNonPlated )
     {
         m_StartLayer = aStartLayer;
         m_EndLayer = aEndLayer;
@@ -80,27 +79,17 @@ struct DRILL_SPAN
         return IsCopperLayerLowerThan( m_StartLayer, m_EndLayer ) ? m_StartLayer : m_EndLayer;
     }
 
-    PCB_LAYER_ID DrillStartLayer() const
-    {
-        return m_StartLayer;
-    }
+    PCB_LAYER_ID DrillStartLayer() const { return m_StartLayer; }
 
-    PCB_LAYER_ID DrillEndLayer() const
-    {
-        return m_EndLayer;
-    }
+    PCB_LAYER_ID DrillEndLayer() const { return m_EndLayer; }
 
-    DRILL_LAYER_PAIR Pair() const
-    {
-        return DRILL_LAYER_PAIR( TopLayer(), BottomLayer() );
-    }
+    DRILL_LAYER_PAIR Pair() const { return DRILL_LAYER_PAIR( TopLayer(), BottomLayer() ); }
 
     bool operator==( const DRILL_SPAN& aOther ) const
     {
         // Compares the stored layers, not Top/Bottom, so a span and its reverse stay distinct
         return m_StartLayer == aOther.m_StartLayer && m_EndLayer == aOther.m_EndLayer
-               && m_IsBackdrill == aOther.m_IsBackdrill
-               && m_IsNonPlatedFile == aOther.m_IsNonPlatedFile;
+               && m_IsBackdrill == aOther.m_IsBackdrill && m_IsNonPlatedFile == aOther.m_IsNonPlatedFile;
     }
 
     bool operator!=( const DRILL_SPAN& aOther ) const { return !( *this == aOther ); }

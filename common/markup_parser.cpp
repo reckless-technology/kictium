@@ -39,7 +39,7 @@ std::unique_ptr<NODE> MARKUP_PARSER::Parse()
 
         return root;
     }
-    catch ( tao::pegtl::parse_error& )
+    catch( tao::pegtl::parse_error& )
     {
         // couldn't parse text item
         // TODO message to user?
@@ -52,13 +52,20 @@ std::string NODE::typeString() const
 {
     std::stringstream os;
 
-    if( is_type<MARKUP::subscript>() )                  os << "SUBSCRIPT";
-    else if( is_type<MARKUP::superscript>() )           os << "SUPERSCRIPT";
-    else if( is_type<MARKUP::overbar>() )               os << "OVERBAR";
-    else if( is_type<MARKUP::anyString>() )             os << "ANYSTRING";
-    else if( is_type<MARKUP::url>() )                   os << "URL";
-    else if( is_type<MARKUP::anyStringWithinBraces>() ) os << "ANYSTRINGWITHINBRACES";
-    else                                                os << "other";
+    if( is_type<MARKUP::subscript>() )
+        os << "SUBSCRIPT";
+    else if( is_type<MARKUP::superscript>() )
+        os << "SUPERSCRIPT";
+    else if( is_type<MARKUP::overbar>() )
+        os << "OVERBAR";
+    else if( is_type<MARKUP::anyString>() )
+        os << "ANYSTRING";
+    else if( is_type<MARKUP::url>() )
+        os << "URL";
+    else if( is_type<MARKUP::anyStringWithinBraces>() )
+        os << "ANYSTRINGWITHINBRACES";
+    else
+        os << "other";
 
     return os.str();
 }

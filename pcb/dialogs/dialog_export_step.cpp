@@ -59,41 +59,28 @@
 
 
 // Maps m_choiceFormat selection to extension (and kicad-cli command)
-static const std::vector<wxString> c_formatCommand = { FILEEXT::StepFileExtension,
-                                                       FILEEXT::GltfBinaryFileExtension,
-                                                       FILEEXT::XaoFileExtension,
-                                                       FILEEXT::BrepFileExtension,
-                                                       FILEEXT::PlyFileExtension,
-                                                       FILEEXT::StlFileExtension,
-                                                       FILEEXT::StepZFileAbrvExtension,
-                                                       FILEEXT::U3DFileExtension,
-                                                       wxS( "3dpdf" ),
-                                                    };
+static const std::vector<wxString> c_formatCommand = {
+    FILEEXT::StepFileExtension,      FILEEXT::GltfBinaryFileExtension, FILEEXT::XaoFileExtension,
+    FILEEXT::BrepFileExtension,      FILEEXT::PlyFileExtension,        FILEEXT::StlFileExtension,
+    FILEEXT::StepZFileAbrvExtension, FILEEXT::U3DFileExtension,        wxS( "3dpdf" ),
+};
 
 // Maps m_choiceFormat selection to the step exporter format
 static const std::map<int, EXPORTER_STEP_PARAMS::FORMAT> c_formatJobCommand = {
-        { 0, EXPORTER_STEP_PARAMS::FORMAT::STEP },
-        { 1, EXPORTER_STEP_PARAMS::FORMAT::GLB },
-        { 2, EXPORTER_STEP_PARAMS::FORMAT::XAO },
-        { 3, EXPORTER_STEP_PARAMS::FORMAT::BREP },
-        { 4, EXPORTER_STEP_PARAMS::FORMAT::PLY },
-        { 5, EXPORTER_STEP_PARAMS::FORMAT::STL },
-        { 6, EXPORTER_STEP_PARAMS::FORMAT::STEPZ },
-        { 7, EXPORTER_STEP_PARAMS::FORMAT::U3D },
-        { 8, EXPORTER_STEP_PARAMS::FORMAT::PDF }
-    };
+    { 0, EXPORTER_STEP_PARAMS::FORMAT::STEP },  { 1, EXPORTER_STEP_PARAMS::FORMAT::GLB },
+    { 2, EXPORTER_STEP_PARAMS::FORMAT::XAO },   { 3, EXPORTER_STEP_PARAMS::FORMAT::BREP },
+    { 4, EXPORTER_STEP_PARAMS::FORMAT::PLY },   { 5, EXPORTER_STEP_PARAMS::FORMAT::STL },
+    { 6, EXPORTER_STEP_PARAMS::FORMAT::STEPZ }, { 7, EXPORTER_STEP_PARAMS::FORMAT::U3D },
+    { 8, EXPORTER_STEP_PARAMS::FORMAT::PDF }
+};
 
 // Maps file extensions to m_choiceFormat selection
-static const std::map<wxString, int> c_formatExtToChoice = { { FILEEXT::StepFileExtension, 0 },
-                                                             { FILEEXT::StepFileAbrvExtension, 0 },
-                                                             { FILEEXT::GltfBinaryFileExtension, 1 },
-                                                             { FILEEXT::XaoFileExtension, 2 },
-                                                             { FILEEXT::BrepFileExtension, 3 },
-                                                             { FILEEXT::PlyFileExtension, 4 },
-                                                             { FILEEXT::StlFileExtension, 5 },
-                                                             { FILEEXT::StepZFileAbrvExtension, 6 },
-                                                             { FILEEXT::U3DFileExtension, 7 },
-                                                             { FILEEXT::PdfFileExtension, 8 }};
+static const std::map<wxString, int> c_formatExtToChoice = {
+    { FILEEXT::StepFileExtension, 0 }, { FILEEXT::StepFileAbrvExtension, 0 },  { FILEEXT::GltfBinaryFileExtension, 1 },
+    { FILEEXT::XaoFileExtension, 2 },  { FILEEXT::BrepFileExtension, 3 },      { FILEEXT::PlyFileExtension, 4 },
+    { FILEEXT::StlFileExtension, 5 },  { FILEEXT::StepZFileAbrvExtension, 6 }, { FILEEXT::U3DFileExtension, 7 },
+    { FILEEXT::PdfFileExtension, 8 }
+};
 
 
 DIALOG_EXPORT_STEP::DIALOG_EXPORT_STEP( PCB_EDIT_FRAME* aEditFrame, const wxString& aBoardPath ) :
@@ -114,8 +101,7 @@ DIALOG_EXPORT_STEP::DIALOG_EXPORT_STEP( PCB_EDIT_FRAME* aEditFrame, wxWindow* aP
     if( !m_job )
     {
         m_browseButton->SetBitmap( KiBitmapBundle( BITMAPS::small_folder ) );
-        SetupStandardButtons( { { wxID_OK,     _( "Export" ) },
-                                { wxID_CANCEL, _( "Close" )  } } );
+        SetupStandardButtons( { { wxID_OK, _( "Export" ) }, { wxID_CANCEL, _( "Close" ) } } );
 
         OptOut( m_outputFileName );
     }
@@ -152,7 +138,7 @@ DIALOG_EXPORT_STEP::DIALOG_EXPORT_STEP( PCB_EDIT_FRAME* aEditFrame, wxWindow* aP
         {
             if( model.m_Scale.x != 1.0 || model.m_Scale.y != 1.0 || model.m_Scale.z != 1.0 )
             {
-                bad_scales.Append( wxS("\n") );
+                bad_scales.Append( wxS( "\n" ) );
                 bad_scales.Append( model.m_Filename );
                 bad_count++;
             }
@@ -166,8 +152,9 @@ DIALOG_EXPORT_STEP::DIALOG_EXPORT_STEP( PCB_EDIT_FRAME* aEditFrame, wxWindow* aP
     {
         wxString extendedMsg = _( "Non-unity scaled models:" ) + wxT( "\n" ) + bad_scales;
 
-        KIDIALOG msgDlg( m_editFrame, _( "Scaled models detected.  Model scaling is not reliable for "
-                                         "mechanical export." ),
+        KIDIALOG msgDlg( m_editFrame,
+                         _( "Scaled models detected.  Model scaling is not reliable for "
+                            "mechanical export." ),
                          _( "Model Scale Warning" ), wxOK | wxICON_WARNING );
         msgDlg.SetExtendedMessage( extendedMsg );
         msgDlg.DoNotShowCheckbox( __FILE__, __LINE__ );
@@ -213,11 +200,11 @@ bool DIALOG_EXPORT_STEP::TransferDataToWindow()
         wxFileName fn = m_outputFileName->GetValue();
 
         if( auto formatChoice = get_opt( c_formatExtToChoice, fn.GetExt().Lower() ) )
-           m_choiceFormat->SetSelection( *formatChoice );
+            m_choiceFormat->SetSelection( *formatChoice );
     }
     else
     {
-        m_rbBoardCenterOrigin->SetValue( true );    // Default
+        m_rbBoardCenterOrigin->SetValue( true ); // Default
 
         if( m_job->m_3dparams.m_UseDrillOrigin )
             m_rbDrillAndPlotOrigin->SetValue( true );
@@ -402,7 +389,7 @@ void DIALOG_EXPORT_STEP::onFormatChoice( wxCommandEvent& event [[maybe_unused]] 
 void DIALOG_EXPORT_STEP::OnFmtChoiceOptionChanged()
 {
     wxString newExt;
-    int idx = m_choiceFormat->GetSelection();
+    int      idx = m_choiceFormat->GetSelection();
 
     for( auto& choices : c_formatExtToChoice )
     {
@@ -413,7 +400,7 @@ void DIALOG_EXPORT_STEP::OnFmtChoiceOptionChanged()
         }
     }
 
-    wxString        path = m_outputFileName->GetValue();
+    wxString path = m_outputFileName->GetValue();
 
     int sepIdx = std::max( path.Find( '/', true ), path.Find( '\\', true ) );
     int dotIdx = path.Find( '.', true );
@@ -526,24 +513,23 @@ wxString DIALOG_EXPORT_STEP::StageBoardForExport( const wxString& aBoardPath, bo
 void DIALOG_EXPORT_STEP::onExportButton( wxCommandEvent& aEvent [[maybe_unused]] )
 {
     wxString path = m_outputFileName->GetValue();
-    double   tolerance;   // default value in mm
+    double   tolerance; // default value in mm
 
     switch( m_choiceTolerance->GetSelection() )
     {
-    case 0:  tolerance = 0.001; break;
+    case 0: tolerance = 0.001; break;
     default:
-    case 1:  tolerance = 0.01;  break;
-    case 2:  tolerance = 0.1;   break;
+    case 1: tolerance = 0.01; break;
+    case 2: tolerance = 0.1; break;
     }
 
     if( !m_job )
     {
         // Build the absolute path of current output directory to preselect it in the file browser.
-        std::function<bool( wxString* )> textResolver =
-                [&]( wxString* token ) -> bool
-                {
-                    return m_editFrame->GetBoard()->ResolveTextVar( token, 0 );
-                };
+        std::function<bool( wxString* )> textResolver = [&]( wxString* token ) -> bool
+        {
+            return m_editFrame->GetBoard()->ResolveTextVar( token, 0 );
+        };
 
         path = ResolveProjectPath( path, &Prj(), &textResolver );
 
@@ -554,7 +540,7 @@ void DIALOG_EXPORT_STEP::onExportButton( wxCommandEvent& aEvent [[maybe_unused]]
         }
 
         SHAPE_POLY_SET outline;
-        wxString msg;
+        wxString       msg;
 
         // Check if the board outline is continuous
         // max dist from one endPt to next startPt to build a closed shape:
@@ -585,7 +571,7 @@ void DIALOG_EXPORT_STEP::onExportButton( wxCommandEvent& aEvent [[maybe_unused]]
         m_editFrame->SetLastPath( LAST_PATH_STEP, fn.GetFullPath() );
 
         wxFileName appK2S( wxStandardPaths::Get().GetExecutablePath() );
-    #ifdef __WXMAC__
+#ifdef __WXMAC__
         // On macOS, we have standalone applications inside the main bundle, so we handle that here:
         if( appK2S.GetPath().Find( "/Contents/Applications/" KICAD_PROGRAM_PREFIX KICAD_SHORT_PCBNEW
                                    ".app/Contents/MacOS" )
@@ -597,13 +583,13 @@ void DIALOG_EXPORT_STEP::onExportButton( wxCommandEvent& aEvent [[maybe_unused]]
             appK2S.AppendDir( wxT( ".." ) );
             appK2S.AppendDir( wxT( "MacOS" ) );
         }
-    #else
+#else
         if( PATHS::RunningFromBuildDir() )
         {
             appK2S.RemoveLastDir();
             appK2S.AppendDir( "kicad" );
         }
-    #endif
+#endif
 
         appK2S.SetName( wxFileName( KICAD_CLI_EXE ).GetName() );
         appK2S.Normalize( FN_NORMALIZE_FLAGS );
@@ -672,20 +658,19 @@ void DIALOG_EXPORT_STEP::onExportButton( wxCommandEvent& aEvent [[maybe_unused]]
 
         if( !selectedVariant.IsEmpty() )
         {
-            cmdK2S.Append( wxString::Format( wxT( " --variant %c%s%c" ),
-                                             dblquote, selectedVariant, dblquote ) );
+            cmdK2S.Append( wxString::Format( wxT( " --variant %c%s%c" ), dblquote, selectedVariant, dblquote ) );
         }
 
         if( !m_txtNetFilter->GetValue().empty() )
         {
-            cmdK2S.Append( wxString::Format( wxT( " --net-filter %c%s%c" ),
-                                             dblquote, m_txtNetFilter->GetValue(), dblquote ) );
+            cmdK2S.Append(
+                    wxString::Format( wxT( " --net-filter %c%s%c" ), dblquote, m_txtNetFilter->GetValue(), dblquote ) );
         }
 
         if( !m_rbAllComponents->GetValue() )
         {
-            cmdK2S.Append( wxString::Format( wxT( " --component-filter %c%s%c" ),
-                                             dblquote, getComponentFilter(), dblquote ) );
+            cmdK2S.Append(
+                    wxString::Format( wxT( " --component-filter %c%s%c" ), dblquote, getComponentFilter(), dblquote ) );
         }
 
         if( m_rbDrillAndPlotOrigin->GetValue() )
@@ -702,8 +687,7 @@ void DIALOG_EXPORT_STEP::onExportButton( wxCommandEvent& aEvent [[maybe_unused]]
             double yOrg = pcbIUScale.IUTomm( m_originY.GetIntValue() );
 
             LOCALE_IO dummy;
-            cmdK2S.Append( wxString::Format( wxT( " --user-origin=%c%.6fx%.6fmm%c" ),
-                                             quote, xOrg, yOrg, quote ) );
+            cmdK2S.Append( wxString::Format( wxT( " --user-origin=%c%.6fx%.6fmm%c" ), quote, xOrg, yOrg, quote ) );
         }
         else if( m_rbBoardCenterOrigin->GetValue() )
         {
@@ -712,8 +696,7 @@ void DIALOG_EXPORT_STEP::onExportButton( wxCommandEvent& aEvent [[maybe_unused]]
             double    yOrg = pcbIUScale.IUTomm( bbox.GetCenter().y );
             LOCALE_IO dummy;
 
-            cmdK2S.Append( wxString::Format( wxT( " --user-origin=%c%.6fx%.6fmm%c" ),
-                                             quote, xOrg, yOrg, quote ) );
+            cmdK2S.Append( wxString::Format( wxT( " --user-origin=%c%.6fx%.6fmm%c" ), quote, xOrg, yOrg, quote ) );
         }
         else
         {
@@ -722,13 +705,11 @@ void DIALOG_EXPORT_STEP::onExportButton( wxCommandEvent& aEvent [[maybe_unused]]
 
         {
             LOCALE_IO dummy;
-            cmdK2S.Append( wxString::Format( wxT( " --min-distance=%c%.3fmm%c" ),
-                                             quote, tolerance, quote ) );
+            cmdK2S.Append( wxString::Format( wxT( " --min-distance=%c%.3fmm%c" ), quote, tolerance, quote ) );
         }
 
         // Output file path.
-        cmdK2S.Append( wxString::Format( wxT( " -f -o %c%s%c" ),
-                                         dblquote, fn.GetFullPath(), dblquote ) );
+        cmdK2S.Append( wxString::Format( wxT( " -f -o %c%s%c" ), dblquote, fn.GetFullPath(), dblquote ) );
 
         // kicad-cli runs in a separate process and reads the board from disk, so an unsaved board
         // must be staged to a temp file first.  Cleanup is delegated to the process-log dialog so
@@ -784,22 +765,22 @@ void DIALOG_EXPORT_STEP::onExportButton( wxCommandEvent& aEvent [[maybe_unused]]
         }
         else
         {
-            wxASSERT_MSG(false, wxString::Format( "Unknown format value %d", m_choiceFormat->GetSelection() ) );
+            wxASSERT_MSG( false, wxString::Format( "Unknown format value %d", m_choiceFormat->GetSelection() ) );
         }
 
 
         // ensure the main format on the job is populated
         switch( m_job->m_3dparams.m_Format )
         {
-        case EXPORTER_STEP_PARAMS::FORMAT::STEP:  m_job->m_format = JOB_EXPORT_PCB_3D::FORMAT::STEP;  break;
+        case EXPORTER_STEP_PARAMS::FORMAT::STEP: m_job->m_format = JOB_EXPORT_PCB_3D::FORMAT::STEP; break;
         case EXPORTER_STEP_PARAMS::FORMAT::STEPZ: m_job->m_format = JOB_EXPORT_PCB_3D::FORMAT::STEPZ; break;
-        case EXPORTER_STEP_PARAMS::FORMAT::GLB:   m_job->m_format = JOB_EXPORT_PCB_3D::FORMAT::GLB;   break;
-        case EXPORTER_STEP_PARAMS::FORMAT::XAO:   m_job->m_format = JOB_EXPORT_PCB_3D::FORMAT::XAO;   break;
-        case EXPORTER_STEP_PARAMS::FORMAT::BREP:  m_job->m_format = JOB_EXPORT_PCB_3D::FORMAT::BREP;  break;
-        case EXPORTER_STEP_PARAMS::FORMAT::PLY:   m_job->m_format = JOB_EXPORT_PCB_3D::FORMAT::PLY;   break;
-        case EXPORTER_STEP_PARAMS::FORMAT::STL:   m_job->m_format = JOB_EXPORT_PCB_3D::FORMAT::STL;   break;
-        case EXPORTER_STEP_PARAMS::FORMAT::U3D:   m_job->m_format = JOB_EXPORT_PCB_3D::FORMAT::U3D;   break;
-        case EXPORTER_STEP_PARAMS::FORMAT::PDF:   m_job->m_format = JOB_EXPORT_PCB_3D::FORMAT::PDF;   break;
+        case EXPORTER_STEP_PARAMS::FORMAT::GLB: m_job->m_format = JOB_EXPORT_PCB_3D::FORMAT::GLB; break;
+        case EXPORTER_STEP_PARAMS::FORMAT::XAO: m_job->m_format = JOB_EXPORT_PCB_3D::FORMAT::XAO; break;
+        case EXPORTER_STEP_PARAMS::FORMAT::BREP: m_job->m_format = JOB_EXPORT_PCB_3D::FORMAT::BREP; break;
+        case EXPORTER_STEP_PARAMS::FORMAT::PLY: m_job->m_format = JOB_EXPORT_PCB_3D::FORMAT::PLY; break;
+        case EXPORTER_STEP_PARAMS::FORMAT::STL: m_job->m_format = JOB_EXPORT_PCB_3D::FORMAT::STL; break;
+        case EXPORTER_STEP_PARAMS::FORMAT::U3D: m_job->m_format = JOB_EXPORT_PCB_3D::FORMAT::U3D; break;
+        case EXPORTER_STEP_PARAMS::FORMAT::PDF: m_job->m_format = JOB_EXPORT_PCB_3D::FORMAT::PDF; break;
         }
 
         m_job->m_3dparams.m_UseDrillOrigin = false;

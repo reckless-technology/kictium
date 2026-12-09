@@ -25,10 +25,7 @@
 class MyClass
 {
 public:
-    int MyMethod( const string& arg )
-    {
-        return arg.length();
-    }
+    int MyMethod( const string& arg ) { return arg.length(); }
 };
 
 typedef DELEGATE<int, const string&> MyDelegate;

@@ -141,9 +141,9 @@ static LIB_ID EasyEdaToKiCadLibID( const wxString& aLibName, const wxString& aLi
 
 
 void PCB_IO_EASYEDA_PARSER::ParseToBoardItemContainer( BOARD_ITEM_CONTAINER* aContainer, BOARD* aParent,
-                                                       std::map<wxString, wxString> paramMap,
+                                                       std::map<wxString, wxString>                    paramMap,
                                                        std::map<wxString, std::unique_ptr<FOOTPRINT>>& aFootprintMap,
-                                                       wxArrayString aShapes )
+                                                       wxArrayString                                   aShapes )
 {
     // TODO: make this path configurable?
     const wxString easyedaModelDir = wxS( "EASYEDA_MODELS" );
@@ -152,26 +152,25 @@ void PCB_IO_EASYEDA_PARSER::ParseToBoardItemContainer( BOARD_ITEM_CONTAINER* aCo
     BOARD*     board = aParent ? aParent : dynamic_cast<BOARD*>( aContainer );
     FOOTPRINT* footprint = dynamic_cast<FOOTPRINT*>( aContainer );
 
-    auto getOrAddNetItem =
-            [&]( const wxString& aNetName ) -> NETINFO_ITEM*
-            {
-                if( !board )
-                    return nullptr;
+    auto getOrAddNetItem = [&]( const wxString& aNetName ) -> NETINFO_ITEM*
+    {
+        if( !board )
+            return nullptr;
 
-                if( aNetName.empty() )
-                    return nullptr;
+        if( aNetName.empty() )
+            return nullptr;
 
-                if( NETINFO_ITEM* item = board->FindNet( aNetName ) )
-                {
-                    return item;
-                }
-                else
-                {
-                    item = new NETINFO_ITEM( board, aNetName, board->GetNetCount() + 1 );
-                    board->Add( item, ADD_MODE::APPEND );
-                    return item;
-                }
-            };
+        if( NETINFO_ITEM* item = board->FindNet( aNetName ) )
+        {
+            return item;
+        }
+        else
+        {
+            item = new NETINFO_ITEM( board, aNetName, board->GetNetCount() + 1 );
+            board->Add( item, ADD_MODE::APPEND );
+            return item;
+        }
+    };
 
     if( footprint )
     {
@@ -185,11 +184,10 @@ void PCB_IO_EASYEDA_PARSER::ParseToBoardItemContainer( BOARD_ITEM_CONTAINER* aCo
         wxArrayString arr = wxSplit( shape, '~', '\0' );
 
         // Exports differ in how many trailing fields a record carries
-        auto field =
-                [&]( size_t aIndex )
-                {
-                    return aIndex < arr.size() ? arr[aIndex] : wxString();
-                };
+        auto field = [&]( size_t aIndex )
+        {
+            return aIndex < arr.size() ? arr[aIndex] : wxString();
+        };
 
         wxString elType = arr[0];
         if( elType == wxS( "LIB" ) )
@@ -228,9 +226,9 @@ void PCB_IO_EASYEDA_PARSER::ParseToBoardItemContainer( BOARD_ITEM_CONTAINER* aCo
 
             parts.RemoveAt( 0 );
 
-            VECTOR2D   pcbOrigin = m_relOrigin;
-            std::unique_ptr<FOOTPRINT> fp = ParseFootprint( fpOrigin, orientation, layer, board, innerParamMap,
-                                                            aFootprintMap, parts );
+            VECTOR2D                   pcbOrigin = m_relOrigin;
+            std::unique_ptr<FOOTPRINT> fp =
+                    ParseFootprint( fpOrigin, orientation, layer, board, innerParamMap, aFootprintMap, parts );
 
             if( !fp )
                 continue;
@@ -306,7 +304,7 @@ void PCB_IO_EASYEDA_PARSER::ParseToBoardItemContainer( BOARD_ITEM_CONTAINER* aCo
         }
         else if( elType == wxS( "RECT" ) )
         {
-            auto   rectShape = std::make_unique<PCB_SHAPE>( aContainer, SHAPE_T::RECTANGLE );
+            auto rectShape = std::make_unique<PCB_SHAPE>( aContainer, SHAPE_T::RECTANGLE );
             // older records leave the stroke width empty
             const wxString widthField = field( 8 );
             double         width = widthField.IsEmpty() ? 0.0 : ConvertSize( widthField );
@@ -427,12 +425,12 @@ void PCB_IO_EASYEDA_PARSER::ParseToBoardItemContainer( BOARD_ITEM_CONTAINER* aCo
         {
             PCB_LAYER_ID layer = LayerToKi( field( 1 ) );
             // older dimensions end before the width field
-            double       lineWidth = ConvertSize( arr.size() > 7 ? field( 7 ) : wxString( wxS( "0.4" ) ) );
-            wxString     shapeData = field( 2 ).Trim();
+            double   lineWidth = ConvertSize( arr.size() > 7 ? field( 7 ) : wxString( wxS( "0.4" ) ) );
+            wxString shapeData = field( 2 ).Trim();
             //double       textHeight = !arr[4].IsEmpty() ? ConvertSize( arr[4] ) : 0;
 
-            std::vector<SHAPE_LINE_CHAIN> lineChains = ParseLineChains( shapeData, SHAPE_ARC::DefaultAccuracyForPCB(),
-                                                                        false );
+            std::vector<SHAPE_LINE_CHAIN> lineChains =
+                    ParseLineChains( shapeData, SHAPE_ARC::DefaultAccuracyForPCB(), false );
 
             std::unique_ptr<PCB_GROUP> group = std::make_unique<PCB_GROUP>( aContainer );
             group->SetName( wxS( "Dimension" ) );
@@ -610,15 +608,14 @@ void PCB_IO_EASYEDA_PARSER::ParseToBoardItemContainer( BOARD_ITEM_CONTAINER* aCo
             else
             {
                 // arr[1] is "stroke Width" per docs
-                int minThickness = std::max( pcbIUScale.mmToIU( 0.03 ),
-                                             int( ConvertSize( field( 1 ) ) ) );
+                int minThickness = std::max( pcbIUScale.mmToIU( 0.03 ), int( ConvertSize( field( 1 ) ) ) );
                 zone->SetMinThickness( minThickness );
             }
 
             if( arr.size() > 18 )
             {
-                zone->SetThermalReliefSpokeWidth( std::max( int( ConvertSize( field( 18 ) ) ),
-                                                            zone->GetMinThickness() ) );
+                zone->SetThermalReliefSpokeWidth(
+                        std::max( int( ConvertSize( field( 18 ) ) ), zone->GetMinThickness() ) );
             }
             else
             {
@@ -710,8 +707,7 @@ void PCB_IO_EASYEDA_PARSER::ParseToBoardItemContainer( BOARD_ITEM_CONTAINER* aCo
                             kmodelOffset.x = -pcbIUScale.IUTomm( rel.x );
                             kmodelOffset.y = -pcbIUScale.IUTomm( rel.y );
 
-                            RotatePoint( &kmodelOffset.x, &kmodelOffset.y,
-                                         -footprint->GetOrientation() );
+                            RotatePoint( &kmodelOffset.x, &kmodelOffset.y, -footprint->GetOrientation() );
                         }
                     }
 
@@ -728,8 +724,7 @@ void PCB_IO_EASYEDA_PARSER::ParseToBoardItemContainer( BOARD_ITEM_CONTAINER* aCo
                         {
                             kmodelRotation.x = -Convert( rotParts[0].Trim() );
                             kmodelRotation.y = -Convert( rotParts[1].Trim() );
-                            kmodelRotation.z = -Convert( rotParts[2].Trim() )
-                                               + footprint->GetOrientationDegrees();
+                            kmodelRotation.z = -Convert( rotParts[2].Trim() ) + footprint->GetOrientationDegrees();
                         }
                     }
 
@@ -740,8 +735,7 @@ void PCB_IO_EASYEDA_PARSER::ParseToBoardItemContainer( BOARD_ITEM_CONTAINER* aCo
                     }
 
                     FP_3DMODEL model;
-                    model.m_Filename = kicadModelPrefix
-                                       + EscapeString( modelTitle, ESCAPE_CONTEXT::CTX_FILENAME )
+                    model.m_Filename = kicadModelPrefix + EscapeString( modelTitle, ESCAPE_CONTEXT::CTX_FILENAME )
                                        + wxS( ".step" );
                     model.m_Offset = kmodelOffset;
                     model.m_Rotation = kmodelRotation;
@@ -862,7 +856,7 @@ void PCB_IO_EASYEDA_PARSER::ParseToBoardItemContainer( BOARD_ITEM_CONTAINER* aCo
                 pad->SetPosition( center );
                 pad->SetLayerSet( PAD::PTHMask() );
                 pad->SetAttribute( PAD_ATTRIB::PTH );
-                pad->SetPadstackMode( PADSTACK::MODE::NORMAL );     // EasyEDA doesn't have complex padstacks
+                pad->SetPadstackMode( PADSTACK::MODE::NORMAL ); // EasyEDA doesn't have complex padstacks
                 pad->SetShape( PADSTACK::ALL_LAYERS, PAD_SHAPE::CIRCLE );
                 pad->SetSize( PADSTACK::ALL_LAYERS, VECTOR2I( kdia, kdia ) );
                 pad->SetDrillShape( PAD_DRILL_SHAPE::CIRCLE );
@@ -875,7 +869,7 @@ void PCB_IO_EASYEDA_PARSER::ParseToBoardItemContainer( BOARD_ITEM_CONTAINER* aCo
                 std::unique_ptr<PCB_VIA> via = std::make_unique<PCB_VIA>( aContainer );
 
                 via->SetPosition( center );
-                via->SetPadstackMode( PADSTACK::MODE::NORMAL );     // EasyEDA doesn't have complex padstacks
+                via->SetPadstackMode( PADSTACK::MODE::NORMAL ); // EasyEDA doesn't have complex padstacks
                 via->SetWidth( PADSTACK::ALL_LAYERS, kdia );
                 via->SetNet( getOrAddNetItem( field( 4 ) ) );
                 via->SetDrill( kdrill );
@@ -921,7 +915,7 @@ void PCB_IO_EASYEDA_PARSER::ParseToBoardItemContainer( BOARD_ITEM_CONTAINER* aCo
             pad->SetPosition( center );
             pad->SetLayerSet( PAD::UnplatedHoleMask() );
             pad->SetAttribute( PAD_ATTRIB::NPTH );
-            pad->SetPadstackMode( PADSTACK::MODE::NORMAL );     // EasyEDA doesn't have complex padstacks
+            pad->SetPadstackMode( PADSTACK::MODE::NORMAL ); // EasyEDA doesn't have complex padstacks
             pad->SetShape( PADSTACK::ALL_LAYERS, PAD_SHAPE::CIRCLE );
             pad->SetSize( PADSTACK::ALL_LAYERS, VECTOR2I( kdia, kdia ) );
             pad->SetDrillShape( PAD_DRILL_SHAPE::CIRCLE );
@@ -967,7 +961,7 @@ void PCB_IO_EASYEDA_PARSER::ParseToBoardItemContainer( BOARD_ITEM_CONTAINER* aCo
             pad->SetNet( getOrAddNetItem( field( 7 ) ) );
             pad->SetNumber( field( 8 ) );
             pad->SetPosition( center );
-            pad->SetPadstackMode( PADSTACK::MODE::NORMAL );     // EasyEDA doesn't have complex padstacks
+            pad->SetPadstackMode( PADSTACK::MODE::NORMAL ); // EasyEDA doesn't have complex padstacks
             pad->SetSize( PADSTACK::ALL_LAYERS, size );
             pad->SetOrientationDegrees( Convert( field( 11 ) ) );
             pad->SetThermalSpokeAngle( PADSTACK::ALL_LAYERS, ANGLE_0 );
@@ -1187,8 +1181,8 @@ PCB_IO_EASYEDA_PARSER::ParseFootprint( const VECTOR2D& aOrigin, const EDA_ANGLE&
     if( !hasFabRef )
     {
         // Add reference text field on F_Fab
-        int c_refTextSize = pcbIUScale.mmToIU( 0.5 );      // KLC min Fab text size
-        int c_refTextThickness = pcbIUScale.mmToIU( 0.1 ); // Decent text thickness
+        int                       c_refTextSize = pcbIUScale.mmToIU( 0.5 );      // KLC min Fab text size
+        int                       c_refTextThickness = pcbIUScale.mmToIU( 0.1 ); // Decent text thickness
         std::unique_ptr<PCB_TEXT> refText = std::make_unique<PCB_TEXT>( footprint.get() );
 
         refText->SetLayer( F_Fab );

@@ -39,9 +39,8 @@
 #include <wx/wfstream.h>
 
 
-static bool FindSchFileInStream( const wxString& aName, wxInputStream& aStream,
-                                 nlohmann::json& aOut, EASYEDA::DOCUMENT& aDoc,
-                                 EASYEDA::DOC_TYPE& aDocType )
+static bool FindSchFileInStream( const wxString& aName, wxInputStream& aStream, nlohmann::json& aOut,
+                                 EASYEDA::DOCUMENT& aDoc, EASYEDA::DOC_TYPE& aDocType )
 {
     if( aName.Lower().EndsWith( wxS( ".json" ) ) )
     {
@@ -161,8 +160,7 @@ LIB_SYMBOL* loadSymbol( const wxString& aLibraryPath, nlohmann::json aFileData [
         if( !FindSchFileInStream( aLibraryPath, in, js, topDoc, topDocType ) )
             THROW_IO_ERRORF( _( "Unable to find a valid schematic file in '%s'" ), aLibraryPath );
 
-        if( topDocType == EASYEDA::DOC_TYPE::SCHEMATIC_SHEET
-            || topDocType == EASYEDA::DOC_TYPE::SCHEMATIC_LIST )
+        if( topDocType == EASYEDA::DOC_TYPE::SCHEMATIC_SHEET || topDocType == EASYEDA::DOC_TYPE::SCHEMATIC_LIST )
         {
             for( const EASYEDA::DOCUMENT& subDoc : SheetsOf( js ) )
             {
@@ -202,11 +200,9 @@ LIB_SYMBOL* loadSymbol( const wxString& aLibraryPath, nlohmann::json aFileData [
                         if( paramsRoot.size() < 4 )
                             continue;
 
-                        VECTOR2D origin( parser.Convert( paramsRoot[1] ),
-                                         parser.Convert( paramsRoot[2] ) );
+                        VECTOR2D origin( parser.Convert( paramsRoot[1] ), parser.Convert( paramsRoot[2] ) );
 
-                        wxString symbolName = wxString::Format( wxS( "Unknown_%s_%s" ),
-                                                                paramsRoot[1], paramsRoot[2] );
+                        wxString symbolName = wxString::Format( wxS( "Unknown_%s_%s" ), paramsRoot[1], paramsRoot[2] );
 
                         wxArrayString paramParts = wxSplit( paramsRoot[3], '`', '\0' );
 
@@ -301,25 +297,18 @@ LIB_SYMBOL* loadSymbol( const wxString& aLibraryPath, nlohmann::json aFileData [
     }
     catch( nlohmann::json::exception& e )
     {
-        THROW_IO_ERRORF( _( "Error loading symbol '%s' from library '%s': %s" ),
-                         aAliasName,
-                         aLibraryPath,
-                         e.what() );
+        THROW_IO_ERRORF( _( "Error loading symbol '%s' from library '%s': %s" ), aAliasName, aLibraryPath, e.what() );
     }
     catch( std::exception& e )
     {
-        THROW_IO_ERRORF( _( "Error loading symbol '%s' from library '%s': %s" ),
-                         aAliasName,
-                         aLibraryPath,
-                         e.what() );
+        THROW_IO_ERRORF( _( "Error loading symbol '%s' from library '%s': %s" ), aAliasName, aLibraryPath, e.what() );
     }
 
     return nullptr;
 }
 
 
-void SCH_IO_EASYEDA::EnumerateSymbolLib( wxArrayString&         aSymbolNameList,
-                                         const wxString&        aLibraryPath,
+void SCH_IO_EASYEDA::EnumerateSymbolLib( wxArrayString& aSymbolNameList, const wxString& aLibraryPath,
                                          const std::map<std::string, UTF8>* aProperties [[maybe_unused]] )
 {
     std::map<wxString, int> namesCounter;
@@ -337,8 +326,7 @@ void SCH_IO_EASYEDA::EnumerateSymbolLib( wxArrayString&         aSymbolNameList,
         if( !FindSchFileInStream( aLibraryPath, in, js, topDoc, topDocType ) )
             THROW_IO_ERRORF( _( "Unable to find a valid schematic file in '%s'" ), aLibraryPath );
 
-        if( topDocType == EASYEDA::DOC_TYPE::SCHEMATIC_SHEET
-            || topDocType == EASYEDA::DOC_TYPE::SCHEMATIC_LIST )
+        if( topDocType == EASYEDA::DOC_TYPE::SCHEMATIC_SHEET || topDocType == EASYEDA::DOC_TYPE::SCHEMATIC_LIST )
         {
             for( const EASYEDA::DOCUMENT& subDoc : SheetsOf( js ) )
             {
@@ -378,8 +366,7 @@ void SCH_IO_EASYEDA::EnumerateSymbolLib( wxArrayString&         aSymbolNameList,
                         if( paramsRoot.size() < 4 )
                             continue;
 
-                        wxString symbolName = wxString::Format( wxS( "Unknown_%s_%s" ),
-                                                                paramsRoot[1], paramsRoot[2] );
+                        wxString symbolName = wxString::Format( wxS( "Unknown_%s_%s" ), paramsRoot[1], paramsRoot[2] );
 
                         wxArrayString paramParts = wxSplit( paramsRoot[3], '`', '\0' );
 
@@ -437,9 +424,8 @@ void SCH_IO_EASYEDA::EnumerateSymbolLib( wxArrayString&         aSymbolNameList,
 }
 
 
-void SCH_IO_EASYEDA::EnumerateSymbolLib( std::vector<LIB_SYMBOL*>& aSymbolList,
-                                         const wxString&           aLibraryPath,
-                                         const std::map<std::string, UTF8>*    aProperties )
+void SCH_IO_EASYEDA::EnumerateSymbolLib( std::vector<LIB_SYMBOL*>& aSymbolList, const wxString& aLibraryPath,
+                                         const std::map<std::string, UTF8>* aProperties )
 {
     wxFFileInputStream in( aLibraryPath );
     nlohmann::json     js;
@@ -474,8 +460,7 @@ void SCH_IO_EASYEDA::EnumerateSymbolLib( std::vector<LIB_SYMBOL*>& aSymbolList,
 }
 
 
-LIB_SYMBOL* SCH_IO_EASYEDA::LoadSymbol( const wxString&        aLibraryPath,
-                                        const wxString&        aAliasName,
+LIB_SYMBOL* SCH_IO_EASYEDA::LoadSymbol( const wxString& aLibraryPath, const wxString& aAliasName,
                                         const std::map<std::string, UTF8>* aProperties )
 {
     try
@@ -597,13 +582,12 @@ static void LoadSchematic( SCHEMATIC* aSchematic, SCH_SHEET* aRootSheet, const w
     }
     catch( std::exception& e )
     {
-        THROW_IO_ERRORF( _( "Error loading schematic '%s': %s" ), aFileName, e.what()  );
+        THROW_IO_ERRORF( _( "Error loading schematic '%s': %s" ), aFileName, e.what() );
     }
 }
 
 
-SCH_SHEET* SCH_IO_EASYEDA::LoadSchematicFile( const wxString& aFileName, SCHEMATIC* aSchematic,
-                                              SCH_SHEET*             aAppendToMe,
+SCH_SHEET* SCH_IO_EASYEDA::LoadSchematicFile( const wxString& aFileName, SCHEMATIC* aSchematic, SCH_SHEET* aAppendToMe,
                                               const std::map<std::string, UTF8>* aProperties [[maybe_unused]] )
 {
     wxCHECK( !aFileName.IsEmpty() && aSchematic, nullptr );
@@ -615,8 +599,7 @@ SCH_SHEET* SCH_IO_EASYEDA::LoadSchematicFile( const wxString& aFileName, SCHEMAT
 
     if( aAppendToMe )
     {
-        wxCHECK_MSG( aSchematic->IsValid(), nullptr,
-                     wxS( "Can't append to a schematic with no root!" ) );
+        wxCHECK_MSG( aSchematic->IsValid(), nullptr, wxS( "Can't append to a schematic with no root!" ) );
 
         rootSheet = aAppendToMe;
     }

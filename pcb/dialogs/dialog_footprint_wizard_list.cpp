@@ -97,11 +97,10 @@ void DIALOG_FOOTPRINT_WIZARD_LIST::initLists()
     m_footprintGeneratorsGrid->AutoSizeColumns();
 
     // Auto-expand the description column
-    int width = m_footprintGeneratorsGrid->GetClientSize().GetWidth()
-                    - m_footprintGeneratorsGrid->GetRowLabelSize()
-                    - m_footprintGeneratorsGrid->GetColSize( FP_GEN_ROW_NAME );
+    int width = m_footprintGeneratorsGrid->GetClientSize().GetWidth() - m_footprintGeneratorsGrid->GetRowLabelSize()
+                - m_footprintGeneratorsGrid->GetColSize( FP_GEN_ROW_NAME );
 
-    if ( width > m_footprintGeneratorsGrid->GetColMinimalAcceptableWidth() )
+    if( width > m_footprintGeneratorsGrid->GetColMinimalAcceptableWidth() )
         m_footprintGeneratorsGrid->SetColSize( FP_GEN_ROW_DESCR, width );
 
     // Select the first row if it exists
@@ -116,7 +115,7 @@ void DIALOG_FOOTPRINT_WIZARD_LIST::OnCellFpGeneratorClick( wxGridEvent& event )
 {
     int click_row = event.GetRow();
 
-    FOOTPRINT_WIZARD_MANAGER* manager = ParentFrame()->Manager();
+    FOOTPRINT_WIZARD_MANAGER*      manager = ParentFrame()->Manager();
     std::vector<FOOTPRINT_WIZARD*> wizards = manager->Wizards();
 
     if( click_row >= 0 && click_row < static_cast<int>( wizards.size() ) )

@@ -45,7 +45,8 @@ KICOMMON_API void ConfigBaseWriteDouble( wxConfigBase* aConfig, const wxString& 
 
 
 /** Type of parameter in the configuration file */
-enum paramcfg_id {
+enum paramcfg_id
+{
     PARAM_INT,
     PARAM_INT_WITH_SCALE,
     PARAM_DOUBLE,
@@ -93,14 +94,14 @@ public:
      */
     virtual void SaveParam( wxConfigBase* aConfig [[maybe_unused]] ) const {};
 
-    wxString    m_Ident;  ///<  Keyword in config data
-    paramcfg_id m_Type;   ///<  Type of parameter
-    wxString    m_Group;  ///<  Group name (this is like a path in the config data)
-    bool        m_Setup;  ///<  Install or Project based parameter, true == install
+    wxString    m_Ident; ///<  Keyword in config data
+    paramcfg_id m_Type;  ///<  Type of parameter
+    wxString    m_Group; ///<  Group name (this is like a path in the config data)
+    bool        m_Setup; ///<  Install or Project based parameter, true == install
 
     // If the m_Ident keyword isn't found, fall back and read values from m_Ident_legacy.
     // Note that values are always written to the current, non-legacy keyword.
-    wxString    m_Ident_legacy;
+    wxString m_Ident_legacy;
 };
 
 
@@ -110,23 +111,19 @@ public:
 class KICOMMON_API PARAM_CFG_INT : public PARAM_CFG
 {
 public:
-    PARAM_CFG_INT( const wxString& ident, int* ptparam, int default_val = 0,
-                   int min = std::numeric_limits<int>::min(),
-                   int max = std::numeric_limits<int>::max(),
-                   const wxChar* group = nullptr,
+    PARAM_CFG_INT( const wxString& ident, int* ptparam, int default_val = 0, int min = std::numeric_limits<int>::min(),
+                   int max = std::numeric_limits<int>::max(), const wxChar* group = nullptr,
                    const wxString& legacy_ident = wxEmptyString );
     PARAM_CFG_INT( bool Insetup, const wxString& ident, int* ptparam, int default_val = 0,
-                   int min = std::numeric_limits<int>::min(),
-                   int max = std::numeric_limits<int>::max(),
-                   const wxChar* group = nullptr,
-                   const wxString& legacy_ident = wxEmptyString );
+                   int min = std::numeric_limits<int>::min(), int max = std::numeric_limits<int>::max(),
+                   const wxChar* group = nullptr, const wxString& legacy_ident = wxEmptyString );
 
     virtual void ReadParam( wxConfigBase* aConfig ) const override;
     virtual void SaveParam( wxConfigBase* aConfig ) const override;
 
-    int* m_Pt_param;    ///<  Pointer to the parameter value
-    int  m_Min, m_Max;  ///<  Minimum and maximum values of the param type
-    int  m_Default;     ///<  The default value of the parameter
+    int* m_Pt_param;   ///<  Pointer to the parameter value
+    int  m_Min, m_Max; ///<  Minimum and maximum values of the param type
+    int  m_Default;    ///<  The default value of the parameter
 };
 
 /**
@@ -139,14 +136,11 @@ class KICOMMON_API PARAM_CFG_INT_WITH_SCALE : public PARAM_CFG_INT
 {
 public:
     PARAM_CFG_INT_WITH_SCALE( const wxString& ident, int* ptparam, int default_val = 0,
-                              int min = std::numeric_limits<int>::min(),
-                              int max = std::numeric_limits<int>::max(),
+                              int min = std::numeric_limits<int>::min(), int max = std::numeric_limits<int>::max(),
                               const wxChar* group = nullptr, double aBiu2cfgunit = 1.0,
                               const wxString& legacy_ident = wxEmptyString );
-    PARAM_CFG_INT_WITH_SCALE( bool insetup, const wxString& ident, int* ptparam,
-                              int default_val = 0,
-                              int min = std::numeric_limits<int>::min(),
-                              int max = std::numeric_limits<int>::max(),
+    PARAM_CFG_INT_WITH_SCALE( bool insetup, const wxString& ident, int* ptparam, int default_val = 0,
+                              int min = std::numeric_limits<int>::min(), int max = std::numeric_limits<int>::max(),
                               const wxChar* group = nullptr, double aBiu2cfgunit = 1.0,
                               const wxString& legacy_ident = wxEmptyString );
 
@@ -154,7 +148,7 @@ public:
     virtual void SaveParam( wxConfigBase* aConfig ) const override;
 
 public:
-    double   m_BIU_to_cfgunit;   ///<  the factor to convert the saved value in internal value
+    double m_BIU_to_cfgunit; ///<  the factor to convert the saved value in internal value
 };
 
 
@@ -164,19 +158,17 @@ public:
 class KICOMMON_API PARAM_CFG_DOUBLE : public PARAM_CFG
 {
 public:
-    PARAM_CFG_DOUBLE( const wxString& ident, double* ptparam,
-                      double default_val = 0.0, double min = 0.0, double max = 10000.0,
-                      const wxChar* group = nullptr );
-    PARAM_CFG_DOUBLE( bool Insetup, const wxString& ident, double* ptparam,
-                      double default_val = 0.0, double min = 0.0, double max = 10000.0,
-                      const wxChar* group = nullptr );
+    PARAM_CFG_DOUBLE( const wxString& ident, double* ptparam, double default_val = 0.0, double min = 0.0,
+                      double max = 10000.0, const wxChar* group = nullptr );
+    PARAM_CFG_DOUBLE( bool Insetup, const wxString& ident, double* ptparam, double default_val = 0.0, double min = 0.0,
+                      double max = 10000.0, const wxChar* group = nullptr );
 
     virtual void ReadParam( wxConfigBase* aConfig ) const override;
     virtual void SaveParam( wxConfigBase* aConfig ) const override;
 
-    double* m_Pt_param;     ///<  Pointer to the parameter value
-    double  m_Default;      ///<  The default value of the parameter
-    double  m_Min, m_Max;   ///<  Minimum and maximum values of the param type
+    double* m_Pt_param;   ///<  Pointer to the parameter value
+    double  m_Default;    ///<  The default value of the parameter
+    double  m_Min, m_Max; ///<  Minimum and maximum values of the param type
 };
 
 
@@ -186,18 +178,16 @@ public:
 class KICOMMON_API PARAM_CFG_BOOL : public PARAM_CFG
 {
 public:
-    PARAM_CFG_BOOL( const wxString& ident, bool* ptparam,
-                    int default_val = false, const wxChar* group = nullptr,
+    PARAM_CFG_BOOL( const wxString& ident, bool* ptparam, int default_val = false, const wxChar* group = nullptr,
                     const wxString& legacy_ident = wxEmptyString );
-    PARAM_CFG_BOOL( bool Insetup, const wxString& ident, bool* ptparam,
-                    int default_val = false, const wxChar* group = nullptr,
-                    const wxString& legacy_ident = wxEmptyString );
+    PARAM_CFG_BOOL( bool Insetup, const wxString& ident, bool* ptparam, int default_val = false,
+                    const wxChar* group = nullptr, const wxString& legacy_ident = wxEmptyString );
 
     virtual void ReadParam( wxConfigBase* aConfig ) const override;
     virtual void SaveParam( wxConfigBase* aConfig ) const override;
 
-    bool* m_Pt_param;       ///<  Pointer to the parameter value
-    int   m_Default;        ///<  The default value of the parameter
+    bool* m_Pt_param; ///<  Pointer to the parameter value
+    int   m_Default;  ///<  The default value of the parameter
 };
 
 
@@ -209,17 +199,14 @@ class KICOMMON_API PARAM_CFG_WXSTRING : public PARAM_CFG
 public:
     PARAM_CFG_WXSTRING( const wxString& ident, wxString* ptparam, const wxChar* group = nullptr );
 
-    PARAM_CFG_WXSTRING( bool            Insetup,
-                        const wxString& ident,
-                        wxString*       ptparam,
-                        const wxString& default_val = wxEmptyString,
-                        const wxChar* group = nullptr );
+    PARAM_CFG_WXSTRING( bool Insetup, const wxString& ident, wxString* ptparam,
+                        const wxString& default_val = wxEmptyString, const wxChar* group = nullptr );
 
     virtual void ReadParam( wxConfigBase* aConfig ) const override;
     virtual void SaveParam( wxConfigBase* aConfig ) const override;
 
-    wxString* m_Pt_param;       ///<  Pointer to the parameter value
-    wxString  m_default;        ///<  The default value of the parameter
+    wxString* m_Pt_param; ///<  Pointer to the parameter value
+    wxString  m_default;  ///<  The default value of the parameter
 };
 
 
@@ -230,18 +217,15 @@ public:
 class KICOMMON_API PARAM_CFG_WXSTRING_SET : public PARAM_CFG
 {
 public:
-    PARAM_CFG_WXSTRING_SET( const wxString& ident, std::set<wxString>* ptparam,
-                            const wxChar* group = nullptr );
+    PARAM_CFG_WXSTRING_SET( const wxString& ident, std::set<wxString>* ptparam, const wxChar* group = nullptr );
 
-    PARAM_CFG_WXSTRING_SET( bool                Insetup,
-                            const wxString&     ident,
-                            std::set<wxString>* ptparam,
+    PARAM_CFG_WXSTRING_SET( bool Insetup, const wxString& ident, std::set<wxString>* ptparam,
                             const wxChar* group = nullptr );
 
     virtual void ReadParam( wxConfigBase* aConfig ) const override;
     virtual void SaveParam( wxConfigBase* aConfig ) const override;
 
-    std::set<wxString>* m_Pt_param;       ///<  Pointer to the parameter value
+    std::set<wxString>* m_Pt_param; ///<  Pointer to the parameter value
 };
 
 
@@ -253,23 +237,21 @@ public:
 class KICOMMON_API PARAM_CFG_FILENAME : public PARAM_CFG
 {
 public:
-    PARAM_CFG_FILENAME( const wxString& ident, wxString* ptparam,
-            const wxChar* group = nullptr );
+    PARAM_CFG_FILENAME( const wxString& ident, wxString* ptparam, const wxChar* group = nullptr );
     virtual void ReadParam( wxConfigBase* aConfig ) const override;
     virtual void SaveParam( wxConfigBase* aConfig ) const override;
 
-    wxString* m_Pt_param;    ///<  Pointer to the parameter value
+    wxString* m_Pt_param; ///<  Pointer to the parameter value
 };
 
 
 class KICOMMON_API PARAM_CFG_LIBNAME_LIST : public PARAM_CFG
 {
 public:
-    wxArrayString* m_Pt_param;     ///<  Pointer to the parameter value
+    wxArrayString* m_Pt_param; ///<  Pointer to the parameter value
 
 public:
-    PARAM_CFG_LIBNAME_LIST( const wxChar* ident, wxArrayString* ptparam,
-                            const wxChar* group = nullptr );
+    PARAM_CFG_LIBNAME_LIST( const wxChar* ident, wxArrayString* ptparam, const wxChar* group = nullptr );
 
     virtual void ReadParam( wxConfigBase* aConfig ) const override;
     virtual void SaveParam( wxConfigBase* aConfig ) const override;
@@ -322,4 +304,4 @@ KICOMMON_API void wxConfigLoadParams( wxConfigBase* aCfg, const std::vector<std:
                                       const wxString& aGroup );
 
 
-#endif  // CONFIG_PARAMS_H_
+#endif // CONFIG_PARAMS_H_

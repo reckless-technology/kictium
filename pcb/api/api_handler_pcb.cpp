@@ -126,8 +126,7 @@ API_HANDLER_PCB::API_HANDLER_PCB( PCB_EDIT_FRAME* aFrame ) :
 API_HANDLER_PCB::API_HANDLER_PCB( std::shared_ptr<PCB_CONTEXT> aContext, PCB_EDIT_FRAME* aFrame ) :
         API_HANDLER_BOARD( std::move( aContext ), aFrame )
 {
-    registerHandler<GetOpenDocuments, GetOpenDocumentsResponse>(
-            &API_HANDLER_PCB::handleGetOpenDocuments );
+    registerHandler<GetOpenDocuments, GetOpenDocumentsResponse>( &API_HANDLER_PCB::handleGetOpenDocuments );
     registerHandler<SaveDocument, Empty>( &API_HANDLER_PCB::handleSaveDocument );
     registerHandler<SaveDocumentAs, Empty>( &API_HANDLER_PCB::handleSaveDocumentAs );
     registerHandler<SaveCopyOfDocument, Empty>( &API_HANDLER_PCB::handleSaveCopyOfDocument );
@@ -152,16 +151,14 @@ API_HANDLER_PCB::API_HANDLER_PCB( std::shared_ptr<PCB_CONTEXT> aContext, PCB_EDI
     registerHandler<GetConnectedItems, GetItemsResponse>( &API_HANDLER_PCB::handleGetConnectedItems );
     registerHandler<GetItemsByNet, GetItemsResponse>( &API_HANDLER_PCB::handleGetItemsByNet );
     registerHandler<GetItemsByNetClass, GetItemsResponse>( &API_HANDLER_PCB::handleGetItemsByNetClass );
-    registerHandler<GetNetClassForNets, NetClassForNetsResponse>(
-            &API_HANDLER_PCB::handleGetNetClassForNets );
+    registerHandler<GetNetClassForNets, NetClassForNetsResponse>( &API_HANDLER_PCB::handleGetNetClassForNets );
     registerHandler<RefillZones, Empty>( &API_HANDLER_PCB::handleRefillZones );
     registerHandler<ImportNetlist, ImportNetlistResponse>( &API_HANDLER_PCB::handleImportNetlist );
     registerHandler<ImportSpecctraSession, ImportSpecctraSessionResponse>(
             &API_HANDLER_PCB::handleImportSpecctraSession );
     registerHandler<kiapi::board::tasks::StartRefillZonesTask, kiapi::common::tasks::StartTaskResponse>(
             &API_HANDLER_PCB::handleStartRefillZonesTask );
-    registerHandler<kiapi::board::tasks::StartDrcTask,
-                    kiapi::common::tasks::StartTaskResponse>(
+    registerHandler<kiapi::board::tasks::StartDrcTask, kiapi::common::tasks::StartTaskResponse>(
             &API_HANDLER_PCB::handleStartDrcTask );
     registerHandler<kiapi::board::tasks::GetDrcTaskResult, kiapi::board::tasks::DrcTaskResult>(
             &API_HANDLER_PCB::handleGetDrcTaskResult, true );
@@ -172,8 +169,7 @@ API_HANDLER_PCB::API_HANDLER_PCB( std::shared_ptr<PCB_CONTEXT> aContext, PCB_EDI
             &API_HANDLER_PCB::handleSetBoardEditorAppearanceSettings );
     registerHandler<GetBoardPlotSettings, BoardPlotSettingsResponse>( &API_HANDLER_PCB::handleGetBoardPlotSettings );
     registerHandler<SetBoardPlotSettings, Empty>( &API_HANDLER_PCB::handleSetBoardPlotSettings );
-    registerHandler<InjectDrcError, InjectDrcErrorResponse>(
-            &API_HANDLER_PCB::handleInjectDrcError );
+    registerHandler<InjectDrcError, InjectDrcErrorResponse>( &API_HANDLER_PCB::handleInjectDrcError );
 
     registerHandler<GetVariants, VariantsResponse>( &API_HANDLER_PCB::handleGetVariants );
     registerHandler<AddVariant, Empty>( &API_HANDLER_PCB::handleAddVariant );
@@ -182,43 +178,30 @@ API_HANDLER_PCB::API_HANDLER_PCB( std::shared_ptr<PCB_CONTEXT> aContext, PCB_EDI
     registerHandler<CopyVariant, Empty>( &API_HANDLER_PCB::handleCopyVariant );
     registerHandler<SetVariantDescription, Empty>( &API_HANDLER_PCB::handleSetVariantDescription );
     registerHandler<SetCurrentVariant, Empty>( &API_HANDLER_PCB::handleSetCurrentVariant );
-    registerHandler<GetCurrentVariant, CurrentVariantResponse>(
-            &API_HANDLER_PCB::handleGetCurrentVariant );
+    registerHandler<GetCurrentVariant, CurrentVariantResponse>( &API_HANDLER_PCB::handleGetCurrentVariant );
 
-    registerHandler<RunBoardJobExport3D, types::RunJobResponse>(
-            &API_HANDLER_PCB::handleRunBoardJobExport3D );
-    registerHandler<RunBoardJobExportRender, types::RunJobResponse>(
-            &API_HANDLER_PCB::handleRunBoardJobExportRender );
-    registerHandler<RunBoardJobExportSvg, types::RunJobResponse>(
-            &API_HANDLER_PCB::handleRunBoardJobExportSvg );
-    registerHandler<RunBoardJobExportDxf, types::RunJobResponse>(
-            &API_HANDLER_PCB::handleRunBoardJobExportDxf );
-    registerHandler<RunBoardJobExportPdf, types::RunJobResponse>(
-            &API_HANDLER_PCB::handleRunBoardJobExportPdf );
-    registerHandler<RunBoardJobExportPs, types::RunJobResponse>(
-            &API_HANDLER_PCB::handleRunBoardJobExportPs );
-    registerHandler<RunBoardJobExportPng, types::RunJobResponse>(
-            &API_HANDLER_PCB::handleRunBoardJobExportPng );
+    registerHandler<RunBoardJobExport3D, types::RunJobResponse>( &API_HANDLER_PCB::handleRunBoardJobExport3D );
+    registerHandler<RunBoardJobExportRender, types::RunJobResponse>( &API_HANDLER_PCB::handleRunBoardJobExportRender );
+    registerHandler<RunBoardJobExportSvg, types::RunJobResponse>( &API_HANDLER_PCB::handleRunBoardJobExportSvg );
+    registerHandler<RunBoardJobExportDxf, types::RunJobResponse>( &API_HANDLER_PCB::handleRunBoardJobExportDxf );
+    registerHandler<RunBoardJobExportPdf, types::RunJobResponse>( &API_HANDLER_PCB::handleRunBoardJobExportPdf );
+    registerHandler<RunBoardJobExportPs, types::RunJobResponse>( &API_HANDLER_PCB::handleRunBoardJobExportPs );
+    registerHandler<RunBoardJobExportPng, types::RunJobResponse>( &API_HANDLER_PCB::handleRunBoardJobExportPng );
     registerHandler<RunBoardJobExportGerbers, types::RunJobResponse>(
             &API_HANDLER_PCB::handleRunBoardJobExportGerbers );
-    registerHandler<RunBoardJobExportDrill, types::RunJobResponse>(
-            &API_HANDLER_PCB::handleRunBoardJobExportDrill );
+    registerHandler<RunBoardJobExportDrill, types::RunJobResponse>( &API_HANDLER_PCB::handleRunBoardJobExportDrill );
     registerHandler<RunBoardJobExportPosition, types::RunJobResponse>(
             &API_HANDLER_PCB::handleRunBoardJobExportPosition );
     registerHandler<RunBoardJobExportSpecctraDsn, types::RunJobResponse>(
             &API_HANDLER_PCB::handleRunBoardJobExportSpecctraDsn );
-    registerHandler<RunBoardJobExportGencad, types::RunJobResponse>(
-            &API_HANDLER_PCB::handleRunBoardJobExportGencad );
+    registerHandler<RunBoardJobExportGencad, types::RunJobResponse>( &API_HANDLER_PCB::handleRunBoardJobExportGencad );
     registerHandler<RunBoardJobExportIpc2581, types::RunJobResponse>(
             &API_HANDLER_PCB::handleRunBoardJobExportIpc2581 );
     registerHandler<RunBoardJobExportIpcD356, types::RunJobResponse>(
             &API_HANDLER_PCB::handleRunBoardJobExportIpcD356 );
-    registerHandler<RunBoardJobExportODB, types::RunJobResponse>(
-            &API_HANDLER_PCB::handleRunBoardJobExportODB );
-    registerHandler<RunBoardJobExportStats, types::RunJobResponse>(
-            &API_HANDLER_PCB::handleRunBoardJobExportStats );
-    registerHandler<RunBoardJobExportIdf, types::RunJobResponse>(
-            &API_HANDLER_PCB::handleRunBoardJobExportIdf );
+    registerHandler<RunBoardJobExportODB, types::RunJobResponse>( &API_HANDLER_PCB::handleRunBoardJobExportODB );
+    registerHandler<RunBoardJobExportStats, types::RunJobResponse>( &API_HANDLER_PCB::handleRunBoardJobExportStats );
+    registerHandler<RunBoardJobExportIdf, types::RunJobResponse>( &API_HANDLER_PCB::handleRunBoardJobExportIdf );
 
     registerHandler<GetPageSettings, types::PageSettings>( &API_HANDLER_PCB::handleGetPageSettings );
     registerHandler<SetPageSettings, types::PageSettings>( &API_HANDLER_PCB::handleSetPageSettings );
@@ -238,8 +221,8 @@ PCB_EDIT_FRAME* API_HANDLER_PCB::frame() const
 }
 
 
-HANDLER_RESULT<GetOpenDocumentsResponse> API_HANDLER_PCB::handleGetOpenDocuments(
-        const HANDLER_CONTEXT<GetOpenDocuments>& aCtx )
+HANDLER_RESULT<GetOpenDocumentsResponse>
+API_HANDLER_PCB::handleGetOpenDocuments( const HANDLER_CONTEXT<GetOpenDocuments>& aCtx )
 {
     if( aCtx.Request.type() != DocumentType::DOCTYPE_PCB )
     {
@@ -249,7 +232,7 @@ HANDLER_RESULT<GetOpenDocumentsResponse> API_HANDLER_PCB::handleGetOpenDocuments
         return tl::unexpected( e );
     }
 
-    GetOpenDocumentsResponse response;
+    GetOpenDocumentsResponse         response;
     common::types::DocumentSpecifier doc;
 
     wxFileName fn( pcbContext()->GetCurrentFileName() );
@@ -265,8 +248,7 @@ HANDLER_RESULT<GetOpenDocumentsResponse> API_HANDLER_PCB::handleGetOpenDocuments
 }
 
 
-HANDLER_RESULT<Empty> API_HANDLER_PCB::handleSaveDocument(
-        const HANDLER_CONTEXT<SaveDocument>& aCtx )
+HANDLER_RESULT<Empty> API_HANDLER_PCB::handleSaveDocument( const HANDLER_CONTEXT<SaveDocument>& aCtx )
 {
     if( HANDLER_RESULT<bool> documentValidation = validateDocument( aCtx.Request.document() ); !documentValidation )
         return tl::unexpected( documentValidation.error() );
@@ -342,8 +324,7 @@ HANDLER_RESULT<Empty> API_HANDLER_PCB::handleSaveDocumentAs( const HANDLER_CONTE
 }
 
 
-HANDLER_RESULT<Empty> API_HANDLER_PCB::handleSaveCopyOfDocument(
-        const HANDLER_CONTEXT<SaveCopyOfDocument>& aCtx )
+HANDLER_RESULT<Empty> API_HANDLER_PCB::handleSaveCopyOfDocument( const HANDLER_CONTEXT<SaveCopyOfDocument>& aCtx )
 {
     if( HANDLER_RESULT<bool> documentValidation = validateDocument( aCtx.Request.document() ); !documentValidation )
         return tl::unexpected( documentValidation.error() );
@@ -357,13 +338,12 @@ HANDLER_RESULT<Empty> API_HANDLER_PCB::handleSaveCopyOfDocument(
     {
         ApiResponseStatus e;
         e.set_status( ApiStatusCode::AS_BAD_REQUEST );
-        e.set_error_message( fmt::format( "save path '{}' could not be opened",
-                                          boardPath.GetFullPath().ToStdString() ) );
+        e.set_error_message(
+                fmt::format( "save path '{}' could not be opened", boardPath.GetFullPath().ToStdString() ) );
         return tl::unexpected( e );
     }
 
-    if( boardPath.FileExists()
-        && ( !boardPath.IsFileWritable() || !aCtx.Request.options().overwrite() ) )
+    if( boardPath.FileExists() && ( !boardPath.IsFileWritable() || !aCtx.Request.options().overwrite() ) )
     {
         ApiResponseStatus e;
         e.set_status( ApiStatusCode::AS_BAD_REQUEST );
@@ -405,8 +385,7 @@ HANDLER_RESULT<Empty> API_HANDLER_PCB::handleSaveCopyOfDocument(
     {
         ApiResponseStatus e;
         e.set_status( ApiStatusCode::AS_INTERNAL_ERROR );
-        e.set_error_message( fmt::format( "board could not be saved to '{}'",
-                                          boardPath.GetFullPath().ToStdString() ) );
+        e.set_error_message( fmt::format( "board could not be saved to '{}'", boardPath.GetFullPath().ToStdString() ) );
         return tl::unexpected( e );
     }
 
@@ -414,8 +393,7 @@ HANDLER_RESULT<Empty> API_HANDLER_PCB::handleSaveCopyOfDocument(
 }
 
 
-HANDLER_RESULT<Empty> API_HANDLER_PCB::handleRevertDocument(
-        const HANDLER_CONTEXT<RevertDocument>& aCtx )
+HANDLER_RESULT<Empty> API_HANDLER_PCB::handleRevertDocument( const HANDLER_CONTEXT<RevertDocument>& aCtx )
 {
     // Validate first so a request meant for another editor's document is not captured here
     if( HANDLER_RESULT<bool> documentValidation = validateDocument( aCtx.Request.document() ); !documentValidation )
@@ -446,7 +424,8 @@ HANDLER_RESULT<Empty> API_HANDLER_PCB::handleRevertDocument(
 }
 
 
-tl::expected<bool, ApiResponseStatus> API_HANDLER_PCB::validateDocumentInternal( const DocumentSpecifier& aDocument ) const
+tl::expected<bool, ApiResponseStatus>
+API_HANDLER_PCB::validateDocumentInternal( const DocumentSpecifier& aDocument ) const
 {
     if( aDocument.type() != DocumentType::DOCTYPE_PCB )
     {
@@ -461,8 +440,7 @@ tl::expected<bool, ApiResponseStatus> API_HANDLER_PCB::validateDocumentInternal(
     {
         ApiResponseStatus e;
         e.set_status( ApiStatusCode::AS_BAD_REQUEST );
-        e.set_error_message( fmt::format( "the requested document {} is not open",
-                                          aDocument.board_filename() ) );
+        e.set_error_message( fmt::format( "the requested document {} is not open", aDocument.board_filename() ) );
         return tl::unexpected( e );
     }
 
@@ -472,28 +450,10 @@ tl::expected<bool, ApiResponseStatus> API_HANDLER_PCB::validateDocumentInternal(
 
 // Board types that are directly retrievable by GetItems
 static const std::vector<KICAD_T> s_allowedBoardTypes = {
-    PCB_FOOTPRINT_T,
-    PCB_PAD_T,
-    PCB_SHAPE_T,
-    PCB_REFERENCE_IMAGE_T,
-    PCB_TEXT_T,
-    PCB_TEXTBOX_T,
-    PCB_TABLE_T,
-    PCB_DRILL_CHART_T,
-    PCB_STACKUP_TABLE_T,
-    PCB_DRILL_MAP_T,
-    PCB_TRACE_T,
-    PCB_ARC_T,
-    PCB_VIA_T,
-    PCB_DIMENSION_T,
-    PCB_ZONE_T,
-    PCB_GROUP_T,
-    PCB_GENERATOR_T,
-    PCB_BARCODE_T,
-    PCB_CONSTRAINT_T,
-    PCB_GRID_ITEM_T,
-    PCB_POINT_T,
-    PCB_3D_BODY_T
+    PCB_FOOTPRINT_T,  PCB_PAD_T,         PCB_SHAPE_T,         PCB_REFERENCE_IMAGE_T, PCB_TEXT_T,      PCB_TEXTBOX_T,
+    PCB_TABLE_T,      PCB_DRILL_CHART_T, PCB_STACKUP_TABLE_T, PCB_DRILL_MAP_T,       PCB_TRACE_T,     PCB_ARC_T,
+    PCB_VIA_T,        PCB_DIMENSION_T,   PCB_ZONE_T,          PCB_GROUP_T,           PCB_GENERATOR_T, PCB_BARCODE_T,
+    PCB_CONSTRAINT_T, PCB_GRID_ITEM_T,   PCB_POINT_T,         PCB_3D_BODY_T
 };
 
 
@@ -512,9 +472,9 @@ HANDLER_RESULT<GetItemsResponse> API_HANDLER_PCB::handleGetItems( const HANDLER_
 
     GetItemsResponse response;
 
-    BOARD* board = this->board();
+    BOARD*                   board = this->board();
     std::vector<BOARD_ITEM*> items;
-    std::set<KICAD_T> typesRequested, typesHandled;
+    std::set<KICAD_T>        typesRequested, typesHandled;
 
     std::vector<KICAD_T> requestedTypes = parseRequestedItemTypes( aCtx.Request.types() );
 
@@ -598,8 +558,7 @@ HANDLER_RESULT<GetItemsResponse> API_HANDLER_PCB::handleGetItems( const HANDLER_
             typesHandled.insert( PCB_CONSTRAINT_T );
             break;
 
-        default:
-            break;
+        default: break;
         }
     }
 
@@ -626,8 +585,8 @@ HANDLER_RESULT<GetItemsResponse> API_HANDLER_PCB::handleGetItems( const HANDLER_
 }
 
 
-HANDLER_RESULT<BoardEnabledLayersResponse> API_HANDLER_PCB::handleSetBoardEnabledLayers(
-        const HANDLER_CONTEXT<SetBoardEnabledLayers>& aCtx )
+HANDLER_RESULT<BoardEnabledLayersResponse>
+API_HANDLER_PCB::handleSetBoardEnabledLayers( const HANDLER_CONTEXT<SetBoardEnabledLayers>& aCtx )
 {
     if( HANDLER_RESULT<bool> documentValidation = validateDocument( aCtx.Request.board() ); !documentValidation )
         return tl::unexpected( documentValidation.error() );
@@ -648,7 +607,7 @@ HANDLER_RESULT<BoardEnabledLayersResponse> API_HANDLER_PCB::handleSetBoardEnable
         return tl::unexpected( e );
     }
 
-    int copperLayerCount = static_cast<int>( aCtx.Request.copper_layer_count() );
+    int  copperLayerCount = static_cast<int>( aCtx.Request.copper_layer_count() );
     LSET enabled = board::UnpackLayerSet( aCtx.Request.layers() );
 
     // Sanitize the input
@@ -728,7 +687,7 @@ HANDLER_RESULT<Empty> API_HANDLER_PCB::handleAddEmbeddedFiles( const HANDLER_CON
     if( std::optional<ApiResponseStatus> busy = checkForBusy() )
         return tl::unexpected( *busy );
 
-    EMBEDDED_FILES files;
+    EMBEDDED_FILES        files;
     HANDLER_RESULT<Empty> result = unpackEmbeddedFiles( files, aCtx.Request.files() );
 
     if( !result.has_value() )
@@ -755,8 +714,7 @@ HANDLER_RESULT<Empty> API_HANDLER_PCB::handleSetEmbeddedFiles( const HANDLER_CON
     if( std::optional<ApiResponseStatus> busy = checkForBusy() )
         return tl::unexpected( *busy );
 
-    HANDLER_RESULT<Empty> result = unpackEmbeddedFiles( *board()->GetEmbeddedFiles(),
-                                                        aCtx.Request.files() );
+    HANDLER_RESULT<Empty> result = unpackEmbeddedFiles( *board()->GetEmbeddedFiles(), aCtx.Request.files() );
 
     if( !result.has_value() )
         return result;
@@ -766,16 +724,16 @@ HANDLER_RESULT<Empty> API_HANDLER_PCB::handleSetEmbeddedFiles( const HANDLER_CON
 }
 
 
-HANDLER_RESULT<BoardDesignRulesResponse> API_HANDLER_PCB::handleGetBoardDesignRules(
-        const HANDLER_CONTEXT<GetBoardDesignRules>& aCtx )
+HANDLER_RESULT<BoardDesignRulesResponse>
+API_HANDLER_PCB::handleGetBoardDesignRules( const HANDLER_CONTEXT<GetBoardDesignRules>& aCtx )
 {
     HANDLER_RESULT<bool> documentValidation = validateDocument( aCtx.Request.board() );
 
     if( !documentValidation )
         return tl::unexpected( documentValidation.error() );
 
-    const BOARD_DESIGN_SETTINGS& bds = board()->GetDesignSettings();
-    BoardDesignRulesResponse     response;
+    const BOARD_DESIGN_SETTINGS&    bds = board()->GetDesignSettings();
+    BoardDesignRulesResponse        response;
     kiapi::board::BoardDesignRules* rules = response.mutable_rules();
 
     kiapi::board::MinimumConstraints* constraints = rules->mutable_constraints();
@@ -838,11 +796,10 @@ HANDLER_RESULT<BoardDesignRulesResponse> API_HANDLER_PCB::handleGetBoardDesignRu
 
     for( int target = TARGET_ROUND; target <= TARGET_TRACK; ++target )
     {
-        const TEARDROP_PARAMETERS* params = tdList.GetParameters( static_cast<TARGET_TD>( target ) );
+        const TEARDROP_PARAMETERS*         params = tdList.GetParameters( static_cast<TARGET_TD>( target ) );
         kiapi::board::TeardropTargetEntry* entry = teardrops->add_target_params();
 
-        entry->set_target( ToProtoEnum<TARGET_TD, kiapi::board::TeardropTarget>(
-            static_cast<TARGET_TD>( target ) ) );
+        entry->set_target( ToProtoEnum<TARGET_TD, kiapi::board::TeardropTarget>( static_cast<TARGET_TD>( target ) ) );
         entry->mutable_params()->set_enabled( params->m_Enabled );
         entry->mutable_params()->mutable_max_length()->set_value_nm( params->m_TdMaxLen );
         entry->mutable_params()->mutable_max_width()->set_value_nm( params->m_TdMaxWidth );
@@ -882,8 +839,8 @@ HANDLER_RESULT<BoardDesignRulesResponse> API_HANDLER_PCB::handleGetBoardDesignRu
 
     if( !rulesPath.IsEmpty() && wxFileName::IsFileReadable( rulesPath ) )
     {
-        wxFFile file( rulesPath, "r" );
-        wxString content;
+        wxFFile                                file( rulesPath, "r" );
+        wxString                               content;
         std::vector<std::shared_ptr<DRC_RULE>> parsedRules;
 
         if( !file.IsOpened() )
@@ -911,15 +868,15 @@ HANDLER_RESULT<BoardDesignRulesResponse> API_HANDLER_PCB::handleGetBoardDesignRu
 }
 
 
-HANDLER_RESULT<BoardDesignRulesResponse> API_HANDLER_PCB::handleSetBoardDesignRules(
-        const HANDLER_CONTEXT<SetBoardDesignRules>& aCtx )
+HANDLER_RESULT<BoardDesignRulesResponse>
+API_HANDLER_PCB::handleSetBoardDesignRules( const HANDLER_CONTEXT<SetBoardDesignRules>& aCtx )
 {
     HANDLER_RESULT<bool> documentValidation = validateDocument( aCtx.Request.board() );
 
     if( !documentValidation )
         return tl::unexpected( documentValidation.error() );
 
-    BOARD_DESIGN_SETTINGS newSettings( board()->GetDesignSettings() );
+    BOARD_DESIGN_SETTINGS                 newSettings( board()->GetDesignSettings() );
     const kiapi::board::BoardDesignRules& rules = aCtx.Request.rules();
 
     if( rules.has_constraints() )
@@ -966,10 +923,9 @@ HANDLER_RESULT<BoardDesignRulesResponse> API_HANDLER_PCB::handleSetBoardDesignRu
 
         for( const kiapi::board::PresetDiffPairDimension& pair : rules.predefined_sizes().diff_pairs() )
         {
-            newSettings.m_DiffPairDimensionsList.emplace_back(
-                    static_cast<int>( pair.width().value_nm() ),
-                    static_cast<int>( pair.gap().value_nm() ),
-                    static_cast<int>( pair.via_gap().value_nm() ) );
+            newSettings.m_DiffPairDimensionsList.emplace_back( static_cast<int>( pair.width().value_nm() ),
+                                                               static_cast<int>( pair.gap().value_nm() ),
+                                                               static_cast<int>( pair.via_gap().value_nm() ) );
         }
     }
 
@@ -982,8 +938,7 @@ HANDLER_RESULT<BoardDesignRulesResponse> API_HANDLER_PCB::handleSetBoardDesignRu
         newSettings.m_SolderMaskToCopperClearance = maskPaste.mask_to_copper_clearance().value_nm();
         newSettings.m_SolderPasteMargin = maskPaste.paste_margin().value_nm();
         newSettings.m_SolderPasteMarginRatio = maskPaste.paste_margin_ratio();
-        newSettings.m_AllowSoldermaskBridgesInFPs =
-                maskPaste.allow_soldermask_bridges_in_footprints();
+        newSettings.m_AllowSoldermaskBridgesInFPs = maskPaste.allow_soldermask_bridges_in_footprints();
     }
 
     if( rules.has_teardrops() )
@@ -1001,8 +956,7 @@ HANDLER_RESULT<BoardDesignRulesResponse> API_HANDLER_PCB::handleSetBoardDesignRu
             if( entry.target() == kiapi::board::TeardropTarget::TDT_UNKNOWN )
                 continue;
 
-            TARGET_TD target = FromProtoEnum<TARGET_TD, kiapi::board::TeardropTarget>(
-                    entry.target() );
+            TARGET_TD target = FromProtoEnum<TARGET_TD, kiapi::board::TeardropTarget>( entry.target() );
 
             if( target == TARGET_UNKNOWN )
             {
@@ -1044,10 +998,10 @@ HANDLER_RESULT<BoardDesignRulesResponse> API_HANDLER_PCB::handleSetBoardDesignRu
 
     for( const kiapi::board::DrcSeveritySetting& severitySetting : rules.severities() )
     {
-        PCB_DRC_CODE ruleType =
-                FromProtoEnum<PCB_DRC_CODE, kiapi::board::DrcErrorType>( severitySetting.rule_type() );
+        PCB_DRC_CODE ruleType = FromProtoEnum<PCB_DRC_CODE, kiapi::board::DrcErrorType>( severitySetting.rule_type() );
 
-        const std::unordered_set<SEVERITY> permitted( { RPT_SEVERITY_ERROR, RPT_SEVERITY_WARNING, RPT_SEVERITY_IGNORE } );
+        const std::unordered_set<SEVERITY> permitted(
+                { RPT_SEVERITY_ERROR, RPT_SEVERITY_WARNING, RPT_SEVERITY_IGNORE } );
         SEVERITY setting = FromProtoEnum<SEVERITY, kiapi::common::types::RuleSeverity>( severitySetting.severity() );
 
         if( !permitted.contains( setting ) )
@@ -1074,8 +1028,7 @@ HANDLER_RESULT<BoardDesignRulesResponse> API_HANDLER_PCB::handleSetBoardDesignRu
 
         ApiResponseStatus e;
         e.set_status( ApiStatusCode::AS_BAD_REQUEST );
-        e.set_error_message( fmt::format( "Invalid board design rules: {}: {}",
-                                          error.setting_name.ToStdString(),
+        e.set_error_message( fmt::format( "Invalid board design rules: {}: {}", error.setting_name.ToStdString(),
                                           error.error_message.ToStdString() ) );
         return tl::unexpected( e );
     }
@@ -1091,8 +1044,8 @@ HANDLER_RESULT<BoardDesignRulesResponse> API_HANDLER_PCB::handleSetBoardDesignRu
 }
 
 
-HANDLER_RESULT<CustomRulesResponse> API_HANDLER_PCB::handleGetCustomDesignRules(
-        const HANDLER_CONTEXT<GetCustomDesignRules>& aCtx )
+HANDLER_RESULT<CustomRulesResponse>
+API_HANDLER_PCB::handleGetCustomDesignRules( const HANDLER_CONTEXT<GetCustomDesignRules>& aCtx )
 {
     HANDLER_RESULT<bool> documentValidation = validateDocument( aCtx.Request.board() );
 
@@ -1183,8 +1136,8 @@ HANDLER_RESULT<CustomRulesResponse> API_HANDLER_PCB::handleGetCustomDesignRules(
 }
 
 
-HANDLER_RESULT<CustomRulesResponse> API_HANDLER_PCB::handleSetCustomDesignRules(
-        const HANDLER_CONTEXT<SetCustomDesignRules>& aCtx )
+HANDLER_RESULT<CustomRulesResponse>
+API_HANDLER_PCB::handleSetCustomDesignRules( const HANDLER_CONTEXT<SetCustomDesignRules>& aCtx )
 {
     HANDLER_RESULT<bool> documentValidation = validateDocument( aCtx.Request.board() );
 
@@ -1239,7 +1192,7 @@ HANDLER_RESULT<CustomRulesResponse> API_HANDLER_PCB::handleSetCustomDesignRules(
     try
     {
         std::vector<std::shared_ptr<DRC_RULE>> parsedRules;
-        DRC_RULES_PARSER parser( rulesText, "SetCustomDesignRules" );
+        DRC_RULES_PARSER                       parser( rulesText, "SetCustomDesignRules" );
         parser.Parse( parsedRules, nullptr );
     }
     catch( const IO_ERROR& ioe )
@@ -1278,27 +1231,21 @@ HANDLER_RESULT<CustomRulesResponse> API_HANDLER_PCB::handleSetCustomDesignRules(
 }
 
 
-HANDLER_RESULT<types::Vector2> API_HANDLER_PCB::handleGetBoardOrigin(
-        const HANDLER_CONTEXT<GetBoardOrigin>& aCtx )
+HANDLER_RESULT<types::Vector2> API_HANDLER_PCB::handleGetBoardOrigin( const HANDLER_CONTEXT<GetBoardOrigin>& aCtx )
 {
-    if( HANDLER_RESULT<bool> documentValidation = validateDocument( aCtx.Request.board() );
-        !documentValidation )
+    if( HANDLER_RESULT<bool> documentValidation = validateDocument( aCtx.Request.board() ); !documentValidation )
     {
         return tl::unexpected( documentValidation.error() );
     }
 
-    VECTOR2I origin;
+    VECTOR2I                     origin;
     const BOARD_DESIGN_SETTINGS& settings = board()->GetDesignSettings();
 
     switch( aCtx.Request.type() )
     {
-    case BOT_GRID:
-        origin = settings.GetGridOrigin();
-        break;
+    case BOT_GRID: origin = settings.GetGridOrigin(); break;
 
-    case BOT_DRILL:
-        origin = settings.GetAuxOrigin();
-        break;
+    case BOT_DRILL: origin = settings.GetAuxOrigin(); break;
 
     default:
     case BOT_UNKNOWN:
@@ -1315,8 +1262,7 @@ HANDLER_RESULT<types::Vector2> API_HANDLER_PCB::handleGetBoardOrigin(
     return reply;
 }
 
-HANDLER_RESULT<Empty> API_HANDLER_PCB::handleSetBoardOrigin(
-        const HANDLER_CONTEXT<SetBoardOrigin>& aCtx )
+HANDLER_RESULT<Empty> API_HANDLER_PCB::handleSetBoardOrigin( const HANDLER_CONTEXT<SetBoardOrigin>& aCtx )
 {
     if( HANDLER_RESULT<bool> documentValidation = validateDocument( aCtx.Request.board() ); !documentValidation )
         return tl::unexpected( documentValidation.error() );
@@ -1390,11 +1336,10 @@ HANDLER_RESULT<Empty> API_HANDLER_PCB::handleSetBoardOrigin(
 }
 
 
-HANDLER_RESULT<BoardLayerNameResponse> API_HANDLER_PCB::handleGetBoardLayerName(
-            const HANDLER_CONTEXT<GetBoardLayerName>& aCtx )
+HANDLER_RESULT<BoardLayerNameResponse>
+API_HANDLER_PCB::handleGetBoardLayerName( const HANDLER_CONTEXT<GetBoardLayerName>& aCtx )
 {
-    if( HANDLER_RESULT<bool> documentValidation = validateDocument( aCtx.Request.board() );
-        !documentValidation )
+    if( HANDLER_RESULT<bool> documentValidation = validateDocument( aCtx.Request.board() ); !documentValidation )
     {
         return tl::unexpected( documentValidation.error() );
     }
@@ -1409,11 +1354,10 @@ HANDLER_RESULT<BoardLayerNameResponse> API_HANDLER_PCB::handleGetBoardLayerName(
 }
 
 
-HANDLER_RESULT<BoardLayerResponse> API_HANDLER_PCB::handleGetBoardLayerByName(
-            const HANDLER_CONTEXT<GetBoardLayerByName>& aCtx )
+HANDLER_RESULT<BoardLayerResponse>
+API_HANDLER_PCB::handleGetBoardLayerByName( const HANDLER_CONTEXT<GetBoardLayerByName>& aCtx )
 {
-    if( HANDLER_RESULT<bool> documentValidation = validateDocument( aCtx.Request.board() );
-        !documentValidation )
+    if( HANDLER_RESULT<bool> documentValidation = validateDocument( aCtx.Request.board() ); !documentValidation )
     {
         return tl::unexpected( documentValidation.error() );
     }
@@ -1513,7 +1457,7 @@ HANDLER_RESULT<NetsResponse> API_HANDLER_PCB::handleGetNets( const HANDLER_CONTE
         return tl::unexpected( documentValidation.error() );
 
     NetsResponse response;
-    BOARD* board = this->board();
+    BOARD*       board = this->board();
 
     std::set<wxString> netclassFilter;
 
@@ -1550,8 +1494,8 @@ HANDLER_RESULT<NetsResponse> API_HANDLER_PCB::handleGetNets( const HANDLER_CONTE
 }
 
 
-HANDLER_RESULT<GetItemsResponse> API_HANDLER_PCB::handleGetConnectedItems(
-        const HANDLER_CONTEXT<GetConnectedItems>& aCtx )
+HANDLER_RESULT<GetItemsResponse>
+API_HANDLER_PCB::handleGetConnectedItems( const HANDLER_CONTEXT<GetConnectedItems>& aCtx )
 {
     if( !validateItemHeaderDocument( aCtx.Request.header() ) )
     {
@@ -1564,7 +1508,7 @@ HANDLER_RESULT<GetItemsResponse> API_HANDLER_PCB::handleGetConnectedItems(
         return tl::unexpected( *busy );
 
     std::vector<KICAD_T> types = parseRequestedItemTypes( aCtx.Request.types() );
-    const bool filterByType = aCtx.Request.types_size() > 0;
+    const bool           filterByType = aCtx.Request.types_size() > 0;
 
     if( filterByType && types.empty() )
     {
@@ -1574,7 +1518,7 @@ HANDLER_RESULT<GetItemsResponse> API_HANDLER_PCB::handleGetConnectedItems(
         return tl::unexpected( e );
     }
 
-    std::set<KICAD_T> typeFilter( types.begin(), types.end() );
+    std::set<KICAD_T>                  typeFilter( types.begin(), types.end() );
     std::vector<BOARD_CONNECTED_ITEM*> sourceItems;
 
     for( const types::KIID& id : aCtx.Request.items() )
@@ -1594,9 +1538,9 @@ HANDLER_RESULT<GetItemsResponse> API_HANDLER_PCB::handleGetConnectedItems(
         return tl::unexpected( e );
     }
 
-    GetItemsResponse response;
+    GetItemsResponse                   response;
     std::shared_ptr<CONNECTIVITY_DATA> conn = board()->GetConnectivity();
-    std::set<KIID> insertedItems;
+    std::set<KIID>                     insertedItems;
 
     for( BOARD_CONNECTED_ITEM* source : sourceItems )
     {
@@ -1617,8 +1561,7 @@ HANDLER_RESULT<GetItemsResponse> API_HANDLER_PCB::handleGetConnectedItems(
 }
 
 
-HANDLER_RESULT<GetItemsResponse> API_HANDLER_PCB::handleGetItemsByNet(
-        const HANDLER_CONTEXT<GetItemsByNet>& aCtx )
+HANDLER_RESULT<GetItemsResponse> API_HANDLER_PCB::handleGetItemsByNet( const HANDLER_CONTEXT<GetItemsByNet>& aCtx )
 {
     if( !validateItemHeaderDocument( aCtx.Request.header() ) )
     {
@@ -1631,7 +1574,7 @@ HANDLER_RESULT<GetItemsResponse> API_HANDLER_PCB::handleGetItemsByNet(
         return tl::unexpected( *busy );
 
     std::vector<KICAD_T> types = parseRequestedItemTypes( aCtx.Request.types() );
-    const bool filterByType = aCtx.Request.types_size() > 0;
+    const bool           filterByType = aCtx.Request.types_size() > 0;
 
     if( filterByType && types.empty() )
     {
@@ -1644,10 +1587,10 @@ HANDLER_RESULT<GetItemsResponse> API_HANDLER_PCB::handleGetItemsByNet(
     if( !filterByType )
         types.assign( { PCB_PAD_T, PCB_VIA_T, PCB_TRACE_T, PCB_ARC_T, PCB_SHAPE_T, PCB_ZONE_T } );
 
-    GetItemsResponse response;
-    BOARD* board = this->board();
+    GetItemsResponse                   response;
+    BOARD*                             board = this->board();
     std::shared_ptr<CONNECTIVITY_DATA> conn = board->GetConnectivity();
-    std::set<KIID> insertedItems;
+    std::set<KIID>                     insertedItems;
 
     const NETINFO_LIST& nets = board->GetNetInfo();
 
@@ -1672,8 +1615,8 @@ HANDLER_RESULT<GetItemsResponse> API_HANDLER_PCB::handleGetItemsByNet(
 }
 
 
-HANDLER_RESULT<GetItemsResponse> API_HANDLER_PCB::handleGetItemsByNetClass(
-        const HANDLER_CONTEXT<GetItemsByNetClass>& aCtx )
+HANDLER_RESULT<GetItemsResponse>
+API_HANDLER_PCB::handleGetItemsByNetClass( const HANDLER_CONTEXT<GetItemsByNetClass>& aCtx )
 {
     if( !validateItemHeaderDocument( aCtx.Request.header() ) )
     {
@@ -1686,7 +1629,7 @@ HANDLER_RESULT<GetItemsResponse> API_HANDLER_PCB::handleGetItemsByNetClass(
         return tl::unexpected( *busy );
 
     std::vector<KICAD_T> types = parseRequestedItemTypes( aCtx.Request.types() );
-    const bool filterByType = aCtx.Request.types_size() > 0;
+    const bool           filterByType = aCtx.Request.types_size() > 0;
 
     if( filterByType && types.empty() )
     {
@@ -1704,10 +1647,10 @@ HANDLER_RESULT<GetItemsResponse> API_HANDLER_PCB::handleGetItemsByNetClass(
     for( const std::string& netClass : aCtx.Request.net_classes() )
         requestedClasses.insert( wxString( netClass.c_str(), wxConvUTF8 ) );
 
-    GetItemsResponse response;
-    BOARD* board = this->board();
+    GetItemsResponse                   response;
+    BOARD*                             board = this->board();
     std::shared_ptr<CONNECTIVITY_DATA> conn = board->GetConnectivity();
-    std::set<KIID> insertedItems;
+    std::set<KIID>                     insertedItems;
 
     for( NETINFO_ITEM* net : board->GetNetInfo() )
     {
@@ -1750,12 +1693,12 @@ HANDLER_RESULT<GetItemsResponse> API_HANDLER_PCB::handleGetItemsByNetClass(
 }
 
 
-HANDLER_RESULT<NetClassForNetsResponse> API_HANDLER_PCB::handleGetNetClassForNets(
-            const HANDLER_CONTEXT<GetNetClassForNets>& aCtx )
+HANDLER_RESULT<NetClassForNetsResponse>
+API_HANDLER_PCB::handleGetNetClassForNets( const HANDLER_CONTEXT<GetNetClassForNets>& aCtx )
 {
     NetClassForNetsResponse response;
 
-    BOARD* board = this->board();
+    BOARD*              board = this->board();
     const NETINFO_LIST& nets = board->GetNetInfo();
 
     for( const board::types::Net& net : aCtx.Request.net() )
@@ -1797,8 +1740,7 @@ HANDLER_RESULT<std::vector<ZONE*>> API_HANDLER_PCB::resolveZonesToFill(
         {
             ApiResponseStatus e;
             e.set_status( ApiStatusCode::AS_BAD_REQUEST );
-            e.set_error_message( fmt::format( "zone with ID {} is a rule area and cannot be filled",
-                                              id.value() ) );
+            e.set_error_message( fmt::format( "zone with ID {} is a rule area and cannot be filled", id.value() ) );
             return tl::unexpected( e );
         }
 
@@ -1830,10 +1772,11 @@ HANDLER_RESULT<Empty> API_HANDLER_PCB::handleRefillZones( const HANDLER_CONTEXT<
     {
         if( frame() )
         {
-            frame()->CallAfter( [mgr]()
-                                {
-                                    mgr->RunAction( PCB_ACTIONS::zoneFillAll );
-                                } );
+            frame()->CallAfter(
+                    [mgr]()
+                    {
+                        mgr->RunAction( PCB_ACTIONS::zoneFillAll );
+                    } );
         }
         else
         {
@@ -1988,8 +1931,9 @@ API_HANDLER_PCB::handleImportSpecctraSession( const HANDLER_CONTEXT<ImportSpecct
 }
 
 
-HANDLER_RESULT<BoardEditorAppearanceSettings> API_HANDLER_PCB::handleGetBoardEditorAppearanceSettings(
-        const HANDLER_CONTEXT<GetBoardEditorAppearanceSettings>& aCtx [[maybe_unused]] )
+HANDLER_RESULT<BoardEditorAppearanceSettings>
+API_HANDLER_PCB::handleGetBoardEditorAppearanceSettings( const HANDLER_CONTEXT<GetBoardEditorAppearanceSettings>& aCtx
+                                                         [[maybe_unused]] )
 {
     if( std::optional<ApiResponseStatus> headless = checkForHeadless( "GetBoardEditorAppearanceSettings" ) )
         return tl::unexpected( *headless );
@@ -2000,26 +1944,24 @@ HANDLER_RESULT<BoardEditorAppearanceSettings> API_HANDLER_PCB::handleGetBoardEdi
 
     const PCB_DISPLAY_OPTIONS& displayOptions = frame()->GetDisplayOptions();
 
-    reply.set_inactive_layer_display( ToProtoEnum<HIGH_CONTRAST_MODE, InactiveLayerDisplayMode>(
-            displayOptions.m_ContrastModeDisplay ) );
-    reply.set_net_color_display(
-            ToProtoEnum<NET_COLOR_MODE, NetColorDisplayMode>( displayOptions.m_NetColorMode ) );
+    reply.set_inactive_layer_display(
+            ToProtoEnum<HIGH_CONTRAST_MODE, InactiveLayerDisplayMode>( displayOptions.m_ContrastModeDisplay ) );
+    reply.set_net_color_display( ToProtoEnum<NET_COLOR_MODE, NetColorDisplayMode>( displayOptions.m_NetColorMode ) );
 
-    reply.set_board_flip( frame()->GetCanvas()->GetView()->IsMirroredX()
-                                  ? BoardFlipMode::BFM_FLIPPED_X
-                                  : BoardFlipMode::BFM_NORMAL );
+    reply.set_board_flip( frame()->GetCanvas()->GetView()->IsMirroredX() ? BoardFlipMode::BFM_FLIPPED_X
+                                                                         : BoardFlipMode::BFM_NORMAL );
 
     PCBNEW_SETTINGS* editorSettings = frame()->GetPcbNewSettings();
 
-    reply.set_ratsnest_display( ToProtoEnum<RATSNEST_MODE, RatsnestDisplayMode>(
-            editorSettings->m_Display.m_RatsnestMode ) );
+    reply.set_ratsnest_display(
+            ToProtoEnum<RATSNEST_MODE, RatsnestDisplayMode>( editorSettings->m_Display.m_RatsnestMode ) );
 
     return reply;
 }
 
 
-HANDLER_RESULT<Empty> API_HANDLER_PCB::handleSetBoardEditorAppearanceSettings(
-        const HANDLER_CONTEXT<SetBoardEditorAppearanceSettings>& aCtx )
+HANDLER_RESULT<Empty>
+API_HANDLER_PCB::handleSetBoardEditorAppearanceSettings( const HANDLER_CONTEXT<SetBoardEditorAppearanceSettings>& aCtx )
 {
     if( std::optional<ApiResponseStatus> headless = checkForHeadless( "SetBoardEditorAppearanceSettings" ) )
         return tl::unexpected( *headless );
@@ -2027,18 +1969,15 @@ HANDLER_RESULT<Empty> API_HANDLER_PCB::handleSetBoardEditorAppearanceSettings(
     if( std::optional<ApiResponseStatus> busy = checkForBusy() )
         return tl::unexpected( *busy );
 
-    PCB_DISPLAY_OPTIONS options = frame()->GetDisplayOptions();
-    PCBNEW_SETTINGS* editorSettings = frame()->GetPcbNewSettings();
+    PCB_DISPLAY_OPTIONS                  options = frame()->GetDisplayOptions();
+    PCBNEW_SETTINGS*                     editorSettings = frame()->GetPcbNewSettings();
     const BoardEditorAppearanceSettings& newSettings = aCtx.Request.settings();
 
-    options.m_ContrastModeDisplay =
-            FromProtoEnum<HIGH_CONTRAST_MODE>( newSettings.inactive_layer_display() );
-    options.m_NetColorMode =
-            FromProtoEnum<NET_COLOR_MODE>( newSettings.net_color_display() );
+    options.m_ContrastModeDisplay = FromProtoEnum<HIGH_CONTRAST_MODE>( newSettings.inactive_layer_display() );
+    options.m_NetColorMode = FromProtoEnum<NET_COLOR_MODE>( newSettings.net_color_display() );
     options.m_FlipBoardView = newSettings.board_flip() == BoardFlipMode::BFM_FLIPPED_X;
 
-    editorSettings->m_Display.m_RatsnestMode =
-            FromProtoEnum<RATSNEST_MODE>( newSettings.ratsnest_display() );
+    editorSettings->m_Display.m_RatsnestMode = FromProtoEnum<RATSNEST_MODE>( newSettings.ratsnest_display() );
 
     frame()->SetDisplayOptions( options );
     frame()->GetCanvas()->GetView()->UpdateAllLayersColor();
@@ -2148,8 +2087,8 @@ HANDLER_RESULT<Empty> API_HANDLER_PCB::handleSetBoardPlotSettings( const HANDLER
 }
 
 
-HANDLER_RESULT<InjectDrcErrorResponse> API_HANDLER_PCB::handleInjectDrcError(
-        const HANDLER_CONTEXT<InjectDrcError>& aCtx )
+HANDLER_RESULT<InjectDrcErrorResponse>
+API_HANDLER_PCB::handleInjectDrcError( const HANDLER_CONTEXT<InjectDrcError>& aCtx )
 {
     if( HANDLER_RESULT<bool> documentValidation = validateDocument( aCtx.Request.board() ); !documentValidation )
         return tl::unexpected( documentValidation.error() );
@@ -2191,11 +2130,9 @@ HANDLER_RESULT<InjectDrcErrorResponse> API_HANDLER_PCB::handleInjectDrcError(
 }
 
 
-std::optional<ApiResponseStatus> ValidateUnitsInchMm( types::Units aUnits,
-                                                      const std::string& aCommandName )
+std::optional<ApiResponseStatus> ValidateUnitsInchMm( types::Units aUnits, const std::string& aCommandName )
 {
-    if( aUnits == types::Units::U_INCH || aUnits == types::Units::U_MM
-        || aUnits == types::Units::U_UNKNOWN )
+    if( aUnits == types::Units::U_INCH || aUnits == types::Units::U_MM || aUnits == types::Units::U_UNKNOWN )
     {
         return std::nullopt;
     }
@@ -2209,7 +2146,7 @@ std::optional<ApiResponseStatus> ValidateUnitsInchMm( types::Units aUnits,
 
 std::optional<ApiResponseStatus>
 ValidatePaginationModeForSingleOrPerFile( kiapi::board::jobs::BoardJobPaginationMode aMode,
-                                          const std::string& aCommandName )
+                                          const std::string&                         aCommandName )
 {
     if( aMode == kiapi::board::jobs::BoardJobPaginationMode::BJPM_UNKNOWN
         || aMode == kiapi::board::jobs::BoardJobPaginationMode::BJPM_ALL_LAYERS_ONE_PAGE
@@ -2220,19 +2157,17 @@ ValidatePaginationModeForSingleOrPerFile( kiapi::board::jobs::BoardJobPagination
 
     ApiResponseStatus e;
     e.set_status( ApiStatusCode::AS_BAD_REQUEST );
-    e.set_error_message( fmt::format( "{} does not support EACH_LAYER_OWN_PAGE pagination mode",
-                                      aCommandName ) );
+    e.set_error_message( fmt::format( "{} does not support EACH_LAYER_OWN_PAGE pagination mode", aCommandName ) );
     return e;
 }
 
 
-std::optional<ApiResponseStatus> ApplyBoardPlotSettings( const BoardPlotSettings& aSettings,
-                                                         JOB_EXPORT_PCB_PLOT& aJob )
+std::optional<ApiResponseStatus> ApplyBoardPlotSettings( const BoardPlotSettings& aSettings, JOB_EXPORT_PCB_PLOT& aJob )
 {
     for( int layer : aSettings.layers() )
     {
-        PCB_LAYER_ID layerId = FromProtoEnum<PCB_LAYER_ID, board::types::BoardLayer>(
-                static_cast<board::types::BoardLayer>( layer ) );
+        PCB_LAYER_ID layerId =
+                FromProtoEnum<PCB_LAYER_ID, board::types::BoardLayer>( static_cast<board::types::BoardLayer>( layer ) );
 
         if( !IsPcbLayer( static_cast<int>( layerId ) ) )
         {
@@ -2247,8 +2182,8 @@ std::optional<ApiResponseStatus> ApplyBoardPlotSettings( const BoardPlotSettings
 
     for( int layer : aSettings.common_layers() )
     {
-        PCB_LAYER_ID layerId = FromProtoEnum<PCB_LAYER_ID, board::types::BoardLayer>(
-                static_cast<board::types::BoardLayer>( layer ) );
+        PCB_LAYER_ID layerId =
+                FromProtoEnum<PCB_LAYER_ID, board::types::BoardLayer>( static_cast<board::types::BoardLayer>( layer ) );
 
         if( !IsPcbLayer( static_cast<int>( layerId ) ) )
         {
@@ -2293,7 +2228,7 @@ std::optional<ApiResponseStatus> ApplyBoardPlotSettings( const BoardPlotSettings
 HANDLER_RESULT<types::RunJobResponse> ExecuteBoardJob( PCB_CONTEXT* aContext, JOB& aJob )
 {
     types::RunJobResponse response;
-    WX_STRING_REPORTER reporter;
+    WX_STRING_REPORTER    reporter;
 
     if( !aContext || !aContext->GetKiway() )
     {
@@ -2315,15 +2250,14 @@ HANDLER_RESULT<types::RunJobResponse> ExecuteBoardJob( PCB_CONTEXT* aContext, JO
     }
 
     response.set_status( types::JobStatus::JS_ERROR );
-    response.set_message( fmt::format( "Board export job '{}' failed with exit code {}: {}",
-                                       aJob.GetType(), exitCode,
+    response.set_message( fmt::format( "Board export job '{}' failed with exit code {}: {}", aJob.GetType(), exitCode,
                                        reporter.GetMessages().ToStdString() ) );
     return response;
 }
 
 
-HANDLER_RESULT<types::RunJobResponse> API_HANDLER_PCB::handleRunBoardJobExport3D(
-        const HANDLER_CONTEXT<RunBoardJobExport3D>& aCtx )
+HANDLER_RESULT<types::RunJobResponse>
+API_HANDLER_PCB::handleRunBoardJobExport3D( const HANDLER_CONTEXT<RunBoardJobExport3D>& aCtx )
 {
     if( HANDLER_RESULT<bool> validation = validateDocument( aCtx.Request.job_settings().document() ); !validation )
         return tl::unexpected( validation.error() );
@@ -2379,8 +2313,8 @@ HANDLER_RESULT<types::RunJobResponse> API_HANDLER_PCB::handleRunBoardJobExport3D
 }
 
 
-HANDLER_RESULT<types::RunJobResponse> API_HANDLER_PCB::handleRunBoardJobExportRender(
-        const HANDLER_CONTEXT<RunBoardJobExportRender>& aCtx )
+HANDLER_RESULT<types::RunJobResponse>
+API_HANDLER_PCB::handleRunBoardJobExportRender( const HANDLER_CONTEXT<RunBoardJobExportRender>& aCtx )
 {
     if( HANDLER_RESULT<bool> validation = validateDocument( aCtx.Request.job_settings().document() ); !validation )
         return tl::unexpected( validation.error() );
@@ -2425,8 +2359,8 @@ HANDLER_RESULT<types::RunJobResponse> API_HANDLER_PCB::handleRunBoardJobExportRe
 }
 
 
-HANDLER_RESULT<types::RunJobResponse> API_HANDLER_PCB::handleRunBoardJobExportSvg(
-        const HANDLER_CONTEXT<RunBoardJobExportSvg>& aCtx )
+HANDLER_RESULT<types::RunJobResponse>
+API_HANDLER_PCB::handleRunBoardJobExportSvg( const HANDLER_CONTEXT<RunBoardJobExportSvg>& aCtx )
 {
     if( HANDLER_RESULT<bool> validation = validateDocument( aCtx.Request.job_settings().document() ); !validation )
         return tl::unexpected( validation.error() );
@@ -2444,9 +2378,8 @@ HANDLER_RESULT<types::RunJobResponse> API_HANDLER_PCB::handleRunBoardJobExportSv
     job.m_fitPageToBoard = aCtx.Request.fit_page_to_board();
     job.m_precision = aCtx.Request.precision();
 
-        if( std::optional<ApiResponseStatus> paginationError =
-            ValidatePaginationModeForSingleOrPerFile( aCtx.Request.page_mode(),
-                                                      "RunBoardJobExportSvg" ) )
+    if( std::optional<ApiResponseStatus> paginationError =
+                ValidatePaginationModeForSingleOrPerFile( aCtx.Request.page_mode(), "RunBoardJobExportSvg" ) )
     {
         return tl::unexpected( *paginationError );
     }
@@ -2457,8 +2390,8 @@ HANDLER_RESULT<types::RunJobResponse> API_HANDLER_PCB::handleRunBoardJobExportSv
 }
 
 
-HANDLER_RESULT<types::RunJobResponse> API_HANDLER_PCB::handleRunBoardJobExportDxf(
-        const HANDLER_CONTEXT<RunBoardJobExportDxf>& aCtx )
+HANDLER_RESULT<types::RunJobResponse>
+API_HANDLER_PCB::handleRunBoardJobExportDxf( const HANDLER_CONTEXT<RunBoardJobExportDxf>& aCtx )
 {
     if( HANDLER_RESULT<bool> validation = validateDocument( aCtx.Request.job_settings().document() ); !validation )
         return tl::unexpected( validation.error() );
@@ -2477,16 +2410,15 @@ HANDLER_RESULT<types::RunJobResponse> API_HANDLER_PCB::handleRunBoardJobExportDx
     job.m_polygonMode = aCtx.Request.polygon_mode();
 
     if( std::optional<ApiResponseStatus> unitError =
-            ValidateUnitsInchMm( aCtx.Request.units(), "RunBoardJobExportDxf" ) )
+                ValidateUnitsInchMm( aCtx.Request.units(), "RunBoardJobExportDxf" ) )
     {
         return tl::unexpected( *unitError );
     }
 
     job.m_dxfUnits = FromProtoEnum<JOB_EXPORT_PCB_DXF::DXF_UNITS>( aCtx.Request.units() );
 
-        if( std::optional<ApiResponseStatus> paginationError =
-            ValidatePaginationModeForSingleOrPerFile( aCtx.Request.page_mode(),
-                                                      "RunBoardJobExportDxf" ) )
+    if( std::optional<ApiResponseStatus> paginationError =
+                ValidatePaginationModeForSingleOrPerFile( aCtx.Request.page_mode(), "RunBoardJobExportDxf" ) )
     {
         return tl::unexpected( *paginationError );
     }
@@ -2497,8 +2429,8 @@ HANDLER_RESULT<types::RunJobResponse> API_HANDLER_PCB::handleRunBoardJobExportDx
 }
 
 
-HANDLER_RESULT<types::RunJobResponse> API_HANDLER_PCB::handleRunBoardJobExportPdf(
-        const HANDLER_CONTEXT<RunBoardJobExportPdf>& aCtx )
+HANDLER_RESULT<types::RunJobResponse>
+API_HANDLER_PCB::handleRunBoardJobExportPdf( const HANDLER_CONTEXT<RunBoardJobExportPdf>& aCtx )
 {
     if( HANDLER_RESULT<bool> validation = validateDocument( aCtx.Request.job_settings().document() ); !validation )
         return tl::unexpected( validation.error() );
@@ -2525,8 +2457,8 @@ HANDLER_RESULT<types::RunJobResponse> API_HANDLER_PCB::handleRunBoardJobExportPd
 }
 
 
-HANDLER_RESULT<types::RunJobResponse> API_HANDLER_PCB::handleRunBoardJobExportPs(
-        const HANDLER_CONTEXT<RunBoardJobExportPs>& aCtx )
+HANDLER_RESULT<types::RunJobResponse>
+API_HANDLER_PCB::handleRunBoardJobExportPs( const HANDLER_CONTEXT<RunBoardJobExportPs>& aCtx )
 {
     if( HANDLER_RESULT<bool> validation = validateDocument( aCtx.Request.job_settings().document() ); !validation )
         return tl::unexpected( validation.error() );
@@ -2542,8 +2474,7 @@ HANDLER_RESULT<types::RunJobResponse> API_HANDLER_PCB::handleRunBoardJobExportPs
         return tl::unexpected( *err );
 
     if( std::optional<ApiResponseStatus> paginationError =
-            ValidatePaginationModeForSingleOrPerFile( aCtx.Request.page_mode(),
-                                                      "RunBoardJobExportPs" ) )
+                ValidatePaginationModeForSingleOrPerFile( aCtx.Request.page_mode(), "RunBoardJobExportPs" ) )
     {
         return tl::unexpected( *paginationError );
     }
@@ -2607,8 +2538,8 @@ API_HANDLER_PCB::handleRunBoardJobExportPng( const HANDLER_CONTEXT<RunBoardJobEx
 }
 
 
-HANDLER_RESULT<types::RunJobResponse> API_HANDLER_PCB::handleRunBoardJobExportGerbers(
-        const HANDLER_CONTEXT<RunBoardJobExportGerbers>& aCtx )
+HANDLER_RESULT<types::RunJobResponse>
+API_HANDLER_PCB::handleRunBoardJobExportGerbers( const HANDLER_CONTEXT<RunBoardJobExportGerbers>& aCtx )
 {
     if( HANDLER_RESULT<bool> validation = validateDocument( aCtx.Request.job_settings().document() ); !validation )
         return tl::unexpected( validation.error() );
@@ -2645,8 +2576,8 @@ HANDLER_RESULT<types::RunJobResponse> API_HANDLER_PCB::handleRunBoardJobExportGe
 }
 
 
-HANDLER_RESULT<types::RunJobResponse> API_HANDLER_PCB::handleRunBoardJobExportDrill(
-        const HANDLER_CONTEXT<RunBoardJobExportDrill>& aCtx )
+HANDLER_RESULT<types::RunJobResponse>
+API_HANDLER_PCB::handleRunBoardJobExportDrill( const HANDLER_CONTEXT<RunBoardJobExportDrill>& aCtx )
 {
     if( HANDLER_RESULT<bool> validation = validateDocument( aCtx.Request.job_settings().document() ); !validation )
         return tl::unexpected( validation.error() );
@@ -2661,7 +2592,7 @@ HANDLER_RESULT<types::RunJobResponse> API_HANDLER_PCB::handleRunBoardJobExportDr
     job.m_format = FromProtoEnum<JOB_EXPORT_PCB_DRILL::DRILL_FORMAT>( aCtx.Request.format() );
 
     if( std::optional<ApiResponseStatus> unitError =
-            ValidateUnitsInchMm( aCtx.Request.units(), "RunBoardJobExportDrill" ) )
+                ValidateUnitsInchMm( aCtx.Request.units(), "RunBoardJobExportDrill" ) )
     {
         return tl::unexpected( *unitError );
     }
@@ -2710,8 +2641,8 @@ HANDLER_RESULT<types::RunJobResponse> API_HANDLER_PCB::handleRunBoardJobExportDr
 }
 
 
-HANDLER_RESULT<types::RunJobResponse> API_HANDLER_PCB::handleRunBoardJobExportPosition(
-        const HANDLER_CONTEXT<RunBoardJobExportPosition>& aCtx )
+HANDLER_RESULT<types::RunJobResponse>
+API_HANDLER_PCB::handleRunBoardJobExportPosition( const HANDLER_CONTEXT<RunBoardJobExportPosition>& aCtx )
 {
     if( HANDLER_RESULT<bool> validation = validateDocument( aCtx.Request.job_settings().document() ); !validation )
         return tl::unexpected( validation.error() );
@@ -2741,7 +2672,7 @@ HANDLER_RESULT<types::RunJobResponse> API_HANDLER_PCB::handleRunBoardJobExportPo
     job.m_side = FromProtoEnum<JOB_EXPORT_PCB_POS::SIDE>( aCtx.Request.side() );
 
     if( std::optional<ApiResponseStatus> unitError =
-            ValidateUnitsInchMm( aCtx.Request.units(), "RunBoardJobExportPosition" ) )
+                ValidateUnitsInchMm( aCtx.Request.units(), "RunBoardJobExportPosition" ) )
     {
         return tl::unexpected( *unitError );
     }
@@ -2753,8 +2684,8 @@ HANDLER_RESULT<types::RunJobResponse> API_HANDLER_PCB::handleRunBoardJobExportPo
 }
 
 
-HANDLER_RESULT<types::RunJobResponse> API_HANDLER_PCB::handleRunBoardJobExportGencad(
-        const HANDLER_CONTEXT<RunBoardJobExportGencad>& aCtx )
+HANDLER_RESULT<types::RunJobResponse>
+API_HANDLER_PCB::handleRunBoardJobExportGencad( const HANDLER_CONTEXT<RunBoardJobExportGencad>& aCtx )
 {
     if( HANDLER_RESULT<bool> validation = validateDocument( aCtx.Request.job_settings().document() ); !validation )
         return tl::unexpected( validation.error() );
@@ -2776,8 +2707,8 @@ HANDLER_RESULT<types::RunJobResponse> API_HANDLER_PCB::handleRunBoardJobExportGe
 }
 
 
-HANDLER_RESULT<types::RunJobResponse> API_HANDLER_PCB::handleRunBoardJobExportSpecctraDsn(
-        const HANDLER_CONTEXT<RunBoardJobExportSpecctraDsn>& aCtx )
+HANDLER_RESULT<types::RunJobResponse>
+API_HANDLER_PCB::handleRunBoardJobExportSpecctraDsn( const HANDLER_CONTEXT<RunBoardJobExportSpecctraDsn>& aCtx )
 {
     if( HANDLER_RESULT<bool> validation = validateDocument( aCtx.Request.job_settings().document() ); !validation )
         return tl::unexpected( validation.error() );
@@ -2793,8 +2724,8 @@ HANDLER_RESULT<types::RunJobResponse> API_HANDLER_PCB::handleRunBoardJobExportSp
 }
 
 
-HANDLER_RESULT<types::RunJobResponse> API_HANDLER_PCB::handleRunBoardJobExportIpc2581(
-        const HANDLER_CONTEXT<RunBoardJobExportIpc2581>& aCtx )
+HANDLER_RESULT<types::RunJobResponse>
+API_HANDLER_PCB::handleRunBoardJobExportIpc2581( const HANDLER_CONTEXT<RunBoardJobExportIpc2581>& aCtx )
 {
     if( HANDLER_RESULT<bool> validation = validateDocument( aCtx.Request.job_settings().document() ); !validation )
         return tl::unexpected( validation.error() );
@@ -2824,7 +2755,7 @@ HANDLER_RESULT<types::RunJobResponse> API_HANDLER_PCB::handleRunBoardJobExportIp
     job.m_bomRev = wxString::FromUTF8( aCtx.Request.bom_revision() );
 
     if( std::optional<ApiResponseStatus> unitError =
-            ValidateUnitsInchMm( aCtx.Request.units(), "RunBoardJobExportIpc2581" ) )
+                ValidateUnitsInchMm( aCtx.Request.units(), "RunBoardJobExportIpc2581" ) )
     {
         return tl::unexpected( *unitError );
     }
@@ -2839,8 +2770,8 @@ HANDLER_RESULT<types::RunJobResponse> API_HANDLER_PCB::handleRunBoardJobExportIp
 }
 
 
-HANDLER_RESULT<types::RunJobResponse> API_HANDLER_PCB::handleRunBoardJobExportIpcD356(
-        const HANDLER_CONTEXT<RunBoardJobExportIpcD356>& aCtx )
+HANDLER_RESULT<types::RunJobResponse>
+API_HANDLER_PCB::handleRunBoardJobExportIpcD356( const HANDLER_CONTEXT<RunBoardJobExportIpcD356>& aCtx )
 {
     if( HANDLER_RESULT<bool> validation = validateDocument( aCtx.Request.job_settings().document() ); !validation )
         return tl::unexpected( validation.error() );
@@ -2880,8 +2811,7 @@ void ApplyOdbJobRequest( const RunBoardJobExportODB& aRequest, JOB_EXPORT_PCB_OD
         aJob.m_variantNames.push_back( wxString::FromUTF8( aRequest.variant() ) );
     }
 
-    aJob.m_variantPackaging = FromProtoEnum<JOB_EXPORT_PCB_ODB::VARIANT_PACKAGING>(
-            aRequest.variant_packaging() );
+    aJob.m_variantPackaging = FromProtoEnum<JOB_EXPORT_PCB_ODB::VARIANT_PACKAGING>( aRequest.variant_packaging() );
 
     if( aRequest.has_precision() )
         aJob.m_precision = aRequest.precision();
@@ -2896,8 +2826,8 @@ void ApplyOdbJobRequest( const RunBoardJobExportODB& aRequest, JOB_EXPORT_PCB_OD
 }
 
 
-HANDLER_RESULT<types::RunJobResponse> API_HANDLER_PCB::handleRunBoardJobExportODB(
-        const HANDLER_CONTEXT<RunBoardJobExportODB>& aCtx )
+HANDLER_RESULT<types::RunJobResponse>
+API_HANDLER_PCB::handleRunBoardJobExportODB( const HANDLER_CONTEXT<RunBoardJobExportODB>& aCtx )
 {
     if( HANDLER_RESULT<bool> validation = validateDocument( aCtx.Request.job_settings().document() ); !validation )
         return tl::unexpected( validation.error() );
@@ -2910,7 +2840,7 @@ HANDLER_RESULT<types::RunJobResponse> API_HANDLER_PCB::handleRunBoardJobExportOD
     job.SetConfiguredOutputPath( wxString::FromUTF8( aCtx.Request.job_settings().output_path() ) );
 
     if( std::optional<ApiResponseStatus> unitError =
-            ValidateUnitsInchMm( aCtx.Request.units(), "RunBoardJobExportODB" ) )
+                ValidateUnitsInchMm( aCtx.Request.units(), "RunBoardJobExportODB" ) )
     {
         return tl::unexpected( *unitError );
     }
@@ -2921,8 +2851,8 @@ HANDLER_RESULT<types::RunJobResponse> API_HANDLER_PCB::handleRunBoardJobExportOD
 }
 
 
-HANDLER_RESULT<types::RunJobResponse> API_HANDLER_PCB::handleRunBoardJobExportStats(
-        const HANDLER_CONTEXT<RunBoardJobExportStats>& aCtx )
+HANDLER_RESULT<types::RunJobResponse>
+API_HANDLER_PCB::handleRunBoardJobExportStats( const HANDLER_CONTEXT<RunBoardJobExportStats>& aCtx )
 {
     if( HANDLER_RESULT<bool> validation = validateDocument( aCtx.Request.job_settings().document() ); !validation )
         return tl::unexpected( validation.error() );
@@ -2937,7 +2867,7 @@ HANDLER_RESULT<types::RunJobResponse> API_HANDLER_PCB::handleRunBoardJobExportSt
     job.m_format = FromProtoEnum<JOB_EXPORT_PCB_STATS::OUTPUT_FORMAT>( aCtx.Request.format() );
 
     if( std::optional<ApiResponseStatus> unitError =
-            ValidateUnitsInchMm( aCtx.Request.units(), "RunBoardJobExportStats" ) )
+                ValidateUnitsInchMm( aCtx.Request.units(), "RunBoardJobExportStats" ) )
     {
         return tl::unexpected( *unitError );
     }
@@ -2965,8 +2895,7 @@ API_HANDLER_PCB::handleRunBoardJobExportIdf( const HANDLER_CONTEXT<RunBoardJobEx
     {
     case types::Units::U_UNKNOWN:
     case types::Units::U_MM:
-    case types::Units::U_MILS:
-        break;
+    case types::Units::U_MILS: break;
 
     default:
     {
@@ -3004,14 +2933,13 @@ API_HANDLER_PCB::handleRunBoardJobExportIdf( const HANDLER_CONTEXT<RunBoardJobEx
 }
 
 
-HANDLER_RESULT<CrossProbeAnnounceResponse> API_HANDLER_PCB::handleCrossProbeAnnounce(
-        const HANDLER_CONTEXT<CrossProbeAnnounce>& aCtx )
+HANDLER_RESULT<CrossProbeAnnounceResponse>
+API_HANDLER_PCB::handleCrossProbeAnnounce( const HANDLER_CONTEXT<CrossProbeAnnounce>& aCtx )
 {
-    wxLogTrace( traceApi, "Received announce from frame %d at %s",
-                aCtx.Request.frame_type(), aCtx.Request.socket_path() );
+    wxLogTrace( traceApi, "Received announce from frame %d at %s", aCtx.Request.frame_type(),
+                aCtx.Request.socket_path() );
 
-    CROSS_PROBE_CLIENT::RegisterPeer( static_cast<FRAME_T>( aCtx.Request.frame_type() ),
-                                      aCtx.Request.socket_path() );
+    CROSS_PROBE_CLIENT::RegisterPeer( static_cast<FRAME_T>( aCtx.Request.frame_type() ), aCtx.Request.socket_path() );
 
     CrossProbeAnnounceResponse response;
     response.set_status( CPS_OK );
@@ -3038,8 +2966,7 @@ HANDLER_RESULT<SyncSelectionResponse> API_HANDLER_PCB::handleSyncSelection( cons
         return response;
     }
 
-    std::vector<BOARD_ITEM*> items =
-            kiapi::board::FindItemsFromSyncSelection( board(), aCtx.Request.items() );
+    std::vector<BOARD_ITEM*> items = kiapi::board::FindItemsFromSyncSelection( board(), aCtx.Request.items() );
 
     frame()->m_ProbingSchToPcb = true; // recursion guard
 
@@ -3088,17 +3015,15 @@ HANDLER_RESULT<SyncSelectionResponse> API_HANDLER_PCB::handleSyncSelection( cons
 }
 
 
-HANDLER_RESULT<HighlightNetsResponse> API_HANDLER_PCB::handleHighlightNets(
-        const HANDLER_CONTEXT<HighlightNets>& aCtx )
+HANDLER_RESULT<HighlightNetsResponse> API_HANDLER_PCB::handleHighlightNets( const HANDLER_CONTEXT<HighlightNets>& aCtx )
 {
     if( std::optional<ApiResponseStatus> headless = checkForHeadless( "HighlightNets" ) )
         return tl::unexpected( *headless );
 
-    HighlightNetsResponse response;
+    HighlightNetsResponse   response;
     CROSS_PROBING_SETTINGS& crossProbingSettings = frame()->GetPcbNewSettings()->m_CrossProbing;
 
-    if( aCtx.ClientName == StandaloneCrossProbeClientName
-        || aCtx.ClientName == KiwayClientName )
+    if( aCtx.ClientName == StandaloneCrossProbeClientName || aCtx.ClientName == KiwayClientName )
     {
         if( !crossProbingSettings.auto_highlight )
         {
@@ -3128,7 +3053,7 @@ HANDLER_RESULT<VariantsResponse> API_HANDLER_PCB::handleGetVariants( const HANDL
     if( std::optional<ApiResponseStatus> busy = checkForBusy() )
         return tl::unexpected( *busy );
 
-    BOARD* board = pcbContext()->GetBoard();
+    BOARD*           board = pcbContext()->GetBoard();
     VariantsResponse response;
 
     response.mutable_document()->CopyFrom( aCtx.Request.document() );

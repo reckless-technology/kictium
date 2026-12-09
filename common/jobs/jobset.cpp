@@ -40,28 +40,21 @@
 const int jobsFileSchemaVersion = 1;
 
 
-KICOMMON_API std::map<JOBSET_DESTINATION_T, JOBSET_DESTINATION_T_INFO> JobsetDestinationTypeInfos =
-{
-    { JOBSET_DESTINATION_T::FOLDER,
-        { _HKI( "Folder" ), BITMAPS::small_folder, true, "" } },
-    { JOBSET_DESTINATION_T::ARCHIVE,
-        { _HKI( "Archive" ), BITMAPS::zip, false, FILEEXT::ZipFileWildcard() } },
+KICOMMON_API std::map<JOBSET_DESTINATION_T, JOBSET_DESTINATION_T_INFO> JobsetDestinationTypeInfos = {
+    { JOBSET_DESTINATION_T::FOLDER, { _HKI( "Folder" ), BITMAPS::small_folder, true, "" } },
+    { JOBSET_DESTINATION_T::ARCHIVE, { _HKI( "Archive" ), BITMAPS::zip, false, FILEEXT::ZipFileWildcard() } },
 };
 
 
-NLOHMANN_JSON_SERIALIZE_ENUM( JOBSET_DESTINATION_T,
-                              {
-                                      { JOBSET_DESTINATION_T::FOLDER, "folder" },
-                                      { JOBSET_DESTINATION_T::ARCHIVE, "archive" }
-                              } )
+NLOHMANN_JSON_SERIALIZE_ENUM( JOBSET_DESTINATION_T, { { JOBSET_DESTINATION_T::FOLDER, "folder" },
+                                                      { JOBSET_DESTINATION_T::ARCHIVE, "archive" } } )
 
 KICOMMON_API void to_json( nlohmann::json& j, const JOBSET_JOB& f )
 {
     j = nlohmann::json{ { "id", f.m_id },
                         { "type", f.m_type },
                         { "description", f.m_description },
-                        { "settings", nlohmann::json::object( {} ) }
-                      };
+                        { "settings", nlohmann::json::object( {} ) } };
 
     f.m_job->ToJson( j.at( "settings" ) );
 }
@@ -90,8 +83,7 @@ KICOMMON_API void to_json( nlohmann::json& j, const JOBSET_DESTINATION& destinat
                         { "type", destination.m_type },
                         { "only", destination.m_only },
                         { "description", destination.m_description },
-                        { "settings", nlohmann::json::object( {} ) }
-                        };
+                        { "settings", nlohmann::json::object( {} ) } };
 
     destination.m_outputHandler->ToJson( j.at( "settings" ) );
 }
@@ -142,11 +134,11 @@ void JOBSET_DESTINATION::InitOutputHandler()
 {
     if( m_type == JOBSET_DESTINATION_T::FOLDER )
     {
-        m_outputHandler = std::make_shared<JOBS_OUTPUT_FOLDER>( );
+        m_outputHandler = std::make_shared<JOBS_OUTPUT_FOLDER>();
     }
     else if( m_type == JOBSET_DESTINATION_T::ARCHIVE )
     {
-        m_outputHandler = std::make_shared<JOBS_OUTPUT_ARCHIVE>( );
+        m_outputHandler = std::make_shared<JOBS_OUTPUT_ARCHIVE>();
     }
 }
 
@@ -171,7 +163,7 @@ void JOBSET_DESTINATION::SetDescription( const wxString& aDescription )
 }
 
 
-bool JOBSET_JOB::operator==( const JOBSET_JOB & rhs ) const
+bool JOBSET_JOB::operator==( const JOBSET_JOB& rhs ) const
 {
     return rhs.m_type == m_type;
 }
@@ -263,8 +255,8 @@ void JOBSET::MoveJobDown( size_t aJobIdx )
 
 void JOBSET::RemoveJob( size_t aJobIdx )
 {
-	m_jobs.erase( m_jobs.begin() + aJobIdx );
-	SetDirty();
+    m_jobs.erase( m_jobs.begin() + aJobIdx );
+    SetDirty();
 }
 
 
@@ -300,7 +292,7 @@ JOBSET_DESTINATION* JOBSET::FindDestination( wxString& aDestinationStr )
     auto it = std::find_if( m_destinations.begin(), m_destinations.end(), is_matching_dest );
 
     if( it != m_destinations.end() )
-        return &(*it);
+        return &( *it );
 
     return nullptr;
 }

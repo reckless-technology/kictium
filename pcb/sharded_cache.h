@@ -20,15 +20,15 @@
 #ifndef SHARDED_CACHE_H
 #define SHARDED_CACHE_H
 
-#if defined (__MINGW32__)
+#if defined( __MINGW32__ )
 #ifdef BS_THREAD_POOL_NATIVE_EXTENSIONS
-    // needed to avoid some undefined in wx in a few dialogs on MINGW
-    // due to some includes in thread_pool.h (especially  windows.h)
-    // this is mainly due to vars/functions name colliding with some defines in windows.h
-    #if 1
-        // Works fine but include a lot of not needed files
-        #include <wx/wx.h>
-    #endif
+// needed to avoid some undefined in wx in a few dialogs on MINGW
+// due to some includes in thread_pool.h (especially  windows.h)
+// this is mainly due to vars/functions name colliding with some defines in windows.h
+#if 1
+// Works fine but include a lot of not needed files
+#include <wx/wx.h>
+#endif
 #endif
 #endif
 
@@ -95,13 +95,15 @@ public:
 
         thread_pool& tp = GetKiCadThreadPool();
 
-        tp.submit_loop( std::size_t( 0 ), SHARDS,
-                [this]( std::size_t aShard )
-                {
-                    std::unique_lock<std::shared_mutex> lock( m_shards[aShard].mutex );
-                    m_shards[aShard].map.clear();
-                },
-                SHARDS ).wait();
+        tp.submit_loop(
+                  std::size_t( 0 ), SHARDS,
+                  [this]( std::size_t aShard )
+                  {
+                      std::unique_lock<std::shared_mutex> lock( m_shards[aShard].mutex );
+                      m_shards[aShard].map.clear();
+                  },
+                  SHARDS )
+                .wait();
     }
 
     bool Empty() const
@@ -141,15 +143,9 @@ private:
         std::unordered_map<KEY, VALUE> map;
     };
 
-    SHARD& shardFor( const KEY& aKey )
-    {
-        return m_shards[std::hash<KEY>{}( aKey ) % SHARDS];
-    }
+    SHARD& shardFor( const KEY& aKey ) { return m_shards[std::hash<KEY>{}( aKey ) % SHARDS]; }
 
-    const SHARD& shardFor( const KEY& aKey ) const
-    {
-        return m_shards[std::hash<KEY>{}( aKey ) % SHARDS];
-    }
+    const SHARD& shardFor( const KEY& aKey ) const { return m_shards[std::hash<KEY>{}( aKey ) % SHARDS]; }
 
     std::array<SHARD, SHARDS> m_shards;
 };

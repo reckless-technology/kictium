@@ -70,10 +70,10 @@ PANEL_ZONE_PROPERTIES::PANEL_ZONE_PROPERTIES( wxWindow* aParent, PCB_BASE_FRAME*
     }
 
     m_layerPropsTable = new LAYER_PROPERTIES_GRID_TABLE( m_frame,
-            [&]() -> LSET
-            {
-                return m_settings->m_Layers;
-            } );
+                                                         [&]() -> LSET
+                                                         {
+                                                             return m_settings->m_Layers;
+                                                         } );
 
     m_layerSpecificOverrides->SetTable( m_layerPropsTable, true );
     m_layerSpecificOverrides->SetUnitsProvider( m_frame );
@@ -159,10 +159,10 @@ bool PANEL_ZONE_PROPERTIES::TransferZoneSettingsToWindow()
 
     switch( m_settings->m_ZoneBorderDisplayStyle )
     {
-    case ZONE_BORDER_DISPLAY_STYLE::NO_HATCH:         m_OutlineDisplayCtrl->SetSelection( 0 ); break;
-    case ZONE_BORDER_DISPLAY_STYLE::DIAGONAL_EDGE:    m_OutlineDisplayCtrl->SetSelection( 1 ); break;
-    case ZONE_BORDER_DISPLAY_STYLE::DIAGONAL_FULL:    m_OutlineDisplayCtrl->SetSelection( 2 ); break;
-    case ZONE_BORDER_DISPLAY_STYLE::INVISIBLE_BORDER:                                          break;
+    case ZONE_BORDER_DISPLAY_STYLE::NO_HATCH: m_OutlineDisplayCtrl->SetSelection( 0 ); break;
+    case ZONE_BORDER_DISPLAY_STYLE::DIAGONAL_EDGE: m_OutlineDisplayCtrl->SetSelection( 1 ); break;
+    case ZONE_BORDER_DISPLAY_STYLE::DIAGONAL_FULL: m_OutlineDisplayCtrl->SetSelection( 2 ); break;
+    case ZONE_BORDER_DISPLAY_STYLE::INVISIBLE_BORDER: break;
     }
 
     m_outlineHatchPitch.SetValue( m_settings->m_BorderHatchPitch );
@@ -173,10 +173,10 @@ bool PANEL_ZONE_PROPERTIES::TransferZoneSettingsToWindow()
     switch( m_settings->GetPadConnection() )
     {
     default:
-    case ZONE_CONNECTION::THERMAL:     m_PadInZoneOpt->SetSelection( 1 ); break;
+    case ZONE_CONNECTION::THERMAL: m_PadInZoneOpt->SetSelection( 1 ); break;
     case ZONE_CONNECTION::THT_THERMAL: m_PadInZoneOpt->SetSelection( 2 ); break;
-    case ZONE_CONNECTION::NONE:        m_PadInZoneOpt->SetSelection( 3 ); break;
-    case ZONE_CONNECTION::FULL:        m_PadInZoneOpt->SetSelection( 0 ); break;
+    case ZONE_CONNECTION::NONE: m_PadInZoneOpt->SetSelection( 3 ); break;
+    case ZONE_CONNECTION::FULL: m_PadInZoneOpt->SetSelection( 0 ); break;
     }
 
     if( m_isTeardrop )
@@ -246,8 +246,7 @@ void PANEL_ZONE_PROPERTIES::OnCornerSmoothingSelection( wxCommandEvent& event [[
             magic_enum::enum_cast<ZONE_SETTINGS::CORNER_SMOOTHING>( m_cornerSmoothingChoice->GetSelection() )
                     .value_or( ZONE_SETTINGS::CORNER_SMOOTHING::NO_SMOOTHING );
 
-    if( selection == ZONE_SETTINGS::CORNER_SMOOTHING::CHAMFER
-            || selection == ZONE_SETTINGS::CORNER_SMOOTHING::FILLET )
+    if( selection == ZONE_SETTINGS::CORNER_SMOOTHING::CHAMFER || selection == ZONE_SETTINGS::CORNER_SMOOTHING::FILLET )
     {
         m_cornerRadius.Show( true );
     }
@@ -372,15 +371,15 @@ bool PANEL_ZONE_PROPERTIES::AcceptOptions( bool aUseExportableSetupOnly )
 
     switch( m_PadInZoneOpt->GetSelection() )
     {
-    case 3: m_settings->SetPadConnection( ZONE_CONNECTION::NONE );        break;
+    case 3: m_settings->SetPadConnection( ZONE_CONNECTION::NONE ); break;
     case 2: m_settings->SetPadConnection( ZONE_CONNECTION::THT_THERMAL ); break;
-    case 1: m_settings->SetPadConnection( ZONE_CONNECTION::THERMAL );     break;
-    case 0: m_settings->SetPadConnection( ZONE_CONNECTION::FULL );        break;
+    case 1: m_settings->SetPadConnection( ZONE_CONNECTION::THERMAL ); break;
+    case 0: m_settings->SetPadConnection( ZONE_CONNECTION::FULL ); break;
     }
 
     switch( m_OutlineDisplayCtrl->GetSelection() )
     {
-    case 0: m_settings->m_ZoneBorderDisplayStyle = ZONE_BORDER_DISPLAY_STYLE::NO_HATCH;      break;
+    case 0: m_settings->m_ZoneBorderDisplayStyle = ZONE_BORDER_DISPLAY_STYLE::NO_HATCH; break;
     case 1: m_settings->m_ZoneBorderDisplayStyle = ZONE_BORDER_DISPLAY_STYLE::DIAGONAL_EDGE; break;
     case 2: m_settings->m_ZoneBorderDisplayStyle = ZONE_BORDER_DISPLAY_STYLE::DIAGONAL_FULL; break;
     }
@@ -436,8 +435,7 @@ bool PANEL_ZONE_PROPERTIES::AcceptOptions( bool aUseExportableSetupOnly )
     // Avoid clobbering theiving zone properties
     if( m_settings->m_FillMode != ZONE_FILL_MODE::COPPER_THIEVING )
     {
-        m_settings->m_FillMode = m_cbHatched->GetValue() ? ZONE_FILL_MODE::HATCH_PATTERN
-                                                         : ZONE_FILL_MODE::POLYGONS;
+        m_settings->m_FillMode = m_cbHatched->GetValue() ? ZONE_FILL_MODE::HATCH_PATTERN : ZONE_FILL_MODE::POLYGONS;
     }
     m_settings->m_HatchOrientation = m_gridStyleRotation.GetAngleValue();
     m_settings->m_HatchThickness = m_gridStyleThickness.GetIntValue();

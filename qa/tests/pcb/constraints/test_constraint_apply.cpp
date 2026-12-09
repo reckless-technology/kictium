@@ -49,15 +49,15 @@ BOOST_AUTO_TEST_CASE( CoincidentSnapsSecondPointToFirst )
     PCB_SHAPE* b = addSegment( board, { 11 * MM, 1 * MM }, { 20 * MM, 0 } );
 
     // Bind a's END to b's START; pinning a's END should pull b's START onto it.
-    PCB_CONSTRAINT* c = addConstraint( board, PCB_CONSTRAINT_TYPE::COINCIDENT,
-                                       { { a->m_Uuid, CONSTRAINT_ANCHOR::END },
-                                         { b->m_Uuid, CONSTRAINT_ANCHOR::START } } );
+    PCB_CONSTRAINT* c =
+            addConstraint( board, PCB_CONSTRAINT_TYPE::COINCIDENT,
+                           { { a->m_Uuid, CONSTRAINT_ANCHOR::END }, { b->m_Uuid, CONSTRAINT_ANCHOR::START } } );
 
     std::vector<PCB_SHAPE*> modified;
     CONSTRAINT_DIAGNOSIS    diag = ApplyConstraintImmediately( &board, c, &modified );
 
     BOOST_TEST( diag.solved );
-    BOOST_CHECK_EQUAL( a->GetEnd().x, 10 * MM );   // pinned, unmoved
+    BOOST_CHECK_EQUAL( a->GetEnd().x, 10 * MM ); // pinned, unmoved
     BOOST_CHECK_EQUAL( a->GetEnd().y, 0 );
     BOOST_CHECK_EQUAL( b->GetStart().x, 10 * MM ); // pulled onto a's END
     BOOST_CHECK_EQUAL( b->GetStart().y, 0 );
@@ -70,10 +70,9 @@ BOOST_AUTO_TEST_CASE( SingleShapeFixedLengthStagesThePinnedShape )
 
     // A 12mm segment driven to 8mm: pinning START keeps it put, END moves in. The pinned shape is
     // the only shape, so it must be reported as modified (else the move would not be committed).
-    PCB_SHAPE* seg = addSegment( board, { 0, 0 }, { 12 * MM, 0 } );
+    PCB_SHAPE*      seg = addSegment( board, { 0, 0 }, { 12 * MM, 0 } );
     PCB_CONSTRAINT* c = addConstraint( board, PCB_CONSTRAINT_TYPE::FIXED_LENGTH,
-                                       { { seg->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } },
-                                       8.0 * MM );
+                                       { { seg->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } }, 8.0 * MM );
 
     std::vector<PCB_SHAPE*> modified;
     CONSTRAINT_DIAGNOSIS    diag = ApplyConstraintImmediately( &board, c, &modified );
@@ -91,18 +90,18 @@ BOOST_AUTO_TEST_CASE( CircleFirstMemberPinsCenterAndSolves )
 
     // Concentric circles authored as WHOLE members: WHOLE must pin the circle's CENTER (its only
     // anchor), not a non-existent START, or the solve silently does nothing.
-    PCB_SHAPE* a = addCircle( board, { 0, 0 }, 5 * MM );
-    PCB_SHAPE* b = addCircle( board, { 3 * MM, 0 }, 2 * MM );
-    PCB_CONSTRAINT* c = addConstraint( board, PCB_CONSTRAINT_TYPE::CONCENTRIC,
-                                       { { a->m_Uuid, CONSTRAINT_ANCHOR::WHOLE },
-                                         { b->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } } );
+    PCB_SHAPE*      a = addCircle( board, { 0, 0 }, 5 * MM );
+    PCB_SHAPE*      b = addCircle( board, { 3 * MM, 0 }, 2 * MM );
+    PCB_CONSTRAINT* c =
+            addConstraint( board, PCB_CONSTRAINT_TYPE::CONCENTRIC,
+                           { { a->m_Uuid, CONSTRAINT_ANCHOR::WHOLE }, { b->m_Uuid, CONSTRAINT_ANCHOR::WHOLE } } );
 
     std::vector<PCB_SHAPE*> modified;
     CONSTRAINT_DIAGNOSIS    diag = ApplyConstraintImmediately( &board, c, &modified );
 
     BOOST_TEST( diag.solved );
-    BOOST_CHECK_EQUAL( a->GetCenter().x, 0 );       // pinned
-    BOOST_CHECK_EQUAL( b->GetCenter().x, 0 );       // moved concentric with a
+    BOOST_CHECK_EQUAL( a->GetCenter().x, 0 ); // pinned
+    BOOST_CHECK_EQUAL( b->GetCenter().x, 0 ); // moved concentric with a
     BOOST_CHECK_EQUAL( b->GetCenter().y, 0 );
 }
 

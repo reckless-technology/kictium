@@ -45,10 +45,7 @@ public:
     {
     }
 
-    virtual ~CADSTAR_SCH_ARCHIVE_PARSER()
-    {
-        delete m_rootNode;
-    }
+    virtual ~CADSTAR_SCH_ARCHIVE_PARSER() { delete m_rootNode; }
 
     /**
      * @brief Parses the file
@@ -92,14 +89,14 @@ public:
     struct TERMINAL_SHAPE : PARSER
     {
         TERMINAL_SHAPE_TYPE ShapeType;
-        long                Size            = UNDEFINED_VALUE;
+        long                Size = UNDEFINED_VALUE;
         // Note in the CADSTAR GUI, it only talks about "length", but the file seems to
         // split it in "left length" and "right length" (similar to PADCODE in the PCB)
         // for some terminal shapes such as RECTANGLE but not for others, such as TRIANGLE
-        long                LeftLength      = UNDEFINED_VALUE; ///< Might also be total length
-        long                RightLength     = UNDEFINED_VALUE; ///< Could be blank
-        long                InternalFeature = UNDEFINED_VALUE;
-        long                OrientAngle     = 0; ///< 1/1000 of a Degree
+        long LeftLength = UNDEFINED_VALUE;  ///< Might also be total length
+        long RightLength = UNDEFINED_VALUE; ///< Could be blank
+        long InternalFeature = UNDEFINED_VALUE;
+        long OrientAngle = 0; ///< 1/1000 of a Degree
 
         static bool IsTermShape( XNODE* aNode );
         void        Parse( XNODE* aNode, PARSER_CONTEXT* aContext ) override;
@@ -130,7 +127,7 @@ public:
         CODEDEFS_SCM Codedefs;
         GRIDS        Grids;
         SETTINGS     Settings;
-        bool         NetclassEditAttributeSettings     = false; //< Unclear what this does
+        bool         NetclassEditAttributeSettings = false;     //< Unclear what this does
         bool         SpacingclassEditAttributeSettings = false; //< Unclear what this does
 
         void Parse( XNODE* aNode, PARSER_CONTEXT* aContext ) override;
@@ -187,8 +184,8 @@ public:
 
     struct COMP : PARSER
     {
-        wxString           Designator  = wxEmptyString;
-        bool               ReadOnly    = false;
+        wxString           Designator = wxEmptyString;
+        bool               ReadOnly = false;
         bool               HasLocation = false;
         ATTRIBUTE_LOCATION AttrLoc;
 
@@ -198,8 +195,8 @@ public:
 
     struct PARTREF : PARSER
     {
-        PART_ID            RefID       = wxEmptyString;
-        bool               ReadOnly    = false;
+        PART_ID            RefID = wxEmptyString;
+        bool               ReadOnly = false;
         bool               HasLocation = false;
         ATTRIBUTE_LOCATION AttrLoc;
 
@@ -272,8 +269,8 @@ public:
         GROUP_ID      GroupID = wxEmptyString; ///< If not empty, this symbol is part of a group
         REUSEBLOCKREF ReuseBlockRef;
         long          OrientAngle = 0;
-        bool          Mirror      = false;
-        bool          Fixed       = false;
+        bool          Mirror = false;
+        bool          Fixed = false;
         long          ScaleRatioNumerator = 1; ///< Symbols can be arbitrarily scaled in CADSTAR
         long          ScaleRatioDenominator = 1;
         READABILITY   Readability = READABILITY::BOTTOM_TO_TOP;
@@ -292,15 +289,15 @@ public:
                                         ///< other sheets where the signal is present
 
         SYMBOL_ID  VariantParentSymbolID = wxEmptyString;
-        VARIANT_ID VariantID             = wxEmptyString;
+        VARIANT_ID VariantID = wxEmptyString;
 
         std::map<TERMINAL_ID, TERMATTR>         TerminalAttributes;
-        std::map<TERMINAL_ID, SYMPINNAME_LABEL> PinLabels;  ///< Equivalent to KiCad's Pin Name
-        std::map<TERMINAL_ID, SYMPINNAME_LABEL> PinNames;   ///< Identifier of the pin in the PCB
-                                                            ///< Equivalent to KiCad's Pin Number
-        std::map<TERMINAL_ID, PIN_NUM>          PinNumbers; ///< This seems to only appear in older
-                                                            ///< designs and is similar to PinNames
-                                                            ///< but only allowing numerical values
+        std::map<TERMINAL_ID, SYMPINNAME_LABEL> PinLabels; ///< Equivalent to KiCad's Pin Name
+        std::map<TERMINAL_ID, SYMPINNAME_LABEL> PinNames;  ///< Identifier of the pin in the PCB
+                                                           ///< Equivalent to KiCad's Pin Number
+        std::map<TERMINAL_ID, PIN_NUM> PinNumbers;         ///< This seems to only appear in older
+                                                           ///< designs and is similar to PinNames
+                                                           ///< but only allowing numerical values
         std::map<ATTRIBUTE_ID, ATTRIBUTE_VALUE> AttributeValues;
 
         void Parse( XNODE* aNode, PARSER_CONTEXT* aContext ) override;
@@ -322,7 +319,7 @@ public:
         LINECODE_ID LineCodeID;
         LAYER_ID    LayerID; ///< Sheet on which bus is located
         SHAPE       Shape;
-        wxString    Name        = wxEmptyString;
+        wxString    Name = wxEmptyString;
         bool        HasBusLabel = false;
         SIGLOC      BusLabel;
 
@@ -339,12 +336,12 @@ public:
             CHILD
         };
 
-        BLOCK_ID ID;
-        TYPE     Type; ///< Determines what the associated layer is, whether parent, child or clone
-        LAYER_ID LayerID = wxEmptyString; ///< The sheet block is on (TODO: verify this is true)
-        LAYER_ID AssocLayerID  = wxEmptyString; ///< Parent or Child linked sheet
-        wxString Name          = wxEmptyString;
-        bool     HasBlockLabel = false;
+        BLOCK_ID           ID;
+        TYPE               Type; ///< Determines what the associated layer is, whether parent, child or clone
+        LAYER_ID           LayerID = wxEmptyString;      ///< The sheet block is on (TODO: verify this is true)
+        LAYER_ID           AssocLayerID = wxEmptyString; ///< Parent or Child linked sheet
+        wxString           Name = wxEmptyString;
+        bool               HasBlockLabel = false;
         ATTRIBUTE_LOCATION BlockLabel;
 
         std::map<TERMINAL_ID, TERMINAL> Terminals;

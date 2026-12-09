@@ -116,7 +116,7 @@ void STROKE_FONT::loadNewStrokeFont( const char* const aNewStrokeFont[], int aNe
 
             while( aNewStrokeFont[j][i] )
             {
-                if( aNewStrokeFont[j][i] == ' ' && aNewStrokeFont[j][i+1] == 'R' )
+                if( aNewStrokeFont[j][i] == ' ' && aNewStrokeFont[j][i + 1] == 'R' )
                     strokes++;
 
                 i += 2;
@@ -129,7 +129,9 @@ void STROKE_FONT::loadNewStrokeFont( const char* const aNewStrokeFont[], int aNe
             while( aNewStrokeFont[j][i] )
             {
                 VECTOR2D point( 0.0, 0.0 );
-                char     coordinate[2] = { 0, };
+                char     coordinate[2] = {
+                    0,
+                };
 
                 for( int k : { 0, 1 } )
                     coordinate[k] = aNewStrokeFont[j][i + k];
@@ -138,8 +140,8 @@ void STROKE_FONT::loadNewStrokeFont( const char* const aNewStrokeFont[], int aNe
                 {
                     // The first two values contain the width of the char
                     glyphStartX = ( coordinate[0] - 'R' ) * STROKE_FONT_SCALE;
-                    glyphEndX   = ( coordinate[1] - 'R' ) * STROKE_FONT_SCALE;
-                    glyphWidth  = glyphEndX - glyphStartX;
+                    glyphEndX = ( coordinate[1] - 'R' ) * STROKE_FONT_SCALE;
+                    glyphWidth = glyphEndX - glyphStartX;
                 }
                 else if( ( coordinate[0] == ' ' ) && ( coordinate[1] == 'R' ) )
                 {
@@ -189,16 +191,15 @@ void STROKE_FONT::loadNewStrokeFont( const char* const aNewStrokeFont[], int aNe
 
 double STROKE_FONT::GetInterline( double aGlyphHeight, const METRICS& aFontMetrics ) const
 {
-    static double LEGACY_FACTOR = 0.9583;   // Adjustment to match legacy spacing
+    static double LEGACY_FACTOR = 0.9583; // Adjustment to match legacy spacing
 
     return aFontMetrics.GetInterline( aGlyphHeight ) * LEGACY_FACTOR;
 }
 
 
 VECTOR2I STROKE_FONT::GetTextAsGlyphs( BOX2I* aBBox, std::vector<std::unique_ptr<GLYPH>>* aGlyphs,
-                                       const wxString& aText, const VECTOR2I& aSize,
-                                       const VECTOR2I& aPosition, const EDA_ANGLE& aAngle,
-                                       bool aMirror, const VECTOR2I& aOrigin,
+                                       const wxString& aText, const VECTOR2I& aSize, const VECTOR2I& aPosition,
+                                       const EDA_ANGLE& aAngle, bool aMirror, const VECTOR2I& aOrigin,
                                        TEXT_STYLE_FLAGS aTextStyle ) const
 {
     constexpr int    TAB_WIDTH = 4;
@@ -223,8 +224,7 @@ VECTOR2I STROKE_FONT::GetTextAsGlyphs( BOX2I* aBBox, std::vector<std::unique_ptr
         {
             char_count = ( char_count / TAB_WIDTH + 1 ) * TAB_WIDTH - 1;
 
-            int new_cursor = aPosition.x + aSize.x * char_count
-                    + aSize.x * space_width;
+            int new_cursor = aPosition.x + aSize.x * char_count + aSize.x * space_width;
 
             // A zero-width tab never advances, so it cannot pass the cursor
             while( aSize.x > 0 && new_cursor <= cursor.x )
@@ -256,8 +256,7 @@ VECTOR2I STROKE_FONT::GetTextAsGlyphs( BOX2I* aBBox, std::vector<std::unique_ptr
 
             if( aGlyphs )
             {
-                aGlyphs->push_back( source->Transform( glyphSize, cursor, tilt, aAngle, aMirror,
-                                                       aOrigin ) );
+                aGlyphs->push_back( source->Transform( glyphSize, cursor, tilt, aAngle, aMirror, aOrigin ) );
             }
 
             VECTOR2D glyphExtents = source->BoundingBox().GetEnd();

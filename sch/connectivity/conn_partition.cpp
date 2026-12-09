@@ -104,18 +104,19 @@ std::vector<PARTITION> PARTITIONER::Build( std::span<const NODE_INPUT> aInputs, 
         partition.identity.emplace_back( node, m_versions[node] );
     }
 
-    ParallelFor( result.size(), [&]( size_t i )
-    {
-        PARTITION& partition = result[i];
+    ParallelFor( result.size(),
+                 [&]( size_t i )
+                 {
+                     PARTITION& partition = result[i];
 
-        for( const auto& [node, version] : partition.identity )
-        {
-            partition.hash = ( ( partition.hash ^ node ) * 1099511628211ULL ^ version ) * 1099511628211ULL;
+                     for( const auto& [node, version] : partition.identity )
+                     {
+                         partition.hash = ( ( partition.hash ^ node ) * 1099511628211ULL ^ version ) * 1099511628211ULL;
 
-            if( aKeys.Less( aKeys.Node( node ), aKeys.Node( partition.anchor ) ) )
-                partition.anchor = node;
-        }
-    } );
+                         if( aKeys.Less( aKeys.Node( node ), aKeys.Node( partition.anchor ) ) )
+                             partition.anchor = node;
+                     }
+                 } );
 
     return result;
 }

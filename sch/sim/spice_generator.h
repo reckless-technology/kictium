@@ -41,8 +41,10 @@ struct SPICE_ITEM
 class SPICE_GENERATOR
 {
 public:
-
-    SPICE_GENERATOR( const SIM_MODEL& aModel ) : m_model( aModel ) {}
+    SPICE_GENERATOR( const SIM_MODEL& aModel ) :
+            m_model( aModel )
+    {
+    }
     virtual ~SPICE_GENERATOR() = default;
 
     virtual std::string ModelName( const SPICE_ITEM& aItem ) const;
@@ -61,10 +63,7 @@ public:
     virtual std::string Preview( const SPICE_ITEM& aItem ) const;
 
 protected:
-    virtual std::vector<std::reference_wrapper<const SIM_MODEL_PIN>> GetPins() const
-    {
-        return m_model.GetPins();
-    }
+    virtual std::vector<std::reference_wrapper<const SIM_MODEL_PIN>> GetPins() const { return m_model.GetPins(); }
 
     const SIM_MODEL& m_model;
 };

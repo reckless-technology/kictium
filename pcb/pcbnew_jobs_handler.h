@@ -87,12 +87,10 @@ public:
 
     /// Non-job entry points (reached via the kiface KIFACE_MERGE_DOCUMENT /
     /// KIFACE_OPEN_DIFF_DIALOG function exports, not the JOB system).
-    int RunMerge( KICAD_DIFF::DOC_KIND aKind, const wxString& aAncestor, const wxString& aOurs,
-                  const wxString& aTheirs, const wxString& aOutput, bool aInteractive,
-                  bool aSingleFile, REPORTER* aReporter );
+    int RunMerge( KICAD_DIFF::DOC_KIND aKind, const wxString& aAncestor, const wxString& aOurs, const wxString& aTheirs,
+                  const wxString& aOutput, bool aInteractive, bool aSingleFile, REPORTER* aReporter );
     int OpenDiffDialog( KICAD_DIFF::DOC_KIND aKind, const wxString& aFileA, const wxString& aFileB,
-                        const wxString& aLabelA, const wxString& aLabelB, wxWindow* aParent,
-                        REPORTER* aReporter );
+                        const wxString& aLabelA, const wxString& aLabelB, wxWindow* aParent, REPORTER* aReporter );
 
     /// Diff two boards for a window outside the kiface, drawing the first on aBefore and the
     /// second on aAfter. The result keeps both loaded while the canvases show them.
@@ -102,13 +100,12 @@ public:
                                                          REPORTER* aReporter );
 
 private:
-    int runPcbMerge( const wxString& aAncestor, const wxString& aOurs, const wxString& aTheirs,
-                     const wxString& aOutput, bool aInteractive );
+    int runPcbMerge( const wxString& aAncestor, const wxString& aOurs, const wxString& aTheirs, const wxString& aOutput,
+                     bool aInteractive );
     int runFpLibMerge( const wxString& aAncestor, const wxString& aOurs, const wxString& aTheirs,
                        const wxString& aOutput, bool aInteractive, bool aSingleFile );
 
 public:
-
     /**
      * Clear the cached CLI board so the next job reloads from the current project.
      * Called when the API server switches documents.
@@ -117,27 +114,23 @@ public:
 
 private:
     BOARD* getBoard( const wxString& aPath = wxEmptyString );
-    void refillFabZones( const JOB_EXPORT_PCB_FAB& aJob, BOARD* aBoard );
-    LSEQ convertLayerArg( wxString& aLayerString, BOARD* aBoard ) const;
+    void   refillFabZones( const JOB_EXPORT_PCB_FAB& aJob, BOARD* aBoard );
+    LSEQ   convertLayerArg( wxString& aLayerString, BOARD* aBoard ) const;
 
-    bool preparePlotLayers( JOB_EXPORT_PCB_PLOT* aJob, BOARD* aBoard, TOOL_MANAGER* aToolManager,
-                            LSEQ& aLayersToPlot );
-    wxString resolvePlotOutputPath( JOB_EXPORT_PCB_PLOT* aJob, BOARD* aBoard,
-                                   PLOT_FORMAT aFormat, bool aSingleOutput );
+    bool preparePlotLayers( JOB_EXPORT_PCB_PLOT* aJob, BOARD* aBoard, TOOL_MANAGER* aToolManager, LSEQ& aLayersToPlot );
+    wxString resolvePlotOutputPath( JOB_EXPORT_PCB_PLOT* aJob, BOARD* aBoard, PLOT_FORMAT aFormat, bool aSingleOutput );
 
-    void populateGerberPlotOptionsFromJob( PCB_PLOT_PARAMS&  aPlotOpts,
-                                           JOB_EXPORT_PCB_GERBER* aJob );
-    void populateGerberPlotOptionsFromJob( PCB_PLOT_PARAMS& aPlotOpts,
-                                           JOB_EXPORT_PCB_GERBERS* aJob );
-    int  doFpExportSvg( JOB_FP_EXPORT_SVG* aSvgJob, const FOOTPRINT* aFootprint );
-    void loadOverrideDrawingSheet( BOARD* brd, const wxString& aSheetPath );
+    void     populateGerberPlotOptionsFromJob( PCB_PLOT_PARAMS& aPlotOpts, JOB_EXPORT_PCB_GERBER* aJob );
+    void     populateGerberPlotOptionsFromJob( PCB_PLOT_PARAMS& aPlotOpts, JOB_EXPORT_PCB_GERBERS* aJob );
+    int      doFpExportSvg( JOB_FP_EXPORT_SVG* aSvgJob, const FOOTPRINT* aFootprint );
+    void     loadOverrideDrawingSheet( BOARD* brd, const wxString& aSheetPath );
     wxString resolveJobOutputPath( JOB* aJob, BOARD* aBoard, const wxString* aDrawingSheet = nullptr );
 
     DS_PROXY_VIEW_ITEM* getDrawingSheetProxyView( BOARD* aBrd );
 
     TOOL_MANAGER* getToolManager( BOARD* aBrd );
 
-    std::unique_ptr<BOARD> m_cliBoard;
+    std::unique_ptr<BOARD>        m_cliBoard;
     std::unique_ptr<TOOL_MANAGER> m_toolManager;
 };
 

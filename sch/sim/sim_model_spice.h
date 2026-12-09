@@ -43,20 +43,16 @@ public:
     friend class SPICE_GENERATOR_SPICE;
     friend class SPICE_MODEL_PARSER;
 
-    static std::unique_ptr<SIM_MODEL_SPICE> Create( const SIM_LIBRARY_SPICE& aLibrary,
-                                                    const std::string& aSpiceCode,
+    static std::unique_ptr<SIM_MODEL_SPICE> Create( const SIM_LIBRARY_SPICE& aLibrary, const std::string& aSpiceCode,
                                                     bool aFirstPass, REPORTER& aReporter );
 
-    SIM_MODEL_SPICE( TYPE aType,
-                     std::unique_ptr<SPICE_GENERATOR> aSpiceGenerator );
+    SIM_MODEL_SPICE( TYPE aType, std::unique_ptr<SPICE_GENERATOR> aSpiceGenerator );
 
-    SIM_MODEL_SPICE( TYPE aType,
-                     std::unique_ptr<SPICE_GENERATOR> aSpiceGenerator,
+    SIM_MODEL_SPICE( TYPE aType, std::unique_ptr<SPICE_GENERATOR> aSpiceGenerator,
                      std::unique_ptr<SPICE_MODEL_PARSER> aSpiceModelParser );
 
 protected:
-    virtual void SetParamFromSpiceCode( const std::string& aParamName,
-                                        const std::string& aParamValue,
+    virtual void SetParamFromSpiceCode( const std::string& aParamName, const std::string& aParamValue,
                                         SIM_VALUE_GRAMMAR::NOTATION aNotation = SIM_VALUE_GRAMMAR::NOTATION::SPICE );
 
     std::string m_spiceCode;

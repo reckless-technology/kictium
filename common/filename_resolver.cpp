@@ -38,9 +38,9 @@
 #define CFGFILE_VERSION 1
 
 // flag bits used to track different one-off messages to users
-#define ERRFLG_ALIAS    (1)
-#define ERRFLG_RELPATH  (2)
-#define ERRFLG_ENVPATH  (4)
+#define ERRFLG_ALIAS ( 1 )
+#define ERRFLG_RELPATH ( 2 )
+#define ERRFLG_ENVPATH ( 4 )
 
 #define MASK_3D_RESOLVER "3D_RESOLVER"
 
@@ -166,9 +166,9 @@ bool FILENAME_RESOLVER::createPathList()
     lpath.m_Pathvar = wxS( "${KIPRJMOD}" );
     lpath.m_Pathexp = m_curProjDir;
     m_paths.push_back( lpath );
-    wxFileName fndummy;
-    wxUniChar psep = fndummy.GetPathSeparator();
-    std::list< wxString > epaths;
+    wxFileName          fndummy;
+    wxUniChar           psep = fndummy.GetPathSeparator();
+    std::list<wxString> epaths;
 
     if( GetKicadPaths( epaths ) )
     {
@@ -211,12 +211,12 @@ bool FILENAME_RESOLVER::createPathList()
 
 #ifdef DEBUG
     wxLogTrace( MASK_3D_RESOLVER, wxS( " * [3D model] search paths:\n" ) );
-    std::list< SEARCH_PATH >::const_iterator sPL = m_paths.begin();
+    std::list<SEARCH_PATH>::const_iterator sPL = m_paths.begin();
 
     while( sPL != m_paths.end() )
     {
-        wxLogTrace( MASK_3D_RESOLVER, wxS( "   + %s : '%s'\n" ), (*sPL).m_Alias.GetData(),
-                    (*sPL).m_Pathexp.GetData() );
+        wxLogTrace( MASK_3D_RESOLVER, wxS( "   + %s : '%s'\n" ), ( *sPL ).m_Alias.GetData(),
+                    ( *sPL ).m_Pathexp.GetData() );
         ++sPL;
     }
 #endif
@@ -225,7 +225,7 @@ bool FILENAME_RESOLVER::createPathList()
 }
 
 
-bool FILENAME_RESOLVER::UpdatePathList( const std::vector< SEARCH_PATH >& aPathList )
+bool FILENAME_RESOLVER::UpdatePathList( const std::vector<SEARCH_PATH>& aPathList )
 {
     wxUniChar envMarker( '$' );
 
@@ -269,8 +269,7 @@ wxString FILENAME_RESOLVER::ResolvePath( const wxString& aFileName, const wxStri
     {
         if( aEmbeddedFilesStack.empty() )
         {
-            wxLogTrace( wxT( "KICAD_EMBED" ),
-                        wxT( "No EMBEDDED_FILES object provided for kicad_embed URI" ) );
+            wxLogTrace( wxT( "KICAD_EMBED" ), wxT( "No EMBEDDED_FILES object provided for kicad_embed URI" ) );
             return wxEmptyString;
         }
 
@@ -331,8 +330,7 @@ wxString FILENAME_RESOLVER::ResolvePath( const wxString& aFileName, const wxStri
                 // Skip the separator if present
                 size_t relStart = aliasEnd + 1;
 
-                if( relStart < aFileName.length()
-                    && ( aFileName[relStart] == '/' || aFileName[relStart] == '\\' ) )
+                if( relStart < aFileName.length() && ( aFileName[relStart] == '/' || aFileName[relStart] == '\\' ) )
                 {
                     relStart++;
                 }
@@ -405,7 +403,6 @@ wxString FILENAME_RESOLVER::ResolvePath( const wxString& aFileName, const wxStri
             tname = tmpFN.GetFullPath();
             return tname;
         }
-
     }
 
     // check path relative to search path
@@ -428,8 +425,8 @@ wxString FILENAME_RESOLVER::ResolvePath( const wxString& aFileName, const wxStri
     if( !tname.StartsWith( wxS( ":" ) ) )
     {
         wxFileName fpath;
-        wxString fullPath( wxString::Format( wxS( "${%s}" ),
-                                       ENV_VAR::GetVersionedEnvVarName( wxS( "3DMODEL_DIR" ) ) ) );
+        wxString   fullPath(
+                wxString::Format( wxS( "${%s}" ), ENV_VAR::GetVersionedEnvVarName( wxS( "3DMODEL_DIR" ) ) ) );
         fullPath.Append( fpath.GetPathSeparator() );
         fullPath.Append( tname );
         fullPath = ExpandEnvVarSubstitutions( fullPath, m_project );
@@ -440,12 +437,11 @@ wxString FILENAME_RESOLVER::ResolvePath( const wxString& aFileName, const wxStri
             tname = fpath.GetFullPath();
             return tname;
         }
-
     }
 
     // at this point the filename must contain an alias or else it is invalid
-    wxString alias;         // the alias portion of the short filename
-    wxString relpath;       // the path relative to the alias
+    wxString alias;   // the alias portion of the short filename
+    wxString relpath; // the path relative to the alias
 
     if( !SplitAlias( tname, alias, relpath ) )
     {
@@ -473,7 +469,7 @@ wxString FILENAME_RESOLVER::ResolvePath( const wxString& aFileName, const wxStri
         if( path.m_Alias == alias && !path.m_Pathexp.empty() )
         {
             wxFileName fpath( wxFileName::DirName( path.m_Pathexp ) );
-            wxString fullPath = fpath.GetPathWithSep() + relpath;
+            wxString   fullPath = fpath.GetPathWithSep() + relpath;
 
             fullPath = ExpandEnvVarSubstitutions( fullPath, m_project );
 
@@ -514,13 +510,13 @@ bool FILENAME_RESOLVER::addPath( const SEARCH_PATH& aPath )
 
     SEARCH_PATH tpath = aPath;
 
-    #ifdef _WIN32
+#ifdef _WIN32
     while( tpath.m_Pathvar.EndsWith( wxT( "\\" ) ) )
         tpath.m_Pathvar.erase( tpath.m_Pathvar.length() - 1 );
-    #else
+#else
     while( tpath.m_Pathvar.EndsWith( wxT( "/" ) ) && tpath.m_Pathvar.length() > 1 )
         tpath.m_Pathvar.erase( tpath.m_Pathvar.length() - 1 );
-    #endif
+#endif
 
     wxFileName path( ExpandEnvVarSubstitutions( tpath.m_Pathvar, m_project ), "" );
 
@@ -528,13 +524,12 @@ bool FILENAME_RESOLVER::addPath( const SEARCH_PATH& aPath )
 
     if( !path.DirExists() )
     {
-        wxString versionedPath = wxString::Format( wxS( "${%s}" ),
-                                       ENV_VAR::GetVersionedEnvVarName( wxS( "3DMODEL_DIR" ) ) );
+        wxString versionedPath =
+                wxString::Format( wxS( "${%s}" ), ENV_VAR::GetVersionedEnvVarName( wxS( "3DMODEL_DIR" ) ) );
 
-        if( aPath.m_Pathvar == versionedPath
-          || aPath.m_Pathvar == wxS( "${KIPRJMOD}" ) || aPath.m_Pathvar == wxS( "$(KIPRJMOD)" )
-          || aPath.m_Pathvar == wxS( "${KISYS3DMOD}" )
-          || aPath.m_Pathvar == wxS( "$(KISYS3DMOD)" ) )
+        if( aPath.m_Pathvar == versionedPath || aPath.m_Pathvar == wxS( "${KIPRJMOD}" )
+            || aPath.m_Pathvar == wxS( "$(KIPRJMOD)" ) || aPath.m_Pathvar == wxS( "${KISYS3DMOD}" )
+            || aPath.m_Pathvar == wxS( "$(KISYS3DMOD)" ) )
         {
             // suppress the message if the missing pathvar is a system variable
         }
@@ -561,8 +556,8 @@ bool FILENAME_RESOLVER::addPath( const SEARCH_PATH& aPath )
 #endif
     }
 
-    std::list< SEARCH_PATH >::iterator sPL = m_paths.begin();
-    std::list< SEARCH_PATH >::iterator ePL = m_paths.end();
+    std::list<SEARCH_PATH>::iterator sPL = m_paths.begin();
+    std::list<SEARCH_PATH>::iterator ePL = m_paths.end();
 
     while( sPL != ePL )
     {
@@ -657,8 +652,8 @@ wxString FILENAME_RESOLVER::ShortenPath( const wxString& aFullPathName )
 
     std::lock_guard<std::mutex> lock( mutex_resolver );
 
-    std::list< SEARCH_PATH >::const_iterator sL = m_paths.begin();
-    size_t idx;
+    std::list<SEARCH_PATH>::const_iterator sL = m_paths.begin();
+    size_t                                 idx;
 
     while( sL != m_paths.end() )
     {
@@ -699,10 +694,10 @@ wxString FILENAME_RESOLVER::ShortenPath( const wxString& aFullPathName )
         {
             fname = fname.substr( fps.size() );
 
-            #ifdef _WIN32
+#ifdef _WIN32
             // ensure only the '/' separator is used in the internal name
             fname.Replace( wxT( "\\" ), wxT( "/" ) );
-            #endif
+#endif
 
             if( sL->m_Alias.StartsWith( wxS( "${" ) ) || sL->m_Alias.StartsWith( wxS( "$(" ) ) )
             {
@@ -738,14 +733,13 @@ wxString FILENAME_RESOLVER::ShortenPath( const wxString& aFullPathName )
 }
 
 
-const std::list< SEARCH_PATH >* FILENAME_RESOLVER::GetPaths() const
+const std::list<SEARCH_PATH>* FILENAME_RESOLVER::GetPaths() const
 {
     return &m_paths;
 }
 
 
-bool FILENAME_RESOLVER::SplitAlias( const wxString& aFileName,
-    wxString& anAlias, wxString& aRelPath ) const
+bool FILENAME_RESOLVER::SplitAlias( const wxString& aFileName, wxString& anAlias, wxString& aRelPath ) const
 {
     anAlias.clear();
     aRelPath.clear();
@@ -784,8 +778,7 @@ bool FILENAME_RESOLVER::ValidateFileName( const wxString& aFileName, bool& hasAl
     if( aFileName.empty() )
         return false;
 
-    if( aFileName.StartsWith( wxT( "file://" ) )
-        || aFileName.StartsWith( FILEEXT::KiCadUriPrefix + "://" ) )
+    if( aFileName.StartsWith( wxT( "file://" ) ) || aFileName.StartsWith( FILEEXT::KiCadUriPrefix + "://" ) )
     {
         size_t prefixLength = aFileName.StartsWith( wxT( "file://" ) ) ? 7 : 14;
         if( aFileName.length() > prefixLength && aFileName[prefixLength] != '/' )
@@ -796,8 +789,8 @@ bool FILENAME_RESOLVER::ValidateFileName( const wxString& aFileName, bool& hasAl
 
     wxString filename = aFileName;
     wxString lpath;
-    size_t aliasStart = aFileName.StartsWith( ':' ) ? 1 : 0;
-    size_t aliasEnd = aFileName.find( ':', aliasStart );
+    size_t   aliasStart = aFileName.StartsWith( ':' ) ? 1 : 0;
+    size_t   aliasEnd = aFileName.find( ':', aliasStart );
 
     // ensure that the file separators suit the current platform
 #ifdef __WINDOWS__
@@ -820,7 +813,7 @@ bool FILENAME_RESOLVER::ValidateFileName( const wxString& aFileName, bool& hasAl
 #endif
 
     // names may not end with ':'
-    if( aliasEnd == aFileName.length() -1 )
+    if( aliasEnd == aFileName.length() - 1 )
         return false;
 
     if( aliasEnd != wxString::npos )
@@ -853,7 +846,6 @@ bool FILENAME_RESOLVER::ValidateFileName( const wxString& aFileName, bool& hasAl
 
         if( aliasEnd != wxString::npos )
             lpath = aFileName.substr( aliasEnd + 1 );
-
     }
 
     // Test for forbidden chars in filenames. Should be wxFileName::GetForbiddenChars()
@@ -878,7 +870,7 @@ bool FILENAME_RESOLVER::ValidateFileName( const wxString& aFileName, bool& hasAl
 }
 
 
-bool FILENAME_RESOLVER::GetKicadPaths( std::list< wxString >& paths ) const
+bool FILENAME_RESOLVER::GetKicadPaths( std::list<wxString>& paths ) const
 {
     paths.clear();
 
@@ -896,8 +888,7 @@ bool FILENAME_RESOLVER::GetKicadPaths( std::list< wxString >& paths ) const
     while( mS != mE )
     {
         // filter out URLs, template directories, and known system paths
-        if( mS->first == wxS( "KICAD_PTEMPLATES" )
-            || mS->first.Matches( wxS( "KICAD*_FOOTPRINT_DIR") ) )
+        if( mS->first == wxS( "KICAD_PTEMPLATES" ) || mS->first.Matches( wxS( "KICAD*_FOOTPRINT_DIR" ) ) )
         {
             ++mS;
             continue;
@@ -912,7 +903,7 @@ bool FILENAME_RESOLVER::GetKicadPaths( std::list< wxString >& paths ) const
         //also add the path without the ${} to act as legacy alias support for older files
         paths.push_back( mS->first );
 
-        if( mS->first.Matches( wxS("KICAD*_3DMODEL_DIR") ) )
+        if( mS->first.Matches( wxS( "KICAD*_3DMODEL_DIR" ) ) )
             hasKisys3D = true;
 
         ++mS;

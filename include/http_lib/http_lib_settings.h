@@ -60,13 +60,13 @@ struct HTTP_LIB_PART
     std::string name;
     std::string symbolIdStr;
 
-    bool        exclude_from_bom = false;
-    bool        exclude_from_board = false;
-    bool        exclude_from_sim = false;
+    bool exclude_from_bom = false;
+    bool exclude_from_board = false;
+    bool exclude_from_sim = false;
 
     std::time_t lastCached = 0;
 
-    bool        detailsLoaded = false;
+    bool detailsLoaded = false;
 
     std::string              desc;
     std::string              keywords;
@@ -121,7 +121,6 @@ public:
     HTTP_LIB_SOURCE m_Source;
 
 private:
-    std::string     m_sourceType;
-    std::string     m_api_version = "v1";
+    std::string m_sourceType;
+    std::string m_api_version = "v1";
 };
-

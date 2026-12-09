@@ -53,9 +53,8 @@
 #include <units_scales.h>
 
 
-PANEL_VIA_SIZE::PANEL_VIA_SIZE( wxWindow* parent, wxWindowID id,
-                                const wxPoint& pos, const wxSize& size,
-                                long style, const wxString& name ) :
+PANEL_VIA_SIZE::PANEL_VIA_SIZE( wxWindow* parent, wxWindowID id, const wxPoint& pos, const wxSize& size, long style,
+                                const wxString& name ) :
         PANEL_VIA_SIZE_BASE( parent, id, pos, size, style, name )
 {
     m_viaResistivityUnits->SetLabel( wxT( "Ω⋅m" ) );
@@ -87,8 +86,7 @@ void PANEL_VIA_SIZE::OnViaEpsilonR_Button( wxCommandEvent& event [[maybe_unused]
     //Shows a list of current relative dielectric constant(Er) and select a value.
     wxArrayString list = StandardRelativeDielectricConstantList();
 
-    wxString value = wxGetSingleChoice( wxEmptyString, _( "Relative Dielectric Constants" ), list )
-                             .BeforeFirst( ' ' );
+    wxString value = wxGetSingleChoice( wxEmptyString, _( "Relative Dielectric Constants" ), list ).BeforeFirst( ' ' );
 
     if( !value.IsEmpty() )
         m_textCtrlPlatingPermittivity->SetValue( value );
@@ -100,8 +98,8 @@ void PANEL_VIA_SIZE::OnViaRho_Button( wxCommandEvent& event [[maybe_unused]] )
     wxArrayString list = StandardResistivityList();
 
     // Shows a list of current Specific resistance list (rho) and select a value
-    wxString value = wxGetSingleChoice( wxEmptyString, _( "Electrical Resistivity in Ohm*m" ),
-                                        list ).BeforeFirst( ' ' );
+    wxString value =
+            wxGetSingleChoice( wxEmptyString, _( "Electrical Resistivity in Ohm*m" ), list ).BeforeFirst( ' ' );
 
     if( !value.IsEmpty() )
         m_textCtrlPlatingResistivity->SetValue( value );
@@ -124,8 +122,8 @@ void PANEL_VIA_SIZE::onUpdateViaCalcErrorText( wxUpdateUIEvent& event [[maybe_un
 
 void PANEL_VIA_SIZE::OnViaResetButtonClick( wxCommandEvent& event [[maybe_unused]] )
 {
-    #define DEFAULT_UNIT_SEL_MM 0
-    #define DEFAULT_UNIT_SEL_OHM 0
+#define DEFAULT_UNIT_SEL_MM 0
+#define DEFAULT_UNIT_SEL_OHM 0
 
     m_textCtrlHoleDia->SetValue( wxString::Format( "%g", 0.4 ) );
     m_choiceHoleDia->SetSelection( DEFAULT_UNIT_SEL_MM );
@@ -177,48 +175,48 @@ void PANEL_VIA_SIZE::LoadSettings( PCB_CALCULATOR_SETTINGS* aCfg )
 
 void PANEL_VIA_SIZE::SaveSettings( PCB_CALCULATOR_SETTINGS* aCfg )
 {
-    aCfg->m_ViaSize.hole_diameter                  = m_textCtrlHoleDia->GetValue();
-    aCfg->m_ViaSize.hole_diameter_units            = m_choiceHoleDia->GetSelection();
-    aCfg->m_ViaSize.thickness                      = m_textCtrlPlatingThickness->GetValue();
-    aCfg->m_ViaSize.thickness_units                = m_choicePlatingThickness->GetSelection();
-    aCfg->m_ViaSize.length                         = m_textCtrlViaLength->GetValue();
-    aCfg->m_ViaSize.length_units                   = m_choiceViaLength->GetSelection();
-    aCfg->m_ViaSize.pad_diameter                   = m_textCtrlViaPadDia->GetValue();
-    aCfg->m_ViaSize.pad_diameter_units             = m_choiceViaPadDia->GetSelection();
-    aCfg->m_ViaSize.clearance_diameter             = m_textCtrlClearanceDia->GetValue();
-    aCfg->m_ViaSize.clearance_diameter_units       = m_choiceClearanceDia->GetSelection();
-    aCfg->m_ViaSize.characteristic_impedance       = m_textCtrlImpedance->GetValue();
+    aCfg->m_ViaSize.hole_diameter = m_textCtrlHoleDia->GetValue();
+    aCfg->m_ViaSize.hole_diameter_units = m_choiceHoleDia->GetSelection();
+    aCfg->m_ViaSize.thickness = m_textCtrlPlatingThickness->GetValue();
+    aCfg->m_ViaSize.thickness_units = m_choicePlatingThickness->GetSelection();
+    aCfg->m_ViaSize.length = m_textCtrlViaLength->GetValue();
+    aCfg->m_ViaSize.length_units = m_choiceViaLength->GetSelection();
+    aCfg->m_ViaSize.pad_diameter = m_textCtrlViaPadDia->GetValue();
+    aCfg->m_ViaSize.pad_diameter_units = m_choiceViaPadDia->GetSelection();
+    aCfg->m_ViaSize.clearance_diameter = m_textCtrlClearanceDia->GetValue();
+    aCfg->m_ViaSize.clearance_diameter_units = m_choiceClearanceDia->GetSelection();
+    aCfg->m_ViaSize.characteristic_impedance = m_textCtrlImpedance->GetValue();
     aCfg->m_ViaSize.characteristic_impedance_units = m_choiceImpedance->GetSelection();
-    aCfg->m_ViaSize.applied_current                = m_textCtrlAppliedCurrent->GetValue();
-    aCfg->m_ViaSize.plating_resistivity            = m_textCtrlPlatingResistivity->GetValue();
-    aCfg->m_ViaSize.permittivity                   = m_textCtrlPlatingPermittivity->GetValue();
-    aCfg->m_ViaSize.temp_rise                      = m_textCtrlTemperatureDiff->GetValue();
-    aCfg->m_ViaSize.pulse_rise_time                = m_textCtrlRiseTime->GetValue();
+    aCfg->m_ViaSize.applied_current = m_textCtrlAppliedCurrent->GetValue();
+    aCfg->m_ViaSize.plating_resistivity = m_textCtrlPlatingResistivity->GetValue();
+    aCfg->m_ViaSize.permittivity = m_textCtrlPlatingPermittivity->GetValue();
+    aCfg->m_ViaSize.temp_rise = m_textCtrlTemperatureDiff->GetValue();
+    aCfg->m_ViaSize.pulse_rise_time = m_textCtrlRiseTime->GetValue();
 }
 
 
 void PANEL_VIA_SIZE::OnViaCalculate( wxCommandEvent& event [[maybe_unused]] )
 {
     // Load parameters
-    double finishedHoleDia     = std::abs( DoubleFromString( m_textCtrlHoleDia->GetValue() ) );
-    double platingThickness    = std::abs( DoubleFromString( m_textCtrlPlatingThickness->GetValue() ) );
-    double viaLength           = std::abs( DoubleFromString( m_textCtrlViaLength->GetValue() ) );
-    double padDia              = std::abs( DoubleFromString( m_textCtrlViaPadDia->GetValue() ) );
-    double clearanceDia        = std::abs( DoubleFromString( m_textCtrlClearanceDia->GetValue() ) );
-    double charImpedance       = std::abs( DoubleFromString( m_textCtrlImpedance->GetValue() ) );
-    double appliedCurrent      = std::abs( DoubleFromString( m_textCtrlAppliedCurrent->GetValue() ) );
-    double platingResistivity  = std::abs( DoubleFromString( m_textCtrlPlatingResistivity->GetValue() ) );
+    double finishedHoleDia = std::abs( DoubleFromString( m_textCtrlHoleDia->GetValue() ) );
+    double platingThickness = std::abs( DoubleFromString( m_textCtrlPlatingThickness->GetValue() ) );
+    double viaLength = std::abs( DoubleFromString( m_textCtrlViaLength->GetValue() ) );
+    double padDia = std::abs( DoubleFromString( m_textCtrlViaPadDia->GetValue() ) );
+    double clearanceDia = std::abs( DoubleFromString( m_textCtrlClearanceDia->GetValue() ) );
+    double charImpedance = std::abs( DoubleFromString( m_textCtrlImpedance->GetValue() ) );
+    double appliedCurrent = std::abs( DoubleFromString( m_textCtrlAppliedCurrent->GetValue() ) );
+    double platingResistivity = std::abs( DoubleFromString( m_textCtrlPlatingResistivity->GetValue() ) );
     double relativePermitivity = std::abs( DoubleFromString( m_textCtrlPlatingPermittivity->GetValue() ) );
-    double temperatureDiff     = std::abs( DoubleFromString( m_textCtrlTemperatureDiff->GetValue() ) );
-    double pulseRiseTime       = std::abs( DoubleFromString( m_textCtrlRiseTime->GetValue() ) );
+    double temperatureDiff = std::abs( DoubleFromString( m_textCtrlTemperatureDiff->GetValue() ) );
+    double pulseRiseTime = std::abs( DoubleFromString( m_textCtrlRiseTime->GetValue() ) );
 
     // Normalize units
-    finishedHoleDia  *= m_choiceHoleDia->GetUnitScale();
+    finishedHoleDia *= m_choiceHoleDia->GetUnitScale();
     platingThickness *= m_choicePlatingThickness->GetUnitScale();
-    viaLength        *= m_choiceViaLength->GetUnitScale();
-    padDia           *= m_choiceViaPadDia->GetUnitScale();
-    clearanceDia     *= m_choiceClearanceDia->GetUnitScale();
-    charImpedance    *= m_choiceImpedance->GetUnitScale();
+    viaLength *= m_choiceViaLength->GetUnitScale();
+    padDia *= m_choiceViaPadDia->GetUnitScale();
+    clearanceDia *= m_choiceClearanceDia->GetUnitScale();
+    charImpedance *= m_choiceImpedance->GetUnitScale();
     // platingResistivity is ok: it is in Ohm*m in tables
 
     // Calculate cross-sectional area of the via's cylindrical structure [3]
@@ -228,8 +226,8 @@ void PANEL_VIA_SIZE::OnViaCalculate( wxCommandEvent& event [[maybe_unused]] )
 
     // Using thermal resistivity value 2.49e-3 meter-Kelvin/Watt, equivalent to
     // thermal conductivity of 401 Watt/(meter-Kelvin) [5][6]
-    const double thermalResistivity = 2.49e-3; // m K/W
-    double thermalResistance = thermalResistivity * viaLength / area; // deg C/W
+    const double thermalResistivity = 2.49e-3;                              // m K/W
+    double       thermalResistance = thermalResistivity * viaLength / area; // deg C/W
 
     double voltageDrop = appliedCurrent * viaResistance;
 
@@ -242,7 +240,7 @@ void PANEL_VIA_SIZE::OnViaCalculate( wxCommandEvent& event [[maybe_unused]] )
     const double k = 0.048;
     const double b = 0.44;
     const double c = 0.725;
-    double estimatedAmpacity = k * pow( temperatureDiff, b ) * pow( area, c );
+    double       estimatedAmpacity = k * pow( temperatureDiff, b ) * pow( area, c );
 
     // Equation 7.6 in [7]
     double capacitance = 55.51 * relativePermitivity * viaLength * padDia;
@@ -259,14 +257,13 @@ void PANEL_VIA_SIZE::OnViaCalculate( wxCommandEvent& event [[maybe_unused]] )
     double reactance = M_PI * inductance / pulseRiseTime;
 
     // Update the display
-    VSDisplayValues( viaResistance, voltageDrop, powerLoss, estimatedAmpacity,
-                     thermalResistance, capacitance, timeDegradation, inductance, reactance );
+    VSDisplayValues( viaResistance, voltageDrop, powerLoss, estimatedAmpacity, thermalResistance, capacitance,
+                     timeDegradation, inductance, reactance );
 }
 
 void PANEL_VIA_SIZE::VSDisplayValues( double aViaResistance, double aVoltageDrop, double aPowerLoss,
-                                      double aEstimatedAmpacity, double aThermalResistance,
-                                      double aCapacitance, double aTimeDegradation, double aInductance,
-                                      double aReactance )
+                                      double aEstimatedAmpacity, double aThermalResistance, double aCapacitance,
+                                      double aTimeDegradation, double aInductance, double aReactance )
 {
     wxString msg;
 

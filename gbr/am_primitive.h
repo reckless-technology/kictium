@@ -62,21 +62,22 @@ class SHAPE_POLY_SET;
  * are basic shapes which can be combined to create a complex shape.  This complex shape is
  * flashed.
  */
-enum AM_PRIMITIVE_ID {
-    AMP_UNKNOWN = -1,           // A value for uninitialized AM_PRIMITIVE.
-    AMP_COMMENT = 0,            // A primitive description is not really a primitive, this is a
-                                // comment
-    AMP_CIRCLE  = 1,            // Circle. (diameter and position)
-    AMP_LINE2   = 2,            // Line with rectangle ends. (Width, start and end pos + rotation)
-    AMP_LINE20  = 20,           // Same as AMP_LINE2
-    AMP_LINE_CENTER = 21,       // Rectangle. (height, width and center pos + rotation)
-    AMP_LINE_LOWER_LEFT = 22,   // Rectangle. (height, width and left bottom corner pos + rotation)
-    AMP_OUTLINE = 4,            // Free polyline (n corners + rotation)
-    AMP_POLYGON = 5,            // Closed regular polygon(diameter, number of vertices (3 to 10),
-                                // rotation)
-    AMP_MOIRE   = 6,            // A cross hair with n concentric circles + rotation (deprecated in 2021)
-    AMP_THERMAL = 7             // Thermal shape (pos, outer and inner diameter, cross hair
-                                // thickness + rotation)
+enum AM_PRIMITIVE_ID
+{
+    AMP_UNKNOWN = -1,         // A value for uninitialized AM_PRIMITIVE.
+    AMP_COMMENT = 0,          // A primitive description is not really a primitive, this is a
+                              // comment
+    AMP_CIRCLE = 1,           // Circle. (diameter and position)
+    AMP_LINE2 = 2,            // Line with rectangle ends. (Width, start and end pos + rotation)
+    AMP_LINE20 = 20,          // Same as AMP_LINE2
+    AMP_LINE_CENTER = 21,     // Rectangle. (height, width and center pos + rotation)
+    AMP_LINE_LOWER_LEFT = 22, // Rectangle. (height, width and left bottom corner pos + rotation)
+    AMP_OUTLINE = 4,          // Free polyline (n corners + rotation)
+    AMP_POLYGON = 5,          // Closed regular polygon(diameter, number of vertices (3 to 10),
+                              // rotation)
+    AMP_MOIRE = 6,            // A cross hair with n concentric circles + rotation (deprecated in 2021)
+    AMP_THERMAL = 7           // Thermal shape (pos, outer and inner diameter, cross hair
+                              // thickness + rotation)
 };
 
 
@@ -87,14 +88,14 @@ enum AM_PRIMITIVE_ID {
 class AM_PRIMITIVE
 {
 public:
-    AM_PRIMITIVE_ID m_Primitive_id;     ///< The primitive type
-    AM_PARAMS       m_Params;           ///< A sequence of parameters used by the primitive
-    bool            m_GerbMetric;       // units for this primitive:
-                                        // false = Inches, true = metric
-    int             m_LocalParamLevel;  // count of local param defined inside a aperture macro
-                                        // local param stack when this primitive is put in
-                                        // aperture macro primitive stack list
-                                        // not used outside a aperture macro
+    AM_PRIMITIVE_ID m_Primitive_id; ///< The primitive type
+    AM_PARAMS       m_Params;       ///< A sequence of parameters used by the primitive
+    bool            m_GerbMetric;   // units for this primitive:
+                                    // false = Inches, true = metric
+    int m_LocalParamLevel;          // count of local param defined inside a aperture macro
+                                    // local param stack when this primitive is put in
+                                    // aperture macro primitive stack list
+                                    // not used outside a aperture macro
 
     AM_PRIMITIVE( bool aGerbMetric, AM_PRIMITIVE_ID aId = AMP_UNKNOWN )
     {
@@ -113,7 +114,7 @@ public:
      * In a aperture macro shape, a basic primitive with exposure off is a hole in the shape
      * it is NOT a negative shape
      */
-    bool  IsAMPrimitiveExposureOn( APERTURE_MACRO* aApertMacro ) const;
+    bool IsAMPrimitiveExposureOn( APERTURE_MACRO* aApertMacro ) const;
 
     /**
      * Generate the polygonal shape of the primitive shape of an aperture
@@ -126,8 +127,7 @@ public:
     void ConvertBasicShapeToPolygon( const D_CODE* aDcode,
                                      SHAPE_POLY_SET& aShapeBuffer );
 #endif
-    void ConvertBasicShapeToPolygon( APERTURE_MACRO* aApertMacro,
-                                     SHAPE_POLY_SET& aShapeBuffer );
+    void ConvertBasicShapeToPolygon( APERTURE_MACRO* aApertMacro, SHAPE_POLY_SET& aShapeBuffer );
 
 private:
     /**
@@ -145,4 +145,4 @@ private:
 };
 
 
-#endif  // ifndef AM_PRIMITIVE_H
+#endif // ifndef AM_PRIMITIVE_H

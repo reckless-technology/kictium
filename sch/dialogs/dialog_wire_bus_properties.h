@@ -41,8 +41,8 @@ private:
     SCH_EDIT_FRAME*       m_frame;
     std::deque<SCH_ITEM*> m_items;
 
-    UNIT_BINDER           m_wireWidth;
-    UNIT_BINDER           m_junctionSize;
+    UNIT_BINDER m_wireWidth;
+    UNIT_BINDER m_junctionSize;
 
     void resetDefaults( wxCommandEvent& event ) override;
 };

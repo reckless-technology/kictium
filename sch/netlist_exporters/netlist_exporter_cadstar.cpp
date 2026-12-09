@@ -34,9 +34,9 @@
 static wxString StartLine( wxT( "." ) );
 
 bool NETLIST_EXPORTER_CADSTAR::writeNetlist( const wxString& aOutFileName, unsigned /* aNetlistOptions */,
-                                             REPORTER& aReporter )
+                                             REPORTER&       aReporter )
 {
-    int ret = 0;
+    int   ret = 0;
     FILE* f = nullptr;
 
     if( ( f = wxFopen( aOutFileName, wxT( "wt" ) ) ) == nullptr )
@@ -48,9 +48,9 @@ bool NETLIST_EXPORTER_CADSTAR::writeNetlist( const wxString& aOutFileName, unsig
 
     try
     {
-        wxString StartCmpDesc = StartLine + wxT( "ADD_COM" );
-        wxString msg;
-        wxString footprint;
+        wxString    StartCmpDesc = StartLine + wxT( "ADD_COM" );
+        wxString    msg;
+        wxString    footprint;
         SCH_SYMBOL* symbol;
         wxString    title = wxT( "Eeschema " ) + GetGeneratorText();
 
@@ -75,11 +75,10 @@ bool NETLIST_EXPORTER_CADSTAR::writeNetlist( const wxString& aOutFileName, unsig
             for( EDA_ITEM* item : sheet.LastScreen()->Items().OfType( SCH_SYMBOL_T ) )
                 sheetItems.push_back( item );
 
-            auto pred =
-                    []( const EDA_ITEM* item1, const EDA_ITEM* item2 )
-                    {
-                        return item1->m_Uuid < item2->m_Uuid;
-                    };
+            auto pred = []( const EDA_ITEM* item1, const EDA_ITEM* item2 )
+            {
+                return item1->m_Uuid < item2->m_Uuid;
+            };
 
             std::sort( sheetItems.begin(), sheetItems.end(), pred );
 
@@ -110,8 +109,8 @@ bool NETLIST_EXPORTER_CADSTAR::writeNetlist( const wxString& aOutFileName, unsig
 
         fmt::print( f, "\n" );
 
-        if( ! writeListOfNets( f ) )
-            ret = -1;   // set error
+        if( !writeListOfNets( f ) )
+            ret = -1; // set error
 
         fmt::print( f, "\n{}END\n", TO_UTF8( StartLine ) );
 
@@ -143,7 +142,7 @@ bool NETLIST_EXPORTER_CADSTAR::writeListOfNets( FILE* f )
     {
         int print_ter = 0;
 
-        wxString InitNetDesc  = StartLine + wxT( "ADD_TER" );
+        wxString InitNetDesc = StartLine + wxT( "ADD_TER" );
         wxString StartNetDesc = StartLine + wxT( "TER" );
         wxString InitNetDescLine;
 
@@ -168,7 +167,7 @@ bool NETLIST_EXPORTER_CADSTAR::writeListOfNets( FILE* f )
 
             for( const std::pair<SCH_PIN*, SCH_SHEET_PATH>& pair : sorted_items )
             {
-                SCH_PIN*       pin   = pair.first;
+                SCH_PIN*       pin = pair.first;
                 SCH_SHEET_PATH sheet = pair.second;
 
                 wxString refText = pin->GetParentSymbol()->GetRef( &sheet );
@@ -181,28 +180,18 @@ bool NETLIST_EXPORTER_CADSTAR::writeListOfNets( FILE* f )
                 switch( print_ter )
                 {
                 case 0:
-                    InitNetDescLine.Printf( wxT( "\n%s   %s   %s     %s" ),
-                                            InitNetDesc,
-                                            refText,
-                                            pinText,
-                                            netName );
+                    InitNetDescLine.Printf( wxT( "\n%s   %s   %s     %s" ), InitNetDesc, refText, pinText, netName );
                     print_ter++;
                     break;
 
                 case 1:
                     fmt::print( f, "{}\n", TO_UTF8( InitNetDescLine ) );
-                    fmt::print( f, "{}       {}   {}\n",
-                                    TO_UTF8( StartNetDesc ),
-                                    TO_UTF8( refText ),
-                                    TO_UTF8( pinText ) );
+                    fmt::print( f, "{}       {}   {}\n", TO_UTF8( StartNetDesc ), TO_UTF8( refText ),
+                                TO_UTF8( pinText ) );
                     print_ter++;
                     break;
 
-                default:
-                    fmt::print( f, "            {}   {}\n",
-                                    TO_UTF8( refText ),
-                                    TO_UTF8( pinText ) );
-                    break;
+                default: fmt::print( f, "            {}   {}\n", TO_UTF8( refText ), TO_UTF8( pinText ) ); break;
                 }
             }
         }

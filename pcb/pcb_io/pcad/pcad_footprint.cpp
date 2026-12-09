@@ -38,7 +38,8 @@
 
 #include <wx/string.h>
 
-namespace PCAD2KICAD {
+namespace PCAD2KICAD
+{
 
 
 PCAD_FOOTPRINT::PCAD_FOOTPRINT( PCAD_CALLBACKS* aCallbacks, BOARD* aBoard ) :
@@ -46,8 +47,8 @@ PCAD_FOOTPRINT::PCAD_FOOTPRINT( PCAD_CALLBACKS* aCallbacks, BOARD* aBoard ) :
 {
     InitTTextValue( &m_Value );
     m_Mirror = 0;
-    m_ObjType = wxT( 'M' );  // FOOTPRINT
-    m_KiCadLayer = F_SilkS;  // default
+    m_ObjType = wxT( 'M' ); // FOOTPRINT
+    m_KiCadLayer = F_SilkS; // default
 }
 
 
@@ -60,11 +61,11 @@ PCAD_FOOTPRINT::~PCAD_FOOTPRINT()
 
 XNODE* PCAD_FOOTPRINT::FindModulePatternDefName( XNODE* aNode, const wxString& aName )
 {
-    XNODE*      result, * lNode;
-    wxString    propValue1, propValue2;
+    XNODE *  result, *lNode;
+    wxString propValue1, propValue2;
 
-    result  = nullptr;
-    lNode   = FindNode( aNode, wxT( "patternDef" ) );
+    result = nullptr;
+    lNode = FindNode( aNode, wxT( "patternDef" ) );
 
     while( lNode )
     {
@@ -76,8 +77,8 @@ XNODE* PCAD_FOOTPRINT::FindModulePatternDefName( XNODE* aNode, const wxString& a
 
             if( ValidateName( propValue1 ) == aName || ValidateName( propValue2 ) == aName )
             {
-                result  = lNode;
-                lNode   = nullptr;
+                result = lNode;
+                lNode = nullptr;
             }
         }
 
@@ -87,7 +88,7 @@ XNODE* PCAD_FOOTPRINT::FindModulePatternDefName( XNODE* aNode, const wxString& a
 
     if( result == nullptr )
     {
-        lNode = FindNode( aNode, wxT( "patternDefExtended" ) );  // New file format
+        lNode = FindNode( aNode, wxT( "patternDefExtended" ) ); // New file format
 
         while( lNode )
         {
@@ -97,8 +98,8 @@ XNODE* PCAD_FOOTPRINT::FindModulePatternDefName( XNODE* aNode, const wxString& a
 
                 if( ValidateName( propValue1 ) == aName )
                 {
-                    result  = lNode;
-                    lNode   = nullptr;
+                    result = lNode;
+                    lNode = nullptr;
                 }
             }
 
@@ -113,12 +114,12 @@ XNODE* PCAD_FOOTPRINT::FindModulePatternDefName( XNODE* aNode, const wxString& a
 
 XNODE* PCAD_FOOTPRINT::FindPatternMultilayerSection( XNODE* aNode, wxString* aPatGraphRefName )
 {
-    XNODE*      result, * pNode, * lNode;
-    wxString    propValue, patName;
+    XNODE *  result, *pNode, *lNode;
+    wxString propValue, patName;
 
-    result  = nullptr;
-    pNode   = aNode; // pattern;
-    lNode   = aNode;
+    result = nullptr;
+    pNode = aNode; // pattern;
+    lNode = aNode;
 
     // calling from library  conversion we need to find pattern
     if( lNode->GetName() == wxT( "compDef" ) )
@@ -137,14 +138,14 @@ XNODE* PCAD_FOOTPRINT::FindPatternMultilayerSection( XNODE* aNode, wxString* aPa
             patName = ValidateName( propValue );
         }
 
-        lNode   = FindModulePatternDefName( lNode->GetParent(), patName );
-        pNode   = lNode; // pattern;
+        lNode = FindModulePatternDefName( lNode->GetParent(), patName );
+        pNode = lNode; // pattern;
     }
 
     lNode = nullptr;
 
     if( pNode )
-        lNode = FindNode( pNode, wxT( "multiLayer" ) );  // Old file format
+        lNode = FindNode( pNode, wxT( "multiLayer" ) ); // Old file format
 
     if( lNode )
     {
@@ -166,16 +167,16 @@ XNODE* PCAD_FOOTPRINT::FindPatternMultilayerSection( XNODE* aNode, wxString* aPa
         else if( pNode )
             lNode = FindNode( pNode, wxT( "patternGraphicsDef" ) );
 
-        if( *aPatGraphRefName == wxEmptyString )    // no pattern detection, the first is actual...
+        if( *aPatGraphRefName == wxEmptyString ) // no pattern detection, the first is actual...
         {
             if( lNode )
             {
-                result  = FindNode( lNode, wxT( "multiLayer" ) );
-                lNode   = nullptr;
+                result = FindNode( lNode, wxT( "multiLayer" ) );
+                lNode = nullptr;
             }
         }
 
-        while( lNode )     // selected by name
+        while( lNode ) // selected by name
         {
             if( lNode->GetName() == wxT( "patternGraphicsDef" ) )
             {
@@ -184,8 +185,8 @@ XNODE* PCAD_FOOTPRINT::FindPatternMultilayerSection( XNODE* aNode, wxString* aPa
 
                 if( propValue == *aPatGraphRefName )
                 {
-                    result  = FindNode( lNode, wxT( "multiLayer" ) );
-                    lNode   = nullptr;
+                    result = FindNode( lNode, wxT( "multiLayer" ) );
+                    lNode = nullptr;
                 }
                 else
                 {
@@ -213,26 +214,26 @@ static bool HasLine( std::vector<PCAD_LINE*>& vector, PCAD_LINE* line )
     return it != vector.end();
 }
 
-void PCAD_FOOTPRINT::DoLayerContentsObjects( XNODE* aNode, PCAD_FOOTPRINT* aFootprint,
-                                             PCAD_COMPONENTS_ARRAY* aList, wxStatusBar* aStatusBar [[maybe_unused]],
+void PCAD_FOOTPRINT::DoLayerContentsObjects( XNODE* aNode, PCAD_FOOTPRINT* aFootprint, PCAD_COMPONENTS_ARRAY* aList,
+                                             wxStatusBar*    aStatusBar [[maybe_unused]],
                                              const wxString& aDefaultMeasurementUnit,
                                              const wxString& aActualConversion )
 {
-    PCAD_ARC*         arc = nullptr;
-    PCAD_POLYGON*     polygon = nullptr;
-    PCAD_POLYGON*     plane_layer = nullptr;
-    PCAD_COPPER_POUR* copperPour = nullptr;
-    PCAD_CUTOUT*      cutout = nullptr;
-    PCAD_PLANE*       plane = nullptr;
-    VERTICES_ARRAY*   plane_layer_polygon = nullptr;
-    PCAD_LINE*        line = nullptr;
-    PCAD_TEXT*        text = nullptr;
-    XNODE*            lNode = nullptr;
-    XNODE*            tNode = nullptr;
+    PCAD_ARC*               arc = nullptr;
+    PCAD_POLYGON*           polygon = nullptr;
+    PCAD_POLYGON*           plane_layer = nullptr;
+    PCAD_COPPER_POUR*       copperPour = nullptr;
+    PCAD_CUTOUT*            cutout = nullptr;
+    PCAD_PLANE*             plane = nullptr;
+    VERTICES_ARRAY*         plane_layer_polygon = nullptr;
+    PCAD_LINE*              line = nullptr;
+    PCAD_TEXT*              text = nullptr;
+    XNODE*                  lNode = nullptr;
+    XNODE*                  tNode = nullptr;
     XNODE*                  pNode = nullptr;
-    wxString          propValue;
-    int               PCadLayer = 0;
-    long              num = 0;
+    wxString                propValue;
+    int                     PCadLayer = 0;
+    long                    num = 0;
     int                     width = 0;
     int                     x = 0, y = 0;
     int                     LastX = 0, LastY = 0;
@@ -309,8 +310,7 @@ void PCAD_FOOTPRINT::DoLayerContentsObjects( XNODE* aNode, PCAD_FOOTPRINT* aFoot
                     // function CreatePCBModule(). However it is not clear whether the access is
                     // required when the function DoLayerContentsObjects() is called from
                     // function ProcessXMLtoPCBLib().
-                    SetFontProperty( tNode, &aFootprint->m_Name, aDefaultMeasurementUnit,
-                                     aActualConversion );
+                    SetFontProperty( tNode, &aFootprint->m_Name, aDefaultMeasurementUnit, aActualConversion );
                 }
             }
         }
@@ -330,8 +330,7 @@ void PCAD_FOOTPRINT::DoLayerContentsObjects( XNODE* aNode, PCAD_FOOTPRINT* aFoot
                 if( plane_layer )
                 {
                     plane_layer_polygon = new VERTICES_ARRAY;
-                    plane_layer->FormPolygon( lNode, plane_layer_polygon, aDefaultMeasurementUnit,
-                                              aActualConversion );
+                    plane_layer->FormPolygon( lNode, plane_layer_polygon, aDefaultMeasurementUnit, aActualConversion );
                     plane_layer->m_Cutouts.Add( plane_layer_polygon );
                 }
             }
@@ -471,29 +470,29 @@ void PCAD_FOOTPRINT::SetName( const wxString& aPin, const wxString& aName )
 }
 
 
-void PCAD_FOOTPRINT::Parse( XNODE* aNode, wxStatusBar* aStatusBar,
-                           const wxString& aDefaultMeasurementUnit,
-                           const wxString& aActualConversion )
+void PCAD_FOOTPRINT::Parse( XNODE* aNode, wxStatusBar* aStatusBar, const wxString& aDefaultMeasurementUnit,
+                            const wxString& aActualConversion )
 {
-    XNODE*     lNode = nullptr;
-    XNODE*     tNode = nullptr;;
-    XNODE*     mNode = nullptr;
-    PCAD_PAD*  pad = nullptr;
-    PCAD_VIA*  via = nullptr;
-    wxString   propValue, str;
+    XNODE* lNode = nullptr;
+    XNODE* tNode = nullptr;
+    ;
+    XNODE*    mNode = nullptr;
+    PCAD_PAD* pad = nullptr;
+    PCAD_VIA* via = nullptr;
+    wxString  propValue, str;
 
     FindNode( aNode, wxT( "originalName" ) )->GetAttribute( wxT( "Name" ), &propValue );
     propValue.Trim( false );
     m_Name.text = propValue;
 
     // aStatusBar->SetStatusText( wxT( "Creating Component : " ) + m_Name.text );
-    lNode   = aNode;
-    lNode   = FindPatternMultilayerSection( lNode, &m_PatGraphRefName );
+    lNode = aNode;
+    lNode = FindPatternMultilayerSection( lNode, &m_PatGraphRefName );
 
     if( lNode )
     {
-        tNode   = lNode;
-        tNode   = tNode->GetChildren();
+        tNode = lNode;
+        tNode = tNode->GetChildren();
 
         while( tNode )
         {
@@ -524,8 +523,8 @@ void PCAD_FOOTPRINT::Parse( XNODE* aNode, wxStatusBar* aStatusBar,
     {
         if( lNode->GetName() == wxT( "layerContents" ) )
         {
-            DoLayerContentsObjects( lNode, this, &m_FootprintItems, aStatusBar,
-                                    aDefaultMeasurementUnit, aActualConversion );
+            DoLayerContentsObjects( lNode, this, &m_FootprintItems, aStatusBar, aDefaultMeasurementUnit,
+                                    aActualConversion );
         }
 
         lNode = lNode->GetNext();
@@ -542,8 +541,8 @@ void PCAD_FOOTPRINT::Parse( XNODE* aNode, wxStatusBar* aStatusBar,
         {
             if( mNode->GetName() == wxT( "padNum" ) )
             {
-                str     = mNode->GetNodeContent();
-                mNode   = mNode->GetNext();
+                str = mNode->GetNodeContent();
+                mNode = mNode->GetNext();
 
                 if( !mNode )
                     break;
@@ -596,8 +595,7 @@ void PCAD_FOOTPRINT::AddToBoard( FOOTPRINT* aFootprint )
 
     ref_text->SetText( ValidateReference( m_Name.text ) );
 
-    ref_text->SetFPRelativePosition( VECTOR2I( m_Name.correctedPositionX,
-                                               m_Name.correctedPositionY ) );
+    ref_text->SetFPRelativePosition( VECTOR2I( m_Name.correctedPositionX, m_Name.correctedPositionY ) );
 
     if( m_Name.isTrueType )
         SetTextSizeFromTrueTypeFontHeight( ref_text, m_Name.textHeight );
@@ -621,8 +619,7 @@ void PCAD_FOOTPRINT::AddToBoard( FOOTPRINT* aFootprint )
 
     val_text->SetText( m_Value.text );
 
-    val_text->SetFPRelativePosition( VECTOR2I( m_Value.correctedPositionX,
-                                               m_Value.correctedPositionY ) );
+    val_text->SetFPRelativePosition( VECTOR2I( m_Value.correctedPositionX, m_Value.correctedPositionY ) );
 
     if( m_Value.isTrueType )
         SetTextSizeFromTrueTypeFontHeight( val_text, m_Value.textHeight );
@@ -645,42 +642,42 @@ void PCAD_FOOTPRINT::AddToBoard( FOOTPRINT* aFootprint )
     for( int i = 0; i < (int) m_FootprintItems.GetCount(); i++ )
     {
         if( m_FootprintItems[i]->m_ObjType == wxT( 'T' ) )
-            m_FootprintItems[ i ]->AddToBoard( footprint );
+            m_FootprintItems[i]->AddToBoard( footprint );
     }
 
     // FOOTPRINT LINES
     for( int i = 0; i < (int) m_FootprintItems.GetCount(); i++ )
     {
         if( m_FootprintItems[i]->m_ObjType == wxT( 'L' ) )
-            m_FootprintItems[ i ]->AddToBoard( footprint );
+            m_FootprintItems[i]->AddToBoard( footprint );
     }
 
     // FOOTPRINT ARCS
     for( int i = 0; i < (int) m_FootprintItems.GetCount(); i++ )
     {
         if( m_FootprintItems[i]->m_ObjType == wxT( 'A' ) )
-            m_FootprintItems[ i ]->AddToBoard( footprint );
+            m_FootprintItems[i]->AddToBoard( footprint );
     }
 
     // FOOTPRINT POLYGONS
     for( int i = 0; i < (int) m_FootprintItems.GetCount(); i++ )
     {
         if( m_FootprintItems[i]->m_ObjType == wxT( 'Z' ) )
-            m_FootprintItems[ i ]->AddToBoard( footprint );
+            m_FootprintItems[i]->AddToBoard( footprint );
     }
 
     // PADS
     for( int i = 0; i < (int) m_FootprintItems.GetCount(); i++ )
     {
         if( m_FootprintItems[i]->m_ObjType == wxT( 'P' ) )
-            ((PCAD_PAD*) m_FootprintItems[ i ] )->AddToFootprint( footprint, m_Rotation, false );
+            ( (PCAD_PAD*) m_FootprintItems[i] )->AddToFootprint( footprint, m_Rotation, false );
     }
 
     // VIAS
     for( int i = 0; i < (int) m_FootprintItems.GetCount(); i++ )
     {
         if( m_FootprintItems[i]->m_ObjType == wxT( 'V' ) )
-            ((PCAD_VIA*) m_FootprintItems[ i ] )->AddToFootprint( footprint, m_Rotation, false );
+            ( (PCAD_VIA*) m_FootprintItems[i] )->AddToFootprint( footprint, m_Rotation, false );
     }
 }
 

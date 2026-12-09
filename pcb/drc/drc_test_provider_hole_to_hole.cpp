@@ -39,11 +39,12 @@
 class DRC_TEST_PROVIDER_HOLE_TO_HOLE : public DRC_TEST_PROVIDER
 {
 public:
-    DRC_TEST_PROVIDER_HOLE_TO_HOLE () :
+    DRC_TEST_PROVIDER_HOLE_TO_HOLE() :
             DRC_TEST_PROVIDER(),
             m_board( nullptr ),
             m_largestHoleToHoleClearance( 0 )
-    {}
+    {
+    }
 
     virtual ~DRC_TEST_PROVIDER_HOLE_TO_HOLE() = default;
 
@@ -63,10 +64,10 @@ private:
 bool DRC_TEST_PROVIDER_HOLE_TO_HOLE::Run()
 {
     if( m_drcEngine->IsErrorLimitExceeded( DRCE_DRILLED_HOLES_TOO_CLOSE )
-            && m_drcEngine->IsErrorLimitExceeded( DRCE_DRILLED_HOLES_COLOCATED ) )
+        && m_drcEngine->IsErrorLimitExceeded( DRCE_DRILLED_HOLES_COLOCATED ) )
     {
         REPORT_AUX( wxT( "Hole to hole violations ignored. Tests not run." ) );
-        return true;        // continue with other tests
+        return true; // continue with other tests
     }
 
     m_board = m_drcEngine->GetBoard();
@@ -80,11 +81,11 @@ bool DRC_TEST_PROVIDER_HOLE_TO_HOLE::Run()
     else
     {
         REPORT_AUX( wxT( "No hole to hole constraints found. Skipping check." ) );
-        return true;        // continue with other tests
+        return true; // continue with other tests
     }
 
     if( !reportPhase( _( "Checking hole to hole clearances..." ) ) )
-        return false;   // DRC cancelled
+        return false; // DRC cancelled
 
     const size_t progressDelta = 200;
     size_t       count = 0;
@@ -93,15 +94,16 @@ bool DRC_TEST_PROVIDER_HOLE_TO_HOLE::Run()
     m_holeTree.clear();
 
     forEachGeometryItem( { PCB_PAD_T, PCB_VIA_T }, LSET::AllLayersMask(),
-            [&]( BOARD_ITEM* item [[maybe_unused]] ) -> bool
-            {
-                ++count;
-                return true;
-            } );
+                         [&]( BOARD_ITEM* item [[maybe_unused]] ) -> bool
+                         {
+                             ++count;
+                             return true;
+                         } );
 
-    count *= 2;  // One for adding to the rtree; one for checking
+    count *= 2; // One for adding to the rtree; one for checking
 
-    forEachGeometryItem( { PCB_PAD_T, PCB_VIA_T }, LSET::AllLayersMask(),
+    forEachGeometryItem(
+            { PCB_PAD_T, PCB_VIA_T }, LSET::AllLayersMask(),
             [&]( BOARD_ITEM* item ) -> bool
             {
                 if( !reportProgress( ii++, count, progressDelta ) )
@@ -138,7 +140,7 @@ bool DRC_TEST_PROVIDER_HOLE_TO_HOLE::Run()
         PCB_VIA* via = static_cast<PCB_VIA*>( track );
 
         if( !reportProgress( ii++, count, progressDelta ) )
-            return false;   // DRC cancelled
+            return false; // DRC cancelled
 
         // We only care about mechanically drilled (ie: non-laser) holes.  These include both
         // blind/buried via holes (drilled prior to lamination) and through-via and drilled pad
@@ -147,7 +149,8 @@ bool DRC_TEST_PROVIDER_HOLE_TO_HOLE::Run()
         {
             std::shared_ptr<SHAPE> holeShape = via->GetEffectiveHoleShape( UNDEFINED_LAYER, HOLE_TO_HOLE_CONSTRAINT );
 
-            m_holeTree.QueryColliding( via, Edge_Cuts, Edge_Cuts,
+            m_holeTree.QueryColliding(
+                    via, Edge_Cuts, Edge_Cuts,
                     // Filter:
                     [&]( BOARD_ITEM* other ) -> bool
                     {
@@ -165,7 +168,7 @@ bool DRC_TEST_PROVIDER_HOLE_TO_HOLE::Run()
                         }
                         else
                         {
-                            checkedPairs[ { a, b } ] = 1;
+                            checkedPairs[{ a, b }] = 1;
                             return true;
                         }
                     },
@@ -186,7 +189,7 @@ bool DRC_TEST_PROVIDER_HOLE_TO_HOLE::Run()
         for( PAD* pad : footprint->Pads() )
         {
             if( !reportProgress( ii++, count, progressDelta ) )
-                return false;   // DRC cancelled
+                return false; // DRC cancelled
 
             // Test every drilled or milled hole, including oval (slotted) holes
             if( pad->HasHole() )
@@ -194,7 +197,8 @@ bool DRC_TEST_PROVIDER_HOLE_TO_HOLE::Run()
                 std::shared_ptr<SHAPE> holeShape =
                         pad->GetEffectiveHoleShape( UNDEFINED_LAYER, HOLE_TO_HOLE_CONSTRAINT );
 
-                m_holeTree.QueryColliding( pad, Edge_Cuts, Edge_Cuts,
+                m_holeTree.QueryColliding(
+                        pad, Edge_Cuts, Edge_Cuts,
                         // Filter:
                         [&]( BOARD_ITEM* other ) -> bool
                         {
@@ -212,7 +216,7 @@ bool DRC_TEST_PROVIDER_HOLE_TO_HOLE::Run()
                             }
                             else
                             {
-                                checkedPairs[ { a, b } ] = 1;
+                                checkedPairs[{ a, b }] = 1;
                                 return true;
                             }
                         },
@@ -263,14 +267,13 @@ bool DRC_TEST_PROVIDER_HOLE_TO_HOLE::testHoleAgainstHole( BOARD_ITEM* aItem, SHA
         std::swap( aHole, otherHole );
     }
 
-    auto holeCenter =
-            []( const SHAPE* aShape ) -> VECTOR2I
-            {
-                if( aShape->Type() == SH_SEGMENT )
-                    return static_cast<const SHAPE_SEGMENT*>( aShape )->GetCenter();
+    auto holeCenter = []( const SHAPE* aShape ) -> VECTOR2I
+    {
+        if( aShape->Type() == SH_SEGMENT )
+            return static_cast<const SHAPE_SEGMENT*>( aShape )->GetCenter();
 
-                return aShape->Centre();
-            };
+        return aShape->Centre();
+    };
 
     const VECTOR2I center = holeCenter( aHole );
 
@@ -310,15 +313,12 @@ bool DRC_TEST_PROVIDER_HOLE_TO_HOLE::testHoleAgainstHole( BOARD_ITEM* aItem, SHA
         int  minClearance = constraint.GetValue().Min();
 
         // Relax the comparison by the epsilon, but quote the rule as the user entered it
-        if( constraint.GetSeverity() != RPT_SEVERITY_IGNORE
-                && minClearance >= 0
-                && actual < std::max( 0, minClearance - epsilon ) )
+        if( constraint.GetSeverity() != RPT_SEVERITY_IGNORE && minClearance >= 0
+            && actual < std::max( 0, minClearance - epsilon ) )
         {
             std::shared_ptr<DRC_ITEM> drcItem = DRC_ITEM::Create( DRCE_DRILLED_HOLES_TOO_CLOSE );
-            drcItem->SetErrorDetail( formatMsg( _( "(%s min %s; actual %s)" ),
-                                                constraint.GetName(),
-                                                minClearance,
-                                                actual ) );
+            drcItem->SetErrorDetail(
+                    formatMsg( _( "(%s min %s; actual %s)" ), constraint.GetName(), minClearance, actual ) );
             drcItem->SetMeasurement( DRC_MEASUREMENT( minClearance, actual ) );
             drcItem->SetItems( aItem, aOther );
             drcItem->SetViolatingRule( constraint.GetParentRule() );
@@ -332,5 +332,5 @@ bool DRC_TEST_PROVIDER_HOLE_TO_HOLE::testHoleAgainstHole( BOARD_ITEM* aItem, SHA
 
 namespace detail
 {
-    static DRC_REGISTER_TEST_PROVIDER<DRC_TEST_PROVIDER_HOLE_TO_HOLE> dummy;
+static DRC_REGISTER_TEST_PROVIDER<DRC_TEST_PROVIDER_HOLE_TO_HOLE> dummy;
 }

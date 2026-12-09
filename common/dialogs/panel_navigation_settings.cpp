@@ -56,7 +56,8 @@ PANEL_NAVIGATION_SETTINGS::PANEL_NAVIGATION_SETTINGS( wxWindow* aParent ) :
     highlightSizer->Add( zoomRow, 0, wxLEFT | wxBOTTOM, 25 );
 
     m_highlightDim = new wxCheckBox( highlightBox, wxID_ANY, _( "Dimming" ) );
-    m_highlightDim->SetToolTip( _( "Dim everything but the object in the other editor, until Clear Filter (Shift+C)" ) );
+    m_highlightDim->SetToolTip(
+            _( "Dim everything but the object in the other editor, until Clear Filter (Shift+C)" ) );
     highlightSizer->Add( m_highlightDim, 0, wxLEFT | wxRIGHT | wxTOP, 5 );
 
     m_dimPercent = new wxSlider( highlightBox, wxID_ANY, 80, 0, 100, wxDefaultPosition, wxSize( 260, -1 ),
@@ -66,8 +67,7 @@ PANEL_NAVIGATION_SETTINGS::PANEL_NAVIGATION_SETTINGS( wxWindow* aParent ) :
     wxBoxSizer* dimRow = new wxBoxSizer( wxHORIZONTAL );
     dimRow->Add( new wxStaticText( highlightBox, wxID_ANY, _( "None" ) ), 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, 5 );
     dimRow->Add( m_dimPercent, 0, wxALIGN_CENTER_VERTICAL );
-    dimRow->Add( new wxStaticText( highlightBox, wxID_ANY, _( "Invisible" ) ), 0, wxALIGN_CENTER_VERTICAL | wxLEFT,
-                 5 );
+    dimRow->Add( new wxStaticText( highlightBox, wxID_ANY, _( "Invisible" ) ), 0, wxALIGN_CENTER_VERTICAL | wxLEFT, 5 );
     highlightSizer->Add( dimRow, 0, wxLEFT | wxBOTTOM, 25 );
 
     mainSizer->Add( highlightSizer, 0, wxEXPAND | wxALL, 5 );
@@ -82,18 +82,17 @@ PANEL_NAVIGATION_SETTINGS::PANEL_NAVIGATION_SETTINGS( wxWindow* aParent ) :
 
     m_crossSelectDimming = new wxCheckBox( crossBox, wxID_ANY, _( "Dimming" ) );
     m_crossSelectZooming = new wxCheckBox( crossBox, wxID_ANY, _( "Zooming" ) );
-    m_crossSelectReposition = new wxCheckBox( crossBox, wxID_ANY,
-                                              _( "Reposition selected component in PCB (Hotkey: Ctrl+Shift+Y)" ) );
+    m_crossSelectReposition =
+            new wxCheckBox( crossBox, wxID_ANY, _( "Reposition selected component in PCB (Hotkey: Ctrl+Shift+Y)" ) );
     m_crossSelectFocus = new wxCheckBox( crossBox, wxID_ANY, _( "Focus document containing selection if visible" ) );
 
-    for( wxCheckBox* option : { m_crossSelectDimming, m_crossSelectZooming, m_crossSelectReposition,
-                                m_crossSelectFocus } )
+    for( wxCheckBox* option :
+         { m_crossSelectDimming, m_crossSelectZooming, m_crossSelectReposition, m_crossSelectFocus } )
     {
         crossSizer->Add( option, 0, wxLEFT | wxBOTTOM, 25 );
     }
 
-    crossSizer->Add( new wxStaticText( crossBox, wxID_ANY, _( "Objects for cross selection" ) ), 0,
-                     wxLEFT | wxTOP, 5 );
+    crossSizer->Add( new wxStaticText( crossBox, wxID_ANY, _( "Objects for cross selection" ) ), 0, wxLEFT | wxTOP, 5 );
 
     m_kindComponents = new wxCheckBox( crossBox, wxID_ANY, _( "Components" ) );
     m_kindNets = new wxCheckBox( crossBox, wxID_ANY, _( "Nets" ) );
@@ -185,8 +184,8 @@ void PANEL_NAVIGATION_SETTINGS::updateEnabledState()
 
     const bool isCrossSelectOn = m_crossSelect->GetValue();
 
-    for( wxCheckBox* option : { m_crossSelectDimming, m_crossSelectZooming, m_crossSelectReposition,
-                                m_crossSelectFocus, m_kindComponents, m_kindNets, m_kindPins } )
+    for( wxCheckBox* option : { m_crossSelectDimming, m_crossSelectZooming, m_crossSelectReposition, m_crossSelectFocus,
+                                m_kindComponents, m_kindNets, m_kindPins } )
     {
         option->Enable( isCrossSelectOn );
     }

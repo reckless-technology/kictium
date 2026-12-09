@@ -53,17 +53,11 @@ int checkGlError( const std::string& aInfo, const char* aFile, int aLine, bool a
         // all good
         break;
 
-    case GL_INVALID_ENUM:
-        errorMsg = wxString::Format( "Error: %s: invalid enum", aInfo );
-        break;
+    case GL_INVALID_ENUM: errorMsg = wxString::Format( "Error: %s: invalid enum", aInfo ); break;
 
-    case GL_INVALID_VALUE:
-        errorMsg = wxString::Format( "Error: %s: invalid value", aInfo );
-        break;
+    case GL_INVALID_VALUE: errorMsg = wxString::Format( "Error: %s: invalid value", aInfo ); break;
 
-    case GL_INVALID_OPERATION:
-        errorMsg = wxString::Format( "Error: %s: invalid operation", aInfo );
-        break;
+    case GL_INVALID_OPERATION: errorMsg = wxString::Format( "Error: %s: invalid operation", aInfo ); break;
 
     case GL_INVALID_FRAMEBUFFER_OPERATION:
     {
@@ -85,9 +79,7 @@ int checkGlError( const std::string& aInfo, const char* aFile, int aLine, bool a
                 errorMsg = "The framebuffer does not have at least one image attached to it.";
                 break;
 
-            case GL_FRAMEBUFFER_INCOMPLETE_READ_BUFFER:
-                errorMsg = "The framebuffer read buffer is incomplete.";
-                break;
+            case GL_FRAMEBUFFER_INCOMPLETE_READ_BUFFER: errorMsg = "The framebuffer read buffer is incomplete."; break;
 
             case GL_FRAMEBUFFER_UNSUPPORTED:
                 errorMsg = "The combination of internal formats of the attached images violates "
@@ -107,8 +99,7 @@ int checkGlError( const std::string& aInfo, const char* aFile, int aLine, bool a
                 errorMsg = "Framebuffer attachments have different dimensions";
                 break;
 
-            default:
-                errorMsg.Printf( "Unknown incomplete framebuffer error id %X", status );
+            default: errorMsg.Printf( "Unknown incomplete framebuffer error id %X", status );
             }
         }
         else
@@ -118,41 +109,30 @@ int checkGlError( const std::string& aInfo, const char* aFile, int aLine, bool a
     }
     break;
 
-    case GL_OUT_OF_MEMORY:
-        errorMsg = wxString::Format( "Error: %s: out of memory", aInfo );
-        break;
+    case GL_OUT_OF_MEMORY: errorMsg = wxString::Format( "Error: %s: out of memory", aInfo ); break;
 
-    case GL_STACK_UNDERFLOW:
-        errorMsg = wxString::Format( "Error: %s: stack underflow", aInfo );
-        break;
+    case GL_STACK_UNDERFLOW: errorMsg = wxString::Format( "Error: %s: stack underflow", aInfo ); break;
 
-    case GL_STACK_OVERFLOW:
-        errorMsg = wxString::Format( "Error: %s: stack overflow", aInfo );
-        break;
+    case GL_STACK_OVERFLOW: errorMsg = wxString::Format( "Error: %s: stack overflow", aInfo ); break;
 
-    default:
-        errorMsg = wxString::Format( "Error: %s: unknown error", aInfo );
-        break;
+    default: errorMsg = wxString::Format( "Error: %s: unknown error", aInfo ); break;
     }
 
     if( result != GL_NO_ERROR )
     {
         if( aThrow )
         {
-            wxLogTrace( traceGalOpenGlError, wxT( "Throwing exception for glGetError() '%s' "
-                                                  "in file '%s' on line %d." ),
-                        errorMsg,
-                        aFile,
-                        aLine );
+            wxLogTrace( traceGalOpenGlError,
+                        wxT( "Throwing exception for glGetError() '%s' "
+                             "in file '%s' on line %d." ),
+                        errorMsg, aFile, aLine );
 
             throw std::runtime_error( (const char*) errorMsg.char_str() );
         }
         else
         {
-            wxString msg = wxString::Format( wxT( "glGetError() '%s' in file '%s' on line %d." ),
-                                             errorMsg,
-                                             aFile,
-                                             aLine );
+            wxString msg =
+                    wxString::Format( wxT( "glGetError() '%s' in file '%s' on line %d." ), errorMsg, aFile, aLine );
 
             DisplayErrorMessage( nullptr, "OpenGL Error", msg );
         }
@@ -164,23 +144,17 @@ int checkGlError( const std::string& aInfo, const char* aFile, int aLine, bool a
 
 // debugMsgCallback is a callback function for glDebugMessageCallback.
 // It must have the right type ( GLAPIENTRY )
-static void GLAPIENTRY debugMsgCallback( GLenum aSource [[maybe_unused]], GLenum aType [[maybe_unused]], GLuint aId [[maybe_unused]], GLenum aSeverity,
+static void GLAPIENTRY debugMsgCallback( GLenum aSource [[maybe_unused]], GLenum aType [[maybe_unused]],
+                                         GLuint aId [[maybe_unused]], GLenum aSeverity,
                                          GLsizei aLength [[maybe_unused]], const GLchar* aMessage,
                                          const void* aUserParam [[maybe_unused]] )
 {
     switch( aSeverity )
     {
-    case GL_DEBUG_SEVERITY_HIGH:
-        wxLogTrace( traceGalOpenGlError, wxS( "OpenGL ERROR: %s" ), aMessage );
-        break;
-    case GL_DEBUG_SEVERITY_MEDIUM:
-        wxLogTrace( traceGalOpenGlError, wxS( "OpenGL WARNING: %s" ), aMessage );
-        break;
-    case GL_DEBUG_SEVERITY_LOW:
-        wxLogTrace( traceGalOpenGlError, wxS( "OpenGL INFO: %s" ), aMessage );
-        break;
-    case GL_DEBUG_SEVERITY_NOTIFICATION:
-        return;
+    case GL_DEBUG_SEVERITY_HIGH: wxLogTrace( traceGalOpenGlError, wxS( "OpenGL ERROR: %s" ), aMessage ); break;
+    case GL_DEBUG_SEVERITY_MEDIUM: wxLogTrace( traceGalOpenGlError, wxS( "OpenGL WARNING: %s" ), aMessage ); break;
+    case GL_DEBUG_SEVERITY_LOW: wxLogTrace( traceGalOpenGlError, wxS( "OpenGL INFO: %s" ), aMessage ); break;
+    case GL_DEBUG_SEVERITY_NOTIFICATION: return;
     }
 }
 
@@ -239,8 +213,7 @@ size_t queryFreeVideoMemoryBytes()
 }
 
 
-VRAM_RESIZE_STRATEGY chooseResizeStrategy( size_t aFreeVRAM, size_t aOldBytes, size_t aNewBytes,
-                                           double aMarginFrac )
+VRAM_RESIZE_STRATEGY chooseResizeStrategy( size_t aFreeVRAM, size_t aOldBytes, size_t aNewBytes, double aMarginFrac )
 {
     // With no driver information, keep the historical fast path so non-NVIDIA/AMD GPUs are
     // unaffected.

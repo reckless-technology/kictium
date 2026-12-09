@@ -31,7 +31,8 @@
 #include "pns_layerset.h"
 
 
-namespace PNS {
+namespace PNS
+{
 
 class NODE;
 
@@ -44,24 +45,19 @@ class DRAG_ALGO : public ALGO_BASE
 {
 public:
     DRAG_ALGO( ROUTER* aRouter ) :
-        ALGO_BASE( aRouter ),
-        m_world( nullptr )
+            ALGO_BASE( aRouter ),
+            m_world( nullptr )
     {
     }
 
-    ~DRAG_ALGO()
-    {
-    }
+    ~DRAG_ALGO() {}
 
     /**
      * Function SetWorld()
      *
      * Sets the board to work on.
      */
-    virtual void SetWorld( NODE* aWorld )
-    {
-        m_world = aWorld;
-    }
+    virtual void SetWorld( NODE* aWorld ) { m_world = aWorld; }
 
     /**
      * Function Start()
@@ -116,7 +112,7 @@ public:
      */
     virtual const ITEM_SET Traces() = 0;
 
-    virtual void SetMode( PNS::DRAG_MODE aDragMode [[maybe_unused]] ){};
+    virtual void SetMode( PNS::DRAG_MODE aDragMode [[maybe_unused]] ) {};
 
     virtual PNS::DRAG_MODE Mode() const = 0;
 
@@ -125,8 +121,7 @@ public:
     virtual std::vector<PNS::ITEM*> GetLastCommittedLeaderSegments() { return std::vector<PNS::ITEM*>(); };
 
 protected:
-    NODE*   m_world;
-
+    NODE* m_world;
 };
 
 

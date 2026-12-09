@@ -69,7 +69,7 @@ class SEARCH_PANE_TAB : public wxPanel
 {
 public:
     SEARCH_PANE_TAB( const std::shared_ptr<SEARCH_HANDLER>& aHandler, wxWindow* parent, wxWindowID aId = wxID_ANY,
-                     const wxPoint& aLocation = wxDefaultPosition, const wxSize&  aSize = wxDefaultSize );
+                     const wxPoint& aLocation = wxDefaultPosition, const wxSize& aSize = wxDefaultSize );
 
     void Search( wxString& query );
     void Clear();

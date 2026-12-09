@@ -36,8 +36,8 @@ GRID_BUTTON_RENDERER* GRID_BUTTON_RENDERER::Clone() const
 }
 
 
-void GRID_BUTTON_RENDERER::Draw( wxGrid& aGrid, wxGridCellAttr& aAttr, wxDC& aDc,
-                                 const wxRect& aRect, int aRow, int aCol, bool aIsSelected )
+void GRID_BUTTON_RENDERER::Draw( wxGrid& aGrid, wxGridCellAttr& aAttr, wxDC& aDc, const wxRect& aRect, int aRow,
+                                 int aCol, bool aIsSelected )
 {
     // erase background
     wxGridCellRenderer::Draw( aGrid, aAttr, aDc, aRect, aRow, aCol, aIsSelected );
@@ -46,8 +46,9 @@ void GRID_BUTTON_RENDERER::Draw( wxGrid& aGrid, wxGridCellAttr& aAttr, wxDC& aDc
 }
 
 
-wxSize GRID_BUTTON_RENDERER::GetBestSize( wxGrid& aGrid [[maybe_unused]], wxGridCellAttr& aAttr [[maybe_unused]], wxDC& aDc [[maybe_unused]],
-                                          int aRow [[maybe_unused]], int aCol [[maybe_unused]])
+wxSize GRID_BUTTON_RENDERER::GetBestSize( wxGrid& aGrid [[maybe_unused]], wxGridCellAttr& aAttr [[maybe_unused]],
+                                          wxDC& aDc [[maybe_unused]], int aRow [[maybe_unused]],
+                                          int aCol [[maybe_unused]] )
 {
     return m_button.GetSize();
 }
@@ -68,15 +69,15 @@ GRID_BITMAP_BUTTON_RENDERER* GRID_BITMAP_BUTTON_RENDERER::Clone() const
 }
 
 
-void GRID_BITMAP_BUTTON_RENDERER::Draw( wxGrid& aGrid, wxGridCellAttr& aAttr, wxDC& aDc,
-                                        const wxRect& aRect, int aRow, int aCol, bool aIsSelected )
+void GRID_BITMAP_BUTTON_RENDERER::Draw( wxGrid& aGrid, wxGridCellAttr& aAttr, wxDC& aDc, const wxRect& aRect, int aRow,
+                                        int aCol, bool aIsSelected )
 {
     // erase background
     wxGridCellRenderer::Draw( aGrid, aAttr, aDc, aRect, aRow, aCol, aIsSelected );
 
 
     wxBitmap bmp = m_bitmap.GetBitmapFor( &aGrid );
-    wxRect bmpRect( wxPoint( 0, 0 ), m_bitmap.GetPreferredLogicalSizeFor( &aGrid ) );
+    wxRect   bmpRect( wxPoint( 0, 0 ), m_bitmap.GetPreferredLogicalSizeFor( &aGrid ) );
     bmpRect = bmpRect.CenterIn( aRect );
 
     wxRendererNative::Get().DrawPushButton( &aGrid, aDc, bmpRect.Inflate( BUTTON_PADDING ) );
@@ -84,8 +85,9 @@ void GRID_BITMAP_BUTTON_RENDERER::Draw( wxGrid& aGrid, wxGridCellAttr& aAttr, wx
 }
 
 
-wxSize GRID_BITMAP_BUTTON_RENDERER::GetBestSize( wxGrid& aGrid, wxGridCellAttr& aAttr [[maybe_unused]], wxDC& aDc [[maybe_unused]],
-                                                 int aRow [[maybe_unused]], int aCol [[maybe_unused]])
+wxSize GRID_BITMAP_BUTTON_RENDERER::GetBestSize( wxGrid& aGrid, wxGridCellAttr& aAttr [[maybe_unused]],
+                                                 wxDC& aDc [[maybe_unused]], int aRow [[maybe_unused]],
+                                                 int aCol [[maybe_unused]] )
 {
     return m_bitmap.GetPreferredBitmapSizeFor( &aGrid ) + BUTTON_PADDING;
 }

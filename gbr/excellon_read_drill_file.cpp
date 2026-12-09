@@ -45,7 +45,7 @@
  *  T0
  *  M30
  */
- /*
+/*
   * Note there are some variant of tool definition:
   * T1F00S00C0.2 or T1C0.02F00S00 ... Feed Rate and Spindle Speed of Tool 1
   * Feed Rate and Spindle Speed are just skipped because they are not used in a viewer
@@ -58,8 +58,8 @@
  */
 
 
-#include <math/util.h>      // for KiROUND
-#include <trigo.h>          // for RotatePoint
+#include <math/util.h> // for KiROUND
+#include <trigo.h>     // for RotatePoint
 
 #include <gerbview.h>
 #include <gerbview_frame.h>
@@ -86,8 +86,8 @@ static VECTOR2I computeCenter( VECTOR2I aStart, VECTOR2I aEnd, int& aRadius, boo
 {
     VECTOR2I center;
     VECTOR2D end;
-    end.x = double(aEnd.x - aStart.x);
-    end.y = double(aEnd.y - aStart.y);
+    end.x = double( aEnd.x - aStart.x );
+    end.y = double( aEnd.y - aStart.y );
 
     // Be sure circle diameter (aRadius * 2) > dist between aStart and aEnd
     double min_radius = end.EuclideanNorm() / 2;
@@ -110,10 +110,10 @@ static VECTOR2I computeCenter( VECTOR2I aStart, VECTOR2I aEnd, int& aRadius, boo
     EDA_ANGLE seg_angle( end );
     VECTOR2D  h_segm = end;
     RotatePoint( h_segm, seg_angle );
-    double    cX = h_segm.x/2;
-    double    cY1 = sqrt( (double)aRadius*aRadius - cX*cX );
-    double    cY2 = -cY1;
-    VECTOR2D  center1( cX, cY1 );
+    double   cX = h_segm.x / 2;
+    double   cY1 = sqrt( (double) aRadius * aRadius - cX * cX );
+    double   cY2 = -cY1;
+    VECTOR2D center1( cX, cY1 );
     RotatePoint( center1, -seg_angle );
     EDA_ANGLE arc_angle1 = EDA_ANGLE( end - center1 ) - EDA_ANGLE( VECTOR2D( 0.0, 0.0 ) - center1 );
     VECTOR2D  center2( cX, cY2 );
@@ -150,35 +150,21 @@ static VECTOR2I computeCenter( VECTOR2I aStart, VECTOR2I aEnd, int& aRadius, boo
         center.y = KiROUND( center2.y );
     }
 
-    return center+aStart;
+    return center + aStart;
 }
 
 extern int    ReadInt( char*& text, bool aSkipSeparator = true );
 extern double ReadDouble( char*& text, bool aSkipSeparator = true );
 
 // See rs274d.cpp:
-extern void fillFlashedGBRITEM(  GERBER_DRAW_ITEM* aGbrItem,
-                                 APERTURE_T        aAperture,
-                                 int               Dcode_index,
-                                 const VECTOR2I&   aPos,
-                                 VECTOR2I          aSize,
-                                 bool              aLayerNegative );
+extern void fillFlashedGBRITEM( GERBER_DRAW_ITEM* aGbrItem, APERTURE_T aAperture, int Dcode_index, const VECTOR2I& aPos,
+                                VECTOR2I aSize, bool aLayerNegative );
 
-extern void fillLineGBRITEM( GERBER_DRAW_ITEM* aGbrItem,
-                             int Dcode_index,
-                             const VECTOR2I& aStart,
-                             const VECTOR2I& aEnd,
-                             VECTOR2I aPenSize,
-                             bool aLayerNegative );
+extern void fillLineGBRITEM( GERBER_DRAW_ITEM* aGbrItem, int Dcode_index, const VECTOR2I& aStart, const VECTOR2I& aEnd,
+                             VECTOR2I aPenSize, bool aLayerNegative );
 
-extern void fillArcGBRITEM( GERBER_DRAW_ITEM* aGbrItem,
-                            int Dcode_index,
-                            const VECTOR2I& aStart,
-                            const VECTOR2I& aEnd,
-                            const VECTOR2I& aRelCenter,
-                            VECTOR2I aPenSize,
-                            bool aClockwise,
-                            bool aMultiquadrant,
+extern void fillArcGBRITEM( GERBER_DRAW_ITEM* aGbrItem, int Dcode_index, const VECTOR2I& aStart, const VECTOR2I& aEnd,
+                            const VECTOR2I& aRelCenter, VECTOR2I aPenSize, bool aClockwise, bool aMultiquadrant,
                             bool aLayerNegative );
 
 // Gerber X2 files have a file attribute which specify the type of image
@@ -187,71 +173,67 @@ extern void fillArcGBRITEM( GERBER_DRAW_ITEM* aGbrItem,
 // In gerbview, we add this attribute, similar to a Gerber drill file
 static const char file_attribute[] = ".FileFunction,Other,Drill*";
 
-static EXCELLON_CMD excellonHeaderCmdList[] =
-{
-    { "M0",     DRILL_M_END,                 -1 },  // End of Program - No Rewind
-    { "M00",    DRILL_M_END,                 -1 },  // End of Program - No Rewind
-    { "M15",    DRILL_M_TOOL_DOWN,            0 },  // tool down (starting a routed hole)
-    { "M16",    DRILL_M_TOOL_UP,              0 },  // tool up (ending a routed hole)
-    { "M17",    DRILL_M_TOOL_UP,              0 },  // tool up similar to M16 for a viewer
-    { "M30",    DRILL_M_ENDFILE,             -1 },  // End of File (last line of NC drill)
-    { "M47",    DRILL_M_MESSAGE,             -1 },  // Operator Message
-    { "M45",    DRILL_M_LONGMESSAGE,         -1 },  // Long Operator message (use more than one line)
-    { "M48",    DRILL_M_HEADER,               0 },  // beginning of a header
-    { "M95",    DRILL_M_ENDHEADER,            0 },  // End of the header
-    { "METRIC", DRILL_METRIC_HEADER,          1 },
-    { "INCH",   DRILL_IMPERIAL_HEADER,        1 },
-    { "M71",    DRILL_M_METRIC,               1 },
-    { "M72",    DRILL_M_IMPERIAL,             1 },
-    { "M25",    DRILL_M_BEGINPATTERN,         0 },  // Beginning of Pattern
-    { "M01",    DRILL_M_ENDPATTERN,           0 },  // End of Pattern
-    { "M97",    DRILL_M_CANNEDTEXT,          -1 },
-    { "M98",    DRILL_M_CANNEDTEXT,          -1 },
-    { "DETECT", DRILL_DETECT_BROKEN,         -1 },
-    { "ICI",    DRILL_INCREMENTALHEADER,      1 },
-    { "FMAT",   DRILL_FMT,                    1 },  // Use Format command
-    { ";FILE_FORMAT",
-                DRILL_FORMAT_ALTIUM,          1 },  // Use Format command
-    { ";",      DRILL_HEADER_SKIP,            0 },  // Other ; hints that we don't implement
-    { "ATC",    DRILL_AUTOMATIC_TOOL_CHANGE,  0 },
-    { "TCST",   DRILL_TOOL_CHANGE_STOP,       0 },  // Tool Change Stop
-    { "AFS",    DRILL_AUTOMATIC_SPEED,        0 },  // Automatic Feeds and Speeds
-    { "VER",    DRILL_AXIS_VERSION,           1 },  // Selection of X and Y Axis Version
-    { "R",      DRILL_RESET_CMD,             -1 },  // Reset commands
-    { "%",      DRILL_REWIND_STOP,           -1 },  // Rewind stop. End of the header
-    { "/",      DRILL_SKIP,                  -1 },  // Clear Tool Linking. End of the header
+static EXCELLON_CMD excellonHeaderCmdList[] = {
+    { "M0", DRILL_M_END, -1 },          // End of Program - No Rewind
+    { "M00", DRILL_M_END, -1 },         // End of Program - No Rewind
+    { "M15", DRILL_M_TOOL_DOWN, 0 },    // tool down (starting a routed hole)
+    { "M16", DRILL_M_TOOL_UP, 0 },      // tool up (ending a routed hole)
+    { "M17", DRILL_M_TOOL_UP, 0 },      // tool up similar to M16 for a viewer
+    { "M30", DRILL_M_ENDFILE, -1 },     // End of File (last line of NC drill)
+    { "M47", DRILL_M_MESSAGE, -1 },     // Operator Message
+    { "M45", DRILL_M_LONGMESSAGE, -1 }, // Long Operator message (use more than one line)
+    { "M48", DRILL_M_HEADER, 0 },       // beginning of a header
+    { "M95", DRILL_M_ENDHEADER, 0 },    // End of the header
+    { "METRIC", DRILL_METRIC_HEADER, 1 },
+    { "INCH", DRILL_IMPERIAL_HEADER, 1 },
+    { "M71", DRILL_M_METRIC, 1 },
+    { "M72", DRILL_M_IMPERIAL, 1 },
+    { "M25", DRILL_M_BEGINPATTERN, 0 }, // Beginning of Pattern
+    { "M01", DRILL_M_ENDPATTERN, 0 },   // End of Pattern
+    { "M97", DRILL_M_CANNEDTEXT, -1 },
+    { "M98", DRILL_M_CANNEDTEXT, -1 },
+    { "DETECT", DRILL_DETECT_BROKEN, -1 },
+    { "ICI", DRILL_INCREMENTALHEADER, 1 },
+    { "FMAT", DRILL_FMT, 1 },                   // Use Format command
+    { ";FILE_FORMAT", DRILL_FORMAT_ALTIUM, 1 }, // Use Format command
+    { ";", DRILL_HEADER_SKIP, 0 },              // Other ; hints that we don't implement
+    { "ATC", DRILL_AUTOMATIC_TOOL_CHANGE, 0 },
+    { "TCST", DRILL_TOOL_CHANGE_STOP, 0 }, // Tool Change Stop
+    { "AFS", DRILL_AUTOMATIC_SPEED, 0 },   // Automatic Feeds and Speeds
+    { "VER", DRILL_AXIS_VERSION, 1 },      // Selection of X and Y Axis Version
+    { "R", DRILL_RESET_CMD, -1 },          // Reset commands
+    { "%", DRILL_REWIND_STOP, -1 },        // Rewind stop. End of the header
+    { "/", DRILL_SKIP, -1 },               // Clear Tool Linking. End of the header
     // Keep this item after all commands starting by 'T':
-    { "T",      DRILL_TOOL_INFORMATION,       0 },  // Tool Information
-    { "",       DRILL_M_UNKNOWN,              0 }   // last item in list
+    { "T", DRILL_TOOL_INFORMATION, 0 }, // Tool Information
+    { "", DRILL_M_UNKNOWN, 0 }          // last item in list
 };
 
-static EXCELLON_CMD excellonAcceptedIHeaderUnusualCmdList[] =
-{
-    { "G05",    DRILL_G_DRILL_IN_HEADER,      0 }  // Drill Mode, found in header
+static EXCELLON_CMD excellonAcceptedIHeaderUnusualCmdList[] = {
+    { "G05", DRILL_G_DRILL_IN_HEADER, 0 } // Drill Mode, found in header
 };
 
-static EXCELLON_CMD excellon_G_CmdList[] =
-{
-    { "G90", DRILL_G_ABSOLUTE,    0 },  // Absolute Mode
-    { "G91", DRILL_G_INCREMENTAL, 0 },  // Incremental Input Mode
-    { "G90", DRILL_G_ZEROSET,     0 },  // Absolute Mode
-    { "G00", DRILL_G_ROUT,        1 },  // Route Mode
-    { "G05", DRILL_G_DRILL,       0 },  // Drill Mode
-    { "G85", DRILL_G_SLOT,        0 },  // Canned Mode slot (oval holes)
-    { "G01", DRILL_G_LINEARMOVE,  1 },  // Linear (Straight Line) routing Mode
-    { "G02", DRILL_G_CWMOVE,      1 },  // Circular CW Mode
-    { "G03", DRILL_G_CCWMOVE,     1 },  // Circular CCW Mode
-    { "G93", DRILL_G_ZERO_SET,    1 },  // Zero Set (XnnYmm and coordinates origin)
-    { "",    DRILL_G_UNKNOWN,     0 },  // last item in list
+static EXCELLON_CMD excellon_G_CmdList[] = {
+    { "G90", DRILL_G_ABSOLUTE, 0 },    // Absolute Mode
+    { "G91", DRILL_G_INCREMENTAL, 0 }, // Incremental Input Mode
+    { "G90", DRILL_G_ZEROSET, 0 },     // Absolute Mode
+    { "G00", DRILL_G_ROUT, 1 },        // Route Mode
+    { "G05", DRILL_G_DRILL, 0 },       // Drill Mode
+    { "G85", DRILL_G_SLOT, 0 },        // Canned Mode slot (oval holes)
+    { "G01", DRILL_G_LINEARMOVE, 1 },  // Linear (Straight Line) routing Mode
+    { "G02", DRILL_G_CWMOVE, 1 },      // Circular CW Mode
+    { "G03", DRILL_G_CCWMOVE, 1 },     // Circular CCW Mode
+    { "G93", DRILL_G_ZERO_SET, 1 },    // Zero Set (XnnYmm and coordinates origin)
+    { "", DRILL_G_UNKNOWN, 0 },        // last item in list
 };
 
 
 bool GERBVIEW_FRAME::Read_EXCELLON_File( const wxString& aFullFileName )
 {
-    wxString msg;
-    int layerId = GetActiveLayer();      // current layer used in GerbView
+    wxString                msg;
+    int                     layerId = GetActiveLayer(); // current layer used in GerbView
     GERBER_FILE_IMAGE_LIST* images = GetGerberLayout()->GetImagesList();
-    GERBER_FILE_IMAGE* gerber_layer = images->GetGbrImage( layerId );
+    GERBER_FILE_IMAGE*      gerber_layer = images->GetGbrImage( layerId );
 
     // If the active layer contains old gerber or nc drill data, remove it
     if( gerber_layer )
@@ -259,7 +241,7 @@ bool GERBVIEW_FRAME::Read_EXCELLON_File( const wxString& aFullFileName )
 
     std::unique_ptr<EXCELLON_IMAGE> drill_layer_uptr = std::make_unique<EXCELLON_IMAGE>( layerId );
 
-    EXCELLON_DEFAULTS nc_defaults;
+    EXCELLON_DEFAULTS  nc_defaults;
     GERBVIEW_SETTINGS* cfg = static_cast<GERBVIEW_SETTINGS*>( config() );
     cfg->GetExcellonDefaults( nc_defaults );
 
@@ -306,9 +288,9 @@ bool GERBVIEW_FRAME::Read_EXCELLON_File( const wxString& aFullFileName )
 void EXCELLON_IMAGE::ResetDefaultValues()
 {
     GERBER_FILE_IMAGE::ResetDefaultValues();
-    SelectUnits( false, nullptr );      // Default unit = inch
-    m_hasFormat = false;                // will be true if a Altium file containing
-                                        // the nn:mm file format is read
+    SelectUnits( false, nullptr ); // Default unit = inch
+    m_hasFormat = false;           // will be true if a Altium file containing
+                                   // the nn:mm file format is read
 
     // Files using non decimal can use No Trailing zeros or No leading Zeros
     // Unfortunately, the identifier (INCH,TZ or INCH,LZ for instance) is not
@@ -463,7 +445,7 @@ bool EXCELLON_IMAGE::TestFileIsExcellon( const wxString& aFullFileName )
  *   integer 2.4 format in imperial units,
  *   integer 3.2 or 3.3 format (metric units).
  */
-bool EXCELLON_IMAGE::LoadFile( const wxString & aFullFileName, EXCELLON_DEFAULTS* aDefaults )
+bool EXCELLON_IMAGE::LoadFile( const wxString& aFullFileName, EXCELLON_DEFAULTS* aDefaults )
 {
     // Set the default parameter values:
     ResetDefaultValues();
@@ -507,11 +489,9 @@ bool EXCELLON_IMAGE::LoadFile( const wxString & aFullFileName, EXCELLON_DEFAULTS
             switch( *text )
             {
             case ';':
-            case 'M':
-                Execute_HEADER_And_M_Command( text );
-                break;
+            case 'M': Execute_HEADER_And_M_Command( text ); break;
 
-            case 'G':       // Line type Gxx : command
+            case 'G': // Line type Gxx : command
                 Execute_EXCELLON_G_Command( text );
                 break;
 
@@ -520,39 +500,38 @@ bool EXCELLON_IMAGE::LoadFile( const wxString & aFullFileName, EXCELLON_DEFAULTS
                 break;
 
             case 'X':
-            case 'Y':               // command like X12550Y19250
-                Execute_Drill_Command(text);
+            case 'Y': // command like X12550Y19250
+                Execute_Drill_Command( text );
                 break;
 
             case 'I':
-            case 'J':               /* Auxiliary Move command */
+            case 'J': /* Auxiliary Move command */
                 m_IJPos = ReadIJCoord( text );
-                if( *text == '*' )  // command like X35142Y15945J504
+                if( *text == '*' ) // command like X35142Y15945J504
                 {
-                    Execute_Drill_Command( text);
+                    Execute_Drill_Command( text );
                 }
                 break;
 
-            case 'T':               // Select Tool command (can also create
-                                    // the tool with an embedded definition)
+            case 'T': // Select Tool command (can also create
+                      // the tool with an embedded definition)
                 Select_Tool( text );
                 break;
 
-            case '%':
-                break;
+            case '%': break;
 
             default:
                 msg.Printf( wxT( "Unexpected symbol 0x%2.2X &lt;%c&gt;" ), *text, *text );
                 AddMessageToList( msg );
                 break;
-            }   // End switch
+            } // End switch
         }
     }
 
     // Add our file attribute, to identify the drill file
     X2_ATTRIBUTE dummy;
-    char* text = (char*)file_attribute;
-    int dummyline = 0;
+    char*        text = (char*) file_attribute;
+    int          dummyline = 0;
     dummy.ParseAttribCmd( nullptr, nullptr, 0, text, dummyline );
     delete m_FileFunction;
     m_FileFunction = new X2_ATTRIBUTE_FILEFUNCTION( dummy );
@@ -569,17 +548,17 @@ bool EXCELLON_IMAGE::Execute_HEADER_And_M_Command( char*& text )
     wxString      msg;
 
     // Search command in list
-    for( unsigned ii = 0; ; ii++ )
+    for( unsigned ii = 0;; ii++ )
     {
         EXCELLON_CMD* candidate = &excellonHeaderCmdList[ii];
-        int len = candidate->m_Name.size();
+        int           len = candidate->m_Name.size();
 
-        if( len == 0 )                                                  // End of list reached
+        if( len == 0 ) // End of list reached
             break;
 
-        if( candidate->m_Name.compare( 0, len, text, len ) == 0 )       // found.
+        if( candidate->m_Name.compare( 0, len, text, len ) == 0 ) // found.
         {
-            cmd   = candidate;
+            cmd = candidate;
             text += len;
             break;
         }
@@ -588,18 +567,17 @@ bool EXCELLON_IMAGE::Execute_HEADER_And_M_Command( char*& text )
     // Commang not found: if parsing the header, looks for accepted ususual command in header
     if( !cmd && m_State == EXCELLON_IMAGE::READ_HEADER_STATE )
     {
-
-        for( unsigned ii = 0; ; ii++ )
+        for( unsigned ii = 0;; ii++ )
         {
             EXCELLON_CMD* candidate = &excellonAcceptedIHeaderUnusualCmdList[ii];
-            int len = candidate->m_Name.size();
+            int           len = candidate->m_Name.size();
 
-            if( len == 0 )                                                  // End of list reached
+            if( len == 0 ) // End of list reached
                 break;
 
-            if( candidate->m_Name.compare( 0, len, text, len ) == 0 )       // found.
+            if( candidate->m_Name.compare( 0, len, text, len ) == 0 ) // found.
             {
-                cmd   = candidate;
+                cmd = candidate;
                 text += len;
                 break;
             }
@@ -621,8 +599,7 @@ bool EXCELLON_IMAGE::Execute_HEADER_And_M_Command( char*& text )
     switch( cmd->m_Code )
     {
     case DRILL_SKIP:
-    case DRILL_M_UNKNOWN:
-        break;
+    case DRILL_M_UNKNOWN: break;
 
     case DRILL_M_END:
     case DRILL_M_ENDFILE:
@@ -632,44 +609,33 @@ bool EXCELLON_IMAGE::Execute_HEADER_And_M_Command( char*& text )
 
         break;
 
-    case DRILL_G_DRILL_IN_HEADER:  // unusual in a header but can be found inside header
+    case DRILL_G_DRILL_IN_HEADER: // unusual in a header but can be found inside header
         m_SlotOn = false;
         m_RouteModeOn = false;
         m_RoutePositions.clear();
         m_LastArcDataType = ARC_INFO_TYPE_NONE;
         break;
 
-    case DRILL_M_MESSAGE:
-        break;
+    case DRILL_M_MESSAGE: break;
 
-    case DRILL_M_LONGMESSAGE:
-        break;
+    case DRILL_M_LONGMESSAGE: break;
 
-    case DRILL_M_HEADER:
-        m_State = READ_HEADER_STATE;
-        break;
+    case DRILL_M_HEADER: m_State = READ_HEADER_STATE; break;
 
-    case DRILL_M_ENDHEADER:
+    case DRILL_M_ENDHEADER: m_State = READ_PROGRAM_STATE; break;
+
+    case DRILL_REWIND_STOP: // End of header. No action in a viewer
         m_State = READ_PROGRAM_STATE;
         break;
 
-    case DRILL_REWIND_STOP:         // End of header. No action in a viewer
-        m_State = READ_PROGRAM_STATE;
-        break;
+    case DRILL_FORMAT_ALTIUM: readFileFormat( text ); break;
 
-    case DRILL_FORMAT_ALTIUM:
-        readFileFormat( text );
-        break;
+    case DRILL_HEADER_SKIP: break;
 
-    case DRILL_HEADER_SKIP:
-        break;
+    case DRILL_M_METRIC: SelectUnits( true, nullptr ); break;
 
-    case DRILL_M_METRIC:
-        SelectUnits( true, nullptr );
-        break;
-
-    case DRILL_IMPERIAL_HEADER:  // command like INCH,TZ or INCH,LZ
-    case DRILL_METRIC_HEADER:    // command like METRIC,TZ or METRIC,LZ
+    case DRILL_IMPERIAL_HEADER: // command like INCH,TZ or INCH,LZ
+    case DRILL_METRIC_HEADER:   // command like METRIC,TZ or METRIC,LZ
         SelectUnits( cmd->m_Code == DRILL_METRIC_HEADER ? true : false, nullptr );
 
         if( *text != ',' )
@@ -679,27 +645,22 @@ bool EXCELLON_IMAGE::Execute_HEADER_And_M_Command( char*& text )
             break;
         }
 
-        text++;     // skip separator
+        text++; // skip separator
         if( *text == 'T' )
             m_NoTrailingZeros = false;
         else
             m_NoTrailingZeros = true;
         break;
 
-    case DRILL_M_BEGINPATTERN:
-        break;
+    case DRILL_M_BEGINPATTERN: break;
 
-    case DRILL_M_ENDPATTERN:
-        break;
+    case DRILL_M_ENDPATTERN: break;
 
-    case DRILL_M_CANNEDTEXT:
-        break;
+    case DRILL_M_CANNEDTEXT: break;
 
-    case DRILL_M_TIPCHECK:
-        break;
+    case DRILL_M_TIPCHECK: break;
 
-    case DRILL_DETECT_BROKEN:
-        break;
+    case DRILL_DETECT_BROKEN: break;
 
     case DRILL_INCREMENTALHEADER:
         if( *text != ',' )
@@ -707,7 +668,7 @@ bool EXCELLON_IMAGE::Execute_HEADER_And_M_Command( char*& text )
             AddMessageToList( wxT( "ICI command has no parameter" ) );
             break;
         }
-        text++;     // skip separator
+        text++; // skip separator
         // Parameter should be ON or OFF
         if( strncasecmp( text, "OFF", 3 ) == 0 )
             m_Relative = false;
@@ -717,36 +678,28 @@ bool EXCELLON_IMAGE::Execute_HEADER_And_M_Command( char*& text )
             AddMessageToList( wxT( "ICI command has incorrect parameter" ) );
         break;
 
-    case DRILL_TOOL_CHANGE_STOP:
-        break;
+    case DRILL_TOOL_CHANGE_STOP: break;
 
-    case DRILL_AUTOMATIC_SPEED:
-        break;
+    case DRILL_AUTOMATIC_SPEED: break;
 
-    case DRILL_AXIS_VERSION:
-        break;
+    case DRILL_AXIS_VERSION: break;
 
-    case DRILL_RESET_CMD:
-        break;
+    case DRILL_RESET_CMD: break;
 
-    case DRILL_AUTOMATIC_TOOL_CHANGE:
-        break;
+    case DRILL_AUTOMATIC_TOOL_CHANGE: break;
 
-    case DRILL_FMT:
-        break;
+    case DRILL_FMT: break;
 
-    case DRILL_TOOL_INFORMATION:
-        readToolInformation( text );
-        break;
+    case DRILL_TOOL_INFORMATION: readToolInformation( text ); break;
 
-    case DRILL_M_TOOL_DOWN:      // tool down (starting a routed hole or polyline)
+    case DRILL_M_TOOL_DOWN: // tool down (starting a routed hole or polyline)
         // Only the last position is useful:
         if( m_RoutePositions.size() > 1 )
             m_RoutePositions.erase( m_RoutePositions.begin(), m_RoutePositions.begin() + m_RoutePositions.size() - 1 );
 
         break;
 
-    case DRILL_M_TOOL_UP:        // tool up (ending a routed polyline)
+    case DRILL_M_TOOL_UP: // tool up (ending a routed polyline)
         FinishRouteCommand();
         break;
     }
@@ -803,7 +756,7 @@ bool EXCELLON_IMAGE::readToolInformation( char*& aText )
     // Read a tool definition like T1C0.02 or T1F00S00C0.02 or T1C0.02F00S00
     // and enter the TCODE param in list (using the D_CODE param management, which
     // is similar to TCODE params.
-    if( *aText == 'T' )     // This is the beginning of the definition
+    if( *aText == 'T' ) // This is the beginning of the definition
         aText++;
 
     // Read tool number:
@@ -817,12 +770,10 @@ bool EXCELLON_IMAGE::readToolInformation( char*& aText )
     }
 
     // Read tool shape
-    if( ! *aText )
-        AddMessageToList( wxString:: Format(
-                       _( "Tool definition shape not found" ) ) );
+    if( !*aText )
+        AddMessageToList( wxString::Format( _( "Tool definition shape not found" ) ) );
     else if( *aText != 'C' )
-        AddMessageToList( wxString:: Format(
-                       _( "Tool definition '%c' not supported" ), *aText ) );
+        AddMessageToList( wxString::Format( _( "Tool definition '%c' not supported" ), *aText ) );
     if( *aText )
         aText++;
 
@@ -845,7 +796,7 @@ bool EXCELLON_IMAGE::readToolInformation( char*& aText )
 
     dcode->m_Size.x = dcode->m_Size.y = KiROUND( dprm * conv_scale );
     dcode->m_ApertType = APT_CIRCLE;
-    dcode->m_Defined  = true;
+    dcode->m_Defined = true;
 
     return true;
 }
@@ -853,8 +804,8 @@ bool EXCELLON_IMAGE::readToolInformation( char*& aText )
 
 bool EXCELLON_IMAGE::Execute_Drill_Command( char*& text )
 {
-    D_CODE*  tool;
-    GERBER_DRAW_ITEM * gbritem;
+    D_CODE*           tool;
+    GERBER_DRAW_ITEM* gbritem;
 
     while( true )
     {
@@ -869,17 +820,17 @@ bool EXCELLON_IMAGE::Execute_Drill_Command( char*& text )
 
             break;
 
-        case 'G':  // G85 is found here for oval holes
+        case 'G': // G85 is found here for oval holes
             m_PreviousPos = m_CurrentPos;
             Execute_EXCELLON_G_Command( text );
             break;
 
-        case 0:     // E.O.L: execute command
+        case 0: // E.O.L: execute command
             if( m_RouteModeOn )
             {
                 // We are in routing mode, and this is an intermediate point.
                 // So just store it
-                int rmode = 0;  // linear routing.
+                int rmode = 0; // linear routing.
 
                 if( m_Iterpolation == GERB_INTERPOL_ARC_NEG )
                     rmode = ROUTE_CW;
@@ -911,7 +862,7 @@ bool EXCELLON_IMAGE::Execute_Drill_Command( char*& text )
             gbritem = new GERBER_DRAW_ITEM( this );
             AddItemToList( gbritem );
 
-            if( m_SlotOn )  // Oblong hole
+            if( m_SlotOn ) // Oblong hole
             {
                 fillLineGBRITEM( gbritem, tool->m_Num_Dcode, m_PreviousPos, m_CurrentPos, tool->m_Size, false );
                 // the hole is made: reset the slot on command (G85)
@@ -920,8 +871,7 @@ bool EXCELLON_IMAGE::Execute_Drill_Command( char*& text )
             }
             else
             {
-                fillFlashedGBRITEM( gbritem, tool->m_ApertType, tool->m_Num_Dcode, m_CurrentPos, tool->m_Size,
-                                    false );
+                fillFlashedGBRITEM( gbritem, tool->m_ApertType, tool->m_Num_Dcode, m_CurrentPos, tool->m_Size, false );
             }
 
             StepAndRepeatItem( *gbritem );
@@ -929,9 +879,7 @@ bool EXCELLON_IMAGE::Execute_Drill_Command( char*& text )
             return true;
             break;
 
-        default:
-            text++;
-            break;
+        default: text++; break;
         }
     }
 
@@ -986,15 +934,15 @@ bool EXCELLON_IMAGE::Select_Tool( char*& text )
     // Because some drill file have an embedded TCODE definition (like T1C.008F0S0)
     // in tool selection command, if the tool is not defined in list,
     // and the definition is embedded, it will be entered in list
-    char * startline = text;    // the tool id starts here.
-    int tool_id = CodeNumber( text );
+    char* startline = text; // the tool id starts here.
+    int   tool_id = CodeNumber( text );
 
     // T0 is legal, but is not a selection tool. it is a special command
     if( tool_id >= 0 )
     {
-        int dcode_id = tool_id + FIRST_DCODE;     // Remember: dcodes are >= FIRST_DCODE
+        int dcode_id = tool_id + FIRST_DCODE; // Remember: dcodes are >= FIRST_DCODE
 
-        if( !D_CODE::IsValidDcodeValue(dcode_id ) )
+        if( !D_CODE::IsValidDcodeValue( dcode_id ) )
             dcode_id = LAST_DCODE;
 
         m_Current_Tool = dcode_id;
@@ -1003,7 +951,7 @@ bool EXCELLON_IMAGE::Select_Tool( char*& text )
         // if the tool does not exist, and the definition is embedded, create this tool
         if( currDcode == nullptr && tool_id > 0 )
         {
-            text = startline;   // text starts at the beginning of the command
+            text = startline; // text starts at the beginning of the command
             readToolInformation( text );
             currDcode = GetDCODE( dcode_id );
         }
@@ -1025,24 +973,24 @@ bool EXCELLON_IMAGE::Select_Tool( char*& text )
 
 bool EXCELLON_IMAGE::Execute_EXCELLON_G_Command( char*& text )
 {
-    EXCELLON_CMD* cmd     = nullptr;
+    EXCELLON_CMD* cmd = nullptr;
     bool          success = false;
     int           id = DRILL_G_UNKNOWN;
 
     // Search command in list
     EXCELLON_CMD* candidate;
-    char * gcmd = text;         // gcmd points the G command, for error messages.
+    char*         gcmd = text; // gcmd points the G command, for error messages.
 
-    for( unsigned ii = 0; ; ii++ )
+    for( unsigned ii = 0;; ii++ )
     {
         candidate = &excellon_G_CmdList[ii];
         int len = candidate->m_Name.size();
-        if( len == 0 )                                                  // End of list reached
+        if( len == 0 ) // End of list reached
             break;
-        if( candidate->m_Name.compare( 0, len, text, len ) == 0 )       // found.
+        if( candidate->m_Name.compare( 0, len, text, len ) == 0 ) // found.
         {
-            cmd     = candidate;
-            text   += len;
+            cmd = candidate;
+            text += len;
             success = true;
             id = cmd->m_Code;
             break;
@@ -1081,9 +1029,7 @@ bool EXCELLON_IMAGE::Execute_EXCELLON_G_Command( char*& text )
         m_LastArcDataType = ARC_INFO_TYPE_NONE;
         break;
 
-    case DRILL_G_SLOT:
-        m_SlotOn = true;
-        break;
+    case DRILL_G_SLOT: m_SlotOn = true; break;
 
     case DRILL_G_LINEARMOVE:
         m_LastArcDataType = ARC_INFO_TYPE_NONE;
@@ -1121,16 +1067,16 @@ bool EXCELLON_IMAGE::Execute_EXCELLON_G_Command( char*& text )
         break;
 
     case DRILL_G_ABSOLUTE:
-        m_Relative = false;         // false = absolute coord
+        m_Relative = false; // false = absolute coord
         break;
 
     case DRILL_G_INCREMENTAL:
-        m_Relative = true;          // true = relative coord
+        m_Relative = true; // true = relative coord
         break;
 
     case DRILL_G_UNKNOWN:
     default:
-        AddMessageToList( wxString::Format( _( "Unknown Excellon G Code: &lt;%s&gt;" ), From_UTF8(gcmd) ) );
+        AddMessageToList( wxString::Format( _( "Unknown Excellon G Code: &lt;%s&gt;" ), From_UTF8( gcmd ) ) );
 
         while( *text )
             text++;
@@ -1168,8 +1114,7 @@ void EXCELLON_IMAGE::SelectUnits( bool aMetric, EXCELLON_DEFAULTS* aDefaults )
                 // number of digits in mantissa
                 m_FmtScale.x = m_FmtScale.y = aDefaults->m_MmMantissaLen;
                 // number of digits (mantissa+integer)
-                m_FmtLen.x = m_FmtLen.y = aDefaults->m_MmIntegerLen
-                                          + aDefaults->m_MmMantissaLen;
+                m_FmtLen.x = m_FmtLen.y = aDefaults->m_MmIntegerLen + aDefaults->m_MmMantissaLen;
             }
             else
             {
@@ -1187,8 +1132,7 @@ void EXCELLON_IMAGE::SelectUnits( bool aMetric, EXCELLON_DEFAULTS* aDefaults )
             if( aDefaults )
             {
                 m_FmtScale.x = m_FmtScale.y = aDefaults->m_InchMantissaLen;
-                m_FmtLen.x = m_FmtLen.y = aDefaults->m_InchIntegerLen
-                                          + aDefaults->m_InchMantissaLen;
+                m_FmtLen.x = m_FmtLen.y = aDefaults->m_InchIntegerLen + aDefaults->m_InchMantissaLen;
             }
             else
             {
@@ -1220,29 +1164,26 @@ void EXCELLON_IMAGE::FinishRouteCommand()
     {
         GERBER_DRAW_ITEM* gbritem = new GERBER_DRAW_ITEM( this );
 
-        if( m_RoutePositions[ii].m_rmode == 0 )     // linear routing
+        if( m_RoutePositions[ii].m_rmode == 0 ) // linear routing
         {
-        fillLineGBRITEM( gbritem, tool->m_Num_Dcode,
-                        m_RoutePositions[ii-1].GetPos(), m_RoutePositions[ii].GetPos(),
-                        tool->m_Size, false );
+            fillLineGBRITEM( gbritem, tool->m_Num_Dcode, m_RoutePositions[ii - 1].GetPos(),
+                             m_RoutePositions[ii].GetPos(), tool->m_Size, false );
         }
-        else    // circular (cw or ccw) routing
+        else // circular (cw or ccw) routing
         {
-        bool rot_ccw = m_RoutePositions[ii].m_rmode == ROUTE_CW;
-        int radius = m_RoutePositions[ii].m_radius; // Can be adjusted by computeCenter.
-        VECTOR2I center;
+            bool     rot_ccw = m_RoutePositions[ii].m_rmode == ROUTE_CW;
+            int      radius = m_RoutePositions[ii].m_radius; // Can be adjusted by computeCenter.
+            VECTOR2I center;
 
-        if( m_RoutePositions[ii].m_arc_type_info == ARC_INFO_TYPE_CENTER )
-            center = VECTOR2I( m_RoutePositions[ii].m_cx, m_RoutePositions[ii].m_cy );
-        else
-            center = computeCenter( m_RoutePositions[ii-1].GetPos(),
-                                    m_RoutePositions[ii].GetPos(), radius, rot_ccw );
+            if( m_RoutePositions[ii].m_arc_type_info == ARC_INFO_TYPE_CENTER )
+                center = VECTOR2I( m_RoutePositions[ii].m_cx, m_RoutePositions[ii].m_cy );
+            else
+                center = computeCenter( m_RoutePositions[ii - 1].GetPos(), m_RoutePositions[ii].GetPos(), radius,
+                                        rot_ccw );
 
-        fillArcGBRITEM( gbritem, tool->m_Num_Dcode,
-                         m_RoutePositions[ii-1].GetPos(), m_RoutePositions[ii].GetPos(),
-                         center - m_RoutePositions[ii-1].GetPos(),
-                         tool->m_Size, not rot_ccw , true,
-                         false );
+            fillArcGBRITEM( gbritem, tool->m_Num_Dcode, m_RoutePositions[ii - 1].GetPos(),
+                            m_RoutePositions[ii].GetPos(), center - m_RoutePositions[ii - 1].GetPos(), tool->m_Size,
+                            not rot_ccw, true, false );
         }
 
         AddItemToList( gbritem );

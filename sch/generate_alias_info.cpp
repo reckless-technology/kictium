@@ -26,24 +26,21 @@
 #include <libraries/symbol_library_adapter.h>
 #include <wx/log.h>
 
-static const wxString DescriptionFormat = wxS(
-    "<b>__NAME__</b>"
-    "__ALIASOF__"
-    "__DESC__"
-    "__KEY__"
-    "<hr><table border=0>"
-    "__FIELDS__"
-    "</table>" );
+static const wxString DescriptionFormat = wxS( "<b>__NAME__</b>"
+                                               "__ALIASOF__"
+                                               "__DESC__"
+                                               "__KEY__"
+                                               "<hr><table border=0>"
+                                               "__FIELDS__"
+                                               "</table>" );
 
-static const wxString AliasOfFormat =   wxS( "<br><i>" ) + _( "Derived from" ) +
-                                        wxS( " %s (%s)</i>" );
-static const wxString DescFormat =      wxS( "<br>%s" );
-static const wxString KeywordsFormat =  wxS( "<br>" ) + _( "Keywords" ) + wxS( ": %s" );
-static const wxString FieldFormat = wxS(
-    "<tr>"
-    "   <td><b>__NAME__</b></td>"
-    "   <td>__VALUE__</td>"
-    "</tr>" );
+static const wxString AliasOfFormat = wxS( "<br><i>" ) + _( "Derived from" ) + wxS( " %s (%s)</i>" );
+static const wxString DescFormat = wxS( "<br>%s" );
+static const wxString KeywordsFormat = wxS( "<br>" ) + _( "Keywords" ) + wxS( ": %s" );
+static const wxString FieldFormat = wxS( "<tr>"
+                                         "   <td><b>__NAME__</b></td>"
+                                         "   <td>__VALUE__</td>"
+                                         "</tr>" );
 static const wxString LinkFormat = wxS( "<a href=\"__HREF__\">__TEXT__</a>" );
 
 
@@ -56,7 +53,8 @@ public:
             m_lib_id( aLibId ),
             m_symbol( nullptr ),
             m_unit( aUnit )
-    { }
+    {
+    }
 
     FOOTPRINT_INFO_GENERATOR( const LIB_SYMBOL* aSymbol, int aUnit ) :
             m_html( DescriptionFormat ),
@@ -64,7 +62,8 @@ public:
             m_lib_id( aSymbol ? aSymbol->GetLibId() : LIB_ID() ),
             m_symbol( aSymbol ),
             m_unit( aUnit )
-    { }
+    {
+    }
 
     /**
      * Generate the HTML internally.
@@ -92,9 +91,7 @@ public:
         catch( const IO_ERROR& ioe )
         {
             wxLogError( _( "Error loading symbol %s from library '%s'." ) + wxS( "\n%s" ),
-                        m_lib_id.GetLibItemName().wx_str(),
-                        m_lib_id.GetLibNickname().wx_str(),
-                        ioe.What() );
+                        m_lib_id.GetLibItemName().wx_str(), m_lib_id.GetLibNickname().wx_str(), ioe.What() );
             ClearPlaceholders();
             return;
         }
@@ -108,10 +105,7 @@ public:
     /**
      * Return the generated HTML.
      */
-    wxString GetHtml() const
-    {
-        return m_html;
-    }
+    wxString GetHtml() const { return m_html; }
 
 protected:
     void fillFromSymbol()
@@ -123,10 +117,7 @@ protected:
         SetHtmlFieldTable();
     }
 
-    void SetHtmlName()
-    {
-        m_html.Replace( wxS( "__NAME__" ), EscapeHTML( UnescapeString( m_symbol->GetName() ) ) );
-    }
+    void SetHtmlName() { m_html.Replace( wxS( "__NAME__" ), EscapeHTML( UnescapeString( m_symbol->GetName() ) ) ); }
 
     void SetHtmlAliasOf()
     {
@@ -139,7 +130,7 @@ protected:
             wxString root_name = _( "Unknown" );
             wxString root_desc = wxS( "" );
 
-            std::shared_ptr< LIB_SYMBOL > parent = m_symbol->GetParent().lock();
+            std::shared_ptr<LIB_SYMBOL> parent = m_symbol->GetParent().lock();
 
             if( parent )
             {
@@ -147,9 +138,9 @@ protected:
                 root_desc = parent->GetDesc();
             }
 
-            m_html.Replace( wxS( "__ALIASOF__" ), wxString::Format( AliasOfFormat,
-                                                                    EscapeHTML( UnescapeString( root_name ) ),
-                                                                    EscapeHTML( root_desc ) ) );
+            m_html.Replace( wxS( "__ALIASOF__" ),
+                            wxString::Format( AliasOfFormat, EscapeHTML( UnescapeString( root_name ) ),
+                                              EscapeHTML( root_desc ) ) );
         }
     }
 
@@ -249,7 +240,7 @@ protected:
 
         m_symbol->GetFields( fields );
 
-        for( const SCH_FIELD* field: fields )
+        for( const SCH_FIELD* field : fields )
             fieldtable += GetHtmlFieldRow( *field );
 
         if( m_symbol->IsDerived() )
@@ -286,11 +277,11 @@ protected:
     }
 
 private:
-    wxString                        m_html;
+    wxString                m_html;
     SYMBOL_LIBRARY_ADAPTER* m_libs;
-    LIB_ID const                    m_lib_id;
-    const LIB_SYMBOL*               m_symbol;
-    int                             m_unit;
+    LIB_ID const            m_lib_id;
+    const LIB_SYMBOL*       m_symbol;
+    int                     m_unit;
 };
 
 

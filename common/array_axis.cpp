@@ -52,14 +52,10 @@ const wxString& ARRAY_AXIS::GetAlphabet() const
     switch( m_type )
     {
     default:
-    case NUMBERING_NUMERIC:
-        return alphaNumeric;
-    case NUMBERING_HEX:
-        return alphaHex;
-    case NUMBERING_ALPHA_NO_IOSQXZ:
-        return alphaNoIOSQXZ;
-    case NUMBERING_ALPHA_FULL:
-        return alphaFull;
+    case NUMBERING_NUMERIC: return alphaNumeric;
+    case NUMBERING_HEX: return alphaHex;
+    case NUMBERING_ALPHA_NO_IOSQXZ: return alphaNoIOSQXZ;
+    case NUMBERING_ALPHA_FULL: return alphaFull;
     }
 }
 

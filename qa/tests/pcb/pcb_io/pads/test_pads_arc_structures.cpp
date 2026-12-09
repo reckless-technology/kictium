@@ -49,7 +49,7 @@ BOOST_AUTO_TEST_CASE( ArcPoint_LineConstruction )
 
 BOOST_AUTO_TEST_CASE( ArcPoint_ArcConstruction )
 {
-    ARC arc{ 50.0, 50.0, 25.0, 0.0, 180.0 };
+    ARC       arc{ 50.0, 50.0, 25.0, 0.0, 180.0 };
     ARC_POINT pt( 75.0, 50.0, arc );
 
     BOOST_CHECK_EQUAL( pt.x, 75.0 );
@@ -99,8 +99,8 @@ BOOST_AUTO_TEST_CASE( Arc_FromBoundingBox )
     // This represents arc from (0,0), center at (0,0), radius 50, 90deg start, -90deg delta
     double bboxMinX = -50.0, bboxMinY = -50.0;
     double bboxMaxX = 50.0, bboxMaxY = 50.0;
-    int startAngleTenths = 900;   // 90.0 degrees
-    int deltaAngleTenths = -900;  // -90.0 degrees (clockwise)
+    int    startAngleTenths = 900;  // 90.0 degrees
+    int    deltaAngleTenths = -900; // -90.0 degrees (clockwise)
 
     double cx = ( bboxMinX + bboxMaxX ) / 2.0;
     double cy = ( bboxMinY + bboxMaxY ) / 2.0;
@@ -136,16 +136,16 @@ BOOST_AUTO_TEST_CASE( Arc_FromBoundingBox_OffCenter )
 BOOST_AUTO_TEST_CASE( ArcPoint_ParseFromStream )
 {
     // Simulate parsing a PADS arc line: "0 0 900 -900 -50 -50 50 50"
-    std::string line = "0 0 900 -900 -50 -50 50 50";
+    std::string        line = "0 0 900 -900 -50 -50 50 50";
     std::istringstream iss( line );
 
     double dx, dy;
-    int startAngleTenths, deltaAngleTenths;
+    int    startAngleTenths, deltaAngleTenths;
     double bboxMinX, bboxMinY, bboxMaxX, bboxMaxY;
 
     iss >> dx >> dy;
-    bool hasArc = static_cast<bool>( iss >> startAngleTenths >> deltaAngleTenths
-                                          >> bboxMinX >> bboxMinY >> bboxMaxX >> bboxMaxY );
+    bool hasArc = static_cast<bool>( iss >> startAngleTenths >> deltaAngleTenths >> bboxMinX >> bboxMinY >> bboxMaxX
+                                     >> bboxMaxY );
 
     BOOST_CHECK( hasArc );
     BOOST_CHECK_EQUAL( startAngleTenths, 900 );
@@ -156,16 +156,16 @@ BOOST_AUTO_TEST_CASE( ArcPoint_ParseFromStream )
 BOOST_AUTO_TEST_CASE( ArcPoint_ParseFromStream_NoArc )
 {
     // Simulate parsing a simple PADS line point: "100 200"
-    std::string line = "100 200";
+    std::string        line = "100 200";
     std::istringstream iss( line );
 
     double dx, dy;
-    int startAngleTenths, deltaAngleTenths;
+    int    startAngleTenths, deltaAngleTenths;
     double bboxMinX, bboxMinY, bboxMaxX, bboxMaxY;
 
     iss >> dx >> dy;
-    bool hasArc = static_cast<bool>( iss >> startAngleTenths >> deltaAngleTenths
-                                          >> bboxMinX >> bboxMinY >> bboxMaxX >> bboxMaxY );
+    bool hasArc = static_cast<bool>( iss >> startAngleTenths >> deltaAngleTenths >> bboxMinX >> bboxMinY >> bboxMaxX
+                                     >> bboxMaxY );
 
     BOOST_CHECK( !hasArc );
     BOOST_CHECK_CLOSE( dx, 100.0, 0.001 );

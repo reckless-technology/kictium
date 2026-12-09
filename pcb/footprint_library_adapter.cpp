@@ -71,10 +71,10 @@ wxString FOOTPRINT_LIBRARY_ADAPTER::GlobalPathEnvVariableName()
 
 void FOOTPRINT_LIBRARY_ADAPTER::enumerateLibrary( LIB_DATA* aLib, const wxString& aUri )
 {
-    wxArrayString namesAS;
+    wxArrayString               namesAS;
     std::map<std::string, UTF8> options = aLib->row->GetOptionsMap();
-    PCB_IO* plugin = pcbplugin( aLib );
-    wxString nickname = aLib->row->Nickname();
+    PCB_IO*                     plugin = pcbplugin( aLib );
+    wxString                    nickname = aLib->row->Nickname();
 
     long long timestamp = plugin->GetLibraryTimestamp( aUri );
 
@@ -119,8 +119,7 @@ void FOOTPRINT_LIBRARY_ADAPTER::enumerateLibrary( LIB_DATA* aLib, const wxString
         }
         catch( IO_ERROR& e )
         {
-            wxLogTrace( traceLibraries, "FP: %s:%s enumeration error: %s",
-                        nickname, footprintName, e.What() );
+            wxLogTrace( traceLibraries, "FP: %s:%s enumeration error: %s", nickname, footprintName, e.What() );
         }
     }
 
@@ -163,12 +162,12 @@ std::optional<LIB_STATUS> FOOTPRINT_LIBRARY_ADAPTER::LoadOne( const wxString& ni
     if( result.has_value() )
         return LoadOne( *result );
 
-    return LIB_STATUS{ .load_status = LOAD_STATUS::LOAD_ERROR,
-                       .error = LIBRARY_ERROR( { result.error() } ) };
+    return LIB_STATUS{ .load_status = LOAD_STATUS::LOAD_ERROR, .error = LIBRARY_ERROR( { result.error() } ) };
 }
 
 
-std::vector<FOOTPRINT*> FOOTPRINT_LIBRARY_ADAPTER::GetFootprints( const wxString& aNickname, bool aBestEfforts [[maybe_unused]] )
+std::vector<FOOTPRINT*> FOOTPRINT_LIBRARY_ADAPTER::GetFootprints( const wxString& aNickname,
+                                                                  bool            aBestEfforts [[maybe_unused]] )
 {
     std::vector<FOOTPRINT*>        footprints;
     std::optional<const LIB_DATA*> lib = fetchIfLoaded( aNickname );
@@ -177,7 +176,7 @@ std::vector<FOOTPRINT*> FOOTPRINT_LIBRARY_ADAPTER::GetFootprints( const wxString
         return footprints;
 
     std::shared_lock lock( PreloadedFootprintsMutex );
-    auto it = PreloadedFootprints.Get().find( preloadKey( ( *lib )->row ) );
+    auto             it = PreloadedFootprints.Get().find( preloadKey( ( *lib )->row ) );
 
     if( it == PreloadedFootprints.Get().end() )
         return footprints;
@@ -191,16 +190,15 @@ std::vector<FOOTPRINT*> FOOTPRINT_LIBRARY_ADAPTER::GetFootprints( const wxString
 }
 
 
-
 std::vector<wxString> FOOTPRINT_LIBRARY_ADAPTER::GetFootprintNames( const wxString& aNickname, bool aBestEfforts )
 {
     // TODO(JE) can we kill wxArrayString in internal API?
-    wxArrayString namesAS;
+    wxArrayString         namesAS;
     std::vector<wxString> names;
 
     if( std::optional<const LIB_DATA*> maybeLib = fetchIfLoaded( aNickname ) )
     {
-        const LIB_DATA* lib = *maybeLib;
+        const LIB_DATA*             lib = *maybeLib;
         std::map<std::string, UTF8> options = lib->row->GetOptionsMap();
 
         try
@@ -238,7 +236,7 @@ long long FOOTPRINT_LIBRARY_ADAPTER::GenerateTimestamp( const wxString* aNicknam
             PCB_IO* plugin = dynamic_cast<PCB_IO*>( ( *r )->plugin.get() );
             wxCHECK( plugin, hash );
             return plugin->GetLibraryTimestamp( LIBRARY_MANAGER::GetFullURI( ( *r )->row, true ) )
-                    + wxHashTable::MakeKey( *aNickname );
+                   + wxHashTable::MakeKey( *aNickname );
         }
     }
 
@@ -249,7 +247,7 @@ long long FOOTPRINT_LIBRARY_ADAPTER::GenerateTimestamp( const wxString* aNicknam
             wxCHECK2( ( *r )->plugin->IsPCB_IO(), continue );
             PCB_IO* plugin = static_cast<PCB_IO*>( ( *r )->plugin.get() );
             hash += plugin->GetLibraryTimestamp( LIBRARY_MANAGER::GetFullURI( ( *r )->row, true ) )
-                        + wxHashTable::MakeKey( nickname );
+                    + wxHashTable::MakeKey( nickname );
         }
     }
 
@@ -318,7 +316,7 @@ bool FOOTPRINT_LIBRARY_ADAPTER::FootprintExists( const wxString& aNickname, cons
 {
     if( std::optional<const LIB_DATA*> maybeLib = fetchIfLoaded( aNickname ) )
     {
-        const LIB_DATA* lib = *maybeLib;
+        const LIB_DATA*             lib = *maybeLib;
         std::map<std::string, UTF8> options = lib->row->GetOptionsMap();
 
         std::lock_guard pluginGuard( pluginMutex( aNickname ) );
@@ -337,7 +335,7 @@ FOOTPRINT* FOOTPRINT_LIBRARY_ADAPTER::LoadFootprint( const wxString& aNickname, 
     if( std::optional<const LIB_DATA*> lib = fetchIfLoaded( aNickname ) )
     {
         std::shared_lock lock( PreloadedFootprintsMutex );
-        auto libIt = PreloadedFootprints.Get().find( preloadKey( ( *lib )->row ) );
+        auto             libIt = PreloadedFootprints.Get().find( preloadKey( ( *lib )->row ) );
 
         if( libIt != PreloadedFootprints.Get().end() )
         {
@@ -415,7 +413,7 @@ FOOTPRINT* FOOTPRINT_LIBRARY_ADAPTER::LoadFootprintWithOptionalNickname( const L
 
 
 std::unique_ptr<FOOTPRINT> FOOTPRINT_LIBRARY_ADAPTER::FootprintOnDisk( const wxString& aNickname,
-                                                                      const wxString& aName )
+                                                                       const wxString& aName )
 {
     std::optional<const LIB_DATA*> lib = fetchIfLoaded( aNickname );
 
@@ -452,9 +450,8 @@ std::unique_ptr<FOOTPRINT> FOOTPRINT_LIBRARY_ADAPTER::FootprintOnDisk( const wxS
 }
 
 
-FOOTPRINT_LIBRARY_ADAPTER::SAVE_T FOOTPRINT_LIBRARY_ADAPTER::SaveFootprint( const wxString& aNickname,
-                                                                            const FOOTPRINT* aFootprint,
-                                                                            bool aOverwrite )
+FOOTPRINT_LIBRARY_ADAPTER::SAVE_T
+FOOTPRINT_LIBRARY_ADAPTER::SaveFootprint( const wxString& aNickname, const FOOTPRINT* aFootprint, bool aOverwrite )
 {
     wxCHECK( aFootprint, SAVE_SKIPPED );
 
@@ -491,8 +488,7 @@ FOOTPRINT_LIBRARY_ADAPTER::SAVE_T FOOTPRINT_LIBRARY_ADAPTER::SaveFootprint( cons
         {
             // Re-throw rather than returning SAVE_SKIPPED; swallowing a write failure (read-only
             // file, full disk) would report a successful save while the file is unchanged.
-            wxLogTrace( traceLibraries, "SaveFootprint: error saving %s: %s",
-                        aFootprint->GetFPIDAsString(), e.What() );
+            wxLogTrace( traceLibraries, "SaveFootprint: error saving %s: %s", aFootprint->GetFPIDAsString(), e.What() );
             throw;
         }
 
@@ -550,8 +546,8 @@ void FOOTPRINT_LIBRARY_ADAPTER::DeleteFootprint( const wxString& aNickname, cons
         }
         catch( IO_ERROR& e )
         {
-            wxLogTrace( traceLibraries, "DeleteFootprint: error deleting %s:%s: %s", aNickname,
-                        aFootprintName, e.What() );
+            wxLogTrace( traceLibraries, "DeleteFootprint: error deleting %s:%s: %s", aNickname, aFootprintName,
+                        e.What() );
             throw;
         }
 

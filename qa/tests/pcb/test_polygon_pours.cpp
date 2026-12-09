@@ -176,10 +176,10 @@ BOOST_AUTO_TEST_CASE( ShelvedStateSurvivesASaveAndAReloadFromTheBoardFileAlone )
     std::filesystem::remove_all( directory );
     std::filesystem::create_directories( directory );
 
-    BOARD          board;
-    ZONE*          kept = addPour( board, F_Cu, 0, true );
-    ZONE*          shelved = addPour( board, B_Cu, 2000000, true );
-    const KIID     shelvedId = shelved->m_Uuid;
+    BOARD      board;
+    ZONE*      kept = addPour( board, F_Cu, 0, true );
+    ZONE*      shelved = addPour( board, B_Cu, 2000000, true );
+    const KIID shelvedId = shelved->m_Uuid;
 
     POLYGON_POURS::Shelve( *shelved );
 

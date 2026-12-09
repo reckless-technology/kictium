@@ -56,16 +56,13 @@ enum
 
 
 PANEL_SETUP_TEXT_AND_GRAPHICS::PANEL_SETUP_TEXT_AND_GRAPHICS( wxWindow* aParentWindow, PCB_EDIT_FRAME* aFrame,
-                                                              BOARD_DESIGN_SETTINGS* aBrdSettings) :
+                                                              BOARD_DESIGN_SETTINGS* aBrdSettings ) :
         PANEL_SETUP_TEXT_AND_GRAPHICS_BASE( aParentWindow ),
         m_Frame( aFrame ),
         m_BrdSettings( aBrdSettings )
 {
     m_grid->SetUnitsProvider( m_Frame );
-    m_grid->SetAutoEvalCols( { COL_LINE_THICKNESS,
-                               COL_TEXT_WIDTH,
-                               COL_TEXT_HEIGHT,
-                               COL_TEXT_THICKNESS } );
+    m_grid->SetAutoEvalCols( { COL_LINE_THICKNESS, COL_TEXT_WIDTH, COL_TEXT_HEIGHT, COL_TEXT_THICKNESS } );
     m_grid->SetUseNativeColLabels();
 
     // Work around a bug in wxWidgets where it fails to recalculate the grid height
@@ -82,7 +79,7 @@ PANEL_SETUP_TEXT_AND_GRAPHICS::PANEL_SETUP_TEXT_AND_GRAPHICS( wxWindow* aParentW
     {
         // We calculate the column min size only from texts sizes, not using the initial col width
         // as this initial width is sometimes strange depending on the language (wxGrid bug?)
-        int min_width =  m_grid->GetVisibleWidth( i );
+        int min_width = m_grid->GetVisibleWidth( i );
 
         m_grid->SetColMinimalWidth( i, min_width );
 
@@ -92,7 +89,7 @@ PANEL_SETUP_TEXT_AND_GRAPHICS::PANEL_SETUP_TEXT_AND_GRAPHICS( wxWindow* aParentW
 
     m_grid->PushEventHandler( new GRID_TRICKS( m_grid ) );
 
-	m_mainSizer->Fit( this );
+    m_mainSizer->Fit( this );
 
     m_Frame->Bind( EDA_EVT_UNITS_CHANGED, &PANEL_SETUP_TEXT_AND_GRAPHICS::onUnitsChanged, this );
 }
@@ -112,7 +109,7 @@ void PANEL_SETUP_TEXT_AND_GRAPHICS::onUnitsChanged( wxCommandEvent& aEvent )
     BOARD_DESIGN_SETTINGS  tempBDS( nullptr, "dummy" );
     BOARD_DESIGN_SETTINGS* saveBDS = m_BrdSettings;
 
-    m_BrdSettings = &tempBDS;       // No, address of stack var does not escape function
+    m_BrdSettings = &tempBDS; // No, address of stack var does not escape function
 
     TransferDataFromWindow();
     TransferDataToWindow();
@@ -127,18 +124,18 @@ bool PANEL_SETUP_TEXT_AND_GRAPHICS::TransferDataToWindow()
 {
     wxColour disabledColour = wxSystemSettings::GetColour( wxSYS_COLOUR_FRAMEBK );
 
-#define SET_MILS_CELL( row, col, val ) \
-    m_grid->SetCellValue( row, col, m_Frame->StringFromValue( val, true ) )
+#define SET_MILS_CELL( row, col, val ) m_grid->SetCellValue( row, col, m_Frame->StringFromValue( val, true ) )
 
-#define DISABLE_CELL( row, col ) \
-    m_grid->SetReadOnly( row, col ); m_grid->SetCellBackgroundColour( row, col, disabledColour );
+#define DISABLE_CELL( row, col )                                                                                       \
+    m_grid->SetReadOnly( row, col );                                                                                   \
+    m_grid->SetCellBackgroundColour( row, col, disabledColour );
 
     // Not set first (existing text keeps its face), then the stroke font, then every installed family
     const wxArrayString fontNames = DefaultFontChoices();
 
     for( int i = 0; i < ROW_COUNT; ++i )
     {
-        SET_MILS_CELL( i, COL_LINE_THICKNESS, m_BrdSettings->m_LineThickness[ i ] );
+        SET_MILS_CELL( i, COL_LINE_THICKNESS, m_BrdSettings->m_LineThickness[i] );
 
         if( i == ROW_EDGES || i == ROW_COURTYARD )
         {
@@ -151,23 +148,21 @@ bool PANEL_SETUP_TEXT_AND_GRAPHICS::TransferDataToWindow()
         }
         else
         {
-            SET_MILS_CELL( i, COL_TEXT_WIDTH, m_BrdSettings->m_TextSize[ i ].x );
-            SET_MILS_CELL( i, COL_TEXT_HEIGHT, m_BrdSettings->m_TextSize[ i ].y );
-            SET_MILS_CELL( i, COL_TEXT_THICKNESS, m_BrdSettings->m_TextThickness[ i ] );
-            m_grid->SetCellValue( i, COL_TEXT_ITALIC, m_BrdSettings->m_TextItalic[ i ] ? wxT( "1" )
-                                                                                       : wxT( "" ) );
-            m_grid->SetCellValue( i, COL_TEXT_UPRIGHT, m_BrdSettings->m_TextUpright[ i ] ? wxT( "1" )
-                                                                                         : wxT( "" ) );
+            SET_MILS_CELL( i, COL_TEXT_WIDTH, m_BrdSettings->m_TextSize[i].x );
+            SET_MILS_CELL( i, COL_TEXT_HEIGHT, m_BrdSettings->m_TextSize[i].y );
+            SET_MILS_CELL( i, COL_TEXT_THICKNESS, m_BrdSettings->m_TextThickness[i] );
+            m_grid->SetCellValue( i, COL_TEXT_ITALIC, m_BrdSettings->m_TextItalic[i] ? wxT( "1" ) : wxT( "" ) );
+            m_grid->SetCellValue( i, COL_TEXT_UPRIGHT, m_BrdSettings->m_TextUpright[i] ? wxT( "1" ) : wxT( "" ) );
 
             auto attr = new wxGridCellAttr;
             attr->SetRenderer( new wxGridCellBoolRenderer() );
-            attr->SetReadOnly();    // not really; we delegate interactivity to GRID_TRICKS
+            attr->SetReadOnly(); // not really; we delegate interactivity to GRID_TRICKS
             attr->SetAlignment( wxALIGN_CENTER, wxALIGN_CENTER );
             m_grid->SetAttr( i, COL_TEXT_ITALIC, attr );
 
             attr = new wxGridCellAttr;
             attr->SetRenderer( new wxGridCellBoolRenderer() );
-            attr->SetReadOnly();    // not really; we delegate interactivity to GRID_TRICKS
+            attr->SetReadOnly(); // not really; we delegate interactivity to GRID_TRICKS
             attr->SetAlignment( wxALIGN_CENTER, wxALIGN_CENTER );
             m_grid->SetAttr( i, COL_TEXT_UPRIGHT, attr );
 
@@ -192,40 +187,40 @@ bool PANEL_SETUP_TEXT_AND_GRAPHICS::TransferDataFromWindow()
         return false;
 
     // A minimal value for sizes and thickness
-    const int minWidth = pcbIUScale.mmToIU( MINIMUM_LINE_WIDTH_MM );
-    const int maxWidth = pcbIUScale.mmToIU( MAXIMUM_LINE_WIDTH_MM );
-    const int minSize  = pcbIUScale.mmToIU( TEXT_MIN_SIZE_MM );
-    const int maxSize = pcbIUScale.mmToIU( TEXT_MAX_SIZE_MM );
-    wxString errorsMsg;
+    const int       minWidth = pcbIUScale.mmToIU( MINIMUM_LINE_WIDTH_MM );
+    const int       maxWidth = pcbIUScale.mmToIU( MAXIMUM_LINE_WIDTH_MM );
+    const int       minSize = pcbIUScale.mmToIU( TEXT_MIN_SIZE_MM );
+    const int       maxSize = pcbIUScale.mmToIU( TEXT_MAX_SIZE_MM );
+    wxString        errorsMsg;
     UNITS_PROVIDER* unitProvider = m_Frame;
 
     for( int i = 0; i < ROW_COUNT; ++i )
     {
         bool badParam = false;
 
-        int lineWidth =  m_grid->GetUnitValue( i, COL_LINE_THICKNESS );
+        int lineWidth = m_grid->GetUnitValue( i, COL_LINE_THICKNESS );
 
         if( lineWidth < minWidth || lineWidth > maxWidth )
         {
             if( !errorsMsg.IsEmpty() )
                 errorsMsg += wxT( "\n\n" );
 
-            errorsMsg += wxString::Format( _( "%s: Incorrect line width.\n"
-                                              "It must be between %s and %s" ),
-                                            m_grid->GetRowLabelValue( i ),
-                                            unitProvider->StringFromValue( minWidth , true),
-                                            unitProvider->StringFromValue( maxWidth , true) );
+            errorsMsg +=
+                    wxString::Format( _( "%s: Incorrect line width.\n"
+                                         "It must be between %s and %s" ),
+                                      m_grid->GetRowLabelValue( i ), unitProvider->StringFromValue( minWidth, true ),
+                                      unitProvider->StringFromValue( maxWidth, true ) );
             badParam = true;
         }
 
         if( !badParam )
-            m_BrdSettings->m_LineThickness[ i ] = lineWidth;
+            m_BrdSettings->m_LineThickness[i] = lineWidth;
 
         if( i == ROW_EDGES || i == ROW_COURTYARD )
             continue;
 
         badParam = false;
-        int textWidth =  m_grid->GetUnitValue( i, COL_TEXT_WIDTH );
+        int textWidth = m_grid->GetUnitValue( i, COL_TEXT_WIDTH );
         int textHeight = m_grid->GetUnitValue( i, COL_TEXT_HEIGHT );
         int textThickness = m_grid->GetUnitValue( i, COL_TEXT_THICKNESS );
 
@@ -234,16 +229,16 @@ bool PANEL_SETUP_TEXT_AND_GRAPHICS::TransferDataFromWindow()
             if( !errorsMsg.IsEmpty() )
                 errorsMsg += wxT( "\n\n" );
 
-            errorsMsg += wxString::Format( _( "%s: Text size is incorrect.\n"
-                                              "Size must be between %s and %s" ),
-                                            m_grid->GetRowLabelValue( i ),
-                                            unitProvider->StringFromValue( minSize , true),
-                                            unitProvider->StringFromValue( maxSize , true) );
+            errorsMsg +=
+                    wxString::Format( _( "%s: Text size is incorrect.\n"
+                                         "Size must be between %s and %s" ),
+                                      m_grid->GetRowLabelValue( i ), unitProvider->StringFromValue( minSize, true ),
+                                      unitProvider->StringFromValue( maxSize, true ) );
             badParam = true;
         }
 
         // Text thickness cannot be > text size /4 to be readable
-        int textMaxThickness = std::min( maxWidth, std::min( textWidth, textHeight ) /4);
+        int textMaxThickness = std::min( maxWidth, std::min( textWidth, textHeight ) / 4 );
 
         if( !badParam && ( textThickness < minWidth || textThickness > textMaxThickness ) )
         {
@@ -254,15 +249,15 @@ bool PANEL_SETUP_TEXT_AND_GRAPHICS::TransferDataFromWindow()
             {
                 errorsMsg += wxString::Format( _( "%s: Text thickness is too large.\n"
                                                   "It will be truncated to %s" ),
-                                                m_grid->GetRowLabelValue( i ),
-                                                unitProvider->StringFromValue( textMaxThickness , true) );
+                                               m_grid->GetRowLabelValue( i ),
+                                               unitProvider->StringFromValue( textMaxThickness, true ) );
             }
             else if( textThickness < minWidth )
             {
                 errorsMsg += wxString::Format( _( "%s: Text thickness is too small.\n"
                                                   "It will be truncated to %s" ),
-                                                m_grid->GetRowLabelValue( i ),
-                                                unitProvider->StringFromValue( minWidth , true ) );
+                                               m_grid->GetRowLabelValue( i ),
+                                               unitProvider->StringFromValue( minWidth, true ) );
             }
 
             textThickness = std::min( textThickness, textMaxThickness );
@@ -272,13 +267,13 @@ bool PANEL_SETUP_TEXT_AND_GRAPHICS::TransferDataFromWindow()
 
         if( !badParam )
         {
-            m_BrdSettings->m_TextSize[ i ] = VECTOR2I( textWidth, textHeight );
-            m_BrdSettings->m_TextThickness[ i ] = textThickness;
+            m_BrdSettings->m_TextSize[i] = VECTOR2I( textWidth, textHeight );
+            m_BrdSettings->m_TextThickness[i] = textThickness;
         }
 
-        m_BrdSettings->m_TextItalic[ i ] =
+        m_BrdSettings->m_TextItalic[i] =
                 wxGridCellBoolEditor::IsTrueValue( m_grid->GetCellValue( i, COL_TEXT_ITALIC ) );
-        m_BrdSettings->m_TextUpright[ i ] =
+        m_BrdSettings->m_TextUpright[i] =
                 wxGridCellBoolEditor::IsTrueValue( m_grid->GetCellValue( i, COL_TEXT_UPRIGHT ) );
 
         m_BrdSettings->m_TextFont[i] = DefaultFontFromCell( m_grid->GetCellValue( i, COL_TEXT_FONT ) );

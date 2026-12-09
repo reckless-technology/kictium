@@ -34,8 +34,7 @@ namespace
 {
 struct ERC_REGRESSION_TEST_FIXTURE
 {
-    ERC_REGRESSION_TEST_FIXTURE()
-    { }
+    ERC_REGRESSION_TEST_FIXTURE() {}
 
     SETTINGS_MANAGER           m_settingsManager;
     std::unique_ptr<SCHEMATIC> m_schematic;
@@ -45,15 +44,12 @@ struct ERC_REGRESSION_TEST_FIXTURE
 
 BOOST_FIXTURE_TEST_CASE( ERCGlobalLabels, ERC_REGRESSION_TEST_FIXTURE )
 {
-    LOCALE_IO dummy;
-    auto& enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
+    LOCALE_IO        dummy;
+    auto&            enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
     SCOPED_SET_RESET restore( enabled, enabled );
 
     // Check for Errors when using global labels
-    std::vector<std::pair<wxString, int>> tests =
-    {
-        { "issue9367",                   13  }
-    };
+    std::vector<std::pair<wxString, int>> tests = { { "issue9367", 13 } };
 
     for( bool useEngine : { false, true } )
     {
@@ -65,7 +61,7 @@ BOOST_FIXTURE_TEST_CASE( ERCGlobalLabels, ERC_REGRESSION_TEST_FIXTURE )
             {
                 KI_TEST::LoadSchematic( m_settingsManager, test.first, m_schematic );
 
-                ERC_SETTINGS& settings = m_schematic->ErcSettings();
+                ERC_SETTINGS&                settings = m_schematic->ErcSettings();
                 SHEETLIST_ERC_ITEMS_PROVIDER errors( m_schematic.get() );
 
                 // Skip the "Modified symbol" warning
@@ -94,8 +90,6 @@ BOOST_FIXTURE_TEST_CASE( ERCGlobalLabels, ERC_REGRESSION_TEST_FIXTURE )
                                      "Expected " << test.second << " errors in " << test.first.ToStdString()
                                                  << " but got " << errors.GetCount() << "\n"
                                                  << reportWriter.GetTextReport() );
-
-
             }
         }
     }
@@ -107,8 +101,7 @@ BOOST_FIXTURE_TEST_CASE( ERCSingleGlobalLabels, ERC_REGRESSION_TEST_FIXTURE )
     LOCALE_IO dummy;
 
     // Check for Errors when using global labels
-    std::vector<std::pair<wxString, int>> tests = { { "issue13212", 3 },
-                                                    { "erc_label_test", 7 } };
+    std::vector<std::pair<wxString, int>> tests = { { "issue13212", 3 }, { "erc_label_test", 7 } };
 
     for( const std::pair<wxString, int>& test : tests )
     {
@@ -143,10 +136,9 @@ BOOST_FIXTURE_TEST_CASE( ERCSingleGlobalLabels, ERC_REGRESSION_TEST_FIXTURE )
 
         ERC_REPORT reportWriter( m_schematic.get(), EDA_UNITS::MM );
 
-        BOOST_CHECK_MESSAGE( errors.GetCount() == test.second,
-                             "Expected " << test.second << " errors in " << test.first.ToStdString()
-                                         << " but got " << errors.GetCount() << "\n"
-                                         << reportWriter.GetTextReport() );
-
+        BOOST_CHECK_MESSAGE( errors.GetCount() == test.second, "Expected " << test.second << " errors in "
+                                                                           << test.first.ToStdString() << " but got "
+                                                                           << errors.GetCount() << "\n"
+                                                                           << reportWriter.GetTextReport() );
     }
 }

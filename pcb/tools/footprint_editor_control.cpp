@@ -51,7 +51,7 @@
 #include <wx/filename.h>
 #include <wildcards_and_files_ext.h>
 #include <launch_ext.h> // To default when file manager setting is empty
-#include <gestfich.h> // To open with a text editor
+#include <gestfich.h>   // To open with a text editor
 #include <widgets/wx_infobar.h>
 #include <footprint.h>
 #include <pad.h>
@@ -103,47 +103,42 @@ bool FOOTPRINT_EDITOR_CONTROL::Init()
     //
     CONDITIONAL_MENU& ctxMenu = m_menu->GetMenu();
 
-    auto libSelectedCondition =
-            [this]( const SELECTION& aSel [[maybe_unused]] )
-            {
-                LIB_ID sel = m_frame->GetLibTree()->GetSelectedLibId();
-                return !sel.GetLibNickname().empty() && sel.GetLibItemName().empty();
-            };
+    auto libSelectedCondition = [this]( const SELECTION& aSel [[maybe_unused]] )
+    {
+        LIB_ID sel = m_frame->GetLibTree()->GetSelectedLibId();
+        return !sel.GetLibNickname().empty() && sel.GetLibItemName().empty();
+    };
 
     // The libInferredCondition allows you to do things like New Symbol and Paste with a
     // symbol selected (in other words, when we know the library context even if the library
     // itself isn't selected.
-    auto libInferredCondition =
-            [this]( const SELECTION& aSel [[maybe_unused]] )
-            {
-                LIB_ID sel = m_frame->GetLibTree()->GetSelectedLibId();
-                return !sel.GetLibNickname().empty();
-            };
+    auto libInferredCondition = [this]( const SELECTION& aSel [[maybe_unused]] )
+    {
+        LIB_ID sel = m_frame->GetLibTree()->GetSelectedLibId();
+        return !sel.GetLibNickname().empty();
+    };
 
-    auto fpSelectedCondition =
-            [this]( const SELECTION& aSel [[maybe_unused]] )
-            {
-                LIB_ID sel = m_frame->GetLibTree()->GetSelectedLibId();
-                return !sel.GetLibNickname().empty() && !sel.GetLibItemName().empty();
-            };
+    auto fpSelectedCondition = [this]( const SELECTION& aSel [[maybe_unused]] )
+    {
+        LIB_ID sel = m_frame->GetLibTree()->GetSelectedLibId();
+        return !sel.GetLibNickname().empty() && !sel.GetLibItemName().empty();
+    };
 
-    auto fpExportCondition =
-            [this]( const SELECTION& aSel [[maybe_unused]] )
-            {
-                FOOTPRINT* fp = m_frame->GetBoard()->GetFirstFootprint();
-                return fp != nullptr;
-            };
+    auto fpExportCondition = [this]( const SELECTION& aSel [[maybe_unused]] )
+    {
+        FOOTPRINT* fp = m_frame->GetBoard()->GetFirstFootprint();
+        return fp != nullptr;
+    };
 
-    auto canOpenExternally =
-            [this]( const SELECTION& aSel [[maybe_unused]] )
-            {
-                // The option is shown if the editor has no current edits,
-                // dumb/simple guard against opening a new file that does not exist on disk
-                bool ret = !m_frame->IsContentModified();
-                return ret;
-            };
+    auto canOpenExternally = [this]( const SELECTION& aSel [[maybe_unused]] )
+    {
+        // The option is shown if the editor has no current edits,
+        // dumb/simple guard against opening a new file that does not exist on disk
+        bool ret = !m_frame->IsContentModified();
+        return ret;
+    };
 
-// clang-format off
+    // clang-format off
     ctxMenu.AddItem( PCB_ACTIONS::newFootprint,       libSelectedCondition, 10 );
     ctxMenu.AddItem( PCB_ACTIONS::createFootprint,    libSelectedCondition, 10 );
 
@@ -179,7 +174,7 @@ bool FOOTPRINT_EDITOR_CONTROL::Init()
 
     ctxMenu.AddSeparator( 300 );
     ctxMenu.AddItem( PCB_ACTIONS::showLibFootprintFieldsTable, libInferredCondition, 300 );
-// clang-format on
+    // clang-format on
 
     libraryTreeTool->AddContextMenuItems( &ctxMenu );
 
@@ -191,8 +186,7 @@ bool FOOTPRINT_EDITOR_CONTROL::Init()
 }
 
 
-void FOOTPRINT_EDITOR_CONTROL::tryToSaveFootprintInLibrary( FOOTPRINT&    aFootprint,
-                                                            const LIB_ID& aTargetLib )
+void FOOTPRINT_EDITOR_CONTROL::tryToSaveFootprintInLibrary( FOOTPRINT& aFootprint, const LIB_ID& aTargetLib )
 {
     const wxString libraryName = aTargetLib.GetUniStringLibNickname();
 
@@ -209,10 +203,9 @@ void FOOTPRINT_EDITOR_CONTROL::tryToSaveFootprintInLibrary( FOOTPRINT&    aFootp
             // footprint not in a library. But add a warning to let them know
             // they didn't quite get what they wanted.
             m_frame->ShowInfoBarWarning(
-                    wxString::Format(
-                            _( "The footprint could not be added to the selected library ('%s'). "
-                               "This library is read-only." ),
-                            libraryName ),
+                    wxString::Format( _( "The footprint could not be added to the selected library ('%s'). "
+                                         "This library is read-only." ),
+                                      libraryName ),
                     false );
             // And the footprint will need to be saved manually
         }
@@ -294,7 +287,7 @@ int FOOTPRINT_EDITOR_CONTROL::CreateFootprintFromWizard( const TOOL_EVENT& aEven
             // Creates the new footprint from python script wizard
             FOOTPRINT* newFootprint = wizard->GetBuiltFootprint();
 
-            if( newFootprint )    // i.e. if create footprint command is OK
+            if( newFootprint ) // i.e. if create footprint command is OK
             {
                 if( !m_frame->BeginNewFootprint( selected.GetLibNickname() ) )
                 {
@@ -339,7 +332,7 @@ int FOOTPRINT_EDITOR_CONTROL::CreateFootprintFromWizard( const TOOL_EVENT& aEven
 
 int FOOTPRINT_EDITOR_CONTROL::Save( const TOOL_EVENT& aEvent [[maybe_unused]] )
 {
-    if( !footprint() )     // no loaded footprint
+    if( !footprint() ) // no loaded footprint
         return 0;
 
     const LIB_ID loadedId = m_frame->GetLoadedFPID();
@@ -369,7 +362,7 @@ int FOOTPRINT_EDITOR_CONTROL::SaveAs( const TOOL_EVENT& aEvent [[maybe_unused]] 
         LIBRARY_MANAGER& manager = Pgm().GetLibraryManager();
 
         // Save Library As
-        const wxString& src_libNickname = m_frame->GetTargetFPID().GetLibNickname();
+        const wxString&         src_libNickname = m_frame->GetTargetFPID().GetLibNickname();
         std::optional<wxString> optUri = manager.GetFullURI( LIBRARY_TABLE_TYPE::FOOTPRINT, src_libNickname, true );
         wxCHECK( optUri, 0 );
 
@@ -486,7 +479,7 @@ int FOOTPRINT_EDITOR_CONTROL::DuplicateFootprint( const TOOL_EVENT& aEvent [[may
 
 int FOOTPRINT_EDITOR_CONTROL::RenameFootprint( const TOOL_EVENT& aEvent [[maybe_unused]] )
 {
-    LIBRARY_EDITOR_CONTROL* libTool   = m_toolMgr->GetTool<LIBRARY_EDITOR_CONTROL>();
+    LIBRARY_EDITOR_CONTROL*    libTool = m_toolMgr->GetTool<LIBRARY_EDITOR_CONTROL>();
     FOOTPRINT_LIBRARY_ADAPTER* adapter = PROJECT_PCB::FootprintLibAdapter( &m_frame->Prj() );
 
     LIB_ID   fpID = m_frame->GetLibTree()->GetSelectedLibId();
@@ -496,33 +489,33 @@ int FOOTPRINT_EDITOR_CONTROL::RenameFootprint( const TOOL_EVENT& aEvent [[maybe_
     wxString msg;
 
     if( !libTool->RenameLibrary( _( "Change Footprint Name" ), oldName,
-            [&]( const wxString& aNewName )
-            {
-                newName = aNewName;
+                                 [&]( const wxString& aNewName )
+                                 {
+                                     newName = aNewName;
 
-                if( newName.IsEmpty() )
-                {
-                    wxMessageBox( _( "Footprint must have a name." ) );
-                    return false;
-                }
+                                     if( newName.IsEmpty() )
+                                     {
+                                         wxMessageBox( _( "Footprint must have a name." ) );
+                                         return false;
+                                     }
 
-                // If no change, accept it without prompting
-                if( oldName != newName && adapter->FootprintExists( libraryName, newName ) )
-                {
-                    msg = wxString::Format( _( "Footprint '%s' already exists in library '%s'." ),
-                                            newName, libraryName );
+                                     // If no change, accept it without prompting
+                                     if( oldName != newName && adapter->FootprintExists( libraryName, newName ) )
+                                     {
+                                         msg = wxString::Format( _( "Footprint '%s' already exists in library '%s'." ),
+                                                                 newName, libraryName );
 
-                    KIDIALOG errorDlg( m_frame, msg, _( "Confirmation" ),
-                                       wxOK | wxCANCEL | wxICON_WARNING );
-                    errorDlg.SetOKLabel( _( "Overwrite" ) );
+                                         KIDIALOG errorDlg( m_frame, msg, _( "Confirmation" ),
+                                                            wxOK | wxCANCEL | wxICON_WARNING );
+                                         errorDlg.SetOKLabel( _( "Overwrite" ) );
 
-                    return errorDlg.ShowModal() == wxID_OK;
-                }
+                                         return errorDlg.ShowModal() == wxID_OK;
+                                     }
 
-                return true;
-            } ) )
+                                     return true;
+                                 } ) )
     {
-        return 0;   // canceled by user
+        return 0; // canceled by user
     }
 
     if( newName == oldName )
@@ -791,13 +784,11 @@ int FOOTPRINT_EDITOR_CONTROL::CompareLibraryWithFile( const TOOL_EVENT& aEvent [
 
     // MakeAbsolute so relative table URIs resolve from the project dir, not
     // the process cwd.
-    wxFileName currentFn = wxFileName::DirName(
-            LIBRARY_MANAGER::GetFullURI( *row, /*aSubstituted=*/true ) );
+    wxFileName currentFn = wxFileName::DirName( LIBRARY_MANAGER::GetFullURI( *row, /*aSubstituted=*/true ) );
     currentFn.MakeAbsolute();
     const wxString currentPath = currentFn.GetPath();
 
-    wxDirDialog dlg( m_frame, _( "Choose .pretty Folder to Compare With" ), wxEmptyString,
-                     wxDD_DIR_MUST_EXIST );
+    wxDirDialog dlg( m_frame, _( "Choose .pretty Folder to Compare With" ), wxEmptyString, wxDD_DIR_MUST_EXIST );
 
     if( dlg.ShowModal() != wxID_OK )
         return 0;
@@ -805,18 +796,15 @@ int FOOTPRINT_EDITOR_CONTROL::CompareLibraryWithFile( const TOOL_EVENT& aEvent [
     wxFileName otherFn = wxFileName::DirName( dlg.GetPath() );
     otherFn.MakeAbsolute();
 
-    if( otherFn.GetDirs().IsEmpty()
-        || !otherFn.GetDirs().Last().EndsWith( wxS( ".pretty" ) ) )
+    if( otherFn.GetDirs().IsEmpty() || !otherFn.GetDirs().Last().EndsWith( wxS( ".pretty" ) ) )
     {
-        m_frame->ShowInfoBarError(
-                _( "Select a KiCad footprint library folder (ends with .pretty)." ) );
+        m_frame->ShowInfoBarError( _( "Select a KiCad footprint library folder (ends with .pretty)." ) );
         return 0;
     }
 
     if( otherFn.SameAs( currentFn ) )
     {
-        m_frame->ShowInfoBarError(
-                _( "Select a different .pretty folder than the active library." ) );
+        m_frame->ShowInfoBarError( _( "Select a different .pretty folder than the active library." ) );
         return 0;
     }
 
@@ -827,32 +815,28 @@ int FOOTPRINT_EDITOR_CONTROL::CompareLibraryWithFile( const TOOL_EVENT& aEvent [
     KICAD_DIFF::FP_LIB_DIFFER::FOOTPRINT_MAP beforeMap;
     KICAD_DIFF::FP_LIB_DIFFER::FOOTPRINT_MAP afterMap;
 
-    auto load =
-            [&]( const wxString& aPath,
-                 std::vector<std::unique_ptr<FOOTPRINT>>& aOwners,
-                 KICAD_DIFF::FP_LIB_DIFFER::FOOTPRINT_MAP& aMap ) -> bool
-            {
-                try
-                {
-                    auto loaded = KICAD_DIFF::FP_LIB_DIFFER::LoadLibrary( aPath );
-                    aOwners     = std::move( loaded.first );
-                    aMap        = std::move( loaded.second );
-                    return true;
-                }
-                catch( const IO_ERROR& ioe )
-                {
-                    m_frame->ShowInfoBarError(
-                            wxString::Format( _( "Failed to load %s: %s" ), aPath, ioe.What() ) );
-                }
-                catch( const std::exception& e )
-                {
-                    m_frame->ShowInfoBarError(
-                            wxString::Format( _( "Failed to load %s: %s" ), aPath,
-                                              wxString::FromUTF8( e.what() ) ) );
-                }
+    auto load = [&]( const wxString& aPath, std::vector<std::unique_ptr<FOOTPRINT>>& aOwners,
+                     KICAD_DIFF::FP_LIB_DIFFER::FOOTPRINT_MAP& aMap ) -> bool
+    {
+        try
+        {
+            auto loaded = KICAD_DIFF::FP_LIB_DIFFER::LoadLibrary( aPath );
+            aOwners = std::move( loaded.first );
+            aMap = std::move( loaded.second );
+            return true;
+        }
+        catch( const IO_ERROR& ioe )
+        {
+            m_frame->ShowInfoBarError( wxString::Format( _( "Failed to load %s: %s" ), aPath, ioe.What() ) );
+        }
+        catch( const std::exception& e )
+        {
+            m_frame->ShowInfoBarError(
+                    wxString::Format( _( "Failed to load %s: %s" ), aPath, wxString::FromUTF8( e.what() ) ) );
+        }
 
-                return false;
-            };
+        return false;
+    };
 
     if( !load( currentPath, beforeStorage, beforeMap ) )
         return 0;
@@ -860,8 +844,8 @@ int FOOTPRINT_EDITOR_CONTROL::CompareLibraryWithFile( const TOOL_EVENT& aEvent [
     if( !load( otherPath, afterStorage, afterMap ) )
         return 0;
 
-    KICAD_DIFF::FP_LIB_DIFFER  differ( beforeMap, afterMap, otherPath );
-    KICAD_DIFF::DOCUMENT_DIFF  result = differ.Diff();
+    KICAD_DIFF::FP_LIB_DIFFER differ( beforeMap, afterMap, otherPath );
+    KICAD_DIFF::DOCUMENT_DIFF result = differ.Diff();
 
     const KICAD_DIFF::DIFF_COLOR_THEME theme;
 
@@ -884,13 +868,13 @@ int FOOTPRINT_EDITOR_CONTROL::CompareLibraryWithFile( const TOOL_EVENT& aEvent [
 int FOOTPRINT_EDITOR_CONTROL::OpenDirectory( const TOOL_EVENT& aEvent [[maybe_unused]] )
 {
     // No check for multi selection since the context menu option must be hidden in that case
-    LIB_ID        libId = m_frame->GetTargetFPID();
+    LIB_ID libId = m_frame->GetTargetFPID();
 
-    wxString    libName = libId.GetLibNickname();
-    wxString    libItemName = libId.GetLibItemName();
-    wxString    path = wxEmptyString;
+    wxString libName = libId.GetLibNickname();
+    wxString libItemName = libId.GetLibItemName();
+    wxString path = wxEmptyString;
 
-    LIBRARY_MANAGER& manager = Pgm().GetLibraryManager();
+    LIBRARY_MANAGER&        manager = Pgm().GetLibraryManager();
     std::optional<wxString> optUri = manager.GetFullURI( LIBRARY_TABLE_TYPE::FOOTPRINT, libName, true );
 
     if( !optUri )
@@ -952,12 +936,12 @@ int FOOTPRINT_EDITOR_CONTROL::OpenWithTextEditor( const TOOL_EVENT& aEvent [[may
     }
 
     // No check for multi selection since the context menu option must be hidden in that case
-    LIB_ID        libId = m_frame->GetLibTree()->GetSelectedLibId();
+    LIB_ID libId = m_frame->GetLibTree()->GetSelectedLibId();
 
     LIBRARY_MANAGER& manager = Pgm().GetLibraryManager();
 
-    wxString    libName = libId.GetLibNickname();
-    wxString    libItemName = wxEmptyString;
+    wxString libName = libId.GetLibNickname();
+    wxString libItemName = wxEmptyString;
 
     std::optional<wxString> optUri = manager.GetFullURI( LIBRARY_TABLE_TYPE::FOOTPRINT, libName, true );
 
@@ -992,8 +976,7 @@ int FOOTPRINT_EDITOR_CONTROL::ShowDatasheet( const TOOL_EVENT& aEvent [[maybe_un
         {
             // Only absolute URLs are supported
             SEARCH_STACK* searchStack = nullptr;
-            GetAssociatedDocument( m_frame, *url, &m_frame->Prj(), searchStack,
-                                   { m_frame->GetBoard(), footprint } );
+            GetAssociatedDocument( m_frame, *url, &m_frame->Prj(), searchStack, { m_frame->GetBoard(), footprint } );
         }
     }
     return 0;
@@ -1078,8 +1061,8 @@ int FOOTPRINT_EDITOR_CONTROL::Properties( const TOOL_EVENT& aEvent )
 
         // Check if a different footprint is selected in the tree
         if( treeLibId.IsValid()
-                && (  !m_frame->GetBoard()->GetFirstFootprint()
-                    || m_frame->GetBoard()->GetFirstFootprint()->GetFPID() != treeLibId ) )
+            && ( !m_frame->GetBoard()->GetFirstFootprint()
+                 || m_frame->GetBoard()->GetFirstFootprint()->GetFPID() != treeLibId ) )
         {
             // Edit properties directly from library without loading to canvas
             editFootprintPropertiesFromLibrary( treeLibId );
@@ -1260,7 +1243,7 @@ void FOOTPRINT_EDITOR_CONTROL::editFootprintPropertiesFromLibrary( const LIB_ID&
 
     // Save the modified footprint back to the library
     FOOTPRINT_LIBRARY_ADAPTER* adapter = PROJECT_PCB::FootprintLibAdapter( &m_frame->Prj() );
-    wxString libName = aLibId.GetLibNickname();
+    wxString                   libName = aLibId.GetLibNickname();
 
     try
     {
@@ -1284,7 +1267,7 @@ void FOOTPRINT_EDITOR_CONTROL::editFootprintPropertiesFromLibrary( const LIB_ID&
 
 int FOOTPRINT_EDITOR_CONTROL::CleanupGraphics( const TOOL_EVENT& aEvent [[maybe_unused]] )
 {
-    FOOTPRINT_EDIT_FRAME* editFrame = getEditFrame<FOOTPRINT_EDIT_FRAME>();
+    FOOTPRINT_EDIT_FRAME*   editFrame = getEditFrame<FOOTPRINT_EDIT_FRAME>();
     DIALOG_CLEANUP_GRAPHICS dlg( editFrame, true );
 
     dlg.ShowModal();
@@ -1354,18 +1337,17 @@ int FOOTPRINT_EDITOR_CONTROL::RepairFootprint( const TOOL_EVENT& aEvent [[maybe_
     std::set<KIID> ids;
     int            duplicates = 0;
 
-    auto processItem =
-            [&]( EDA_ITEM* aItem )
-            {
-                if( ids.count( aItem->m_Uuid ) )
-                {
-                    duplicates++;
-                    if( BOARD_ITEM* boardItem = dynamic_cast<BOARD_ITEM*>( aItem ) )
-                        boardItem->ResetUuid();
-                }
+    auto processItem = [&]( EDA_ITEM* aItem )
+    {
+        if( ids.count( aItem->m_Uuid ) )
+        {
+            duplicates++;
+            if( BOARD_ITEM* boardItem = dynamic_cast<BOARD_ITEM*>( aItem ) )
+                boardItem->ResetUuid();
+        }
 
-                ids.insert( aItem->m_Uuid );
-            };
+        ids.insert( aItem->m_Uuid );
+    };
 
     // Footprint IDs are the most important, so give them the first crack at "claiming" a
     // particular KIID.
@@ -1536,11 +1518,10 @@ void FOOTPRINT_EDITOR_CONTROL::setTransitions()
     // clang-format on
 
     // Line modes for the footprint editor: explicit modes, next-mode, and toolbar sync
-    Go( &FOOTPRINT_EDITOR_CONTROL::ChangeLineMode,       PCB_ACTIONS::lineModeFree.MakeEvent() );
-    Go( &FOOTPRINT_EDITOR_CONTROL::ChangeLineMode,       PCB_ACTIONS::lineMode90.MakeEvent() );
-    Go( &FOOTPRINT_EDITOR_CONTROL::ChangeLineMode,       PCB_ACTIONS::lineMode45.MakeEvent() );
-    Go( &FOOTPRINT_EDITOR_CONTROL::OnAngleSnapModeChanged,
-                                                   PCB_ACTIONS::angleSnapModeChanged.MakeEvent() );
+    Go( &FOOTPRINT_EDITOR_CONTROL::ChangeLineMode, PCB_ACTIONS::lineModeFree.MakeEvent() );
+    Go( &FOOTPRINT_EDITOR_CONTROL::ChangeLineMode, PCB_ACTIONS::lineMode90.MakeEvent() );
+    Go( &FOOTPRINT_EDITOR_CONTROL::ChangeLineMode, PCB_ACTIONS::lineMode45.MakeEvent() );
+    Go( &FOOTPRINT_EDITOR_CONTROL::OnAngleSnapModeChanged, PCB_ACTIONS::angleSnapModeChanged.MakeEvent() );
 }
 
 int FOOTPRINT_EDITOR_CONTROL::ChangeLineMode( const TOOL_EVENT& aEvent )
@@ -1564,9 +1545,9 @@ int FOOTPRINT_EDITOR_CONTROL::OnAngleSnapModeChanged( const TOOL_EVENT& aEvent [
     switch( mode )
     {
     case LEADER_MODE::DIRECT: f->SelectToolbarAction( PCB_ACTIONS::lineModeFree ); break;
-    case LEADER_MODE::DEG90:  f->SelectToolbarAction( PCB_ACTIONS::lineMode90 );   break;
+    case LEADER_MODE::DEG90: f->SelectToolbarAction( PCB_ACTIONS::lineMode90 ); break;
     default:
-    case LEADER_MODE::DEG45:  f->SelectToolbarAction( PCB_ACTIONS::lineMode45 );   break;
+    case LEADER_MODE::DEG45: f->SelectToolbarAction( PCB_ACTIONS::lineMode45 ); break;
     }
 
     return 0;

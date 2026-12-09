@@ -169,7 +169,6 @@ void EASYEDAPRO::from_json( const nlohmann::json& j, EASYEDAPRO::SYM_HEAD& d )
     d.maxId = config.value( "maxId", 0 );
     d.version = config.value( "version", "" );
     d.symbolType = config.value( "symbolType", SYMBOL_TYPE::NORMAL );
-
 }
 
 

@@ -82,18 +82,18 @@ IDF_NOTE::IDF_NOTE() :
 }
 
 
-bool IDF_NOTE::readNote( std::istream& aBoardFile, IDF3::FILE_STATE& aBoardState,
-                         IDF3::IDF_UNIT aBoardUnit )
+bool IDF_NOTE::readNote( std::istream& aBoardFile, IDF3::FILE_STATE& aBoardState, IDF3::IDF_UNIT aBoardUnit )
 {
-    std::string iline;      // the input line
-    bool isComment;         // true if a line just read in is a comment line
+    std::string    iline;     // the input line
+    bool           isComment; // true if a line just read in is a comment line
     std::streampos pos;
-    int idx = 0;
-    bool quoted = false;
-    std::string token;
+    int            idx = 0;
+    bool           quoted = false;
+    std::string    token;
 
     // RECORD 2: X, Y, text Height, text Length, "TEXT"
-    while( !FetchIDFLine( aBoardFile, iline, isComment, pos ) && aBoardFile.good() );
+    while( !FetchIDFLine( aBoardFile, iline, isComment, pos ) && aBoardFile.good() )
+        ;
 
     if( ( !aBoardFile.good() && !aBoardFile.eof() ) || iline.empty() )
     {
@@ -261,14 +261,14 @@ bool IDF_NOTE::writeNote( std::ostream& aBoardFile, IDF3::IDF_UNIT aBoardUnit )
 {
     if( aBoardUnit == IDF_UNIT::UNIT_THOU )
     {
-        aBoardFile << setiosflags( ios::fixed ) << setprecision( 1 ) << ( xpos / IDF_THOU_TO_MM )
-                   << " " << ( ypos / IDF_THOU_TO_MM ) << " " << ( height / IDF_THOU_TO_MM ) << " "
+        aBoardFile << setiosflags( ios::fixed ) << setprecision( 1 ) << ( xpos / IDF_THOU_TO_MM ) << " "
+                   << ( ypos / IDF_THOU_TO_MM ) << " " << ( height / IDF_THOU_TO_MM ) << " "
                    << ( length / IDF_THOU_TO_MM ) << " ";
     }
     else
     {
-        aBoardFile << setiosflags( ios::fixed ) << setprecision( 5 ) << xpos << " " << ypos << " "
-                   << height << " " << length << " ";
+        aBoardFile << setiosflags( ios::fixed ) << setprecision( 5 ) << xpos << " " << ypos << " " << height << " "
+                   << length << " ";
     }
 
     aBoardFile << "\"" << text << "\"\n";
@@ -329,9 +329,8 @@ IDF_DRILL_DATA::IDF_DRILL_DATA() :
 }
 
 
-IDF_DRILL_DATA::IDF_DRILL_DATA( double aDrillDia, double aPosX, double aPosY,
-                                IDF3::KEY_PLATING aPlating, const std::string& aRefDes,
-                                const std::string& aHoleType, IDF3::KEY_OWNER aOwner )
+IDF_DRILL_DATA::IDF_DRILL_DATA( double aDrillDia, double aPosX, double aPosY, IDF3::KEY_PLATING aPlating,
+                                const std::string& aRefDes, const std::string& aHoleType, IDF3::KEY_OWNER aOwner )
 {
     if( aDrillDia < 0.3 )
         dia = 0.3;
@@ -388,7 +387,7 @@ IDF_DRILL_DATA::IDF_DRILL_DATA( double aDrillDia, double aPosX, double aPosY,
 
 bool IDF_DRILL_DATA::Matches( double aDrillDia, double aPosX, double aPosY ) const
 {
-    double ddia = aDrillDia - dia;
+    double    ddia = aDrillDia - dia;
     IDF_POINT p1, p2;
 
     p1.x = x;
@@ -406,20 +405,20 @@ bool IDF_DRILL_DATA::Matches( double aDrillDia, double aPosX, double aPosY ) con
 bool IDF_DRILL_DATA::read( std::istream& aBoardFile, IDF3::IDF_UNIT aBoardUnit,
                            IDF3::FILE_STATE aBoardState [[maybe_unused]], IDF3::IDF_VERSION aIdfVersion )
 {
-    std::string iline;      // the input line
-    bool isComment;         // true if a line just read in is a comment line
+    std::string    iline;     // the input line
+    bool           isComment; // true if a line just read in is a comment line
     std::streampos pos;
-    int idx = 0;
-    bool quoted = false;
-    std::string token;
+    int            idx = 0;
+    bool           quoted = false;
+    std::string    token;
 
     // RECORD 2: DIA, X, Y, Plating Style, REFDES, HOLE TYPE, HOLE OWNER
-    while( !FetchIDFLine( aBoardFile, iline, isComment, pos ) && aBoardFile.good() );
+    while( !FetchIDFLine( aBoardFile, iline, isComment, pos ) && aBoardFile.good() )
+        ;
 
     if( ( !aBoardFile.good() && !aBoardFile.eof() ) || iline.empty() )
     {
-        throw( IDF_ERROR( __FILE__, __FUNCTION__, __LINE__,
-                          "problems reading board drilled holes" ) );
+        throw( IDF_ERROR( __FILE__, __FUNCTION__, __LINE__, "problems reading board drilled holes" ) );
     }
 
     if( isComment )
@@ -652,8 +651,7 @@ bool IDF_DRILL_DATA::read( std::istream& aBoardFile, IDF3::IDF_UNIT aBoardUnit,
         {
             ostringstream ostr;
             ostr << "invalid IDFv3 file\n";
-            ostr << "* Violation of specification: invalid OWNER for drilled hole ('" << token
-                 << "')";
+            ostr << "* Violation of specification: invalid OWNER for drilled hole ('" << token << "')";
 
             throw( IDF_ERROR( __FILE__, __FUNCTION__, __LINE__, ostr.str() ) );
         }
@@ -696,19 +694,19 @@ void IDF_DRILL_DATA::write( std::ostream& aBoardFile, IDF3::IDF_UNIT aBoardUnit 
 
     switch( khole )
     {
-    case KEY_HOLETYPE::PIN:   holestr = "PIN";                  break;
-    case KEY_HOLETYPE::VIA:   holestr = "VIA";                  break;
-    case KEY_HOLETYPE::TOOL:  holestr = "TOOL";                 break;
+    case KEY_HOLETYPE::PIN: holestr = "PIN"; break;
+    case KEY_HOLETYPE::VIA: holestr = "VIA"; break;
+    case KEY_HOLETYPE::TOOL: holestr = "TOOL"; break;
     case KEY_HOLETYPE::OTHER: holestr = "\"" + holetype + "\""; break;
-    default:                  holestr = "MTG";                  break;
+    default: holestr = "MTG"; break;
     }
 
     switch( kref )
     {
-    case KEY_REFDES::BOARD:  refstr = "BOARD";              break;
-    case KEY_REFDES::PANEL:  refstr = "PANEL";              break;
+    case KEY_REFDES::BOARD: refstr = "BOARD"; break;
+    case KEY_REFDES::PANEL: refstr = "PANEL"; break;
     case KEY_REFDES::REFDES: refstr = "\"" + refdes + "\""; break;
-    default:                 refstr = "NOREFDES";           break;
+    default: refstr = "NOREFDES"; break;
     }
 
     if( plating == KEY_PLATING::PTH )
@@ -718,24 +716,23 @@ void IDF_DRILL_DATA::write( std::ostream& aBoardFile, IDF3::IDF_UNIT aBoardUnit 
 
     switch( owner )
     {
-    case KEY_OWNER::MCAD: ownstr = "MCAD";    break;
-    case KEY_OWNER::ECAD: ownstr = "ECAD";    break;
-    default:              ownstr = "UNOWNED"; break;
+    case KEY_OWNER::MCAD: ownstr = "MCAD"; break;
+    case KEY_OWNER::ECAD: ownstr = "ECAD"; break;
+    default: ownstr = "UNOWNED"; break;
     }
 
     if( aBoardUnit == IDF_UNIT::UNIT_MM )
     {
         aBoardFile << std::setiosflags( std::ios::fixed ) << std::setprecision( 3 ) << dia << " "
-                   << std::setprecision( 5 ) << x << " " << y << " " << pltstr.c_str() << " "
-                   << refstr.c_str() << " " << holestr.c_str() << " " << ownstr.c_str() << "\n";
+                   << std::setprecision( 5 ) << x << " " << y << " " << pltstr.c_str() << " " << refstr.c_str() << " "
+                   << holestr.c_str() << " " << ownstr.c_str() << "\n";
     }
     else
     {
-        aBoardFile << std::setiosflags( std::ios::fixed ) << std::setprecision( 1 )
-                   << ( dia / IDF_THOU_TO_MM ) << " " << std::setprecision( 1 )
-                   << ( x / IDF_THOU_TO_MM ) << " " << ( y / IDF_THOU_TO_MM ) << " "
-                   << pltstr.c_str() << " " << refstr.c_str() << " " << holestr.c_str() << " "
-                   << ownstr.c_str() << "\n";
+        aBoardFile << std::setiosflags( std::ios::fixed ) << std::setprecision( 1 ) << ( dia / IDF_THOU_TO_MM ) << " "
+                   << std::setprecision( 1 ) << ( x / IDF_THOU_TO_MM ) << " " << ( y / IDF_THOU_TO_MM ) << " "
+                   << pltstr.c_str() << " " << refstr.c_str() << " " << holestr.c_str() << " " << ownstr.c_str()
+                   << "\n";
     }
 }
 
@@ -768,10 +765,10 @@ const std::string& IDF_DRILL_DATA::GetDrillRefDes()
 {
     switch( kref )
     {
-    case KEY_REFDES::BOARD:  refdes = "BOARD";    break;
-    case KEY_REFDES::PANEL:  refdes = "PANEL";    break;
-    case KEY_REFDES::REFDES:                      break;
-    default:                 refdes = "NOREFDES"; break;
+    case KEY_REFDES::BOARD: refdes = "BOARD"; break;
+    case KEY_REFDES::PANEL: refdes = "PANEL"; break;
+    case KEY_REFDES::REFDES: break;
+    default: refdes = "NOREFDES"; break;
     }
 
     return refdes;
@@ -782,11 +779,11 @@ const std::string& IDF_DRILL_DATA::GetDrillHoleType()
 {
     switch( khole )
     {
-    case KEY_HOLETYPE::PIN:   holetype = "PIN";  break;
-    case KEY_HOLETYPE::VIA:   holetype = "VIA";  break;
-    case KEY_HOLETYPE::TOOL:  holetype = "TOOL"; break;
-    case KEY_HOLETYPE::OTHER:                    break;
-    default:                  holetype = "MTG";  break;
+    case KEY_HOLETYPE::PIN: holetype = "PIN"; break;
+    case KEY_HOLETYPE::VIA: holetype = "VIA"; break;
+    case KEY_HOLETYPE::TOOL: holetype = "TOOL"; break;
+    case KEY_HOLETYPE::OTHER: break;
+    default: holetype = "MTG"; break;
     }
 
     return holetype;
@@ -809,8 +806,8 @@ bool IDF_POINT::Matches( const IDF_POINT& aPoint, double aRadius ) const
 
 double IDF_POINT::CalcDistance( const IDF_POINT& aPoint ) const
 {
-    double dx   = aPoint.x - x;
-    double dy   = aPoint.y - y;
+    double dx = aPoint.x - x;
+    double dy = aPoint.y - y;
     double dist = sqrt( dx * dx + dy * dy );
 
     return dist;
@@ -828,7 +825,7 @@ double IDF3::CalcAngleDeg( const IDF_POINT& aStartPoint, const IDF_POINT& aEndPo
     double ang = CalcAngleRad( aStartPoint, aEndPoint );
 
     // round to thousandths of a degree
-    int iang = int (ang / M_PI * 1800000.0);
+    int iang = int( ang / M_PI * 1800000.0 );
 
     ang = iang / 10000.0;
 
@@ -847,16 +844,16 @@ void IDF3::GetOutline( std::list<IDF_SEGMENT*>& aLines, IDF_OUTLINE& aOutline )
     // we have a bounded area of 0.
 
     // First we find the segment with the leftmost point
-    std::list<IDF_SEGMENT*>::iterator bl    = aLines.begin();
-    std::list<IDF_SEGMENT*>::iterator el    = aLines.end();
-    std::list<IDF_SEGMENT*>::iterator idx   = bl++;       // iterator for the object with minX
+    std::list<IDF_SEGMENT*>::iterator bl = aLines.begin();
+    std::list<IDF_SEGMENT*>::iterator el = aLines.end();
+    std::list<IDF_SEGMENT*>::iterator idx = bl++; // iterator for the object with minX
 
-    double minx = (*idx)->GetMinX();
+    double minx = ( *idx )->GetMinX();
     double curx;
 
     while( bl != el )
     {
-        curx = (*bl)->GetMinX();
+        curx = ( *bl )->GetMinX();
 
         if( curx < minx )
         {
@@ -880,20 +877,20 @@ void IDF3::GetOutline( std::list<IDF_SEGMENT*>& aLines, IDF_OUTLINE& aOutline )
         return;
 
     // Assemble the loop
-    bool complete = false;  // set if loop is complete
-    bool matched;           // set if a segment's end point was matched
+    bool complete = false; // set if loop is complete
+    bool matched;          // set if a segment's end point was matched
 
     while( !complete )
     {
         matched = false;
-        bl  = aLines.begin();
-        el  = aLines.end();
+        bl = aLines.begin();
+        el = aLines.end();
 
         while( bl != el && !matched )
         {
-            if( (*bl)->MatchesStart( aOutline.back()->endPoint ) )
+            if( ( *bl )->MatchesStart( aOutline.back()->endPoint ) )
             {
-                if( (*bl)->IsCircle() )
+                if( ( *bl )->IsCircle() )
                 {
                     // a circle on the perimeter is pathological but we just ignore it
                     ++bl;
@@ -919,14 +916,14 @@ void IDF3::GetOutline( std::list<IDF_SEGMENT*>& aLines, IDF_OUTLINE& aOutline )
         if( !matched )
         {
             // attempt to match the end points
-            bl  = aLines.begin();
-            el  = aLines.end();
+            bl = aLines.begin();
+            el = aLines.end();
 
             while( bl != el && !matched )
             {
-                if( (*bl)->MatchesEnd( aOutline.back()->endPoint ) )
+                if( ( *bl )->MatchesEnd( aOutline.back()->endPoint ) )
                 {
-                    if( (*bl)->IsCircle() )
+                    if( ( *bl )->IsCircle() )
                     {
                         // a circle on the perimeter is pathological but we just ignore it
                         ++bl;
@@ -934,7 +931,7 @@ void IDF3::GetOutline( std::list<IDF_SEGMENT*>& aLines, IDF_OUTLINE& aOutline )
                     else
                     {
                         matched = true;
-                        (*bl)->SwapEnds();
+                        ( *bl )->SwapEnds();
 
 #ifdef DEBUG_IDF
                         printSeg( *bl );
@@ -954,12 +951,11 @@ void IDF3::GetOutline( std::list<IDF_SEGMENT*>& aLines, IDF_OUTLINE& aOutline )
         if( !matched )
         {
             // still no match - attempt to close the loop
-            if( (aOutline.size() > 1) || ( aOutline.front()->angle < -MIN_ANG )
+            if( ( aOutline.size() > 1 ) || ( aOutline.front()->angle < -MIN_ANG )
                 || ( aOutline.front()->angle > MIN_ANG ) )
             {
                 // close the loop
-                IDF_SEGMENT* seg = new IDF_SEGMENT( aOutline.back()->endPoint,
-                                                    aOutline.front()->startPoint );
+                IDF_SEGMENT* seg = new IDF_SEGMENT( aOutline.back()->endPoint, aOutline.front()->startPoint );
 
                 if( seg )
                 {
@@ -1002,22 +998,20 @@ IDF_SEGMENT::IDF_SEGMENT( const IDF_POINT& aStartPoint, const IDF_POINT& aEndPoi
         startPoint( aStartPoint ),
         endPoint( aEndPoint ),
         angle( 0.0 ),
-        offsetAngle( 0.0),
+        offsetAngle( 0.0 ),
         radius( 0.0 )
 {
 }
 
 
-IDF_SEGMENT::IDF_SEGMENT( const IDF_POINT& aStartPoint, const IDF_POINT& aEndPoint, double aAngle,
-                          bool aFromKicad ) :
+IDF_SEGMENT::IDF_SEGMENT( const IDF_POINT& aStartPoint, const IDF_POINT& aEndPoint, double aAngle, bool aFromKicad ) :
         angle( 0.0 ),
         offsetAngle( 0.0 ),
         radius( 0.0 )
 {
     double diff = abs( aAngle ) - 360.0;
 
-    if( ( diff < MIN_ANG && diff > -MIN_ANG ) || ( aAngle < MIN_ANG && aAngle > -MIN_ANG )
-        || ( !aFromKicad ) )
+    if( ( diff < MIN_ANG && diff > -MIN_ANG ) || ( aAngle < MIN_ANG && aAngle > -MIN_ANG ) || ( !aFromKicad ) )
     {
         angle = 0.0;
         startPoint = aStartPoint;
@@ -1051,10 +1045,10 @@ IDF_SEGMENT::IDF_SEGMENT( const IDF_POINT& aStartPoint, const IDF_POINT& aEndPoi
     startPoint = aEndPoint;
 
     double ang = offsetAngle + aAngle;
-    ang = (ang / 180.0) * M_PI;
+    ang = ( ang / 180.0 ) * M_PI;
 
-    endPoint.x  = ( radius * cos( ang ) ) + center.x;
-    endPoint.y  = ( radius * sin( ang ) ) + center.y;
+    endPoint.x = ( radius * cos( ang ) ) + center.x;
+    endPoint.y = ( radius * sin( ang ) ) + center.y;
 }
 
 
@@ -1076,9 +1070,9 @@ void IDF_SEGMENT::CalcCenterAndRadius()
     // or too close to be sensible in a production setting.
 
     double offAng = IDF3::CalcAngleRad( startPoint, endPoint );
-    double d      = startPoint.CalcDistance( endPoint ) / 2.0;
-    double xm     = ( startPoint.x + endPoint.x ) * 0.5;
-    double ym     = ( startPoint.y + endPoint.y ) * 0.5;
+    double d = startPoint.CalcDistance( endPoint ) / 2.0;
+    double xm = ( startPoint.x + endPoint.x ) * 0.5;
+    double ym = ( startPoint.y + endPoint.y ) * 0.5;
 
     radius = d / sin( angle * M_PI / 360.0 );
 
@@ -1172,7 +1166,7 @@ void IDF_SEGMENT::SwapEnds()
     endPoint = tmp;
 
     if( ( angle < MIN_ANG ) && ( angle > -MIN_ANG ) )
-        return;         // nothing more to do
+        return; // nothing more to do
 
     // change the direction of the arc
     angle = -angle;
@@ -1250,12 +1244,12 @@ bool IDF_OUTLINE::IsCCW()
         }
         break;
 
-    default:
-        break;
+    default: break;
     }
 
-    double winding = dir + ( outline.front()->startPoint.x - outline.back()->endPoint.x )
-                      * ( outline.front()->startPoint.y + outline.back()->endPoint.y );
+    double winding = dir
+                     + ( outline.front()->startPoint.x - outline.back()->endPoint.x )
+                               * ( outline.front()->startPoint.y + outline.back()->endPoint.y );
 
     if( winding > 0.0 )
         return false;
@@ -1298,10 +1292,8 @@ bool IDF_OUTLINE::push( IDF_SEGMENT* item )
                 // startPoint[N] != endPoint[N -1]
                 ERROR_IDF << "INVALID GEOMETRY\n";
                 cerr << "* disjoint segments (current start point != last end point)\n";
-                cerr << "* start point: " << item->startPoint.x << ", " << item->startPoint.y
-                     << "\n";
-                cerr << "* end point: " << outline.back()->endPoint.x << ", "
-                     << outline.back()->endPoint.y << "\n";
+                cerr << "* start point: " << item->startPoint.x << ", " << item->startPoint.y << "\n";
+                cerr << "* end point: " << outline.back()->endPoint.x << ", " << outline.back()->endPoint.y << "\n";
                 return false;
             }
         }

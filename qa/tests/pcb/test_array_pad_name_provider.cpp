@@ -91,16 +91,15 @@ std::vector<APNP_CASE> GetFootprintAPNPCases()
  * @param aProvider the provider
  * @param aExpectedNumbers ordered list of expected numbers
  */
-void CheckPadNumberProvider( ARRAY_PAD_NUMBER_PROVIDER& aProvider,
-                             std::vector<wxString> aExpectedNumbers )
+void CheckPadNumberProvider( ARRAY_PAD_NUMBER_PROVIDER& aProvider, std::vector<wxString> aExpectedNumbers )
 {
     std::vector<wxString> got_numbers;
 
     for( unsigned i = 0; i < aExpectedNumbers.size(); ++i )
         got_numbers.push_back( aProvider.GetNextPadNumber() );
 
-    BOOST_CHECK_EQUAL_COLLECTIONS( aExpectedNumbers.begin(), aExpectedNumbers.end(),
-                                   got_numbers.begin(), got_numbers.end() );
+    BOOST_CHECK_EQUAL_COLLECTIONS( aExpectedNumbers.begin(), aExpectedNumbers.end(), got_numbers.begin(),
+                                   got_numbers.end() );
 }
 
 

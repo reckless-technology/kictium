@@ -50,7 +50,8 @@ public:
 
     /// Construct a new component class
     explicit COMPONENT_CLASS( const wxString& name, const USAGE aUsageContext ) :
-            m_name( name ), m_usageContext( aUsageContext )
+            m_name( name ),
+            m_usageContext( aUsageContext )
     {
     }
 
@@ -75,10 +76,7 @@ public:
     bool IsEmpty() const;
 
     /// Fetches a vector of the constituent classes for this (effective) class
-    const std::vector<COMPONENT_CLASS*>& GetConstituentClasses() const
-    {
-        return m_constituentClasses;
-    }
+    const std::vector<COMPONENT_CLASS*>& GetConstituentClasses() const { return m_constituentClasses; }
 
     /// Gets the assignment context in which this component class is being used
     USAGE GetUsageContext() const { return m_usageContext; }

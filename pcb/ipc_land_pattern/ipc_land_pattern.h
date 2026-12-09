@@ -66,11 +66,11 @@ enum class PACKAGE_FAMILY
 /// The lead styles of the standard that the families use; each has its own fillet goals and rounding grid.
 enum class LEAD_STYLE
 {
-    CHIP_SMALL,             ///< rectangular end terminations of chips smaller than 0603 (1608 metric)
-    CHIP,                   ///< rectangular end terminations of 0603 and bigger chips
-    GULL_WING_LARGE_PITCH,  ///< gull wing, pitch of 0.625 mm and more
-    GULL_WING_SMALL_PITCH,  ///< gull wing, a pitch under 0.625 mm
-    FLAT_NO_LEAD            ///< flat no-lead (QFN, DFN) terminals with a toe fillet
+    CHIP_SMALL,            ///< rectangular end terminations of chips smaller than 0603 (1608 metric)
+    CHIP,                  ///< rectangular end terminations of 0603 and bigger chips
+    GULL_WING_LARGE_PITCH, ///< gull wing, pitch of 0.625 mm and more
+    GULL_WING_SMALL_PITCH, ///< gull wing, a pitch under 0.625 mm
+    FLAT_NO_LEAD           ///< flat no-lead (QFN, DFN) terminals with a toe fillet
 };
 
 /// A dimension with a minimum, a nominal and a maximum, in millimeters.
@@ -185,9 +185,9 @@ struct LAND_PAD
 {
     enum class KIND
     {
-        SIGNAL, ///< a numbered pad on the copper, mask and paste layers
+        SIGNAL,  ///< a numbered pad on the copper, mask and paste layers
         EXPOSED, ///< the thermal pad of a QFN or an exposed-pad gull-wing, on the copper and mask layers
-        PASTE   ///< a paste-only pad that splits the paste of the exposed pad
+        PASTE    ///< a paste-only pad that splits the paste of the exposed pad
     };
 
     KIND        m_kind = KIND::SIGNAL;
@@ -206,13 +206,13 @@ struct LAND_PATTERN
     std::string m_keywords;
 
     std::vector<LAND_PAD>  m_pads;
-    std::vector<LAND_LINE> m_courtyard; ///< a closed outline, 0.05 mm
-    std::vector<LAND_LINE> m_silkscreen; ///< 0.12 mm
-    std::vector<LAND_LINE> m_fabrication; ///< the package body, 0.1 mm
-    std::vector<LAND_DOT>  m_silkscreenDots; ///< the pin 1 marker
-    LAND_POINT             m_referenceAt; ///< above the courtyard
-    LAND_POINT             m_valueAt;     ///< below the courtyard
-    double                 m_bodyWidth = 0.0;  ///< the nominal body, for the size of the fabrication text
+    std::vector<LAND_LINE> m_courtyard;       ///< a closed outline, 0.05 mm
+    std::vector<LAND_LINE> m_silkscreen;      ///< 0.12 mm
+    std::vector<LAND_LINE> m_fabrication;     ///< the package body, 0.1 mm
+    std::vector<LAND_DOT>  m_silkscreenDots;  ///< the pin 1 marker
+    LAND_POINT             m_referenceAt;     ///< above the courtyard
+    LAND_POINT             m_valueAt;         ///< below the courtyard
+    double                 m_bodyWidth = 0.0; ///< the nominal body, for the size of the fabrication text
     double                 m_bodyHeight = 0.0;
 
     /// The bounding box of the lines of a courtyard.
@@ -251,32 +251,32 @@ struct LAND_PATTERN_OPTIONS
 /// A two-terminal chip: a resistor or a capacitor.
 struct CHIP_SPEC
 {
-    std::string      m_prefix = "R";         ///< R or C
-    std::string      m_imperialCode;         ///< 0603
-    std::string      m_metricCode;           ///< 1608
-    TOLERANCED_VALUE m_bodyLength;           ///< L, terminal to terminal
-    TOLERANCED_VALUE m_bodyWidth;            ///< W
-    TOLERANCED_VALUE m_terminalLength;       ///< T
+    std::string      m_prefix = "R";   ///< R or C
+    std::string      m_imperialCode;   ///< 0603
+    std::string      m_metricCode;     ///< 1608
+    TOLERANCED_VALUE m_bodyLength;     ///< L, terminal to terminal
+    TOLERANCED_VALUE m_bodyWidth;      ///< W
+    TOLERANCED_VALUE m_terminalLength; ///< T
 };
 
 /// A package with leads or terminals on two sides (SOIC, SOP, DFN) or four (QFP, QFN).
 struct LEADED_SPEC
 {
     PACKAGE_FAMILY   m_family = PACKAGE_FAMILY::SOIC;
-    std::string      m_package = "SOIC";   ///< the name's first part: SOIC, SOP, TSSOP, QFN, LQFP, ...
-    int              m_pinsX = 0;          ///< pins on the top and on the bottom edge each
-    int              m_pinsY = 4;          ///< pins on the left and on the right edge each
+    std::string      m_package = "SOIC"; ///< the name's first part: SOIC, SOP, TSSOP, QFN, LQFP, ...
+    int              m_pinsX = 0;        ///< pins on the top and on the bottom edge each
+    int              m_pinsY = 4;        ///< pins on the left and on the right edge each
     double           m_pitch = 1.27;
-    TOLERANCED_VALUE m_bodyX;              ///< body size across
-    TOLERANCED_VALUE m_bodyY;              ///< body size down
-    TOLERANCED_VALUE m_overallX;           ///< gull wing: lead tip to lead tip across (QFN: not used)
-    TOLERANCED_VALUE m_overallY;           ///< gull wing: lead tip to lead tip down
-    TOLERANCED_VALUE m_leadLength;         ///< T
-    TOLERANCED_VALUE m_leadWidth;          ///< W
+    TOLERANCED_VALUE m_bodyX;      ///< body size across
+    TOLERANCED_VALUE m_bodyY;      ///< body size down
+    TOLERANCED_VALUE m_overallX;   ///< gull wing: lead tip to lead tip across (QFN: not used)
+    TOLERANCED_VALUE m_overallY;   ///< gull wing: lead tip to lead tip down
+    TOLERANCED_VALUE m_leadLength; ///< T
+    TOLERANCED_VALUE m_leadWidth;  ///< W
     bool             m_hasExposedPad = false;
     double           m_exposedPadX = 0.0;
     double           m_exposedPadY = 0.0;
-    int              m_pasteColumns = 0;   ///< 0 for what the size gives (about one paste pad per millimeter)
+    int              m_pasteColumns = 0; ///< 0 for what the size gives (about one paste pad per millimeter)
     int              m_pasteRows = 0;
 
     int PinCount() const { return 2 * ( m_pinsX + m_pinsY ); }
@@ -307,6 +307,6 @@ struct CHIP_SIZE
 /// The chip sizes of the wizard, 0201 to 2512, for a resistor ('R') or a capacitor ('C') (IPC-SM-782 body sizes).
 std::vector<CHIP_SIZE> ChipSizes( char aPrefix );
 
-}  // namespace IPC7351
+} // namespace IPC7351
 
 #endif

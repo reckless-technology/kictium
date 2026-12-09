@@ -29,38 +29,32 @@ namespace PNS
 class LINKED_ITEM : public ITEM
 {
 public:
-
     typedef uint64_t UNIQ_ID;
 
     LINKED_ITEM( PnsKind aKind ) :
-        ITEM( aKind )
+            ITEM( aKind )
     {
         m_uid = genNextUid();
     }
 
     LINKED_ITEM& operator=( const LINKED_ITEM& aOther ) = default;
     LINKED_ITEM( const LINKED_ITEM& aOther ) :
-        ITEM( aOther ),
-        m_uid( aOther.m_uid )
-    {}
-
-    void ResetUid()
+            ITEM( aOther ),
+            m_uid( aOther.m_uid )
     {
-        m_uid = genNextUid();
     }
+
+    void ResetUid() { m_uid = genNextUid(); }
 
     UNIQ_ID Uid() const { return m_uid; }
 
-    virtual void SetWidth( int aWidth [[maybe_unused]] )
-    {};
+    virtual void SetWidth( int aWidth [[maybe_unused]] ) {};
 
-    virtual int Width() const
-    {
-        return 0;
-    }
+    virtual int Width() const { return 0; }
 
 private:
     static UNIQ_ID genNextUid();
+
 protected:
     UNIQ_ID m_uid;
 };

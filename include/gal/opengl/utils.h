@@ -84,8 +84,8 @@ GAL_API size_t queryFreeVideoMemoryBytes();
  * @param aMarginFrac is the headroom kept free, as a fraction of the allocation size.
  * @return the resize strategy to use.
  */
-GAL_API VRAM_RESIZE_STRATEGY chooseResizeStrategy( size_t aFreeVRAM, size_t aOldBytes,
-                                                   size_t aNewBytes, double aMarginFrac );
+GAL_API VRAM_RESIZE_STRATEGY chooseResizeStrategy( size_t aFreeVRAM, size_t aOldBytes, size_t aNewBytes,
+                                                   double aMarginFrac );
 
 } // namespace KIGFX
 

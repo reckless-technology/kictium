@@ -41,7 +41,7 @@ void FOOTPRINT_WIZARD_MANAGER::ReloadWizards( std::shared_ptr<REPORTER> aReporte
 {
     m_wizards.clear();
 
-    API_PLUGIN_MANAGER& manager = Pgm().GetPluginManager();
+    API_PLUGIN_MANAGER&               manager = Pgm().GetPluginManager();
     std::vector<const PLUGIN_ACTION*> actions = manager.GetActionsForScope( PLUGIN_ACTION_SCOPE::FOOTPRINT_WIZARD );
 
     for( const PLUGIN_ACTION* action : actions )
@@ -63,8 +63,7 @@ std::vector<FOOTPRINT_WIZARD*> FOOTPRINT_WIZARD_MANAGER::Wizards() const
         wizards.emplace_back( wizard.get() );
 
     std::ranges::sort( wizards,
-                       []( FOOTPRINT_WIZARD* const& lhs,
-                           FOOTPRINT_WIZARD* const& rhs ) -> bool
+                       []( FOOTPRINT_WIZARD* const& lhs, FOOTPRINT_WIZARD* const& rhs ) -> bool
                        {
                            if( !lhs || !rhs )
                                return false;
@@ -93,14 +92,11 @@ bool FOOTPRINT_WIZARD_MANAGER::RefreshInfo( FOOTPRINT_WIZARD* aWizard, std::shar
 
     const wxLanguageInfo* lang = wxLocale::GetLanguageInfo( Pgm().GetSelectedLanguageIdentifier() );
 
-    std::vector<wxString> args = {
-        wxS( "--get-info" ),
-        wxS( "--lang" ),
-        lang ? lang->CanonicalName : wxString( wxS( "en" ) )
-    };
+    std::vector<wxString> args = { wxS( "--get-info" ), wxS( "--lang" ),
+                                   lang ? lang->CanonicalName : wxString( wxS( "en" ) ) };
 
     wxString out, err;
-    int ret = manager.InvokeActionSync( aWizard->Identifier(), args, &out, &err, aReporter );
+    int      ret = manager.InvokeActionSync( aWizard->Identifier(), args, &out, &err, aReporter );
 
     if( ret != 0 )
         return false;
@@ -135,12 +131,8 @@ tl::expected<FOOTPRINT*, wxString> FOOTPRINT_WIZARD_MANAGER::Generate( FOOTPRINT
 
     const wxLanguageInfo* lang = wxLocale::GetLanguageInfo( Pgm().GetSelectedLanguageIdentifier() );
 
-    std::vector<wxString> args = {
-        wxS( "--generate" ),
-        wxS( "--lang" ),
-        lang ? lang->CanonicalName : wxString( wxS( "en" ) ),
-        wxS( "--params" )
-    };
+    std::vector<wxString> args = { wxS( "--generate" ), wxS( "--lang" ),
+                                   lang ? lang->CanonicalName : wxString( wxS( "en" ) ), wxS( "--params" ) };
 
     kiapi::common::types::WizardParameterList params;
 
@@ -155,7 +147,7 @@ tl::expected<FOOTPRINT*, wxString> FOOTPRINT_WIZARD_MANAGER::Generate( FOOTPRINT
     args.emplace_back( wxString::FromUTF8( paramsJson ) );
 
     wxString out, err;
-    int ret = manager.InvokeActionSync( aWizard->Identifier(), args, &out, &err );
+    int      ret = manager.InvokeActionSync( aWizard->Identifier(), args, &out, &err );
 
     if( ret != 0 )
     {
@@ -212,14 +204,13 @@ wxString WIZARD_PARAMETER::ParameterCategoryName( kiapi::common::types::WizardPa
 
     switch( aCategory )
     {
-    case WPC_PACKAGE:   return _( "Package" );
-    case WPC_PADS:      return _( "Pads" );
-    case WPC_3DMODEL:   return _( "3D Model" );
-    case WPC_METADATA:  return _( "General" );
-    case WPC_RULES:     return _( "Design Rules" );
+    case WPC_PACKAGE: return _( "Package" );
+    case WPC_PADS: return _( "Pads" );
+    case WPC_3DMODEL: return _( "3D Model" );
+    case WPC_METADATA: return _( "General" );
+    case WPC_RULES: return _( "Design Rules" );
     case WPC_UNKNOWN:
-    default:
-        wxCHECK_MSG( false, wxEmptyString, "Unhandled parameter category type!" );
+    default: wxCHECK_MSG( false, wxEmptyString, "Unhandled parameter category type!" );
     }
 }
 

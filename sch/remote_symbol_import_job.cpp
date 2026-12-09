@@ -75,7 +75,7 @@ bool validateSymbolPayload( const std::vector<uint8_t>& aPayload, const wxString
 } // namespace
 
 
-REMOTE_SYMBOL_IMPORT_JOB::REMOTE_SYMBOL_IMPORT_JOB( SCH_EDIT_FRAME* aFrame,
+REMOTE_SYMBOL_IMPORT_JOB::REMOTE_SYMBOL_IMPORT_JOB( SCH_EDIT_FRAME*                 aFrame,
                                                     REMOTE_SYMBOL_DOWNLOAD_MANAGER* aDownloader ) :
         m_frame( aFrame ),
         m_downloader( aDownloader )
@@ -88,10 +88,10 @@ REMOTE_SYMBOL_IMPORT_JOB::REMOTE_SYMBOL_IMPORT_JOB( SCH_EDIT_FRAME* aFrame,
 }
 
 
-bool REMOTE_SYMBOL_IMPORT_JOB::Import( const REMOTE_PROVIDER_METADATA& aProvider,
-                                       const REMOTE_SYMBOL_IMPORT_CONTEXT& aContext,
-                                       const REMOTE_PROVIDER_PART_MANIFEST& aManifest,
-                                       bool doPlaceSymbol, wxString& aError )
+bool REMOTE_SYMBOL_IMPORT_JOB::Import( const REMOTE_PROVIDER_METADATA&      aProvider,
+                                       const REMOTE_SYMBOL_IMPORT_CONTEXT&  aContext,
+                                       const REMOTE_PROVIDER_PART_MANIFEST& aManifest, bool doPlaceSymbol,
+                                       wxString& aError )
 {
     aError.clear();
 
@@ -139,18 +139,16 @@ bool REMOTE_SYMBOL_IMPORT_JOB::Import( const REMOTE_PROVIDER_METADATA& aProvider
 
     std::vector<LIB_ID> footprintLinks;
 
-    auto downloadAsset =
-            [&]( size_t i, REMOTE_SYMBOL_FETCHED_ASSET& fetched ) -> bool
-            {
-                if( !downloader().DownloadAndVerify( aProvider, aManifest.assets[i], remainingBudget, fetched,
-                                                     aError ) )
-                {
-                    return false;
-                }
+    auto downloadAsset = [&]( size_t i, REMOTE_SYMBOL_FETCHED_ASSET& fetched ) -> bool
+    {
+        if( !downloader().DownloadAndVerify( aProvider, aManifest.assets[i], remainingBudget, fetched, aError ) )
+        {
+            return false;
+        }
 
-                remainingBudget -= aManifest.assets[i].size_bytes;
-                return true;
-            };
+        remainingBudget -= aManifest.assets[i].size_bytes;
+        return true;
+    };
 
     // --- Footprints ---
     for( size_t footprintIdx : footprintIndexes )
@@ -165,10 +163,10 @@ bool REMOTE_SYMBOL_IMPORT_JOB::Import( const REMOTE_PROVIDER_METADATA& aProvider
         fpRoot.AppendDir( wxS( "footprints" ) );
 
         // Resolve logical names with the same fallbacks the original code used.
-        const wxString  resolvedLib = asset.target_library.IsEmpty() ? asset.name : asset.target_library;
-        const wxString  resolvedName = asset.target_name.IsEmpty() ? asset.name : asset.target_name;
-        const LIB_ID    fpLibId = BuildRemoteLibId( resolvedLib, resolvedName );
-        const wxString  nickname = fpLibId.GetUniStringLibNickname();
+        const wxString resolvedLib = asset.target_library.IsEmpty() ? asset.name : asset.target_library;
+        const wxString resolvedName = asset.target_name.IsEmpty() ? asset.name : asset.target_name;
+        const LIB_ID   fpLibId = BuildRemoteLibId( resolvedLib, resolvedName );
+        const wxString nickname = fpLibId.GetUniStringLibNickname();
 
         wxFileName libDir = fpRoot;
         libDir.AppendDir( nickname + wxS( ".pretty" ) );
@@ -210,9 +208,8 @@ bool REMOTE_SYMBOL_IMPORT_JOB::Import( const REMOTE_PROVIDER_METADATA& aProvider
             wxFileName modelDir = baseDir;
             modelDir.AppendDir( prefix + wxS( "_3d" ) );
 
-            wxString fileName = SanitizeRemoteFileComponent( asset.target_name.IsEmpty() ? asset.name
-                                                                                         : asset.target_name,
-                                                             prefix + wxS( "_model" ) );
+            wxString fileName = SanitizeRemoteFileComponent(
+                    asset.target_name.IsEmpty() ? asset.name : asset.target_name, prefix + wxS( "_model" ) );
 
             wxFileName outFile( modelDir );
             outFile.SetFullName( fileName );
@@ -225,9 +222,8 @@ bool REMOTE_SYMBOL_IMPORT_JOB::Import( const REMOTE_PROVIDER_METADATA& aProvider
             wxFileName spiceDir = baseDir;
             spiceDir.AppendDir( prefix + wxS( "_spice" ) );
 
-            wxString fileName = SanitizeRemoteFileComponent( asset.target_name.IsEmpty() ? asset.name
-                                                                                         : asset.target_name,
-                                                             prefix + wxS( "_model.cir" ) );
+            wxString fileName = SanitizeRemoteFileComponent(
+                    asset.target_name.IsEmpty() ? asset.name : asset.target_name, prefix + wxS( "_model.cir" ) );
 
             if( !fileName.Lower().EndsWith( wxS( ".cir" ) ) )
                 fileName += wxS( ".cir" );
@@ -252,10 +248,8 @@ bool REMOTE_SYMBOL_IMPORT_JOB::Import( const REMOTE_PROVIDER_METADATA& aProvider
         wxFileName symbolDir = baseDir;
         symbolDir.AppendDir( wxS( "symbols" ) );
 
-        const wxString libraryName = SanitizeRemoteFileComponent( asset.target_library.IsEmpty()
-                                                                                        ? aContext.library_name
-                                                                                        : asset.target_library,
-                                                                  wxS( "symbols" ), true );
+        const wxString libraryName = SanitizeRemoteFileComponent(
+                asset.target_library.IsEmpty() ? aContext.library_name : asset.target_library, wxS( "symbols" ), true );
         const wxString symbolName = asset.target_name.IsEmpty() ? aContext.symbol_name : asset.target_name;
         const wxString nickname = prefix + wxS( "_" ) + libraryName;
 

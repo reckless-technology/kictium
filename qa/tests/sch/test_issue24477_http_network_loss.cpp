@@ -63,17 +63,16 @@ static wxFileName writeUnreachableHttpLib()
     wxFFileOutputStream out( settings.GetFullPath() );
     BOOST_REQUIRE( out.IsOk() );
 
-    const char* json =
-            "{\n"
-            "    \"meta\": { \"version\": 1.0 },\n"
-            "    \"name\": \"Unreachable HTTP Library\",\n"
-            "    \"source\": {\n"
-            "        \"type\": \"REST_API\",\n"
-            "        \"api_version\": \"v1\",\n"
-            "        \"root_url\": \"http://localhost:1/\",\n"
-            "        \"token\": \"\"\n"
-            "    }\n"
-            "}\n";
+    const char* json = "{\n"
+                       "    \"meta\": { \"version\": 1.0 },\n"
+                       "    \"name\": \"Unreachable HTTP Library\",\n"
+                       "    \"source\": {\n"
+                       "        \"type\": \"REST_API\",\n"
+                       "        \"api_version\": \"v1\",\n"
+                       "        \"root_url\": \"http://localhost:1/\",\n"
+                       "        \"token\": \"\"\n"
+                       "    }\n"
+                       "}\n";
 
     out.WriteAll( json, std::strlen( json ) );
     out.Close();

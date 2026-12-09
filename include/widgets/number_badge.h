@@ -38,8 +38,7 @@ public:
     /**
      * Create a number badge with 10pt font and a maximum number of 1000.
      */
-    NUMBER_BADGE( wxWindow* aParent, wxWindowID aId, const wxPoint& aPos,
-                  const wxSize& aSize, int aStyles );
+    NUMBER_BADGE( wxWindow* aParent, wxWindowID aId, const wxPoint& aPos, const wxSize& aSize, int aStyles );
 
     /**
      * Update the number displayed on the badge.
@@ -82,13 +81,13 @@ protected:
      */
     void onPaint( wxPaintEvent& aEvt );
 
-    int      m_textSize;        // The text size to use
-    int      m_maxNumber;       // The maximum number allowed to be shown on the badge
+    int m_textSize;  // The text size to use
+    int m_maxNumber; // The maximum number allowed to be shown on the badge
 
-    int      m_currentNumber;   // The current number to display
-    bool     m_showBadge;       // If true, displays the actual badge otherwise it is invisible
-    wxColour m_badgeColour;     // The color of the badge
-    wxColour m_textColour;      // The color of the text on the badge
+    int      m_currentNumber; // The current number to display
+    bool     m_showBadge;     // If true, displays the actual badge otherwise it is invisible
+    wxColour m_badgeColour;   // The color of the badge
+    wxColour m_textColour;    // The color of the text on the badge
 };
 
 #endif

@@ -40,18 +40,12 @@ public:
         s_orphaned = true;
     }
 
-    ~ORPHANED_GL_OBJECTS()
-    {
-        s_orphaned = m_wasOrphaned;
-    }
+    ~ORPHANED_GL_OBJECTS() { s_orphaned = m_wasOrphaned; }
 
     /**
      * @return True when GL objects must be released without deleting them.
      */
-    static bool Active()
-    {
-        return s_orphaned;
-    }
+    static bool Active() { return s_orphaned; }
 
 private:
     bool               m_wasOrphaned;

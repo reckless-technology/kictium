@@ -53,8 +53,7 @@ public:
      * @param aState new state
      * @param aPinned indicates pinned version
      */
-    void SetPackageState( const wxString& aPackageId, const PCM_PACKAGE_STATE aState,
-                          const bool aPinned );
+    void SetPackageState( const wxString& aPackageId, const PCM_PACKAGE_STATE aState, const bool aPinned );
 
     /// Destroys package panels
     void ClearData();

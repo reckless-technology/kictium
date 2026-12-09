@@ -628,8 +628,9 @@ wxPanel* PANEL_LAYER_STACK_MANAGER::buildViaTypesPage( wxWindow* aParent )
 
     wxStaticText* note = new wxStaticText(
             page, wxID_ANY,
-            _PRODUCT( "{product} keeps no list of via types: each via has its own first and last layer. These are the spans a "
-               "via can have on this stack, and how many vias the board has on each. The list is read-only." ) );
+            _PRODUCT( "{product} keeps no list of via types: each via has its own first and last layer. These are the "
+                      "spans a "
+                      "via can have on this stack, and how many vias the board has on each. The list is read-only." ) );
 
     note->Wrap( 560 );
     left->Add( note, 0, wxEXPAND | wxTOP, 6 );
@@ -972,9 +973,10 @@ void PANEL_LAYER_STACK_MANAGER::removeCopperPair()
               << m_frame->GetBoard()->GetLayerName( layer );
 
     // The copper layer count goes in pairs, and the last pair is the one that can go
-    if( !IsOK( this, wxString::Format( _PRODUCT( "{product} changes the copper layer count in pairs. Remove the inner copper "
-                                          "layers %s and the dielectric layers next to them?" ),
-                                       names ) ) )
+    if( !IsOK( this,
+               wxString::Format( _PRODUCT( "{product} changes the copper layer count in pairs. Remove the inner copper "
+                                           "layers %s and the dielectric layers next to them?" ),
+                                 names ) ) )
     {
         return;
     }

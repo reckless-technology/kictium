@@ -48,9 +48,7 @@ CLI::PCB_EXPORT_PDF_COMMAND::PCB_EXPORT_PDF_COMMAND() :
             .help( UTF8STDSTR( _( "Exclude the reference designator text" ) ) )
             .flag();
 
-    m_argParser.add_argument( "--ev", ARG_EXCLUDE_VALUE )
-            .help( UTF8STDSTR( _( "Exclude the value text" ) ) )
-            .flag();
+    m_argParser.add_argument( "--ev", ARG_EXCLUDE_VALUE ).help( UTF8STDSTR( _( "Exclude the value text" ) ) ).flag();
 
     m_argParser.add_argument( "--ibt", ARG_INCLUDE_BORDER_TITLE )
             .help( UTF8STDSTR( _( "Include the border and title block" ) ) )
@@ -80,13 +78,9 @@ CLI::PCB_EXPORT_PDF_COMMAND::PCB_EXPORT_PDF_COMMAND() :
             .help( UTF8STDSTR( _( ARG_CROSSOUT_DNP_FPS_ON_FAB_LAYERS_DESC ) ) )
             .flag();
 
-    m_argParser.add_argument( ARG_NEGATIVE_SHORT, ARG_NEGATIVE )
-            .help( UTF8STDSTR( _( ARG_NEGATIVE_DESC ) ) )
-            .flag();
+    m_argParser.add_argument( ARG_NEGATIVE_SHORT, ARG_NEGATIVE ).help( UTF8STDSTR( _( ARG_NEGATIVE_DESC ) ) ).flag();
 
-    m_argParser.add_argument( ARG_BLACKANDWHITE )
-            .help( UTF8STDSTR( _( ARG_BLACKANDWHITE_DESC ) ) )
-            .flag();
+    m_argParser.add_argument( ARG_BLACKANDWHITE ).help( UTF8STDSTR( _( ARG_BLACKANDWHITE_DESC ) ) ).flag();
 
     m_argParser.add_argument( "-t", ARG_THEME )
             .default_value( std::string() )
@@ -99,10 +93,9 @@ CLI::PCB_EXPORT_PDF_COMMAND::PCB_EXPORT_PDF_COMMAND() :
             .default_value( 2 );
 
     m_argParser.add_argument( ARG_MODE_SINGLE )
-            .help( UTF8STDSTR(
-                    _( "Generates a single file with the output arg path acting as the complete "
-                       "directory and filename path. COMMON_LAYER_LIST does not function in this "
-                       "mode. Instead LAYER_LIST controls all layers plotted." ) ) )
+            .help( UTF8STDSTR( _( "Generates a single file with the output arg path acting as the complete "
+                                  "directory and filename path. COMMON_LAYER_LIST does not function in this "
+                                  "mode. Instead LAYER_LIST controls all layers plotted." ) ) )
             .flag();
 
     m_argParser.add_argument( ARG_MODE_SEPARATE )
@@ -124,9 +117,7 @@ CLI::PCB_EXPORT_PDF_COMMAND::PCB_EXPORT_PDF_COMMAND() :
             .help( UTF8STDSTR( _( ARG_BACKGROUND_COLOR_DESC ) ) )
             .metavar( "COLOR" );
 
-    m_argParser.add_argument( ARG_CHECK_ZONES )
-            .help( UTF8STDSTR( _( ARG_CHECK_ZONES_DESC ) ) )
-            .flag();
+    m_argParser.add_argument( ARG_CHECK_ZONES ).help( UTF8STDSTR( _( ARG_CHECK_ZONES_DESC ) ) ).flag();
 
     m_argParser.add_argument( ARG_NO_PROPERTY_POPUPS )
             .help( UTF8STDSTR( _( "Suppress footprint property popups" ) ) )

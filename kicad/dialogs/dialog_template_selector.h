@@ -44,8 +44,8 @@ class TEMPLATE_WIDGET;
 class TEMPLATE_MRU_WIDGET : public wxPanel
 {
 public:
-    TEMPLATE_MRU_WIDGET( wxWindow* aParent, DIALOG_TEMPLATE_SELECTOR* aDialog,
-                         const wxString& aPath, const wxString& aTitle, const wxBitmap& aIcon );
+    TEMPLATE_MRU_WIDGET( wxWindow* aParent, DIALOG_TEMPLATE_SELECTOR* aDialog, const wxString& aPath,
+                         const wxString& aTitle, const wxBitmap& aIcon );
 
     wxString GetTemplatePath() const { return m_templatePath; }
 
@@ -91,10 +91,10 @@ public:
     void SelectWithoutStateChange();
     void Unselect();
 
-    void SetDescription( const wxString& aDescription );
+    void     SetDescription( const wxString& aDescription );
     wxString GetDescription() const { return m_description; }
 
-    void SetCategory( CATEGORY aCategory ) { m_category = aCategory; }
+    void     SetCategory( CATEGORY aCategory ) { m_category = aCategory; }
     CATEGORY GetCategory() const { return m_category; }
 
     // Convenience shim retained for callers that only care whether the template
@@ -123,7 +123,7 @@ protected:
     CATEGORY                  m_category;
     wxString                  m_description;
 
-    PROJECT_TEMPLATE*         m_currTemplate;
+    PROJECT_TEMPLATE* m_currTemplate;
 };
 
 
@@ -133,20 +133,18 @@ class DIALOG_TEMPLATE_SELECTOR : public DIALOG_TEMPLATE_SELECTOR_BASE
 
 public:
     DIALOG_TEMPLATE_SELECTOR( wxWindow* aParent, const wxPoint& aPos, const wxSize& aSize,
-                              const wxString& aUserTemplatesPath,
-                              const wxString& aSystemTemplatesPath,
-                              const wxString& aDefaultTemplatesPath,
-                              const std::vector<wxString>& aRecentTemplates,
+                              const wxString& aUserTemplatesPath, const wxString& aSystemTemplatesPath,
+                              const wxString& aDefaultTemplatesPath, const std::vector<wxString>& aRecentTemplates,
                               const wxString& aBrowsedTemplatesPath = wxEmptyString );
 
     ~DIALOG_TEMPLATE_SELECTOR();
 
     PROJECT_TEMPLATE* GetSelectedTemplate();
-    wxString GetProjectToEdit() const { return m_projectToEdit; }
+    wxString          GetProjectToEdit() const { return m_projectToEdit; }
 
-    void SetWidget( TEMPLATE_WIDGET* aWidget );
-    void SelectTemplateByPath( const wxString& aPath );
-    void SelectTemplateByPath( const wxString& aPath, bool aKeepMRUVisible );
+    void     SetWidget( TEMPLATE_WIDGET* aWidget );
+    void     SelectTemplateByPath( const wxString& aPath );
+    void     SelectTemplateByPath( const wxString& aPath, bool aKeepMRUVisible );
     wxString GetUserTemplatesPath() const { return m_userTemplatesPath; }
 
     /// Last directory chosen via the "Browse..." button so the caller can persist it.
@@ -184,55 +182,60 @@ private:
         DIALOG_TEMPLATE_SELECTOR* m_dialog;
     };
 
-    enum class DialogState { Initial, Preview, MRUWithPreview };
+    enum class DialogState
+    {
+        Initial,
+        Preview,
+        MRUWithPreview
+    };
 
-    void SetState( DialogState aState );
-    void EnsurePreviewSplit();
-    void BuildMRUList();
-    void BuildTemplateList();
-    void SortTemplateWidgets();
-    void ApplyFilter();
-    void LoadTemplatePreview( PROJECT_TEMPLATE* aTemplate );
-    void SetupFileWatcher();
+    void     SetState( DialogState aState );
+    void     EnsurePreviewSplit();
+    void     BuildMRUList();
+    void     BuildTemplateList();
+    void     SortTemplateWidgets();
+    void     ApplyFilter();
+    void     LoadTemplatePreview( PROJECT_TEMPLATE* aTemplate );
+    void     SetupFileWatcher();
     wxString ExtractDescription( const wxFileName& aHtmlFile );
-    void ShowWelcomeHtml();
-    void EnsureWebViewCreated();
-    void onBrowseClicked( wxCommandEvent& aEvent ) override;
-    void onClearBrowsedClicked( wxCommandEvent& aEvent ) override;
-    void updateBrowsedPathLabel();
+    void     ShowWelcomeHtml();
+    void     EnsureWebViewCreated();
+    void     onBrowseClicked( wxCommandEvent& aEvent ) override;
+    void     onClearBrowsedClicked( wxCommandEvent& aEvent ) override;
+    void     updateBrowsedPathLabel();
 
     /// Returns true if the browsed path is empty or duplicates one of the standard
     /// template directories (after normalization).
     bool browsedPathIsDuplicate() const;
 
-    DialogState                                  m_state;
-    TEMPLATE_WIDGET*                             m_selectedWidget;
-    PROJECT_TEMPLATE*                            m_selectedTemplate;
+    DialogState       m_state;
+    TEMPLATE_WIDGET*  m_selectedWidget;
+    PROJECT_TEMPLATE* m_selectedTemplate;
 
-    wxString                                     m_userTemplatesPath;
-    wxString                                     m_systemTemplatesPath;
-    wxString                                     m_defaultTemplatesPath;
-    wxString                                     m_browsedTemplatesPath;
-    std::vector<wxString>                        m_recentTemplates;
-    std::vector<wxString>                        m_pinnedTemplates;
+    wxString              m_userTemplatesPath;
+    wxString              m_systemTemplatesPath;
+    wxString              m_defaultTemplatesPath;
+    wxString              m_browsedTemplatesPath;
+    std::vector<wxString> m_recentTemplates;
+    std::vector<wxString> m_pinnedTemplates;
 
     std::vector<std::unique_ptr<PROJECT_TEMPLATE>> m_templates;
-    std::vector<TEMPLATE_WIDGET*>                m_templateWidgets;
-    std::vector<TEMPLATE_MRU_WIDGET*>            m_mruWidgets;
+    std::vector<TEMPLATE_WIDGET*>                  m_templateWidgets;
+    std::vector<TEMPLATE_MRU_WIDGET*>              m_mruWidgets;
 
-    wxTimer                                      m_searchTimer;
-    wxTimer                                      m_refreshTimer;
-    int                                          m_refreshPauseCount;
-    bool                                         m_refreshPending;
+    wxTimer m_searchTimer;
+    wxTimer m_refreshTimer;
+    int     m_refreshPauseCount;
+    bool    m_refreshPending;
 
-    wxFileSystemWatcher*                         m_watcher;
+    wxFileSystemWatcher* m_watcher;
 
-    wxString                                     m_projectToEdit;
+    wxString m_projectToEdit;
 
-    WEBVIEW_PANEL*                               m_webviewPanel;
-    bool                                         m_loadingExternalHtml;
+    WEBVIEW_PANEL* m_webviewPanel;
+    bool           m_loadingExternalHtml;
 
-    int                                          m_previewSashPos;
+    int m_previewSashPos;
 };
 
 #endif

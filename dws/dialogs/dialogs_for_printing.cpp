@@ -48,7 +48,7 @@ class PLEDITOR_PRINTOUT : public wxPrintout
 {
 public:
     PLEDITOR_PRINTOUT( PL_EDITOR_FRAME* aParent, const wxString& aTitle ) :
-        wxPrintout( aTitle )
+            wxPrintout( aTitle )
     {
         wxASSERT( aParent != nullptr );
         m_parent = aParent;
@@ -70,17 +70,16 @@ private:
 class PLEDITOR_PREVIEW_FRAME : public wxPreviewFrame
 {
 public:
-    PLEDITOR_PREVIEW_FRAME( wxPrintPreview* aPreview, PL_EDITOR_FRAME* aParent,
-                            const wxString& aTitle, const wxPoint& aPos = wxDefaultPosition,
-                            const wxSize& aSize = wxDefaultSize ) :
-        wxPreviewFrame( aPreview, aParent, aTitle, aPos, aSize )
+    PLEDITOR_PREVIEW_FRAME( wxPrintPreview* aPreview, PL_EDITOR_FRAME* aParent, const wxString& aTitle,
+                            const wxPoint& aPos = wxDefaultPosition, const wxSize& aSize = wxDefaultSize ) :
+            wxPreviewFrame( aPreview, aParent, aTitle, aPos, aSize )
     {
         m_parent = aParent;
     }
 
     bool Show( bool show ) override
     {
-        bool        ret;
+        bool ret;
 
         // Show or hide the window.  If hiding, save current position and size.
         // If showing, use previous position and size.
@@ -106,7 +105,7 @@ public:
         {
             // Save the dialog's position & size before hiding
             s_size = GetSize();
-            s_pos  = GetPosition();
+            s_pos = GetPosition();
 
             ret = wxPreviewFrame::Show( show );
         }
@@ -117,8 +116,8 @@ public:
 private:
     PL_EDITOR_FRAME* m_parent;
 
-    static wxPoint  s_pos;
-    static wxSize   s_size;
+    static wxPoint s_pos;
+    static wxSize  s_size;
 
     DECLARE_CLASS( PLEDITOR_PREVIEW_FRAME )
     DECLARE_EVENT_TABLE()
@@ -134,7 +133,7 @@ IMPLEMENT_CLASS( PLEDITOR_PREVIEW_FRAME, wxPreviewFrame )
 
 
 BEGIN_EVENT_TABLE( PLEDITOR_PREVIEW_FRAME, wxPreviewFrame )
-    EVT_CLOSE( PLEDITOR_PREVIEW_FRAME::OnCloseWindow )
+EVT_CLOSE( PLEDITOR_PREVIEW_FRAME::OnCloseWindow )
 END_EVENT_TABLE()
 
 
@@ -145,21 +144,20 @@ bool PLEDITOR_PRINTOUT::OnPrintPage( int aPageNum )
 }
 
 
-void PLEDITOR_PRINTOUT::GetPageInfo( int* minPage, int* maxPage,
-                                     int* selPageFrom, int* selPageTo )
+void PLEDITOR_PRINTOUT::GetPageInfo( int* minPage, int* maxPage, int* selPageFrom, int* selPageTo )
 {
     *minPage = *selPageFrom = 1;
-    *maxPage = *selPageTo   = 2;
+    *maxPage = *selPageTo = 2;
 }
 
 
 void PLEDITOR_PRINTOUT::PrintPage( int aPageNum )
 {
-    VECTOR2I  tmp_startvisu;
-    wxSize   pageSizeIU;             // Page size in internal units
+    VECTOR2I     tmp_startvisu;
+    wxSize       pageSizeIU; // Page size in internal units
     VECTOR2I     old_org;
-    wxRect   fitRect;
-    wxDC*    dc = GetDC();
+    wxRect       fitRect;
+    wxDC*        dc = GetDC();
     BASE_SCREEN* screen = m_parent->GetScreen();
 
     // Save current offsets and clip box.
@@ -201,15 +199,14 @@ void PLEDITOR_PRINTOUT::PrintPage( int aPageNum )
         }
     }
 
-    m_parent->PrintDrawingSheet( &renderSettings, screen, nullptr, drawSheetIUScale.IU_PER_MILS,
-                                 wxEmptyString );
+    m_parent->PrintDrawingSheet( &renderSettings, screen, nullptr, drawSheetIUScale.IU_PER_MILS, wxEmptyString );
 
     m_parent->SetDrawBgColor( bg_color );
 
     GRForceBlackPen( false );
 
     screen->m_StartVisu = tmp_startvisu;
-    screen->m_DrawOrg   = old_org;
+    screen->m_DrawOrg = old_org;
 
     // PrintDrawingSheet clears the current display list when calling BuildDrawItemsList()
     // So rebuild and redraw it.
@@ -217,8 +214,7 @@ void PLEDITOR_PRINTOUT::PrintPage( int aPageNum )
 }
 
 
-int InvokeDialogPrint( PL_EDITOR_FRAME* aCaller, wxPrintData* aPrintData,
-                       wxPageSetupDialogData* aPageSetupData )
+int InvokeDialogPrint( PL_EDITOR_FRAME* aCaller, wxPrintData* aPrintData, wxPageSetupDialogData* aPageSetupData )
 {
     int pageCount = 2;
 
@@ -228,14 +224,13 @@ int InvokeDialogPrint( PL_EDITOR_FRAME* aCaller, wxPrintData* aPrintData,
     if( pageCount > 1 )
         printDialogData.EnablePageNumbers( true );
 
-    wxPrinter printer( &printDialogData );
+    wxPrinter         printer( &printDialogData );
     PLEDITOR_PRINTOUT printout( aCaller, _( "Print Drawing Sheet" ) );
 
     if( !printer.Print( aCaller, &printout, true ) )
     {
         if( wxPrinter::GetLastError() == wxPRINTER_ERROR )
-            wxMessageBox( _( "An error occurred attempting to print the drawing sheet." ),
-                          _( "Printing" ), wxOK );
+            wxMessageBox( _( "An error occurred attempting to print the drawing sheet." ), _( "Printing" ), wxOK );
         return 0;
     }
 
@@ -249,10 +244,9 @@ int InvokeDialogPrint( PL_EDITOR_FRAME* aCaller, wxPrintData* aPrintData,
 int InvokeDialogPrintPreview( PL_EDITOR_FRAME* aCaller, wxPrintData* aPrintData )
 {
     // Pass two printout objects: for preview, and possible printing.
-    wxString        title   = _( "Preview" );
+    wxString        title = _( "Preview" );
     wxPrintPreview* preview = new wxPrintPreview( new PLEDITOR_PRINTOUT( aCaller, title ),
-                                                  new PLEDITOR_PRINTOUT( aCaller, title ),
-                                                  aPrintData );
+                                                  new PLEDITOR_PRINTOUT( aCaller, title ), aPrintData );
 
     preview->SetZoom( 70 );
 
@@ -263,4 +257,3 @@ int InvokeDialogPrintPreview( PL_EDITOR_FRAME* aCaller, wxPrintData* aPrintData 
 
     return 1;
 }
-

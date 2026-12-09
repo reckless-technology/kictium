@@ -38,7 +38,7 @@
 #include <wildcards_and_files_ext.h>
 #include <string_utils.h>
 #include <trace_helpers.h>
-#include <math/util.h>      // for KiROUND
+#include <math/util.h> // for KiROUND
 
 #include <board.h>
 #include <board_design_settings.h>
@@ -100,7 +100,7 @@ static inline long parseInt( const wxString& aValue, double aScalar )
 
     // This conversion reports failure on strings as simple as "1000", still
     // it returns the right result in &value. Thus, ignore the return value.
-    aValue.ToCDouble(&value);
+    aValue.ToCDouble( &value );
 
     if( value == std::numeric_limits<double>::max() ) // conversion really failed
         THROW_IO_ERRORF( _( "Cannot convert '%s' to an integer." ), aValue.GetData() );
@@ -109,7 +109,7 @@ static inline long parseInt( const wxString& aValue, double aScalar )
 }
 
 
-#define TEXT_DEFAULT_SIZE  ( 40 * pcbIUScale.IU_PER_MILS )
+#define TEXT_DEFAULT_SIZE ( 40 * pcbIUScale.IU_PER_MILS )
 #define OLD_GPCB_UNIT_CONV pcbIUScale.IU_PER_MILS
 #define NEW_GPCB_UNIT_CONV ( 0.01 * pcbIUScale.IU_PER_MILS )
 
@@ -128,13 +128,14 @@ public:
     GPCB_FPL_CACHE_ENTRY( FOOTPRINT* aFootprint, const WX_FILENAME& aFileName ) :
             m_filename( aFileName ),
             m_footprint( aFootprint )
-    { }
+    {
+    }
 
-    WX_FILENAME GetFileName() const  { return m_filename; }
+    WX_FILENAME                 GetFileName() const { return m_filename; }
     std::unique_ptr<FOOTPRINT>& GetFootprint() { return m_footprint; }
 
 private:
-    WX_FILENAME m_filename;       ///< The full file name and path of the footprint to cache.
+    WX_FILENAME                m_filename; ///< The full file name and path of the footprint to cache.
     std::unique_ptr<FOOTPRINT> m_footprint;
 };
 
@@ -145,7 +146,7 @@ public:
     GPCB_FPL_CACHE( PCB_IO_GEDA* aOwner, const wxString& aLibraryPath );
 
     wxString GetPath() const { return m_lib_path.GetPath(); }
-    bool IsWritable() const { return m_lib_path.IsOk() && m_lib_path.IsDirWritable(); }
+    bool     IsWritable() const { return m_lib_path.IsOk() && m_lib_path.IsDirWritable(); }
     boost::ptr_map<std::string, GPCB_FPL_CACHE_ENTRY>& GetFootprints() { return m_footprints; }
 
     // Most all functions in this class throw IO_ERROR exceptions.  There are no
@@ -203,16 +204,16 @@ private:
      */
     void parseParameters( wxArrayString& aParameterList, LINE_READER* aLineReader );
 
-    PCB_IO_GEDA*    m_owner;            ///< Plugin object that owns the cache.
-    wxFileName      m_lib_path;         ///< The path of the library.
+    PCB_IO_GEDA* m_owner;    ///< Plugin object that owns the cache.
+    wxFileName   m_lib_path; ///< The path of the library.
 
-    boost::ptr_map<std::string, GPCB_FPL_CACHE_ENTRY> m_footprints;  ///< Map of footprint filename
-                                                                     ///<   to cache entries.
+    boost::ptr_map<std::string, GPCB_FPL_CACHE_ENTRY> m_footprints; ///< Map of footprint filename
+                                                                    ///<   to cache entries.
 
-    bool            m_cache_dirty;      ///< Stored separately because it's expensive to check
-                                        ///< m_cache_timestamp against all the files.
-    long long       m_cache_timestamp;  ///< A hash of the timestamps for all the footprint
-                                        ///< files.
+    bool m_cache_dirty;          ///< Stored separately because it's expensive to check
+                                 ///< m_cache_timestamp against all the files.
+    long long m_cache_timestamp; ///< A hash of the timestamps for all the footprint
+                                 ///< files.
 };
 
 
@@ -288,8 +289,7 @@ void GPCB_FPL_CACHE::Remove( const wxString& aFootprintName )
 
     if( it == m_footprints.end() )
     {
-        THROW_IO_ERRORF( _( "Library '%s' has no footprint '%s'." ),
-                         m_lib_path.GetPath().GetData(),
+        THROW_IO_ERRORF( _( "Library '%s' has no footprint '%s'." ), m_lib_path.GetPath().GetData(),
                          aFootprintName.GetData() );
     }
 
@@ -318,7 +318,7 @@ long long GPCB_FPL_CACHE::GetTimestamp( const wxString& aLibPath )
 
 FOOTPRINT* GPCB_FPL_CACHE::parseFOOTPRINT( LINE_READER* aLineReader )
 {
-    int                        paramCnt;
+    int paramCnt;
 
     // GPCB unit = 0.01 mils and Pcbnew 0.1.
     double                     conv_unit = NEW_GPCB_UNIT_CONV;
@@ -344,15 +344,13 @@ FOOTPRINT* GPCB_FPL_CACHE::parseFOOTPRINT( LINE_READER* aLineReader )
     if( parameters[0].CmpNoCase( wxT( "Element" ) ) != 0 )
     {
         msg.Printf( _( "Unknown token '%s'" ), parameters[0] );
-        THROW_PARSE_ERROR( msg, aLineReader->GetSource(), (const char *)aLineReader,
-                           aLineReader->LineNumber(), 0 );
+        THROW_PARSE_ERROR( msg, aLineReader->GetSource(), (const char*) aLineReader, aLineReader->LineNumber(), 0 );
     }
 
     if( paramCnt < 10 || paramCnt > 14 )
     {
         msg.Printf( _( "Element token contains %d parameters." ), paramCnt );
-        THROW_PARSE_ERROR( msg, aLineReader->GetSource(), (const char *)aLineReader,
-                           aLineReader->LineNumber(), 0 );
+        THROW_PARSE_ERROR( msg, aLineReader->GetSource(), (const char*) aLineReader, aLineReader->LineNumber(), 0 );
     }
 
     // Test symbol after "Element": if [ units = 0.01 mils, and if ( units = 1 mil
@@ -404,8 +402,7 @@ FOOTPRINT* GPCB_FPL_CACHE::parseFOOTPRINT( LINE_READER* aLineReader )
                 conv_unit = NEW_GPCB_UNIT_CONV;
         }
 
-        wxLogTrace( traceGedaPcbPlugin, wxT( "%s parameter count = %d." ),
-                    parameters[0], paramCnt );
+        wxLogTrace( traceGedaPcbPlugin, wxT( "%s parameter count = %d." ), parameters[0], paramCnt );
 
         // Parse a line with format: ElementLine [X1 Y1 X2 Y2 Thickness]
         if( parameters[0].CmpNoCase( wxT( "ElementLine" ) ) == 0 )
@@ -413,8 +410,8 @@ FOOTPRINT* GPCB_FPL_CACHE::parseFOOTPRINT( LINE_READER* aLineReader )
             if( paramCnt != 8 )
             {
                 msg.Printf( wxT( "ElementLine token contains %d parameters." ), paramCnt );
-                THROW_PARSE_ERROR( msg, aLineReader->GetSource(), (const char *)aLineReader,
-                                   aLineReader->LineNumber(), 0 );
+                THROW_PARSE_ERROR( msg, aLineReader->GetSource(), (const char*) aLineReader, aLineReader->LineNumber(),
+                                   0 );
             }
 
             PCB_SHAPE* shape = new PCB_SHAPE( footprint.get(), SHAPE_T::SEGMENT );
@@ -423,8 +420,8 @@ FOOTPRINT* GPCB_FPL_CACHE::parseFOOTPRINT( LINE_READER* aLineReader )
                                        static_cast<int>( parseInt( parameters[3], conv_unit ) ) ) );
             shape->SetEnd( VECTOR2I( static_cast<int>( parseInt( parameters[4], conv_unit ) ),
                                      static_cast<int>( parseInt( parameters[5], conv_unit ) ) ) );
-            shape->SetStroke( STROKE_PARAMS( static_cast<int>( parseInt( parameters[6], conv_unit ) ),
-                                             LINE_STYLE::SOLID ) );
+            shape->SetStroke(
+                    STROKE_PARAMS( static_cast<int>( parseInt( parameters[6], conv_unit ) ), LINE_STYLE::SOLID ) );
 
             shape->Rotate( { 0, 0 }, footprint->GetOrientation() );
             shape->Move( footprint->GetPosition() );
@@ -439,8 +436,8 @@ FOOTPRINT* GPCB_FPL_CACHE::parseFOOTPRINT( LINE_READER* aLineReader )
             if( paramCnt != 10 )
             {
                 msg.Printf( wxT( "ElementArc token contains %d parameters." ), paramCnt );
-                THROW_PARSE_ERROR( msg, aLineReader->GetSource(), (const char *)aLineReader,
-                                   aLineReader->LineNumber(), 0 );
+                THROW_PARSE_ERROR( msg, aLineReader->GetSource(), (const char*) aLineReader, aLineReader->LineNumber(),
+                                   0 );
             }
 
             // Pcbnew does know ellipse so we must have Width = Height
@@ -449,20 +446,18 @@ FOOTPRINT* GPCB_FPL_CACHE::parseFOOTPRINT( LINE_READER* aLineReader )
             footprint->Add( shape );
 
             // for and arc: ibuf[3] = ibuf[4]. Pcbnew does not know ellipses
-            int      radius = static_cast<int>( ( parseInt( parameters[4], conv_unit ) +
-                                                   parseInt( parameters[5], conv_unit ) ) / 2 );
+            int radius = static_cast<int>(
+                    ( parseInt( parameters[4], conv_unit ) + parseInt( parameters[5], conv_unit ) ) / 2 );
 
             VECTOR2I centre( static_cast<int>( parseInt( parameters[2], conv_unit ) ),
                              static_cast<int>( parseInt( parameters[3], conv_unit ) ) );
 
             // Pcbnew start angles are inverted and 180 degrees from Geda PCB angles.
-            EDA_ANGLE start_angle( static_cast<int>( parseInt( parameters[6], -10.0 ) ),
-                                   TENTHS_OF_A_DEGREE_T );
+            EDA_ANGLE start_angle( static_cast<int>( parseInt( parameters[6], -10.0 ) ), TENTHS_OF_A_DEGREE_T );
             start_angle += ANGLE_180;
 
             // Pcbnew delta angle direction is the opposite of Geda PCB delta angles.
-            EDA_ANGLE sweep_angle( static_cast<int>( parseInt( parameters[7], -10.0 ) ),
-                                   TENTHS_OF_A_DEGREE_T );
+            EDA_ANGLE sweep_angle( static_cast<int>( parseInt( parameters[7], -10.0 ) ), TENTHS_OF_A_DEGREE_T );
 
             // Geda PCB does not support circles.
             if( sweep_angle == -ANGLE_360 )
@@ -483,8 +478,8 @@ FOOTPRINT* GPCB_FPL_CACHE::parseFOOTPRINT( LINE_READER* aLineReader )
                 shape->SetArcAngleAndEnd( sweep_angle, true );
             }
 
-            shape->SetStroke( STROKE_PARAMS( static_cast<int>( parseInt( parameters[8], conv_unit ) ),
-                                             LINE_STYLE::SOLID ) );
+            shape->SetStroke(
+                    STROKE_PARAMS( static_cast<int>( parseInt( parameters[8], conv_unit ) ), LINE_STYLE::SOLID ) );
 
             shape->Rotate( { 0, 0 }, footprint->GetOrientation() );
             shape->Move( footprint->GetPosition() );
@@ -501,8 +496,8 @@ FOOTPRINT* GPCB_FPL_CACHE::parseFOOTPRINT( LINE_READER* aLineReader )
             if( paramCnt < 10 || paramCnt > 13 )
             {
                 msg.Printf( wxT( "Pad token contains %d parameters." ), paramCnt );
-                THROW_PARSE_ERROR( msg, aLineReader->GetSource(), (const char *)aLineReader,
-                                   aLineReader->LineNumber(), 0 );
+                THROW_PARSE_ERROR( msg, aLineReader->GetSource(), (const char*) aLineReader, aLineReader->LineNumber(),
+                                   0 );
             }
 
             std::unique_ptr<PAD> pad = std::make_unique<PAD>( footprint.get() );
@@ -510,12 +505,12 @@ FOOTPRINT* GPCB_FPL_CACHE::parseFOOTPRINT( LINE_READER* aLineReader )
             static const LSET pad_front( { F_Cu, F_Mask, F_Paste } );
             static const LSET pad_back( { B_Cu, B_Mask, B_Paste } );
 
-            pad->SetPadstackMode( PADSTACK::MODE::NORMAL );     // gEDA doesn't have complex padstacks
+            pad->SetPadstackMode( PADSTACK::MODE::NORMAL ); // gEDA doesn't have complex padstacks
             pad->SetShape( PADSTACK::ALL_LAYERS, PAD_SHAPE::RECTANGLE );
             pad->SetAttribute( PAD_ATTRIB::SMD );
             pad->SetLayerSet( pad_front );
 
-            if( testFlags( parameters[paramCnt-2], 0x0080, wxT( "onsolder" ) ) )
+            if( testFlags( parameters[paramCnt - 2], 0x0080, wxT( "onsolder" ) ) )
                 pad->SetLayerSet( pad_back );
 
             // Set the pad name:
@@ -526,15 +521,15 @@ FOOTPRINT* GPCB_FPL_CACHE::parseFOOTPRINT( LINE_READER* aLineReader )
             // and set to the pin name of the netlist on instantiation. Many gEDA
             // bare footprints use identical strings for name and number, so this
             // can be a bit confusing.
-            pad->SetNumber( parameters[paramCnt-3] );
+            pad->SetNumber( parameters[paramCnt - 3] );
 
-            int x1 = static_cast<int>( parseInt( parameters[2], conv_unit ) );
-            int x2 = static_cast<int>( parseInt( parameters[4], conv_unit ) );
-            int y1 = static_cast<int>( parseInt( parameters[3], conv_unit ) );
-            int y2 = static_cast<int>( parseInt( parameters[5], conv_unit ) );
-            int width = static_cast<int>( parseInt( parameters[6], conv_unit ) );
+            int      x1 = static_cast<int>( parseInt( parameters[2], conv_unit ) );
+            int      x2 = static_cast<int>( parseInt( parameters[4], conv_unit ) );
+            int      y1 = static_cast<int>( parseInt( parameters[3], conv_unit ) );
+            int      y2 = static_cast<int>( parseInt( parameters[5], conv_unit ) );
+            int      width = static_cast<int>( parseInt( parameters[6], conv_unit ) );
             VECTOR2I delta( x2 - x1, y2 - y1 );
-            double angle = atan2( (double)delta.y, (double)delta.x );
+            double   angle = atan2( (double) delta.y, (double) delta.x );
 
             // Get the pad clearance and the solder mask clearance.
             if( paramCnt == 13 )
@@ -564,7 +559,7 @@ FOOTPRINT* GPCB_FPL_CACHE::parseFOOTPRINT( LINE_READER* aLineReader )
             padPos += footprint->GetPosition();
             pad->SetPosition( padPos );
 
-            if( !testFlags( parameters[paramCnt-2], 0x0100, wxT( "square" ) ) )
+            if( !testFlags( parameters[paramCnt - 2], 0x0100, wxT( "square" ) ) )
             {
                 if( pad->GetSize( PADSTACK::ALL_LAYERS ).x == pad->GetSize( PADSTACK::ALL_LAYERS ).y )
                     pad->SetShape( PADSTACK::ALL_LAYERS, PAD_SHAPE::CIRCLE );
@@ -608,27 +603,27 @@ FOOTPRINT* GPCB_FPL_CACHE::parseFOOTPRINT( LINE_READER* aLineReader )
             if( paramCnt < 8 || paramCnt > 12 )
             {
                 msg.Printf( wxT( "Pin token contains %d parameters." ), paramCnt );
-                THROW_PARSE_ERROR( msg, aLineReader->GetSource(), (const char *)aLineReader,
-                                   aLineReader->LineNumber(), 0 );
+                THROW_PARSE_ERROR( msg, aLineReader->GetSource(), (const char*) aLineReader, aLineReader->LineNumber(),
+                                   0 );
             }
 
             PAD* pad = new PAD( footprint.get() );
 
-            pad->SetPadstackMode( PADSTACK::MODE::NORMAL );     // gEDA doesn't have complex padstacks
+            pad->SetPadstackMode( PADSTACK::MODE::NORMAL ); // gEDA doesn't have complex padstacks
             pad->SetShape( PADSTACK::ALL_LAYERS, PAD_SHAPE::CIRCLE );
 
             static const LSET pad_set = LSET::AllCuMask() | LSET( { F_SilkS, F_Mask, B_Mask } );
 
             pad->SetLayerSet( pad_set );
 
-            if( testFlags( parameters[paramCnt-2], 0x0100, wxT( "square" ) ) )
+            if( testFlags( parameters[paramCnt - 2], 0x0100, wxT( "square" ) ) )
                 pad->SetShape( PADSTACK::ALL_LAYERS, PAD_SHAPE::RECTANGLE );
 
             // Set the pad name:
             // Pcbnew pad name is used for electrical connection calculations.
             // Accordingly it should be mapped to gEDA's pin/pad number,
             // which is used for the same purpose.
-            pad->SetNumber( parameters[paramCnt-3] );
+            pad->SetNumber( parameters[paramCnt - 3] );
 
             VECTOR2I padPos( static_cast<int>( parseInt( parameters[2], conv_unit ) ),
                              static_cast<int>( parseInt( parameters[3], conv_unit ) ) );
@@ -786,9 +781,7 @@ void GPCB_FPL_CACHE::parseParameters( wxArrayString& aParameterList, LINE_READER
 
             break;
 
-        default:
-            tmp.Append( key );
-            break;
+        default: tmp.Append( key ); break;
         }
     }
 }
@@ -814,20 +807,22 @@ bool GPCB_FPL_CACHE::testFlags( const wxString& aFlag, long aMask, const wxChar*
 }
 
 
-PCB_IO_GEDA::PCB_IO_GEDA() : PCB_IO( wxS( "gEDA PCB" ) ),
-    m_cache( nullptr ),
-    m_ctl( 0 ),
-    m_numCopperLayers( 2 )
+PCB_IO_GEDA::PCB_IO_GEDA() :
+        PCB_IO( wxS( "gEDA PCB" ) ),
+        m_cache( nullptr ),
+        m_ctl( 0 ),
+        m_numCopperLayers( 2 )
 {
     m_reader = nullptr;
     init( nullptr );
 }
 
 
-PCB_IO_GEDA::PCB_IO_GEDA( int aControlFlags ) : PCB_IO( wxS( "gEDA PCB" ) ),
-    m_cache( nullptr ),
-    m_ctl( aControlFlags ),
-    m_numCopperLayers( 2 )
+PCB_IO_GEDA::PCB_IO_GEDA( int aControlFlags ) :
+        PCB_IO( wxS( "gEDA PCB" ) ),
+        m_cache( nullptr ),
+        m_ctl( aControlFlags ),
+        m_numCopperLayers( 2 )
 {
     m_reader = nullptr;
     init( nullptr );
@@ -862,7 +857,8 @@ void PCB_IO_GEDA::validateCache( const wxString& aLibraryPath, bool checkModifie
 
 
 std::unique_ptr<FOOTPRINT> PCB_IO_GEDA::ImportFootprint( const wxString& aFootprintPath, wxString& aFootprintNameOut,
-                                                         const std::map<std::string, UTF8>* aProperties [[maybe_unused]] )
+                                                         const std::map<std::string, UTF8>* aProperties
+                                                         [[maybe_unused]] )
 {
     wxFileName fn( aFootprintPath );
 
@@ -884,11 +880,11 @@ std::unique_ptr<FOOTPRINT> PCB_IO_GEDA::ImportFootprint( const wxString& aFootpr
 }
 
 
-void PCB_IO_GEDA::FootprintEnumerate( wxArrayString& aFootprintNames, const wxString& aLibraryPath,
-                                      bool aBestEfforts, const std::map<std::string, UTF8>* aProperties )
+void PCB_IO_GEDA::FootprintEnumerate( wxArrayString& aFootprintNames, const wxString& aLibraryPath, bool aBestEfforts,
+                                      const std::map<std::string, UTF8>* aProperties )
 {
-    wxDir     dir( aLibraryPath );
-    wxString  errorMsg;
+    wxDir    dir( aLibraryPath );
+    wxString errorMsg;
 
     if( !dir.IsOpened() )
     {
@@ -920,10 +916,8 @@ void PCB_IO_GEDA::FootprintEnumerate( wxArrayString& aFootprintNames, const wxSt
 }
 
 
-const FOOTPRINT* PCB_IO_GEDA::getFootprint( const wxString& aLibraryPath,
-                                            const wxString& aFootprintName,
-                                            const std::map<std::string, UTF8>* aProperties,
-                                            bool checkModified )
+const FOOTPRINT* PCB_IO_GEDA::getFootprint( const wxString& aLibraryPath, const wxString& aFootprintName,
+                                            const std::map<std::string, UTF8>* aProperties, bool checkModified )
 {
     init( aProperties );
 
@@ -939,7 +933,8 @@ const FOOTPRINT* PCB_IO_GEDA::getFootprint( const wxString& aLibraryPath,
 
 
 std::unique_ptr<FOOTPRINT> PCB_IO_GEDA::FootprintLoad( const wxString& aLibraryPath, const wxString& aFootprintName,
-                                                       bool aKeepUUID [[maybe_unused]], const std::map<std::string, UTF8>* aProperties )
+                                                       bool                               aKeepUUID [[maybe_unused]],
+                                                       const std::map<std::string, UTF8>* aProperties )
 {
     // Suppress font substitution warnings (RAII - automatically restored on scope exit)
     FONTCONFIG_REPORTER_SCOPE fontconfigScope( nullptr );
@@ -971,7 +966,8 @@ void PCB_IO_GEDA::FootprintDelete( const wxString& aLibraryPath, const wxString&
 }
 
 
-bool PCB_IO_GEDA::DeleteLibrary( const wxString& aLibraryPath, const std::map<std::string, UTF8>* aProperties [[maybe_unused]] )
+bool PCB_IO_GEDA::DeleteLibrary( const wxString&                    aLibraryPath,
+                                 const std::map<std::string, UTF8>* aProperties [[maybe_unused]] )
 {
     wxFileName fn;
     fn.SetPath( aLibraryPath );
@@ -996,19 +992,18 @@ bool PCB_IO_GEDA::DeleteLibrary( const wxString& aLibraryPath, const std::map<st
 
         CollectFilesLoopSafe( aLibraryPath, files );
 
-        for( unsigned i = 0;  i < files.GetCount();  i++ )
+        for( unsigned i = 0; i < files.GetCount(); i++ )
         {
             tmp = files[i];
 
             if( tmp.GetExt() != FILEEXT::KiCadFootprintFileExtension )
             {
-                THROW_IO_ERRORF( _( "Unexpected file '%s' found in library '%s'." ),
-                                 files[i].GetData(),
+                THROW_IO_ERRORF( _( "Unexpected file '%s' found in library '%s'." ), files[i].GetData(),
                                  aLibraryPath.GetData() );
             }
         }
 
-        for( unsigned i = 0;  i < files.GetCount();  i++ )
+        for( unsigned i = 0; i < files.GetCount(); i++ )
             wxRemoveFile( files[i] );
     }
 
@@ -1158,9 +1153,7 @@ void PCB_IO_GEDA::parseParameters( wxArrayString& aParameterList, LINE_READER* a
 
             break;
 
-        default:
-            tmp.Append( key );
-            break;
+        default: tmp.Append( key ); break;
         }
     }
 }
@@ -1254,8 +1247,7 @@ PCB_LAYER_ID PCB_IO_GEDA::mapLayer( int aGedaLayer, const wxString& aLayerName )
         return F_Cu;
     }
 
-    if( name.Contains( wxT( "solder" ) ) || name.Contains( wxT( "bottom" ) )
-        || aGedaLayer == 2 )
+    if( name.Contains( wxT( "solder" ) ) || name.Contains( wxT( "bottom" ) ) || aGedaLayer == 2 )
     {
         return B_Cu;
     }
@@ -1263,10 +1255,9 @@ PCB_LAYER_ID PCB_IO_GEDA::mapLayer( int aGedaLayer, const wxString& aLayerName )
     // Inner copper layers (gEDA layer numbers 3+)
     if( aGedaLayer >= 3 && aGedaLayer <= 16 )
     {
-        int innerIdx = aGedaLayer - 3;
-        PCB_LAYER_ID innerLayers[] = { In1_Cu, In2_Cu, In3_Cu, In4_Cu, In5_Cu, In6_Cu,
-                                       In7_Cu, In8_Cu, In9_Cu, In10_Cu, In11_Cu, In12_Cu,
-                                       In13_Cu, In14_Cu };
+        int          innerIdx = aGedaLayer - 3;
+        PCB_LAYER_ID innerLayers[] = { In1_Cu, In2_Cu, In3_Cu,  In4_Cu,  In5_Cu,  In6_Cu,  In7_Cu,
+                                       In8_Cu, In9_Cu, In10_Cu, In11_Cu, In12_Cu, In13_Cu, In14_Cu };
 
         if( innerIdx < 14 )
             return innerLayers[innerIdx];
@@ -1286,13 +1277,13 @@ void PCB_IO_GEDA::parseVia( wxArrayString& aParameters, double aConvUnit )
 
     PCB_VIA* via = new PCB_VIA( m_board );
 
-    int x         = static_cast<int>( parseInt( aParameters[2], aConvUnit ) );
-    int y         = static_cast<int>( parseInt( aParameters[3], aConvUnit ) );
+    int x = static_cast<int>( parseInt( aParameters[2], aConvUnit ) );
+    int y = static_cast<int>( parseInt( aParameters[3], aConvUnit ) );
     int thickness = static_cast<int>( parseInt( aParameters[4], aConvUnit ) );
-    int drill     = static_cast<int>( parseInt( aParameters[7], aConvUnit ) );
+    int drill = static_cast<int>( parseInt( aParameters[7], aConvUnit ) );
 
     via->SetPosition( VECTOR2I( x, y ) );
-    via->SetPadstackMode( PADSTACK::MODE::NORMAL );     // gEDA doesn't have complex padstacks
+    via->SetPadstackMode( PADSTACK::MODE::NORMAL ); // gEDA doesn't have complex padstacks
     via->SetWidth( PADSTACK::ALL_LAYERS, thickness );
     via->SetDrill( drill );
     via->SetViaType( VIATYPE::THROUGH );
@@ -1305,8 +1296,8 @@ void PCB_IO_GEDA::parseVia( wxArrayString& aParameters, double aConvUnit )
 
 FOOTPRINT* PCB_IO_GEDA::parseElement( wxArrayString& aParameters, LINE_READER* aLineReader, double aConvUnit )
 {
-    int       paramCnt = aParameters.GetCount();
-    double    conv_unit = aConvUnit;
+    int    paramCnt = aParameters.GetCount();
+    double conv_unit = aConvUnit;
 
     std::unique_ptr<FOOTPRINT> footprint = std::make_unique<FOOTPRINT>( m_board );
 
@@ -1320,17 +1311,17 @@ FOOTPRINT* PCB_IO_GEDA::parseElement( wxArrayString& aParameters, LINE_READER* a
 
     if( paramCnt > 10 )
     {
-        descIdx  = 3;
-        nameIdx  = 4;
+        descIdx = 3;
+        nameIdx = 4;
         valueIdx = 5;
-        mxIdx    = 6;
+        mxIdx = 6;
     }
     else
     {
-        descIdx  = 2;
-        nameIdx  = 3;
+        descIdx = 2;
+        nameIdx = 3;
         valueIdx = -1;
-        mxIdx    = -1;
+        mxIdx = -1;
     }
 
     footprint->SetLibDescription( aParameters[descIdx] );
@@ -1388,8 +1379,8 @@ FOOTPRINT* PCB_IO_GEDA::parseElement( wxArrayString& aParameters, LINE_READER* a
                                        static_cast<int>( parseInt( parameters[3], conv_unit ) ) ) );
             shape->SetEnd( VECTOR2I( static_cast<int>( parseInt( parameters[4], conv_unit ) ),
                                      static_cast<int>( parseInt( parameters[5], conv_unit ) ) ) );
-            shape->SetStroke( STROKE_PARAMS( static_cast<int>( parseInt( parameters[6], conv_unit ) ),
-                                             LINE_STYLE::SOLID ) );
+            shape->SetStroke(
+                    STROKE_PARAMS( static_cast<int>( parseInt( parameters[6], conv_unit ) ), LINE_STYLE::SOLID ) );
 
             shape->Rotate( { 0, 0 }, footprint->GetOrientation() );
             shape->Move( footprint->GetPosition() );
@@ -1408,8 +1399,8 @@ FOOTPRINT* PCB_IO_GEDA::parseElement( wxArrayString& aParameters, LINE_READER* a
             shape->SetLayer( F_SilkS );
             footprint->Add( shape );
 
-            int radius = static_cast<int>( ( parseInt( parameters[4], conv_unit )
-                                             + parseInt( parameters[5], conv_unit ) ) / 2 );
+            int radius = static_cast<int>(
+                    ( parseInt( parameters[4], conv_unit ) + parseInt( parameters[5], conv_unit ) ) / 2 );
 
             VECTOR2I centre( static_cast<int>( parseInt( parameters[2], conv_unit ) ),
                              static_cast<int>( parseInt( parameters[3], conv_unit ) ) );
@@ -1434,8 +1425,8 @@ FOOTPRINT* PCB_IO_GEDA::parseElement( wxArrayString& aParameters, LINE_READER* a
                 shape->SetArcAngleAndEnd( sweep_angle, true );
             }
 
-            shape->SetStroke( STROKE_PARAMS( static_cast<int>( parseInt( parameters[8], conv_unit ) ),
-                                             LINE_STYLE::SOLID ) );
+            shape->SetStroke(
+                    STROKE_PARAMS( static_cast<int>( parseInt( parameters[8], conv_unit ) ), LINE_STYLE::SOLID ) );
 
             shape->Rotate( { 0, 0 }, footprint->GetOrientation() );
             shape->Move( footprint->GetPosition() );
@@ -1453,7 +1444,7 @@ FOOTPRINT* PCB_IO_GEDA::parseElement( wxArrayString& aParameters, LINE_READER* a
             static const LSET pad_front( { F_Cu, F_Mask, F_Paste } );
             static const LSET pad_back( { B_Cu, B_Mask, B_Paste } );
 
-            pad->SetPadstackMode( PADSTACK::MODE::NORMAL );     // gEDA doesn't have complex padstacks
+            pad->SetPadstackMode( PADSTACK::MODE::NORMAL ); // gEDA doesn't have complex padstacks
             pad->SetShape( PADSTACK::ALL_LAYERS, PAD_SHAPE::RECTANGLE );
             pad->SetAttribute( PAD_ATTRIB::SMD );
             pad->SetLayerSet( pad_front );
@@ -1463,13 +1454,13 @@ FOOTPRINT* PCB_IO_GEDA::parseElement( wxArrayString& aParameters, LINE_READER* a
 
             pad->SetNumber( parameters[paramCnt - 3] );
 
-            int x1 = static_cast<int>( parseInt( parameters[2], conv_unit ) );
-            int x2 = static_cast<int>( parseInt( parameters[4], conv_unit ) );
-            int y1 = static_cast<int>( parseInt( parameters[3], conv_unit ) );
-            int y2 = static_cast<int>( parseInt( parameters[5], conv_unit ) );
-            int width = static_cast<int>( parseInt( parameters[6], conv_unit ) );
+            int      x1 = static_cast<int>( parseInt( parameters[2], conv_unit ) );
+            int      x2 = static_cast<int>( parseInt( parameters[4], conv_unit ) );
+            int      y1 = static_cast<int>( parseInt( parameters[3], conv_unit ) );
+            int      y2 = static_cast<int>( parseInt( parameters[5], conv_unit ) );
+            int      width = static_cast<int>( parseInt( parameters[6], conv_unit ) );
             VECTOR2I delta( x2 - x1, y2 - y1 );
-            double angle = atan2( (double) delta.y, (double) delta.x );
+            double   angle = atan2( (double) delta.y, (double) delta.x );
 
             if( paramCnt == 13 )
             {
@@ -1512,8 +1503,7 @@ FOOTPRINT* PCB_IO_GEDA::parseElement( wxArrayString& aParameters, LINE_READER* a
 
             if( badPad )
             {
-                Report( wxString::Format( _( "Invalid zero-sized pad ignored in\nfile: %s" ),
-                                          m_board->GetFileName() ),
+                Report( wxString::Format( _( "Invalid zero-sized pad ignored in\nfile: %s" ), m_board->GetFileName() ),
                         RPT_SEVERITY_ERROR );
             }
             else
@@ -1532,7 +1522,7 @@ FOOTPRINT* PCB_IO_GEDA::parseElement( wxArrayString& aParameters, LINE_READER* a
 
             PAD* pad = new PAD( footprint.get() );
 
-            pad->SetPadstackMode( PADSTACK::MODE::NORMAL );     // gEDA doesn't have complex padstacks
+            pad->SetPadstackMode( PADSTACK::MODE::NORMAL ); // gEDA doesn't have complex padstacks
             pad->SetShape( PADSTACK::ALL_LAYERS, PAD_SHAPE::CIRCLE );
 
             static const LSET pad_set = LSET::AllCuMask() | LSET( { F_SilkS, F_Mask, B_Mask } );
@@ -1657,10 +1647,10 @@ void PCB_IO_GEDA::parseLayer( wxArrayString& aParameters, LINE_READER* aLineRead
             if( paramCnt < 9 )
                 continue;
 
-            int x1        = static_cast<int>( parseInt( parameters[2], conv_unit ) );
-            int y1        = static_cast<int>( parseInt( parameters[3], conv_unit ) );
-            int x2        = static_cast<int>( parseInt( parameters[4], conv_unit ) );
-            int y2        = static_cast<int>( parseInt( parameters[5], conv_unit ) );
+            int x1 = static_cast<int>( parseInt( parameters[2], conv_unit ) );
+            int y1 = static_cast<int>( parseInt( parameters[3], conv_unit ) );
+            int x2 = static_cast<int>( parseInt( parameters[4], conv_unit ) );
+            int y2 = static_cast<int>( parseInt( parameters[5], conv_unit ) );
             int thickness = static_cast<int>( parseInt( parameters[6], conv_unit ) );
 
             if( isCopperLayer )
@@ -1692,12 +1682,12 @@ void PCB_IO_GEDA::parseLayer( wxArrayString& aParameters, LINE_READER* aLineRead
             if( paramCnt < 11 )
                 continue;
 
-            int cx        = static_cast<int>( parseInt( parameters[2], conv_unit ) );
-            int cy        = static_cast<int>( parseInt( parameters[3], conv_unit ) );
-            int arcWidth  = static_cast<int>( parseInt( parameters[4], conv_unit ) );
+            int cx = static_cast<int>( parseInt( parameters[2], conv_unit ) );
+            int cy = static_cast<int>( parseInt( parameters[3], conv_unit ) );
+            int arcWidth = static_cast<int>( parseInt( parameters[4], conv_unit ) );
             int arcHeight = static_cast<int>( parseInt( parameters[5], conv_unit ) );
             int thickness = static_cast<int>( parseInt( parameters[6], conv_unit ) );
-            int radius    = ( arcWidth + arcHeight ) / 2;
+            int radius = ( arcWidth + arcHeight ) / 2;
 
             VECTOR2I centre( cx, cy );
 
@@ -1794,7 +1784,7 @@ void PCB_IO_GEDA::parseLayer( wxArrayString& aParameters, LINE_READER* aLineRead
                         int px = static_cast<int>( parseInt( polyParams[i + 1], conv_unit ) );
                         int py = static_cast<int>( parseInt( polyParams[i + 2], conv_unit ) );
                         zone->AppendCorner( VECTOR2I( px, py ), outlineIdx );
-                        i += 3;  // skip past X, Y, ]
+                        i += 3; // skip past X, Y, ]
                     }
                 }
             }
@@ -1924,7 +1914,7 @@ void PCB_IO_GEDA::parseNetList( LINE_READER* aLineReader )
                     if( lastDash == wxNOT_FOUND )
                         continue;
 
-                    wxString refdes    = connectStr.Left( lastDash );
+                    wxString refdes = connectStr.Left( lastDash );
                     wxString pinNumber = connectStr.Mid( lastDash + 1 );
 
                     auto fpIt = fpByRef.find( refdes );
@@ -1990,11 +1980,11 @@ void PCB_IO_GEDA::loadBoard( const wxString& aFileName, BOARD& aBoard, bool aIsN
         {
             if( paramCnt > 4 )
             {
-                int boardWidth  = static_cast<int>( parseInt( parameters[3], conv_unit ) );
+                int boardWidth = static_cast<int>( parseInt( parameters[3], conv_unit ) );
                 int boardHeight = static_cast<int>( parseInt( parameters[4], conv_unit ) );
 
                 // Set page size from board dimensions
-                VECTOR2I pageSize( boardWidth, boardHeight );
+                VECTOR2I  pageSize( boardWidth, boardHeight );
                 PAGE_INFO page;
                 page.SetWidthMils( boardWidth / pcbIUScale.IU_PER_MILS );
                 page.SetHeightMils( boardHeight / pcbIUScale.IU_PER_MILS );
@@ -2009,14 +1999,10 @@ void PCB_IO_GEDA::loadBoard( const wxString& aFileName, BOARD& aBoard, bool aIsN
             continue;
 
         // Grid, Cursor, Thermal, DRC, Flags, Groups, Styles -- skip
-        if( parameters[0].CmpNoCase( wxT( "Grid" ) ) == 0
-            || parameters[0].CmpNoCase( wxT( "Cursor" ) ) == 0
-            || parameters[0].CmpNoCase( wxT( "Thermal" ) ) == 0
-            || parameters[0].CmpNoCase( wxT( "DRC" ) ) == 0
-            || parameters[0].CmpNoCase( wxT( "Flags" ) ) == 0
-            || parameters[0].CmpNoCase( wxT( "Groups" ) ) == 0
-            || parameters[0].CmpNoCase( wxT( "Styles" ) ) == 0
-            || parameters[0].CmpNoCase( wxT( "Attribute" ) ) == 0 )
+        if( parameters[0].CmpNoCase( wxT( "Grid" ) ) == 0 || parameters[0].CmpNoCase( wxT( "Cursor" ) ) == 0
+            || parameters[0].CmpNoCase( wxT( "Thermal" ) ) == 0 || parameters[0].CmpNoCase( wxT( "DRC" ) ) == 0
+            || parameters[0].CmpNoCase( wxT( "Flags" ) ) == 0 || parameters[0].CmpNoCase( wxT( "Groups" ) ) == 0
+            || parameters[0].CmpNoCase( wxT( "Styles" ) ) == 0 || parameters[0].CmpNoCase( wxT( "Attribute" ) ) == 0 )
         {
             continue;
         }

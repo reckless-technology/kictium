@@ -46,12 +46,12 @@ namespace
 struct TestItem
 {
     wxString name;
-    wxString side;   // "anc" / "ours" / "theirs" — set by the fixture, never copied from
+    wxString side; // "anc" / "ours" / "theirs" — set by the fixture, never copied from
 };
 
 
 using ItemStore = std::vector<TestItem>;
-using ItemMap   = std::map<wxString, const TestItem*>;
+using ItemMap = std::map<wxString, const TestItem*>;
 
 
 ItemMap MakeMap( ItemStore& aStore )
@@ -107,7 +107,7 @@ BOOST_AUTO_TEST_CASE( TakeOurs_PicksOursSide )
     ItemMap theirsMap = MakeMap( theirs );
 
     LIB_MERGE_APPLIER<TestItem> applier( ancMap, oursMap, theirsMap, std::move( plan ) );
-    auto out = applier.Apply();
+    auto                        out = applier.Apply();
 
     BOOST_REQUIRE_EQUAL( out.size(), 1 );
     BOOST_CHECK( out[0]->name == wxS( "R" ) );
@@ -132,7 +132,7 @@ BOOST_AUTO_TEST_CASE( TakeTheirs_PicksTheirsSide )
     ItemMap theirsMap = MakeMap( theirs );
 
     LIB_MERGE_APPLIER<TestItem> applier( ancMap, oursMap, theirsMap, std::move( plan ) );
-    auto out = applier.Apply();
+    auto                        out = applier.Apply();
 
     BOOST_REQUIRE_EQUAL( out.size(), 1 );
     BOOST_CHECK( out[0]->side == wxS( "theirs" ) );
@@ -156,7 +156,7 @@ BOOST_AUTO_TEST_CASE( TakeAncestor_PicksAncestorSide )
     ItemMap theirsMap = MakeMap( theirs );
 
     LIB_MERGE_APPLIER<TestItem> applier( ancMap, oursMap, theirsMap, std::move( plan ) );
-    auto out = applier.Apply();
+    auto                        out = applier.Apply();
 
     BOOST_REQUIRE_EQUAL( out.size(), 1 );
     BOOST_CHECK( out[0]->side == wxS( "anc" ) );
@@ -169,7 +169,7 @@ BOOST_AUTO_TEST_CASE( TakeOurs_MissingInOurs_ErasesFromOutput )
     // TAKE_OURS where ours doesn't have the item — applier must erase
     // the live entry rather than leaving the ancestor copy.
     ItemStore anc{ { wxS( "R" ), wxS( "anc" ) } };
-    ItemStore ours;   // empty
+    ItemStore ours; // empty
     ItemStore theirs{ { wxS( "R" ), wxS( "theirs" ) } };
 
     MERGE_PLAN plan;
@@ -182,7 +182,7 @@ BOOST_AUTO_TEST_CASE( TakeOurs_MissingInOurs_ErasesFromOutput )
     ItemMap theirsMap = MakeMap( theirs );
 
     LIB_MERGE_APPLIER<TestItem> applier( ancMap, oursMap, theirsMap, std::move( plan ) );
-    auto out = applier.Apply();
+    auto                        out = applier.Apply();
 
     BOOST_CHECK( out.empty() );
     BOOST_CHECK_EQUAL( applier.GetReport().itemsTakenOurs, 1 );
@@ -205,7 +205,7 @@ BOOST_AUTO_TEST_CASE( Delete_RemovesItem )
     ItemMap theirsMap = MakeMap( theirs );
 
     LIB_MERGE_APPLIER<TestItem> applier( ancMap, oursMap, theirsMap, std::move( plan ) );
-    auto out = applier.Apply();
+    auto                        out = applier.Apply();
 
     BOOST_CHECK( out.empty() );
     BOOST_CHECK_EQUAL( applier.GetReport().itemsDeleted, 1 );
@@ -229,7 +229,7 @@ BOOST_AUTO_TEST_CASE( Keep_PrefersAncestor )
     ItemMap theirsMap = MakeMap( theirs );
 
     LIB_MERGE_APPLIER<TestItem> applier( ancMap, oursMap, theirsMap, std::move( plan ) );
-    auto out = applier.Apply();
+    auto                        out = applier.Apply();
 
     BOOST_REQUIRE_EQUAL( out.size(), 1 );
     BOOST_CHECK( out[0]->side == wxS( "anc" ) );
@@ -255,7 +255,7 @@ BOOST_AUTO_TEST_CASE( Keep_FallsBackToOurs_WhenAncestorMissing )
     ItemMap theirsMap = MakeMap( theirs );
 
     LIB_MERGE_APPLIER<TestItem> applier( ancMap, oursMap, theirsMap, std::move( plan ) );
-    auto out = applier.Apply();
+    auto                        out = applier.Apply();
 
     BOOST_REQUIRE_EQUAL( out.size(), 1 );
     BOOST_CHECK( out[0]->side == wxS( "ours" ) );
@@ -282,7 +282,7 @@ BOOST_AUTO_TEST_CASE( Keep_FallsBackToTheirs_WhenAncestorAndOursMissing )
     ItemMap theirsMap = MakeMap( theirs );
 
     LIB_MERGE_APPLIER<TestItem> applier( ancMap, oursMap, theirsMap, std::move( plan ) );
-    auto out = applier.Apply();
+    auto                        out = applier.Apply();
 
     BOOST_REQUIRE_EQUAL( out.size(), 1 );
     BOOST_CHECK( out[0]->side == wxS( "theirs" ) );
@@ -306,7 +306,7 @@ BOOST_AUTO_TEST_CASE( Keep_AllSidesMissing_ProducesNothing )
     ItemMap theirsMap = MakeMap( theirs );
 
     LIB_MERGE_APPLIER<TestItem> applier( ancMap, oursMap, theirsMap, std::move( plan ) );
-    auto out = applier.Apply();
+    auto                        out = applier.Apply();
 
     BOOST_CHECK( out.empty() );
     // The action is keyed by KIID_PATH; with no item present in any map,
@@ -331,14 +331,13 @@ BOOST_AUTO_TEST_CASE( MergeProps_FallsBackToOurs_AndTracksId )
     ItemMap theirsMap = MakeMap( theirs );
 
     LIB_MERGE_APPLIER<TestItem> applier( ancMap, oursMap, theirsMap, std::move( plan ) );
-    auto out = applier.Apply();
+    auto                        out = applier.Apply();
 
     BOOST_REQUIRE_EQUAL( out.size(), 1 );
     BOOST_CHECK( out[0]->side == wxS( "ours" ) );
     BOOST_CHECK_EQUAL( applier.GetReport().mergePropsFallback, 1 );
     BOOST_REQUIRE_EQUAL( applier.GetReport().mergePropsFallbackIds.size(), 1 );
-    BOOST_CHECK( applier.GetReport().mergePropsFallbackIds[0]
-                 == LibraryItemKiidPath( wxS( "R" ) ) );
+    BOOST_CHECK( applier.GetReport().mergePropsFallbackIds[0] == LibraryItemKiidPath( wxS( "R" ) ) );
 }
 
 
@@ -358,10 +357,9 @@ BOOST_AUTO_TEST_CASE( MergeProps_TakesTheCombinedItem )
     LIB_MERGE_APPLIER<TestItem> applier( ancMap, oursMap, theirsMap, std::move( plan ),
                                          []( const KIID_PATH& )
                                          {
-                                             return std::make_unique<TestItem>( TestItem{ wxS( "R" ),
-                                                                                          wxS( "both" ) } );
+                                             return std::make_unique<TestItem>( TestItem{ wxS( "R" ), wxS( "both" ) } );
                                          } );
-    auto out = applier.Apply();
+    auto                        out = applier.Apply();
 
     BOOST_REQUIRE_EQUAL( out.size(), 1 );
     BOOST_CHECK( out[0]->side == wxS( "both" ) );
@@ -378,7 +376,7 @@ BOOST_AUTO_TEST_CASE( NoActionForItem_PassesAncestorThrough )
     ItemStore ours{ { wxS( "R" ), wxS( "ours" ) } };
     ItemStore theirs;
 
-    MERGE_PLAN plan;   // empty — no actions
+    MERGE_PLAN plan; // empty — no actions
 
     ItemMap ancMap = MakeMap( anc );
 
@@ -387,7 +385,7 @@ BOOST_AUTO_TEST_CASE( NoActionForItem_PassesAncestorThrough )
     ItemMap theirsMap = MakeMap( theirs );
 
     LIB_MERGE_APPLIER<TestItem> applier( ancMap, oursMap, theirsMap, std::move( plan ) );
-    auto out = applier.Apply();
+    auto                        out = applier.Apply();
 
     BOOST_REQUIRE_EQUAL( out.size(), 1 );
     BOOST_CHECK( out[0]->side == wxS( "anc" ) );
@@ -412,9 +410,9 @@ BOOST_AUTO_TEST_CASE( ActionForUnknownName_IsHarmless )
     ItemMap theirsMap = MakeMap( theirs );
 
     LIB_MERGE_APPLIER<TestItem> applier( ancMap, oursMap, theirsMap, std::move( plan ) );
-    auto out = applier.Apply();
+    auto                        out = applier.Apply();
 
-    BOOST_REQUIRE_EQUAL( out.size(), 1 );   // R passed through
+    BOOST_REQUIRE_EQUAL( out.size(), 1 ); // R passed through
     BOOST_CHECK( out[0]->name == wxS( "R" ) );
     BOOST_CHECK_EQUAL( applier.GetReport().itemsDeleted, 0 );
 }
@@ -423,11 +421,10 @@ BOOST_AUTO_TEST_CASE( ActionForUnknownName_IsHarmless )
 BOOST_AUTO_TEST_CASE( OutputSortedByName )
 {
     // live is std::map<wxString, ...>, so output should be in name order.
-    ItemStore anc{ { wxS( "C" ), wxS( "anc" ) }, { wxS( "A" ), wxS( "anc" ) },
-                   { wxS( "B" ), wxS( "anc" ) } };
+    ItemStore anc{ { wxS( "C" ), wxS( "anc" ) }, { wxS( "A" ), wxS( "anc" ) }, { wxS( "B" ), wxS( "anc" ) } };
     ItemStore ours, theirs;
 
-    MERGE_PLAN plan;   // no actions — pure pass-through
+    MERGE_PLAN plan; // no actions — pure pass-through
 
     ItemMap ancMap = MakeMap( anc );
 
@@ -436,7 +433,7 @@ BOOST_AUTO_TEST_CASE( OutputSortedByName )
     ItemMap theirsMap = MakeMap( theirs );
 
     LIB_MERGE_APPLIER<TestItem> applier( ancMap, oursMap, theirsMap, std::move( plan ) );
-    auto out = applier.Apply();
+    auto                        out = applier.Apply();
 
     BOOST_REQUIRE_EQUAL( out.size(), 3 );
     BOOST_CHECK( out[0]->name == wxS( "A" ) );
@@ -452,7 +449,7 @@ BOOST_AUTO_TEST_CASE( OutputIsFreshCopy_NotPointerAlias )
     ItemStore anc{ { wxS( "R" ), wxS( "anc" ) } };
     ItemStore ours, theirs;
 
-    MERGE_PLAN plan;   // no actions
+    MERGE_PLAN plan; // no actions
 
     ItemMap ancMap = MakeMap( anc );
 
@@ -461,7 +458,7 @@ BOOST_AUTO_TEST_CASE( OutputIsFreshCopy_NotPointerAlias )
     ItemMap theirsMap = MakeMap( theirs );
 
     LIB_MERGE_APPLIER<TestItem> applier( ancMap, oursMap, theirsMap, std::move( plan ) );
-    auto out = applier.Apply();
+    auto                        out = applier.Apply();
 
     BOOST_REQUIRE_EQUAL( out.size(), 1 );
     anc[0].side = wxS( "MUTATED" );
@@ -474,29 +471,26 @@ BOOST_AUTO_TEST_CASE( MixedActions_AllCountersAdvance )
     // One action of each kind in a single plan. Verifies counters increment
     // independently and the same applier instance can handle a mixed plan.
     ItemStore anc{
-        { wxS( "Keep" ),       wxS( "anc" ) },
-        { wxS( "DelMe" ),      wxS( "anc" ) },
-        { wxS( "Anc" ),        wxS( "anc" ) },
+        { wxS( "Keep" ), wxS( "anc" ) },
+        { wxS( "DelMe" ), wxS( "anc" ) },
+        { wxS( "Anc" ), wxS( "anc" ) },
         { wxS( "MergeProps" ), wxS( "anc" ) },
     };
     ItemStore ours{
-        { wxS( "Keep" ),       wxS( "ours" ) },
-        { wxS( "DelMe" ),      wxS( "ours" ) },
-        { wxS( "Anc" ),        wxS( "ours" ) },
-        { wxS( "OursOnly" ),   wxS( "ours" ) },
-        { wxS( "MergeProps" ), wxS( "ours" ) },
+        { wxS( "Keep" ), wxS( "ours" ) },     { wxS( "DelMe" ), wxS( "ours" ) },      { wxS( "Anc" ), wxS( "ours" ) },
+        { wxS( "OursOnly" ), wxS( "ours" ) }, { wxS( "MergeProps" ), wxS( "ours" ) },
     };
     ItemStore theirs{
-        { wxS( "Keep" ),       wxS( "theirs" ) },
+        { wxS( "Keep" ), wxS( "theirs" ) },
         { wxS( "TheirsOnly" ), wxS( "theirs" ) },
         { wxS( "MergeProps" ), wxS( "theirs" ) },
     };
 
     MERGE_PLAN plan;
-    plan.actions.push_back( Action( wxS( "Keep" ),       ITEM_RES::KEEP ) );
+    plan.actions.push_back( Action( wxS( "Keep" ), ITEM_RES::KEEP ) );
     plan.actions.push_back( Action( wxS( "DelMe" ), ITEM_RES::DELETE_ITEM ) );
-    plan.actions.push_back( Action( wxS( "Anc" ),        ITEM_RES::TAKE_ANCESTOR ) );
-    plan.actions.push_back( Action( wxS( "OursOnly" ),   ITEM_RES::TAKE_OURS ) );
+    plan.actions.push_back( Action( wxS( "Anc" ), ITEM_RES::TAKE_ANCESTOR ) );
+    plan.actions.push_back( Action( wxS( "OursOnly" ), ITEM_RES::TAKE_OURS ) );
     plan.actions.push_back( Action( wxS( "TheirsOnly" ), ITEM_RES::TAKE_THEIRS ) );
     plan.actions.push_back( Action( wxS( "MergeProps" ), ITEM_RES::MERGE_PROPS ) );
 
@@ -507,36 +501,36 @@ BOOST_AUTO_TEST_CASE( MixedActions_AllCountersAdvance )
     ItemMap theirsMap = MakeMap( theirs );
 
     LIB_MERGE_APPLIER<TestItem> applier( ancMap, oursMap, theirsMap, std::move( plan ) );
-    auto out = applier.Apply();
+    auto                        out = applier.Apply();
 
     const auto& r = applier.GetReport();
-    BOOST_CHECK_EQUAL( r.itemsKept,           1 );
-    BOOST_CHECK_EQUAL( r.itemsDeleted,        1 );
-    BOOST_CHECK_EQUAL( r.itemsTakenAncestor,  1 );
-    BOOST_CHECK_EQUAL( r.itemsTakenOurs,      1 );
-    BOOST_CHECK_EQUAL( r.itemsTakenTheirs,    1 );
-    BOOST_CHECK_EQUAL( r.mergePropsFallback,  1 );
+    BOOST_CHECK_EQUAL( r.itemsKept, 1 );
+    BOOST_CHECK_EQUAL( r.itemsDeleted, 1 );
+    BOOST_CHECK_EQUAL( r.itemsTakenAncestor, 1 );
+    BOOST_CHECK_EQUAL( r.itemsTakenOurs, 1 );
+    BOOST_CHECK_EQUAL( r.itemsTakenTheirs, 1 );
+    BOOST_CHECK_EQUAL( r.mergePropsFallback, 1 );
 
     // Five live items: Keep, Anc, OursOnly, TheirsOnly, MergeProps; DelMe was
     // deleted. Pinning the exact size catches accidental over-emission.
     BOOST_REQUIRE_EQUAL( out.size(), 5 );
 
-    const TestItem* keep       = Find( out, wxS( "Keep" ) );
-    const TestItem* anc_pick   = Find( out, wxS( "Anc" ) );
-    const TestItem* ours_only  = Find( out, wxS( "OursOnly" ) );
+    const TestItem* keep = Find( out, wxS( "Keep" ) );
+    const TestItem* anc_pick = Find( out, wxS( "Anc" ) );
+    const TestItem* ours_only = Find( out, wxS( "OursOnly" ) );
     const TestItem* theirs_one = Find( out, wxS( "TheirsOnly" ) );
-    const TestItem* merge      = Find( out, wxS( "MergeProps" ) );
+    const TestItem* merge = Find( out, wxS( "MergeProps" ) );
 
     BOOST_REQUIRE( keep );
     BOOST_REQUIRE( anc_pick );
     BOOST_REQUIRE( ours_only );
     BOOST_REQUIRE( theirs_one );
     BOOST_REQUIRE( merge );
-    BOOST_CHECK( keep->side       == wxS( "anc" ) );
-    BOOST_CHECK( anc_pick->side   == wxS( "anc" ) );
-    BOOST_CHECK( ours_only->side  == wxS( "ours" ) );
+    BOOST_CHECK( keep->side == wxS( "anc" ) );
+    BOOST_CHECK( anc_pick->side == wxS( "anc" ) );
+    BOOST_CHECK( ours_only->side == wxS( "ours" ) );
     BOOST_CHECK( theirs_one->side == wxS( "theirs" ) );
-    BOOST_CHECK( merge->side      == wxS( "ours" ) );
+    BOOST_CHECK( merge->side == wxS( "ours" ) );
     BOOST_CHECK( Find( out, wxS( "DelMe" ) ) == nullptr );
 }
 
@@ -554,17 +548,16 @@ BOOST_AUTO_TEST_CASE( MergeProps_OursMissing_StillTracksIdAndErasesLive )
     MERGE_PLAN plan;
     plan.actions.push_back( Action( wxS( "R" ), ITEM_RES::MERGE_PROPS ) );
 
-    ItemMap ancMap = MakeMap( anc );
-    ItemMap oursMap = MakeMap( ours );
-    ItemMap theirsMap = MakeMap( theirs );
+    ItemMap                     ancMap = MakeMap( anc );
+    ItemMap                     oursMap = MakeMap( ours );
+    ItemMap                     theirsMap = MakeMap( theirs );
     LIB_MERGE_APPLIER<TestItem> applier( ancMap, oursMap, theirsMap, std::move( plan ) );
-    auto out = applier.Apply();
+    auto                        out = applier.Apply();
 
     BOOST_CHECK( out.empty() );
     BOOST_CHECK_EQUAL( applier.GetReport().mergePropsFallback, 1 );
     BOOST_REQUIRE_EQUAL( applier.GetReport().mergePropsFallbackIds.size(), 1 );
-    BOOST_CHECK( applier.GetReport().mergePropsFallbackIds[0]
-                 == LibraryItemKiidPath( wxS( "R" ) ) );
+    BOOST_CHECK( applier.GetReport().mergePropsFallbackIds[0] == LibraryItemKiidPath( wxS( "R" ) ) );
 }
 
 
@@ -572,8 +565,7 @@ BOOST_AUTO_TEST_CASE( NonMergeProps_DoesNotPopulateFallbackIds )
 {
     // Pin that fallbackIds is only touched by the MERGE_PROPS branch. A plan
     // of pure non-MERGE_PROPS actions must leave the vector empty.
-    ItemStore anc{ { wxS( "A" ), wxS( "anc" ) }, { wxS( "B" ), wxS( "anc" ) },
-                   { wxS( "C" ), wxS( "anc" ) } };
+    ItemStore anc{ { wxS( "A" ), wxS( "anc" ) }, { wxS( "B" ), wxS( "anc" ) }, { wxS( "C" ), wxS( "anc" ) } };
     ItemStore ours{ { wxS( "A" ), wxS( "ours" ) } };
     ItemStore theirs{ { wxS( "B" ), wxS( "theirs" ) } };
 
@@ -582,9 +574,9 @@ BOOST_AUTO_TEST_CASE( NonMergeProps_DoesNotPopulateFallbackIds )
     plan.actions.push_back( Action( wxS( "B" ), ITEM_RES::TAKE_THEIRS ) );
     plan.actions.push_back( Action( wxS( "C" ), ITEM_RES::DELETE_ITEM ) );
 
-    ItemMap ancMap = MakeMap( anc );
-    ItemMap oursMap = MakeMap( ours );
-    ItemMap theirsMap = MakeMap( theirs );
+    ItemMap                     ancMap = MakeMap( anc );
+    ItemMap                     oursMap = MakeMap( ours );
+    ItemMap                     theirsMap = MakeMap( theirs );
     LIB_MERGE_APPLIER<TestItem> applier( ancMap, oursMap, theirsMap, std::move( plan ) );
     applier.Apply();
 
@@ -607,9 +599,9 @@ BOOST_AUTO_TEST_CASE( ReportResetOnReapply )
     plan.actions.push_back( Action( wxS( "R" ), ITEM_RES::TAKE_OURS ) );
     plan.actions.push_back( Action( wxS( "M" ), ITEM_RES::MERGE_PROPS ) );
 
-    ItemMap ancMap = MakeMap( anc );
-    ItemMap oursMap = MakeMap( ours );
-    ItemMap theirsMap = MakeMap( theirs );
+    ItemMap                     ancMap = MakeMap( anc );
+    ItemMap                     oursMap = MakeMap( ours );
+    ItemMap                     theirsMap = MakeMap( theirs );
     LIB_MERGE_APPLIER<TestItem> applier( ancMap, oursMap, theirsMap, std::move( plan ) );
     applier.Apply();
     applier.Apply();

@@ -82,10 +82,7 @@ public:
 
     PROGRESS_REPORTER* GetProgressReporter();
 
-    void DirtyZone( ZONE* aZone )
-    {
-        m_dirtyZoneIDs.insert( aZone->m_Uuid );
-    }
+    void DirtyZone( ZONE* aZone ) { m_dirtyZoneIDs.insert( aZone->m_Uuid ); }
 
     static bool IsZoneFillAction( const TOOL_EVENT* aEvent );
 
@@ -116,7 +113,7 @@ private:
     std::unique_ptr<ZONE_FILLER> m_filler;
     bool                         m_fillInProgress;
 
-    std::set<KIID>               m_dirtyZoneIDs;
+    std::set<KIID> m_dirtyZoneIDs;
 };
 
 #endif

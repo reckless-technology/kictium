@@ -47,10 +47,10 @@ private:
     bool TransferDataToWindow() override;
     bool TransferDataFromWindow() override;
 
-    EDA_DRAW_FRAME* m_frame;
-    TOOL_MANAGER*   m_toolMgr;
-    EDA_GROUP*      m_group;
+    EDA_DRAW_FRAME*         m_frame;
+    TOOL_MANAGER*           m_toolMgr;
+    EDA_GROUP*              m_group;
     std::shared_ptr<COMMIT> m_commit;
 };
 
-#endif  // DIALOG_GROUP_PROPERTIES_H
+#endif // DIALOG_GROUP_PROPERTIES_H

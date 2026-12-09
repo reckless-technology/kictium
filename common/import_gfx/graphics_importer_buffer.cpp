@@ -36,35 +36,31 @@ static std::unique_ptr<T> make_shape( const Args&... aArguments )
     return std::make_unique<T>( aArguments... );
 }
 
-void GRAPHICS_IMPORTER_BUFFER::AddLine( const VECTOR2D& aStart, const VECTOR2D& aEnd,
-                                        const IMPORTED_STROKE& aStroke )
+void GRAPHICS_IMPORTER_BUFFER::AddLine( const VECTOR2D& aStart, const VECTOR2D& aEnd, const IMPORTED_STROKE& aStroke )
 {
     m_shapes.push_back( make_shape<IMPORTED_LINE>( aStart, aEnd, aStroke ) );
     m_shapes.back()->SetSourceLayer( m_currentSourceLayer );
 }
 
 
-void GRAPHICS_IMPORTER_BUFFER::AddCircle( const VECTOR2D& aCenter, double aRadius,
-                                          const IMPORTED_STROKE& aStroke, bool aFilled,
-                                          const COLOR4D& aFillColor )
+void GRAPHICS_IMPORTER_BUFFER::AddCircle( const VECTOR2D& aCenter, double aRadius, const IMPORTED_STROKE& aStroke,
+                                          bool aFilled, const COLOR4D& aFillColor )
 {
-    m_shapes.push_back(
-            make_shape<IMPORTED_CIRCLE>( aCenter, aRadius, aStroke, aFilled, aFillColor ) );
+    m_shapes.push_back( make_shape<IMPORTED_CIRCLE>( aCenter, aRadius, aStroke, aFilled, aFillColor ) );
     m_shapes.back()->SetSourceLayer( m_currentSourceLayer );
 }
 
 
-void GRAPHICS_IMPORTER_BUFFER::AddArc( const VECTOR2D& aCenter, const VECTOR2D& aStart,
-                                       const EDA_ANGLE& aAngle, const IMPORTED_STROKE& aStroke )
+void GRAPHICS_IMPORTER_BUFFER::AddArc( const VECTOR2D& aCenter, const VECTOR2D& aStart, const EDA_ANGLE& aAngle,
+                                       const IMPORTED_STROKE& aStroke )
 {
     m_shapes.push_back( make_shape<IMPORTED_ARC>( aCenter, aStart, aAngle, aStroke ) );
     m_shapes.back()->SetSourceLayer( m_currentSourceLayer );
 }
 
 
-void GRAPHICS_IMPORTER_BUFFER::AddPolygon( const std::vector<VECTOR2D>& aVertices,
-                                           const IMPORTED_STROKE& aStroke, bool aFilled,
-                                           const COLOR4D& aFillColor )
+void GRAPHICS_IMPORTER_BUFFER::AddPolygon( const std::vector<VECTOR2D>& aVertices, const IMPORTED_STROKE& aStroke,
+                                           bool aFilled, const COLOR4D& aFillColor )
 {
     m_shapes.push_back( make_shape<IMPORTED_POLYGON>( aVertices, aStroke, aFilled, aFillColor ) );
     m_shapes.back()->SetSourceLayer( m_currentSourceLayer );
@@ -73,13 +69,12 @@ void GRAPHICS_IMPORTER_BUFFER::AddPolygon( const std::vector<VECTOR2D>& aVertice
 }
 
 
-void GRAPHICS_IMPORTER_BUFFER::AddText( const VECTOR2D& aOrigin, const wxString& aText,
-                                        double aHeight, double aWidth, double aThickness,
-                                        double aOrientation, GR_TEXT_H_ALIGN_T aHJustify,
+void GRAPHICS_IMPORTER_BUFFER::AddText( const VECTOR2D& aOrigin, const wxString& aText, double aHeight, double aWidth,
+                                        double aThickness, double aOrientation, GR_TEXT_H_ALIGN_T aHJustify,
                                         GR_TEXT_V_ALIGN_T aVJustify, const COLOR4D& aColor )
 {
-    m_shapes.push_back( make_shape<IMPORTED_TEXT>( aOrigin, aText, aHeight, aWidth, aThickness,
-                                                   aOrientation, aHJustify, aVJustify, aColor ) );
+    m_shapes.push_back( make_shape<IMPORTED_TEXT>( aOrigin, aText, aHeight, aWidth, aThickness, aOrientation, aHJustify,
+                                                   aVJustify, aColor ) );
     m_shapes.back()->SetSourceLayer( m_currentSourceLayer );
 }
 
@@ -88,8 +83,7 @@ void GRAPHICS_IMPORTER_BUFFER::AddSpline( const VECTOR2D& aStart, const VECTOR2D
                                           const VECTOR2D& aBezierControl2, const VECTOR2D& aEnd,
                                           const IMPORTED_STROKE& aStroke )
 {
-    m_shapes.push_back( make_shape<IMPORTED_SPLINE>( aStart, aBezierControl1, aBezierControl2, aEnd,
-                                                     aStroke ) );
+    m_shapes.push_back( make_shape<IMPORTED_SPLINE>( aStart, aBezierControl1, aBezierControl2, aEnd, aStroke ) );
     m_shapes.back()->SetSourceLayer( m_currentSourceLayer );
 }
 
@@ -166,17 +160,12 @@ void GRAPHICS_IMPORTER_BUFFER::ImportTo( GRAPHICS_IMPORTER& aImporter )
                          boundingBox.GetSize().y * aImporter.GetScale().y );
 
     // Check that the scaled graphics fit in the KiCad numeric limits
-    if( boundingBox.GetSize().x * aImporter.GetMillimeterToIuFactor()
-                > std::numeric_limits<int>::max()
-      || boundingBox.GetSize().y * aImporter.GetMillimeterToIuFactor()
-                > std::numeric_limits<int>::max() )
+    if( boundingBox.GetSize().x * aImporter.GetMillimeterToIuFactor() > std::numeric_limits<int>::max()
+        || boundingBox.GetSize().y * aImporter.GetMillimeterToIuFactor() > std::numeric_limits<int>::max() )
     {
-        double scale_factor = std::numeric_limits<int>::max() /
-                              ( aImporter.GetMillimeterToIuFactor() + 100 );
-        double max_scale = std::max( scale_factor / boundingBox.GetSize().x,
-                                     scale_factor / boundingBox.GetSize().y );
-        aImporter.ReportMsg( wxString::Format( _( "Imported graphic is too large. Maximum scale is %f" ),
-                                               max_scale ) );
+        double scale_factor = std::numeric_limits<int>::max() / ( aImporter.GetMillimeterToIuFactor() + 100 );
+        double max_scale = std::max( scale_factor / boundingBox.GetSize().x, scale_factor / boundingBox.GetSize().y );
+        aImporter.ReportMsg( wxString::Format( _( "Imported graphic is too large. Maximum scale is %f" ), max_scale ) );
         return;
     }
     // They haven't set the import offset, so we set it to the bounding box origin to keep
@@ -196,8 +185,8 @@ void GRAPHICS_IMPORTER_BUFFER::ImportTo( GRAPHICS_IMPORTER& aImporter )
     }
     else
     {
-        double   total_scale_x = aImporter.GetScale().x * aImporter.GetMillimeterToIuFactor();
-        double   total_scale_y = aImporter.GetScale().y * aImporter.GetMillimeterToIuFactor();
+        double total_scale_x = aImporter.GetScale().x * aImporter.GetMillimeterToIuFactor();
+        double total_scale_y = aImporter.GetScale().y * aImporter.GetMillimeterToIuFactor();
 
         double max_offset_x = ( aImporter.GetImportOffsetMM().x + boundingBox.GetRight() ) * total_scale_x;
         double max_offset_y = ( aImporter.GetImportOffsetMM().y + boundingBox.GetBottom() ) * total_scale_y;
@@ -205,7 +194,7 @@ void GRAPHICS_IMPORTER_BUFFER::ImportTo( GRAPHICS_IMPORTER& aImporter )
         double min_offset_y = ( aImporter.GetImportOffsetMM().y + boundingBox.GetTop() ) * total_scale_y;
 
         VECTOR2D newOffset = aImporter.GetImportOffsetMM();
-        bool needsAdjustment = false;
+        bool     needsAdjustment = false;
 
         if( max_offset_x >= std::numeric_limits<int>::max() )
         {
@@ -252,10 +241,8 @@ void GRAPHICS_IMPORTER_BUFFER::ImportTo( GRAPHICS_IMPORTER& aImporter )
 
 // converts a single SVG-style polygon (multiple outlines, hole detection based on orientation,
 // custom fill rule) to a format that can be digested by KiCad (single outline, fractured).
-static void convertPolygon( std::list<std::unique_ptr<IMPORTED_SHAPE>>& aShapes,
-                            std::vector<IMPORTED_POLYGON*>&             aPaths,
-                            GRAPHICS_IMPORTER::POLY_FILL_RULE           aFillRule,
-                            const IMPORTED_STROKE& aStroke, bool aFilled,
+static void convertPolygon( std::list<std::unique_ptr<IMPORTED_SHAPE>>& aShapes, std::vector<IMPORTED_POLYGON*>& aPaths,
+                            GRAPHICS_IMPORTER::POLY_FILL_RULE aFillRule, const IMPORTED_STROKE& aStroke, bool aFilled,
                             const COLOR4D& aFillColor )
 {
     double minX = std::numeric_limits<double>::max();
@@ -320,8 +307,7 @@ static void convertPolygon( std::list<std::unique_ptr<IMPORTED_SHAPE>>& aShapes,
     }
 
     SHAPE_POLY_SET result;
-    result.BuildPolysetFromOrientedPaths( upscaledPaths,
-                                          aFillRule == GRAPHICS_IMPORTER::PF_EVEN_ODD );
+    result.BuildPolysetFromOrientedPaths( upscaledPaths, aFillRule == GRAPHICS_IMPORTER::PF_EVEN_ODD );
     result.Fracture();
 
     for( int outl = 0; outl < result.OutlineCount(); outl++ )
@@ -368,8 +354,8 @@ void GRAPHICS_IMPORTER_BUFFER::PostprocessNestedPolygons()
 
         if( index != curShapeIdx && curShapeIdx >= 0 )
         {
-            convertPolygon( newShapes, polypaths, m_shapeFillRules[curShapeIdx], lastStroke,
-                            lastFilled, lastFillColor );
+            convertPolygon( newShapes, polypaths, m_shapeFillRules[curShapeIdx], lastStroke, lastFilled,
+                            lastFillColor );
 
             polypaths.clear();
         }
@@ -383,8 +369,7 @@ void GRAPHICS_IMPORTER_BUFFER::PostprocessNestedPolygons()
 
     if( curShapeIdx >= 0 )
     {
-        convertPolygon( newShapes, polypaths, m_shapeFillRules[curShapeIdx], lastStroke, lastFilled,
-                        lastFillColor );
+        convertPolygon( newShapes, polypaths, m_shapeFillRules[curShapeIdx], lastStroke, lastFilled, lastFillColor );
     }
 
     m_shapes.swap( newShapes );

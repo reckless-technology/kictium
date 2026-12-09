@@ -29,9 +29,9 @@
 
 enum class POLICY_CURL_SSL_REVOKE : std::uint32_t
 {
-	DEFAULT = 0,
-	BEST_EFFORT = 1,
-	NONE = 2
+    DEFAULT = 0,
+    BEST_EFFORT = 1,
+    NONE = 2
 };
 
 #endif // POLICY_KEYS_H_

@@ -82,7 +82,7 @@ BOARD_INSPECTION_TOOL::BOARD_INSPECTION_TOOL() :
         PCB_TOOL_BASE( "pcb.InspectionTool" ),
         m_frame( nullptr )
 {
-    m_dynamicData     = nullptr;
+    m_dynamicData = nullptr;
 }
 
 
@@ -103,10 +103,7 @@ public:
     }
 
 private:
-    ACTION_MENU* create() const override
-    {
-        return new NET_CONTEXT_MENU();
-    }
+    ACTION_MENU* create() const override { return new NET_CONTEXT_MENU(); }
 };
 
 
@@ -118,38 +115,35 @@ bool BOARD_INSPECTION_TOOL::Init()
     netSubMenu->SetTool( this );
 
     // Only show the net menu if all items in the selection are connectable
-    auto showNetMenuFunc =
-            []( const SELECTION& aSelection )
+    auto showNetMenuFunc = []( const SELECTION& aSelection )
+    {
+        if( aSelection.Empty() )
+            return false;
+
+        for( const EDA_ITEM* item : aSelection )
+        {
+            switch( item->Type() )
             {
-                if( aSelection.Empty() )
+            case PCB_TRACE_T:
+            case PCB_ARC_T:
+            case PCB_VIA_T:
+            case PCB_PAD_T:
+            case PCB_ZONE_T: continue;
+
+            case PCB_SHAPE_T:
+            {
+                if( !static_cast<const PCB_SHAPE*>( item )->IsOnCopperLayer() )
                     return false;
+                else
+                    continue;
+            }
 
-                for( const EDA_ITEM* item : aSelection )
-                {
-                    switch( item->Type() )
-                    {
-                    case PCB_TRACE_T:
-                    case PCB_ARC_T:
-                    case PCB_VIA_T:
-                    case PCB_PAD_T:
-                    case PCB_ZONE_T:
-                        continue;
+            default: return false;
+            }
+        }
 
-                    case PCB_SHAPE_T:
-                    {
-                        if( !static_cast<const PCB_SHAPE*>( item )->IsOnCopperLayer() )
-                            return false;
-                        else
-                            continue;
-                    }
-
-                    default:
-                        return false;
-                    }
-                }
-
-                return true;
-            };
+        return true;
+    };
 
     CONDITIONAL_MENU& menu = selectionTool->GetToolMenu().GetMenu();
 
@@ -192,11 +186,9 @@ int BOARD_INSPECTION_TOOL::ShowBoardStatistics( const TOOL_EVENT& aEvent [[maybe
 }
 
 
-std::unique_ptr<DRC_ENGINE> BOARD_INSPECTION_TOOL::makeDRCEngine( bool* aCompileError,
-                                                                  bool* aCourtyardError )
+std::unique_ptr<DRC_ENGINE> BOARD_INSPECTION_TOOL::makeDRCEngine( bool* aCompileError, bool* aCourtyardError )
 {
-    auto engine = std::make_unique<DRC_ENGINE>( m_frame->GetBoard(),
-                                                &m_frame->GetBoard()->GetDesignSettings() );
+    auto engine = std::make_unique<DRC_ENGINE>( m_frame->GetBoard(), &m_frame->GetBoard()->GetDesignSettings() );
 
     try
     {
@@ -249,16 +241,14 @@ wxString BOARD_INSPECTION_TOOL::getItemDescription( const BOARD_ITEM* aItem )
         const BOARD_CONNECTED_ITEM* cItem = static_cast<const BOARD_CONNECTED_ITEM*>( aItem );
 
         msg += wxS( " " )
-               + wxString::Format( _( "[netclass %s]" ),
-                                   cItem->GetEffectiveNetClass()->GetHumanReadableName() );
+               + wxString::Format( _( "[netclass %s]" ), cItem->GetEffectiveNetClass()->GetHumanReadableName() );
     }
 
     return msg;
 };
 
 
-void BOARD_INSPECTION_TOOL::filterCollectorForInspection( GENERAL_COLLECTOR& aCollector,
-                                                          const VECTOR2I& aPos )
+void BOARD_INSPECTION_TOOL::filterCollectorForInspection( GENERAL_COLLECTOR& aCollector, const VECTOR2I& aPos )
 {
     std::vector<BOARD_ITEM*> toAdd;
 
@@ -301,8 +291,7 @@ void BOARD_INSPECTION_TOOL::filterCollectorForInspection( GENERAL_COLLECTOR& aCo
     {
         KICAD_T type = aCollector[i]->Type();
 
-        if( type == PCB_PAD_T || type == PCB_VIA_T || type == PCB_TRACE_T
-            || type == PCB_ARC_T || type == PCB_ZONE_T )
+        if( type == PCB_PAD_T || type == PCB_VIA_T || type == PCB_TRACE_T || type == PCB_ARC_T || type == PCB_ZONE_T )
         {
             hasPadOrTrack = true;
             break;
@@ -325,10 +314,9 @@ void BOARD_INSPECTION_TOOL::filterCollectorForInspection( GENERAL_COLLECTOR& aCo
 }
 
 
-BOARD_ITEM* BOARD_INSPECTION_TOOL::pickItemForInspection( const TOOL_EVENT& aEvent,
-                                                          const wxString& aPrompt,
+BOARD_ITEM* BOARD_INSPECTION_TOOL::pickItemForInspection( const TOOL_EVENT& aEvent, const wxString& aPrompt,
                                                           const std::vector<KICAD_T>& aTypes,
-                                                          BOARD_ITEM* aLockedHighlight )
+                                                          BOARD_ITEM*                 aLockedHighlight )
 {
     PCB_SELECTION_TOOL* selTool = m_toolMgr->GetTool<PCB_SELECTION_TOOL>();
     PCB_PICKER_TOOL*    picker = m_toolMgr->GetTool<PCB_PICKER_TOOL>();
@@ -455,8 +443,7 @@ BOARD_ITEM* BOARD_INSPECTION_TOOL::pickItemForInspection( const TOOL_EVENT& aEve
 void BOARD_INSPECTION_TOOL::reportCompileError( REPORTER* r )
 {
     r->Report( "" );
-    r->Report( _( "Report incomplete: could not compile custom design rules." )
-               + wxS( "&nbsp;&nbsp;" )
+    r->Report( _( "Report incomplete: could not compile custom design rules." ) + wxS( "&nbsp;&nbsp;" )
                + wxS( "<a href='$CUSTOM_RULES'>" ) + _( "Show design rules." ) + wxS( "</a>" ) );
 }
 
@@ -472,8 +459,8 @@ void BOARD_INSPECTION_TOOL::reportHeader( const wxString& aTitle, const BOARD_IT
                                           REPORTER* r )
 {
     r->Report( wxT( "<h7>" ) + EscapeHTML( aTitle ) + wxT( "</h7>" ) );
-    r->Report( wxT( "<ul><li>" ) + EscapeHTML( getItemDescription( a ) ) + wxT( "</li>" )
-               + wxT( "<li>" ) + EscapeHTML( getItemDescription( b ) ) + wxT( "</li></ul>" ) );
+    r->Report( wxT( "<ul><li>" ) + EscapeHTML( getItemDescription( a ) ) + wxT( "</li>" ) + wxT( "<li>" )
+               + EscapeHTML( getItemDescription( b ) ) + wxT( "</li></ul>" ) );
 }
 
 
@@ -483,9 +470,9 @@ void BOARD_INSPECTION_TOOL::reportHeader( const wxString& aTitle, const BOARD_IT
     wxString layerStr = _( "Layer" ) + wxS( " " ) + m_frame->GetBoard()->GetLayerName( aLayer );
 
     r->Report( wxT( "<h7>" ) + EscapeHTML( aTitle ) + wxT( "</h7>" ) );
-    r->Report( wxT( "<ul><li>" ) + EscapeHTML( layerStr ) + wxT( "</li>" )
-               + wxT( "<li>" ) + EscapeHTML( getItemDescription( a ) ) + wxT( "</li>" )
-               + wxT( "<li>" ) + EscapeHTML( getItemDescription( b ) ) + wxT( "</li></ul>" ) );
+    r->Report( wxT( "<ul><li>" ) + EscapeHTML( layerStr ) + wxT( "</li>" ) + wxT( "<li>" )
+               + EscapeHTML( getItemDescription( a ) ) + wxT( "</li>" ) + wxT( "<li>" )
+               + EscapeHTML( getItemDescription( b ) ) + wxT( "</li></ul>" ) );
 }
 
 
@@ -537,26 +524,20 @@ wxString reportMax( PCB_BASE_FRAME* aFrame, DRC_CONSTRAINT& aConstraint )
 
 wxString BOARD_INSPECTION_TOOL::InspectDRCErrorMenuText( const std::shared_ptr<RC_ITEM>& aDRCItem )
 {
-    if( aDRCItem->GetErrorCode() == DRCE_CLEARANCE
-            || aDRCItem->GetErrorCode() == DRCE_EDGE_CLEARANCE
-            || aDRCItem->GetErrorCode() == DRCE_HOLE_CLEARANCE
-            || aDRCItem->GetErrorCode() == DRCE_DRILLED_HOLES_TOO_CLOSE
-            || aDRCItem->GetErrorCode() == DRCE_STARVED_THERMAL )
+    if( aDRCItem->GetErrorCode() == DRCE_CLEARANCE || aDRCItem->GetErrorCode() == DRCE_EDGE_CLEARANCE
+        || aDRCItem->GetErrorCode() == DRCE_HOLE_CLEARANCE || aDRCItem->GetErrorCode() == DRCE_DRILLED_HOLES_TOO_CLOSE
+        || aDRCItem->GetErrorCode() == DRCE_STARVED_THERMAL )
     {
         return m_frame->GetRunMenuCommandDescription( PCB_ACTIONS::inspectClearance );
     }
-    else if( aDRCItem->GetErrorCode() == DRCE_TEXT_HEIGHT
-            || aDRCItem->GetErrorCode() == DRCE_LINE_WIDTH
-            || aDRCItem->GetErrorCode() == DRCE_DP_UNCOUPLED_LENGTH_TOO_LONG
-            || aDRCItem->GetErrorCode() == DRCE_TRACK_WIDTH
-            || aDRCItem->GetErrorCode() == DRCE_TRACK_ANGLE
-            || aDRCItem->GetErrorCode() == DRCE_TRACK_SEGMENT_LENGTH
-            || aDRCItem->GetErrorCode() == DRCE_VIA_DIAMETER
-            || aDRCItem->GetErrorCode() == DRCE_ANNULAR_WIDTH
-            || aDRCItem->GetErrorCode() == DRCE_DRILL_OUT_OF_RANGE
-            || aDRCItem->GetErrorCode() == DRCE_MICROVIA_DRILL_OUT_OF_RANGE
-            || aDRCItem->GetErrorCode() == DRCE_CONNECTION_WIDTH
-            || aDRCItem->GetErrorCode() == DRCE_ASSERTION_FAILURE )
+    else if( aDRCItem->GetErrorCode() == DRCE_TEXT_HEIGHT || aDRCItem->GetErrorCode() == DRCE_LINE_WIDTH
+             || aDRCItem->GetErrorCode() == DRCE_DP_UNCOUPLED_LENGTH_TOO_LONG
+             || aDRCItem->GetErrorCode() == DRCE_TRACK_WIDTH || aDRCItem->GetErrorCode() == DRCE_TRACK_ANGLE
+             || aDRCItem->GetErrorCode() == DRCE_TRACK_SEGMENT_LENGTH || aDRCItem->GetErrorCode() == DRCE_VIA_DIAMETER
+             || aDRCItem->GetErrorCode() == DRCE_ANNULAR_WIDTH || aDRCItem->GetErrorCode() == DRCE_DRILL_OUT_OF_RANGE
+             || aDRCItem->GetErrorCode() == DRCE_MICROVIA_DRILL_OUT_OF_RANGE
+             || aDRCItem->GetErrorCode() == DRCE_CONNECTION_WIDTH
+             || aDRCItem->GetErrorCode() == DRCE_ASSERTION_FAILURE )
     {
         return m_frame->GetRunMenuCommandDescription( PCB_ACTIONS::inspectConstraints );
     }
@@ -594,8 +575,8 @@ void BOARD_INSPECTION_TOOL::InspectDRCError( const std::shared_ptr<RC_ITEM>& aDR
 
     dialog->DeleteAllPages();
 
-    bool compileError = false;
-    bool courtyardError = false;
+    bool                        compileError = false;
+    bool                        courtyardError = false;
     std::unique_ptr<DRC_ENGINE> drcEngine = makeDRCEngine( &compileError, &courtyardError );
 
     // Use the same principal-layer policy as the DRC dialog's cross-probe.
@@ -654,8 +635,7 @@ void BOARD_INSPECTION_TOOL::InspectDRCError( const std::shared_ptr<RC_ITEM>& aDR
         constraint = drcEngine->EvalRules( MAX_UNCOUPLED_CONSTRAINT, a, b, layer, r );
 
         r->Report( "" );
-        r->Report( wxString::Format( _( "Resolved max uncoupled length: %s." ),
-                                     reportMax( m_frame, constraint ) ) );
+        r->Report( wxString::Format( _( "Resolved max uncoupled length: %s." ), reportMax( m_frame, constraint ) ) );
         break;
     }
 
@@ -670,8 +650,7 @@ void BOARD_INSPECTION_TOOL::InspectDRCError( const std::shared_ptr<RC_ITEM>& aDR
 
         r->Report( "" );
         r->Report( wxString::Format( _( "Resolved height constraints: min %s; max %s." ),
-                                     reportMin( m_frame, constraint ),
-                                     reportMax( m_frame, constraint ) ) );
+                                     reportMin( m_frame, constraint ), reportMax( m_frame, constraint ) ) );
         break;
 
     case DRCE_LINE_WIDTH:
@@ -699,8 +678,7 @@ void BOARD_INSPECTION_TOOL::InspectDRCError( const std::shared_ptr<RC_ITEM>& aDR
 
         r->Report( "" );
         r->Report( wxString::Format( _( "Resolved width constraints: min %s; max %s." ),
-                                     reportMin( m_frame, constraint ),
-                                     reportMax( m_frame, constraint ) ) );
+                                     reportMin( m_frame, constraint ), reportMax( m_frame, constraint ) ) );
         break;
 
     case DRCE_TRACK_ANGLE:
@@ -714,8 +692,7 @@ void BOARD_INSPECTION_TOOL::InspectDRCError( const std::shared_ptr<RC_ITEM>& aDR
 
         r->Report( "" );
         r->Report( wxString::Format( _( "Resolved angle constraints: min %s; max %s." ),
-                                     reportMin( m_frame, constraint ),
-                                     reportMax( m_frame, constraint ) ) );
+                                     reportMin( m_frame, constraint ), reportMax( m_frame, constraint ) ) );
         break;
 
     case DRCE_TRACK_SEGMENT_LENGTH:
@@ -729,8 +706,7 @@ void BOARD_INSPECTION_TOOL::InspectDRCError( const std::shared_ptr<RC_ITEM>& aDR
 
         r->Report( "" );
         r->Report( wxString::Format( _( "Resolved segment length constraints: min %s; max %s." ),
-                                     reportMin( m_frame, constraint ),
-                                     reportMax( m_frame, constraint ) ) );
+                                     reportMin( m_frame, constraint ), reportMax( m_frame, constraint ) ) );
         break;
 
     case DRCE_CONNECTION_WIDTH:
@@ -743,8 +719,7 @@ void BOARD_INSPECTION_TOOL::InspectDRCError( const std::shared_ptr<RC_ITEM>& aDR
         constraint = drcEngine->EvalRules( CONNECTION_WIDTH_CONSTRAINT, a, b, layer, r );
 
         r->Report( "" );
-        r->Report( wxString::Format( _( "Resolved min connection width: %s." ),
-                                     reportMin( m_frame, constraint ) ) );
+        r->Report( wxString::Format( _( "Resolved min connection width: %s." ), reportMin( m_frame, constraint ) ) );
         break;
 
     case DRCE_VIA_DIAMETER:
@@ -758,8 +733,7 @@ void BOARD_INSPECTION_TOOL::InspectDRCError( const std::shared_ptr<RC_ITEM>& aDR
 
         r->Report( "" );
         r->Report( wxString::Format( _( "Resolved diameter constraints: min %s; max %s." ),
-                                     reportMin( m_frame, constraint ),
-                                     reportMax( m_frame, constraint ) ) );
+                                     reportMin( m_frame, constraint ), reportMax( m_frame, constraint ) ) );
         break;
 
     case DRCE_ANNULAR_WIDTH:
@@ -773,8 +747,7 @@ void BOARD_INSPECTION_TOOL::InspectDRCError( const std::shared_ptr<RC_ITEM>& aDR
 
         r->Report( "" );
         r->Report( wxString::Format( _( "Resolved annular width constraints: min %s; max %s." ),
-                                     reportMin( m_frame, constraint ),
-                                     reportMax( m_frame, constraint ) ) );
+                                     reportMin( m_frame, constraint ), reportMax( m_frame, constraint ) ) );
         break;
 
     case DRCE_DRILL_OUT_OF_RANGE:
@@ -790,8 +763,7 @@ void BOARD_INSPECTION_TOOL::InspectDRCError( const std::shared_ptr<RC_ITEM>& aDR
 
         r->Report( "" );
         r->Report( wxString::Format( _( "Resolved hole size constraints: min %s; max %s." ),
-                                     reportMin( m_frame, constraint ),
-                                     reportMax( m_frame, constraint ) ) );
+                                     reportMin( m_frame, constraint ), reportMax( m_frame, constraint ) ) );
         break;
 
     case DRCE_HOLE_CLEARANCE:
@@ -921,11 +893,15 @@ void BOARD_INSPECTION_TOOL::InspectDRCError( const std::shared_ptr<RC_ITEM>& aDR
         if( compileError )
             reportCompileError( r );
 
-        drcEngine->ProcessAssertions( a, []( const DRC_CONSTRAINT* c [[maybe_unused]] ){}, r );
+        drcEngine->ProcessAssertions(
+                a,
+                []( const DRC_CONSTRAINT* c [[maybe_unused]] )
+                {
+                },
+                r );
         break;
 
-    default:
-        return;
+    default: return;
     }
 
     r->Flush();
@@ -978,24 +954,15 @@ int BOARD_INSPECTION_TOOL::InspectClearance( const TOOL_EVENT& aEvent )
     if( selection.Size() == 1 && selection.GetItem( 0 )->IsBOARD_ITEM() )
         firstItem = static_cast<BOARD_ITEM*>( selection.GetItem( 0 ) );
 
-    static const std::vector<KICAD_T> clearanceTypes = {
-        PCB_PAD_T,
-        PCB_VIA_T,
-        PCB_TRACE_T,
-        PCB_ARC_T,
-        PCB_ZONE_T,
-        PCB_SHAPE_T,
-        PCB_FOOTPRINT_T,
-        PCB_GROUP_T
-    };
+    static const std::vector<KICAD_T> clearanceTypes = { PCB_PAD_T,  PCB_VIA_T,   PCB_TRACE_T,     PCB_ARC_T,
+                                                         PCB_ZONE_T, PCB_SHAPE_T, PCB_FOOTPRINT_T, PCB_GROUP_T };
 
     Activate();
 
     if( !firstItem )
     {
-        firstItem = pickItemForInspection( aEvent,
-                                           _( "Select first item for clearance resolution..." ),
-                                           clearanceTypes, nullptr );
+        firstItem = pickItemForInspection( aEvent, _( "Select first item for clearance resolution..." ), clearanceTypes,
+                                           nullptr );
 
         if( !firstItem )
             return 0;
@@ -1004,9 +971,8 @@ int BOARD_INSPECTION_TOOL::InspectClearance( const TOOL_EVENT& aEvent )
     // Keep the first item highlighted while selecting the second
     selTool->BrightenItem( firstItem );
 
-    secondItem = pickItemForInspection( aEvent,
-                                        _( "Select second item for clearance resolution..." ),
-                                        clearanceTypes, firstItem );
+    secondItem = pickItemForInspection( aEvent, _( "Select second item for clearance resolution..." ), clearanceTypes,
+                                        firstItem );
 
     selTool->UnbrightenItem( firstItem );
 
@@ -1061,24 +1027,23 @@ void BOARD_INSPECTION_TOOL::reportClearance( const BOARD_ITEM* aItemA, const BOA
     if( !a || !b )
         return;
 
-    const auto checkFootprint =
-            [&]( const FOOTPRINT* footprint ) -> const BOARD_ITEM*
-            {
-                const PAD* foundPad = nullptr;
+    const auto checkFootprint = [&]( const FOOTPRINT* footprint ) -> const BOARD_ITEM*
+    {
+        const PAD* foundPad = nullptr;
 
-                for( const PAD* pad : footprint->Pads() )
-                {
-                    if( !foundPad || pad->SameLogicalPadAs( foundPad ) )
-                        foundPad = pad;
-                    else
-                        return footprint;
-                }
+        for( const PAD* pad : footprint->Pads() )
+        {
+            if( !foundPad || pad->SameLogicalPadAs( foundPad ) )
+                foundPad = pad;
+            else
+                return footprint;
+        }
 
-                if( !foundPad )
-                    return footprint;
+        if( !foundPad )
+            return footprint;
 
-                return foundPad;
-            };
+        return foundPad;
+    };
 
     if( a->Type() == PCB_FOOTPRINT_T )
         a = checkFootprint( static_cast<const FOOTPRINT*>( a ) );
@@ -1114,8 +1079,8 @@ void BOARD_INSPECTION_TOOL::reportClearance( const BOARD_ITEM* aItemA, const BOA
     const FOOTPRINT*            aFP = dynamic_cast<const FOOTPRINT*>( a );
     const FOOTPRINT*            bFP = dynamic_cast<const FOOTPRINT*>( b );
 
-    bool compileError = false;
-    bool courtyardError = false;
+    bool                        compileError = false;
+    bool                        courtyardError = false;
     std::unique_ptr<DRC_ENGINE> drcEngine = makeDRCEngine( &compileError, &courtyardError );
 
     if( copperIntersection.any() && zone && pad && zone->GetNetCode() == pad->GetNetCode() )
@@ -1159,8 +1124,7 @@ void BOARD_INSPECTION_TOOL::reportClearance( const BOARD_ITEM* aItemA, const BOA
                 reportCompileError( r );
 
             r->Report( "" );
-            r->Report( wxString::Format( _( "Resolved spoke width: %s." ),
-                                         m_frame->StringFromValue( width, true ) ) );
+            r->Report( wxString::Format( _( "Resolved spoke width: %s." ), m_frame->StringFromValue( width, true ) ) );
 
             r->Report( "" );
             r->Report( "" );
@@ -1173,8 +1137,7 @@ void BOARD_INSPECTION_TOOL::reportClearance( const BOARD_ITEM* aItemA, const BOA
                 reportCompileError( r );
 
             r->Report( "" );
-            r->Report( wxString::Format( _( "Resolved min spoke count: %d." ),
-                                         minSpokes ) );
+            r->Report( wxString::Format( _( "Resolved min spoke count: %d." ), minSpokes ) );
 
             std::shared_ptr<CONNECTIVITY_DATA> connectivity = pad->GetBoard()->GetConnectivity();
         }
@@ -1186,8 +1149,7 @@ void BOARD_INSPECTION_TOOL::reportClearance( const BOARD_ITEM* aItemA, const BOA
 
             clearance = zone->GetLocalClearance().value();
             r->Report( "" );
-            r->Report( wxString::Format( _( "Zone clearance: %s." ),
-                                         m_frame->StringFromValue( clearance, true ) ) );
+            r->Report( wxString::Format( _( "Zone clearance: %s." ), m_frame->StringFromValue( clearance, true ) ) );
 
             constraint = drcEngine->EvalRules( PHYSICAL_CLEARANCE_CONSTRAINT, pad, zone, layer, r );
 
@@ -1204,8 +1166,7 @@ void BOARD_INSPECTION_TOOL::reportClearance( const BOARD_ITEM* aItemA, const BOA
 
             if( !pad->FlashLayer( layer ) )
             {
-                constraint = drcEngine->EvalRules( PHYSICAL_HOLE_CLEARANCE_CONSTRAINT, pad, zone,
-                                                  layer, r );
+                constraint = drcEngine->EvalRules( PHYSICAL_HOLE_CLEARANCE_CONSTRAINT, pad, zone, layer, r );
 
                 if( constraint.m_Value.Min() > clearance )
                 {
@@ -1236,8 +1197,7 @@ void BOARD_INSPECTION_TOOL::reportClearance( const BOARD_ITEM* aItemA, const BOA
                 reportCompileError( r );
 
             r->Report( "" );
-            r->Report( wxString::Format( _( "Resolved min clearance: %s." ),
-                                         m_frame->StringFromValue( 0, true ) ) );
+            r->Report( wxString::Format( _( "Resolved min clearance: %s." ), m_frame->StringFromValue( 0, true ) ) );
         }
 
         r->Flush();
@@ -1257,108 +1217,105 @@ void BOARD_INSPECTION_TOOL::reportClearance( const BOARD_ITEM* aItemA, const BOA
                 layers.push_back( layer );
         }
 
-        auto fillReport =
-                [&]( PCB_LAYER_ID layer, REPORTER* rep )
-                {
-                    reportHeader( _( "Clearance resolution for:" ), a, b, layer, rep );
+        auto fillReport = [&]( PCB_LAYER_ID layer, REPORTER* rep )
+        {
+            reportHeader( _( "Clearance resolution for:" ), a, b, layer, rep );
 
-                    if( sameNet )
-                    {
-                        rep->Report( _( "Items belong to the same net. Min clearance is 0." ) );
-                        return;
-                    }
-
-                    constraint = drcEngine->EvalRules( CLEARANCE_CONSTRAINT, a, b, layer, rep );
-                    clearance = constraint.m_Value.Min();
-
-                    if( compileError )
-                        reportCompileError( rep );
-
-                    rep->Report( "" );
-
-                    if( constraint.IsNull() )
-                    {
-                        rep->Report( _( "Min clearance is 0." ) );
-                    }
-                    else if( clearance < 0 )
-                    {
-                        rep->Report( wxString::Format( _( "Resolved clearance: %s; clearance will "
-                                                          "not be tested." ),
-                                                       m_frame->StringFromValue( clearance, true ) ) );
-                    }
-                    else
-                    {
-                        rep->Report( wxString::Format( _( "Resolved min clearance: %s." ),
-                                                       m_frame->StringFromValue( clearance, true ) ) );
-                    }
-                };
-
-                if( layers.size() == 1 )
-                {
-                    PCB_LAYER_ID layer = layers.front();
-
-                    r = dialog->AddHTMLPage( m_frame->GetBoard()->GetLayerName( layer ) );
-                    fillReport( layer, r );
-                    r->Flush();
-                }
-                else
-                {
-                    auto perLayerMessages = std::make_shared<std::vector<std::vector<wxString>>>();
-                    perLayerMessages->reserve( layers.size() );
-
-                    for( PCB_LAYER_ID layer : layers )
-                    {
-                        VECTOR_REPORTER tmp;
-                        fillReport( layer, &tmp );
-                        perLayerMessages->push_back( std::move( tmp.m_messages ) );
-                    }
-
-                    wxPanel*    panel = dialog->AddBlankPage( _( "Clearance" ) );
-                    wxBoxSizer* vbox = new wxBoxSizer( wxVERTICAL );
-
-                    wxChoice* choice = new wxChoice( panel, wxID_ANY );
-
-                    for( PCB_LAYER_ID layer : layers )
-                        choice->Append( m_frame->GetBoard()->GetLayerName( layer ) );
-
-                    choice->SetSelection( 0 );
-
-                    WX_HTML_REPORT_BOX* reportBox = new WX_HTML_REPORT_BOX( panel, wxID_ANY, wxDefaultPosition,
-                                                                            wxDefaultSize,
-                                                                            wxHW_SCROLLBAR_AUTO | wxBORDER_SIMPLE );
-                    reportBox->SetUnits( m_frame->GetUserUnits() );
-
-                    wxStaticText* layerLabel = new wxStaticText( panel, wxID_ANY, _( "Layer:" ) );
-
-                    vbox->Add( layerLabel, 0, wxLEFT | wxRIGHT | wxTOP, 5 );
-                    vbox->Add( choice, 0, wxEXPAND | wxALL, 5 );
-                    vbox->Add( reportBox, 1, wxEXPAND | wxALL, 5 );
-                    panel->SetSizer( vbox );
-                    panel->Layout();
-
-                    auto refresh =
-                            [reportBox, perLayerMessages]( int sel )
-                            {
-                                reportBox->Clear();
-
-                                if( sel >= 0 && sel < (int) perLayerMessages->size() )
-                                {
-                                    for( const wxString& line : ( *perLayerMessages )[sel] )
-                                        reportBox->Report( line );
-                                }
-
-                                reportBox->Flush();
-                            };
-
-                            choice->Bind( wxEVT_CHOICE,
-                                          [refresh]( wxCommandEvent& evt )
-                                          {
-                                              refresh( evt.GetSelection() );
-                                          } );
-
-                            refresh( 0 );
-                        }
+            if( sameNet )
+            {
+                rep->Report( _( "Items belong to the same net. Min clearance is 0." ) );
+                return;
             }
+
+            constraint = drcEngine->EvalRules( CLEARANCE_CONSTRAINT, a, b, layer, rep );
+            clearance = constraint.m_Value.Min();
+
+            if( compileError )
+                reportCompileError( rep );
+
+            rep->Report( "" );
+
+            if( constraint.IsNull() )
+            {
+                rep->Report( _( "Min clearance is 0." ) );
+            }
+            else if( clearance < 0 )
+            {
+                rep->Report( wxString::Format( _( "Resolved clearance: %s; clearance will "
+                                                  "not be tested." ),
+                                               m_frame->StringFromValue( clearance, true ) ) );
+            }
+            else
+            {
+                rep->Report( wxString::Format( _( "Resolved min clearance: %s." ),
+                                               m_frame->StringFromValue( clearance, true ) ) );
+            }
+        };
+
+        if( layers.size() == 1 )
+        {
+            PCB_LAYER_ID layer = layers.front();
+
+            r = dialog->AddHTMLPage( m_frame->GetBoard()->GetLayerName( layer ) );
+            fillReport( layer, r );
+            r->Flush();
+        }
+        else
+        {
+            auto perLayerMessages = std::make_shared<std::vector<std::vector<wxString>>>();
+            perLayerMessages->reserve( layers.size() );
+
+            for( PCB_LAYER_ID layer : layers )
+            {
+                VECTOR_REPORTER tmp;
+                fillReport( layer, &tmp );
+                perLayerMessages->push_back( std::move( tmp.m_messages ) );
+            }
+
+            wxPanel*    panel = dialog->AddBlankPage( _( "Clearance" ) );
+            wxBoxSizer* vbox = new wxBoxSizer( wxVERTICAL );
+
+            wxChoice* choice = new wxChoice( panel, wxID_ANY );
+
+            for( PCB_LAYER_ID layer : layers )
+                choice->Append( m_frame->GetBoard()->GetLayerName( layer ) );
+
+            choice->SetSelection( 0 );
+
+            WX_HTML_REPORT_BOX* reportBox = new WX_HTML_REPORT_BOX( panel, wxID_ANY, wxDefaultPosition, wxDefaultSize,
+                                                                    wxHW_SCROLLBAR_AUTO | wxBORDER_SIMPLE );
+            reportBox->SetUnits( m_frame->GetUserUnits() );
+
+            wxStaticText* layerLabel = new wxStaticText( panel, wxID_ANY, _( "Layer:" ) );
+
+            vbox->Add( layerLabel, 0, wxLEFT | wxRIGHT | wxTOP, 5 );
+            vbox->Add( choice, 0, wxEXPAND | wxALL, 5 );
+            vbox->Add( reportBox, 1, wxEXPAND | wxALL, 5 );
+            panel->SetSizer( vbox );
+            panel->Layout();
+
+            auto refresh = [reportBox, perLayerMessages]( int sel )
+            {
+                reportBox->Clear();
+
+                if( sel >= 0 && sel < (int) perLayerMessages->size() )
+                {
+                    for( const wxString& line : ( *perLayerMessages )[sel] )
+                        reportBox->Report( line );
+                }
+
+                reportBox->Flush();
+            };
+
+            choice->Bind( wxEVT_CHOICE,
+                          [refresh]( wxCommandEvent& evt )
+                          {
+                              refresh( evt.GetSelection() );
+                          } );
+
+            refresh( 0 );
+        }
+    }
 
     if( ac && bc )
     {
@@ -1366,8 +1323,7 @@ void BOARD_INSPECTION_TOOL::reportClearance( const BOARD_ITEM* aItemA, const BOA
         wxString      coupledNet;
         wxString      dummy;
 
-        if( DRC_ENGINE::MatchDpSuffix( refNet->GetNetname(), coupledNet, dummy )
-                && bc->GetNetname() == coupledNet )
+        if( DRC_ENGINE::MatchDpSuffix( refNet->GetNetname(), coupledNet, dummy ) && bc->GetNetname() == coupledNet )
         {
             LSET         dpIntersection = ac->GetLayerSet() & bc->GetLayerSet() & LSET::AllCuMask();
             PCB_LAYER_ID dpLayer = active;
@@ -1382,8 +1338,7 @@ void BOARD_INSPECTION_TOOL::reportClearance( const BOARD_ITEM* aItemA, const BOA
 
             r->Report( "" );
             r->Report( wxString::Format( _( "Resolved gap constraints: min %s; opt %s; max %s." ),
-                                         reportMin( m_frame, constraint ),
-                                         reportOpt( m_frame, constraint ),
+                                         reportMin( m_frame, constraint ), reportOpt( m_frame, constraint ),
                                          reportMax( m_frame, constraint ) ) );
 
             r->Report( "" );
@@ -1409,31 +1364,30 @@ void BOARD_INSPECTION_TOOL::reportClearance( const BOARD_ITEM* aItemA, const BOA
         }
     }
 
-    const auto isOnCorrespondingLayer=
-            [&]( const BOARD_ITEM& aItem, PCB_LAYER_ID aLayer, wxString* aWarning )
-            {
-                if( aItem.IsOnLayer( aLayer ) )
-                    return true;
+    const auto isOnCorrespondingLayer = [&]( const BOARD_ITEM& aItem, PCB_LAYER_ID aLayer, wxString* aWarning )
+    {
+        if( aItem.IsOnLayer( aLayer ) )
+            return true;
 
-                PCB_LAYER_ID correspondingMask =   IsFrontLayer( aLayer ) ? F_Mask : B_Mask;
-                PCB_LAYER_ID correspondingCopper = IsFrontLayer( aLayer ) ? F_Cu   : B_Cu;
+        PCB_LAYER_ID correspondingMask = IsFrontLayer( aLayer ) ? F_Mask : B_Mask;
+        PCB_LAYER_ID correspondingCopper = IsFrontLayer( aLayer ) ? F_Cu : B_Cu;
 
-                if( aItem.IsOnLayer( aLayer ) )
-                    return true;
+        if( aItem.IsOnLayer( aLayer ) )
+            return true;
 
-                if( aItem.IsOnLayer( correspondingMask ) )
-                    return true;
+        if( aItem.IsOnLayer( correspondingMask ) )
+            return true;
 
-                if( aItem.IsTented( correspondingMask ) && aItem.IsOnLayer( correspondingCopper ) )
-                {
-                    *aWarning = wxString::Format( _( "Note: %s is tented; clearance will only be "
-                                                     "applied to holes." ),
-                                                  getItemDescription( &aItem ) );
-                    return true;
-                }
+        if( aItem.IsTented( correspondingMask ) && aItem.IsOnLayer( correspondingCopper ) )
+        {
+            *aWarning = wxString::Format( _( "Note: %s is tented; clearance will only be "
+                                             "applied to holes." ),
+                                          getItemDescription( &aItem ) );
+            return true;
+        }
 
-                return false;
-            };
+        return false;
+    };
 
     for( PCB_LAYER_ID layer : { F_SilkS, B_SilkS } )
     {
@@ -1608,15 +1562,15 @@ void BOARD_INSPECTION_TOOL::reportClearance( const BOARD_ITEM* aItemA, const BOA
 
         if( a->IsOnLayer( Edge_Cuts ) )
         {
-            LSET edgeInteractingLayers = bFP ? LSET( { F_CrtYd, B_CrtYd } )
-                                             : LSET( b->GetLayerSet() & LSET::PhysicalLayersMask() );
+            LSET edgeInteractingLayers =
+                    bFP ? LSET( { F_CrtYd, B_CrtYd } ) : LSET( b->GetLayerSet() & LSET::PhysicalLayersMask() );
             reportLayers |= edgeInteractingLayers;
         }
 
         if( b->IsOnLayer( Edge_Cuts ) )
         {
-            LSET edgeInteractingLayers = aFP ? LSET( { F_CrtYd, B_CrtYd } )
-                                             : LSET( a->GetLayerSet() & LSET::PhysicalLayersMask() );
+            LSET edgeInteractingLayers =
+                    aFP ? LSET( { F_CrtYd, B_CrtYd } ) : LSET( a->GetLayerSet() & LSET::PhysicalLayersMask() );
             reportLayers |= edgeInteractingLayers;
         }
 
@@ -1716,24 +1670,14 @@ int BOARD_INSPECTION_TOOL::InspectConstraints( const TOOL_EVENT& aEvent )
     }
     else if( selection.Size() == 0 )
     {
-        static const std::vector<KICAD_T> constraintTypes = {
-            PCB_PAD_T,
-            PCB_VIA_T,
-            PCB_TRACE_T,
-            PCB_ARC_T,
-            PCB_ZONE_T,
-            PCB_SHAPE_T,
-            PCB_FOOTPRINT_T,
-            PCB_FIELD_T,
-            PCB_TEXT_T,
-            PCB_TEXTBOX_T,
-            PCB_GROUP_T
-        };
+        static const std::vector<KICAD_T> constraintTypes = { PCB_PAD_T,  PCB_VIA_T,     PCB_TRACE_T,     PCB_ARC_T,
+                                                              PCB_ZONE_T, PCB_SHAPE_T,   PCB_FOOTPRINT_T, PCB_FIELD_T,
+                                                              PCB_TEXT_T, PCB_TEXTBOX_T, PCB_GROUP_T };
 
         Activate();
 
-        item = pickItemForInspection( aEvent, _( "Select item for constraints resolution..." ),
-                                      constraintTypes, nullptr );
+        item = pickItemForInspection( aEvent, _( "Select item for constraints resolution..." ), constraintTypes,
+                                      nullptr );
 
         if( !item )
             return 0;
@@ -1751,8 +1695,8 @@ int BOARD_INSPECTION_TOOL::InspectConstraints( const TOOL_EVENT& aEvent )
     dialog->DeleteAllPages();
     DRC_CONSTRAINT constraint;
 
-    bool compileError = false;
-    bool courtyardError = false;
+    bool                        compileError = false;
+    bool                        courtyardError = false;
     std::unique_ptr<DRC_ENGINE> drcEngine = makeDRCEngine( &compileError, &courtyardError );
 
     WX_HTML_REPORT_BOX* r = nullptr;
@@ -1769,8 +1713,7 @@ int BOARD_INSPECTION_TOOL::InspectConstraints( const TOOL_EVENT& aEvent )
 
         r->Report( "" );
         r->Report( wxString::Format( _( "Resolved width constraints: min %s; opt %s; max %s." ),
-                                     reportMin( m_frame, constraint ),
-                                     reportOpt( m_frame, constraint ),
+                                     reportMin( m_frame, constraint ), reportOpt( m_frame, constraint ),
                                      reportMax( m_frame, constraint ) ) );
 
         r->Flush();
@@ -1789,8 +1732,7 @@ int BOARD_INSPECTION_TOOL::InspectConstraints( const TOOL_EVENT& aEvent )
 
         r->Report( "" );
         r->Report( wxString::Format( _( "Resolved diameter constraints: min %s; opt %s; max %s." ),
-                                     reportMin( m_frame, constraint ),
-                                     reportOpt( m_frame, constraint ),
+                                     reportMin( m_frame, constraint ), reportOpt( m_frame, constraint ),
                                      reportMax( m_frame, constraint ) ) );
 
         r->Flush();
@@ -1806,15 +1748,13 @@ int BOARD_INSPECTION_TOOL::InspectConstraints( const TOOL_EVENT& aEvent )
 
         r->Report( "" );
         r->Report( wxString::Format( _( "Resolved annular width constraints: min %s; opt %s; max %s." ),
-                                     reportMin( m_frame, constraint ),
-                                     reportOpt( m_frame, constraint ),
+                                     reportMin( m_frame, constraint ), reportOpt( m_frame, constraint ),
                                      reportMax( m_frame, constraint ) ) );
 
         r->Flush();
     }
 
-    if( ( item->Type() == PCB_PAD_T && static_cast<PAD*>( item )->GetDrillSize().x > 0 )
-            || item->Type() == PCB_VIA_T )
+    if( ( item->Type() == PCB_PAD_T && static_cast<PAD*>( item )->GetDrillSize().x > 0 ) || item->Type() == PCB_VIA_T )
     {
         r = dialog->AddHTMLPage( _( "Hole Size" ) );
         reportHeader( _( "Hole size resolution for:" ), item, r );
@@ -1826,8 +1766,7 @@ int BOARD_INSPECTION_TOOL::InspectConstraints( const TOOL_EVENT& aEvent )
 
         r->Report( "" );
         r->Report( wxString::Format( _( "Resolved hole size constraints: min %s; opt %s; max %s." ),
-                                     reportMin( m_frame, constraint ),
-                                     reportOpt( m_frame, constraint ),
+                                     reportMin( m_frame, constraint ), reportOpt( m_frame, constraint ),
                                      reportMax( m_frame, constraint ) ) );
 
         r->Flush();
@@ -1844,8 +1783,7 @@ int BOARD_INSPECTION_TOOL::InspectConstraints( const TOOL_EVENT& aEvent )
             reportCompileError( r );
 
         r->Report( "" );
-        r->Report( wxString::Format( _( "Resolved solder mask expansion: %s." ),
-                                     reportOpt( m_frame, constraint ) ) );
+        r->Report( wxString::Format( _( "Resolved solder mask expansion: %s." ), reportOpt( m_frame, constraint ) ) );
 
         r->Flush();
     }
@@ -1892,8 +1830,7 @@ int BOARD_INSPECTION_TOOL::InspectConstraints( const TOOL_EVENT& aEvent )
 
         r->Report( "" );
         r->Report( wxString::Format( _( "Resolved height constraints: min %s; opt %s; max %s." ),
-                                     reportMin( m_frame, constraint ),
-                                     reportOpt( m_frame, constraint ),
+                                     reportMin( m_frame, constraint ), reportOpt( m_frame, constraint ),
                                      reportMax( m_frame, constraint ) ) );
 
         r->Report( "" );
@@ -1908,8 +1845,7 @@ int BOARD_INSPECTION_TOOL::InspectConstraints( const TOOL_EVENT& aEvent )
 
         r->Report( "" );
         r->Report( wxString::Format( _( "Resolved thickness constraints: min %s; opt %s; max %s." ),
-                                     reportMin( m_frame, constraint ),
-                                     reportOpt( m_frame, constraint ),
+                                     reportMin( m_frame, constraint ), reportOpt( m_frame, constraint ),
                                      reportMax( m_frame, constraint ) ) );
 
         r->Flush();
@@ -1926,10 +1862,8 @@ int BOARD_INSPECTION_TOOL::InspectConstraints( const TOOL_EVENT& aEvent )
     if( courtyardError )
     {
         r->Report( "" );
-        r->Report( _( "Report may be incomplete: some footprint courtyards are malformed." )
-                   + wxS( "&nbsp;&nbsp;" )
-                   + wxS( "<a href='$DRC'>" ) + _( "Run DRC for a full analysis." )
-                   + wxS( "</a>" ) );
+        r->Report( _( "Report may be incomplete: some footprint courtyards are malformed." ) + wxS( "&nbsp;&nbsp;" )
+                   + wxS( "<a href='$DRC'>" ) + _( "Run DRC for a full analysis." ) + wxS( "</a>" ) );
     }
 
     r->Report( "" );
@@ -1950,13 +1884,16 @@ int BOARD_INSPECTION_TOOL::InspectConstraints( const TOOL_EVENT& aEvent )
     if( courtyardError )
     {
         r->Report( "" );
-        r->Report( _( "Report may be incomplete: some footprint courtyards are malformed." )
-                   + wxS( "&nbsp;&nbsp;" )
-                   + wxS( "<a href='$DRC'>" ) + _( "Run DRC for a full analysis." )
-                   + wxS( "</a>" ) );
+        r->Report( _( "Report may be incomplete: some footprint courtyards are malformed." ) + wxS( "&nbsp;&nbsp;" )
+                   + wxS( "<a href='$DRC'>" ) + _( "Run DRC for a full analysis." ) + wxS( "</a>" ) );
     }
 
-    drcEngine->ProcessAssertions( item, []( const DRC_CONSTRAINT* c [[maybe_unused]] ){}, r );
+    drcEngine->ProcessAssertions(
+            item,
+            []( const DRC_CONSTRAINT* c [[maybe_unused]] )
+            {
+            },
+            r );
     r->Flush();
 
     dialog->Raise();
@@ -1969,17 +1906,18 @@ int BOARD_INSPECTION_TOOL::DiffFootprint( const TOOL_EVENT& aEvent [[maybe_unuse
 {
     wxCHECK( m_frame, 0 );
 
-    PCB_SELECTION_TOOL*  selTool = m_toolMgr->GetTool<PCB_SELECTION_TOOL>();
+    PCB_SELECTION_TOOL* selTool = m_toolMgr->GetTool<PCB_SELECTION_TOOL>();
 
     wxCHECK( selTool, 0 );
 
     const PCB_SELECTION& selection = selTool->RequestSelection(
-            []( const VECTOR2I& aPt [[maybe_unused]], GENERAL_COLLECTOR& aCollector, PCB_SELECTION_TOOL* sTool [[maybe_unused]] )
+            []( const VECTOR2I& aPt [[maybe_unused]], GENERAL_COLLECTOR& aCollector,
+                PCB_SELECTION_TOOL* sTool [[maybe_unused]] )
             {
                 // Iterate from the back so we don't have to worry about removals.
                 for( int i = aCollector.GetCount() - 1; i >= 0; --i )
                 {
-                    BOARD_ITEM* item = aCollector[ i ];
+                    BOARD_ITEM* item = aCollector[i];
 
                     if( !dynamic_cast<FOOTPRINT*>( item ) )
                         aCollector.Remove( item );
@@ -1999,9 +1937,8 @@ int BOARD_INSPECTION_TOOL::CompareBoardWithFile( const TOOL_EVENT& aEvent [[mayb
 {
     wxCHECK( m_frame, 0 );
 
-    wxFileDialog dlg( m_frame, _( "Choose Board to Compare With" ), wxEmptyString,
-                      wxEmptyString, FILEEXT::PcbFileWildcard(),
-                      wxFD_OPEN | wxFD_FILE_MUST_EXIST );
+    wxFileDialog dlg( m_frame, _( "Choose Board to Compare With" ), wxEmptyString, wxEmptyString,
+                      FILEEXT::PcbFileWildcard(), wxFD_OPEN | wxFD_FILE_MUST_EXIST );
 
     if( dlg.ShowModal() != wxID_OK )
         return 0;
@@ -2024,8 +1961,7 @@ int BOARD_INSPECTION_TOOL::CompareBoardWithFile( const TOOL_EVENT& aEvent [[mayb
     // string compare, matching SCH_INSPECTION_TOOL::CompareSchematic.
     if( projectFn.SameAs( activeProjectFn ) )
     {
-        m_frame->ShowInfoBarError(
-                _( "Select a board file from another project to compare." ) );
+        m_frame->ShowInfoBarError( _( "Select a board file from another project to compare." ) );
         return 0;
     }
 
@@ -2100,35 +2036,34 @@ PCB_DIFF_VIEW buildPcbDiffView( BOARD* aLive, BOARD* aOther, const wxString& aOt
     std::map<KIID, KIGFX::COLOR4D>       compOverrides;
     std::map<KIID, KICAD_DIFF::CATEGORY> kiidCategories;
 
-    std::function<void( const KICAD_DIFF::ITEM_CHANGE& )> collect =
-            [&]( const KICAD_DIFF::ITEM_CHANGE& aChange )
+    std::function<void( const KICAD_DIFF::ITEM_CHANGE& )> collect = [&]( const KICAD_DIFF::ITEM_CHANGE& aChange )
+    {
+        if( !aChange.id.empty() )
+        {
+            const KIID& kiid = aChange.id.back();
+            kiidCategories[kiid] = KICAD_DIFF::CategoryFor( aChange.kind );
+
+            switch( aChange.kind )
             {
-                if( !aChange.id.empty() )
-                {
-                    const KIID& kiid = aChange.id.back();
-                    kiidCategories[kiid] = KICAD_DIFF::CategoryFor( aChange.kind );
+            case KICAD_DIFF::CHANGE_KIND::ADDED: compOverrides[kiid] = theme.added; break;
+            case KICAD_DIFF::CHANGE_KIND::REMOVED:
+                refOverrides[kiid] = theme.removed;
+                compOverrides[kiid] = theme.removed;
+                break;
+            case KICAD_DIFF::CHANGE_KIND::MODIFIED:
+                refOverrides[kiid] = theme.modified;
+                compOverrides[kiid] = theme.modified;
+                break;
+            default:
+                refOverrides[kiid] = theme.conflict;
+                compOverrides[kiid] = theme.conflict;
+                break;
+            }
+        }
 
-                    switch( aChange.kind )
-                    {
-                    case KICAD_DIFF::CHANGE_KIND::ADDED: compOverrides[kiid] = theme.added; break;
-                    case KICAD_DIFF::CHANGE_KIND::REMOVED:
-                        refOverrides[kiid] = theme.removed;
-                        compOverrides[kiid] = theme.removed;
-                        break;
-                    case KICAD_DIFF::CHANGE_KIND::MODIFIED:
-                        refOverrides[kiid] = theme.modified;
-                        compOverrides[kiid] = theme.modified;
-                        break;
-                    default:
-                        refOverrides[kiid] = theme.conflict;
-                        compOverrides[kiid] = theme.conflict;
-                        break;
-                    }
-                }
-
-                for( const KICAD_DIFF::ITEM_CHANGE& child : aChange.children )
-                    collect( child );
-            };
+        for( const KICAD_DIFF::ITEM_CHANGE& child : aChange.children )
+            collect( child );
+    };
 
     for( const KICAD_DIFF::ITEM_CHANGE& change : view.result.changes )
         collect( change );
@@ -2164,13 +2099,12 @@ PCB_DIFF_VIEW buildPcbDiffView( BOARD* aLive, BOARD* aOther, const wxString& aOt
         }
     }
 
-    view.switcher =
-            [other = aOther, color = theme.modified, overrides = compOverrides, extras = std::move( extraItems ),
-             categories = kiidCategories] ( WIDGET_DIFF_CANVAS& aCanvas, const KIID_PATH& )
-            {
-                KICAD_DIFF::ConfigurePcbDiffCanvasContext( aCanvas, nullptr, other, color, overrides, extras,
-                                                           categories );
-            };
+    view.switcher = [other = aOther, color = theme.modified, overrides = compOverrides,
+                     extras = std::move( extraItems ),
+                     categories = kiidCategories]( WIDGET_DIFF_CANVAS& aCanvas, const KIID_PATH& )
+    {
+        KICAD_DIFF::ConfigurePcbDiffCanvasContext( aCanvas, nullptr, other, color, overrides, extras, categories );
+    };
 
     return view;
 }
@@ -2184,7 +2118,7 @@ int BOARD_INSPECTION_TOOL::showBoardComparison( const wxString& aOtherPath, cons
     // project settings are never overwritten. A missing .kicad_pro is fine
     // (LoadProject returns false but still inserts a defaults-only slot); a
     // present-but-malformed .kicad_pro is treated as failure.
-    SETTINGS_MANAGER* mgr           = m_frame->GetSettingsManager();
+    SETTINGS_MANAGER* mgr = m_frame->GetSettingsManager();
     bool              projectLoadOk = mgr && mgr->LoadProject( aProjectPath, false );
     PROJECT*          otherPrj = mgr ? mgr->GetProject( aProjectPath ) : nullptr;
 
@@ -2238,9 +2172,9 @@ int BOARD_INSPECTION_TOOL::showBoardComparison( const wxString& aOtherPath, cons
     BOARD*        board = m_frame->GetBoard();
     PCB_DIFF_VIEW view = buildPcbDiffView( board, otherBoard.get(), aOtherPath );
 
-    auto dlgDiff = std::make_unique<DIALOG_KICAD_DIFF>( m_frame, board->GetFileName(), aComparisonLabel, view.result,
-                                                        view.referenceGeometry, view.comparisonGeometry,
-                                                        view.switcher );
+    auto dlgDiff =
+            std::make_unique<DIALOG_KICAD_DIFF>( m_frame, board->GetFileName(), aComparisonLabel, view.result,
+                                                 view.referenceGeometry, view.comparisonGeometry, view.switcher );
     dlgDiff->ShowModal();
 
     // Destroy the dialog (its canvas drops its references to the board's items)
@@ -2325,97 +2259,94 @@ int BOARD_INSPECTION_TOOL::CompareBoardWithHistory( const TOOL_EVENT& aEvent [[m
 
     // Extract + load snapshot aIndex into the out-params. Cleans up its own temp
     // on any failure.
-    auto loadRevision =
-            [&]( int aIndex, std::unique_ptr<BOARD>& aBoard, PROJECT*& aPrj, wxString& aTempDir ) -> bool
-            {
-                const wxString hash = snapshots[aIndex].hash;
-                wxFileName     dirFn;
-                dirFn.AssignDir( wxFileName::GetTempDir() );
-                // Unique per load, another process or a kept revision may hold the same snapshot
-                dirFn.AppendDir( wxS( "kicad-history-" ) + KIID().AsString() );
-                const wxString tempDir = dirFn.GetPath();
+    auto loadRevision = [&]( int aIndex, std::unique_ptr<BOARD>& aBoard, PROJECT*& aPrj, wxString& aTempDir ) -> bool
+    {
+        const wxString hash = snapshots[aIndex].hash;
+        wxFileName     dirFn;
+        dirFn.AssignDir( wxFileName::GetTempDir() );
+        // Unique per load, another process or a kept revision may hold the same snapshot
+        dirFn.AppendDir( wxS( "kicad-history-" ) + KIID().AsString() );
+        const wxString tempDir = dirFn.GetPath();
 
-                // Extract just the board, the project file (its real net classes and
-                // design settings) and the rules and library tables the board differ
-                // compares, skipping the schematic, 3D models, gerbers, etc.
-                if( !history.ExtractAllFilesAtCommit( projectPath, hash, tempDir,
-                                                      { wxS( ".kicad_pcb" ), wxS( ".kicad_pro" ),
-                                                        wxS( ".kicad_dru" ), wxS( "fp-lib-table" ),
-                                                        wxS( "sym-lib-table" ) } ) )
-                {
-                    wxFileName::Rmdir( tempDir, wxPATH_RMDIR_RECURSIVE );
-                    return false;
-                }
+        // Extract just the board, the project file (its real net classes and
+        // design settings) and the rules and library tables the board differ
+        // compares, skipping the schematic, 3D models, gerbers, etc.
+        if( !history.ExtractAllFilesAtCommit( projectPath, hash, tempDir,
+                                              { wxS( ".kicad_pcb" ), wxS( ".kicad_pro" ), wxS( ".kicad_dru" ),
+                                                wxS( "fp-lib-table" ), wxS( "sym-lib-table" ) } ) )
+        {
+            wxFileName::Rmdir( tempDir, wxPATH_RMDIR_RECURSIVE );
+            return false;
+        }
 
-                const wxString boardPath = tempDir + wxS( "/" ) + relPath;
-                const wxString proPath = tempDir + wxS( "/" ) + projRel;
+        const wxString boardPath = tempDir + wxS( "/" ) + relPath;
+        const wxString proPath = tempDir + wxS( "/" ) + projRel;
 
-                mgr->LoadProject( proPath, false );
-                PROJECT* prj = mgr->GetProject( proPath );
+        mgr->LoadProject( proPath, false );
+        PROJECT* prj = mgr->GetProject( proPath );
 
-                if( !prj )
-                {
-                    wxFileName::Rmdir( tempDir, wxPATH_RMDIR_RECURSIVE );
-                    return false;
-                }
+        if( !prj )
+        {
+            wxFileName::Rmdir( tempDir, wxPATH_RMDIR_RECURSIVE );
+            return false;
+        }
 
-                BOARD_LOADER::OPTIONS loadOptions;
-                loadOptions.initialize_after_load = false;
+        BOARD_LOADER::OPTIONS loadOptions;
+        loadOptions.initialize_after_load = false;
 
-                std::unique_ptr<BOARD> loaded;
+        std::unique_ptr<BOARD> loaded;
 
-                try
-                {
-                    loaded = BOARD_LOADER::Load( boardPath,
-                                                 PCB_IO_MGR::FindPluginTypeFromBoardPath( boardPath, KICTL_KICAD_ONLY ),
-                                                 prj, loadOptions );
-                }
-                catch( ... )
-                {
-                    // A historical board may be malformed or in a format this build cannot parse. Skip it
-                    // rather than letting the throw escape.
-                    mgr->UnloadProject( prj, false );
-                    wxFileName::Rmdir( tempDir, wxPATH_RMDIR_RECURSIVE );
-                    return false;
-                }
+        try
+        {
+            loaded = BOARD_LOADER::Load( boardPath,
+                                         PCB_IO_MGR::FindPluginTypeFromBoardPath( boardPath, KICTL_KICAD_ONLY ), prj,
+                                         loadOptions );
+        }
+        catch( ... )
+        {
+            // A historical board may be malformed or in a format this build cannot parse. Skip it
+            // rather than letting the throw escape.
+            mgr->UnloadProject( prj, false );
+            wxFileName::Rmdir( tempDir, wxPATH_RMDIR_RECURSIVE );
+            return false;
+        }
 
-                if( !loaded )
-                {
-                    mgr->UnloadProject( prj, false );
-                    wxFileName::Rmdir( tempDir, wxPATH_RMDIR_RECURSIVE );
-                    return false;
-                }
+        if( !loaded )
+        {
+            mgr->UnloadProject( prj, false );
+            wxFileName::Rmdir( tempDir, wxPATH_RMDIR_RECURSIVE );
+            return false;
+        }
 
-                aBoard = std::move( loaded );
-                aPrj = prj;
-                aTempDir = tempDir;
-                return true;
-            };
+        aBoard = std::move( loaded );
+        aPrj = prj;
+        aTempDir = tempDir;
+        return true;
+    };
 
     // Load a revision and build its diff view, guarding both the parse and the
     // diff so a bad snapshot is skipped instead of crashing.
-    auto loadView =
-            [&]( int aIndex ) -> std::unique_ptr<HISTORY_REVISION>
-            {
-                auto revision = std::make_unique<HISTORY_REVISION>( mgr );
+    auto loadView = [&]( int aIndex ) -> std::unique_ptr<HISTORY_REVISION>
+    {
+        auto revision = std::make_unique<HISTORY_REVISION>( mgr );
 
-                if( !loadRevision( aIndex, revision->board, revision->prj, revision->tempDir ) )
-                    return nullptr;
+        if( !loadRevision( aIndex, revision->board, revision->prj, revision->tempDir ) )
+            return nullptr;
 
-                try
-                {
-                    // A load that skips initialisation leaves the board without its net classes and settings
-                    revision->board->SetProject( revision->prj );
-                    revision->view = buildPcbDiffView( liveBoard, revision->board.get(),
-                                                       revision->tempDir + wxS( "/" ) + relPath );
-                }
-                catch( ... )
-                {
-                    return nullptr;
-                }
+        try
+        {
+            // A load that skips initialisation leaves the board without its net classes and settings
+            revision->board->SetProject( revision->prj );
+            revision->view =
+                    buildPcbDiffView( liveBoard, revision->board.get(), revision->tempDir + wxS( "/" ) + relPath );
+        }
+        catch( ... )
+        {
+            return nullptr;
+        }
 
-                return revision;
-            };
+        return revision;
+    };
 
     std::unique_ptr<HISTORY_REVISION> shown = loadView( 0 );
     int                               startIndex = 0;
@@ -2446,9 +2377,9 @@ int BOARD_INSPECTION_TOOL::CompareBoardWithHistory( const TOOL_EVENT& aEvent [[m
     int                  shownIndex = startIndex;
     const PCB_DIFF_VIEW& view = revisions.back()->view;
 
-    auto dlgDiff = std::make_unique<DIALOG_KICAD_DIFF>( m_frame, liveBoard->GetFileName(), labels[startIndex],
-                                                        view.result, view.referenceGeometry,
-                                                        view.comparisonGeometry, view.switcher );
+    auto dlgDiff =
+            std::make_unique<DIALOG_KICAD_DIFF>( m_frame, liveBoard->GetFileName(), labels[startIndex], view.result,
+                                                 view.referenceGeometry, view.comparisonGeometry, view.switcher );
 
     dlgDiff->SetRevisionChooser(
             labels, startIndex,
@@ -2472,8 +2403,7 @@ int BOARD_INSPECTION_TOOL::CompareBoardWithHistory( const TOOL_EVENT& aEvent [[m
                 try
                 {
                     dlgDiff->Reload( liveBoard->GetFileName(), labels[aIndex], nextView.result,
-                                     nextView.referenceGeometry, nextView.comparisonGeometry, nextView.switcher,
-                                     {} );
+                                     nextView.referenceGeometry, nextView.comparisonGeometry, nextView.switcher, {} );
                 }
                 catch( ... )
                 {
@@ -2499,7 +2429,7 @@ int BOARD_INSPECTION_TOOL::ShowFootprintLinks( const TOOL_EVENT& aEvent [[maybe_
 {
     wxCHECK( m_frame, 0 );
 
-    PCB_SELECTION_TOOL*  selTool = m_toolMgr->GetTool<PCB_SELECTION_TOOL>();
+    PCB_SELECTION_TOOL* selTool = m_toolMgr->GetTool<PCB_SELECTION_TOOL>();
 
     wxCHECK( selTool, 0 );
 
@@ -2536,30 +2466,24 @@ void BOARD_INSPECTION_TOOL::DiffFootprint( FOOTPRINT* aFootprint, wxTopLevelWind
     r = dialog->AddHTMLPage( _( "Summary" ) );
 
     r->Report( wxS( "<h7>" ) + _( "Board vs library diff for:" ) + wxS( "</h7>" ) );
-    r->Report( wxS( "<ul><li>" ) + EscapeHTML( getItemDescription( aFootprint ) ) + wxS( "</li>" )
-             + wxS( "<li>" ) + _( "Library: " ) + EscapeHTML( libName ) + wxS( "</li>" )
-             + wxS( "<li>" ) + _( "Library item: " ) + EscapeHTML( fpName ) + wxS( "</li></ul>" ) );
+    r->Report( wxS( "<ul><li>" ) + EscapeHTML( getItemDescription( aFootprint ) ) + wxS( "</li>" ) + wxS( "<li>" )
+               + _( "Library: " ) + EscapeHTML( libName ) + wxS( "</li>" ) + wxS( "<li>" ) + _( "Library item: " )
+               + EscapeHTML( fpName ) + wxS( "</li></ul>" ) );
 
     r->Report( "" );
 
-    PROJECT*             project = aFootprint->GetBoard()->GetProject();
+    PROJECT*                   project = aFootprint->GetBoard()->GetProject();
     FOOTPRINT_LIBRARY_ADAPTER* adapter = PROJECT_PCB::FootprintLibAdapter( project );
 
     if( !adapter->HasLibrary( libName, false ) )
     {
-        r->Report( _( "The library is not included in the current configuration." )
-                   + wxS( "&nbsp;&nbsp;&nbsp" )
-                   + wxS( "<a href='$CONFIG'>" ) + _( "Manage Footprint Libraries" )
-                   + wxS( "</a>" ) );
-
+        r->Report( _( "The library is not included in the current configuration." ) + wxS( "&nbsp;&nbsp;&nbsp" )
+                   + wxS( "<a href='$CONFIG'>" ) + _( "Manage Footprint Libraries" ) + wxS( "</a>" ) );
     }
     else if( !adapter->HasLibrary( libName, true ) )
     {
-        r->Report( _( "The library is not enabled in the current configuration." )
-                   + wxS( "&nbsp;&nbsp;&nbsp" )
-                   + wxS( "<a href='$CONFIG'>" ) + _( "Manage Footprint Libraries" )
-                   + wxS( "</a>" ) );
-
+        r->Report( _( "The library is not enabled in the current configuration." ) + wxS( "&nbsp;&nbsp;&nbsp" )
+                   + wxS( "<a href='$CONFIG'>" ) + _( "Manage Footprint Libraries" ) + wxS( "</a>" ) );
     }
     else
     {
@@ -2575,8 +2499,7 @@ void BOARD_INSPECTION_TOOL::DiffFootprint( FOOTPRINT* aFootprint, wxTopLevelWind
 
         if( !libFootprint )
         {
-            r->Report( wxString::Format( _( "The library no longer contains the item %s." ),
-                                         fpName) );
+            r->Report( wxString::Format( _( "The library no longer contains the item %s." ), fpName ) );
         }
         else
         {
@@ -2607,7 +2530,7 @@ FOOTPRINT_DIFF_WIDGET* BOARD_INSPECTION_TOOL::constructDiffPanel( wxPanel* aPare
 
     FOOTPRINT_DIFF_WIDGET* diffWidget = new FOOTPRINT_DIFF_WIDGET( aParentPanel, m_frame->Kiway() );
 
-   	sizer->Add( diffWidget, 1, wxEXPAND | wxALL, 5 );
+    sizer->Add( diffWidget, 1, wxEXPAND | wxALL, 5 );
     aParentPanel->SetSizer( sizer );
     aParentPanel->Layout();
 
@@ -2643,17 +2566,17 @@ int BOARD_INSPECTION_TOOL::HighlightItem( const TOOL_EVENT& aEvent )
 
 bool BOARD_INSPECTION_TOOL::highlightNet( const VECTOR2D& aPosition, bool aUseSelection, bool aIsToAddToHighlight )
 {
-    BOARD*                  board         = static_cast<BOARD*>( m_toolMgr->GetModel() );
-    KIGFX::RENDER_SETTINGS* settings      = getView()->GetPainter()->GetSettings();
+    BOARD*                  board = static_cast<BOARD*>( m_toolMgr->GetModel() );
+    KIGFX::RENDER_SETTINGS* settings = getView()->GetPainter()->GetSettings();
     PCB_SELECTION_TOOL*     selectionTool = m_toolMgr->GetTool<PCB_SELECTION_TOOL>();
 
-    int net = -1;
+    int  net = -1;
     bool enableHighlight = false;
 
     if( aUseSelection )
     {
         const PCB_SELECTION& selection = selectionTool->GetSelection();
-        std::set<int> netcodes;
+        std::set<int>        netcodes;
 
         for( EDA_ITEM* item : selection )
         {
@@ -2695,8 +2618,7 @@ bool BOARD_INSPECTION_TOOL::highlightNet( const VECTOR2D& aPosition, bool aUseSe
         guide.SetPreferredLayer( activeLayer );
 
         GENERAL_COLLECTOR collector;
-        collector.Collect( board, { PCB_PAD_T, PCB_VIA_T, PCB_TRACE_T, PCB_ARC_T, PCB_SHAPE_T }, aPosition,
-                           guide );
+        collector.Collect( board, { PCB_PAD_T, PCB_VIA_T, PCB_TRACE_T, PCB_ARC_T, PCB_SHAPE_T }, aPosition, guide );
 
         if( collector.GetCount() == 0 )
             collector.Collect( board, { PCB_ZONE_T }, aPosition, guide );
@@ -2705,7 +2627,7 @@ bool BOARD_INSPECTION_TOOL::highlightNet( const VECTOR2D& aPosition, bool aUseSe
         // highlighting even if the user has disabled them for selection
         PCB_SELECTION_FILTER_OPTIONS& filter = selectionTool->GetFilter();
 
-        bool saved         = filter.lockedItems;
+        bool saved = filter.lockedItems;
         filter.lockedItems = true;
 
         selectionTool->FilterCollectedItems( collector, true, nullptr );
@@ -2715,15 +2637,14 @@ bool BOARD_INSPECTION_TOOL::highlightNet( const VECTOR2D& aPosition, bool aUseSe
         // Clear the previous highlight
         //m_frame->SendMessageToEESCHEMA( nullptr );
 
-        bool         highContrast  = settings->GetHighContrast();
+        bool         highContrast = settings->GetHighContrast();
         PCB_LAYER_ID contrastLayer = settings->GetPrimaryHighContrastLayer();
 
         for( int i = collector.GetCount() - 1; i >= 0; i-- )
         {
             LSET itemLayers = collector[i]->GetLayerSet();
 
-            if( ( itemLayers & LSET::AllCuMask() ).none() ||
-                ( highContrast && !itemLayers.Contains( contrastLayer ) ) )
+            if( ( itemLayers & LSET::AllCuMask() ).none() || ( highContrast && !itemLayers.Contains( contrastLayer ) ) )
             {
                 collector.Remove( i );
                 continue;
@@ -2761,7 +2682,8 @@ bool BOARD_INSPECTION_TOOL::highlightNet( const VECTOR2D& aPosition, bool aUseSe
 
     const std::set<int>& netcodes = settings->GetHighlightNetCodes();
 
-    if( !aUseSelection && net >= 0 && netcodes.size() == 1 && netcodes.contains( net ) && settings->IsHighlightEnabled() )
+    if( !aUseSelection && net >= 0 && netcodes.size() == 1 && netcodes.contains( net )
+        && settings->IsHighlightEnabled() )
     {
         if( BOARD* board2 = m_frame->GetBoard() )
         {
@@ -2792,7 +2714,7 @@ bool BOARD_INSPECTION_TOOL::highlightNet( const VECTOR2D& aPosition, bool aUseSe
                         settings->SetHighlight( sigCodes, true );
                         m_toolMgr->GetView()->UpdateAllLayersColor();
                         m_currentlyHighlighted = sigCodes;
-                        m_highlightedNetChain  = sig;
+                        m_highlightedNetChain = sig;
 
                         if( auto pcbSettings = dynamic_cast<KIGFX::PCB_RENDER_SETTINGS*>( settings ) )
                             pcbSettings->SetHighlightedNetChain( sig );
@@ -2831,14 +2753,12 @@ bool BOARD_INSPECTION_TOOL::highlightNet( const VECTOR2D& aPosition, bool aUseSe
         auto*      pcbSettings = static_cast<KIGFX::PCB_RENDER_SETTINGS*>( settings );
         const bool retained = view->GetGAL()->HasRetainedScene();
 
-        auto onChangedNet =
-                [&]( KIGFX::VIEW_ITEM* aItem ) -> bool
-                {
-                    BOARD_CONNECTED_ITEM* connected = dynamic_cast<BOARD_CONNECTED_ITEM*>( aItem );
+        auto onChangedNet = [&]( KIGFX::VIEW_ITEM* aItem ) -> bool
+        {
+            BOARD_CONNECTED_ITEM* connected = dynamic_cast<BOARD_CONNECTED_ITEM*>( aItem );
 
-                    return connected
-                            && ( connected->GetNetCode() == net || before.contains( connected->GetNetCode() ) );
-                };
+            return connected && ( connected->GetNetCode() == net || before.contains( connected->GetNetCode() ) );
+        };
 
         // Switching between highlighted nets recolours only those two nets. Toggling highlight
         // dims or restores everything else, which a canvas that fades layers does itself.
@@ -2899,8 +2819,8 @@ bool BOARD_INSPECTION_TOOL::highlightNet( const VECTOR2D& aPosition, bool aUseSe
 
 int BOARD_INSPECTION_TOOL::HighlightNet( const TOOL_EVENT& aEvent )
 {
-    int                     netcode     = aEvent.Parameter<int>();
-    KIGFX::RENDER_SETTINGS* settings    = m_toolMgr->GetView()->GetPainter()->GetSettings();
+    int                     netcode = aEvent.Parameter<int>();
+    KIGFX::RENDER_SETTINGS* settings = m_toolMgr->GetView()->GetPainter()->GetSettings();
     const std::set<int>&    highlighted = settings->GetHighlightNetCodes();
 
     if( netcode > 0 )
@@ -2951,7 +2871,7 @@ int BOARD_INSPECTION_TOOL::HighlightNet( const TOOL_EVENT& aEvent )
         settings->SetHighlight( m_lastHighlighted );
         m_toolMgr->GetView()->UpdateAllLayersColor();
         m_currentlyHighlighted = m_lastHighlighted;
-        m_lastHighlighted      = std::move( temp );
+        m_lastHighlighted = std::move( temp );
     }
     else if( aEvent.IsAction( &PCB_ACTIONS::toggleNetHighlight ) )
     {
@@ -2959,7 +2879,7 @@ int BOARD_INSPECTION_TOOL::HighlightNet( const TOOL_EVENT& aEvent )
         settings->SetHighlight( m_currentlyHighlighted, turnOn );
         m_toolMgr->GetView()->UpdateAllLayersColor();
     }
-    else    // Highlight the net belonging to the item under the cursor
+    else // Highlight the net belonging to the item under the cursor
     {
         highlightNet( getViewControls()->GetMousePosition(), false );
     }
@@ -3084,8 +3004,8 @@ int BOARD_INSPECTION_TOOL::ReplaceTerminalPad( const TOOL_EVENT& aEvent )
 
     // Parameters are passed as a single pair<old,new>
     std::pair<wxString, wxString> ids = aEvent.Parameter<std::pair<wxString, wxString>>();
-    KIID oldId( ids.first );
-    KIID newId( ids.second );
+    KIID                          oldId( ids.first );
+    KIID                          newId( ids.second );
     m_frame->GetBoard()->ReplaceNetChainTerminalPad( m_highlightedNetChain, oldId, newId );
     return 0;
 }
@@ -3122,7 +3042,7 @@ int BOARD_INSPECTION_TOOL::ClearHighlight( const TOOL_EVENT& aEvent [[maybe_unus
 
 int BOARD_INSPECTION_TOOL::LocalRatsnestTool( const TOOL_EVENT& aEvent )
 {
-    PCB_PICKER_TOOL*  picker = m_toolMgr->GetTool<PCB_PICKER_TOOL>();
+    PCB_PICKER_TOOL* picker = m_toolMgr->GetTool<PCB_PICKER_TOOL>();
 
     // Deactivate other tools; particularly important if another PICKER is currently running
     Activate();
@@ -3137,8 +3057,7 @@ int BOARD_INSPECTION_TOOL::LocalRatsnestTool( const TOOL_EVENT& aEvent )
                 PCB_SELECTION_TOOL* selectionTool = m_toolMgr->GetTool<PCB_SELECTION_TOOL>();
 
                 m_toolMgr->RunAction( ACTIONS::selectionClear );
-                m_toolMgr->RunAction<CLIENT_SELECTION_FILTER>( ACTIONS::selectionCursor,
-                                                               EDIT_TOOL::PadFilter );
+                m_toolMgr->RunAction<CLIENT_SELECTION_FILTER>( ACTIONS::selectionCursor, EDIT_TOOL::PadFilter );
 
                 PCB_SELECTION& selection = selectionTool->GetSelection();
 
@@ -3162,11 +3081,11 @@ int BOARD_INSPECTION_TOOL::LocalRatsnestTool( const TOOL_EVENT& aEvent )
                 {
                     for( EDA_ITEM* item : selection )
                     {
-                        if( PAD* pad = dyn_cast<PAD*>( item) )
+                        if( PAD* pad = dyn_cast<PAD*>( item ) )
                         {
                             pad->SetLocalRatsnestVisible( !pad->GetLocalRatsnestVisible() );
                         }
-                        else if( FOOTPRINT* fp = dyn_cast<FOOTPRINT*>( item) )
+                        else if( FOOTPRINT* fp = dyn_cast<FOOTPRINT*>( item ) )
                         {
                             if( !fp->Pads().empty() )
                             {
@@ -3205,7 +3124,7 @@ int BOARD_INSPECTION_TOOL::LocalRatsnestTool( const TOOL_EVENT& aEvent )
 
 int BOARD_INSPECTION_TOOL::UpdateLocalRatsnest( const TOOL_EVENT& aEvent )
 {
-    VECTOR2I  delta = aEvent.Parameter<VECTOR2I>();
+    VECTOR2I delta = aEvent.Parameter<VECTOR2I>();
 
     if( delta == VECTOR2I() )
     {
@@ -3261,11 +3180,11 @@ int BOARD_INSPECTION_TOOL::HideLocalRatsnest( const TOOL_EVENT& aEvent [[maybe_u
 
 void BOARD_INSPECTION_TOOL::calculateSelectionRatsnest( const VECTOR2I& aDelta )
 {
-    PCB_SELECTION_TOOL* selectionTool = m_toolMgr->GetTool<PCB_SELECTION_TOOL>();
-    SELECTION&          selection = selectionTool->GetSelection();
+    PCB_SELECTION_TOOL*                selectionTool = m_toolMgr->GetTool<PCB_SELECTION_TOOL>();
+    SELECTION&                         selection = selectionTool->GetSelection();
     std::shared_ptr<CONNECTIVITY_DATA> connectivity = board()->GetConnectivity();
-    std::vector<BOARD_ITEM*> items;
-    std::deque<EDA_ITEM*>    queued_items( selection.begin(), selection.end() );
+    std::vector<BOARD_ITEM*>           items;
+    std::deque<EDA_ITEM*>              queued_items( selection.begin(), selection.end() );
 
     for( std::size_t i = 0; i < queued_items.size(); ++i )
     {
@@ -3286,11 +3205,12 @@ void BOARD_INSPECTION_TOOL::calculateSelectionRatsnest( const VECTOR2I& aDelta )
         }
         else if( item->Type() == PCB_GROUP_T || item->Type() == PCB_GENERATOR_T )
         {
-            item->RunOnChildren( [ &queued_items ]( BOARD_ITEM *aItem )
-                                    {
-                                        queued_items.push_back( aItem );
-                                    },
-                                    RECURSE_MODE::RECURSE );
+            item->RunOnChildren(
+                    [&queued_items]( BOARD_ITEM* aItem )
+                    {
+                        queued_items.push_back( aItem );
+                    },
+                    RECURSE_MODE::RECURSE );
         }
         else if( BOARD_CONNECTED_ITEM* boardItem = dyn_cast<BOARD_CONNECTED_ITEM*>( item ) )
         {
@@ -3299,17 +3219,15 @@ void BOARD_INSPECTION_TOOL::calculateSelectionRatsnest( const VECTOR2I& aDelta )
         }
     }
 
-    if( items.empty() || std::none_of( items.begin(), items.end(),
-                                       []( const BOARD_ITEM* aItem )
-                                       {
-                                           return( aItem->Type() == PCB_TRACE_T
-                                                    || aItem->Type() == PCB_PAD_T
-                                                    || aItem->Type() == PCB_ARC_T
-                                                    || aItem->Type() == PCB_ZONE_T
-                                                    || aItem->Type() == PCB_FOOTPRINT_T
-                                                    || aItem->Type() == PCB_VIA_T
-                                                    || aItem->Type() == PCB_SHAPE_T );
-                                       } ) )
+    if( items.empty()
+        || std::none_of( items.begin(), items.end(),
+                         []( const BOARD_ITEM* aItem )
+                         {
+                             return ( aItem->Type() == PCB_TRACE_T || aItem->Type() == PCB_PAD_T
+                                      || aItem->Type() == PCB_ARC_T || aItem->Type() == PCB_ZONE_T
+                                      || aItem->Type() == PCB_FOOTPRINT_T || aItem->Type() == PCB_VIA_T
+                                      || aItem->Type() == PCB_SHAPE_T );
+                         } ) )
     {
         return;
     }
@@ -3396,11 +3314,11 @@ int BOARD_INSPECTION_TOOL::ShowNetInRatsnest( const TOOL_EVENT& aEvent )
 
 void BOARD_INSPECTION_TOOL::doHideRatsnestNet( int aNetCode, bool aHide )
 {
-    KIGFX::PCB_RENDER_SETTINGS* rs = static_cast<KIGFX::PCB_RENDER_SETTINGS*>(
-            m_toolMgr->GetView()->GetPainter()->GetSettings() );
+    KIGFX::PCB_RENDER_SETTINGS* rs =
+            static_cast<KIGFX::PCB_RENDER_SETTINGS*>( m_toolMgr->GetView()->GetPainter()->GetSettings() );
 
     PCB_SELECTION_TOOL* selectionTool = m_toolMgr->GetTool<PCB_SELECTION_TOOL>();
-    SELECTION&          selection     = selectionTool->GetSelection();
+    SELECTION&          selection = selectionTool->GetSelection();
 
     if( aNetCode <= 0 && !selection.Empty() )
     {
@@ -3433,33 +3351,32 @@ void BOARD_INSPECTION_TOOL::doHideRatsnestNet( int aNetCode, bool aHide )
 
 void BOARD_INSPECTION_TOOL::setTransitions()
 {
-    Go( &BOARD_INSPECTION_TOOL::LocalRatsnestTool,   PCB_ACTIONS::localRatsnestTool.MakeEvent() );
-    Go( &BOARD_INSPECTION_TOOL::HideLocalRatsnest,   PCB_ACTIONS::hideLocalRatsnest.MakeEvent() );
+    Go( &BOARD_INSPECTION_TOOL::LocalRatsnestTool, PCB_ACTIONS::localRatsnestTool.MakeEvent() );
+    Go( &BOARD_INSPECTION_TOOL::HideLocalRatsnest, PCB_ACTIONS::hideLocalRatsnest.MakeEvent() );
     Go( &BOARD_INSPECTION_TOOL::UpdateLocalRatsnest, PCB_ACTIONS::updateLocalRatsnest.MakeEvent() );
     Go( &BOARD_INSPECTION_TOOL::RedrawLocalRatsnest, PCB_ACTIONS::redrawLocalRatsnest.MakeEvent() );
 
     Go( &BOARD_INSPECTION_TOOL::ShowBoardStatistics, PCB_ACTIONS::boardStatistics.MakeEvent() );
     Go( &BOARD_INSPECTION_TOOL::ShowBoardReport, PCB_ACTIONS::boardReport.MakeEvent() );
     Go( &BOARD_INSPECTION_TOOL::ShowNetlistStatus, PCB_ACTIONS::netlistStatus.MakeEvent() );
-    Go( &BOARD_INSPECTION_TOOL::InspectClearance,    PCB_ACTIONS::inspectClearance.MakeEvent() );
+    Go( &BOARD_INSPECTION_TOOL::InspectClearance, PCB_ACTIONS::inspectClearance.MakeEvent() );
     Go( &BOARD_INSPECTION_TOOL::ShowViolationDetail, PCB_ACTIONS::showViolationDetail.MakeEvent() );
-    Go( &BOARD_INSPECTION_TOOL::InspectConstraints,  PCB_ACTIONS::inspectConstraints.MakeEvent() );
-    Go( &BOARD_INSPECTION_TOOL::DiffFootprint,       PCB_ACTIONS::diffFootprint.MakeEvent() );
-    Go( &BOARD_INSPECTION_TOOL::CompareBoardWithFile,
-        PCB_ACTIONS::compareBoardWithFile.MakeEvent() );
+    Go( &BOARD_INSPECTION_TOOL::InspectConstraints, PCB_ACTIONS::inspectConstraints.MakeEvent() );
+    Go( &BOARD_INSPECTION_TOOL::DiffFootprint, PCB_ACTIONS::diffFootprint.MakeEvent() );
+    Go( &BOARD_INSPECTION_TOOL::CompareBoardWithFile, PCB_ACTIONS::compareBoardWithFile.MakeEvent() );
     Go( &BOARD_INSPECTION_TOOL::CompareBoardWithHistory, PCB_ACTIONS::compareBoardWithHistory.MakeEvent() );
-    Go( &BOARD_INSPECTION_TOOL::ShowFootprintLinks,  PCB_ACTIONS::showFootprintAssociations.MakeEvent() );
+    Go( &BOARD_INSPECTION_TOOL::ShowFootprintLinks, PCB_ACTIONS::showFootprintAssociations.MakeEvent() );
 
-    Go( &BOARD_INSPECTION_TOOL::HighlightNet,        PCB_ACTIONS::highlightNet.MakeEvent() );
-    Go( &BOARD_INSPECTION_TOOL::HighlightNet,        PCB_ACTIONS::highlightNetSelection.MakeEvent() );
+    Go( &BOARD_INSPECTION_TOOL::HighlightNet, PCB_ACTIONS::highlightNet.MakeEvent() );
+    Go( &BOARD_INSPECTION_TOOL::HighlightNet, PCB_ACTIONS::highlightNetSelection.MakeEvent() );
     Go( &BOARD_INSPECTION_TOOL::HighlightNet, PCB_ACTIONS::highlightNetAdd.MakeEvent() );
-    Go( &BOARD_INSPECTION_TOOL::HighlightNet,        PCB_ACTIONS::toggleLastNetHighlight.MakeEvent() );
-    Go( &BOARD_INSPECTION_TOOL::HighlightNetChain,     PCB_ACTIONS::highlightNetChain.MakeEvent() );
-    Go( &BOARD_INSPECTION_TOOL::ClearHighlight,      PCB_ACTIONS::clearHighlight.MakeEvent() );
-    Go( &BOARD_INSPECTION_TOOL::HighlightNet,        PCB_ACTIONS::toggleNetHighlight.MakeEvent() );
-    Go( &BOARD_INSPECTION_TOOL::HighlightItem,       PCB_ACTIONS::highlightItem.MakeEvent() );
-    Go( &BOARD_INSPECTION_TOOL::ReplaceTerminalPad,  PCB_ACTIONS::setTerminalPad.MakeEvent() );
+    Go( &BOARD_INSPECTION_TOOL::HighlightNet, PCB_ACTIONS::toggleLastNetHighlight.MakeEvent() );
+    Go( &BOARD_INSPECTION_TOOL::HighlightNetChain, PCB_ACTIONS::highlightNetChain.MakeEvent() );
+    Go( &BOARD_INSPECTION_TOOL::ClearHighlight, PCB_ACTIONS::clearHighlight.MakeEvent() );
+    Go( &BOARD_INSPECTION_TOOL::HighlightNet, PCB_ACTIONS::toggleNetHighlight.MakeEvent() );
+    Go( &BOARD_INSPECTION_TOOL::HighlightItem, PCB_ACTIONS::highlightItem.MakeEvent() );
+    Go( &BOARD_INSPECTION_TOOL::ReplaceTerminalPad, PCB_ACTIONS::setTerminalPad.MakeEvent() );
 
-    Go( &BOARD_INSPECTION_TOOL::HideNetInRatsnest,   PCB_ACTIONS::hideNetInRatsnest.MakeEvent() );
-    Go( &BOARD_INSPECTION_TOOL::ShowNetInRatsnest,   PCB_ACTIONS::showNetInRatsnest.MakeEvent() );
+    Go( &BOARD_INSPECTION_TOOL::HideNetInRatsnest, PCB_ACTIONS::hideNetInRatsnest.MakeEvent() );
+    Go( &BOARD_INSPECTION_TOOL::ShowNetInRatsnest, PCB_ACTIONS::showNetInRatsnest.MakeEvent() );
 }

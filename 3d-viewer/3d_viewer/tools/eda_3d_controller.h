@@ -39,9 +39,10 @@ public:
             m_boardAdapter( nullptr ),
             m_camera( nullptr ),
             m_rotationIncrement( 10.0 )
-    { }
+    {
+    }
 
-    ~EDA_3D_CONTROLLER() override { }
+    ~EDA_3D_CONTROLLER() override {}
 
     /// @copydoc TOOL_INTERACTIVE::Init()
     bool Init() override;
@@ -58,7 +59,7 @@ public:
      *
      * @param aRotIncrement is the rotation increment in degrees
      */
-    void SetRotationIncrement( double aRotIncrement ) { m_rotationIncrement = aRotIncrement; }
+    void   SetRotationIncrement( double aRotIncrement ) { m_rotationIncrement = aRotIncrement; }
     double GetRotationIncrement() { return m_rotationIncrement; }
 
     // View controls
@@ -97,5 +98,5 @@ private:
     EDA_3D_CANVAS* m_canvas;
     BOARD_ADAPTER* m_boardAdapter;
     CAMERA*        m_camera;
-    double         m_rotationIncrement;     ///< Rotation increment for the rotate actions (degrees)
+    double         m_rotationIncrement; ///< Rotation increment for the rotate actions (degrees)
 };

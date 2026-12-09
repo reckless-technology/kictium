@@ -55,8 +55,8 @@ std::ostream& operator<<( std::ostream& os, const COURTYARD_COLLISION& aColl )
  */
 struct COURTYARD_OVERLAP_TEST_CASE
 {
-    std::string                      m_board_name;  // Fixture under drc_courtyard/overlap/
-    std::vector<COURTYARD_COLLISION> m_collisions;  // The expected collisions
+    std::string                      m_board_name; // Fixture under drc_courtyard/overlap/
+    std::vector<COURTYARD_COLLISION> m_collisions; // The expected collisions
 };
 
 
@@ -113,8 +113,7 @@ static std::vector<COURTYARD_OVERLAP_TEST_CASE> courtyard_cases = {
 /**
  * Check if a #PCB_MARKER is described by a particular #COURTYARD_COLLISION object.
  */
-static bool CollisionMatchesExpected( BOARD& aBoard, const PCB_MARKER& aMarker,
-                                      const COURTYARD_COLLISION& aCollision )
+static bool CollisionMatchesExpected( BOARD& aBoard, const PCB_MARKER& aMarker, const COURTYARD_COLLISION& aCollision )
 {
     auto reporter = std::static_pointer_cast<DRC_ITEM>( aMarker.GetRCItem() );
 
@@ -125,11 +124,11 @@ static bool CollisionMatchesExpected( BOARD& aBoard, const PCB_MARKER& aMarker,
     if( !item_a || !item_b )
         return false;
 
-    const bool ref_match_aa_bb = ( item_a->GetReference() == aCollision.m_refdes_a )
-                                 && ( item_b->GetReference() == aCollision.m_refdes_b );
+    const bool ref_match_aa_bb =
+            ( item_a->GetReference() == aCollision.m_refdes_a ) && ( item_b->GetReference() == aCollision.m_refdes_b );
 
-    const bool ref_match_ab_ba = ( item_a->GetReference() == aCollision.m_refdes_b )
-                                 && ( item_b->GetReference() == aCollision.m_refdes_a );
+    const bool ref_match_ab_ba =
+            ( item_a->GetReference() == aCollision.m_refdes_b ) && ( item_b->GetReference() == aCollision.m_refdes_a );
 
     // Doesn't matter which way around it is, but both have to match somehow
     return ref_match_aa_bb || ref_match_ab_ba;
@@ -144,21 +143,19 @@ static bool CollisionMatchesExpected( BOARD& aBoard, const PCB_MARKER& aMarker,
  * @param aMarkers       list of markers produced by the DRC.
  * @param aExpCollisions list of expected collisions.
  */
-static void CheckCollisionsMatchExpected( BOARD& aBoard,
-                                          const std::vector<std::unique_ptr<PCB_MARKER>>& aMarkers,
+static void CheckCollisionsMatchExpected( BOARD& aBoard, const std::vector<std::unique_ptr<PCB_MARKER>>& aMarkers,
                                           const std::vector<COURTYARD_COLLISION>& aExpCollisions )
 {
     for( const auto& marker : aMarkers )
     {
-        BOOST_CHECK_PREDICATE(
-                KI_TEST::IsDrcMarkerOfType, ( *marker )( DRCE_OVERLAPPING_FOOTPRINTS ) );
+        BOOST_CHECK_PREDICATE( KI_TEST::IsDrcMarkerOfType, ( *marker )( DRCE_OVERLAPPING_FOOTPRINTS ) );
     }
 
     KI_TEST::CheckUnorderedMatches( aExpCollisions, aMarkers,
-            [&]( const COURTYARD_COLLISION& aColl, const std::unique_ptr<PCB_MARKER>& aMarker )
-            {
-                return CollisionMatchesExpected( aBoard, *aMarker, aColl );
-            } );
+                                    [&]( const COURTYARD_COLLISION& aColl, const std::unique_ptr<PCB_MARKER>& aMarker )
+                                    {
+                                        return CollisionMatchesExpected( aBoard, *aMarker, aColl );
+                                    } );
 }
 
 
@@ -174,10 +171,10 @@ static void DoCourtyardOverlapTest( const COURTYARD_OVERLAP_TEST_CASE& aCase )
 
     BOARD_DESIGN_SETTINGS& bds = board->GetDesignSettings();
 
-    bds.m_DRCSeverities[ DRCE_OVERLAPPING_FOOTPRINTS ] = RPT_SEVERITY_ERROR;
+    bds.m_DRCSeverities[DRCE_OVERLAPPING_FOOTPRINTS] = RPT_SEVERITY_ERROR;
 
     // we might not always have courtyards - that's a separate test
-    bds.m_DRCSeverities[ DRCE_MISSING_COURTYARD ] = RPT_SEVERITY_IGNORE;
+    bds.m_DRCSeverities[DRCE_MISSING_COURTYARD] = RPT_SEVERITY_IGNORE;
 
     // list of markers to collect
     std::vector<std::unique_ptr<PCB_MARKER>> markers;
@@ -190,7 +187,7 @@ static void DoCourtyardOverlapTest( const COURTYARD_OVERLAP_TEST_CASE& aCase )
             [&]( const std::shared_ptr<DRC_ITEM>& aItem, const VECTOR2I& aPos, int aLayer [[maybe_unused]],
                  const std::function<void( PCB_MARKER* )>& aPathGenerator [[maybe_unused]] )
             {
-                if(    aItem->GetErrorCode() == DRCE_OVERLAPPING_FOOTPRINTS
+                if( aItem->GetErrorCode() == DRCE_OVERLAPPING_FOOTPRINTS
                     || aItem->GetErrorCode() == DRCE_MALFORMED_COURTYARD
                     || aItem->GetErrorCode() == DRCE_MISSING_COURTYARD )
                 {

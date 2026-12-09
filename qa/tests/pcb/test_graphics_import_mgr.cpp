@@ -92,7 +92,7 @@ BOOST_AUTO_TEST_CASE( SelectByType )
             for( const auto& ext : c.m_exts )
             {
                 BOOST_CHECK_MESSAGE( pluginHandlesExt( *plugin, ext ),
-                        "Plugin '" << plugin->GetName() << "' handles extension: " << ext );
+                                     "Plugin '" << plugin->GetName() << "' handles extension: " << ext );
             }
         }
     }

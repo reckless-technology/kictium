@@ -38,7 +38,7 @@ public:
     ZONE_SETTINGS_BAG() = default;
 
     std::shared_ptr<ZONE_SETTINGS> GetZoneSettings( ZONE* aZone );
-    unsigned GetZonePriority( ZONE* aZone );
+    unsigned                       GetZonePriority( ZONE* aZone );
 
     void SwapPriority( ZONE* aZOne, ZONE* otherZone );
 
@@ -66,12 +66,12 @@ public:
      */
     void UpdateClonedZones();
 
-    std::vector<ZONE*>& GetClonedZoneList()                              { return m_clonedZoneList; }
+    std::vector<ZONE*>&                               GetClonedZoneList() { return m_clonedZoneList; }
     std::unordered_map<ZONE*, std::shared_ptr<ZONE>>& GetZonesCloneMap() { return m_zonesCloneMap; }
 
 private:
-    std::unordered_map<ZONE*, std::shared_ptr<ZONE>>          m_zonesCloneMap;    // original : clone
-    std::unordered_map<ZONE*, std::shared_ptr<ZONE_SETTINGS>> m_zoneSettings;     // clone : current settings
-    std::unordered_map<ZONE*, std::pair<unsigned, unsigned>>  m_zonePriorities;   // clone : initial pri, current pri
+    std::unordered_map<ZONE*, std::shared_ptr<ZONE>>          m_zonesCloneMap;  // original : clone
+    std::unordered_map<ZONE*, std::shared_ptr<ZONE_SETTINGS>> m_zoneSettings;   // clone : current settings
+    std::unordered_map<ZONE*, std::pair<unsigned, unsigned>>  m_zonePriorities; // clone : initial pri, current pri
     std::vector<ZONE*>                                        m_clonedZoneList;
 };

@@ -48,10 +48,7 @@ public:
     /**
      * Set a callback to be invoked when the choice selection changes.
      */
-    void SetChoiceChangeCallback( std::function<void()> aCallback )
-    {
-        m_choiceChangeCallback = aCallback;
-    }
+    void SetChoiceChangeCallback( std::function<void()> aCallback ) { m_choiceChangeCallback = aCallback; }
 
 private:
     void onChoice( const wxCommandEvent& aEvent );

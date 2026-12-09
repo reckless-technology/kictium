@@ -18,7 +18,10 @@
 
 #include <geometry/vertex_set.h>
 
-void VERTEX_SET::SetBoundingBox( const BOX2I& aBBox ) { m_bbox = aBBox; }
+void VERTEX_SET::SetBoundingBox( const BOX2I& aBBox )
+{
+    m_bbox = aBBox;
+}
 
 
 /**
@@ -27,7 +30,7 @@ void VERTEX_SET::SetBoundingBox( const BOX2I& aBBox ) { m_bbox = aBBox; }
 VERTEX* VERTEX_SET::createList( const SHAPE_LINE_CHAIN& points, VERTEX* aTail, void* aUserData )
 {
     VERTEX* tail = aTail;
-    double sum = 0.0;
+    double  sum = 0.0;
 
     // Check for winding order
     for( int i = 0; i < points.PointCount(); i++ )
@@ -39,7 +42,7 @@ VERTEX* VERTEX_SET::createList( const SHAPE_LINE_CHAIN& points, VERTEX* aTail, v
     }
 
     VECTOR2L last_pt;
-    bool first = true;
+    bool     first = true;
 
     auto addVertex = [&]( int i )
     {
@@ -156,14 +159,12 @@ VERTEX* VERTEX_SET::getNextOutlineVertex( const VERTEX* aPt ) const
     // a new fracture point, then we know that we are proceeding
     // in the wrong direction from the fracture and should
     // fall through to the next point
-    if( same_point( aPt, nz ) && same_point( aPt->next, nz->prev )
-            && aPt->y == aPt->next->y )
+    if( same_point( aPt, nz ) && same_point( aPt->next, nz->prev ) && aPt->y == aPt->next->y )
     {
         return nz->next;
     }
 
-    if( same_point( aPt, pz ) && same_point( aPt->next, pz->prev )
-            && aPt->y == aPt->next->y )
+    if( same_point( aPt, pz ) && same_point( aPt->next, pz->prev ) && aPt->y == aPt->next->y )
     {
         return pz->next;
     }
@@ -183,20 +184,17 @@ VERTEX* VERTEX_SET::getPrevOutlineVertex( const VERTEX* aPt ) const
     // a new fracture point, then we know that we are proceeding
     // in the wrong direction from the fracture and should
     // fall through to the next point
-    if( same_point( aPt, nz )
-            && aPt->y == aPt->prev->y)
+    if( same_point( aPt, nz ) && aPt->y == aPt->prev->y )
     {
         return nz->prev;
     }
 
-    if( same_point( aPt, pz )
-            && aPt->y == aPt->prev->y )
+    if( same_point( aPt, pz ) && aPt->y == aPt->prev->y )
     {
         return pz->prev;
     }
 
     return aPt->prev;
-
 }
 
 
@@ -310,14 +308,11 @@ bool VERTEX::isEar( bool aMatchUserData ) const
     if( parent->area( a, b, c ) >= 0 )
         return false;
 
-    auto blocksEar =
-            [&]( VERTEX* p )
-            {
-                return ( !aMatchUserData || p->GetUserData() == m_userData )
-                       && p != a && p != c
-                       && p->inTriangle( *a, *b, *c )
-                       && parent->area( p->prev, p, p->next ) >= 0;
-            };
+    auto blocksEar = [&]( VERTEX* p )
+    {
+        return ( !aMatchUserData || p->GetUserData() == m_userData ) && p != a && p != c && p->inTriangle( *a, *b, *c )
+               && parent->area( p->prev, p, p->next ) >= 0;
+    };
 
     // Earcut revisits a rejected vertex on every lap of the ring, usually for the same blocker
     if( m_earBlocker && m_earBlocker->next && blocksEar( m_earBlocker ) )

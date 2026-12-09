@@ -55,8 +55,7 @@ public:
         fs::remove_all( m_tempDir );
     }
 
-    void CreateTemplateStructure( const std::string& templateName,
-                                  const std::vector<std::string>& subdirs,
+    void CreateTemplateStructure( const std::string& templateName, const std::vector<std::string>& subdirs,
                                   const std::vector<std::string>& files )
     {
         fs::path templatePath = m_tempDir / templateName;
@@ -95,10 +94,8 @@ BOOST_FIXTURE_TEST_SUITE( ProjectTemplate, PROJECT_TEMPLATE_TEST_FIXTURE )
 BOOST_AUTO_TEST_CASE( DirectoriesRenamedCorrectly )
 {
     // Create a template with subdirectories that should be renamed
-    CreateTemplateStructure(
-            "issue22289",
-            { "issue22289-dir", "issue22289-backups", "other-dir" },
-            { "issue22289.kicad_pro", "issue22289.kicad_sch", "issue22289-dir/test.kicad_sym" } );
+    CreateTemplateStructure( "issue22289", { "issue22289-dir", "issue22289-backups", "other-dir" },
+                             { "issue22289.kicad_pro", "issue22289.kicad_sch", "issue22289-dir/test.kicad_sym" } );
 
     fs::path templatePath = m_tempDir / "issue22289";
     fs::path destPath = m_tempDir / "myproject";
@@ -145,10 +142,8 @@ BOOST_AUTO_TEST_CASE( DirectoriesRenamedCorrectly )
 BOOST_AUTO_TEST_CASE( CreateProjectRenamesDirectories )
 {
     CreateTemplateStructure(
-            "testtemplate",
-            { "testtemplate-lib", "testtemplate" },
-            { "testtemplate.kicad_pro", "testtemplate-lib/component.kicad_sym",
-              "testtemplate/nested.txt" } );
+            "testtemplate", { "testtemplate-lib", "testtemplate" },
+            { "testtemplate.kicad_pro", "testtemplate-lib/component.kicad_sym", "testtemplate/nested.txt" } );
 
     fs::path templatePath = m_tempDir / "testtemplate";
     fs::path destPath = m_tempDir / "newproject";
@@ -171,16 +166,14 @@ BOOST_AUTO_TEST_CASE( CreateProjectRenamesDirectories )
     BOOST_CHECK( fs::exists( destPath / "newproject-lib" ) );
     BOOST_CHECK( fs::exists( destPath / "newproject-lib" / "component.kicad_sym" ) );
 
-    BOOST_CHECK_MESSAGE( !fs::exists( destPath / "testtemplate-lib" ),
-                         "Old directory name should not exist" );
+    BOOST_CHECK_MESSAGE( !fs::exists( destPath / "testtemplate-lib" ), "Old directory name should not exist" );
 }
 
 
 BOOST_AUTO_TEST_CASE( ExactMatchDirectoryRenamed )
 {
     // Test that a directory exactly matching the template name is renamed
-    CreateTemplateStructure( "mytemplate", { "mytemplate" },
-                             { "mytemplate.kicad_pro", "mytemplate/subfile.txt" } );
+    CreateTemplateStructure( "mytemplate", { "mytemplate" }, { "mytemplate.kicad_pro", "mytemplate/subfile.txt" } );
 
     fs::path templatePath = m_tempDir / "mytemplate";
     fs::path destPath = m_tempDir / "finalproject";
@@ -260,8 +253,7 @@ BOOST_AUTO_TEST_CASE( TemplateWithMetaDirButNoInfoHtml )
 
     wxString* title = tmpl.GetTitle();
     BOOST_REQUIRE( title != nullptr );
-    BOOST_CHECK_MESSAGE( !title->IsEmpty(),
-                         "Template with meta dir but no info.html should have an error title" );
+    BOOST_CHECK_MESSAGE( !title->IsEmpty(), "Template with meta dir but no info.html should have an error title" );
 }
 
 

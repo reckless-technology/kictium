@@ -36,10 +36,11 @@ BOOST_AUTO_TEST_CASE( DateFormatting )
 {
     EXPRESSION_EVALUATOR evaluator;
 
-    struct TestCase {
+    struct TestCase
+    {
         std::string expression;
         std::string expected;
-        bool shouldError;
+        bool        shouldError;
     };
 
     const std::vector<TestCase> cases = {
@@ -59,14 +60,14 @@ BOOST_AUTO_TEST_CASE( DateFormatting )
         { "@{dateformat(1000)}", "1972-09-27", false }, // 1000 days after epoch
 
         // Test weekday names
-        { "@{weekdayname(0)}", "Thursday", false },  // Unix epoch was Thursday
-        { "@{weekdayname(1)}", "Friday", false },    // Next day
-        { "@{weekdayname(2)}", "Saturday", false },  // Weekend
+        { "@{weekdayname(0)}", "Thursday", false }, // Unix epoch was Thursday
+        { "@{weekdayname(1)}", "Friday", false },   // Next day
+        { "@{weekdayname(2)}", "Saturday", false }, // Weekend
         { "@{weekdayname(3)}", "Sunday", false },
         { "@{weekdayname(4)}", "Monday", false },
         { "@{weekdayname(5)}", "Tuesday", false },
         { "@{weekdayname(6)}", "Wednesday", false },
-        { "@{weekdayname(7)}", "Thursday", false },  // Week cycles
+        { "@{weekdayname(7)}", "Thursday", false }, // Week cycles
 
         // Test negative dates (before epoch)
         { "@{dateformat(-1)}", "1969-12-31", false },
@@ -83,9 +84,8 @@ BOOST_AUTO_TEST_CASE( DateFormatting )
         }
         else
         {
-            BOOST_CHECK_MESSAGE( !evaluator.HasErrors(),
-                                "Error in expression: " + testCase.expression +
-                                " Errors: " + evaluator.GetErrorSummary().ToStdString() );
+            BOOST_CHECK_MESSAGE( !evaluator.HasErrors(), "Error in expression: " + testCase.expression + " Errors: "
+                                                                 + evaluator.GetErrorSummary().ToStdString() );
             BOOST_CHECK_EQUAL( result.ToStdString( wxConvUTF8 ), testCase.expected );
         }
     }
@@ -98,10 +98,11 @@ BOOST_AUTO_TEST_CASE( CJKDateFormatting )
 {
     EXPRESSION_EVALUATOR evaluator;
 
-    struct TestCase {
+    struct TestCase
+    {
         std::string expression;
         std::string expected;
-        bool shouldError;
+        bool        shouldError;
     };
 
     const std::vector<TestCase> cases = {
@@ -122,13 +123,13 @@ BOOST_AUTO_TEST_CASE( CJKDateFormatting )
         { "@{dateformat(0, \"kr\")}", "1970년 01월 01일", false },
 
         // Test some other dates in CJK formats
-        { "@{dateformat(365, \"Chinese\")}", "1971年01月01日", false },    // One year after epoch
-        { "@{dateformat(365, \"Japanese\")}", "1971年01月01日", false },   // One year after epoch
-        { "@{dateformat(365, \"Korean\")}", "1971년 01월 01일", false },   // One year after epoch
+        { "@{dateformat(365, \"Chinese\")}", "1971年01月01日", false },  // One year after epoch
+        { "@{dateformat(365, \"Japanese\")}", "1971年01月01日", false }, // One year after epoch
+        { "@{dateformat(365, \"Korean\")}", "1971년 01월 01일", false }, // One year after epoch
 
-        { "@{dateformat(1000, \"Chinese\")}", "1972年09月27日", false },   // 1000 days after epoch
-        { "@{dateformat(1000, \"Japanese\")}", "1972年09月27日", false },  // 1000 days after epoch
-        { "@{dateformat(1000, \"Korean\")}", "1972년 09월 27일", false },  // 1000 days after epoch
+        { "@{dateformat(1000, \"Chinese\")}", "1972年09月27日", false },  // 1000 days after epoch
+        { "@{dateformat(1000, \"Japanese\")}", "1972年09月27日", false }, // 1000 days after epoch
+        { "@{dateformat(1000, \"Korean\")}", "1972년 09월 27일", false }, // 1000 days after epoch
 
         // Test negative dates (before epoch) in CJK formats
         { "@{dateformat(-1, \"Chinese\")}", "1969年12月31日", false },
@@ -136,9 +137,9 @@ BOOST_AUTO_TEST_CASE( CJKDateFormatting )
         { "@{dateformat(-1, \"Korean\")}", "1969년 12월 31일", false },
 
         // Test leap year date (Feb 29, 1972) in CJK formats
-        { "@{dateformat(789, \"Chinese\")}", "1972年02月29日", false },    // Feb 29, 1972 (leap year)
-        { "@{dateformat(789, \"Japanese\")}", "1972年02月29日", false },   // Feb 29, 1972 (leap year)
-        { "@{dateformat(789, \"Korean\")}", "1972년 02월 29일", false },   // Feb 29, 1972 (leap year)
+        { "@{dateformat(789, \"Chinese\")}", "1972年02月29日", false },  // Feb 29, 1972 (leap year)
+        { "@{dateformat(789, \"Japanese\")}", "1972年02月29日", false }, // Feb 29, 1972 (leap year)
+        { "@{dateformat(789, \"Korean\")}", "1972년 02월 29일", false }, // Feb 29, 1972 (leap year)
     };
 
     for( const auto& testCase : cases )
@@ -151,9 +152,8 @@ BOOST_AUTO_TEST_CASE( CJKDateFormatting )
         }
         else
         {
-            BOOST_CHECK_MESSAGE( !evaluator.HasErrors(),
-                                "Error in expression: " + testCase.expression +
-                                " Errors: " + evaluator.GetErrorSummary().ToStdString() );
+            BOOST_CHECK_MESSAGE( !evaluator.HasErrors(), "Error in expression: " + testCase.expression + " Errors: "
+                                                                 + evaluator.GetErrorSummary().ToStdString() );
             BOOST_CHECK_EQUAL( result.ToStdString( wxConvUTF8 ), testCase.expected );
         }
     }
@@ -166,27 +166,28 @@ BOOST_AUTO_TEST_CASE( CJKDateParsing )
 {
     EXPRESSION_EVALUATOR evaluator;
 
-    struct TestCase {
+    struct TestCase
+    {
         std::string expression;
         std::string expected;
-        bool shouldError;
+        bool        shouldError;
     };
 
     const std::vector<TestCase> cases = {
         // Test if basic functions work first
-        { "@{dateformat(0)}", "1970-01-01", false },            // Test basic dateformat
-        { "@{upper(\"test\")}", "TEST", false },                // Test basic string function
+        { "@{dateformat(0)}", "1970-01-01", false }, // Test basic dateformat
+        { "@{upper(\"test\")}", "TEST", false },     // Test basic string function
 
         // Test ASCII date parsing first to see if datestring function works
-        { "@{datestring(\"2024-03-15\")}", "19797", false },    // Test ASCII date
-        { "@{datestring(\"1970-01-01\")}", "0", false },        // Unix epoch
+        { "@{datestring(\"2024-03-15\")}", "19797", false }, // Test ASCII date
+        { "@{datestring(\"1970-01-01\")}", "0", false },     // Unix epoch
 
         // Test Chinese date parsing (年月日)
-        { "@{datestring('2024年03月15日')}", "19797", false },  // Days since epoch for 2024-03-15
-        { "@{datestring('1970年01月01日')}", "0", false },      // Unix epoch
-        { "@{datestring('2024年01月01日')}", "19723", false },  // New Year 2024
-        { "@{datestring('1972年02月29日')}", "789", false },    // Leap year date
-        { "@{datestring('1969年12月31日')}", "-1", false },     // Day before epoch
+        { "@{datestring('2024年03月15日')}", "19797", false }, // Days since epoch for 2024-03-15
+        { "@{datestring('1970年01月01日')}", "0", false },     // Unix epoch
+        { "@{datestring('2024年01月01日')}", "19723", false }, // New Year 2024
+        { "@{datestring('1972年02月29日')}", "789", false },   // Leap year date
+        { "@{datestring('1969年12月31日')}", "-1", false },    // Day before epoch
 
         // Test Korean date parsing (년월일) with spaces
         { "@{datestring(\"2024년 03월 15일\")}", "19797", false }, // Days since epoch for 2024-03-15
@@ -196,8 +197,8 @@ BOOST_AUTO_TEST_CASE( CJKDateParsing )
         { "@{datestring(\"1969년 12월 31일\")}", "-1", false },    // Day before epoch
 
         // Test Korean date parsing (년월일) without spaces
-        { "@{datestring(\"2024년03월15일\")}", "19797", false },   // Days since epoch for 2024-03-15
-        { "@{datestring(\"1970년01월01일\")}", "0", false },       // Unix epoch
+        { "@{datestring(\"2024년03월15일\")}", "19797", false }, // Days since epoch for 2024-03-15
+        { "@{datestring(\"1970년01월01일\")}", "0", false },     // Unix epoch
 
         // Test integration: parse CJK date and format in different style
         { "@{dateformat(datestring('2024年03월15일'), 'ISO')}", "2024-03-15", false },
@@ -210,10 +211,10 @@ BOOST_AUTO_TEST_CASE( CJKDateParsing )
         { "@{dateformat(datestring('2024년 03월 15일'), 'Korean')}", "2024년 03월 15일", false },
 
         // Test invalid CJK dates (should error)
-        { "@{datestring('2024年13月15日')}", "", true },         // Invalid month
-        { "@{datestring('2024년 02월 30일')}", "", true },       // Invalid day for February
-        { "@{datestring('2024年02月')}", "", true },             // Missing day
-        { "@{datestring('2024년')}", "", true },                 // Missing month and day
+        { "@{datestring('2024年13月15日')}", "", true },   // Invalid month
+        { "@{datestring('2024년 02월 30일')}", "", true }, // Invalid day for February
+        { "@{datestring('2024年02月')}", "", true },       // Missing day
+        { "@{datestring('2024년')}", "", true },           // Missing month and day
     };
 
     for( const auto& testCase : cases )
@@ -223,15 +224,13 @@ BOOST_AUTO_TEST_CASE( CJKDateParsing )
         if( testCase.shouldError )
         {
             BOOST_CHECK_MESSAGE( evaluator.HasErrors(),
-                                "Expected error but got result: " +
-                                result.ToStdString( wxConvUTF8 ) +
-                                " for expression: " + testCase.expression );
+                                 "Expected error but got result: " + result.ToStdString( wxConvUTF8 )
+                                         + " for expression: " + testCase.expression );
         }
         else
         {
-            BOOST_CHECK_MESSAGE( !evaluator.HasErrors(),
-                                "Error in expression: " + testCase.expression +
-                                " Errors: " + evaluator.GetErrorSummary().ToStdString() );
+            BOOST_CHECK_MESSAGE( !evaluator.HasErrors(), "Error in expression: " + testCase.expression + " Errors: "
+                                                                 + evaluator.GetErrorSummary().ToStdString() );
             BOOST_CHECK_EQUAL( result.ToStdString( wxConvUTF8 ), testCase.expected );
         }
     }
@@ -253,7 +252,7 @@ BOOST_AUTO_TEST_CASE( CurrentDateTime )
     // Should be a reasonable number of days since 1970
     // As of 2024, this should be over 19,000 days
     BOOST_CHECK_GT( todayDays, 19000 );
-    BOOST_CHECK_LT( todayDays, 50000 );  // Reasonable upper bound
+    BOOST_CHECK_LT( todayDays, 50000 ); // Reasonable upper bound
 
     // Test now() function
     auto nowResult = evaluator.Evaluate( "@{now()}" );
@@ -263,12 +262,12 @@ BOOST_AUTO_TEST_CASE( CurrentDateTime )
     double nowTimestamp = std::stod( nowResult.ToStdString() );
 
     // Should be a reasonable timestamp
-    auto currentTime = std::chrono::system_clock::now();
-    auto currentTimestamp = std::chrono::system_clock::to_time_t( currentTime );
+    auto   currentTime = std::chrono::system_clock::now();
+    auto   currentTimestamp = std::chrono::system_clock::to_time_t( currentTime );
     double currentTimestampDouble = static_cast<double>( currentTimestamp );
 
     // Should be within a few seconds of current time
-    BOOST_CHECK_CLOSE( nowTimestamp, currentTimestampDouble, 1.0 );  // Within 1%
+    BOOST_CHECK_CLOSE( nowTimestamp, currentTimestampDouble, 1.0 ); // Within 1%
 
     // Test that consecutive calls to today() return the same value
     auto todayResult2 = evaluator.Evaluate( "@{today()}" );
@@ -290,27 +289,28 @@ BOOST_AUTO_TEST_CASE( DateArithmetic )
 {
     EXPRESSION_EVALUATOR evaluator;
 
-    struct TestCase {
+    struct TestCase
+    {
         std::string expression;
         std::string expected;
-        bool shouldError;
+        bool        shouldError;
     };
 
     const std::vector<TestCase> cases = {
         // Date arithmetic
-        { "@{dateformat(0 + 1)}", "1970-01-02", false },  // Add one day
-        { "@{dateformat(0 + 7)}", "1970-01-08", false },  // Add one week
-        { "@{dateformat(0 + 30)}", "1970-01-31", false }, // Add 30 days
+        { "@{dateformat(0 + 1)}", "1970-01-02", false },   // Add one day
+        { "@{dateformat(0 + 7)}", "1970-01-08", false },   // Add one week
+        { "@{dateformat(0 + 30)}", "1970-01-31", false },  // Add 30 days
         { "@{dateformat(0 + 365)}", "1971-01-01", false }, // Add one year (1970 was not leap)
 
         // Leap year test
         { "@{dateformat(365 + 365 + 366)}", "1973-01-01", false }, // 1972 was leap year
 
         // Date differences
-        { "@{365 - 0}", "365", false },  // Days between dates
+        { "@{365 - 0}", "365", false }, // Days between dates
 
         // Complex date expressions
-        { "@{weekdayname(today())}", "", false },  // Should return a weekday name (we can't predict which)
+        { "@{weekdayname(today())}", "", false }, // Should return a weekday name (we can't predict which)
     };
 
     for( const auto& testCase : cases )
@@ -345,40 +345,41 @@ BOOST_AUTO_TEST_CASE( DateEdgeCases )
 {
     EXPRESSION_EVALUATOR evaluator;
 
-    struct TestCase {
+    struct TestCase
+    {
         std::string expression;
         std::string expected;
-        bool shouldError;
+        bool        shouldError;
     };
 
     const std::vector<TestCase> cases = {
         // Leap year boundaries
-        { "@{dateformat(365 + 365 + 59)}", "1972-02-29", false },  // Feb 29, 1972 (leap year)
-        { "@{dateformat(365 + 365 + 60)}", "1972-03-01", false },  // Mar 1, 1972
+        { "@{dateformat(365 + 365 + 59)}", "1972-02-29", false }, // Feb 29, 1972 (leap year)
+        { "@{dateformat(365 + 365 + 60)}", "1972-03-01", false }, // Mar 1, 1972
 
         // Year boundaries
-        { "@{dateformat(365 - 1)}", "1970-12-31", false },  // Last day of 1970
-        { "@{dateformat(365)}", "1971-01-01", false },      // First day of 1971
+        { "@{dateformat(365 - 1)}", "1970-12-31", false }, // Last day of 1970
+        { "@{dateformat(365)}", "1971-01-01", false },     // First day of 1971
 
         // Month boundaries
-        { "@{dateformat(30)}", "1970-01-31", false },   // Last day of January
-        { "@{dateformat(31)}", "1970-02-01", false },   // First day of February
-        { "@{dateformat(58)}", "1970-02-28", false },   // Last day of February 1970 (not leap)
-        { "@{dateformat(59)}", "1970-03-01", false },   // First day of March 1970
+        { "@{dateformat(30)}", "1970-01-31", false }, // Last day of January
+        { "@{dateformat(31)}", "1970-02-01", false }, // First day of February
+        { "@{dateformat(58)}", "1970-02-28", false }, // Last day of February 1970 (not leap)
+        { "@{dateformat(59)}", "1970-03-01", false }, // First day of March 1970
 
         // Large date values
         { "@{dateformat(36525)}", "2070-01-01", false }, // 100 years after epoch
 
         // Negative dates (before epoch)
-        { "@{dateformat(-365)}", "1969-01-01", false },  // One year before epoch
-        { "@{dateformat(-1)}", "1969-12-31", false },    // One day before epoch
+        { "@{dateformat(-365)}", "1969-01-01", false }, // One year before epoch
+        { "@{dateformat(-1)}", "1969-12-31", false },   // One day before epoch
 
         // Weekday wrap-around
-        { "@{weekdayname(-1)}", "Wednesday", false },    // Day before Thursday
-        { "@{weekdayname(-7)}", "Thursday", false },     // One week before
+        { "@{weekdayname(-1)}", "Wednesday", false }, // Day before Thursday
+        { "@{weekdayname(-7)}", "Thursday", false },  // One week before
 
         // Edge case: very large weekday values
-        { "@{weekdayname(7000)}", "Thursday", false },   // Should still work
+        { "@{weekdayname(7000)}", "Thursday", false }, // Should still work
     };
 
     for( const auto& testCase : cases )
@@ -391,8 +392,7 @@ BOOST_AUTO_TEST_CASE( DateEdgeCases )
         }
         else
         {
-            BOOST_CHECK_MESSAGE( !evaluator.HasErrors(),
-                                "Error in expression: " + testCase.expression );
+            BOOST_CHECK_MESSAGE( !evaluator.HasErrors(), "Error in expression: " + testCase.expression );
             BOOST_CHECK_EQUAL( result.ToStdString( wxConvUTF8 ), testCase.expected );
         }
     }
@@ -406,9 +406,10 @@ BOOST_AUTO_TEST_CASE( DateFormattingMixed )
     EXPRESSION_EVALUATOR evaluator;
     evaluator.SetVariable( "days_offset", 100.0 );
 
-    struct TestCase {
+    struct TestCase
+    {
         std::string expression;
-        bool shouldWork;
+        bool        shouldWork;
     };
 
     const std::vector<TestCase> cases = {
@@ -431,9 +432,8 @@ BOOST_AUTO_TEST_CASE( DateFormattingMixed )
 
         if( testCase.shouldWork )
         {
-            BOOST_CHECK_MESSAGE( !evaluator.HasErrors(),
-                                "Error in expression: " + testCase.expression +
-                                " Result: " + result.ToStdString( wxConvUTF8 ) );
+            BOOST_CHECK_MESSAGE( !evaluator.HasErrors(), "Error in expression: " + testCase.expression
+                                                                 + " Result: " + result.ToStdString( wxConvUTF8 ) );
             BOOST_CHECK( !result.empty() );
         }
         else
@@ -459,14 +459,15 @@ BOOST_AUTO_TEST_CASE( DatePerformance )
                 // Perform many date operations
                 for( int i = 0; i < 1000; ++i )
                 {
-                    auto result = evaluator.Evaluate( "@{dateformat(" + std::to_string(i) + ")}" );
+                    auto result = evaluator.Evaluate( "@{dateformat(" + std::to_string( i ) + ")}" );
 
                     if( evaluator.HasErrors() )
                         errors.insert( i );
                 }
             } );
 
-    BOOST_REQUIRE_MESSAGE( errors.empty(), fmt::format( "Evaluation of operations had errors: {}", fmt::join( errors, ", " ) ) );
+    BOOST_REQUIRE_MESSAGE( errors.empty(),
+                           fmt::format( "Evaluation of operations had errors: {}", fmt::join( errors, ", " ) ) );
 
     // Sanitizer instrumentation changes execution cost, not the evaluation contract.
 #if defined( KICAD_SANITIZE_THREADS ) || defined( KICAD_SANITIZE_ADDRESS )

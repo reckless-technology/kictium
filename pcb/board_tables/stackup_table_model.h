@@ -56,7 +56,7 @@ const GENERATED_TABLE_SCHEMA& StackupTableSchema();
  * rename does not change the key of a row that still reports the same layer, so its
  * formatting stays with it.
  */
-std::vector<GENERATED_TABLE_ROW> BuildStackupTableRows( const BOARD& aBoard,
+std::vector<GENERATED_TABLE_ROW> BuildStackupTableRows( const BOARD&                               aBoard,
                                                         const std::vector<GENERATED_TABLE_COLUMN>& aColumns,
                                                         GENERATED_TABLE_UNITS aUnits, int aPrecision );
 

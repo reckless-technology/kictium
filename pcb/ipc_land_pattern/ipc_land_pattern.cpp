@@ -31,287 +31,289 @@ namespace IPC7351
 namespace
 {
 
-// The IPC-7351B fillet goals (toe, heel, side, courtyard excess) for the least, nominal and most density levels, and
-// the grids they are rounded to. The values are the ones KiCad's footprint generator applies, which is how the official
-// library came to be.
-struct STYLE_TABLE
-{
-    FILLET_GOALS  m_goals[3];
-    LAND_ROUNDING m_rounding;
-};
-
-const STYLE_TABLE& styleTable( LEAD_STYLE aStyle )
-{
-    static const STYLE_TABLE chipSmall = { { { 0.10, 0.0, -0.05, 0.10 },
-                                             { 0.20, 0.0, 0.00, 0.15 },
-                                             { 0.30, 0.0, 0.05, 0.20 } },
-                                           { 0.02, 0.02, 0.02 } };
-    static const STYLE_TABLE chip = { { { 0.15, 0.0, -0.05, 0.10 },
-                                        { 0.35, 0.0, 0.00, 0.25 },
-                                        { 0.55, 0.0, 0.05, 0.50 } },
-                                      { 0.05, 0.05, 0.05 } };
-    static const STYLE_TABLE gullLarge = { { { 0.15, 0.25, 0.01, 0.10 },
-                                             { 0.35, 0.35, 0.03, 0.25 },
-                                             { 0.55, 0.45, 0.05, 0.50 } },
-                                           { 0.05, 0.05, 0.05 } };
-    static const STYLE_TABLE gullSmall = { { { 0.15, 0.25, -0.04, 0.10 },
-                                             { 0.35, 0.35, -0.02, 0.25 },
-                                             { 0.55, 0.45, 0.01, 0.50 } },
-                                           { 0.05, 0.05, 0.05 } };
-    static const STYLE_TABLE flatNoLead = { { { 0.20, 0.0, -0.04, 0.10 },
-                                              { 0.30, 0.0, -0.04, 0.25 },
-                                              { 0.40, 0.0, -0.04, 0.50 } },
-                                            { 0.05, 0.05, 0.05 } };
-
-    switch( aStyle )
+    // The IPC-7351B fillet goals (toe, heel, side, courtyard excess) for the least, nominal and most density levels, and
+    // the grids they are rounded to. The values are the ones KiCad's footprint generator applies, which is how the official
+    // library came to be.
+    struct STYLE_TABLE
     {
-    case LEAD_STYLE::CHIP_SMALL:            return chipSmall;
-    case LEAD_STYLE::CHIP:                  return chip;
-    case LEAD_STYLE::GULL_WING_LARGE_PITCH: return gullLarge;
-    case LEAD_STYLE::GULL_WING_SMALL_PITCH: return gullSmall;
-    case LEAD_STYLE::FLAT_NO_LEAD:          return flatNoLead;
+        FILLET_GOALS  m_goals[3];
+        LAND_ROUNDING m_rounding;
+    };
+
+    const STYLE_TABLE& styleTable( LEAD_STYLE aStyle )
+    {
+        static const STYLE_TABLE chipSmall = {
+            { { 0.10, 0.0, -0.05, 0.10 }, { 0.20, 0.0, 0.00, 0.15 }, { 0.30, 0.0, 0.05, 0.20 } }, { 0.02, 0.02, 0.02 }
+        };
+        static const STYLE_TABLE chip = {
+            { { 0.15, 0.0, -0.05, 0.10 }, { 0.35, 0.0, 0.00, 0.25 }, { 0.55, 0.0, 0.05, 0.50 } }, { 0.05, 0.05, 0.05 }
+        };
+        static const STYLE_TABLE gullLarge = {
+            { { 0.15, 0.25, 0.01, 0.10 }, { 0.35, 0.35, 0.03, 0.25 }, { 0.55, 0.45, 0.05, 0.50 } }, { 0.05, 0.05, 0.05 }
+        };
+        static const STYLE_TABLE gullSmall = {
+            { { 0.15, 0.25, -0.04, 0.10 }, { 0.35, 0.35, -0.02, 0.25 }, { 0.55, 0.45, 0.01, 0.50 } },
+            { 0.05, 0.05, 0.05 }
+        };
+        static const STYLE_TABLE flatNoLead = {
+            { { 0.20, 0.0, -0.04, 0.10 }, { 0.30, 0.0, -0.04, 0.25 }, { 0.40, 0.0, -0.04, 0.50 } }, { 0.05, 0.05, 0.05 }
+        };
+
+        switch( aStyle )
+        {
+        case LEAD_STYLE::CHIP_SMALL: return chipSmall;
+        case LEAD_STYLE::CHIP: return chip;
+        case LEAD_STYLE::GULL_WING_LARGE_PITCH: return gullLarge;
+        case LEAD_STYLE::GULL_WING_SMALL_PITCH: return gullSmall;
+        case LEAD_STYLE::FLAT_NO_LEAD: return flatNoLead;
+        }
+
+        return chip;
     }
 
-    return chip;
-}
 
-
-/**
+    /**
  * A dimension that has been built from others, with the root-sum-square tolerance the standard gives it: S = L - 2 T
  * has a tolerance of sqrt( CL^2 + 2 CT^2 ), smaller than the CL + 2 CT that the minimum and maximum say, and its
  * minimum and maximum are pulled in by half of the difference.
  */
-struct RSS_SIZE
-{
-    double m_min = 0.0;
-    double m_max = 0.0;
-    double m_rss = 0.0; ///< the root-sum-square tolerance
-
-    static RSS_SIZE From( const TOLERANCED_VALUE& aValue )
+    struct RSS_SIZE
     {
-        return { aValue.m_min, aValue.m_max, aValue.Tolerance() };
-    }
+        double m_min = 0.0;
+        double m_max = 0.0;
+        double m_rss = 0.0; ///< the root-sum-square tolerance
 
-    double Tolerance() const { return m_max - m_min; }
+        static RSS_SIZE From( const TOLERANCED_VALUE& aValue )
+        {
+            return { aValue.m_min, aValue.m_max, aValue.Tolerance() };
+        }
 
-    double MinimumRss() const { return m_min + ( Tolerance() - m_rss ) / 2.0; }
-    double MaximumRss() const { return m_max - ( Tolerance() - m_rss ) / 2.0; }
+        double Tolerance() const { return m_max - m_min; }
 
-    RSS_SIZE Scaled( double aFactor ) const
-    {
-        return { m_min * aFactor, m_max * aFactor, m_rss * std::sqrt( aFactor ) };
-    }
+        double MinimumRss() const { return m_min + ( Tolerance() - m_rss ) / 2.0; }
+        double MaximumRss() const { return m_max - ( Tolerance() - m_rss ) / 2.0; }
 
-    RSS_SIZE Minus( const RSS_SIZE& aOther ) const
-    {
-        RSS_SIZE result;
-        result.m_min = m_min - aOther.m_max;
-        result.m_max = m_max - aOther.m_min;
-        result.m_rss = std::sqrt( m_rss * m_rss + aOther.m_rss * aOther.m_rss );
+        RSS_SIZE Scaled( double aFactor ) const
+        {
+            return { m_min * aFactor, m_max * aFactor, m_rss * std::sqrt( aFactor ) };
+        }
 
-        // A floating point error can make the root-sum-square a hair bigger than the plain tolerance
-        result.m_rss = std::min( result.m_rss, result.Tolerance() );
-        return result;
-    }
-};
+        RSS_SIZE Minus( const RSS_SIZE& aOther ) const
+        {
+            RSS_SIZE result;
+            result.m_min = m_min - aOther.m_max;
+            result.m_max = m_max - aOther.m_min;
+            result.m_rss = std::sqrt( m_rss * m_rss + aOther.m_rss * aOther.m_rss );
 
-
-struct LAND_RECT
-{
-    double m_x0, m_y0, m_x1, m_y1;
-
-    LAND_RECT Inflated( double aAmount ) const { return { m_x0 - aAmount, m_y0 - aAmount, m_x1 + aAmount, m_y1 + aAmount }; }
-};
-
-
-LAND_RECT padRect( const LAND_PAD& aPad )
-{
-    return { aPad.m_x - aPad.m_width / 2.0, aPad.m_y - aPad.m_height / 2.0, aPad.m_x + aPad.m_width / 2.0,
-             aPad.m_y + aPad.m_height / 2.0 };
-}
-
-
-/// The outline of the union of rectangles that have no hole, as its corners, counterclockwise in a y-up sense.
-std::vector<LAND_POINT> unionOutline( const std::vector<LAND_RECT>& aRects )
-{
-    std::vector<double> xs, ys;
-
-    for( const LAND_RECT& rect : aRects )
-    {
-        xs.push_back( rect.m_x0 );
-        xs.push_back( rect.m_x1 );
-        ys.push_back( rect.m_y0 );
-        ys.push_back( rect.m_y1 );
-    }
-
-    auto uniqueSorted = []( std::vector<double>& aValues )
-    {
-        std::sort( aValues.begin(), aValues.end() );
-        aValues.erase( std::unique( aValues.begin(), aValues.end(),
-                                    []( double a, double b ) { return std::abs( a - b ) < 1e-9; } ),
-                       aValues.end() );
+            // A floating point error can make the root-sum-square a hair bigger than the plain tolerance
+            result.m_rss = std::min( result.m_rss, result.Tolerance() );
+            return result;
+        }
     };
 
-    uniqueSorted( xs );
-    uniqueSorted( ys );
 
-    const int columns = static_cast<int>( xs.size() ) - 1;
-    const int rows = static_cast<int>( ys.size() ) - 1;
-
-    std::vector<std::vector<bool>> covered( columns, std::vector<bool>( rows, false ) );
-
-    for( int i = 0; i < columns; ++i )
+    struct LAND_RECT
     {
-        for( int j = 0; j < rows; ++j )
-        {
-            const double cx = ( xs[i] + xs[i + 1] ) / 2.0;
-            const double cy = ( ys[j] + ys[j + 1] ) / 2.0;
+        double m_x0, m_y0, m_x1, m_y1;
 
-            for( const LAND_RECT& rect : aRects )
+        LAND_RECT Inflated( double aAmount ) const
+        {
+            return { m_x0 - aAmount, m_y0 - aAmount, m_x1 + aAmount, m_y1 + aAmount };
+        }
+    };
+
+
+    LAND_RECT padRect( const LAND_PAD& aPad )
+    {
+        return { aPad.m_x - aPad.m_width / 2.0, aPad.m_y - aPad.m_height / 2.0, aPad.m_x + aPad.m_width / 2.0,
+                 aPad.m_y + aPad.m_height / 2.0 };
+    }
+
+
+    /// The outline of the union of rectangles that have no hole, as its corners, counterclockwise in a y-up sense.
+    std::vector<LAND_POINT> unionOutline( const std::vector<LAND_RECT>& aRects )
+    {
+        std::vector<double> xs, ys;
+
+        for( const LAND_RECT& rect : aRects )
+        {
+            xs.push_back( rect.m_x0 );
+            xs.push_back( rect.m_x1 );
+            ys.push_back( rect.m_y0 );
+            ys.push_back( rect.m_y1 );
+        }
+
+        auto uniqueSorted = []( std::vector<double>& aValues )
+        {
+            std::sort( aValues.begin(), aValues.end() );
+            aValues.erase( std::unique( aValues.begin(), aValues.end(),
+                                        []( double a, double b )
+                                        {
+                                            return std::abs( a - b ) < 1e-9;
+                                        } ),
+                           aValues.end() );
+        };
+
+        uniqueSorted( xs );
+        uniqueSorted( ys );
+
+        const int columns = static_cast<int>( xs.size() ) - 1;
+        const int rows = static_cast<int>( ys.size() ) - 1;
+
+        std::vector<std::vector<bool>> covered( columns, std::vector<bool>( rows, false ) );
+
+        for( int i = 0; i < columns; ++i )
+        {
+            for( int j = 0; j < rows; ++j )
             {
-                if( cx > rect.m_x0 && cx < rect.m_x1 && cy > rect.m_y0 && cy < rect.m_y1 )
+                const double cx = ( xs[i] + xs[i + 1] ) / 2.0;
+                const double cy = ( ys[j] + ys[j + 1] ) / 2.0;
+
+                for( const LAND_RECT& rect : aRects )
                 {
-                    covered[i][j] = true;
-                    break;
+                    if( cx > rect.m_x0 && cx < rect.m_x1 && cy > rect.m_y0 && cy < rect.m_y1 )
+                    {
+                        covered[i][j] = true;
+                        break;
+                    }
                 }
             }
         }
-    }
 
-    auto isCovered = [&]( int i, int j )
-    {
-        return i >= 0 && j >= 0 && i < columns && j < rows && covered[i][j];
-    };
-
-    // Directed boundary edges between grid corners, with the covered cell on their left
-    std::map<std::pair<int, int>, std::pair<int, int>> next;
-
-    for( int i = 0; i < columns; ++i )
-    {
-        for( int j = 0; j < rows; ++j )
+        auto isCovered = [&]( int i, int j )
         {
-            if( !covered[i][j] )
-                continue;
+            return i >= 0 && j >= 0 && i < columns && j < rows && covered[i][j];
+        };
 
-            if( !isCovered( i, j - 1 ) )
-                next[{ i, j }] = { i + 1, j };         // bottom edge, going right
-            if( !isCovered( i + 1, j ) )
-                next[{ i + 1, j }] = { i + 1, j + 1 }; // right edge, going up
-            if( !isCovered( i, j + 1 ) )
-                next[{ i + 1, j + 1 }] = { i, j + 1 }; // top edge, going left
-            if( !isCovered( i - 1, j ) )
-                next[{ i, j + 1 }] = { i, j };         // left edge, going down
+        // Directed boundary edges between grid corners, with the covered cell on their left
+        std::map<std::pair<int, int>, std::pair<int, int>> next;
+
+        for( int i = 0; i < columns; ++i )
+        {
+            for( int j = 0; j < rows; ++j )
+            {
+                if( !covered[i][j] )
+                    continue;
+
+                if( !isCovered( i, j - 1 ) )
+                    next[{ i, j }] = { i + 1, j }; // bottom edge, going right
+                if( !isCovered( i + 1, j ) )
+                    next[{ i + 1, j }] = { i + 1, j + 1 }; // right edge, going up
+                if( !isCovered( i, j + 1 ) )
+                    next[{ i + 1, j + 1 }] = { i, j + 1 }; // top edge, going left
+                if( !isCovered( i - 1, j ) )
+                    next[{ i, j + 1 }] = { i, j }; // left edge, going down
+            }
         }
-    }
 
-    std::vector<LAND_POINT> corners;
+        std::vector<LAND_POINT> corners;
 
-    if( next.empty() )
+        if( next.empty() )
+            return corners;
+
+        // Walk from the lowest, leftmost corner
+        const std::pair<int, int> start = next.begin()->first;
+        std::pair<int, int>       current = start;
+
+        std::vector<std::pair<int, int>> walk;
+
+        do
+        {
+            walk.push_back( current );
+            current = next[current];
+        } while( current != start && walk.size() <= next.size() + 1 );
+
+        // Keep the points where the direction changes
+        const size_t count = walk.size();
+
+        for( size_t k = 0; k < count; ++k )
+        {
+            const auto& before = walk[( k + count - 1 ) % count];
+            const auto& here = walk[k];
+            const auto& after = walk[( k + 1 ) % count];
+
+            const bool straight = ( before.first == here.first && here.first == after.first )
+                                  || ( before.second == here.second && here.second == after.second );
+
+            if( !straight )
+                corners.push_back( { xs[here.first], ys[here.second] } );
+        }
+
         return corners;
-
-    // Walk from the lowest, leftmost corner
-    const std::pair<int, int> start = next.begin()->first;
-    std::pair<int, int>       current = start;
-
-    std::vector<std::pair<int, int>> walk;
-
-    do
-    {
-        walk.push_back( current );
-        current = next[current];
-    } while( current != start && walk.size() <= next.size() + 1 );
-
-    // Keep the points where the direction changes
-    const size_t count = walk.size();
-
-    for( size_t k = 0; k < count; ++k )
-    {
-        const auto& before = walk[( k + count - 1 ) % count];
-        const auto& here = walk[k];
-        const auto& after = walk[( k + 1 ) % count];
-
-        const bool straight = ( before.first == here.first && here.first == after.first )
-                              || ( before.second == here.second && here.second == after.second );
-
-        if( !straight )
-            corners.push_back( { xs[here.first], ys[here.second] } );
     }
 
-    return corners;
-}
+
+    void addClosedOutline( std::vector<LAND_LINE>& aLines, const std::vector<LAND_POINT>& aCorners )
+    {
+        for( size_t k = 0; k < aCorners.size(); ++k )
+            aLines.push_back( { aCorners[k], aCorners[( k + 1 ) % aCorners.size()] } );
+    }
 
 
-void addClosedOutline( std::vector<LAND_LINE>& aLines, const std::vector<LAND_POINT>& aCorners )
-{
-    for( size_t k = 0; k < aCorners.size(); ++k )
-        aLines.push_back( { aCorners[k], aCorners[( k + 1 ) % aCorners.size()] } );
-}
-
-
-/**
+    /**
  * Cut the parts of an axis-aligned line that come closer to a pad than the clearance, and keep what is left that is
  * long enough to be worth drawing.
  */
-void addClippedLine( std::vector<LAND_LINE>& aLines, const LAND_POINT& aStart, const LAND_POINT& aEnd,
-                     const std::vector<LAND_RECT>& aBlockers, double aMinimumLength )
-{
-    const bool horizontal = std::abs( aStart.m_y - aEnd.m_y ) < 1e-9;
-
-    const double fixed = horizontal ? aStart.m_y : aStart.m_x;
-    double       low = horizontal ? std::min( aStart.m_x, aEnd.m_x ) : std::min( aStart.m_y, aEnd.m_y );
-    double       high = horizontal ? std::max( aStart.m_x, aEnd.m_x ) : std::max( aStart.m_y, aEnd.m_y );
-
-    std::vector<std::pair<double, double>> pieces = { { low, high } };
-
-    for( const LAND_RECT& blocker : aBlockers )
+    void addClippedLine( std::vector<LAND_LINE>& aLines, const LAND_POINT& aStart, const LAND_POINT& aEnd,
+                         const std::vector<LAND_RECT>& aBlockers, double aMinimumLength )
     {
-        const double across0 = horizontal ? blocker.m_y0 : blocker.m_x0;
-        const double across1 = horizontal ? blocker.m_y1 : blocker.m_x1;
+        const bool horizontal = std::abs( aStart.m_y - aEnd.m_y ) < 1e-9;
 
-        if( fixed <= across0 + 1e-9 || fixed >= across1 - 1e-9 )
-            continue;
+        const double fixed = horizontal ? aStart.m_y : aStart.m_x;
+        double       low = horizontal ? std::min( aStart.m_x, aEnd.m_x ) : std::min( aStart.m_y, aEnd.m_y );
+        double       high = horizontal ? std::max( aStart.m_x, aEnd.m_x ) : std::max( aStart.m_y, aEnd.m_y );
 
-        const double cut0 = horizontal ? blocker.m_x0 : blocker.m_y0;
-        const double cut1 = horizontal ? blocker.m_x1 : blocker.m_y1;
+        std::vector<std::pair<double, double>> pieces = { { low, high } };
 
-        std::vector<std::pair<double, double>> remaining;
+        for( const LAND_RECT& blocker : aBlockers )
+        {
+            const double across0 = horizontal ? blocker.m_y0 : blocker.m_x0;
+            const double across1 = horizontal ? blocker.m_y1 : blocker.m_x1;
+
+            if( fixed <= across0 + 1e-9 || fixed >= across1 - 1e-9 )
+                continue;
+
+            const double cut0 = horizontal ? blocker.m_x0 : blocker.m_y0;
+            const double cut1 = horizontal ? blocker.m_x1 : blocker.m_y1;
+
+            std::vector<std::pair<double, double>> remaining;
+
+            for( const auto& piece : pieces )
+            {
+                if( cut1 <= piece.first || cut0 >= piece.second )
+                {
+                    remaining.push_back( piece );
+                    continue;
+                }
+
+                if( cut0 > piece.first )
+                    remaining.push_back( { piece.first, cut0 } );
+                if( cut1 < piece.second )
+                    remaining.push_back( { cut1, piece.second } );
+            }
+
+            pieces = remaining;
+        }
 
         for( const auto& piece : pieces )
         {
-            if( cut1 <= piece.first || cut0 >= piece.second )
-            {
-                remaining.push_back( piece );
+            if( piece.second - piece.first < aMinimumLength - 1e-9 )
                 continue;
-            }
 
-            if( cut0 > piece.first )
-                remaining.push_back( { piece.first, cut0 } );
-            if( cut1 < piece.second )
-                remaining.push_back( { cut1, piece.second } );
+            if( horizontal )
+                aLines.push_back( { { piece.first, fixed }, { piece.second, fixed } } );
+            else
+                aLines.push_back( { { fixed, piece.first }, { fixed, piece.second } } );
         }
-
-        pieces = remaining;
     }
 
-    for( const auto& piece : pieces )
+
+    double roundDimension( double aValue )
     {
-        if( piece.second - piece.first < aMinimumLength - 1e-9 )
-            continue;
-
-        if( horizontal )
-            aLines.push_back( { { piece.first, fixed }, { piece.second, fixed } } );
-        else
-            aLines.push_back( { { fixed, piece.first }, { fixed, piece.second } } );
+        return std::round( aValue * 1000.0 ) / 1000.0;
     }
-}
 
-
-double roundDimension( double aValue )
-{
-    return std::round( aValue * 1000.0 ) / 1000.0;
-}
-
-}  // anonymous namespace
+} // anonymous namespace
 
 
 double RoundToBase( double aValue, double aBase )
@@ -354,19 +356,18 @@ LAND_EXTENT CalculateLandExtent( LEAD_STYLE aStyle, DENSITY_LEVEL aDensity, cons
     const FILLET_GOALS  goals = GetFilletGoals( aStyle, aDensity );
     const LAND_ROUNDING rounding = GetLandRounding( aStyle );
 
-    const double processSquare = aProcess.m_fabrication * aProcess.m_fabrication
-                                 + aProcess.m_placement * aProcess.m_placement;
+    const double processSquare =
+            aProcess.m_fabrication * aProcess.m_fabrication + aProcess.m_placement * aProcess.m_placement;
 
     const RSS_SIZE span = RSS_SIZE::From( aLeadSpan );
     const RSS_SIZE inside = span.Minus( RSS_SIZE::From( aLeadLength ).Scaled( 2.0 ) );
     const RSS_SIZE width = RSS_SIZE::From( aLeadWidth );
 
-    const double gMin = inside.MaximumRss() - 2.0 * goals.m_heel
-                        - std::sqrt( inside.m_rss * inside.m_rss + processSquare );
-    const double zMax = span.MinimumRss() + 2.0 * goals.m_toe
-                        + std::sqrt( span.m_rss * span.m_rss + processSquare );
-    const double xMax = width.MinimumRss() + 2.0 * goals.m_side
-                        + std::sqrt( width.m_rss * width.m_rss + processSquare );
+    const double gMin =
+            inside.MaximumRss() - 2.0 * goals.m_heel - std::sqrt( inside.m_rss * inside.m_rss + processSquare );
+    const double zMax = span.MinimumRss() + 2.0 * goals.m_toe + std::sqrt( span.m_rss * span.m_rss + processSquare );
+    const double xMax =
+            width.MinimumRss() + 2.0 * goals.m_side + std::sqrt( width.m_rss * width.m_rss + processSquare );
 
     LAND_EXTENT extent;
     extent.m_zMax = RoundToBase( zMax, rounding.m_toe );
@@ -388,8 +389,8 @@ std::string DensityName( DENSITY_LEVEL aDensity )
     switch( aDensity )
     {
     case DENSITY_LEVEL::LEAST: return "Least";
-    case DENSITY_LEVEL::MOST:  return "Most";
-    default:                   return "Nominal";
+    case DENSITY_LEVEL::MOST: return "Most";
+    default: return "Nominal";
     }
 }
 
@@ -416,38 +417,41 @@ void LAND_PATTERN::Bounds( const std::vector<LAND_LINE>& aLines, double& aMinX, 
 namespace
 {
 
-std::string densityDescription( DENSITY_LEVEL aDensity )
-{
-    switch( aDensity )
+    std::string densityDescription( DENSITY_LEVEL aDensity )
     {
-    case DENSITY_LEVEL::LEAST: return "IPC-7351 least";
-    case DENSITY_LEVEL::MOST:  return "IPC-7351 most";
-    default:                   return "IPC-7351 nominal";
+        switch( aDensity )
+        {
+        case DENSITY_LEVEL::LEAST: return "IPC-7351 least";
+        case DENSITY_LEVEL::MOST: return "IPC-7351 most";
+        default: return "IPC-7351 nominal";
+        }
     }
-}
 
 
-std::string densitySuffix( DENSITY_LEVEL aDensity )
-{
-    switch( aDensity )
+    std::string densitySuffix( DENSITY_LEVEL aDensity )
     {
-    case DENSITY_LEVEL::LEAST: return "_Least";
-    case DENSITY_LEVEL::MOST:  return "_Most";
-    default:                   return "";
+        switch( aDensity )
+        {
+        case DENSITY_LEVEL::LEAST: return "_Least";
+        case DENSITY_LEVEL::MOST: return "_Most";
+        default: return "";
+        }
     }
-}
 
-/// A rectangle with bevel at its top-left (pin 1) corner, the fabrication outline of a package.
-void addBeveledBody( std::vector<LAND_LINE>& aLines, double aHalfX, double aHalfY, double aBevel )
-{
-    const LAND_POINT corners[] = { { -aHalfX + aBevel, -aHalfY }, { aHalfX, -aHalfY }, { aHalfX, aHalfY },
-                                   { -aHalfX, aHalfY },           { -aHalfX, -aHalfY + aBevel } };
+    /// A rectangle with bevel at its top-left (pin 1) corner, the fabrication outline of a package.
+    void addBeveledBody( std::vector<LAND_LINE>& aLines, double aHalfX, double aHalfY, double aBevel )
+    {
+        const LAND_POINT corners[] = { { -aHalfX + aBevel, -aHalfY },
+                                       { aHalfX, -aHalfY },
+                                       { aHalfX, aHalfY },
+                                       { -aHalfX, aHalfY },
+                                       { -aHalfX, -aHalfY + aBevel } };
 
-    for( size_t k = 0; k < 5; ++k )
-        aLines.push_back( { corners[k], corners[( k + 1 ) % 5] } );
-}
+        for( size_t k = 0; k < 5; ++k )
+            aLines.push_back( { corners[k], corners[( k + 1 ) % 5] } );
+    }
 
-}  // anonymous namespace
+} // anonymous namespace
 
 
 LAND_PATTERN GenerateChipLandPattern( const CHIP_SPEC& aSpec, const LAND_PATTERN_OPTIONS& aOptions )
@@ -456,8 +460,7 @@ LAND_PATTERN GenerateChipLandPattern( const CHIP_SPEC& aSpec, const LAND_PATTERN
 
     const LEAD_STYLE   style = ChipStyleForBodyLength( aSpec.m_bodyLength.m_nominal );
     const FILLET_GOALS goals = GetFilletGoals( style, aOptions.m_density );
-    const double       excess = aOptions.m_overrideCourtyardExcess ? aOptions.m_courtyardExcess
-                                                                    : goals.m_courtyardExcess;
+    const double excess = aOptions.m_overrideCourtyardExcess ? aOptions.m_courtyardExcess : goals.m_courtyardExcess;
 
     // A chip's leads are the end terminations: the span between their outer edges is the body length (the terminals
     // sit flush with it), and the gap between them is the length less two terminal lengths.
@@ -472,7 +475,8 @@ LAND_PATTERN GenerateChipLandPattern( const CHIP_SPEC& aSpec, const LAND_PATTERN
                      + densitySuffix( aOptions.m_density );
     pattern.m_description = std::string( aSpec.m_prefix == "C" ? "Capacitor" : "Resistor" ) + " SMD "
                             + aSpec.m_imperialCode + " (" + aSpec.m_metricCode
-                            + " Metric), square (rectangular) end terminal, " + densityDescription( aOptions.m_density );
+                            + " Metric), square (rectangular) end terminal, "
+                            + densityDescription( aOptions.m_density );
     pattern.m_keywords = aSpec.m_prefix == "C" ? "capacitor" : "resistor";
 
     pattern.m_pads.push_back( { LAND_PAD::KIND::SIGNAL, "1", -padCenter, 0.0, padLength, padWidth } );
@@ -491,10 +495,10 @@ LAND_PATTERN GenerateChipLandPattern( const CHIP_SPEC& aSpec, const LAND_PATTERN
     pattern.m_fabrication.push_back( { { -bodyX / 2, bodyY / 2 }, { -bodyX / 2, -bodyY / 2 } } );
 
     // Courtyard: the pads and the body, with the excess all around, on the grid of the chips
-    const double courtyardX = RoundToBase( 2.0 * padCenter + padLength + 2.0 * excess,
-                                           OUTLINE_STYLE::CHIP_COURTYARD_GRID );
-    const double courtyardY = RoundToBase( std::max( padWidth, bodyY ) + 2.0 * excess,
-                                           OUTLINE_STYLE::CHIP_COURTYARD_GRID );
+    const double courtyardX =
+            RoundToBase( 2.0 * padCenter + padLength + 2.0 * excess, OUTLINE_STYLE::CHIP_COURTYARD_GRID );
+    const double courtyardY =
+            RoundToBase( std::max( padWidth, bodyY ) + 2.0 * excess, OUTLINE_STYLE::CHIP_COURTYARD_GRID );
 
     addClosedOutline( pattern.m_courtyard, { { -courtyardX / 2, -courtyardY / 2 },
                                              { courtyardX / 2, -courtyardY / 2 },
@@ -528,17 +532,16 @@ LAND_PATTERN GenerateLeadedLandPattern( const LEADED_SPEC& aSpec, const LAND_PAT
 
     const bool gullWing = aSpec.m_family != PACKAGE_FAMILY::QFN;
 
-    const LEAD_STYLE style = gullWing ? GullWingStyleForPitch( aSpec.m_pitch ) : LEAD_STYLE::FLAT_NO_LEAD;
+    const LEAD_STYLE   style = gullWing ? GullWingStyleForPitch( aSpec.m_pitch ) : LEAD_STYLE::FLAT_NO_LEAD;
     const FILLET_GOALS goals = GetFilletGoals( style, aOptions.m_density );
-    const double       excess = aOptions.m_overrideCourtyardExcess ? aOptions.m_courtyardExcess
-                                                                    : goals.m_courtyardExcess;
+    const double excess = aOptions.m_overrideCourtyardExcess ? aOptions.m_courtyardExcess : goals.m_courtyardExcess;
 
     // A gull wing's span is the one over the lead tips; a no-lead terminal ends at the body
     const TOLERANCED_VALUE spanX = gullWing ? aSpec.m_overallX : aSpec.m_bodyX;
     const TOLERANCED_VALUE spanY = gullWing ? aSpec.m_overallY : aSpec.m_bodyY;
 
-    LAND_EXTENT across = CalculateLandExtent( style, aOptions.m_density, aOptions.m_process, spanX,
-                                              aSpec.m_leadLength, aSpec.m_leadWidth );
+    LAND_EXTENT across = CalculateLandExtent( style, aOptions.m_density, aOptions.m_process, spanX, aSpec.m_leadLength,
+                                              aSpec.m_leadWidth );
     LAND_EXTENT down = CalculateLandExtent( style, aOptions.m_density, aOptions.m_process, spanY, aSpec.m_leadLength,
                                             aSpec.m_leadWidth );
 
@@ -595,8 +598,7 @@ LAND_PATTERN GenerateLeadedLandPattern( const LEADED_SPEC& aSpec, const LAND_PAT
         {
             for( int row = 0; row < rows; ++row )
             {
-                pattern.m_pads.push_back( { LAND_PAD::KIND::PASTE, "",
-                                            ( column - ( columns - 1 ) / 2.0 ) * stepX,
+                pattern.m_pads.push_back( { LAND_PAD::KIND::PASTE, "", ( column - ( columns - 1 ) / 2.0 ) * stepX,
                                             ( row - ( rows - 1 ) / 2.0 ) * stepX, pasteWidth, pasteWidth } );
             }
         }
@@ -625,8 +627,8 @@ LAND_PATTERN GenerateLeadedLandPattern( const LEADED_SPEC& aSpec, const LAND_PAT
     pattern.m_keywords = aSpec.m_package + ( gullWing ? " SO" : " NoLead" );
 
     // Fabrication: the body with a bevel at pin 1
-    const double bevel = std::min( OUTLINE_STYLE::FAB_BEVEL_ABSOLUTE,
-                                   OUTLINE_STYLE::FAB_BEVEL_RELATIVE * std::min( bodyX, bodyY ) );
+    const double bevel =
+            std::min( OUTLINE_STYLE::FAB_BEVEL_ABSOLUTE, OUTLINE_STYLE::FAB_BEVEL_RELATIVE * std::min( bodyX, bodyY ) );
     addBeveledBody( pattern.m_fabrication, bodyX / 2.0, bodyY / 2.0, bevel );
 
     // Courtyard: the union of the body and the pads of each side, each with the excess, on the grid
@@ -648,8 +650,8 @@ LAND_PATTERN GenerateLeadedLandPattern( const LEADED_SPEC& aSpec, const LAND_PAT
         {
             for( int k = 0; k < counts[side]; ++k, ++padIndex )
             {
-                const LAND_RECT   rect = padRect( pattern.m_pads[padIndex] );
-                SIDE_BOX&    box = sides[side];
+                const LAND_RECT rect = padRect( pattern.m_pads[padIndex] );
+                SIDE_BOX&       box = sides[side];
 
                 box.m_used = true;
                 box.m_x0 = std::min( box.m_x0, rect.m_x0 );
@@ -667,16 +669,18 @@ LAND_PATTERN GenerateLeadedLandPattern( const LEADED_SPEC& aSpec, const LAND_PAT
 
         if( aSpec.m_hasExposedPad )
         {
-            parts.push_back( LAND_RECT{ -aSpec.m_exposedPadX / 2.0, -aSpec.m_exposedPadY / 2.0, aSpec.m_exposedPadX / 2.0,
-                                   aSpec.m_exposedPadY / 2.0 }
+            parts.push_back( LAND_RECT{ -aSpec.m_exposedPadX / 2.0, -aSpec.m_exposedPadY / 2.0,
+                                        aSpec.m_exposedPadX / 2.0, aSpec.m_exposedPadY / 2.0 }
                                      .Inflated( excess ) );
         }
     }
 
     for( LAND_RECT& part : parts )
     {
-        part = { RoundToBase( part.m_x0, OUTLINE_STYLE::COURTYARD_GRID ), RoundToBase( part.m_y0, OUTLINE_STYLE::COURTYARD_GRID ),
-                 RoundToBase( part.m_x1, OUTLINE_STYLE::COURTYARD_GRID ), RoundToBase( part.m_y1, OUTLINE_STYLE::COURTYARD_GRID ) };
+        part = { RoundToBase( part.m_x0, OUTLINE_STYLE::COURTYARD_GRID ),
+                 RoundToBase( part.m_y0, OUTLINE_STYLE::COURTYARD_GRID ),
+                 RoundToBase( part.m_x1, OUTLINE_STYLE::COURTYARD_GRID ),
+                 RoundToBase( part.m_y1, OUTLINE_STYLE::COURTYARD_GRID ) };
     }
 
     addClosedOutline( pattern.m_courtyard, unionOutline( parts ) );
@@ -733,8 +737,8 @@ std::vector<CHIP_SIZE> ChipSizes( char aPrefix )
 
     std::vector<CHIP_SIZE> sizes;
 
-    sizes.push_back( { "0201", "0603", V::PlusMinus( 0.6, 0.05 ), V::PlusMinus( 0.3, 0.05 ),
-                       V::PlusMinus( 0.15, 0.05 ) } );
+    sizes.push_back(
+            { "0201", "0603", V::PlusMinus( 0.6, 0.05 ), V::PlusMinus( 0.3, 0.05 ), V::PlusMinus( 0.15, 0.05 ) } );
 
     if( capacitor )
         sizes.push_back( { "0402", "1005", V::Range( 0.9, 1.1 ), V::Range( 0.4, 0.6 ), V::Range( 0.1, 0.3 ) } );
@@ -755,8 +759,8 @@ std::vector<CHIP_SIZE> ChipSizes( char aPrefix )
         sizes.push_back( { "0805", "2012", V::Range( 1.85, 2.15 ), V::Range( 1.1, 1.4 ), V::Range( 0.15, 0.65 ) } );
         sizes.push_back( { "1206", "3216", V::Range( 3.05, 3.35 ), V::Range( 1.45, 1.75 ), V::Range( 0.25, 0.75 ) } );
         sizes.push_back( { "1210", "3225", V::Range( 3.05, 3.35 ), V::Range( 2.34, 2.64 ), V::Range( 0.25, 0.75 ) } );
-        sizes.push_back( { "1812", "4532", V::PlusMinus( 4.5, 0.2 ), V::PlusMinus( 3.2, 0.2 ),
-                           V::PlusMinus( 0.5, 0.2 ) } );
+        sizes.push_back(
+                { "1812", "4532", V::PlusMinus( 4.5, 0.2 ), V::PlusMinus( 3.2, 0.2 ), V::PlusMinus( 0.5, 0.2 ) } );
     }
 
     sizes.push_back( { "2010", "5025", V::Range( 4.85, 5.15 ), V::Range( 2.35, 2.65 ), V::Range( 0.35, 0.85 ) } );
@@ -765,4 +769,4 @@ std::vector<CHIP_SIZE> ChipSizes( char aPrefix )
     return sizes;
 }
 
-}  // namespace IPC7351
+} // namespace IPC7351

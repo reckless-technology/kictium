@@ -186,8 +186,7 @@ static wxString describeFailure( DB_FAILURE aFailure, const DATABASE_SOURCE& aSo
 
         return wxString::Format( _( "There is no ODBC data source named '%s'." ), From_UTF8( aSource.dsn ) );
 
-    case FAILURE::NO_DRIVER:
-        return _( "The ODBC driver for this data source is not installed." );
+    case FAILURE::NO_DRIVER: return _( "The ODBC driver for this data source is not installed." );
 
     case FAILURE::FILE_NOT_FOUND: return _( "The database file was not found." );
 
@@ -223,8 +222,7 @@ struct AUTOFILL_FIELD
 static const std::vector<AUTOFILL_FIELD>& autofillFields()
 {
     static const std::vector<AUTOFILL_FIELD> fields = {
-        { "Value", { _HKI( "Value" ) }, true },
-        { "Datasheet", { _HKI( "Datasheet" ), _HKI( "data sheet" ) }, false }
+        { "Value", { _HKI( "Value" ) }, true }, { "Datasheet", { _HKI( "Datasheet" ), _HKI( "data sheet" ) }, false }
     };
 
     return fields;
@@ -273,7 +271,7 @@ static DATABASE_FIELD_MAPPING* findField( DATABASE_LIB_TABLE& aLib, const char* 
 
 DIALOG_DATABASE_LIB_SETTINGS::DIALOG_DATABASE_LIB_SETTINGS( wxWindow* aParent, const wxString& aDblPath,
                                                             SYMBOL_LIBRARY_ADAPTER* aLibs,
-                                                            const wxString& aDefaultDir ) :
+                                                            const wxString&         aDefaultDir ) :
         DIALOG_DATABASE_LIB_SETTINGS_BASE( aParent ),
         m_defaultDir( aDefaultDir ),
         m_libs( aLibs ),
@@ -283,46 +281,114 @@ DIALOG_DATABASE_LIB_SETTINGS::DIALOG_DATABASE_LIB_SETTINGS( wxWindow* aParent, c
         m_unnamed( aDblPath.IsEmpty() ),
         m_flagMissing( false ),
         m_canSave( true ),
-        m_previewDebounce( [this]()
-                           {
-                               updatePreview();
-                           },
-                           PREVIEW_DEBOUNCE_MS ),
-        m_connectDebounce( [this]()
-                           {
-                               storeSource();
-                               connect();
-                           },
-                           CONNECT_DEBOUNCE_MS )
+        m_previewDebounce(
+                [this]()
+                {
+                    updatePreview();
+                },
+                PREVIEW_DEBOUNCE_MS ),
+        m_connectDebounce(
+                [this]()
+                {
+                    storeSource();
+                    connect();
+                },
+                CONNECT_DEBOUNCE_MS )
 {
     m_providerTimer.SetOwner( this );
     Bind( wxEVT_TIMER, &DIALOG_DATABASE_LIB_SETTINGS::onProviderTimer, this, m_providerTimer.GetId() );
 
     // Search terms are English; autofill also tries their translations
-    m_roles = {
-        { m_cbKeyCol, []( DATABASE_LIB_TABLE& t ) -> std::string& { return t.key_col; }, false, _( "key" ),
-          "key", { _HKI( "id" ), _HKI( "key" ) } },
-        { m_cbSymbolsCol, []( DATABASE_LIB_TABLE& t ) -> std::string& { return t.symbols_col; }, false,
-          _( "symbols" ), "symbols", { _HKI( "symbol" ), _HKI( "sym" ) } },
-        { m_cbFootprintsCol, []( DATABASE_LIB_TABLE& t ) -> std::string& { return t.footprints_col; }, false,
-          _( "footprints" ), "footprints", { _HKI( "footprint" ), _HKI( "fp" ) } },
-        { m_cbPinsCol, []( DATABASE_LIB_TABLE& t ) -> std::string& { return t.pins_col; }, true, _( "pin map" ),
-          "pins", { _HKI( "pin map" ), _HKI( "pins" ) } },
-        { m_cbDescriptionCol, []( DATABASE_LIB_TABLE& t ) -> std::string& { return t.properties.description; },
-          true, _( "description" ), "description", { _HKI( "description" ), _HKI( "desc" ) } },
-        { m_cbKeywordsCol, []( DATABASE_LIB_TABLE& t ) -> std::string& { return t.properties.keywords; }, true,
-          _( "keywords" ), "keywords", { _HKI( "keywords" ), _HKI( "tags" ) } },
-        { m_cbFpFiltersCol, []( DATABASE_LIB_TABLE& t ) -> std::string& { return t.properties.footprint_filters; },
-          true, _( "footprint filters" ), "footprint_filters",
-          { _HKI( "footprint filters" ), _HKI( "fp filters" ) } },
-        { m_cbExclSimCol, []( DATABASE_LIB_TABLE& t ) -> std::string& { return t.properties.exclude_from_sim; },
-          true, _( "exclude from simulation" ), "exclude_from_sim",
-          { _HKI( "exclude from simulation" ), _HKI( "exclude from sim" ) } },
-        { m_cbExclBomCol, []( DATABASE_LIB_TABLE& t ) -> std::string& { return t.properties.exclude_from_bom; },
-          true, _( "exclude from BOM" ), "exclude_from_bom", { _HKI( "exclude from BOM" ) } },
-        { m_cbExclBoardCol, []( DATABASE_LIB_TABLE& t ) -> std::string& { return t.properties.exclude_from_board; },
-          true, _( "exclude from board" ), "exclude_from_board", { _HKI( "exclude from board" ) } }
-    };
+    m_roles = { { m_cbKeyCol,
+                  []( DATABASE_LIB_TABLE& t ) -> std::string&
+                  {
+                      return t.key_col;
+                  },
+                  false,
+                  _( "key" ),
+                  "key",
+                  { _HKI( "id" ), _HKI( "key" ) } },
+                { m_cbSymbolsCol,
+                  []( DATABASE_LIB_TABLE& t ) -> std::string&
+                  {
+                      return t.symbols_col;
+                  },
+                  false,
+                  _( "symbols" ),
+                  "symbols",
+                  { _HKI( "symbol" ), _HKI( "sym" ) } },
+                { m_cbFootprintsCol,
+                  []( DATABASE_LIB_TABLE& t ) -> std::string&
+                  {
+                      return t.footprints_col;
+                  },
+                  false,
+                  _( "footprints" ),
+                  "footprints",
+                  { _HKI( "footprint" ), _HKI( "fp" ) } },
+                { m_cbPinsCol,
+                  []( DATABASE_LIB_TABLE& t ) -> std::string&
+                  {
+                      return t.pins_col;
+                  },
+                  true,
+                  _( "pin map" ),
+                  "pins",
+                  { _HKI( "pin map" ), _HKI( "pins" ) } },
+                { m_cbDescriptionCol,
+                  []( DATABASE_LIB_TABLE& t ) -> std::string&
+                  {
+                      return t.properties.description;
+                  },
+                  true,
+                  _( "description" ),
+                  "description",
+                  { _HKI( "description" ), _HKI( "desc" ) } },
+                { m_cbKeywordsCol,
+                  []( DATABASE_LIB_TABLE& t ) -> std::string&
+                  {
+                      return t.properties.keywords;
+                  },
+                  true,
+                  _( "keywords" ),
+                  "keywords",
+                  { _HKI( "keywords" ), _HKI( "tags" ) } },
+                { m_cbFpFiltersCol,
+                  []( DATABASE_LIB_TABLE& t ) -> std::string&
+                  {
+                      return t.properties.footprint_filters;
+                  },
+                  true,
+                  _( "footprint filters" ),
+                  "footprint_filters",
+                  { _HKI( "footprint filters" ), _HKI( "fp filters" ) } },
+                { m_cbExclSimCol,
+                  []( DATABASE_LIB_TABLE& t ) -> std::string&
+                  {
+                      return t.properties.exclude_from_sim;
+                  },
+                  true,
+                  _( "exclude from simulation" ),
+                  "exclude_from_sim",
+                  { _HKI( "exclude from simulation" ), _HKI( "exclude from sim" ) } },
+                { m_cbExclBomCol,
+                  []( DATABASE_LIB_TABLE& t ) -> std::string&
+                  {
+                      return t.properties.exclude_from_bom;
+                  },
+                  true,
+                  _( "exclude from BOM" ),
+                  "exclude_from_bom",
+                  { _HKI( "exclude from BOM" ) } },
+                { m_cbExclBoardCol,
+                  []( DATABASE_LIB_TABLE& t ) -> std::string&
+                  {
+                      return t.properties.exclude_from_board;
+                  },
+                  true,
+                  _( "exclude from board" ),
+                  "exclude_from_board",
+                  { _HKI( "exclude from board" ) } } };
 
     wxFileName fn;
     bool       isNew = true;
@@ -445,17 +511,16 @@ DIALOG_DATABASE_LIB_SETTINGS::DIALOG_DATABASE_LIB_SETTINGS( wxWindow* aParent, c
     m_dataGrid->Bind( wxEVT_GRID_LABEL_RIGHT_CLICK, &DIALOG_DATABASE_LIB_SETTINGS::OnDataLabelRightClick, this );
     m_dataGrid->Bind( wxEVT_GRID_LABEL_LEFT_CLICK, &DIALOG_DATABASE_LIB_SETTINGS::OnDataLabelRightClick, this );
 
-    m_fieldsGrid->GetGridColLabelWindow()->Bind( wxEVT_MOTION,
+    m_fieldsGrid->GetGridColLabelWindow()->Bind(
+            wxEVT_MOTION,
             [this]( wxMouseEvent& aEvent )
             {
-                const wxString tips[] = {
-                    _( "Database column the field reads its value from" ),
-                    _( "Name of the symbol field" ),
-                    _( "Show the field on the schematic when the symbol is placed" ),
-                    _( "Show the field as a column in the symbol chooser" ),
-                    _( "Show the field name before its value" ),
-                    _( "Take position and style from the symbol's own field of the same name" )
-                };
+                const wxString tips[] = { _( "Database column the field reads its value from" ),
+                                          _( "Name of the symbol field" ),
+                                          _( "Show the field on the schematic when the symbol is placed" ),
+                                          _( "Show the field as a column in the symbol chooser" ),
+                                          _( "Show the field name before its value" ),
+                                          _( "Take position and style from the symbol's own field of the same name" ) };
 
                 int x = m_fieldsGrid->CalcUnscrolledPosition( aEvent.GetPosition() ).x;
                 int col = m_fieldsGrid->XToCol( x );
@@ -606,10 +671,11 @@ bool DIALOG_DATABASE_LIB_SETTINGS::TransferDataToWindow()
     m_cleanSnapshot = settingsSnapshot();
 
     // Connect once the dialog is visible; a slow server should not delay it appearing
-    CallAfter( [this]()
-               {
-                   connect();
-               } );
+    CallAfter(
+            [this]()
+            {
+                connect();
+            } );
 
     return true;
 }
@@ -636,7 +702,7 @@ bool DIALOG_DATABASE_LIB_SETTINGS::TransferDataFromWindow()
     DATABASE_SOURCE& source = m_settings->m_Source;
     std::string      password = source.password;
     bool             useKeyring = source.type == DATABASE_SOURCE_TYPE::ODBC && source.connection_string.empty()
-                      && !m_cbPasswordInFile->GetValue();
+                                  && !m_cbPasswordInFile->GetValue();
 
     if( useKeyring )
     {
@@ -766,8 +832,8 @@ wxString DIALOG_DATABASE_LIB_SETTINGS::cwdDir() const
 bool DIALOG_DATABASE_LIB_SETTINGS::chooseSavePath()
 {
     wxString ext = From_UTF8( FILEEXT::DatabaseLibraryFileExtension.c_str() );
-    wxString filter = _( "KiCad database library files" )
-                      + AddFileExtListToFilter( { FILEEXT::DatabaseLibraryFileExtension } );
+    wxString filter =
+            _( "KiCad database library files" ) + AddFileExtListToFilter( { FILEEXT::DatabaseLibraryFileExtension } );
 
     wxString dir = m_defaultDir;
     wxString name = DefaultDatabaseLibFileName( From_UTF8( m_settings->m_Name ) );
@@ -1395,8 +1461,7 @@ void DIALOG_DATABASE_LIB_SETTINGS::refreshTables()
 }
 
 
-void DIALOG_DATABASE_LIB_SETTINGS::setConnectionStatus( const wxString& aText, bool aError,
-                                                        const wxString& aDetails )
+void DIALOG_DATABASE_LIB_SETTINGS::setConnectionStatus( const wxString& aText, bool aError, const wxString& aDetails )
 {
     m_stConnectionStatus->SetLabel( aText );
     m_stConnectionStatus->SetToolTip( aDetails.IsEmpty() ? aText : aText + wxS( "\n\n" ) + aDetails );
@@ -1476,12 +1541,10 @@ void DIALOG_DATABASE_LIB_SETTINGS::loadLibrary()
     {
         SCOPED_SET_RESET<bool> loading( m_loading, true );
 
-        for( wxWindow* control : std::initializer_list<wxWindow*>{ m_txtLibName, m_cbTable, m_fieldsGrid,
-                                                                   m_btnAddField, m_btnMoveFieldUp,
-                                                                   m_btnMoveFieldDown, m_btnRemoveField,
-                                                                   m_btnAddUnmapped, m_btnDuplicateLibrary,
-                                                                   m_btnRemoveLibrary, m_btnMoveLibraryUp,
-                                                                   m_btnMoveLibraryDown } )
+        for( wxWindow* control : std::initializer_list<wxWindow*>{
+                     m_txtLibName, m_cbTable, m_fieldsGrid, m_btnAddField, m_btnMoveFieldUp, m_btnMoveFieldDown,
+                     m_btnRemoveField, m_btnAddUnmapped, m_btnDuplicateLibrary, m_btnRemoveLibrary, m_btnMoveLibraryUp,
+                     m_btnMoveLibraryDown } )
         {
             control->Enable( lib != nullptr );
         }
@@ -1552,7 +1615,7 @@ void DIALOG_DATABASE_LIB_SETTINGS::updateAutofillStyle()
         std::string value = TO_UTF8( role.combo->GetValue() );
         bool        autofilled = !value.empty() && isAutofilled( m_autoRoles, role.combo, value );
 
-        wxFont font = role.combo->GetFont();
+        wxFont      font = role.combo->GetFont();
         wxFontStyle style = autofilled ? wxFONTSTYLE_ITALIC : wxFONTSTYLE_NORMAL;
 
         // A new font on a combo that is being typed in makes Windows expand the typed character to a matching entry
@@ -1860,11 +1923,10 @@ void DIALOG_DATABASE_LIB_SETTINGS::loadFields()
 
     m_fieldsGrid->AppendRows( static_cast<int>( lib->fields.size() ) );
 
-    auto boolCell =
-            []( bool aValue )
-            {
-                return aValue ? wxS( "1" ) : wxS( "" );
-            };
+    auto boolCell = []( bool aValue )
+    {
+        return aValue ? wxS( "1" ) : wxS( "" );
+    };
 
     for( int row = 0; row < static_cast<int>( lib->fields.size() ); ++row )
     {
@@ -1899,13 +1961,13 @@ void DIALOG_DATABASE_LIB_SETTINGS::OnFieldCellChanged( wxGridEvent& aEvent )
 
     switch( aEvent.GetCol() )
     {
-    case FIELD_COL_COLUMN:             field.column = TO_UTF8( value );     break;
-    case FIELD_COL_NAME:               field.SetName( TO_UTF8( value ) );   break;
-    case FIELD_COL_VISIBLE_ON_ADD:     field.visible_on_add = checked;      break;
-    case FIELD_COL_VISIBLE_IN_CHOOSER: field.visible_in_chooser = checked;  break;
-    case FIELD_COL_SHOW_NAME:          field.show_name = checked;           break;
-    case FIELD_COL_INHERIT:            field.inherit_properties = checked;  break;
-    default:                                                                break;
+    case FIELD_COL_COLUMN: field.column = TO_UTF8( value ); break;
+    case FIELD_COL_NAME: field.SetName( TO_UTF8( value ) ); break;
+    case FIELD_COL_VISIBLE_ON_ADD: field.visible_on_add = checked; break;
+    case FIELD_COL_VISIBLE_IN_CHOOSER: field.visible_in_chooser = checked; break;
+    case FIELD_COL_SHOW_NAME: field.show_name = checked; break;
+    case FIELD_COL_INHERIT: field.inherit_properties = checked; break;
+    default: break;
     }
 
     if( aEvent.GetCol() == FIELD_COL_COLUMN || aEvent.GetCol() == FIELD_COL_NAME )
@@ -1946,14 +2008,22 @@ void DIALOG_DATABASE_LIB_SETTINGS::OnAddField( wxCommandEvent& aEvent [[maybe_un
 void DIALOG_DATABASE_LIB_SETTINGS::OnMoveFieldUp( wxCommandEvent& aEvent [[maybe_unused]] )
 {
     if( DATABASE_LIB_TABLE* lib = currentLibrary() )
-        m_fieldsGrid->OnMoveRowUp( [&]( int row ) { swapFields( *lib, row, row - 1 ); } );
+        m_fieldsGrid->OnMoveRowUp(
+                [&]( int row )
+                {
+                    swapFields( *lib, row, row - 1 );
+                } );
 }
 
 
 void DIALOG_DATABASE_LIB_SETTINGS::OnMoveFieldDown( wxCommandEvent& aEvent [[maybe_unused]] )
 {
     if( DATABASE_LIB_TABLE* lib = currentLibrary() )
-        m_fieldsGrid->OnMoveRowDown( [&]( int row ) { swapFields( *lib, row, row + 1 ); } );
+        m_fieldsGrid->OnMoveRowDown(
+                [&]( int row )
+                {
+                    swapFields( *lib, row, row + 1 );
+                } );
 }
 
 
@@ -2231,8 +2301,8 @@ void DIALOG_DATABASE_LIB_SETTINGS::OnDataCellSelected( wxGridEvent& aEvent )
 
     if( !m_loading && lib && row >= 0 && row < static_cast<int>( m_sampleRows.size() ) )
     {
-        m_preview->SelectSymbol( SCH_IO_DATABASE::SymbolNameForRow( *lib, m_settings->m_GloballyUniqueKeys,
-                                                                    m_sampleRows[row] ) );
+        m_preview->SelectSymbol(
+                SCH_IO_DATABASE::SymbolNameForRow( *lib, m_settings->m_GloballyUniqueKeys, m_sampleRows[row] ) );
     }
 
     aEvent.Skip();
@@ -2440,16 +2510,15 @@ void DIALOG_DATABASE_LIB_SETTINGS::updatePreview()
 {
     DATABASE_LIB_TABLE* lib = currentLibrary();
 
-    auto clear =
-            [&]( const wxString& aStatus, const wxString& aDetails = wxEmptyString )
-            {
-                m_tableError = aDetails.IsEmpty() ? wxString() : aStatus + wxS( "\n" ) + aDetails;
-                m_previewIssues.clear();
-                updateTableWarning();
-                updateColumnWarnings();
-                m_preview->SetSymbols( wxEmptyString, {} );
-                m_preview->SetStatus( aStatus );
-            };
+    auto clear = [&]( const wxString& aStatus, const wxString& aDetails = wxEmptyString )
+    {
+        m_tableError = aDetails.IsEmpty() ? wxString() : aStatus + wxS( "\n" ) + aDetails;
+        m_previewIssues.clear();
+        updateTableWarning();
+        updateColumnWarnings();
+        m_preview->SetSymbols( wxEmptyString, {} );
+        m_preview->SetStatus( aStatus );
+    };
 
     if( !lib )
         return clear( _( "Add a library on the Libraries page to preview it." ) );

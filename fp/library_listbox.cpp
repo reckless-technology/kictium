@@ -93,7 +93,7 @@ void LIBRARY_LISTBOX::SetSelection( int index, bool State [[maybe_unused]] )
     if( index >= GetCount() )
         index = GetCount() - 1;
 
-    if( (index >= 0)  && (GetCount() > 0) )
+    if( ( index >= 0 ) && ( GetCount() > 0 ) )
     {
 #ifndef __WXMAC__
         Select( index, State );
@@ -123,8 +123,8 @@ void LIBRARY_LISTBOX::ClearList()
 
 
 BEGIN_EVENT_TABLE( LIBRARY_LISTBOX, ITEMS_LISTBOX_BASE )
-    EVT_CHAR( LIBRARY_LISTBOX::OnChar )
-    EVT_LIST_ITEM_SELECTED( ID_CVPCB_LIBRARY_LIST, LIBRARY_LISTBOX::OnSelectLibrary )
+EVT_CHAR( LIBRARY_LISTBOX::OnChar )
+EVT_LIST_ITEM_SELECTED( ID_CVPCB_LIBRARY_LIST, LIBRARY_LISTBOX::OnSelectLibrary )
 END_EVENT_TABLE()
 
 
@@ -141,23 +141,20 @@ void LIBRARY_LISTBOX::OnChar( wxKeyEvent& event )
     case WXK_UP:
     case WXK_DOWN:
     case WXK_PAGEUP:
-    case WXK_PAGEDOWN:
-        event.Skip();
-        return;
+    case WXK_PAGEDOWN: event.Skip(); return;
 
-    default:
-        break;
+    default: break;
     }
 
     // Search for an item name starting by the key code:
-    key = toupper(key);
+    key = toupper( key );
 
     for( unsigned ii = 0; ii < m_libraryList.GetCount(); ii++ )
     {
         wxString text = m_libraryList.Item( ii );
 
         // Search for the start char of the footprint name.  Skip the line number.
-        text.Trim( false );      // Remove leading spaces in line
+        text.Trim( false ); // Remove leading spaces in line
         unsigned jj = 0;
 
         for( ; jj < text.Len(); jj++ )
@@ -178,7 +175,7 @@ void LIBRARY_LISTBOX::OnChar( wxKeyEvent& event )
 
         if( key == start_char )
         {
-            SetSelection( ii, true );   // Ensure visible
+            SetSelection( ii, true ); // Ensure visible
             break;
         }
     }
@@ -190,8 +187,7 @@ void LIBRARY_LISTBOX::OnChar( wxKeyEvent& event )
 void LIBRARY_LISTBOX::OnSelectLibrary( wxListEvent& event )
 {
     // Apply the filter
-    GetParent()->SetFootprintFilter( FOOTPRINTS_LISTBOX::FILTERING_BY_LIBRARY,
-                                     CVPCB_MAINFRAME::FILTER_ENABLE );
+    GetParent()->SetFootprintFilter( FOOTPRINTS_LISTBOX::FILTERING_BY_LIBRARY, CVPCB_MAINFRAME::FILTER_ENABLE );
 
     SetFocus();
     GetParent()->OnSelectComponent( event );

@@ -23,8 +23,8 @@
 #include <pcb_calculator_settings.h>
 
 
-PANEL_COLOR_CODE::PANEL_COLOR_CODE( wxWindow* parent, wxWindowID id, const wxPoint& pos,
-                                    const wxSize& size, long style, const wxString& name ) :
+PANEL_COLOR_CODE::PANEL_COLOR_CODE( wxWindow* parent, wxWindowID id, const wxPoint& pos, const wxSize& size, long style,
+                                    const wxString& name ) :
         PANEL_COLOR_CODE_BASE( parent, id, pos, size, style, name )
 {
     ToleranceSelection( m_rbToleranceSelection->GetSelection() );
@@ -79,8 +79,8 @@ void PANEL_COLOR_CODE::ToleranceSelection( int aSelection )
      */
     bool show4thBand = aSelection != 0;
 
-    m_Band4bitmap->Show(show4thBand);
-    m_staticTextBand4->Show(show4thBand);
+    m_Band4bitmap->Show( show4thBand );
+    m_staticTextBand4->Show( show4thBand );
 
     // m_Band4Label visibility has changed:
     // The new size must be taken in account

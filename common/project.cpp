@@ -18,7 +18,7 @@
  */
 
 #include <wx/log.h>
-#include <wx/stdpaths.h>                // required on Mac
+#include <wx/stdpaths.h> // required on Mac
 #include <kiplatform/environment.h>
 
 #include <algorithm>
@@ -69,7 +69,7 @@ void PROJECT::elemsClear()
 {
     // careful here, this should work, but the virtual destructor may not
     // be in the same link image as PROJECT.
-    for( unsigned i = 0;  i < m_elems.size();  ++i )
+    for( unsigned i = 0; i < m_elems.size(); ++i )
     {
         SetElem( static_cast<PROJECT::ELEM>( i ), nullptr );
     }
@@ -181,12 +181,12 @@ bool PROJECT::TextVarResolver( wxString* aToken ) const
     if( !m_projectFile )
         return false;
 
-    if( aToken->IsSameAs( wxT( "PROJECTNAME" ) )  )
+    if( aToken->IsSameAs( wxT( "PROJECTNAME" ) ) )
     {
         *aToken = GetProjectName();
         return true;
     }
-    else if( aToken->IsSameAs( wxT( "CURRENT_DATE" ) )  )
+    else if( aToken->IsSameAs( wxT( "CURRENT_DATE" ) ) )
     {
         *aToken = TITLE_BLOCK::GetCurrentDate();
         return true;
@@ -253,10 +253,10 @@ void PROJECT::setProjectFullName( const wxString& aFullPathAndName )
     if( m_project_name.GetFullPath() != candidate_path.GetFullPath() )
     {
         ReleaseGitCommon();
-        Clear();            // clear the data when the project changes.
+        Clear(); // clear the data when the project changes.
 
-        wxLogTrace( tracePathsAndFiles, "%s: old:'%s' new:'%s'", __func__,
-                    TO_UTF8( GetProjectFullName() ), TO_UTF8( aFullPathAndName ) );
+        wxLogTrace( tracePathsAndFiles, "%s: old:'%s' new:'%s'", __func__, TO_UTF8( GetProjectFullName() ),
+                    TO_UTF8( aFullPathAndName ) );
 
         m_project_name = aFullPathAndName;
 
@@ -337,9 +337,7 @@ void PROJECT::PinLibrary( const wxString& aLibrary, enum LIB_TYPE_T aLibType )
         pinnedLibsFile = &m_projectFile->m_PinnedDesignBlockLibs;
         pinnedLibsCfg = &cfg->m_Session.pinned_design_block_libs;
         break;
-    default:
-        wxFAIL_MSG( "Cannot pin library: invalid library type" );
-        return;
+    default: wxFAIL_MSG( "Cannot pin library: invalid library type" ); return;
     }
 
     if( !alg::contains( *pinnedLibsFile, aLibrary ) )
@@ -374,9 +372,7 @@ void PROJECT::UnpinLibrary( const wxString& aLibrary, enum LIB_TYPE_T aLibType )
         pinnedLibsFile = &m_projectFile->m_PinnedDesignBlockLibs;
         pinnedLibsCfg = &cfg->m_Session.pinned_design_block_libs;
         break;
-    default:
-        wxFAIL_MSG( "Cannot unpin library: invalid library type" );
-        return;
+    default: wxFAIL_MSG( "Cannot unpin library: invalid library type" ); return;
     }
 
     std::erase( *pinnedLibsFile, aLibrary );
@@ -389,8 +385,8 @@ void PROJECT::UnpinLibrary( const wxString& aLibrary, enum LIB_TYPE_T aLibType )
 
 const wxString PROJECT::libTableName( const wxString& aLibTableName ) const
 {
-    wxFileName  fn = GetProjectFullName();
-    wxString    path = fn.GetPath();
+    wxFileName fn = GetProjectFullName();
+    wxString   path = fn.GetPath();
 
     // if there's no path to the project name, or the name as a whole is bogus or its not
     // write-able then use a template file.
@@ -421,7 +417,7 @@ const wxString PROJECT::libTableName( const wxString& aLibTableName ) const
          */
         fn.SetName( wxS( "prj-" ) + aLibTableName );
     }
-    else    // normal path.
+    else // normal path.
     {
         fn.SetName( aLibTableName );
     }
@@ -454,7 +450,7 @@ void PROJECT::SetRString( RSTRING_T aIndex, const wxString& aString )
     if( ndx < m_rstrings.size() )
         m_rstrings[ndx] = aString;
     else
-        wxASSERT( 0 );      // bad index
+        wxASSERT( 0 ); // bad index
 }
 
 
@@ -470,7 +466,7 @@ const wxString& PROJECT::GetRString( RSTRING_T aIndex )
     {
         static wxString no_cookie_for_you;
 
-        wxASSERT( 0 );      // bad index
+        wxASSERT( 0 ); // bad index
 
         return no_cookie_for_you;
     }
@@ -493,7 +489,7 @@ void PROJECT::SetElem( PROJECT::ELEM aIndex, _ELEM* aElem )
     // This is virtual, so implement it out of line
     if( static_cast<unsigned>( aIndex ) < m_elems.size() )
     {
-        delete m_elems[static_cast<unsigned>(aIndex)];
+        delete m_elems[static_cast<unsigned>( aIndex )];
         m_elems[static_cast<unsigned>( aIndex )] = aElem;
     }
 }
@@ -529,13 +525,12 @@ DESIGN_BLOCK_LIBRARY_ADAPTER* PROJECT::DesignBlockLibs()
 {
     std::scoped_lock lock( m_designBlockLibsMutex );
 
-    LIBRARY_MANAGER& mgr = Pgm().GetLibraryManager();
+    LIBRARY_MANAGER&                        mgr = Pgm().GetLibraryManager();
     std::optional<LIBRARY_MANAGER_ADAPTER*> adapter = mgr.Adapter( LIBRARY_TABLE_TYPE::DESIGN_BLOCK );
 
     if( !adapter )
     {
-        mgr.RegisterAdapter( LIBRARY_TABLE_TYPE::DESIGN_BLOCK,
-                             std::make_unique<DESIGN_BLOCK_LIBRARY_ADAPTER>( mgr ) );
+        mgr.RegisterAdapter( LIBRARY_TABLE_TYPE::DESIGN_BLOCK, std::make_unique<DESIGN_BLOCK_LIBRARY_ADAPTER>( mgr ) );
 
         std::optional<LIBRARY_MANAGER_ADAPTER*> created = mgr.Adapter( LIBRARY_TABLE_TYPE::DESIGN_BLOCK );
         wxCHECK( created && ( *created )->Type() == LIBRARY_TABLE_TYPE::DESIGN_BLOCK, nullptr );
@@ -570,8 +565,8 @@ void PROJECT::SaveToHistory( const wxString& aProjectPath, std::vector<HISTORY_F
     wxFileName requestedDir = wxFileName::DirName( aProjectPath );
     // wxPATH_NORM_ALL is now deprecated.
     // So define a similar option
-    int norm_opt = wxPATH_NORM_ENV_VARS|wxPATH_NORM_DOTS|wxPATH_NORM_TILDE|wxPATH_NORM_ABSOLUTE
-                   |wxPATH_NORM_LONG|wxPATH_NORM_SHORTCUT;
+    int norm_opt = wxPATH_NORM_ENV_VARS | wxPATH_NORM_DOTS | wxPATH_NORM_TILDE | wxPATH_NORM_ABSOLUTE | wxPATH_NORM_LONG
+                   | wxPATH_NORM_SHORTCUT;
 
     if( !projectFn.Normalize( norm_opt ) || !requestedDir.Normalize( norm_opt ) )
         return;

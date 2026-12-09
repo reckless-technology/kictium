@@ -48,13 +48,11 @@ public:
      * @param aIcon is the icon to render next to the cell's value.
      * @param aPreferredIconSize is the preferred icon size.
      */
-    GRID_CELL_ICON_TEXT_RENDERER( const wxBitmapBundle& aIcon,
-                                  wxSize aPreferredIconSize = wxDefaultSize );
+    GRID_CELL_ICON_TEXT_RENDERER( const wxBitmapBundle& aIcon, wxSize aPreferredIconSize = wxDefaultSize );
 
-    void Draw( wxGrid& aGrid, wxGridCellAttr& aAttr, wxDC& aDC,
-               const wxRect& aRect, int aRow, int aCol, bool isSelected ) override;
-    wxSize GetBestSize( wxGrid & grid, wxGridCellAttr & attr, wxDC & dc, int row,
-                        int col ) override;
+    void   Draw( wxGrid& aGrid, wxGridCellAttr& aAttr, wxDC& aDC, const wxRect& aRect, int aRow, int aCol,
+                 bool isSelected ) override;
+    wxSize GetBestSize( wxGrid& grid, wxGridCellAttr& attr, wxDC& dc, int row, int col ) override;
 
 private:
     std::vector<BITMAPS> m_icons;
@@ -62,7 +60,7 @@ private:
 
     // For single-icon mode
     wxBitmapBundle m_icon;
-    wxSize m_iconSize;
+    wxSize         m_iconSize;
 };
 
 //---- Grid helpers: custom wxGridCellRenderer that renders just an icon ----------------
@@ -74,10 +72,9 @@ class KICOMMON_API GRID_CELL_ICON_RENDERER : public wxGridCellRenderer
 public:
     GRID_CELL_ICON_RENDERER( const wxBitmapBundle& aIcon );
 
-    void Draw( wxGrid& aGrid, wxGridCellAttr& aAttr, wxDC& aDC,
-               const wxRect& aRect, int aRow, int aCol, bool isSelected ) override;
-    wxSize GetBestSize( wxGrid & grid, wxGridCellAttr & attr, wxDC & dc, int row,
-                        int col ) override;
+    void                Draw( wxGrid& aGrid, wxGridCellAttr& aAttr, wxDC& aDC, const wxRect& aRect, int aRow, int aCol,
+                              bool isSelected ) override;
+    wxSize              GetBestSize( wxGrid& grid, wxGridCellAttr& attr, wxDC& dc, int row, int col ) override;
     wxGridCellRenderer* Clone() const override;
 
 private:
@@ -93,17 +90,15 @@ class KICOMMON_API GRID_CELL_STATUS_ICON_RENDERER : public wxGridCellRenderer
 public:
     GRID_CELL_STATUS_ICON_RENDERER( int aStatus );
 
-    void Draw( wxGrid& aGrid, wxGridCellAttr& aAttr, wxDC& aDC,
-               const wxRect& aRect, int aRow, int aCol, bool isSelected ) override;
-    wxSize GetBestSize( wxGrid & grid, wxGridCellAttr & attr, wxDC & dc, int row,
-                        int col ) override;
+    void                Draw( wxGrid& aGrid, wxGridCellAttr& aAttr, wxDC& aDC, const wxRect& aRect, int aRow, int aCol,
+                              bool isSelected ) override;
+    wxSize              GetBestSize( wxGrid& grid, wxGridCellAttr& attr, wxDC& dc, int row, int col ) override;
     wxGridCellRenderer* Clone() const override;
 
 private:
     int            m_status;
     wxBitmapBundle m_bitmap;
 };
-
 
 
 //---- Grid helpers: custom wxGridCellEditor ------------------------------------------
@@ -116,14 +111,14 @@ public:
     GRID_CELL_ICON_TEXT_POPUP( const std::vector<BITMAPS>& icons, const wxArrayString& names );
 
     wxGridCellEditor* Clone() const override;
-    void Create( wxWindow* aParent, wxWindowID aId, wxEvtHandler* aEventHandler ) override;
+    void              Create( wxWindow* aParent, wxWindowID aId, wxEvtHandler* aEventHandler ) override;
 
     wxString GetValue() const override;
 
     void SetSize( const wxRect& aRect ) override;
 
     void BeginEdit( int aRow, int aCol, wxGrid* aGrid ) override;
-    bool EndEdit( int , int , const wxGrid* , const wxString& , wxString *aNewVal ) override;
+    bool EndEdit( int, int, const wxGrid*, const wxString&, wxString* aNewVal ) override;
     void ApplyEdit( int aRow, int aCol, wxGrid* aGrid ) override;
     void Reset() override;
 
@@ -138,4 +133,4 @@ protected:
 };
 
 
-#endif  // GRID_ICON_TEXT_HELPERS_H
+#endif // GRID_ICON_TEXT_HELPERS_H

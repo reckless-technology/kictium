@@ -46,7 +46,7 @@ BOOST_AUTO_TEST_CASE( EscapedVectorMembersMatchScalarConnections )
 BOOST_AUTO_TEST_CASE( EscapedGroupMembersMatchScalarConnections )
 {
     CONNECTION_GRAPH graph;
-    SCH_CONNECTION bus( &graph );
+    SCH_CONNECTION   bus( &graph );
     bus.ConfigureFromLabel( wxS( "{ {slash}IRQ1 {slash}IRQ2 }" ) );
     BOOST_REQUIRE_EQUAL( bus.Members().size(), 2 );
 
@@ -225,18 +225,17 @@ BOOST_AUTO_TEST_CASE( ForEachBusMemberExpandsVectorWithSpacesInGroup )
     // would fail recursive parsing because the quotes were stripped without preserving
     // space escaping.
     std::vector<wxString> expandedMembers;
-    auto collector = [&expandedMembers]( const wxString& member )
-                     {
-                         expandedMembers.push_back( member );
-                     };
+    auto                  collector = [&expandedMembers]( const wxString& member )
+    {
+        expandedMembers.push_back( member );
+    };
 
     // Quoted vector member inside a bus group
     NET_SETTINGS::ForEachBusMember( wxS( "BUS{\"Data Bus\"[1..2] PLAIN}" ), collector );
 
     std::vector<wxString> expected = { wxS( "Data Bus1" ), wxS( "Data Bus2" ), wxS( "PLAIN" ) };
 
-    BOOST_CHECK_EQUAL_COLLECTIONS( expandedMembers.begin(), expandedMembers.end(),
-                                   expected.begin(), expected.end() );
+    BOOST_CHECK_EQUAL_COLLECTIONS( expandedMembers.begin(), expandedMembers.end(), expected.begin(), expected.end() );
 }
 
 
@@ -244,17 +243,16 @@ BOOST_AUTO_TEST_CASE( ForEachBusMemberExpandsEscapedVectorInGroup )
 {
     // Test backslash-escaped vector member inside a bus group
     std::vector<wxString> expandedMembers;
-    auto collector = [&expandedMembers]( const wxString& member )
-                     {
-                         expandedMembers.push_back( member );
-                     };
+    auto                  collector = [&expandedMembers]( const wxString& member )
+    {
+        expandedMembers.push_back( member );
+    };
 
     NET_SETTINGS::ForEachBusMember( wxS( "BUS{Data\\ Bus[1..2] PLAIN}" ), collector );
 
     std::vector<wxString> expected = { wxS( "Data Bus1" ), wxS( "Data Bus2" ), wxS( "PLAIN" ) };
 
-    BOOST_CHECK_EQUAL_COLLECTIONS( expandedMembers.begin(), expandedMembers.end(),
-                                   expected.begin(), expected.end() );
+    BOOST_CHECK_EQUAL_COLLECTIONS( expandedMembers.begin(), expandedMembers.end(), expected.begin(), expected.end() );
 }
 
 
@@ -268,8 +266,7 @@ BOOST_AUTO_TEST_CASE( ParsesOverbarInVectorBusPrefix )
     BOOST_CHECK( NET_SETTINGS::ParseBusVector( wxS( "bus_~{label}[0..2]" ), &name, &members ) );
     BOOST_CHECK_EQUAL( name, wxS( "bus_~{label}" ) );
 
-    std::vector<wxString> expected = { wxS( "bus_~{label}0" ), wxS( "bus_~{label}1" ),
-                                       wxS( "bus_~{label}2" ) };
+    std::vector<wxString> expected = { wxS( "bus_~{label}0" ), wxS( "bus_~{label}1" ), wxS( "bus_~{label}2" ) };
 
     BOOST_CHECK_EQUAL_COLLECTIONS( members.begin(), members.end(), expected.begin(), expected.end() );
 }
@@ -284,8 +281,7 @@ BOOST_AUTO_TEST_CASE( ParsesSuperscriptInVectorBusPrefix )
     BOOST_CHECK( NET_SETTINGS::ParseBusVector( wxS( "bus_^{label}[0..2]" ), &name, &members ) );
     BOOST_CHECK_EQUAL( name, wxS( "bus_^{label}" ) );
 
-    std::vector<wxString> expected = { wxS( "bus_^{label}0" ), wxS( "bus_^{label}1" ),
-                                       wxS( "bus_^{label}2" ) };
+    std::vector<wxString> expected = { wxS( "bus_^{label}0" ), wxS( "bus_^{label}1" ), wxS( "bus_^{label}2" ) };
 
     BOOST_CHECK_EQUAL_COLLECTIONS( members.begin(), members.end(), expected.begin(), expected.end() );
 }
@@ -300,8 +296,7 @@ BOOST_AUTO_TEST_CASE( ParsesSubscriptInVectorBusPrefix )
     BOOST_CHECK( NET_SETTINGS::ParseBusVector( wxS( "bus__{label}[0..2]" ), &name, &members ) );
     BOOST_CHECK_EQUAL( name, wxS( "bus__{label}" ) );
 
-    std::vector<wxString> expected = { wxS( "bus__{label}0" ), wxS( "bus__{label}1" ),
-                                       wxS( "bus__{label}2" ) };
+    std::vector<wxString> expected = { wxS( "bus__{label}0" ), wxS( "bus__{label}1" ), wxS( "bus__{label}2" ) };
 
     BOOST_CHECK_EQUAL_COLLECTIONS( members.begin(), members.end(), expected.begin(), expected.end() );
 }
@@ -364,8 +359,7 @@ BOOST_AUTO_TEST_CASE( ParsesOverbarMembersInBusGroup )
     BOOST_CHECK( NET_SETTINGS::ParseBusGroup( wxS( "MEM{~{CAS} ~{RAS} ~{WE} A[2..0]}" ), &name, &members ) );
     BOOST_CHECK_EQUAL( name, wxS( "MEM" ) );
 
-    std::vector<wxString> expected = { wxS( "~{CAS}" ), wxS( "~{RAS}" ), wxS( "~{WE}" ),
-                                       wxS( "A[2..0]" ) };
+    std::vector<wxString> expected = { wxS( "~{CAS}" ), wxS( "~{RAS}" ), wxS( "~{WE}" ), wxS( "A[2..0]" ) };
 
     BOOST_CHECK_EQUAL_COLLECTIONS( members.begin(), members.end(), expected.begin(), expected.end() );
 }
@@ -376,18 +370,16 @@ BOOST_AUTO_TEST_CASE( ForEachBusMemberExpandsOverbarMembersInGroup )
     // Verify that overbar group bus members are passed through as net names to the callback,
     // and that subscript vector members are still correctly expanded.
     std::vector<wxString> expandedMembers;
-    auto collector = [&expandedMembers]( const wxString& member )
-                     {
-                         expandedMembers.push_back( member );
-                     };
+    auto                  collector = [&expandedMembers]( const wxString& member )
+    {
+        expandedMembers.push_back( member );
+    };
 
     NET_SETTINGS::ForEachBusMember( wxS( "MEM{~{CAS} ~{RAS} A[0..1]}" ), collector );
 
-    std::vector<wxString> expected = { wxS( "~{CAS}" ), wxS( "~{RAS}" ),
-                                       wxS( "A0" ), wxS( "A1" ) };
+    std::vector<wxString> expected = { wxS( "~{CAS}" ), wxS( "~{RAS}" ), wxS( "A0" ), wxS( "A1" ) };
 
-    BOOST_CHECK_EQUAL_COLLECTIONS( expandedMembers.begin(), expandedMembers.end(),
-                                   expected.begin(), expected.end() );
+    BOOST_CHECK_EQUAL_COLLECTIONS( expandedMembers.begin(), expandedMembers.end(), expected.begin(), expected.end() );
 }
 
 
@@ -428,17 +420,16 @@ BOOST_AUTO_TEST_CASE( ForEachBusMemberExpandsSuperscriptGroupBus )
     // End-to-end test for issue #23615. ForEachBusMember on I^{2}C{SDA SCL}
     // must produce I^{2}C.SDA and I^{2}C.SCL as member names (with formatting).
     std::vector<wxString> expandedMembers;
-    auto collector = [&expandedMembers]( const wxString& member )
-                     {
-                         expandedMembers.push_back( member );
-                     };
+    auto                  collector = [&expandedMembers]( const wxString& member )
+    {
+        expandedMembers.push_back( member );
+    };
 
     NET_SETTINGS::ForEachBusMember( wxS( "I^{2}C{SDA SCL}" ), collector );
 
     std::vector<wxString> expected = { wxS( "SDA" ), wxS( "SCL" ) };
 
-    BOOST_CHECK_EQUAL_COLLECTIONS( expandedMembers.begin(), expandedMembers.end(),
-                                   expected.begin(), expected.end() );
+    BOOST_CHECK_EQUAL_COLLECTIONS( expandedMembers.begin(), expandedMembers.end(), expected.begin(), expected.end() );
 }
 
 
@@ -447,20 +438,16 @@ BOOST_AUTO_TEST_CASE( PrintBusForUIUnescapesBackslashSpaces )
     // Test that PrintBusForUI converts backslash-escaped spaces to regular spaces (issue #22872)
 
     // Simple case with backslash-escaped space
-    BOOST_CHECK_EQUAL( SCH_CONNECTION::PrintBusForUI( wxS( "net\\ name" ) ),
-                       wxS( "net name" ) );
+    BOOST_CHECK_EQUAL( SCH_CONNECTION::PrintBusForUI( wxS( "net\\ name" ) ), wxS( "net name" ) );
 
     // Bus group member with escaped space in prefix
-    BOOST_CHECK_EQUAL( SCH_CONNECTION::PrintBusForUI( wxS( "bus\\ name.net\\ 1" ) ),
-                       wxS( "bus name.net 1" ) );
+    BOOST_CHECK_EQUAL( SCH_CONNECTION::PrintBusForUI( wxS( "bus\\ name.net\\ 1" ) ), wxS( "bus name.net 1" ) );
 
     // Multiple escaped spaces
-    BOOST_CHECK_EQUAL( SCH_CONNECTION::PrintBusForUI( wxS( "my\\ net\\ name" ) ),
-                       wxS( "my net name" ) );
+    BOOST_CHECK_EQUAL( SCH_CONNECTION::PrintBusForUI( wxS( "my\\ net\\ name" ) ), wxS( "my net name" ) );
 
     // No escaped spaces (should pass through unchanged)
-    BOOST_CHECK_EQUAL( SCH_CONNECTION::PrintBusForUI( wxS( "simple_net" ) ),
-                       wxS( "simple_net" ) );
+    BOOST_CHECK_EQUAL( SCH_CONNECTION::PrintBusForUI( wxS( "simple_net" ) ), wxS( "simple_net" ) );
 }
 
 

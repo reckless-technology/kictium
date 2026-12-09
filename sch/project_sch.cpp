@@ -27,13 +27,13 @@
 #include <libraries/legacy_symbol_library.h>
 #include <libraries/symbol_library_adapter.h>
 
-std::mutex        PROJECT_SCH::s_libAdapterMutex;
+std::mutex PROJECT_SCH::s_libAdapterMutex;
 
 // non-member so it can be moved easily, and kept REALLY private.
 // Do NOT Clear() in here.
 static void add_search_paths( SEARCH_STACK* aDst, const SEARCH_STACK& aSrc, int aIndex )
 {
-    for( unsigned i=0; i<aSrc.GetCount();  ++i )
+    for( unsigned i = 0; i < aSrc.GetCount(); ++i )
         aDst->AddPaths( aSrc[i], aIndex );
 }
 
@@ -55,7 +55,7 @@ SEARCH_STACK* PROJECT_SCH::SchSearchS( PROJECT* aProject )
         ss->AddPaths( aProject->GetProjectDirectory() );
 
         // next add the paths found in *.pro, variable "LibDir"
-        wxString        libDir;
+        wxString libDir;
 
         try
         {
@@ -67,15 +67,15 @@ SEARCH_STACK* PROJECT_SCH::SchSearchS( PROJECT* aProject )
 
         if( !!libDir )
         {
-            wxArrayString   paths;
+            wxArrayString paths;
 
             SEARCH_STACK::Split( &paths, libDir );
 
-            for( unsigned i =0; i<paths.GetCount();  ++i )
+            for( unsigned i = 0; i < paths.GetCount(); ++i )
             {
                 wxString path = aProject->AbsolutePath( paths[i] );
 
-                ss->AddPaths( path );     // at the end
+                ss->AddPaths( path ); // at the end
             }
         }
 
@@ -106,8 +106,8 @@ LEGACY_SYMBOL_LIBS* PROJECT_SCH::LegacySchLibs( PROJECT* aProject )
         }
         catch( const PARSE_ERROR& pe )
         {
-            wxString    lib_list = UTF8( pe.inputLine );
-            wxWindow*   parent = Pgm().App().GetTopWindow();
+            wxString  lib_list = UTF8( pe.inputLine );
+            wxWindow* parent = Pgm().App().GetTopWindow();
 
             // parent of this dialog cannot be NULL since that breaks the Kiway() chain.
             HTML_MESSAGE_BOX dlg( parent, _( "Not Found" ) );
@@ -134,13 +134,12 @@ SYMBOL_LIBRARY_ADAPTER* PROJECT_SCH::SymbolLibAdapter( PROJECT* aProject [[maybe
 {
     std::scoped_lock lock( s_libAdapterMutex );
 
-    LIBRARY_MANAGER& mgr = Pgm().GetLibraryManager();
+    LIBRARY_MANAGER&                        mgr = Pgm().GetLibraryManager();
     std::optional<LIBRARY_MANAGER_ADAPTER*> adapter = mgr.Adapter( LIBRARY_TABLE_TYPE::SYMBOL );
 
     if( !adapter )
     {
-        mgr.RegisterAdapter( LIBRARY_TABLE_TYPE::SYMBOL,
-                             std::make_unique<SYMBOL_LIBRARY_ADAPTER>( mgr ) );
+        mgr.RegisterAdapter( LIBRARY_TABLE_TYPE::SYMBOL, std::make_unique<SYMBOL_LIBRARY_ADAPTER>( mgr ) );
 
         std::optional<LIBRARY_MANAGER_ADAPTER*> created = mgr.Adapter( LIBRARY_TABLE_TYPE::SYMBOL );
         wxCHECK( created && ( *created )->Type() == LIBRARY_TABLE_TYPE::SYMBOL, nullptr );

@@ -56,11 +56,10 @@ BOOST_AUTO_TEST_CASE( RuleAreaDoesNotCauseSilkOrMaskViolationsIssue24177 )
     BOOST_REQUIRE_EQUAL( board->Zones().size(), 1u );
     BOOST_REQUIRE( board->Zones().front()->GetIsRuleArea() );
 
-    const auto isSilk =
-            []( const BOARD_ITEM* aItem )
-            {
-                return aItem->Type() == PCB_SHAPE_T && aItem->GetLayer() == F_SilkS;
-            };
+    const auto isSilk = []( const BOARD_ITEM* aItem )
+    {
+        return aItem->Type() == PCB_SHAPE_T && aItem->GetLayer() == F_SilkS;
+    };
 
     BOOST_REQUIRE( std::any_of( board->Drawings().begin(), board->Drawings().end(), isSilk ) );
 
@@ -76,15 +75,15 @@ BOOST_AUTO_TEST_CASE( RuleAreaDoesNotCauseSilkOrMaskViolationsIssue24177 )
     for( int code = 0; code < DRCE_LAST; ++code )
         bds.m_DRCSeverities[code] = SEVERITY::RPT_SEVERITY_IGNORE;
 
-    bds.m_DRCSeverities[DRCE_SILK_CLEARANCE]      = SEVERITY::RPT_SEVERITY_ERROR;
+    bds.m_DRCSeverities[DRCE_SILK_CLEARANCE] = SEVERITY::RPT_SEVERITY_ERROR;
     bds.m_DRCSeverities[DRCE_SILK_MASK_CLEARANCE] = SEVERITY::RPT_SEVERITY_ERROR;
     bds.m_DRCSeverities[DRCE_SILK_EDGE_CLEARANCE] = SEVERITY::RPT_SEVERITY_ERROR;
-    bds.m_DRCSeverities[DRCE_SOLDERMASK_BRIDGE]   = SEVERITY::RPT_SEVERITY_ERROR;
+    bds.m_DRCSeverities[DRCE_SOLDERMASK_BRIDGE] = SEVERITY::RPT_SEVERITY_ERROR;
 
-    int silkClearance     = 0;
+    int silkClearance = 0;
     int silkMaskClearance = 0;
     int silkEdgeClearance = 0;
-    int solderMaskBridge  = 0;
+    int solderMaskBridge = 0;
 
     bds.m_DRCEngine->SetViolationHandler(
             [&]( const std::shared_ptr<DRC_ITEM>& aItem, const VECTOR2I& /*aPos*/, int /*aLayer*/,
@@ -92,11 +91,11 @@ BOOST_AUTO_TEST_CASE( RuleAreaDoesNotCauseSilkOrMaskViolationsIssue24177 )
             {
                 switch( aItem->GetErrorCode() )
                 {
-                case DRCE_SILK_CLEARANCE:      ++silkClearance;     break;
+                case DRCE_SILK_CLEARANCE: ++silkClearance; break;
                 case DRCE_SILK_MASK_CLEARANCE: ++silkMaskClearance; break;
                 case DRCE_SILK_EDGE_CLEARANCE: ++silkEdgeClearance; break;
-                case DRCE_SOLDERMASK_BRIDGE:   ++solderMaskBridge;  break;
-                default:                                            break;
+                case DRCE_SOLDERMASK_BRIDGE: ++solderMaskBridge; break;
+                default: break;
                 }
             } );
 

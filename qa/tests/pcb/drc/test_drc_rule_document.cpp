@@ -159,7 +159,8 @@ BOOST_AUTO_TEST_CASE( AMergedRuleIsWrittenBackAsOneRule )
     BOOST_CHECK_EQUAL( countOf( text, wxS( "merged" ) ), 1 );
     BOOST_CHECK_MESSAGE( text.Contains( wxS( "(constraint clearance (min 0.3mm))" ) )
                                  && text.Contains( wxS( "(constraint hole_size (min 0.25mm))" ) ),
-                         "the merged rule lost a constraint:\n" << text );
+                         "the merged rule lost a constraint:\n"
+                                 << text );
 }
 
 
@@ -759,11 +760,11 @@ BOOST_AUTO_TEST_CASE( SplitRuleIsListedOnceOnItsSiblingsPage )
 BOOST_AUTO_TEST_CASE( EveryBoardConstraintWithRulesResolvesToAPage )
 {
     // These are the names PANEL_SETUP_CONSTRAINTS keys its fields by.
-    const std::vector<wxString> governed = { wxS( "min_clearance" ),      wxS( "min_connection" ),
-                                             wxS( "min_track_width" ),    wxS( "min_via_annular_width" ),
-                                             wxS( "min_via_diameter" ),   wxS( "min_through_hole_diameter" ),
-                                             wxS( "min_hole_to_hole" ),   wxS( "min_hole_clearance" ),
-                                             wxS( "min_silk_clearance" ), wxS( "min_text_height" ),
+    const std::vector<wxString> governed = { wxS( "min_clearance" ),       wxS( "min_connection" ),
+                                             wxS( "min_track_width" ),     wxS( "min_via_annular_width" ),
+                                             wxS( "min_via_diameter" ),    wxS( "min_through_hole_diameter" ),
+                                             wxS( "min_hole_to_hole" ),    wxS( "min_hole_clearance" ),
+                                             wxS( "min_silk_clearance" ),  wxS( "min_text_height" ),
                                              wxS( "min_silk_line_width" ), wxS( "min_copper_edge_clearance" ) };
 
     DRC_PANEL_MATCHER matcher;
@@ -774,8 +775,9 @@ BOOST_AUTO_TEST_CASE( EveryBoardConstraintWithRulesResolvesToAPage )
 
         BOOST_CHECK_MESSAGE( PANEL_SETUP_CONSTRAINT_RULES::RulesCanOverride( setting, &constraint ),
                              "no rule constraint governs " << setting.ToStdString() );
-        BOOST_CHECK_MESSAGE( !PANEL_SETUP_CONSTRAINT_RULES::PageTitleFor( matcher.GetHomePanel( constraint ) ).IsEmpty(),
-                             "no page title for " << setting.ToStdString() );
+        BOOST_CHECK_MESSAGE(
+                !PANEL_SETUP_CONSTRAINT_RULES::PageTitleFor( matcher.GetHomePanel( constraint ) ).IsEmpty(),
+                "no page title for " << setting.ToStdString() );
     }
 
     // Max error is a geometry tolerance. The groove width decides which board edge gaps a

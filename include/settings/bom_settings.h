@@ -51,12 +51,11 @@ enum class BOM_FILTER_SCOPE
     ALL
 };
 
-NLOHMANN_JSON_SERIALIZE_ENUM( BOM_FILTER_SCOPE,
-                              {
-                                      { BOM_FILTER_SCOPE::REFERENCE, "reference" },
-                                      { BOM_FILTER_SCOPE::VISIBLE, "visible" },
-                                      { BOM_FILTER_SCOPE::ALL, "all" },
-                              } )
+NLOHMANN_JSON_SERIALIZE_ENUM( BOM_FILTER_SCOPE, {
+                                                        { BOM_FILTER_SCOPE::REFERENCE, "reference" },
+                                                        { BOM_FILTER_SCOPE::VISIBLE, "visible" },
+                                                        { BOM_FILTER_SCOPE::ALL, "all" },
+                                                } )
 
 
 // A complete preset defining a BOM "View" with a list of all the fields to show,

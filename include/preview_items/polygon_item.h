@@ -35,25 +35,24 @@ class VIEW;
 namespace PREVIEW
 {
 
-/**
+    /**
  * A preview item which shows an in-progress polygon, which can be used for zone outlines, etc.
  */
-class POLYGON_ITEM : public SIMPLE_OVERLAY_ITEM
-{
+    class POLYGON_ITEM : public SIMPLE_OVERLAY_ITEM
+    {
+    public:
+        POLYGON_ITEM();
 
-public:
-    POLYGON_ITEM();
+        /// Sets the color of the preview outline
+        void SetLineColor( KIGFX::COLOR4D lineColor );
 
-    /// Sets the color of the preview outline
-    void SetLineColor( KIGFX::COLOR4D lineColor );
+        /// Sets the color of the outline leader line
+        void SetLeaderColor( KIGFX::COLOR4D leaderColor );
 
-    /// Sets the color of the outline leader line
-    void SetLeaderColor( KIGFX::COLOR4D leaderColor );
+        /// Gets the bounding box of the polygon
+        virtual const BOX2I ViewBBox() const override;
 
-    /// Gets the bounding box of the polygon
-    virtual const BOX2I ViewBBox() const override;
-
-    /**
+        /**
      * Set the polygon points
      *
      * @param aLockedInPts - the "fixed points" of the outline
@@ -61,29 +60,29 @@ public:
      *        another point, eg the cursor.
      * @param aLoopPts - the lines from the cursor to the start point.
      */
-    void SetPoints( const SHAPE_LINE_CHAIN& aLockedInPts, const SHAPE_LINE_CHAIN& aLeaderPts,
-                    const SHAPE_LINE_CHAIN& aLoopPts );
+        void SetPoints( const SHAPE_LINE_CHAIN& aLockedInPts, const SHAPE_LINE_CHAIN& aLeaderPts,
+                        const SHAPE_LINE_CHAIN& aLoopPts );
 
-private:
-    /// Draw rectangle and center line onto GAL
-    void drawPreviewShape( KIGFX::VIEW* aView ) const override;
+    private:
+        /// Draw rectangle and center line onto GAL
+        void drawPreviewShape( KIGFX::VIEW* aView ) const override;
 
-    /// complete polyline of locked in, leader and looping points
-    SHAPE_LINE_CHAIN m_lockedChain, m_leaderChain, m_loopChain;
+        /// complete polyline of locked in, leader and looping points
+        SHAPE_LINE_CHAIN m_lockedChain, m_leaderChain, m_loopChain;
 
-    /// polygon fill
-    SHAPE_POLY_SET m_polyfill;
+        /// polygon fill
+        SHAPE_POLY_SET m_polyfill;
 
-    /// the preview outline color
-    KIGFX::COLOR4D m_lineColor;
+        /// the preview outline color
+        KIGFX::COLOR4D m_lineColor;
 
-    /// the preview leader line color
-    KIGFX::COLOR4D m_leaderColor;
+        /// the preview leader line color
+        KIGFX::COLOR4D m_leaderColor;
 
-    static const double POLY_LINE_WIDTH;
-};
+        static const double POLY_LINE_WIDTH;
+    };
 
-} // PREVIEW
-} // KIGFX
+} // namespace PREVIEW
+} // namespace KIGFX
 
 #endif // PREVIEW_POLYGON_ITEM__H_

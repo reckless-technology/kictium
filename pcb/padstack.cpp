@@ -58,15 +58,15 @@ PADSTACK::PADSTACK( BOARD_ITEM* aParent ) :
 
     m_drill.shape = PAD_DRILL_SHAPE::CIRCLE;
     m_drill.start = F_Cu;
-    m_drill.end   = B_Cu;
+    m_drill.end = B_Cu;
 
     m_secondaryDrill.shape = PAD_DRILL_SHAPE::UNDEFINED;
     m_secondaryDrill.start = UNDEFINED_LAYER;
-    m_secondaryDrill.end   = UNDEFINED_LAYER;
+    m_secondaryDrill.end = UNDEFINED_LAYER;
 
     m_tertiaryDrill.shape = PAD_DRILL_SHAPE::UNDEFINED;
     m_tertiaryDrill.start = UNDEFINED_LAYER;
-    m_tertiaryDrill.end   = UNDEFINED_LAYER;
+    m_tertiaryDrill.end = UNDEFINED_LAYER;
 }
 
 
@@ -76,34 +76,34 @@ PADSTACK::PADSTACK( const PADSTACK& aOther )
     *this = aOther;
 
     ForEachUniqueLayer(
-        [&]( PCB_LAYER_ID aLayer )
-        {
-            for( std::shared_ptr<PCB_SHAPE>& shape : CopperLayer( aLayer ).custom_shapes )
-                shape->SetParent( m_parent );
-        } );
+            [&]( PCB_LAYER_ID aLayer )
+            {
+                for( std::shared_ptr<PCB_SHAPE>& shape : CopperLayer( aLayer ).custom_shapes )
+                    shape->SetParent( m_parent );
+            } );
 }
 
 
-PADSTACK& PADSTACK::operator=( const PADSTACK &aOther )
+PADSTACK& PADSTACK::operator=( const PADSTACK& aOther )
 {
     // NOTE: m_parent is not copied from operator=, because this operator is commonly used to
     // update the padstack properties, and such an update must not change the parent PAD to point to
     // the parent of some different padstack.
 
-    m_mode                  = aOther.m_mode;
-    m_layerSet              = aOther.m_layerSet;
+    m_mode = aOther.m_mode;
+    m_layerSet = aOther.m_layerSet;
     SetCustomName( aOther.CustomName() );
-    m_orientation           = aOther.m_orientation;
-    m_copperProps           = aOther.m_copperProps;
-    m_frontMaskProps        = aOther.m_frontMaskProps;
-    m_backMaskProps         = aOther.m_backMaskProps;
-    m_unconnectedLayerMode  = aOther.m_unconnectedLayerMode;
+    m_orientation = aOther.m_orientation;
+    m_copperProps = aOther.m_copperProps;
+    m_frontMaskProps = aOther.m_frontMaskProps;
+    m_backMaskProps = aOther.m_backMaskProps;
+    m_unconnectedLayerMode = aOther.m_unconnectedLayerMode;
     m_customShapeInZoneMode = aOther.m_customShapeInZoneMode;
-    m_drill                 = aOther.m_drill;
-    m_secondaryDrill        = aOther.m_secondaryDrill;
-    m_tertiaryDrill         = aOther.m_tertiaryDrill;
-    m_frontPostMachining    = aOther.m_frontPostMachining;
-    m_backPostMachining     = aOther.m_backPostMachining;
+    m_drill = aOther.m_drill;
+    m_secondaryDrill = aOther.m_secondaryDrill;
+    m_tertiaryDrill = aOther.m_tertiaryDrill;
+    m_frontPostMachining = aOther.m_frontPostMachining;
+    m_backPostMachining = aOther.m_backPostMachining;
 
     // Data consistency enforcement logic that used to live in the pad properties dialog.
     // While it might be tempting to put these in the individual property setters, there's no
@@ -111,22 +111,22 @@ PADSTACK& PADSTACK::operator=( const PADSTACK &aOther )
     // between multiple properties.
 
     ForEachUniqueLayer(
-        [&]( PCB_LAYER_ID aLayer )
-        {
-            PAD_SHAPE shape = Shape( aLayer );
+            [&]( PCB_LAYER_ID aLayer )
+            {
+                PAD_SHAPE shape = Shape( aLayer );
 
-            // Make sure leftover primitives don't stick around
-            ClearPrimitives( aLayer );
+                // Make sure leftover primitives don't stick around
+                ClearPrimitives( aLayer );
 
-            // For custom pad shape, duplicate primitives of the pad to copy
-            if( shape == PAD_SHAPE::CUSTOM )
-                ReplacePrimitives( aOther.Primitives( aLayer ), aLayer );
+                // For custom pad shape, duplicate primitives of the pad to copy
+                if( shape == PAD_SHAPE::CUSTOM )
+                    ReplacePrimitives( aOther.Primitives( aLayer ), aLayer );
 
-            // rounded rect pads with radius ratio = 0 are in fact rect pads.
-            // So set the right shape (and perhaps issues with a radius = 0)
-            if( shape == PAD_SHAPE::ROUNDRECT && RoundRectRadiusRatio( aLayer ) == 0.0 )
-                SetShape( PAD_SHAPE::RECTANGLE, aLayer );
-        } );
+                // rounded rect pads with radius ratio = 0 are in fact rect pads.
+                // So set the right shape (and perhaps issues with a radius = 0)
+                if( shape == PAD_SHAPE::ROUNDRECT && RoundRectRadiusRatio( aLayer ) == 0.0 )
+                    SetShape( PAD_SHAPE::RECTANGLE, aLayer );
+            } );
 
     return *this;
 }
@@ -150,28 +150,28 @@ bool PADSTACK::operator==( const PADSTACK& aOther ) const
         return false;
     }
 
-    if(  m_orientation != aOther.m_orientation )
+    if( m_orientation != aOther.m_orientation )
         return false;
 
-    if(  m_frontMaskProps != aOther.m_frontMaskProps )
+    if( m_frontMaskProps != aOther.m_frontMaskProps )
         return false;
 
-    if(  m_backMaskProps != aOther.m_backMaskProps )
+    if( m_backMaskProps != aOther.m_backMaskProps )
         return false;
 
-    if(  m_unconnectedLayerMode != aOther.m_unconnectedLayerMode )
+    if( m_unconnectedLayerMode != aOther.m_unconnectedLayerMode )
         return false;
 
-    if(  m_customShapeInZoneMode != aOther.m_customShapeInZoneMode )
+    if( m_customShapeInZoneMode != aOther.m_customShapeInZoneMode )
         return false;
 
-    if(  m_drill != aOther.m_drill )
+    if( m_drill != aOther.m_drill )
         return false;
 
-    if(  m_secondaryDrill != aOther.m_secondaryDrill )
+    if( m_secondaryDrill != aOther.m_secondaryDrill )
         return false;
 
-    if(  m_tertiaryDrill != aOther.m_tertiaryDrill )
+    if( m_tertiaryDrill != aOther.m_tertiaryDrill )
         return false;
 
     if( m_frontPostMachining != aOther.m_frontPostMachining )
@@ -250,9 +250,8 @@ bool PADSTACK::Deserialize( const kiapi::board::types::PadStack& padstack )
 {
     using namespace kiapi::board::types;
 
-    auto unpackOptional = []<typename ProtoEnum>( const ProtoEnum&     aProto,
-                                                  std::optional<bool>& aDest, ProtoEnum aTrueValue,
-                                                  ProtoEnum aFalseValue )
+    auto unpackOptional = []<typename ProtoEnum>( const ProtoEnum& aProto, std::optional<bool>& aDest,
+                                                  ProtoEnum aTrueValue, ProtoEnum aFalseValue )
     {
         if( aProto == aTrueValue )
             aDest = true;
@@ -262,8 +261,7 @@ bool PADSTACK::Deserialize( const kiapi::board::types::PadStack& padstack )
             aDest = std::nullopt;
     };
 
-    auto unpackPostMachining = []( const PostMachiningProperties& aProto,
-                                   PADSTACK::POST_MACHINING_PROPS& aDest )
+    auto unpackPostMachining = []( const PostMachiningProperties& aProto, PADSTACK::POST_MACHINING_PROPS& aDest )
     {
         switch( aProto.mode() )
         {
@@ -374,38 +372,37 @@ bool PADSTACK::Deserialize( const kiapi::board::types::PadStack& padstack )
         CopperLayer( ALL_LAYERS ).thermal_spoke_angle = DefaultThermalSpokeAngleForShape( F_Cu );
     }
 
-    SetUnconnectedLayerMode(
-        FromProtoEnum<UNCONNECTED_LAYER_MODE>( padstack.unconnected_layer_removal() ) );
+    SetUnconnectedLayerMode( FromProtoEnum<UNCONNECTED_LAYER_MODE>( padstack.unconnected_layer_removal() ) );
 
-    unpackOptional( padstack.front_outer_layers().solder_mask_mode(),
-                    FrontOuterLayers().has_solder_mask, SMM_MASKED, SMM_UNMASKED );
+    unpackOptional( padstack.front_outer_layers().solder_mask_mode(), FrontOuterLayers().has_solder_mask, SMM_MASKED,
+                    SMM_UNMASKED );
 
-    unpackOptional( padstack.back_outer_layers().solder_mask_mode(),
-                    BackOuterLayers().has_solder_mask, SMM_MASKED, SMM_UNMASKED );
+    unpackOptional( padstack.back_outer_layers().solder_mask_mode(), BackOuterLayers().has_solder_mask, SMM_MASKED,
+                    SMM_UNMASKED );
 
-    unpackOptional( padstack.front_outer_layers().covering_mode(), FrontOuterLayers().has_covering,
-                    VCM_COVERED, VCM_UNCOVERED );
+    unpackOptional( padstack.front_outer_layers().covering_mode(), FrontOuterLayers().has_covering, VCM_COVERED,
+                    VCM_UNCOVERED );
 
-    unpackOptional( padstack.back_outer_layers().covering_mode(), BackOuterLayers().has_covering,
-                    VCM_COVERED, VCM_UNCOVERED );
+    unpackOptional( padstack.back_outer_layers().covering_mode(), BackOuterLayers().has_covering, VCM_COVERED,
+                    VCM_UNCOVERED );
 
-    unpackOptional( padstack.front_outer_layers().plugging_mode(), FrontOuterLayers().has_plugging,
-                    VPM_PLUGGED, VPM_UNPLUGGED );
+    unpackOptional( padstack.front_outer_layers().plugging_mode(), FrontOuterLayers().has_plugging, VPM_PLUGGED,
+                    VPM_UNPLUGGED );
 
-    unpackOptional( padstack.back_outer_layers().plugging_mode(), BackOuterLayers().has_plugging,
-                    VPM_PLUGGED, VPM_UNPLUGGED );
+    unpackOptional( padstack.back_outer_layers().plugging_mode(), BackOuterLayers().has_plugging, VPM_PLUGGED,
+                    VPM_UNPLUGGED );
 
-    unpackOptional( padstack.front_outer_layers().solder_paste_mode(),
-                    FrontOuterLayers().has_solder_paste, SPM_PASTE, SPM_NO_PASTE );
+    unpackOptional( padstack.front_outer_layers().solder_paste_mode(), FrontOuterLayers().has_solder_paste, SPM_PASTE,
+                    SPM_NO_PASTE );
 
-    unpackOptional( padstack.back_outer_layers().solder_paste_mode(),
-                    BackOuterLayers().has_solder_paste, SPM_PASTE, SPM_NO_PASTE );
+    unpackOptional( padstack.back_outer_layers().solder_paste_mode(), BackOuterLayers().has_solder_paste, SPM_PASTE,
+                    SPM_NO_PASTE );
 
     if( padstack.front_outer_layers().has_solder_mask_settings()
         && padstack.front_outer_layers().solder_mask_settings().has_solder_mask_margin() )
     {
         FrontOuterLayers().solder_mask_margin =
-            padstack.front_outer_layers().solder_mask_settings().solder_mask_margin().value_nm();
+                padstack.front_outer_layers().solder_mask_settings().solder_mask_margin().value_nm();
     }
     else
     {
@@ -427,7 +424,7 @@ bool PADSTACK::Deserialize( const kiapi::board::types::PadStack& padstack )
         && padstack.front_outer_layers().solder_paste_settings().has_solder_paste_margin() )
     {
         FrontOuterLayers().solder_paste_margin =
-            padstack.front_outer_layers().solder_paste_settings().solder_paste_margin().value_nm();
+                padstack.front_outer_layers().solder_paste_settings().solder_paste_margin().value_nm();
     }
     else
     {
@@ -438,7 +435,7 @@ bool PADSTACK::Deserialize( const kiapi::board::types::PadStack& padstack )
         && padstack.back_outer_layers().solder_paste_settings().has_solder_paste_margin() )
     {
         BackOuterLayers().solder_paste_margin =
-            padstack.back_outer_layers().solder_paste_settings().solder_paste_margin().value_nm();
+                padstack.back_outer_layers().solder_paste_settings().solder_paste_margin().value_nm();
     }
     else
     {
@@ -449,7 +446,7 @@ bool PADSTACK::Deserialize( const kiapi::board::types::PadStack& padstack )
         && padstack.front_outer_layers().solder_paste_settings().has_solder_paste_margin_ratio() )
     {
         FrontOuterLayers().solder_paste_margin_ratio =
-            padstack.front_outer_layers().solder_paste_settings().solder_paste_margin_ratio().value();
+                padstack.front_outer_layers().solder_paste_settings().solder_paste_margin_ratio().value();
     }
     else
     {
@@ -460,7 +457,7 @@ bool PADSTACK::Deserialize( const kiapi::board::types::PadStack& padstack )
         && padstack.back_outer_layers().solder_paste_settings().has_solder_paste_margin_ratio() )
     {
         BackOuterLayers().solder_paste_margin_ratio =
-            padstack.back_outer_layers().solder_paste_settings().solder_paste_margin_ratio().value();
+                padstack.back_outer_layers().solder_paste_settings().solder_paste_margin_ratio().value();
     }
     else
     {
@@ -557,26 +554,25 @@ BACKDRILL_MODE PADSTACK::GetBackdrillMode() const
 
 void PADSTACK::SetBackdrillMode( BACKDRILL_MODE aMode )
 {
-    auto apply =
-            [this]( bool aTop, bool aWant )
-            {
-                if( aWant )
-                {
-                    DRILL_PROPS& drill = backdrillWriteSlot( aTop );
-                    drill.start = aTop ? F_Cu : B_Cu;
-                    drill.shape = PAD_DRILL_SHAPE::CIRCLE;
+    auto apply = [this]( bool aTop, bool aWant )
+    {
+        if( aWant )
+        {
+            DRILL_PROPS& drill = backdrillWriteSlot( aTop );
+            drill.start = aTop ? F_Cu : B_Cu;
+            drill.shape = PAD_DRILL_SHAPE::CIRCLE;
 
-                    if( drill.end == UNDEFINED_LAYER )
-                        drill.end = drill.start;             // Must-cut a single copper layer
+            if( drill.end == UNDEFINED_LAYER )
+                drill.end = drill.start; // Must-cut a single copper layer
 
-                    if( drill.size.x <= 0 )
-                        drill.size = m_drill.size * 1.1;     // Backdrill slightly larger than main drill
-                }
-                else
-                {
-                    clearBackdrillSide( aTop );
-                }
-            };
+            if( drill.size.x <= 0 )
+                drill.size = m_drill.size * 1.1; // Backdrill slightly larger than main drill
+        }
+        else
+        {
+            clearBackdrillSide( aTop );
+        }
+    };
 
     apply( true, aMode == BACKDRILL_MODE::BACKDRILL_TOP || aMode == BACKDRILL_MODE::BACKDRILL_BOTH );
     apply( false, aMode == BACKDRILL_MODE::BACKDRILL_BOTTOM || aMode == BACKDRILL_MODE::BACKDRILL_BOTH );
@@ -644,7 +640,8 @@ void PADSTACK::Serialize( kiapi::board::types::PadStack& padstack ) const
     kiapi::common::PackVector2( *padstack.mutable_drill()->mutable_diameter(), m_drill.size );
     padstack.mutable_drill()->set_start_layer( ToProtoEnum<PCB_LAYER_ID, BoardLayer>( m_drill.start ) );
     padstack.mutable_drill()->set_end_layer( ToProtoEnum<PCB_LAYER_ID, BoardLayer>( m_drill.end ) );
-    padstack.mutable_drill()->set_shape( ToProtoEnum<PAD_DRILL_SHAPE, kiapi::board::types::DrillShape>( m_drill.shape ) );
+    padstack.mutable_drill()->set_shape(
+            ToProtoEnum<PAD_DRILL_SHAPE, kiapi::board::types::DrillShape>( m_drill.shape ) );
 
     if( m_drill.is_capped.has_value() )
         padstack.mutable_drill()->set_capped( m_drill.is_capped.value() ? VDCM_CAPPED : VDCM_UNCAPPED );
@@ -682,17 +679,16 @@ void PADSTACK::Serialize( kiapi::board::types::PadStack& padstack ) const
             tertiary->set_filled( m_tertiaryDrill.is_filled.value() ? VDFM_FILLED : VDFM_UNFILLED );
     }
 
-    auto packPostMachining = []( const PADSTACK::POST_MACHINING_PROPS& aProps,
-                                 PostMachiningProperties* aProto )
+    auto packPostMachining = []( const PADSTACK::POST_MACHINING_PROPS& aProps, PostMachiningProperties* aProto )
     {
         if( aProps.mode.has_value() )
         {
             switch( aProps.mode.value() )
             {
             case PAD_DRILL_POST_MACHINING_MODE::NOT_POST_MACHINED: aProto->set_mode( VDPM_NOT_POST_MACHINED ); break;
-            case PAD_DRILL_POST_MACHINING_MODE::COUNTERBORE:       aProto->set_mode( VDPM_COUNTERBORE );       break;
-            case PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK:       aProto->set_mode( VDPM_COUNTERSINK );       break;
-            default:                                                                                           break;
+            case PAD_DRILL_POST_MACHINING_MODE::COUNTERBORE: aProto->set_mode( VDPM_COUNTERBORE ); break;
+            case PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK: aProto->set_mode( VDPM_COUNTERSINK ); break;
+            default: break;
             }
         }
 
@@ -710,14 +706,15 @@ void PADSTACK::Serialize( kiapi::board::types::PadStack& padstack ) const
     ForEachUniqueLayer(
             [&]( PCB_LAYER_ID aLayer )
             {
-                PadStackLayer* layer = padstack.add_copper_layers();
+                PadStackLayer*            layer = padstack.add_copper_layers();
                 const COPPER_LAYER_PROPS& props = CopperLayer( aLayer );
 
                 layer->set_layer( ToProtoEnum<PCB_LAYER_ID, BoardLayer>( aLayer ) );
                 kiapi::common::PackVector2( *layer->mutable_size(), props.shape.size );
                 layer->set_shape( ToProtoEnum<PAD_SHAPE, kiapi::board::types::PadStackShape>( props.shape.shape ) );
                 kiapi::common::PackVector2( *layer->mutable_offset(), props.shape.offset );
-                layer->set_custom_anchor_shape( ToProtoEnum<PAD_SHAPE, kiapi::board::types::PadStackShape>( props.shape.anchor_shape ) );
+                layer->set_custom_anchor_shape(
+                        ToProtoEnum<PAD_SHAPE, kiapi::board::types::PadStackShape>( props.shape.anchor_shape ) );
                 layer->set_chamfer_ratio( props.shape.chamfered_rect_ratio );
                 layer->set_corner_rounding_ratio( props.shape.round_rect_radius_ratio );
 
@@ -749,7 +746,8 @@ void PADSTACK::Serialize( kiapi::board::types::PadStack& padstack ) const
     if( CopperLayer( ALL_LAYERS ).zone_connection.has_value() )
     {
         padstack.mutable_zone_settings()->set_zone_connection(
-                ToProtoEnum<ZONE_CONNECTION, kiapi::board::types::ZoneConnectionStyle>( CopperLayer( ALL_LAYERS ).zone_connection.value() ) );
+                ToProtoEnum<ZONE_CONNECTION, kiapi::board::types::ZoneConnectionStyle>(
+                        CopperLayer( ALL_LAYERS ).zone_connection.value() ) );
     }
 
     if( CopperLayer( ALL_LAYERS ).thermal_gap.has_value() )
@@ -770,8 +768,9 @@ void PADSTACK::Serialize( kiapi::board::types::PadStack& padstack ) const
                 CopperLayer( ALL_LAYERS ).thermal_spoke_angle.value().GetAngle().AsDegrees() );
     }
 
-    padstack.set_unconnected_layer_removal( ToProtoEnum<UNCONNECTED_LAYER_MODE,
-                                            kiapi::board::types::UnconnectedLayerRemoval>( m_unconnectedLayerMode ) );
+    padstack.set_unconnected_layer_removal(
+            ToProtoEnum<UNCONNECTED_LAYER_MODE, kiapi::board::types::UnconnectedLayerRemoval>(
+                    m_unconnectedLayerMode ) );
 
     if( FrontOuterLayers().has_solder_mask.has_value() )
     {
@@ -823,40 +822,51 @@ void PADSTACK::Serialize( kiapi::board::types::PadStack& padstack ) const
 
     if( FrontOuterLayers().solder_mask_margin.has_value() )
     {
-        padstack.mutable_front_outer_layers()->mutable_solder_mask_settings()->mutable_solder_mask_margin()->set_value_nm(
-                FrontOuterLayers().solder_mask_margin.value() );
+        padstack.mutable_front_outer_layers()
+                ->mutable_solder_mask_settings()
+                ->mutable_solder_mask_margin()
+                ->set_value_nm( FrontOuterLayers().solder_mask_margin.value() );
     }
 
     if( BackOuterLayers().solder_mask_margin.has_value() )
     {
-        padstack.mutable_back_outer_layers()->mutable_solder_mask_settings()->mutable_solder_mask_margin()->set_value_nm(
-                BackOuterLayers().solder_mask_margin.value() );
+        padstack.mutable_back_outer_layers()
+                ->mutable_solder_mask_settings()
+                ->mutable_solder_mask_margin()
+                ->set_value_nm( BackOuterLayers().solder_mask_margin.value() );
     }
 
     if( FrontOuterLayers().solder_paste_margin.has_value() )
     {
-        padstack.mutable_front_outer_layers()->mutable_solder_paste_settings()->mutable_solder_paste_margin()->set_value_nm(
-                FrontOuterLayers().solder_paste_margin.value() );
+        padstack.mutable_front_outer_layers()
+                ->mutable_solder_paste_settings()
+                ->mutable_solder_paste_margin()
+                ->set_value_nm( FrontOuterLayers().solder_paste_margin.value() );
     }
 
     if( BackOuterLayers().solder_paste_margin.has_value() )
     {
-        padstack.mutable_back_outer_layers()->mutable_solder_paste_settings()->mutable_solder_paste_margin()->set_value_nm(
-                BackOuterLayers().solder_paste_margin.value() );
+        padstack.mutable_back_outer_layers()
+                ->mutable_solder_paste_settings()
+                ->mutable_solder_paste_margin()
+                ->set_value_nm( BackOuterLayers().solder_paste_margin.value() );
     }
 
     if( FrontOuterLayers().solder_paste_margin_ratio.has_value() )
     {
-        padstack.mutable_front_outer_layers()->mutable_solder_paste_settings()->mutable_solder_paste_margin_ratio()->set_value(
-                FrontOuterLayers().solder_paste_margin_ratio.value() );
+        padstack.mutable_front_outer_layers()
+                ->mutable_solder_paste_settings()
+                ->mutable_solder_paste_margin_ratio()
+                ->set_value( FrontOuterLayers().solder_paste_margin_ratio.value() );
     }
 
     if( BackOuterLayers().solder_paste_margin_ratio.has_value() )
     {
-        padstack.mutable_back_outer_layers()->mutable_solder_paste_settings()->mutable_solder_paste_margin_ratio()->set_value(
-                BackOuterLayers().solder_paste_margin_ratio.value() );
+        padstack.mutable_back_outer_layers()
+                ->mutable_solder_paste_settings()
+                ->mutable_solder_paste_margin_ratio()
+                ->set_value( BackOuterLayers().solder_paste_margin_ratio.value() );
     }
-
 }
 
 
@@ -978,7 +988,7 @@ int PADSTACK::RoundRectRadius( PCB_LAYER_ID aLayer ) const
 void PADSTACK::SetRoundRectRadius( double aRadius, PCB_LAYER_ID aLayer )
 {
     const VECTOR2I& size = Size( aLayer );
-    int min_r = std::min( size.x, size.y );
+    int             min_r = std::min( size.x, size.y );
 
     if( min_r > 0 )
         SetRoundRectRadiusRatio( aRadius / min_r, aLayer );
@@ -1173,8 +1183,7 @@ void PADSTACK::AddPrimitive( PCB_SHAPE* aShape, PCB_LAYER_ID aLayer )
 }
 
 
-void PADSTACK::AppendPrimitives( const std::vector<std::shared_ptr<PCB_SHAPE>>& aList,
-                                 PCB_LAYER_ID aLayer )
+void PADSTACK::AppendPrimitives( const std::vector<std::shared_ptr<PCB_SHAPE>>& aList, PCB_LAYER_ID aLayer )
 {
     std::vector<std::shared_ptr<PCB_SHAPE>>& list = CopperLayer( aLayer ).custom_shapes;
 
@@ -1187,8 +1196,7 @@ void PADSTACK::AppendPrimitives( const std::vector<std::shared_ptr<PCB_SHAPE>>& 
 }
 
 
-void PADSTACK::ReplacePrimitives( const std::vector<std::shared_ptr<PCB_SHAPE>>& aList,
-                                  PCB_LAYER_ID aLayer )
+void PADSTACK::ReplacePrimitives( const std::vector<std::shared_ptr<PCB_SHAPE>>& aList, PCB_LAYER_ID aLayer )
 {
     ClearPrimitives( aLayer );
     AppendPrimitives( aList, aLayer );
@@ -1224,8 +1232,8 @@ PADSTACK::COPPER_LAYER_PROPS& PADSTACK::CopperLayer( PCB_LAYER_ID aLayer )
         return const_cast<COPPER_LAYER_PROPS&>( std::as_const( *this ).CopperLayer( aLayer ) );
 
     // A layer without an entry reads through to another one, so a new entry starts from what was read
-    const bool readsThrough = m_copperProps.contains( ALL_LAYERS )
-                              || ( m_mode == MODE::CUSTOM && !m_copperProps.empty() );
+    const bool readsThrough =
+            m_copperProps.contains( ALL_LAYERS ) || ( m_mode == MODE::CUSTOM && !m_copperProps.empty() );
 
     if( !m_copperProps.contains( key ) && readsThrough )
     {
@@ -1385,10 +1393,8 @@ static int effectiveDrillDiameter( const VECTOR2I& aSize )
 static int surfaceKnockout( const BOARD_STACKUP& aStackup, const PADSTACK::POST_MACHINING_PROPS& aProps,
                             PCB_LAYER_ID aSurface, PCB_LAYER_ID aLayer )
 {
-    if( !aProps.mode.has_value()
-            || *aProps.mode == PAD_DRILL_POST_MACHINING_MODE::NOT_POST_MACHINED
-            || *aProps.mode == PAD_DRILL_POST_MACHINING_MODE::UNKNOWN
-            || aProps.size <= 0 )
+    if( !aProps.mode.has_value() || *aProps.mode == PAD_DRILL_POST_MACHINING_MODE::NOT_POST_MACHINED
+        || *aProps.mode == PAD_DRILL_POST_MACHINING_MODE::UNKNOWN || aProps.size <= 0 )
     {
         return 0;
     }
@@ -1422,8 +1428,8 @@ int PADSTACK::PostMachiningKnockout( const BOARD_STACKUP& aStackup, PCB_LAYER_ID
 
 int PADSTACK::MachiningKnockout( const BOARD& aBoard, PCB_LAYER_ID aLayer ) const
 {
-    if( m_secondaryDrill.size.x <= 0 && m_tertiaryDrill.size.x <= 0
-            && !m_frontPostMachining.mode.has_value() && !m_backPostMachining.mode.has_value() )
+    if( m_secondaryDrill.size.x <= 0 && m_tertiaryDrill.size.x <= 0 && !m_frontPostMachining.mode.has_value()
+        && !m_backPostMachining.mode.has_value() )
     {
         return 0;
     }
@@ -1532,7 +1538,11 @@ std::optional<bool> PADSTACK::IsFilled() const
 }
 
 
-#define TEST( a, b ) { if( a != b ) return a - b; }
+#define TEST( a, b )                                                                                                   \
+    {                                                                                                                  \
+        if( a != b )                                                                                                   \
+            return a - b;                                                                                              \
+    }
 
 
 int PADSTACK::Compare( const PADSTACK* aLeft, const PADSTACK* aRight )
@@ -1547,8 +1557,7 @@ int PADSTACK::Compare( const PADSTACK* aLeft, const PADSTACK* aRight )
     if( ( diff = wxString( aLeft->CustomName() ).Cmp( aRight->CustomName() ) ) != 0 )
         return diff;
 
-    TEST( aLeft->m_orientation.GetAngle().AsTenthsOfADegree(),
-          aRight->m_orientation.GetAngle().AsTenthsOfADegree() );
+    TEST( aLeft->m_orientation.GetAngle().AsTenthsOfADegree(), aRight->m_orientation.GetAngle().AsTenthsOfADegree() );
 
     if( ( diff = aLeft->m_frontMaskProps.Compare( aRight->m_frontMaskProps ) ) != 0 )
         return diff;
@@ -1577,7 +1586,7 @@ int PADSTACK::Compare( const PADSTACK* aLeft, const PADSTACK* aRight )
     aLeft->ForEachUniqueLayer(
             [&]( PCB_LAYER_ID aLayer )
             {
-                if( diff != 0 )     // we want to return the first non-matching layer
+                if( diff != 0 ) // we want to return the first non-matching layer
                     return;
 
                 diff = aLeft->CopperLayer( aLayer ).Compare( aRight->CopperLayer( aLayer ) );
@@ -1748,14 +1757,11 @@ PADSTACK::SHAPE_PROPS::SHAPE_PROPS() :
 
 bool PADSTACK::SHAPE_PROPS::operator==( const SHAPE_PROPS& aOther ) const
 {
-    return shape == aOther.shape &&
-           anchor_shape == aOther.anchor_shape &&
-           size == aOther.size &&
-           offset == aOther.offset &&
-           round_rect_radius_ratio == aOther.round_rect_radius_ratio &&
-           chamfered_rect_ratio == aOther.chamfered_rect_ratio &&
-           chamfered_rect_positions == aOther.chamfered_rect_positions &&
-           trapezoid_delta_size == aOther.trapezoid_delta_size;
+    return shape == aOther.shape && anchor_shape == aOther.anchor_shape && size == aOther.size
+           && offset == aOther.offset && round_rect_radius_ratio == aOther.round_rect_radius_ratio
+           && chamfered_rect_ratio == aOther.chamfered_rect_ratio
+           && chamfered_rect_positions == aOther.chamfered_rect_positions
+           && trapezoid_delta_size == aOther.trapezoid_delta_size;
 }
 
 
@@ -1785,14 +1791,21 @@ int PADSTACK::SHAPE_PROPS::Compare( const PADSTACK::SHAPE_PROPS& aOther ) const
 
 bool PADSTACK::COPPER_LAYER_PROPS::operator==( const COPPER_LAYER_PROPS& aOther ) const
 {
-    if( !( shape == aOther.shape ) ) return false;
-    if( zone_connection != aOther.zone_connection ) return false;
-    if( thermal_spoke_width != aOther.thermal_spoke_width ) return false;
-    if( thermal_spoke_angle != aOther.thermal_spoke_angle ) return false;
-    if( thermal_gap != aOther.thermal_gap ) return false;
-    if( clearance != aOther.clearance ) return false;
+    if( !( shape == aOther.shape ) )
+        return false;
+    if( zone_connection != aOther.zone_connection )
+        return false;
+    if( thermal_spoke_width != aOther.thermal_spoke_width )
+        return false;
+    if( thermal_spoke_angle != aOther.thermal_spoke_angle )
+        return false;
+    if( thermal_gap != aOther.thermal_gap )
+        return false;
+    if( clearance != aOther.clearance )
+        return false;
 
-    if( custom_shapes.size() != aOther.custom_shapes.size() ) return false;
+    if( custom_shapes.size() != aOther.custom_shapes.size() )
+        return false;
 
     for( size_t ii = 0; ii < custom_shapes.size(); ++ii )
     {
@@ -1833,23 +1846,23 @@ double PADSTACK::COPPER_LAYER_PROPS::Similarity( const PADSTACK::COPPER_LAYER_PR
 }
 
 
-#define TEST_OPT( a, b, v )                                           \
-        {                                                             \
-            if( a.has_value() != b.has_value() )                      \
-                return a.has_value() - b.has_value();                 \
-            if( (int) a.value_or( v ) - (int) b.value_or( v ) != 0 )  \
-                return (int) a.value_or( v ) - (int) b.value_or( v ); \
-        }
+#define TEST_OPT( a, b, v )                                                                                            \
+    {                                                                                                                  \
+        if( a.has_value() != b.has_value() )                                                                           \
+            return a.has_value() - b.has_value();                                                                      \
+        if( (int) a.value_or( v ) - (int) b.value_or( v ) != 0 )                                                       \
+            return (int) a.value_or( v ) - (int) b.value_or( v );                                                      \
+    }
 
-#define TEST_OPT_ORIENTATION( a, b, v )                                                          \
-        {                                                                                  \
-            if( a.has_value() != b.has_value() )                                           \
-                return a.has_value() - b.has_value();                                      \
-            const EDA_ANGLE aVal = a.value_or( EDA_ORIENTATION( v ) ).GetAngle();          \
-            const EDA_ANGLE bVal = b.value_or( EDA_ORIENTATION( v ) ).GetAngle();          \
-            if( abs( aVal.AsDegrees() - bVal.AsDegrees() ) > 0.001 )                       \
-                return aVal.AsDegrees() > bVal.AsDegrees() ? 1 : -1;                       \
-        }
+#define TEST_OPT_ORIENTATION( a, b, v )                                                                                \
+    {                                                                                                                  \
+        if( a.has_value() != b.has_value() )                                                                           \
+            return a.has_value() - b.has_value();                                                                      \
+        const EDA_ANGLE aVal = a.value_or( EDA_ORIENTATION( v ) ).GetAngle();                                          \
+        const EDA_ANGLE bVal = b.value_or( EDA_ORIENTATION( v ) ).GetAngle();                                          \
+        if( abs( aVal.AsDegrees() - bVal.AsDegrees() ) > 0.001 )                                                       \
+            return aVal.AsDegrees() > bVal.AsDegrees() ? 1 : -1;                                                       \
+    }
 
 
 int PADSTACK::COPPER_LAYER_PROPS::Compare( const PADSTACK::COPPER_LAYER_PROPS& aOther ) const
@@ -1880,13 +1893,10 @@ int PADSTACK::COPPER_LAYER_PROPS::Compare( const PADSTACK::COPPER_LAYER_PROPS& a
 
 bool PADSTACK::MASK_LAYER_PROPS::operator==( const MASK_LAYER_PROPS& aOther ) const
 {
-    return solder_mask_margin == aOther.solder_mask_margin &&
-           solder_paste_margin == aOther.solder_paste_margin &&
-           solder_paste_margin_ratio == aOther.solder_paste_margin_ratio &&
-           has_solder_mask == aOther.has_solder_mask &&
-           has_solder_paste == aOther.has_solder_paste &&
-           has_covering == aOther.has_covering &&
-           has_plugging == aOther.has_plugging;
+    return solder_mask_margin == aOther.solder_mask_margin && solder_paste_margin == aOther.solder_paste_margin
+           && solder_paste_margin_ratio == aOther.solder_paste_margin_ratio && has_solder_mask == aOther.has_solder_mask
+           && has_solder_paste == aOther.has_solder_paste && has_covering == aOther.has_covering
+           && has_plugging == aOther.has_plugging;
 }
 
 
@@ -1911,12 +1921,8 @@ int PADSTACK::MASK_LAYER_PROPS::Compare( const MASK_LAYER_PROPS& aOther ) const
 
 bool PADSTACK::DRILL_PROPS::operator==( const DRILL_PROPS& aOther ) const
 {
-    return size == aOther.size &&
-           shape == aOther.shape &&
-           start == aOther.start &&
-           end == aOther.end &&
-           is_filled == aOther.is_filled &&
-           is_capped == aOther.is_capped;
+    return size == aOther.size && shape == aOther.shape && start == aOther.start && end == aOther.end
+           && is_filled == aOther.is_filled && is_capped == aOther.is_capped;
 }
 
 
@@ -1941,10 +1947,7 @@ int PADSTACK::DRILL_PROPS::Compare( const DRILL_PROPS& aOther ) const
 
 bool PADSTACK::POST_MACHINING_PROPS::operator==( const POST_MACHINING_PROPS& aOther ) const
 {
-    return mode == aOther.mode &&
-           size == aOther.size &&
-           depth == aOther.depth &&
-           angle == aOther.angle;
+    return mode == aOther.mode && size == aOther.size && depth == aOther.depth && angle == aOther.angle;
 }
 
 

@@ -30,17 +30,17 @@ class PCB_CALCULATOR_DATAFILE_PARSER;
 class PCB_CALCULATOR_DATAFILE
 {
 public:
-    PCB_CALCULATOR_DATAFILE( REGULATOR_LIST * aList );
+    PCB_CALCULATOR_DATAFILE( REGULATOR_LIST* aList );
 
-    int         WriteHeader( OUTPUTFORMATTER* aFormatter ) const ;
-    void        Format( OUTPUTFORMATTER* aFormatter, int aNestLevel ) const ;
-    void        Parse( PCB_CALCULATOR_DATAFILE_PARSER* aParser );
+    int  WriteHeader( OUTPUTFORMATTER* aFormatter ) const;
+    void Format( OUTPUTFORMATTER* aFormatter, int aNestLevel ) const;
+    void Parse( PCB_CALCULATOR_DATAFILE_PARSER* aParser );
 
 private:
     friend class PCB_CALCULATOR_DATAFILE_PARSER;
 
 protected:
-     REGULATOR_LIST* m_list;
+    REGULATOR_LIST* m_list;
 };
 
 
@@ -53,8 +53,8 @@ public:
     PCB_CALCULATOR_DATAFILE_PARSER( LINE_READER* aReader );
     PCB_CALCULATOR_DATAFILE_PARSER( char* aLine, const wxString& aSource );
     LINE_READER* GetReader() { return reader; };
-    void Parse( PCB_CALCULATOR_DATAFILE* aDataList );
-    void ParseRegulatorDescr( PCB_CALCULATOR_DATAFILE* aDataList );
+    void         Parse( PCB_CALCULATOR_DATAFILE* aDataList );
+    void         ParseRegulatorDescr( PCB_CALCULATOR_DATAFILE* aDataList );
 };
 
 #endif // PDATAFILE_READ_WRITE_H_

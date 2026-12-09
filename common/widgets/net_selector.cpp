@@ -31,7 +31,8 @@ public:
     NET_SELECTOR_COMBOPOPUP() :
             m_netinfoList( nullptr ),
             m_selectedNetcode( 0 )
-    { }
+    {
+    }
 
     wxString GetStringValue() const override
     {
@@ -62,7 +63,7 @@ public:
     bool IsIndeterminate() { return m_selectedNetcode == -1; }
 
     void SetSelectedNetcode( int aNetcode ) { m_selectedNetcode = aNetcode; }
-    int GetSelectedNetcode() { return m_selectedNetcode; }
+    int  GetSelectedNetcode() { return m_selectedNetcode; }
 
     void SetSelectedNet( const wxString& aNetname )
     {
@@ -80,15 +81,15 @@ public:
 
     void Accept() override
     {
-        wxString  escapedNetName;
-        wxString  remainingName;
-        wxString  selectedNetName = getSelectedValue().value_or( wxEmptyString );
+        wxString escapedNetName;
+        wxString remainingName;
+        wxString selectedNetName = getSelectedValue().value_or( wxEmptyString );
 
         auto it = m_unescapedNetNameMap.find( selectedNetName );
 
         if( it != m_unescapedNetNameMap.end() )
             escapedNetName = it->second;
-        else    // shouldn't happen....
+        else // shouldn't happen....
             escapedNetName = selectedNetName;
 
         Dismiss();
@@ -154,8 +155,8 @@ protected:
         if( !m_netinfoList )
             return;
 
-        wxString      netstring = getFilterValue();
-        wxString      filter = netstring.Lower();
+        wxString netstring = getFilterValue();
+        wxString filter = netstring.Lower();
 
         m_unescapedNetNameMap.clear();
 
@@ -171,16 +172,16 @@ protected:
                 if( filter.IsEmpty() || wxString( netname ).MakeLower().Matches( filter ) )
                 {
                     aNetnames.push_back( netname );
-                    m_unescapedNetNameMap[ netname ] = netinfo->GetNetname();
+                    m_unescapedNetNameMap[netname] = netinfo->GetNetname();
                 }
             }
         }
 
         std::sort( aNetnames.begin(), aNetnames.end(),
-                []( const wxString& lhs, const wxString& rhs )
-                {
-                    return StrNumCmp( lhs, rhs, CMP_T::IGNORE_CASE ) < 0;
-                } );
+                   []( const wxString& lhs, const wxString& rhs )
+                   {
+                       return StrNumCmp( lhs, rhs, CMP_T::IGNORE_CASE ) < 0;
+                   } );
 
         // Special handling for <no net>
         if( filter.IsEmpty() || wxString( NO_NET ).MakeLower().Matches( filter ) )
@@ -197,17 +198,16 @@ protected:
     }
 
 protected:
-    const NETINFO_LIST*          m_netinfoList;
-    wxString                     m_indeterminateLabel;
-    int                          m_selectedNetcode;
+    const NETINFO_LIST* m_netinfoList;
+    wxString            m_indeterminateLabel;
+    int                 m_selectedNetcode;
 
     std::map<wxString, wxString> m_unescapedNetNameMap;
 };
 
 
-NET_SELECTOR::NET_SELECTOR( wxWindow* parent, wxWindowID id, const wxPoint& pos, const wxSize& size,
-                            long style ) :
-        FILTER_COMBOBOX( parent, id, pos, size, style|wxCB_READONLY )
+NET_SELECTOR::NET_SELECTOR( wxWindow* parent, wxWindowID id, const wxPoint& pos, const wxSize& size, long style ) :
+        FILTER_COMBOBOX( parent, id, pos, size, style | wxCB_READONLY )
 {
     m_netSelectorPopup = new NET_SELECTOR_COMBOPOPUP();
     setFilterPopup( m_netSelectorPopup );
@@ -250,7 +250,7 @@ wxString NET_SELECTOR::GetSelectedNetname()
 void NET_SELECTOR::SetIndeterminate()
 {
     m_netSelectorPopup->SetIndeterminate();
-    SetValue( m_indeterminateString  );
+    SetValue( m_indeterminateString );
 }
 
 
@@ -264,4 +264,3 @@ int NET_SELECTOR::GetSelectedNetcode()
 {
     return m_netSelectorPopup->GetSelectedNetcode();
 }
-

@@ -41,25 +41,25 @@ const char* ConstraintTypeToken( PCB_CONSTRAINT_TYPE aType )
 {
     switch( aType )
     {
-    case PCB_CONSTRAINT_TYPE::COINCIDENT:        return "coincident";
-    case PCB_CONSTRAINT_TYPE::HORIZONTAL:        return "horizontal";
-    case PCB_CONSTRAINT_TYPE::VERTICAL:          return "vertical";
-    case PCB_CONSTRAINT_TYPE::PARALLEL:          return "parallel";
-    case PCB_CONSTRAINT_TYPE::PERPENDICULAR:     return "perpendicular";
-    case PCB_CONSTRAINT_TYPE::COLLINEAR:         return "collinear";
-    case PCB_CONSTRAINT_TYPE::SYMMETRIC:         return "symmetric";
-    case PCB_CONSTRAINT_TYPE::EQUAL_LENGTH:      return "equal_length";
-    case PCB_CONSTRAINT_TYPE::EQUAL_RADIUS:      return "equal_radius";
-    case PCB_CONSTRAINT_TYPE::POINT_ON_LINE:     return "point_on_line";
-    case PCB_CONSTRAINT_TYPE::MIDPOINT:          return "midpoint";
-    case PCB_CONSTRAINT_TYPE::FIXED_POSITION:    return "fixed_position";
-    case PCB_CONSTRAINT_TYPE::FIXED_LENGTH:      return "fixed_length";
-    case PCB_CONSTRAINT_TYPE::CONCENTRIC:        return "concentric";
-    case PCB_CONSTRAINT_TYPE::FIXED_RADIUS:      return "fixed_radius";
+    case PCB_CONSTRAINT_TYPE::COINCIDENT: return "coincident";
+    case PCB_CONSTRAINT_TYPE::HORIZONTAL: return "horizontal";
+    case PCB_CONSTRAINT_TYPE::VERTICAL: return "vertical";
+    case PCB_CONSTRAINT_TYPE::PARALLEL: return "parallel";
+    case PCB_CONSTRAINT_TYPE::PERPENDICULAR: return "perpendicular";
+    case PCB_CONSTRAINT_TYPE::COLLINEAR: return "collinear";
+    case PCB_CONSTRAINT_TYPE::SYMMETRIC: return "symmetric";
+    case PCB_CONSTRAINT_TYPE::EQUAL_LENGTH: return "equal_length";
+    case PCB_CONSTRAINT_TYPE::EQUAL_RADIUS: return "equal_radius";
+    case PCB_CONSTRAINT_TYPE::POINT_ON_LINE: return "point_on_line";
+    case PCB_CONSTRAINT_TYPE::MIDPOINT: return "midpoint";
+    case PCB_CONSTRAINT_TYPE::FIXED_POSITION: return "fixed_position";
+    case PCB_CONSTRAINT_TYPE::FIXED_LENGTH: return "fixed_length";
+    case PCB_CONSTRAINT_TYPE::CONCENTRIC: return "concentric";
+    case PCB_CONSTRAINT_TYPE::FIXED_RADIUS: return "fixed_radius";
     case PCB_CONSTRAINT_TYPE::ANGULAR_DIMENSION: return "angular_dimension";
-    case PCB_CONSTRAINT_TYPE::TANGENT:           return "tangent";
-    case PCB_CONSTRAINT_TYPE::ARC_ANGLE:         return "arc_angle";
-    case PCB_CONSTRAINT_TYPE::UNDEFINED:         return "undefined";
+    case PCB_CONSTRAINT_TYPE::TANGENT: return "tangent";
+    case PCB_CONSTRAINT_TYPE::ARC_ANGLE: return "arc_angle";
+    case PCB_CONSTRAINT_TYPE::UNDEFINED: return "undefined";
     }
 
     return "undefined";
@@ -85,10 +85,8 @@ bool ConstraintValueIsLength( PCB_CONSTRAINT_TYPE aType )
     switch( aType )
     {
     case PCB_CONSTRAINT_TYPE::FIXED_LENGTH:
-    case PCB_CONSTRAINT_TYPE::FIXED_RADIUS:
-        return true;
-    default:
-        return false;   // the angular types are angles; everything else is valueless
+    case PCB_CONSTRAINT_TYPE::FIXED_RADIUS: return true;
+    default: return false; // the angular types are angles; everything else is valueless
     }
 }
 
@@ -97,10 +95,10 @@ const char* ConstraintAnchorToken( CONSTRAINT_ANCHOR aAnchor )
 {
     switch( aAnchor )
     {
-    case CONSTRAINT_ANCHOR::WHOLE:  return "whole";
-    case CONSTRAINT_ANCHOR::START:  return "start";
-    case CONSTRAINT_ANCHOR::END:    return "end";
-    case CONSTRAINT_ANCHOR::MID:    return "mid";
+    case CONSTRAINT_ANCHOR::WHOLE: return "whole";
+    case CONSTRAINT_ANCHOR::START: return "start";
+    case CONSTRAINT_ANCHOR::END: return "end";
+    case CONSTRAINT_ANCHOR::MID: return "mid";
     case CONSTRAINT_ANCHOR::CENTER: return "center";
     case CONSTRAINT_ANCHOR::RADIUS: return "radius";
     case CONSTRAINT_ANCHOR::VERTEX: return "vertex";
@@ -130,25 +128,25 @@ wxString ConstraintTypeGlyph( PCB_CONSTRAINT_TYPE aType )
     // so every GAL backend renders them without a missing-glyph box.
     switch( aType )
     {
-    case PCB_CONSTRAINT_TYPE::COINCIDENT:        return wxT( "●" );
-    case PCB_CONSTRAINT_TYPE::HORIZONTAL:        return wxT( "↔" );
-    case PCB_CONSTRAINT_TYPE::VERTICAL:          return wxT( "↕" );
-    case PCB_CONSTRAINT_TYPE::PARALLEL:          return wxT( "∥" );
-    case PCB_CONSTRAINT_TYPE::PERPENDICULAR:     return wxT( "⊥" );
-    case PCB_CONSTRAINT_TYPE::COLLINEAR:         return wxT( "─" );
-    case PCB_CONSTRAINT_TYPE::SYMMETRIC:         return wxT( "⧓" );
-    case PCB_CONSTRAINT_TYPE::EQUAL_LENGTH:      return wxT( "=" );
-    case PCB_CONSTRAINT_TYPE::EQUAL_RADIUS:      return wxT( "⊜" );
-    case PCB_CONSTRAINT_TYPE::POINT_ON_LINE:     return wxT( "∈" );
-    case PCB_CONSTRAINT_TYPE::MIDPOINT:          return wxT( "½" );
-    case PCB_CONSTRAINT_TYPE::FIXED_POSITION:    return wxT( "⌖" );
-    case PCB_CONSTRAINT_TYPE::FIXED_LENGTH:      return wxT( "⟷" );
-    case PCB_CONSTRAINT_TYPE::CONCENTRIC:        return wxT( "◎" );
-    case PCB_CONSTRAINT_TYPE::FIXED_RADIUS:      return wxT( "r" );
+    case PCB_CONSTRAINT_TYPE::COINCIDENT: return wxT( "●" );
+    case PCB_CONSTRAINT_TYPE::HORIZONTAL: return wxT( "↔" );
+    case PCB_CONSTRAINT_TYPE::VERTICAL: return wxT( "↕" );
+    case PCB_CONSTRAINT_TYPE::PARALLEL: return wxT( "∥" );
+    case PCB_CONSTRAINT_TYPE::PERPENDICULAR: return wxT( "⊥" );
+    case PCB_CONSTRAINT_TYPE::COLLINEAR: return wxT( "─" );
+    case PCB_CONSTRAINT_TYPE::SYMMETRIC: return wxT( "⧓" );
+    case PCB_CONSTRAINT_TYPE::EQUAL_LENGTH: return wxT( "=" );
+    case PCB_CONSTRAINT_TYPE::EQUAL_RADIUS: return wxT( "⊜" );
+    case PCB_CONSTRAINT_TYPE::POINT_ON_LINE: return wxT( "∈" );
+    case PCB_CONSTRAINT_TYPE::MIDPOINT: return wxT( "½" );
+    case PCB_CONSTRAINT_TYPE::FIXED_POSITION: return wxT( "⌖" );
+    case PCB_CONSTRAINT_TYPE::FIXED_LENGTH: return wxT( "⟷" );
+    case PCB_CONSTRAINT_TYPE::CONCENTRIC: return wxT( "◎" );
+    case PCB_CONSTRAINT_TYPE::FIXED_RADIUS: return wxT( "r" );
     case PCB_CONSTRAINT_TYPE::ANGULAR_DIMENSION: return wxT( "∠" );
-    case PCB_CONSTRAINT_TYPE::TANGENT:           return wxT( "T" );
-    case PCB_CONSTRAINT_TYPE::ARC_ANGLE:         return wxT( "α" );
-    case PCB_CONSTRAINT_TYPE::UNDEFINED:         return wxEmptyString;
+    case PCB_CONSTRAINT_TYPE::TANGENT: return wxT( "T" );
+    case PCB_CONSTRAINT_TYPE::ARC_ANGLE: return wxT( "α" );
+    case PCB_CONSTRAINT_TYPE::UNDEFINED: return wxEmptyString;
     }
 
     return wxEmptyString;
@@ -188,10 +186,10 @@ wxString ConstraintAnchorLabel( CONSTRAINT_ANCHOR aAnchor )
 {
     switch( aAnchor )
     {
-    case CONSTRAINT_ANCHOR::WHOLE:  return wxEmptyString;
-    case CONSTRAINT_ANCHOR::START:  return _( "start" );
-    case CONSTRAINT_ANCHOR::END:    return _( "end" );
-    case CONSTRAINT_ANCHOR::MID:    return _( "mid" );
+    case CONSTRAINT_ANCHOR::WHOLE: return wxEmptyString;
+    case CONSTRAINT_ANCHOR::START: return _( "start" );
+    case CONSTRAINT_ANCHOR::END: return _( "end" );
+    case CONSTRAINT_ANCHOR::MID: return _( "mid" );
     case CONSTRAINT_ANCHOR::CENTER: return _( "center" );
     case CONSTRAINT_ANCHOR::RADIUS: return _( "radius" );
     case CONSTRAINT_ANCHOR::VERTEX: return _( "vertex" );
@@ -205,25 +203,25 @@ wxString ConstraintTypeLabel( PCB_CONSTRAINT_TYPE aType )
 {
     switch( aType )
     {
-    case PCB_CONSTRAINT_TYPE::COINCIDENT:        return _( "Coincident" );
-    case PCB_CONSTRAINT_TYPE::HORIZONTAL:        return _( "Horizontal" );
-    case PCB_CONSTRAINT_TYPE::VERTICAL:          return _( "Vertical" );
-    case PCB_CONSTRAINT_TYPE::PARALLEL:          return _( "Parallel" );
-    case PCB_CONSTRAINT_TYPE::PERPENDICULAR:     return _( "Perpendicular" );
-    case PCB_CONSTRAINT_TYPE::COLLINEAR:         return _( "Collinear" );
-    case PCB_CONSTRAINT_TYPE::SYMMETRIC:         return _( "Symmetric" );
-    case PCB_CONSTRAINT_TYPE::EQUAL_LENGTH:      return _( "Equal length" );
-    case PCB_CONSTRAINT_TYPE::EQUAL_RADIUS:      return _( "Equal radius" );
-    case PCB_CONSTRAINT_TYPE::POINT_ON_LINE:     return _( "Point on line" );
-    case PCB_CONSTRAINT_TYPE::MIDPOINT:          return _( "Midpoint" );
-    case PCB_CONSTRAINT_TYPE::FIXED_POSITION:    return _( "Fixed position" );
-    case PCB_CONSTRAINT_TYPE::FIXED_LENGTH:      return _( "Fixed length" );
-    case PCB_CONSTRAINT_TYPE::CONCENTRIC:        return _( "Concentric" );
-    case PCB_CONSTRAINT_TYPE::FIXED_RADIUS:      return _( "Fixed radius" );
+    case PCB_CONSTRAINT_TYPE::COINCIDENT: return _( "Coincident" );
+    case PCB_CONSTRAINT_TYPE::HORIZONTAL: return _( "Horizontal" );
+    case PCB_CONSTRAINT_TYPE::VERTICAL: return _( "Vertical" );
+    case PCB_CONSTRAINT_TYPE::PARALLEL: return _( "Parallel" );
+    case PCB_CONSTRAINT_TYPE::PERPENDICULAR: return _( "Perpendicular" );
+    case PCB_CONSTRAINT_TYPE::COLLINEAR: return _( "Collinear" );
+    case PCB_CONSTRAINT_TYPE::SYMMETRIC: return _( "Symmetric" );
+    case PCB_CONSTRAINT_TYPE::EQUAL_LENGTH: return _( "Equal length" );
+    case PCB_CONSTRAINT_TYPE::EQUAL_RADIUS: return _( "Equal radius" );
+    case PCB_CONSTRAINT_TYPE::POINT_ON_LINE: return _( "Point on line" );
+    case PCB_CONSTRAINT_TYPE::MIDPOINT: return _( "Midpoint" );
+    case PCB_CONSTRAINT_TYPE::FIXED_POSITION: return _( "Fixed position" );
+    case PCB_CONSTRAINT_TYPE::FIXED_LENGTH: return _( "Fixed length" );
+    case PCB_CONSTRAINT_TYPE::CONCENTRIC: return _( "Concentric" );
+    case PCB_CONSTRAINT_TYPE::FIXED_RADIUS: return _( "Fixed radius" );
     case PCB_CONSTRAINT_TYPE::ANGULAR_DIMENSION: return _( "Angular dimension" );
-    case PCB_CONSTRAINT_TYPE::TANGENT:           return _( "Tangent" );
-    case PCB_CONSTRAINT_TYPE::ARC_ANGLE:         return _( "Arc angle" );
-    case PCB_CONSTRAINT_TYPE::UNDEFINED:         return _( "Undefined" );
+    case PCB_CONSTRAINT_TYPE::TANGENT: return _( "Tangent" );
+    case PCB_CONSTRAINT_TYPE::ARC_ANGLE: return _( "Arc angle" );
+    case PCB_CONSTRAINT_TYPE::UNDEFINED: return _( "Undefined" );
     }
 
     return _( "Undefined" );
@@ -358,10 +356,8 @@ bool PCB_CONSTRAINT::operator==( const PCB_CONSTRAINT& aOther ) const
 {
     // Members are positional (a symmetric constraint's axis is not interchangeable with its
     // mirrored points), so compare them in order.
-    return m_type == aOther.m_type
-            && m_driving == aOther.m_driving
-            && m_value == aOther.m_value
-            && m_members == aOther.m_members;
+    return m_type == aOther.m_type && m_driving == aOther.m_driving && m_value == aOther.m_value
+           && m_members == aOther.m_members;
 }
 
 
@@ -389,8 +385,7 @@ double PCB_CONSTRAINT::Similarity( const BOARD_ITEM& aOther ) const
 
 wxString PCB_CONSTRAINT::GetItemDescription( UNITS_PROVIDER*, bool ) const
 {
-    return wxString::Format( _( "Constraint: %s (%zu members)" ),
-                             ConstraintTypeLabel( m_type ), m_members.size() );
+    return wxString::Format( _( "Constraint: %s (%zu members)" ), ConstraintTypeLabel( m_type ), m_members.size() );
 }
 
 
@@ -414,8 +409,7 @@ wxString ConstraintDisplayLabel( const PCB_CONSTRAINT& aConstraint, EDA_UNITS aU
 }
 
 
-wxString ConstraintMemberLabel( BOARD_ITEM* aItem, const CONSTRAINT_MEMBER& aMember,
-                                UNITS_PROVIDER* aUnitsProvider )
+wxString ConstraintMemberLabel( BOARD_ITEM* aItem, const CONSTRAINT_MEMBER& aMember, UNITS_PROVIDER* aUnitsProvider )
 {
     if( !aItem )
         return _( "(missing)" );
@@ -496,8 +490,8 @@ static struct PCB_CONSTRAINT_DESC
 
         // Driving vs reference is the one freely-editable property (the "convert to reference"
         // toggle); type and members are intrinsic and set at creation.
-        propMgr.AddProperty( new PROPERTY<PCB_CONSTRAINT, bool>( _HKI( "Driving" ),
-                    &PCB_CONSTRAINT::SetDriving, &PCB_CONSTRAINT::IsDriving ),
-                    constraintTab );
+        propMgr.AddProperty( new PROPERTY<PCB_CONSTRAINT, bool>( _HKI( "Driving" ), &PCB_CONSTRAINT::SetDriving,
+                                                                 &PCB_CONSTRAINT::IsDriving ),
+                             constraintTab );
     }
 } _PCB_CONSTRAINT_DESC;

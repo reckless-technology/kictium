@@ -37,16 +37,16 @@ public:
     {
     }
 
-    const std::string& File() const   { return m_file; }
-    const std::string& Style() const  { return m_style; }
+    const std::string& File() const { return m_file; }
+    const std::string& Style() const { return m_style; }
     const std::string& Family() const { return m_family; }
 
     std::vector<FONTINFO>& Children() { return m_children; }
 
 private:
-    std::string           m_file;
-    std::string           m_style;
-    std::string           m_family;
+    std::string m_file;
+    std::string m_style;
+    std::string m_family;
 
     std::vector<FONTINFO> m_children;
 };

@@ -104,23 +104,23 @@ using namespace kiapi::common::commands;
  */
 void PCB_EDIT_FRAME::ExecuteRemoteCommand( const char* cmdline )
 {
-    char        line[1024];
-    char*       idcmd;
-    char*       text;
-    int         netcode = -1;
-    bool        multiHighlight = false;
-    BOARD*      pcb = GetBoard();
+    char   line[1024];
+    char*  idcmd;
+    char*  text;
+    int    netcode = -1;
+    bool   multiHighlight = false;
+    BOARD* pcb = GetBoard();
 
     CROSS_PROBING_SETTINGS& crossProbingSettings = GetPcbNewSettings()->m_CrossProbing;
 
     KIGFX::VIEW*            view = m_toolManager->GetView();
     KIGFX::RENDER_SETTINGS* renderSettings = view->GetPainter()->GetSettings();
 
-    strncpy( line, cmdline, sizeof(line) - 1 );
-    line[sizeof(line) - 1] = 0;
+    strncpy( line, cmdline, sizeof( line ) - 1 );
+    line[sizeof( line ) - 1] = 0;
 
     idcmd = strtok( line, " \n\r" );
-    text  = strtok( nullptr, "\"\n\r" );
+    text = strtok( nullptr, "\"\n\r" );
 
     if( idcmd == nullptr )
         return;
@@ -230,7 +230,7 @@ void PCB_EDIT_FRAME::ExecuteRemoteCommand( const char* cmdline )
             return;
 
         wxStringTokenizer netsTok = wxStringTokenizer( From_UTF8( text ), ",", wxTOKEN_STRTOK );
-        bool first = true;
+        bool              first = true;
 
         while( netsTok.HasMoreTokens() )
         {
@@ -280,12 +280,11 @@ void PCB_EDIT_FRAME::ExecuteRemoteCommand( const char* cmdline )
 
         pcb->HighLightON();
 
-        auto merge_area =
-                [netcode, &bbox]( BOARD_CONNECTED_ITEM* aItem )
-                {
-                    if( aItem->GetNetCode() == netcode )
-                        bbox.Merge( aItem->GetBoundingBox() );
-                };
+        auto merge_area = [netcode, &bbox]( BOARD_CONNECTED_ITEM* aItem )
+        {
+            if( aItem->GetNetCode() == netcode )
+                bbox.Merge( aItem->GetBoundingBox() );
+        };
 
         if( crossProbingSettings.center_on_items )
         {
@@ -327,9 +326,9 @@ void PCB_EDIT_FRAME::ExecuteRemoteCommand( const char* cmdline )
 void PCB_EDIT_FRAME::HandleRemoteNetHighlight( const std::vector<wxString>& aNetNames )
 {
     NETINFO_ITEM* netinfo;
-    int    netcode = -1;
-    bool   multiHighlight = false;
-    BOARD* pcb = GetBoard();
+    int           netcode = -1;
+    bool          multiHighlight = false;
+    BOARD*        pcb = GetBoard();
 
     CROSS_PROBING_SETTINGS& crossProbingSettings = GetPcbNewSettings()->m_CrossProbing;
     KIGFX::VIEW*            view = m_toolManager->GetView();
@@ -448,12 +447,11 @@ void PCB_EDIT_FRAME::HandleRemoteNetHighlight( const std::vector<wxString>& aNet
 
         pcb->HighLightON();
 
-        auto merge_area =
-                [netcode, &bbox]( BOARD_CONNECTED_ITEM* aItem )
-                {
-                    if( aItem->GetNetCode() == netcode )
-                        bbox.Merge( aItem->GetBoundingBox() );
-                };
+        auto merge_area = [netcode, &bbox]( BOARD_CONNECTED_ITEM* aItem )
+        {
+            if( aItem->GetNetCode() == netcode )
+                bbox.Merge( aItem->GetBoundingBox() );
+        };
 
         if( crossProbingSettings.center_on_items )
         {
@@ -517,8 +515,7 @@ static bool selectionSpecFromItem( const EDA_ITEM* aItem, SelectionSpec& aSpec )
         break;
     }
 
-    default:
-        break;
+    default: break;
     }
 
     return false;
@@ -651,7 +648,7 @@ void PCB_EDIT_FRAME::SendCrossProbeItem( BOARD_ITEM* aSyncItem )
     }
 
     kiapi::common::commands::FocusOnItem message;
-    SelectionSpec* spec = message.mutable_focus_item();
+    SelectionSpec*                       spec = message.mutable_focus_item();
 
     switch( aSyncItem->Type() )
     {
@@ -674,14 +671,13 @@ void PCB_EDIT_FRAME::SendCrossProbeItem( BOARD_ITEM* aSyncItem )
 
     case PCB_FIELD_T:
     {
-        PCB_FIELD*  field = static_cast<PCB_FIELD*>( aSyncItem );
-        FOOTPRINT*  footprint = field->GetParentFootprint();
+        PCB_FIELD* field = static_cast<PCB_FIELD*>( aSyncItem );
+        FOOTPRINT* footprint = field->GetParentFootprint();
         spec->mutable_footprint()->set_reference( footprint->GetReference().ToUTF8() );
         break;
     }
 
-    default:
-        break;
+    default: break;
     }
 
     if( Kiface().IsSingle() )
@@ -717,9 +713,7 @@ void PCB_EDIT_FRAME::KiwayMailIn( KIWAY_MAIL_EVENT& mail )
 
     switch( mail.Command() )
     {
-    case MAIL_SCH_SHEET_CHANGED:
-        SetLastSchematicSheetPath( KIID_PATH( wxString::FromUTF8( payload.c_str() ) ) );
-        break;
+    case MAIL_SCH_SHEET_CHANGED: SetLastSchematicSheetPath( KIID_PATH( wxString::FromUTF8( payload.c_str() ) ) ); break;
 
     case MAIL_PCB_GET_NETLIST:
     {
@@ -835,9 +829,7 @@ void PCB_EDIT_FRAME::KiwayMailIn( KIWAY_MAIL_EVENT& mail )
 
         break;
 
-    case MAIL_PCB_UPDATE:
-        m_toolManager->RunAction( ACTIONS::updatePcbFromSchematic );
-        break;
+    case MAIL_PCB_UPDATE: m_toolManager->RunAction( ACTIONS::updatePcbFromSchematic ); break;
 
     case MAIL_PCB_RECONCILE_NETS:
     {
@@ -865,14 +857,13 @@ void PCB_EDIT_FRAME::KiwayMailIn( KIWAY_MAIL_EVENT& mail )
         catch( const IO_ERROR& ioe )
         {
             WXLOG_REPORTER::GetInstance().Report( wxString::Format( _( "The schematic netlist could not be read, so "
-                                                                        "the board nets keep their names: %s\n" ),
-                                                                     ioe.What() ),
+                                                                       "the board nets keep their names: %s\n" ),
+                                                                    ioe.What() ),
                                                   RPT_SEVERITY_INFO );
             break;
         }
 
-        IMPORT_RECONCILE_RESULT result = ReconcileImportedBoard( *GetBoard(), netlist,
-                                                                 WXLOG_REPORTER::GetInstance() );
+        IMPORT_RECONCILE_RESULT result = ReconcileImportedBoard( *GetBoard(), netlist, WXLOG_REPORTER::GetInstance() );
 
         // the rules the import wrote name the nets as the source design did
         RenameNetsInDesignRulesFile( wxFileName( GetBoard()->GetDesignRulesPath() ), result.m_nets.m_renames,
@@ -965,9 +956,7 @@ void PCB_EDIT_FRAME::KiwayMailIn( KIWAY_MAIL_EVENT& mail )
         break;
     }
 
-    case MAIL_RELOAD_PLUGINS:
-        GetToolManager()->RunAction( ACTIONS::pluginsReload );
-        break;
+    case MAIL_RELOAD_PLUGINS: GetToolManager()->RunAction( ACTIONS::pluginsReload ); break;
 
     case MAIL_PCB_SAVE:
         if( SavePcbFile( Prj().AbsolutePath( GetBoard()->GetFileName() ) ) )
@@ -1025,9 +1014,7 @@ void PCB_EDIT_FRAME::KiwayMailIn( KIWAY_MAIL_EVENT& mail )
         break;
     }
 
-    case MAIL_PCB_PROJECT_SETTINGS_CHANGED:
-        ReloadProjectFileSettings();
-        break;
+    case MAIL_PCB_PROJECT_SETTINGS_CHANGED: ReloadProjectFileSettings(); break;
 
     case MAIL_RELOAD_LIB:
     {
@@ -1044,7 +1031,6 @@ void PCB_EDIT_FRAME::KiwayMailIn( KIWAY_MAIL_EVENT& mail )
     }
 
     // many many others.
-    default:
-        ;
+    default:;
     }
 }

@@ -33,9 +33,7 @@ class MULTICHANNEL_TOOL;
 class DIALOG_MULTICHANNEL_GENERATE_RULE_AREAS : public DIALOG_MULTICHANNEL_GENERATE_RULE_AREAS_BASE
 {
 public:
-    DIALOG_MULTICHANNEL_GENERATE_RULE_AREAS(
-        PCB_BASE_FRAME* aFrame,
-        MULTICHANNEL_TOOL* aParentTool );
+    DIALOG_MULTICHANNEL_GENERATE_RULE_AREAS( PCB_BASE_FRAME* aFrame, MULTICHANNEL_TOOL* aParentTool );
     ~DIALOG_MULTICHANNEL_GENERATE_RULE_AREAS();
 
     bool TransferDataFromWindow() override;
@@ -48,10 +46,9 @@ private:
 
     wxBoxSizer* m_bSizer1;
     wxBoxSizer* m_bSizer2;
-    wxGrid* m_sheetGrid;
-    wxGrid* m_componentClassGrid;
-    wxGrid* m_groupGrid;
+    wxGrid*     m_sheetGrid;
+    wxGrid*     m_componentClassGrid;
+    wxGrid*     m_groupGrid;
 };
 
 #endif
-

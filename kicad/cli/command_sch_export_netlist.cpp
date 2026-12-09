@@ -30,7 +30,8 @@
 
 #define ARG_FORMAT "--format"
 
-CLI::SCH_EXPORT_NETLIST_COMMAND::SCH_EXPORT_NETLIST_COMMAND() : COMMAND( "netlist" )
+CLI::SCH_EXPORT_NETLIST_COMMAND::SCH_EXPORT_NETLIST_COMMAND() :
+        COMMAND( "netlist" )
 {
     m_argParser.add_description( UTF8STDSTR( _( "Export a netlist" ) ) );
     addCommonArgs( true, true, IO_TYPE::FILE, IO_TYPE::FILE );
@@ -46,8 +47,7 @@ CLI::SCH_EXPORT_NETLIST_COMMAND::SCH_EXPORT_NETLIST_COMMAND() : COMMAND( "netlis
 
 int CLI::SCH_EXPORT_NETLIST_COMMAND::doPerform( KIWAY& aKiway )
 {
-    std::unique_ptr<JOB_EXPORT_SCH_NETLIST> netJob =
-            std::make_unique<JOB_EXPORT_SCH_NETLIST>();
+    std::unique_ptr<JOB_EXPORT_SCH_NETLIST> netJob = std::make_unique<JOB_EXPORT_SCH_NETLIST>();
 
     netJob->m_filename = m_argInput;
     netJob->SetConfiguredOutputPath( m_argOutput );

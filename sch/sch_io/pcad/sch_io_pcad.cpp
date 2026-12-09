@@ -158,34 +158,22 @@ void applyJustify( EDA_TEXT* aText, JUSTIFY aJustify, bool aFlipped )
     {
     case JUSTIFY::LOWER_LEFT:
     case JUSTIFY::UPPER_LEFT:
-    case JUSTIFY::LEFT:
-        hAlign = GR_TEXT_H_ALIGN_LEFT;
-        break;
+    case JUSTIFY::LEFT: hAlign = GR_TEXT_H_ALIGN_LEFT; break;
     case JUSTIFY::LOWER_RIGHT:
     case JUSTIFY::UPPER_RIGHT:
-    case JUSTIFY::RIGHT:
-        hAlign = GR_TEXT_H_ALIGN_RIGHT;
-        break;
-    default:
-        hAlign = GR_TEXT_H_ALIGN_CENTER;
-        break;
+    case JUSTIFY::RIGHT: hAlign = GR_TEXT_H_ALIGN_RIGHT; break;
+    default: hAlign = GR_TEXT_H_ALIGN_CENTER; break;
     }
 
     switch( aJustify )
     {
     case JUSTIFY::LOWER_LEFT:
     case JUSTIFY::LOWER_CENTER:
-    case JUSTIFY::LOWER_RIGHT:
-        vAlign = GR_TEXT_V_ALIGN_BOTTOM;
-        break;
+    case JUSTIFY::LOWER_RIGHT: vAlign = GR_TEXT_V_ALIGN_BOTTOM; break;
     case JUSTIFY::UPPER_LEFT:
     case JUSTIFY::UPPER_CENTER:
-    case JUSTIFY::UPPER_RIGHT:
-        vAlign = GR_TEXT_V_ALIGN_TOP;
-        break;
-    default:
-        vAlign = GR_TEXT_V_ALIGN_CENTER;
-        break;
+    case JUSTIFY::UPPER_RIGHT: vAlign = GR_TEXT_V_ALIGN_TOP; break;
+    default: vAlign = GR_TEXT_V_ALIGN_CENTER; break;
     }
 
     if( aFlipped )
@@ -209,8 +197,8 @@ int textSizeFromStyle( const PCAD_SCH::TEXT_STYLE* aStyle, int aDefault )
         return aDefault;
 
     const PCAD_SCH::FONT& font = aStyle->EffectiveFont();
-    double ratio = font.isTrueType ? TRUETYPE_HEIGHT_TO_SIZE : STROKE_HEIGHT_TO_SIZE;
-    int    size = toIU( font.height * ratio );
+    double                ratio = font.isTrueType ? TRUETYPE_HEIGHT_TO_SIZE : STROKE_HEIGHT_TO_SIZE;
+    int                   size = toIU( font.height * ratio );
 
     return size > 0 ? size : aDefault;
 }
@@ -218,8 +206,7 @@ int textSizeFromStyle( const PCAD_SCH::TEXT_STYLE* aStyle, int aDefault )
 
 // Apply a P-CAD text style (font size, weight, slant) and the per-item
 // justification and rotation to a KiCad text object.
-void applyTextStyle( EDA_TEXT* aText, const PCAD_SCH::TEXT_ITEM& aItem,
-                     const PCAD_SCH::SCHEMATIC& aPcad )
+void applyTextStyle( EDA_TEXT* aText, const PCAD_SCH::TEXT_ITEM& aItem, const PCAD_SCH::SCHEMATIC& aPcad )
 {
     const PCAD_SCH::TEXT_STYLE* style = aPcad.FindTextStyle( aItem.styleRef );
 
@@ -276,10 +263,10 @@ PIN_ORIENTATION pinOrientation( double aRotDeg )
 {
     switch( normalizeDeg( aRotDeg ) )
     {
-    case 90:  return PIN_ORIENTATION::PIN_DOWN;
+    case 90: return PIN_ORIENTATION::PIN_DOWN;
     case 180: return PIN_ORIENTATION::PIN_RIGHT;
     case 270: return PIN_ORIENTATION::PIN_UP;
-    default:  return PIN_ORIENTATION::PIN_LEFT;   // 0 degrees
+    default: return PIN_ORIENTATION::PIN_LEFT; // 0 degrees
     }
 }
 
@@ -318,8 +305,7 @@ ELECTRICAL_PINTYPE mapPinType( const wxString& aPcadType )
 GRAPHIC_PINSHAPE mapPinShape( const PIN& aPin )
 {
     bool inverted = ( aPin.outsideEdgeStyle == wxT( "Dot" ) );
-    bool clock = ( aPin.outsideEdgeStyle == wxT( "Clock" )
-                   || aPin.insideEdgeStyle == wxT( "Clock" ) );
+    bool clock = ( aPin.outsideEdgeStyle == wxT( "Clock" ) || aPin.insideEdgeStyle == wxT( "Clock" ) );
 
     if( inverted && clock )
         return GRAPHIC_PINSHAPE::INVERTED_CLOCK;
@@ -351,33 +337,28 @@ std::vector<VECTOR2D> ieeePoints( const IEEE_SYMBOL& aSym )
     switch( aSym.kind )
     {
     case IEEE_KIND::ADDER:
-        return { { h, h - quarter }, { h, h }, { 0, h }, { half, half }, { 0, 0 }, { h, 0 },
-                 { h, quarter } };
+        return { { h, h - quarter }, { h, h }, { 0, h }, { half, half }, { 0, 0 }, { h, 0 }, { h, quarter } };
 
-    case IEEE_KIND::AMPLIFIER:
-        return { { 0, 0 }, { h, half }, { 0, h }, { 0, 0 } };
+    case IEEE_KIND::AMPLIFIER: return { { 0, 0 }, { h, half }, { 0, h }, { 0, 0 } };
 
     case IEEE_KIND::ASTABLE:
-        return { { 0, 0 }, { half, 0 }, { half, h }, { h, h }, { h, 0 }, { h + half, 0 },
-                 { h + half, h }, { 2 * h, h }, { 2 * h, 0 }, { 2 * h + half, 0 } };
+        return { { 0, 0 },        { half, 0 },     { half, h },  { h, h },     { h, 0 },
+                 { h + half, 0 }, { h + half, h }, { 2 * h, h }, { 2 * h, 0 }, { 2 * h + half, 0 } };
 
     case IEEE_KIND::COMPLEX:
-        return { { 0, 0 }, { h, 0 }, IEEE_BREAK, { half, 0 }, { half, h }, IEEE_BREAK,
-                 { 0, h }, { h, h } };
+        return { { 0, 0 }, { h, 0 }, IEEE_BREAK, { half, 0 }, { half, h }, IEEE_BREAK, { 0, h }, { h, h } };
 
-    case IEEE_KIND::GENERATOR:
-        return { { 0, 0 }, { half, 0 }, { half, h }, { h, h }, { h, 0 }, { h + half, 0 } };
+    case IEEE_KIND::GENERATOR: return { { 0, 0 }, { half, 0 }, { half, h }, { h, h }, { h, 0 }, { h + half, 0 } };
 
     case IEEE_KIND::HYSTERESIS:
-        return { { 0, 0 }, { half + h, 0 }, { half + h, h }, { half, h }, { half, 0 },
-                 IEEE_BREAK, { half + h, h }, { 2 * h, h } };
+        return { { 0, 0 },    { half + h, 0 }, { half + h, h }, { half, h },
+                 { half, 0 }, IEEE_BREAK,      { half + h, h }, { 2 * h, h } };
 
     case IEEE_KIND::MULTIPLIER:
-        return { { 0, h }, { h, h }, IEEE_BREAK, { third, 0 }, { third, h }, IEEE_BREAK,
-                 { 2 * third, 0 }, { 2 * third, h } };
+        return { { 0, h },     { h, h },   IEEE_BREAK,       { third, 0 },
+                 { third, h }, IEEE_BREAK, { 2 * third, 0 }, { 2 * third, h } };
 
-    default:
-        return {};
+    default: return {};
     }
 }
 
@@ -398,8 +379,7 @@ VECTOR2D ieeeTransform( const VECTOR2D& aPoint, const IEEE_SYMBOL& aSym )
 // Emit an IEEE symbol as polyline shapes through a caller-provided
 // point transform (symbol space or sheet space).
 template <typename XFORM>
-std::vector<SCH_SHAPE*> buildIeeeShapes( const IEEE_SYMBOL& aSym, int aWidthIU, SCH_LAYER_ID aLayer,
-                                         XFORM aXform )
+std::vector<SCH_SHAPE*> buildIeeeShapes( const IEEE_SYMBOL& aSym, int aWidthIU, SCH_LAYER_ID aLayer, XFORM aXform )
 {
     std::vector<SCH_SHAPE*> shapes;
     std::vector<VECTOR2D>   points = ieeePoints( aSym );
@@ -451,11 +431,9 @@ std::vector<SCH_SHAPE*> buildIeeeShapes( const IEEE_SYMBOL& aSym, int aWidthIU, 
 // Both the symbol and sheet paths build arcs the same way; the Y-flip in the
 // caller's transform mirrors the angles.
 template <typename XFORM>
-SCH_SHAPE* buildArcShape( const PCAD_SCH::ARC& aArc, int aWidthIU, SCH_LAYER_ID aLayer,
-                          XFORM aXform )
+SCH_SHAPE* buildArcShape( const PCAD_SCH::ARC& aArc, int aWidthIU, SCH_LAYER_ID aLayer, XFORM aXform )
 {
-    auto* shape = new SCH_SHAPE( aArc.sweepAngle >= 360.0 ? SHAPE_T::CIRCLE : SHAPE_T::ARC,
-                                 aLayer );
+    auto*    shape = new SCH_SHAPE( aArc.sweepAngle >= 360.0 ? SHAPE_T::CIRCLE : SHAPE_T::ARC, aLayer );
     int      radius = toIU( aArc.radius );
     VECTOR2I center = aXform( aArc.x, aArc.y );
 
@@ -466,7 +444,7 @@ SCH_SHAPE* buildArcShape( const PCAD_SCH::ARC& aArc, int aWidthIU, SCH_LAYER_ID 
     }
     else
     {
-        double startRad = -aArc.startAngle * M_PI / 180.0;
+        double   startRad = -aArc.startAngle * M_PI / 180.0;
         VECTOR2I start( center.x + KiROUND( radius * std::cos( startRad ) ),
                         center.y + KiROUND( radius * std::sin( startRad ) ) );
         shape->SetCenter( center );
@@ -487,7 +465,7 @@ LINE_STYLE mapLineStyle( LINE_KIND aKind )
     {
     case LINE_KIND::DASHED: return LINE_STYLE::DASH;
     case LINE_KIND::DOTTED: return LINE_STYLE::DOT;
-    default:                return LINE_STYLE::SOLID;
+    default: return LINE_STYLE::SOLID;
     }
 }
 
@@ -496,8 +474,7 @@ LINE_STYLE mapLineStyle( LINE_KIND aKind )
 // LIB_SYMBOL construction
 // ---------------------------------------------------------------------------
 
-const PCAD_SCH::SYMBOL_DEF* findSymbolDef( const PCAD_SCH::SCHEMATIC& aPcad,
-                                           const wxString& aName )
+const PCAD_SCH::SYMBOL_DEF* findSymbolDef( const PCAD_SCH::SCHEMATIC& aPcad, const wxString& aName )
 {
     auto it = aPcad.symbolDefsByName.find( aName );
 
@@ -505,8 +482,7 @@ const PCAD_SCH::SYMBOL_DEF* findSymbolDef( const PCAD_SCH::SCHEMATIC& aPcad,
 }
 
 
-const PCAD_SCH::COMP_PIN* findCompPin( const PCAD_SCH::COMP_DEF& aDef, int aPartNum,
-                                       const wxString& aSymPinNum )
+const PCAD_SCH::COMP_PIN* findCompPin( const PCAD_SCH::COMP_DEF& aDef, int aPartNum, const wxString& aSymPinNum )
 {
     for( const COMP_PIN& cp : aDef.compPins )
     {
@@ -520,10 +496,8 @@ const PCAD_SCH::COMP_PIN* findCompPin( const PCAD_SCH::COMP_DEF& aDef, int aPart
 
 // Add one symbolDef's geometry and pins to a LIB_SYMBOL as the given unit.
 // aCompDef may be null when building directly from a bare symbolDef.
-void addSymbolDefToLibSymbol( LIB_SYMBOL* aSymbol, const PCAD_SCH::SYMBOL_DEF& aDef,
-                              const PCAD_SCH::COMP_DEF* aCompDef, int aUnit,
-                              const PCAD_SCH::SCHEMATIC& aPcad,
-                              bool* aShowPinDes, bool* aShowPinName )
+void addSymbolDefToLibSymbol( LIB_SYMBOL* aSymbol, const PCAD_SCH::SYMBOL_DEF& aDef, const PCAD_SCH::COMP_DEF* aCompDef,
+                              int aUnit, const PCAD_SCH::SCHEMATIC& aPcad, bool* aShowPinDes, bool* aShowPinName )
 {
     const int defaultWidth = toIU( 10.0 );
 
@@ -538,16 +512,14 @@ void addSymbolDefToLibSymbol( LIB_SYMBOL* aSymbol, const PCAD_SCH::SYMBOL_DEF& a
             shape->AddPoint( VECTOR2I( symX( x ), symY( y ) ) );
 
         shape->SetFillMode( FILL_T::NO_FILL );
-        shape->SetStroke( STROKE_PARAMS( ln.width > 0 ? toIU( ln.width ) : defaultWidth,
-                                         mapLineStyle( ln.style ) ) );
+        shape->SetStroke( STROKE_PARAMS( ln.width > 0 ? toIU( ln.width ) : defaultWidth, mapLineStyle( ln.style ) ) );
         shape->SetUnit( aUnit );
         aSymbol->AddDrawItem( shape );
     }
 
     for( const ARC& arc : aDef.arcs )
     {
-        SCH_SHAPE* shape = buildArcShape( arc, arc.width > 0 ? toIU( arc.width ) : defaultWidth,
-                                          LAYER_DEVICE,
+        SCH_SHAPE* shape = buildArcShape( arc, arc.width > 0 ? toIU( arc.width ) : defaultWidth, LAYER_DEVICE,
                                           []( double x, double y )
                                           {
                                               return VECTOR2I( symX( x ), symY( y ) );
@@ -579,8 +551,7 @@ void addSymbolDefToLibSymbol( LIB_SYMBOL* aSymbol, const PCAD_SCH::SYMBOL_DEF& a
         if( text.text.IsEmpty() )
             continue;
 
-        auto* schText = new SCH_TEXT( VECTOR2I( symX( text.x ), symY( text.y ) ), text.text,
-                                      LAYER_DEVICE );
+        auto* schText = new SCH_TEXT( VECTOR2I( symX( text.x ), symY( text.y ) ), text.text, LAYER_DEVICE );
         applyTextStyle( schText, text, aPcad );
         schText->SetUnit( aUnit );
         aSymbol->AddDrawItem( schText );
@@ -611,8 +582,8 @@ void addSymbolDefToLibSymbol( LIB_SYMBOL* aSymbol, const PCAD_SCH::SYMBOL_DEF& a
 
         switch( rot )
         {
-        case 0:   extX += pin.pinLength; break;
-        case 90:  extY += pin.pinLength; break;
+        case 0: extX += pin.pinLength; break;
+        case 90: extY += pin.pinLength; break;
         case 180: extX -= pin.pinLength; break;
         case 270: extY -= pin.pinLength; break;
         default:
@@ -623,8 +594,7 @@ void addSymbolDefToLibSymbol( LIB_SYMBOL* aSymbol, const PCAD_SCH::SYMBOL_DEF& a
 
         auto* schPin = new SCH_PIN( aSymbol );
 
-        const COMP_PIN* compPin = aCompDef ? findCompPin( *aCompDef, aUnit, pin.pinNum )
-                                           : nullptr;
+        const COMP_PIN* compPin = aCompDef ? findCompPin( *aCompDef, aUnit, pin.pinNum ) : nullptr;
 
         wxString number;
         wxString name;
@@ -659,16 +629,11 @@ void addSymbolDefToLibSymbol( LIB_SYMBOL* aSymbol, const PCAD_SCH::SYMBOL_DEF& a
         }
         else
         {
-            schPin->SetType( compPin ? mapPinType( compPin->pinType )
-                                     : ELECTRICAL_PINTYPE::PT_UNSPECIFIED );
+            schPin->SetType( compPin ? mapPinType( compPin->pinType ) : ELECTRICAL_PINTYPE::PT_UNSPECIFIED );
         }
 
-        schPin->SetNumberTextSize(
-                textSizeFromStyle( aPcad.FindTextStyle( pin.pinDesText.styleRef ),
-                                   pinTextSize ) );
-        schPin->SetNameTextSize(
-                textSizeFromStyle( aPcad.FindTextStyle( pin.pinNameText.styleRef ),
-                                   pinTextSize ) );
+        schPin->SetNumberTextSize( textSizeFromStyle( aPcad.FindTextStyle( pin.pinDesText.styleRef ), pinTextSize ) );
+        schPin->SetNameTextSize( textSizeFromStyle( aPcad.FindTextStyle( pin.pinNameText.styleRef ), pinTextSize ) );
 
         if( aShowPinDes )
             *aShowPinDes |= pin.showPinDes;
@@ -694,8 +659,7 @@ void addSymbolDefToLibSymbol( LIB_SYMBOL* aSymbol, const PCAD_SCH::SYMBOL_DEF& a
 
             if( field )
             {
-                field->SetPosition( VECTOR2I( symX( attr.placement.x ),
-                                              symY( attr.placement.y ) ) );
+                field->SetPosition( VECTOR2I( symX( attr.placement.x ), symY( attr.placement.y ) ) );
                 applyTextStyle( field, attr.placement, aPcad );
                 field->SetVisible( attr.placement.isVisible );
             }
@@ -727,10 +691,8 @@ wxString uniqueSymbolName( const wxString& aName, std::set<wxString>& aUsedNames
 
 
 // Build a complete LIB_SYMBOL (all units) from a component definition.
-LIB_SYMBOL* buildLibSymbolFromCompDef( const PCAD_SCH::COMP_DEF& aDef,
-                                       const PCAD_SCH::SCHEMATIC& aPcad,
-                                       const wxString& aLibName,
-                                       const wxString& aSymbolName )
+LIB_SYMBOL* buildLibSymbolFromCompDef( const PCAD_SCH::COMP_DEF& aDef, const PCAD_SCH::SCHEMATIC& aPcad,
+                                       const wxString& aLibName, const wxString& aSymbolName )
 {
     auto* sym = new LIB_SYMBOL( aSymbolName );
 
@@ -747,12 +709,10 @@ LIB_SYMBOL* buildLibSymbolFromCompDef( const PCAD_SCH::COMP_DEF& aDef,
         if( unit < static_cast<int>( aDef.attachedSymbols.size() ) )
             symName = aDef.attachedSymbols[unit];
 
-        const SYMBOL_DEF* symDef = symName.IsEmpty() ? nullptr
-                                                     : findSymbolDef( aPcad, symName );
+        const SYMBOL_DEF* symDef = symName.IsEmpty() ? nullptr : findSymbolDef( aPcad, symName );
 
         if( symDef )
-            addSymbolDefToLibSymbol( sym, *symDef, &aDef, unit, aPcad, &showPinDes,
-                                     &showPinName );
+            addSymbolDefToLibSymbol( sym, *symDef, &aDef, unit, aPcad, &showPinDes, &showPinName );
     }
 
     sym->SetShowPinNumbers( showPinDes );
@@ -787,10 +747,8 @@ wxString symbolDefDisplayName( const PCAD_SCH::SYMBOL_DEF& aDef )
 
 
 // Fallback for files that carry symbolDefs without component definitions.
-LIB_SYMBOL* buildLibSymbolFromSymbolDef( const PCAD_SCH::SYMBOL_DEF& aDef,
-                                         const PCAD_SCH::SCHEMATIC& aPcad,
-                                         const wxString& aLibName,
-                                         const wxString& aSymbolName )
+LIB_SYMBOL* buildLibSymbolFromSymbolDef( const PCAD_SCH::SYMBOL_DEF& aDef, const PCAD_SCH::SCHEMATIC& aPcad,
+                                         const wxString& aLibName, const wxString& aSymbolName )
 {
     auto* sym = new LIB_SYMBOL( aSymbolName );
     sym->SetLibId( LIB_ID( aLibName, aSymbolName ) );
@@ -817,10 +775,10 @@ SYMBOL_ORIENTATION_T symOrientation( double aRotDeg )
 {
     switch( normalizeDeg( aRotDeg ) )
     {
-    case 90:  return SYM_ORIENT_90;
+    case 90: return SYM_ORIENT_90;
     case 180: return SYM_ORIENT_180;
     case 270: return SYM_ORIENT_270;
-    default:  return SYM_ORIENT_0;
+    default: return SYM_ORIENT_0;
     }
 }
 
@@ -859,8 +817,7 @@ LIB_SYMBOL_STORE buildLibSymbols( const PCAD_SCH::SCHEMATIC& aPcad, const wxStri
 
         wxString name = uniqueSymbolName( symbolDefDisplayName( sd ), usedNames );
 
-        store.bySymbolDef[sd.name].reset(
-                buildLibSymbolFromSymbolDef( sd, aPcad, aLibName, name ) );
+        store.bySymbolDef[sd.name].reset( buildLibSymbolFromSymbolDef( sd, aPcad, aLibName, name ) );
     }
 
     return store;
@@ -878,10 +835,10 @@ SPIN_STYLE spinFromRotation( double aRotDeg, bool aFlipped, bool aVertical )
 
     switch( rot )
     {
-    case 90:  spin = SPIN_STYLE::UP; break;
+    case 90: spin = SPIN_STYLE::UP; break;
     case 180: spin = SPIN_STYLE::LEFT; break;
     case 270: spin = SPIN_STYLE::BOTTOM; break;
-    default:  spin = SPIN_STYLE::RIGHT; break;
+    default: spin = SPIN_STYLE::RIGHT; break;
     }
 
     if( aFlipped )
@@ -914,7 +871,8 @@ LABEL_FLAG_SHAPE mapPortShape( const wxString& aPortType )
 // SCH_IO_PCAD
 // ---------------------------------------------------------------------------
 
-SCH_IO_PCAD::SCH_IO_PCAD() : SCH_IO( wxS( "P-CAD" ) )
+SCH_IO_PCAD::SCH_IO_PCAD() :
+        SCH_IO( wxS( "P-CAD" ) )
 {
 }
 
@@ -951,16 +909,14 @@ wxString SCH_IO_PCAD::getLibName( const ::SCHEMATIC* aSchematic, const wxString&
 }
 
 
-void SCH_IO_PCAD::populateScreen( SCH_SCREEN* aScreen, const PCAD_SCH::SHEET& aSheet,
-                                  const PCAD_SCH::SCHEMATIC& aPcad, double aPageH,
-                                  const LIB_SYMBOL_STORE& aLibSymbols,
+void SCH_IO_PCAD::populateScreen( SCH_SCREEN* aScreen, const PCAD_SCH::SHEET& aSheet, const PCAD_SCH::SCHEMATIC& aPcad,
+                                  double aPageH, const LIB_SYMBOL_STORE& aLibSymbols,
                                   const wxString& aLibName [[maybe_unused]] )
 {
-    auto xform =
-            [aPageH]( double x, double y )
-            {
-                return VECTOR2I( schX( x ), schY( y, aPageH ) );
-            };
+    auto xform = [aPageH]( double x, double y )
+    {
+        return VECTOR2I( schX( x ), schY( y, aPageH ) );
+    };
 
     // Wires; a P-CAD wire line may be a polyline.
     for( const WIRE& w : aSheet.wires )
@@ -984,7 +940,7 @@ void SCH_IO_PCAD::populateScreen( SCH_SCREEN* aScreen, const PCAD_SCH::SHEET& aS
 
         if( ( b.dispName || !isAutoBusName( b.name ) ) && !b.name.IsEmpty() )
         {
-            VECTOR2I pos;
+            VECTOR2I         pos;
             const TEXT_ITEM& label = b.label;
 
             if( label.x != 0 || label.y != 0 )
@@ -1047,28 +1003,26 @@ void SCH_IO_PCAD::populateScreen( SCH_SCREEN* aScreen, const PCAD_SCH::SHEET& aS
         if( bus )
         {
             // Try both slants; prefer the one whose far end touches the bus.
-            auto touchesBus =
-                    [&]( const VECTOR2I& aEnd ) -> bool
-                    {
-                        for( size_t i = 0; i + 1 < bus->pts.size(); i++ )
-                        {
-                            VECTOR2I a = xform( bus->pts[i].first, bus->pts[i].second );
-                            VECTOR2I c = xform( bus->pts[i + 1].first, bus->pts[i + 1].second );
+            auto touchesBus = [&]( const VECTOR2I& aEnd ) -> bool
+            {
+                for( size_t i = 0; i + 1 < bus->pts.size(); i++ )
+                {
+                    VECTOR2I a = xform( bus->pts[i].first, bus->pts[i].second );
+                    VECTOR2I c = xform( bus->pts[i + 1].first, bus->pts[i + 1].second );
 
-                            if( a.x == c.x && aEnd.x == a.x
-                                && aEnd.y >= std::min( a.y, c.y ) && aEnd.y <= std::max( a.y, c.y ) )
-                                return true;
+                    if( a.x == c.x && aEnd.x == a.x && aEnd.y >= std::min( a.y, c.y )
+                        && aEnd.y <= std::max( a.y, c.y ) )
+                        return true;
 
-                            if( a.y == c.y && aEnd.y == a.y
-                                && aEnd.x >= std::min( a.x, c.x ) && aEnd.x <= std::max( a.x, c.x ) )
-                                return true;
-                        }
+                    if( a.y == c.y && aEnd.y == a.y && aEnd.x >= std::min( a.x, c.x )
+                        && aEnd.x <= std::max( a.x, c.x ) )
+                        return true;
+                }
 
-                        return false;
-                    };
+                return false;
+            };
 
-            VECTOR2I altSize = towardBusIsX ? VECTOR2I( size.x, -size.y )
-                                            : VECTOR2I( -size.x, size.y );
+            VECTOR2I altSize = towardBusIsX ? VECTOR2I( size.x, -size.y ) : VECTOR2I( -size.x, size.y );
 
             if( !touchesBus( pos + size ) && touchesBus( pos + altSize ) )
                 size = altSize;
@@ -1091,8 +1045,7 @@ void SCH_IO_PCAD::populateScreen( SCH_SCREEN* aScreen, const PCAD_SCH::SHEET& aS
 
         auto* label = new SCH_GLOBALLABEL( xform( p.x, p.y ), p.netNameRef );
         label->SetShape( mapPortShape( p.portType ) );
-        label->SetSpinStyle( spinFromRotation( p.rotation, p.isFlipped,
-                                               p.portType.EndsWith( wxT( "_Vert" ) ) ) );
+        label->SetSpinStyle( spinFromRotation( p.rotation, p.isFlipped, p.portType.EndsWith( wxT( "_Vert" ) ) ) );
         label->SetTextSize( VECTOR2I( toIU( 50.0 ), toIU( 50.0 ) ) );
         aScreen->Append( label );
     }
@@ -1177,9 +1130,7 @@ void SCH_IO_PCAD::populateScreen( SCH_SCREEN* aScreen, const PCAD_SCH::SHEET& aS
 
     for( const ARC& arc : aSheet.arcs )
     {
-        aScreen->Append( buildArcShape( arc,
-                                        arc.width > 0 ? toIU( arc.width ) : toIU( 10.0 ),
-                                        LAYER_NOTES, xform ) );
+        aScreen->Append( buildArcShape( arc, arc.width > 0 ? toIU( arc.width ) : toIU( 10.0 ), LAYER_NOTES, xform ) );
     }
 
     for( const POLY& poly : aSheet.polys )
@@ -1250,9 +1201,9 @@ void SCH_IO_PCAD::populateScreen( SCH_SCREEN* aScreen, const PCAD_SCH::SHEET& aS
         {
             if( m_reporter )
             {
-                m_reporter->Report( wxString::Format(
-                        _( "Symbol definition '%s' for '%s' not found." ),
-                        inst.symbolRef, inst.refDesRef ), RPT_SEVERITY_WARNING );
+                m_reporter->Report( wxString::Format( _( "Symbol definition '%s' for '%s' not found." ), inst.symbolRef,
+                                                      inst.refDesRef ),
+                                    RPT_SEVERITY_WARNING );
             }
 
             continue;
@@ -1269,12 +1220,11 @@ void SCH_IO_PCAD::populateScreen( SCH_SCREEN* aScreen, const PCAD_SCH::SHEET& aS
             symbol->SetMirrorY( true );
 
         // Initialise field positions from the library symbol
-        symbol->UpdateFields( nullptr,
-                              true,  /* update style */
-                              false, /* update ref text */
-                              false, /* update other field text */
-                              false, /* reset ref */
-                              false  /* reset other fields */ );
+        symbol->UpdateFields( nullptr, true, /* update style */
+                              false,         /* update ref text */
+                              false,         /* update other field text */
+                              false,         /* reset ref */
+                              false /* reset other fields */ );
 
         // Per-instance attribute placements override the library defaults
         for( const ATTR& attr : inst.attrs )
@@ -1298,8 +1248,7 @@ void SCH_IO_PCAD::populateScreen( SCH_SCREEN* aScreen, const PCAD_SCH::SHEET& aS
         {
             symbol->GetField( FIELD_T::REFERENCE )->SetText( compInst->refDes );
 
-            wxString val = !compInst->value.IsEmpty() ? compInst->value
-                                                      : compInst->originalName;
+            wxString val = !compInst->value.IsEmpty() ? compInst->value : compInst->originalName;
 
             if( !val.IsEmpty() )
                 symbol->GetField( FIELD_T::VALUE )->SetText( val );
@@ -1323,13 +1272,12 @@ void SCH_IO_PCAD::populateScreen( SCH_SCREEN* aScreen, const PCAD_SCH::SHEET& aS
 }
 
 
-SCH_SHEET* SCH_IO_PCAD::LoadSchematicFile( const wxString& aFileName, ::SCHEMATIC* aSchematic,
-                                           SCH_SHEET*             aAppendToMe,
+SCH_SHEET* SCH_IO_PCAD::LoadSchematicFile( const wxString& aFileName, ::SCHEMATIC* aSchematic, SCH_SHEET* aAppendToMe,
                                            const std::map<std::string, UTF8>* aProperties [[maybe_unused]] )
 {
     wxCHECK( !aFileName.IsEmpty() && aSchematic != nullptr, nullptr );
 
-    PCAD_SCH::SCHEMATIC pcad;
+    PCAD_SCH::SCHEMATIC       pcad;
     PCAD_SCH::PCAD_SCH_PARSER parser;
     parser.LoadFromFile( aFileName, pcad );
 
@@ -1342,8 +1290,7 @@ SCH_SHEET* SCH_IO_PCAD::LoadSchematicFile( const wxString& aFileName, ::SCHEMATI
 
     if( aAppendToMe )
     {
-        wxCHECK_MSG( aSchematic->IsValid(), nullptr,
-                     wxT( "Can't append to a schematic with no root!" ) );
+        wxCHECK_MSG( aSchematic->IsValid(), nullptr, wxT( "Can't append to a schematic with no root!" ) );
         rootSheet = aAppendToMe;
     }
     else
@@ -1449,8 +1396,7 @@ SCH_SHEET* SCH_IO_PCAD::LoadSchematicFile( const wxString& aFileName, ::SCHEMATI
             subSheet->SetName( sheetName );
             subSheet->SetFileName( subFilename.GetFullName() );
 
-            subSheet->SetPosition( VECTOR2I( toIU( 1000.0 ),
-                                             toIU( 1000.0 ) + sheetIndex * sheetSymbolStep ) );
+            subSheet->SetPosition( VECTOR2I( toIU( 1000.0 ), toIU( 1000.0 ) + sheetIndex * sheetSymbolStep ) );
             subSheet->SetSize( VECTOR2I( toIU( 1000.0 ), toIU( 500.0 ) ) );
 
             rootSheet->GetScreen()->Append( subSheet );
@@ -1464,14 +1410,13 @@ SCH_SHEET* SCH_IO_PCAD::LoadSchematicFile( const wxString& aFileName, ::SCHEMATI
 
     {
         const std::map<wxString, wxString>& fields = pcad.titleSheet.fields;
-        int  commentIdx = 0;
+        int                                 commentIdx = 0;
 
-        auto get =
-                [&fields]( const wxString& aName ) -> wxString
-                {
-                    auto it = fields.find( aName );
-                    return it == fields.end() ? wxString() : it->second;
-                };
+        auto get = [&fields]( const wxString& aName ) -> wxString
+        {
+            auto it = fields.find( aName );
+            return it == fields.end() ? wxString() : it->second;
+        };
 
         titleBlock.SetTitle( get( wxT( "Title" ) ) );
         titleBlock.SetDate( get( wxT( "Date" ) ) );
@@ -1484,9 +1429,8 @@ SCH_SHEET* SCH_IO_PCAD::LoadSchematicFile( const wxString& aFileName, ::SCHEMATI
 
         titleBlock.SetCompany( company );
 
-        for( const wxChar* name : { wxT( "Author" ), wxT( "Drawn By" ), wxT( "Checked By" ),
-                                    wxT( "Approved By" ), wxT( "Engineer" ),
-                                    wxT( "Drawing Number" ) } )
+        for( const wxChar* name : { wxT( "Author" ), wxT( "Drawn By" ), wxT( "Checked By" ), wxT( "Approved By" ),
+                                    wxT( "Engineer" ), wxT( "Drawing Number" ) } )
         {
             wxString value = get( name );
 
@@ -1541,7 +1485,7 @@ void SCH_IO_PCAD::ensureLoadedLibrary( const wxString& aLibraryPath )
     m_libCache.clear();
     m_cachePath.clear();
 
-    PCAD_SCH::SCHEMATIC pcad;
+    PCAD_SCH::SCHEMATIC       pcad;
     PCAD_SCH::PCAD_SCH_PARSER parser;
     parser.LoadFromFile( aLibraryPath, pcad );
 
@@ -1564,13 +1508,11 @@ bool SCH_IO_PCAD::CanReadLibrary( const wxString& aFileName ) const
     // no extension gate; like the schematic check, detection is by content
     // because P-CAD saves are extension-agnostic.  Any non-board ACCEL file
     // can serve as a symbol source.
-    return PCAD2KICAD::FileMatchesFormat( aFileName, "" )
-           && !PCAD2KICAD::FileMatchesFormat( aFileName, "pcbDesign" );
+    return PCAD2KICAD::FileMatchesFormat( aFileName, "" ) && !PCAD2KICAD::FileMatchesFormat( aFileName, "pcbDesign" );
 }
 
 
-void SCH_IO_PCAD::EnumerateSymbolLib( wxArrayString& aSymbolNameList,
-                                      const wxString& aLibraryPath,
+void SCH_IO_PCAD::EnumerateSymbolLib( wxArrayString& aSymbolNameList, const wxString& aLibraryPath,
                                       const std::map<std::string, UTF8>* aProperties [[maybe_unused]] )
 {
     ensureLoadedLibrary( aLibraryPath );
@@ -1580,8 +1522,7 @@ void SCH_IO_PCAD::EnumerateSymbolLib( wxArrayString& aSymbolNameList,
 }
 
 
-void SCH_IO_PCAD::EnumerateSymbolLib( std::vector<LIB_SYMBOL*>& aSymbolList,
-                                      const wxString& aLibraryPath,
+void SCH_IO_PCAD::EnumerateSymbolLib( std::vector<LIB_SYMBOL*>& aSymbolList, const wxString& aLibraryPath,
                                       const std::map<std::string, UTF8>* aProperties [[maybe_unused]] )
 {
     ensureLoadedLibrary( aLibraryPath );

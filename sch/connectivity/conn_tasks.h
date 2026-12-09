@@ -80,15 +80,16 @@ void ParallelFor( size_t aCount, FUNCTION&& aFunction, thread_pool& aPool = GetK
     }
 
     const size_t workers = std::min<size_t>( aCount, aPool.get_thread_count() );
-    TASK_GROUP tasks( workers );
+    TASK_GROUP   tasks( workers );
 
     for( size_t worker = 0; worker < workers; ++worker )
     {
-        tasks.Submit( aPool, [&, worker]
-        {
-            for( size_t ordinal = worker; ordinal < aCount; ordinal += workers )
-                aFunction( ordinal );
-        } );
+        tasks.Submit( aPool,
+                      [&, worker]
+                      {
+                          for( size_t ordinal = worker; ordinal < aCount; ordinal += workers )
+                              aFunction( ordinal );
+                      } );
     }
 
     tasks.Get();

@@ -211,14 +211,14 @@ static bool getColorOrIntensity( const std::string& aInput, VECTOR3D& aOutput )
 }
 
 
-CLI::PCB_RENDER_COMMAND::PCB_RENDER_COMMAND() : COMMAND( "render" )
+CLI::PCB_RENDER_COMMAND::PCB_RENDER_COMMAND() :
+        COMMAND( "render" )
 {
     addCommonArgs( true, true, IO_TYPE::FILE, IO_TYPE::FILE );
     addDefineArg();
     addVariantsArg();
 
-    m_argParser.add_description(
-            UTF8STDSTR( _( "Renders the PCB in 3D view to PNG or JPEG image" ) ) );
+    m_argParser.add_description( UTF8STDSTR( _( "Renders the PCB in 3D view to PNG or JPEG image" ) ) );
 
     m_argParser.add_argument( ARG_WIDTH, ARG_WIDTH_SHORT )
             .default_value( 1600 )
@@ -236,8 +236,8 @@ CLI::PCB_RENDER_COMMAND::PCB_RENDER_COMMAND() : COMMAND( "render" )
             .default_value( std::string( "top" ) )
             .add_choices( enumChoices<JOB_PCB_RENDER::SIDE>() )
             .metavar( "SIDE" )
-            .help( UTF8STDSTR( wxString::Format( _( "Render from side. Options: %s" ),
-                                                 enumString<JOB_PCB_RENDER::SIDE>() ) ) );
+            .help( UTF8STDSTR(
+                    wxString::Format( _( "Render from side. Options: %s" ), enumString<JOB_PCB_RENDER::SIDE>() ) ) );
 
     m_argParser.add_argument( ARG_BACKGROUND )
             .default_value( std::string( "" ) )
@@ -250,16 +250,15 @@ CLI::PCB_RENDER_COMMAND::PCB_RENDER_COMMAND() : COMMAND( "render" )
             .default_value( std::string( "basic" ) )
             .add_choices( enumChoices<JOB_PCB_RENDER::QUALITY>() )
             .metavar( "QUALITY" )
-            .help( UTF8STDSTR( wxString::Format( _( "Render quality. Options: %s" ),
-                                                 enumString<JOB_PCB_RENDER::QUALITY>() ) ) );
+            .help( UTF8STDSTR(
+                    wxString::Format( _( "Render quality. Options: %s" ), enumString<JOB_PCB_RENDER::QUALITY>() ) ) );
 
     m_argParser.add_argument( ARG_PRESET )
             .default_value( std::string( wxString( FOLLOW_PLOT_SETTINGS ) ) )
             .metavar( "PRESET" )
             .help( UTF8STDSTR( wxString::Format( _( "Appearance preset. Options: %s, %s, or user-defined "
                                                     "preset name" ),
-                                                 FOLLOW_PCB,
-                                                 FOLLOW_PLOT_SETTINGS ) ) );
+                                                 FOLLOW_PCB, FOLLOW_PLOT_SETTINGS ) ) );
 
     m_argParser.add_argument( ARG_USE_BOARD_STACKUP_COLORS )
             .flag()
@@ -295,8 +294,7 @@ CLI::PCB_RENDER_COMMAND::PCB_RENDER_COMMAND() : COMMAND( "render" )
     m_argParser.add_argument( ARG_ROTATE )
             .default_value( std::string( "" ) )
             .metavar( "ANGLES" )
-            .help( UTF8STDSTR(
-                    _( "Rotate board, format 'X,Y,Z' e.g.: '-45,0,45' for isometric view" ) ) );
+            .help( UTF8STDSTR( _( "Rotate board, format 'X,Y,Z' e.g.: '-45,0,45' for isometric view" ) ) );
 
     m_argParser.add_argument( ARG_LIGHT_TOP )
             .default_value( std::string( "" ) )
@@ -339,7 +337,7 @@ int CLI::PCB_RENDER_COMMAND::doPerform( KIWAY& aKiway )
 
     renderJob->m_appearancePreset = m_argParser.get<std::string>( ARG_PRESET );
 
-    if( renderJob->m_appearancePreset == std::string(wxString(LEGACY_PRESET_FLAG).ToUTF8().data()) )
+    if( renderJob->m_appearancePreset == std::string( wxString( LEGACY_PRESET_FLAG ).ToUTF8().data() ) )
     {
         wxFprintf( stderr, _( "Invalid preset\n" ) );
         return EXIT_CODES::ERR_ARGS;
@@ -409,8 +407,7 @@ int CLI::PCB_RENDER_COMMAND::doPerform( KIWAY& aKiway )
     {
         renderJob->m_format = JOB_PCB_RENDER::FORMAT::PNG;
     }
-    else if( m_argOutput.Lower().EndsWith( wxS( ".jpg" ) )
-             || m_argOutput.Lower().EndsWith( wxS( ".jpeg" ) ) )
+    else if( m_argOutput.Lower().EndsWith( wxS( ".jpg" ) ) || m_argOutput.Lower().EndsWith( wxS( ".jpeg" ) ) )
     {
         renderJob->m_format = JOB_PCB_RENDER::FORMAT::JPEG;
     }

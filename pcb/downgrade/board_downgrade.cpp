@@ -723,11 +723,10 @@ static int countBackdrills( const BOARD* aBoard )
 
 static bool hasPostMachining( const PADSTACK& aPadstack )
 {
-    auto set =
-            []( const PADSTACK::POST_MACHINING_PROPS& aProps )
-            {
-                return aProps.mode.has_value() && aProps.mode != PAD_DRILL_POST_MACHINING_MODE::NOT_POST_MACHINED;
-            };
+    auto set = []( const PADSTACK::POST_MACHINING_PROPS& aProps )
+    {
+        return aProps.mode.has_value() && aProps.mode != PAD_DRILL_POST_MACHINING_MODE::NOT_POST_MACHINED;
+    };
 
     return set( aPadstack.FrontPostMachining() ) || set( aPadstack.BackPostMachining() );
 }
@@ -755,12 +754,11 @@ static int countPostMachining( const BOARD* aBoard )
 
 static void dropPostMachining( BOARD* aBoard )
 {
-    auto clear =
-            []( PADSTACK& aPadstack )
-            {
-                aPadstack.FrontPostMachining().mode.reset();
-                aPadstack.BackPostMachining().mode.reset();
-            };
+    auto clear = []( PADSTACK& aPadstack )
+    {
+        aPadstack.FrontPostMachining().mode.reset();
+        aPadstack.BackPostMachining().mode.reset();
+    };
 
     for( FOOTPRINT* fp : aBoard->Footprints() )
         dropPostMachiningFp( fp );
@@ -989,8 +987,7 @@ static bool hasViaProtection( const PCB_VIA* aVia )
 {
     const PADSTACK& padstack = aVia->Padstack();
 
-    return padstack.Drill().is_filled.has_value()
-           || padstack.Drill().is_capped.has_value()
+    return padstack.Drill().is_filled.has_value() || padstack.Drill().is_capped.has_value()
            || padstack.FrontOuterLayers().has_covering.has_value()
            || padstack.BackOuterLayers().has_covering.has_value()
            || padstack.FrontOuterLayers().has_plugging.has_value()
@@ -1407,9 +1404,8 @@ static void dropZoneLayerProperties( BOARD* aBoard )
 
 static bool hasGroupPlacementLinkage( const ZONE* aZone )
 {
-    return aZone->GetIsRuleArea()
-            && aZone->GetPlacementAreaSourceType() == PLACEMENT_SOURCE_T::GROUP_PLACEMENT
-            && ( aZone->GetPlacementAreaEnabled() || !aZone->GetPlacementAreaSource().IsEmpty() );
+    return aZone->GetIsRuleArea() && aZone->GetPlacementAreaSourceType() == PLACEMENT_SOURCE_T::GROUP_PLACEMENT
+           && ( aZone->GetPlacementAreaEnabled() || !aZone->GetPlacementAreaSource().IsEmpty() );
 }
 
 
@@ -1999,11 +1995,9 @@ static bool isUnreviewedDrawing( const BOARD_ITEM* aItem )
     case PCB_GRID_ITEM_T:
     case PCB_DRILL_CHART_T:
     case PCB_DRILL_MAP_T:
-    case PCB_STACKUP_TABLE_T:
-        return false;
+    case PCB_STACKUP_TABLE_T: return false;
 
-    default:
-        return true;
+    default: return true;
     }
 }
 
@@ -2158,12 +2152,11 @@ static bool unsafeLineEndings( const PCB_SHAPE* aShape )
     if( !aShape->GetLineEndingEndpoints( start, end ) )
         return false;
 
-    const auto unsafeStroke =
-            []( const STROKE_PARAMS& aStroke )
-            {
-                return ( aStroke.GetLineStyle() != LINE_STYLE::DEFAULT && aStroke.GetLineStyle() != LINE_STYLE::SOLID )
-                       || aStroke.GetColor() != KIGFX::COLOR4D::UNSPECIFIED;
-            };
+    const auto unsafeStroke = []( const STROKE_PARAMS& aStroke )
+    {
+        return ( aStroke.GetLineStyle() != LINE_STYLE::DEFAULT && aStroke.GetLineStyle() != LINE_STYLE::SOLID )
+               || aStroke.GetColor() != KIGFX::COLOR4D::UNSPECIFIED;
+    };
 
     // The native polygon helper does not preserve dash patterns or ending colors.
     return aShape->GetEffectiveWidth() <= 0
@@ -2299,10 +2292,10 @@ static const wxString& titleFieldText( const TITLE_BLOCK& aTitle, int aIndex )
 {
     switch( aIndex )
     {
-    case 0:  return aTitle.GetTitle();
-    case 1:  return aTitle.GetDate();
-    case 2:  return aTitle.GetRevision();
-    case 3:  return aTitle.GetCompany();
+    case 0: return aTitle.GetTitle();
+    case 1: return aTitle.GetDate();
+    case 2: return aTitle.GetRevision();
+    case 3: return aTitle.GetCompany();
     default: return aTitle.GetComment( aIndex - 4 );
     }
 }
@@ -2316,9 +2309,7 @@ static bool postTargetText( const wxString& aText, const BOARD* aBoard, int aTar
 
     for( size_t pos = 0; pos + 1 < aText.length(); ++pos )
     {
-        if( aText[pos] == '\\'
-            && pos + 2 < aText.length()
-            && ( aText[pos + 1] == '$' || aText[pos + 1] == '@' )
+        if( aText[pos] == '\\' && pos + 2 < aText.length() && ( aText[pos + 1] == '$' || aText[pos + 1] == '@' )
             && aText[pos + 2] == '{' )
         {
             if( aTargetVersion <= PCB_WRITER_V9::FORMAT_VERSION )
@@ -2334,15 +2325,13 @@ static bool postTargetText( const wxString& aText, const BOARD* aBoard, int aTar
             continue;
         }
 
-        if( aText[pos] == '@'
-            && aText[pos + 1] == '{'
+        if( aText[pos] == '@' && aText[pos + 1] == '{'
             && ( aTargetVersion <= PCB_WRITER_V9::FORMAT_VERSION || aText.Mid( pos ).Contains( wxT( "mils" ) ) ) )
         {
             return true;
         }
 
-        if( aText[pos] == '$'
-            && aText[pos + 1] == '{'
+        if( aText[pos] == '$' && aText[pos + 1] == '{'
             && aText.Mid( pos + 2 ).BeforeFirst( '}' ).AfterFirst( ':' ).StartsWith( wxT( "PROPERTY." ) ) )
         {
             return true;
@@ -2353,11 +2342,8 @@ static bool postTargetText( const wxString& aText, const BOARD* aBoard, int aTar
     {
         const wxString& name = reference.primary;
 
-        if( name.StartsWith( wxT( "PROPERTY." ) )
-            || reference.secondary.StartsWith( wxT( "PROPERTY." ) )
-            || name == wxT( "DRILL_OPERATIONS" )
-            || name == wxT( "DRILL_SITES" )
-            || name == wxT( "DRILL_GROUPS" ) )
+        if( name.StartsWith( wxT( "PROPERTY." ) ) || reference.secondary.StartsWith( wxT( "PROPERTY." ) )
+            || name == wxT( "DRILL_OPERATIONS" ) || name == wxT( "DRILL_SITES" ) || name == wxT( "DRILL_GROUPS" ) )
         {
             return true;
         }
@@ -2400,8 +2386,7 @@ static bool postTargetText( const wxString& aText, const BOARD* aBoard, int aTar
                     value = &property->second;
             }
 
-            if( value
-                && aDependencies.insert( name ).second
+            if( value && aDependencies.insert( name ).second
                 && postTargetText( *value, aBoard, aTargetVersion, aDependencies, aDepth + 1 ) )
             {
                 return true;
@@ -2476,21 +2461,20 @@ static void planTextItem( BOARD_ITEM* aItem, int aTargetVersion, TEXT_DOWNGRADE_
     if( !postTargetText( raw, board, aTargetVersion ) )
         return;
 
-    std::function<bool( wxString* )> resolver =
-            [&]( wxString* aToken )
-            {
-                if( aResolver )
-                    return ( *aResolver )( aToken );
+    std::function<bool( wxString* )> resolver = [&]( wxString* aToken )
+    {
+        if( aResolver )
+            return ( *aResolver )( aToken );
 
-                if( *aToken == wxT( "LAYER" ) && board )
-                {
-                    *aToken = board->GetLayerName( aItem->GetLayer() );
-                    return true;
-                }
+        if( *aToken == wxT( "LAYER" ) && board )
+        {
+            *aToken = board->GetLayerName( aItem->GetLayer() );
+            return true;
+        }
 
-                FOOTPRINT* fp = aItem->GetParentFootprint();
-                return ( fp && fp->ResolveTextVar( aToken, 0 ) ) || ( board && board->ResolveTextVar( aToken, 0 ) );
-            };
+        FOOTPRINT* fp = aItem->GetParentFootprint();
+        return ( fp && fp->ResolveTextVar( aToken, 0 ) ) || ( board && board->ResolveTextVar( aToken, 0 ) );
+    };
 
     wxString result;
     bool     blocked = false;
@@ -2498,10 +2482,8 @@ static void planTextItem( BOARD_ITEM* aItem, int aTargetVersion, TEXT_DOWNGRADE_
     for( size_t pos = 0; pos < raw.length(); )
     {
         size_t start = pos;
-        bool   escaped = raw[pos] == '\\'
-                            && pos + 2 < raw.length()
-                            && ( raw[pos + 1] == '$' || raw[pos + 1] == '@' )
-                            && raw[pos + 2] == '{';
+        bool   escaped = raw[pos] == '\\' && pos + 2 < raw.length() && ( raw[pos + 1] == '$' || raw[pos + 1] == '@' )
+                         && raw[pos + 2] == '{';
         size_t marker = escaped ? pos + 1 : pos;
 
         if( marker + 1 >= raw.length() || ( raw[marker] != '$' && raw[marker] != '@' ) || raw[marker + 1] != '{' )
@@ -2597,8 +2579,7 @@ static void planTextItem( BOARD_ITEM* aItem, int aTargetVersion, TEXT_DOWNGRADE_
 
         FinalizeTextVarExpansion( block, INTERNAL );
 
-        if( postTargetText( block, board, aTargetVersion )
-            || block.Contains( wxT( "<Unresolved:" ) )
+        if( postTargetText( block, board, aTargetVersion ) || block.Contains( wxT( "<Unresolved:" ) )
             || block.Contains( wxT( "<Unknown reference:" ) ) )
         {
             blocked = true;
@@ -2630,9 +2611,7 @@ static TEXT_DOWNGRADE_PLAN planBoardText( const BOARD* aBoard, int aTargetVersio
 
     std::function<bool( wxString* )> resolver = [&]( wxString* aToken )
     {
-        if( *aToken == wxT( "FILENAME" )
-            || *aToken == wxT( "FILEPATH" )
-            || *aToken == wxT( "VARIANT" )
+        if( *aToken == wxT( "FILENAME" ) || *aToken == wxT( "FILEPATH" ) || *aToken == wxT( "VARIANT" )
             || *aToken == wxT( "VARIANT_DESC" ) )
         {
             return aBoard->ResolveTextVar( aToken, 0 );
@@ -2677,10 +2656,10 @@ static void applyTextPlan( const TEXT_DOWNGRADE_PLAN& aPlan )
 
         switch( field )
         {
-        case 0:  title.SetTitle( value );              break;
-        case 1:  title.SetDate( value );               break;
-        case 2:  title.SetRevision( value );           break;
-        case 3:  title.SetCompany( value );            break;
+        case 0: title.SetTitle( value ); break;
+        case 1: title.SetDate( value ); break;
+        case 2: title.SetRevision( value ); break;
+        case 3: title.SetCompany( value ); break;
         default: title.SetComment( field - 4, value ); break;
         }
     }
@@ -3024,14 +3003,11 @@ COMPATIBILITY_REPORT ClassifyBoardForDowngrade( const BOARD* aBoard, const DOWNG
 
         if( int count = rule.m_count( aBoard ); count > 0 )
         {
-            bool omit = aDropInsteadOfApproximate
-                            && rule.m_bucket == DOWNGRADE_BUCKET::LOWER
-                            && !rule.m_keepUnderOmitPolicy;
+            bool omit = aDropInsteadOfApproximate && rule.m_bucket == DOWNGRADE_BUCKET::LOWER
+                        && !rule.m_keepUnderOmitPolicy;
 
-            report.Add( omit ? DOWNGRADE_BUCKET::DROP : rule.m_bucket,
-                        rule.m_feature,
-                        omit ? rule.m_omitDetail : rule.m_detail,
-                        count );
+            report.Add( omit ? DOWNGRADE_BUCKET::DROP : rule.m_bucket, rule.m_feature,
+                        omit ? rule.m_omitDetail : rule.m_detail, count );
         }
     }
 
@@ -3095,9 +3071,8 @@ void DowngradeBoardInPlace( BOARD* aBoard, const DOWNGRADE_TARGET& aTarget, bool
         if( aTarget.m_boardVersion >= rule.m_introducedIn )
             continue;
 
-        bool omit = aDropInsteadOfApproximate
-                        && rule.m_bucket == DOWNGRADE_BUCKET::LOWER
-                        && !rule.m_keepUnderOmitPolicy;
+        bool omit =
+                aDropInsteadOfApproximate && rule.m_bucket == DOWNGRADE_BUCKET::LOWER && !rule.m_keepUnderOmitPolicy;
 
         const std::function<void( BOARD* )>& apply = omit ? rule.m_omit : rule.m_apply;
 
@@ -3132,11 +3107,10 @@ void DowngradeFootprintInPlace( FOOTPRINT* aFootprint, const DOWNGRADE_TARGET& a
         if( aTarget.m_boardVersion >= rule.m_introducedIn )
             continue;
 
-        bool omit = aDropInsteadOfApproximate
-                        && rule.m_bucket == DOWNGRADE_BUCKET::LOWER
-                        && !rule.m_keepUnderOmitPolicy;
+        bool omit =
+                aDropInsteadOfApproximate && rule.m_bucket == DOWNGRADE_BUCKET::LOWER && !rule.m_keepUnderOmitPolicy;
 
-        const std::function<void(FOOTPRINT*)>& apply = omit ? rule.m_omitFp : rule.m_applyFp;
+        const std::function<void( FOOTPRINT* )>& apply = omit ? rule.m_omitFp : rule.m_applyFp;
 
         wxASSERT_MSG( !omit || !rule.m_applyFp || apply, wxT( "A footprint LOWER rule needs an omission transform." ) );
 
@@ -3221,12 +3195,8 @@ static constexpr DATED_TOKEN BOARD_TOKENS[] = {
 // Hatch fill values cannot be listed here, unlike the schematic gate. Zones legitimately emit
 // hatch tokens in every target format, so a hatched shape fill leak is invisible to this gate.
 static constexpr DATED_TOKEN BOARD_VALUES[] = {
-    { "exclude_from_sim", VER_SIM_EXCLUSION },
-    { "via_stitch", VER_VIA_STITCH },
-    { "via_stack", VER_VIA_STACK },
-    { "pad_prop_pressfit", VER_PRESSFIT },
-    { "copper_only", VER_NON_COMPONENT_PAD },
-    { "buried", VER_VIA_SPLIT },
+    { "exclude_from_sim", VER_SIM_EXCLUSION }, { "via_stitch", VER_VIA_STITCH },         { "via_stack", VER_VIA_STACK },
+    { "pad_prop_pressfit", VER_PRESSFIT },     { "copper_only", VER_NON_COMPONENT_PAD }, { "buried", VER_VIA_SPLIT },
 };
 
 
@@ -3350,7 +3320,7 @@ DOWNGRADE_FILE_RESULT DowngradeFootprintFileToTemp( const wxString& aSrcFile, co
 
     // The scratch board lets the block rules decide, so this stays in step with the rule
     // table instead of repeating a subset of it.
-    BOARD scratch;
+    BOARD      scratch;
     FOOTPRINT* fp = owned.get();
     scratch.Add( owned.release() );
 

@@ -58,9 +58,7 @@ std::string SPICE_GENERATOR_BEHAVIORAL::ItemLine( const SPICE_ITEM& aItem ) cons
         return SPICE_GENERATOR::ItemLine( item );
     }
 
-    default:
-        wxFAIL_MSG( "Unhandled SIM_MODEL type in SIM_MODEL_BEHAVIORAL" );
-        return "";
+    default: wxFAIL_MSG( "Unhandled SIM_MODEL type in SIM_MODEL_BEHAVIORAL" ); return "";
     }
 }
 
@@ -68,19 +66,19 @@ std::string SPICE_GENERATOR_BEHAVIORAL::ItemLine( const SPICE_ITEM& aItem ) cons
 SIM_MODEL_BEHAVIORAL::SIM_MODEL_BEHAVIORAL( TYPE aType ) :
         SIM_MODEL( aType, std::make_unique<SPICE_GENERATOR_BEHAVIORAL>( *this ) )
 {
-    static PARAM::INFO resistor  = makeParams( "r", "Expression for resistance",  "Ω" );
+    static PARAM::INFO resistor = makeParams( "r", "Expression for resistance", "Ω" );
     static PARAM::INFO capacitor = makeParams( "c", "Expression for capacitance", "F" );
-    static PARAM::INFO inductor  = makeParams( "l", "Expression for inductance",  "H" );
-    static PARAM::INFO vsource   = makeParams( "v", "Expression for voltage",     "V" );
-    static PARAM::INFO isource   = makeParams( "i", "Expression for current",     "A" );
+    static PARAM::INFO inductor = makeParams( "l", "Expression for inductance", "H" );
+    static PARAM::INFO vsource = makeParams( "v", "Expression for voltage", "V" );
+    static PARAM::INFO isource = makeParams( "i", "Expression for current", "A" );
 
     switch( aType )
     {
-    case TYPE::R_BEHAVIORAL: AddParam( resistor  ); break;
+    case TYPE::R_BEHAVIORAL: AddParam( resistor ); break;
     case TYPE::C_BEHAVIORAL: AddParam( capacitor ); break;
-    case TYPE::L_BEHAVIORAL: AddParam( inductor  ); break;
-    case TYPE::V_BEHAVIORAL: AddParam( vsource   ); break;
-    case TYPE::I_BEHAVIORAL: AddParam( isource   ); break;
+    case TYPE::L_BEHAVIORAL: AddParam( inductor ); break;
+    case TYPE::V_BEHAVIORAL: AddParam( vsource ); break;
+    case TYPE::I_BEHAVIORAL: AddParam( isource ); break;
     default: wxFAIL_MSG( "Unhandled SIM_MODEL type in SIM_MODEL_IDEAL" );
     }
 }
@@ -100,12 +98,10 @@ bool SIM_MODEL_BEHAVIORAL::parseValueField( const std::string& aValueField )
 }
 
 
-SIM_MODEL::PARAM::INFO SIM_MODEL_BEHAVIORAL::makeParams( const std::string& aName,
-                                                         const std::string& aDescription,
+SIM_MODEL::PARAM::INFO SIM_MODEL_BEHAVIORAL::makeParams( const std::string& aName, const std::string& aDescription,
                                                          const std::string& aUnit )
 {
-    PARAM::INFO paramInfo( aName, 0, PARAM::DIR_INOUT, SIM_VALUE::TYPE_STRING, aUnit,
-                           PARAM::CATEGORY::PRINCIPAL );
+    PARAM::INFO paramInfo( aName, 0, PARAM::DIR_INOUT, SIM_VALUE::TYPE_STRING, aUnit, PARAM::CATEGORY::PRINCIPAL );
 
     paramInfo.description = aDescription;
 

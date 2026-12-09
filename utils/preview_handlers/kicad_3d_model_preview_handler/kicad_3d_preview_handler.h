@@ -100,9 +100,9 @@ private:
 
     HRESULT CreatePreviewMainWindow();
 
-    HRESULT             LoadAndDisplay3DContent();
-    void FinishImport( uint64_t aGeneration );
-    void CancelImport();
+    HRESULT LoadAndDisplay3DContent();
+    void    FinishImport( uint64_t aGeneration );
+    void    CancelImport();
 
     static LRESULT WINAPI PreviewWindowProcWrapper( HWND aHwnd, UINT aMsg, WPARAM aParamW, LPARAM aParamL );
     LRESULT WINAPI        PreviewWindowProc( HWND aHwnd, UINT aMsg, WPARAM aParamW, LPARAM aParamL );

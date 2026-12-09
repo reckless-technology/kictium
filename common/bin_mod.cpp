@@ -25,8 +25,8 @@
 
 
 BIN_MOD::BIN_MOD( const char* aName ) :
-    m_name( aName ),
-    m_config( nullptr )
+        m_name( aName ),
+        m_config( nullptr )
 {
 }
 
@@ -39,7 +39,7 @@ void BIN_MOD::Init()
     // Old help files used pdf format.
     // so when searching a help file, the .html file will be searched,
     // and if not found, the .pdf file  will be searched.
-    m_help_file = wxString::FromUTF8( m_name );     // no ext given. can be .html or .pdf
+    m_help_file = wxString::FromUTF8( m_name ); // no ext given. can be .html or .pdf
 }
 
 
@@ -58,4 +58,3 @@ void BIN_MOD::End()
 BIN_MOD::~BIN_MOD()
 {
 }
-

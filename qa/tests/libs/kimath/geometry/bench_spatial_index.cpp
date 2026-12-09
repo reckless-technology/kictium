@@ -43,8 +43,7 @@ struct BBOX
 };
 
 
-std::vector<BBOX> generateRandomBoxes( int aCount, int aMaxCoord, int aMaxSize,
-                                        std::mt19937& aRng )
+std::vector<BBOX> generateRandomBoxes( int aCount, int aMaxCoord, int aMaxSize, std::mt19937& aRng )
 {
     std::uniform_int_distribution<int> coordDist( 0, aMaxCoord );
     std::uniform_int_distribution<int> sizeDist( 1, aMaxSize );
@@ -70,12 +69,12 @@ struct BENCH_RESULT
 {
     std::string workload;
     std::string implementation;
-    int         itemCount     = 0;
-    double      buildMs       = 0.0;
-    double      queryMs       = 0.0;
-    int         queryCount    = 0;
+    int         itemCount = 0;
+    double      buildMs = 0.0;
+    double      queryMs = 0.0;
+    int         queryCount = 0;
     double      queriesPerSec = 0.0;
-    size_t      memoryBytes   = 0;
+    size_t      memoryBytes = 0;
 };
 
 
@@ -85,13 +84,13 @@ BOOST_AUTO_TEST_SUITE( SpatialIndexBenchmark )
 BOOST_AUTO_TEST_CASE( DRCWorkload )
 {
     // DRC pattern: bulk insert, then many range queries
-    const std::vector<int> scales = { 1000, 10000, 100000 };
+    const std::vector<int>    scales = { 1000, 10000, 100000 };
     std::vector<BENCH_RESULT> results;
 
     for( int N : scales )
     {
         std::mt19937 rng( 42 );
-        auto boxes = generateRandomBoxes( N, 1000000, 10000, rng );
+        auto         boxes = generateRandomBoxes( N, 1000000, 10000, rng );
 
         // Generate query boxes (viewport-sized regions)
         auto queries = generateRandomBoxes( 1000, 1000000, 50000, rng );
@@ -130,9 +129,7 @@ BOOST_AUTO_TEST_CASE( DRCWorkload )
 
             result.queryMs = queryTimer.msecs();
             result.queryCount = static_cast<int>( queries.size() );
-            result.queriesPerSec = result.queryMs > 0
-                                   ? ( queries.size() / ( result.queryMs / 1e3 ) )
-                                   : 0;
+            result.queriesPerSec = result.queryMs > 0 ? ( queries.size() / ( result.queryMs / 1e3 ) ) : 0;
 
             results.push_back( result );
         }
@@ -174,9 +171,7 @@ BOOST_AUTO_TEST_CASE( DRCWorkload )
 
             result.queryMs = queryTimer.msecs();
             result.queryCount = static_cast<int>( queries.size() );
-            result.queriesPerSec = result.queryMs > 0
-                                   ? ( queries.size() / ( result.queryMs / 1e3 ) )
-                                   : 0;
+            result.queriesPerSec = result.queryMs > 0 ? ( queries.size() / ( result.queryMs / 1e3 ) ) : 0;
 
             results.push_back( result );
         }
@@ -216,9 +211,7 @@ BOOST_AUTO_TEST_CASE( DRCWorkload )
 
             result.queryMs = queryTimer.msecs();
             result.queryCount = static_cast<int>( queries.size() );
-            result.queriesPerSec = result.queryMs > 0
-                                   ? ( queries.size() / ( result.queryMs / 1e3 ) )
-                                   : 0;
+            result.queriesPerSec = result.queryMs > 0 ? ( queries.size() / ( result.queryMs / 1e3 ) ) : 0;
 
             results.push_back( result );
         }
@@ -242,8 +235,7 @@ BOOST_AUTO_TEST_CASE( DRCWorkload )
     }
 
     // Write to file if output directory exists
-    std::filesystem::path outputDir( std::filesystem::temp_directory_path()
-                                     / "kicad_bench" );
+    std::filesystem::path outputDir( std::filesystem::temp_directory_path() / "kicad_bench" );
     std::filesystem::create_directories( outputDir );
     std::ofstream out( outputDir / "spatial_index_drc.json" );
 
@@ -276,7 +268,7 @@ BOOST_AUTO_TEST_CASE( RouterWorkload )
         // --- Old RTree baseline ---
         {
             std::mt19937 rng( 123 );
-            auto boxes = generateRandomBoxes( N, 100000, 5000, rng );
+            auto         boxes = generateRandomBoxes( N, 100000, 5000, rng );
 
             RTree<intptr_t, int, 2, double, 8, 4> oldTree;
 
@@ -305,16 +297,14 @@ BOOST_AUTO_TEST_CASE( RouterWorkload )
                 else if( which == 1 && !boxes.empty() )
                 {
                     std::uniform_int_distribution<int> idxDist( 0, boxes.size() - 1 );
-                    int idx = idxDist( rng );
+                    int                                idx = idxDist( rng );
 
-                    oldTree.Remove( boxes[idx].min, boxes[idx].max,
-                                    static_cast<intptr_t>( idx ) );
+                    oldTree.Remove( boxes[idx].min, boxes[idx].max, static_cast<intptr_t>( idx ) );
                 }
                 else
                 {
                     int min[2] = { coordDist( rng ), coordDist( rng ) };
-                    int max[2] = { min[0] + sizeDist( rng ) * 5,
-                                   min[1] + sizeDist( rng ) * 5 };
+                    int max[2] = { min[0] + sizeDist( rng ) * 5, min[1] + sizeDist( rng ) * 5 };
                     int found = 0;
 
                     auto visitor = [&found]( intptr_t )
@@ -329,14 +319,13 @@ BOOST_AUTO_TEST_CASE( RouterWorkload )
 
             double oldMs = timer.msecs();
 
-            BOOST_TEST_MESSAGE( "Router OldTree N=" << N << ": " << ops
-                                << " ops in " << oldMs << "ms" );
+            BOOST_TEST_MESSAGE( "Router OldTree N=" << N << ": " << ops << " ops in " << oldMs << "ms" );
         }
 
         // --- Dynamic RTree ---
         {
             std::mt19937 rng( 123 );
-            auto boxes = generateRandomBoxes( N, 100000, 5000, rng );
+            auto         boxes = generateRandomBoxes( N, 100000, 5000, rng );
 
             KIRTREE::DYNAMIC_RTREE<intptr_t, int, 2> dynTree;
 
@@ -369,17 +358,15 @@ BOOST_AUTO_TEST_CASE( RouterWorkload )
                 else if( which == 1 && !boxes.empty() )
                 {
                     std::uniform_int_distribution<int> idxDist( 0, boxes.size() - 1 );
-                    int idx = idxDist( rng );
+                    int                                idx = idxDist( rng );
 
-                    dynTree.Remove( boxes[idx].min, boxes[idx].max,
-                                    static_cast<intptr_t>( idx ) );
+                    dynTree.Remove( boxes[idx].min, boxes[idx].max, static_cast<intptr_t>( idx ) );
                     removeCount++;
                 }
                 else
                 {
                     int min[2] = { coordDist( rng ), coordDist( rng ) };
-                    int max[2] = { min[0] + sizeDist( rng ) * 5,
-                                   min[1] + sizeDist( rng ) * 5 };
+                    int max[2] = { min[0] + sizeDist( rng ) * 5, min[1] + sizeDist( rng ) * 5 };
                     int found = 0;
 
                     auto visitor = [&found]( intptr_t )
@@ -395,11 +382,9 @@ BOOST_AUTO_TEST_CASE( RouterWorkload )
 
             double elapsedMs = timer.msecs();
 
-            BOOST_TEST_MESSAGE( "Router DynTree N=" << N << ": " << ops << " ops in "
-                                << elapsedMs << "ms ("
-                                << insertCount << " ins, "
-                                << removeCount << " rem, "
-                                << queryCount << " qry)" );
+            BOOST_TEST_MESSAGE( "Router DynTree N=" << N << ": " << ops << " ops in " << elapsedMs << "ms ("
+                                                    << insertCount << " ins, " << removeCount << " rem, " << queryCount
+                                                    << " qry)" );
         }
     }
 }
@@ -409,7 +394,7 @@ BOOST_AUTO_TEST_CASE( ViewportWorkload )
 {
     // Viewport pattern: bulk insert, then rapid viewport-sized queries
     // Simulates GAL rendering where the full board is loaded then the view pans/zooms
-    const std::vector<int> scales = { 1000, 10000, 100000 };
+    const std::vector<int>    scales = { 1000, 10000, 100000 };
     std::vector<BENCH_RESULT> results;
 
     for( int N : scales )
@@ -444,15 +429,16 @@ BOOST_AUTO_TEST_CASE( ViewportWorkload )
 
             for( const BBOX& q : queries )
             {
-                auto visitor = []( intptr_t ) { return true; };
+                auto visitor = []( intptr_t )
+                {
+                    return true;
+                };
                 oldTree.Search( q.min, q.max, visitor );
             }
 
             result.queryMs = queryTimer.msecs();
             result.queryCount = static_cast<int>( queries.size() );
-            result.queriesPerSec = result.queryMs > 0
-                                   ? ( queries.size() / ( result.queryMs / 1e3 ) )
-                                   : 0;
+            result.queriesPerSec = result.queryMs > 0 ? ( queries.size() / ( result.queryMs / 1e3 ) ) : 0;
 
             results.push_back( result );
         }
@@ -480,15 +466,16 @@ BOOST_AUTO_TEST_CASE( ViewportWorkload )
 
             for( const BBOX& q : queries )
             {
-                auto visitor = []( intptr_t ) { return true; };
+                auto visitor = []( intptr_t )
+                {
+                    return true;
+                };
                 dynTree.Search( q.min, q.max, visitor );
             }
 
             result.queryMs = queryTimer.msecs();
             result.queryCount = static_cast<int>( queries.size() );
-            result.queriesPerSec = result.queryMs > 0
-                                   ? ( queries.size() / ( result.queryMs / 1e3 ) )
-                                   : 0;
+            result.queriesPerSec = result.queryMs > 0 ? ( queries.size() / ( result.queryMs / 1e3 ) ) : 0;
 
             results.push_back( result );
         }
@@ -541,7 +528,7 @@ BOOST_AUTO_TEST_CASE( RouterBranchWorkload )
     for( int N : scales )
     {
         std::mt19937 rng( 555 );
-        auto boxes = generateRandomBoxes( N, 100000, 5000, rng );
+        auto         boxes = generateRandomBoxes( N, 100000, 5000, rng );
 
         // Old pattern: build tree, then copy all items into a new tree
         {
@@ -603,7 +590,7 @@ BOOST_AUTO_TEST_CASE( CowWorkload )
     for( int N : scales )
     {
         std::mt19937 rng( 456 );
-        auto boxes = generateRandomBoxes( N, 100000, 5000, rng );
+        auto         boxes = generateRandomBoxes( N, 100000, 5000, rng );
 
         KIRTREE::COW_RTREE<intptr_t, int, 2> parent;
 
@@ -614,7 +601,7 @@ BOOST_AUTO_TEST_CASE( CowWorkload )
         PROF_TIMER timer;
         timer.Start();
 
-        auto clone = parent.Clone();
+        auto   clone = parent.Clone();
         double cloneMs = timer.msecs();
 
         // Insert 100 items into clone
@@ -649,11 +636,9 @@ BOOST_AUTO_TEST_CASE( CowWorkload )
 
         double queryMs = queryTimer.msecs();
 
-        BOOST_TEST_MESSAGE( "CoW N=" << N
-                            << ": clone=" << cloneMs << "ms"
-                            << ", 500 queries=" << queryMs << "ms"
-                            << ", parent size=" << parent.size()
-                            << ", clone size=" << clone.size() );
+        BOOST_TEST_MESSAGE( "CoW N=" << N << ": clone=" << cloneMs << "ms"
+                                     << ", 500 queries=" << queryMs << "ms"
+                                     << ", parent size=" << parent.size() << ", clone size=" << clone.size() );
 
         // Verify parent unmodified
         BOOST_CHECK_EQUAL( parent.size(), static_cast<size_t>( N ) );
@@ -665,9 +650,9 @@ BOOST_AUTO_TEST_CASE( CowWorkload )
 BOOST_AUTO_TEST_CASE( CowDepthWorkload )
 {
     // Chain of clones at various depths
-    const int N = 1000;
+    const int    N = 1000;
     std::mt19937 rng( 789 );
-    auto boxes = generateRandomBoxes( N, 100000, 5000, rng );
+    auto         boxes = generateRandomBoxes( N, 100000, 5000, rng );
 
     KIRTREE::COW_RTREE<intptr_t, int, 2> root;
 
@@ -691,7 +676,7 @@ BOOST_AUTO_TEST_CASE( CowDepthWorkload )
 
         // Query the deepest clone
         auto queries = generateRandomBoxes( 200, 100000, 20000, rng );
-        int totalFound = 0;
+        int  totalFound = 0;
 
         PROF_TIMER queryTimer;
         queryTimer.Start();
@@ -709,10 +694,9 @@ BOOST_AUTO_TEST_CASE( CowDepthWorkload )
 
         double queryMs = queryTimer.msecs();
 
-        BOOST_TEST_MESSAGE( "CoW depth=" << depth
-                            << ": clone chain=" << cloneMs << "ms"
-                            << ", 200 queries=" << queryMs << "ms"
-                            << ", found=" << totalFound );
+        BOOST_TEST_MESSAGE( "CoW depth=" << depth << ": clone chain=" << cloneMs << "ms"
+                                         << ", 200 queries=" << queryMs << "ms"
+                                         << ", found=" << totalFound );
     }
 }
 

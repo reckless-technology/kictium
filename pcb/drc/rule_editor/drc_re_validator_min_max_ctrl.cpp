@@ -21,8 +21,11 @@
 
 
 VALIDATE_MIN_MAX_CTRL::VALIDATE_MIN_MAX_CTRL( wxTextCtrl* aMinCtrl, wxTextCtrl* aMaxCtrl ) :
-        m_minCtrl( aMinCtrl ), m_maxCtrl( aMaxCtrl ), m_minCtrlName( aMinCtrl->GetName() ),
-        m_maxCtrlName( aMaxCtrl->GetName() ), m_validationState( VALIDATION_STATE::Valid )
+        m_minCtrl( aMinCtrl ),
+        m_maxCtrl( aMaxCtrl ),
+        m_minCtrlName( aMinCtrl->GetName() ),
+        m_maxCtrlName( aMaxCtrl->GetName() ),
+        m_validationState( VALIDATION_STATE::Valid )
 {
 }
 

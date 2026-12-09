@@ -23,7 +23,7 @@
  */
 
 #if !defined( _WIN32 ) || !defined( __GNUC__ )
-    #error streamwrapper.cpp should not be included in this build
+#error streamwrapper.cpp should not be included in this build
 #endif
 
 #include "streamwrapper.h"
@@ -84,8 +84,8 @@ std::iostream* kicad::stream::Open( const char* aFileName, std::ios_base::openmo
     if( aMode & std::ios_base::binary )
         flags |= _O_BINARY;
 
-    if( aMode & std::ios_base::out && aMode & std::ios_base::trunc
-        && !( aMode & std::ios_base::app ) && !( aMode & std::ios_base::ate ) )
+    if( aMode & std::ios_base::out && aMode & std::ios_base::trunc && !( aMode & std::ios_base::app )
+        && !( aMode & std::ios_base::ate ) )
         flags |= _O_TRUNC;
 
     if( aMode & std::ios_base::out )
@@ -93,7 +93,7 @@ std::iostream* kicad::stream::Open( const char* aFileName, std::ios_base::openmo
 
     //int fd = open( "testfile.txt", flags, S_IRUSR | S_IWUSR );
     wxString lstr( wxString::FromUTF8Unchecked( aFileName ) );
-    int fd = _wopen( lstr.wc_str(), flags, _S_IREAD | _S_IWRITE );
+    int      fd = _wopen( lstr.wc_str(), flags, _S_IREAD | _S_IWRITE );
 
     if( fd >= 0 && aMode & std::ios_base::ate )
         lseek( fd, 0, SEEK_END );

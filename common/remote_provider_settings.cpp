@@ -62,8 +62,7 @@ wxString REMOTE_PROVIDER_SETTINGS::CreateProviderId( const wxString& aMetadataUr
 
     picosha2::hash256_hex_string( normalized, hashHex );
 
-    return wxString::Format( wxS( "provider-%s" ),
-                             wxString::FromUTF8( hashHex.substr( 0, 12 ).c_str() ) );
+    return wxString::Format( wxS( "provider-%s" ), wxString::FromUTF8( hashHex.substr( 0, 12 ).c_str() ) );
 }
 
 
@@ -85,19 +84,17 @@ REMOTE_PROVIDER_ENTRY* REMOTE_PROVIDER_SETTINGS::FindProviderById( const wxStrin
                                 return aEntry.provider_id == aProviderId;
                             } );
 
-    return it == providers.end() ? nullptr : &(*it);
+    return it == providers.end() ? nullptr : &( *it );
 }
 
 
-const REMOTE_PROVIDER_ENTRY* REMOTE_PROVIDER_SETTINGS::FindProviderById(
-        const wxString& aProviderId ) const
+const REMOTE_PROVIDER_ENTRY* REMOTE_PROVIDER_SETTINGS::FindProviderById( const wxString& aProviderId ) const
 {
     return const_cast<REMOTE_PROVIDER_SETTINGS*>( this )->FindProviderById( aProviderId );
 }
 
 
-REMOTE_PROVIDER_ENTRY* REMOTE_PROVIDER_SETTINGS::FindProviderByMetadataUrl(
-        const wxString& aMetadataUrl )
+REMOTE_PROVIDER_ENTRY* REMOTE_PROVIDER_SETTINGS::FindProviderByMetadataUrl( const wxString& aMetadataUrl )
 {
     const wxString normalized = normalizeProviderUrl( aMetadataUrl );
 
@@ -107,12 +104,11 @@ REMOTE_PROVIDER_ENTRY* REMOTE_PROVIDER_SETTINGS::FindProviderByMetadataUrl(
                                 return normalizeProviderUrl( aEntry.metadata_url ) == normalized;
                             } );
 
-    return it == providers.end() ? nullptr : &(*it);
+    return it == providers.end() ? nullptr : &( *it );
 }
 
 
-const REMOTE_PROVIDER_ENTRY* REMOTE_PROVIDER_SETTINGS::FindProviderByMetadataUrl(
-        const wxString& aMetadataUrl ) const
+const REMOTE_PROVIDER_ENTRY* REMOTE_PROVIDER_SETTINGS::FindProviderByMetadataUrl( const wxString& aMetadataUrl ) const
 {
     return const_cast<REMOTE_PROVIDER_SETTINGS*>( this )->FindProviderByMetadataUrl( aMetadataUrl );
 }
@@ -134,13 +130,11 @@ REMOTE_PROVIDER_ENTRY& REMOTE_PROVIDER_SETTINGS::UpsertProvider( const wxString&
 
 void to_json( nlohmann::json& aJson, const REMOTE_PROVIDER_ENTRY& aEntry )
 {
-    aJson = nlohmann::json{
-        { "provider_id", aEntry.provider_id },
-        { "metadata_url", aEntry.metadata_url },
-        { "display_name_override", aEntry.display_name_override },
-        { "last_account_label", aEntry.last_account_label },
-        { "last_auth_status", aEntry.last_auth_status }
-    };
+    aJson = nlohmann::json{ { "provider_id", aEntry.provider_id },
+                            { "metadata_url", aEntry.metadata_url },
+                            { "display_name_override", aEntry.display_name_override },
+                            { "last_account_label", aEntry.last_account_label },
+                            { "last_auth_status", aEntry.last_auth_status } };
 }
 
 
@@ -172,13 +166,11 @@ void from_json( const nlohmann::json& aJson, REMOTE_PROVIDER_ENTRY& aEntry )
 
 void to_json( nlohmann::json& aJson, const REMOTE_PROVIDER_SETTINGS& aSettings )
 {
-    aJson = nlohmann::json{
-        { "providers", aSettings.providers },
-        { "last_used_provider_id", aSettings.last_used_provider_id },
-        { "destination_dir", aSettings.destination_dir },
-        { "library_prefix", aSettings.library_prefix },
-        { "add_to_global_table", aSettings.add_to_global_table }
-    };
+    aJson = nlohmann::json{ { "providers", aSettings.providers },
+                            { "last_used_provider_id", aSettings.last_used_provider_id },
+                            { "destination_dir", aSettings.destination_dir },
+                            { "library_prefix", aSettings.library_prefix },
+                            { "add_to_global_table", aSettings.add_to_global_table } };
 }
 
 

@@ -65,10 +65,10 @@ static void ensureProjectGitignore( const wxString& aProjectPath )
 static void ensureProjectGitattributes( const wxFileName& aAttrFile )
 {
     static const std::pair<wxString, wxString> kicadEntries[] = {
-        { wxS( "*.kicad_pcb" ),  wxS( "merge=kicad-pcb" ) },
-        { wxS( "*.kicad_sch" ),  wxS( "merge=kicad-sch" ) },
-        { wxS( "*.kicad_sym" ),  wxS( "merge=kicad-sym-lib" ) },
-        { wxS( "*.kicad_mod" ),  wxS( "merge=kicad-fp" ) },
+        { wxS( "*.kicad_pcb" ), wxS( "merge=kicad-pcb" ) },
+        { wxS( "*.kicad_sch" ), wxS( "merge=kicad-sch" ) },
+        { wxS( "*.kicad_sym" ), wxS( "merge=kicad-sym-lib" ) },
+        { wxS( "*.kicad_mod" ), wxS( "merge=kicad-fp" ) },
     };
 
     wxFileName attrFile( aAttrFile );
@@ -104,7 +104,7 @@ static void ensureProjectGitattributes( const wxFileName& aAttrFile )
 
             // First whitespace-delimited token is the pattern.
             wxString pattern = line.BeforeFirst( ' ' );
-            pattern         = pattern.BeforeFirst( '\t' );
+            pattern = pattern.BeforeFirst( '\t' );
 
             if( !pattern.empty() )
                 existingPatterns.insert( pattern );
@@ -150,8 +150,8 @@ static wxString resolveKicadCliPath()
 // custom config is never stomped. Returns true if anything was written.
 static bool setConfigIfMissing( git_config* aConfig, const char* aKey, const wxString& aValue )
 {
-    git_config_entry* entry = nullptr;
-    int               result = git_config_get_entry( &entry, aConfig, aKey );
+    git_config_entry*        entry = nullptr;
+    int                      result = git_config_get_entry( &entry, aConfig, aKey );
     KIGIT::GitConfigEntryPtr entryPtr( entry );
 
     if( result == 0 && entry )
@@ -164,8 +164,7 @@ static bool setConfigIfMissing( git_config* aConfig, const char* aKey, const wxS
 
     if( git_config_set_string( aConfig, aKey, val.c_str() ) != 0 )
     {
-        wxLogTrace( traceGit, "git_config_set_string('%s') failed: %s",
-                    aKey, KIGIT_COMMON::GetLastGitError() );
+        wxLogTrace( traceGit, "git_config_set_string('%s') failed: %s", aKey, KIGIT_COMMON::GetLastGitError() );
         return false;
     }
 
@@ -184,9 +183,8 @@ static void ensureMergeDriverConfig( git_repository* aRepo )
 
     if( cliPath.IsEmpty() )
     {
-        wxLogTrace( traceGit,
-                    "kicad-cli not found next to running binary; skipping merge driver "
-                    "config (libgit2 in-process driver still works)." );
+        wxLogTrace( traceGit, "kicad-cli not found next to running binary; skipping merge driver "
+                              "config (libgit2 in-process driver still works)." );
         return;
     }
 
@@ -194,8 +192,7 @@ static void ensureMergeDriverConfig( git_repository* aRepo )
 
     if( git_repository_config( &config, aRepo ) != 0 )
     {
-        wxLogTrace( traceGit, "git_repository_config failed: %s",
-                    KIGIT_COMMON::GetLastGitError() );
+        wxLogTrace( traceGit, "git_repository_config failed: %s", KIGIT_COMMON::GetLastGitError() );
         return;
     }
 
@@ -224,8 +221,7 @@ static void ensureMergeDriverConfig( git_repository* aRepo )
           "git-mergedriver --kind pcb \"%O\" \"%A\" \"%B\" --output \"%A\"" },
         { "merge.kicad-sch.name", "merge.kicad-sch.driver", "KiCad schematic merge driver",
           "git-mergedriver --kind sch \"%O\" \"%A\" \"%B\" --output \"%A\"" },
-        { "merge.kicad-sym-lib.name", "merge.kicad-sym-lib.driver",
-          "KiCad symbol library merge driver",
+        { "merge.kicad-sym-lib.name", "merge.kicad-sym-lib.driver", "KiCad symbol library merge driver",
           "git-mergedriver --kind sym \"%O\" \"%A\" \"%B\" --output \"%A\"" },
         { "merge.kicad-fp.name", "merge.kicad-fp.driver", "KiCad footprint merge driver",
           "git-mergedriver --kind fp \"%O\" \"%A\" \"%B\" --output \"%A\"" }
@@ -242,9 +238,10 @@ static void ensureMergeDriverConfig( git_repository* aRepo )
     // `git mergetool --tool=kicad` entry. Variables expanded by git:
     //   $BASE, $LOCAL, $REMOTE — ancestor / ours / theirs scratch files
     //   $MERGED — path the merged blob is written back to
-    wxString mergetoolCmd = wxT( "\"" ) + cliPath + wxT( "\" mergetool "
-                                                          "\"$BASE\" \"$LOCAL\" \"$REMOTE\" "
-                                                          "--output \"$MERGED\"" );
+    wxString mergetoolCmd = wxT( "\"" ) + cliPath
+                            + wxT( "\" mergetool "
+                                   "\"$BASE\" \"$LOCAL\" \"$REMOTE\" "
+                                   "--output \"$MERGED\"" );
     setConfigIfMissing( config, "mergetool.kicad.cmd", mergetoolCmd );
     setConfigIfMissing( config, "mergetool.kicad.trustExitCode", wxT( "true" ) );
 
@@ -254,12 +251,15 @@ static void ensureMergeDriverConfig( git_repository* aRepo )
 }
 
 
-GIT_INIT_HANDLER::GIT_INIT_HANDLER( KIGIT_COMMON* aCommon ) : KIGIT_REPO_MIXIN( aCommon )
-{}
+GIT_INIT_HANDLER::GIT_INIT_HANDLER( KIGIT_COMMON* aCommon ) :
+        KIGIT_REPO_MIXIN( aCommon )
+{
+}
 
 
 GIT_INIT_HANDLER::~GIT_INIT_HANDLER()
-{}
+{
+}
 
 
 bool GIT_INIT_HANDLER::IsRepository( const wxString& aPath )

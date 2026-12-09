@@ -40,17 +40,17 @@ BOOST_AUTO_TEST_CASE( SplitCoincidentOutlineOppositeDirection )
     //   |    |      |     |
     //   10---7------6----11
 
-    SHAPE_POLY_SET poly;
-    SHAPE_LINE_CHAIN outline1( { 7600000, 9000000, 6600000, 9000000, 6600000, 8750000, 7000000, 8750000, 7000000,
-                                 9000000, 7250000, 9000000, 7250000, 8500000, 7000000, 8500000, 7000000, 8750000,
-                                 6600000, 8750000, 6600000, 8000000, 7600000, 8000000 } );
+    SHAPE_POLY_SET   poly;
+    SHAPE_LINE_CHAIN outline1( { 7600000, 9000000, 6600000, 9000000, 6600000, 8750000, 7000000, 8750000,
+                                 7000000, 9000000, 7250000, 9000000, 7250000, 8500000, 7000000, 8500000,
+                                 7000000, 8750000, 6600000, 8750000, 6600000, 8000000, 7600000, 8000000 } );
     outline1.SetClosed( true );
     poly.AddOutline( outline1 );
 
     poly.Simplify();
 
     BOOST_CHECK_EQUAL( poly.OutlineCount(), 1 );
-    BOOST_CHECK_EQUAL( poly.Outline( 0 ).PointCount(), 10 );  //Why is this 10?  I think it should probably be 8
+    BOOST_CHECK_EQUAL( poly.Outline( 0 ).PointCount(), 10 ); //Why is this 10?  I think it should probably be 8
     BOOST_CHECK( GEOM_TEST::IsPolySetValid( poly ) );
 }
 
@@ -74,10 +74,9 @@ BOOST_AUTO_TEST_CASE( SplitCoincidentOutlineSameDirection )
     // Original coordinates (scaled): 0:(99,83) 1:(93,89) 2:(80,86) 3:(94,85)
     // 4:(96,87) 5:(96,86) 6:(95,85) 7:(94,85) repeated points: 7:(94,85) 2:(80,86)
 
-    SHAPE_POLY_SET poly;
-    SHAPE_LINE_CHAIN outline1( { 9912310, 8325057, 9288816, 8948550, 8000000, 8567586, 9428364,
-                                 8547698, 9585009, 8652365, 9613140, 8624234, 9471719, 8482813,
-                                 9428364, 8547698, 8000000, 8567586 } );
+    SHAPE_POLY_SET   poly;
+    SHAPE_LINE_CHAIN outline1( { 9912310, 8325057, 9288816, 8948550, 8000000, 8567586, 9428364, 8547698, 9585009,
+                                 8652365, 9613140, 8624234, 9471719, 8482813, 9428364, 8547698, 8000000, 8567586 } );
     outline1.SetClosed( true );
     poly.AddOutline( outline1 );
 
@@ -86,8 +85,6 @@ BOOST_AUTO_TEST_CASE( SplitCoincidentOutlineSameDirection )
     BOOST_CHECK_EQUAL( poly.OutlineCount(), 1 );
     BOOST_CHECK_EQUAL( poly.Outline( 0 ).PointCount(), 7 );
     BOOST_CHECK( GEOM_TEST::IsPolySetValid( poly ) );
-
 }
 
 BOOST_AUTO_TEST_SUITE_END()
-

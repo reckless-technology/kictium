@@ -228,8 +228,7 @@ bool SCH_NAVIGATE_TOOL::CanGoNext()
     if( !m_frame->Schematic().IsValid() )
         return false;
 
-    return m_frame->GetCurrentSheet().GetVirtualPageNumber()
-           < (int) m_frame->Schematic().Hierarchy().size();
+    return m_frame->GetCurrentSheet().GetVirtualPageNumber() < (int) m_frame->Schematic().Hierarchy().size();
 }
 
 
@@ -281,16 +280,16 @@ int SCH_NAVIGATE_TOOL::LeaveSheet( const TOOL_EVENT& aEvent [[maybe_unused]] )
 
 void SCH_NAVIGATE_TOOL::setTransitions()
 {
-    Go( &SCH_NAVIGATE_TOOL::ChangeSheet,           SCH_ACTIONS::changeSheet.MakeEvent() );
-    Go( &SCH_NAVIGATE_TOOL::EnterSheet,            SCH_ACTIONS::enterSheet.MakeEvent() );
-    Go( &SCH_NAVIGATE_TOOL::LeaveSheet,            SCH_ACTIONS::leaveSheet.MakeEvent() );
+    Go( &SCH_NAVIGATE_TOOL::ChangeSheet, SCH_ACTIONS::changeSheet.MakeEvent() );
+    Go( &SCH_NAVIGATE_TOOL::EnterSheet, SCH_ACTIONS::enterSheet.MakeEvent() );
+    Go( &SCH_NAVIGATE_TOOL::LeaveSheet, SCH_ACTIONS::leaveSheet.MakeEvent() );
 
-    Go( &SCH_NAVIGATE_TOOL::Up,                    SCH_ACTIONS::navigateUp.MakeEvent() );
-    Go( &SCH_NAVIGATE_TOOL::Forward,               SCH_ACTIONS::navigateForward.MakeEvent() );
-    Go( &SCH_NAVIGATE_TOOL::Back,                  SCH_ACTIONS::navigateBack.MakeEvent() );
+    Go( &SCH_NAVIGATE_TOOL::Up, SCH_ACTIONS::navigateUp.MakeEvent() );
+    Go( &SCH_NAVIGATE_TOOL::Forward, SCH_ACTIONS::navigateForward.MakeEvent() );
+    Go( &SCH_NAVIGATE_TOOL::Back, SCH_ACTIONS::navigateBack.MakeEvent() );
 
-    Go( &SCH_NAVIGATE_TOOL::Previous,              SCH_ACTIONS::navigatePrevious.MakeEvent() );
-    Go( &SCH_NAVIGATE_TOOL::Next,                  SCH_ACTIONS::navigateNext.MakeEvent() );
+    Go( &SCH_NAVIGATE_TOOL::Previous, SCH_ACTIONS::navigatePrevious.MakeEvent() );
+    Go( &SCH_NAVIGATE_TOOL::Next, SCH_ACTIONS::navigateNext.MakeEvent() );
 }
 
 
@@ -299,7 +298,7 @@ void SCH_NAVIGATE_TOOL::pushToHistory( const SCH_SHEET_PATH& aPath )
     if( CanGoForward() )
         m_navHistory.erase( std::next( m_navIndex ), m_navHistory.end() );
 
-    if( m_navHistory.empty() || ( *(--m_navHistory.end()) != aPath ) )
+    if( m_navHistory.empty() || ( *( --m_navHistory.end() ) != aPath ) )
         m_navHistory.push_back( aPath );
 
     m_navIndex = --m_navHistory.end();

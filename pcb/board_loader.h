@@ -42,8 +42,8 @@ public:
     struct OPTIONS
     {
         const std::map<std::string, UTF8>* properties = nullptr;
-        PROGRESS_REPORTER* progress_reporter = nullptr;
-        REPORTER* reporter = nullptr;
+        PROGRESS_REPORTER*                 progress_reporter = nullptr;
+        REPORTER*                          reporter = nullptr;
 
         // optional callback to configure the plugin, e.g. to set GUI callbacks
         std::function<void( PCB_IO& )> plugin_configurator;
@@ -59,15 +59,11 @@ public:
     };
 
     // Will propagate exceptions (e.g. FUTURE_FORMAT_ERROR, IO_ERROR) from the plugin
-    static std::unique_ptr<BOARD> Load( const wxString& aFileName,
-                                        PCB_IO_MGR::PCB_FILE_T aFormat,
-                                        PROJECT* aProject,
+    static std::unique_ptr<BOARD> Load( const wxString& aFileName, PCB_IO_MGR::PCB_FILE_T aFormat, PROJECT* aProject,
                                         const OPTIONS& aOptions );
 
     // Will propagate exceptions (e.g. FUTURE_FORMAT_ERROR, IO_ERROR) from the plugin
-    static std::unique_ptr<BOARD> Load( const wxString& aFileName,
-                                        PCB_IO_MGR::PCB_FILE_T aFormat,
-                                        PROJECT* aProject );
+    static std::unique_ptr<BOARD> Load( const wxString& aFileName, PCB_IO_MGR::PCB_FILE_T aFormat, PROJECT* aProject );
 
     static std::unique_ptr<BOARD> CreateEmptyBoard( PROJECT* aProject );
 
@@ -86,8 +82,8 @@ public:
     static int InferLegacyEdgeClearance( BOARD& aBoard, bool* aMixedWidths = nullptr );
 
 private:
-    static void initializeLoadedBoard( BOARD* aBoard, const wxString& aFileName,
-                                       PROJECT* aProject, const OPTIONS& aOptions );
+    static void initializeLoadedBoard( BOARD* aBoard, const wxString& aFileName, PROJECT* aProject,
+                                       const OPTIONS& aOptions );
 };
 
 #endif

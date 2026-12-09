@@ -53,7 +53,7 @@ void BuildConvexHull( std::vector<VECTOR2I>& aResult, const SHAPE_POLY_SET& aPol
  * @param aPosition is the final position of the convex hull.
  * @param aRotation is the rotation of the convex hull.
  */
-void BuildConvexHull( std::vector<VECTOR2I>& aResult, const SHAPE_POLY_SET& aPolygons,
-                      const VECTOR2I& aPosition, const EDA_ANGLE& aRotation );
+void BuildConvexHull( std::vector<VECTOR2I>& aResult, const SHAPE_POLY_SET& aPolygons, const VECTOR2I& aPosition,
+                      const EDA_ANGLE& aRotation );
 
 #endif // __CONVEX_HULL_H

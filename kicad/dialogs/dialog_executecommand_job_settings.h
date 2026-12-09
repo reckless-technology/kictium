@@ -25,7 +25,7 @@ class SCINTILLA_TRICKS;
 class PROJECT;
 
 
-class DIALOG_EXECUTECOMMAND_JOB_SETTINGS: public DIALOG_EXECUTECOMMAND_JOB_SETTINGS_BASE
+class DIALOG_EXECUTECOMMAND_JOB_SETTINGS : public DIALOG_EXECUTECOMMAND_JOB_SETTINGS_BASE
 {
 public:
     DIALOG_EXECUTECOMMAND_JOB_SETTINGS( wxWindow* aParent, JOB_SPECIAL_EXECUTE* aJob, PROJECT* aProject );
@@ -53,5 +53,5 @@ private:
     PROJECT*             m_project;
     wxWindow*            m_lastFocusedInput;
 
-    SCINTILLA_TRICKS*    m_scintillaTricks;
+    SCINTILLA_TRICKS* m_scintillaTricks;
 };

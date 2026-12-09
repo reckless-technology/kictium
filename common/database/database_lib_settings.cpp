@@ -51,8 +51,8 @@ DATABASE_FIELD_MAPPING::DATABASE_FIELD_MAPPING() :
 
 
 DATABASE_FIELD_MAPPING::DATABASE_FIELD_MAPPING( const std::string& aColumn, const std::string& aName,
-                                                bool aVisibleOnAdd, bool aVisibleInChooser,
-                                                bool aShowName, bool aInheritProperties ) :
+                                                bool aVisibleOnAdd, bool aVisibleInChooser, bool aShowName,
+                                                bool aInheritProperties ) :
         column( aColumn ),
         name( aName ),
         name_wx( aName.c_str(), wxConvUTF8 ),
@@ -176,7 +176,7 @@ static bool holdsAssignment( const std::string& aText )
 
 DATABASE_SOURCE DATABASE_SOURCE::Expanded( const wxString& aBaseDir ) const
 {
-    DATABASE_SOURCE expanded = *this;
+    DATABASE_SOURCE   expanded = *this;
     const std::string basePath( aBaseDir.ToUTF8() );
 
     // Database drivers that use files operate on absolute paths, so provide a mechanism
@@ -232,8 +232,7 @@ std::string DATABASE_SOURCE::Describe() const
  * An unchanged key keeps its raw form (or stays absent) unless it is required and missing.
  */
 template <typename T>
-static void patchKey( nlohmann::json& aObj, const std::string& aKey, const T& aValue, const T& aParsed,
-                      bool aRequired )
+static void patchKey( nlohmann::json& aObj, const std::string& aKey, const T& aValue, const T& aParsed, bool aRequired )
 {
     if( aValue == aParsed && ( aObj.contains( aKey ) || !aRequired ) )
         return;
@@ -253,12 +252,10 @@ static void patchKey( nlohmann::json& aObj, const std::string& aKey, const T& aV
 
 DATABASE_FIELD_MAPPING DATABASE_LIB_SETTINGS::fieldFromJson( const nlohmann::json& aEntry )
 {
-    DATABASE_FIELD_MAPPING field( fetchOrDefault<std::string>( aEntry, "column" ),
-                                  fetchOrDefault<std::string>( aEntry, "name" ),
-                                  fetchOrDefault<bool>( aEntry, "visible_on_add" ),
-                                  fetchOrDefault<bool>( aEntry, "visible_in_chooser" ),
-                                  fetchOrDefault<bool>( aEntry, "show_name" ),
-                                  fetchOrDefault<bool>( aEntry, "inherit_properties" ) );
+    DATABASE_FIELD_MAPPING field(
+            fetchOrDefault<std::string>( aEntry, "column" ), fetchOrDefault<std::string>( aEntry, "name" ),
+            fetchOrDefault<bool>( aEntry, "visible_on_add" ), fetchOrDefault<bool>( aEntry, "visible_in_chooser" ),
+            fetchOrDefault<bool>( aEntry, "show_name" ), fetchOrDefault<bool>( aEntry, "inherit_properties" ) );
 
     field.source = aEntry;
     return field;
@@ -285,13 +282,13 @@ DATABASE_LIB_TABLE DATABASE_LIB_SETTINGS::tableFromJson( const nlohmann::json& a
 {
     DATABASE_LIB_TABLE table;
 
-    table.source         = aEntry;
-    table.name           = fetchOrDefault<std::string>( aEntry, "name" );
-    table.table          = fetchOrDefault<std::string>( aEntry, "table" );
-    table.key_col        = fetchOrDefault<std::string>( aEntry, "key" );
-    table.symbols_col    = fetchOrDefault<std::string>( aEntry, "symbols" );
+    table.source = aEntry;
+    table.name = fetchOrDefault<std::string>( aEntry, "name" );
+    table.table = fetchOrDefault<std::string>( aEntry, "table" );
+    table.key_col = fetchOrDefault<std::string>( aEntry, "key" );
+    table.symbols_col = fetchOrDefault<std::string>( aEntry, "symbols" );
     table.footprints_col = fetchOrDefault<std::string>( aEntry, "footprints" );
-    table.pins_col       = fetchOrDefault<std::string>( aEntry, "pins" );
+    table.pins_col = fetchOrDefault<std::string>( aEntry, "pins" );
 
     // Sanitize library display names; currently only `/` is removed because we
     // use it as a separator and allow it in symbol names.
@@ -338,8 +335,8 @@ nlohmann::json DATABASE_LIB_SETTINGS::tableToJson( const DATABASE_LIB_TABLE& aTa
 
     const MAPPABLE_SYMBOL_PROPERTIES& props = aTable.properties;
     const MAPPABLE_SYMBOL_PROPERTIES& oldProps = parsed.properties;
-    bool hadProps = out.contains( "properties" );
-    nlohmann::json propJson = hadProps ? out["properties"] : nlohmann::json::object();
+    bool                              hadProps = out.contains( "properties" );
+    nlohmann::json                    propJson = hadProps ? out["properties"] : nlohmann::json::object();
 
     // A wrong-typed raw value is left alone unless the user changed a mapping
     if( props != oldProps && !propJson.is_object() )
@@ -432,8 +429,7 @@ DATABASE_LIB_SETTINGS::DATABASE_LIB_SETTINGS( const std::string& aFilename ) :
 
     m_params.emplace_back( new PARAM<std::string>( "source.password", &m_Source.password, "" ) );
 
-    m_params.emplace_back( new PARAM<std::string>( "source.connection_string",
-                                                   &m_Source.connection_string, "" ) );
+    m_params.emplace_back( new PARAM<std::string>( "source.connection_string", &m_Source.connection_string, "" ) );
 
     m_params.emplace_back(
             new PARAM<int>( "source.timeout_seconds", &m_Source.timeout, DEFAULT_DATABASE_TIMEOUT_SECONDS ) );
@@ -480,28 +476,28 @@ DATABASE_LIB_SETTINGS::DATABASE_LIB_SETTINGS( const std::string& aFilename ) :
                             * Move internal symbol properties from fields with special names to
                             * a separate place in the schema.
                             */
-                            if( !Contains( "libraries" ) || !At( "libraries" ).is_array() )
-                                return true;
+                           if( !Contains( "libraries" ) || !At( "libraries" ).is_array() )
+                               return true;
 
-                            for( nlohmann::json& library : At( "libraries" ) )
-                            {
-                                if( !library.contains( "fields" ) )
-                                    continue;
+                           for( nlohmann::json& library : At( "libraries" ) )
+                           {
+                               if( !library.contains( "fields" ) )
+                                   continue;
 
-                                for( const nlohmann::json& field : library["fields"] )
-                                {
-                                    if( !field.contains( "name" ) || !field.contains( "column" ) )
-                                        continue;
+                               for( const nlohmann::json& field : library["fields"] )
+                               {
+                                   if( !field.contains( "name" ) || !field.contains( "column" ) )
+                                       continue;
 
-                                    std::string name = field["name"].get<std::string>();
-                                    std::string col  = field["column"].get<std::string>();
+                                   std::string name = field["name"].get<std::string>();
+                                   std::string col = field["column"].get<std::string>();
 
-                                    if( name == "ki_description" )
-                                        library["properties"]["description"] = col;
-                                    else if( name == "ki_fp_filters" )
-                                        library["properties"]["footprint_filters"] = col;
-                                }
-                            }
+                                   if( name == "ki_description" )
+                                       library["properties"]["description"] = col;
+                                   else if( name == "ki_fp_filters" )
+                                       library["properties"]["footprint_filters"] = col;
+                               }
+                           }
 
                            return true;
                        } );

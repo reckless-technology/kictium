@@ -101,8 +101,8 @@ PCB_LAYER_ID DIALOG_MAP_LAYERS::GetSelectedLayerID()
     wxString selectedKiCadLayerName;
     long     itemIndex = -1;
 
-    if( ( itemIndex = m_kicad_layers_list->GetNextItem( itemIndex, wxLIST_NEXT_ALL,
-                                                        wxLIST_STATE_SELECTED ) ) != wxNOT_FOUND )
+    if( ( itemIndex = m_kicad_layers_list->GetNextItem( itemIndex, wxLIST_NEXT_ALL, wxLIST_STATE_SELECTED ) )
+        != wxNOT_FOUND )
     {
         selectedKiCadLayerName = m_kicad_layers_list->GetItemText( itemIndex );
     }
@@ -112,8 +112,8 @@ PCB_LAYER_ID DIALOG_MAP_LAYERS::GetSelectedLayerID()
     }
 
     // There should only be one selected (or none) as the list is set with wxLC_SINGLE_SEL style
-    wxASSERT_MSG( ( m_kicad_layers_list->GetNextItem( itemIndex, wxLIST_NEXT_ALL,
-                                                      wxLIST_STATE_SELECTED ) ) == wxNOT_FOUND,
+    wxASSERT_MSG( ( m_kicad_layers_list->GetNextItem( itemIndex, wxLIST_NEXT_ALL, wxLIST_STATE_SELECTED ) )
+                          == wxNOT_FOUND,
                   wxT( "There are more than one KiCad layer selected (unexpected)" ) );
 
     for( int layer = 0; layer < PCB_LAYER_ID_COUNT; ++layer )
@@ -132,8 +132,7 @@ PCB_LAYER_ID DIALOG_MAP_LAYERS::GetAutoMatchLayerID( const wxString& aInputLayer
 
     for( const INPUT_LAYER_DESC& inputLayerDesc : m_input_layers )
     {
-        if( inputLayerDesc.Name == pureInputLayerName
-                && inputLayerDesc.AutoMapLayer != PCB_LAYER_ID::UNSELECTED_LAYER )
+        if( inputLayerDesc.Name == pureInputLayerName && inputLayerDesc.AutoMapLayer != PCB_LAYER_ID::UNSELECTED_LAYER )
         {
             return inputLayerDesc.AutoMapLayer;
         }
@@ -154,9 +153,8 @@ void DIALOG_MAP_LAYERS::AddMappings()
     int        itemIndex = -1;
     wxArrayInt rowsToDelete;
 
-    while( ( itemIndex = m_unmatched_layers_list->GetNextItem( itemIndex, wxLIST_NEXT_ALL,
-                                                               wxLIST_STATE_SELECTED ) )
-            != wxNOT_FOUND )
+    while( ( itemIndex = m_unmatched_layers_list->GetNextItem( itemIndex, wxLIST_NEXT_ALL, wxLIST_STATE_SELECTED ) )
+           != wxNOT_FOUND )
     {
         wxString selectedLayerName = m_unmatched_layers_list->GetItemText( itemIndex );
         wxString kiName = KiCadLayerName( selectedKiCadLayerID );
@@ -171,8 +169,7 @@ void DIALOG_MAP_LAYERS::AddMappings()
         m_matched_layers_map.insert( { sourceName, selectedKiCadLayerID } );
 
         // remove selected layer from vector and also GUI list
-        for( auto iter = m_unmatched_layer_names.begin(); iter != m_unmatched_layer_names.end();
-                ++iter )
+        for( auto iter = m_unmatched_layer_names.begin(); iter != m_unmatched_layer_names.end(); ++iter )
         {
             if( *iter == selectedLayerName )
             {
@@ -207,7 +204,7 @@ void DIALOG_MAP_LAYERS::RemoveMappings( int aStatus )
                 layerDesc && layerDesc->Required ? WrapRequired( pureSelectedLayerName ) : pureSelectedLayerName;
 
         wxCHECK( m_matched_layers_map.find( pureSelectedLayerName ) != m_matched_layers_map.end(),
-                /*void*/ );
+                 /*void*/ );
 
         m_matched_layers_map.erase( pureSelectedLayerName );
         rowsToDelete.Add( itemIndex );
@@ -234,8 +231,8 @@ void DIALOG_MAP_LAYERS::AutoMatchLayers()
     int        itemIndex = -1;
     wxArrayInt rowsToDelete;
 
-    while( ( itemIndex = m_unmatched_layers_list->GetNextItem( itemIndex, wxLIST_NEXT_ALL,
-                                                               wxLIST_STATE_DONTCARE ) ) != wxNOT_FOUND )
+    while( ( itemIndex = m_unmatched_layers_list->GetNextItem( itemIndex, wxLIST_NEXT_ALL, wxLIST_STATE_DONTCARE ) )
+           != wxNOT_FOUND )
     {
         wxString     layerName = m_unmatched_layers_list->GetItemText( itemIndex );
         PCB_LAYER_ID autoMatchLayer = GetAutoMatchLayerID( layerName );

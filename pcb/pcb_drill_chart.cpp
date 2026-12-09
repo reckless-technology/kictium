@@ -162,7 +162,8 @@ bool PCB_DRILL_CHART::IsDataRow( int aRow ) const
 }
 
 
-wxString PCB_DRILL_CHART::GetItemDescription( UNITS_PROVIDER* aUnitsProvider [[maybe_unused]], bool aFull [[maybe_unused]] ) const
+wxString PCB_DRILL_CHART::GetItemDescription( UNITS_PROVIDER* aUnitsProvider [[maybe_unused]],
+                                              bool            aFull [[maybe_unused]] ) const
 {
     return wxString::Format( _( "Drill Chart (%d rows)" ), GetRowCount() );
 }
@@ -238,11 +239,9 @@ wxString symbolText( const DRILL_CHART_GROUP& aGroup, GENERATED_TABLE_UNITS aUni
 {
     switch( aGroup.m_Symbol.m_MarkMode )
     {
-    case DRILL_MARK_MODE::LETTER:
-        return aGroup.m_Symbol.m_Letter;
+    case DRILL_MARK_MODE::LETTER: return aGroup.m_Symbol.m_Letter;
 
-    case DRILL_MARK_MODE::SIZE_TEXT:
-        return FormatGeneratedTableLength( aGroup.m_Diameter, aUnits, aPrecision );
+    case DRILL_MARK_MODE::SIZE_TEXT: return FormatGeneratedTableLength( aGroup.m_Diameter, aUnits, aPrecision );
 
     case DRILL_MARK_MODE::SHAPE:
     default:
@@ -272,8 +271,7 @@ std::unique_ptr<GENERATED_TABLE_CONTENT> PCB_DRILL_CHART::generate( const BOARD&
     {
         // Whole board, not this chart's filtered subset, or a filtered chart prints a
         // different symbol from the map for the same hole
-        const std::map<std::string, DRILL_SYMBOL_ASSIGNMENT> resolved =
-                ResolveDrillSymbols( aBoard );
+        const std::map<std::string, DRILL_SYMBOL_ASSIGNMENT> resolved = ResolveDrillSymbols( aBoard );
 
         for( DRILL_CHART_GROUP& group : groups )
         {
@@ -313,46 +311,33 @@ std::unique_ptr<GENERATED_TABLE_CONTENT> PCB_DRILL_CHART::generate( const BOARD&
 
             switch( columnId( col ) )
             {
-            case DRILL_CHART_COLUMN_ID::SYMBOL:
-                text = symbolText( group, m_units, m_precision );
-                break;
+            case DRILL_CHART_COLUMN_ID::SYMBOL: text = symbolText( group, m_units, m_precision ); break;
 
             case DRILL_CHART_COLUMN_ID::DRILL_DIAMETER:
                 text = FormatGeneratedTableLength( group.m_Diameter, m_units, m_precision );
                 break;
 
             case DRILL_CHART_COLUMN_ID::SLOT_SIZE:
-                text = group.m_IsSlot ? wxString::Format( wxT( "%s x %s" ),
-                                                          FormatGeneratedTableLength( group.m_SizeXY.x, m_units,
-                                                                                      m_precision ),
-                                                          FormatGeneratedTableLength( group.m_SizeXY.y, m_units,
-                                                                                      m_precision ) )
+                text = group.m_IsSlot ? wxString::Format(
+                                                wxT( "%s x %s" ),
+                                                FormatGeneratedTableLength( group.m_SizeXY.x, m_units, m_precision ),
+                                                FormatGeneratedTableLength( group.m_SizeXY.y, m_units, m_precision ) )
                                       : NO_VALUE;
                 break;
 
-            case DRILL_CHART_COLUMN_ID::PLATING:
-                text = group.m_NotPlated ? wxT( "No" ) : wxT( "Yes" );
-                break;
+            case DRILL_CHART_COLUMN_ID::PLATING: text = group.m_NotPlated ? wxT( "No" ) : wxT( "Yes" ); break;
 
             case DRILL_CHART_COLUMN_ID::OPERATION_COUNT:
                 text = wxString::Format( wxT( "%d" ), group.m_OperationCount );
                 break;
 
-            case DRILL_CHART_COLUMN_ID::SITE_COUNT:
-                text = wxString::Format( wxT( "%d" ), group.m_SiteCount );
-                break;
+            case DRILL_CHART_COLUMN_ID::SITE_COUNT: text = wxString::Format( wxT( "%d" ), group.m_SiteCount ); break;
 
-            case DRILL_CHART_COLUMN_ID::LAYER_SPAN:
-                text = spanText( aBoard, group );
-                break;
+            case DRILL_CHART_COLUMN_ID::LAYER_SPAN: text = spanText( aBoard, group ); break;
 
-            case DRILL_CHART_COLUMN_ID::OPERATION:
-                text = operationText( group );
-                break;
+            case DRILL_CHART_COLUMN_ID::OPERATION: text = operationText( group ); break;
 
-            case DRILL_CHART_COLUMN_ID::PROTECTION:
-                text = protectionText( group );
-                break;
+            case DRILL_CHART_COLUMN_ID::PROTECTION: text = protectionText( group ); break;
 
             case DRILL_CHART_COLUMN_ID::BACKDRILL_STUB:
                 text = group.m_StubLength.has_value()
@@ -364,8 +349,8 @@ std::unique_ptr<GENERATED_TABLE_CONTENT> PCB_DRILL_CHART::generate( const BOARD&
             {
                 // Depth over diameter, the number a fabricator uses to judge plating
                 // difficulty. Needs a real stackup, so it stays an em dash without one
-                const int depth = aBoard.GetStackupOrDefault().GetLayerDistance( group.m_TopLayer,
-                                                                                 group.m_BottomLayer );
+                const int depth =
+                        aBoard.GetStackupOrDefault().GetLayerDistance( group.m_TopLayer, group.m_BottomLayer );
 
                 const int diameter = group.m_Diameter;
 
@@ -374,9 +359,7 @@ std::unique_ptr<GENERATED_TABLE_CONTENT> PCB_DRILL_CHART::generate( const BOARD&
                 break;
             }
 
-            case DRILL_CHART_COLUMN_ID::DESCRIPTION:
-                text = group.m_Symbol.m_Description;
-                break;
+            case DRILL_CHART_COLUMN_ID::DESCRIPTION: text = group.m_Symbol.m_Description; break;
             }
 
             row.m_Cells.push_back( std::move( text ) );

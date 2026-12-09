@@ -99,8 +99,7 @@ public:
      * @param aResult will be filled with a row in the database if one was found
      * @return true if aResult was filled; false otherwise
      */
-    bool SelectOne( const std::string& aTable, const std::pair<std::string, std::string>& aWhere,
-                    ROW& aResult );
+    bool SelectOne( const std::string& aTable, const std::pair<std::string, std::string>& aWhere, ROW& aResult );
 
     /// What a failed query left behind, copied before another thread's query can replace it
     struct QUERY_STATUS

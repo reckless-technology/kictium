@@ -118,7 +118,8 @@ class GL_BITMAP_CACHE
 public:
     GL_BITMAP_CACHE() :
             m_cacheSize( 0 )
-    {}
+    {
+    }
 
     ~GL_BITMAP_CACHE();
 
@@ -200,7 +201,7 @@ GLuint GL_BITMAP_CACHE::cacheBitmap( const BITMAP_BASE* aBitmap )
     const wxImage* imgPtr = aBitmap->GetOriginalImageData();
 
     if( !imgPtr )
-        return std::numeric_limits< GLuint >::max();
+        return std::numeric_limits<GLuint>::max();
 
     GLint maxTextureSize;
     glGetIntegerv( GL_MAX_TEXTURE_SIZE, &maxTextureSize );
@@ -208,7 +209,7 @@ GLuint GL_BITMAP_CACHE::cacheBitmap( const BITMAP_BASE* aBitmap )
     wxImage imgData = FitImageToTexture( *imgPtr, maxTextureSize );
 
     if( !imgData.IsOk() )
-        return std::numeric_limits< GLuint >::max();
+        return std::numeric_limits<GLuint>::max();
 
     bmp.w = imgData.GetSize().x;
     bmp.h = imgData.GetSize().y;
@@ -234,8 +235,7 @@ GLuint GL_BITMAP_CACHE::cacheBitmap( const BITMAP_BASE* aBitmap )
         const std::vector<uint8_t> rgba = ImageToRgba( imgData );
 
         glBindTexture( GL_TEXTURE_2D, textureID );
-        glTexImage2D( GL_TEXTURE_2D, 0, GL_RGBA8, bmp.w, bmp.h, 0, GL_RGBA, GL_UNSIGNED_BYTE,
-                      rgba.data() );
+        glTexImage2D( GL_TEXTURE_2D, 0, GL_RGBA8, bmp.w, bmp.h, 0, GL_RGBA, GL_UNSIGNED_BYTE, rgba.data() );
     }
     else
     {
@@ -305,14 +305,11 @@ GLuint GL_BITMAP_CACHE::cacheBitmap( const BITMAP_BASE* aBitmap )
 }
 
 
-OPENGL_GAL::OPENGL_GAL( const KIGFX::VC_SETTINGS& aVcSettings, GAL_DISPLAY_OPTIONS& aDisplayOptions,
-                        wxWindow* aParent,
-                        wxEvtHandler* aMouseListener, wxEvtHandler* aPaintListener,
-                        const wxString& aName ) :
+OPENGL_GAL::OPENGL_GAL( const KIGFX::VC_SETTINGS& aVcSettings, GAL_DISPLAY_OPTIONS& aDisplayOptions, wxWindow* aParent,
+                        wxEvtHandler* aMouseListener, wxEvtHandler* aPaintListener, const wxString& aName ) :
         GAL( aDisplayOptions ),
-        HIDPI_GL_CANVAS( aVcSettings, aParent, getGLAttribs(), wxID_ANY, wxDefaultPosition,
-                         wxDefaultSize,
-                         wxEXPAND, aName ),
+        HIDPI_GL_CANVAS( aVcSettings, aParent, getGLAttribs(), wxID_ANY, wxDefaultPosition, wxDefaultSize, wxEXPAND,
+                         aName ),
         m_ownContextGroupId( m_contextGroupId ),
         m_mouseListener( aMouseListener ),
         m_paintListener( aPaintListener ),
@@ -362,8 +359,7 @@ OPENGL_GAL::OPENGL_GAL( const KIGFX::VC_SETTINGS& aVcSettings, GAL_DISPLAY_OPTIO
     m_groupCounter = 0;
 
     // Connect the native cursor handler
-    Connect( wxEVT_SET_CURSOR, wxSetCursorEventHandler( OPENGL_GAL::onSetNativeCursor ), nullptr,
-             this );
+    Connect( wxEVT_SET_CURSOR, wxSetCursorEventHandler( OPENGL_GAL::onSetNativeCursor ), nullptr, this );
 
     // Connecting the event handlers
     Connect( wxEVT_PAINT, wxPaintEventHandler( OPENGL_GAL::onPaint ) );
@@ -423,7 +419,7 @@ OPENGL_GAL::OPENGL_GAL( const KIGFX::VC_SETTINGS& aVcSettings, GAL_DISPLAY_OPTIO
     ufm_minLinePixelWidth = -1;
     ufm_fontTexture = -1;
     ufm_fontTextureWidth = -1;
-    m_swapInterval  = 0;
+    m_swapInterval = 0;
 }
 
 
@@ -521,8 +517,8 @@ wxString OPENGL_GAL::CheckFeatures( GAL_DISPLAY_OPTIONS& aOptions )
 
     wxString retVal = wxEmptyString;
 
-    wxFrame* testFrame = new wxFrame( nullptr, wxID_ANY, wxT( "" ), wxDefaultPosition,
-                                      wxSize( 1, 1 ), wxFRAME_TOOL_WINDOW | wxNO_BORDER );
+    wxFrame* testFrame = new wxFrame( nullptr, wxID_ANY, wxT( "" ), wxDefaultPosition, wxSize( 1, 1 ),
+                                      wxFRAME_TOOL_WINDOW | wxNO_BORDER );
 
     KIGFX::OPENGL_GAL* opengl_gal = nullptr;
 
@@ -617,8 +613,7 @@ double OPENGL_GAL::getWorldPixelSize() const
 VECTOR2D OPENGL_GAL::getScreenPixelSize() const
 {
     double sf = GetScaleFactor();
-    return VECTOR2D( 2.0 / (double) ( m_screenSize.x * sf ), 2.0 /
-                     (double) ( m_screenSize.y * sf ) );
+    return VECTOR2D( 2.0 / (double) ( m_screenSize.x * sf ), 2.0 / (double) ( m_screenSize.y * sf ) );
 }
 
 
@@ -643,8 +638,7 @@ void OPENGL_GAL::BeginDrawing()
     glLoadIdentity();
 
     // Create the screen transformation (Do the RH-LH conversion here)
-    glOrtho( 0, (GLint) m_screenSize.x, (GLsizei) m_screenSize.y, 0,
-             -m_depthRange.x, -m_depthRange.y );
+    glOrtho( 0, (GLint) m_screenSize.x, (GLsizei) m_screenSize.y, 0, -m_depthRange.x, -m_depthRange.y );
 
     // An antialiasing change that arrived without a current context never reached the compositor
     if( m_options.antialiasing_mode != m_compositor->GetAntialiasingMode() )
@@ -736,8 +730,8 @@ void OPENGL_GAL::BeginDrawing()
             glActiveTexture( GL_TEXTURE0 + FONT_TEXTURE_UNIT );
             glGenTextures( 1, &g_fontTexture );
             glBindTexture( GL_TEXTURE_2D, g_fontTexture );
-            glTexImage2D( GL_TEXTURE_2D, 0, GL_RGB8, font_image.width, font_image.height, 0, GL_RGB,
-                          GL_UNSIGNED_BYTE, font_image.pixels );
+            glTexImage2D( GL_TEXTURE_2D, 0, GL_RGB8, font_image.width, font_image.height, 0, GL_RGB, GL_UNSIGNED_BYTE,
+                          font_image.pixels );
             glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR );
             glTexParameteri( GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR );
             checkGlError( "loading bitmap font", __FILE__, __LINE__ );
@@ -763,8 +757,7 @@ void OPENGL_GAL::BeginDrawing()
     }
 
     m_shader->Use();
-    m_shader->SetParameter( ufm_worldPixelSize,
-                            (float) ( getWorldPixelSize() / GetScaleFactor() ) );
+    m_shader->SetParameter( ufm_worldPixelSize, (float) ( getWorldPixelSize() / GetScaleFactor() ) );
     const VECTOR2D& screenPixelSize = getScreenPixelSize();
     m_shader->SetParameter( ufm_screenPixelSize, screenPixelSize );
     double pixelSizeMultiplier = m_compositor->GetAntialiasSupersamplingFactor();
@@ -785,8 +778,7 @@ void OPENGL_GAL::BeginDrawing()
 
 #ifdef KICAD_GAL_PROFILE
     totalRealTime.Stop();
-    wxLogTrace( traceGalProfile, wxT( "OPENGL_GAL::beginDrawing(): %.1f ms" ),
-                totalRealTime.msecs() );
+    wxLogTrace( traceGalProfile, wxT( "OPENGL_GAL::beginDrawing(): %.1f ms" ), totalRealTime.msecs() );
 #endif /* KICAD_GAL_PROFILE */
 }
 
@@ -858,9 +850,8 @@ void OPENGL_GAL::EndDrawing()
     cntTotal.Stop();
 
 #ifdef KICAD_GAL_PROFILE
-    wxLogTrace( traceGalProfile, "Timing: %s %s %s %s %s %s", cntTotal.to_string(),
-              cntEndCached.to_string(), cntEndNoncached.to_string(), cntEndOverlay.to_string(),
-              cntComposite.to_string(), cntSwap.to_string() );
+    wxLogTrace( traceGalProfile, "Timing: %s %s %s %s %s %s", cntTotal.to_string(), cntEndCached.to_string(),
+                cntEndNoncached.to_string(), cntEndOverlay.to_string(), cntComposite.to_string(), cntSwap.to_string() );
 #endif
 }
 
@@ -1044,9 +1035,8 @@ void OPENGL_GAL::UnlockContext( int aClientCookie )
     wxASSERT_MSG( m_isContextLocked, "Context not locked.  A GAL_CONTEXT_LOCKER RAII object must "
                                      "be stacked rather than making separate lock/unlock calls." );
 
-    wxASSERT_MSG( m_lockClientCookie == aClientCookie,
-                  "Context was locked by a different client. "
-                  "Should not be possible with RAII objects." );
+    wxASSERT_MSG( m_lockClientCookie == aClientCookie, "Context was locked by a different client. "
+                                                       "Should not be possible with RAII objects." );
 
     m_isContextLocked = false;
 
@@ -1092,15 +1082,13 @@ void OPENGL_GAL::DrawLine( const VECTOR2D& aStartPoint, const VECTOR2D& aEndPoin
 }
 
 
-void OPENGL_GAL::DrawSegment( const VECTOR2D& aStartPoint, const VECTOR2D& aEndPoint,
-                              double aWidth )
+void OPENGL_GAL::DrawSegment( const VECTOR2D& aStartPoint, const VECTOR2D& aEndPoint, double aWidth )
 {
     drawSegment( aStartPoint, aEndPoint, aWidth );
 }
 
 
-void OPENGL_GAL::drawSegment( const VECTOR2D& aStartPoint, const VECTOR2D& aEndPoint, double aWidth,
-                              bool aReserve )
+void OPENGL_GAL::drawSegment( const VECTOR2D& aStartPoint, const VECTOR2D& aEndPoint, double aWidth, bool aReserve )
 {
     VECTOR2D startEndVector = aEndPoint - aStartPoint;
     double   lineLength = startEndVector.EuclideanNorm();
@@ -1133,8 +1121,7 @@ void OPENGL_GAL::drawSegment( const VECTOR2D& aStartPoint, const VECTOR2D& aEndP
 
         // Outlined tracks
         SetLineWidth( 1.0 );
-        m_currentManager->Color( m_strokeColor.r, m_strokeColor.g, m_strokeColor.b,
-                                 m_strokeColor.a );
+        m_currentManager->Color( m_strokeColor.r, m_strokeColor.g, m_strokeColor.b, m_strokeColor.a );
 
         Save();
 
@@ -1146,8 +1133,7 @@ void OPENGL_GAL::drawSegment( const VECTOR2D& aStartPoint, const VECTOR2D& aEndP
 
         drawLineQuad( VECTOR2D( 0.0, aWidth / 2.0 ), VECTOR2D( lineLength, aWidth / 2.0 ), false );
 
-        drawLineQuad( VECTOR2D( 0.0, -aWidth / 2.0 ), VECTOR2D( lineLength, -aWidth / 2.0 ),
-                      false );
+        drawLineQuad( VECTOR2D( 0.0, -aWidth / 2.0 ), VECTOR2D( lineLength, -aWidth / 2.0 ), false );
 
         // Draw line caps
         drawStrokedSemiCircle( VECTOR2D( 0.0, 0.0 ), aWidth / 2, M_PI / 2, false );
@@ -1164,8 +1150,7 @@ void OPENGL_GAL::DrawCircle( const VECTOR2D& aCenterPoint, double aRadius )
 }
 
 
-void OPENGL_GAL::DrawHoleWall( const VECTOR2D& aCenterPoint, double aHoleRadius,
-                               double aWallWidth )
+void OPENGL_GAL::DrawHoleWall( const VECTOR2D& aCenterPoint, double aHoleRadius, double aWallWidth )
 {
     if( m_isFillEnabled )
     {
@@ -1217,8 +1202,7 @@ void OPENGL_GAL::drawCircle( const VECTOR2D& aCenterPoint, double aRadius, bool 
         if( aReserve )
             m_currentManager->Reserve( 3 );
 
-        m_currentManager->Color( m_strokeColor.r, m_strokeColor.g, m_strokeColor.b,
-                                 m_strokeColor.a );
+        m_currentManager->Color( m_strokeColor.r, m_strokeColor.g, m_strokeColor.b, m_strokeColor.a );
 
         /* Draw a triangle that contains the circle, then shade it leaving only the circle.
          *  Parameters given to Shader() are indices of the triangle's vertices
@@ -1245,8 +1229,8 @@ void OPENGL_GAL::drawCircle( const VECTOR2D& aCenterPoint, double aRadius, bool 
 }
 
 
-void OPENGL_GAL::DrawArc( const VECTOR2D& aCenterPoint, double aRadius,
-                          const EDA_ANGLE& aStartAngle, const EDA_ANGLE& aAngle )
+void OPENGL_GAL::DrawArc( const VECTOR2D& aCenterPoint, double aRadius, const EDA_ANGLE& aStartAngle,
+                          const EDA_ANGLE& aAngle )
 {
     if( aRadius <= 0 )
         return;
@@ -1273,11 +1257,9 @@ void OPENGL_GAL::DrawArc( const VECTOR2D& aCenterPoint, double aRadius,
         {
             m_currentManager->Reserve( 3 );
             m_currentManager->Vertex( 0.0, 0.0, m_layerDepth );
-            m_currentManager->Vertex( cos( alpha ) * aRadius, sin( alpha ) * aRadius,
-                                      m_layerDepth );
+            m_currentManager->Vertex( cos( alpha ) * aRadius, sin( alpha ) * aRadius, m_layerDepth );
             alpha += alphaIncrement;
-            m_currentManager->Vertex( cos( alpha ) * aRadius, sin( alpha ) * aRadius,
-                                      m_layerDepth );
+            m_currentManager->Vertex( cos( alpha ) * aRadius, sin( alpha ) * aRadius, m_layerDepth );
         }
 
         // The last missing triangle
@@ -1291,11 +1273,10 @@ void OPENGL_GAL::DrawArc( const VECTOR2D& aCenterPoint, double aRadius,
 
     if( m_isStrokeEnabled )
     {
-        m_currentManager->Color( m_strokeColor.r, m_strokeColor.g, m_strokeColor.b,
-                                 m_strokeColor.a );
+        m_currentManager->Color( m_strokeColor.r, m_strokeColor.g, m_strokeColor.b, m_strokeColor.a );
 
-        VECTOR2D p( cos( startAngle ) * aRadius, sin( startAngle ) * aRadius );
-        double   alpha;
+        VECTOR2D     p( cos( startAngle ) * aRadius, sin( startAngle ) * aRadius );
+        double       alpha;
         unsigned int lineCount = 0;
 
         for( alpha = startAngle + alphaIncrement; alpha <= endAngle; alpha += alphaIncrement )
@@ -1326,9 +1307,8 @@ void OPENGL_GAL::DrawArc( const VECTOR2D& aCenterPoint, double aRadius,
 }
 
 
-void OPENGL_GAL::DrawArcSegment( const VECTOR2D& aCenterPoint, double aRadius,
-                                 const EDA_ANGLE& aStartAngle, const EDA_ANGLE& aAngle,
-                                 double aWidth, double aMaxError )
+void OPENGL_GAL::DrawArcSegment( const VECTOR2D& aCenterPoint, double aRadius, const EDA_ANGLE& aStartAngle,
+                                 const EDA_ANGLE& aAngle, double aWidth, double aMaxError )
 {
     if( aRadius <= 0 )
     {
@@ -1361,11 +1341,9 @@ void OPENGL_GAL::DrawArcSegment( const VECTOR2D& aCenterPoint, double aRadius,
     // Our shaders have trouble rendering null line quads, so delegate this task to DrawSegment.
     if( seg_count == 0 )
     {
-        VECTOR2D p_start( aCenterPoint.x + cos( startAngle ) * aRadius,
-                          aCenterPoint.y + sin( startAngle ) * aRadius );
+        VECTOR2D p_start( aCenterPoint.x + cos( startAngle ) * aRadius, aCenterPoint.y + sin( startAngle ) * aRadius );
 
-        VECTOR2D p_end( aCenterPoint.x + cos( endAngle ) * aRadius,
-                        aCenterPoint.y + sin( endAngle ) * aRadius );
+        VECTOR2D p_end( aCenterPoint.x + cos( endAngle ) * aRadius, aCenterPoint.y + sin( endAngle ) * aRadius );
 
         DrawSegment( p_start, p_end, aWidth );
         return;
@@ -1379,8 +1357,7 @@ void OPENGL_GAL::DrawArcSegment( const VECTOR2D& aCenterPoint, double aRadius,
 
     if( m_isStrokeEnabled )
     {
-        m_currentManager->Color( m_strokeColor.r, m_strokeColor.g, m_strokeColor.b,
-                                 m_strokeColor.a );
+        m_currentManager->Color( m_strokeColor.r, m_strokeColor.g, m_strokeColor.b, m_strokeColor.a );
 
         double   width = aWidth / 2.0;
         VECTOR2D startPoint( cos( startAngle ) * aRadius, sin( startAngle ) * aRadius );
@@ -1389,20 +1366,16 @@ void OPENGL_GAL::DrawArcSegment( const VECTOR2D& aCenterPoint, double aRadius,
         drawStrokedSemiCircle( startPoint, width, startAngle + M_PI );
         drawStrokedSemiCircle( endPoint, width, endAngle );
 
-        VECTOR2D pOuter( cos( startAngle ) * ( aRadius + width ),
-                         sin( startAngle ) * ( aRadius + width ) );
+        VECTOR2D pOuter( cos( startAngle ) * ( aRadius + width ), sin( startAngle ) * ( aRadius + width ) );
 
-        VECTOR2D pInner( cos( startAngle ) * ( aRadius - width ),
-                         sin( startAngle ) * ( aRadius - width ) );
+        VECTOR2D pInner( cos( startAngle ) * ( aRadius - width ), sin( startAngle ) * ( aRadius - width ) );
 
         double alpha;
 
         for( alpha = startAngle + alphaIncrement; alpha <= endAngle; alpha += alphaIncrement )
         {
-            VECTOR2D pNextOuter( cos( alpha ) * ( aRadius + width ),
-                                 sin( alpha ) * ( aRadius + width ) );
-            VECTOR2D pNextInner( cos( alpha ) * ( aRadius - width ),
-                                 sin( alpha ) * ( aRadius - width ) );
+            VECTOR2D pNextOuter( cos( alpha ) * ( aRadius + width ), sin( alpha ) * ( aRadius + width ) );
+            VECTOR2D pNextInner( cos( alpha ) * ( aRadius - width ), sin( alpha ) * ( aRadius - width ) );
 
             DrawLine( pOuter, pNextOuter );
             DrawLine( pInner, pNextInner );
@@ -1414,10 +1387,8 @@ void OPENGL_GAL::DrawArcSegment( const VECTOR2D& aCenterPoint, double aRadius,
         // Draw the last missing part
         if( alpha != endAngle )
         {
-            VECTOR2D pLastOuter( cos( endAngle ) * ( aRadius + width ),
-                                 sin( endAngle ) * ( aRadius + width ) );
-            VECTOR2D pLastInner( cos( endAngle ) * ( aRadius - width ),
-                                 sin( endAngle ) * ( aRadius - width ) );
+            VECTOR2D pLastOuter( cos( endAngle ) * ( aRadius + width ), sin( endAngle ) * ( aRadius + width ) );
+            VECTOR2D pLastInner( cos( endAngle ) * ( aRadius - width ), sin( endAngle ) * ( aRadius - width ) );
 
             DrawLine( pOuter, pLastOuter );
             DrawLine( pInner, pLastInner );
@@ -1665,8 +1636,7 @@ void OPENGL_GAL::DrawRectangle( const VECTOR2D& aStartPoint, const VECTOR2D& aEn
     // Stroke the outline
     if( m_isStrokeEnabled )
     {
-        m_currentManager->Color( m_strokeColor.r, m_strokeColor.g, m_strokeColor.b,
-                                 m_strokeColor.a );
+        m_currentManager->Color( m_strokeColor.r, m_strokeColor.g, m_strokeColor.b, m_strokeColor.a );
 
         // DrawLine (and DrawPolyline )
         // has problem with 0 length lines so enforce minimum
@@ -1822,8 +1792,7 @@ void OPENGL_GAL::DrawPolygon( const VECTOR2D aPointList[], int aListSize )
 }
 
 
-void OPENGL_GAL::drawTriangulatedPolyset( const SHAPE_POLY_SET& aPolySet,
-                                          bool aStrokeTriangulation )
+void OPENGL_GAL::drawTriangulatedPolyset( const SHAPE_POLY_SET& aPolySet, bool aStrokeTriangulation )
 {
     m_currentManager->Shader( SHADER_NONE );
     m_currentManager->Color( m_fillColor.r, m_fillColor.g, m_fillColor.b, m_fillColor.a );
@@ -1934,9 +1903,8 @@ void OPENGL_GAL::DrawPolygon( const SHAPE_LINE_CHAIN& aPolygon )
 }
 
 
-void OPENGL_GAL::DrawCurve( const VECTOR2D& aStartPoint, const VECTOR2D& aControlPointA,
-                            const VECTOR2D& aControlPointB, const VECTOR2D& aEndPoint,
-                            double aFilterValue )
+void OPENGL_GAL::DrawCurve( const VECTOR2D& aStartPoint, const VECTOR2D& aControlPointA, const VECTOR2D& aControlPointB,
+                            const VECTOR2D& aEndPoint, double aFilterValue )
 {
     std::vector<VECTOR2D> output;
     std::vector<VECTOR2D> pointCtrl;
@@ -2005,22 +1973,22 @@ void OPENGL_GAL::DrawBitmap( const BITMAP_BASE& aBitmap, double alphaBlend )
     glBindTexture( GL_TEXTURE_2D, texture_id );
 
     float texStartX = aBitmap.IsMirroredX() ? 1.0 : 0.0;
-    float texEndX   = aBitmap.IsMirroredX() ? 0.0 : 1.0;
+    float texEndX = aBitmap.IsMirroredX() ? 0.0 : 1.0;
     float texStartY = aBitmap.IsMirroredY() ? 1.0 : 0.0;
-    float texEndY   = aBitmap.IsMirroredY() ? 0.0 : 1.0;
+    float texEndY = aBitmap.IsMirroredY() ? 0.0 : 1.0;
 
     glBegin( GL_QUADS );
     glColor4f( 1.0, 1.0, 1.0, alpha );
     glTexCoord2f( texStartX, texStartY );
     glVertex3f( v0.x, v0.y, m_layerDepth );
     glColor4f( 1.0, 1.0, 1.0, alpha );
-    glTexCoord2f( texEndX,  texStartY);
+    glTexCoord2f( texEndX, texStartY );
     glVertex3f( v1.x, v1.y, m_layerDepth );
     glColor4f( 1.0, 1.0, 1.0, alpha );
-    glTexCoord2f( texEndX, texEndY);
+    glTexCoord2f( texEndX, texEndY );
     glVertex3f( v2.x, v2.y, m_layerDepth );
     glColor4f( 1.0, 1.0, 1.0, alpha );
-    glTexCoord2f( texStartX, texEndY);
+    glTexCoord2f( texStartX, texEndY );
     glVertex3f( v3.x, v3.y, m_layerDepth );
     glEnd();
 
@@ -2044,8 +2012,7 @@ void OPENGL_GAL::DrawBitmap( const BITMAP_BASE& aBitmap, double alphaBlend )
 }
 
 
-void OPENGL_GAL::BitmapText( const wxString& aText, const VECTOR2I& aPosition,
-                             const EDA_ANGLE& aAngle )
+void OPENGL_GAL::BitmapText( const wxString& aText, const VECTOR2I& aPosition, const EDA_ANGLE& aAngle )
 {
     // Fallback to generic impl (which uses the overlay face, else the stroke font) on cases we don't handle
     if( GetOverlayFont() || IsTextMirrored() || aText.Contains( wxT( "^{" ) ) || aText.Contains( wxT( "_{" ) )
@@ -2054,9 +2021,9 @@ void OPENGL_GAL::BitmapText( const wxString& aText, const VECTOR2I& aPosition,
         return GAL::BitmapText( aText, aPosition, aAngle );
     }
 
-    const UTF8   text( aText );
-    VECTOR2D     textSize;
-    float        commonOffset;
+    const UTF8 text( aText );
+    VECTOR2D   textSize;
+    float      commonOffset;
     std::tie( textSize, commonOffset ) = computeBitmapTextSize( text );
 
     const double SCALE = 1.4 * GetGlyphSize().y / textSize.y;
@@ -2076,9 +2043,7 @@ void OPENGL_GAL::BitmapText( const wxString& aText, const VECTOR2I& aPosition,
 
     switch( GetHorizontalJustify() )
     {
-    case GR_TEXT_H_ALIGN_CENTER:
-        Translate( VECTOR2D( -textSize.x / 2.0, 0 ) );
-        break;
+    case GR_TEXT_H_ALIGN_CENTER: Translate( VECTOR2D( -textSize.x / 2.0, 0 ) ); break;
 
     case GR_TEXT_H_ALIGN_RIGHT:
         //if( !IsTextMirrored() )
@@ -2090,15 +2055,12 @@ void OPENGL_GAL::BitmapText( const wxString& aText, const VECTOR2I& aPosition,
         //Translate( VECTOR2D( -textSize.x, 0 ) );
         break;
 
-    case GR_TEXT_H_ALIGN_INDETERMINATE:
-        wxFAIL_MSG( wxT( "Indeterminate state legal only in dialogs." ) );
-        break;
+    case GR_TEXT_H_ALIGN_INDETERMINATE: wxFAIL_MSG( wxT( "Indeterminate state legal only in dialogs." ) ); break;
     }
 
     switch( GetVerticalJustify() )
     {
-    case GR_TEXT_V_ALIGN_TOP:
-        break;
+    case GR_TEXT_V_ALIGN_TOP: break;
 
     case GR_TEXT_V_ALIGN_CENTER:
         Translate( VECTOR2D( 0, -textSize.y / 2.0 ) );
@@ -2110,61 +2072,57 @@ void OPENGL_GAL::BitmapText( const wxString& aText, const VECTOR2I& aPosition,
         overbarHeight = -textSize.y / 2.0;
         break;
 
-    case GR_TEXT_V_ALIGN_INDETERMINATE:
-        wxFAIL_MSG( wxT( "Indeterminate state legal only in dialogs." ) );
-        break;
+    case GR_TEXT_V_ALIGN_INDETERMINATE: wxFAIL_MSG( wxT( "Indeterminate state legal only in dialogs." ) ); break;
     }
 
     int overbarLength = 0;
     int overbarDepth = -1;
     int braceNesting = 0;
 
-    auto iterateString =
-            [&]( const std::function<void( int aOverbarLength, int aOverbarHeight )>& overbarFn,
-                 const std::function<int( unsigned long aChar )>& bitmapCharFn )
+    auto iterateString = [&]( const std::function<void( int aOverbarLength, int aOverbarHeight )>& overbarFn,
+                              const std::function<int( unsigned long aChar )>&                     bitmapCharFn )
+    {
+        for( UTF8::uni_iter chIt = text.ubegin(), end = text.uend(); chIt < end; ++chIt )
+        {
+            wxASSERT_MSG( *chIt != '\n' && *chIt != '\r', "No support for multiline bitmap text yet" );
+
+            if( *chIt == '~' && overbarDepth == -1 )
             {
-                for( UTF8::uni_iter chIt = text.ubegin(), end = text.uend(); chIt < end; ++chIt )
+                UTF8::uni_iter lookahead = chIt;
+
+                if( ++lookahead != end && *lookahead == '{' )
                 {
-                    wxASSERT_MSG( *chIt != '\n' && *chIt != '\r',
-                                  "No support for multiline bitmap text yet" );
-
-                    if( *chIt == '~' && overbarDepth == -1 )
-                    {
-                        UTF8::uni_iter lookahead = chIt;
-
-                        if( ++lookahead != end && *lookahead == '{' )
-                        {
-                            chIt = lookahead;
-                            overbarDepth = braceNesting;
-                            braceNesting++;
-                            continue;
-                        }
-                    }
-                    else if( *chIt == '{' )
-                    {
-                        braceNesting++;
-                    }
-                    else if( *chIt == '}' )
-                    {
-                        if( braceNesting > 0 )
-                            braceNesting--;
-
-                        if( braceNesting == overbarDepth )
-                        {
-                            overbarFn( overbarLength, overbarHeight );
-                            overbarLength = 0;
-
-                            overbarDepth = -1;
-                            continue;
-                        }
-                    }
-
-                    if( overbarDepth != -1 )
-                        overbarLength += bitmapCharFn( *chIt );
-                    else
-                        bitmapCharFn( *chIt );
+                    chIt = lookahead;
+                    overbarDepth = braceNesting;
+                    braceNesting++;
+                    continue;
                 }
-            };
+            }
+            else if( *chIt == '{' )
+            {
+                braceNesting++;
+            }
+            else if( *chIt == '}' )
+            {
+                if( braceNesting > 0 )
+                    braceNesting--;
+
+                if( braceNesting == overbarDepth )
+                {
+                    overbarFn( overbarLength, overbarHeight );
+                    overbarLength = 0;
+
+                    overbarDepth = -1;
+                    continue;
+                }
+            }
+
+            if( overbarDepth != -1 )
+                overbarLength += bitmapCharFn( *chIt );
+            else
+                bitmapCharFn( *chIt );
+        }
+    };
 
     // First, calculate the amount of characters and overbars to reserve
 
@@ -2740,10 +2698,10 @@ void OPENGL_GAL::SetTarget( RENDER_TARGET aTarget )
     switch( aTarget )
     {
     default:
-    case TARGET_CACHED:    m_currentManager = m_cachedManager;    break;
+    case TARGET_CACHED: m_currentManager = m_cachedManager; break;
     case TARGET_NONCACHED: m_currentManager = m_nonCachedManager; break;
-    case TARGET_OVERLAY:   m_currentManager = m_overlayManager;   break;
-    case TARGET_TEMP:      m_currentManager = m_tempManager;      break;
+    case TARGET_OVERLAY: m_currentManager = m_overlayManager; break;
+    case TARGET_TEMP: m_currentManager = m_tempManager; break;
     }
 
     m_currentTarget = aTarget;
@@ -2766,9 +2724,7 @@ void OPENGL_GAL::ClearTarget( RENDER_TARGET aTarget )
     // Cached and noncached items are rendered to the same buffer
     default:
     case TARGET_CACHED:
-    case TARGET_NONCACHED:
-        m_compositor->SetBuffer( m_mainBuffer );
-        break;
+    case TARGET_NONCACHED: m_compositor->SetBuffer( m_mainBuffer ); break;
 
     case TARGET_TEMP:
         if( m_tempBuffer )
@@ -2798,8 +2754,8 @@ bool OPENGL_GAL::HasTarget( RENDER_TARGET aTarget )
     default:
     case TARGET_CACHED:
     case TARGET_NONCACHED: return true;
-    case TARGET_OVERLAY:   return ( m_overlayBuffer != 0 );
-    case TARGET_TEMP:      return ( m_tempBuffer != 0 );
+    case TARGET_OVERLAY: return ( m_overlayBuffer != 0 );
+    case TARGET_TEMP: return ( m_tempBuffer != 0 );
     }
 }
 
@@ -2833,8 +2789,8 @@ void OPENGL_GAL::StartDiffLayer()
 void OPENGL_GAL::EndDiffLayer()
 {
     wxLogTrace( traceGalXorMode, wxT( "OPENGL_GAL::EndDiffLayer() called" ) );
-    wxLogTrace( traceGalXorMode, wxT( "EndDiffLayer(): m_tempBuffer=%u, m_mainBuffer=%u" ),
-                m_tempBuffer, m_mainBuffer );
+    wxLogTrace( traceGalXorMode, wxT( "EndDiffLayer(): m_tempBuffer=%u, m_mainBuffer=%u" ), m_tempBuffer,
+                m_mainBuffer );
 
     if( m_tempBuffer )
     {
@@ -2905,8 +2861,7 @@ void OPENGL_GAL::DrawCursor( const VECTOR2D& aCursorPosition )
 }
 
 
-void OPENGL_GAL::drawLineQuad( const VECTOR2D& aStartPoint, const VECTOR2D& aEndPoint,
-                               const bool aReserve )
+void OPENGL_GAL::drawLineQuad( const VECTOR2D& aStartPoint, const VECTOR2D& aEndPoint, const bool aReserve )
 {
     /* Helper drawing:                   ____--- v3       ^
      *                           ____---- ...   \          \
@@ -2923,10 +2878,8 @@ void OPENGL_GAL::drawLineQuad( const VECTOR2D& aStartPoint, const VECTOR2D& aEnd
      * dots mark triangles' hypotenuses
      */
 
-    auto v1 = m_currentManager->GetTransformation()
-              * glm::vec4( aStartPoint.x, aStartPoint.y, 0.0, 0.0 );
-    auto v2 = m_currentManager->GetTransformation()
-              * glm::vec4( aEndPoint.x, aEndPoint.y, 0.0, 0.0 );
+    auto v1 = m_currentManager->GetTransformation() * glm::vec4( aStartPoint.x, aStartPoint.y, 0.0, 0.0 );
+    auto v2 = m_currentManager->GetTransformation() * glm::vec4( aEndPoint.x, aEndPoint.y, 0.0, 0.0 );
 
     VECTOR2D vs( v2.x - v1.x, v2.y - v1.y );
 
@@ -2970,8 +2923,7 @@ void OPENGL_GAL::drawSemiCircle( const VECTOR2D& aCenterPoint, double aRadius, d
 
     if( m_isStrokeEnabled )
     {
-        m_currentManager->Color( m_strokeColor.r, m_strokeColor.g, m_strokeColor.b,
-                                 m_strokeColor.a );
+        m_currentManager->Color( m_strokeColor.r, m_strokeColor.g, m_strokeColor.b, m_strokeColor.a );
         drawStrokedSemiCircle( aCenterPoint, aRadius, aAngle );
     }
 }
@@ -3007,8 +2959,7 @@ void OPENGL_GAL::drawFilledSemiCircle( const VECTOR2D& aCenterPoint, double aRad
 }
 
 
-void OPENGL_GAL::drawStrokedSemiCircle( const VECTOR2D& aCenterPoint, double aRadius, double aAngle,
-                                        bool aReserve )
+void OPENGL_GAL::drawStrokedSemiCircle( const VECTOR2D& aCenterPoint, double aRadius, double aAngle, bool aReserve )
 {
     double outerRadius = aRadius + ( m_lineWidth / 2 );
 
@@ -3083,8 +3034,7 @@ void OPENGL_GAL::drawPolygon( GLdouble* aPoints, int aPointCount )
 }
 
 
-void OPENGL_GAL::drawPolyline( const std::function<VECTOR2D( int )>& aPointGetter, int aPointCount,
-                               bool aReserve )
+void OPENGL_GAL::drawPolyline( const std::function<VECTOR2D( int )>& aPointGetter, int aPointCount, bool aReserve )
 {
     wxCHECK( aPointCount > 0, /* return */ );
 
@@ -3111,8 +3061,8 @@ void OPENGL_GAL::drawPolyline( const std::function<VECTOR2D( int )>& aPointGette
 }
 
 
-void OPENGL_GAL::drawSegmentChain( const std::function<VECTOR2D( int )>& aPointGetter,
-                                   int aPointCount, double aWidth, bool aReserve [[maybe_unused]] )
+void OPENGL_GAL::drawSegmentChain( const std::function<VECTOR2D( int )>& aPointGetter, int aPointCount, double aWidth,
+                                   bool aReserve [[maybe_unused]] )
 {
     wxCHECK( aPointCount >= 2, /* return */ );
 
@@ -3348,7 +3298,7 @@ void OPENGL_GAL::blitCursor()
         double cy = m_cursorPosition.y;
 
         // Calculate intersections for positive slope diagonal (y = x + offset)
-        double offset1 = cy - cx;
+        double   offset1 = cy - cx;
         VECTOR2D pos_start( screenTopLeft.x, screenTopLeft.x + offset1 );
         VECTOR2D pos_end( screenBottomRight.x, screenBottomRight.x + offset1 );
 
@@ -3357,7 +3307,7 @@ void OPENGL_GAL::blitCursor()
         glVertex2d( pos_end.x, pos_end.y );
 
         // Calculate intersections for negative slope diagonal (y = -x + offset)
-        double offset2 = cy + cx;
+        double   offset2 = cy + cx;
         VECTOR2D neg_start( screenTopLeft.x, offset2 - screenTopLeft.x );
         VECTOR2D neg_end( screenBottomRight.x, offset2 - screenBottomRight.x );
 
@@ -3421,9 +3371,8 @@ void OPENGL_GAL::init()
 
     SetOpenGLInfo( vendor, renderer, version );
 
-    wxLogTrace( traceGalContext, wxS( "GL context %p ready on canvas %p: %s | %s | %s" ),
-                m_glPrivContext, this, wxString::FromUTF8( vendor ),
-                wxString::FromUTF8( renderer ), wxString::FromUTF8( version ) );
+    wxLogTrace( traceGalContext, wxS( "GL context %p ready on canvas %p: %s | %s | %s" ), m_glPrivContext, this,
+                wxString::FromUTF8( vendor ), wxString::FromUTF8( renderer ), wxString::FromUTF8( version ) );
 
     GLint resetStrategy = 0;
 
@@ -3453,15 +3402,13 @@ void OPENGL_GAL::init()
 
     // Prepare shaders
     if( !m_shader->IsLinked()
-        && !m_shader->LoadShaderFromStrings( SHADER_TYPE_VERTEX,
-                                             BUILTIN_SHADERS::glsl_kicad_vert ) )
+        && !m_shader->LoadShaderFromStrings( SHADER_TYPE_VERTEX, BUILTIN_SHADERS::glsl_kicad_vert ) )
     {
         throw std::runtime_error( "Cannot compile vertex shader!" );
     }
 
     if( !m_shader->IsLinked()
-        && !m_shader->LoadShaderFromStrings( SHADER_TYPE_FRAGMENT,
-                                             BUILTIN_SHADERS::glsl_kicad_frag ) )
+        && !m_shader->LoadShaderFromStrings( SHADER_TYPE_FRAGMENT, BUILTIN_SHADERS::glsl_kicad_frag ) )
     {
         throw std::runtime_error( "Cannot compile fragment shader!" );
     }
@@ -3530,8 +3477,8 @@ void CALLBACK VertexCallback( GLvoid* aVertexPtr, void* aData )
 }
 
 
-void CALLBACK CombineCallback( GLdouble coords[3], GLdouble* vertex_data [[maybe_unused]][4], GLfloat weight [[maybe_unused]][4],
-                               GLdouble** dataOut, void* aData )
+void CALLBACK CombineCallback( GLdouble coords[3], GLdouble* vertex_data [[maybe_unused]][4],
+                               GLfloat weight [[maybe_unused]][4], GLdouble** dataOut, void* aData )
 {
     GLdouble*               vertex = new GLdouble[3];
     OPENGL_GAL::TessParams* param = static_cast<OPENGL_GAL::TessParams*>( aData );
@@ -3694,8 +3641,7 @@ void OPENGL_GAL::DrawGlyphs( const std::vector<std::unique_ptr<KIFONT::GLYPH>>& 
 
             for( unsigned int i = 0; i < outlineGlyph.TriangulatedPolyCount(); i++ )
             {
-                const SHAPE_POLY_SET::TRIANGULATED_POLYGON* polygon =
-                        outlineGlyph.TriangulatedPolygon( i );
+                const SHAPE_POLY_SET::TRIANGULATED_POLYGON* polygon = outlineGlyph.TriangulatedPolygon( i );
 
                 triangleCount += polygon->GetTriangleCount();
             }
@@ -3712,8 +3658,7 @@ void OPENGL_GAL::DrawGlyphs( const std::vector<std::unique_ptr<KIFONT::GLYPH>>& 
 
             for( unsigned int i = 0; i < outlineGlyph.TriangulatedPolyCount(); i++ )
             {
-                const SHAPE_POLY_SET::TRIANGULATED_POLYGON* polygon =
-                        outlineGlyph.TriangulatedPolygon( i );
+                const SHAPE_POLY_SET::TRIANGULATED_POLYGON* polygon = outlineGlyph.TriangulatedPolygon( i );
 
                 for( size_t j = 0; j < polygon->GetTriangleCount(); j++ )
                 {

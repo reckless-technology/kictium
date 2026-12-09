@@ -119,7 +119,7 @@ DIALOG_IMPORT_GRAPHICS::DIALOG_IMPORT_GRAPHICS( PCB_BASE_FRAME* aParent ) :
     m_hash_key = "DIALOG_IMPORT_GRAPHICS";
 
     // Configure the layers list selector
-    m_SelLayerBox->SetLayersHotkeys( false );    // Do not display hotkeys
+    m_SelLayerBox->SetLayersHotkeys( false ); // Do not display hotkeys
     m_SelLayerBox->SetBoardFrame( m_parent );
     m_SelLayerBox->Resync();
 
@@ -459,8 +459,8 @@ bool DIALOG_IMPORT_GRAPHICS::TransferDataFromWindow()
     }
 
     PCBNEW_SETTINGS* cfg = m_parent->GetPcbNewSettings();
-    wxString ext = wxFileName( m_textCtrlFileName->GetValue() ).GetExt();
-    double   scale = EDA_UNIT_UTILS::UI::DoubleValueFromString( m_importScaleCtrl->GetValue() );
+    wxString         ext = wxFileName( m_textCtrlFileName->GetValue() ).GetExt();
+    double           scale = EDA_UNIT_UTILS::UI::DoubleValueFromString( m_importScaleCtrl->GetValue() );
 
     if( scale <= 0.0 || scale >= std::numeric_limits<double>::max() )
     {
@@ -481,8 +481,8 @@ bool DIALOG_IMPORT_GRAPHICS::TransferDataFromWindow()
 
     switch( m_originCtrl->GetSelection() )
     {
-    case 0:                                      break;
-    case 1: origin += m_parent->GetAuxOrigin();  break;     // Drill/place file origin
+    case 0: break;
+    case 1: origin += m_parent->GetAuxOrigin(); break; // Drill/place file origin
     case 2: origin += m_parent->GetGridOrigin(); break;
     case 3: origin += m_parent->GetUserOrigin(); break;
     }
@@ -517,7 +517,7 @@ bool DIALOG_IMPORT_GRAPHICS::TransferDataFromWindow()
 
         m_importer->SetImportOffsetMM( origin * pcbIUScale.IUTomm( 1 ) );
 
-        LOCALE_IO dummy;    // Ensure floats can be read.
+        LOCALE_IO dummy; // Ensure floats can be read.
 
         if( m_importer->Load( m_textCtrlFileName->GetValue() ) )
         {
@@ -527,7 +527,7 @@ bool DIALOG_IMPORT_GRAPHICS::TransferDataFromWindow()
 
                 if( !sourceLayers.empty() )
                 {
-                    LSET permittedLayers = getPermittedImportLayers( m_parent );
+                    LSET                             permittedLayers = getPermittedImportLayers( m_parent );
                     std::map<wxString, PCB_LAYER_ID> layerMap = DIALOG_MAP_LAYERS::RunModal(
                             this, buildDxfLayerDescriptions( sourceLayers, permittedLayers ) );
 

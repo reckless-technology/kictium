@@ -148,10 +148,8 @@ inline uint64_t HilbertND2D( int aOrder, const uint32_t aCoords[NUMDIMS] )
  * @param aMax         Query rectangle maximum corner [2]
  */
 template <class ELEMTYPE, int FANOUT>
-inline uint32_t OverlapMask2D( const ELEMTYPE* aBoundsMin0, const ELEMTYPE* aBoundsMax0,
-                               const ELEMTYPE* aBoundsMin1, const ELEMTYPE* aBoundsMax1,
-                               int aCount,
-                               const ELEMTYPE aMin[2], const ELEMTYPE aMax[2] )
+inline uint32_t OverlapMask2D( const ELEMTYPE* aBoundsMin0, const ELEMTYPE* aBoundsMax0, const ELEMTYPE* aBoundsMin1,
+                               const ELEMTYPE* aBoundsMax1, int aCount, const ELEMTYPE aMin[2], const ELEMTYPE aMax[2] )
 {
     static_assert( FANOUT <= 31, "OverlapMask2D requires FANOUT <= 31" );
     static_assert( FANOUT % 4 == 0, "OverlapMask2D requires FANOUT divisible by 4 for SIMD" );
@@ -173,21 +171,15 @@ inline uint32_t OverlapMask2D( const ELEMTYPE* aBoundsMin0, const ELEMTYPE* aBou
         // movemask (single instruction to extract the top bit of each 32-bit lane).
         for( int j = 0; j < FANOUT; j += 4 )
         {
-            __m128i bmin0 = _mm_loadu_si128(
-                    reinterpret_cast<const __m128i*>( &aBoundsMin0[j] ) );
-            __m128i bmax0 = _mm_loadu_si128(
-                    reinterpret_cast<const __m128i*>( &aBoundsMax0[j] ) );
-            __m128i bmin1 = _mm_loadu_si128(
-                    reinterpret_cast<const __m128i*>( &aBoundsMin1[j] ) );
-            __m128i bmax1 = _mm_loadu_si128(
-                    reinterpret_cast<const __m128i*>( &aBoundsMax1[j] ) );
+            __m128i bmin0 = _mm_loadu_si128( reinterpret_cast<const __m128i*>( &aBoundsMin0[j] ) );
+            __m128i bmax0 = _mm_loadu_si128( reinterpret_cast<const __m128i*>( &aBoundsMax0[j] ) );
+            __m128i bmin1 = _mm_loadu_si128( reinterpret_cast<const __m128i*>( &aBoundsMin1[j] ) );
+            __m128i bmax1 = _mm_loadu_si128( reinterpret_cast<const __m128i*>( &aBoundsMax1[j] ) );
 
             // Any separation axis proves non-overlap
-            __m128i fail = _mm_or_si128(
-                    _mm_or_si128( _mm_cmpgt_epi32( bmin0, qmax0 ),
-                                  _mm_cmpgt_epi32( qmin0, bmax0 ) ),
-                    _mm_or_si128( _mm_cmpgt_epi32( bmin1, qmax1 ),
-                                  _mm_cmpgt_epi32( qmin1, bmax1 ) ) );
+            __m128i fail =
+                    _mm_or_si128( _mm_or_si128( _mm_cmpgt_epi32( bmin0, qmax0 ), _mm_cmpgt_epi32( qmin0, bmax0 ) ),
+                                  _mm_or_si128( _mm_cmpgt_epi32( bmin1, qmax1 ), _mm_cmpgt_epi32( qmin1, bmax1 ) ) );
 
             // Extract top bit of each 32-bit lane into a 4-bit integer
             int failBits = _mm_movemask_ps( _mm_castsi128_ps( fail ) );
@@ -209,7 +201,7 @@ inline uint32_t OverlapMask2D( const ELEMTYPE* aBoundsMin0, const ELEMTYPE* aBou
         // Bit-position shifts for converting per-lane fail bits into a bitmask.
         // Lane 0 stays at bit 0, lane 1 shifts left by 1, etc.
         static const int32_t kBitShifts[4] = { 0, 1, 2, 3 };
-        int32x4_t shifts = vld1q_s32( kBitShifts );
+        int32x4_t            shifts = vld1q_s32( kBitShifts );
 
         uint32_t mask = 0;
 
@@ -219,30 +211,22 @@ inline uint32_t OverlapMask2D( const ELEMTYPE* aBoundsMin0, const ELEMTYPE* aBou
         // OR-reduce the 4 lanes to a 4-bit chunk.
         for( int j = 0; j < FANOUT; j += 4 )
         {
-            int32x4_t bmin0 = vld1q_s32(
-                    reinterpret_cast<const int32_t*>( &aBoundsMin0[j] ) );
-            int32x4_t bmax0 = vld1q_s32(
-                    reinterpret_cast<const int32_t*>( &aBoundsMax0[j] ) );
-            int32x4_t bmin1 = vld1q_s32(
-                    reinterpret_cast<const int32_t*>( &aBoundsMin1[j] ) );
-            int32x4_t bmax1 = vld1q_s32(
-                    reinterpret_cast<const int32_t*>( &aBoundsMax1[j] ) );
+            int32x4_t bmin0 = vld1q_s32( reinterpret_cast<const int32_t*>( &aBoundsMin0[j] ) );
+            int32x4_t bmax0 = vld1q_s32( reinterpret_cast<const int32_t*>( &aBoundsMax0[j] ) );
+            int32x4_t bmin1 = vld1q_s32( reinterpret_cast<const int32_t*>( &aBoundsMin1[j] ) );
+            int32x4_t bmax1 = vld1q_s32( reinterpret_cast<const int32_t*>( &aBoundsMax1[j] ) );
 
             // Any separation axis proves non-overlap (vcgtq_s32 yields all-1s on true)
-            uint32x4_t fail = vorrq_u32(
-                    vorrq_u32( vcgtq_s32( bmin0, qmax0 ),
-                               vcgtq_s32( qmin0, bmax0 ) ),
-                    vorrq_u32( vcgtq_s32( bmin1, qmax1 ),
-                               vcgtq_s32( qmin1, bmax1 ) ) );
+            uint32x4_t fail = vorrq_u32( vorrq_u32( vcgtq_s32( bmin0, qmax0 ), vcgtq_s32( qmin0, bmax0 ) ),
+                                         vorrq_u32( vcgtq_s32( bmin1, qmax1 ), vcgtq_s32( qmin1, bmax1 ) ) );
 
             // Extract sign bit (0 or 1) from each lane, shift to bit position
             uint32x4_t bits = vshrq_n_u32( fail, 31 );
             uint32x4_t positioned = vshlq_u32( bits, shifts );
 
             // OR-reduce 4 lanes into a 4-bit fail mask
-            uint32x2_t half = vorr_u32( vget_low_u32( positioned ),
-                                        vget_high_u32( positioned ) );
-            uint32_t failMask = vget_lane_u32( half, 0 ) | vget_lane_u32( half, 1 );
+            uint32x2_t half = vorr_u32( vget_low_u32( positioned ), vget_high_u32( positioned ) );
+            uint32_t   failMask = vget_lane_u32( half, 0 ) | vget_lane_u32( half, 1 );
 
             mask |= static_cast<uint32_t>( ~failMask & 0xF ) << j;
         }
@@ -265,10 +249,8 @@ inline uint32_t OverlapMask2D( const ELEMTYPE* aBoundsMin0, const ELEMTYPE* aBou
 
         for( int i = 0; i < FANOUT; ++i )
         {
-            result[i] = ( aBoundsMin0[i] <= aMax[0] )
-                       & ( aBoundsMax0[i] >= aMin[0] )
-                       & ( aBoundsMin1[i] <= aMax[1] )
-                       & ( aBoundsMax1[i] >= aMin[1] );
+            result[i] = ( aBoundsMin0[i] <= aMax[0] ) & ( aBoundsMax0[i] >= aMin[0] ) & ( aBoundsMin1[i] <= aMax[1] )
+                        & ( aBoundsMax1[i] >= aMin[1] );
         }
 
         uint32_t mask = 0;
@@ -300,10 +282,10 @@ inline uint32_t OverlapMask2D( const ELEMTYPE* aBoundsMin0, const ELEMTYPE* aBou
 template <class DATATYPE, class ELEMTYPE, int NUMDIMS, int MAXNODES>
 struct RTREE_NODE
 {
-    static constexpr int MINNODES = MAXNODES * 2 / 5;  // ~40%, R*-tree convention
+    static constexpr int MINNODES = MAXNODES * 2 / 5; // ~40%, R*-tree convention
 
-    int      count = 0;                           // Number of valid children
-    int      level = 0;                           // 0 = leaf, higher = internal
+    int count = 0; // Number of valid children
+    int level = 0; // 0 = leaf, higher = internal
 
     // SoA bounding boxes: bounds[axis*2+side][slot]
     // side 0 = min, side 1 = max
@@ -311,17 +293,18 @@ struct RTREE_NODE
 
     union
     {
-        RTREE_NODE* children[MAXNODES];          // Internal node children
-        DATATYPE    data[MAXNODES];              // Leaf node data
+        RTREE_NODE* children[MAXNODES]; // Internal node children
+        DATATYPE    data[MAXNODES];     // Leaf node data
     };
 
     // Stored insertion bboxes for leaf entries, enabling O(log N) removal
     // even when the item has moved since insertion
     ELEMTYPE insertBounds[NUMDIMS * 2][MAXNODES];
 
-    std::atomic<int> refcount;                   // For CoW support
+    std::atomic<int> refcount; // For CoW support
 
-    RTREE_NODE() : refcount( 1 )
+    RTREE_NODE() :
+            refcount( 1 )
     {
         std::memset( bounds, 0, sizeof( bounds ) );
         std::memset( insertBounds, 0, sizeof( insertBounds ) );
@@ -388,13 +371,11 @@ struct RTREE_NODE
      * Bitmask of children whose bounding boxes overlap the query rectangle.
      * Bit i is set if child i overlaps. Uses SIMD on x86-64 and ARM for 2D.
      */
-    uint32_t ChildOverlapMask( const ELEMTYPE aMin[NUMDIMS],
-                               const ELEMTYPE aMax[NUMDIMS] ) const
+    uint32_t ChildOverlapMask( const ELEMTYPE aMin[NUMDIMS], const ELEMTYPE aMax[NUMDIMS] ) const
     {
         if constexpr( NUMDIMS == 2 )
         {
-            return OverlapMask2D<ELEMTYPE, MAXNODES>(
-                    bounds[0], bounds[1], bounds[2], bounds[3], count, aMin, aMax );
+            return OverlapMask2D<ELEMTYPE, MAXNODES>( bounds[0], bounds[1], bounds[2], bounds[3], count, aMin, aMax );
         }
         else
         {
@@ -413,8 +394,7 @@ struct RTREE_NODE
     /**
      * Compute the overlap area between child slot i and the given box.
      */
-    int64_t ChildOverlapArea( int i, const ELEMTYPE aMin[NUMDIMS],
-                              const ELEMTYPE aMax[NUMDIMS] ) const
+    int64_t ChildOverlapArea( int i, const ELEMTYPE aMin[NUMDIMS], const ELEMTYPE aMax[NUMDIMS] ) const
     {
         int64_t overlap = 1;
 
@@ -436,8 +416,7 @@ struct RTREE_NODE
      * Compute how much child slot i's area would increase if it were enlarged to include
      * the given bounding box.
      */
-    int64_t ChildEnlargement( int i, const ELEMTYPE aMin[NUMDIMS],
-                               const ELEMTYPE aMax[NUMDIMS] ) const
+    int64_t ChildEnlargement( int i, const ELEMTYPE aMin[NUMDIMS], const ELEMTYPE aMax[NUMDIMS] ) const
     {
         int64_t originalArea = ChildArea( i );
         int64_t enlargedArea = 1;
@@ -561,7 +540,10 @@ public:
         alignas( 64 ) NODE nodes[NODES_PER_PAGE];
         std::bitset<NODES_PER_PAGE> used;
 
-        PAGE() : used() {}
+        PAGE() :
+                used()
+        {
+        }
     };
 
     SLAB_ALLOCATOR() = default;
@@ -652,11 +634,7 @@ public:
     /**
      * Return approximate memory usage in bytes.
      */
-    size_t MemoryUsage() const
-    {
-        return m_pages.size() * sizeof( PAGE )
-             + m_freeList.capacity() * sizeof( NODE* );
-    }
+    size_t MemoryUsage() const { return m_pages.size() * sizeof( PAGE ) + m_freeList.capacity() * sizeof( NODE* ); }
 
     /**
      * Check if a node was allocated from one of this allocator's pages.

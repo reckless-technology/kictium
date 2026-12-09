@@ -36,9 +36,8 @@ double KIGFX::PREVIEW::PreviewOverlayDeemphAlpha( bool aDeemph )
 }
 
 
-wxString KIGFX::PREVIEW::DimensionLabel( const wxString& prefix, double aVal,
-                                         const EDA_IU_SCALE& aIuScale, EDA_UNITS aUnits,
-                                         bool aIncludeUnits )
+wxString KIGFX::PREVIEW::DimensionLabel( const wxString& prefix, double aVal, const EDA_IU_SCALE& aIuScale,
+                                         EDA_UNITS aUnits, bool aIncludeUnits )
 {
     wxString str;
 
@@ -51,19 +50,19 @@ wxString KIGFX::PREVIEW::DimensionLabel( const wxString& prefix, double aVal,
     // nanometre
     switch( aUnits )
     {
-    case EDA_UNITS::UM:          fmtStr = wxT( "%.0f" ); break;  // 1um
-    case EDA_UNITS::MM:          fmtStr = wxT( "%.3f" ); break;  // 1um
-    case EDA_UNITS::CM:          fmtStr = wxT( "%.4f" ); break;  // 1um
-    case EDA_UNITS::MILS:        fmtStr = wxT( "%.1f" ); break;  // 0.1mil
-    case EDA_UNITS::INCH:        fmtStr = wxT( "%.4f" ); break;  // 0.1mil
-    case EDA_UNITS::DEGREES:     fmtStr = wxT( "%.1f" ); break;  // 0.1deg
-    case EDA_UNITS::PERCENT:     fmtStr = wxT( "%.1f" ); break;  // 0.1%
-    case EDA_UNITS::FS:          fmtStr = wxT( "%.4f" ); break;  // 0.0001ps
-    case EDA_UNITS::PS:          fmtStr = wxT( "%.3f" ); break;  // 0.001ps
-    case EDA_UNITS::PS_PER_INCH: fmtStr = wxT( "%.3f" ); break;  // 0.001ps/in
-    case EDA_UNITS::PS_PER_CM:   fmtStr = wxT( "%.3f" ); break;  // 0.001ps/cm
-    case EDA_UNITS::PS_PER_MM:   fmtStr = wxT( "%.3f" ); break;  // 0.001ps/mm
-    case EDA_UNITS::UNSCALED:    fmtStr = wxT( "%f" );   break;
+    case EDA_UNITS::UM: fmtStr = wxT( "%.0f" ); break;          // 1um
+    case EDA_UNITS::MM: fmtStr = wxT( "%.3f" ); break;          // 1um
+    case EDA_UNITS::CM: fmtStr = wxT( "%.4f" ); break;          // 1um
+    case EDA_UNITS::MILS: fmtStr = wxT( "%.1f" ); break;        // 0.1mil
+    case EDA_UNITS::INCH: fmtStr = wxT( "%.4f" ); break;        // 0.1mil
+    case EDA_UNITS::DEGREES: fmtStr = wxT( "%.1f" ); break;     // 0.1deg
+    case EDA_UNITS::PERCENT: fmtStr = wxT( "%.1f" ); break;     // 0.1%
+    case EDA_UNITS::FS: fmtStr = wxT( "%.4f" ); break;          // 0.0001ps
+    case EDA_UNITS::PS: fmtStr = wxT( "%.3f" ); break;          // 0.001ps
+    case EDA_UNITS::PS_PER_INCH: fmtStr = wxT( "%.3f" ); break; // 0.001ps/in
+    case EDA_UNITS::PS_PER_CM: fmtStr = wxT( "%.3f" ); break;   // 0.001ps/cm
+    case EDA_UNITS::PS_PER_MM: fmtStr = wxT( "%.3f" ); break;   // 0.001ps/mm
+    case EDA_UNITS::UNSCALED: fmtStr = wxT( "%f" ); break;
     }
 
     str << wxString::Format( fmtStr, EDA_UNIT_UTILS::UI::ToUserUnit( aIuScale, aUnits, aVal ) );
@@ -75,12 +74,11 @@ wxString KIGFX::PREVIEW::DimensionLabel( const wxString& prefix, double aVal,
 }
 
 
-KIGFX::PREVIEW::TEXT_DIMS KIGFX::PREVIEW::GetConstantGlyphHeight( KIGFX::GAL* aGal,
-                                                                  int aRelativeSize )
+KIGFX::PREVIEW::TEXT_DIMS KIGFX::PREVIEW::GetConstantGlyphHeight( KIGFX::GAL* aGal, int aRelativeSize )
 {
     constexpr double aspectRatio = 1.0;
-    constexpr double hdpiSizes[] = { 7,  8,  9,  11,  13, 14, 16 };
-    constexpr double sizes[] =     { 8, 10, 12,  14,  15, 16, 18 };
+    constexpr double hdpiSizes[] = { 7, 8, 9, 11, 13, 14, 16 };
+    constexpr double sizes[] = { 8, 10, 12, 14, 15, 16, 18 };
 
     double height;
     double thicknessFactor;
@@ -91,14 +89,14 @@ KIGFX::PREVIEW::TEXT_DIMS KIGFX::PREVIEW::GetConstantGlyphHeight( KIGFX::GAL* aG
 
     if( canvas && canvas->GetScaleFactor() > 1 )
     {
-        height = hdpiSizes[ 3 + aRelativeSize ];
+        height = hdpiSizes[3 + aRelativeSize];
         thicknessFactor = 0.15;
         shadowFactor = 0.10;
         linePitchFactor = 1.7;
     }
     else
     {
-        height = sizes[ 3 + aRelativeSize ];
+        height = sizes[3 + aRelativeSize];
         thicknessFactor = 0.20;
         shadowFactor = 0.15;
         linePitchFactor = 1.9;
@@ -215,25 +213,24 @@ void KIGFX::PREVIEW::DrawLabel( KIGFX::GAL* aGal, KIFONT::FONT* aFont, const wxS
 
 
 void KIGFX::PREVIEW::DrawTextNextToCursor( KIGFX::VIEW* aView, const VECTOR2D& aCursorPos,
-                                           const VECTOR2D& aTextQuadrant,
-                                           const wxArrayString& aStrings,
+                                           const VECTOR2D& aTextQuadrant, const wxArrayString& aStrings,
                                            bool aDrawingDropShadows )
 {
-    KIGFX::GAL*      gal = aView->GetGAL();
+    KIGFX::GAL* gal = aView->GetGAL();
 
     GAL_SCOPED_ATTRS settings( *gal, GAL_SCOPED_ATTRS::STROKE_FILL );
 
     KIFONT::FONT* font = GetLabelFont( gal );
 
     // constant text size on screen
-    TEXT_DIMS        textDims = GetConstantGlyphHeight( gal );
-    TEXT_ATTRIBUTES  textAttrs;
+    TEXT_DIMS       textDims = GetConstantGlyphHeight( gal );
+    TEXT_ATTRIBUTES textAttrs;
 
     // radius string goes on the right of the cursor centre line with a small horizontal
     // offset (enough to keep clear of a system cursor if present)
-    VECTOR2D         textPos = aCursorPos;
+    VECTOR2D textPos = aCursorPos;
 
-    bool             viewFlipped = gal->IsFlippedX();
+    bool viewFlipped = gal->IsFlippedX();
 
     // if the text goes above the cursor, shift it up
     if( aTextQuadrant.y > 0 )
@@ -267,7 +264,7 @@ void KIGFX::PREVIEW::DrawTextNextToCursor( KIGFX::VIEW* aView, const VECTOR2D& a
     // it needs an offset = shadowWidth/2 to be drawn at the same place as normal text
     // But for some reason we need to slightly modify this offset
     // for a better look for KiCad font (better alignment of shadow shape)
-    const float adjust = 1.2f;      // Value chosen after tests
+    const float adjust = 1.2f; // Value chosen after tests
     shadowXoffset *= adjust;
 
     if( ( textAttrs.m_Halign == GR_TEXT_H_ALIGN_LEFT ) != viewFlipped )

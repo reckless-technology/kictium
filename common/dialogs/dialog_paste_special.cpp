@@ -21,15 +21,15 @@
 
 
 DIALOG_PASTE_SPECIAL::DIALOG_PASTE_SPECIAL( wxWindow* aParent, PASTE_MODE* aMode, const wxString& aDefaultRef ) :
-    DIALOG_PASTE_SPECIAL_BASE( aParent ),
-    m_mode( aMode )
+        DIALOG_PASTE_SPECIAL_BASE( aParent ),
+        m_mode( aMode )
 {
     m_options->SetItemToolTip( static_cast<int>( PASTE_MODE::UNIQUE_ANNOTATIONS ),
                                _( "Finds the next available reference designator for any designators that already "
                                   "exist in the design." ) );
 
     m_options->SetItemToolTip( static_cast<int>( PASTE_MODE::KEEP_ANNOTATIONS ),
-                                wxT( "" ) ); // Self explanatory
+                               wxT( "" ) ); // Self explanatory
 
     m_options->SetItemToolTip( static_cast<int>( PASTE_MODE::REMOVE_ANNOTATIONS ),
                                wxString::Format( _( "Replaces reference designators with '%s'." ), aDefaultRef ) );
@@ -46,7 +46,7 @@ bool DIALOG_PASTE_SPECIAL::TransferDataToWindow()
     switch( *m_mode )
     {
     case PASTE_MODE::UNIQUE_ANNOTATIONS: m_options->SetSelection( 0 ); break;
-    case PASTE_MODE::KEEP_ANNOTATIONS:   m_options->SetSelection( 1 ); break;
+    case PASTE_MODE::KEEP_ANNOTATIONS: m_options->SetSelection( 1 ); break;
     case PASTE_MODE::REMOVE_ANNOTATIONS: m_options->SetSelection( 2 ); break;
     }
 
@@ -59,7 +59,7 @@ bool DIALOG_PASTE_SPECIAL::TransferDataFromWindow()
     switch( m_options->GetSelection() )
     {
     case 0: *m_mode = PASTE_MODE::UNIQUE_ANNOTATIONS; break;
-    case 1: *m_mode = PASTE_MODE::KEEP_ANNOTATIONS;   break;
+    case 1: *m_mode = PASTE_MODE::KEEP_ANNOTATIONS; break;
     case 2: *m_mode = PASTE_MODE::REMOVE_ANNOTATIONS; break;
     }
 

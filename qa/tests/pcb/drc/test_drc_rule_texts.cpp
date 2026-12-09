@@ -135,7 +135,8 @@ BOOST_AUTO_TEST_CASE( PolygonConnectIsOnlyForRulesOfItsOwnConstraints )
 {
     BOOST_CHECK( DRC_POLYGON_CONNECT::IsConnectBody( IMPORTED_CONNECT ) );
     BOOST_CHECK( !DRC_POLYGON_CONNECT::IsConnectBody( wxS( "(constraint clearance (min 0.2mm))" ) ) );
-    BOOST_CHECK( !DRC_POLYGON_CONNECT::IsConnectBody( IMPORTED_CONNECT + wxS( "\n(constraint clearance (min 1mm))" ) ) );
+    BOOST_CHECK(
+            !DRC_POLYGON_CONNECT::IsConnectBody( IMPORTED_CONNECT + wxS( "\n(constraint clearance (min 1mm))" ) ) );
     BOOST_CHECK( !DRC_POLYGON_CONNECT::IsConnectBody( wxS( "(layer \"F.Cu\")" ) ) );
 }
 
@@ -203,7 +204,7 @@ BOOST_FIXTURE_TEST_CASE( RulesTextRoundTripsThroughTheDocument, TEXT_FIXTURE )
     BOOST_CHECK_EQUAL( m_document.GetText(), edited );
     BOOST_CHECK( !m_document.HasUnparsedText() );
 
-    DRC_RULE_VIEW view( &m_board, &m_document );
+    DRC_RULE_VIEW    view( &m_board, &m_document );
     std::vector<int> rows = view.RowsOfKind( DRC_RULE_KIND_ID::POLYGON_CONNECT_STYLE );
 
     BOOST_REQUIRE( !rows.empty() );
@@ -222,8 +223,8 @@ BOOST_FIXTURE_TEST_CASE( RulesTextParseErrorIsShownAndNothingChanges, TEXT_FIXTU
     wxString before = m_document.GetText();
     wxString error;
 
-    BOOST_CHECK( !DRC_RULE_TEXTS::Apply( m_document, before + wxS( "(rule \"broken\" (constraint nonsense))\n" ),
-                                         &error ) );
+    BOOST_CHECK(
+            !DRC_RULE_TEXTS::Apply( m_document, before + wxS( "(rule \"broken\" (constraint nonsense))\n" ), &error ) );
     BOOST_CHECK( !error.IsEmpty() );
     BOOST_TEST_MESSAGE( error );
 

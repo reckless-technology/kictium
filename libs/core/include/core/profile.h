@@ -52,7 +52,8 @@ public:
      * @param aAutostart true (default) to immediately start the timer
      */
     PROF_TIMER( const std::string& aName, bool aAutostart = true ) :
-        m_name( aName ), m_running( false )
+            m_name( aName ),
+            m_running( false )
     {
         if( aAutostart )
             Start();
@@ -63,10 +64,7 @@ public:
      *
      * The counter is started and the string to print in message is left empty.
      */
-    PROF_TIMER()
-    {
-        Start();
-    }
+    PROF_TIMER() { Start(); }
 
     /**
      * Start or restart the counter.
@@ -157,7 +155,7 @@ public:
 
         const auto   duration = SinceStart<DURATION>();
         const double cnt = duration.count();
-        std::string retv;
+        std::string  retv;
 
         if( !m_name.empty() )
             retv = m_name + ": ";
@@ -187,9 +185,9 @@ public:
     const std::string& GetName() const { return m_name; }
 
 private:
-    std::string m_name;     // a string printed in message
-    bool m_running;
-    bool m_started;
+    std::string m_name; // a string printed in message
+    bool        m_running;
+    bool        m_started;
 
     using CLOCK = std::chrono::high_resolution_clock;
     using TIME_POINT = std::chrono::time_point<CLOCK>;
@@ -222,7 +220,9 @@ template <typename DURATION>
 class SCOPED_PROF_TIMER : public PROF_TIMER
 {
 public:
-    SCOPED_PROF_TIMER( DURATION& aDuration ) : PROF_TIMER(), m_duration( aDuration )
+    SCOPED_PROF_TIMER( DURATION& aDuration ) :
+            PROF_TIMER(),
+            m_duration( aDuration )
     {
     }
 
@@ -273,20 +273,11 @@ public:
     {
     }
 
-    unsigned long long Count() const
-    {
-        return m_count.load();
-    }
+    unsigned long long Count() const { return m_count.load(); }
 
-    void Reset()
-    {
-        m_count.store( 0 );
-    }
+    void Reset() { m_count.store( 0 ); }
 
-    unsigned long long operator++( int )
-    {
-        return m_count++;
-    }
+    unsigned long long operator++( int ) { return m_count++; }
 
     void Show( std::ostream& aStream = std::cerr )
     {
@@ -304,60 +295,59 @@ private:
 
 class LATENCY_PROBE
 {
-    public:
-        using CLOCK = std::chrono::high_resolution_clock;
-        using TIME_POINT = std::chrono::time_point<CLOCK>;
+public:
+    using CLOCK = std::chrono::high_resolution_clock;
+    using TIME_POINT = std::chrono::time_point<CLOCK>;
 
-        struct CHECKPOINT
-        {
-            std::string name;
-            TIME_POINT timestamp;
-            bool isTimer = false;
-            double timerDelta = 0;
-        };
+    struct CHECKPOINT
+    {
+        std::string name;
+        TIME_POINT  timestamp;
+        bool        isTimer = false;
+        double      timerDelta = 0;
+    };
 
-        LATENCY_PROBE( const std::string& aName, int aStages = 8 ) :
+    LATENCY_PROBE( const std::string& aName, int aStages = 8 ) :
             m_name( aName )
-        {
-            m_checkpoints.reserve( aStages );
-        }
+    {
+        m_checkpoints.reserve( aStages );
+    }
 
-        void Reset()
-        {
-            m_start = CLOCK::now();
-            m_checkpoints.clear();
-        }
+    void Reset()
+    {
+        m_start = CLOCK::now();
+        m_checkpoints.clear();
+    }
 
-        void Checkpoint( const std::string& aName )
-        {
-            CHECKPOINT chk;
-            chk.name = aName;
-            chk.timestamp = CLOCK::now();
-            m_checkpoints.push_back( chk );
-        }
+    void Checkpoint( const std::string& aName )
+    {
+        CHECKPOINT chk;
+        chk.name = aName;
+        chk.timestamp = CLOCK::now();
+        m_checkpoints.push_back( chk );
+    }
 
-        void AddTimer( PROF_TIMER& aTimer )
-        {
-            CHECKPOINT chk;
-            chk.name = aTimer.GetName();
-            chk.isTimer = true;
-            chk.timerDelta = aTimer.msecs();
-            m_checkpoints.push_back( chk );
-        }
+    void AddTimer( PROF_TIMER& aTimer )
+    {
+        CHECKPOINT chk;
+        chk.name = aTimer.GetName();
+        chk.isTimer = true;
+        chk.timerDelta = aTimer.msecs();
+        m_checkpoints.push_back( chk );
+    }
 
-        std::string to_string();
+    std::string to_string();
 
-        double delta_ms( TIME_POINT a, TIME_POINT b )
-        {
-            using DUR_MS = std::chrono::duration<double, std::milli>;
-            return static_cast<DUR_MS>( a - b ).count();
-        }
+    double delta_ms( TIME_POINT a, TIME_POINT b )
+    {
+        using DUR_MS = std::chrono::duration<double, std::milli>;
+        return static_cast<DUR_MS>( a - b ).count();
+    }
 
-    private:
-
-        TIME_POINT m_start;
-        std::string m_name;
-        std::vector<CHECKPOINT> m_checkpoints;
+private:
+    TIME_POINT              m_start;
+    std::string             m_name;
+    std::vector<CHECKPOINT> m_checkpoints;
 };
 
-#endif  // TPROFILE_H
+#endif // TPROFILE_H

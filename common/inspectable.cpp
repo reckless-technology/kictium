@@ -28,7 +28,7 @@
 bool INSPECTABLE::Set( PROPERTY_BASE* aProperty, wxAny& aValue, bool aNotify )
 {
     PROPERTY_MANAGER& propMgr = PROPERTY_MANAGER::Instance();
-    void* object = propMgr.TypeCast( this, TYPE_HASH( *this ), aProperty->OwnerHash() );
+    void*             object = propMgr.TypeCast( this, TYPE_HASH( *this ), aProperty->OwnerHash() );
 
     if( object )
     {
@@ -74,6 +74,6 @@ bool INSPECTABLE::Set( PROPERTY_BASE* aProperty, wxVariant aValue, bool aNotify 
 wxAny INSPECTABLE::Get( PROPERTY_BASE* aProperty ) const
 {
     PROPERTY_MANAGER& propMgr = PROPERTY_MANAGER::Instance();
-    const void* object = propMgr.TypeCast( this, TYPE_HASH( *this ), aProperty->OwnerHash() );
+    const void*       object = propMgr.TypeCast( this, TYPE_HASH( *this ), aProperty->OwnerHash() );
     return object ? aProperty->getter( object ) : wxAny();
 }

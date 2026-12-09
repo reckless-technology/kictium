@@ -36,7 +36,7 @@ class KICAD_MANAGER_CONTROL : public TOOL_INTERACTIVE
 {
 public:
     KICAD_MANAGER_CONTROL();
-    ~KICAD_MANAGER_CONTROL() override { }
+    ~KICAD_MANAGER_CONTROL() override {}
 
     /// @copydoc TOOL_INTERACTIVE::Reset()
     void Reset( RESET_REASON aReason ) override;
@@ -86,8 +86,8 @@ private:
     wxFileName newProjectDirectory( wxString* aFileName = nullptr, bool isRepo = false );
 
 private:
-    KICAD_MANAGER_FRAME* m_frame;           ///< Pointer to the currently used edit/draw frame.
-    bool                 m_inShowPlayer;    ///< Re-entrancy guard
+    KICAD_MANAGER_FRAME* m_frame;        ///< Pointer to the currently used edit/draw frame.
+    bool                 m_inShowPlayer; ///< Re-entrancy guard
 
     /// Read the identity after cloning. Closing or resetting the tool suppresses its prompt.
     KIGIT_QUERY m_identityQuery;

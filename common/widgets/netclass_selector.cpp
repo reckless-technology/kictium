@@ -10,7 +10,10 @@
 class NETCLASS_SELECTOR_POPUP : public FILTER_COMBOPOPUP
 {
 public:
-    NETCLASS_SELECTOR_POPUP() : m_board( nullptr ) {}
+    NETCLASS_SELECTOR_POPUP() :
+            m_board( nullptr )
+    {
+    }
 
     void SetBoard( BOARD* aBoard )
     {
@@ -38,9 +41,9 @@ private:
     BOARD* m_board;
 };
 
-NETCLASS_SELECTOR::NETCLASS_SELECTOR( wxWindow* parent, wxWindowID id, const wxPoint& pos,
-                                      const wxSize& size, long style )
-        : FILTER_COMBOBOX( parent, id, pos, size, style|wxCB_READONLY )
+NETCLASS_SELECTOR::NETCLASS_SELECTOR( wxWindow* parent, wxWindowID id, const wxPoint& pos, const wxSize& size,
+                                      long style ) :
+        FILTER_COMBOBOX( parent, id, pos, size, style | wxCB_READONLY )
 {
     m_popup = new NETCLASS_SELECTOR_POPUP();
     setFilterPopup( m_popup );
@@ -60,4 +63,3 @@ wxString NETCLASS_SELECTOR::GetSelectedNetclass()
 {
     return m_popup->GetStringValue();
 }
-

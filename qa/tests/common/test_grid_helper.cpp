@@ -208,18 +208,18 @@ BOOST_AUTO_TEST_CASE( AlignWithAuxiliaryAxes )
 
     // Point closer to aux axis than grid should snap to aux axis
     VECTOR2I aligned = helper.Align( VECTOR2I( 80, 80 ) );
-    BOOST_CHECK_EQUAL( aligned.x, 75 );  // Closer to aux axis X
-    BOOST_CHECK_EQUAL( aligned.y, 75 );  // Closer to aux axis Y
+    BOOST_CHECK_EQUAL( aligned.x, 75 ); // Closer to aux axis X
+    BOOST_CHECK_EQUAL( aligned.y, 75 ); // Closer to aux axis Y
 
     // Point closer to grid than aux axis should snap to grid
     aligned = helper.Align( VECTOR2I( 95, 95 ) );
-    BOOST_CHECK_EQUAL( aligned.x, 100 );  // Closer to grid
-    BOOST_CHECK_EQUAL( aligned.y, 100 );  // Closer to grid
+    BOOST_CHECK_EQUAL( aligned.x, 100 ); // Closer to grid
+    BOOST_CHECK_EQUAL( aligned.y, 100 ); // Closer to grid
 
     // Disable aux axes
     helper.SetAuxAxes( false );
     aligned = helper.Align( VECTOR2I( 80, 80 ) );
-    BOOST_CHECK_EQUAL( aligned.x, 100 );  // Should snap to grid only
+    BOOST_CHECK_EQUAL( aligned.x, 100 ); // Should snap to grid only
     BOOST_CHECK_EQUAL( aligned.y, 100 );
 }
 
@@ -228,7 +228,7 @@ BOOST_AUTO_TEST_CASE( GridSnappingDisabled )
     GRID_HELPER helper;
     helper.SetGridSize( VECTOR2D( 100, 100 ) );
     helper.SetOrigin( VECTOR2I( 0, 0 ) );
-    helper.SetGridSnapping( false );  // Disable grid snapping
+    helper.SetGridSnapping( false ); // Disable grid snapping
 
     // When grid snapping is disabled, Align should return original point
     VECTOR2I original( 149, 251 );
@@ -248,7 +248,7 @@ BOOST_AUTO_TEST_CASE( UseGridDisabled )
     helper.SetGridSize( VECTOR2D( 100, 100 ) );
     helper.SetOrigin( VECTOR2I( 0, 0 ) );
     helper.SetGridSnapping( true );
-    helper.SetUseGrid( false );  // Disable grid usage
+    helper.SetUseGrid( false ); // Disable grid usage
 
     // When grid usage is disabled, Align should return original point
     VECTOR2I original( 149, 251 );
@@ -260,17 +260,17 @@ BOOST_AUTO_TEST_CASE( UseGridDisabled )
 BOOST_AUTO_TEST_CASE( AsymmetricGrid )
 {
     GRID_HELPER helper;
-    helper.SetGridSize( VECTOR2D( 25, 75 ) );  // Different X and Y grid sizes
+    helper.SetGridSize( VECTOR2D( 25, 75 ) ); // Different X and Y grid sizes
     helper.SetOrigin( VECTOR2I( 0, 0 ) );
     helper.SetGridSnapping( true );
 
     VECTOR2I aligned = helper.Align( VECTOR2I( 30, 100 ) );
-    BOOST_CHECK_EQUAL( aligned.x, 25 );   // Nearest 25-unit boundary
-    BOOST_CHECK_EQUAL( aligned.y, 75 );   // Nearest 75-unit boundary
+    BOOST_CHECK_EQUAL( aligned.x, 25 ); // Nearest 25-unit boundary
+    BOOST_CHECK_EQUAL( aligned.y, 75 ); // Nearest 75-unit boundary
 
     aligned = helper.Align( VECTOR2I( 40, 120 ) );
-    BOOST_CHECK_EQUAL( aligned.x, 50 );   // Next 25-unit boundary
-    BOOST_CHECK_EQUAL( aligned.y, 150 );  // Next 75-unit boundary
+    BOOST_CHECK_EQUAL( aligned.x, 50 );  // Next 25-unit boundary
+    BOOST_CHECK_EQUAL( aligned.y, 150 ); // Next 75-unit boundary
 }
 
 BOOST_AUTO_TEST_CASE( SnapFlags )
@@ -278,7 +278,7 @@ BOOST_AUTO_TEST_CASE( SnapFlags )
     GRID_HELPER helper;
 
     // Test snap flag getters/setters
-    BOOST_CHECK( helper.GetSnap() );  // Default should be true
+    BOOST_CHECK( helper.GetSnap() ); // Default should be true
 
     helper.SetSnap( false );
     BOOST_CHECK( !helper.GetSnap() );
@@ -287,7 +287,7 @@ BOOST_AUTO_TEST_CASE( SnapFlags )
     BOOST_CHECK( helper.GetSnap() );
 
     // Test grid usage flag
-    BOOST_CHECK( helper.GetUseGrid() );  // Default should be true
+    BOOST_CHECK( helper.GetUseGrid() ); // Default should be true
 
     helper.SetUseGrid( false );
     BOOST_CHECK( !helper.GetUseGrid() );
@@ -400,7 +400,7 @@ BOOST_AUTO_TEST_CASE( GridTypeAlignment )
 BOOST_AUTO_TEST_CASE( EdgeCases )
 {
     GRID_HELPER helper;
-    helper.SetGridSize( VECTOR2D( 1, 1 ) );  // Very small grid
+    helper.SetGridSize( VECTOR2D( 1, 1 ) ); // Very small grid
     helper.SetOrigin( VECTOR2I( 0, 0 ) );
     helper.SetGridSnapping( true );
 
@@ -497,40 +497,22 @@ BOOST_AUTO_TEST_CASE( AlignGridWithNonPageOrigin )
     // Test various grid sizes, including ones that don't convert exactly from mm to nm
     std::vector<TestCase> cases = {
         // 1mm grid with non-zero origin
-        { "1mm grid, origin at 47.3mm",
-          1.0, 47300000, 25300000,
-          127400000, 95400000,
-          0, 0 },
+        { "1mm grid, origin at 47.3mm", 1.0, 47300000, 25300000, 127400000, 95400000, 0, 0 },
 
         // 0.5mm grid
-        { "0.5mm grid, origin at 47.3mm",
-          0.5, 47300000, 25300000,
-          127400000, 95400000,
-          0, 0 },
+        { "0.5mm grid, origin at 47.3mm", 0.5, 47300000, 25300000, 127400000, 95400000, 0, 0 },
 
         // 0.1mm grid (0.1 is NOT exact in IEEE 754 double)
-        { "0.1mm grid, origin at 47.3mm",
-          0.1, 47300000, 25300000,
-          127340000, 95340000,
-          0, 0 },
+        { "0.1mm grid, origin at 47.3mm", 0.1, 47300000, 25300000, 127340000, 95340000, 0, 0 },
 
         // 25 mil = 0.635mm (0.635 is NOT exact in IEEE 754 double)
-        { "25mil grid, origin at 47.625mm",
-          0.635, 47625000, 25400000,
-          127960000, 95250000,
-          0, 0 },
+        { "25mil grid, origin at 47.625mm", 0.635, 47625000, 25400000, 127960000, 95250000, 0, 0 },
 
         // 10 mil = 0.254mm (0.254 is NOT exact in IEEE 754 double)
-        { "10mil grid, origin at 47.752mm",
-          0.254, 47752000, 25400000,
-          127960000, 95250000,
-          0, 0 },
+        { "10mil grid, origin at 47.752mm", 0.254, 47752000, 25400000, 127960000, 95250000, 0, 0 },
 
         // 50 mil = 1.27mm
-        { "50mil grid, origin at 47.625mm",
-          1.27, 47625000, 25400000,
-          127960000, 95250000,
-          0, 0 },
+        { "50mil grid, origin at 47.625mm", 1.27, 47625000, 25400000, 127960000, 95250000, 0, 0 },
     };
 
     // Compute all expected values using integer grid size (the ground truth)
@@ -538,10 +520,8 @@ BOOST_AUTO_TEST_CASE( AlignGridWithNonPageOrigin )
     {
         int gridSizeIU = KiROUND( tc.gridSizeMM * IU_PER_MM );
 
-        tc.expectedX = KiROUND( double( tc.pointX - tc.gridOriginX ) / gridSizeIU )
-                       * gridSizeIU + tc.gridOriginX;
-        tc.expectedY = KiROUND( double( tc.pointY - tc.gridOriginY ) / gridSizeIU )
-                       * gridSizeIU + tc.gridOriginY;
+        tc.expectedX = KiROUND( double( tc.pointX - tc.gridOriginX ) / gridSizeIU ) * gridSizeIU + tc.gridOriginX;
+        tc.expectedY = KiROUND( double( tc.pointY - tc.gridOriginY ) / gridSizeIU ) * gridSizeIU + tc.gridOriginY;
     }
 
     for( const auto& tc : cases )
@@ -602,16 +582,13 @@ BOOST_AUTO_TEST_CASE( MovementFromOffGridAnchor )
 
     std::vector<TestCase> cases = {
         // Anchor at 0.05mm on a 0.1mm grid
-        { "0.1mm grid, anchor at half-grid",
-          0.1, 50000, 50000, 300000, 300000 },
+        { "0.1mm grid, anchor at half-grid", 0.1, 50000, 50000, 300000, 300000 },
 
         // Anchor at 0.127mm on a 0.254mm (10 mil) grid
-        { "10mil grid, anchor at half-grid",
-          0.254, 127000, 127000, 762000, 508000 },
+        { "10mil grid, anchor at half-grid", 0.254, 127000, 127000, 762000, 508000 },
 
         // Anchor at 0.3175mm on a 0.635mm (25 mil) grid
-        { "25mil grid, anchor at half-grid",
-          0.635, 317500, 317500, 1905000, 1270000 },
+        { "25mil grid, anchor at half-grid", 0.635, 317500, 317500, 1905000, 1270000 },
     };
 
     for( const auto& tc : cases )

@@ -34,19 +34,19 @@ class SPICE_GENERATOR_IBIS : public SPICE_GENERATOR
 public:
     using SPICE_GENERATOR::SPICE_GENERATOR;
 
-    std::string ModelName( const SPICE_ITEM& aItem ) const override;
-    std::string ModelLine( const SPICE_ITEM& aItem ) const override;
+    std::string              ModelName( const SPICE_ITEM& aItem ) const override;
+    std::string              ModelLine( const SPICE_ITEM& aItem ) const override;
     std::vector<std::string> CurrentNames( const SPICE_ITEM& aItem ) const override;
 
-    std::string IbisDevice( const SPICE_ITEM& aItem, SCHEMATIC* aSchematic,
-                            const wxString& aCacheDir, REPORTER& aReporter ) const;
+    std::string IbisDevice( const SPICE_ITEM& aItem, SCHEMATIC* aSchematic, const wxString& aCacheDir,
+                            REPORTER& aReporter ) const;
 };
 
 enum class IBIS_IO_MODE
 {
-    SINGLE_ENDED,    // GND + signal pin
-    DIFFERENTIAL,    // GND + positive + negative
-    SERIES           // PIN_A + PIN_B, no GND port
+    SINGLE_ENDED, // GND + signal pin
+    DIFFERENTIAL, // GND + positive + negative
+    SERIES        // PIN_A + PIN_B, no GND port
 };
 
 
@@ -68,16 +68,10 @@ public:
 
     std::vector<std::string> GetIbisModels() const { return m_ibisModels; };
 
-    std::string GetComponentName() const
-    {
-        return m_sourceModel ? m_sourceModel->GetComponentName() : m_componentName;
-    }
+    std::string GetComponentName() const { return m_sourceModel ? m_sourceModel->GetComponentName() : m_componentName; }
 
 
-    const PARAM& GetParam( unsigned aParamIndex ) const override
-    {
-        return m_params.at( aParamIndex );
-    };
+    const PARAM& GetParam( unsigned aParamIndex ) const override { return m_params.at( aParamIndex ); };
 
     /**
      * @brief update the list of available models based on the pin number.
@@ -85,8 +79,7 @@ public:
     bool ChangePin( const SIM_LIBRARY_IBIS& aLib, const std::string& aPinNumber );
 
     /** Bind to a KIBIS model, set IO mode from its type, manage sw_state. */
-    bool SetIbisModel( const SIM_LIBRARY_IBIS& aLib, const std::string& aPinNumber,
-                       const std::string& aModelName );
+    bool SetIbisModel( const SIM_LIBRARY_IBIS& aLib, const std::string& aPinNumber, const std::string& aModelName );
 
     void SetBaseModel( const SIM_MODEL& aBaseModel ) override;
 
@@ -95,8 +88,8 @@ public:
     void SetIOMode( IBIS_IO_MODE aMode );
 
     IBIS_IO_MODE GetIOMode() const { return m_ioMode; }
-    bool IsSeries() const { return m_ioMode == IBIS_IO_MODE::SERIES; }
-    bool CanDifferential() const { return m_enableDiff; } ;
+    bool         IsSeries() const { return m_ioMode == IBIS_IO_MODE::SERIES; }
+    bool         CanDifferential() const { return m_enableDiff; };
 
     const std::string& GetSeriesPartnerPin() const { return m_partnerPin; }
 

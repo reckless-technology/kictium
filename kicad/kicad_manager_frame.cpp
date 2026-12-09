@@ -104,43 +104,42 @@
 
 #define ID_INIT_WATCHED_PATHS 52913
 
-#define SEP()   wxFileName::GetPathSeparator()
+#define SEP() wxFileName::GetPathSeparator()
 
 
 // Menubar and toolbar event table
 BEGIN_EVENT_TABLE( KICAD_MANAGER_FRAME, EDA_BASE_FRAME )
-    // Window events
-    EVT_SIZE( KICAD_MANAGER_FRAME::OnSize )
-    EVT_IDLE( KICAD_MANAGER_FRAME::OnIdle )
+// Window events
+EVT_SIZE( KICAD_MANAGER_FRAME::OnSize )
+EVT_IDLE( KICAD_MANAGER_FRAME::OnIdle )
 
-    // Menu events
-    EVT_MENU( wxID_EXIT, KICAD_MANAGER_FRAME::OnExit )
-    EVT_MENU( ID_EDIT_LOCAL_FILE_IN_TEXT_EDITOR, KICAD_MANAGER_FRAME::OnOpenFileInTextEditor )
-    EVT_MENU( ID_EDIT_ADVANCED_CFG, KICAD_MANAGER_FRAME::OnEditAdvancedCfg )
-    EVT_MENU( ID_IMPORT_CADSTAR_ARCHIVE_PROJECT, KICAD_MANAGER_FRAME::OnImportCadstarArchiveFiles )
-    EVT_MENU( ID_IMPORT_EAGLE_PROJECT, KICAD_MANAGER_FRAME::OnImportEagleFiles )
-    EVT_MENU( ID_IMPORT_EASYEDA_PROJECT, KICAD_MANAGER_FRAME::OnImportEasyEdaFiles )
-    EVT_MENU( ID_IMPORT_EASYEDAPRO_PROJECT, KICAD_MANAGER_FRAME::OnImportEasyEdaProFiles )
-    EVT_MENU( ID_IMPORT_ALTIUM_PROJECT, KICAD_MANAGER_FRAME::OnImportAltiumProjectFiles )
-    EVT_MENU( ID_IMPORT_PADS_PROJECT, KICAD_MANAGER_FRAME::OnImportPadsProjectFiles )
-    EVT_MENU( ID_IMPORT_PCAD_PROJECT, KICAD_MANAGER_FRAME::OnImportPcadProjectFiles )
-    EVT_MENU( ID_IMPORT_GEDA_PROJECT, KICAD_MANAGER_FRAME::OnImportGedaFiles )
-    EVT_MENU( ID_IMPORT_DIPTRACE_PROJECT, KICAD_MANAGER_FRAME::OnImportDipTraceFiles )
-    EVT_MENU( ID_IMPORT_EASYPC_PROJECT, KICAD_MANAGER_FRAME::OnImportEasyPcFiles )
-    EVT_MENU( ID_IMPORT_TARGET3001_PROJECT, KICAD_MANAGER_FRAME::OnImportTarget3001Files )
-    EVT_MENU( ID_IMPORT_ORCAD_PROJECT, KICAD_MANAGER_FRAME::OnImportOrcadFiles )
-    EVT_MENU( ID_COMPARE_PROJECT_BRANCHES,
-              KICAD_MANAGER_FRAME::OnCompareProjectBranches )
+// Menu events
+EVT_MENU( wxID_EXIT, KICAD_MANAGER_FRAME::OnExit )
+EVT_MENU( ID_EDIT_LOCAL_FILE_IN_TEXT_EDITOR, KICAD_MANAGER_FRAME::OnOpenFileInTextEditor )
+EVT_MENU( ID_EDIT_ADVANCED_CFG, KICAD_MANAGER_FRAME::OnEditAdvancedCfg )
+EVT_MENU( ID_IMPORT_CADSTAR_ARCHIVE_PROJECT, KICAD_MANAGER_FRAME::OnImportCadstarArchiveFiles )
+EVT_MENU( ID_IMPORT_EAGLE_PROJECT, KICAD_MANAGER_FRAME::OnImportEagleFiles )
+EVT_MENU( ID_IMPORT_EASYEDA_PROJECT, KICAD_MANAGER_FRAME::OnImportEasyEdaFiles )
+EVT_MENU( ID_IMPORT_EASYEDAPRO_PROJECT, KICAD_MANAGER_FRAME::OnImportEasyEdaProFiles )
+EVT_MENU( ID_IMPORT_ALTIUM_PROJECT, KICAD_MANAGER_FRAME::OnImportAltiumProjectFiles )
+EVT_MENU( ID_IMPORT_PADS_PROJECT, KICAD_MANAGER_FRAME::OnImportPadsProjectFiles )
+EVT_MENU( ID_IMPORT_PCAD_PROJECT, KICAD_MANAGER_FRAME::OnImportPcadProjectFiles )
+EVT_MENU( ID_IMPORT_GEDA_PROJECT, KICAD_MANAGER_FRAME::OnImportGedaFiles )
+EVT_MENU( ID_IMPORT_DIPTRACE_PROJECT, KICAD_MANAGER_FRAME::OnImportDipTraceFiles )
+EVT_MENU( ID_IMPORT_EASYPC_PROJECT, KICAD_MANAGER_FRAME::OnImportEasyPcFiles )
+EVT_MENU( ID_IMPORT_TARGET3001_PROJECT, KICAD_MANAGER_FRAME::OnImportTarget3001Files )
+EVT_MENU( ID_IMPORT_ORCAD_PROJECT, KICAD_MANAGER_FRAME::OnImportOrcadFiles )
+EVT_MENU( ID_COMPARE_PROJECT_BRANCHES, KICAD_MANAGER_FRAME::OnCompareProjectBranches )
 
-    // Range menu events
-    EVT_MENU_RANGE( ID_FILE1, ID_FILEMAX, KICAD_MANAGER_FRAME::OnFileHistory )
-    EVT_MENU( ID_FILE_LIST_CLEAR, KICAD_MANAGER_FRAME::OnClearFileHistory )
+// Range menu events
+EVT_MENU_RANGE( ID_FILE1, ID_FILEMAX, KICAD_MANAGER_FRAME::OnFileHistory )
+EVT_MENU( ID_FILE_LIST_CLEAR, KICAD_MANAGER_FRAME::OnClearFileHistory )
 
-    // Special functions
-    EVT_MENU( ID_INIT_WATCHED_PATHS, KICAD_MANAGER_FRAME::OnChangeWatchedPaths )
+// Special functions
+EVT_MENU( ID_INIT_WATCHED_PATHS, KICAD_MANAGER_FRAME::OnChangeWatchedPaths )
 
-    // Drop files event
-    EVT_DROP_FILES( KICAD_MANAGER_FRAME::OnDropFiles )
+// Drop files event
+EVT_DROP_FILES( KICAD_MANAGER_FRAME::OnDropFiles )
 
 END_EVENT_TABLE()
 
@@ -189,10 +188,10 @@ KICAD_MANAGER_FRAME::KICAD_MANAGER_FRAME( wxWindow* parent, const wxString& titl
     GetStatusBar()->SetFont( KIUI::GetStatusFont( this ) );
 
     // Give an icon
-    wxIcon icon;
+    wxIcon       icon;
     wxIconBundle icon_bundle;
 
-    if( IsNightlyVersion())
+    if( IsNightlyVersion() )
     {
         icon.CopyFromBitmap( KiBitmap( BITMAPS::icon_kicad_nightly, 48 ) );
         icon_bundle.AddIcon( icon );
@@ -242,16 +241,30 @@ KICAD_MANAGER_FRAME::KICAD_MANAGER_FRAME( wxWindow* parent, const wxString& titl
 
     // There is no wxAUIPaneInfo::SetSize(), but a trick is to use MinSize() to set the required pane width,
     // and after give a reasonable MinSize value.
-    m_auimgr.AddPane( m_projectTreePane,
-                      EDA_PANE().Palette().Name( "ProjectTree" ).Left().Layer( 1 )
-                                .Caption( PROJECT_FILES_CAPTION ).PaneBorder( false )
-                                .MinSize( m_leftWinWidth, -1 ).Floatable( false ).Movable( false ) );
+    m_auimgr.AddPane( m_projectTreePane, EDA_PANE()
+                                                 .Palette()
+                                                 .Name( "ProjectTree" )
+                                                 .Left()
+                                                 .Layer( 1 )
+                                                 .Caption( PROJECT_FILES_CAPTION )
+                                                 .PaneBorder( false )
+                                                 .MinSize( m_leftWinWidth, -1 )
+                                                 .Floatable( false )
+                                                 .Movable( false ) );
 
     m_historyPane = new LOCAL_HISTORY_PANE( this );
-    m_auimgr.AddPane( m_historyPane,
-                      EDA_PANE().Palette().Name( "LocalHistory" ).Left().Layer( 1 ).Position( 1 )
-                                .Caption( _( "Local History" ) ).PaneBorder( false )
-                                .Floatable( false ).Movable( false ).CloseButton( true ).Hide() );
+    m_auimgr.AddPane( m_historyPane, EDA_PANE()
+                                             .Palette()
+                                             .Name( "LocalHistory" )
+                                             .Left()
+                                             .Layer( 1 )
+                                             .Position( 1 )
+                                             .Caption( _( "Local History" ) )
+                                             .PaneBorder( false )
+                                             .Floatable( false )
+                                             .Movable( false )
+                                             .CloseButton( true )
+                                             .Hide() );
 
     if( m_showHistoryPanel )
         m_auimgr.GetPane( m_historyPane ).Show();
@@ -288,10 +301,9 @@ KICAD_MANAGER_FRAME::KICAD_MANAGER_FRAME( wxWindow* parent, const wxString& titl
           } );
 
     wxSize client_size = GetClientSize();
-    m_notebook = new wxAuiNotebook( this, wxID_ANY, wxPoint( client_size.x, client_size.y ),
-                                    FromDIP( wxSize( 700, 590 ) ),
-                                    wxAUI_NB_TOP | wxAUI_NB_CLOSE_ON_ALL_TABS | wxAUI_NB_TAB_MOVE
-                                            | wxAUI_NB_SCROLL_BUTTONS | wxNO_BORDER );
+    m_notebook = new wxAuiNotebook(
+            this, wxID_ANY, wxPoint( client_size.x, client_size.y ), FromDIP( wxSize( 700, 590 ) ),
+            wxAUI_NB_TOP | wxAUI_NB_CLOSE_ON_ALL_TABS | wxAUI_NB_TAB_MOVE | wxAUI_NB_SCROLL_BUTTONS | wxNO_BORDER );
 
     m_notebook->SetArtProvider( new WX_AUI_TAB_ART() );
 
@@ -305,8 +317,13 @@ KICAD_MANAGER_FRAME::KICAD_MANAGER_FRAME( wxWindow* parent, const wxString& titl
     m_notebook->SetTabCtrlHeight( 0 );
     m_notebook->Thaw();
 
-    m_auimgr.AddPane( m_notebook, EDA_PANE().Canvas().Name( "Editors" ).Center().Caption( EDITORS_CAPTION )
-                                            .PaneBorder( false ).MinSize( m_notebook->GetBestSize() ) );
+    m_auimgr.AddPane( m_notebook, EDA_PANE()
+                                          .Canvas()
+                                          .Name( "Editors" )
+                                          .Center()
+                                          .Caption( EDITORS_CAPTION )
+                                          .PaneBorder( false )
+                                          .MinSize( m_notebook->GetBestSize() ) );
 
     m_auimgr.Update();
 
@@ -423,10 +440,10 @@ wxStatusBar* KICAD_MANAGER_FRAME::OnCreateStatusBar( int number, long style [[ma
 {
     KISTATUSBAR* sb = new KISTATUSBAR( number, this, id,
                                        static_cast<KISTATUSBAR::STYLE_FLAGS>( KISTATUSBAR::NOTIFICATION_ICON
-                                                                            | KISTATUSBAR::CANCEL_BUTTON
-                                                                            | KISTATUSBAR::WARNING_ICON ) );
+                                                                              | KISTATUSBAR::CANCEL_BUTTON
+                                                                              | KISTATUSBAR::WARNING_ICON ) );
 
-    size_t sbFieldCnt = static_cast<size_t>( sb->GetFieldsCount() );
+    size_t           sbFieldCnt = static_cast<size_t>( sb->GetFieldsCount() );
     std::vector<int> sbFieldSizes( sbFieldCnt );
 
     for( size_t i = 0; i < sbFieldCnt; i++ )
@@ -470,10 +487,8 @@ void KICAD_MANAGER_FRAME::CreatePCM()
                 if( aUpdateCount > 0 )
                 {
                     Pgm().GetNotificationsManager().CreateOrUpdate(
-                            wxS( "pcm" ),
-                            _( "PCM Updates Available" ),
-                            wxString::Format( _( "%d package update(s) available" ), aUpdateCount ),
-                            wxT( "" ) );
+                            wxS( "pcm" ), _( "PCM Updates Available" ),
+                            wxString::Format( _( "%d package update(s) available" ), aUpdateCount ), wxT( "" ) );
                 }
                 else
                 {
@@ -485,7 +500,7 @@ void KICAD_MANAGER_FRAME::CreatePCM()
                         {
                             updatePcmButtonBadge();
                         } );
-            });
+            } );
 
     m_pcm->SetRepositoryList( kicadSettings()->m_PcmRepositories );
 }
@@ -519,30 +534,28 @@ void KICAD_MANAGER_FRAME::setupUIConditions()
 
     wxCHECK2( manager, return );
 
-    auto activeProject =
-            [this] ( const SELECTION& )
-            {
-                return m_active_project;
-            };
+    auto activeProject = [this]( const SELECTION& )
+    {
+        return m_active_project;
+    };
 
 #define ENABLE( x ) ACTION_CONDITIONS().Enable( x )
 
     ACTION_CONDITIONS activeProjectCond;
     activeProjectCond.Enable( activeProject );
 
-    manager->SetConditions( ACTIONS::saveAs,                       activeProjectCond );
+    manager->SetConditions( ACTIONS::saveAs, activeProjectCond );
     manager->SetConditions( ACTIONS::exportForOlderVersion, activeProjectCond );
     manager->SetConditions( ACTIONS::exportToAltium, activeProjectCond );
-    manager->SetConditions( KICAD_MANAGER_ACTIONS::closeProject,   activeProjectCond );
+    manager->SetConditions( KICAD_MANAGER_ACTIONS::closeProject, activeProjectCond );
     manager->SetConditions( KICAD_MANAGER_ACTIONS::archiveProject, activeProjectCond );
-    manager->SetConditions( KICAD_MANAGER_ACTIONS::newJobsetFile,  activeProjectCond );
+    manager->SetConditions( KICAD_MANAGER_ACTIONS::newJobsetFile, activeProjectCond );
     manager->SetConditions( KICAD_MANAGER_ACTIONS::openJobsetFile, activeProjectCond );
 
-    auto historyCond =
-            [this]( const SELECTION& )
-            {
-                return HistoryPanelShown();
-            };
+    auto historyCond = [this]( const SELECTION& )
+    {
+        return HistoryPanelShown();
+    };
 
     manager->SetConditions( KICAD_MANAGER_ACTIONS::showLocalHistory, ACTION_CONDITIONS().Check( historyCond ) );
 
@@ -555,9 +568,9 @@ void KICAD_MANAGER_FRAME::setupUIConditions()
 
     // These are just here for text boxes, search boxes, etc. in places such as the standard
     // file dialogs.
-    manager->SetConditions( ACTIONS::cut,     ENABLE( SELECTION_CONDITIONS::ShowNever ) );
-    manager->SetConditions( ACTIONS::copy,    ENABLE( SELECTION_CONDITIONS::ShowNever ) );
-    manager->SetConditions( ACTIONS::paste,   ENABLE( SELECTION_CONDITIONS::ShowNever ) );
+    manager->SetConditions( ACTIONS::cut, ENABLE( SELECTION_CONDITIONS::ShowNever ) );
+    manager->SetConditions( ACTIONS::copy, ENABLE( SELECTION_CONDITIONS::ShowNever ) );
+    manager->SetConditions( ACTIONS::paste, ENABLE( SELECTION_CONDITIONS::ShowNever ) );
 
 #undef ENABLE
 }
@@ -609,44 +622,43 @@ wxString KICAD_MANAGER_FRAME::GetCurrentFileName() const
 
 const wxString KICAD_MANAGER_FRAME::GetProjectFileName() const
 {
-    return Pgm().GetSettingsManager().IsProjectOpen() ? Prj().GetProjectFullName()
-                                                      : wxString( wxEmptyString );
+    return Pgm().GetSettingsManager().IsProjectOpen() ? Prj().GetProjectFullName() : wxString( wxEmptyString );
 }
 
 
 const wxString KICAD_MANAGER_FRAME::SchFileName()
 {
-   wxFileName   fn( GetProjectFileName() );
+    wxFileName fn( GetProjectFileName() );
 
-   fn.SetExt( FILEEXT::KiCadSchematicFileExtension );
-   return fn.GetFullPath();
+    fn.SetExt( FILEEXT::KiCadSchematicFileExtension );
+    return fn.GetFullPath();
 }
 
 
 const wxString KICAD_MANAGER_FRAME::SchLegacyFileName()
 {
-   wxFileName   fn( GetProjectFileName() );
+    wxFileName fn( GetProjectFileName() );
 
-   fn.SetExt( FILEEXT::LegacySchematicFileExtension );
-   return fn.GetFullPath();
+    fn.SetExt( FILEEXT::LegacySchematicFileExtension );
+    return fn.GetFullPath();
 }
 
 
 const wxString KICAD_MANAGER_FRAME::PcbFileName()
 {
-   wxFileName   fn( GetProjectFileName() );
+    wxFileName fn( GetProjectFileName() );
 
-   fn.SetExt( FILEEXT::PcbFileExtension );
-   return fn.GetFullPath();
+    fn.SetExt( FILEEXT::PcbFileExtension );
+    return fn.GetFullPath();
 }
 
 
 const wxString KICAD_MANAGER_FRAME::PcbLegacyFileName()
 {
-   wxFileName   fn( GetProjectFileName() );
+    wxFileName fn( GetProjectFileName() );
 
-   fn.SetExt( FILEEXT::LegacyPcbFileExtension );
-   return fn.GetFullPath();
+    fn.SetExt( FILEEXT::LegacyPcbFileExtension );
+    return fn.GetFullPath();
 }
 
 
@@ -703,8 +715,7 @@ void KICAD_MANAGER_FRAME::DoWithAcceptedFiles()
     {
         wxString ext = fileName.GetExt();
 
-        if( ext == FILEEXT::GerberJobFileExtension
-            || ext == FILEEXT::DrillFileExtension
+        if( ext == FILEEXT::GerberJobFileExtension || ext == FILEEXT::DrillFileExtension
             || FILEEXT::IsGerberFileExtension( ext ) )
         {
             gerberFiles += wxT( '\"' );
@@ -797,7 +808,7 @@ void KICAD_MANAGER_FRAME::doCloseWindow()
     // Note also if there is no change made in editors, this behavior does not happen.
     static std::atomic<unsigned int> lock_close_event( 0 );
 
-    if( ++lock_close_event > 1 )    // Skip extra calls
+    if( ++lock_close_event > 1 ) // Skip extra calls
     {
         return;
     }
@@ -809,7 +820,7 @@ void KICAD_MANAGER_FRAME::doCloseWindow()
     Destroy();
 
 #ifdef _WINDOWS_
-    lock_close_event = 0;   // Reenable event management
+    lock_close_event = 0; // Reenable event management
 #endif
 }
 
@@ -877,8 +888,8 @@ bool KICAD_MANAGER_FRAME::CloseProject( bool aSave )
         // Wait for any in-flight autosave so the HEAD check below isn't racing it.
         Kiway().LocalHistory().WaitForPendingSave();
 
-        if( Pgm().GetCommonSettings()->AutosaveUsesLocalHistory()
-                && !projPath.IsEmpty() && Kiway().LocalHistory().HistoryExists( projPath ) )
+        if( Pgm().GetCommonSettings()->AutosaveUsesLocalHistory() && !projPath.IsEmpty()
+            && Kiway().LocalHistory().HistoryExists( projPath ) )
         {
             if( Kiway().LocalHistory().HeadNewerThanLastSave( projPath ) )
             {
@@ -894,8 +905,7 @@ bool KICAD_MANAGER_FRAME::CloseProject( bool aSave )
 
         m_active_project = false;
         // Enforce local history size limit (if enabled) once all pending saves/backups are done.
-        if( Pgm().GetCommonSettings()
-                && Pgm().GetCommonSettings()->AutosaveUsesLocalHistory() )
+        if( Pgm().GetCommonSettings() && Pgm().GetCommonSettings()->AutosaveUsesLocalHistory() )
         {
             unsigned long long int limit = Pgm().GetCommonSettings()->m_Backup.limit_total_size;
 
@@ -1000,13 +1010,11 @@ bool KICAD_MANAGER_FRAME::LoadProject( const wxFileName& aProjectFileName )
     if( !lockFile.Valid() )
     {
         wxString msg;
-        msg.Printf( _( "Project '%s' is already open by '%s' at '%s'." ),
-                    fullPath,
-                    lockFile.GetUsername(),
+        msg.Printf( _( "Project '%s' is already open by '%s' at '%s'." ), fullPath, lockFile.GetUsername(),
                     lockFile.GetHostname() );
 
         if( !AskOverrideLock( this, msg ) )
-            return false;  // User clicked Cancel - abort project loading entirely
+            return false; // User clicked Cancel - abort project loading entirely
 
         lockOverrideGranted = true;
     }
@@ -1037,7 +1045,7 @@ bool KICAD_MANAGER_FRAME::LoadProject( const wxFileName& aProjectFileName )
         SetMruPath( Prj().GetProjectPath() );
 
     if( Pgm().GetCommonSettings()->AutosaveUsesLocalHistory()
-            && Kiway().LocalHistory().HeadNewerThanLastSave( Prj().GetProjectPath() ) )
+        && Kiway().LocalHistory().HeadNewerThanLastSave( Prj().GetProjectPath() ) )
     {
         wxString head = Kiway().LocalHistory().GetHeadHash( Prj().GetProjectPath() );
 
@@ -1188,8 +1196,7 @@ void KICAD_MANAGER_FRAME::CreateNewProject( const wxFileName& aProjectFileName, 
                                               "\t)\n"
                                               "\t(embedded_fonts no)\n"
                                               ")",
-                                              SEXPR_SCHEMATIC_FILE_VERSION,
-                                              GetMajorMinorVersion(),
+                                              SEXPR_SCHEMATIC_FILE_VERSION, GetMajorMinorVersion(),
                                               KIID().AsString() ) );
             }
 
@@ -1209,8 +1216,9 @@ void KICAD_MANAGER_FRAME::CreateNewProject( const wxFileName& aProjectFileName, 
             if( file.IsOpened() )
             {
                 // Create a small dummy file as a stub for pcbnew:
-                file.Write( wxString::Format( "(kicad_pcb (version %d) (generator \"pcbnew\") (generator_version \"%s\")\n)",
-                                              SEXPR_BOARD_FILE_VERSION, GetMajorMinorVersion() ) );
+                file.Write( wxString::Format(
+                        "(kicad_pcb (version %d) (generator \"pcbnew\") (generator_version \"%s\")\n)",
+                        SEXPR_BOARD_FILE_VERSION, GetMajorMinorVersion() ) );
             }
 
             // wxFFile dtor will close the file
@@ -1235,8 +1243,7 @@ void KICAD_MANAGER_FRAME::OnCompareProjectBranches( wxCommandEvent& event [[mayb
     {
         wxMessageBox( _( "Compare Project Branches requires a project that is "
                          "tracked by git." ),
-                      _( "Compare Branches" ),
-                      wxOK | wxICON_INFORMATION, this );
+                      _( "Compare Branches" ), wxOK | wxICON_INFORMATION, this );
         return;
     }
 
@@ -1262,8 +1269,7 @@ void KICAD_MANAGER_FRAME::OnOpenFileInTextEditor( wxCommandEvent& event [[maybe_
 
     wxString default_dir = Prj().GetProjectPath();
 
-    wxFileDialog dlg( this, _( "Edit File in Text Editor" ), default_dir,  wxEmptyString, wildcard,
-                      wxFD_OPEN );
+    wxFileDialog dlg( this, _( "Edit File in Text Editor" ), default_dir, wxEmptyString, wildcard, wxFD_OPEN );
 
     KIPLATFORM::UI::AllowNetworkFileSystems( &dlg );
 
@@ -1323,8 +1329,7 @@ void KICAD_MANAGER_FRAME::CommonSettingsChanged( int aFlags )
 
     COMMON_SETTINGS* settings = Pgm().GetCommonSettings();
 
-    if( m_lastToolbarIconSize == 0
-        || m_lastToolbarIconSize != settings->m_Appearance.toolbar_icon_size )
+    if( m_lastToolbarIconSize == 0 || m_lastToolbarIconSize != settings->m_Appearance.toolbar_icon_size )
     {
         onToolbarSizeChanged();
         m_lastToolbarIconSize = settings->m_Appearance.toolbar_icon_size;
@@ -1346,17 +1351,14 @@ void KICAD_MANAGER_FRAME::ProjectChanged()
     wxString file = GetProjectFileName();
 
     // empty file string means no project loaded
-    if( !Prj().IsNullProject() &&
-        Prj().GetProjectLock() == nullptr )
+    if( !Prj().IsNullProject() && Prj().GetProjectLock() == nullptr )
     {
         LOCKFILE lockFile( file );
 
         if( !lockFile.Valid() )
         {
             wxString msg;
-            msg.Printf( _( "Project '%s' is already open by '%s' at '%s'." ),
-                        file,
-                        lockFile.GetUsername(),
+            msg.Printf( _( "Project '%s' is already open by '%s' at '%s'." ), file, lockFile.GetUsername(),
                         lockFile.GetHostname() );
 
             if( AskOverrideLock( this, msg ) )
@@ -1456,12 +1458,12 @@ void KICAD_MANAGER_FRAME::OnIdle( wxIdleEvent& aEvent [[maybe_unused]] )
 
     if( Pgm().GetCommonSettings()->m_Session.remember_open_files )
     {
-        int previousOpenCount = std::count_if( Prj().GetLocalSettings().m_files.begin(),
-                                               Prj().GetLocalSettings().m_files.end(),
-                [&]( const PROJECT_FILE_STATE& f )
-                {
-                    return !f.fileName.EndsWith( FILEEXT::ProjectFileExtension ) && f.open;
-                } );
+        int previousOpenCount =
+                std::count_if( Prj().GetLocalSettings().m_files.begin(), Prj().GetLocalSettings().m_files.end(),
+                               [&]( const PROJECT_FILE_STATE& f )
+                               {
+                                   return !f.fileName.EndsWith( FILEEXT::ProjectFileExtension ) && f.open;
+                               } );
 
         if( previousOpenCount > 0 )
         {
@@ -1583,7 +1585,7 @@ void KICAD_MANAGER_FRAME::onToolbarSizeChanged()
 void KICAD_MANAGER_FRAME::ToggleLocalHistory()
 {
     wxAuiPaneInfo& pane = m_auimgr.GetPane( m_historyPane );
-    bool show = !pane.IsShown();
+    bool           show = !pane.IsShown();
     pane.Show( show );
 
     if( show )
@@ -1608,7 +1610,7 @@ void KICAD_MANAGER_FRAME::RestoreCommitFromHistory( const wxString& aHash )
 
     if( Kiway().LocalHistory().RestoreCommit( Prj().GetProjectPath(), aHash, this ) )
     {
-        m_restoredFromHistory = true;  // Mark editors dirty when they reopen
+        m_restoredFromHistory = true; // Mark editors dirty when they reopen
         reloadProjectSettings();
     }
 

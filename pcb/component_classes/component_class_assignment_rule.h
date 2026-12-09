@@ -41,10 +41,7 @@ public:
 
     /// The component class to assign to matching footprints
     wxString GetComponentClass() const { return m_componentClass; }
-    void     SetComponentClass( const wxString& aComponentClass )
-    {
-        m_componentClass = aComponentClass;
-    }
+    void     SetComponentClass( const wxString& aComponentClass ) { m_componentClass = aComponentClass; }
 
     /// Tests whether this rules matches the given footprint
     bool Matches( const FOOTPRINT* aFootprint ) const;

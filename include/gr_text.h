@@ -29,12 +29,12 @@ class wxDC;
 
 namespace KIGFX
 {
-    class COLOR4D;
+class COLOR4D;
 }
 
 namespace KIFONT
 {
-    class METRICS;
+class METRICS;
 }
 
 class PLOTTER;
@@ -50,9 +50,9 @@ class PLOTTER;
  * @param aStrict true if text accept bold pen size.
  * @return the max pen size allowed.
  */
-int ClampTextPenSize( int aPenSize, int aSize, bool aStrict = false );
+int   ClampTextPenSize( int aPenSize, int aSize, bool aStrict = false );
 float ClampTextPenSize( float aPenSize, int aSize, bool aStrict = false );
-int ClampTextPenSize( int aPenSize, const VECTOR2I& aSize, bool aStrict = false );
+int   ClampTextPenSize( int aPenSize, const VECTOR2I& aSize, bool aStrict = false );
 
 /**
  * @param aTextSize the char size (height or width).
@@ -94,8 +94,8 @@ inline int GetKnockoutTextMargin( const VECTOR2I& aSize, int aThickness )
 /**
  * @return the X size of the graphic text.
  */
-int GRTextWidth( const wxString& aText, KIFONT::FONT* aFont, const VECTOR2I& aSize,
-                 int aThickness, bool aBold, bool aItalic, const KIFONT::METRICS& aFontMetrics );
+int GRTextWidth( const wxString& aText, KIFONT::FONT* aFont, const VECTOR2I& aSize, int aThickness, bool aBold,
+                 bool aItalic, const KIFONT::METRICS& aFontMetrics );
 
 /**
  * Print a graphic text through wxDC.
@@ -116,10 +116,9 @@ int GRTextWidth( const wxString& aText, KIFONT::FONT* aFont, const VECTOR2I& aSi
  * @param aFont is the font to use, or nullptr for the KiCad stroke font
  * @param aFontMetrics are the font metrics to use for printing text.
  */
-void GRPrintText( wxDC* aDC, const VECTOR2I& aPos, const KIGFX::COLOR4D& aColor,
-                  const wxString& aText, const EDA_ANGLE& aOrient, const VECTOR2I& aSize,
-                  enum GR_TEXT_H_ALIGN_T aH_justify, enum GR_TEXT_V_ALIGN_T aV_justify,
-                  int aWidth, bool aItalic, bool aBold, KIFONT::FONT* aFont,
+void GRPrintText( wxDC* aDC, const VECTOR2I& aPos, const KIGFX::COLOR4D& aColor, const wxString& aText,
+                  const EDA_ANGLE& aOrient, const VECTOR2I& aSize, enum GR_TEXT_H_ALIGN_T aH_justify,
+                  enum GR_TEXT_V_ALIGN_T aV_justify, int aWidth, bool aItalic, bool aBold, KIFONT::FONT* aFont,
                   const KIFONT::METRICS& aFontMetrics );
 
 

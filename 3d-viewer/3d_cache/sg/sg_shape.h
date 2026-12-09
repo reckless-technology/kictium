@@ -43,9 +43,9 @@ public:
 
     virtual bool SetParent( SGNODE* aParent, bool notify = true ) override;
 
-    SGNODE* FindNode(const char* aNodeName, const SGNODE* aCaller) override;
-    bool AddRefNode( SGNODE* aNode ) override;
-    bool AddChildNode( SGNODE* aNode ) override;
+    SGNODE* FindNode( const char* aNodeName, const SGNODE* aCaller ) override;
+    bool    AddRefNode( SGNODE* aNode ) override;
+    bool    AddChildNode( SGNODE* aNode ) override;
 
     void ReNameNodes( void ) override;
     bool WriteVRML( std::ostream& aFile, bool aReuseFlag ) override;
@@ -53,8 +53,7 @@ public:
     bool WriteCache( std::ostream& aFile, SGNODE* parentNode ) override;
     bool ReadCache( std::istream& aFile, SGNODE* parentNode ) override;
 
-    bool Prepare( const glm::dmat4* aTransform, S3D::MATLIST& materials,
-                  std::vector< SMESH >& meshes );
+    bool Prepare( const glm::dmat4* aTransform, S3D::MATLIST& materials, std::vector<SMESH>& meshes );
 
     void unlinkChildNode( const SGNODE* aNode ) override;
     void unlinkRefNode( const SGNODE* aNode ) override;
@@ -81,4 +80,4 @@ public:
     }
 */
 
-#endif  // SG_SHAPE_H
+#endif // SG_SHAPE_H

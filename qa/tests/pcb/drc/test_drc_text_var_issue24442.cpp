@@ -61,14 +61,15 @@ BOOST_FIXTURE_TEST_CASE( DRCTextVarIssue24442, DRC_TEXT_VAR_TEST_FIXTURE )
     // phase is reached.
     bds.m_DRCSeverities[DRCE_UNRESOLVED_VARIABLE] = SEVERITY::RPT_SEVERITY_ERROR;
 
-    int genericErrors = 0;
-    int genericWarnings = 0;
-    int unresolvedVars = 0;
+    int                   genericErrors = 0;
+    int                   genericWarnings = 0;
+    int                   unresolvedVars = 0;
     std::vector<wxString> errorMessages;
     std::vector<wxString> warningMessages;
 
     bds.m_DRCEngine->SetViolationHandler(
-            [&]( const std::shared_ptr<DRC_ITEM>& aItem, const VECTOR2I& aPos [[maybe_unused]], int aLayer [[maybe_unused]],
+            [&]( const std::shared_ptr<DRC_ITEM>& aItem, const VECTOR2I& aPos [[maybe_unused]],
+                 int                                       aLayer [[maybe_unused]],
                  const std::function<void( PCB_MARKER* )>& aPathGenerator [[maybe_unused]] )
             {
                 if( aItem->GetErrorCode() == DRCE_GENERIC_ERROR )
@@ -107,17 +108,16 @@ BOOST_FIXTURE_TEST_CASE( DRCTextVarIssue24442, DRC_TEXT_VAR_TEST_FIXTURE )
     // expectation.
     BOOST_CHECK_EQUAL( unresolvedVars, 0 );
 
-    auto containsMsg =
-            []( const std::vector<wxString>& aList, const wxString& aNeedle )
-            {
-                for( const wxString& msg : aList )
-                {
-                    if( msg.Contains( aNeedle ) )
-                        return true;
-                }
+    auto containsMsg = []( const std::vector<wxString>& aList, const wxString& aNeedle )
+    {
+        for( const wxString& msg : aList )
+        {
+            if( msg.Contains( aNeedle ) )
+                return true;
+        }
 
-                return false;
-            };
+        return false;
+    };
 
     BOOST_CHECK( containsMsg( errorMessages, "start_of_text" ) );
     BOOST_CHECK( containsMsg( errorMessages, "placeholder_text" ) );

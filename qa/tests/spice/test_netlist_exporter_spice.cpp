@@ -38,17 +38,14 @@
 class NETLIST_EXPORTER_SPICE_PROBE
 {
 public:
-    static std::vector<UNIT_PIN_MAP> CollectUnitPinMaps( NETLIST_EXPORTER_SPICE& aExporter,
-                                                         SCH_SYMBOL& aSymbol,
-                                                         const SCH_SHEET_PATH& aSheet,
-                                                         const wxString& aVariant )
+    static std::vector<UNIT_PIN_MAP> CollectUnitPinMaps( NETLIST_EXPORTER_SPICE& aExporter, SCH_SYMBOL& aSymbol,
+                                                         const SCH_SHEET_PATH& aSheet, const wxString& aVariant )
     {
         return aExporter.collectUnitPinMaps( aSymbol, aSheet, aVariant );
     }
 
-    static SIM_DECOMPOSITION GetDecomposition( NETLIST_EXPORTER_SPICE& aExporter,
-                                               SCH_SYMBOL& aSymbol, const SCH_SHEET_PATH& aSheet,
-                                               const wxString& aVariant )
+    static SIM_DECOMPOSITION GetDecomposition( NETLIST_EXPORTER_SPICE& aExporter, SCH_SYMBOL& aSymbol,
+                                               const SCH_SHEET_PATH& aSheet, const wxString& aVariant )
     {
         return aExporter.getDecomposition( aSymbol, aSheet, aVariant );
     }
@@ -96,8 +93,7 @@ static std::vector<wxString> splitNetlistLine( const wxString& aLine )
 
 // Returns the first unit (in hierarchy traversal order) carrying the given reference, i.e. the
 // primary unit the exporter processes.  Mirrors the test's need to drive the private helpers.
-static SCH_SYMBOL* findPrimaryUnit( SCHEMATIC* aSchematic, const wxString& aRef,
-                                    SCH_SHEET_PATH& aSheetOut )
+static SCH_SYMBOL* findPrimaryUnit( SCHEMATIC* aSchematic, const wxString& aRef, SCH_SHEET_PATH& aSheetOut )
 {
     for( const SCH_SHEET_PATH& sheet : aSchematic->Hierarchy() )
     {
@@ -196,10 +192,8 @@ BOOST_AUTO_TEST_CASE( Tlines )
 {
     LOCALE_IO dummy;
     TestNetlist( "tlines" );
-    TestTranPoint( 910e-6, { { "V(/z0_in)", 1 }, { "V(/z0_out)", 0 },
-                             { "V(/rlgc_in)", 1 }, { "V(/rlgc_out)", 0 } } );
-    TestTranPoint( 970e-6, { { "V(/z0_in)", 0 }, { "V(/z0_out)", 1 },
-                             { "V(/rlgc_in)", 0 }, { "V(/rlgc_out)", 1 } } );
+    TestTranPoint( 910e-6, { { "V(/z0_in)", 1 }, { "V(/z0_out)", 0 }, { "V(/rlgc_in)", 1 }, { "V(/rlgc_out)", 0 } } );
+    TestTranPoint( 970e-6, { { "V(/z0_in)", 0 }, { "V(/z0_out)", 1 }, { "V(/rlgc_in)", 0 }, { "V(/rlgc_out)", 1 } } );
 }
 
 
@@ -315,8 +309,7 @@ BOOST_AUTO_TEST_CASE( LegacyPspice )
 {
     LOCALE_IO dummy;
     TestNetlist( "legacy_pspice" );
-    TestACPoint( 190, { { "V(/VIN)", pow( 10, -186e-3 / 20 ) },
-                        { "V(VOUT)", pow( 10, 87e-3 / 20 ) } } );
+    TestACPoint( 190, { { "V(/VIN)", pow( 10, -186e-3 / 20 ) }, { "V(VOUT)", pow( 10, 87e-3 / 20 ) } } );
 }
 
 
@@ -324,10 +317,8 @@ BOOST_AUTO_TEST_CASE( LegacyRectifier )
 {
     LOCALE_IO dummy;
     TestNetlist( "legacy_rectifier" );
-    TestTranPoint( 0, { { "V(/signal_in)", 0 },
-                        { "V(/rect_out)", 0 } } );
-    TestTranPoint( 9.75e-3, { { "V(/signal_in)", 1.5 },
-                              { "V(/rect_out)", 823e-3 } } );
+    TestTranPoint( 0, { { "V(/signal_in)", 0 }, { "V(/rect_out)", 0 } } );
+    TestTranPoint( 9.75e-3, { { "V(/signal_in)", 1.5 }, { "V(/rect_out)", 823e-3 } } );
 }
 
 
@@ -403,15 +394,13 @@ BOOST_AUTO_TEST_CASE( MultiUnitSplitPinMap )
 
         if( line.StartsWith( wxS( "XU1 " ) ) )
         {
-            BOOST_REQUIRE_MESSAGE( xu1Line.IsEmpty(),
-                                   "Multiple XU1 lines found; multi-unit symbols must emit a "
-                                   "single subcircuit instance, not one per unit" );
+            BOOST_REQUIRE_MESSAGE( xu1Line.IsEmpty(), "Multiple XU1 lines found; multi-unit symbols must emit a "
+                                                      "single subcircuit instance, not one per unit" );
             xu1Line = line;
         }
     }
 
-    BOOST_REQUIRE_MESSAGE( !xu1Line.IsEmpty(),
-                           "XU1 subcircuit instance was not generated" );
+    BOOST_REQUIRE_MESSAGE( !xu1Line.IsEmpty(), "XU1 subcircuit instance was not generated" );
 
     wxStringTokenizer     tokens( xu1Line, wxS( " \t" ), wxTOKEN_STRTOK );
     std::vector<wxString> parts;
@@ -426,14 +415,14 @@ BOOST_AUTO_TEST_CASE( MultiUnitSplitPinMap )
     // full token list catches regressions in any unit's merge behavior independently.
     const std::vector<wxString> expectedParts = {
         wxS( "XU1" ),
-        wxS( "Net-_U1C-V+_" ),   // VCC <- symbol pin 8 (unit 3 V+)
-        wxS( "Net-_U1C-V-_" ),   // VEE <- symbol pin 4 (unit 3 V-)
-        wxS( "Net-_U1A-+_" ),    // +IN1 <- symbol pin 3 (unit 1 +IN)
-        wxS( "Net-_U1A--_" ),    // -IN1 <- symbol pin 2 (unit 1 -IN)
-        wxS( "/out" ),           // OUT1 <- symbol pin 1 (unit 1 OUT, labeled /out)
-        wxS( "Net-_U1B-+_" ),    // +IN2 <- symbol pin 5 (unit 2 +IN)
-        wxS( "Net-_U1A--_" ),    // -IN2 <- symbol pin 6 (unit 2 -IN, tied to unit 1 -IN)
-        wxS( "Net-_C2-Pad1_" ),  // OUT2 <- symbol pin 7 (unit 2 OUT)
+        wxS( "Net-_U1C-V+_" ),  // VCC <- symbol pin 8 (unit 3 V+)
+        wxS( "Net-_U1C-V-_" ),  // VEE <- symbol pin 4 (unit 3 V-)
+        wxS( "Net-_U1A-+_" ),   // +IN1 <- symbol pin 3 (unit 1 +IN)
+        wxS( "Net-_U1A--_" ),   // -IN1 <- symbol pin 2 (unit 1 -IN)
+        wxS( "/out" ),          // OUT1 <- symbol pin 1 (unit 1 OUT, labeled /out)
+        wxS( "Net-_U1B-+_" ),   // +IN2 <- symbol pin 5 (unit 2 +IN)
+        wxS( "Net-_U1A--_" ),   // -IN2 <- symbol pin 6 (unit 2 -IN, tied to unit 1 -IN)
+        wxS( "Net-_C2-Pad1_" ), // OUT2 <- symbol pin 7 (unit 2 OUT)
         wxS( "uopamp_lvl2_2x" )
     };
 
@@ -442,9 +431,8 @@ BOOST_AUTO_TEST_CASE( MultiUnitSplitPinMap )
     for( size_t ii = 0; ii < expectedParts.size(); ++ii )
     {
         BOOST_CHECK_MESSAGE( parts[ii] == expectedParts[ii],
-                             "Expected XU1 token " << ii << " to be '" << expectedParts[ii]
-                             << "', got '" << parts[ii]
-                             << "'. Per-unit Sim.Pins merge is missing or incorrect" );
+                             "Expected XU1 token " << ii << " to be '" << expectedParts[ii] << "', got '" << parts[ii]
+                                                   << "'. Per-unit Sim.Pins merge is missing or incorrect" );
     }
 
     Cleanup();
@@ -489,16 +477,14 @@ BOOST_AUTO_TEST_CASE( MultiUnitRepeatOpamp )
         }
         else if( line.StartsWith( wxS( ".subckt kicad_mu_" ) ) )
         {
-            BOOST_REQUIRE_MESSAGE( subcktLine.IsEmpty(),
-                                   "wrapper .subckt emitted more than once" );
+            BOOST_REQUIRE_MESSAGE( subcktLine.IsEmpty(), "wrapper .subckt emitted more than once" );
             subcktLine = line;
         }
         else if( line.StartsWith( wxS( "X" ) ) && line.EndsWith( wxS( "uopamp_single" ) ) )
         {
             innerInstanceLines.push_back( line );
         }
-        else if( line.Contains( wxS( "uopamp_single.lib.spice" ) )
-                 && line.StartsWith( wxS( ".include" ) ) )
+        else if( line.Contains( wxS( "uopamp_single.lib.spice" ) ) && line.StartsWith( wxS( ".include" ) ) )
         {
             hasBaseInclude = true;
         }
@@ -533,14 +519,14 @@ BOOST_AUTO_TEST_CASE( MultiUnitRepeatOpamp )
     // The outer nets follow the synthetic pin order (instance-1 signal pins, instance-2 signal
     // pins, then shared), each connected to the schematic net on that symbol pin.
     const std::vector<wxString> expectedOuterNets = {
-        wxS( "Net-_U1A-+_" ),    // +IN1 (symbol pin 3)
-        wxS( "Net-_U1A--_" ),    // -IN1 (symbol pin 2)
-        wxS( "/out" ),           // OUT1 (symbol pin 1)
-        wxS( "Net-_U1B-+_" ),    // +IN2 (symbol pin 5)
-        wxS( "Net-_U1A--_" ),    // -IN2 (symbol pin 6, tied to -IN1)
-        wxS( "Net-_C2-Pad1_" ),  // OUT2 (symbol pin 7)
-        wxS( "Net-_U1C-V+_" ),   // VCC  (symbol pin 8, shared)
-        wxS( "Net-_U1C-V-_" )    // VEE  (symbol pin 4, shared)
+        wxS( "Net-_U1A-+_" ),   // +IN1 (symbol pin 3)
+        wxS( "Net-_U1A--_" ),   // -IN1 (symbol pin 2)
+        wxS( "/out" ),          // OUT1 (symbol pin 1)
+        wxS( "Net-_U1B-+_" ),   // +IN2 (symbol pin 5)
+        wxS( "Net-_U1A--_" ),   // -IN2 (symbol pin 6, tied to -IN1)
+        wxS( "Net-_C2-Pad1_" ), // OUT2 (symbol pin 7)
+        wxS( "Net-_U1C-V+_" ),  // VCC  (symbol pin 8, shared)
+        wxS( "Net-_U1C-V-_" )   // VEE  (symbol pin 4, shared)
     };
 
     std::vector<wxString> outerNets( xu1Tokens.begin() + 1, xu1Tokens.end() - 1 );
@@ -581,8 +567,8 @@ BOOST_AUTO_TEST_CASE( CollectUnitPinMaps )
     BOOST_REQUIRE( primary );
 
     NETLIST_EXPORTER_SPICE    exporter( m_schematic.get(), nullptr );
-    std::vector<UNIT_PIN_MAP> maps = NETLIST_EXPORTER_SPICE_PROBE::CollectUnitPinMaps(
-            exporter, *primary, primarySheet, wxEmptyString );
+    std::vector<UNIT_PIN_MAP> maps =
+            NETLIST_EXPORTER_SPICE_PROBE::CollectUnitPinMaps( exporter, *primary, primarySheet, wxEmptyString );
 
     BOOST_REQUIRE_EQUAL( maps.size(), 3 );
 
@@ -590,12 +576,14 @@ BOOST_AUTO_TEST_CASE( CollectUnitPinMaps )
     BOOST_CHECK_EQUAL( maps[1].unit, 2 );
     BOOST_CHECK_EQUAL( maps[2].unit, 3 );
 
-    const std::vector<std::pair<wxString, wxString>> unit1 = {
-        { wxS( "1" ), wxS( "OUT" ) }, { wxS( "2" ), wxS( "-IN" ) }, { wxS( "3" ), wxS( "+IN" ) } };
-    const std::vector<std::pair<wxString, wxString>> unit2 = {
-        { wxS( "5" ), wxS( "+IN" ) }, { wxS( "6" ), wxS( "-IN" ) }, { wxS( "7" ), wxS( "OUT" ) } };
-    const std::vector<std::pair<wxString, wxString>> unit3 = {
-        { wxS( "4" ), wxS( "VEE" ) }, { wxS( "8" ), wxS( "VCC" ) } };
+    const std::vector<std::pair<wxString, wxString>> unit1 = { { wxS( "1" ), wxS( "OUT" ) },
+                                                               { wxS( "2" ), wxS( "-IN" ) },
+                                                               { wxS( "3" ), wxS( "+IN" ) } };
+    const std::vector<std::pair<wxString, wxString>> unit2 = { { wxS( "5" ), wxS( "+IN" ) },
+                                                               { wxS( "6" ), wxS( "-IN" ) },
+                                                               { wxS( "7" ), wxS( "OUT" ) } };
+    const std::vector<std::pair<wxString, wxString>> unit3 = { { wxS( "4" ), wxS( "VEE" ) },
+                                                               { wxS( "8" ), wxS( "VCC" ) } };
 
     BOOST_CHECK( maps[0].pins == unit1 );
     BOOST_CHECK( maps[1].pins == unit2 );
@@ -617,8 +605,8 @@ BOOST_AUTO_TEST_CASE( DecompositionReadsRepeat )
     BOOST_REQUIRE( primary );
 
     NETLIST_EXPORTER_SPICE exporter( m_schematic.get(), nullptr );
-    SIM_DECOMPOSITION      dec = NETLIST_EXPORTER_SPICE_PROBE::GetDecomposition(
-            exporter, *primary, primarySheet, wxEmptyString );
+    SIM_DECOMPOSITION      dec =
+            NETLIST_EXPORTER_SPICE_PROBE::GetDecomposition( exporter, *primary, primarySheet, wxEmptyString );
 
     BOOST_CHECK( dec.mode == SIM_DECOMPOSITION::MODE::REPEAT_PER_UNIT );
     BOOST_REQUIRE_EQUAL( dec.sharedModelPins.size(), 2 );
@@ -636,8 +624,7 @@ BOOST_AUTO_TEST_CASE( WholeDeviceGoldenNetlist )
 {
     LOCALE_IO dummy;
 
-    const std::vector<wxString> fixtures = { wxS( "multiunit_pinmap_split" ),
-                                             wxS( "fliege_filter" ) };
+    const std::vector<wxString> fixtures = { wxS( "multiunit_pinmap_split" ), wxS( "fliege_filter" ) };
 
     for( const wxString& fixture : fixtures )
     {
@@ -709,23 +696,22 @@ BOOST_AUTO_TEST_CASE( RepeatedExportIsDeterministic )
 
             NETLIST_EXPORTER_SPICE exporter( m_schematic.get(), nullptr );
 
-            auto exportOnce =
-                    [&]() -> wxString
-                    {
-                        wxString           path = GetNetlistPath( true );
-                        WX_STRING_REPORTER reporter;
+            auto exportOnce = [&]() -> wxString
+            {
+                wxString           path = GetNetlistPath( true );
+                WX_STRING_REPORTER reporter;
 
-                        BOOST_REQUIRE( exporter.WriteNetlist( path, GetNetlistOptions(), reporter ) );
+                BOOST_REQUIRE( exporter.WriteNetlist( path, GetNetlistOptions(), reporter ) );
 
-                        wxFFile  file( path, "rt" );
-                        BOOST_REQUIRE( file.IsOpened() );
+                wxFFile file( path, "rt" );
+                BOOST_REQUIRE( file.IsOpened() );
 
-                        wxString netlist;
-                        file.ReadAll( &netlist );
-                        file.Close();
+                wxString netlist;
+                file.ReadAll( &netlist );
+                file.Close();
 
-                        return netlist;
-                    };
+                return netlist;
+            };
 
             wxString first = exportOnce();
             wxString second = exportOnce();
@@ -746,7 +732,7 @@ BOOST_AUTO_TEST_CASE( ExportedFieldsSurviveSchematicReset )
     LoadSchematic( SchematicQAPath( wxS( "opamp" ) ) );
 
     NETLIST_EXPORTER_SPICE exporter( m_schematic.get(), nullptr );
-    WX_STRING_REPORTER reporter;
+    WX_STRING_REPORTER     reporter;
     BOOST_REQUIRE( exporter.ReadSchematicAndLibraries( GetNetlistOptions(), reporter ) );
     BOOST_REQUIRE( !exporter.GetItems().empty() );
 

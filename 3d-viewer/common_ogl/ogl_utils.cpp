@@ -24,7 +24,7 @@
  */
 
 #include <stdexcept>
-#include <kicad_gl/kiglad.h>    // Must be included first
+#include <kicad_gl/kiglad.h> // Must be included first
 
 #include "ogl_utils.h"
 
@@ -49,8 +49,7 @@ void OglGetScreenshot( wxImage& aDstImage )
     glPixelStorei( GL_PACK_ALIGNMENT, 1 );
     glReadBuffer( GL_BACK_LEFT );
 
-    glReadPixels( viewport.originX, viewport.originY, viewport.x, viewport.y, GL_RGBA,
-                  GL_UNSIGNED_BYTE, pixelbuffer );
+    glReadPixels( viewport.originX, viewport.originY, viewport.x, viewport.y, GL_RGBA, GL_UNSIGNED_BYTE, pixelbuffer );
 
     unsigned char* rgbBuffer = (unsigned char*) malloc( static_cast<size_t>( viewport.x ) * viewport.y * 3 );
     unsigned char* alphaBuffer = (unsigned char*) malloc( static_cast<size_t>( viewport.x ) * viewport.y );
@@ -93,7 +92,7 @@ GLuint OglLoadTexture( const IMAGE& aImage )
     unsigned char* rgbaBuffer =
             (unsigned char*) malloc( static_cast<size_t>( aImage.GetWidth() ) * aImage.GetHeight() * 4 );
 
-    unsigned char* dst = rgbaBuffer;
+    unsigned char*       dst = rgbaBuffer;
     const unsigned char* ori = aImage.GetBuffer();
 
     for( unsigned int i = 0; i < ( aImage.GetWidth() * aImage.GetHeight() ); ++i )
@@ -106,7 +105,7 @@ GLuint OglLoadTexture( const IMAGE& aImage )
         dst[1] = 255;
         dst[2] = 255;
         dst[3] = v;
-        dst+= 4;
+        dst += 4;
     }
 
     GLuint texture;
@@ -116,8 +115,8 @@ GLuint OglLoadTexture( const IMAGE& aImage )
     glGenTextures( 1, &texture );
     glBindTexture( GL_TEXTURE_2D, texture );
 
-    glTexImage2D( GL_TEXTURE_2D, 0, GL_RGBA, aImage.GetWidth(), aImage.GetHeight(), 0, GL_RGBA,
-                  GL_UNSIGNED_BYTE, rgbaBuffer );
+    glTexImage2D( GL_TEXTURE_2D, 0, GL_RGBA, aImage.GetWidth(), aImage.GetHeight(), 0, GL_RGBA, GL_UNSIGNED_BYTE,
+                  rgbaBuffer );
 
     glTexParameterf( GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR );
     glTexParameterf( GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR );
@@ -136,41 +135,38 @@ GLuint OglLoadTexture( const IMAGE& aImage )
 }
 
 
-void OglSetMaterial( const SMATERIAL&  aMaterial, float aOpacity, bool aUseSelectedMaterial,
-                     SFVEC3F aSelectionColor )
+void OglSetMaterial( const SMATERIAL& aMaterial, float aOpacity, bool aUseSelectedMaterial, SFVEC3F aSelectionColor )
 {
-    const SFVEC4F ambient  = SFVEC4F( aMaterial.m_Ambient, 1.0f );
+    const SFVEC4F ambient = SFVEC4F( aMaterial.m_Ambient, 1.0f );
 
     // !TODO: at this moment, diffuse color is added via
     // glEnableClientState( GL_COLOR_ARRAY ) so this line may has no effect
     // but can be used for optimization
-    const SFVEC4F diffuse  = SFVEC4F( aUseSelectedMaterial ? aSelectionColor : aMaterial.m_Diffuse,
-                                      ( 1.0f - aMaterial.m_Transparency ) * aOpacity );
+    const SFVEC4F diffuse = SFVEC4F( aUseSelectedMaterial ? aSelectionColor : aMaterial.m_Diffuse,
+                                     ( 1.0f - aMaterial.m_Transparency ) * aOpacity );
     const SFVEC4F specular = SFVEC4F( aMaterial.m_Specular, 1.0f );
     const SFVEC4F emissive = SFVEC4F( aMaterial.m_Emissive, 1.0f );
 
-    const float shininess =
-            128.0f * ( (aMaterial.m_Shininess > 1.0f) ? 1.0f : aMaterial.m_Shininess );
+    const float shininess = 128.0f * ( ( aMaterial.m_Shininess > 1.0f ) ? 1.0f : aMaterial.m_Shininess );
 
-    glMaterialfv( GL_FRONT_AND_BACK, GL_AMBIENT,  &ambient.r );
-    glMaterialfv( GL_FRONT_AND_BACK, GL_DIFFUSE,  &diffuse.r );
+    glMaterialfv( GL_FRONT_AND_BACK, GL_AMBIENT, &ambient.r );
+    glMaterialfv( GL_FRONT_AND_BACK, GL_DIFFUSE, &diffuse.r );
     glMaterialfv( GL_FRONT_AND_BACK, GL_SPECULAR, &specular.r );
     glMaterialfv( GL_FRONT_AND_BACK, GL_EMISSION, &emissive.r );
     glMaterialf( GL_FRONT_AND_BACK, GL_SHININESS, shininess );
 }
 
 
-void OglSetDiffuseMaterial( const SFVEC3F &aMaterialDiffuse, float aOpacity,
-                            bool aUseSelectedMaterial, SFVEC3F aSelectionColor  )
+void OglSetDiffuseMaterial( const SFVEC3F& aMaterialDiffuse, float aOpacity, bool aUseSelectedMaterial,
+                            SFVEC3F aSelectionColor )
 {
-    const SFVEC4F ambient  = SFVEC4F( 0.2f, 0.2f, 0.2f, 1.0f );
-    const SFVEC4F diffuse  = SFVEC4F( aUseSelectedMaterial ? aSelectionColor : aMaterialDiffuse,
-                                      aOpacity );
+    const SFVEC4F ambient = SFVEC4F( 0.2f, 0.2f, 0.2f, 1.0f );
+    const SFVEC4F diffuse = SFVEC4F( aUseSelectedMaterial ? aSelectionColor : aMaterialDiffuse, aOpacity );
     const SFVEC4F specular = SFVEC4F( 0.0f, 0.0f, 0.0f, 1.0f );
     const SFVEC4F emissive = SFVEC4F( 0.0f, 0.0f, 0.0f, 1.0f );
 
-    glMaterialfv( GL_FRONT_AND_BACK, GL_AMBIENT,  &ambient.r );
-    glMaterialfv( GL_FRONT_AND_BACK, GL_DIFFUSE,  &diffuse.r );
+    glMaterialfv( GL_FRONT_AND_BACK, GL_AMBIENT, &ambient.r );
+    glMaterialfv( GL_FRONT_AND_BACK, GL_DIFFUSE, &diffuse.r );
     glMaterialfv( GL_FRONT_AND_BACK, GL_SPECULAR, &specular.r );
     glMaterialfv( GL_FRONT_AND_BACK, GL_EMISSION, &emissive.r );
     glMaterialf( GL_FRONT_AND_BACK, GL_SHININESS, 0.0f );
@@ -194,14 +190,14 @@ void OglDrawBackground( const SFVEC4F& aTopColor, const SFVEC4F& aBotColor )
 
     glBegin( GL_QUADS );
     glColor4f( aTopColor.r, aTopColor.g, aTopColor.b, aTopColor.a );
-    glVertex2f( -1.0, 1.0 );    // Top left corner
+    glVertex2f( -1.0, 1.0 ); // Top left corner
 
     glColor4f( aBotColor.r, aBotColor.g, aBotColor.b, aBotColor.a );
-    glVertex2f( -1.0,-1.0 );    // bottom left corner
-    glVertex2f( 1.0,-1.0 );     // bottom right corner
+    glVertex2f( -1.0, -1.0 ); // bottom left corner
+    glVertex2f( 1.0, -1.0 );  // bottom right corner
 
-    glColor4f( aTopColor.r, aTopColor.g, aTopColor.b, aTopColor.a);
-    glVertex2f( 1.0, 1.0 );     // top right corner
+    glColor4f( aTopColor.r, aTopColor.g, aTopColor.b, aTopColor.a );
+    glVertex2f( 1.0, 1.0 ); // top right corner
     glEnd();
 }
 

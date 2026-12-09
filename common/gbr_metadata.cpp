@@ -40,13 +40,13 @@ wxString GbrMakeCreationDateAttributeString( GBR_NC_STRING_FORMAT aFormat )
     wxDateTime date( wxDateTime::GetTimeNow() );
 
     // Date format: see http://www.cplusplus.com/reference/ctime/strftime
-    wxString timezone_offset;   // ISO 8601 offset from UTC in timezone
-    timezone_offset = date.Format( "%z" );  // Extract the time zone offset
+    wxString timezone_offset;              // ISO 8601 offset from UTC in timezone
+    timezone_offset = date.Format( "%z" ); // Extract the time zone offset
 
     // The time zone offset format is +mm or +hhmm (or -mm or -hhmm)
     // (mm = number of minutes, hh = number of hours. 1h00mn is returned as +0100)
     // we want +(or -) hh:mm
-    if( timezone_offset.Len() > 3 )     // format +hhmm or -hhmm found
+    if( timezone_offset.Len() > 3 ) // format +hhmm or -hhmm found
         // Add separator between hours and minutes
         timezone_offset.insert( 3, ":", 1 );
 
@@ -62,9 +62,7 @@ wxString GbrMakeCreationDateAttributeString( GBR_NC_STRING_FORMAT aFormat )
         msg.Printf( wxS( "G04 #@! TF.CreationDate,%s%s*" ), date.FormatISOCombined(), timezone_offset );
         break;
 
-    case GBR_NC_STRING_FORMAT_GBRJOB:
-        msg.Printf( wxS( "%s%s" ), date.FormatISOCombined(), timezone_offset );
-        break;
+    case GBR_NC_STRING_FORMAT_GBRJOB: msg.Printf( wxS( "%s%s" ), date.FormatISOCombined(), timezone_offset ); break;
 
     case GBR_NC_STRING_FORMAT_NCDRILL:
         msg.Printf( wxS( "; #@! TF.CreationDate,%s%s" ), date.FormatISOCombined(), timezone_offset );
@@ -98,7 +96,7 @@ wxString GbrMakeProjectGUIDfromString( const wxString& aText )
     // (i.e. from a 16 char string name)
     // In fact only 30 digits are used, and 2 UID id
     wxString bname = aText;
-    int cnt = 16 - bname.Len();
+    int      cnt = 16 - bname.Len();
 
     if( cnt > 0 )
         bname.Append( 'X', cnt );
@@ -122,7 +120,7 @@ wxString GbrMakeProjectGUIDfromString( const wxString& aText )
     }
 
     // Output the 4 next hex digits (UUID version and 3 digits):
-    guid << "-4";   // first digit: UUID version 4 (M = 4)
+    guid << "-4"; // first digit: UUID version 4 (M = 4)
     {
         int cc = int( bname[chr_idx++] ) << 4 & 0xFF0;
         cc += int( bname[chr_idx] ) >> 4 & 0x0F;
@@ -130,9 +128,9 @@ wxString GbrMakeProjectGUIDfromString( const wxString& aText )
     }
 
     // Output the 4 next hex digits (UUID variant and 3 digits):
-    guid << "-9";  // first digit: UUID variant 1 (N = 9)
+    guid << "-9"; // first digit: UUID variant 1 (N = 9)
     {
-        int cc = (int( bname[chr_idx++] ) & 0x0F) << 8;
+        int cc = ( int( bname[chr_idx++] ) & 0x0F ) << 8;
         cc += int( bname[chr_idx++] ) & 0xFF;
         guid << wxString::Format( "%3.3x", cc );
     }
@@ -150,67 +148,66 @@ wxString GbrMakeProjectGUIDfromString( const wxString& aText )
 }
 
 
-std::string GBR_APERTURE_METADATA::FormatAttribute( GBR_APERTURE_ATTRIB aAttribute,
-                                                    bool                aUseX1StructuredComment,
-                                                    const std::string&  aCustomAttribute )
+std::string GBR_APERTURE_METADATA::FormatAttribute( GBR_APERTURE_ATTRIB aAttribute, bool aUseX1StructuredComment,
+                                                    const std::string& aCustomAttribute )
 {
-    std::string attribute_string;   // the specific aperture attribute (TA.xxx)
-    std::string comment_string;     // a optional G04 comment line to write before the TA. line
+    std::string attribute_string; // the specific aperture attribute (TA.xxx)
+    std::string comment_string;   // a optional G04 comment line to write before the TA. line
 
     // generate a string to print a Gerber Aperture attribute
     switch( aAttribute )
     {
     // Dummy value (aAttribute must be < GBR_APERTURE_ATTRIB_END).
     case GBR_APERTURE_ATTRIB_END:
-    case GBR_APERTURE_ATTRIB_NONE:          // idle command: do nothing
+    case GBR_APERTURE_ATTRIB_NONE: // idle command: do nothing
         break;
 
-    case GBR_APERTURE_ATTRIB_ETCHEDCMP:     // print info associated to an item
-                                            // which connects 2 different nets
-                                            // (Net tees, microwave component)
+    case GBR_APERTURE_ATTRIB_ETCHEDCMP: // print info associated to an item
+                                        // which connects 2 different nets
+                                        // (Net tees, microwave component)
         attribute_string = "TA.AperFunction,EtchedComponent";
         break;
 
-    case GBR_APERTURE_ATTRIB_CONDUCTOR:     // print info associated to a track
+    case GBR_APERTURE_ATTRIB_CONDUCTOR: // print info associated to a track
         attribute_string = "TA.AperFunction,Conductor";
         break;
 
-    case GBR_APERTURE_ATTRIB_EDGECUT:        // print info associated to a board outline
+    case GBR_APERTURE_ATTRIB_EDGECUT: // print info associated to a board outline
         attribute_string = "TA.AperFunction,Profile";
         break;
 
-    case GBR_APERTURE_ATTRIB_VIAPAD:        // print info associated to a flashed via
+    case GBR_APERTURE_ATTRIB_VIAPAD: // print info associated to a flashed via
         attribute_string = "TA.AperFunction,ViaPad";
         break;
 
-    case GBR_APERTURE_ATTRIB_NONCONDUCTOR:  // print info associated to a item on a copper layer
-                                            // which is not a track (for instance a text)
+    case GBR_APERTURE_ATTRIB_NONCONDUCTOR: // print info associated to a item on a copper layer
+                                           // which is not a track (for instance a text)
         attribute_string = "TA.AperFunction,NonConductor";
         break;
 
-    case GBR_APERTURE_ATTRIB_COMPONENTPAD:  // print info associated to a flashed
-                                            // through hole component on outer layer
+    case GBR_APERTURE_ATTRIB_COMPONENTPAD: // print info associated to a flashed
+                                           // through hole component on outer layer
         attribute_string = "TA.AperFunction,ComponentPad";
         break;
 
-    case GBR_APERTURE_ATTRIB_SMDPAD_SMDEF:  // print info associated to a flashed for SMD pad.
-                                            // with  solder mask defined from the copper shape
-                                            // Excluded BGA pads which have their own type
+    case GBR_APERTURE_ATTRIB_SMDPAD_SMDEF: // print info associated to a flashed for SMD pad.
+                                           // with  solder mask defined from the copper shape
+                                           // Excluded BGA pads which have their own type
         attribute_string = "TA.AperFunction,SMDPad,SMDef";
         break;
 
-    case GBR_APERTURE_ATTRIB_SMDPAD_CUDEF:  // print info associated to a flashed SMD pad with
-                                            // a solder mask defined by the solder mask
+    case GBR_APERTURE_ATTRIB_SMDPAD_CUDEF: // print info associated to a flashed SMD pad with
+                                           // a solder mask defined by the solder mask
         attribute_string = "TA.AperFunction,SMDPad,CuDef";
         break;
 
-    case GBR_APERTURE_ATTRIB_BGAPAD_SMDEF:  // print info associated to flashed BGA pads with
-                                            // a solder mask defined by the copper shape
+    case GBR_APERTURE_ATTRIB_BGAPAD_SMDEF: // print info associated to flashed BGA pads with
+                                           // a solder mask defined by the copper shape
         attribute_string = "TA.AperFunction,BGAPad,SMDef";
         break;
 
-    case GBR_APERTURE_ATTRIB_BGAPAD_CUDEF:  // print info associated to a flashed BGA pad with
-                                            // a solder mask defined by the solder mask
+    case GBR_APERTURE_ATTRIB_BGAPAD_CUDEF: // print info associated to a flashed BGA pad with
+                                           // a solder mask defined by the solder mask
         attribute_string = "TA.AperFunction,BGAPad,CuDef";
         break;
 
@@ -224,13 +221,13 @@ std::string GBR_APERTURE_METADATA::FormatAttribute( GBR_APERTURE_ATTRIB aAttribu
         attribute_string = "TA.AperFunction,WasherPad";
         break;
 
-    case GBR_APERTURE_ATTRIB_HEATSINKPAD:   // print info associated to a flashed heat sink pad
-                                            // (typically for SMDs)
+    case GBR_APERTURE_ATTRIB_HEATSINKPAD: // print info associated to a flashed heat sink pad
+                                          // (typically for SMDs)
         attribute_string = "TA.AperFunction,HeatsinkPad";
         break;
 
-    case GBR_APERTURE_ATTRIB_TESTPOINT:   // print info associated to a flashed test point pad
-                                            // (typically for SMDs)
+    case GBR_APERTURE_ATTRIB_TESTPOINT: // print info associated to a flashed test point pad
+                                        // (typically for SMDs)
         attribute_string = "TA.AperFunction,TestPad";
         break;
 
@@ -239,8 +236,8 @@ std::string GBR_APERTURE_METADATA::FormatAttribute( GBR_APERTURE_ATTRIB aAttribu
         attribute_string = "TA.AperFunction,FiducialPad,Global";
         break;
 
-    case GBR_APERTURE_ATTRIB_FIDUCIAL_LOCAL:    // print info associated to a flashed fiducial pad
-                                                // (typically for SMDs)
+    case GBR_APERTURE_ATTRIB_FIDUCIAL_LOCAL: // print info associated to a flashed fiducial pad
+                                             // (typically for SMDs)
         attribute_string = "TA.AperFunction,FiducialPad,Local";
         break;
 
@@ -254,16 +251,14 @@ std::string GBR_APERTURE_METADATA::FormatAttribute( GBR_APERTURE_ATTRIB aAttribu
         attribute_string = "TA.AperFunction,CastellatedDrill";
         break;
 
-    case GBR_APERTURE_ATTRIB_VIADRILL:      // print info associated to a via hole in drill files
+    case GBR_APERTURE_ATTRIB_VIADRILL: // print info associated to a via hole in drill files
         attribute_string = "TA.AperFunction,ViaDrill";
         break;
 
-    case GBR_APERTURE_ATTRIB_BACKDRILL:
-        attribute_string = "TA.AperFunction,BackDrill";
-        break;
+    case GBR_APERTURE_ATTRIB_BACKDRILL: attribute_string = "TA.AperFunction,BackDrill"; break;
 
-    case GBR_APERTURE_ATTRIB_CMP_DRILL:     // print info associated to a component
-                                            // round pad hole in drill files
+    case GBR_APERTURE_ATTRIB_CMP_DRILL: // print info associated to a component
+                                        // round pad hole in drill files
         attribute_string = "TA.AperFunction,ComponentDrill";
         break;
 
@@ -280,58 +275,56 @@ std::string GBR_APERTURE_METADATA::FormatAttribute( GBR_APERTURE_ATTRIB aAttribu
         attribute_string = "TA.AperFunction,ComponentDrill";
         break;
 
-    case GBR_APERTURE_ATTRIB_CMP_POSITION:      // print info associated to a component
-                                                // flashed shape at the component position
-                                                // in placement files
+    case GBR_APERTURE_ATTRIB_CMP_POSITION: // print info associated to a component
+                                           // flashed shape at the component position
+                                           // in placement files
         attribute_string = "TA.AperFunction,ComponentMain";
         break;
 
-    case GBR_APERTURE_ATTRIB_PAD1_POS:     // print info associated to a component
-                                                // flashed shape at pad 1 position
-                                                // (pad 1 is also pad A1 or pad AA1)
-                                                // in placement files
+    case GBR_APERTURE_ATTRIB_PAD1_POS: // print info associated to a component
+                                       // flashed shape at pad 1 position
+                                       // (pad 1 is also pad A1 or pad AA1)
+                                       // in placement files
         attribute_string = "TA.AperFunction,ComponentPin";
         break;
 
     case GBR_APERTURE_ATTRIB_PADOTHER_POS: // print info associated to a component
-                                                // flashed shape at pads position (all but pad 1)
-                                                // in placement files
-                                                // Currently: (could be changed later) same as
-                                                // GBR_APERTURE_ATTRIB_PADOTHER_POS
+                                           // flashed shape at pads position (all but pad 1)
+                                           // in placement files
+                                           // Currently: (could be changed later) same as
+                                           // GBR_APERTURE_ATTRIB_PADOTHER_POS
         attribute_string = "TA.AperFunction,ComponentPin";
         break;
 
-    case GBR_APERTURE_ATTRIB_CMP_BODY:          // print info associated to a component
-                                                // print the component physical body
-                                                // polygon in placement files
+    case GBR_APERTURE_ATTRIB_CMP_BODY: // print info associated to a component
+                                       // print the component physical body
+                                       // polygon in placement files
         attribute_string = "TA.AperFunction,ComponentOutline,Body";
         break;
 
-    case GBR_APERTURE_ATTRIB_CMP_LEAD2LEAD:     // print info associated to a component
-                                                // print the component physical lead to lead
-                                                // polygon in placement files
+    case GBR_APERTURE_ATTRIB_CMP_LEAD2LEAD: // print info associated to a component
+                                            // print the component physical lead to lead
+                                            // polygon in placement files
         attribute_string = "TA.AperFunction,ComponentOutline,Lead2Lead";
         break;
 
-    case GBR_APERTURE_ATTRIB_CMP_FOOTPRINT:     // print info associated to a component
-                                                // print the component footprint bounding box
-                                                // polygon in placement files
+    case GBR_APERTURE_ATTRIB_CMP_FOOTPRINT: // print info associated to a component
+                                            // print the component footprint bounding box
+                                            // polygon in placement files
         attribute_string = "TA.AperFunction,ComponentOutline,Footprint";
         break;
 
-    case GBR_APERTURE_ATTRIB_CMP_COURTYARD:     // print info associated to a component
-                                                // print the component courtyard
-                                                // polygon in placement files
+    case GBR_APERTURE_ATTRIB_CMP_COURTYARD: // print info associated to a component
+                                            // print the component courtyard
+                                            // polygon in placement files
         attribute_string = "TA.AperFunction,ComponentOutline,Courtyard";
         break;
 
-    case GBR_APERTURE_ATTRIB_OTHER:
-        attribute_string = "TA.AperFunction,Other," + aCustomAttribute;
-        break;
+    case GBR_APERTURE_ATTRIB_OTHER: attribute_string = "TA.AperFunction,Other," + aCustomAttribute; break;
     }
 
     std::string full_attribute_string;
-    wxString eol_string;
+    wxString    eol_string;
 
     if( !attribute_string.empty() )
     {
@@ -382,7 +375,7 @@ wxString FormatStringFromGerber( const wxString& aString )
     // and convert it to a 16 bits Unicode char
     // and return a wxString (Unicode 16) from the gerber string
     // Note the initial gerber string can already contain Unicode chars.
-    wxString txt;           // The string converted from Gerber string
+    wxString txt; // The string converted from Gerber string
 
     unsigned count = aString.Length();
 
@@ -390,7 +383,7 @@ wxString FormatStringFromGerber( const wxString& aString )
     {
         unsigned code = aString[ii];
 
-        if( code == '\\' && ii < count-5 && aString[ii+1] == 'u' )
+        if( code == '\\' && ii < count - 5 && aString[ii + 1] == 'u' )
         {
             // Note the latest Gerber X2 spec (2019 06) uses \uXXXX to encode
             // the Unicode XXXX hexadecimal value
@@ -405,7 +398,7 @@ wxString FormatStringFromGerber( const wxString& aString )
             for( int jj = 0; jj < 4; jj++ )
             {
                 value <<= 4;
-                code = aString[ii+jj+2];
+                code = aString[ii + jj + 2];
 
                 int hexa = char2Hex( code );
 
@@ -420,7 +413,7 @@ wxString FormatStringFromGerber( const wxString& aString )
 
             if( !error )
             {
-                if( value >= ' ' )  // Is a valid wxChar ?
+                if( value >= ' ' ) // Is a valid wxChar ?
                     txt.Append( wxChar( value ) );
 
                 ii += 5;
@@ -441,8 +434,7 @@ wxString FormatStringFromGerber( const wxString& aString )
 }
 
 
-wxString ConvertNotAllowedCharsInGerber( const wxString& aString, bool aAllowUtf8Chars,
-                                         bool aQuoteString )
+wxString ConvertNotAllowedCharsInGerber( const wxString& aString, bool aAllowUtf8Chars, bool aQuoteString )
 {
     /* format string means convert any code > 0x7E and unauthorized codes to a hexadecimal
      * 16 bits sequence Unicode
@@ -458,24 +450,21 @@ wxString ConvertNotAllowedCharsInGerber( const wxString& aString, bool aAllowUtf
     for( unsigned ii = 0; ii < aString.Length(); ++ii )
     {
         wxChar code = aString[ii];
-        bool convert = false;
+        bool   convert = false;
 
         switch( code )
         {
         case '\\':
         case '%':
         case '*':
-        case ',':
-            convert = true;
-            break;
+        case ',': convert = true; break;
 
         case '"':
             if( aQuoteString )
                 convert = true;
             break;
 
-        default:
-            break;
+        default: break;
         }
 
         if( !aAllowUtf8Chars && code > 0x7F )
@@ -529,7 +518,7 @@ std::string FormatStringToGerber( const wxString& aString )
      * quoted, the conversion is expected to be already made, and the returned string must use
      * UTF8 encoding
      */
-    if( !aString.IsEmpty() && ( aString[0] != '\"' || aString[aString.Len()-1] != '\"' ) )
+    if( !aString.IsEmpty() && ( aString[0] != '\"' || aString[aString.Len() - 1] != '\"' ) )
         converted = ConvertNotAllowedCharsInGerber( aString, false, false );
     else
         converted = aString;
@@ -544,13 +533,12 @@ std::string FormatStringToGerber( const wxString& aString )
 
 // Netname and Pan num fields cannot be empty in Gerber files
 // Normalized names must be used, if any
-#define NO_NET_NAME wxT( "N/C" )    // net name of not connected pads (one pad net) (normalized)
-#define NO_PAD_NAME wxT( "" )       // pad name of pads without pad name/number (not normalized)
+#define NO_NET_NAME wxT( "N/C" ) // net name of not connected pads (one pad net) (normalized)
+#define NO_PAD_NAME wxT( "" )    // pad name of pads without pad name/number (not normalized)
 
 
-bool FormatNetAttribute( std::string& aPrintedText, std::string& aLastNetAttributes,
-                         const GBR_NETLIST_METADATA* aData, bool& aClearPreviousAttributes,
-                         bool aUseX1StructuredComment )
+bool FormatNetAttribute( std::string& aPrintedText, std::string& aLastNetAttributes, const GBR_NETLIST_METADATA* aData,
+                         bool& aClearPreviousAttributes, bool aUseX1StructuredComment )
 {
     aClearPreviousAttributes = false;
     wxString prepend_string;
@@ -578,7 +566,7 @@ bool FormatNetAttribute( std::string& aPrintedText, std::string& aLastNetAttribu
     std::string cmp_attribute_string;
 
     if( aData->m_NetAttribType == GBR_NETLIST_METADATA::GBR_NETINFO_UNSPECIFIED )
-        return false;     // idle command: do nothing
+        return false; // idle command: do nothing
 
     if( ( aData->m_NetAttribType & GBR_NETLIST_METADATA::GBR_NETINFO_PAD ) )
     {
@@ -638,8 +626,8 @@ bool FormatNetAttribute( std::string& aPrintedText, std::string& aLastNetAttribu
         net_attribute_string += eol_string;
     }
 
-    if( ( aData->m_NetAttribType & GBR_NETLIST_METADATA::GBR_NETINFO_CMP ) &&
-        !( aData->m_NetAttribType & GBR_NETLIST_METADATA::GBR_NETINFO_PAD ) )
+    if( ( aData->m_NetAttribType & GBR_NETLIST_METADATA::GBR_NETINFO_CMP )
+        && !( aData->m_NetAttribType & GBR_NETLIST_METADATA::GBR_NETINFO_PAD ) )
     {
         // print info associated to a footprint
         // example: %TO.C,R2*%
@@ -650,8 +638,7 @@ bool FormatNetAttribute( std::string& aPrintedText, std::string& aLastNetAttribu
     }
 
     // the full list of requested attributes:
-    std::string full_attribute_string = pad_attribute_string + net_attribute_string
-                                   + cmp_attribute_string;
+    std::string full_attribute_string = pad_attribute_string + net_attribute_string + cmp_attribute_string;
     // the short list of requested attributes
     // (only modified or new attributes are stored here):
     std::string short_attribute_string;
@@ -671,9 +658,9 @@ bool FormatNetAttribute( std::string& aPrintedText, std::string& aLastNetAttribu
 
         if( aLastNetAttributes.find( "TO.P," ) != std::string::npos )
         {
-            if( pad_attribute_string.empty() )  // No more this attribute
+            if( pad_attribute_string.empty() ) // No more this attribute
             {
-                if( aData->m_TryKeepPreviousAttributes )    // Clear only this attribute
+                if( aData->m_TryKeepPreviousAttributes ) // Clear only this attribute
                     short_attribute_string.insert( 0, prepend_string + "TO.P" + eol_string );
                 else
                     clearDict = true;
@@ -684,16 +671,16 @@ bool FormatNetAttribute( std::string& aPrintedText, std::string& aLastNetAttribu
                 short_attribute_string += pad_attribute_string;
             }
         }
-        else    // New attribute
+        else // New attribute
         {
             short_attribute_string += pad_attribute_string;
         }
 
         if( aLastNetAttributes.find( "TO.N," ) != std::string::npos )
         {
-            if( net_attribute_string.empty() )  // No more this attribute
+            if( net_attribute_string.empty() ) // No more this attribute
             {
-                if( aData->m_TryKeepPreviousAttributes )    // Clear only this attribute
+                if( aData->m_TryKeepPreviousAttributes ) // Clear only this attribute
                     short_attribute_string.insert( 0, prepend_string + "TO.N" + eol_string );
                 else
                     clearDict = true;
@@ -704,16 +691,16 @@ bool FormatNetAttribute( std::string& aPrintedText, std::string& aLastNetAttribu
                 short_attribute_string += net_attribute_string;
             }
         }
-        else    // New attribute
+        else // New attribute
         {
             short_attribute_string += net_attribute_string;
         }
 
         if( aLastNetAttributes.find( "TO.C," ) != std::string::npos )
         {
-            if( cmp_attribute_string.empty() )  // No more this attribute
+            if( cmp_attribute_string.empty() ) // No more this attribute
             {
-                if( aData->m_TryKeepPreviousAttributes )    // Clear only this attribute
+                if( aData->m_TryKeepPreviousAttributes ) // Clear only this attribute
                 {
                     // Refinement:
                     // the attribute will be cleared only if there is no pad attribute.
@@ -733,7 +720,7 @@ bool FormatNetAttribute( std::string& aPrintedText, std::string& aLastNetAttribu
                 short_attribute_string += cmp_attribute_string;
             }
         }
-        else    // New attribute
+        else // New attribute
         {
             short_attribute_string += cmp_attribute_string;
         }
@@ -770,10 +757,7 @@ wxString GBR_CMP_PNP_METADATA::FormatCmpPnPMetadata()
     wxString start_of_line( "%TO." );
     wxString end_of_line( "*%\n" );
 
-    wxString mountTypeStrings[] =
-    {
-        "Other", "SMD", "TH"
-    };
+    wxString mountTypeStrings[] = { "Other", "SMD", "TH" };
 
     if( !m_Manufacturer.IsEmpty() )
         text << start_of_line << "CMfr," << m_Manufacturer << end_of_line;

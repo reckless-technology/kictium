@@ -186,23 +186,21 @@ bool REMOTE_PROVIDER_CLIENT::FetchOAuthServerMetadata( const REMOTE_PROVIDER_MET
 }
 
 
-bool REMOTE_PROVIDER_CLIENT::ExchangeAuthorizationCode(
-        const REMOTE_PROVIDER_OAUTH_SERVER_METADATA& aMetadata, const OAUTH_SESSION& aSession,
-        const wxString& aCode, OAUTH_TOKEN_SET& aTokens, REMOTE_PROVIDER_ERROR& aError ) const
+bool REMOTE_PROVIDER_CLIENT::ExchangeAuthorizationCode( const REMOTE_PROVIDER_OAUTH_SERVER_METADATA& aMetadata,
+                                                        const OAUTH_SESSION& aSession, const wxString& aCode,
+                                                        OAUTH_TOKEN_SET& aTokens, REMOTE_PROVIDER_ERROR& aError ) const
 {
     aError.Clear();
 
     REMOTE_PROVIDER_HTTP_REQUEST request;
     request.method = REMOTE_PROVIDER_HTTP_METHOD::POST;
     request.url = aMetadata.token_endpoint;
-    request.body = wxString( wxS( "grant_type=authorization_code" ) )
-                   + wxS( "&code=" ) + UrlEncode( aCode )
-                   + wxS( "&client_id=" ) + UrlEncode( aSession.client_id )
-                   + wxS( "&redirect_uri=" ) + UrlEncode( aSession.redirect_uri )
-                   + wxS( "&code_verifier=" ) + UrlEncode( aSession.code_verifier );
+    request.body = wxString( wxS( "grant_type=authorization_code" ) ) + wxS( "&code=" ) + UrlEncode( aCode )
+                   + wxS( "&client_id=" ) + UrlEncode( aSession.client_id ) + wxS( "&redirect_uri=" )
+                   + UrlEncode( aSession.redirect_uri ) + wxS( "&code_verifier=" )
+                   + UrlEncode( aSession.code_verifier );
     request.headers.push_back( { wxS( "Accept" ), wxS( "application/json" ) } );
-    request.headers.push_back(
-            { wxS( "Content-Type" ), wxS( "application/x-www-form-urlencoded" ) } );
+    request.headers.push_back( { wxS( "Content-Type" ), wxS( "application/x-www-form-urlencoded" ) } );
     request.headers.push_back( { wxS( "Cache-Control" ), wxS( "no-store" ) } );
 
     REMOTE_PROVIDER_HTTP_RESPONSE response;
@@ -214,21 +212,19 @@ bool REMOTE_PROVIDER_CLIENT::ExchangeAuthorizationCode(
 }
 
 
-bool REMOTE_PROVIDER_CLIENT::RefreshAccessToken(
-        const REMOTE_PROVIDER_OAUTH_SERVER_METADATA& aMetadata, const wxString& aClientId,
-        const wxString& aRefreshToken, OAUTH_TOKEN_SET& aTokens, REMOTE_PROVIDER_ERROR& aError ) const
+bool REMOTE_PROVIDER_CLIENT::RefreshAccessToken( const REMOTE_PROVIDER_OAUTH_SERVER_METADATA& aMetadata,
+                                                 const wxString& aClientId, const wxString& aRefreshToken,
+                                                 OAUTH_TOKEN_SET& aTokens, REMOTE_PROVIDER_ERROR& aError ) const
 {
     aError.Clear();
 
     REMOTE_PROVIDER_HTTP_REQUEST request;
     request.method = REMOTE_PROVIDER_HTTP_METHOD::POST;
     request.url = aMetadata.token_endpoint;
-    request.body = wxString( wxS( "grant_type=refresh_token" ) )
-                   + wxS( "&refresh_token=" ) + UrlEncode( aRefreshToken )
+    request.body = wxString( wxS( "grant_type=refresh_token" ) ) + wxS( "&refresh_token=" ) + UrlEncode( aRefreshToken )
                    + wxS( "&client_id=" ) + UrlEncode( aClientId );
     request.headers.push_back( { wxS( "Accept" ), wxS( "application/json" ) } );
-    request.headers.push_back(
-            { wxS( "Content-Type" ), wxS( "application/x-www-form-urlencoded" ) } );
+    request.headers.push_back( { wxS( "Content-Type" ), wxS( "application/x-www-form-urlencoded" ) } );
     request.headers.push_back( { wxS( "Cache-Control" ), wxS( "no-store" ) } );
 
     REMOTE_PROVIDER_HTTP_RESPONSE response;
@@ -252,11 +248,9 @@ bool REMOTE_PROVIDER_CLIENT::RevokeToken( const REMOTE_PROVIDER_OAUTH_SERVER_MET
     REMOTE_PROVIDER_HTTP_REQUEST request;
     request.method = REMOTE_PROVIDER_HTTP_METHOD::POST;
     request.url = aMetadata.revocation_endpoint;
-    request.body = wxString( wxS( "token=" ) ) + UrlEncode( aToken )
-                   + wxS( "&client_id=" ) + UrlEncode( aClientId );
+    request.body = wxString( wxS( "token=" ) ) + UrlEncode( aToken ) + wxS( "&client_id=" ) + UrlEncode( aClientId );
     request.headers.push_back( { wxS( "Accept" ), wxS( "application/json" ) } );
-    request.headers.push_back(
-            { wxS( "Content-Type" ), wxS( "application/x-www-form-urlencoded" ) } );
+    request.headers.push_back( { wxS( "Content-Type" ), wxS( "application/x-www-form-urlencoded" ) } );
 
     REMOTE_PROVIDER_HTTP_RESPONSE response;
     return SendRequest( request, response, aError );
@@ -319,8 +313,8 @@ bool REMOTE_PROVIDER_CLIENT::FetchManifest( const REMOTE_PROVIDER_METADATA& aPro
 
 
 bool REMOTE_PROVIDER_CLIENT::ExchangeBootstrapNonce( const REMOTE_PROVIDER_METADATA& aMetadata,
-                                                      const wxString& aAccessToken, wxString& aNonceUrl,
-                                                      REMOTE_PROVIDER_ERROR& aError ) const
+                                                     const wxString& aAccessToken, wxString& aNonceUrl,
+                                                     REMOTE_PROVIDER_ERROR& aError ) const
 {
     aError.Clear();
 
@@ -378,8 +372,8 @@ bool REMOTE_PROVIDER_CLIENT::ExchangeBootstrapNonce( const REMOTE_PROVIDER_METAD
 
 
 bool REMOTE_PROVIDER_CLIENT::SendRequest( const REMOTE_PROVIDER_HTTP_REQUEST& aRequest,
-                                          REMOTE_PROVIDER_HTTP_RESPONSE& aResponse,
-                                          REMOTE_PROVIDER_ERROR& aError ) const
+                                          REMOTE_PROVIDER_HTTP_RESPONSE&      aResponse,
+                                          REMOTE_PROVIDER_ERROR&              aError ) const
 {
     wxString transportError;
 
@@ -405,8 +399,7 @@ bool REMOTE_PROVIDER_CLIENT::SendRequest( const REMOTE_PROVIDER_HTTP_REQUEST& aR
         else
             aError.type = REMOTE_PROVIDER_ERROR_TYPE::INVALID_RESPONSE;
 
-        aError.message = wxString::Format( _( "Remote provider request failed with HTTP %d." ),
-                                           aResponse.status_code );
+        aError.message = wxString::Format( _( "Remote provider request failed with HTTP %d." ), aResponse.status_code );
         return false;
     }
 
@@ -439,8 +432,7 @@ bool REMOTE_PROVIDER_CLIENT::FetchJson( const REMOTE_PROVIDER_HTTP_REQUEST& aReq
 
 
 bool REMOTE_PROVIDER_CLIENT::ParseTokenResponse( const REMOTE_PROVIDER_HTTP_RESPONSE& aResponse,
-                                                 OAUTH_TOKEN_SET& aTokens,
-                                                 REMOTE_PROVIDER_ERROR& aError ) const
+                                                 OAUTH_TOKEN_SET& aTokens, REMOTE_PROVIDER_ERROR& aError ) const
 {
     nlohmann::json json;
 
@@ -459,20 +451,18 @@ bool REMOTE_PROVIDER_CLIENT::ParseTokenResponse( const REMOTE_PROVIDER_HTTP_RESP
     try
     {
         aTokens = OAUTH_TOKEN_SET();
-        aTokens.access_token =
-                wxString::FromUTF8( json.at( "access_token" ).get_ref<const std::string&>().c_str() );
-        aTokens.refresh_token = json.contains( "refresh_token" )
-                                        ? wxString::FromUTF8(
-                                                  json.at( "refresh_token" ).get_ref<const std::string&>().c_str() )
-                                        : wxString();
+        aTokens.access_token = wxString::FromUTF8( json.at( "access_token" ).get_ref<const std::string&>().c_str() );
+        aTokens.refresh_token =
+                json.contains( "refresh_token" )
+                        ? wxString::FromUTF8( json.at( "refresh_token" ).get_ref<const std::string&>().c_str() )
+                        : wxString();
         aTokens.id_token = json.contains( "id_token" )
-                                   ? wxString::FromUTF8(
-                                             json.at( "id_token" ).get_ref<const std::string&>().c_str() )
+                                   ? wxString::FromUTF8( json.at( "id_token" ).get_ref<const std::string&>().c_str() )
                                    : wxString();
-        aTokens.token_type = json.contains( "token_type" )
-                                     ? wxString::FromUTF8(
-                                               json.at( "token_type" ).get_ref<const std::string&>().c_str() )
-                                     : wxString( "Bearer" );
+        aTokens.token_type =
+                json.contains( "token_type" )
+                        ? wxString::FromUTF8( json.at( "token_type" ).get_ref<const std::string&>().c_str() )
+                        : wxString( "Bearer" );
         aTokens.scope = json.contains( "scope" )
                                 ? wxString::FromUTF8( json.at( "scope" ).get_ref<const std::string&>().c_str() )
                                 : wxString();

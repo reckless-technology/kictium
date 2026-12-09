@@ -58,7 +58,11 @@ bool KINNG_REQUEST_SERVER::Start()
     m_shutdown.store( false );
     m_pendingReply.clear();
     m_hasReply = false;
-    m_thread = std::thread( [&]() { listenThread(); } );
+    m_thread = std::thread(
+            [&]()
+            {
+                listenThread();
+            } );
     return true;
 }
 
@@ -100,8 +104,7 @@ void KINNG_REQUEST_SERVER::listenThread()
 
     if( retCode != 0 )
     {
-        wxLogTrace( TraceNng,
-                    wxString::Format( wxS( "Got error code %d from nng_rep0_open!" ), retCode ) );
+        wxLogTrace( TraceNng, wxString::Format( wxS( "Got error code %d from nng_rep0_open!" ), retCode ) );
         return;
     }
 
@@ -109,9 +112,7 @@ void KINNG_REQUEST_SERVER::listenThread()
 
     if( retCode != 0 )
     {
-        wxLogTrace( TraceNng,
-                    wxString::Format( wxS( "Got error code %d from nng_listener_create!" ),
-                                      retCode ) );
+        wxLogTrace( TraceNng, wxString::Format( wxS( "Got error code %d from nng_listener_create!" ), retCode ) );
         nng_close( socket );
         return;
     }
@@ -122,9 +123,7 @@ void KINNG_REQUEST_SERVER::listenThread()
 
     if( retCode != 0 )
     {
-        wxLogTrace( TraceNng,
-                    wxString::Format( wxS( "Got error code %d from nng_listener_start!" ),
-                                      retCode ) );
+        wxLogTrace( TraceNng, wxString::Format( wxS( "Got error code %d from nng_listener_start!" ), retCode ) );
         nng_close( socket );
         return;
     }
@@ -133,8 +132,8 @@ void KINNG_REQUEST_SERVER::listenThread()
 
     while( !m_shutdown.load() )
     {
-        char*    buf = nullptr;
-        size_t   sz = 0;
+        char*  buf = nullptr;
+        size_t sz = 0;
 
         retCode = nng_recv( socket, &buf, &sz, NNG_FLAG_ALLOC );
 
@@ -146,8 +145,7 @@ void KINNG_REQUEST_SERVER::listenThread()
             if( buf )
                 nng_free( buf, sz );
 
-            wxLogTrace( TraceNng,
-                        wxString::Format( wxS( "Got error code %d from nngc_recv!" ), retCode ) );
+            wxLogTrace( TraceNng, wxString::Format( wxS( "Got error code %d from nngc_recv!" ), retCode ) );
             break;
         }
 
@@ -159,7 +157,11 @@ void KINNG_REQUEST_SERVER::listenThread()
             m_callback( &m_sharedMessage );
 
         std::unique_lock<std::mutex> lock( m_mutex );
-        m_replyReady.wait( lock, [&]() { return m_shutdown.load() || m_hasReply; } );
+        m_replyReady.wait( lock,
+                           [&]()
+                           {
+                               return m_shutdown.load() || m_hasReply;
+                           } );
 
         if( m_shutdown.load() )
             break;
@@ -169,8 +171,7 @@ void KINNG_REQUEST_SERVER::listenThread()
 
         if( retCode != 0 )
         {
-            wxLogTrace( TraceNng,
-                        wxString::Format( wxS( "Got error code %d from nng_send!" ), retCode ) );
+            wxLogTrace( TraceNng, wxString::Format( wxS( "Got error code %d from nng_send!" ), retCode ) );
         }
 
         m_pendingReply.clear();

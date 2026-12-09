@@ -22,7 +22,7 @@
 #include <import_export.h>
 
 #if defined( KICOMMON_DLL )
-	#define KICOMMON_API APIEXPORT
+#define KICOMMON_API APIEXPORT
 #else
-	#define KICOMMON_API APIIMPORT
+#define KICOMMON_API APIIMPORT
 #endif

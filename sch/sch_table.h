@@ -38,29 +38,23 @@ public:
     void Serialize( google::protobuf::Any& aContainer ) const override;
     bool Deserialize( const google::protobuf::Any& aContainer ) override;
 
-    static inline bool ClassOf( const EDA_ITEM* aItem )
-    {
-        return aItem && SCH_TABLE_T == aItem->Type();
-    }
+    static inline bool ClassOf( const EDA_ITEM* aItem ) { return aItem && SCH_TABLE_T == aItem->Type(); }
 
-    virtual wxString GetClass() const override
-    {
-        return wxT( "SCH_TABLE" );
-    }
+    virtual wxString GetClass() const override { return wxT( "SCH_TABLE" ); }
 
     void SetStrokeExternal( bool aDoStroke ) { m_strokeExternal = aDoStroke; }
-    bool StrokeExternal() const              { return m_strokeExternal; }
+    bool StrokeExternal() const { return m_strokeExternal; }
 
     void SetStrokeHeaderSeparator( bool aDoStroke ) { m_StrokeHeaderSeparator = aDoStroke; }
-    bool StrokeHeaderSeparator() const              { return m_StrokeHeaderSeparator; }
+    bool StrokeHeaderSeparator() const { return m_StrokeHeaderSeparator; }
 
-    void SetBorderStroke( const STROKE_PARAMS& aParams ) { m_borderStroke = aParams; }
+    void                 SetBorderStroke( const STROKE_PARAMS& aParams ) { m_borderStroke = aParams; }
     const STROKE_PARAMS& GetBorderStroke() const { return m_borderStroke; }
 
     void SetBorderWidth( int aWidth ) { m_borderStroke.SetWidth( aWidth ); }
-    int GetBorderWidth() const        { return m_borderStroke.GetWidth(); }
+    int  GetBorderWidth() const { return m_borderStroke.GetWidth(); }
 
-    void SetBorderStyle( const LINE_STYLE aStyle ) { m_borderStroke.SetLineStyle( aStyle ); }
+    void       SetBorderStyle( const LINE_STYLE aStyle ) { m_borderStroke.SetLineStyle( aStyle ); }
     LINE_STYLE GetBorderStyle() const
     {
         if( m_borderStroke.GetLineStyle() == LINE_STYLE::DEFAULT )
@@ -69,19 +63,16 @@ public:
             return m_borderStroke.GetLineStyle();
     }
 
-    void SetBorderColor( const COLOR4D& aColor ) { m_borderStroke.SetColor( aColor ); }
-    COLOR4D GetBorderColor() const               { return m_borderStroke.GetColor(); }
+    void    SetBorderColor( const COLOR4D& aColor ) { m_borderStroke.SetColor( aColor ); }
+    COLOR4D GetBorderColor() const { return m_borderStroke.GetColor(); }
 
-    void SetSeparatorsStroke( const STROKE_PARAMS& aParams ) { m_separatorsStroke = aParams; }
+    void                 SetSeparatorsStroke( const STROKE_PARAMS& aParams ) { m_separatorsStroke = aParams; }
     const STROKE_PARAMS& GetSeparatorsStroke() const { return m_separatorsStroke; }
 
     void SetSeparatorsWidth( int aWidth ) { m_separatorsStroke.SetWidth( aWidth ); }
-    int GetSeparatorsWidth() const        { return m_separatorsStroke.GetWidth(); }
+    int  GetSeparatorsWidth() const { return m_separatorsStroke.GetWidth(); }
 
-    void SetSeparatorsStyle( const LINE_STYLE aStyle )
-    {
-        m_separatorsStroke.SetLineStyle( aStyle );
-    }
+    void SetSeparatorsStyle( const LINE_STYLE aStyle ) { m_separatorsStroke.SetLineStyle( aStyle ); }
 
     LINE_STYLE GetSeparatorsStyle() const
     {
@@ -91,20 +82,20 @@ public:
             return m_separatorsStroke.GetLineStyle();
     }
 
-    void SetSeparatorsColor( const COLOR4D& aColor ) { m_separatorsStroke.SetColor( aColor ); }
-    COLOR4D GetSeparatorsColor() const               { return m_separatorsStroke.GetColor(); }
+    void    SetSeparatorsColor( const COLOR4D& aColor ) { m_separatorsStroke.SetColor( aColor ); }
+    COLOR4D GetSeparatorsColor() const { return m_separatorsStroke.GetColor(); }
 
     void SetStrokeColumns( bool aDoStroke ) { m_strokeColumns = aDoStroke; }
-    bool StrokeColumns() const              { return m_strokeColumns; }
+    bool StrokeColumns() const { return m_strokeColumns; }
 
     void SetStrokeRows( bool aDoStroke ) { m_strokeRows = aDoStroke; }
-    bool StrokeRows() const              { return m_strokeRows; }
+    bool StrokeRows() const { return m_strokeRows; }
 
     void RunOnChildren( const std::function<void( SCH_ITEM* )>& aFunction, RECURSE_MODE aMode ) override;
 
     bool operator<( const SCH_ITEM& aItem ) const override;
 
-    void SetPosition( const VECTOR2I& aPos ) override;
+    void     SetPosition( const VECTOR2I& aPos ) override;
     VECTOR2I GetPosition() const override;
     VECTOR2I GetEnd() const;
     VECTOR2I GetCenter() const;
@@ -112,11 +103,11 @@ public:
     // For property manager:
     void SetPositionX( int x ) { SetPosition( VECTOR2I( x, GetPosition().y ) ); }
     void SetPositionY( int y ) { SetPosition( VECTOR2I( GetPosition().x, y ) ); }
-    int GetPositionX() const   { return GetPosition().x; }
-    int GetPositionY() const   { return GetPosition().y; }
+    int  GetPositionX() const { return GetPosition().x; }
+    int  GetPositionY() const { return GetPosition().y; }
 
     void SetColCount( int aCount ) { m_colCount = aCount; }
-    int GetColCount() const { return m_colCount; }
+    int  GetColCount() const { return m_colCount; }
 
     int GetRowCount() const
     {
@@ -150,15 +141,12 @@ public:
         int idx = aRow * m_colCount + aCol;
 
         if( idx < (int) m_cells.size() )
-            return m_cells[ idx ];
+            return m_cells[idx];
         else
             return nullptr;
     }
 
-    std::vector<SCH_TABLECELL*> GetCells() const
-    {
-        return m_cells;
-    }
+    std::vector<SCH_TABLECELL*> GetCells() const { return m_cells; }
 
     void AddCell( SCH_TABLECELL* aCell )
     {
@@ -183,15 +171,15 @@ public:
     void DeleteMarkedCells()
     {
         std::erase_if( m_cells,
-                []( SCH_TABLECELL* cell )
-                {
-                    if( cell->GetFlags() & STRUCT_DELETED )
-                    {
-                        delete cell;
-                        return true;
-                    }
-                    return false;
-                } );
+                       []( SCH_TABLECELL* cell )
+                       {
+                           if( cell->GetFlags() & STRUCT_DELETED )
+                           {
+                               delete cell;
+                               return true;
+                           }
+                           return false;
+                       } );
     }
 
     void Normalize();
@@ -204,8 +192,7 @@ public:
 
     const BOX2I GetBoundingBox() const override;
 
-    INSPECT_RESULT Visit( INSPECTOR inspector, void* testData,
-                          const std::vector<KICAD_T>& aScanTypes ) override;
+    INSPECT_RESULT Visit( INSPECTOR inspector, void* testData, const std::vector<KICAD_T>& aScanTypes ) override;
 
     bool Matches( const EDA_SEARCH_DATA& aSearchData [[maybe_unused]], void* aAuxData [[maybe_unused]] ) const override
     {
@@ -226,13 +213,10 @@ public:
     void DrawBorders( const std::function<void( const VECTOR2I& aPt1, const VECTOR2I& aPt2,
                                                 const STROKE_PARAMS& aStroke )>& aCallback ) const;
 
-    void Plot( PLOTTER* aPlotter, bool aBackground, const SCH_PLOT_OPTS& aPlotOpts,
-               int aUnit, int aBodyStyle, const VECTOR2I& aOffset, bool aDimmed ) override;
+    void Plot( PLOTTER* aPlotter, bool aBackground, const SCH_PLOT_OPTS& aPlotOpts, int aUnit, int aBodyStyle,
+               const VECTOR2I& aOffset, bool aDimmed ) override;
 
-    EDA_ITEM* Clone() const override
-    {
-        return new SCH_TABLE( *this );
-    }
+    EDA_ITEM* Clone() const override { return new SCH_TABLE( *this ); }
 
     void GetMsgPanelInfo( EDA_DRAW_FRAME* aFrame, std::vector<MSG_PANEL_ITEM>& aList ) override;
 
@@ -240,19 +224,19 @@ public:
 
     bool operator==( const SCH_ITEM& aOther ) const override;
 
-#if defined(DEBUG)
+#if defined( DEBUG )
     void Show( int nestLevel, std::ostream& os ) const override { ShowDummy( os ); }
 #endif
 
 protected:
     void swapData( SCH_ITEM* aItem ) override;
 
-    bool                        m_strokeExternal;
-    bool                        m_StrokeHeaderSeparator;
-    STROKE_PARAMS               m_borderStroke;
-    bool                        m_strokeRows;
-    bool                        m_strokeColumns;
-    STROKE_PARAMS               m_separatorsStroke;
+    bool          m_strokeExternal;
+    bool          m_StrokeHeaderSeparator;
+    STROKE_PARAMS m_borderStroke;
+    bool          m_strokeRows;
+    bool          m_strokeColumns;
+    STROKE_PARAMS m_separatorsStroke;
 
     int                         m_colCount;
     std::map<int, int>          m_colWidths;

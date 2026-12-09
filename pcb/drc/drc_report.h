@@ -30,9 +30,7 @@ class RC_ITEMS_PROVIDER;
 class DRC_REPORT
 {
 public:
-    DRC_REPORT( BOARD* aBoard,
-                EDA_UNITS aReportUnits,
-                std::shared_ptr<RC_ITEMS_PROVIDER> aMarkersProvider,
+    DRC_REPORT( BOARD* aBoard, EDA_UNITS aReportUnits, std::shared_ptr<RC_ITEMS_PROVIDER> aMarkersProvider,
                 std::shared_ptr<RC_ITEMS_PROVIDER> aRatsnestProvider,
                 std::shared_ptr<RC_ITEMS_PROVIDER> aFpWarningsProvider );
 

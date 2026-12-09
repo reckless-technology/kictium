@@ -34,30 +34,24 @@ class SHAPE_SEGMENT : public SHAPE
 {
 public:
     SHAPE_SEGMENT() :
-        SHAPE( SH_SEGMENT ),
-        m_width( 0 )
-    {};
+            SHAPE( SH_SEGMENT ),
+            m_width( 0 ) {};
 
     SHAPE_SEGMENT( const VECTOR2I& aA, const VECTOR2I& aB, int aWidth = 0 ) :
-        SHAPE( SH_SEGMENT ),
-        m_seg( aA, aB ),
-        m_width( aWidth )
-    {};
+            SHAPE( SH_SEGMENT ),
+            m_seg( aA, aB ),
+            m_width( aWidth ) {};
 
     SHAPE_SEGMENT( const SEG& aSeg, int aWidth = 0 ) :
-        SHAPE( SH_SEGMENT ),
-        m_seg( aSeg ),
-        m_width( aWidth )
-    {};
+            SHAPE( SH_SEGMENT ),
+            m_seg( aSeg ),
+            m_width( aWidth ) {};
 
     static SHAPE_SEGMENT BySizeAndCenter( const VECTOR2I& aSize, const VECTOR2I& aCenter, const EDA_ANGLE& aRotation );
 
     ~SHAPE_SEGMENT() {};
 
-    SHAPE* Clone() const override
-    {
-        return new SHAPE_SEGMENT( m_seg, m_width );
-    }
+    SHAPE* Clone() const override { return new SHAPE_SEGMENT( m_seg, m_width ); }
 
     const BOX2I BBox( int aClearance = 0 ) const override
     {
@@ -81,7 +75,7 @@ public:
         if( aSeg.A == aSeg.B )
             return Collide( aSeg.A, aClearance, aActual, aLocation );
 
-        int min_dist = ( m_width + 1 ) / 2 + aClearance;
+        int    min_dist = ( m_width + 1 ) / 2 + aClearance;
         ecoord dist_sq = m_seg.SquaredDistance( aSeg );
 
         if( dist_sq == 0 || dist_sq < SEG::Square( min_dist ) )
@@ -101,7 +95,7 @@ public:
     bool Collide( const VECTOR2I& aP, int aClearance = 0, int* aActual = nullptr,
                   VECTOR2I* aLocation = nullptr ) const override
     {
-        int min_dist = ( m_width + 1 ) / 2 + aClearance;
+        int    min_dist = ( m_width + 1 ) / 2 + aClearance;
         ecoord dist_sq = m_seg.SquaredDistance( aP );
 
         if( dist_sq == 0 || dist_sq < SEG::Square( min_dist ) )
@@ -118,51 +112,27 @@ public:
         return false;
     }
 
-    void SetSeg( const SEG& aSeg )
-    {
-        m_seg = aSeg;
-    }
+    void SetSeg( const SEG& aSeg ) { m_seg = aSeg; }
 
-    const SEG& GetSeg() const
-    {
-        return m_seg;
-    }
+    const SEG& GetSeg() const { return m_seg; }
 
     VECTOR2I GetStart() const override { return m_seg.A; }
     VECTOR2I GetEnd() const override { return m_seg.B; }
 
-    void SetWidth( int aWidth ) override
-    {
-        m_width = aWidth;
-    }
+    void SetWidth( int aWidth ) override { m_width = aWidth; }
 
-    int GetWidth() const override
-    {
-        return m_width;
-    }
+    int GetWidth() const override { return m_width; }
 
     /**
      * Get the total length of the segment, from tip to tip.
      */
-    int GetTotalLength() const
-    {
-        return m_seg.Length() + m_width;
-    }
+    int GetTotalLength() const { return m_seg.Length() + m_width; }
 
-    VECTOR2I GetCenter() const
-    {
-        return m_seg.Center();
-    }
+    VECTOR2I GetCenter() const { return m_seg.Center(); }
 
-    EDA_ANGLE GetAngle() const
-    {
-        return EDA_ANGLE( m_seg.B - m_seg.A );
-    }
+    EDA_ANGLE GetAngle() const { return EDA_ANGLE( m_seg.B - m_seg.A ); }
 
-    bool IsSolid() const override
-    {
-        return true;
-    }
+    bool IsSolid() const override { return true; }
 
     void Rotate( const EDA_ANGLE& aAngle, const VECTOR2I& aCenter = { 0, 0 } ) override
     {
@@ -180,8 +150,7 @@ public:
 
     virtual const std::string Format( bool aCplusPlus = true ) const override;
 
-    void TransformToPolygon( SHAPE_POLY_SET& aBuffer, int aError,
-                             ERROR_LOC aErrorLoc ) const override;
+    void TransformToPolygon( SHAPE_POLY_SET& aBuffer, int aError, ERROR_LOC aErrorLoc ) const override;
 
 private:
     SEG m_seg;

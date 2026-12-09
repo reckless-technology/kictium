@@ -57,7 +57,7 @@ void compile_keep_on_update_regex( const PCM_PACKAGE& pkg, const PACKAGE_VERSION
 
 
 PCM_TASK_MANAGER::STATUS PCM_TASK_MANAGER::DownloadAndInstall( const PCM_PACKAGE& aPackage, const wxString& aVersion,
-                                           const wxString& aRepositoryId, const bool isUpdate )
+                                                               const wxString& aRepositoryId, const bool isUpdate )
 {
     PCM_TASK download_task = [aPackage, aVersion, aRepositoryId, isUpdate, this]() -> PCM_TASK_MANAGER::STATUS
     {
@@ -73,17 +73,16 @@ PCM_TASK_MANAGER::STATUS PCM_TASK_MANAGER::DownloadAndInstall( const PCM_PACKAGE
 
         if( find_pkgver == aPackage.versions.end() )
         {
-            m_reporter->PCMReport( wxString::Format( _( "Version %s of package %s not found!" ),
-                                                     aVersion, aPackage.identifier ),
-                                   RPT_SEVERITY_ERROR );
+            m_reporter->PCMReport(
+                    wxString::Format( _( "Version %s of package %s not found!" ), aVersion, aPackage.identifier ),
+                    RPT_SEVERITY_ERROR );
             return PCM_TASK_MANAGER::STATUS::FAILED;
         }
 
         if( !wxDirExists( file_path.GetPath() )
             && !wxFileName::Mkdir( file_path.GetPath(), wxS_DIR_DEFAULT, wxPATH_MKDIR_FULL ) )
         {
-            m_reporter->PCMReport( _( "Unable to create download directory!" ),
-                                   RPT_SEVERITY_ERROR );
+            m_reporter->PCMReport( _( "Unable to create download directory!" ), RPT_SEVERITY_ERROR );
             return PCM_TASK_MANAGER::STATUS::FAILED;
         }
 
@@ -113,7 +112,8 @@ PCM_TASK_MANAGER::STATUS PCM_TASK_MANAGER::DownloadAndInstall( const PCM_PACKAGE
 
 int PCM_TASK_MANAGER::downloadFile( const wxString& aFilePath, const wxString& url )
 {
-    TRANSFER_CALLBACK callback = [&]( size_t dltotal, size_t dlnow, size_t ultotal [[maybe_unused]], size_t ulnow [[maybe_unused]] )
+    TRANSFER_CALLBACK callback =
+            [&]( size_t dltotal, size_t dlnow, size_t ultotal [[maybe_unused]], size_t ulnow [[maybe_unused]] )
     {
         if( dltotal > 1024 )
             m_reporter->SetDownloadProgress( dlnow, dltotal );
@@ -131,8 +131,7 @@ int PCM_TASK_MANAGER::downloadFile( const wxString& aFilePath, const wxString& u
     curl.SetFollowRedirects( true );
     curl.SetTransferCallback( callback, 250000L );
 
-    m_reporter->PCMReport( wxString::Format( _( "Downloading package url: '%s'" ), url ),
-                           RPT_SEVERITY_INFO );
+    m_reporter->PCMReport( wxString::Format( _( "Downloading package url: '%s'" ), url ), RPT_SEVERITY_INFO );
 
     int code = curl.Perform();
 
@@ -145,8 +144,7 @@ int PCM_TASK_MANAGER::downloadFile( const wxString& aFilePath, const wxString& u
 
     if( code != CURLE_OK && code != CURLE_ABORTED_BY_CALLBACK )
     {
-        m_reporter->PCMReport( wxString::Format( _( "Failed to download url %s\n%s" ), url,
-                                                 curl.GetErrorText( code ) ),
+        m_reporter->PCMReport( wxString::Format( _( "Failed to download url %s\n%s" ), url, curl.GetErrorText( code ) ),
                                RPT_SEVERITY_ERROR );
     }
 
@@ -155,9 +153,9 @@ int PCM_TASK_MANAGER::downloadFile( const wxString& aFilePath, const wxString& u
 
 
 PCM_TASK_MANAGER::STATUS PCM_TASK_MANAGER::installDownloadedPackage( const PCM_PACKAGE& aPackage,
-                                                 const wxString&    aVersion,
-                                                 const wxString&    aRepositoryId,
-                                                 const wxFileName& aFilePath, const bool isUpdate )
+                                                                     const wxString&    aVersion,
+                                                                     const wxString&    aRepositoryId,
+                                                                     const wxFileName& aFilePath, const bool isUpdate )
 {
     auto pkgver = std::find_if( aPackage.versions.begin(), aPackage.versions.end(),
                                 [&aVersion]( const PACKAGE_VERSION& pv )
@@ -167,9 +165,9 @@ PCM_TASK_MANAGER::STATUS PCM_TASK_MANAGER::installDownloadedPackage( const PCM_P
 
     if( pkgver == aPackage.versions.end() )
     {
-        m_reporter->PCMReport( wxString::Format( _( "Version %s of package %s not found!" ),
-                                                 aVersion, aPackage.identifier ),
-                               RPT_SEVERITY_ERROR );
+        m_reporter->PCMReport(
+                wxString::Format( _( "Version %s of package %s not found!" ), aVersion, aPackage.identifier ),
+                RPT_SEVERITY_ERROR );
         return PCM_TASK_MANAGER::STATUS::FAILED;
     }
 
@@ -180,7 +178,7 @@ PCM_TASK_MANAGER::STATUS PCM_TASK_MANAGER::installDownloadedPackage( const PCM_P
         compile_keep_on_update_regex( aPackage, *pkgver, keep_on_update );
 
     const std::optional<wxString>& hash = pkgver->download_sha256;
-    bool                             hash_match = true;
+    bool                           hash_match = true;
 
     if( hash )
     {
@@ -204,17 +202,13 @@ PCM_TASK_MANAGER::STATUS PCM_TASK_MANAGER::installDownloadedPackage( const PCM_P
     {
         if( isUpdate )
         {
-            m_reporter->PCMReport(
-                    wxString::Format( _( "Removing previous version of package '%s'." ),
-                                      aPackage.name ),
-                    RPT_SEVERITY_INFO );
+            m_reporter->PCMReport( wxString::Format( _( "Removing previous version of package '%s'." ), aPackage.name ),
+                                   RPT_SEVERITY_INFO );
 
             deletePackageDirectories( aPackage.identifier, keep_on_update );
         }
 
-        m_reporter->PCMReport(
-                wxString::Format( _( "Installing package '%s'." ), aPackage.name ),
-                RPT_SEVERITY_INFO );
+        m_reporter->PCMReport( wxString::Format( _( "Installing package '%s'." ), aPackage.name ), RPT_SEVERITY_INFO );
 
         if( extract( aFilePath.GetFullPath(), aPackage.identifier, true ) )
         {
@@ -235,8 +229,7 @@ PCM_TASK_MANAGER::STATUS PCM_TASK_MANAGER::installDownloadedPackage( const PCM_P
 }
 
 
-bool PCM_TASK_MANAGER::extract( const wxString& aFilePath, const wxString& aPackageId,
-                                bool isMultiThreaded )
+bool PCM_TASK_MANAGER::extract( const wxString& aFilePath, const wxString& aPackageId, bool isMultiThreaded )
 {
     wxFFileInputStream stream( aFilePath );
     wxZipInputStream   zip( stream );
@@ -351,8 +344,7 @@ bool PCM_TASK_MANAGER::extract( const wxString& aFilePath, const wxString& aPack
 }
 
 
-PCM_TASK_MANAGER::STATUS PCM_TASK_MANAGER::InstallFromFile( wxWindow*       aParent,
-                                                            const wxString& aFilePath )
+PCM_TASK_MANAGER::STATUS PCM_TASK_MANAGER::InstallFromFile( wxWindow* aParent, const wxString& aFilePath )
 {
     wxFFileInputStream stream( aFilePath );
 
@@ -389,8 +381,7 @@ PCM_TASK_MANAGER::STATUS PCM_TASK_MANAGER::InstallFromFile( wxWindow*       aPar
             }
             catch( const std::exception& e )
             {
-                wxLogError( wxString::Format( _( "Unable to parse package metadata:\n\n%s" ),
-                                              e.what() ) );
+                wxLogError( wxString::Format( _( "Unable to parse package metadata:\n\n%s" ), e.what() ) );
                 break;
             }
         }
@@ -432,12 +423,10 @@ PCM_TASK_MANAGER::STATUS PCM_TASK_MANAGER::InstallFromFile( wxWindow*       aPar
                       } )
         != installed_packages.end() )
     {
-        if( wxMessageBox(
-                    wxString::Format(
-                            _( "Package with identifier %s is already installed. "
-                               "Would you like to update it to the version from selected file?" ),
-                            package.identifier ),
-                    _( "Update package" ), wxICON_EXCLAMATION | wxYES_NO, aParent )
+        if( wxMessageBox( wxString::Format( _( "Package with identifier %s is already installed. "
+                                               "Would you like to update it to the version from selected file?" ),
+                                            package.identifier ),
+                          _( "Update package" ), wxICON_EXCLAMATION | wxYES_NO, aParent )
             == wxNO )
             return PCM_TASK_MANAGER::STATUS::INITIALIZED;
 
@@ -455,8 +444,7 @@ PCM_TASK_MANAGER::STATUS PCM_TASK_MANAGER::InstallFromFile( wxWindow*       aPar
 
     if( isUpdate )
     {
-        m_reporter->PCMReport( wxString::Format( _( "Removing previous version of package '%s'." ),
-                                                 package.name ),
+        m_reporter->PCMReport( wxString::Format( _( "Removing previous version of package '%s'." ), package.name ),
                                RPT_SEVERITY_INFO );
 
         deletePackageDirectories( package.identifier, keep_on_update );
@@ -467,7 +455,7 @@ PCM_TASK_MANAGER::STATUS PCM_TASK_MANAGER::InstallFromFile( wxWindow*       aPar
     if( extracted )
         m_pcm->MarkInstalled( package, package.versions[0].version, "" );
     else
-        deletePackageDirectories( package.identifier );   // Cleanup partial extraction
+        deletePackageDirectories( package.identifier ); // Cleanup partial extraction
 
     m_reporter->SetFinished();
     m_pcm->ShowApiEnablePromptIfNeeded();
@@ -494,7 +482,8 @@ private:
 
 public:
     explicit PATH_COLLECTOR( std::vector<wxString>& aFiles, std::vector<wxString>& aDirs ) :
-            m_files( aFiles ), m_dirs( aDirs )
+            m_files( aFiles ),
+            m_dirs( aDirs )
     {
     }
 
@@ -512,8 +501,7 @@ public:
 };
 
 
-void PCM_TASK_MANAGER::deletePackageDirectories( const wxString&                   aPackageId,
-                                                 const std::forward_list<wxRegEx>& aKeep )
+void PCM_TASK_MANAGER::deletePackageDirectories( const wxString& aPackageId, const std::forward_list<wxRegEx>& aKeep )
 {
     // Namespace delimiter changed on disk to allow flat loading of Python modules
     wxString clean_package_id = aPackageId;
@@ -543,16 +531,14 @@ void PCM_TASK_MANAGER::deletePackageDirectories( const wxString&                
         if( !d.DirExists() )
             continue;
 
-        m_reporter->PCMReport( wxString::Format( _( "Removing directory %s" ), d.GetPath() ),
-                               RPT_SEVERITY_INFO );
+        m_reporter->PCMReport( wxString::Format( _( "Removing directory %s" ), d.GetPath() ), RPT_SEVERITY_INFO );
 
         if( aKeep.empty() )
         {
             if( !d.Rmdir( wxPATH_RMDIR_RECURSIVE ) )
             {
-                m_reporter->PCMReport(
-                        wxString::Format( _( "Failed to remove directory %s" ), d.GetPath() ),
-                        RPT_SEVERITY_ERROR );
+                m_reporter->PCMReport( wxString::Format( _( "Failed to remove directory %s" ), d.GetPath() ),
+                                       RPT_SEVERITY_ERROR );
             }
         }
         else
@@ -561,8 +547,7 @@ void PCM_TASK_MANAGER::deletePackageDirectories( const wxString&                
             std::vector<wxString> dirs;
             PATH_COLLECTOR        collector( files, dirs );
 
-            wxDir( d.GetFullPath() )
-                    .Traverse( collector, wxEmptyString, wxDIR_DEFAULT | wxDIR_NO_FOLLOW );
+            wxDir( d.GetFullPath() ).Traverse( collector, wxEmptyString, wxDIR_DEFAULT | wxDIR_NO_FOLLOW );
 
             // Do a poor mans post order traversal by sorting paths in reverse length order
             std::sort( files.begin(), files.end(), sort_func );
@@ -611,9 +596,7 @@ PCM_TASK_MANAGER::STATUS PCM_TASK_MANAGER::Uninstall( const PCM_PACKAGE& aPackag
         std::unique_lock lock( m_changed_package_types_guard );
         m_changed_package_types.insert( aPackage.type );
 
-        m_reporter->PCMReport(
-                wxString::Format( _( "Package %s uninstalled" ), aPackage.name ),
-                RPT_SEVERITY_INFO );
+        m_reporter->PCMReport( wxString::Format( _( "Package %s uninstalled" ), aPackage.name ), RPT_SEVERITY_INFO );
         return PCM_TASK_MANAGER::STATUS::SUCCESS;
     };
 
@@ -678,8 +661,7 @@ void PCM_TASK_MANAGER::RunQueue( wxWindow* aParent )
                     condvar.wait( lock,
                                   [&]()
                                   {
-                                      return download_complete || !m_install_queue.empty()
-                                             || m_reporter->IsCancelled();
+                                      return download_complete || !m_install_queue.empty() || m_reporter->IsCancelled();
                                   } );
 
                     lock.unlock();
@@ -702,8 +684,7 @@ void PCM_TASK_MANAGER::RunQueue( wxWindow* aParent )
 
                     lock.lock();
 
-                } while( ( !m_install_queue.empty() || !download_complete )
-                         && !m_reporter->IsCancelled() );
+                } while( ( !m_install_queue.empty() || !download_complete ) && !m_reporter->IsCancelled() );
 
                 if( count_failed_tasks != 0 )
                 {
@@ -721,7 +702,7 @@ void PCM_TASK_MANAGER::RunQueue( wxWindow* aParent )
                     {
                         m_reporter->PCMReport(
                                 wxString::Format( _( "%d out of %d operations were initialized but not successful." ),
-                                                    count_tasks - count_success_tasks, count_tasks ),
+                                                  count_tasks - count_success_tasks, count_tasks ),
                                 RPT_SEVERITY_INFO );
                     }
                 }

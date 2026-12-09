@@ -136,11 +136,11 @@ private:
     struct CALCULATION_BOARD_PARAMETERS
     {
         PCB_LAYER_ID SignalLayer{ PCB_LAYER_ID::UNDEFINED_LAYER };
-        double DielectricConstant{ 0 };
-        double TopDielectricLayerThickness{ 0 };
-        double BottomDielectricLayerThickness{ 0 };
-        double SignalLayerThickness{ 0 };
-        double LossTangent{ 0 };
+        double       DielectricConstant{ 0 };
+        double       TopDielectricLayerThickness{ 0 };
+        double       BottomDielectricLayerThickness{ 0 };
+        double       SignalLayerThickness{ 0 };
+        double       LossTangent{ 0 };
 
         // Solder mask data
         double SolderMaskDielectricConstant{ 0 };

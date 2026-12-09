@@ -77,13 +77,12 @@ bool CollectBackannotatePcbNets( const SCH_SYMBOL& aSymbol, const SCH_SHEET_PATH
  * This is shared by backannotation and unit tests so swap inference can be exercised without
  * constructing a full schematic editor test harness.
  */
-BACKANNOTATE_UNIT_SWAP_PLAN PlanBackannotateUnitSwaps(
-        const std::vector<BACKANNOTATE_UNIT_SWAP_CANDIDATE>& aCandidates,
-        const std::map<wxString, wxString>& aPcbPinMap );
+BACKANNOTATE_UNIT_SWAP_PLAN PlanBackannotateUnitSwaps( const std::vector<BACKANNOTATE_UNIT_SWAP_CANDIDATE>& aCandidates,
+                                                       const std::map<wxString, wxString>& aPcbPinMap );
 
 struct BACKANNOTATE_REF
 {
-    wxString m_base;      ///< Base reference the instance takes, when m_error is empty
+    wxString m_base; ///< Base reference the instance takes, when m_error is empty
     wxString m_error;
 };
 
@@ -98,8 +97,7 @@ struct BACKANNOTATE_REF
  * @return one result per request, in order.
  */
 std::vector<BACKANNOTATE_REF>
-ResolveBackannotatedRefs( const std::vector<std::pair<const SCH_REFERENCE*, wxString>>& aRequests,
-                          bool aShareBases );
+ResolveBackannotatedRefs( const std::vector<std::pair<const SCH_REFERENCE*, wxString>>& aRequests, bool aShareBases );
 
 /**
  * Back annotation algorithm class used to receive, check, and apply a \ref NETLIST from
@@ -124,8 +122,7 @@ public:
     {
         PCB_FP_DATA( const wxString& aRef, const wxString& aFootprint, const wxString& aValue, bool aDNP,
                      bool aExcludeFromBOM, bool aExcludeFromSim, bool aExcludeFromPosFiles,
-                     const std::map<wxString, wxString>& aPinMap,
-                     const std::map<wxString, wxString>& aFieldsMap ) :
+                     const std::map<wxString, wxString>& aPinMap, const std::map<wxString, wxString>& aFieldsMap ) :
                 m_ref( aRef ),
                 m_footprint( aFootprint ),
                 m_value( aValue ),
@@ -135,7 +132,8 @@ public:
                 m_excludeFromPosFiles( aExcludeFromPosFiles ),
                 m_pinMap( aPinMap ),
                 m_fieldsMap( aFieldsMap )
-        {}
+        {
+        }
 
         wxString                     m_ref;
         wxString                     m_footprint;
@@ -153,10 +151,9 @@ public:
 
     using CHANGELIST_ITEM = std::pair<SCH_REFERENCE, std::shared_ptr<PCB_FP_DATA>>;
 
-    BACK_ANNOTATE( SCH_EDIT_FRAME* aFrame, REPORTER& aReporter, bool aRelinkFootprints,
-                   bool aProcessFootprints, bool aProcessValues, bool aProcessReferences,
-                   bool aProcessNetNames, bool aProcessAttributes, bool aProcessOtherFields,
-                   bool aPreferUnitSwaps, bool aPreferPinSwaps, bool aDryRun );
+    BACK_ANNOTATE( SCH_EDIT_FRAME* aFrame, REPORTER& aReporter, bool aRelinkFootprints, bool aProcessFootprints,
+                   bool aProcessValues, bool aProcessReferences, bool aProcessNetNames, bool aProcessAttributes,
+                   bool aProcessOtherFields, bool aPreferUnitSwaps, bool aPreferPinSwaps, bool aDryRun );
 
     ~BACK_ANNOTATE() = default;
 
@@ -223,22 +220,22 @@ private:
                         std::vector<std::pair<wxString, wxString>> aLogParameters );
     void listUnmatched( const wxString& aObject, const wxString& aMessage );
 
-    void processNetNameChange( SCH_COMMIT* aCommit, const wxString& aRef, SCH_PIN* aPin,
-                               const SCH_SHEET_PATH& aSheet, const wxString& aOldName, const wxString& aNewName );
+    void processNetNameChange( SCH_COMMIT* aCommit, const wxString& aRef, SCH_PIN* aPin, const SCH_SHEET_PATH& aSheet,
+                               const wxString& aOldName, const wxString& aNewName );
 
 private:
-    REPORTER&                    m_reporter;
+    REPORTER& m_reporter;
 
-    bool                         m_matchByReference;
-    bool                         m_processFootprints;
-    bool                         m_processValues;
-    bool                         m_processReferences;
-    bool                         m_processNetNames;
-    bool                         m_processAttributes;
-    bool                         m_processOtherFields;
-    bool                         m_preferUnitSwaps;
-    bool                         m_preferPinSwaps;
-    bool                         m_dryRun;
+    bool m_matchByReference;
+    bool m_processFootprints;
+    bool m_processValues;
+    bool m_processReferences;
+    bool m_processNetNames;
+    bool m_processAttributes;
+    bool m_processOtherFields;
+    bool m_preferUnitSwaps;
+    bool m_preferPinSwaps;
+    bool m_dryRun;
 
     PCB_FOOTPRINTS_MAP           m_pcbFootprints;
     SCH_REFERENCE_LIST           m_refs;
@@ -246,7 +243,7 @@ private:
     std::deque<CHANGELIST_ITEM>  m_changelist;
     SCH_EDIT_FRAME*              m_frame;
 
-    int                          m_changesCount;    // Number of user-level changes
+    int m_changesCount; // Number of user-level changes
 
     ECO_CHANGE_ORDER*        m_changeOrder = nullptr;
     std::map<wxString, bool> m_netRenameAllowed;

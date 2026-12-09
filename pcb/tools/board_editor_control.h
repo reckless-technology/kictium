@@ -26,8 +26,9 @@
 #include <tools/pcb_tool_base.h>
 #include <tool/tool_menu.h>
 
-namespace KIGFX {
-    class ORIGIN_VIEWITEM;
+namespace KIGFX
+{
+class ORIGIN_VIEWITEM;
 }
 
 class DIALOG_PCB_RULES;
@@ -181,8 +182,7 @@ public:
     int DrillOrigin( const TOOL_EVENT& aEvent );
 
     /// Low-level access (below undo) to setting the drill origin.
-    static void DoSetDrillOrigin( KIGFX::VIEW* aView, PCB_BASE_FRAME* aFrame,
-                                  EDA_ITEM* aItem, const VECTOR2D& aPoint );
+    static void DoSetDrillOrigin( KIGFX::VIEW* aView, PCB_BASE_FRAME* aFrame, EDA_ITEM* aItem, const VECTOR2D& aPoint );
 
     // Line-mode handlers
     int ChangeLineMode( const TOOL_EVENT& aEvent );
@@ -190,7 +190,12 @@ public:
 
 private:
     /// How to modify a property for selected items.
-    enum MODIFY_MODE { ON, OFF, TOGGLE };
+    enum MODIFY_MODE
+    {
+        ON,
+        OFF,
+        TOGGLE
+    };
 
     int modifyLockSelected( MODIFY_MODE aMode );
 
@@ -203,9 +208,9 @@ private:
     void showFindSimilarDialog( EDA_ITEM* aTemplate );
 
 private:
-    PCB_EDIT_FRAME*  m_frame;
-    bool             m_inPlaceFootprint;      // Re-entrancy guard for tool.
-    bool             m_placingFootprint;      // Re-entrancy guard for placement loop.
+    PCB_EDIT_FRAME* m_frame;
+    bool            m_inPlaceFootprint; // Re-entrancy guard for tool.
+    bool            m_placingFootprint; // Re-entrancy guard for placement loop.
 
     std::unique_ptr<KIGFX::ORIGIN_VIEWITEM> m_placeOrigin;
 };

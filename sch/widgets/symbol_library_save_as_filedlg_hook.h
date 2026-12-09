@@ -27,22 +27,21 @@ class SYMBOL_LIBRARY_SAVE_AS_FILEDLG_HOOK : public wxFileDialogCustomizeHook
 {
 public:
     SYMBOL_LIBRARY_SAVE_AS_FILEDLG_HOOK( SYMBOL_SAVEAS_TYPE aOption ) :
-            m_option( aOption )
-    {};
+            m_option( aOption ) {};
 
     virtual void AddCustomControls( wxFileDialogCustomize& customizer ) override
     {
         wxString padding;
 #ifdef __WXMAC__
         padding = wxT( "     " );
-        customizer.AddStaticText( padding + wxT( "\n\n" ) );  // Increase height of static box
+        customizer.AddStaticText( padding + wxT( "\n\n" ) ); // Increase height of static box
 #endif
 
         // Radio buttons are only grouped if they are consecutive.  If we want padding, we need to add it
         // to the radio button labels
-        m_simpleSaveAs         = customizer.AddRadioButton( _( "Do not update library tables" ) + padding );
-        m_replaceTableEntry    = customizer.AddRadioButton( _( "Update existing library table entry" ) + padding );
-        m_addGlobalTableEntry  = customizer.AddRadioButton( _( "Add new global library table entry" ) + padding );
+        m_simpleSaveAs = customizer.AddRadioButton( _( "Do not update library tables" ) + padding );
+        m_replaceTableEntry = customizer.AddRadioButton( _( "Update existing library table entry" ) + padding );
+        m_addGlobalTableEntry = customizer.AddRadioButton( _( "Add new global library table entry" ) + padding );
         m_addProjectTableEntry = customizer.AddRadioButton( _( "Add new project library table entry" ) + padding );
 
         // Note, due to windows api, wx does not actually support calling SetValue( false ) (it asserts)
@@ -76,9 +75,9 @@ public:
 private:
     SYMBOL_SAVEAS_TYPE m_option = SYMBOL_SAVEAS_TYPE::NORMAL_SAVE_AS;
 
-    wxFileDialogRadioButton* m_simpleSaveAs         = nullptr;
-    wxFileDialogRadioButton* m_replaceTableEntry    = nullptr;
-    wxFileDialogRadioButton* m_addGlobalTableEntry  = nullptr;
+    wxFileDialogRadioButton* m_simpleSaveAs = nullptr;
+    wxFileDialogRadioButton* m_replaceTableEntry = nullptr;
+    wxFileDialogRadioButton* m_addGlobalTableEntry = nullptr;
     wxFileDialogRadioButton* m_addProjectTableEntry = nullptr;
 
     wxDECLARE_NO_COPY_CLASS( SYMBOL_LIBRARY_SAVE_AS_FILEDLG_HOOK );

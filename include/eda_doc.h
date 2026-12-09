@@ -46,6 +46,5 @@ class EMBEDDED_FILES;
  * @return True if the document was successfully opened. Otherwise, false.
  */
 bool KICOMMON_API GetAssociatedDocument( wxWindow* aParent, const wxString& aDocName, PROJECT* aProject,
-                                         SEARCH_STACK* aPaths = nullptr,
+                                         SEARCH_STACK*                aPaths = nullptr,
                                          std::vector<EMBEDDED_FILES*> aFilesStack = {} );
-

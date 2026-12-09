@@ -42,9 +42,7 @@ CLI::PCB_EXPORT_GERBER_COMMAND::PCB_EXPORT_GERBER_COMMAND( const std::string& aN
             .help( UTF8STDSTR( _( "Exclude the reference designator text" ) ) )
             .flag();
 
-    m_argParser.add_argument( "--ev", ARG_EXCLUDE_VALUE )
-            .help( UTF8STDSTR( _( "Exclude the value text" ) ) )
-            .flag();
+    m_argParser.add_argument( "--ev", ARG_EXCLUDE_VALUE ).help( UTF8STDSTR( _( "Exclude the value text" ) ) ).flag();
 
     m_argParser.add_argument( "--ibt", ARG_INCLUDE_BORDER_TITLE )
             .help( UTF8STDSTR( _( "Include the border and title block" ) ) )
@@ -70,21 +68,15 @@ CLI::PCB_EXPORT_GERBER_COMMAND::PCB_EXPORT_GERBER_COMMAND( const std::string& aN
             .help( UTF8STDSTR( _( ARG_CROSSOUT_DNP_FPS_ON_FAB_LAYERS_DESC ) ) )
             .flag();
 
-    m_argParser.add_argument( ARG_NO_X2 )
-            .help( UTF8STDSTR( _( "Do not use the extended X2 format" ) ) )
-            .flag();
+    m_argParser.add_argument( ARG_NO_X2 ).help( UTF8STDSTR( _( "Do not use the extended X2 format" ) ) ).flag();
 
-    m_argParser.add_argument( ARG_NO_NETLIST )
-            .help( UTF8STDSTR( _( "Do not generate netlist attributes" ) ) )
-            .flag();
+    m_argParser.add_argument( ARG_NO_NETLIST ).help( UTF8STDSTR( _( "Do not generate netlist attributes" ) ) ).flag();
 
     m_argParser.add_argument( ARG_SUBTRACT_SOLDERMASK )
             .help( UTF8STDSTR( _( "Subtract soldermask from silkscreen" ) ) )
             .flag();
 
-    m_argParser.add_argument( ARG_DISABLE_APERTURE_MACROS )
-            .help( UTF8STDSTR( _( "Disable aperture macros" ) ) )
-            .flag();
+    m_argParser.add_argument( ARG_DISABLE_APERTURE_MACROS ).help( UTF8STDSTR( _( "Disable aperture macros" ) ) ).flag();
 
     m_argParser.add_argument( ARG_USE_DRILL_FILE_ORIGIN )
             .help( UTF8STDSTR( _( "Use drill/place file origin" ) ) )
@@ -100,9 +92,7 @@ CLI::PCB_EXPORT_GERBER_COMMAND::PCB_EXPORT_GERBER_COMMAND( const std::string& aN
             .help( UTF8STDSTR( _( "Use KiCad Gerber file extension" ) ) )
             .flag();
 
-    m_argParser.add_argument( ARG_CHECK_ZONES )
-            .help( UTF8STDSTR( _( ARG_CHECK_ZONES_DESC ) ) )
-            .flag();
+    m_argParser.add_argument( ARG_CHECK_ZONES ).help( UTF8STDSTR( _( ARG_CHECK_ZONES_DESC ) ) ).flag();
 
     addVariantsArg();
 }

@@ -35,7 +35,7 @@ class PANEL_SYMBOL_PIN_MAP;
 class WX_GRID;
 
 
-class DIALOG_LIB_SYMBOL_PROPERTIES: public DIALOG_LIB_SYMBOL_PROPERTIES_BASE
+class DIALOG_LIB_SYMBOL_PROPERTIES : public DIALOG_LIB_SYMBOL_PROPERTIES_BASE
 {
 public:
     DIALOG_LIB_SYMBOL_PROPERTIES( SYMBOL_EDIT_FRAME* parent, LIB_SYMBOL* aLibEntry );
@@ -52,8 +52,8 @@ protected:
 
     void onPowerCheckBox( wxCommandEvent& aEvent ) override;
     void OnText( wxCommandEvent& event ) override;
-  	void OnCombobox( wxCommandEvent& event ) override;
-  	void OnCheckBox( wxCommandEvent& event ) override;
+    void OnCombobox( wxCommandEvent& event ) override;
+    void OnCheckBox( wxCommandEvent& event ) override;
     void OnUnitSpinCtrl( wxSpinEvent& event ) override;
     void OnUnitSpinCtrlText( wxCommandEvent& event ) override;
     void OnUnitSpinCtrlKillFocus( wxFocusEvent& event ) override;
@@ -99,23 +99,23 @@ public:
     FIELDS_GRID_TABLE* m_fields;
     std::set<wxString> m_addedTemplateFields;
 
-    UNIT_BINDER        m_pinNameOffset;
+    UNIT_BINDER m_pinNameOffset;
 
-    wxControl*         m_delayedFocusCtrl;
-    WX_GRID*           m_delayedFocusGrid;
-    int                m_delayedFocusRow;
-    int                m_delayedFocusColumn;
-    int                m_delayedFocusPage;
-    wxString           m_delayedErrorMessage;
+    wxControl* m_delayedFocusCtrl;
+    WX_GRID*   m_delayedFocusGrid;
+    int        m_delayedFocusRow;
+    int        m_delayedFocusColumn;
+    int        m_delayedFocusPage;
+    wxString   m_delayedErrorMessage;
 
-    std::bitset<64>    m_shownColumns;
+    std::bitset<64> m_shownColumns;
 
     PANEL_EMBEDDED_FILES*    m_embeddedFiles;
     PANEL_SYMBOL_PIN_MAP*    m_pinMapPanel;
     PANEL_FOOTPRINT_FILTERS* m_fpFiltersPanel;
 
 private:
-    static int m_lastOpenedPage;    // To remember the last notebook selection
+    static int m_lastOpenedPage; // To remember the last notebook selection
 
     /// When set by SelectPinMapPage(), TransferDataToWindow opens the Pin Map page instead of the
     /// remembered last page (issue #2282).
@@ -126,7 +126,8 @@ private:
 
     wxArrayString m_inheritedFpFilters;
 
-    enum class LAST_LAYOUT {
+    enum class LAST_LAYOUT
+    {
         NONE,
         ALIAS,
         PARENT

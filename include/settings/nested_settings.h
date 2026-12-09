@@ -31,8 +31,8 @@
 class KICOMMON_API NESTED_SETTINGS : public JSON_SETTINGS
 {
 public:
-    NESTED_SETTINGS( const std::string& aName, int aSchemaVersion, JSON_SETTINGS* aParent,
-                     const std::string& aPath, bool aLoadFromFile = true );
+    NESTED_SETTINGS( const std::string& aName, int aSchemaVersion, JSON_SETTINGS* aParent, const std::string& aPath,
+                     bool aLoadFromFile = true );
 
     virtual ~NESTED_SETTINGS();
 
@@ -52,13 +52,9 @@ public:
 
     void SetParent( JSON_SETTINGS* aParent, bool aLoadFromFile = true );
 
-    JSON_SETTINGS* GetParent()
-    {
-        return m_parent;
-    }
+    JSON_SETTINGS* GetParent() { return m_parent; }
 
 protected:
-
     /**
      * Replace this object's subtree in the parent's copy loaded from disk with the current store,
      * so a save does not bring back keys removed from the store since the load.

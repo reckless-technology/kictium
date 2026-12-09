@@ -51,8 +51,8 @@ LOAD_TASK SOURCE_SYMBOL::Load( ARCHIVE& aAr )
         Name = aAr.ReadString();
 
     Shapes = co_await aAr.Object();
-    Pads = co_await   aAr.Object();
-    Texts = co_await  aAr.Object();
+    Pads = co_await aAr.Object();
+    Texts = co_await aAr.Object();
 
     if( !nameFirst )
         Name = aAr.ReadString();
@@ -287,7 +287,7 @@ LOAD_TASK SOURCE_COMPONENT::Load( ARCHIVE& aAr )
 {
     co_await SOURCE_DESIGN_ITEM::Load( aAr );
 
-    Board = co_await     aAr.ObjectAs<SOURCE_PCB_COMPONENT>();
+    Board = co_await aAr.ObjectAs<SOURCE_PCB_COMPONENT>();
     Schematic = co_await aAr.ObjectAs<SOURCE_SCM_COMPONENT>();
 }
 

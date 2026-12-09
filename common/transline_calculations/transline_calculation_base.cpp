@@ -234,8 +234,7 @@ double TRANSLINE_CALCULATION_BASE::WanHoorfarQ2( double aU, double aHBarTop )
         // reduces to q_2 = 1 - q_1 - correction, i.e. the fraction of the total field that
         // lies between h and h_2.  The full sum-form collapses here because we only need q_2.
         const double q1 = 1.0 - std::log( wBarEff * M_PI - 1.0 ) / ( 2.0 * wBarEff );
-        const double inner = 2.0 * wBarEff * std::cos( halfPi ) / ( 2.0 * aHBarTop - 1.0 + vBar )
-                             + std::sin( halfPi );
+        const double inner = 2.0 * wBarEff * std::cos( halfPi ) / ( 2.0 * aHBarTop - 1.0 + vBar ) + std::sin( halfPi );
 
         if( inner <= 0.0 || !std::isfinite( inner ) )
             return 0.0;
@@ -262,16 +261,15 @@ double TRANSLINE_CALCULATION_BASE::WanHoorfarQ2( double aU, double aHBarTop )
     if( !std::isfinite( acosArg ) )
         return 0.0;
 
-    const double correction = ( std::log( bj ) * std::acos( std::clamp( acosArg, -1.0, 1.0 ) ) )
-                              / ( 4.0 * logStrip );
+    const double correction = ( std::log( bj ) * std::acos( std::clamp( acosArg, -1.0, 1.0 ) ) ) / ( 4.0 * logStrip );
     return std::max( 0.0, 1.0 - q1 - correction );
 }
 
 
-std::pair<double, double>
-TRANSLINE_CALCULATION_BASE::ApplySoldermaskCorrection( double aEpsEffUncoated, double aTanDeltaSubstrate,
-                                                       double aEpsRSubstrate, double aWOverH,
-                                                       double /*aF*/ ) const
+std::pair<double, double> TRANSLINE_CALCULATION_BASE::ApplySoldermaskCorrection( double aEpsEffUncoated,
+                                                                                 double aTanDeltaSubstrate,
+                                                                                 double aEpsRSubstrate, double aWOverH,
+                                                                                 double /*aF*/ ) const
 {
     // Bit-identical no-op paths.  Any single missing ingredient disables the correction.
     if( GetParameter( TCP::SOLDERMASK_PRESENT ) < 0.5 )
@@ -326,9 +324,7 @@ TRANSLINE_CALCULATION_BASE::ApplySoldermaskCorrection( double aEpsEffUncoated, d
 
     if( epsEffCoated > 0.0 )
     {
-        tanDCoated = ( qSub * aEpsRSubstrate * aTanDeltaSubstrate
-                       + deltaQCapped * epsMask * tanDMask )
-                     / epsEffCoated;
+        tanDCoated = ( qSub * aEpsRSubstrate * aTanDeltaSubstrate + deltaQCapped * epsMask * tanDMask ) / epsEffCoated;
     }
 
     return { epsEffCoated, tanDCoated };

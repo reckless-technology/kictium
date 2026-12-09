@@ -47,8 +47,7 @@ DIALOG_EXPORT_2581::DIALOG_EXPORT_2581( PCB_EDIT_FRAME* aParent ) :
 {
     m_browseButton->SetBitmap( KiBitmapBundle( BITMAPS::small_folder ) );
 
-    SetupStandardButtons( { { wxID_OK,     _( "Export" ) },
-                            { wxID_CANCEL, _( "Close" )  } } );
+    SetupStandardButtons( { { wxID_OK, _( "Export" ) }, { wxID_CANCEL, _( "Close" ) } } );
 
     // DIALOG_SHIM needs a unique hash_key because classname will be the same for both job and
     // non-job versions.
@@ -62,9 +61,9 @@ DIALOG_EXPORT_2581::DIALOG_EXPORT_2581( PCB_EDIT_FRAME* aParent ) :
     // The messages panel uses a negative min width so it doesn't drive the dialog width.
     // Ensure the dialog is at least wide enough for the standard buttons and the messages
     // panel's internal controls (filter checkboxes and Save button).
-    int btnWidth = m_stdButtons->GetMinSize().GetWidth() + 10;
-    int panelWidth = m_messagesPanel->GetBestSize().GetWidth() + 10;
-    int minWidth = std::max( btnWidth, panelWidth );
+    int    btnWidth = m_stdButtons->GetMinSize().GetWidth() + 10;
+    int    panelWidth = m_messagesPanel->GetBestSize().GetWidth() + 10;
+    int    minWidth = std::max( btnWidth, panelWidth );
     wxSize dialogMin = GetMinSize();
 
     if( dialogMin.GetWidth() < minWidth )
@@ -75,8 +74,7 @@ DIALOG_EXPORT_2581::DIALOG_EXPORT_2581( PCB_EDIT_FRAME* aParent ) :
 }
 
 
-DIALOG_EXPORT_2581::DIALOG_EXPORT_2581( JOB_EXPORT_PCB_IPC2581* aJob, PCB_EDIT_FRAME* aEditFrame,
-                                        wxWindow* aParent ) :
+DIALOG_EXPORT_2581::DIALOG_EXPORT_2581( JOB_EXPORT_PCB_IPC2581* aJob, PCB_EDIT_FRAME* aEditFrame, wxWindow* aParent ) :
         DIALOG_EXPORT_2581_BASE( aParent ),
         m_parent( aEditFrame ),
         m_job( aJob )
@@ -99,9 +97,9 @@ DIALOG_EXPORT_2581::DIALOG_EXPORT_2581( JOB_EXPORT_PCB_IPC2581* aJob, PCB_EDIT_F
     // The messages panel uses a negative min width so it doesn't drive the dialog width.
     // Ensure the dialog is at least wide enough for the standard buttons and the messages
     // panel's internal controls (filter checkboxes and Save button).
-    int btnWidth = m_stdButtons->GetMinSize().GetWidth() + 10;
-    int panelWidth = m_messagesPanel->GetBestSize().GetWidth() + 10;
-    int minWidth = std::max( btnWidth, panelWidth );
+    int    btnWidth = m_stdButtons->GetMinSize().GetWidth() + 10;
+    int    panelWidth = m_messagesPanel->GetBestSize().GetWidth() + 10;
+    int    minWidth = std::max( btnWidth, panelWidth );
     wxSize dialogMin = GetMinSize();
 
     if( dialogMin.GetWidth() < minWidth )
@@ -115,13 +113,12 @@ DIALOG_EXPORT_2581::DIALOG_EXPORT_2581( JOB_EXPORT_PCB_IPC2581* aJob, PCB_EDIT_F
 void DIALOG_EXPORT_2581::onBrowseClicked( wxCommandEvent& event [[maybe_unused]] )
 {
     // Build the absolute path of current output directory to preselect it in the file browser.
-    wxFileName   fn( ResolveProjectPath( m_outputFileName->GetValue(), &Prj() ) );
-    wxString     ipc_files = _( "IPC-2581 Files (*.xml)|*.xml" );
-    wxString     compressed_files = _( "IPC-2581 Compressed Files (*.zip)|*.zip" );
+    wxFileName fn( ResolveProjectPath( m_outputFileName->GetValue(), &Prj() ) );
+    wxString   ipc_files = _( "IPC-2581 Files (*.xml)|*.xml" );
+    wxString   compressed_files = _( "IPC-2581 Compressed Files (*.zip)|*.zip" );
 
     wxFileDialog dlg( this, _( "Export IPC-2581 File" ), fn.GetPath(), fn.GetFullName(),
-                      m_cbCompress->IsChecked() ? compressed_files : ipc_files,
-                      wxFD_SAVE | wxFD_OVERWRITE_PROMPT );
+                      m_cbCompress->IsChecked() ? compressed_files : ipc_files, wxFD_SAVE | wxFD_OVERWRITE_PROMPT );
 
     KIPLATFORM::UI::AllowNetworkFileSystems( &dlg );
 
@@ -129,7 +126,6 @@ void DIALOG_EXPORT_2581::onBrowseClicked( wxCommandEvent& event [[maybe_unused]]
         return;
 
     m_outputFileName->SetValue( dlg.GetPath() );
-
 }
 
 void DIALOG_EXPORT_2581::onCompressCheck( wxCommandEvent& event [[maybe_unused]] )
@@ -179,23 +175,21 @@ void DIALOG_EXPORT_2581::onOKClick( wxCommandEvent& event [[maybe_unused]] )
 
     if( pcbFileName.GetName().empty() )
     {
-        reporter.Report( _( "The board must be saved before generating IPC-2581 file." ),
-                         RPT_SEVERITY_ERROR );
+        reporter.Report( _( "The board must be saved before generating IPC-2581 file." ), RPT_SEVERITY_ERROR );
         return;
     }
 
     if( !m_parent->IsWritable( pcbFileName ) )
     {
-        reporter.Report( wxString::Format( _( "Insufficient permissions to write file '%s'." ),
-                                           pcbFileName.GetFullPath() ),
-                         RPT_SEVERITY_ERROR );
+        reporter.Report(
+                wxString::Format( _( "Insufficient permissions to write file '%s'." ), pcbFileName.GetFullPath() ),
+                RPT_SEVERITY_ERROR );
         return;
     }
 
     m_parent->GetToolManager()->GetTool<ZONE_FILLER_TOOL>()->CheckAllZones( this );
 
-    WX_PROGRESS_REPORTER progress( this, _( "Generate IPC-2581 File" ),
-                                   PCB_IO_IPC2581::EXPORT_PHASES, PR_CAN_ABORT );
+    WX_PROGRESS_REPORTER progress( this, _( "Generate IPC-2581 File" ), PCB_IO_IPC2581::EXPORT_PHASES, PR_CAN_ABORT );
 
     if( !GenerateIpc2581File( job, m_parent->GetBoard(), &progress, &reporter ) )
         return;
@@ -257,9 +251,8 @@ bool DIALOG_EXPORT_2581::TransferDataToWindow()
         m_contentPanel->SetNetNames( prj.m_IP2581Bom.netNames == wxS( "anonymize" )
                                              ? JOB_EXPORT_PCB_FAB::NET_NAMES::ANONYMIZE
                                              : JOB_EXPORT_PCB_FAB::NET_NAMES::INCLUDE );
-        m_contentPanel->SetRefDes( prj.m_IP2581Bom.refDes == wxS( "omit" )
-                                           ? JOB_EXPORT_PCB_IPC2581::REF_DES::OMIT
-                                           : JOB_EXPORT_PCB_IPC2581::REF_DES::INCLUDE );
+        m_contentPanel->SetRefDes( prj.m_IP2581Bom.refDes == wxS( "omit" ) ? JOB_EXPORT_PCB_IPC2581::REF_DES::OMIT
+                                                                           : JOB_EXPORT_PCB_IPC2581::REF_DES::INCLUDE );
     }
     else
     {
@@ -287,7 +280,7 @@ bool DIALOG_EXPORT_2581::TransferDataToWindow()
 
 void DIALOG_EXPORT_2581::saveToProject()
 {
-    PROJECT_FILE& prj = Prj().GetProjectFile();
+    PROJECT_FILE&             prj = Prj().GetProjectFile();
     const IPC2581_BOM_FIELDS& bomFields = m_contentPanel->GetBomFields();
 
     prj.m_IP2581Bom.id = bomFields.m_internalId;
@@ -299,9 +292,10 @@ void DIALOG_EXPORT_2581::saveToProject()
     prj.m_IP2581Bom.mode = IPC2581::ModeToken( m_contentPanel->GetDataSet() );
     prj.m_IP2581Bom.sections = m_contentPanel->GetSectionKey();
     prj.m_IP2581Bom.netNames = m_contentPanel->GetNetNames() == JOB_EXPORT_PCB_FAB::NET_NAMES::ANONYMIZE
-                                       ? wxS( "anonymize" ) : wxS( "include" );
-    prj.m_IP2581Bom.refDes = m_contentPanel->GetRefDes() == JOB_EXPORT_PCB_IPC2581::REF_DES::OMIT
-                                     ? wxS( "omit" ) : wxS( "include" );
+                                       ? wxS( "anonymize" )
+                                       : wxS( "include" );
+    prj.m_IP2581Bom.refDes =
+            m_contentPanel->GetRefDes() == JOB_EXPORT_PCB_IPC2581::REF_DES::OMIT ? wxS( "omit" ) : wxS( "include" );
 }
 
 
@@ -320,9 +314,9 @@ bool DIALOG_EXPORT_2581::TransferDataFromWindow()
         m_job->m_bomRev = bomFields.m_revision;
 
         m_job->m_version = GetVersion() == 'B' ? JOB_EXPORT_PCB_IPC2581::IPC2581_VERSION::B
-											   : JOB_EXPORT_PCB_IPC2581::IPC2581_VERSION::C;
-        m_job->m_units = GetUnitsString() == wxT( "mm" ) ? JOB_EXPORT_PCB_FAB::UNITS::MM
-                                                        : JOB_EXPORT_PCB_FAB::UNITS::INCH;
+                                               : JOB_EXPORT_PCB_IPC2581::IPC2581_VERSION::C;
+        m_job->m_units =
+                GetUnitsString() == wxT( "mm" ) ? JOB_EXPORT_PCB_FAB::UNITS::MM : JOB_EXPORT_PCB_FAB::UNITS::INCH;
         m_job->m_precision = m_precision->GetValue();
         m_job->m_compress = GetCompress();
         m_job->m_dataSet = m_contentPanel->GetDataSet();

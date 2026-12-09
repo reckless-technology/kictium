@@ -37,10 +37,7 @@ public:
 
     FIELDS_GRID_TABLE* GetFieldsGridTable() { return m_fields; }
 
-    void SetLabelList( std::list<std::unique_ptr<SCH_LABEL_BASE>>* aLabelList )
-    {
-        m_labelList = aLabelList;
-    }
+    void SetLabelList( std::list<std::unique_ptr<SCH_LABEL_BASE>>* aLabelList ) { m_labelList = aLabelList; }
 
 private:
     /**
@@ -51,7 +48,7 @@ private:
     void OnCBValueCharHook( wxKeyEvent& aEvent ) override;
     void OnFormattingHelp( wxHyperlinkEvent& aEvent ) override;
 
-    void onSpinButton( wxCommandEvent &aEvent );
+    void onSpinButton( wxCommandEvent& aEvent );
 
     // event handlers
     void OnAddField( wxCommandEvent& event ) override;
@@ -66,25 +63,25 @@ private:
     bool TransferDataFromWindow() override;
 
 private:
-    SCH_EDIT_FRAME*       m_Parent;
-    int                   m_delayedFocusRow;
-    int                   m_delayedFocusColumn;
+    SCH_EDIT_FRAME* m_Parent;
+    int             m_delayedFocusRow;
+    int             m_delayedFocusColumn;
 
     SCH_LABEL_BASE*       m_currentLabel;
     wxTextEntry*          m_activeTextEntry;
     SCH_NETNAME_VALIDATOR m_netNameValidator;
 
-    FIELDS_GRID_TABLE*    m_fields;
-    std::bitset<64>       m_shownColumns;
+    FIELDS_GRID_TABLE* m_fields;
+    std::bitset<64>    m_shownColumns;
 
-    UNIT_BINDER           m_textSize;
+    UNIT_BINDER m_textSize;
 
-    HTML_MESSAGE_BOX*     m_helpWindow;
-    wxArrayString         m_existingLabelArray;
+    HTML_MESSAGE_BOX* m_helpWindow;
+    wxArrayString     m_existingLabelArray;
     // To store the previous value of the text typed in label combo
-    wxString              m_previousLabelText;
+    wxString m_previousLabelText;
 
     std::list<std::unique_ptr<SCH_LABEL_BASE>>* m_labelList;
 
-    bool m_multilineAllowed;    // set to true when a multine set of labels is in edit
+    bool m_multilineAllowed; // set to true when a multine set of labels is in edit
 };

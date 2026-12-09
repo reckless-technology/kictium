@@ -158,16 +158,15 @@ std::vector<SHAPE*> SCH_RULE_AREA::MakeEffectiveShapes( bool aEdgeOnly ) const
 
         break;
 
-    default:
-        return SCH_SHAPE::MakeEffectiveShapes( aEdgeOnly );
+    default: return SCH_SHAPE::MakeEffectiveShapes( aEdgeOnly );
     }
 
     return effectiveShapes;
 }
 
 
-void SCH_RULE_AREA::Plot( PLOTTER* aPlotter, bool aBackground, const SCH_PLOT_OPTS& aPlotOpts,
-                          int aUnit, int aBodyStyle, const VECTOR2I& aOffset, bool aDimmed )
+void SCH_RULE_AREA::Plot( PLOTTER* aPlotter, bool aBackground, const SCH_PLOT_OPTS& aPlotOpts, int aUnit,
+                          int aBodyStyle, const VECTOR2I& aOffset, bool aDimmed )
 {
     if( IsPrivate() )
         return;
@@ -204,19 +203,13 @@ void SCH_RULE_AREA::Plot( PLOTTER* aPlotter, bool aBackground, const SCH_PLOT_OP
 
         switch( m_fill )
         {
-        case FILL_T::FILLED_SHAPE:
-            return;
+        case FILL_T::FILLED_SHAPE: return;
 
-        case FILL_T::FILLED_WITH_COLOR:
-            color = GetFillColor();
-            break;
+        case FILL_T::FILLED_WITH_COLOR: color = GetFillColor(); break;
 
-        case FILL_T::FILLED_WITH_BG_BODYCOLOR:
-            color = renderSettings->GetLayerColor( LAYER_DEVICE_BACKGROUND );
-            break;
+        case FILL_T::FILLED_WITH_BG_BODYCOLOR: color = renderSettings->GetLayerColor( LAYER_DEVICE_BACKGROUND ); break;
 
-        default:
-            return;
+        default: return;
         }
 
         pen_size = 0;
@@ -260,7 +253,8 @@ void SCH_RULE_AREA::Plot( PLOTTER* aPlotter, bool aBackground, const SCH_PLOT_OP
 }
 
 
-wxString SCH_RULE_AREA::GetItemDescription( UNITS_PROVIDER* aUnitsProvider [[maybe_unused]], bool aFull [[maybe_unused]] ) const
+wxString SCH_RULE_AREA::GetItemDescription( UNITS_PROVIDER* aUnitsProvider [[maybe_unused]],
+                                            bool            aFull [[maybe_unused]] ) const
 {
     return _( "Schematic rule area" );
 }
@@ -283,9 +277,9 @@ bool SCH_RULE_AREA_VARIANT::HasDifferentials( const SCH_RULE_AREA& aRuleArea ) c
 
 void SCH_RULE_AREA::swapData( SCH_ITEM* aItem )
 {
-    wxCHECK_RET( aItem->Type() == SCH_RULE_AREA_T,
-                 wxString::Format( wxT( "SCH_RULE_AREA object cannot swap data with %s object." ),
-                                   aItem->GetClass() ) );
+    wxCHECK_RET(
+            aItem->Type() == SCH_RULE_AREA_T,
+            wxString::Format( wxT( "SCH_RULE_AREA object cannot swap data with %s object." ), aItem->GetClass() ) );
 
     SCH_SHAPE::swapData( aItem );
 
@@ -318,7 +312,7 @@ const SCH_RULE_AREA_INSTANCE* SCH_RULE_AREA::getInstance( const KIID_PATH& aPath
 
 
 bool SCH_RULE_AREA::getVariantAttribute( const SCH_SHEET_PATH* aInstance, const wxString& aVariantName,
-                                         bool SCH_RULE_AREA::*aBase, bool SCH_RULE_AREA_VARIANT::*aOverride ) const
+                                         bool SCH_RULE_AREA::* aBase, bool SCH_RULE_AREA_VARIANT::* aOverride ) const
 {
     if( aInstance && !aVariantName.IsEmpty() )
     {
@@ -334,7 +328,7 @@ bool SCH_RULE_AREA::getVariantAttribute( const SCH_SHEET_PATH* aInstance, const 
 
 
 void SCH_RULE_AREA::setVariantAttribute( bool aValue, const SCH_SHEET_PATH* aInstance, const wxString& aVariantName,
-                                         bool SCH_RULE_AREA::*aBase, bool SCH_RULE_AREA_VARIANT::*aOverride )
+                                         bool SCH_RULE_AREA::* aBase, bool SCH_RULE_AREA_VARIANT::* aOverride )
 {
     if( !aInstance || aVariantName.IsEmpty() )
     {
@@ -527,8 +521,7 @@ void SCH_RULE_AREA::RefreshContainedItemsAndDirectives( SCH_SCREEN* screen )
         if( areaItem->IsType( { SCH_ITEM_LOCATE_WIRE_T, SCH_ITEM_LOCATE_BUS_T } ) )
         {
             SCH_LINE*     lineItem = static_cast<SCH_LINE*>( areaItem );
-            SHAPE_SEGMENT lineSeg( lineItem->GetStartPoint(), lineItem->GetEndPoint(),
-                                   lineItem->GetLineWidth() );
+            SHAPE_SEGMENT lineSeg( lineItem->GetStartPoint(), lineItem->GetEndPoint(), lineItem->GetLineWidth() );
 
             if( GetPolyShape().Collide( &lineSeg ) )
                 addContainedItem( areaItem );
@@ -679,14 +672,14 @@ void SCH_RULE_AREA::GetMsgPanelInfo( EDA_DRAW_FRAME* aFrame, std::vector<MSG_PAN
 {
     aList.emplace_back( _( "Rule Area" ), wxEmptyString );
 
-    wxString msg = wxString::Format( wxS( "%d" ),
-                                     GetPolyShape().IsEmpty() ? 0 : GetPolyShape().Outline( 0 ).PointCount() );
+    wxString msg =
+            wxString::Format( wxS( "%d" ), GetPolyShape().IsEmpty() ? 0 : GetPolyShape().Outline( 0 ).PointCount() );
     aList.emplace_back( _( "Points" ), msg );
 
     m_stroke.GetMsgPanelInfo( aFrame, aList );
 
     const std::vector<std::pair<wxString, SCH_ITEM*>> netclasses = SCH_RULE_AREA::GetResolvedNetclasses( nullptr );
-    wxString resolvedNetclass = _( "<None>" );
+    wxString                                          resolvedNetclass = _( "<None>" );
 
     if( netclasses.size() > 0 )
         resolvedNetclass = netclasses[0].first;
@@ -741,19 +734,22 @@ static struct SCH_RULE_AREA_DESC
         const wxString groupAttributes = _HKI( "Attributes" );
 
         propMgr.AddProperty( new PROPERTY<SCH_RULE_AREA, bool>( _HKI( "Exclude From Board" ),
-                    &SCH_RULE_AREA::SetExcludedFromBoardProp, &SCH_RULE_AREA::GetExcludedFromBoardProp ),
-                    groupAttributes );
+                                                                &SCH_RULE_AREA::SetExcludedFromBoardProp,
+                                                                &SCH_RULE_AREA::GetExcludedFromBoardProp ),
+                             groupAttributes );
 
         propMgr.AddProperty( new PROPERTY<SCH_RULE_AREA, bool>( _HKI( "Exclude From Simulation" ),
-                    &SCH_RULE_AREA::SetExcludedFromSimProp, &SCH_RULE_AREA::GetExcludedFromSimProp ),
-                    groupAttributes );
+                                                                &SCH_RULE_AREA::SetExcludedFromSimProp,
+                                                                &SCH_RULE_AREA::GetExcludedFromSimProp ),
+                             groupAttributes );
 
         propMgr.AddProperty( new PROPERTY<SCH_RULE_AREA, bool>( _HKI( "Exclude From Bill of Materials" ),
-                    &SCH_RULE_AREA::SetExcludedFromBOMProp, &SCH_RULE_AREA::GetExcludedFromBOMProp ),
-                    groupAttributes );
+                                                                &SCH_RULE_AREA::SetExcludedFromBOMProp,
+                                                                &SCH_RULE_AREA::GetExcludedFromBOMProp ),
+                             groupAttributes );
 
-        propMgr.AddProperty( new PROPERTY<SCH_RULE_AREA, bool>( _HKI( "Do not Populate" ),
-                    &SCH_RULE_AREA::SetDNPProp, &SCH_RULE_AREA::GetDNPProp ),
-                    groupAttributes );
+        propMgr.AddProperty( new PROPERTY<SCH_RULE_AREA, bool>( _HKI( "Do not Populate" ), &SCH_RULE_AREA::SetDNPProp,
+                                                                &SCH_RULE_AREA::GetDNPProp ),
+                             groupAttributes );
     }
 } _SCH_RULE_AREA_DESC;

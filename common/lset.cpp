@@ -19,26 +19,26 @@
  */
 
 #include <algorithm>
-#include <bitset>                             // for bitset, __bitset<>::ref...
+#include <bitset> // for bitset, __bitset<>::ref...
 #include <cassert>
 #include <cstdarg>
-#include <iostream>                           // for string, endl, basic_ost...
-#include <cstddef>                            // for size_t
+#include <iostream> // for string, endl, basic_ost...
+#include <cstddef>  // for size_t
 #include <map>
 
 #include <core/arraydim.h>
-#include <layer_ids.h>                        // for PCB_LAYER_ID
+#include <layer_ids.h> // for PCB_LAYER_ID
 #include <layer_range.h>
 #include <lseq.h>
-#include <macros.h>                           // for arrayDim
-#include <wx/debug.h>                         // for wxASSERT, wxASSERT_MSG
+#include <macros.h>   // for arrayDim
+#include <wx/debug.h> // for wxASSERT, wxASSERT_MSG
 #include <wx/string.h>
 
 #include <lset.h>
 
 
 LSET::LSET( std::initializer_list<PCB_LAYER_ID> aList ) :
-    LSET()
+        LSET()
 {
     for( PCB_LAYER_ID layer : aList )
     {
@@ -48,7 +48,7 @@ LSET::LSET( std::initializer_list<PCB_LAYER_ID> aList ) :
 }
 
 LSET::LSET( const std::vector<PCB_LAYER_ID>& aList ) :
-    LSET()
+        LSET()
 {
     for( PCB_LAYER_ID layer : aList )
     {
@@ -59,7 +59,7 @@ LSET::LSET( const std::vector<PCB_LAYER_ID>& aList ) :
 
 
 LSET::LSET( const LSEQ& aSeq ) :
-    LSET()
+        LSET()
 {
     for( PCB_LAYER_ID layer : aSeq )
     {
@@ -95,12 +95,12 @@ int LSET::LayerCount( PCB_LAYER_ID aStart, PCB_LAYER_ID aEnd, int aCopperLayerCo
 
     if( aStart == F_Cu )
     {
-        if ( aEnd == B_Cu )
+        if( aEnd == B_Cu )
             return aCopperLayerCount;
         else
             return ( end - start ) / 2 - 1;
     }
-    else if ( aEnd == B_Cu )
+    else if( aEnd == B_Cu )
     {
         // Add 1 for the B_Cu layer
         return aCopperLayerCount - start / 2 + 1;
@@ -113,28 +113,12 @@ int LSET::LayerCount( PCB_LAYER_ID aStart, PCB_LAYER_ID aEnd, int aCopperLayerCo
 int LSET::NameToLayer( wxString& aName )
 {
     std::map<wxString, PCB_LAYER_ID> layerMap = {
-        { "F.Cu", F_Cu },
-        { "B.Cu", B_Cu },
-        { "F.Adhes", F_Adhes },
-        { "B.Adhes", B_Adhes },
-        { "F.Paste", F_Paste },
-        { "B.Paste", B_Paste },
-        { "F.SilkS", F_SilkS },
-        { "B.SilkS", B_SilkS },
-        { "F.Mask", F_Mask },
-        { "B.Mask", B_Mask },
-        { "Dwgs.User", Dwgs_User },
-        { "Cmts.User", Cmts_User },
-        { "Eco1.User", Eco1_User },
-        { "Eco2.User", Eco2_User },
-        { "Edge.Cuts", Edge_Cuts },
-        { "Margin", Margin },
-        { "F.CrtYd", F_CrtYd },
-        { "B.CrtYd", B_CrtYd },
-        { "F.Fab", F_Fab },
-        { "B.Fab", B_Fab },
-        { "Rescue", Rescue },
-        { "B.Cu", B_Cu },
+        { "F.Cu", F_Cu },           { "B.Cu", B_Cu },           { "F.Adhes", F_Adhes },     { "B.Adhes", B_Adhes },
+        { "F.Paste", F_Paste },     { "B.Paste", B_Paste },     { "F.SilkS", F_SilkS },     { "B.SilkS", B_SilkS },
+        { "F.Mask", F_Mask },       { "B.Mask", B_Mask },       { "Dwgs.User", Dwgs_User }, { "Cmts.User", Cmts_User },
+        { "Eco1.User", Eco1_User }, { "Eco2.User", Eco2_User }, { "Edge.Cuts", Edge_Cuts }, { "Margin", Margin },
+        { "F.CrtYd", F_CrtYd },     { "B.CrtYd", B_CrtYd },     { "F.Fab", F_Fab },         { "B.Fab", B_Fab },
+        { "Rescue", Rescue },       { "B.Cu", B_Cu },
     };
 
     if( auto it = layerMap.find( aName ); it != layerMap.end() )
@@ -150,7 +134,7 @@ int LSET::NameToLayer( wxString& aName )
 
     if( aName.StartsWith( "In" ) )
     {
-        long offset;
+        long     offset;
         wxString str_num = aName.Mid( 2 );
         str_num.RemoveLast( 3 ); // Removes .Cu
 
@@ -188,35 +172,35 @@ wxString LSET::Name( PCB_LAYER_ID aLayerId )
     // using a switch to explicitly show the mapping more clearly
     switch( aLayerId )
     {
-    case F_Cu:              txt = wxT( "F.Cu" );            break;
-    case B_Cu:              txt = wxT( "B.Cu" );            break;
+    case F_Cu: txt = wxT( "F.Cu" ); break;
+    case B_Cu: txt = wxT( "B.Cu" ); break;
 
     // Technicals
-    case B_Adhes:           txt = wxT( "B.Adhes" );         break;
-    case F_Adhes:           txt = wxT( "F.Adhes" );         break;
-    case B_Paste:           txt = wxT( "B.Paste" );         break;
-    case F_Paste:           txt = wxT( "F.Paste" );         break;
-    case B_SilkS:           txt = wxT( "B.SilkS" );         break;
-    case F_SilkS:           txt = wxT( "F.SilkS" );         break;
-    case B_Mask:            txt = wxT( "B.Mask" );          break;
-    case F_Mask:            txt = wxT( "F.Mask" );          break;
+    case B_Adhes: txt = wxT( "B.Adhes" ); break;
+    case F_Adhes: txt = wxT( "F.Adhes" ); break;
+    case B_Paste: txt = wxT( "B.Paste" ); break;
+    case F_Paste: txt = wxT( "F.Paste" ); break;
+    case B_SilkS: txt = wxT( "B.SilkS" ); break;
+    case F_SilkS: txt = wxT( "F.SilkS" ); break;
+    case B_Mask: txt = wxT( "B.Mask" ); break;
+    case F_Mask: txt = wxT( "F.Mask" ); break;
 
     // Users
-    case Dwgs_User:         txt = wxT( "Dwgs.User" );       break;
-    case Cmts_User:         txt = wxT( "Cmts.User" );       break;
-    case Eco1_User:         txt = wxT( "Eco1.User" );       break;
-    case Eco2_User:         txt = wxT( "Eco2.User" );       break;
-    case Edge_Cuts:         txt = wxT( "Edge.Cuts" );       break;
-    case Margin:            txt = wxT( "Margin" );          break;
+    case Dwgs_User: txt = wxT( "Dwgs.User" ); break;
+    case Cmts_User: txt = wxT( "Cmts.User" ); break;
+    case Eco1_User: txt = wxT( "Eco1.User" ); break;
+    case Eco2_User: txt = wxT( "Eco2.User" ); break;
+    case Edge_Cuts: txt = wxT( "Edge.Cuts" ); break;
+    case Margin: txt = wxT( "Margin" ); break;
 
     // Footprint
-    case F_CrtYd:           txt = wxT( "F.CrtYd" );         break;
-    case B_CrtYd:           txt = wxT( "B.CrtYd" );         break;
-    case F_Fab:             txt = wxT( "F.Fab" );           break;
-    case B_Fab:             txt = wxT( "B.Fab" );           break;
+    case F_CrtYd: txt = wxT( "F.CrtYd" ); break;
+    case B_CrtYd: txt = wxT( "B.CrtYd" ); break;
+    case F_Fab: txt = wxT( "F.Fab" ); break;
+    case B_Fab: txt = wxT( "B.Fab" ); break;
 
     // Rescue
-    case Rescue:            txt = wxT( "Rescue" );          break;
+    case Rescue: txt = wxT( "Rescue" ); break;
 
     default:
         if( aLayerId < 0 )
@@ -275,26 +259,8 @@ LSEQ LSET::TechAndUserUIOrder() const
 
     ret.reserve( 32 );
 
-    ret = Seq( {
-        F_Adhes,
-        B_Adhes,
-        F_Paste,
-        B_Paste,
-        F_SilkS,
-        B_SilkS,
-        F_Mask,
-        B_Mask,
-        Dwgs_User,
-        Cmts_User,
-        Eco1_User,
-        Eco2_User,
-        Edge_Cuts,
-        Margin,
-        F_CrtYd,
-        B_CrtYd,
-        F_Fab,
-        B_Fab
-    } );
+    ret = Seq( { F_Adhes, B_Adhes, F_Paste, B_Paste, F_SilkS, B_SilkS, F_Mask, B_Mask, Dwgs_User, Cmts_User, Eco1_User,
+                 Eco2_User, Edge_Cuts, Margin, F_CrtYd, B_CrtYd, F_Fab, B_Fab } );
 
     for( auto it = non_copper_layers_begin(); it != non_copper_layers_end(); ++it )
     {
@@ -322,7 +288,7 @@ LSEQ LSET::Seq( const LSEQ& aSequence ) const
 
 LSEQ LSET::Seq() const
 {
-    LSEQ    ret;
+    LSEQ ret;
 
     ret.reserve( size() );
 
@@ -338,31 +304,24 @@ LSEQ LSET::Seq() const
 
 LSEQ LSET::SeqStackupTop2Bottom( PCB_LAYER_ID aSelectedLayer ) const
 {
-    LSEQ base_sequence = Seq( {
-        Edge_Cuts,
-        Margin,
-        Dwgs_User,
-        Cmts_User,
-        Eco1_User,
-        Eco2_User
-    } );
+    LSEQ base_sequence = Seq( { Edge_Cuts, Margin, Dwgs_User, Cmts_User, Eco1_User, Eco2_User } );
 
     LSEQ top_tech_sequence = Seq( {
-        F_Fab,
-        F_SilkS,
-        F_Paste,
-        F_Adhes,
-        F_Mask,
-        F_CrtYd,
+            F_Fab,
+            F_SilkS,
+            F_Paste,
+            F_Adhes,
+            F_Mask,
+            F_CrtYd,
     } );
 
     LSEQ bottom_tech_sequence = Seq( {
-        B_CrtYd,
-        B_Mask,
-        B_Adhes,
-        B_Paste,
-        B_SilkS,
-        B_Fab,
+            B_CrtYd,
+            B_Mask,
+            B_Adhes,
+            B_Paste,
+            B_SilkS,
+            B_Fab,
     } );
 
 
@@ -379,8 +338,7 @@ LSEQ LSET::SeqStackupTop2Bottom( PCB_LAYER_ID aSelectedLayer ) const
     for( auto it = copper_layers_begin(); it != copper_layers_end(); ++it )
         seq.push_back( *it );
 
-    std::copy( bottom_tech_sequence.begin(), bottom_tech_sequence.end(),
-               std::back_inserter( seq ) );
+    std::copy( bottom_tech_sequence.begin(), bottom_tech_sequence.end(), std::back_inserter( seq ) );
 
     if( aSelectedLayer != UNDEFINED_LAYER )
     {
@@ -403,40 +361,39 @@ LSEQ LSET::SeqStackupForPlotting() const
     // Note that the bottom technical layers are flipped so that when plotting a bottom-side view,
     // they appear in the correct sequence.
     LSEQ bottom_tech_sequence = Seq( {
-        B_Cu,
-        B_Mask,
-        B_Paste,
-        B_SilkS,
-        B_Adhes,
-        B_CrtYd,
-        B_Fab,
+            B_Cu,
+            B_Mask,
+            B_Paste,
+            B_SilkS,
+            B_Adhes,
+            B_CrtYd,
+            B_Fab,
     } );
 
     // Copper layers go here
 
     LSEQ top_tech_sequence = Seq( {
-        F_Mask,
-        F_Paste,
-        F_SilkS,
-        F_Adhes,
-        F_CrtYd,
-        F_Fab,
+            F_Mask,
+            F_Paste,
+            F_SilkS,
+            F_Adhes,
+            F_CrtYd,
+            F_Fab,
     } );
 
     LSEQ user_sequence = Seq( {
-        Dwgs_User,
-        Cmts_User,
-        Eco1_User,
-        Eco2_User,
+            Dwgs_User,
+            Cmts_User,
+            Eco1_User,
+            Eco2_User,
     } );
 
     // User layers go here
 
     LSEQ base_sequence = Seq( {
-        Margin,
-        Edge_Cuts,
+            Margin,
+            Edge_Cuts,
     } );
-
 
 
     LSEQ seq = Seq( bottom_tech_sequence );
@@ -485,22 +442,10 @@ LSET& LSET::FlipStandardLayers( int aCopperLayersCount )
     reset();
 
     // Mapping for Copper and Non-Copper layers
-    const std::map<PCB_LAYER_ID, PCB_LAYER_ID> flip_map =
-    {
-        {F_Cu, B_Cu},
-        {B_Cu, F_Cu},
-        {F_SilkS, B_SilkS},
-        {B_SilkS, F_SilkS},
-        {F_Adhes, B_Adhes},
-        {B_Adhes, F_Adhes},
-        {F_Mask, B_Mask},
-        {B_Mask, F_Mask},
-        {F_Paste, B_Paste},
-        {B_Paste, F_Paste},
-        {F_CrtYd, B_CrtYd},
-        {B_CrtYd, F_CrtYd},
-        {F_Fab, B_Fab},
-        {B_Fab, F_Fab}
+    const std::map<PCB_LAYER_ID, PCB_LAYER_ID> flip_map = {
+        { F_Cu, B_Cu },       { B_Cu, F_Cu },       { F_SilkS, B_SilkS }, { B_SilkS, F_SilkS }, { F_Adhes, B_Adhes },
+        { B_Adhes, F_Adhes }, { F_Mask, B_Mask },   { B_Mask, F_Mask },   { F_Paste, B_Paste }, { B_Paste, F_Paste },
+        { F_CrtYd, B_CrtYd }, { B_CrtYd, F_CrtYd }, { F_Fab, B_Fab },     { B_Fab, F_Fab }
     };
 
     for( const auto& pair : flip_map )
@@ -544,13 +489,13 @@ PCB_LAYER_ID LSET::ExtractLayer() const
     else if( set_count > 1 )
         return UNDEFINED_LAYER;
 
-    for( unsigned i=0; i < size(); ++i )
+    for( unsigned i = 0; i < size(); ++i )
     {
         if( test( i ) )
             return PCB_LAYER_ID( i );
     }
 
-    wxASSERT( 0 );  // set_count was verified as 1 above, what did you break?
+    wxASSERT( 0 ); // set_count was verified as 1 above, what did you break?
 
     return UNDEFINED_LAYER;
 }
@@ -572,11 +517,9 @@ const LSET& LSET::BackAssembly()
 
 const LSET& LSET::InternalCuMask()
 {
-    static LSET saved( { In1_Cu,  In2_Cu,  In3_Cu,  In4_Cu,  In5_Cu,  In6_Cu,
-                         In7_Cu,  In8_Cu,  In9_Cu,  In10_Cu, In11_Cu, In12_Cu,
-                         In13_Cu, In14_Cu, In15_Cu, In16_Cu, In17_Cu, In18_Cu,
-                         In19_Cu, In20_Cu, In21_Cu, In22_Cu, In23_Cu, In24_Cu,
-                         In25_Cu, In26_Cu, In27_Cu, In28_Cu, In29_Cu, In30_Cu } );
+    static LSET saved( { In1_Cu,  In2_Cu,  In3_Cu,  In4_Cu,  In5_Cu,  In6_Cu,  In7_Cu,  In8_Cu,  In9_Cu,  In10_Cu,
+                         In11_Cu, In12_Cu, In13_Cu, In14_Cu, In15_Cu, In16_Cu, In17_Cu, In18_Cu, In19_Cu, In20_Cu,
+                         In21_Cu, In22_Cu, In23_Cu, In24_Cu, In25_Cu, In26_Cu, In27_Cu, In28_Cu, In29_Cu, In30_Cu } );
     return saved;
 }
 
@@ -758,7 +701,8 @@ PCB_LAYER_ID ToLAYER_ID( int aLayer )
 }
 
 
-GAL_SET::GAL_SET( const GAL_LAYER_ID* aArray, unsigned aCount ) : GAL_SET()
+GAL_SET::GAL_SET( const GAL_LAYER_ID* aArray, unsigned aCount ) :
+        GAL_SET()
 {
     for( unsigned i = 0; i < aCount; ++i )
         set( aArray[i] );
@@ -782,48 +726,17 @@ std::vector<GAL_LAYER_ID> GAL_SET::Seq() const
 GAL_SET GAL_SET::DefaultVisible()
 {
     static const GAL_LAYER_ID visible[] = {
-        LAYER_VIAS,
-        LAYER_VIA_MICROVIA,
-        LAYER_VIA_BLIND,
-        LAYER_VIA_BURIED,
-        LAYER_VIA_THROUGH,
+        LAYER_VIAS, LAYER_VIA_MICROVIA, LAYER_VIA_BLIND, LAYER_VIA_BURIED, LAYER_VIA_THROUGH,
         // LAYER_HIDDEN_TEXT,    // DEPCREATED SINCE 9.0. Invisible text hidden by default
-        LAYER_ANCHOR,
-        LAYER_RATSNEST,
-        LAYER_GRID,
-        LAYER_GRID_AXES,
-        LAYER_FOOTPRINTS_FR,
-        LAYER_FOOTPRINTS_BK,
-        LAYER_FP_TEXT,
-        LAYER_FP_VALUES,
-        LAYER_FP_REFERENCES,
-        LAYER_TRACKS,
-        LAYER_PAD_PLATEDHOLES,
-        LAYER_NON_PLATEDHOLES,
-        LAYER_PAD_HOLEWALLS,
-        LAYER_VIA_HOLES,
-        LAYER_VIA_HOLEWALLS,
-        LAYER_DRC_ERROR,
-        LAYER_DRC_WARNING,
+        LAYER_ANCHOR, LAYER_RATSNEST, LAYER_GRID, LAYER_GRID_AXES, LAYER_FOOTPRINTS_FR, LAYER_FOOTPRINTS_BK,
+        LAYER_FP_TEXT, LAYER_FP_VALUES, LAYER_FP_REFERENCES, LAYER_TRACKS, LAYER_PAD_PLATEDHOLES, LAYER_NON_PLATEDHOLES,
+        LAYER_PAD_HOLEWALLS, LAYER_VIA_HOLES, LAYER_VIA_HOLEWALLS, LAYER_DRC_ERROR, LAYER_DRC_WARNING,
         // LAYER_DRC_EXCLUSION,      // DRC exclusions hidden by default
-        LAYER_DRC_HIGHLIGHTED,
-        LAYER_DRAWINGSHEET,
-        LAYER_GP_OVERLAY,
-        LAYER_SELECT_OVERLAY,
-        LAYER_PCB_BACKGROUND,
-        LAYER_CURSOR,
-        LAYER_AUX_ITEMS,
-        LAYER_DRAW_BITMAPS,
-        LAYER_PADS,
-        LAYER_ZONES,
-        LAYER_FILLED_SHAPES,
+        LAYER_DRC_HIGHLIGHTED, LAYER_DRAWINGSHEET, LAYER_GP_OVERLAY, LAYER_SELECT_OVERLAY, LAYER_PCB_BACKGROUND,
+        LAYER_CURSOR, LAYER_AUX_ITEMS, LAYER_DRAW_BITMAPS, LAYER_PADS, LAYER_ZONES, LAYER_FILLED_SHAPES,
         LAYER_LOCKED_ITEM_SHADOW,
         // LAYER_BOARD_OUTLINE_AREA,    // currently hidden by default
-        LAYER_CONFLICTS_SHADOW,
-        LAYER_CONSTRAINT_SHADOW,
-        LAYER_POINTS,
-        LAYER_SUBGRIDS,
-        LAYER_VIA_STITCHING
+        LAYER_CONFLICTS_SHADOW, LAYER_CONSTRAINT_SHADOW, LAYER_POINTS, LAYER_SUBGRIDS, LAYER_VIA_STITCHING
     };
 
     static const GAL_SET saved( visible, arrayDim( visible ) );

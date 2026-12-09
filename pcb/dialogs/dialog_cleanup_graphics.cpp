@@ -29,8 +29,7 @@
 
 static int s_defaultTolerance = pcbIUScale.mmToIU( 2 );
 
-DIALOG_CLEANUP_GRAPHICS::DIALOG_CLEANUP_GRAPHICS( PCB_BASE_FRAME* aParent,
-                                                  bool aIsFootprintEditor ) :
+DIALOG_CLEANUP_GRAPHICS::DIALOG_CLEANUP_GRAPHICS( PCB_BASE_FRAME* aParent, bool aIsFootprintEditor ) :
         DIALOG_CLEANUP_GRAPHICS_BASE( aParent ),
         m_parentFrame( aParent ),
         m_isFootprintEditor( aIsFootprintEditor ),
@@ -55,7 +54,7 @@ DIALOG_CLEANUP_GRAPHICS::DIALOG_CLEANUP_GRAPHICS( PCB_BASE_FRAME* aParent,
         m_nettieHint->Show( false );
     }
 
-    GetSizer()->SetSizeHints(this);
+    GetSizer()->SetSizeHints( this );
     Centre();
 }
 
@@ -116,14 +115,12 @@ void DIALOG_CLEANUP_GRAPHICS::doCleanup( bool aDryRun )
     // Old model has to be refreshed, GAL normally does not keep updating it
     m_parentFrame->GetBoard()->CompileRatsnest();
 
-    cleaner.CleanupBoard( aDryRun, &m_items, m_createRectanglesOpt->GetValue(),
-                          m_deleteRedundantOpt->GetValue(), m_mergePadsOpt->GetValue(),
-                          m_fixBoardOutlines->GetValue(), m_tolerance.GetIntValue() );
+    cleaner.CleanupBoard( aDryRun, &m_items, m_createRectanglesOpt->GetValue(), m_deleteRedundantOpt->GetValue(),
+                          m_mergePadsOpt->GetValue(), m_fixBoardOutlines->GetValue(), m_tolerance.GetIntValue() );
 
     if( aDryRun )
     {
-        m_changesTreeModel->Update( std::make_shared<VECTOR_CLEANUP_ITEMS_PROVIDER>( &m_items ),
-                                    RPT_SEVERITY_ACTION );
+        m_changesTreeModel->Update( std::make_shared<VECTOR_CLEANUP_ITEMS_PROVIDER>( &m_items ), RPT_SEVERITY_ACTION );
     }
     else if( !commit.Empty() )
     {
@@ -163,5 +160,3 @@ void DIALOG_CLEANUP_GRAPHICS::OnLeftDClickItem( wxMouseEvent& event )
             Show( false );
     }
 }
-
-

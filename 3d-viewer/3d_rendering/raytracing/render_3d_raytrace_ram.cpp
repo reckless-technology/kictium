@@ -25,8 +25,8 @@
 
 RENDER_3D_RAYTRACE_RAM::RENDER_3D_RAYTRACE_RAM( BOARD_ADAPTER& aAdapter, CAMERA& aCamera ) :
         RENDER_3D_RAYTRACE_BASE( aAdapter, aCamera ),
-    m_outputBuffer( nullptr ),
-    m_pboDataSize( 0 )
+        m_outputBuffer( nullptr ),
+        m_pboDataSize( 0 )
 {
 }
 

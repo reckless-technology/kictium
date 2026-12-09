@@ -46,32 +46,28 @@ namespace GEOM_TEST
  *  -------> x
  *  Q3 | Q4
  */
-enum class QUADRANT {
-    Q1, Q2, Q3, Q4
+enum class QUADRANT
+{
+    Q1,
+    Q2,
+    Q3,
+    Q4
 };
 
 /**
  * Check value in Quadrant 1 (x and y both >= 0)
  */
-template<typename T>
+template <typename T>
 bool IsInQuadrant( const VECTOR2<T>& aPoint, QUADRANT aQuadrant )
 {
     bool isInQuad = false;
 
     switch( aQuadrant )
     {
-        case QUADRANT::Q1:
-            isInQuad = aPoint.x >= 0 && aPoint.y >= 0;
-            break;
-        case QUADRANT::Q2:
-            isInQuad = aPoint.x <= 0 && aPoint.y >= 0;
-            break;
-        case QUADRANT::Q3:
-            isInQuad = aPoint.x <= 0 && aPoint.y <= 0;
-            break;
-        case QUADRANT::Q4:
-            isInQuad = aPoint.x >= 0 && aPoint.y <= 0;
-            break;
+    case QUADRANT::Q1: isInQuad = aPoint.x >= 0 && aPoint.y >= 0; break;
+    case QUADRANT::Q2: isInQuad = aPoint.x <= 0 && aPoint.y >= 0; break;
+    case QUADRANT::Q3: isInQuad = aPoint.x <= 0 && aPoint.y <= 0; break;
+    case QUADRANT::Q4: isInQuad = aPoint.x >= 0 && aPoint.y <= 0; break;
     }
 
     return isInQuad;
@@ -82,8 +78,7 @@ bool IsInQuadrant( const VECTOR2<T>& aPoint, QUADRANT aQuadrant )
  */
 inline bool SegmentCompletelyInQuadrant( const SEG& aSeg, QUADRANT aQuadrant )
 {
-    return IsInQuadrant( aSeg.A, aQuadrant)
-            && IsInQuadrant( aSeg.B, aQuadrant );
+    return IsInQuadrant( aSeg.A, aQuadrant ) && IsInQuadrant( aSeg.B, aQuadrant );
 }
 
 /**
@@ -91,8 +86,7 @@ inline bool SegmentCompletelyInQuadrant( const SEG& aSeg, QUADRANT aQuadrant )
  */
 inline bool SegmentEndsInQuadrant( const SEG& aSeg, QUADRANT aQuadrant )
 {
-    return IsInQuadrant( aSeg.A, aQuadrant )
-            || IsInQuadrant( aSeg.B, aQuadrant );
+    return IsInQuadrant( aSeg.A, aQuadrant ) || IsInQuadrant( aSeg.B, aQuadrant );
 }
 
 /**
@@ -101,8 +95,7 @@ inline bool SegmentEndsInQuadrant( const SEG& aSeg, QUADRANT aQuadrant )
 inline bool SegmentCompletelyWithinRadius( const SEG& aSeg, const VECTOR2I& aPt, const int aRadius )
 {
     // This is true iff both ends of the segment are within the radius
-    return ( ( aSeg.A - aPt ).EuclideanNorm() < aRadius )
-            && ( ( aSeg.B - aPt ).EuclideanNorm() < aRadius );
+    return ( ( aSeg.A - aPt ).EuclideanNorm() < aRadius ) && ( ( aSeg.B - aPt ).EuclideanNorm() < aRadius );
 }
 
 /**
@@ -122,8 +115,7 @@ bool IsPointAtDistance( const VECTOR2<T>& aPtA, const VECTOR2<T>& aPtB, T aExpDi
 
     if( !ok )
     {
-        BOOST_TEST_INFO( "Points not at expected distance: distance is " << dist << ", expected "
-                                                                         << aExpDist );
+        BOOST_TEST_INFO( "Points not at expected distance: distance is " << dist << ", expected " << aExpDist );
     }
 
     return ok;
@@ -140,8 +132,7 @@ bool IsPointAtDistance( const VECTOR2<T>& aPtA, const VECTOR2<T>& aPtB, T aExpDi
  * @return           true if predicate met
  */
 template <typename T>
-bool ArePointsNearCircle(
-        const std::vector<VECTOR2<T>>& aPoints, const VECTOR2<T>& aCentre, T aRad, T aTol )
+bool ArePointsNearCircle( const std::vector<VECTOR2<T>>& aPoints, const VECTOR2<T>& aCentre, T aRad, T aTol )
 {
     bool ok = true;
 
@@ -149,9 +140,8 @@ bool ArePointsNearCircle(
     {
         if( !IsPointAtDistance( aPoints[i], aCentre, aRad, aTol ) )
         {
-            BOOST_TEST_INFO( "Point " << i << " " << aPoints[i] << " is not within tolerance ("
-                                      << aTol << ") of radius (" << aRad << ") from centre point "
-                                      << aCentre );
+            BOOST_TEST_INFO( "Point " << i << " " << aPoints[i] << " is not within tolerance (" << aTol
+                                      << ") of radius (" << aRad << ") from centre point " << aCentre );
             ok = false;
         }
     }
@@ -168,13 +158,13 @@ bool ArePointsNearCircle(
  * @param aTolerance: the allowed deviation from PI/2 (e.g. when rounding)
  */
 
-template<typename T>
+template <typename T>
 bool ArePerpendicular( const VECTOR2<T>& a, const VECTOR2<T>& b, const EDA_ANGLE& aTolerance )
 {
     EDA_ANGLE angle = std::abs( EDA_ANGLE( a ) - EDA_ANGLE( b ) );
 
     // Normalise: angles of 3*pi/2 are also perpendicular
-    if (angle > ANGLE_180)
+    if( angle > ANGLE_180 )
         angle -= ANGLE_180;
 
     return KI_TEST::IsWithin( angle.AsRadians(), ANGLE_90.AsRadians(), aTolerance.AsRadians() );
@@ -187,7 +177,7 @@ inline SHAPE_POLY_SET FilletPolySet( SHAPE_POLY_SET& aPolySet, int aRadius, int 
 {
     SHAPE_POLY_SET filletedPolySet;
 
-    for ( int i = 0; i < aPolySet.OutlineCount(); ++i )
+    for( int i = 0; i < aPolySet.OutlineCount(); ++i )
     {
         const auto filleted = aPolySet.FilletPolygon( aRadius, aError, i );
 
@@ -207,7 +197,7 @@ inline SHAPE_POLY_SET FilletPolySet( SHAPE_POLY_SET& aPolySet, int aRadius, int 
 */
 inline bool IsOutlineValid( const SHAPE_LINE_CHAIN& aChain )
 {
-    ssize_t           prevArcIdx = -1;
+    ssize_t          prevArcIdx = -1;
     std::set<size_t> testedArcs;
 
     if( aChain.PointCount() > 0 && !aChain.IsClosed() && aChain.IsSharedPt( 0 ) )
@@ -225,8 +215,7 @@ inline bool IsOutlineValid( const SHAPE_LINE_CHAIN& aChain )
             if( prevArcIdx != arcIdx && testedArcs.count( arcIdx ) )
                 return false; // we've already seen this arc before, not contiguous
 
-            if( !aChain.Arc( arcIdx ).Collide( aChain.CPoint( i ),
-                                               SHAPE_ARC::DefaultAccuracyForPCB() ) )
+            if( !aChain.Arc( arcIdx ).Collide( aChain.CPoint( i ), SHAPE_ARC::DefaultAccuracyForPCB() ) )
             {
                 return false;
             }
@@ -256,7 +245,7 @@ inline bool IsOutlineValid( const SHAPE_LINE_CHAIN& aChain )
             if( arcIdx >= 0 )
             {
                 // new arc, test that the start point of the arc matches the point on the chain
-                VECTOR2I pointToTest = aChain.CPoint( i );
+                VECTOR2I  pointToTest = aChain.CPoint( i );
                 SHAPE_ARC currentArc = aChain.Arc( arcIdx );
 
                 if( currentArc.GetP0() != pointToTest )
@@ -319,8 +308,7 @@ inline bool IsPolySetValid( const SHAPE_POLY_SET& aSet )
  */
 inline bool SegmentsHaveSameEndPoints( const SEG& aSeg1, const SEG& aSeg2 )
 {
-    return ( aSeg1.A == aSeg2.A && aSeg1.B == aSeg2.B )
-           || ( aSeg1.A == aSeg2.B && aSeg1.B == aSeg2.A );
+    return ( aSeg1.A == aSeg2.A && aSeg1.B == aSeg2.B ) || ( aSeg1.A == aSeg2.B && aSeg1.B == aSeg2.A );
 }
 
 

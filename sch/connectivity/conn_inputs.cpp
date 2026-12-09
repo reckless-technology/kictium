@@ -88,17 +88,20 @@ bool INPUT_STORE::ExternalSourcesChanged( const SCH_SHEET_LIST& aPaths, bool aCo
     if( TEXT_EVAL::ENVIRONMENT::Current()->IsCollectingSources() )
         throw std::logic_error( "Cannot compare text sources during source collection" );
 
-    const bool checkReferences = !aContextUnchanged || std::ranges::any_of( aPaths,
-            [&]( const SCH_SHEET_PATH& path )
-            {
-                const SCH_SCREEN* screen = path.LastScreen();
+    const bool checkReferences =
+            !aContextUnchanged
+            || std::ranges::any_of( aPaths,
+                                    [&]( const SCH_SHEET_PATH& path )
+                                    {
+                                        const SCH_SCREEN* screen = path.LastScreen();
 
-                if( !screen )
-                    return false;
+                                        if( !screen )
+                                            return false;
 
-                const auto previous = m_screenRevisions.find( screen->ConnectivityId() );
-                return previous == m_screenRevisions.end() || previous->second != screen->ConnectivityRevision();
-            } );
+                                        const auto previous = m_screenRevisions.find( screen->ConnectivityId() );
+                                        return previous == m_screenRevisions.end()
+                                               || previous->second != screen->ConnectivityRevision();
+                                    } );
 
     for( const SCH_SHEET_PATH& path : aPaths )
     {
@@ -119,7 +122,7 @@ bool INPUT_STORE::ExternalSourcesChanged( const SCH_SHEET_LIST& aPaths, bool aCo
 
         for( const auto& [name, previous] : sources->environmentVariables )
         {
-            wxString value;
+            wxString   value;
             const bool found = wxGetEnv( name, &value );
 
             if( found != previous.has_value() || ( found && value != *previous ) )
@@ -149,7 +152,7 @@ bool INPUT_STORE::ExternalSourcesChanged( const SCH_SHEET_LIST& aPaths, bool aCo
 
             for( const auto& [key, value] : sources->crossReferences )
             {
-                wxString text = key.first;
+                wxString   text = key.first;
                 const bool resolved = schematic->ResolveCrossReference( &text, key.second );
 
                 if( value != TEXT_EVAL::ENVIRONMENT::CROSS_REFERENCE_VALUE{ text, resolved } )
@@ -159,10 +162,12 @@ bool INPUT_STORE::ExternalSourcesChanged( const SCH_SHEET_LIST& aPaths, bool aCo
 
         for( const auto& [file, hash] : sources->gitHashes )
         {
-            const auto& current = TEXT_EVAL::ENVIRONMENT::Current()->GitHash( file, [&]
-            {
-                return KIGIT::PROJECT_GIT_UTILS::GetCurrentHash( file, false );
-            } );
+            const auto& current = TEXT_EVAL::ENVIRONMENT::Current()->GitHash(
+                    file,
+                    [&]
+                    {
+                        return KIGIT::PROJECT_GIT_UTILS::GetCurrentHash( file, false );
+                    } );
 
             if( current != hash )
                 return true;
@@ -170,10 +175,12 @@ bool INPUT_STORE::ExternalSourcesChanged( const SCH_SHEET_LIST& aPaths, bool aCo
 
         for( const auto& [key, value] : sources->vcsValues )
         {
-            const auto& current = TEXT_EVAL::ENVIRONMENT::Current()->VcsValue( key, [&]
-            {
-                return TEXT_EVAL_VCS::ReadSource( key );
-            } );
+            const auto& current =
+                    TEXT_EVAL::ENVIRONMENT::Current()->VcsValue( key,
+                                                                 [&]
+                                                                 {
+                                                                     return TEXT_EVAL_VCS::ReadSource( key );
+                                                                 } );
 
             if( current != value )
                 return true;
@@ -193,11 +200,11 @@ const INPUT_STORE::SCREEN_CACHE::ENTRY& INPUT_STORE::Screen( const SCH_SCREEN& a
     if( stamp != m_screenRevisions.end() && stamp->second == revision )
         return *m_screens.Find( id );
 
-    const auto symbolStamp = m_symbolRevisions.find( id );
+    const auto  symbolStamp = m_symbolRevisions.find( id );
     const auto* previous = m_screens.Find( id );
-    const bool unchanged = previous && symbolStamp != m_symbolRevisions.end()
-                           && symbolStamp->second == aScreen.ConnectivitySymbolRevision();
-    const auto libraries = unchanged ? previous->value.librarySymbols : nullptr;
+    const bool  unchanged = previous && symbolStamp != m_symbolRevisions.end()
+                            && symbolStamp->second == aScreen.ConnectivitySymbolRevision();
+    const auto  libraries = unchanged ? previous->value.librarySymbols : nullptr;
     return storeScreen( aScreen, ExtractScreenFacts( aScreen, libraries, unchanged ? &previous->value : nullptr ) );
 }
 
@@ -228,7 +235,7 @@ const INPUT_STORE::SCREEN_CACHE::ENTRY& INPUT_STORE::storeScreen( const SCH_SCRE
 }
 
 const INPUT_STORE::INSTANCE_CACHE::ENTRY& INPUT_STORE::Instance( const SCH_SCREEN& aScreen, const SCH_SHEET_PATH& aPath,
-                                                                uint64_t aTextEpoch )
+                                                                 uint64_t aTextEpoch )
 {
     wxASSERT( wxThread::IsMain() );
 
@@ -247,20 +254,19 @@ const INPUT_STORE::INSTANCE_CACHE::ENTRY& INPUT_STORE::Instance( const SCH_SCREE
     const auto* previous = m_instances.Find( instance );
 
     // Wire-only edits keep instance text while the screen's symbol revision is unchanged
-    if( previous && stamp != m_instanceInputs.end()
-        && stamp->second.symbolRevision == input.symbolRevision && stamp->second.screen == input.screen
-        && stamp->second.textEpoch == input.textEpoch && stamp->second.pageOrder == input.pageOrder
-        && previous->value.ruleAreas.empty() && source.ruleAreas.empty() )
+    if( previous && stamp != m_instanceInputs.end() && stamp->second.symbolRevision == input.symbolRevision
+        && stamp->second.screen == input.screen && stamp->second.textEpoch == input.textEpoch
+        && stamp->second.pageOrder == input.pageOrder && previous->value.ruleAreas.empty() && source.ruleAreas.empty() )
     {
         stamp->second = input;
         return *previous;
     }
 
-    INSTANCE_FACTS        facts;
+    INSTANCE_FACTS                        facts;
     TEXT_EVAL::ENVIRONMENT::SOURCE_VALUES sources;
 
     {
-        INPUT_TEXT_SCOPE inputText;
+        INPUT_TEXT_SCOPE        inputText;
         TEXT_EVAL::SOURCE_SCOPE sourceScope( *TEXT_EVAL::ENVIRONMENT::Current(), sources );
         facts = ExtractInstanceFacts( source, aScreen, aPath );
     }
@@ -346,8 +352,8 @@ std::vector<FRAME_INSTANCE> INPUT_STORE::Capture( const SCH_SHEET_LIST& aPaths, 
 {
     wxASSERT( wxThread::IsMain() );
 
-    INPUT_TEXT_SCOPE inputText;
-    auto frame = CaptureHierarchy( aPaths, m_keys );
+    INPUT_TEXT_SCOPE                         inputText;
+    auto                                     frame = CaptureHierarchy( aPaths, m_keys );
     std::map<INST_ID, const SCH_SHEET_PATH*> paths;
 
     for( const SCH_SHEET_PATH& path : aPaths )
@@ -372,19 +378,19 @@ std::vector<FRAME_INSTANCE> INPUT_STORE::Capture( const SCH_SHEET_LIST& aPaths, 
         ISLAND_KEY                   key;
         const GEOMETRY_CACHE::ENTRY* geometry;
     };
-    std::vector<ISLAND_JOB> jobs;
+    std::vector<ISLAND_JOB>           jobs;
     std::set<ISLAND_KEY, ISLAND_LESS> seen;
 
     for( const FRAME_INSTANCE& item : frame )
     {
         const auto& units = m_instances.Find( item.scope.instance )->value.units;
-        ISLAND_KEY key{ item.screen, units };
+        ISLAND_KEY  key{ item.screen, units };
 
         if( !seen.insert( key ).second )
             continue;
 
         const auto& geometry = Geometry( item.screen );
-        const auto stamp = m_islandInputs.find( key );
+        const auto  stamp = m_islandInputs.find( key );
 
         if( stamp == m_islandInputs.end() || stamp->second != geometry.version )
             jobs.push_back( { std::move( key ), &geometry } );
@@ -394,10 +400,11 @@ std::vector<FRAME_INSTANCE> INPUT_STORE::Capture( const SCH_SHEET_LIST& aPaths, 
 
     try
     {
-        ParallelFor( jobs.size(), [&]( size_t i )
-        {
-            results[i] = BuildScreenIslands( jobs[i].geometry->value, jobs[i].key.second );
-        } );
+        ParallelFor( jobs.size(),
+                     [&]( size_t i )
+                     {
+                         results[i] = BuildScreenIslands( jobs[i].geometry->value, jobs[i].key.second );
+                     } );
 
         for( size_t i = 0; i < jobs.size(); ++i )
         {

@@ -52,8 +52,7 @@ DIALOG_FOOTPRINT_CHECKER::DIALOG_FOOTPRINT_CHECKER( FOOTPRINT_EDIT_FRAME* aParen
     if( m_frame->GetBoard()->GetFirstFootprint() == g_lastFootprint )
         m_checksRun = g_lastChecksRun;
 
-    SetupStandardButtons( { { wxID_OK,     _( "Run Checks" ) },
-                            { wxID_CANCEL, _( "Close" )      } } );
+    SetupStandardButtons( { { wxID_OK, _( "Run Checks" ) }, { wxID_CANCEL, _( "Close" ) } } );
 
     finishDialogSettings();
 }
@@ -94,59 +93,59 @@ void DIALOG_FOOTPRINT_CHECKER::runChecks()
     if( !footprint )
         return;
 
-    const auto errorHandler =
-            [&]( const BOARD_ITEM* aItemA, const BOARD_ITEM* aItemB, const BOARD_ITEM* aItemC,
-                 int aErrorCode, const wxString& aMsg, const VECTOR2I& aPt )
-            {
-                std::shared_ptr<DRC_ITEM> drcItem = DRC_ITEM::Create( aErrorCode );
+    const auto errorHandler = [&]( const BOARD_ITEM* aItemA, const BOARD_ITEM* aItemB, const BOARD_ITEM* aItemC,
+                                   int aErrorCode, const wxString& aMsg, const VECTOR2I& aPt )
+    {
+        std::shared_ptr<DRC_ITEM> drcItem = DRC_ITEM::Create( aErrorCode );
 
-                if( !aMsg.IsEmpty() )
-                    drcItem->SetErrorDetail( aMsg );
+        if( !aMsg.IsEmpty() )
+            drcItem->SetErrorDetail( aMsg );
 
-                drcItem->SetItems( aItemA, aItemB, aItemC );
+        drcItem->SetItems( aItemA, aItemB, aItemC );
 
-                PCB_MARKER* marker = new PCB_MARKER( drcItem, aPt );
-                board->Add( marker );
-                m_frame->GetCanvas()->GetView()->Add( marker );
-            };
+        PCB_MARKER* marker = new PCB_MARKER( drcItem, aPt );
+        board->Add( marker );
+        m_frame->GetCanvas()->GetView()->Add( marker );
+    };
 
     OUTLINE_ERROR_HANDLER outlineErrorHandler =
             [&]( const wxString& aMsg, BOARD_ITEM* aItemA, BOARD_ITEM* aItemB, const VECTOR2I& aPt )
-            {
-                if( !aItemA )        // If we only have a single item, make sure it's A
-                    std::swap( aItemA, aItemB );
+    {
+        if( !aItemA ) // If we only have a single item, make sure it's A
+            std::swap( aItemA, aItemB );
 
-                errorHandler( aItemA, aItemB, nullptr, DRCE_MALFORMED_COURTYARD, aMsg, aPt );
-            };
+        errorHandler( aItemA, aItemB, nullptr, DRCE_MALFORMED_COURTYARD, aMsg, aPt );
+    };
 
     footprint->BuildCourtyardCaches( &outlineErrorHandler );
 
-    if( !footprint->AllowMissingCourtyard()
-            && footprint->GetCourtyard( F_CrtYd ).OutlineCount() == 0
-            && footprint->GetCourtyard( B_CrtYd ).OutlineCount() == 0 )
+    if( !footprint->AllowMissingCourtyard() && footprint->GetCourtyard( F_CrtYd ).OutlineCount() == 0
+        && footprint->GetCourtyard( B_CrtYd ).OutlineCount() == 0 )
     {
         errorHandler( footprint, nullptr, nullptr, DRCE_MISSING_COURTYARD, wxEmptyString, { 0, 0 } );
     }
 
     FOOTPRINT_UTILS::CheckFootprintAttributes( *footprint,
-            [&]( const wxString& aMsg )
-            {
-                errorHandler( footprint, nullptr, nullptr, DRCE_FOOTPRINT_TYPE_MISMATCH, aMsg, { 0, 0 } );
-            } );
+                                               [&]( const wxString& aMsg )
+                                               {
+                                                   errorHandler( footprint, nullptr, nullptr,
+                                                                 DRCE_FOOTPRINT_TYPE_MISMATCH, aMsg, { 0, 0 } );
+                                               } );
 
     FOOTPRINT_UTILS::CheckPads( *footprint, *m_frame,
-            [&]( const PAD& aPad, const PAD_UTILS::PAD_CHECK_RESULT& aResult )
-            {
-                const int drcError = ConvertPadCheckToDrcCode( aResult.code );
+                                [&]( const PAD& aPad, const PAD_UTILS::PAD_CHECK_RESULT& aResult )
+                                {
+                                    const int drcError = ConvertPadCheckToDrcCode( aResult.code );
 
-                wxString detail;
-                if( !aResult.message.IsEmpty() )
-                    detail = wxString::Format( wxT( "(%s)" ), aResult.message );
+                                    wxString detail;
+                                    if( !aResult.message.IsEmpty() )
+                                        detail = wxString::Format( wxT( "(%s)" ), aResult.message );
 
-                errorHandler( &aPad, nullptr, nullptr, drcError, detail, aPad.GetPosition() );
-            } );
+                                    errorHandler( &aPad, nullptr, nullptr, drcError, detail, aPad.GetPosition() );
+                                } );
 
-    FOOTPRINT_UTILS::CheckShortingPads( *footprint,
+    FOOTPRINT_UTILS::CheckShortingPads(
+            *footprint,
             [&]( const PAD* aPadA, const PAD* aPadB, int aErrorCode, const VECTOR2I& aPosition )
             {
                 errorHandler( aPadA, aPadB, nullptr, aErrorCode, wxEmptyString, aPosition );
@@ -155,24 +154,26 @@ void DIALOG_FOOTPRINT_CHECKER::runChecks()
     if( footprint->IsNetTie() )
     {
         FOOTPRINT_UTILS::CheckNetTiePadGroups( *footprint,
-                [&]( const wxString& aMsg )
-                {
-                    errorHandler( footprint, nullptr, nullptr, DRCE_FOOTPRINT, aMsg, { 0, 0 } );
-                } );
+                                               [&]( const wxString& aMsg )
+                                               {
+                                                   errorHandler( footprint, nullptr, nullptr, DRCE_FOOTPRINT, aMsg,
+                                                                 { 0, 0 } );
+                                               } );
 
-        FOOTPRINT_UTILS::CheckNetTies( *footprint,
-                [&]( const BOARD_ITEM* aItemA, const BOARD_ITEM* aItemB, const BOARD_ITEM* aItemC,
-                     const VECTOR2I& aPt )
+        FOOTPRINT_UTILS::CheckNetTies(
+                *footprint,
+                [&]( const BOARD_ITEM* aItemA, const BOARD_ITEM* aItemB, const BOARD_ITEM* aItemC, const VECTOR2I& aPt )
                 {
                     errorHandler( aItemA, aItemB, aItemC, DRCE_SHORTING_ITEMS, wxEmptyString, aPt );
                 } );
     }
 
     FOOTPRINT_UTILS::CheckClippedSilk( *footprint,
-            [&]( BOARD_ITEM* aItemA, BOARD_ITEM* aItemB, const VECTOR2I& aPt )
-            {
-                errorHandler( aItemA, aItemB, nullptr, DRCE_SILK_MASK_CLEARANCE, wxEmptyString, aPt );
-            } );
+                                       [&]( BOARD_ITEM* aItemA, BOARD_ITEM* aItemB, const VECTOR2I& aPt )
+                                       {
+                                           errorHandler( aItemA, aItemB, nullptr, DRCE_SILK_MASK_CLEARANCE,
+                                                         wxEmptyString, aPt );
+                                       } );
 
     m_checksRun = true;
     updateData();
@@ -236,8 +237,7 @@ void DIALOG_FOOTPRINT_CHECKER::OnSelectItem( wxDataViewEvent& aEvent )
         {
             BOARD_ITEM* a = board->ResolveItem( rc_item->GetMainItemID(), true );
 
-            if( a && ( a->GetFlags() & MALFORMED_B_COURTYARD ) > 0
-                  && ( a->GetFlags() & MALFORMED_F_COURTYARD ) == 0 )
+            if( a && ( a->GetFlags() & MALFORMED_B_COURTYARD ) > 0 && ( a->GetFlags() & MALFORMED_F_COURTYARD ) == 0 )
             {
                 principalLayer = B_CrtYd;
             }
@@ -246,16 +246,16 @@ void DIALOG_FOOTPRINT_CHECKER::OnSelectItem( wxDataViewEvent& aEvent )
                 principalLayer = F_CrtYd;
             }
         }
-        else if (rc_item->GetErrorCode() == DRCE_INVALID_OUTLINE )
+        else if( rc_item->GetErrorCode() == DRCE_INVALID_OUTLINE )
         {
             principalLayer = Edge_Cuts;
         }
         else
         {
-            BOARD_ITEM*  a = board->ResolveItem( rc_item->GetMainItemID(), true );
-            BOARD_ITEM*  b = board->ResolveItem( rc_item->GetAuxItemID(), true );
-            BOARD_ITEM*  c = board->ResolveItem( rc_item->GetAuxItem2ID(), true );
-            BOARD_ITEM*  d = board->ResolveItem( rc_item->GetAuxItem3ID(), true );
+            BOARD_ITEM* a = board->ResolveItem( rc_item->GetMainItemID(), true );
+            BOARD_ITEM* b = board->ResolveItem( rc_item->GetAuxItemID(), true );
+            BOARD_ITEM* c = board->ResolveItem( rc_item->GetAuxItem2ID(), true );
+            BOARD_ITEM* d = board->ResolveItem( rc_item->GetAuxItem3ID(), true );
 
             if( a || b || c || d )
                 violationLayers = LSET::AllLayersMask();

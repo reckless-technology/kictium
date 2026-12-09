@@ -69,7 +69,7 @@ public:
 private:
     void load( const VALUES& aValues );
 
-    bool                     m_routing;
+    bool m_routing;
 
     KIGFX::GRID_SNAPPING*    m_gridSnap;
     SNAP_INFERENCE_SETTINGS* m_inference;
@@ -120,20 +120,19 @@ PANEL_SNAPPING* CreateSnappingPanel( wxWindow* aParent, SETTINGS_T* aCfg, FRAME_
                                      SNAP_INFERENCE_SETTINGS SETTINGS_T::* aInference = nullptr,
                                      MAGNETIC_SETTINGS SETTINGS_T::* aMagnetics = nullptr )
 {
-    auto valuesOf =
-            [aInference, aMagnetics]( const SETTINGS_T& aSettings )
-            {
-                PANEL_SNAPPING::VALUES values;
-                values.gridSnap = aSettings.m_Window.grid.snap;
+    auto valuesOf = [aInference, aMagnetics]( const SETTINGS_T& aSettings )
+    {
+        PANEL_SNAPPING::VALUES values;
+        values.gridSnap = aSettings.m_Window.grid.snap;
 
-                if( aInference )
-                    values.inference = aSettings.*aInference;
+        if( aInference )
+            values.inference = aSettings.*aInference;
 
-                if( aMagnetics )
-                    values.magnetics = aSettings.*aMagnetics;
+        if( aMagnetics )
+            values.magnetics = aSettings.*aMagnetics;
 
-                return values;
-            };
+        return values;
+    };
 
     return new PANEL_SNAPPING( aParent, aFrameType, &aCfg->m_Window.grid.snap,
                                aInference ? &( aCfg->*aInference ) : nullptr,
@@ -141,7 +140,7 @@ PANEL_SNAPPING* CreateSnappingPanel( wxWindow* aParent, SETTINGS_T* aCfg, FRAME_
                                [valuesOf]()
                                {
                                    SETTINGS_T defaults;
-                                   defaults.Load();     // Loading without a file gives the defaults
+                                   defaults.Load(); // Loading without a file gives the defaults
                                    return valuesOf( defaults );
                                } );
 }

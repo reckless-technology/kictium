@@ -32,8 +32,7 @@ class GBR_LAYER_BOX_SELECTOR : public LAYER_BOX_SELECTOR
 {
 public:
     GBR_LAYER_BOX_SELECTOR( wxWindow* parent, wxWindowID id, const wxPoint& pos = wxDefaultPosition,
-                            const wxSize& size = wxDefaultSize, int n = 0,
-                            const wxString choices[] = nullptr );
+                            const wxSize& size = wxDefaultSize, int n = 0, const wxString choices[] = nullptr );
 
     // Reload the Layers names and bitmaps
     void Resync() override;

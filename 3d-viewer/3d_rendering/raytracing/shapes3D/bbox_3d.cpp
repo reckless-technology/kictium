@@ -18,7 +18,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
- /**
+/**
  * @file bbox_3d.cpp
  * @brief 3D bounding box implementation.
  */
@@ -27,7 +27,7 @@
 #include "bbox_3d.h"
 #include "../ray.h"
 #include <wx/log.h>
-#include <wx/debug.h>   // For the wxASSERT
+#include <wx/debug.h> // For the wxASSERT
 
 
 BBOX_3D::BBOX_3D()
@@ -63,13 +63,13 @@ void BBOX_3D::Set( const SFVEC3F& aPoint )
 
 void BBOX_3D::Set( const SFVEC3F& aPbMin, const SFVEC3F& aPbMax )
 {
-    m_min.x =  fminf( aPbMin.x, aPbMax.x );
-    m_min.y =  fminf( aPbMin.y, aPbMax.y );
-    m_min.z =  fminf( aPbMin.z, aPbMax.z );
+    m_min.x = fminf( aPbMin.x, aPbMax.x );
+    m_min.y = fminf( aPbMin.y, aPbMax.y );
+    m_min.z = fminf( aPbMin.z, aPbMax.z );
 
-    m_max.x =  fmaxf( aPbMin.x, aPbMax.x );
-    m_max.y =  fmaxf( aPbMin.y, aPbMax.y );
-    m_max.z =  fmaxf( aPbMin.z, aPbMax.z );
+    m_max.x = fmaxf( aPbMin.x, aPbMax.x );
+    m_max.y = fmaxf( aPbMin.y, aPbMax.y );
+    m_max.z = fmaxf( aPbMin.z, aPbMax.z );
 }
 
 
@@ -83,8 +83,8 @@ void BBOX_3D::Set( const BBOX_3D& aBBox )
 
 bool BBOX_3D::IsInitialized() const
 {
-    return !( ( FLT_MAX == m_min.x ) || ( FLT_MAX == m_min.y ) || ( FLT_MAX == m_min.z )
-            || ( -FLT_MAX == m_max.x ) || ( -FLT_MAX == m_max.y ) || ( -FLT_MAX == m_max.z ) );
+    return !( ( FLT_MAX == m_min.x ) || ( FLT_MAX == m_min.y ) || ( FLT_MAX == m_min.z ) || ( -FLT_MAX == m_max.x )
+              || ( -FLT_MAX == m_max.y ) || ( -FLT_MAX == m_max.z ) );
 }
 
 
@@ -98,14 +98,14 @@ void BBOX_3D::Reset()
 void BBOX_3D::Union( const SFVEC3F& aPoint )
 {
     // get the minimum value between the added point and the existent bounding box
-    m_min.x =  fminf( m_min.x, aPoint.x );
-    m_min.y =  fminf( m_min.y, aPoint.y );
-    m_min.z =  fminf( m_min.z, aPoint.z );
+    m_min.x = fminf( m_min.x, aPoint.x );
+    m_min.y = fminf( m_min.y, aPoint.y );
+    m_min.z = fminf( m_min.z, aPoint.z );
 
     // get the maximum value between the added point and the existent bounding box
-    m_max.x =  fmaxf( m_max.x, aPoint.x );
-    m_max.y =  fmaxf( m_max.y, aPoint.y );
-    m_max.z =  fmaxf( m_max.z, aPoint.z );
+    m_max.x = fmaxf( m_max.x, aPoint.x );
+    m_max.y = fmaxf( m_max.y, aPoint.y );
+    m_max.z = fmaxf( m_max.z, aPoint.z );
 }
 
 
@@ -114,14 +114,14 @@ void BBOX_3D::Union( const BBOX_3D& aBBox )
     wxASSERT( aBBox.IsInitialized() );
 
     // get the minimum value between the added bounding box and the existent bounding box
-    m_min.x =  fmin( m_min.x, aBBox.m_min.x );
-    m_min.y =  fmin( m_min.y, aBBox.m_min.y );
-    m_min.z =  fmin( m_min.z, aBBox.m_min.z );
+    m_min.x = fmin( m_min.x, aBBox.m_min.x );
+    m_min.y = fmin( m_min.y, aBBox.m_min.y );
+    m_min.z = fmin( m_min.z, aBBox.m_min.z );
 
     // get the maximum value between the added bounding box and the existent bounding box
-    m_max.x =  fmax( m_max.x, aBBox.m_max.x );
-    m_max.y =  fmax( m_max.y, aBBox.m_max.y );
-    m_max.z =  fmax( m_max.z, aBBox.m_max.z );
+    m_max.x = fmax( m_max.x, aBBox.m_max.x );
+    m_max.y = fmax( m_max.y, aBBox.m_max.y );
+    m_max.z = fmax( m_max.z, aBBox.m_max.z );
 }
 
 
@@ -179,7 +179,7 @@ void BBOX_3D::Scale( float aScale )
 {
     wxASSERT( IsInitialized() );
 
-    SFVEC3F scaleV  = SFVEC3F( aScale, aScale, aScale );
+    SFVEC3F scaleV = SFVEC3F( aScale, aScale, aScale );
     SFVEC3F centerV = GetCenter();
 
     m_min = ( m_min - centerV ) * scaleV + centerV;
@@ -228,9 +228,8 @@ bool BBOX_3D::Inside( const SFVEC3F& aPoint ) const
 {
     wxASSERT( IsInitialized() );
 
-    return ( aPoint.x >= m_min.x ) && ( aPoint.x <= m_max.x ) &&
-           ( aPoint.y >= m_min.y ) && ( aPoint.y <= m_max.y ) &&
-           ( aPoint.z >= m_min.z ) && ( aPoint.z <= m_max.z );
+    return ( aPoint.x >= m_min.x ) && ( aPoint.x <= m_max.x ) && ( aPoint.y >= m_min.y ) && ( aPoint.y <= m_max.y )
+           && ( aPoint.z >= m_min.z ) && ( aPoint.z <= m_max.z );
 }
 
 
@@ -239,8 +238,7 @@ bool BBOX_3D::Inside( const BBOX_3D& aBBox ) const
     wxASSERT( IsInitialized() );
     wxASSERT( aBBox.IsInitialized() );
 
-    return Inside( aBBox.Min() ) &&
-           Inside( aBBox.Max() );
+    return Inside( aBBox.Min() ) && Inside( aBBox.Max() );
 }
 
 
@@ -256,7 +254,7 @@ float BBOX_3D::Volume() const
 
 SFVEC3F BBOX_3D::Offset( const SFVEC3F& p ) const
 {
-    return (p - m_min) / (m_max - m_min);
+    return ( p - m_min ) / ( m_max - m_min );
 }
 
 
@@ -266,7 +264,7 @@ bool BBOX_3D::Intersect( const RAY& aRay, float* aOutHitt0, float* aOutHitt1 ) c
     wxCHECK( aOutHitt0, false );
     wxCHECK( aOutHitt1, false );
 
-    const SFVEC3F bounds[2] = {m_min, m_max};
+    const SFVEC3F bounds[2] = { m_min, m_max };
 
     // Check for ray intersection against x and y slabs
     float       tmin = ( bounds[aRay.m_dirIsNeg[0]].x - aRay.m_Origin.x ) * aRay.m_InvDir.x;
@@ -311,5 +309,3 @@ void BBOX_3D::ApplyTransformation( glm::mat4 aTransformMatrix )
     Union( v1 );
     Union( v2 );
 }
-
-

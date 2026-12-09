@@ -28,9 +28,9 @@ class PCB_CALCULATOR_SETTINGS;
 class PANEL_VIA_SIZE : public PANEL_VIA_SIZE_BASE
 {
 public:
-    PANEL_VIA_SIZE( wxWindow* parent, wxWindowID id = wxID_ANY,
-                    const wxPoint& pos = wxDefaultPosition, const wxSize& size = wxDefaultSize,
-                    long style = wxTAB_TRAVERSAL, const wxString& name = wxEmptyString );
+    PANEL_VIA_SIZE( wxWindow* parent, wxWindowID id = wxID_ANY, const wxPoint& pos = wxDefaultPosition,
+                    const wxSize& size = wxDefaultSize, long style = wxTAB_TRAVERSAL,
+                    const wxString& name = wxEmptyString );
     ~PANEL_VIA_SIZE();
 
     // Methods from CALCULATOR_PANEL that must be overridden
@@ -66,9 +66,8 @@ public:
     /**
      * Display the results of the calculation.
      */
-    void VSDisplayValues( double aViaResistance, double aVoltageDrop, double aPowerLoss,
-                          double aEstimatedAmpacity, double aThermalResistance,
-                          double aCapacitance, double aTimeDegradation, double aInductance,
+    void VSDisplayValues( double aViaResistance, double aVoltageDrop, double aPowerLoss, double aEstimatedAmpacity,
+                          double aThermalResistance, double aCapacitance, double aTimeDegradation, double aInductance,
                           double aReactance );
 
 private:

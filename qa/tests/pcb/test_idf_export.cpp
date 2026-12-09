@@ -93,13 +93,15 @@ std::map<int, std::vector<VECTOR2D>> ReadBoardOutlineLoops( const std::filesyste
             continue;
 
         const std::string& first = tokens.front();
-        const bool         isLoopIndex =
-                std::all_of( first.begin(), first.end(), []( unsigned char c ) { return std::isdigit( c ); } );
+        const bool         isLoopIndex = std::all_of( first.begin(), first.end(),
+                                                      []( unsigned char c )
+                                                      {
+                                                  return std::isdigit( c );
+                                                      } );
 
         if( isLoopIndex )
         {
-            loops[std::stoi( first )].emplace_back( std::stod( tokens[1] ),
-                                                    std::stod( tokens[2] ) );
+            loops[std::stoi( first )].emplace_back( std::stod( tokens[1] ), std::stod( tokens[2] ) );
         }
     }
 
@@ -110,8 +112,7 @@ std::map<int, std::vector<VECTOR2D>> ReadBoardOutlineLoops( const std::filesyste
 /// Check that each expected point (board internal units) appears in @p aLoopPoints (IDF mm,
 /// Y mirrored). Coordinate checks make a mirrored or displaced cutout fail, not just a
 /// missing one.
-void CheckLoopContainsPoints( const std::vector<VECTOR2D>& aLoopPoints,
-                              const std::vector<VECTOR2I>& aExpectedIU )
+void CheckLoopContainsPoints( const std::vector<VECTOR2D>& aLoopPoints, const std::vector<VECTOR2I>& aExpectedIU )
 {
     for( const VECTOR2I& expected : aExpectedIU )
     {
@@ -121,12 +122,10 @@ void CheckLoopContainsPoints( const std::vector<VECTOR2D>& aLoopPoints,
         const bool found = std::any_of( aLoopPoints.begin(), aLoopPoints.end(),
                                         [&]( const VECTOR2D& pt )
                                         {
-                                            return std::abs( pt.x - expX ) < 1e-3
-                                                    && std::abs( pt.y - expY ) < 1e-3;
+                                            return std::abs( pt.x - expX ) < 1e-3 && std::abs( pt.y - expY ) < 1e-3;
                                         } );
 
-        BOOST_CHECK_MESSAGE( found, "Cutout corner (" << expX << ", " << expY
-                                    << ") missing from exported loop" );
+        BOOST_CHECK_MESSAGE( found, "Cutout corner (" << expX << ", " << expY << ") missing from exported loop" );
     }
 }
 
@@ -168,7 +167,7 @@ BOOST_AUTO_TEST_CASE( FootprintCutoutIsExported )
 
     JOB_EXPORT_PCB_IDF job;
     job.m_originMode = IDF_SETTINGS::COORD_ORIGIN::USER;
-    FILENAME_RESOLVER resolver;
+    FILENAME_RESOLVER  resolver;
     WX_STRING_REPORTER reporter;
 
     IDF_EXPORTER exporter( board.get(), &resolver, &job, &reporter );
@@ -192,9 +191,7 @@ BOOST_AUTO_TEST_CASE( FootprintCutoutIsExported )
     const VECTOR2I start = cutout->GetStart();
     const VECTOR2I end = cutout->GetEnd();
 
-    CheckLoopContainsPoints( loops.at( 1 ),
-                             { start, VECTOR2I( end.x, start.y ), end,
-                               VECTOR2I( start.x, end.y ) } );
+    CheckLoopContainsPoints( loops.at( 1 ), { start, VECTOR2I( end.x, start.y ), end, VECTOR2I( start.x, end.y ) } );
 }
 
 
@@ -217,7 +214,7 @@ BOOST_AUTO_TEST_CASE( RotatedPolygonCutoutIsExported )
 
     JOB_EXPORT_PCB_IDF job;
     job.m_originMode = IDF_SETTINGS::COORD_ORIGIN::USER;
-    FILENAME_RESOLVER resolver;
+    FILENAME_RESOLVER  resolver;
     WX_STRING_REPORTER reporter;
 
     IDF_EXPORTER exporter( board.get(), &resolver, &job, &reporter );
@@ -230,14 +227,13 @@ BOOST_AUTO_TEST_CASE( RotatedPolygonCutoutIsExported )
     const std::map<int, std::vector<VECTOR2D>> loops = ReadBoardOutlineLoops( emnPath );
 
     BOOST_CHECK_MESSAGE( loops.count( 0 ) == 1, "Board outline (loop 0) missing from .emn" );
-    BOOST_REQUIRE_MESSAGE( loops.count( 1 ) == 1,
-                           "Rotated polygon cutout (loop 1) missing from .emn" );
+    BOOST_REQUIRE_MESSAGE( loops.count( 1 ) == 1, "Rotated polygon cutout (loop 1) missing from .emn" );
 
     // The rotated cutout is now a POLY; its outline corners must appear in the exported loop
     PCB_SHAPE* cutout = GetCutoutShape( footprint );
     BOOST_REQUIRE( cutout->GetShape() == SHAPE_T::POLY );
 
-    std::vector<VECTOR2I> corners;
+    std::vector<VECTOR2I>   corners;
     const SHAPE_LINE_CHAIN& chain = cutout->GetPolyShape().COutline( 0 );
 
     for( int ii = 0; ii < chain.PointCount(); ++ii )

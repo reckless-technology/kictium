@@ -60,19 +60,16 @@ protected:
     std::unique_ptr<COMMIT> createCommit() override;
 
     void deleteItemsInternal( std::map<KIID, ItemDeletionStatus>& aItemsToDelete,
-                              const std::string& aClientName ) override;
+                              const std::string&                  aClientName ) override;
 
-    std::optional<EDA_ITEM*> getItemFromDocument( const DocumentSpecifier& aDocument,
-                                                   const KIID& aId ) override;
+    std::optional<EDA_ITEM*> getItemFromDocument( const DocumentSpecifier& aDocument, const KIID& aId ) override;
 
     void pushCurrentCommit( const std::string& aClientName, const wxString& aMessage ) override;
 
-    HANDLER_RESULT<types::ItemRequestStatus> handleCreateUpdateItemsInternal( bool aCreate,
-            const std::string& aClientName,
-            const types::ItemHeader &aHeader,
-            const google::protobuf::RepeatedPtrField<google::protobuf::Any>& aItems,
-            std::function<void(commands::ItemStatus, google::protobuf::Any)> aItemHandler )
-            override;
+    HANDLER_RESULT<types::ItemRequestStatus> handleCreateUpdateItemsInternal(
+            bool aCreate, const std::string& aClientName, const types::ItemHeader& aHeader,
+            const google::protobuf::RepeatedPtrField<google::protobuf::Any>&   aItems,
+            std::function<void( commands::ItemStatus, google::protobuf::Any )> aItemHandler ) override;
 
     BOARD_CONTEXT* context() const { return m_context.get(); }
 
@@ -84,8 +81,8 @@ protected:
 
     std::optional<BOARD_ITEM*> getItemById( const KIID& aId ) const;
 
-    static HANDLER_RESULT<std::unique_ptr<BOARD_ITEM>> createItemForType( KICAD_T aType,
-                                                          BOARD_ITEM_CONTAINER* aContainer );
+    static HANDLER_RESULT<std::unique_ptr<BOARD_ITEM>> createItemForType( KICAD_T               aType,
+                                                                          BOARD_ITEM_CONTAINER* aContainer );
 
     virtual BOARD_ITEM_CONTAINER* getDefaultContainer();
 
@@ -96,83 +93,73 @@ protected:
     GENERATOR_TOOL* ensureGeneratorTool() const;
 
     void regenerateGenerators( GENERATOR_TOOL* aTool, BOARD_COMMIT* aCommit,
-                               const std::vector<PCB_GENERATOR*>& aGenerators,
+                               const std::vector<PCB_GENERATOR*>&                       aGenerators,
                                std::function<void( const KIID&, commands::ItemStatus )> aResultHandler ) const;
 
-    std::vector<KICAD_T> parseRequestedItemTypes(
-            const google::protobuf::RepeatedField<int>& aTypes );
+    std::vector<KICAD_T> parseRequestedItemTypes( const google::protobuf::RepeatedField<int>& aTypes );
 
 private:
-    HANDLER_RESULT<commands::RunActionResponse> handleRunAction(
-            const HANDLER_CONTEXT<commands::RunAction>& aCtx );
+    HANDLER_RESULT<commands::RunActionResponse> handleRunAction( const HANDLER_CONTEXT<commands::RunAction>& aCtx );
 
-    HANDLER_RESULT<commands::GetItemsResponse> handleGetItemsById(
-            const HANDLER_CONTEXT<commands::GetItemsById>& aCtx );
+    HANDLER_RESULT<commands::GetItemsResponse>
+    handleGetItemsById( const HANDLER_CONTEXT<commands::GetItemsById>& aCtx );
 
-    HANDLER_RESULT<commands::SelectionResponse> handleGetSelection(
-            const HANDLER_CONTEXT<commands::GetSelection>& aCtx );
+    HANDLER_RESULT<commands::SelectionResponse>
+    handleGetSelection( const HANDLER_CONTEXT<commands::GetSelection>& aCtx );
 
-    HANDLER_RESULT<Empty> handleClearSelection(
-            const HANDLER_CONTEXT<commands::ClearSelection>& aCtx );
+    HANDLER_RESULT<Empty> handleClearSelection( const HANDLER_CONTEXT<commands::ClearSelection>& aCtx );
 
-    HANDLER_RESULT<commands::SelectionResponse> handleAddToSelection(
-            const HANDLER_CONTEXT<commands::AddToSelection>& aCtx );
+    HANDLER_RESULT<commands::SelectionResponse>
+    handleAddToSelection( const HANDLER_CONTEXT<commands::AddToSelection>& aCtx );
 
-    HANDLER_RESULT<commands::SelectionResponse> handleRemoveFromSelection(
-            const HANDLER_CONTEXT<commands::RemoveFromSelection>& aCtx );
+    HANDLER_RESULT<commands::SelectionResponse>
+    handleRemoveFromSelection( const HANDLER_CONTEXT<commands::RemoveFromSelection>& aCtx );
 
     HANDLER_RESULT<Empty> handleFocusOnItems( const HANDLER_CONTEXT<commands::FocusOnItems>& aCtx );
 
-    HANDLER_RESULT<BoardStackupResponse> handleGetStackup(
-            const HANDLER_CONTEXT<GetBoardStackup>& aCtx );
+    HANDLER_RESULT<BoardStackupResponse> handleGetStackup( const HANDLER_CONTEXT<GetBoardStackup>& aCtx );
 
-    HANDLER_RESULT<BoardEnabledLayersResponse> handleGetBoardEnabledLayers(
-            const HANDLER_CONTEXT<GetBoardEnabledLayers>& aCtx );
+    HANDLER_RESULT<BoardEnabledLayersResponse>
+    handleGetBoardEnabledLayers( const HANDLER_CONTEXT<GetBoardEnabledLayers>& aCtx );
 
-    HANDLER_RESULT<GraphicsDefaultsResponse> handleGetGraphicsDefaults(
-            const HANDLER_CONTEXT<GetGraphicsDefaults>& aCtx );
+    HANDLER_RESULT<GraphicsDefaultsResponse>
+    handleGetGraphicsDefaults( const HANDLER_CONTEXT<GetGraphicsDefaults>& aCtx );
 
-    HANDLER_RESULT<commands::GetBoundingBoxResponse> handleGetBoundingBox(
-            const HANDLER_CONTEXT<commands::GetBoundingBox>& aCtx );
+    HANDLER_RESULT<commands::GetBoundingBoxResponse>
+    handleGetBoundingBox( const HANDLER_CONTEXT<commands::GetBoundingBox>& aCtx );
 
-    HANDLER_RESULT<BoardBoundingBoxResponse> handleGetBoardBoundingBox(
-            const HANDLER_CONTEXT<GetBoardBoundingBox>& aCtx );
+    HANDLER_RESULT<BoardBoundingBoxResponse>
+    handleGetBoardBoundingBox( const HANDLER_CONTEXT<GetBoardBoundingBox>& aCtx );
 
-    HANDLER_RESULT<PadShapeAsPolygonResponse> handleGetPadShapeAsPolygon(
-            const HANDLER_CONTEXT<GetPadShapeAsPolygon>& aCtx );
+    HANDLER_RESULT<PadShapeAsPolygonResponse>
+    handleGetPadShapeAsPolygon( const HANDLER_CONTEXT<GetPadShapeAsPolygon>& aCtx );
 
-    HANDLER_RESULT<PadstackPresenceResponse> handleCheckPadstackPresenceOnLayers(
-            const HANDLER_CONTEXT<CheckPadstackPresenceOnLayers>& aCtx );
+    HANDLER_RESULT<PadstackPresenceResponse>
+    handleCheckPadstackPresenceOnLayers( const HANDLER_CONTEXT<CheckPadstackPresenceOnLayers>& aCtx );
 
-    HANDLER_RESULT<commands::ExpandTextVariablesResponse> handleExpandTextVariables(
-            const HANDLER_CONTEXT<commands::ExpandTextVariables>& aCtx );
+    HANDLER_RESULT<commands::ExpandTextVariablesResponse>
+    handleExpandTextVariables( const HANDLER_CONTEXT<commands::ExpandTextVariables>& aCtx );
 
-    HANDLER_RESULT<Empty> handleInteractiveMoveItems(
-            const HANDLER_CONTEXT<InteractiveMoveItems>& aCtx );
+    HANDLER_RESULT<Empty> handleInteractiveMoveItems( const HANDLER_CONTEXT<InteractiveMoveItems>& aCtx );
 
-    HANDLER_RESULT<FlipItemsResponse> handleFlipItems(
-            const HANDLER_CONTEXT<FlipItems>& aCtx );
+    HANDLER_RESULT<FlipItemsResponse> handleFlipItems( const HANDLER_CONTEXT<FlipItems>& aCtx );
 
-    HANDLER_RESULT<commands::SavedDocumentResponse> handleSaveDocumentToString(
-            const HANDLER_CONTEXT<commands::SaveDocumentToString>& aCtx );
+    HANDLER_RESULT<commands::SavedDocumentResponse>
+    handleSaveDocumentToString( const HANDLER_CONTEXT<commands::SaveDocumentToString>& aCtx );
 
-    HANDLER_RESULT<commands::SavedSelectionResponse> handleSaveSelectionToString(
-            const HANDLER_CONTEXT<commands::SaveSelectionToString>& aCtx );
+    HANDLER_RESULT<commands::SavedSelectionResponse>
+    handleSaveSelectionToString( const HANDLER_CONTEXT<commands::SaveSelectionToString>& aCtx );
 
-    HANDLER_RESULT<commands::CreateItemsResponse> handleParseAndCreateItemsFromString(
-            const HANDLER_CONTEXT<commands::ParseAndCreateItemsFromString>& aCtx );
+    HANDLER_RESULT<commands::CreateItemsResponse>
+    handleParseAndCreateItemsFromString( const HANDLER_CONTEXT<commands::ParseAndCreateItemsFromString>& aCtx );
 
-    HANDLER_RESULT<BoardLayers> handleGetVisibleLayers(
-            const HANDLER_CONTEXT<GetVisibleLayers>& aCtx );
+    HANDLER_RESULT<BoardLayers> handleGetVisibleLayers( const HANDLER_CONTEXT<GetVisibleLayers>& aCtx );
 
-    HANDLER_RESULT<Empty> handleSetVisibleLayers(
-            const HANDLER_CONTEXT<SetVisibleLayers>& aCtx );
+    HANDLER_RESULT<Empty> handleSetVisibleLayers( const HANDLER_CONTEXT<SetVisibleLayers>& aCtx );
 
-    HANDLER_RESULT<BoardLayerResponse> handleGetActiveLayer(
-            const HANDLER_CONTEXT<GetActiveLayer>& aCtx );
+    HANDLER_RESULT<BoardLayerResponse> handleGetActiveLayer( const HANDLER_CONTEXT<GetActiveLayer>& aCtx );
 
-    HANDLER_RESULT<Empty> handleSetActiveLayer(
-            const HANDLER_CONTEXT<SetActiveLayer>& aCtx );
+    HANDLER_RESULT<Empty> handleSetActiveLayer( const HANDLER_CONTEXT<SetActiveLayer>& aCtx );
 
     std::shared_ptr<BOARD_CONTEXT> m_context;
 };

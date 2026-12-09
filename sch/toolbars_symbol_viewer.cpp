@@ -84,29 +84,27 @@ void SYMBOL_VIEWER_FRAME::configureToolbars()
     SCH_BASE_FRAME::configureToolbars();
 
     // Toolbar widget for selecting the unit to show in the symbol viewer
-    auto unitChoiceFactory =
-            [this]( ACTION_TOOLBAR* aToolbar )
-            {
-                if( !m_unitChoice )
-                {
-                    m_unitChoice = new wxChoice( m_tbTopMain, ID_LIBVIEW_SELECT_UNIT_NUMBER,
-                                                 wxDefaultPosition, wxSize( 150, -1 ) );
-                }
+    auto unitChoiceFactory = [this]( ACTION_TOOLBAR* aToolbar )
+    {
+        if( !m_unitChoice )
+        {
+            m_unitChoice =
+                    new wxChoice( m_tbTopMain, ID_LIBVIEW_SELECT_UNIT_NUMBER, wxDefaultPosition, wxSize( 150, -1 ) );
+        }
 
-                aToolbar->Add( m_unitChoice );
-            };
+        aToolbar->Add( m_unitChoice );
+    };
 
-    auto bodyChoiceFactory =
-            [this]( ACTION_TOOLBAR* aToolbar )
-            {
-                if( !m_bodyStyleChoice )
-                {
-                    m_bodyStyleChoice = new wxChoice( m_tbTopMain, ID_LIBVIEW_SELECT_BODY_STYLE,
-                                                      wxDefaultPosition, wxSize( 150, -1 ) );
-                }
+    auto bodyChoiceFactory = [this]( ACTION_TOOLBAR* aToolbar )
+    {
+        if( !m_bodyStyleChoice )
+        {
+            m_bodyStyleChoice =
+                    new wxChoice( m_tbTopMain, ID_LIBVIEW_SELECT_BODY_STYLE, wxDefaultPosition, wxSize( 150, -1 ) );
+        }
 
-                aToolbar->Add( m_bodyStyleChoice );
-            };
+        aToolbar->Add( m_bodyStyleChoice );
+    };
 
     RegisterCustomToolbarControlFactory( ACTION_TOOLBAR_CONTROLS::unitSelector, unitChoiceFactory );
     RegisterCustomToolbarControlFactory( ACTION_TOOLBAR_CONTROLS::bodyStyleSelector, bodyChoiceFactory );
@@ -119,8 +117,8 @@ void SYMBOL_VIEWER_FRAME::ClearToolbarControl( int aId )
 
     switch( aId )
     {
-    case ID_LIBVIEW_SELECT_UNIT_NUMBER: m_unitChoice = nullptr;      break;
-    case ID_LIBVIEW_SELECT_BODY_STYLE:  m_bodyStyleChoice = nullptr; break;
+    case ID_LIBVIEW_SELECT_UNIT_NUMBER: m_unitChoice = nullptr; break;
+    case ID_LIBVIEW_SELECT_BODY_STYLE: m_bodyStyleChoice = nullptr; break;
     }
 }
 
@@ -131,7 +129,7 @@ void SYMBOL_VIEWER_FRAME::doReCreateMenuBar()
     // wxWidgets handles the OSX Application menu behind the scenes, but that means
     // we always have to start from scratch with a new wxMenuBar.
     wxMenuBar*  oldMenuBar = GetMenuBar();
-    WX_MENUBAR* menuBar    = new WX_MENUBAR();
+    WX_MENUBAR* menuBar = new WX_MENUBAR();
 
     //-- File menu -----------------------------------------------------------
     //
@@ -153,7 +151,7 @@ void SYMBOL_VIEWER_FRAME::doReCreateMenuBar()
 
     viewMenu->AppendSeparator();
     viewMenu->Add( SCH_ACTIONS::showElectricalTypes, ACTION_MENU::CHECK );
-    viewMenu->Add( SCH_ACTIONS::showPinNumbers,      ACTION_MENU::CHECK );
+    viewMenu->Add( SCH_ACTIONS::showPinNumbers, ACTION_MENU::CHECK );
 
 
     //-- Menubar -------------------------------------------------------------

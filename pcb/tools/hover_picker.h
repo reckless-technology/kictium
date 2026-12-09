@@ -47,8 +47,7 @@ public:
 
     /// The item a click would take, or null.  CollectPoint() decides, so the layer and size
     /// preferences and the Selection Filter all apply.  Highlights nothing by itself.
-    BOARD_ITEM* Pick( const VECTOR2I& aPointer, const ACCEPTS& aAccepts,
-                      const PROXIMITY& aProximity = nullptr ) const;
+    BOARD_ITEM* Pick( const VECTOR2I& aPointer, const ACCEPTS& aAccepts, const PROXIMITY& aProximity = nullptr ) const;
 
     void Brighten( BOARD_ITEM* aItem );
 

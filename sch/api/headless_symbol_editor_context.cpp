@@ -32,8 +32,7 @@
 
 HEADLESS_SYMBOL_EDITOR_CONTEXT::HEADLESS_SYMBOL_EDITOR_CONTEXT( std::unique_ptr<LIB_SYMBOL> aSymbol,
                                                                 const LIB_ID& aLibId, PROJECT* aProject,
-                                                                APP_SETTINGS_BASE* aSettings,
-                                                                KIWAY* aKiway ) :
+                                                                APP_SETTINGS_BASE* aSettings, KIWAY* aKiway ) :
         m_symbol( std::move( aSymbol ) ),
         m_screen( std::make_unique<SCH_SCREEN>() ),
         m_libId( aLibId ),

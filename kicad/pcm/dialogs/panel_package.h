@@ -43,10 +43,10 @@ struct PACKAGE_VIEW_DATA
             bitmap( nullptr ),
             state( PPS_INSTALLED ),
             pinned( false ),
-            swig_warning( false )
-    {};
+            swig_warning( false ) {};
     PACKAGE_VIEW_DATA( const PCM_INSTALLATION_ENTRY& aEntry ) :
-            package( std::move( aEntry.package ) ), bitmap( nullptr )
+            package( std::move( aEntry.package ) ),
+            bitmap( nullptr )
     {
         state = PPS_INSTALLED;
         repository_id = aEntry.repository_id;
@@ -59,18 +59,18 @@ struct PACKAGE_VIEW_DATA
 
 
 /// Callback for (un)install button
-using ActionCallback = std::function<void( const PACKAGE_VIEW_DATA& aData,
-                                           PCM_PACKAGE_ACTION aAction, const wxString& aVersion )>;
+using ActionCallback =
+        std::function<void( const PACKAGE_VIEW_DATA& aData, PCM_PACKAGE_ACTION aAction, const wxString& aVersion )>;
 
-using PinCallback = std::function<void( const wxString& aPackageId, const PCM_PACKAGE_STATE aState,
-                                        const bool aPinned )>;
+using PinCallback =
+        std::function<void( const wxString& aPackageId, const PCM_PACKAGE_STATE aState, const bool aPinned )>;
 
 
 class PANEL_PACKAGE : public PANEL_PACKAGE_BASE
 {
 public:
-    PANEL_PACKAGE( wxWindow* parent, const ActionCallback& aCallback,
-                   const PinCallback& aPinCallback, const PACKAGE_VIEW_DATA& aData );
+    PANEL_PACKAGE( wxWindow* parent, const ActionCallback& aCallback, const PinCallback& aPinCallback,
+                   const PACKAGE_VIEW_DATA& aData );
 
     /// Sets callback for OnClick action
     void SetSelectCallback( const std::function<void()>& aCallback );

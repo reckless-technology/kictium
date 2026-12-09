@@ -43,14 +43,10 @@ namespace
 const std::vector<STOCK_MENU_SOURCE>& stockSources()
 {
     static const std::vector<STOCK_MENU_SOURCE> sources = {
-        { "sch/tools/sch_selection_tool.cpp", {} },
-        { "sch/tools/sch_edit_tool.cpp", { "moveMenu", "drawMenu" } },
-        { "sch/tools/sch_align_tool.cpp", {} },
-        { "sch/tools/sch_inspection_tool.cpp", {} },
-        { "sch/tools/sch_move_tool.cpp", {} },
-        { "sch/tools/sch_point_editor.cpp", {} },
-        { "include/tool/edit_table_tool_base.h", {} },
-        { "common/tool/group_tool.cpp", {} },
+        { "sch/tools/sch_selection_tool.cpp", {} },    { "sch/tools/sch_edit_tool.cpp", { "moveMenu", "drawMenu" } },
+        { "sch/tools/sch_align_tool.cpp", {} },        { "sch/tools/sch_inspection_tool.cpp", {} },
+        { "sch/tools/sch_move_tool.cpp", {} },         { "sch/tools/sch_point_editor.cpp", {} },
+        { "include/tool/edit_table_tool_base.h", {} }, { "common/tool/group_tool.cpp", {} },
         { "common/tool/grid_menu.cpp", {} },
     };
 

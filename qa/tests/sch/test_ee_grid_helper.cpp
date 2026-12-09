@@ -65,8 +65,8 @@ std::unique_ptr<LIB_SYMBOL> MakeTwoPinSymbol()
 {
     auto libSymbol = std::make_unique<LIB_SYMBOL>( "R", nullptr );
 
-    for( const auto& [number, position] : { std::pair( "1", VECTOR2I( -508000, 0 ) ),
-                                            std::pair( "2", VECTOR2I( 508000, 0 ) ) } )
+    for( const auto& [number, position] :
+         { std::pair( "1", VECTOR2I( -508000, 0 ) ), std::pair( "2", VECTOR2I( 508000, 0 ) ) } )
     {
         SCH_PIN* pin = new SCH_PIN( libSymbol.get() );
         pin->SetNumber( number );
@@ -83,7 +83,7 @@ std::unique_ptr<LIB_SYMBOL> MakeTwoPinSymbol()
 BOOST_AUTO_TEST_CASE( SymbolLayoutBoundsIgnoreFields )
 {
     std::unique_ptr<LIB_SYMBOL> libSymbol = MakeTwoPinSymbol();
-    SCH_SYMBOL symbol( *libSymbol, libSymbol->GetLibId(), nullptr, 0, 0, VECTOR2I( 0, 0 ) );
+    SCH_SYMBOL                  symbol( *libSymbol, libSymbol->GetLibId(), nullptr, 0, 0, VECTOR2I( 0, 0 ) );
 
     symbol.GetField( FIELD_T::REFERENCE )->SetPosition( VECTOR2I( 0, 50000000 ) );
 

@@ -78,9 +78,7 @@ struct IteratorFixture
         insideNullSegmentPolySet.AddOutline( polyLine );
     }
 
-    ~IteratorFixture()
-    {
-    }
+    ~IteratorFixture() {}
 };
 
 /**
@@ -168,8 +166,7 @@ BOOST_AUTO_TEST_CASE( TotalVertices )
  */
 BOOST_AUTO_TEST_CASE( RemoveNullSegments )
 {
-    SHAPE_POLY_SET polygonSets[3] = { lastNullSegmentPolySet, firstNullSegmentPolySet,
-        insideNullSegmentPolySet };
+    SHAPE_POLY_SET polygonSets[3] = { lastNullSegmentPolySet, firstNullSegmentPolySet, insideNullSegmentPolySet };
 
     for( SHAPE_POLY_SET polygonSet : polygonSets )
     {

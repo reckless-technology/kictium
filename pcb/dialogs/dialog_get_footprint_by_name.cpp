@@ -22,8 +22,7 @@
 #include <wx/arrstr.h>
 
 
-DIALOG_GET_FOOTPRINT_BY_NAME::DIALOG_GET_FOOTPRINT_BY_NAME( PCB_BASE_FRAME* aParent,
-                                                            wxArrayString&  aFpList ) :
+DIALOG_GET_FOOTPRINT_BY_NAME::DIALOG_GET_FOOTPRINT_BY_NAME( PCB_BASE_FRAME* aParent, wxArrayString& aFpList ) :
         DIALOG_GET_FOOTPRINT_BY_NAME_BASE( aParent )
 {
     m_choiceFpList->Append( aFpList );

@@ -44,8 +44,12 @@
 
 
 PCB_DESIGN_BLOCK_PREVIEW_WIDGET::PCB_DESIGN_BLOCK_PREVIEW_WIDGET( wxWindow* aParent, PCB_EDIT_FRAME* aFrame ) :
-        DESIGN_BLOCK_PREVIEW_WIDGET( aParent ), m_preview( nullptr ), m_status( nullptr ), m_statusPanel( nullptr ),
-        m_statusSizer( nullptr ), m_previewItem( nullptr )
+        DESIGN_BLOCK_PREVIEW_WIDGET( aParent ),
+        m_preview( nullptr ),
+        m_status( nullptr ),
+        m_statusPanel( nullptr ),
+        m_statusSizer( nullptr ),
+        m_previewItem( nullptr )
 {
     COMMON_SETTINGS* common_settings = Pgm().GetCommonSettings();
     PCBNEW_SETTINGS* cfg = GetAppSettings<PCBNEW_SETTINGS>( "pcb" );

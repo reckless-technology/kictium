@@ -34,13 +34,13 @@ class LIB_SYMBOL;
  */
 struct SYMBOL_IMPORT_INFO
 {
-    wxString                    m_name;           ///< Symbol name
-    std::unique_ptr<LIB_SYMBOL> m_symbol;         ///< Loaded symbol (may be null)
-    wxString                    m_parentName;     ///< Parent symbol name if derived
-    bool                        m_isPower;        ///< True if power symbol
-    bool                        m_existsInDest;   ///< True if symbol exists in destination library
-    bool                        m_checked;        ///< User's manual selection state
-    bool                        m_autoSelected;   ///< True if auto-selected as dependency
+    wxString                    m_name;         ///< Symbol name
+    std::unique_ptr<LIB_SYMBOL> m_symbol;       ///< Loaded symbol (may be null)
+    wxString                    m_parentName;   ///< Parent symbol name if derived
+    bool                        m_isPower;      ///< True if power symbol
+    bool                        m_existsInDest; ///< True if symbol exists in destination library
+    bool                        m_checked;      ///< User's manual selection state
+    bool                        m_autoSelected; ///< True if auto-selected as dependency
 
     SYMBOL_IMPORT_INFO() :
             m_isPower( false ),
@@ -57,8 +57,8 @@ struct SYMBOL_IMPORT_INFO
  */
 enum class CONFLICT_RESOLUTION
 {
-    SKIP,      ///< Don't import this symbol
-    OVERWRITE  ///< Overwrite existing symbol
+    SKIP,     ///< Don't import this symbol
+    OVERWRITE ///< Overwrite existing symbol
 };
 
 
@@ -100,8 +100,7 @@ public:
      * @param aIsPower True if this is a power symbol
      * @param aSymbol Optional loaded symbol (takes ownership)
      */
-    void AddSymbol( const wxString& aName, const wxString& aParentName, bool aIsPower,
-                    LIB_SYMBOL* aSymbol = nullptr );
+    void AddSymbol( const wxString& aName, const wxString& aParentName, bool aIsPower, LIB_SYMBOL* aSymbol = nullptr );
 
     /**
      * Mark symbols that exist in the destination library.
@@ -125,7 +124,7 @@ public:
      * Get symbol info by name.
      * @return Pointer to info or nullptr if not found
      */
-    SYMBOL_IMPORT_INFO* GetSymbolInfo( const wxString& aName );
+    SYMBOL_IMPORT_INFO*       GetSymbolInfo( const wxString& aName );
     const SYMBOL_IMPORT_INFO* GetSymbolInfo( const wxString& aName ) const;
 
     /**

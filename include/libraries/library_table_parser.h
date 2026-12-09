@@ -37,8 +37,8 @@ struct LIBRARY_TABLE_ROW_IR
     std::string type;
     std::string options;
     std::string description;
-    bool disabled = false;
-    bool hidden = false;
+    bool        disabled = false;
+    bool        hidden = false;
 };
 
 /**
@@ -46,16 +46,16 @@ struct LIBRARY_TABLE_ROW_IR
  */
 struct LIBRARY_TABLE_IR
 {
-    std::string version;
-    LIBRARY_TABLE_TYPE type;
+    std::string                       version;
+    LIBRARY_TABLE_TYPE                type;
     std::vector<LIBRARY_TABLE_ROW_IR> rows;
 };
 
 struct LIBRARY_PARSE_ERROR
 {
     wxString description;
-    size_t line = 0;
-    size_t column = 0;
+    size_t   line = 0;
+    size_t   column = 0;
 };
 
 class KICOMMON_API LIBRARY_TABLE_PARSER
@@ -68,7 +68,6 @@ public:
     tl::expected<LIBRARY_TABLE_IR, LIBRARY_PARSE_ERROR> ParseBuffer( const std::string& aBuffer );
 
 private:
-
 };
 
 #endif //LIBRARY_TABLE_PARSER_H

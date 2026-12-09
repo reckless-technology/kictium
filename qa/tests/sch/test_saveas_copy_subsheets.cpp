@@ -55,13 +55,13 @@ public:
 SAVEAS_SUBSHEET_FIXTURE::SAVEAS_SUBSHEET_FIXTURE()
 {
     wxFileName tmp( wxFileName::CreateTempFileName( wxS( "saveas" ) ) );
-    wxString dirPath = tmp.GetPath();      // /tmp
-    wxString dirName = tmp.GetName();      // saveasXXXX
+    wxString   dirPath = tmp.GetPath(); // /tmp
+    wxString   dirName = tmp.GetName(); // saveasXXXX
     wxRemoveFile( tmp.GetFullPath() );
 
     wxFileName base( dirPath, wxEmptyString ); // represents /tmp
     base.AppendDir( dirName );                 // now /tmp/saveasXXXX
-    base.Mkdir();                               // create the directory
+    base.Mkdir();                              // create the directory
     m_baseDir = base;
 
     m_srcDir = m_baseDir;
@@ -84,12 +84,11 @@ SAVEAS_SUBSHEET_FIXTURE::SAVEAS_SUBSHEET_FIXTURE()
     wxFileName rootFile( m_srcDir );
     rootFile.SetFullName( wxS( "issue13212.kicad_sch" ) );
 
-    wxFFile file( rootFile.GetFullPath(), wxS( "rb" ) );
+    wxFFile  file( rootFile.GetFullPath(), wxS( "rb" ) );
     wxString content;
     file.ReadAll( &content );
     file.Close();
-    content.Replace( wxS( "issue13212_subsheet_2.kicad_sch" ),
-                     wxS( "../external/issue13212_subsheet_2.kicad_sch" ) );
+    content.Replace( wxS( "issue13212_subsheet_2.kicad_sch" ), wxS( "../external/issue13212_subsheet_2.kicad_sch" ) );
     wxFFile outFile( rootFile.GetFullPath(), wxS( "wb" ) );
     outFile.Write( content );
     outFile.Close();
@@ -121,23 +120,27 @@ BOOST_AUTO_TEST_CASE( CopyInternalReferenceExternal )
     LoadSchematic( GetSchematicPath( wxS( "issue13212" ) ) );
 
     SCH_SCREENS screens( m_schematic->Root() );
-    wxFileName srcRoot = GetSchematicPath( wxS( "issue13212" ) );
+    wxFileName  srcRoot = GetSchematicPath( wxS( "issue13212" ) );
 
     wxFileName destRoot( m_baseDir );
     destRoot.AppendDir( wxS( "new" ) );
     destRoot.AppendDir( wxS( "location" ) );
     destRoot.SetName( wxS( "issue13212" ) );
     destRoot.SetExt( FILEEXT::KiCadSchematicFileExtension );
-    { wxFileName destDir( destRoot ); destDir.SetFullName( wxEmptyString ); if( !destDir.DirExists() ) destDir.Mkdir( 0777, wxPATH_MKDIR_FULL ); }
+    {
+        wxFileName destDir( destRoot );
+        destDir.SetFullName( wxEmptyString );
+        if( !destDir.DirExists() )
+            destDir.Mkdir( 0777, wxPATH_MKDIR_FULL );
+    }
 
     std::unordered_map<SCH_SCREEN*, wxString> filenameMap;
-    wxString msg;
+    wxString                                  msg;
 
     m_schematic->Root().SetFileName( destRoot.GetFullName() );
     m_schematic->RootScreen()->SetFileName( destRoot.GetFullPath() );
 
-    bool ok = PrepareSaveAsFiles( *m_schematic, screens, srcRoot, destRoot, false, true,
-                                  false, filenameMap, msg );
+    bool ok = PrepareSaveAsFiles( *m_schematic, screens, srcRoot, destRoot, false, true, false, filenameMap, msg );
     BOOST_CHECK( ok );
 
     SCH_SCREEN* internal = nullptr;
@@ -177,22 +180,26 @@ BOOST_AUTO_TEST_CASE( CopyIncludingExternal )
     LoadSchematic( GetSchematicPath( wxS( "issue13212" ) ) );
 
     SCH_SCREENS screens( m_schematic->Root() );
-    wxFileName srcRoot = GetSchematicPath( wxS( "issue13212" ) );
+    wxFileName  srcRoot = GetSchematicPath( wxS( "issue13212" ) );
 
     wxFileName destRoot( m_baseDir );
     destRoot.AppendDir( wxS( "destall" ) );
     destRoot.SetName( wxS( "issue13212" ) );
     destRoot.SetExt( FILEEXT::KiCadSchematicFileExtension );
-    { wxFileName destDir( destRoot ); destDir.SetFullName( wxEmptyString ); if( !destDir.DirExists() ) destDir.Mkdir( 0777, wxPATH_MKDIR_FULL ); }
+    {
+        wxFileName destDir( destRoot );
+        destDir.SetFullName( wxEmptyString );
+        if( !destDir.DirExists() )
+            destDir.Mkdir( 0777, wxPATH_MKDIR_FULL );
+    }
 
     std::unordered_map<SCH_SCREEN*, wxString> filenameMap;
-    wxString msg;
+    wxString                                  msg;
 
     m_schematic->Root().SetFileName( destRoot.GetFullName() );
     m_schematic->RootScreen()->SetFileName( destRoot.GetFullPath() );
 
-    bool ok = PrepareSaveAsFiles( *m_schematic, screens, srcRoot, destRoot, false, true,
-                                  true, filenameMap, msg );
+    bool ok = PrepareSaveAsFiles( *m_schematic, screens, srcRoot, destRoot, false, true, true, filenameMap, msg );
     BOOST_CHECK( ok );
 
     SCH_SCREEN* external = nullptr;
@@ -214,22 +221,26 @@ BOOST_AUTO_TEST_CASE( NoCopyKeepsOriginalPaths )
     LoadSchematic( GetSchematicPath( wxS( "issue13212" ) ) );
 
     SCH_SCREENS screens( m_schematic->Root() );
-    wxFileName srcRoot = GetSchematicPath( wxS( "issue13212" ) );
+    wxFileName  srcRoot = GetSchematicPath( wxS( "issue13212" ) );
 
     wxFileName destRoot( m_baseDir );
     destRoot.AppendDir( wxS( "nocopy" ) );
     destRoot.SetName( wxS( "issue13212" ) );
     destRoot.SetExt( FILEEXT::KiCadSchematicFileExtension );
-    { wxFileName destDir( destRoot ); destDir.SetFullName( wxEmptyString ); if( !destDir.DirExists() ) destDir.Mkdir( 0777, wxPATH_MKDIR_FULL ); }
+    {
+        wxFileName destDir( destRoot );
+        destDir.SetFullName( wxEmptyString );
+        if( !destDir.DirExists() )
+            destDir.Mkdir( 0777, wxPATH_MKDIR_FULL );
+    }
 
     std::unordered_map<SCH_SCREEN*, wxString> filenameMap;
-    wxString msg;
+    wxString                                  msg;
 
     m_schematic->Root().SetFileName( destRoot.GetFullName() );
     m_schematic->RootScreen()->SetFileName( destRoot.GetFullPath() );
 
-    bool ok = PrepareSaveAsFiles( *m_schematic, screens, srcRoot, destRoot, false, false,
-                                  false, filenameMap, msg );
+    bool ok = PrepareSaveAsFiles( *m_schematic, screens, srcRoot, destRoot, false, false, false, filenameMap, msg );
     BOOST_CHECK( ok );
 
     SCH_SCREEN* internal = nullptr;
@@ -253,7 +264,7 @@ BOOST_AUTO_TEST_CASE( VirtualRootScreenGetsNoDestination )
     LoadSchematic( GetSchematicPath( wxS( "issue13212" ) ) );
 
     SCH_SCREENS screens( m_schematic->Root() );
-    wxFileName srcRoot = GetSchematicPath( wxS( "issue13212" ) );
+    wxFileName  srcRoot = GetSchematicPath( wxS( "issue13212" ) );
 
     wxFileName destRoot( m_baseDir );
     destRoot.AppendDir( wxS( "virtualroot" ) );
@@ -270,13 +281,12 @@ BOOST_AUTO_TEST_CASE( VirtualRootScreenGetsNoDestination )
     BOOST_REQUIRE( ScreensContain( screens, virtualRootScreen ) );
 
     std::unordered_map<SCH_SCREEN*, wxString> filenameMap;
-    wxString msg;
+    wxString                                  msg;
 
     m_schematic->Root().SetFileName( destRoot.GetFullName() );
     m_schematic->RootScreen()->SetFileName( destRoot.GetFullPath() );
 
-    BOOST_CHECK( PrepareSaveAsFiles( *m_schematic, screens, srcRoot, destRoot, false, true,
-                                     false, filenameMap, msg ) );
+    BOOST_CHECK( PrepareSaveAsFiles( *m_schematic, screens, srcRoot, destRoot, false, true, false, filenameMap, msg ) );
 
     BOOST_CHECK_EQUAL( virtualRootScreen->GetFileName(), wxString() );
 }
@@ -286,7 +296,7 @@ BOOST_AUTO_TEST_CASE( VirtualRootScreenGetsNoDestinationOnCopy )
     LoadSchematic( GetSchematicPath( wxS( "issue13212" ) ) );
 
     SCH_SCREENS screens( m_schematic->Root() );
-    wxFileName srcRoot = GetSchematicPath( wxS( "issue13212" ) );
+    wxFileName  srcRoot = GetSchematicPath( wxS( "issue13212" ) );
 
     wxFileName destRoot( m_baseDir );
     destRoot.AppendDir( wxS( "virtualrootcopy" ) );
@@ -303,12 +313,11 @@ BOOST_AUTO_TEST_CASE( VirtualRootScreenGetsNoDestinationOnCopy )
     BOOST_REQUIRE( ScreensContain( screens, virtualRootScreen ) );
 
     std::unordered_map<SCH_SCREEN*, wxString> filenameMap;
-    wxString msg;
+    wxString                                  msg;
 
     filenameMap[m_schematic->RootScreen()] = destRoot.GetFullPath();
 
-    BOOST_CHECK( PrepareSaveAsFiles( *m_schematic, screens, srcRoot, destRoot, true, true,
-                                     false, filenameMap, msg ) );
+    BOOST_CHECK( PrepareSaveAsFiles( *m_schematic, screens, srcRoot, destRoot, true, true, false, filenameMap, msg ) );
 
     BOOST_CHECK( !filenameMap.contains( virtualRootScreen ) );
 }
@@ -335,8 +344,8 @@ BOOST_AUTO_TEST_CASE( ApiSaveCopyWritesTheTopLevelSheet )
     destDir.SetFullName( wxEmptyString );
     BOOST_REQUIRE( destDir.DirExists() || destDir.Mkdir( 0777, wxPATH_MKDIR_FULL ) );
 
-    BOOST_REQUIRE( SCH_API_SAVE::SaveSchematicCopy( *m_schematic, m_schematic->Project(),
-                                                    destFile.GetFullPath(), false ) );
+    BOOST_REQUIRE(
+            SCH_API_SAVE::SaveSchematicCopy( *m_schematic, m_schematic->Project(), destFile.GetFullPath(), false ) );
 
     wxFFile written( destFile.GetFullPath(), wxS( "rb" ) );
     BOOST_REQUIRE( written.IsOpened() );
@@ -355,8 +364,8 @@ BOOST_AUTO_TEST_CASE( ApiSaveWritesTheLoadedProjectFile )
     wxFileName dataDir( KI_TEST::GetEeschemaTestDataDir() );
     dataDir.AppendDir( wxS( "variants" ) );
 
-    for( const wxString& name : { wxS( "variants.kicad_pro" ), wxS( "variants.kicad_sch" ),
-                                  wxS( "pic_sockets.kicad_sch" ) } )
+    for( const wxString& name :
+         { wxS( "variants.kicad_pro" ), wxS( "variants.kicad_sch" ), wxS( "pic_sockets.kicad_sch" ) } )
     {
         BOOST_REQUIRE( wxCopyFile( dataDir.GetPathWithSep() + name, m_baseDir.GetPathWithSep() + name ) );
     }
@@ -370,7 +379,10 @@ BOOST_AUTO_TEST_CASE( ApiSaveWritesTheLoadedProjectFile )
     PROJECT*          project = manager.GetProject( projectFile.GetFullPath() );
 
     // A failed check must not leave the project in the global manager
-    auto unload = [&manager]( PROJECT* aProject ) { manager.UnloadProject( aProject, false ); };
+    auto unload = [&manager]( PROJECT* aProject )
+    {
+        manager.UnloadProject( aProject, false );
+    };
     std::unique_ptr<PROJECT, decltype( unload )> unloadGuard( project, unload );
 
     BOOST_REQUIRE( loaded && project );

@@ -28,7 +28,7 @@ DIALOG_DRC_JOB_CONFIG::DIALOG_DRC_JOB_CONFIG( wxWindow* parent, JOB_PCB_DRC* aJo
 {
     SetTitle( aJob->GetSettingsDialogTitle() );
     m_variantChoice->Append( aEditFrame->GetBoard()->GetVariantNamesForUI() );
-	SetMinSize( GetBestSize() );
+    SetMinSize( GetBestSize() );
 }
 
 

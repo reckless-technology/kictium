@@ -34,7 +34,7 @@ using KIGFX::COLOR4D;
 
 namespace kiapi::common::project
 {
-    class NetClass;
+class NetClass;
 }
 
 /**
@@ -43,7 +43,7 @@ namespace kiapi::common::project
 class KICOMMON_API NETCLASS : public SERIALIZABLE
 {
 public:
-    static const char Default[];        ///< the name of the default NETCLASS
+    static const char Default[]; ///< the name of the default NETCLASS
 
     /**
      * Create a NETCLASS instance with \a aName.
@@ -53,7 +53,7 @@ public:
      */
     NETCLASS( const wxString& aName, bool aInitWithDefaults = true );
 
-    ~NETCLASS(){};
+    ~NETCLASS() {};
 
     NETCLASS( const NETCLASS& ) = delete;
     NETCLASS& operator=( const NETCLASS& ) = delete;
@@ -73,13 +73,10 @@ public:
      */
     bool EqualsByPersistedFields( const NETCLASS& aOther ) const;
 
-    wxString GetClass() const
-    {
-        return wxT( "NETCLASS" );
-    }
+    wxString GetClass() const { return wxT( "NETCLASS" ); }
 
-    void Serialize( google::protobuf::Any &aContainer ) const override;
-    bool Deserialize( const google::protobuf::Any &aContainer ) override;
+    void Serialize( google::protobuf::Any& aContainer ) const override;
+    bool Deserialize( const google::protobuf::Any& aContainer ) override;
 
     void Serialize( kiapi::common::project::NetClass& aOutput ) const;
     bool Deserialize( const kiapi::common::project::NetClass& aInput );
@@ -135,80 +132,80 @@ public:
     /// to compare equivalence, or to export to other tools)
     const wxString GetHumanReadableName() const;
 
-    const wxString& GetDescription() const  { return m_Description; }
-    void  SetDescription( const wxString& aDesc ) { m_Description = aDesc; }
+    const wxString& GetDescription() const { return m_Description; }
+    void            SetDescription( const wxString& aDesc ) { m_Description = aDesc; }
 
-    bool    HasClearance() const { return (bool) m_Clearance; }
-    int     GetClearance() const { return m_Clearance.value_or(-1); }
+    bool               HasClearance() const { return (bool) m_Clearance; }
+    int                GetClearance() const { return m_Clearance.value_or( -1 ); }
     std::optional<int> GetClearanceOpt() const { return m_Clearance; }
-    void    SetClearance( int aClearance )  { m_Clearance = aClearance; }
-    void    SetClearance( std::optional<int> aClearance ) { m_Clearance = aClearance; }
-    void    SetClearanceParent( NETCLASS* parent) { m_clearanceParent = parent; }
-    NETCLASS* GetClearanceParent() const { return m_clearanceParent; }
+    void               SetClearance( int aClearance ) { m_Clearance = aClearance; }
+    void               SetClearance( std::optional<int> aClearance ) { m_Clearance = aClearance; }
+    void               SetClearanceParent( NETCLASS* parent ) { m_clearanceParent = parent; }
+    NETCLASS*          GetClearanceParent() const { return m_clearanceParent; }
 
-    bool    HasTrackWidth() const { return (bool) m_TrackWidth; }
-    int     GetTrackWidth() const           { return m_TrackWidth.value_or( -1 ); }
+    bool               HasTrackWidth() const { return (bool) m_TrackWidth; }
+    int                GetTrackWidth() const { return m_TrackWidth.value_or( -1 ); }
     std::optional<int> GetTrackWidthOpt() const { return m_TrackWidth; }
-    void    SetTrackWidth( int aWidth )     { m_TrackWidth = aWidth; }
-    void    SetTrackWidth( std::optional<int> aWidth ) { m_TrackWidth = aWidth; }
-    void    SetTrackWidthParent( NETCLASS* parent) { m_trackWidthParent = parent; }
-    NETCLASS* GetTrackWidthParent() const { return m_trackWidthParent; }
+    void               SetTrackWidth( int aWidth ) { m_TrackWidth = aWidth; }
+    void               SetTrackWidth( std::optional<int> aWidth ) { m_TrackWidth = aWidth; }
+    void               SetTrackWidthParent( NETCLASS* parent ) { m_trackWidthParent = parent; }
+    NETCLASS*          GetTrackWidthParent() const { return m_trackWidthParent; }
 
-    bool    HasViaDiameter() const          { return (bool) m_ViaDia; }
-    int     GetViaDiameter() const          { return m_ViaDia.value_or( -1 ); }
+    bool               HasViaDiameter() const { return (bool) m_ViaDia; }
+    int                GetViaDiameter() const { return m_ViaDia.value_or( -1 ); }
     std::optional<int> GetViaDiameterOpt() const { return m_ViaDia; }
-    void    SetViaDiameter( int aDia )      { m_ViaDia = aDia; }
-    void    SetViaDiameter( std::optional<int> aDia ) { m_ViaDia = aDia; }
-    void    SetViaDiameterParent( NETCLASS* parent) { m_viaDiameterParent = parent; }
-    NETCLASS* GetViaDiameterParent() const { return m_viaDiameterParent; }
+    void               SetViaDiameter( int aDia ) { m_ViaDia = aDia; }
+    void               SetViaDiameter( std::optional<int> aDia ) { m_ViaDia = aDia; }
+    void               SetViaDiameterParent( NETCLASS* parent ) { m_viaDiameterParent = parent; }
+    NETCLASS*          GetViaDiameterParent() const { return m_viaDiameterParent; }
 
-    int     HasViaDrill() const             { return (bool) m_ViaDrill; }
-    int     GetViaDrill() const             { return m_ViaDrill.value_or( -1 ); }
+    int                HasViaDrill() const { return (bool) m_ViaDrill; }
+    int                GetViaDrill() const { return m_ViaDrill.value_or( -1 ); }
     std::optional<int> GetViaDrillOpt() const { return m_ViaDrill; }
-    void    SetViaDrill( int aSize )        { m_ViaDrill = aSize; }
-    void    SetViaDrill( std::optional<int> aSize ) { m_ViaDrill = aSize; }
-    void    SetViaDrillParent( NETCLASS* parent) { m_viaDrillParent = parent; }
-    NETCLASS* GetViaDrillParent() const { return m_viaDrillParent; }
+    void               SetViaDrill( int aSize ) { m_ViaDrill = aSize; }
+    void               SetViaDrill( std::optional<int> aSize ) { m_ViaDrill = aSize; }
+    void               SetViaDrillParent( NETCLASS* parent ) { m_viaDrillParent = parent; }
+    NETCLASS*          GetViaDrillParent() const { return m_viaDrillParent; }
 
-    bool    HasuViaDiameter() const         { return (bool) m_uViaDia; }
-    int     GetuViaDiameter() const         { return m_uViaDia.value_or( -1 ); }
+    bool               HasuViaDiameter() const { return (bool) m_uViaDia; }
+    int                GetuViaDiameter() const { return m_uViaDia.value_or( -1 ); }
     std::optional<int> GetuViaDiameterOpt() const { return m_uViaDia; }
-    void    SetuViaDiameter( int aSize )    { m_uViaDia = aSize; }
-    void    SetuViaDiameter( std::optional<int> aSize ) { m_uViaDia = aSize; }
-    void    SetuViaDiameterParent( NETCLASS* parent) { m_uViaDiaParent = parent; }
-    NETCLASS* GetuViaDiameterParent() const { return m_uViaDiaParent; }
+    void               SetuViaDiameter( int aSize ) { m_uViaDia = aSize; }
+    void               SetuViaDiameter( std::optional<int> aSize ) { m_uViaDia = aSize; }
+    void               SetuViaDiameterParent( NETCLASS* parent ) { m_uViaDiaParent = parent; }
+    NETCLASS*          GetuViaDiameterParent() const { return m_uViaDiaParent; }
 
-    bool    HasuViaDrill() const            { return (bool) m_uViaDrill; }
-    int     GetuViaDrill() const            { return m_uViaDrill.value_or( -1 ); }
+    bool               HasuViaDrill() const { return (bool) m_uViaDrill; }
+    int                GetuViaDrill() const { return m_uViaDrill.value_or( -1 ); }
     std::optional<int> GetuViaDrillOpt() const { return m_uViaDrill; }
-    void    SetuViaDrill( int aSize )       { m_uViaDrill = aSize; }
-    void    SetuViaDrill( std::optional<int> aSize ) { m_uViaDrill = aSize; }
-    void    SetuViaDrillParent( NETCLASS* parent) { m_uViaDrillParent = parent; }
-    NETCLASS* GetuViaDrillParent() const { return m_uViaDrillParent; }
+    void               SetuViaDrill( int aSize ) { m_uViaDrill = aSize; }
+    void               SetuViaDrill( std::optional<int> aSize ) { m_uViaDrill = aSize; }
+    void               SetuViaDrillParent( NETCLASS* parent ) { m_uViaDrillParent = parent; }
+    NETCLASS*          GetuViaDrillParent() const { return m_uViaDrillParent; }
 
-    bool    HasDiffPairWidth() const        { return (bool) m_diffPairWidth; }
-    int     GetDiffPairWidth() const        { return m_diffPairWidth.value_or( -1 ); }
+    bool               HasDiffPairWidth() const { return (bool) m_diffPairWidth; }
+    int                GetDiffPairWidth() const { return m_diffPairWidth.value_or( -1 ); }
     std::optional<int> GetDiffPairWidthOpt() const { return m_diffPairWidth; }
-    void    SetDiffPairWidth( int aSize )   { m_diffPairWidth = aSize; }
-    void    SetDiffPairWidth( std::optional<int> aSize ) { m_diffPairWidth = aSize; }
-    void    SetDiffPairWidthParent( NETCLASS* parent) { m_diffPairWidthParent = parent; }
-    NETCLASS* GetDiffPairWidthParent() const { return m_diffPairWidthParent; }
+    void               SetDiffPairWidth( int aSize ) { m_diffPairWidth = aSize; }
+    void               SetDiffPairWidth( std::optional<int> aSize ) { m_diffPairWidth = aSize; }
+    void               SetDiffPairWidthParent( NETCLASS* parent ) { m_diffPairWidthParent = parent; }
+    NETCLASS*          GetDiffPairWidthParent() const { return m_diffPairWidthParent; }
 
-    bool    HasDiffPairGap() const          { return (bool) m_diffPairGap; }
-    int     GetDiffPairGap() const          { return m_diffPairGap.value_or( -1 ); }
+    bool               HasDiffPairGap() const { return (bool) m_diffPairGap; }
+    int                GetDiffPairGap() const { return m_diffPairGap.value_or( -1 ); }
     std::optional<int> GetDiffPairGapOpt() const { return m_diffPairGap; }
-    void    SetDiffPairGap( int aSize )     { m_diffPairGap = aSize; }
-    void    SetDiffPairGap( std::optional<int> aSize ) { m_diffPairGap = aSize; }
-    void    SetDiffPairGapParent( NETCLASS* parent) { m_diffPairGapParent = parent; }
-    NETCLASS* GetDiffPairGapParent() const { return m_diffPairGapParent; }
+    void               SetDiffPairGap( int aSize ) { m_diffPairGap = aSize; }
+    void               SetDiffPairGap( std::optional<int> aSize ) { m_diffPairGap = aSize; }
+    void               SetDiffPairGapParent( NETCLASS* parent ) { m_diffPairGapParent = parent; }
+    NETCLASS*          GetDiffPairGapParent() const { return m_diffPairGapParent; }
 
-    bool    HasDiffPairViaGap() const       { return (bool) m_diffPairViaGap; }
-    int     GetDiffPairViaGap() const       { return m_diffPairViaGap.value_or( -1 ); }
+    bool               HasDiffPairViaGap() const { return (bool) m_diffPairViaGap; }
+    int                GetDiffPairViaGap() const { return m_diffPairViaGap.value_or( -1 ); }
     std::optional<int> GetDiffPairViaGapOpt() const { return m_diffPairViaGap; }
-    void    SetDiffPairViaGap( int aSize )  { m_diffPairViaGap = aSize; }
-    void    SetDiffPairViaGap( std::optional<int> aSize ) { m_diffPairViaGap = aSize; }
-    void    SetDiffPairViaGapParent( NETCLASS* parent) { m_diffPairViaGapParent = parent; }
-    NETCLASS* GetDiffPairViaGapParent() const { return m_diffPairViaGapParent; }
+    void               SetDiffPairViaGap( int aSize ) { m_diffPairViaGap = aSize; }
+    void               SetDiffPairViaGap( std::optional<int> aSize ) { m_diffPairViaGap = aSize; }
+    void               SetDiffPairViaGapParent( NETCLASS* parent ) { m_diffPairViaGapParent = parent; }
+    NETCLASS*          GetDiffPairViaGapParent() const { return m_diffPairViaGapParent; }
 
     bool    HasPcbColor() const { return m_isDefault ? false : m_pcbColor != COLOR4D::UNSPECIFIED; }
     COLOR4D GetPcbColor( bool aIsForSave = false ) const
@@ -221,25 +218,25 @@ public:
 
         return COLOR4D::UNSPECIFIED;
     }
-    void    SetPcbColor( const COLOR4D& aColor ) { m_pcbColor = aColor; }
-    void    SetPcbColorParent( NETCLASS* parent) { m_pcbColorParent = parent; }
+    void      SetPcbColor( const COLOR4D& aColor ) { m_pcbColor = aColor; }
+    void      SetPcbColorParent( NETCLASS* parent ) { m_pcbColorParent = parent; }
     NETCLASS* GetPcbColorParent() const { return m_pcbColorParent; }
 
-    bool    HasWireWidth() const            { return (bool) m_wireWidth; }
-    int     GetWireWidth() const            { return m_wireWidth.value_or( -1 ); }
+    bool               HasWireWidth() const { return (bool) m_wireWidth; }
+    int                GetWireWidth() const { return m_wireWidth.value_or( -1 ); }
     std::optional<int> GetWireWidthOpt() const { return m_wireWidth; }
-    void    SetWireWidth( int aWidth )      { m_wireWidth = aWidth; }
-    void    SetWireWidth( std::optional<int> aWidth ) { m_wireWidth = aWidth; }
-    void    SetWireWidthParent( NETCLASS* parent) { m_wireWidthParent = parent; }
-    NETCLASS* GetWireWidthParent() const { return m_wireWidthParent; }
+    void               SetWireWidth( int aWidth ) { m_wireWidth = aWidth; }
+    void               SetWireWidth( std::optional<int> aWidth ) { m_wireWidth = aWidth; }
+    void               SetWireWidthParent( NETCLASS* parent ) { m_wireWidthParent = parent; }
+    NETCLASS*          GetWireWidthParent() const { return m_wireWidthParent; }
 
-    bool    HasBusWidth() const             { return (bool) m_busWidth; }
-    int     GetBusWidth() const             { return m_busWidth.value_or( -1 ); }
+    bool               HasBusWidth() const { return (bool) m_busWidth; }
+    int                GetBusWidth() const { return m_busWidth.value_or( -1 ); }
     std::optional<int> GetBusWidthOpt() const { return m_busWidth; }
-    void    SetBusWidth( int aWidth )       { m_busWidth = aWidth; }
-    void    SetBusWidth( std::optional<int> aWidth ) { m_busWidth = aWidth; }
-    void    SetBusWidthParent( NETCLASS* parent) { m_busWidthParent = parent; }
-    NETCLASS* GetBusWidthParent() const { return m_busWidthParent; }
+    void               SetBusWidth( int aWidth ) { m_busWidth = aWidth; }
+    void               SetBusWidth( std::optional<int> aWidth ) { m_busWidth = aWidth; }
+    void               SetBusWidthParent( NETCLASS* parent ) { m_busWidthParent = parent; }
+    NETCLASS*          GetBusWidthParent() const { return m_busWidthParent; }
 
     COLOR4D GetSchematicColor( bool aIsForSave = false ) const
     {
@@ -251,20 +248,20 @@ public:
 
         return COLOR4D::UNSPECIFIED;
     }
-    void    SetSchematicColor( COLOR4D aColor ) { m_schematicColor = aColor; }
-    void    SetSchematicColorParent( NETCLASS* parent) { m_schematicColorParent = parent; }
+    void      SetSchematicColor( COLOR4D aColor ) { m_schematicColor = aColor; }
+    void      SetSchematicColorParent( NETCLASS* parent ) { m_schematicColorParent = parent; }
     NETCLASS* GetSchematicColorParent() const { return m_schematicColorParent; }
 
-    bool    HasLineStyle() const            { return (bool) m_lineStyle; }
-    int     GetLineStyle() const            { return m_lineStyle.value_or( 0 ); }
+    bool               HasLineStyle() const { return (bool) m_lineStyle; }
+    int                GetLineStyle() const { return m_lineStyle.value_or( 0 ); }
     std::optional<int> GetLineStyleOpt() const { return m_lineStyle; }
-    void    SetLineStyle( int aStyle )      { m_lineStyle = aStyle; }
-    void    SetLineStyle( std::optional<int> aStyle ) { m_lineStyle = aStyle; }
-    void    SetLineStyleParent( NETCLASS* parent) { m_lineStyleParent = parent; }
-    NETCLASS* GetLineStyleParent() const { return m_lineStyleParent; }
+    void               SetLineStyle( int aStyle ) { m_lineStyle = aStyle; }
+    void               SetLineStyle( std::optional<int> aStyle ) { m_lineStyle = aStyle; }
+    void               SetLineStyleParent( NETCLASS* parent ) { m_lineStyleParent = parent; }
+    NETCLASS*          GetLineStyleParent() const { return m_lineStyleParent; }
 
-    void    SetPriority( int aPriority )    { m_Priority = aPriority; }
-    int     GetPriority() const             { return m_Priority; }
+    void SetPriority( int aPriority ) { m_Priority = aPriority; }
+    int  GetPriority() const { return m_Priority; }
 
     bool      HasTuningProfile() const { return !m_tuningProfile.empty(); }
     void      SetTuningProfile( const wxString& aTuningProfile ) { m_tuningProfile = aTuningProfile; }
@@ -279,18 +276,18 @@ protected:
 
     std::vector<std::shared_ptr<NETCLASS>> m_constituentOwners; ///< Keeps an aggregate's constituents alive
 
-    wxString m_Name;                        ///< Name of the net class
-    int      m_Priority;                    ///< The priority for multiple netclass resolution
-    wxString m_Description;                 ///< what this NETCLASS is for.
+    wxString m_Name;        ///< Name of the net class
+    int      m_Priority;    ///< The priority for multiple netclass resolution
+    wxString m_Description; ///< what this NETCLASS is for.
 
-    std::optional<int> m_Clearance;         ///< clearance when routing
+    std::optional<int> m_Clearance; ///< clearance when routing
 
-    std::optional<int> m_TrackWidth;        ///< track width used to route nets
-    std::optional<int> m_ViaDia;            ///< via diameter
-    std::optional<int> m_ViaDrill;          ///< via drill hole diameter
+    std::optional<int> m_TrackWidth; ///< track width used to route nets
+    std::optional<int> m_ViaDia;     ///< via diameter
+    std::optional<int> m_ViaDrill;   ///< via drill hole diameter
 
-    std::optional<int> m_uViaDia;           ///< microvia diameter
-    std::optional<int> m_uViaDrill;         ///< microvia drill hole diameter
+    std::optional<int> m_uViaDia;   ///< microvia diameter
+    std::optional<int> m_uViaDrill; ///< microvia drill hole diameter
 
     std::optional<int> m_diffPairWidth;
     std::optional<int> m_diffPairGap;
@@ -301,7 +298,7 @@ protected:
     COLOR4D            m_schematicColor;
     std::optional<int> m_lineStyle;
 
-    COLOR4D            m_pcbColor;          ///< Optional PCB color override for this netclass
+    COLOR4D m_pcbColor; ///< Optional PCB color override for this netclass
 
     wxString m_tuningProfile; ///< The tuning profile name being used by this netclass
 
@@ -323,4 +320,4 @@ protected:
     NETCLASS* m_tuningProfileParent;
 };
 
-#endif  // CLASS_NETCLASS_H
+#endif // CLASS_NETCLASS_H

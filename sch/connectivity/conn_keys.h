@@ -75,8 +75,8 @@ enum class SCOPE : uint8_t
  */
 struct ITEM_KEY
 {
-    KIID    item = niluuid;     ///< The item or pin KIID.
-    INST_ID inst = INVALID_ID;  ///< The sheet instance that shows the item.
+    KIID    item = niluuid;    ///< The item or pin KIID.
+    INST_ID inst = INVALID_ID; ///< The sheet instance that shows the item.
     bool    operator==( const ITEM_KEY& ) const = default;
 };
 
@@ -85,8 +85,8 @@ struct ITEM_KEY
  */
 struct RECORD_KEY
 {
-    INST_ID inst = INVALID_ID;  ///< The sheet instance of the record.
-    KIID    anchor = niluuid;   ///< ISLAND::anchor, the smallest item KIID in the island.
+    INST_ID inst = INVALID_ID; ///< The sheet instance of the record.
+    KIID    anchor = niluuid;  ///< ISLAND::anchor, the smallest item KIID in the island.
     bool    operator==( const RECORD_KEY& ) const = default;
 };
 
@@ -125,8 +125,8 @@ struct NAME_KEY
  */
 struct SLOT_KEY
 {
-    ITEM_KEY bundleDriver;  ///< The source item of the claim that defines the leaf order.
-    uint32_t leaf = 0;      ///< The index into BUS_SCHEMA::leaves of that claim.
+    ITEM_KEY bundleDriver; ///< The source item of the claim that defines the leaf order.
+    uint32_t leaf = 0;     ///< The index into BUS_SCHEMA::leaves of that claim.
     bool     operator==( const SLOT_KEY& ) const = default;
 };
 

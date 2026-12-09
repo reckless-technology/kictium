@@ -28,7 +28,7 @@ class BOARD_DESIGN_SETTINGS;
 
 namespace kiapi::board::types
 {
-    class Field;
+class Field;
 }
 
 class PCB_FIELD : public PCB_TEXT
@@ -41,18 +41,15 @@ public:
     PCB_FIELD& operator=( const PCB_FIELD& aOther ) = default;
     PCB_FIELD( const PCB_FIELD& aField );
 
-    void Serialize( google::protobuf::Any &aContainer ) const override;
-    bool Deserialize( const google::protobuf::Any &aContainer ) override;
+    void Serialize( google::protobuf::Any& aContainer ) const override;
+    bool Deserialize( const google::protobuf::Any& aContainer ) override;
 
     void Serialize( kiapi::board::types::Field& aOutput ) const;
     bool Deserialize( const kiapi::board::types::Field& aInput );
 
     void CopyFrom( const BOARD_ITEM* aOther ) override;
 
-    static inline bool ClassOf( const EDA_ITEM* aItem )
-    {
-        return aItem && PCB_FIELD_T == aItem->Type();
-    }
+    static inline bool ClassOf( const EDA_ITEM* aItem ) { return aItem && PCB_FIELD_T == aItem->Type(); }
 
     wxString GetClass() const override { return wxT( "PCB_FIELD" ); }
 
@@ -116,17 +113,13 @@ public:
     wxString GetUntranslatedName() const;
 
     wxString GetShownText( RESOLUTION_CONTEXT aContext, int aDepth = 0 ) const override;
-    wxString GetShownText( const wxString& aVariantName, RESOLUTION_CONTEXT aContext,
-                           int aDepth = 0 ) const;
+    wxString GetShownText( const wxString& aVariantName, RESOLUTION_CONTEXT aContext, int aDepth = 0 ) const;
 
     void SetName( const wxString& aName ) { m_name = aName; }
 
     FIELD_T GetId() const { return m_id; }
 
-    int GetOrdinal() const
-    {
-        return IsMandatory() ? (int) m_id : m_ordinal;
-    }
+    int  GetOrdinal() const { return IsMandatory() ? (int) m_id : m_ordinal; }
     void SetOrdinal( int aOrdinal, FIELD_T aType )
     {
         m_id = aType;
@@ -145,8 +138,8 @@ private:
     void setId( FIELD_T aId ) { m_id = aId; }
 
 private:
-    FIELD_T  m_id;           ///< Field id, @see enum FIELD_T
-    int      m_ordinal;      ///< Sort order for non-mandatory fields
+    FIELD_T  m_id;      ///< Field id, @see enum FIELD_T
+    int      m_ordinal; ///< Sort order for non-mandatory fields
     wxString m_name;
     bool     m_private = false; ///< Not fully implemented yet, used in the fields data model
 };

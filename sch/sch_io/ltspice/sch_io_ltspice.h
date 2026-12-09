@@ -35,14 +35,13 @@ class SCH_SCREEN;
 class SCH_IO_LTSPICE : public SCH_IO
 {
 public:
-    SCH_IO_LTSPICE() : SCH_IO( wxS( "LTspice Schematic" ) )
+    SCH_IO_LTSPICE() :
+            SCH_IO( wxS( "LTspice Schematic" ) )
     {
         m_reporter = &WXLOG_REPORTER::GetInstance();
     }
 
-    ~SCH_IO_LTSPICE()
-    {
-    }
+    ~SCH_IO_LTSPICE() {}
 
     const IO_BASE::IO_FILE_DESC GetSchematicFileDesc() const override
     {
@@ -55,14 +54,12 @@ public:
     {
         // This was originally commented out, so keep it commented and just return an empty library description
         //return IO_BASE::IO_FILE_DESC( _HKI( "LTspice library files" ), { "lib" } );
-        return IO_BASE::IO_FILE_DESC( wxEmptyString, { } );
+        return IO_BASE::IO_FILE_DESC( wxEmptyString, {} );
     }
 
     int GetModifyHash() const override;
 
-    SCH_SHEET* LoadSchematicFile( const wxString& aFileName, SCHEMATIC* aSchematic,
-                                  SCH_SHEET*             aAppendToMe = nullptr,
+    SCH_SHEET* LoadSchematicFile( const wxString& aFileName, SCHEMATIC* aSchematic, SCH_SHEET* aAppendToMe = nullptr,
                                   const std::map<std::string, UTF8>* aProperties = nullptr ) override;
-
 };
 #endif // SCH_IO_LTSPICE_H_

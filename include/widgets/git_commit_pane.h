@@ -348,8 +348,8 @@ private:
     wxWindow* m_dockParent = nullptr;
 
     /// The managed window's client height the AUI minimum was last clamped to.
-    int       m_dockFrameHeight = -1;
-    bool      m_dockUpdatePending = false;
+    int  m_dockFrameHeight = -1;
+    bool m_dockUpdatePending = false;
 
     /// True once this panel has attached its refresh listener to a session at least once. A
     /// first attachment is not a project change, so it must not close the Advanced window.

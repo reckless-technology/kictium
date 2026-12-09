@@ -547,7 +547,7 @@ inline DRC_RULES_FILTER_RESULT FilterDrcRulesForTarget( const wxString& aRulesTe
     for( const DRC_RULE_BLOCK& block : blocks )
     {
         // A comment travels with the block after it, so a dropped rule takes its comment along.
-        wxString prefix = wxString::FromUTF8( text.substr( consumed, block.m_start - consumed ).c_str() );
+        wxString    prefix = wxString::FromUTF8( text.substr( consumed, block.m_start - consumed ).c_str() );
         std::string body = text.substr( block.m_start, block.m_end - block.m_start );
         consumed = block.m_end;
 

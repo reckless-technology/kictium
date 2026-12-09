@@ -40,14 +40,13 @@ class HIGHLIGHT_MENU : public ACTION_MENU
 {
 public:
     HIGHLIGHT_MENU() :
-        ACTION_MENU( true )
+            ACTION_MENU( true )
     {
         SetIcon( BITMAPS::net_highlight_schematic );
         SetTitle( _( "Highlight" ) );
     }
 
 private:
-
     void update() override
     {
         bool addSeparator = false;
@@ -58,23 +57,23 @@ private:
 
         if( selection.Size() == 1 )
         {
-            auto item = static_cast<GERBER_DRAW_ITEM*>( selection[0] );
+            auto        item = static_cast<GERBER_DRAW_ITEM*>( selection[0] );
             const auto& net_attr = item->GetNetAttributes();
 
-            if( ( net_attr.m_NetAttribType & GBR_NETLIST_METADATA::GBR_NETINFO_PAD ) ||
-                ( net_attr.m_NetAttribType & GBR_NETLIST_METADATA::GBR_NETINFO_CMP ) )
+            if( ( net_attr.m_NetAttribType & GBR_NETLIST_METADATA::GBR_NETINFO_PAD )
+                || ( net_attr.m_NetAttribType & GBR_NETLIST_METADATA::GBR_NETINFO_CMP ) )
             {
                 auto menuEntry = Add( GERBVIEW_ACTIONS::highlightComponent );
-                menuEntry->SetItemLabel( wxString::Format( _( "Highlight Items of Component '%s'" ),
-                                                           net_attr.m_Cmpref ) );
+                menuEntry->SetItemLabel(
+                        wxString::Format( _( "Highlight Items of Component '%s'" ), net_attr.m_Cmpref ) );
                 addSeparator = true;
             }
 
             if( ( net_attr.m_NetAttribType & GBR_NETLIST_METADATA::GBR_NETINFO_NET ) )
             {
                 auto menuEntry = Add( GERBVIEW_ACTIONS::highlightNet );
-                menuEntry->SetItemLabel( wxString::Format( _( "Highlight Items of Net '%s'" ),
-                                                           UnescapeString( net_attr.m_Netname ) ) );
+                menuEntry->SetItemLabel(
+                        wxString::Format( _( "Highlight Items of Net '%s'" ), UnescapeString( net_attr.m_Netname ) ) );
                 addSeparator = true;
             }
 
@@ -83,16 +82,15 @@ private:
             if( apertDescr && !apertDescr->m_AperFunction.IsEmpty() )
             {
                 auto menuEntry = Add( GERBVIEW_ACTIONS::highlightAttribute );
-                menuEntry->SetItemLabel( wxString::Format( _( "Highlight Aperture Type '%s'" ),
-                                                           apertDescr->m_AperFunction ) );
+                menuEntry->SetItemLabel(
+                        wxString::Format( _( "Highlight Aperture Type '%s'" ), apertDescr->m_AperFunction ) );
                 addSeparator = true;
             }
 
             if( apertDescr )
             {
                 auto menuEntry = Add( GERBVIEW_ACTIONS::highlightDCode );
-                menuEntry->SetItemLabel( wxString::Format( _( "Highlight DCode D%d" ),
-                                                           apertDescr->m_Num_Dcode ) );
+                menuEntry->SetItemLabel( wxString::Format( _( "Highlight DCode D%d" ), apertDescr->m_Num_Dcode ) );
                 addSeparator = true;
             }
         }
@@ -103,10 +101,7 @@ private:
         Add( GERBVIEW_ACTIONS::highlightClear );
     }
 
-    ACTION_MENU* create() const override
-    {
-        return new HIGHLIGHT_MENU();
-    }
+    ACTION_MENU* create() const override { return new HIGHLIGHT_MENU(); }
 };
 
 
@@ -171,8 +166,7 @@ int GERBVIEW_SELECTION_TOOL::Main( const TOOL_EVENT& aEvent [[maybe_unused]] )
             m_frame->GetCanvas()->SetCurrentCursor( KICURSOR::ARROW );
 
         // on left click, a selection is made, depending on modifiers ALT, SHIFT, CTRL:
-        setModifiersState( evt->Modifier( MD_SHIFT ), evt->Modifier( MD_CTRL ),
-                           evt->Modifier( MD_ALT ) );
+        setModifiersState( evt->Modifier( MD_SHIFT ), evt->Modifier( MD_CTRL ), evt->Modifier( MD_ALT ) );
 
         // single click? Select single object
         if( evt->IsClick( BUT_LEFT ) )
@@ -246,7 +240,7 @@ bool GERBVIEW_SELECTION_TOOL::selectPoint( const VECTOR2I& aWhere )
 
     if( collector.GetCount() == 1 )
     {
-        item = collector[ 0 ];
+        item = collector[0];
 
         if( m_subtractive || ( m_exclusive_or && item->IsSelected() ) )
         {
@@ -268,11 +262,11 @@ bool GERBVIEW_SELECTION_TOOL::selectPoint( const VECTOR2I& aWhere )
 
 void GERBVIEW_SELECTION_TOOL::setTransitions()
 {
-    Go( &GERBVIEW_SELECTION_TOOL::UpdateMenu,     ACTIONS::updateMenu.MakeEvent() );
-    Go( &GERBVIEW_SELECTION_TOOL::Main,           ACTIONS::selectionActivate.MakeEvent() );
+    Go( &GERBVIEW_SELECTION_TOOL::UpdateMenu, ACTIONS::updateMenu.MakeEvent() );
+    Go( &GERBVIEW_SELECTION_TOOL::Main, ACTIONS::selectionActivate.MakeEvent() );
     Go( &GERBVIEW_SELECTION_TOOL::ClearSelection, ACTIONS::selectionClear.MakeEvent() );
-    Go( &GERBVIEW_SELECTION_TOOL::SelectItem,     ACTIONS::selectItem.MakeEvent() );
-    Go( &GERBVIEW_SELECTION_TOOL::UnselectItem,   ACTIONS::unselectItem.MakeEvent() );
+    Go( &GERBVIEW_SELECTION_TOOL::SelectItem, ACTIONS::selectItem.MakeEvent() );
+    Go( &GERBVIEW_SELECTION_TOOL::UnselectItem, ACTIONS::unselectItem.MakeEvent() );
 }
 
 

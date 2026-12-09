@@ -35,17 +35,16 @@
 void PANEL_TRANSLINE::OnTranslineEpsilonR_Button( wxCommandEvent& event [[maybe_unused]] )
 {
     wxArrayString list = StandardRelativeDielectricConstantList();
-    list.Add( "" );  // Add an empty line for no selection
+    list.Add( "" ); // Add an empty line for no selection
 
     // Find the previous choice index:
     wxString prevChoiceStr = m_Value_EpsilonR->GetValue();
-    int prevChoice = 0;
+    int      prevChoice = 0;
     findMatch( list, prevChoiceStr, prevChoice );
 
-    int index = wxGetSingleChoiceIndex( wxEmptyString, _( "Relative Dielectric Constants" ),
-                                        list, prevChoice );
+    int index = wxGetSingleChoiceIndex( wxEmptyString, _( "Relative Dielectric Constants" ), list, prevChoice );
 
-    if( index >= 0 && !list.Item( index ).IsEmpty() )   // i.e. non canceled.
+    if( index >= 0 && !list.Item( index ).IsEmpty() ) // i.e. non canceled.
         m_Value_EpsilonR->SetValue( list.Item( index ).BeforeFirst( ' ' ) );
 }
 
@@ -53,17 +52,16 @@ void PANEL_TRANSLINE::OnTranslineEpsilonR_Button( wxCommandEvent& event [[maybe_
 void PANEL_TRANSLINE::OnTranslineTanD_Button( wxCommandEvent& event [[maybe_unused]] )
 {
     wxArrayString list = StandardLossTangentList();
-    list.Add( "" );  // Add an empty line for no selection
+    list.Add( "" ); // Add an empty line for no selection
 
     // Find the previous choice index:
     wxString prevChoiceStr = m_Value_TanD->GetValue();
-    int prevChoice = 0;
+    int      prevChoice = 0;
     findMatch( list, prevChoiceStr, prevChoice );
 
-    int index = wxGetSingleChoiceIndex( wxEmptyString, _( "Dielectric Loss Factor" ), list,
-                                        prevChoice, nullptr );
+    int index = wxGetSingleChoiceIndex( wxEmptyString, _( "Dielectric Loss Factor" ), list, prevChoice, nullptr );
 
-    if( index >= 0 && !list.Item( index ).IsEmpty() )   // i.e. non canceled.
+    if( index >= 0 && !list.Item( index ).IsEmpty() ) // i.e. non canceled.
         m_Value_TanD->SetValue( list.Item( index ).BeforeFirst( ' ' ) );
 }
 
@@ -71,17 +69,16 @@ void PANEL_TRANSLINE::OnTranslineTanD_Button( wxCommandEvent& event [[maybe_unus
 void PANEL_TRANSLINE::OnTranslineRho_Button( wxCommandEvent& event [[maybe_unused]] )
 {
     wxArrayString list = StandardResistivityList();
-    list.Add( "" );  // Add an empty line for no selection
+    list.Add( "" ); // Add an empty line for no selection
 
     // Find the previous choice index:
     wxString prevChoiceStr = m_Value_Rho->GetValue();
-    int prevChoice = 0;
+    int      prevChoice = 0;
     findMatch( list, prevChoiceStr, prevChoice );
 
-    int index = wxGetSingleChoiceIndex( wxEmptyString, _( "Specific Resistance" ), list,
-                                        prevChoice, nullptr );
+    int index = wxGetSingleChoiceIndex( wxEmptyString, _( "Specific Resistance" ), list, prevChoice, nullptr );
 
-    if( index >= 0 && !list.Item( index ).IsEmpty() )   // i.e. non canceled.
+    if( index >= 0 && !list.Item( index ).IsEmpty() ) // i.e. non canceled.
         m_Value_Rho->SetValue( list.Item( index ).BeforeFirst( ' ' ) );
 }
 
@@ -99,8 +96,7 @@ void PANEL_TRANSLINE::TranslineTypeSelection( enum TRANSLINE_TYPE_ID aType )
 {
     m_currTransLineType = aType;
 
-    if( (m_currTransLineType < START_OF_LIST_TYPE )
-            || ( m_currTransLineType >= END_OF_LIST_TYPE ) )
+    if( ( m_currTransLineType < START_OF_LIST_TYPE ) || ( m_currTransLineType >= END_OF_LIST_TYPE ) )
     {
         m_currTransLineType = DEFAULT_TYPE;
     }
@@ -114,8 +110,8 @@ void PANEL_TRANSLINE::TranslineTypeSelection( enum TRANSLINE_TYPE_ID aType )
     // Soldermask correction applies to microstrip, coupled microstrip, CPW, and CBCPW.
     // Stripline, coax, waveguide, and twistedpair have no exposed top surface to coat,
     // so hide the whole group.  Fills-gaps is CPW-only.
-    const bool maskEligible = ( aType == MICROSTRIP_TYPE ) || ( aType == C_MICROSTRIP_TYPE )
-                              || ( aType == CPW_TYPE ) || ( aType == GROUNDED_CPW_TYPE );
+    const bool maskEligible = ( aType == MICROSTRIP_TYPE ) || ( aType == C_MICROSTRIP_TYPE ) || ( aType == CPW_TYPE )
+                              || ( aType == GROUNDED_CPW_TYPE );
     const bool cpwFamily = ( aType == CPW_TYPE ) || ( aType == GROUNDED_CPW_TYPE );
 
     m_soldermaskPresentCheck->Show( maskEligible );
@@ -164,45 +160,33 @@ void PANEL_TRANSLINE::TranslineTypeSelection( enum TRANSLINE_TYPE_ID aType )
 
 
     // Init parameters dialog items
-    struct DLG_PRM_DATA substrateprms[] =
-            {
-                { m_EpsilonR_label,       m_Value_EpsilonR,       nullptr },
-                { m_TanD_label,           m_Value_TanD,           nullptr },
-                { m_Rho_label,            m_Value_Rho,            nullptr },
-                { m_substrate_prm4_label, m_Substrate_prm4_Value, m_SubsPrm4_choiceUnit },
-                { m_substrate_prm5_label, m_Substrate_prm5_Value, m_SubsPrm5_choiceUnit },
-                { m_substrate_prm6_label, m_Substrate_prm6_Value, m_SubsPrm6_choiceUnit },
-                { m_substrate_prm7_label, m_Substrate_prm7_Value, m_SubsPrm7_choiceUnit },
-                { m_substrate_prm8_label, m_Substrate_prm8_Value, m_SubsPrm8_choiceUnit },
-                { m_substrate_prm9_label, m_Substrate_prm9_Value, m_SubsPrm9_choiceUnit }
-            };
+    struct DLG_PRM_DATA substrateprms[] = { { m_EpsilonR_label, m_Value_EpsilonR, nullptr },
+                                            { m_TanD_label, m_Value_TanD, nullptr },
+                                            { m_Rho_label, m_Value_Rho, nullptr },
+                                            { m_substrate_prm4_label, m_Substrate_prm4_Value, m_SubsPrm4_choiceUnit },
+                                            { m_substrate_prm5_label, m_Substrate_prm5_Value, m_SubsPrm5_choiceUnit },
+                                            { m_substrate_prm6_label, m_Substrate_prm6_Value, m_SubsPrm6_choiceUnit },
+                                            { m_substrate_prm7_label, m_Substrate_prm7_Value, m_SubsPrm7_choiceUnit },
+                                            { m_substrate_prm8_label, m_Substrate_prm8_Value, m_SubsPrm8_choiceUnit },
+                                            { m_substrate_prm9_label, m_Substrate_prm9_Value, m_SubsPrm9_choiceUnit } };
 
-#define substrateprms_cnt (sizeof(substrateprms)/sizeof(substrateprms[0]))
+#define substrateprms_cnt ( sizeof( substrateprms ) / sizeof( substrateprms[0] ) )
 
-    struct DLG_PRM_DATA physprms[] =
-            {
-                { m_phys_prm1_label, m_Phys_prm1_Value, m_choiceUnit_Param1 },
-                { m_phys_prm2_label, m_Phys_prm2_Value, m_choiceUnit_Param2 },
-                { m_phys_prm3_label, m_Phys_prm3_Value, m_choiceUnit_Param3 }
-            };
+    struct DLG_PRM_DATA physprms[] = { { m_phys_prm1_label, m_Phys_prm1_Value, m_choiceUnit_Param1 },
+                                       { m_phys_prm2_label, m_Phys_prm2_Value, m_choiceUnit_Param2 },
+                                       { m_phys_prm3_label, m_Phys_prm3_Value, m_choiceUnit_Param3 } };
 
-#define physprms_cnt (sizeof(physprms)/sizeof(physprms[0]))
+#define physprms_cnt ( sizeof( physprms ) / sizeof( physprms[0] ) )
 
-    struct DLG_PRM_DATA elecprms[] =
-            {
-                { m_elec_prm1_label, m_Elec_prm1_Value, m_choiceUnit_ElecPrm1 },
-                { m_elec_prm2_label, m_Elec_prm2_Value, m_choiceUnit_ElecPrm2 },
-                { m_elec_prm3_label, m_Elec_prm3_Value, m_choiceUnit_ElecPrm3 }
-            };
+    struct DLG_PRM_DATA elecprms[] = { { m_elec_prm1_label, m_Elec_prm1_Value, m_choiceUnit_ElecPrm1 },
+                                       { m_elec_prm2_label, m_Elec_prm2_Value, m_choiceUnit_ElecPrm2 },
+                                       { m_elec_prm3_label, m_Elec_prm3_Value, m_choiceUnit_ElecPrm3 } };
 
-#define elecprms_cnt (sizeof(elecprms)/sizeof(elecprms[0]))
+#define elecprms_cnt ( sizeof( elecprms ) / sizeof( elecprms[0] ) )
 
-    struct DLG_PRM_DATA frequencyprms[] =
-    {
-        { m_Frequency_label,m_Value_Frequency_Ctrl, m_choiceUnit_Frequency }
-    };
+    struct DLG_PRM_DATA frequencyprms[] = { { m_Frequency_label, m_Value_Frequency_Ctrl, m_choiceUnit_Frequency } };
 
-#define frequencyprms_cnt (sizeof(frequencyprms)/sizeof(frequencyprms[0]))
+#define frequencyprms_cnt ( sizeof( frequencyprms ) / sizeof( frequencyprms[0] ) )
 
     unsigned idxsubs = 0;
     unsigned idxphys = 0;
@@ -211,8 +195,8 @@ void PANEL_TRANSLINE::TranslineTypeSelection( enum TRANSLINE_TYPE_ID aType )
 
     for( unsigned ii = 0; ii < tr_ident->GetPrmsCount(); ii++ )
     {
-        TRANSLINE_PRM* prm = tr_ident->GetPrm( ii );
-        struct DLG_PRM_DATA * data = nullptr;
+        TRANSLINE_PRM*       prm = tr_ident->GetPrm( ii );
+        struct DLG_PRM_DATA* data = nullptr;
 
         switch( prm->m_Type )
         {
@@ -271,12 +255,12 @@ void PANEL_TRANSLINE::TranslineTypeSelection( enum TRANSLINE_TYPE_ID aType )
     // Clear all unused params
     for( ; idxsubs < substrateprms_cnt; idxsubs++ )
     {
-        substrateprms[idxsubs].name->SetLabel(wxEmptyString);
-        substrateprms[idxsubs].name->SetToolTip(wxEmptyString);
-        substrateprms[idxsubs].value->SetValue(wxEmptyString);
+        substrateprms[idxsubs].name->SetLabel( wxEmptyString );
+        substrateprms[idxsubs].name->SetToolTip( wxEmptyString );
+        substrateprms[idxsubs].value->SetValue( wxEmptyString );
         substrateprms[idxsubs].value->Enable( false );
 
-        if( substrateprms[idxsubs].unit)
+        if( substrateprms[idxsubs].unit )
         {
             substrateprms[idxsubs].unit->Show( false );
             substrateprms[idxsubs].unit->Enable( false );
@@ -286,12 +270,12 @@ void PANEL_TRANSLINE::TranslineTypeSelection( enum TRANSLINE_TYPE_ID aType )
 
     for( ; idxphys < physprms_cnt; idxphys++ )
     {
-        physprms[idxphys].name->SetLabel(wxEmptyString);
-        physprms[idxphys].name->SetToolTip(wxEmptyString);
-        physprms[idxphys].value->SetValue(wxEmptyString);
+        physprms[idxphys].name->SetLabel( wxEmptyString );
+        physprms[idxphys].name->SetToolTip( wxEmptyString );
+        physprms[idxphys].value->SetValue( wxEmptyString );
         physprms[idxphys].value->Enable( false );
 
-        if( physprms[idxphys].unit)
+        if( physprms[idxphys].unit )
         {
             physprms[idxphys].unit->Show( false );
             physprms[idxphys].unit->Enable( false );
@@ -299,14 +283,14 @@ void PANEL_TRANSLINE::TranslineTypeSelection( enum TRANSLINE_TYPE_ID aType )
         }
     }
 
-    for( ; idxelec < elecprms_cnt; idxelec++)
+    for( ; idxelec < elecprms_cnt; idxelec++ )
     {
-        elecprms[idxelec].name->SetLabel(wxEmptyString);
-        elecprms[idxelec].name->SetToolTip(wxEmptyString);
-        elecprms[idxelec].value->SetValue(wxEmptyString);
+        elecprms[idxelec].name->SetLabel( wxEmptyString );
+        elecprms[idxelec].name->SetToolTip( wxEmptyString );
+        elecprms[idxelec].value->SetValue( wxEmptyString );
         elecprms[idxelec].value->Enable( false );
 
-        if( elecprms[idxelec].unit)
+        if( elecprms[idxelec].unit )
         {
             elecprms[idxelec].unit->Show( false );
             elecprms[idxelec].unit->Enable( false );
@@ -316,9 +300,9 @@ void PANEL_TRANSLINE::TranslineTypeSelection( enum TRANSLINE_TYPE_ID aType )
 
     for( ; idxfreq < frequencyprms_cnt; idxfreq++ )
     {
-        frequencyprms[idxfreq].name->SetLabel(wxEmptyString);
-        frequencyprms[idxfreq].name->SetToolTip(wxEmptyString);
-        frequencyprms[idxfreq].value->SetValue(wxEmptyString);
+        frequencyprms[idxfreq].name->SetLabel( wxEmptyString );
+        frequencyprms[idxfreq].name->SetToolTip( wxEmptyString );
+        frequencyprms[idxfreq].value->SetValue( wxEmptyString );
         frequencyprms[idxfreq].value->Enable( false );
 
         if( frequencyprms[idxfreq].unit )
@@ -327,7 +311,7 @@ void PANEL_TRANSLINE::TranslineTypeSelection( enum TRANSLINE_TYPE_ID aType )
             frequencyprms[idxfreq].unit->Enable( false );
             frequencyprms[idxfreq].unit->SetSelection( 0 );
         }
-   }
+    }
 }
 
 
@@ -338,11 +322,11 @@ void PANEL_TRANSLINE::TransfDlgDataToTranslineParams()
     for( unsigned ii = 0; ii < tr_ident->GetPrmsCount(); ii++ )
     {
         TRANSLINE_PRM* prm = tr_ident->GetPrm( ii );
-        wxTextCtrl * value_ctrl = (wxTextCtrl * ) prm->m_ValueCtrl;
-        wxString value_txt = value_ctrl->GetValue();
-        double value = DoubleFromString(value_txt);
+        wxTextCtrl*    value_ctrl = (wxTextCtrl*) prm->m_ValueCtrl;
+        wxString       value_txt = value_ctrl->GetValue();
+        double         value = DoubleFromString( value_txt );
         prm->m_Value = value;
-        UNIT_SELECTOR * unit_ctrl = (UNIT_SELECTOR * ) prm->m_UnitCtrl;
+        UNIT_SELECTOR* unit_ctrl = (UNIT_SELECTOR*) prm->m_UnitCtrl;
 
         if( unit_ctrl )
         {

@@ -35,7 +35,7 @@
 
 // Fix compatibility with wxWidgets version < 3.1.4
 #ifndef wxASCII_STR
-    #define wxASCII_STR(s) wxString::FromAscii(s)
+#define wxASCII_STR( s ) wxString::FromAscii( s )
 #endif
 
 void kimathLogDebug( const char* aFormatString, ... )
@@ -78,7 +78,7 @@ uint64_t RoundedHypotWide( uint64_t aX, uint64_t aY )
 }
 
 
-template<>
+template <>
 int rescale( int aNumerator, int aValue, int aDenominator )
 {
     int64_t numerator = (int64_t) aNumerator * (int64_t) aValue;
@@ -88,11 +88,10 @@ int rescale( int aNumerator, int aValue, int aDenominator )
         return ( numerator - aDenominator / 2 ) / aDenominator;
     else
         return ( numerator + aDenominator / 2 ) / aDenominator;
-
 }
 
 
-template<>
+template <>
 int64_t rescale( int64_t aNumerator, int64_t aValue, int64_t aDenominator )
 {
 #if defined( _M_X64 ) && ( _MSC_VER >= 1920 )
@@ -114,11 +113,9 @@ int64_t rescale( int64_t aNumerator, int64_t aValue, int64_t aDenominator )
 
         return result;
     }
-    __except( ( GetExceptionCode() == EXCEPTION_INT_OVERFLOW ) ? EXCEPTION_EXECUTE_HANDLER
-                                                               : EXCEPTION_CONTINUE_SEARCH )
+    __except( ( GetExceptionCode() == EXCEPTION_INT_OVERFLOW ) ? EXCEPTION_EXECUTE_HANDLER : EXCEPTION_CONTINUE_SEARCH )
     {
-        kimathLogDebug( "Overflow in rescale (%lld * %lld + %lld) / %lld", aNumerator, aValue, r,
-                        aDenominator );
+        kimathLogDebug( "Overflow in rescale (%lld * %lld + %lld) / %lld", aNumerator, aValue, r, aDenominator );
     }
 
     return 0;
@@ -133,8 +130,7 @@ int64_t rescale( int64_t aNumerator, int64_t aValue, int64_t aDenominator )
 
 #else
     int64_t r = 0;
-    int64_t sign = ( ( aNumerator < 0 ) ? -1 : 1 ) * ( aDenominator < 0 ? -1 : 1 ) *
-                                                     ( aValue < 0 ? -1 : 1 );
+    int64_t sign = ( ( aNumerator < 0 ) ? -1 : 1 ) * ( aDenominator < 0 ? -1 : 1 ) * ( aValue < 0 ? -1 : 1 );
 
     int64_t a = std::abs( aNumerator );
     int64_t b = std::abs( aValue );
@@ -147,7 +143,7 @@ int64_t rescale( int64_t aNumerator, int64_t aValue, int64_t aDenominator )
         if( a <= std::numeric_limits<int>::max() )
             return sign * ( ( a * b + r ) / c );
         else
-            return sign * ( a / c * b + ( a % c * b + r ) / c);
+            return sign * ( a / c * b + ( a % c * b + r ) / c );
     }
     else
     {
@@ -157,17 +153,17 @@ int64_t rescale( int64_t aNumerator, int64_t aValue, int64_t aDenominator )
         uint64_t b1 = b >> 32;
         uint64_t t1 = a0 * b1 + a1 * b0;
         uint64_t t1a = t1 << 32;
-        int i;
+        int      i;
 
         a0 = a0 * b0 + t1a;
         a1 = a1 * b1 + ( t1 >> 32 ) + ( a0 < t1a );
         a0 += r;
-        a1 += a0 < (uint64_t)r;
+        a1 += a0 < (uint64_t) r;
 
         for( i = 63; i >= 0; i-- )
         {
-            a1  += a1 + ( ( a0 >> i ) & 1 );
-            t1  += t1;
+            a1 += a1 + ( ( a0 >> i ) & 1 );
+            t1 += t1;
 
             if( (uint64_t) c <= a1 )
             {

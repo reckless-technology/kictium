@@ -36,7 +36,7 @@
 #include <macros.h>
 #include <pcb_edit_frame.h>
 #include <build_version.h>
-#include <math/util.h>      // for KiROUND
+#include <math/util.h> // for KiROUND
 #include <trigo.h>
 
 #include <pcbplot.h>
@@ -57,38 +57,37 @@
 // set m_useRouteModeForOval to true (preferred mode) to use a linear routed hole (new way)
 
 
-EXCELLON_WRITER::EXCELLON_WRITER( BOARD* aPcb )
-    : GENDRILL_WRITER_BASE( aPcb )
+EXCELLON_WRITER::EXCELLON_WRITER( BOARD* aPcb ) :
+        GENDRILL_WRITER_BASE( aPcb )
 {
     m_file = nullptr;
-    m_zeroFormat      = DECIMAL_FORMAT;
+    m_zeroFormat = DECIMAL_FORMAT;
     m_conversionUnits = 0.0001;
     m_mirror = false;
     m_merge_PTH_NPTH = false;
     m_minimalHeader = false;
     m_drillFileExtension = FILEEXT::DrillFileExtension;
     m_useRouteModeForOval = true;
-    m_mantissaLenght = 3;   // suitable to print coordinates in mm
+    m_mantissaLenght = 3; // suitable to print coordinates in mm
 }
 
 
-bool EXCELLON_WRITER::CreateDrillandMapFilesSet( const wxString& aPlotDirectory, bool aGenDrill,
-                                                 bool aGenMap, REPORTER * aReporter )
+bool EXCELLON_WRITER::CreateDrillandMapFilesSet( const wxString& aPlotDirectory, bool aGenDrill, bool aGenMap,
+                                                 REPORTER* aReporter )
 {
-    bool        success = true;
-    wxFileName  fn;
-    wxString    msg;
+    bool       success = true;
+    wxFileName fn;
+    wxString   msg;
 
     std::vector<DRILL_SPAN> hole_sets = EnumerateDrillSpans( *m_pcb );
 
     if( !m_merge_PTH_NPTH )
         hole_sets.emplace_back( F_Cu, B_Cu, false, true );
 
-    for( std::vector<DRILL_SPAN>::const_iterator it = hole_sets.begin();
-         it != hole_sets.end();  ++it )
+    for( std::vector<DRILL_SPAN>::const_iterator it = hole_sets.begin(); it != hole_sets.end(); ++it )
     {
         const DRILL_SPAN& span = *it;
-        bool doing_npth = m_merge_PTH_NPTH ? false : span.m_IsNonPlatedFile;
+        bool              doing_npth = m_merge_PTH_NPTH ? false : span.m_IsNonPlatedFile;
 
         buildHolesList( span, doing_npth );
 
@@ -149,7 +148,7 @@ bool EXCELLON_WRITER::CreateDrillandMapFilesSet( const wxString& aPlotDirectory,
                     createDrillFile( file, span, file_type );
                     wroteDrillFile = true;
                 }
-                catch( ... )     // Capture fmt::print exception on write issues
+                catch( ... ) // Capture fmt::print exception on write issues
                 {
                     fclose( file );
                     msg.Printf( _( "Failed to write file '%s'." ), fullFilename );
@@ -205,7 +204,7 @@ void EXCELLON_WRITER::writeHoleAttribute( HOLE_ATTRIBUTE aAttribute )
             break;
 
         case HOLE_ATTRIBUTE::HOLE_PAD:
-        //case HOLE_ATTRIBUTE::HOLE_PAD_CASTELLATED:
+            //case HOLE_ATTRIBUTE::HOLE_PAD_CASTELLATED:
             fmt::print( m_file, "{}", "; #@! TA.AperFunction,Plated,PTH,ComponentDrill\n" );
             break;
 
@@ -221,16 +220,14 @@ void EXCELLON_WRITER::writeHoleAttribute( HOLE_ATTRIBUTE aAttribute )
             fmt::print( m_file, "{}", "; #@! TA.AperFunction,NonPlated,NPTH,ComponentDrill\n" );
             break;
 
-        case HOLE_ATTRIBUTE::HOLE_UNKNOWN:
-            fmt::print( m_file, "{}", "; #@! TD\n" );
-            break;
+        case HOLE_ATTRIBUTE::HOLE_UNKNOWN: fmt::print( m_file, "{}", "; #@! TD\n" ); break;
         }
     }
 }
 
 
-int EXCELLON_WRITER::createDrillFile( FILE* aFile, const DRILL_SPAN& aSpan,
-                                      TYPE_FILE aHolesType, bool aTagBackdrillHit )
+int EXCELLON_WRITER::createDrillFile( FILE* aFile, const DRILL_SPAN& aSpan, TYPE_FILE aHolesType,
+                                      bool aTagBackdrillHit )
 {
     // if units are mm, the resolution is 0.001 mm (3 digits in mantissa)
     // if units are inches, the resolution is 0.1 mil (4 digits in mantissa)
@@ -263,24 +260,26 @@ int EXCELLON_WRITER::createDrillFile( FILE* aFile, const DRILL_SPAN& aSpan,
             {
                 auto formatStub = [&]( int aStubLength )
                 {
-                    double stubMM = pcbIUScale.IUTomm( aStubLength );
-                    double stubInches = stubMM / 25.4;
+                    double   stubMM = pcbIUScale.IUTomm( aStubLength );
+                    double   stubInches = stubMM / 25.4;
                     wxString tmp = fmt::format( "{:.3f}mm ({:.4f}\")", stubMM, stubInches );
                     return tmp;
-               };
+                };
 
                 wxString comment = wxT( "; Backdrill" );
 
                 if( tool_descr.m_MinStubLength.has_value() )
                 {
                     comment += wxT( " stub " );
-                    comment += formatStub( *tool_descr.m_MinStubLength );;
+                    comment += formatStub( *tool_descr.m_MinStubLength );
+                    ;
 
                     if( tool_descr.m_MaxStubLength.has_value()
-                            && tool_descr.m_MaxStubLength != tool_descr.m_MinStubLength )
+                        && tool_descr.m_MaxStubLength != tool_descr.m_MinStubLength )
                     {
                         comment += wxT( " to " );
-                        comment += formatStub( *tool_descr.m_MaxStubLength );;
+                        comment += formatStub( *tool_descr.m_MaxStubLength );
+                        ;
                     }
                 }
 
@@ -297,9 +296,9 @@ int EXCELLON_WRITER::createDrillFile( FILE* aFile, const DRILL_SPAN& aSpan,
         }
     }
 
-    fmt::print( m_file, "{}", "%\n" );              // End of header info
-    fmt::print( m_file, "{}", "G90\n" );            // Absolute mode
-    fmt::print( m_file, "{}", "G05\n" );            // Drill mode
+    fmt::print( m_file, "{}", "%\n" );   // End of header info
+    fmt::print( m_file, "{}", "G90\n" ); // Absolute mode
+    fmt::print( m_file, "{}", "G05\n" ); // Drill mode
 
     /* Read the hole list and generate data for normal holes (oblong
      * holes will be created later) */
@@ -310,7 +309,7 @@ int EXCELLON_WRITER::createDrillFile( FILE* aFile, const DRILL_SPAN& aSpan,
         const DRILL_OPERATION& hole_descr = m_holeListBuffer[ii];
 
         if( hole_descr.m_IsSlot )
-            continue;  // oblong holes will be created later
+            continue; // oblong holes will be created later
 
         if( tool_reference != m_holeToolReferences[ii] )
         {
@@ -335,15 +334,15 @@ int EXCELLON_WRITER::createDrillFile( FILE* aFile, const DRILL_SPAN& aSpan,
 
     /* Read the hole list and generate data for oblong holes
      */
-    tool_reference = -2;    // set to a value not used for
-                            // m_holeToolReferences[ii]
+    tool_reference = -2; // set to a value not used for
+                         // m_holeToolReferences[ii]
 
     for( unsigned ii = 0; ii < m_holeListBuffer.size(); ii++ )
     {
         const DRILL_OPERATION& hole_descr = m_holeListBuffer[ii];
 
         if( !hole_descr.m_IsSlot )
-            continue;  // wait for oblong holes
+            continue; // wait for oblong holes
 
         if( tool_reference != m_holeToolReferences[ii] )
         {
@@ -418,7 +417,7 @@ int EXCELLON_WRITER::createDrillFile( FILE* aFile, const DRILL_SPAN& aSpan,
         writeHoleComments( hole_descr, aTagBackdrillHit );
 
         if( m_useRouteModeForOval )
-            fmt::print( m_file, "{}", "G00" );    // Select the routing mode
+            fmt::print( m_file, "{}", "G00" ); // Select the routing mode
 
         writeCoordinates( line, sizeof( line ), xt, yt );
 
@@ -433,24 +432,24 @@ int EXCELLON_WRITER::createDrillFile( FILE* aFile, const DRILL_SPAN& aSpan,
             }
 
             fmt::print( m_file, "{}", line );
-            fmt::print( m_file, "{}", "G85" );         // add the "G85" command
+            fmt::print( m_file, "{}", "G85" ); // add the "G85" command
         }
         else
         {
             fmt::print( m_file, "{}", line );
-            fmt::print( m_file, "{}", "M15\nG01" );    // tool down and linear routing from last coordinates
+            fmt::print( m_file, "{}", "M15\nG01" ); // tool down and linear routing from last coordinates
         }
 
         xt = xf * m_conversionUnits;
         yt = yf * m_conversionUnits;
         writeCoordinates( line, sizeof( line ), xt, yt );
 
-        fmt::print( m_file, "{}",line );
+        fmt::print( m_file, "{}", line );
 
         if( m_useRouteModeForOval )
-            fmt::print( m_file, "{}", "M16\n" );       // Tool up (end routing)
+            fmt::print( m_file, "{}", "M16\n" ); // Tool up (end routing)
 
-        fmt::print( m_file, "{}", "G05\n" );           // Select drill mode
+        fmt::print( m_file, "{}", "G05\n" ); // Select drill mode
         holes_count++;
     }
 
@@ -460,17 +459,16 @@ int EXCELLON_WRITER::createDrillFile( FILE* aFile, const DRILL_SPAN& aSpan,
 }
 
 
-void EXCELLON_WRITER::SetFormat( bool aMetric, ZEROS_FMT aZerosFmt, int aLeftDigits,
-                                 int aRightDigits )
+void EXCELLON_WRITER::SetFormat( bool aMetric, ZEROS_FMT aZerosFmt, int aLeftDigits, int aRightDigits )
 {
     m_unitsMetric = aMetric;
-    m_zeroFormat   = aZerosFmt;
+    m_zeroFormat = aZerosFmt;
 
     /* Set conversion scale depending on drill file units */
     if( m_unitsMetric )
-        m_conversionUnits = 1.0 / pcbIUScale.IU_PER_MM;       // EXCELLON units = mm
+        m_conversionUnits = 1.0 / pcbIUScale.IU_PER_MM; // EXCELLON units = mm
     else
-        m_conversionUnits = 0.001 / pcbIUScale.IU_PER_MILS;   // EXCELLON units = in
+        m_conversionUnits = 0.001 / pcbIUScale.IU_PER_MILS; // EXCELLON units = in
 
     // Set the zero counts. if aZerosFmt == DECIMAL_FORMAT, these values
     // will be set, but not used.
@@ -485,8 +483,7 @@ void EXCELLON_WRITER::SetFormat( bool aMetric, ZEROS_FMT aZerosFmt, int aLeftDig
 }
 
 
-void EXCELLON_WRITER::writeCoordinates( char* aLine, size_t aLineSize, double aCoordX,
-                                        double aCoordY )
+void EXCELLON_WRITER::writeCoordinates( char* aLine, size_t aLineSize, double aCoordX, double aCoordY )
 {
     wxString xs, ys;
     int      xpad = m_precision.m_Lhs + m_precision.m_Rhs;
@@ -514,7 +511,7 @@ void EXCELLON_WRITER::writeCoordinates( char* aLine, size_t aLineSize, double aC
         while( xs.Last() == '0' )
             xs.RemoveLast();
 
-        if( xs.Last() == '.' )      // however keep a trailing 0 after the floating point separator
+        if( xs.Last() == '.' ) // however keep a trailing 0 after the floating point separator
             xs << '0';
 
         while( ys.Last() == '0' )
@@ -527,9 +524,10 @@ void EXCELLON_WRITER::writeCoordinates( char* aLine, size_t aLineSize, double aC
         break;
 
     case SUPPRESS_LEADING:
-        for( int i = 0; i< m_precision.m_Rhs; i++ )
+        for( int i = 0; i < m_precision.m_Rhs; i++ )
         {
-            aCoordX *= 10; aCoordY *= 10;
+            aCoordX *= 10;
+            aCoordY *= 10;
         }
 
         std::snprintf( aLine, aLineSize, "X%dY%d\n", KiROUND( aCoordX ), KiROUND( aCoordY ) );
@@ -567,9 +565,10 @@ void EXCELLON_WRITER::writeCoordinates( char* aLine, size_t aLineSize, double aC
     }
 
     case KEEP_ZEROS:
-        for( int i = 0; i< m_precision.m_Rhs; i++ )
+        for( int i = 0; i < m_precision.m_Rhs; i++ )
         {
-            aCoordX *= 10; aCoordY *= 10;
+            aCoordX *= 10;
+            aCoordY *= 10;
         }
 
         if( aCoordX < 0 )
@@ -588,7 +587,7 @@ void EXCELLON_WRITER::writeCoordinates( char* aLine, size_t aLineSize, double aC
 
 void EXCELLON_WRITER::writeEXCELLONHeader( const DRILL_SPAN& aSpan, TYPE_FILE aHolesType )
 {
-    fmt::print( m_file, "{}", "M48\n" );    // The beginning of a header
+    fmt::print( m_file, "{}", "M48\n" ); // The beginning of a header
 
     if( !m_minimalHeader )
     {
@@ -596,8 +595,7 @@ void EXCELLON_WRITER::writeEXCELLONHeader( const DRILL_SPAN& aSpan, TYPE_FILE aH
         wxString msg;
         msg << GetGeneratorText();
 
-        fmt::print( m_file, "; DRILL file {} date {}\n",
-                            TO_UTF8( msg ), TO_UTF8( GetISO8601CurrentDateTime() ) );
+        fmt::print( m_file, "; DRILL file {} date {}\n", TO_UTF8( msg ), TO_UTF8( GetISO8601CurrentDateTime() ) );
         msg = wxT( "; FORMAT={" );
 
         // Print precision:
@@ -606,7 +604,7 @@ void EXCELLON_WRITER::writeEXCELLONHeader( const DRILL_SPAN& aSpan, TYPE_FILE aH
         if( m_zeroFormat != DECIMAL_FORMAT )
             msg << m_precision.GetPrecisionString();
         else
-            msg << wxT( "-:-" );  // in decimal format the precision is irrelevant
+            msg << wxT( "-:-" ); // in decimal format the precision is irrelevant
 
         msg << wxT( "/ absolute / " );
         msg << ( m_unitsMetric ? wxT( "metric" ) : wxT( "inch" ) );
@@ -620,13 +618,8 @@ void EXCELLON_WRITER::writeEXCELLONHeader( const DRILL_SPAN& aSpan, TYPE_FILE aH
          */
         msg << wxT( " / " );
 
-        const wxString zero_fmt[4] =
-        {
-            wxT( "decimal" ),
-            wxT( "suppress leading zeros" ),
-            wxT( "suppress trailing zeros" ),
-            wxT( "keep zeros" )
-        };
+        const wxString zero_fmt[4] = { wxT( "decimal" ), wxT( "suppress leading zeros" ),
+                                       wxT( "suppress trailing zeros" ), wxT( "keep zeros" ) };
 
         msg << zero_fmt[m_zeroFormat] << wxT( "}\n" );
         fmt::print( m_file, "{}", TO_UTF8( msg ) );
@@ -643,27 +636,21 @@ void EXCELLON_WRITER::writeEXCELLONHeader( const DRILL_SPAN& aSpan, TYPE_FILE aH
 
         // Add the standard X2 FileFunction for drill files
         // TF.FileFunction,Plated[NonPlated],layer1num,layer2num,PTH[NPTH]
-        msg = BuildFileFunctionAttributeString( aSpan, aHolesType , true ) + wxT( "\n" );
+        msg = BuildFileFunctionAttributeString( aSpan, aHolesType, true ) + wxT( "\n" );
         fmt::print( m_file, "{}", TO_UTF8( msg ) );
 
-        fmt::print( m_file, "{}",  "FMAT,2\n" );     // Use Format 2 commands (version used since 1979)
+        fmt::print( m_file, "{}", "FMAT,2\n" ); // Use Format 2 commands (version used since 1979)
     }
 
     fmt::print( m_file, "{}", m_unitsMetric ? "METRIC" : "INCH" );
 
     switch( m_zeroFormat )
     {
-    case DECIMAL_FORMAT:
-        fmt::print( m_file, "{}", "\n" );
-        break;
+    case DECIMAL_FORMAT: fmt::print( m_file, "{}", "\n" ); break;
 
-    case SUPPRESS_LEADING:
-        fmt::print( m_file, "{}", ",TZ\n" );
-        break;
+    case SUPPRESS_LEADING: fmt::print( m_file, "{}", ",TZ\n" ); break;
 
-    case SUPPRESS_TRAILING:
-        fmt::print( m_file, "{}", ",LZ\n" );
-        break;
+    case SUPPRESS_TRAILING: fmt::print( m_file, "{}", ",LZ\n" ); break;
 
     case KEEP_ZEROS:
         // write nothing, but TZ is acceptable when all zeros are kept
@@ -686,9 +673,7 @@ wxFileName EXCELLON_WRITER::getBackdrillLayerPairFileName( const DRILL_SPAN& aSp
     wxFileName fn = m_pcb->GetFileName();
     wxString   extend;
 
-    extend << wxT( "-" )
-           << wxString::FromUTF8( layerPairName( aSpan.Pair() ).c_str() )
-           << wxT( "-backdrill" );
+    extend << wxT( "-" ) << wxString::FromUTF8( layerPairName( aSpan.Pair() ).c_str() ) << wxT( "-backdrill" );
 
     fn.SetName( fn.GetName() + extend );
     fn.SetExt( m_drillFileExtension );
@@ -697,8 +682,8 @@ wxFileName EXCELLON_WRITER::getBackdrillLayerPairFileName( const DRILL_SPAN& aSp
 }
 
 
-bool EXCELLON_WRITER::writeBackdrillLayerPairFile( const wxString& aPlotDirectory,
-                                                   REPORTER* aReporter, const DRILL_SPAN& aSpan )
+bool EXCELLON_WRITER::writeBackdrillLayerPairFile( const wxString& aPlotDirectory, REPORTER* aReporter,
+                                                   const DRILL_SPAN& aSpan )
 {
     wxFileName fn = getBackdrillLayerPairFileName( aSpan );
     fn.SetPath( aPlotDirectory );
@@ -753,29 +738,24 @@ void EXCELLON_WRITER::writeHoleComments( const DRILL_OPERATION& aHole, bool aTag
         fmt::print( m_file, "{}", "; backdrill\n" );
 
     writePostMachiningComment( aHole.m_FrontPostMachining.m_Mode, aHole.m_FrontPostMachining.m_Size,
-                               aHole.m_FrontPostMachining.m_Depth, aHole.m_FrontPostMachining.m_Angle,
-                               wxT( "front" ) );
+                               aHole.m_FrontPostMachining.m_Depth, aHole.m_FrontPostMachining.m_Angle, wxT( "front" ) );
 
     writePostMachiningComment( aHole.m_BackPostMachining.m_Mode, aHole.m_BackPostMachining.m_Size,
-                               aHole.m_BackPostMachining.m_Depth, aHole.m_BackPostMachining.m_Angle,
-                               wxT( "back" ) );
+                               aHole.m_BackPostMachining.m_Depth, aHole.m_BackPostMachining.m_Angle, wxT( "back" ) );
 }
 
 
-void EXCELLON_WRITER::writePostMachiningComment( PAD_DRILL_POST_MACHINING_MODE aMode,
-                                                 int aSizeIU, int aDepthIU, int aAngleDeciDegree,
-                                                 const wxString& aSideLabel )
+void EXCELLON_WRITER::writePostMachiningComment( PAD_DRILL_POST_MACHINING_MODE aMode, int aSizeIU, int aDepthIU,
+                                                 int aAngleDeciDegree, const wxString& aSideLabel )
 {
-    if( aMode != PAD_DRILL_POST_MACHINING_MODE::COUNTERBORE
-            && aMode != PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK )
+    if( aMode != PAD_DRILL_POST_MACHINING_MODE::COUNTERBORE && aMode != PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK )
     {
         return;
     }
 
     wxString comment;
     comment << wxT( "; Post-machining " ) << aSideLabel << wxT( " " )
-            << ( aMode == PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK ? wxT( "countersink" )
-                                                                    : wxT( "counterbore" ) );
+            << ( aMode == PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK ? wxT( "countersink" ) : wxT( "counterbore" ) );
 
     wxString sizeStr = formatLinearValue( aSizeIU );
 
@@ -789,8 +769,8 @@ void EXCELLON_WRITER::writePostMachiningComment( PAD_DRILL_POST_MACHINING_MODE a
 
     if( aMode == PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK && aAngleDeciDegree > 0 )
     {
-        double    angle = aAngleDeciDegree / 10.0;
-        wxString  angleStr;
+        double   angle = aAngleDeciDegree / 10.0;
+        wxString angleStr;
 
         if( ( aAngleDeciDegree % 10 ) == 0 )
             angleStr = fmt::format( "{:.0f}deg", angle );
@@ -810,7 +790,7 @@ wxString EXCELLON_WRITER::formatLinearValue( int aValueIU ) const
     if( aValueIU <= 0 )
         return wxString();
 
-    double converted = aValueIU * m_conversionUnits;
+    double   converted = aValueIU * m_conversionUnits;
     wxString value;
     value = fmt::format( "{:.{}f}", converted, m_mantissaLenght );
     value << ( m_unitsMetric ? wxT( "mm" ) : wxT( "in" ) );

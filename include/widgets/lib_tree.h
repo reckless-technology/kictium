@@ -46,10 +46,10 @@ public:
     /// Flags to select extra widgets and options
     enum FLAGS
     {
-        FLAGS_NONE  = 0x00,
-        SEARCH      = 0x01,
-        FILTERS     = 0x02,
-        DETAILS     = 0x04,
+        FLAGS_NONE = 0x00,
+        SEARCH = 0x01,
+        FILTERS = 0x02,
+        DETAILS = 0x04,
         ALL_WIDGETS = 0x0F,
         MULTISELECT = 0x10
     };
@@ -65,9 +65,8 @@ public:
      * @param aDetails if not null, a custom HTML_WINDOW to hold symbol details. If null this
      *                 will be created inside the LIB_TREE.
      */
-    LIB_TREE( wxWindow* aParent, const wxString& aRecentSearchesKey,
-              wxObjectDataPtr<LIB_TREE_MODEL_ADAPTER>& aAdapter, int aFlags = ALL_WIDGETS,
-              HTML_WINDOW* aDetails = nullptr );
+    LIB_TREE( wxWindow* aParent, const wxString& aRecentSearchesKey, wxObjectDataPtr<LIB_TREE_MODEL_ADAPTER>& aAdapter,
+              int aFlags = ALL_WIDGETS, HTML_WINDOW* aDetails = nullptr );
 
     ~LIB_TREE() override;
 
@@ -82,10 +81,7 @@ public:
      */
     LIB_ID GetSelectedLibId( int* aUnit = nullptr ) const;
 
-    int GetSelectionCount() const
-    {
-        return m_tree_ctrl->GetSelectedItemsCount();
-    }
+    int GetSelectionCount() const { return m_tree_ctrl->GetSelectedItemsCount(); }
 
     /**
      * Retrieve a list of selections for trees that allow multi-selection.
@@ -95,8 +91,7 @@ public:
      * @param aUnit is an optional pointer to a list to fill with unit numbers.
      * @return the number of selected items.
      */
-    int GetSelectedLibIds( std::vector<LIB_ID>& aSelection,
-                           std::vector<int>* aUnit = nullptr ) const;
+    int GetSelectedLibIds( std::vector<LIB_ID>& aSelection, std::vector<int>* aUnit = nullptr ) const;
 
     /**
      * Retrieve the tree node for the first selected item.
@@ -141,7 +136,7 @@ public:
     /**
      * Save/restore search string.
      */
-    void SetSearchString( const wxString& aSearchString );
+    void     SetSearchString( const wxString& aSearchString );
     wxString GetSearchString() const;
 
     /**
@@ -171,10 +166,7 @@ public:
 
     void ShowChangedLanguage();
 
-    void BlockPreview( bool aBlock )
-    {
-        m_previewDisabled = aBlock;
-    }
+    void BlockPreview( bool aBlock ) { m_previewDisabled = aBlock; }
 
     void ShutdownPreviews();
 
@@ -260,21 +252,21 @@ protected:
 protected:
     wxObjectDataPtr<LIB_TREE_MODEL_ADAPTER> m_adapter;
 
-    wxSearchCtrl*      m_query_ctrl;
-    BITMAP_BUTTON*     m_sort_ctrl;
-    WX_DATAVIEWCTRL*   m_tree_ctrl;
-    HTML_WINDOW*       m_details_ctrl;
-    bool               m_inTimerEvent;
+    wxSearchCtrl*    m_query_ctrl;
+    BITMAP_BUTTON*   m_sort_ctrl;
+    WX_DATAVIEWCTRL* m_tree_ctrl;
+    HTML_WINDOW*     m_details_ctrl;
+    bool             m_inTimerEvent;
 
-    wxString           m_recentSearchesKey;
+    wxString m_recentSearchesKey;
 
-    wxBoxSizer*        m_filtersSizer;
+    wxBoxSizer* m_filtersSizer;
 
-    bool               m_skipNextRightClick;
+    bool m_skipNextRightClick;
 
-    wxPoint            m_hoverPos;
-    wxDataViewItem     m_hoverItem;
-    wxRect             m_hoverItemRect;
+    wxPoint        m_hoverPos;
+    wxDataViewItem m_hoverItem;
+    wxRect         m_hoverItemRect;
 
     /// Debounces the query typed in the search control.
     WX_DEBOUNCED_ACTION m_queryDebounce;
@@ -282,10 +274,10 @@ protected:
     /// Debounces the item preview shown on hover.
     WX_DEBOUNCED_ACTION m_hoverDebounce;
 
-    wxDataViewItem     m_previewItem;
-    wxRect             m_previewItemRect;
-    wxPopupWindow*     m_previewWindow;
-    bool               m_previewDisabled;
+    wxDataViewItem m_previewItem;
+    wxRect         m_previewItemRect;
+    wxPopupWindow* m_previewWindow;
+    bool           m_previewDisabled;
 };
 
 /// Custom event sent when an item is selected in the list.

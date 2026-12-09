@@ -35,7 +35,7 @@ PANEL_EESCHEMA_DISPLAY_OPTIONS::PANEL_EESCHEMA_DISPLAY_OPTIONS( wxWindow* aParen
 {
     m_galOptsPanel = new PANEL_GAL_OPTIONS( this, aAppSettings );
 
-    m_galOptionsSizer->Add( m_galOptsPanel, 1, wxEXPAND|wxRIGHT, 0 );
+    m_galOptionsSizer->Add( m_galOptsPanel, 1, wxEXPAND | wxRIGHT, 0 );
 
     m_highlightColorNote->SetFont( KIUI::GetSmallInfoFont( this ).Italic() );
 }
@@ -90,9 +90,9 @@ bool PANEL_EESCHEMA_DISPLAY_OPTIONS::TransferDataFromWindow()
     if( EESCHEMA_SETTINGS* cfg = GetAppSettings<EESCHEMA_SETTINGS>( "sch" ) )
     {
         cfg->m_Appearance.default_font = m_defaultFontCtrl->GetSelection() <= 0
-                                                                         // This is a keyword. Do not translate.
-                                                                         ? wxString( KICAD_FONT_NAME )
-                                                                         : m_defaultFontCtrl->GetStringSelection();
+                                                 // This is a keyword. Do not translate.
+                                                 ? wxString( KICAD_FONT_NAME )
+                                                 : m_defaultFontCtrl->GetStringSelection();
 
         cfg->m_Appearance.show_hidden_pins = m_checkShowHiddenPins->GetValue();
         cfg->m_Appearance.show_remapped_pin_numbers = m_checkShowRemappedPinNumbers->GetValue();
@@ -131,7 +131,7 @@ bool PANEL_EESCHEMA_DISPLAY_OPTIONS::TransferDataFromWindow()
 void PANEL_EESCHEMA_DISPLAY_OPTIONS::ResetPanel()
 {
     EESCHEMA_SETTINGS cfg;
-    cfg.Load();             // Loading without a file will init to defaults
+    cfg.Load(); // Loading without a file will init to defaults
 
     loadEEschemaSettings( &cfg );
 

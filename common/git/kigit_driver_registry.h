@@ -44,10 +44,8 @@ namespace KIGIT
  * or any other negative git error code on failure.
  */
 /// uint32_t for mode_out per libgit2; included via `<cstdint>` by callers.
-using MERGE_APPLY_FN = int ( * )( const git_merge_driver_source* src,
-                                  const char**                   path_out,
-                                  unsigned int*                  mode_out,
-                                  git_buf*                       merged_out );
+using MERGE_APPLY_FN = int ( * )( const git_merge_driver_source* src, const char** path_out, unsigned int* mode_out,
+                                  git_buf* merged_out );
 
 
 /**

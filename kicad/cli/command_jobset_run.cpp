@@ -39,7 +39,8 @@
 #define ARG_JOB_FILE "--file"
 #define ARG_OUTPUT "--output"
 
-CLI::JOBSET_RUN_COMMAND::JOBSET_RUN_COMMAND() : COMMAND( "run" )
+CLI::JOBSET_RUN_COMMAND::JOBSET_RUN_COMMAND() :
+        COMMAND( "run" )
 {
     addCommonArgs( true, false, IO_TYPE::FILE, IO_TYPE::FILE );
 
@@ -56,7 +57,8 @@ CLI::JOBSET_RUN_COMMAND::JOBSET_RUN_COMMAND() : COMMAND( "run" )
             .metavar( "JOB_FILE" );
 
     m_argParser.add_argument( ARG_OUTPUT )
-            .help( UTF8STDSTR( _( "Jobset file output to generate, leave blank for all outputs defined in the jobset" ) ) )
+            .help( UTF8STDSTR(
+                    _( "Jobset file output to generate, leave blank for all outputs defined in the jobset" ) ) )
             .default_value( std::string( "" ) )
             .metavar( "OUTPUT" );
 }
@@ -64,9 +66,9 @@ CLI::JOBSET_RUN_COMMAND::JOBSET_RUN_COMMAND() : COMMAND( "run" )
 
 int CLI::JOBSET_RUN_COMMAND::doPerform( KIWAY& aKiway )
 {
-    bool bail = m_argParser.get<bool>( ARG_STOP_ON_ERROR );
+    bool     bail = m_argParser.get<bool>( ARG_STOP_ON_ERROR );
     wxString jobsFilePath = From_UTF8( m_argParser.get<std::string>( ARG_JOB_FILE ).c_str() );
-    wxString  projectFile = m_argInput.ToStdString();
+    wxString projectFile = m_argInput.ToStdString();
 
     wxString outputKey = From_UTF8( m_argParser.get<std::string>( ARG_OUTPUT ).c_str() );
 

@@ -30,7 +30,7 @@ class MSG_PANEL_ITEM;
 
 namespace kiapi::board::types
 {
-    class BoardTextBox;
+class BoardTextBox;
 }
 
 
@@ -46,10 +46,7 @@ public:
 
     void CopyFrom( const BOARD_ITEM* aOther ) override;
 
-    static inline bool ClassOf( const EDA_ITEM* aItem )
-    {
-        return aItem && PCB_TEXTBOX_T == aItem->Type();
-    }
+    static inline bool ClassOf( const EDA_ITEM* aItem ) { return aItem && PCB_TEXTBOX_T == aItem->Type(); }
 
     bool IsType( const std::vector<KICAD_T>& aScanTypes ) const override
     {
@@ -65,8 +62,8 @@ public:
         return false;
     }
 
-    void Serialize( google::protobuf::Any &aContainer ) const override;
-    bool Deserialize( const google::protobuf::Any &aContainer ) override;
+    void Serialize( google::protobuf::Any& aContainer ) const override;
+    bool Deserialize( const google::protobuf::Any& aContainer ) override;
 
     void Serialize( kiapi::board::types::BoardTextBox& aOutput ) const;
     bool Deserialize( const kiapi::board::types::BoardTextBox& aInput );
@@ -107,15 +104,15 @@ public:
 
     int GetLegacyTextMargin() const;
 
-    void SetMarginLeft( int aLeft )     { m_marginLeft = aLeft; }
-    void SetMarginTop( int aTop )       { m_marginTop = aTop; }
-    void SetMarginRight( int aRight )   { m_marginRight = aRight; }
+    void SetMarginLeft( int aLeft ) { m_marginLeft = aLeft; }
+    void SetMarginTop( int aTop ) { m_marginTop = aTop; }
+    void SetMarginRight( int aRight ) { m_marginRight = aRight; }
     void SetMarginBottom( int aBottom ) { m_marginBottom = aBottom; }
 
-    int GetMarginLeft() const           { return m_marginLeft; }
-    int GetMarginTop() const            { return m_marginTop; }
-    int GetMarginRight() const          { return m_marginRight; }
-    int GetMarginBottom() const         { return m_marginBottom; }
+    int GetMarginLeft() const { return m_marginLeft; }
+    int GetMarginTop() const { return m_marginTop; }
+    int GetMarginRight() const { return m_marginRight; }
+    int GetMarginBottom() const { return m_marginBottom; }
 
     VECTOR2I GetDrawPos() const override;
     VECTOR2I GetDrawPos( bool aIsFlipped ) const;
@@ -165,10 +162,7 @@ public:
 
     bool HitTest( const SHAPE_LINE_CHAIN& aPoly, bool aContained ) const override;
 
-    wxString GetClass() const override
-    {
-        return wxT( "PCB_TEXTBOX" );
-    }
+    wxString GetClass() const override { return wxT( "PCB_TEXTBOX" ); }
 
     /**
      * Convert the text to a polygonSet describing the actual character strokes (one per segment).
@@ -179,18 +173,16 @@ public:
      * @param aMaxError = the maximum error to allow when approximating curves
      * @param aErrorLoc
      */
-    void TransformTextToPolySet( SHAPE_POLY_SET& aBuffer, int aClearance, int aMaxError,
-                                 ERROR_LOC aErrorLoc ) const;
+    void TransformTextToPolySet( SHAPE_POLY_SET& aBuffer, int aClearance, int aMaxError, ERROR_LOC aErrorLoc ) const;
 
     double GetCoverageArea( int aTextMargin ) const override;
 
-    void TransformShapeToPolygon( SHAPE_POLY_SET& aBuffer, PCB_LAYER_ID aLayer, int aClearance,
-                                  int aMaxError, ERROR_LOC aErrorLoc,
-                                  bool aIgnoreLineWidth = false ) const override;
+    void TransformShapeToPolygon( SHAPE_POLY_SET& aBuffer, PCB_LAYER_ID aLayer, int aClearance, int aMaxError,
+                                  ERROR_LOC aErrorLoc, bool aIgnoreLineWidth = false ) const override;
 
     /// @copydoc BOARD_ITEM::GetEffectiveShape()
-    std::shared_ptr<SHAPE> GetEffectiveShape( PCB_LAYER_ID aLayer = UNDEFINED_LAYER,
-                                              FLASHING aFlash = FLASHING::DEFAULT,
+    std::shared_ptr<SHAPE> GetEffectiveShape( PCB_LAYER_ID     aLayer = UNDEFINED_LAYER,
+                                              FLASHING         aFlash = FLASHING::DEFAULT,
                                               DRC_CONSTRAINT_T aUsage = NULL_CONSTRAINT ) const override;
 
     wxString GetItemDescription( UNITS_PROVIDER* aUnitsProvider, bool aFull ) const override;
@@ -239,4 +231,4 @@ private:
     EDA_ORIENTATION m_libTextAngle; // Text angle in parent footprint's lib frame
 };
 
-#endif  // #define PCB_TEXTBOX_H
+#endif // #define PCB_TEXTBOX_H

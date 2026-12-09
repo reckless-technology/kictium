@@ -70,22 +70,22 @@ protected:
 
     struct IPC4761_CONFIGURATION
     {
-        IPC4761_SURFACE tent =  IPC4761_SURFACE::NONE;
+        IPC4761_SURFACE tent = IPC4761_SURFACE::NONE;
         IPC4761_SURFACE cover = IPC4761_SURFACE::NONE;
-        IPC4761_SURFACE plug =  IPC4761_SURFACE::NONE;
-        IPC4761_DRILL   fill =  IPC4761_DRILL::NOT_SET;
-        IPC4761_DRILL   cap =   IPC4761_DRILL::NOT_SET;
+        IPC4761_SURFACE plug = IPC4761_SURFACE::NONE;
+        IPC4761_DRILL   fill = IPC4761_DRILL::NOT_SET;
+        IPC4761_DRILL   cap = IPC4761_DRILL::NOT_SET;
 
         bool operator==( const IPC4761_CONFIGURATION& other ) const;
     };
 
-    const std::map<IPC4761_PRESET, IPC4761_CONFIGURATION> m_IPC4761Presets =
-    {
-        { IPC4761_PRESET::FROM_BOARD, { .tent =  IPC4761_SURFACE::FROM_BOARD,
-                                        .cover = IPC4761_SURFACE::FROM_BOARD,
-                                        .plug =  IPC4761_SURFACE::FROM_BOARD,
-                                        .fill =  IPC4761_DRILL::FROM_BOARD,
-                                        .cap =   IPC4761_DRILL::FROM_BOARD } },
+    const std::map<IPC4761_PRESET, IPC4761_CONFIGURATION> m_IPC4761Presets = {
+        { IPC4761_PRESET::FROM_BOARD,
+          { .tent = IPC4761_SURFACE::FROM_BOARD,
+            .cover = IPC4761_SURFACE::FROM_BOARD,
+            .plug = IPC4761_SURFACE::FROM_BOARD,
+            .fill = IPC4761_DRILL::FROM_BOARD,
+            .cap = IPC4761_DRILL::FROM_BOARD } },
         { IPC4761_PRESET::NONE, {} },
         { IPC4761_PRESET::IA, { .tent = IPC4761_SURFACE::FRONT } },
         { IPC4761_PRESET::IB, { .tent = IPC4761_SURFACE::BOTH } },
@@ -108,29 +108,28 @@ protected:
         { IPC4761_PRESET::END, {} }
     };
 
-    const std::map<IPC4761_PRESET, wxString> m_IPC4761Names =
-    {
-        { IPC4761_PRESET::FROM_BOARD,    _( "From rules" ) },
-        { IPC4761_PRESET::NONE,          _( "None" ) },
-        { IPC4761_PRESET::IA,            _( "Type I-a (tented top)" ) },
-        { IPC4761_PRESET::IB,            _( "Type I-b (tented both sides)" ) },
-        { IPC4761_PRESET::IA_INVERTED,   _( "Type I-a (tented bottom)" ) },
-        { IPC4761_PRESET::IIA,           _( "Type II-a (covered & tented top)" ) },
-        { IPC4761_PRESET::IIB,           _( "Type II-b (covered & tented both sides)" ) },
-        { IPC4761_PRESET::IIA_INVERTED,  _( "Type II-a (covered & tented bottom)" ) },
-        { IPC4761_PRESET::IIIA,          _( "Type III-a (plugged top)" ) },
-        { IPC4761_PRESET::IIIB,          _( "Type III-b (plugged both sides)" ) },
+    const std::map<IPC4761_PRESET, wxString> m_IPC4761Names = {
+        { IPC4761_PRESET::FROM_BOARD, _( "From rules" ) },
+        { IPC4761_PRESET::NONE, _( "None" ) },
+        { IPC4761_PRESET::IA, _( "Type I-a (tented top)" ) },
+        { IPC4761_PRESET::IB, _( "Type I-b (tented both sides)" ) },
+        { IPC4761_PRESET::IA_INVERTED, _( "Type I-a (tented bottom)" ) },
+        { IPC4761_PRESET::IIA, _( "Type II-a (covered & tented top)" ) },
+        { IPC4761_PRESET::IIB, _( "Type II-b (covered & tented both sides)" ) },
+        { IPC4761_PRESET::IIA_INVERTED, _( "Type II-a (covered & tented bottom)" ) },
+        { IPC4761_PRESET::IIIA, _( "Type III-a (plugged top)" ) },
+        { IPC4761_PRESET::IIIB, _( "Type III-b (plugged both sides)" ) },
         { IPC4761_PRESET::IIIA_INVERTED, _( "Type III-a (plugged bottom)" ) },
-        { IPC4761_PRESET::IVA,           _( "Type IV-a (plugged & tented top)" ) },
-        { IPC4761_PRESET::IVB,           _( "Type IV-b (plugged & tented both sides)" ) },
-        { IPC4761_PRESET::IVA_INVERTED,  _( "Type IV-a (plugged & tented bottom)" ) },
-        { IPC4761_PRESET::V,             _( "Type V (filled)" ) },
-        { IPC4761_PRESET::VIA,           _( "Type VI-a (filled & tented top)" ) },
-        { IPC4761_PRESET::VIB,           _( "Type VI-b (filled & tented both sides)" ) },
-        { IPC4761_PRESET::VIA_INVERTED,  _( "Type VI-a (filled & tented bottom)" ) },
-        { IPC4761_PRESET::VII,           _( "Type VII (filled & capped)" ) },
-        { IPC4761_PRESET::CUSTOM,        _( "Custom" ) },
-        { IPC4761_PRESET::END,           _( "End" ) }
+        { IPC4761_PRESET::IVA, _( "Type IV-a (plugged & tented top)" ) },
+        { IPC4761_PRESET::IVB, _( "Type IV-b (plugged & tented both sides)" ) },
+        { IPC4761_PRESET::IVA_INVERTED, _( "Type IV-a (plugged & tented bottom)" ) },
+        { IPC4761_PRESET::V, _( "Type V (filled)" ) },
+        { IPC4761_PRESET::VIA, _( "Type VI-a (filled & tented top)" ) },
+        { IPC4761_PRESET::VIB, _( "Type VI-b (filled & tented both sides)" ) },
+        { IPC4761_PRESET::VIA_INVERTED, _( "Type VI-a (filled & tented bottom)" ) },
+        { IPC4761_PRESET::VII, _( "Type VII (filled & capped)" ) },
+        { IPC4761_PRESET::CUSTOM, _( "Custom" ) },
+        { IPC4761_PRESET::END, _( "End" ) }
     };
 
     IPC4761_SURFACE getProtectionSurface( const std::optional<bool>& front, const std::optional<bool>& back )
@@ -202,8 +201,7 @@ protected:
         return IPC4761_PRESET::CUSTOM;
     };
 
-    void setSurfaceProtection( std::optional<bool>& aFront, std::optional<bool>& aBack,
-                               IPC4761_SURFACE aProtection )
+    void setSurfaceProtection( std::optional<bool>& aFront, std::optional<bool>& aBack, IPC4761_SURFACE aProtection )
     {
         switch( aProtection )
         {
@@ -227,8 +225,7 @@ protected:
             aFront = true;
             aBack = true;
             break;
-        case IPC4761_SURFACE::CUSTOM:
-            return;
+        case IPC4761_SURFACE::CUSTOM: return;
         }
     };
 
@@ -237,8 +234,8 @@ protected:
         switch( aProtection )
         {
         case IPC4761_DRILL::FROM_BOARD: aDrill.reset(); break;
-        case IPC4761_DRILL::NOT_SET:    aDrill = false; break;
-        case IPC4761_DRILL::SET:        aDrill = true;  break;
+        case IPC4761_DRILL::NOT_SET: aDrill = false; break;
+        case IPC4761_DRILL::SET: aDrill = true; break;
         }
     };
 

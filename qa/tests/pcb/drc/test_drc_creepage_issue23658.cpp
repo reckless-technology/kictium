@@ -91,8 +91,7 @@ BOOST_FIXTURE_TEST_CASE( CreepageBezierSlotIssue23658, DRC_CREEPAGE_BEZIER_FIXTU
 
     bds.m_DRCEngine->ClearViolationHandler();
 
-    BOOST_TEST_MESSAGE( wxString::Format( "Found %d creepage violations",
-                                          (int) violations.size() ) );
+    BOOST_TEST_MESSAGE( wxString::Format( "Found %d creepage violations", (int) violations.size() ) );
 
     for( const auto& v : violations )
         BOOST_TEST_MESSAGE( wxString::Format( "  Violation: %s", v->GetErrorMessage( false ) ) );

@@ -57,8 +57,7 @@ static const char* DRU_TEXT = R"((version 1)
 
 namespace
 {
-size_t runReturnPathDrc( const char* aBoardFile, const wxString& aChainName,
-                         const wxString& aChainTag,
+size_t runReturnPathDrc( const char* aBoardFile, const wxString& aChainName, const wxString& aChainTag,
                          const std::string& aSubdir )
 {
     namespace fs = std::filesystem;
@@ -80,7 +79,7 @@ size_t runReturnPathDrc( const char* aBoardFile, const wxString& aChainName,
 
     BOARD_DESIGN_SETTINGS& bds = board->GetDesignSettings();
 
-    auto drcEngine = std::make_shared<DRC_ENGINE>( board.get(), &bds );
+    auto       drcEngine = std::make_shared<DRC_ENGINE>( board.get(), &bds );
     wxFileName ruleFile( druPath.string() );
     drcEngine->InitEngine( ruleFile );
     bds.m_DRCEngine = drcEngine;
@@ -109,7 +108,7 @@ size_t runReturnPathDrc( const char* aBoardFile, const wxString& aChainName,
 
     return markerCount;
 }
-}
+} // namespace
 
 
 BOOST_AUTO_TEST_SUITE( DRCReturnPathPerSegment )
@@ -117,18 +116,14 @@ BOOST_AUTO_TEST_SUITE( DRCReturnPathPerSegment )
 
 BOOST_AUTO_TEST_CASE( PartiallyShadowedTrunkReportsOneMarker )
 {
-    size_t n = runReturnPathDrc( PARTIAL_PCB, wxS( "/CHAIN_PARTIAL" ),
-                                 wxS( "PARTIAL" ),
-                                 "kicad_drc_ret_partial" );
+    size_t n = runReturnPathDrc( PARTIAL_PCB, wxS( "/CHAIN_PARTIAL" ), wxS( "PARTIAL" ), "kicad_drc_ret_partial" );
     BOOST_CHECK_EQUAL( n, 1u );
 }
 
 
 BOOST_AUTO_TEST_CASE( FullyUnshadowedTrunkReportsOneMarker )
 {
-    size_t n = runReturnPathDrc( FULLY_UNSHADOWED_PCB, wxS( "/CHAIN_FULL" ),
-                                 wxS( "FULL" ),
-                                 "kicad_drc_ret_full" );
+    size_t n = runReturnPathDrc( FULLY_UNSHADOWED_PCB, wxS( "/CHAIN_FULL" ), wxS( "FULL" ), "kicad_drc_ret_full" );
     BOOST_CHECK_EQUAL( n, 1u );
 }
 

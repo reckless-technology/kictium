@@ -58,14 +58,12 @@
 
 #if !USE_WXLOCALE
 #if defined( _WIN32 ) && defined( DEBUG )
-#include <wx/appl.h>    // for wxTheApp
+#include <wx/appl.h> // for wxTheApp
 
 // a wxAssertHandler_t function to filter wxWidgets alert messages when reading/writing a file
 // when switching the locale to LC_NUMERIC, "C"
 // It is used in class LOCALE_IO to hide a useless (in KiCad) wxWidgets alert message
-void KiAssertFilter( const wxString &file, int line,
-                     const wxString &func, const wxString &cond,
-                     const wxString &msg)
+void KiAssertFilter( const wxString& file, int line, const wxString& func, const wxString& cond, const wxString& msg )
 {
     if( !msg.Contains( "Decimal separator mismatch" ) )
         wxTheApp->OnAssertFailure( file.c_str(), line, func.c_str(), cond.c_str(), msg.c_str() );
@@ -78,12 +76,12 @@ void KiAssertFilter( const wxString &file, int line,
 // transitions it triggers must be serialized together under one mutex.  An atomic count alone is
 // not enough, since setlocale() and the wxLocale new/delete it guards mutate process-global state
 // and the heap, which corrupts when two threads transition at the same time.
-static std::mutex        locale_mutex;
-static unsigned int      locale_count = 0;
+static std::mutex   locale_mutex;
+static unsigned int locale_count = 0;
 #if USE_WXLOCALE
-static wxLocale*         locale_wxLocale = nullptr;
+static wxLocale* locale_wxLocale = nullptr;
 #endif
-static std::string       locale_user_locale;
+static std::string locale_user_locale;
 
 LOCALE_IO::LOCALE_IO()
 {
@@ -92,7 +90,7 @@ LOCALE_IO::LOCALE_IO()
     if( locale_count++ == 0 )
     {
 #if USE_WXLOCALE
-        #define C_LANG "C"
+#define C_LANG "C"
         locale_wxLocale = new wxLocale( C_LANG, C_LANG, C_LANG, false );
 #else
         // Store the user locale name, to restore this locale later, in dtor
@@ -116,7 +114,7 @@ LOCALE_IO::~LOCALE_IO()
     {
         // revert to the user locale
 #if USE_WXLOCALE
-        delete locale_wxLocale;      // Deleting the wxLocale restored the previous locale
+        delete locale_wxLocale; // Deleting the wxLocale restored the previous locale
         locale_wxLocale = nullptr;
 #else
         setlocale( LC_NUMERIC, locale_user_locale.c_str() );

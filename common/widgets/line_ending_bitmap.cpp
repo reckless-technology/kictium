@@ -47,9 +47,9 @@ wxBitmap MakeLineEndingBitmap( LINE_ENDING_STYLE aStyle, const wxSize& aSize, co
     int w = physSize.GetWidth();
     int h = physSize.GetHeight();
     int midY = h / 2;
-    int marginL = KiROUND( h / 2.0 );  // Use font height to calculate left/right margins
+    int marginL = KiROUND( h / 2.0 ); // Use font height to calculate left/right margins
     int marginR = KiROUND( h / 2.0 );
-    int marginT = KiROUND( h / 6.0 );  // ... and for top/bottom as well
+    int marginT = KiROUND( h / 6.0 ); // ... and for top/bottom as well
     int marginB = KiROUND( h / 6.0 );
 
     int lineStartX = marginL;
@@ -71,7 +71,7 @@ wxBitmap MakeLineEndingBitmap( LINE_ENDING_STYLE aStyle, const wxSize& aSize, co
             ending = LINE_ENDING( aStyle, len, wid );
         }
 
-        VECTOR2I tip;
+        VECTOR2I  tip;
         EDA_ANGLE tangent;
 
         if( aShapeOnRight )

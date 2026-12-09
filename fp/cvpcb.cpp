@@ -37,12 +37,13 @@
 #include <set>
 #include <project_pcb.h>
 
-namespace CV {
+namespace CV
+{
 
 int testFootprintLink( const wxString& aFootprint, PROJECT* aProject )
 {
     FOOTPRINT_LIBRARY_ADAPTER* adapter = PROJECT_PCB::FootprintLibAdapter( aProject );
-    LIB_ID                  fpID;
+    LIB_ID                     fpID;
 
     fpID.Parse( aFootprint );
 
@@ -86,14 +87,13 @@ wxString findFootprintLibId( const wxString& aFootprintId, PROJECT* aProject )
     if( !adapter )
         return wxEmptyString;
 
-    auto holds =
-            [&]( const wxString& aNickname )
-            {
-                if( !adapter->IsLibraryLoaded( aNickname ) )
-                    adapter->LoadOne( aNickname );
+    auto holds = [&]( const wxString& aNickname )
+    {
+        if( !adapter->IsLibraryLoaded( aNickname ) )
+            adapter->LoadOne( aNickname );
 
-                return adapter->HasLibrary( aNickname, true ) && adapter->FootprintExists( aNickname, name );
-            };
+        return adapter->HasLibrary( aNickname, true ) && adapter->FootprintExists( aNickname, name );
+    };
 
     // the library the source named wins when it is one of ours
     if( !wanted.GetLibNickname().empty() && holds( wanted.GetUniStringLibNickname() ) )
@@ -168,7 +168,8 @@ static struct IFACE : public KIFACE_BASE
 
     IFACE( const char* aName, KIWAY::FACE_T aType ) :
             KIFACE_BASE( aName, aType )
-    {}
+    {
+    }
 
     bool OnKifaceStart( PGM_BASE* aProgram, int aCtlBits, KIWAY* aKiway ) override;
 
@@ -179,9 +180,9 @@ static struct IFACE : public KIFACE_BASE
     {
         switch( aClassId )
         {
-        case FRAME_CVPCB:         return new CVPCB_MAINFRAME( aKiway, aParent );
+        case FRAME_CVPCB: return new CVPCB_MAINFRAME( aKiway, aParent );
         case FRAME_CVPCB_DISPLAY: return new DISPLAY_FOOTPRINTS_FRAME( aKiway, aParent );
-        default:                  return nullptr;
+        default: return nullptr;
         }
     }
 
@@ -203,30 +204,32 @@ static struct IFACE : public KIFACE_BASE
             return KifaceServiceAddress<KIFACE_TEST_FOOTPRINT_LINK_SERVICE>( &testFootprintLink );
 
         case KIFACE_FOOTPRINT_PAD_NUMBERS:
-            return KifaceServiceAddress<KIFACE_FOOTPRINT_PAD_NUMBERS_SERVICE>(
-                    &getFootprintPadNumbers );
+            return KifaceServiceAddress<KIFACE_FOOTPRINT_PAD_NUMBERS_SERVICE>( &getFootprintPadNumbers );
 
         case KIFACE_FIND_FOOTPRINT_LIB_ID:
             return KifaceServiceAddress<KIFACE_FIND_FOOTPRINT_LIB_ID_SERVICE>( &findFootprintLibId );
 
-        default:
-            return nullptr;
+        default: return nullptr;
         }
     }
 
 } kiface( "cvpcb", KIWAY::FACE_CVPCB );
 
-} // namespace
+} // namespace CV
 
 using namespace CV;
 
 
-KIFACE_BASE& Kiface() { return kiface; }
+KIFACE_BASE& Kiface()
+{
+    return kiface;
+}
 
 
 // KIFACE_GETTER's actual spelling is a substitution macro found in kiway.h.
 // KIFACE_GETTER will not have name mangling due to declaration in kiway.h.
-KIFACE_API KIFACE* KIFACE_GETTER(  int* aKIFACEversion [[maybe_unused]], int aKIWAYversion [[maybe_unused]], PGM_BASE* aProgram [[maybe_unused]] )
+KIFACE_API KIFACE* KIFACE_GETTER( int* aKIFACEversion [[maybe_unused]], int aKIWAYversion [[maybe_unused]],
+                                  PGM_BASE* aProgram [[maybe_unused]] )
 {
     return &kiface;
 }

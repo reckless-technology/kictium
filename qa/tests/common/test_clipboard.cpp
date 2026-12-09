@@ -61,7 +61,7 @@ BOOST_AUTO_TEST_CASE( SaveClipboard_BasicText )
     SKIP_IF_HEADLESS();
 
     std::string testText = "Basic clipboard test";
-    bool result = SaveClipboard( testText );
+    bool        result = SaveClipboard( testText );
 
     if( result )
     {
@@ -76,7 +76,7 @@ BOOST_AUTO_TEST_CASE( SaveClipboard_EmptyString )
     SKIP_IF_HEADLESS();
 
     std::string emptyText = "";
-    bool result = SaveClipboard( emptyText );
+    bool        result = SaveClipboard( emptyText );
 
     if( result )
     {
@@ -90,7 +90,7 @@ BOOST_AUTO_TEST_CASE( SaveClipboard_UTF8Characters )
     SKIP_IF_HEADLESS();
 
     std::string utf8Text = "Héllo Wörld! 你好 🚀";
-    bool result = SaveClipboard( utf8Text );
+    bool        result = SaveClipboard( utf8Text );
 
     if( result )
     {
@@ -124,7 +124,7 @@ BOOST_AUTO_TEST_CASE( SaveClipboard_SpecialCharacters )
     SKIP_IF_HEADLESS();
 
     std::string specialText = "Line1\nLine2\tTabbed\r\nWindows newline";
-    bool result = SaveClipboard( specialText );
+    bool        result = SaveClipboard( specialText );
 
     if( result )
     {
@@ -173,18 +173,16 @@ BOOST_AUTO_TEST_CASE( SaveTabularData_SimpleGrid )
 {
     SKIP_IF_HEADLESS();
 
-    std::vector<std::vector<wxString>> testData = {
-        { wxS("A1"), wxS("B1"), wxS("C1") },
-        { wxS("A2"), wxS("B2"), wxS("C2") },
-        { wxS("A3"), wxS("B3"), wxS("C3") }
-    };
+    std::vector<std::vector<wxString>> testData = { { wxS( "A1" ), wxS( "B1" ), wxS( "C1" ) },
+                                                    { wxS( "A2" ), wxS( "B2" ), wxS( "C2" ) },
+                                                    { wxS( "A3" ), wxS( "B3" ), wxS( "C3" ) } };
 
     bool result = SaveTabularDataToClipboard( testData );
 
     if( result )
     {
         std::vector<std::vector<wxString>> retrieved;
-        bool parseResult = GetTabularDataFromClipboard( retrieved );
+        bool                               parseResult = GetTabularDataFromClipboard( retrieved );
 
         if( parseResult )
         {
@@ -206,12 +204,12 @@ BOOST_AUTO_TEST_CASE( SaveTabularData_EmptyGrid )
     SKIP_IF_HEADLESS();
 
     std::vector<std::vector<wxString>> emptyData;
-    bool result = SaveTabularDataToClipboard( emptyData );
+    bool                               result = SaveTabularDataToClipboard( emptyData );
 
     if( result )
     {
         std::vector<std::vector<wxString>> retrieved;
-        bool parseResult = GetTabularDataFromClipboard( retrieved );
+        bool                               parseResult = GetTabularDataFromClipboard( retrieved );
 
         if( parseResult )
         {
@@ -224,22 +222,20 @@ BOOST_AUTO_TEST_CASE( SaveTabularData_SingleCell )
 {
     SKIP_IF_HEADLESS();
 
-    std::vector<std::vector<wxString>> singleCell = {
-        { wxS("OnlyCell") }
-    };
+    std::vector<std::vector<wxString>> singleCell = { { wxS( "OnlyCell" ) } };
 
     bool result = SaveTabularDataToClipboard( singleCell );
 
     if( result )
     {
         std::vector<std::vector<wxString>> retrieved;
-        bool parseResult = GetTabularDataFromClipboard( retrieved );
+        bool                               parseResult = GetTabularDataFromClipboard( retrieved );
 
         if( parseResult )
         {
             BOOST_CHECK_EQUAL( retrieved.size(), 1 );
             BOOST_CHECK_EQUAL( retrieved[0].size(), 1 );
-            BOOST_CHECK_EQUAL( retrieved[0][0], wxString( wxS("OnlyCell") ) );
+            BOOST_CHECK_EQUAL( retrieved[0][0], wxString( wxS( "OnlyCell" ) ) );
         }
     }
 }
@@ -248,17 +244,15 @@ BOOST_AUTO_TEST_CASE( SaveTabularData_WithCommas )
 {
     SKIP_IF_HEADLESS();
 
-    std::vector<std::vector<wxString>> dataWithCommas = {
-        { wxS("Value, with comma"), wxS("Normal") },
-        { wxS("Another, comma"), wxS("Also normal") }
-    };
+    std::vector<std::vector<wxString>> dataWithCommas = { { wxS( "Value, with comma" ), wxS( "Normal" ) },
+                                                          { wxS( "Another, comma" ), wxS( "Also normal" ) } };
 
     bool result = SaveTabularDataToClipboard( dataWithCommas );
 
     if( result )
     {
         std::vector<std::vector<wxString>> retrieved;
-        bool parseResult = GetTabularDataFromClipboard( retrieved );
+        bool                               parseResult = GetTabularDataFromClipboard( retrieved );
 
         if( parseResult )
         {
@@ -279,17 +273,15 @@ BOOST_AUTO_TEST_CASE( SaveTabularData_WithQuotes )
 {
     SKIP_IF_HEADLESS();
 
-    std::vector<std::vector<wxString>> dataWithQuotes = {
-        { wxS("\"Quoted value\""), wxS("Normal") },
-        { wxS("Value with \"inner\" quotes"), wxS("Plain") }
-    };
+    std::vector<std::vector<wxString>> dataWithQuotes = { { wxS( "\"Quoted value\"" ), wxS( "Normal" ) },
+                                                          { wxS( "Value with \"inner\" quotes" ), wxS( "Plain" ) } };
 
     bool result = SaveTabularDataToClipboard( dataWithQuotes );
 
     if( result )
     {
         std::vector<std::vector<wxString>> retrieved;
-        bool parseResult = GetTabularDataFromClipboard( retrieved );
+        bool                               parseResult = GetTabularDataFromClipboard( retrieved );
 
         if( parseResult )
         {
@@ -307,17 +299,15 @@ BOOST_AUTO_TEST_CASE( SaveTabularData_WithNewlines )
     BOOST_TEST_MESSAGE( "Skipping test - doesn't work on macOS" );
 #else
 
-    std::vector<std::vector<wxString>> dataWithNewlines = {
-        { wxS("Line1\nLine2"), wxS("Normal") },
-        { wxS("Single line"), wxS("Another\nmultiline") }
-    };
+    std::vector<std::vector<wxString>> dataWithNewlines = { { wxS( "Line1\nLine2" ), wxS( "Normal" ) },
+                                                            { wxS( "Single line" ), wxS( "Another\nmultiline" ) } };
 
     bool result = SaveTabularDataToClipboard( dataWithNewlines );
 
     if( result )
     {
         std::vector<std::vector<wxString>> retrieved;
-        bool parseResult = GetTabularDataFromClipboard( retrieved );
+        bool                               parseResult = GetTabularDataFromClipboard( retrieved );
 
         if( parseResult )
         {
@@ -332,18 +322,16 @@ BOOST_AUTO_TEST_CASE( SaveTabularData_IrregularGrid )
 {
     SKIP_IF_HEADLESS();
 
-    std::vector<std::vector<wxString>> irregularData = {
-        { wxS("A1"), wxS("B1"), wxS("C1"), wxS("D1") },
-        { wxS("A2"), wxS("B2") },
-        { wxS("A3"), wxS("B3"), wxS("C3") }
-    };
+    std::vector<std::vector<wxString>> irregularData = { { wxS( "A1" ), wxS( "B1" ), wxS( "C1" ), wxS( "D1" ) },
+                                                         { wxS( "A2" ), wxS( "B2" ) },
+                                                         { wxS( "A3" ), wxS( "B3" ), wxS( "C3" ) } };
 
     bool result = SaveTabularDataToClipboard( irregularData );
 
     if( result )
     {
         std::vector<std::vector<wxString>> retrieved;
-        bool parseResult = GetTabularDataFromClipboard( retrieved );
+        bool                               parseResult = GetTabularDataFromClipboard( retrieved );
 
         if( parseResult )
         {
@@ -407,12 +395,8 @@ BOOST_AUTO_TEST_CASE( Clipboard_MultipleSaveOperations )
     SKIP_IF_HEADLESS();
 
     // Test multiple sequential save operations
-    std::vector<std::string> testStrings = {
-        "First string",
-        "Second string with 特殊字符",
-        "Third string\nwith\nnewlines",
-        ""
-    };
+    std::vector<std::string> testStrings = { "First string", "Second string with 特殊字符",
+                                             "Third string\nwith\nnewlines", "" };
 
     for( const auto& testString : testStrings )
     {
@@ -449,7 +433,7 @@ BOOST_AUTO_TEST_CASE( Clipboard_FlushBehavior )
 
     // Test that Flush() allows data to persist after the application
     std::string persistentText = "This should persist after flush";
-    bool result = SaveClipboard( persistentText );
+    bool        result = SaveClipboard( persistentText );
 
     if( result )
     {
@@ -464,7 +448,7 @@ BOOST_AUTO_TEST_CASE( SaveClipboard_WithMimeData_EmptyMimeDataFallsBack )
     SKIP_IF_HEADLESS();
 
     // When MIME data is empty, should fall back to basic SaveClipboard
-    std::string testText = "Fallback test with empty MIME data";
+    std::string                      testText = "Fallback test with empty MIME data";
     std::vector<CLIPBOARD_MIME_DATA> emptyMimeData;
 
     bool result = SaveClipboard( testText, emptyMimeData );
@@ -485,7 +469,7 @@ BOOST_AUTO_TEST_CASE( SaveClipboard_WithMimeData_KicadFormat )
     std::string kicadData = "KiCad native format data";
 
     std::vector<CLIPBOARD_MIME_DATA> mimeData;
-    CLIPBOARD_MIME_DATA kicadEntry;
+    CLIPBOARD_MIME_DATA              kicadEntry;
     kicadEntry.m_mimeType = wxS( "application/kicad" );
     kicadEntry.m_data.AppendData( kicadData.data(), kicadData.size() );
     mimeData.push_back( kicadEntry );
@@ -546,7 +530,7 @@ BOOST_AUTO_TEST_CASE( SaveClipboard_WithMimeData_NoKicadFormat )
     std::string svgData = "<svg></svg>";
 
     std::vector<CLIPBOARD_MIME_DATA> mimeData;
-    CLIPBOARD_MIME_DATA svgEntry;
+    CLIPBOARD_MIME_DATA              svgEntry;
     svgEntry.m_mimeType = wxS( "image/svg+xml" );
     svgEntry.m_data.AppendData( svgData.data(), svgData.size() );
     mimeData.push_back( svgEntry );
@@ -570,7 +554,7 @@ BOOST_AUTO_TEST_CASE( SaveClipboard_WithMimeData_UTF8InKicadFormat )
     std::string kicadData = "KiCad data with UTF8: 你好世界 🔧";
 
     std::vector<CLIPBOARD_MIME_DATA> mimeData;
-    CLIPBOARD_MIME_DATA kicadEntry;
+    CLIPBOARD_MIME_DATA              kicadEntry;
     kicadEntry.m_mimeType = wxS( "application/kicad" );
     kicadEntry.m_data.AppendData( kicadData.data(), kicadData.size() );
     mimeData.push_back( kicadEntry );
@@ -590,16 +574,15 @@ BOOST_AUTO_TEST_CASE( SaveClipboard_WithMimeData_SExpressionRoundTrip )
 
     // Test that S-expression data (like schematic content) round-trips correctly
     // This simulates the actual copy/paste flow for schematic elements
-    std::string sExprData =
-        "(kicad_sch (version 20231120) (generator \"eeschema\")\n"
-        "  (symbol (lib_id \"Device:R\") (at 100.33 50.8 0)\n"
-        "    (property \"Reference\" \"R1\" (at 101.6 49.53 0))\n"
-        "    (property \"Value\" \"10kΩ\" (at 101.6 52.07 0))\n"
-        "  )\n"
-        ")\n";
+    std::string sExprData = "(kicad_sch (version 20231120) (generator \"eeschema\")\n"
+                            "  (symbol (lib_id \"Device:R\") (at 100.33 50.8 0)\n"
+                            "    (property \"Reference\" \"R1\" (at 101.6 49.53 0))\n"
+                            "    (property \"Value\" \"10kΩ\" (at 101.6 52.07 0))\n"
+                            "  )\n"
+                            ")\n";
 
     std::vector<CLIPBOARD_MIME_DATA> mimeData;
-    CLIPBOARD_MIME_DATA kicadEntry;
+    CLIPBOARD_MIME_DATA              kicadEntry;
     kicadEntry.m_mimeType = wxS( "application/kicad" );
     kicadEntry.m_data.AppendData( sExprData.data(), sExprData.size() );
     mimeData.push_back( kicadEntry );
@@ -658,15 +641,15 @@ BOOST_AUTO_TEST_CASE( SaveClipboard_WithMimeData_PngHandledAsBitmap )
     // Create minimal valid PNG data (1x1 transparent pixel)
     // PNG header + IHDR + IDAT + IEND
     static const unsigned char minimalPng[] = {
-        0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A,  // PNG signature
-        0x00, 0x00, 0x00, 0x0D, 0x49, 0x48, 0x44, 0x52,  // IHDR chunk
-        0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01,  // 1x1 size
-        0x08, 0x06, 0x00, 0x00, 0x00, 0x1F, 0x15, 0xC4,  // 8-bit RGBA
-        0x89, 0x00, 0x00, 0x00, 0x0A, 0x49, 0x44, 0x41,  // IDAT chunk
-        0x54, 0x78, 0x9C, 0x63, 0x00, 0x01, 0x00, 0x00,  // compressed data
-        0x05, 0x00, 0x01, 0x0D, 0x0A, 0x2D, 0xB4, 0x00,  // checksum
-        0x00, 0x00, 0x00, 0x49, 0x45, 0x4E, 0x44, 0xAE,  // IEND chunk
-        0x42, 0x60, 0x82                                  // IEND checksum
+        0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, // PNG signature
+        0x00, 0x00, 0x00, 0x0D, 0x49, 0x48, 0x44, 0x52, // IHDR chunk
+        0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01, // 1x1 size
+        0x08, 0x06, 0x00, 0x00, 0x00, 0x1F, 0x15, 0xC4, // 8-bit RGBA
+        0x89, 0x00, 0x00, 0x00, 0x0A, 0x49, 0x44, 0x41, // IDAT chunk
+        0x54, 0x78, 0x9C, 0x63, 0x00, 0x01, 0x00, 0x00, // compressed data
+        0x05, 0x00, 0x01, 0x0D, 0x0A, 0x2D, 0xB4, 0x00, // checksum
+        0x00, 0x00, 0x00, 0x49, 0x45, 0x4E, 0x44, 0xAE, // IEND chunk
+        0x42, 0x60, 0x82                                // IEND checksum
     };
 
     std::vector<CLIPBOARD_MIME_DATA> mimeData;
@@ -706,13 +689,13 @@ BOOST_AUTO_TEST_CASE( DualBufferAlpha_FullyOpaque )
     // For a red pixel (255, 0, 0) with alpha=1:
     // On white: (255, 255, 255) blended with (255, 0, 0) at α=1 -> (255, 0, 0)
     // On black: (0, 0, 0) blended with (255, 0, 0) at α=1 -> (255, 0, 0)
-    int rW = 255, gW = 0, bW = 0;  // Red on white
-    int rB = 255, gB = 0, bB = 0;  // Red on black (same because fully opaque)
+    int rW = 255, gW = 0, bW = 0; // Red on white
+    int rB = 255, gB = 0, bB = 0; // Red on black (same because fully opaque)
 
     int diffR = rW - rB;
     int diffG = gW - gB;
     int diffB = bW - bB;
-    int avgDiff = (diffR + diffG + diffB) / 3;
+    int avgDiff = ( diffR + diffG + diffB ) / 3;
     int alpha = 255 - avgDiff;
 
     BOOST_CHECK_EQUAL( alpha, 255 );
@@ -734,13 +717,13 @@ BOOST_AUTO_TEST_CASE( DualBufferAlpha_FullyTransparent )
     // Test fully transparent pixels (alpha = 0)
     // On white: just white (255, 255, 255)
     // On black: just black (0, 0, 0)
-    int rW = 255, gW = 255, bW = 255;  // White background
-    int rB = 0, gB = 0, bB = 0;        // Black background
+    int rW = 255, gW = 255, bW = 255; // White background
+    int rB = 0, gB = 0, bB = 0;       // Black background
 
     int diffR = rW - rB;
     int diffG = gW - gB;
     int diffB = bW - bB;
-    int avgDiff = (diffR + diffG + diffB) / 3;
+    int avgDiff = ( diffR + diffG + diffB ) / 3;
     int alpha = 255 - avgDiff;
 
     BOOST_CHECK_EQUAL( alpha, 0 );
@@ -755,13 +738,13 @@ BOOST_AUTO_TEST_CASE( DualBufferAlpha_SemiTransparent )
     int rW = 177, gW = 202, bW = 227;
     int rB = 50, gB = 75, bB = 100;
 
-    int diffR = rW - rB;  // 127
-    int diffG = gW - gB;  // 127
-    int diffB = bW - bB;  // 127
-    int avgDiff = (diffR + diffG + diffB) / 3;  // 127
-    int alpha = 255 - avgDiff;  // 128
+    int diffR = rW - rB;                         // 127
+    int diffG = gW - gB;                         // 127
+    int diffB = bW - bB;                         // 127
+    int avgDiff = ( diffR + diffG + diffB ) / 3; // 127
+    int alpha = 255 - avgDiff;                   // 128
 
-    BOOST_CHECK_CLOSE( (double)alpha, 128.0, 1.0 );  // Allow 1% tolerance
+    BOOST_CHECK_CLOSE( (double) alpha, 128.0, 1.0 ); // Allow 1% tolerance
 
     // Recover color: F = black_result / α * 255
     if( alpha > 0 )
@@ -769,9 +752,9 @@ BOOST_AUTO_TEST_CASE( DualBufferAlpha_SemiTransparent )
         int recoveredR = std::min( 255, rB * 255 / alpha );
         int recoveredG = std::min( 255, gB * 255 / alpha );
         int recoveredB = std::min( 255, bB * 255 / alpha );
-        BOOST_CHECK_CLOSE( (double)recoveredR, 99.0, 2.0 );  // Should be ~100
-        BOOST_CHECK_CLOSE( (double)recoveredG, 149.0, 2.0 ); // Should be ~150
-        BOOST_CHECK_CLOSE( (double)recoveredB, 199.0, 2.0 ); // Should be ~200
+        BOOST_CHECK_CLOSE( (double) recoveredR, 99.0, 2.0 );  // Should be ~100
+        BOOST_CHECK_CLOSE( (double) recoveredG, 149.0, 2.0 ); // Should be ~150
+        BOOST_CHECK_CLOSE( (double) recoveredB, 199.0, 2.0 ); // Should be ~200
     }
 }
 
@@ -780,21 +763,21 @@ BOOST_AUTO_TEST_CASE( DualBufferAlpha_AntiAliasedEdge )
     // Test anti-aliased edge with varying alpha
     // Simulates a gray line with alpha gradient at edges
     // High alpha region (α ≈ 0.9)
-    int rW1 = 128, gW1 = 128, bW1 = 128;  // Gray on white (dimmed by 0.9 blend)
-    int rB1 = 115, gB1 = 115, bB1 = 115;  // Gray on black
+    int rW1 = 128, gW1 = 128, bW1 = 128; // Gray on white (dimmed by 0.9 blend)
+    int rB1 = 115, gB1 = 115, bB1 = 115; // Gray on black
 
-    int diff1 = (rW1 - rB1 + gW1 - gB1 + bW1 - bB1) / 3;
+    int diff1 = ( rW1 - rB1 + gW1 - gB1 + bW1 - bB1 ) / 3;
     int alpha1 = 255 - diff1;
-    BOOST_CHECK( alpha1 > 200 );  // High alpha
+    BOOST_CHECK( alpha1 > 200 ); // High alpha
 
     // Low alpha region at edge (α ≈ 0.3)
-    int rW2 = 210, gW2 = 210, bW2 = 210;  // Mostly white with some gray
-    int rB2 = 38, gB2 = 38, bB2 = 38;     // Mostly black with some gray
+    int rW2 = 210, gW2 = 210, bW2 = 210; // Mostly white with some gray
+    int rB2 = 38, gB2 = 38, bB2 = 38;    // Mostly black with some gray
 
-    int diff2 = (rW2 - rB2 + gW2 - gB2 + bW2 - bB2) / 3;
+    int diff2 = ( rW2 - rB2 + gW2 - gB2 + bW2 - bB2 ) / 3;
     int alpha2 = 255 - diff2;
-    BOOST_CHECK( alpha2 < 100 );  // Low alpha
-    BOOST_CHECK( alpha2 > 0 );    // But not fully transparent
+    BOOST_CHECK( alpha2 < 100 ); // Low alpha
+    BOOST_CHECK( alpha2 > 0 );   // But not fully transparent
 }
 
 BOOST_AUTO_TEST_CASE( BitmapSizeCalculation_MatchesViewScale )
@@ -808,22 +791,22 @@ BOOST_AUTO_TEST_CASE( BitmapSizeCalculation_MatchesViewScale )
 
     // At viewScale = 1.0 (1:1 zoom)
     double viewScale1 = 1.0;
-    int bitmapWidth1 = (int)(bboxWidth * viewScale1 + 0.5);
-    int bitmapHeight1 = (int)(bboxHeight * viewScale1 + 0.5);
+    int    bitmapWidth1 = (int) ( bboxWidth * viewScale1 + 0.5 );
+    int    bitmapHeight1 = (int) ( bboxHeight * viewScale1 + 0.5 );
     BOOST_CHECK_EQUAL( bitmapWidth1, 1000 );
     BOOST_CHECK_EQUAL( bitmapHeight1, 500 );
 
     // At viewScale = 2.0 (zoomed in 2x)
     double viewScale2 = 2.0;
-    int bitmapWidth2 = (int)(bboxWidth * viewScale2 + 0.5);
-    int bitmapHeight2 = (int)(bboxHeight * viewScale2 + 0.5);
+    int    bitmapWidth2 = (int) ( bboxWidth * viewScale2 + 0.5 );
+    int    bitmapHeight2 = (int) ( bboxHeight * viewScale2 + 0.5 );
     BOOST_CHECK_EQUAL( bitmapWidth2, 2000 );
     BOOST_CHECK_EQUAL( bitmapHeight2, 1000 );
 
     // At viewScale = 0.5 (zoomed out)
     double viewScale3 = 0.5;
-    int bitmapWidth3 = (int)(bboxWidth * viewScale3 + 0.5);
-    int bitmapHeight3 = (int)(bboxHeight * viewScale3 + 0.5);
+    int    bitmapWidth3 = (int) ( bboxWidth * viewScale3 + 0.5 );
+    int    bitmapHeight3 = (int) ( bboxHeight * viewScale3 + 0.5 );
     BOOST_CHECK_EQUAL( bitmapWidth3, 500 );
     BOOST_CHECK_EQUAL( bitmapHeight3, 250 );
 }
@@ -834,26 +817,26 @@ BOOST_AUTO_TEST_CASE( BitmapSizeCalculation_ClampToMaxSize )
     const int maxBitmapSize = 4096;
 
     // Large bbox that would exceed max size
-    int bboxWidth = 10000;
-    int bboxHeight = 5000;
+    int    bboxWidth = 10000;
+    int    bboxHeight = 5000;
     double viewScale = 1.0;
 
-    int bitmapWidth = (int)(bboxWidth * viewScale + 0.5);
-    int bitmapHeight = (int)(bboxHeight * viewScale + 0.5);
+    int bitmapWidth = (int) ( bboxWidth * viewScale + 0.5 );
+    int bitmapHeight = (int) ( bboxHeight * viewScale + 0.5 );
 
     // Apply clamping as in plotSelectionToPng
     if( bitmapWidth > maxBitmapSize || bitmapHeight > maxBitmapSize )
     {
-        double scaleDown = (double)maxBitmapSize / std::max( bitmapWidth, bitmapHeight );
-        bitmapWidth = (int)(bitmapWidth * scaleDown + 0.5);
-        bitmapHeight = (int)(bitmapHeight * scaleDown + 0.5);
+        double scaleDown = (double) maxBitmapSize / std::max( bitmapWidth, bitmapHeight );
+        bitmapWidth = (int) ( bitmapWidth * scaleDown + 0.5 );
+        bitmapHeight = (int) ( bitmapHeight * scaleDown + 0.5 );
         viewScale *= scaleDown;
     }
 
     BOOST_CHECK( bitmapWidth <= maxBitmapSize );
     BOOST_CHECK( bitmapHeight <= maxBitmapSize );
     // Check aspect ratio is preserved (2:1)
-    BOOST_CHECK_CLOSE( (double)bitmapWidth / bitmapHeight, 2.0, 0.1 );
+    BOOST_CHECK_CLOSE( (double) bitmapWidth / bitmapHeight, 2.0, 0.1 );
 }
 
 BOOST_AUTO_TEST_CASE( ZoomFactorCalculation_MatchesViewScale )
@@ -863,7 +846,7 @@ BOOST_AUTO_TEST_CASE( ZoomFactorCalculation_MatchesViewScale )
     // where inch2Iu = 1000 * IU_PER_MILS (typically 10000 for schematic)
 
     const double ppi = 96.0;
-    const double IU_PER_MILS = 10.0;  // Typical for schematic
+    const double IU_PER_MILS = 10.0; // Typical for schematic
     const double inch2Iu = 1000.0 * IU_PER_MILS;
 
     // At viewScale = 1.0
@@ -897,8 +880,8 @@ BOOST_AUTO_TEST_CASE( PageSizeCalculation_MatchesBitmapForCentering )
     int bitmapHeight = 600;
 
     // Page size should match bitmap at target ppi
-    double pageSizeInX = (double) bitmapWidth / ppi;   // 8.333... inches
-    double pageSizeInY = (double) bitmapHeight / ppi;  // 6.25 inches
+    double pageSizeInX = (double) bitmapWidth / ppi;  // 8.333... inches
+    double pageSizeInY = (double) bitmapHeight / ppi; // 6.25 inches
 
     // Verify the math
     BOOST_CHECK_CLOSE( pageSizeInX, 800.0 / 96.0, 0.01 );
@@ -911,8 +894,8 @@ BOOST_AUTO_TEST_CASE( PageSizeCalculation_MatchesBitmapForCentering )
     BOOST_CHECK_CLOSE( reconstructedHeight, (double) bitmapHeight, 0.01 );
 
     // Test with different bitmap sizes to ensure formula is consistent
-    int bitmapWidth2 = 1920;
-    int bitmapHeight2 = 1080;
+    int    bitmapWidth2 = 1920;
+    int    bitmapHeight2 = 1080;
     double pageSizeInX2 = (double) bitmapWidth2 / ppi;
     double pageSizeInY2 = (double) bitmapHeight2 / ppi;
 

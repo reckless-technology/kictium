@@ -45,9 +45,9 @@ public:
 
     struct SNAP_GUIDE
     {
-        SEG      Segment;
-        COLOR4D  Color;
-        int      LineWidth;
+        SEG     Segment;
+        COLOR4D Color;
+        int     LineWidth;
     };
 
     CONSTRUCTION_GEOM();
@@ -65,12 +65,12 @@ public:
     void SetColor( const COLOR4D& aColor ) { m_color = aColor; }
     void SetPersistentColor( const COLOR4D& aColor ) { m_persistentColor = aColor; }
 
-    void AddDrawable( const DRAWABLE& aItem, bool aIsPersistent, int aLineWidth = 1 );
-    void SetSnapGuides( std::vector<SNAP_GUIDE> aGuides );
-    void SetDimensionBrackets( std::vector<SEG> aBrackets );
+    void                    AddDrawable( const DRAWABLE& aItem, bool aIsPersistent, int aLineWidth = 1 );
+    void                    SetSnapGuides( std::vector<SNAP_GUIDE> aGuides );
+    void                    SetDimensionBrackets( std::vector<SEG> aBrackets );
     const std::vector<SEG>& DimensionBrackets() const { return m_dimensionBrackets; }
-    bool HasDimensionBrackets() const { return !m_dimensionBrackets.empty(); }
-    void ClearDrawables();
+    bool                    HasDimensionBrackets() const { return !m_dimensionBrackets.empty(); }
+    void                    ClearDrawables();
 
     void SetSnapLine( const SEG& aLine ) { m_snapLine = aLine; }
     void ClearSnapLine() { m_snapLine.reset(); }

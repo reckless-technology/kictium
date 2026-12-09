@@ -39,7 +39,6 @@ class LIB_SYMBOL;
 class SYMBOL_VIEWER_FRAME : public SCH_BASE_FRAME
 {
 public:
-
     /**
      * @param aKiway
      * @param aParent is the parent frame of the viewer.
@@ -94,8 +93,8 @@ public:
      * @param aBodyStyle is the alternate body style, if invalid will be set to 1.
      */
     void SetUnitAndBodyStyle( int aUnit, int aBodyStyle );
-    int GetUnit() const { return m_unit; }
-    int GetBodyStyle() const { return m_bodyStyle; }
+    int  GetUnit() const { return m_unit; }
+    int  GetBodyStyle() const { return m_bodyStyle; }
 
     LIB_SYMBOL* GetSelectedSymbol() const;
 
@@ -141,36 +140,35 @@ private:
     void updatePreviewSymbol();
 
 private:
-    wxChoice*           m_unitChoice;
-    wxChoice*           m_bodyStyleChoice;
+    wxChoice* m_unitChoice;
+    wxChoice* m_bodyStyleChoice;
 
-    wxSearchCtrl*       m_libFilter;
-    WX_LISTBOX*         m_libList;             // The list of libraries.
-    int                 m_libListWidth;        // Last width of the window.
+    wxSearchCtrl* m_libFilter;
+    WX_LISTBOX*   m_libList;      // The list of libraries.
+    int           m_libListWidth; // Last width of the window.
 
-    wxSearchCtrl*       m_symbolFilter;
-    WX_LISTBOX*         m_symbolList;          // The list of symbols.
-    int                 m_symbolListWidth;     // Last width of the window.
+    wxSearchCtrl* m_symbolFilter;
+    WX_LISTBOX*   m_symbolList;      // The list of symbols.
+    int           m_symbolListWidth; // Last width of the window.
 
     // Filters to build list of libs/list of symbols.
-    bool                m_listPowerOnly;
-    wxArrayString       m_allowedLibs;
+    bool          m_listPowerOnly;
+    wxArrayString m_allowedLibs;
 
-    static LIB_ID       m_currentSymbol;
+    static LIB_ID m_currentSymbol;
 
-    static int          m_unit;
-    static int          m_bodyStyle;
+    static int m_unit;
+    static int m_bodyStyle;
 
     /**
      * Updated to `true` if a list rewrite on GUI activation resulted in the symbol
      * selection changing, or if the user has changed the selection manually.
      */
-    bool                m_selection_changed;
+    bool m_selection_changed;
 
     std::unique_ptr<LIB_SYMBOL> m_previewItem;
 
     DECLARE_EVENT_TABLE()
 };
 
-#endif  // LIB_VIEW_FRAME_H__
-
+#endif // LIB_VIEW_FRAME_H__

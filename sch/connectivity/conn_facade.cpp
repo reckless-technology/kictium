@@ -50,158 +50,163 @@ namespace SCH_CONNECTIVITY
 {
 namespace
 {
-std::optional<TEXT_EVAL_VCS::CONTEXT_PATH_SCOPE> sourceProjectContext( const SCHEMATIC& aSchematic )
-{
-    if( aSchematic.IsValid() )
+    std::optional<TEXT_EVAL_VCS::CONTEXT_PATH_SCOPE> sourceProjectContext( const SCHEMATIC& aSchematic )
     {
-        if( const wxString path = aSchematic.Project().GetProjectPath(); !path.IsEmpty() )
-            return std::optional<TEXT_EVAL_VCS::CONTEXT_PATH_SCOPE>( std::in_place, path );
-    }
-
-    return std::nullopt;
-}
-
-struct INSTANCE_TEXT_CONTEXT
-{
-    KIID_PATH             path;
-    SCREEN_ID             screen = 0;
-    wxString              page;
-    wxString              humanPath;
-    wxString              sheetName;
-    wxString              filename;
-    std::vector<wxString> title;
-    wxString              paper;
-    VECTOR2D              pageSize;
-    bool                  portrait = false;
-    bool                  operator==( const INSTANCE_TEXT_CONTEXT& ) const = default;
-};
-
-struct VARIANT_TEXT_CONTEXT
-{
-    std::map<wxString, wxString> fields;
-    std::array<bool, 5>          attributes{};
-    bool                         operator==( const VARIANT_TEXT_CONTEXT& ) const = default;
-};
-
-struct SHEET_TEXT_CONTEXT
-{
-    std::vector<std::tuple<FIELD_T, wxString, wxString>> fields;
-    std::array<bool, 5> attributes{};
-    std::map<KIID_PATH, std::map<wxString, VARIANT_TEXT_CONTEXT>> variants;
-    bool operator==( const SHEET_TEXT_CONTEXT& ) const = default;
-};
-
-struct MODEL_TEXT_CONTEXT
-{
-    wxString                                projectFile;
-    wxString                                projectName;
-    wxString                                rootFile;
-    wxString                                workingDirectory;
-    wxString                                drawingLayout;
-    bool                                    allowEmptyLayout = false;
-    wxString                                vcsContext;
-    bool                                    vcsContextIsFile = false;
-    wxString                                variant;
-    wxString                                variantDescription;
-    int                                     sheetCount = 0;
-    std::map<wxString, wxString>            variables;
-    std::vector<wxString>                   templateFields;
-    std::vector<INSTANCE_TEXT_CONTEXT>      instances;
-    std::map<KIID_PATH, SHEET_TEXT_CONTEXT> sheets;
-
-    // A package's suffix comes from units on other screens, so a rename there must bump the epoch
-    std::map<std::pair<KIID, KIID_PATH>, wxString> packageSuffixes;
-    bool                                           operator==( const MODEL_TEXT_CONTEXT& ) const = default;
-};
-
-std::optional<MODEL_TEXT_CONTEXT> CaptureTextContext( SCHEMATIC& aSchematic, const SCH_SHEET_LIST& aPaths )
-{
-    MODEL_TEXT_CONTEXT result;
-
-    if( !aSchematic.IsValid() )
-        return std::nullopt;
-
-    PROJECT& project = aSchematic.Project();
-    result.projectFile = project.GetProjectFullName();
-    result.projectName = project.GetProjectName();
-    result.rootFile = aSchematic.GetFileName();
-    result.workingDirectory = wxGetCwd();
-
-    if( project.GetProjectPath().empty() )
-    {
-        result.vcsContext = TEXT_EVAL_VCS::GetContextPath();
-        result.vcsContextIsFile = TEXT_EVAL_VCS::GetContextIsFile();
-    }
-
-    DS_DATA_MODEL& layout = DS_DATA_MODEL::GetTheInstance();
-    layout.SaveInString( &result.drawingLayout );
-    result.allowEmptyLayout = layout.VoidListAllowed();
-    result.variant = aSchematic.GetCurrentVariant();
-    result.variantDescription = aSchematic.GetVariantDescription( result.variant );
-    result.sheetCount = aSchematic.Root().CountSheets();
-    result.variables = project.GetTextVars();
-    result.packageSuffixes = aSchematic.PackageRefSuffixes();
-
-    for( const auto& field : project.GetProjectFile().m_TemplateFieldNames.GetResolvedTemplateFieldNames() )
-        result.templateFields.push_back( field.m_Name );
-
-    for( const SCH_SHEET_PATH& path : aPaths )
-    {
-        SCH_SCREEN* screen = path.LastScreen();
-
-        if( !screen )
-            continue;
-
-        const TITLE_BLOCK& title = screen->GetTitleBlock();
-        INSTANCE_TEXT_CONTEXT instance{ path.Path(), screen->ConnectivityId(),
-                                        path.GetPageNumber(), path.PathHumanReadable(), path.Last()->GetName(),
-                                        screen->GetFileName(),
-                                        { title.GetTitle(), title.GetDate(), title.GetRevision(), title.GetCompany() },
-                                        screen->GetPageSettings().GetTypeAsString(),
-                                        screen->GetPageSettings().GetSizeMils(),
-                                        screen->GetPageSettings().IsPortrait() };
-
-        for( int comment = 0; comment < 9; ++comment )
-            instance.title.push_back( title.GetComment( comment ) );
-
-        result.instances.push_back( std::move( instance ) );
-        KIID_PATH sheetPath;
-
-        for( size_t depth = 0; depth < path.size(); ++depth )
+        if( aSchematic.IsValid() )
         {
-            const SCH_SHEET* sheet = path.at( depth );
-            sheetPath.push_back( sheet->m_Uuid );
+            if( const wxString path = aSchematic.Project().GetProjectPath(); !path.IsEmpty() )
+                return std::optional<TEXT_EVAL_VCS::CONTEXT_PATH_SCOPE>( std::in_place, path );
+        }
 
-            if( result.sheets.contains( sheetPath ) )
+        return std::nullopt;
+    }
+
+    struct INSTANCE_TEXT_CONTEXT
+    {
+        KIID_PATH             path;
+        SCREEN_ID             screen = 0;
+        wxString              page;
+        wxString              humanPath;
+        wxString              sheetName;
+        wxString              filename;
+        std::vector<wxString> title;
+        wxString              paper;
+        VECTOR2D              pageSize;
+        bool                  portrait = false;
+        bool                  operator==( const INSTANCE_TEXT_CONTEXT& ) const = default;
+    };
+
+    struct VARIANT_TEXT_CONTEXT
+    {
+        std::map<wxString, wxString> fields;
+        std::array<bool, 5>          attributes{};
+        bool                         operator==( const VARIANT_TEXT_CONTEXT& ) const = default;
+    };
+
+    struct SHEET_TEXT_CONTEXT
+    {
+        std::vector<std::tuple<FIELD_T, wxString, wxString>>          fields;
+        std::array<bool, 5>                                           attributes{};
+        std::map<KIID_PATH, std::map<wxString, VARIANT_TEXT_CONTEXT>> variants;
+        bool operator==( const SHEET_TEXT_CONTEXT& ) const = default;
+    };
+
+    struct MODEL_TEXT_CONTEXT
+    {
+        wxString                                projectFile;
+        wxString                                projectName;
+        wxString                                rootFile;
+        wxString                                workingDirectory;
+        wxString                                drawingLayout;
+        bool                                    allowEmptyLayout = false;
+        wxString                                vcsContext;
+        bool                                    vcsContextIsFile = false;
+        wxString                                variant;
+        wxString                                variantDescription;
+        int                                     sheetCount = 0;
+        std::map<wxString, wxString>            variables;
+        std::vector<wxString>                   templateFields;
+        std::vector<INSTANCE_TEXT_CONTEXT>      instances;
+        std::map<KIID_PATH, SHEET_TEXT_CONTEXT> sheets;
+
+        // A package's suffix comes from units on other screens, so a rename there must bump the epoch
+        std::map<std::pair<KIID, KIID_PATH>, wxString> packageSuffixes;
+        bool                                           operator==( const MODEL_TEXT_CONTEXT& ) const = default;
+    };
+
+    std::optional<MODEL_TEXT_CONTEXT> CaptureTextContext( SCHEMATIC& aSchematic, const SCH_SHEET_LIST& aPaths )
+    {
+        MODEL_TEXT_CONTEXT result;
+
+        if( !aSchematic.IsValid() )
+            return std::nullopt;
+
+        PROJECT& project = aSchematic.Project();
+        result.projectFile = project.GetProjectFullName();
+        result.projectName = project.GetProjectName();
+        result.rootFile = aSchematic.GetFileName();
+        result.workingDirectory = wxGetCwd();
+
+        if( project.GetProjectPath().empty() )
+        {
+            result.vcsContext = TEXT_EVAL_VCS::GetContextPath();
+            result.vcsContextIsFile = TEXT_EVAL_VCS::GetContextIsFile();
+        }
+
+        DS_DATA_MODEL& layout = DS_DATA_MODEL::GetTheInstance();
+        layout.SaveInString( &result.drawingLayout );
+        result.allowEmptyLayout = layout.VoidListAllowed();
+        result.variant = aSchematic.GetCurrentVariant();
+        result.variantDescription = aSchematic.GetVariantDescription( result.variant );
+        result.sheetCount = aSchematic.Root().CountSheets();
+        result.variables = project.GetTextVars();
+        result.packageSuffixes = aSchematic.PackageRefSuffixes();
+
+        for( const auto& field : project.GetProjectFile().m_TemplateFieldNames.GetResolvedTemplateFieldNames() )
+            result.templateFields.push_back( field.m_Name );
+
+        for( const SCH_SHEET_PATH& path : aPaths )
+        {
+            SCH_SCREEN* screen = path.LastScreen();
+
+            if( !screen )
                 continue;
 
-            SHEET_TEXT_CONTEXT source;
-            source.attributes = { sheet->GetDNP(), sheet->GetExcludedFromSim(), sheet->GetExcludedFromBOM(),
-                                  sheet->GetExcludedFromBoard(), sheet->GetExcludedFromPosFiles() };
+            const TITLE_BLOCK&    title = screen->GetTitleBlock();
+            INSTANCE_TEXT_CONTEXT instance{ path.Path(),
+                                            screen->ConnectivityId(),
+                                            path.GetPageNumber(),
+                                            path.PathHumanReadable(),
+                                            path.Last()->GetName(),
+                                            screen->GetFileName(),
+                                            { title.GetTitle(), title.GetDate(), title.GetRevision(),
+                                              title.GetCompany() },
+                                            screen->GetPageSettings().GetTypeAsString(),
+                                            screen->GetPageSettings().GetSizeMils(),
+                                            screen->GetPageSettings().IsPortrait() };
 
-            for( const SCH_FIELD& field : sheet->GetFields() )
-                source.fields.emplace_back( field.GetId(), field.GetName( false ), field.GetText() );
+            for( int comment = 0; comment < 9; ++comment )
+                instance.title.push_back( title.GetComment( comment ) );
 
-            for( const SCH_SHEET_INSTANCE& sheetInstance : sheet->GetInstances() )
+            result.instances.push_back( std::move( instance ) );
+            KIID_PATH sheetPath;
+
+            for( size_t depth = 0; depth < path.size(); ++depth )
             {
-                auto& variants = source.variants[sheetInstance.m_Path];
+                const SCH_SHEET* sheet = path.at( depth );
+                sheetPath.push_back( sheet->m_Uuid );
 
-                for( const auto& [name, variant] : sheetInstance.m_Variants )
+                if( result.sheets.contains( sheetPath ) )
+                    continue;
+
+                SHEET_TEXT_CONTEXT source;
+                source.attributes = { sheet->GetDNP(), sheet->GetExcludedFromSim(), sheet->GetExcludedFromBOM(),
+                                      sheet->GetExcludedFromBoard(), sheet->GetExcludedFromPosFiles() };
+
+                for( const SCH_FIELD& field : sheet->GetFields() )
+                    source.fields.emplace_back( field.GetId(), field.GetName( false ), field.GetText() );
+
+                for( const SCH_SHEET_INSTANCE& sheetInstance : sheet->GetInstances() )
                 {
-                    variants.emplace( name, VARIANT_TEXT_CONTEXT{
-                            variant.m_Fields,
-                            { variant.m_DNP, variant.m_ExcludedFromSim, variant.m_ExcludedFromBOM,
-                              variant.m_ExcludedFromBoard, variant.m_ExcludedFromPosFiles } } );
+                    auto& variants = source.variants[sheetInstance.m_Path];
+
+                    for( const auto& [name, variant] : sheetInstance.m_Variants )
+                    {
+                        variants.emplace( name,
+                                          VARIANT_TEXT_CONTEXT{
+                                                  variant.m_Fields,
+                                                  { variant.m_DNP, variant.m_ExcludedFromSim, variant.m_ExcludedFromBOM,
+                                                    variant.m_ExcludedFromBoard, variant.m_ExcludedFromPosFiles } } );
+                    }
                 }
+
+                result.sheets.emplace( sheetPath, std::move( source ) );
             }
-
-            result.sheets.emplace( sheetPath, std::move( source ) );
         }
-    }
 
-    std::ranges::sort( result.instances, {}, &INSTANCE_TEXT_CONTEXT::path );
-    return result;
-}
+        std::ranges::sort( result.instances, {}, &INSTANCE_TEXT_CONTEXT::path );
+        return result;
+    }
 } // namespace
 
 struct FACADE_STATE
@@ -218,11 +223,11 @@ struct FACADE_STATE
         std::optional<std::vector<TEXT_CHECK_FACT>> drawingSheet;
     };
 
-    ENGINE   engine;
-    uint64_t resetGeneration = 0;
-    uint64_t dispatchGeneration = 0;
-    uint64_t nextListener = 0;
-    std::map<uint64_t, std::function<void( const CHANGE_SET& )>> listeners;
+    ENGINE                                                                  engine;
+    uint64_t                                                                resetGeneration = 0;
+    uint64_t                                                                dispatchGeneration = 0;
+    uint64_t                                                                nextListener = 0;
+    std::map<uint64_t, std::function<void( const CHANGE_SET& )>>            listeners;
     uint64_t                                                                textEpoch = 0;
     std::optional<MODEL_TEXT_CONTEXT>                                       textContext;
     bool                                                                    publicationApplied = false;
@@ -299,22 +304,22 @@ struct FACADE_STATE
     bool AnyLive( NODE_ID aNode, std::span<const INST_ID> aLive ) const
     {
         const auto found = netItems.find( aNode );
-        return found != netItems.end() && std::any_of( found->second->instances.begin(),
-                                                       found->second->instances.end(), [&]( const auto& entry )
-        {
-            return std::binary_search( aLive.begin(), aLive.end(), entry.first );
-        } );
+        return found != netItems.end()
+               && std::any_of( found->second->instances.begin(), found->second->instances.end(),
+                               [&]( const auto& entry )
+                               {
+                                   return std::binary_search( aLive.begin(), aLive.end(), entry.first );
+                               } );
     }
 
     std::optional<NODE_ID> BusNode( const wxString& aName ) const
     {
         const auto node = engine.Published().FindByName( aName );
-        return node && engine.Published().Components().at( *node ).content->kind == KIND::BUNDLE
-                       ? node : std::nullopt;
+        return node && engine.Published().Components().at( *node ).content->kind == KIND::BUNDLE ? node : std::nullopt;
     }
 
     std::optional<NET_GROUP> Group( NODE_ID aNode, std::span<const INST_ID> aLive,
-                                   const std::weak_ptr<const FACADE_STATE>& aState ) const
+                                    const std::weak_ptr<const FACADE_STATE>& aState ) const
     {
         const auto component = engine.Published().Components().find( aNode );
 
@@ -402,8 +407,8 @@ struct FACADE_STATE
         return aDriver && Resolve( *aDriver ) ? engine.Keys().Instance( aDriver->inst ) : KIID_PATH();
     }
 
-    BUS_MEMBERS Members( NODE_ID aNode, INST_ID aInstance,
-                         const std::weak_ptr<const FACADE_STATE>& aState, const ITEM_RESULT* aRow = nullptr ) const
+    BUS_MEMBERS Members( NODE_ID aNode, INST_ID aInstance, const std::weak_ptr<const FACADE_STATE>& aState,
+                         const ITEM_RESULT* aRow = nullptr ) const
     {
         const auto& component = engine.Published().Components().at( aNode );
         const auto& content = *component.content;
@@ -421,7 +426,7 @@ struct FACADE_STATE
         result.tree = engine.FindBusTree( engine.Keys().Name( local ? aRow->localName : content.best->name ) );
         wxASSERT( result.tree && content.best->schema->leaves.size() == content.members.size() );
         std::span<const SLOT_KEY> slots = content.members;
-        std::vector<SLOT_KEY> localSlots;
+        std::vector<SLOT_KEY>     localSlots;
 
         if( local )
         {
@@ -443,7 +448,7 @@ struct FACADE_STATE
         for( const SLOT_KEY& slot : slots )
         {
             const NODE_ID leaf = engine.Published().SlotComponents().at( slot );
-            const auto& instances = netItems.at( leaf )->instances;
+            const auto&   instances = netItems.at( leaf )->instances;
             const INST_ID instance = instances.contains( aInstance ) ? aInstance : slot.bundleDriver.inst;
             result.leaves.push_back( NET_VIEW( aState, leaf, instance ) );
         }
@@ -470,7 +475,7 @@ struct FACADE_STATE
 
         SCH_SCREEN* screen = source->screen;
         const auto& revisions = engine.Published().Auxiliary().ScreenRevisions();
-        const auto revision = revisions.find( screen->ConnectivityId() );
+        const auto  revision = revisions.find( screen->ConnectivityId() );
 
         if( revision == revisions.end() )
             return nullptr;
@@ -498,7 +503,7 @@ struct FACADE_STATE
             return nullptr;
 
         const auto& rows = engine.Published().Rows();
-        const auto row = rows.find( aItem );
+        const auto  row = rows.find( aItem );
 
         if( row == rows.end() )
             return nullptr;
@@ -518,14 +523,19 @@ struct FACADE_STATE
 };
 
 SUBSCRIPTION::SUBSCRIPTION( std::weak_ptr<FACADE_STATE> aState, uint64_t aId ) :
-        m_state( std::move( aState ) ), m_id( aId )
+        m_state( std::move( aState ) ),
+        m_id( aId )
 {
 }
 
-SUBSCRIPTION::~SUBSCRIPTION() { Reset(); }
+SUBSCRIPTION::~SUBSCRIPTION()
+{
+    Reset();
+}
 
 SUBSCRIPTION::SUBSCRIPTION( SUBSCRIPTION&& aOther ) noexcept :
-        m_state( std::move( aOther.m_state ) ), m_id( std::exchange( aOther.m_id, 0 ) )
+        m_state( std::move( aOther.m_state ) ),
+        m_id( std::exchange( aOther.m_id, 0 ) )
 {
 }
 
@@ -552,7 +562,10 @@ void SUBSCRIPTION::Reset()
     m_id = 0;
 }
 
-FACADE::FACADE() : m_state( std::make_shared<FACADE_STATE>() ) {}
+FACADE::FACADE() :
+        m_state( std::make_shared<FACADE_STATE>() )
+{
+}
 
 FACADE::~FACADE()
 {
@@ -576,7 +589,7 @@ SUBSCRIPTION FACADE::Subscribe( std::function<void( const CHANGE_SET& )> aListen
 }
 
 void FACADE::Recalculate( SCHEMATIC& aSchematic, bool aRebuild,
-                           const std::function<void( SCH_ITEM* )>& aChangedHandler )
+                          const std::function<void( SCH_ITEM* )>& aChangedHandler )
 {
     wxASSERT( wxThread::IsMain() );
 
@@ -622,8 +635,7 @@ void FACADE::Recalculate( SCHEMATIC& aSchematic, bool aRebuild,
         for( const auto& [key, row] : Published().Rows() )
         {
             const auto sheet = sheets.find( key.inst );
-            SCH_ITEM* item = sheet != sheets.end()
-                                 ? sheet->second.screen->GetConnectivityItem( key.item ) : nullptr;
+            SCH_ITEM*  item = sheet != sheets.end() ? sheet->second.screen->GetConnectivityItem( key.item ) : nullptr;
 
             if( !item )
                 throw std::logic_error( "Stale item while rebuilding netchains" );
@@ -662,15 +674,15 @@ void FACADE::Recalculate( SCHEMATIC& aSchematic, bool aRebuild,
     }
 
     std::set<ITEM_KEY, KEY_LESS> changed( KEY_LESS{ Keys() } );
-    const auto& publishedChanges = Published().Changes().changedItems;
+    const auto&                  publishedChanges = Published().Changes().changedItems;
     changed.insert( publishedChanges.begin(), publishedChanges.end() );
     ApplyNetclasses( *aSchematic.Project().GetProjectFile().NetSettings() );
     aSchematic.NetChains().ApplyNetChainNetclasses();
 
     const auto applyEnds = []( auto* aItem, auto aDangling )
     {
-        const bool differs = aItem->IsStartDangling() != bool( aDangling & 1 )
-                             || aItem->IsEndDangling() != bool( aDangling & 2 );
+        const bool differs =
+                aItem->IsStartDangling() != bool( aDangling & 1 ) || aItem->IsEndDangling() != bool( aDangling & 2 );
         aItem->SetDanglingState( aDangling & 1, aDangling & 2 );
         return differs;
     };
@@ -690,20 +702,16 @@ void FACADE::Recalculate( SCHEMATIC& aSchematic, bool aRebuild,
         for( const auto& [id, dangling] : island.value.dangling )
         {
             SCH_ITEM* item = screen->GetConnectivityItem( id );
-            bool differs = false;
+            bool      differs = false;
 
             if( !item )
                 continue;
 
             switch( item->Type() )
             {
-            case SCH_LINE_T:
-                differs = applyEnds( static_cast<SCH_LINE*>( item ), dangling );
-                break;
+            case SCH_LINE_T: differs = applyEnds( static_cast<SCH_LINE*>( item ), dangling ); break;
             case SCH_BUS_WIRE_ENTRY_T:
-            case SCH_BUS_BUS_ENTRY_T:
-                differs = applyEnds( static_cast<SCH_BUS_ENTRY_BASE*>( item ), dangling );
-                break;
+            case SCH_BUS_BUS_ENTRY_T: differs = applyEnds( static_cast<SCH_BUS_ENTRY_BASE*>( item ), dangling ); break;
             case SCH_LABEL_T:
             case SCH_GLOBAL_LABEL_T:
             case SCH_HIER_LABEL_T:
@@ -716,10 +724,10 @@ void FACADE::Recalculate( SCHEMATIC& aSchematic, bool aRebuild,
 
                 if( label->Type() == SCH_DIRECTIVE_LABEL_T )
                 {
-                    auto* directive = static_cast<SCH_DIRECTIVE_LABEL*>( label );
+                    auto*                              directive = static_cast<SCH_DIRECTIVE_LABEL*>( label );
                     std::unordered_set<SCH_RULE_AREA*> areas;
-                    const auto& auxiliary = Published().Auxiliary();
-                    const auto attached = auxiliary.RuleAreasOf().find( { id, key.inst } );
+                    const auto&                        auxiliary = Published().Auxiliary();
+                    const auto                         attached = auxiliary.RuleAreasOf().find( { id, key.inst } );
 
                     if( attached != auxiliary.RuleAreasOf().end() )
                     {
@@ -742,11 +750,8 @@ void FACADE::Recalculate( SCHEMATIC& aSchematic, bool aRebuild,
                 }
                 break;
             }
-            case SCH_PIN_T:
-                differs = static_cast<SCH_PIN*>( item )->SetIsDangling( dangling );
-                break;
-            default:
-                break;
+            case SCH_PIN_T: differs = static_cast<SCH_PIN*>( item )->SetIsDangling( dangling ); break;
+            default: break;
             }
 
             if( differs )
@@ -764,17 +769,21 @@ void FACADE::Recalculate( SCHEMATIC& aSchematic, bool aRebuild,
         for( SCH_ITEM* item : screen->Items() )
         {
             item->SetConnectivityDirty( false );
-            item->RunOnChildren( []( SCH_ITEM* child ) { child->SetConnectivityDirty( false ); },
-                                 RECURSE_MODE::NO_RECURSE );
+            item->RunOnChildren(
+                    []( SCH_ITEM* child )
+                    {
+                        child->SetConnectivityDirty( false );
+                    },
+                    RECURSE_MODE::NO_RECURSE );
         }
     }
 
     state->publicationApplied = true;
 
-    const uint64_t generation = state->resetGeneration;
-    const uint64_t dispatch = ++state->dispatchGeneration;
+    const uint64_t        generation = state->resetGeneration;
+    const uint64_t        dispatch = ++state->dispatchGeneration;
     std::vector<uint64_t> listeners;
-    CHANGE_SET notification;
+    CHANGE_SET            notification;
 
     if( !state->listeners.empty() )
     {
@@ -930,9 +939,9 @@ void FACADE::updateModel( SCHEMATIC& aSchematic, const SCH_SHEET_LIST& aPaths, b
 
     TEXT_ENVIRONMENT environment;
     INPUT_TEXT_SCOPE frame( environment );
-    auto context = CaptureTextContext( aSchematic, aPaths );
-    const bool changed = !context || m_state->textContext != context
-                         || m_state->engine.ExternalSourcesChanged( aPaths, true );
+    auto             context = CaptureTextContext( aSchematic, aPaths );
+    const bool       changed =
+            !context || m_state->textContext != context || m_state->engine.ExternalSourcesChanged( aPaths, true );
 
     if( changed && m_state->textEpoch == std::numeric_limits<uint64_t>::max() )
         throw std::overflow_error( "Connectivity text epoch exhausted" );
@@ -996,7 +1005,8 @@ void FACADE::Clear()
     m_state->textContext.reset();
 }
 
-PUBLICATION_HOLD::PUBLICATION_HOLD( const FACADE& aFacade ) : m_state( aFacade.m_state )
+PUBLICATION_HOLD::PUBLICATION_HOLD( const FACADE& aFacade ) :
+        m_state( aFacade.m_state )
 {
     wxASSERT( wxThread::IsMain() );
     ++aFacade.m_state->publicationHolds;
@@ -1008,16 +1018,25 @@ PUBLICATION_HOLD::~PUBLICATION_HOLD()
         --state->publicationHolds;
 }
 
-const PUBLICATION& FACADE::Published() const { return m_state->engine.Published(); }
-const SESSION_KEYS& FACADE::Keys() const { return m_state->engine.Keys(); }
-const ENGINE& FACADE::Engine() const { return m_state->engine; }
+const PUBLICATION& FACADE::Published() const
+{
+    return m_state->engine.Published();
+}
+const SESSION_KEYS& FACADE::Keys() const
+{
+    return m_state->engine.Keys();
+}
+const ENGINE& FACADE::Engine() const
+{
+    return m_state->engine;
+}
 
 void FACADE::PrepareTextChecks( SCHEMATIC& aSchematic, bool aIncludeDrawingSheet )
 {
     wxASSERT( wxThread::IsMain() );
     m_state->textChecks.reset();
-    const auto paths = m_state->SourcePaths( aSchematic );
-    const auto vcs = sourceProjectContext( aSchematic );
+    const auto                   paths = m_state->SourcePaths( aSchematic );
+    const auto                   vcs = sourceProjectContext( aSchematic );
     std::optional<DS_DATA_MODEL> isolated;
     struct RESTORE_LAYOUT
     {
@@ -1033,7 +1052,7 @@ void FACADE::PrepareTextChecks( SCHEMATIC& aSchematic, bool aIncludeDrawingSheet
     {
         // Rendering replaces draw objects that the canvas may still reference
         DS_DATA_MODEL& original = DS_DATA_MODEL::GetTheInstance();
-        wxString layout;
+        wxString       layout;
         original.SaveInString( &layout );
         isolated.emplace();
         restoreLayout.previous = &original;
@@ -1085,7 +1104,7 @@ void FACADE::PrepareSimulationModels( SCHEMATIC& aSchematic )
     const auto vcs = sourceProjectContext( aSchematic );
 
     std::map<KIID_PATH, std::vector<SIMULATION_MODEL_FACT>> captured;
-    const wxString variant = aSchematic.GetCurrentVariant();
+    const wxString                                          variant = aSchematic.GetCurrentVariant();
 
     for( const SCH_SHEET_PATH& path : m_state->SourcePaths( aSchematic ) )
         captured.emplace( path.PathRef(), ExtractSimulationModelFacts( path, variant ) );
@@ -1120,63 +1139,63 @@ std::optional<ITEM_VIEW> FACADE::Connection( const KIID& aItem, const KIID_PATH&
 
 wxString ITEM_VIEW::Name( bool aIgnoreSheet ) const
 {
-    const auto state = m_state.lock();
+    const auto  state = m_state.lock();
     const auto* row = state ? state->Row( m_item ) : nullptr;
     return row ? state->Name( state->engine.Published().Components().at( row->component ), aIgnoreSheet ) : wxString();
 }
 
 wxString ITEM_VIEW::LocalName() const
 {
-    const auto state = m_state.lock();
+    const auto  state = m_state.lock();
     const auto* row = state ? state->Row( m_item ) : nullptr;
     return row && row->localName != INVALID_ID ? state->engine.Keys().Name( row->localName ) : wxString();
 }
 
 wxString ITEM_VIEW::FullLocalName() const
 {
-    const auto state = m_state.lock();
+    const auto  state = m_state.lock();
     const auto* row = state ? state->Row( m_item ) : nullptr;
     return row && row->fullLocalName != INVALID_ID ? state->engine.Keys().Name( row->fullLocalName ) : wxString();
 }
 
 bool ITEM_VIEW::IsBus() const
 {
-    const auto state = m_state.lock();
+    const auto  state = m_state.lock();
     const auto* row = state ? state->Row( m_item ) : nullptr;
     return row && row->kind == KIND::BUNDLE;
 }
 
 bool ITEM_VIEW::IsNet() const
 {
-    const auto state = m_state.lock();
+    const auto  state = m_state.lock();
     const auto* row = state ? state->Row( m_item ) : nullptr;
     return row && row->kind == KIND::SIGNAL;
 }
 
 bool ITEM_VIEW::IsUnconnected() const
 {
-    const auto state = m_state.lock();
+    const auto  state = m_state.lock();
     const auto* row = state ? state->Row( m_item ) : nullptr;
     return !row || !row->driver;
 }
 
 int ITEM_VIEW::NetCode() const
 {
-    const auto state = m_state.lock();
+    const auto  state = m_state.lock();
     const auto* row = state ? state->Row( m_item ) : nullptr;
     return row ? row->netCode : 0;
 }
 
 uint32_t ITEM_VIEW::SubgraphCode() const
 {
-    const auto state = m_state.lock();
+    const auto  state = m_state.lock();
     const auto* row = state ? state->Row( m_item ) : nullptr;
     return row ? row->subgraphCode : 0;
 }
 
 SCH_ITEM* ITEM_VIEW::Driver() const
 {
-    const auto state = m_state.lock();
+    const auto  state = m_state.lock();
     const auto* row = state ? state->Row( m_item ) : nullptr;
     return row && row->driver ? state->Resolve( *row->driver ) : nullptr;
 }
@@ -1184,13 +1203,13 @@ SCH_ITEM* ITEM_VIEW::Driver() const
 std::vector<SCH_ITEM*> ITEM_VIEW::ConnectedItems() const
 {
     std::vector<SCH_ITEM*> result;
-    const auto state = m_state.lock();
+    const auto             state = m_state.lock();
 
     if( !state || !state->Row( m_item ) )
         return result;
 
     const auto& neighbors = state->engine.Published().Auxiliary().NeighborsOf();
-    const auto found = neighbors.find( m_item );
+    const auto  found = neighbors.find( m_item );
 
     if( found == neighbors.end() )
         return result;
@@ -1208,14 +1227,14 @@ std::vector<SCH_ITEM*> ITEM_VIEW::ConnectedItems() const
 
 KIID_PATH ITEM_VIEW::Sheet() const
 {
-    const auto state = m_state.lock();
+    const auto  state = m_state.lock();
     const auto* row = state ? state->Row( m_item ) : nullptr;
     return row ? state->Sheet( row->driver ) : KIID_PATH();
 }
 
 BUS_MEMBERS ITEM_VIEW::Members() const
 {
-    const auto state = m_state.lock();
+    const auto  state = m_state.lock();
     const auto* row = state ? state->Row( m_item ) : nullptr;
     return row ? state->Members( row->component, m_item.inst, m_state, row ) : BUS_MEMBERS();
 }
@@ -1237,7 +1256,7 @@ std::optional<NET_VIEW> FACADE::GetSubgraphForItem( const KIID& aItem, const KII
 
 std::vector<NET_GROUP> FACADE::GetNetMap() const
 {
-    const auto live = m_state->LiveInstances();
+    const auto             live = m_state->LiveInstances();
     std::vector<NET_GROUP> result;
     result.reserve( Published().ByName().size() );
 
@@ -1252,7 +1271,7 @@ std::vector<NET_GROUP> FACADE::GetNetMap() const
 
 std::vector<wxString> FACADE::NetNames() const
 {
-    const auto live = m_state->LiveInstances();
+    const auto            live = m_state->LiveInstances();
     std::vector<wxString> result;
     result.reserve( Published().ByName().size() );
 
@@ -1289,7 +1308,7 @@ std::vector<NET_GROUP> FACADE::BusWithMembers( const wxString& aName ) const
     if( !m_state->AnyLive( *node, live ) )
         return {};
 
-    const auto members = Published().MembersOf( *node );
+    const auto           members = Published().MembersOf( *node );
     std::vector<NODE_ID> nodes( members.begin(), members.end() );
     nodes.push_back( *node );
     return m_state->Groups( std::move( nodes ), live, m_state );
@@ -1323,11 +1342,12 @@ std::vector<wxString> FACADE::GetEquivalentBusNames( const wxString& aName ) con
         return {};
 
     auto names = Published().EquivalentBusNames( aName );
-    std::erase_if( names, [&]( const wxString& name )
-    {
-        const auto equivalent = Published().FindByName( name );
-        return !equivalent || !m_state->AnyLive( *equivalent, live );
-    } );
+    std::erase_if( names,
+                   [&]( const wxString& name )
+                   {
+                       const auto equivalent = Published().FindByName( name );
+                       return !equivalent || !m_state->AnyLive( *equivalent, live );
+                   } );
     return names;
 }
 
@@ -1339,35 +1359,35 @@ KIID_PATH NET_VIEW::Instance() const
 
 wxString NET_VIEW::Name( bool aIgnoreSheet ) const
 {
-    const auto state = m_state.lock();
+    const auto  state = m_state.lock();
     const auto* net = state ? state->Net( m_component, m_instance ) : nullptr;
     return net ? state->Name( *net, aIgnoreSheet ) : wxString();
 }
 
 bool NET_VIEW::IsBus() const
 {
-    const auto state = m_state.lock();
+    const auto  state = m_state.lock();
     const auto* net = state ? state->Net( m_component, m_instance ) : nullptr;
     return net && net->content->kind == KIND::BUNDLE;
 }
 
 bool NET_VIEW::IsNet() const
 {
-    const auto state = m_state.lock();
+    const auto  state = m_state.lock();
     const auto* net = state ? state->Net( m_component, m_instance ) : nullptr;
     return net && net->content->kind == KIND::SIGNAL;
 }
 
 SCH_ITEM* NET_VIEW::Driver() const
 {
-    const auto state = m_state.lock();
+    const auto  state = m_state.lock();
     const auto* net = state ? state->Net( m_component, m_instance ) : nullptr;
     return net && net->content->best ? state->Resolve( net->content->best->source ) : nullptr;
 }
 
 KIID_PATH NET_VIEW::Sheet() const
 {
-    const auto state = m_state.lock();
+    const auto  state = m_state.lock();
     const auto* net = state ? state->Net( m_component, m_instance ) : nullptr;
     return net && net->content->best ? state->Sheet( net->content->best->source ) : KIID_PATH();
 }
@@ -1375,14 +1395,14 @@ KIID_PATH NET_VIEW::Sheet() const
 BUS_MEMBERS NET_VIEW::Members() const
 {
     const auto state = m_state.lock();
-    return state && state->Net( m_component, m_instance )
-                   ? state->Members( m_component, m_instance, m_state ) : BUS_MEMBERS();
+    return state && state->Net( m_component, m_instance ) ? state->Members( m_component, m_instance, m_state )
+                                                          : BUS_MEMBERS();
 }
 
 std::vector<SCH_ITEM*> NET_VIEW::Items() const
 {
     std::vector<SCH_ITEM*> result;
-    const auto state = m_state.lock();
+    const auto             state = m_state.lock();
 
     if( !state || !state->Net( m_component, m_instance ) )
         return result;

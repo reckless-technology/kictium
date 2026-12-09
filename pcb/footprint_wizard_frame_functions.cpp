@@ -130,7 +130,7 @@ void FOOTPRINT_WIZARD_FRAME::DefaultParameters()
 {
     FOOTPRINT_WIZARD* footprintWizard = GetMyWizard();
 
-    if ( footprintWizard == nullptr )
+    if( footprintWizard == nullptr )
         return;
 
     footprintWizard->ResetParameters();

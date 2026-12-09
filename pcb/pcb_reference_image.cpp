@@ -48,16 +48,17 @@ using KIGFX::PCB_PAINTER;
 using KIGFX::PCB_RENDER_SETTINGS;
 
 
-PCB_REFERENCE_IMAGE::PCB_REFERENCE_IMAGE( BOARD_ITEM* aParent, const VECTOR2I& aPos,
-                                          PCB_LAYER_ID aLayer ) :
-        BOARD_ITEM( aParent, PCB_REFERENCE_IMAGE_T, aLayer ), m_referenceImage( pcbIUScale )
+PCB_REFERENCE_IMAGE::PCB_REFERENCE_IMAGE( BOARD_ITEM* aParent, const VECTOR2I& aPos, PCB_LAYER_ID aLayer ) :
+        BOARD_ITEM( aParent, PCB_REFERENCE_IMAGE_T, aLayer ),
+        m_referenceImage( pcbIUScale )
 {
     m_referenceImage.SetPosition( aPos );
 }
 
 
 PCB_REFERENCE_IMAGE::PCB_REFERENCE_IMAGE( const PCB_REFERENCE_IMAGE& aPCBBitmap ) :
-        BOARD_ITEM( aPCBBitmap ), m_referenceImage( aPCBBitmap.m_referenceImage )
+        BOARD_ITEM( aPCBBitmap ),
+        m_referenceImage( aPCBBitmap.m_referenceImage )
 {
 }
 
@@ -70,8 +71,7 @@ PCB_REFERENCE_IMAGE::~PCB_REFERENCE_IMAGE()
 PCB_REFERENCE_IMAGE& PCB_REFERENCE_IMAGE::operator=( const BOARD_ITEM& aItem )
 {
     wxCHECK_MSG( Type() == aItem.Type(), *this,
-                 wxT( "Cannot assign object type " ) + aItem.GetClass() + wxT( " to type " )
-                         + GetClass() );
+                 wxT( "Cannot assign object type " ) + aItem.GetClass() + wxT( " to type " ) + GetClass() );
 
     if( &aItem != this )
     {
@@ -99,9 +99,9 @@ EDA_ITEM* PCB_REFERENCE_IMAGE::Clone() const
 
 void PCB_REFERENCE_IMAGE::swapData( BOARD_ITEM* aItem )
 {
-    wxCHECK_RET( aItem->Type() == PCB_REFERENCE_IMAGE_T,
-                 wxString::Format( wxT( "% object cannot swap data with %s object." ),
-                                   GetClass(), aItem->GetClass() ) );
+    wxCHECK_RET(
+            aItem->Type() == PCB_REFERENCE_IMAGE_T,
+            wxString::Format( wxT( "% object cannot swap data with %s object." ), GetClass(), aItem->GetClass() ) );
 
     PCB_REFERENCE_IMAGE* item = (PCB_REFERENCE_IMAGE*) aItem;
     std::swap( m_layer, item->m_layer );
@@ -125,8 +125,7 @@ double PCB_REFERENCE_IMAGE::ViewGetLOD( int aLayer [[maybe_unused]], const KIGFX
     if( GetBoard() && !GetBoard()->IsLayerVisible( m_layer ) )
         return LOD_HIDE;
 
-    if( renderSettings->GetHighContrast()
-        && renderSettings->m_ContrastModeDisplay == HIGH_CONTRAST_MODE::HIDDEN
+    if( renderSettings->GetHighContrast() && renderSettings->m_ContrastModeDisplay == HIGH_CONTRAST_MODE::HIDDEN
         && !renderSettings->GetLayerIsHighContrast( m_layer ) )
     {
         return LOD_HIDE;
@@ -145,7 +144,8 @@ const BOX2I PCB_REFERENCE_IMAGE::GetBoundingBox() const
 }
 
 
-std::shared_ptr<SHAPE> PCB_REFERENCE_IMAGE::GetEffectiveShape( PCB_LAYER_ID aLayer [[maybe_unused]], FLASHING, DRC_CONSTRAINT_T ) const
+std::shared_ptr<SHAPE> PCB_REFERENCE_IMAGE::GetEffectiveShape( PCB_LAYER_ID aLayer [[maybe_unused]], FLASHING,
+                                                               DRC_CONSTRAINT_T ) const
 {
     const BOX2I box = GetBoundingBox();
     return std::make_shared<SHAPE_RECT>( box.GetPosition(), box.GetWidth(), box.GetHeight() );
@@ -270,8 +270,7 @@ void PCB_REFERENCE_IMAGE::Show( int nestLevel, std::ostream& os ) const
     // XML output:
     wxString s = GetClass();
 
-    NestedSpace( nestLevel, os ) << '<' << s.Lower().mb_str() << m_referenceImage.GetPosition()
-                                 << "/>\n";
+    NestedSpace( nestLevel, os ) << '<' << s.Lower().mb_str() << m_referenceImage.GetPosition() << "/>\n";
 }
 #endif
 
@@ -300,20 +299,15 @@ BITMAPS PCB_REFERENCE_IMAGE::GetMenuImage() const
 }
 
 
-void PCB_REFERENCE_IMAGE::GetMsgPanelInfo( EDA_DRAW_FRAME*              aFrame,
-                                           std::vector<MSG_PANEL_ITEM>& aList )
+void PCB_REFERENCE_IMAGE::GetMsgPanelInfo( EDA_DRAW_FRAME* aFrame, std::vector<MSG_PANEL_ITEM>& aList )
 {
     aList.emplace_back( _( "Reference Image" ), wxEmptyString );
 
-    aList.emplace_back( _( "PPI" ),
-                        wxString::Format( wxT( "%d " ), m_referenceImage.GetImage().GetPPI() ) );
-    aList.emplace_back( _( "Scale" ),
-                        wxString::Format( wxT( "%f " ), m_referenceImage.GetImageScale() ) );
+    aList.emplace_back( _( "PPI" ), wxString::Format( wxT( "%d " ), m_referenceImage.GetImage().GetPPI() ) );
+    aList.emplace_back( _( "Scale" ), wxString::Format( wxT( "%f " ), m_referenceImage.GetImageScale() ) );
 
-    aList.emplace_back( _( "Width" ),
-                        aFrame->MessageTextFromValue( m_referenceImage.GetSize().x ) );
-    aList.emplace_back( _( "Height" ),
-                        aFrame->MessageTextFromValue( m_referenceImage.GetSize().y ) );
+    aList.emplace_back( _( "Width" ), aFrame->MessageTextFromValue( m_referenceImage.GetSize().x ) );
+    aList.emplace_back( _( "Height" ), aFrame->MessageTextFromValue( m_referenceImage.GetSize().y ) );
     aList.emplace_back( _( "Layer" ), LayerName( m_layer ) );
 }
 
@@ -462,8 +456,9 @@ static struct PCB_REFERENCE_IMAGE_DESC
         propMgr.InheritsAfter( TYPE_HASH( PCB_REFERENCE_IMAGE ), TYPE_HASH( BOARD_ITEM ) );
 
         propMgr.ReplaceProperty( TYPE_HASH( BOARD_ITEM ), _HKI( "Layer" ),
-                    new PROPERTY_ENUM<PCB_REFERENCE_IMAGE, PCB_LAYER_ID, BOARD_ITEM>( _HKI( "Associated Layer" ),
-                                &PCB_REFERENCE_IMAGE::SetLayer, &PCB_REFERENCE_IMAGE::GetLayer ) )
+                                 new PROPERTY_ENUM<PCB_REFERENCE_IMAGE, PCB_LAYER_ID, BOARD_ITEM>(
+                                         _HKI( "Associated Layer" ), &PCB_REFERENCE_IMAGE::SetLayer,
+                                         &PCB_REFERENCE_IMAGE::GetLayer ) )
                 .SetIsCopyable();
 
         const wxString groupImage = _HKI( "Image Properties" );

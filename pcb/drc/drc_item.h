@@ -307,7 +307,7 @@ public:
 
     wxString GetViolatingRuleDesc( bool aTranslate ) const override;
 
-    void SetViolatingTest( DRC_TEST_PROVIDER *aProvider ) { m_violatingTest = aProvider; }
+    void               SetViolatingTest( DRC_TEST_PROVIDER* aProvider ) { m_violatingTest = aProvider; }
     DRC_TEST_PROVIDER* GetViolatingTest() const { return m_violatingTest; }
 
     KIID GetAuxItem2ID() const override;
@@ -316,10 +316,10 @@ public:
 private:
     DRC_ITEM( int aErrorCode = 0, const wxString& aTitle = "", const wxString& aSettingsKey = "" )
     {
-        m_errorCode   = aErrorCode;
-        m_errorTitle  = aTitle;
+        m_errorCode = aErrorCode;
+        m_errorTitle = aTitle;
         m_settingsKey = aSettingsKey;
-        m_parent      = nullptr;
+        m_parent = nullptr;
     }
 
     /// A list of all DRC_ITEM types which are valid error codes
@@ -415,10 +415,10 @@ private:
     static DRC_ITEM viaStitchOverlap;
 
 private:
-    DRC_RULE*          m_violatingRule = nullptr;
+    DRC_RULE*                      m_violatingRule = nullptr;
     DRC_RULE_IDENTITY              m_ruleIdentity;
     std::optional<DRC_MEASUREMENT> m_measurement;
-    DRC_TEST_PROVIDER* m_violatingTest = nullptr;
+    DRC_TEST_PROVIDER*             m_violatingTest = nullptr;
 };
 
 
@@ -455,8 +455,8 @@ private:
     BOARD*                             m_board;
     std::vector<MARKER_BASE::MARKER_T> m_markerTypes;
 
-    int                                m_severities;
-    std::vector<PCB_MARKER*>           m_filteredMarkers;
+    int                      m_severities;
+    std::vector<PCB_MARKER*> m_filteredMarkers;
 };
 
 
@@ -477,4 +477,4 @@ private:
     const BOARD& m_board;
 };
 
-#endif      // DRC_ITEM_H
+#endif // DRC_ITEM_H

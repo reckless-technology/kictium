@@ -46,15 +46,9 @@ public:
     // If implemented, would need to copy m_cells list.
     PCB_TABLE& operator=( const PCB_TABLE& ) = delete;
 
-    static inline bool ClassOf( const EDA_ITEM* aItem )
-    {
-        return aItem && PCB_TABLE_T == aItem->Type();
-    }
+    static inline bool ClassOf( const EDA_ITEM* aItem ) { return aItem && PCB_TABLE_T == aItem->Type(); }
 
-    virtual wxString GetClass() const override
-    {
-        return wxT( "PCB_TABLE" );
-    }
+    virtual wxString GetClass() const override { return wxT( "PCB_TABLE" ); }
 
     /**
      * True when the cells' text comes from the board, so only their formatting is the user's
@@ -62,18 +56,18 @@ public:
     bool IsGenerated() const { return IsGeneratedTableType( Type() ); }
 
     void SetStrokeExternal( bool aDoStroke ) { m_strokeExternal = aDoStroke; }
-    bool StrokeExternal() const              { return m_strokeExternal; }
+    bool StrokeExternal() const { return m_strokeExternal; }
 
     void SetStrokeHeaderSeparator( bool aDoStroke ) { m_StrokeHeaderSeparator = aDoStroke; }
-    bool StrokeHeaderSeparator() const              { return m_StrokeHeaderSeparator; }
+    bool StrokeHeaderSeparator() const { return m_StrokeHeaderSeparator; }
 
-    void SetBorderStroke( const STROKE_PARAMS& aParams ) { m_borderStroke = aParams; }
+    void                 SetBorderStroke( const STROKE_PARAMS& aParams ) { m_borderStroke = aParams; }
     const STROKE_PARAMS& GetBorderStroke() const { return m_borderStroke; }
 
     void SetBorderWidth( int aWidth ) { m_borderStroke.SetWidth( aWidth ); }
-    int GetBorderWidth() const        { return m_borderStroke.GetWidth(); }
+    int  GetBorderWidth() const { return m_borderStroke.GetWidth(); }
 
-    void SetBorderStyle( const LINE_STYLE aStyle ) { m_borderStroke.SetLineStyle( aStyle ); }
+    void       SetBorderStyle( const LINE_STYLE aStyle ) { m_borderStroke.SetLineStyle( aStyle ); }
     LINE_STYLE GetBorderStyle() const
     {
         if( m_borderStroke.GetLineStyle() == LINE_STYLE::DEFAULT )
@@ -82,16 +76,16 @@ public:
             return m_borderStroke.GetLineStyle();
     }
 
-    void SetBorderColor( const COLOR4D& aColor ) { m_borderStroke.SetColor( aColor ); }
-    COLOR4D GetBorderColor() const               { return m_borderStroke.GetColor(); }
+    void    SetBorderColor( const COLOR4D& aColor ) { m_borderStroke.SetColor( aColor ); }
+    COLOR4D GetBorderColor() const { return m_borderStroke.GetColor(); }
 
-    void SetSeparatorsStroke( const STROKE_PARAMS& aParams ) { m_separatorsStroke = aParams; }
+    void                 SetSeparatorsStroke( const STROKE_PARAMS& aParams ) { m_separatorsStroke = aParams; }
     const STROKE_PARAMS& GetSeparatorsStroke() const { return m_separatorsStroke; }
 
     void SetSeparatorsWidth( int aWidth ) { m_separatorsStroke.SetWidth( aWidth ); }
-    int GetSeparatorsWidth() const        { return m_separatorsStroke.GetWidth(); }
+    int  GetSeparatorsWidth() const { return m_separatorsStroke.GetWidth(); }
 
-    void SetSeparatorsStyle( const LINE_STYLE aStyle ) { m_separatorsStroke.SetLineStyle( aStyle ); }
+    void       SetSeparatorsStyle( const LINE_STYLE aStyle ) { m_separatorsStroke.SetLineStyle( aStyle ); }
     LINE_STYLE GetSeparatorsStyle() const
     {
         if( m_separatorsStroke.GetLineStyle() == LINE_STYLE::DEFAULT )
@@ -100,30 +94,30 @@ public:
             return m_separatorsStroke.GetLineStyle();
     }
 
-    void SetSeparatorsColor( const COLOR4D& aColor ) { m_separatorsStroke.SetColor( aColor ); }
-    COLOR4D GetSeparatorsColor() const               { return m_separatorsStroke.GetColor(); }
+    void    SetSeparatorsColor( const COLOR4D& aColor ) { m_separatorsStroke.SetColor( aColor ); }
+    COLOR4D GetSeparatorsColor() const { return m_separatorsStroke.GetColor(); }
 
     void SetStrokeColumns( bool aDoStroke ) { m_strokeColumns = aDoStroke; }
-    bool StrokeColumns() const              { return m_strokeColumns; }
+    bool StrokeColumns() const { return m_strokeColumns; }
 
     void SetStrokeRows( bool aDoStroke ) { m_strokeRows = aDoStroke; }
-    bool StrokeRows() const              { return m_strokeRows; }
+    bool StrokeRows() const { return m_strokeRows; }
 
     void RunOnChildren( const std::function<void( BOARD_ITEM* )>& aFunction, RECURSE_MODE aMode ) const override;
 
-    void SetLayer( PCB_LAYER_ID aLayer ) override;
-    void SetPosition( const VECTOR2I& aPos ) override;
+    void     SetLayer( PCB_LAYER_ID aLayer ) override;
+    void     SetPosition( const VECTOR2I& aPos ) override;
     VECTOR2I GetPosition() const override;
     VECTOR2I GetEnd() const;
 
     // For property manager:
     void SetPositionX( int x ) { SetPosition( VECTOR2I( x, GetPosition().y ) ); }
     void SetPositionY( int y ) { SetPosition( VECTOR2I( GetPosition().x, y ) ); }
-    int GetPositionX() const   { return GetPosition().x; }
-    int GetPositionY() const   { return GetPosition().y; }
+    int  GetPositionX() const { return GetPosition().x; }
+    int  GetPositionY() const { return GetPosition().y; }
 
     void SetColCount( int aCount ) { m_colCount = aCount; }
-    int GetColCount() const { return m_colCount; }
+    int  GetColCount() const { return m_colCount; }
 
     int GetRowCount() const
     {
@@ -157,15 +151,12 @@ public:
         int idx = aRow * m_colCount + aCol;
 
         if( idx < (int) m_cells.size() )
-            return m_cells[ idx ];
+            return m_cells[idx];
         else
             return nullptr;
     }
 
-    std::vector<PCB_TABLECELL*> GetCells() const
-    {
-        return m_cells;
-    }
+    std::vector<PCB_TABLECELL*> GetCells() const { return m_cells; }
 
     void AddCell( PCB_TABLECELL* aCell )
     {
@@ -210,15 +201,15 @@ public:
         NoteCellsLeaving();
 
         std::erase_if( m_cells,
-                []( PCB_TABLECELL* cell )
-                {
-                    if( cell->GetFlags() & STRUCT_DELETED )
-                    {
-                        delete cell;
-                        return true;
-                    }
-                    return false;
-                } );
+                       []( PCB_TABLECELL* cell )
+                       {
+                           if( cell->GetFlags() & STRUCT_DELETED )
+                           {
+                               delete cell;
+                               return true;
+                           }
+                           return false;
+                       } );
     }
 
     void Add( BOARD_ITEM* aItem [[maybe_unused]], ADD_MODE aMode [[maybe_unused]] = ADD_MODE::INSERT,
@@ -257,15 +248,14 @@ public:
                                                 const STROKE_PARAMS& aStroke )>& aCallback ) const;
 
     // @copydoc BOARD_ITEM::GetEffectiveShape
-    std::shared_ptr<SHAPE> GetEffectiveShape( PCB_LAYER_ID aLayer = UNDEFINED_LAYER,
-                                              FLASHING aFlash = FLASHING::DEFAULT,
+    std::shared_ptr<SHAPE> GetEffectiveShape( PCB_LAYER_ID     aLayer = UNDEFINED_LAYER,
+                                              FLASHING         aFlash = FLASHING::DEFAULT,
                                               DRC_CONSTRAINT_T aUsage = NULL_CONSTRAINT ) const override;
 
-    void TransformShapeToPolygon( SHAPE_POLY_SET& aBuffer, PCB_LAYER_ID aLayer, int aClearance,
-                                  int aMaxError, ERROR_LOC aErrorLoc,
-                                  bool aIgnoreLineWidth = false ) const override;
+    void TransformShapeToPolygon( SHAPE_POLY_SET& aBuffer, PCB_LAYER_ID aLayer, int aClearance, int aMaxError,
+                                  ERROR_LOC aErrorLoc, bool aIgnoreLineWidth = false ) const override;
 
-   /**
+    /**
      * Convert the TABLE shape to a polyset. details will be included.
      *
      * @param aBuffer a buffer to store the polygon.
@@ -276,8 +266,8 @@ public:
      * @param aRenderSettings used to plot outlines with not solid segments like dashed lines.
      * If null, lines like dashed will be converted as SOLID
      */
-    void TransformShapeToPolySet( SHAPE_POLY_SET& aBuffer, PCB_LAYER_ID aLayer,
-                                  int aClearance, int aError, ERROR_LOC aErrorLoc,
+    void TransformShapeToPolySet( SHAPE_POLY_SET& aBuffer, PCB_LAYER_ID aLayer, int aClearance, int aError,
+                                  ERROR_LOC               aErrorLoc,
                                   KIGFX::RENDER_SETTINGS* aRenderSettings = nullptr ) const override;
 
     /**
@@ -286,8 +276,7 @@ public:
     void TransformGraphicItemsToPolySet( SHAPE_POLY_SET& aBuffer, int aMaxError, ERROR_LOC aErrorLoc,
                                          KIGFX::RENDER_SETTINGS* aRenderSettings ) const;
 
-    INSPECT_RESULT Visit( INSPECTOR inspector, void* testData,
-                          const std::vector<KICAD_T>& aScanTypes ) override;
+    INSPECT_RESULT Visit( INSPECTOR inspector, void* testData, const std::vector<KICAD_T>& aScanTypes ) override;
 
     bool Matches( const EDA_SEARCH_DATA& aSearchData [[maybe_unused]], void* aAuxData [[maybe_unused]] ) const override
     {
@@ -305,17 +294,14 @@ public:
 
     bool HitTest( const SHAPE_LINE_CHAIN& aPoly, bool aContained ) const override;
 
-    EDA_ITEM* Clone() const override
-    {
-        return new PCB_TABLE( *this );
-    }
+    EDA_ITEM* Clone() const override { return new PCB_TABLE( *this ); }
 
     BOARD_ITEM* Duplicate( bool addToParentGroup, BOARD_COMMIT* aCommit = nullptr ) const override;
 
     void CopyFrom( const BOARD_ITEM* aOther ) override;
 
-    void Serialize( google::protobuf::Any &aContainer ) const override;
-    bool Deserialize( const google::protobuf::Any &aContainer ) override;
+    void Serialize( google::protobuf::Any& aContainer ) const override;
+    bool Deserialize( const google::protobuf::Any& aContainer ) override;
 
     void GetMsgPanelInfo( EDA_DRAW_FRAME* aFrame, std::vector<MSG_PANEL_ITEM>& aList ) override;
 
@@ -326,7 +312,7 @@ public:
 
     static int Compare( const PCB_TABLE* aTable, const PCB_TABLE* aOther );
 
-#if defined(DEBUG)
+#if defined( DEBUG )
     void Show( int nestLevel, std::ostream& os ) const override { ShowDummy( os ); }
 #endif
 
@@ -345,12 +331,12 @@ protected:
      */
     virtual void setAutosizedRowHeights( const std::vector<int>& aNeeded );
 
-    bool                        m_strokeExternal;
-    bool                        m_StrokeHeaderSeparator;
-    STROKE_PARAMS               m_borderStroke;
-    bool                        m_strokeRows;
-    bool                        m_strokeColumns;
-    STROKE_PARAMS               m_separatorsStroke;
+    bool          m_strokeExternal;
+    bool          m_StrokeHeaderSeparator;
+    STROKE_PARAMS m_borderStroke;
+    bool          m_strokeRows;
+    bool          m_strokeColumns;
+    STROKE_PARAMS m_separatorsStroke;
 
     int                         m_colCount;
     std::map<int, int>          m_colWidths;

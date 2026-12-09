@@ -40,7 +40,8 @@ public:
             m_path( std::move( aJsonPath ) ),
             m_readOnly( aReadOnly ),
             m_clearUnknownKeys( false )
-    {}
+    {
+    }
 
     virtual ~PARAM_BASE() = default;
 
@@ -83,37 +84,38 @@ public:
     void SetClearUnknownKeys( bool aSet = true ) { m_clearUnknownKeys = aSet; }
 
 protected:
-    std::string m_path;               ///< Address of the param in the json files
-    bool        m_readOnly;           ///< Indicates param pointer should never be overwritten
-    bool        m_clearUnknownKeys;   ///< Keys should be cleared from source rather than merged.
-                                      ///<   This is useful for things that are semantically an
-                                      ///<   array but stored as a map, such as textVars.
+    std::string m_path;             ///< Address of the param in the json files
+    bool        m_readOnly;         ///< Indicates param pointer should never be overwritten
+    bool        m_clearUnknownKeys; ///< Keys should be cleared from source rather than merged.
+                                    ///<   This is useful for things that are semantically an
+                                    ///<   array but stored as a map, such as textVars.
 };
 
 
-template<typename ValueType>
+template <typename ValueType>
 class PARAM : public PARAM_BASE
 {
 public:
-    PARAM( const std::string& aJsonPath, ValueType* aPtr, const ValueType& aDefault,
-           bool aReadOnly = false ) :
+    PARAM( const std::string& aJsonPath, ValueType* aPtr, const ValueType& aDefault, bool aReadOnly = false ) :
             PARAM_BASE( aJsonPath, aReadOnly ),
             m_min(),
             m_max(),
             m_use_minmax( false ),
             m_ptr( aPtr ),
             m_default( aDefault )
-    { }
+    {
+    }
 
-    PARAM( const std::string& aJsonPath, ValueType* aPtr, const ValueType& aDefault,
-           const ValueType& aMin, const ValueType& aMax, bool aReadOnly = false ) :
+    PARAM( const std::string& aJsonPath, ValueType* aPtr, const ValueType& aDefault, const ValueType& aMin,
+           const ValueType& aMax, bool aReadOnly = false ) :
             PARAM_BASE( aJsonPath, aReadOnly ),
             m_min( aMin ),
             m_max( aMax ),
             m_use_minmax( true ),
             m_ptr( aPtr ),
             m_default( aDefault )
-    { }
+    {
+    }
 
     void Load( const JSON_SETTINGS& aSettings, bool aResetIfMissing = true ) const override
     {
@@ -138,20 +140,11 @@ public:
         }
     }
 
-    void Store( JSON_SETTINGS* aSettings ) const override
-    {
-        aSettings->Set<ValueType>( m_path, *m_ptr );
-    }
+    void Store( JSON_SETTINGS* aSettings ) const override { aSettings->Set<ValueType>( m_path, *m_ptr ); }
 
-    ValueType GetDefault() const
-    {
-        return m_default;
-    }
+    ValueType GetDefault() const { return m_default; }
 
-    void SetDefault() override
-    {
-        *m_ptr = m_default;
-    }
+    void SetDefault() override { *m_ptr = m_default; }
 
     bool MatchesFile( const JSON_SETTINGS& aSettings ) const override
     {
@@ -162,9 +155,9 @@ public:
     }
 
 private:
-    ValueType  m_min;
-    ValueType  m_max;
-    bool       m_use_minmax;
+    ValueType m_min;
+    ValueType m_max;
+    bool      m_use_minmax;
 
 protected:
     ValueType* m_ptr;
@@ -177,10 +170,10 @@ protected:
 class KICOMMON_API PARAM_PATH : public PARAM<wxString>
 {
 public:
-    PARAM_PATH( const std::string& aJsonPath, wxString* aPtr, const wxString& aDefault,
-                bool aReadOnly = false ) :
+    PARAM_PATH( const std::string& aJsonPath, wxString* aPtr, const wxString& aDefault, bool aReadOnly = false ) :
             PARAM( aJsonPath, aPtr, aDefault, aReadOnly )
-    { }
+    {
+    }
 
     void Load( const JSON_SETTINGS& aSettings, bool aResetIfMissing = true ) const override
     {
@@ -227,12 +220,12 @@ private:
 /**
  * Stores an enum as an integer
  */
-template<typename EnumType>
+template <typename EnumType>
 class PARAM_ENUM : public PARAM_BASE
 {
 public:
-    PARAM_ENUM( const std::string& aJsonPath, EnumType* aPtr, EnumType aDefault,
-                EnumType aMin, EnumType aMax, bool aReadOnly = false ) :
+    PARAM_ENUM( const std::string& aJsonPath, EnumType* aPtr, EnumType aDefault, EnumType aMin, EnumType aMax,
+                bool aReadOnly = false ) :
             PARAM_BASE( aJsonPath, aReadOnly ),
             m_ptr( aPtr ),
             m_min( aMin ),
@@ -252,7 +245,6 @@ public:
                 *m_ptr = static_cast<EnumType>( *val );
             else if( aResetIfMissing )
                 *m_ptr = m_default;
-
         }
         else if( aResetIfMissing )
         {
@@ -260,20 +252,11 @@ public:
         }
     }
 
-    void Store( JSON_SETTINGS* aSettings ) const override
-    {
-        aSettings->Set<int>( m_path, static_cast<int>( *m_ptr ) );
-    }
+    void Store( JSON_SETTINGS* aSettings ) const override { aSettings->Set<int>( m_path, static_cast<int>( *m_ptr ) ); }
 
-    EnumType GetDefault() const
-    {
-        return m_default;
-    }
+    EnumType GetDefault() const { return m_default; }
 
-    void SetDefault() override
-    {
-        *m_ptr = m_default;
-    }
+    void SetDefault() override { *m_ptr = m_default; }
 
     bool MatchesFile( const JSON_SETTINGS& aSettings ) const override
     {
@@ -294,13 +277,12 @@ private:
  * Like a normal param, but with custom getter and setter functions
  * @tparam ValueType is the value to store
  */
-template<typename ValueType>
+template <typename ValueType>
 class PARAM_LAMBDA : public PARAM_BASE
 {
 public:
-    PARAM_LAMBDA( const std::string& aJsonPath,  std::function<ValueType()> aGetter,
-                  std::function<void( ValueType )> aSetter, ValueType aDefault,
-                  bool aReadOnly = false ) :
+    PARAM_LAMBDA( const std::string& aJsonPath, std::function<ValueType()> aGetter,
+                  std::function<void( ValueType )> aSetter, ValueType aDefault, bool aReadOnly = false ) :
             PARAM_BASE( aJsonPath, aReadOnly ),
             m_default( std::move( aDefault ) ),
             m_getter( std::move( aGetter ) ),
@@ -340,15 +322,9 @@ public:
         }
     }
 
-    ValueType GetDefault() const
-    {
-        return m_default;
-    }
+    ValueType GetDefault() const { return m_default; }
 
-    void SetDefault() override
-    {
-        m_setter( m_default );
-    }
+    void SetDefault() override { m_setter( m_default ); }
 
     bool MatchesFile( const JSON_SETTINGS& aSettings ) const override
     {
@@ -405,12 +381,12 @@ extern template class APIVISIBLE PARAM_LAMBDA<std::string>;
  * with int or double as ValueType.
  * @tparam ValueType is the internal type: the file always stores a double.
  */
-template<typename ValueType>
-class PARAM_SCALED: public PARAM_BASE
+template <typename ValueType>
+class PARAM_SCALED : public PARAM_BASE
 {
 public:
-    PARAM_SCALED( const std::string& aJsonPath, ValueType* aPtr, ValueType aDefault,
-                  double aScale = 1.0, bool aReadOnly = false ) :
+    PARAM_SCALED( const std::string& aJsonPath, ValueType* aPtr, ValueType aDefault, double aScale = 1.0,
+                  bool aReadOnly = false ) :
             PARAM_BASE( aJsonPath, aReadOnly ),
             m_ptr( aPtr ),
             m_default( aDefault ),
@@ -419,10 +395,11 @@ public:
             m_use_minmax( false ),
             m_scale( aScale ),
             m_invScale( 1.0 / aScale )
-    { }
+    {
+    }
 
-    PARAM_SCALED( const std::string& aJsonPath, ValueType* aPtr, ValueType aDefault,
-                  ValueType aMin, ValueType aMax, double aScale = 1.0, bool aReadOnly = false ) :
+    PARAM_SCALED( const std::string& aJsonPath, ValueType* aPtr, ValueType aDefault, ValueType aMin, ValueType aMax,
+                  double aScale = 1.0, bool aReadOnly = false ) :
             PARAM_BASE( aJsonPath, aReadOnly ),
             m_ptr( aPtr ),
             m_default( aDefault ),
@@ -431,7 +408,8 @@ public:
             m_use_minmax( true ),
             m_scale( aScale ),
             m_invScale( 1.0 / aScale )
-    { }
+    {
+    }
 
     void Load( const JSON_SETTINGS& aSettings, bool aResetIfMissing = true ) const override
     {
@@ -456,20 +434,11 @@ public:
         *m_ptr = val;
     }
 
-    void Store( JSON_SETTINGS* aSettings) const override
-    {
-        aSettings->Set<double>( m_path, *m_ptr / m_invScale );
-    }
+    void Store( JSON_SETTINGS* aSettings ) const override { aSettings->Set<double>( m_path, *m_ptr / m_invScale ); }
 
-    ValueType GetDefault() const
-    {
-        return m_default;
-    }
+    ValueType GetDefault() const { return m_default; }
 
-    virtual void SetDefault() override
-    {
-        *m_ptr = m_default;
-    }
+    virtual void SetDefault() override { *m_ptr = m_default; }
 
     bool MatchesFile( const JSON_SETTINGS& aSettings ) const override
     {
@@ -489,25 +458,27 @@ private:
     double     m_invScale;
 };
 
-template<typename Type>
+template <typename Type>
 class PARAM_LIST : public PARAM_BASE
 {
 public:
-    PARAM_LIST( const std::string& aJsonPath, std::vector<Type>* aPtr,
-                std::initializer_list<Type> aDefault, bool aResetIfEmpty = false ) :
+    PARAM_LIST( const std::string& aJsonPath, std::vector<Type>* aPtr, std::initializer_list<Type> aDefault,
+                bool aResetIfEmpty = false ) :
             PARAM_BASE( aJsonPath, false ),
             m_ptr( aPtr ),
             m_default( aDefault ),
             m_resetIfEmpty( aResetIfEmpty )
-    { }
+    {
+    }
 
-    PARAM_LIST( const std::string& aJsonPath, std::vector<Type>* aPtr,
-                std::vector<Type> aDefault, bool aResetIfEmpty = false ) :
+    PARAM_LIST( const std::string& aJsonPath, std::vector<Type>* aPtr, std::vector<Type> aDefault,
+                bool aResetIfEmpty = false ) :
             PARAM_BASE( aJsonPath, false ),
             m_ptr( aPtr ),
             m_default( std::move( aDefault ) ),
             m_resetIfEmpty( aResetIfEmpty )
-    { }
+    {
+    }
 
     void Load( const JSON_SETTINGS& aSettings, bool aResetIfMissing = true ) const override
     {
@@ -545,10 +516,7 @@ public:
         aSettings->Set<nlohmann::json>( m_path, js );
     }
 
-    void SetDefault() override
-    {
-        *m_ptr = m_default;
-    }
+    void SetDefault() override { *m_ptr = m_default; }
 
     bool MatchesFile( const JSON_SETTINGS& aSettings ) const override
     {
@@ -601,23 +569,24 @@ extern template class APIVISIBLE PARAM_LIST<wxString>;
 #endif
 
 
-template<typename Type>
+template <typename Type>
 class PARAM_SET : public PARAM_BASE
 {
 public:
-    PARAM_SET( const std::string& aJsonPath, std::set<Type>* aPtr,
-               std::initializer_list<Type> aDefault, bool aReadOnly = false ) :
+    PARAM_SET( const std::string& aJsonPath, std::set<Type>* aPtr, std::initializer_list<Type> aDefault,
+               bool aReadOnly = false ) :
             PARAM_BASE( aJsonPath, aReadOnly ),
             m_ptr( aPtr ),
             m_default( aDefault )
-    { }
+    {
+    }
 
-    PARAM_SET( const std::string& aJsonPath, std::set<Type>* aPtr,
-               std::set<Type> aDefault, bool aReadOnly = false ) :
+    PARAM_SET( const std::string& aJsonPath, std::set<Type>* aPtr, std::set<Type> aDefault, bool aReadOnly = false ) :
             PARAM_BASE( aJsonPath, aReadOnly ),
             m_ptr( aPtr ),
             m_default( aDefault )
-    { }
+    {
+    }
 
     void Load( const JSON_SETTINGS& aSettings, bool aResetIfMissing = true ) const override
     {
@@ -640,7 +609,7 @@ public:
             *m_ptr = m_default;
     }
 
-    void Store( JSON_SETTINGS* aSettings) const override
+    void Store( JSON_SETTINGS* aSettings ) const override
     {
         nlohmann::json js = nlohmann::json::array();
 
@@ -651,10 +620,7 @@ public:
     }
 
 
-    void SetDefault() override
-    {
-        *m_ptr = m_default;
-    }
+    void SetDefault() override { *m_ptr = m_default; }
 
     bool MatchesFile( const JSON_SETTINGS& aSettings ) const override
     {
@@ -695,12 +661,13 @@ public:
     PARAM_PATH_LIST( const std::string& aJsonPath, std::vector<wxString>* aPtr,
                      std::initializer_list<wxString> aDefault ) :
             PARAM_LIST( aJsonPath, aPtr, aDefault )
-    { }
+    {
+    }
 
-    PARAM_PATH_LIST( const std::string& aJsonPath, std::vector<wxString>* aPtr,
-                     std::vector<wxString> aDefault ) :
+    PARAM_PATH_LIST( const std::string& aJsonPath, std::vector<wxString>* aPtr, std::vector<wxString> aDefault ) :
             PARAM_LIST( aJsonPath, aPtr, aDefault )
-    { }
+    {
+    }
 
     void Load( const JSON_SETTINGS& aSettings, bool aResetIfMissing = true ) const override
     {
@@ -713,7 +680,7 @@ public:
             ( *m_ptr )[i] = fromFileFormat( ( *m_ptr )[i] );
     }
 
-    void Store( JSON_SETTINGS* aSettings) const override;
+    void Store( JSON_SETTINGS* aSettings ) const override;
 
     bool MatchesFile( const JSON_SETTINGS& aSettings ) const override;
 
@@ -747,13 +714,12 @@ private:
  *
  * @tparam Value is the value type of the map
  */
-template<typename Value>
+template <typename Value>
 class PARAM_MAP : public PARAM_BASE
 {
 public:
     PARAM_MAP( const std::string& aJsonPath, std::map<std::string, Value>* aPtr,
-               std::initializer_list<std::pair<const std::string, Value>> aDefault,
-               bool aReadOnly = false ) :
+               std::initializer_list<std::pair<const std::string, Value>> aDefault, bool aReadOnly = false ) :
             PARAM_BASE( aJsonPath, aReadOnly ),
             m_ptr( aPtr ),
             m_default( aDefault )
@@ -780,7 +746,7 @@ public:
             *m_ptr = m_default;
     }
 
-    void Store( JSON_SETTINGS* aSettings) const override
+    void Store( JSON_SETTINGS* aSettings ) const override
     {
         nlohmann::json js( {} );
 
@@ -790,10 +756,7 @@ public:
         aSettings->Set<nlohmann::json>( m_path, js );
     }
 
-    virtual void SetDefault() override
-    {
-        *m_ptr = m_default;
-    }
+    virtual void SetDefault() override { *m_ptr = m_default; }
 
     bool MatchesFile( const JSON_SETTINGS& aSettings ) const override
     {
@@ -840,8 +803,8 @@ class KICOMMON_API PARAM_WXSTRING_MAP : public PARAM_BASE
 {
 public:
     PARAM_WXSTRING_MAP( const std::string& aJsonPath, std::map<wxString, wxString>* aPtr,
-                        std::initializer_list<std::pair<const wxString, wxString>> aDefault,
-                        bool aReadOnly = false, bool aArrayBehavior = false ) :
+                        std::initializer_list<std::pair<const wxString, wxString>> aDefault, bool aReadOnly = false,
+                        bool aArrayBehavior = false ) :
             PARAM_BASE( aJsonPath, aReadOnly ),
             m_ptr( aPtr ),
             m_default( aDefault )
@@ -851,12 +814,9 @@ public:
 
     void Load( const JSON_SETTINGS& aSettings, bool aResetIfMissing = true ) const override;
 
-    void Store( JSON_SETTINGS* aSettings) const override;
+    void Store( JSON_SETTINGS* aSettings ) const override;
 
-    virtual void SetDefault() override
-    {
-        *m_ptr = m_default;
-    }
+    virtual void SetDefault() override { *m_ptr = m_default; }
 
     bool MatchesFile( const JSON_SETTINGS& aSettings ) const override;
 

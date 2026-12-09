@@ -80,8 +80,8 @@ int BOARD_EDITOR_CONTROL::GenBOMFileFromBoard( const TOOL_EVENT& aEvent [[maybe_
 
     wxString pro_dir = wxPathOnly( m_frame->Prj().GetProjectFullName() );
 
-    wxFileDialog dlg( m_frame, _( "Save Bill of Materials" ), pro_dir, fn.GetFullName(),
-                      FILEEXT::CsvFileWildcard(), wxFD_SAVE | wxFD_OVERWRITE_PROMPT );
+    wxFileDialog dlg( m_frame, _( "Save Bill of Materials" ), pro_dir, fn.GetFullName(), FILEEXT::CsvFileWildcard(),
+                      wxFD_SAVE | wxFD_OVERWRITE_PROMPT );
 
     KIPLATFORM::UI::AllowNetworkFileSystems( &dlg );
 
@@ -146,17 +146,17 @@ int BOARD_EDITOR_CONTROL::GenBOMFileFromBoard( const TOOL_EVENT& aEvent [[maybe_
     for( BOM_ENTRY& curEntry : list )
     {
         std::sort( curEntry.m_Refs.begin(), curEntry.m_Refs.end(),
-                []( const wxString& lhs, const wxString& rhs )
-                {
-                    return StrNumCmp( lhs, rhs, CMP_T::IGNORE_CASE ) < 0;
-                } );
+                   []( const wxString& lhs, const wxString& rhs )
+                   {
+                       return StrNumCmp( lhs, rhs, CMP_T::IGNORE_CASE ) < 0;
+                   } );
     }
 
     std::sort( list.begin(), list.end(),
-            []( const BOM_ENTRY& lhs, const BOM_ENTRY& rhs )
-            {
-                return StrNumCmp( lhs.m_Refs[0], rhs.m_Refs[0], CMP_T::IGNORE_CASE ) < 0;
-            } );
+               []( const BOM_ENTRY& lhs, const BOM_ENTRY& rhs )
+               {
+                   return StrNumCmp( lhs.m_Refs[0], rhs.m_Refs[0], CMP_T::IGNORE_CASE ) < 0;
+               } );
 
     // Print list.
     int id = 1;

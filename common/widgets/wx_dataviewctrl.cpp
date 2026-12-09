@@ -198,8 +198,11 @@ bool WX_DATAVIEWCTRL::AssociateModel( wxDataViewModel* aModel )
     // Skip on failed association, else the notifier capturing this control would dangle.
     if( ret && aModel )
     {
-        m_ensureVisibleCanceller =
-                new WX_ENSURE_VISIBLE_CANCELLER( [this]() { CancelPendingEnsureVisible(); } );
+        m_ensureVisibleCanceller = new WX_ENSURE_VISIBLE_CANCELLER(
+                [this]()
+                {
+                    CancelPendingEnsureVisible();
+                } );
         aModel->AddNotifier( m_ensureVisibleCanceller );
     }
 

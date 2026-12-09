@@ -69,7 +69,7 @@ public:
         {
             // Save the dialog's position & size before hiding
             s_size = GetSize();
-            s_pos  = GetPosition();
+            s_pos = GetPosition();
 
             ret = wxPreviewFrame::Show( show );
         }
@@ -78,8 +78,8 @@ public:
     }
 
 private:
-    static wxPoint  s_pos;
-    static wxSize   s_size;
+    static wxPoint s_pos;
+    static wxSize  s_size;
 };
 
 
@@ -94,11 +94,10 @@ DIALOG_PRINT_GENERIC::DIALOG_PRINT_GENERIC( EDA_DRAW_FRAME* aParent, PRINTOUT_SE
     // Show m_panelPrinters only if there are printers to list:
     m_panelPrinters->Show( m_panelPrinters->HasPrintersAvailable() );
 
-    SetupStandardButtons( { { wxID_OK,     _( "Print" )         },
-                            { wxID_APPLY,  _( "Print Preview" ) },
-                            { wxID_CANCEL, _( "Close" )         } } );
+    SetupStandardButtons(
+            { { wxID_OK, _( "Print" ) }, { wxID_APPLY, _( "Print Preview" ) }, { wxID_CANCEL, _( "Close" ) } } );
 
-#if defined(__WXMAC__) or defined(__WXGTK__)
+#if defined( __WXMAC__ ) or defined( __WXGTK__ )
     // Preview does not work well on GTK or Mac,
     // but these platforms provide native print preview
     m_sdbSizer1Apply->Hide();
@@ -137,7 +136,8 @@ double DIALOG_PRINT_GENERIC::getScaleValue()
     }
     else if( m_scaleCustom->GetValue() )
     {
-        double scale = 1.0;;
+        double scale = 1.0;
+        ;
 
         if( !m_scaleCustomText->GetValue().ToDouble( &scale ) )
         {
@@ -151,14 +151,16 @@ double DIALOG_PRINT_GENERIC::getScaleValue()
             scale = MAX_SCALE;
             setScaleValue( scale );
             DisplayInfoMessage( nullptr, wxString::Format( _( "Warning: custom scale is too large.\n"
-                                                              "It will be clamped to %f." ), scale ) );
+                                                              "It will be clamped to %f." ),
+                                                           scale ) );
         }
         else if( scale < MIN_SCALE )
         {
             scale = MIN_SCALE;
             setScaleValue( scale );
             DisplayInfoMessage( nullptr, wxString::Format( _( "Warning: custom scale is too small.\n"
-                                                              "It will be clamped to %f." ), scale ) );
+                                                              "It will be clamped to %f." ),
+                                                           scale ) );
         }
 
         return scale;
@@ -173,7 +175,7 @@ void DIALOG_PRINT_GENERIC::setScaleValue( double aValue )
 {
     wxASSERT( aValue >= 0.0 );
 
-    if( aValue == 0.0 )     // fit to page
+    if( aValue == 0.0 ) // fit to page
     {
         m_scaleFit->SetValue( true );
     }
@@ -213,14 +215,14 @@ void DIALOG_PRINT_GENERIC::onPageSetup( wxCommandEvent& event [[maybe_unused]] )
     wxPageSetupDialog pageSetupDialog( this, s_pageSetupData );
     pageSetupDialog.ShowModal();
 
-    (*s_printData ) = pageSetupDialog.GetPageSetupDialogData().GetPrintData();
-    (*s_pageSetupData) = pageSetupDialog.GetPageSetupDialogData();
+    ( *s_printData ) = pageSetupDialog.GetPageSetupDialogData().GetPrintData();
+    ( *s_pageSetupData ) = pageSetupDialog.GetPageSetupDialogData();
 }
 
 
 void DIALOG_PRINT_GENERIC::onPrintPreview( wxCommandEvent& event [[maybe_unused]] )
 {
-    m_settings->m_pageCount = 0;    // it needs to be set by a derived dialog
+    m_settings->m_pageCount = 0; // it needs to be set by a derived dialog
     saveSettings();
 
     if( m_settings->m_pageCount == 0 )
@@ -237,7 +239,7 @@ void DIALOG_PRINT_GENERIC::onPrintPreview( wxCommandEvent& event [[maybe_unused]
     s_printData->SetPrinterName( selectedPrinterName );
 
     // Pass two printout objects: for preview, and possible printing.
-    wxString title = _( "Print Preview" );
+    wxString        title = _( "Print Preview" );
     wxPrintPreview* preview = new wxPrintPreview( createPrintout( title ), createPrintout( title ), s_printData );
 
     preview->SetZoom( 100 );
@@ -277,7 +279,7 @@ void DIALOG_PRINT_GENERIC::onPrintButtonClick( wxCommandEvent& event [[maybe_unu
         return;
     }
 
-    m_settings->m_pageCount = 0;    // it needs to be set by a derived dialog
+    m_settings->m_pageCount = 0; // it needs to be set by a derived dialog
     saveSettings();
 
     if( m_settings->m_pageCount == 0 )
@@ -297,7 +299,7 @@ void DIALOG_PRINT_GENERIC::onPrintButtonClick( wxCommandEvent& event [[maybe_unu
     printDialogData.SetMaxPage( m_settings->m_pageCount );
 
     wxPrinter printer( &printDialogData );
-    auto printout = std::unique_ptr<wxPrintout>( createPrintout( _( "Print" ) ) );
+    auto      printout = std::unique_ptr<wxPrintout>( createPrintout( _( "Print" ) ) );
 
     Pgm().m_Printing = true;
 
@@ -343,14 +345,14 @@ void DIALOG_PRINT_GENERIC::onSetCustomScale( wxCommandEvent& event [[maybe_unuse
 
 void DIALOG_PRINT_GENERIC::initPrintData()
 {
-    if( !s_printData )  // First print
+    if( !s_printData ) // First print
     {
         s_printData = new wxPrintData();
 
         if( !s_printData->Ok() )
             DisplayError( this, _( "An error occurred initializing the printer information." ) );
 
-        s_printData->SetQuality( wxPRINT_QUALITY_HIGH );      // Default resolution = HIGH;
+        s_printData->SetQuality( wxPRINT_QUALITY_HIGH ); // Default resolution = HIGH;
     }
 
     if( !s_pageSetupData )
@@ -378,4 +380,3 @@ void DIALOG_PRINT_GENERIC::initPrintData()
         *s_printData = s_pageSetupData->GetPrintData();
     }
 }
-

@@ -40,8 +40,7 @@ LIB_TABLE_GRID_TRICKS::LIB_TABLE_GRID_TRICKS( WX_GRID* aGrid ) :
 }
 
 
-LIB_TABLE_GRID_TRICKS::LIB_TABLE_GRID_TRICKS( WX_GRID* aGrid,
-        std::function<void( wxCommandEvent& )> aAddHandler ) :
+LIB_TABLE_GRID_TRICKS::LIB_TABLE_GRID_TRICKS( WX_GRID* aGrid, std::function<void( wxCommandEvent& )> aAddHandler ) :
         GRID_TRICKS( aGrid, aAddHandler )
 {
 }
@@ -61,8 +60,8 @@ void LIB_TABLE_GRID_TRICKS::onGridCellLeftClick( wxGridEvent& aEvent )
         LIBRARY_MANAGER_ADAPTER*   adapter = model->Adapter();
 
         wxString title = row.Type() == "Table"
-                                ? wxString::Format( _( "Error loading library table '%s'" ), row.Nickname() )
-                                : wxString::Format( _( "Error loading library '%s'" ), row.Nickname() );
+                                 ? wxString::Format( _( "Error loading library table '%s'" ), row.Nickname() )
+                                 : wxString::Format( _( "Error loading library '%s'" ), row.Nickname() );
 
         // The settings dialog reports load errors itself and is where they get fixed
         if( adapter->SupportsConfigurationDialog( row ) && !isGridReadOnly( m_grid ) )
@@ -183,7 +182,7 @@ void LIB_TABLE_GRID_TRICKS::showPopupMenu( wxMenu& menu, wxGridEvent& aEvent )
 
 void LIB_TABLE_GRID_TRICKS::doPopupSelection( wxCommandEvent& event )
 {
-    int menu_id = event.GetId();
+    int                        menu_id = event.GetId();
     LIB_TABLE_GRID_DATA_MODEL* model = static_cast<LIB_TABLE_GRID_DATA_MODEL*>( m_grid->GetTable() );
 
     if( menu_id == LIB_TABLE_GRID_TRICKS_OPTIONS_EDITOR )
@@ -191,7 +190,7 @@ void LIB_TABLE_GRID_TRICKS::doPopupSelection( wxCommandEvent& event )
         optionsEditor( m_grid->GetGridCursorRow() );
     }
     else if( menu_id == LIB_TABLE_GRID_TRICKS_ACTIVATE_SELECTED
-            || menu_id == LIB_TABLE_GRID_TRICKS_DEACTIVATE_SELECTED )
+             || menu_id == LIB_TABLE_GRID_TRICKS_DEACTIVATE_SELECTED )
     {
         bool selected_state = menu_id == LIB_TABLE_GRID_TRICKS_ACTIVATE_SELECTED;
 
@@ -201,8 +200,7 @@ void LIB_TABLE_GRID_TRICKS::doPopupSelection( wxCommandEvent& event )
         // Ensure the new state (on/off) of the widgets is immediately shown:
         m_grid->Refresh();
     }
-    else if( menu_id == LIB_TABLE_GRID_TRICKS_SET_VISIBLE
-            || menu_id == LIB_TABLE_GRID_TRICKS_UNSET_VISIBLE )
+    else if( menu_id == LIB_TABLE_GRID_TRICKS_SET_VISIBLE || menu_id == LIB_TABLE_GRID_TRICKS_UNSET_VISIBLE )
     {
         bool selected_state = menu_id == LIB_TABLE_GRID_TRICKS_SET_VISIBLE;
 
@@ -414,7 +412,7 @@ void LIB_TABLE_GRID_TRICKS::DeleteRowHandler( WX_GRID* aGrid )
     // Here, we collect rows selected by clicking on a row label, and rows that contain
     // previously-selected cells.
     // If no candidate, just delete the row with the grid cursor.
-    wxArrayInt selectedRows	= aGrid->GetSelectedRows();
+    wxArrayInt            selectedRows = aGrid->GetSelectedRows();
     wxGridCellCoordsArray cells = aGrid->GetSelectedCells();
     wxGridCellCoordsArray blockTopLeft = aGrid->GetSelectionBlockTopLeft();
     wxGridCellCoordsArray blockBotRight = aGrid->GetSelectionBlockBottomRight();
@@ -449,7 +447,7 @@ void LIB_TABLE_GRID_TRICKS::DeleteRowHandler( WX_GRID* aGrid )
     // at least on wxMSW 3.2
     aGrid->ClearSelection();
 
-    for( int ii = selectedRows.GetCount()-1; ii >= 0; ii-- )
+    for( int ii = selectedRows.GetCount() - 1; ii >= 0; ii-- )
     {
         int row = selectedRows[ii];
 
@@ -482,7 +480,7 @@ void LIB_TABLE_GRID_TRICKS::MoveUpHandler( WX_GRID* aGrid )
                 std::deque<LIBRARY_TABLE_ROW>& rows = model->Table().Rows();
 
                 auto current = rows.begin() + curRow;
-                auto prev    = rows.begin() + curRow - 1;
+                auto prev = rows.begin() + curRow - 1;
 
                 std::iter_swap( current, prev );
 
@@ -510,7 +508,7 @@ void LIB_TABLE_GRID_TRICKS::MoveDownHandler( WX_GRID* aGrid )
                 std::deque<LIBRARY_TABLE_ROW>& rows = model->Table().Rows();
 
                 auto current = rows.begin() + curRow;
-                auto next    = rows.begin() + curRow + 1;
+                auto next = rows.begin() + curRow + 1;
 
                 std::iter_swap( current, next );
 
@@ -532,7 +530,7 @@ bool LIB_TABLE_GRID_TRICKS::VerifyTable( WX_GRID* aGrid, bool aSupportsVisibilit
     for( int r = 0; r < model->GetNumberRows(); )
     {
         wxString nick = model->GetValue( r, COL_NICKNAME ).Trim( false ).Trim();
-        wxString uri  = model->GetValue( r, COL_URI ).Trim( false ).Trim();
+        wxString uri = model->GetValue( r, COL_URI ).Trim( false ).Trim();
         unsigned illegalCh = 0;
 
         if( !uri )
@@ -561,11 +559,11 @@ bool LIB_TABLE_GRID_TRICKS::VerifyTable( WX_GRID* aGrid, bool aSupportsVisibilit
 
             if( !aSupportsVisibilityColumn )
             {
-            // Make sure to not save an inappropriate hidden flag
+                // Make sure to not save an inappropriate hidden flag
                 model->SetValue( r, COL_VISIBLE, wxS( "1" ) );
             }
 
-            ++r;        // this row was OK.
+            ++r; // this row was OK.
         }
     }
 

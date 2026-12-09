@@ -76,8 +76,7 @@ public:
      *
      * @return true if successfully added.
      */
-    bool AddDesignBlockLibrary( const wxString& aDialogTitle, const wxString& aFilename,
-                                LIBRARY_TABLE_SCOPE aScope );
+    bool AddDesignBlockLibrary( const wxString& aDialogTitle, const wxString& aFilename, LIBRARY_TABLE_SCOPE aScope );
 
     bool DeleteDesignBlockLibrary( const wxString& aLibName, bool aConfirm );
 

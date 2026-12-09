@@ -24,7 +24,7 @@
 
 #include <geometry/shape_poly_set.h>
 #include <gal/color4d.h>
-#include <jobs/job_export_pcb_3d.h>     // For EXPORTER_STEP_PARAMS
+#include <jobs/job_export_pcb_3d.h> // For EXPORTER_STEP_PARAMS
 #include <layer_ids.h>
 #include <lset.h>
 #include <reporter.h>
@@ -71,23 +71,22 @@ private:
      * @param aEndLayer The backdrill end layer
      * @return true if the layer is within the span (inclusive)
      */
-    bool isLayerInBackdrillSpan( PCB_LAYER_ID aLayer, PCB_LAYER_ID aStartLayer,
-                                 PCB_LAYER_ID aEndLayer ) const;
+    bool isLayerInBackdrillSpan( PCB_LAYER_ID aLayer, PCB_LAYER_ID aStartLayer, PCB_LAYER_ID aEndLayer ) const;
 
     bool netFilterMatches( const wxString& netname ) const;
 
-    EXPORTER_STEP_PARAMS m_params;
+    EXPORTER_STEP_PARAMS               m_params;
     std::unique_ptr<FILENAME_RESOLVER> m_resolver;
 
 private:
-    REPORTER*       m_reporter;
+    REPORTER* m_reporter;
 
-    BOARD*          m_board;
+    BOARD*                          m_board;
     std::unique_ptr<STEP_PCB_MODEL> m_pcbModel;
 
     /// the name of the project (board short filename (no path, no ext)
     /// used to identify items in step file
-    wxString        m_pcbBaseName;
+    wxString m_pcbBaseName;
 
     // wxString key is netname
     std::map<PCB_LAYER_ID, std::map<wxString, SHAPE_POLY_SET>> m_poly_shapes;

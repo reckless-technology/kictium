@@ -57,9 +57,9 @@ const KIGFX::COLOR4D& highlightColor()
 /// back to an interactive UI that has no human at the keyboard.
 enum class AUTO_MODE
 {
-    NOT_SET,        // KICAD_MERGETOOL_AUTO env var absent — use the dialog
-    LOADED,         // env set, file valid, aOut populated
-    LOAD_FAILED     // env set but file missing / unparseable / malformed
+    NOT_SET,    // KICAD_MERGETOOL_AUTO env var absent — use the dialog
+    LOADED,     // env set, file valid, aOut populated
+    LOAD_FAILED // env set but file missing / unparseable / malformed
 };
 
 
@@ -78,19 +78,16 @@ AUTO_MODE loadAutoResolutionFile( std::map<wxString, KICAD_DIFF::ITEM_RES>& aOut
 
     if( !file.IsOpened() || !file.ReadAll( &contents, wxConvUTF8 ) )
     {
-        wxLogTrace( traceDiffMerge,
-                    wxT( "KICAD_MERGETOOL_AUTO points at unreadable path '%s'" ), path );
+        wxLogTrace( traceDiffMerge, wxT( "KICAD_MERGETOOL_AUTO points at unreadable path '%s'" ), path );
         return AUTO_MODE::LOAD_FAILED;
     }
 
-    KICAD_DIFF::AUTO_RESOLUTION_PARSE_RESULT parsed =
-            KICAD_DIFF::ParseAutoResolutionJson(
-                    std::string( contents.utf8_str().data(), contents.utf8_str().length() ) );
+    KICAD_DIFF::AUTO_RESOLUTION_PARSE_RESULT parsed = KICAD_DIFF::ParseAutoResolutionJson(
+            std::string( contents.utf8_str().data(), contents.utf8_str().length() ) );
 
     if( parsed.status != KICAD_DIFF::AUTO_RESOLUTION_STATUS::OK )
     {
-        wxLogTrace( traceDiffMerge,
-                    wxT( "KICAD_MERGETOOL_AUTO parse failed (status=%d, context=%s)" ),
+        wxLogTrace( traceDiffMerge, wxT( "KICAD_MERGETOOL_AUTO parse failed (status=%d, context=%s)" ),
                     static_cast<int>( parsed.status ), parsed.errorContext );
         return AUTO_MODE::LOAD_FAILED;
     }
@@ -102,8 +99,8 @@ AUTO_MODE loadAutoResolutionFile( std::map<wxString, KICAD_DIFF::ITEM_RES>& aOut
 } // namespace
 
 
-DIALOG_KICAD_MERGE_3WAY::CONFLICT_CONTEXT
-DIALOG_KICAD_MERGE_3WAY::LibraryContext( const std::set<wxString>& aNames, LIBRARY_ITEM_DRAWER aDraw )
+DIALOG_KICAD_MERGE_3WAY::CONFLICT_CONTEXT DIALOG_KICAD_MERGE_3WAY::LibraryContext( const std::set<wxString>& aNames,
+                                                                                   LIBRARY_ITEM_DRAWER       aDraw )
 {
     std::map<KIID_PATH, wxString> names;
 
@@ -141,8 +138,7 @@ bool DIALOG_KICAD_MERGE_3WAY::CanOpen( REPORTER& aReporter )
 }
 
 
-DIALOG_KICAD_MERGE_3WAY::DIALOG_KICAD_MERGE_3WAY( wxWindow* aParent,
-                                                  const KICAD_DIFF::MERGE_PLAN& aPlan,
+DIALOG_KICAD_MERGE_3WAY::DIALOG_KICAD_MERGE_3WAY( wxWindow* aParent, const KICAD_DIFF::MERGE_PLAN& aPlan,
                                                   CONFLICT_CONTEXT aContext ) :
         DIALOG_KICAD_MERGE_3WAY_BASE( aParent ),
         m_plan( aPlan ),
@@ -162,8 +158,7 @@ DIALOG_KICAD_MERGE_3WAY::DIALOG_KICAD_MERGE_3WAY( wxWindow* aParent,
         // Insert just above the text detail (which sits at index 1 after
         // the label). Keep the existing layout otherwise intact.
         const size_t insertAt = std::min<size_t>( 1, resolutionSizer->GetItemCount() );
-        resolutionSizer->Insert( insertAt, m_canvas,
-                                 wxSizerFlags( 1 ).Expand().Border( wxALL, 4 ) );
+        resolutionSizer->Insert( insertAt, m_canvas, wxSizerFlags( 1 ).Expand().Border( wxALL, 4 ) );
         m_panelResolution->Layout();
     }
 
@@ -210,35 +205,42 @@ DIALOG_KICAD_MERGE_3WAY::DIALOG_KICAD_MERGE_3WAY( wxWindow* aParent,
 
     switch( loadAutoResolutionFile( autoResolutions ) )
     {
-    case AUTO_MODE::NOT_SET:
-        break;
+    case AUTO_MODE::NOT_SET: break;
 
     case AUTO_MODE::LOAD_FAILED:
-        wxLogTrace( traceDiffMerge,
-                    wxT( "KICAD_MERGETOOL_AUTO load failed; closing dialog as cancelled" ) );
-        CallAfter( [this]() { EndModal( wxID_CANCEL ); } );
+        wxLogTrace( traceDiffMerge, wxT( "KICAD_MERGETOOL_AUTO load failed; closing dialog as cancelled" ) );
+        CallAfter(
+                [this]()
+                {
+                    EndModal( wxID_CANCEL );
+                } );
         break;
 
     case AUTO_MODE::LOADED:
     {
         KICAD_DIFF::APPLY_AUTO_RESOLUTIONS_RESULT applied =
-                KICAD_DIFF::ApplyAutoResolutions( m_plan, m_conflictActionIndex,
-                                                  autoResolutions );
+                KICAD_DIFF::ApplyAutoResolutions( m_plan, m_conflictActionIndex, autoResolutions );
 
         switch( applied.status )
         {
         case KICAD_DIFF::APPLY_AUTO_RESOLUTIONS_STATUS::PARTIAL:
-            wxLogTrace( traceDiffMerge,
-                        wxT( "KICAD_MERGETOOL_AUTO missing resolution for %s" ),
+            wxLogTrace( traceDiffMerge, wxT( "KICAD_MERGETOOL_AUTO missing resolution for %s" ),
                         applied.firstMissingId.AsString() );
-            CallAfter( [this]() { EndModal( wxID_CANCEL ); } );
+            CallAfter(
+                    [this]()
+                    {
+                        EndModal( wxID_CANCEL );
+                    } );
             break;
 
         case KICAD_DIFF::APPLY_AUTO_RESOLUTIONS_STATUS::COMPLETE:
         case KICAD_DIFF::APPLY_AUTO_RESOLUTIONS_STATUS::NO_CONFLICTS:
-            CallAfter( [this]() { EndModal( wxID_APPLY ); } );
-            wxLogTrace( traceDiffMerge,
-                        wxT( "KICAD_MERGETOOL_AUTO applied %zu auto-resolutions" ),
+            CallAfter(
+                    [this]()
+                    {
+                        EndModal( wxID_APPLY );
+                    } );
+            wxLogTrace( traceDiffMerge, wxT( "KICAD_MERGETOOL_AUTO applied %zu auto-resolutions" ),
                         applied.appliedCount );
             break;
         }
@@ -275,8 +277,7 @@ void DIALOG_KICAD_MERGE_3WAY::OnApply( wxCommandEvent& aEvent [[maybe_unused]] )
                                                   "Pick Ours, Theirs, or Ancestor for each one.",
                                                   stillUnresolved.size() ),
                                         stillUnresolved.size() ),
-                      _( "Resolve Merge Conflicts" ),
-                      wxOK | wxICON_INFORMATION, this );
+                      _( "Resolve Merge Conflicts" ), wxOK | wxICON_INFORMATION, this );
         return;
     }
 
@@ -293,13 +294,12 @@ void DIALOG_KICAD_MERGE_3WAY::OnConflictSelected( wxCommandEvent& aEvent [[maybe
 
 void DIALOG_KICAD_MERGE_3WAY::OnResolutionChanged( wxCommandEvent& aEvent [[maybe_unused]] )
 {
-    if( m_currentConflict < 0
-        || m_currentConflict >= static_cast<int>( m_conflictActionIndex.size() ) )
+    if( m_currentConflict < 0 || m_currentConflict >= static_cast<int>( m_conflictActionIndex.size() ) )
     {
         return;
     }
 
-    std::size_t              actionIdx = m_conflictActionIndex[m_currentConflict];
+    std::size_t                  actionIdx = m_conflictActionIndex[m_currentConflict];
     KICAD_DIFF::ITEM_RESOLUTION& action = m_plan.actions[actionIdx];
 
     if( m_radioOurs->GetValue() )
@@ -333,22 +333,22 @@ void DIALOG_KICAD_MERGE_3WAY::rebuildCanvas()
     if( !m_canvas )
         return;
 
-    KICAD_DIFF::DIFF_SCENE scene;
+    KICAD_DIFF::DIFF_SCENE            scene;
     const std::map<KIID_PATH, BOX2I>* primaryBBoxes = nullptr;
 
     switch( activeSide() )
     {
     case SIDE::OURS:
         scene.referenceGeometry = m_context.oursGeometry;
-        primaryBBoxes           = &m_context.oursBBoxes;
+        primaryBBoxes = &m_context.oursBBoxes;
         break;
     case SIDE::THEIRS:
         scene.referenceGeometry = m_context.theirsGeometry;
-        primaryBBoxes           = &m_context.theirsBBoxes;
+        primaryBBoxes = &m_context.theirsBBoxes;
         break;
     case SIDE::ANCESTOR:
         scene.referenceGeometry = m_context.ancestorGeometry;
-        primaryBBoxes           = &m_context.ancestorBBoxes;
+        primaryBBoxes = &m_context.ancestorBBoxes;
         break;
     }
 
@@ -356,26 +356,21 @@ void DIALOG_KICAD_MERGE_3WAY::rebuildCanvas()
 
     BOX2I conflictBBox;
 
-    if( m_currentConflict >= 0
-        && m_currentConflict < static_cast<int>( m_conflictActionIndex.size() ) )
+    if( m_currentConflict >= 0 && m_currentConflict < static_cast<int>( m_conflictActionIndex.size() ) )
     {
-        const KICAD_DIFF::ITEM_RESOLUTION& action =
-                m_plan.actions[m_conflictActionIndex[m_currentConflict]];
+        const KICAD_DIFF::ITEM_RESOLUTION& action = m_plan.actions[m_conflictActionIndex[m_currentConflict]];
 
-        const std::optional<BOX2I> resolved =
-                KICAD_DIFF::ResolveConflictBBox(
-                        action.id,
-                        primaryBBoxes ? *primaryBBoxes : emptyBBoxMap,
-                        m_context.oursBBoxes, m_context.theirsBBoxes,
-                        m_context.ancestorBBoxes );
+        const std::optional<BOX2I> resolved = KICAD_DIFF::ResolveConflictBBox(
+                action.id, primaryBBoxes ? *primaryBBoxes : emptyBBoxMap, m_context.oursBBoxes, m_context.theirsBBoxes,
+                m_context.ancestorBBoxes );
 
         if( resolved.has_value() )
         {
             conflictBBox = *resolved;
 
             KICAD_DIFF::SCENE_SHAPE shape;
-            shape.bbox     = conflictBBox;
-            shape.color    = highlightColor();
+            shape.bbox = conflictBBox;
+            shape.color = highlightColor();
             shape.changeId = action.id;
             scene.conflictShapes.push_back( shape );
         }
@@ -431,8 +426,7 @@ void DIALOG_KICAD_MERGE_3WAY::buildList()
     m_conflictActionIndex.clear();
     m_hasMergedEdit.clear();
 
-    for( const KICAD_DIFF::CONFLICT_LIST_ENTRY& entry
-                : KICAD_DIFF::BuildConflictList( m_plan ) )
+    for( const KICAD_DIFF::CONFLICT_LIST_ENTRY& entry : KICAD_DIFF::BuildConflictList( m_plan ) )
     {
         m_listConflicts->Append( describe( entry.id, entry.label ) );
         m_conflictActionIndex.push_back( entry.actionIndex );
@@ -452,7 +446,7 @@ void DIALOG_KICAD_MERGE_3WAY::showConflict( int aIndex )
         return;
     }
 
-    std::size_t actionIdx = m_conflictActionIndex[aIndex];
+    std::size_t                        actionIdx = m_conflictActionIndex[aIndex];
     const KICAD_DIFF::ITEM_RESOLUTION& action = m_plan.actions[actionIdx];
 
     const bool offersMerge = m_hasMergedEdit[aIndex];

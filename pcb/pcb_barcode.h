@@ -109,7 +109,7 @@ public:
      * Get the position (center) of the barcode in internal units.
      */
     VECTOR2I GetPosition() const override;
-    void SetPosition( const VECTOR2I& aPos ) override;
+    void     SetPosition( const VECTOR2I& aPos ) override;
 
     /**
      * Change the height of the human-readable text displayed below the barcode.
@@ -118,7 +118,7 @@ public:
      */
     void SetTextSize( int aTextSize );
 
-    int  GetTextSize() const;
+    int GetTextSize() const;
 
     /**
      * Set the drawing layer for the barcode and its text.
@@ -146,7 +146,7 @@ public:
      * Get the barcode margin (in internal units).
      */
     const VECTOR2I& GetMargin() const { return m_margin; }
-    void SetMargin( const VECTOR2I& aMargin ) { m_margin = aMargin; }
+    void            SetMargin( const VECTOR2I& aMargin ) { m_margin = aMargin; }
 
     /**
      * Access the underlying polygonal representation generated for the barcode.
@@ -190,21 +190,20 @@ public:
      * @param aErrorLoc whether approximation error should be placed outside or inside the polygon.
      * @param ignoreLineWidth unused.
      */
-    void TransformShapeToPolygon( SHAPE_POLY_SET& aBuffer, PCB_LAYER_ID aLayer, int aClearance,
-                                  int aMaxError, ERROR_LOC aErrorLoc = ERROR_INSIDE,
-                                  bool ignoreLineWidth = false ) const override;
+    void TransformShapeToPolygon( SHAPE_POLY_SET& aBuffer, PCB_LAYER_ID aLayer, int aClearance, int aMaxError,
+                                  ERROR_LOC aErrorLoc = ERROR_INSIDE, bool ignoreLineWidth = false ) const override;
 
 
     /// @copydoc BOARD_ITEM::GetEffectiveShape
-    std::shared_ptr<SHAPE> GetEffectiveShape( PCB_LAYER_ID aLayer = UNDEFINED_LAYER,
-                                              FLASHING aFlash = FLASHING::DEFAULT,
+    std::shared_ptr<SHAPE> GetEffectiveShape( PCB_LAYER_ID     aLayer = UNDEFINED_LAYER,
+                                              FLASHING         aFlash = FLASHING::DEFAULT,
                                               DRC_CONSTRAINT_T aUsage = NULL_CONSTRAINT ) const override;
 
     /**
      * Add two rectangular polygons separately bounding the barcode's symbol and the barcode's text.
      */
-    void GetBoundingHull( SHAPE_POLY_SET& aBuffer, PCB_LAYER_ID aLayer, int aClearance,
-                          int aMaxError, ERROR_LOC aErrorLoc = ERROR_INSIDE ) const;
+    void GetBoundingHull( SHAPE_POLY_SET& aBuffer, PCB_LAYER_ID aLayer, int aClearance, int aMaxError,
+                          ERROR_LOC aErrorLoc = ERROR_INSIDE ) const;
 
     /**
      * Generate the internal polygon representation for the current barcode text, kind and error correction.
@@ -373,14 +372,12 @@ public:
      * Returns the type of the barcode (QR, CODE_39, etc.).
      */
     BARCODE_T GetKind() const { return m_kind; }
-    void SetKind( BARCODE_T aKind );
-    void SetBarcodeKind( BARCODE_T aKind ); // Includes re-compute
+    void      SetKind( BARCODE_T aKind );
+    void      SetBarcodeKind( BARCODE_T aKind ); // Includes re-compute
 
     bool KeepSquare() const
     {
-        return m_kind == BARCODE_T::QR_CODE
-                || m_kind == BARCODE_T::MICRO_QR_CODE
-                || m_kind == BARCODE_T::DATA_MATRIX;
+        return m_kind == BARCODE_T::QR_CODE || m_kind == BARCODE_T::MICRO_QR_CODE || m_kind == BARCODE_T::DATA_MATRIX;
     }
 
     /**
@@ -388,12 +385,20 @@ public:
      *
      * @param aErrorCorrection error correction enum value.
      */
-    void SetErrorCorrection( BARCODE_ECC_T aErrorCorrection );
+    void          SetErrorCorrection( BARCODE_ECC_T aErrorCorrection );
     BARCODE_ECC_T GetErrorCorrection() const { return m_errorCorrection; }
-    void SetBarcodeErrorCorrection( BARCODE_ECC_T aErrorCorrection );  // Includes re-compute
+    void          SetBarcodeErrorCorrection( BARCODE_ECC_T aErrorCorrection ); // Includes re-compute
 
-    void SetBarcodeText( const wxString& aText ) { SetText( aText ); AssembleBarcode(); }
-    void SetShowText( bool aShow ) { m_text.SetVisible( aShow ); AssembleBarcode(); }
+    void SetBarcodeText( const wxString& aText )
+    {
+        SetText( aText );
+        AssembleBarcode();
+    }
+    void SetShowText( bool aShow )
+    {
+        m_text.SetVisible( aShow );
+        AssembleBarcode();
+    }
     bool GetShowText() const { return m_text.IsVisible(); }
 
     void SetBarcodeWidth( int aWidth );
@@ -401,7 +406,7 @@ public:
 
     EDA_ANGLE GetAngle() const;
     double    GetOrientation() const { return GetAngle().AsDegrees(); }
-    void   SetOrientation( double aDegrees )
+    void      SetOrientation( double aDegrees )
     {
         EDA_ANGLE newAngle = EDA_ANGLE( aDegrees, DEGREES_T ).Normalized();
         EDA_ANGLE oldAngle = GetAngle();
@@ -412,8 +417,8 @@ public:
         }
     }
 
-    int  GetMarginX() const { return m_margin.x; }
-    int  GetMarginY() const { return m_margin.y; }
+    int GetMarginX() const { return m_margin.x; }
+    int GetMarginY() const { return m_margin.y; }
 
     void SetMarginX( int aX )
     {
@@ -443,10 +448,10 @@ public:
     }
 
 private:
-    int             m_width;      ///< Barcode width
-    int             m_height;     ///< Barcode height
-    VECTOR2I        m_libPos;     ///< Position, FP-relative when in a footprint, board absolute otherwise.
-    VECTOR2I        m_margin;     ///< Margin around the barcode (only valid for knockout)
+    int             m_width;  ///< Barcode width
+    int             m_height; ///< Barcode height
+    VECTOR2I        m_libPos; ///< Position, FP-relative when in a footprint, board absolute otherwise.
+    VECTOR2I        m_margin; ///< Margin around the barcode (only valid for knockout)
     PCB_TEXT        m_text;
     BARCODE_T       m_kind;
     EDA_ORIENTATION m_libAngle;        ///< Angle, FP-relative when in a footprint, board absolute otherwise.

@@ -42,10 +42,7 @@ struct KICOMMON_API REMOTE_PROVIDER_ENTRY
 
 struct KICOMMON_API REMOTE_PROVIDER_SETTINGS
 {
-    REMOTE_PROVIDER_SETTINGS()
-    {
-        ResetToDefaults();
-    }
+    REMOTE_PROVIDER_SETTINGS() { ResetToDefaults(); }
 
     std::vector<REMOTE_PROVIDER_ENTRY> providers;
     wxString                           last_used_provider_id;
@@ -59,11 +56,11 @@ struct KICOMMON_API REMOTE_PROVIDER_SETTINGS
     static wxString DefaultLibraryPrefix();
     static wxString CreateProviderId( const wxString& aMetadataUrl );
 
-    REMOTE_PROVIDER_ENTRY* FindProviderById( const wxString& aProviderId );
+    REMOTE_PROVIDER_ENTRY*       FindProviderById( const wxString& aProviderId );
     const REMOTE_PROVIDER_ENTRY* FindProviderById( const wxString& aProviderId ) const;
-    REMOTE_PROVIDER_ENTRY* FindProviderByMetadataUrl( const wxString& aMetadataUrl );
+    REMOTE_PROVIDER_ENTRY*       FindProviderByMetadataUrl( const wxString& aMetadataUrl );
     const REMOTE_PROVIDER_ENTRY* FindProviderByMetadataUrl( const wxString& aMetadataUrl ) const;
-    REMOTE_PROVIDER_ENTRY& UpsertProvider( const wxString& aMetadataUrl );
+    REMOTE_PROVIDER_ENTRY&       UpsertProvider( const wxString& aMetadataUrl );
 };
 
 

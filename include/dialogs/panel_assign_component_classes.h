@@ -48,8 +48,7 @@ class PANEL_ASSIGN_COMPONENT_CLASSES : public PANEL_ASSIGN_COMPONENT_CLASSES_BAS
 {
 public:
     PANEL_ASSIGN_COMPONENT_CLASSES( wxWindow* aParentWindow, PCB_EDIT_FRAME* aFrame,
-                                    std::shared_ptr<COMPONENT_CLASS_SETTINGS> aSettings,
-                                    DIALOG_SHIM*                              aDlg );
+                                    std::shared_ptr<COMPONENT_CLASS_SETTINGS> aSettings, DIALOG_SHIM* aDlg );
 
     ~PANEL_ASSIGN_COMPONENT_CLASSES() override;
 
@@ -129,19 +128,18 @@ private:
 class CONDITION_DATA
 {
 public:
-    CONDITION_DATA( const COMPONENT_CLASS_ASSIGNMENT_DATA::CONDITION_TYPE aCondition,
-                    wxTextEntry* aPrimary, wxTextEntry* aSecondary = nullptr ) :
-            m_conditionType( aCondition ), m_primaryCtrl( aPrimary ), m_secondaryCtrl( aSecondary )
+    CONDITION_DATA( const COMPONENT_CLASS_ASSIGNMENT_DATA::CONDITION_TYPE aCondition, wxTextEntry* aPrimary,
+                    wxTextEntry* aSecondary = nullptr ) :
+            m_conditionType( aCondition ),
+            m_primaryCtrl( aPrimary ),
+            m_secondaryCtrl( aSecondary )
     {
     }
 
     virtual ~CONDITION_DATA() {};
 
     /// Gets the type of condition (e.g. Reference, Side) this data represents
-    virtual COMPONENT_CLASS_ASSIGNMENT_DATA::CONDITION_TYPE GetConditionType() const
-    {
-        return m_conditionType;
-    }
+    virtual COMPONENT_CLASS_ASSIGNMENT_DATA::CONDITION_TYPE GetConditionType() const { return m_conditionType; }
 
     /// Gets the primary data member for the condition (e.g. Reference, Side)
     virtual wxString GetPrimaryField() const;
@@ -192,9 +190,8 @@ public:
         ID_CUSTOM
     };
 
-    PANEL_COMPONENT_CLASS_ASSIGNMENT( wxWindow*                       aParent,
-                                      PANEL_ASSIGN_COMPONENT_CLASSES* aPanelParent,
-                                      DIALOG_SHIM*                    aDlg );
+    PANEL_COMPONENT_CLASS_ASSIGNMENT( wxWindow* aParent, PANEL_ASSIGN_COMPONENT_CLASSES* aPanelParent,
+                                      DIALOG_SHIM* aDlg );
     ~PANEL_COMPONENT_CLASS_ASSIGNMENT();
 
     /// Deletes this component class assignment rule
@@ -222,8 +219,7 @@ public:
     const wxString GetComponentClass() const;
 
     /// Sets the boolean operator applied to all assignment conditions
-    void
-    SetConditionsOperator( COMPONENT_CLASS_ASSIGNMENT_DATA::CONDITIONS_OPERATOR aCondition ) const;
+    void SetConditionsOperator( COMPONENT_CLASS_ASSIGNMENT_DATA::CONDITIONS_OPERATOR aCondition ) const;
 
     /// Gets the boolean operator applied to all assignment conditions
     COMPONENT_CLASS_ASSIGNMENT_DATA::CONDITIONS_OPERATOR GetConditionsOperator() const;
@@ -258,9 +254,8 @@ protected:
 /**
  * Configures matching based on footprint reference
  */
-class PANEL_COMPONENT_CLASS_CONDITION_REFERENCE
-        : public PANEL_COMPONENT_CLASS_CONDITION_REFERENCE_BASE,
-          public CONDITION_DATA
+class PANEL_COMPONENT_CLASS_CONDITION_REFERENCE : public PANEL_COMPONENT_CLASS_CONDITION_REFERENCE_BASE,
+                                                  public CONDITION_DATA
 {
 public:
     /// IDs for match type popup menu
@@ -294,9 +289,8 @@ protected:
 /**
  * Configures matching based on footprint library identifier
  */
-class PANEL_COMPONENT_CLASS_CONDITION_FOOTPRINT
-        : public PANEL_COMPONENT_CLASS_CONDITION_FOOTPRINT_BASE,
-          public CONDITION_DATA
+class PANEL_COMPONENT_CLASS_CONDITION_FOOTPRINT : public PANEL_COMPONENT_CLASS_CONDITION_FOOTPRINT_BASE,
+                                                  public CONDITION_DATA
 {
 public:
     explicit PANEL_COMPONENT_CLASS_CONDITION_FOOTPRINT( wxWindow* aParent, DIALOG_SHIM* aDlg );
@@ -306,7 +300,7 @@ public:
 
 protected:
     PANEL_COMPONENT_CLASS_ASSIGNMENT* m_panelParent;
-    DIALOG_SHIM* m_dlg;
+    DIALOG_SHIM*                      m_dlg;
 };
 
 
@@ -319,8 +313,7 @@ protected:
 /**
  * Configures matching based on which side of the board a footprint is on
  */
-class PANEL_COMPONENT_CLASS_CONDITION_SIDE : public PANEL_COMPONENT_CLASS_CONDITION_SIDE_BASE,
-                                             public CONDITION_DATA
+class PANEL_COMPONENT_CLASS_CONDITION_SIDE : public PANEL_COMPONENT_CLASS_CONDITION_SIDE_BASE, public CONDITION_DATA
 {
 public:
     explicit PANEL_COMPONENT_CLASS_CONDITION_SIDE( wxWindow* aParent );
@@ -341,9 +334,8 @@ protected:
 /**
  * Configures matching based on footprint rotation
  */
-class PANEL_COMPONENT_CLASS_CONDITION_ROTATION
-        : public PANEL_COMPONENT_CLASS_CONDITION_ROTATION_BASE,
-          public CONDITION_DATA
+class PANEL_COMPONENT_CLASS_CONDITION_ROTATION : public PANEL_COMPONENT_CLASS_CONDITION_ROTATION_BASE,
+                                                 public CONDITION_DATA
 {
 public:
     explicit PANEL_COMPONENT_CLASS_CONDITION_ROTATION( wxWindow* aParent );
@@ -364,8 +356,7 @@ protected:
 /**
  * Configures matching based on footprint field contents
  */
-class PANEL_COMPONENT_CLASS_CONDITION_FIELD : public PANEL_COMPONENT_CLASS_CONDITION_FIELD_BASE,
-                                              public CONDITION_DATA
+class PANEL_COMPONENT_CLASS_CONDITION_FIELD : public PANEL_COMPONENT_CLASS_CONDITION_FIELD_BASE, public CONDITION_DATA
 {
 public:
     explicit PANEL_COMPONENT_CLASS_CONDITION_FIELD( wxWindow* aParent );
@@ -388,8 +379,7 @@ protected:
 /**
  * Configures matching based on a custom DRC expression
  */
-class PANEL_COMPONENT_CLASS_CONDITION_CUSTOM : public PANEL_COMPONENT_CLASS_CONDITION_CUSTOM_BASE,
-                                               public CONDITION_DATA
+class PANEL_COMPONENT_CLASS_CONDITION_CUSTOM : public PANEL_COMPONENT_CLASS_CONDITION_CUSTOM_BASE, public CONDITION_DATA
 {
 public:
     explicit PANEL_COMPONENT_CLASS_CONDITION_CUSTOM( wxWindow* aParent );
@@ -410,8 +400,7 @@ protected:
 /**
  * Configures matching based on a custom DRC expression
  */
-class PANEL_COMPONENT_CLASS_CONDITION_SHEET : public PANEL_COMPONENT_CLASS_CONDITION_SHEET_BASE,
-                                              public CONDITION_DATA
+class PANEL_COMPONENT_CLASS_CONDITION_SHEET : public PANEL_COMPONENT_CLASS_CONDITION_SHEET_BASE, public CONDITION_DATA
 {
 public:
     explicit PANEL_COMPONENT_CLASS_CONDITION_SHEET( wxWindow* aParent );

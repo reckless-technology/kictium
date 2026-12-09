@@ -28,7 +28,8 @@
 #include "plugins/3dapi/ifsg_all.h"
 
 
-WRL1MATERIAL::WRL1MATERIAL( NAMEREGISTER* aDictionary ) : WRL1NODE( aDictionary )
+WRL1MATERIAL::WRL1MATERIAL( NAMEREGISTER* aDictionary ) :
+        WRL1NODE( aDictionary )
 {
     colors[0] = nullptr;
     colors[1] = nullptr;
@@ -37,7 +38,7 @@ WRL1MATERIAL::WRL1MATERIAL( NAMEREGISTER* aDictionary ) : WRL1NODE( aDictionary 
 
 
 WRL1MATERIAL::WRL1MATERIAL( NAMEREGISTER* aDictionary, WRL1NODE* aParent ) :
-    WRL1NODE( aDictionary )
+        WRL1NODE( aDictionary )
 {
     colors[0] = nullptr;
     colors[1] = nullptr;
@@ -89,8 +90,9 @@ bool WRL1MATERIAL::Read( WRLPROC& proc, WRL1BASE* aTopNode )
 
     if( proc.eof() )
     {
-        wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                          " * [INFO] bad file format; unexpected eof %s." ),
+        wxLogTrace( traceVrmlPlugin,
+                    wxT( "%s:%s:%d\n"
+                         " * [INFO] bad file format; unexpected eof %s." ),
                     __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition() );
 
         return false;
@@ -119,8 +121,9 @@ bool WRL1MATERIAL::Read( WRLPROC& proc, WRL1BASE* aTopNode )
 
         if( !proc.ReadName( glob ) )
         {
-            wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                              "%s" ),
+            wxLogTrace( traceVrmlPlugin,
+                        wxT( "%s:%s:%d\n"
+                             "%s" ),
                         __FILE__, __FUNCTION__, __LINE__, proc.GetError() );
 
             return false;
@@ -143,8 +146,8 @@ bool WRL1MATERIAL::Read( WRLPROC& proc, WRL1BASE* aTopNode )
                                  " * [INFO] invalid specularColor %s\n"
                                  " * [INFO] file: '%s'\n"
                                  "%s" ),
-                            __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(),
-                            proc.GetFileName(), proc.GetError() );
+                            __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(), proc.GetFileName(),
+                            proc.GetError() );
 
                 return false;
             }
@@ -153,12 +156,13 @@ bool WRL1MATERIAL::Read( WRLPROC& proc, WRL1BASE* aTopNode )
         {
             if( !proc.ReadMFVec3f( diffuseColor ) )
             {
-                wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                                  " * [INFO] invalid diffuseColor %s\n"
-                                                  " * [INFO] file: '%s'\n"
-                                                  " * [INFO] error: '%s'." ),
-                            __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(),
-                            proc.GetFileName(), proc.GetError() );
+                wxLogTrace( traceVrmlPlugin,
+                            wxT( "%s:%s:%d\n"
+                                 " * [INFO] invalid diffuseColor %s\n"
+                                 " * [INFO] file: '%s'\n"
+                                 " * [INFO] error: '%s'." ),
+                            __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(), proc.GetFileName(),
+                            proc.GetError() );
 
                 return false;
             }
@@ -167,12 +171,13 @@ bool WRL1MATERIAL::Read( WRLPROC& proc, WRL1BASE* aTopNode )
         {
             if( !proc.ReadMFVec3f( emissiveColor ) )
             {
-                wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                                  " * [INFO] invalid emissiveColor %s\n"
-                                                  " * [INFO] file: '%s'\n"
-                                                  "%s" ),
-                            __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(),
-                            proc.GetFileName(), proc.GetError() );
+                wxLogTrace( traceVrmlPlugin,
+                            wxT( "%s:%s:%d\n"
+                                 " * [INFO] invalid emissiveColor %s\n"
+                                 " * [INFO] file: '%s'\n"
+                                 "%s" ),
+                            __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(), proc.GetFileName(),
+                            proc.GetError() );
 
                 return false;
             }
@@ -186,8 +191,7 @@ bool WRL1MATERIAL::Read( WRLPROC& proc, WRL1BASE* aTopNode )
                                  " * [INFO] invalid shininess %s\n"
                                  " * [INFO] file: '%s'\n"
                                  " * [INFO] error: '%s'." ),
-                            __FILE__, __FUNCTION__, __LINE__, proc.GetFileName(),
-                            proc.GetFileName(), proc.GetError() );
+                            __FILE__, __FUNCTION__, __LINE__, proc.GetFileName(), proc.GetFileName(), proc.GetError() );
 
                 return false;
             }
@@ -201,8 +205,8 @@ bool WRL1MATERIAL::Read( WRLPROC& proc, WRL1BASE* aTopNode )
                                  " * [INFO] invalid transparency %s\n"
                                  " * [INFO] file: '%s'\n"
                                  " * [INFO] error: '%s'." ),
-                            __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(),
-                            proc.GetFileName(), proc.GetError() );
+                            __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(), proc.GetFileName(),
+                            proc.GetError() );
 
                 return false;
             }
@@ -216,23 +220,23 @@ bool WRL1MATERIAL::Read( WRLPROC& proc, WRL1BASE* aTopNode )
                                  " * [INFO] invalid ambientColor %s\n"
                                  " * [INFO] file: '%s'\n"
                                  " * [INFO] error: '%s'." ),
-                            __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(),
-                            proc.GetFileName(), proc.GetError() );
+                            __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(), proc.GetFileName(),
+                            proc.GetError() );
 
                 return false;
             }
         }
         else
         {
-            wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                              "* [INFO] bad Material %s.\n"
-                                              "* [INFO] file: '%s'." ),
-                        __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(),
-                        proc.GetFileName() );
+            wxLogTrace( traceVrmlPlugin,
+                        wxT( "%s:%s:%d\n"
+                             "* [INFO] bad Material %s.\n"
+                             "* [INFO] file: '%s'." ),
+                        __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(), proc.GetFileName() );
 
             return false;
         }
-    }   // while( true ) -- reading contents of Material{}
+    } // while( true ) -- reading contents of Material{}
 
     return true;
 }
@@ -256,8 +260,8 @@ SGNODE* WRL1MATERIAL::GetAppearance( int aIndex )
     if( aIndex != 0 && aIndex != 1 )
         aIndex = 0;
 
-    if( nullptr != colors[ aIndex ] )
-        return colors[ aIndex ];
+    if( nullptr != colors[aIndex] )
+        return colors[aIndex];
 
     IFSG_APPEARANCE app( true );
 
@@ -279,7 +283,7 @@ SGNODE* WRL1MATERIAL::GetAppearance( int aIndex )
     checkRange( val );
     app.SetShininess( val );
 
-    if( aIndex ==0 || ambientColor.empty() )
+    if( aIndex == 0 || ambientColor.empty() )
     {
         red = 0.2f;
         green = 0.2f;
@@ -315,7 +319,7 @@ SGNODE* WRL1MATERIAL::GetAppearance( int aIndex )
     checkRange( blue );
     app.SetDiffuse( red, green, blue );
 
-    if( aIndex > (int)emissiveColor.size() )
+    if( aIndex > (int) emissiveColor.size() )
     {
         red = 0.0;
         green = 0.0;
@@ -333,7 +337,7 @@ SGNODE* WRL1MATERIAL::GetAppearance( int aIndex )
     checkRange( blue );
     app.SetEmissive( red, green, blue );
 
-    if( aIndex > (int)specularColor.size() )
+    if( aIndex > (int) specularColor.size() )
     {
         red = 0.0;
         green = 0.0;
@@ -370,13 +374,13 @@ void WRL1MATERIAL::GetColor( SGCOLOR* aColor, int aIndex )
     // models.
 
     WRLVEC3F rgb;
-    float dRed, dBlue, dGreen;
-    float eRed, eBlue, eGreen;
-    float aRed, aBlue, aGreen;
-    float sRed, sBlue, sGreen;
-    float shiny;
+    float    dRed, dBlue, dGreen;
+    float    eRed, eBlue, eGreen;
+    float    aRed, aBlue, aGreen;
+    float    sRed, sBlue, sGreen;
+    float    shiny;
 
-    if( aIndex < 0 || ( aIndex >= (int)diffuseColor.size() ) )
+    if( aIndex < 0 || ( aIndex >= (int) diffuseColor.size() ) )
     {
         if( !diffuseColor.empty() )
         {
@@ -400,7 +404,7 @@ void WRL1MATERIAL::GetColor( SGCOLOR* aColor, int aIndex )
         dBlue = rgb.z;
     }
 
-    if( aIndex < 0 || ( aIndex >= (int)emissiveColor.size() ) )
+    if( aIndex < 0 || ( aIndex >= (int) emissiveColor.size() ) )
     {
         if( !emissiveColor.empty() )
         {
@@ -424,7 +428,7 @@ void WRL1MATERIAL::GetColor( SGCOLOR* aColor, int aIndex )
         eBlue = rgb.z;
     }
 
-    if( aIndex < 0 || ( aIndex >= (int)ambientColor.size() ) )
+    if( aIndex < 0 || ( aIndex >= (int) ambientColor.size() ) )
     {
         if( !ambientColor.empty() )
         {
@@ -448,7 +452,7 @@ void WRL1MATERIAL::GetColor( SGCOLOR* aColor, int aIndex )
         aBlue = rgb.z;
     }
 
-    if( aIndex < 0 || ( aIndex >= (int)specularColor.size() ) )
+    if( aIndex < 0 || ( aIndex >= (int) specularColor.size() ) )
     {
         if( !specularColor.empty() )
         {
@@ -472,7 +476,7 @@ void WRL1MATERIAL::GetColor( SGCOLOR* aColor, int aIndex )
         sBlue = rgb.z;
     }
 
-    if( aIndex < 0 || ( aIndex >= (int)shininess.size() ) )
+    if( aIndex < 0 || ( aIndex >= (int) shininess.size() ) )
     {
         if( !shininess.empty() )
             shiny = shininess.back();
@@ -516,9 +520,9 @@ void WRL1MATERIAL::GetColor( SGCOLOR* aColor, int aIndex )
 
     float red, green, blue;
 
-    red = (eRed + aRed + dRed + sRed * shiny) / n;
-    green = (eGreen + aGreen + dGreen + sGreen * shiny) / n;
-    blue = (eBlue + aBlue + dBlue + sBlue * shiny) / n;
+    red = ( eRed + aRed + dRed + sRed * shiny ) / n;
+    green = ( eGreen + aGreen + dGreen + sGreen * shiny ) / n;
+    blue = ( eBlue + aBlue + dBlue + sBlue * shiny ) / n;
     checkRange( red );
     checkRange( green );
     checkRange( blue );

@@ -27,15 +27,17 @@
 class API_HANDLER_SCH_LIBRARIES : public API_HANDLER_LIBRARIES
 {
 public:
-    API_HANDLER_SCH_LIBRARIES() : API_HANDLER_LIBRARIES( LIBRARY_TABLE_TYPE::SYMBOL ) {}
+    API_HANDLER_SCH_LIBRARIES() :
+            API_HANDLER_LIBRARIES( LIBRARY_TABLE_TYPE::SYMBOL )
+    {
+    }
 
 protected:
     LIBRARY_MANAGER_ADAPTER* adapterForProject( PROJECT& aProject ) const override;
 
     bool packLibraryItem( const LIB_ID& aId, google::protobuf::Any& aOutput ) const override;
 
-    std::vector<wxString> getItemNames( LIBRARY_MANAGER_ADAPTER& aAdapter,
-                                        const wxString& aNickname ) const override;
+    std::vector<wxString> getItemNames( LIBRARY_MANAGER_ADAPTER& aAdapter, const wxString& aNickname ) const override;
 };
 
 #endif //KICAD_API_HANDLER_SCH_LIBRARIES_H

@@ -135,7 +135,8 @@ long long PCB_IO_EASYEDAPRO_V3::GetLibraryTimestamp( const wxString& aLibraryPat
 
 
 void PCB_IO_EASYEDAPRO_V3::FootprintEnumerate( wxArrayString& aFootprintNames, const wxString& aLibraryPath,
-                                               bool aBestEfforts [[maybe_unused]], const std::map<std::string, UTF8>* aProperties [[maybe_unused]] )
+                                               bool                               aBestEfforts [[maybe_unused]],
+                                               const std::map<std::string, UTF8>* aProperties [[maybe_unused]] )
 {
     const EASYEDAPRO::V3_DOC_PARSER& v3 = getCachedLibraryParser( aLibraryPath );
 
@@ -161,8 +162,10 @@ std::vector<FOOTPRINT*> PCB_IO_EASYEDAPRO_V3::GetImportedCachedLibraryFootprints
 
 
 std::unique_ptr<FOOTPRINT> PCB_IO_EASYEDAPRO_V3::FootprintLoad( const wxString& aLibraryPath,
-                                                                const wxString& aFootprintName, bool aKeepUUID [[maybe_unused]],
-                                                                const std::map<std::string, UTF8>* aProperties [[maybe_unused]] )
+                                                                const wxString& aFootprintName,
+                                                                bool            aKeepUUID [[maybe_unused]],
+                                                                const std::map<std::string, UTF8>* aProperties
+                                                                [[maybe_unused]] )
 {
     FONTCONFIG_REPORTER_SCOPE fontconfigScope( nullptr );
 
@@ -250,7 +253,8 @@ std::unique_ptr<FOOTPRINT> PCB_IO_EASYEDAPRO_V3::FootprintLoad( const wxString& 
 
 
 void PCB_IO_EASYEDAPRO_V3::loadBoard( const wxString& aFileName, BOARD& aBoard, bool aIsNewLoad [[maybe_unused]],
-                                      const std::map<std::string, UTF8>* aProperties, PROJECT* aProject [[maybe_unused]] )
+                                      const std::map<std::string, UTF8>* aProperties,
+                                      PROJECT*                           aProject [[maybe_unused]] )
 {
     m_props = aProperties;
     m_importedDesignRules.clear();
@@ -357,6 +361,7 @@ void PCB_IO_EASYEDAPRO_V3::loadBoard( const wxString& aFileName, BOARD& aBoard, 
     if( adapter.GetSkippedCount() > 0 )
     {
         Report( wxString::Format( _( "EasyEDA (JLCEDA) Pro v3 import skipped %d unsupported object(s)." ),
-                                  adapter.GetSkippedCount() ) , RPT_SEVERITY_WARNING );
+                                  adapter.GetSkippedCount() ),
+                RPT_SEVERITY_WARNING );
     }
 }

@@ -44,8 +44,7 @@
 #include <settings/settings_manager.h>
 #include <tool/tool_manager.h>
 
-#define CHECK_ENUM_CLASS_EQUAL( L, R )                                                      \
-    BOOST_CHECK_EQUAL( static_cast<int>( L ), static_cast<int>( R ) )
+#define CHECK_ENUM_CLASS_EQUAL( L, R ) BOOST_CHECK_EQUAL( static_cast<int>( L ), static_cast<int>( R ) )
 
 
 std::ostream& boost_test_print_type( std::ostream& os, const VIATYPE& aViaType )
@@ -87,8 +86,7 @@ void BOARD_DUMPER::DumpBoardToFile( BOARD& aBoard, const std::string& aName ) co
 }
 
 
-void LoadBoard( SETTINGS_MANAGER& aSettingsManager, const wxString& aRelPath,
-                std::unique_ptr<BOARD>& aBoard )
+void LoadBoard( SETTINGS_MANAGER& aSettingsManager, const wxString& aRelPath, std::unique_ptr<BOARD>& aBoard )
 {
     if( aBoard )
     {
@@ -206,11 +204,9 @@ BOARD_ITEM& RequireBoardItemWithTypeAndId( const BOARD& aBoard, KICAD_T aItemTyp
 
 
 void LoadAndTestBoardFile( const wxString aRelativePath, bool aRoundtrip,
-                           std::function<void( BOARD& )> aBoardTestFunction,
-                           std::optional<int>            aExpectedBoardVersion )
+                           std::function<void( BOARD& )> aBoardTestFunction, std::optional<int> aExpectedBoardVersion )
 {
-    const std::string absBoardPath =
-            KI_TEST::GetPcbnewTestDataDir() + aRelativePath.ToStdString() + ".kicad_pcb";
+    const std::string absBoardPath = KI_TEST::GetPcbnewTestDataDir() + aRelativePath.ToStdString() + ".kicad_pcb";
 
     BOOST_TEST_MESSAGE( "Loading board to test: " << absBoardPath );
     std::unique_ptr<BOARD> board1 = KI_TEST::ReadBoardFromFileOrStream( absBoardPath );
@@ -246,13 +242,11 @@ void LoadAndTestBoardFile( const wxString aRelativePath, bool aRoundtrip,
 }
 
 
-void LoadAndTestFootprintFile( const wxString& aLibRelativePath, const wxString& aFpName,
-                               bool                              aRoundtrip,
+void LoadAndTestFootprintFile( const wxString& aLibRelativePath, const wxString& aFpName, bool aRoundtrip,
                                std::function<void( FOOTPRINT& )> aFootprintTestFunction,
                                std::optional<int>                aExpectedFootprintVersion )
 {
-    const std::string absFootprintPath = KI_TEST::GetPcbnewTestDataDir()
-                                         + aLibRelativePath.ToStdString() + "/"
+    const std::string absFootprintPath = KI_TEST::GetPcbnewTestDataDir() + aLibRelativePath.ToStdString() + "/"
                                          + aFpName.ToStdString() + ".kicad_mod";
 
     BOOST_TEST_MESSAGE( "Loading footprint to test: " << absFootprintPath );
@@ -325,17 +319,17 @@ void FillZones( BOARD* m_board )
 }
 
 
-#define TEST( a, b )                                                                               \
-    {                                                                                              \
-        if( a != b )                                                                               \
-            return a < b;                                                                          \
+#define TEST( a, b )                                                                                                   \
+    {                                                                                                                  \
+        if( a != b )                                                                                                   \
+            return a < b;                                                                                              \
     }
-#define TEST_PT( a, b )                                                                            \
-    {                                                                                              \
-        if( a.x != b.x )                                                                           \
-            return a.x < b.x;                                                                      \
-        if( a.y != b.y )                                                                           \
-            return a.y < b.y;                                                                      \
+#define TEST_PT( a, b )                                                                                                \
+    {                                                                                                                  \
+        if( a.x != b.x )                                                                                               \
+            return a.x < b.x;                                                                                          \
+        if( a.y != b.y )                                                                                               \
+            return a.y < b.y;                                                                                          \
     }
 
 
@@ -389,8 +383,7 @@ void CheckFootprint( const FOOTPRINT* expected, const FOOTPRINT* fp )
     BOOST_CHECK_EQUAL( expected->Groups().size(), fp->Groups().size() );
     BOOST_CHECK_EQUAL( expected->Models().size(), fp->Models().size() );
 
-    std::set<PAD*, FOOTPRINT::cmp_pads> expectedPads( expected->Pads().begin(),
-                                                      expected->Pads().end() );
+    std::set<PAD*, FOOTPRINT::cmp_pads> expectedPads( expected->Pads().begin(), expected->Pads().end() );
     std::set<PAD*, FOOTPRINT::cmp_pads> fpPads( fp->Pads().begin(), fp->Pads().end() );
 
     for( auto itExpected = expectedPads.begin(), itFp = fpPads.begin();
@@ -405,8 +398,7 @@ void CheckFootprint( const FOOTPRINT* expected, const FOOTPRINT* fp )
                                                                  fp->GraphicalItems().end() );
 
     for( auto itExpected = expectedGraphicalItems.begin(), itFp = fpGraphicalItems.begin();
-         itExpected != expectedGraphicalItems.end() && itFp != fpGraphicalItems.end();
-         itExpected++, itFp++ )
+         itExpected != expectedGraphicalItems.end() && itFp != fpGraphicalItems.end(); itExpected++, itFp++ )
     {
         BOOST_CHECK_EQUAL( ( *itExpected )->Type(), ( *itFp )->Type() );
 
@@ -446,14 +438,11 @@ void CheckFootprint( const FOOTPRINT* expected, const FOOTPRINT* fp )
             // TODO
             break;
 
-        default:
-            BOOST_ERROR( "KICAD_T not known" );
-            break;
+        default: BOOST_ERROR( "KICAD_T not known" ); break;
         }
     }
 
-    std::set<ZONE*, FOOTPRINT::cmp_zones> expectedZones( expected->Zones().begin(),
-                                                         expected->Zones().end() );
+    std::set<ZONE*, FOOTPRINT::cmp_zones> expectedZones( expected->Zones().begin(), expected->Zones().end() );
     std::set<ZONE*, FOOTPRINT::cmp_zones> fpZones( fp->Zones().begin(), fp->Zones().end() );
 
     for( auto itExpected = expectedZones.begin(), itFp = fpZones.begin();
@@ -468,8 +457,8 @@ void CheckFootprint( const FOOTPRINT* expected, const FOOTPRINT* fp )
     // but neither is guaranteed to be complete).
     WX_STRING_REPORTER reporter;
 
-    if( const_cast<FOOTPRINT*>(expected)->FootprintNeedsUpdate(fp, BOARD_ITEM::COMPARE_FLAGS::DRC, &reporter) )
-        BOOST_REQUIRE_MESSAGE( false,  reporter.GetMessages() );
+    if( const_cast<FOOTPRINT*>( expected )->FootprintNeedsUpdate( fp, BOARD_ITEM::COMPARE_FLAGS::DRC, &reporter ) )
+        BOOST_REQUIRE_MESSAGE( false, reporter.GetMessages() );
 }
 
 
@@ -489,8 +478,7 @@ void CheckFpPad( const PAD* expected, const PAD* pad )
         BOOST_CHECK_EQUAL( expected->IsLocked(), pad->IsLocked() );
 
         BOOST_CHECK_EQUAL( expected->GetPosition(), pad->GetPosition() );
-        BOOST_CHECK_EQUAL( expected->GetSize( PADSTACK::TEMP_ALL_LAYERS ),
-                           pad->GetSize( PADSTACK::TEMP_ALL_LAYERS ) );
+        BOOST_CHECK_EQUAL( expected->GetSize( PADSTACK::TEMP_ALL_LAYERS ), pad->GetSize( PADSTACK::TEMP_ALL_LAYERS ) );
         BOOST_CHECK_EQUAL( expected->GetOrientation(), pad->GetOrientation() );
         BOOST_CHECK_EQUAL( expected->GetDelta( PADSTACK::TEMP_ALL_LAYERS ),
                            pad->GetDelta( PADSTACK::TEMP_ALL_LAYERS ) );
@@ -512,8 +500,7 @@ void CheckFpPad( const PAD* expected, const PAD* pad )
                            pad->GetLocalSolderPasteMargin().value_or( 0 ) );
         BOOST_CHECK_EQUAL( expected->GetLocalSolderPasteMarginRatio().value_or( 0 ),
                            pad->GetLocalSolderPasteMarginRatio().value_or( 0 ) );
-        BOOST_CHECK_EQUAL( expected->GetLocalClearance().value_or( 0 ),
-                           pad->GetLocalClearance().value_or( 0 ) );
+        BOOST_CHECK_EQUAL( expected->GetLocalClearance().value_or( 0 ), pad->GetLocalClearance().value_or( 0 ) );
         CHECK_ENUM_CLASS_EQUAL( expected->GetLocalZoneConnection( PADSTACK::TEMP_ALL_LAYERS ),
                                 pad->GetLocalZoneConnection( PADSTACK::TEMP_ALL_LAYERS ) );
         BOOST_CHECK_EQUAL( expected->GetLocalThermalSpokeWidthOverride( PADSTACK::TEMP_ALL_LAYERS ).value_or( 0 ),
@@ -534,8 +521,7 @@ void CheckFpPad( const PAD* expected, const PAD* pad )
         // TODO: did we check everything for complex pad shapes?
         CHECK_ENUM_CLASS_EQUAL( expected->GetAnchorPadShape( PADSTACK::TEMP_ALL_LAYERS ),
                                 pad->GetAnchorPadShape( PADSTACK::TEMP_ALL_LAYERS ) );
-        CHECK_ENUM_CLASS_EQUAL( expected->GetCustomShapeInZoneOpt(),
-                                pad->GetCustomShapeInZoneOpt() );
+        CHECK_ENUM_CLASS_EQUAL( expected->GetCustomShapeInZoneOpt(), pad->GetCustomShapeInZoneOpt() );
 
         BOOST_CHECK_EQUAL( expected->GetPrimitives( PADSTACK::TEMP_ALL_LAYERS ).size(),
                            pad->GetPrimitives( PADSTACK::TEMP_ALL_LAYERS ).size() );
@@ -695,10 +681,8 @@ void CheckShapePolySet( const SHAPE_POLY_SET* expected, const SHAPE_POLY_SET* po
         {
             BOOST_TEST_CONTEXT( "Outline " << i )
             {
-                BOOST_CHECK_EQUAL( expected->Outline( i ).ArcCount(),
-                                   polyset->Outline( i ).ArcCount() );
-                BOOST_CHECK_EQUAL( expected->Outline( i ).PointCount(),
-                                   polyset->Outline( i ).PointCount() );
+                BOOST_CHECK_EQUAL( expected->Outline( i ).ArcCount(), polyset->Outline( i ).ArcCount() );
+                BOOST_CHECK_EQUAL( expected->Outline( i ).PointCount(), polyset->Outline( i ).PointCount() );
 
 
                 if( expected->Outline( i ).PointCount() != polyset->Outline( i ).PointCount() )
@@ -706,8 +690,7 @@ void CheckShapePolySet( const SHAPE_POLY_SET* expected, const SHAPE_POLY_SET* po
 
                 for( int j = 0; j < expected->Outline( i ).PointCount(); ++j )
                 {
-                    BOOST_CHECK_EQUAL( expected->Outline( i ).GetPoint( j ),
-                                       polyset->Outline( i ).GetPoint( j ) );
+                    BOOST_CHECK_EQUAL( expected->Outline( i ).GetPoint( j ), polyset->Outline( i ).GetPoint( j ) );
                 }
             }
         }
@@ -777,10 +760,10 @@ REPORTER& CAPTURING_REPORTER::Report( const wxString& aText, SEVERITY aSeverity 
 
     switch( aSeverity )
     {
-    case RPT_SEVERITY_ERROR:   m_errorCount++; break;
+    case RPT_SEVERITY_ERROR: m_errorCount++; break;
     case RPT_SEVERITY_WARNING: m_warningCount++; break;
     case RPT_SEVERITY_INFO:
-    case RPT_SEVERITY_ACTION:  m_infoCount++; break;
+    case RPT_SEVERITY_ACTION: m_infoCount++; break;
     default: break;
     }
 
@@ -805,12 +788,12 @@ void CAPTURING_REPORTER::PrintAllMessages( const std::string& aContext ) const
 
         switch( msg.severity )
         {
-        case RPT_SEVERITY_ERROR:   severityStr = "ERROR"; break;
+        case RPT_SEVERITY_ERROR: severityStr = "ERROR"; break;
         case RPT_SEVERITY_WARNING: severityStr = "WARN "; break;
-        case RPT_SEVERITY_INFO:    severityStr = "INFO "; break;
-        case RPT_SEVERITY_ACTION:  severityStr = "ACT  "; break;
-        case RPT_SEVERITY_DEBUG:   severityStr = "DEBUG"; break;
-        default:                   severityStr = "     "; break;
+        case RPT_SEVERITY_INFO: severityStr = "INFO "; break;
+        case RPT_SEVERITY_ACTION: severityStr = "ACT  "; break;
+        case RPT_SEVERITY_DEBUG: severityStr = "DEBUG"; break;
+        default: severityStr = "     "; break;
         }
 
         BOOST_TEST_MESSAGE( "  [" << severityStr << "] " << msg.text );
@@ -867,8 +850,8 @@ BOARD* CACHED_BOARD_LOADER::getCachedBoard( PCB_IO& aIoPlugin, const std::string
     if( it != m_boardCache.end() && !aForceReload )
         return it->second.get();
 
-    auto               board = KI_TEST::LoadBoardWithCapture( aIoPlugin, aFilePath, aReporter );
-    BOARD*             raw = board.get();
+    auto   board = KI_TEST::LoadBoardWithCapture( aIoPlugin, aFilePath, aReporter );
+    BOARD* raw = board.get();
     m_boardCache[aFilePath] = std::move( board );
     return raw;
 }

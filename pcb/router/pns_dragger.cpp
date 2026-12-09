@@ -37,12 +37,13 @@
 #include "pns_walkaround.h"
 
 
-namespace PNS {
+namespace PNS
+{
 
 DRAGGER::DRAGGER( ROUTER* aRouter ) :
-    DRAG_ALGO( aRouter ),
-    m_initialVia( {} ),
-    m_draggedVia( {} )
+        DRAG_ALGO( aRouter ),
+        m_initialVia( {} ),
+        m_draggedVia( {} )
 {
     m_world = nullptr;
     m_lastNode = nullptr;
@@ -101,14 +102,14 @@ VVIA* DRAGGER::checkVirtualVia( const VECTOR2D& aP, SEGMENT* aSeg )
         return nullptr;
     }
 
-    const JOINT *jt = m_world->FindJoint( psnap, aSeg );
+    const JOINT* jt = m_world->FindJoint( psnap, aSeg );
 
-    if ( !jt )
+    if( !jt )
         return nullptr;
 
     for( ITEM* item : jt->LinkList() )
     {
-        if( item->IsVirtual() && item->OfKind( ITEM::VIA_T ))
+        if( item->IsVirtual() && item->OfKind( ITEM::VIA_T ) )
             return static_cast<VVIA*>( item );
     }
 
@@ -120,7 +121,7 @@ bool DRAGGER::startDragSegment( const VECTOR2D& aP, SEGMENT* aSeg )
 {
     int w2 = aSeg->Width() / 2;
 
-    m_draggedLine      = m_world->AssembleLine( aSeg, &m_draggedSegmentIndex );
+    m_draggedLine = m_world->AssembleLine( aSeg, &m_draggedSegmentIndex );
     m_lastDragSolution = m_draggedLine;
 
     auto distA = ( aP - aSeg->Seg().A ).EuclideanNorm();
@@ -135,9 +136,8 @@ bool DRAGGER::startDragSegment( const VECTOR2D& aP, SEGMENT* aSeg )
     }
     else if( m_freeAngleMode )
     {
-        if( distB < distA &&
-            ( m_draggedSegmentIndex < m_draggedLine.PointCount() - 2 ) &&
-            ( !m_draggedLine.CLine().IsPtOnArc( static_cast<size_t>(m_draggedSegmentIndex) + 1 ) ) )
+        if( distB < distA && ( m_draggedSegmentIndex < m_draggedLine.PointCount() - 2 )
+            && ( !m_draggedLine.CLine().IsPtOnArc( static_cast<size_t>( m_draggedSegmentIndex ) + 1 ) ) )
         {
             m_draggedSegmentIndex++;
         }
@@ -266,7 +266,7 @@ bool DRAGGER::startDragVia( VIA* aVia )
     return true;
 }
 
-const ITEM_SET DRAGGER::findViaFanoutByHandle ( NODE *aNode, const VIA_HANDLE& handle )
+const ITEM_SET DRAGGER::findViaFanoutByHandle( NODE* aNode, const VIA_HANDLE& handle )
 {
     ITEM_SET rv;
 
@@ -281,9 +281,9 @@ const ITEM_SET DRAGGER::findViaFanoutByHandle ( NODE *aNode, const VIA_HANDLE& h
     {
         if( item->OfKind( ITEM::SEGMENT_T | ITEM::ARC_T ) )
         {
-            int segIndex;
-            LINKED_ITEM* seg = ( LINKED_ITEM*) item;
-            LINE l = aNode->AssembleLine( seg, &segIndex );
+            int          segIndex;
+            LINKED_ITEM* seg = (LINKED_ITEM*) item;
+            LINE         l = aNode->AssembleLine( seg, &segIndex );
 
             if( segIndex != 0 )
                 l.Reverse();
@@ -313,7 +313,7 @@ bool DRAGGER::Start( const VECTOR2I& aP, ITEM_SET& aPrimitives )
     m_lastNode = nullptr;
     m_draggedItems.Clear();
     m_currentMode = Settings().Mode();
-    m_freeAngleMode = (m_mode & DM_FREE_ANGLE);
+    m_freeAngleMode = ( m_mode & DM_FREE_ANGLE );
     m_forceMarkObstaclesMode = false;
     m_lastValidPoint = aP;
 
@@ -332,29 +332,26 @@ bool DRAGGER::Start( const VECTOR2I& aP, ITEM_SET& aPrimitives )
 
     startItem->Unmark( MK_LOCKED );
 
-    PNS_DBG( Dbg(), Message, wxString::Format( "StartDragging: item %p [kind %d]",
-                                               startItem, (int) startItem->Kind() ) );
+    PNS_DBG( Dbg(), Message,
+             wxString::Format( "StartDragging: item %p [kind %d]", startItem, (int) startItem->Kind() ) );
 
     switch( startItem->Kind() )
     {
     case ITEM::SEGMENT_T:
     {
         SEGMENT* seg = static_cast<SEGMENT*>( startItem );
-        VVIA* vvia = checkVirtualVia( aP, seg );
+        VVIA*    vvia = checkVirtualVia( aP, seg );
 
         if( vvia )
             return startDragVia( vvia );
         else
             return startDragSegment( aP, seg );
     }
-    case ITEM::VIA_T:
-        return startDragVia( static_cast<VIA*>( startItem ) );
+    case ITEM::VIA_T: return startDragVia( static_cast<VIA*>( startItem ) );
 
-    case ITEM::ARC_T:
-        return startDragArc( aP, static_cast<ARC*>( startItem ) );
+    case ITEM::ARC_T: return startDragArc( aP, static_cast<ARC*>( startItem ) );
 
-    default:
-        return false;
+    default: return false;
     }
 }
 
@@ -495,7 +492,7 @@ bool DRAGGER::dragViaMarkObstacles( const VIA_HANDLE& aHandle, NODE* aNode, cons
             m_lastNode->Remove( origLine );
             m_lastNode->Add( draggedLine );
         }
-        else if ( VIA *via = dyn_cast<VIA*>( item ) )
+        else if( VIA* via = dyn_cast<VIA*>( item ) )
         {
             auto nvia = Clone( *via );
 
@@ -520,12 +517,12 @@ bool DRAGGER::dragViaWalkaround( const VIA_HANDLE& aHandle, NODE* aNode, const V
     if( fanout.Empty() )
         return true;
 
-    bool viaPropOk = false;
+    bool     viaPropOk = false;
     VECTOR2I viaTargetPos;
 
     for( ITEM* item : fanout.Items() )
     {
-        if( VIA *via = dyn_cast<VIA*>( item ) )
+        if( VIA* via = dyn_cast<VIA*>( item ) )
         {
             std::unique_ptr<VIA> draggedVia = Clone( *via );
 
@@ -544,7 +541,7 @@ bool DRAGGER::dragViaWalkaround( const VIA_HANDLE& aHandle, NODE* aNode, const V
             {
                 viaTargetPos = draggedVia->Pos();
                 viaPropOk = true;
-                m_lastNode->Add( std::move(draggedVia) );
+                m_lastNode->Add( std::move( draggedVia ) );
             }
         }
     }
@@ -560,11 +557,10 @@ bool DRAGGER::dragViaWalkaround( const VIA_HANDLE& aHandle, NODE* aNode, const V
             LINE draggedLine( *l );
             LINE walkLine( *l );
 
-            draggedLine.DragCorner( viaTargetPos, origLine.CLine().Find( aHandle.pos ),
-                                    m_freeAngleMode );
+            draggedLine.DragCorner( viaTargetPos, origLine.CLine().Find( aHandle.pos ), m_freeAngleMode );
             draggedLine.ClearLinks();
 
-            if ( m_world->CheckColliding( &draggedLine ) )
+            if( m_world->CheckColliding( &draggedLine ) )
             {
                 bool ok = tryWalkaround( m_lastNode, draggedLine, walkLine );
 
@@ -607,7 +603,7 @@ void DRAGGER::optimizeAndUpdateDraggedLine( LINE& aDragged, const LINE& aOrig, c
 
     optimizer.SetEffortLevel( effort );
 
-    VECTOR2I  anchor( aP );
+    VECTOR2I anchor( aP );
 
     if( aDragged.CLine().Find( aP ) < 0 )
         anchor = bestAnchorForPoint( aDragged.CLine(), aP );
@@ -652,9 +648,8 @@ bool DRAGGER::pointHasBadCorner( const SHAPE_LINE_CHAIN& aLine, int aVertexIndex
     DIRECTION_45 dirBefore( segBefore );
     DIRECTION_45 dirAfter( segAfter );
 
-    return dirBefore.Angle( dirAfter ) & ( DIRECTION_45::ANG_ACUTE
-                                           | DIRECTION_45::ANG_RIGHT
-                                           | DIRECTION_45::ANG_HALF_FULL );
+    return dirBefore.Angle( dirAfter )
+           & ( DIRECTION_45::ANG_ACUTE | DIRECTION_45::ANG_RIGHT | DIRECTION_45::ANG_HALF_FULL );
 }
 
 
@@ -671,7 +666,7 @@ VECTOR2I DRAGGER::bestAnchorForPoint( const SHAPE_LINE_CHAIN& aLine, const VECTO
 
     for( int offset = 1; offset < aLine.PointCount(); offset++ )
     {
-        int rightIdx = vertIdx + offset;
+        int                     rightIdx = vertIdx + offset;
         std::optional<VECTOR2I> candidate;
 
         if( rightIdx < aLine.PointCount() && !pointHasBadCorner( aLine, rightIdx ) )
@@ -706,7 +701,7 @@ VECTOR2I DRAGGER::bestAnchorForPoint( const SHAPE_LINE_CHAIN& aLine, const VECTO
 
 bool DRAGGER::tryWalkaround( NODE* aNode, LINE& aOrig, LINE& aWalk )
 {
-        WALKAROUND walkaround( aNode, Router() );
+    WALKAROUND walkaround( aNode, Router() );
     walkaround.SetSolidsOnly( false );
     walkaround.SetDebugDecorator( Dbg() );
     walkaround.SetLogger( Logger() );
@@ -718,10 +713,10 @@ bool DRAGGER::tryWalkaround( NODE* aNode, LINE& aOrig, LINE& aWalk )
 
     WALKAROUND::RESULT wr = walkaround.Route( aWalk );
 
-    if( wr.status[ WALKAROUND::WP_SHORTEST ] == WALKAROUND::ST_DONE )
+    if( wr.status[WALKAROUND::WP_SHORTEST] == WALKAROUND::ST_DONE )
     {
-        aWalk = wr.lines[ WALKAROUND::WP_SHORTEST ];
-         return true;
+        aWalk = wr.lines[WALKAROUND::WP_SHORTEST];
+        return true;
     }
 
     return false;
@@ -746,7 +741,7 @@ bool DRAGGER::dragWalkaround( const VECTOR2I& aP )
     case DM_SEGMENT:
     case DM_CORNER:
     {
-        int thresh = Settings().SmoothDraggedSegments() ? m_draggedLine.Width() / 4 : 0;
+        int  thresh = Settings().SmoothDraggedSegments() ? m_draggedLine.Width() / 4 : 0;
         LINE dragged( m_draggedLine );
         LINE draggedWalk( m_draggedLine );
         LINE origLine( m_draggedLine );
@@ -758,7 +753,7 @@ bool DRAGGER::dragWalkaround( const VECTOR2I& aP )
         else
             dragged.DragCorner( aP, m_draggedSegmentIndex );
 
-        if ( m_world->CheckColliding( &dragged ) )
+        if( m_world->CheckColliding( &dragged ) )
         {
             ok = tryWalkaround( m_lastNode, dragged, draggedWalk );
         }
@@ -823,7 +818,6 @@ bool DRAGGER::dragWalkaround( const VECTOR2I& aP )
 
 bool DRAGGER::dragShove( const VECTOR2I& aP )
 {
-
     if( m_lastNode )
     {
         delete m_lastNode;
@@ -940,29 +934,25 @@ bool DRAGGER::dragShove( const VECTOR2I& aP )
 
         SHOVE::SHOVE_STATUS st = m_shove->Run(); //ShoveDraggingVia( m_draggedVia, aP, newVia );
 
-            PNS_DBG( Dbg(), Message, wxString::Format("head-mod %d",
-                m_shove->HeadsModified() ? 1:  0 ) );
+        PNS_DBG( Dbg(), Message, wxString::Format( "head-mod %d", m_shove->HeadsModified() ? 1 : 0 ) );
 
-            if( m_shove->HeadsModified() )
-            {
-                newVia = m_shove->GetModifiedHeadVia( 0 );
+        if( m_shove->HeadsModified() )
+        {
+            newVia = m_shove->GetModifiedHeadVia( 0 );
 
-                PNS_DBG( Dbg(), Message, wxString::Format("newvia %d %d %d %d",
-                        newVia.pos.x,
-                        newVia.pos.y,
-                        newVia.layers.Start(),
-                        newVia.layers.End()
-                    ) );
+            PNS_DBG( Dbg(), Message,
+                     wxString::Format( "newvia %d %d %d %d", newVia.pos.x, newVia.pos.y, newVia.layers.Start(),
+                                       newVia.layers.End() ) );
 
-                m_draggedVia = newVia;
-            }
+            m_draggedVia = newVia;
+        }
 
 
         m_lastNode = m_shove->CurrentNode()->Branch();
 
         m_draggedItems.Clear();
 
-         // If drag didn't work (i.e. dragged onto a collision) try walkaround instead
+        // If drag didn't work (i.e. dragged onto a collision) try walkaround instead
         if( st != SHOVE::SH_OK )
             m_dragStatus = dragViaWalkaround( m_draggedVia, m_lastNode, aP );
         else
@@ -1032,10 +1022,10 @@ bool DRAGGER::Drag( const VECTOR2I& aP )
     {
         switch( m_currentMode )
         {
-        case RM_MarkObstacles:   ret = dragMarkObstacles( aP );   break;
-        case RM_Shove:           ret = dragShove( aP );           break;
-        case RM_Walkaround:      ret = dragWalkaround( aP );      break;
-        default:                                                  break;
+        case RM_MarkObstacles: ret = dragMarkObstacles( aP ); break;
+        case RM_Shove: ret = dragShove( aP ); break;
+        case RM_Walkaround: ret = dragWalkaround( aP ); break;
+        default: break;
         }
     }
 
@@ -1073,7 +1063,7 @@ bool DRAGGER::Drag( const VECTOR2I& aP )
 
 NODE* DRAGGER::CurrentNode() const
 {
-   return m_lastNode ? m_lastNode : m_world;
+    return m_lastNode ? m_lastNode : m_world;
 }
 
 
@@ -1082,4 +1072,4 @@ const ITEM_SET DRAGGER::Traces()
     return m_draggedItems;
 }
 
-}
+} // namespace PNS

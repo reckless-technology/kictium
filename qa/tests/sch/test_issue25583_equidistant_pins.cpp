@@ -40,8 +40,8 @@ BOOST_AUTO_TEST_CASE( Issue25583EquidistantPinsStayDistinct )
 {
     LOCALE_IO dummy;
 
-    wxString schPath = wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir() )
-                       + wxS( "issue25583/issue25583.kicad_sch" );
+    wxString schPath =
+            wxString::FromUTF8( KI_TEST::GetEeschemaTestDataDir() ) + wxS( "issue25583/issue25583.kicad_sch" );
 
     std::unique_ptr<SCHEMATIC> sch( EESCHEMA_HELPERS::LoadSchematic( schPath, true, true ) );
     BOOST_REQUIRE( sch != nullptr );

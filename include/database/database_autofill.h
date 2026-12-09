@@ -53,7 +53,7 @@ struct ROLE
  * @return the chosen column per role, or an empty string where nothing matched
  */
 KICOMMON_API std::vector<std::string> AssignColumns( const std::vector<std::string>& aColumns,
-                                                     const std::vector<ROLE>& aRoles );
+                                                     const std::vector<ROLE>&        aRoles );
 
 /// @return the table named like the library, or an empty string when none shares a whole word
 KICOMMON_API std::string MatchTable( const std::vector<std::string>& aTables, const std::string& aLibraryName );
@@ -62,8 +62,7 @@ KICOMMON_API std::string MatchTable( const std::vector<std::string>& aTables, co
  * Counts, per column, the rows whose value already appeared in an earlier row, with NULL counted
  * as empty.  A key column needs a count of zero, or parts sharing a key hide each other.
  */
-KICOMMON_API std::map<std::string, size_t>
-RepeatCounts( const std::vector<std::map<std::string, std::any>>& aRows );
+KICOMMON_API std::map<std::string, size_t> RepeatCounts( const std::vector<std::map<std::string, std::any>>& aRows );
 
 /// Moves aColumn to the front of a role's history, dropping repeats and the oldest entries
 KICOMMON_API void RememberChoice( std::vector<std::string>& aHistory, const std::string& aColumn );

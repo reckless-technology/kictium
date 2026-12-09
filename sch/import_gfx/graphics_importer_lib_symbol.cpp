@@ -28,7 +28,8 @@
 
 
 GRAPHICS_IMPORTER_LIB_SYMBOL::GRAPHICS_IMPORTER_LIB_SYMBOL( LIB_SYMBOL* aSymbol, int aUnit ) :
-        m_symbol( aSymbol ), m_unit( aUnit )
+        m_symbol( aSymbol ),
+        m_unit( aUnit )
 {
     m_millimeterToIu = schIUScale.mmToIU( 1.0 );
 }
@@ -89,9 +90,8 @@ void GRAPHICS_IMPORTER_LIB_SYMBOL::AddLine( const VECTOR2D& aStart, const VECTOR
 }
 
 
-void GRAPHICS_IMPORTER_LIB_SYMBOL::AddCircle( const VECTOR2D& aCenter, double aRadius,
-                                              const IMPORTED_STROKE& aStroke, bool aFilled,
-                                              const COLOR4D& aFillColor )
+void GRAPHICS_IMPORTER_LIB_SYMBOL::AddCircle( const VECTOR2D& aCenter, double aRadius, const IMPORTED_STROKE& aStroke,
+                                              bool aFilled, const COLOR4D& aFillColor )
 {
     std::unique_ptr<SCH_SHAPE> circle = std::make_unique<SCH_SHAPE>( SHAPE_T::CIRCLE, LAYER_DEVICE );
     circle->SetParent( m_symbol );
@@ -106,8 +106,8 @@ void GRAPHICS_IMPORTER_LIB_SYMBOL::AddCircle( const VECTOR2D& aCenter, double aR
 }
 
 
-void GRAPHICS_IMPORTER_LIB_SYMBOL::AddArc( const VECTOR2D& aCenter, const VECTOR2D& aStart,
-                                           const EDA_ANGLE& aAngle, const IMPORTED_STROKE& aStroke )
+void GRAPHICS_IMPORTER_LIB_SYMBOL::AddArc( const VECTOR2D& aCenter, const VECTOR2D& aStart, const EDA_ANGLE& aAngle,
+                                           const IMPORTED_STROKE& aStroke )
 {
     std::unique_ptr<SCH_SHAPE> arc = std::make_unique<SCH_SHAPE>( SHAPE_T::ARC, LAYER_DEVICE );
     arc->SetParent( m_symbol );
@@ -146,9 +146,8 @@ void GRAPHICS_IMPORTER_LIB_SYMBOL::AddArc( const VECTOR2D& aCenter, const VECTOR
 }
 
 
-void GRAPHICS_IMPORTER_LIB_SYMBOL::AddPolygon( const std::vector<VECTOR2D>& aVertices,
-                                               const IMPORTED_STROKE& aStroke, bool aFilled,
-                                               const COLOR4D& aFillColor )
+void GRAPHICS_IMPORTER_LIB_SYMBOL::AddPolygon( const std::vector<VECTOR2D>& aVertices, const IMPORTED_STROKE& aStroke,
+                                               bool aFilled, const COLOR4D& aFillColor )
 {
     std::vector<VECTOR2I> convertedPoints;
     convertedPoints.reserve( aVertices.size() );
@@ -165,8 +164,7 @@ void GRAPHICS_IMPORTER_LIB_SYMBOL::AddPolygon( const std::vector<VECTOR2D>& aVer
 
     if( aFilled )
     {
-        polygon->SetFillMode( aFillColor != COLOR4D::UNSPECIFIED ? FILL_T::FILLED_WITH_COLOR
-                                                                 : FILL_T::FILLED_SHAPE );
+        polygon->SetFillMode( aFillColor != COLOR4D::UNSPECIFIED ? FILL_T::FILLED_WITH_COLOR : FILL_T::FILLED_SHAPE );
     }
 
     polygon->SetFillColor( aFillColor );
@@ -180,10 +178,10 @@ void GRAPHICS_IMPORTER_LIB_SYMBOL::AddPolygon( const std::vector<VECTOR2D>& aVer
 }
 
 
-void GRAPHICS_IMPORTER_LIB_SYMBOL::AddText( const VECTOR2D& aOrigin, const wxString& aText,
-                                            double aHeight, double aWidth, double aThickness,
-                                            double aOrientation, GR_TEXT_H_ALIGN_T aHJustify,
-                                            GR_TEXT_V_ALIGN_T aVJustify, const COLOR4D& aColor )
+void GRAPHICS_IMPORTER_LIB_SYMBOL::AddText( const VECTOR2D& aOrigin, const wxString& aText, double aHeight,
+                                            double aWidth, double aThickness, double aOrientation,
+                                            GR_TEXT_H_ALIGN_T aHJustify, GR_TEXT_V_ALIGN_T aVJustify,
+                                            const COLOR4D& aColor )
 {
     auto textItem = std::make_unique<SCH_TEXT>( MapCoordinate( aOrigin ), aText, LAYER_DEVICE );
     textItem->SetParent( m_symbol );
@@ -200,8 +198,7 @@ void GRAPHICS_IMPORTER_LIB_SYMBOL::AddText( const VECTOR2D& aOrigin, const wxStr
 }
 
 
-void GRAPHICS_IMPORTER_LIB_SYMBOL::AddSpline( const VECTOR2D& aStart,
-                                              const VECTOR2D& aBezierControl1,
+void GRAPHICS_IMPORTER_LIB_SYMBOL::AddSpline( const VECTOR2D& aStart, const VECTOR2D& aBezierControl1,
                                               const VECTOR2D& aBezierControl2, const VECTOR2D& aEnd,
                                               const IMPORTED_STROKE& aStroke )
 {
@@ -219,7 +216,7 @@ void GRAPHICS_IMPORTER_LIB_SYMBOL::AddSpline( const VECTOR2D& aStart,
     // null (i.e. very small) length)
     if( spline->GetBezierPoints().size() <= 2 )
     {
-         // segment smaller than 1 IU len are skipped by AddLine()
+        // segment smaller than 1 IU len are skipped by AddLine()
         AddLine( aStart, aEnd, aStroke );
         return;
     }

@@ -32,11 +32,11 @@ class REPORTER;
 /** How completely a source net survived conversion.  Only RESOLVED nets can be renamed on a board. */
 enum class IMPORT_NET_STATUS
 {
-    RESOLVED,    ///< exactly one physical net carries the source net
-    SPLIT,       ///< the source net reaches more than one physical net
-    BUS,         ///< the source net is carried by a bus
-    NO_CONNECT,  ///< the source marks the net as deliberately unconnected
-    UNCONNECTED  ///< the source net reaches no physical net
+    RESOLVED,   ///< exactly one physical net carries the source net
+    SPLIT,      ///< the source net reaches more than one physical net
+    BUS,        ///< the source net is carried by a bus
+    NO_CONNECT, ///< the source marks the net as deliberately unconnected
+    UNCONNECTED ///< the source net reaches no physical net
 };
 
 /// Name the status, so test diagnostics read as a status rather than an ordinal.
@@ -44,8 +44,8 @@ std::ostream& operator<<( std::ostream& aStream, IMPORT_NET_STATUS aStatus );
 
 struct IMPORT_NET_TERMINAL
 {
-    KIID symbolUuid;
-    int unit = 0;
+    KIID     symbolUuid;
+    int      unit = 0;
     uint32_t sourcePinId = 0;
     wxString pinNumber;
     unsigned duplicateIndex = 0;
@@ -53,15 +53,15 @@ struct IMPORT_NET_TERMINAL
 
 struct IMPORT_NET_MAP_ENTRY
 {
-    wxString view;
-    std::vector<wxString> occurrence;
-    uint32_t sourceNetId = 0;
-    wxString originalName;
-    wxString generatedName;
-    wxString nameAtImport;
-    IMPORT_NET_STATUS status = IMPORT_NET_STATUS::UNCONNECTED;
+    wxString                         view;
+    std::vector<wxString>            occurrence;
+    uint32_t                         sourceNetId = 0;
+    wxString                         originalName;
+    wxString                         generatedName;
+    wxString                         nameAtImport;
+    IMPORT_NET_STATUS                status = IMPORT_NET_STATUS::UNCONNECTED;
     std::vector<IMPORT_NET_TERMINAL> terminals;
-    std::vector<KIID> itemUuids;
+    std::vector<KIID>                itemUuids;
 };
 
 /**

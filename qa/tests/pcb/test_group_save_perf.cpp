@@ -107,13 +107,11 @@ std::unique_ptr<BOARD> buildBoardWithGroups( std::size_t aGroupCount, std::size_
  * The board is built and destroyed inside the call so only one board is alive
  * per measurement and heap state stays comparable between measurements.
  */
-double saveBoardSeconds( const std::filesystem::path& aDir, std::size_t aGroupCount,
-                         std::size_t aTotalShapes )
+double saveBoardSeconds( const std::filesystem::path& aDir, std::size_t aGroupCount, std::size_t aTotalShapes )
 {
     auto board = buildBoardWithGroups( aGroupCount, aTotalShapes );
 
-    const std::filesystem::path savePath =
-            aDir / ( "groups" + std::to_string( aGroupCount ) + ".kicad_pcb" );
+    const std::filesystem::path savePath = aDir / ( "groups" + std::to_string( aGroupCount ) + ".kicad_pcb" );
 
     PROF_TIMER timer;
     KI_TEST::DumpBoardToFile( *board, savePath.string() );
@@ -151,19 +149,17 @@ BOOST_AUTO_TEST_CASE( SaveScalesLinearlyWithGroupCount )
 
     // Take the best of two runs per configuration so a scheduler stall during
     // a single save cannot fail the test on a loaded CI machine.
-    auto bestSave =
-            [&]( std::size_t aGroupCount )
-            {
-                double best = std::numeric_limits<double>::infinity();
+    auto bestSave = [&]( std::size_t aGroupCount )
+    {
+        double best = std::numeric_limits<double>::infinity();
 
-                for( int run = 0; run < 2; ++run )
-                {
-                    best = std::min( best, saveBoardSeconds( tempDir.Path(), aGroupCount,
-                                                             kTotalShapes ) );
-                }
+        for( int run = 0; run < 2; ++run )
+        {
+            best = std::min( best, saveBoardSeconds( tempDir.Path(), aGroupCount, kTotalShapes ) );
+        }
 
-                return best;
-            };
+        return best;
+    };
 
     double t100 = bestSave( 100 );
     double t5000 = bestSave( 5000 );

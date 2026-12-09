@@ -70,7 +70,10 @@ BOOST_AUTO_TEST_CASE( FootprintDynamicPropertyOrder )
         names.push_back( prop->Name() );
 
     BOOST_CHECK( std::ranges::none_of( names,
-                                       []( const wxString& n ) { return n == wxS( "Secret" ); } ) );
+                                       []( const wxString& n )
+                                       {
+                                           return n == wxS( "Secret" );
+                                       } ) );
 
     bool                  seenUser = false;
     wxString              lastUser;
@@ -82,8 +85,7 @@ BOOST_AUTO_TEST_CASE( FootprintDynamicPropertyOrder )
 
         if( field && field->IsMandatory() )
         {
-            BOOST_CHECK_MESSAGE( !seenUser,
-                                 "Mandatory field '" + name + "' appears after a user field" );
+            BOOST_CHECK_MESSAGE( !seenUser, "Mandatory field '" + name + "' appears after a user field" );
         }
         else
         {
@@ -112,7 +114,7 @@ BOOST_AUTO_TEST_CASE( DynamicSkipsStaticFields )
     BOARD     board;
     FOOTPRINT fp( &board );
 
-    PROPERTY_MANAGER& pm = PROPERTY_MANAGER::Instance();
+    PROPERTY_MANAGER&                  pm = PROPERTY_MANAGER::Instance();
     const std::vector<PROPERTY_BASE*>& staticProps = pm.GetProperties( TYPE_HASH( FOOTPRINT ) );
 
     std::vector<wxString> staticNames;
@@ -216,7 +218,7 @@ BOOST_AUTO_TEST_CASE( DynamicPropertyCacheStable )
 
     fp.Add( new PCB_FIELD( &fp, FIELD_T::USER, wxS( "MPN" ) ) );
 
-    PROPERTY_BASE* first  = nullptr;
+    PROPERTY_BASE* first = nullptr;
     PROPERTY_BASE* second = nullptr;
 
     for( PROPERTY_BASE* p : fp.GetDynamicProperties() )
@@ -278,7 +280,7 @@ BOOST_AUTO_TEST_CASE( CustomPropertiesExposedAsDynamic )
     fp.SetCustomProperty( wxS( "MPN" ), wxS( "12345" ) );
     fp.SetCustomProperty( wxS( "Supplier" ), wxS( "ACME" ) );
 
-    PROPERTY_BASE* mpn      = nullptr;
+    PROPERTY_BASE* mpn = nullptr;
     PROPERTY_BASE* supplier = nullptr;
 
     for( PROPERTY_BASE* p : fp.GetDynamicProperties() )
@@ -292,7 +294,7 @@ BOOST_AUTO_TEST_CASE( CustomPropertiesExposedAsDynamic )
     BOOST_REQUIRE( mpn );
     BOOST_REQUIRE( supplier );
 
-    wxAny v = fp.Get( mpn );
+    wxAny    v = fp.Get( mpn );
     wxString text;
 
     BOOST_REQUIRE( v.GetAs( &text ) );

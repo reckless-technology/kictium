@@ -34,8 +34,7 @@
 
 // Keep in step with the extensions S3D::ImportModel sniffs and with EXTENSIONS in
 // model_preview_manager_windows.cpp, which verifies the registration this list creates.
-PCWSTR fileTypes[] = { L".stp",  L".stpz", L".step", L".stepz", L".igs",
-                       L".iges", L".wrl",  L".wrz",  L".x3d" };
+PCWSTR fileTypes[] = { L".stp", L".stpz", L".step", L".stepz", L".igs", L".iges", L".wrl", L".wrz", L".x3d" };
 size_t fileTypeCount = ARRAYSIZE( fileTypes );
 
 const CLSID CLSID_KiCad3DPreviewHandler = {
@@ -47,7 +46,7 @@ const CLSID APPID_KiCad3DPreviewHandler = {
 
 long g_cRefModule = 0;
 
-HINSTANCE          g_hInst = NULL;
+HINSTANCE g_hInst = NULL;
 
 STDAPI_( BOOL ) DllMain( HINSTANCE hInstance, DWORD dwReason, void* )
 {
@@ -55,7 +54,6 @@ STDAPI_( BOOL ) DllMain( HINSTANCE hInstance, DWORD dwReason, void* )
     {
         g_hInst = hInstance;
         DisableThreadLibraryCalls( hInstance );
-
     }
 
     return TRUE;
@@ -80,7 +78,7 @@ STDAPI DllGetClassObject( REFCLSID clsid, REFIID riid, void** ppv )
         hr = E_OUTOFMEMORY;
 
         KICAD_3D_PREVIEW_CLASS_FACTORY* pKiCad3dPreviewClassFactory =
-                new ( std::nothrow ) KICAD_3D_PREVIEW_CLASS_FACTORY();
+                new( std::nothrow ) KICAD_3D_PREVIEW_CLASS_FACTORY();
         if( pKiCad3dPreviewClassFactory )
         {
             hr = pKiCad3dPreviewClassFactory->QueryInterface( riid, ppv );

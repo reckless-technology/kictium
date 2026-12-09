@@ -44,7 +44,7 @@ public:
     explicit SCHEMATIC_TEXT_VAR_ADAPTER( SCHEMATIC& aSchematic );
     ~SCHEMATIC_TEXT_VAR_ADAPTER() override = default;
 
-    TEXT_VAR_TRACKER&       Tracker()       { return m_tracker; }
+    TEXT_VAR_TRACKER&       Tracker() { return m_tracker; }
     const TEXT_VAR_TRACKER& Tracker() const { return m_tracker; }
 
     void OnSchItemsAdded( SCHEMATIC& aSch, std::vector<SCH_ITEM*>& aItems ) override;

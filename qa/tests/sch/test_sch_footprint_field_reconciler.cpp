@@ -124,8 +124,7 @@ BOOST_AUTO_TEST_CASE( EagleFootprintFieldsRelinkToCache )
     for( const auto& [nick, item] : after )
     {
         BOOST_CHECK_MESSAGE( nick == cacheNick,
-                             wxString::Format( "Footprint field '%s:%s' not re-linked to cache",
-                                               nick, item ) );
+                             wxString::Format( "Footprint field '%s:%s' not re-linked to cache", nick, item ) );
     }
 }
 

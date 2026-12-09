@@ -62,7 +62,7 @@ BOOST_AUTO_TEST_CASE( UnofferedOptionReadsBackAsNever )
     // The footprint editor has no router, and its grid helper snaps to pads only in the "always"
     // mode, so a router-only value left in the config must not read back as any kind of snapping.
     std::vector<MAGNETIC_OPTIONS> options = MagneticSnapOptions( false );
-    int index = MagneticSnapIndex( options, MAGNETIC_OPTIONS::CAPTURE_CURSOR_IN_TRACK_TOOL );
+    int                           index = MagneticSnapIndex( options, MAGNETIC_OPTIONS::CAPTURE_CURSOR_IN_TRACK_TOOL );
 
     BOOST_CHECK( MagneticSnapValue( options, index ) == MAGNETIC_OPTIONS::NO_EFFECT );
 }

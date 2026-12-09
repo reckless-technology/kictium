@@ -48,7 +48,7 @@ class OBJECT_3D
 public:
     explicit OBJECT_3D( OBJECT_3D_TYPE aObjType );
 
-    void SetBoardItem( BOARD_ITEM* aBoardItem ) { m_boardItem = aBoardItem; }
+    void        SetBoardItem( BOARD_ITEM* aBoardItem ) { m_boardItem = aBoardItem; }
     BOARD_ITEM* GetBoardItem() const { return m_boardItem; }
 
     void SetMaterial( const MATERIAL* aMaterial )
@@ -58,11 +58,8 @@ public:
     }
 
     const MATERIAL* GetMaterial() const { return m_material; }
-    float GetModelTransparency() const { return m_modelTransparency; }
-    void SetModelTransparency( float aModelTransparency )
-    {
-        m_modelTransparency = aModelTransparency;
-    }
+    float           GetModelTransparency() const { return m_modelTransparency; }
+    void            SetModelTransparency( float aModelTransparency ) { m_modelTransparency = aModelTransparency; }
 
     virtual SFVEC3F GetDiffuseColor( const HITINFO& aHitInfo ) const = 0;
 
@@ -91,9 +88,9 @@ public:
     const SFVEC3F& GetCentroid() const { return m_centroid; }
 
 protected:
-    BBOX_3D m_bbox;
-    SFVEC3F m_centroid;
-    OBJECT_3D_TYPE m_obj_type;
+    BBOX_3D         m_bbox;
+    SFVEC3F         m_centroid;
+    OBJECT_3D_TYPE  m_obj_type;
     const MATERIAL* m_material;
 
     BOARD_ITEM* m_boardItem;
@@ -109,20 +106,11 @@ protected:
 class OBJECT_3D_STATS
 {
 public:
-    void ResetStats()
-    {
-        memset( m_counter, 0, sizeof( unsigned int ) * static_cast<int>( OBJECT_3D_TYPE::MAX ) );
-    }
+    void ResetStats() { memset( m_counter, 0, sizeof( unsigned int ) * static_cast<int>( OBJECT_3D_TYPE::MAX ) ); }
 
-    unsigned int GetCountOf( OBJECT_3D_TYPE aObjType ) const
-    {
-        return m_counter[static_cast<int>( aObjType )];
-    }
+    unsigned int GetCountOf( OBJECT_3D_TYPE aObjType ) const { return m_counter[static_cast<int>( aObjType )]; }
 
-    void AddOne( OBJECT_3D_TYPE aObjType )
-    {
-        m_counter[static_cast<int>( aObjType )]++;
-    }
+    void AddOne( OBJECT_3D_TYPE aObjType ) { m_counter[static_cast<int>( aObjType )]++; }
 
     // void PrintStats();
 
@@ -135,7 +123,7 @@ public:
     }
 
 private:
-    OBJECT_3D_STATS(){ ResetStats(); }
+    OBJECT_3D_STATS() { ResetStats(); }
     OBJECT_3D_STATS( const OBJECT_3D_STATS& old );
     const OBJECT_3D_STATS& operator=( const OBJECT_3D_STATS& old );
     ~OBJECT_3D_STATS() {}

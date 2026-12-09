@@ -44,8 +44,8 @@ public:
      * @param aEnableNumbering enable pad numbering
      * @param aOrigPos original item position (used for computing the circular array radius)
      */
-    DIALOG_CREATE_ARRAY( PCB_BASE_FRAME* aParent, std::unique_ptr<ARRAY_OPTIONS>& aOptions,
-                         bool aEnableNumbering, const VECTOR2I& aOrigPos );
+    DIALOG_CREATE_ARRAY( PCB_BASE_FRAME* aParent, std::unique_ptr<ARRAY_OPTIONS>& aOptions, bool aEnableNumbering,
+                         const VECTOR2I& aOrigPos );
     ~DIALOG_CREATE_ARRAY();
 
     // Implement the RECEIVER interface for the callback from the TOOL

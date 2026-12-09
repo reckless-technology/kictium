@@ -46,7 +46,7 @@ struct ZONE_ENTRY
     std::string    layer;
     std::string    net;
     int            outlineCount = 0;
-    int            vertexCount  = 0;
+    int            vertexCount = 0;
     SHAPE_POLY_SET polySet;
 };
 
@@ -62,27 +62,27 @@ struct ZONE_STATS
 {
     std::string layer;
     std::string net;
-    int         outlineCount     = 0;
-    int         vertexCount      = 0;
-    int         triangleCount    = 0;
-    int64_t     timeUs           = 0;
-    double      originalArea     = 0.0;
+    int         outlineCount = 0;
+    int         vertexCount = 0;
+    int         triangleCount = 0;
+    int64_t     timeUs = 0;
+    double      originalArea = 0.0;
     double      triangulatedArea = 0.0;
-    double      areaCoverage     = 0.0;
-    double      meanTriArea      = 0.0;
-    double      stddevTriArea    = 0.0;
-    int         spikeyTriangles  = 0;
-    double      spikeyRatio      = 0.0;
+    double      areaCoverage = 0.0;
+    double      meanTriArea = 0.0;
+    double      stddevTriArea = 0.0;
+    int         spikeyTriangles = 0;
+    double      spikeyRatio = 0.0;
 
     // Regularity metrics. minAngle percentiles describe the tail of thin triangles; the
     // worst 1% (p1) is the sliver signal, p50 the typical shape. Angles are degrees.
-    double      minAnglePctl1    = 0.0;
-    double      minAnglePctl5    = 0.0;
-    double      minAnglePctl50   = 0.0;
-    int         trisBelow5Deg    = 0;
-    int         trisBelow10Deg   = 0;
-    int         trisBelow15Deg   = 0;
-    double      meanRadiusRatio  = 0.0;
+    double minAnglePctl1 = 0.0;
+    double minAnglePctl5 = 0.0;
+    double minAnglePctl50 = 0.0;
+    int    trisBelow5Deg = 0;
+    int    trisBelow10Deg = 0;
+    int    trisBelow15Deg = 0;
+    double meanRadiusRatio = 0.0;
 
     // Per-triangle minimum interior angles, retained so the global run can aggregate
     // corpus-wide percentiles rather than averaging per-zone summaries.
@@ -94,16 +94,16 @@ struct BASELINE_ZONE
 {
     std::string layer;
     std::string net;
-    int         triangleCount   = 0;
-    double      areaCoverage    = 0.0;
-    double      spikeyRatio     = 0.0;
-    double      stddevTriArea   = 0.0;
+    int         triangleCount = 0;
+    double      areaCoverage = 0.0;
+    double      spikeyRatio = 0.0;
+    double      stddevTriArea = 0.0;
     int         spikeyTriangles = 0;
-    double      originalArea    = 0.0;
-    double      minAnglePctl1   = 0.0;
-    double      minAnglePctl5   = 0.0;
-    int         trisBelow10Deg  = 0;
-    int64_t     timeUs          = 0;
+    double      originalArea = 0.0;
+    double      minAnglePctl1 = 0.0;
+    double      minAnglePctl5 = 0.0;
+    int         trisBelow10Deg = 0;
+    int64_t     timeUs = 0;
 };
 
 
@@ -116,13 +116,13 @@ struct BASELINE_BOARD
 struct BASELINE_DATA
 {
     std::map<std::string, BASELINE_BOARD> boards;
-    int     totalTriangles = 0;
-    int     totalSpikeyTri = 0;
-    int64_t totalTimeUs    = 0;
-    double spikeyRatio    = 0.0;
-    int    zoneCount      = 0;
-    int    boardCount     = 0;
-    bool   valid          = false;
+    int                                   totalTriangles = 0;
+    int                                   totalSpikeyTri = 0;
+    int64_t                               totalTimeUs = 0;
+    double                                spikeyRatio = 0.0;
+    int                                   zoneCount = 0;
+    int                                   boardCount = 0;
+    bool                                  valid = false;
 };
 
 
@@ -142,20 +142,20 @@ struct ZONE_COMPARISON
     std::string layer;
     std::string net;
 
-    int    baseTriangles    = 0;
-    int    curTriangles     = 0;
-    double baseSpikeyRatio  = 0.0;
-    double curSpikeyRatio   = 0.0;
-    double baseStddev       = 0.0;
-    double curStddev        = 0.0;
-    double baseCoverage     = 0.0;
-    double curCoverage      = 0.0;
-    double baseMinAngleP5   = 0.0;
-    double curMinAngleP5    = 0.0;
-    int    baseBelow10Deg   = 0;
-    int    curBelow10Deg    = 0;
-    int64_t baseTimeUs      = 0;
-    int64_t curTimeUs       = 0;
+    int     baseTriangles = 0;
+    int     curTriangles = 0;
+    double  baseSpikeyRatio = 0.0;
+    double  curSpikeyRatio = 0.0;
+    double  baseStddev = 0.0;
+    double  curStddev = 0.0;
+    double  baseCoverage = 0.0;
+    double  curCoverage = 0.0;
+    double  baseMinAngleP5 = 0.0;
+    double  curMinAngleP5 = 0.0;
+    int     baseBelow10Deg = 0;
+    int     curBelow10Deg = 0;
+    int64_t baseTimeUs = 0;
+    int64_t curTimeUs = 0;
 
     double spikeyDeltaPp() const { return ( curSpikeyRatio - baseSpikeyRatio ) * 100.0; }
 
@@ -183,8 +183,7 @@ struct ZONE_COMPARISON
         if( baseTimeUs == 0 )
             return curTimeUs == 0 ? 0.0 : 100.0;
 
-        return static_cast<double>( curTimeUs - baseTimeUs ) / static_cast<double>( baseTimeUs )
-               * 100.0;
+        return static_cast<double>( curTimeUs - baseTimeUs ) / static_cast<double>( baseTimeUs ) * 100.0;
     }
 };
 
@@ -215,22 +214,22 @@ BASELINE_DATA LoadBaseline( const fs::path& aJsonPath )
     if( j.contains( "metadata" ) )
     {
         baseline.boardCount = j["metadata"].value( "board_count", 0 );
-        baseline.zoneCount  = j["metadata"].value( "zone_count", 0 );
+        baseline.zoneCount = j["metadata"].value( "zone_count", 0 );
     }
 
     if( j.contains( "global" ) )
     {
         baseline.totalTriangles = j["global"].value( "total_triangles", 0 );
         baseline.totalSpikeyTri = j["global"].value( "total_spikey_triangles", 0 );
-        baseline.totalTimeUs    = j["global"].value( "total_time_us", (int64_t) 0 );
-        baseline.spikeyRatio    = j["global"].value( "spikey_ratio", 0.0 );
+        baseline.totalTimeUs = j["global"].value( "total_time_us", (int64_t) 0 );
+        baseline.spikeyRatio = j["global"].value( "spikey_ratio", 0.0 );
     }
 
     if( j.contains( "boards" ) )
     {
         for( const auto& boardJson : j["boards"] )
         {
-            std::string source = boardJson.value( "source", "" );
+            std::string    source = boardJson.value( "source", "" );
             BASELINE_BOARD board;
 
             if( boardJson.contains( "zones" ) )
@@ -238,18 +237,18 @@ BASELINE_DATA LoadBaseline( const fs::path& aJsonPath )
                 for( const auto& zoneJson : boardJson["zones"] )
                 {
                     BASELINE_ZONE zone;
-                    zone.layer           = zoneJson.value( "layer", "" );
-                    zone.net             = zoneJson.value( "net", "" );
-                    zone.triangleCount   = zoneJson.value( "triangle_count", 0 );
-                    zone.areaCoverage    = zoneJson.value( "area_coverage", 0.0 );
-                    zone.spikeyRatio     = zoneJson.value( "spikey_ratio", 0.0 );
-                    zone.stddevTriArea   = zoneJson.value( "stddev_triangle_area_nm2", 0.0 );
+                    zone.layer = zoneJson.value( "layer", "" );
+                    zone.net = zoneJson.value( "net", "" );
+                    zone.triangleCount = zoneJson.value( "triangle_count", 0 );
+                    zone.areaCoverage = zoneJson.value( "area_coverage", 0.0 );
+                    zone.spikeyRatio = zoneJson.value( "spikey_ratio", 0.0 );
+                    zone.stddevTriArea = zoneJson.value( "stddev_triangle_area_nm2", 0.0 );
                     zone.spikeyTriangles = zoneJson.value( "spikey_triangles", 0 );
-                    zone.originalArea    = zoneJson.value( "original_area_nm2", 0.0 );
-                    zone.minAnglePctl1   = zoneJson.value( "min_angle_p1_deg", 0.0 );
-                    zone.minAnglePctl5   = zoneJson.value( "min_angle_p5_deg", 0.0 );
-                    zone.trisBelow10Deg  = zoneJson.value( "tris_below_10deg", 0 );
-                    zone.timeUs          = zoneJson.value( "time_us", (int64_t) 0 );
+                    zone.originalArea = zoneJson.value( "original_area_nm2", 0.0 );
+                    zone.minAnglePctl1 = zoneJson.value( "min_angle_p1_deg", 0.0 );
+                    zone.minAnglePctl5 = zoneJson.value( "min_angle_p5_deg", 0.0 );
+                    zone.trisBelow10Deg = zoneJson.value( "tris_below_10deg", 0 );
+                    zone.timeUs = zoneJson.value( "time_us", (int64_t) 0 );
                     board.zones.push_back( zone );
                 }
             }
@@ -270,8 +269,7 @@ bool ParsePolyFile( const fs::path& aPath, BOARD_ENTRY& aBoard )
     if( !file.is_open() )
         return false;
 
-    std::string content( ( std::istreambuf_iterator<char>( file ) ),
-                         std::istreambuf_iterator<char>() );
+    std::string content( ( std::istreambuf_iterator<char>( file ) ), std::istreambuf_iterator<char>() );
 
     size_t srcStart = content.find( "(source \"" );
 
@@ -323,7 +321,7 @@ bool ParsePolyFile( const fs::path& aPath, BOARD_ENTRY& aBoard )
 
         if( polysetStart != std::string::npos )
         {
-            std::string remainder = content.substr( polysetStart );
+            std::string       remainder = content.substr( polysetStart );
             std::stringstream ss( remainder );
 
             if( entry.polySet.Parse( ss ) )
@@ -365,8 +363,8 @@ double Percentile( const std::vector<double>& aSorted, double aPct )
         return aSorted.front();
 
     double rank = aPct / 100.0 * static_cast<double>( aSorted.size() - 1 );
-    size_t lo   = static_cast<size_t>( std::floor( rank ) );
-    size_t hi   = static_cast<size_t>( std::ceil( rank ) );
+    size_t lo = static_cast<size_t>( std::floor( rank ) );
+    size_t hi = static_cast<size_t>( std::ceil( rank ) );
     double frac = rank - static_cast<double>( lo );
 
     return aSorted[lo] + frac * ( aSorted[hi] - aSorted[lo] );
@@ -376,10 +374,10 @@ double Percentile( const std::vector<double>& aSorted, double aPct )
 ZONE_STATS ComputeZoneStats( ZONE_ENTRY& aZone )
 {
     ZONE_STATS stats;
-    stats.layer        = aZone.layer;
-    stats.net          = aZone.net;
+    stats.layer = aZone.layer;
+    stats.net = aZone.net;
     stats.outlineCount = aZone.outlineCount;
-    stats.vertexCount  = aZone.vertexCount;
+    stats.vertexCount = aZone.vertexCount;
     stats.originalArea = aZone.polySet.Area();
 
     // The geometry walk below needs a triangulation anyway, and aZone.polySet has never been
@@ -453,13 +451,13 @@ ZONE_STATS ComputeZoneStats( ZONE_ENTRY& aZone )
 
     if( stats.triangleCount > 0 )
     {
-        stats.spikeyRatio      = static_cast<double>( stats.spikeyTriangles ) / stats.triangleCount;
-        stats.meanRadiusRatio  = radiusRatioSum / stats.triangleCount;
+        stats.spikeyRatio = static_cast<double>( stats.spikeyTriangles ) / stats.triangleCount;
+        stats.meanRadiusRatio = radiusRatioSum / stats.triangleCount;
 
         std::vector<double> sorted = stats.minAngles;
         std::sort( sorted.begin(), sorted.end() );
-        stats.minAnglePctl1  = Percentile( sorted, 1.0 );
-        stats.minAnglePctl5  = Percentile( sorted, 5.0 );
+        stats.minAnglePctl1 = Percentile( sorted, 1.0 );
+        stats.minAnglePctl5 = Percentile( sorted, 5.0 );
         stats.minAnglePctl50 = Percentile( sorted, 50.0 );
     }
 
@@ -470,44 +468,43 @@ ZONE_STATS ComputeZoneStats( ZONE_ENTRY& aZone )
 nlohmann::json ZoneStatsToJson( const ZONE_STATS& aStats )
 {
     nlohmann::json j;
-    j["layer"]                    = aStats.layer;
-    j["net"]                      = aStats.net;
-    j["outline_count"]            = aStats.outlineCount;
-    j["vertex_count"]             = aStats.vertexCount;
-    j["triangle_count"]           = aStats.triangleCount;
-    j["time_us"]                  = aStats.timeUs;
-    j["original_area_nm2"]        = aStats.originalArea;
-    j["triangulated_area_nm2"]    = aStats.triangulatedArea;
-    j["area_coverage"]            = aStats.areaCoverage;
-    j["mean_triangle_area_nm2"]   = aStats.meanTriArea;
+    j["layer"] = aStats.layer;
+    j["net"] = aStats.net;
+    j["outline_count"] = aStats.outlineCount;
+    j["vertex_count"] = aStats.vertexCount;
+    j["triangle_count"] = aStats.triangleCount;
+    j["time_us"] = aStats.timeUs;
+    j["original_area_nm2"] = aStats.originalArea;
+    j["triangulated_area_nm2"] = aStats.triangulatedArea;
+    j["area_coverage"] = aStats.areaCoverage;
+    j["mean_triangle_area_nm2"] = aStats.meanTriArea;
     j["stddev_triangle_area_nm2"] = aStats.stddevTriArea;
-    j["spikey_triangles"]         = aStats.spikeyTriangles;
-    j["spikey_ratio"]             = aStats.spikeyRatio;
-    j["min_angle_p1_deg"]         = aStats.minAnglePctl1;
-    j["min_angle_p5_deg"]         = aStats.minAnglePctl5;
-    j["min_angle_p50_deg"]        = aStats.minAnglePctl50;
-    j["tris_below_5deg"]          = aStats.trisBelow5Deg;
-    j["tris_below_10deg"]         = aStats.trisBelow10Deg;
-    j["tris_below_15deg"]         = aStats.trisBelow15Deg;
-    j["mean_radius_ratio"]        = aStats.meanRadiusRatio;
+    j["spikey_triangles"] = aStats.spikeyTriangles;
+    j["spikey_ratio"] = aStats.spikeyRatio;
+    j["min_angle_p1_deg"] = aStats.minAnglePctl1;
+    j["min_angle_p5_deg"] = aStats.minAnglePctl5;
+    j["min_angle_p50_deg"] = aStats.minAnglePctl50;
+    j["tris_below_5deg"] = aStats.trisBelow5Deg;
+    j["tris_below_10deg"] = aStats.trisBelow10Deg;
+    j["tris_below_15deg"] = aStats.trisBelow15Deg;
+    j["mean_radius_ratio"] = aStats.meanRadiusRatio;
     return j;
 }
 
 
-ZONE_COMPARISON CompareZone( const std::string& aSource, const ZONE_STATS& aCurrent,
-                             const BASELINE_ZONE* aBaseline )
+ZONE_COMPARISON CompareZone( const std::string& aSource, const ZONE_STATS& aCurrent, const BASELINE_ZONE* aBaseline )
 {
     ZONE_COMPARISON cmp;
-    cmp.source          = aSource;
-    cmp.layer           = aCurrent.layer;
-    cmp.net             = aCurrent.net;
-    cmp.curTriangles    = aCurrent.triangleCount;
-    cmp.curSpikeyRatio  = aCurrent.spikeyRatio;
-    cmp.curStddev       = aCurrent.stddevTriArea;
-    cmp.curCoverage     = aCurrent.areaCoverage;
-    cmp.curMinAngleP5   = aCurrent.minAnglePctl5;
-    cmp.curBelow10Deg   = aCurrent.trisBelow10Deg;
-    cmp.curTimeUs       = aCurrent.timeUs;
+    cmp.source = aSource;
+    cmp.layer = aCurrent.layer;
+    cmp.net = aCurrent.net;
+    cmp.curTriangles = aCurrent.triangleCount;
+    cmp.curSpikeyRatio = aCurrent.spikeyRatio;
+    cmp.curStddev = aCurrent.stddevTriArea;
+    cmp.curCoverage = aCurrent.areaCoverage;
+    cmp.curMinAngleP5 = aCurrent.minAnglePctl5;
+    cmp.curBelow10Deg = aCurrent.trisBelow10Deg;
+    cmp.curTimeUs = aCurrent.timeUs;
 
     if( !aBaseline )
     {
@@ -515,18 +512,17 @@ ZONE_COMPARISON CompareZone( const std::string& aSource, const ZONE_STATS& aCurr
         return cmp;
     }
 
-    cmp.baseTriangles   = aBaseline->triangleCount;
+    cmp.baseTriangles = aBaseline->triangleCount;
     cmp.baseSpikeyRatio = aBaseline->spikeyRatio;
-    cmp.baseStddev      = aBaseline->stddevTriArea;
-    cmp.baseCoverage    = aBaseline->areaCoverage;
-    cmp.baseMinAngleP5  = aBaseline->minAnglePctl5;
-    cmp.baseBelow10Deg  = aBaseline->trisBelow10Deg;
-    cmp.baseTimeUs      = aBaseline->timeUs;
+    cmp.baseStddev = aBaseline->stddevTriArea;
+    cmp.baseCoverage = aBaseline->areaCoverage;
+    cmp.baseMinAngleP5 = aBaseline->minAnglePctl5;
+    cmp.baseBelow10Deg = aBaseline->trisBelow10Deg;
+    cmp.baseTimeUs = aBaseline->timeUs;
 
-    bool coverageBroke = aCurrent.originalArea > 0.0
-                         && ( aCurrent.areaCoverage < 0.99 || aCurrent.areaCoverage > 1.01 );
-    bool newFailure = aCurrent.triangleCount == 0 && aBaseline->triangleCount > 0
-                      && aCurrent.originalArea > 0.0;
+    bool coverageBroke =
+            aCurrent.originalArea > 0.0 && ( aCurrent.areaCoverage < 0.99 || aCurrent.areaCoverage > 1.01 );
+    bool newFailure = aCurrent.triangleCount == 0 && aBaseline->triangleCount > 0 && aCurrent.originalArea > 0.0;
 
     if( coverageBroke || newFailure )
     {
@@ -546,8 +542,8 @@ ZONE_COMPARISON CompareZone( const std::string& aSource, const ZONE_STATS& aCurr
     // from the corpus total, comparing two builds on one machine.
     struct AXIS
     {
-        double delta;      // signed change, current minus baseline
-        double threshold;  // magnitude below which the axis counts as unchanged
+        double delta;     // signed change, current minus baseline
+        double threshold; // magnitude below which the axis counts as unchanged
         bool   lowerBetter;
     };
 
@@ -555,12 +551,11 @@ ZONE_COMPARISON CompareZone( const std::string& aSource, const ZONE_STATS& aCurr
     // single signed score where positive is worse, matching the lowerBetter axes.
     double regressScore = ( cmp.baseMinAngleP5 - cmp.curMinAngleP5 )
                           + ( cmp.curBelow10Deg - cmp.baseBelow10Deg )
-                                    / std::max( 1.0, static_cast<double>( cmp.baseTriangles ) )
-                                    * 100.0;
+                                    / std::max( 1.0, static_cast<double>( cmp.baseTriangles ) ) * 100.0;
 
     std::vector<AXIS> axes = {
-        { regressScore,           1.0, true },  // regularity (positive worse)
-        { cmp.triangleDeltaPct(), 5.0, true },  // count (more tris is worse)
+        { regressScore, 1.0, true },           // regularity (positive worse)
+        { cmp.triangleDeltaPct(), 5.0, true }, // count (more tris is worse)
     };
 
     cmp.type = CHANGE_TYPE::UNCHANGED;
@@ -605,14 +600,13 @@ std::string FormatZoneDetail( const ZONE_COMPARISON& aCmp )
     ss << "  " << aCmp.source << " " << aCmp.layer << " \"" << aCmp.net << "\"" << "\n";
     ss << std::fixed << std::setprecision( 1 );
     ss << "    time: " << FormatSign( aCmp.timeDeltaPct(), "%" );
-    ss << "  minAngleP5: " << aCmp.baseMinAngleP5 << " -> " << aCmp.curMinAngleP5
-       << " deg (" << FormatSign( aCmp.minAngleP5DeltaDeg(), "deg" ) << ")";
+    ss << "  minAngleP5: " << aCmp.baseMinAngleP5 << " -> " << aCmp.curMinAngleP5 << " deg ("
+       << FormatSign( aCmp.minAngleP5DeltaDeg(), "deg" ) << ")";
     ss << "  <10deg: " << aCmp.baseBelow10Deg << " -> " << aCmp.curBelow10Deg;
-    ss << "\n    spikey: " << ( aCmp.baseSpikeyRatio * 100.0 ) << "% -> "
-       << ( aCmp.curSpikeyRatio * 100.0 ) << "% (" << FormatSign( aCmp.spikeyDeltaPp(), "pp" )
-       << ")";
-    ss << "  triangles: " << aCmp.baseTriangles << " -> " << aCmp.curTriangles
-       << " (" << FormatSign( aCmp.triangleDeltaPct(), "%" ) << ")";
+    ss << "\n    spikey: " << ( aCmp.baseSpikeyRatio * 100.0 ) << "% -> " << ( aCmp.curSpikeyRatio * 100.0 ) << "% ("
+       << FormatSign( aCmp.spikeyDeltaPp(), "pp" ) << ")";
+    ss << "  triangles: " << aCmp.baseTriangles << " -> " << aCmp.curTriangles << " ("
+       << FormatSign( aCmp.triangleDeltaPct(), "%" ) << ")";
 
     if( aCmp.baseStddev > 0.0 || aCmp.curStddev > 0.0 )
     {
@@ -623,8 +617,7 @@ std::string FormatZoneDetail( const ZONE_COMPARISON& aCmp )
 }
 
 
-void OutputComparisonReport( const BASELINE_DATA& aBaseline,
-                             const std::vector<ZONE_COMPARISON>& aComparisons,
+void OutputComparisonReport( const BASELINE_DATA& aBaseline, const std::vector<ZONE_COMPARISON>& aComparisons,
                              int aTotalTriangles, int aTotalSpikeyTri, int aTotalZones )
 {
     std::vector<ZONE_COMPARISON> breaking;
@@ -636,10 +629,10 @@ void OutputComparisonReport( const BASELINE_DATA& aBaseline,
     {
         switch( cmp.type )
         {
-        case CHANGE_TYPE::BREAKING:    breaking.push_back( cmp ); break;
-        case CHANGE_TYPE::REGRESSION:  regressions.push_back( cmp ); break;
+        case CHANGE_TYPE::BREAKING: breaking.push_back( cmp ); break;
+        case CHANGE_TYPE::REGRESSION: regressions.push_back( cmp ); break;
         case CHANGE_TYPE::IMPROVEMENT: improvements.push_back( cmp ); break;
-        case CHANGE_TYPE::UNCHANGED:   unchanged++; break;
+        case CHANGE_TYPE::UNCHANGED: unchanged++; break;
         }
     }
 
@@ -660,29 +653,23 @@ void OutputComparisonReport( const BASELINE_DATA& aBaseline,
 
     report << "\n=== Triangulation Comparison vs Baseline ===\n\n";
 
-    report << "Baseline: " << aBaseline.boardCount << " boards, "
-           << aBaseline.zoneCount << " zones\n";
+    report << "Baseline: " << aBaseline.boardCount << " boards, " << aBaseline.zoneCount << " zones\n";
     report << "Current:  " << aTotalZones << " zones\n\n";
 
     double baseSpikey = aBaseline.spikeyRatio * 100.0;
-    double curSpikey = aTotalTriangles > 0
-                               ? static_cast<double>( aTotalSpikeyTri ) / aTotalTriangles * 100.0
-                               : 0.0;
+    double curSpikey = aTotalTriangles > 0 ? static_cast<double>( aTotalSpikeyTri ) / aTotalTriangles * 100.0 : 0.0;
 
     report << "Global:\n";
-    report << "  Triangles:  " << aBaseline.totalTriangles << " -> " << aTotalTriangles
-           << " (" << FormatSign(
-                          aTotalTriangles - aBaseline.totalTriangles == 0
+    report << "  Triangles:  " << aBaseline.totalTriangles << " -> " << aTotalTriangles << " ("
+           << FormatSign( aTotalTriangles - aBaseline.totalTriangles == 0
                                   ? 0.0
                                   : ( aTotalTriangles - aBaseline.totalTriangles )
-                                            / static_cast<double>( aBaseline.totalTriangles )
-                                            * 100.0,
+                                            / static_cast<double>( aBaseline.totalTriangles ) * 100.0,
                           "%" )
            << ")\n";
     report << "  Spikey:     " << baseSpikey << "% -> " << curSpikey << "% ("
            << FormatSign( curSpikey - baseSpikey, "pp" ) << ")\n";
-    report << "  Spikey ct:  " << aBaseline.totalSpikeyTri << " -> " << aTotalSpikeyTri
-           << "\n\n";
+    report << "  Spikey ct:  " << aBaseline.totalSpikeyTri << " -> " << aTotalSpikeyTri << "\n\n";
 
     report << "BREAKING: " << breaking.size() << " zones\n";
 
@@ -731,16 +718,13 @@ void OutputComparisonReport( const BASELINE_DATA& aBaseline,
     if( improvements.empty() )
         report << "  (none)\n";
 
-    report << "\nSummary: " << improvements.size() << " improved, "
-           << regressions.size() << " regressed, "
-           << breaking.size() << " breaking, "
-           << unchanged << " unchanged\n";
+    report << "\nSummary: " << improvements.size() << " improved, " << regressions.size() << " regressed, "
+           << breaking.size() << " breaking, " << unchanged << " unchanged\n";
 
     BOOST_TEST_MESSAGE( report.str() );
 
     BOOST_CHECK_MESSAGE( breaking.empty(),
-                         std::to_string( breaking.size() )
-                                 + " zone(s) have breaking triangulation changes" );
+                         std::to_string( breaking.size() ) + " zone(s) have breaking triangulation changes" );
 }
 
 
@@ -765,14 +749,13 @@ BOOST_AUTO_TEST_CASE( BenchmarkAllExtractedPolygons )
         return;
     }
 
-    fs::path jsonPath = fs::path( dataDir ) / "triangulation_status.json";
+    fs::path      jsonPath = fs::path( dataDir ) / "triangulation_status.json";
     BASELINE_DATA baseline = LoadBaseline( jsonPath );
 
     if( baseline.valid )
     {
-        BOOST_TEST_MESSAGE( "Loaded baseline: " << baseline.boardCount << " boards, "
-                            << baseline.zoneCount << " zones, "
-                            << baseline.totalTriangles << " triangles" );
+        BOOST_TEST_MESSAGE( "Loaded baseline: " << baseline.boardCount << " boards, " << baseline.zoneCount
+                                                << " zones, " << baseline.totalTriangles << " triangles" );
     }
     else
     {
@@ -798,9 +781,9 @@ BOOST_AUTO_TEST_CASE( BenchmarkAllExtractedPolygons )
 
     int     totalTriangles = 0;
     int     totalSpikeyTri = 0;
-    int     totalZones     = 0;
-    int     totalBelow10   = 0;
-    int64_t totalTimeUs    = 0;
+    int     totalZones = 0;
+    int     totalBelow10 = 0;
+    int64_t totalTimeUs = 0;
 
     // Corpus-wide min-angle percentiles are computed from every triangle rather than by
     // averaging per-zone summaries, so one huge zone cannot dominate the tail statistics.
@@ -827,8 +810,8 @@ BOOST_AUTO_TEST_CASE( BenchmarkAllExtractedPolygons )
         }
 
         int     boardTriangles = 0;
-        int     boardSpikey    = 0;
-        int64_t boardTimeUs    = 0;
+        int     boardSpikey = 0;
+        int64_t boardTimeUs = 0;
 
         const BASELINE_BOARD* baseBoard = nullptr;
         auto                  it = baseline.boards.find( board.source );
@@ -840,25 +823,22 @@ BOOST_AUTO_TEST_CASE( BenchmarkAllExtractedPolygons )
         {
             ZONE_STATS stats = ComputeZoneStats( board.zones[zi] );
 
-            BOOST_CHECK_MESSAGE(
-                    stats.triangleCount > 0 || stats.originalArea == 0.0,
-                    board.source + " " + stats.layer + " " + stats.net
-                            + " produced 0 triangles with non-zero area" );
+            BOOST_CHECK_MESSAGE( stats.triangleCount > 0 || stats.originalArea == 0.0,
+                                 board.source + " " + stats.layer + " " + stats.net
+                                         + " produced 0 triangles with non-zero area" );
 
             if( stats.originalArea > 0.0 )
             {
-                BOOST_CHECK_MESSAGE(
-                        stats.areaCoverage > 0.999 && stats.areaCoverage < 1.001,
-                        board.source + " " + stats.layer + " " + stats.net
-                                + " area coverage: " + std::to_string( stats.areaCoverage ) );
+                BOOST_CHECK_MESSAGE( stats.areaCoverage > 0.999 && stats.areaCoverage < 1.001,
+                                     board.source + " " + stats.layer + " " + stats.net
+                                             + " area coverage: " + std::to_string( stats.areaCoverage ) );
             }
 
             boardTriangles += stats.triangleCount;
-            boardSpikey    += stats.spikeyTriangles;
-            boardTimeUs    += stats.timeUs;
-            totalBelow10   += stats.trisBelow10Deg;
-            globalMinAngles.insert( globalMinAngles.end(), stats.minAngles.begin(),
-                                    stats.minAngles.end() );
+            boardSpikey += stats.spikeyTriangles;
+            boardTimeUs += stats.timeUs;
+            totalBelow10 += stats.trisBelow10Deg;
+            globalMinAngles.insert( globalMinAngles.end(), stats.minAngles.begin(), stats.minAngles.end() );
             totalZones++;
 
             if( baseline.valid )
@@ -874,33 +854,28 @@ BOOST_AUTO_TEST_CASE( BenchmarkAllExtractedPolygons )
 
         totalTriangles += boardTriangles;
         totalSpikeyTri += boardSpikey;
-        totalTimeUs    += boardTimeUs;
+        totalTimeUs += boardTimeUs;
     }
 
-    BOOST_TEST_MESSAGE( "Total triangles: " << totalTriangles
-                        << "  Spikey: " << totalSpikeyTri
-                        << " (" << ( totalTriangles > 0
-                                         ? 100.0 * totalSpikeyTri / totalTriangles
-                                         : 0.0 )
-                        << "%)" );
+    BOOST_TEST_MESSAGE( "Total triangles: " << totalTriangles << "  Spikey: " << totalSpikeyTri << " ("
+                                            << ( totalTriangles > 0 ? 100.0 * totalSpikeyTri / totalTriangles : 0.0 )
+                                            << "%)" );
 
     std::sort( globalMinAngles.begin(), globalMinAngles.end() );
-    BOOST_TEST_MESSAGE( "Global min-angle deg  p1: " << Percentile( globalMinAngles, 1.0 )
-                        << "  p5: " << Percentile( globalMinAngles, 5.0 )
-                        << "  p50: " << Percentile( globalMinAngles, 50.0 )
-                        << "  (<10deg: " << totalBelow10 << " = "
-                        << ( totalTriangles > 0 ? 100.0 * totalBelow10 / totalTriangles : 0.0 )
-                        << "%)" );
+    BOOST_TEST_MESSAGE( "Global min-angle deg  p1: "
+                        << Percentile( globalMinAngles, 1.0 ) << "  p5: " << Percentile( globalMinAngles, 5.0 )
+                        << "  p50: " << Percentile( globalMinAngles, 50.0 ) << "  (<10deg: " << totalBelow10 << " = "
+                        << ( totalTriangles > 0 ? 100.0 * totalBelow10 / totalTriangles : 0.0 ) << "%)" );
     // Only comparable against a total from the same machine and build
-    BOOST_TEST_MESSAGE( "Total time: " << totalTimeUs / 1000.0 << " ms (baseline "
-                        << baseline.totalTimeUs / 1000.0 << " ms)" );
+    BOOST_TEST_MESSAGE( "Total time: " << totalTimeUs / 1000.0 << " ms (baseline " << baseline.totalTimeUs / 1000.0
+                                       << " ms)" );
 
     if( baseline.valid )
         OutputComparisonReport( baseline, comparisons, totalTriangles, totalSpikeyTri, totalZones );
 }
 
-#if !defined( __MINGW32__ )   // on mingw use of * boost::unit_test::disabled() creates serious link issues
-BOOST_AUTO_TEST_CASE( UpdateTriangulationStatus, * boost::unit_test::disabled() )
+#if !defined( __MINGW32__ ) // on mingw use of * boost::unit_test::disabled() creates serious link issues
+BOOST_AUTO_TEST_CASE( UpdateTriangulationStatus, *boost::unit_test::disabled() )
 {
     // Naming the enclosing suite with --run_test overrides disabled(), which would otherwise
     // rewrite the tracked baseline with whatever timings the local machine produced
@@ -930,9 +905,9 @@ BOOST_AUTO_TEST_CASE( UpdateTriangulationStatus, * boost::unit_test::disabled() 
 
     int    totalTriangles = 0;
     int    totalSpikeyTri = 0;
-    int    totalZones     = 0;
-    double totalTimeUs    = 0.0;
-    double totalArea      = 0.0;
+    int    totalZones = 0;
+    double totalTimeUs = 0.0;
+    double totalArea = 0.0;
 
     nlohmann::json boardsJson = nlohmann::json::array();
 
@@ -948,8 +923,8 @@ BOOST_AUTO_TEST_CASE( UpdateTriangulationStatus, * boost::unit_test::disabled() 
         nlohmann::json zonesJson = nlohmann::json::array();
 
         int    boardTriangles = 0;
-        int    boardSpikey    = 0;
-        double boardTimeUs    = 0.0;
+        int    boardSpikey = 0;
+        double boardTimeUs = 0.0;
 
         for( ZONE_ENTRY& zone : board.zones )
         {
@@ -957,9 +932,9 @@ BOOST_AUTO_TEST_CASE( UpdateTriangulationStatus, * boost::unit_test::disabled() 
             zonesJson.push_back( ZoneStatsToJson( stats ) );
 
             boardTriangles += stats.triangleCount;
-            boardSpikey    += stats.spikeyTriangles;
-            boardTimeUs    += static_cast<double>( stats.timeUs );
-            totalArea      += stats.triangulatedArea;
+            boardSpikey += stats.spikeyTriangles;
+            boardTimeUs += static_cast<double>( stats.timeUs );
+            totalArea += stats.triangulatedArea;
             totalZones++;
         }
 
@@ -967,35 +942,31 @@ BOOST_AUTO_TEST_CASE( UpdateTriangulationStatus, * boost::unit_test::disabled() 
 
         nlohmann::json boardTotals;
         boardTotals["triangle_count"] = boardTriangles;
-        boardTotals["time_us"]        = static_cast<int64_t>( boardTimeUs );
-        boardTotals["spikey_ratio"]   = boardTriangles > 0
-                                                ? static_cast<double>( boardSpikey ) / boardTriangles
-                                                : 0.0;
+        boardTotals["time_us"] = static_cast<int64_t>( boardTimeUs );
+        boardTotals["spikey_ratio"] = boardTriangles > 0 ? static_cast<double>( boardSpikey ) / boardTriangles : 0.0;
         boardJson["board_totals"] = boardTotals;
         boardsJson.push_back( boardJson );
 
         totalTriangles += boardTriangles;
         totalSpikeyTri += boardSpikey;
-        totalTimeUs    += boardTimeUs;
+        totalTimeUs += boardTimeUs;
     }
 
     nlohmann::json globalJson;
-    globalJson["total_triangles"]        = totalTriangles;
-    globalJson["total_time_us"]          = static_cast<int64_t>( totalTimeUs );
-    globalJson["total_area_nm2"]         = totalArea;
+    globalJson["total_triangles"] = totalTriangles;
+    globalJson["total_time_us"] = static_cast<int64_t>( totalTimeUs );
+    globalJson["total_area_nm2"] = totalArea;
     globalJson["total_spikey_triangles"] = totalSpikeyTri;
-    globalJson["spikey_ratio"]           = totalTriangles > 0
-                                                   ? static_cast<double>( totalSpikeyTri ) / totalTriangles
-                                                   : 0.0;
+    globalJson["spikey_ratio"] = totalTriangles > 0 ? static_cast<double>( totalSpikeyTri ) / totalTriangles : 0.0;
 
     nlohmann::json metadataJson;
     metadataJson["board_count"] = static_cast<int>( polyFiles.size() );
-    metadataJson["zone_count"]  = totalZones;
+    metadataJson["zone_count"] = totalZones;
 
     nlohmann::json jsonOutput;
     jsonOutput["metadata"] = metadataJson;
-    jsonOutput["global"]   = globalJson;
-    jsonOutput["boards"]   = boardsJson;
+    jsonOutput["global"] = globalJson;
+    jsonOutput["boards"] = boardsJson;
 
     fs::path jsonPath = fs::path( dataDir ) / "triangulation_status.json";
 
@@ -1006,7 +977,7 @@ BOOST_AUTO_TEST_CASE( UpdateTriangulationStatus, * boost::unit_test::disabled() 
 
     BOOST_TEST_MESSAGE( "Wrote triangulation status to " << jsonPath );
     BOOST_TEST_MESSAGE( "Boards: " << polyFiles.size() << "  Zones: " << totalZones
-                        << "  Triangles: " << totalTriangles );
+                                   << "  Triangles: " << totalTriangles );
 }
 #endif
 

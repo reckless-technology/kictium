@@ -39,7 +39,11 @@
  */
 struct SEQUENTIAL_PAD_ENUMERATION_PARAMS
 {
-    SEQUENTIAL_PAD_ENUMERATION_PARAMS() : m_start_number( 1 ), m_step( 1 ) {}
+    SEQUENTIAL_PAD_ENUMERATION_PARAMS() :
+            m_start_number( 1 ),
+            m_step( 1 )
+    {
+    }
 
     /// @brief Starting number for pad names
     int m_start_number;

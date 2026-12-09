@@ -48,14 +48,36 @@ BOOST_AUTO_TEST_CASE( SignalTerminalPadsRoundTrip )
     board->Add( fp1 );
     board->Add( fp2 );
 
-    PAD* p1a = new PAD( fp1 ); p1a->SetFrontShape( PAD_SHAPE::CIRCLE ); p1a->SetSize( F_Cu, VECTOR2I( 1000000,1000000 ) ); p1a->SetPosition( VECTOR2I( 0,0 ) ); p1a->SetNumber( wxS( "1" ) ); fp1->Add( p1a );
-    PAD* p1b = new PAD( fp1 ); p1b->SetFrontShape( PAD_SHAPE::CIRCLE ); p1b->SetSize( F_Cu, VECTOR2I( 1000000,1000000 ) ); p1b->SetPosition( VECTOR2I( 3000000,0 ) ); p1b->SetNumber( wxS( "2" ) ); fp1->Add( p1b );
-    PAD* p2a = new PAD( fp2 ); p2a->SetFrontShape( PAD_SHAPE::CIRCLE ); p2a->SetSize( F_Cu, VECTOR2I( 1000000,1000000 ) ); p2a->SetPosition( VECTOR2I( 10000000,0 ) ); p2a->SetNumber( wxS( "1" ) ); fp2->Add( p2a );
-    PAD* p2b = new PAD( fp2 ); p2b->SetFrontShape( PAD_SHAPE::CIRCLE ); p2b->SetSize( F_Cu, VECTOR2I( 1000000,1000000 ) ); p2b->SetPosition( VECTOR2I( 13000000,0 ) ); p2b->SetNumber( wxS( "2" ) ); fp2->Add( p2b );
+    PAD* p1a = new PAD( fp1 );
+    p1a->SetFrontShape( PAD_SHAPE::CIRCLE );
+    p1a->SetSize( F_Cu, VECTOR2I( 1000000, 1000000 ) );
+    p1a->SetPosition( VECTOR2I( 0, 0 ) );
+    p1a->SetNumber( wxS( "1" ) );
+    fp1->Add( p1a );
+    PAD* p1b = new PAD( fp1 );
+    p1b->SetFrontShape( PAD_SHAPE::CIRCLE );
+    p1b->SetSize( F_Cu, VECTOR2I( 1000000, 1000000 ) );
+    p1b->SetPosition( VECTOR2I( 3000000, 0 ) );
+    p1b->SetNumber( wxS( "2" ) );
+    fp1->Add( p1b );
+    PAD* p2a = new PAD( fp2 );
+    p2a->SetFrontShape( PAD_SHAPE::CIRCLE );
+    p2a->SetSize( F_Cu, VECTOR2I( 1000000, 1000000 ) );
+    p2a->SetPosition( VECTOR2I( 10000000, 0 ) );
+    p2a->SetNumber( wxS( "1" ) );
+    fp2->Add( p2a );
+    PAD* p2b = new PAD( fp2 );
+    p2b->SetFrontShape( PAD_SHAPE::CIRCLE );
+    p2b->SetSize( F_Cu, VECTOR2I( 1000000, 1000000 ) );
+    p2b->SetPosition( VECTOR2I( 13000000, 0 ) );
+    p2b->SetNumber( wxS( "2" ) );
+    fp2->Add( p2b );
 
     // Add nets first so pads referencing them are valid
-    NETINFO_ITEM* n1 = new NETINFO_ITEM( board.get(), wxS( "Net-(1)" ), 1 ); board->Add( n1 );
-    NETINFO_ITEM* n2 = new NETINFO_ITEM( board.get(), wxS( "Net-(2)" ), 2 ); board->Add( n2 );
+    NETINFO_ITEM* n1 = new NETINFO_ITEM( board.get(), wxS( "Net-(1)" ), 1 );
+    board->Add( n1 );
+    NETINFO_ITEM* n2 = new NETINFO_ITEM( board.get(), wxS( "Net-(2)" ), 2 );
+    board->Add( n2 );
 
     n1->SetNetChain( wxS( "SIG_A" ) );
     n2->SetNetChain( wxS( "SIG_A" ) );
@@ -65,16 +87,26 @@ BOOST_AUTO_TEST_CASE( SignalTerminalPadsRoundTrip )
     p2a->SetNet( n2 );
 
     // Assign terminal pads (simulate import heuristic outcome)
-    n1->SetTerminalPad( 0, p1a ); n1->SetTerminalPad( 1, p2a );
-    n2->SetTerminalPad( 0, p1a ); n2->SetTerminalPad( 1, p2a );
+    n1->SetTerminalPad( 0, p1a );
+    n1->SetTerminalPad( 1, p2a );
+    n2->SetTerminalPad( 0, p1a );
+    n2->SetTerminalPad( 1, p2a );
 
     // Store original UUIDs for debugging comparison after reload
     wxString orig_p1a = p1a->m_Uuid.AsString();
     wxString orig_p2a = p2a->m_Uuid.AsString();
 
     // Create simple tracks to ensure nets are serialized
-    PCB_TRACK* t1 = new PCB_TRACK( board.get() ); t1->SetNetCode( 1 ); t1->SetStart( p1a->GetPosition() ); t1->SetEnd( p2a->GetPosition() ); board->Add( t1 );
-    PCB_TRACK* t2 = new PCB_TRACK( board.get() ); t2->SetNetCode( 2 ); t2->SetStart( p1a->GetPosition() ); t2->SetEnd( p2a->GetPosition() ); board->Add( t2 );
+    PCB_TRACK* t1 = new PCB_TRACK( board.get() );
+    t1->SetNetCode( 1 );
+    t1->SetStart( p1a->GetPosition() );
+    t1->SetEnd( p2a->GetPosition() );
+    board->Add( t1 );
+    PCB_TRACK* t2 = new PCB_TRACK( board.get() );
+    t2->SetNetCode( 2 );
+    t2->SetStart( p1a->GetPosition() );
+    t2->SetEnd( p2a->GetPosition() );
+    board->Add( t2 );
 
     auto tmpFile = std::filesystem::temp_directory_path() / "net_chain_terminal_pads_roundtrip.kicad_pcb";
     plugin.SaveBoard( tmpFile.string(), *board );
@@ -99,9 +131,13 @@ BOOST_AUTO_TEST_CASE( SignalTerminalPadsRoundTrip )
     BOOST_REQUIRE( ln2->GetTerminalPad( 0 ) );
     BOOST_REQUIRE( ln2->GetTerminalPad( 1 ) );
 
-    BOOST_TEST_MESSAGE( wxString::Format( wxS("orig p1a=%s p2a=%s"), orig_p1a, orig_p2a ) );
-    BOOST_TEST_MESSAGE( wxString::Format( wxS("loaded terminal A net1=%s net2=%s"), ln1->GetTerminalPad(0)->m_Uuid.AsString(), ln2->GetTerminalPad(0)->m_Uuid.AsString() ) );
-    BOOST_TEST_MESSAGE( wxString::Format( wxS("loaded terminal B net1=%s net2=%s"), ln1->GetTerminalPad(1)->m_Uuid.AsString(), ln2->GetTerminalPad(1)->m_Uuid.AsString() ) );
+    BOOST_TEST_MESSAGE( wxString::Format( wxS( "orig p1a=%s p2a=%s" ), orig_p1a, orig_p2a ) );
+    BOOST_TEST_MESSAGE( wxString::Format( wxS( "loaded terminal A net1=%s net2=%s" ),
+                                          ln1->GetTerminalPad( 0 )->m_Uuid.AsString(),
+                                          ln2->GetTerminalPad( 0 )->m_Uuid.AsString() ) );
+    BOOST_TEST_MESSAGE( wxString::Format( wxS( "loaded terminal B net1=%s net2=%s" ),
+                                          ln1->GetTerminalPad( 1 )->m_Uuid.AsString(),
+                                          ln2->GetTerminalPad( 1 )->m_Uuid.AsString() ) );
 
     // UUIDs can be regenerated on load (timestamp -> UUID or duplicate resolution). Validate
     // that both nets agree on terminal pads and that those pads exist in the loaded board.
@@ -115,8 +151,10 @@ BOOST_AUTO_TEST_CASE( SignalTerminalPadsRoundTrip )
     {
         for( PAD* pad : fp->Pads() )
         {
-            if( pad == termA1 ) foundA = true;
-            if( pad == termB1 ) foundB = true;
+            if( pad == termA1 )
+                foundA = true;
+            if( pad == termB1 )
+                foundB = true;
         }
     }
     BOOST_CHECK( foundA );
@@ -127,16 +165,21 @@ BOOST_AUTO_TEST_CASE( SingleNetSignalNamePersists )
 {
     std::unique_ptr<BOARD> board = std::make_unique<BOARD>();
     // Single net with explicit signal name, no terminal pads
-    NETINFO_ITEM* n1 = new NETINFO_ITEM( board.get(), wxS( "Net-(X)" ), 1 ); board->Add( n1 );
+    NETINFO_ITEM* n1 = new NETINFO_ITEM( board.get(), wxS( "Net-(X)" ), 1 );
+    board->Add( n1 );
     n1->SetNetChain( wxS( "CLK_REF" ) );
     // Add trivial track so net is serialized
-    PCB_TRACK* t = new PCB_TRACK( board.get() ); t->SetNetCode( 1 ); t->SetStart( VECTOR2I(0,0) ); t->SetEnd( VECTOR2I(1000000,0) ); board->Add( t );
+    PCB_TRACK* t = new PCB_TRACK( board.get() );
+    t->SetNetCode( 1 );
+    t->SetStart( VECTOR2I( 0, 0 ) );
+    t->SetEnd( VECTOR2I( 1000000, 0 ) );
+    board->Add( t );
 
     auto tmpFile = std::filesystem::temp_directory_path() / "single_net_chain_roundtrip.kicad_pcb";
     plugin.SaveBoard( tmpFile.string(), *board );
 
     std::unique_ptr<BOARD> loaded = plugin.LoadBoard( tmpFile.string() );
-    NETINFO_ITEM* ln1 = loaded->FindNet( 1 );
+    NETINFO_ITEM*          ln1 = loaded->FindNet( 1 );
     BOOST_REQUIRE( ln1 );
     BOOST_CHECK_EQUAL( ln1->GetNetChain(), wxS( "CLK_REF" ) );
 }
@@ -146,10 +189,14 @@ BOOST_AUTO_TEST_CASE( SignalsSurviveBuildListOfNets )
     std::unique_ptr<BOARD> board = std::make_unique<BOARD>();
 
     // Create 4 nets
-    NETINFO_ITEM* n1 = new NETINFO_ITEM( board.get(), wxS( "Net-(R1-Pad1)" ), 1 ); board->Add( n1 );
-    NETINFO_ITEM* n2 = new NETINFO_ITEM( board.get(), wxS( "Net-(R1-Pad2)" ), 2 ); board->Add( n2 );
-    NETINFO_ITEM* n3 = new NETINFO_ITEM( board.get(), wxS( "Net-(R2-Pad2)" ), 3 ); board->Add( n3 );
-    NETINFO_ITEM* n4 = new NETINFO_ITEM( board.get(), wxS( "Net-(R3-Pad2)" ), 4 ); board->Add( n4 );
+    NETINFO_ITEM* n1 = new NETINFO_ITEM( board.get(), wxS( "Net-(R1-Pad1)" ), 1 );
+    board->Add( n1 );
+    NETINFO_ITEM* n2 = new NETINFO_ITEM( board.get(), wxS( "Net-(R1-Pad2)" ), 2 );
+    board->Add( n2 );
+    NETINFO_ITEM* n3 = new NETINFO_ITEM( board.get(), wxS( "Net-(R2-Pad2)" ), 3 );
+    board->Add( n3 );
+    NETINFO_ITEM* n4 = new NETINFO_ITEM( board.get(), wxS( "Net-(R3-Pad2)" ), 4 );
+    board->Add( n4 );
 
     for( NETINFO_ITEM* n : { n1, n2, n3, n4 } )
         n->SetNetChain( wxS( "Signal1" ) );
@@ -174,8 +221,9 @@ BOOST_AUTO_TEST_CASE( SignalsSurviveBuildListOfNets )
     // Simulate GUI post-load rebuild that previously cleared signals
     loaded->BuildListOfNets();
 
-    int signalCount = 0;
-    std::set<wxString> expectedNames = { wxS("Net-(R1-Pad1)"), wxS("Net-(R1-Pad2)"), wxS("Net-(R2-Pad2)"), wxS("Net-(R3-Pad2)") };
+    int                signalCount = 0;
+    std::set<wxString> expectedNames = { wxS( "Net-(R1-Pad1)" ), wxS( "Net-(R1-Pad2)" ), wxS( "Net-(R2-Pad2)" ),
+                                         wxS( "Net-(R3-Pad2)" ) };
     std::set<wxString> seenNames;
     for( NETINFO_ITEM* net : loaded->GetNetInfo() )
     {

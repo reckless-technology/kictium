@@ -58,10 +58,7 @@ public:
 
 private:
     // Build an index from the layer id and the netcode, to store a track in buffer
-    int idxFromLayNet( int aLayer, int aNetcode ) const
-    {
-        return ( aNetcode << 8 ) + ( aLayer & 0xFF );
-    }
+    int idxFromLayNet( int aLayer, int aNetcode ) const { return ( aNetcode << 8 ) + ( aLayer & 0xFF ); }
 
     // Track buffer, tracks are grouped by layer+netcode
     std::map<int, std::vector<PCB_TRACK*>> m_map_tracks;
@@ -90,8 +87,8 @@ class TEARDROP_MANAGER
 public:
     enum TEARDROP_VARIANT
     {
-        TD_TYPE_PADVIA,     // Specify a teardrop on a pad via
-        TD_TYPE_TRACKEND    // specify a teardrop on a rond end of a wide track
+        TD_TYPE_PADVIA,  // Specify a teardrop on a pad via
+        TD_TYPE_TRACKEND // specify a teardrop on a rond end of a wide track
     };
 
     TEARDROP_MANAGER( BOARD* aBoard, TOOL_MANAGER* aToolManager );
@@ -101,8 +98,7 @@ public:
      * dirtying the anchors of the latter.  Call this BEFORE connectivity is updated.
      */
     void RemoveTeardrops( BOARD_COMMIT& aCommit, std::vector<BOARD_ITEM*>* dirtyPadsAndVias,
-                          std::set<PCB_TRACK*>* dirtyTracks,
-                          const std::vector<BOARD_ITEM*>* dirtyCopper = nullptr );
+                          std::set<PCB_TRACK*>* dirtyTracks, const std::vector<BOARD_ITEM*>* dirtyCopper = nullptr );
     /**
      * Update teardrops on a list of items.
      */
@@ -122,7 +118,7 @@ public:
 
     void DeleteTrackToTrackTeardrops( BOARD_COMMIT& aCommit );
 
-    static int GetWidth( BOARD_ITEM* aItem, PCB_LAYER_ID aLayer );
+    static int  GetWidth( BOARD_ITEM* aItem, PCB_LAYER_ID aLayer );
     static bool IsRound( BOARD_ITEM* aItem, PCB_LAYER_ID aLayer );
     static bool IsUniformlyRound( BOARD_ITEM* aItem );
 
@@ -132,14 +128,13 @@ private:
     /**
      * @return true if the given aViaPad + aTrack is located inside a zone of the same netname
      */
-    bool areItemsInSameZone( BOARD_ITEM* aPadOrVia, PCB_TRACK* aTrack) const;
+    bool areItemsInSameZone( BOARD_ITEM* aPadOrVia, PCB_TRACK* aTrack ) const;
 
     /**
      * @return one set per filled island of aZone on aLayer, holding what that island reaches.
      * Islands stay apart because two items are only joined by the pour if one island has both.
      */
-    const std::vector<std::set<const BOARD_ITEM*>>& zoneConnections( ZONE* aZone,
-                                                                    PCB_LAYER_ID aLayer ) const;
+    const std::vector<std::set<const BOARD_ITEM*>>& zoneConnections( ZONE* aZone, PCB_LAYER_ID aLayer ) const;
 
     /// @return aItem's netcode, or NETINFO_LIST::UNCONNECTED.  IsConnected() is not a proxy;
     /// a copper graphic in a footprint answers false to it and still carries a net.
@@ -147,8 +142,7 @@ private:
 
     /// @return the clearance aSourceTrack owes aItem on aLayer, less the DRC epsilon, so that
     /// geometry sitting exactly at the limit is not rejected where DRC would pass it.
-    int pairClearance( PCB_TRACK* aSourceTrack, BOARD_ITEM* aItem,
-                       PCB_LAYER_ID aLayer ) const;
+    int pairClearance( PCB_TRACK* aSourceTrack, BOARD_ITEM* aItem, PCB_LAYER_ID aLayer ) const;
 
     /// Build the copper collision index, deferred so a commit with no teardrop candidate
     /// never pays for it.
@@ -170,9 +164,8 @@ private:
      * nothing of what is nearby, so bisect down from it; the result is within a few percent.
      * @return false if no width down to the track width clears the neighbouring copper
      */
-    bool computeFittedTeardropPolygon( const TEARDROP_PARAMETERS& aParams,
-                                       std::vector<VECTOR2I>& aPoints, PCB_TRACK* aTrack,
-                                       PCB_TRACK* aSourceTrack, BOARD_ITEM* aOther,
+    bool computeFittedTeardropPolygon( const TEARDROP_PARAMETERS& aParams, std::vector<VECTOR2I>& aPoints,
+                                       PCB_TRACK* aTrack, PCB_TRACK* aSourceTrack, BOARD_ITEM* aOther,
                                        const VECTOR2I& aOtherPos ) const;
 
     /// Return the centerline chord length through aOther's copper span at aInsidePoint.
@@ -186,11 +179,9 @@ private:
      * and do not give a good curve shape for other pad shapes
      * use m_m_heightRatio
      */
-    void computeCurvedForRoundShape( const TEARDROP_PARAMETERS& aParams,
-                                     std::vector<VECTOR2I>& aPoly, PCB_LAYER_ID aLayer,
-                                     int aTrackHalfWidth,
-                                     const VECTOR2D& aTrackDir, BOARD_ITEM* aOther,
-                                     const VECTOR2I& aOtherPos, std::vector<VECTOR2I>& aPts ) const;
+    void computeCurvedForRoundShape( const TEARDROP_PARAMETERS& aParams, std::vector<VECTOR2I>& aPoly,
+                                     PCB_LAYER_ID aLayer, int aTrackHalfWidth, const VECTOR2D& aTrackDir,
+                                     BOARD_ITEM* aOther, const VECTOR2I& aOtherPos, std::vector<VECTOR2I>& aPts ) const;
 
 
     /**
@@ -199,21 +190,17 @@ private:
      * so use computeCurvedForRoundShape() for round shapes for better result.
      * For rounded rectangles, special handling ensures curves are tangent to corner radii.
      */
-    void computeCurvedForRectShape( const TEARDROP_PARAMETERS& aParams,
-                                    std::vector<VECTOR2I>& aPoly, int aTdWidth,
-                                    int aTrackHalfWidth, std::vector<VECTOR2I>& aPts,
-                                    const VECTOR2I& aIntersection, BOARD_ITEM* aOther,
-                                    const VECTOR2I& aOtherPos, PCB_LAYER_ID aLayer ) const;
+    void computeCurvedForRectShape( const TEARDROP_PARAMETERS& aParams, std::vector<VECTOR2I>& aPoly, int aTdWidth,
+                                    int aTrackHalfWidth, std::vector<VECTOR2I>& aPts, const VECTOR2I& aIntersection,
+                                    BOARD_ITEM* aOther, const VECTOR2I& aOtherPos, PCB_LAYER_ID aLayer ) const;
 
     /**
      * Compute all teardrop points of the polygon shape
      * @return true if the polygonal shape was calculated, false if not buildable
      * use m_lengthRatio and m_heightRatio
      */
-    bool computeTeardropPolygon( const TEARDROP_PARAMETERS& aParams,
-                                 std::vector<VECTOR2I>& aCorners, PCB_TRACK* aTrack,
-                                 PCB_TRACK* aSourceTrack, BOARD_ITEM* aOther,
-                                 const VECTOR2I& aOtherPos ) const;
+    bool computeTeardropPolygon( const TEARDROP_PARAMETERS& aParams, std::vector<VECTOR2I>& aCorners, PCB_TRACK* aTrack,
+                                 PCB_TRACK* aSourceTrack, BOARD_ITEM* aOther, const VECTOR2I& aOtherPos ) const;
     /**
      * Compute the 2 points on pad/via of the teardrop shape
      *
@@ -230,9 +217,8 @@ private:
      * m_heightRatio is the factor to calculate the aViaPad teardrop size
      * @return false if these 2 points are not found
      */
-    bool computeAnchorPoints( const TEARDROP_PARAMETERS& aParams, PCB_LAYER_ID aLayer,
-                              BOARD_ITEM* aItem, const VECTOR2I& aPos,
-                              std::vector<VECTOR2I>& aPts ) const;
+    bool computeAnchorPoints( const TEARDROP_PARAMETERS& aParams, PCB_LAYER_ID aLayer, BOARD_ITEM* aItem,
+                              const VECTOR2I& aPos, std::vector<VECTOR2I>& aPts ) const;
 
     /**
      * Find a track connected to the end of another track
@@ -242,8 +228,8 @@ private:
      * @param aEndPoint is the coordinate to test
      * @return a reference to the touching track (or nullptr)
      */
-    PCB_TRACK* findTouchingTrack( EDA_ITEM_FLAGS& aMatchType, PCB_TRACK* aTrackRef,
-                                  PCB_TRACK* aSourceTrack, const VECTOR2I& aEndPoint ) const;
+    PCB_TRACK* findTouchingTrack( EDA_ITEM_FLAGS& aMatchType, PCB_TRACK* aTrackRef, PCB_TRACK* aSourceTrack,
+                                  const VECTOR2I& aEndPoint ) const;
 
     /**
      * Build the UUID a teardrop is created with.
@@ -269,8 +255,8 @@ private:
      * @param aSourceTrack is the board track it belongs to, not the stub geometry came from
      * @param aUuid is the UUID to give the teardrop
      */
-    ZONE* createTeardrop( TEARDROP_VARIANT aTeardropVariant, std::vector<VECTOR2I>& aPoints,
-                          PCB_TRACK* aSourceTrack, const KIID& aUuid ) const;
+    ZONE* createTeardrop( TEARDROP_VARIANT aTeardropVariant, std::vector<VECTOR2I>& aPoints, PCB_TRACK* aSourceTrack,
+                          const KIID& aUuid ) const;
 
     ZONE* createTeardropMask( TEARDROP_VARIANT aTeardropVariant, std::vector<VECTOR2I>& aPoints,
                               PCB_TRACK* aSourceTrack, const KIID& aUuid ) const;
@@ -284,8 +270,7 @@ private:
      * @param aUuid is the UUID to give the teardrop
      */
     void createAndAddTeardropWithMask( BOARD_COMMIT& aCommit, TEARDROP_VARIANT aTeardropVariant,
-                                       std::vector<VECTOR2I>& aPoints, PCB_TRACK* aSourceTrack,
-                                       const KIID& aUuid );
+                                       std::vector<VECTOR2I>& aPoints, PCB_TRACK* aSourceTrack, const KIID& aUuid );
 
     /**
      * Attempts to create a track-to-track teardrop
@@ -300,9 +285,8 @@ private:
      * @return true if teardrop was created successfully
      */
     bool tryCreateTrackTeardrop( BOARD_COMMIT& aCommit, const TEARDROP_PARAMETERS& aParams,
-                                 TEARDROP_VARIANT aTeardropVariant, PCB_TRACK* aTrack,
-                                 PCB_TRACK* aSourceTrack, BOARD_ITEM* aCandidate,
-                                 const VECTOR2I& aPos, const KIID& aUuid );
+                                 TEARDROP_VARIANT aTeardropVariant, PCB_TRACK* aTrack, PCB_TRACK* aSourceTrack,
+                                 BOARD_ITEM* aCandidate, const VECTOR2I& aPos, const KIID& aUuid );
 
     /**
      * Set priority of created teardrops. smaller have bigger priority
@@ -323,33 +307,31 @@ private:
      *  if the connected track length is too small
      * @return true if a point on a track can be found as anchor point of a teardrop
      */
-    bool findAnchorPointsOnTrack( const TEARDROP_PARAMETERS& aParams, VECTOR2I& aStartPoint,
-                                  VECTOR2I& aEndPoint, VECTOR2I& aIntersection,
-                                  PCB_TRACK*& aTrack, PCB_TRACK* aSourceTrack, BOARD_ITEM* aOther,
-                                  const VECTOR2I& aOtherPos, int* aEffectiveTeardropLen ) const;
+    bool findAnchorPointsOnTrack( const TEARDROP_PARAMETERS& aParams, VECTOR2I& aStartPoint, VECTOR2I& aEndPoint,
+                                  VECTOR2I& aIntersection, PCB_TRACK*& aTrack, PCB_TRACK* aSourceTrack,
+                                  BOARD_ITEM* aOther, const VECTOR2I& aOtherPos, int* aEffectiveTeardropLen ) const;
 
 private:
-    int                       m_tolerance;      // max dist between track end point and pad/via
-                                                //   center to see them connected to ut a teardrop
+    int m_tolerance; // max dist between track end point and pad/via
+                     //   center to see them connected to ut a teardrop
     BOARD*                    m_board;
     TOOL_MANAGER*             m_toolManager;
-    TEARDROP_PARAMETERS_LIST* m_prmsList;       // the teardrop parameters list, from the board design settings
+    TEARDROP_PARAMETERS_LIST* m_prmsList; // the teardrop parameters list, from the board design settings
 
-    DRC_RTREE                 m_tracksRTree;
-    TRACK_BUFFER              m_trackLookupList;
-    std::vector<ZONE*>        m_createdTdList;  // list of new created teardrops
+    DRC_RTREE          m_tracksRTree;
+    TRACK_BUFFER       m_trackLookupList;
+    std::vector<ZONE*> m_createdTdList; // list of new created teardrops
 
     /// The teardrops of this pass by layer, since m_copperRTree cannot take inserts once built.
     std::map<PCB_LAYER_ID, KIRTREE::DYNAMIC_RTREE<ZONE*, int, 2>> m_createdTdRTree;
 
     /// Every copper item on the board before this pass, to keep teardrops off other nets.
-    mutable DRC_RTREE         m_copperRTree;
-    mutable bool              m_copperIndexed;
+    mutable DRC_RTREE m_copperRTree;
+    mutable bool      m_copperIndexed;
 
-    mutable std::unordered_map<PTR_LAYER_CACHE_KEY, std::vector<std::set<const BOARD_ITEM*>>>
-            m_zoneConnectionCache;
+    mutable std::unordered_map<PTR_LAYER_CACHE_KEY, std::vector<std::set<const BOARD_ITEM*>>> m_zoneConnectionCache;
 
     mutable std::unordered_map<PTR_PTR_LAYER_CACHE_KEY, int> m_pairClearanceCache;
 };
 
-#endif  // ifndef TEARDROP_H
+#endif // ifndef TEARDROP_H

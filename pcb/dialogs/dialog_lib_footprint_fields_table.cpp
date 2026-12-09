@@ -70,13 +70,14 @@ class LIB_FOOTPRINT_FIELDS_EDITOR_GRID_TRICKS : public FIELDS_TABLE_GRID_TRICKS
 {
 public:
     LIB_FOOTPRINT_FIELDS_EDITOR_GRID_TRICKS( DIALOG_LIB_FOOTPRINT_FIELDS_TABLE* aParent, WX_GRID* aGrid,
-                                             VIEW_CONTROLS_GRID_DATA_MODEL* aViewFieldsData,
+                                             VIEW_CONTROLS_GRID_DATA_MODEL*               aViewFieldsData,
                                              LIB_FOOTPRINT_FIELDS_EDITOR_GRID_DATA_MODEL* aDataModel ) :
             FIELDS_TABLE_GRID_TRICKS( aParent, aGrid, aDataModel ),
             m_dlg( aParent ),
             m_viewControlsDataModel( aViewFieldsData ),
             m_dataModel( aDataModel )
-    {}
+    {
+    }
 
 protected:
     bool toggleCell( int aRow, int aCol, bool aPreserveSelection = false ) override
@@ -112,7 +113,7 @@ protected:
         if( aEvent.GetId() == MYID_SHOW_DATASHEET )
         {
             wxString datasheetUri = m_grid->GetCellValue( row, col );
-            GetAssociatedDocument( m_dlg, datasheetUri, &m_dlg->Prj(), nullptr, { } );
+            GetAssociatedDocument( m_dlg, datasheetUri, &m_dlg->Prj(), nullptr, {} );
         }
         else if( aEvent.GetId() >= GRIDTRICKS_FIRST_SHOWHIDE )
         {
@@ -236,8 +237,7 @@ void DIALOG_LIB_FOOTPRINT_FIELDS_TABLE::loadFootprints()
     }
     catch( const IO_ERROR& ioe )
     {
-        wxMessageBox( wxString::Format( _( "Error loading footprints from library '%s': %s" ),
-                                        libName, ioe.What() ) );
+        wxMessageBox( wxString::Format( _( "Error loading footprints from library '%s': %s" ), libName, ioe.What() ) );
         return;
     }
 
@@ -295,12 +295,11 @@ DIALOG_LIB_FOOTPRINT_FIELDS_TABLE::~DIALOG_LIB_FOOTPRINT_FIELDS_TABLE()
 
 wxGridCellEditor* DIALOG_LIB_FOOTPRINT_FIELDS_TABLE::createDatasheetEditor()
 {
-    return new GRID_CELL_URL_EDITOR(
-            this, nullptr,
-            [this]( int aRow )
-            {
-                return getDatasheetContext( m_dataModel->GetRowReferences( aRow ) );
-            } );
+    return new GRID_CELL_URL_EDITOR( this, nullptr,
+                                     [this]( int aRow )
+                                     {
+                                         return getDatasheetContext( m_dataModel->GetRowReferences( aRow ) );
+                                     } );
 }
 
 
@@ -350,8 +349,8 @@ bool DIALOG_LIB_FOOTPRINT_FIELDS_TABLE::TransferDataFromWindow()
     bool allChangesApplied = m_dataModel->ApplyData(
             [&]( FOOTPRINT& aFootprint )
             {
-                bool saved = m_parent->SaveFootprintInLibrary( &aFootprint,
-                                                               aFootprint.GetFPID().GetUniStringLibNickname() );
+                bool saved =
+                        m_parent->SaveFootprintInLibrary( &aFootprint, aFootprint.GetFPID().GetUniStringLibNickname() );
 
                 libraryChanged |= saved;
 
@@ -377,23 +376,22 @@ bool DIALOG_LIB_FOOTPRINT_FIELDS_TABLE::TransferDataFromWindow()
 
 void DIALOG_LIB_FOOTPRINT_FIELDS_TABLE::LoadFieldNames()
 {
-    auto addMandatoryField =
-            [&]( FIELD_T aFieldId, bool aShow, bool aGroupBy )
-            {
-                m_mandatoryFieldListIndexes[aFieldId] = m_viewControlsDataModel->GetNumberRows();
+    auto addMandatoryField = [&]( FIELD_T aFieldId, bool aShow, bool aGroupBy )
+    {
+        m_mandatoryFieldListIndexes[aFieldId] = m_viewControlsDataModel->GetNumberRows();
 
-                AddField( GetDefaultFieldName( aFieldId, UNTRANSLATED ), GetDefaultFieldName( aFieldId, TRANSLATED ),
-                          aShow, aGroupBy );
-            };
+        AddField( GetDefaultFieldName( aFieldId, UNTRANSLATED ), GetDefaultFieldName( aFieldId, TRANSLATED ), aShow,
+                  aGroupBy );
+    };
 
     AddField( wxS( "${FOOTPRINT_NAME}" ), _( "Footprint Name" ), true, false );
 
     // Add mandatory fields first            show   groupBy
-    addMandatoryField( FIELD_T::REFERENCE,   false,  false  );
-    addMandatoryField( FIELD_T::VALUE,       true,   false  );
-    addMandatoryField( FIELD_T::FOOTPRINT,   true,   false  );
-    addMandatoryField( FIELD_T::DATASHEET,   true,   false  );
-    addMandatoryField( FIELD_T::DESCRIPTION, false,  false  );
+    addMandatoryField( FIELD_T::REFERENCE, false, false );
+    addMandatoryField( FIELD_T::VALUE, true, false );
+    addMandatoryField( FIELD_T::FOOTPRINT, true, false );
+    addMandatoryField( FIELD_T::DATASHEET, true, false );
+    addMandatoryField( FIELD_T::DESCRIPTION, false, false );
 
     // Generated fields present only in the fields table
     AddField( LIB_FOOTPRINT_FIELDS_EDITOR_GRID_DATA_MODEL::FOOTPRINT_KEYWORDS, _( "Keywords" ), true, false );
@@ -439,7 +437,7 @@ void DIALOG_LIB_FOOTPRINT_FIELDS_TABLE::OnScope( wxCommandEvent& aEvent )
 {
     switch( aEvent.GetSelection() )
     {
-    case 0: setScope( SCOPE::SCOPE_ALL );         break;
+    case 0: setScope( SCOPE::SCOPE_ALL ); break;
     }
 }
 

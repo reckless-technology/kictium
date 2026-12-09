@@ -40,7 +40,7 @@ struct KICOMMON_API CROSS_PROBING_SETTINGS
 
 namespace KIGFX
 {
-    enum class CROSS_HAIR_MODE : int;
+enum class CROSS_HAIR_MODE : int;
 }
 
 /**
@@ -48,7 +48,7 @@ namespace KIGFX
  */
 struct KICOMMON_API CURSOR_SETTINGS
 {
-    bool always_show_cursor;
+    bool                   always_show_cursor;
     KIGFX::CROSS_HAIR_MODE cross_hair_mode;
 };
 
@@ -86,11 +86,11 @@ enum class ARC_EDIT_MODE
  */
 struct KICOMMON_API WINDOW_STATE
 {
-    bool maximized = true;
-    int size_x = 0;
-    int size_y = 0;
-    int pos_x = 0;
-    int pos_y = 0;
+    bool         maximized = true;
+    int          size_x = 0;
+    int          size_y = 0;
+    int          pos_x = 0;
+    int          pos_y = 0;
     unsigned int display = UINT_MAX;
 };
 
@@ -99,14 +99,14 @@ struct KICOMMON_API WINDOW_STATE
  */
 struct KICOMMON_API WINDOW_SETTINGS
 {
-    WINDOW_STATE state;
-    wxString mru_path;
-    wxString perspective;
-    nlohmann::json aui_state;
+    WINDOW_STATE        state;
+    wxString            mru_path;
+    wxString            perspective;
+    nlohmann::json      aui_state;
     std::vector<double> zoom_factors;
 
     CURSOR_SETTINGS cursor;
-    GRID_SETTINGS grid;
+    GRID_SETTINGS   grid;
 };
 
 
@@ -149,7 +149,7 @@ public:
         bool search_and_replace;
 
         bool match_case;
-        int match_mode;
+        int  match_mode;
     };
 
     struct SEARCH_PANE
@@ -168,8 +168,8 @@ public:
 
     struct GRAPHICS
     {
-        float highlight_factor;         ///< How much to brighten highlighted objects by.
-        float select_factor;            ///< How much to brighten selected objects by.
+        float highlight_factor; ///< How much to brighten highlighted objects by.
+        float select_factor;    ///< How much to brighten selected objects by.
     };
 
     struct COLOR_PICKER
@@ -179,7 +179,7 @@ public:
 
     struct LIB_TREE
     {
-        std::vector<wxString> columns;         ///< Ordered list of visible columns in the tree.
+        std::vector<wxString>   columns;       ///< Ordered list of visible columns in the tree.
         std::map<wxString, int> column_widths; ///< Column widths, keyed by header name.
         std::vector<wxString>   open_libs;     ///< list of libraries the user has open in the tree.
     };
@@ -227,7 +227,7 @@ public:
 
         /// Stored value for "show import issues" when importing non-KiCad designs to this
         /// application.
-        bool                  show_import_issues;
+        bool show_import_issues;
     };
 
     struct PLUGINS
@@ -287,7 +287,6 @@ public:
     int m_appSettingsSchemaVersion;
 
 protected:
-
     virtual std::string getLegacyFrameName() const { return std::string(); }
 
     /// Migrates the find/replace history string list.s
@@ -301,8 +300,7 @@ protected:
      * @param aJsonPath is the prefix for storing window settings in the JSON file
      * @return true if all settings were migrated
      */
-    bool migrateWindowConfig( wxConfigBase* aCfg, const std::string& aFrameName,
-                              const std::string& aJsonPath );
+    bool migrateWindowConfig( wxConfigBase* aCfg, const std::string& aFrameName, const std::string& aJsonPath );
 
     /**
      * Add parameters for the given window object.
@@ -312,8 +310,8 @@ protected:
      * @param aDefaultWidth is the default window width.
      * @param aDefaultHeight is the default window height.
      */
-    void addParamsForWindow( WINDOW_SETTINGS* aWindow, const std::string& aJsonPath,
-                             int aDefaultWidth = 0, int aDefaultHeight = 0 );
+    void addParamsForWindow( WINDOW_SETTINGS* aWindow, const std::string& aJsonPath, int aDefaultWidth = 0,
+                             int aDefaultHeight = 0 );
 
     /**
      * Migrate the library tree width setting from a single column (Item) to multi-column.

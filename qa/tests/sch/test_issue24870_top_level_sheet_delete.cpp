@@ -151,8 +151,7 @@ BOOST_AUTO_TEST_CASE( DeletePageKeepsOtherPageContentOnDisk )
     std::ifstream stream( path );
     BOOST_REQUIRE( stream.is_open() );
 
-    std::unique_ptr<SCHEMATIC> reloaded =
-            KI_TEST::ReadSchematicFromStream( stream, &m_settingsManager.Prj() );
+    std::unique_ptr<SCHEMATIC> reloaded = KI_TEST::ReadSchematicFromStream( stream, &m_settingsManager.Prj() );
 
     BOOST_REQUIRE( reloaded );
     BOOST_REQUIRE( reloaded->RootScreen() );

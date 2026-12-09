@@ -39,8 +39,7 @@ class UNIT_BINDER;
 class DRC_RE_ROUTING_WIDTH_OVERLAY_PANEL : public DRC_RE_BITMAP_OVERLAY_PANEL
 {
 public:
-    DRC_RE_ROUTING_WIDTH_OVERLAY_PANEL( wxWindow* aParent,
-                                        DRC_RE_ROUTING_WIDTH_CONSTRAINT_DATA* aData,
+    DRC_RE_ROUTING_WIDTH_OVERLAY_PANEL( wxWindow* aParent, DRC_RE_ROUTING_WIDTH_CONSTRAINT_DATA* aData,
                                         EDA_UNITS aUnits );
 
     ~DRC_RE_ROUTING_WIDTH_OVERLAY_PANEL() override = default;
@@ -48,7 +47,7 @@ public:
     bool TransferDataToWindow() override;
     bool TransferDataFromWindow() override;
 
-    bool ValidateInputs( int* aErrorCount, wxString* aValidationMessage ) override;
+    bool     ValidateInputs( int* aErrorCount, wxString* aValidationMessage ) override;
     wxString GenerateRule( const RULE_GENERATION_CONTEXT& aContext ) override;
 
 private:

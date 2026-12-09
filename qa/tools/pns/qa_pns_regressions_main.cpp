@@ -41,7 +41,7 @@
 using namespace boost::unit_test;
 
 std::map<wxString, wxString> g_testBoards;
-static bool g_updateGolden = false;
+static bool                  g_updateGolden = false;
 
 struct PNS_TEST_CASE
 {
@@ -132,7 +132,8 @@ public:
 
             if( !hasHeads )
             {
-                BOOST_TEST_MESSAGE( "Test " << aTestData->m_name << " has no reference head geometry. Skipping head comparson" );
+                BOOST_TEST_MESSAGE( "Test " << aTestData->m_name
+                                            << " has no reference head geometry. Skipping head comparson" );
             }
 
             BOOST_TEST_MESSAGE( "Reference has " << expected.m_addedItems.size() << " added items, "
@@ -140,8 +141,8 @@ public:
                                                  << expected.m_heads.size() << " head items." );
 
             BOOST_TEST_MESSAGE( "Test result has " << cstate.m_addedItems.size() << " added items, "
-                                                 << cstate.m_removedIds.size() << " removed items and "
-                                                 << cstate.m_heads.size() << " head items." );
+                                                   << cstate.m_removedIds.size() << " removed items and "
+                                                   << cstate.m_heads.size() << " head items." );
 
 
             bool pass = cstate.Compare( expected, !hasHeads );
@@ -183,15 +184,15 @@ std::vector<wxString> scanSubdirs( const wxString& absPath, bool aFiles, wxStrin
 
 void scanAndHashBoards( const wxString& aPath )
 {
-    for( const wxString& brdFile : scanSubdirs( aPath, true, wxT("*.kicad_pcb") ) )
+    for( const wxString& brdFile : scanSubdirs( aPath, true, wxT( "*.kicad_pcb" ) ) )
     {
-        wxFileName path ( aPath );
+        wxFileName path( aPath );
         path.SetName( brdFile );
         std::optional<wxString> hash = IO_UTILS::fileHashMMH3( path.GetFullPath() );
         if( hash )
         {
-            BOOST_TEST_MESSAGE("- file: " << std::left << std::setw(50) << brdFile << " hash: " << ( *hash ) );
-            g_testBoards[ *hash ] = path.GetFullPath();
+            BOOST_TEST_MESSAGE( "- file: " << std::left << std::setw( 50 ) << brdFile << " hash: " << ( *hash ) );
+            g_testBoards[*hash] = path.GetFullPath();
         }
     }
 }
@@ -201,22 +202,22 @@ std::vector<PNS_TEST_CASE*> createTestCases()
     std::vector<PNS_TEST_CASE*> testCases;
 
     wxFileName absPath( KI_TEST::GetPcbnewTestDataDir() );
-    absPath.AppendDir (wxT("pns_regressions"));
+    absPath.AppendDir( wxT( "pns_regressions" ) );
 
     wxFileName boardsPath( absPath );
-    boardsPath.AppendDir(wxT("boards"));
+    boardsPath.AppendDir( wxT( "boards" ) );
 
     scanAndHashBoards( boardsPath.GetFullPath() );
 
     for( const wxString& subdir : scanSubdirs( absPath.GetFullPath(), false ) )
     {
-        if( !subdir.CmpNoCase( wxT("boards") ) )
+        if( !subdir.CmpNoCase( wxT( "boards" ) ) )
             continue;
 
         wxFileName path( absPath );
         path.AppendDir( subdir );
 
-        for( const wxString& logName: scanSubdirs( path.GetFullPath(), true, wxT("*.log") ) )
+        for( const wxString& logName : scanSubdirs( path.GetFullPath(), true, wxT( "*.log" ) ) )
         {
             wxFileName logPath( path );
             logPath.SetName( logName );
@@ -231,7 +232,7 @@ std::vector<PNS_TEST_CASE*> createTestCases()
 }
 
 
-bool init_pns_test_suite( )
+bool init_pns_test_suite()
 {
     test_suite* pnsTestSuite = BOOST_TEST_SUITE( "pns_regressions" );
 

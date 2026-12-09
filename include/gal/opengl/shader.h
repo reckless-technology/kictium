@@ -25,7 +25,7 @@
 #ifndef SHADER_H_
 #define SHADER_H_
 
-#include <kicad_gl/kiglad.h>    // Must be included first
+#include <kicad_gl/kiglad.h> // Must be included first
 
 #include <math/vector2d.h>
 
@@ -39,24 +39,25 @@ class OPENGL_GAL;
 /// Type definition for the shader
 enum SHADER_TYPE
 {
-    SHADER_TYPE_VERTEX   = GL_VERTEX_SHADER,    ///< Vertex shader
-    SHADER_TYPE_FRAGMENT = GL_FRAGMENT_SHADER,  ///< Fragment shader
-    SHADER_TYPE_GEOMETRY = GL_GEOMETRY_SHADER   ///< Geometry shader
+    SHADER_TYPE_VERTEX = GL_VERTEX_SHADER,     ///< Vertex shader
+    SHADER_TYPE_FRAGMENT = GL_FRAGMENT_SHADER, ///< Fragment shader
+    SHADER_TYPE_GEOMETRY = GL_GEOMETRY_SHADER  ///< Geometry shader
 };
 
-namespace DETAIL {
-
-inline const char* translateStringArg( const std::string& str )
+namespace DETAIL
 {
-    return str.c_str();
-}
 
-inline const char* translateStringArg( const char* str )
-{
-    return str;
-}
+    inline const char* translateStringArg( const std::string& str )
+    {
+        return str.c_str();
+    }
 
-}
+    inline const char* translateStringArg( const char* str )
+    {
+        return str;
+    }
+
+} // namespace DETAIL
 
 
 /**
@@ -72,7 +73,6 @@ inline const char* translateStringArg( const char* str )
 class SHADER
 {
 public:
-
     SHADER();
 
     virtual ~SHADER();
@@ -93,11 +93,11 @@ public:
      * @param aShaderType is the type of the shader.
      * @return True in case of success, false otherwise.
      */
-    template< typename... Args >
+    template <typename... Args>
     bool LoadShaderFromStrings( SHADER_TYPE aShaderType, Args&&... aArgs )
     {
         const char* arr[] = { DETAIL::translateStringArg( aArgs )... };
-        return loadShaderFromStringArray( aShaderType, arr, sizeof...(Args) );
+        return loadShaderFromStringArray( aShaderType, arr, sizeof...( Args ) );
     }
 
     /**
@@ -119,10 +119,7 @@ public:
     /**
      * Return true if shaders are linked correctly.
      */
-    bool IsLinked() const
-    {
-        return isShaderLinked;
-    }
+    bool IsLinked() const { return isShaderLinked; }
 
     /**
      * Use the shader.
@@ -147,10 +144,7 @@ public:
      *
      * @return True if any of shaders is enabled.
      */
-    inline bool IsActive() const
-    {
-        return active;
-    }
+    inline bool IsActive() const { return active; }
 
     /**
      * Configure the geometry shader - has to be done before linking!
@@ -159,8 +153,7 @@ public:
      * @param geometryInputType is the input type [e.g. GL_LINES, GL_TRIANGLES, GL_QUADS etc.]
      * @param geometryOutputType is the output type [e.g. GL_LINES, GL_TRIANGLES, GL_QUADS etc.]
      */
-    void ConfigureGeometryShader( GLuint maxVertices, GLuint geometryInputType,
-                                  GLuint geometryOutputType );
+    void ConfigureGeometryShader( GLuint maxVertices, GLuint geometryInputType, GLuint geometryOutputType );
 
     /**
      * Add a parameter to the parameter queue.
@@ -221,19 +214,19 @@ private:
      */
     void shaderInfo( GLuint aShader );
 
-    std::deque<GLuint>  shaderNumbers;      ///< Shader number list
-    GLuint              programNumber;      ///< Shader program number
-    bool                isProgramCreated;   ///< Flag for program creation
-    bool                isShaderLinked;     ///< Is the shader linked?
-    bool                active;             ///< Is any of shaders used?
-    GLuint              maximumVertices;    ///< The maximum of vertices to be generated
+    std::deque<GLuint> shaderNumbers;    ///< Shader number list
+    GLuint             programNumber;    ///< Shader program number
+    bool               isProgramCreated; ///< Flag for program creation
+    bool               isShaderLinked;   ///< Is the shader linked?
+    bool               active;           ///< Is any of shaders used?
+    GLuint             maximumVertices;  ///< The maximum of vertices to be generated
 
     /// Input type [e.g. GL_LINES, GL_TRIANGLES, GL_QUADS etc.]
-    GLuint              geomInputType;
+    GLuint geomInputType;
 
     /// Output type [e.g. GL_LINES, GL_TRIANGLES, GL_QUADS etc.]
-    GLuint              geomOutputType;
-    std::deque<GLint>   parameterLocation;  ///< Location of the parameter
+    GLuint            geomOutputType;
+    std::deque<GLint> parameterLocation; ///< Location of the parameter
 };
 } // namespace KIGFX
 

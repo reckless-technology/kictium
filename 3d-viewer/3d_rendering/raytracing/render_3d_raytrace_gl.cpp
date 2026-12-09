@@ -32,18 +32,18 @@
 #include "../orphaned_gl_objects.h"
 #include "../common_ogl/ogl_utils.h"
 
-#include <core/profile.h>        // To use GetRunningMicroSecs or another profiling utility
+#include <core/profile.h> // To use GetRunningMicroSecs or another profiling utility
 #include <eda_3d_canvas.h>
 
 
 RENDER_3D_RAYTRACE_GL::RENDER_3D_RAYTRACE_GL( EDA_3D_CANVAS* aCanvas [[maybe_unused]], BOARD_ADAPTER& aAdapter,
                                               CAMERA& aCamera ) :
-    RENDER_3D_RAYTRACE_BASE( aAdapter, aCamera )
+        RENDER_3D_RAYTRACE_BASE( aAdapter, aCamera )
 {
     wxLogTrace( m_logTrace, wxT( "RENDER_3D_RAYTRACE_GL::RENDER_3D_RAYTRACE_GL" ) );
 
     m_openglSupportsVertexBufferObjects = false;
-    m_pboId       = GL_NONE;
+    m_pboId = GL_NONE;
     m_pboDataSize = 0;
 }
 
@@ -158,7 +158,7 @@ bool RENDER_3D_RAYTRACE_GL::Redraw( bool aIsMoving )
         glBindBuffer( GL_PIXEL_UNPACK_BUFFER, m_pboId );
 
         // Get the PBO pixel pointer to write the data
-        uint8_t* ptrPBO = (uint8_t *)glMapBuffer( GL_PIXEL_UNPACK_BUFFER, GL_WRITE_ONLY );
+        uint8_t* ptrPBO = (uint8_t*) glMapBuffer( GL_PIXEL_UNPACK_BUFFER, GL_WRITE_ONLY );
 
         if( ptrPBO )
         {
@@ -178,7 +178,7 @@ bool RENDER_3D_RAYTRACE_GL::Redraw( bool aIsMoving )
         if( m_renderState != RT_RENDER_STATE_FINISH )
         {
             // Get the PBO pixel pointer to write the data
-            uint8_t* ptrPBO = (uint8_t *)glMapBuffer( GL_PIXEL_UNPACK_BUFFER, GL_WRITE_ONLY );
+            uint8_t* ptrPBO = (uint8_t*) glMapBuffer( GL_PIXEL_UNPACK_BUFFER, GL_WRITE_ONLY );
 
             if( ptrPBO )
             {
@@ -228,14 +228,13 @@ void RENDER_3D_RAYTRACE_GL::initPbo()
         // glBufferData with NULL pointer reserves only memory space."
 
         // This sets the number of RGBA pixels
-        m_pboDataSize =  m_realBufferSize.x * m_realBufferSize.y * 4;
+        m_pboDataSize = m_realBufferSize.x * m_realBufferSize.y * 4;
 
         glGenBuffers( 1, &m_pboId );
         glBindBuffer( GL_PIXEL_UNPACK_BUFFER, m_pboId );
         glBufferData( GL_PIXEL_UNPACK_BUFFER, m_pboDataSize, 0, GL_STREAM_DRAW );
         glBindBuffer( GL_PIXEL_UNPACK_BUFFER, 0 );
 
-        wxLogTrace( m_logTrace,
-                    wxT( "RENDER_3D_RAYTRACE_GL:: GL Version 1.5+ is supported" ) );
+        wxLogTrace( m_logTrace, wxT( "RENDER_3D_RAYTRACE_GL:: GL Version 1.5+ is supported" ) );
     }
 }

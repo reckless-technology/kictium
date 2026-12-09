@@ -47,10 +47,10 @@
 
 
 COMMON_TOOLS::COMMON_TOOLS() :
-    TOOL_INTERACTIVE( "common.Control" ),
-    m_frame( nullptr ),
-    m_imperialUnit( EDA_UNITS::INCH ),
-    m_metricUnit( EDA_UNITS::MM )
+        TOOL_INTERACTIVE( "common.Control" ),
+        m_frame( nullptr ),
+        m_imperialUnit( EDA_UNITS::INCH ),
+        m_metricUnit( EDA_UNITS::MM )
 {
 }
 
@@ -69,7 +69,7 @@ void COMMON_TOOLS::Reset( RESET_REASON aReason )
     if( settings.grids.empty() )
         settings.grids = m_frame->config()->DefaultGridSizeList();
 
-    EDA_IU_SCALE   scale = m_frame->GetIuScale();
+    EDA_IU_SCALE scale = m_frame->GetIuScale();
 
     for( GRID& gridDef : settings.grids )
     {
@@ -127,35 +127,19 @@ int COMMON_TOOLS::CursorControl( const TOOL_EVENT& aEvent )
 
     switch( type )
     {
-    case ACTIONS::CURSOR_UP_FAST:
-        gridSize *= 10;
-        KI_FALLTHROUGH;
-    case ACTIONS::CURSOR_UP:
-        cursor -= VECTOR2D( 0, gridSize.y );
-        break;
+    case ACTIONS::CURSOR_UP_FAST: gridSize *= 10; KI_FALLTHROUGH;
+    case ACTIONS::CURSOR_UP: cursor -= VECTOR2D( 0, gridSize.y ); break;
 
-    case ACTIONS::CURSOR_DOWN_FAST:
-        gridSize *= 10;
-        KI_FALLTHROUGH;
-    case ACTIONS::CURSOR_DOWN:
-        cursor += VECTOR2D( 0, gridSize.y );
-        break;
+    case ACTIONS::CURSOR_DOWN_FAST: gridSize *= 10; KI_FALLTHROUGH;
+    case ACTIONS::CURSOR_DOWN: cursor += VECTOR2D( 0, gridSize.y ); break;
 
-    case ACTIONS::CURSOR_LEFT_FAST:
-        gridSize *= 10;
-        KI_FALLTHROUGH;
-    case ACTIONS::CURSOR_LEFT:
-        cursor -= VECTOR2D( mirroredX ? -gridSize.x : gridSize.x, 0 );
-        break;
+    case ACTIONS::CURSOR_LEFT_FAST: gridSize *= 10; KI_FALLTHROUGH;
+    case ACTIONS::CURSOR_LEFT: cursor -= VECTOR2D( mirroredX ? -gridSize.x : gridSize.x, 0 ); break;
 
-    case ACTIONS::CURSOR_RIGHT_FAST:
-        gridSize *= 10;
-        KI_FALLTHROUGH;
-    case ACTIONS::CURSOR_RIGHT:
-        cursor += VECTOR2D( mirroredX ? -gridSize.x : gridSize.x, 0 );
-        break;
+    case ACTIONS::CURSOR_RIGHT_FAST: gridSize *= 10; KI_FALLTHROUGH;
+    case ACTIONS::CURSOR_RIGHT: cursor += VECTOR2D( mirroredX ? -gridSize.x : gridSize.x, 0 ); break;
 
-    case ACTIONS::CURSOR_CLICK:              // fall through
+    case ACTIONS::CURSOR_CLICK: // fall through
     case ACTIONS::CURSOR_DBL_CLICK:
     case ACTIONS::CURSOR_RIGHT_CLICK:
     {
@@ -179,8 +163,7 @@ int COMMON_TOOLS::CursorControl( const TOOL_EVENT& aEvent )
 
         return 0;
     }
-    default:
-        wxFAIL_MSG( wxS( "CursorControl(): unexpected request" ) );
+    default: wxFAIL_MSG( wxS( "CursorControl(): unexpected request" ) );
     }
 
     getViewControls()->SetCursorPosition( cursor, true, true, type );
@@ -193,32 +176,22 @@ int COMMON_TOOLS::CursorControl( const TOOL_EVENT& aEvent )
 int COMMON_TOOLS::PanControl( const TOOL_EVENT& aEvent )
 {
     ACTIONS::CURSOR_EVENT_TYPE type = aEvent.Parameter<ACTIONS::CURSOR_EVENT_TYPE>();
-    KIGFX::VIEW* view = getView();
-    VECTOR2D center = view->GetCenter();
-    VECTOR2D gridSize = getView()->GetGAL()->GetGridSize() * 10;
-    bool mirroredX = view->IsMirroredX();
+    KIGFX::VIEW*               view = getView();
+    VECTOR2D                   center = view->GetCenter();
+    VECTOR2D                   gridSize = getView()->GetGAL()->GetGridSize() * 10;
+    bool                       mirroredX = view->IsMirroredX();
 
     switch( type )
     {
-    case ACTIONS::CURSOR_UP:
-        center -= VECTOR2D( 0, gridSize.y );
-        break;
+    case ACTIONS::CURSOR_UP: center -= VECTOR2D( 0, gridSize.y ); break;
 
-    case ACTIONS::CURSOR_DOWN:
-        center += VECTOR2D( 0, gridSize.y );
-        break;
+    case ACTIONS::CURSOR_DOWN: center += VECTOR2D( 0, gridSize.y ); break;
 
-    case ACTIONS::CURSOR_LEFT:
-        center -= VECTOR2D( mirroredX ? -gridSize.x : gridSize.x, 0 );
-        break;
+    case ACTIONS::CURSOR_LEFT: center -= VECTOR2D( mirroredX ? -gridSize.x : gridSize.x, 0 ); break;
 
-    case ACTIONS::CURSOR_RIGHT:
-        center += VECTOR2D( mirroredX ? -gridSize.x : gridSize.x, 0 );
-        break;
+    case ACTIONS::CURSOR_RIGHT: center += VECTOR2D( mirroredX ? -gridSize.x : gridSize.x, 0 ); break;
 
-    default:
-        wxFAIL;
-        break;
+    default: wxFAIL; break;
     }
 
     view->SetCenter( center );
@@ -260,7 +233,7 @@ int COMMON_TOOLS::doZoomInOut( bool aDirection, bool aCenterOnCursor )
 
     // Now look for the next closest menu step
     std::vector<double>& zoomList = m_frame->GetWindowSettings( m_toolMgr->GetSettings() )->zoom_factors;
-    int idx;
+    int                  idx;
 
     if( aDirection )
     {
@@ -271,7 +244,7 @@ int COMMON_TOOLS::doZoomInOut( bool aDirection, bool aCenterOnCursor )
         }
 
         if( idx >= int( zoomList.size() ) )
-            idx = (int) zoomList.size() - 1;        // if we ran off the end then peg to the end
+            idx = (int) zoomList.size() - 1; // if we ran off the end then peg to the end
     }
     else
     {
@@ -282,7 +255,7 @@ int COMMON_TOOLS::doZoomInOut( bool aDirection, bool aCenterOnCursor )
         }
 
         if( idx < 0 )
-            idx = 0;        // if we ran off the end then peg to the end
+            idx = 0; // if we ran off the end then peg to the end
     }
 
     // Note: idx == 0 is Auto; idx == 1 is first entry in zoomList
@@ -356,13 +329,11 @@ int COMMON_TOOLS::doZoomFit( ZOOM_FIT_TYPE_T aFitType )
     {
         // Leave a bigger margin for library editors & viewers
 
-        if( frame->IsType( FRAME_FOOTPRINT_VIEWER )
-                || frame->IsType( FRAME_SCH_VIEWER ) )
+        if( frame->IsType( FRAME_FOOTPRINT_VIEWER ) || frame->IsType( FRAME_SCH_VIEWER ) )
         {
             marginScale = 1.30;
         }
-        else if( frame->IsType( FRAME_SCH_SYMBOL_EDITOR )
-                || frame->IsType( FRAME_FOOTPRINT_EDITOR ) )
+        else if( frame->IsType( FRAME_SCH_SYMBOL_EDITOR ) || frame->IsType( FRAME_FOOTPRINT_EDITOR ) )
         {
             marginScale = 1.48;
         }
@@ -439,7 +410,7 @@ int COMMON_TOOLS::doZoomToPreset( int idx, bool aCenterOnCursor )
 {
     std::vector<double>& zoomList = m_frame->GetWindowSettings( m_toolMgr->GetSettings() )->zoom_factors;
 
-    if( idx == 0 )      // Zoom Auto
+    if( idx == 0 ) // Zoom Auto
     {
         TOOL_EVENT dummy;
         return ZoomFitScreen( dummy );
@@ -522,7 +493,7 @@ int COMMON_TOOLS::OnGridChanged( bool aFromHotkey )
     m_frame->OnUpdateSelectGrid( dummy );
 
     // Update GAL canvas from screen
-    getView()->GetGAL()->SetGridSize( m_grids[ currentGrid ] );
+    getView()->GetGAL()->SetGridSize( m_grids[currentGrid] );
     getView()->GetGAL()->SetGridVisibility( m_frame->GetWindowSettings( m_toolMgr->GetSettings() )->grid.show );
     getView()->MarkTargetDirty( KIGFX::TARGET_NONCACHED );
 
@@ -591,15 +562,14 @@ int COMMON_TOOLS::ToggleGridOverrides( const TOOL_EVENT& aEvent [[maybe_unused]]
 
 int COMMON_TOOLS::GridProperties( const TOOL_EVENT& aEvent [[maybe_unused]] )
 {
-    auto showGridPrefs =
-            [this]( const wxString& aParentName )
-            {
-                m_frame->CallAfter(
-                        [this, aParentName]()
-                        {
-                            m_frame->ShowPreferences( _( "Grids" ), aParentName );
-                        } );
-            };
+    auto showGridPrefs = [this]( const wxString& aParentName )
+    {
+        m_frame->CallAfter(
+                [this, aParentName]()
+                {
+                    m_frame->ShowPreferences( _( "Grids" ), aParentName );
+                } );
+    };
 
     // The PCB editors open Altium's modal Cartesian Grid Editor; the grid settings stay in Preferences
     auto showGridEditor = [this]()
@@ -613,14 +583,14 @@ int COMMON_TOOLS::GridProperties( const TOOL_EVENT& aEvent [[maybe_unused]] )
 
     switch( m_frame->GetFrameType() )
     {
-    case FRAME_SCH:               showGridPrefs( _( "Schematic Editor" ) );     break;
-    case FRAME_SCH_SYMBOL_EDITOR: showGridPrefs( _( "Symbol Editor" ) );        break;
+    case FRAME_SCH: showGridPrefs( _( "Schematic Editor" ) ); break;
+    case FRAME_SCH_SYMBOL_EDITOR: showGridPrefs( _( "Symbol Editor" ) ); break;
     case FRAME_PCB_EDITOR:
     case FRAME_FOOTPRINT_EDITOR: showGridEditor(); break;
-    case FRAME_FOOTPRINT_VIEWER:  showGridPrefs( _( "Footprint Browser" ) );    break;
-    case FRAME_PL_EDITOR:         showGridPrefs( _( "Drawing Sheet Editor" ) ); break;
-    case FRAME_GERBER:            showGridPrefs( _( "Gerber Viewer" ) );        break;
-    default:                      wxFAIL_MSG( "Unknown frame: " + GetName() );  break;
+    case FRAME_FOOTPRINT_VIEWER: showGridPrefs( _( "Footprint Browser" ) ); break;
+    case FRAME_PL_EDITOR: showGridPrefs( _( "Drawing Sheet Editor" ) ); break;
+    case FRAME_GERBER: showGridPrefs( _( "Gerber Viewer" ) ); break;
+    default: wxFAIL_MSG( "Unknown frame: " + GetName() ); break;
     }
 
     return 0;
@@ -663,9 +633,8 @@ int COMMON_TOOLS::SwitchUnits( const TOOL_EVENT& aEvent )
 
 int COMMON_TOOLS::ToggleUnits( const TOOL_EVENT& aEvent [[maybe_unused]] )
 {
-    m_frame->ChangeUserUnits( EDA_UNIT_UTILS::IsImperialUnit( m_frame->GetUserUnits() ) ?
-                                      m_metricUnit :
-                                      m_imperialUnit );
+    m_frame->ChangeUserUnits( EDA_UNIT_UTILS::IsImperialUnit( m_frame->GetUserUnits() ) ? m_metricUnit
+                                                                                        : m_imperialUnit );
     return 0;
 }
 
@@ -713,7 +682,7 @@ int COMMON_TOOLS::TogglePolarCoords( const TOOL_EVENT& aEvent [[maybe_unused]] )
 
 int COMMON_TOOLS::ResetLocalCoords( const TOOL_EVENT& aEvent [[maybe_unused]] )
 {
-    if( !m_frame->GetScreen() )     // Can happen in footprint chooser frame
+    if( !m_frame->GetScreen() ) // Can happen in footprint chooser frame
         return 0;
 
     const KIGFX::VC_SETTINGS& vcSettings = m_toolMgr->GetCurrentToolVC();
@@ -830,72 +799,72 @@ void COMMON_TOOLS::setTransitions()
     Go( &COMMON_TOOLS::KeySequence, ACTIONS::sequenceFile.MakeEvent() );
 
 
-    Go( &COMMON_TOOLS::SelectionTool,       ACTIONS::selectionTool.MakeEvent() );
+    Go( &COMMON_TOOLS::SelectionTool, ACTIONS::selectionTool.MakeEvent() );
 
     // Cursor control
-    Go( &COMMON_TOOLS::CursorControl,       ACTIONS::cursorUp.MakeEvent() );
-    Go( &COMMON_TOOLS::CursorControl,       ACTIONS::cursorDown.MakeEvent() );
-    Go( &COMMON_TOOLS::CursorControl,       ACTIONS::cursorLeft.MakeEvent() );
-    Go( &COMMON_TOOLS::CursorControl,       ACTIONS::cursorRight.MakeEvent() );
-    Go( &COMMON_TOOLS::CursorControl,       ACTIONS::cursorUpFast.MakeEvent() );
-    Go( &COMMON_TOOLS::CursorControl,       ACTIONS::cursorDownFast.MakeEvent() );
-    Go( &COMMON_TOOLS::CursorControl,       ACTIONS::cursorLeftFast.MakeEvent() );
-    Go( &COMMON_TOOLS::CursorControl,       ACTIONS::cursorRightFast.MakeEvent() );
+    Go( &COMMON_TOOLS::CursorControl, ACTIONS::cursorUp.MakeEvent() );
+    Go( &COMMON_TOOLS::CursorControl, ACTIONS::cursorDown.MakeEvent() );
+    Go( &COMMON_TOOLS::CursorControl, ACTIONS::cursorLeft.MakeEvent() );
+    Go( &COMMON_TOOLS::CursorControl, ACTIONS::cursorRight.MakeEvent() );
+    Go( &COMMON_TOOLS::CursorControl, ACTIONS::cursorUpFast.MakeEvent() );
+    Go( &COMMON_TOOLS::CursorControl, ACTIONS::cursorDownFast.MakeEvent() );
+    Go( &COMMON_TOOLS::CursorControl, ACTIONS::cursorLeftFast.MakeEvent() );
+    Go( &COMMON_TOOLS::CursorControl, ACTIONS::cursorRightFast.MakeEvent() );
 
-    Go( &COMMON_TOOLS::CursorControl,       ACTIONS::cursorClick.MakeEvent() );
-    Go( &COMMON_TOOLS::CursorControl,       ACTIONS::cursorDblClick.MakeEvent() );
-    Go( &COMMON_TOOLS::CursorControl,       ACTIONS::showContextMenu.MakeEvent() );
+    Go( &COMMON_TOOLS::CursorControl, ACTIONS::cursorClick.MakeEvent() );
+    Go( &COMMON_TOOLS::CursorControl, ACTIONS::cursorDblClick.MakeEvent() );
+    Go( &COMMON_TOOLS::CursorControl, ACTIONS::showContextMenu.MakeEvent() );
 
     // Pan control
-    Go( &COMMON_TOOLS::PanControl,          ACTIONS::panUp.MakeEvent() );
-    Go( &COMMON_TOOLS::PanControl,          ACTIONS::panDown.MakeEvent() );
-    Go( &COMMON_TOOLS::PanControl,          ACTIONS::panLeft.MakeEvent() );
-    Go( &COMMON_TOOLS::PanControl,          ACTIONS::panRight.MakeEvent() );
+    Go( &COMMON_TOOLS::PanControl, ACTIONS::panUp.MakeEvent() );
+    Go( &COMMON_TOOLS::PanControl, ACTIONS::panDown.MakeEvent() );
+    Go( &COMMON_TOOLS::PanControl, ACTIONS::panLeft.MakeEvent() );
+    Go( &COMMON_TOOLS::PanControl, ACTIONS::panRight.MakeEvent() );
 
     // Zoom control
-    Go( &COMMON_TOOLS::ZoomRedraw,          ACTIONS::zoomRedraw.MakeEvent() );
-    Go( &COMMON_TOOLS::ZoomInOut,           ACTIONS::zoomIn.MakeEvent() );
-    Go( &COMMON_TOOLS::ZoomInOut,           ACTIONS::zoomOut.MakeEvent() );
-    Go( &COMMON_TOOLS::ZoomInOutCenter,     ACTIONS::zoomInCenter.MakeEvent() );
-    Go( &COMMON_TOOLS::ZoomInOutCenter,     ACTIONS::zoomOutCenter.MakeEvent() );
-    Go( &COMMON_TOOLS::ZoomCenter,          ACTIONS::zoomCenter.MakeEvent() );
-    Go( &COMMON_TOOLS::ZoomFitScreen,       ACTIONS::zoomFitScreen.MakeEvent() );
-    Go( &COMMON_TOOLS::ZoomFitObjects,      ACTIONS::zoomFitObjects.MakeEvent() );
-    Go( &COMMON_TOOLS::ZoomFitSelection,    ACTIONS::zoomFitSelection.MakeEvent() );
-    Go( &COMMON_TOOLS::ZoomPreset,          ACTIONS::zoomPreset.MakeEvent() );
-    Go( &COMMON_TOOLS::CenterContents,      ACTIONS::centerContents.MakeEvent() );
-    Go( &COMMON_TOOLS::CenterSelection,     ACTIONS::centerSelection.MakeEvent() );
+    Go( &COMMON_TOOLS::ZoomRedraw, ACTIONS::zoomRedraw.MakeEvent() );
+    Go( &COMMON_TOOLS::ZoomInOut, ACTIONS::zoomIn.MakeEvent() );
+    Go( &COMMON_TOOLS::ZoomInOut, ACTIONS::zoomOut.MakeEvent() );
+    Go( &COMMON_TOOLS::ZoomInOutCenter, ACTIONS::zoomInCenter.MakeEvent() );
+    Go( &COMMON_TOOLS::ZoomInOutCenter, ACTIONS::zoomOutCenter.MakeEvent() );
+    Go( &COMMON_TOOLS::ZoomCenter, ACTIONS::zoomCenter.MakeEvent() );
+    Go( &COMMON_TOOLS::ZoomFitScreen, ACTIONS::zoomFitScreen.MakeEvent() );
+    Go( &COMMON_TOOLS::ZoomFitObjects, ACTIONS::zoomFitObjects.MakeEvent() );
+    Go( &COMMON_TOOLS::ZoomFitSelection, ACTIONS::zoomFitSelection.MakeEvent() );
+    Go( &COMMON_TOOLS::ZoomPreset, ACTIONS::zoomPreset.MakeEvent() );
+    Go( &COMMON_TOOLS::CenterContents, ACTIONS::centerContents.MakeEvent() );
+    Go( &COMMON_TOOLS::CenterSelection, ACTIONS::centerSelection.MakeEvent() );
 
     // Grid control
-    Go( &COMMON_TOOLS::GridNext,            ACTIONS::gridNext.MakeEvent() );
-    Go( &COMMON_TOOLS::GridPrev,            ACTIONS::gridPrev.MakeEvent() );
-    Go( &COMMON_TOOLS::GridPreset,          ACTIONS::gridPreset.MakeEvent() );
-    Go( &COMMON_TOOLS::GridFast1,           ACTIONS::gridFast1.MakeEvent() );
-    Go( &COMMON_TOOLS::GridFast2,           ACTIONS::gridFast2.MakeEvent() );
-    Go( &COMMON_TOOLS::GridFastCycle,       ACTIONS::gridFastCycle.MakeEvent() );
-    Go( &COMMON_TOOLS::ToggleGrid,          ACTIONS::toggleGrid.MakeEvent() );
+    Go( &COMMON_TOOLS::GridNext, ACTIONS::gridNext.MakeEvent() );
+    Go( &COMMON_TOOLS::GridPrev, ACTIONS::gridPrev.MakeEvent() );
+    Go( &COMMON_TOOLS::GridPreset, ACTIONS::gridPreset.MakeEvent() );
+    Go( &COMMON_TOOLS::GridFast1, ACTIONS::gridFast1.MakeEvent() );
+    Go( &COMMON_TOOLS::GridFast2, ACTIONS::gridFast2.MakeEvent() );
+    Go( &COMMON_TOOLS::GridFastCycle, ACTIONS::gridFastCycle.MakeEvent() );
+    Go( &COMMON_TOOLS::ToggleGrid, ACTIONS::toggleGrid.MakeEvent() );
     Go( &COMMON_TOOLS::ToggleGridOverrides, ACTIONS::toggleGridOverrides.MakeEvent() );
     Go( &COMMON_TOOLS::TogglePanels, ACTIONS::showSelectionFilter.MakeEvent() );
     Go( &COMMON_TOOLS::TogglePanels, ACTIONS::toggleAllPanes.MakeEvent() );
     Go( &COMMON_TOOLS::TogglePanels, ACTIONS::switchPanelFocus.MakeEvent() );
-    Go( &COMMON_TOOLS::GridProperties,      ACTIONS::gridProperties.MakeEvent() );
-    Go( &COMMON_TOOLS::GridOrigin,          ACTIONS::gridOrigin.MakeEvent() );
+    Go( &COMMON_TOOLS::GridProperties, ACTIONS::gridProperties.MakeEvent() );
+    Go( &COMMON_TOOLS::GridOrigin, ACTIONS::gridOrigin.MakeEvent() );
 
     // Units and coordinates
-    Go( &COMMON_TOOLS::SwitchUnits,         ACTIONS::inchesUnits.MakeEvent() );
-    Go( &COMMON_TOOLS::SwitchUnits,         ACTIONS::milsUnits.MakeEvent() );
-    Go( &COMMON_TOOLS::SwitchUnits,         ACTIONS::millimetersUnits.MakeEvent() );
-    Go( &COMMON_TOOLS::ToggleUnits,         ACTIONS::toggleUnits.MakeEvent() );
+    Go( &COMMON_TOOLS::SwitchUnits, ACTIONS::inchesUnits.MakeEvent() );
+    Go( &COMMON_TOOLS::SwitchUnits, ACTIONS::milsUnits.MakeEvent() );
+    Go( &COMMON_TOOLS::SwitchUnits, ACTIONS::millimetersUnits.MakeEvent() );
+    Go( &COMMON_TOOLS::ToggleUnits, ACTIONS::toggleUnits.MakeEvent() );
     Go( &COMMON_TOOLS::ToggleCrossSelectMode, ACTIONS::crossSelectMode.MakeEvent() );
     Go( &COMMON_TOOLS::ToggleCrossSelectReposition, ACTIONS::crossSelectReposition.MakeEvent() );
-    Go( &COMMON_TOOLS::TogglePolarCoords,   ACTIONS::togglePolarCoords.MakeEvent() );
+    Go( &COMMON_TOOLS::TogglePolarCoords, ACTIONS::togglePolarCoords.MakeEvent() );
     Go( &COMMON_TOOLS::ToggleFullScreen, ACTIONS::fullScreen.MakeEvent() );
-    Go( &COMMON_TOOLS::ResetLocalCoords,    ACTIONS::resetLocalCoords.MakeEvent() );
+    Go( &COMMON_TOOLS::ResetLocalCoords, ACTIONS::resetLocalCoords.MakeEvent() );
 
     // Misc
-    Go( &COMMON_TOOLS::ToggleCursor,        ACTIONS::toggleCursor.MakeEvent() );
-    Go( &COMMON_TOOLS::CursorSmallCrosshairs,   ACTIONS::cursorSmallCrosshairs.MakeEvent() );
-    Go( &COMMON_TOOLS::CursorFullCrosshairs,   ACTIONS::cursorFullCrosshairs.MakeEvent() );
-    Go( &COMMON_TOOLS::Cursor45Crosshairs,   ACTIONS::cursor45Crosshairs.MakeEvent() );
+    Go( &COMMON_TOOLS::ToggleCursor, ACTIONS::toggleCursor.MakeEvent() );
+    Go( &COMMON_TOOLS::CursorSmallCrosshairs, ACTIONS::cursorSmallCrosshairs.MakeEvent() );
+    Go( &COMMON_TOOLS::CursorFullCrosshairs, ACTIONS::cursorFullCrosshairs.MakeEvent() );
+    Go( &COMMON_TOOLS::Cursor45Crosshairs, ACTIONS::cursor45Crosshairs.MakeEvent() );
     Go( &COMMON_TOOLS::ToggleBoundingBoxes, ACTIONS::toggleBoundingBoxes.MakeEvent() );
 }

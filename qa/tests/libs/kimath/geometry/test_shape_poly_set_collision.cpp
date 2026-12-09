@@ -71,35 +71,28 @@ struct CollisionFixture
         nonCollidingPoints.emplace_back( 15, 12 );
 
         // Seg crossing the edge
-        segs.emplace_back( std::make_tuple( SEG( VECTOR2I( 90, 90 ), VECTOR2I( 110, 110 ) ),
-                                            true, VECTOR2I( 100, 100 ) ) );
-        segs.emplace_back( std::make_tuple( SEG( VECTOR2I( 110, 110 ), VECTOR2I( 90, 90 ) ),
-                                            true, VECTOR2I( 100, 100 ) ) );
-        segs.emplace_back( std::make_tuple( SEG( VECTOR2I( 50, -10 ), VECTOR2I( 50, 50 ) ),
-                                            true, VECTOR2I( 50, 0 ) ) );
-        segs.emplace_back( std::make_tuple( SEG( VECTOR2I( 50, 50 ), VECTOR2I( 50, -10 ) ),
-                                            true, VECTOR2I( 50, 0 ) ) );
+        segs.emplace_back(
+                std::make_tuple( SEG( VECTOR2I( 90, 90 ), VECTOR2I( 110, 110 ) ), true, VECTOR2I( 100, 100 ) ) );
+        segs.emplace_back(
+                std::make_tuple( SEG( VECTOR2I( 110, 110 ), VECTOR2I( 90, 90 ) ), true, VECTOR2I( 100, 100 ) ) );
+        segs.emplace_back( std::make_tuple( SEG( VECTOR2I( 50, -10 ), VECTOR2I( 50, 50 ) ), true, VECTOR2I( 50, 0 ) ) );
+        segs.emplace_back( std::make_tuple( SEG( VECTOR2I( 50, 50 ), VECTOR2I( 50, -10 ) ), true, VECTOR2I( 50, 0 ) ) );
 
         // Seg fully inside
-        segs.emplace_back( std::make_tuple( SEG( VECTOR2I( 80, 80 ), VECTOR2I( 90, 90 ) ),
-                                            true, VECTOR2I( 85, 85 ) ) );
-        segs.emplace_back( std::make_tuple( SEG( VECTOR2I( 90, 90 ), VECTOR2I( 80, 80 ) ),
-                                            true, VECTOR2I( 85, 85 ) ) );
+        segs.emplace_back( std::make_tuple( SEG( VECTOR2I( 80, 80 ), VECTOR2I( 90, 90 ) ), true, VECTOR2I( 85, 85 ) ) );
+        segs.emplace_back( std::make_tuple( SEG( VECTOR2I( 90, 90 ), VECTOR2I( 80, 80 ) ), true, VECTOR2I( 85, 85 ) ) );
 
         // Seg fully outside
-        segs.emplace_back( std::make_tuple( SEG( VECTOR2I( 110, 110 ), VECTOR2I( 120, 120 ) ),
-                                            false, VECTOR2I() ) );
+        segs.emplace_back( std::make_tuple( SEG( VECTOR2I( 110, 110 ), VECTOR2I( 120, 120 ) ), false, VECTOR2I() ) );
 
         // Seg touching
-        segs.emplace_back( std::make_tuple( SEG( VECTOR2I( 100, 100 ), VECTOR2I( 110, 110 ) ),
-                                            true, VECTOR2I( 100, 100 ) ) );
-        segs.emplace_back( std::make_tuple( SEG( VECTOR2I( 110, 110 ), VECTOR2I( 100, 100 ) ),
-                                            true, VECTOR2I( 100, 100 ) ) );
+        segs.emplace_back(
+                std::make_tuple( SEG( VECTOR2I( 100, 100 ), VECTOR2I( 110, 110 ) ), true, VECTOR2I( 100, 100 ) ) );
+        segs.emplace_back(
+                std::make_tuple( SEG( VECTOR2I( 110, 110 ), VECTOR2I( 100, 100 ) ), true, VECTOR2I( 100, 100 ) ) );
     }
 
-    ~CollisionFixture()
-    {
-    }
+    ~CollisionFixture() {}
 };
 
 /**
@@ -214,8 +207,7 @@ BOOST_AUTO_TEST_CASE( CollideVertex )
     for( const VECTOR2I& point : common.holeyPoints )
     {
         BOOST_CHECK_MESSAGE( common.holeyPolySet.CollideVertex( point, nullptr, 0 ),
-                             " Point " << point.x << ", " << point.y <<
-                             " does not collide with holeyPolySet polygon" );
+                             " Point " << point.x << ", " << point.y << " does not collide with holeyPolySet polygon" );
     }
 }
 
@@ -238,8 +230,8 @@ BOOST_AUTO_TEST_CASE( CollideSegments )
 {
     for( const SEG_CASE& testCase : segs )
     {
-        SEG seg;
-        bool expectedResult;
+        SEG      seg;
+        bool     expectedResult;
         VECTOR2I expectedLocation;
 
         std::tie( seg, expectedResult, expectedLocation ) = testCase;

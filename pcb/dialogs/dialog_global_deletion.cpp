@@ -63,7 +63,7 @@ DIALOG_GLOBAL_DELETION::DIALOG_GLOBAL_DELETION( PCB_EDIT_FRAME* parent ) :
 
 int GLOBAL_EDIT_TOOL::GlobalDeletions( const TOOL_EVENT& aEvent [[maybe_unused]] )
 {
-    PCB_EDIT_FRAME* editFrame = getEditFrame<PCB_EDIT_FRAME>();
+    PCB_EDIT_FRAME*        editFrame = getEditFrame<PCB_EDIT_FRAME>();
     DIALOG_GLOBAL_DELETION dlg( editFrame );
 
     dlg.SetCurrentLayer( frame()->GetActiveLayer() );
@@ -136,22 +136,20 @@ void DIALOG_GLOBAL_DELETION::DoGlobalDeletions()
     else
         layers_filter = all_layers;
 
-    auto processItem =
-            [&]( BOARD_ITEM* item, const LSET& layers_mask )
-            {
-                if( ( item->GetLayerSet() & layers_mask ).any() )
-                    commit.Remove( item );
-            };
+    auto processItem = [&]( BOARD_ITEM* item, const LSET& layers_mask )
+    {
+        if( ( item->GetLayerSet() & layers_mask ).any() )
+            commit.Remove( item );
+    };
 
-    auto processConnectedItem =
-            [&]( BOARD_ITEM* item, const LSET& layers_mask )
-            {
-                if( ( item->GetLayerSet() & layers_mask ).any() )
-                {
-                    commit.Remove( item );
-                    gen_rastnest = true;
-                }
-            };
+    auto processConnectedItem = [&]( BOARD_ITEM* item, const LSET& layers_mask )
+    {
+        if( ( item->GetLayerSet() & layers_mask ).any() )
+        {
+            commit.Remove( item );
+            gen_rastnest = true;
+        }
+    };
 
     for( ZONE* zone : board->Zones() )
     {

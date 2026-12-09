@@ -70,10 +70,7 @@ public:
     /**
      * Called when the current regulator type is changed.
      */
-    void OnRegTypeSelection( wxCommandEvent& event [[maybe_unused]] ) override
-    {
-        UpdateDialog();
-    }
+    void OnRegTypeSelection( wxCommandEvent& event [[maybe_unused]] ) override { UpdateDialog(); }
 };
 
 #endif // DIALOG_REGULATOR_FORM_H

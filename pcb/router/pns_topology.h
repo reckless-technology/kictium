@@ -27,7 +27,8 @@
 
 #include "pns_itemset.h"
 
-namespace PNS {
+namespace PNS
+{
 
 class NODE;
 class SEGMENT;
@@ -42,10 +43,9 @@ class VIA;
 class TOPOLOGY
 {
 public:
-
     struct CLUSTER
     {
-        const ITEM* m_key = nullptr;
+        const ITEM*        m_key = nullptr;
         std::vector<ITEM*> m_items;
     };
 
@@ -59,7 +59,8 @@ public:
     TOPOLOGY( NODE* aNode, ROUTER_IFACE* aIface = nullptr ) :
             m_world( aNode ),
             m_iface( aIface )
-    {}
+    {
+    }
 
     ~TOPOLOGY() {};
 
@@ -70,18 +71,16 @@ public:
     void SetTargetRank( int aRank ) { m_targetRank = aRank; }
     int  TargetRank() const { return m_targetRank; }
 
-    bool SimplifyLine( LINE *aLine );
-    ITEM* NearestUnconnectedItem( const JOINT* aStart, int* aAnchor = nullptr,
-                                  int aKindMask = ITEM::ANY_T );
+    bool  SimplifyLine( LINE* aLine );
+    ITEM* NearestUnconnectedItem( const JOINT* aStart, int* aAnchor = nullptr, int aKindMask = ITEM::ANY_T );
 
-    bool NearestUnconnectedAnchorPoint( const LINE* aTrack, VECTOR2I& aPoint, PNS_LAYER_RANGE& aLayers,
-                                        ITEM*& aItem );
+    bool NearestUnconnectedAnchorPoint( const LINE* aTrack, VECTOR2I& aPoint, PNS_LAYER_RANGE& aLayers, ITEM*& aItem );
     bool LeadingRatLine( const LINE* aTrack, SHAPE_LINE_CHAIN& aRatLine );
 
     const JOINT_SET ConnectedJoints( const JOINT* aStart );
-    const ITEM_SET ConnectedItems( const JOINT* aStart, int aKindMask = ITEM::ANY_T );
-    const ITEM_SET ConnectedItems( ITEM* aStart, int aKindMask = ITEM::ANY_T );
-    int64_t ShortestConnectionLength( ITEM* aFrom, ITEM* aTo );
+    const ITEM_SET  ConnectedItems( const JOINT* aStart, int aKindMask = ITEM::ANY_T );
+    const ITEM_SET  ConnectedItems( ITEM* aStart, int aKindMask = ITEM::ANY_T );
+    int64_t         ShortestConnectionLength( ITEM* aFrom, ITEM* aTo );
 
     /**
      * Assemble a trivial path between two joints given a starting item.
@@ -91,8 +90,7 @@ public:
      * @param aFollowLockedSegments if true will assemble a path including locked segments
      * @return a set of items in the path.
      */
-    const ITEM_SET AssembleTrivialPath( ITEM* aStart,
-                                        std::pair<const JOINT*, const JOINT*>* aTerminalJoints = nullptr,
+    const ITEM_SET AssembleTrivialPath( ITEM* aStart, std::pair<const JOINT*, const JOINT*>* aTerminalJoints = nullptr,
                                         bool aFollowLockedSegments = false );
 
     /**
@@ -122,11 +120,15 @@ public:
 private:
     struct PATH_RESULT
     {
-        ITEM_SET    m_items;
+        ITEM_SET     m_items;
         const JOINT* m_end;
-        int         m_length;
+        int          m_length;
 
-        PATH_RESULT() : m_end( nullptr ), m_length( 0 ) {}
+        PATH_RESULT() :
+                m_end( nullptr ),
+                m_length( 0 )
+        {
+        }
     };
 
     struct WALK_RESULT
@@ -147,11 +149,10 @@ private:
     WALK_RESULT walkTuningPath( ROUTER_IFACE* aRouterIface, LINE& aStartLine, bool aStartFromBack,
                                 const std::set<ITEM*>& aVisited );
 
-    PATH_RESULT followBranch( const JOINT* aStartJoint, LINKED_ITEM* aPrev,
-                              std::set<ITEM*>& aVisited, bool aFollowLockedSegments );
+    PATH_RESULT followBranch( const JOINT* aStartJoint, LINKED_ITEM* aPrev, std::set<ITEM*>& aVisited,
+                              bool aFollowLockedSegments );
 
-    ITEM_SET followTrivialPath( LINE* aLine, const JOINT** aTerminalJointA,
-                                const JOINT** aTerminalJointB,
+    ITEM_SET followTrivialPath( LINE* aLine, const JOINT** aTerminalJointA, const JOINT** aTerminalJointB,
                                 bool aFollowLockedSegments = false );
 
     NODE*         m_world;
@@ -159,6 +160,6 @@ private:
     ROUTER_IFACE* m_iface;
 };
 
-}
+} // namespace PNS
 
 #endif

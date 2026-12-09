@@ -85,23 +85,20 @@ std::optional<rectpack2D::rect_wh> spreadRectangles( std::vector<RECT_T>& vecSub
         bool      anyUnsuccessful = false;
         const int discard_step = 1;
 
-        auto report_successful =
-                [&]( RECT_T& )
-                {
-                    return rectpack2D::callback_result::CONTINUE_PACKING;
-                };
+        auto report_successful = [&]( RECT_T& )
+        {
+            return rectpack2D::callback_result::CONTINUE_PACKING;
+        };
 
-        auto report_unsuccessful =
-                [&]( RECT_T& r [[maybe_unused]] )
-                {
-                    anyUnsuccessful = true;
-                    return rectpack2D::callback_result::ABORT_PACKING;
-                };
+        auto report_unsuccessful = [&]( RECT_T& r [[maybe_unused]] )
+        {
+            anyUnsuccessful = true;
+            return rectpack2D::callback_result::ABORT_PACKING;
+        };
 
-        result = rectpack2D::find_best_packing<SPACES_T>( vecSubRects,
-                                                          make_finder_input( max_side, discard_step,
-                                                                             report_successful, report_unsuccessful,
-                                                                             rectpack2D::flipping_option::DISABLED ) );
+        result = rectpack2D::find_best_packing<SPACES_T>(
+                vecSubRects, make_finder_input( max_side, discard_step, report_successful, report_unsuccessful,
+                                                rectpack2D::flipping_option::DISABLED ) );
 
         if( !result || anyUnsuccessful )
         {

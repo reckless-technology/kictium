@@ -57,8 +57,7 @@ BOOST_FIXTURE_TEST_SUITE( FabmasterImport, FABMASTER_IMPORT_FIXTURE )
  */
 BOOST_AUTO_TEST_CASE( EmptyRefdesInPins )
 {
-    std::string dataPath =
-            KI_TEST::GetPcbnewTestDataDir() + "plugins/fabmaster/cds2f_only_2_comp.txt";
+    std::string dataPath = KI_TEST::GetPcbnewTestDataDir() + "plugins/fabmaster/cds2f_only_2_comp.txt";
 
     std::unique_ptr<BOARD> board = m_fabmasterPlugin.LoadBoard( dataPath );
 
@@ -76,8 +75,7 @@ BOOST_AUTO_TEST_CASE( EmptyRefdesInPins )
         totalPads += fp->Pads().size();
     }
 
-    BOOST_CHECK_MESSAGE( totalPads > 0,
-                         "Footprints should have pads when REFDES is empty in PIN section" );
+    BOOST_CHECK_MESSAGE( totalPads > 0, "Footprints should have pads when REFDES is empty in PIN section" );
 }
 
 
@@ -94,8 +92,7 @@ BOOST_AUTO_TEST_CASE( EmptyRefdesInPins )
  */
 BOOST_AUTO_TEST_CASE( StaticShapesPreserved )
 {
-    std::string dataPath =
-            KI_TEST::GetPcbnewTestDataDir() + "plugins/fabmaster/cds2f_14066-20316FBRD.txt";
+    std::string dataPath = KI_TEST::GetPcbnewTestDataDir() + "plugins/fabmaster/cds2f_14066-20316FBRD.txt";
 
     std::unique_ptr<BOARD> board = m_fabmasterPlugin.LoadBoard( dataPath );
 
@@ -113,8 +110,7 @@ BOOST_AUTO_TEST_CASE( StaticShapesPreserved )
     // The board should have some zones with nets assigned (static shapes).
     // Before the fix, all netted zones were deleted because they were considered
     // redundant fills. With the fix, unmatched static shapes are preserved.
-    BOOST_CHECK_MESSAGE( zonesWithNets > 0,
-                         "Static shape zones with nets should be preserved" );
+    BOOST_CHECK_MESSAGE( zonesWithNets > 0, "Static shape zones with nets should be preserved" );
 }
 
 
@@ -144,8 +140,7 @@ static const PAD* findPadByNumber( const FOOTPRINT* aFp, const wxString& aNumber
  */
 BOOST_AUTO_TEST_CASE( PadStackDifferentLayers )
 {
-    std::string dataPath =
-            KI_TEST::GetPcbnewTestDataDir() + "plugins/fabmaster/cds2f_padstack_test.txt";
+    std::string dataPath = KI_TEST::GetPcbnewTestDataDir() + "plugins/fabmaster/cds2f_padstack_test.txt";
 
     std::unique_ptr<BOARD> board = m_fabmasterPlugin.LoadBoard( dataPath );
 
@@ -161,10 +156,8 @@ BOOST_AUTO_TEST_CASE( PadStackDifferentLayers )
     BOOST_REQUIRE( pad1 );
     BOOST_CHECK_EQUAL( static_cast<int>( pad1->Padstack().Mode() ),
                        static_cast<int>( PADSTACK::MODE::FRONT_INNER_BACK ) );
-    BOOST_CHECK_EQUAL( static_cast<int>( pad1->GetShape( F_Cu ) ),
-                       static_cast<int>( PAD_SHAPE::CIRCLE ) );
-    BOOST_CHECK_EQUAL( static_cast<int>( pad1->GetShape( B_Cu ) ),
-                       static_cast<int>( PAD_SHAPE::RECTANGLE ) );
+    BOOST_CHECK_EQUAL( static_cast<int>( pad1->GetShape( F_Cu ) ), static_cast<int>( PAD_SHAPE::CIRCLE ) );
+    BOOST_CHECK_EQUAL( static_cast<int>( pad1->GetShape( B_Cu ) ), static_cast<int>( PAD_SHAPE::RECTANGLE ) );
 
     // Verify front layer size (2.0mm circle)
     VECTOR2I pad1_front_size = pad1->GetSize( F_Cu );
@@ -177,8 +170,7 @@ BOOST_AUTO_TEST_CASE( PadStackDifferentLayers )
     BOOST_CHECK_GT( pad1_back_size.y, pad1_back_size.x );
 
     // Verify drill is present
-    BOOST_CHECK_EQUAL( static_cast<int>( pad1->GetAttribute() ),
-                       static_cast<int>( PAD_ATTRIB::PTH ) );
+    BOOST_CHECK_EQUAL( static_cast<int>( pad1->GetAttribute() ), static_cast<int>( PAD_ATTRIB::PTH ) );
     BOOST_CHECK_GT( pad1->GetDrillSize().x, 0 );
 }
 
@@ -188,8 +180,7 @@ BOOST_AUTO_TEST_CASE( PadStackDifferentLayers )
  */
 BOOST_AUTO_TEST_CASE( PadStackSameLayers )
 {
-    std::string dataPath =
-            KI_TEST::GetPcbnewTestDataDir() + "plugins/fabmaster/cds2f_padstack_test.txt";
+    std::string dataPath = KI_TEST::GetPcbnewTestDataDir() + "plugins/fabmaster/cds2f_padstack_test.txt";
 
     std::unique_ptr<BOARD> board = m_fabmasterPlugin.LoadBoard( dataPath );
 
@@ -202,10 +193,8 @@ BOOST_AUTO_TEST_CASE( PadStackSameLayers )
     // This should stay in NORMAL mode since shapes are identical.
     const PAD* pad2 = findPadByNumber( fp, wxT( "2" ) );
     BOOST_REQUIRE( pad2 );
-    BOOST_CHECK_EQUAL( static_cast<int>( pad2->Padstack().Mode() ),
-                       static_cast<int>( PADSTACK::MODE::NORMAL ) );
-    BOOST_CHECK_EQUAL( static_cast<int>( pad2->GetShape( F_Cu ) ),
-                       static_cast<int>( PAD_SHAPE::RECTANGLE ) );
+    BOOST_CHECK_EQUAL( static_cast<int>( pad2->Padstack().Mode() ), static_cast<int>( PADSTACK::MODE::NORMAL ) );
+    BOOST_CHECK_EQUAL( static_cast<int>( pad2->GetShape( F_Cu ) ), static_cast<int>( PAD_SHAPE::RECTANGLE ) );
 }
 
 
@@ -214,8 +203,7 @@ BOOST_AUTO_TEST_CASE( PadStackSameLayers )
  */
 BOOST_AUTO_TEST_CASE( PadStackSmdPad )
 {
-    std::string dataPath =
-            KI_TEST::GetPcbnewTestDataDir() + "plugins/fabmaster/cds2f_padstack_test.txt";
+    std::string dataPath = KI_TEST::GetPcbnewTestDataDir() + "plugins/fabmaster/cds2f_padstack_test.txt";
 
     std::unique_ptr<BOARD> board = m_fabmasterPlugin.LoadBoard( dataPath );
 
@@ -227,10 +215,8 @@ BOOST_AUTO_TEST_CASE( PadStackSmdPad )
     // Pin 3 uses SMD_DIFF which is an OVAL on TOP only (no BOTTOM pad, no drill).
     const PAD* pad3 = findPadByNumber( fp, wxT( "3" ) );
     BOOST_REQUIRE( pad3 );
-    BOOST_CHECK_EQUAL( static_cast<int>( pad3->GetAttribute() ),
-                       static_cast<int>( PAD_ATTRIB::SMD ) );
-    BOOST_CHECK_EQUAL( static_cast<int>( pad3->GetShape( F_Cu ) ),
-                       static_cast<int>( PAD_SHAPE::OVAL ) );
+    BOOST_CHECK_EQUAL( static_cast<int>( pad3->GetAttribute() ), static_cast<int>( PAD_ATTRIB::SMD ) );
+    BOOST_CHECK_EQUAL( static_cast<int>( pad3->GetShape( F_Cu ) ), static_cast<int>( PAD_SHAPE::OVAL ) );
 }
 
 
@@ -252,8 +238,7 @@ BOOST_AUTO_TEST_CASE( PadStackSmdPad )
  */
 BOOST_AUTO_TEST_CASE( AreaClassesImportedAsRuleAreas )
 {
-    std::string dataPath =
-            KI_TEST::GetPcbnewTestDataDir() + "plugins/fabmaster/cds2f_issue7732_shape_pads2.txt";
+    std::string dataPath = KI_TEST::GetPcbnewTestDataDir() + "plugins/fabmaster/cds2f_issue7732_shape_pads2.txt";
 
     std::unique_ptr<BOARD> board = m_fabmasterPlugin.LoadBoard( dataPath );
 
@@ -269,24 +254,21 @@ BOOST_AUTO_TEST_CASE( AreaClassesImportedAsRuleAreas )
         if( !zone->GetIsRuleArea() )
             continue;
 
-        if( zone->GetDoNotAllowFootprints() && !zone->GetDoNotAllowTracks()
-            && !zone->GetDoNotAllowVias() )
+        if( zone->GetDoNotAllowFootprints() && !zone->GetDoNotAllowTracks() && !zone->GetDoNotAllowVias() )
         {
             footprintKeepouts++;
         }
-        else if( zone->GetDoNotAllowTracks() && zone->GetDoNotAllowVias()
-                 && zone->GetDoNotAllowPads() && zone->GetDoNotAllowZoneFills() )
+        else if( zone->GetDoNotAllowTracks() && zone->GetDoNotAllowVias() && zone->GetDoNotAllowPads()
+                 && zone->GetDoNotAllowZoneFills() )
         {
             routeKeepouts++;
         }
-        else if( zone->GetDoNotAllowVias() && !zone->GetDoNotAllowTracks()
-                 && !zone->GetDoNotAllowFootprints() )
+        else if( zone->GetDoNotAllowVias() && !zone->GetDoNotAllowTracks() && !zone->GetDoNotAllowFootprints() )
         {
             viaKeepouts++;
         }
-        else if( !zone->GetDoNotAllowTracks() && !zone->GetDoNotAllowVias()
-                 && !zone->GetDoNotAllowPads() && !zone->GetDoNotAllowFootprints()
-                 && !zone->GetDoNotAllowZoneFills() )
+        else if( !zone->GetDoNotAllowTracks() && !zone->GetDoNotAllowVias() && !zone->GetDoNotAllowPads()
+                 && !zone->GetDoNotAllowFootprints() && !zone->GetDoNotAllowZoneFills() )
         {
             markerAreas++;
         }

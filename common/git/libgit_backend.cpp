@@ -170,7 +170,7 @@ static void reportRemoteLookupFailure( KIGIT_ERRORS* aHandler, int aRc, const wx
 
 bool LIBGIT_BACKEND::Clone( GIT_CLONE_HANDLER* aHandler )
 {
-    KIGIT_COMMON* common = aHandler->GetCommon();
+    KIGIT_COMMON*      common = aHandler->GetCommon();
     KIGIT::ACTION_LOCK lock = aHandler->GetActionLock();
 
     if( !lock.owns_lock() )
@@ -192,8 +192,8 @@ bool LIBGIT_BACKEND::Clone( GIT_CLONE_HANDLER* aHandler )
     {
         if( !clonePath.Mkdir( wxS_DIR_DEFAULT, wxPATH_MKDIR_FULL ) )
         {
-            aHandler->AddErrorString( wxString::Format( _( "Could not create directory '%s'" ),
-                                                        aHandler->GetClonePath() ) );
+            aHandler->AddErrorString(
+                    wxString::Format( _( "Could not create directory '%s'" ), aHandler->GetClonePath() ) );
             return false;
         }
     }
@@ -696,12 +696,11 @@ static CommitResult commitOnce( GIT_COMMIT_HANDLER* aHandler, const std::vector<
     git_oid                oid;
     size_t                 parentsCount = parent ? 1 : 0;
 
-#if( LIBGIT2_VER_MAJOR == 1 && LIBGIT2_VER_MINOR == 8               \
-    && ( LIBGIT2_VER_REVISION < 2 || LIBGIT2_VER_REVISION == 3 ) )
-    git_commit* const parents[1] = { parent };
+#if ( LIBGIT2_VER_MAJOR == 1 && LIBGIT2_VER_MINOR == 8 && ( LIBGIT2_VER_REVISION < 2 || LIBGIT2_VER_REVISION == 3 ) )
+    git_commit* const  parents[1] = { parent };
     git_commit** const parentsPtr = parent ? parents : nullptr;
 #else
-    const git_commit* parents[1] = { parent };
+    const git_commit*  parents[1] = { parent };
     const git_commit** parentsPtr = parent ? parents : nullptr;
 #endif
 
@@ -752,7 +751,7 @@ static CommitResult commitOnce( GIT_COMMIT_HANDLER* aHandler, const std::vector<
 
 
 using COMMIT_ATTEMPT = CommitResult ( * )( GIT_COMMIT_HANDLER*, const std::vector<wxString>&, const wxString&,
-                                          const wxString&, const wxString&, bool& );
+                                           const wxString&, const wxString&, bool& );
 
 
 // Run aAttempt again while it races another writer, for as long as the handler allows
@@ -877,8 +876,8 @@ static CommitResult amendOnce( GIT_COMMIT_HANDLER* aHandler, const std::vector<w
     KIGIT::GitSignaturePtr authorPtr( author );
     git_oid                oid;
 
-    if( int rc = git_commit_amend( &oid, headCommit, "HEAD", author, author, nullptr,
-                                   aMessage.utf8_string().c_str(), tree ) )
+    if( int rc = git_commit_amend( &oid, headCommit, "HEAD", author, author, nullptr, aMessage.utf8_string().c_str(),
+                                   tree ) )
     {
         aRaced = KIGIT::IsLockContention( rc );
         aHandler->AddGitError( _( "Could not amend the commit." ) );
@@ -1084,8 +1083,8 @@ UndoCommitResult LIBGIT_BACKEND::UndoLastCommit( GIT_COMMIT_HANDLER* aHandler, c
         moved = git_transaction_new( &rawTransaction, repo );
 
         std::unique_ptr<git_transaction, decltype( &git_transaction_free )> transaction( rawTransaction,
-                                                                                       git_transaction_free );
-        git_oid current;
+                                                                                         git_transaction_free );
+        git_oid                                                             current;
 
         if( moved == GIT_OK )
             moved = git_transaction_lock_ref( transaction.get(), branchName );
@@ -1126,8 +1125,8 @@ UndoCommitResult LIBGIT_BACKEND::UndoLastCommit( GIT_COMMIT_HANDLER* aHandler, c
 
 PushResult LIBGIT_BACKEND::Push( GIT_PUSH_HANDLER* aHandler, bool aForce )
 {
-    KIGIT_COMMON*                common = aHandler->GetCommon();
-    KIGIT::ACTION_LOCK           lock = aHandler->GetActionLock();
+    KIGIT_COMMON*      common = aHandler->GetCommon();
+    KIGIT::ACTION_LOCK lock = aHandler->GetActionLock();
 
     if( !lock.owns_lock() )
     {
@@ -1184,7 +1183,7 @@ PushResult LIBGIT_BACKEND::Push( GIT_PUSH_HANDLER* aHandler, bool aForce )
         return PushResult::Error;
     }
 
-    KIGIT::GitRemotePtr remotePtr(remote);
+    KIGIT::GitRemotePtr remotePtr( remote );
 
     // The URL may have changed outside KiCad, and libgit2 connects to the push URL when there is one
     const char* pushUrl = git_remote_pushurl( remote ) ? git_remote_pushurl( remote ) : git_remote_url( remote );
@@ -1280,7 +1279,7 @@ std::map<wxString, FileStatus> LIBGIT_BACKEND::GetFileStatus( GIT_STATUS_HANDLER
                                                               bool aChangedOnly, bool* aReadOk )
 {
     std::map<wxString, FileStatus> fileStatusMap;
-    git_repository* repo = aHandler->GetRepo();
+    git_repository*                repo = aHandler->GetRepo();
 
     if( aReadOk )
         *aReadOk = false;
@@ -1300,7 +1299,7 @@ std::map<wxString, FileStatus> LIBGIT_BACKEND::GetFileStatus( GIT_STATUS_HANDLER
     if( !aChangedOnly )
         status_options.flags |= GIT_STATUS_OPT_INCLUDE_UNMODIFIED | GIT_STATUS_OPT_INCLUDE_IGNORED;
 
-    std::string pathspec_str;
+    std::string              pathspec_str;
     std::vector<const char*> pathspec_ptrs;
 
     if( !aPathspec.IsEmpty() )
@@ -1329,14 +1328,14 @@ std::map<wxString, FileStatus> LIBGIT_BACKEND::GetFileStatus( GIT_STATUS_HANDLER
     if( aReadOk )
         *aReadOk = true;
 
-    size_t count = git_status_list_entrycount( status_list );
+    size_t   count = git_status_list_entrycount( status_list );
     wxString repoWorkDir = aHandler->GetProjectDir();
 
     for( size_t ii = 0; ii < count; ++ii )
     {
         const git_status_entry* entry = git_status_byindex( status_list, ii );
-        std::string path( entry->head_to_index ? entry->head_to_index->old_file.path
-                                               : entry->index_to_workdir->old_file.path );
+        std::string             path( entry->head_to_index ? entry->head_to_index->old_file.path
+                                                           : entry->index_to_workdir->old_file.path );
 
         // Git names an ignored directory or a nested repository with a trailing slash, callers match plain paths
         const bool trailingSlash = !path.empty() && path.back() == '/';
@@ -1363,8 +1362,8 @@ wxString LIBGIT_BACKEND::GetCurrentBranchName( GIT_STATUS_HANDLER* aHandler )
     if( !repo )
         return wxEmptyString;
 
-    git_reference* currentBranchReference = nullptr;
-    int rc = git_repository_head( &currentBranchReference, repo );
+    git_reference*         currentBranchReference = nullptr;
+    int                    rc = git_repository_head( &currentBranchReference, repo );
     KIGIT::GitReferencePtr currentBranchReferencePtr( currentBranchReference );
 
     if( currentBranchReference )
@@ -1383,9 +1382,8 @@ wxString LIBGIT_BACKEND::GetCurrentBranchName( GIT_STATUS_HANDLER* aHandler )
 }
 
 
-void LIBGIT_BACKEND::UpdateRemoteStatus( GIT_STATUS_HANDLER* aHandler,
-                                         const std::set<wxString>& aLocalChanges,
-                                         const std::set<wxString>& aRemoteChanges,
+void LIBGIT_BACKEND::UpdateRemoteStatus( GIT_STATUS_HANDLER* aHandler, const std::set<wxString>& aLocalChanges,
+                                         const std::set<wxString>&       aRemoteChanges,
                                          std::map<wxString, FileStatus>& aFileStatus )
 {
     git_repository* repo = aHandler->GetRepo();
@@ -2274,7 +2272,7 @@ static PullResult adoptRemoteHistory( GIT_PULL_HANDLER* aHandler, const git_oid&
 
 PullResult LIBGIT_BACKEND::PerformPull( GIT_PULL_HANDLER* aHandler )
 {
-    PullResult result = PullResult::Success;
+    PullResult         result = PullResult::Success;
     KIGIT::ACTION_LOCK lock = aHandler->GetActionLock();
 
     if( !lock.owns_lock() )
@@ -2392,9 +2390,9 @@ PullResult LIBGIT_BACKEND::PerformPull( GIT_PULL_HANDLER* aHandler )
     }
 
     KIGIT::GitAnnotatedCommitPtr fetchheadCommitPtr( fetchhead_commit );
-    const git_annotated_commit* merge_commits[] = { fetchhead_commit };
-    git_merge_analysis_t        merge_analysis;
-    git_merge_preference_t      merge_preference = GIT_MERGE_PREFERENCE_NONE;
+    const git_annotated_commit*  merge_commits[] = { fetchhead_commit };
+    git_merge_analysis_t         merge_analysis;
+    git_merge_preference_t       merge_preference = GIT_MERGE_PREFERENCE_NONE;
 
     if( git_merge_analysis( &merge_analysis, &merge_preference, aHandler->GetRepo(), merge_commits, 1 ) )
     {
@@ -2465,7 +2463,7 @@ PullResult LIBGIT_BACKEND::handleFastForward( GIT_PULL_HANDLER* aHandler )
 
     git_oid     updatedRefOid;
     const char* branch_shorthand = git_reference_shorthand( rawRef );
-    wxString remote_name = aHandler->GetRemotename();
+    wxString    remote_name = aHandler->GetRemotename();
     wxString    remoteBranchName;
 
     // The analysis followed branch.<name>.merge, so move to that branch. Without a configured
@@ -2542,34 +2540,32 @@ PullResult LIBGIT_BACKEND::handleFastForward( GIT_PULL_HANDLER* aHandler )
 
     git_checkout_options checkoutOptions;
     git_checkout_init_options( &checkoutOptions, GIT_CHECKOUT_OPTIONS_VERSION );
-    auto notify_cb =
-            []( git_checkout_notify_t why, const char* path [[maybe_unused]],
-                const git_diff_file* baseline [[maybe_unused]], const git_diff_file* target [[maybe_unused]],
-                const git_diff_file* workdir [[maybe_unused]], void* payload [[maybe_unused]] ) -> int
-            {
-                switch( why )
-                {
-                case GIT_CHECKOUT_NOTIFY_CONFLICT:
-                    wxLogTrace( KIGIT::traceKigit, "Checkout conflict: %s", path ? path : "unknown" );
-                    break;
-                case GIT_CHECKOUT_NOTIFY_DIRTY:
-                    wxLogTrace( KIGIT::traceKigit, "Checkout dirty: %s", path ? path : "unknown" );
-                    break;
-                case GIT_CHECKOUT_NOTIFY_UPDATED:
-                    wxLogTrace( KIGIT::traceKigit, "Checkout updated: %s", path ? path : "unknown" );
-                    break;
-                case GIT_CHECKOUT_NOTIFY_UNTRACKED:
-                    wxLogTrace( KIGIT::traceKigit, "Checkout untracked: %s", path ? path : "unknown" );
-                    break;
-                case GIT_CHECKOUT_NOTIFY_IGNORED:
-                    wxLogTrace( KIGIT::traceKigit, "Checkout ignored: %s", path ? path : "unknown" );
-                    break;
-                default:
-                    break;
-                }
+    auto notify_cb = []( git_checkout_notify_t why, const char* path [[maybe_unused]],
+                         const git_diff_file* baseline [[maybe_unused]], const git_diff_file* target [[maybe_unused]],
+                         const git_diff_file* workdir [[maybe_unused]], void* payload [[maybe_unused]] ) -> int
+    {
+        switch( why )
+        {
+        case GIT_CHECKOUT_NOTIFY_CONFLICT:
+            wxLogTrace( KIGIT::traceKigit, "Checkout conflict: %s", path ? path : "unknown" );
+            break;
+        case GIT_CHECKOUT_NOTIFY_DIRTY:
+            wxLogTrace( KIGIT::traceKigit, "Checkout dirty: %s", path ? path : "unknown" );
+            break;
+        case GIT_CHECKOUT_NOTIFY_UPDATED:
+            wxLogTrace( KIGIT::traceKigit, "Checkout updated: %s", path ? path : "unknown" );
+            break;
+        case GIT_CHECKOUT_NOTIFY_UNTRACKED:
+            wxLogTrace( KIGIT::traceKigit, "Checkout untracked: %s", path ? path : "unknown" );
+            break;
+        case GIT_CHECKOUT_NOTIFY_IGNORED:
+            wxLogTrace( KIGIT::traceKigit, "Checkout ignored: %s", path ? path : "unknown" );
+            break;
+        default: break;
+        }
 
-                return 0;
-            };
+        return 0;
+    };
 
     checkoutOptions.checkout_strategy = GIT_CHECKOUT_SAFE;
     checkoutOptions.notify_flags = GIT_CHECKOUT_NOTIFY_ALL;
@@ -2586,8 +2582,8 @@ PullResult LIBGIT_BACKEND::handleFastForward( GIT_PULL_HANDLER* aHandler )
 
     KIGIT::GitCommitPtr previousCommitPtr( previousCommit );
 
-    if( git_checkout_tree( aHandler->GetRepo(), reinterpret_cast<git_object*>( targetTree ),
-                           &checkoutOptions ) != GIT_OK )
+    if( git_checkout_tree( aHandler->GetRepo(), reinterpret_cast<git_object*>( targetTree ), &checkoutOptions )
+        != GIT_OK )
     {
         wxString gitError = KIGIT_COMMON::GetLastGitError();
         bool     restored = rollbackWorkingTree( aHandler->GetRepo(), previousCommit, targetTree );
@@ -2803,12 +2799,13 @@ PullResult LIBGIT_BACKEND::handleMerge( GIT_PULL_HANDLER* aHandler, const git_an
     KIGIT::GitSignaturePtr signaturePtr( signature );
 
     const git_commit* parents[] = { head_commit, merge_commit };
-    wxString          message = wxString::Format( _( "Merge remote-tracking branch into %s" ),
-                                                  git_reference_shorthand( head_ref ) );
-    git_oid           merge_commit_oid;
+    wxString          message =
+            wxString::Format( _( "Merge remote-tracking branch into %s" ), git_reference_shorthand( head_ref ) );
+    git_oid merge_commit_oid;
 
     if( git_commit_create( &merge_commit_oid, repo, "HEAD", signature, signature, nullptr,
-                           message.utf8_string().c_str(), tree, 2, parents ) != GIT_OK )
+                           message.utf8_string().c_str(), tree, 2, parents )
+        != GIT_OK )
     {
         aHandler->AddGitError( _( "Could not create the merge commit." ) );
         undoMerge();
@@ -3935,9 +3932,7 @@ bool LIBGIT_BACKEND::AbandonOperation( git_repository* aRepo, wxString& aError )
 
     case GIT_REPOSITORY_STATE_REBASE:
     case GIT_REPOSITORY_STATE_APPLY_MAILBOX:
-    case GIT_REPOSITORY_STATE_APPLY_MAILBOX_OR_REBASE:
-        aError = rebaseIsAnotherProgram;
-        return false;
+    case GIT_REPOSITORY_STATE_APPLY_MAILBOX_OR_REBASE: aError = rebaseIsAnotherProgram; return false;
 
     default: break;
     }

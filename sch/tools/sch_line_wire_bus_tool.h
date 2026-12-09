@@ -42,16 +42,16 @@ class SCH_SELECTION_TOOL;
 /// Collection of data related to the bus unfolding tool
 struct BUS_UNFOLDING_T
 {
-    bool in_progress;   ///< True if bus unfold operation is running
-    bool flipX;         ///< True if the bus entry should be flipped in the x-axis
-    bool flipY;         ///< True if the bus entry should be flipped in the y-axis
-    bool label_placed;  ///< True if user has placed the net label
+    bool in_progress;  ///< True if bus unfold operation is running
+    bool flipX;        ///< True if the bus entry should be flipped in the x-axis
+    bool flipY;        ///< True if the bus entry should be flipped in the y-axis
+    bool label_placed; ///< True if user has placed the net label
 
-    VECTOR2I origin;    ///< Origin (on the bus) of the unfold
-    wxString net_name;  ///< Net label for the unfolding operation
+    VECTOR2I origin;   ///< Origin (on the bus) of the unfold
+    wxString net_name; ///< Net label for the unfolding operation
 
     SCH_BUS_WIRE_ENTRY* entry;
-    SCH_LABEL* label;
+    SCH_LABEL*          label;
 };
 
 
@@ -127,11 +127,9 @@ public:
     int TrimOverLappingWires( SCH_COMMIT* aCommit, SCH_SELECTION* aSelection );
 
 private:
-    int doDrawSegments( const TOOL_EVENT& aTool, SCH_COMMIT& aCommit, int aType,
-                        bool aQuitOnDraw );
+    int doDrawSegments( const TOOL_EVENT& aTool, SCH_COMMIT& aCommit, int aType, bool aQuitOnDraw );
 
-    SCH_LINE* startSegments( SCH_COMMIT& aCommit, int aType, const VECTOR2D& aPos,
-                             SCH_LINE* aSegment = nullptr );
+    SCH_LINE* startSegments( SCH_COMMIT& aCommit, int aType, const VECTOR2D& aPos, SCH_LINE* aSegment = nullptr );
 
     /**
      * Choose a bus to unfold based on the current tool selection.
@@ -179,14 +177,14 @@ private:
      * @param mode      LINE_MODE specifying the way to break the line
      * @param posture   Toggles the posture of the line
      */
-    void computeBreakPoint( const std::pair<SCH_LINE*, SCH_LINE*>& aSegments, VECTOR2I& aPosition,
-                            LINE_MODE mode, bool posture );
+    void computeBreakPoint( const std::pair<SCH_LINE*, SCH_LINE*>& aSegments, VECTOR2I& aPosition, LINE_MODE mode,
+                            bool posture );
 
 private:
-    bool                    m_inDrawingTool;   // Reentrancy guard
+    bool m_inDrawingTool; // Reentrancy guard
 
-    BUS_UNFOLDING_T         m_busUnfold;
-    std::vector<SCH_LINE*>  m_wires;           // Lines being drawn
+    BUS_UNFOLDING_T        m_busUnfold;
+    std::vector<SCH_LINE*> m_wires; // Lines being drawn
 };
 
 #endif /* SCH_LINE_WIRE_BUS_TOOL_H */

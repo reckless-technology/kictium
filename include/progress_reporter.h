@@ -35,14 +35,11 @@
 class KICOMMON_API PROGRESS_REPORTER
 {
 public:
-
-    PROGRESS_REPORTER()
-    { }
+    PROGRESS_REPORTER() {}
 
     PROGRESS_REPORTER( const PROGRESS_REPORTER& ) = delete;
 
-    virtual ~PROGRESS_REPORTER()
-    { }
+    virtual ~PROGRESS_REPORTER() {}
 
     /**
      * Set the number of phases.

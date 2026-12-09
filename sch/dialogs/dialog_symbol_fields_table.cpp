@@ -75,8 +75,7 @@ static wxString getFootprintChooserSymbolNetlist( const std::vector<SCH_REFERENC
 
         LIB_SYMBOL* libSymbol = symbol->GetLibSymbolRef().get();
 
-        if( LIB_SYMBOL* variantSymbol =
-                    symbol->GetVariantLibSymbol( aVariantName, reference.GetSheetPath() ) )
+        if( LIB_SYMBOL* variantSymbol = symbol->GetVariantLibSymbol( aVariantName, reference.GetSheetPath() ) )
         {
             libSymbol = variantSymbol;
         }
@@ -111,7 +110,8 @@ public:
             m_viewControlsDataModel( aViewFieldsData ),
             m_dataModel( aDataModel ),
             m_files( aFiles )
-    {}
+    {
+    }
 
 protected:
     bool toggleCell( int aRow, int aCol, bool aPreserveSelection = false ) override
@@ -174,8 +174,8 @@ protected:
             // pick a footprint using the footprint picker.
             wxString fpid = m_grid->GetCellValue( row, col );
 
-            wxString symbolNetlist = getFootprintChooserSymbolNetlist(
-                    m_dataModel->GetRowReferences( row ), m_dataModel->GetCurrentVariant() );
+            wxString symbolNetlist = getFootprintChooserSymbolNetlist( m_dataModel->GetRowReferences( row ),
+                                                                       m_dataModel->GetCurrentVariant() );
 
             if( SelectFootprintFromChooser( m_dlg, fpid, symbolNetlist ) )
                 m_grid->SetCellValue( row, col, fpid );
@@ -186,8 +186,7 @@ protected:
             GetAssociatedDocument( m_dlg, datasheetUri, &m_dlg->Prj(), PROJECT_SCH::SchSearchS( &m_dlg->Prj() ),
                                    { m_files } );
         }
-        else if( aEvent.GetId() == MYID_SET_VARIANT_SYMBOL
-                 || aEvent.GetId() == MYID_CLEAR_VARIANT_SYMBOL )
+        else if( aEvent.GetId() == MYID_SET_VARIANT_SYMBOL || aEvent.GetId() == MYID_CLEAR_VARIANT_SYMBOL )
         {
             SCH_EDIT_FRAME* frame = dynamic_cast<SCH_EDIT_FRAME*>( m_dlg->GetParent() );
 
@@ -246,8 +245,7 @@ private:
 
 
 DIALOG_SYMBOL_FIELDS_TABLE::DIALOG_SYMBOL_FIELDS_TABLE( SCH_EDIT_FRAME* aParent, JOB_EXPORT_BOM* aJob ) :
-        DIALOG_FIELDS_TABLE( aParent, aParent->eeconfig()->m_FieldEditorPanel,
-                             aParent->Schematic().Settings(), aJob ),
+        DIALOG_FIELDS_TABLE( aParent, aParent->eeconfig()->m_FieldEditorPanel, aParent->Schematic().Settings(), aJob ),
         m_parent( aParent ),
         m_templateFieldNames( aParent->Prj().GetProjectFile().m_TemplateFieldNames )
 {
@@ -397,13 +395,13 @@ wxGridCellEditor* DIALOG_SYMBOL_FIELDS_TABLE::createDatasheetEditor()
 
 wxGridCellEditor* DIALOG_SYMBOL_FIELDS_TABLE::createFootprintEditor()
 {
-    return new GRID_CELL_FPID_EDITOR(
-            this,
-            [this]( int aRow )
-            {
-                return getFootprintChooserSymbolNetlist( m_dataModel->GetRowReferences( aRow ),
-                                                         m_dataModel->GetCurrentVariant() );
-            } );
+    return new GRID_CELL_FPID_EDITOR( this,
+                                      [this]( int aRow )
+                                      {
+                                          return getFootprintChooserSymbolNetlist(
+                                                  m_dataModel->GetRowReferences( aRow ),
+                                                  m_dataModel->GetCurrentVariant() );
+                                      } );
 }
 
 
@@ -412,7 +410,7 @@ bool DIALOG_SYMBOL_FIELDS_TABLE::TransferDataToWindow()
     if( !wxDialog::TransferDataToWindow() )
         return false;
 
-    LoadFieldNames();   // loads rows into m_viewControlsDataModel and columns into m_dataModel
+    LoadFieldNames(); // loads rows into m_viewControlsDataModel and columns into m_dataModel
 
     // Load our BOM view presets
     SetUserBomPresets( m_cfgBomSettings.m_BomPresets );
@@ -534,7 +532,7 @@ bool DIALOG_SYMBOL_FIELDS_TABLE::TransferDataFromWindow()
 
     if( !commit.Empty() )
     {
-        commit.Push( wxS( "Symbol Fields Table Edit" ) );  // Push clears the commit buffer.
+        commit.Push( wxS( "Symbol Fields Table Edit" ) ); // Push clears the commit buffer.
         m_parent->OnModify();
     }
 
@@ -549,21 +547,20 @@ bool DIALOG_SYMBOL_FIELDS_TABLE::TransferDataFromWindow()
 
 void DIALOG_SYMBOL_FIELDS_TABLE::LoadFieldNames()
 {
-    auto addMandatoryField =
-            [&]( FIELD_T aFieldId, bool aShow, bool aGroupBy )
-            {
-                m_mandatoryFieldListIndexes[aFieldId] = m_viewControlsDataModel->GetNumberRows();
+    auto addMandatoryField = [&]( FIELD_T aFieldId, bool aShow, bool aGroupBy )
+    {
+        m_mandatoryFieldListIndexes[aFieldId] = m_viewControlsDataModel->GetNumberRows();
 
-                AddField( GetDefaultFieldName( aFieldId, UNTRANSLATED ), GetDefaultFieldName( aFieldId, TRANSLATED ),
-                          aShow, aGroupBy );
-            };
+        AddField( GetDefaultFieldName( aFieldId, UNTRANSLATED ), GetDefaultFieldName( aFieldId, TRANSLATED ), aShow,
+                  aGroupBy );
+    };
 
     // Add mandatory fields first            show   groupBy
-    addMandatoryField( FIELD_T::REFERENCE,   true,   true   );
-    addMandatoryField( FIELD_T::VALUE,       true,   true   );
-    addMandatoryField( FIELD_T::FOOTPRINT,   true,   true   );
-    addMandatoryField( FIELD_T::DATASHEET,   true,   false  );
-    addMandatoryField( FIELD_T::DESCRIPTION, false,  false  );
+    addMandatoryField( FIELD_T::REFERENCE, true, true );
+    addMandatoryField( FIELD_T::VALUE, true, true );
+    addMandatoryField( FIELD_T::FOOTPRINT, true, true );
+    addMandatoryField( FIELD_T::DATASHEET, true, false );
+    addMandatoryField( FIELD_T::DESCRIPTION, false, false );
 
     // Generated fields present only in the fields table
     AddField( SYMBOL_FIELDS_EDITOR_GRID_DATA_MODEL::QUANTITY_VARIABLE, _( "Qty" ), true, false );
@@ -671,10 +668,10 @@ void DIALOG_SYMBOL_FIELDS_TABLE::OnScope( wxCommandEvent& aEvent )
 {
     switch( aEvent.GetSelection() )
     {
-    case 0: setScope( SCOPE::SCOPE_ALL );             break;
-    case 1: setScope( SCOPE::SCOPE_SHEET );           break;
+    case 0: setScope( SCOPE::SCOPE_ALL ); break;
+    case 1: setScope( SCOPE::SCOPE_SHEET ); break;
     case 2: setScope( SCOPE::SCOPE_SHEET_RECURSIVE ); break;
-    case 3: setScope( SCOPE::SCOPE_SELECTION );       break;
+    case 3: setScope( SCOPE::SCOPE_SELECTION ); break;
     }
 }
 
@@ -699,13 +696,11 @@ void DIALOG_SYMBOL_FIELDS_TABLE::OnMenu( wxCommandEvent& aEvent [[maybe_unused]]
     menu.AppendSeparator();
 
     menu.Append( MYID_HIGHLIGHT_ON_CROSS_PROBE, _( "Highlight on Cross-probe" ),
-                 _( "Highlight corresponding item on canvas when it is selected in the table" ),
-                 wxITEM_CHECK );
+                 _( "Highlight corresponding item on canvas when it is selected in the table" ), wxITEM_CHECK );
     menu.Check( MYID_HIGHLIGHT_ON_CROSS_PROBE, m_cfgDialogSettings.selection_mode == 0 );
 
     menu.Append( MYID_SELECT_ON_CROSS_PROBE, _( "Select on Cross-probe" ),
-                 _( "Select corresponding item on canvas when it is selected in the table" ),
-                 wxITEM_CHECK );
+                 _( "Select corresponding item on canvas when it is selected in the table" ), wxITEM_CHECK );
     menu.Check( MYID_SELECT_ON_CROSS_PROBE, m_cfgDialogSettings.selection_mode == 1 );
 
     // menuId is the selected submenu id from the popup menu or wxID_NONE
@@ -915,7 +910,7 @@ void DIALOG_SYMBOL_FIELDS_TABLE::OnSchItemsAdded( SCHEMATIC& aSch [[maybe_unused
         else if( item->Type() == SCH_SHEET_T )
         {
             std::set<SCH_SYMBOL*> symbols;
-            SCH_REFERENCE_LIST refs = getSheetSymbolReferences( *static_cast<SCH_SHEET*>( item ) );
+            SCH_REFERENCE_LIST    refs = getSheetSymbolReferences( *static_cast<SCH_SHEET*>( item ) );
 
             for( SCH_REFERENCE& ref : refs )
                 symbols.insert( ref.GetSymbol() );
@@ -983,7 +978,7 @@ void DIALOG_SYMBOL_FIELDS_TABLE::OnSchItemsChanged( SCHEMATIC& aSch [[maybe_unus
         else if( item->Type() == SCH_SHEET_T )
         {
             std::set<SCH_SYMBOL*> symbols;
-            SCH_REFERENCE_LIST refs = getSheetSymbolReferences( *static_cast<SCH_SHEET*>( item ) );
+            SCH_REFERENCE_LIST    refs = getSheetSymbolReferences( *static_cast<SCH_SHEET*>( item ) );
 
             for( SCH_REFERENCE& ref : refs )
                 symbols.insert( ref.GetSymbol() );
@@ -1042,7 +1037,7 @@ void DIALOG_SYMBOL_FIELDS_TABLE::rebuildRowsPreservingSelection( const std::set<
 }
 
 
-SCH_REFERENCE_LIST DIALOG_SYMBOL_FIELDS_TABLE::getSymbolReferences( SCH_SYMBOL* aSymbol,
+SCH_REFERENCE_LIST DIALOG_SYMBOL_FIELDS_TABLE::getSymbolReferences( SCH_SYMBOL*         aSymbol,
                                                                     SCH_REFERENCE_LIST& aCachedRefs )
 {
     SCH_REFERENCE_LIST symbolRefs;
@@ -1237,7 +1232,7 @@ void DIALOG_SYMBOL_FIELDS_TABLE::onRenameVariant( wxCommandEvent& aEvent [[maybe
     wxArrayString ctrlContents = m_variantListBox->GetStrings();
     ctrlContents.Remove( oldVariantName );
     ctrlContents.Add( newVariantName );
-    ctrlContents.Sort( SortVariantNames );  // SortVariantNames ensures the default is always first
+    ctrlContents.Sort( SortVariantNames ); // SortVariantNames ensures the default is always first
     m_variantListBox->Set( ctrlContents );
 
     m_variantListBox->SetStringSelection( newVariantName );
@@ -1281,8 +1276,7 @@ void DIALOG_SYMBOL_FIELDS_TABLE::onCopyVariant( wxCommandEvent& aEvent )
     // Duplicate name is not allowed.
     if( m_variantListBox->FindString( newVariantName ) != wxNOT_FOUND )
     {
-        m_parent->GetInfoBar()->ShowMessageFor( wxString::Format( _( "Variant '%s' already exists." ),
-                                                                  newVariantName ),
+        m_parent->GetInfoBar()->ShowMessageFor( wxString::Format( _( "Variant '%s' already exists." ), newVariantName ),
                                                 10000, wxICON_ERROR );
         return;
     }
@@ -1295,7 +1289,7 @@ void DIALOG_SYMBOL_FIELDS_TABLE::onCopyVariant( wxCommandEvent& aEvent )
 
     wxArrayString ctrlContents = m_variantListBox->GetStrings();
     ctrlContents.Add( newVariantName );
-    ctrlContents.Sort( SortVariantNames );  // SortVariantNames ensures the default is always first
+    ctrlContents.Sort( SortVariantNames ); // SortVariantNames ensures the default is always first
     m_variantListBox->Set( ctrlContents );
 
     m_variantListBox->SetStringSelection( newVariantName );

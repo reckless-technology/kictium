@@ -41,23 +41,23 @@ BOOST_AUTO_TEST_CASE( TruthTable )
     };
 
     const ROW rows[] = {
-        { false, true,  false, false, false, false, NONE },
-        { false, false, false, false, false, true,  QUASI_MODAL },
-        { false, false, false, false, true,  false, MODAL_DIALOG },
-        { true,  true,  true,  false, true,  false, MODAL_DIALOG },
-        { true,  true,  true,  false, false, false, NONE },
-        { false, true,  true,  false, false, false, NESTED_LOOP },
-        { false, false, true,  false, false, false, NONE },
-        { false, true,  true,  true,  true,  false, NONE },
-        { false, true,  false, true,  true,  false, MODAL_DIALOG },
+        { false, true, false, false, false, false, NONE },
+        { false, false, false, false, false, true, QUASI_MODAL },
+        { false, false, false, false, true, false, MODAL_DIALOG },
+        { true, true, true, false, true, false, MODAL_DIALOG },
+        { true, true, true, false, false, false, NONE },
+        { false, true, true, false, false, false, NESTED_LOOP },
+        { false, false, true, false, false, false, NONE },
+        { false, true, true, true, true, false, NONE },
+        { false, true, false, true, true, false, MODAL_DIALOG },
 
         // A forced close under the loop owner goes through even with a registry modal open, so the window still
         // saves its settings
-        { false, false, true,  true,  true,  false, NONE },
+        { false, false, true, true, true, false, NONE },
 
         // A quasi-modal blocks even under the loop owner, and a registry dialog is raised ahead of the loop owner
-        { false, false, true,  true,  false, true,  QUASI_MODAL },
-        { false, true,  true,  false, true,  false, MODAL_DIALOG },
+        { false, false, true, true, false, true, QUASI_MODAL },
+        { false, true, true, false, true, false, MODAL_DIALOG },
     };
 
     for( size_t i = 0; i < std::size( rows ); ++i )
@@ -66,8 +66,8 @@ BOOST_AUTO_TEST_CASE( TruthTable )
 
         BOOST_TEST_CONTEXT( "row " << i )
         {
-            BOOST_CHECK( GetFrameCloseBlock( r.frameIsModal, r.canVeto, r.nestedLoop, r.underLoopOwner,
-                                             r.modalDialog, r.quasiModal )
+            BOOST_CHECK( GetFrameCloseBlock( r.frameIsModal, r.canVeto, r.nestedLoop, r.underLoopOwner, r.modalDialog,
+                                             r.quasiModal )
                          == r.expected );
         }
     }

@@ -46,16 +46,16 @@ public:
     SIM_TYPE GetSimType() const;
 
     const wxString& GetSimCommand() const { return m_simCommand; }
-    void SetSimCommand( const wxString& aSimCommand ) { m_simCommand = aSimCommand; }
+    void            SetSimCommand( const wxString& aSimCommand ) { m_simCommand = aSimCommand; }
 
-    int GetSimOptions() const { return m_simOptions; }
+    int  GetSimOptions() const { return m_simOptions; }
     void SetSimOptions( int aOptions ) { m_simOptions = aOptions; }
 
     wxString GetLastSchTextSimCommand() const { return m_lastSchTextSimCommand; }
-    void SetLastSchTextSimCommand( const wxString& aCmd ) { m_lastSchTextSimCommand = aCmd; }
+    void     SetLastSchTextSimCommand( const wxString& aCmd ) { m_lastSchTextSimCommand = aCmd; }
 
     const wxString& GetSpicePlotName() const { return m_spicePlotName; }
-    void SetSpicePlotName( const wxString& aPlotName ) { m_spicePlotName = aPlotName; }
+    void            SetSpicePlotName( const wxString& aPlotName ) { m_spicePlotName = aPlotName; }
 
 private:
     wxString m_simCommand;

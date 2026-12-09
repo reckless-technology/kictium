@@ -68,7 +68,6 @@ private:
 
     /// Helper function used by SameLayer()
     static bool sameLayerFunc( const SELECTION& aSelection );
-
 };
 
 #endif /* PCB_SELECTION_CONDITIONS_H_ */

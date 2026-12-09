@@ -48,13 +48,13 @@ using namespace std::placeholders;
 
 
 ACTION_MENU::ACTION_MENU( bool isContextMenu, TOOL_INTERACTIVE* aTool ) :
-    m_isForcedPosition( false ),
-    m_dirty( true ),
-    m_titleDisplayed( false ),
-    m_isContextMenu( isContextMenu ),
-    m_icon( BITMAPS::INVALID_BITMAP ),
-    m_selected( -1 ),
-    m_tool( aTool )
+        m_isForcedPosition( false ),
+        m_dirty( true ),
+        m_titleDisplayed( false ),
+        m_isContextMenu( isContextMenu ),
+        m_icon( BITMAPS::INVALID_BITMAP ),
+        m_selected( -1 ),
+        m_tool( aTool )
 {
     setupEvents();
 }
@@ -176,13 +176,12 @@ wxMenuItem* ACTION_MENU::Add( const wxString& aLabel, int aId, BITMAPS aIcon )
 }
 
 
-wxMenuItem* ACTION_MENU::Add( const wxString& aLabel, const wxString& aTooltip, int aId,
-                              BITMAPS aIcon, bool aIsCheckmarkEntry )
+wxMenuItem* ACTION_MENU::Add( const wxString& aLabel, const wxString& aTooltip, int aId, BITMAPS aIcon,
+                              bool aIsCheckmarkEntry )
 {
     wxASSERT_MSG( FindItem( aId ) == nullptr, wxS( "Duplicate menu IDs!" ) );
 
-    wxMenuItem* item = new wxMenuItem( this, aId, aLabel, aTooltip, aIsCheckmarkEntry ? wxITEM_CHECK
-                                                                                      : wxITEM_NORMAL );
+    wxMenuItem* item = new wxMenuItem( this, aId, aLabel, aTooltip, aIsCheckmarkEntry ? wxITEM_CHECK : wxITEM_NORMAL );
 
     if( !!aIcon )
         KIUI::AddBitmapToMenuItem( item, KiBitmapBundle( aIcon ) );
@@ -191,8 +190,7 @@ wxMenuItem* ACTION_MENU::Add( const wxString& aLabel, const wxString& aTooltip, 
 }
 
 
-wxMenuItem* ACTION_MENU::Add( const TOOL_ACTION& aAction, bool aIsCheckmarkEntry,
-                              const wxString& aOverrideLabel )
+wxMenuItem* ACTION_MENU::Add( const TOOL_ACTION& aAction, bool aIsCheckmarkEntry, const wxString& aOverrideLabel )
 {
     // ID numbers for tool actions are assigned above ACTION_BASE_UI_ID inside TOOL_EVENT
     BITMAPS icon = aAction.GetIcon();
@@ -234,15 +232,9 @@ wxMenuItem* ACTION_MENU::Add( ACTION_MENU* aMenu )
 void ACTION_MENU::AddClose( const wxString& aAppname )
 {
 #ifdef __WINDOWS__
-    Add( _( "Close" ),
-         wxString::Format( _( "Close %s" ), aAppname ),
-         wxID_CLOSE,
-         BITMAPS::exit );
+    Add( _( "Close" ), wxString::Format( _( "Close %s" ), aAppname ), wxID_CLOSE, BITMAPS::exit );
 #else
-    Add( _( "Close" ) + wxS( "\tCtrl+W" ),
-         wxString::Format( _( "Close %s" ), aAppname ),
-         wxID_CLOSE,
-         BITMAPS::exit );
+    Add( _( "Close" ) + wxS( "\tCtrl+W" ), wxString::Format( _( "Close %s" ), aAppname ), wxID_CLOSE, BITMAPS::exit );
 #endif
 }
 
@@ -421,8 +413,8 @@ void ACTION_MENU::updateHotKeys()
         // IsNativeMenuAccelerator), so such an item keeps the key in its label only
         if( key > 0 && IsNativeMenuAccelerator( toolMgr->GetHotKey( action ), isMacOS ) )
         {
-            int mod = toolMgr->GetHotKey( action ) & MD_MODIFIER_MASK;
-            int flags = 0;
+            int         mod = toolMgr->GetHotKey( action ) & MD_MODIFIER_MASK;
+            int         flags = 0;
             wxMenuItem* item = FindChildItem( id );
 
             if( item )
@@ -484,8 +476,8 @@ void ACTION_MENU::OnMenuEvent( wxMenuEvent& aEvent )
 {
     OPT_TOOL_EVENT evt;
     wxString       menuText;
-    wxEventType    type    = aEvent.GetEventType();
-    wxWindow*      focus   = wxWindow::FindFocus();
+    wxEventType    type = aEvent.GetEventType();
+    wxWindow*      focus = wxWindow::FindFocus();
     TOOL_MANAGER*  toolMgr = getToolManager();
 
     if( type == wxEVT_MENU_OPEN )
@@ -516,14 +508,12 @@ void ACTION_MENU::OnMenuEvent( wxMenuEvent& aEvent )
         // in TOOL_DISPATCHER::DispatchWxEvent, wxWidgets sometimes converts those it knows
         // about into menu commands without ever generating the appropriate CHAR_HOOK and CHAR
         // events first.
-        if( dynamic_cast<wxTextEntry*>( focus )
-                || dynamic_cast<wxStyledTextCtrl*>( focus )
-                || dynamic_cast<wxListView*>( focus )
-                || dynamic_cast<wxGrid*>( focus ) )
+        if( dynamic_cast<wxTextEntry*>( focus ) || dynamic_cast<wxStyledTextCtrl*>( focus )
+            || dynamic_cast<wxListView*>( focus ) || dynamic_cast<wxGrid*>( focus ) )
         {
             // Original key event has been lost, so we have to re-create it from the menu's
             // wxAcceleratorEntry.
-            wxMenuItem* menuItem = FindItem( aEvent.GetId() );
+            wxMenuItem*         menuItem = FindItem( aEvent.GetId() );
             wxAcceleratorEntry* acceleratorKey = menuItem ? menuItem->GetAccel() : nullptr;
 
             if( acceleratorKey )
@@ -552,15 +542,15 @@ void ACTION_MENU::OnMenuEvent( wxMenuEvent& aEvent )
                     if( keyCode >= 'A' && keyCode <= 'Z' )
                     {
                         bool shiftActive = wxGetKeyState( WXK_SHIFT );
-                        bool capsActive  = wxGetKeyState( WXK_CAPITAL );
+                        bool capsActive = wxGetKeyState( WXK_CAPITAL );
 
                         if( !( shiftActive ^ capsActive ) )
-                            keyEvent.m_keyCode = keyCode + 32;  // Convert to lowercase
+                            keyEvent.m_keyCode = keyCode + 32; // Convert to lowercase
                     }
 
-                #if wxUSE_UNICODE
+#if wxUSE_UNICODE
                     keyEvent.m_uniChar = keyEvent.m_keyCode;
-                #endif
+#endif
 
                     focus->HandleWindowEvent( keyEvent );
 
@@ -632,10 +622,11 @@ void ACTION_MENU::OnMenuEvent( wxMenuEvent& aEvent )
             //   between 0 and ID_CONTEXT_MENU_ID_MAX
             //   between ID_POPUP_MENU_START and ID_POPUP_MENU_END
 
-            #define ID_CONTEXT_MENU_ID_MAX wxID_LOWEST  /* = 100 should be plenty */
+#define ID_CONTEXT_MENU_ID_MAX wxID_LOWEST /* = 100 should be plenty */
 
-            if( !evt && (   ( m_selected >= 0 && m_selected < ID_CONTEXT_MENU_ID_MAX )
-                         || ( m_selected >= ID_POPUP_MENU_START && m_selected <= ID_POPUP_MENU_END ) ) )
+            if( !evt
+                && ( ( m_selected >= 0 && m_selected < ID_CONTEXT_MENU_ID_MAX )
+                     || ( m_selected >= ID_POPUP_MENU_START && m_selected <= ID_POPUP_MENU_END ) ) )
             {
                 ACTION_MENU* actionMenu = dynamic_cast<ACTION_MENU*>( GetParent() );
 
@@ -698,7 +689,7 @@ void ACTION_MENU::runEventHandlers( const wxMenuEvent& aMenuEvent, OPT_TOOL_EVEN
 }
 
 
-void ACTION_MENU::runOnSubmenus( std::function<void(ACTION_MENU*)> aFunction )
+void ACTION_MENU::runOnSubmenus( std::function<void( ACTION_MENU* )> aFunction )
 {
     try
     {
@@ -719,17 +710,16 @@ OPT_TOOL_EVENT ACTION_MENU::findToolAction( int aId )
 {
     OPT_TOOL_EVENT evt;
 
-    auto findFunc =
-            [&]( ACTION_MENU* m )
-            {
-                if( evt )
-                    return;
+    auto findFunc = [&]( ACTION_MENU* m )
+    {
+        if( evt )
+            return;
 
-                const auto it = m->m_toolActions.find( aId );
+        const auto it = m->m_toolActions.find( aId );
 
-                if( it != m->m_toolActions.end() )
-                    evt = it->second->MakeEvent();
-            };
+        if( it != m->m_toolActions.end() )
+            evt = it->second->MakeEvent();
+    };
 
     findFunc( this );
 
@@ -760,8 +750,8 @@ void ACTION_MENU::copyFrom( const ACTION_MENU& aMenu )
 
 wxMenuItem* ACTION_MENU::appendCopy( const wxMenuItem* aSource )
 {
-    wxMenuItem* newItem = new wxMenuItem( this, aSource->GetId(), aSource->GetItemLabel(),
-                                          aSource->GetHelp(), aSource->GetKind() );
+    wxMenuItem* newItem =
+            new wxMenuItem( this, aSource->GetId(), aSource->GetItemLabel(), aSource->GetHelp(), aSource->GetKind() );
 
     // Add the source bitmap if it is not the wxNullBitmap
     // On Windows, for Checkable Menu items, adding a bitmap adds also
@@ -772,20 +762,19 @@ wxMenuItem* ACTION_MENU::appendCopy( const wxMenuItem* aSource )
     // On Windows, AddBitmapToMenuItem() uses the unchecked bitmap for wxITEM_CHECK and
     // wxITEM_RADIO menuitems and automatically adds a checked bitmap.
     // For other menuitrms, use the "checked" bitmap.
-    bool use_checked_bm = ( aSource->GetKind() == wxITEM_CHECK ||
-                            aSource->GetKind() == wxITEM_RADIO ) ? false : true;
+    bool use_checked_bm = ( aSource->GetKind() == wxITEM_CHECK || aSource->GetKind() == wxITEM_RADIO ) ? false : true;
     const wxBitmap& src_bitmap = aSource->GetBitmap( use_checked_bm );
 #else
     const wxBitmap& src_bitmap = aSource->GetBitmap();
 #endif
 
-    if( src_bitmap.IsOk() && src_bitmap.GetHeight() > 1 )    // a null bitmap has a 0 size
+    if( src_bitmap.IsOk() && src_bitmap.GetHeight() > 1 ) // a null bitmap has a 0 size
         KIUI::AddBitmapToMenuItem( newItem, src_bitmap );
 
     if( aSource->IsSubMenu() )
     {
         ACTION_MENU* menu = dynamic_cast<ACTION_MENU*>( aSource->GetSubMenu() );
-        wxASSERT_MSG( menu, wxS( "Submenus are expected to be a ACTION_MENU" )  );
+        wxASSERT_MSG( menu, wxS( "Submenus are expected to be a ACTION_MENU" ) );
 
         if( menu )
         {

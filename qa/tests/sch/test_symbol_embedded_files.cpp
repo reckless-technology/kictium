@@ -69,8 +69,7 @@ public:
     /**
      * Create a test embedded file with the given name and content.
      */
-    EMBEDDED_FILES::EMBEDDED_FILE* CreateTestEmbeddedFile( const wxString& aName,
-                                                           const std::string& aContent )
+    EMBEDDED_FILES::EMBEDDED_FILE* CreateTestEmbeddedFile( const wxString& aName, const std::string& aContent )
     {
         EMBEDDED_FILES::EMBEDDED_FILE* file = new EMBEDDED_FILES::EMBEDDED_FILE();
         file->name = aName;
@@ -116,7 +115,7 @@ BOOST_AUTO_TEST_CASE( DerivedSymbolEmbeddedFiles )
 
     // Add an embedded file to the parent
     EMBEDDED_FILES::EMBEDDED_FILE* parentFile =
-        CreateTestEmbeddedFile( wxS( "parent_datasheet.pdf" ), "Parent datasheet content" );
+            CreateTestEmbeddedFile( wxS( "parent_datasheet.pdf" ), "Parent datasheet content" );
     parentSymbol->AddFile( parentFile );
 
     BOOST_CHECK( parentSymbol->HasFile( wxS( "parent_datasheet.pdf" ) ) );
@@ -133,7 +132,7 @@ BOOST_AUTO_TEST_CASE( DerivedSymbolEmbeddedFiles )
     // Step 2: Close and reload the symbol to verify that the embedded file still exists.
     {
         IO_RELEASER<SCH_IO> plugin( SCH_IO_MGR::FindPlugin( SCH_IO_MGR::SCH_KICAD ) );
-        LIB_SYMBOL* loadedParent = plugin->LoadSymbol( GetLibPath(), wxS( "ParentSymbol" ) );
+        LIB_SYMBOL*         loadedParent = plugin->LoadSymbol( GetLibPath(), wxS( "ParentSymbol" ) );
         BOOST_REQUIRE( loadedParent );
         BOOST_CHECK( loadedParent->HasFile( wxS( "parent_datasheet.pdf" ) ) );
     }
@@ -141,7 +140,7 @@ BOOST_AUTO_TEST_CASE( DerivedSymbolEmbeddedFiles )
     // Step 3: Create a derived symbol based on the first symbol and save
     {
         IO_RELEASER<SCH_IO> plugin( SCH_IO_MGR::FindPlugin( SCH_IO_MGR::SCH_KICAD ) );
-        LIB_SYMBOL* loadedParent = plugin->LoadSymbol( GetLibPath(), wxS( "ParentSymbol" ) );
+        LIB_SYMBOL*         loadedParent = plugin->LoadSymbol( GetLibPath(), wxS( "ParentSymbol" ) );
         BOOST_REQUIRE( loadedParent );
 
         std::unique_ptr<LIB_SYMBOL> derivedSymbol = std::make_unique<LIB_SYMBOL>( wxS( "DerivedSymbol" ) );
@@ -155,7 +154,7 @@ BOOST_AUTO_TEST_CASE( DerivedSymbolEmbeddedFiles )
     // Step 4: Close and re-open the derived symbol. Ensure that the embedded file does not exist in the derived symbol.
     {
         IO_RELEASER<SCH_IO> plugin( SCH_IO_MGR::FindPlugin( SCH_IO_MGR::SCH_KICAD ) );
-        LIB_SYMBOL* loadedDerived = plugin->LoadSymbol( GetLibPath(), wxS( "DerivedSymbol" ) );
+        LIB_SYMBOL*         loadedDerived = plugin->LoadSymbol( GetLibPath(), wxS( "DerivedSymbol" ) );
         BOOST_REQUIRE( loadedDerived );
 
         // The derived symbol itself should not have the file in its map
@@ -173,7 +172,7 @@ BOOST_AUTO_TEST_CASE( DerivedSymbolEmbeddedFiles )
         loadedDerived->SetParent( loadedParent );
 
         EMBEDDED_FILES::EMBEDDED_FILE* derivedFile =
-            CreateTestEmbeddedFile( wxS( "derived_datasheet.pdf" ), "Derived datasheet content" );
+                CreateTestEmbeddedFile( wxS( "derived_datasheet.pdf" ), "Derived datasheet content" );
         loadedDerived->AddFile( derivedFile );
 
         BOOST_CHECK( loadedDerived->HasFile( wxS( "derived_datasheet.pdf" ) ) );
@@ -185,7 +184,7 @@ BOOST_AUTO_TEST_CASE( DerivedSymbolEmbeddedFiles )
     // Step 6: Close and reopen the derived symbol. Ensure that the new embedded file exists
     {
         IO_RELEASER<SCH_IO> plugin( SCH_IO_MGR::FindPlugin( SCH_IO_MGR::SCH_KICAD ) );
-        LIB_SYMBOL* loadedDerived = plugin->LoadSymbol( GetLibPath(), wxS( "DerivedSymbol" ) );
+        LIB_SYMBOL*         loadedDerived = plugin->LoadSymbol( GetLibPath(), wxS( "DerivedSymbol" ) );
         BOOST_REQUIRE( loadedDerived );
         BOOST_CHECK( loadedDerived->HasFile( wxS( "derived_datasheet.pdf" ) ) );
     }
@@ -197,7 +196,7 @@ BOOST_AUTO_TEST_CASE( DerivedSymbolEmbeddedFiles )
         schematic.Reset();
         SCH_SHEET* defaultSheet = schematic.GetTopLevelSheet( 0 );
 
-        SCH_SHEET* rootSheet = new SCH_SHEET( &schematic );
+        SCH_SHEET*  rootSheet = new SCH_SHEET( &schematic );
         SCH_SCREEN* screen = new SCH_SCREEN( &schematic );
         rootSheet->SetScreen( screen );
 
@@ -206,8 +205,8 @@ BOOST_AUTO_TEST_CASE( DerivedSymbolEmbeddedFiles )
         delete defaultSheet;
 
         IO_RELEASER<SCH_IO> plugin( SCH_IO_MGR::FindPlugin( SCH_IO_MGR::SCH_KICAD ) );
-        LIB_SYMBOL* loadedParent = plugin->LoadSymbol( GetLibPath(), wxS( "ParentSymbol" ) );
-        LIB_SYMBOL* loadedDerived = plugin->LoadSymbol( GetLibPath(), wxS( "DerivedSymbol" ) );
+        LIB_SYMBOL*         loadedParent = plugin->LoadSymbol( GetLibPath(), wxS( "ParentSymbol" ) );
+        LIB_SYMBOL*         loadedDerived = plugin->LoadSymbol( GetLibPath(), wxS( "DerivedSymbol" ) );
 
         loadedDerived->SetParent( loadedParent );
 
@@ -215,8 +214,7 @@ BOOST_AUTO_TEST_CASE( DerivedSymbolEmbeddedFiles )
         rootPath.push_back( &schematic.Root() );
         rootPath.push_back( rootSheet );
 
-        SCH_SYMBOL* schSymbol = new SCH_SYMBOL( *loadedDerived, LIB_ID( "test_lib", "DerivedSymbol" ),
-                                                &rootPath, 0 );
+        SCH_SYMBOL* schSymbol = new SCH_SYMBOL( *loadedDerived, LIB_ID( "test_lib", "DerivedSymbol" ), &rootPath, 0 );
         screen->Append( schSymbol );
 
         // Verify derived file
@@ -237,8 +235,7 @@ BOOST_AUTO_TEST_CASE( CopySymbolPreservesEmbeddedFiles )
     std::unique_ptr<LIB_SYMBOL> original = std::make_unique<LIB_SYMBOL>( wxS( "Original" ) );
     original->GetValueField().SetText( wxS( "Original" ) );
 
-    EMBEDDED_FILES::EMBEDDED_FILE* file =
-        CreateTestEmbeddedFile( wxS( "test.pdf" ), "Test content" );
+    EMBEDDED_FILES::EMBEDDED_FILE* file = CreateTestEmbeddedFile( wxS( "test.pdf" ), "Test content" );
     original->AddFile( file );
 
     BOOST_CHECK_EQUAL( original->EmbeddedFileMap().size(), 1 );
@@ -265,8 +262,7 @@ BOOST_AUTO_TEST_CASE( AssignmentPreservesEmbeddedFiles )
     std::unique_ptr<LIB_SYMBOL> source = std::make_unique<LIB_SYMBOL>( wxS( "Source" ) );
     source->GetValueField().SetText( wxS( "Source" ) );
 
-    EMBEDDED_FILES::EMBEDDED_FILE* file =
-        CreateTestEmbeddedFile( wxS( "source.pdf" ), "Source content" );
+    EMBEDDED_FILES::EMBEDDED_FILE* file = CreateTestEmbeddedFile( wxS( "source.pdf" ), "Source content" );
     source->AddFile( file );
 
     // Create a destination symbol
@@ -326,13 +322,11 @@ BOOST_AUTO_TEST_CASE( AddEmbeddedFileToPlacedSymbolSurvivesSave )
     // removing one symbol keeps the cache entry alive, so Append must reconcile the cache
     // through its "unchanged" branch (which is what LIB_SYMBOL::Compare reports for an
     // embedded-file-only edit) rather than rebuilding it from scratch.
-    SCH_SYMBOL* schSymbol =
-            new SCH_SYMBOL( *libSymbol, LIB_ID( "test_lib", "EmbeddedSymbol" ), &rootPath, 0 );
+    SCH_SYMBOL* schSymbol = new SCH_SYMBOL( *libSymbol, LIB_ID( "test_lib", "EmbeddedSymbol" ), &rootPath, 0 );
     schSymbol->SetRef( &rootPath, wxS( "U1" ) );
     screen->Append( schSymbol );
 
-    SCH_SYMBOL* otherSymbol =
-            new SCH_SYMBOL( *libSymbol, LIB_ID( "test_lib", "EmbeddedSymbol" ), &rootPath, 0 );
+    SCH_SYMBOL* otherSymbol = new SCH_SYMBOL( *libSymbol, LIB_ID( "test_lib", "EmbeddedSymbol" ), &rootPath, 0 );
     otherSymbol->SetRef( &rootPath, wxS( "U2" ) );
     otherSymbol->Move( VECTOR2I( 2540000, 0 ) );
     screen->Append( otherSymbol );

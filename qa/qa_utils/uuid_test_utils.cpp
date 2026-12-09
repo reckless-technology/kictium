@@ -25,7 +25,7 @@ namespace KI_TEST
 
 bool IsUUID( const std::string& aStr )
 {
-    std::regex uuid( "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}" );
+    std::regex  uuid( "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}" );
     std::smatch match;
 
     return std::regex_match( aStr, match, uuid );
@@ -56,8 +56,7 @@ bool IsUUIDPathWithLevels( const std::string& aStr, unsigned aLevels )
     {
         if( !IsUUID( std::string( tsBegin, tsBegin + tsLen ) ) )
         {
-            BOOST_TEST_INFO( "Not a UUID at level "
-                             << i << ": " << std::string( tsBegin, tsBegin + tsLen ) );
+            BOOST_TEST_INFO( "Not a UUID at level " << i << ": " << std::string( tsBegin, tsBegin + tsLen ) );
             return false;
         }
 

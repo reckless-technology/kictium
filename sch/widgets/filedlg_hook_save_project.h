@@ -25,7 +25,7 @@
 class FILEDLG_HOOK_SAVE_PROJECT : public wxFileDialogCustomizeHook
 {
 public:
-    FILEDLG_HOOK_SAVE_PROJECT(){};
+    FILEDLG_HOOK_SAVE_PROJECT() {};
 
     virtual void AddCustomControls( wxFileDialogCustomize& customizer ) override
     {
@@ -36,11 +36,8 @@ public:
         m_cb = customizer.AddCheckBox( _( "Create a new project for this schematic" ) );
         m_cb->SetValue( true );
 
-        wxString choices[] = {
-            _( "Do not copy subsheets" ),
-            _( "Copy internal subsheets only" ),
-            _( "Copy all subsheets" )
-        };
+        wxString choices[] = { _( "Do not copy subsheets" ), _( "Copy internal subsheets only" ),
+                               _( "Copy all subsheets" ) };
 
         m_choice = customizer.AddChoice( 3, choices );
         m_choice->SetSelection( 1 ); // Default to copying internal subsheets only
@@ -73,7 +70,7 @@ private:
     bool m_controlsAttached = false;
 
     wxFileDialogCheckBox* m_cb = nullptr;
-    wxFileDialogChoice* m_choice = nullptr;
+    wxFileDialogChoice*   m_choice = nullptr;
 
     wxDECLARE_NO_COPY_CLASS( FILEDLG_HOOK_SAVE_PROJECT );
 };

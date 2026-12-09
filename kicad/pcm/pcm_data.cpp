@@ -39,9 +39,7 @@ void to_optional( const json& j, const char* key, std::optional<T>& dest )
 
 void to_json( json& j, const PACKAGE_VERSION& v )
 {
-    j = json{ { "version", v.version },
-              { "status", v.status },
-              { "kicad_version", v.kicad_version } };
+    j = json{ { "version", v.version }, { "status", v.status }, { "kicad_version", v.kicad_version } };
 
     if( v.version_epoch )
         j["version_epoch"] = *v.version_epoch;
@@ -127,8 +125,8 @@ void from_json( const json& j, PCM_PACKAGE& p )
 
     if( p.type == PT_INVALID )
     {
-        wxLogTrace( tracePcm, wxS( "Skipping package '%s' with unrecognized type '%s'" ),
-                    p.identifier, wxString( j.at( "type" ).get<std::string>() ) );
+        wxLogTrace( tracePcm, wxS( "Skipping package '%s' with unrecognized type '%s'" ), p.identifier,
+                    wxString( j.at( "type" ).get<std::string>() ) );
     }
 
     j.at( "author" ).get_to( p.author );

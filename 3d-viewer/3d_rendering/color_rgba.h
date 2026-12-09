@@ -36,7 +36,13 @@ struct COLOR_RGBA
 
     COLOR_RGBA( const SFVEC3F& aColor );
     COLOR_RGBA( const SFVEC4F& aColor );
-    COLOR_RGBA() { r = 0; g = 0; b = 0; a = 0; }
+    COLOR_RGBA()
+    {
+        r = 0;
+        g = 0;
+        b = 0;
+        a = 0;
+    }
     COLOR_RGBA( unsigned char aR, unsigned char aG, unsigned char aB )
     {
         r = aR;
@@ -58,7 +64,6 @@ struct COLOR_RGBA
 
 COLOR_RGBA BlendColor( const COLOR_RGBA& aC1, const COLOR_RGBA& aC2 );
 COLOR_RGBA BlendColor( const COLOR_RGBA& aC1, const COLOR_RGBA& aC2, const COLOR_RGBA& aC3 );
-COLOR_RGBA BlendColor( const COLOR_RGBA& aC1, const COLOR_RGBA& aC2, const COLOR_RGBA& aC3,
-                       const COLOR_RGBA& aC4 );
+COLOR_RGBA BlendColor( const COLOR_RGBA& aC1, const COLOR_RGBA& aC2, const COLOR_RGBA& aC3, const COLOR_RGBA& aC4 );
 
-#endif   // COLOR_RGBA_H
+#endif // COLOR_RGBA_H

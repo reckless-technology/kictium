@@ -90,11 +90,8 @@ static std::shared_ptr<LIB_SYMBOL> GetSafeRootSymbol( const LIB_SYMBOL* aSymbol,
             chain += wxT( " -> " ) + parent->GetName() + wxT( " (CYCLE)" );
 
             wxLogTrace( traceSymbolInheritance,
-                        wxT( "%s: Circular inheritance detected in symbol '%s' (lib: %s). Chain: %s" ),
-                        aCallerName,
-                        aSymbol->GetName(),
-                        aSymbol->GetLibId().GetLibNickname().wx_str(),
-                        chain );
+                        wxT( "%s: Circular inheritance detected in symbol '%s' (lib: %s). Chain: %s" ), aCallerName,
+                        aSymbol->GetName(), aSymbol->GetLibId().GetLibNickname().wx_str(), chain );
 
             // Return current (last valid symbol before cycle)
             return current;
@@ -230,11 +227,10 @@ wxString LIB_SYMBOL::GetShownKeyWords( RESOLUTION_CONTEXT aContext, int aDepth )
 
     wxString text = GetKeyWords();
 
-    std::function<bool( wxString* )> libSymbolResolver =
-            [&]( wxString* token ) -> bool
-            {
-                return ResolveTextVar( token, aDepth + 1 );
-            };
+    std::function<bool( wxString* )> libSymbolResolver = [&]( wxString* token ) -> bool
+    {
+        return ResolveTextVar( token, aDepth + 1 );
+    };
 
     text = ResolveTextVars( text, &libSymbolResolver, aDepth );
 
@@ -286,13 +282,12 @@ LIB_SYMBOL::LIB_SYMBOL( const wxString& aName, LIB_SYMBOL* aParent, LEGACY_SYMBO
     m_duplicatePinNumbersAreJumpers = false;
     m_library = nullptr;
 
-    auto addField =
-            [&]( FIELD_T id, bool visible )
-            {
-                SCH_FIELD* field = new SCH_FIELD( this, id );
-                field->SetVisible( visible );
-                m_drawings[SCH_FIELD_T].push_back( field );
-            };
+    auto addField = [&]( FIELD_T id, bool visible )
+    {
+        SCH_FIELD* field = new SCH_FIELD( this, id );
+        field->SetVisible( visible );
+        m_drawings[SCH_FIELD_T].push_back( field );
+    };
 
     // construct only the mandatory fields
     addField( FIELD_T::REFERENCE, true );
@@ -497,8 +492,8 @@ bool LIB_SYMBOL::Deserialize( const kiapi::schematic::types::SchematicSymbol& aI
     switch( def.type() )
     {
     case SchematicSymbolType::SST_GLOBAL_POWER: SetGlobalPower(); break;
-    case SchematicSymbolType::SST_LOCAL_POWER:  SetLocalPower();  break;
-    default:                                                      break;
+    case SchematicSymbolType::SST_LOCAL_POWER: SetLocalPower(); break;
+    default: break;
     }
 
     if( def.has_attributes() )
@@ -726,7 +721,7 @@ LIB_SYMBOL* LIB_SYMBOL::GetDummy()
 
 unsigned LIB_SYMBOL::GetInheritanceDepth() const
 {
-    unsigned depth = 0;
+    unsigned                    depth = 0;
     std::set<const LIB_SYMBOL*> visited;
     visited.insert( this );
 
@@ -869,8 +864,9 @@ void LIB_SYMBOL::SetParent( LIB_SYMBOL* aParent )
         {
             if( visited.count( ancestor.get() ) )
             {
-                wxLogTrace( traceSymbolInheritance, wxT( "SetParent: Rejecting parent '%s' for symbol '%s' "
-                                                         "- would create circular inheritance (lib: %s)" ),
+                wxLogTrace( traceSymbolInheritance,
+                            wxT( "SetParent: Rejecting parent '%s' for symbol '%s' "
+                                 "- would create circular inheritance (lib: %s)" ),
                             aParent->GetName(), m_name, m_libId.GetLibNickname().wx_str() );
 
                 // Don't set the parent - it would create circular inheritance
@@ -925,7 +921,7 @@ std::unique_ptr<LIB_SYMBOL> LIB_SYMBOL::Flatten() const
     {
         // Build parent chain with cycle detection - collect from this symbol up to root
         std::vector<const LIB_SYMBOL*> parentChain;
-        std::set<const LIB_SYMBOL*> visited;
+        std::set<const LIB_SYMBOL*>    visited;
         visited.insert( this );
 
         std::shared_ptr<LIB_SYMBOL> parent = m_parent.lock();
@@ -938,8 +934,8 @@ std::unique_ptr<LIB_SYMBOL> LIB_SYMBOL::Flatten() const
             if( visited.count( parent.get() ) )
             {
                 wxLogTrace( traceSymbolInheritance,
-                            wxT( "Flatten: Circular inheritance detected in symbol '%s' (lib: %s)" ),
-                            m_name, m_libId.GetLibNickname().wx_str() );
+                            wxT( "Flatten: Circular inheritance detected in symbol '%s' (lib: %s)" ), m_name,
+                            m_libId.GetLibNickname().wx_str() );
                 break;
             }
 
@@ -1564,17 +1560,16 @@ std::vector<LIB_SYMBOL::UNIT_PIN_INFO> LIB_SYMBOL::GetUnitPinInfo() const
 
     int unitCount = std::max( GetUnitCount(), 1 );
 
-    auto compareByPosition =
-            []( const SCH_PIN* a, const SCH_PIN* b )
-            {
-                VECTOR2I positionA = a->GetPosition();
-                VECTOR2I positionB = b->GetPosition();
+    auto compareByPosition = []( const SCH_PIN* a, const SCH_PIN* b )
+    {
+        VECTOR2I positionA = a->GetPosition();
+        VECTOR2I positionB = b->GetPosition();
 
-                if( positionA.x != positionB.x )
-                    return positionA.x < positionB.x;
+        if( positionA.x != positionB.x )
+            return positionA.x < positionB.x;
 
-                return positionA.y < positionB.y;
-            };
+        return positionA.y < positionB.y;
+    };
 
     for( int unitIdx = 1; unitIdx <= unitCount; ++unitIdx )
     {
@@ -1923,12 +1918,10 @@ void LIB_SYMBOL::SyncFieldsFromParent( const LIB_FIELD_SYNC_OPTIONS& aOptions )
 
     std::unique_ptr<LIB_SYMBOL> flattenedParent = parent->Flatten();
 
-    auto selected =
-            [&]( const wxString& aFieldName )
-            {
-                return aOptions.m_updateAllFields
-                       || aOptions.m_updateFields.count( aFieldName ) > 0;
-            };
+    auto selected = [&]( const wxString& aFieldName )
+    {
+        return aOptions.m_updateAllFields || aOptions.m_updateFields.count( aFieldName ) > 0;
+    };
 
     std::vector<SCH_FIELD> fieldsCopy;
     std::vector<SCH_FIELD> result;
@@ -1948,8 +1941,7 @@ void LIB_SYMBOL::SyncFieldsFromParent( const LIB_FIELD_SYNC_OPTIONS& aOptions )
 
             if( parentField )
             {
-                bool resetText = parentField->GetText().IsEmpty() ? aOptions.m_resetEmptyText
-                                                                  : aOptions.m_resetText;
+                bool resetText = parentField->GetText().IsEmpty() ? aOptions.m_resetEmptyText : aOptions.m_resetText;
 
                 if( resetText )
                     field.SetText( parentField->GetText() );
@@ -2003,7 +1995,7 @@ void LIB_SYMBOL::SyncFieldsFromParent( const LIB_FIELD_SYNC_OPTIONS& aOptions )
 
             newField->SetName( parentField->GetUntranslatedName() );
             newField->SetText( parentField->GetText() );
-            newField->SetAttributes( *parentField );   // Includes visible bit and position
+            newField->SetAttributes( *parentField ); // Includes visible bit and position
             newField->SetOrdinal( nextOrdinal++, FIELD_T::USER );
         }
     }
@@ -2423,8 +2415,7 @@ const std::vector<wxString>& LIB_SYMBOL::GetBodyStyleNames() const
 
 void LIB_SYMBOL::SetBodyStyleCount( int aCount, bool aDuplicateDrawItems, bool aDuplicatePins )
 {
-    wxCHECK_RET( aCount >= 1,
-                 wxString::Format( wxT( "Invalid body style count %d, ignoring." ), aCount ) );
+    wxCHECK_RET( aCount >= 1, wxString::Format( wxT( "Invalid body style count %d, ignoring." ), aCount ) );
 
     int prevCount = GetBodyStyleCount();
 
@@ -2494,16 +2485,13 @@ std::vector<SCH_ITEM*> LIB_SYMBOL::GetUnitDrawItems( int aUnit, int aBodyStyle )
         if( item.Type() == SCH_FIELD_T )
             continue;
 
-        if( aUnit != ALL_UNITS
-                && item.GetUnit() != ALL_UNITS
-                && aUnit != item.GetUnit() )
+        if( aUnit != ALL_UNITS && item.GetUnit() != ALL_UNITS && aUnit != item.GetUnit() )
         {
             continue;
         }
 
-        if( aBodyStyle != ALL_BODY_STYLES
-                && item.GetBodyStyle() != ALL_BODY_STYLES
-                && aBodyStyle != item.GetBodyStyle() )
+        if( aBodyStyle != ALL_BODY_STYLES && item.GetBodyStyle() != ALL_BODY_STYLES
+            && aBodyStyle != item.GetBodyStyle() )
         {
             continue;
         }
@@ -2596,10 +2584,24 @@ std::vector<LIB_SYMBOL_UNIT> LIB_SYMBOL::GetUnitDrawItems()
 
 LIB_SYMBOL_ATTRIBUTES LIB_SYMBOL::ComparisonAttributes() const
 {
-    return { m_options, m_unitCount, m_fpFilters, m_pinMaps, m_associatedFootprints, m_keyWords,
-             m_pinNameOffset, m_showPinNames, m_showPinNumbers, m_excludedFromSim, m_excludedFromBOM,
-             m_excludedFromBoard, m_excludedFromPosFiles, m_DNP, m_unitsLocked, m_unitDisplayNames,
-             m_bodyStyleNames, m_duplicatePinNumbersAreJumpers };
+    return { m_options,
+             m_unitCount,
+             m_fpFilters,
+             m_pinMaps,
+             m_associatedFootprints,
+             m_keyWords,
+             m_pinNameOffset,
+             m_showPinNames,
+             m_showPinNumbers,
+             m_excludedFromSim,
+             m_excludedFromBOM,
+             m_excludedFromBoard,
+             m_excludedFromPosFiles,
+             m_DNP,
+             m_unitsLocked,
+             m_unitDisplayNames,
+             m_bodyStyleNames,
+             m_duplicatePinNumbersAreJumpers };
 }
 
 
@@ -2609,9 +2611,8 @@ bool LIB_SYMBOL_ATTRIBUTES::Matches( const LIB_SYMBOL_ATTRIBUTES& aOther, int aC
 
     if( options != aOther.options || unitCount != aOther.unitCount || footprintFilters != aOther.footprintFilters
         || pinMaps != aOther.pinMaps || associatedFootprints != aOther.associatedFootprints
-        || keywords != aOther.keywords || pinNameOffset != aOther.pinNameOffset
-        || unitsLocked != aOther.unitsLocked || unitDisplayNames != aOther.unitDisplayNames
-        || bodyStyleNames != aOther.bodyStyleNames )
+        || keywords != aOther.keywords || pinNameOffset != aOther.pinNameOffset || unitsLocked != aOther.unitsLocked
+        || unitDisplayNames != aOther.unitDisplayNames || bodyStyleNames != aOther.bodyStyleNames )
     {
         return false;
     }
@@ -2737,8 +2738,7 @@ int LIB_SYMBOL::Compare( const LIB_SYMBOL& aRhs, int aCompareFlags, REPORTER* aR
             if( int tmp2 = ( *aIt )->compare( *( *bIt ), aCompareFlags ) )
             {
                 retv = tmp2;
-                REPORT( wxString::Format( _( "Graphic item differs: %s; %s." ),
-                                          ITEM_DESC( *aIt ),
+                REPORT( wxString::Format( _( "Graphic item differs: %s; %s." ), ITEM_DESC( *aIt ),
                                           ITEM_DESC( *bIt ) ) );
 
                 if( !aReporter )
@@ -2762,9 +2762,7 @@ int LIB_SYMBOL::Compare( const LIB_SYMBOL& aRhs, int aCompareFlags, REPORTER* aR
         else if( int tmp = static_cast<const SCH_ITEM*>( aPin )->compare( *bPin, aCompareFlags ) )
         {
             retv = tmp;
-            REPORT( wxString::Format( _( "Pin %s differs: %s; %s" ),
-                                      aPin->GetNumber(),
-                                      ITEM_DESC( aPin ),
+            REPORT( wxString::Format( _( "Pin %s differs: %s; %s" ), aPin->GetNumber(), ITEM_DESC( aPin ),
                                       ITEM_DESC( bPin ) ) );
 
             if( !aReporter )
@@ -2813,10 +2811,8 @@ int LIB_SYMBOL::Compare( const LIB_SYMBOL& aRhs, int aCompareFlags, REPORTER* aR
                 if( int tmp = aField->GetText().compare( bField->GetText() ) )
                 {
                     retv = tmp;
-                    REPORT( wxString::Format( _( "Field '%s' differs: %s; %s." ),
-                                              aField->GetName( false ),
-                                              aField->GetText(),
-                                              bField->GetText() ) );
+                    REPORT( wxString::Format( _( "Field '%s' differs: %s; %s." ), aField->GetName( false ),
+                                              aField->GetText(), bField->GetText() ) );
 
                     if( !aReporter )
                         return retv;
@@ -3251,18 +3247,17 @@ std::set<KIFONT::OUTLINE_FONT*> LIB_SYMBOL::GetFonts() const
 
     std::set<KIFONT::OUTLINE_FONT*> fonts;
 
-    auto processFont =
-            [&]( KIFONT::FONT* font )
-            {
-                if( font && !font->IsStroke() )
-                {
-                    KIFONT::OUTLINE_FONT* outline = static_cast<KIFONT::OUTLINE_FONT*>( font );
-                    PERMISSION            permission = outline->GetEmbeddingPermission();
+    auto processFont = [&]( KIFONT::FONT* font )
+    {
+        if( font && !font->IsStroke() )
+        {
+            KIFONT::OUTLINE_FONT* outline = static_cast<KIFONT::OUTLINE_FONT*>( font );
+            PERMISSION            permission = outline->GetEmbeddingPermission();
 
-                    if( permission == PERMISSION::EDITABLE || permission == PERMISSION::INSTALLABLE )
-                        fonts.insert( outline );
-                }
-            };
+            if( permission == PERMISSION::EDITABLE || permission == PERMISSION::INSTALLABLE )
+                fonts.insert( outline );
+        }
+    };
 
     for( const SCH_ITEM& item : m_drawings )
     {
@@ -3305,94 +3300,102 @@ static struct LIB_SYMBOL_DESC
 
         const wxString groupFields = _HKI( "Fields" );
 
-        propMgr.AddProperty( new PROPERTY<LIB_SYMBOL, wxString>( _HKI( "Reference" ),
-                    &LIB_SYMBOL::SetRefProp, &LIB_SYMBOL::GetRefProp ),
-                    groupFields );
-        propMgr.AddProperty( new PROPERTY<LIB_SYMBOL, wxString>( _HKI( "Value" ),
-                    &LIB_SYMBOL::SetValueProp, &LIB_SYMBOL::GetValueProp ),
-                    groupFields );
-        propMgr.AddProperty( new PROPERTY<LIB_SYMBOL, wxString>( _HKI( "Footprint" ),
-                    &LIB_SYMBOL::SetFootprintProp, &LIB_SYMBOL::GetFootprintProp ),
-                    groupFields );
-        propMgr.AddProperty( new PROPERTY<LIB_SYMBOL, wxString>( _HKI( "Datasheet" ),
-                    &LIB_SYMBOL::SetDatasheetProp, &LIB_SYMBOL::GetDatasheetProp ),
-                    groupFields );
-        propMgr.AddProperty( new PROPERTY<LIB_SYMBOL, wxString>( _HKI( "Keywords" ),
-                    &LIB_SYMBOL::SetKeywordsProp, &LIB_SYMBOL::GetKeywordsProp ),
-                    groupFields );
+        propMgr.AddProperty( new PROPERTY<LIB_SYMBOL, wxString>( _HKI( "Reference" ), &LIB_SYMBOL::SetRefProp,
+                                                                 &LIB_SYMBOL::GetRefProp ),
+                             groupFields );
+        propMgr.AddProperty( new PROPERTY<LIB_SYMBOL, wxString>( _HKI( "Value" ), &LIB_SYMBOL::SetValueProp,
+                                                                 &LIB_SYMBOL::GetValueProp ),
+                             groupFields );
+        propMgr.AddProperty( new PROPERTY<LIB_SYMBOL, wxString>( _HKI( "Footprint" ), &LIB_SYMBOL::SetFootprintProp,
+                                                                 &LIB_SYMBOL::GetFootprintProp ),
+                             groupFields );
+        propMgr.AddProperty( new PROPERTY<LIB_SYMBOL, wxString>( _HKI( "Datasheet" ), &LIB_SYMBOL::SetDatasheetProp,
+                                                                 &LIB_SYMBOL::GetDatasheetProp ),
+                             groupFields );
+        propMgr.AddProperty( new PROPERTY<LIB_SYMBOL, wxString>( _HKI( "Keywords" ), &LIB_SYMBOL::SetKeywordsProp,
+                                                                 &LIB_SYMBOL::GetKeywordsProp ),
+                             groupFields );
 
         const wxString groupSymbolDef = _HKI( "Symbol Definition" );
 
         propMgr.AddProperty( new PROPERTY<LIB_SYMBOL, bool>( _HKI( "Define as Power Symbol" ),
-                    &LIB_SYMBOL::SetPowerSymbolProp, &LIB_SYMBOL::GetPowerSymbolProp ),
-                    groupSymbolDef );
+                                                             &LIB_SYMBOL::SetPowerSymbolProp,
+                                                             &LIB_SYMBOL::GetPowerSymbolProp ),
+                             groupSymbolDef );
         propMgr.AddProperty( new PROPERTY<LIB_SYMBOL, bool>( _HKI( "Define as Local Power Symbol" ),
-                    &LIB_SYMBOL::SetLocalPowerSymbolProp, &LIB_SYMBOL::GetLocalPowerSymbolProp ),
-                    groupSymbolDef );
+                                                             &LIB_SYMBOL::SetLocalPowerSymbolProp,
+                                                             &LIB_SYMBOL::GetLocalPowerSymbolProp ),
+                             groupSymbolDef );
 
         const wxString groupPinDisplay = _HKI( "Pin Display" );
 
-        propMgr.AddProperty( new PROPERTY<SYMBOL, bool>( _HKI( "Show Pin Number" ),
-                    &SYMBOL::SetShowPinNumbers, &SYMBOL::GetShowPinNumbers ),
-                    groupPinDisplay );
-        propMgr.AddProperty( new PROPERTY<SYMBOL, bool>( _HKI( "Show Pin Name" ),
-                    &SYMBOL::SetShowPinNames, &SYMBOL::GetShowPinNames ),
-                    groupPinDisplay );
+        propMgr.AddProperty( new PROPERTY<SYMBOL, bool>( _HKI( "Show Pin Number" ), &SYMBOL::SetShowPinNumbers,
+                                                         &SYMBOL::GetShowPinNumbers ),
+                             groupPinDisplay );
+        propMgr.AddProperty( new PROPERTY<SYMBOL, bool>( _HKI( "Show Pin Name" ), &SYMBOL::SetShowPinNames,
+                                                         &SYMBOL::GetShowPinNames ),
+                             groupPinDisplay );
         propMgr.AddProperty( new PROPERTY<LIB_SYMBOL, bool>( _HKI( "Place Pin Names Inside" ),
-                    &LIB_SYMBOL::SetPinNamesInsideProp, &LIB_SYMBOL::GetPinNamesInsideProp ),
-                    groupPinDisplay );
-        propMgr.AddProperty( new PROPERTY<SYMBOL, int>( _HKI( "Pin Name Position Offset" ),
-                    &SYMBOL::SetPinNameOffset, &SYMBOL::GetPinNameOffset, PROPERTY_DISPLAY::PT_SIZE ),
-                    groupPinDisplay );
+                                                             &LIB_SYMBOL::SetPinNamesInsideProp,
+                                                             &LIB_SYMBOL::GetPinNamesInsideProp ),
+                             groupPinDisplay );
+        propMgr.AddProperty( new PROPERTY<SYMBOL, int>( _HKI( "Pin Name Position Offset" ), &SYMBOL::SetPinNameOffset,
+                                                        &SYMBOL::GetPinNameOffset, PROPERTY_DISPLAY::PT_SIZE ),
+                             groupPinDisplay );
 
         const wxString groupAttributes = _HKI( "Attributes" );
 
         propMgr.AddProperty( new PROPERTY<LIB_SYMBOL, bool>( _HKI( "Exclude from Simulation" ),
-                    &LIB_SYMBOL::SetExcludedFromSimProp, &LIB_SYMBOL::GetExcludedFromSimProp ),
-                    groupAttributes );
+                                                             &LIB_SYMBOL::SetExcludedFromSimProp,
+                                                             &LIB_SYMBOL::GetExcludedFromSimProp ),
+                             groupAttributes );
         propMgr.AddProperty( new PROPERTY<LIB_SYMBOL, bool>( _HKI( "Exclude from Board" ),
-                    &LIB_SYMBOL::SetExcludedFromBoardProp, &LIB_SYMBOL::GetExcludedFromBoardProp ),
-                    groupAttributes );
+                                                             &LIB_SYMBOL::SetExcludedFromBoardProp,
+                                                             &LIB_SYMBOL::GetExcludedFromBoardProp ),
+                             groupAttributes );
         propMgr.AddProperty( new PROPERTY<LIB_SYMBOL, bool>( _HKI( "Exclude from Bill of Materials" ),
-                    &LIB_SYMBOL::SetExcludedFromBOMProp, &LIB_SYMBOL::GetExcludedFromBOMProp ),
-                    groupAttributes );
+                                                             &LIB_SYMBOL::SetExcludedFromBOMProp,
+                                                             &LIB_SYMBOL::GetExcludedFromBOMProp ),
+                             groupAttributes );
         propMgr.AddProperty( new PROPERTY<LIB_SYMBOL, bool>( _HKI( "Exclude from Position Files" ),
-                    &LIB_SYMBOL::SetExcludedFromPosFilesProp, &LIB_SYMBOL::GetExcludedFromPosFilesProp ),
-                    groupAttributes );
+                                                             &LIB_SYMBOL::SetExcludedFromPosFilesProp,
+                                                             &LIB_SYMBOL::GetExcludedFromPosFilesProp ),
+                             groupAttributes );
 
         const wxString groupUnits = _HKI( "Units and Body Styles" );
 
-        propMgr.AddProperty( new PROPERTY<LIB_SYMBOL, int>( _HKI( "Number of Symbol Units" ),
-                        &LIB_SYMBOL::SetUnitProp, &LIB_SYMBOL::GetUnitProp ),
-                        groupUnits );
+        propMgr.AddProperty( new PROPERTY<LIB_SYMBOL, int>( _HKI( "Number of Symbol Units" ), &LIB_SYMBOL::SetUnitProp,
+                                                            &LIB_SYMBOL::GetUnitProp ),
+                             groupUnits );
         propMgr.AddProperty( new PROPERTY<LIB_SYMBOL, bool>( _HKI( "Units are Interchangeable" ),
-                    &LIB_SYMBOL::SetUnitsInterchangeableProp, &LIB_SYMBOL::GetUnitsInterchangeableProp ),
-                    groupUnits );
+                                                             &LIB_SYMBOL::SetUnitsInterchangeableProp,
+                                                             &LIB_SYMBOL::GetUnitsInterchangeableProp ),
+                             groupUnits );
 
-        auto multiBodyStyle =
-                [=]( INSPECTABLE* aItem ) -> bool
-                {
-                    if( LIB_SYMBOL* symbol = dynamic_cast<LIB_SYMBOL*>( aItem ) )
-                        return symbol->IsMultiBodyStyle();
+        auto multiBodyStyle = [=]( INSPECTABLE* aItem ) -> bool
+        {
+            if( LIB_SYMBOL* symbol = dynamic_cast<LIB_SYMBOL*>( aItem ) )
+                return symbol->IsMultiBodyStyle();
 
-                    return false;
-                };
+            return false;
+        };
 
-        propMgr.AddProperty( new PROPERTY<LIB_SYMBOL, wxString>( _HKI( "Body Styles" ),
-                    &LIB_SYMBOL::SetBodyStyleProp, &LIB_SYMBOL::GetBodyStyleProp ),
-                    groupUnits )
+        propMgr.AddProperty( new PROPERTY<LIB_SYMBOL, wxString>( _HKI( "Body Styles" ), &LIB_SYMBOL::SetBodyStyleProp,
+                                                                 &LIB_SYMBOL::GetBodyStyleProp ),
+                             groupUnits )
                 .SetAvailableFunc( multiBodyStyle )
-                .SetChoicesFunc( []( INSPECTABLE* aItem )
-                                 {
-                                     wxPGChoices choices;
+                .SetChoicesFunc(
+                        []( INSPECTABLE* aItem )
+                        {
+                            wxPGChoices choices;
 
-                                     if( LIB_SYMBOL* symbol = dynamic_cast<LIB_SYMBOL*>( aItem ) )
-                                     {
-                                         for( int ii = 1; ii <= symbol->GetBodyStyleCount(); ii++ )
-                                             choices.Add( symbol->GetBodyStyleDescription( ii, false ) );
-                                     }
+                            if( LIB_SYMBOL* symbol = dynamic_cast<LIB_SYMBOL*>( aItem ) )
+                            {
+                                for( int ii = 1; ii <= symbol->GetBodyStyleCount(); ii++ )
+                                    choices.Add( symbol->GetBodyStyleDescription( ii, false ) );
+                            }
 
-                                     return choices;
-                                 } );
+                            return choices;
+                        } );
     }
 } _LIB_SYMBOL_DESC;

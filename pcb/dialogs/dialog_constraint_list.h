@@ -39,8 +39,7 @@ class PCB_CONSTRAINT;
 class DIALOG_CONSTRAINT_LIST : public DIALOG_CONSTRAINT_LIST_BASE
 {
 public:
-    DIALOG_CONSTRAINT_LIST( PCB_BASE_FRAME* aParent, BOARD* aBoard,
-                            std::function<void( PCB_CONSTRAINT* )> aHighlight,
+    DIALOG_CONSTRAINT_LIST( PCB_BASE_FRAME* aParent, BOARD* aBoard, std::function<void( PCB_CONSTRAINT* )> aHighlight,
                             std::function<void( PCB_CONSTRAINT* )> aRemove );
 
     /// Rebuild the rows from the board's current constraints.
@@ -54,7 +53,7 @@ private:
 
     PCB_BASE_FRAME*                        m_parentFrame;
     BOARD*                                 m_board;
-    std::vector<PCB_CONSTRAINT*>           m_rows;   ///< Row index -> constraint.
+    std::vector<PCB_CONSTRAINT*>           m_rows; ///< Row index -> constraint.
     std::function<void( PCB_CONSTRAINT* )> m_highlight;
     std::function<void( PCB_CONSTRAINT* )> m_remove;
 };

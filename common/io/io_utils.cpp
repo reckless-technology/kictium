@@ -27,11 +27,9 @@
 
 namespace IO_UTILS
 {
-    const std::vector<uint8_t> COMPOUND_FILE_HEADER = { 0xD0, 0xCF, 0x11, 0xE0,
-                                                        0xA1, 0xB1, 0x1A, 0xE1 };
+const std::vector<uint8_t> COMPOUND_FILE_HEADER = { 0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1 };
 
-bool fileStartsWithPrefix( const wxString& aFilePath, const wxString& aPrefix,
-                           bool aIgnoreWhitespace )
+bool fileStartsWithPrefix( const wxString& aFilePath, const wxString& aPrefix, bool aIgnoreWhitespace )
 {
     // A probe answers false for a missing or unreadable file rather than logging an error
     wxLogNull          noLog;
@@ -57,8 +55,7 @@ bool fileStartsWithPrefix( const wxString& aFilePath, const wxString& aPrefix,
 }
 
 
-bool fileHasBinaryHeader( const wxString& aFilePath, const std::vector<uint8_t>& aHeader,
-    size_t aOffset )
+bool fileHasBinaryHeader( const wxString& aFilePath, const std::vector<uint8_t>& aHeader, size_t aOffset )
 {
     // A probe answers false for a missing or unreadable file rather than logging an error
     wxLogNull          noLog;
@@ -90,16 +87,16 @@ bool fileHasBinaryHeader( const wxString& aFilePath, const std::vector<uint8_t>&
 
 std::optional<wxString> fileHashMMH3( const wxString& aFilePath )
 {
-    constexpr size_t c_BufSize = 1024;
+    constexpr size_t   c_BufSize = 1024;
     wxFFileInputStream input( aFilePath );
-    MMH3_HASH hash( 0x68AF835D ); // Arbitrary seed
+    MMH3_HASH          hash( 0x68AF835D ); // Arbitrary seed
 
     if( input.IsOk() )
     {
-        uint8_t buf[ c_BufSize ];
-        while ( !input.Eof() )
+        uint8_t buf[c_BufSize];
+        while( !input.Eof() )
         {
-            input.Read( buf, c_BufSize);
+            input.Read( buf, c_BufSize );
             size_t byteCount = input.LastRead();
             if( byteCount > 0 )
             {
@@ -118,4 +115,4 @@ std::optional<wxString> fileHashMMH3( const wxString& aFilePath )
 }
 
 
-}
+} // namespace IO_UTILS

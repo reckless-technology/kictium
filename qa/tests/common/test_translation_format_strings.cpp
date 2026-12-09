@@ -97,11 +97,17 @@ std::vector<PO_ENTRY> parsePo( const wxString& aPath )
     if( !file.is_open() )
         return entries;
 
-    PO_ENTRY    cur;
-    bool        haveCur = false;
-    bool        pendingFuzzy = false;
-    enum { NONE, ID, IDP, STR } state = NONE;
-    size_t      strIdx = 0;
+    PO_ENTRY cur;
+    bool     haveCur = false;
+    bool     pendingFuzzy = false;
+    enum
+    {
+        NONE,
+        ID,
+        IDP,
+        STR
+    } state = NONE;
+    size_t strIdx = 0;
 
     auto starts = []( const std::string& aStr, const char* aPrefix )
     {
@@ -211,8 +217,8 @@ std::map<char, int> consumingSpecs( const std::string& aStr )
     static const std::string flags = "-+#0";
     static const std::string convs = "diouxXeEfFgGaAcsSCp";
 
-    std::map<char, int>           counts;   // non-positional and '*' consumptions
-    std::map<char, std::set<int>> posArgs;  // distinct positional indices per conversion
+    std::map<char, int>           counts;  // non-positional and '*' consumptions
+    std::map<char, std::set<int>> posArgs; // distinct positional indices per conversion
 
     for( size_t i = 0; i < aStr.size(); ++i )
     {
@@ -360,8 +366,7 @@ BOOST_AUTO_TEST_CASE( NoExtraFormatSpecifiers )
                         ++violations;
                         BOOST_ERROR( poFile.GetFullName().utf8_string()
                                      << ":" << entry.m_line << " translation adds extra '%" << conv
-                                     << "' specifier (msgid=\"" << entry.m_msgId << "\" msgstr=\""
-                                     << msgStr << "\")" );
+                                     << "' specifier (msgid=\"" << entry.m_msgId << "\" msgstr=\"" << msgStr << "\")" );
                         break;
                     }
                 }

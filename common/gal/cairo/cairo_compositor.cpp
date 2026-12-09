@@ -87,9 +87,9 @@ unsigned int CAIRO_COMPOSITOR::CreateBuffer()
     BitmapPtr bitmap = new uint8_t[m_bufferSize]();
 
     // Create the Cairo surface
-    cairo_surface_t* surface = cairo_image_surface_create_for_data(
-            (unsigned char*) bitmap, CAIRO_FORMAT_ARGB32, m_width, m_height, m_stride );
-    cairo_t* context = cairo_create( surface );
+    cairo_surface_t* surface = cairo_image_surface_create_for_data( (unsigned char*) bitmap, CAIRO_FORMAT_ARGB32,
+                                                                    m_width, m_height, m_stride );
+    cairo_t*         context = cairo_create( surface );
 
 #ifdef DEBUG
     cairo_status_t status = cairo_status( context );
@@ -138,8 +138,7 @@ void CAIRO_COMPOSITOR::ClearBuffer( const COLOR4D& aColor [[maybe_unused]] )
 }
 
 
-void CAIRO_COMPOSITOR::DrawBuffer( unsigned int aSourceHandle, unsigned int aDestHandle,
-                                   cairo_operator_t op )
+void CAIRO_COMPOSITOR::DrawBuffer( unsigned int aSourceHandle, unsigned int aDestHandle, cairo_operator_t op )
 {
     wxASSERT_MSG( aSourceHandle <= usedBuffers() && aDestHandle <= usedBuffers(),
                   wxT( "Tried to use a not existing buffer" ) );

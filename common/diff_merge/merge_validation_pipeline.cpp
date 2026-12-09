@@ -32,11 +32,9 @@ VALIDATION_REPORT RunPostApplyValidators( const VALIDATION_INPUT& aInput )
     VALIDATION_REPORT report;
 
     report.Merge( CheckRefdesUniqueness( aInput.refdesEntries ) );
-    report.Merge( CheckConnectivityRebuildFlag( aInput.planRequiredRebuild,
-                                                aInput.applierReportedRebuild ) );
-    report.Merge( CheckSchemaVersions( aInput.ancestorSchemaVersion,
-                                       aInput.oursSchemaVersion,
-                                       aInput.theirsSchemaVersion ) );
+    report.Merge( CheckConnectivityRebuildFlag( aInput.planRequiredRebuild, aInput.applierReportedRebuild ) );
+    report.Merge(
+            CheckSchemaVersions( aInput.ancestorSchemaVersion, aInput.oursSchemaVersion, aInput.theirsSchemaVersion ) );
 
     return report;
 }

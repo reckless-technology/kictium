@@ -166,19 +166,19 @@ public:
     void CreateLabels();
 
 private:
-    wxWindow*            m_parent;
-    wxString             m_fieldId;
-    wxControl*           m_control;
+    wxWindow*             m_parent;
+    wxString              m_fieldId;
+    wxControl*            m_control;
     DRC_RE_FIELD_POSITION m_position;
 
-    Getter               m_getter;
-    Setter               m_setter;
-    UNIT_BINDER*         m_unitBinder;
+    Getter       m_getter;
+    Setter       m_setter;
+    UNIT_BINDER* m_unitBinder;
 
-    FIELD_WARNING_ICON*  m_errorIcon; ///< Owned by the control's parent window, created on first error
+    FIELD_WARNING_ICON* m_errorIcon; ///< Owned by the control's parent window, created on first error
 
-    wxStaticText*        m_label;
-    wxStaticText*        m_prefixLabel;
+    wxStaticText* m_label;
+    wxStaticText* m_prefixLabel;
 };
 
 #endif // DRC_RE_OVERLAY_FIELD_H

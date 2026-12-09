@@ -50,7 +50,7 @@
 
 wxString s_bomHelpInfo =
 #include <dialog_bom_help_md.h>
-;
+        ;
 
 // Create and show DIALOG_BOM.
 int InvokeDialogCreateBOM( SCH_EDIT_FRAME* aCaller )
@@ -78,8 +78,7 @@ DIALOG_BOM::DIALOG_BOM( SCH_EDIT_FRAME* parent ) :
     m_checkBoxShowConsole->Show( false );
 #endif
 
-    SetupStandardButtons( { { wxID_OK,     _( "Generate" ) },
-                            { wxID_CANCEL, _( "Close" )    } } );
+    SetupStandardButtons( { { wxID_OK, _( "Generate" ) }, { wxID_CANCEL, _( "Close" ) } } );
 
     SetInitialFocus( m_lbGenerators );
 
@@ -87,15 +86,15 @@ DIALOG_BOM::DIALOG_BOM( SCH_EDIT_FRAME* parent ) :
     finishDialogSettings();
 
     m_buttonReset->Bind( wxEVT_BUTTON,
-            [&]( wxCommandEvent& )
-            {
-                EESCHEMA_SETTINGS* cfg = m_parent->eeconfig();
+                         [&]( wxCommandEvent& )
+                         {
+                             EESCHEMA_SETTINGS* cfg = m_parent->eeconfig();
 
-                cfg->m_BomPanel.selected_plugin = wxEmptyString;
-                cfg->m_BomPanel.plugins         = cfg->DefaultBomPlugins();
+                             cfg->m_BomPanel.selected_plugin = wxEmptyString;
+                             cfg->m_BomPanel.plugins = cfg->DefaultBomPlugins();
 
-                installGeneratorsList();
-            } );
+                             installGeneratorsList();
+                         } );
 }
 
 
@@ -180,7 +179,7 @@ void DIALOG_BOM::installGeneratorsList()
 BOM_GENERATOR_HANDLER* DIALOG_BOM::addGenerator( const wxString& aPath, const wxString& aName )
 {
     BOM_GENERATOR_HANDLER* ret = nullptr;
-    auto plugin = std::make_unique<BOM_GENERATOR_HANDLER>( aPath );
+    auto                   plugin = std::make_unique<BOM_GENERATOR_HANDLER>( aPath );
 
     if( !plugin->IsOk() )
         return nullptr;
@@ -236,14 +235,12 @@ void DIALOG_BOM::pluginInit()
         m_textCtrlName->SetValue( wxEmptyString );
         m_textCtrlCommand->SetValue( wxEmptyString );
 
-        wxString msg =
-                wxString::Format( _( "The selected BOM generator script %s could not be found." ),
-                                  plugin->GetFile().GetFullPath() );
+        wxString msg = wxString::Format( _( "The selected BOM generator script %s could not be found." ),
+                                         plugin->GetFile().GetFullPath() );
 
         if( !plugin->GetFile().IsAbsolute() )
         {
-            msg.Append( wxString::Format( _( "\n\nSearched:\n\t%s\n\t%s" ),
-                                          PATHS::GetUserPluginsPath(),
+            msg.Append( wxString::Format( _( "\n\nSearched:\n\t%s\n\t%s" ), PATHS::GetUserPluginsPath(),
                                           PATHS::GetStockPluginsPath() ) );
         }
 
@@ -290,8 +287,7 @@ void DIALOG_BOM::OnRunGenerator( wxCommandEvent& event [[maybe_unused]] )
     bool status = false;
 
     if( m_parent->ReadyToNetlist( _( "Generating BOM requires a fully annotated schematic." ) ) )
-        status = m_parent->WriteNetListFile( NET_TYPE_BOM, fullfilename,
-                                             GNL_OPT_BOM | GNL_ALL, &reporter );
+        status = m_parent->WriteNetListFile( NET_TYPE_BOM, fullfilename, GNL_OPT_BOM | GNL_ALL, &reporter );
 
     if( !status )
         DisplayErrorMessage( this, _( "Failed to create file." ) );
@@ -330,8 +326,7 @@ void DIALOG_BOM::OnAddGenerator( wxCommandEvent& event [[maybe_unused]] )
 
     // Creates a new plugin entry
     wxFileName fn( filename );
-    wxString name = wxGetTextFromUser( _( "Generator nickname:" ), _( "Add Generator" ),
-                                       fn.GetName(), this );
+    wxString   name = wxGetTextFromUser( _( "Generator nickname:" ), _( "Add Generator" ), fn.GetName(), this );
 
     if( name.IsEmpty() )
         return;
@@ -368,9 +363,8 @@ wxString DIALOG_BOM::chooseGenerator()
     if( lastPath.IsEmpty() )
         lastPath = PATHS::GetUserPluginsPath();
 
-    wxString fullFileName = wxFileSelector( _( "Generator File" ), lastPath, wxEmptyString,
-                                            wxEmptyString, wxFileSelectorDefaultWildcardStr,
-                                            wxFD_OPEN, this );
+    wxString fullFileName = wxFileSelector( _( "Generator File" ), lastPath, wxEmptyString, wxEmptyString,
+                                            wxFileSelectorDefaultWildcardStr, wxFD_OPEN, this );
 
     return fullFileName;
 }
@@ -385,7 +379,7 @@ void DIALOG_BOM::OnEditGenerator( wxCommandEvent& event [[maybe_unused]] )
 
     wxString pluginFile = plugin->GetFile().GetFullPath();
 
-    if( pluginFile.Length() <= 2 )      // if name != ""
+    if( pluginFile.Length() <= 2 ) // if name != ""
     {
         wxMessageBox( _( "Generator file name not found." ) );
         return;

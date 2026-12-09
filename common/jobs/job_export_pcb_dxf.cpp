@@ -22,17 +22,15 @@
 #include <jobs/job_registry.h>
 #include <i18n_utility.h>
 
-NLOHMANN_JSON_SERIALIZE_ENUM( JOB_EXPORT_PCB_DXF::GEN_MODE,
-                              {
-                                      { JOB_EXPORT_PCB_DXF::GEN_MODE::MULTI, "multi" },
-                                      { JOB_EXPORT_PCB_DXF::GEN_MODE::SINGLE, "single" },
-                              } )
+NLOHMANN_JSON_SERIALIZE_ENUM( JOB_EXPORT_PCB_DXF::GEN_MODE, {
+                                                                    { JOB_EXPORT_PCB_DXF::GEN_MODE::MULTI, "multi" },
+                                                                    { JOB_EXPORT_PCB_DXF::GEN_MODE::SINGLE, "single" },
+                                                            } )
 
-NLOHMANN_JSON_SERIALIZE_ENUM( JOB_EXPORT_PCB_DXF::DXF_UNITS,
-                              {
-                                      { JOB_EXPORT_PCB_DXF::DXF_UNITS::INCH, "in" },
-                                      { JOB_EXPORT_PCB_DXF::DXF_UNITS::MM, "mm" },
-                              } )
+NLOHMANN_JSON_SERIALIZE_ENUM( JOB_EXPORT_PCB_DXF::DXF_UNITS, {
+                                                                     { JOB_EXPORT_PCB_DXF::DXF_UNITS::INCH, "in" },
+                                                                     { JOB_EXPORT_PCB_DXF::DXF_UNITS::MM, "mm" },
+                                                             } )
 
 JOB_EXPORT_PCB_DXF::JOB_EXPORT_PCB_DXF() :
         JOB_EXPORT_PCB_PLOT( JOB_EXPORT_PCB_PLOT::PLOT_FORMAT::DXF, "dxf", false ),
@@ -45,8 +43,7 @@ JOB_EXPORT_PCB_DXF::JOB_EXPORT_PCB_DXF() :
     m_plotDrawingSheet = false;
 
     m_params.emplace_back( new JOB_PARAM<double>( "scale", &m_scale, m_scale ) );
-    m_params.emplace_back( new JOB_PARAM<bool>( "plot_graphic_items_using_contours",
-                                                &m_plotGraphicItemsUsingContours,
+    m_params.emplace_back( new JOB_PARAM<bool>( "plot_graphic_items_using_contours", &m_plotGraphicItemsUsingContours,
                                                 m_plotGraphicItemsUsingContours ) );
     m_params.emplace_back( new JOB_PARAM<bool>( "use_kicad_font", &m_useKiCadFont, m_useKiCadFont ) );
     m_params.emplace_back( new JOB_PARAM<DXF_UNITS>( "units", &m_dxfUnits, m_dxfUnits ) );

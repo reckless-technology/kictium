@@ -30,7 +30,7 @@
 #include <database/database_connection.h>
 
 
-template<typename CacheValueType>
+template <typename CacheValueType>
 class DATABASE_CACHE
 {
 public:
@@ -45,7 +45,8 @@ public:
     DATABASE_CACHE( size_t aMaxSize, time_t aMaxAge ) :
             m_maxSize( aMaxSize ),
             m_maxAge( aMaxAge )
-    {}
+    {
+    }
 
     void Put( const std::string& aQuery, const CacheValueType& aResult )
     {
@@ -55,8 +56,7 @@ public:
 
         time_t time = std::chrono::system_clock::to_time_t( std::chrono::system_clock::now() );
 
-        m_cacheMru.push_front( std::make_pair( aQuery,
-                                               std::make_pair( time, aResult ) ) );
+        m_cacheMru.push_front( std::make_pair( aQuery, std::make_pair( time, aResult ) ) );
 
         if( it != m_cache.end() )
         {
@@ -125,11 +125,11 @@ public:
     }
 
 private:
-    mutable std::mutex m_mutex;
-    size_t m_maxSize;
-    time_t m_maxAge;
+    mutable std::mutex     m_mutex;
+    size_t                 m_maxSize;
+    time_t                 m_maxAge;
     std::list<CACHE_ENTRY> m_cacheMru;
-    CACHE_TYPE m_cache;
+    CACHE_TYPE             m_cache;
 };
 
 #endif //KICAD_DATABASE_CACHE_H

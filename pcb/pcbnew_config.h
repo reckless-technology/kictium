@@ -10,4 +10,4 @@
 /* Useful macro : */
 
 
-#endif    // _PCBNEW_CONFIG_H_
+#endif // _PCBNEW_CONFIG_H_

@@ -32,8 +32,8 @@
 #include <algorithm>
 
 
-DIALOG_MULTICHANNEL_REPEAT_LAYOUT::DIALOG_MULTICHANNEL_REPEAT_LAYOUT( PCB_BASE_FRAME* aFrame,
-                                                                      MULTICHANNEL_TOOL *aParentTool ) :
+DIALOG_MULTICHANNEL_REPEAT_LAYOUT::DIALOG_MULTICHANNEL_REPEAT_LAYOUT( PCB_BASE_FRAME*    aFrame,
+                                                                      MULTICHANNEL_TOOL* aParentTool ) :
         DIALOG_MULTICHANNEL_REPEAT_LAYOUT_BASE( aFrame ),
         m_parentTool( aParentTool )
 {
@@ -60,8 +60,16 @@ DIALOG_MULTICHANNEL_REPEAT_LAYOUT::DIALOG_MULTICHANNEL_REPEAT_LAYOUT( PCB_BASE_F
                     } );
 
     // Ticks and the anchor reshape the channels; the other options only change the preview
-    m_raGrid->Bind( wxEVT_GRID_CELL_CHANGED, [this]( wxGridEvent& ) { onOptionChanged(); } );
-    m_refAnchorFp->Bind( wxEVT_CHOICE, [this]( wxCommandEvent& ) { onOptionChanged(); } );
+    m_raGrid->Bind( wxEVT_GRID_CELL_CHANGED,
+                    [this]( wxGridEvent& )
+                    {
+                        onOptionChanged();
+                    } );
+    m_refAnchorFp->Bind( wxEVT_CHOICE,
+                         [this]( wxCommandEvent& )
+                         {
+                             onOptionChanged();
+                         } );
 
     Bind( wxEVT_CHECKBOX,
           [this]( wxCommandEvent& )
@@ -79,7 +87,13 @@ DIALOG_MULTICHANNEL_REPEAT_LAYOUT::DIALOG_MULTICHANNEL_REPEAT_LAYOUT( PCB_BASE_F
                              } );
 
     // Not modal, so Cancel has to close the dialog itself
-    Bind( wxEVT_BUTTON, [this]( wxCommandEvent& ) { Close(); }, wxID_CANCEL );
+    Bind(
+            wxEVT_BUTTON,
+            [this]( wxCommandEvent& )
+            {
+                Close();
+            },
+            wxID_CANCEL );
 
     Layout();
     SetupStandardButtons();
@@ -127,13 +141,14 @@ void DIALOG_MULTICHANNEL_REPEAT_LAYOUT::onOptionChanged()
         return;
 
     // Rebuilding the grid from inside one of its own events is not safe
-    CallAfter( [this]()
-               {
-                   readWindow();
-                   m_parentTool->RefreshRepeat();
-                   TransferDataToWindow();
-                   m_refreshPending = false;
-               } );
+    CallAfter(
+            [this]()
+            {
+                readWindow();
+                m_parentTool->RefreshRepeat();
+                TransferDataToWindow();
+                m_refreshPending = false;
+            } );
 }
 
 
@@ -175,15 +190,15 @@ bool DIALOG_MULTICHANNEL_REPEAT_LAYOUT::TransferDataToWindow()
     }
 
     std::sort( m_targetRAs.begin(), m_targetRAs.end(),
-            [] ( const TABLE_ENTRY&a ,const TABLE_ENTRY& b ) -> int
-            {
-                if ( !a.m_isOK && b.m_isOK )
-                    return 0;
-                else if ( a.m_isOK && !b.m_isOK )
-                    return 1;
-                else
-                    return a.m_raName < b.m_raName;
-            } );
+               []( const TABLE_ENTRY& a, const TABLE_ENTRY& b ) -> int
+               {
+                   if( !a.m_isOK && b.m_isOK )
+                       return 0;
+                   else if( a.m_isOK && !b.m_isOK )
+                       return 1;
+                   else
+                       return a.m_raName < b.m_raName;
+               } );
 
     m_raGrid->ClearRows();
     m_raGrid->AppendRows( m_targetRAs.size() );
@@ -195,8 +210,8 @@ bool DIALOG_MULTICHANNEL_REPEAT_LAYOUT::TransferDataToWindow()
         m_raGrid->SetCellValue( i, 1, entry.m_raName );
         m_raGrid->SetCellValue( i, 2, entry.m_errMsg );
         m_raGrid->SetCellValue( i, 3, wxString() );
-        m_raGrid->SetCellRenderer( i, 0, new wxGridCellBoolRenderer);
-        m_raGrid->SetCellEditor( i, 0, new wxGridCellBoolEditor);
+        m_raGrid->SetCellRenderer( i, 0, new wxGridCellBoolRenderer );
+        m_raGrid->SetCellEditor( i, 0, new wxGridCellBoolEditor );
         m_raGrid->SetCellValue( i, 0, entry.m_doCopy ? wxT( "1" ) : wxT( "" ) );
 
         if( !entry.m_isOK && !entry.m_mismatchReasons.empty() )
@@ -211,10 +226,9 @@ bool DIALOG_MULTICHANNEL_REPEAT_LAYOUT::TransferDataToWindow()
         i++;
     }
 
-    m_refRAName->SetLabelText( data->FromSelection()
-                                       ? wxString::Format( _( "%d selected footprints" ),
-                                                           (int) data->m_selectedFootprints.size() )
-                                       : data->m_refRA->m_zone->GetZoneName() );
+    m_refRAName->SetLabelText( data->FromSelection() ? wxString::Format( _( "%d selected footprints" ),
+                                                                         (int) data->m_selectedFootprints.size() )
+                                                     : data->m_refRA->m_zone->GetZoneName() );
 
     wxArrayString refFpNames;
     refFpNames.push_back( "" );

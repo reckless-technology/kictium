@@ -44,7 +44,7 @@ struct IMPORT_NET_NAMES_FIXTURE
         BOOST_REQUIRE( board );
     }
 
-    SETTINGS_MANAGER settings;
+    SETTINGS_MANAGER       settings;
     std::unique_ptr<BOARD> board;
 };
 
@@ -54,12 +54,12 @@ BOOST_AUTO_TEST_CASE( RenamePreservesConnectedItemsAndBothNetIndexes )
 {
     const wxString original = wxS( "Net-(Q6-Pad2)" );
     const wxString renamed = wxS( "Net-(Q6-B)" );
-    NETINFO_ITEM* net = board->FindNet( original );
+    NETINFO_ITEM*  net = board->FindNet( original );
     BOOST_REQUIRE( net );
-    const int code = net->GetNetCode();
+    const int      code = net->GetNetCode();
     const unsigned netCount = board->GetNetInfo().GetNetCount();
     std::vector<std::tuple<BOARD_CONNECTED_ITEM*, NETINFO_ITEM*, int, wxString>> before;
-    std::set<KICAD_T> renamedTypes;
+    std::set<KICAD_T>                                                            renamedTypes;
 
     for( BOARD_CONNECTED_ITEM* item : board->AllConnectedItems() )
     {
@@ -73,8 +73,8 @@ BOOST_AUTO_TEST_CASE( RenamePreservesConnectedItemsAndBothNetIndexes )
     BOOST_REQUIRE( renamedTypes.count( PCB_TRACE_T ) );
     BOOST_REQUIRE( renamedTypes.count( PCB_ZONE_T ) );
     WX_STRING_REPORTER reporter;
-    BOOST_REQUIRE( ApplyImportedNetNameMap( *board,
-            { { original, renamed }, { wxS( "N999999999" ), wxS( "Net-(Absent-Pad1)" ) } }, reporter ) );
+    BOOST_REQUIRE( ApplyImportedNetNameMap(
+            *board, { { original, renamed }, { wxS( "N999999999" ), wxS( "Net-(Absent-Pad1)" ) } }, reporter ) );
     BOOST_CHECK( board->FindNet( original ) == nullptr );
     BOOST_CHECK( board->FindNet( renamed ) == net );
     BOOST_CHECK( board->FindNet( code ) == net );
@@ -158,7 +158,7 @@ BOOST_AUTO_TEST_CASE( ReconcileReportsTheRenamesItMade )
     const wxString original = wxS( "Net-(Q6-Pad2)" );
     const wxString renamed = wxS( "Net-(Q6-B)" );
 
-    NETLIST                       netlist;
+    NETLIST                        netlist;
     std::map<wxString, COMPONENT*> components;
 
     // the schematic names each net as the board does, except the one it calls by its transistor's pin
@@ -228,11 +228,11 @@ BOOST_AUTO_TEST_CASE( SimultaneousNameSwapPreservesNetIdentity )
 {
     const wxString first = wxS( "Net-(Q6-Pad2)" );
     const wxString second = wxS( "Net-(Q6-Pad3)" );
-    NETINFO_ITEM* firstNet = board->FindNet( first );
-    NETINFO_ITEM* secondNet = board->FindNet( second );
+    NETINFO_ITEM*  firstNet = board->FindNet( first );
+    NETINFO_ITEM*  secondNet = board->FindNet( second );
     BOOST_REQUIRE( firstNet && secondNet );
-    const int firstCode = firstNet->GetNetCode();
-    const int secondCode = secondNet->GetNetCode();
+    const int          firstCode = firstNet->GetNetCode();
+    const int          secondCode = secondNet->GetNetCode();
     WX_STRING_REPORTER reporter;
     BOOST_REQUIRE( ApplyImportedNetNameMap( *board, { { first, second }, { second, first } }, reporter ) );
     BOOST_CHECK( board->FindNet( first ) == secondNet );
@@ -245,14 +245,14 @@ BOOST_AUTO_TEST_CASE( ExactNetclassAssignmentsFollowRenamedNets )
 {
     const wxString original = wxS( "/ATN_IN" );
     const wxString renamed = wxS( "/RENAMED_ATN_IN" );
-    NETINFO_ITEM* net = board->FindNet( original );
+    NETINFO_ITEM*  net = board->FindNet( original );
     BOOST_REQUIRE( net );
     auto netSettings = board->GetDesignSettings().m_NetSettings;
     BOOST_REQUIRE( netSettings );
     const auto assignedClass = netSettings->GetEffectiveNetClass( original );
     BOOST_REQUIRE_EQUAL( assignedClass->GetName(), wxString( "HV" ) );
     BOOST_REQUIRE( netSettings->GetEffectiveNetClass( renamed ) == netSettings->GetDefaultNetclass() );
-    const NETCLASS* netClass = net->GetNetClass();
+    const NETCLASS*                            netClass = net->GetNetClass();
     std::vector<std::pair<wxString, wxString>> expectedPatterns;
 
     for( const auto& [matcher, name] : netSettings->GetNetclassPatternAssignments() )

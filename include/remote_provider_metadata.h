@@ -66,11 +66,9 @@ struct KICOMMON_API REMOTE_PROVIDER_METADATA
 
     static wxFileName DefaultSchemaPath();
 
-    static std::optional<REMOTE_PROVIDER_METADATA> FromJson( const nlohmann::json& aJson,
-                                                             wxString& aError );
+    static std::optional<REMOTE_PROVIDER_METADATA> FromJson( const nlohmann::json& aJson, wxString& aError );
 
-    static std::optional<REMOTE_PROVIDER_METADATA> FromJson( const nlohmann::json& aJson,
-                                                             const wxFileName& aSchemaFile,
+    static std::optional<REMOTE_PROVIDER_METADATA> FromJson( const nlohmann::json& aJson, const wxFileName& aSchemaFile,
                                                              wxString& aError );
 };
 

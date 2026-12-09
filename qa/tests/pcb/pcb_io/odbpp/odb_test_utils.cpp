@@ -38,8 +38,8 @@
 namespace fs = std::filesystem;
 
 
-fs::path ExportOdb( const BOARD& aBoard, const fs::path& aDir, const std::string& aUnits,
-                    const std::string& aSigfig, REPORTER* aReporter )
+fs::path ExportOdb( const BOARD& aBoard, const fs::path& aDir, const std::string& aUnits, const std::string& aSigfig,
+                    REPORTER* aReporter )
 {
     fs::create_directories( aDir );
 
@@ -203,8 +203,8 @@ size_t OdbFeatureFile::CountRecordsWithValue( const std::string& aName, const st
 
 ODB_PRODUCT::ODB_PRODUCT( const fs::path& aRoot )
 {
-    wxString stepName;
-    wxString block;
+    wxString       stepName;
+    wxString       block;
     ODB_MATRIX_ROW row;
 
     FILE_LINE_READER reader( KI_TEST::ToWxPath( aRoot / "matrix" / "matrix" ) );

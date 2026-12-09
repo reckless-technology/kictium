@@ -71,7 +71,7 @@ public:
         {
             // Save the dialog's position & size before hiding
             s_size = GetSize();
-            s_pos  = GetPosition();
+            s_pos = GetPosition();
 
             ret = wxPreviewFrame::Show( show );
         }
@@ -80,8 +80,8 @@ public:
     }
 
 private:
-    static wxPoint  s_pos;
-    static wxSize   s_size;
+    static wxPoint s_pos;
+    static wxSize  s_size;
 };
 
 
@@ -98,15 +98,14 @@ DIALOG_PRINT::DIALOG_PRINT( SCH_EDIT_FRAME* aParent ) :
     // Show m_panelPrinters only if there are printers to list:
     m_panelPrinters->Show( m_panelPrinters->HasPrintersAvailable() );
 
-    SetupStandardButtons( { { wxID_OK,     _( "Print" )         },
-                            { wxID_APPLY,  _( "Print Preview" ) },
-                            { wxID_CANCEL, _( "Close" )         } } );
+    SetupStandardButtons(
+            { { wxID_OK, _( "Print" ) }, { wxID_APPLY, _( "Print Preview" ) }, { wxID_CANCEL, _( "Close" ) } } );
 
 #ifdef __WXMAC__
     // Problems with modal on wx-2.9 - Anyway preview is standard for OSX
     m_sdbSizerApply->Hide();
 #endif
-#if defined(__WXGTK__)
+#if defined( __WXGTK__ )
     // Preview using Cairo does not work on GTK,
     // but this platform provide native print preview
     m_sdbSizerApply->Hide();
@@ -153,8 +152,8 @@ bool DIALOG_PRINT::TransferDataToWindow()
 
     m_colorTheme->Clear();
 
-    int width    = 0;
-    int height   = 0;
+    int width = 0;
+    int height = 0;
     int minwidth = width;
 
     wxString target = cfg->m_Printing.use_theme ? cfg->m_Printing.color_theme : cfg->m_ColorTheme;
@@ -175,7 +174,7 @@ bool DIALOG_PRINT::TransferDataToWindow()
     m_colorTheme->Enable( cfg->m_Printing.use_theme );
 
     // Initialize page specific print setup dialog settings.
-    const PAGE_INFO& pageInfo = m_parent->GetScreen()->GetPageSettings();
+    const PAGE_INFO&       pageInfo = m_parent->GetScreen()->GetPageSettings();
     wxPageSetupDialogData& pageSetupDialogData = m_parent->GetPageSetupData();
 
     pageSetupDialogData.SetPaperId( pageInfo.GetPaperId() );
@@ -224,7 +223,7 @@ void DIALOG_PRINT::SavePrintOptions()
 {
     EESCHEMA_SETTINGS* cfg = m_parent->eeconfig();
 
-    cfg->m_Printing.monochrome  = !!m_colorPrint->GetSelection();
+    cfg->m_Printing.monochrome = !!m_colorPrint->GetSelection();
     cfg->m_Printing.title_block = m_checkReference->IsChecked();
 
     if( m_checkBackgroundColor->IsEnabled() )
@@ -232,7 +231,7 @@ void DIALOG_PRINT::SavePrintOptions()
     else
         cfg->m_Printing.background = false;
 
-    cfg->m_Printing.use_theme   = m_checkUseColorTheme->IsChecked();
+    cfg->m_Printing.use_theme = m_checkUseColorTheme->IsChecked();
 
     COLOR_SETTINGS* theme = static_cast<COLOR_SETTINGS*>( m_colorTheme->GetClientData( m_colorTheme->GetSelection() ) );
 
@@ -263,9 +262,9 @@ void DIALOG_PRINT::OnPrintPreview( wxCommandEvent& event [[maybe_unused]] )
     prn_data.SetPrinterName( selectedPrinterName );
 
     // Pass two printout objects: for preview, and possible printing.
-    wxString        title   = _( "Preview" );
-    wxPrintPreview* preview = new wxPrintPreview( new SCH_PRINTOUT( m_parent, title ),
-                                                  new SCH_PRINTOUT( m_parent, title ), &prn_data );
+    wxString        title = _( "Preview" );
+    wxPrintPreview* preview =
+            new wxPrintPreview( new SCH_PRINTOUT( m_parent, title ), new SCH_PRINTOUT( m_parent, title ), &prn_data );
 
     preview->SetZoom( 100 );
 
@@ -289,7 +288,7 @@ void DIALOG_PRINT::OnPrintPreview( wxCommandEvent& event [[maybe_unused]] )
     // Must be called after InitializeWithModality because otherwise in some wxWidget
     // versions it is not always taken in account
     frame->SetMinSize( wxSize( 650, 500 ) );
-    frame->SetSize( (m_parent->GetSize() * 3) / 4 );
+    frame->SetSize( ( m_parent->GetSize() * 3 ) / 4 );
 
     frame->Raise(); // Needed on Ubuntu/Unity to display the frame
     frame->Show( true );
@@ -325,9 +324,9 @@ bool DIALOG_PRINT::TransferDataFromWindow()
     // Using custom page size avoids the problematic
     // gtk_page_setup_set_paper_size_and_default_margins call in wxWidgets.
 
-    wxPaperSize     paperId = data.GetPaperId();
-    PAGE_SIZE_TYPE  paperType = PAGE_SIZE_TYPE::A4; // default; overwritten below when matched
-    bool            havePaperType = false;
+    wxPaperSize    paperId = data.GetPaperId();
+    PAGE_SIZE_TYPE paperType = PAGE_SIZE_TYPE::A4; // default; overwritten below when matched
+    bool           havePaperType = false;
 
     // clang-format off
     std::set<wxPaperSize> letterSizes =
@@ -405,7 +404,7 @@ bool DIALOG_PRINT::TransferDataFromWindow()
     if( sheet_count > 1 )
         printDialogData.EnablePageNumbers( true );
 
-    wxPrinter printer( &printDialogData );
+    wxPrinter    printer( &printDialogData );
     SCH_PRINTOUT printout( m_parent, _( "Print Schematic" ) );
 
     Pgm().m_Printing = true;

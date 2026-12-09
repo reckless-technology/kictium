@@ -51,17 +51,14 @@ template <typename ValueType>
 class JOB_PARAM : public JOB_PARAM_BASE
 {
 public:
-
-    JOB_PARAM( const std::string& aJsonPath, ValueType* aPtr,
-               ValueType aDefault ) :
-            JOB_PARAM_BASE( aJsonPath ), m_ptr( aPtr ), m_default( aDefault )
+    JOB_PARAM( const std::string& aJsonPath, ValueType* aPtr, ValueType aDefault ) :
+            JOB_PARAM_BASE( aJsonPath ),
+            m_ptr( aPtr ),
+            m_default( aDefault )
     {
     }
 
-    virtual void FromJson( const nlohmann::json& j ) const override
-    {
-        *m_ptr = j.value( m_jsonPath, m_default );
-    }
+    virtual void FromJson( const nlohmann::json& j ) const override { *m_ptr = j.value( m_jsonPath, m_default ); }
 
     virtual void ToJson( nlohmann::json& j ) override { j[m_jsonPath] = *m_ptr; }
 
@@ -80,13 +77,14 @@ public:
             JOB_PARAM_BASE( aJsonPath ),
             m_ptr( aPtr ),
             m_default( std::move( aDefault ) )
-    { }
+    {
+    }
 
     virtual void FromJson( const nlohmann::json& j ) const override
     {
         if( j.contains( m_jsonPath ) )
         {
-            auto js = j.at( m_jsonPath );
+            auto                         js = j.at( m_jsonPath );
             std::vector<ListElementType> val;
 
             if( js.is_array() )
@@ -170,7 +168,7 @@ public:
 
 struct KICOMMON_API JOB_OUTPUT
 {
-    JOB_OUTPUT(){};
+    JOB_OUTPUT() {};
 
     JOB_OUTPUT( wxString outputPath ) { m_outputPath = outputPath; }
 
@@ -196,10 +194,7 @@ public:
 
     const std::map<wxString, wxString>& GetVarOverrides() const { return m_varOverrides; }
 
-    void SetVarOverrides( const std::map<wxString, wxString>& aVarOverrides )
-    {
-        m_varOverrides = aVarOverrides;
-    }
+    void SetVarOverrides( const std::map<wxString, wxString>& aVarOverrides ) { m_varOverrides = aVarOverrides; }
 
     void SetTitleBlock( const TITLE_BLOCK& aTitleBlock ) { m_titleBlock = aTitleBlock; }
 
@@ -211,9 +206,9 @@ public:
 
     const std::vector<JOB_PARAM_BASE*>& GetParams() { return m_params; }
 
-    void ClearExistingOutputs()                 { m_outputs.clear(); }
+    void                           ClearExistingOutputs() { m_outputs.clear(); }
     const std::vector<JOB_OUTPUT>& GetOutputs() { return m_outputs; }
-    void AddOutput( wxString aOutputPath )      { m_outputs.emplace_back( aOutputPath ); }
+    void                           AddOutput( wxString aOutputPath ) { m_outputs.emplace_back( aOutputPath ); }
 
     /**
      * Sets the temporary output directory for the job, this is used to prefix with a given
@@ -238,7 +233,7 @@ public:
      * Sets a transient output path for the job, it takes priority over the configured output path
      * when GetFullOutputPath is called.
      */
-    void     SetWorkingOutputPath( const wxString& aPath ) { m_workingOutputPath = aPath; }
+    void SetWorkingOutputPath( const wxString& aPath ) { m_workingOutputPath = aPath; }
 
     /**
      * Returns the working output path for the job, if one has been set

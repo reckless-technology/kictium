@@ -80,8 +80,7 @@ const std::vector<FPLIB_LOAD_FP_TEST_CASE> FpLibLoadSave_testCases{
  * _board files_ that contain footprints. This tests loading and saving of _footprint
  * files_, and includes at least some of the library IO code.
  */
-BOOST_DATA_TEST_CASE( FpLibLoadSave, boost::unit_test::data::make( FpLibLoadSave_testCases ),
-                      testCase )
+BOOST_DATA_TEST_CASE( FpLibLoadSave, boost::unit_test::data::make( FpLibLoadSave_testCases ), testCase )
 {
     const auto doFootprintTest = [&]( const FOOTPRINT& aBoard )
     {
@@ -95,6 +94,6 @@ BOOST_DATA_TEST_CASE( FpLibLoadSave, boost::unit_test::data::make( FpLibLoadSave
         }
     };
 
-    KI_TEST::LoadAndTestFootprintFile( testCase.m_libraryPath, testCase.m_fpName, true,
-                                        doFootprintTest, testCase.m_expectedFootprintVersion );
+    KI_TEST::LoadAndTestFootprintFile( testCase.m_libraryPath, testCase.m_fpName, true, doFootprintTest,
+                                       testCase.m_expectedFootprintVersion );
 }

@@ -34,13 +34,12 @@ class PROJECT;
 class JOBS_PROGRESS_REPORTER : public WX_PROGRESS_REPORTER
 {
 public:
-    JOBS_PROGRESS_REPORTER(wxWindow* aParent, const wxString& aTitle ) :
+    JOBS_PROGRESS_REPORTER( wxWindow* aParent, const wxString& aTitle ) :
             WX_PROGRESS_REPORTER( aParent, aTitle, 1000, PR_NO_ABORT )
-    {}
-
-    void AdvancePhase() override
     {
     }
+
+    void AdvancePhase() override {}
 
     void AdvanceJob( const wxString& aMessage )
     {
@@ -61,8 +60,8 @@ private:
 class JOBS_RUNNER
 {
 public:
-    JOBS_RUNNER( KIWAY* aKiway, JOBSET* aJobsFile, PROJECT* aProject,
-                 REPORTER& aReporter, JOBS_PROGRESS_REPORTER* aProgressReporter );
+    JOBS_RUNNER( KIWAY* aKiway, JOBSET* aJobsFile, PROJECT* aProject, REPORTER& aReporter,
+                 JOBS_PROGRESS_REPORTER* aProgressReporter );
 
     bool RunJobsAllDestinations( bool aBail = false );
     bool RunJobsForDestination( JOBSET_DESTINATION* aDestination, bool aBail = false );

@@ -64,7 +64,7 @@ struct BUNDLE_CLAIM
     std::vector<LEAF_NAME> leaves; ///< One entry for each leaf of the claim schema, in the same order.
 
     /** The claim drives its own island, which lets a sheet pin name members in the parent sheet. */
-    bool                   drivesRecord = false;
+    bool drivesRecord = false;
 };
 
 /**
@@ -74,7 +74,7 @@ struct BUNDLE_INPUT
 {
     NODE_ID                   parent = INVALID_ID; ///< Anchor node of the partition.
     std::vector<ITEM_KEY>     items;
-    std::vector<BUNDLE_CLAIM> claims;              ///< Bus claims. The canonical claim is first.
+    std::vector<BUNDLE_CLAIM> claims; ///< Bus claims. The canonical claim is first.
     std::vector<NAME_ID>      netclasses;
 };
 
@@ -119,9 +119,9 @@ public:
     using SLOT_CACHE = CACHE_TABLE<SLOT_KEY, SLOT_INPUT, KEY_LESS>;
 
     SLOT_STORE( CACHE_VERSIONS& aVersions, SESSION_KEYS& aKeys );
-    void             Update( const COMPONENT_CACHE<BUNDLE_BINDING>& aBundles );
+    void              Update( const COMPONENT_CACHE<BUNDLE_BINDING>& aBundles );
     const SLOT_CACHE& Slots() const { return m_slots; }
-    void             Clear();
+    void              Clear();
 
 private:
     SLOT_CACHE                  m_slots;

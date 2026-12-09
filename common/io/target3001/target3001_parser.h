@@ -85,14 +85,14 @@ constexpr int ALL_COPPER_LAYER = 100;
 /// Fields shared by every drawable element.
 struct ELEMENT_BASE
 {
-    uint16_t component = 0;   ///< ID of the owning component (a component stores its own), 0 for none
-    uint16_t signal = 0;      ///< ID of the owning signal (a signal stores its own), 0 for none
+    uint16_t component = 0; ///< ID of the owning component (a component stores its own), 0 for none
+    uint16_t signal = 0;    ///< ID of the owning signal (a signal stores its own), 0 for none
     int32_t  x = 0;
     int32_t  y = 0;
     uint8_t  flags = 0;
     uint8_t  status = 0;
     uint8_t  layer = 0;
-    uint8_t  classTag = 0;    ///< repeats the element's class tag
+    uint8_t  classTag = 0; ///< repeats the element's class tag
 
     std::optional<uint32_t> extra;
 
@@ -122,7 +122,7 @@ struct LINE
     int32_t y2 = 0;
     int32_t width = 0;
     int32_t clearance = 0;
-    uint8_t dashStyle = 0;    ///< 0 solid, 1 long dash, 2 dash-dot, 3 other, 4 short dash
+    uint8_t dashStyle = 0; ///< 0 solid, 1 long dash, 2 dash-dot, 3 other, 4 short dash
     uint8_t roundEnds = 0;
 };
 
@@ -149,7 +149,7 @@ enum class PAD_SHAPE : uint8_t
     OCTAGON = 1,
     RECTANGLE = 2,
     OVAL = 3,
-    POLYGON = 4     ///< vertices in the POLY_PAD property
+    POLYGON = 4 ///< vertices in the POLY_PAD property
 };
 
 
@@ -157,10 +157,10 @@ struct PAD
 {
     float    direction = 0.0f;
     uint8_t  shape = 0;
-    int32_t  width = 0;       ///< along the pad's own X axis before rotation
+    int32_t  width = 0; ///< along the pad's own X axis before rotation
     int32_t  height = 0;
     int32_t  clearance = 0;
-    int32_t  drill = 0;       ///< 0 for no hole
+    int32_t  drill = 0; ///< 0 for no hole
     int32_t  reserved = 0;
     uint16_t number = 0;
 };
@@ -195,7 +195,7 @@ struct ARC
     int32_t radius = 0;
     int32_t width = 0;
     int32_t clearance = 0;
-    float   startAngle = 0.0f;    ///< degrees, counter-clockwise from +X
+    float   startAngle = 0.0f; ///< degrees, counter-clockwise from +X
     float   endAngle = 0.0f;
 
     /// Counter-clockwise sweep in (0, 360]; equal angles give a full circle
@@ -217,16 +217,16 @@ struct DISC
 /// Drawing of a fiducial mark
 enum class FIDUCIAL_KIND : uint8_t
 {
-    CROSSHAIR_RINGS = 0,     ///< cross and rings at 1, 2/3 and 1/3 of the outer centreline radius
+    CROSSHAIR_RINGS = 0, ///< cross and rings at 1, 2/3 and 1/3 of the outer centreline radius
     TRIANGLE_DIAMETER = 1,
     PAIRED_SECTORS = 2,
-    FILLED_CIRCLE = 3        ///< solid disc of the outer radius
+    FILLED_CIRCLE = 3 ///< solid disc of the outer radius
 };
 
 
 struct FIDUCIAL
 {
-    uint8_t kind = 0;        ///< FIDUCIAL_KIND
+    uint8_t kind = 0; ///< FIDUCIAL_KIND
     int32_t radius = 0;
     int32_t width = 0;
     float   direction = 0.0f;
@@ -300,8 +300,8 @@ struct ELEMENT;
 /// One schematic gate of a component.  Children are already in sheet coordinates.
 struct SYMBOL
 {
-    std::string          name;            ///< full gate name, e.g. "R1a"
-    std::string          suffix;          ///< gate suffix, e.g. "a"
+    std::string          name;   ///< full gate name, e.g. "R1a"
+    std::string          suffix; ///< gate suffix, e.g. "a"
     uint16_t             gateOrdinal = 0;
     uint8_t              insertRequired = 0;
     uint16_t             swapLevel = 0;
@@ -322,19 +322,19 @@ struct PACKAGE
 
 struct COMPONENT
 {
-    std::string          name;
-    std::string          value;
-    std::string          prefix;              ///< reference designator prefix
-    std::string          library;
-    std::string          package;
-    std::string          packageSource;
-    uint16_t             referenceNumber = 0;
+    std::string             name;
+    std::string             value;
+    std::string             prefix; ///< reference designator prefix
+    std::string             library;
+    std::string             package;
+    std::string             packageSource;
+    uint16_t                referenceNumber = 0;
     std::optional<uint16_t> referenceExtension;
-    uint16_t             connectionCount = 0;
-    uint8_t              gateState = 0;
-    std::vector<ELEMENT> packageItems;
-    std::vector<ELEMENT> symbols;
-    uint8_t              setBitmap[5] = {};
+    uint16_t                connectionCount = 0;
+    uint8_t                 gateState = 0;
+    std::vector<ELEMENT>    packageItems;
+    std::vector<ELEMENT>    symbols;
+    uint8_t                 setBitmap[5] = {};
 };
 
 
@@ -359,16 +359,16 @@ struct POLYGON_POUR
 
 struct SIGNAL
 {
-    std::string          name;
-    std::vector<ELEMENT> connections;    ///< schematic wires, junctions and labels
-    std::vector<ELEMENT> tracks;         ///< board copper
+    std::string               name;
+    std::vector<ELEMENT>      connections; ///< schematic wires, junctions and labels
+    std::vector<ELEMENT>      tracks;      ///< board copper
     std::vector<POLYGON_POUR> polygons;
-    int32_t              minWidth = 0;
-    int32_t              minSpacing = 0;
-    std::string          string3;
-    std::string          string4;
-    std::vector<uint8_t> record;
-    std::string          string5;
+    int32_t                   minWidth = 0;
+    int32_t                   minSpacing = 0;
+    std::string               string3;
+    std::string               string4;
+    std::vector<uint8_t>      record;
+    std::string               string5;
 };
 
 
@@ -417,22 +417,22 @@ struct PADSTACK_DEF
 {
     std::string                            name;
     std::array<bool, BOARD_LAYER_COUNT>    onLayer{};
-    std::array<int32_t, BOARD_LAYER_COUNT> oversize{};    ///< growth per side, nm
+    std::array<int32_t, BOARD_LAYER_COUNT> oversize{}; ///< growth per side, nm
 };
 
 
 /// Settings that the importers use.  The rest of the settings block is validated and skipped.
 struct PROJECT_SETTINGS
 {
-    std::vector<std::string>  sheetNames;     ///< one entry per schematic sheet slot
-    std::string               savedBy;
+    std::vector<std::string> sheetNames; ///< one entry per schematic sheet slot
+    std::string              savedBy;
 
     /// Language whose text variants the project shows; absent in older files
     std::optional<TEXT_LANGUAGE> textLanguage;
 
     /// Project properties in file order, as (key, value)
     std::vector<std::pair<std::string, std::string>> properties;
-    std::vector<PADSTACK_DEF> padstacks;
+    std::vector<PADSTACK_DEF>                        padstacks;
 };
 
 
@@ -477,7 +477,7 @@ constexpr uint8_t NO_ASSOCIATION = 255;
 
 struct PROJECT
 {
-    int32_t     version = 0;
+    int32_t version = 0;
 
     /// Function code of each board layer, see LAYER_FUNCTION
     std::array<uint8_t, BOARD_LAYER_COUNT> layerFunctions{};
@@ -496,8 +496,8 @@ struct PROJECT
 
     PROJECT_SETTINGS settings;
 
-    wxString   fileName;        ///< source file name without directory, empty for a buffer
-    wxDateTime fileModified;    ///< source file modification time, invalid for a buffer
+    wxString   fileName;     ///< source file name without directory, empty for a buffer
+    wxDateTime fileModified; ///< source file modification time, invalid for a buffer
 
     /// Value of project property @a aKey, compared case-insensitively
     const std::string* FindProperty( const std::string& aKey ) const;

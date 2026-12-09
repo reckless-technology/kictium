@@ -54,8 +54,7 @@ class UNIT_BINDER;
  * - Create fields using AddField(), AddFieldWithUnits(), or AddCheckbox()
  * - Override TransferDataToWindow/FromWindow to populate/read field values
  */
-class DRC_RE_BITMAP_OVERLAY_PANEL : public wxPanel,
-                                    public DRC_RULE_EDITOR_CONTENT_PANEL_BASE
+class DRC_RE_BITMAP_OVERLAY_PANEL : public wxPanel, public DRC_RULE_EDITOR_CONTENT_PANEL_BASE
 {
 public:
     DRC_RE_BITMAP_OVERLAY_PANEL( wxWindow* aParent, wxWindowID aId = wxID_ANY );
@@ -107,8 +106,7 @@ protected:
      * @return Pointer to the created field wrapper.
      */
     template <typename T>
-    DRC_RE_OVERLAY_FIELD* AddField( const wxString& aId, const DRC_RE_FIELD_POSITION& aPosition,
-                                    long aStyle = 0 );
+    DRC_RE_OVERLAY_FIELD* AddField( const wxString& aId, const DRC_RE_FIELD_POSITION& aPosition, long aStyle = 0 );
 
     /**
      * Create and position a field control with unit binding.
@@ -121,10 +119,8 @@ protected:
      * @return Pointer to the created field wrapper.
      */
     template <typename T>
-    DRC_RE_OVERLAY_FIELD* AddFieldWithUnits( const wxString& aId,
-                                              const DRC_RE_FIELD_POSITION& aPosition,
-                                              UNIT_BINDER* aUnitBinder,
-                                              long aStyle = 0 );
+    DRC_RE_OVERLAY_FIELD* AddFieldWithUnits( const wxString& aId, const DRC_RE_FIELD_POSITION& aPosition,
+                                             UNIT_BINDER* aUnitBinder, long aStyle = 0 );
 
     /**
      * Create and position a checkbox control on the bitmap overlay.
@@ -167,8 +163,8 @@ private:
     wxColour pageBackground() const;
 
     std::optional<int> roomBeforeNextField( const DRC_RE_OVERLAY_FIELD* aField ) const;
-    void OnFieldFocus( wxFocusEvent& aEvent );
-    void OnFieldBlur( wxFocusEvent& aEvent );
+    void               OnFieldFocus( wxFocusEvent& aEvent );
+    void               OnFieldBlur( wxFocusEvent& aEvent );
 
     /**
      * Position a label relative to its field control based on the label position setting.
@@ -185,13 +181,13 @@ private:
     void PositionPrefixLabel( DRC_RE_OVERLAY_FIELD* aField );
 
 protected:
-    wxBitmap                                        m_bitmap;       ///< Current background bitmap
-    BITMAPS                                         m_bitmapId;     ///< BITMAPS enum value
-    wxSize                                          m_logicalBitmapSize; ///< Bitmap size in logical pixels
-    int                                             m_minHeightDIP = 0;  ///< Height a subclass asks for, in DIP
+    wxBitmap m_bitmap;            ///< Current background bitmap
+    BITMAPS  m_bitmapId;          ///< BITMAPS enum value
+    wxSize   m_logicalBitmapSize; ///< Bitmap size in logical pixels
+    int      m_minHeightDIP = 0;  ///< Height a subclass asks for, in DIP
 
-    std::vector<std::unique_ptr<DRC_RE_OVERLAY_FIELD>> m_fields;    ///< All overlay fields
-    std::map<wxString, DRC_RE_OVERLAY_FIELD*>       m_fieldIdMap;   ///< Field ID to field lookup
+    std::vector<std::unique_ptr<DRC_RE_OVERLAY_FIELD>> m_fields;     ///< All overlay fields
+    std::map<wxString, DRC_RE_OVERLAY_FIELD*>          m_fieldIdMap; ///< Field ID to field lookup
 };
 
 
@@ -246,10 +242,9 @@ DRC_RE_OVERLAY_FIELD* DRC_RE_BITMAP_OVERLAY_PANEL::AddField( const wxString&    
 
 
 template <typename T>
-DRC_RE_OVERLAY_FIELD* DRC_RE_BITMAP_OVERLAY_PANEL::AddFieldWithUnits( const wxString& aId,
-                                                                       const DRC_RE_FIELD_POSITION& aPosition,
-                                                                       UNIT_BINDER* aUnitBinder,
-                                                                       long aStyle )
+DRC_RE_OVERLAY_FIELD* DRC_RE_BITMAP_OVERLAY_PANEL::AddFieldWithUnits( const wxString&              aId,
+                                                                      const DRC_RE_FIELD_POSITION& aPosition,
+                                                                      UNIT_BINDER* aUnitBinder, long aStyle )
 {
     // Create the field using the base AddField method
     DRC_RE_OVERLAY_FIELD* field = AddField<T>( aId, aPosition, aStyle );

@@ -38,8 +38,8 @@
 
 namespace CFB
 {
-    class CompoundFileReader;
-    struct COMPOUND_FILE_ENTRY;
+class CompoundFileReader;
+struct COMPOUND_FILE_ENTRY;
 } // namespace CFB
 
 /**
@@ -108,15 +108,13 @@ public:
                                                 const std::vector<std::string>& aStreamPath ) const;
 
     const CFB::COMPOUND_FILE_ENTRY* FindStreamSingleLevel( const CFB::COMPOUND_FILE_ENTRY* aEntry,
-                                                           const std::string               aName,
-                                                           const bool aIsStream ) const;
+                                                           const std::string aName, const bool aIsStream ) const;
 
     std::map<wxString, const CFB::COMPOUND_FILE_ENTRY*> EnumDir( const std::wstring& aDir ) const;
 
     std::map<wxString, ALTIUM_SYMBOL_DATA> GetLibSymbols( const CFB::COMPOUND_FILE_ENTRY* aStart ) const;
 
 private:
-
     std::unique_ptr<CFB::CompoundFileReader> m_reader;
     std::vector<char>                        m_buffer;
 };
@@ -249,20 +247,11 @@ public:
         }
     }
 
-    int32_t ReadKicadUnit()
-    {
-        return ALTIUM_PROPS_UTILS::ConvertToKicadUnit( Read<int32_t>() );
-    }
+    int32_t ReadKicadUnit() { return ALTIUM_PROPS_UTILS::ConvertToKicadUnit( Read<int32_t>() ); }
 
-    int32_t ReadKicadUnitX()
-    {
-        return ReadKicadUnit();
-    }
+    int32_t ReadKicadUnitX() { return ReadKicadUnit(); }
 
-    int32_t ReadKicadUnitY()
-    {
-        return -ReadKicadUnit();
-    }
+    int32_t ReadKicadUnitY() { return -ReadKicadUnit(); }
 
     VECTOR2I ReadVector2IPos()
     {
@@ -285,9 +274,9 @@ public:
         return length;
     }
 
-    std::map<wxString, wxString> ReadProperties(
-            std::function<std::map<wxString, wxString>( const std::string& )> handleBinaryData =
-                    []( const std::string& )
+    std::map<wxString, wxString>
+    ReadProperties( std::function<std::map<wxString, wxString>( const std::string& )> handleBinaryData =
+                            []( const std::string& )
                     {
                         return std::map<wxString, wxString>();
                     } );
@@ -336,9 +325,9 @@ private:
     std::unique_ptr<char[]> m_content;
     size_t                  m_size;
 
-    char*                   m_pos;           // current read pointer
-    char*                   m_subrecord_end; // pointer which points to next subrecord start
-    bool                    m_error;
+    char* m_pos;           // current read pointer
+    char* m_subrecord_end; // pointer which points to next subrecord start
+    bool  m_error;
 };
 
 
@@ -348,7 +337,8 @@ public:
     ALTIUM_BINARY_READER( const std::string& binaryData ) :
             m_data( binaryData ),
             m_position( 0 )
-    {}
+    {
+    }
 
     int32_t ReadInt32()
     {
@@ -416,12 +406,13 @@ class ALTIUM_COMPRESSED_READER : public ALTIUM_BINARY_READER
 public:
     ALTIUM_COMPRESSED_READER( const std::string& aData ) :
             ALTIUM_BINARY_READER( aData )
-    {}
+    {
+    }
 
     std::pair<int, std::string*> ReadCompressedString()
     {
         std::string* result;
-        int id = -1;
+        int          id = -1;
 
         uint8_t byte = ReadByte();
 

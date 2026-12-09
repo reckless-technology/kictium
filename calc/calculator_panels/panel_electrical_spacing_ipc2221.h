@@ -29,9 +29,8 @@ class PANEL_ELECTRICAL_SPACING_IPC2221 : public PANEL_ELECTRICAL_SPACING_IPC2221
 {
 public:
     PANEL_ELECTRICAL_SPACING_IPC2221( wxWindow* parent, wxWindowID id = wxID_ANY,
-                              const wxPoint& pos = wxDefaultPosition,
-                              const wxSize& size = wxDefaultSize,
-                              long style = wxTAB_TRAVERSAL, const wxString& name = wxEmptyString );
+                                      const wxPoint& pos = wxDefaultPosition, const wxSize& size = wxDefaultSize,
+                                      long style = wxTAB_TRAVERSAL, const wxString& name = wxEmptyString );
     ~PANEL_ELECTRICAL_SPACING_IPC2221();
 
     // Methods from CALCULATOR_PANEL that must be overridden
@@ -42,7 +41,6 @@ public:
     void OnElectricalSpacingUnitsSelection( wxCommandEvent& event ) override;
     void OnElectricalSpacingRefresh( wxCommandEvent& event ) override;
     void ElectricalSpacingUpdateData( double aUnitScale );
-
 };
 
 #endif

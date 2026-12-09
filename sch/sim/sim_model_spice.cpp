@@ -51,8 +51,8 @@ std::string SPICE_GENERATOR_SPICE::Preview( const SPICE_ITEM& aItem ) const
 
 
 std::unique_ptr<SIM_MODEL_SPICE> SIM_MODEL_SPICE::Create( const SIM_LIBRARY_SPICE& aLibrary,
-                                                          const std::string& aSpiceCode,
-                                                          bool aFirstPass, REPORTER& aReporter [[maybe_unused]] )
+                                                          const std::string& aSpiceCode, bool aFirstPass,
+                                                          REPORTER& aReporter [[maybe_unused]] )
 {
     SIM_MODEL::TYPE type = SIM_MODEL::TYPE::NONE;
 
@@ -96,8 +96,7 @@ SIM_MODEL_SPICE::SIM_MODEL_SPICE( TYPE aType, std::unique_ptr<SPICE_GENERATOR> a
 }
 
 
-void SIM_MODEL_SPICE::SetParamFromSpiceCode( const std::string& aParamName,
-                                             const std::string& aParamValue,
+void SIM_MODEL_SPICE::SetParamFromSpiceCode( const std::string& aParamName, const std::string& aParamValue,
                                              SIM_VALUE_GRAMMAR::NOTATION aNotation )
 {
     SIM_MODEL::SetParamValue( aParamName, aParamValue, aNotation );

@@ -60,8 +60,7 @@ DIALOG_TUNING_PATTERN_PROPERTIES::DIALOG_TUNING_PATTERN_PROPERTIES( PCB_BASE_EDI
         m_targetDelayLabel->SetLabel( _( "Target Skew Delay: " ) );
         break;
 
-    default:
-        break;
+    default: break;
     }
 
     // Bitmap has a new size, so recalculate sizes
@@ -208,8 +207,7 @@ bool DIALOG_TUNING_PATTERN_PROPERTIES::TransferDataFromWindow()
     m_settings.m_minAmplitude = m_minA.GetIntValue();
     m_settings.m_maxAmplitude = m_maxA.GetIntValue();
     m_settings.m_spacing = m_spacing.GetIntValue();
-    m_settings.m_cornerStyle = m_cornerCtrl->GetSelection() ? PNS::MEANDER_STYLE_ROUND
-                                                            : PNS::MEANDER_STYLE_CHAMFER;
+    m_settings.m_cornerStyle = m_cornerCtrl->GetSelection() ? PNS::MEANDER_STYLE_ROUND : PNS::MEANDER_STYLE_CHAMFER;
     m_settings.m_cornerRadiusPercentage = m_r.GetIntValue();
     m_settings.m_singleSided = m_singleSided->GetValue();
 

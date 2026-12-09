@@ -59,7 +59,7 @@ BOOST_FIXTURE_TEST_CASE( ERCBusMemberLabelLocalPins, ERC_BUS_MEMBER_LABEL_TEST_F
     // sheet that only connect to pins through the hierarchical bus to the Resolver sheet. All 5
     // should be flagged as unconnected.
 
-    auto& enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
+    auto&            enabled = const_cast<ADVANCED_CFG&>( ADVANCED_CFG::GetCfg() ).m_ConnectivityEngine;
     SCOPED_SET_RESET restore( enabled, enabled );
 
     for( bool useEngine : { false, true } )
@@ -100,8 +100,7 @@ BOOST_FIXTURE_TEST_CASE( ERCBusMemberLabelLocalPins, ERC_BUS_MEMBER_LABEL_TEST_F
 
             for( int i = 0; i < errors.GetCount(); i++ )
             {
-                std::shared_ptr<ERC_ITEM> ercItem =
-                        std::static_pointer_cast<ERC_ITEM>( errors.GetItem( i ) );
+                std::shared_ptr<ERC_ITEM> ercItem = std::static_pointer_cast<ERC_ITEM>( errors.GetItem( i ) );
 
                 if( ercItem->GetErrorCode() == ERCE_LABEL_NOT_CONNECTED )
                     labelNotConnectedCount++;
@@ -109,8 +108,9 @@ BOOST_FIXTURE_TEST_CASE( ERCBusMemberLabelLocalPins, ERC_BUS_MEMBER_LABEL_TEST_F
 
             BOOST_CHECK_MESSAGE( labelNotConnectedCount == 5,
                                  "Expected 5 ERCE_LABEL_NOT_CONNECTED errors for bus member labels "
-                                 "without local pin connections, but got " << labelNotConnectedCount
-                                 << "\n" << reportWriter.GetTextReport() );
+                                 "without local pin connections, but got "
+                                         << labelNotConnectedCount << "\n"
+                                         << reportWriter.GetTextReport() );
         }
     }
 }

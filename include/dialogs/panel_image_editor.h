@@ -46,7 +46,7 @@ public:
     // Apply a scale to the working image without rewriting the scale text field.
     void UpdateImageScale( double aScale );
 
-    VECTOR2I GetImageSize() const;
+    VECTOR2I    GetImageSize() const;
     wxTextCtrl* GetScaleCtrl() const { return m_textCtrlScale; }
 
     /**
@@ -64,5 +64,5 @@ private:
 
 private:
     UNIT_BINDER                  m_scale;
-    std::unique_ptr<BITMAP_BASE> m_workingImage;    // A copy of BITMAP_BASE to be edited
+    std::unique_ptr<BITMAP_BASE> m_workingImage; // A copy of BITMAP_BASE to be edited
 };

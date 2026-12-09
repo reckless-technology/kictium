@@ -58,20 +58,20 @@ namespace DIPTRACE
 
 struct DT_VERTEX
 {
-    int     x = 0;         ///< X coordinate in DipTrace units
-    int     y = 0;         ///< Y coordinate in DipTrace units
-    uint8_t arc = 0;       ///< 0 = straight segment, 1 = arc segment
+    int     x = 0;   ///< X coordinate in DipTrace units
+    int     y = 0;   ///< Y coordinate in DipTrace units
+    uint8_t arc = 0; ///< 0 = straight segment, 1 = arc segment
 };
 
 struct DT_LAYER
 {
     uint8_t  flag = 0;
     int      index = 0;
-    uint32_t color = 0;    ///< 0x00RRGGBB
+    uint32_t color = 0; ///< 0x00RRGGBB
     wxString name;
-    int      type = 0;     ///< Layer type from record field_a (0 = Signal, 1 = Plane)
+    int      type = 0;           ///< Layer type from record field_a (0 = Signal, 1 = Plane)
     int      planeNetIndex = -1; ///< Plane net DipTrace index from record field_c (-1 = none/Signal)
-    int      fieldD = 0;   ///< Possibly default trace width
+    int      fieldD = 0;         ///< Possibly default trace width
 };
 
 struct DT_VIA_STYLE
@@ -92,19 +92,19 @@ struct DT_DESIGN_RULE
 
 struct DT_PAD
 {
-    int      index = 0;        ///< Sequential pad index within the component (1-based)
-    int      netIndex = -1;    ///< Net index from DipTrace file (-1 = unconnected)
-    int      x = 0;            ///< X offset from component origin in DipTrace units
-    int      y = 0;            ///< Y offset from component origin in DipTrace units
-    wxString number;           ///< Pad number/name (e.g. "1", "2")
-    wxString label;            ///< Functional label (e.g. "POS", "GND")
-    int      width = 0;        ///< Copper pad width in DipTrace units
-    int      height = 0;       ///< Copper pad height in DipTrace units
-    int      drillWidth = 0;   ///< Drill width in DipTrace units (0 for SMD)
-    int      drillHeight = 0;  ///< Drill height in DipTrace units (0 for SMD)
-    int      style = 1;        ///< Pad style (0=ellipse, 1=oval, 2=rectangle, 3=polygon)
-    uint8_t  mountType = 0;    ///< Explicit mount class from pad post-block (0=through, 1=SMD)
-    uint8_t  orientClass = 0;  ///< Pad orientation class from pad post-block tail byte
+    int      index = 0;       ///< Sequential pad index within the component (1-based)
+    int      netIndex = -1;   ///< Net index from DipTrace file (-1 = unconnected)
+    int      x = 0;           ///< X offset from component origin in DipTrace units
+    int      y = 0;           ///< Y offset from component origin in DipTrace units
+    wxString number;          ///< Pad number/name (e.g. "1", "2")
+    wxString label;           ///< Functional label (e.g. "POS", "GND")
+    int      width = 0;       ///< Copper pad width in DipTrace units
+    int      height = 0;      ///< Copper pad height in DipTrace units
+    int      drillWidth = 0;  ///< Drill width in DipTrace units (0 for SMD)
+    int      drillHeight = 0; ///< Drill height in DipTrace units (0 for SMD)
+    int      style = 1;       ///< Pad style (0=ellipse, 1=oval, 2=rectangle, 3=polygon)
+    uint8_t  mountType = 0;   ///< Explicit mount class from pad post-block (0=through, 1=SMD)
+    uint8_t  orientClass = 0; ///< Pad orientation class from pad post-block tail byte
 
     /// Custom polygon vertices relative to pad center (DipTrace units).
     /// Non-empty when the pad style field C=3, indicating a polygon/custom shape.
@@ -114,71 +114,71 @@ struct DT_PAD
 
 struct DT_MOUNT_HOLE
 {
-    int x = 0;              ///< X offset from component origin in DipTrace units
-    int y = 0;              ///< Y offset from component origin in DipTrace units
-    int outerDiameter = 0;  ///< Non-copper/clearance diameter in DipTrace units
-    int drillDiameter = 0;  ///< Drill diameter in DipTrace units
+    int x = 0;             ///< X offset from component origin in DipTrace units
+    int y = 0;             ///< Y offset from component origin in DipTrace units
+    int outerDiameter = 0; ///< Non-copper/clearance diameter in DipTrace units
+    int drillDiameter = 0; ///< Drill diameter in DipTrace units
 };
 
 enum DT_SHAPE_TYPE
 {
-    DT_SHAPE_EMPTY      = 0,
-    DT_SHAPE_LINE       = 1,
-    DT_SHAPE_RECT       = 2,
-    DT_SHAPE_CIRCLE     = 3,
-    DT_SHAPE_ARC        = 6,
+    DT_SHAPE_EMPTY = 0,
+    DT_SHAPE_LINE = 1,
+    DT_SHAPE_RECT = 2,
+    DT_SHAPE_CIRCLE = 3,
+    DT_SHAPE_ARC = 6,
     DT_SHAPE_FILLOBROUND = 700, ///< Filled obround marker (e.g. diode cathode / pin-1 dot)
-    DT_SHAPE_END        = -1
+    DT_SHAPE_END = -1
 };
 
 struct DT_FP_SHAPE
 {
-    int type = DT_SHAPE_EMPTY;   ///< Shape type (DT_SHAPE_TYPE)
-    int x1 = 0;                  ///< Start X in normalized units (range ±5000)
-    int y1 = 0;                  ///< Start Y in normalized units
-    int x2 = 0;                  ///< End X in normalized units
-    int y2 = 0;                  ///< End Y in normalized units
-    int midX = 0;                ///< Arc midpoint X in normalized units
-    int midY = 0;                ///< Arc midpoint Y in normalized units
-    int width = 0;               ///< Line width in normalized units (-10000 = default)
-    int layer = 0;               ///< DipTrace layer index
+    int type = DT_SHAPE_EMPTY; ///< Shape type (DT_SHAPE_TYPE)
+    int x1 = 0;                ///< Start X in normalized units (range ±5000)
+    int y1 = 0;                ///< Start Y in normalized units
+    int x2 = 0;                ///< End X in normalized units
+    int y2 = 0;                ///< End Y in normalized units
+    int midX = 0;              ///< Arc midpoint X in normalized units
+    int midY = 0;              ///< Arc midpoint Y in normalized units
+    int width = 0;             ///< Line width in normalized units (-10000 = default)
+    int layer = 0;             ///< DipTrace layer index
 };
 
 struct DT_COMPONENT
 {
     wxString libraryPath;
-    int      positionX = 0;    ///< DipTrace units
-    int      positionY = 0;    ///< DipTrace units
+    int      positionX = 0;             ///< DipTrace units
+    int      positionY = 0;             ///< DipTrace units
     int      placementQuarterTurns = 0; ///< Board-placement angle snapped to 90-degree turns (metadata Id-6 int3)
     bool     hasPlacementQuarterTurns = false;
-    double   placementAngleDeg = 0.0;  ///< Exact board-placement angle in degrees (placement section), when available
+    double   placementAngleDeg = 0.0; ///< Exact board-placement angle in degrees (placement section), when available
     bool     hasPlacementAngle = false;
-    int      rotation = 0;     ///< Raw header int4; matches Pattern.Float1 in DipXML (not placement angle)
-    int      fieldC = 0;       ///< Raw header int4; matches Pattern.Float2 in DipXML
-    int      fieldD = 0;       ///< Raw header int4; matches Pattern.Float3 in DipXML
+    int      rotation = 0; ///< Raw header int4; matches Pattern.Float1 in DipXML (not placement angle)
+    int      fieldC = 0;   ///< Raw header int4; matches Pattern.Float2 in DipXML
+    int      fieldD = 0;   ///< Raw header int4; matches Pattern.Float3 in DipXML
     wxString patternName;
     wxString displayName;
     wxString refdes;
     wxString value;
-    int      layer = 0;        ///< 0 = top, 1 = bottom
-    int      bboxWidth = 0;    ///< Footprint X extent in DipTrace units (for shape scaling)
-    int      bboxHeight = 0;   ///< Footprint Y extent in DipTrace units (for shape scaling)
-    int      padWidthHint = 0;   ///< Raw bbox companion field (pad width in DipTrace units)
-    int      padHeightHint = 0;  ///< Raw bbox companion field (pad height in DipTrace units)
-    int      drillWidthHint = 0; ///< Raw bbox companion field (drill width in DipTrace units)
-    int      drillHeightHint = 0;///< Raw bbox companion field (drill height in DipTrace units)
-    int      fieldA = 0;       ///< Raw header int3 field A
-    int      fieldF = 0;       ///< Raw header int3 field F (component kind discriminator)
+    int      layer = 0;               ///< 0 = top, 1 = bottom
+    int      bboxWidth = 0;           ///< Footprint X extent in DipTrace units (for shape scaling)
+    int      bboxHeight = 0;          ///< Footprint Y extent in DipTrace units (for shape scaling)
+    int      padWidthHint = 0;        ///< Raw bbox companion field (pad width in DipTrace units)
+    int      padHeightHint = 0;       ///< Raw bbox companion field (pad height in DipTrace units)
+    int      drillWidthHint = 0;      ///< Raw bbox companion field (drill width in DipTrace units)
+    int      drillHeightHint = 0;     ///< Raw bbox companion field (drill height in DipTrace units)
+    int      fieldA = 0;              ///< Raw header int3 field A
+    int      fieldF = 0;              ///< Raw header int3 field F (component kind discriminator)
     bool     isStandaloneVia = false; ///< True for explicit standalone via components
-    std::vector<uint8_t>    flags;
-    std::vector<DT_PAD>     pads;
+    std::vector<uint8_t>       flags;
+    std::vector<DT_PAD>        pads;
     std::vector<DT_MOUNT_HOLE> holes;
-    std::vector<DT_FP_SHAPE> shapes;  ///< Graphics in normalized coordinates
-    size_t boundaryOffset = 0;         ///< Boundary marker offset for this component record
-    size_t stringStartOffset = 0;      ///< Parsed start offset of library-path string
-    size_t regionEndOffset = 0;        ///< Component region end offset (next boundary / upper bound)
-    size_t headerEndOffset = 0;        ///< Byte offset after parsed component header strings
-    size_t padRegionEnd = 0;           ///< Byte offset after last pad record (for shape finding)
+    std::vector<DT_FP_SHAPE>   shapes;                ///< Graphics in normalized coordinates
+    size_t                     boundaryOffset = 0;    ///< Boundary marker offset for this component record
+    size_t                     stringStartOffset = 0; ///< Parsed start offset of library-path string
+    size_t                     regionEndOffset = 0;   ///< Component region end offset (next boundary / upper bound)
+    size_t                     headerEndOffset = 0;   ///< Byte offset after parsed component header strings
+    size_t                     padRegionEnd = 0;      ///< Byte offset after last pad record (for shape finding)
 
     // Text positioning from the 37-byte component tail
     int  refdesYOffset = 0;    ///< Refdes text Y offset from component origin (DipTrace units)
@@ -192,49 +192,49 @@ struct DT_TEXT_OBJECT
 {
     wxString text;
     wxString fontName;
-    int      lineWidth = 0;    ///< DipTrace units
+    int      lineWidth = 0; ///< DipTrace units
     int      layer = 0;
     int      x1 = 0;
     int      y1 = 0;
     int      x2 = 0;
     int      y2 = 0;
-    uint32_t color = 0;        ///< 0x00RRGGBB
+    uint32_t color = 0; ///< 0x00RRGGBB
 };
 
 struct DT_PAD_REF
 {
-    int componentIndex = -1;   ///< Component index referenced from net routing metadata
-    int padIndex = -1;         ///< Pad index (1-based within the component)
+    int componentIndex = -1; ///< Component index referenced from net routing metadata
+    int padIndex = -1;       ///< Pad index (1-based within the component)
 };
 
 struct DT_NET
 {
-    int      index = 0;        ///< Sequential net index from the DipTrace file
-    wxString name;             ///< Stored net name; may be empty in DipTrace files
-    int      traceWidth = 0;   ///< Default trace width in DipTrace units; parsed but not yet used
-    int      defaultViaOuterDiam = 0;  ///< Default via OD from net routing preamble
-    int      defaultViaDrillDiam = 0;  ///< Default via drill from net routing preamble
-    std::vector<DT_PAD_REF> padRefs;   ///< Optional net-to-pad links from routing metadata
+    int                     index = 0;               ///< Sequential net index from the DipTrace file
+    wxString                name;                    ///< Stored net name; may be empty in DipTrace files
+    int                     traceWidth = 0;          ///< Default trace width in DipTrace units; parsed but not yet used
+    int                     defaultViaOuterDiam = 0; ///< Default via OD from net routing preamble
+    int                     defaultViaDrillDiam = 0; ///< Default via drill from net routing preamble
+    std::vector<DT_PAD_REF> padRefs;                 ///< Optional net-to-pad links from routing metadata
 };
 
 struct DT_TRACK_NODE
 {
-    int  x = 0;               ///< X coordinate in DipTrace units
-    int  y = 0;               ///< Y coordinate in DipTrace units
-    int  layer = 0;           ///< Copper layer index (0=top, 1=bottom, 14+=inner)
-    int  width = 0;           ///< Track width in DipTrace units
+    int     x = 0;            ///< X coordinate in DipTrace units
+    int     y = 0;            ///< Y coordinate in DipTrace units
+    int     layer = 0;        ///< Copper layer index (0=top, 1=bottom, 14+=inner)
+    int     width = 0;        ///< Track width in DipTrace units
     uint8_t routeFlag = 0;    ///< Raw routing-point flag byte at payload +22 (semantics unresolved)
-    int  routeMode = 0;       ///< Raw routing-point mode int3 at payload +37 (observed: 0/1/3)
-    bool hasVia = false;      ///< True if a via exists at this node
-    int  viaOuterDiam = 0;    ///< Via outer diameter in DipTrace units
-    int  viaDrillDiam = 0;    ///< Via drill diameter in DipTrace units
-    int  viaStyleIdx = -1;    ///< Index into ViaStyle table (-1 = none)
+    int     routeMode = 0;    ///< Raw routing-point mode int3 at payload +37 (observed: 0/1/3)
+    bool    hasVia = false;   ///< True if a via exists at this node
+    int     viaOuterDiam = 0; ///< Via outer diameter in DipTrace units
+    int     viaDrillDiam = 0; ///< Via drill diameter in DipTrace units
+    int     viaStyleIdx = -1; ///< Index into ViaStyle table (-1 = none)
 };
 
 struct DT_TRACK_CHAIN
 {
-    int                        netIndex = -1;  ///< Net this chain belongs to
-    std::vector<DT_TRACK_NODE> nodes;          ///< Ordered sequence of routing nodes
+    int                        netIndex = -1; ///< Net this chain belongs to
+    std::vector<DT_TRACK_NODE> nodes;         ///< Ordered sequence of routing nodes
 };
 
 struct DT_ZONE_CACHED_FILL_RECORD
@@ -249,35 +249,35 @@ struct DT_ZONE_CACHED_FILL_RECORD
 
 struct DT_ZONE
 {
-    int netIndex = -1;     ///< Net index (-1 = unconnected)
-    int layer = 0;         ///< DipTrace layer (0=top, 1=bottom)
-    int priority = 0;      ///< Fill priority; left at the DipTrace default until the binary field is located
-    uint8_t fillMode = 0;  ///< Raw zone flag byte at header +3
-    uint8_t rawFlag2 = 0;  ///< Raw zone flag byte at header +4 (semantics unknown)
-    uint8_t connectionMode = 0; ///< Raw zone flag byte at header +5
-    int separator = 0;     ///< Raw zone separator int3 at header +18
-    int clearance = 0;     ///< Zone clearance in DipTrace units
-    int minWidth = 0;      ///< Copper pour line width in DipTrace units (DipXML: LineWidth)
-    int minimumArea = 0;   ///< Minimum island area scalar in DipTrace units (DipXML: MinimumArea)
-    int spokeMode = -1;    ///< Raw spoke enum from post-fill style block (0=Direct, 3=4 spoke 45, 4=4 spoke)
-    int lineSpacing = 0;   ///< Copper pour line spacing in DipTrace units (DipXML: LineSpacing)
-    int spokeWidth = 0;    ///< Thermal relief spoke width in DipTrace units
-    int regionsCounted = 0; ///< Raw trailer int3, likely CopperPour Regions_Counted from Pcb.exe
-    int cachedFillByteLen = 0; ///< Raw bytes between style block and trailer in inter-zone gap
-    int cachedFillRecordCount = 0; ///< Cached-fill record count when payload is 23-byte aligned
-    int boardClearance = 0; ///< Raw board-clearance field from zone trailer
-    int zoneId = -1;       ///< Raw per-zone id from zone trailer (matches DipXML CopperPour\@Id)
-    int smdSpokeMode = -1; ///< Raw SMD_Spoke enum from zone trailer
-    int smdSpokeWidth = 0; ///< Raw SMD_SpokeWidth from zone trailer
-    uint8_t viaDirect = 0; ///< Raw ViaDirect flag from zone trailer
-    uint8_t smdSeparate = 0; ///< Raw SMD_Separate flag from zone trailer
-    uint8_t islandRegion = 0; ///< Raw IslandRegion flag from zone trailer
-    uint8_t islandInternal = 0; ///< Raw IslandInternal flag from zone trailer
-    uint8_t islandConnection = 0; ///< Raw IslandConnection flag from zone trailer
-    uint8_t ratlineMode = 0; ///< Raw ratline mode (0=Automatically, 1=All Ratlines, 2=Do Not Hide)
-    uint8_t regionsDone = 0; ///< Raw RegionsDone flag from zone trailer
+    int     netIndex = -1;         ///< Net index (-1 = unconnected)
+    int     layer = 0;             ///< DipTrace layer (0=top, 1=bottom)
+    int     priority = 0;          ///< Fill priority; left at the DipTrace default until the binary field is located
+    uint8_t fillMode = 0;          ///< Raw zone flag byte at header +3
+    uint8_t rawFlag2 = 0;          ///< Raw zone flag byte at header +4 (semantics unknown)
+    uint8_t connectionMode = 0;    ///< Raw zone flag byte at header +5
+    int     separator = 0;         ///< Raw zone separator int3 at header +18
+    int     clearance = 0;         ///< Zone clearance in DipTrace units
+    int     minWidth = 0;          ///< Copper pour line width in DipTrace units (DipXML: LineWidth)
+    int     minimumArea = 0;       ///< Minimum island area scalar in DipTrace units (DipXML: MinimumArea)
+    int     spokeMode = -1;        ///< Raw spoke enum from post-fill style block (0=Direct, 3=4 spoke 45, 4=4 spoke)
+    int     lineSpacing = 0;       ///< Copper pour line spacing in DipTrace units (DipXML: LineSpacing)
+    int     spokeWidth = 0;        ///< Thermal relief spoke width in DipTrace units
+    int     regionsCounted = 0;    ///< Raw trailer int3, likely CopperPour Regions_Counted from Pcb.exe
+    int     cachedFillByteLen = 0; ///< Raw bytes between style block and trailer in inter-zone gap
+    int     cachedFillRecordCount = 0; ///< Cached-fill record count when payload is 23-byte aligned
+    int     boardClearance = 0;        ///< Raw board-clearance field from zone trailer
+    int     zoneId = -1;               ///< Raw per-zone id from zone trailer (matches DipXML CopperPour\@Id)
+    int     smdSpokeMode = -1;         ///< Raw SMD_Spoke enum from zone trailer
+    int     smdSpokeWidth = 0;         ///< Raw SMD_SpokeWidth from zone trailer
+    uint8_t viaDirect = 0;             ///< Raw ViaDirect flag from zone trailer
+    uint8_t smdSeparate = 0;           ///< Raw SMD_Separate flag from zone trailer
+    uint8_t islandRegion = 0;          ///< Raw IslandRegion flag from zone trailer
+    uint8_t islandInternal = 0;        ///< Raw IslandInternal flag from zone trailer
+    uint8_t islandConnection = 0;      ///< Raw IslandConnection flag from zone trailer
+    uint8_t ratlineMode = 0;           ///< Raw ratline mode (0=Automatically, 1=All Ratlines, 2=Do Not Hide)
+    uint8_t regionsDone = 0;           ///< Raw RegionsDone flag from zone trailer
     std::vector<DT_ZONE_CACHED_FILL_RECORD> cachedFillRecords; ///< Raw 23-byte cached fill records
-    std::vector<std::pair<int, int>> outline;  ///< Outline vertices (x, y) in DipTrace units
+    std::vector<std::pair<int, int>>        outline;           ///< Outline vertices (x, y) in DipTrace units
 };
 
 
@@ -311,8 +311,8 @@ public:
      */
     int ScanLocatorUseCount() const
     {
-        return m_componentLocatorScans + m_padLocatorScans + m_shapeLocatorScans
-               + m_mountHoleLocatorScans + m_sectionLocatorScans;
+        return m_componentLocatorScans + m_padLocatorScans + m_shapeLocatorScans + m_mountHoleLocatorScans
+               + m_sectionLocatorScans;
     }
 
     int ComponentLocatorScans() const { return m_componentLocatorScans; }
@@ -366,8 +366,7 @@ private:
     std::vector<std::pair<size_t, size_t>> FieldWalkComponentBoundaries( size_t aUpperBound );
 
     // --- Component parsing helpers ---
-    bool ParseSingleComponent( size_t aBoundaryOffset, size_t aUpperBound,
-                               DT_COMPONENT& aComp );
+    bool ParseSingleComponent( size_t aBoundaryOffset, size_t aUpperBound, DT_COMPONENT& aComp );
 
     /// Decide whether a parsed component is a standalone via rather than a placed footprint.
     static bool ClassifyStandaloneVia( const DT_COMPONENT& aComp );
@@ -435,35 +434,33 @@ private:
     void SkipInterRulesetTransition();
 
     /// Try to read a string at a given raw data position.
-    static bool TryReadStringAt( const uint8_t* aData, size_t aDataSize,
-                                 size_t aPos, int aVersion,
-                                 wxString& aOut, size_t& aNewPos );
+    static bool TryReadStringAt( const uint8_t* aData, size_t aDataSize, size_t aPos, int aVersion, wxString& aOut,
+                                 size_t& aNewPos );
 
     /// Find all occurrences of a byte pattern within data[start:end].
-    static std::vector<size_t> FindAllBoundaries( const uint8_t* aData, size_t aDataSize,
-                                                  const uint8_t* aPattern, size_t aPatternLen,
-                                                  size_t aStart, size_t aEnd );
+    static std::vector<size_t> FindAllBoundaries( const uint8_t* aData, size_t aDataSize, const uint8_t* aPattern,
+                                                  size_t aPatternLen, size_t aStart, size_t aEnd );
 
     // --- Data ---
-    BINARY_READER           m_reader;
-    BOARD*                  m_board;
-    int                     m_version;
-    bool                    m_hasInlineVersion;
-    bool                    m_hasLegacyMagicLayout;
+    BINARY_READER m_reader;
+    BOARD*        m_board;
+    int           m_version;
+    bool          m_hasInlineVersion;
+    bool          m_hasLegacyMagicLayout;
 
     // Parsed intermediate data
-    std::vector<DT_VERTEX>      m_outline;
-    std::vector<DT_LAYER>       m_layers;
-    std::vector<DT_VIA_STYLE>   m_viaStyles;
-    std::vector<DT_DESIGN_RULE> m_designRules;
-    std::vector<DT_COMPONENT>   m_components;
-    std::vector<DT_TEXT_OBJECT>  m_textObjects;
-    std::vector<DT_NET>         m_nets;
-    std::vector<DT_TRACK_CHAIN> m_trackChains;
-    std::vector<DT_ZONE>        m_zones;
-    std::unordered_map<int, int> m_copperLayerOrdinalById;
+    std::vector<DT_VERTEX>                         m_outline;
+    std::vector<DT_LAYER>                          m_layers;
+    std::vector<DT_VIA_STYLE>                      m_viaStyles;
+    std::vector<DT_DESIGN_RULE>                    m_designRules;
+    std::vector<DT_COMPONENT>                      m_components;
+    std::vector<DT_TEXT_OBJECT>                    m_textObjects;
+    std::vector<DT_NET>                            m_nets;
+    std::vector<DT_TRACK_CHAIN>                    m_trackChains;
+    std::vector<DT_ZONE>                           m_zones;
+    std::unordered_map<int, int>                   m_copperLayerOrdinalById;
     std::unordered_map<int, std::vector<VECTOR2I>> m_routingAnchorsByNet;
-    bool m_routingAnchorCacheBuilt = false;
+    bool                                           m_routingAnchorCacheBuilt = false;
 
     // Link table between DipTrace net indices and created KiCad nets.
     std::unordered_map<int, NETINFO_ITEM*> m_kicadNetByDipTraceIndex;
@@ -492,6 +489,6 @@ private:
     int m_sectionLocatorScans = 0;
 };
 
-}  // namespace DIPTRACE
+} // namespace DIPTRACE
 
-#endif    // DIPTRACE_PCB_PARSER_H_
+#endif // DIPTRACE_PCB_PARSER_H_

@@ -98,8 +98,8 @@ void TWISTEDPAIR::Analyse()
 
     // Lefferson 1971 does not cover loss.  Conductor loss is R/(2*Z0) with R the skin
     // resistance of both wires (Pozar, "Microwave Engineering" 4th ed., Table 2.1)
-    SetParameter( TCP::LOSS_CONDUCTOR, TC::LOG2DB * len * crowding / currentDepth / sigma / M_PI / z0
-                                               / ( Din - currentDepth ) );
+    SetParameter( TCP::LOSS_CONDUCTOR,
+                  TC::LOG2DB * len * crowding / currentDepth / sigma / M_PI / z0 / ( Din - currentDepth ) );
 
     // Only the insulation is lossy, so tan delta carries its filling factor (Garg and Bahl,
     // "Microstrip Lines and Slotlines" eq. 2.80).  The fit can exceed 1 at tight twist
@@ -120,8 +120,7 @@ bool TWISTEDPAIR::Synthesize( const SYNTHESIZE_OPTS /* aOpts */ )
     // runs Analyse repeatedly until |Z0 - Z0_target| is below the base-class tolerance or
     // the iteration cap is reached, then recomputes PHYS_LEN from ANG_L to keep the
     // UI round-trip consistent with the legacy TRANSLINE::minimizeZ0Error1D contract.
-    const TCP target =
-            ( m_synthesizeTarget == TCP::PHYS_DIAM_IN ) ? TCP::PHYS_DIAM_IN : TCP::PHYS_DIAM_OUT;
+    const TCP target = ( m_synthesizeTarget == TCP::PHYS_DIAM_IN ) ? TCP::PHYS_DIAM_IN : TCP::PHYS_DIAM_OUT;
 
     return MinimiseZ0Error1D( target, TCP::Z0, true );
 }
@@ -189,10 +188,10 @@ void TWISTEDPAIR::SetSynthesisResults()
     SetSynthesisResult( TCP::PHYS_LEN, len, len_invalid ? TRANSLINE_STATUS::TS_ERROR : TRANSLINE_STATUS::OK );
     SetSynthesisResult( TCP::PHYS_DIAM_IN, Din,
                         geometry_invalid ? ( m_synthesizeTarget == TCP::PHYS_DIAM_IN ? TRANSLINE_STATUS::TS_ERROR
-                                                                                    : TRANSLINE_STATUS::WARNING )
+                                                                                     : TRANSLINE_STATUS::WARNING )
                                          : Din_status );
     SetSynthesisResult( TCP::PHYS_DIAM_OUT, Dout,
                         geometry_invalid ? ( m_synthesizeTarget == TCP::PHYS_DIAM_OUT ? TRANSLINE_STATUS::TS_ERROR
-                                                                                     : TRANSLINE_STATUS::WARNING )
+                                                                                      : TRANSLINE_STATUS::WARNING )
                                          : Dout_status );
 }

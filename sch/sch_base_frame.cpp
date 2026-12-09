@@ -71,7 +71,7 @@
 #include <wx/msgdlg.h>
 #include <trace_helpers.h>
 
-#if defined(__linux__) || defined(__FreeBSD__)
+#if defined( __linux__ ) || defined( __FreeBSD__ )
 #include <spacenav/spnav_2d_plugin.h>
 #else
 #include <navlib/nl_schematic_plugin.h>
@@ -104,8 +104,7 @@ LIB_SYMBOL* SchGetLibSymbol( const LIB_ID& aLibId, SYMBOL_LIBRARY_ADAPTER* aLibM
         if( aShowErrorMsg )
         {
             wxString msg = wxString::Format( _( "Error loading symbol %s from library '%s'." ),
-                                             aLibId.GetLibItemName().wx_str(),
-                                             aLibId.GetLibNickname().wx_str() );
+                                             aLibId.GetLibItemName().wx_str(), aLibId.GetLibNickname().wx_str() );
             DisplayErrorMessage( aParent, msg, ioe.What() );
         }
     }
@@ -218,7 +217,7 @@ void SCH_BASE_FRAME::SetPageSettings( const PAGE_INFO& aPageSettings )
 }
 
 
-const PAGE_INFO& SCH_BASE_FRAME::GetPageSettings () const
+const PAGE_INFO& SCH_BASE_FRAME::GetPageSettings() const
 {
     return GetScreen()->GetPageSettings();
 }
@@ -247,8 +246,8 @@ void SCH_BASE_FRAME::SetTitleBlock( const TITLE_BLOCK& aTitleBlock )
 
 void SCH_BASE_FRAME::UpdateStatusBar()
 {
-    wxString        line;
-    BASE_SCREEN*    screen = GetScreen();
+    wxString     line;
+    BASE_SCREEN* screen = GetScreen();
 
     if( !screen )
         return;
@@ -257,16 +256,13 @@ void SCH_BASE_FRAME::UpdateStatusBar()
 
     // Display absolute and relative coordinates
     VECTOR2D cursorPos = GetCanvas()->GetViewControls()->GetCursorPosition();
-    VECTOR2D d         = cursorPos - screen->m_LocalOrigin;
+    VECTOR2D d = cursorPos - screen->m_LocalOrigin;
 
-    line.Printf( wxS( "X %s  Y %s" ),
-                 MessageTextFromValue( cursorPos.x, false ),
+    line.Printf( wxS( "X %s  Y %s" ), MessageTextFromValue( cursorPos.x, false ),
                  MessageTextFromValue( cursorPos.y, false ) );
     SetStatusText( line, 2 );
 
-    line.Printf( wxS( "dx %s  dy %s  dist %s" ),
-                 MessageTextFromValue( d.x, false ),
-                 MessageTextFromValue( d.y, false ),
+    line.Printf( wxS( "dx %s  dy %s  dist %s" ), MessageTextFromValue( d.x, false ), MessageTextFromValue( d.y, false ),
                  MessageTextFromValue( hypot( d.x, d.y ), false ) );
     SetStatusText( line, 3 );
 
@@ -277,8 +273,7 @@ void SCH_BASE_FRAME::UpdateStatusBar()
 
 LIB_SYMBOL* SCH_BASE_FRAME::GetLibSymbol( const LIB_ID& aLibId, bool aUseCacheLib, bool aShowErrorMsg )
 {
-    LEGACY_SYMBOL_LIB* cache = aUseCacheLib ? PROJECT_SCH::LegacySchLibs( &Prj() )->GetCacheLibrary()
-                                            : nullptr;
+    LEGACY_SYMBOL_LIB* cache = aUseCacheLib ? PROJECT_SCH::LegacySchLibs( &Prj() )->GetCacheLibrary() : nullptr;
 
     return SchGetLibSymbol( aLibId, PROJECT_SCH::SymbolLibAdapter( &Prj() ), cache, this, aShowErrorMsg );
 }
@@ -327,8 +322,8 @@ void SCH_BASE_FRAME::createCanvas()
 {
     m_canvasType = loadCanvasTypeSetting();
 
-    SetCanvas( new SCH_DRAW_PANEL( this, wxID_ANY, wxPoint( 0, 0 ), m_frameSize, GetGalDisplayOptions(),
-                                   m_canvasType ) );
+    SetCanvas(
+            new SCH_DRAW_PANEL( this, wxID_ANY, wxPoint( 0, 0 ), m_frameSize, GetGalDisplayOptions(), m_canvasType ) );
     ActivateGalCanvas();
 }
 
@@ -341,7 +336,7 @@ void SCH_BASE_FRAME::ActivateGalCanvas()
     {
         if( !m_spaceMouse )
         {
-#if defined(__linux__) || defined(__FreeBSD__)
+#if defined( __linux__ ) || defined( __FreeBSD__ )
             m_spaceMouse = std::make_unique<SPNAV_2D_PLUGIN>( GetCanvas() );
             m_spaceMouse->SetScale( schIUScale.IU_PER_MILS / pcbIUScale.IU_PER_MILS );
 #else
@@ -381,10 +376,9 @@ void SCH_BASE_FRAME::UpdateItem( EDA_ITEM* aItem, bool isAddOrDelete, bool aUpda
             GetCanvas()->GetView()->Update( aItem );
 
         // Some children are drawn from their parents.  Mark them for re-paint.
-        if( parent && ( parent->Type() == SCH_SYMBOL_T
-                        || parent->Type() == SCH_SHEET_T
-                        || parent->Type() == SCH_LABEL_LOCATE_ANY_T
-                        || parent->Type() == SCH_TABLE_T ) )
+        if( parent
+            && ( parent->Type() == SCH_SYMBOL_T || parent->Type() == SCH_SHEET_T
+                 || parent->Type() == SCH_LABEL_LOCATE_ANY_T || parent->Type() == SCH_TABLE_T ) )
         {
             GetCanvas()->GetView()->Update( parent, KIGFX::REPAINT );
         }
@@ -476,7 +470,7 @@ void SCH_BASE_FRAME::AddToScreen( EDA_ITEM* aItem, SCH_SCREEN* aScreen )
     if( screen == GetScreen() )
     {
         GetCanvas()->GetView()->Add( aItem );
-        UpdateItem( aItem, true );           // handle any additional parent semantics
+        UpdateItem( aItem, true ); // handle any additional parent semantics
     }
 }
 
@@ -495,7 +489,7 @@ void SCH_BASE_FRAME::RemoveFromScreen( EDA_ITEM* aItem, SCH_SCREEN* aScreen )
         screen->Remove( (SCH_ITEM*) aItem );
 
     if( screen == GetScreen() )
-        UpdateItem( aItem, true );           // handle any additional parent semantics
+        UpdateItem( aItem, true ); // handle any additional parent semantics
 }
 
 
@@ -520,7 +514,7 @@ void SCH_BASE_FRAME::ShowFindReplaceDialog( bool aReplace )
 {
     wxString findString;
 
-    SCH_SELECTION& selection = m_toolManager->GetTool<SCH_SELECTION_TOOL>()->GetSelection();
+    SCH_SELECTION&         selection = m_toolManager->GetTool<SCH_SELECTION_TOOL>()->GetSelection();
     SCH_FIND_REPLACE_TOOL* findTool = m_toolManager->GetTool<SCH_FIND_REPLACE_TOOL>();
 
     if( selection.Size() == 1 && selection.Front() != findTool->GetLastFoundItem() )
@@ -536,16 +530,12 @@ void SCH_BASE_FRAME::ShowFindReplaceDialog( bool aReplace )
             break;
         }
 
-        case SCH_FIELD_T:
-            findString = UnescapeString( static_cast<SCH_FIELD*>( front )->GetText() );
-            break;
+        case SCH_FIELD_T: findString = UnescapeString( static_cast<SCH_FIELD*>( front )->GetText() ); break;
 
         case SCH_LABEL_T:
         case SCH_GLOBAL_LABEL_T:
         case SCH_HIER_LABEL_T:
-        case SCH_SHEET_PIN_T:
-            findString = UnescapeString( static_cast<SCH_LABEL_BASE*>( front )->GetText() );
-            break;
+        case SCH_SHEET_PIN_T: findString = UnescapeString( static_cast<SCH_LABEL_BASE*>( front )->GetText() ); break;
 
         case SCH_TEXT_T:
             findString = UnescapeString( static_cast<SCH_TEXT*>( front )->GetText() );
@@ -555,8 +545,7 @@ void SCH_BASE_FRAME::ShowFindReplaceDialog( bool aReplace )
 
             break;
 
-        default:
-            break;
+        default: break;
         }
     }
 
@@ -662,7 +651,7 @@ void SCH_BASE_FRAME::handleIconizeEvent( wxIconizeEvent& aEvent )
 }
 
 
-void SCH_BASE_FRAME::GetLibraryItemsForListDialog( wxArrayString& aHeaders,
+void SCH_BASE_FRAME::GetLibraryItemsForListDialog( wxArrayString&              aHeaders,
                                                    std::vector<wxArrayString>& aItemsToDisplay )
 {
     aHeaders.Add( _( "Library" ) );
@@ -677,7 +666,7 @@ void SCH_BASE_FRAME::GetLibraryItemsForListDialog( wxArrayString& aHeaders,
     for( const wxString& nickname : libNicknames )
     {
         wxArrayString item;
-        wxString description = adapter->GetLibraryDescription( nickname ).value_or( wxEmptyString );
+        wxString      description = adapter->GetLibraryDescription( nickname ).value_or( wxEmptyString );
 
         if( alg::contains( project.m_PinnedSymbolLibs, nickname )
             || alg::contains( cfg->m_Session.pinned_symbol_libs, nickname ) )
@@ -733,13 +722,15 @@ wxString SCH_BASE_FRAME::SelectLibrary( const wxString& aDialogTitle, const wxSt
 
         wxButton* newLibraryButton = new wxButton( &dlg, ID_MAKE_NEW_LIBRARY, _( "New Library..." ) );
         dlg.m_ButtonsSizer->Prepend( 80, 20 );
-        dlg.m_ButtonsSizer->Prepend( newLibraryButton, 0, wxALIGN_CENTER_VERTICAL|wxLEFT|wxRIGHT, 10 );
+        dlg.m_ButtonsSizer->Prepend( newLibraryButton, 0, wxALIGN_CENTER_VERTICAL | wxLEFT | wxRIGHT, 10 );
 
-        newLibraryButton->Bind( wxEVT_BUTTON,
+        newLibraryButton->Bind(
+                wxEVT_BUTTON,
                 [&dlg]( wxCommandEvent& )
                 {
                     dlg.EndModal( ID_MAKE_NEW_LIBRARY );
-                }, ID_MAKE_NEW_LIBRARY );
+                },
+                ID_MAKE_NEW_LIBRARY );
 
         dlg.Layout();
         dlg.GetSizer()->Fit( &dlg );
@@ -748,8 +739,7 @@ wxString SCH_BASE_FRAME::SelectLibrary( const wxString& aDialogTitle, const wxSt
 
         switch( ret )
         {
-        case wxID_CANCEL:
-            return wxEmptyString;
+        case wxID_CANCEL: return wxEmptyString;
 
         case wxID_OK:
             libraryName = dlg.GetTextSelection();
@@ -773,8 +763,8 @@ wxString SCH_BASE_FRAME::SelectLibrary( const wxString& aDialogTitle, const wxSt
             libraryName = fn.GetName();
             Prj().SetRString( PROJECT::SCH_LIB_PATH, fn.GetPath() );
 
-            LIBRARY_TABLE_SCOPE scope = tableChooser.GetUseGlobalTable() ? LIBRARY_TABLE_SCOPE::GLOBAL
-                                                                         : LIBRARY_TABLE_SCOPE::PROJECT;
+            LIBRARY_TABLE_SCOPE scope =
+                    tableChooser.GetUseGlobalTable() ? LIBRARY_TABLE_SCOPE::GLOBAL : LIBRARY_TABLE_SCOPE::PROJECT;
             SYMBOL_LIBRARY_ADAPTER* adapter = PROJECT_SCH::SymbolLibAdapter( &Prj() );
 
             if( adapter->HasLibrary( libraryName, false ) )
@@ -789,8 +779,7 @@ wxString SCH_BASE_FRAME::SelectLibrary( const wxString& aDialogTitle, const wxSt
             break;
         }
 
-        default:
-            break;
+        default: break;
         }
     }
 }
@@ -897,8 +886,8 @@ void SCH_BASE_FRAME::setSymWatcher( const LIB_ID* aID )
 
 void SCH_BASE_FRAME::OnSymChange( wxFileSystemWatcherEvent& aEvent )
 {
-    wxLogTrace( traceLibWatch, "OnSymChange: %s, watcher file: %s",
-                aEvent.GetPath().GetFullPath(), m_watcherFileName.GetFullPath() );
+    wxLogTrace( traceLibWatch, "OnSymChange: %s, watcher file: %s", aEvent.GetPath().GetFullPath(),
+                m_watcherFileName.GetFullPath() );
 
     if( !m_watcher || !m_watcher.get() || m_watcherFileName.GetPath().IsEmpty() )
         return;
@@ -973,7 +962,7 @@ void SCH_BASE_FRAME::OnSymChangeDebounceTimer( wxTimerEvent& aEvent )
     }
     else
     {
-        wxLogNull silence;
+        wxLogNull  silence;
         wxDateTime lastModified = m_watcherFileName.GetModificationTime();
 
         if( !lastModified.IsValid() )
@@ -990,8 +979,8 @@ void SCH_BASE_FRAME::OnSymChangeDebounceTimer( wxTimerEvent& aEvent )
     m_inSymChangeTimerEvent = true;
 
     if( !hasUnsavedLibraryEdits( m_watcherLibName )
-          || IsOK( this, _( "The library containing the current symbol has changed.\n"
-                            "Do you want to reload the library?" ) ) )
+        || IsOK( this, _( "The library containing the current symbol has changed.\n"
+                          "Do you want to reload the library?" ) ) )
     {
         wxLogTrace( traceLibWatch, "Sending refresh symbol mail" );
 

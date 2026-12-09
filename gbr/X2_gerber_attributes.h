@@ -89,7 +89,7 @@ public:
      * @param aLineNum = a point to the current line number of aFile
      * @return true if no error.
      */
-    bool ParseAttribCmd( FILE* aFile, char *aBuffer, int aBuffSize, char* &aText, int& aLineNum );
+    bool ParseAttribCmd( FILE* aFile, char* aBuffer, int aBuffSize, char*& aText, int& aLineNum );
 
     /**
      * Debug function: print using wxLogMessage le list of parameters
@@ -99,31 +99,22 @@ public:
     /**
      * Return true if the attribute is .FileFunction
      */
-    bool IsFileFunction()
-    {
-        return GetAttribute().IsSameAs( wxT(".FileFunction"), false );
-    }
+    bool IsFileFunction() { return GetAttribute().IsSameAs( wxT( ".FileFunction" ), false ); }
 
     /**
      * Return true if the attribute is .MD5
      */
-    bool IsFileMD5()
-    {
-        return GetAttribute().IsSameAs( wxT(".MD5"), false );
-    }
+    bool IsFileMD5() { return GetAttribute().IsSameAs( wxT( ".MD5" ), false ); }
 
     /**
      * Return true if the attribute is .Part
      */
-    bool IsFilePart()
-    {
-        return GetAttribute().IsSameAs( wxT(".Part"), false );
-    }
+    bool IsFilePart() { return GetAttribute().IsSameAs( wxT( ".Part" ), false ); }
 
 protected:
-    wxArrayString m_Prms;   ///< the list of parameters (after TF) in gbr file
-                            ///< the first one is the attribute name,
-                            ///< if starting by '.'
+    wxArrayString m_Prms; ///< the list of parameters (after TF) in gbr file
+                          ///< the first one is the attribute name,
+                          ///< if starting by '.'
 };
 
 /**
@@ -147,7 +138,7 @@ class X2_ATTRIBUTE_FILEFUNCTION : public X2_ATTRIBUTE
 public:
     X2_ATTRIBUTE_FILEFUNCTION( X2_ATTRIBUTE& aAttributeBase );
 
-    bool IsCopper();                    ///< return true if the filefunction type is "Copper"
+    bool IsCopper(); ///< return true if the filefunction type is "Copper"
 
     /**
      * @return true if the filefunction type is "Plated" or "NotPlated"
@@ -155,9 +146,9 @@ public:
      */
     bool IsDrillFile();
 
-    const wxString& GetFileType();      ///< the type of layer (Copper, Soldermask ... )
-    const wxString& GetBrdLayerId();    ///< the brd layer identifier: Ln, only for Copper type
-                                        ///< or Top, Bot for other types
+    const wxString& GetFileType();   ///< the type of layer (Copper, Soldermask ... )
+    const wxString& GetBrdLayerId(); ///< the brd layer identifier: Ln, only for Copper type
+                                     ///< or Top, Bot for other types
     /**
      * @return the brd layer pair identifier: n,m for drill files
      * (files with m_Prms.Item( 1 ) = "Plated" or "NotPlated")
@@ -176,24 +167,23 @@ public:
      */
     const wxString& GetRouteType();
 
-    const wxString& GetBrdLayerSide();  ///< the brd layer Pos: Top, Bot, Inr
-                                        ///< same as GetBrdLayerId() for non copper type
-    const wxString& GetLabel();         ///< the filefunction label, if any
+    const wxString& GetBrdLayerSide(); ///< the brd layer Pos: Top, Bot, Inr
+                                       ///< same as GetBrdLayerId() for non copper type
+    const wxString& GetLabel();        ///< the filefunction label, if any
 
-    int GetZOrder() { return m_z_order; }           ///< the Order of the board layer,
-                                                    ///< from front (Top) side to back (Bot) side
-    int GetZSubOrder() { return m_z_sub_order; }    ///< the Order of the bdr copper layer,
-                                                    ///< from front (Top) side to back (Bot) side
+    int GetZOrder() { return m_z_order; }        ///< the Order of the board layer,
+                                                 ///< from front (Top) side to back (Bot) side
+    int GetZSubOrder() { return m_z_sub_order; } ///< the Order of the bdr copper layer,
+                                                 ///< from front (Top) side to back (Bot) side
 
 private:
-
     /**
      * Initialize the z order priority of the current file, from its attributes
      */
     void set_Z_Order();
 
-    int m_z_order;              // the z order of the layer for a board
-    int m_z_sub_order;          // the z sub_order of the copper layer for a board
+    int m_z_order;     // the z order of the layer for a board
+    int m_z_sub_order; // the z sub_order of the copper layer for a board
 };
 
-#endif      // X2_GERBER_ATTRIBUTE_H
+#endif // X2_GERBER_ATTRIBUTE_H

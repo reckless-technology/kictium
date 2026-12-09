@@ -36,18 +36,18 @@
 #include <propkey.h>
 #include <propvarutil.h>
 #if defined( __MINGW32__ )
-    #include <shobjidl.h>
+#include <shobjidl.h>
 #else
-    #include <shobjidl_core.h>
+#include <shobjidl_core.h>
 #endif
 #include <winhttp.h>
 
 #include <softpub.h>
 
 #if defined( __MINGW32__ )
-    #include <shlobj.h>
+#include <shlobj.h>
 #else
-    #include <shlobj_core.h>
+#include <shlobj_core.h>
 #endif
 
 #include <wincrypt.h>
@@ -71,10 +71,10 @@ bool KIPLATFORM::ENV::MoveToTrash( const wxString& aPath, wxString& aError )
     SHFILEOPSTRUCT fileOp;
     ::ZeroMemory( &fileOp, sizeof( fileOp ) );
 
-    fileOp.hwnd   = nullptr; // Set to null since there is no progress dialog
-    fileOp.wFunc  = FO_DELETE;
-    fileOp.pFrom  = temp.c_str();
-    fileOp.pTo    = nullptr; // Set to to NULL since we aren't moving the file
+    fileOp.hwnd = nullptr; // Set to null since there is no progress dialog
+    fileOp.wFunc = FO_DELETE;
+    fileOp.pFrom = temp.c_str();
+    fileOp.pTo = nullptr; // Set to to NULL since we aren't moving the file
     fileOp.fFlags = FOF_ALLOWUNDO | FOF_NOERRORUI | FOF_NOCONFIRMATION | FOF_SILENT;
 
     int eVal = SHFileOperation( &fileOp );
@@ -98,7 +98,7 @@ bool KIPLATFORM::ENV::IsNetworkPath( const wxString& aPath )
 bool KIPLATFORM::ENV::IsRemovablePath( const wxString& aPath )
 {
     // A link on a USB drive may actually refer to a network share or an internal drive.
-    std::error_code error;
+    std::error_code       error;
     std::filesystem::path path = std::filesystem::canonical( aPath.ToStdWstring(), error );
 
     if( error || path.empty() )
@@ -116,7 +116,7 @@ wxString KIPLATFORM::ENV::GetDocumentsPath()
 {
     // If called by a python script in stand-alone (outside KiCad), wxStandardPaths::Get()
     // complains about not existing app. so use a dummy app
-    if( wxTheApp ==  nullptr )
+    if( wxTheApp == nullptr )
     {
         wxApp dummy;
         return wxStandardPaths::Get().GetDocumentsDir();
@@ -130,7 +130,7 @@ wxString KIPLATFORM::ENV::GetUserConfigPath()
 {
     // If called by a python script in stand-alone (outside KiCad), wxStandardPaths::Get()
     // complains about not existing app. so use a dummy app
-    if( wxTheApp ==  nullptr )
+    if( wxTheApp == nullptr )
     {
         wxApp dummy;
         return wxStandardPaths::Get().GetUserConfigDir();
@@ -144,7 +144,7 @@ wxString KIPLATFORM::ENV::GetUserDataPath()
 {
     // If called by a python script in stand-alone (outside KiCad), wxStandardPaths::Get()
     // complains about not existing app. so use a dummy app
-    if( wxTheApp ==  nullptr )
+    if( wxTheApp == nullptr )
     {
         wxApp dummy;
         return wxStandardPaths::Get().GetUserDataDir();
@@ -176,13 +176,13 @@ wxString KIPLATFORM::ENV::GetUserCachePath()
 
     // If called by a python script in stand-alone (outside KiCad), wxStandardPaths::Get()
     // complains about not existing app. so use a dummy app
-    if( wxTheApp ==  nullptr )
+    if( wxTheApp == nullptr )
     {
         wxApp dummy;
         wxStandardPaths::Get().UseAppInfo( wxStandardPaths::AppInfo_None );
 
         return wxStandardPaths::Get().GetUserLocalDataDir();
-   }
+    }
 
     wxStandardPaths::Get().UseAppInfo( wxStandardPaths::AppInfo_None );
 
@@ -229,9 +229,8 @@ bool KIPLATFORM::ENV::GetSystemProxyConfig( const wxString& aURL, PROXY_CONFIG& 
 
     if( autoProxyDetect )
     {
-        proxyResolveSession =
-                WinHttpOpen( NULL, WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY, WINHTTP_NO_PROXY_NAME,
-                             WINHTTP_NO_PROXY_BYPASS, WINHTTP_FLAG_ASYNC );
+        proxyResolveSession = WinHttpOpen( NULL, WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY, WINHTTP_NO_PROXY_NAME,
+                                           WINHTTP_NO_PROXY_BYPASS, WINHTTP_FLAG_ASYNC );
 
         if( proxyResolveSession )
         {
@@ -243,24 +242,23 @@ bool KIPLATFORM::ENV::GetSystemProxyConfig( const wxString& aURL, PROXY_CONFIG& 
             else
             {
                 autoProxyOptions.dwFlags = WINHTTP_AUTOPROXY_AUTO_DETECT;
-                autoProxyOptions.dwAutoDetectFlags =
-                        WINHTTP_AUTO_DETECT_TYPE_DHCP | WINHTTP_AUTO_DETECT_TYPE_DNS_A;
+                autoProxyOptions.dwAutoDetectFlags = WINHTTP_AUTO_DETECT_TYPE_DHCP | WINHTTP_AUTO_DETECT_TYPE_DNS_A;
             }
 
             // dont do auto logon at first, this allows windows to use an cache
             // per https://docs.microsoft.com/en-us/windows/win32/winhttp/autoproxy-cache
             autoProxyOptions.fAutoLogonIfChallenged = FALSE;
 
-            autoProxyDetect = WinHttpGetProxyForUrl( proxyResolveSession, aURL.c_str(),
-                                                     &autoProxyOptions, &autoProxyInfo );
+            autoProxyDetect =
+                    WinHttpGetProxyForUrl( proxyResolveSession, aURL.c_str(), &autoProxyOptions, &autoProxyInfo );
 
             if( !autoProxyDetect && GetLastError() == ERROR_WINHTTP_LOGIN_FAILURE )
             {
                 autoProxyOptions.fAutoLogonIfChallenged = TRUE;
 
                 // try again with auto login now
-                autoProxyDetect = WinHttpGetProxyForUrl( proxyResolveSession, aURL.c_str(),
-                                                         &autoProxyOptions, &autoProxyInfo );
+                autoProxyDetect =
+                        WinHttpGetProxyForUrl( proxyResolveSession, aURL.c_str(), &autoProxyOptions, &autoProxyInfo );
             }
 
             if( autoProxyDetect )

@@ -33,11 +33,10 @@ namespace KIFONT
 class GAL_API GLYPH
 {
 public:
-    virtual ~GLYPH()
-    {}
+    virtual ~GLYPH() {}
 
     virtual bool IsOutline() const { return false; }
-    virtual bool IsStroke() const  { return false; }
+    virtual bool IsStroke() const { return false; }
 
     virtual BOX2D BoundingBox() = 0;
 

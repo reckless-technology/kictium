@@ -22,7 +22,7 @@
 
 #include <math/vector2d.h>
 
-#include <gendrill_writer_base.h>      // for DRILL_PRECISION definition
+#include <gendrill_writer_base.h> // for DRILL_PRECISION definition
 #include <dialog_gendrill_base.h>
 #include <pcb_plot_params.h>
 
@@ -49,12 +49,12 @@ private:
     // event functions
     void onSelDrillUnitsSelected( wxCommandEvent& event ) override;
     void onSelZerosFmtSelected( wxCommandEvent& event ) override;
-	void onFileFormatSelection( wxCommandEvent& event ) override;
+    void onFileFormatSelection( wxCommandEvent& event ) override;
 
     // Called when closing the dialog: Update config.
     // This is not done in Dtor, because the dtor call is often delayed and the update
     // could happen too late for the caller.
-	void onCloseDlg( wxCloseEvent& event ) override
+    void onCloseDlg( wxCloseEvent& event ) override
     {
         updateConfig();
         event.Skip();

@@ -51,7 +51,7 @@ class FP_3DMODEL;
 wxDECLARE_EVENT( wxEVT_REFRESH_CUSTOM_COMMAND, wxCommandEvent );
 
 
-#define EDA_3D_CANVAS_ID (wxID_HIGHEST + 1321)
+#define EDA_3D_CANVAS_ID ( wxID_HIGHEST + 1321 )
 
 /**
  *  Implement a canvas based on a wxGLCanvas
@@ -68,8 +68,8 @@ public:
      * @param aCamera is the #CAMERA settings.
      * @param a3DCachePointer is a pointer to the 3D cache.
      */
-    EDA_3D_CANVAS( wxWindow* aParent, const wxGLAttributes& aGLAttribs, BOARD_ADAPTER& aSettings,
-                   CAMERA& aCamera, S3D_CACHE* a3DCachePointer );
+    EDA_3D_CANVAS( wxWindow* aParent, const wxGLAttributes& aGLAttribs, BOARD_ADAPTER& aSettings, CAMERA& aCamera,
+                   S3D_CACHE* a3DCachePointer );
 
     ~EDA_3D_CANVAS() override;
 
@@ -83,15 +83,9 @@ public:
      */
     void SetEventDispatcher( TOOL_DISPATCHER* aEventDispatcher );
 
-    void SetStatusBar( wxStatusBar* aStatusBar )
-    {
-        m_parentStatusBar = aStatusBar;
-    }
+    void SetStatusBar( wxStatusBar* aStatusBar ) { m_parentStatusBar = aStatusBar; }
 
-    void SetInfoBar( WX_INFOBAR* aInfoBar )
-    {
-        m_parentInfoBar = aInfoBar;
-    }
+    void SetInfoBar( WX_INFOBAR* aInfoBar ) { m_parentInfoBar = aInfoBar; }
 
     /**
      * Take over what a plain click on a footprint, or on empty space, does.
@@ -106,10 +100,7 @@ public:
     }
 
     /** Consume plain canvas clicks before the normal selection handler. */
-    void SetPickHandler( std::function<bool( const RAY& )> aHandler )
-    {
-        m_pickHandler = std::move( aHandler );
-    }
+    void SetPickHandler( std::function<bool( const RAY& )> aHandler ) { m_pickHandler = std::move( aHandler ); }
 
     /**
      * Report the mouse position while a pick handler is installed.
@@ -131,10 +122,7 @@ public:
         bool                 alwaysVisible = false; ///< Draw through whatever is in front of it.
     };
 
-    void SetOverlays( std::vector<OVERLAY> aOverlays )
-    {
-        m_overlays = std::move( aOverlays );
-    }
+    void SetOverlays( std::vector<OVERLAY> aOverlays ) { m_overlays = std::move( aOverlays ); }
 
     struct MODEL_HIT
     {
@@ -143,8 +131,8 @@ public:
     };
 
     /** Pick current mesh geometry; independent of the renderer's cached hit-test scene. */
-    std::optional<MODEL_HIT> PickModel( const RAY& aRay, const S3DMODEL& aGeometry,
-                                       const FP_3DMODEL& aModel, const FOOTPRINT& aFootprint ) const;
+    std::optional<MODEL_HIT> PickModel( const RAY& aRay, const S3DMODEL& aGeometry, const FP_3DMODEL& aModel,
+                                        const FOOTPRINT& aFootprint ) const;
 
     /** Project onto the footprint's seating plane and hit-test copper pads. */
     PAD* PickFootprintPad( const RAY& aRay, const FOOTPRINT& aFootprint ) const;
@@ -218,10 +206,10 @@ public:
      * @param aMultiplier one of the possible integer options: [1,2,3,4,5].
      */
     void SetMovingSpeedMultiplier( int aMultiplier ) { m_moving_speed_multiplier = aMultiplier; }
-    int GetMovingSpeedMultiplier() const { return m_moving_speed_multiplier; }
+    int  GetMovingSpeedMultiplier() const { return m_moving_speed_multiplier; }
 
     PROJECTION_TYPE GetProjectionMode() const { return m_camera.GetProjection(); };
-    void SetProjectionMode( PROJECTION_TYPE aMode ) { m_camera.SetProjection( aMode ); }
+    void            SetProjectionMode( PROJECTION_TYPE aMode ) { m_camera.SetProjection( aMode ); }
 
     /**
      * Notify that the render engine was changed.
@@ -266,10 +254,7 @@ public:
     /**
      * Get a value indicating whether to render the 3dmouse pivot.
      */
-    bool GetRender3dmousePivot()
-    {
-        return m_render3dmousePivot;
-    }
+    bool GetRender3dmousePivot() { return m_render3dmousePivot; }
 
 
     /**
@@ -277,10 +262,7 @@ public:
      *
      * @param aValue true will cause the pivot to be rendered on the next redraw.
      */
-    void SetRender3dmousePivot( bool aValue )
-    {
-        m_render3dmousePivot = aValue;
-    }
+    void SetRender3dmousePivot( bool aValue ) { m_render3dmousePivot = aValue; }
 
 
     /**
@@ -288,10 +270,7 @@ public:
      *
      *  @param aPos is the position of the 3dmouse rotation pivot
      */
-    void Set3dmousePivotPos( const SFVEC3F& aPos )
-    {
-        m_3dmousePivotPos = aPos;
-    }
+    void Set3dmousePivotPos( const SFVEC3F& aPos ) { m_3dmousePivotPos = aPos; }
 
     /**
      * The actual function to repaint the canvas.
@@ -396,9 +375,9 @@ private:
     std::function<void( const std::optional<RAY>& )> m_hoverHandler;
     std::vector<OVERLAY>                             m_overlays;
 
-    TOOL_DISPATCHER*       m_eventDispatcher = nullptr;
-    wxStatusBar*           m_parentStatusBar = nullptr;         // Parent statusbar to report progress
-    WX_INFOBAR*            m_parentInfoBar = nullptr;
+    TOOL_DISPATCHER* m_eventDispatcher = nullptr;
+    wxStatusBar*     m_parentStatusBar = nullptr; // Parent statusbar to report progress
+    WX_INFOBAR*      m_parentInfoBar = nullptr;
 
     std::unique_ptr<STATUSBAR_REPORTER> m_statusBarReporter;
     std::unique_ptr<INFOBAR_REPORTER>   m_infoBarReporter;
@@ -406,41 +385,41 @@ private:
     std::shared_ptr<SYNC_REPORTER> m_activityReporterSync;
     std::shared_ptr<SYNC_REPORTER> m_warningReporterSync;
 
-    wxGLContext*           m_glRC = nullptr;                    // Current OpenGL context
-    bool                   m_is_opengl_initialized = false;
-    bool                   m_is_opengl_version_supported = true;
+    wxGLContext* m_glRC = nullptr; // Current OpenGL context
+    bool         m_is_opengl_initialized = false;
+    bool         m_is_opengl_version_supported = true;
 
-    wxTimer                m_editing_timeout_timer;   // Expires after some time signaling that
-                                                      // the mouse / keyboard movements are over
-    wxTimer                m_redraw_trigger_timer;    // Used to schedule a redraw event
-    std::atomic_flag       m_is_currently_painting = ATOMIC_FLAG_INIT;   // Avoid drawing twice at the same time
+    wxTimer m_editing_timeout_timer;                             // Expires after some time signaling that
+                                                                 // the mouse / keyboard movements are over
+    wxTimer          m_redraw_trigger_timer;                     // Used to schedule a redraw event
+    std::atomic_flag m_is_currently_painting = ATOMIC_FLAG_INIT; // Avoid drawing twice at the same time
 
-    bool                   m_render_pivot = false;            // Render the pivot while camera moving
-    float                  m_camera_moving_speed = 1.0f;     // 1.0f will be 1:1
-    int64_t                m_strtime_camera_movement = 0; // Ticktime of camera movement start
-    bool                   m_animation_enabled = true;       // Camera animation enabled
-    int                    m_moving_speed_multiplier = 3; // Camera animation speed multiplier option
+    bool    m_render_pivot = false;        // Render the pivot while camera moving
+    float   m_camera_moving_speed = 1.0f;  // 1.0f will be 1:1
+    int64_t m_strtime_camera_movement = 0; // Ticktime of camera movement start
+    bool    m_animation_enabled = true;    // Camera animation enabled
+    int     m_moving_speed_multiplier = 3; // Camera animation speed multiplier option
 
-    BOARD_ADAPTER&         m_boardAdapter;            // Pre-computed 3D info and settings
+    BOARD_ADAPTER& m_boardAdapter; // Pre-computed 3D info and settings
 
     /// Non-owning pointer to the active renderer (one of the two below).
     RENDER_3D_BASE*                        m_3d_render = nullptr;
     std::unique_ptr<RENDER_3D_RAYTRACE_GL> m_3d_render_raytracing;
     std::unique_ptr<RENDER_3D_OPENGL>      m_3d_render_opengl;
 
-    bool                   m_opengl_supports_raytracing = true;
-    bool                   m_render_raytracing_was_requested = false;
+    bool m_opengl_supports_raytracing = true;
+    bool m_render_raytracing_was_requested = false;
 
-    ACCELERATOR_3D*        m_accelerator3DShapes = nullptr;    // used for mouse over searching
+    ACCELERATOR_3D* m_accelerator3DShapes = nullptr; // used for mouse over searching
 
-    BOARD_ITEM*            m_currentRollOverItem = nullptr;
+    BOARD_ITEM* m_currentRollOverItem = nullptr;
 
     bool    m_render3dmousePivot = false; // Render the 3dmouse pivot
     SFVEC3F m_3dmousePivotPos;            // The position of the 3dmouse pivot
 
     /// Used to track gesture events.
-    double   m_gestureLastZoomFactor = 1.0;
-    double   m_gestureLastAngle = 0.0;
+    double m_gestureLastZoomFactor = 1.0;
+    double m_gestureLastAngle = 0.0;
 
     /**
      *  Trace mask used to enable or disable the trace output of this class.

@@ -32,7 +32,8 @@
 #include "range.h"
 
 
-namespace PNS {
+namespace PNS
+{
 
 class NODE;
 class ROUTER;
@@ -49,14 +50,16 @@ class COST_ESTIMATOR
 {
 public:
     COST_ESTIMATOR() :
-        m_lengthCost( 0 ),
-        m_cornerCost( 0 )
-    {}
+            m_lengthCost( 0 ),
+            m_cornerCost( 0 )
+    {
+    }
 
     COST_ESTIMATOR( const COST_ESTIMATOR& aB ) :
-        m_lengthCost( aB.m_lengthCost ),
-        m_cornerCost( aB.m_cornerCost )
-    {}
+            m_lengthCost( aB.m_lengthCost ),
+            m_cornerCost( aB.m_cornerCost )
+    {
+    }
 
     ~COST_ESTIMATOR() {};
 
@@ -68,15 +71,14 @@ public:
     void Remove( const LINE& aLine );
     void Replace( const LINE& aOldLine, const LINE& aNewLine );
 
-    bool IsBetter( const COST_ESTIMATOR& aOther, double aLengthTolerance,
-                   double aCornerTollerace ) const;
+    bool IsBetter( const COST_ESTIMATOR& aOther, double aLengthTolerance, double aCornerTollerace ) const;
 
     double GetLengthCost() const { return m_lengthCost; }
     double GetCornerCost() const { return m_cornerCost; }
 
 private:
     double m_lengthCost;
-    int m_cornerCost;
+    int    m_cornerCost;
 };
 
 
@@ -96,28 +98,27 @@ class OPTIMIZER
 public:
     enum OptimizationEffort
     {
-        MERGE_SEGMENTS        = 0x01,   ///< Reduce corner cost iteratively
-        SMART_PADS            = 0x02,   ///< Reroute pad exits
-        MERGE_OBTUSE          = 0x04,   ///< Reduce corner cost by merging obtuse segments
-        FANOUT_CLEANUP        = 0x08,   ///< Simplify pad-pad and pad-via connections if possible
-        KEEP_TOPOLOGY         = 0x10,
-        PRESERVE_VERTEX       = 0x20,
+        MERGE_SEGMENTS = 0x01, ///< Reduce corner cost iteratively
+        SMART_PADS = 0x02,     ///< Reroute pad exits
+        MERGE_OBTUSE = 0x04,   ///< Reduce corner cost by merging obtuse segments
+        FANOUT_CLEANUP = 0x08, ///< Simplify pad-pad and pad-via connections if possible
+        KEEP_TOPOLOGY = 0x10,
+        PRESERVE_VERTEX = 0x20,
         RESTRICT_VERTEX_RANGE = 0x40,
-        MERGE_COLINEAR        = 0x80,    ///< Merge co-linear segments
-        RESTRICT_AREA         = 0x100,
-        LIMIT_CORNER_COUNT    = 0x200,  ///< Do not attempt to optimize if the resulting line's
-                                        ///< corner count is outside the predefined range
-        REQUIRE_OBTUSE_ANGLES = 0x400,  ///< Try to prevent 90-degree or acute corners in a drag
-        DP_PAD_EXITS          = 0x800,  ///< fit coupled gateways for pad/via diff pair connections
-        PRESERVE_SEGMENTS     = 0x1000, ///< do not remove segments from a restricted set
+        MERGE_COLINEAR = 0x80, ///< Merge co-linear segments
+        RESTRICT_AREA = 0x100,
+        LIMIT_CORNER_COUNT = 0x200,    ///< Do not attempt to optimize if the resulting line's
+                                       ///< corner count is outside the predefined range
+        REQUIRE_OBTUSE_ANGLES = 0x400, ///< Try to prevent 90-degree or acute corners in a drag
+        DP_PAD_EXITS = 0x800,          ///< fit coupled gateways for pad/via diff pair connections
+        PRESERVE_SEGMENTS = 0x1000,    ///< do not remove segments from a restricted set
     };
 
     OPTIMIZER( NODE* aWorld );
     ~OPTIMIZER();
 
     /// A quick shortcut to optimize a line without creating and setting up an optimizer.
-    static bool Optimize( LINE* aLine, int aEffortLevel, NODE* aWorld,
-                          const VECTOR2I& aV = VECTOR2I(0, 0) );
+    static bool Optimize( LINE* aLine, int aEffortLevel, NODE* aWorld, const VECTOR2I& aV = VECTOR2I( 0, 0 ) );
 
     bool Optimize( const LINE* aLine, LINE* aResult = nullptr, LINE* aRoot = nullptr );
     bool Optimize( DIFF_PAIR* aPair );
@@ -127,15 +128,9 @@ public:
     void CacheRemove( ITEM* aItem );
     void ClearCache( bool aStaticOnly = false );
 
-    void SetCollisionMask( int aMask )
-    {
-        m_collisionKindMask = aMask;
-    }
+    void SetCollisionMask( int aMask ) { m_collisionKindMask = aMask; }
 
-    void SetEffortLevel( int aEffort )
-    {
-        m_effortLevel = aEffort;
-    }
+    void SetEffortLevel( int aEffort ) { m_effortLevel = aEffort; }
 
     void SetPreserveSegments( const std::vector<SEG>& aSegs )
     {
@@ -172,22 +167,22 @@ private:
 
     struct CACHED_ITEM
     {
-        int m_hits;
+        int  m_hits;
         bool m_isStatic;
     };
 
 
-    void addConstraint ( OPT_CONSTRAINT *aConstraint );
+    void addConstraint( OPT_CONSTRAINT* aConstraint );
     bool mergeObtuse( LINE* aLine );
     bool mergeFull( LINE* aLine );
     bool mergeColinear( LINE* aLine );
     bool runSmartPads( LINE* aLine );
     bool mergeStep( LINE* aLine, SHAPE_LINE_CHAIN& aCurrentLine, int step );
-    bool fanoutCleanup( LINE * aLine );
+    bool fanoutCleanup( LINE* aLine );
     bool dragFixCorners( LINE* aLine );
     bool dragFixCorner( LINE* aLine, int aVIdx );
-    bool mergeDpSegments( DIFF_PAIR *aPair );
-    bool mergeDpStep( DIFF_PAIR *aPair, bool aTryP, int step );
+    bool mergeDpSegments( DIFF_PAIR* aPair );
+    bool mergeDpStep( DIFF_PAIR* aPair, bool aTryP, int step );
 
     bool checkColliding( ITEM* aItem, bool aUpdateCache = true );
     bool checkColliding( LINE* aLine, const SHAPE_LINE_CHAIN& aOptPath );
@@ -195,9 +190,8 @@ private:
     void cacheAdd( ITEM* aItem, bool aIsStatic );
     void removeCachedSegments( LINE* aLine, int aStartVertex = 0, int aEndVertex = -1 );
 
-    bool checkConstraints(  int aVertex1, int aVertex2, LINE* aOriginLine,
-                            const SHAPE_LINE_CHAIN& aCurrentPath,
-                            const SHAPE_LINE_CHAIN& aReplacement );
+    bool checkConstraints( int aVertex1, int aVertex2, LINE* aOriginLine, const SHAPE_LINE_CHAIN& aCurrentPath,
+                           const SHAPE_LINE_CHAIN& aReplacement );
 
     BREAKOUT_LIST circleBreakouts( int aWidth, const SHAPE* aShape, bool aPermitDiagonal ) const;
     BREAKOUT_LIST rectBreakouts( int aWidth, const SHAPE* aShape, bool aPermitDiagonal ) const;
@@ -213,9 +207,9 @@ private:
     std::vector<OPT_CONSTRAINT*>           m_constraints;
     std::unordered_map<ITEM*, CACHED_ITEM> m_cacheTags;
 
-    NODE*               m_world;
-    int                 m_collisionKindMask;
-    int                 m_effortLevel;
+    NODE* m_world;
+    int   m_collisionKindMask;
+    int   m_effortLevel;
 
     VECTOR2I            m_preservedVertex;
     std::vector<SEG>    m_preservedSegments;
@@ -229,20 +223,17 @@ class OPT_CONSTRAINT
 {
 public:
     OPT_CONSTRAINT( NODE* aWorld ) :
-        m_world( aWorld )
+            m_world( aWorld )
     {
         m_priority = 0;
     };
 
-    virtual ~OPT_CONSTRAINT()
-    {
-    };
+    virtual ~OPT_CONSTRAINT() {};
 
-    virtual bool Check( int aVertex1, int aVertex2, const LINE* aOriginLine,
-                        const SHAPE_LINE_CHAIN& aCurrentPath,
+    virtual bool Check( int aVertex1, int aVertex2, const LINE* aOriginLine, const SHAPE_LINE_CHAIN& aCurrentPath,
                         const SHAPE_LINE_CHAIN& aReplacement ) = 0;
 
-    int GetPriority() const { return m_priority; }
+    int  GetPriority() const { return m_priority; }
     void SetPriority( int aPriority ) { m_priority = aPriority; }
 
 protected:
@@ -250,22 +241,20 @@ protected:
     int   m_priority;
 };
 
-class ANGLE_CONSTRAINT_45: public OPT_CONSTRAINT
+class ANGLE_CONSTRAINT_45 : public OPT_CONSTRAINT
 {
 public:
     ANGLE_CONSTRAINT_45( NODE* aWorld, int aEntryDirectionMask = -1, int aExitDirectionMask = -1 ) :
-        OPT_CONSTRAINT( aWorld ),
-        m_entryDirectionMask( aEntryDirectionMask ),
-        m_exitDirectionMask( aExitDirectionMask )
-        {
-
-        }
+            OPT_CONSTRAINT( aWorld ),
+            m_entryDirectionMask( aEntryDirectionMask ),
+            m_exitDirectionMask( aExitDirectionMask )
+    {
+    }
 
     virtual ~ANGLE_CONSTRAINT_45() {};
 
-    virtual bool Check ( int aVertex1, int aVertex2, const LINE* aOriginLine,
-                         const SHAPE_LINE_CHAIN& aCurrentPath,
-                         const SHAPE_LINE_CHAIN& aReplacement ) override;
+    virtual bool Check( int aVertex1, int aVertex2, const LINE* aOriginLine, const SHAPE_LINE_CHAIN& aCurrentPath,
+                        const SHAPE_LINE_CHAIN& aReplacement ) override;
 
 private:
     int m_entryDirectionMask;
@@ -275,14 +264,11 @@ private:
 class AREA_CONSTRAINT : public OPT_CONSTRAINT
 {
 public:
-    AREA_CONSTRAINT( NODE* aWorld, const  BOX2I& aAllowedArea, bool aAllowedAreaStrict [[maybe_unused]] ) :
-        OPT_CONSTRAINT( aWorld ),
-        m_allowedArea ( aAllowedArea )
-    {
-    };
+    AREA_CONSTRAINT( NODE* aWorld, const BOX2I& aAllowedArea, bool aAllowedAreaStrict [[maybe_unused]] ) :
+            OPT_CONSTRAINT( aWorld ),
+            m_allowedArea( aAllowedArea ) {};
 
-    bool Check( int aVertex1, int aVertex2, const LINE* aOriginLine,
-                const SHAPE_LINE_CHAIN& aCurrentPath,
+    bool Check( int aVertex1, int aVertex2, const LINE* aOriginLine, const SHAPE_LINE_CHAIN& aCurrentPath,
                 const SHAPE_LINE_CHAIN& aReplacement ) override;
 
 private:
@@ -290,69 +276,59 @@ private:
 };
 
 
-class KEEP_TOPOLOGY_CONSTRAINT: public OPT_CONSTRAINT
+class KEEP_TOPOLOGY_CONSTRAINT : public OPT_CONSTRAINT
 {
 public:
     KEEP_TOPOLOGY_CONSTRAINT( NODE* aWorld ) :
-        OPT_CONSTRAINT( aWorld )
-    {
-    };
+            OPT_CONSTRAINT( aWorld ) {};
 
-    bool Check( int aVertex1, int aVertex2, const LINE* aOriginLine,
-                const SHAPE_LINE_CHAIN& aCurrentPath,
+    bool Check( int aVertex1, int aVertex2, const LINE* aOriginLine, const SHAPE_LINE_CHAIN& aCurrentPath,
                 const SHAPE_LINE_CHAIN& aReplacement ) override;
 };
 
 
-class PRESERVE_VERTEX_CONSTRAINT: public OPT_CONSTRAINT
+class PRESERVE_VERTEX_CONSTRAINT : public OPT_CONSTRAINT
 {
 public:
     PRESERVE_VERTEX_CONSTRAINT( NODE* aWorld, const VECTOR2I& aV ) :
-        OPT_CONSTRAINT( aWorld ),
-        m_v( aV )
-    {
-    };
+            OPT_CONSTRAINT( aWorld ),
+            m_v( aV ) {};
 
-    bool Check( int aVertex1, int aVertex2, const LINE* aOriginLine,
-                const SHAPE_LINE_CHAIN& aCurrentPath,
+    bool Check( int aVertex1, int aVertex2, const LINE* aOriginLine, const SHAPE_LINE_CHAIN& aCurrentPath,
                 const SHAPE_LINE_CHAIN& aReplacement ) override;
+
 private:
     VECTOR2I m_v;
 };
 
 
-class PRESERVE_SEGMENTS_CONSTRAINT: public OPT_CONSTRAINT
+class PRESERVE_SEGMENTS_CONSTRAINT : public OPT_CONSTRAINT
 {
 public:
     PRESERVE_SEGMENTS_CONSTRAINT( NODE* aWorld, const std::vector<SEG>& aSegs ) :
-        OPT_CONSTRAINT( aWorld ),
-        m_segs( aSegs )
-    {
-    };
+            OPT_CONSTRAINT( aWorld ),
+            m_segs( aSegs ) {};
 
-    bool Check( int aVertex1, int aVertex2, const LINE* aOriginLine,
-                const SHAPE_LINE_CHAIN& aCurrentPath,
+    bool Check( int aVertex1, int aVertex2, const LINE* aOriginLine, const SHAPE_LINE_CHAIN& aCurrentPath,
                 const SHAPE_LINE_CHAIN& aReplacement ) override;
+
 private:
     std::vector<SEG> m_segs;
 };
 
 
-class RESTRICT_VERTEX_RANGE_CONSTRAINT: public OPT_CONSTRAINT
+class RESTRICT_VERTEX_RANGE_CONSTRAINT : public OPT_CONSTRAINT
 {
 public:
     RESTRICT_VERTEX_RANGE_CONSTRAINT( NODE* aWorld, int aStart [[maybe_unused]], int aEnd [[maybe_unused]] ) :
-        OPT_CONSTRAINT( aWorld )
-    {
-    };
+            OPT_CONSTRAINT( aWorld ) {};
 
-    virtual bool Check( int aVertex1, int aVertex2, const LINE* aOriginLine,
-                        const SHAPE_LINE_CHAIN& aCurrentPath,
+    virtual bool Check( int aVertex1, int aVertex2, const LINE* aOriginLine, const SHAPE_LINE_CHAIN& aCurrentPath,
                         const SHAPE_LINE_CHAIN& aReplacement ) override;
 };
 
 
-class CORNER_COUNT_LIMIT_CONSTRAINT: public OPT_CONSTRAINT
+class CORNER_COUNT_LIMIT_CONSTRAINT : public OPT_CONSTRAINT
 {
 public:
     CORNER_COUNT_LIMIT_CONSTRAINT( NODE* aWorld, int aMinCorners [[maybe_unused]], int aMaxCorners [[maybe_unused]],
@@ -371,17 +347,15 @@ class OBTUSE_ONLY_CONSTRAINT : public OPT_CONSTRAINT
 {
 public:
     OBTUSE_ONLY_CONSTRAINT( NODE* aWorld ) :
-        OPT_CONSTRAINT( aWorld )
+            OPT_CONSTRAINT( aWorld )
     {
     }
 
-    bool Check( int aVertex1, int aVertex2, const LINE* aOriginLine,
-                const SHAPE_LINE_CHAIN& aCurrentPath,
+    bool Check( int aVertex1, int aVertex2, const LINE* aOriginLine, const SHAPE_LINE_CHAIN& aCurrentPath,
                 const SHAPE_LINE_CHAIN& aReplacement ) override;
 };
 
 
-
-};
+}; // namespace PNS
 
 #endif // __PNS_OPTIMIZER_H

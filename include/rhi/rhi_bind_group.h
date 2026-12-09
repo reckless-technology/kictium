@@ -39,17 +39,16 @@ enum class RHI_BINDING_TYPE
 /** Bit flags for the shader stages that see a binding. */
 enum class RHI_SHADER_STAGE : uint32_t
 {
-    NONE     = 0,
-    VERTEX   = 1u << 0,
+    NONE = 0,
+    VERTEX = 1u << 0,
     FRAGMENT = 1u << 1,
-    COMPUTE  = 1u << 2,
-    ALL      = ( 1u << 0 ) | ( 1u << 1 )  /**< Graphics stages only, compute is opted into explicitly */
+    COMPUTE = 1u << 2,
+    ALL = ( 1u << 0 ) | ( 1u << 1 ) /**< Graphics stages only, compute is opted into explicitly */
 };
 
 inline RHI_SHADER_STAGE operator&( RHI_SHADER_STAGE a, RHI_SHADER_STAGE b )
 {
-    return static_cast<RHI_SHADER_STAGE>( static_cast<uint32_t>( a )
-                                          & static_cast<uint32_t>( b ) );
+    return static_cast<RHI_SHADER_STAGE>( static_cast<uint32_t>( a ) & static_cast<uint32_t>( b ) );
 }
 
 inline bool operator!( RHI_SHADER_STAGE a )
@@ -63,9 +62,9 @@ inline bool operator!( RHI_SHADER_STAGE a )
  */
 enum class RHI_BIND_FREQUENCY
 {
-    PER_FRAME  = 0,
-    PER_PASS   = 1,
-    PER_DRAW   = 3
+    PER_FRAME = 0,
+    PER_PASS = 1,
+    PER_DRAW = 3
 };
 
 /**
@@ -77,15 +76,15 @@ constexpr uint32_t RHI_UBO_BINDING = 1;
 
 struct RHI_BINDING_ENTRY
 {
-    uint32_t          binding = 0;
-    RHI_BINDING_TYPE  type    = RHI_BINDING_TYPE::UNIFORM_BUFFER;
-    RHI_SHADER_STAGE  stages  = RHI_SHADER_STAGE::ALL;
+    uint32_t         binding = 0;
+    RHI_BINDING_TYPE type = RHI_BINDING_TYPE::UNIFORM_BUFFER;
+    RHI_SHADER_STAGE stages = RHI_SHADER_STAGE::ALL;
 };
 
 struct RHI_BIND_GROUP_LAYOUT_DESC
 {
-    RHI_BIND_FREQUENCY                frequency = RHI_BIND_FREQUENCY::PER_FRAME;
-    std::vector<RHI_BINDING_ENTRY>    entries;
+    RHI_BIND_FREQUENCY             frequency = RHI_BIND_FREQUENCY::PER_FRAME;
+    std::vector<RHI_BINDING_ENTRY> entries;
 
     /**
      * @return false if a binding index repeats, an entry has no stages or the frequency is not a
@@ -112,15 +111,15 @@ struct RHI_BIND_GROUP_LAYOUT_DESC
  */
 struct RHI_BIND_GROUP_RESOURCE
 {
-    uint32_t          binding       = 0;
+    uint32_t          binding = 0;
     RHI_BufferHandle  bufferHandle;
     RHI_TextureHandle textureHandle;
-    uint32_t          offset        = 0;
-    uint32_t          size          = 0;
+    uint32_t          offset = 0;
+    uint32_t          size = 0;
 };
 
 struct RHI_BIND_GROUP_DESC
 {
-    RHI_BindGroupLayoutHandle               layout;
-    std::vector<RHI_BIND_GROUP_RESOURCE>    entries;
+    RHI_BindGroupLayoutHandle            layout;
+    std::vector<RHI_BIND_GROUP_RESOURCE> entries;
 };

@@ -29,13 +29,13 @@ class KICOMMON_API JOB_PCB_DOWNGRADE : public JOB
 public:
     JOB_PCB_DOWNGRADE();
 
-    wxString m_filename;   ///< Input board file (may be empty to downgrade only libraries)
-    wxString m_outputFile; ///< Where to write the downgraded copy
-    wxString m_target;     ///< Target release name, e.g. "KiCad 10.0". Empty means the newest.
-    wxString m_libraryDir; ///< If set, downgrade every .kicad_mod footprint under this folder too
-    wxString m_variant;    ///< Flatten this variant into the export. Empty means the base design.
-    bool     m_force;      ///< Export even when features must be dropped or approximated
-    bool     m_dryRun;     ///< Only classify and fill m_report, do not write anything
+    wxString m_filename;                 ///< Input board file (may be empty to downgrade only libraries)
+    wxString m_outputFile;               ///< Where to write the downgraded copy
+    wxString m_target;                   ///< Target release name, e.g. "KiCad 10.0". Empty means the newest.
+    wxString m_libraryDir;               ///< If set, downgrade every .kicad_mod footprint under this folder too
+    wxString m_variant;                  ///< Flatten this variant into the export. Empty means the base design.
+    bool     m_force;                    ///< Export even when features must be dropped or approximated
+    bool     m_dryRun;                   ///< Only classify and fill m_report, do not write anything
     bool     m_dropInsteadOfApproximate; ///< Omit features that would otherwise be approximated
     bool     m_inPlace;                  ///< Internal project export operating only on its prepared copy
 

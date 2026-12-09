@@ -72,27 +72,21 @@ public:
     ZONE( BOARD_ITEM_CONTAINER* parent );
 
     ZONE( const ZONE& aZone );
-    ZONE& operator=( const ZONE &aOther );
+    ZONE& operator=( const ZONE& aOther );
 
     ~ZONE();
 
     void CopyFrom( const BOARD_ITEM* aOther ) override;
 
-    static inline bool ClassOf( const EDA_ITEM* aItem )
-    {
-        return aItem && aItem->Type() == PCB_ZONE_T;
-    }
+    static inline bool ClassOf( const EDA_ITEM* aItem ) { return aItem && aItem->Type() == PCB_ZONE_T; }
 
-    void Serialize( google::protobuf::Any &aContainer ) const override;
-    bool Deserialize( const google::protobuf::Any &aContainer ) override;
+    void Serialize( google::protobuf::Any& aContainer ) const override;
+    bool Deserialize( const google::protobuf::Any& aContainer ) override;
 
     /**
      * Not all ZONEs are *really* BOARD_CONNECTED_ITEMs....
      */
-    bool IsConnected() const override
-    {
-        return !GetIsRuleArea();
-    }
+    bool IsConnected() const override { return !GetIsRuleArea(); }
 
     /**
      * Copy aZone data to me
@@ -125,7 +119,7 @@ public:
 
     bool SameNet( const ZONE* aOther ) const;
 
-    void GetMsgPanelInfo( EDA_DRAW_FRAME* aFrame, std::vector<MSG_PANEL_ITEM>& aList ) override;
+    void     GetMsgPanelInfo( EDA_DRAW_FRAME* aFrame, std::vector<MSG_PANEL_ITEM>& aList ) override;
     wxString GetFriendlyName() const override;
 
     void SetLayerSet( const LSET& aLayerSet ) override;
@@ -143,22 +137,16 @@ public:
      */
     void SetLayerSetAndRemoveUnusedFills( const LSET& aLayerSet );
 
-    ZONE_LAYER_PROPERTIES& LayerProperties( PCB_LAYER_ID aLayer )
-    {
-        return m_layerProperties[aLayer];
-    }
+    ZONE_LAYER_PROPERTIES& LayerProperties( PCB_LAYER_ID aLayer ) { return m_layerProperties[aLayer]; }
 
     std::map<PCB_LAYER_ID, ZONE_LAYER_PROPERTIES>& LayerProperties() { return m_layerProperties; }
 
-    const std::map<PCB_LAYER_ID, ZONE_LAYER_PROPERTIES>& LayerProperties() const
-    {
-        return m_layerProperties;
-    }
+    const std::map<PCB_LAYER_ID, ZONE_LAYER_PROPERTIES>& LayerProperties() const { return m_layerProperties; }
 
     void SetLayerProperties( const std::map<PCB_LAYER_ID, ZONE_LAYER_PROPERTIES>& aOther );
 
     const wxString& GetZoneName() const { return m_zoneName; }
-    void SetZoneName( const wxString& aName ) { m_zoneName = aName; }
+    void            SetZoneName( const wxString& aName ) { m_zoneName = aName; }
 
     bool Matches( const EDA_SEARCH_DATA& aSearchData, void* aAuxData [[maybe_unused]] ) const override
     {
@@ -276,20 +264,14 @@ public:
      *
      * @return the filled area
      */
-    double GetFilledArea()
-    {
-        return m_area;
-    }
+    double GetFilledArea() { return m_area; }
 
     /**
      * This area is cached from the most recent call to CalculateOutlineArea().
      *
      * @return the outline area
      */
-    double GetOutlineArea()
-    {
-        return m_outlinearea;
-    }
+    double GetOutlineArea() { return m_outlinearea; }
 
     int GetFillFlag( PCB_LAYER_ID aLayer )
     {
@@ -318,40 +300,40 @@ public:
     void SetShelved( bool aIsShelved );
 
     std::vector<PROPERTY_BASE*> GetDynamicProperties() const override;
-    void SetNeedRefill( bool aNeedRefill ) { m_needRefill = aNeedRefill; }
+    void                        SetNeedRefill( bool aNeedRefill ) { m_needRefill = aNeedRefill; }
 
     ZONE_CONNECTION GetPadConnection() const { return m_PadConnection; }
-    void SetPadConnection( ZONE_CONNECTION aPadConnection ) { m_PadConnection = aPadConnection; }
+    void            SetPadConnection( ZONE_CONNECTION aPadConnection ) { m_PadConnection = aPadConnection; }
 
-    int GetMinThickness() const { return m_ZoneMinThickness; }
+    int  GetMinThickness() const { return m_ZoneMinThickness; }
     void SetMinThickness( int aMinThickness )
     {
-        m_ZoneMinThickness            = aMinThickness;
-        m_hatchThickness              = std::max( m_hatchThickness, aMinThickness );
-        m_hatchGap                    = std::max( m_hatchGap, aMinThickness );
+        m_ZoneMinThickness = aMinThickness;
+        m_hatchThickness = std::max( m_hatchThickness, aMinThickness );
+        m_hatchGap = std::max( m_hatchGap, aMinThickness );
         m_thievingSettings.line_width = std::max( m_thievingSettings.line_width, aMinThickness );
         SetNeedRefill( true );
     }
 
-    int GetHatchThickness() const { return m_hatchThickness; }
+    int  GetHatchThickness() const { return m_hatchThickness; }
     void SetHatchThickness( int aThickness ) { m_hatchThickness = aThickness; }
 
-    int GetHatchGap() const { return m_hatchGap; }
+    int  GetHatchGap() const { return m_hatchGap; }
     void SetHatchGap( int aStep ) { m_hatchGap = aStep; }
 
     EDA_ANGLE GetHatchOrientation() const { return m_hatchOrientation.GetAngle(); }
     void      SetHatchOrientation( const EDA_ANGLE& aStep ) { m_hatchOrientation = aStep; }
 
-    int GetHatchSmoothingLevel() const { return m_hatchSmoothingLevel; }
+    int  GetHatchSmoothingLevel() const { return m_hatchSmoothingLevel; }
     void SetHatchSmoothingLevel( int aLevel ) { m_hatchSmoothingLevel = aLevel; }
 
     double GetHatchSmoothingValue() const { return m_hatchSmoothingValue; }
-    void SetHatchSmoothingValue( double aValue ) { m_hatchSmoothingValue = aValue; }
+    void   SetHatchSmoothingValue( double aValue ) { m_hatchSmoothingValue = aValue; }
 
     double GetHatchHoleMinArea() const { return m_hatchHoleMinArea; }
-    void SetHatchHoleMinArea( double aPct ) { m_hatchHoleMinArea = aPct; }
+    void   SetHatchHoleMinArea( double aPct ) { m_hatchHoleMinArea = aPct; }
 
-    int GetHatchBorderAlgorithm() const { return m_hatchBorderAlgorithm; }
+    int  GetHatchBorderAlgorithm() const { return m_hatchBorderAlgorithm; }
     void SetHatchBorderAlgorithm( int aAlgo ) { m_hatchBorderAlgorithm = aAlgo; }
 
     /**
@@ -360,7 +342,7 @@ public:
     bool IsCopperThieving() const { return m_fillMode == ZONE_FILL_MODE::COPPER_THIEVING; }
 
     const THIEVING_SETTINGS& GetThievingSettings() const { return m_thievingSettings; }
-    void SetThievingSettings( const THIEVING_SETTINGS& aSettings )
+    void                     SetThievingSettings( const THIEVING_SETTINGS& aSettings )
     {
         if( m_thievingSettings != aSettings )
             SetNeedRefill( true );
@@ -369,7 +351,7 @@ public:
     }
 
     THIEVING_PATTERN GetThievingPattern() const { return m_thievingSettings.pattern; }
-    void SetThievingPattern( THIEVING_PATTERN aPattern )
+    void             SetThievingPattern( THIEVING_PATTERN aPattern )
     {
         if( m_thievingSettings.pattern != aPattern )
             SetNeedRefill( true );
@@ -377,7 +359,7 @@ public:
         m_thievingSettings.pattern = aPattern;
     }
 
-    int GetThievingElementSize() const { return m_thievingSettings.element_size; }
+    int  GetThievingElementSize() const { return m_thievingSettings.element_size; }
     void SetThievingElementSize( int aSize )
     {
         if( m_thievingSettings.element_size != aSize )
@@ -386,7 +368,7 @@ public:
         m_thievingSettings.element_size = aSize;
     }
 
-    int GetThievingGap() const { return m_thievingSettings.gap; }
+    int  GetThievingGap() const { return m_thievingSettings.gap; }
     void SetThievingGap( int aGap )
     {
         if( m_thievingSettings.gap != aGap )
@@ -395,7 +377,7 @@ public:
         m_thievingSettings.gap = aGap;
     }
 
-    int GetThievingLineWidth() const { return m_thievingSettings.line_width; }
+    int  GetThievingLineWidth() const { return m_thievingSettings.line_width; }
     void SetThievingLineWidth( int aWidth )
     {
         if( m_thievingSettings.line_width != aWidth )
@@ -426,10 +408,10 @@ public:
     }
 
     ///
-    int GetLocalFlags() const { return m_localFlgs; }
+    int  GetLocalFlags() const { return m_localFlgs; }
     void SetLocalFlags( int aFlags ) { m_localFlgs = aFlags; }
 
-    SHAPE_POLY_SET* Outline() { return m_Poly; }
+    SHAPE_POLY_SET*       Outline() { return m_Poly; }
     const SHAPE_POLY_SET* Outline() const { return m_Poly; }
 
     void SetOutline( SHAPE_POLY_SET* aOutline ) { m_Poly = aOutline; }
@@ -439,8 +421,8 @@ public:
     SHAPE_POLY_SET GetBoardOutline() const;
 
     // @copydoc BOARD_ITEM::GetEffectiveShape
-    std::shared_ptr<SHAPE> GetEffectiveShape( PCB_LAYER_ID aLayer = UNDEFINED_LAYER,
-                                              FLASHING aFlash = FLASHING::DEFAULT,
+    std::shared_ptr<SHAPE> GetEffectiveShape( PCB_LAYER_ID     aLayer = UNDEFINED_LAYER,
+                                              FLASHING         aFlash = FLASHING::DEFAULT,
                                               DRC_CONSTRAINT_T aUsage = NULL_CONSTRAINT ) const override;
 
     /**
@@ -505,8 +487,8 @@ public:
      * @param aErrorLoc
      * @param aBoardOutline is the board outline (if a valid one exists; nullptr otherwise)
      */
-    void TransformSmoothedOutlineToPolygon( SHAPE_POLY_SET& aBuffer, PCB_LAYER_ID aLayer, int aClearance,
-                                            int aError, ERROR_LOC aErrorLoc, SHAPE_POLY_SET* aBoardOutline ) const;
+    void TransformSmoothedOutlineToPolygon( SHAPE_POLY_SET& aBuffer, PCB_LAYER_ID aLayer, int aClearance, int aError,
+                                            ERROR_LOC aErrorLoc, SHAPE_POLY_SET* aBoardOutline ) const;
 
     double GetCoverageArea( int aTextMargin ) const override;
 
@@ -523,8 +505,8 @@ public:
      * @param ignoreLineWidth is used for edge cut items where the line width is only for
      *                        visualization
      */
-    void TransformShapeToPolygon( SHAPE_POLY_SET& aBuffer, PCB_LAYER_ID aLayer, int aClearance,
-                                  int aError, ERROR_LOC aErrorLoc, bool ignoreLineWidth = false ) const override;
+    void TransformShapeToPolygon( SHAPE_POLY_SET& aBuffer, PCB_LAYER_ID aLayer, int aClearance, int aError,
+                                  ERROR_LOC aErrorLoc, bool ignoreLineWidth = false ) const override;
 
     /**
      * Test if the given VECTOR2I is near a corner.
@@ -619,53 +601,35 @@ public:
     /**
      * @return the class name.
      */
-    wxString GetClass() const override
-    {
-        return wxT( "ZONE" );
-    }
+    wxString GetClass() const override { return wxT( "ZONE" ); }
 
     /**
      * Access to m_Poly parameters
      */
-    int GetNumCorners( void ) const
-    {
-        return m_Poly->TotalVertices();
-    }
+    int GetNumCorners( void ) const { return m_Poly->TotalVertices(); }
 
     /**
      * Return an iterator to visit all points of the zone's main outline without holes.
      *
      * @return an iterator to visit the zone vertices without holes.
      */
-    SHAPE_POLY_SET::ITERATOR Iterate()
-    {
-        return m_Poly->Iterate();
-    }
+    SHAPE_POLY_SET::ITERATOR Iterate() { return m_Poly->Iterate(); }
 
     /**
      * Return an iterator to visit all points of the zone's main outline with holes.
      *
      * @return an iterator to visit the zone vertices with holes.
      */
-    SHAPE_POLY_SET::ITERATOR IterateWithHoles()
-    {
-        return m_Poly->IterateWithHoles();
-    }
+    SHAPE_POLY_SET::ITERATOR IterateWithHoles() { return m_Poly->IterateWithHoles(); }
 
     /**
      * Return an iterator to visit all points of the zone's main outline with holes.
      *
      * @return an iterator to visit the zone vertices with holes.
      */
-    SHAPE_POLY_SET::CONST_ITERATOR CIterateWithHoles() const
-    {
-        return m_Poly->CIterateWithHoles();
-    }
+    SHAPE_POLY_SET::CONST_ITERATOR CIterateWithHoles() const { return m_Poly->CIterateWithHoles(); }
 
-    void RemoveAllContours( void )
-    {
-        m_Poly->RemoveAllContours();
-    }
+    void RemoveAllContours( void ) { m_Poly->RemoveAllContours(); }
 
     const VECTOR2I& GetCornerPosition( int aCornerIndex ) const
     {
@@ -681,10 +645,7 @@ public:
     /**
      * Create a new hole on the zone; i.e., a new contour on the zone's outline.
      */
-    void NewHole()
-    {
-        m_Poly->NewHole();
-    }
+    void NewHole() { m_Poly->NewHole(); }
 
     /**
      * Add a new corner to the zone outline (to the main outline or a hole)
@@ -698,7 +659,7 @@ public:
     bool AppendCorner( const VECTOR2I& aPosition, int aHoleIdx, bool aAllowDuplication = false );
 
     ZONE_BORDER_DISPLAY_STYLE GetHatchStyle() const { return m_borderStyle; }
-    void SetHatchStyle( ZONE_BORDER_DISPLAY_STYLE aStyle ) { m_borderStyle = aStyle; }
+    void                      SetHatchStyle( ZONE_BORDER_DISPLAY_STYLE aStyle ) { m_borderStyle = aStyle; }
 
     bool HasFilledPolysForLayer( PCB_LAYER_ID aLayer ) const
     {
@@ -750,7 +711,7 @@ public:
      */
     void CacheOutlineTriangulation();
 
-    void CacheTriangulation( PCB_LAYER_ID aLayer = UNDEFINED_LAYER,
+    void CacheTriangulation( PCB_LAYER_ID                          aLayer = UNDEFINED_LAYER,
                              const SHAPE_POLY_SET::TASK_SUBMITTER& aSubmitter = {} );
 
     /**
@@ -771,10 +732,7 @@ public:
      */
     bool IsIsland( PCB_LAYER_ID aLayer, int aPolyIdx ) const;
 
-    void SetIsIsland( PCB_LAYER_ID aLayer, int aPolyIdx )
-    {
-        m_insulatedIslands[aLayer].insert( aPolyIdx );
-    }
+    void SetIsIsland( PCB_LAYER_ID aLayer, int aPolyIdx ) { m_insulatedIslands[aLayer].insert( aPolyIdx ); }
 
     bool BuildSmoothedPoly( SHAPE_POLY_SET& aSmoothedPoly, PCB_LAYER_ID aLayer, SHAPE_POLY_SET* aBoardOutline,
                             SHAPE_POLY_SET* aSmoothedPolyWithApron = nullptr ) const;
@@ -810,7 +768,7 @@ public:
     BITMAPS GetMenuImage() const override;
 
     EDA_ITEM* Clone() const override;
-    ZONE* Clone( PCB_LAYER_ID aLayer ) const;
+    ZONE*     Clone( PCB_LAYER_ID aLayer ) const;
 
     BOARD_ITEM* Duplicate( bool addToParentGroup, BOARD_COMMIT* aCommit = nullptr ) const override;
 
@@ -842,40 +800,40 @@ public:
     /**
      * Accessors to parameters used in Rule Area zones:
      */
-    bool GetIsRuleArea() const                    { return m_isRuleArea; }
-    void SetIsRuleArea( bool aEnable )            { m_isRuleArea = aEnable; }
-    bool GetPlacementAreaEnabled() const          { return m_placementAreaEnabled; }
+    bool GetIsRuleArea() const { return m_isRuleArea; }
+    void SetIsRuleArea( bool aEnable ) { m_isRuleArea = aEnable; }
+    bool GetPlacementAreaEnabled() const { return m_placementAreaEnabled; }
     void SetPlacementAreaEnabled( bool aEnabled ) { m_placementAreaEnabled = aEnabled; }
 
-    wxString GetPlacementAreaSource() const                     { return m_placementAreaSource; }
-    void SetPlacementAreaSource( const wxString& aSource )      { m_placementAreaSource = aSource; }
-    PLACEMENT_SOURCE_T GetPlacementAreaSourceType() const       { return m_placementAreaSourceType; }
-    void SetPlacementAreaSourceType( PLACEMENT_SOURCE_T aType ) { m_placementAreaSourceType = aType; }
+    wxString           GetPlacementAreaSource() const { return m_placementAreaSource; }
+    void               SetPlacementAreaSource( const wxString& aSource ) { m_placementAreaSource = aSource; }
+    PLACEMENT_SOURCE_T GetPlacementAreaSourceType() const { return m_placementAreaSourceType; }
+    void               SetPlacementAreaSourceType( PLACEMENT_SOURCE_T aType ) { m_placementAreaSourceType = aType; }
 
     /// The set of placement rule areas that share one layout, or niluuid when this one is not linked
-    const KIID& GetLinkSet() const                              { return m_linkSet; }
-    void SetLinkSet( const KIID& aLinkSet )                     { m_linkSet = aLinkSet; }
+    const KIID& GetLinkSet() const { return m_linkSet; }
+    void        SetLinkSet( const KIID& aLinkSet ) { m_linkSet = aLinkSet; }
 
-    const REPEAT_LAYOUT_OPTIONS& GetRepeatOptions() const       { return m_repeatOptions; }
-    void SetRepeatOptions( const REPEAT_LAYOUT_OPTIONS& aOpts ) { m_repeatOptions = aOpts; }
+    const REPEAT_LAYOUT_OPTIONS& GetRepeatOptions() const { return m_repeatOptions; }
+    void                         SetRepeatOptions( const REPEAT_LAYOUT_OPTIONS& aOpts ) { m_repeatOptions = aOpts; }
 
-    bool GetDoNotAllowZoneFills() const  { return m_doNotAllowZoneFills; }
-    bool GetDoNotAllowVias() const       { return m_doNotAllowVias; }
-    bool GetDoNotAllowTracks() const     { return m_doNotAllowTracks; }
-    bool GetDoNotAllowPads() const       { return m_doNotAllowPads; }
+    bool GetDoNotAllowZoneFills() const { return m_doNotAllowZoneFills; }
+    bool GetDoNotAllowVias() const { return m_doNotAllowVias; }
+    bool GetDoNotAllowTracks() const { return m_doNotAllowTracks; }
+    bool GetDoNotAllowPads() const { return m_doNotAllowPads; }
     bool GetDoNotAllowFootprints() const { return m_doNotAllowFootprints; }
 
-    void SetDoNotAllowZoneFills( bool aEnable )  { m_doNotAllowZoneFills = aEnable; }
-    void SetDoNotAllowVias( bool aEnable )       { m_doNotAllowVias = aEnable; }
-    void SetDoNotAllowTracks( bool aEnable )     { m_doNotAllowTracks = aEnable; }
-    void SetDoNotAllowPads( bool aEnable )       { m_doNotAllowPads = aEnable; }
+    void SetDoNotAllowZoneFills( bool aEnable ) { m_doNotAllowZoneFills = aEnable; }
+    void SetDoNotAllowVias( bool aEnable ) { m_doNotAllowVias = aEnable; }
+    void SetDoNotAllowTracks( bool aEnable ) { m_doNotAllowTracks = aEnable; }
+    void SetDoNotAllowPads( bool aEnable ) { m_doNotAllowPads = aEnable; }
     void SetDoNotAllowFootprints( bool aEnable ) { m_doNotAllowFootprints = aEnable; }
 
-    ISLAND_REMOVAL_MODE GetIslandRemovalMode() const   { return m_islandRemovalMode; }
-    void SetIslandRemovalMode( ISLAND_REMOVAL_MODE aRemove ) { m_islandRemovalMode = aRemove; }
+    ISLAND_REMOVAL_MODE GetIslandRemovalMode() const { return m_islandRemovalMode; }
+    void                SetIslandRemovalMode( ISLAND_REMOVAL_MODE aRemove ) { m_islandRemovalMode = aRemove; }
 
-    long long int GetMinIslandArea() const       { return m_minIslandArea; }
-    void SetMinIslandArea( long long int aArea ) { m_minIslandArea = aArea; }
+    long long int GetMinIslandArea() const { return m_minIslandArea; }
+    void          SetMinIslandArea( long long int aArea ) { m_minIslandArea = aArea; }
 
     /**
      * HatchBorder related methods
@@ -884,7 +842,7 @@ public:
     /**
      * @return the zone hatch pitch in iu.
      */
-    int GetBorderHatchPitch() const        { return m_borderHatchPitch; }
+    int  GetBorderHatchPitch() const { return m_borderHatchPitch; }
     void SetBorderHatchPitch( int aPitch ) { m_borderHatchPitch = aPitch; }
 
     /**
@@ -933,14 +891,14 @@ public:
     bool operator==( const ZONE& aOther ) const;
     bool operator==( const BOARD_ITEM& aOther ) const override;
 
-#if defined(DEBUG)
+#if defined( DEBUG )
     virtual void Show( int nestLevel, std::ostream& os ) const override { ShowDummy( os ); }
 
     void SetFillPoly( PCB_LAYER_ID aLayer, SHAPE_POLY_SET* aPoly )
     {
         {
             std::lock_guard<std::mutex> lock( m_filledPolysListMutex );
-            m_FilledPolysList[ aLayer ] = std::make_shared<SHAPE_POLY_SET>( *aPoly );
+            m_FilledPolysList[aLayer] = std::make_shared<SHAPE_POLY_SET>( *aPoly );
         }
 
         SetFillFlag( aLayer, true );
@@ -960,15 +918,15 @@ protected:
     virtual void swapData( BOARD_ITEM* aImage ) override;
 
 protected:
-    SHAPE_POLY_SET*       m_Poly;                ///< Outline of the zone.
+    SHAPE_POLY_SET*                 m_Poly; ///< Outline of the zone.
     ZONE_SETTINGS::CORNER_SMOOTHING m_cornerSmoothingType;
-    unsigned int          m_cornerRadius;
+    unsigned int                    m_cornerRadius;
 
     /// An optional unique name for this zone, used for identifying it in DRC checking
-    wxString              m_zoneName;
+    wxString m_zoneName;
 
-    mutable std::mutex    m_layerSetMutex;
-    LSET                  m_layerSet;
+    mutable std::mutex m_layerSetMutex;
+    LSET               m_layerSet;
 
     std::map<PCB_LAYER_ID, ZONE_LAYER_PROPERTIES> m_layerProperties;
 
@@ -977,7 +935,7 @@ protected:
      * the other zone priority, it will be created inside.
      * if priorities are equal, a DRC error is set
      */
-    unsigned              m_priority;
+    unsigned m_priority;
 
     /**
      * A zone outline can be a rule area.
@@ -999,33 +957,33 @@ protected:
      * (always bigger priority than copper zones) and never removed from a
      * copper zone having the same netcode
      */
-    TEARDROP_TYPE         m_teardropType;
+    TEARDROP_TYPE m_teardropType;
 
     /**
      * For keepout zones only:
      * what is not allowed inside the keepout ( pads, tracks and vias )
      */
-    bool                  m_doNotAllowZoneFills;
-    bool                  m_doNotAllowVias;
-    bool                  m_doNotAllowTracks;
-    bool                  m_doNotAllowPads;
-    bool                  m_doNotAllowFootprints;
+    bool m_doNotAllowZoneFills;
+    bool m_doNotAllowVias;
+    bool m_doNotAllowTracks;
+    bool m_doNotAllowPads;
+    bool m_doNotAllowFootprints;
 
-    ZONE_CONNECTION       m_PadConnection;
-    int                   m_ZoneClearance;           // Clearance value in internal units.
-    int                   m_ZoneMinThickness;        // Minimum thickness value in filled areas.
-    int                   m_fillVersion;             // See BOARD_DESIGN_SETTINGS for version
-                                                     // differences.
-    ISLAND_REMOVAL_MODE   m_islandRemovalMode;
+    ZONE_CONNECTION m_PadConnection;
+    int             m_ZoneClearance;    // Clearance value in internal units.
+    int             m_ZoneMinThickness; // Minimum thickness value in filled areas.
+    int             m_fillVersion;      // See BOARD_DESIGN_SETTINGS for version
+                                        // differences.
+    ISLAND_REMOVAL_MODE m_islandRemovalMode;
 
     /**
      * When island removal mode is set to AREA, islands below this area will be removed.
      * If this value is negative, all islands will be removed.
      */
-    long long int         m_minIslandArea;
+    long long int m_minIslandArea;
 
     /** True when a zone was filled, false after deleting the filled areas. */
-    bool                  m_isFilled;
+    bool m_isFilled;
 
     /**
      * False when a zone was refilled, true after changes in zone params.
@@ -1034,25 +992,25 @@ protected:
      */
     std::atomic<bool> m_needRefill;
 
-    int              m_thermalReliefGap;        // Width of the gap in thermal reliefs.
-    int              m_thermalReliefSpokeWidth; // Width of the copper bridge in thermal reliefs.
+    int m_thermalReliefGap;        // Width of the gap in thermal reliefs.
+    int m_thermalReliefSpokeWidth; // Width of the copper bridge in thermal reliefs.
 
-    ZONE_FILL_MODE   m_fillMode;                // fill with POLYGONS vs HATCH_PATTERN
-    int              m_hatchThickness;          // thickness of lines (if 0 -> solid shape)
-    int              m_hatchGap;                // gap between lines (0 -> solid shape
-    EDA_ORIENTATION  m_hatchOrientation;        // orientation of grid lines
-    int              m_hatchSmoothingLevel;     // 0 = no smoothing
-                                                // 1 = fillet
-                                                // 2 = arc low def
-                                                // 3 = arc high def
-    double           m_hatchSmoothingValue;     // hole chamfer/fillet size (ratio of hole size)
-    double           m_hatchHoleMinArea;        // min size before holes are dropped (ratio)
-    int              m_hatchBorderAlgorithm;    // 0 = use min zone thickness
-                                                // 1 = use hatch thickness
+    ZONE_FILL_MODE  m_fillMode;            // fill with POLYGONS vs HATCH_PATTERN
+    int             m_hatchThickness;      // thickness of lines (if 0 -> solid shape)
+    int             m_hatchGap;            // gap between lines (0 -> solid shape
+    EDA_ORIENTATION m_hatchOrientation;    // orientation of grid lines
+    int             m_hatchSmoothingLevel; // 0 = no smoothing
+                                           // 1 = fillet
+                                           // 2 = arc low def
+                                           // 3 = arc high def
+    double m_hatchSmoothingValue;          // hole chamfer/fillet size (ratio of hole size)
+    double m_hatchHoleMinArea;             // min size before holes are dropped (ratio)
+    int    m_hatchBorderAlgorithm;         // 0 = use min zone thickness
+                                           // 1 = use hatch thickness
 
-    THIEVING_SETTINGS m_thievingSettings;       // valid when m_fillMode == COPPER_THIEVING
+    THIEVING_SETTINGS m_thievingSettings; // valid when m_fillMode == COPPER_THIEVING
 
-    int              m_localFlgs;               // Variable used in polygon calculations.
+    int m_localFlgs; // Variable used in polygon calculations.
 
     /* set of filled polygons used to draw a zone as a filled area.
      * from outlines (m_Poly) but unlike m_Poly these filled polygons have no hole
@@ -1066,21 +1024,21 @@ protected:
     std::map<PCB_LAYER_ID, std::shared_ptr<SHAPE_POLY_SET>> m_FilledPolysList;
 
     /// Temp variables used while filling
-    mutable std::mutex                     m_fillFlagsMutex;
-    LSET                                   m_fillFlags;
+    mutable std::mutex m_fillFlagsMutex;
+    LSET               m_fillFlags;
 
     /// A hash value used in zone filling calculations to see if the filled areas are up to date
-    std::map<PCB_LAYER_ID, HASH_128>       m_filledPolysHash;
+    std::map<PCB_LAYER_ID, HASH_128> m_filledPolysHash;
 
-    ZONE_BORDER_DISPLAY_STYLE m_borderStyle;       // border display style, see enum above
-    int                       m_borderHatchPitch;  // for DIAGONAL_EDGE, distance between 2 lines
-    std::vector<SEG>          m_borderHatchLines;  // hatch lines
+    ZONE_BORDER_DISPLAY_STYLE m_borderStyle;      // border display style, see enum above
+    int                       m_borderHatchPitch; // for DIAGONAL_EDGE, distance between 2 lines
+    std::vector<SEG>          m_borderHatchLines; // hatch lines
 
     /// For each layer, a set of insulated islands that were not removed
     std::map<PCB_LAYER_ID, std::set<int>> m_insulatedIslands;
 
-    double                    m_area;              // The filled zone area
-    double                    m_outlinearea;       // The outline zone area
+    double m_area;        // The filled zone area
+    double m_outlinearea; // The outline zone area
 
     /// Compute the bbox from scratch.  Shared so the cached value can't diverge from the live one.
     BOX2I computeBoundingBox() const;
@@ -1088,9 +1046,8 @@ protected:
     void invalidateBoundingBoxCache() const;
 
     /// Lock-free bbox cache, valid while m_bboxCacheTimeStamp matches the board timestamp.
-    mutable BOX2I             m_bboxCache;
-    mutable std::atomic<int>  m_bboxCacheTimeStamp{ -1 };
-
+    mutable BOX2I            m_bboxCache;
+    mutable std::atomic<int> m_bboxCacheTimeStamp{ -1 };
 };
 
 
@@ -1100,4 +1057,4 @@ DECLARE_ENUM_TO_WXANY( THIEVING_PATTERN )
 DECLARE_ENUM_TO_WXANY( ISLAND_REMOVAL_MODE )
 DECLARE_ENUM_TO_WXANY( PLACEMENT_SOURCE_T )
 
-#endif  // ZONE_H
+#endif // ZONE_H

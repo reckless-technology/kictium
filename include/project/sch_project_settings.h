@@ -23,29 +23,29 @@
 
 struct SCH_SELECTION_FILTER_OPTIONS
 {
-    bool lockedItems;   ///< Allow selecting locked items
-    bool symbols;       ///< Allow selecting symbols and sheet symbols
-    bool text;          ///< Text and fields
-    bool wires;         ///< Net and bus wires and junctions
-    bool labels;        ///< Net and bus labels
-    bool pins;          ///< Symbol and sheet pins
-    bool graphics;      ///< Graphic lines, shapes, polygons
-    bool images;        ///< Bitmap/vector images
-    bool ruleAreas;     ///< Rule areas
-    bool otherItems;    ///< Anything not fitting one of the above categories
+    bool lockedItems; ///< Allow selecting locked items
+    bool symbols;     ///< Allow selecting symbols and sheet symbols
+    bool text;        ///< Text and fields
+    bool wires;       ///< Net and bus wires and junctions
+    bool labels;      ///< Net and bus labels
+    bool pins;        ///< Symbol and sheet pins
+    bool graphics;    ///< Graphic lines, shapes, polygons
+    bool images;      ///< Bitmap/vector images
+    bool ruleAreas;   ///< Rule areas
+    bool otherItems;  ///< Anything not fitting one of the above categories
 
     SCH_SELECTION_FILTER_OPTIONS()
     {
         lockedItems = true;
-        symbols     = true;
-        text        = true;
-        wires       = true;
-        labels      = true;
-        pins        = true;
-        graphics    = true;
-        images      = true;
-        ruleAreas   = true;
-        otherItems  = true;
+        symbols = true;
+        text = true;
+        wires = true;
+        labels = true;
+        pins = true;
+        graphics = true;
+        images = true;
+        ruleAreas = true;
+        otherItems = true;
     }
 
     /**
@@ -67,29 +67,29 @@ struct SCH_SELECTION_FILTER_OPTIONS
     void SetDefaults()
     {
         lockedItems = false;
-        symbols     = true;
-        text        = true;
-        wires       = true;
-        labels      = true;
-        pins        = true;
-        graphics    = true;
-        images      = true;
-        ruleAreas   = true;
-        otherItems  = true;
+        symbols = true;
+        text = true;
+        wires = true;
+        labels = true;
+        pins = true;
+        graphics = true;
+        images = true;
+        ruleAreas = true;
+        otherItems = true;
     }
 
     void SetAll( bool aState )
     {
         lockedItems = aState;
-        symbols     = aState;
-        text        = aState;
-        wires       = aState;
-        labels      = aState;
-        pins        = aState;
-        graphics    = aState;
-        images      = aState;
-        ruleAreas   = aState;
-        otherItems  = aState;
+        symbols = aState;
+        text = aState;
+        wires = aState;
+        labels = aState;
+        pins = aState;
+        graphics = aState;
+        images = aState;
+        ruleAreas = aState;
+        otherItems = aState;
     }
 };
 

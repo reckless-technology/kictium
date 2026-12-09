@@ -38,22 +38,22 @@
 
 
 PCB_TARGET::PCB_TARGET( BOARD_ITEM* aParent ) :
-    BOARD_ITEM( aParent, PCB_TARGET_T )
+        BOARD_ITEM( aParent, PCB_TARGET_T )
 {
-    m_shape     = 0;
-    m_size      = pcbIUScale.mmToIU( 5 );          // Gives a decent size
+    m_shape = 0;
+    m_size = pcbIUScale.mmToIU( 5 ); // Gives a decent size
     m_lineWidth = pcbIUScale.mmToIU( DEFAULT_COPPER_LINE_WIDTH );
-    m_layer     = Edge_Cuts;                   // a target is on all layers
+    m_layer = Edge_Cuts; // a target is on all layers
 }
 
-PCB_TARGET::PCB_TARGET( BOARD_ITEM* aParent, int aShape, PCB_LAYER_ID aLayer, const VECTOR2I& aPos,
-                        int aSize, int aWidth ) :
-    BOARD_ITEM( aParent, PCB_TARGET_T )
+PCB_TARGET::PCB_TARGET( BOARD_ITEM* aParent, int aShape, PCB_LAYER_ID aLayer, const VECTOR2I& aPos, int aSize,
+                        int aWidth ) :
+        BOARD_ITEM( aParent, PCB_TARGET_T )
 {
-    m_shape     = aShape;
-    m_layer     = aLayer;
-    m_pos       = aPos;
-    m_size      = aSize;
+    m_shape = aShape;
+    m_layer = aLayer;
+    m_pos = aPos;
+    m_size = aSize;
     m_lineWidth = aWidth;
 }
 
@@ -113,13 +113,15 @@ const BOX2I PCB_TARGET::GetBoundingBox() const
 }
 
 
-std::shared_ptr<SHAPE> PCB_TARGET::GetEffectiveShape( PCB_LAYER_ID aLayer [[maybe_unused]], FLASHING, DRC_CONSTRAINT_T ) const
+std::shared_ptr<SHAPE> PCB_TARGET::GetEffectiveShape( PCB_LAYER_ID aLayer [[maybe_unused]], FLASHING,
+                                                      DRC_CONSTRAINT_T ) const
 {
     return std::make_shared<SHAPE_CIRCLE>( m_pos, m_size / 2 );
 }
 
 
-wxString PCB_TARGET::GetItemDescription( UNITS_PROVIDER* aUnitsProvider [[maybe_unused]], bool aFull [[maybe_unused]] ) const
+wxString PCB_TARGET::GetItemDescription( UNITS_PROVIDER* aUnitsProvider [[maybe_unused]],
+                                         bool            aFull [[maybe_unused]] ) const
 {
     // Targets are on *every* layer by definition
     return _( "Target" );
@@ -128,7 +130,7 @@ wxString PCB_TARGET::GetItemDescription( UNITS_PROVIDER* aUnitsProvider [[maybe_
 
 BITMAPS PCB_TARGET::GetMenuImage() const
 {
-    return  BITMAPS::add_pcb_target;
+    return BITMAPS::add_pcb_target;
 }
 
 
@@ -142,7 +144,7 @@ void PCB_TARGET::swapData( BOARD_ITEM* aImage )
 {
     wxASSERT( aImage->Type() == PCB_TARGET_T );
 
-    std::swap( *((PCB_TARGET*) this), *((PCB_TARGET*) aImage) );
+    std::swap( *( (PCB_TARGET*) this ), *( (PCB_TARGET*) aImage ) );
 }
 
 
@@ -158,8 +160,8 @@ void PCB_TARGET::GetMsgPanelInfo( EDA_DRAW_FRAME* aFrame, std::vector<MSG_PANEL_
 }
 
 
-void PCB_TARGET::TransformShapeToPolygon( SHAPE_POLY_SET& aBuffer, PCB_LAYER_ID aLayer, int aClearance,
-                                          int aError, ERROR_LOC aErrorLoc, bool ignoreLineWidth ) const
+void PCB_TARGET::TransformShapeToPolygon( SHAPE_POLY_SET& aBuffer, PCB_LAYER_ID aLayer, int aClearance, int aError,
+                                          ERROR_LOC aErrorLoc, bool ignoreLineWidth ) const
 {
     int size = KiROUND( GetShape() ? GetSize() / 1.5 : GetSize() / 2.0 );
     int radius = KiROUND( GetShape() ? GetSize() / 2.0 : GetSize() / 3.0 );
@@ -172,13 +174,13 @@ void PCB_TARGET::TransformShapeToPolygon( SHAPE_POLY_SET& aBuffer, PCB_LAYER_ID 
     line2.SetEnd( VECTOR2I( 0.0, size ) );
     circle.SetEndX( radius );
 
-    if( GetShape() )    // shape x
+    if( GetShape() ) // shape x
     {
-        line1.Rotate( VECTOR2I(0,0), EDA_ANGLE( 45.0, DEGREES_T ) );
-        line2.Rotate( VECTOR2I(0,0), EDA_ANGLE( 45.0, DEGREES_T ) );
+        line1.Rotate( VECTOR2I( 0, 0 ), EDA_ANGLE( 45.0, DEGREES_T ) );
+        line2.Rotate( VECTOR2I( 0, 0 ), EDA_ANGLE( 45.0, DEGREES_T ) );
     }
 
-    for( PCB_SHAPE* item: { &line1, &line2, &circle } )
+    for( PCB_SHAPE* item : { &line1, &line2, &circle } )
     {
         item->SetWidth( GetWidth() );
         item->Move( GetPosition() );
@@ -200,11 +202,8 @@ bool PCB_TARGET::operator==( const BOARD_ITEM& aBoardItem ) const
 
 bool PCB_TARGET::operator==( const PCB_TARGET& aOther ) const
 {
-    return m_shape == aOther.m_shape
-           && m_size == aOther.m_size
-           && m_lineWidth == aOther.m_lineWidth
-           && m_layer == aOther.m_layer
-           && m_pos == aOther.m_pos;
+    return m_shape == aOther.m_shape && m_size == aOther.m_size && m_lineWidth == aOther.m_lineWidth
+           && m_layer == aOther.m_layer && m_pos == aOther.m_pos;
 }
 
 
@@ -242,17 +241,17 @@ static struct PCB_TARGET_DESC
         PROPERTY_MANAGER& propMgr = PROPERTY_MANAGER::Instance();
         REGISTER_TYPE( PCB_TARGET );
         propMgr.InheritsAfter( TYPE_HASH( PCB_TARGET ), TYPE_HASH( BOARD_ITEM ) );
-        propMgr.AddProperty( new PROPERTY<PCB_TARGET, int>( _HKI( "Size" ),
-                    &PCB_TARGET::SetSize, &PCB_TARGET::GetSize, PROPERTY_DISPLAY::PT_SIZE ) )
+        propMgr.AddProperty( new PROPERTY<PCB_TARGET, int>( _HKI( "Size" ), &PCB_TARGET::SetSize, &PCB_TARGET::GetSize,
+                                                            PROPERTY_DISPLAY::PT_SIZE ) )
                 .SetIsCopyable();
-        propMgr.AddProperty( new PROPERTY<PCB_TARGET, int>( _HKI( "Width" ),
-                    &PCB_TARGET::SetWidth, &PCB_TARGET::GetWidth, PROPERTY_DISPLAY::PT_SIZE ) )
+        propMgr.AddProperty( new PROPERTY<PCB_TARGET, int>( _HKI( "Width" ), &PCB_TARGET::SetWidth,
+                                                            &PCB_TARGET::GetWidth, PROPERTY_DISPLAY::PT_SIZE ) )
                 .SetIsCopyable();
 
         // TODO change the integer to an enum?
         //shape->SetValues( { { 0, _HKI( "Cross" ) }, { 1, ( "Plus" ) } } );
-        propMgr.AddProperty( new PROPERTY<PCB_TARGET, int>( _HKI( "Shape" ),
-                    &PCB_TARGET::SetShape, &PCB_TARGET::GetShape ) )
+        propMgr.AddProperty(
+                       new PROPERTY<PCB_TARGET, int>( _HKI( "Shape" ), &PCB_TARGET::SetShape, &PCB_TARGET::GetShape ) )
                 .SetIsCopyable();
     }
 } _PCB_TARGET_DESC;

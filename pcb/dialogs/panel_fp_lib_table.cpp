@@ -54,7 +54,7 @@
 #include <footprint_viewer_frame.h>
 #include <kiway.h>
 #include <kiway_mail.h>
-#include <pcbnew_id.h>          // For ID_PCBNEW_END_LIST
+#include <pcbnew_id.h> // For ID_PCBNEW_END_LIST
 #include <settings/settings_manager.h>
 #include <paths.h>
 #include <macros.h>
@@ -81,7 +81,7 @@ public:
     {
     }
 
-    void SetValue( int aRow, int aCol, const wxString &aValue ) override
+    void SetValue( int aRow, int aCol, const wxString& aValue ) override
     {
         wxCHECK( aRow < (int) size(), /* void */ );
 
@@ -90,8 +90,8 @@ public:
         // If setting a filepath, attempt to auto-detect the format
         if( aCol == COL_URI )
         {
-            LIBRARY_TABLE_ROW& row = at( (size_t) aRow );
-            wxString uri = LIBRARY_MANAGER::ExpandURI( row.URI(), Pgm().GetSettingsManager().Prj() );
+            LIBRARY_TABLE_ROW&     row = at( (size_t) aRow );
+            wxString               uri = LIBRARY_MANAGER::ExpandURI( row.URI(), Pgm().GetSettingsManager().Prj() );
             PCB_IO_MGR::PCB_FILE_T pluginType = PCB_IO_MGR::GuessPluginTypeFromLibPath( uri );
 
             if( pluginType != PCB_IO_MGR::FILE_TYPE_NONE )
@@ -118,12 +118,12 @@ protected:
             return filter;
         }
 
-        PCB_IO_MGR::PCB_FILE_T        fileType = PCB_IO_MGR::EnumFromStr( tableRow.Type() );
+        PCB_IO_MGR::PCB_FILE_T fileType = PCB_IO_MGR::EnumFromStr( tableRow.Type() );
 
         if( fileType == PCB_IO_MGR::PCB_FILE_UNKNOWN )
             return wxEmptyString;
 
-        const IO_BASE::IO_FILE_DESC&  pluginDesc = m_supportedFpFiles.at( fileType );
+        const IO_BASE::IO_FILE_DESC& pluginDesc = m_supportedFpFiles.at( fileType );
 
         if( pluginDesc.m_IsFile )
             return pluginDesc.FileFilter();
@@ -136,7 +136,6 @@ private:
 };
 
 
-
 class FP_GRID_TRICKS : public LIB_TABLE_GRID_TRICKS
 {
 public:
@@ -147,10 +146,7 @@ public:
         SetTooltipEnable( COL_STATUS );
     }
 
-    static bool SupportsVisibilityColumn()
-    {
-        return false;
-    }
+    static bool SupportsVisibilityColumn() { return false; }
 
 protected:
     void optionsEditor( int aRow ) override
@@ -183,9 +179,9 @@ protected:
 
     void openTable( const LIBRARY_TABLE_ROW& aRow ) override
     {
-        wxFileName fn( LIBRARY_MANAGER::ExpandURI( aRow.URI(), Pgm().GetSettingsManager().Prj() ) );
-        std::shared_ptr<LIBRARY_TABLE> child = std::make_shared<LIBRARY_TABLE>( fn, LIBRARY_TABLE_SCOPE::GLOBAL,
-                                                                                LIBRARY_TABLE_TYPE::FOOTPRINT );
+        wxFileName                     fn( LIBRARY_MANAGER::ExpandURI( aRow.URI(), Pgm().GetSettingsManager().Prj() ) );
+        std::shared_ptr<LIBRARY_TABLE> child =
+                std::make_shared<LIBRARY_TABLE>( fn, LIBRARY_TABLE_SCOPE::GLOBAL, LIBRARY_TABLE_TYPE::FOOTPRINT );
 
         if( !child->IsOk() )
         {
@@ -199,15 +195,9 @@ protected:
         }
     }
 
-    wxString getTablePreamble() override
-    {
-        return wxT( "(fp_lib_table" );
-    }
+    wxString getTablePreamble() override { return wxT( "(fp_lib_table" ); }
 
-    bool supportsVisibilityColumn() override
-    {
-        return FP_GRID_TRICKS::SupportsVisibilityColumn();
-    }
+    bool supportsVisibilityColumn() override { return FP_GRID_TRICKS::SupportsVisibilityColumn(); }
 
 protected:
     PANEL_FP_LIB_TABLE* m_panel;
@@ -286,27 +276,27 @@ void PANEL_FP_LIB_TABLE::AddTable( LIBRARY_TABLE* aTable, const wxString& aTitle
     LIB_TABLE_NOTEBOOK_PANEL* notebookPanel =
             static_cast<LIB_TABLE_NOTEBOOK_PANEL*>( m_notebook->GetPage( m_notebook->GetPageCount() - 1 ) );
 
-    static_cast<LIB_TABLE_GRID_DATA_MODEL*>( grid->GetTable() )->SetChangeCallback(
-            [notebookPanel]()
-            {
-                notebookPanel->MarkDirty();
-            } );
+    static_cast<LIB_TABLE_GRID_DATA_MODEL*>( grid->GetTable() )
+            ->SetChangeCallback(
+                    [notebookPanel]()
+                    {
+                        notebookPanel->MarkDirty();
+                    } );
 
     // add Cut, Copy, and Paste to wxGrids
     grid->PushEventHandler( new FP_GRID_TRICKS( this, grid,
-            [this]( wxCommandEvent& event )
-            {
-                appendRowHandler( event );
-            } ) );
+                                                [this]( wxCommandEvent& event )
+                                                {
+                                                    appendRowHandler( event );
+                                                } ) );
 
-    auto autoSizeCol =
-            [&]( int aCol )
-            {
-                int prevWidth = grid->GetColSize( aCol );
+    auto autoSizeCol = [&]( int aCol )
+    {
+        int prevWidth = grid->GetColSize( aCol );
 
-                grid->AutoSizeColumn( aCol, false );
-                grid->SetColSize( aCol, std::max( prevWidth, grid->GetColSize( aCol ) ) );
-            };
+        grid->AutoSizeColumn( aCol, false );
+        grid->SetColSize( aCol, std::max( prevWidth, grid->GetColSize( aCol ) ) );
+    };
 
     // all but COL_OPTIONS, which is edited with Option Editor anyways.
     autoSizeCol( COL_NICKNAME );
@@ -339,13 +329,13 @@ PANEL_FP_LIB_TABLE::PANEL_FP_LIB_TABLE( DIALOG_EDIT_LIBRARY_TABLES* aParent, PRO
 
     Pgm().GetLibraryManager().ReloadChangedTables( LIBRARY_TABLE_TYPE::FOOTPRINT );
 
-    std::optional<LIBRARY_TABLE*> table = Pgm().GetLibraryManager().Table( LIBRARY_TABLE_TYPE::FOOTPRINT,
-                                                                           LIBRARY_TABLE_SCOPE::GLOBAL );
+    std::optional<LIBRARY_TABLE*> table =
+            Pgm().GetLibraryManager().Table( LIBRARY_TABLE_TYPE::FOOTPRINT, LIBRARY_TABLE_SCOPE::GLOBAL );
     if( table.has_value() )
         AddTable( table.value(), _( "Global Libraries" ), false /* closable */ );
 
-    std::optional<LIBRARY_TABLE*> projectTable = Pgm().GetLibraryManager().Table( LIBRARY_TABLE_TYPE::FOOTPRINT,
-                                                                                  LIBRARY_TABLE_SCOPE::PROJECT );
+    std::optional<LIBRARY_TABLE*> projectTable =
+            Pgm().GetLibraryManager().Table( LIBRARY_TABLE_TYPE::FOOTPRINT, LIBRARY_TABLE_SCOPE::PROJECT );
 
     if( projectTable.has_value() )
         AddTable( projectTable.value(), _( "Project Specific Libraries" ), false /* closable */ );
@@ -367,8 +357,8 @@ PANEL_FP_LIB_TABLE::PANEL_FP_LIB_TABLE( DIALOG_EDIT_LIBRARY_TABLES* aParent, PRO
 
     // For aesthetic reasons, we must set the size of m_browseButton to match the other bitmaps
     // manually (for instance m_append_button)
-    Layout();   // Needed at least on MSW to compute the actual buttons sizes, after initializing
-                // their bitmaps
+    Layout(); // Needed at least on MSW to compute the actual buttons sizes, after initializing
+              // their bitmaps
     wxSize buttonSize = m_append_button->GetSize();
 
     m_browseButton->SetWidthPadding( 4 );
@@ -437,7 +427,7 @@ bool PANEL_FP_LIB_TABLE::TransferDataToWindow()
     // No visibility control for footprint libraries yet; this feature is primarily
     // useful for database libraries and it's only implemented for schematic symbols
     // at the moment.
-    for( int page = 0 ; page < (int) m_notebook->GetPageCount(); ++page )
+    for( int page = 0; page < (int) m_notebook->GetPageCount(); ++page )
     {
         WX_GRID* grid = get_grid( page );
         grid->HideCol( COL_VISIBLE );
@@ -470,20 +460,20 @@ void PANEL_FP_LIB_TABLE::populatePluginList()
 
 bool PANEL_FP_LIB_TABLE::verifyTables()
 {
-    for( int page = 0 ; page < (int) m_notebook->GetPageCount(); ++page )
+    for( int page = 0; page < (int) m_notebook->GetPageCount(); ++page )
     {
         WX_GRID* grid = get_grid( page );
 
         if( !FP_GRID_TRICKS::VerifyTable( grid, FP_GRID_TRICKS::SupportsVisibilityColumn(),
-                [&]( int aRow, int aCol )
-                {
-                    // show the tabbed panel holding the grid we have flunked:
-                    if( m_notebook->GetSelection() != page )
-                        m_notebook->SetSelection( page );
+                                          [&]( int aRow, int aCol )
+                                          {
+                                              // show the tabbed panel holding the grid we have flunked:
+                                              if( m_notebook->GetSelection() != page )
+                                                  m_notebook->SetSelection( page );
 
-                    grid->MakeCellVisible( aRow, 0 );
-                    grid->SetGridCursor( aRow, aCol );
-                } ) )
+                                              grid->MakeCellVisible( aRow, 0 );
+                                              grid->SetGridCursor( aRow, aCol );
+                                          } ) )
         {
             return false;
         }
@@ -528,10 +518,10 @@ void PANEL_FP_LIB_TABLE::onMigrateLibraries( wxCommandEvent& event [[maybe_unuse
     if( selectedRows.empty() && cur_grid()->GetGridCursorRow() >= 0 )
         selectedRows.push_back( cur_grid()->GetGridCursorRow() );
 
-    wxArrayInt rowsToMigrate;
-    wxString   kicadType = PCB_IO_MGR::ShowType( PCB_IO_MGR::KICAD_SEXP );
-    wxString   nestedTableType = LIBRARY_TABLE_ROW::TABLE_TYPE_NAME;
-    wxString   msg;
+    wxArrayInt           rowsToMigrate;
+    wxString             kicadType = PCB_IO_MGR::ShowType( PCB_IO_MGR::KICAD_SEXP );
+    wxString             nestedTableType = LIBRARY_TABLE_ROW::TABLE_TYPE_NAME;
+    wxString             msg;
     DIALOG_HTML_REPORTER errorReporter( this );
 
     for( int row : selectedRows )
@@ -588,15 +578,15 @@ void PANEL_FP_LIB_TABLE::onMigrateLibraries( wxCommandEvent& event [[maybe_unuse
             msg.Printf( _( "Folder '%s' already exists. Do you want overwrite any existing footprints?" ),
                         newLib.GetFullPath() );
 
-            switch( wxMessageBox( msg, _( "Migrate Library" ), wxYES_NO|wxCANCEL|wxICON_QUESTION, m_parent ) )
+            switch( wxMessageBox( msg, _( "Migrate Library" ), wxYES_NO | wxCANCEL | wxICON_QUESTION, m_parent ) )
             {
-            case wxYES:    break;
-            case wxNO:     continue;
+            case wxYES: break;
+            case wxNO: continue;
             case wxCANCEL: return;
             }
         }
 
-        wxString options = cur_grid()->GetCellValue( row, COL_OPTIONS );
+        wxString                    options = cur_grid()->GetCellValue( row, COL_OPTIONS );
         std::map<std::string, UTF8> props( LIBRARY_TABLE::ParseOptions( options.ToStdString() ) );
 
         if( PCB_IO_MGR::ConvertLibrary( props, legacyLib.GetFullPath(), newLib.GetFullPath(),
@@ -699,19 +689,18 @@ void PANEL_FP_LIB_TABLE::browseLibrariesHandler( wxCommandEvent& event )
 
 
     bool     addDuplicates = false;
-    bool     applyToAll    = false;
-    wxString warning       = _( "Warning: Duplicate Nicknames" );
-    wxString msg           = _( "An item nicknamed '%s' already exists." );
-    wxString detailedMsg   = _( "One of the nicknames will need to be changed." );
+    bool     applyToAll = false;
+    wxString warning = _( "Warning: Duplicate Nicknames" );
+    wxString msg = _( "An item nicknamed '%s' already exists." );
+    wxString detailedMsg = _( "One of the nicknames will need to be changed." );
 
     for( const wxString& filePath : files )
     {
         wxFileName fn( filePath );
         wxString   nickname = LIB_ID::FixIllegalChars( fn.GetName(), true );
-        bool       doAdd    = true;
+        bool       doAdd = true;
 
-        if( fileType == PCB_IO_MGR::KICAD_SEXP
-            && fn.GetExt() != FILEEXT::KiCadFootprintLibPathExtension )
+        if( fileType == PCB_IO_MGR::KICAD_SEXP && fn.GetExt() != FILEEXT::KiCadFootprintLibPathExtension )
         {
             nickname = LIB_ID::FixIllegalChars( fn.GetFullName(), true ).wx_str();
         }
@@ -722,7 +711,8 @@ void PANEL_FP_LIB_TABLE::browseLibrariesHandler( wxCommandEvent& event )
             {
                 // The cancel button adds the library to the table anyway
                 addDuplicates = OKOrCancelDialog( m_parent, warning, wxString::Format( msg, nickname ), detailedMsg,
-                                                  _( "Skip" ), _( "Add Anyway" ), &applyToAll ) == wxID_CANCEL;
+                                                  _( "Skip" ), _( "Add Anyway" ), &applyToAll )
+                                == wxID_CANCEL;
             }
 
             doAdd = addDuplicates;
@@ -802,8 +792,9 @@ void PANEL_FP_LIB_TABLE::onReset( wxCommandEvent& event [[maybe_unused]] )
     WX_GRID* grid = get_grid( 0 );
 
     // No need to prompt to preserve an empty table
-    if( grid->GetNumberRows() > 0 && !IsOK( this, wxString::Format( _( "This action will reset your global library "
-                                                                       "table on disk and cannot be undone." ) ) ) )
+    if( grid->GetNumberRows() > 0
+        && !IsOK( this, wxString::Format( _( "This action will reset your global library "
+                                             "table on disk and cannot be undone." ) ) ) )
     {
         return;
     }
@@ -823,7 +814,7 @@ void PANEL_FP_LIB_TABLE::onReset( wxCommandEvent& event [[maybe_unused]] )
     // Go ahead and reload here because this action takes place even if the dialog is canceled
     Pgm().GetLibraryManager().LoadGlobalTables( { LIBRARY_TABLE_TYPE::FOOTPRINT } );
 
-    if( KIFACE *face = m_parent->Kiway().KiFACE( KIWAY::FACE_PCB ) )
+    if( KIFACE* face = m_parent->Kiway().KiFACE( KIWAY::FACE_PCB ) )
         face->PreloadLibraries( &m_parent->Kiway() );
 
     grid->Freeze();
@@ -831,8 +822,8 @@ void PANEL_FP_LIB_TABLE::onReset( wxCommandEvent& event [[maybe_unused]] )
     wxGridTableBase* table = grid->GetTable();
     grid->DestroyTable( table );
 
-    std::optional<LIBRARY_TABLE*> newTable = Pgm().GetLibraryManager().Table( LIBRARY_TABLE_TYPE::FOOTPRINT,
-                                                                              LIBRARY_TABLE_SCOPE::GLOBAL );
+    std::optional<LIBRARY_TABLE*> newTable =
+            Pgm().GetLibraryManager().Table( LIBRARY_TABLE_TYPE::FOOTPRINT, LIBRARY_TABLE_SCOPE::GLOBAL );
     wxCHECK2( newTable, return );
 
     FOOTPRINT_LIBRARY_ADAPTER* adapter = PROJECT_PCB::FootprintLibAdapter( m_project );
@@ -844,11 +835,12 @@ void PANEL_FP_LIB_TABLE::onReset( wxCommandEvent& event [[maybe_unused]] )
     LIB_TABLE_NOTEBOOK_PANEL* panel0 = static_cast<LIB_TABLE_NOTEBOOK_PANEL*>( m_notebook->GetPage( 0 ) );
     panel0->ClearDirty();
 
-    static_cast<LIB_TABLE_GRID_DATA_MODEL*>( grid->GetTable() )->SetChangeCallback(
-            [panel0]()
-            {
-                panel0->MarkDirty();
-            } );
+    static_cast<LIB_TABLE_GRID_DATA_MODEL*>( grid->GetTable() )
+            ->SetChangeCallback(
+                    [panel0]()
+                    {
+                        panel0->MarkDirty();
+                    } );
 
     m_parent->m_GlobalTableChanged = true;
 
@@ -888,8 +880,8 @@ bool PANEL_FP_LIB_TABLE::TransferDataFromWindow()
     bool                          success = true;
     LIBRARY_MANAGER&              manager = Pgm().GetLibraryManager();
     int                           firstNestedTable = 1;
-    std::optional<LIBRARY_TABLE*> globalTable = manager.Table( LIBRARY_TABLE_TYPE::FOOTPRINT,
-                                                               LIBRARY_TABLE_SCOPE::GLOBAL );
+    std::optional<LIBRARY_TABLE*> globalTable =
+            manager.Table( LIBRARY_TABLE_TYPE::FOOTPRINT, LIBRARY_TABLE_SCOPE::GLOBAL );
 
     if( globalTable.has_value() && get_model( 0 )->Table() != *globalTable.value() )
     {
@@ -908,8 +900,8 @@ bool PANEL_FP_LIB_TABLE::TransferDataFromWindow()
                 } );
     }
 
-    std::optional<LIBRARY_TABLE*> projectTable = manager.Table( LIBRARY_TABLE_TYPE::FOOTPRINT,
-                                                                LIBRARY_TABLE_SCOPE::PROJECT );
+    std::optional<LIBRARY_TABLE*> projectTable =
+            manager.Table( LIBRARY_TABLE_TYPE::FOOTPRINT, LIBRARY_TABLE_SCOPE::PROJECT );
 
     if( projectTable.has_value() && get_model( 1 )->Table().Path() == projectTable.value()->Path() )
     {
@@ -956,14 +948,14 @@ bool PANEL_FP_LIB_TABLE::TransferDataFromWindow()
 void PANEL_FP_LIB_TABLE::populateEnvironReadOnlyTable()
 {
     wxRegEx re( ".*?(\\$\\{(.+?)\\})|(\\$\\((.+?)\\)).*?", wxRE_ADVANCED );
-    wxASSERT( re.IsValid() );   // wxRE_ADVANCED is required.
+    wxASSERT( re.IsValid() ); // wxRE_ADVANCED is required.
 
-    std::set< wxString > unique;
+    std::set<wxString> unique;
 
     // clear the table
     m_path_subs_grid->ClearRows();
 
-    for( int page = 0 ; page < (int) m_notebook->GetPageCount(); ++page )
+    for( int page = 0; page < (int) m_notebook->GetPageCount(); ++page )
     {
         LIB_TABLE_GRID_DATA_MODEL* model = get_model( page );
 
@@ -1017,7 +1009,6 @@ void PANEL_FP_LIB_TABLE::populateEnvironReadOnlyTable()
 //-----</event handlers>---------------------------------
 
 
-
 void InvokePcbLibTableEditor( KIWAY* aKiway, wxWindow* aCaller )
 {
     DIALOG_EDIT_LIBRARY_TABLES dlg( aCaller, _( "Footprint Libraries" ) );
@@ -1039,7 +1030,7 @@ void InvokePcbLibTableEditor( KIWAY* aKiway, wxWindow* aCaller )
     }
 
     // Trigger a reload in case any libraries have been added or removed
-    if( KIFACE *face = aKiway->KiFACE( KIWAY::FACE_PCB ) )
+    if( KIFACE* face = aKiway->KiFACE( KIWAY::FACE_PCB ) )
         face->PreloadLibraries( aKiway );
 
     std::string payload = "";

@@ -39,22 +39,22 @@ public:
     X3DIFACESET( X3DNODE* aParent );
     virtual ~X3DIFACESET();
 
-    bool Read( wxXmlNode* aNode, X3DNODE* aTopNode, X3D_DICT& aDict ) override;
-    bool SetParent( X3DNODE* aParent, bool doUnlink = true ) override;
-    bool AddChildNode( X3DNODE* aNode ) override;
-    bool AddRefNode( X3DNODE* aNode ) override;
+    bool    Read( wxXmlNode* aNode, X3DNODE* aTopNode, X3D_DICT& aDict ) override;
+    bool    SetParent( X3DNODE* aParent, bool doUnlink = true ) override;
+    bool    AddChildNode( X3DNODE* aNode ) override;
+    bool    AddRefNode( X3DNODE* aNode ) override;
     SGNODE* TranslateToSG( SGNODE* aParent ) override;
 
 private:
     X3DNODE* coord;
 
-    bool ccw;
-    float creaseAngle;
-    float creaseLimit;
-    std::vector< int > coordIndex;
+    bool             ccw;
+    float            creaseAngle;
+    float            creaseLimit;
+    std::vector<int> coordIndex;
 
     void init();
     void readFields( wxXmlNode* aNode );
 };
 
-#endif  // X3D_IFACESET_H
+#endif // X3D_IFACESET_H

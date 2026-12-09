@@ -38,24 +38,24 @@ int HTTP_LIB_FAKE_SERVER::RequestCount( const std::string& aUrl ) const
 
 HTTP_LIB_CONNECTION::RETRIEVER HTTP_LIB_FAKE_SERVER::MakeRetriever()
 {
-    return  [this]( const std::string& aUrl, int& aStatusCode, std::string& aBody, std::string& )
-            {
-                std::lock_guard lock( m_mutex );
-                m_requests.push_back( aUrl );
+    return [this]( const std::string& aUrl, int& aStatusCode, std::string& aBody, std::string& )
+    {
+        std::lock_guard lock( m_mutex );
+        m_requests.push_back( aUrl );
 
-                if( auto it = m_responses.find( aUrl ); it == m_responses.end() )
-                {
-                    aStatusCode = 404;
-                    aBody.clear();
-                }
-                else
-                {
-                    aStatusCode = it->second.statusCode;
-                    aBody = it->second.body;
-                }
+        if( auto it = m_responses.find( aUrl ); it == m_responses.end() )
+        {
+            aStatusCode = 404;
+            aBody.clear();
+        }
+        else
+        {
+            aStatusCode = it->second.statusCode;
+            aBody = it->second.body;
+        }
 
-                return true;
-            };
+        return true;
+    };
 }
 
 

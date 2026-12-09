@@ -63,18 +63,21 @@ BOOST_AUTO_TEST_CASE( JoinAllTimesOutOnStuckWork )
     std::atomic<bool>       workerEntered{ false };
     std::atomic<bool>       workerFinished{ false };
 
-    registry.Register(
-            "stuck",
-            [&]()
-            {
-                workerEntered.store( true, std::memory_order_release );
+    registry.Register( "stuck",
+                       [&]()
+                       {
+                           workerEntered.store( true, std::memory_order_release );
 
-                std::unique_lock<std::mutex> lock( releaseMutex );
-                releaseCv.wait( lock, [&]() { return release; } );
-                lock.unlock();
+                           std::unique_lock<std::mutex> lock( releaseMutex );
+                           releaseCv.wait( lock,
+                                           [&]()
+                                           {
+                                               return release;
+                                           } );
+                           lock.unlock();
 
-                workerFinished.store( true, std::memory_order_release );
-            } );
+                           workerFinished.store( true, std::memory_order_release );
+                       } );
 
     // Wait until the worker is actually running so we're exercising the
     // timeout path, not the trivial "thread never started" path.
@@ -122,22 +125,25 @@ BOOST_AUTO_TEST_CASE( DestructorDetachesOutstandingThreads )
     {
         KIGIT_ORPHAN_REGISTRY registry;
 
-        registry.Register(
-                "outlive-registry",
-                [&]()
-                {
-                    workerEntered.store( true, std::memory_order_release );
+        registry.Register( "outlive-registry",
+                           [&]()
+                           {
+                               workerEntered.store( true, std::memory_order_release );
 
-                    {
-                        std::unique_lock<std::mutex> lock( releaseMutex );
-                        releaseCv.wait( lock, [&]() { return release; } );
-                    }
+                               {
+                                   std::unique_lock<std::mutex> lock( releaseMutex );
+                                   releaseCv.wait( lock,
+                                                   [&]()
+                                                   {
+                                                       return release;
+                                                   } );
+                               }
 
-                    // Set workerFinished after the unique_lock has destructed so the
-                    // test waiting on workerFinished cannot return while we're still
-                    // touching releaseMutex on the test's stack.
-                    workerFinished.store( true, std::memory_order_release );
-                } );
+                               // Set workerFinished after the unique_lock has destructed so the
+                               // test waiting on workerFinished cannot return while we're still
+                               // touching releaseMutex on the test's stack.
+                               workerFinished.store( true, std::memory_order_release );
+                           } );
 
         while( !workerEntered.load( std::memory_order_acquire ) )
             std::this_thread::sleep_for( std::chrono::milliseconds( 1 ) );
@@ -169,14 +175,20 @@ BOOST_AUTO_TEST_CASE( RegisterReapsFinishedEntries )
 {
     KIGIT_ORPHAN_REGISTRY registry;
 
-    BOOST_CHECK( registry.Register( "quick-1", []() {} ) );
+    BOOST_CHECK( registry.Register( "quick-1",
+                                    []()
+                                    {
+                                    } ) );
 
     // Give the first worker a moment to finish before we register the
     // second.  The second Register() should reap the first.
 
     std::this_thread::sleep_for( std::chrono::milliseconds( 25 ) );
 
-    BOOST_CHECK( registry.Register( "quick-2", []() {} ) );
+    BOOST_CHECK( registry.Register( "quick-2",
+                                    []()
+                                    {
+                                    } ) );
 
     size_t stuck = registry.JoinAll( std::chrono::seconds( 1 ) );
     BOOST_CHECK_EQUAL( stuck, 0u );
@@ -194,7 +206,10 @@ BOOST_AUTO_TEST_CASE( RegisterRejectsAfterJoinAll )
     std::atomic<bool> workRan{ false };
 
     bool accepted = registry.Register( "late",
-                                       [&workRan]() { workRan.store( true ); } );
+                                       [&workRan]()
+                                       {
+                                           workRan.store( true );
+                                       } );
 
     BOOST_CHECK( !accepted );
 
@@ -212,12 +227,11 @@ BOOST_AUTO_TEST_CASE( MoveOnlyWorkIsAccepted )
     auto             payload = std::make_unique<int>( 42 );
     std::atomic<int> observed{ 0 };
 
-    bool accepted = registry.Register(
-            "move-only",
-            [payload = std::move( payload ), &observed]() mutable
-            {
-                observed.store( *payload, std::memory_order_release );
-            } );
+    bool accepted = registry.Register( "move-only",
+                                       [payload = std::move( payload ), &observed]() mutable
+                                       {
+                                           observed.store( *payload, std::memory_order_release );
+                                       } );
 
     BOOST_CHECK( accepted );
     BOOST_CHECK_EQUAL( registry.JoinAll( std::chrono::seconds( 1 ) ), 0u );

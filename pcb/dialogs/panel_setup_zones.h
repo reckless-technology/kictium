@@ -34,7 +34,7 @@ class PANEL_SETUP_ZONES : public PANEL_SETUP_ZONES_BASE
 {
 public:
     PANEL_SETUP_ZONES( wxWindow* aParentWindow, PCB_EDIT_FRAME* aFrame, BOARD_DESIGN_SETTINGS& aBrdSettings );
-    ~PANEL_SETUP_ZONES( ) override = default;
+    ~PANEL_SETUP_ZONES() override = default;
 
     bool TransferDataToWindow() override;
     bool TransferDataFromWindow() override;

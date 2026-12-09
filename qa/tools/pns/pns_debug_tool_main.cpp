@@ -67,20 +67,19 @@ int replay_main_func( int argc, char* argv[] )
 {
     wxCmdLineParser cl_parser( argc, argv );
     cl_parser.SetDesc( g_cmdLineDesc );
-    cl_parser.AddUsageText(
-            _( "PNS Log (Re)player. Allows to step through the log written by the ROUTER_TOOL "
-                "in debug KiCad builds." ) );
+    cl_parser.AddUsageText( _( "PNS Log (Re)player. Allows to step through the log written by the ROUTER_TOOL "
+                               "in debug KiCad builds." ) );
 
     int cmd_parsed_ok = cl_parser.Parse();
 
-    if( cl_parser.Found("help") )
+    if( cl_parser.Found( "help" ) )
     {
         return 0;
     }
 
     if( cmd_parsed_ok != 0 )
     {
-        printf("P&S Log Replay/Debug tool. For command line options, call %s -h.\n\n", argv[0] );
+        printf( "P&S Log Replay/Debug tool. For command line options, call %s -h.\n\n", argv[0] );
         return ( cmd_parsed_ok == -1 ) ? KI_TEST::RET_CODES::OK : KI_TEST::RET_CODES::BAD_CMDLINE;
     }
 

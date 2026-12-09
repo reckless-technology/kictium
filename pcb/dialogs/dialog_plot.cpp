@@ -45,7 +45,7 @@
 #include <tool/tool_manager.h>
 #include <tools/zone_filler_tool.h>
 #include <tools/drc_tool.h>
-#include <math/util.h>      // for KiROUND
+#include <math/util.h> // for KiROUND
 #include <macros.h>
 #include <jobs/job_export_pcb_gerbers.h>
 #include <jobs/job_export_pcb_hpgl.h>
@@ -68,10 +68,10 @@ static double selectionToScale( int selection )
     switch( selection )
     {
     default: return 1.0;
-    case 0:  return 0.0;
-    case 2:  return 1.5;
-    case 3:  return 2.0;
-    case 4:  return 3.0;
+    case 0: return 0.0;
+    case 2: return 1.5;
+    case 3: return 2.0;
+    case 4: return 3.0;
     }
 }
 
@@ -84,13 +84,15 @@ class PCB_LAYER_ID_CLIENT_DATA : public wxClientData
 public:
     PCB_LAYER_ID_CLIENT_DATA() :
             m_id( UNDEFINED_LAYER )
-    { }
+    {
+    }
 
     PCB_LAYER_ID_CLIENT_DATA( PCB_LAYER_ID aId ) :
             m_id( aId )
-    { }
+    {
+    }
 
-    void SetData( PCB_LAYER_ID aId ) { m_id = aId; }
+    void         SetData( PCB_LAYER_ID aId ) { m_id = aId; }
     PCB_LAYER_ID Layer() const { return m_id; }
 
 private:
@@ -104,8 +106,8 @@ PCB_LAYER_ID_CLIENT_DATA* getLayerClientData( const wxRearrangeList* aList, int 
 }
 
 
-DIALOG_PLOT::DIALOG_PLOT( PCB_EDIT_FRAME* aEditFrame )
-    : DIALOG_PLOT( aEditFrame, aEditFrame )
+DIALOG_PLOT::DIALOG_PLOT( PCB_EDIT_FRAME* aEditFrame ) :
+        DIALOG_PLOT( aEditFrame, aEditFrame )
 {
 }
 
@@ -175,7 +177,7 @@ DIALOG_PLOT::DIALOG_PLOT( PCB_EDIT_FRAME* aEditFrame, wxWindow* aParent, JOB_EXP
 
     for( PCB_LAYER_ID layer : board->GetEnabledLayers().SeqStackupForPlotting() )
     {
-        wxString     layerName = board->GetLayerName( layer );
+        wxString layerName = board->GetLayerName( layer );
 
         // wxCOL_WIDTH_AUTOSIZE doesn't work on all platforms, so we calculate width here
         textWidth = std::max( textWidth, KIUI::GetTextSize( layerName, m_layerCheckListBox ).x );
@@ -201,18 +203,17 @@ DIALOG_PLOT::DIALOG_PLOT( PCB_EDIT_FRAME* aEditFrame, wxWindow* aParent, JOB_EXP
     checkColSize += 30;
 #endif
 
-    m_layerCheckListBox->SetMinClientSize( wxSize( checkColSize + layerColSize,
-                                                   m_layerCheckListBox->GetMinClientSize().y ) );
+    m_layerCheckListBox->SetMinClientSize(
+            wxSize( checkColSize + layerColSize, m_layerCheckListBox->GetMinClientSize().y ) );
 
     wxStaticBox*      allLayersLabel = new wxStaticBox( this, wxID_ANY, _( "Plot on All Layers" ) );
-	wxStaticBoxSizer* sbSizer = new wxStaticBoxSizer( allLayersLabel, wxVERTICAL );
+    wxStaticBoxSizer* sbSizer = new wxStaticBoxSizer( allLayersLabel, wxVERTICAL );
 
-	m_plotAllLayersList = new wxRearrangeList( sbSizer->GetStaticBox(), wxID_ANY,
-                                               wxDefaultPosition, wxDefaultSize,
+    m_plotAllLayersList = new wxRearrangeList( sbSizer->GetStaticBox(), wxID_ANY, wxDefaultPosition, wxDefaultSize,
                                                plotAllLayersOrder, plotAllLayersChoicesStrings, 0 );
 
-    m_plotAllLayersList->SetMinClientSize( wxSize( checkColSize + layerColSize,
-                                                   m_plotAllLayersList->GetMinClientSize().y ) );
+    m_plotAllLayersList->SetMinClientSize(
+            wxSize( checkColSize + layerColSize, m_plotAllLayersList->GetMinClientSize().y ) );
 
     // Attach the LAYER_ID to each item in m_plotAllLayersList
     // plotAllLayersChoicesStrings and layersIdChoiceList are in the same order,
@@ -220,7 +221,7 @@ DIALOG_PLOT::DIALOG_PLOT( PCB_EDIT_FRAME* aEditFrame, wxWindow* aParent, JOB_EXP
     for( size_t idx = 0; idx < layersIdChoiceList.size(); idx++ )
     {
         wxString& txt = plotAllLayersChoicesStrings[idx];
-        int list_idx = m_plotAllLayersList->FindString( txt, true );
+        int       list_idx = m_plotAllLayersList->FindString( txt, true );
 
         PCB_LAYER_ID layer_id = layersIdChoiceList[idx];
         m_plotAllLayersList->SetClientObject( list_idx, new PCB_LAYER_ID_CLIENT_DATA( layer_id ) );
@@ -231,15 +232,15 @@ DIALOG_PLOT::DIALOG_PLOT( PCB_EDIT_FRAME* aEditFrame, wxWindow* aParent, JOB_EXP
     wxBoxSizer* bButtonSizer;
     bButtonSizer = new wxBoxSizer( wxHORIZONTAL );
 
-    m_bpMoveUp = new STD_BITMAP_BUTTON( sbSizer->GetStaticBox(), wxID_ANY, wxNullBitmap,
-                                        wxDefaultPosition, wxDefaultSize, wxBU_AUTODRAW | 0 );
+    m_bpMoveUp = new STD_BITMAP_BUTTON( sbSizer->GetStaticBox(), wxID_ANY, wxNullBitmap, wxDefaultPosition,
+                                        wxDefaultSize, wxBU_AUTODRAW | 0 );
     m_bpMoveUp->SetToolTip( _( "Move current selection up" ) );
     m_bpMoveUp->SetBitmap( KiBitmapBundle( BITMAPS::small_up ) );
 
     bButtonSizer->Add( m_bpMoveUp, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, 3 );
 
-    m_bpMoveDown = new STD_BITMAP_BUTTON( sbSizer->GetStaticBox(), wxID_ANY, wxNullBitmap,
-                                          wxDefaultPosition, wxDefaultSize, wxBU_AUTODRAW | 0 );
+    m_bpMoveDown = new STD_BITMAP_BUTTON( sbSizer->GetStaticBox(), wxID_ANY, wxNullBitmap, wxDefaultPosition,
+                                          wxDefaultSize, wxBU_AUTODRAW | 0 );
     m_bpMoveDown->SetToolTip( _( "Move current selection down" ) );
     m_bpMoveDown->SetBitmap( KiBitmapBundle( BITMAPS::small_down ) );
 
@@ -269,11 +270,11 @@ DIALOG_PLOT::DIALOG_PLOT( PCB_EDIT_FRAME* aEditFrame, wxWindow* aParent, JOB_EXP
     m_bpMoveUp->Bind( wxEVT_COMMAND_BUTTON_CLICKED, &DIALOG_PLOT::onPlotAllListMoveUp, this );
     m_bpMoveDown->Bind( wxEVT_COMMAND_BUTTON_CLICKED, &DIALOG_PLOT::onPlotAllListMoveDown, this );
 
-    m_layerCheckListBox->Connect( wxEVT_RIGHT_DOWN, wxMouseEventHandler( DIALOG_PLOT::OnRightClickLayers ),
-                                  nullptr, this );
+    m_layerCheckListBox->Connect( wxEVT_RIGHT_DOWN, wxMouseEventHandler( DIALOG_PLOT::OnRightClickLayers ), nullptr,
+                                  this );
 
-    m_plotAllLayersList->Connect( wxEVT_RIGHT_DOWN, wxMouseEventHandler( DIALOG_PLOT::OnRightClickAllLayers ),
-                                  nullptr, this );
+    m_plotAllLayersList->Connect( wxEVT_RIGHT_DOWN, wxMouseEventHandler( DIALOG_PLOT::OnRightClickAllLayers ), nullptr,
+                                  this );
 }
 
 
@@ -376,8 +377,8 @@ void DIALOG_PLOT::updateColorThemeControl()
 
 bool DIALOG_PLOT::TransferDataToWindow()
 {
-    BOARD*      board = m_editFrame->GetBoard();
-    wxFileName  fileName;
+    BOARD*     board = m_editFrame->GetBoard();
+    wxFileName fileName;
 
     PROJECT_FILE& projectFile = m_editFrame->Prj().GetProjectFile();
 
@@ -413,8 +414,8 @@ bool DIALOG_PLOT::TransferDataToWindow()
 
     setColorThemeSelection( m_job ? m_job->m_colorTheme : wxString() );
 
-    if( !m_job && !projectFile.m_PcbLastPath[ LAST_PATH_PLOT ].IsEmpty() )
-        m_plotOpts.SetOutputDirectory( projectFile.m_PcbLastPath[ LAST_PATH_PLOT ] );
+    if( !m_job && !projectFile.m_PcbLastPath[LAST_PATH_PLOT].IsEmpty() )
+        m_plotOpts.SetOutputDirectory( projectFile.m_PcbLastPath[LAST_PATH_PLOT] );
 
     if( m_job
         && !( m_job->m_plotFormat == JOB_EXPORT_PCB_PLOT::PLOT_FORMAT::POST
@@ -433,19 +434,19 @@ bool DIALOG_PLOT::TransferDataToWindow()
 
     // The reasonable width correction value must be in a range of
     // [-(MinTrackWidth-1), +(MinClearanceValue-1)] decimils.
-    m_widthAdjustMinValue   = -( board->GetDesignSettings().m_TrackMinWidth - 1 );
-    m_widthAdjustMaxValue   = board->GetDesignSettings().GetSmallestClearanceValue() - 1;
+    m_widthAdjustMinValue = -( board->GetDesignSettings().m_TrackMinWidth - 1 );
+    m_widthAdjustMaxValue = board->GetDesignSettings().GetSmallestClearanceValue() - 1;
 
     switch( m_plotOpts.GetFormat() )
     {
     default:
     case PLOT_FORMAT::GERBER: m_plotFormatOpt->SetSelection( 0 ); break;
-    case PLOT_FORMAT::POST:   m_plotFormatOpt->SetSelection( 1 ); break;
-    case PLOT_FORMAT::SVG:    m_plotFormatOpt->SetSelection( 2 ); break;
-    case PLOT_FORMAT::DXF:    m_plotFormatOpt->SetSelection( 3 ); break;
-    case PLOT_FORMAT::HPGL:   /* no longer supported */           break;
-    case PLOT_FORMAT::PDF:    m_plotFormatOpt->SetSelection( 4 ); break;
-    case PLOT_FORMAT::PNG:    m_plotFormatOpt->SetSelection( 5 ); break;
+    case PLOT_FORMAT::POST: m_plotFormatOpt->SetSelection( 1 ); break;
+    case PLOT_FORMAT::SVG: m_plotFormatOpt->SetSelection( 2 ); break;
+    case PLOT_FORMAT::DXF: m_plotFormatOpt->SetSelection( 3 ); break;
+    case PLOT_FORMAT::HPGL: /* no longer supported */ break;
+    case PLOT_FORMAT::PDF: m_plotFormatOpt->SetSelection( 4 ); break;
+    case PLOT_FORMAT::PNG: m_plotFormatOpt->SetSelection( 5 ); break;
     }
 
     m_plotPSNegativeOpt->SetValue( m_plotOpts.GetNegative() );
@@ -463,8 +464,8 @@ bool DIALOG_PLOT::TransferDataToWindow()
     if( m_job )
     {
         // A new Gerber job starts with every copper layer, as a fabrication set needs them all
-        bool newGerberJob = m_job->m_plotFormat == JOB_EXPORT_PCB_PLOT::PLOT_FORMAT::GERBER
-                            && m_job->m_plotLayerSequence.empty();
+        bool newGerberJob =
+                m_job->m_plotFormat == JOB_EXPORT_PCB_PLOT::PLOT_FORMAT::GERBER && m_job->m_plotLayerSequence.empty();
 
         m_allCopperLayers->SetValue( m_job->m_plotAllCopperLayers || newGerberJob );
 
@@ -506,9 +507,8 @@ bool DIALOG_PLOT::TransferDataToWindow()
     m_plotPadNumbers->SetValue( m_plotOpts.GetPlotPadNumbers() );
     m_plotPadNumbers->Enable( m_plotOpts.GetSketchPadsOnFabLayers() );
 
-    m_plotDNP->SetValue( m_plotOpts.GetHideDNPFPsOnFabLayers()
-                            || m_plotOpts.GetSketchDNPFPsOnFabLayers()
-                            || m_plotOpts.GetCrossoutDNPFPsOnFabLayers() );
+    m_plotDNP->SetValue( m_plotOpts.GetHideDNPFPsOnFabLayers() || m_plotOpts.GetSketchDNPFPsOnFabLayers()
+                         || m_plotOpts.GetCrossoutDNPFPsOnFabLayers() );
 
     if( m_plotDNP->GetValue() )
     {
@@ -705,15 +705,15 @@ void DIALOG_PLOT::transferPlotParamsToJob()
         m_job->m_colorTheme = getColorSettings()->GetFilename();
     }
 
-    if( m_job->m_plotFormat == JOB_EXPORT_PCB_PLOT::PLOT_FORMAT::SVG ||
-        m_job->m_plotFormat == JOB_EXPORT_PCB_PLOT::PLOT_FORMAT::PDF )
+    if( m_job->m_plotFormat == JOB_EXPORT_PCB_PLOT::PLOT_FORMAT::SVG
+        || m_job->m_plotFormat == JOB_EXPORT_PCB_PLOT::PLOT_FORMAT::PDF )
     {
         switch( m_plotOpts.GetDrillMarksType() )
         {
-        case DRILL_MARKS::NO_DRILL_SHAPE:    m_job->m_drillShapeOption = DRILL_MARKS::NO_DRILL_SHAPE;    break;
+        case DRILL_MARKS::NO_DRILL_SHAPE: m_job->m_drillShapeOption = DRILL_MARKS::NO_DRILL_SHAPE; break;
         case DRILL_MARKS::SMALL_DRILL_SHAPE: m_job->m_drillShapeOption = DRILL_MARKS::SMALL_DRILL_SHAPE; break;
         default:
-        case DRILL_MARKS::FULL_DRILL_SHAPE:  m_job->m_drillShapeOption = DRILL_MARKS::FULL_DRILL_SHAPE;  break;
+        case DRILL_MARKS::FULL_DRILL_SHAPE: m_job->m_drillShapeOption = DRILL_MARKS::FULL_DRILL_SHAPE; break;
         }
     }
 
@@ -749,8 +749,7 @@ void DIALOG_PLOT::reInitDialog()
 
     if( !m_job && ( knownViolations || exclusions ) )
     {
-        m_DRCExclusionsWarning->SetLabel( wxString::Format( m_DRCWarningTemplate, knownViolations,
-                                                            exclusions ) );
+        m_DRCExclusionsWarning->SetLabel( wxString::Format( m_DRCWarningTemplate, knownViolations, exclusions ) );
         m_DRCExclusionsWarning->Show();
     }
     else
@@ -758,11 +757,11 @@ void DIALOG_PLOT::reInitDialog()
         m_DRCExclusionsWarning->Hide();
     }
 
-    BOARD* board = m_editFrame->GetBoard();
+    BOARD*                       board = m_editFrame->GetBoard();
     const BOARD_DESIGN_SETTINGS& brd_settings = board->GetDesignSettings();
 
-    if( getPlotFormat() == PLOT_FORMAT::GERBER &&
-        ( brd_settings.m_SolderMaskExpansion || brd_settings.m_SolderMaskMinWidth ) )
+    if( getPlotFormat() == PLOT_FORMAT::GERBER
+        && ( brd_settings.m_SolderMaskExpansion || brd_settings.m_SolderMaskMinWidth ) )
     {
         m_PlotOptionsSizer->Show( m_SizerSolderMaskAlert );
     }
@@ -787,19 +786,18 @@ wxString DIALOG_PLOT::getSelectedVariant() const
 
 void DIALOG_PLOT::arrangeAllLayersList( const LSEQ& aSeq )
 {
-    auto findLayer =
-            [&]( wxRearrangeList* aList, PCB_LAYER_ID aLayer ) -> int
-            {
-                for( int ii = 0; ii < (int) aList->GetCount(); ++ii )
-                {
-                    if( getLayerClientData( aList, ii )->Layer() == aLayer )
-                        return ii;
-                }
+    auto findLayer = [&]( wxRearrangeList* aList, PCB_LAYER_ID aLayer ) -> int
+    {
+        for( int ii = 0; ii < (int) aList->GetCount(); ++ii )
+        {
+            if( getLayerClientData( aList, ii )->Layer() == aLayer )
+                return ii;
+        }
 
-                return -1;
-            };
+        return -1;
+    };
 
-    int  idx = 0;
+    int idx = 0;
 
     for( PCB_LAYER_ID layer : aSeq )
     {
@@ -817,12 +815,12 @@ void DIALOG_PLOT::arrangeAllLayersList( const LSEQ& aSeq )
 }
 
 
-#define ID_LAYER_FAB              13001
-#define ID_SELECT_COPPER_LAYERS   13002
+#define ID_LAYER_FAB 13001
+#define ID_SELECT_COPPER_LAYERS 13002
 #define ID_DESELECT_COPPER_LAYERS 13003
-#define ID_SELECT_ALL_LAYERS      13004
-#define ID_DESELECT_ALL_LAYERS    13005
-#define ID_STACKUP_ORDER          13006
+#define ID_SELECT_ALL_LAYERS 13004
+#define ID_DESELECT_ALL_LAYERS 13005
+#define ID_STACKUP_ORDER 13006
 
 
 // A helper function to show a popup menu, when the dialog is right clicked.
@@ -843,59 +841,58 @@ void DIALOG_PLOT::OnRightClickLayers( wxMouseEvent& event [[maybe_unused]] )
     menu.Append( new wxMenuItem( &menu, ID_DESELECT_ALL_LAYERS, _( "Deselect All Layers" ) ) );
 
     menu.Bind( wxEVT_COMMAND_MENU_SELECTED,
-            [&]( wxCommandEvent& aCmd )
-            {
-                switch( aCmd.GetId() )
-                {
-                case ID_LAYER_FAB: // Select layers usually needed to build a board
-                {
-                    for( unsigned i = 0; i < m_layerList.size(); i++ )
-                    {
-                        LSET layermask( { m_layerList[ i ] } );
+               [&]( wxCommandEvent& aCmd )
+               {
+                   switch( aCmd.GetId() )
+                   {
+                   case ID_LAYER_FAB: // Select layers usually needed to build a board
+                   {
+                       for( unsigned i = 0; i < m_layerList.size(); i++ )
+                       {
+                           LSET layermask( { m_layerList[i] } );
 
-                        if( ( layermask & fab_layer_set ).any() )
-                            m_layerCheckListBox->Check( i, true );
-                        else
-                            m_layerCheckListBox->Check( i, false );
-                    }
+                           if( ( layermask & fab_layer_set ).any() )
+                               m_layerCheckListBox->Check( i, true );
+                           else
+                               m_layerCheckListBox->Check( i, false );
+                       }
 
-                    break;
-                }
+                       break;
+                   }
 
-                case ID_SELECT_COPPER_LAYERS:
-                    for( unsigned i = 0; i < m_layerList.size(); i++ )
-                    {
-                        if( IsCopperLayer( m_layerList[i] ) )
-                            m_layerCheckListBox->Check( i, true );
-                    }
+                   case ID_SELECT_COPPER_LAYERS:
+                       for( unsigned i = 0; i < m_layerList.size(); i++ )
+                       {
+                           if( IsCopperLayer( m_layerList[i] ) )
+                               m_layerCheckListBox->Check( i, true );
+                       }
 
-                    break;
+                       break;
 
-                case ID_DESELECT_COPPER_LAYERS:
-                    for( unsigned i = 0; i < m_layerList.size(); i++ )
-                    {
-                        if( IsCopperLayer( m_layerList[i] ) )
-                            m_layerCheckListBox->Check( i, false );
-                    }
+                   case ID_DESELECT_COPPER_LAYERS:
+                       for( unsigned i = 0; i < m_layerList.size(); i++ )
+                       {
+                           if( IsCopperLayer( m_layerList[i] ) )
+                               m_layerCheckListBox->Check( i, false );
+                       }
 
-                    break;
+                       break;
 
-                case ID_SELECT_ALL_LAYERS:
-                    for( unsigned i = 0; i < m_layerList.size(); i++ )
-                        m_layerCheckListBox->Check( i, true );
+                   case ID_SELECT_ALL_LAYERS:
+                       for( unsigned i = 0; i < m_layerList.size(); i++ )
+                           m_layerCheckListBox->Check( i, true );
 
-                    break;
+                       break;
 
-                case ID_DESELECT_ALL_LAYERS:
-                    for( unsigned i = 0; i < m_layerList.size(); i++ )
-                        m_layerCheckListBox->Check( i, false );
+                   case ID_DESELECT_ALL_LAYERS:
+                       for( unsigned i = 0; i < m_layerList.size(); i++ )
+                           m_layerCheckListBox->Check( i, false );
 
-                    break;
+                       break;
 
-                default:
-                    aCmd.Skip();
-                }
-            } );
+                   default: aCmd.Skip();
+                   }
+               } );
 
     PopupMenu( &menu );
 
@@ -965,34 +962,33 @@ void DIALOG_PLOT::OnRightClickAllLayers( wxMouseEvent& event [[maybe_unused]] )
     menu.Append( new wxMenuItem( &menu, ID_STACKUP_ORDER, _( "Order as Board Stackup" ) ) );
 
     menu.Bind( wxEVT_COMMAND_MENU_SELECTED,
-            [&]( wxCommandEvent& aCmd )
-            {
-                switch( aCmd.GetId() )
-                {
-                case ID_SELECT_ALL_LAYERS:
-                    for( unsigned i = 0; i < m_plotAllLayersList->GetCount(); i++ )
-                        m_plotAllLayersList->Check( i, true );
+               [&]( wxCommandEvent& aCmd )
+               {
+                   switch( aCmd.GetId() )
+                   {
+                   case ID_SELECT_ALL_LAYERS:
+                       for( unsigned i = 0; i < m_plotAllLayersList->GetCount(); i++ )
+                           m_plotAllLayersList->Check( i, true );
 
-                    break;
+                       break;
 
-                case ID_DESELECT_ALL_LAYERS:
-                    for( unsigned i = 0; i < m_plotAllLayersList->GetCount(); i++ )
-                        m_plotAllLayersList->Check( i, false );
+                   case ID_DESELECT_ALL_LAYERS:
+                       for( unsigned i = 0; i < m_plotAllLayersList->GetCount(); i++ )
+                           m_plotAllLayersList->Check( i, false );
 
-                    break;
+                       break;
 
-                case ID_STACKUP_ORDER:
-                {
-                    LSEQ stackup = m_editFrame->GetBoard()->GetEnabledLayers().SeqStackupForPlotting();
-                    arrangeAllLayersList( stackup );
-                    m_plotAllLayersList->Select( -1 );
-                    break;
-                }
+                   case ID_STACKUP_ORDER:
+                   {
+                       LSEQ stackup = m_editFrame->GetBoard()->GetEnabledLayers().SeqStackupForPlotting();
+                       arrangeAllLayersList( stackup );
+                       m_plotAllLayersList->Select( -1 );
+                       break;
+                   }
 
-                default:
-                    aCmd.Skip();
-                }
-            } );
+                   default: aCmd.Skip();
+                   }
+               } );
 
     PopupMenu( &menu );
 }
@@ -1028,11 +1024,10 @@ void DIALOG_PLOT::OnChangeDXFPlotMode( wxCommandEvent& event [[maybe_unused]] )
 void DIALOG_PLOT::onOutputDirectoryBrowseClicked( wxCommandEvent& event [[maybe_unused]] )
 {
     // Build the absolute path of current output directory to preselect it in the file browser.
-    std::function<bool( wxString* )> textResolver =
-            [&]( wxString* token ) -> bool
-            {
-                return m_editFrame->GetBoard()->ResolveTextVar( token, 0 );
-            };
+    std::function<bool( wxString* )> textResolver = [&]( wxString* token ) -> bool
+    {
+        return m_editFrame->GetBoard()->ResolveTextVar( token, 0 );
+    };
 
     wxString path = ResolveProjectPath( m_outputDirectoryName->GetValue(), &Prj(), &textResolver );
 
@@ -1063,13 +1058,8 @@ void DIALOG_PLOT::onOutputDirectoryBrowseClicked( wxCommandEvent& event [[maybe_
 PLOT_FORMAT DIALOG_PLOT::getPlotFormat()
 {
     // plot format id's are ordered like displayed in m_plotFormatOpt
-    static const PLOT_FORMAT plotFmt[] = {
-            PLOT_FORMAT::GERBER,
-            PLOT_FORMAT::POST,
-            PLOT_FORMAT::SVG,
-            PLOT_FORMAT::DXF,
-            PLOT_FORMAT::PDF,
-            PLOT_FORMAT::PNG };
+    static const PLOT_FORMAT plotFmt[] = { PLOT_FORMAT::GERBER, PLOT_FORMAT::POST, PLOT_FORMAT::SVG,
+                                           PLOT_FORMAT::DXF,    PLOT_FORMAT::PDF,  PLOT_FORMAT::PNG };
 
     return plotFmt[m_plotFormatOpt->GetSelection()];
 }
@@ -1082,11 +1072,11 @@ void DIALOG_PLOT::SetPlotFormat( wxCommandEvent& event )
 
     // The alert message about non 0 solder mask min width and margin is shown
     // only in gerber format and if min mask width or mask margin is not 0
-    BOARD* board = m_editFrame->GetBoard();
+    BOARD*                       board = m_editFrame->GetBoard();
     const BOARD_DESIGN_SETTINGS& brd_settings = board->GetDesignSettings();
 
     if( getPlotFormat() == PLOT_FORMAT::GERBER
-            && ( brd_settings.m_SolderMaskExpansion || brd_settings.m_SolderMaskMinWidth ) )
+        && ( brd_settings.m_SolderMaskExpansion || brd_settings.m_SolderMaskMinWidth ) )
     {
         m_PlotOptionsSizer->Show( m_SizerSolderMaskAlert );
     }
@@ -1184,12 +1174,11 @@ void DIALOG_PLOT::SetPlotFormat( wxCommandEvent& event )
 
     default:
     case PLOT_FORMAT::HPGL:
-    case PLOT_FORMAT::UNDEFINED:
-        break;
+    case PLOT_FORMAT::UNDEFINED: break;
     }
 
-    for( wxSizer* formatSizer : { m_GerberOptionsSizer, m_PSOptionsSizer, m_SizerDXF_options,
-                                  m_svgOptionsSizer, m_PDFOptionsSizer, m_pngOptionsSizer } )
+    for( wxSizer* formatSizer : { m_GerberOptionsSizer, m_PSOptionsSizer, m_SizerDXF_options, m_svgOptionsSizer,
+                                  m_PDFOptionsSizer, m_pngOptionsSizer } )
     {
         m_PlotOptionsSizer->Show( formatSizer, formatSizer == shownFormatSizer );
     }
@@ -1253,12 +1242,9 @@ void DIALOG_PLOT::applyPlotSettings()
     tempOptions.SetPlotPadNumbers( m_plotPadNumbers->GetValue() );
     tempOptions.SetPlotValue( !m_job || m_plotFootprintValues->GetValue() );
     tempOptions.SetPlotReference( !m_job || m_plotRefDes->GetValue() );
-    tempOptions.SetHideDNPFPsOnFabLayers( m_plotDNP->GetValue()
-                                            && m_hideDNP->GetValue() );
-    tempOptions.SetSketchDNPFPsOnFabLayers( m_plotDNP->GetValue()
-                                            && m_crossoutDNP->GetValue() );
-    tempOptions.SetCrossoutDNPFPsOnFabLayers( m_plotDNP->GetValue()
-                                            && m_crossoutDNP->GetValue() );
+    tempOptions.SetHideDNPFPsOnFabLayers( m_plotDNP->GetValue() && m_hideDNP->GetValue() );
+    tempOptions.SetSketchDNPFPsOnFabLayers( m_plotDNP->GetValue() && m_crossoutDNP->GetValue() );
+    tempOptions.SetCrossoutDNPFPsOnFabLayers( m_plotDNP->GetValue() && m_crossoutDNP->GetValue() );
     tempOptions.SetUseAuxOrigin( m_useAuxOriginCheckBox->GetValue() );
     tempOptions.SetScaleSelection( m_scaleOpt->GetSelection() );
 
@@ -1386,7 +1372,7 @@ void DIALOG_PLOT::applyPlotSettings()
 
     // Add selected layers from plot on all layers list in order set by user.
     wxArrayInt plotOnAllLayers;
-    LSEQ commonLayers;
+    LSEQ       commonLayers;
 
     if( m_plotAllLayersList->GetCheckedItems( plotOnAllLayers ) )
     {
@@ -1403,9 +1389,8 @@ void DIALOG_PLOT::applyPlotSettings()
 
     tempOptions.SetPlotOnAllLayersSequence( commonLayers );
 
-    tempOptions.SetLayerSelection( PCB_PLOTTER::DialogLayerSelection( selectedLayers,
-                                                                      m_editFrame->GetBoard()->GetEnabledLayers(),
-                                                                      m_job != nullptr ) );
+    tempOptions.SetLayerSelection( PCB_PLOTTER::DialogLayerSelection(
+            selectedLayers, m_editFrame->GetBoard()->GetEnabledLayers(), m_job != nullptr ) );
 
     tempOptions.SetNegative( m_plotPSNegativeOpt->GetValue() );
     tempOptions.SetA4Output( m_forcePSA4OutputOpt->GetValue() );
@@ -1415,7 +1400,7 @@ void DIALOG_PLOT::applyPlotSettings()
     dirStr = m_outputDirectoryName->GetValue();
     dirStr.Replace( wxT( "\\" ), wxT( "/" ) );
     tempOptions.SetOutputDirectory( dirStr );
-    m_editFrame->Prj().GetProjectFile().m_PcbLastPath[ LAST_PATH_PLOT ] = dirStr;
+    m_editFrame->Prj().GetProjectFile().m_PcbLastPath[LAST_PATH_PLOT] = dirStr;
 
     if( !m_job && !m_plotOpts.IsSameAs( tempOptions ) )
     {
@@ -1466,12 +1451,11 @@ void DIALOG_PLOT::Plot( wxCommandEvent& event [[maybe_unused]] )
         // Create output directory if it does not exist (also transform it in absolute form).
         // Bail if it fails.
 
-        std::function<bool( wxString* )> textResolver =
-                [&]( wxString* token ) -> bool
-                {
-                    // Handles board->GetTitleBlock() *and* board->GetProject()
-                    return m_editFrame->GetBoard()->ResolveTextVar( token, 0 );
-                };
+        std::function<bool( wxString* )> textResolver = [&]( wxString* token ) -> bool
+        {
+            // Handles board->GetTitleBlock() *and* board->GetProject()
+            return m_editFrame->GetBoard()->ResolveTextVar( token, 0 );
+        };
 
         wxString path = ExpandPathVariables( m_plotOpts.GetOutputDirectory(), board->GetProject(), &textResolver );
 
@@ -1494,11 +1478,11 @@ void DIALOG_PLOT::Plot( wxCommandEvent& event [[maybe_unused]] )
 
         switch( m_plotOpts.GetScaleSelection() )
         {
-        default: m_plotOpts.SetScale( 1 );        break;
-        case 0:  m_plotOpts.SetAutoScale( true ); break;
-        case 2:  m_plotOpts.SetScale( 1.5 );      break;
-        case 3:  m_plotOpts.SetScale( 2 );        break;
-        case 4:  m_plotOpts.SetScale( 3 );        break;
+        default: m_plotOpts.SetScale( 1 ); break;
+        case 0: m_plotOpts.SetAutoScale( true ); break;
+        case 2: m_plotOpts.SetScale( 1.5 ); break;
+        case 3: m_plotOpts.SetScale( 2 ); break;
+        case 4: m_plotOpts.SetScale( 3 ); break;
         }
 
         /* If the scale factor edit controls are disabled or the scale value
@@ -1537,7 +1521,7 @@ void DIALOG_PLOT::Plot( wxCommandEvent& event [[maybe_unused]] )
         LSEQ layersToPlot = m_plotOpts.GetLayerSelection().UIOrder();
 
         wxArrayInt plotOnAllLayers;
-        LSEQ commonLayers;
+        LSEQ       commonLayers;
 
         if( m_plotAllLayersList->GetCheckedItems( plotOnAllLayers ) )
         {
@@ -1563,7 +1547,6 @@ void DIALOG_PLOT::Plot( wxCommandEvent& event [[maybe_unused]] )
 }
 
 
-
 void DIALOG_PLOT::onRunDRC( wxCommandEvent& event [[maybe_unused]] )
 {
     PCB_EDIT_FRAME* parent = dynamic_cast<PCB_EDIT_FRAME*>( GetParent() );
@@ -1587,11 +1570,10 @@ void DIALOG_PLOT::onRunDRC( wxCommandEvent& event [[maybe_unused]] )
 
 void DIALOG_PLOT::onOpenOutputDirectory( wxCommandEvent& event [[maybe_unused]] )
 {
-    std::function<bool( wxString* )> textResolver =
-            [&]( wxString* token ) -> bool
-            {
-                return m_editFrame->GetBoard()->ResolveTextVar( token, 0 );
-            };
+    std::function<bool( wxString* )> textResolver = [&]( wxString* token ) -> bool
+    {
+        return m_editFrame->GetBoard()->ResolveTextVar( token, 0 );
+    };
 
     wxString path = ResolveProjectPath( m_outputDirectoryName->GetValue(), &Prj(), &textResolver );
 

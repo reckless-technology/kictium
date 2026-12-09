@@ -134,12 +134,12 @@ public:
 private:
     double m_chordLen = 0.0;
     double m_halfChord = 0.0;
-    double m_ux = 0.0, m_uy = 0.0;      ///< Unit vector along chord (from start to end)
-    double m_nx = 0.0, m_ny = 0.0;      ///< Unit vector perpendicular to chord, toward arc center
+    double m_ux = 0.0, m_uy = 0.0; ///< Unit vector along chord (from start to end)
+    double m_nx = 0.0, m_ny = 0.0; ///< Unit vector perpendicular to chord, toward arc center
     double m_sagitta = 0.0;
     double m_radius = 0.0;
-    double m_centerOffset = 0.0;        ///< Distance from chord midpoint to arc center along n
-    double m_midx = 0.0, m_midy = 0.0;  ///< Chord midpoint coordinates
+    double m_centerOffset = 0.0;       ///< Distance from chord midpoint to arc center along n
+    double m_midx = 0.0, m_midy = 0.0; ///< Chord midpoint coordinates
     bool   m_valid = false;
 };
 

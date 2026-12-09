@@ -101,13 +101,11 @@ nlohmann::json validPackage()
         { "description_full", "a longer description" },
         { "identifier", "com.example.test" },
         { "type", "plugin" },
-        { "author", { { "name", "Someone" },
-                      { "contact", { { "web", "https://example.test" } } } } },
+        { "author", { { "name", "Someone" }, { "contact", { { "web", "https://example.test" } } } } },
         { "license", "MIT" },
         { "resources", { { "homepage", "https://example.test" } } },
-        { "versions", nlohmann::json::array( { { { "version", "1.0" },
-                                                 { "status", "stable" },
-                                                 { "kicad_version", "6.0" } } } ) }
+        { "versions",
+          nlohmann::json::array( { { { "version", "1.0" }, { "status", "stable" }, { "kicad_version", "6.0" } } } ) }
     };
 }
 
@@ -121,8 +119,7 @@ nlohmann::json validPackage()
 // which libstdc++ pulls in on one compiler but not the other.
 namespace __cxxabiv1
 {
-extern "C" void __cxa_throw( void* aException, std::type_info* aTypeInfo,
-                             void ( *aDestructor )( void* ) )
+extern "C" void __cxa_throw( void* aException, std::type_info* aTypeInfo, void ( *aDestructor )( void* ) )
 {
     if( g_countThrows.load( std::memory_order_relaxed ) )
         g_throwCount.fetch_add( 1, std::memory_order_relaxed );
@@ -150,14 +147,13 @@ BOOST_AUTO_TEST_CASE( PcmSchemasLoadWithoutThrowing )
         wxFileName schema = schemaPath( name );
         BOOST_REQUIRE_MESSAGE( schema.FileExists(), schema.GetFullPath() );
 
-        THROW_COUNTER counter;
+        THROW_COUNTER         counter;
         JSON_SCHEMA_VALIDATOR validator( schema );
 
         if( THROW_COUNTER::Supported() )
         {
             BOOST_CHECK_MESSAGE( counter.Count() == 0,
-                                 name << " raised " << counter.Count()
-                                      << " exception(s) while building the schema" );
+                                 name << " raised " << counter.Count() << " exception(s) while building the schema" );
         }
     }
 }
@@ -205,8 +201,7 @@ BOOST_AUTO_TEST_CASE( BothDefinitionContainersResolve )
 
         COLLECTING_JSON_ERROR_HANDLER resolved;
         validator.Validate( 42, resolved, uri );
-        BOOST_CHECK_MESSAGE( !resolved.HasErrors(),
-                             fragment << " did not resolve: " << resolved.FirstError() );
+        BOOST_CHECK_MESSAGE( !resolved.HasErrors(), fragment << " did not resolve: " << resolved.FirstError() );
 
         COLLECTING_JSON_ERROR_HANDLER enforced;
         validator.Validate( "not an integer", enforced, uri );

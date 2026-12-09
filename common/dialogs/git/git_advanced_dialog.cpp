@@ -422,8 +422,8 @@ wxWindow* GIT_ADVANCED_DIALOG::buildChangesPage( wxWindow* aBook )
     wxBoxSizer* sizer = new wxBoxSizer( wxVERTICAL );
 
     // The commit controls above, and once a file is picked, its changes below.
-    m_changesSplitter = new wxSplitterWindow( panel, wxID_ANY, wxDefaultPosition, wxDefaultSize,
-                                              wxSP_LIVE_UPDATE | wxSP_3DSASH );
+    m_changesSplitter =
+            new wxSplitterWindow( panel, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxSP_LIVE_UPDATE | wxSP_3DSASH );
     m_changesSplitter->SetMinimumPaneSize( panel->FromDIP( 120 ) );
     m_changesSplitter->SetSashGravity( 0.5 );
     m_changesSashPos = panel->FromDIP( 260 );
@@ -667,12 +667,12 @@ void GIT_ADVANCED_DIALOG::startFetch( std::shared_ptr<KIGIT_COMMON> aCommon, boo
             [aCommon, outcome, alive = m_fetch.Alive(), dialog = this]( const KIGIT_COMMON::CANCEL_TOKEN& aToken )
             {
                 GIT_PULL_HANDLER handler( aCommon.get() );
-                handler.SetProgressReporter( std::make_unique<KIGIT_STATUS_REPORTER>(
-                        alive,
-                        [dialog]( const wxString& aText )
-                        {
-                            dialog->ShowTransferProgress( aText );
-                        } ) );
+                handler.SetProgressReporter( std::make_unique<KIGIT_STATUS_REPORTER>( alive,
+                                                                                      [dialog]( const wxString& aText )
+                                                                                      {
+                                                                                          dialog->ShowTransferProgress(
+                                                                                                  aText );
+                                                                                      } ) );
                 handler.SetCancelToken( aToken );
                 handler.SetWaitForActionLock( true );
                 outcome->fetched = handler.PerformFetch();
@@ -871,5 +871,3 @@ void GIT_ADVANCED_DIALOG::RunGitAction( const std::function<bool( KIGIT_COMMON&,
 
     common->NotifyRefreshListeners();
 }
-
-

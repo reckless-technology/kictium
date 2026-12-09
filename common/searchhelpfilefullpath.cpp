@@ -92,8 +92,7 @@ wxString SearchHelpFileFullPath( const wxString& aBaseName )
 #endif
 
         // search HTML first, as it is the preferred format for help files
-        wxLogTrace( tracePathsAndFiles, wxS( "Checking SEARCH_STACK for file %s.html" ),
-                    aBaseName );
+        wxLogTrace( tracePathsAndFiles, wxS( "Checking SEARCH_STACK for file %s.html" ), aBaseName );
         helpFile = docPaths.FindValidPath( aBaseName + wxS( ".html" ) );
 
         if( !helpFile.IsEmpty() )

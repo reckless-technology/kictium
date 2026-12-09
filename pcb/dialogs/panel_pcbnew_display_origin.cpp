@@ -62,7 +62,7 @@ void PANEL_PCBNEW_DISPLAY_ORIGIN::loadSettings( APP_SETTINGS_BASE* aCfg [[maybe_
         else
             m_drillPlaceOrigin->SetValue( true );
 
-        if( cfg &&cfg->m_Display.m_DisplayInvertXAxis )
+        if( cfg && cfg->m_Display.m_DisplayInvertXAxis )
             m_xIncreasesLeft->SetValue( true );
         else
             m_xIncreasesRight->SetValue( true );
@@ -89,8 +89,8 @@ bool PANEL_PCBNEW_DISPLAY_ORIGIN::TransferDataFromWindow()
     {
         if( FOOTPRINT_EDITOR_SETTINGS* cfg = GetAppSettings<FOOTPRINT_EDITOR_SETTINGS>( "pcb_footprint" ) )
         {
-        cfg->m_DisplayInvertXAxis = m_xIncreasesLeft->GetValue();
-        cfg->m_DisplayInvertYAxis = m_yIncreasesUp->GetValue();
+            cfg->m_DisplayInvertXAxis = m_xIncreasesLeft->GetValue();
+            cfg->m_DisplayInvertYAxis = m_yIncreasesUp->GetValue();
         }
     }
     else
@@ -118,17 +118,15 @@ void PANEL_PCBNEW_DISPLAY_ORIGIN::ResetPanel()
     if( m_frameType == FRAME_FOOTPRINT_EDITOR )
     {
         FOOTPRINT_EDITOR_SETTINGS cfg;
-        cfg.Load();                     // Loading without a file will init to defaults
+        cfg.Load(); // Loading without a file will init to defaults
 
         loadSettings( &cfg );
     }
     else
     {
         PCBNEW_SETTINGS cfg;
-        cfg.Load();                     // Loading without a file will init to defaults
+        cfg.Load(); // Loading without a file will init to defaults
 
         loadSettings( &cfg );
     }
 }
-
-

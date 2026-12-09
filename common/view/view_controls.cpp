@@ -53,35 +53,35 @@ void VIEW_CONTROLS::Reset()
 
 void VC_SETTINGS::Reset()
 {
-    m_showCursor                      = false;
-    m_forcedPosition                  = { 0.0, 0.0 };
-    m_forceCursorPosition             = false;
-    m_cursorCaptured                  = false;
-    m_snappingEnabled                 = true;
-    m_grabMouse                       = false;
-    m_focusFollowSchPcb               = false;
-    m_autoPanEnabled                  = false;
-    m_autoPanSettingEnabled           = false;
-    m_autoPanMargin                   = 0.02f;
-    m_autoPanSpeed                    = 0.15f;
+    m_showCursor = false;
+    m_forcedPosition = { 0.0, 0.0 };
+    m_forceCursorPosition = false;
+    m_cursorCaptured = false;
+    m_snappingEnabled = true;
+    m_grabMouse = false;
+    m_focusFollowSchPcb = false;
+    m_autoPanEnabled = false;
+    m_autoPanSettingEnabled = false;
+    m_autoPanMargin = 0.02f;
+    m_autoPanSpeed = 0.15f;
     m_autoPanPixelsPerSecond = 1200.0f;
-    m_warpCursor                      = false;
-    m_horizontalPan                   = false;
-    m_zoomAcceleration                = false;
-    m_zoomSpeed                       = 5;
-    m_zoomSpeedAuto                   = true;
-    m_scrollModifierZoom              = 0;
-    m_scrollModifierPanH              = WXK_CONTROL;
-    m_scrollModifierPanV              = WXK_SHIFT;
-    m_motionPanModifier               = 0;
-    m_dragLeft                        = MOUSE_DRAG_ACTION::NONE;
-    m_dragMiddle                      = MOUSE_DRAG_ACTION::PAN;
-    m_dragRight                       = MOUSE_DRAG_ACTION::PAN;
+    m_warpCursor = false;
+    m_horizontalPan = false;
+    m_zoomAcceleration = false;
+    m_zoomSpeed = 5;
+    m_zoomSpeedAuto = true;
+    m_scrollModifierZoom = 0;
+    m_scrollModifierPanH = WXK_CONTROL;
+    m_scrollModifierPanV = WXK_SHIFT;
+    m_motionPanModifier = 0;
+    m_dragLeft = MOUSE_DRAG_ACTION::NONE;
+    m_dragMiddle = MOUSE_DRAG_ACTION::PAN;
+    m_dragRight = MOUSE_DRAG_ACTION::PAN;
     m_lastKeyboardCursorPositionValid = false;
-    m_lastKeyboardCursorPosition      = { 0.0, 0.0 };
-    m_lastKeyboardCursorCommand       = ACTIONS::CURSOR_NONE;
-    m_scrollReverseZoom               = false;
-    m_scrollReversePanH               = false;
+    m_lastKeyboardCursorPosition = { 0.0, 0.0 };
+    m_lastKeyboardCursorCommand = ACTIONS::CURSOR_NONE;
+    m_scrollReverseZoom = false;
+    m_scrollReversePanH = false;
 }
 
 

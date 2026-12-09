@@ -46,9 +46,9 @@ GERBVIEW_RENDER_SETTINGS::GERBVIEW_RENDER_SETTINGS()
     m_backgroundColor = COLOR4D::BLACK;
 
     m_componentHighlightString = "";
-    m_netHighlightString       = "";
+    m_netHighlightString = "";
     m_attributeHighlightString = "";
-    m_dcodeHighlightValue      = -1;
+    m_dcodeHighlightValue = -1;
 
     update();
 }
@@ -57,8 +57,7 @@ GERBVIEW_RENDER_SETTINGS::GERBVIEW_RENDER_SETTINGS()
 void GERBVIEW_RENDER_SETTINGS::LoadColors( const COLOR_SETTINGS* aSettings )
 {
     // Layers to draw gerber data read from gerber files:
-    for( int i = GERBVIEW_LAYER_ID_START;
-         i < GERBVIEW_LAYER_ID_START + GERBER_DRAWLAYERS_COUNT; i++ )
+    for( int i = GERBVIEW_LAYER_ID_START; i < GERBVIEW_LAYER_ID_START + GERBER_DRAWLAYERS_COUNT; i++ )
     {
         COLOR4D baseColor = aSettings->GetColor( i );
 
@@ -82,7 +81,7 @@ void GERBVIEW_RENDER_SETTINGS::LoadColors( const COLOR_SETTINGS* aSettings )
 
     // Ensure the generic LAYER_DRAWINGSHEET has the same color as the specialized
     // LAYER_GERBVIEW_DRAWINGSHEET
-    m_layerColors[LAYER_DRAWINGSHEET] = m_layerColors[ LAYER_GERBVIEW_DRAWINGSHEET ];
+    m_layerColors[LAYER_DRAWINGSHEET] = m_layerColors[LAYER_GERBVIEW_DRAWINGSHEET];
 
     update();
 }
@@ -99,15 +98,14 @@ void GERBVIEW_RENDER_SETTINGS::ClearHighlightSelections()
 
 COLOR4D GERBVIEW_RENDER_SETTINGS::GetColor( const VIEW_ITEM* aItem, int aLayer ) const
 {
-    const EDA_ITEM* item = dynamic_cast<const EDA_ITEM*>( aItem );
-    static const COLOR4D transparent = COLOR4D( 0, 0, 0, 0 );
+    const EDA_ITEM*         item = dynamic_cast<const EDA_ITEM*>( aItem );
+    static const COLOR4D    transparent = COLOR4D( 0, 0, 0, 0 );
     const GERBER_DRAW_ITEM* gbrItem = nullptr;
 
     if( item && item->Type() == GERBER_DRAW_ITEM_T )
         gbrItem = static_cast<const GERBER_DRAW_ITEM*>( item );
 
-    if( gbrItem && m_contrastMode == GBR_INACTIVE_LAYER_MODE::HIDDEN
-        && !GetLayerIsHighContrast( aLayer ) )
+    if( gbrItem && m_contrastMode == GBR_INACTIVE_LAYER_MODE::HIDDEN && !GetLayerIsHighContrast( aLayer ) )
     {
         return transparent;
     }
@@ -138,36 +136,35 @@ COLOR4D GERBVIEW_RENDER_SETTINGS::GetColor( const VIEW_ITEM* aItem, int aLayer )
         }
     }
 
-    if( !m_netHighlightString.IsEmpty() && gbrItem &&
-        m_netHighlightString == gbrItem->GetNetAttributes().m_Netname )
+    if( !m_netHighlightString.IsEmpty() && gbrItem && m_netHighlightString == gbrItem->GetNetAttributes().m_Netname )
     {
         auto it = m_layerColorsHi.find( aLayer );
         return it == m_layerColorsHi.end() ? COLOR4D::WHITE : it->second;
     }
 
-    if( !m_componentHighlightString.IsEmpty() && gbrItem &&
-        m_componentHighlightString == gbrItem->GetNetAttributes().m_Cmpref )
+    if( !m_componentHighlightString.IsEmpty() && gbrItem
+        && m_componentHighlightString == gbrItem->GetNetAttributes().m_Cmpref )
     {
         auto it = m_layerColorsHi.find( aLayer );
         return it == m_layerColorsHi.end() ? COLOR4D::WHITE : it->second;
     }
 
-    if( !m_attributeHighlightString.IsEmpty() && gbrItem && gbrItem->GetDcodeDescr() &&
-        m_attributeHighlightString == gbrItem->GetDcodeDescr()->m_AperFunction )
+    if( !m_attributeHighlightString.IsEmpty() && gbrItem && gbrItem->GetDcodeDescr()
+        && m_attributeHighlightString == gbrItem->GetDcodeDescr()->m_AperFunction )
     {
         auto it = m_layerColorsHi.find( aLayer );
         return it == m_layerColorsHi.end() ? COLOR4D::WHITE : it->second;
     }
 
-    if( m_dcodeHighlightValue> 0 && gbrItem && gbrItem->GetDcodeDescr() &&
-        m_dcodeHighlightValue == gbrItem->GetDcodeDescr()->m_Num_Dcode )
+    if( m_dcodeHighlightValue > 0 && gbrItem && gbrItem->GetDcodeDescr()
+        && m_dcodeHighlightValue == gbrItem->GetDcodeDescr()->m_Num_Dcode )
     {
         auto it = m_layerColorsHi.find( aLayer );
         return it == m_layerColorsHi.end() ? COLOR4D::WHITE : it->second;
     }
 
     // Return grayish color for non-highlighted layers in the high contrast mode
-    if( m_hiContrastEnabled && m_highContrastLayers.count( aLayer ) == 0)
+    if( m_hiContrastEnabled && m_highContrastLayers.count( aLayer ) == 0 )
     {
         auto it = m_hiContrastColor.find( aLayer );
         return it == m_hiContrastColor.end() ? COLOR4D::WHITE.Darkened( 0.25 ) : it->second;
@@ -194,7 +191,7 @@ bool GERBVIEW_RENDER_SETTINGS::GetShowPageLimits() const
 
 
 GERBVIEW_PAINTER::GERBVIEW_PAINTER( GAL* aGal ) :
-    PAINTER( aGal )
+        PAINTER( aGal )
 {
 }
 
@@ -235,13 +232,13 @@ void GERBVIEW_PAINTER::draw( /*const*/ GERBER_DRAW_ITEM* aItem, int aLayer )
         return;
     }
 
-    VECTOR2D start( aItem->GetABPosition( aItem->m_Start ) );   // TODO(JE) Getter
-    VECTOR2D end( aItem->GetABPosition( aItem->m_End ) );       // TODO(JE) Getter
-    int      width = aItem->m_Size.x;   // TODO(JE) Getter
+    VECTOR2D start( aItem->GetABPosition( aItem->m_Start ) ); // TODO(JE) Getter
+    VECTOR2D end( aItem->GetABPosition( aItem->m_End ) );     // TODO(JE) Getter
+    int      width = aItem->m_Size.x;                         // TODO(JE) Getter
     bool     isFilled = true;
     COLOR4D  color;
     // TODO(JE) This doesn't actually work properly for ImageNegative
-    bool     isNegative = ( aItem->GetLayerPolarity() ^ aItem->m_GerberImageFile->m_ImageNegative );
+    bool isNegative = ( aItem->GetLayerPolarity() ^ aItem->m_GerberImageFile->m_ImageNegative );
 
     // Draw DCODE overlay text
     if( IsDCodeLayer( aLayer ) )
@@ -261,12 +258,12 @@ void GERBVIEW_PAINTER::draw( /*const*/ GERBER_DRAW_ITEM* aItem, int aLayer )
         m_gal->SetIsFill( false );
         m_gal->SetStrokeColor( color );
         m_gal->SetFillColor( COLOR4D( 0, 0, 0, 0 ) );
-        m_gal->SetLineWidth( textSize/10 );
+        m_gal->SetLineWidth( textSize / 10 );
         m_gal->SetFontBold( false );
         m_gal->SetFontItalic( false );
         m_gal->SetFontUnderlined( false );
         m_gal->SetTextMirrored( false );
-        m_gal->SetGlyphSize( VECTOR2D( textSize, textSize) );
+        m_gal->SetGlyphSize( VECTOR2D( textSize, textSize ) );
         m_gal->SetHorizontalJustify( GR_TEXT_H_ALIGN_CENTER );
         m_gal->SetVerticalJustify( GR_TEXT_V_ALIGN_CENTER );
         m_gal->BitmapText( codeText, textPosition, orient );
@@ -327,8 +324,7 @@ void GERBVIEW_PAINTER::draw( /*const*/ GERBER_DRAW_ITEM* aItem, int aLayer )
             // We use the fastest CacheTriangulation calculation mode: no partition created because
             // the partition is useless in Gerbview, and very time consumming (optimized only
             // for pcbnew that has different internal unit)
-            if( m_gal->UsesPolygonTriangulationCache()
-                && !aItem->m_AbsolutePolygon.IsTriangulationUpToDate() )
+            if( m_gal->UsesPolygonTriangulationCache() && !aItem->m_AbsolutePolygon.IsTriangulationUpToDate() )
                 aItem->m_AbsolutePolygon.CacheTriangulation( false /* fastest triangulation calculation mode */ );
 
             m_gal->DrawPolygon( aItem->m_AbsolutePolygon );
@@ -379,11 +375,10 @@ void GERBVIEW_PAINTER::draw( /*const*/ GERBER_DRAW_ITEM* aItem, int aLayer )
             endAngle = startAngle + ANGLE_360;
 
         // Adjust the allowed approx error to convert arcs to segments:
-        int arc_to_seg_error = gerbIUScale.mmToIU( 0.005 );    // Allow 5 microns
-        m_gal->DrawArcSegment( center, radius, startAngle, endAngle - startAngle, width,
-                               arc_to_seg_error );
+        int arc_to_seg_error = gerbIUScale.mmToIU( 0.005 ); // Allow 5 microns
+        m_gal->DrawArcSegment( center, radius, startAngle, endAngle - startAngle, width, arc_to_seg_error );
 
-#if 0   // Arc Debugging only
+#if 0 // Arc Debugging only
         m_canvas->SetIsFill( false );
         m_canvas->SetIsStroke( true );
         m_canvas->SetLineWidth( 5 );
@@ -393,7 +388,7 @@ void GERBVIEW_PAINTER::draw( /*const*/ GERBER_DRAW_ITEM* aItem, int aLayer )
         m_canvas->DrawLine( center, aItem->GetABPosition( arcEnd ) );
 #endif
 
-#if 0   // Bbox arc Debugging only
+#if 0 // Bbox arc Debugging only
         m_canvas->SetIsFill( false );
         m_canvas->SetIsStroke( true );
         BOX2I box = aItem->GetBoundingBox();
@@ -447,14 +442,12 @@ void GERBVIEW_PAINTER::draw( /*const*/ GERBER_DRAW_ITEM* aItem, int aLayer )
         break;
     }
 
-    default:
-        wxASSERT_MSG( false, wxT( "GERBER_DRAW_ITEM shape is unknown!" ) );
-        break;
+    default: wxASSERT_MSG( false, wxT( "GERBER_DRAW_ITEM shape is unknown!" ) ); break;
     }
     m_gal->SetNegativeDrawMode( false );
 
-    // Enable for bounding box debugging
-    #if 0
+// Enable for bounding box debugging
+#if 0
     const BOX2I& bb = aItem->ViewBBox();
     m_canvas->SetIsStroke( true );
     m_canvas->SetIsFill( true );
@@ -462,12 +455,12 @@ void GERBVIEW_PAINTER::draw( /*const*/ GERBER_DRAW_ITEM* aItem, int aLayer )
     m_canvas->SetStrokeColor( COLOR4D(0.9, 0.9, 0, 0.4) );
     m_canvas->SetFillColor( COLOR4D(0.9, 0.9, 0, 0.1) );
     m_canvas->DrawRectangle( bb.GetOrigin(), bb.GetEnd() );
-    #endif
+#endif
 }
 
 
-void GERBVIEW_PAINTER::drawPolygon( GERBER_DRAW_ITEM* aParent, const SHAPE_POLY_SET& aPolygon,
-                                    bool aFilled, bool aShift )
+void GERBVIEW_PAINTER::drawPolygon( GERBER_DRAW_ITEM* aParent, const SHAPE_POLY_SET& aPolygon, bool aFilled,
+                                    bool aShift )
 {
     wxASSERT( aPolygon.OutlineCount() == 1 );
 
@@ -477,7 +470,7 @@ void GERBVIEW_PAINTER::drawPolygon( GERBER_DRAW_ITEM* aParent, const SHAPE_POLY_
     SHAPE_POLY_SET poly;
     poly.NewOutline();
     const std::vector<VECTOR2I> pts = aPolygon.COutline( 0 ).CPoints();
-    VECTOR2I offset = aShift ? VECTOR2I( aParent->m_Start ) : VECTOR2I( 0, 0 );
+    VECTOR2I                    offset = aShift ? VECTOR2I( aParent->m_Start ) : VECTOR2I( 0, 0 );
 
     for( const VECTOR2I& pt : pts )
         poly.Append( aParent->GetABPosition( pt + offset ) );
@@ -506,14 +499,14 @@ void GERBVIEW_PAINTER::drawFlashedShape( GERBER_DRAW_ITEM* aItem, bool aFilled )
     {
     case GBR_SPOT_CIRCLE:
     {
-        int radius = code->m_Size.x >> 1;
+        int      radius = code->m_Size.x >> 1;
         VECTOR2D start( aItem->GetABPosition( aItem->m_Start ) );
 
         if( !aFilled || code->m_DrillShape == APT_DEF_NO_HOLE )
         {
             m_gal->DrawCircle( start, radius );
         }
-        else    // rectangular hole
+        else // rectangular hole
         {
             if( code->m_Polygon.OutlineCount() == 0 )
                 code->ConvertShapeToPolygon( aItem );
@@ -534,7 +527,7 @@ void GERBVIEW_PAINTER::drawFlashedShape( GERBER_DRAW_ITEM* aItem, bool aFilled )
         codeStart = aItem->GetABPosition( codeStart );
         codeEnd = aItem->GetABPosition( codeEnd );
 
-        if( !aFilled || code->m_DrillShape == APT_DEF_NO_HOLE  )
+        if( !aFilled || code->m_DrillShape == APT_DEF_NO_HOLE )
         {
             m_gal->DrawRectangle( VECTOR2D( codeStart ), VECTOR2D( codeEnd ) );
         }
@@ -555,19 +548,19 @@ void GERBVIEW_PAINTER::drawFlashedShape( GERBER_DRAW_ITEM* aItem, bool aFilled )
         VECTOR2I codeStart = aItem->m_Start;
         VECTOR2I codeEnd = aItem->m_Start;
 
-        if( code->m_Size.x > code->m_Size.y )   // horizontal oval
+        if( code->m_Size.x > code->m_Size.y ) // horizontal oval
         {
-            int delta = (code->m_Size.x - code->m_Size.y) / 2;
+            int delta = ( code->m_Size.x - code->m_Size.y ) / 2;
             codeStart.x -= delta;
-            codeEnd.x   += delta;
-            radius   = code->m_Size.y;
+            codeEnd.x += delta;
+            radius = code->m_Size.y;
         }
-        else   // horizontal oval
+        else // horizontal oval
         {
-            int delta = (code->m_Size.y - code->m_Size.x) / 2;
+            int delta = ( code->m_Size.y - code->m_Size.x ) / 2;
             codeStart.y -= delta;
-            codeEnd.y   += delta;
-            radius   = code->m_Size.x;
+            codeEnd.y += delta;
+            radius = code->m_Size.x;
         }
 
         codeStart = aItem->GetABPosition( codeStart );
@@ -594,13 +587,9 @@ void GERBVIEW_PAINTER::drawFlashedShape( GERBER_DRAW_ITEM* aItem, bool aFilled )
         drawPolygon( aItem, code->m_Polygon, aFilled, true );
         break;
 
-    case GBR_SPOT_MACRO:
-        drawApertureMacro( aItem, aFilled );
-        break;
+    case GBR_SPOT_MACRO: drawApertureMacro( aItem, aFilled ); break;
 
-    default:
-        wxASSERT_MSG( false, wxT( "Unknown Gerber flashed shape!" ) );
-        break;
+    default: wxASSERT_MSG( false, wxT( "Unknown Gerber flashed shape!" ) ); break;
     }
 }
 
@@ -609,7 +598,7 @@ void GERBVIEW_PAINTER::drawApertureMacro( GERBER_DRAW_ITEM* aParent, bool aFille
 {
     if( aParent->m_AbsolutePolygon.OutlineCount() == 0 )
     {
-        D_CODE* code = aParent->GetDcodeDescr();
+        D_CODE*         code = aParent->GetDcodeDescr();
         APERTURE_MACRO* macro = code->GetMacro();
         aParent->m_AbsolutePolygon = *macro->GetApertureMacroShape( aParent, aParent->m_Start );
     }

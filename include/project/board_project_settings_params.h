@@ -65,7 +65,7 @@ public:
 private:
     nlohmann::json viewportsToJson();
 
-    void jsonToViewports( const nlohmann::json & aJson );
+    void jsonToViewports( const nlohmann::json& aJson );
 
     std::vector<VIEWPORT3D>* m_viewports;
 };

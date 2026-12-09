@@ -21,7 +21,6 @@
  */
 
 
-
 #include <sch_io/orcad/sch_io_orcad.h>
 
 #include <algorithm>
@@ -216,8 +215,7 @@ void readCisVariants( const ALTIUM_COMPOUND_FILE& aFile, const CFB::COMPOUND_FIL
     // Variant definitions name subgroups "<group>_<sub>"; schematic info names them "<group>-<sub>"
     std::map<std::string, CIS_GROUP> groups;
 
-    if( const CFB::COMPOUND_FILE_ENTRY* groupsStorage =
-                aFile.FindStreamSingleLevel( variantStore, "Groups", false ) )
+    if( const CFB::COMPOUND_FILE_ENTRY* groupsStorage = aFile.FindStreamSingleLevel( variantStore, "Groups", false ) )
     {
         for( const auto& [groupName, groupEntry] : enumChildren( aFile, groupsStorage, false ) )
         {
@@ -307,7 +305,7 @@ void readCisVariants( const ALTIUM_COMPOUND_FILE& aFile, const CFB::COMPOUND_FIL
             }
         };
 
-        auto entry = variantEntries.find( name );
+        auto                            entry = variantEntries.find( name );
         const CFB::COMPOUND_FILE_ENTRY* definition =
                 entry != variantEntries.end() ? aFile.FindStreamSingleLevel( entry->second, name, true ) : nullptr;
 
@@ -539,8 +537,7 @@ SCH_SHEET* SCH_IO_ORCAD::LoadSchematicFile( const wxString& aFileName, SCHEMATIC
         }
 
         // 'Packages/<name>' streams: locally modified parts
-        if( const CFB::COMPOUND_FILE_ENTRY* packagesStorage =
-                    cfbFile.FindStreamSingleLevel( root, "Packages", false ) )
+        if( const CFB::COMPOUND_FILE_ENTRY* packagesStorage = cfbFile.FindStreamSingleLevel( root, "Packages", false ) )
         {
             for( const auto& [streamName, entry] : enumChildren( cfbFile, packagesStorage, true ) )
             {
@@ -774,7 +771,6 @@ SCH_SHEET* SCH_IO_ORCAD::LoadSchematicFile( const wxString& aFileName, SCHEMATIC
             };
 
             collectLinks( design.occurrenceRoot );
-
         }
 
         if( design.pages.empty() )
@@ -906,8 +902,8 @@ const std::vector<std::unique_ptr<LIB_SYMBOL>>& SCH_IO_ORCAD::loadOlbSymbols( co
         // Parse one stream, tolerating a single bad/oversized stream without aborting the
         // library. Modern streams use preamble-framed cache reader; v2.0 uses short-prefix readers
 
-        auto parseStream = [&]( const CFB::COMPOUND_FILE_ENTRY* aEntry, const std::string& aStreamName,
-                                bool aIsPackage, bool aIsCache = false )
+        auto parseStream = [&]( const CFB::COMPOUND_FILE_ENTRY* aEntry, const std::string& aStreamName, bool aIsPackage,
+                                bool aIsCache = false )
         {
             std::map<std::string, ORCAD_SYMBOL_DEF> extraSymbols;
             std::map<std::string, ORCAD_PACKAGE>    extraPackages;

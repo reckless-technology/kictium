@@ -61,11 +61,12 @@ class SPICE_SIMULATOR : public SIMULATOR
 {
 public:
     SPICE_SIMULATOR() :
-        SIMULATOR(),
-        m_reporter( nullptr ),
-        m_stateListener( nullptr ),
-        m_settings( nullptr )
-    {}
+            SIMULATOR(),
+            m_reporter( nullptr ),
+            m_stateListener( nullptr ),
+            m_settings( nullptr )
+    {
+    }
 
     virtual ~SPICE_SIMULATOR() {}
 

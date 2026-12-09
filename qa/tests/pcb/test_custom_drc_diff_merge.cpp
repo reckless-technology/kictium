@@ -117,21 +117,17 @@ struct CUSTOM_DRC_DIFF_MERGE_FIXTURE
             if( wxFileExists( path ) )
                 wxRemoveFile( path );
         }
-
     }
 
-    void recordCreatedFile( const wxString& aPath )
-    {
-        m_createdFiles.push_back( aPath );
-    }
+    void recordCreatedFile( const wxString& aPath ) { m_createdFiles.push_back( aPath ); }
 
-    SETTINGS_MANAGER       m_settingsAnc;
-    SETTINGS_MANAGER       m_settingsOurs;
-    SETTINGS_MANAGER       m_settingsTheirs;
-    std::unique_ptr<BOARD> m_ancestor;
-    std::unique_ptr<BOARD> m_ours;
-    std::unique_ptr<BOARD> m_theirs;
-    std::vector<wxString>  m_createdFiles;
+    SETTINGS_MANAGER         m_settingsAnc;
+    SETTINGS_MANAGER         m_settingsOurs;
+    SETTINGS_MANAGER         m_settingsTheirs;
+    std::unique_ptr<BOARD>   m_ancestor;
+    std::unique_ptr<BOARD>   m_ours;
+    std::unique_ptr<BOARD>   m_theirs;
+    std::vector<wxString>    m_createdFiles;
     KI_TEST::SCOPED_TEMP_DIR m_ancDir;
     KI_TEST::SCOPED_TEMP_DIR m_oursDir;
     KI_TEST::SCOPED_TEMP_DIR m_theirsDir;
@@ -145,7 +141,7 @@ BOOST_FIXTURE_TEST_SUITE( CustomDrcDiffMerge, CUSTOM_DRC_DIFF_MERGE_FIXTURE )
 // delta in the diff.  This is the typical git-mergetool temp-blob case.
 BOOST_AUTO_TEST_CASE( NoSiblingFileEmitsNoDelta )
 {
-    PCB_DIFFER differ( m_ancestor.get(), m_ours.get(), wxS( "complex_hierarchy.kicad_pcb" ) );
+    PCB_DIFFER    differ( m_ancestor.get(), m_ours.get(), wxS( "complex_hierarchy.kicad_pcb" ) );
     DOCUMENT_DIFF result = differ.Diff();
 
     if( const ITEM_CHANGE* docChange = findDocLevelChange( result ) )
@@ -159,11 +155,10 @@ BOOST_AUTO_TEST_CASE( NoSiblingFileEmitsNoDelta )
 // after-summary and "(no custom rules)" before-summary.
 BOOST_AUTO_TEST_CASE( OursAddsRulesEmitsDelta )
 {
-    recordCreatedFile( writeSiblingRules( *m_ours,
-                                          wxS( "(version 1)\n(rule \"R\" (constraint clearance "
-                                               "(min 0.3mm)) (condition \"true\"))\n" ) ) );
+    recordCreatedFile( writeSiblingRules( *m_ours, wxS( "(version 1)\n(rule \"R\" (constraint clearance "
+                                                        "(min 0.3mm)) (condition \"true\"))\n" ) ) );
 
-    PCB_DIFFER differ( m_ancestor.get(), m_ours.get(), wxS( "complex_hierarchy.kicad_pcb" ) );
+    PCB_DIFFER    differ( m_ancestor.get(), m_ours.get(), wxS( "complex_hierarchy.kicad_pcb" ) );
     DOCUMENT_DIFF result = differ.Diff();
 
     const ITEM_CHANGE* docChange = findDocLevelChange( result );
@@ -181,14 +176,12 @@ BOOST_AUTO_TEST_CASE( OursAddsRulesEmitsDelta )
 // before / after summaries.
 BOOST_AUTO_TEST_CASE( DivergentRulesContentEmitsDelta )
 {
-    recordCreatedFile( writeSiblingRules( *m_ancestor,
-                                          wxS( "(version 1)\n(rule \"A\" (constraint clearance "
-                                               "(min 0.1mm)) (condition \"true\"))\n" ) ) );
-    recordCreatedFile( writeSiblingRules( *m_ours,
-                                          wxS( "(version 1)\n(rule \"B\" (constraint clearance "
-                                               "(min 0.3mm)) (condition \"true\"))\n" ) ) );
+    recordCreatedFile( writeSiblingRules( *m_ancestor, wxS( "(version 1)\n(rule \"A\" (constraint clearance "
+                                                            "(min 0.1mm)) (condition \"true\"))\n" ) ) );
+    recordCreatedFile( writeSiblingRules( *m_ours, wxS( "(version 1)\n(rule \"B\" (constraint clearance "
+                                                        "(min 0.3mm)) (condition \"true\"))\n" ) ) );
 
-    PCB_DIFFER differ( m_ancestor.get(), m_ours.get(), wxS( "complex_hierarchy.kicad_pcb" ) );
+    PCB_DIFFER    differ( m_ancestor.get(), m_ours.get(), wxS( "complex_hierarchy.kicad_pcb" ) );
     DOCUMENT_DIFF result = differ.Diff();
 
     const ITEM_CHANGE* docChange = findDocLevelChange( result );
@@ -204,9 +197,8 @@ BOOST_AUTO_TEST_CASE( DivergentRulesContentEmitsDelta )
 // Identical rules content on both sides -> no delta.
 BOOST_AUTO_TEST_CASE( IdenticalRulesContentEmitsNoDelta )
 {
-    const wxString sameContent =
-            wxS( "(version 1)\n(rule \"R\" (constraint clearance (min 0.2mm)) "
-                 "(condition \"true\"))\n" );
+    const wxString sameContent = wxS( "(version 1)\n(rule \"R\" (constraint clearance (min 0.2mm)) "
+                                      "(condition \"true\"))\n" );
 
     recordCreatedFile( writeSiblingRules( *m_ancestor, sameContent ) );
 
@@ -215,7 +207,7 @@ BOOST_AUTO_TEST_CASE( IdenticalRulesContentEmitsNoDelta )
     // off ours so cleanup still works.
     recordCreatedFile( writeSiblingRules( *m_ours, sameContent ) );
 
-    PCB_DIFFER differ( m_ancestor.get(), m_ours.get(), wxS( "complex_hierarchy.kicad_pcb" ) );
+    PCB_DIFFER    differ( m_ancestor.get(), m_ours.get(), wxS( "complex_hierarchy.kicad_pcb" ) );
     DOCUMENT_DIFF result = differ.Diff();
 
     if( const ITEM_CHANGE* docChange = findDocLevelChange( result ) )
@@ -230,21 +222,19 @@ BOOST_AUTO_TEST_CASE( IdenticalRulesContentEmitsNoDelta )
 // the side that has it.
 BOOST_AUTO_TEST_CASE( ApplierStagesOursRulesOnReport )
 {
-    const wxString oursRules =
-            wxS( "(version 1)\n(rule \"FromOurs\" (constraint clearance (min 0.5mm)) "
-                 "(condition \"true\"))\n" );
+    const wxString oursRules = wxS( "(version 1)\n(rule \"FromOurs\" (constraint clearance (min 0.5mm)) "
+                                    "(condition \"true\"))\n" );
     recordCreatedFile( writeSiblingRules( *m_ours, oursRules ) );
 
-    PCB_DIFFER diffAO( m_ancestor.get(), m_ours.get(), wxS( "complex_hierarchy.kicad_pcb" ) );
-    PCB_DIFFER diffAT( m_ancestor.get(), m_theirs.get(), wxS( "complex_hierarchy.kicad_pcb" ) );
+    PCB_DIFFER    diffAO( m_ancestor.get(), m_ours.get(), wxS( "complex_hierarchy.kicad_pcb" ) );
+    PCB_DIFFER    diffAT( m_ancestor.get(), m_theirs.get(), wxS( "complex_hierarchy.kicad_pcb" ) );
     DOCUMENT_DIFF docAO = diffAO.Diff();
     DOCUMENT_DIFF docAT = diffAT.Diff();
 
     KICAD_MERGE_ENGINE engine;
     MERGE_PLAN         plan = engine.Plan( docAO, docAT );
 
-    PCB_MERGE_APPLIER      applier( m_ancestor.get(), m_ours.get(), m_theirs.get(),
-                                    std::move( plan ) );
+    PCB_MERGE_APPLIER      applier( m_ancestor.get(), m_ours.get(), m_theirs.get(), std::move( plan ) );
     std::unique_ptr<BOARD> merged = applier.Apply();
 
     BOOST_REQUIRE( merged );

@@ -46,7 +46,7 @@
 
 #include <gr_text.h>
 #include <increment.h>
-#include <math/util.h>      // for KiROUND
+#include <math/util.h> // for KiROUND
 #include <view/view.h>
 #include <title_block.h>
 #include <drawing_sheet/ds_data_model.h>
@@ -87,8 +87,8 @@ void DS_DATA_ITEM::SyncDrawItems( DS_DRAW_ITEM_LIST* aCollector, KIGFX::VIEW* aV
 
     for( size_t i = 0; i < m_drawItems.size(); ++i )
     {
-        item = m_drawItems[ i ];
-        itemFlags[ i ] = item->GetFlags();
+        item = m_drawItems[i];
+        itemFlags[i] = item->GetFlags();
 
         if( aCollector )
             aCollector->Remove( item );
@@ -116,7 +116,7 @@ void DS_DATA_ITEM::SyncDrawItems( DS_DRAW_ITEM_LIST* aCollector, KIGFX::VIEW* aV
             continue;
         }
 
-        item->SetFlags( itemFlags[ j ] );
+        item->SetFlags( itemFlags[j] );
         m_drawItems.push_back( item );
 
         if( aCollector )
@@ -175,9 +175,7 @@ void DS_DATA_ITEM::MoveStartPointTo( const VECTOR2D& aPosition )
     // aPosition is the position relative to the right top paper corner
     switch( m_Pos.m_Anchor )
     {
-    case RB_CORNER:
-        position = model.m_RB_Corner - aPosition;
-        break;
+    case RB_CORNER: position = model.m_RB_Corner - aPosition; break;
 
     case RT_CORNER:
         position.x = model.m_RB_Corner.x - aPosition.x;
@@ -189,9 +187,7 @@ void DS_DATA_ITEM::MoveStartPointTo( const VECTOR2D& aPosition )
         position.y = model.m_RB_Corner.y - aPosition.y;
         break;
 
-    case LT_CORNER:
-        position = aPosition - model.m_LT_Corner;
-        break;
+    case LT_CORNER: position = aPosition - model.m_LT_Corner; break;
     }
 
     m_Pos.m_Pos = position;
@@ -217,9 +213,7 @@ void DS_DATA_ITEM::MoveEndPointTo( const VECTOR2D& aPosition )
     // aPosition is the position relative to the right top paper corner
     switch( m_End.m_Anchor )
     {
-    case RB_CORNER:
-        position = model.m_RB_Corner - aPosition;
-        break;
+    case RB_CORNER: position = model.m_RB_Corner - aPosition; break;
 
     case RT_CORNER:
         position.x = model.m_RB_Corner.x - aPosition.x;
@@ -231,21 +225,16 @@ void DS_DATA_ITEM::MoveEndPointTo( const VECTOR2D& aPosition )
         position.y = model.m_RB_Corner.y - aPosition.y;
         break;
 
-    case LT_CORNER:
-        position = aPosition - model.m_LT_Corner;
-        break;
+    case LT_CORNER: position = aPosition - model.m_LT_Corner; break;
     }
 
     // Modify m_End only for items having 2 coordinates
     switch( GetType() )
     {
     case DS_SEGMENT:
-    case DS_RECT:
-        m_End.m_Pos = position;
-        break;
+    case DS_RECT: m_End.m_Pos = position; break;
 
-    default:
-        break;
+    default: break;
     }
 }
 
@@ -263,28 +252,27 @@ void DS_DATA_ITEM::MoveEndPointToIU( const VECTOR2I& aPosition )
 const VECTOR2D DS_DATA_ITEM::GetStartPos( int ii ) const
 {
     DS_DATA_MODEL& model = DS_DATA_MODEL::GetTheInstance();
-    VECTOR2D       pos( m_Pos.m_Pos.x + ( m_IncrementVector.x * ii ),
-                        m_Pos.m_Pos.y + ( m_IncrementVector.y * ii ) );
+    VECTOR2D       pos( m_Pos.m_Pos.x + ( m_IncrementVector.x * ii ), m_Pos.m_Pos.y + ( m_IncrementVector.y * ii ) );
 
     switch( m_Pos.m_Anchor )
     {
-        case RB_CORNER:      // right bottom corner
-            pos = model.m_RB_Corner - pos;
-            break;
+    case RB_CORNER: // right bottom corner
+        pos = model.m_RB_Corner - pos;
+        break;
 
-        case RT_CORNER:      // right top corner
-            pos.x = model.m_RB_Corner.x - pos.x;
-            pos.y = model.m_LT_Corner.y + pos.y;
-            break;
+    case RT_CORNER: // right top corner
+        pos.x = model.m_RB_Corner.x - pos.x;
+        pos.y = model.m_LT_Corner.y + pos.y;
+        break;
 
-        case LB_CORNER:      // left bottom corner
-            pos.x = model.m_LT_Corner.x + pos.x;
-            pos.y = model.m_RB_Corner.y - pos.y;
-            break;
+    case LB_CORNER: // left bottom corner
+        pos.x = model.m_LT_Corner.x + pos.x;
+        pos.y = model.m_RB_Corner.y - pos.y;
+        break;
 
-        case LT_CORNER:      // left top corner
-            pos = model.m_LT_Corner + pos;
-            break;
+    case LT_CORNER: // left top corner
+        pos = model.m_LT_Corner + pos;
+        break;
     }
 
     return pos;
@@ -299,26 +287,25 @@ const VECTOR2I DS_DATA_ITEM::GetStartPosIU( int ii ) const
 
 const VECTOR2D DS_DATA_ITEM::GetEndPos( int ii ) const
 {
-    VECTOR2D pos( m_End.m_Pos.x + ( m_IncrementVector.x * ii ),
-                  m_End.m_Pos.y + ( m_IncrementVector.y * ii ) );
+    VECTOR2D pos( m_End.m_Pos.x + ( m_IncrementVector.x * ii ), m_End.m_Pos.y + ( m_IncrementVector.y * ii ) );
 
     switch( m_End.m_Anchor )
     {
-    case RB_CORNER:      // right bottom corner
+    case RB_CORNER: // right bottom corner
         pos = DS_DATA_MODEL::GetTheInstance().m_RB_Corner - pos;
         break;
 
-    case RT_CORNER:      // right top corner
+    case RT_CORNER: // right top corner
         pos.x = DS_DATA_MODEL::GetTheInstance().m_RB_Corner.x - pos.x;
         pos.y = DS_DATA_MODEL::GetTheInstance().m_LT_Corner.y + pos.y;
         break;
 
-    case LB_CORNER:      // left bottom corner
+    case LB_CORNER: // left bottom corner
         pos.x = DS_DATA_MODEL::GetTheInstance().m_LT_Corner.x + pos.x;
         pos.y = DS_DATA_MODEL::GetTheInstance().m_RB_Corner.y - pos.y;
         break;
 
-    case LT_CORNER:      // left top corner
+    case LT_CORNER: // left top corner
         pos = DS_DATA_MODEL::GetTheInstance().m_LT_Corner + pos;
         break;
     }
@@ -364,11 +351,11 @@ const wxString DS_DATA_ITEM::GetClassName() const
 
     switch( GetType() )
     {
-        case DS_TEXT:        name = _( "Text" );           break;
-        case DS_SEGMENT:     name = _( "Line" );           break;
-        case DS_RECT:        name = _( "Rectangle" );      break;
-        case DS_POLYPOLYGON: name = _( "Imported Shape" ); break;
-        case DS_BITMAP:      name = _( "Image" );          break;
+    case DS_TEXT: name = _( "Text" ); break;
+    case DS_SEGMENT: name = _( "Line" ); break;
+    case DS_RECT: name = _( "Rectangle" ); break;
+    case DS_POLYPOLYGON: name = _( "Imported Shape" ); break;
+    case DS_BITMAP: name = _( "Image" ); break;
     }
 
     return name;
@@ -384,12 +371,12 @@ DS_DATA_ITEM_POLYGONS::DS_DATA_ITEM_POLYGONS() :
 void DS_DATA_ITEM_POLYGONS::SyncDrawItems( DS_DRAW_ITEM_LIST* aCollector, KIGFX::VIEW* aView )
 {
     std::map<int, EDA_ITEM_FLAGS> itemFlags;
-    DS_DRAW_ITEM_BASE*          item = nullptr;
+    DS_DRAW_ITEM_BASE*            item = nullptr;
 
     for( size_t i = 0; i < m_drawItems.size(); ++i )
     {
-        item = m_drawItems[ i ];
-        itemFlags[ i ] = item->GetFlags();
+        item = m_drawItems[i];
+        itemFlags[i] = item->GetFlags();
 
         if( aCollector )
             aCollector->Remove( item );
@@ -407,9 +394,9 @@ void DS_DATA_ITEM_POLYGONS::SyncDrawItems( DS_DRAW_ITEM_LIST* aCollector, KIGFX:
         if( j > 0 && !IsInsidePage( j ) )
             continue;
 
-        int pensize = GetPenSizeIU();
+        int  pensize = GetPenSizeIU();
         auto poly_shape = new DS_DRAW_ITEM_POLYPOLYGONS( this, j, GetStartPosIU( j ), pensize );
-        poly_shape->SetFlags( itemFlags[ j ] );
+        poly_shape->SetFlags( itemFlags[j] );
         m_drawItems.push_back( poly_shape );
 
         // Transfer all outlines (basic polygons)
@@ -524,14 +511,14 @@ DS_DATA_ITEM_TEXT::DS_DATA_ITEM_TEXT( const wxString& aTextBase ) :
     m_Font = nullptr;
     m_TextColor = COLOR4D::UNSPECIFIED;
     m_Orient = 0.0;
-    m_LineWidth = 0.0;      // 0 means use default value
+    m_LineWidth = 0.0; // 0 means use default value
 }
 
 
 void DS_DATA_ITEM_TEXT::SyncDrawItems( DS_DRAW_ITEM_LIST* aCollector, KIGFX::VIEW* aView )
 {
-    int   pensize = GetPenSizeIU();
-    bool  multilines = false;
+    int  pensize = GetPenSizeIU();
+    bool multilines = false;
 
     if( DS_DATA_MODEL::GetTheInstance().m_EditMode )
     {
@@ -561,8 +548,8 @@ void DS_DATA_ITEM_TEXT::SyncDrawItems( DS_DRAW_ITEM_LIST* aCollector, KIGFX::VIE
 
     for( size_t i = 0; i < m_drawItems.size(); ++i )
     {
-        text = (DS_DRAW_ITEM_TEXT*) m_drawItems[ i ];
-        itemFlags[ i ] = text->GetFlags();
+        text = (DS_DRAW_ITEM_TEXT*) m_drawItems[i];
+        itemFlags[i] = text->GetFlags();
 
         if( aCollector )
             aCollector->Remove( text );
@@ -580,13 +567,12 @@ void DS_DATA_ITEM_TEXT::SyncDrawItems( DS_DRAW_ITEM_LIST* aCollector, KIGFX::VIE
         if( j > 0 && !IsInsidePage( j ) )
             continue;
 
-        EDA_IU_SCALE iuscale = aCollector ? aCollector->GetIuScale()
-                                          : DS_DATA_MODEL::GetTheInstance().m_WSunits2Iu;
+        EDA_IU_SCALE iuscale = aCollector ? aCollector->GetIuScale() : DS_DATA_MODEL::GetTheInstance().m_WSunits2Iu;
 
-        text = new DS_DRAW_ITEM_TEXT( iuscale, this, j, m_FullText, GetStartPosIU( j ), textsize,
-                                      pensize, m_Font, m_Italic, m_Bold, m_TextColor );
+        text = new DS_DRAW_ITEM_TEXT( iuscale, this, j, m_FullText, GetStartPosIU( j ), textsize, pensize, m_Font,
+                                      m_Italic, m_Bold, m_TextColor );
 
-        text->SetFlags( itemFlags[ j ] );
+        text->SetFlags( itemFlags[j] );
         m_drawItems.push_back( text );
 
         if( aCollector )
@@ -653,7 +639,7 @@ bool DS_DATA_ITEM_TEXT::ReplaceAntiSlashSequence()
             if( m_FullText[ii] == '\\' )
             {
                 // a double \\ sequence is replaced by a single \ char
-                m_FullText.Remove(ii, 1);
+                m_FullText.Remove( ii, 1 );
                 ii--;
             }
             else if( m_FullText[ii] == 'n' )
@@ -661,7 +647,7 @@ bool DS_DATA_ITEM_TEXT::ReplaceAntiSlashSequence()
                 // Replace the "\n" sequence by a EOL char
                 multiline = true;
                 m_FullText[ii] = '\n';
-                m_FullText.Remove(ii-1, 1);
+                m_FullText.Remove( ii - 1, 1 );
                 ii--;
             }
         }
@@ -675,7 +661,7 @@ void DS_DATA_ITEM_TEXT::SetConstrainedTextSize()
 {
     m_ConstrainedTextSize = m_TextSize;
 
-    if( m_ConstrainedTextSize.x == 0  )
+    if( m_ConstrainedTextSize.x == 0 )
         m_ConstrainedTextSize.x = DS_DATA_MODEL::GetTheInstance().m_DefaultTextSize.x;
 
     if( m_ConstrainedTextSize.y == 0 )
@@ -693,10 +679,10 @@ void DS_DATA_ITEM_TEXT::SetConstrainedTextSize()
         int linewidth = 0;
         size_micron.x = KiROUND( m_ConstrainedTextSize.x * FSCALE );
         size_micron.y = KiROUND( m_ConstrainedTextSize.y * FSCALE );
-        DS_DRAW_ITEM_TEXT dummy( unityScale, this, 0, m_FullText, VECTOR2I( 0, 0 ), size_micron,
-                                 linewidth, m_Font, m_Italic, m_Bold, m_TextColor );
+        DS_DRAW_ITEM_TEXT dummy( unityScale, this, 0, m_FullText, VECTOR2I( 0, 0 ), size_micron, linewidth, m_Font,
+                                 m_Italic, m_Bold, m_TextColor );
         dummy.SetMultilineAllowed( true );
-        dummy.SetHorizJustify( m_Hjustify ) ;
+        dummy.SetHorizJustify( m_Hjustify );
         dummy.SetVertJustify( m_Vjustify );
         dummy.SetTextAngle( EDA_ANGLE( m_Orient, DEGREES_T ) );
 
@@ -708,7 +694,7 @@ void DS_DATA_ITEM_TEXT::SetConstrainedTextSize()
         if( m_BoundingBoxSize.x > 0 && size.x > m_BoundingBoxSize.x )
             m_ConstrainedTextSize.x *= m_BoundingBoxSize.x / size.x;
 
-        if( m_BoundingBoxSize.y > 0 &&  size.y > m_BoundingBoxSize.y )
+        if( m_BoundingBoxSize.y > 0 && size.y > m_BoundingBoxSize.y )
             m_ConstrainedTextSize.y *= m_BoundingBoxSize.y / size.y;
     }
 }
@@ -717,12 +703,12 @@ void DS_DATA_ITEM_TEXT::SetConstrainedTextSize()
 void DS_DATA_ITEM_BITMAP::SyncDrawItems( DS_DRAW_ITEM_LIST* aCollector, KIGFX::VIEW* aView )
 {
     std::map<size_t, EDA_ITEM_FLAGS> itemFlags;
-    DS_DRAW_ITEM_BASE*          item = nullptr;
+    DS_DRAW_ITEM_BASE*               item = nullptr;
 
     for( size_t i = 0; i < m_drawItems.size(); ++i )
     {
-        item = m_drawItems[ i ];
-        itemFlags[ i ] = item->GetFlags();
+        item = m_drawItems[i];
+        itemFlags[i] = item->GetFlags();
 
         if( aCollector )
             aCollector->Remove( item );
@@ -751,7 +737,7 @@ void DS_DATA_ITEM_BITMAP::SyncDrawItems( DS_DRAW_ITEM_LIST* aCollector, KIGFX::V
 
         DS_DRAW_ITEM_BITMAP* bitmap = new DS_DRAW_ITEM_BITMAP( this, j, GetStartPosIU( j ) );
 
-        bitmap->SetFlags( itemFlags[ j ] );
+        bitmap->SetFlags( itemFlags[j] );
         m_drawItems.push_back( bitmap );
 
         if( aCollector )

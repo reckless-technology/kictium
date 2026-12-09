@@ -58,10 +58,7 @@ struct ISSUE23403_FIXTURE
         m_schematic->SetProject( m_project );
     }
 
-    ~ISSUE23403_FIXTURE()
-    {
-        m_schematic.reset();
-    }
+    ~ISSUE23403_FIXTURE() { m_schematic.reset(); }
 
     SETTINGS_MANAGER           m_settingsManager;
     std::unique_ptr<SCHEMATIC> m_schematic;
@@ -78,8 +75,7 @@ static SCH_SCREEN* findSubSheetScreen( SCH_SHEET* aTopSheet, const wxString& aSu
     {
         SCH_SHEET* subSheet = static_cast<SCH_SHEET*>( item );
 
-        if( subSheet->GetScreen()
-            && subSheet->GetScreen()->GetFileName().EndsWith( aSubFileName ) )
+        if( subSheet->GetScreen() && subSheet->GetScreen()->GetFileName().EndsWith( aSubFileName ) )
         {
             return subSheet->GetScreen();
         }
@@ -104,13 +100,10 @@ BOOST_AUTO_TEST_CASE( SharedSubSheetScreenReuse )
     dataDir.AppendDir( "issue23403" );
 
     wxFileName rootFile( dataDir.GetPath(), "issue23403", FILEEXT::KiCadSchematicFileExtension );
-    wxFileName topFile( dataDir.GetPath(), "top_level_sheet_1",
-                        FILEEXT::KiCadSchematicFileExtension );
+    wxFileName topFile( dataDir.GetPath(), "top_level_sheet_1", FILEEXT::KiCadSchematicFileExtension );
 
-    BOOST_REQUIRE_MESSAGE( rootFile.FileExists(),
-                           "Test data missing: " + rootFile.GetFullPath().ToStdString() );
-    BOOST_REQUIRE_MESSAGE( topFile.FileExists(),
-                           "Test data missing: " + topFile.GetFullPath().ToStdString() );
+    BOOST_REQUIRE_MESSAGE( rootFile.FileExists(), "Test data missing: " + rootFile.GetFullPath().ToStdString() );
+    BOOST_REQUIRE_MESSAGE( topFile.FileExists(), "Test data missing: " + topFile.GetFullPath().ToStdString() );
 
     SCH_IO_KICAD_SEXPR io;
 
@@ -123,17 +116,13 @@ BOOST_AUTO_TEST_CASE( SharedSubSheetScreenReuse )
     SCH_SCREEN* screen1 = findSubSheetScreen( sheet1, wxT( "shared1.kicad_sch" ) );
     SCH_SCREEN* screen2 = findSubSheetScreen( sheet2, wxT( "shared1.kicad_sch" ) );
 
-    BOOST_REQUIRE_MESSAGE( screen1 != nullptr,
-                           "First top-level sheet should contain shared1 sub-sheet" );
-    BOOST_REQUIRE_MESSAGE( screen2 != nullptr,
-                           "Second top-level sheet should contain shared1 sub-sheet" );
+    BOOST_REQUIRE_MESSAGE( screen1 != nullptr, "First top-level sheet should contain shared1 sub-sheet" );
+    BOOST_REQUIRE_MESSAGE( screen2 != nullptr, "Second top-level sheet should contain shared1 sub-sheet" );
 
-    BOOST_CHECK_MESSAGE( screen1 == screen2,
-                         "Both top-level sheets must share the same SCH_SCREEN for shared1" );
+    BOOST_CHECK_MESSAGE( screen1 == screen2, "Both top-level sheets must share the same SCH_SCREEN for shared1" );
 
-    BOOST_CHECK_MESSAGE( screen1->GetRefCount() >= 2,
-                         "Shared screen ref count should be at least 2, got "
-                                 + std::to_string( screen1->GetRefCount() ) );
+    BOOST_CHECK_MESSAGE( screen1->GetRefCount() >= 2, "Shared screen ref count should be at least 2, got "
+                                                              + std::to_string( screen1->GetRefCount() ) );
 
     delete sheet1;
     delete sheet2;

@@ -30,9 +30,7 @@ class PROJECT;
 class KICOMMON_API JOBS_OUTPUT_HANDLER
 {
 public:
-    JOBS_OUTPUT_HANDLER()
-    {
-    }
+    JOBS_OUTPUT_HANDLER() {}
 
     virtual ~JOBS_OUTPUT_HANDLER() {}
 
@@ -43,8 +41,7 @@ public:
      * @return true if the output process can proceed
      */
     virtual bool OutputPrecheck() { return true; }
-    virtual bool HandleOutputs( const wxString&                aBaseTempPath,
-                                PROJECT*                       aProject,
+    virtual bool HandleOutputs( const wxString& aBaseTempPath, PROJECT* aProject,
                                 const std::vector<wxString>&   aPathsWithOverwriteDisallowed,
                                 const std::vector<JOB_OUTPUT>& aOutputsToHandle,
                                 std::optional<wxString>&       aResolvedOutputPath ) = 0;
@@ -53,7 +50,7 @@ public:
     virtual void ToJson( nlohmann::json& j ) const = 0;
 
 
-    void SetOutputPath( const wxString& aPath ) { m_outputPath = aPath; }
+    void     SetOutputPath( const wxString& aPath ) { m_outputPath = aPath; }
     wxString GetOutputPath() const { return m_outputPath; }
 
     /**

@@ -38,7 +38,8 @@ public:
     SCH_SEARCH_HANDLER( const wxString& aName, SCH_EDIT_FRAME* aFrame ) :
             SEARCH_HANDLER( aName ),
             m_frame( aFrame )
-    {}
+    {
+    }
 
     void InvalidateResults()
     {
@@ -74,7 +75,7 @@ protected:
 protected:
     SCH_EDIT_FRAME*             m_frame;
     std::vector<SCH_SEARCH_HIT> m_hitlist;
-    bool                       m_resultsValid = false;
+    bool                        m_resultsValid = false;
 };
 
 class SYMBOL_SEARCH_HANDLER : public SCH_SEARCH_HANDLER

@@ -26,10 +26,10 @@
 /** Top-left origin, in device pixels. */
 struct RHI_VIEWPORT
 {
-    float x        = 0.0f;
-    float y        = 0.0f;
-    float width    = 0.0f;
-    float height   = 0.0f;
+    float x = 0.0f;
+    float y = 0.0f;
+    float width = 0.0f;
+    float height = 0.0f;
     float minDepth = 0.0f;
     float maxDepth = 1.0f;
 };
@@ -37,9 +37,9 @@ struct RHI_VIEWPORT
 /** Same pixel space as RHI_VIEWPORT. */
 struct RHI_SCISSOR_RECT
 {
-    int32_t  x      = 0;
-    int32_t  y      = 0;
-    uint32_t width  = 0;
+    int32_t  x = 0;
+    int32_t  y = 0;
+    uint32_t width = 0;
     uint32_t height = 0;
 };
 

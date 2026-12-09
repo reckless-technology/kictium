@@ -56,10 +56,10 @@ class System;
  */
 struct CONSTRAINT_DIAGNOSIS
 {
-    bool              solved = false;   ///< Solver reached Success or Converged.
-    int               freeDof = -1;     ///< Remaining degrees of freedom (-1 if not diagnosed).
-    std::vector<KIID> conflicting;      ///< Constraints the solver reports as over-constraining.
-    std::vector<KIID> redundant;        ///< Constraints the solver reports as redundant.
+    bool              solved = false; ///< Solver reached Success or Converged.
+    int               freeDof = -1;   ///< Remaining degrees of freedom (-1 if not diagnosed).
+    std::vector<KIID> conflicting;    ///< Constraints the solver reports as over-constraining.
+    std::vector<KIID> redundant;      ///< Constraints the solver reports as redundant.
 
     bool IsWellConstrained() const { return solved && freeDof == 0; }
     bool IsUnderConstrained() const { return freeDof > 0; }
@@ -80,10 +80,10 @@ enum class CONSTRAINT_BLOCK_RESULT
 /// The constraint state of a shape, for the diagnostics overlay tint.
 enum class CONSTRAINT_STATE
 {
-    UNCONSTRAINED,       ///< Not referenced by any constraint.
-    UNDER_CONSTRAINED,   ///< In a cluster with remaining free degrees of freedom.
-    WELL_CONSTRAINED,    ///< In a fully-determined cluster (zero free DOF).
-    OVER_CONSTRAINED,    ///< In a cluster the solver reports as conflicting.
+    UNCONSTRAINED,     ///< Not referenced by any constraint.
+    UNDER_CONSTRAINED, ///< In a cluster with remaining free degrees of freedom.
+    WELL_CONSTRAINED,  ///< In a fully-determined cluster (zero free DOF).
+    OVER_CONSTRAINED,  ///< In a cluster the solver reports as conflicting.
 };
 
 
@@ -97,8 +97,8 @@ struct BOARD_CONSTRAINT_DIAGNOSTICS
     std::map<KIID, CONSTRAINT_STATE> shapeStates;
     std::vector<KIID>                conflicting;
     std::vector<KIID>                redundant;
-    std::vector<KIID>                errored;   ///< Invalid constraints (member missing, deleted,
-                                                ///< or of a kind incompatible with the type).
+    std::vector<KIID>                errored; ///< Invalid constraints (member missing, deleted,
+                                              ///< or of a kind incompatible with the type).
 };
 
 
@@ -141,8 +141,7 @@ public:
      * own, so in the footprint editor it is grounded.
      */
     bool Build( const std::vector<PCB_SHAPE*>& aShapes, const std::vector<PCB_CONSTRAINT*>& aConstraints,
-                const std::set<KIID>* aFixedShapes = nullptr,
-                const std::vector<PCB_DIMENSION_BASE*>& aDimensions = {},
+                const std::set<KIID>* aFixedShapes = nullptr, const std::vector<PCB_DIMENSION_BASE*>& aDimensions = {},
                 const std::vector<PAD*>& aPads = {} );
 
     /// Constraints from the last Build() that could not be mapped onto a solver primitive (wrong
@@ -170,11 +169,9 @@ public:
                 const std::set<KIID>&                                        aEdited = {},
                 const std::optional<std::pair<CONSTRAINT_MEMBER, VECTOR2I>>& aCoDragged = std::nullopt,
                 bool                                                         aHoldDraggedRigid = false );
-    bool SolveSnapRelations( const CONSTRAINT_MEMBER& aDragged,
-                             const std::vector<SNAP_CANDIDATE>& aCandidates,
+    bool SolveSnapRelations( const CONSTRAINT_MEMBER& aDragged, const std::vector<SNAP_CANDIDATE>& aCandidates,
                              const VECTOR2I& aCursor );
-    bool SolveRigidTranslation( const std::set<KIID>& aEditedShapes,
-                                const VECTOR2I& aTranslation );
+    bool SolveRigidTranslation( const std::set<KIID>& aEditedShapes, const VECTOR2I& aTranslation );
 
     /**
      * Solve a block edit whose geometry the caller has already written.
@@ -205,10 +202,9 @@ public:
 
     /// True when every shape in the cluster is in @p aEditedShapes and free to travel with it.
     bool TravelsWhole( const std::set<KIID>& aEditedShapes ) const;
-    bool SolveRigidSnapRelations( const std::set<KIID>& aEditedShapes,
-                                  const VECTOR2I& aReference,
-                                  const std::vector<SNAP_CANDIDATE>& aCandidates,
-                                  const VECTOR2I& aCursor, VECTOR2I& aResolvedCursor );
+    bool SolveRigidSnapRelations( const std::set<KIID>& aEditedShapes, const VECTOR2I& aReference,
+                                  const std::vector<SNAP_CANDIDATE>& aCandidates, const VECTOR2I& aCursor,
+                                  VECTOR2I& aResolvedCursor );
 
     /// Solve with no drag pin. @p aStabilize holds free segment lengths (see the dragged overload).
     bool Solve( bool aStabilize = false );
@@ -246,11 +242,11 @@ public:
 
     using SNAPSHOT = CONSTRAINT_SYSTEM_2D::SNAPSHOT;
 
-    SNAPSHOT Snapshot() const { return m_system.Snapshot(); }
-    bool     Restore( const SNAPSHOT& aSnapshot ) { return m_system.RestorePrefix( aSnapshot ); }
+    SNAPSHOT                Snapshot() const { return m_system.Snapshot(); }
+    bool                    Restore( const SNAPSHOT& aSnapshot ) { return m_system.RestorePrefix( aSnapshot ); }
     std::optional<VECTOR2I> AnchorPosition( const CONSTRAINT_MEMBER& aMember ) const;
-    bool QuantizedRelationsSatisfied();
-    bool CurrentRelationsSatisfied() const { return hardRelationsSatisfied(); }
+    bool                    QuantizedRelationsSatisfied();
+    bool                    CurrentRelationsSatisfied() const { return hardRelationsSatisfied(); }
 
     /**
      * Remove the constraints the current geometry already fails to satisfy.
@@ -286,17 +282,17 @@ private:
     struct SHAPE_VARS
     {
         PCB_SHAPE*          shape = nullptr;
-        PCB_DIMENSION_BASE* dimension = nullptr;   ///< set instead of shape for a POINT_PAIR
-        PAD*                pad = nullptr;         ///< set instead of shape for a PAD_CENTER
-        SHAPE_KIND kind = SHAPE_KIND::SEGMENT;
-        int        startX = -1;        ///< start.x (segment) / center.x (circle, arc, ellipse).
-        int        endX = -1;          ///< end.x (segment only).
-        int        radius = -1;        ///< radius scalar (circle, arc) / minor radius (ellipse).
-        int        focusX = -1;        ///< first focus.x (ellipse kinds only).
-        int        arcStartX = -1;     ///< arc start-point.x.
-        int        arcEndX = -1;       ///< arc end-point.x.
-        int        startAngle = -1;    ///< arc start angle (radians).
-        int        endAngle = -1;      ///< arc end angle (radians).
+        PCB_DIMENSION_BASE* dimension = nullptr; ///< set instead of shape for a POINT_PAIR
+        PAD*                pad = nullptr;       ///< set instead of shape for a PAD_CENTER
+        SHAPE_KIND          kind = SHAPE_KIND::SEGMENT;
+        int                 startX = -1;           ///< start.x (segment) / center.x (circle, arc, ellipse).
+        int                 endX = -1;             ///< end.x (segment only).
+        int                 radius = -1;           ///< radius scalar (circle, arc) / minor radius (ellipse).
+        int                 focusX = -1;           ///< first focus.x (ellipse kinds only).
+        int                 arcStartX = -1;        ///< arc start-point.x.
+        int                 arcEndX = -1;          ///< arc end-point.x.
+        int                 startAngle = -1;       ///< arc start angle (radians).
+        int                 endAngle = -1;         ///< arc end angle (radians).
         int                 fixedLengthParam = -1; ///< param index of a driving fixed-length target, or -1.
 
         /// Outline-0 vertex count of a POLYGON vertex i x param is startX plus 2 times i
@@ -347,12 +343,11 @@ private:
                                 std::set<int>& aFixed );
 
     /// Append a normalized coordinate to the backing store, returning its stable index.
-    int pushParam( double aValue );
-    int temporaryParam( double aValue );
-    void beginTemporaryParameters();
-    bool addSnapRelations( const ANCHOR_PARAMS& aAnchor,
-                           const std::vector<SNAP_CANDIDATE>& aCandidates,
-                           const VECTOR2I& aOffset );
+    int         pushParam( double aValue );
+    int         temporaryParam( double aValue );
+    void        beginTemporaryParameters();
+    bool        addSnapRelations( const ANCHOR_PARAMS& aAnchor, const std::vector<SNAP_CANDIDATE>& aCandidates,
+                                  const VECTOR2I& aOffset );
     RIGID_STATE collectRigidState( const std::set<KIID>& aEditedShapes ) const;
     void        holdRigidRadii( const std::vector<RIGID_RADIUS_HOLD>& aRadii, int aTag );
 
@@ -435,10 +430,10 @@ private:
     // Compatibility alias while board geometry mapping remains in this adapter.
     std::deque<double>& m_params;
 
-    std::map<KIID, SHAPE_VARS>       m_shapeVars;
+    std::map<KIID, SHAPE_VARS> m_shapeVars;
 
     /// Parameter indices the solver may not move, so a rigid translation may not either.
-    std::set<int>                    m_fixedParams;
+    std::set<int> m_fixedParams;
 
     /// The subset of those grounded by a FIXED_POSITION constraint rather than by a lock
     /// or a driving constant, which a block edit may not command to a new place.
@@ -450,7 +445,7 @@ private:
     std::vector<PCB_CONSTRAINT*>     m_referenceConstraints; ///< Non-driving valued, read back after a solve.
     std::vector<KIID>                m_unmapped;             ///< Constraints Build() could not map (not enforced).
     std::vector<RIGID_FOOTPRINT>     m_rigidFootprints;
-    std::set<KIID>                   m_rigidMembers;         ///< Mapped items that move only with their footprint
+    std::set<KIID>                   m_rigidMembers; ///< Mapped items that move only with their footprint
 
     /// Shapes a direction or angle constraint could collapse to a point only these get a
     /// stabilize length or radius hold
@@ -459,10 +454,10 @@ private:
     double m_scale = 1.0;    ///< IU per normalized unit.
     double m_invScale = 1.0; ///< 1 / m_scale.
 
-    int m_dragTargetX = -1;   ///< Stable backing slot for the drag pin's x target (-1 = unset).
-    int m_dragTargetY = -1;   ///< Stable backing slot for the drag pin's y target.
-    int m_coDragTargetX = -1; ///< Backing slot for the co-dragged pin x target
-    int m_coDragTargetY = -1; ///< Backing slot for the co-dragged pin y target
+    int              m_dragTargetX = -1;   ///< Stable backing slot for the drag pin's x target (-1 = unset).
+    int              m_dragTargetY = -1;   ///< Stable backing slot for the drag pin's y target.
+    int              m_coDragTargetX = -1; ///< Backing slot for the co-dragged pin x target
+    int              m_coDragTargetY = -1; ///< Backing slot for the co-dragged pin y target
     std::vector<int> m_temporaryParams;
     size_t           m_nextTemporaryParam = 0;
 
@@ -528,16 +523,16 @@ protected:
 class BOARD_CONSTRAINT_DRAG_SESSION : public BOARD_CONSTRAINT_SESSION
 {
 public:
-    bool Build( BOARD* aBoard, const CONSTRAINT_MEMBER& aDragged );
-    bool Matches( const CONSTRAINT_MEMBER& aDragged ) const;
-    bool IsExactFeasible( const VECTOR2I& aTarget );
-    SNAP_RESULT ResolveCandidates( const SNAP_SOURCE_CONTEXT& aContext,
+    bool        Build( BOARD* aBoard, const CONSTRAINT_MEMBER& aDragged );
+    bool        Matches( const CONSTRAINT_MEMBER& aDragged ) const;
+    bool        IsExactFeasible( const VECTOR2I& aTarget );
+    SNAP_RESULT ResolveCandidates( const SNAP_SOURCE_CONTEXT&         aContext,
                                    const std::vector<SNAP_CANDIDATE>& aCandidates );
 
     CONSTRAINT_DIAGNOSIS
     Solve( const VECTOR2I& aCursor, std::vector<PCB_SHAPE*>* aModified,
-           const std::function<void( BOARD_ITEM* )>& aBeforeModify, bool aIncludeDragged,
-           bool aStabilize, const std::set<KIID>& aEdited = {},
+           const std::function<void( BOARD_ITEM* )>& aBeforeModify, bool aIncludeDragged, bool aStabilize,
+           const std::set<KIID>&                                        aEdited = {},
            const std::optional<std::pair<CONSTRAINT_MEMBER, VECTOR2I>>& aCoDragged = std::nullopt );
 
 private:
@@ -549,12 +544,11 @@ private:
 class BOARD_CONSTRAINT_MOVE_SESSION : public BOARD_CONSTRAINT_SESSION
 {
 public:
-    bool Build( BOARD* aBoard, const std::vector<PCB_SHAPE*>& aEditedShapes,
-                const VECTOR2I& aReference );
-    SNAP_RESULT ResolveCandidates( const SNAP_SOURCE_CONTEXT& aContext,
+    bool        Build( BOARD* aBoard, const std::vector<PCB_SHAPE*>& aEditedShapes, const VECTOR2I& aReference );
+    SNAP_RESULT ResolveCandidates( const SNAP_SOURCE_CONTEXT&         aContext,
                                    const std::vector<SNAP_CANDIDATE>& aCandidates );
-    bool Solve( const VECTOR2I& aTarget, std::vector<PCB_SHAPE*>* aModified,
-                const std::function<void( BOARD_ITEM* )>& aBeforeModify );
+    bool        Solve( const VECTOR2I& aTarget, std::vector<PCB_SHAPE*>* aModified,
+                       const std::function<void( BOARD_ITEM* )>& aBeforeModify );
 
 private:
     bool feasibleAt( const VECTOR2I& aTarget );
@@ -722,13 +716,13 @@ BOARD_CONSTRAINT_DIAGNOSTICS DiagnoseBoardConstraints( BOARD* aBoard );
 struct CLUSTER_DIAGNOSIS
 {
     CONSTRAINT_STATE  state = CONSTRAINT_STATE::WELL_CONSTRAINED;
-    std::vector<KIID> shapeIds;          ///< Cluster shapes in the order the state is written
-    std::vector<KIID> dimensionIds;      ///< Cluster dimensions
-    std::vector<KIID> padIds;            ///< Cluster pads
-    int               freeDof = 0;       ///< Remaining free DOF folded into the board total
+    std::vector<KIID> shapeIds;     ///< Cluster shapes in the order the state is written
+    std::vector<KIID> dimensionIds; ///< Cluster dimensions
+    std::vector<KIID> padIds;       ///< Cluster pads
+    int               freeDof = 0;  ///< Remaining free DOF folded into the board total
     std::vector<KIID> conflicting;
     std::vector<KIID> redundant;
-    std::vector<KIID> erroredUnmapped;   ///< Constraints Build could not map and so not enforced
+    std::vector<KIID> erroredUnmapped; ///< Constraints Build could not map and so not enforced
 };
 
 

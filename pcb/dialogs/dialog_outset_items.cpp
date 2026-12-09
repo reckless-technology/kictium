@@ -29,8 +29,7 @@
 /**
  * Some handy preset values for common outset distances.
  */
-static const std::vector<int> s_outsetPresetValue
-{
+static const std::vector<int> s_outsetPresetValue{
     // Outsetting a 0.1mm line to touch a 0.1mm line
     pcbIUScale.mmToIU( 0.1 ),
     // 0.12mm line to touch a 0.1mm line
@@ -50,8 +49,7 @@ static const std::vector<int> s_outsetPresetValue
 
 // Ther user can also get the current board design settings widths
 // with the "Layer Default" button.
-static const std::vector<int> s_presetLineWidths
-{
+static const std::vector<int> s_presetLineWidths{
     // Courtyard
     pcbIUScale.mmToIU( 0.05 ),
     pcbIUScale.mmToIU( 0.1 ),
@@ -61,8 +59,7 @@ static const std::vector<int> s_presetLineWidths
     pcbIUScale.mmToIU( 0.2 ),
 };
 
-static const std::vector<int> s_presetGridRounding
-{
+static const std::vector<int> s_presetGridRounding{
     // 0.01 is a common IPC grid round-off value
     pcbIUScale.mmToIU( 0.01 ),
 };
@@ -89,22 +86,22 @@ DIALOG_OUTSET_ITEMS::DIALOG_OUTSET_ITEMS( PCB_BASE_FRAME& aParent, OUTSET_ROUTIN
 
     const auto fillOptionList =
             [&]( UNIT_BINDER& aCombo, const std::vector<int>& aPresets, const std::vector<int>& aRecentPresets )
-            {
-                std::vector<long long int> optionList;
-                optionList.reserve( aPresets.size() + aRecentPresets.size() );
+    {
+        std::vector<long long int> optionList;
+        optionList.reserve( aPresets.size() + aRecentPresets.size() );
 
-                for( const int val : aPresets )
-                    optionList.push_back( val );
+        for( const int val : aPresets )
+            optionList.push_back( val );
 
-                for( const int val : aRecentPresets )
-                    optionList.push_back( val );
+        for( const int val : aRecentPresets )
+            optionList.push_back( val );
 
-                // Sort the vector and remove duplicates
-                std::sort( optionList.begin(), optionList.end() );
-                optionList.erase( std::unique( optionList.begin(), optionList.end() ), optionList.end() );
+        // Sort the vector and remove duplicates
+        std::sort( optionList.begin(), optionList.end() );
+        optionList.erase( std::unique( optionList.begin(), optionList.end() ), optionList.end() );
 
-                aCombo.SetOptionsList( optionList );
-            };
+        aCombo.SetOptionsList( optionList );
+    };
 
     fillOptionList( m_outset, s_outsetPresetValue, s_outsetRecentValues );
     fillOptionList( m_lineWidth, s_presetLineWidths, s_lineWidthRecentValues );
@@ -189,17 +186,16 @@ bool DIALOG_OUTSET_ITEMS::TransferDataFromWindow()
     m_params.deleteSourceItems = m_deleteSourceItems->GetValue();
 
     // Keep the recent values list up to date
-    const auto saveRecentValue =
-            []( std::vector<int>& aRecentValues, int aValue )
-            {
-                const auto it = std::find( aRecentValues.begin(), aRecentValues.end(), aValue );
+    const auto saveRecentValue = []( std::vector<int>& aRecentValues, int aValue )
+    {
+        const auto it = std::find( aRecentValues.begin(), aRecentValues.end(), aValue );
 
-                // Already have it
-                if( it != aRecentValues.end() )
-                    return;
+        // Already have it
+        if( it != aRecentValues.end() )
+            return;
 
-                aRecentValues.push_back( aValue );
-            };
+        aRecentValues.push_back( aValue );
+    };
 
     saveRecentValue( s_outsetRecentValues, m_params.outsetDistance );
     saveRecentValue( s_lineWidthRecentValues, m_params.lineWidth );

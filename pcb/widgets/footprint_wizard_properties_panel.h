@@ -46,11 +46,11 @@ public:
 protected:
     wxPGProperty* createPGProperty( const PROPERTY_BASE* aProperty [[maybe_unused]] ) const override { return nullptr; }
     wxPGProperty* createPGProperty( WIZARD_PARAMETER* aParam ) const;
-    void valueChanging( wxPropertyGridEvent& aEvent ) override;
-    void valueChanged( wxPropertyGridEvent& aEvent ) override;
+    void          valueChanging( wxPropertyGridEvent& aEvent ) override;
+    void          valueChanged( wxPropertyGridEvent& aEvent ) override;
     static WIZARD_PARAMETER* getParamFromEvent( const wxPropertyGridEvent& aEvent );
-    wxString formatConstraintValue( const WIZARD_PARAMETER* aParam, int aValue ) const;
-    wxString formatConstraintValue( const WIZARD_PARAMETER* aParam, double aValue ) const;
+    wxString                 formatConstraintValue( const WIZARD_PARAMETER* aParam, int aValue ) const;
+    wxString                 formatConstraintValue( const WIZARD_PARAMETER* aParam, double aValue ) const;
 
 private:
     struct WIZARD_PARAM_INFO
@@ -60,7 +60,7 @@ private:
         wxString units;
     };
 
-    FOOTPRINT_WIZARD_FRAME* m_frame;
+    FOOTPRINT_WIZARD_FRAME*                         m_frame;
     std::vector<std::unique_ptr<WIZARD_PARAM_INFO>> m_paramInfos;
 
     PG_UNIT_EDITOR*     m_unitEditorInstance;

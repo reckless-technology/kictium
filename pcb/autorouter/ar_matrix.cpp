@@ -25,7 +25,7 @@
 #include <algorithm>
 #include <limits>
 #include <lset.h>
-#include <math/util.h>      // for KiROUND
+#include <math/util.h> // for KiROUND
 #include <trigo.h>
 
 #include <pcb_shape.h>
@@ -34,17 +34,17 @@
 
 AR_MATRIX::AR_MATRIX()
 {
-    m_BoardSide[0]       = nullptr;
-    m_BoardSide[1]       = nullptr;
-    m_DistSide[0]        = nullptr;
-    m_DistSide[1]        = nullptr;
-    m_opWriteCell        = nullptr;
-    m_Nrows              = 0;
-    m_Ncols              = 0;
-    m_MemSize            = 0;
+    m_BoardSide[0] = nullptr;
+    m_BoardSide[1] = nullptr;
+    m_DistSide[0] = nullptr;
+    m_DistSide[1] = nullptr;
+    m_opWriteCell = nullptr;
+    m_Nrows = 0;
+    m_Ncols = 0;
+    m_MemSize = 0;
     m_RoutingLayersCount = 1;
-    m_GridRouting        = 0;
-    m_RouteCount         = 0;
+    m_GridRouting = 0;
+    m_RouteCount = 0;
 }
 
 
@@ -90,17 +90,17 @@ int AR_MATRIX::InitRoutingMatrix()
     for( int jj = 0; jj < m_RoutingLayersCount; jj++ ) // m_RoutingLayersCount = 1 or 2
     {
         m_BoardSide[side] = nullptr;
-        m_DistSide[side]  = nullptr;
+        m_DistSide[side] = nullptr;
 
         // allocate matrix & initialize everything to empty
-        m_BoardSide[side] = new MATRIX_CELL[ ii * sizeof( MATRIX_CELL ) ];
+        m_BoardSide[side] = new MATRIX_CELL[ii * sizeof( MATRIX_CELL )];
         memset( m_BoardSide[side], 0, ii * sizeof( MATRIX_CELL ) );
 
         if( m_BoardSide[side] == nullptr )
             return -1;
 
         // allocate Distances
-        m_DistSide[side] = new DIST_CELL[ ii * sizeof( DIST_CELL ) ];
+        m_DistSide[side] = new DIST_CELL[ii * sizeof( DIST_CELL )];
         memset( m_DistSide[side], 0, ii * sizeof( DIST_CELL ) );
 
         if( m_DistSide[side] == nullptr )
@@ -145,8 +145,8 @@ void AR_MATRIX::SetCellOperation( AR_MATRIX::CELL_OP aLogicOp )
     switch( aLogicOp )
     {
     default:
-    case WRITE_CELL:     m_opWriteCell = &AR_MATRIX::SetCell; break;
-    case WRITE_OR_CELL:  m_opWriteCell = &AR_MATRIX::OrCell;  break;
+    case WRITE_CELL: m_opWriteCell = &AR_MATRIX::SetCell; break;
+    case WRITE_OR_CELL: m_opWriteCell = &AR_MATRIX::OrCell; break;
     case WRITE_XOR_CELL: m_opWriteCell = &AR_MATRIX::XorCell; break;
     case WRITE_AND_CELL: m_opWriteCell = &AR_MATRIX::AndCell; break;
     case WRITE_ADD_CELL: m_opWriteCell = &AR_MATRIX::AddCell; break;
@@ -234,16 +234,16 @@ void AR_MATRIX::SetDist( int aRow, int aCol, int aSide, DIST_CELL x )
 */
 
 
-#define OP_CELL( layer, dy, dx )                               \
-    {                                                          \
-        if( layer == UNDEFINED_LAYER || layer == B_Cu )        \
-            WriteCell( dy, dx, AR_SIDE_BOTTOM, color );        \
-                                                               \
-        if( m_RoutingLayersCount > 1 )                         \
-        {                                                      \
-            if( layer == UNDEFINED_LAYER || layer == F_Cu )    \
-                WriteCell( dy, dx, AR_SIDE_TOP, color );       \
-        }                                                      \
+#define OP_CELL( layer, dy, dx )                                                                                       \
+    {                                                                                                                  \
+        if( layer == UNDEFINED_LAYER || layer == B_Cu )                                                                \
+            WriteCell( dy, dx, AR_SIDE_BOTTOM, color );                                                                \
+                                                                                                                       \
+        if( m_RoutingLayersCount > 1 )                                                                                 \
+        {                                                                                                              \
+            if( layer == UNDEFINED_LAYER || layer == F_Cu )                                                            \
+                WriteCell( dy, dx, AR_SIDE_TOP, color );                                                               \
+        }                                                                                                              \
     }
 
 /* Fills all cells inside a segment
@@ -339,7 +339,7 @@ void AR_MATRIX::traceCircle( int ux0, int uy0, int ux1, int uy1, int lg, int lay
     VECTOR2I pt2( ux1, uy1 );
     int      radius = KiROUND( pt1.Distance( pt2 ) );
 
-    int x0 = radius;   // Starting point of the current segment
+    int x0 = radius; // Starting point of the current segment
     int y0 = 0;
 
     lg = std::max( 1, lg );
@@ -351,7 +351,7 @@ void AR_MATRIX::traceCircle( int ux0, int uy0, int ux1, int uy1, int lg, int lay
     for( int ii = 1; ii < nb_segm; ii++ )
     {
         EDA_ANGLE angle = ( ANGLE_360 * ii ) / nb_segm;
-        int       x1 = KiROUND( radius * angle.Cos() );   // End point of the current segment
+        int       x1 = KiROUND( radius * angle.Cos() ); // End point of the current segment
         int       y1 = KiROUND( radius * angle.Sin() );
 
         drawSegmentQcq( x0 + ux0, y0 + uy0, x1 + ux0, y1 + uy0, lg, layer, color, op_logic );
@@ -464,14 +464,14 @@ void AR_MATRIX::traceFilledCircle( int cx, int cy, int radius, const LSET& aLaye
  * center = ux0,uy0, starting at ux1, uy1.  Coordinates are in
  * PCB units.
  */
-void AR_MATRIX::traceArc( int ux0, int uy0, int ux1, int uy1, const EDA_ANGLE& arcAngle, int lg, int layer,
-                          int color, AR_MATRIX::CELL_OP op_logic )
+void AR_MATRIX::traceArc( int ux0, int uy0, int ux1, int uy1, const EDA_ANGLE& arcAngle, int lg, int layer, int color,
+                          AR_MATRIX::CELL_OP op_logic )
 {
-    VECTOR2I  pt1( ux0, uy0 );
-    VECTOR2I  pt2( ux1, uy1 );
-    int       radius = KiROUND( pt1.Distance( pt2 ) );
+    VECTOR2I pt1( ux0, uy0 );
+    VECTOR2I pt2( ux1, uy1 );
+    int      radius = KiROUND( pt1.Distance( pt2 ) );
 
-    int       x0 = ux1 - ux0;   // Starting point of current segment
+    int       x0 = ux1 - ux0; // Starting point of current segment
     int       y0 = uy1 - uy0;
     EDA_ANGLE startAngle = EDA_ANGLE( VECTOR2I( ux1, uy1 ) - VECTOR2I( ux0, uy0 ) );
 
@@ -489,7 +489,7 @@ void AR_MATRIX::traceArc( int ux0, int uy0, int ux1, int uy1, const EDA_ANGLE& a
 
         angle.Normalize();
 
-        int x1 = KiROUND( radius * angle.Cos() );   // Ending point of current segment
+        int x1 = KiROUND( radius * angle.Cos() ); // Ending point of current segment
         int y1 = KiROUND( radius * angle.Cos() );
         drawSegmentQcq( x0 + ux0, y0 + uy0, x1 + ux0, y1 + uy0, lg, layer, color, op_logic );
         x0 = x1;
@@ -563,8 +563,8 @@ void AR_MATRIX::TraceFilledRectangle( int ux0, int uy0, int ux1, int uy1, const 
 }
 
 
-void AR_MATRIX::TraceFilledRectangle( int ux0, int uy0, int ux1, int uy1, const LSET& aLayerMask,
-                                      int color, AR_MATRIX::CELL_OP op_logic )
+void AR_MATRIX::TraceFilledRectangle( int ux0, int uy0, int ux1, int uy1, const LSET& aLayerMask, int color,
+                                      AR_MATRIX::CELL_OP op_logic )
 {
     if( !aLayerMask[B_Cu] && !( aLayerMask[F_Cu] && m_RoutingLayersCount > 1 ) )
         return;
@@ -613,7 +613,7 @@ void AR_MATRIX::TracePcbShape( PCB_SHAPE* aShape, int aColor, int aMargin, AR_MA
     int half_width = ( aShape->GetWidth() / 2 ) + aMargin;
 
     // Calculate the bounding rectangle of the segment (if H, V or Via)
-    int layer = UNDEFINED_LAYER;    // Draw on all layers
+    int layer = UNDEFINED_LAYER; // Draw on all layers
 
     if( aShape->GetShape() == SHAPE_T::CIRCLE || aShape->GetShape() == SHAPE_T::SEGMENT )
     {
@@ -732,45 +732,44 @@ void AR_MATRIX::CreateKeepOutRectangle( int ux0, int uy0, int ux1, int uy1, int 
 
 void AR_MATRIX::PlacePad( PAD* aPad, int color, int margin, AR_MATRIX::CELL_OP op_logic )
 {
-    auto tracePad =
-            [&]( PCB_LAYER_ID aOutputLayer )
+    auto tracePad = [&]( PCB_LAYER_ID aOutputLayer )
+    {
+        PCB_LAYER_ID effectivePadLayer = aPad->Padstack().EffectiveLayerFor( aOutputLayer );
+
+        VECTOR2I shape_pos = aPad->ShapePos( effectivePadLayer );
+        int      x = ( aPad->GetSize( effectivePadLayer ).x / 2 ) + margin;
+        int      y = ( aPad->GetSize( effectivePadLayer ).y / 2 ) + margin;
+
+        if( aPad->GetShape( effectivePadLayer ) == PAD_SHAPE::CIRCLE )
+        {
+            traceFilledCircle( shape_pos.x, shape_pos.y, x, { aOutputLayer }, color, op_logic );
+        }
+        else
+        {
+            // approximate pad as a rectangle
+
+            if( aPad->GetShape( effectivePadLayer ) == PAD_SHAPE::TRAPEZOID )
             {
-                PCB_LAYER_ID effectivePadLayer = aPad->Padstack().EffectiveLayerFor( aOutputLayer );
+                x += abs( aPad->GetDelta( effectivePadLayer ).y ) / 2;
+                y += abs( aPad->GetDelta( effectivePadLayer ).x ) / 2;
+            }
 
-                VECTOR2I shape_pos = aPad->ShapePos( effectivePadLayer );
-                int      x = ( aPad->GetSize( effectivePadLayer ).x / 2 ) + margin;
-                int      y = ( aPad->GetSize( effectivePadLayer ).y / 2 ) + margin;
+            if( aPad->GetOrientation().IsCardinal() )
+            {
+                // Orientation turned 90 deg.
+                if( aPad->GetOrientation() == ANGLE_90 || aPad->GetOrientation() == ANGLE_270 )
+                    std::swap( x, y );
 
-                if( aPad->GetShape( effectivePadLayer ) == PAD_SHAPE::CIRCLE )
-                {
-                    traceFilledCircle( shape_pos.x, shape_pos.y, x, { aOutputLayer }, color, op_logic );
-                }
-                else
-                {
-                    // approximate pad as a rectangle
-
-                    if( aPad->GetShape( effectivePadLayer ) == PAD_SHAPE::TRAPEZOID )
-                    {
-                        x += abs( aPad->GetDelta( effectivePadLayer ).y ) / 2;
-                        y += abs( aPad->GetDelta( effectivePadLayer ).x ) / 2;
-                    }
-
-                    if( aPad->GetOrientation().IsCardinal() )
-                    {
-                        // Orientation turned 90 deg.
-                        if( aPad->GetOrientation() == ANGLE_90 || aPad->GetOrientation() == ANGLE_270 )
-                            std::swap( x, y );
-
-                        TraceFilledRectangle( shape_pos.x - x, shape_pos.y - y, shape_pos.x + x, shape_pos.y + y,
-                                              { aOutputLayer }, color, op_logic );
-                    }
-                    else
-                    {
-                        TraceFilledRectangle( shape_pos.x - x, shape_pos.y - y, shape_pos.x + x, shape_pos.y + y,
-                                              aPad->GetOrientation(), { aOutputLayer }, color, op_logic );
-                    }
-                }
-            };
+                TraceFilledRectangle( shape_pos.x - x, shape_pos.y - y, shape_pos.x + x, shape_pos.y + y,
+                                      { aOutputLayer }, color, op_logic );
+            }
+            else
+            {
+                TraceFilledRectangle( shape_pos.x - x, shape_pos.y - y, shape_pos.x + x, shape_pos.y + y,
+                                      aPad->GetOrientation(), { aOutputLayer }, color, op_logic );
+            }
+        }
+    };
 
     if( aPad->GetLayerSet()[B_Cu] )
         tracePad( B_Cu );

@@ -68,7 +68,7 @@ BOOST_AUTO_TEST_CASE( QuarterCircle )
     BOOST_CHECK( params.IsValid() );
 
     // Check radius (should be close to 1000000)
-    BOOST_CHECK_CLOSE( params.GetRadius(), (double)radius, 0.1 );
+    BOOST_CHECK_CLOSE( params.GetRadius(), (double) radius, 0.1 );
 
     // Check arc angle (should be close to 90 degrees = PI/2 radians)
     BOOST_CHECK_CLOSE( params.GetArcAngle(), M_PI / 2.0, 0.1 );
@@ -95,7 +95,7 @@ BOOST_AUTO_TEST_CASE( Semicircle )
 {
     ARC_CHORD_PARAMS params;
 
-    int radius = 500000;
+    int      radius = 500000;
     VECTOR2I start( -radius, 0 );
     VECTOR2I mid( 0, radius );
     VECTOR2I end( radius, 0 );
@@ -104,7 +104,7 @@ BOOST_AUTO_TEST_CASE( Semicircle )
     BOOST_CHECK( params.IsValid() );
 
     // Check radius
-    BOOST_CHECK_CLOSE( params.GetRadius(), (double)radius, 0.1 );
+    BOOST_CHECK_CLOSE( params.GetRadius(), (double) radius, 0.1 );
 
     // Check arc angle (should be PI radians = 180 degrees)
     BOOST_CHECK_CLOSE( params.GetArcAngle(), M_PI, 0.1 );
@@ -118,7 +118,7 @@ BOOST_AUTO_TEST_CASE( Semicircle )
     BOOST_CHECK_CLOSE( params.GetChordLength(), 2.0 * radius, 0.1 );
 
     // Check sagitta (should equal radius for semicircle)
-    BOOST_CHECK_CLOSE( params.GetSagitta(), (double)radius, 0.1 );
+    BOOST_CHECK_CLOSE( params.GetSagitta(), (double) radius, 0.1 );
 
     // Check center offset (should be 0 for semicircle since center is on the chord)
     BOOST_CHECK_SMALL( params.GetCenterOffset(), 1.0 );
@@ -134,29 +134,27 @@ BOOST_AUTO_TEST_CASE( ShallowArc )
 
     // Create a shallow arc: 10-degree arc with radius 10mm
     // This tests numerical stability for cases where center is far from arc
-    int radius = 10000000;  // 10mm in nm
-    double arcAngleRad = 10.0 * M_PI / 180.0;  // 10 degrees
+    int    radius = 10000000;                 // 10mm in nm
+    double arcAngleRad = 10.0 * M_PI / 180.0; // 10 degrees
     double halfAngle = arcAngleRad / 2.0;
 
     // Start at angle -5 degrees, end at +5 degrees (from positive x-axis)
-    VECTOR2I start( KiROUND( radius * std::cos( -halfAngle ) ),
-                    KiROUND( radius * std::sin( -halfAngle ) ) );
-    VECTOR2I mid( radius, 0 );  // Midpoint at 0 degrees
-    VECTOR2I end( KiROUND( radius * std::cos( halfAngle ) ),
-                  KiROUND( radius * std::sin( halfAngle ) ) );
+    VECTOR2I start( KiROUND( radius * std::cos( -halfAngle ) ), KiROUND( radius * std::sin( -halfAngle ) ) );
+    VECTOR2I mid( radius, 0 ); // Midpoint at 0 degrees
+    VECTOR2I end( KiROUND( radius * std::cos( halfAngle ) ), KiROUND( radius * std::sin( halfAngle ) ) );
 
     BOOST_REQUIRE( params.Compute( start, mid, end ) );
     BOOST_CHECK( params.IsValid() );
 
     // Check radius (allow 0.5% tolerance for shallow arc)
-    BOOST_CHECK_CLOSE( params.GetRadius(), (double)radius, 0.5 );
+    BOOST_CHECK_CLOSE( params.GetRadius(), (double) radius, 0.5 );
 
     // Check arc angle
     BOOST_CHECK_CLOSE( params.GetArcAngle(), arcAngleRad, 1.0 );
 
     // Center should be at origin
     VECTOR2D center = params.GetCenterPoint();
-    BOOST_CHECK_SMALL( center.x, 100.0 );  // Allow more tolerance for shallow arc
+    BOOST_CHECK_SMALL( center.x, 100.0 ); // Allow more tolerance for shallow arc
     BOOST_CHECK_SMALL( center.y, 100.0 );
 }
 
@@ -170,7 +168,7 @@ BOOST_AUTO_TEST_CASE( StartEndAngles )
 
     // Create arc from (1000, 0) through (0, 1000) to (-1000, 0)
     // This is a semicircle with center at origin
-    int radius = 1000000;
+    int      radius = 1000000;
     VECTOR2I start( radius, 0 );
     VECTOR2I mid( 0, radius );
     VECTOR2I end( -radius, 0 );
@@ -200,7 +198,7 @@ BOOST_AUTO_TEST_CASE( OffsetCenter )
     int radius = 500000;
 
     VECTOR2I start( cx + radius, cy );
-    int midCoord = KiROUND( radius * std::sqrt( 2.0 ) / 2.0 );
+    int      midCoord = KiROUND( radius * std::sqrt( 2.0 ) / 2.0 );
     VECTOR2I mid( cx + midCoord, cy + midCoord );
     VECTOR2I end( cx, cy + radius );
 
@@ -208,12 +206,12 @@ BOOST_AUTO_TEST_CASE( OffsetCenter )
     BOOST_CHECK( params.IsValid() );
 
     // Check radius
-    BOOST_CHECK_CLOSE( params.GetRadius(), (double)radius, 0.1 );
+    BOOST_CHECK_CLOSE( params.GetRadius(), (double) radius, 0.1 );
 
     // Check center point
     VECTOR2D center = params.GetCenterPoint();
-    BOOST_CHECK_CLOSE( center.x, (double)cx, 0.1 );
-    BOOST_CHECK_CLOSE( center.y, (double)cy, 0.1 );
+    BOOST_CHECK_CLOSE( center.x, (double) cx, 0.1 );
+    BOOST_CHECK_CLOSE( center.y, (double) cy, 0.1 );
 }
 
 
@@ -240,8 +238,8 @@ BOOST_AUTO_TEST_CASE( ArcDirection )
     BOOST_REQUIRE( paramsCW.Compute( start, midCW, end ) );
 
     // Both should have same radius
-    BOOST_CHECK_CLOSE( paramsCCW.GetRadius(), (double)radius, 0.1 );
-    BOOST_CHECK_CLOSE( paramsCW.GetRadius(), (double)radius, 0.1 );
+    BOOST_CHECK_CLOSE( paramsCCW.GetRadius(), (double) radius, 0.1 );
+    BOOST_CHECK_CLOSE( paramsCW.GetRadius(), (double) radius, 0.1 );
 
     // Both should have same arc angle magnitude (PI)
     BOOST_CHECK_CLOSE( paramsCCW.GetArcAngle(), M_PI, 0.1 );
@@ -294,12 +292,12 @@ BOOST_AUTO_TEST_CASE( UnitVectorsNormalized )
 
     // Check chord unit vector is normalized
     VECTOR2D u = params.GetChordUnitVec();
-    double uLen = std::sqrt( u.x * u.x + u.y * u.y );
+    double   uLen = std::sqrt( u.x * u.x + u.y * u.y );
     BOOST_CHECK_CLOSE( uLen, 1.0, 0.0001 );
 
     // Check normal unit vector is normalized
     VECTOR2D n = params.GetNormalUnitVec();
-    double nLen = std::sqrt( n.x * n.x + n.y * n.y );
+    double   nLen = std::sqrt( n.x * n.x + n.y * n.y );
     BOOST_CHECK_CLOSE( nLen, 1.0, 0.0001 );
 
     // Check u and n are perpendicular (dot product = 0)
@@ -322,14 +320,14 @@ BOOST_AUTO_TEST_CASE( MajorArc )
     int midCoord = KiROUND( radius * std::sqrt( 2.0 ) / 2.0 );
 
     VECTOR2I start( radius, 0 );
-    VECTOR2I mid( -midCoord, -midCoord );  // At 225 degrees (halfway through 270-degree arc)
+    VECTOR2I mid( -midCoord, -midCoord ); // At 225 degrees (halfway through 270-degree arc)
     VECTOR2I end( 0, radius );
 
     BOOST_REQUIRE( params.Compute( start, mid, end ) );
     BOOST_CHECK( params.IsValid() );
 
     // Check radius
-    BOOST_CHECK_CLOSE( params.GetRadius(), (double)radius, 0.5 );
+    BOOST_CHECK_CLOSE( params.GetRadius(), (double) radius, 0.5 );
 
     // Check arc angle (should be 270 degrees = 3*PI/2 radians)
     BOOST_CHECK_CLOSE( params.GetArcAngle(), 3.0 * M_PI / 2.0, 1.0 );

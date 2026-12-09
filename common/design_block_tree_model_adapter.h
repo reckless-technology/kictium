@@ -51,8 +51,7 @@ protected:
      * Constructor; takes a set of libraries to be included in the search.
      */
     DESIGN_BLOCK_TREE_MODEL_ADAPTER( EDA_BASE_FRAME* aParent, DESIGN_BLOCK_LIBRARY_ADAPTER* aLibs,
-                                     APP_SETTINGS_BASE::LIB_TREE& aSettings,
-                                     TOOL_INTERACTIVE* aContextMenuTool );
+                                     APP_SETTINGS_BASE::LIB_TREE& aSettings, TOOL_INTERACTIVE* aContextMenuTool );
 
     // Allocates the design blocks stored in the lib tree item, caller responsible for lifetime
     std::vector<LIB_TREE_ITEM*> getDesignBlocks( EDA_BASE_FRAME* aParent, const wxString& aLibName );
@@ -61,8 +60,8 @@ protected:
 
 protected:
     DESIGN_BLOCK_LIBRARY_ADAPTER* m_libs;
-    EDA_BASE_FRAME*         m_frame;
-    TOOL_INTERACTIVE*       m_contextMenuTool;
+    EDA_BASE_FRAME*               m_frame;
+    TOOL_INTERACTIVE*             m_contextMenuTool;
 };
 
 #endif // DESIGN_BLOCK_TREE_MODEL_ADAPTER_H

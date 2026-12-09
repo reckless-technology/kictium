@@ -55,39 +55,34 @@ public:
             m_item( aItem ),
             m_tag( -1 ),
             m_noline( false )
-    { }
+    {
+    }
 
     bool Valid() const;
 
     bool Dirty() const;
 
     CN_ITEM* Item() const { return m_item; }
-    void SetItem( CN_ITEM* aItem ) { m_item = aItem; }
+    void     SetItem( CN_ITEM* aItem ) { m_item = aItem; }
 
     BOARD_CONNECTED_ITEM* Parent() const;
 
     const VECTOR2I& Pos() const { return m_pos; }
 
-    void Move( const VECTOR2I& aPos )
-    {
-        m_pos += aPos;
-    }
+    void Move( const VECTOR2I& aPos ) { m_pos += aPos; }
 
-     unsigned int Dist( const CN_ANCHOR& aSecond )
-    {
-        return ( m_pos - aSecond.Pos() ).EuclideanNorm();
-    }
+    unsigned int Dist( const CN_ANCHOR& aSecond ) { return ( m_pos - aSecond.Pos() ).EuclideanNorm(); }
 
     /// @return tag, a common identifier for connected nodes.
-    int GetTag() const { return m_tag; }
+    int  GetTag() const { return m_tag; }
     void SetTag( int aTag ) { m_tag = aTag; }
 
     /// @return true if this node can be a target for ratsnest lines.
     const bool& GetNoLine() const { return m_noline; }
-    void SetNoLine( bool aEnable ) { m_noline = aEnable; }
+    void        SetNoLine( bool aEnable ) { m_noline = aEnable; }
 
     const std::shared_ptr<CN_CLUSTER>& GetCluster() const { return m_cluster; }
-    void SetCluster( std::shared_ptr<CN_CLUSTER>& aCluster ) { m_cluster = aCluster; }
+    void                               SetCluster( std::shared_ptr<CN_CLUSTER>& aCluster ) { m_cluster = aCluster; }
 
     /**
      * The anchor point is dangling if the parent is a track and this anchor point is not
@@ -107,14 +102,13 @@ public:
     static const int TAG_UNCONNECTED = -1;
 
 private:
-    VECTOR2I    m_pos;             ///< Position of the anchor.
-    CN_ITEM*    m_item;            ///< Pad or track/arc/via owning the anchor.
-    int         m_tag;             ///< Tag for quick connection resolution.
-    bool        m_noline;          ///< Whether it the node can be a target for ratsnest lines.
+    VECTOR2I m_pos;    ///< Position of the anchor.
+    CN_ITEM* m_item;   ///< Pad or track/arc/via owning the anchor.
+    int      m_tag;    ///< Tag for quick connection resolution.
+    bool     m_noline; ///< Whether it the node can be a target for ratsnest lines.
 
-    std::shared_ptr<CN_CLUSTER> m_cluster;     ///< Cluster to which the anchor belongs.
+    std::shared_ptr<CN_CLUSTER> m_cluster; ///< Cluster to which the anchor belongs.
 };
-
 
 
 /**
@@ -186,10 +180,7 @@ public:
      * Return the item's layer, for single-layered items only.
      * N.B. This is a copper layer ordinal and not a PCB_LAYER_ID.
      */
-    virtual int Layer() const
-    {
-        return StartLayer();
-    }
+    virtual int Layer() const { return StartLayer(); }
 
     /// Convert a copper layer ordinal back to the board layer it stands for.
     static PCB_LAYER_ID BoardLayerFromOrdinal( int aOrdinal )
@@ -226,7 +217,7 @@ public:
     BOARD_CONNECTED_ITEM* Parent() const { return m_parent; }
 
     const std::vector<CN_ITEM*>& ConnectedItems() const { return m_connected; }
-    void ClearConnections() { m_connected.clear(); }
+    void                         ClearConnections() { m_connected.clear(); }
 
     bool CanChangeNet() const { return m_canChangeNet; }
 
@@ -237,20 +228,17 @@ public:
         auto i = std::lower_bound( m_connected.begin(), m_connected.end(), b );
 
         if( i != m_connected.end() && *i == b )
-          return;
+            return;
 
         m_connected.insert( i, b );
     }
 
     void RemoveInvalidRefs();
 
-    virtual int AnchorCount() const;
+    virtual int            AnchorCount() const;
     virtual const VECTOR2I GetAnchor( int n ) const;
 
-    int Net() const
-    {
-        return ( !m_parent || !m_valid ) ? -1 : m_parent->GetNetCode();
-    }
+    int Net() const { return ( !m_parent || !m_valid ) ? -1 : m_parent->GetNetCode(); }
 
     /**
      * Position of this item in its owning CN_LIST.  Maintained by the list, which is the only
@@ -261,25 +249,25 @@ public:
     int  ListIndex() const { return m_listIndex; }
 
 protected:
-    std::atomic<bool> m_dirty;       ///< used to identify recently added item not yet
-                                     ///< scanned into the connectivity search
-    int             m_start_layer;   ///< start layer of the item N.B. B_Cu is set to INT_MAX
-    int             m_end_layer;     ///< end layer of the item N.B. B_Cu is set to INT_MAX
-    BOX2I           m_bbox;          ///< bounding box for the item
+    std::atomic<bool> m_dirty; ///< used to identify recently added item not yet
+                               ///< scanned into the connectivity search
+    int   m_start_layer;       ///< start layer of the item N.B. B_Cu is set to INT_MAX
+    int   m_end_layer;         ///< end layer of the item N.B. B_Cu is set to INT_MAX
+    BOX2I m_bbox;              ///< bounding box for the item
 
 private:
-    BOARD_CONNECTED_ITEM*                    m_parent;
+    BOARD_CONNECTED_ITEM* m_parent;
 
-    std::vector<CN_ITEM*>                    m_connected;   ///< list of physically touching items
-    std::vector<std::shared_ptr<CN_ANCHOR>>  m_anchors;
+    std::vector<CN_ITEM*>                   m_connected; ///< list of physically touching items
+    std::vector<std::shared_ptr<CN_ANCHOR>> m_anchors;
 
-    bool            m_canChangeNet;  ///< can the net propagator modify the netcode?
+    bool m_canChangeNet; ///< can the net propagator modify the netcode?
 
-    bool            m_valid;         ///< used to identify garbage items (we use lazy removal)
+    bool m_valid; ///< used to identify garbage items (we use lazy removal)
 
-    int             m_listIndex = -1;    ///< position in the owning CN_LIST, see SetListIndex()
+    int m_listIndex = -1; ///< position in the owning CN_LIST, see SetListIndex()
 
-    std::mutex      m_listLock;      ///< mutex protecting this item's connected_items set to
+    std::mutex m_listLock; ///< mutex protecting this item's connected_items set to
 };
 
 
@@ -374,28 +362,16 @@ public:
 
     PCB_LAYER_ID GetLayer() { return m_layer; }
 
-    virtual int AnchorCount() const override;
+    virtual int            AnchorCount() const override;
     virtual const VECTOR2I GetAnchor( int n ) const override;
 
-    bool HasValidOutline() const
-    {
-        return m_outline.PointCount() > 0;
-    }
+    bool HasValidOutline() const { return m_outline.PointCount() > 0; }
 
-    const SHAPE_LINE_CHAIN& GetOutline() const
-    {
-        return m_outline;
-    }
+    const SHAPE_LINE_CHAIN& GetOutline() const { return m_outline; }
 
-    int OutlinePointCount() const
-    {
-        return m_outline.PointCount();
-    }
+    int OutlinePointCount() const { return m_outline.PointCount(); }
 
-    const VECTOR2I& OutlinePoint( int aIndex ) const
-    {
-        return m_outline.CPoint( aIndex );
-    }
+    const VECTOR2I& OutlinePoint( int aIndex ) const { return m_outline.CPoint( aIndex ); }
 
     bool Collide( SHAPE* aRefShape ) const
     {
@@ -411,11 +387,11 @@ public:
     bool HasSingleConnection();
 
 private:
-    ZONE*                               m_zone;
-    int                                 m_subpolyIndex;
-    PCB_LAYER_ID                        m_layer;
-    SHAPE_LINE_CHAIN                    m_outline;       ///< Cached copy of the zone outline
-    BOX2I                               m_islandBBox;    ///< Extent of m_outline, cached with it
+    ZONE*            m_zone;
+    int              m_subpolyIndex;
+    PCB_LAYER_ID     m_layer;
+    SHAPE_LINE_CHAIN m_outline;    ///< Cached copy of the zone outline
+    BOX2I            m_islandBBox; ///< Extent of m_outline, cached with it
 
     /// Owned deep copies of triangulated polygons (includes vertex storage that TRI references)
     std::vector<std::unique_ptr<SHAPE_POLY_SET::TRIANGULATED_POLYGON>> m_triangulatedPolys;
@@ -495,7 +471,11 @@ public:
     class BULK_ADD_SCOPE
     {
     public:
-        explicit BULK_ADD_SCOPE( CN_LIST& aList ) : m_list( aList ) { m_list.StartBulkAdd(); }
+        explicit BULK_ADD_SCOPE( CN_LIST& aList ) :
+                m_list( aList )
+        {
+            m_list.StartBulkAdd();
+        }
         ~BULK_ADD_SCOPE() { m_list.FinishBulkAdd(); }
 
         BULK_ADD_SCOPE( const BULK_ADD_SCOPE& ) = delete;
@@ -511,7 +491,7 @@ public:
     std::vector<CN_ITEM*>::const_iterator begin() const { return m_items.begin(); }
     std::vector<CN_ITEM*>::const_iterator end() const { return m_items.end(); }
 
-    CN_ITEM* operator[] ( int aIndex ) { return m_items[aIndex]; }
+    CN_ITEM* operator[]( int aIndex ) { return m_items[aIndex]; }
 
     template <class T>
     void FindNearby( CN_ITEM* aItem, T aFunc )
@@ -563,10 +543,10 @@ protected:
     std::vector<CN_ITEM*> m_items;
 
 private:
-    bool                  m_dirty;
-    bool                  m_hasInvalid;
-    bool                  m_bulkAdd = false;   ///< see StartBulkAdd()
-    CN_RTREE<CN_ITEM*>    m_index;
+    bool               m_dirty;
+    bool               m_hasInvalid;
+    bool               m_bulkAdd = false; ///< see StartBulkAdd()
+    CN_RTREE<CN_ITEM*> m_index;
 };
 
 
@@ -577,7 +557,7 @@ public:
     ~CN_CLUSTER();
 
     bool HasValidNet() const { return m_originNet > 0; }
-    int OriginNet() const { return m_originNet; }
+    int  OriginNet() const { return m_originNet; }
 
     wxString OriginNetName() const;
 
@@ -587,10 +567,7 @@ public:
 
     int Size() const { return m_items.size(); }
 
-    bool IsOrphaned() const
-    {
-        return m_originPad == nullptr;
-    }
+    bool IsOrphaned() const { return m_originPad == nullptr; }
 
     bool IsConflicting() const { return m_conflicting; }
 
@@ -606,7 +583,6 @@ private:
     std::vector<CN_ITEM*>        m_items;
     std::unordered_map<int, int> m_netRanks;
 };
-
 
 
 #endif /* PCBNEW_CONNECTIVITY_ITEMS_H */

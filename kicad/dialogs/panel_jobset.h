@@ -69,8 +69,7 @@ protected:
 class PANEL_JOBSET : public PANEL_JOBSET_BASE
 {
 public:
-    PANEL_JOBSET( wxAuiNotebook* aParent, KICAD_MANAGER_FRAME* aFrame,
-                  std::unique_ptr<JOBSET> aJobsFile );
+    PANEL_JOBSET( wxAuiNotebook* aParent, KICAD_MANAGER_FRAME* aFrame, std::unique_ptr<JOBSET> aJobsFile );
 
     ~PANEL_JOBSET();
 

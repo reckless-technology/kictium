@@ -44,7 +44,7 @@ private:
     SCH_EDIT_FRAME*           m_frame;
     std::deque<SCH_JUNCTION*> m_junctions;
 
-    UNIT_BINDER               m_diameter;
+    UNIT_BINDER m_diameter;
 };
 
 #endif // __dialog_junction_props__

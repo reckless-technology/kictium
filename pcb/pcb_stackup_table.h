@@ -35,10 +35,7 @@ class PCB_STACKUP_TABLE : public PCB_GENERATED_TABLE
 public:
     explicit PCB_STACKUP_TABLE( BOARD_ITEM* aParent );
 
-    static inline bool ClassOf( const EDA_ITEM* aItem )
-    {
-        return aItem && PCB_STACKUP_TABLE_T == aItem->Type();
-    }
+    static inline bool ClassOf( const EDA_ITEM* aItem ) { return aItem && PCB_STACKUP_TABLE_T == aItem->Type(); }
 
     wxString GetClass() const override { return wxT( "PCB_STACKUP_TABLE" ); }
 

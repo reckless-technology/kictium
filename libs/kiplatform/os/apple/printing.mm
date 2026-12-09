@@ -29,63 +29,62 @@ namespace KIPLATFORM
 {
 namespace PRINTING
 {
-PRINT_RESULT PrintPDF( const std::string& aFile, bool fit_to_page)
-{
-    @autoreleasepool
+    PRINT_RESULT PrintPDF( const std::string& aFile, bool fit_to_page )
     {
-        NSString* path = [NSString stringWithUTF8String:aFile.c_str()];
-
-        if( ![[NSFileManager defaultManager] isReadableFileAtPath:path] )
-            return PRINT_RESULT::FILE_NOT_FOUND;
-
-        NSURL* url = [NSURL fileURLWithPath:path];
-        PDFDocument* document = [[PDFDocument alloc] initWithURL:url];
-
-        if( !document || [document pageCount] == 0 )
+        @autoreleasepool
         {
+            NSString* path = [NSString stringWithUTF8String:aFile.c_str()];
+
+            if( ![[NSFileManager defaultManager] isReadableFileAtPath:path] )
+                return PRINT_RESULT::FILE_NOT_FOUND;
+
+            NSURL*       url = [NSURL fileURLWithPath:path];
+            PDFDocument* document = [[PDFDocument alloc] initWithURL:url];
+
+            if( !document || [document pageCount] == 0 )
+            {
+                [document release];
+                return PRINT_RESULT::FAILED_TO_LOAD;
+            }
+
+            NSPrintInfo* printInfo = [NSPrintInfo sharedPrintInfo];
+
+            PDFPrintScalingMode scalingMode = fit_to_page ? kPDFPrintPageScaleToFit : kPDFPrintPageScaleNone;
+
+            NSPrintOperation* op = [document printOperationForPrintInfo:printInfo
+                                                            scalingMode:scalingMode
+                                                             autoRotate:YES];
+
+            if( !op )
+            {
+                [document release];
+                return PRINT_RESULT::FAILED_TO_PRINT;
+            }
+
+            // Names the queued job and the file offered by Save as PDF
+            [op setJobTitle:[[path lastPathComponent] stringByDeletingPathExtension]];
+            [op setShowsPrintPanel:YES];
+            [op setShowsProgressPanel:YES];
+
+            // AppKit reports a cancelled panel and a failed run alike, and spooler failures surface in
+            // the print queue rather than here, so NO is treated as the user backing out
+            PRINT_RESULT result = [op runOperation] ? PRINT_RESULT::OK : PRINT_RESULT::CANCELLED;
+
             [document release];
-            return PRINT_RESULT::FAILED_TO_LOAD;
+            return result;
         }
-
-        NSPrintInfo* printInfo = [NSPrintInfo sharedPrintInfo];
-
-        PDFPrintScalingMode scalingMode = fit_to_page ?
-            kPDFPrintPageScaleToFit : kPDFPrintPageScaleNone;
-
-        NSPrintOperation* op = [document printOperationForPrintInfo:printInfo
-                                                        scalingMode:scalingMode
-                                                         autoRotate:YES];
-
-        if( !op )
-        {
-            [document release];
-            return PRINT_RESULT::FAILED_TO_PRINT;
-        }
-
-        // Names the queued job and the file offered by Save as PDF
-        [op setJobTitle:[[path lastPathComponent] stringByDeletingPathExtension]];
-        [op setShowsPrintPanel:YES];
-        [op setShowsProgressPanel:YES];
-
-        // AppKit reports a cancelled panel and a failed run alike, and spooler failures surface in
-        // the print queue rather than here, so NO is treated as the user backing out
-        PRINT_RESULT result = [op runOperation] ? PRINT_RESULT::OK : PRINT_RESULT::CANCELLED;
-
-        [document release];
-        return result;
     }
-}
 
-PRINT_RESULT PrintPDF( const std::string& aFile, int )
-{
-    return PrintPDF(aFile, true);
-}
+    PRINT_RESULT PrintPDF( const std::string& aFile, int )
+    {
+        return PrintPDF( aFile, true );
+    }
 
-// macOS routes print-to-file through its own save panel and never parks a spool path in the
-// print data, so the only destination there is the one the user asked for
-void ResetPrintToFilePath( wxPrintData& )
-{
-}
+    // macOS routes print-to-file through its own save panel and never parks a spool path in the
+    // print data, so the only destination there is the one the user asked for
+    void ResetPrintToFilePath( wxPrintData& )
+    {
+    }
 
 } // namespace PRINTING
 } // namespace KIPLATFORM

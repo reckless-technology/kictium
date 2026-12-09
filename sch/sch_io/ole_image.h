@@ -83,12 +83,10 @@ bool OleRenderWmf( const std::vector<uint8_t>& aWmf, int aMaxWidth, int aMaxHeig
                    double aTargetAspect = 0.0 );
 
 /// Render a metafile preview, preferring an EMF the WMF carries over the WMF itself.
-bool OleRenderMetafilePreview( const std::vector<uint8_t>& aWmf, int aMaxWidth, int aMaxHeight,
-                               wxImage& aImage, double aTargetAspect = 0.0,
-                               bool* aUsedEmbeddedEmf = nullptr );
+bool OleRenderMetafilePreview( const std::vector<uint8_t>& aWmf, int aMaxWidth, int aMaxHeight, wxImage& aImage,
+                               double aTargetAspect = 0.0, bool* aUsedEmbeddedEmf = nullptr );
 
 bool OleRenderEmf( const std::vector<uint8_t>& aEmf, int aMaxWidth, int aMaxHeight, wxImage& aImage,
                    double aTargetAspect = 0.0 );
 
-VECTOR2I OleWmfRenderSize( int aNaturalWidth, int aNaturalHeight, int aMaxWidth, int aMaxHeight,
-                           double aTargetAspect );
+VECTOR2I OleWmfRenderSize( int aNaturalWidth, int aNaturalHeight, int aMaxWidth, int aMaxHeight, double aTargetAspect );

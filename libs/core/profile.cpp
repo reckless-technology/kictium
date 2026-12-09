@@ -72,20 +72,22 @@ int64_t GetRunningMicroSecs()
 #endif
 
 
-std::string LATENCY_PROBE::to_string() 
+std::string LATENCY_PROBE::to_string()
 {
     std::stringstream ss;
-    TIME_POINT prev = m_start;
+    TIME_POINT        prev = m_start;
     ss << "Probe stats for" << m_name << std::endl;
-    for (auto cp : m_checkpoints)
+    for( auto cp : m_checkpoints )
     {
         if( cp.isTimer )
-            ss << "tmr: " << std::left << std::setw(30) << cp.name << std::fixed << std::setprecision(3) << cp.timerDelta << std::endl;
+            ss << "tmr: " << std::left << std::setw( 30 ) << cp.name << std::fixed << std::setprecision( 3 )
+               << cp.timerDelta << std::endl;
         else
         {
-            ss << "chp: "<< std::left << std::setw(30) << cp.name;
-            ss << "since last : " << std::fixed << std::setprecision(3) << delta_ms( cp.timestamp, prev ) << " ";
-            ss << "accumulated: " << std::fixed << std::setprecision(3) << delta_ms( cp.timestamp, m_start ) << std::endl;
+            ss << "chp: " << std::left << std::setw( 30 ) << cp.name;
+            ss << "since last : " << std::fixed << std::setprecision( 3 ) << delta_ms( cp.timestamp, prev ) << " ";
+            ss << "accumulated: " << std::fixed << std::setprecision( 3 ) << delta_ms( cp.timestamp, m_start )
+               << std::endl;
 
             prev = cp.timestamp;
         }
@@ -93,4 +95,3 @@ std::string LATENCY_PROBE::to_string()
 
     return ss.str();
 }
-

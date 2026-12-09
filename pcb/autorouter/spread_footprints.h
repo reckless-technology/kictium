@@ -40,4 +40,3 @@ class FOOTPRINT;
 void SpreadFootprints( std::vector<FOOTPRINT*>* aFootprints, const VECTOR2I& aTargetBoxPosition,
                        bool aGroupBySheet = true, int aComponentGap = pcbIUScale.mmToIU( 1 ),
                        int aGroupGap = pcbIUScale.mmToIU( 1.5 ) );
-

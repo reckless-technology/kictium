@@ -26,11 +26,11 @@
 
 
 DIALOG_DRAW_LAYERS_SETTINGS::DIALOG_DRAW_LAYERS_SETTINGS( GERBVIEW_FRAME* aParent ) :
-    DIALOG_DRAW_LAYERS_SETTINGS_BASE( aParent ),
-    m_parent( aParent ),
-    m_offsetX( aParent, m_stOffsetX, m_tcOffsetX, m_stUnitX, true ),
-    m_offsetY( aParent, m_stOffsetY, m_tcOffsetY, m_stUnitY, true ),
-    m_rotation( aParent, m_stLayerRot, m_tcRotation, m_stUnitRot, true )
+        DIALOG_DRAW_LAYERS_SETTINGS_BASE( aParent ),
+        m_parent( aParent ),
+        m_offsetX( aParent, m_stOffsetX, m_tcOffsetX, m_stUnitX, true ),
+        m_offsetY( aParent, m_stOffsetY, m_tcOffsetY, m_stUnitY, true ),
+        m_rotation( aParent, m_stLayerRot, m_tcRotation, m_stUnitRot, true )
 {
     m_rotation.SetUnits( EDA_UNITS::DEGREES );
     m_rotation.SetPrecision( 3 );
@@ -59,13 +59,13 @@ bool DIALOG_DRAW_LAYERS_SETTINGS::TransferDataToWindow()
 
 bool DIALOG_DRAW_LAYERS_SETTINGS::TransferDataFromWindow()
 {
-    std::vector <GERBER_FILE_IMAGE*> gbrCandidates;
-    GERBER_FILE_IMAGE* gbrImage;
-    GERBER_FILE_IMAGE_LIST* images = m_parent->GetGerberLayout()->GetImagesList();
+    std::vector<GERBER_FILE_IMAGE*> gbrCandidates;
+    GERBER_FILE_IMAGE*              gbrImage;
+    GERBER_FILE_IMAGE_LIST*         images = m_parent->GetGerberLayout()->GetImagesList();
 
     switch( m_rbScope->GetSelection() )
     {
-    case 0:     // candidate = active layer
+    case 0: // candidate = active layer
         gbrImage = m_parent->GetGbrImage( m_parent->GetActiveLayer() );
 
         if( gbrImage )
@@ -73,7 +73,7 @@ bool DIALOG_DRAW_LAYERS_SETTINGS::TransferDataFromWindow()
 
         break;
 
-    case 1:     // All layers
+    case 1: // All layers
         for( unsigned layer = 0; layer < images->ImagesMaxCount(); ++layer )
         {
             gbrImage = images->GetGbrImage( layer );
@@ -84,7 +84,7 @@ bool DIALOG_DRAW_LAYERS_SETTINGS::TransferDataFromWindow()
 
         break;
 
-    case 2:     // All active layers
+    case 2: // All active layers
         for( unsigned layer = 0; layer < images->ImagesMaxCount(); ++layer )
         {
             gbrImage = images->GetGbrImage( layer );
@@ -100,12 +100,12 @@ bool DIALOG_DRAW_LAYERS_SETTINGS::TransferDataFromWindow()
     for( unsigned ii = 0; ii < gbrCandidates.size(); ++ii )
     {
         gbrImage = gbrCandidates[ii];
-        double offsetX = m_offsetX.GetValue();
-        double offsetY = m_offsetY.GetValue();
+        double    offsetX = m_offsetX.GetValue();
+        double    offsetY = m_offsetY.GetValue();
         EDA_ANGLE rot = m_rotation.GetAngleValue();
 
-        gbrImage->SetDrawOffetAndRotation( VECTOR2D( offsetX/gerbIUScale.IU_PER_MM,
-                                                     offsetY/gerbIUScale.IU_PER_MM ), rot );
+        gbrImage->SetDrawOffetAndRotation( VECTOR2D( offsetX / gerbIUScale.IU_PER_MM, offsetY / gerbIUScale.IU_PER_MM ),
+                                           rot );
     }
 
     return true;

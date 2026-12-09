@@ -33,9 +33,10 @@ class KICOMMON_API CLI_PROGRESS_REPORTER : public PROGRESS_REPORTER
 public:
     CLI_PROGRESS_REPORTER() :
             m_verbose( false )
-    { }
+    {
+    }
 
-    virtual ~CLI_PROGRESS_REPORTER() { }
+    virtual ~CLI_PROGRESS_REPORTER() {}
 
     static CLI_PROGRESS_REPORTER& GetInstance();
 

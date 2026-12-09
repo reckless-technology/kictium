@@ -30,7 +30,6 @@
 static const int GBR_DEFAULT_PRECISION = 6;
 
 
-
 class KICOMMON_API JOB_EXPORT_PCB_DRILL : public JOB
 {
 public:
@@ -53,7 +52,7 @@ public:
 
     enum class DRILL_UNITS
     {
-        INCH,       // Do not use IN: it conflicts with a Windows header
+        INCH, // Do not use IN: it conflicts with a Windows header
         MM
     };
 
@@ -75,25 +74,24 @@ public:
     };
 
 public:
-    wxString     m_filename;
+    wxString m_filename;
 
-    bool         m_excellonMirrorY;
-    bool         m_excellonMinimalHeader;
-    bool         m_excellonCombinePTHNPTH;
-    bool         m_excellonOvalDrillRoute;
+    bool m_excellonMirrorY;
+    bool m_excellonMinimalHeader;
+    bool m_excellonCombinePTHNPTH;
+    bool m_excellonOvalDrillRoute;
 
     DRILL_FORMAT m_format;
     DRILL_ORIGIN m_drillOrigin;
     DRILL_UNITS  m_drillUnits;
     ZEROS_FORMAT m_zeroFormat;
 
-    MAP_FORMAT   m_mapFormat;
-    int          m_gerberPrecision;
-    bool         m_generateMap;
+    MAP_FORMAT m_mapFormat;
+    int        m_gerberPrecision;
+    bool       m_generateMap;
 
-    bool         m_generateTenting;
+    bool m_generateTenting;
 
-    bool         m_generateReport;
-    wxString     m_reportPath;
+    bool     m_generateReport;
+    wxString m_reportPath;
 };
-

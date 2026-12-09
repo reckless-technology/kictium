@@ -30,14 +30,16 @@
 #include "plugins/3dapi/ifsg_all.h"
 
 
-WRL2LINESET::WRL2LINESET() : WRL2NODE()
+WRL2LINESET::WRL2LINESET() :
+        WRL2NODE()
 {
     setDefaults();
     m_Type = WRL2NODES::WRL2_INDEXEDLINESET;
 }
 
 
-WRL2LINESET::WRL2LINESET( WRL2NODE* aParent ) : WRL2NODE()
+WRL2LINESET::WRL2LINESET( WRL2NODE* aParent ) :
+        WRL2NODE()
 {
     setDefaults();
     m_Type = WRL2NODES::WRL2_INDEXEDLINESET;
@@ -74,12 +76,9 @@ bool WRL2LINESET::checkNodeType( WRL2NODES aType )
     switch( aType )
     {
     case WRL2NODES::WRL2_COLOR:
-    case WRL2NODES::WRL2_COORDINATE:
-        break;
+    case WRL2NODES::WRL2_COORDINATE: break;
 
-    default:
-        return false;
-        break;
+    default: return false; break;
     }
 
     return true;
@@ -201,15 +200,15 @@ bool WRL2LINESET::AddChildNode( WRL2NODE* aNode )
 }
 
 
-
 bool WRL2LINESET::Read( WRLPROC& proc, WRL2BASE* aTopNode )
 {
     char tok = proc.Peek();
 
     if( proc.eof() )
     {
-        wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                          " * [INFO] bad file format; unexpected eof %s." ),
+        wxLogTrace( traceVrmlPlugin,
+                    wxT( "%s:%s:%d\n"
+                         " * [INFO] bad file format; unexpected eof %s." ),
                     __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition() );
 
         return false;
@@ -238,9 +237,10 @@ bool WRL2LINESET::Read( WRLPROC& proc, WRL2BASE* aTopNode )
 
         if( !proc.ReadName( glob ) )
         {
-            wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                              "%s" ),
-                        __FILE__, __FUNCTION__, __LINE__ , proc.GetError() );
+            wxLogTrace( traceVrmlPlugin,
+                        wxT( "%s:%s:%d\n"
+                             "%s" ),
+                        __FILE__, __FUNCTION__, __LINE__, proc.GetError() );
 
             return false;
         }
@@ -259,12 +259,13 @@ bool WRL2LINESET::Read( WRLPROC& proc, WRL2BASE* aTopNode )
         {
             if( !proc.ReadSFBool( colorPerVertex ) )
             {
-                wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                                   " * [INFO] invalid colorPerVertex %s\n"
-                                                   " * [INFO] file: '%s'\n"
-                                                   "%s" ),
-                            __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(),
-                            proc.GetFileName(), proc.GetError() );
+                wxLogTrace( traceVrmlPlugin,
+                            wxT( "%s:%s:%d\n"
+                                 " * [INFO] invalid colorPerVertex %s\n"
+                                 " * [INFO] file: '%s'\n"
+                                 "%s" ),
+                            __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(), proc.GetFileName(),
+                            proc.GetError() );
 
                 return false;
             }
@@ -273,12 +274,13 @@ bool WRL2LINESET::Read( WRLPROC& proc, WRL2BASE* aTopNode )
         {
             if( !proc.ReadMFInt( colorIndex ) )
             {
-                wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                                   " * [INFO] invalid colorIndex %s\n"
-                                                   " * [INFO] file: '%s'\n"
-                                                   "%s" ),
-                            __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(),
-                            proc.GetFileName(), proc.GetError() );
+                wxLogTrace( traceVrmlPlugin,
+                            wxT( "%s:%s:%d\n"
+                                 " * [INFO] invalid colorIndex %s\n"
+                                 " * [INFO] file: '%s'\n"
+                                 "%s" ),
+                            __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(), proc.GetFileName(),
+                            proc.GetError() );
 
                 return false;
             }
@@ -287,12 +289,13 @@ bool WRL2LINESET::Read( WRLPROC& proc, WRL2BASE* aTopNode )
         {
             if( !proc.ReadMFInt( coordIndex ) )
             {
-                wxLogTrace( traceVrmlPlugin, wxT( "%s:%s:%d\n"
-                                                   " * [INFO] invalid coordIndex %s\n"
-                                                   " * [INFO] file: '%s'\n"
-                                                   "%s" ),
-                            __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(),
-                            proc.GetFileName(), proc.GetError() );
+                wxLogTrace( traceVrmlPlugin,
+                            wxT( "%s:%s:%d\n"
+                                 " * [INFO] invalid coordIndex %s\n"
+                                 " * [INFO] file: '%s'\n"
+                                 "%s" ),
+                            __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(), proc.GetFileName(),
+                            proc.GetError() );
 
                 return false;
             }
@@ -327,12 +330,11 @@ bool WRL2LINESET::Read( WRLPROC& proc, WRL2BASE* aTopNode )
                         wxT( "%s:%s:%d\n"
                              " * [INFO] invalid IndexedFaceSet %s\n"
                              " * [INFO] file: '%s'\n" ),
-                        __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(),
-                        proc.GetFileName() );
+                        __FILE__, __FUNCTION__, __LINE__, proc.GetFilePosition(), proc.GetFileName() );
 
             return false;
         }
-    }   // while( true ) -- reading contents of IndexedLineSet{}
+    } // while( true ) -- reading contents of IndexedLineSet{}
 
     return true;
 }
@@ -384,5 +386,5 @@ bool WRL2LINESET::HasColors( void )
     if( nullptr == color )
         return false;
 
-    return ((WRL2COLOR*) color)->HasColors();
+    return ( (WRL2COLOR*) color )->HasColors();
 }

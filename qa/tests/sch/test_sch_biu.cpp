@@ -31,9 +31,7 @@
 class TEST_SCH_INTERNAL_UNITS
 {
 public:
-    TEST_SCH_INTERNAL_UNITS()
-    {
-    }
+    TEST_SCH_INTERNAL_UNITS() {}
 };
 
 
@@ -51,7 +49,7 @@ BOOST_AUTO_TEST_CASE( ConvertToInternalUnits )
 
 BOOST_AUTO_TEST_CASE( ConvertFromInternalUnits )
 {
-    BOOST_CHECK_EQUAL( static_cast< int >( schIUScale.IUTomm( 10000 ) ), 1 );
+    BOOST_CHECK_EQUAL( static_cast<int>( schIUScale.IUTomm( 10000 ) ), 1 );
 }
 
 

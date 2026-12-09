@@ -38,8 +38,8 @@ std::string BlobToString( git_blob* aBlob )
     if( !aBlob )
         return {};
 
-    const char*  raw  = static_cast<const char*>( git_blob_rawcontent( aBlob ) );
-    std::size_t  size = git_blob_rawsize( aBlob );
+    const char* raw = static_cast<const char*>( git_blob_rawcontent( aBlob ) );
+    std::size_t size = git_blob_rawsize( aBlob );
     return std::string( raw, size );
 }
 
@@ -54,24 +54,24 @@ int WriteToGitBuf( git_buf* aBuf, const std::string& aContent )
 
     std::memcpy( aBuf->ptr, aContent.data(), aContent.size() );
     aBuf->ptr[aContent.size()] = '\0';
-    aBuf->size                  = aContent.size();
+    aBuf->size = aContent.size();
     return 0;
 }
 
 
 int LoadMergeBlobs( const git_merge_driver_source* aSource, MERGE_BLOBS& aBlobs )
 {
-    git_repository*        repo     = const_cast<git_repository*>( git_merge_driver_source_repo( aSource ) );
+    git_repository*        repo = const_cast<git_repository*>( git_merge_driver_source_repo( aSource ) );
     const git_index_entry* ancestor = git_merge_driver_source_ancestor( aSource );
-    const git_index_entry* ours     = git_merge_driver_source_ours( aSource );
-    const git_index_entry* theirs   = git_merge_driver_source_theirs( aSource );
+    const git_index_entry* ours = git_merge_driver_source_ours( aSource );
+    const git_index_entry* theirs = git_merge_driver_source_theirs( aSource );
 
     if( !ours || !theirs )
         return GIT_PASSTHROUGH;
 
     git_blob* ancestorBlob = nullptr;
-    git_blob* oursBlob     = nullptr;
-    git_blob* theirsBlob   = nullptr;
+    git_blob* oursBlob = nullptr;
+    git_blob* theirsBlob = nullptr;
 
     if( ancestor && git_blob_lookup( &ancestorBlob, repo, &ancestor->id ) != 0 )
         return GIT_ENOTFOUND;
@@ -89,8 +89,8 @@ int LoadMergeBlobs( const git_merge_driver_source* aSource, MERGE_BLOBS& aBlobs 
     GitBlobPtr theirsPtr( theirsBlob );
 
     aBlobs.ancestor = ancestorBlob ? BlobToString( ancestorBlob ) : std::string{};
-    aBlobs.ours     = BlobToString( oursBlob );
-    aBlobs.theirs   = BlobToString( theirsBlob );
+    aBlobs.ours = BlobToString( oursBlob );
+    aBlobs.theirs = BlobToString( theirsBlob );
 
     return 0;
 }

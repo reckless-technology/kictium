@@ -39,7 +39,8 @@
 class TEST_SCH_RTREE_FIXTURE
 {
 public:
-    TEST_SCH_RTREE_FIXTURE() : m_tree()
+    TEST_SCH_RTREE_FIXTURE() :
+            m_tree()
     {
     }
 
@@ -101,8 +102,8 @@ BOOST_AUTO_TEST_CASE( Junctions )
 {
     for( int i = 0; i < 100; i++ )
     {
-        SCH_JUNCTION* junction = new SCH_JUNCTION(
-                VECTOR2I( schIUScale.MilsToIU( 100 ) * i, schIUScale.MilsToIU( 100 ) * i ) );
+        SCH_JUNCTION* junction =
+                new SCH_JUNCTION( VECTOR2I( schIUScale.MilsToIU( 100 ) * i, schIUScale.MilsToIU( 100 ) * i ) );
         m_tree.insert( junction );
     }
 
@@ -125,12 +126,9 @@ BOOST_AUTO_TEST_CASE( Junctions )
 
     BOOST_CHECK_EQUAL( count, 0 );
 
-    BOX2I small_bbox( VECTOR2I( -1, -1 ),
-                      VECTOR2I( schIUScale.MilsToIU( 2 ), schIUScale.MilsToIU( 2 ) ) );
-    BOX2I med_bbox( VECTOR2I( 0, 0 ),
-                    VECTOR2I( schIUScale.MilsToIU( 100 ), schIUScale.MilsToIU( 100 ) ) );
-    BOX2I big_bbox( VECTOR2I( 0, 0 ),
-                    VECTOR2I( schIUScale.MilsToIU( 5000 ), schIUScale.MilsToIU( 5000 ) ) );
+    BOX2I small_bbox( VECTOR2I( -1, -1 ), VECTOR2I( schIUScale.MilsToIU( 2 ), schIUScale.MilsToIU( 2 ) ) );
+    BOX2I med_bbox( VECTOR2I( 0, 0 ), VECTOR2I( schIUScale.MilsToIU( 100 ), schIUScale.MilsToIU( 100 ) ) );
+    BOX2I big_bbox( VECTOR2I( 0, 0 ), VECTOR2I( schIUScale.MilsToIU( 5000 ), schIUScale.MilsToIU( 5000 ) ) );
 
     count = 0;
 
@@ -193,12 +191,12 @@ BOOST_AUTO_TEST_CASE( MixedElements )
         int x_sign = ( i % 2 == 0 ) ? -1 : 1;
         int y_sign = ( i % 3 == 0 ) ? -1 : 1;
 
-        SCH_JUNCTION* junction = new SCH_JUNCTION( VECTOR2I( schIUScale.MilsToIU( 100 ) * i * x_sign,
-                                                             schIUScale.MilsToIU( 100 ) * i * y_sign ) );
+        SCH_JUNCTION* junction = new SCH_JUNCTION(
+                VECTOR2I( schIUScale.MilsToIU( 100 ) * i * x_sign, schIUScale.MilsToIU( 100 ) * i * y_sign ) );
         m_tree.insert( junction );
 
-        SCH_NO_CONNECT* nc = new SCH_NO_CONNECT( VECTOR2I( schIUScale.MilsToIU( 150 ) * i * y_sign,
-                                                           schIUScale.MilsToIU( 150 ) * i * x_sign ) );
+        SCH_NO_CONNECT* nc = new SCH_NO_CONNECT(
+                VECTOR2I( schIUScale.MilsToIU( 150 ) * i * y_sign, schIUScale.MilsToIU( 150 ) * i * x_sign ) );
         m_tree.insert( nc );
     }
 

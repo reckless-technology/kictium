@@ -129,8 +129,7 @@ void RenderItem( GERBER_DRAW_ITEM* aItem, PNG_PLOTTER& aPlotter, const KIGFX::CO
         if( dcode && dcode->m_ApertType != APT_RECT )
         {
             int arcError = static_cast<int>( gerbIUScale.IU_PER_MM * ARC_LOW_DEF_MM );
-            TransformOvalToPolygon( itemPoly, aItem->m_Start, aItem->m_End,
-                                    aItem->m_Size.x, arcError, ERROR_INSIDE );
+            TransformOvalToPolygon( itemPoly, aItem->m_Start, aItem->m_End, aItem->m_Size.x, arcError, ERROR_INSIDE );
         }
         else
         {
@@ -144,8 +143,7 @@ void RenderItem( GERBER_DRAW_ITEM* aItem, PNG_PLOTTER& aPlotter, const KIGFX::CO
         if( aItem->m_Start == aItem->m_End )
         {
             int radius = KiROUND( aItem->m_Start.Distance( aItem->m_ArcCentre ) );
-            TransformRingToPolygon( itemPoly, aItem->m_ArcCentre, radius, aItem->m_Size.x,
-                                    arcError, ERROR_INSIDE );
+            TransformRingToPolygon( itemPoly, aItem->m_ArcCentre, radius, aItem->m_Size.x, arcError, ERROR_INSIDE );
         }
         else
         {
@@ -160,8 +158,8 @@ void RenderItem( GERBER_DRAW_ITEM* aItem, PNG_PLOTTER& aPlotter, const KIGFX::CO
             VECTOR2I mid = GetRotated( aItem->m_Start, aItem->m_ArcCentre,
                                        -EDA_ANGLE( ( endAngle - startAngle ) / 2.0, RADIANS_T ) );
 
-            TransformArcToPolygon( itemPoly, aItem->m_Start, mid, aItem->m_End, aItem->m_Size.x,
-                                   arcError, ERROR_INSIDE );
+            TransformArcToPolygon( itemPoly, aItem->m_Start, mid, aItem->m_End, aItem->m_Size.x, arcError,
+                                   ERROR_INSIDE );
         }
     }
     else if( aItem->m_Flashed )
@@ -293,8 +291,7 @@ bool RenderGerberToPng( const wxString& aInputPath, const wxString& aOutputPath,
         // negate the origin Y and flip the window vertically.
         double iuPerMm = gerbIUScale.IU_PER_MM;
         int    ox = static_cast<int>( std::round( aOptions.originXMm * iuPerMm ) );
-        int    oy = static_cast<int>( std::round(
-                -( aOptions.originYMm + aOptions.windowHeightMm ) * iuPerMm ) );
+        int    oy = static_cast<int>( std::round( -( aOptions.originYMm + aOptions.windowHeightMm ) * iuPerMm ) );
         int    w = static_cast<int>( std::round( aOptions.windowWidthMm * iuPerMm ) );
         int    h = static_cast<int>( std::round( aOptions.windowHeightMm * iuPerMm ) );
 
@@ -396,9 +393,9 @@ bool RenderGerberToPng( const wxString& aInputPath, const wxString& aOutputPath,
 
     switch( aJob.m_units )
     {
-    case JOB_GERBER_EXPORT_PNG::UNITS::INCH: toMm = 25.4;   break;
+    case JOB_GERBER_EXPORT_PNG::UNITS::INCH: toMm = 25.4; break;
     case JOB_GERBER_EXPORT_PNG::UNITS::MILS: toMm = 0.0254; break;
-    case JOB_GERBER_EXPORT_PNG::UNITS::MM:   toMm = 1.0;    break;
+    case JOB_GERBER_EXPORT_PNG::UNITS::MM: toMm = 1.0; break;
     }
 
     options.originXMm = aJob.m_originX * toMm;

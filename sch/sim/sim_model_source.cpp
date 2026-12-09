@@ -27,139 +27,136 @@
 
 namespace
 {
-    bool isWordChar( char c )
-    {
-        return std::isalnum( static_cast<unsigned char>( c ) ) != 0 || c == '_';
-    }
+bool isWordChar( char c )
+{
+    return std::isalnum( static_cast<unsigned char>( c ) ) != 0 || c == '_';
+}
 
-    // Rewrite numeric literals inside a brace expression from KiCad SI notation to SPICE
-    // notation.  KiCad uses 'M' for mega and 'P' for peta, while ngspice (case-insensitive)
-    // reads 'M' as milli and 'P' as pico, so a verbatim copy of "{t_start + 1M}" silently
-    // changes the value by nine orders of magnitude.  Identifiers, operators, and whitespace
-    // are passed through; only tokens that begin where a number can legally start are
-    // rewritten via SIM_VALUE::ToSpice, which falls back to the original text when a token
-    // is not a recognizable number.
-    std::string rewriteBraceExpression( const std::string& aBrace )
-    {
-        std::string result;
-        std::size_t pos = 0;
+// Rewrite numeric literals inside a brace expression from KiCad SI notation to SPICE
+// notation.  KiCad uses 'M' for mega and 'P' for peta, while ngspice (case-insensitive)
+// reads 'M' as milli and 'P' as pico, so a verbatim copy of "{t_start + 1M}" silently
+// changes the value by nine orders of magnitude.  Identifiers, operators, and whitespace
+// are passed through; only tokens that begin where a number can legally start are
+// rewritten via SIM_VALUE::ToSpice, which falls back to the original text when a token
+// is not a recognizable number.
+std::string rewriteBraceExpression( const std::string& aBrace )
+{
+    std::string result;
+    std::size_t pos = 0;
 
-        while( pos < aBrace.size() )
+    while( pos < aBrace.size() )
+    {
+        const char c = aBrace[pos];
+        const bool prevIsWord = pos > 0 && isWordChar( aBrace[pos - 1] );
+        const bool digitStart = std::isdigit( static_cast<unsigned char>( c ) ) != 0;
+        const bool dotDigitStart = c == '.' && pos + 1 < aBrace.size()
+                                   && std::isdigit( static_cast<unsigned char>( aBrace[pos + 1] ) ) != 0;
+
+        if( prevIsWord || ( !digitStart && !dotDigitStart ) )
         {
-            const char c = aBrace[pos];
-            const bool prevIsWord = pos > 0 && isWordChar( aBrace[pos - 1] );
-            const bool digitStart = std::isdigit( static_cast<unsigned char>( c ) ) != 0;
-            const bool dotDigitStart = c == '.'
-                                        && pos + 1 < aBrace.size()
-                                        && std::isdigit( static_cast<unsigned char>( aBrace[pos + 1] ) ) != 0;
+            result.push_back( c );
+            ++pos;
+            continue;
+        }
 
-            if( prevIsWord || ( !digitStart && !dotDigitStart ) )
-            {
-                result.push_back( c );
+        const std::size_t numStart = pos;
+
+        while( pos < aBrace.size() && std::isdigit( static_cast<unsigned char>( aBrace[pos] ) ) )
+            ++pos;
+
+        if( pos < aBrace.size() && aBrace[pos] == '.' )
+        {
+            ++pos;
+
+            while( pos < aBrace.size() && std::isdigit( static_cast<unsigned char>( aBrace[pos] ) ) )
                 ++pos;
-                continue;
-            }
+        }
 
-            const std::size_t numStart = pos;
+        if( pos < aBrace.size() && ( aBrace[pos] == 'e' || aBrace[pos] == 'E' ) )
+        {
+            const std::size_t expStart = pos++;
+
+            if( pos < aBrace.size() && ( aBrace[pos] == '+' || aBrace[pos] == '-' ) )
+                ++pos;
+
+            const std::size_t expDigits = pos;
 
             while( pos < aBrace.size() && std::isdigit( static_cast<unsigned char>( aBrace[pos] ) ) )
                 ++pos;
 
-            if( pos < aBrace.size() && aBrace[pos] == '.' )
-            {
-                ++pos;
-
-                while( pos < aBrace.size() && std::isdigit( static_cast<unsigned char>( aBrace[pos] ) ) )
-                    ++pos;
-            }
-
-            if( pos < aBrace.size() && ( aBrace[pos] == 'e' || aBrace[pos] == 'E' ) )
-            {
-                const std::size_t expStart = pos++;
-
-                if( pos < aBrace.size() && ( aBrace[pos] == '+' || aBrace[pos] == '-' ) )
-                    ++pos;
-
-                const std::size_t expDigits = pos;
-
-                while( pos < aBrace.size() && std::isdigit( static_cast<unsigned char>( aBrace[pos] ) ) )
-                    ++pos;
-
-                // Bare 'e' with no following digits is an SI suffix candidate, not a float
-                // exponent.  Roll back so the suffix scan below can claim it.
-                if( pos == expDigits )
-                    pos = expStart;
-            }
-
-            // Optional single-letter SI prefix.  Reject when followed by another alpha char,
-            // since that means the prefix is the start of an identifier (e.g. "1Meg" — leave
-            // ngspice's spelling untouched).
-            if( pos < aBrace.size()
-                    && std::strchr( "afpnumkKMGTPE", aBrace[pos] ) != nullptr
-                    && ( pos + 1 >= aBrace.size() || !std::isalpha( static_cast<unsigned char>( aBrace[pos + 1] ) ) ) )
-            {
-                ++pos;
-            }
-
-            result.append( SIM_VALUE::ToSpice( aBrace.substr( numStart, pos - numStart ) ) );
+            // Bare 'e' with no following digits is an SI suffix candidate, not a float
+            // exponent.  Roll back so the suffix scan below can claim it.
+            if( pos == expDigits )
+                pos = expStart;
         }
 
-        return result;
-    }
-
-    // Tokenize a PWL value string and convert each field to SPICE notation.
-    //
-    // The PWL value may contain plain numeric points ("0 0 1u 0 2u 1"), SI-notation unit
-    // prefixes (e.g. "1M" for mega -> "1Meg"), or simulator parameter references and
-    // arithmetic expressions wrapped in braces ("{t_start + 1u}").  Whitespace is the field
-    // separator except inside braces, whose contents are routed through
-    // rewriteBraceExpression so SI numeric literals inside the expression match the
-    // notation used outside it.
-    std::string formatPwlValues( const std::string& aInput )
-    {
-        std::string result;
-        std::size_t pos = 0;
-
-        auto isSpace =
-                []( char c )
-                {
-                    return std::isspace( static_cast<unsigned char>( c ) ) != 0;
-                };
-
-        while( pos < aInput.size() )
+        // Optional single-letter SI prefix.  Reject when followed by another alpha char,
+        // since that means the prefix is the start of an identifier (e.g. "1Meg" — leave
+        // ngspice's spelling untouched).
+        if( pos < aBrace.size() && std::strchr( "afpnumkKMGTPE", aBrace[pos] ) != nullptr
+            && ( pos + 1 >= aBrace.size() || !std::isalpha( static_cast<unsigned char>( aBrace[pos + 1] ) ) ) )
         {
-            while( pos < aInput.size() && isSpace( aInput[pos] ) )
-                ++pos;
-
-            if( pos >= aInput.size() )
-                break;
-
-            const std::size_t start = pos;
-            int               braceDepth = 0;
-
-            while( pos < aInput.size() && ( braceDepth > 0 || !isSpace( aInput[pos] ) ) )
-            {
-                if( aInput[pos] == '{' )
-                    ++braceDepth;
-                else if( aInput[pos] == '}' && braceDepth > 0 )
-                    --braceDepth;
-
-                ++pos;
-            }
-
-            std::string token = aInput.substr( start, pos - start );
-
-            if( token.front() == '{' )
-                result.append( rewriteBraceExpression( token ) );
-            else
-                result.append( SIM_VALUE::ToSpice( token ) );
-
-            result.append( " " );
+            ++pos;
         }
 
-        return result;
+        result.append( SIM_VALUE::ToSpice( aBrace.substr( numStart, pos - numStart ) ) );
     }
+
+    return result;
 }
+
+// Tokenize a PWL value string and convert each field to SPICE notation.
+//
+// The PWL value may contain plain numeric points ("0 0 1u 0 2u 1"), SI-notation unit
+// prefixes (e.g. "1M" for mega -> "1Meg"), or simulator parameter references and
+// arithmetic expressions wrapped in braces ("{t_start + 1u}").  Whitespace is the field
+// separator except inside braces, whose contents are routed through
+// rewriteBraceExpression so SI numeric literals inside the expression match the
+// notation used outside it.
+std::string formatPwlValues( const std::string& aInput )
+{
+    std::string result;
+    std::size_t pos = 0;
+
+    auto isSpace = []( char c )
+    {
+        return std::isspace( static_cast<unsigned char>( c ) ) != 0;
+    };
+
+    while( pos < aInput.size() )
+    {
+        while( pos < aInput.size() && isSpace( aInput[pos] ) )
+            ++pos;
+
+        if( pos >= aInput.size() )
+            break;
+
+        const std::size_t start = pos;
+        int               braceDepth = 0;
+
+        while( pos < aInput.size() && ( braceDepth > 0 || !isSpace( aInput[pos] ) ) )
+        {
+            if( aInput[pos] == '{' )
+                ++braceDepth;
+            else if( aInput[pos] == '}' && braceDepth > 0 )
+                --braceDepth;
+
+            ++pos;
+        }
+
+        std::string token = aInput.substr( start, pos - start );
+
+        if( token.front() == '{' )
+            result.append( rewriteBraceExpression( token ) );
+        else
+            result.append( SIM_VALUE::ToSpice( token ) );
+
+        result.append( " " );
+    }
+
+    return result;
+}
+} // namespace
 
 
 std::string SPICE_GENERATOR_SOURCE::ModelLine( const SPICE_ITEM& aItem [[maybe_unused]] ) const
@@ -175,20 +172,17 @@ std::string SPICE_GENERATOR_SOURCE::TunerCommand( const SPICE_ITEM& aItem, doubl
     {
     case SIM_MODEL::TYPE::V: // VDC/IDC: it is clear which parameter should be used
     case SIM_MODEL::TYPE::I:
-        result = fmt::format( "alter @{}={:g}",
-                              aItem.model->SpiceGenerator().ItemName( aItem ),
-                              aValue );
+        result = fmt::format( "alter @{}={:g}", aItem.model->SpiceGenerator().ItemName( aItem ), aValue );
         break;
 
-    default:
-        break; // other sources: unclear which parameter the user wants
+    default: break; // other sources: unclear which parameter the user wants
     }
     return result;
 }
 
 std::string SPICE_GENERATOR_SOURCE::ItemLine( const SPICE_ITEM& aItem ) const
 {
-    SPICE_ITEM  item = aItem;
+    SPICE_ITEM item = aItem;
 
     std::string ac = "";
     std::string dc = "";
@@ -214,17 +208,15 @@ std::string SPICE_GENERATOR_SOURCE::ItemLine( const SPICE_ITEM& aItem ) const
     }
 
     if( m_model.GetSpiceInfo().functionName != ""
-            && m_model.GetType() != SIM_MODEL::TYPE::V   // DC-only sources are already processed
-            && m_model.GetType() != SIM_MODEL::TYPE::I )
+        && m_model.GetType() != SIM_MODEL::TYPE::V // DC-only sources are already processed
+        && m_model.GetType() != SIM_MODEL::TYPE::I )
     {
         std::string args = "";
 
         switch( m_model.GetType() )
         {
         case SIM_MODEL::TYPE::V_PWL:
-        case SIM_MODEL::TYPE::I_PWL:
-            args = formatPwlValues( m_model.GetParam( 0 ).value );
-            break;
+        case SIM_MODEL::TYPE::I_PWL: args = formatPwlValues( m_model.GetParam( 0 ).value ); break;
 
         case SIM_MODEL::TYPE::V_WHITENOISE:
         case SIM_MODEL::TYPE::I_WHITENOISE:
@@ -304,14 +296,13 @@ std::string SPICE_GENERATOR_SOURCE::ItemLine( const SPICE_ITEM& aItem ) const
             // single-shot pulse into a continuous pulse train. When the user has not provided
             // PER or NP, force a single pulse by appending PER=0 (lets ngspice apply its
             // internal default) and NP=1.
-            if( m_model.GetType() == SIM_MODEL::TYPE::V_PULSE
-                    || m_model.GetType() == SIM_MODEL::TYPE::I_PULSE )
+            if( m_model.GetType() == SIM_MODEL::TYPE::V_PULSE || m_model.GetType() == SIM_MODEL::TYPE::I_PULSE )
             {
                 const SIM_MODEL::PARAM* perParam = m_model.FindParam( "per" );
-                const SIM_MODEL::PARAM* npParam  = m_model.FindParam( "np" );
+                const SIM_MODEL::PARAM* npParam = m_model.FindParam( "np" );
 
                 bool perSet = perParam && SIM_VALUE::ToSpice( perParam->value ) != "";
-                bool npSet  = npParam  && SIM_VALUE::ToSpice( npParam->value ) != "";
+                bool npSet = npParam && SIM_VALUE::ToSpice( npParam->value ) != "";
 
                 if( !perSet && !npSet )
                     args.append( "0 1 " );
@@ -335,14 +326,12 @@ std::string SPICE_GENERATOR_SOURCE::ItemLine( const SPICE_ITEM& aItem ) const
 
         case SIM_MODEL::TYPE::V_CCL:
         case SIM_MODEL::TYPE::I_CCL:
-            item.modelName += fmt::format( "{} {} ",
-                                           getParamValueString( "control", "V?" ),
+            item.modelName += fmt::format( "{} {} ", getParamValueString( "control", "V?" ),
                                            getParamValueString( "gain", "1.0" ) );
             emptyLine = false;
             break;
 
-        default:
-            break;
+        default: break;
         }
     }
 
@@ -387,7 +376,7 @@ std::string SPICE_GENERATOR_SOURCE::getParamValueString( const std::string& aPar
 {
     std::string result = "";
 
-    if ( m_model.FindParam( aParamName ) )
+    if( m_model.FindParam( aParamName ) )
         result = SIM_VALUE::ToSpice( m_model.FindParam( aParamName )->value );
 
     if( result == "" )
@@ -488,38 +477,38 @@ const std::vector<SIM_MODEL::PARAM::INFO>& SIM_MODEL_SOURCE::makeParamInfos( TYP
 
     switch( aType )
     {
-    case TYPE::V:              return vdc;
-    case TYPE::I:              return idc;
-    case TYPE::V_SIN:          return vsin;
-    case TYPE::I_SIN:          return isin;
-    case TYPE::V_PULSE:        return vpulse;
-    case TYPE::I_PULSE:        return ipulse;
-    case TYPE::V_EXP:          return vexp;
-    case TYPE::I_EXP:          return iexp;
-    case TYPE::V_AM:           return vam;
-    case TYPE::I_AM:           return iam;
-    case TYPE::V_SFFM:         return vsffm;
-    case TYPE::I_SFFM:         return isffm;
-    case TYPE::V_VCL:          return vcvs;
-    case TYPE::V_CCL:          return ccvs;
-    case TYPE::V_PWL:          return vpwl;
-    case TYPE::I_VCL:          return vccs;
-    case TYPE::I_CCL:          return cccs;
-    case TYPE::I_PWL:          return ipwl;
-    case TYPE::V_WHITENOISE:   return vwhitenoise;
-    case TYPE::I_WHITENOISE:   return iwhitenoise;
-    case TYPE::V_PINKNOISE:    return vpinknoise;
-    case TYPE::I_PINKNOISE:    return ipinknoise;
-    case TYPE::V_BURSTNOISE:   return vburstnoise;
-    case TYPE::I_BURSTNOISE:   return iburstnoise;
-    case TYPE::V_RANDUNIFORM:  return vrandomuniform;
-    case TYPE::I_RANDUNIFORM:  return irandomuniform;
+    case TYPE::V: return vdc;
+    case TYPE::I: return idc;
+    case TYPE::V_SIN: return vsin;
+    case TYPE::I_SIN: return isin;
+    case TYPE::V_PULSE: return vpulse;
+    case TYPE::I_PULSE: return ipulse;
+    case TYPE::V_EXP: return vexp;
+    case TYPE::I_EXP: return iexp;
+    case TYPE::V_AM: return vam;
+    case TYPE::I_AM: return iam;
+    case TYPE::V_SFFM: return vsffm;
+    case TYPE::I_SFFM: return isffm;
+    case TYPE::V_VCL: return vcvs;
+    case TYPE::V_CCL: return ccvs;
+    case TYPE::V_PWL: return vpwl;
+    case TYPE::I_VCL: return vccs;
+    case TYPE::I_CCL: return cccs;
+    case TYPE::I_PWL: return ipwl;
+    case TYPE::V_WHITENOISE: return vwhitenoise;
+    case TYPE::I_WHITENOISE: return iwhitenoise;
+    case TYPE::V_PINKNOISE: return vpinknoise;
+    case TYPE::I_PINKNOISE: return ipinknoise;
+    case TYPE::V_BURSTNOISE: return vburstnoise;
+    case TYPE::I_BURSTNOISE: return iburstnoise;
+    case TYPE::V_RANDUNIFORM: return vrandomuniform;
+    case TYPE::I_RANDUNIFORM: return irandomuniform;
     case TYPE::V_RANDGAUSSIAN: return vrandomnormal;
     case TYPE::I_RANDGAUSSIAN: return irandomnormal;
-    case TYPE::V_RANDEXP:      return vrandomexp;
-    case TYPE::I_RANDEXP:      return irandomexp;
-    case TYPE::V_RANDPOISSON:  return vrandompoisson;
-    case TYPE::I_RANDPOISSON:  return irandompoisson;
+    case TYPE::V_RANDEXP: return vrandomexp;
+    case TYPE::I_RANDEXP: return irandomexp;
+    case TYPE::V_RANDPOISSON: return vrandompoisson;
+    case TYPE::I_RANDPOISSON: return irandompoisson;
     default:
         wxFAIL_MSG( "Unhandled SIM_MODEL type in SIM_MODEL_SOURCE" );
         static std::vector<SIM_MODEL::PARAM::INFO> empty;
@@ -532,7 +521,7 @@ std::vector<SIM_MODEL::PARAM::INFO> SIM_MODEL_SOURCE::makeDcParamInfos( const st
                                                                         const std::string& aUnit )
 {
     std::vector<PARAM::INFO> paramInfos;
-    PARAM::INFO paramInfo;
+    PARAM::INFO              paramInfo;
 
     paramInfo.name = "dc";
     paramInfo.type = SIM_VALUE::TYPE_FLOAT;
@@ -552,7 +541,7 @@ std::vector<SIM_MODEL::PARAM::INFO> SIM_MODEL_SOURCE::makeSinParamInfos( const s
                                                                          const std::string& aUnit )
 {
     std::vector<PARAM::INFO> paramInfos;
-    PARAM::INFO paramInfo;
+    PARAM::INFO              paramInfo;
 
     paramInfo.name = "dc";
     paramInfo.type = SIM_VALUE::TYPE_FLOAT;
@@ -612,7 +601,7 @@ std::vector<SIM_MODEL::PARAM::INFO> SIM_MODEL_SOURCE::makePulseParamInfos( const
                                                                            const std::string& aUnit )
 {
     std::vector<PARAM::INFO> paramInfos;
-    PARAM::INFO paramInfo;
+    PARAM::INFO              paramInfo;
 
     paramInfo.name = aPrefix + "1";
     paramInfo.type = SIM_VALUE::TYPE_FLOAT;
@@ -688,7 +677,7 @@ std::vector<SIM_MODEL::PARAM::INFO> SIM_MODEL_SOURCE::makeExpParamInfos( const s
                                                                          const std::string& aUnit )
 {
     std::vector<PARAM::INFO> paramInfos;
-    PARAM::INFO paramInfo;
+    PARAM::INFO              paramInfo;
 
     paramInfo.name = aPrefix + "1";
     paramInfo.type = SIM_VALUE::TYPE_FLOAT;
@@ -748,7 +737,7 @@ std::vector<SIM_MODEL::PARAM::INFO> SIM_MODEL_SOURCE::makeAMParamInfos( const st
                                                                         const std::string& aUnit )
 {
     std::vector<PARAM::INFO> paramInfos;
-    PARAM::INFO paramInfo;
+    PARAM::INFO              paramInfo;
 
     paramInfo.name = "vo";
     paramInfo.type = SIM_VALUE::TYPE_FLOAT;
@@ -824,7 +813,7 @@ std::vector<SIM_MODEL::PARAM::INFO> SIM_MODEL_SOURCE::makeSFFMParamInfos( const 
                                                                           const std::string& aUnit )
 {
     std::vector<PARAM::INFO> paramInfos;
-    PARAM::INFO paramInfo;
+    PARAM::INFO              paramInfo;
 
     paramInfo.name = "vo";
     paramInfo.type = SIM_VALUE::TYPE_FLOAT;
@@ -891,7 +880,7 @@ std::vector<SIM_MODEL::PARAM::INFO> SIM_MODEL_SOURCE::makeSFFMParamInfos( const 
 std::vector<SIM_MODEL::PARAM::INFO> SIM_MODEL_SOURCE::makeCcParamInfos( const std::string& aGainUnit )
 {
     std::vector<PARAM::INFO> paramInfos;
-    PARAM::INFO paramInfo;
+    PARAM::INFO              paramInfo;
 
     paramInfo.name = "gain";
     paramInfo.id = 1;
@@ -914,7 +903,7 @@ std::vector<SIM_MODEL::PARAM::INFO> SIM_MODEL_SOURCE::makeCcParamInfos( const st
 std::vector<SIM_MODEL::PARAM::INFO> SIM_MODEL_SOURCE::makeVcParamInfos( const std::string& aGainUnit )
 {
     std::vector<PARAM::INFO> paramInfos;
-    PARAM::INFO paramInfo;
+    PARAM::INFO              paramInfo;
 
     paramInfo.name = "gain";
     paramInfo.id = 1;
@@ -932,7 +921,7 @@ std::vector<SIM_MODEL::PARAM::INFO> SIM_MODEL_SOURCE::makePwlParamInfos( const s
                                                                          const std::string& aUnit )
 {
     std::vector<PARAM::INFO> paramInfos;
-    PARAM::INFO paramInfo;
+    PARAM::INFO              paramInfo;
 
     paramInfo.name = "pwl";
     paramInfo.type = SIM_VALUE::TYPE_STRING;
@@ -948,11 +937,11 @@ std::vector<SIM_MODEL::PARAM::INFO> SIM_MODEL_SOURCE::makePwlParamInfos( const s
 }
 
 
-std::vector<SIM_MODEL::PARAM::INFO> SIM_MODEL_SOURCE::makeWhiteNoiseParamInfos( const std::string& aPrefix [[maybe_unused]],
-                                                                                const std::string& aUnit )
+std::vector<SIM_MODEL::PARAM::INFO>
+SIM_MODEL_SOURCE::makeWhiteNoiseParamInfos( const std::string& aPrefix [[maybe_unused]], const std::string& aUnit )
 {
     std::vector<PARAM::INFO> paramInfos;
-    PARAM::INFO paramInfo;
+    PARAM::INFO              paramInfo;
 
     paramInfo.name = "rms";
     paramInfo.type = SIM_VALUE::TYPE_FLOAT;
@@ -976,11 +965,11 @@ std::vector<SIM_MODEL::PARAM::INFO> SIM_MODEL_SOURCE::makeWhiteNoiseParamInfos( 
 }
 
 
-std::vector<SIM_MODEL::PARAM::INFO> SIM_MODEL_SOURCE::makePinkNoiseParamInfos( const std::string& aPrefix [[maybe_unused]],
-                                                                               const std::string& aUnit )
+std::vector<SIM_MODEL::PARAM::INFO>
+SIM_MODEL_SOURCE::makePinkNoiseParamInfos( const std::string& aPrefix [[maybe_unused]], const std::string& aUnit )
 {
     std::vector<PARAM::INFO> paramInfos;
-    PARAM::INFO paramInfo;
+    PARAM::INFO              paramInfo;
 
     paramInfo.name = "rms";
     paramInfo.type = SIM_VALUE::TYPE_FLOAT;
@@ -1012,11 +1001,11 @@ std::vector<SIM_MODEL::PARAM::INFO> SIM_MODEL_SOURCE::makePinkNoiseParamInfos( c
 }
 
 
-std::vector<SIM_MODEL::PARAM::INFO> SIM_MODEL_SOURCE::makeBurstNoiseParamInfos( const std::string& aPrefix [[maybe_unused]],
-                                                                                const std::string& aUnit )
+std::vector<SIM_MODEL::PARAM::INFO>
+SIM_MODEL_SOURCE::makeBurstNoiseParamInfos( const std::string& aPrefix [[maybe_unused]], const std::string& aUnit )
 {
     std::vector<PARAM::INFO> paramInfos;
-    PARAM::INFO paramInfo;
+    PARAM::INFO              paramInfo;
 
     paramInfo.name = "ampl";
     paramInfo.type = SIM_VALUE::TYPE_FLOAT;
@@ -1048,11 +1037,11 @@ std::vector<SIM_MODEL::PARAM::INFO> SIM_MODEL_SOURCE::makeBurstNoiseParamInfos( 
 }
 
 
-std::vector<SIM_MODEL::PARAM::INFO> SIM_MODEL_SOURCE::makeRandomUniformParamInfos( const std::string& aPrefix [[maybe_unused]],
-                                                                                   const std::string& aUnit )
+std::vector<SIM_MODEL::PARAM::INFO>
+SIM_MODEL_SOURCE::makeRandomUniformParamInfos( const std::string& aPrefix [[maybe_unused]], const std::string& aUnit )
 {
     std::vector<PARAM::INFO> paramInfos;
-    PARAM::INFO paramInfo;
+    PARAM::INFO              paramInfo;
 
     paramInfo.name = "ts";
     paramInfo.type = SIM_VALUE::TYPE_FLOAT;
@@ -1092,11 +1081,11 @@ std::vector<SIM_MODEL::PARAM::INFO> SIM_MODEL_SOURCE::makeRandomUniformParamInfo
 }
 
 
-std::vector<SIM_MODEL::PARAM::INFO> SIM_MODEL_SOURCE::makeRandomNormalParamInfos( const std::string& aPrefix [[maybe_unused]],
-                                                                                  const std::string& aUnit )
+std::vector<SIM_MODEL::PARAM::INFO>
+SIM_MODEL_SOURCE::makeRandomNormalParamInfos( const std::string& aPrefix [[maybe_unused]], const std::string& aUnit )
 {
     std::vector<PARAM::INFO> paramInfos;
-    PARAM::INFO paramInfo;
+    PARAM::INFO              paramInfo;
 
     paramInfo.name = "ts";
     paramInfo.type = SIM_VALUE::TYPE_FLOAT;
@@ -1136,11 +1125,11 @@ std::vector<SIM_MODEL::PARAM::INFO> SIM_MODEL_SOURCE::makeRandomNormalParamInfos
 }
 
 
-std::vector<SIM_MODEL::PARAM::INFO> SIM_MODEL_SOURCE::makeRandomExpParamInfos( const std::string& aPrefix [[maybe_unused]],
-                                                                               const std::string& aUnit )
+std::vector<SIM_MODEL::PARAM::INFO>
+SIM_MODEL_SOURCE::makeRandomExpParamInfos( const std::string& aPrefix [[maybe_unused]], const std::string& aUnit )
 {
     std::vector<PARAM::INFO> paramInfos;
-    PARAM::INFO paramInfo;
+    PARAM::INFO              paramInfo;
 
     paramInfo.name = "ts";
     paramInfo.type = SIM_VALUE::TYPE_FLOAT;
@@ -1180,11 +1169,11 @@ std::vector<SIM_MODEL::PARAM::INFO> SIM_MODEL_SOURCE::makeRandomExpParamInfos( c
 }
 
 
-std::vector<SIM_MODEL::PARAM::INFO> SIM_MODEL_SOURCE::makeRandomPoissonParamInfos( const std::string& aPrefix [[maybe_unused]],
-                                                                                   const std::string& aUnit )
+std::vector<SIM_MODEL::PARAM::INFO>
+SIM_MODEL_SOURCE::makeRandomPoissonParamInfos( const std::string& aPrefix [[maybe_unused]], const std::string& aUnit )
 {
     std::vector<PARAM::INFO> paramInfos;
-    PARAM::INFO paramInfo;
+    PARAM::INFO              paramInfo;
 
     paramInfo.name = "ts";
     paramInfo.type = SIM_VALUE::TYPE_FLOAT;
@@ -1244,8 +1233,7 @@ void SIM_MODEL_SOURCE::appendAcParamInfos( std::vector<PARAM::INFO>& aParamInfos
     aParamInfos.push_back( paramInfo );
 }
 
-void SIM_MODEL_SOURCE::appendSpParamInfos( std::vector<PARAM::INFO>& aParamInfos,
-                                           const std::string&        aUnit )
+void SIM_MODEL_SOURCE::appendSpParamInfos( std::vector<PARAM::INFO>& aParamInfos, const std::string& aUnit )
 {
     PARAM::INFO paramInfo;
 
@@ -1283,11 +1271,9 @@ const SIM_MODEL::PARAM* SIM_MODEL_SOURCE::GetTunerParam() const
     switch( GetType() )
     {
     case SIM_MODEL::TYPE::V: // VDC/IDC: it is clear which parameter should be used
-    case SIM_MODEL::TYPE::I:
-        return &GetParam( 0 );
+    case SIM_MODEL::TYPE::I: return &GetParam( 0 );
 
-    default:
-        break; // other sources: unclear which parameter the user wants
+    default: break; // other sources: unclear which parameter the user wants
     }
     return nullptr;
 }

@@ -34,7 +34,7 @@
 #include <common.h>
 #include <advanced_config.h>
 #include <widgets/msgpanel.h>
-#include <math/util.h>      // for KiROUND
+#include <math/util.h> // for KiROUND
 #include <geometry/geometry_utils.h>
 #include <increment.h>
 #include <api/api_enums.h>
@@ -68,20 +68,21 @@ public:
 
         if( aName == GetDefaultFieldName( FIELD_T::SHEET_REF_SUFFIX, UNTRANSLATED ) )
         {
-            SetValidator( []( const wxAny&& aValue, EDA_ITEM* ) -> VALIDATOR_RESULT
-                          {
-                              wxString value;
+            SetValidator(
+                    []( const wxAny&& aValue, EDA_ITEM* ) -> VALIDATOR_RESULT
+                    {
+                        wxString value;
 
-                              if( !aValue.GetAs( &value ) )
-                                  return {};
+                        if( !aValue.GetAs( &value ) )
+                            return {};
 
-                              wxString msg = GetFieldValidationErrorMessage( FIELD_T::SHEET_REF_SUFFIX, value );
+                        wxString msg = GetFieldValidationErrorMessage( FIELD_T::SHEET_REF_SUFFIX, value );
 
-                              if( msg.empty() )
-                                  return {};
+                        if( msg.empty() )
+                            return {};
 
-                              return std::make_unique<VALIDATION_ERROR_MSG>( msg );
-                          } );
+                        return std::make_unique<VALIDATION_ERROR_MSG>( msg );
+                    } );
         }
     }
 
@@ -292,7 +293,7 @@ bool SCH_SHEET::Deserialize( const google::protobuf::Any& aContainer )
 
 
 SCH_SHEET::SCH_SHEET( const SCH_SHEET& aSheet ) :
-    SCH_ITEM( aSheet )
+        SCH_ITEM( aSheet )
 {
     m_pos = aSheet.m_pos;
     m_size = aSheet.m_size;
@@ -474,12 +475,11 @@ bool SCH_SHEET::IsTopLevelSheet() const
 
 void SCH_SHEET::GetContextualTextVars( wxArrayString* aVars ) const
 {
-    auto add =
-            [&]( const wxString& aVar )
-            {
-                if( !alg::contains( *aVars, aVar ) )
-                    aVars->push_back( aVar );
-            };
+    auto add = [&]( const wxString& aVar )
+    {
+        if( !alg::contains( *aVars, aVar ) )
+            aVars->push_back( aVar );
+    };
 
     for( const SCH_FIELD& field : m_fields )
     {
@@ -532,8 +532,7 @@ bool SCH_SHEET::ResolveTextVar( const SCH_SHEET_PATH* aPath, wxString* token, in
 
     for( const SCH_FIELD& field : m_fields )
     {
-        wxString fieldName = field.IsMandatory() ? field.GetUntranslatedName().Upper()
-                                                 : field.GetName();
+        wxString fieldName = field.IsMandatory() ? field.GetUntranslatedName().Upper() : field.GetName();
 
         if( token->IsSameAs( fieldName ) )
         {
@@ -631,10 +630,9 @@ bool SCH_SHEET::ResolveTextVar( const SCH_SHEET_PATH* aPath, wxString* token, in
 void SCH_SHEET::swapData( SCH_ITEM* aItem )
 {
     wxCHECK_RET( aItem->Type() == SCH_SHEET_T,
-                 wxString::Format( wxT( "SCH_SHEET object cannot swap data with %s object." ),
-                                   aItem->GetClass() ) );
+                 wxString::Format( wxT( "SCH_SHEET object cannot swap data with %s object." ), aItem->GetClass() ) );
 
-    SCH_SHEET* sheet = ( SCH_SHEET* ) aItem;
+    SCH_SHEET* sheet = (SCH_SHEET*) aItem;
 
     std::swap( m_pos, sheet->m_pos );
     std::swap( m_size, sheet->m_size );
@@ -699,34 +697,33 @@ wxString SCH_SHEET::ResolveRefSuffix( const wxString& aText, const SCH_SHEET_PAT
         return wxEmptyString;
 
     const SCH_FIELD* suffixField = GetField( FIELD_T::SHEET_REF_SUFFIX );
-    const int maxDepth = ADVANCED_CFG::GetCfg().m_ResolveTextRecursionDepth;
-    int       depth = 0;
+    const int        maxDepth = ADVANCED_CFG::GetCfg().m_ResolveTextRecursionDepth;
+    int              depth = 0;
 
     // Only base user fields on this path resolve, so every input reaches the cache through a commit
-    std::function<bool( wxString* )> resolver =
-            [&]( wxString* aToken ) -> bool
-            {
-                const SCH_FIELD* field = GetField( *aToken );
+    std::function<bool( wxString* )> resolver = [&]( wxString* aToken ) -> bool
+    {
+        const SCH_FIELD* field = GetField( *aToken );
 
-                for( size_t ii = aParentPath.size(); !field && ii > 0; --ii )
-                    field = std::as_const( *aParentPath.at( ii - 1 ) ).GetField( *aToken );
+        for( size_t ii = aParentPath.size(); !field && ii > 0; --ii )
+            field = std::as_const( *aParentPath.at( ii - 1 ) ).GetField( *aToken );
 
-                // Saves rewrite the mandatory file name field without a commit
-                if( !field || field == suffixField || field->IsMandatory() )
-                    return false;
+        // Saves rewrite the mandatory file name field without a commit
+        if( !field || field == suffixField || field->IsMandatory() )
+            return false;
 
-                wxString value = UnescapeString( field->GetText() );
+        wxString value = UnescapeString( field->GetText() );
 
-                if( value.Contains( wxS( "${" ) ) && depth < maxDepth )
-                {
-                    ++depth;
-                    value = ExpandTextVars( value, &resolver, FOR_ERC_DRC, depth );
-                    --depth;
-                }
+        if( value.Contains( wxS( "${" ) ) && depth < maxDepth )
+        {
+            ++depth;
+            value = ExpandTextVars( value, &resolver, FOR_ERC_DRC, depth );
+            --depth;
+        }
 
-                *aToken = value;
-                return true;
-            };
+        *aToken = value;
+        return true;
+    };
 
     // INTERNAL would drop fields named like ERC_WARNING*, which are ordinary fields here
     wxString suffix = ExpandTextVars( UnescapeString( aText ), &resolver, FOR_ERC_DRC );
@@ -738,52 +735,58 @@ wxString SCH_SHEET::ResolveRefSuffix( const wxString& aText, const SCH_SHEET_PAT
 wxString SCH_SHEET::NextRefSuffix( const wxString& aSuffix, const std::set<wxString>& aInUse,
                                    const std::function<bool( const wxString& )>& aIsTaken )
 {
-    auto taken =
-            [&]( const wxString& aCandidate )
-            {
-                return aInUse.contains( aCandidate ) || ( aIsTaken && aIsTaken( aCandidate ) );
-            };
+    auto taken = [&]( const wxString& aCandidate )
+    {
+        return aInUse.contains( aCandidate ) || ( aIsTaken && aIsTaken( aCandidate ) );
+    };
 
     if( aSuffix.IsEmpty() || !taken( aSuffix ) )
         return aSuffix;
 
-    auto splitTail =
-            []( const wxString& aText, auto aIsTailChar ) -> size_t
-            {
-                size_t stem = aText.length();
+    auto splitTail = []( const wxString& aText, auto aIsTailChar ) -> size_t
+    {
+        size_t stem = aText.length();
 
-                while( stem > 0 && aIsTailChar( aText[stem - 1] ) )
-                    --stem;
+        while( stem > 0 && aIsTailChar( aText[stem - 1] ) )
+            --stem;
 
-                return stem;
-            };
+        return stem;
+    };
 
-    auto isDigit = []( wxUniChar c ) { return c >= '0' && c <= '9'; };
-    auto isUpper = []( wxUniChar c ) { return c >= 'A' && c <= 'Z'; };
-    auto isLower = []( wxUniChar c ) { return c >= 'a' && c <= 'z'; };
+    auto isDigit = []( wxUniChar c )
+    {
+        return c >= '0' && c <= '9';
+    };
+    auto isUpper = []( wxUniChar c )
+    {
+        return c >= 'A' && c <= 'Z';
+    };
+    auto isLower = []( wxUniChar c )
+    {
+        return c >= 'a' && c <= 'z';
+    };
 
     size_t digitStem = splitTail( aSuffix, isDigit );
 
     if( digitStem < aSuffix.length() )
     {
-        wxString stem = aSuffix.Left( digitStem );
-        size_t   width = aSuffix.length() - digitStem;
+        wxString      stem = aSuffix.Left( digitStem );
+        size_t        width = aSuffix.length() - digitStem;
         wxULongLong_t highest = 0;
 
         for( const wxString& used : aInUse )
         {
             wxULongLong_t value = 0;
 
-            if( used.StartsWith( stem ) && used.length() > stem.length()
-                    && splitTail( used, isDigit ) == stem.length()
-                    && used.Mid( stem.length() ).ToULongLong( &value ) )
+            if( used.StartsWith( stem ) && used.length() > stem.length() && splitTail( used, isDigit ) == stem.length()
+                && used.Mid( stem.length() ).ToULongLong( &value ) )
             {
                 highest = std::max( highest, value );
             }
         }
 
         // A wrapped counter restarts at zero, so it still needs the in-use check
-        for( wxULongLong_t next = highest + 1; ; ++next )
+        for( wxULongLong_t next = highest + 1;; ++next )
         {
             wxString candidate = stem + wxString::Format( wxS( "%0*" wxLongLongFmtSpec "u" ), (int) width, next );
 
@@ -793,40 +796,39 @@ wxString SCH_SHEET::NextRefSuffix( const wxString& aSuffix, const std::set<wxStr
     }
 
     // Longer letter runs are words such as _LEFT, not a series
-    auto letterSeries =
-            [&]( auto aIsLetter, bool aLower ) -> std::optional<wxString>
-            {
-                static const wxString alphabet = wxS( "ABCDEFGHIJKLMNOPQRSTUVWXYZ" );
+    auto letterSeries = [&]( auto aIsLetter, bool aLower ) -> std::optional<wxString>
+    {
+        static const wxString alphabet = wxS( "ABCDEFGHIJKLMNOPQRSTUVWXYZ" );
 
-                size_t stem = splitTail( aSuffix, aIsLetter );
-                size_t run = aSuffix.length() - stem;
+        size_t stem = splitTail( aSuffix, aIsLetter );
+        size_t run = aSuffix.length() - stem;
 
-                if( run == 0 || run > 2 )
-                    return std::nullopt;
+        if( run == 0 || run > 2 )
+            return std::nullopt;
 
-                wxString prefix = aSuffix.Left( stem );
-                int      highest = -1;
+        wxString prefix = aSuffix.Left( stem );
+        int      highest = -1;
 
-                for( const wxString& used : aInUse )
-                {
-                    size_t usedStem = splitTail( used, aIsLetter );
+        for( const wxString& used : aInUse )
+        {
+            size_t usedStem = splitTail( used, aIsLetter );
 
-                    if( usedStem == stem && used.length() - usedStem <= 2 && used.StartsWith( prefix ) )
-                        highest = std::max( highest, IndexFromAlphabetic( used.Mid( stem ).Upper(), alphabet ) );
-                }
+            if( usedStem == stem && used.length() - usedStem <= 2 && used.StartsWith( prefix ) )
+                highest = std::max( highest, IndexFromAlphabetic( used.Mid( stem ).Upper(), alphabet ) );
+        }
 
-                // Overflow such as _ZZ to _AAA leaves the series, so skip what it already holds
-                for( int next = highest + 1; ; ++next )
-                {
-                    wxString letters = AlphabeticFromIndex( next, alphabet, true );
+        // Overflow such as _ZZ to _AAA leaves the series, so skip what it already holds
+        for( int next = highest + 1;; ++next )
+        {
+            wxString letters = AlphabeticFromIndex( next, alphabet, true );
 
-                    if( aLower )
-                        letters.MakeLower();
+            if( aLower )
+                letters.MakeLower();
 
-                    if( !taken( prefix + letters ) )
-                        return prefix + letters;
-                }
-            };
+            if( !taken( prefix + letters ) )
+                return prefix + letters;
+        }
+    };
 
     if( std::optional<wxString> next = letterSeries( isUpper, false ) )
         return *next;
@@ -903,9 +905,7 @@ void SCH_SHEET::SetFieldText( SCH_FIELD* aField, const wxString& aFieldName, con
     }
 
     case FIELD_T::SHEET_NAME:
-    case FIELD_T::SHEET_REF_SUFFIX:
-        aField->SetText( aFieldText );
-        break;
+    case FIELD_T::SHEET_REF_SUFFIX: aField->SetText( aFieldText ); break;
 
     default:
     {
@@ -978,9 +978,7 @@ wxString SCH_SHEET::GetFieldText( const SCH_FIELD* aField, const wxString& aFiel
     {
     case FIELD_T::REFERENCE:
     case FIELD_T::FOOTPRINT:
-    case FIELD_T::SHEET_REF_SUFFIX:
-        return aField->GetText();
-        break;
+    case FIELD_T::SHEET_REF_SUFFIX: return aField->GetText(); break;
 
     default:
         if( aVariantName.IsEmpty() )
@@ -1087,11 +1085,11 @@ bool SCH_SHEET::IsVerticalOrientation() const
     {
         switch( pin->GetSide() )
         {
-        case SHEET_SIDE::LEFT:   leftRight++; break;
-        case SHEET_SIDE::RIGHT:  leftRight++; break;
-        case SHEET_SIDE::TOP:    topBottom++; break;
+        case SHEET_SIDE::LEFT: leftRight++; break;
+        case SHEET_SIDE::RIGHT: leftRight++; break;
+        case SHEET_SIDE::TOP: topBottom++; break;
         case SHEET_SIDE::BOTTOM: topBottom++; break;
-        default:                              break;
+        default: break;
         }
     }
 
@@ -1140,7 +1138,7 @@ int bumpToNextGrid( const int aVal, const int aDirection )
     }
     else if( excess > 0 )
     {
-        return ( base ) * gridSize;
+        return (base) *gridSize;
     }
     else
     {
@@ -1154,7 +1152,7 @@ int SCH_SHEET::GetMinWidth( bool aFromLeft ) const
     int pinsLeft = m_pos.x + m_size.x;
     int pinsRight = m_pos.x;
 
-    for( SCH_SHEET_PIN* pin : m_pins)
+    for( SCH_SHEET_PIN* pin : m_pins )
     {
         SHEET_SIDE edge = pin->GetSide();
 
@@ -1408,7 +1406,7 @@ bool SCH_SHEET::SearchHierarchy( const wxString& aFilename, SCH_SCREEN** aScreen
 
         for( SCH_ITEM* aItem : m_screen->Items().OfType( SCH_SHEET_T ) )
         {
-            SCH_SHEET*  sheet  = static_cast<SCH_SHEET*>( aItem );
+            SCH_SHEET*  sheet = static_cast<SCH_SHEET*>( aItem );
             SCH_SCREEN* screen = sheet->m_screen;
 
             // Must use the screen's path (which is always absolute) rather than the
@@ -1637,7 +1635,7 @@ void SCH_SHEET::MirrorVertically( int aCenter )
 
     MIRROR( m_pos.y, aCenter );
     m_pos.y -= m_size.y;
-    dy -= m_pos.y;     // 0,dy is the move vector for this transform
+    dy -= m_pos.y; // 0,dy is the move vector for this transform
 
     for( SCH_SHEET_PIN* sheetPin : m_pins )
         sheetPin->MirrorVertically( aCenter );
@@ -1657,7 +1655,7 @@ void SCH_SHEET::MirrorHorizontally( int aCenter )
 
     MIRROR( m_pos.x, aCenter );
     m_pos.x -= m_size.x;
-    dx -= m_pos.x;     // dx,0 is the move vector for this transform
+    dx -= m_pos.x; // dx,0 is the move vector for this transform
 
     for( SCH_SHEET_PIN* sheetPin : m_pins )
         sheetPin->MirrorHorizontally( aCenter );
@@ -1735,7 +1733,7 @@ SCH_SHEET_PATH SCH_SHEET::findSelf() const
 }
 
 
-void SCH_SHEET::GetEndPoints( std::vector <DANGLING_END_ITEM>& aItemList )
+void SCH_SHEET::GetEndPoints( std::vector<DANGLING_END_ITEM>& aItemList )
 {
     for( SCH_SHEET_PIN* sheetPin : m_pins )
     {
@@ -1804,7 +1802,8 @@ std::vector<VECTOR2I> SCH_SHEET::GetConnectionPoints() const
 }
 
 
-INSPECT_RESULT SCH_SHEET::Visit( INSPECTOR aInspector, void* testData [[maybe_unused]], const std::vector<KICAD_T>& aScanTypes )
+INSPECT_RESULT SCH_SHEET::Visit( INSPECTOR aInspector, void* testData [[maybe_unused]],
+                                 const std::vector<KICAD_T>& aScanTypes )
 {
     for( KICAD_T scanType : aScanTypes )
     {
@@ -1895,8 +1894,8 @@ bool SCH_SHEET::HitTest( const SHAPE_LINE_CHAIN& aPoly, bool aContained ) const
 }
 
 
-void SCH_SHEET::Plot( PLOTTER* aPlotter, bool aBackground, const SCH_PLOT_OPTS& aPlotOpts,
-                      int aUnit, int aBodyStyle, const VECTOR2I& aOffset, bool aDimmed )
+void SCH_SHEET::Plot( PLOTTER* aPlotter, bool aBackground, const SCH_PLOT_OPTS& aPlotOpts, int aUnit, int aBodyStyle,
+                      const VECTOR2I& aOffset, bool aDimmed )
 {
     if( aBackground && !aPlotter->GetColorMode() )
         return;
@@ -1959,9 +1958,8 @@ void SCH_SHEET::Plot( PLOTTER* aPlotter, bool aBackground, const SCH_PLOT_OPTS& 
 
         for( const SCH_FIELD& field : GetFields() )
         {
-            properties.emplace_back( wxString::Format( wxT( "!%s = %s" ),
-                                                       field.GetName(),
-                                                       field.GetShownText( FOR_GUI ) ) );
+            properties.emplace_back(
+                    wxString::Format( wxT( "!%s = %s" ), field.GetName(), field.GetShownText( FOR_GUI ) ) );
         }
 
         aPlotter->HyperlinkMenu( GetBoundingBox(), properties );
@@ -1992,8 +1990,7 @@ void SCH_SHEET::Plot( PLOTTER* aPlotter, bool aBackground, const SCH_PLOT_OPTS& 
         aPlotter->ThickSegment( bbox.GetOrigin(), bbox.GetEnd(), strokeWidth, nullptr );
 
         aPlotter->ThickSegment( bbox.GetOrigin() + VECTOR2I( bbox.GetWidth(), 0 ),
-                                bbox.GetOrigin() + VECTOR2I( 0, bbox.GetHeight() ),
-                                strokeWidth, nullptr );
+                                bbox.GetOrigin() + VECTOR2I( 0, bbox.GetHeight() ), strokeWidth, nullptr );
     }
 }
 
@@ -2038,7 +2035,7 @@ SCH_SHEET& SCH_SHEET::operator=( const SCH_ITEM& aItem )
 }
 
 
-bool SCH_SHEET::operator <( const SCH_ITEM& aItem ) const
+bool SCH_SHEET::operator<( const SCH_ITEM& aItem ) const
 {
     if( Type() != aItem.Type() )
         return Type() < aItem.Type();
@@ -2063,12 +2060,11 @@ void SCH_SHEET::RemoveInstance( const KIID_PATH& aInstancePath )
     {
         if( m_instances[ii].m_Path == aInstancePath )
         {
-            wxLogTrace( traceSchSheetPaths, "Removing sheet instance:\n"
-                                            "    sheet path %s\n"
-                                            "    page %s, from project %s.",
-                        aInstancePath.AsString(),
-                        m_instances[ii].m_PageNumber,
-                        m_instances[ii].m_ProjectName );
+            wxLogTrace( traceSchSheetPaths,
+                        "Removing sheet instance:\n"
+                        "    sheet path %s\n"
+                        "    page %s, from project %s.",
+                        aInstancePath.AsString(), m_instances[ii].m_PageNumber, m_instances[ii].m_ProjectName );
 
             m_instances.erase( m_instances.begin() + ii );
         }
@@ -2084,7 +2080,6 @@ void SCH_SHEET::AddInstance( const SCH_SHEET_INSTANCE& aInstance )
         RemoveInstance( aInstance.m_Path );
 
     m_instances.emplace_back( aInstance );
-
 }
 
 
@@ -2217,11 +2212,8 @@ void SCH_SHEET::setPageNumber( const KIID_PATH& aPath, const wxString& aPageNumb
 
 bool SCH_SHEET::HasHierarchyChanges( const SCH_SHEET& aOther ) const
 {
-    return GetName() != aOther.GetName()
-            || GetFileName() != aOther.GetFileName()
-            || GetScreen() != aOther.GetScreen()
-            || HasPageNumberChanges( aOther )
-            || HasRefSuffixChanges( aOther );
+    return GetName() != aOther.GetName() || GetFileName() != aOther.GetFileName() || GetScreen() != aOther.GetScreen()
+           || HasPageNumberChanges( aOther ) || HasRefSuffixChanges( aOther );
 }
 
 
@@ -2298,8 +2290,7 @@ bool SCH_SHEET::HasPageNumberChanges( const SCH_SHEET& aOther ) const
 
     while( itThis != instances.end() )
     {
-        if( itThis->m_Path == itOther->m_Path
-            && itThis->m_PageNumber != itOther->m_PageNumber )
+        if( itThis->m_Path == itOther->m_Path && itThis->m_PageNumber != itOther->m_PageNumber )
         {
             return true;
         }
@@ -2445,8 +2436,7 @@ void SCH_SHEET::DeleteVariant( const KIID_PATH& aPath, const wxString& aVariantN
 }
 
 
-void SCH_SHEET::ClearVariantField( const KIID_PATH& aPath, const wxString& aVariantName,
-                                   const wxString& aFieldName )
+void SCH_SHEET::ClearVariantField( const KIID_PATH& aPath, const wxString& aVariantName, const wxString& aFieldName )
 {
     SCH_SHEET_INSTANCE* instance = getInstance( aPath );
 
@@ -2494,7 +2484,7 @@ void SCH_SHEET::CopyVariant( const KIID_PATH& aPath, const wxString& aSourceVari
 
 
 void SCH_SHEET::setVariantAttribute( bool aEnable, const SCH_SHEET_PATH* aInstance, const wxString& aVariantName,
-                                     bool SCH_SHEET::*aBase, bool SCH_SHEET_VARIANT::*aOverride )
+                                     bool SCH_SHEET::* aBase, bool SCH_SHEET_VARIANT::* aOverride )
 {
     bool* attribute = &( this->*aBase );
 
@@ -2641,15 +2631,15 @@ void SCH_SHEET::SetExcludedFromBOMProp( bool aEnable )
 }
 
 
-#if defined(DEBUG)
+#if defined( DEBUG )
 
 void SCH_SHEET::Show( int nestLevel, std::ostream& os ) const
 {
     // XML output:
     wxString s = GetClass();
 
-    NestedSpace( nestLevel, os ) << '<' << s.Lower().mb_str() << ">" << " sheet_name=\""
-                                 << TO_UTF8( GetName() ) << '"' << ">\n";
+    NestedSpace( nestLevel, os ) << '<' << s.Lower().mb_str() << ">" << " sheet_name=\"" << TO_UTF8( GetName() ) << '"'
+                                 << ">\n";
 
     // show all the pins, and check the linked list integrity
     for( SCH_SHEET_PIN* sheetPin : m_pins )
@@ -2668,53 +2658,58 @@ static struct SCH_SHEET_DESC
         REGISTER_TYPE( SCH_SHEET );
         propMgr.InheritsAfter( TYPE_HASH( SCH_SHEET ), TYPE_HASH( SCH_ITEM ) );
 
-        propMgr.AddProperty( new PROPERTY<SCH_SHEET, wxString>( _HKI( "Sheet Name" ),
-                    &SCH_SHEET::SetName, &SCH_SHEET::GetName ) )
-                .SetValidator( []( const wxAny&& aValue, EDA_ITEM* ) -> VALIDATOR_RESULT
-                                {
-                                    wxString value;
+        propMgr.AddProperty( new PROPERTY<SCH_SHEET, wxString>( _HKI( "Sheet Name" ), &SCH_SHEET::SetName,
+                                                                &SCH_SHEET::GetName ) )
+                .SetValidator(
+                        []( const wxAny&& aValue, EDA_ITEM* ) -> VALIDATOR_RESULT
+                        {
+                            wxString value;
 
-                                    if( !aValue.GetAs( &value ) )
-                                        return {};
+                            if( !aValue.GetAs( &value ) )
+                                return {};
 
-                                    wxString msg = GetFieldValidationErrorMessage( FIELD_T::SHEET_NAME, value );
+                            wxString msg = GetFieldValidationErrorMessage( FIELD_T::SHEET_NAME, value );
 
-                                    if( msg.empty() )
-                                        return {};
+                            if( msg.empty() )
+                                return {};
 
-                                    return std::make_unique<VALIDATION_ERROR_MSG>( msg );
-                                } );
+                            return std::make_unique<VALIDATION_ERROR_MSG>( msg );
+                        } );
 
-        propMgr.AddProperty( new PROPERTY<SCH_SHEET, wxString>( _HKI( "Full Suffix" ),
-                    NO_SETTER( SCH_SHEET, wxString ), &SCH_SHEET::GetFullRefSuffixProp ) )
-                .SetAvailableFunc( []( INSPECTABLE* aObject )
-                                   {
-                                       SCH_SHEET* sheet = dynamic_cast<SCH_SHEET*>( aObject );
-                                       return sheet && !sheet->GetFullRefSuffixProp().IsEmpty();
-                                   } );
+        propMgr.AddProperty( new PROPERTY<SCH_SHEET, wxString>( _HKI( "Full Suffix" ), NO_SETTER( SCH_SHEET, wxString ),
+                                                                &SCH_SHEET::GetFullRefSuffixProp ) )
+                .SetAvailableFunc(
+                        []( INSPECTABLE* aObject )
+                        {
+                            SCH_SHEET* sheet = dynamic_cast<SCH_SHEET*>( aObject );
+                            return sheet && !sheet->GetFullRefSuffixProp().IsEmpty();
+                        } );
 
-        propMgr.AddProperty( new PROPERTY<SCH_SHEET, int>( _HKI( "Border Width" ),
-                    &SCH_SHEET::SetBorderWidth, &SCH_SHEET::GetBorderWidth, PROPERTY_DISPLAY::PT_SIZE ) );
+        propMgr.AddProperty( new PROPERTY<SCH_SHEET, int>( _HKI( "Border Width" ), &SCH_SHEET::SetBorderWidth,
+                                                           &SCH_SHEET::GetBorderWidth, PROPERTY_DISPLAY::PT_SIZE ) );
 
-        propMgr.AddProperty( new PROPERTY<SCH_SHEET, COLOR4D>( _HKI( "Border Color" ),
-                    &SCH_SHEET::SetBorderColor, &SCH_SHEET::GetBorderColor ) );
+        propMgr.AddProperty( new PROPERTY<SCH_SHEET, COLOR4D>( _HKI( "Border Color" ), &SCH_SHEET::SetBorderColor,
+                                                               &SCH_SHEET::GetBorderColor ) );
 
-        propMgr.AddProperty( new PROPERTY<SCH_SHEET, COLOR4D>( _HKI( "Background Color" ),
-                    &SCH_SHEET::SetBackgroundColor, &SCH_SHEET::GetBackgroundColor ) );
+        propMgr.AddProperty( new PROPERTY<SCH_SHEET, COLOR4D>(
+                _HKI( "Background Color" ), &SCH_SHEET::SetBackgroundColor, &SCH_SHEET::GetBackgroundColor ) );
 
         const wxString groupAttributes = _HKI( "Attributes" );
 
         propMgr.AddProperty( new PROPERTY<SCH_SHEET, bool>( _HKI( "Exclude From Board" ),
-                    &SCH_SHEET::SetExcludedFromBoardProp, &SCH_SHEET::GetExcludedFromBoardProp ),
-                    groupAttributes );
+                                                            &SCH_SHEET::SetExcludedFromBoardProp,
+                                                            &SCH_SHEET::GetExcludedFromBoardProp ),
+                             groupAttributes );
         propMgr.AddProperty( new PROPERTY<SCH_SHEET, bool>( _HKI( "Exclude From Simulation" ),
-                    &SCH_SHEET::SetExcludedFromSimProp, &SCH_SHEET::GetExcludedFromSimProp ),
-                    groupAttributes );
+                                                            &SCH_SHEET::SetExcludedFromSimProp,
+                                                            &SCH_SHEET::GetExcludedFromSimProp ),
+                             groupAttributes );
         propMgr.AddProperty( new PROPERTY<SCH_SHEET, bool>( _HKI( "Exclude From Bill of Materials" ),
-                    &SCH_SHEET::SetExcludedFromBOMProp, &SCH_SHEET::GetExcludedFromBOMProp ),
-                    groupAttributes );
-        propMgr.AddProperty( new PROPERTY<SCH_SHEET, bool>( _HKI( "Do not Populate" ),
-                    &SCH_SHEET::SetDNPProp, &SCH_SHEET::GetDNPProp ),
-                    groupAttributes );
+                                                            &SCH_SHEET::SetExcludedFromBOMProp,
+                                                            &SCH_SHEET::GetExcludedFromBOMProp ),
+                             groupAttributes );
+        propMgr.AddProperty( new PROPERTY<SCH_SHEET, bool>( _HKI( "Do not Populate" ), &SCH_SHEET::SetDNPProp,
+                                                            &SCH_SHEET::GetDNPProp ),
+                             groupAttributes );
     }
 } _SCH_SHEET_DESC;

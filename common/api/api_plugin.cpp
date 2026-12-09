@@ -38,14 +38,12 @@ LOGGING_ERROR_HANDLER::LOGGING_ERROR_HANDLER() :
 }
 
 
-void LOGGING_ERROR_HANDLER::error( const nlohmann::json::json_pointer& ptr,
-                                   const nlohmann::json& instance,
+void LOGGING_ERROR_HANDLER::error( const nlohmann::json::json_pointer& ptr, const nlohmann::json& instance,
                                    const std::string& message )
 {
     m_hasError = true;
-    wxLogTrace( traceApi,
-                wxString::Format( wxS( "JSON error: at %s, value:\n%s\n%s" ),
-                                  ptr.to_string(), instance.dump(), message ) );
+    wxLogTrace( traceApi, wxString::Format( wxS( "JSON error: at %s, value:\n%s\n%s" ), ptr.to_string(),
+                                            instance.dump(), message ) );
 
     wxString location = wxString::FromUTF8( ptr.to_string() );
 
@@ -55,8 +53,8 @@ void LOGGING_ERROR_HANDLER::error( const nlohmann::json::json_pointer& ptr,
     if( !m_errorMessage.IsEmpty() )
         m_errorMessage << '\n';
 
-    m_errorMessage << wxString::Format( _( "invalid plugin configuration at '%s': %s" ),
-                                        location, wxString::FromUTF8( message ) );
+    m_errorMessage << wxString::Format( _( "invalid plugin configuration at '%s': %s" ), location,
+                                        wxString::FromUTF8( message ) );
 }
 
 
@@ -79,15 +77,14 @@ tl::expected<bool, wxString> PLUGIN_RUNTIME::FromJson( const nlohmann::json& aJs
 
 struct API_PLUGIN_CONFIG
 {
-    API_PLUGIN_CONFIG( API_PLUGIN& aParent, const wxFileName& aConfigFile,
-                       const JSON_SCHEMA_VALIDATOR& aValidator );
+    API_PLUGIN_CONFIG( API_PLUGIN& aParent, const wxFileName& aConfigFile, const JSON_SCHEMA_VALIDATOR& aValidator );
 
-    bool valid;
-    wxString error_message;
-    wxString identifier;
-    wxString name;
-    wxString description;
-    PLUGIN_RUNTIME runtime;
+    bool                       valid;
+    wxString                   error_message;
+    wxString                   identifier;
+    wxString                   name;
+    wxString                   description;
+    PLUGIN_RUNTIME             runtime;
     std::vector<PLUGIN_ACTION> actions;
 
     API_PLUGIN& parent;
@@ -109,7 +106,7 @@ API_PLUGIN_CONFIG::API_PLUGIN_CONFIG( API_PLUGIN& aParent, const wxFileName& aCo
     wxLogTrace( traceApi, "Plugin: parsing config file" );
 
     wxFFileInputStream fp( aConfigFile.GetFullPath(), wxT( "rt" ) );
-    wxStdInputStream fstream( fp );
+    wxStdInputStream   fstream( fp );
 
     nlohmann::json js;
 
@@ -120,8 +117,7 @@ API_PLUGIN_CONFIG::API_PLUGIN_CONFIG( API_PLUGIN& aParent, const wxFileName& aCo
     catch( const std::exception& e )
     {
         wxLogTrace( traceApi, "Plugin: exception during parse" );
-        error_message = wxString::Format( _( "plugin configuration file error: %s" ),
-                                          wxString::FromUTF8( e.what() ) );
+        error_message = wxString::Format( _( "plugin configuration file error: %s" ), wxString::FromUTF8( e.what() ) );
         return;
     }
 
@@ -143,12 +139,14 @@ API_PLUGIN_CONFIG::API_PLUGIN_CONFIG( API_PLUGIN& aParent, const wxFileName& aCo
         name = js.at( "name" ).get<wxString>();
         description = js.at( "description" ).get<wxString>();
 
-        if( !runtime.FromJson( js.at( "runtime" ) ).or_else(
-                [this]( const wxString& aError )
-                {
-                    wxLogTrace( traceApi, "Plugin %s: %s", identifier, aError );
-                    error_message = aError;
-                } ).has_value() )
+        if( !runtime.FromJson( js.at( "runtime" ) )
+                     .or_else(
+                             [this]( const wxString& aError )
+                             {
+                                 wxLogTrace( traceApi, "Plugin %s: %s", identifier, aError );
+                                 error_message = aError;
+                             } )
+                     .has_value() )
         {
             return;
         }
@@ -156,15 +154,13 @@ API_PLUGIN_CONFIG::API_PLUGIN_CONFIG( API_PLUGIN& aParent, const wxFileName& aCo
     catch( const std::exception& e )
     {
         wxLogTrace( traceApi, "Plugin: exception while parsing required keys" );
-        error_message = wxString::Format( _( "missing or invalid required keys: %s" ),
-                                          wxString::FromUTF8( e.what() ) );
+        error_message = wxString::Format( _( "missing or invalid required keys: %s" ), wxString::FromUTF8( e.what() ) );
         return;
     }
 
     if( !API_PLUGIN::IsValidIdentifier( identifier ) )
     {
-        wxLogTrace( traceApi, wxString::Format( "Plugin: identifier %s does not meet requirements",
-                                                identifier ) );
+        wxLogTrace( traceApi, wxString::Format( "Plugin: identifier %s does not meet requirements", identifier ) );
         error_message = wxString::Format( _( "identifier '%s' is invalid" ), identifier );
         return;
     }
@@ -182,8 +178,7 @@ API_PLUGIN_CONFIG::API_PLUGIN_CONFIG( API_PLUGIN& aParent, const wxFileName& aCo
                 if( std::optional<PLUGIN_ACTION> a = parent.createActionFromJson( actionJs ) )
                 {
                     a->identifier = wxString::Format( "%s.%s", identifier, a->identifier );
-                    wxLogTrace( traceApi, wxString::Format( "Plugin: loaded action %s",
-                                                            a->identifier ) );
+                    wxLogTrace( traceApi, wxString::Format( "Plugin: loaded action %s", a->identifier ) );
                     actions.emplace_back( *a );
                 }
             }
@@ -192,8 +187,7 @@ API_PLUGIN_CONFIG::API_PLUGIN_CONFIG( API_PLUGIN& aParent, const wxFileName& aCo
     catch( const std::exception& e )
     {
         wxLogTrace( traceApi, "Plugin: exception while parsing actions" );
-        error_message = wxString::Format( _( "actions section is invalid: %s" ),
-                                          wxString::FromUTF8( e.what() ) );
+        error_message = wxString::Format( _( "actions section is invalid: %s" ), wxString::FromUTF8( e.what() ) );
         return;
     }
 
@@ -279,7 +273,6 @@ wxString API_PLUGIN::ActionSettingsKey( const PLUGIN_ACTION& aAction ) const
 }
 
 
-
 std::optional<PLUGIN_ACTION> API_PLUGIN::createActionFromJson( const nlohmann::json& aJson )
 {
     // TODO move to tl::expected and give user feedback about parse errors
@@ -304,8 +297,7 @@ std::optional<PLUGIN_ACTION> API_PLUGIN::createActionFromJson( const nlohmann::j
 
     if( !f.IsRelative() )
     {
-        wxLogTrace( traceApi, wxString::Format( "Plugin: action contains abs path %s; skipping",
-                                                action.entrypoint ) );
+        wxLogTrace( traceApi, wxString::Format( "Plugin: action contains abs path %s; skipping", action.entrypoint ) );
         return std::nullopt;
     }
 
@@ -313,8 +305,7 @@ std::optional<PLUGIN_ACTION> API_PLUGIN::createActionFromJson( const nlohmann::j
 
     if( !f.IsFileReadable() )
     {
-        wxLogTrace( traceApi, wxString::Format( "WARNING: action entrypoint %s is not readable",
-                                                f.GetFullPath() ) );
+        wxLogTrace( traceApi, wxString::Format( "WARNING: action entrypoint %s is not readable", f.GetFullPath() ) );
     }
 
     if( aJson.contains( "args" ) && aJson.at( "args" ).is_array() )
@@ -339,9 +330,9 @@ std::optional<PLUGIN_ACTION> API_PLUGIN::createActionFromJson( const nlohmann::j
         {
             try
             {
-                action.scopes.insert( magic_enum::enum_cast<PLUGIN_ACTION_SCOPE>(
-                        scopeJs.get<std::string>(), magic_enum::case_insensitive )
-                       .value_or( PLUGIN_ACTION_SCOPE::INVALID ) );
+                action.scopes.insert( magic_enum::enum_cast<PLUGIN_ACTION_SCOPE>( scopeJs.get<std::string>(),
+                                                                                  magic_enum::case_insensitive )
+                                              .value_or( PLUGIN_ACTION_SCOPE::INVALID ) );
             }
             catch( ... )
             {
@@ -351,48 +342,46 @@ std::optional<PLUGIN_ACTION> API_PLUGIN::createActionFromJson( const nlohmann::j
         }
     }
 
-    auto handleBitmap =
-            [&]( const std::string& aKey, std::vector<wxImage>& aDest )
+    auto handleBitmap = [&]( const std::string& aKey, std::vector<wxImage>& aDest )
+    {
+        if( aJson.contains( aKey ) && aJson.at( aKey ).is_array() )
+        {
+            for( const nlohmann::json& iconJs : aJson.at( aKey ) )
             {
-                if( aJson.contains( aKey ) && aJson.at( aKey ).is_array() )
+                wxFileName iconFile;
+
+                try
                 {
-                    for( const nlohmann::json& iconJs : aJson.at( aKey ) )
-                    {
-                        wxFileName iconFile;
-
-                        try
-                        {
-                            iconFile = iconJs.get<wxString>();
-                        }
-                        catch( ... )
-                        {
-                            continue;
-                        }
-
-                        iconFile.Normalize( wxPATH_NORM_ABSOLUTE, m_configFile.GetPath() );
-
-                        wxLogTrace( traceApi,
-                                    wxString::Format( "Plugin: action %s: loading icon %s",
-                                                      action.identifier, iconFile.GetFullPath() ) );
-
-
-                        if( !iconFile.IsFileReadable() )
-                        {
-                            wxLogTrace( traceApi, "Plugin: icon file could not be read" );
-                            continue;
-                        }
-
-                        wxImage img;
-                        // TODO: If necessary; support types other than PNG
-                        img.LoadFile( iconFile.GetFullPath(), wxBITMAP_TYPE_PNG );
-
-                        if( img.IsOk() )
-                            aDest.push_back( img );
-                        else
-                            wxLogTrace( traceApi, "Plugin: icon file not a valid bitmap" );
-                    }
+                    iconFile = iconJs.get<wxString>();
                 }
-            };
+                catch( ... )
+                {
+                    continue;
+                }
+
+                iconFile.Normalize( wxPATH_NORM_ABSOLUTE, m_configFile.GetPath() );
+
+                wxLogTrace( traceApi, wxString::Format( "Plugin: action %s: loading icon %s", action.identifier,
+                                                        iconFile.GetFullPath() ) );
+
+
+                if( !iconFile.IsFileReadable() )
+                {
+                    wxLogTrace( traceApi, "Plugin: icon file could not be read" );
+                    continue;
+                }
+
+                wxImage img;
+                // TODO: If necessary; support types other than PNG
+                img.LoadFile( iconFile.GetFullPath(), wxBITMAP_TYPE_PNG );
+
+                if( img.IsOk() )
+                    aDest.push_back( img );
+                else
+                    wxLogTrace( traceApi, "Plugin: icon file not a valid bitmap" );
+            }
+        }
+    };
 
     handleBitmap( "icons-light", action.icon_light );
     handleBitmap( "icons-dark", action.icon_dark );

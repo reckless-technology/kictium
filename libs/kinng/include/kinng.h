@@ -41,7 +41,7 @@ public:
 
     bool Running() const;
 
-    void SetCallback( std::function<void(std::string*)> aFunc ) { m_callback = aFunc; }
+    void SetCallback( std::function<void( std::string* )> aFunc ) { m_callback = aFunc; }
 
     void Reply( const std::string& aReply );
 
@@ -56,7 +56,7 @@ private:
 
     std::string m_socketUrl;
 
-    std::function<void(std::string*)> m_callback;
+    std::function<void( std::string* )> m_callback;
 
     std::string m_sharedMessage;
 

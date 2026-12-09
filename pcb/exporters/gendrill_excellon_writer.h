@@ -39,14 +39,12 @@ class OUTPUTFORMATTER;
 /**
  * Create Excellon drill, drill map, and drill report files.
  */
-class EXCELLON_WRITER: public GENDRILL_WRITER_BASE
+class EXCELLON_WRITER : public GENDRILL_WRITER_BASE
 {
 public:
     EXCELLON_WRITER( BOARD* aPcb );
 
-    virtual ~EXCELLON_WRITER()
-    {
-    }
+    virtual ~EXCELLON_WRITER() {}
 
     /**
      * Return the plot offset (usually the position of the auxiliary axis.
@@ -72,8 +70,7 @@ public:
      * @param aRightDigits is number of digits for mantissa part of coordinates
      *                     if \<= 0 (default), a suitable value will be used, depending on units.
      */
-    void SetFormat( bool aMetric, ZEROS_FMT aZerosFmt = DECIMAL_FORMAT,
-                    int aLeftDigits = 0, int aRightDigits = 0 );
+    void SetFormat( bool aMetric, ZEROS_FMT aZerosFmt = DECIMAL_FORMAT, int aLeftDigits = 0, int aRightDigits = 0 );
 
     /**
      * Initialize internal parameters to match drill options.
@@ -84,8 +81,7 @@ public:
      * @param aMerge_PTH_NPTH set to true to create only one file containing PTH and NPTH
      *                        false to create 2 separate files : one for PTH and one for NPTH.
      */
-    void SetOptions( bool aMirror, bool aMinimalHeader, const VECTOR2I& aOffset,
-                     bool aMerge_PTH_NPTH )
+    void SetOptions( bool aMirror, bool aMinimalHeader, const VECTOR2I& aOffset, bool aMerge_PTH_NPTH )
     {
         m_mirror = aMirror;
         m_offset = aOffset;
@@ -116,8 +112,7 @@ private:
      * @param aTagBackdrillHit indicates if the drill file should include back drills.
      * @return the hole count.
      */
-    int createDrillFile( FILE* aFile, const DRILL_SPAN& aSpan, TYPE_FILE aHolesType,
-                         bool aTagBackdrillHit = false );
+    int createDrillFile( FILE* aFile, const DRILL_SPAN& aSpan, TYPE_FILE aHolesType, bool aTagBackdrillHit = false );
 
 
     /**
@@ -153,20 +148,18 @@ private:
     void writeHoleAttribute( HOLE_ATTRIBUTE aAttribute );
 
     wxFileName getBackdrillLayerPairFileName( const DRILL_SPAN& aSpan ) const;
-    bool       writeBackdrillLayerPairFile( const wxString& aPlotDirectory,
-                                            REPORTER* aReporter, const DRILL_SPAN& aSpan );
-    void       writeHoleComments( const DRILL_OPERATION& aHole, bool aTagBackdrillHit );
-    void       writePostMachiningComment( PAD_DRILL_POST_MACHINING_MODE aMode, int aSizeIU,
-                                          int aDepthIU, int aAngleDeciDegree,
-                                          const wxString& aSideLabel );
-    wxString   formatLinearValue( int aValueIU ) const;
+    bool writeBackdrillLayerPairFile( const wxString& aPlotDirectory, REPORTER* aReporter, const DRILL_SPAN& aSpan );
+    void writeHoleComments( const DRILL_OPERATION& aHole, bool aTagBackdrillHit );
+    void writePostMachiningComment( PAD_DRILL_POST_MACHINING_MODE aMode, int aSizeIU, int aDepthIU,
+                                    int aAngleDeciDegree, const wxString& aSideLabel );
+    wxString formatLinearValue( int aValueIU ) const;
 
-    FILE*     m_file;                    // The output file
-    bool      m_minimalHeader;           // True to use minimal header
-    bool      m_mirror;
-    bool      m_useRouteModeForOval;     // True to use a route command for oval holes
-                                         // False to use a G85 canned mode for oval holes
-    int       m_mantissaLenght;          // Max number of digits printed in float numbers
+    FILE* m_file;          // The output file
+    bool  m_minimalHeader; // True to use minimal header
+    bool  m_mirror;
+    bool  m_useRouteModeForOval; // True to use a route command for oval holes
+                                 // False to use a G85 canned mode for oval holes
+    int m_mantissaLenght;        // Max number of digits printed in float numbers
 };
 
-#endif  //  #ifndef _GENDRILL_EXCELLON_WRITER_
+#endif //  #ifndef _GENDRILL_EXCELLON_WRITER_

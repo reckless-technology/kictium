@@ -28,7 +28,7 @@
 
 namespace POISSON_DISK
 {
-    /**
+/**
      * Bridson's "Fast Poisson Disk Sampling in Arbitrary Dimensions" with toroidal
      * boundary conditions on the unit square [0, 1) × [0, 1).
      *
@@ -42,5 +42,5 @@ namespace POISSON_DISK
      *
      * @return Sample positions in [0, 1) × [0, 1).
      */
-    std::vector<VECTOR2D> ToroidalUnitTile( double aMinDist, uint32_t aSeed );
-}
+std::vector<VECTOR2D> ToroidalUnitTile( double aMinDist, uint32_t aSeed );
+} // namespace POISSON_DISK

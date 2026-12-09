@@ -90,13 +90,11 @@ public:
      * @note This method is only to be used when loading legacy projects.  All further symbol
      *       library access should be done via the symbol library table.
      */
-    void LoadAllLibraries( PROJECT* aProject, bool aShowProgress=true );
+    void LoadAllLibraries( PROJECT* aProject, bool aShowProgress = true );
 
-    static void GetLibNamesAndPaths( PROJECT* aProject, wxString* aPaths,
-                                     wxArrayString* aNames = nullptr );
+    static void GetLibNamesAndPaths( PROJECT* aProject, wxString* aPaths, wxArrayString* aNames = nullptr );
 
-    static void SetLibNamesAndPaths( PROJECT* aProject, const wxString& aPaths,
-                                     const wxArrayString& aNames );
+    static void SetLibNamesAndPaths( PROJECT* aProject, const wxString& aPaths, const wxArrayString& aNames );
 
     /**
      * Return the name of the cache library after potentially fixing it from
@@ -184,10 +182,7 @@ public:
 
     void SetFileName( const wxString& aFileName ) { fileName = aFileName; }
 
-    bool IsModified() const
-    {
-        return isModified;
-    }
+    bool IsModified() const { return isModified; }
 
     bool IsCache() const;
 
@@ -256,14 +251,14 @@ public:
      *
      * @return the name of library file.
      */
-    const wxString GetName() const            { return fileName.GetName(); }
+    const wxString GetName() const { return fileName.GetName(); }
 
     /**
      * Return the full file library name with path and extension.
      *
      * @return the full library file name with path and extension.
      */
-    wxString GetFullFileName() const          { return fileName.GetFullPath(); }
+    wxString GetFullFileName() const { return fileName.GetFullPath(); }
 
     /**
      * Return the logical name of the library.
@@ -293,18 +288,18 @@ public:
     static LEGACY_SYMBOL_LIB* LoadSymbolLibrary( const wxString& aFileName );
 
 private:
-    SCH_LIB_TYPE    type;           ///< Library type indicator.
-    wxFileName      fileName;       ///< Library file name.
-    wxDateTime      timeStamp;      ///< Library save time and date.
-    int             versionMajor;   ///< Library major version number.
-    int             versionMinor;   ///< Library minor version number.
-    wxString        header;         ///< first line of loaded library.
-    bool            isModified;     ///< Library modification status.
-    int             m_mod_hash;     ///< incremented each time library is changed.
+    SCH_LIB_TYPE type;         ///< Library type indicator.
+    wxFileName   fileName;     ///< Library file name.
+    wxDateTime   timeStamp;    ///< Library save time and date.
+    int          versionMajor; ///< Library major version number.
+    int          versionMinor; ///< Library minor version number.
+    wxString     header;       ///< first line of loaded library.
+    bool         isModified;   ///< Library modification status.
+    int          m_mod_hash;   ///< incremented each time library is changed.
 
-    SCH_IO_MGR::SCH_FILE_T        m_pluginType;
-    std::unique_ptr< SCH_IO > m_plugin;
-    std::unique_ptr<std::map<std::string, UTF8>> m_properties;   ///< Library properties
+    SCH_IO_MGR::SCH_FILE_T                       m_pluginType;
+    std::unique_ptr<SCH_IO>                      m_plugin;
+    std::unique_ptr<std::map<std::string, UTF8>> m_properties; ///< Library properties
 };
 
 
@@ -314,4 +309,4 @@ private:
 bool operator==( const LEGACY_SYMBOL_LIB& aLibrary, const wxString& aName );
 bool operator!=( const LEGACY_SYMBOL_LIB& aLibrary, const wxString& aName );
 
-#endif  //  SYMBOL_LIBRARY_H
+#endif //  SYMBOL_LIBRARY_H

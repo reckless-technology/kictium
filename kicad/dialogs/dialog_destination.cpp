@@ -44,12 +44,10 @@
 #include <pgm_base.h>
 
 
-extern KICOMMON_API
-std::map<JOBSET_DESTINATION_T, JOBSET_DESTINATION_T_INFO> JobsetDestinationTypeInfos;
+extern KICOMMON_API std::map<JOBSET_DESTINATION_T, JOBSET_DESTINATION_T_INFO> JobsetDestinationTypeInfos;
 
 
-DIALOG_DESTINATION::DIALOG_DESTINATION( wxWindow* aParent, JOBSET* aJobsFile,
-                                        JOBSET_DESTINATION* aDestination ) :
+DIALOG_DESTINATION::DIALOG_DESTINATION( wxWindow* aParent, JOBSET* aJobsFile, JOBSET_DESTINATION* aDestination ) :
         DIALOG_DESTINATION_BASE( aParent ),
         m_jobsFile( aJobsFile ),
         m_destination( aDestination )
@@ -57,8 +55,7 @@ DIALOG_DESTINATION::DIALOG_DESTINATION( wxWindow* aParent, JOBSET* aJobsFile,
     // prevent someone from failing to add the type info in the future
     wxASSERT( JobsetDestinationTypeInfos.contains( m_destination->m_type ) );
 
-    SetTitle( wxString::Format( _( "%s Destination" ),
-                                m_destination->m_outputHandler->GetDefaultDescription() ) );
+    SetTitle( wxString::Format( _( "%s Destination" ), m_destination->m_outputHandler->GetDefaultDescription() ) );
 
     if( m_destination->m_type != JOBSET_DESTINATION_T::ARCHIVE )
     {
@@ -69,20 +66,18 @@ DIALOG_DESTINATION::DIALOG_DESTINATION( wxWindow* aParent, JOBSET* aJobsFile,
     m_buttonOutputPath->SetBitmap( KiBitmapBundle( BITMAPS::small_folder ) );
 
     m_buttonDeselectAll->Connect( wxEVT_COMMAND_BUTTON_CLICKED,
-                                  wxCommandEventHandler( DIALOG_DESTINATION::onDeselectAllClicked ),
-                                  NULL, this );
+                                  wxCommandEventHandler( DIALOG_DESTINATION::onDeselectAllClicked ), NULL, this );
 
-    m_includeJobs->Connect( wxEVT_CHECKLISTBOX,
-                           wxCommandEventHandler( DIALOG_DESTINATION::onIncludeJobsCheck ),
-                           NULL, this );
+    m_includeJobs->Connect( wxEVT_CHECKLISTBOX, wxCommandEventHandler( DIALOG_DESTINATION::onIncludeJobsCheck ), NULL,
+                            this );
 
     SetupStandardButtons();
 }
 
 
-void DIALOG_DESTINATION::onOutputPathBrowseClicked(wxCommandEvent& event [[maybe_unused]])
+void DIALOG_DESTINATION::onOutputPathBrowseClicked( wxCommandEvent& event [[maybe_unused]] )
 {
-    bool isFolder = false;
+    bool     isFolder = false;
     wxString fileWildcard = "";
     isFolder = JobsetDestinationTypeInfos[m_destination->m_type].outputPathIsFolder;
     fileWildcard = JobsetDestinationTypeInfos[m_destination->m_type].fileWildcard;
@@ -101,8 +96,7 @@ void DIALOG_DESTINATION::onOutputPathBrowseClicked(wxCommandEvent& event [[maybe
         fn.Normalize( FN_NORMALIZE_FLAGS, projectPath );
         wxString currPath = fn.GetFullPath();
 
-        wxDirDialog dirDialog( this, _( "Select output directory" ), currPath,
-                               wxDD_DEFAULT_STYLE );
+        wxDirDialog dirDialog( this, _( "Select output directory" ), currPath, wxDD_DEFAULT_STYLE );
 
         if( dirDialog.ShowModal() != wxID_OK )
             return;
@@ -126,8 +120,7 @@ void DIALOG_DESTINATION::onOutputPathBrowseClicked(wxCommandEvent& event [[maybe
         fname.MakeAbsolute( projectPath );
 
         FILEDLG_HOOK_RELATIVE_PATH customize( RELATIVE_PATH_CONTEXT::JOBSET_DESTINATION );
-        wxFileDialog dlg( this, _( "Select output path" ), fname.GetPath(), fname.GetFullName(),
-                          fileWildcard,
+        wxFileDialog dlg( this, _( "Select output path" ), fname.GetPath(), fname.GetFullName(), fileWildcard,
                           wxFD_OVERWRITE_PROMPT | wxFD_SAVE );
 
         if( !projectPath.IsEmpty() )
@@ -155,11 +148,10 @@ void DIALOG_DESTINATION::onOutputPathBrowseClicked(wxCommandEvent& event [[maybe
 
         m_textCtrlOutputPath->SetValue( path );
     }
-
 }
 
 
-void DIALOG_DESTINATION::onDeselectAllClicked(wxCommandEvent& event)
+void DIALOG_DESTINATION::onDeselectAllClicked( wxCommandEvent& event )
 {
     for( size_t idx = 0; idx < m_includeJobs->GetCount(); ++idx )
     {
@@ -170,7 +162,7 @@ void DIALOG_DESTINATION::onDeselectAllClicked(wxCommandEvent& event)
 }
 
 
-void DIALOG_DESTINATION::onIncludeJobsCheck(wxCommandEvent& event)
+void DIALOG_DESTINATION::onIncludeJobsCheck( wxCommandEvent& event )
 {
     int clickedIndex = event.GetInt();
 
@@ -217,8 +209,7 @@ bool DIALOG_DESTINATION::TransferDataFromWindow()
 
     if( m_destination->m_type == JOBSET_DESTINATION_T::ARCHIVE )
     {
-        JOBS_OUTPUT_ARCHIVE* archive =
-                static_cast<JOBS_OUTPUT_ARCHIVE*>( m_destination->m_outputHandler.get() );
+        JOBS_OUTPUT_ARCHIVE* archive = static_cast<JOBS_OUTPUT_ARCHIVE*>( m_destination->m_outputHandler.get() );
 
         archive->SetFormat( JOBS_OUTPUT_ARCHIVE::FORMAT::ZIP );
     }
@@ -239,9 +230,7 @@ bool DIALOG_DESTINATION::TransferDataToWindow()
 
     for( JOBSET_JOB& job : m_jobsFile->GetJobs() )
     {
-        arrayStr.Add( wxString::Format( wxT( "%d.  %s" ),
-                                        (int) arrayStr.size() + 1,
-                                        job.GetDescription() ) );
+        arrayStr.Add( wxString::Format( wxT( "%d.  %s" ), (int) arrayStr.size() + 1, job.GetDescription() ) );
 
         auto it = std::find_if( m_destination->m_only.begin(), m_destination->m_only.end(),
                                 [&]( const wxString& only )

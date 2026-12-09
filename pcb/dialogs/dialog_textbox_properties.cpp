@@ -446,7 +446,7 @@ bool DIALOG_TEXTBOX_PROPERTIES::TransferDataFromWindow()
     VECTOR2I minBoxSize = m_textBox->GetMinSize();
     VECTOR2I start = m_textBox->GetStart();
     VECTOR2I end = m_textBox->GetEnd();
-    bool expanded = false;
+    bool     expanded = false;
 
     if( minBoxSize.x > 0 && std::abs( end.x - start.x ) < minBoxSize.x )
     {

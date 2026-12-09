@@ -26,7 +26,8 @@
 #include "3d_cache/sg/sg_helpers.h"
 
 
-SGNORMALS::SGNORMALS( SGNODE* aParent ) : SGNODE( aParent )
+SGNORMALS::SGNORMALS( SGNODE* aParent ) :
+        SGNODE( aParent )
 {
     m_SGtype = S3D::SGTYPE_NORMALS;
 
@@ -34,10 +35,10 @@ SGNORMALS::SGNORMALS( SGNODE* aParent ) : SGNODE( aParent )
     {
         m_Parent = nullptr;
 
-        wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [BUG] inappropriate parent to SGNORMALS "
-                                     "(type %d)" ),
-                    __FILE__, __FUNCTION__, __LINE__,
-                    aParent->GetNodeType() );
+        wxLogTrace( MASK_3D_SG,
+                    wxT( "%s:%s:%d * [BUG] inappropriate parent to SGNORMALS "
+                         "(type %d)" ),
+                    __FILE__, __FUNCTION__, __LINE__, aParent->GetNodeType() );
     }
     else if( nullptr != aParent && S3D::SGTYPE_FACESET == aParent->GetNodeType() )
     {
@@ -144,7 +145,7 @@ void SGNORMALS::SetNormalList( size_t aListSize, const SGVECTOR* aNormalList )
     if( 0 == aListSize || nullptr == aNormalList )
         return;
 
-    for( int i = 0; i < (int)aListSize; ++i )
+    for( int i = 0; i < (int) aListSize; ++i )
         norms.push_back( aNormalList[i] );
 }
 
@@ -195,13 +196,13 @@ bool SGNORMALS::WriteVRML( std::ostream& aFile, bool aReuseFlag )
     }
 
     std::string tmp;
-    size_t n = norms.size();
-    bool nline = false;
+    size_t      n = norms.size();
+    bool        nline = false;
 
     for( size_t i = 0; i < n; )
     {
         S3D::FormatVector( tmp, norms[i] );
-        aFile << tmp ;
+        aFile << tmp;
         ++i;
 
         if( i < n )
@@ -217,7 +218,6 @@ bool SGNORMALS::WriteVRML( std::ostream& aFile, bool aReuseFlag )
             {
                 nline = true;
             }
-
         }
     }
 
@@ -251,15 +251,14 @@ bool SGNORMALS::WriteCache( std::ostream& aFile, SGNODE* parentNode )
 
     if( !aFile.good() )
     {
-        wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [INFO] bad stream" ),
-                    __FILE__, __FUNCTION__, __LINE__ );
+        wxLogTrace( MASK_3D_SG, wxT( "%s:%s:%d * [INFO] bad stream" ), __FILE__, __FUNCTION__, __LINE__ );
 
         return false;
     }
 
     aFile << "[" << GetName() << "]";
     size_t npts = norms.size();
-    aFile.write( (char*)&npts, sizeof(size_t) );
+    aFile.write( (char*) &npts, sizeof( size_t ) );
 
     for( size_t i = 0; i < npts; ++i )
         S3D::WriteVector( aFile, norms[i] );

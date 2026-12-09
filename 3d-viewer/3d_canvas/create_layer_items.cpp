@@ -41,7 +41,7 @@
 #include <pcb_shape.h>
 #include <pcb_track.h>
 #include <zone.h>
-#include <pcb_painter.h>        // for PCB_RENDER_SETTINGS
+#include <pcb_painter.h> // for PCB_RENDER_SETTINGS
 
 #ifdef PRINT_STATISTICS_3D_VIEWER
 #include <core/profile.h>
@@ -50,13 +50,13 @@
 /*
  * This is used to draw pad outlines on silk layers.
  */
-void buildPadOutlineAsPolygon( const PAD* aPad, PCB_LAYER_ID aLayer, SHAPE_POLY_SET& aBuffer,
-                               int aWidth, int aMaxError, ERROR_LOC aErrorLoc )
+void buildPadOutlineAsPolygon( const PAD* aPad, PCB_LAYER_ID aLayer, SHAPE_POLY_SET& aBuffer, int aWidth, int aMaxError,
+                               ERROR_LOC aErrorLoc )
 {
-    if( aPad->GetShape( aLayer ) == PAD_SHAPE::CIRCLE )    // Draw a ring
+    if( aPad->GetShape( aLayer ) == PAD_SHAPE::CIRCLE ) // Draw a ring
     {
-        TransformRingToPolygon( aBuffer, aPad->ShapePos( aLayer ), aPad->GetSize( aLayer ).x / 2,
-                                aWidth, aMaxError, aErrorLoc );
+        TransformRingToPolygon( aBuffer, aPad->ShapePos( aLayer ), aPad->GetSize( aLayer ).x / 2, aWidth, aMaxError,
+                                aErrorLoc );
     }
     else
     {
@@ -77,12 +77,12 @@ void buildPadOutlineAsPolygon( const PAD* aPad, PCB_LAYER_ID aLayer, SHAPE_POLY_
 void drawPcbShapeWithStyle( const PCB_SHAPE* aDrwShape, SHAPE_POLY_SET* aLayerPoly, int aInflate = 0 )
 {
     LINE_STYLE lineStyle = aDrwShape->GetStroke().GetLineStyle();
-    int maxError = aDrwShape->GetMaxError();
+    int        maxError = aDrwShape->GetMaxError();
 
     if( lineStyle <= LINE_STYLE::FIRST_TYPE )
     {
-        aDrwShape->TransformShapeToPolygon( *aLayerPoly, PCB_LAYER_ID::UNDEFINED_LAYER,
-                                             aInflate, maxError, ERROR_OUTSIDE, false ) ;
+        aDrwShape->TransformShapeToPolygon( *aLayerPoly, PCB_LAYER_ID::UNDEFINED_LAYER, aInflate, maxError,
+                                            ERROR_OUTSIDE, false );
         return;
     }
 
@@ -98,13 +98,13 @@ void drawPcbShapeWithStyle( const PCB_SHAPE* aDrwShape, SHAPE_POLY_SET* aLayerPo
 
     for( SHAPE* shape : shapes )
     {
-        int lineWidth = aDrwShape->GetWidth() + (2*aInflate);
+        int lineWidth = aDrwShape->GetWidth() + ( 2 * aInflate );
         STROKE_PARAMS::Stroke( shape, lineStyle, lineWidth, &renderSettings,
-                [&]( const VECTOR2I& a, const VECTOR2I& b )
-                {
-                    TransformOvalToPolygon( *aLayerPoly, a, b, aDrwShape->GetWidth(), maxError, ERROR_OUTSIDE,
-                                            minSegCount );
-               } );
+                               [&]( const VECTOR2I& a, const VECTOR2I& b )
+                               {
+                                   TransformOvalToPolygon( *aLayerPoly, a, b, aDrwShape->GetWidth(), maxError,
+                                                           ERROR_OUTSIDE, minSegCount );
+                               } );
     }
 
     for( SHAPE* shape : shapes )
@@ -112,8 +112,8 @@ void drawPcbShapeWithStyle( const PCB_SHAPE* aDrwShape, SHAPE_POLY_SET* aLayerPo
 };
 
 
-void transformFPShapesToPolySet( const FOOTPRINT* aFootprint, PCB_LAYER_ID aLayer,
-                                 SHAPE_POLY_SET& aBuffer, int aMaxError, ERROR_LOC aErrorLoc )
+void transformFPShapesToPolySet( const FOOTPRINT* aFootprint, PCB_LAYER_ID aLayer, SHAPE_POLY_SET& aBuffer,
+                                 int aMaxError, ERROR_LOC aErrorLoc )
 {
     for( BOARD_ITEM* item : aFootprint->GraphicalItems() )
     {
@@ -134,28 +134,23 @@ void transformFPShapesToPolySet( const FOOTPRINT* aFootprint, PCB_LAYER_ID aLaye
             break;
         }
 
-        case PCB_BARCODE_T:
-            item->TransformShapeToPolySet( aBuffer, aLayer, 0, aMaxError, aErrorLoc );
-            break;
+        case PCB_BARCODE_T: item->TransformShapeToPolySet( aBuffer, aLayer, 0, aMaxError, aErrorLoc ); break;
 
         case PCB_DIM_ALIGNED_T:
         case PCB_DIM_CENTER_T:
         case PCB_DIM_RADIAL_T:
         case PCB_DIM_ORTHOGONAL_T:
-        case PCB_DIM_LEADER_T:
-            item->TransformShapeToPolySet( aBuffer, aLayer, 0, aMaxError, aErrorLoc );
-            break;
+        case PCB_DIM_LEADER_T: item->TransformShapeToPolySet( aBuffer, aLayer, 0, aMaxError, aErrorLoc ); break;
 
-        default:
-            break;
+        default: break;
         }
     }
 }
 
 
 void transformFPTextToPolySet( const FOOTPRINT* aFootprint, PCB_LAYER_ID aLayer,
-                               const std::bitset<LAYER_3D_END>& aFlags, SHAPE_POLY_SET& aBuffer,
-                               int aMaxError, ERROR_LOC aErrorLoc )
+                               const std::bitset<LAYER_3D_END>& aFlags, SHAPE_POLY_SET& aBuffer, int aMaxError,
+                               ERROR_LOC aErrorLoc )
 {
     for( BOARD_ITEM* item : aFootprint->GraphicalItems() )
     {
@@ -217,18 +212,18 @@ void transformFPTextToPolySet( const FOOTPRINT* aFootprint, PCB_LAYER_ID aLayer,
 
 void BOARD_ADAPTER::destroyLayers()
 {
-#define DELETE_AND_FREE( ptr ) \
-    {                          \
-        delete ptr;            \
-        ptr = nullptr;         \
-    }                          \
+#define DELETE_AND_FREE( ptr )                                                                                         \
+    {                                                                                                                  \
+        delete ptr;                                                                                                    \
+        ptr = nullptr;                                                                                                 \
+    }
 
-#define DELETE_AND_FREE_MAP( map )         \
-    {                                      \
-        for( auto& [ layer, poly ] : map ) \
-            delete poly;                   \
-                                           \
-        map.clear();                       \
+#define DELETE_AND_FREE_MAP( map )                                                                                     \
+    {                                                                                                                  \
+        for( auto& [layer, poly] : map )                                                                               \
+            delete poly;                                                                                               \
+                                                                                                                       \
+        map.clear();                                                                                                   \
     }
 
     DELETE_AND_FREE_MAP( m_layers_poly );
@@ -292,12 +287,12 @@ void BOARD_ADAPTER::createLayers( std::shared_ptr<REPORTER> aStatusReporter, std
 
     std::bitset<LAYER_3D_END> visibilityFlags = GetVisibleLayers();
 
-    m_trackCount               = 0;
-    m_averageTrackWidth        = 0;
-    m_viaCount                 = 0;
-    m_averageViaHoleDiameter   = 0;
-    m_holeCount                = 0;
-    m_averageHoleDiameter      = 0;
+    m_trackCount = 0;
+    m_averageTrackWidth = 0;
+    m_viaCount = 0;
+    m_averageViaHoleDiameter = 0;
+    m_holeCount = 0;
+    m_averageHoleDiameter = 0;
 
     if( !m_board )
         return;
@@ -309,7 +304,7 @@ void BOARD_ADAPTER::createLayers( std::shared_ptr<REPORTER> aStatusReporter, std
 
     for( PCB_TRACK* track : m_board->Tracks() )
     {
-         // Skip tracks (not vias theyt are on more than one layer ) on disabled layers
+        // Skip tracks (not vias theyt are on more than one layer ) on disabled layers
         if( track->Type() != PCB_VIA_T && !Is3dLayerEnabled( track->GetLayer(), visibilityFlags ) )
         {
             continue;
@@ -321,7 +316,7 @@ void BOARD_ADAPTER::createLayers( std::shared_ptr<REPORTER> aStatusReporter, std
 
         if( track->Type() == PCB_VIA_T )
         {
-            const PCB_VIA *via = static_cast< const PCB_VIA*>( track );
+            const PCB_VIA* via = static_cast<const PCB_VIA*>( track );
             m_viaCount++;
             m_averageViaHoleDiameter += static_cast<float>( via->GetDrillValue() * m_biuTo3Dunits );
         }
@@ -333,24 +328,24 @@ void BOARD_ADAPTER::createLayers( std::shared_ptr<REPORTER> aStatusReporter, std
     }
 
     if( m_trackCount )
-        m_averageTrackWidth /= (float)m_trackCount;
+        m_averageTrackWidth /= (float) m_trackCount;
 
     if( m_viaCount )
-        m_averageViaHoleDiameter /= (float)m_viaCount;
+        m_averageViaHoleDiameter /= (float) m_viaCount;
 
     // Prepare copper layers index and containers
     std::vector<PCB_LAYER_ID> layer_ids;
     layer_ids.clear();
     layer_ids.reserve( m_copperLayersCount );
 
-    for( PCB_LAYER_ID layer : LAYER_RANGE( F_Cu, B_Cu, m_copperLayersCount) )
+    for( PCB_LAYER_ID layer : LAYER_RANGE( F_Cu, B_Cu, m_copperLayersCount ) )
     {
         if( !Is3dLayerEnabled( layer, visibilityFlags ) ) // Skip non enabled layers
             continue;
 
         layer_ids.push_back( layer );
 
-        BVH_CONTAINER_2D *layerContainer = new BVH_CONTAINER_2D;
+        BVH_CONTAINER_2D* layerContainer = new BVH_CONTAINER_2D;
         m_layerMap[layer] = layerContainer;
 
         if( cfg.opengl_copper_thickness && cfg.engine == RENDER_ENGINE::OPENGL )
@@ -386,7 +381,7 @@ void BOARD_ADAPTER::createLayers( std::shared_ptr<REPORTER> aStatusReporter, std
     {
         wxASSERT( m_layerMap.contains( layer ) );
 
-        BVH_CONTAINER_2D *layerContainer = m_layerMap[layer];
+        BVH_CONTAINER_2D* layerContainer = m_layerMap[layer];
 
         for( const PCB_TRACK* track : trackList )
         {
@@ -420,7 +415,7 @@ void BOARD_ADAPTER::createLayers( std::shared_ptr<REPORTER> aStatusReporter, std
 
         for( unsigned int trackIdx = 0; trackIdx < nTracks; ++trackIdx )
         {
-            const PCB_TRACK *track = trackList[trackIdx];
+            const PCB_TRACK* track = trackList[trackIdx];
 
             if( !track->IsOnLayer( layer ) )
                 continue;
@@ -428,16 +423,16 @@ void BOARD_ADAPTER::createLayers( std::shared_ptr<REPORTER> aStatusReporter, std
             // ADD VIAS and THT
             if( track->Type() == PCB_VIA_T )
             {
-                const PCB_VIA* via               = static_cast<const PCB_VIA*>( track );
-                const VIATYPE  viatype           = via->GetViaType();
-                const double   holediameter      = via->GetDrillValue() * BiuTo3dUnits();
-                const double   viasize           = via->GetWidth( layer ) * BiuTo3dUnits();
-                const double   plating           = GetHolePlatingThickness() * BiuTo3dUnits();
+                const PCB_VIA* via = static_cast<const PCB_VIA*>( track );
+                const VIATYPE  viatype = via->GetViaType();
+                const double   holediameter = via->GetDrillValue() * BiuTo3dUnits();
+                const double   viasize = via->GetWidth( layer ) * BiuTo3dUnits();
+                const double   plating = GetHolePlatingThickness() * BiuTo3dUnits();
 
                 // holes and layer copper extend half info cylinder wall to hide transition
-                const float    thickness         = static_cast<float>( plating / 2.0f );
-                const float    hole_inner_radius = static_cast<float>( holediameter / 2.0f );
-                const float    ring_radius       = static_cast<float>( viasize / 2.0f );
+                const float thickness = static_cast<float>( plating / 2.0f );
+                const float hole_inner_radius = static_cast<float>( holediameter / 2.0f );
+                const float ring_radius = static_cast<float>( viasize / 2.0f );
 
                 const bool capped = via->ResolveCappingMode() == CAPPING_MODE::CAPPED;
 
@@ -447,12 +442,12 @@ void BOARD_ADAPTER::createLayers( std::shared_ptr<REPORTER> aStatusReporter, std
                 if( viatype != VIATYPE::THROUGH )
                 {
                     // Add hole objects
-                    BVH_CONTAINER_2D *layerHoleContainer = nullptr;
+                    BVH_CONTAINER_2D* layerHoleContainer = nullptr;
                     layerHoleContainer = m_layerHoleMap[layer];
 
                     // Add a hole for this layer
-                    layerHoleContainer->Add( new FILLED_CIRCLE_2D( via_center, hole_inner_radius + thickness,
-                                                                   *track ) );
+                    layerHoleContainer->Add(
+                            new FILLED_CIRCLE_2D( via_center, hole_inner_radius + thickness, *track ) );
                 }
                 else if( layer == layer_ids[0] ) // it only adds once the THT holes
                 {
@@ -471,8 +466,8 @@ void BOARD_ADAPTER::createLayers( std::shared_ptr<REPORTER> aStatusReporter, std
                 }
 
                 // Add backdrill cutouts for vias - affects specific layers only
-                for( const PADSTACK::DRILL_PROPS& backdrill : { via->Padstack().SecondaryDrill(),
-                                                                via->Padstack().TertiaryDrill() } )
+                for( const PADSTACK::DRILL_PROPS& backdrill :
+                     { via->Padstack().SecondaryDrill(), via->Padstack().TertiaryDrill() } )
                 {
                     float backdrillRadius = (float) backdrill.size.x * 0.5f * m_biuTo3Dunits;
 
@@ -491,13 +486,13 @@ void BOARD_ADAPTER::createLayers( std::shared_ptr<REPORTER> aStatusReporter, std
                                 // CounterboreCutouts are also required for silkscreen clipping
                                 if( IsFrontLayer( layer ) )
                                 {
-                                    m_frontCounterboreCutouts.Add( new FILLED_CIRCLE_2D( via_center, backdrillRadius,
-                                                                   *track ) );
+                                    m_frontCounterboreCutouts.Add(
+                                            new FILLED_CIRCLE_2D( via_center, backdrillRadius, *track ) );
                                 }
                                 else if( IsBackLayer( layer ) )
                                 {
-                                    m_backCounterboreCutouts.Add( new FILLED_CIRCLE_2D( via_center, backdrillRadius,
-                                                                  *track ) );
+                                    m_backCounterboreCutouts.Add(
+                                            new FILLED_CIRCLE_2D( via_center, backdrillRadius, *track ) );
                                 }
                             }
                         }
@@ -511,7 +506,7 @@ void BOARD_ADAPTER::createLayers( std::shared_ptr<REPORTER> aStatusReporter, std
 
                 // Add counterbore/countersink cutouts for vias
                 if( via->GetFrontPostMachiningMode() == PAD_DRILL_POST_MACHINING_MODE::COUNTERBORE
-                        || via->GetFrontPostMachiningMode() == PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK )
+                    || via->GetFrontPostMachiningMode() == PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK )
                 {
                     const double frontR = (float) via->GetFrontPostMachiningSize() * 0.5f * m_biuTo3Dunits;
 
@@ -525,13 +520,13 @@ void BOARD_ADAPTER::createLayers( std::shared_ptr<REPORTER> aStatusReporter, std
                                 m_frontCountersinkCutouts.Add( new FILLED_CIRCLE_2D( via_center, frontR, *track ) );
                         }
 
-                        BVH_CONTAINER_2D *layerHoleContainer = m_layerHoleMap[layer];
+                        BVH_CONTAINER_2D* layerHoleContainer = m_layerHoleMap[layer];
                         layerHoleContainer->Add( new FILLED_CIRCLE_2D( via_center, frontR + thickness, *track ) );
                     }
                 }
 
                 if( via->GetBackPostMachiningMode() == PAD_DRILL_POST_MACHINING_MODE::COUNTERBORE
-                        || via->GetBackPostMachiningMode() == PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK )
+                    || via->GetBackPostMachiningMode() == PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK )
                 {
                     const double backR = (float) via->GetBackPostMachiningSize() * 0.5f * m_biuTo3Dunits;
 
@@ -545,7 +540,7 @@ void BOARD_ADAPTER::createLayers( std::shared_ptr<REPORTER> aStatusReporter, std
                                 m_backCountersinkCutouts.Add( new FILLED_CIRCLE_2D( via_center, backR, *track ) );
                         }
 
-                        BVH_CONTAINER_2D *layerHoleContainer = m_layerHoleMap[layer];
+                        BVH_CONTAINER_2D* layerHoleContainer = m_layerHoleMap[layer];
                         layerHoleContainer->Add( new FILLED_CIRCLE_2D( via_center, backR + thickness, *track ) );
                     }
                 }
@@ -558,8 +553,7 @@ void BOARD_ADAPTER::createLayers( std::shared_ptr<REPORTER> aStatusReporter, std
             }
             else if( cfg.DifferentiatePlatedCopper() && layer == B_Cu )
             {
-                track->TransformShapeToPolygon( *m_backPlatedCopperPolys, B_Cu, 0, track->GetMaxError(),
-                                                ERROR_INSIDE );
+                track->TransformShapeToPolygon( *m_backPlatedCopperPolys, B_Cu, 0, track->GetMaxError(), ERROR_INSIDE );
             }
         }
 
@@ -581,7 +575,7 @@ void BOARD_ADAPTER::createLayers( std::shared_ptr<REPORTER> aStatusReporter, std
 
         for( unsigned int trackIdx = 0; trackIdx < nTracks; ++trackIdx )
         {
-            const PCB_TRACK *track = trackList[trackIdx];
+            const PCB_TRACK* track = trackList[trackIdx];
 
             if( !track->IsOnLayer( layer ) )
                 continue;
@@ -593,8 +587,8 @@ void BOARD_ADAPTER::createLayers( std::shared_ptr<REPORTER> aStatusReporter, std
                 const VIATYPE  viatype = via->GetViaType();
 
                 // Add outer holes of VIAs
-                SHAPE_POLY_SET *layerOuterHolesPoly = nullptr;
-                SHAPE_POLY_SET *layerInnerHolesPoly = nullptr;
+                SHAPE_POLY_SET* layerOuterHolesPoly = nullptr;
+                SHAPE_POLY_SET* layerInnerHolesPoly = nullptr;
 
                 // found
                 wxASSERT( m_layerHoleOdPolys.contains( layer ) );
@@ -604,7 +598,7 @@ void BOARD_ADAPTER::createLayers( std::shared_ptr<REPORTER> aStatusReporter, std
                 layerInnerHolesPoly = m_layerHoleIdPolys[layer];
 
                 const int holediameter = via->GetDrillValue();
-                const int hole_outer_radius = (holediameter / 2) + GetHolePlatingThickness();
+                const int hole_outer_radius = ( holediameter / 2 ) + GetHolePlatingThickness();
 
                 if( viatype != VIATYPE::THROUGH )
                 {
@@ -620,8 +614,8 @@ void BOARD_ADAPTER::createLayers( std::shared_ptr<REPORTER> aStatusReporter, std
                     const int hole_outer_ring_radius = KiROUND( via->GetWidth( layer ) / 2.0 );
 
                     // Add through hole contours
-                    TransformCircleToPolygon( m_TH_ODPolys, via->GetPosition(), hole_outer_radius,
-                                              via->GetMaxError(), ERROR_INSIDE );
+                    TransformCircleToPolygon( m_TH_ODPolys, via->GetPosition(), hole_outer_radius, via->GetMaxError(),
+                                              ERROR_INSIDE );
 
                     // Add same thing for vias only
                     TransformCircleToPolygon( m_viaTH_ODPolys, via->GetPosition(), hole_outer_radius,
@@ -635,12 +629,11 @@ void BOARD_ADAPTER::createLayers( std::shared_ptr<REPORTER> aStatusReporter, std
                 }
 
                 // Add backdrill polygons for vias - affects specific layers only
-                for( const PADSTACK::DRILL_PROPS& backdrill : { via->Padstack().SecondaryDrill(),
-                                                                via->Padstack().TertiaryDrill() } )
+                for( const PADSTACK::DRILL_PROPS& backdrill :
+                     { via->Padstack().SecondaryDrill(), via->Padstack().TertiaryDrill() } )
                 {
-                    if( backdrill.size.x > 0
-                            && alg::contains( layer_ids, backdrill.start )
-                            && alg::contains( layer_ids, backdrill.end ) )
+                    if( backdrill.size.x > 0 && alg::contains( layer_ids, backdrill.start )
+                        && alg::contains( layer_ids, backdrill.end ) )
                     {
                         const int backdrillRadiusBIU = backdrill.size.x / 2;
                         const int backdrillOuterRadiusBIU = backdrillRadiusBIU + GetHolePlatingThickness();
@@ -677,7 +670,7 @@ void BOARD_ADAPTER::createLayers( std::shared_ptr<REPORTER> aStatusReporter, std
 
                 // Add counterbore/countersink polygons for vias
                 if( via->GetFrontPostMachiningMode() == PAD_DRILL_POST_MACHINING_MODE::COUNTERBORE
-                        || via->GetFrontPostMachiningMode() == PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK )
+                    || via->GetFrontPostMachiningMode() == PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK )
                 {
                     const int frontRadiusBIU = via->GetFrontPostMachiningSize() / 2;
 
@@ -704,7 +697,7 @@ void BOARD_ADAPTER::createLayers( std::shared_ptr<REPORTER> aStatusReporter, std
                 }
 
                 if( via->GetBackPostMachiningMode() == PAD_DRILL_POST_MACHINING_MODE::COUNTERBORE
-                        || via->GetBackPostMachiningMode() == PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK )
+                    || via->GetBackPostMachiningMode() == PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK )
                 {
                     const int backRadiusBIU = via->GetBackPostMachiningSize() / 2;
 
@@ -743,14 +736,14 @@ void BOARD_ADAPTER::createLayers( std::shared_ptr<REPORTER> aStatusReporter, std
         {
             wxASSERT( m_layers_poly.contains( layer ) );
 
-            SHAPE_POLY_SET *layerPoly = m_layers_poly[layer];
+            SHAPE_POLY_SET* layerPoly = m_layers_poly[layer];
 
             // ADD TRACKS
             unsigned int nTracks = trackList.size();
 
             for( unsigned int trackIdx = 0; trackIdx < nTracks; ++trackIdx )
             {
-                const PCB_TRACK *track = trackList[trackIdx];
+                const PCB_TRACK* track = trackList[trackIdx];
 
                 if( !track->IsOnLayer( layer ) )
                     continue;
@@ -800,21 +793,20 @@ void BOARD_ADAPTER::createLayers( std::shared_ptr<REPORTER> aStatusReporter, std
 
             createPadHoleShape( pad, &m_TH_IDs, 0 );
 
-            const float    holeDiameterIU = (float) ( pad->GetDrillSize().x + pad->GetDrillSize().y ) / 2.0f;
-            const float    holeInnerRadius = holeDiameterIU * 0.5f * (float) m_biuTo3Dunits;
-            const SFVEC2F  padCenter( pad->GetPosition().x * static_cast<float>( m_biuTo3Dunits ),
-                                      -pad->GetPosition().y * static_cast<float>( m_biuTo3Dunits ) );
+            const float   holeDiameterIU = (float) ( pad->GetDrillSize().x + pad->GetDrillSize().y ) / 2.0f;
+            const float   holeInnerRadius = holeDiameterIU * 0.5f * (float) m_biuTo3Dunits;
+            const SFVEC2F padCenter( pad->GetPosition().x * static_cast<float>( m_biuTo3Dunits ),
+                                     -pad->GetPosition().y * static_cast<float>( m_biuTo3Dunits ) );
 
             // Add backdrill cutouts for pads - affects specific layers only
-            for( const PADSTACK::DRILL_PROPS& backdrill : { pad->Padstack().SecondaryDrill(),
-                                                            pad->Padstack().TertiaryDrill() } )
+            for( const PADSTACK::DRILL_PROPS& backdrill :
+                 { pad->Padstack().SecondaryDrill(), pad->Padstack().TertiaryDrill() } )
             {
-                if( ( backdrill.size.x > 0 || backdrill.size.y > 0 )
-                        && alg::contains( layer_ids, backdrill.start )
-                        && alg::contains( layer_ids, backdrill.end ) )
+                if( ( backdrill.size.x > 0 || backdrill.size.y > 0 ) && alg::contains( layer_ids, backdrill.start )
+                    && alg::contains( layer_ids, backdrill.end ) )
                 {
-                    const float backdrillR = (float) ( backdrill.size.x + backdrill.size.y ) * 0.25f
-                                                  * (float) m_biuTo3Dunits;
+                    const float backdrillR =
+                            (float) ( backdrill.size.x + backdrill.size.y ) * 0.25f * (float) m_biuTo3Dunits;
 
                     // The hole outer diameter with plating
                     const float holeOuterR = holeInnerRadius + (float) GetHolePlatingThickness() * m_biuTo3Dunits;
@@ -846,7 +838,7 @@ void BOARD_ADAPTER::createLayers( std::shared_ptr<REPORTER> aStatusReporter, std
 
             // Add counterbore/countersink cutouts for pads
             if( pad->GetFrontPostMachiningMode() == PAD_DRILL_POST_MACHINING_MODE::COUNTERBORE
-                    || pad->GetFrontPostMachiningMode() == PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK )
+                || pad->GetFrontPostMachiningMode() == PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK )
             {
                 float frontRadius = (float) pad->GetFrontPostMachiningSize() * 0.5f * (float) m_biuTo3Dunits;
 
@@ -860,7 +852,7 @@ void BOARD_ADAPTER::createLayers( std::shared_ptr<REPORTER> aStatusReporter, std
             }
 
             if( pad->GetBackPostMachiningMode() == PAD_DRILL_POST_MACHINING_MODE::COUNTERBORE
-                    || pad->GetBackPostMachiningMode() == PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK )
+                || pad->GetBackPostMachiningMode() == PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK )
             {
                 float backRadius = (float) pad->GetBackPostMachiningSize() * 0.5f * (float) m_biuTo3Dunits;
 
@@ -879,7 +871,7 @@ void BOARD_ADAPTER::createLayers( std::shared_ptr<REPORTER> aStatusReporter, std
     }
 
     if( m_holeCount )
-        m_averageHoleDiameter /= (float)m_holeCount;
+        m_averageHoleDiameter /= (float) m_holeCount;
 
     // Add contours of the pad holes (pads can be Circle or Segment holes)
     for( FOOTPRINT* footprint : m_board->Footprints() )
@@ -911,13 +903,12 @@ void BOARD_ADAPTER::createLayers( std::shared_ptr<REPORTER> aStatusReporter, std
 
             // Add counterbore/countersink polygons for pads
             const double holeDiameter = ( pad->GetDrillSize().x + pad->GetDrillSize().y ) / 2.0;
-            const int holeRadius = KiROUND( holeDiameter / 2.0 );
+            const int    holeRadius = KiROUND( holeDiameter / 2.0 );
 
             const std::optional<PAD_DRILL_POST_MACHINING_MODE> frontMode = pad->GetFrontPostMachining();
 
-            if( frontMode.has_value()
-                    && frontMode.value() != PAD_DRILL_POST_MACHINING_MODE::NOT_POST_MACHINED
-                    && frontMode.value() != PAD_DRILL_POST_MACHINING_MODE::UNKNOWN )
+            if( frontMode.has_value() && frontMode.value() != PAD_DRILL_POST_MACHINING_MODE::NOT_POST_MACHINED
+                && frontMode.value() != PAD_DRILL_POST_MACHINING_MODE::UNKNOWN )
             {
                 const int frontRadiusBIU = pad->GetFrontPostMachiningSize() / 2;
 
@@ -938,9 +929,8 @@ void BOARD_ADAPTER::createLayers( std::shared_ptr<REPORTER> aStatusReporter, std
 
             const std::optional<PAD_DRILL_POST_MACHINING_MODE> backMode = pad->GetBackPostMachining();
 
-            if( backMode.has_value()
-                    && backMode.value() != PAD_DRILL_POST_MACHINING_MODE::NOT_POST_MACHINED
-                    && backMode.value() != PAD_DRILL_POST_MACHINING_MODE::UNKNOWN )
+            if( backMode.has_value() && backMode.value() != PAD_DRILL_POST_MACHINING_MODE::NOT_POST_MACHINED
+                && backMode.value() != PAD_DRILL_POST_MACHINING_MODE::UNKNOWN )
             {
                 const int backRadiusBIU = pad->GetBackPostMachiningSize() / 2;
 
@@ -960,12 +950,11 @@ void BOARD_ADAPTER::createLayers( std::shared_ptr<REPORTER> aStatusReporter, std
             }
 
             // Add backdrill polygons for pads - affects specific layers only
-            for( const PADSTACK::DRILL_PROPS& backdrill : { pad->Padstack().SecondaryDrill(),
-                                                            pad->Padstack().TertiaryDrill() } )
+            for( const PADSTACK::DRILL_PROPS& backdrill :
+                 { pad->Padstack().SecondaryDrill(), pad->Padstack().TertiaryDrill() } )
             {
-                if( ( backdrill.size.x > 0 || backdrill.size.y > 0 )
-                        && alg::contains( layer_ids, backdrill.start )
-                        && alg::contains( layer_ids, backdrill.end ) )
+                if( ( backdrill.size.x > 0 || backdrill.size.y > 0 ) && alg::contains( layer_ids, backdrill.start )
+                    && alg::contains( layer_ids, backdrill.end ) )
                 {
                     const int drilllRadiusBIU = ( backdrill.size.x + backdrill.size.y ) / 4;
                     const int holeOuterRadiusBIU = holeRadius + inflate;
@@ -1017,7 +1006,7 @@ void BOARD_ADAPTER::createLayers( std::shared_ptr<REPORTER> aStatusReporter, std
     {
         wxASSERT( m_layerMap.contains( layer ) );
 
-        BVH_CONTAINER_2D *layerContainer = m_layerMap[layer];
+        BVH_CONTAINER_2D* layerContainer = m_layerMap[layer];
 
         for( FOOTPRINT* fp : m_board->Footprints() )
         {
@@ -1056,7 +1045,7 @@ void BOARD_ADAPTER::createLayers( std::shared_ptr<REPORTER> aStatusReporter, std
     {
         wxASSERT( m_layerMap.contains( layer ) );
 
-        BVH_CONTAINER_2D *layerContainer = m_layerMap[layer];
+        BVH_CONTAINER_2D* layerContainer = m_layerMap[layer];
 
         // Add graphic items on copper layers (texts and other graphics)
         for( BOARD_ITEM* item : m_board->Drawings() )
@@ -1066,35 +1055,23 @@ void BOARD_ADAPTER::createLayers( std::shared_ptr<REPORTER> aStatusReporter, std
 
             switch( item->Type() )
             {
-            case PCB_SHAPE_T:
-                addShape( static_cast<PCB_SHAPE*>( item ), layerContainer, item, layer );
-                break;
+            case PCB_SHAPE_T: addShape( static_cast<PCB_SHAPE*>( item ), layerContainer, item, layer ); break;
 
-            case PCB_TEXT_T:
-                addText( static_cast<PCB_TEXT*>( item ), layerContainer, item );
-                break;
+            case PCB_TEXT_T: addText( static_cast<PCB_TEXT*>( item ), layerContainer, item ); break;
 
-            case PCB_TEXTBOX_T:
-                addShape( static_cast<PCB_TEXTBOX*>( item ), layerContainer, item );
-                break;
+            case PCB_TEXTBOX_T: addShape( static_cast<PCB_TEXTBOX*>( item ), layerContainer, item ); break;
 
-            case PCB_TABLE_T:
-                addTable( static_cast<PCB_TABLE*>( item ), layerContainer, item );
-                break;
+            case PCB_TABLE_T: addTable( static_cast<PCB_TABLE*>( item ), layerContainer, item ); break;
 
-            case PCB_BARCODE_T:
-                addBarCode( static_cast<PCB_BARCODE*>( item ), layerContainer, item );
-                break;
+            case PCB_BARCODE_T: addBarCode( static_cast<PCB_BARCODE*>( item ), layerContainer, item ); break;
 
             case PCB_DIM_ALIGNED_T:
             case PCB_DIM_CENTER_T:
             case PCB_DIM_RADIAL_T:
             case PCB_DIM_ORTHOGONAL_T:
-            case PCB_DIM_LEADER_T:
-                addShape( static_cast<PCB_DIMENSION_BASE*>( item ), layerContainer, item );
-                break;
+            case PCB_DIM_LEADER_T: addShape( static_cast<PCB_DIMENSION_BASE*>( item ), layerContainer, item ); break;
 
-            case PCB_REFERENCE_IMAGE_T:     // ignore
+            case PCB_REFERENCE_IMAGE_T: // ignore
                 break;
 
             default:
@@ -1134,7 +1111,7 @@ void BOARD_ADAPTER::createLayers( std::shared_ptr<REPORTER> aStatusReporter, std
             {
                 wxASSERT( m_layers_poly.contains( layer ) );
 
-                SHAPE_POLY_SET *layerPoly = m_layers_poly[layer];
+                SHAPE_POLY_SET* layerPoly = m_layers_poly[layer];
 
                 switch( item->Type() )
                 {
@@ -1172,10 +1149,9 @@ void BOARD_ADAPTER::createLayers( std::shared_ptr<REPORTER> aStatusReporter, std
                         cell->TransformTextToPolySet( *layerPoly, 0, cell->GetMaxError(), ERROR_INSIDE );
 
                     table->DrawBorders(
-                            [&]( const VECTOR2I& ptA, const VECTOR2I& ptB,
-                                 const STROKE_PARAMS& stroke )
+                            [&]( const VECTOR2I& ptA, const VECTOR2I& ptB, const STROKE_PARAMS& stroke )
                             {
-                                SHAPE_SEGMENT seg( ptA, ptB, stroke.GetWidth()  );
+                                SHAPE_SEGMENT seg( ptA, ptB, stroke.GetWidth() );
                                 seg.TransformToPolygon( *layerPoly, table->GetMaxError(), ERROR_INSIDE );
                             } );
                     break;
@@ -1205,7 +1181,7 @@ void BOARD_ADAPTER::createLayers( std::shared_ptr<REPORTER> aStatusReporter, std
                     break;
                 }
 
-                case PCB_REFERENCE_IMAGE_T:     // ignore
+                case PCB_REFERENCE_IMAGE_T: // ignore
                     break;
 
                 default:
@@ -1227,7 +1203,7 @@ void BOARD_ADAPTER::createLayers( std::shared_ptr<REPORTER> aStatusReporter, std
         if( aStatusReporter )
             aStatusReporter->Report( _( "Create zones" ) );
 
-        std::vector<std::pair<ZONE*, PCB_LAYER_ID>> zones;
+        std::vector<std::pair<ZONE*, PCB_LAYER_ID>>                   zones;
         std::unordered_map<PCB_LAYER_ID, std::unique_ptr<std::mutex>> layer_lock;
 
         for( ZONE* zone : m_board->Zones() )
@@ -1253,17 +1229,16 @@ void BOARD_ADAPTER::createLayers( std::shared_ptr<REPORTER> aStatusReporter, std
         std::atomic<size_t> nextZone( 0 );
         std::atomic<size_t> threadsFinished( 0 );
 
-        size_t parallelThreadCount = std::min<size_t>( zones.size(),
-                                                       std::max<size_t>( std::thread::hardware_concurrency(), 2 ) );
+        size_t parallelThreadCount =
+                std::min<size_t>( zones.size(), std::max<size_t>( std::thread::hardware_concurrency(), 2 ) );
 
         for( size_t ii = 0; ii < parallelThreadCount; ++ii )
         {
             std::thread t = std::thread(
                     [&]()
                     {
-                        for( size_t areaId = nextZone.fetch_add( 1 );
-                                    areaId < zones.size();
-                                    areaId = nextZone.fetch_add( 1 ) )
+                        for( size_t areaId = nextZone.fetch_add( 1 ); areaId < zones.size();
+                             areaId = nextZone.fetch_add( 1 ) )
                         {
                             ZONE* zone = zones[areaId].first;
 
@@ -1276,13 +1251,13 @@ void BOARD_ADAPTER::createLayers( std::shared_ptr<REPORTER> aStatusReporter, std
                                 addSolidAreasShapes( zone, m_layerMap[layer], layer );
 
                             if( cfg.opengl_copper_thickness && cfg.engine == RENDER_ENGINE::OPENGL
-                                    && m_layers_poly.contains( layer ) )
+                                && m_layers_poly.contains( layer ) )
                             {
                                 auto mut_it = layer_lock.find( layer );
 
                                 if( mut_it != layer_lock.end() )
                                 {
-                                    std::lock_guard< std::mutex > lock( *( mut_it->second ) );
+                                    std::lock_guard<std::mutex> lock( *( mut_it->second ) );
                                     zone->TransformSolidAreasShapesToPolygon( layer, *m_layers_poly[layer] );
                                 }
                             }
@@ -1385,7 +1360,7 @@ void BOARD_ADAPTER::createLayers( std::shared_ptr<REPORTER> aStatusReporter, std
             User_43,
             User_44,
             User_45,
-        } );
+    } );
 
     std::bitset<LAYER_3D_END> enabledFlags = visibilityFlags;
 
@@ -1406,10 +1381,10 @@ void BOARD_ADAPTER::createLayers( std::shared_ptr<REPORTER> aStatusReporter, std
         if( !Is3dLayerEnabled( layer, enabledFlags ) )
             continue;
 
-        BVH_CONTAINER_2D *layerContainer = new BVH_CONTAINER_2D;
+        BVH_CONTAINER_2D* layerContainer = new BVH_CONTAINER_2D;
         m_layerMap[layer] = layerContainer;
 
-        SHAPE_POLY_SET *layerPoly = new SHAPE_POLY_SET;
+        SHAPE_POLY_SET* layerPoly = new SHAPE_POLY_SET;
         m_layers_poly[layer] = layerPoly;
 
         if( Is3dLayerEnabled( layer, visibilityFlags ) )
@@ -1422,25 +1397,15 @@ void BOARD_ADAPTER::createLayers( std::shared_ptr<REPORTER> aStatusReporter, std
 
                 switch( item->Type() )
                 {
-                case PCB_SHAPE_T:
-                    addShape( static_cast<PCB_SHAPE*>( item ), layerContainer, item, layer );
-                    break;
+                case PCB_SHAPE_T: addShape( static_cast<PCB_SHAPE*>( item ), layerContainer, item, layer ); break;
 
-                case PCB_TEXT_T:
-                    addText( static_cast<PCB_TEXT*>( item ), layerContainer, item );
-                    break;
+                case PCB_TEXT_T: addText( static_cast<PCB_TEXT*>( item ), layerContainer, item ); break;
 
-                case PCB_TEXTBOX_T:
-                    addShape( static_cast<PCB_TEXTBOX*>( item ), layerContainer, item );
-                    break;
+                case PCB_TEXTBOX_T: addShape( static_cast<PCB_TEXTBOX*>( item ), layerContainer, item ); break;
 
-                case PCB_TABLE_T:
-                    addTable( static_cast<PCB_TABLE*>( item ), layerContainer, item );
-                    break;
+                case PCB_TABLE_T: addTable( static_cast<PCB_TABLE*>( item ), layerContainer, item ); break;
 
-                case PCB_BARCODE_T:
-                    addBarCode( static_cast<PCB_BARCODE*>( item ), layerContainer, item );
-                    break;
+                case PCB_BARCODE_T: addBarCode( static_cast<PCB_BARCODE*>( item ), layerContainer, item ); break;
 
                 case PCB_DIM_ALIGNED_T:
                 case PCB_DIM_CENTER_T:
@@ -1450,8 +1415,7 @@ void BOARD_ADAPTER::createLayers( std::shared_ptr<REPORTER> aStatusReporter, std
                     addShape( static_cast<PCB_DIMENSION_BASE*>( item ), layerContainer, item );
                     break;
 
-                default:
-                    break;
+                default: break;
                 }
             }
 
@@ -1486,7 +1450,7 @@ void BOARD_ADAPTER::createLayers( std::shared_ptr<REPORTER> aStatusReporter, std
             {
                 if( layer == F_SilkS || layer == B_SilkS )
                 {
-                    int linewidth = m_board->GetDesignSettings().m_LineThickness[ LAYER_CLASS_SILK ];
+                    int linewidth = m_board->GetDesignSettings().m_LineThickness[LAYER_CLASS_SILK];
 
                     for( PAD* pad : footprint->Pads() )
                     {
@@ -1521,7 +1485,7 @@ void BOARD_ADAPTER::createLayers( std::shared_ptr<REPORTER> aStatusReporter, std
         // Add item contours.  We need these if we're building vertical walls or if this is a
         // mask layer and we're differentiating copper from plated copper.
         if( ( cfg.engine == RENDER_ENGINE::OPENGL && cfg.opengl_copper_thickness )
-                || ( cfg.DifferentiatePlatedCopper() && IsSolderMaskLayer( layer ) ) )
+            || ( cfg.DifferentiatePlatedCopper() && IsSolderMaskLayer( layer ) ) )
         {
             // DRAWINGS
             for( BOARD_ITEM* item : m_board->Drawings() )
@@ -1574,10 +1538,9 @@ void BOARD_ADAPTER::createLayers( std::shared_ptr<REPORTER> aStatusReporter, std
                         cell->TransformTextToPolySet( *layerPoly, 0, cell->GetMaxError(), ERROR_INSIDE );
 
                     table->DrawBorders(
-                            [&]( const VECTOR2I& ptA, const VECTOR2I& ptB,
-                                 const STROKE_PARAMS& stroke )
+                            [&]( const VECTOR2I& ptA, const VECTOR2I& ptB, const STROKE_PARAMS& stroke )
                             {
-                                SHAPE_SEGMENT seg( ptA, ptB, stroke.GetWidth()  );
+                                SHAPE_SEGMENT seg( ptA, ptB, stroke.GetWidth() );
                                 seg.TransformToPolygon( *layerPoly, table->GetMaxError(), ERROR_INSIDE );
                             } );
 
@@ -1592,8 +1555,7 @@ void BOARD_ADAPTER::createLayers( std::shared_ptr<REPORTER> aStatusReporter, std
                     break;
                 }
 
-                default:
-                    break;
+                default: break;
                 }
             }
 
@@ -1636,7 +1598,7 @@ void BOARD_ADAPTER::createLayers( std::shared_ptr<REPORTER> aStatusReporter, std
             {
                 if( layer == F_SilkS || layer == B_SilkS )
                 {
-                    int linewidth = m_board->GetDesignSettings().m_LineThickness[ LAYER_CLASS_SILK ];
+                    int linewidth = m_board->GetDesignSettings().m_LineThickness[LAYER_CLASS_SILK];
 
                     for( PAD* pad : footprint->Pads() )
                     {
@@ -1721,7 +1683,7 @@ void BOARD_ADAPTER::createLayers( std::shared_ptr<REPORTER> aStatusReporter, std
         if( m_layers_poly.contains( F_Mask ) )
             m_frontPlatedCopperPolys->BooleanIntersection( *m_layers_poly.at( F_Mask ) );
 
-        if( m_layers_poly.contains( B_Mask ))
+        if( m_layers_poly.contains( B_Mask ) )
             m_backPlatedCopperPolys->BooleanIntersection( *m_layers_poly.at( B_Mask ) );
 
         // Subtract plated copper from unplated copper
@@ -1747,15 +1709,15 @@ void BOARD_ADAPTER::createLayers( std::shared_ptr<REPORTER> aStatusReporter, std
 
     if( cfg.opengl_copper_thickness && cfg.engine == RENDER_ENGINE::OPENGL )
     {
-        std::vector<PCB_LAYER_ID> &selected_layer_id = layer_ids;
-        std::vector<PCB_LAYER_ID> layer_id_without_F_and_B;
+        std::vector<PCB_LAYER_ID>& selected_layer_id = layer_ids;
+        std::vector<PCB_LAYER_ID>  layer_id_without_F_and_B;
 
         if( cfg.DifferentiatePlatedCopper() )
         {
             layer_id_without_F_and_B.clear();
             layer_id_without_F_and_B.reserve( layer_ids.size() );
 
-            for( PCB_LAYER_ID layer: layer_ids )
+            for( PCB_LAYER_ID layer : layer_ids )
             {
                 if( layer != F_Cu && layer != B_Cu )
                     layer_id_without_F_and_B.push_back( layer );
@@ -1768,8 +1730,8 @@ void BOARD_ADAPTER::createLayers( std::shared_ptr<REPORTER> aStatusReporter, std
         {
             if( aStatusReporter )
             {
-                aStatusReporter->Report( wxString::Format( _( "Simplifying %d copper layers" ),
-                                                           (int) selected_layer_id.size() ) );
+                aStatusReporter->Report(
+                        wxString::Format( _( "Simplifying %d copper layers" ), (int) selected_layer_id.size() ) );
             }
 
             std::atomic<size_t> nextItem( 0 );
@@ -1783,15 +1745,14 @@ void BOARD_ADAPTER::createLayers( std::shared_ptr<REPORTER> aStatusReporter, std
                 std::thread t = std::thread(
                         [&nextItem, &threadsFinished, &selected_layer_id, this]()
                         {
-                            for( size_t i = nextItem.fetch_add( 1 );
-                                        i < selected_layer_id.size();
-                                        i = nextItem.fetch_add( 1 ) )
+                            for( size_t i = nextItem.fetch_add( 1 ); i < selected_layer_id.size();
+                                 i = nextItem.fetch_add( 1 ) )
                             {
                                 if( m_layers_poly.contains( selected_layer_id[i] ) )
                                 {
                                     // This will make a union of all added contours
-                                    m_layers_poly[ selected_layer_id[i] ]->ClearArcs();
-                                    m_layers_poly[ selected_layer_id[i] ]->Simplify();
+                                    m_layers_poly[selected_layer_id[i]]->ClearArcs();
+                                    m_layers_poly[selected_layer_id[i]]->Simplify();
                                 }
                             }
 
@@ -1818,7 +1779,7 @@ void BOARD_ADAPTER::createLayers( std::shared_ptr<REPORTER> aStatusReporter, std
         if( m_layerHoleOdPolys.contains( layer ) )
         {
             // found
-            SHAPE_POLY_SET *polyLayer = m_layerHoleOdPolys[layer];
+            SHAPE_POLY_SET* polyLayer = m_layerHoleOdPolys[layer];
             polyLayer->Simplify();
 
             wxASSERT( m_layerHoleIdPolys.contains( layer ) );

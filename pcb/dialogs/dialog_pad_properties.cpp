@@ -50,7 +50,7 @@
 #include <pcb_layer_box_selector.h>
 #include <tool/tool_manager.h>
 #include <tools/pad_tool.h>
-#include <advanced_config.h>    // for pad property feature management
+#include <advanced_config.h> // for pad property feature management
 #include <algorithm>
 #include <frame_type.h>
 #include <lseq.h>
@@ -61,21 +61,16 @@
 #include <wx/msgdlg.h>
 
 
-int DIALOG_PAD_PROPERTIES::m_page = 0;     // remember the last open page during session
+int DIALOG_PAD_PROPERTIES::m_page = 0; // remember the last open page during session
 
 
 // list of pad shapes, ordered like the pad shape wxChoice in dialog.
-static PAD_SHAPE code_shape[] =
-{
-    PAD_SHAPE::CIRCLE,
-    PAD_SHAPE::OVAL,
-    PAD_SHAPE::RECTANGLE,
-    PAD_SHAPE::TRAPEZOID,
-    PAD_SHAPE::ROUNDRECT,
-    PAD_SHAPE::CHAMFERED_RECT,
-    PAD_SHAPE::CHAMFERED_RECT,  // choice = CHOICE_SHAPE_CHAMFERED_ROUNDED_RECT
-    PAD_SHAPE::CUSTOM,          // choice = CHOICE_SHAPE_CUSTOM_CIRC_ANCHOR
-    PAD_SHAPE::CUSTOM           // choice = PAD_SHAPE::CUSTOM_RECT_ANCHOR
+static PAD_SHAPE code_shape[] = {
+    PAD_SHAPE::CIRCLE,         PAD_SHAPE::OVAL,      PAD_SHAPE::RECTANGLE,
+    PAD_SHAPE::TRAPEZOID,      PAD_SHAPE::ROUNDRECT, PAD_SHAPE::CHAMFERED_RECT,
+    PAD_SHAPE::CHAMFERED_RECT, // choice = CHOICE_SHAPE_CHAMFERED_ROUNDED_RECT
+    PAD_SHAPE::CUSTOM,         // choice = CHOICE_SHAPE_CUSTOM_CIRC_ANCHOR
+    PAD_SHAPE::CUSTOM          // choice = PAD_SHAPE::CUSTOM_RECT_ANCHOR
 };
 
 
@@ -95,14 +90,13 @@ enum CODE_CHOICE
 };
 
 
-static PAD_ATTRIB code_type[] =
-{
+static PAD_ATTRIB code_type[] = {
     PAD_ATTRIB::PTH,
     PAD_ATTRIB::SMD,
     PAD_ATTRIB::CONN,
     PAD_ATTRIB::NPTH,
-    PAD_ATTRIB::SMD,                // Aperture pad :type SMD with no copper layers,
-                                    // only on tech layers (usually only on paste layer
+    PAD_ATTRIB::SMD, // Aperture pad :type SMD with no copper layers,
+                     // only on tech layers (usually only on paste layer
     PAD_ATTRIB::NON_COMPONENT,
 };
 
@@ -157,12 +151,17 @@ DIALOG_PAD_PROPERTIES::DIALOG_PAD_PROPERTIES( PCB_BASE_FRAME* aParent, PAD& aPad
         m_pad_orientation( aParent, m_PadOrientText, m_cb_padrotation, m_orientationUnits ),
         m_teardropMaxLenSetting( aParent, m_stMaxLen, m_tcTdMaxLen, m_stMaxLenUnits ),
         m_teardropMaxHeightSetting( aParent, m_stTdMaxSize, m_tcMaxHeight, m_stMaxHeightUnits ),
-        m_topPostMachineSize1Binder( aParent, m_topPostMachineSize1Label, m_topPostmachineSize1, m_topPostMachineSize1Units ),
-        m_topPostMachineSize2Binder( aParent, m_topPostMachineSize2Label, m_topPostMachineSize2, m_topPostMachineSize2Units ),
-        m_bottomPostMachineSize1Binder( aParent, m_bottomPostMachineSize1Label, m_bottomPostMachineSize1, m_bottomPostMachineSize1Units ),
-        m_bottomPostMachineSize2Binder( aParent, m_bottomPostMachineSize2Label, m_bottomPostMachineSize2, m_bottomPostMachineSize2Units ),
+        m_topPostMachineSize1Binder( aParent, m_topPostMachineSize1Label, m_topPostmachineSize1,
+                                     m_topPostMachineSize1Units ),
+        m_topPostMachineSize2Binder( aParent, m_topPostMachineSize2Label, m_topPostMachineSize2,
+                                     m_topPostMachineSize2Units ),
+        m_bottomPostMachineSize1Binder( aParent, m_bottomPostMachineSize1Label, m_bottomPostMachineSize1,
+                                        m_bottomPostMachineSize1Units ),
+        m_bottomPostMachineSize2Binder( aParent, m_bottomPostMachineSize2Label, m_bottomPostMachineSize2,
+                                        m_bottomPostMachineSize2Units ),
         m_backDrillTopSizeBinder( aParent, m_backDrillTopSizeLabel, m_backDrillTopSize, m_backDrillTopSizeUnits ),
-        m_backDrillBottomSizeBinder( aParent, m_backDrillBottomSizeLabel, m_backDrillBottomSize, m_backDrillBottomSizeUnits )
+        m_backDrillBottomSizeBinder( aParent, m_backDrillBottomSizeLabel, m_backDrillBottomSize,
+                                     m_backDrillBottomSizeUnits )
 {
     SetName( PAD_PROPERTIES_DLG_NAME );
     m_isFpEditor = aParent->GetFrameType() == FRAME_FOOTPRINT_EDITOR;
@@ -187,7 +186,7 @@ DIALOG_PAD_PROPERTIES::DIALOG_PAD_PROPERTIES( PCB_BASE_FRAME* aParent, PAD& aPad
 
     *m_previewPad = aPad;
     m_previewPad->GetTeardropParams() = aPad.GetTeardropParams();
-    m_previewPad->ClearFlags( SELECTED|BRIGHTENED );
+    m_previewPad->ClearFlags( SELECTED | BRIGHTENED );
 
     // Pads have a hardcoded internal rounding ratio which is 0.25 by default, even if
     // they're not a rounded shape. This makes it hard to detect an intentional 0.25
@@ -268,16 +267,15 @@ DIALOG_PAD_PROPERTIES::DIALOG_PAD_PROPERTIES( PCB_BASE_FRAME* aParent, PAD& aPad
     switch( m_page )
     {
     default:
-    case 0: SetInitialFocus( m_padNumCtrl );     break;
+    case 0: SetInitialFocus( m_padNumCtrl ); break;
     case 1: SetInitialFocus( m_thermalGapCtrl ); break;
-    case 2: SetInitialFocus( m_clearanceCtrl );  break;
+    case 2: SetInitialFocus( m_clearanceCtrl ); break;
     }
 
     SetupStandardButtons();
     m_initialized = true;
 
-    m_padNetSelector->Connect( FILTERED_ITEM_SELECTED,
-                               wxCommandEventHandler( DIALOG_PAD_PROPERTIES::OnValuesChanged ),
+    m_padNetSelector->Connect( FILTERED_ITEM_SELECTED, wxCommandEventHandler( DIALOG_PAD_PROPERTIES::OnValuesChanged ),
                                nullptr, this );
 
     if( m_padType->GetSelection() != PTH_DLG_TYPE && m_padType->GetSelection() != NPTH_DLG_TYPE )
@@ -302,8 +300,7 @@ DIALOG_PAD_PROPERTIES::DIALOG_PAD_PROPERTIES( PCB_BASE_FRAME* aParent, PAD& aPad
 DIALOG_PAD_PROPERTIES::~DIALOG_PAD_PROPERTIES()
 {
     m_padNetSelector->Disconnect( FILTERED_ITEM_SELECTED,
-                                  wxCommandEventHandler( DIALOG_PAD_PROPERTIES::OnValuesChanged ),
-                                  nullptr, this );
+                                  wxCommandEventHandler( DIALOG_PAD_PROPERTIES::OnValuesChanged ), nullptr, this );
 
     m_page = m_notebook->GetSelection();
 
@@ -370,7 +367,7 @@ void DIALOG_PAD_PROPERTIES::OnHoleSizeCalculator( wxCommandEvent& aEvent [[maybe
 
 void DIALOG_PAD_PROPERTIES::prepareCanvas()
 {
-    COLOR_SETTINGS*          colorSettings = m_parent->GetColorSettings();
+    COLOR_SETTINGS* colorSettings = m_parent->GetColorSettings();
 
     // Warning: the opts data life time must be at least the dialog life time
     static GAL_DISPLAY_OPTIONS_IMPL opts = m_parent->GetGalDisplayOptions();
@@ -446,17 +443,15 @@ void DIALOG_PAD_PROPERTIES::OnEditLayerChanged( wxCommandEvent& aEvent [[maybe_u
     switch( m_previewPad->Padstack().Mode() )
     {
     default:
-    case PADSTACK::MODE::NORMAL:
-        m_editLayer = F_Cu;
-        break;
+    case PADSTACK::MODE::NORMAL: m_editLayer = F_Cu; break;
 
     case PADSTACK::MODE::FRONT_INNER_BACK:
         switch( m_cbEditLayer->GetSelection() )
         {
         default:
-        case 0: m_editLayer = F_Cu;                   break;
+        case 0: m_editLayer = F_Cu; break;
         case 1: m_editLayer = PADSTACK::INNER_LAYERS; break;
-        case 2: m_editLayer = B_Cu;                   break;
+        case 2: m_editLayer = B_Cu; break;
         }
         break;
 
@@ -501,7 +496,7 @@ void DIALOG_PAD_PROPERTIES::updateRoundRectCornerValues()
 void DIALOG_PAD_PROPERTIES::onCornerRadiusChange( wxCommandEvent& event [[maybe_unused]] )
 {
     if( m_previewPad->GetShape( m_editLayer ) != PAD_SHAPE::ROUNDRECT
-            && m_previewPad->GetShape( m_editLayer ) != PAD_SHAPE::CHAMFERED_RECT )
+        && m_previewPad->GetShape( m_editLayer ) != PAD_SHAPE::CHAMFERED_RECT )
     {
         return;
     }
@@ -568,8 +563,7 @@ void DIALOG_PAD_PROPERTIES::updateAllowedPadChamferCorners()
     {
         for( size_t ii : { 0, 1, 2, 3 } )
         {
-            bool disable = aCheckBoxes[( ii + 1 ) % 4]->IsChecked()
-                        || aCheckBoxes[( ii + 3 ) % 4]->IsChecked();
+            bool disable = aCheckBoxes[( ii + 1 ) % 4]->IsChecked() || aCheckBoxes[( ii + 3 ) % 4]->IsChecked();
 
             aCheckBoxes[ii]->Enable( !disable );
 
@@ -589,7 +583,7 @@ void DIALOG_PAD_PROPERTIES::updateAllowedPadChamferCorners()
 void DIALOG_PAD_PROPERTIES::onCornerSizePercentChange( wxCommandEvent& event )
 {
     if( m_previewPad->GetShape( m_editLayer ) != PAD_SHAPE::ROUNDRECT
-            && m_previewPad->GetShape( m_editLayer ) != PAD_SHAPE::CHAMFERED_RECT )
+        && m_previewPad->GetShape( m_editLayer ) != PAD_SHAPE::CHAMFERED_RECT )
     {
         return;
     }
@@ -668,7 +662,7 @@ void DIALOG_PAD_PROPERTIES::onCornerSizePercentChange( wxCommandEvent& event )
 
 void DIALOG_PAD_PROPERTIES::initValues()
 {
-    wxString    msg;
+    wxString msg;
 
     // Disable pad net name wxTextCtrl if the caller is the footprint editor
     // because nets are living only in the board managed by the board editor
@@ -700,18 +694,17 @@ void DIALOG_PAD_PROPERTIES::initValues()
             {
                 // flip pad (up/down) around its position
                 m_previewPad->Flip( m_previewPad->GetPosition(), FLIP_DIRECTION::TOP_BOTTOM );
-                relPos.y = - relPos.y;
+                relPos.y = -relPos.y;
             }
 
             m_previewPad->SetPosition( relPos );
             m_previewPad->SetOrientation( m_currentPad->GetFPRelativeOrientation() );
 
             // Display parent footprint info
-            msg.Printf( _("Footprint %s (%s), %s, rotated %g deg"),
-                         footprint->Reference().GetShownText( FOR_GUI ),
-                         footprint->Value().GetShownText( FOR_GUI ),
-                         footprint->IsFlipped() ? _( "back side (mirrored)" ) : _( "front side" ),
-                         footprint->GetOrientation().AsDegrees() );
+            msg.Printf( _( "Footprint %s (%s), %s, rotated %g deg" ), footprint->Reference().GetShownText( FOR_GUI ),
+                        footprint->Value().GetShownText( FOR_GUI ),
+                        footprint->IsFlipped() ? _( "back side (mirrored)" ) : _( "front side" ),
+                        footprint->GetOrientation().AsDegrees() );
 
             m_FlippedWarningSizer->Show( footprint->IsFlipped() );
             m_parentInfo->SetLabel( msg );
@@ -778,11 +771,10 @@ void DIALOG_PAD_PROPERTIES::initValues()
         {
         default:
         case ZONE_CONNECTION::INHERITED: m_ZoneConnectionChoice->SetSelection( 0 ); break;
-        case ZONE_CONNECTION::FULL:      m_ZoneConnectionChoice->SetSelection( 1 ); break;
-        case ZONE_CONNECTION::THERMAL:   m_ZoneConnectionChoice->SetSelection( 2 ); break;
-        case ZONE_CONNECTION::NONE:      m_ZoneConnectionChoice->SetSelection( 3 ); break;
+        case ZONE_CONNECTION::FULL: m_ZoneConnectionChoice->SetSelection( 1 ); break;
+        case ZONE_CONNECTION::THERMAL: m_ZoneConnectionChoice->SetSelection( 2 ); break;
+        case ZONE_CONNECTION::NONE: m_ZoneConnectionChoice->SetSelection( 3 ); break;
         }
-
     }
 
     m_pad_orientation.ChangeAngleValue( m_previewPad->GetOrientation() );
@@ -792,9 +784,9 @@ void DIALOG_PAD_PROPERTIES::initValues()
     m_cbPreferZoneConnection->SetValue( !m_previewPad->GetTeardropParams().m_TdOnPadsInZones );
     m_teardropMaxLenSetting.SetValue( m_previewPad->GetTeardropParams().m_TdMaxLen );
     m_teardropMaxHeightSetting.SetValue( m_previewPad->GetTeardropParams().m_TdMaxWidth );
-    m_spTeardropLenPercent->SetValue( m_previewPad->GetTeardropParams().m_BestLengthRatio *100 );
-    m_spTeardropSizePercent->SetValue( m_previewPad->GetTeardropParams().m_BestWidthRatio *100 );
-    m_spTeardropHDPercent->SetValue( m_previewPad->GetTeardropParams().m_WidthtoSizeFilterRatio*100 );
+    m_spTeardropLenPercent->SetValue( m_previewPad->GetTeardropParams().m_BestLengthRatio * 100 );
+    m_spTeardropSizePercent->SetValue( m_previewPad->GetTeardropParams().m_BestWidthRatio * 100 );
+    m_spTeardropHDPercent->SetValue( m_previewPad->GetTeardropParams().m_WidthtoSizeFilterRatio * 100 );
     m_curvedEdges->SetValue( m_previewPad->GetTeardropParams().m_CurvedEdges );
 
     if( m_previewPad->GetCustomShapeInZoneOpt() == CUSTOM_SHAPE_ZONE_MODE::CONVEXHULL )
@@ -813,25 +805,25 @@ void DIALOG_PAD_PROPERTIES::initValues()
     {
         switch( m_previewPad->GetAttribute() )
         {
-        case PAD_ATTRIB::PTH:             m_padType->SetSelection( PTH_DLG_TYPE );           break;
-        case PAD_ATTRIB::SMD:             m_padType->SetSelection( SMD_DLG_TYPE );           break;
-        case PAD_ATTRIB::CONN:            m_padType->SetSelection( CONN_DLG_TYPE );          break;
-        case PAD_ATTRIB::NPTH:            m_padType->SetSelection( NPTH_DLG_TYPE );          break;
-        case PAD_ATTRIB::NON_COMPONENT:   m_padType->SetSelection( NON_COMPONENT_DLG_TYPE ); break;
+        case PAD_ATTRIB::PTH: m_padType->SetSelection( PTH_DLG_TYPE ); break;
+        case PAD_ATTRIB::SMD: m_padType->SetSelection( SMD_DLG_TYPE ); break;
+        case PAD_ATTRIB::CONN: m_padType->SetSelection( CONN_DLG_TYPE ); break;
+        case PAD_ATTRIB::NPTH: m_padType->SetSelection( NPTH_DLG_TYPE ); break;
+        case PAD_ATTRIB::NON_COMPONENT: m_padType->SetSelection( NON_COMPONENT_DLG_TYPE ); break;
         }
     }
 
     switch( m_previewPad->GetProperty() )
     {
-    case PAD_PROP::NONE:             m_choiceFabProperty->SetSelection( 0 ); break;
-    case PAD_PROP::BGA:              m_choiceFabProperty->SetSelection( 1 ); break;
-    case PAD_PROP::FIDUCIAL_LOCAL:   m_choiceFabProperty->SetSelection( 2 ); break;
-    case PAD_PROP::FIDUCIAL_GLBL:    m_choiceFabProperty->SetSelection( 3 ); break;
-    case PAD_PROP::TESTPOINT:        m_choiceFabProperty->SetSelection( 4 ); break;
-    case PAD_PROP::HEATSINK:         m_choiceFabProperty->SetSelection( 5 ); break;
-    case PAD_PROP::MECHANICAL:       m_choiceFabProperty->SetSelection( 6 ); break;
-    case PAD_PROP::CASTELLATED:      m_choiceFabProperty->SetSelection( 7 ); break;
-    case PAD_PROP::PRESSFIT:         m_choiceFabProperty->SetSelection( 8 ); break;
+    case PAD_PROP::NONE: m_choiceFabProperty->SetSelection( 0 ); break;
+    case PAD_PROP::BGA: m_choiceFabProperty->SetSelection( 1 ); break;
+    case PAD_PROP::FIDUCIAL_LOCAL: m_choiceFabProperty->SetSelection( 2 ); break;
+    case PAD_PROP::FIDUCIAL_GLBL: m_choiceFabProperty->SetSelection( 3 ); break;
+    case PAD_PROP::TESTPOINT: m_choiceFabProperty->SetSelection( 4 ); break;
+    case PAD_PROP::HEATSINK: m_choiceFabProperty->SetSelection( 5 ); break;
+    case PAD_PROP::MECHANICAL: m_choiceFabProperty->SetSelection( 6 ); break;
+    case PAD_PROP::CASTELLATED: m_choiceFabProperty->SetSelection( 7 ); break;
+    case PAD_PROP::PRESSFIT: m_choiceFabProperty->SetSelection( 8 ); break;
     }
 
     // The hole shape choice lists Round, Oblong and Rectangular, in the pad shape choice's order
@@ -852,19 +844,18 @@ void DIALOG_PAD_PROPERTIES::initValues()
     m_backDrillChoice->SetSelection( topBackdrillSize ? ( bottomBackdrillSize ? 3 : 1 )
                                                       : ( bottomBackdrillSize ? 2 : 0 ) );
 
-    auto loadBackdrill =
-            [&]( const std::optional<int>& aSize, PCB_LAYER_ID aEndLayer, UNIT_BINDER& aSizeBinder,
-                 PCB_LAYER_BOX_SELECTOR* aLayerCtrl )
-            {
-                if( !aSize )
-                {
-                    aSizeBinder.SetValue( 0 );
-                    return;
-                }
+    auto loadBackdrill = [&]( const std::optional<int>& aSize, PCB_LAYER_ID aEndLayer, UNIT_BINDER& aSizeBinder,
+                              PCB_LAYER_BOX_SELECTOR* aLayerCtrl )
+    {
+        if( !aSize )
+        {
+            aSizeBinder.SetValue( 0 );
+            return;
+        }
 
-                aSizeBinder.SetValue( *aSize );
-                aLayerCtrl->SetLayerSelection( aEndLayer );
-            };
+        aSizeBinder.SetValue( *aSize );
+        aLayerCtrl->SetLayerSelection( aEndLayer );
+    };
 
     loadBackdrill( topBackdrillSize, padstack.GetBackdrillEndLayer( true ), m_backDrillTopSizeBinder,
                    m_backDrillTopLayer );
@@ -957,9 +948,9 @@ void DIALOG_PAD_PROPERTIES::initPadstackLayerValues()
     switch( m_previewPad->GetShape( m_editLayer ) )
     {
     default:
-    case PAD_SHAPE::CIRCLE:    m_PadShapeSelector->SetSelection( CHOICE_SHAPE_CIRCLE );    break;
-    case PAD_SHAPE::OVAL:      m_PadShapeSelector->SetSelection( CHOICE_SHAPE_OVAL );      break;
-    case PAD_SHAPE::RECTANGLE: m_PadShapeSelector->SetSelection( CHOICE_SHAPE_RECT );      break;
+    case PAD_SHAPE::CIRCLE: m_PadShapeSelector->SetSelection( CHOICE_SHAPE_CIRCLE ); break;
+    case PAD_SHAPE::OVAL: m_PadShapeSelector->SetSelection( CHOICE_SHAPE_OVAL ); break;
+    case PAD_SHAPE::RECTANGLE: m_PadShapeSelector->SetSelection( CHOICE_SHAPE_RECT ); break;
     case PAD_SHAPE::TRAPEZOID: m_PadShapeSelector->SetSelection( CHOICE_SHAPE_TRAPEZOID ); break;
     case PAD_SHAPE::ROUNDRECT: m_PadShapeSelector->SetSelection( CHOICE_SHAPE_ROUNDRECT ); break;
 
@@ -1015,19 +1006,11 @@ void DIALOG_PAD_PROPERTIES::afterPadstackModeChanged()
         m_cbPadstackMode->SetSelection( 1 );
         m_cbEditLayer->Enable();
 
-        std::vector choices = {
-            m_board->GetLayerName( F_Cu ),
-            _( "Inner Layers" ),
-            m_board->GetLayerName( B_Cu )
-        };
+        std::vector choices = { m_board->GetLayerName( F_Cu ), _( "Inner Layers" ), m_board->GetLayerName( B_Cu ) };
 
         m_cbEditLayer->Append( choices );
 
-        m_editLayerCtrlMap = {
-            { 0, F_Cu },
-            { 1, PADSTACK::INNER_LAYERS },
-            { 2, B_Cu }
-        };
+        m_editLayerCtrlMap = { { 0, F_Cu }, { 1, PADSTACK::INNER_LAYERS }, { 2, B_Cu } };
 
         if( m_editLayer != F_Cu && m_editLayer != B_Cu )
             m_editLayer = PADSTACK::INNER_LAYERS;
@@ -1098,13 +1081,9 @@ void DIALOG_PAD_PROPERTIES::onPadShapeSelection( bool aUpdateSpokeAngle )
     {
     case CHOICE_SHAPE_CIRCLE:
     case CHOICE_SHAPE_OVAL:
-    case CHOICE_SHAPE_RECT:
-        m_shapePropsBook->SetSelection( 0 );
-        break;
+    case CHOICE_SHAPE_RECT: m_shapePropsBook->SetSelection( 0 ); break;
 
-    case CHOICE_SHAPE_TRAPEZOID:
-        m_shapePropsBook->SetSelection( 1 );
-        break;
+    case CHOICE_SHAPE_TRAPEZOID: m_shapePropsBook->SetSelection( 1 ); break;
 
     case CHOICE_SHAPE_ROUNDRECT:
     {
@@ -1113,8 +1092,7 @@ void DIALOG_PAD_PROPERTIES::onPadShapeSelection( bool aUpdateSpokeAngle )
         // Reasonable defaults
         if( m_previewPad->GetRoundRectRadiusRatio( m_editLayer ) == 0.0 )
         {
-            const double ipcRadiusRatio =
-                    PAD_UTILS::GetDefaultIpcRoundingRatio( *m_previewPad, m_editLayer );
+            const double ipcRadiusRatio = PAD_UTILS::GetDefaultIpcRoundingRatio( *m_previewPad, m_editLayer );
             m_cornerRatio.ChangeDoubleValue( ipcRadiusRatio * 100 );
         }
 
@@ -1132,8 +1110,8 @@ void DIALOG_PAD_PROPERTIES::onPadShapeSelection( bool aUpdateSpokeAngle )
         m_chamferRatio.ChangeDoubleValue( m_previewPad->GetChamferRectRatio( m_editLayer ) * 100.0 );
 
         // A reasonable default is one corner chamfered (usual for some SMD pads).
-        if( !m_cbTopLeft->GetValue() && !m_cbTopRight->GetValue()
-                && !m_cbBottomLeft->GetValue() && !m_cbBottomRight->GetValue() )
+        if( !m_cbTopLeft->GetValue() && !m_cbTopRight->GetValue() && !m_cbBottomLeft->GetValue()
+            && !m_cbBottomRight->GetValue() )
         {
             m_cbTopLeft->SetValue( true );
             m_cbTopRight->SetValue( false );
@@ -1148,10 +1126,9 @@ void DIALOG_PAD_PROPERTIES::onPadShapeSelection( bool aUpdateSpokeAngle )
 
         // Reasonable defaults
         if( m_previewPad->GetRoundRectRadiusRatio( m_editLayer ) == 0.0
-                && m_previewPad->GetChamferRectRatio( m_editLayer ) == 0.0 )
+            && m_previewPad->GetChamferRectRatio( m_editLayer ) == 0.0 )
         {
-            const double ipcRadiusRatio =
-                    PAD_UTILS::GetDefaultIpcRoundingRatio( *m_previewPad, m_editLayer );
+            const double ipcRadiusRatio = PAD_UTILS::GetDefaultIpcRoundingRatio( *m_previewPad, m_editLayer );
             m_previewPad->SetRoundRectRadiusRatio( m_editLayer, ipcRadiusRatio );
             m_previewPad->SetChamferRectRatio( m_editLayer, 0.2 );
         }
@@ -1161,8 +1138,8 @@ void DIALOG_PAD_PROPERTIES::onPadShapeSelection( bool aUpdateSpokeAngle )
         m_mixedCornerRatio.ChangeDoubleValue( m_previewPad->GetRoundRectRadiusRatio( m_editLayer ) * 100.0 );
         break;
 
-    case CHOICE_SHAPE_CUSTOM_CIRC_ANCHOR:     // PAD_SHAPE::CUSTOM, circular anchor
-    case CHOICE_SHAPE_CUSTOM_RECT_ANCHOR:     // PAD_SHAPE::CUSTOM, rect anchor
+    case CHOICE_SHAPE_CUSTOM_CIRC_ANCHOR: // PAD_SHAPE::CUSTOM, circular anchor
+    case CHOICE_SHAPE_CUSTOM_RECT_ANCHOR: // PAD_SHAPE::CUSTOM, rect anchor
         m_shapePropsBook->SetSelection( 0 );
         break;
     }
@@ -1228,8 +1205,10 @@ void DIALOG_PAD_PROPERTIES::OnDrillShapeSelected( wxCommandEvent& event [[maybe_
 
         if( hasBackdrill || hasTopPost || hasBottomPost )
         {
-            if( wxMessageBox( _( "Switching to non-circular hole will disable backdrills and post-machining. Continue?" ),
-                              _( "Warning" ), wxOK | wxCANCEL | wxICON_WARNING, this ) != wxOK )
+            if( wxMessageBox(
+                        _( "Switching to non-circular hole will disable backdrills and post-machining. Continue?" ),
+                        _( "Warning" ), wxOK | wxCANCEL | wxICON_WARNING, this )
+                != wxOK )
             {
                 m_holeShapeCtrl->SetSelection( CHOICE_SHAPE_CIRCLE );
                 return;
@@ -1265,16 +1244,14 @@ void DIALOG_PAD_PROPERTIES::UpdateLayersDropdown()
     case PTH_DLG_TYPE:
         m_rbCopperLayersSel->Append( _( "All copper layers" ) );
         m_rbCopperLayersSel->Append( wxString::Format( _( "%s, %s and connected layers" ),
-                                                       m_board->GetLayerName( F_Cu ),
-                                                       m_board->GetLayerName( B_Cu ) ) );
+                                                       m_board->GetLayerName( F_Cu ), m_board->GetLayerName( B_Cu ) ) );
         m_rbCopperLayersSel->Append( _( "Connected layers only" ) );
         m_rbCopperLayersSel->Append( _( "None" ) );
         break;
 
     case NPTH_DLG_TYPE:
-        m_rbCopperLayersSel->Append( wxString::Format( _( "%s and %s" ),
-                                                       m_board->GetLayerName( F_Cu ),
-                                                       m_board->GetLayerName( B_Cu ) ) );
+        m_rbCopperLayersSel->Append(
+                wxString::Format( _( "%s and %s" ), m_board->GetLayerName( F_Cu ), m_board->GetLayerName( B_Cu ) ) );
         m_rbCopperLayersSel->Append( m_board->GetLayerName( F_Cu ) );
         m_rbCopperLayersSel->Append( m_board->GetLayerName( B_Cu ) );
         m_rbCopperLayersSel->Append( _( "None" ) );
@@ -1286,9 +1263,7 @@ void DIALOG_PAD_PROPERTIES::UpdateLayersDropdown()
         m_rbCopperLayersSel->Append( m_board->GetLayerName( B_Cu ) );
         break;
 
-    case APERTURE_DLG_TYPE:
-        m_rbCopperLayersSel->Append( _( "None" ) );
-        break;
+    case APERTURE_DLG_TYPE: m_rbCopperLayersSel->Append( _( "None" ) ); break;
     case NON_COMPONENT_DLG_TYPE:
         m_nonComponentLayers.clear();
 
@@ -1310,12 +1285,30 @@ void DIALOG_PAD_PROPERTIES::PadTypeSelected( wxCommandEvent& event [[maybe_unuse
 
     switch( m_padType->GetSelection() )
     {
-    case PTH_DLG_TYPE:            hasHole = true;  hasConnection = true;  break;
-    case SMD_DLG_TYPE:            hasHole = false; hasConnection = true;  break;
-    case CONN_DLG_TYPE:           hasHole = false; hasConnection = true;  break;
-    case NON_COMPONENT_DLG_TYPE:  hasHole = false; hasConnection = true;  break;
-    case NPTH_DLG_TYPE:           hasHole = true;  hasConnection = false; break;
-    case APERTURE_DLG_TYPE:       hasHole = false; hasConnection = false; break;
+    case PTH_DLG_TYPE:
+        hasHole = true;
+        hasConnection = true;
+        break;
+    case SMD_DLG_TYPE:
+        hasHole = false;
+        hasConnection = true;
+        break;
+    case CONN_DLG_TYPE:
+        hasHole = false;
+        hasConnection = true;
+        break;
+    case NON_COMPONENT_DLG_TYPE:
+        hasHole = false;
+        hasConnection = true;
+        break;
+    case NPTH_DLG_TYPE:
+        hasHole = true;
+        hasConnection = false;
+        break;
+    case APERTURE_DLG_TYPE:
+        hasHole = false;
+        hasConnection = false;
+        break;
     }
 
     // Pad type just changed, so the old pad's layer set is no longer meaningful.  Pass nullopt
@@ -1384,12 +1377,30 @@ void DIALOG_PAD_PROPERTIES::OnUpdateUI( wxUpdateUIEvent& event [[maybe_unused]] 
 
     switch( m_padType->GetSelection() )
     {
-    case PTH_DLG_TYPE:           /* PTH */           hasHole = true;  hasConnection = true;  break;
-    case SMD_DLG_TYPE:           /* SMD */           hasHole = false; hasConnection = true;  break;
-    case CONN_DLG_TYPE:          /* CONN */          hasHole = false; hasConnection = true;  break;
-    case NON_COMPONENT_DLG_TYPE: /* Non-component */ hasHole = false; hasConnection = true;  break;
-    case NPTH_DLG_TYPE:          /* NPTH */          hasHole = true;  hasConnection = false; break;
-    case APERTURE_DLG_TYPE:      /* Aperture */      hasHole = false; hasConnection = false; break;
+    case PTH_DLG_TYPE: /* PTH */
+        hasHole = true;
+        hasConnection = true;
+        break;
+    case SMD_DLG_TYPE: /* SMD */
+        hasHole = false;
+        hasConnection = true;
+        break;
+    case CONN_DLG_TYPE: /* CONN */
+        hasHole = false;
+        hasConnection = true;
+        break;
+    case NON_COMPONENT_DLG_TYPE: /* Non-component */
+        hasHole = false;
+        hasConnection = true;
+        break;
+    case NPTH_DLG_TYPE: /* NPTH */
+        hasHole = true;
+        hasConnection = false;
+        break;
+    case APERTURE_DLG_TYPE: /* Aperture */
+        hasHole = false;
+        hasConnection = false;
+        break;
     }
 
     // Enable/disable hole controls
@@ -1458,9 +1469,7 @@ void DIALOG_PAD_PROPERTIES::OnUpdateUI( wxUpdateUIEvent& event [[maybe_unused]] 
     case SMD_DLG_TYPE:
     case CONN_DLG_TYPE:
     case NON_COMPONENT_DLG_TYPE:
-    case APERTURE_DLG_TYPE:
-        m_stackupImagesBook->ChangeSelection( 3 );
-        break;
+    case APERTURE_DLG_TYPE: m_stackupImagesBook->ChangeSelection( 3 ); break;
     }
 
     m_legacyTeardropsWarning->Show( m_board->LegacyTeardrops() );
@@ -1480,8 +1489,8 @@ void DIALOG_PAD_PROPERTIES::OnUpdateUINonCopperWarning( wxUpdateUIEvent& event [
 }
 
 
-void DIALOG_PAD_PROPERTIES::updatePadLayersList( std::optional<LSET> layer_mask,
-                                                 bool remove_unconnected, bool keep_top_bottom )
+void DIALOG_PAD_PROPERTIES::updatePadLayersList( std::optional<LSET> layer_mask, bool remove_unconnected,
+                                                 bool keep_top_bottom )
 {
     UpdateLayersDropdown();
 
@@ -1547,8 +1556,7 @@ void DIALOG_PAD_PROPERTIES::updatePadLayersList( std::optional<LSET> layer_mask,
 
         if( it != m_nonComponentLayers.end() )
         {
-            m_rbCopperLayersSel->SetSelection(
-                    static_cast<int>( std::distance( m_nonComponentLayers.begin(), it ) ) );
+            m_rbCopperLayersSel->SetSelection( static_cast<int>( std::distance( m_nonComponentLayers.begin(), it ) ) );
         }
         else
         {
@@ -1649,28 +1657,27 @@ bool DIALOG_PAD_PROPERTIES::padValuesOK()
     wxArrayString warning_msgs;
 
     PAD_UTILS::CheckPad( *m_previewPad, *m_parentFrame, true,
-            [&]( const PAD_UTILS::PAD_CHECK_RESULT& aResult )
-            {
-                int drcCode = ConvertPadCheckToDrcCode( aResult.code );
+                         [&]( const PAD_UTILS::PAD_CHECK_RESULT& aResult )
+                         {
+                             int drcCode = ConvertPadCheckToDrcCode( aResult.code );
 
-                if( drcCode == DRCE_PADSTACK_INVALID )
-                {
-                    error_msgs.Add( wxString::Format( wxT( "Error: %s" ), aResult.message ) );
-                }
-                else if( drcCode == DRCE_PADSTACK )
-                {
-                    warning_msgs.Add( wxString::Format( wxT( "Warning: %s" ), aResult.message ) );
-                }
-                else if( drcCode == DRCE_PAD_TH_WITH_NO_HOLE )
-                {
-                    error_msgs.Add( _( "Error: Through hole pad has no hole." ) );
-                }
-            } );
+                             if( drcCode == DRCE_PADSTACK_INVALID )
+                             {
+                                 error_msgs.Add( wxString::Format( wxT( "Error: %s" ), aResult.message ) );
+                             }
+                             else if( drcCode == DRCE_PADSTACK )
+                             {
+                                 warning_msgs.Add( wxString::Format( wxT( "Warning: %s" ), aResult.message ) );
+                             }
+                             else if( drcCode == DRCE_PAD_TH_WITH_NO_HOLE )
+                             {
+                                 error_msgs.Add( _( "Error: Through hole pad has no hole." ) );
+                             }
+                         } );
 
     if( error_msgs.GetCount() || warning_msgs.GetCount() )
     {
-        wxString title = error_msgs.GetCount() ? _( "Pad Properties Errors" )
-                                               : _( "Pad Properties Warnings" );
+        wxString         title = error_msgs.GetCount() ? _( "Pad Properties Errors" ) : _( "Pad Properties Warnings" );
         HTML_MESSAGE_BOX dlg( this, title );
 
         wxArrayString msgs = error_msgs;
@@ -1698,21 +1705,17 @@ void DIALOG_PAD_PROPERTIES::redraw()
 
     m_padPreviewGAL->StopDrawing();
 
-    // The layer used to place primitive items selected when editing custom pad shapes
-    // we use here a layer never used in a pad:
-    #define SELECTED_ITEMS_LAYER Dwgs_User
+// The layer used to place primitive items selected when editing custom pad shapes
+// we use here a layer never used in a pad:
+#define SELECTED_ITEMS_LAYER Dwgs_User
 
     view->ClearTopLayers();
     view->SetTopLayer( SELECTED_ITEMS_LAYER );
     view->SetTopLayer( m_editLayer );
     settings->SetLayerColor( SELECTED_ITEMS_LAYER, m_selectedColor );
 
-    static const std::vector<int> topLayers = {
-        LAYER_PAD_PLATEDHOLES,
-        LAYER_PAD_HOLEWALLS,
-        LAYER_NON_PLATEDHOLES,
-        LAYER_PAD_NETNAMES
-    };
+    static const std::vector<int> topLayers = { LAYER_PAD_PLATEDHOLES, LAYER_PAD_HOLEWALLS, LAYER_NON_PLATEDHOLES,
+                                                LAYER_PAD_NETNAMES };
 
     for( int layer : topLayers )
         view->SetTopLayer( layer );
@@ -1745,9 +1748,9 @@ void DIALOG_PAD_PROPERTIES::redraw()
         if( maxYExtent > INT_MAX / 4 )
             maxYExtent = INT_MAX / 4;
 
-        BOX2D viewBox( m_previewPad->GetPosition(), {0, 0} );
-        BOX2D canvasBox( m_previewPad->GetPosition(), {0, 0} );
-        viewBox.Inflate( maxXExtent * 1.4, maxYExtent * 1.4 );  // add a margin
+        BOX2D viewBox( m_previewPad->GetPosition(), { 0, 0 } );
+        BOX2D canvasBox( m_previewPad->GetPosition(), { 0, 0 } );
+        viewBox.Inflate( maxXExtent * 1.4, maxYExtent * 1.4 ); // add a margin
         canvasBox.Inflate( maxXExtent * 2.0, maxYExtent * 2.0 );
 
         view->SetBoundary( canvasBox );
@@ -1872,15 +1875,15 @@ PAD_PROP DIALOG_PAD_PROPERTIES::getSelectedProperty()
 
     switch( m_choiceFabProperty->GetSelection() )
     {
-    case 0:  prop = PAD_PROP::NONE;           break;
-    case 1:  prop = PAD_PROP::BGA;            break;
-    case 2:  prop = PAD_PROP::FIDUCIAL_LOCAL; break;
-    case 3:  prop = PAD_PROP::FIDUCIAL_GLBL;  break;
-    case 4:  prop = PAD_PROP::TESTPOINT;      break;
-    case 5:  prop = PAD_PROP::HEATSINK;       break;
-    case 6:  prop = PAD_PROP::MECHANICAL;     break;
-    case 7:  prop = PAD_PROP::CASTELLATED;    break;
-    case 8:  prop = PAD_PROP::PRESSFIT;       break;
+    case 0: prop = PAD_PROP::NONE; break;
+    case 1: prop = PAD_PROP::BGA; break;
+    case 2: prop = PAD_PROP::FIDUCIAL_LOCAL; break;
+    case 3: prop = PAD_PROP::FIDUCIAL_GLBL; break;
+    case 4: prop = PAD_PROP::TESTPOINT; break;
+    case 5: prop = PAD_PROP::HEATSINK; break;
+    case 6: prop = PAD_PROP::MECHANICAL; break;
+    case 7: prop = PAD_PROP::CASTELLATED; break;
+    case 8: prop = PAD_PROP::PRESSFIT; break;
     }
 
     return prop;
@@ -1945,7 +1948,7 @@ void DIALOG_PAD_PROPERTIES::updateHoleControls()
 void DIALOG_PAD_PROPERTIES::updatePadSizeControls()
 {
     if( m_PadShapeSelector->GetSelection() == CHOICE_SHAPE_CIRCLE
-            || m_PadShapeSelector->GetSelection() == CHOICE_SHAPE_CUSTOM_CIRC_ANCHOR )
+        || m_PadShapeSelector->GetSelection() == CHOICE_SHAPE_CUSTOM_CIRC_ANCHOR )
     {
         m_sizeXLabel->SetLabel( _( "Diameter:" ) );
         m_sizeY.Show( false );
@@ -1973,27 +1976,26 @@ void DIALOG_PAD_PROPERTIES::updatePadSizeControls()
 
 bool DIALOG_PAD_PROPERTIES::transferDataToPad( PAD* aPad )
 {
-    std::map<PCB_LAYER_ID, PCB_LAYER_ID> newLayerMap;   // Map of new-layerss to init-from-layers
+    std::map<PCB_LAYER_ID, PCB_LAYER_ID> newLayerMap; // Map of new-layerss to init-from-layers
 
-    auto setMode =
-            [&]( PADSTACK::MODE mode )
-            {
-                PADSTACK oldStack = aPad->Padstack();
+    auto setMode = [&]( PADSTACK::MODE mode )
+    {
+        PADSTACK oldStack = aPad->Padstack();
 
-                aPad->Padstack().SetMode( mode );
+        aPad->Padstack().SetMode( mode );
 
-                aPad->Padstack().ForEachUniqueLayer(
-                        [&]( PCB_LAYER_ID layer )
-                        {
-                            if( !oldStack.HasExplicitDefinitionForLayer( layer ) )
-                            {
-                                if( IsInnerCopperLayer( layer ) && layer != PADSTACK::INNER_LAYERS )
-                                    newLayerMap[layer] = PADSTACK::INNER_LAYERS;
-                                else
-                                    newLayerMap[layer] = F_Cu;
-                            }
-                        } );
-            };
+        aPad->Padstack().ForEachUniqueLayer(
+                [&]( PCB_LAYER_ID layer )
+                {
+                    if( !oldStack.HasExplicitDefinitionForLayer( layer ) )
+                    {
+                        if( IsInnerCopperLayer( layer ) && layer != PADSTACK::INNER_LAYERS )
+                            newLayerMap[layer] = PADSTACK::INNER_LAYERS;
+                        else
+                            newLayerMap[layer] = F_Cu;
+                    }
+                } );
+    };
 
     if( !Validate() )
         return false;
@@ -2010,9 +2012,9 @@ bool DIALOG_PAD_PROPERTIES::transferDataToPad( PAD* aPad )
     switch( m_cbPadstackMode->GetSelection() )
     {
     default:
-    case 0: setMode( PADSTACK::MODE::NORMAL );           break;
+    case 0: setMode( PADSTACK::MODE::NORMAL ); break;
     case 1: setMode( PADSTACK::MODE::FRONT_INNER_BACK ); break;
-    case 2: setMode( PADSTACK::MODE::CUSTOM );           break;
+    case 2: setMode( PADSTACK::MODE::CUSTOM ); break;
     }
 
     aPad->SetAttribute( code_type[m_padType->GetSelection()] );
@@ -2071,9 +2073,9 @@ bool DIALOG_PAD_PROPERTIES::transferDataToPad( PAD* aPad )
                 {
                 default:
                 case 0: aPad->SetLocalZoneConnection( layer, ZONE_CONNECTION::INHERITED ); break;
-                case 1: aPad->SetLocalZoneConnection( layer, ZONE_CONNECTION::FULL );      break;
-                case 2: aPad->SetLocalZoneConnection( layer, ZONE_CONNECTION::THERMAL );   break;
-                case 3: aPad->SetLocalZoneConnection( layer, ZONE_CONNECTION::NONE );      break;
+                case 1: aPad->SetLocalZoneConnection( layer, ZONE_CONNECTION::FULL ); break;
+                case 2: aPad->SetLocalZoneConnection( layer, ZONE_CONNECTION::THERMAL ); break;
+                case 3: aPad->SetLocalZoneConnection( layer, ZONE_CONNECTION::NONE ); break;
                 }
             } );
 
@@ -2110,7 +2112,7 @@ bool DIALOG_PAD_PROPERTIES::transferDataToPad( PAD* aPad )
 
     // For a trapezoid, test delta value (be sure delta is not too large for pad size)
     // remember DeltaSize.x is the Y size variation
-    bool   error    = false;
+    bool     error = false;
     VECTOR2I delta( 0, 0 );
 
     if( aPad->GetShape( m_editLayer ) == PAD_SHAPE::TRAPEZOID )
@@ -2148,10 +2150,10 @@ bool DIALOG_PAD_PROPERTIES::transferDataToPad( PAD* aPad )
 
     switch( m_simElectricalTypeCtrl->GetSelection() )
     {
-    case 0:  aPad->SetSimElectricalType( PAD_SIM_ELECTRICAL_TYPE::NONE );   break;
-    case 1:  aPad->SetSimElectricalType( PAD_SIM_ELECTRICAL_TYPE::SOURCE ); break;
-    case 2:  aPad->SetSimElectricalType( PAD_SIM_ELECTRICAL_TYPE::SINK );   break;
-    default: aPad->SetSimElectricalType( PAD_SIM_ELECTRICAL_TYPE::NONE );   break;
+    case 0: aPad->SetSimElectricalType( PAD_SIM_ELECTRICAL_TYPE::NONE ); break;
+    case 1: aPad->SetSimElectricalType( PAD_SIM_ELECTRICAL_TYPE::SOURCE ); break;
+    case 2: aPad->SetSimElectricalType( PAD_SIM_ELECTRICAL_TYPE::SINK ); break;
+    default: aPad->SetSimElectricalType( PAD_SIM_ELECTRICAL_TYPE::NONE ); break;
     }
 
     aPad->SetDelta( m_editLayer, delta );
@@ -2229,8 +2231,7 @@ bool DIALOG_PAD_PROPERTIES::transferDataToPad( PAD* aPad )
     case PAD_ATTRIB::PTH:
     case PAD_ATTRIB::CONN:
     case PAD_ATTRIB::SMD:
-    case PAD_ATTRIB::NON_COMPONENT:
-        break;
+    case PAD_ATTRIB::NON_COMPONENT: break;
 
     case PAD_ATTRIB::NPTH:
         // Mechanical purpose only:
@@ -2239,9 +2240,7 @@ bool DIALOG_PAD_PROPERTIES::transferDataToPad( PAD* aPad )
         aPad->SetNetCode( NETINFO_LIST::UNCONNECTED );
         break;
 
-    default:
-        wxFAIL_MSG( wxT( "DIALOG_PAD_PROPERTIES::transferDataToPad: unknown pad type" ) );
-        break;
+    default: wxFAIL_MSG( wxT( "DIALOG_PAD_PROPERTIES::transferDataToPad: unknown pad type" ) ); break;
     }
 
     if( aPad->GetShape( m_editLayer ) == PAD_SHAPE::ROUNDRECT )
@@ -2255,7 +2254,7 @@ bool DIALOG_PAD_PROPERTIES::transferDataToPad( PAD* aPad )
             aPad->SetChamferRectRatio( m_editLayer, m_mixedChamferRatio.GetDoubleValue() / 100.0 );
             aPad->SetRoundRectRadiusRatio( m_editLayer, m_mixedCornerRatio.GetDoubleValue() / 100.0 );
         }
-        else    // Choice is CHOICE_SHAPE_CHAMFERED_RECT, no rounded corner
+        else // Choice is CHOICE_SHAPE_CHAMFERED_RECT, no rounded corner
         {
             aPad->SetChamferRectRatio( m_editLayer, m_chamferRatio.GetDoubleValue() / 100.0 );
             aPad->SetRoundRectRadiusRatio( m_editLayer, 0 );
@@ -2302,9 +2301,9 @@ bool DIALOG_PAD_PROPERTIES::transferDataToPad( PAD* aPad )
         switch( copperLayersChoice )
         {
         case 0: padLayerMask.set( F_Cu ).set( B_Cu ); break;
-        case 1: padLayerMask.set( F_Cu );             break;
-        case 2: padLayerMask.set( B_Cu );             break;
-        default:                                      break;
+        case 1: padLayerMask.set( F_Cu ); break;
+        case 2: padLayerMask.set( B_Cu ); break;
+        default: break;
         }
 
         break;
@@ -2414,8 +2413,8 @@ bool DIALOG_PAD_PROPERTIES::transferDataToPad( PAD* aPad )
 
         switch( m_topPostMachining->GetSelection() )
         {
-        case 1:  frontPostMachining.mode = PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK;       break;
-        case 2:  frontPostMachining.mode = PAD_DRILL_POST_MACHINING_MODE::COUNTERBORE;       break;
+        case 1: frontPostMachining.mode = PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK; break;
+        case 2: frontPostMachining.mode = PAD_DRILL_POST_MACHINING_MODE::COUNTERBORE; break;
         default: frontPostMachining.mode = PAD_DRILL_POST_MACHINING_MODE::NOT_POST_MACHINED; break;
         }
 
@@ -2433,8 +2432,8 @@ bool DIALOG_PAD_PROPERTIES::transferDataToPad( PAD* aPad )
 
         switch( m_bottomPostMachining->GetSelection() )
         {
-        case 1:  backPostMachining.mode = PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK;       break;
-        case 2:  backPostMachining.mode = PAD_DRILL_POST_MACHINING_MODE::COUNTERBORE;       break;
+        case 1: backPostMachining.mode = PAD_DRILL_POST_MACHINING_MODE::COUNTERSINK; break;
+        case 2: backPostMachining.mode = PAD_DRILL_POST_MACHINING_MODE::COUNTERBORE; break;
         default: backPostMachining.mode = PAD_DRILL_POST_MACHINING_MODE::NOT_POST_MACHINED; break;
         }
 
@@ -2532,7 +2531,7 @@ void DIALOG_PAD_PROPERTIES::onTopPostMachining( wxCommandEvent& event [[maybe_un
         m_topPostMachineSize2Binder.SetUnits( EDA_UNITS::DEGREES );
 
         if( m_topPostMachineSize2Binder.IsIndeterminate() || m_topPostMachineSize2Binder.GetDoubleValue() == 0 )
-             m_topPostMachineSize2Binder.SetDoubleValue( 82.0 );
+            m_topPostMachineSize2Binder.SetDoubleValue( 82.0 );
     }
     else if( selection == 2 ) // Counterbore
     {
@@ -2561,7 +2560,7 @@ void DIALOG_PAD_PROPERTIES::onBottomPostMachining( wxCommandEvent& event [[maybe
         m_bottomPostMachineSize2Binder.SetUnits( EDA_UNITS::DEGREES );
 
         if( m_bottomPostMachineSize2Binder.IsIndeterminate() || m_bottomPostMachineSize2Binder.GetDoubleValue() == 0 )
-             m_bottomPostMachineSize2Binder.SetDoubleValue( 82.0 );
+            m_bottomPostMachineSize2Binder.SetDoubleValue( 82.0 );
     }
     else if( selection == 2 ) // Counterbore
     {

@@ -24,26 +24,26 @@
 #include <core/json_serializers.h>
 
 
-#define PARSE_VALUE( name )                                                                        \
-    if( j.find( #name ) != j.end() )                                                               \
+#define PARSE_VALUE( name )                                                                                            \
+    if( j.find( #name ) != j.end() )                                                                                   \
     j.at( #name ).get_to( d.name )
 
-#define PARSE_TO_DOUBLE( name, def )                                                               \
-    if( j.find( #name ) == j.end() )                                                               \
-    {                                                                                              \
-        d.name = def;                                                                              \
-    }                                                                                              \
-    else if( j.at( #name ).is_string() )                                                           \
-    {                                                                                              \
-        wxString str = j.at( #name ).get<wxString>();                                              \
-                                                                                                   \
-        double out = 0;                                                                            \
-        str.ToCDouble( &out );                                                                     \
-        d.name = out;                                                                              \
-    }                                                                                              \
-    else if( j.at( #name ).is_number() )                                                           \
-    {                                                                                              \
-        d.name = j.at( #name ).get<double>();                                                      \
+#define PARSE_TO_DOUBLE( name, def )                                                                                   \
+    if( j.find( #name ) == j.end() )                                                                                   \
+    {                                                                                                                  \
+        d.name = def;                                                                                                  \
+    }                                                                                                                  \
+    else if( j.at( #name ).is_string() )                                                                               \
+    {                                                                                                                  \
+        wxString str = j.at( #name ).get<wxString>();                                                                  \
+                                                                                                                       \
+        double out = 0;                                                                                                \
+        str.ToCDouble( &out );                                                                                         \
+        d.name = out;                                                                                                  \
+    }                                                                                                                  \
+    else if( j.at( #name ).is_number() )                                                                               \
+    {                                                                                                                  \
+        d.name = j.at( #name ).get<double>();                                                                          \
     }
 
 

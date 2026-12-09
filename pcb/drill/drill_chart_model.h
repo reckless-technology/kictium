@@ -60,7 +60,7 @@ struct DRILL_CHART_GROUP
     DRILL_OP_KIND  m_Kind = DRILL_OP_KIND::PRIMARY_DRILL;
     HOLE_ATTRIBUTE m_Attribute = HOLE_ATTRIBUTE::HOLE_UNKNOWN;
 
-    std::optional<int>      m_StubLength;
+    std::optional<int> m_StubLength;
 
     bool m_Filled = false;
     bool m_Capped = false;
@@ -123,11 +123,10 @@ public:
 
     void Build( const BOARD& aBoard, const std::vector<DRILL_SPAN>& aSpans );
 
-    void Build( const BOARD& aBoard, const std::vector<DRILL_SPAN>& aSpans,
-                const DRILL_CHART_ROW_SPEC& aSpec );
+    void Build( const BOARD& aBoard, const std::vector<DRILL_SPAN>& aSpans, const DRILL_CHART_ROW_SPEC& aSpec );
 
     const std::vector<DRILL_CHART_GROUP>& Groups() const { return m_groups; }
-    const DRILL_CHART_TOTALS& Totals() const { return m_totals; }
+    const DRILL_CHART_TOTALS&             Totals() const { return m_totals; }
 
 private:
     const DRILL_SYMBOL_PROFILE& m_profile;

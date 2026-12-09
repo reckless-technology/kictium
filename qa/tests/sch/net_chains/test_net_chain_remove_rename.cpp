@@ -32,7 +32,10 @@
 
 struct NETCHAIN_RENAME_FIXTURE
 {
-    NETCHAIN_RENAME_FIXTURE() : m_settingsManager() {}
+    NETCHAIN_RENAME_FIXTURE() :
+            m_settingsManager()
+    {
+    }
 
     SETTINGS_MANAGER           m_settingsManager;
     std::unique_ptr<SCHEMATIC> m_schematic;
@@ -61,12 +64,11 @@ BOOST_FIXTURE_TEST_CASE( NetChain_RemoveRenameRoundTrip, NETCHAIN_RENAME_FIXTURE
     std::map<wxString, wxString>       classes;
     std::map<wxString, KIGFX::COLOR4D> colors;
     classes[wxT( "FIRST" )] = wxT( "DDR_DATA" );
-    colors[wxT( "FIRST" )]  = KIGFX::COLOR4D( 0.1, 0.2, 0.3, 1.0 );
+    colors[wxT( "FIRST" )] = KIGFX::COLOR4D( 0.1, 0.2, 0.3, 1.0 );
     graph->SetNetChainNetClassOverrides( classes );
     graph->SetNetChainColorOverrides( colors );
 
-    SCH_NETCHAIN* committed =
-            graph->CreateNetChainFromPotential( potentials.front().get(), wxT( "FIRST" ) );
+    SCH_NETCHAIN* committed = graph->CreateNetChainFromPotential( potentials.front().get(), wxT( "FIRST" ) );
 
     BOOST_REQUIRE( committed );
     BOOST_CHECK_EQUAL( committed->GetName(), wxT( "FIRST" ) );
@@ -76,10 +78,10 @@ BOOST_FIXTURE_TEST_CASE( NetChain_RemoveRenameRoundTrip, NETCHAIN_RENAME_FIXTURE
     // chain so the values match whatever pins the fixture's potential picked.
     // This exercises the same restore path RebuildNetChains() takes after a
     // file reload, and stays valid if the fixture is edited.
-    const wxString liveRefA  = committed->GetTerminalRefDes( 0 );
-    const wxString livePinA  = committed->GetTerminalPinNum( 0 );
-    const wxString liveRefB  = committed->GetTerminalRefDes( 1 );
-    const wxString livePinB  = committed->GetTerminalPinNum( 1 );
+    const wxString liveRefA = committed->GetTerminalRefDes( 0 );
+    const wxString livePinA = committed->GetTerminalPinNum( 0 );
+    const wxString liveRefB = committed->GetTerminalRefDes( 1 );
+    const wxString livePinB = committed->GetTerminalPinNum( 1 );
     const KIID     livePinUA = committed->GetTerminalPinA();
     const KIID     livePinUB = committed->GetTerminalPinB();
 
@@ -91,12 +93,10 @@ BOOST_FIXTURE_TEST_CASE( NetChain_RemoveRenameRoundTrip, NETCHAIN_RENAME_FIXTURE
     graph->SetNetChainTerminalRefOverrides( termRefs );
 
 
-
     // Promote a second one so we have something to collide with.
     if( potentials.size() > 1 )
     {
-        SCH_NETCHAIN* second = graph->CreateNetChainFromPotential( potentials[1].get(),
-                                                                   wxT( "SECOND" ) );
+        SCH_NETCHAIN* second = graph->CreateNetChainFromPotential( potentials[1].get(), wxT( "SECOND" ) );
         BOOST_REQUIRE( second );
 
         // Renaming FIRST -> SECOND should fail (collision).
@@ -145,7 +145,7 @@ BOOST_FIXTURE_TEST_CASE( NetChain_RemoveRenameRoundTrip, NETCHAIN_RENAME_FIXTURE
 
     {
         const auto& chains = graph->GetCommittedNetChains();
-        bool        sawFirst   = false;
+        bool        sawFirst = false;
         bool        sawRenamed = false;
 
         for( const std::unique_ptr<SCH_NETCHAIN>& s : chains )
@@ -173,7 +173,7 @@ BOOST_FIXTURE_TEST_CASE( NetChain_RemoveRenameRoundTrip, NETCHAIN_RENAME_FIXTURE
 
     {
         const auto& netChains = graph->GetCommittedNetChains();
-        bool        found   = false;
+        bool        found = false;
 
         for( const std::unique_ptr<SCH_NETCHAIN>& s : netChains )
         {

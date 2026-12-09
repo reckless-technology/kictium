@@ -40,9 +40,9 @@ public:
     WRL2COORDS( WRL2NODE* aParent );
     virtual ~WRL2COORDS();
 
-    bool Read( WRLPROC& proc, WRL2BASE* aTopNode ) override;
-    bool AddRefNode( WRL2NODE* aNode ) override;
-    bool AddChildNode( WRL2NODE* aNode ) override;
+    bool    Read( WRLPROC& proc, WRL2BASE* aTopNode ) override;
+    bool    AddRefNode( WRL2NODE* aNode ) override;
+    bool    AddChildNode( WRL2NODE* aNode ) override;
     SGNODE* TranslateToSG( SGNODE* aParent ) override;
 
     void GetCoords( WRLVEC3F*& aCoordList, size_t& aListSize );
@@ -50,7 +50,7 @@ public:
     bool isDangling( void ) override;
 
 private:
-    std::vector< WRLVEC3F > points;
+    std::vector<WRLVEC3F> points;
 };
 
-#endif  // VRML2_COORDS_H
+#endif // VRML2_COORDS_H

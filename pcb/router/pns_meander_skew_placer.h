@@ -25,7 +25,8 @@
 #include "pns_meander_placer.h"
 #include "pns_diff_pair.h"
 
-namespace PNS {
+namespace PNS
+{
 
 class ROUTER;
 class SHOVE;
@@ -87,6 +88,6 @@ private:
     int64_t       m_padToDieDelayN;
 };
 
-}
+} // namespace PNS
 
-#endif    // __PNS_MEANDER_SKEW_PLACER_H
+#endif // __PNS_MEANDER_SKEW_PLACER_H

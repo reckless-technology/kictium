@@ -52,8 +52,7 @@ enum class SYMBOL_NAME_FILTER
 class SYMBOL_BUFFER
 {
 public:
-    SYMBOL_BUFFER( std::unique_ptr<LIB_SYMBOL> aSymbol = nullptr,
-                   std::unique_ptr<SCH_SCREEN> aScreen = nullptr );
+    SYMBOL_BUFFER( std::unique_ptr<LIB_SYMBOL> aSymbol = nullptr, std::unique_ptr<SCH_SCREEN> aScreen = nullptr );
     ~SYMBOL_BUFFER();
 
     LIB_SYMBOL& GetSymbol() const { return *m_symbol; }
@@ -79,7 +78,8 @@ public:
     LIB_BUFFER( const wxString& aLibrary ) :
             m_libName( aLibrary ),
             m_hash( 1 )
-    {}
+    {
+    }
 
     bool IsModified() const
     {
@@ -165,8 +165,7 @@ public:
 
     /// Save stored modifications using a plugin. aBuffer decides whether the changes
     /// should be cached or stored directly to the disk (for #SCH_IO_KICAD_LEGACY).
-    bool SaveBuffer( SYMBOL_BUFFER& aSymbolBuf, const wxString& aFileName, SCH_IO* aPlugin,
-                     bool aBuffer );
+    bool SaveBuffer( SYMBOL_BUFFER& aSymbolBuf, const wxString& aFileName, SCH_IO* aPlugin, bool aBuffer );
 
     /// Return a symbol buffer with #LIB_SYMBOL holding a symbolic alias.
     std::shared_ptr<SYMBOL_BUFFER> GetBuffer( const wxString& aAlias ) const;
@@ -189,8 +188,7 @@ public:
      * @param aSymbolNames is a reference to a list to populate with root symbol names.
      * @param aFilter is the symbol derivation type.
      */
-    void GetSymbolNames( wxArrayString&     aSymbolNames,
-                         SYMBOL_NAME_FILTER aFilter = SYMBOL_NAME_FILTER::ALL );
+    void GetSymbolNames( wxArrayString& aSymbolNames, SYMBOL_NAME_FILTER aFilter = SYMBOL_NAME_FILTER::ALL );
 
     /**
      * Fetch all of the symbols derived from a \a aSymbolName into \a aList.
@@ -220,9 +218,9 @@ private:
 
 private:
     std::deque<std::shared_ptr<SYMBOL_BUFFER>> m_symbols;
-    std::deque<std::shared_ptr<SYMBOL_BUFFER>> m_added;     ///< Buffer for added synbols until lib is saved
-    std::deque<std::shared_ptr<SYMBOL_BUFFER>> m_deleted;   ///< Buffer for deleted symbols until lib is saved
-    const wxString                             m_libName;   ///< Buffered library name
+    std::deque<std::shared_ptr<SYMBOL_BUFFER>> m_added;   ///< Buffer for added synbols until lib is saved
+    std::deque<std::shared_ptr<SYMBOL_BUFFER>> m_deleted; ///< Buffer for deleted symbols until lib is saved
+    const wxString                             m_libName; ///< Buffered library name
     int                                        m_hash;
 };
 
@@ -291,8 +289,7 @@ public:
      *
      * The old library buffer will be deleted and a new one created with the new name.
      */
-    bool UpdateSymbolAfterRename( LIB_SYMBOL* aSymbol, const wxString& aOldSymbolName,
-                                  const wxString& aLibrary );
+    bool UpdateSymbolAfterRename( LIB_SYMBOL* aSymbol, const wxString& aOldSymbolName, const wxString& aLibrary );
 
     /**
      * Update the library buffer with a new version of the library.
@@ -396,7 +393,7 @@ public:
      */
     bool SaveLibrary( const wxString& aLibrary, const wxString& aFileName,
                       SCH_IO_MGR::SCH_FILE_T aFileType = SCH_IO_MGR::SCH_FILE_T::SCH_LEGACY,
-                      bool aReplacesOwnFile = false );
+                      bool                   aReplacesOwnFile = false );
 
     /**
      * Revert unsaved changes for a symbol and clear its modified flag.
@@ -468,8 +465,8 @@ protected:
     LIB_BUFFER& getLibraryBuffer( const wxString& aLibrary );
 
 protected:
-    std::map<wxString, LIB_BUFFER> m_libs;       ///< The library buffers
-    SCH_BASE_FRAME&                m_frame;      ///< Parent frame
+    std::map<wxString, LIB_BUFFER> m_libs;  ///< The library buffers
+    SCH_BASE_FRAME&                m_frame; ///< Parent frame
     LIB_LOGGER*                    m_logger;
 };
 

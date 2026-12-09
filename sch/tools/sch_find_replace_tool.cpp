@@ -47,54 +47,50 @@ int SCH_FIND_REPLACE_TOOL::UpdateFind( const TOOL_EVENT& aEvent )
     if( m_frame->GetFrameType() == FRAME_SCH )
         sheetPath = &static_cast<SCH_EDIT_FRAME*>( m_frame )->GetCurrentSheet();
 
-    auto visit =
-            [&]( EDA_ITEM* aItem, SCH_SHEET_PATH* aSheet )
-            {
-                // We may get triggered when the dialog is not opened due to binding
-                // SelectedItemsModified we also get triggered when the find dialog is
-                // closed....so we need to double check the dialog is open.
-                if( m_frame->GetFindReplaceDialog() != nullptr
-                        && !data.findString.IsEmpty()
-                        && aItem->Matches( data, aSheet )
-                        && ( !selectedOnly || aItem->IsSelected() ) )
-                {
-                    aItem->SetForceVisible( true );
-                    m_selectionTool->BrightenItem( aItem );
-                    m_foundItemHighlighted = true;
-                }
-                else if( aItem->HasFlag( BRIGHTENED ) || aItem->IsForceVisible() )
-                {
-                    aItem->SetForceVisible( false );
-                    m_selectionTool->UnbrightenItem( aItem );
-                }
-            };
+    auto visit = [&]( EDA_ITEM* aItem, SCH_SHEET_PATH* aSheet )
+    {
+        // We may get triggered when the dialog is not opened due to binding
+        // SelectedItemsModified we also get triggered when the find dialog is
+        // closed....so we need to double check the dialog is open.
+        if( m_frame->GetFindReplaceDialog() != nullptr && !data.findString.IsEmpty() && aItem->Matches( data, aSheet )
+            && ( !selectedOnly || aItem->IsSelected() ) )
+        {
+            aItem->SetForceVisible( true );
+            m_selectionTool->BrightenItem( aItem );
+            m_foundItemHighlighted = true;
+        }
+        else if( aItem->HasFlag( BRIGHTENED ) || aItem->IsForceVisible() )
+        {
+            aItem->SetForceVisible( false );
+            m_selectionTool->UnbrightenItem( aItem );
+        }
+    };
 
-    auto visitAll =
-            [&]()
+    auto visitAll = [&]()
+    {
+        if( SYMBOL_EDIT_FRAME* symbolEditor = dynamic_cast<SYMBOL_EDIT_FRAME*>( m_frame ) )
+        {
+            if( LIB_SYMBOL* symbol = symbolEditor->GetCurSymbol() )
             {
-                if( SYMBOL_EDIT_FRAME* symbolEditor = dynamic_cast<SYMBOL_EDIT_FRAME*>( m_frame ) )
-                {
-                    if( LIB_SYMBOL* symbol = symbolEditor->GetCurSymbol() )
-                    {
-                        for( SCH_ITEM& item : symbol->GetDrawItems() )
-                            visit( &item, nullptr );
-                    }
-                }
-                else
-                {
-                    for( SCH_ITEM* item : m_frame->GetScreen()->Items() )
-                    {
-                        visit( item, sheetPath );
+                for( SCH_ITEM& item : symbol->GetDrawItems() )
+                    visit( &item, nullptr );
+            }
+        }
+        else
+        {
+            for( SCH_ITEM* item : m_frame->GetScreen()->Items() )
+            {
+                visit( item, sheetPath );
 
-                        item->RunOnChildren(
-                                [&]( SCH_ITEM* aChild )
-                                {
-                                    visit( aChild, sheetPath );
-                                },
-                                RECURSE_MODE::NO_RECURSE );
-                    }
-                }
-            };
+                item->RunOnChildren(
+                        [&]( SCH_ITEM* aChild )
+                        {
+                            visit( aChild, sheetPath );
+                        },
+                        RECURSE_MODE::NO_RECURSE );
+            }
+        }
+    };
 
     if( aEvent.IsAction( &ACTIONS::find ) || aEvent.IsAction( &ACTIONS::findAndReplace )
         || aEvent.IsAction( &ACTIONS::updateFind ) )
@@ -107,10 +103,8 @@ int SCH_FIND_REPLACE_TOOL::UpdateFind( const TOOL_EVENT& aEvent )
         for( EDA_ITEM* item : m_selectionTool->GetSelection() )
             visit( item, sheetPath );
     }
-    else if( aEvent.Matches( EVENTS::PointSelectedEvent )
-             || aEvent.Matches( EVENTS::SelectedEvent )
-             || aEvent.Matches( EVENTS::UnselectedEvent )
-             || aEvent.Matches( EVENTS::ClearedEvent ) )
+    else if( aEvent.Matches( EVENTS::PointSelectedEvent ) || aEvent.Matches( EVENTS::SelectedEvent )
+             || aEvent.Matches( EVENTS::UnselectedEvent ) || aEvent.Matches( EVENTS::ClearedEvent ) )
     {
         if( !m_frame->GetFindReplaceDialog() )
         {
@@ -150,39 +144,38 @@ SCH_ITEM* SCH_FIND_REPLACE_TOOL::nextMatch( SCH_SCREEN* aScreen, SCH_SHEET_PATH*
     bool                   past_item = !aAfter;
     std::vector<SCH_ITEM*> sorted_items;
 
-    auto addItem =
-            [&](SCH_ITEM* item)
-            {
-                sorted_items.push_back( item );
+    auto addItem = [&]( SCH_ITEM* item )
+    {
+        sorted_items.push_back( item );
 
-                if( item->Type() == SCH_SYMBOL_T )
-                {
-                    SCH_SYMBOL* symbol = static_cast<SCH_SYMBOL*>( item );
+        if( item->Type() == SCH_SYMBOL_T )
+        {
+            SCH_SYMBOL* symbol = static_cast<SCH_SYMBOL*>( item );
 
-                    for( SCH_FIELD& field : symbol->GetFields() )
-                        sorted_items.push_back( &field );
+            for( SCH_FIELD& field : symbol->GetFields() )
+                sorted_items.push_back( &field );
 
-                    for( SCH_PIN* pin : symbol->GetPins( aSheet ) )
-                        sorted_items.push_back( pin );
-                }
-                else if( item->Type() == SCH_SHEET_T )
-                {
-                    SCH_SHEET* sheet = static_cast<SCH_SHEET*>( item );
+            for( SCH_PIN* pin : symbol->GetPins( aSheet ) )
+                sorted_items.push_back( pin );
+        }
+        else if( item->Type() == SCH_SHEET_T )
+        {
+            SCH_SHEET* sheet = static_cast<SCH_SHEET*>( item );
 
-                    for( SCH_FIELD& field : sheet->GetFields() )
-                        sorted_items.push_back( &field );
+            for( SCH_FIELD& field : sheet->GetFields() )
+                sorted_items.push_back( &field );
 
-                    for( SCH_SHEET_PIN* pin : sheet->GetPins() )
-                        sorted_items.push_back( pin );
-                }
-                else if( item->IsType( { SCH_LABEL_LOCATE_ANY_T } ) )
-                {
-                    SCH_LABEL_BASE* label = static_cast<SCH_LABEL_BASE*>( item );
+            for( SCH_SHEET_PIN* pin : sheet->GetPins() )
+                sorted_items.push_back( pin );
+        }
+        else if( item->IsType( { SCH_LABEL_LOCATE_ANY_T } ) )
+        {
+            SCH_LABEL_BASE* label = static_cast<SCH_LABEL_BASE*>( item );
 
-                    for( SCH_FIELD& field : label->GetFields() )
-                        sorted_items.push_back( &field );
-                }
-            };
+            for( SCH_FIELD& field : label->GetFields() )
+                sorted_items.push_back( &field );
+        }
+    };
 
     if( selectedOnly )
     {
@@ -204,19 +197,19 @@ SCH_ITEM* SCH_FIND_REPLACE_TOOL::nextMatch( SCH_SCREEN* aScreen, SCH_SHEET_PATH*
     }
 
     std::sort( sorted_items.begin(), sorted_items.end(),
-            [&]( SCH_ITEM* a, SCH_ITEM* b )
-            {
-                if( a->GetPosition().x == b->GetPosition().x )
-                {
-                    // Ensure deterministic sort
-                    if( a->GetPosition().y == b->GetPosition().y )
-                        return a->m_Uuid < b->m_Uuid;
+               [&]( SCH_ITEM* a, SCH_ITEM* b )
+               {
+                   if( a->GetPosition().x == b->GetPosition().x )
+                   {
+                       // Ensure deterministic sort
+                       if( a->GetPosition().y == b->GetPosition().y )
+                           return a->m_Uuid < b->m_Uuid;
 
-                    return a->GetPosition().y < b->GetPosition().y;
-                }
-                else
-                    return a->GetPosition().x < b->GetPosition().x;
-            } );
+                       return a->GetPosition().y < b->GetPosition().y;
+                   }
+                   else
+                       return a->GetPosition().x < b->GetPosition().x;
+               } );
 
     if( reversed )
         std::reverse( sorted_items.begin(), sorted_items.end() );
@@ -243,13 +236,13 @@ SCH_ITEM* SCH_FIND_REPLACE_TOOL::nextMatch( SCH_SCREEN* aScreen, SCH_SHEET_PATH*
 
 int SCH_FIND_REPLACE_TOOL::FindNext( const TOOL_EVENT& aEvent )
 {
-    EDA_SEARCH_DATA& data            = m_frame->GetFindReplaceData();
+    EDA_SEARCH_DATA& data = m_frame->GetFindReplaceData();
     bool             searchAllSheets = false;
-    bool             selectedOnly    = false;
-    bool             isReversed      = aEvent.IsAction( &ACTIONS::findPrevious );
-    SCH_ITEM*        item            = nullptr;
-    SCH_SHEET_PATH*  currentSheet    = nullptr;
-    SCH_SHEET_PATH*  afterSheet      = nullptr;
+    bool             selectedOnly = false;
+    bool             isReversed = aEvent.IsAction( &ACTIONS::findPrevious );
+    SCH_ITEM*        item = nullptr;
+    SCH_SHEET_PATH*  currentSheet = nullptr;
+    SCH_SHEET_PATH*  afterSheet = nullptr;
 
     try
     {
@@ -438,7 +431,7 @@ int SCH_FIND_REPLACE_TOOL::ReplaceAndFindNext( const TOOL_EVENT& aEvent [[maybe_
     if( item && HasMatch() )
     {
         SCH_COMMIT commit( m_frame );
-        SCH_ITEM* sch_item = static_cast<SCH_ITEM*>( item );
+        SCH_ITEM*  sch_item = static_cast<SCH_ITEM*>( item );
 
         commit.Modify( sch_item, m_frame->GetScreen(), RECURSE_MODE::NO_RECURSE );
 
@@ -496,34 +489,33 @@ int SCH_FIND_REPLACE_TOOL::ReplaceAll( const TOOL_EVENT& aEvent [[maybe_unused]]
     if( data.findString.IsEmpty() )
         return FindAndReplace( ACTIONS::find.MakeEvent() );
 
-    auto doReplace =
-            [&]( SCH_ITEM* aItem, SCH_SHEET_PATH* aSheet, EDA_SEARCH_DATA& aData )
-            {
-                wxCHECK_RET( aSheet, wxT( "must have a sheetpath for undo" ) );
+    auto doReplace = [&]( SCH_ITEM* aItem, SCH_SHEET_PATH* aSheet, EDA_SEARCH_DATA& aData )
+    {
+        wxCHECK_RET( aSheet, wxT( "must have a sheetpath for undo" ) );
 
-                SCH_FIELD*  field = dynamic_cast<SCH_FIELD*>( aItem );
-                SCH_SYMBOL* parent = field && field->GetId() == FIELD_T::REFERENCE
-                                             ? dynamic_cast<SCH_SYMBOL*>( field->GetParent() )
-                                             : nullptr;
-                EDA_ITEM*   sharedRef = nullptr;
+        SCH_FIELD*  field = dynamic_cast<SCH_FIELD*>( aItem );
+        SCH_SYMBOL* parent = field && field->GetId() == FIELD_T::REFERENCE
+                                     ? dynamic_cast<SCH_SYMBOL*>( field->GetParent() )
+                                     : nullptr;
+        EDA_ITEM*   sharedRef = nullptr;
 
-                if( sharedRefs && parent && !splitCopies.contains( parent->m_Uuid ) )
-                    sharedRef = parent;
+        if( sharedRefs && parent && !splitCopies.contains( parent->m_Uuid ) )
+            sharedRef = parent;
 
-                // One replacement already reached every instance, and repeating it would compound R1 to R100
-                if( sharedRef && replacedRefs.contains( sharedRef ) )
-                    return;
+        // One replacement already reached every instance, and repeating it would compound R1 to R100
+        if( sharedRef && replacedRefs.contains( sharedRef ) )
+            return;
 
-                commit.Modify( aItem, aSheet->LastScreen(), RECURSE_MODE::NO_RECURSE );
+        commit.Modify( aItem, aSheet->LastScreen(), RECURSE_MODE::NO_RECURSE );
 
-                if( aItem->Replace( aData, aSheet ) )
-                {
-                    m_frame->UpdateItem( aItem, false, true );
+        if( aItem->Replace( aData, aSheet ) )
+        {
+            m_frame->UpdateItem( aItem, false, true );
 
-                    if( sharedRef )
-                        replacedRefs.insert( sharedRef );
-                }
-            };
+            if( sharedRef )
+                replacedRefs.insert( sharedRef );
+        }
+    };
 
     if( currentSheetOnly || selectedOnly )
     {
@@ -588,17 +580,17 @@ int SCH_FIND_REPLACE_TOOL::ReplaceAll( const TOOL_EVENT& aEvent [[maybe_unused]]
 
 void SCH_FIND_REPLACE_TOOL::setTransitions()
 {
-    Go( &SCH_FIND_REPLACE_TOOL::FindAndReplace,        ACTIONS::find.MakeEvent() );
-    Go( &SCH_FIND_REPLACE_TOOL::FindAndReplace,        ACTIONS::findAndReplace.MakeEvent() );
-    Go( &SCH_FIND_REPLACE_TOOL::FindNext,              ACTIONS::findNext.MakeEvent() );
-    Go( &SCH_FIND_REPLACE_TOOL::FindNext,              ACTIONS::findPrevious.MakeEvent() );
-    Go( &SCH_FIND_REPLACE_TOOL::FindNext,              ACTIONS::findNextMarker.MakeEvent() );
-    Go( &SCH_FIND_REPLACE_TOOL::ReplaceAndFindNext,    ACTIONS::replaceAndFindNext.MakeEvent() );
-    Go( &SCH_FIND_REPLACE_TOOL::ReplaceAll,            ACTIONS::replaceAll.MakeEvent() );
-    Go( &SCH_FIND_REPLACE_TOOL::UpdateFind,            ACTIONS::updateFind.MakeEvent() );
-    Go( &SCH_FIND_REPLACE_TOOL::UpdateFind,            EVENTS::SelectedItemsModified );
-    Go( &SCH_FIND_REPLACE_TOOL::UpdateFind,            EVENTS::PointSelectedEvent );
-    Go( &SCH_FIND_REPLACE_TOOL::UpdateFind,            EVENTS::SelectedEvent );
-    Go( &SCH_FIND_REPLACE_TOOL::UpdateFind,            EVENTS::UnselectedEvent );
-    Go( &SCH_FIND_REPLACE_TOOL::UpdateFind,            EVENTS::ClearedEvent );
+    Go( &SCH_FIND_REPLACE_TOOL::FindAndReplace, ACTIONS::find.MakeEvent() );
+    Go( &SCH_FIND_REPLACE_TOOL::FindAndReplace, ACTIONS::findAndReplace.MakeEvent() );
+    Go( &SCH_FIND_REPLACE_TOOL::FindNext, ACTIONS::findNext.MakeEvent() );
+    Go( &SCH_FIND_REPLACE_TOOL::FindNext, ACTIONS::findPrevious.MakeEvent() );
+    Go( &SCH_FIND_REPLACE_TOOL::FindNext, ACTIONS::findNextMarker.MakeEvent() );
+    Go( &SCH_FIND_REPLACE_TOOL::ReplaceAndFindNext, ACTIONS::replaceAndFindNext.MakeEvent() );
+    Go( &SCH_FIND_REPLACE_TOOL::ReplaceAll, ACTIONS::replaceAll.MakeEvent() );
+    Go( &SCH_FIND_REPLACE_TOOL::UpdateFind, ACTIONS::updateFind.MakeEvent() );
+    Go( &SCH_FIND_REPLACE_TOOL::UpdateFind, EVENTS::SelectedItemsModified );
+    Go( &SCH_FIND_REPLACE_TOOL::UpdateFind, EVENTS::PointSelectedEvent );
+    Go( &SCH_FIND_REPLACE_TOOL::UpdateFind, EVENTS::SelectedEvent );
+    Go( &SCH_FIND_REPLACE_TOOL::UpdateFind, EVENTS::UnselectedEvent );
+    Go( &SCH_FIND_REPLACE_TOOL::UpdateFind, EVENTS::ClearedEvent );
 }

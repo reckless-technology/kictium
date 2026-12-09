@@ -25,7 +25,13 @@
 #include <tool/edit_points.h>
 #include <tool/selection.h>
 
-namespace KIGFX { namespace PREVIEW { class ANGLE_ITEM; } }
+namespace KIGFX
+{
+namespace PREVIEW
+{
+    class ANGLE_ITEM;
+}
+} // namespace KIGFX
 
 class EE_GRID_HELPER;
 enum class ARC_EDIT_MODE;
@@ -71,8 +77,8 @@ private:
     void updateParentItem( bool aSnapToGrid, SCH_COMMIT& aCommit ) const;
 
     /// When dragging a graphics edge, update pins too.
-    void dragPinsOnEdge( const std::vector<SEG>& aOldEdges, const std::vector<VECTOR2I>& aMoveVecs,
-                         int aUnit, SCH_COMMIT& aCommit ) const;
+    void dragPinsOnEdge( const std::vector<SEG>& aOldEdges, const std::vector<VECTOR2I>& aMoveVecs, int aUnit,
+                         SCH_COMMIT& aCommit ) const;
 
     /// Update edit points with item's points.
     void updatePoints();
@@ -87,10 +93,7 @@ private:
     void setEditedPoint( EDIT_POINT* aPoint );
 
     /// Return true if \a aPoint is the currently modified point.
-    inline bool isModified( const EDIT_POINT& aPoint ) const
-    {
-        return m_editedPoint == &aPoint;
-    }
+    inline bool isModified( const EDIT_POINT& aPoint ) const { return m_editedPoint == &aPoint; }
 
     inline int getEditedPointIndex() const
     {
@@ -103,8 +106,8 @@ private:
         return wxNOT_FOUND;
     }
 
-    void pinEditedCorner( int minWidth, int minHeight, VECTOR2I& topLeft, VECTOR2I& topRight,
-                          VECTOR2I& botLeft, VECTOR2I& botRight, EE_GRID_HELPER* aGrid ) const;
+    void pinEditedCorner( int minWidth, int minHeight, VECTOR2I& topLeft, VECTOR2I& topRight, VECTOR2I& botLeft,
+                          VECTOR2I& botRight, EE_GRID_HELPER* aGrid ) const;
 
     bool addCornerCondition( const SELECTION& aSelection );
     bool removeCornerCondition( const SELECTION& aSelection );
@@ -130,11 +133,11 @@ private:
     bool m_inPointEditor;
 
     /// Currently available edit points.
-    std::shared_ptr<EDIT_POINTS> m_editPoints;
+    std::shared_ptr<EDIT_POINTS>                m_editPoints;
     std::unique_ptr<KIGFX::PREVIEW::ANGLE_ITEM> m_angleItem;
 
     /// Current item-specific edit behavior.
     std::unique_ptr<POINT_EDIT_BEHAVIOR> m_editBehavior;
 };
 
-#endif  // SCH_POINT_EDITOR_H
+#endif // SCH_POINT_EDITOR_H

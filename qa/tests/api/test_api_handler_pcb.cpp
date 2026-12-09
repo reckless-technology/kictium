@@ -54,8 +54,8 @@ namespace
 {
 
 /// issue5830 is a four-copper-zone board with stable, human-readable zone UUIDs.
-const wxString F_CU_ZONE   = wxS( "00000000-0000-0000-0000-00005c07d704" );
-const wxString B_CU_ZONE   = wxS( "00000000-0000-0000-0000-00005c07d701" );
+const wxString F_CU_ZONE = wxS( "00000000-0000-0000-0000-00005c07d704" );
+const wxString B_CU_ZONE = wxS( "00000000-0000-0000-0000-00005c07d701" );
 const wxString IN1_CU_ZONE = wxS( "00000000-0000-0000-0000-00005c07d707" );
 const wxString IN2_CU_ZONE = wxS( "00000000-0000-0000-0000-00005c07d70a" );
 
@@ -73,8 +73,7 @@ struct API_HANDLER_PCB_FIXTURE
         KI_TEST::LoadBoard( m_settingsManager, aRelPath, m_board );
 
         BOARD* board = m_board.get();
-        m_context = std::make_shared<HEADLESS_PCB_CONTEXT>( std::move( m_board ),
-                                                            &m_settingsManager.Prj(), nullptr );
+        m_context = std::make_shared<HEADLESS_PCB_CONTEXT>( std::move( m_board ), &m_settingsManager.Prj(), nullptr );
         return board;
     }
 
@@ -82,8 +81,7 @@ struct API_HANDLER_PCB_FIXTURE
     {
         kiapi::board::commands::RefillZones command;
         command.mutable_board()->set_type( kiapi::common::types::DocumentType::DOCTYPE_PCB );
-        command.mutable_board()->set_board_filename(
-                wxFileName( aBoard->GetFileName() ).GetFullName().ToStdString() );
+        command.mutable_board()->set_board_filename( wxFileName( aBoard->GetFileName() ).GetFullName().ToStdString() );
 
         for( const wxString& id : aZoneIds )
             command.add_zones()->set_value( id.ToStdString() );
@@ -155,8 +153,8 @@ kiapi::common::types::DocumentSpecifier makeBoardDocument( const BOARD& aBoard )
 }
 
 
-kiapi::common::ApiRequest makeStartRefillZonesTaskRequest(
-        const BOARD& aBoard, const std::vector<wxString>& aZoneIds = {} )
+kiapi::common::ApiRequest makeStartRefillZonesTaskRequest( const BOARD&                 aBoard,
+                                                           const std::vector<wxString>& aZoneIds = {} )
 {
     kiapi::board::tasks::StartRefillZonesTask command;
     *command.mutable_board() = makeBoardDocument( aBoard );
@@ -273,13 +271,13 @@ BOOST_AUTO_TEST_CASE( RefillZonesSubset )
     if( !result.has_value() )
     {
         BOOST_FAIL( "RefillZones returned status " << result.error().status() << ": "
-                                                    << result.error().error_message() );
+                                                   << result.error().error_message() );
     }
 
     BOOST_CHECK_EQUAL( result->status().status(), kiapi::common::ApiStatusCode::AS_OK );
 
-    ZONE* fCu   = zoneByUuid( board, F_CU_ZONE );
-    ZONE* bCu   = zoneByUuid( board, B_CU_ZONE );
+    ZONE* fCu = zoneByUuid( board, F_CU_ZONE );
+    ZONE* bCu = zoneByUuid( board, B_CU_ZONE );
     ZONE* in1Cu = zoneByUuid( board, IN1_CU_ZONE );
     ZONE* in2Cu = zoneByUuid( board, IN2_CU_ZONE );
 
@@ -312,7 +310,7 @@ BOOST_AUTO_TEST_CASE( RefillZonesSubsetRebuildsConnectivity )
     if( !result.has_value() )
     {
         BOOST_FAIL( "RefillZones returned status " << result.error().status() << ": "
-                                                    << result.error().error_message() );
+                                                   << result.error().error_message() );
     }
 
     const unsigned afterFill = board->GetConnectivity()->GetUnconnectedCount( false );
@@ -321,9 +319,8 @@ BOOST_AUTO_TEST_CASE( RefillZonesSubsetRebuildsConnectivity )
     // count drops.  Push cleared the ratsnest, so if the handler skipped the connectivity
     // rebuild this would read zero instead of the reduced-but-nonzero count.
     BOOST_CHECK_MESSAGE( afterFill > 0, "connectivity was cleared, not rebuilt, after the fill" );
-    BOOST_CHECK_MESSAGE( afterFill < baseline,
-                         "filling the GND planes should reduce the unconnected count ("
-                                 << afterFill << " vs baseline " << baseline << ")" );
+    BOOST_CHECK_MESSAGE( afterFill < baseline, "filling the GND planes should reduce the unconnected count ("
+                                                       << afterFill << " vs baseline " << baseline << ")" );
 }
 
 
@@ -340,7 +337,7 @@ BOOST_AUTO_TEST_CASE( RefillZonesAllHeadless )
     if( !result.has_value() )
     {
         BOOST_FAIL( "RefillZones returned status " << result.error().status() << ": "
-                                                    << result.error().error_message() );
+                                                   << result.error().error_message() );
     }
 
     BOOST_CHECK_EQUAL( result->status().status(), kiapi::common::ApiStatusCode::AS_OK );
@@ -356,8 +353,7 @@ BOOST_AUTO_TEST_CASE( RefillZonesUnknownIdRejected )
     BOARD* board = loadBoard( wxS( "issue5830" ) );
 
     API_HANDLER_PCB           handler( m_context );
-    kiapi::common::ApiRequest request =
-            makeRefillRequest( board, { wxS( "deadbeef-0000-0000-0000-000000000000" ) } );
+    kiapi::common::ApiRequest request = makeRefillRequest( board, { wxS( "deadbeef-0000-0000-0000-000000000000" ) } );
     API_RESULT                result = handler.Handle( request );
 
     BOOST_REQUIRE( !result.has_value() );
@@ -418,8 +414,7 @@ BOOST_AUTO_TEST_CASE( StartRefillZonesTaskCompletes )
 
     kiapi::board::tasks::StartRefillZonesTask command;
     command.mutable_board()->set_type( kiapi::common::types::DocumentType::DOCTYPE_PCB );
-    command.mutable_board()->set_board_filename(
-            wxFileName( board->GetFileName() ).GetFullName().ToStdString() );
+    command.mutable_board()->set_board_filename( wxFileName( board->GetFileName() ).GetFullName().ToStdString() );
     command.add_zones()->set_value( F_CU_ZONE.ToStdString() );
     command.add_zones()->set_value( IN1_CU_ZONE.ToStdString() );
 
@@ -442,9 +437,9 @@ BOOST_AUTO_TEST_CASE( StartRefillZonesTaskCompletes )
     BOOST_REQUIRE( status.has_value() );
     BOOST_CHECK_EQUAL( status->state(), kiapi::common::tasks::TS_COMPLETED );
 
-    ZONE* fCu   = zoneByUuid( board, F_CU_ZONE );
+    ZONE* fCu = zoneByUuid( board, F_CU_ZONE );
     ZONE* in1Cu = zoneByUuid( board, IN1_CU_ZONE );
-    ZONE* bCu   = zoneByUuid( board, B_CU_ZONE );
+    ZONE* bCu = zoneByUuid( board, B_CU_ZONE );
 
     BOOST_REQUIRE( fCu && in1Cu && bCu );
     BOOST_CHECK( fCu->IsFilled() );
@@ -461,8 +456,7 @@ BOOST_AUTO_TEST_CASE( StartRefillZonesTaskUnknownIdRejected )
 
     kiapi::board::tasks::StartRefillZonesTask command;
     command.mutable_board()->set_type( kiapi::common::types::DocumentType::DOCTYPE_PCB );
-    command.mutable_board()->set_board_filename(
-            wxFileName( board->GetFileName() ).GetFullName().ToStdString() );
+    command.mutable_board()->set_board_filename( wxFileName( board->GetFileName() ).GetFullName().ToStdString() );
     command.add_zones()->set_value( "deadbeef-0000-0000-0000-000000000000" );
 
     kiapi::common::ApiRequest request;
@@ -487,7 +481,7 @@ BOOST_AUTO_TEST_CASE( StartRefillZonesTaskEmptyListFillsAllZones )
 
     // An empty zone list means "all zones", matching the synchronous RefillZones command
     kiapi::common::ApiRequest request = makeStartRefillZonesTaskRequest( *board );
-    API_RESULT result = handler.Handle( request );
+    API_RESULT                result = handler.Handle( request );
     BOOST_REQUIRE( result.has_value() );
 
     kiapi::common::tasks::StartTaskResponse response;
@@ -532,8 +526,7 @@ BOOST_AUTO_TEST_CASE( StartDrcTaskCompletesWithResults )
 
     kiapi::board::tasks::StartDrcTask command;
     command.mutable_board()->set_type( kiapi::common::types::DocumentType::DOCTYPE_PCB );
-    command.mutable_board()->set_board_filename(
-            wxFileName( board->GetFileName() ).GetFullName().ToStdString() );
+    command.mutable_board()->set_board_filename( wxFileName( board->GetFileName() ).GetFullName().ToStdString() );
 
     kiapi::common::ApiRequest request;
     request.mutable_header()->set_client_name( "kicad.qa" );
@@ -610,8 +603,7 @@ BOOST_AUTO_TEST_CASE( StartDrcTaskRequiresFilledZones )
     {
         kiapi::board::tasks::StartDrcTask command;
         command.mutable_board()->set_type( kiapi::common::types::DocumentType::DOCTYPE_PCB );
-        command.mutable_board()->set_board_filename(
-                wxFileName( board->GetFileName() ).GetFullName().ToStdString() );
+        command.mutable_board()->set_board_filename( wxFileName( board->GetFileName() ).GetFullName().ToStdString() );
         command.set_require_zones_filled( true );
 
         kiapi::common::ApiRequest request;
@@ -624,7 +616,7 @@ BOOST_AUTO_TEST_CASE( StartDrcTaskRequiresFilledZones )
     unfillAll( board );
 
     kiapi::common::ApiRequest request = makeStartRequest();
-    API_RESULT result = handler.Handle( request );
+    API_RESULT                result = handler.Handle( request );
     BOOST_REQUIRE( result.has_value() );
 
     kiapi::common::tasks::StartTaskResponse response;
@@ -642,14 +634,14 @@ BOOST_AUTO_TEST_CASE( StartDrcTaskRequiresFilledZones )
     {
         if( !zone->GetIsRuleArea() )
         {
-            ZONE_FILLER filler( board, nullptr );
+            ZONE_FILLER        filler( board, nullptr );
             std::vector<ZONE*> toFill = { zone };
             BOOST_REQUIRE( filler.Fill( toFill ) );
         }
     }
 
     kiapi::common::ApiRequest request2 = makeStartRequest();
-    API_RESULT result2 = handler.Handle( request2 );
+    API_RESULT                result2 = handler.Handle( request2 );
     BOOST_REQUIRE( result2.has_value() );
 
     kiapi::common::tasks::StartTaskResponse response2;
@@ -671,9 +663,8 @@ BOOST_AUTO_TEST_CASE( GetDrcTaskResultOnFailedTaskReturnsInternalError )
 
     API_HANDLER_PCB handler( m_context );
 
-    kiapi::common::ApiRequest startRequest =
-            makeStartDrcTaskRequest( *board, false, true /* requireFilledZones */ );
-    API_RESULT start = handler.Handle( startRequest );
+    kiapi::common::ApiRequest startRequest = makeStartDrcTaskRequest( *board, false, true /* requireFilledZones */ );
+    API_RESULT                start = handler.Handle( startRequest );
     BOOST_REQUIRE( start.has_value() );
 
     kiapi::common::tasks::StartTaskResponse response;
@@ -685,9 +676,8 @@ BOOST_AUTO_TEST_CASE( GetDrcTaskResultOnFailedTaskReturnsInternalError )
     BOOST_REQUIRE( status.has_value() );
     BOOST_CHECK_EQUAL( status->state(), kiapi::common::tasks::TS_FAILED );
 
-    kiapi::common::ApiRequest resultRequest =
-            makeGetDrcTaskResultRequest( response.token().value() );
-    API_RESULT result = handler.Handle( resultRequest );
+    kiapi::common::ApiRequest resultRequest = makeGetDrcTaskResultRequest( response.token().value() );
+    API_RESULT                result = handler.Handle( resultRequest );
     BOOST_REQUIRE( !result.has_value() );
     BOOST_CHECK_EQUAL( result.error().status(), kiapi::common::ApiStatusCode::AS_INTERNAL_ERROR );
     BOOST_CHECK( result.error().error_message().find( "zone" ) != std::string::npos );
@@ -701,14 +691,12 @@ BOOST_AUTO_TEST_CASE( StartDrcTaskWithParityWithoutKiwayFails )
     // The QA loader reads boards from a stream, which leaves the board without a file name.
     // Set it so the parity lookup finds the schematic next to this board and reaches the
     // kiface step; the headless test context has no KIWAY.
-    board->SetFileName( wxString::FromUTF8( KI_TEST::GetPcbnewTestDataDir() )
-                        + wxS( "via_off_center.kicad_pcb" ) );
+    board->SetFileName( wxString::FromUTF8( KI_TEST::GetPcbnewTestDataDir() ) + wxS( "via_off_center.kicad_pcb" ) );
 
     API_HANDLER_PCB handler( m_context );
 
-    kiapi::common::ApiRequest startRequest =
-            makeStartDrcTaskRequest( *board, true /* testFootprints */, false );
-    API_RESULT start = handler.Handle( startRequest );
+    kiapi::common::ApiRequest startRequest = makeStartDrcTaskRequest( *board, true /* testFootprints */, false );
+    API_RESULT                start = handler.Handle( startRequest );
     BOOST_REQUIRE( start.has_value() );
 
     kiapi::common::tasks::StartTaskResponse response;
@@ -731,7 +719,7 @@ BOOST_AUTO_TEST_CASE( StartTaskWhileAnotherIsRunningIsRejected )
     API_HANDLER_PCB handler( m_context );
 
     kiapi::common::ApiRequest startRequest = makeStartDrcTaskRequest( *board );
-    API_RESULT first = handler.Handle( startRequest );
+    API_RESULT                first = handler.Handle( startRequest );
     BOOST_REQUIRE( first.has_value() );
 
     kiapi::common::tasks::StartTaskResponse response;
@@ -739,24 +727,21 @@ BOOST_AUTO_TEST_CASE( StartTaskWhileAnotherIsRunningIsRejected )
     BOOST_REQUIRE( !response.token().value().empty() );
 
     // The DRC run event has not been pumped, so the task is still running
-    kiapi::common::ApiRequest secondRequest =
-            makeStartRefillZonesTaskRequest( *board, { F_CU_ZONE } );
-    API_RESULT second = handler.Handle( secondRequest );
+    kiapi::common::ApiRequest secondRequest = makeStartRefillZonesTaskRequest( *board, { F_CU_ZONE } );
+    API_RESULT                second = handler.Handle( secondRequest );
     BOOST_REQUIRE( !second.has_value() );
     BOOST_CHECK_EQUAL( second.error().status(), kiapi::common::ApiStatusCode::AS_BUSY );
 
     // Result queries are served during a task, but report that it is not finished yet
-    kiapi::common::ApiRequest runningRequest =
-            makeGetDrcTaskResultRequest( response.token().value() );
-    API_RESULT runningResult = handler.Handle( runningRequest );
+    kiapi::common::ApiRequest runningRequest = makeGetDrcTaskResultRequest( response.token().value() );
+    API_RESULT                runningResult = handler.Handle( runningRequest );
     BOOST_REQUIRE( !runningResult.has_value() );
     BOOST_CHECK_EQUAL( runningResult.error().status(), kiapi::common::ApiStatusCode::AS_BUSY );
 
     API_TASK_SCHEDULER::Instance().Pump();
 
-    kiapi::common::ApiRequest finishedRequest =
-            makeGetDrcTaskResultRequest( response.token().value() );
-    API_RESULT finishedResult = handler.Handle( finishedRequest );
+    kiapi::common::ApiRequest finishedRequest = makeGetDrcTaskResultRequest( response.token().value() );
+    API_RESULT                finishedResult = handler.Handle( finishedRequest );
     BOOST_REQUIRE( finishedResult.has_value() );
 }
 
@@ -772,7 +757,8 @@ BOOST_AUTO_TEST_CASE( TaskQueriesAllowedDuringTask )
 
     // Starting or mutating commands is not
     BOOST_CHECK( !handler.AllowsDuringTask( std::string( kiapi::board::tasks::StartDrcTask().GetTypeName() ) ) );
-    BOOST_CHECK( !handler.AllowsDuringTask( std::string( kiapi::board::tasks::StartRefillZonesTask().GetTypeName() ) ) );
+    BOOST_CHECK(
+            !handler.AllowsDuringTask( std::string( kiapi::board::tasks::StartRefillZonesTask().GetTypeName() ) ) );
     BOOST_CHECK( !handler.AllowsDuringTask( std::string( kiapi::common::commands::GetItems().GetTypeName() ) ) );
 }
 
@@ -782,8 +768,7 @@ BOOST_AUTO_TEST_CASE( DrcExclusionDropsMarkerReportFields )
     BOARD* board = loadBoard( wxS( "issue5830" ) );
 
     std::shared_ptr<DRC_ITEM> drcItem = DRC_ITEM::Create( DRCE_CLEARANCE );
-    drcItem->SetItems( KIID( "12345678-1234-1234-1234-123456789abc" ),
-                       KIID( "87654321-4321-4321-4321-cba987654321" ) );
+    drcItem->SetItems( KIID( "12345678-1234-1234-1234-123456789abc" ), KIID( "87654321-4321-4321-4321-cba987654321" ) );
 
     DRC_RULE rule( wxS( "custom clearance" ) );
     drcItem->SetViolatingRule( &rule );
@@ -798,7 +783,7 @@ BOOST_AUTO_TEST_CASE( DrcExclusionDropsMarkerReportFields )
     BOOST_CHECK( !msg.description().empty() );
     BOOST_CHECK( msg.excluded() );
 
-    DRC_EXCLUSION exclusion = DRC_EXCLUSION::FromMarker( *marker );
+    DRC_EXCLUSION                  exclusion = DRC_EXCLUSION::FromMarker( *marker );
     const kiapi::board::DrcMarker& canonical = exclusion.ToProto().marker();
 
     BOOST_CHECK( canonical.violating_rule().empty() );

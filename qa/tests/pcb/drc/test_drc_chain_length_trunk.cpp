@@ -89,7 +89,7 @@ void tagAndSetTerminals( BOARD* aBoard, const wxString& aChain )
     }
 }
 
-}  // namespace
+} // namespace
 
 
 BOOST_AUTO_TEST_SUITE( DRCChainLengthTrunk )

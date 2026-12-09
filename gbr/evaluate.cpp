@@ -82,7 +82,7 @@
  * @return the value
  */
 
- /*
+/*
  The instructions ( subset of parm_item_type)
 ----------------
 NOP  : The no operation. the AM_PARAM_EVAL item stores a value.
@@ -97,29 +97,32 @@ POPVALUE : used to initialize a sequence
 
 double Evaluate( AM_PARAM_EVAL_STACK& aExp )
 {
-    class OP_CODE   // A small class to store a operator and its priority
+    class OP_CODE // A small class to store a operator and its priority
     {
     public:
         parm_item_type m_Optype;
-        int m_Priority;
+        int            m_Priority;
 
-        OP_CODE( AM_PARAM_EVAL& aAmPrmEval )
-            : m_Optype( aAmPrmEval.GetOperator() ),
-              m_Priority( aAmPrmEval.GetPriority() )
-        {}
+        OP_CODE( AM_PARAM_EVAL& aAmPrmEval ) :
+                m_Optype( aAmPrmEval.GetOperator() ),
+                m_Priority( aAmPrmEval.GetPriority() )
+        {
+        }
 
-        OP_CODE( parm_item_type aOptype )
-            : m_Optype( aOptype ), m_Priority( 0 )
-        {}
+        OP_CODE( parm_item_type aOptype ) :
+                m_Optype( aOptype ),
+                m_Priority( 0 )
+        {
+        }
     };
 
     double result = 0.0;
 
-    std::vector<double> values;     // the current list of values
-    std::vector<OP_CODE> optype;    // the list of arith operators
+    std::vector<double>  values; // the current list of values
+    std::vector<OP_CODE> optype; // the list of arith operators
 
     double curr_value = 0.0;
-    int extra_priority = 0;
+    int    extra_priority = 0;
 
     for( unsigned ii = 0; ii < aExp.size(); ii++ )
     {
@@ -141,7 +144,7 @@ double Evaluate( AM_PARAM_EVAL_STACK& aExp )
                 optype.back().m_Priority += extra_priority;
             }
         }
-        else    // we have a value:
+        else // we have a value:
         {
             values.push_back( prm.GetValue() );
 
@@ -165,24 +168,15 @@ double Evaluate( AM_PARAM_EVAL_STACK& aExp )
 
                 switch( optype.back().m_Optype )
                 {
-                    case ADD:
-                        values.push_back( op1+op2 );
-                        break;
+                case ADD: values.push_back( op1 + op2 ); break;
 
-                    case SUB:
-                        values.push_back( op1-op2 );
-                        break;
+                case SUB: values.push_back( op1 - op2 ); break;
 
-                    case MUL:
-                        values.push_back( op1*op2 );
-                        break;
+                case MUL: values.push_back( op1 * op2 ); break;
 
-                    case DIV:
-                        values.push_back( op1/op2 );
-                        break;
+                case DIV: values.push_back( op1 / op2 ); break;
 
-                    default:
-                        break;
+                default: break;
                 }
 
                 optype.pop_back();
@@ -207,28 +201,17 @@ double Evaluate( AM_PARAM_EVAL_STACK& aExp )
 
         switch( optype[idx].m_Optype )
         {
-            case POPVALUE:
-                result = curr_value;
-                break;
+        case POPVALUE: result = curr_value; break;
 
-            case ADD:
-                result += curr_value;
-                break;
+        case ADD: result += curr_value; break;
 
-            case SUB:
-                result -= curr_value;
-                break;
+        case SUB: result -= curr_value; break;
 
-            case MUL:
-                result *= curr_value;
-                break;
+        case MUL: result *= curr_value; break;
 
-            case DIV:
-                result /= curr_value;
-                break;
+        case DIV: result /= curr_value; break;
 
-            default:
-                break;
+        default: break;
         }
     }
 

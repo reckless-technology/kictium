@@ -54,19 +54,19 @@ class NETCLASS;
  */
 struct VIA_DIMENSION
 {
-    int m_Diameter;     // <= 0 means use Netclass via diameter
-    int m_Drill;        // <= 0 means use Netclass via drill
+    int m_Diameter; // <= 0 means use Netclass via diameter
+    int m_Drill;    // <= 0 means use Netclass via drill
 
     VIA_DIMENSION()
     {
         m_Diameter = 0;
-        m_Drill    = 0;
+        m_Drill = 0;
     }
 
     VIA_DIMENSION( int aDiameter, int aDrill )
     {
         m_Diameter = aDiameter;
-        m_Drill    = aDrill;
+        m_Drill = aDrill;
     }
 
     bool operator==( const VIA_DIMENSION& aOther ) const
@@ -113,29 +113,27 @@ struct VIA_STACK_PRESET
  */
 struct DIFF_PAIR_DIMENSION
 {
-    int m_Width;         // <= 0 means use Netclass differential pair width
-    int m_Gap;           // <= 0 means use Netclass differential pair gap
-    int m_ViaGap;        // <= 0 means use Netclass differential pair via gap
+    int m_Width;  // <= 0 means use Netclass differential pair width
+    int m_Gap;    // <= 0 means use Netclass differential pair gap
+    int m_ViaGap; // <= 0 means use Netclass differential pair via gap
 
     DIFF_PAIR_DIMENSION()
     {
-        m_Width  = 0;
-        m_Gap    = 0;
+        m_Width = 0;
+        m_Gap = 0;
         m_ViaGap = 0;
     }
 
     DIFF_PAIR_DIMENSION( int aWidth, int aGap, int aViaGap )
     {
-        m_Width  = aWidth;
-        m_Gap    = aGap;
+        m_Width = aWidth;
+        m_Gap = aGap;
         m_ViaGap = aViaGap;
     }
 
     bool operator==( const DIFF_PAIR_DIMENSION& aOther ) const
     {
-        return ( m_Width == aOther.m_Width )
-                && ( m_Gap == aOther.m_Gap )
-                && ( m_ViaGap == aOther.m_ViaGap );
+        return ( m_Width == aOther.m_Width ) && ( m_Gap == aOther.m_Gap ) && ( m_ViaGap == aOther.m_ViaGap );
     }
 
     bool operator!=( const DIFF_PAIR_DIMENSION& aOther ) const { return !operator==( aOther ); }
@@ -181,9 +179,7 @@ struct TEXT_ITEM_INFO
 
     bool operator==( const TEXT_ITEM_INFO& aOther ) const
     {
-        return m_Text.IsSameAs( aOther.m_Text )
-                && ( m_Visible == aOther.m_Visible )
-                && ( m_Layer == aOther.m_Layer );
+        return m_Text.IsSameAs( aOther.m_Text ) && ( m_Visible == aOther.m_Visible ) && ( m_Layer == aOther.m_Layer );
     }
 };
 
@@ -216,27 +212,21 @@ public:
     };
 
     bool operator==( const BOARD_DESIGN_SETTINGS& aOther ) const;
-    bool operator!=( const BOARD_DESIGN_SETTINGS& aOther ) const
-    {
-        return !operator==( aOther );
-    }
+    bool operator!=( const BOARD_DESIGN_SETTINGS& aOther ) const { return !operator==( aOther ); }
 
-    BOARD_DESIGN_SETTINGS( const BOARD_DESIGN_SETTINGS& aOther);
+    BOARD_DESIGN_SETTINGS( const BOARD_DESIGN_SETTINGS& aOther );
 
     BOARD_DESIGN_SETTINGS& operator=( const BOARD_DESIGN_SETTINGS& aOther );
 
     bool LoadFromFile( const wxString& aDirectory = "" ) override;
 
-    BOARD_STACKUP& GetStackupDescriptor() { return m_stackup; }
+    BOARD_STACKUP&       GetStackupDescriptor() { return m_stackup; }
     const BOARD_STACKUP& GetStackupDescriptor() const { return m_stackup; }
 
-    DRILL_SYMBOL_PROFILE& GetDrillSymbolProfile() { return m_drillSymbolProfile; }
+    DRILL_SYMBOL_PROFILE&       GetDrillSymbolProfile() { return m_drillSymbolProfile; }
     const DRILL_SYMBOL_PROFILE& GetDrillSymbolProfile() const { return m_drillSymbolProfile; }
 
-    TEARDROP_PARAMETERS_LIST* GetTeadropParamsList()
-    {
-        return &m_TeardropParamsList;
-    }
+    TEARDROP_PARAMETERS_LIST* GetTeadropParamsList() { return &m_TeardropParamsList; }
 
     /**
      * Return the severity of a given DRC error code.
@@ -277,23 +267,14 @@ public:
      */
     std::vector<VALIDATION_ERROR> GetDesignRuleWarnings( std::optional<EDA_UNITS> aUnits = std::nullopt ) const;
 
-    ZONE_SETTINGS& GetDefaultZoneSettings()
-    {
-        return m_defaultZoneSettings;
-    }
+    ZONE_SETTINGS& GetDefaultZoneSettings() { return m_defaultZoneSettings; }
 
-    void SetDefaultZoneSettings( const ZONE_SETTINGS& aSettings )
-    {
-        m_defaultZoneSettings = aSettings;
-    }
+    void SetDefaultZoneSettings( const ZONE_SETTINGS& aSettings ) { m_defaultZoneSettings = aSettings; }
 
     /**
      * @return the current net class name.
      */
-    const wxString& GetCurrentNetClassName() const
-    {
-        return m_currentNetClassName;
-    }
+    const wxString& GetCurrentNetClassName() const { return m_currentNetClassName; }
 
     /**
      * Return true if netclass values should be used to obtain appropriate track width.
@@ -308,10 +289,7 @@ public:
     /**
      * Return true if netclass values should be used to obtain appropriate diff pair dimensions.
      */
-    bool UseNetClassDiffPair() const
-    {
-        return ( m_diffPairIndex == 0 && !m_useCustomDiffPair );
-    }
+    bool UseNetClassDiffPair() const { return ( m_diffPairIndex == 0 && !m_useCustomDiffPair ); }
 
     /**
      * @return the biggest clearance value found in NetClasses list.
@@ -360,7 +338,7 @@ public:
      * @param aWidth is the new track width.
      */
     void SetCustomTrackWidth( int aWidth ) { m_customTrackWidth = aWidth; }
-    int GetCustomTrackWidth() const { return m_customTrackWidth; }
+    int  GetCustomTrackWidth() const { return m_customTrackWidth; }
 
     /**
      * @return the current via size list index.
@@ -450,7 +428,7 @@ public:
     /**
      * @return True if custom sizes of tracks & vias are enabled, false otherwise.
      */
-    bool UseCustomTrackViaSize() const { return m_useCustomTrackVia;  }
+    bool UseCustomTrackViaSize() const { return m_useCustomTrackVia; }
 
     /**
      * @return the current diff pair dimension list index.
@@ -614,7 +592,7 @@ public:
      * The full thickness of the board including copper and masks.
      * @return
      */
-    int GetBoardThickness() const { return m_boardThickness; }
+    int  GetBoardThickness() const { return m_boardThickness; }
     void SetBoardThickness( int aThickness ) { m_boardThickness = aThickness; }
 
     /**
@@ -667,7 +645,7 @@ public:
      */
     KIFONT::FONT* GetTextFont( PCB_LAYER_ID aLayer, bool aBold, bool aItalic,
                                const std::vector<wxString>* aEmbeddedFonts = nullptr ) const;
-    bool GetTextUpright( PCB_LAYER_ID aLayer ) const;
+    bool          GetTextUpright( PCB_LAYER_ID aLayer ) const;
 
     int GetLayerClass( PCB_LAYER_ID aLayer ) const;
 
@@ -696,93 +674,93 @@ public:
      *
      * 3 set of parameters always exist: for round shapes, for rect shapes, for track ends.
      */
-    TEARDROP_PARAMETERS_LIST         m_TeardropParamsList;
+    TEARDROP_PARAMETERS_LIST m_TeardropParamsList;
 
-    PNS::MEANDER_SETTINGS            m_SingleTrackMeanderSettings;
-    PNS::MEANDER_SETTINGS            m_DiffPairMeanderSettings;
-    PNS::MEANDER_SETTINGS            m_SkewMeanderSettings;
+    PNS::MEANDER_SETTINGS m_SingleTrackMeanderSettings;
+    PNS::MEANDER_SETTINGS m_DiffPairMeanderSettings;
+    PNS::MEANDER_SETTINGS m_SkewMeanderSettings;
 
-    VIATYPE    m_CurrentViaType;            ///< (VIA_BLIND_BURIED, VIA_THROUGH, VIA_MICROVIA)
+    VIATYPE m_CurrentViaType; ///< (VIA_BLIND_BURIED, VIA_THROUGH, VIA_MICROVIA)
 
-    bool       m_UseConnectedTrackWidth;    // use width of existing track when creating a new,
-                                            // connected track
-    bool       m_TempOverrideTrackWidth;    // use selected track width temporarily even when
-                                            // using connected track width
-    int        m_MinClearance;              // overall min
-    int        m_MinGrooveWidth;            // Minimum groove width for creepage checks
-    int        m_MinConn;                   // overall min connection width
-    int        m_TrackMinWidth;             // overall min track width
-    int        m_ViasMinAnnularWidth;       // overall minimum width of the via copper ring
-    int        m_ViasMinSize;               // overall vias (not micro vias) min diameter
-    int        m_MinThroughDrill;           // through hole (not micro vias) min drill diameter
-    int        m_MicroViasMinSize;          // micro vias min diameter
-    int        m_MicroViasMinDrill;         // micro vias min drill diameter
-    int        m_CopperEdgeClearance;
-    int        m_HoleClearance;             // Hole to copper clearance
-    int        m_HoleToHoleMin;             // Min width of web between two drilled holes
-    int        m_SilkClearance;             // Min dist between two silk items
-    int        m_MinResolvedSpokes;         // Min spoke count to not be a starved thermal
-    int        m_MinSilkTextHeight;         // Min text height for silkscreen layers
-    int        m_MinSilkLineWidth;          // Min line width for silkscreen layers
+    bool m_UseConnectedTrackWidth; // use width of existing track when creating a new,
+                                   // connected track
+    bool m_TempOverrideTrackWidth; // use selected track width temporarily even when
+                                   // using connected track width
+    int m_MinClearance;            // overall min
+    int m_MinGrooveWidth;          // Minimum groove width for creepage checks
+    int m_MinConn;                 // overall min connection width
+    int m_TrackMinWidth;           // overall min track width
+    int m_ViasMinAnnularWidth;     // overall minimum width of the via copper ring
+    int m_ViasMinSize;             // overall vias (not micro vias) min diameter
+    int m_MinThroughDrill;         // through hole (not micro vias) min drill diameter
+    int m_MicroViasMinSize;        // micro vias min diameter
+    int m_MicroViasMinDrill;       // micro vias min drill diameter
+    int m_CopperEdgeClearance;
+    int m_HoleClearance;     // Hole to copper clearance
+    int m_HoleToHoleMin;     // Min width of web between two drilled holes
+    int m_SilkClearance;     // Min dist between two silk items
+    int m_MinResolvedSpokes; // Min spoke count to not be a starved thermal
+    int m_MinSilkTextHeight; // Min text height for silkscreen layers
+    int m_MinSilkLineWidth;  // Min line width for silkscreen layers
 
-    std::shared_ptr<DRC_ENGINE>  m_DRCEngine;
-    std::map<int, SEVERITY>      m_DRCSeverities;           // Map from DRCErrorCode to SEVERITY
-    std::map<std::string, bool>                    m_RuleOnline; // Map from rule kind key to its on-line flag
+    std::shared_ptr<DRC_ENGINE>                    m_DRCEngine;
+    std::map<int, SEVERITY>                        m_DRCSeverities; // Map from DRCErrorCode to SEVERITY
+    std::map<std::string, bool>                    m_RuleOnline;    // Map from rule kind key to its on-line flag
     std::set<DRC_EXCLUSION, DRC_EXCLUSION_COMPARE> m_DrcExclusions;
 
     // When smoothing the zone's outline there's the question of external fillets (that is, those
     // applied to concave corners).  While it seems safer to never have copper extend outside the
     // zone outline, 5.1.x and prior did indeed fill them so we leave the mode available.
-    bool       m_ZoneKeepExternalFillets;
+    bool m_ZoneKeepExternalFillets;
 
     // Maximum error allowed when approximating circles and arcs to segments
-    int        m_MaxError;
+    int m_MaxError;
 
     // Global mask margins:
-    int        m_SolderMaskExpansion;         // Solder mask inflation around the pad or via
-    int        m_SolderMaskMinWidth;          // Solder mask min width (2 areas closer than this
-                                              //   width are merged)
-    int        m_SolderMaskToCopperClearance; // Min distance allowed from copper to a mask
-                                              //   aperture of another net
+    int m_SolderMaskExpansion;         // Solder mask inflation around the pad or via
+    int m_SolderMaskMinWidth;          // Solder mask min width (2 areas closer than this
+                                       //   width are merged)
+    int m_SolderMaskToCopperClearance; // Min distance allowed from copper to a mask
+                                       //   aperture of another net
 
-    int        m_SolderPasteMargin;           // Solder paste margin absolute value
-    double     m_SolderPasteMarginRatio;      // Solder mask margin ratio value of pad size
-                                              // The final margin is the sum of these 2 values
-    bool       m_AllowSoldermaskBridgesInFPs;
+    int    m_SolderPasteMargin;      // Solder paste margin absolute value
+    double m_SolderPasteMarginRatio; // Solder mask margin ratio value of pad size
+                                     // The final margin is the sum of these 2 values
+    bool m_AllowSoldermaskBridgesInFPs;
 
-    bool       m_TentViasFront;               // The default tenting option if not overridden on an
-    bool       m_TentViasBack;                // individual via
+    bool m_TentViasFront; // The default tenting option if not overridden on an
+    bool m_TentViasBack;  // individual via
 
-    bool       m_CoverViasFront;              // The default covering option if not overridden on an
-    bool       m_CoverViasBack;               // individual via
+    bool m_CoverViasFront; // The default covering option if not overridden on an
+    bool m_CoverViasBack;  // individual via
 
-    bool       m_PlugViasFront;               // The default plugging option if not overridden on an
-    bool       m_PlugViasBack;                // individual via
+    bool m_PlugViasFront; // The default plugging option if not overridden on an
+    bool m_PlugViasBack;  // individual via
 
-    bool       m_CapVias;                     // The default capping option if not overridden on an
-                                              // individual via
+    bool m_CapVias; // The default capping option if not overridden on an
+                    // individual via
 
-    bool       m_FillVias;                    // The default filling option if not overridden on ana
-                                              // individual via
+    bool m_FillVias; // The default filling option if not overridden on ana
+                     // individual via
 
     std::shared_ptr<NET_SETTINGS> m_NetSettings;
 
     // Variables used in footprint editing (default value in item/footprint creation)
-    std::vector<TEXT_ITEM_INFO>   m_DefaultFPTextItems;
+    std::vector<TEXT_ITEM_INFO> m_DefaultFPTextItems;
 
     // Map between user layer default names and custom names
-    std::map<std::string, wxString>  m_UserLayerNames;
+    std::map<std::string, wxString> m_UserLayerNames;
 
     // Default zone hatching offsets
     std::map<PCB_LAYER_ID, ZONE_LAYER_PROPERTIES> m_ZoneLayerProperties;
 
     // Arrays of default values for the various layer classes.
-    int               m_LineThickness[ LAYER_CLASS_COUNT ];
-    VECTOR2I          m_TextSize[LAYER_CLASS_COUNT];
-    int               m_TextThickness[ LAYER_CLASS_COUNT ];
-    bool              m_TextItalic[ LAYER_CLASS_COUNT ];
+    int      m_LineThickness[LAYER_CLASS_COUNT];
+    VECTOR2I m_TextSize[LAYER_CLASS_COUNT];
+    int      m_TextThickness[LAYER_CLASS_COUNT];
+    bool     m_TextItalic[LAYER_CLASS_COUNT];
     wxString m_TextFont[LAYER_CLASS_COUNT]; ///< Font face; empty is not set, #KICAD_FONT_NAME is the stroke font
-    bool              m_TextUpright[ LAYER_CLASS_COUNT ];
+    bool     m_TextUpright[LAYER_CLASS_COUNT];
 
     // Default values for dimension objects
     DIM_UNITS_MODE    m_DimensionUnitsMode;
@@ -794,49 +772,49 @@ public:
     int               m_DimensionArrowLength;
     int               m_DimensionExtensionOffset;
 
-    bool              m_StyleFPFields;
-    bool              m_StyleFPText;
-    bool              m_StyleFPShapes;
-    bool              m_StyleFPDimensions;
-    bool              m_StyleFPBarcodes;
+    bool m_StyleFPFields;
+    bool m_StyleFPText;
+    bool m_StyleFPShapes;
+    bool m_StyleFPDimensions;
+    bool m_StyleFPBarcodes;
 
     // Set to true if the board has a stackup management.
     // If not set a default basic stackup will be used to generate the gbrjob file.
     // Could be removed later, or at least always set to true
-    bool       m_HasStackup;
+    bool m_HasStackup;
 
     /// Enable inclusion of stackup height in track length measurements and length tuning
-    bool       m_UseHeightForLengthCalcs;
+    bool m_UseHeightForLengthCalcs;
 
 private:
-    VECTOR2I   m_auxOrigin;  ///< origin for plot exports
-    VECTOR2I   m_gridOrigin; ///< origin for grid offsets
+    VECTOR2I m_auxOrigin;  ///< origin for plot exports
+    VECTOR2I m_gridOrigin; ///< origin for grid offsets
 
     // Indices into the trackWidth, viaSizes and diffPairDimensions lists.
     // The 0 index is always the current netclass value(s)
-    int        m_trackWidthIndex;
-    int        m_viaSizeIndex;
-    int        m_diffPairIndex;
-    int        m_viaStackIndex; // current selection into m_ViaStackPresets
+    int m_trackWidthIndex;
+    int m_viaSizeIndex;
+    int m_diffPairIndex;
+    int m_viaStackIndex; // current selection into m_ViaStackPresets
 
     // Custom values for track/via sizes (specified via dialog instead of netclass or lists)
-    bool       m_useCustomTrackVia;
-    int        m_customTrackWidth;
+    bool          m_useCustomTrackVia;
+    int           m_customTrackWidth;
     VIA_DIMENSION m_customViaSize;
 
     // Custom values for differential pairs (specified via dialog instead of netclass/lists)
-    bool       m_useCustomDiffPair;
+    bool                m_useCustomDiffPair;
     DIFF_PAIR_DIMENSION m_customDiffPair;
 
-    int        m_copperLayerCount; ///< Number of copper layers for this design
-    int        m_userDefinedLayerCount; ///< Number of user defined layers for this design
-    LSET       m_enabledLayers;    ///< Bit-mask for layer enabling
+    int  m_copperLayerCount;      ///< Number of copper layers for this design
+    int  m_userDefinedLayerCount; ///< Number of user defined layers for this design
+    LSET m_enabledLayers;         ///< Bit-mask for layer enabling
 
-    int        m_boardThickness;   ///< Board thickness for 3D viewer
+    int m_boardThickness; ///< Board thickness for 3D viewer
 
     /// Current net class name used to display netclass info.
     /// This is also the last used netclass after starting a track.
-    wxString   m_currentNetClassName;
+    wxString m_currentNetClassName;
 
     /**
      * The description of layers stackup, for board fabrication only physical layers are in

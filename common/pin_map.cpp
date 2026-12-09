@@ -148,7 +148,7 @@ PIN_MAP* PIN_MAP_SET::FindByName( const wxString& aName )
 }
 
 
-PIN_MAP MakeLegacyPinMap( const wxString& aName,
+PIN_MAP MakeLegacyPinMap( const wxString&                                            aName,
                           const std::unordered_map<wxString, std::vector<wxString>>& aAssignments )
 {
     PIN_MAP map( aName );
@@ -183,8 +183,7 @@ PIN_MAP MakeLegacyPinMap( const wxString& aName,
 }
 
 
-std::unordered_map<wxString, std::vector<wxString>>
-ParseLegacyPinAssignments( const nlohmann::json& aArray )
+std::unordered_map<wxString, std::vector<wxString>> ParseLegacyPinAssignments( const nlohmann::json& aArray )
 {
     std::unordered_map<wxString, std::vector<wxString>> assignments;
 

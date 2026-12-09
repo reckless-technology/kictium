@@ -33,10 +33,8 @@
 #include <wildcards_and_files_ext.h>
 
 
-PROJECT_TREE_TRAVERSER::PROJECT_TREE_TRAVERSER( KICAD_MANAGER_FRAME* aFrame,
-                                                const wxString& aSrcProjectDirPath,
-                                                const wxString& aSrcProjectName,
-                                                const wxString& aNewProjectDirPath,
+PROJECT_TREE_TRAVERSER::PROJECT_TREE_TRAVERSER( KICAD_MANAGER_FRAME* aFrame, const wxString& aSrcProjectDirPath,
+                                                const wxString& aSrcProjectName, const wxString& aNewProjectDirPath,
                                                 const wxString& aNewProjectName ) :
         m_frame( aFrame ),
         m_projectDirPath( aSrcProjectDirPath ),
@@ -57,25 +55,23 @@ wxDirTraverseResult PROJECT_TREE_TRAVERSER::OnFile( const wxString& aSrcFilePath
     wxString   ext = destFile.GetExt();
     bool       atRoot = destFile.GetPath() == m_projectDirPath;
 
-    auto saveAs =
-            [&]( KIWAY::FACE_T aFace )
-            {
-                if( KIFACE* kiface = m_frame->Kiway().KiFACE( aFace ) )
-                {
-                    kiface->SaveFileAs( m_projectDirPath, m_projectName, m_newProjectDirPath, m_newProjectName,
-                                        aSrcFilePath, m_errors );
-                    return;
-                }
+    auto saveAs = [&]( KIWAY::FACE_T aFace )
+    {
+        if( KIFACE* kiface = m_frame->Kiway().KiFACE( aFace ) )
+        {
+            kiface->SaveFileAs( m_projectDirPath, m_projectName, m_newProjectDirPath, m_newProjectName, aSrcFilePath,
+                                m_errors );
+            return;
+        }
 
-                if( !m_errors.empty() )
-                    m_errors += "\n";
+        if( !m_errors.empty() )
+            m_errors += "\n";
 
-                m_errors += wxString::Format( _( "Cannot copy file '%s'." ), aSrcFilePath );
-            };
+        m_errors += wxString::Format( _( "Cannot copy file '%s'." ), aSrcFilePath );
+    };
 
-    if( ext == FILEEXT::LegacyProjectFileExtension
-      || ext == FILEEXT::ProjectFileExtension
-      || ext == FILEEXT::ProjectLocalSettingsFileExtension )
+    if( ext == FILEEXT::LegacyProjectFileExtension || ext == FILEEXT::ProjectFileExtension
+        || ext == FILEEXT::ProjectLocalSettingsFileExtension )
     {
         wxString destPath = destFile.GetPath();
 
@@ -112,26 +108,24 @@ wxDirTraverseResult PROJECT_TREE_TRAVERSER::OnFile( const wxString& aSrcFilePath
             projectLocalSettings.SaveAs( destFile.GetPath(), destFile.GetName() );
         }
     }
-    else if( m_frame && ( ext == FILEEXT::KiCadSchematicFileExtension
-             || ext == FILEEXT::KiCadSchematicFileExtension + FILEEXT::BackupFileSuffix
-             || ext == FILEEXT::LegacySchematicFileExtension
-             || ext == FILEEXT::LegacySchematicFileExtension + FILEEXT::BackupFileSuffix
-             || ext == FILEEXT::SchematicSymbolFileExtension
-             || ext == FILEEXT::LegacySymbolLibFileExtension
-             || ext == FILEEXT::LegacySymbolDocumentFileExtension
-             || ext == FILEEXT::KiCadSymbolLibFileExtension
-             || ext == FILEEXT::NetlistFileExtension
-             || destFile.GetName() == FILEEXT::SymbolLibraryTableFileName ) )
+    else if( m_frame
+             && ( ext == FILEEXT::KiCadSchematicFileExtension
+                  || ext == FILEEXT::KiCadSchematicFileExtension + FILEEXT::BackupFileSuffix
+                  || ext == FILEEXT::LegacySchematicFileExtension
+                  || ext == FILEEXT::LegacySchematicFileExtension + FILEEXT::BackupFileSuffix
+                  || ext == FILEEXT::SchematicSymbolFileExtension || ext == FILEEXT::LegacySymbolLibFileExtension
+                  || ext == FILEEXT::LegacySymbolDocumentFileExtension || ext == FILEEXT::KiCadSymbolLibFileExtension
+                  || ext == FILEEXT::NetlistFileExtension
+                  || destFile.GetName() == FILEEXT::SymbolLibraryTableFileName ) )
     {
         saveAs( KIWAY::FACE_SCH );
     }
-    else if( m_frame && ( ext == FILEEXT::KiCadPcbFileExtension
-             || ext == FILEEXT::KiCadPcbFileExtension + FILEEXT::BackupFileSuffix
-             || ext == FILEEXT::LegacyPcbFileExtension
-             || ext == FILEEXT::KiCadFootprintFileExtension
-             || ext == FILEEXT::LegacyFootprintLibPathExtension
-             || ext == FILEEXT::FootprintAssignmentFileExtension
-             || destFile.GetName() == FILEEXT::FootprintLibraryTableFileName ) )
+    else if( m_frame
+             && ( ext == FILEEXT::KiCadPcbFileExtension
+                  || ext == FILEEXT::KiCadPcbFileExtension + FILEEXT::BackupFileSuffix
+                  || ext == FILEEXT::LegacyPcbFileExtension || ext == FILEEXT::KiCadFootprintFileExtension
+                  || ext == FILEEXT::LegacyFootprintLibPathExtension || ext == FILEEXT::FootprintAssignmentFileExtension
+                  || destFile.GetName() == FILEEXT::FootprintLibraryTableFileName ) )
     {
         saveAs( KIWAY::FACE_PCB );
     }
@@ -139,14 +133,13 @@ wxDirTraverseResult PROJECT_TREE_TRAVERSER::OnFile( const wxString& aSrcFilePath
     {
         saveAs( KIWAY::FACE_PL_EDITOR );
     }
-    else if( m_frame && ( ext == FILEEXT::GerberJobFileExtension
-           || ext == FILEEXT::DrillFileExtension
-             || FILEEXT::IsGerberFileExtension( ext ) ) )
+    else if( m_frame
+             && ( ext == FILEEXT::GerberJobFileExtension || ext == FILEEXT::DrillFileExtension
+                  || FILEEXT::IsGerberFileExtension( ext ) ) )
     {
         saveAs( KIWAY::FACE_GERBVIEW );
     }
-    else if( destFile.GetName().StartsWith( FILEEXT::LockFilePrefix )
-             && ext == FILEEXT::LockFileExtension )
+    else if( destFile.GetName().StartsWith( FILEEXT::LockFilePrefix ) && ext == FILEEXT::LockFileExtension )
     {
         // Ignore lock files
     }
@@ -196,7 +189,7 @@ wxDirTraverseResult PROJECT_TREE_TRAVERSER::OnDir( const wxString& aSrcDirPath )
     wxString   destDirPath = destDir.GetPathWithSep();
 
     if( destDirPath.StartsWith( m_projectDirPath + pathSep )
-      || destDirPath.StartsWith( m_projectDirPath + PROJECT_BACKUPS_DIR_SUFFIX ) )
+        || destDirPath.StartsWith( m_projectDirPath + PROJECT_BACKUPS_DIR_SUFFIX ) )
     {
         destDirPath.Replace( m_projectDirPath, m_newProjectDirPath, false );
         destDir.SetPath( destDirPath );

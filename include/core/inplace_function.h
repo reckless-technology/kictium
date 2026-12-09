@@ -47,10 +47,8 @@ class INPLACE_FUNCTION<R( Args... ), Capacity>
 public:
     INPLACE_FUNCTION() = default;
 
-    template <typename F,
-              typename = std::enable_if_t<
-                      !std::is_same_v<std::decay_t<F>, INPLACE_FUNCTION>
-                      && std::is_invocable_r_v<R, const std::decay_t<F>&, Args...>>>
+    template <typename F, typename = std::enable_if_t<!std::is_same_v<std::decay_t<F>, INPLACE_FUNCTION>
+                                                      && std::is_invocable_r_v<R, const std::decay_t<F>&, Args...>>>
     INPLACE_FUNCTION( F&& aCallable )
     {
         assign( std::forward<F>( aCallable ) );
@@ -84,10 +82,8 @@ public:
         return *this;
     }
 
-    template <typename F,
-              typename = std::enable_if_t<
-                      !std::is_same_v<std::decay_t<F>, INPLACE_FUNCTION>
-                      && std::is_invocable_r_v<R, const std::decay_t<F>&, Args...>>>
+    template <typename F, typename = std::enable_if_t<!std::is_same_v<std::decay_t<F>, INPLACE_FUNCTION>
+                                                      && std::is_invocable_r_v<R, const std::decay_t<F>&, Args...>>>
     INPLACE_FUNCTION& operator=( F&& aCallable )
     {
         INPLACE_FUNCTION tmp( std::forward<F>( aCallable ) );
@@ -109,7 +105,12 @@ public:
     }
 
 private:
-    enum class OP { DESTROY, MOVE, COPY };
+    enum class OP
+    {
+        DESTROY,
+        MOVE,
+        COPY
+    };
 
     using INVOKE_FN = R ( * )( const void*, Args&&... );
     using MANAGE_FN = void ( * )( OP, void*, const void* );
@@ -135,15 +136,11 @@ private:
         {
             switch( aOp )
             {
-            case OP::DESTROY:
-                static_cast<DECAYED*>( aDst )->~DECAYED();
-                break;
+            case OP::DESTROY: static_cast<DECAYED*>( aDst )->~DECAYED(); break;
             case OP::MOVE:
                 ::new( aDst ) DECAYED( std::move( *const_cast<DECAYED*>( static_cast<const DECAYED*>( aSrc ) ) ) );
                 break;
-            case OP::COPY:
-                ::new( aDst ) DECAYED( *static_cast<const DECAYED*>( aSrc ) );
-                break;
+            case OP::COPY: ::new( aDst ) DECAYED( *static_cast<const DECAYED*>( aSrc ) ); break;
             }
         };
     }
@@ -182,8 +179,8 @@ private:
     }
 
     alignas( std::max_align_t ) unsigned char m_storage[Capacity];
-    INVOKE_FN                                 m_invoke = nullptr;
-    MANAGE_FN                                 m_manage = nullptr;
+    INVOKE_FN m_invoke = nullptr;
+    MANAGE_FN m_manage = nullptr;
 };
 
 #endif // INPLACE_FUNCTION_H

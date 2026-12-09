@@ -30,75 +30,60 @@ class GAL;
 namespace PREVIEW
 {
 
-/**
+    /**
  * Represent a very simple geometry manager for items that have a start and end point.
  */
-class TWO_POINT_GEOMETRY_MANAGER
-{
-public:
-    /// Set the origin of the ruler (the fixed end)
-    void SetOrigin( const VECTOR2I& aOrigin )
+    class TWO_POINT_GEOMETRY_MANAGER
     {
-        m_origin = aOrigin;
-        m_originSet = true;
-    }
+    public:
+        /// Set the origin of the ruler (the fixed end)
+        void SetOrigin( const VECTOR2I& aOrigin )
+        {
+            m_origin = aOrigin;
+            m_originSet = true;
+        }
 
-    VECTOR2I GetOrigin() const
-    {
-        return m_origin;
-    }
+        VECTOR2I GetOrigin() const { return m_origin; }
 
-    /**
+        /**
      * Set the current end of the rectangle (the end that moves with the cursor.
      */
-    void SetEnd( const VECTOR2I& aEnd )
-    {
-        switch( m_angleSnap )
+        void SetEnd( const VECTOR2I& aEnd )
         {
-        case LEADER_MODE::DEG45: m_end = GetVectorSnapped45( aEnd - m_origin ) + m_origin; break;
-        case LEADER_MODE::DEG90: m_end = GetVectorSnapped90( aEnd - m_origin ) + m_origin; break;
-        default: m_end = aEnd; break;
+            switch( m_angleSnap )
+            {
+            case LEADER_MODE::DEG45: m_end = GetVectorSnapped45( aEnd - m_origin ) + m_origin; break;
+            case LEADER_MODE::DEG90: m_end = GetVectorSnapped90( aEnd - m_origin ) + m_origin; break;
+            default: m_end = aEnd; break;
+            }
         }
-    }
 
-    VECTOR2I GetEnd() const
-    {
-        return m_end;
-    }
+        VECTOR2I GetEnd() const { return m_end; }
 
-    void SetAngleSnap( LEADER_MODE aSnap ) { m_angleSnap = aSnap; }
+        void SetAngleSnap( LEADER_MODE aSnap ) { m_angleSnap = aSnap; }
 
-    LEADER_MODE GetAngleSnap() const { return m_angleSnap; }
+        LEADER_MODE GetAngleSnap() const { return m_angleSnap; }
 
-    /**
+        /**
      * @return true if the manager is in the initial state
      */
-    bool IsReset() const
-    {
-        return !m_originSet;
-    }
+        bool IsReset() const { return !m_originSet; }
 
-    /**
+        /**
      * Reset the manager to the initial state
      */
-    void Reset()
-    {
-        m_originSet = false;
-    }
+        void Reset() { m_originSet = false; }
 
-    bool IsEmpty() const
-    {
-        return !m_originSet || m_origin == m_end;
-    }
+        bool IsEmpty() const { return !m_originSet || m_origin == m_end; }
 
-private:
-    VECTOR2I        m_origin;
-    VECTOR2I        m_end;
-    LEADER_MODE     m_angleSnap = LEADER_MODE::DIRECT;
-    bool            m_originSet = false;
-};
+    private:
+        VECTOR2I    m_origin;
+        VECTOR2I    m_end;
+        LEADER_MODE m_angleSnap = LEADER_MODE::DIRECT;
+        bool        m_originSet = false;
+    };
 
-} // PREVIEW
-} // KIGFX
+} // namespace PREVIEW
+} // namespace KIGFX
 
 #endif // PREVIEW_ITEMS_TWO_POINT_GEOMETRY_MANAGER_H

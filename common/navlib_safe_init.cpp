@@ -37,8 +37,8 @@ static std::atomic<bool> s_driverCrashed( false );
 // SIGABRT disposition and the recovery jump buffer are process-wide, so concurrent
 // initialization attempts must be serialized. The saved disposition uses static storage
 // because an automatic local modified after sigsetjmp() is indeterminate after siglongjmp().
-static std::mutex s_initMutex;
-static sigjmp_buf s_jumpBuffer;
+static std::mutex       s_initMutex;
+static sigjmp_buf       s_jumpBuffer;
 static struct sigaction s_savedSigAbrtAction;
 
 static void navlibSigAbrtHandler( int aSignal [[maybe_unused]] )
@@ -95,15 +95,13 @@ bool SafeNavlibInit( const std::function<void()>& aInitFunc )
     catch( const std::exception& e )
     {
         sigaction( SIGABRT, &s_savedSigAbrtAction, nullptr );
-        wxLogTrace( wxT( "KI_TRACE_NAVLIB" ),
-                    wxT( "3Dconnexion initialization failed: %s" ), e.what() );
+        wxLogTrace( wxT( "KI_TRACE_NAVLIB" ), wxT( "3Dconnexion initialization failed: %s" ), e.what() );
         return false;
     }
     catch( ... )
     {
         sigaction( SIGABRT, &s_savedSigAbrtAction, nullptr );
-        wxLogTrace( wxT( "KI_TRACE_NAVLIB" ),
-                    wxT( "3Dconnexion initialization failed with unknown exception" ) );
+        wxLogTrace( wxT( "KI_TRACE_NAVLIB" ), wxT( "3Dconnexion initialization failed with unknown exception" ) );
         return false;
     }
 #else
@@ -116,14 +114,12 @@ bool SafeNavlibInit( const std::function<void()>& aInitFunc )
     }
     catch( const std::exception& e )
     {
-        wxLogTrace( wxT( "KI_TRACE_NAVLIB" ),
-                    wxT( "3Dconnexion initialization failed: %s" ), e.what() );
+        wxLogTrace( wxT( "KI_TRACE_NAVLIB" ), wxT( "3Dconnexion initialization failed: %s" ), e.what() );
         return false;
     }
     catch( ... )
     {
-        wxLogTrace( wxT( "KI_TRACE_NAVLIB" ),
-                    wxT( "3Dconnexion initialization failed with unknown exception" ) );
+        wxLogTrace( wxT( "KI_TRACE_NAVLIB" ), wxT( "3Dconnexion initialization failed with unknown exception" ) );
         return false;
     }
 #endif

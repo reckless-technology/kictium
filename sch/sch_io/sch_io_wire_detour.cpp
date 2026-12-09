@@ -101,8 +101,8 @@ bool SCH_IO_WIRE_DETOUR::joinsOtherNet( const SEG& aPiece, const SEG& aWire, int
 }
 
 
-std::vector<SEG> SCH_IO_WIRE_DETOUR::detour( const SEG& aWire, const VECTOR2I& aEnter, const VECTOR2I& aLeave,
-                                             int aNet, const std::vector<CONTACT>& aContacts ) const
+std::vector<SEG> SCH_IO_WIRE_DETOUR::detour( const SEG& aWire, const VECTOR2I& aEnter, const VECTOR2I& aLeave, int aNet,
+                                             const std::vector<CONTACT>& aContacts ) const
 {
     const int      step = schIUScale.MilsToIU( 50 );
     const VECTOR2I normal = ( aWire.B - aWire.A ).Perpendicular().Resize( step );
@@ -177,18 +177,17 @@ SCH_IO_WIRE_DETOUR::RESULT SCH_IO_WIRE_DETOUR::Route( const SEG& aWire, int aNet
         }
     }
 
-    auto replaceRegistered =
-            [&]()
-            {
-                std::erase_if( m_wires,
-                               [&]( const WIRE& aEntry )
-                               {
-                                   return aEntry.Net == aNet && aEntry.Seg == aWire;
-                               } );
+    auto replaceRegistered = [&]()
+    {
+        std::erase_if( m_wires,
+                       [&]( const WIRE& aEntry )
+                       {
+                           return aEntry.Net == aNet && aEntry.Seg == aWire;
+                       } );
 
-                for( const SEG& piece : result.Pieces )
-                    AddWire( piece, aNet );
-            };
+        for( const SEG& piece : result.Pieces )
+            AddWire( piece, aNet );
+    };
 
     if( foreign.empty() )
     {

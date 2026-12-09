@@ -36,28 +36,26 @@ class KICAD_MANAGER_FRAME;
 class PROJECT_TREE_TRAVERSER : public wxDirTraverser
 {
 public:
-    PROJECT_TREE_TRAVERSER( KICAD_MANAGER_FRAME* aFrame,
-                           const wxString& aSrcProjectDirPath,
-                           const wxString& aSrcProjectName,
-                           const wxString& aNewProjectDirPath,
-                           const wxString& aNewProjectName );
+    PROJECT_TREE_TRAVERSER( KICAD_MANAGER_FRAME* aFrame, const wxString& aSrcProjectDirPath,
+                            const wxString& aSrcProjectName, const wxString& aNewProjectDirPath,
+                            const wxString& aNewProjectName );
 
     virtual wxDirTraverseResult OnFile( const wxString& aSrcFilePath ) override;
     virtual wxDirTraverseResult OnDir( const wxString& aSrcDirPath ) override;
 
-    wxString GetErrors() const { return m_errors; }
+    wxString   GetErrors() const { return m_errors; }
     wxFileName GetNewProjectFile() const { return m_newProjectFile; }
 
 private:
-    KICAD_MANAGER_FRAME* m_frame;          // nullptr for simple copy mode (templates)
+    KICAD_MANAGER_FRAME* m_frame; // nullptr for simple copy mode (templates)
 
-    wxString             m_projectDirPath;
-    wxString             m_projectName;
-    wxString             m_newProjectDirPath;
-    wxString             m_newProjectName;
+    wxString m_projectDirPath;
+    wxString m_projectName;
+    wxString m_newProjectDirPath;
+    wxString m_newProjectName;
 
-    wxFileName           m_newProjectFile;
-    wxString             m_errors;
+    wxFileName m_newProjectFile;
+    wxString   m_errors;
 };
 
 #endif // PROJECT_TREE_TRAVERSER_H

@@ -32,15 +32,15 @@ class FILLED_CIRCLE_2D : public OBJECT_2D
 public:
     FILLED_CIRCLE_2D( const SFVEC2F& aCenter, float aRadius, const BOARD_ITEM& aBoardItem );
 
-    float GetRadius() const { return m_radius; }
+    float          GetRadius() const { return m_radius; }
     const SFVEC2F& GetCenter() const { return m_center; }
-    float GetRadiusSquared() const { return m_radius_squared; }
+    float          GetRadiusSquared() const { return m_radius_squared; }
 
-    bool Overlaps( const BBOX_2D& aBBox ) const override;
-    bool Intersects( const BBOX_2D& aBBox ) const override;
-    bool Intersect( const RAYSEG2D& aSegRay, float* aOutT, SFVEC2F* aNormalOut ) const override;
+    bool                Overlaps( const BBOX_2D& aBBox ) const override;
+    bool                Intersects( const BBOX_2D& aBBox ) const override;
+    bool                Intersect( const RAYSEG2D& aSegRay, float* aOutT, SFVEC2F* aNormalOut ) const override;
     INTERSECTION_RESULT IsBBoxInside( const BBOX_2D& aBBox ) const override;
-    bool IsPointInside( const SFVEC2F& aPoint ) const override;
+    bool                IsPointInside( const SFVEC2F& aPoint ) const override;
 
 private:
     SFVEC2F m_center;
